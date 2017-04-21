@@ -2,10 +2,16 @@ package com.hgames.core.dm.dungeonmercenary;
 
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.Collections;
 import java.util.EnumSet;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Iterator;
+import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
+import java.util.LinkedList;
 import java.util.List;
+import java.util.Map;
 import java.util.Queue;
 import java.util.Set;
 
@@ -19,6 +25,9 @@ import com.hgames.core.dm.grid.IGridConfiguration.RawMapSymbol;
 import com.hgames.core.dm.level.Level;
 import com.hgames.core.dm.level.MapGenerator;
 import com.hgames.core.dm.level.Searchs;
+import com.hgames.lib.Pair;
+import com.hgames.lib.collection.list.Lists;
+import com.hgames.rhogue.zone.Zones;
 
 import squidpony.SquidTags;
 import squidpony.squidgrid.Direction;
@@ -30,8 +39,10 @@ import squidpony.squidgrid.mapping.MixedGenerator;
 import squidpony.squidgrid.mapping.styled.TilesetType;
 import squidpony.squidgrid.zone.CoordPackerZone;
 import squidpony.squidgrid.zone.ListZone;
+import squidpony.squidgrid.zone.Zone;
 import squidpony.squidmath.AStarSearch;
 import squidpony.squidmath.AStarSearch.SearchType;
+import squidpony.squidmath.Bresenham;
 import squidpony.squidmath.Coord;
 import squidpony.squidmath.CoordPacker;
 import squidpony.squidmath.RNG;
@@ -46,14 +57,14 @@ public class DMMapGenerator implements MapGenerator {
 	protected final RNG stable;
 
 	public DMMapGenerator(RNG stable) {
-		this.stable = stable;
+		this.stable = new RNG(128);
 	}
 
 	@Override
 	public RawMap getRawMap(int depth) throws UnbuildableLevel {
 		final int width = getSize(depth, true);
 		final int height = getSize(depth, false);
-		final DungeonGenerator dg = new DungeonGenerator(width, height);
+		final DungeonGenerator dg = new DungeonGenerator(width, height, stable);
 		final int wp = getWaterPercentage(depth);
 		/* nah SquidLib's generator for water sucks */
 		// dg.addWater(wp);
@@ -104,7 +115,10 @@ public class DMMapGenerator implements MapGenerator {
 					}
 					if (c != wall)
 						continue;
-					/* This code must be consistent with LightLevelPlacement::placeStair */
+					/*
+					 * This code must be consistent with
+					 * LightLevelPlacement::placeStair
+					 */
 					for (Direction d : Direction.CARDINALS) {
 						if (d == Direction.NONE)
 							continue;
@@ -148,13 +162,12 @@ public class DMMapGenerator implements MapGenerator {
 
 		final Set<Coord> betweenStairs;
 		{
-			final double[][] map = Searchs.astarMapForStairsPath(result);
+			final double[][] stairsMap = Searchs.astarMapForStairsPath(result);
 			/*
 			 * Find a path in-between stairs, and make sure water don't spill on
 			 * that. If it does, turn it into shallow water (done below).
 			 */
-			final Queue<Coord> path = new AStarSearch(map, SearchType.MANHATTAN).path(stairUp.x, stairUp.y,
-					stairDown.x, stairDown.y);
+			final Queue<Coord> path = findCardinalPath(stairsMap, stairUp, stairDown);
 			if (path == null)
 				throw new UnbuildableLevel("Cannot find path between stairs");
 			betweenStairs = Utils.toHashSet(path);
@@ -306,6 +319,9 @@ public class DMMapGenerator implements MapGenerator {
 				} else
 					gmap.addChasm(new ListZone(spilt));
 			}
+			/* Rebuild one, to be sure it's right */
+			final double[][] stairsMap = Searchs.astarMapForStairsPath(result);
+			fixConnectivityBrokenByChasms(gmap, stairsMap, stairUp);
 		}
 
 		/*
@@ -324,6 +340,235 @@ public class DMMapGenerator implements MapGenerator {
 		assert isAll(gmap.rawMap, betweenStairs, getAcceptableForPathBetweenStairs());
 
 		return gmap;
+	}
+
+	private void fixConnectivityBrokenByChasms(RawMap gmap, double[][] stairsMap, Coord stairUp) {
+		final List<Zone> chasms = gmap.getChasms();
+		if (chasms == null || chasms.isEmpty())
+			/* Nothing to do */
+			return;
+		final Set<Coord> border = new LinkedHashSet<Coord>(32);
+		for (Zone chasm : chasms)
+			addNonWallBorder(gmap.rawMap, chasm, border);
+		System.out.println("Chasm border: " + border);
+		// Zones reachable from a border cell, that are reachable from the
+		// stair.
+		final List<Set<Coord>> goodZones = new ArrayList<Set<Coord>>(8);
+		// Zones reachable from a border cell, that aren't reachable from the
+		// stair.
+		final ArrayList<Set<Coord>> zonesToFix = new ArrayList<Set<Coord>>(8);
+		for (Coord chasmBorder : border) {
+			if (anyContains(goodZones, chasmBorder) || anyContains(zonesToFix, chasmBorder))
+				continue;
+			final Set<Coord> toFix = zoneReachableFrom(gmap, chasmBorder);
+			if (toFix.isEmpty()) {
+				// Nothing to fix
+				continue;
+			}
+			final Queue<Coord> connection = findCardinalPath(stairsMap, stairUp, toFix.iterator().next());
+			if (connection != null) {
+				goodZones.add(toFix);
+				System.out.println("Zone bordering chasm (of size " + toFix.size()
+						+ ") is connected to the rest of the dungeon");
+				continue;
+			}
+			zonesToFix.add(toFix);
+		}
+		if (zonesToFix.isEmpty())
+			return;
+		if (Global.DEBUG) {
+			final int nb = zonesToFix.size();
+			Global.infoLog(SquidTags.GENERATION, "Chasm border has " + nb + " zone(s) to fix");
+			final StringBuilder sizes = new StringBuilder();
+			for (Collection<?> zoneToFix : zonesToFix)
+				sizes.append((sizes.length() == 0 ? "" : ", ") + zoneToFix.size());
+			Global.infoLog(SquidTags.GENERATION,
+					"Size of the zone" + (nb == 1 ? "" : "s") + ": " + sizes.toString());
+		}
+		for (Set<Coord> toFix : zonesToFix) {
+			final Zone z = new ListZone(new ArrayList<Coord>(toFix));
+			final Coord center = z.getCenter();
+			for (Coord c : toFix) {
+				if (center.equals(c))
+					continue;
+				gmap.rawMap[c.x][c.y] = RawMapSymbol.HIGH_GRASS.getSym();
+			}
+		}
+		final ArrayList<Zone> zToFix = new ArrayList<Zone>(zonesToFix.size());
+		for (Set<Coord> zoneToFix : zonesToFix)
+			zToFix.add(new ListZone(new ArrayList<Coord>(zoneToFix)));
+		connectNeighbors(gmap, zToFix, 6);
+	}
+
+	// private void connectNeighbors(RawMap gmap, ArrayList<Zone> zonesToFix,
+	// int bound) {
+	// int prevsz = zonesToFix.size();
+	// while (true) {
+	// connectNeighbors_(gmap, zonesToFix, bound);
+	// final int newsz = zonesToFix.size();
+	// assert newsz <= prevsz;
+	// if (newsz == 1 || newsz == prevsz)
+	// break;
+	// prevsz = newsz;
+	// }
+	// }
+
+	private void connectNeighbors(RawMap gmap, ArrayList<Zone> zonesToFix, int bound) {
+		final Map<Zone, Zone> zoneToConnection = new LinkedHashMap<Zone, Zone>();
+		final Map<Zone, Double> zoneToConnectionDistance = new HashMap<Zone, Double>();
+		for (Zone zoneToFix : zonesToFix) {
+			for (Zone other : zonesToFix) {
+				if (zoneToFix == other)
+					/* Do not connect to itself */
+					continue;
+				if (zoneToConnection.get(other) == zoneToFix)
+					/* Do not need to link in two ways */
+					continue;
+				final double connectingDistance = Zones.connectingDistance(zoneToFix, other);
+				if (bound < connectingDistance)
+					/* Too far */
+					continue;
+				if (!zoneToConnectionDistance.containsKey(zoneToFix)
+						|| connectingDistance < zoneToConnectionDistance.get(zoneToFix)) {
+					zoneToConnectionDistance.put(zoneToFix, connectingDistance);
+					zoneToConnection.put(zoneToFix, other);
+				}
+			}
+		}
+		final Map<Zone, Zone> zoneToMerge = new LinkedHashMap<Zone, Zone>();
+		final Iterator<Zone> kit = zoneToConnection.keySet().iterator();
+		while (kit.hasNext()) {
+			final Zone src = kit.next();
+			final Zone dst = zoneToConnection.get(src);
+			assert src != dst;
+			assert Zones.connectingDistance(src, src) <= bound;
+			final Pair<Coord, Coord> link = Zones.getAClosestPair(src, dst);
+			if (link == null) {
+				Global.errLog(SquidTags.GENERATION, "Unexpectedly found no connection between zones");
+				assert false;
+				continue;
+			}
+			final List<Coord> connection = link.fst.isAdjacent(link.snd)
+					? connectAdjacentCells(gmap, link.fst, link.snd)
+					: makeCorridor(gmap, link.fst, false, link.snd, false);
+			if (connection == null || connection.isEmpty()) {
+				Global.errLog(SquidTags.GENERATION,
+						"Unexpectedly computed an empty connection between zones");
+				continue;
+			}
+			zonesToFix.remove(src);
+			zonesToFix.remove(dst);
+			final Zone merge = Zones.union(src, dst, new ListZone(connection));
+			zoneToMerge.put(src, merge);
+			zoneToMerge.put(dst, merge);
+			if (Global.DEBUG)
+				Global.infoLog(SquidTags.GENERATION,
+						"Connected zone of size " + src.size() + " and zone of size " + dst.size()
+								+ " with a corridor of length " + connection.size());
+		}
+		// FIXME CH Continue ME
+	}
+
+	private List<Coord> connectAdjacentCells(RawMap gmap, Coord src, Coord dst) {
+		if (src == dst) {
+			assert false;
+			return Collections.emptyList();
+		}
+		if (!src.isAdjacent(dst)) {
+			Global.errLog(SquidTags.GENERATION,
+					"I was expecting adjacent cells here, but I'll recover; because I'm nice");
+			return makeCorridor(gmap, src, false, dst, false);
+		}
+		final Direction dir = src.toGoTo(dst);
+		if (dir.isCardinal()) {
+			Global.errLog(SquidTags.GENERATION, "I should not need to connect cardinally adjacent cells");
+			return Collections.emptyList();
+		} else {
+			final Coord chosen = src
+					.translate(stable.nextBoolean() ? dir.clockwise() : dir.counterClockwise());
+			setSymbol(gmap, chosen, RawMapSymbol.FLOOR);
+			return Lists.newSingletonArrayList(chosen);
+		}
+	}
+
+	private List<Coord> makeCorridor(RawMap gmap, Coord src, boolean includeSrc, Coord end,
+			boolean includeDst) {
+		final Coord[] line = Bresenham.line2D_(src, end);
+		assert line[0].equals(src);
+		assert line[line.length - 1].equals(end);
+		final List<Coord> result = new ArrayList<Coord>(line.length);
+		Coord prev = includeSrc ? null : src;
+		for (int i = 0; i < line.length; i++) {
+			if (!includeSrc && i == 0)
+				continue;
+			if (!includeDst && i == line.length - 1)
+				continue;
+			final Coord now = line[i];
+			result.add(now);
+			final boolean done = setSymbol(gmap, now, RawMapSymbol.FLOOR);
+			assert done;
+			if (prev != null) {
+				assert prev.isAdjacent(now);
+				final Direction dir = prev.toGoTo(now);
+				if (dir.isDiagonal()) {
+					/* We need to add a cardinal move */
+					final Coord alt = now
+							.translate(stable.nextBoolean() ? dir.clockwise() : dir.counterClockwise());
+					assert DungeonUtility.inLevel(gmap.rawMap, alt);
+					setSymbol(gmap, alt, RawMapSymbol.FLOOR);
+					result.add(alt);
+				}
+			}
+			prev = now;
+		}
+		return result;
+	}
+
+	private boolean setSymbol(RawMap gmap, Coord c, RawMapSymbol rms) {
+		if (DungeonUtility.inLevel(gmap.rawMap, c)) {
+			gmap.rawMap[c.x][c.y] = rms.getSym();
+			return true;
+		} else
+			return false;
+	}
+
+	private static Set<Coord> zoneReachableFrom(RawMap gmap, Coord c) {
+		final Set<Coord> result = new HashSet<Coord>(32);
+		final LinkedList<Coord> toTry = new LinkedList<>();
+		toTry.add(c);
+		final Set<Coord> trieds = new HashSet<>();
+		while (!toTry.isEmpty()) {
+			final Coord current = toTry.removeFirst();
+			assert DungeonUtility.inLevel(gmap.rawMap, current);
+			final boolean added = trieds.add(current);
+			if (!added)
+				continue;
+			result.add(current);
+			/* CARDINALS: intended */
+			for (Direction out : Direction.CARDINALS) {
+				final Coord neighbor = current.translate(out);
+				if (!DungeonUtility.inLevel(gmap.rawMap, neighbor) || trieds.contains(neighbor))
+					continue;
+				final RawMapSymbol rms = RawMapSymbol.ofSym(gmap.rawMap[neighbor.x][neighbor.y]);
+				switch (rms) {
+				case DOOR:
+				case FLOOR:
+				case GRASS:
+				case HIGH_GRASS:
+					toTry.add(neighbor);
+					continue;
+				case CHASM:
+				case SHALLOW_WATER:
+				case STAIR_DOWN:
+				case STAIR_UP:
+				case DEEP_WATER:
+				case WALL:
+					continue;
+				}
+				throw Utils.newUnmatchedISE(rms);
+			}
+		}
+		return result;
 	}
 
 	private static int nonWallsCells(char[][] raw) {
@@ -652,6 +897,39 @@ public class DMMapGenerator implements MapGenerator {
 		throw Utils.newUnmatchedISE(rms);
 	}
 
+	private static Queue<Coord> findCardinalPath(double[][] map, Coord src, Coord dst) {
+		return new AStarSearch(map, SearchType.MANHATTAN).path(src.x, src.y, dst.x, dst.y);
+	}
+
+	private static void addNonWallBorder(char[][] map, Zone zone, Collection<Coord> acc) {
+		for (Coord inz : zone) {
+			for (Direction out : Direction.OUTWARDS) {
+				final Coord neighbor = inz.translate(out);
+				if (!DungeonUtility.inLevel(map, neighbor))
+					continue;
+				if (acc.contains(neighbor) || zone.contains(neighbor))
+					continue;
+				final RawMapSymbol rms = RawMapSymbol.ofSym(map[neighbor.x][neighbor.y]);
+				switch (rms) {
+				case STAIR_DOWN:
+				case STAIR_UP:
+				case WALL:
+					continue;
+				case CHASM:
+				case DEEP_WATER:
+				case DOOR:
+				case FLOOR:
+				case GRASS:
+				case HIGH_GRASS:
+				case SHALLOW_WATER:
+					acc.add(neighbor);
+					continue;
+				}
+				throw Utils.newUnmatchedISE(rms);
+			}
+		}
+	}
+
 	@SuppressWarnings("unused")
 	private static /* @Nullable */ Direction isBridgeStart(char[][] map, int x, int y, char chasm) {
 		if (thisDirAndFourAntiClockDirHave(map, x, y, Direction.RIGHT, chasm))
@@ -727,5 +1005,13 @@ public class DMMapGenerator implements MapGenerator {
 
 	private static char symbolAt(char[][] rawMap, Coord c) {
 		return rawMap[c.x][c.y];
+	}
+
+	private static boolean anyContains(Iterable<? extends Collection<Coord>> collections, Coord c) {
+		for (Collection<Coord> collection : collections) {
+			if (collection.contains(c))
+				return true;
+		}
+		return false;
 	}
 }

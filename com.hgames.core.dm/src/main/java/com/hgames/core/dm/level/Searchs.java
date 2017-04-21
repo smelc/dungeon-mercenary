@@ -216,35 +216,35 @@ public class Searchs {
 					/* In doubt */
 					map[x][y] = -1;
 					continue;
-				}
+				} else
+					map[x][y] = astarMapWeightForStairsPath(rms);
 
-				switch (rms) {
-				case DOOR:
-				case FLOOR:
-				case GRASS:
-				case HIGH_GRASS:
-				case SHALLOW_WATER:
-					map[x][y] = 0.0;
-					continue;
-				case STAIR_DOWN:
-				case STAIR_UP:
-					/*
-					 * Yeah it's impassable for the player, but for path finding
-					 * to work below, we need this.
-					 */
-					map[x][y] = 0.0;
-					continue;
-				case CHASM:
-				case WALL:
-				case DEEP_WATER:
-					/* Impassable */
-					map[x][y] = -1;
-					continue;
-				}
-				throw Utils.newUnmatchedISE(rms);
 			}
 		}
 		return map;
 	}
 
+	public static double astarMapWeightForStairsPath(RawMapSymbol rms) {
+		switch (rms) {
+		case DOOR:
+		case FLOOR:
+		case GRASS:
+		case HIGH_GRASS:
+		case SHALLOW_WATER:
+			return 0.0;
+		case STAIR_DOWN:
+		case STAIR_UP:
+			/*
+			 * Yeah it's impassable for the player, but for path finding to work
+			 * below, we need this.
+			 */
+			return 0.0;
+		case CHASM:
+		case WALL:
+		case DEEP_WATER:
+			/* Impassable */
+			return -1;
+		}
+		throw Utils.newUnmatchedISE(rms);
+	}
 }

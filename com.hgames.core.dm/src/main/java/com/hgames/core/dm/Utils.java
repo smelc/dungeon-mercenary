@@ -12,6 +12,7 @@ import java.util.Queue;
 
 import com.hgames.core.dm.color.HColorCenter;
 import com.hgames.core.dm.gridelement.IMapCell;
+import com.hgames.lib.Pair;
 
 import squidpony.panel.IColoredString;
 import squidpony.panel.IMarkup;
@@ -346,6 +347,33 @@ public class Utils {
 				return Adjacency.AROUND;
 		}
 		return null;
+	}
+
+	public static /* @Nullable */ Pair<Coord, Coord> closestPair(Collection<Coord> z1, Collection<Coord> z2) {
+		int[] result = null;
+		double min = Double.MAX_VALUE;
+		for (Coord c1 : z1) {
+			for (Coord c2 : z2) {
+				if (result == null) {
+					result = new int[4];
+					result[0] = c1.x;
+					result[1] = c1.y;
+					result[2] = c2.x;
+					result[3] = c2.y;
+				} else {
+					final double local = c1.distance(c2);
+					if (local < min) {
+						min = local;
+						result[0] = c1.x;
+						result[1] = c1.y;
+						result[2] = c2.x;
+						result[3] = c2.y;
+					}
+				}
+			}
+		}
+		return result == null ? null
+				: Pair.of(Coord.get(result[0], result[1]), Coord.get(result[2], result[3]));
 	}
 
 	/**
