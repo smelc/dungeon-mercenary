@@ -26,6 +26,7 @@ import com.hgames.core.dm.level.Level;
 import com.hgames.core.dm.level.MapGenerator;
 import com.hgames.core.dm.level.Searchs;
 import com.hgames.lib.Pair;
+import com.hgames.lib.choice.PriorityCell;
 import com.hgames.lib.collection.list.Lists;
 import com.hgames.rhogue.zone.Zones;
 
@@ -54,10 +55,16 @@ import squidpony.squidmath.RNG;
  */
 public class DMMapGenerator implements MapGenerator {
 
+	protected static int seed = 128;
+
 	protected final RNG stable;
+	protected static final PriorityCell<Pair<Coord, Coord>> PCELL = PriorityCell.createEmpty();
 
 	public DMMapGenerator(RNG stable) {
-		this.stable = new RNG(128);
+		if (Global.DEBUG)
+			Global.infoLog(SquidTags.GENERATION, "RNG for level " + seed);
+		// FIXME CH Check problem with seed 139
+		this.stable = new RNG(seed);
 	}
 
 	@Override
@@ -350,19 +357,24 @@ public class DMMapGenerator implements MapGenerator {
 		final Set<Coord> border = new LinkedHashSet<Coord>(32);
 		for (Zone chasm : chasms)
 			addNonWallBorder(gmap.rawMap, chasm, border);
-		System.out.println("Chasm border: " + border);
 		// Zones reachable from a border cell, that are reachable from the
 		// stair.
 		final List<Set<Coord>> goodZones = new ArrayList<Set<Coord>>(8);
+		final List<Coord> possibleBridgesStarts = new ArrayList<Coord>();
 		// Zones reachable from a border cell, that aren't reachable from the
 		// stair.
 		final ArrayList<Set<Coord>> zonesToFix = new ArrayList<Set<Coord>>(8);
 		for (Coord chasmBorder : border) {
-			if (anyContains(goodZones, chasmBorder) || anyContains(zonesToFix, chasmBorder))
+			if (anyContains(goodZones, chasmBorder)) {
+				possibleBridgesStarts.add(chasmBorder);
+				continue;
+			}
+			if (anyContains(zonesToFix, chasmBorder))
 				continue;
 			final Set<Coord> toFix = zoneReachableFrom(gmap, chasmBorder);
 			if (toFix.isEmpty()) {
 				// Nothing to fix
+				possibleBridgesStarts.add(chasmBorder);
 				continue;
 			}
 			final Queue<Coord> connection = findCardinalPath(stairsMap, stairUp, toFix.iterator().next());
@@ -398,20 +410,40 @@ public class DMMapGenerator implements MapGenerator {
 		for (Set<Coord> zoneToFix : zonesToFix)
 			zToFix.add(new ListZone(new ArrayList<Coord>(zoneToFix)));
 		connectNeighbors(gmap, zToFix, 6);
+		if (zToFix.isEmpty())
+			/* Nothing more to do */
+			return;
+		final ArrayList<List<Coord>> possibleBridgesEnd = new ArrayList<List<Coord>>(zToFix.size());
+		for (Zone z : zToFix)
+			possibleBridgesEnd.add(cardinallyAccessibleChasmCells(gmap, z));
+		final BridgeBuilder bb = new BridgeBuilder(gmap);
+		for (List<Coord> possibleBridgeEnd : possibleBridgesEnd) {
+			PCELL.clear();
+			for (Coord start : possibleBridgesStarts) {
+				for (Coord end : possibleBridgeEnd) {
+					final int len = bb.build(stable, start, end, true);
+					PCELL.union(Pair.of(start, end), len);
+				}
+			}
+			final Pair<Coord, Coord> pair = PCELL.get();
+			if (pair == null)
+				assert false;
+			else {
+				final int len = bb.build(stable, pair.fst, pair.snd, false);
+				if (Global.DEBUG)
+					Global.infoLog(SquidTags.GENERATION, "Built bridge of length " + len);
+			}
+		}
 	}
 
-	// private void connectNeighbors(RawMap gmap, ArrayList<Zone> zonesToFix,
-	// int bound) {
-	// int prevsz = zonesToFix.size();
-	// while (true) {
-	// connectNeighbors_(gmap, zonesToFix, bound);
-	// final int newsz = zonesToFix.size();
-	// assert newsz <= prevsz;
-	// if (newsz == 1 || newsz == prevsz)
-	// break;
-	// prevsz = newsz;
-	// }
-	// }
+	private List<Coord> cardinallyAccessibleChasmCells(RawMap gmap, Zone z) {
+		final List<Coord> result = new ArrayList<Coord>(z.size() / 4);
+		for (Coord c : z) {
+			if (hasNeighborOfKind(gmap, c, Direction.CARDINALS, RawMapSymbol.CHASM))
+				result.add(c);
+		}
+		return result;
+	}
 
 	private void connectNeighbors(RawMap gmap, ArrayList<Zone> zonesToFix, int bound) {
 		final Map<Zone, Zone> zoneToConnection = new LinkedHashMap<Zone, Zone>();
@@ -465,8 +497,8 @@ public class DMMapGenerator implements MapGenerator {
 				Global.infoLog(SquidTags.GENERATION,
 						"Connected zone of size " + src.size() + " and zone of size " + dst.size()
 								+ " with a corridor of length " + connection.size());
+			zonesToFix.add(merge);
 		}
-		// FIXME CH Continue ME
 	}
 
 	private List<Coord> connectAdjacentCells(RawMap gmap, Coord src, Coord dst) {
@@ -895,6 +927,16 @@ public class DMMapGenerator implements MapGenerator {
 			return true;
 		}
 		throw Utils.newUnmatchedISE(rms);
+	}
+
+	private boolean hasNeighborOfKind(RawMap gmap, Coord c, Direction[] dirs, RawMapSymbol searched) {
+		final char s = searched.getSym();
+		for (Direction dir : dirs) {
+			final Coord neighbor = c.translate(dir);
+			if (DungeonUtility.inLevel(gmap.rawMap, neighbor) && gmap.rawMap[neighbor.x][neighbor.y] == s)
+				return true;
+		}
+		return false;
 	}
 
 	private static Queue<Coord> findCardinalPath(double[][] map, Coord src, Coord dst) {
