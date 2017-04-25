@@ -5,6 +5,9 @@ import java.util.List;
 import java.util.Map;
 
 import com.badlogic.gdx.Gdx;
+import com.badlogic.gdx.Input.Keys;
+import com.badlogic.gdx.InputMultiplexer;
+import com.badlogic.gdx.InputProcessor;
 import com.badlogic.gdx.graphics.Color;
 import com.hgames.core.dm.Global;
 import com.hgames.core.dm.Tags;
@@ -20,9 +23,9 @@ import com.hgames.core.dm.persistent.ITextMapInAssetsLoader;
 import com.hgames.core.dm.persistent.Save;
 import com.hgames.core.dm.player.IWinOrLose;
 import com.hgames.core.dm.player.KillList;
+import com.hgames.gdx.dm.AnywhereInputProcessor;
 import com.hgames.gdx.dm.GDXGame;
 import com.hgames.gdx.dm.IPlatformDependent;
-import com.hgames.gdx.dm.input.UniformInputProcessor;
 import com.hgames.lib.color.IColor;
 
 import squidpony.SquidTags;
@@ -274,19 +277,55 @@ public class GameScreen extends AbstractScreen<Color> {
 				this.setProcessor = false;
 
 				Global.infoLog(Tags.INPUT, "Setting uniform input processor that disposes the result screen");
-				Gdx.input.setInputProcessor(new UniformInputProcessor() {
-					@Override
-					public boolean mouseMoved(int screenX, int screenY) {
-						/* Do nothing */
-						return false;
-					}
+				final InputProcessor ip = new InputMultiplexer(new AnywhereInputProcessor(this),
+						new InputProcessor() {
+							@Override
+							public boolean keyDown(int keycode) {
+								return false;
+							}
 
-					@Override
-					protected void doIt() {
-						/* Go back to StartupScreen */
-						ResultClass.this.dispose();
-					}
-				});
+							@Override
+							public boolean keyUp(int keycode) {
+								if (keycode == Keys.BACKSLASH || keycode == Keys.SPACE
+										|| keycode == Keys.ENTER) {
+									dispose();
+									return true;
+								}
+								return false;
+							}
+
+							@Override
+							public boolean keyTyped(char character) {
+								return false;
+							}
+
+							@Override
+							public boolean touchDown(int screenX, int screenY, int pointer, int button) {
+								return false;
+							}
+
+							@Override
+							public boolean touchUp(int screenX, int screenY, int pointer, int button) {
+								dispose();
+								return true;
+							}
+
+							@Override
+							public boolean touchDragged(int screenX, int screenY, int pointer) {
+								return false;
+							}
+
+							@Override
+							public boolean mouseMoved(int screenX, int screenY) {
+								return false;
+							}
+
+							@Override
+							public boolean scrolled(int amount) {
+								return false;
+							}
+						});
+				Gdx.input.setInputProcessor(ip);
 			}
 
 			@Override
