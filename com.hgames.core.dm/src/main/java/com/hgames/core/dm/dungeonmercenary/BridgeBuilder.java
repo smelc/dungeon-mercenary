@@ -1,5 +1,7 @@
 package com.hgames.core.dm.dungeonmercenary;
 
+import java.util.Collection;
+
 import com.hgames.core.dm.grid.IGridConfiguration.RawMapSymbol;
 import com.hgames.core.dm.level.MapGenerator.RawMap;
 
@@ -14,19 +16,26 @@ import squidpony.squidmath.RNG;
 class BridgeBuilder {
 
 	private final RawMap gmap;
+	private final boolean allowATurn;
+	private /* @Nullable */ Direction lastStraightBridgeDirection;
 
-	BridgeBuilder(RawMap gmap) {
+	BridgeBuilder(RawMap gmap, boolean allowATurn) {
 		this.gmap = gmap;
+		this.allowATurn = allowATurn;
 	}
 
 	/**
 	 * @param start
 	 * @param end
 	 * @param dry
+	 * @param acc
+	 *            Where to record affected cells. Or null.
 	 * @return The bridge's size.
 	 */
-	int build(RNG stable, Coord start, Coord end, boolean dry) {
+	int build(RNG stable, Coord start, Coord end, Collection<Coord> acc, boolean dry) {
 		if (needTurn(start, end)) {
+			if (!allowATurn)
+				return 0;
 			final boolean b = stable.nextBoolean();
 			final Coord turn1 = getTurn(start, end, b);
 			final Coord turn2 = getTurn(start, end, !b);
@@ -34,15 +43,24 @@ class BridgeBuilder {
 			assert DungeonUtility.inLevel(gmap.rawMap, turn2);
 			final Coord pivot = turnBadness(turn1) < turnBadness(turn2) ? turn1 : turn2;
 			int result = 0;
-			result += buildLine(start, false, pivot, true, dry);
-			result += buildLine(pivot, false, end, false, dry);
+			result += buildLine(start, false, pivot, true, acc, dry);
+			result += buildLine(pivot, false, end, false, acc, dry);
+			/* Always erase */
+			lastStraightBridgeDirection = null;
 			return result;
 		} else {
-			return buildLine(start, false, end, false, dry);
+			/* Reset */
+			lastStraightBridgeDirection = null;
+			return buildLine(start, false, end, false, acc, dry);
 		}
 	}
 
-	private int buildLine(Coord start, boolean includeStart, Coord end, boolean includeEnd, boolean dry) {
+	Direction getLastStraightBridgeDirection() {
+		return lastStraightBridgeDirection;
+	}
+
+	private int buildLine(Coord start, boolean includeStart, Coord end, boolean includeEnd,
+			Collection<Coord> acc, boolean dry) {
 		/* is 'x' fixed ? */
 		final boolean x = start.x == end.x;
 		assert x || start.y == end.y;
@@ -53,10 +71,22 @@ class BridgeBuilder {
 		for (int i = min; i <= max; i++) {
 			if (i == min && !includeStart)
 				continue;
+			final Coord build = Coord.get(x ? start.x : i, x ? i : start.y);
+			if (i == min + 1) {
+				if (start.isAdjacent(build))
+					lastStraightBridgeDirection = start.toGoTo(build);
+				else {
+					assert end.isAdjacent(build);
+					lastStraightBridgeDirection = build.toGoTo(end);
+				}
+			}
 			if (i == max && !includeEnd)
 				break;
-			if (!dry)
-				buildBridgeCell(Coord.get(x ? start.x : i, x ? i : start.y));
+			if (!dry) {
+				buildBridgeCell(build);
+				if (acc != null)
+					acc.add(build);
+			}
 			result++;
 		}
 		return result;

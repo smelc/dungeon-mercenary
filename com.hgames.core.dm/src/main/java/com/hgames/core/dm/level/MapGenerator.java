@@ -11,6 +11,7 @@ import java.util.Set;
 import com.hgames.core.dm.Global;
 import com.hgames.core.dm.Utils;
 import com.hgames.core.dm.game.Game.UnbuildableLevel;
+import com.hgames.core.dm.grid.Grids;
 import com.hgames.core.dm.grid.IGridConfiguration;
 import com.hgames.core.dm.grid.IGridConfiguration.RawMapSymbol;
 
@@ -207,6 +208,11 @@ public interface MapGenerator {
 				throw Utils.newUnmatchedISE(rms);
 			}
 			return rrf;
+		}
+
+		@Override
+		public String toString() {
+			return Grids.printc(rawMap);
 		}
 	}
 }

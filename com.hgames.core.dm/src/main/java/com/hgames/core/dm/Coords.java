@@ -1,5 +1,6 @@
 package com.hgames.core.dm;
 
+import java.util.Collection;
 import java.util.Comparator;
 
 import squidpony.SquidTags;
@@ -24,6 +25,25 @@ public class Coords {
 		default:
 			return false;
 		}
+	}
+
+	public static boolean anyContains(Iterable<? extends Collection<Coord>> collections, Coord c) {
+		for (Collection<Coord> collection : collections) {
+			if (collection.contains(c))
+				return true;
+		}
+		return false;
+	}
+
+	public static boolean anyContainsAny(Iterable<? extends Collection<Coord>> collections,
+			Collection<Coord> collection) {
+		for (Collection<Coord> c : collections) {
+			for (Coord d : collection) {
+				if (c.contains(d))
+					return true;
+			}
+		}
+		return false;
 	}
 
 	public static Comparator<Coord> comparatorForDistanceFrom(final Coord c, final boolean orderAdjacents) {

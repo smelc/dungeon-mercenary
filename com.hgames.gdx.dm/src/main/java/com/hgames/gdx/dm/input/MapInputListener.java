@@ -131,6 +131,9 @@ public class MapInputListener extends InputListener {
 		final int x = xToSquidMapCell(szm, current, fx);
 		final int y = yToSquidMapCell(szm, current, fy);
 
+		if (Global.EXTRA_DEBUG)
+			game.getMessageService().write("Cell " + x + "," + y);
+
 		final IMapCell mc = current.getMapCellAt(x, y);
 
 		if (mc == null)

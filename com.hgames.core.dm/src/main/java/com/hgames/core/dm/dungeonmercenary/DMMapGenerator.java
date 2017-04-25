@@ -15,6 +15,7 @@ import java.util.Map;
 import java.util.Queue;
 import java.util.Set;
 
+import com.hgames.core.dm.Coords;
 import com.hgames.core.dm.Global;
 import com.hgames.core.dm.Utils;
 import com.hgames.core.dm.color.ForestColors;
@@ -58,13 +59,13 @@ public class DMMapGenerator implements MapGenerator {
 	protected static int seed = 128;
 
 	protected final RNG stable;
-	protected static final PriorityCell<Pair<Coord, Coord>> PCELL = PriorityCell.createEmpty();
+	protected static final PriorityCell<Pair<Coord, Coord>> PCELL2 = PriorityCell.createEmpty();
 
 	public DMMapGenerator(RNG stable) {
 		if (Global.DEBUG)
 			Global.infoLog(SquidTags.GENERATION, "RNG for level " + seed);
 		// FIXME CH Check problem with seed 139
-		this.stable = new RNG(seed);
+		this.stable = new RNG(seed++);
 	}
 
 	@Override
@@ -270,10 +271,10 @@ public class DMMapGenerator implements MapGenerator {
 			/* Generate chasms */
 			final Splash spill = new Splash();
 			spill.removeImpassableChar('#');
-			final char empty = RawMapSymbol.FLOOR.getSym();
+			final char floor = RawMapSymbol.FLOOR.getSym();
 			final char chasm = RawMapSymbol.CHASM.getSym();
 			final Set<Character> acceptable = new HashSet<Character>(1);
-			acceptable.add(empty);
+			acceptable.add(floor);
 			acceptable.add(RawMapSymbol.WALL.getSym());
 			acceptable.add(RawMapSymbol.GRASS.getSym());
 			@SuppressWarnings("unused")
@@ -305,14 +306,18 @@ public class DMMapGenerator implements MapGenerator {
 					if (betweenStairs.contains(c)) {
 						/* Leave a bridge */
 						/*
-						 * Remove the door, if any; that would be weird on a
-						 * bridge
+						 * This removes the door (if any); that would be weird
+						 * on a bridge
 						 */
-						result[c.x][c.y] = empty;
+						result[c.x][c.y] = floor;
+						eastWestDoors.remove(c);
+						southNorthDoors.remove(c);
 						it.remove();
 						mayHaveBridge |= true;
 						continue;
 					}
+					eastWestDoors.remove(c);
+					southNorthDoors.remove(c);
 					result[c.x][c.y] = chasm;
 				}
 				if (mayHaveBridge) {
@@ -360,16 +365,16 @@ public class DMMapGenerator implements MapGenerator {
 		// Zones reachable from a border cell, that are reachable from the
 		// stair.
 		final List<Set<Coord>> goodZones = new ArrayList<Set<Coord>>(8);
-		final List<Coord> possibleBridgesStarts = new ArrayList<Coord>();
+		final ArrayList<Coord> possibleBridgesStarts = new ArrayList<Coord>();
 		// Zones reachable from a border cell, that aren't reachable from the
 		// stair.
 		final ArrayList<Set<Coord>> zonesToFix = new ArrayList<Set<Coord>>(8);
 		for (Coord chasmBorder : border) {
-			if (anyContains(goodZones, chasmBorder)) {
+			if (Coords.anyContains(goodZones, chasmBorder)) {
 				possibleBridgesStarts.add(chasmBorder);
 				continue;
 			}
-			if (anyContains(zonesToFix, chasmBorder))
+			if (Coords.anyContains(zonesToFix, chasmBorder))
 				continue;
 			final Set<Coord> toFix = zoneReachableFrom(gmap, chasmBorder);
 			if (toFix.isEmpty()) {
@@ -377,14 +382,16 @@ public class DMMapGenerator implements MapGenerator {
 				possibleBridgesStarts.add(chasmBorder);
 				continue;
 			}
+			assert !Coords.anyContainsAny(goodZones, toFix);
+			assert !Coords.anyContainsAny(zonesToFix, toFix);
 			final Queue<Coord> connection = findCardinalPath(stairsMap, stairUp, toFix.iterator().next());
-			if (connection != null) {
+			if (connection == null)
+				zonesToFix.add(toFix);
+			else {
 				goodZones.add(toFix);
 				System.out.println("Zone bordering chasm (of size " + toFix.size()
 						+ ") is connected to the rest of the dungeon");
-				continue;
 			}
-			zonesToFix.add(toFix);
 		}
 		if (zonesToFix.isEmpty())
 			return;
@@ -409,29 +416,108 @@ public class DMMapGenerator implements MapGenerator {
 		final ArrayList<Zone> zToFix = new ArrayList<Zone>(zonesToFix.size());
 		for (Set<Coord> zoneToFix : zonesToFix)
 			zToFix.add(new ListZone(new ArrayList<Coord>(zoneToFix)));
+		assert Zones.allDisjoint(zToFix);
 		connectNeighbors(gmap, zToFix, 6);
+		// assert Zones.allDisjoint(zToFix);
 		if (zToFix.isEmpty())
 			/* Nothing more to do */
 			return;
+		if (Global.DEBUG)
+			Global.infoLog(SquidTags.GENERATION, "Still " + zToFix.size()
+					+ " zone(s) to connect to the main dungeon, will be done with bridges");
+		doGoodBridges(gmap, zToFix, possibleBridgesStarts);
+		if (zToFix.isEmpty())
+			/* Nothing more to do */
+			return;
+		doCrappyBridges(gmap, zToFix, possibleBridgesStarts);
+	}
+
+	private void doGoodBridges(RawMap gmap, ArrayList<Zone> zToFix, ArrayList<Coord> possibleBridgesStarts) {
+		final List<Zone> chasms = gmap.getChasms();
+		if (chasms == null || chasms.isEmpty()) {
+			assert false;
+			return;
+		}
+		final Coord chasmCenter = Zones.center(chasms);
 		final ArrayList<List<Coord>> possibleBridgesEnd = new ArrayList<List<Coord>>(zToFix.size());
 		for (Zone z : zToFix)
 			possibleBridgesEnd.add(cardinallyAccessibleChasmCells(gmap, z));
-		final BridgeBuilder bb = new BridgeBuilder(gmap);
-		for (List<Coord> possibleBridgeEnd : possibleBridgesEnd) {
-			PCELL.clear();
-			for (Coord start : possibleBridgesStarts) {
-				for (Coord end : possibleBridgeEnd) {
-					final int len = bb.build(stable, start, end, true);
-					PCELL.union(Pair.of(start, end), len);
+		/*
+		 * 'false' conditions the use of 'getLastStraightBridgeDirection' below
+		 */
+		final BridgeBuilder bb = new BridgeBuilder(gmap, false);
+		int i = -1;
+		/* true if last bridge was east-west, false if north-south */
+		Boolean lastOrientation = null;
+		for (List<Coord> possibleBridgesEnds : possibleBridgesEnd) {
+			i++;
+			PCELL2.clear();
+			for (Coord possibleBridgeStart : possibleBridgesStarts) {
+				for (Coord possibleBridgeEnd : possibleBridgesEnds) {
+					int priority = bb.build(stable, possibleBridgeStart, possibleBridgeEnd, null, true);
+					if (lastOrientation != null) {
+						final Direction dir = bb.getLastStraightBridgeDirection();
+						final boolean orientation = dir == Direction.LEFT || dir == Direction.RIGHT;
+						if (orientation == lastOrientation)
+							/* Avoid successive parallel bridges */
+							priority = priority * 3;
+					}
+					if (priority == 0)
+						continue;
+					final Coord bridgeCenter = mean(possibleBridgeStart, possibleBridgeEnd);
+					priority += chasmCenter.distance(bridgeCenter);
+					if (priority < 0)
+						priority = 0;
+					/* Take the shortest bridge closest to the chasm's center */
+					PCELL2.union(Pair.of(possibleBridgeStart, possibleBridgeEnd), priority);
 				}
 			}
-			final Pair<Coord, Coord> pair = PCELL.get();
+			final Pair<Coord, Coord> pair = PCELL2.get();
+			if (pair != null) {
+				/*
+				 * Augment the possible bridge starts, to allow a bridge to
+				 * start from another bridge.
+				 */
+				final int bsz = bb.build(stable, pair.fst, pair.snd, possibleBridgesStarts, false);
+				final Direction dir = bb.getLastStraightBridgeDirection();
+				assert dir.isCardinal();
+				lastOrientation = dir == Direction.LEFT || dir == Direction.RIGHT;
+				if (Global.DEBUG) {
+					Global.infoLog(SquidTags.GENERATION,
+							"Built a 'good' bridge to zone of size " + zToFix.get(i).size());
+					Global.infoLog(SquidTags.GENERATION,
+							"Bridge goes from " + pair.fst + " to " + pair.snd + " and is of size " + bsz);
+				}
+				zToFix.remove(i);
+				i--;
+			}
+		}
+	}
+
+	private void doCrappyBridges(RawMap gmap, ArrayList<Zone> zToFix, List<Coord> possibleBridgesStarts) {
+		final ArrayList<List<Coord>> possibleBridgesEnd = new ArrayList<List<Coord>>(zToFix.size());
+		for (Zone z : zToFix)
+			possibleBridgesEnd.add(cardinallyAccessibleChasmCells(gmap, z));
+		final BridgeBuilder bb = new BridgeBuilder(gmap, true);
+		int i = -1;
+		for (List<Coord> possibleBridgeEnd : possibleBridgesEnd) {
+			i++;
+			PCELL2.clear();
+			for (Coord start : possibleBridgesStarts) {
+				for (Coord end : possibleBridgeEnd) {
+					final int len = bb.build(stable, start, end, null, true);
+					PCELL2.union(Pair.of(start, end), len);
+				}
+			}
+			final Pair<Coord, Coord> pair = PCELL2.get();
 			if (pair == null)
 				assert false;
 			else {
-				final int len = bb.build(stable, pair.fst, pair.snd, false);
+				final int len = bb.build(stable, pair.fst, pair.snd, null, false);
 				if (Global.DEBUG)
-					Global.infoLog(SquidTags.GENERATION, "Built bridge of length " + len);
+					Global.infoLog(SquidTags.GENERATION, "Built crappy bridge of length " + len);
+				zToFix.remove(i);
+				i--;
 			}
 		}
 	}
@@ -467,38 +553,49 @@ public class DMMapGenerator implements MapGenerator {
 				}
 			}
 		}
-		final Map<Zone, Zone> zoneToMerge = new LinkedHashMap<Zone, Zone>();
+		final Map<Zone, Zone> zoneToMerge = new HashMap<Zone, Zone>();
 		final Iterator<Zone> kit = zoneToConnection.keySet().iterator();
 		while (kit.hasNext()) {
 			final Zone src = kit.next();
 			final Zone dst = zoneToConnection.get(src);
-			assert src != dst;
-			assert Zones.connectingDistance(src, src) <= bound;
-			final Pair<Coord, Coord> link = Zones.getAClosestPair(src, dst);
-			if (link == null) {
-				Global.errLog(SquidTags.GENERATION, "Unexpectedly found no connection between zones");
-				assert false;
+			final Zone merge = connect(gmap, src, dst);
+			if (merge == null)
 				continue;
-			}
-			final List<Coord> connection = link.fst.isAdjacent(link.snd)
-					? connectAdjacentCells(gmap, link.fst, link.snd)
-					: makeCorridor(gmap, link.fst, false, link.snd, false);
-			if (connection == null || connection.isEmpty()) {
-				Global.errLog(SquidTags.GENERATION,
-						"Unexpectedly computed an empty connection between zones");
-				continue;
-			}
+			kit.remove();
 			zonesToFix.remove(src);
 			zonesToFix.remove(dst);
-			final Zone merge = Zones.union(src, dst, new ListZone(connection));
+			if (zoneToMerge.containsKey(src))
+				zonesToFix.remove(zoneToMerge.get(src));
+			if (zoneToMerge.containsKey(dst))
+				zonesToFix.remove(zoneToMerge.get(dst));
 			zoneToMerge.put(src, merge);
 			zoneToMerge.put(dst, merge);
-			if (Global.DEBUG)
-				Global.infoLog(SquidTags.GENERATION,
-						"Connected zone of size " + src.size() + " and zone of size " + dst.size()
-								+ " with a corridor of length " + connection.size());
 			zonesToFix.add(merge);
+			if (Global.DEBUG && !zonesToFix.isEmpty())
+				Global.infoLog(SquidTags.GENERATION, "Still " + zonesToFix.size() + " zone(s) to fix");
 		}
+	}
+
+	private Zone connect(RawMap gmap, Zone src, Zone dst) {
+		assert src != dst;
+		final Pair<Coord, Coord> link = Zones.getAClosestPair(src, dst);
+		if (link == null) {
+			Global.errLog(SquidTags.GENERATION, "Unexpectedly found no connection between zones");
+			assert false;
+			return null;
+		}
+		final List<Coord> connection = link.fst.isAdjacent(link.snd)
+				? connectAdjacentCells(gmap, link.fst, link.snd)
+				: makeCorridor(gmap, link.fst, false, link.snd, false);
+		if (connection == null || connection.isEmpty()) {
+			Global.errLog(SquidTags.GENERATION, "Unexpectedly computed an empty connection between zones");
+			return null;
+		}
+		final Zone merge = Zones.union(src, dst, new ListZone(connection));
+		if (Global.DEBUG)
+			Global.infoLog(SquidTags.GENERATION, "Connected zone of size " + src.size() + " and zone of size "
+					+ dst.size() + " with a corridor of length " + connection.size());
+		return merge;
 	}
 
 	private List<Coord> connectAdjacentCells(RawMap gmap, Coord src, Coord dst) {
@@ -816,6 +913,8 @@ public class DMMapGenerator implements MapGenerator {
 
 	/**
 	 * @param doors
+	 *            A surapproximation of the doors (some may have been removed
+	 *            already when doing chasms).
 	 * @param eastWestOrNorthSouth
 	 * @return The number of doors removed.
 	 */
@@ -845,6 +944,9 @@ public class DMMapGenerator implements MapGenerator {
 
 	private boolean shouldRemoveUselessDoor(char[][] rawMap, Coord door, Direction blockingDir,
 			Direction goDir) {
+		if (rawMap[door.x][door.y] == RawMapSymbol.DOOR.getSym())
+			/* Door was removed already */
+			return false;
 		Coord neighbor = null;
 		{
 			neighbor = door.translate(blockingDir);
@@ -1049,11 +1151,7 @@ public class DMMapGenerator implements MapGenerator {
 		return rawMap[c.x][c.y];
 	}
 
-	private static boolean anyContains(Iterable<? extends Collection<Coord>> collections, Coord c) {
-		for (Collection<Coord> collection : collections) {
-			if (collection.contains(c))
-				return true;
-		}
-		return false;
+	private static Coord mean(Coord c1, Coord c2) {
+		return Coord.get((c1.x + c2.x) / 2, (c1.y + c2.y / 2));
 	}
 }
