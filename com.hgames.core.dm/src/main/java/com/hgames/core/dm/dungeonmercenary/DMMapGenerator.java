@@ -56,18 +56,14 @@ import squidpony.squidmath.RNG;
  */
 public class DMMapGenerator implements MapGenerator {
 
-	protected static int seed = 128;
-
 	protected final RNG stable;
 	protected static final PriorityCell<Pair<Coord, Coord>> PCELL2 = PriorityCell.createEmpty();
 
 	public DMMapGenerator(RNG stable) {
-		if (Global.DEBUG)
-			Global.infoLog(SquidTags.GENERATION, "RNG for level " + seed);
 		// Funky seeds for bridges: 134, 136, 150 (fix this last one)
 		// TODO Correct problem with seed 132 (deep water makes
 		// part of the dungeon unreachable)
-		this.stable = new RNG(seed++);
+		this.stable = stable;
 	}
 
 	@Override

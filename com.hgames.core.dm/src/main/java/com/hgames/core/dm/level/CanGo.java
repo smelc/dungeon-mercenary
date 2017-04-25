@@ -50,6 +50,11 @@ class CanGo {
 		dest = null;
 	}
 
+	/**
+	 * @param animate
+	 * @param dir
+	 *            The direction where {@code animate} is trying to go.
+	 */
 	IMoveResolution canGo(Game<?> game, IAnimate animate, Direction dir, /* @Nullable */ MoveOption moption,
 			boolean dry) {
 		final IMessages msgs = game.getGlobal().messages;
@@ -177,6 +182,13 @@ class CanGo {
 		}
 	}
 
+	/**
+	 * @param e
+	 * @param dir
+	 *            The direction where {@code e} is trying to go.
+	 * @param pullOrPush
+	 *            Whether a pull or push has been requested.
+	 */
 	private IMoveResolution noBlocker(Game<?> game, IAnimate e, Direction dir, boolean pullOrPush,
 			boolean dash) {
 		ItemOrTrap picked = null;

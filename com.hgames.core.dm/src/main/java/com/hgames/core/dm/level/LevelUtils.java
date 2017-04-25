@@ -312,6 +312,11 @@ public class LevelUtils {
 		throw Utils.newUnmatchedMapCellKind(mc);
 	}
 
+	/**
+	 * @param ae
+	 * @param d
+	 *            The direction where {@code ae} is going
+	 */
 	static /* @Nullable */ List<Coord> pullOrPush(HPool pool, Level<?> level, IAnimate ae, Direction d) {
 		final List<Coord> result = pullOrPush0(pool, level, ae, d);
 		if (Global.DEBUG && result != null && !result.isEmpty()) {
@@ -475,12 +480,17 @@ public class LevelUtils {
 		return true;
 	}
 
-	/** @return The barrels pushed, if any */
+	/**
+	 * @param ae
+	 * @param d
+	 *            The direction where {@code ae} is going
+	 * @return The barrels pulled or pushed, if any
+	 */
 	private static/* @Nullable */ List<Coord> pullOrPush0(HPool pool, Level<?> level, IAnimate ae,
 			Direction d) {
 		/* Push has priority over pull, hence starting with push */
 		final Coord aec = ae.toCoord();
-		List<Coord> result = barrelsToTheOf(level, d, aec);
+		List<Coord> result = barrelsToPullOrPush(level, d, aec, false);
 		if (result != null && !result.isEmpty()) {
 			/*
 			 * It's a push, the cell behind the barrels must allow to push the
@@ -493,7 +503,7 @@ public class LevelUtils {
 			if (acceptsBarrel(level.grid.map[afterLast.x][afterLast.y]))
 				return result;
 		}
-		result = barrelsToTheOf(level, d.opposite(), aec);
+		result = barrelsToPullOrPush(level, d.opposite(), aec, true);
 		if (result == null || result.isEmpty())
 			return null;
 		else {
@@ -505,10 +515,13 @@ public class LevelUtils {
 	/**
 	 * @param dir
 	 * @param c
+	 * @param pullOrPush
+	 *            Whether it's a pull or push.
 	 * @return The barrels to the {@code dir} of {@code c} or {@code null} if
 	 *         none.
 	 */
-	private static /* @Nullable */ List<Coord> barrelsToTheOf(Level<?> level, Direction dir, Coord c) {
+	private static /* @Nullable */ List<Coord> barrelsToPullOrPush(Level<?> level, Direction dir, Coord c,
+			boolean pullOrPush) {
 		List<Coord> result = null;
 		Coord next = c;
 		loop: while (true) {
@@ -523,6 +536,9 @@ public class LevelUtils {
 					if (result == null)
 						result = new LinkedList<Coord>();
 					result.add(next);
+					if (pullOrPush && result.size() == 1)
+						/* Cannot pull more than one barrel */
+						break loop;
 					continue loop;
 				} else
 					break loop;

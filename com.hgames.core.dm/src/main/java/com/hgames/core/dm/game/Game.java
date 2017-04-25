@@ -468,6 +468,8 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 		if (barrels == null || barrels.isEmpty())
 			return;
 
+		assert !pullOrPush || barrels.size() <= 1 : "At most one barrel can be pulled at a time";
+
 		/*
 		 * If it's a push, we start pushing the last barrel (the pusher will be
 		 * moved afterwards). It is possible that a barrel falls through a
