@@ -1208,9 +1208,11 @@ public class EnglishMessages extends MessagesSkeleton {
 	public String youUnequip(Item item) {
 		switch (item.getItemKind()) {
 		case ARMOR:
+			return "You take the " + getSimpleNounPhrase(item) + " off.";
 		case SHIELD:
+			return "You unstrap the " + getSimpleNounPhrase(item) + " from your forearm.";
 		case RING:
-			return "You remove the " + getSimpleNounPhrase(item) + ".";
+			return "You remove the " + getSimpleNounPhrase(item) + " from your finger.";
 		case BOMB:
 		case POTION:
 		case RUNIC:
