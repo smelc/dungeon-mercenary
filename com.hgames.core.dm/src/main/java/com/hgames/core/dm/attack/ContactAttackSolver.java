@@ -244,9 +244,11 @@ public class ContactAttackSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> 
 							attacked.getInventory().getSecondWieldedWeapon()), null);
 				} else if (twoParryNShieldHitP <= roll) {
 					/* Shield helped */
+					addInfo(messages.block(attacked, attacker));
 					handleArmorOrShieldRunics(detail, dealer, false);
 				} else {
 					/* Armor helped */
+					assert ARMOR_DECREASES_HIT_PROBABILITY;
 					assert roll < twoParryHitP;
 					handleArmorOrShieldRunics(detail, dealer, true);
 				}

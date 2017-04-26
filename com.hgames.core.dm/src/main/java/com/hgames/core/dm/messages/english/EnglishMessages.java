@@ -2684,6 +2684,34 @@ public class EnglishMessages extends MessagesSkeleton {
 	}
 
 	@Override
+	public String block(IAnimate blocker, IAnimate attacker) {
+		final StringBuilder result = new StringBuilder();
+		if (blocker.isPlayer())
+			result.append("You block");
+		else
+			result.append("The " + presentMonsterKind(blocker.getMonsterKind()) + " blocks");
+		result.append(" ");
+		if (attacker.isPlayer()) {
+			if (blocker.isPlayer())
+				result.append("the other player's");
+			else
+				result.append("your");
+		} else
+			result.append("the " + presentMonsterKind(attacker.getMonsterKind()) + "'s");
+		result.append(" blow ");
+		if (blocker.isPlayer())
+			result.append("with your shield");
+		else {
+			result.append("with ");
+			result.append(toPossessive(getGender(blocker.getMonsterKind())));
+			result.append(" shield");
+		}
+
+		result.append(".");
+		return result.toString();
+	}
+
+	@Override
 	public String wakesUp(IAnimate ae) {
 		if (ae.isPlayer())
 			return ae.getName() + " wakes up.";

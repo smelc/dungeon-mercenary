@@ -709,6 +709,8 @@ public interface IMessages extends com.hgames.rhogue.messages.IMessages {
 	 */
 	public String parry(IAnimate parrier, IAnimate attacker, /* @Nullable */Weapon w);
 
+	public String block(IAnimate blocker, IAnimate attacker);
+
 	public String wakesUp(IAnimate ae);
 
 	public String wavesHisHandAndAFooAppear(IAnimate caster, MKind appear);
