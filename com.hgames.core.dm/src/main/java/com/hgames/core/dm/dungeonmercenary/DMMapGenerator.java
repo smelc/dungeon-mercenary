@@ -420,15 +420,6 @@ public class DMMapGenerator implements MapGenerator {
 			Global.infoLog(SquidTags.GENERATION,
 					"Size of the zone" + (nb == 1 ? "" : "s") + ": " + sizes.toString());
 		}
-		for (Set<Coord> toFix : zonesToFix) {
-			final Zone z = new ListZone(new ArrayList<Coord>(toFix));
-			final Coord center = z.getCenter();
-			for (Coord c : toFix) {
-				if (center.equals(c))
-					continue;
-				gmap.rawMap[c.x][c.y] = RawMapSymbol.HIGH_GRASS.getSym();
-			}
-		}
 		final ArrayList<Zone> zToFix = new ArrayList<Zone>(zonesToFix.size());
 		for (Set<Coord> zoneToFix : zonesToFix)
 			zToFix.add(new ListZone(new ArrayList<Coord>(zoneToFix)));

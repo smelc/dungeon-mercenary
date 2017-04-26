@@ -175,6 +175,8 @@ public class GameInputProcessor implements InputProcessor {
 			handleDirection(d);
 			return true;
 		}
+		if (!someMenu && !lost && handleAlternativeKeyTypedDirection(character))
+			return true;
 
 		if (!someMenu && !lost && Character.isDigit(character)) {
 			if (handleSpellShortcut(character))
@@ -276,6 +278,52 @@ public class GameInputProcessor implements InputProcessor {
 		// /* Unrecognized */
 
 		return false;
+	}
+
+	private boolean handleAlternativeKeyTypedDirection(char character) {
+		Direction d = null;
+		switch (character) {
+		case '':
+			/* Ctrl-l */
+			d = Direction.RIGHT;
+			break;
+		case '':
+			/* Ctrl-k */
+			d = Direction.UP;
+			break;
+		case '':
+			/* Ctrl-b */
+			d = Direction.DOWN_LEFT;
+			break;
+		case '':
+			/* Ctrl-n */
+			d = Direction.DOWN_RIGHT;
+			break;
+		case '':
+			/* Ctrl-u */
+			d = Direction.UP_RIGHT;
+			break;
+		case '':
+			/* Ctrl-y */
+			d = Direction.UP_LEFT;
+			break;
+		default:
+			/*
+			 * Because for those two, no unicode char is generated for "ctrl+the
+			 * character"
+			 */
+			if (Gdx.input.isKeyPressed(Keys.J))
+				d = Direction.DOWN;
+			else if (Gdx.input.isKeyPressed(Keys.H))
+				d = Direction.LEFT;
+			break;
+		}
+		if (d == null)
+			return false;
+		else {
+			handleDirection(d);
+			return true;
+		}
 	}
 
 	private boolean tryEnterCommandMode(char typed) {
@@ -532,7 +580,7 @@ public class GameInputProcessor implements InputProcessor {
 		final boolean dash = Gdx.input.isKeyPressed(Keys.SHIFT_LEFT)
 				|| Gdx.input.isKeyPressed(Keys.SHIFT_RIGHT);
 		final boolean pull = Gdx.input.isKeyPressed(Keys.CONTROL_LEFT)
-				|| Gdx.input.isKeyJustPressed(Keys.CONTROL_RIGHT);
+				|| Gdx.input.isKeyPressed(Keys.CONTROL_RIGHT);
 		return MoveOption.of(dash, Gdx.input.isKeyPressed(Keys.ALT_LEFT),
 				Gdx.input.isKeyPressed(Keys.ALT_RIGHT), pull);
 	}
