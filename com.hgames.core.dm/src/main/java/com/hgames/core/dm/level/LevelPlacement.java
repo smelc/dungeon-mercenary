@@ -1063,6 +1063,11 @@ public class LevelPlacement extends LightLevelPlacement {
 		final IMonsterGenerator monsterGenerator = lg.getMonsterGenerator(level.depth);
 		final Set<IAnimate> monstersToPut = new HashSet<>(
 				monsterGenerator.getMonsters(stable, lg.getNumberOfMonsters(level.depth)));
+		if (Global.DEBUG) {
+			final int sz = monstersToPut.size();
+			Global.infoLog(SquidTags.GENERATION,
+					sz + " monster" + (sz == 1 ? "has" : "s have") + " to be put");
+		}
 		monsterGenerator.groupify(stable, monstersToPut);
 		assert LevelPlacement.disjointGroups(monstersToPut);
 		final HashSet<IAnimate> result = new HashSet<>(monstersToPut.size());

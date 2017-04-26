@@ -215,8 +215,6 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 
 	public static final int MAX_DEPTH = 14;
 
-	private static final int ALTAR_BG_WEIGHT = 20;
-
 	private static final long serialVersionUID = 4149629882783524883L;
 
 	/**
@@ -1004,6 +1002,7 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 		final boolean omniscient = global.omniscient;
 
 		final int nbAAPC = altarAffectedPerlinCells.size();
+		final int altarBGWeight = 20;
 
 		for (int x = 0; x < width; x++) {
 			for (int y = 0; y < height; y++) {
@@ -1032,7 +1031,7 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 							if (aapc.altar.isActive()) {
 								if (aapc.getAffectedCells().contains(c)) {
 									base = colorCenter.get(ImmutableIColor.weightedMean(iemptyBG,
-											ALTAR_BG_WEIGHT, aapc.altar.ak.toColor(), 1));
+											altarBGWeight, aapc.altar.ak.toColor(), 1));
 									break;
 								}
 							} else
@@ -1073,7 +1072,7 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 						final AltarAffectedPerlinCells aapc = altarAffectedPerlinCells.get(i);
 						if (aapc.altar.isActive()) {
 							if (c.equals(aapc.center)) {
-								base = colorCenter.get(ImmutableIColor.weightedMean(iemptyBG, ALTAR_BG_WEIGHT,
+								base = colorCenter.get(ImmutableIColor.weightedMean(iemptyBG, altarBGWeight,
 										aapc.altar.ak.toColor(), 1));
 								break;
 							}

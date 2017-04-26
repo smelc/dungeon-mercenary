@@ -257,11 +257,11 @@ public class DMLevelGenerator implements LevelGenerator {
 
 	@Override
 	public int getNumberOfMonsters(int depth) {
-		if (depth == Level.STARTING_DEPTH)
+		if (depth == 1)
 			return 8;
-		else if (depth == Level.STARTING_DEPTH + 1)
+		else if (depth == 2)
 			return 10;
-		else if (depth == Level.STARTING_DEPTH + 2)
+		else if (depth == 3)
 			return 12;
 		else
 			return 16;
