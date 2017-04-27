@@ -54,23 +54,6 @@ class ZOIComputer {
 		return CoordPacker.allPacked(s);
 	}
 
-	@Deprecated
-	Zone getSpecialRoomsZOI(Coord roomCenter) {
-		computeCenterToZOI(false);
-
-		final short[] s = centerToSpecialRoomZOI.get(roomCenter);
-		if (s == null) {
-			Global.infoLog(SquidTags.GENERATION, "Asking the ZOI of an unknown center: " + roomCenter);
-			return EmptyZone.INSTANCE;
-		}
-
-		final Coord[] allPacked = CoordPacker.allPacked(s);
-		final List<Coord> list = new ArrayList<Coord>(allPacked.length);
-		for (Coord c : allPacked)
-			list.add(c);
-		return new ListZone(list);
-	}
-
 	List<Coord> getCenters() {
 		final List<Rectangle> rooms;
 		if (gmap == null)
@@ -92,10 +75,10 @@ class ZOIComputer {
 		return result;
 	}
 
-	private void computeCenterToZOI(boolean redCarpet) {
-		if (redCarpet && centerToRedCarpetZOI != null)
+	private void computeCenterToZOI(boolean redCarpetOrSpecialRooms) {
+		if (redCarpetOrSpecialRooms && centerToRedCarpetZOI != null)
 			return;
-		if (!redCarpet && centerToSpecialRoomZOI != null)
+		if (!redCarpetOrSpecialRooms && centerToSpecialRoomZOI != null)
 			return;
 		/* Need to compute it */
 		final List<Coord> centers_ = getCenters();
@@ -105,7 +88,7 @@ class ZOIComputer {
 		final Set<Coord> doors, grasses;
 		{
 			doors = level.turnFoosIntoBlahsOrBackInRawMap(RawMapSymbol.DOOR, null, RawMapSymbol.WALL);
-			if (redCarpet)
+			if (redCarpetOrSpecialRooms)
 				grasses = level.turnFoosIntoBlahsOrBackInRawMap(RawMapSymbol.GRASS, null, RawMapSymbol.WALL);
 			else
 				grasses = Collections.emptySet();
@@ -115,13 +98,13 @@ class ZOIComputer {
 
 		{
 			level.turnFoosIntoBlahsOrBackInRawMap(RawMapSymbol.DOOR, doors, RawMapSymbol.WALL);
-			if (redCarpet)
+			if (redCarpetOrSpecialRooms)
 				level.turnFoosIntoBlahsOrBackInRawMap(RawMapSymbol.GRASS, grasses, RawMapSymbol.WALL);
 		}
 
 		final short[][] zois = zoi.calculate();
 		final Map<Coord, short[]> map = new HashMap<>(zois.length);
-		if (redCarpet)
+		if (redCarpetOrSpecialRooms)
 			centerToRedCarpetZOI = map;
 		else
 			centerToSpecialRoomZOI = map;

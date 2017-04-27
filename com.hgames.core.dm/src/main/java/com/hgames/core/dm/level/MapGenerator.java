@@ -182,6 +182,22 @@ public interface MapGenerator {
 			return grasses;
 		}
 
+		public boolean contains(Zone z, char c) {
+			for (Coord coord : z) {
+				if (rawMap[coord.x][coord.y] != c)
+					return false;
+			}
+			return true;
+		}
+
+		public boolean hasStairs(Coord stairUp, Coord stairDown) {
+			if (rawMap[stairUp.x][stairUp.y] != RawMapSymbol.STAIR_UP.getSym())
+				return false;
+			if (rawMap[stairDown.x][stairDown.y] != RawMapSymbol.STAIR_DOWN.getSym())
+				return false;
+			return true;
+		}
+
 		private static RectangleRoomFinder buildRectangleRoomsFinder(char[][] rawMap) {
 			final RectangleRoomFinder rrf = new RectangleRoomFinder(rawMap);
 			for (RawMapSymbol rms : RawMapSymbol.values()) {

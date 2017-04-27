@@ -79,7 +79,7 @@ public final class RingImpl extends SkeletonWithBoostRunics implements Ring {
 
 	@Override
 	public char toDraw() {
-		return 'o';
+		return 'õ';
 	}
 
 	@Override

@@ -494,10 +494,12 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 		for (AltarAffectedPerlinCells aapc : altarAffectedPerlinCells)
 			perlinAffectedCells.addAll(aapc.getAffectedCells());
 
-		if (start == null)
-			throw new UnbuildableLevel("Stair up is missing");
-		if (exit == null)
-			throw new UnbuildableLevel("Stair down is missing");
+		if (start == null || exit == null) {
+			final String msg = "Stair " + (start == null ? "up" : "down") + " is missing";
+			if (Global.DEBUG)
+				Global.infoLog(SquidTags.GENERATION, "Discarding level (" + msg + "): " + grid.toString());
+			throw new UnbuildableLevel(msg);
+		}
 	}
 
 	public boolean needReinit() {

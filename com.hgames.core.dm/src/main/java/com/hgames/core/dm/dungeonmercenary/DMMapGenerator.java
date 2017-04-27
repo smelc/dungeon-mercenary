@@ -22,6 +22,7 @@ import com.hgames.core.dm.color.ForestColors;
 import com.hgames.core.dm.color.MudColors;
 import com.hgames.core.dm.game.Game.UnbuildableLevel;
 import com.hgames.core.dm.grid.Constants;
+import com.hgames.core.dm.grid.Grids;
 import com.hgames.core.dm.grid.IGridConfiguration.RawMapSymbol;
 import com.hgames.core.dm.level.Level;
 import com.hgames.core.dm.level.MapGenerator;
@@ -29,6 +30,8 @@ import com.hgames.core.dm.level.Searchs;
 import com.hgames.lib.Pair;
 import com.hgames.lib.choice.PriorityCell;
 import com.hgames.lib.collection.list.Lists;
+import com.hgames.rhogue.generation.corridor.CorridorComputer;
+import com.hgames.rhogue.generation.corridor.Corridors;
 import com.hgames.rhogue.zone.Zones;
 
 import squidpony.SquidTags;
@@ -58,12 +61,13 @@ public class DMMapGenerator implements MapGenerator {
 
 	protected final RNG stable;
 	protected static final PriorityCell<Pair<Coord, Coord>> PCELL2 = PriorityCell.createEmpty();
+	private static int seed = 256;
 
 	public DMMapGenerator(RNG stable) {
 		// Funky seeds for bridges: 134, 136, 150 (fix this last one)
 		// TODO Correct problem with seed 132 (deep water makes
 		// part of the dungeon unreachable)
-		this.stable = stable;
+		this.stable = new RNG(seed);
 	}
 
 	@Override
@@ -149,15 +153,13 @@ public class DMMapGenerator implements MapGenerator {
 			if (arch)
 				stairUp = generateStartingArch(result);
 			else
-				stairUp = generateStair(stable, validWallsForStairs, false);
-			if (stairUp == null)
-				throw new UnbuildableLevel("Cannot place " + (arch ? "starting arch" : "stair up"));
+				stairUp = generateStair(result, stable, validWallsForStairs, false);
+			assert stairUp != null;
 			if (Global.DEBUG)
 				Global.infoLog(SquidTags.GENERATION,
 						"Generated " + (arch ? "arch" : "upward stair") + " at " + stairUp);
-			stairDown = generateStair(stable, validWallsForStairs, true);
-			if (stairDown == null)
-				throw new UnbuildableLevel("Cannot place stair down");
+			stairDown = generateStair(result, stable, validWallsForStairs, true);
+			assert stairDown != null;
 			if (Global.DEBUG)
 				Global.infoLog(SquidTags.GENERATION, "Generated "
 						+ (depth == Level.MAX_DEPTH ? "escape" : "downward stair") + " at " + stairDown);
@@ -174,101 +176,29 @@ public class DMMapGenerator implements MapGenerator {
 			 * that. If it does, turn it into shallow water (done below).
 			 */
 			final Queue<Coord> path = findCardinalPath(stairsMap, stairUp, stairDown);
-			if (path == null)
+			if (path == null) {
+				if (Global.DEBUG)
+					Global.errLog(SquidTags.GENERATION, "Discarding level " + Grids.printc(result));
 				throw new UnbuildableLevel("Cannot find path between stairs");
+			}
 			betweenStairs = Utils.toHashSet(path);
 		}
 
 		final RawMap gmap = new RawMap(result, betweenStairs);
 
-		final int[] chasms = getChasms(depth);
-
 		if (0 < wp) {
-			/* Generate water */
-			final int islands = wp / 10;
-			final Splash spill = new Splash();
-			for (RawMapSymbol rms : RawMapSymbol.values()) {
-				switch (rms) {
-				case DOOR:
-				case FLOOR:
-					/*
-					 * If a case is added here, an assert below should change.
-					 */
-					/* Can spill water on */
-					continue;
-				case CHASM:
-				case HIGH_GRASS:
-				case GRASS:
-				case SHALLOW_WATER:
-				case STAIR_DOWN:
-				case STAIR_UP:
-				case WALL:
-				case DEEP_WATER:
-					/* cannot be spilled on */
-					spill.addImpassableChar(rms.getSym());
-					continue;
-				}
-			}
-			final char wall = RawMapSymbol.WALL.getSym();
-			final char empty = RawMapSymbol.FLOOR.getSym();
-			final char water = RawMapSymbol.DEEP_WATER.getSym();
-			final char shallowWater = RawMapSymbol.SHALLOW_WATER.getSym();
-			final char door = RawMapSymbol.DOOR.getSym();
-			/* Doors can be passed, otherwise spills cannot expand enough */
-			final int walkables = nonWallsCells(result);
-			final int totalVolume = (walkables * wp) / 100;
-			final int eachIslandVolume = totalVolume / islands;
-			final Set<Character> acceptable = new HashSet<Character>(1);
-			acceptable.add(RawMapSymbol.FLOOR.getSym());
-			for (int i = 0; i < islands; i++) {
-				final Coord start = DungeonUtility.getRandomCell(stable, result, acceptable, 32);
-				if (start == null)
-					continue;
-				final Collection<Coord> spilled = spill.spill(stable, result, start, eachIslandVolume, 0);
-				// if (!spilled.isEmpty() && Global.DEBUG) {
-				// Global.log(SquidTags.GENERATION, "Generated spill of size
-				// " +
-				// spilled.size()
-				// + " (requested " + eachIslandVolume + ")");
-				// }
-				for (Coord c : spilled) {
-					final int x = c.x;
-					final int y = c.y;
-					/* Because of calls to 'addImpassableChar' above */
-					assert result[x][y] == empty || result[x][y] == door
-							|| result[x][y] == Constants.SQUIDLIB_ADDITIONAL_DOOR;
-					result[x][y] = water;
-				}
-				nextc: for (Coord c : spilled) {
-					if (betweenStairs.contains(c)) {
-						/* Leave path intact */
-						result[c.x][c.y] = shallowWater;
-						continue nextc;
-					}
-
-					for (Direction dir : Direction.OUTWARDS) {
-						final Coord d = c.translate(dir);
-						if (DungeonUtility.inLevel(result, d)) {
-							final char ch = result[d.x][d.y];
-							if (ch != wall && ch != water) {
-								/*
-								 * A frontier with walkable terrain, make it
-								 * shallow water
-								 */
-								result[d.x][d.y] = shallowWater;
-								continue nextc;
-							}
-						}
-
-					}
-				}
-			}
+			generateWater(result, betweenStairs, wp, stairUp, stairDown);
+			assert gmap.hasStairs(stairUp, stairDown);
 		}
+
+		final int[] chasms = getChasms(depth);
 
 		if (0 < chasms.length) {
 			/* Generate chasms */
 			final Splash spill = new Splash();
-			spill.removeImpassableChar('#');
+			spill.removeImpassableChar(RawMapSymbol.WALL.getSym());
+			spill.addImpassableChar(RawMapSymbol.STAIR_UP.getSym());
+			spill.addImpassableChar(RawMapSymbol.STAIR_DOWN.getSym());
 			final char floor = RawMapSymbol.FLOOR.getSym();
 			final char chasm = RawMapSymbol.CHASM.getSym();
 			final Set<Character> acceptable = new HashSet<Character>(1);
@@ -290,7 +220,6 @@ public class DMMapGenerator implements MapGenerator {
 						2);
 				final int bound = spilt.size();
 				if (bound == 0)
-					/* 'spilt' isn't mutable */
 					continue;
 				final Iterator<Coord> it = spilt.iterator();
 				boolean mayHaveBridge = false;
@@ -307,6 +236,7 @@ public class DMMapGenerator implements MapGenerator {
 						 * This removes the door (if any); that would be weird
 						 * on a bridge
 						 */
+						assert !(c.equals(stairDown) || c.equals(stairUp));
 						result[c.x][c.y] = floor;
 						eastWestDoors.remove(c);
 						southNorthDoors.remove(c);
@@ -316,6 +246,7 @@ public class DMMapGenerator implements MapGenerator {
 					}
 					eastWestDoors.remove(c);
 					southNorthDoors.remove(c);
+					assert !(c.equals(stairDown) || c.equals(stairUp));
 					result[c.x][c.y] = chasm;
 				}
 				if (mayHaveBridge) {
@@ -329,11 +260,16 @@ public class DMMapGenerator implements MapGenerator {
 				} else
 					gmap.addChasm(new ListZone(spilt));
 			}
+
+			assert gmap.hasStairs(stairUp, stairDown);
 			removeTooSmallChasms(gmap);
+			assert gmap.hasStairs(stairUp, stairDown);
+
 			if (gmap.hasChasm()) {
 				/* Rebuild one, to be sure it's right */
 				final double[][] stairsMap = Searchs.astarMapForStairsPath(result);
-				fixConnectivityBrokenByChasms(gmap, stairsMap, stairUp);
+				fixConnectivityBrokenByChasms(gmap, stairsMap, stairUp, stairDown);
+				assert gmap.hasStairs(stairUp, stairDown);
 			}
 		}
 
@@ -352,7 +288,106 @@ public class DMMapGenerator implements MapGenerator {
 
 		assert isAll(gmap.rawMap, betweenStairs, getAcceptableForPathBetweenStairs());
 
+		final CorridorComputer cc = buildCorridorComputer(gmap.rawMap);
+		final Corridors corridors = cc.compute();
+		for (Zone z : corridors.getAll()) {
+			for (Coord c : z) {
+				assert isAcceptableCorridorCell(RawMapSymbol.ofSym(gmap.rawMap[c.x][c.y]));
+				// gmap.rawMap[c.x][c.y] = RawMapSymbol.HIGH_GRASS.sym;
+			}
+		}
+
 		return gmap;
+	}
+
+	private void generateWater(char[][] rawMap, Set<Coord> betweenStairs, int wp, Coord stairUp,
+			Coord stairDown) {
+		/* Generate water */
+		final int islands = wp / 10;
+		final Splash spill = new Splash();
+		for (RawMapSymbol rms : RawMapSymbol.values()) {
+			switch (rms) {
+			case DOOR:
+			case FLOOR:
+				/*
+				 * If a case is added here, an assert below should change.
+				 */
+				/* Can spill water on */
+				continue;
+			case CHASM:
+			case HIGH_GRASS:
+			case GRASS:
+			case SHALLOW_WATER:
+			case STAIR_DOWN:
+			case STAIR_UP:
+			case WALL:
+			case DEEP_WATER:
+				/* cannot be spilled on */
+				spill.addImpassableChar(rms.getSym());
+				continue;
+			}
+		}
+		final char floor = RawMapSymbol.FLOOR.getSym();
+		final char deepWater = RawMapSymbol.DEEP_WATER.getSym();
+		final char shallowWater = RawMapSymbol.SHALLOW_WATER.getSym();
+		final char door = RawMapSymbol.DOOR.getSym();
+		/* Doors can be passed, otherwise spills cannot expand enough */
+		final int walkables = nonWallsCells(rawMap);
+		final int totalVolume = (walkables * wp) / 100;
+		final int eachIslandVolume = totalVolume / islands;
+		final Set<Character> acceptable = new HashSet<Character>(1);
+		acceptable.add(RawMapSymbol.FLOOR.getSym());
+		for (int i = 0; i < islands; i++) {
+			final Coord start = DungeonUtility.getRandomCell(stable, rawMap, acceptable, 32);
+			if (start == null)
+				continue;
+			final Collection<Coord> spilled = spill.spill(stable, rawMap, start, eachIslandVolume, 0);
+			for (Coord c : spilled) {
+				final int x = c.x;
+				final int y = c.y;
+				/* Because of calls to 'addImpassableChar' above */
+				assert rawMap[x][y] == floor || rawMap[x][y] == door
+						|| rawMap[x][y] == Constants.SQUIDLIB_ADDITIONAL_DOOR;
+				rawMap[x][y] = deepWater;
+			}
+			nextc: for (Coord c : spilled) {
+				if (betweenStairs.contains(c)) {
+					/* Leave path intact */
+					rawMap[c.x][c.y] = shallowWater;
+					continue nextc;
+				}
+
+				for (Direction dir : Direction.OUTWARDS) {
+					final Coord d = c.translate(dir);
+					if (!DungeonUtility.inLevel(rawMap, d))
+						continue;
+					final char ch = rawMap[d.x][d.y];
+					switch (RawMapSymbol.ofSym(ch)) {
+					case CHASM:
+						assert false;
+						continue;
+					case STAIR_DOWN:
+					case STAIR_UP:
+					case WALL:
+					case DEEP_WATER:
+					case SHALLOW_WATER:
+						continue;
+					case DOOR:
+					case FLOOR:
+					case GRASS:
+					case HIGH_GRASS:
+						/*
+						 * A frontier with walkable terrain, make it shallow
+						 * water
+						 */
+						assert !(d.equals(stairDown) || d.equals(stairUp));
+						rawMap[d.x][d.y] = shallowWater;
+						continue nextc;
+					}
+					throw Utils.newUnmatchedISE(RawMapSymbol.ofSym(ch));
+				}
+			}
+		}
 	}
 
 	private void removeTooSmallChasms(RawMap gmap) {
@@ -364,13 +399,14 @@ public class DMMapGenerator implements MapGenerator {
 		while (it.hasNext()) {
 			final Zone chasm = it.next();
 			if (chasm.size() <= 2) {
-				setSymbol(gmap, chasm, RawMapSymbol.FLOOR);
+				changeSymbol(gmap, chasm, RawMapSymbol.CHASM, RawMapSymbol.FLOOR);
 				it.remove();
 			}
 		}
 	}
 
-	private void fixConnectivityBrokenByChasms(RawMap gmap, double[][] stairsMap, Coord stairUp) {
+	private void fixConnectivityBrokenByChasms(RawMap gmap, double[][] stairsMap, Coord stairUp,
+			Coord stairDown) {
 		final List<Zone> chasms = gmap.getChasms();
 		if (chasms == null || chasms.isEmpty())
 			/* Nothing to do */
@@ -387,12 +423,14 @@ public class DMMapGenerator implements MapGenerator {
 		final ArrayList<Set<Coord>> zonesToFix = new ArrayList<Set<Coord>>(8);
 		for (Coord chasmBorder : border) {
 			if (Coords.anyContains(goodZones, chasmBorder)) {
-				possibleBridgesStarts.add(chasmBorder);
+				assert possibleBridgesStarts.contains(chasmBorder);
 				continue;
 			}
 			if (Coords.anyContains(zonesToFix, chasmBorder))
 				continue;
 			final Set<Coord> toFix = disconnectedZoneReachableFrom(gmap, chasmBorder);
+			assert toFix == null || !toFix.contains(stairUp);
+			assert toFix == null || !toFix.contains(stairDown);
 			if (toFix == null || toFix.isEmpty()) {
 				// Nothing to fix
 				possibleBridgesStarts.add(chasmBorder);
@@ -407,6 +445,12 @@ public class DMMapGenerator implements MapGenerator {
 				goodZones.add(toFix);
 				System.out.println("Zone bordering chasm (of size " + toFix.size()
 						+ ") is connected to the rest of the dungeon");
+				for (Coord c : toFix) {
+					if (border.contains(c)) {
+						assert !possibleBridgesStarts.contains(c);
+						possibleBridgesStarts.add(c);
+					}
+				}
 			}
 		}
 		if (zonesToFix.isEmpty())
@@ -429,6 +473,11 @@ public class DMMapGenerator implements MapGenerator {
 		if (zToFix.isEmpty())
 			/* Nothing more to do */
 			return;
+		if (possibleBridgesStarts.isEmpty()) {
+			Global.infoLog(SquidTags.GENERATION,
+					"Cannot fix connectivity of zones disconnected by chasm, as there's no possible bridge starting point");
+			return;
+		}
 		if (Global.DEBUG)
 			Global.infoLog(SquidTags.GENERATION, "Still " + zToFix.size()
 					+ " zone(s) to connect to the main dungeon, will be done with bridges");
@@ -456,7 +505,7 @@ public class DMMapGenerator implements MapGenerator {
 				if (Global.DEBUG)
 					Global.infoLog(SquidTags.GENERATION, "Turning zone of size " + z.size()
 							+ " into walls, because it has no valid bridge endpoint");
-				setSymbol(gmap, z, RawMapSymbol.WALL);
+				changeSymbol(gmap, z, null, RawMapSymbol.WALL);
 				it.remove();
 			} else
 				possibleBridgesEnd.add(possibleEnds);
@@ -532,7 +581,7 @@ public class DMMapGenerator implements MapGenerator {
 			}
 			final Pair<Coord, Coord> pair = PCELL2.get();
 			if (pair == null) {
-				assert possibleBridgeEnd.isEmpty();
+				assert possibleBridgesStarts.isEmpty() || possibleBridgeEnd.isEmpty();
 				if (Global.DEBUG) {
 					Global.infoLog(SquidTags.GENERATION, "Zone of size " + zToFix.get(i).size()
 							+ " has no bridge endpoint. Cannot connect it");
@@ -679,9 +728,12 @@ public class DMMapGenerator implements MapGenerator {
 		return result;
 	}
 
-	private void setSymbol(RawMap gmap, Zone z, RawMapSymbol rms) {
-		for (Coord c : z)
-			setSymbol(gmap, c, rms);
+	private void changeSymbol(RawMap gmap, Zone z, /* @Nullable */ RawMapSymbol expected,
+			RawMapSymbol novel) {
+		for (Coord c : z) {
+			assert expected == null || gmap.rawMap[c.x][c.y] == expected.getSym();
+			setSymbol(gmap, c, novel);
+		}
 	}
 
 	private boolean setSymbol(RawMap gmap, Coord c, RawMapSymbol rms) {
@@ -933,7 +985,7 @@ public class DMMapGenerator implements MapGenerator {
 			return widthOrHeight ? 60 : 30;
 	}
 
-	private Coord generateStartingArch(char[][] rawMap) {
+	private Coord generateStartingArch(char[][] rawMap) throws UnbuildableLevel {
 		final int width = rawMap.length;
 		final int height = width == 0 ? 0 : rawMap[0].length;
 		final SquidIterators.BottomLeftToTopRight it = new SquidIterators.BottomLeftToTopRight(width, height);
@@ -954,15 +1006,18 @@ public class DMMapGenerator implements MapGenerator {
 			}
 		}
 
-		throw new IllegalStateException(
+		if (Global.DEBUG)
+			Global.errLog(SquidTags.GENERATION, "Discarding level " + Grids.printc(rawMap));
+		throw new UnbuildableLevel(
 				"Can't place starting arch. Either the dunjeon generator is weird or the map is too small.");
 	}
 
-	private Coord generateStair(RNG stable, List<Coord> wallsNextToWalkable, boolean downOrUp)
+	private Coord generateStair(char[][] map, RNG stable, List<Coord> wallsNextToWalkable, boolean downOrUp)
 			throws UnbuildableLevel {
 		for (Coord wall : stable.getRandomStartIterable(wallsNextToWalkable))
 			return wall;
-
+		if (Global.DEBUG)
+			Global.errLog(SquidTags.GENERATION, "Discarding level " + Grids.printc(map));
 		throw new UnbuildableLevel("Cannot place stair " + (downOrUp ? "down" : "up"));
 	}
 
@@ -1094,6 +1149,34 @@ public class DMMapGenerator implements MapGenerator {
 				return true;
 		}
 		return false;
+	}
+
+	private static CorridorComputer buildCorridorComputer(char[][] map) {
+		final CorridorComputer cc = new CorridorComputer(map);
+		for (RawMapSymbol rms : RawMapSymbol.values()) {
+			if (!isAcceptableCorridorCell(rms))
+				cc.addWall(rms.getSym());
+		}
+		return cc;
+	}
+
+	private static boolean isAcceptableCorridorCell(RawMapSymbol rms) {
+		switch (rms) {
+		case CHASM:
+		case DEEP_WATER:
+		case DOOR:
+		case SHALLOW_WATER:
+		case STAIR_DOWN:
+		case STAIR_UP:
+			return false;
+		case WALL:
+			return false;
+		case FLOOR:
+		case GRASS:
+		case HIGH_GRASS:
+			return true;
+		}
+		throw Utils.newUnmatchedISE(rms);
 	}
 
 	private static Queue<Coord> findCardinalPath(double[][] map, Coord src, Coord dst) {
