@@ -14,6 +14,8 @@ import com.hgames.core.dm.game.Game.UnbuildableLevel;
 import com.hgames.core.dm.grid.Grids;
 import com.hgames.core.dm.grid.IGridConfiguration;
 import com.hgames.core.dm.grid.IGridConfiguration.RawMapSymbol;
+import com.hgames.rhogue.generation.corridor.CorridorComputer;
+import com.hgames.rhogue.generation.corridor.Corridors;
 
 import squidpony.SquidTags;
 import squidpony.squidgrid.mapping.Rectangle;
@@ -68,6 +70,9 @@ public interface MapGenerator {
 
 		private /* @Nullable */ List<Zone> chasms;
 
+		/** {@code null} if not yet computed */
+		private transient /* @Nullable */ Corridors corridors;
+
 		public RawMap(char[][] rawMap, Set<Coord> pathBetweenStairs) {
 			this.rawMap = rawMap;
 			this.pathBetweenStairs = pathBetweenStairs;
@@ -102,18 +107,6 @@ public interface MapGenerator {
 			if (chasms == null)
 				chasms = new ArrayList<Zone>();
 			chasms.add(chasm);
-		}
-
-		public static List<Rectangle> findRooms(char[][] rawMap) {
-			final RectangleRoomFinder rrf = buildRectangleRoomsFinder(rawMap);
-			final List<Rectangle> rooms = rrf.findRectangles();
-			Collections.sort(rooms, Rectangle.Utils.SIZE_COMPARATOR);
-			final List<Rectangle> result = new ArrayList<>(rooms.size());
-			final int nrr = rooms.size();
-			/* Because we want the largest rooms first */
-			for (int i = nrr - 1; 0 <= i; i--)
-				result.add(rooms.get(i));
-			return result;
 		}
 
 		/**
@@ -198,6 +191,26 @@ public interface MapGenerator {
 			return true;
 		}
 
+		public Corridors getCorridors() {
+			if (corridors == null) {
+				final CorridorComputer cc = buildCorridorComputer(rawMap);
+				corridors = cc.compute();
+			}
+			return corridors;
+		}
+
+		public static List<Rectangle> findRooms(char[][] rawMap) {
+			final RectangleRoomFinder rrf = buildRectangleRoomsFinder(rawMap);
+			final List<Rectangle> rooms = rrf.findRectangles();
+			Collections.sort(rooms, Rectangle.Utils.SIZE_COMPARATOR);
+			final List<Rectangle> result = new ArrayList<>(rooms.size());
+			final int nrr = rooms.size();
+			/* Because we want the largest rooms first */
+			for (int i = nrr - 1; 0 <= i; i--)
+				result.add(rooms.get(i));
+			return result;
+		}
+
 		private static RectangleRoomFinder buildRectangleRoomsFinder(char[][] rawMap) {
 			final RectangleRoomFinder rrf = new RectangleRoomFinder(rawMap);
 			for (RawMapSymbol rms : RawMapSymbol.values()) {
@@ -224,6 +237,59 @@ public interface MapGenerator {
 				throw Utils.newUnmatchedISE(rms);
 			}
 			return rrf;
+		}
+
+		public static CorridorComputer buildCorridorComputer(char[][] map) {
+			final CorridorComputer cc = new CorridorComputer(map) {
+				@Override
+				protected boolean isCorridor(char c) {
+					return RawMap.isCorridorCell(RawMapSymbol.ofSym(c));
+				}
+
+				@Override
+				protected boolean isCorridorNeighbor(char c) {
+					return RawMap.isCorridorNeighborCell(RawMapSymbol.ofSym(c));
+				}
+
+			};
+			return cc;
+		}
+
+		public static boolean isCorridorCell(RawMapSymbol rms) {
+			switch (rms) {
+			case CHASM:
+			case DEEP_WATER:
+			case DOOR:
+			case SHALLOW_WATER:
+			case STAIR_DOWN:
+			case STAIR_UP:
+				return false;
+			case WALL:
+				return false;
+			case FLOOR:
+			case GRASS:
+			case HIGH_GRASS:
+				return true;
+			}
+			throw Utils.newUnmatchedISE(rms);
+		}
+
+		private static boolean isCorridorNeighborCell(RawMapSymbol rms) {
+			switch (rms) {
+			case WALL:
+			case STAIR_DOWN:
+			case STAIR_UP:
+			case CHASM:
+			case DEEP_WATER:
+			case DOOR:
+				return true;
+			case SHALLOW_WATER:
+			case FLOOR:
+			case GRASS:
+			case HIGH_GRASS:
+				return false;
+			}
+			throw Utils.newUnmatchedISE(rms);
 		}
 
 		@Override

@@ -10,8 +10,6 @@ import java.util.Set;
 import com.hgames.core.dm.Global;
 import com.hgames.core.dm.grid.IGridConfiguration.RawMapSymbol;
 import com.hgames.core.dm.level.MapGenerator.RawMap;
-import com.hgames.rhogue.zone.EmptyZone;
-import com.hgames.rhogue.zone.Zones;
 
 import squidpony.SquidTags;
 import squidpony.squidai.ZOI;
@@ -70,8 +68,18 @@ class ZOIComputer {
 	List<Zone> getSpecialRooms() {
 		computeCenterToZOI(false);
 		final List<Zone> result = new ArrayList<Zone>(centerToSpecialRoomZOI.size());
-		for (short[] value : centerToSpecialRoomZOI.values())
-			result.add(Zones.newListZone(CoordPacker.allPacked(value)));
+		final Set<Coord> corridors = gmap.getCorridors().getFatSet(null);
+		for (Coord c : corridors)
+			gmap.rawMap[c.x][c.y] = RawMapSymbol.HIGH_GRASS.getSym();
+		for (short[] value : centerToSpecialRoomZOI.values()) {
+			final Coord[] coords = CoordPacker.allPacked(value);
+			final List<Coord> list = new ArrayList<Coord>(coords.length);
+			for (Coord coord : coords) {
+				if (!corridors.contains(coord))
+					list.add(coord);
+			}
+			result.add(new ListZone(list));
+		}
 		return result;
 	}
 

@@ -31,7 +31,6 @@ import com.hgames.lib.Pair;
 import com.hgames.lib.choice.PriorityCell;
 import com.hgames.lib.collection.list.Lists;
 import com.hgames.rhogue.generation.corridor.CorridorComputer;
-import com.hgames.rhogue.generation.corridor.Corridors;
 import com.hgames.rhogue.zone.Zones;
 
 import squidpony.SquidTags;
@@ -62,12 +61,14 @@ public class DMMapGenerator implements MapGenerator {
 	protected final RNG stable;
 	protected static final PriorityCell<Pair<Coord, Coord>> PCELL2 = PriorityCell.createEmpty();
 
+	private static int seed = 512;
+
 	public DMMapGenerator(RNG stable) {
 		// Funky seeds for bridges: 134, 136, 150 (fix this last one)
 		// TODO Correct problem with seed 132 (deep water makes
 		// part of the dungeon unreachable)
 		// See seed 258 for useless chasm-neighbor door
-		this.stable = stable; // new RNG(seed++);
+		this.stable = new RNG(seed++);
 	}
 
 	@Override
@@ -288,13 +289,10 @@ public class DMMapGenerator implements MapGenerator {
 
 		assert isAll(gmap.rawMap, betweenStairs, getAcceptableForPathBetweenStairs());
 
-		final CorridorComputer cc = buildCorridorComputer(gmap.rawMap);
-		final Corridors corridors = cc.compute();
-		for (Zone z : corridors.getAll()) {
-			for (Coord c : z) {
-				assert isCorridorCell(RawMapSymbol.ofSym(gmap.rawMap[c.x][c.y]));
-				gmap.rawMap[c.x][c.y] = RawMapSymbol.HIGH_GRASS.sym;
-			}
+		final CorridorComputer cc = MapGenerator.RawMap.buildCorridorComputer(gmap.rawMap);
+		for (Coord c : cc.compute().getFatSet(null)) {
+			assert MapGenerator.RawMap.isCorridorCell(RawMapSymbol.ofSym(gmap.rawMap[c.x][c.y]));
+			gmap.rawMap[c.x][c.y] = RawMapSymbol.HIGH_GRASS.getSym();
 		}
 
 		return gmap;
@@ -1149,59 +1147,6 @@ public class DMMapGenerator implements MapGenerator {
 				return true;
 		}
 		return false;
-	}
-
-	private static CorridorComputer buildCorridorComputer(char[][] map) {
-		final CorridorComputer cc = new CorridorComputer(map) {
-			@Override
-			protected boolean isCorridor(char c) {
-				return DMMapGenerator.isCorridorCell(RawMapSymbol.ofSym(c));
-			}
-
-			@Override
-			protected boolean isCorridorNeighbor(char c) {
-				return DMMapGenerator.isCorridorNeighborCell(RawMapSymbol.ofSym(c));
-			}
-
-		};
-		return cc;
-	}
-
-	private static boolean isCorridorCell(RawMapSymbol rms) {
-		switch (rms) {
-		case CHASM:
-		case DEEP_WATER:
-		case DOOR:
-		case SHALLOW_WATER:
-		case STAIR_DOWN:
-		case STAIR_UP:
-			return false;
-		case WALL:
-			return false;
-		case FLOOR:
-		case GRASS:
-		case HIGH_GRASS:
-			return true;
-		}
-		throw Utils.newUnmatchedISE(rms);
-	}
-
-	private static boolean isCorridorNeighborCell(RawMapSymbol rms) {
-		switch (rms) {
-		case WALL:
-		case STAIR_DOWN:
-		case STAIR_UP:
-		case CHASM:
-		case DEEP_WATER:
-		case DOOR:
-			return true;
-		case SHALLOW_WATER:
-		case FLOOR:
-		case GRASS:
-		case HIGH_GRASS:
-			return false;
-		}
-		throw Utils.newUnmatchedISE(rms);
 	}
 
 	private static Queue<Coord> findCardinalPath(double[][] map, Coord src, Coord dst) {
