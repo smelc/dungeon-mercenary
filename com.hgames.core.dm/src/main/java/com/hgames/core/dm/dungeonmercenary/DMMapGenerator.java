@@ -61,13 +61,13 @@ public class DMMapGenerator implements MapGenerator {
 
 	protected final RNG stable;
 	protected static final PriorityCell<Pair<Coord, Coord>> PCELL2 = PriorityCell.createEmpty();
-	private static int seed = 256;
 
 	public DMMapGenerator(RNG stable) {
 		// Funky seeds for bridges: 134, 136, 150 (fix this last one)
 		// TODO Correct problem with seed 132 (deep water makes
 		// part of the dungeon unreachable)
-		this.stable = new RNG(seed);
+		// See seed 258 for useless chasm-neighbor door
+		this.stable = stable; // new RNG(seed++);
 	}
 
 	@Override
@@ -292,8 +292,8 @@ public class DMMapGenerator implements MapGenerator {
 		final Corridors corridors = cc.compute();
 		for (Zone z : corridors.getAll()) {
 			for (Coord c : z) {
-				assert isAcceptableCorridorCell(RawMapSymbol.ofSym(gmap.rawMap[c.x][c.y]));
-				// gmap.rawMap[c.x][c.y] = RawMapSymbol.HIGH_GRASS.sym;
+				assert isCorridorCell(RawMapSymbol.ofSym(gmap.rawMap[c.x][c.y]));
+				gmap.rawMap[c.x][c.y] = RawMapSymbol.HIGH_GRASS.sym;
 			}
 		}
 
@@ -1152,15 +1152,22 @@ public class DMMapGenerator implements MapGenerator {
 	}
 
 	private static CorridorComputer buildCorridorComputer(char[][] map) {
-		final CorridorComputer cc = new CorridorComputer(map);
-		for (RawMapSymbol rms : RawMapSymbol.values()) {
-			if (!isAcceptableCorridorCell(rms))
-				cc.addWall(rms.getSym());
-		}
+		final CorridorComputer cc = new CorridorComputer(map) {
+			@Override
+			protected boolean isCorridor(char c) {
+				return DMMapGenerator.isCorridorCell(RawMapSymbol.ofSym(c));
+			}
+
+			@Override
+			protected boolean isCorridorNeighbor(char c) {
+				return DMMapGenerator.isCorridorNeighborCell(RawMapSymbol.ofSym(c));
+			}
+
+		};
 		return cc;
 	}
 
-	private static boolean isAcceptableCorridorCell(RawMapSymbol rms) {
+	private static boolean isCorridorCell(RawMapSymbol rms) {
 		switch (rms) {
 		case CHASM:
 		case DEEP_WATER:
@@ -1175,6 +1182,24 @@ public class DMMapGenerator implements MapGenerator {
 		case GRASS:
 		case HIGH_GRASS:
 			return true;
+		}
+		throw Utils.newUnmatchedISE(rms);
+	}
+
+	private static boolean isCorridorNeighborCell(RawMapSymbol rms) {
+		switch (rms) {
+		case WALL:
+		case STAIR_DOWN:
+		case STAIR_UP:
+		case CHASM:
+		case DEEP_WATER:
+		case DOOR:
+			return true;
+		case SHALLOW_WATER:
+		case FLOOR:
+		case GRASS:
+		case HIGH_GRASS:
+			return false;
 		}
 		throw Utils.newUnmatchedISE(rms);
 	}
