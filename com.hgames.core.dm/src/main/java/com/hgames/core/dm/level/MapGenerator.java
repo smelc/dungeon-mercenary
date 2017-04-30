@@ -211,34 +211,6 @@ public interface MapGenerator {
 			return result;
 		}
 
-		private static RectangleRoomFinder buildRectangleRoomsFinder(char[][] rawMap) {
-			final RectangleRoomFinder rrf = new RectangleRoomFinder(rawMap);
-			for (RawMapSymbol rms : RawMapSymbol.values()) {
-				switch (rms) {
-				case FLOOR:
-					/*
-					 * Should be useless, because it is the default symbol ('.')
-					 */
-					rrf.addFloorCharacter(rms.getSym());
-					continue;
-				case CHASM:
-				case DOOR:
-				case GRASS:
-				case HIGH_GRASS:
-				case SHALLOW_WATER:
-				case STAIR_DOWN:
-				case STAIR_UP:
-				case WALL:
-				case DEEP_WATER:
-					/* Consider as wall for placing altars */
-					rrf.removeFloorCharacter(rms.getSym());
-					continue;
-				}
-				throw Utils.newUnmatchedISE(rms);
-			}
-			return rrf;
-		}
-
 		public static CorridorComputer buildCorridorComputer(char[][] map) {
 			final CorridorComputer cc = new CorridorComputer(map) {
 				@Override
@@ -272,6 +244,34 @@ public interface MapGenerator {
 				return true;
 			}
 			throw Utils.newUnmatchedISE(rms);
+		}
+
+		private static RectangleRoomFinder buildRectangleRoomsFinder(char[][] rawMap) {
+			final RectangleRoomFinder rrf = new RectangleRoomFinder(rawMap);
+			for (RawMapSymbol rms : RawMapSymbol.values()) {
+				switch (rms) {
+				case FLOOR:
+					/*
+					 * Should be useless, because it is the default symbol ('.')
+					 */
+					rrf.addFloorCharacter(rms.getSym());
+					continue;
+				case CHASM:
+				case DOOR:
+				case GRASS:
+				case HIGH_GRASS:
+				case SHALLOW_WATER:
+				case STAIR_DOWN:
+				case STAIR_UP:
+				case WALL:
+				case DEEP_WATER:
+					/* Consider as wall for placing altars */
+					rrf.removeFloorCharacter(rms.getSym());
+					continue;
+				}
+				throw Utils.newUnmatchedISE(rms);
+			}
+			return rrf;
 		}
 
 		private static boolean isCorridorNeighborCell(RawMapSymbol rms) {

@@ -60,6 +60,7 @@ public class DMMapGenerator implements MapGenerator {
 
 	protected final RNG stable;
 	protected static final PriorityCell<Pair<Coord, Coord>> PCELL2 = PriorityCell.createEmpty();
+	private static final Boolean SHOW_CORRIDORS = Boolean.FALSE;
 
 	private static int seed = 512;
 
@@ -289,10 +290,12 @@ public class DMMapGenerator implements MapGenerator {
 
 		assert isAll(gmap.rawMap, betweenStairs, getAcceptableForPathBetweenStairs());
 
-		final CorridorComputer cc = MapGenerator.RawMap.buildCorridorComputer(gmap.rawMap);
-		for (Coord c : cc.compute().getFatSet(null)) {
-			assert MapGenerator.RawMap.isCorridorCell(RawMapSymbol.ofSym(gmap.rawMap[c.x][c.y]));
-			gmap.rawMap[c.x][c.y] = RawMapSymbol.HIGH_GRASS.getSym();
+		if (SHOW_CORRIDORS) {
+			final CorridorComputer cc = MapGenerator.RawMap.buildCorridorComputer(gmap.rawMap);
+			for (Coord c : cc.compute().getFatSet(null)) {
+				assert MapGenerator.RawMap.isCorridorCell(RawMapSymbol.ofSym(gmap.rawMap[c.x][c.y]));
+				gmap.rawMap[c.x][c.y] = RawMapSymbol.HIGH_GRASS.getSym();
+			}
 		}
 
 		return gmap;
