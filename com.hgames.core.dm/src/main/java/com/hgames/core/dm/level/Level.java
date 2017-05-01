@@ -333,7 +333,7 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 			}
 			final EnumMultiset<SpecialRoomKind> shistory = lg.getSpecialRoomHistory();
 			final SpecialRoomCreatorInput input = new SpecialRoomCreatorInput(pool, iig, stable, detail,
-					shistory, this, gmap.pathBetweenStairs, availables, items);
+					shistory, this, gmap.pathBetweenStairs, zoi, availables, items);
 			for (SpecialRoomCreator srcreator : srcreators) {
 				final SpecialRoomCreatorResult created = srcreator.create(input);
 				if (created != null) {

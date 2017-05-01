@@ -10,6 +10,7 @@ import java.util.Set;
 import com.hgames.core.dm.Global;
 import com.hgames.core.dm.grid.IGridConfiguration.RawMapSymbol;
 import com.hgames.core.dm.level.MapGenerator.RawMap;
+import com.hgames.rhogue.generation.corridor.Corridors;
 
 import squidpony.SquidTags;
 import squidpony.squidai.ZOI;
@@ -25,7 +26,7 @@ import squidpony.squidmath.CoordPacker;
  * 
  * @author smelC
  */
-class ZOIComputer {
+public class ZOIComputer {
 
 	protected final Level<?> level;
 
@@ -68,19 +69,22 @@ class ZOIComputer {
 	List<Zone> getSpecialRooms() {
 		computeCenterToZOI(false);
 		final List<Zone> result = new ArrayList<Zone>(centerToSpecialRoomZOI.size());
-		final Set<Coord> corridors = gmap.getCorridors().getFatSet(null);
-		for (Coord c : corridors)
-			gmap.rawMap[c.x][c.y] = RawMapSymbol.HIGH_GRASS.getSym();
+		final Corridors corridors = gmap.getCorridors();
+		final Set<Coord> forbidden = corridors.getFatSet(null);
 		for (short[] value : centerToSpecialRoomZOI.values()) {
 			final Coord[] coords = CoordPacker.allPacked(value);
 			final List<Coord> list = new ArrayList<Coord>(coords.length);
 			for (Coord coord : coords) {
-				if (!corridors.contains(coord))
+				if (!forbidden.contains(coord))
 					list.add(coord);
 			}
 			result.add(new ListZone(list));
 		}
 		return result;
+	}
+
+	public Corridors getCorridors() {
+		return gmap.getCorridors();
 	}
 
 	private void computeCenterToZOI(boolean redCarpetOrSpecialRooms) {

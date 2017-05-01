@@ -15,6 +15,7 @@ import com.hgames.core.dm.item.Item;
 import com.hgames.core.dm.level.IEventHandler;
 import com.hgames.core.dm.level.Level;
 import com.hgames.core.dm.level.LightLevelPlacement;
+import com.hgames.core.dm.level.ZOIComputer;
 import com.hgames.core.dm.level.specialroom.AbstractSpecialRoomCreator;
 import com.hgames.core.dm.level.specialroom.SpecialRoomCreatorInput;
 import com.hgames.core.dm.level.specialroom.SpecialRoomCreatorResult;
@@ -68,7 +69,7 @@ public class TreasureChoiceRoomCreator extends AbstractSpecialRoomCreator {
 		// FIXME CH Remove existing items from this room
 		{
 			ccenters = new HashSet<Coord>();
-			findItemsLocations(stable, placement, level, candidate, ccenters);
+			findItemsLocations(stable, input.getZOIComputer(), placement, level, candidate, ccenters);
 			if (ccenters.isEmpty())
 				/* Failure */
 				return null;
@@ -115,12 +116,13 @@ public class TreasureChoiceRoomCreator extends AbstractSpecialRoomCreator {
 		throw Utils.newUnmatchedMapCellKind(mc);
 	}
 
-	private void findItemsLocations(RNG stable, LightLevelPlacement placement, Level<?> level, Zone candidate,
-			Set<Coord> buffer) {
+	private void findItemsLocations(RNG stable, ZOIComputer zoic, LightLevelPlacement placement,
+			Level<?> level, Zone candidate, Set<Coord> buffer) {
 		final ArrayList<Coord> shuffle = new ArrayList<Coord>(candidate.size());
 		stable.shuffle(candidate.getAll(), shuffle);
+		for (Coord c : zoic.getCorridors().getCorridorsDoorway(true, true, null))
+			shuffle.remove(c);
 		final int sz = shuffle.size();
-		assert sz == candidate.size();
 		final int howManyItems = getHowManyItems(stable, candidate);
 		for (int i = 0; i < sz; i++) {
 			final Coord c = shuffle.get(i);
