@@ -11,6 +11,7 @@ import java.util.Queue;
 import java.util.Set;
 
 import com.hgames.core.dm.Global;
+import com.hgames.core.dm.ItemOrTrap;
 import com.hgames.core.dm.Tags;
 import com.hgames.core.dm.Utils;
 import com.hgames.core.dm.color.HColorCenter;
@@ -409,6 +410,38 @@ public class LightLevelPlacement {
 		if (pool != null && consumeds != null)
 			pool.freeSC(consumeds);
 		return true;
+	}
+
+	/**
+	 * @param zone
+	 *            The zoen to iterate over.
+	 * @return The number of items removed.
+	 */
+	public int removeItems(Zone zone, boolean dry) {
+		final List<Coord> all = zone.getAll();
+		final int sz = all.size();
+		int result = 0;
+		for (int i = 0; i < sz; i++) {
+			final Coord c = all.get(i);
+			final IMapCell mc = level.getMapCellAt(c);
+			if (mc == null)
+				continue;
+			switch (mc.getMapCellKind()) {
+			case CHASM:
+			case WALL:
+				continue;
+			case FLOOR:
+				final IMapCell.Floor floor = (IMapCell.Floor) mc;
+				final ItemOrTrap iot = floor.getOnFloor();
+				if (iot != null && iot.isItem()) {
+					if (!dry)
+						floor.remove(false, true, false);
+					result++;
+				}
+				continue;
+			}
+		}
+		return result;
 	}
 
 	private boolean isAcceptableForItemPlacement(FloorTerrain lop) {

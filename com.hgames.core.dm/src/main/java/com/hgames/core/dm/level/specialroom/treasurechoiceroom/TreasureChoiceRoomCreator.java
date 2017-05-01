@@ -7,6 +7,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
+import com.hgames.core.dm.ItemOrTrap;
 import com.hgames.core.dm.Utils;
 import com.hgames.core.dm.gridelement.IMapCell;
 import com.hgames.core.dm.gridelement.IMapCell.Floor.FloorAttribute;
@@ -66,31 +67,37 @@ public class TreasureChoiceRoomCreator extends AbstractSpecialRoomCreator {
 		final Level<?> level = input.getLevel();
 		final LightLevelPlacement placement = input.getPlacement();
 		final Set<Coord> ccenters;
-		// FIXME CH Remove existing items from this room
+		final List<Item> itemsInTheRoomAlready = new ArrayList<Item>();
+		addItems(level, candidate, itemsInTheRoomAlready);
 		{
 			ccenters = new HashSet<Coord>();
-			findItemsLocations(stable, input.getZOIComputer(), placement, level, candidate, ccenters);
+			findItemsLocations(stable, input.getZOIComputer(), placement, level, candidate, ccenters,
+					itemsInTheRoomAlready.size());
 			if (ccenters.isEmpty())
 				/* Failure */
 				return null;
 		}
+		/* Nothing can stop us now */
 		placement.removeBarrels(candidate, false);
+		final int nbir = placement.removeItems(candidate, false);
+		assert nbir == itemsInTheRoomAlready.size();
 		final int nbc = ccenters.size();
+		assert itemsInTheRoomAlready.size() <= nbc;
+		final int itemsToGenerate = nbc - itemsInTheRoomAlready.size();
+		assert 0 <= itemsToGenerate;
 		final List<Item> items = new ArrayList<Item>(nbc);
-		// items.add(input.getItem(false, true));
-		final IItemGenerator iig = input.getItemGenerator();
-		if (0 < nbc)
-			items.addAll(iig.getTreasureRooms(stable, nbc, level.depth));
-		int i = -1;
+		final int nbr = placement.removeItems(candidate, false);
+		assert nbr == nbir;
+		items.addAll(itemsInTheRoomAlready);
+		if (0 < itemsToGenerate) {
+			final IItemGenerator iig = input.getItemGenerator();
+			items.addAll(iig.getTreasureRooms(stable, itemsToGenerate, level.depth));
+		}
+		int i = 0;
 		for (Coord center : ccenters) {
-			i++;
-			// final boolean fst = i == 0;
-			final Item item = items.get(i);
+			final Item item = items.get(i++);
 			final boolean placed = putItem(level, placement, center, item);
 			assert placed;
-			/* Effectively remove item */
-			// if (placed && fst)
-			// input.getItem(false, false);
 		}
 		final Zone redCarpet = buildRedCarpetZone(candidate, ccenters);
 		final IEventHandler handler = new TreasureChoiceRoomStepEffect(redCarpet, ccenters);
@@ -116,14 +123,18 @@ public class TreasureChoiceRoomCreator extends AbstractSpecialRoomCreator {
 		throw Utils.newUnmatchedMapCellKind(mc);
 	}
 
+	/**
+	 * @param buffer
+	 *            Where to record position of items.
+	 */
 	private void findItemsLocations(RNG stable, ZOIComputer zoic, LightLevelPlacement placement,
-			Level<?> level, Zone candidate, Set<Coord> buffer) {
+			Level<?> level, Zone candidate, Set<Coord> buffer, int itemsInTheRoomAlready) {
 		final ArrayList<Coord> shuffle = new ArrayList<Coord>(candidate.size());
 		stable.shuffle(candidate.getAll(), shuffle);
 		for (Coord c : zoic.getCorridors().getCorridorsDoorway(true, true, null))
 			shuffle.remove(c);
 		final int sz = shuffle.size();
-		final int howManyItems = getHowManyItems(stable, candidate);
+		final int howManyItems = Math.max(itemsInTheRoomAlready, getHowManyItems(stable, candidate));
 		for (int i = 0; i < sz; i++) {
 			final Coord c = shuffle.get(i);
 			assert !buffer.contains(c);
@@ -172,6 +183,32 @@ public class TreasureChoiceRoomCreator extends AbstractSpecialRoomCreator {
 			pool.freeSC(buffer);
 		}
 		return result;
+	}
+
+	/** Adds to {@code acc} all items in {@code zone}. */
+	private static void addItems(Level<?> level, Zone zone, List<Item> acc) {
+		final List<Coord> coords = zone.getAll();
+		final int nbc = coords.size();
+		for (int i = 0; i < nbc; i++) {
+			final Coord c = coords.get(i);
+			final IMapCell mc = level.getMapCellAt(c);
+			if (mc == null) {
+				assert false;
+				continue;
+			}
+			switch (mc.getMapCellKind()) {
+			case CHASM:
+			case WALL:
+				continue;
+			case FLOOR:
+				final IMapCell.Floor floor = (IMapCell.Floor) mc;
+				final ItemOrTrap iot = floor.getOnFloor();
+				if (iot != null && iot.isItem())
+					acc.add((Item) iot);
+				continue;
+			}
+			throw Utils.newUnmatchedMapCellKind(mc);
+		}
 	}
 
 	private static boolean cardinalToDoor(Level<?> level, Coord c) {
