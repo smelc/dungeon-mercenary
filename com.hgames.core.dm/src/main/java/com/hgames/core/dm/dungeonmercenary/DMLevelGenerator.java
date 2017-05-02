@@ -35,6 +35,7 @@ import com.hgames.core.dm.level.specialroom.SpecialRoomCreator;
 import com.hgames.core.dm.level.specialroom.SpecialRoomKind;
 import com.hgames.core.dm.level.specialroom.closingroomtrap.ClosingRoomTrapCreator;
 import com.hgames.core.dm.level.specialroom.treasurechoiceroom.TreasureChoiceRoomCreator;
+import com.hgames.core.dm.level.specialroom.vampirecross.VampireCrossRoomCreator;
 import com.hgames.core.dm.monster.IMonsterGenerator;
 import com.hgames.core.dm.monster.MKind;
 import com.hgames.core.dm.monster.Monsters.MonstersFactory;
@@ -385,6 +386,7 @@ public class DMLevelGenerator implements LevelGenerator {
 		case RAT_LEADER:
 		case SKELETON:
 		case URUK_HAI:
+		case YOUNG_VAMPIRE:
 		case WHITE_SPIDER:
 			return false;
 		}
@@ -495,6 +497,10 @@ public class DMLevelGenerator implements LevelGenerator {
 			result.add(new TreasureChoiceRoomCreator());
 		if (!specialRoomHistory.contains(SpecialRoomKind.CLOSING_ROOM_TRAP) && stable.nextInt(8) == 0)
 			result.add(new ClosingRoomTrapCreator());
+		if (!specialRoomHistory.contains(SpecialRoomKind.VAMPIRE_CIRCLE)
+				&& UndeadDesolationGridColors.START_DEPTH <= depth
+				&& depth <= UndeadDesolationGridColors.END_DEPTH && stable.nextInt(8) == 0)
+			result.add(new VampireCrossRoomCreator());
 		return result;
 	}
 

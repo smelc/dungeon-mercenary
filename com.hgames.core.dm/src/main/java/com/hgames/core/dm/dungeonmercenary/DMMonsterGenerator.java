@@ -27,6 +27,7 @@ public class DMMonsterGenerator extends IMonsterGenerator.AbstractRuleThemAll {
 		assert 2 <= depth;
 		switch (depth) {
 		case 2:
+			/* See 'mustHave' also */
 			if (mkind == MKind.KOBOLD)
 				return 3;
 			else if (mkind == MKind.GOBLIN)
@@ -40,6 +41,7 @@ public class DMMonsterGenerator extends IMonsterGenerator.AbstractRuleThemAll {
 			else
 				return 0;
 		case 3:
+			/* See 'mustHave' also */
 			if (mkind == MKind.KOBOLD)
 				return 3;
 			else if (mkind == MKind.GOBLIN)
@@ -166,7 +168,7 @@ public class DMMonsterGenerator extends IMonsterGenerator.AbstractRuleThemAll {
 			else if (mkind == MKind.BLACK_SPIDER)
 				return 1;
 			else if (mkind == MKind.BLUE_BABY_DRAGON || mkind == MKind.GREEN_BABY_DRAGON)
-				return 2;
+				return 1;
 			else
 				return 0;
 		case 10:
@@ -308,6 +310,7 @@ public class DMMonsterGenerator extends IMonsterGenerator.AbstractRuleThemAll {
 		case SKELETON:
 		case MOUNTAIN_TROLL:
 		case URUK_HAI:
+		case YOUNG_VAMPIRE:
 		case WHITE_GHOST:
 		case WHITE_SPIDER:
 			return 0;

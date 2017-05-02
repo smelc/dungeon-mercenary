@@ -32,6 +32,7 @@ public class Monsters {
 	private static final int SPIDER_HEALTH = (GOBLIN_HEALTH + ORC_HEALTH) / 2;
 	private static final int RAT_HEALTH = 5;
 	private static final int RAT_LEADER_HEALTH = 7;
+	private static final int YOUNG_VAMPIRE_HEALTH = (ORC_HEALTH + OGRE_HEALTH) / 2;
 	private static final int TROLL_HEALTH = 65;
 
 	/**
@@ -138,6 +139,8 @@ public class Monsters {
 				return newTroll(team, mas);
 			case MOUNTAIN_TROLL:
 				return newMoutainTroll(team, mas);
+			case YOUNG_VAMPIRE:
+				return newYoungVampire(team, mas);
 			case BLACK_SPIDER:
 			case PINK_SPIDER:
 			case WHITE_SPIDER:
@@ -304,6 +307,12 @@ public class Monsters {
 		/** @return A mountain troll at (0, 0). */
 		private IAnimate newMoutainTroll(Team team, AI mas) {
 			return build(IRace.TROLL, team, MKind.MOUNTAIN_TROLL, TROLL_HEALTH, mas, null,
+					Inventories.MOUNTAIN_TROLL_INVENTORY);
+		}
+
+		/** @return A young vampire at (0, 0). */
+		private IAnimate newYoungVampire(Team team, AI mas) {
+			return build(IRace.SMART_UNDEAD, team, MKind.YOUNG_VAMPIRE, YOUNG_VAMPIRE_HEALTH, mas, null,
 					Inventories.MOUNTAIN_TROLL_INVENTORY);
 		}
 

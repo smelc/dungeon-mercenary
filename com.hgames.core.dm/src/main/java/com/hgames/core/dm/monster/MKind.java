@@ -15,7 +15,7 @@ import com.hgames.core.dm.monster.IGuardable.GuardableKind;
  * @author smelC
  */
 public enum MKind {
-	CHAOS_DOG, CHAOS_FAIRY, WHITE_GHOST, GOBLIN, GOBLIN_KING, GOBLIN_LEADER, GOBLIN_NECROMANCER, GOBLIN_NINJA, GOBLIN_QUEEN, GREEN_BABY_DRAGON, BLUE_BABY_DRAGON, GREEN_DRAGON, BLUE_DRAGON, RED_DRAGON, BLACK_DRAGON, GOLD_DRAGON, MUD_GOLEM, KOBOLD, KOBOLD_WIZARD, OGRE, OGRE_SHAMAN, ORC, ORC_SHAMAN, ORC_WITCH, PLAYER, RAT, RAT_LEADER, SKELETON, TROLL, MOUNTAIN_TROLL, BLACK_SPIDER, PINK_SPIDER, WHITE_SPIDER, URUK_HAI;
+	CHAOS_DOG, CHAOS_FAIRY, WHITE_GHOST, GOBLIN, GOBLIN_KING, GOBLIN_LEADER, GOBLIN_NECROMANCER, GOBLIN_NINJA, GOBLIN_QUEEN, GREEN_BABY_DRAGON, BLUE_BABY_DRAGON, GREEN_DRAGON, BLUE_DRAGON, RED_DRAGON, BLACK_DRAGON, GOLD_DRAGON, MUD_GOLEM, KOBOLD, KOBOLD_WIZARD, OGRE, OGRE_SHAMAN, ORC, ORC_SHAMAN, ORC_WITCH, PLAYER, RAT, RAT_LEADER, SKELETON, TROLL, MOUNTAIN_TROLL, BLACK_SPIDER, PINK_SPIDER, YOUNG_VAMPIRE, WHITE_SPIDER, URUK_HAI;
 
 	public static final MKind[] BABY_DRAGON_KINDS;
 
@@ -74,6 +74,8 @@ public enum MKind {
 		case TROLL:
 		case MOUNTAIN_TROLL:
 			return 'T';
+		case YOUNG_VAMPIRE:
+			return 'V';
 		case BLACK_SPIDER:
 		case PINK_SPIDER:
 		case WHITE_SPIDER:
@@ -128,6 +130,7 @@ public enum MKind {
 		case SKELETON:
 		case TROLL:
 		case MOUNTAIN_TROLL:
+		case YOUNG_VAMPIRE:
 		case BLACK_SPIDER:
 		case PINK_SPIDER:
 		case WHITE_SPIDER:
@@ -173,6 +176,7 @@ public enum MKind {
 		case SKELETON:
 		case TROLL:
 		case MOUNTAIN_TROLL:
+		case YOUNG_VAMPIRE:
 		case BLACK_SPIDER:
 		case PINK_SPIDER:
 		case WHITE_SPIDER:
@@ -220,6 +224,7 @@ public enum MKind {
 		case RED_DRAGON:
 		case TROLL:
 		case URUK_HAI:
+		case YOUNG_VAMPIRE:
 		case WHITE_SPIDER:
 			return true;
 		case CHAOS_FAIRY:
@@ -267,6 +272,7 @@ public enum MKind {
 		case RED_DRAGON:
 		case TROLL:
 		case URUK_HAI:
+		case YOUNG_VAMPIRE:
 		case WHITE_SPIDER:
 			return false;
 		}
@@ -359,6 +365,7 @@ public enum MKind {
 		case TROLL:
 		case MOUNTAIN_TROLL:
 		case URUK_HAI:
+		case YOUNG_VAMPIRE:
 		case WHITE_SPIDER:
 			return null;
 		}
@@ -401,6 +408,7 @@ public enum MKind {
 		case SKELETON:
 		case TROLL:
 		case MOUNTAIN_TROLL:
+		case YOUNG_VAMPIRE:
 		case URUK_HAI:
 			return true;
 		}
@@ -444,6 +452,7 @@ public enum MKind {
 		case SKELETON:
 		case URUK_HAI:
 		case WHITE_GHOST:
+		case YOUNG_VAMPIRE:
 		case WHITE_SPIDER:
 			return 0;
 		}
@@ -478,6 +487,7 @@ public enum MKind {
 		case TROLL:
 		case MOUNTAIN_TROLL:
 		case URUK_HAI:
+		case YOUNG_VAMPIRE:
 		case WHITE_SPIDER:
 			return null;
 		case WHITE_GHOST:

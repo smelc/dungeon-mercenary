@@ -696,6 +696,8 @@ public class EnglishMessages extends MessagesSkeleton {
 			return "troll";
 		case MOUNTAIN_TROLL:
 			return "black troll";
+		case YOUNG_VAMPIRE:
+			return "young vampire";
 		case BLACK_SPIDER:
 			return "black spider";
 		case PINK_SPIDER:
@@ -1703,6 +1705,7 @@ public class EnglishMessages extends MessagesSkeleton {
 			case ORC:
 			case ORC_SHAMAN:
 			case ORC_WITCH:
+			case YOUNG_VAMPIRE:
 			case PLAYER:
 				result.append("hits");
 				break;
@@ -3600,6 +3603,7 @@ public class EnglishMessages extends MessagesSkeleton {
 		case ORC:
 		case ORC_SHAMAN:
 		case URUK_HAI:
+		case YOUNG_VAMPIRE:
 		case PLAYER:
 			return Gender.MALE;
 		case CHAOS_FAIRY:

@@ -200,6 +200,7 @@ public class GermanMessages extends EnglishMessages implements IMessages {
 			case KOBOLD_WIZARD:
 			case OGRE:
 			case OGRE_SHAMAN:
+			case YOUNG_VAMPIRE:
 				// TODO
 				return super.plural(monsterKind);
 			case ORC:
@@ -280,6 +281,7 @@ public class GermanMessages extends EnglishMessages implements IMessages {
 			case GOLD_DRAGON:
 			case TROLL:
 			case MOUNTAIN_TROLL:
+			case YOUNG_VAMPIRE:
 				return super.presentMonsterKind(mkind);
 			case MUD_GOLEM:
 				return "Schlamm-Golem";
@@ -833,6 +835,7 @@ public class GermanMessages extends EnglishMessages implements IMessages {
 				case PLAYER:
 					// Added by smelC
 				case CHAOS_FAIRY:
+				case YOUNG_VAMPIRE:
 					result.append("trifft");
 					break;
 				case CHAOS_DOG:
@@ -2020,6 +2023,8 @@ public class GermanMessages extends EnglishMessages implements IMessages {
 			case ORC_SHAMAN:
 			case TROLL:
 			case MOUNTAIN_TROLL:
+				/* Added by smelC */
+			case YOUNG_VAMPIRE:
 				return Gender.MALE;
 			case ORC_WITCH:
 			case GOBLIN_QUEEN:

@@ -27,8 +27,14 @@ public class Inventories {
 			Weapons.newRunicsLessMonsterNoParryWeapon(new IWeaponDamage.Dices(0, 2, 1), false));
 
 	/* 9 -> 13 */
+	private static final IWeaponDamage OGRE_IWD = new IWeaponDamage.Dices(8, 5, 1);
+
+	/* 9 -> 13 */
 	public static final Inventory OGRE_INVENTORY = newSingleWieldedWeaponInventory(
-			Weapons.newRunicsLessMonsterNoParryWeapon(new IWeaponDamage.Dices(8, 5, 1), false));
+			Weapons.newRunicsLessMonsterNoParryWeapon(OGRE_IWD, false));
+
+	public static final Inventory YOUNG_VAMPIRE_INVENTORY = newSingleWieldedWeaponInventory(
+			Weapons.newSingleRunicMonsterNoParryWeapon(OGRE_IWD, RunicKind.VAMPIRISM, 3, false));
 
 	/* 7 -> 10 */
 	private static final IWeaponDamage ORC_IWD = new IWeaponDamage.Dices(6, 4, 1);

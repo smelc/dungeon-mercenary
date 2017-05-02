@@ -757,6 +757,8 @@ public interface HColorCenter<T> extends IColorCenter<T> {
 				return troll;
 			case MOUNTAIN_TROLL:
 				return moutainTroll;
+			case YOUNG_VAMPIRE:
+				return ninja;
 			case BLACK_SPIDER:
 				return getBlack();
 			case PINK_SPIDER:

@@ -27,6 +27,7 @@ public abstract class AbstractSpecialRoomCreator implements SpecialRoomCreator {
 	 */
 	protected abstract int getOccurencesBound();
 
+	/** @return true if the room's entirety should be redcarpetified */
 	protected abstract boolean redCarpetifyZone();
 
 	@Override

@@ -219,6 +219,7 @@ public enum Achievement {
 		case SKELETON:
 		case TROLL:
 		case MOUNTAIN_TROLL:
+		case YOUNG_VAMPIRE:
 			return null;
 		}
 		throw Utils.newUnmatchedISE(mk);

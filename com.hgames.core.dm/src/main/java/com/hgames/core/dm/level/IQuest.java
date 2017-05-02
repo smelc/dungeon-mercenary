@@ -88,6 +88,7 @@ public interface IQuest {
 					case GOLD_DRAGON:
 					case TROLL:
 					case MOUNTAIN_TROLL:
+					case YOUNG_VAMPIRE:
 						return 0;
 					}
 					throw Utils.newUnmatchedISE(mkind);

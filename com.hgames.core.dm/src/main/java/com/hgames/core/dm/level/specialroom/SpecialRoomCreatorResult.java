@@ -20,7 +20,7 @@ public class SpecialRoomCreatorResult {
 
 	/**
 	 * @param zone
-	 *            The zone used.
+	 *            The zone used (the one given by the API).
 	 * @param stepEffect
 	 *            The step effect to install in the Level, or null if none.
 	 */
