@@ -134,7 +134,7 @@ public interface Item extends IFGColorProvider, ItemOrTrap, InRightPartElement, 
 			case RING:
 			case SHIELD:
 			case WEAPON:
-				return !isMetallic();
+				return isMetallic();
 			}
 			throw Utils.newUnmatchedISE(getItemKind());
 		}

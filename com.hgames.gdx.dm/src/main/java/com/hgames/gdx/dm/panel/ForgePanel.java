@@ -244,7 +244,7 @@ public final class ForgePanel extends StuffPanel {
 				continue;
 			}
 			/* Holds by isMeltable() */
-			assert !iwr.isMetallic();
+			assert iwr.isMetallic();
 			final IRunics runics = iwr.getRunics();
 			if (!ForgeMeltSolver.meltable(runics)) {
 				it.remove();

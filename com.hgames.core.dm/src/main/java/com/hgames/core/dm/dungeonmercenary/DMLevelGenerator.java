@@ -335,8 +335,8 @@ public class DMLevelGenerator implements LevelGenerator {
 		if (depth == Level.STARTING_DEPTH) {
 			result.put(ForgeKind.HUMAN_FORGE, 1);
 		} else {
-			if (stable.nextBoolean()) {
-				/* 1/2 chance to have a forge */
+			if (0 == stable.nextInt(8)) {
+				/* 1/8 chance to have a forge */
 				result.put(stable.getRandomElement(ForgeKind.values()), 1);
 			}
 		}
