@@ -235,53 +235,55 @@ public interface IAttackSolver {
 				contributeSpatter(c, damage, Direction.toGoTo(attacker.toCoord(), c));
 			if (wounded.isDead())
 				addKill(wounded);
-			else {
-				final AI woundedAI = wounded.getAI();
-				final boolean sleeping = woundedAI.getState() == AI.AIState.SLEEPING;
-				if (sleeping) {
-					/* Monster wakes up */
-					addInfo(global.messages.wakesUp(wounded));
-				}
-				/*
-				 * Hitting a guarding monster can make him non-guarding (if non
-				 * SMART). In any case, it'll hunt the attacker (see below).
-				 */
-
-				switch (attacker.getAttackerKind()) {
-				case ANIMATE_ELEMENT:
-					final IAnimate attackerAE = (IAnimate) attacker;
-					/*
-					 * We need this conditional, because sometimes monsters of
-					 * the same team hit each other (bounce of Force runic).
-					 */
-					if (!attackerAE.getTeam().equals(wounded.getRace())
-							&& attackerAE.getTeam() != Team.NEUTRAL)
-						woundedAI.setHunting(attackerAE,
-								/* change state? */
-								sleeping || wounded.getRace().getIntelligence() != Intelligence.SMART);
-					if (attackerAE.isPlayer() && wounded.getTeam() != Team.NEUTRAL) {
-						/* So that allies of players can use this information */
-						final AI ai = attackerAE.getAI();
-						ai.setHunting(wounded, true);
-					}
-					break;
-				case BOMB:
-				case BARREL:
-					/*
-					 * Cannot make 'wounded' attack the bomb/barrel.. but wake
-					 * it up nonetheless
-					 */
-					if (sleeping)
-						woundedAI.setWandering(null);
-					break;
-				case POISON:
-					Global.log(Tags.GAME,
-							"Unexpected but harmless state: seeing POISON in IAttackerSolver::doDamages. Poison should be handled elsewhere.",
-							false);
-					break;
-				}
-			}
+			else
+				wakeUp(wounded);
 			return damage;
+		}
+
+		public void wakeUp(IAnimate wounded) {
+			final AI woundedAI = wounded.getAI();
+			final boolean sleeping = woundedAI.getState() == AI.AIState.SLEEPING;
+			if (sleeping) {
+				/* Monster wakes up */
+				addInfo(global.messages.wakesUp(wounded));
+			}
+			/*
+			 * Hitting a guarding monster can make him non-guarding (if non
+			 * SMART). In any case, it'll hunt the attacker (see below).
+			 */
+
+			switch (attacker.getAttackerKind()) {
+			case ANIMATE_ELEMENT:
+				final IAnimate attackerAE = (IAnimate) attacker;
+				/*
+				 * We need this conditional, because sometimes monsters of the
+				 * same team hit each other (bounce of Force runic).
+				 */
+				if (!attackerAE.getTeam().equals(wounded.getRace()) && attackerAE.getTeam() != Team.NEUTRAL)
+					woundedAI.setHunting(attackerAE,
+							/* change state? */
+							sleeping || wounded.getRace().getIntelligence() != Intelligence.SMART);
+				if (attackerAE.isPlayer() && wounded.getTeam() != Team.NEUTRAL) {
+					/* So that allies of players can use this information */
+					final AI ai = attackerAE.getAI();
+					ai.setHunting(wounded, true);
+				}
+				break;
+			case BOMB:
+			case BARREL:
+				/*
+				 * Cannot make 'wounded' attack the bomb/barrel.. but wake it up
+				 * nonetheless
+				 */
+				if (sleeping)
+					woundedAI.setWandering(null);
+				break;
+			case POISON:
+				Global.log(Tags.GAME,
+						"Unexpected but harmless state: seeing POISON in IAttackerSolver::wakeUp. Poison should be handled elsewhere.",
+						false);
+				break;
+			}
 		}
 
 		@Override
