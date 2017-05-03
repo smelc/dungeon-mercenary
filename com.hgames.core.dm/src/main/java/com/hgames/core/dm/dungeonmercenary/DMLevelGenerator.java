@@ -499,7 +499,9 @@ public class DMLevelGenerator implements LevelGenerator {
 			result.add(new ClosingRoomTrapCreator());
 		if (!specialRoomHistory.contains(SpecialRoomKind.VAMPIRE_CIRCLE)
 				&& UndeadDesolationGridColors.START_DEPTH <= depth
-				&& depth <= UndeadDesolationGridColors.END_DEPTH && stable.nextInt(8) == 0)
+				&& depth <= UndeadDesolationGridColors.END_DEPTH) // &&
+																	// stable.nextInt(8)
+																	// == 0)
 			result.add(new VampireCrossRoomCreator());
 		return result;
 	}

@@ -107,7 +107,7 @@ class ContactSpecialAttackSolver<T> {
 				/* Special done correctly */
 				if (!animations.isEmpty())
 					cac.game.getAnimationsPerformer()
-							.enqueueAnimation(IAnimation.Sequence.create(cac.level, animations, false));
+							.enqueueAnimation(IAnimation.Sequence.create(cac.level, animations));
 				return true;
 			} else {
 				Global.log(Tags.COMBAT,

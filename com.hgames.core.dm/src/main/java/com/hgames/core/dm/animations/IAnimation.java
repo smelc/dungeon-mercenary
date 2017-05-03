@@ -6,6 +6,7 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 
+import com.hgames.core.dm.Utils;
 import com.hgames.core.dm.gridelement.IMapCellAffector;
 import com.hgames.core.dm.level.Level;
 import com.hgames.core.dm.technique.IAOE;
@@ -43,6 +44,8 @@ public interface IAnimation {
 	 * @return If true, filter walls; if false not; if null only consider walls.
 	 */
 	public Boolean filterWalls();
+
+	public boolean supportFilterWalls();
 
 	/**
 	 * @author smelC
@@ -116,6 +119,22 @@ public interface IAnimation {
 		}
 
 		@Override
+		public final boolean supportFilterWalls() {
+			switch (getAnimationKind()) {
+			case BEAM:
+			case BREATH:
+			case NINE:
+			case NOP:
+			case SLIDE:
+			case TINT:
+				return true;
+			case SEQUENCE:
+				return false;
+			}
+			throw Utils.newUnmatchedISE(getAnimationKind());
+		}
+
+		@Override
 		public Runnable getPost() {
 			return post;
 		}
@@ -128,25 +147,43 @@ public interface IAnimation {
 	}
 
 	/**
+	 * @author smelC
+	 */
+	class NAryAnimation extends Skeleton {
+
+		protected final List<? extends IAnimation> subs;
+
+		protected NAryAnimation(Level<?> level, AnimationKind kind, float duration, Boolean filterWalls,
+				List<? extends IAnimation> subs) {
+			super(level, kind, duration, filterWalls);
+			this.subs = subs;
+		}
+
+		public final boolean isEmpty() {
+			return subs.isEmpty();
+		}
+
+		public final List<? extends IAnimation> getSubs() {
+			return subs;
+		}
+	}
+
+	/**
 	 * An animation that does multiple animations in sequence.
 	 * 
 	 * @author smelC
 	 */
-	public static class Sequence extends Skeleton {
+	public static class Sequence extends NAryAnimation {
 
-		protected final List<IAnimation> subs;
-
-		protected Sequence(Level<?> level, Collection<? extends IAnimation> subs, boolean filterWalls) {
-			super(level, AnimationKind.SEQUENCE, 0f, filterWalls);
-			this.subs = new ArrayList<IAnimation>(subs);
+		protected Sequence(Level<?> level, List<? extends IAnimation> subs) {
+			super(level, AnimationKind.SEQUENCE, 0f, /* Irrelevant */ false, subs);
 		}
 
 		public static final float DEFAULT_NINE_SPARKS_DURATION = 0.15f;
 
 		public static final float DEFAULT_NINE_CIRCLE_DURATION = 0.09f;
 
-		public static IAnimation create(Level<?> level, IAnimation first, IAnimation second,
-				boolean filterWalls) {
+		public static IAnimation create(Level<?> level, IAnimation first, IAnimation second) {
 			final List<IAnimation> list = new ArrayList<IAnimation>(2);
 			if (first != null)
 				/* Defense */
@@ -154,7 +191,7 @@ public interface IAnimation {
 			if (second != null)
 				/* Defense */
 				list.add(second);
-			return create(level, list, filterWalls);
+			return create(level, list);
 		}
 
 		/**
@@ -162,15 +199,14 @@ public interface IAnimation {
 		 * @param animations
 		 *            All these animations must be in {@code level}.
 		 */
-		public static IAnimation create(Level<?> level, Collection<? extends IAnimation> animations,
-				boolean filterWalls) {
+		public static IAnimation create(Level<?> level, List<? extends IAnimation> animations) {
 			switch (animations.size()) {
 			case 0:
-				return new Sequence(level, Collections.<IAnimation> emptyList(), filterWalls);
+				return new Sequence(level, Collections.<IAnimation> emptyList());
 			case 1:
 				return animations.iterator().next();
 			default:
-				return new IAnimation.Sequence(level, animations, filterWalls);
+				return new IAnimation.Sequence(level, animations);
 			}
 		}
 
@@ -197,7 +233,7 @@ public interface IAnimation {
 				}
 			}
 			assert subs.size() <= 10;
-			return create(level, subs, filterWalls);
+			return create(level, subs);
 		}
 
 		public static IAnimation createNineSparks(Level<?> level, Coord center, IColor tinter, RNG detail,
@@ -236,7 +272,7 @@ public interface IAnimation {
 				subs.add(new Tint(level, duration, center.translate(dir), tinter, filterWalls));
 			}
 			assert subs.size() <= 9;
-			return create(level, subs, filterWalls);
+			return create(level, subs);
 		}
 
 		/**
@@ -268,7 +304,7 @@ public interface IAnimation {
 				i++;
 			}
 			assert subs.size() <= 9;
-			return create(level, subs, filterWalls);
+			return create(level, subs);
 		}
 
 		/**
@@ -291,20 +327,12 @@ public interface IAnimation {
 				subs.add(new Tint(level, duration, center.translate(d), detail.getRandomElement(tinters),
 						filterWalls));
 			assert subs.size() <= 10;
-			return create(level, subs, filterWalls);
+			return create(level, subs);
 		}
 
 		public static IAnimation createTenSparks(Level<?> level, Coord center, RNG detail,
 				boolean filterWalls, IColor... tinters) {
 			return createTenSparks(level, DEFAULT_NINE_SPARKS_DURATION, center, detail, filterWalls, tinters);
-		}
-
-		public int isEmpty() {
-			return subs.size();
-		}
-
-		public List<IAnimation> getSubs() {
-			return Collections.unmodifiableList(subs);
 		}
 	}
 

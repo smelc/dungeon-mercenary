@@ -99,6 +99,7 @@ public class AddRunicPanel extends AbstractAddRunicPanel {
 				else {
 					final RunicKind tprk = toPut.getRunicKind();
 					addRunics(item, item.addToRunicKindLevel(tprk, toPut.getLevel()), tprk, tprk);
+					game.rightAfterPlayerTurn(player);
 				}
 			}
 			/* else weird */

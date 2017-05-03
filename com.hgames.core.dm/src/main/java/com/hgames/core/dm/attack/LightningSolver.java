@@ -124,7 +124,7 @@ public final class LightningSolver<T> extends IAttackSolver.Skeleton<T, IAnimate
 						.create(messages.isHitByALightning(additional, additional.isDead()), c));
 		}
 
-		addAnimation(IAnimation.Sequence.create(lvl, animations, false));
+		addAnimation(IAnimation.Sequence.create(lvl, animations));
 	}
 
 	protected int getHitProbability() {

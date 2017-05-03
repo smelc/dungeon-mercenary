@@ -113,7 +113,7 @@ public class AnimationsPerformer implements IAnimationsPerformer {
 			float delay = 0f;
 			if (todo.getAnimationKind() == AnimationKind.SEQUENCE) {
 				final IAnimation.Sequence sequence = (IAnimation.Sequence) todo;
-				final List<IAnimation> subs = sequence.getSubs();
+				final List<? extends IAnimation> subs = sequence.getSubs();
 				final int nbs = subs.size();
 				for (int j = 0; j < nbs; j++) {
 					final IAnimation sub = subs.get(j);
@@ -291,6 +291,7 @@ public class AnimationsPerformer implements IAnimationsPerformer {
 			 */
 			return;
 
+		assert todo.supportFilterWalls();
 		final Boolean fw = todo.filterWalls();
 		if (fw == null || fw)
 			handleWalls(level, application, fw != null);

@@ -924,7 +924,7 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 				returnAnim = null;
 			final IAnimation goAnim = buildTintOrBeamAnimation(start, color, end);
 			addAnimation(returnAnim == null ? goAnim
-					: IAnimation.Sequence.create(attacker.getLevel(), goAnim, returnAnim, true));
+					: IAnimation.Sequence.create(attacker.getLevel(), goAnim, returnAnim));
 		}
 		final BeamSpellKind bsk = BeamSpellKind.VAMPIRISM;
 		addInfo(global.messages.theFooIsAffectedOrNotByTheBeamFiredBy(target, bsk, attacker, affected));
