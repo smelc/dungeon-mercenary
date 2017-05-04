@@ -1578,22 +1578,22 @@ public class EnglishMessages extends MessagesSkeleton {
 			result.append("The " + presentMonsterKind(hit.getMonsterKind()));
 		switch (bsk) {
 		case FORCE:
-			result.append((hitIsPlayer ? "'re " : " is") + " pushed back");
+			result.append((hitIsPlayer ? "'re" : " is") + " pushed back");
 			break;
 		case LIGHTNING:
-			result.append((hitIsPlayer ? "'re " : " is") + " electrocuted");
+			result.append((hitIsPlayer ? "'re" : " is") + " electrocuted");
 			break;
 		case PARALYSIS:
-			result.append((hitIsPlayer ? "'re " : " is") + " paralysed");
+			result.append((hitIsPlayer ? "'re" : " is") + " paralysed");
 			break;
 		case POISON:
-			result.append((hitIsPlayer ? "'re " : " is") + " poisoned");
+			result.append((hitIsPlayer ? "'re" : " is") + " poisoned");
 			break;
 		case QUIETUS:
 			result.append(" disappear" + (hitIsPlayer ? "" : "s") + " into the void");
 			break;
 		case SLOWNESS:
-			result.append((hitIsPlayer ? "'re " : " is") + " slowed down");
+			result.append((hitIsPlayer ? "'re" : " is") + " slowed down");
 			break;
 		case VAMPIRISM:
 			if (hitIsPlayer)

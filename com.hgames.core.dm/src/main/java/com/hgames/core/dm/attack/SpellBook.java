@@ -25,48 +25,51 @@ public class SpellBook implements Serializable {
 		this.spells = new EnumMap<SpellKind, Spell>(SpellKind.class);
 	}
 
+	private static final int BASE = 4;
+	private static final int RARE = 6;
+
 	public static SpellBook createGoblinNecromancerSpellBook() {
 		final SpellBook result = new SpellBook();
-		result.addSpell(SpellImpl.createMonsterSpell(4, SpellKind.RAISE_SKELETON));
+		result.addSpell(SpellImpl.createMonsterSpell(BASE, SpellKind.RAISE_SKELETON));
 		return result;
 	}
 
 	public static SpellBook createChaosFairySpellBook() {
 		final SpellBook result = new SpellBook();
-		result.addSpell(SpellImpl.createMonsterSpell(4, SpellKind.HEALTH));
-		result.addSpell(SpellImpl.createMonsterSpell(4, SpellKind.PROTECTION));
-		result.addSpell(SpellImpl.createMonsterSpell(4, SpellKind.SLOWNESS));
-		result.addSpell(SpellImpl.createMonsterSpell(4, SpellKind.TELEPORTATION));
+		result.addSpell(SpellImpl.createMonsterSpell(BASE, SpellKind.HEALTH));
+		result.addSpell(SpellImpl.createMonsterSpell(BASE, SpellKind.PROTECTION));
+		result.addSpell(SpellImpl.createMonsterSpell(BASE, SpellKind.SLOWNESS));
+		result.addSpell(SpellImpl.createMonsterSpell(BASE, SpellKind.TELEPORTATION));
 		return result;
 	}
 
 	public static SpellBook createKoboldWizardSpellBook() {
 		final SpellBook result = new SpellBook();
-		result.addSpell(SpellImpl.createMonsterSpell(4, SpellKind.FIREBOLT));
-		result.addSpell(SpellImpl.createMonsterSpell(4, SpellKind.TELEPORTATION));
-		result.addSpell(SpellImpl.createMonsterSpell(4, SpellKind.SLOWNESS));
+		result.addSpell(SpellImpl.createMonsterSpell(BASE, SpellKind.FIREBOLT));
+		result.addSpell(SpellImpl.createMonsterSpell(BASE, SpellKind.TELEPORTATION));
+		result.addSpell(SpellImpl.createMonsterSpell(BASE, SpellKind.SLOWNESS));
 		return result;
 	}
 
 	public static SpellBook createOgreShamanSpellBook() {
 		final SpellBook result = new SpellBook();
-		result.addSpell(SpellImpl.createMonsterSpell(4, SpellKind.SLOWNESS));
-		result.addSpell(SpellImpl.createMonsterSpell(4, SpellKind.HEALTH));
+		result.addSpell(SpellImpl.createMonsterSpell(BASE, SpellKind.SLOWNESS));
+		result.addSpell(SpellImpl.createMonsterSpell(BASE, SpellKind.HEALTH));
 		return result;
 	}
 
 	public static SpellBook createOrcSpellBook(boolean shamanOrWitch) {
 		final SpellBook result = new SpellBook();
-		result.addSpell(SpellImpl.createMonsterSpell(4, SpellKind.BLOOD_LUST));
+		result.addSpell(SpellImpl.createMonsterSpell(BASE, SpellKind.BLOOD_LUST));
 		if (!shamanOrWitch)
 			/* Witches have an additonal spell */
-			result.addSpell(SpellImpl.createMonsterSpell(4, SpellKind.PROTECTION));
+			result.addSpell(SpellImpl.createMonsterSpell(BASE, SpellKind.PROTECTION));
 		return result;
 	}
 
 	public static SpellBook createDragonSpellBook(DragonColor color, boolean baby) {
 		final SpellBook result = new SpellBook();
-		final int level = baby ? 0 : 4;
+		final int level = baby ? 0 : BASE;
 		result.addSpell(SpellImpl.createMonsterSpell(baby ? 3 : 9, SpellKind.DRAGON_BREATH));
 		if (!baby) {
 			switch (color) {
@@ -90,6 +93,15 @@ public class SpellBook implements Serializable {
 				result.addSpell(SpellImpl.createMonsterSpell(level, SpellKind.SLOWNESS));
 			}
 		}
+		return result;
+	}
+
+	public static SpellBook createVampireSpellBook(boolean young) {
+		final SpellBook result = new SpellBook();
+		final int level = RARE;
+		result.addSpell(SpellImpl.createMonsterSpell(level, SpellKind.RAISE_SKELETON));
+		result.addSpell(SpellImpl.createMonsterSpell(level, SpellKind.VAMPIRISM));
+		result.addSpell(SpellImpl.createMonsterSpell(level, SpellKind.POISON));
 		return result;
 	}
 

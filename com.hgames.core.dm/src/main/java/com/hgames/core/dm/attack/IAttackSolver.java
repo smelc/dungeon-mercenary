@@ -241,6 +241,8 @@ public interface IAttackSolver {
 		}
 
 		public void wakeUp(IAnimate wounded) {
+			if (wounded.isPlayer())
+				return;
 			final AI woundedAI = wounded.getAI();
 			final boolean sleeping = woundedAI.getState() == AI.AIState.SLEEPING;
 			if (sleeping) {

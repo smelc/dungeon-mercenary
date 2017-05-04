@@ -312,8 +312,10 @@ public class Monsters {
 
 		/** @return A young vampire at (0, 0). */
 		private IAnimate newYoungVampire(Team team, AI mas) {
-			return build(IRace.SMART_UNDEAD, team, MKind.YOUNG_VAMPIRE, YOUNG_VAMPIRE_HEALTH, mas, null,
-					Inventories.MOUNTAIN_TROLL_INVENTORY);
+			final MKind mkind = MKind.YOUNG_VAMPIRE;
+			final Attributes attrs = new Attributes(mkind, SpellBook.createVampireSpellBook(true));
+			return build(IRace.SMART_UNDEAD, team, mkind, YOUNG_VAMPIRE_HEALTH, mas, attrs,
+					Inventories.YOUNG_VAMPIRE_INVENTORY);
 		}
 
 		/** @return A spider at (0, 0). */

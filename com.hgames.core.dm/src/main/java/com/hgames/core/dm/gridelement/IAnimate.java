@@ -368,7 +368,11 @@ public interface IAnimate extends InRightPartElement, IAttacker, AnimateOrItemOr
 			 * book has multiple spells doesn't work, because adult dragons have
 			 * other spells than the BREATH.
 			 */
-			return attrs.spellBook.hasSpell(SpellKind.DRAGON_BREATH);
+			if (attrs.spellBook.hasSpell(SpellKind.DRAGON_BREATH))
+				return true;
+
+			final MKind mkind = getMonsterKind();
+			return mkind == MKind.YOUNG_VAMPIRE;
 		}
 
 		@Override
