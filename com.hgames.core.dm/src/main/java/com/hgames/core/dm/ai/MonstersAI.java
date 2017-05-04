@@ -21,7 +21,7 @@ import squidpony.squidmath.Coord;
 public final class MonstersAI<T> extends AIForAll<T> {
 
 	public MonstersAI(MonsterTurnEvent<T> caller) {
-		super(caller.getMonster(), caller.getGame());
+		super(caller.getAnimate(), caller.getGame());
 	}
 
 	@Override

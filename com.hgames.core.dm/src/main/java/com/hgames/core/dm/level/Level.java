@@ -21,7 +21,6 @@ import com.hgames.core.dm.Utils;
 import com.hgames.core.dm.color.HColorCenter;
 import com.hgames.core.dm.game.Game;
 import com.hgames.core.dm.game.Game.UnbuildableLevel;
-import com.hgames.core.dm.game.IGame;
 import com.hgames.core.dm.grid.DrawOptions;
 import com.hgames.core.dm.grid.Grid;
 import com.hgames.core.dm.grid.Grids;
@@ -595,7 +594,7 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 	 * 
 	 * <p>
 	 * If you're moving an element, prefer calling
-	 * {@link #move(IGame, IAnimate, Coord)}.
+	 * {@link #move(Game, IAnimate, Coord)}.
 	 * </p>
 	 * 
 	 * @param ae
@@ -652,7 +651,7 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 	 * @return Whether the move was done. It must be {@code true}, otherwise a
 	 *         crash was avoided.
 	 */
-	public boolean move(IGame<?> game, IAnimate ge, Coord cdest) {
+	public boolean move(Game<?> game, IAnimate ge, Coord cdest) {
 		final Coord gec = ge.toCoord();
 
 		final int nbse = stepEffects.size();

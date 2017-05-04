@@ -64,7 +64,10 @@ public interface IEvent extends Serializable {
 	 * @author smelC
 	 */
 	public static enum EventKind {
-		MONSTER_TURN, PLAYER_TURN, BOMB_OR_BARREL_TICK,
+		/** The kind corresponding to {@link MonsterTurnEvent}. */
+		MONSTER_TURN,
+		/** The kind corresponding to {@link PlayerTurnEvent}. */
+		PLAYER_TURN, BOMB_OR_BARREL_TICK,
 		/** The kind corresponding to {@link PotionSpillEvent} */
 		POTION_SPILL, RAISE_ENGRAVED_MONSTER, NOP
 	}

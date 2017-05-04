@@ -423,11 +423,11 @@ public class DMLevelGenerator implements LevelGenerator {
 				/* 100%, but there'll be no monsters */
 				return 1;
 			else if (depth == 4)
-				/* 100% */
-				return 1;
+				/* 50% */
+				return 2;
 			else if (depth <= 7)
-				/* 25% */
-				return 4;
+				/* 12% */
+				return 8;
 			else
 				return 0;
 		case GOBLIN_KING:

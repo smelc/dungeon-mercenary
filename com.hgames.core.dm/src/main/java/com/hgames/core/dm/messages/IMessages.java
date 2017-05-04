@@ -292,6 +292,8 @@ public interface IMessages extends com.hgames.rhogue.messages.IMessages {
 
 	public String asYouPickupTheTheOtherItemsVanish(Item pickedUp, int howManyVanish);
 
+	public String asYouStepOnTheCarpetYouFeelAMalevolentForceIsWatchingYou();
+
 	public String dashCoolDownAfterSpecialDaggerAttack();
 
 	public String theBookshelfIsEmpty();
@@ -553,6 +555,8 @@ public interface IMessages extends com.hgames.rhogue.messages.IMessages {
 	public String aFooArisesFromTheGround(IAnimate arising);
 
 	public String aFooFallsFromTheRoof(IAnimate animate, boolean dies);
+
+	public String aFooAppears(IAnimate animate);
 
 	public String theWhatFallsIntoTheChasm(Movable addable);
 

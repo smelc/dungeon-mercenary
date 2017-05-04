@@ -1,11 +1,11 @@
 package com.hgames.core.dm.animations;
 
 import java.util.ArrayList;
-import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 
+import com.hgames.core.dm.Strings;
 import com.hgames.core.dm.Utils;
 import com.hgames.core.dm.gridelement.IMapCellAffector;
 import com.hgames.core.dm.level.Level;
@@ -59,6 +59,8 @@ public interface IAnimation {
 		NINE,
 		/** Kind corresponding to {@link IAnimation.Nop}. */
 		NOP,
+		/** Kind corresponding to {@link IAnimation.Parallel}. */
+		PARALLEL,
 		/** Kind corresponding to {@link IAnimation.Sequence}. */
 		SEQUENCE,
 		/** Kind corresponding to {@link IAnimation.Slide}. */
@@ -70,11 +72,10 @@ public interface IAnimation {
 	/**
 	 * @author smelC
 	 */
-	public static class Skeleton implements IAnimation {
+	public static abstract class Skeleton implements IAnimation {
 
 		protected final Level<?> level;
 		protected final AnimationKind kind;
-		protected final float duration;
 		/* If true, filter walls; if false not; if null only consider walls */
 		protected final Boolean filterWalls;
 		protected Runnable post;
@@ -83,17 +84,13 @@ public interface IAnimation {
 		 * @param level
 		 *            The level where the animation takes place.
 		 * @param kind
-		 * @param duration
-		 *            Can be negative to indicate that a default value must be
-		 *            used.
 		 * @param filterWalls
 		 *            If true, filter walls; if false not; if null only consider
 		 *            walls
 		 */
-		public Skeleton(Level<?> level, AnimationKind kind, float duration, Boolean filterWalls) {
+		public Skeleton(Level<?> level, AnimationKind kind, Boolean filterWalls) {
 			this.level = level;
 			this.kind = kind;
-			this.duration = duration;
 			this.filterWalls = filterWalls;
 			this.post = null;
 		}
@@ -106,11 +103,6 @@ public interface IAnimation {
 		@Override
 		public final AnimationKind getAnimationKind() {
 			return kind;
-		}
-
-		@Override
-		public float getDuration() {
-			return duration;
 		}
 
 		@Override
@@ -128,6 +120,7 @@ public interface IAnimation {
 			case SLIDE:
 			case TINT:
 				return true;
+			case PARALLEL:
 			case SEQUENCE:
 				return false;
 			}
@@ -151,11 +144,13 @@ public interface IAnimation {
 	 */
 	class NAryAnimation extends Skeleton {
 
+		protected final float duration;
 		protected final List<? extends IAnimation> subs;
 
 		protected NAryAnimation(Level<?> level, AnimationKind kind, float duration, Boolean filterWalls,
 				List<? extends IAnimation> subs) {
-			super(level, kind, duration, filterWalls);
+			super(level, kind, filterWalls);
+			this.duration = duration;
 			this.subs = subs;
 		}
 
@@ -163,9 +158,46 @@ public interface IAnimation {
 			return subs.isEmpty();
 		}
 
+		@Override
+		public final float getDuration() {
+			return duration;
+		}
+
 		public final List<? extends IAnimation> getSubs() {
 			return subs;
 		}
+	}
+
+	/**
+	 * @author smelC
+	 */
+	class AtomicAnimation extends Skeleton {
+
+		public static final float DEFAULT_DURATION = 0.5f;
+
+		private final float duration;
+
+		/**
+		 * @param level
+		 * @param kind
+		 * @param duration
+		 *            Can be negative to indicate that a default value must be
+		 *            used.
+		 * @param filterWalls
+		 */
+		public AtomicAnimation(Level<?> level, AnimationKind kind, float duration, Boolean filterWalls) {
+			super(level, kind, filterWalls);
+			if (kind == AnimationKind.NOP)
+				this.duration = duration;
+			else
+				this.duration = duration < 0f ? DEFAULT_DURATION : duration;
+		}
+
+		@Override
+		public final float getDuration() {
+			return duration;
+		}
+
 	}
 
 	/**
@@ -176,12 +208,27 @@ public interface IAnimation {
 	public static class Sequence extends NAryAnimation {
 
 		protected Sequence(Level<?> level, List<? extends IAnimation> subs) {
-			super(level, AnimationKind.SEQUENCE, 0f, /* Irrelevant */ false, subs);
+			super(level, AnimationKind.SEQUENCE, computeDuration(subs), /* Irrelevant */ false, subs);
+		}
+
+		protected static float computeDuration(List<? extends IAnimation> subs) {
+			final int nbs = subs.size();
+			float result = 0f;
+			for (int j = 0; j < nbs; j++) {
+				final IAnimation sub = subs.get(j);
+				result += sub.getDuration();
+			}
+			return result;
 		}
 
 		public static final float DEFAULT_NINE_SPARKS_DURATION = 0.15f;
 
 		public static final float DEFAULT_NINE_CIRCLE_DURATION = 0.09f;
+
+		@Override
+		public String toString() {
+			return "(" + Strings.join(subs, "; ") + ")";
+		}
 
 		public static IAnimation create(Level<?> level, IAnimation first, IAnimation second) {
 			final List<IAnimation> list = new ArrayList<IAnimation>(2);
@@ -191,6 +238,20 @@ public interface IAnimation {
 			if (second != null)
 				/* Defense */
 				list.add(second);
+			return create(level, list);
+		}
+
+		public static IAnimation create(Level<?> level, IAnimation first, IAnimation second, IAnimation thd) {
+			final List<IAnimation> list = new ArrayList<IAnimation>(2);
+			if (first != null)
+				/* Defense */
+				list.add(first);
+			if (second != null)
+				/* Defense */
+				list.add(second);
+			if (thd != null)
+				/* Defense */
+				list.add(thd);
 			return create(level, list);
 		}
 
@@ -337,9 +398,64 @@ public interface IAnimation {
 	}
 
 	/**
+	 * An animation that does multiple animations in sequence.
+	 * 
 	 * @author smelC
 	 */
-	public static class Tint extends Skeleton {
+	public static class Parallel extends NAryAnimation {
+
+		protected Parallel(Level<?> level, List<? extends IAnimation> subs) {
+			super(level, AnimationKind.PARALLEL, computeDuration(subs), /* Irrelevant */ false, subs);
+		}
+
+		protected static float computeDuration(List<? extends IAnimation> subs) {
+			final int nbs = subs.size();
+			float result = 0f;
+			for (int j = 0; j < nbs; j++) {
+				final IAnimation sub = subs.get(j);
+				// Take max of current delay and this duration
+				result = Math.max(result, sub.getDuration());
+			}
+			return result;
+		}
+
+		@Override
+		public String toString() {
+			return "(" + Strings.join(subs, " || ") + ")";
+		}
+
+		public static IAnimation create(Level<?> level, IAnimation first, IAnimation second) {
+			final List<IAnimation> list = new ArrayList<IAnimation>(2);
+			if (first != null)
+				/* Defense */
+				list.add(first);
+			if (second != null)
+				/* Defense */
+				list.add(second);
+			return create(level, list);
+		}
+
+		/**
+		 * @param level
+		 * @param animations
+		 *            All these animations must be in {@code level}.
+		 */
+		public static IAnimation create(Level<?> level, List<? extends IAnimation> animations) {
+			switch (animations.size()) {
+			case 0:
+				return new Parallel(level, Collections.<IAnimation> emptyList());
+			case 1:
+				return animations.iterator().next();
+			default:
+				return new IAnimation.Parallel(level, animations);
+			}
+		}
+	}
+
+	/**
+	 * @author smelC
+	 */
+	public static class Tint extends AtomicAnimation {
 
 		public final Coord target;
 		public final IColor tint;
@@ -381,7 +497,7 @@ public interface IAnimation {
 	 * 
 	 * @author smelC
 	 */
-	public static class Beam extends Skeleton {
+	public static class Beam extends AtomicAnimation {
 
 		/** The starting position of the attacked monster */
 		public final Coord start;
@@ -414,7 +530,7 @@ public interface IAnimation {
 	 * 
 	 * @author smelC
 	 */
-	public static class Nine extends Skeleton implements IAOE {
+	public static class Nine extends AtomicAnimation implements IAOE {
 
 		public final Coord center;
 
@@ -454,7 +570,7 @@ public interface IAnimation {
 	 * 
 	 * @author smelC
 	 */
-	public static final class Nop extends IAnimation.Skeleton {
+	public static class Nop extends AtomicAnimation {
 
 		/**
 		 * @param duration
@@ -470,7 +586,7 @@ public interface IAnimation {
 	/**
 	 * @author smelC
 	 */
-	public static final class Breath extends IAnimation.Skeleton {
+	public static final class Breath extends AtomicAnimation {
 
 		public final Map<Integer, List<Coord>> distance2Cells;
 
@@ -495,7 +611,7 @@ public interface IAnimation {
 	/**
 	 * @author smelC
 	 */
-	public static class Slide extends IAnimation.Skeleton {
+	public static class Slide extends AtomicAnimation {
 
 		public final Coord start;
 		public final char sym;

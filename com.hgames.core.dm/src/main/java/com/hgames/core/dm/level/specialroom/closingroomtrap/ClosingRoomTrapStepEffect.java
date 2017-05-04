@@ -61,7 +61,7 @@ final class ClosingRoomTrapStepEffect implements IEventHandler {
 	}
 
 	@Override
-	public void postMove(IGame<?> game, IAnimate ae, Coord cdest) {
+	public void postMove(Game<?> game, IAnimate ae, Coord cdest) {
 		if (!ae.isPlayer())
 			return;
 		final Level<?> level = ae.getLevel();

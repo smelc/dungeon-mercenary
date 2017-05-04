@@ -33,7 +33,7 @@ public interface IEventHandler extends Serializable {
 	 * @param cdest
 	 *            The move's destination.
 	 */
-	public void postMove(IGame<?> game, IAnimate ae, Coord cdest);
+	public void postMove(Game<?> game, IAnimate ae, Coord cdest);
 
 	/**
 	 * @param animate
@@ -43,7 +43,7 @@ public interface IEventHandler extends Serializable {
 	public void pickup(Game<?> game, Level<?> level, IAnimate animate, Item pickedUp, Coord where);
 
 	/**
-	 * This method is called after {@link #postMove(IGame, IAnimate, Coord)}.
+	 * This method is called after {@link #postMove(Game, IAnimate, Coord)}.
 	 * 
 	 * @return true if this should be removed, because it became obsolete.
 	 */

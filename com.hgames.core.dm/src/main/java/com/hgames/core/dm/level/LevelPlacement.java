@@ -846,24 +846,14 @@ public class LevelPlacement extends LightLevelPlacement {
 			return false;
 
 		final List<Coord> availables = Lists.toArrayList(grass);
-		final boolean initial = true;
-
 		int nbm = 0;
 
 		int remaining = nbMonsters;
 		/* Place monsters */
 		nextMonster: while (0 < remaining) {
 			for (Coord c : stable.getRandomStartIterable(availables)) {
-				/* Valid cast, because grass cannot be on a wall */
-				final IMapCell.Floor s = (IMapCell.Floor) level.grid.map[c.x][c.y];
-				if (s.canPutAnimate(initial, false, false, true)) {
-					final IAnimate fresh = mf.createMonster(MKind.SKELETON);
-					/*
-					 * It is important to place a living monster, because
-					 * StepEffect and RaiseEngravedMonsterEvent relies on that
-					 * to avoid raising monsters that aren't in cemeteries.
-					 */
-					level.setWalkerOrEngraved(level.grid, c, fresh, true, false);
+				if (placeCorpse(null, c, true)) {
+					placeCorpse(mf.createMonster(MKind.SKELETON), c, true);
 					/*
 					 * No need to fill level#monsters, coz it's an engraved
 					 * monster.

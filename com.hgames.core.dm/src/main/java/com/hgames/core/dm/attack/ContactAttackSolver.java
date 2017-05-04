@@ -15,7 +15,6 @@ import com.hgames.core.dm.game.IGame.ColorFilterKind;
 import com.hgames.core.dm.gridelement.Attributes;
 import com.hgames.core.dm.gridelement.IAnimate;
 import com.hgames.core.dm.gridelement.IMapCell;
-import com.hgames.core.dm.group.IGroup.GroupKind;
 import com.hgames.core.dm.item.IRunic;
 import com.hgames.core.dm.item.IRunic.RunicKind;
 import com.hgames.core.dm.item.IRunics;
@@ -139,7 +138,7 @@ public class ContactAttackSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> 
 			}
 		}
 
-		if (1 <= nbHits && attacker.getMonsterKind().getGroupKind() == GroupKind.OGRE_GROUP) {
+		if (1 <= nbHits && attacker.getMonsterKind().isOgre()) {
 			final Attributes attrs = attacker.getAttributes();
 			attrs.addTemporaryEffect(EffectKind.SLOWNESS, 1);
 		}

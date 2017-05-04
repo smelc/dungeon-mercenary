@@ -109,7 +109,7 @@ public final class MoveResolutioner<T> {
 				/* Record for future addition */
 				final Level<?> existing = addToNewDepth(targetDepth, animate);
 				assert existing == null;
-				game.getScheduler().strip(animate);
+				game.getScheduler().stripMonster(animate);
 				/* Maybe write a message */
 				if (game.extras.visibleFromAPlayer(current, animate.toCoord()))
 					game.getMessageService().write(messages.theWhatFallsIntoTheChasm(animate));

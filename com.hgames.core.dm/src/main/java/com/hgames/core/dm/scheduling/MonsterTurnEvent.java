@@ -136,10 +136,6 @@ public class MonsterTurnEvent<T> extends TurnEvent<T> {
 		return new MonsterTurnEvent<T>(game, animate);
 	}
 
-	public IAnimate getMonster() {
-		return animate;
-	}
-
 	public Game<T> getGame() {
 		return game;
 	}

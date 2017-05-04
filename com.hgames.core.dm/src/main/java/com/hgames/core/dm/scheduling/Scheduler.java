@@ -222,6 +222,14 @@ public class Scheduler implements Iterable<Scheduler.Bucket>, Serializable {
 		}
 	}
 
+	public boolean isBeingScheduled(IAnimate animate) {
+		for (Scheduler.Bucket b : toSchedule) {
+			if (b.containsTurnOf(animate))
+				return true;
+		}
+		return false;
+	}
+
 	/**
 	 * This method must be called only when it is the turn of a player.
 	 * 
@@ -233,7 +241,7 @@ public class Scheduler implements Iterable<Scheduler.Bucket>, Serializable {
 		final Bucket first = toSchedule.getFirst();
 		if (first.events.isEmpty() || first.events.get(0).getEventKind() != EventKind.PLAYER_TURN)
 			throw new IllegalStateException("It isn't the turn of a player");
-		return ((PlayerTurnEvent<?>) first.events.get(0)).getPlayer();
+		return ((PlayerTurnEvent<?>) first.events.get(0)).getAnimate();
 	}
 
 	/**
@@ -303,12 +311,12 @@ public class Scheduler implements Iterable<Scheduler.Bucket>, Serializable {
 	 * called during an event.
 	 * </p>
 	 * 
-	 * @param animate
+	 * @param monster
 	 */
-	public void strip(IAnimate animate) {
+	public void stripMonster(IAnimate monster) {
 		final ListIterator<Bucket> it = toSchedule.listIterator();
 		while (it.hasNext())
-			it.next().strip(animate);
+			it.next().stripMonster(monster);
 	}
 
 	/**
@@ -484,7 +492,7 @@ public class Scheduler implements Iterable<Scheduler.Bucket>, Serializable {
 					continue;
 				case MONSTER_TURN:
 					final MonsterTurnEvent<?> mt = (MonsterTurnEvent<?>) e;
-					final IAnimate monster = mt.getMonster();
+					final IAnimate monster = mt.getAnimate();
 					if (monsters.contains(monster))
 						it.remove();
 					else {
@@ -509,7 +517,7 @@ public class Scheduler implements Iterable<Scheduler.Bucket>, Serializable {
 			}
 		}
 
-		public void strip(IAnimate animate) {
+		public void stripMonster(IAnimate monster) {
 			ListIterator<IEvent> it = events.listIterator();
 			while (it.hasNext()) {
 				final IEvent e = it.next();
@@ -521,8 +529,8 @@ public class Scheduler implements Iterable<Scheduler.Bucket>, Serializable {
 				case POTION_SPILL:
 					continue;
 				case MONSTER_TURN:
-					final MonsterTurnEvent<?> mte = (MonsterTurnEvent<?>) e;
-					if (mte.getMonster() == animate) {
+					final TurnEvent<?> mte = (TurnEvent<?>) e;
+					if (mte.getAnimate() == monster) {
 						it.remove();
 						it.add(new NopEvent(mte.getDelay()));
 						return;
@@ -539,6 +547,26 @@ public class Scheduler implements Iterable<Scheduler.Bucket>, Serializable {
 				case BOMB_OR_BARREL_TICK:
 				case NOP:
 				case MONSTER_TURN:
+				case RAISE_ENGRAVED_MONSTER:
+				case POTION_SPILL:
+					continue;
+				}
+				throw Utils.newUnmatchedISE(e.getEventKind());
+			}
+			return false;
+		}
+
+		protected boolean containsTurnOf(IAnimate animate) {
+			for (IEvent e : events) {
+				switch (e.getEventKind()) {
+				case PLAYER_TURN:
+				case MONSTER_TURN:
+					final TurnEvent<?> pte = (TurnEvent<?>) e;
+					if (pte.getAnimate().equals(animate))
+						return true;
+					continue;
+				case BOMB_OR_BARREL_TICK:
+				case NOP:
 				case RAISE_ENGRAVED_MONSTER:
 				case POTION_SPILL:
 					continue;

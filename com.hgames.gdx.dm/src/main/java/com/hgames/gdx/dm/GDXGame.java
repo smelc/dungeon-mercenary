@@ -28,11 +28,11 @@ import com.badlogic.gdx.utils.viewport.ScreenViewport;
 import com.hgames.core.dm.Global;
 import com.hgames.core.dm.KeysInterpretation;
 import com.hgames.core.dm.MustRunnable;
+import com.hgames.core.dm.PathChoosingMode;
 import com.hgames.core.dm.PathChoosingSolver;
 import com.hgames.core.dm.SerifFontUser;
 import com.hgames.core.dm.SizeManager;
 import com.hgames.core.dm.Tags;
-import com.hgames.core.dm.PathChoosingMode;
 import com.hgames.core.dm.TryMoveResult;
 import com.hgames.core.dm.Utils;
 import com.hgames.core.dm.achievements.AchievementsAndHighScoresCenter;
@@ -1179,7 +1179,7 @@ public final class GDXGame extends Game<Color> {
 		final String str = String.valueOf(item.toDraw());
 		final Actor a = tcf.makeActor(str, colorCenter.getFGColor(item));
 		a.setPosition(srcx, srcy);
-		final float duration = AnimationsPerformer.DEFAULT_DURATION;
+		final float duration = IAnimation.AtomicAnimation.DEFAULT_DURATION;
 		if (toAddTo == null)
 			orToAddTo.addActor(a);
 		else

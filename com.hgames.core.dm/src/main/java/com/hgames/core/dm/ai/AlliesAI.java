@@ -32,7 +32,7 @@ public class AlliesAI<T> extends AIForAll<T> {
 	private static Boolean DEBUG = Boolean.FALSE;
 
 	public AlliesAI(MonsterTurnEvent<T> mte) {
-		super(mte.getMonster(), mte.getGame());
+		super(mte.getAnimate(), mte.getGame());
 	}
 
 	@Override

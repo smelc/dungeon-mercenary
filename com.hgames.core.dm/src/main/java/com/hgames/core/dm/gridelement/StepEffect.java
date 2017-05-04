@@ -145,7 +145,7 @@ public final class StepEffect implements Serializable, IEventHandler {
 	}
 
 	@Override
-	public void postMove(IGame<?> game, IAnimate ae, Coord cdest) {
+	public void postMove(Game<?> game, IAnimate ae, Coord cdest) {
 		final IMapCell[][] map = level.grid.map;
 		final IMapCell sge = map[cdest.x][cdest.y];
 		final boolean player = ae.isPlayer();

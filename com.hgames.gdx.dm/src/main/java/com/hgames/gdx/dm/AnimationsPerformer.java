@@ -19,8 +19,8 @@ import com.hgames.core.dm.SizeManager;
 import com.hgames.core.dm.Tags;
 import com.hgames.core.dm.Utils;
 import com.hgames.core.dm.animations.IAnimation;
-import com.hgames.core.dm.animations.IAnimationsPerformer;
 import com.hgames.core.dm.animations.IAnimation.AnimationKind;
+import com.hgames.core.dm.animations.IAnimationsPerformer;
 import com.hgames.core.dm.animations.statuspanel.StatusPanelAnimation;
 import com.hgames.core.dm.color.HColorCenter;
 import com.hgames.core.dm.gridelement.IMapCell;
@@ -29,7 +29,6 @@ import com.hgames.core.dm.technique.IAOE;
 import com.hgames.core.dm.technique.IAOE.CoordNDouble;
 import com.hgames.gdx.dm.panel.StatusPanel;
 
-import squidpony.IColorCenter;
 import squidpony.squidgrid.Direction;
 import squidpony.squidgrid.gui.gdx.SquidPanel;
 import squidpony.squidmath.Coord;
@@ -56,8 +55,6 @@ public class AnimationsPerformer implements IAnimationsPerformer {
 	protected final List<Actor> gdxAnimations;
 
 	protected final List<MoveToAction> mapViewPortDependent;
-
-	protected static final float DEFAULT_DURATION = 0.5f;
 
 	public AnimationsPerformer(GDXGame game) {
 		this.game = game;
@@ -109,28 +106,62 @@ public class AnimationsPerformer implements IAnimationsPerformer {
 		final int nbas = toPerform.size();
 
 		for (int i = 0; i < nbas; i++) {
-			final IAnimation todo = toPerform.get(i);
-			float delay = 0f;
-			if (todo.getAnimationKind() == AnimationKind.SEQUENCE) {
-				final IAnimation.Sequence sequence = (IAnimation.Sequence) todo;
-				final List<? extends IAnimation> subs = sequence.getSubs();
-				final int nbs = subs.size();
-				for (int j = 0; j < nbs; j++) {
-					final IAnimation sub = subs.get(j);
-					final float duration = clampDuration(sub.getDuration());
-					perform(sub, delay, duration);
-					delay += duration;
-				}
-				final /* @Nullable */ Runnable post = sequence.getPost();
-				if (post != null)
-					game.mapBGPanel.addAction(Actions.delay(delay, Actions.run(post)));
-			} else {
-				final float duration = clampDuration(todo.getDuration());
-				perform(todo, delay, duration);
-			}
+			perform(toPerform.get(i), 0f);
 		}
 
 		toPerform.clear();
+	}
+
+	protected void perform(IAnimation todo, float baseDelay) {
+		final AnimationKind ak = todo.getAnimationKind();
+		switch (ak) {
+		case NOP: {
+			perform0(todo, 0f);
+			return;
+		}
+		case BEAM:
+		case BREATH:
+		case NINE:
+		case SLIDE:
+		case TINT: {
+			perform0(todo, 0f);
+			return;
+		}
+		case PARALLEL: {
+			final IAnimation.Parallel par = (IAnimation.Parallel) todo;
+			final List<? extends IAnimation> subs = par.getSubs();
+			final int nbs = subs.size();
+			for (int j = 0; j < nbs; j++) {
+				final IAnimation sub = subs.get(j);
+				perform0(sub, baseDelay);
+			}
+			final /* @Nullable */ Runnable post = par.getPost();
+			if (post != null) {
+				registerMustRunnableIfAny(par);
+				game.mapBGPanel.addAction(delayAction(baseDelay + par.getDuration(), Actions.run(post)));
+			}
+			return;
+		}
+		case SEQUENCE:
+			final IAnimation.Sequence sequence = (IAnimation.Sequence) todo;
+			final List<? extends IAnimation> subs = sequence.getSubs();
+			final int nbs = subs.size();
+			float delay = baseDelay;
+			for (int j = 0; j < nbs; j++) {
+				final IAnimation sub = subs.get(j);
+				perform0(sub, delay);
+				// Add duration to delay of post
+				delay += sub.getDuration();
+			}
+			final /* @Nullable */ Runnable post = sequence.getPost();
+			if (post != null) {
+				registerMustRunnableIfAny(sequence);
+				assert delay - baseDelay == sequence.getDuration();
+				game.mapBGPanel.addAction(delayAction(delay, Actions.run(post)));
+			}
+			return;
+		}
+		throw Utils.newUnmatchedISE(ak);
 	}
 
 	public boolean isGdxAnimating() {
@@ -188,20 +219,24 @@ public class AnimationsPerformer implements IAnimationsPerformer {
 		mustRun.clear();
 	}
 
-	private void perform(IAnimation todo, float delay, float duration) {
+	private void perform0(IAnimation todo, float delay) {
 		if (todo == null) {
 			Global.errLog(Tags.ANIMATIONS,
 					"received a null " + IAnimation.class.getSimpleName() + " animation. Skipping it.");
 			return;
 		}
 
-		{
-			final Runnable post = todo.getPost();
-			if (post != null && post instanceof MustRunnable) {
-				Global.infoLog(Tags.INFOS, "Registering a must Runnable");
-				mustRun.add((MustRunnable) post);
-			}
+		switch (todo.getAnimationKind()) {
+		case PARALLEL:
+		case SEQUENCE:
+			/* Recurse */
+			perform(todo, delay);
+			return;
+		default:
+			break;
 		}
+
+		registerMustRunnableIfAny(todo);
 
 		Color tinter = null;
 
@@ -256,22 +291,23 @@ public class AnimationsPerformer implements IAnimationsPerformer {
 		case NOP:
 			application = Collections.emptyList();
 			break;
+		case PARALLEL:
 		case SEQUENCE:
-			System.err.println("AnimationsPerformer: This case should have been handled in the caller");
+			System.err.println("AnimationsPerformer: This case should have been handled before");
 			return;
 		case SLIDE: {
 			final IAnimation.Slide slide = (IAnimation.Slide) todo;
 			final Color color = cc.get(slide.color);
-			final float clampedDuration = clampDuration(slide.getDuration());
+			final float duration = slide.getDuration();
 			final char sym = slide.sym;
 			if (slide.createLight) {
-				game.addProjectileAnimation(delay, slide.start, sym, slide.end, color, clampedDuration, true,
+				game.addProjectileAnimation(delay, slide.start, sym, slide.end, color, duration, true,
 						todo.getPost(), slide.affector);
 			} else {
 				final Coord vpStart = vpClamp(game.extras.absoluteToSquidMapViewPort(slide.start));
 				final Coord vpEnd = vpClamp(game.extras.absoluteToSquidMapViewPort(slide.end));
 				game.mapFGPanel.slide(vpStart.x, vpStart.y, String.valueOf(sym), color, vpEnd.x, vpEnd.y,
-						clampedDuration, todo.getPost());
+						duration, todo.getPost());
 			}
 			return;
 		}
@@ -305,6 +341,7 @@ public class AnimationsPerformer implements IAnimationsPerformer {
 		CoordNDouble lastToTerminate = null;
 
 		final Runnable post = todo.getPost();
+		final float duration = todo.getDuration();
 
 		if (post != null) {
 			float max = 0;
@@ -440,21 +477,12 @@ public class AnimationsPerformer implements IAnimationsPerformer {
 		return result;
 	}
 
-	@SuppressWarnings("unused")
-	private void resetLightsPanel() {
-		final int w = game.mapLightsPanel.gridWidth();
-		final int h = game.mapLightsPanel.gridHeight();
-
-		final IColorCenter<Color> cc = game.getColorCenter();
-
-		for (int x = 0; x < w; x++) {
-			for (int y = 0; y < h; y++)
-				game.mapLightsPanel.put(x, y, cc.getTransparent());
+	private void registerMustRunnableIfAny(IAnimation a) {
+		final Runnable post = a.getPost();
+		if (post != null && post instanceof MustRunnable) {
+			Global.infoLog(Tags.INFOS, "Registering a must Runnable");
+			mustRun.add((MustRunnable) post);
 		}
-	}
-
-	private float clampDuration(float duration) {
-		return duration <= 0f ? DEFAULT_DURATION : duration;
 	}
 
 	/**
@@ -465,5 +493,13 @@ public class AnimationsPerformer implements IAnimationsPerformer {
 		final int clampedx = c.x < 0 ? 0 : Math.min(c.x, game.mapLightsPanel.gridWidth());
 		final int clampedy = c.y < 0 ? 0 : Math.min(c.y, game.mapLightsPanel.gridHeight());
 		return Coord.get(clampedx, clampedy);
+	}
+
+	private static Action delayAction(float delay, Action a) {
+		if (delay < 0) {
+			Global.errLog(Tags.ANIMATIONS, "Seeing a negative delay: " + delay);
+			delay = 0;
+		}
+		return delay == 0 ? a : Actions.delay(delay, a);
 	}
 }

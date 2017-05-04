@@ -46,4 +46,8 @@ abstract class TurnEvent<T> extends Skeleton<T> {
 		return result;
 	}
 
+	public IAnimate getAnimate() {
+		return animate;
+	}
+
 }

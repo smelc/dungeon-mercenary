@@ -49,6 +49,8 @@ public interface IAnimate extends InRightPartElement, IAttacker, AnimateOrItemOr
 	 */
 	public void setXY(int x, int y);
 
+	public void setCoord(Coord c);
+
 	public String getName();
 
 	/**
@@ -404,6 +406,11 @@ public interface IAnimate extends InRightPartElement, IAttacker, AnimateOrItemOr
 		public void setXY(int x, int y) {
 			this.x = x;
 			this.y = y;
+		}
+
+		@Override
+		public final void setCoord(Coord c) {
+			setXY(c.x, c.y);
 		}
 
 		@Override

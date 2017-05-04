@@ -14,6 +14,7 @@ import com.hgames.core.dm.item.Item;
 import com.hgames.core.dm.level.Level;
 import com.hgames.core.dm.level.LightLevelPlacement;
 import com.hgames.core.dm.level.ZOIComputer;
+import com.hgames.core.dm.monster.Monsters.MonstersFactory;
 import com.hgames.core.dm.pool.HPool;
 import com.hgames.lib.collection.multiset.EnumMultiset;
 import com.hgames.rhogue.zone.Zones;
@@ -34,6 +35,7 @@ public final class SpecialRoomCreatorInput {
 	private final RNG stable;
 	private final RNG detail;
 	protected final EnumMultiset<SpecialRoomKind> history;
+	protected /* @Nullable */ MonstersFactory mf;
 	protected final Level<?> level;
 	protected final List<Zone> availables;
 	protected final Set<Coord> pathBetweenStairs;
@@ -93,6 +95,12 @@ public final class SpecialRoomCreatorInput {
 
 	public EnumMultiset<SpecialRoomKind> getHistory() {
 		return history;
+	}
+
+	public MonstersFactory getMonstersFactory() {
+		if (mf == null)
+			mf = new MonstersFactory();
+		return mf;
 	}
 
 	public final Set<Coord> getPathBetweenStairs() {

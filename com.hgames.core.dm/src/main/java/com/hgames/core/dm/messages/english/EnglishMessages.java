@@ -582,7 +582,7 @@ public class EnglishMessages extends MessagesSkeleton {
 			final IAnimate ae = (IAnimate) killer;
 			final StringBuilder result = new StringBuilder("Killed by a");
 			final String mkind = presentMonsterKind(ae.getMonsterKind());
-			if (startsWithVowel(mkind))
+			if (needN(mkind))
 				result.append("n");
 			result.append(" " + mkind);
 			return result.toString() + end;
@@ -900,7 +900,7 @@ public class EnglishMessages extends MessagesSkeleton {
 		result.append(presentRunicKind(in), in.getColor());
 		result.append(" runic into a", null);
 		final String out_ = presentRunicKind(out);
-		if (startsWithVowel(out_))
+		if (needN(out_))
 			result.append("n", null);
 		result.append(" ", null);
 		result.append(out_, out.getColor());
@@ -933,6 +933,11 @@ public class EnglishMessages extends MessagesSkeleton {
 		result.append(1 == howManyVanish ? "vanishes" : "vanish");
 		result.append(".");
 		return result.toString();
+	}
+
+	@Override
+	public String asYouStepOnTheCarpetYouFeelAMalevolentForceIsWatchingYou() {
+		return "As you step on the carpet, you feel that a malevolent force is watching you…";
 	}
 
 	@Override
@@ -1348,7 +1353,7 @@ public class EnglishMessages extends MessagesSkeleton {
 			return "You slowly open the chest and discover it is empty.";
 		else {
 			final String s = getSimpleNounPhrase(item);
-			return "You slowly open the chest and find a" + (startsWithVowel(s) ? "n " : " ") + s + ".";
+			return "You slowly open the chest and find a" + (needN(s) ? "n " : " ") + s + ".";
 		}
 	}
 
@@ -1360,7 +1365,7 @@ public class EnglishMessages extends MessagesSkeleton {
 		case POISON:
 			final String desc = en_presentBarrelKind(bk);
 			String result = "A";
-			if (startsWithVowel(desc))
+			if (needN(desc))
 				result += "n";
 			result += " ";
 			result += desc;
@@ -1923,7 +1928,7 @@ public class EnglishMessages extends MessagesSkeleton {
 		final StringBuilder result = new StringBuilder();
 		final String mkind = presentMonsterKind(arising.getMonsterKind());
 		result.append("A");
-		if (startsWithVowel(mkind))
+		if (needN(mkind))
 			result.append("n");
 		result.append(" " + mkind + " arises from the ground!");
 		return result.toString();
@@ -1934,7 +1939,7 @@ public class EnglishMessages extends MessagesSkeleton {
 		final StringBuilder result = new StringBuilder();
 		final String mkind = presentMonsterKind(animate.getMonsterKind());
 		result.append("A");
-		if (startsWithVowel(mkind))
+		if (needN(mkind))
 			result.append("n");
 		result.append(" " + mkind + " falls from the roof");
 		result.append(dies ? "," : "and");
@@ -1942,6 +1947,17 @@ public class EnglishMessages extends MessagesSkeleton {
 		if (dies)
 			result.append(", ending in a bloody pulp");
 		result.append("!");
+		return result.toString();
+	}
+
+	@Override
+	public String aFooAppears(IAnimate animate) {
+		final StringBuilder result = new StringBuilder();
+		final String mkind = presentMonsterKind(animate.getMonsterKind());
+		result.append("A");
+		if (needN(mkind))
+			result.append("n");
+		result.append(" " + mkind + " appears!");
 		return result.toString();
 	}
 
@@ -2152,7 +2168,7 @@ public class EnglishMessages extends MessagesSkeleton {
 			toAdd = "wall";
 			break;
 		}
-		if (startsWithVowel(toAdd) && !disappearance)
+		if (needN(toAdd) && !disappearance)
 			builder.append('n');
 		builder.append(" ");
 		builder.append(toAdd);
@@ -2829,7 +2845,7 @@ public class EnglishMessages extends MessagesSkeleton {
 		final String end = en_present(ik);
 		if (q == -1) {
 			result.append("You cannot pickup a");
-			if (startsWithVowel(end))
+			if (needN(end))
 				result.append('n');
 		} else if (q == 0 || q == 1)
 			result.append("You cannot pickup any");
@@ -2855,7 +2871,7 @@ public class EnglishMessages extends MessagesSkeleton {
 	public String xpotionsOf(int count, PotionKind k) {
 		if (count == 1) {
 			final String s = en_presentPotionKind(k);
-			return (startsWithVowel(s) ? "An" : "A") + " " + s + " potion";
+			return (needN(s) ? "An" : "A") + " " + s + " potion";
 		} else
 			return count + " " + en_presentPotionKind(k) + " potions";
 	}
@@ -2864,7 +2880,7 @@ public class EnglishMessages extends MessagesSkeleton {
 	public String xBombsOf(int count, BombKind k) {
 		if (count == 1) {
 			final String s = en_presentBombKind(k);
-			return (startsWithVowel(s) ? "An" : "A") + " " + s + " bomb";
+			return (needN(s) ? "An" : "A") + " " + s + " bomb";
 		} else
 			return count + " " + en_presentBombKind(k) + " bombs";
 	}
@@ -2998,7 +3014,7 @@ public class EnglishMessages extends MessagesSkeleton {
 		result.append("A");
 		final String end = en_presentWeaponKind(wkind);
 		if (enchantLevel == 0) {
-			if (startsWithVowel(end))
+			if (needN(end))
 				result.append('n');
 			result.append(' ');
 		} else {
@@ -3017,7 +3033,7 @@ public class EnglishMessages extends MessagesSkeleton {
 		result.append("A");
 		final String end = en_presentArmorKind(akind);
 		if (level == 0) {
-			if (startsWithVowel(end))
+			if (needN(end))
 				result.append('n');
 			result.append(' ');
 		} else {
@@ -3036,7 +3052,7 @@ public class EnglishMessages extends MessagesSkeleton {
 		result.append("A");
 		final String end = en_presentShieldKind(k);
 		if (level == 0) {
-			if (startsWithVowel(end))
+			if (needN(end))
 				result.append('n');
 			result.append(' ');
 		} else {
@@ -3055,7 +3071,7 @@ public class EnglishMessages extends MessagesSkeleton {
 		result.append("A");
 		final String end = en_presentRingKind(k);
 		if (level == 0) {
-			if (startsWithVowel(end))
+			if (needN(end))
 				result.append('n');
 			result.append(' ');
 		} else {
@@ -3077,7 +3093,7 @@ public class EnglishMessages extends MessagesSkeleton {
 		else
 			buf.append(howMany);
 		final String s = presentRunicKind(kind);
-		if (1 == howMany && startsWithVowel(s))
+		if (1 == howMany && needN(s))
 			buf.append('n');
 		buf.append(' ');
 		buf.append(s);
@@ -3092,7 +3108,7 @@ public class EnglishMessages extends MessagesSkeleton {
 		final IColoredString<IColor> buf = IColoredString.Impl.create();
 		final String kind = en_presentSpellKind(sk);
 		buf.append('A');
-		if (0 == level && startsWithVowel(kind))
+		if (0 == level && needN(kind))
 			buf.append('n');
 		buf.append(' ');
 		if (0 != level) {
@@ -3110,7 +3126,7 @@ public class EnglishMessages extends MessagesSkeleton {
 		final StringBuilder result = new StringBuilder();
 		result.append("A");
 		final String end = en_presentBombKind(bk);
-		if (startsWithVowel(end))
+		if (needN(end))
 			result.append('n');
 		result.append(' ');
 		result.append(end);
@@ -3543,6 +3559,13 @@ public class EnglishMessages extends MessagesSkeleton {
 			return "red";
 		}
 		throw Utils.newUnmatchedISE(dragonColor);
+	}
+
+	static boolean needN(String s) {
+		if (s.isEmpty())
+			return false;
+		final char c = s.charAt(0);
+		return c != 'y' && isVowel(c);
 	}
 
 	static boolean startsWithVowel(String s) {

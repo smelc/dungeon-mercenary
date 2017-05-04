@@ -2,61 +2,41 @@ package com.hgames.core.dm.level.specialroom.vampirecross;
 
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.HashSet;
 import java.util.List;
 
 import com.hgames.core.dm.Utils;
 import com.hgames.core.dm.gridelement.IMapCell;
 import com.hgames.core.dm.level.Level;
+import com.hgames.core.dm.level.LightLevelPlacement;
 import com.hgames.core.dm.level.specialroom.AbstractSpecialRoomCreator;
 import com.hgames.core.dm.level.specialroom.SpecialRoomCreatorInput;
 import com.hgames.core.dm.level.specialroom.SpecialRoomCreatorResult;
 import com.hgames.core.dm.level.specialroom.SpecialRoomKind;
+import com.hgames.core.dm.monster.MKind;
+import com.hgames.core.dm.monster.Monsters.MonstersFactory;
 import com.hgames.core.dm.pool.HPool;
+import com.hgames.rhogue.grid.DoerInACircle;
 
 import squidpony.squidgrid.Direction;
 import squidpony.squidgrid.zone.ListZone;
 import squidpony.squidgrid.zone.Zone;
 import squidpony.squidmath.Coord;
+import squidpony.squidmath.RNG;
 
 /**
  * @author smelC
  */
 public class VampireCrossRoomCreator extends AbstractSpecialRoomCreator {
 
-	/**
-	 * See http://i.imgur.com/MitOdo2.png for examples of circles. Size 2
-	 * circle:
-	 * 
-	 * <pre>
-	 * ...o...
-	 * ..ooo..
-	 * .ooooo.
-	 * ..ooo..
-	 * ...o...
-	 * </pre>
-	 * 
-	 * Size 3 circle:
-	 * 
-	 * <pre>
-	 * ....3....
-	 * ..33333..
-	 * ..33333..
-	 * .3333333.
-	 * ..33333..
-	 * ..33333..
-	 * ....3....
-	 * </pre>
-	 */
-
 	@Override
 	public int minRoomSize() {
-		return 5 * 7; // see picture above
+		return 7; // see getCrossAt
 	}
 
 	@Override
 	public int maxRoomSize() {
-		// see picture above
-		return 7 * 9;
+		return 128;
 	}
 
 	@Override
@@ -78,18 +58,37 @@ public class VampireCrossRoomCreator extends AbstractSpecialRoomCreator {
 	protected /* @Nullable */ SpecialRoomCreatorResult create(SpecialRoomCreatorInput input, Zone candidate) {
 		final HPool pool = input.getPool();
 		final Level<?> level = input.getLevel();
-		final Zone perimeter = getPerimeterOf(pool, level, input.getPathBetweenStairs(), candidate);
-		if (perimeter == null)
+		final Coord center = candidate.getCenter();
+		final Zone cross = getCross(pool, level, input.getPathBetweenStairs(), candidate, center);
+		if (cross == null)
 			return null;
-		final SpecialRoomCreatorResult result = new SpecialRoomCreatorResult(candidate, false, null);
-		result.addRedCarpetZone(perimeter);
+		putCorpses(input.getStableRNG(), input.getPlacement(), input.getMonstersFactory(), center);
+		final List<Coord> crossExtremities = getCrossAt(center, true);
+		assert new HashSet<Coord>(crossExtremities).size() == crossExtremities.size();
+		final SpecialRoomCreatorResult result = new SpecialRoomCreatorResult(candidate, false,
+				new VampireCrossEventHandler(new HashSet<Coord>(cross.getAll()), crossExtremities));
+		result.addRedCarpetZone(cross);
 		return result;
 	}
 
-	private /* @Nullable */ Zone getPerimeterOf(HPool pool, Level<?> level,
-			Collection<Coord> pathBetweenStairs, Zone candidate) {
-		final Coord center = candidate.getCenter();
-		final List<Coord> result = getCrossAt(center);
+	private void putCorpses(final RNG stable, final LightLevelPlacement placement, final MonstersFactory mf,
+			Coord center) {
+		final DoerInACircle doer = new DoerInACircle() {
+			@Override
+			protected void doOnACell(int x, int y) {
+				if (stable.nextBoolean()) {
+					final Coord c = Coord.get(x, y);
+					if (placement.placeCorpse(null, c, true))
+						placement.placeCorpse(mf.createMonster(MKind.SKELETON), c, false);
+				}
+			}
+		};
+		doer.doInACircle(center.x, center.y, 3);
+	}
+
+	private /* @Nullable */ Zone getCross(HPool pool, Level<?> level, Collection<Coord> pathBetweenStairs,
+			Zone candidate, Coord center) {
+		final List<Coord> result = getCrossAt(center, false);
 		final int rsz = result.size();
 		nextc: for (int i = 0; i < rsz; i++) {
 			final Coord c = result.get(i);
@@ -123,7 +122,7 @@ public class VampireCrossRoomCreator extends AbstractSpecialRoomCreator {
 	// http://i.imgur.com/TthDxrx.png
 	@SuppressWarnings("unused")
 	private static List<Coord> getDiamondAt(Coord c) {
-		final List<Coord> result = new ArrayList<Coord>(8);
+		final List<Coord> result = new ArrayList<Coord>(5);
 		for (Direction dir : Direction.DIAGONALS)
 			result.add(c.translate(dir));
 		result.add(Coord.get(c.x + 2, c.y));
@@ -134,16 +133,19 @@ public class VampireCrossRoomCreator extends AbstractSpecialRoomCreator {
 	}
 
 	// http://i.imgur.com/J2aLUJ0.png
-	private static List<Coord> getCrossAt(Coord c) {
-		final List<Coord> result = new ArrayList<Coord>(8);
-		result.add(c);
+	private static List<Coord> getCrossAt(Coord c, boolean extremities) {
+		final List<Coord> result = new ArrayList<Coord>(extremities ? 4 : 7);
+		if (!extremities)
+			result.add(c);
 		final Coord up = c.translate(Direction.UP);
-		result.add(up);
+		if (!extremities)
+			result.add(up);
 		result.add(up.translate(Direction.UP));
 		result.add(c.translate(Direction.UP_LEFT));
 		result.add(c.translate(Direction.UP_RIGHT));
 		final Coord down = c.translate(Direction.DOWN);
-		result.add(down);
+		if (!extremities)
+			result.add(down);
 		result.add(down.translate(Direction.DOWN));
 		return result;
 	}

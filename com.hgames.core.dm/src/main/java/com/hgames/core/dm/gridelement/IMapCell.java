@@ -367,7 +367,7 @@ public interface IMapCell extends com.hgames.rhogue.grid.IMapCell, Serializable 
 		public boolean canPutAnimate(boolean initial, boolean waterborn, boolean flying, boolean engraved) {
 			if (engraved) {
 				if (getBuried() != null)
-					/* A corpse alreay */
+					/* A corpse already */
 					return false;
 			} else {
 				if (getWalker() != null)

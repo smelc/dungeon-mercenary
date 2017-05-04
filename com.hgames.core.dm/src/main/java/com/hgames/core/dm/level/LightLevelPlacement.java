@@ -19,6 +19,7 @@ import com.hgames.core.dm.game.IGame;
 import com.hgames.core.dm.grid.IGridConfiguration.RawMapSymbol;
 import com.hgames.core.dm.grid.ILevelColors;
 import com.hgames.core.dm.grid.ILevelColors.Layer;
+import com.hgames.core.dm.gridelement.IAnimate;
 import com.hgames.core.dm.gridelement.IMapCell;
 import com.hgames.core.dm.gridelement.IMapCell.Floor;
 import com.hgames.core.dm.gridelement.IMapCell.Floor.FloorAttribute;
@@ -462,6 +463,33 @@ public class LightLevelPlacement {
 			return false;
 		}
 		throw Utils.newUnmatchedISE(lop.kind);
+	}
+
+	/**
+	 * @param living
+	 *            Can only be null when dry is true.
+	 * @param c
+	 * @param dry
+	 */
+	public boolean placeCorpse(/* @Nullable */ IAnimate living, Coord c, boolean dry) {
+		final IMapCell mc = level.getMapCellAt(c);
+		if (mc == null)
+			return false;
+		if (!mc.canPutAnimate(true, false, false, true))
+			return false;
+		/*
+		 * It is important to place a living monster, because StepEffect and
+		 * RaiseEngravedMonsterEvent relies on that to avoid raising monsters
+		 * that aren't in cemeteries.
+		 */
+		if (!dry) {
+			assert living != null;
+			if (living == null)
+				return false;
+			assert !living.isDead();
+			level.setWalkerOrEngraved(level.grid, c, living, true, false);
+		}
+		return true;
 	}
 
 	private boolean isReachableFromMove(boolean initial, Coord c, boolean cardinalOnly, boolean flying) {

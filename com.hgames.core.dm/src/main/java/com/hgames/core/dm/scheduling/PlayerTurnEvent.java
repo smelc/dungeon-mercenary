@@ -24,13 +24,6 @@ public abstract class PlayerTurnEvent<T> extends TurnEvent<T> {
 		return EventKind.PLAYER_TURN;
 	}
 
-	/**
-	 * @return The player that {@code this} contains.
-	 */
-	public IAnimate getPlayer() {
-		return animate;
-	}
-
 	@Override
 	public boolean permanent() {
 		/*
