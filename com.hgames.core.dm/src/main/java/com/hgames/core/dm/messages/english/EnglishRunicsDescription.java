@@ -8,7 +8,7 @@ import java.util.List;
 import com.hgames.core.dm.Global;
 import com.hgames.core.dm.Tags;
 import com.hgames.core.dm.Utils;
-import com.hgames.core.dm.attack.IAttackSolver;
+import com.hgames.core.dm.attack.ContactAttackSolver;
 import com.hgames.core.dm.gridelement.IAnimate;
 import com.hgames.core.dm.item.ArmorOrShield;
 import com.hgames.core.dm.item.IRunic;
@@ -17,6 +17,7 @@ import com.hgames.core.dm.item.Inventory;
 import com.hgames.core.dm.item.Item;
 import com.hgames.core.dm.item.Item.ItemKind;
 import com.hgames.core.dm.item.ItemWithRunics;
+import com.hgames.core.dm.item.ItemWithRunics.ItemWithRunicKind;
 import com.hgames.core.dm.item.ring.Ring;
 import com.hgames.core.dm.item.spell.Spell;
 import com.hgames.core.dm.item.weapon.Weapon;
@@ -202,13 +203,16 @@ public class EnglishRunicsDescription {
 			final ArmorOrShield aos = (ArmorOrShield) iwr;
 			encloser.describeArmorOrShieldVanillaBoost(prefix, buf, aos, "will");
 			final int defense = aos.getDefense();
-			final int next = EnglishDescriptions.nextDefense(aos);
-			if (defense < next) {
-				buf.append(" (", null);
-				buf.append("+", IDescriptions.Skeleton.DAMAGE);
-				buf.appendInt(next - defense, IDescriptions.Skeleton.DAMAGE);
-				buf.append("%", IDescriptions.Skeleton.DAMAGE);
-				buf.append(")", null);
+			if (ContactAttackSolver.ARMOR_DECREASES_HIT_PROBABILITY
+					|| iwr.getIWRKind() == ItemWithRunicKind.SHIELD) {
+				final int next = EnglishDescriptions.nextDefense(aos);
+				if (defense < next) {
+					buf.append(" (", null);
+					buf.append("+", IDescriptions.Skeleton.DAMAGE);
+					buf.appendInt(next - defense, IDescriptions.Skeleton.DAMAGE);
+					buf.append("%", IDescriptions.Skeleton.DAMAGE);
+					buf.append(")", null);
+				}
 			}
 			return;
 		case WEAPON:
@@ -266,13 +270,10 @@ public class EnglishRunicsDescription {
 					encloser.describeProtection(buf, aos, false);
 					buf.append(". ", null);
 				}
-				if (IAttackSolver.Skeleton.ARMOR_DECREASES_HIT_PROBABILITY) {
-					final String prefix = "Boosting this "
-							+ (aos.getItemKind() == ItemKind.ARMOR ? "armor" : "shield");
-					encloser.describeArmorOrShieldVanillaBoost(prefix, buf, aos, "would");
-					buf.append(".", null);
-				} else
-					throw Utils.newImplementMeISE();
+				final String prefix = "Boosting this "
+						+ (aos.getItemKind() == ItemKind.ARMOR ? "armor" : "shield");
+				encloser.describeArmorOrShieldVanillaBoost(prefix, buf, aos, "would");
+				buf.append(".", null);
 				break;
 			case WEAPON:
 				buf.append("deals ", null);

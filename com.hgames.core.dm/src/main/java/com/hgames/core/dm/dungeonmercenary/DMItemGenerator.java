@@ -312,6 +312,7 @@ final class DMItemGenerator extends IItemGenerator.Skeleton {
 				switch (creator.getSpecialRoomKind()) {
 				case CLOSING_ROOM_TRAP:
 				case PRISONER_ROOM:
+				case VAMPIRE_CIRCLE:
 					continue;
 				case TREASURE_CHOICE_ROOM:
 					for (Item item : igen.getTreasureRooms(stable, 2 + stable.nextInt(2), i))

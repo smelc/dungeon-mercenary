@@ -111,7 +111,7 @@ public interface IItemGenerator {
 				authorizeds = EnumSet.noneOf(ItemKind.class);
 				authorizeds.add(ItemKind.WEAPON);
 				authorizeds.add(ItemKind.ARMOR);
-				authorizeds.add(ItemKind.SPELL);
+				authorizeds.add(ItemKind.SHIELD);
 				break;
 			case 2:
 				/* A bomb room */

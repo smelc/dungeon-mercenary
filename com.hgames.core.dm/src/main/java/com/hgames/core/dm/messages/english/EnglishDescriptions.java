@@ -266,19 +266,7 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 		} else {
 			buf.append(" Boosting this armor ", null);
 			buf.append("would reduce the damage you suffer when hit ", null);
-			final int min = next.getMinDamageReduction(true);
-			final int max = next.getMaxDamageReduction(true);
-			if (min == max) {
-				buf.append("by ");
-				buf.appendInt(min, PROTECTION);
-				buf.append(" hit point" + (min == 1 ? "" : "s"));
-			} else {
-				buf.append("from ");
-				buf.appendInt(min, PROTECTION);
-				buf.append(" to ");
-				buf.appendInt(max, PROTECTION);
-				buf.append(" hit point" + (max == 1 ? "" : "s"));
-			}
+			describeDamageReduction(buf, next.getMinDamageReduction(true), next.getMaxDamageReduction(true));
 		}
 		buf.append(".", null);
 		describeDashAndEvasionMalus(buf, a, true);
@@ -1301,8 +1289,17 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 
 	void describeArmorOrShieldVanillaBoost(String prefix, IColoredString<IColor> buf, ArmorOrShield aos,
 			String verb) {
-		describeArmorOrShieldHitProbaFromDefenseBoost(prefix, buf, aos.getTotalDefense(), nextDefense(aos),
-				aos, verb);
+		if (ContactAttackSolver.ARMOR_DECREASES_HIT_PROBABILITY || aos.getItemKind() == ItemKind.SHIELD)
+			describeArmorOrShieldHitProbaFromDefenseBoost(prefix, buf, aos.getTotalDefense(),
+					nextDefense(aos), aos, verb);
+		else {
+			assert aos.getItemKind() == ItemKind.ARMOR
+					&& !ContactAttackSolver.ARMOR_DECREASES_HIT_PROBABILITY;
+			buf.append(prefix + " " + verb + " reduce ", null);
+			buf.append("the damage you suffer when hit ", null);
+			final Armor next = (Armor) ((Armor) aos).addToRunicKindLevel(RunicKind.VANILLA, 1);
+			describeDamageReduction(buf, next.getMinDamageReduction(true), next.getMaxDamageReduction(true));
+		}
 	}
 
 	static int nextDefense(ArmorOrShield aos) {
@@ -1339,6 +1336,20 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 		result.append("can't take it off", NEGATIVE);
 		result.append(".", null);
 		return result;
+	}
+
+	private static void describeDamageReduction(IColoredString<IColor> buf, int min, int max) {
+		if (min == max) {
+			buf.append("by ");
+			buf.appendInt(min, PROTECTION);
+			buf.append(" hit point" + (min == 1 ? "" : "s"));
+		} else {
+			buf.append("from ");
+			buf.appendInt(min, PROTECTION);
+			buf.append(" to ");
+			buf.appendInt(max, PROTECTION);
+			buf.append(" hit point" + (max == 1 ? "" : "s"));
+		}
 	}
 
 	void addRunicHitProbability(IColoredString<IColor> buf, RunicKind rk, int level) {

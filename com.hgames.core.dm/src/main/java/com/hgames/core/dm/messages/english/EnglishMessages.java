@@ -2850,7 +2850,7 @@ public class EnglishMessages extends MessagesSkeleton {
 		} else if (q == 0 || q == 1)
 			result.append("You cannot pickup any");
 		else
-			result.append("You cannot pickup an additional ");
+			result.append("You cannot pickup an additional");
 		result.append(' ');
 		result.append(end);
 		result.append(".");

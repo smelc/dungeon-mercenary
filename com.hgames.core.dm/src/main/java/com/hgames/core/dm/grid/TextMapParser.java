@@ -285,7 +285,7 @@ public class TextMapParser {
 			case STAIR_UP:
 				/* Ignore */
 				continue;
-				/* Those two can be returned */
+			/* Those two can be returned */
 			case GRASS:
 			case HIGH_GRASS:
 			case FLOOR:
@@ -556,6 +556,8 @@ public class TextMapParser {
 			return 'T';
 		case MOUNTAIN_TROLL:
 			return 'Ţ';
+		case YOUNG_VAMPIRE:
+			return 'V';
 		}
 		throw Utils.newUnmatchedISE(mkind);
 	}
