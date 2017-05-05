@@ -974,11 +974,16 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 			buf.appendInt(nbnv, POSITIVE);
 			buf.append(" different runics. Every runic can trigger when ", null);
 			if (armorOrShield) {
-				buf.append("your armor", null);
-				buf.append(" blocks a hit", DAMAGE);
-				buf.append(".", null);
+				if (ContactAttackSolver.ARMOR_DECREASES_HIT_PROBABILITY) {
+					buf.append("your armor");
+					buf.append(" blocks a hit", DAMAGE);
+				} else {
+					buf.append("you're ");
+					buf.append("hit", DAMAGE);
+				}
+				buf.append(".");
 			} else {
-				buf.append("you parry a blow", POSITIVE);
+				buf.append("you block a blow", POSITIVE);
 				buf.append(" with this shield.", null);
 			}
 			result.add(buf);
@@ -998,12 +1003,17 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 			describeRunicsProbability(buf, level, rk);
 			if (nbnv == 1) {
 				if (armorOrShield) {
-					buf.append(" when your armor ", null);
-					buf.append("is hit", DAMAGE);
+					if (ContactAttackSolver.ARMOR_DECREASES_HIT_PROBABILITY) {
+						buf.append(" when your armor ", null);
+						buf.append("is hit", DAMAGE);
+					} else {
+						buf.append(" when you're ");
+						buf.append("hit", DAMAGE);
+					}
 					buf.append(".", null);
 				} else {
 					buf.append(" when you ", null);
-					buf.append("parry a blow", POSITIVE);
+					buf.append("block a blow", POSITIVE);
 					buf.append(" with this shield.", null);
 				}
 			} else

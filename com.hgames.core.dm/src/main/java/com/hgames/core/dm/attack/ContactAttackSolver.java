@@ -270,6 +270,7 @@ public class ContactAttackSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> 
 	 * 
 	 * @param detail
 	 * @param w
+	 *            The weapon dealing the damages.
 	 * @param right
 	 *            Whether this is the right hand weapon.
 	 */
@@ -308,6 +309,8 @@ public class ContactAttackSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> 
 		if (0 < damageToDeal) {
 			/* else 'getSlayingDamageBonus' showed a message */
 			damageDealt = doDamages(attacker, attacked, damageToDeal, false);
+			if (lastDamagesWereReducedByArmor())
+				handleArmorOrShieldRunics(detail, w, true);
 			final boolean kill = attacked.isDead();
 			if (kill && w == null && attacker.isPlayer())
 				game.getAchievementsCenter().recordAchievement(Achievement.CHUCK_NORRIS);

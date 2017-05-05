@@ -190,6 +190,8 @@ public interface IAttackSolver {
 				return killeds;
 		}
 
+		private boolean armorReducedDamage = false;
+
 		/**
 		 * This method handles the effects of {@code wounded} that diminishes
 		 * the damages. Such effects are always valid. It does not handle the
@@ -199,12 +201,15 @@ public interface IAttackSolver {
 		 * @return The damage dealt.
 		 */
 		public int doDamages(IAttacker attacker, IAnimate wounded, int damage_, boolean quietus) {
+			armorReducedDamage = false;
 			if (wounded.isDead())
 				/* Nothing to do */
 				return 0;
 			final int afterProtectionDamage = handleProtection(wounded, damage_, quietus);
 			final int afterToughnessDamage = handleToughness(wounded, afterProtectionDamage, quietus);
 			final int afterArmorDamage = handleArmor(wounded, afterToughnessDamage, quietus);
+			if (afterArmorDamage < afterToughnessDamage)
+				armorReducedDamage = true;
 			final int damage;
 			{
 				final int woundedFury = IAnimate.Util.getFuryLevel(wounded);
@@ -238,6 +243,10 @@ public interface IAttackSolver {
 			else
 				wakeUp(wounded);
 			return damage;
+		}
+
+		protected boolean lastDamagesWereReducedByArmor() {
+			return armorReducedDamage;
 		}
 
 		public void wakeUp(IAnimate wounded) {
