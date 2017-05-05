@@ -52,7 +52,8 @@ public final class GdxPotionSolver<U> extends PotionSolver<U> {
 		};
 		final HColorCenter<U> hcc = game.getColorCenter();
 		subSolver.solve(ae, ae.toCoord(), item.toDraw(), hcc.toIColor(hcc.getFGColor(item)), where);
-		setConsumeTurn();
+		// Nope: subSolver does it
+		// setConsumeTurn();
 		game.getMenusManager().closeAnyMenu();
 	}
 

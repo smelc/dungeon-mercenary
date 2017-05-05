@@ -181,7 +181,12 @@ public final class SpellImpl extends Item.SkeletonWithBoostRunics implements Spe
 
 	@Override
 	public int getDuration() {
-		return spellKind.getDuration() + getDurationModifier();
+		if (spellKind.durationVaries()) {
+			return getEffectiveLevel();
+		} else {
+			assert false;
+			return 0;
+		}
 	}
 
 	@Override
@@ -220,10 +225,6 @@ public final class SpellImpl extends Item.SkeletonWithBoostRunics implements Spe
 
 	private int getCastDistanceModifier() {
 		return 0;
-	}
-
-	private int getDurationModifier() {
-		return spellKind.durationVaries() ? boost : 0;
 	}
 
 	private int getRadiusModifier() {

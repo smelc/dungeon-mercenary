@@ -45,6 +45,13 @@ public interface PathChoosingSolver {
 	 */
 	public /* @Nullable */ Object getSource();
 
+	/**
+	 * This method should only be called after {@link #doThrow()}.
+	 * 
+	 * @return Whether {@link #getDoer()}'s turn should be consumed.
+	 */
+	public boolean isTurnConsumed();
+
 	public enum ThrowableOrSpellTarget {
 		ENEMY, ALLY, ALLY_OR_ITSELF, BURIED, DESCRIPTIBLE
 	}

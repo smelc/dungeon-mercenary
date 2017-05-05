@@ -45,16 +45,7 @@ public class PrePlayerTurn<T> {
 	}
 
 	public void doIt(IAnimate player) {
-		/*
-		 * We need to update's the status panel of 'player' to display the
-		 * health of monsters that entered its FOV.
-		 */
-
 		final Level<?> current = player.getLevel();
-
-		game.putMapsForPlayers(true);
-		game.putStatusPanel(player, true, true);
-		game.requestRendering();
 
 		final boolean monochromatic = player.getAttributes().hasEffect(EffectKind.MONOCHROMATISM);
 
@@ -92,13 +83,19 @@ public class PrePlayerTurn<T> {
 					}
 				}
 			}
-			/* in doubt */
-			game.requestRendering();
 		}
 
 		final Suggestion suggestion = dead ? null : suggestion(player);
 		if (suggestion != null)
 			showSuggestion(player, suggestion);
+
+		/*
+		 * We need to update's the status panel of 'player' to display the
+		 * health of monsters that entered its FOV.
+		 */
+		game.putMapsForPlayers(true);
+		game.putStatusPanel(player, true, true);
+		game.requestRendering();
 	}
 
 	protected void showSuggestion(IAnimate player, /* @Nullable */ Suggestion s) {

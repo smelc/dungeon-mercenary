@@ -2026,7 +2026,7 @@ public class EnglishMessages extends MessagesSkeleton {
 		final StringBuilder result = new StringBuilder();
 		result.append("The ");
 		result.append(en_presentPotionKind(pk));
-		result.append(" potion's content uselessy spills on the floor.");
+		result.append(" potion's content uselessly spills on the floor.");
 		return result.toString();
 	}
 

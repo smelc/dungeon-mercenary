@@ -7,7 +7,6 @@ import com.hgames.core.dm.Colors;
 import com.hgames.core.dm.Utils;
 import com.hgames.core.dm.item.IRunic.RunicKind;
 import com.hgames.core.dm.item.potion.Potion.PotionKind;
-import com.hgames.core.dm.item.spell.Spell.SpellKind;
 import com.hgames.lib.color.IColor;
 import com.hgames.lib.color.ImmutableIColor;
 
@@ -45,8 +44,6 @@ public enum EffectKind {
 		case DASH_COOLDOWN:
 		case SPECIAL_ATTACK_COOLDOWN:
 			return 5;
-		case SLOWNESS:
-			return SpellKind.SLOWNESS.getDuration();
 		case TELEPATHY:
 			return 50;
 		case BLOOD_LUST:
@@ -54,6 +51,8 @@ public enum EffectKind {
 		case PROTECTION:
 		case PARALYSIS:
 		case POISON:
+		case SLOWNESS:
+			// For the last three, duration must come from the spell's level
 			throw new IllegalStateException("getDuration() should not be called on " + this);
 		}
 		throw Utils.newUnmatchedISE(this);

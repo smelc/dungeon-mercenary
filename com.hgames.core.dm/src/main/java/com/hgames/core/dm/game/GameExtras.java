@@ -142,6 +142,8 @@ public final class GameExtras<T> {
 		if (throwMode.impactPoint != null) {
 			/* The player can change level in this call */
 			solver.doThrow(throwMode.completePath, throwMode.impactPoint);
+			if (solver.isTurnConsumed())
+				game.rightAfterPlayerTurn(solver.getDoer());
 		}
 
 		turnPathChoosingModeOFF();

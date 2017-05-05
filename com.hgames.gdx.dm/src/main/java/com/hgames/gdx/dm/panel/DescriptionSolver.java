@@ -124,6 +124,11 @@ public final class DescriptionSolver implements PathChoosingSolver {
 		return msgs.cancelExploreMode();
 	}
 
+	@Override
+	public final boolean isTurnConsumed() {
+		return false;
+	}
+
 	/**
 	 * @author smelC
 	 */

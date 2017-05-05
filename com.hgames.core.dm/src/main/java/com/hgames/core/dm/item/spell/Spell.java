@@ -184,31 +184,6 @@ public interface Spell extends Item, ItemWithRunics, ThrowableOrSpellItem, Seria
 			throw Utils.newUnmatchedISE(this);
 		}
 
-		public int getDuration() {
-			switch (this) {
-			case BLOOD_LUST:
-			case PROTECTION:
-			case SLOWNESS:
-			case PARALYSIS:
-			case POISON:
-				return 5;
-			case DRAGON_BREATH:
-			case HEALTH:
-			case FIREBOLT:
-			case RAISE_SKELETON:
-			case TELEPORTATION:
-			case DRAGON_SLAYING:
-			case FORCE:
-			case LIGHTNING:
-			case ORC_N_GOBS_N_TROLLS_SLAYING:
-			case QUIETUS:
-			case UNDEAD_SLAYING:
-			case VAMPIRISM:
-				throw new IllegalStateException("getDuration() should not be called on " + this);
-			}
-			throw Utils.newUnmatchedISE(this);
-		}
-
 		public boolean cooldownVaries() {
 			switch (this) {
 			case BLOOD_LUST:
