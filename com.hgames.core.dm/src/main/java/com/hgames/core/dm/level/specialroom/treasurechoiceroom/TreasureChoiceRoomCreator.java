@@ -73,7 +73,7 @@ public class TreasureChoiceRoomCreator extends AbstractSpecialRoomCreator {
 			ccenters = new HashSet<Coord>();
 			findItemsLocations(stable, input.getZOIComputer(), placement, level, candidate, ccenters,
 					itemsInTheRoomAlready.size());
-			if (ccenters.isEmpty())
+			if (ccenters.size() <= 1)
 				/* Failure */
 				return null;
 		}
