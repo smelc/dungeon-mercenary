@@ -118,7 +118,7 @@ class CanGo {
 				dest = save_dest;
 			}
 
-			return blocker(game, animate, dir, false);
+			return blocker(game, animate, dir, dash);
 		} finally {
 			if (dash && !dest.equals(src) && !dest.isAdjacent(src)) {
 				final Coord last = dest.translate(dir.opposite());
