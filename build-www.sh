@@ -26,21 +26,18 @@ then
 	run rm "$HTML_DIR/$DEST_DIR" -Rf
 fi
 
-run cd com.hgames.gdx.html
+run cd com.hgames.gdx.html.dm
 run ./pack.sh
 run cd ..
 
-run cp com.hgames.gdx.html/pack -R $HTML_DIR
+run cp com.hgames.gdx.html.dm/pack -R $HTML_DIR
 run mv $HTML_DIR/pack $HTML_DIR/$DEST_DIR
 
 TRANSLATION_SRC=hgames-translate
-if [ -e $TRANSLATION_SRC ]
-then
-	run rm $TRANSLATION_SRC -rf
-fi
+if [[ -e $TRANSLATION_SRC ]]; then run rm $TRANSLATION_SRC -rf; fi
 run mkdir $TRANSLATION_SRC
 run mkdir -p $TRANSLATION_SRC
-run cp com.hgames.shared/src/com/hgames/shared/messages/ -R $TRANSLATION_SRC/.
+run cp com.hgames.core.dm/src/main/java/com/hgames/core/dm/messages/ -R $TRANSLATION_SRC/.
 run tar -czf www/$TRANSLATION_SRC.tgz $TRANSLATION_SRC
 run rm -R $TRANSLATION_SRC
 

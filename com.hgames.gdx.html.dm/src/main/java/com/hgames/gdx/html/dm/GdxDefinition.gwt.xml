@@ -2,21 +2,21 @@
 <!DOCTYPE module PUBLIC "-//Google Inc.//DTD Google Web Toolkit trunk//EN" "https://gwt.googlesource.com/gwt/+/master/distro-source/core/src/gwt-module.dtd">
 <module rename-to="html">
 	<inherits name='com.badlogic.gdx.backends.gdx_backends_gwt' />
-	<inherits name='com.badlogic.gdx.physics.box2d.box2d-gwt' />
+	<!--  <inherits name='com.badlogic.gdx.physics.box2d.box2d-gwt' /> -->
 
 	<add-linker name="xsiframe"/>
 	<set-configuration-property name='xsiframe.failIfScriptTag' value='FALSE'/>
 
-	<!-- in project com.hgames.gdx -->
+	<!-- in project com.hgames.core.dm -->
+	<inherits name='coreDm' />
+	<!-- in project com.hgames.gdx.dm -->
 	<inherits name='GdxGame' />
-	<!-- in project com.hgames.shared -->
-	<inherits name='shared' />
-	<!-- in project SquidLib, in directy squidlib -->
+	<!-- in project SquidLib, in directory squidlib -->
 	<inherits name='squidlib' />
-	<!-- in project SquidLib, in directy squidlib-util -->
+	<!-- in project SquidLib, in directory squidlib-util -->
 	<inherits name='squidlib-util' />
 
-	<entry-point class='com.hgames.gdx.client.HtmlLauncher' />
+	<entry-point class='com.hgames.gdx.html.dm.client.HtmlLauncher' />
 	
-	<set-configuration-property name="gdx.assetpath" value="../com.hgames.gdx/assets" />
+	<set-configuration-property name="gdx.assetpath" value="../com.hgames.gdx.dm/assets" />
 </module>
