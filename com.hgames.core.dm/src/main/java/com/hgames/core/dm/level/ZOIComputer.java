@@ -17,7 +17,6 @@ import squidpony.squidai.ZOI;
 import squidpony.squidgrid.Radius;
 import squidpony.squidgrid.mapping.Rectangle;
 import squidpony.squidgrid.zone.ListZone;
-import squidpony.squidgrid.zone.Zone;
 import squidpony.squidmath.Coord;
 import squidpony.squidmath.CoordPacker;
 
@@ -66,9 +65,9 @@ public class ZOIComputer {
 	}
 
 	/** @return A freshly brewed list. */
-	List<Zone> getSpecialRooms() {
+	public List<ListZone> getSpecialRooms() {
 		computeCenterToZOI(false);
-		final List<Zone> result = new ArrayList<Zone>(centerToSpecialRoomZOI.size());
+		final List<ListZone> result = new ArrayList<ListZone>(centerToSpecialRoomZOI.size());
 		final Corridors corridors = gmap.getCorridors();
 		final Set<Coord> forbidden = corridors.getFatSet(null);
 		for (short[] value : centerToSpecialRoomZOI.values()) {

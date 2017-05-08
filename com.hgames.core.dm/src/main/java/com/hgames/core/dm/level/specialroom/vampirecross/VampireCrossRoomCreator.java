@@ -13,6 +13,7 @@ import com.hgames.core.dm.level.specialroom.AbstractSpecialRoomCreator;
 import com.hgames.core.dm.level.specialroom.SpecialRoomCreatorInput;
 import com.hgames.core.dm.level.specialroom.SpecialRoomCreatorResult;
 import com.hgames.core.dm.level.specialroom.SpecialRoomKind;
+import com.hgames.core.dm.level.specialroom.SpecialRoomZoneRequest;
 import com.hgames.core.dm.monster.MKind;
 import com.hgames.core.dm.monster.Monsters.MonstersFactory;
 import com.hgames.core.dm.pool.HPool;
@@ -42,6 +43,11 @@ public class VampireCrossRoomCreator extends AbstractSpecialRoomCreator {
 	@Override
 	public SpecialRoomKind getSpecialRoomKind() {
 		return SpecialRoomKind.VAMPIRE_CIRCLE;
+	}
+
+	@Override
+	public SpecialRoomZoneRequest getSpecialZoneKind() {
+		return SpecialRoomZoneRequest.CLASSICAL;
 	}
 
 	@Override

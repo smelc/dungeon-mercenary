@@ -35,7 +35,9 @@ public abstract class AbstractSpecialRoomCreator implements SpecialRoomCreator {
 		if (getOccurencesBound() <= input.getHistory().count(getSpecialRoomKind()))
 			return null;
 
-		final List<Zone> availables = input.getAvailables();
+		final SpecialRoomZones zones = input.getAvailables();
+		final SpecialRoomZoneRequest request = getSpecialZoneKind();
+		final List<? extends Zone> availables = zones.getZones(request);
 		final int nb = availables.size();
 		final int min = minRoomSize();
 		final int max = maxRoomSize();
@@ -48,7 +50,7 @@ public abstract class AbstractSpecialRoomCreator implements SpecialRoomCreator {
 			if (result != null) {
 				if (redCarpetifyZone())
 					result.addRedCarpetZone(z);
-				availables.remove(z);
+				zones.bookZone(request, z);
 				return result;
 			}
 		}

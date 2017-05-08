@@ -493,13 +493,13 @@ public class DMLevelGenerator implements LevelGenerator {
 	@Override
 	public List<SpecialRoomCreator> getSpecialRoomCreators(int depth) {
 		final List<SpecialRoomCreator> result = new ArrayList<SpecialRoomCreator>();
-		if (depth == Level.STARTING_DEPTH || stable.nextBoolean())
+//		if (depth == Level.STARTING_DEPTH || stable.nextBoolean())
 			result.add(new TreasureChoiceRoomCreator());
-		if (!specialRoomHistory.contains(SpecialRoomKind.CLOSING_ROOM_TRAP) && stable.nextInt(8) == 0)
+//		if (!specialRoomHistory.contains(SpecialRoomKind.CLOSING_ROOM_TRAP) && stable.nextInt(8) == 0)
 			result.add(new ClosingRoomTrapCreator());
-		if (!specialRoomHistory.contains(SpecialRoomKind.VAMPIRE_CIRCLE)
-				&& UndeadDesolationGridColors.START_DEPTH <= depth
-				&& depth <= UndeadDesolationGridColors.END_DEPTH) // &&
+//		if (!specialRoomHistory.contains(SpecialRoomKind.VAMPIRE_CIRCLE)
+//				&& UndeadDesolationGridColors.START_DEPTH <= depth
+//				&& depth <= UndeadDesolationGridColors.END_DEPTH) // &&
 																	// stable.nextInt(8)
 																	// == 0)
 			result.add(new VampireCrossRoomCreator());

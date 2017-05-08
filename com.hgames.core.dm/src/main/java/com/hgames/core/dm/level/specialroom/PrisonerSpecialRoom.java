@@ -37,4 +37,9 @@ public class PrisonerSpecialRoom extends AbstractSpecialRoomCreator implements S
 		return null;
 	}
 
+	@Override
+	public SpecialRoomZoneRequest getSpecialZoneKind() {
+		return SpecialRoomZoneRequest.CLASSICAL;
+	}
+
 }

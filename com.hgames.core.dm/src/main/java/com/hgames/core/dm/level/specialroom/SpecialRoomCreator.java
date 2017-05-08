@@ -15,4 +15,6 @@ public interface SpecialRoomCreator {
 	 * @return The kind of room that {@code this} creates.
 	 */
 	public SpecialRoomKind getSpecialRoomKind();
+
+	public SpecialRoomZoneRequest getSpecialZoneKind();
 }

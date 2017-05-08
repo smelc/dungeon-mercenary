@@ -9,7 +9,11 @@ import com.hgames.core.dm.gridelement.IAnimate;
  * @author smelC
  */
 public enum Team implements com.hgames.rhogue.team.Team {
-	PLAYER, PLAYER_ALLIES, MONSTERS,
+	PLAYER,
+	/** Animates that follow the monster */
+	PLAYER_ALLIES,
+	/** Enemies */
+	MONSTERS,
 	/** This team is neither the enemy nor ally of any other team */
 	NEUTRAL;
 

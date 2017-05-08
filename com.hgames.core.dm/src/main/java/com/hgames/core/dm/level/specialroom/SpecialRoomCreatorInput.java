@@ -37,7 +37,7 @@ public final class SpecialRoomCreatorInput {
 	protected final EnumMultiset<SpecialRoomKind> history;
 	protected /* @Nullable */ MonstersFactory mf;
 	protected final Level<?> level;
-	protected final List<Zone> availables;
+	protected final SpecialRoomZones availables;
 	protected final Set<Coord> pathBetweenStairs;
 	protected final ZOIComputer zoic;
 	protected /* @Nullable */ LightLevelPlacement placement;
@@ -59,7 +59,7 @@ public final class SpecialRoomCreatorInput {
 	 */
 	public SpecialRoomCreatorInput(HPool pool, IItemGenerator iig, RNG stable, RNG detail,
 			EnumMultiset<SpecialRoomKind> history, Level<?> level, Set<Coord> pathBetweenStairs,
-			ZOIComputer zoic, List<Zone> availables, List<Item> items) {
+			ZOIComputer zoic, SpecialRoomZones availables, List<Item> items) {
 		this.pool = pool;
 		this.iig = iig;
 		this.stable = stable;
@@ -72,12 +72,7 @@ public final class SpecialRoomCreatorInput {
 		this.items = items;
 	}
 
-	/**
-	 * @return Available zones for this creator. They are all guaranteed to have
-	 *         a door/wall border (i.e. replacing the adjacent doors by walls
-	 *         would created closed room).
-	 */
-	public final List<Zone> getAvailables() {
+	public final SpecialRoomZones getAvailables() {
 		return availables;
 	}
 

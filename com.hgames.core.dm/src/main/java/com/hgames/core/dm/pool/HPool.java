@@ -12,6 +12,7 @@ import com.hgames.core.dm.gridelement.IMapCell.Floor.FloorAttribute;
 import com.hgames.core.dm.scheduling.Scheduler;
 import com.hgames.core.dm.team.Team;
 
+import squidpony.squidgrid.zone.Zone;
 import squidpony.squidmath.Coord;
 
 /**
@@ -22,6 +23,8 @@ public interface HPool {
 	public CoordAndDistance obtainCnD();
 
 	public ArrayList<Coord> obtainALC();
+
+	public ArrayList<Zone> obtainALZ();
 
 	public ArrayList<IAnimate> obtainALA();
 
@@ -42,6 +45,8 @@ public interface HPool {
 	public void freeCnD(CoordAndDistance o);
 
 	public void freeALC(ArrayList<Coord> o);
+
+	public void freeALZ(ArrayList<Zone> o);
 
 	public void freeALA(ArrayList<IAnimate> o);
 

@@ -61,7 +61,11 @@ public class SpecialRoomCreatorResult {
 		return redCarpetZones == null ? Collections.<Zone> emptyList() : redCarpetZones;
 	}
 
-	public /* @Nullable */ IEventHandler getStepEffect() {
+	public boolean hasEventHandler() {
+		return stepEffect != null;
+	}
+
+	public /* @Nullable */ IEventHandler getEventHandler() {
 		return stepEffect;
 	}
 

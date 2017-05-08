@@ -1,5 +1,7 @@
 package com.hgames.core.dm.level;
 
+import static squidpony.SquidTags.GENERATION;
+
 import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.BitSet;
@@ -52,6 +54,7 @@ import com.hgames.core.dm.level.specialroom.SpecialRoomCreator;
 import com.hgames.core.dm.level.specialroom.SpecialRoomCreatorInput;
 import com.hgames.core.dm.level.specialroom.SpecialRoomCreatorResult;
 import com.hgames.core.dm.level.specialroom.SpecialRoomKind;
+import com.hgames.core.dm.level.specialroom.SpecialRoomZones;
 import com.hgames.core.dm.monster.AI;
 import com.hgames.core.dm.monster.IMonsterGenerator;
 import com.hgames.core.dm.monster.MKind;
@@ -66,7 +69,6 @@ import com.hgames.lib.collection.multiset.EnumMultiset;
 import com.hgames.lib.color.IColor;
 import com.hgames.lib.color.ImmutableIColor;
 import com.hgames.rhogue.level.ILevel;
-import com.hgames.rhogue.zone.Zones;
 
 import squidpony.SquidTags;
 import squidpony.squidai.DijkstraMap;
@@ -313,48 +315,9 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 
 		placement.placeForges(lg);
 
-		List<Zone> forbiddenZonesForItems = null;
+		List<Zone> forbiddenZonesForItems = pool.obtainALZ();
 
-		final List<SpecialRoomCreator> srcreators = lg.getSpecialRoomCreators(depth);
-		if (!srcreators.isEmpty()) {
-			final ZOIComputer zoi = new ZOIComputer(this, gmap);
-			final List<Zone> availables = zoi.getSpecialRooms();
-			final Iterator<Zone> ait = availables.iterator();
-			while (ait.hasNext()) {
-				final Zone next = ait.next();
-				if (Zones.isAdjacentTo(next, start) || Zones.isAdjacentTo(next, exit)) {
-					if (Global.DEBUG)
-						Global.infoLog(SquidTags.GENERATION,
-								"Removed zone (" + next + ") from candidates because it is adjacent to start "
-										+ start + " or exit " + exit);
-					ait.remove();
-				}
-			}
-			final EnumMultiset<SpecialRoomKind> shistory = lg.getSpecialRoomHistory();
-			final SpecialRoomCreatorInput input = new SpecialRoomCreatorInput(pool, iig, stable, detail,
-					shistory, this, gmap.pathBetweenStairs, zoi, availables, items);
-			for (SpecialRoomCreator srcreator : srcreators) {
-				final SpecialRoomCreatorResult created = srcreator.create(input);
-				if (created != null) {
-					final Zone zone = created.getZone();
-					if (Global.DEBUG)
-						Global.infoLog(SquidTags.GENERATION, "Creating a special room: "
-								+ srcreator.getSpecialRoomKind() + " (at " + zone + ")");
-					addRedCarpetZones(created.getRedCarpetZones(), detail);
-					final IEventHandler ise = created.getStepEffect();
-					if (ise != null)
-						stepEffects.add(ise);
-					if (!created.acceptsRandomItems()) {
-						if (forbiddenZonesForItems == null)
-							forbiddenZonesForItems = new ArrayList<Zone>();
-						forbiddenZonesForItems.add(zone);
-					}
-					if (availables.isEmpty())
-						/* Cannot add additional rooms */
-						break;
-				}
-			}
-		}
+		createSpecialRooms(lg, stable, detail, gmap, iig, items, pool, forbiddenZonesForItems);
 
 		final List<Item> placedItems = placement.placeItems(items,
 				forbiddenZonesForItems == null ? Collections.<Zone> emptyList() : forbiddenZonesForItems,
@@ -375,6 +338,58 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 
 		assert LevelUtils.containsOnlyRawSymbols(rawMap);
 		assert invariant(levelInput.global);
+	}
+
+	private void createSpecialRooms(LevelGenerator lg, RNG stable, RNG detail, final RawMap gmap,
+			final IItemGenerator iig, final List<Item> items, final HPool pool,
+			List<Zone> forbiddenZonesForItems) {
+		final List<SpecialRoomCreator> srcreators = lg.getSpecialRoomCreators(depth);
+		if (srcreators.isEmpty())
+			return;
+		boolean needClassical = false;
+		boolean needCorridors = false;
+		for (SpecialRoomCreator creator : srcreators) {
+			switch (creator.getSpecialZoneKind()) {
+			case CLASSICAL:
+				needClassical |= true;
+				break;
+			case CORRIDOR:
+				needCorridors |= true;
+				break;
+			}
+		}
+		if (!(needClassical || needCorridors)) {
+			Global.errLog(GENERATION,
+					"Special room creators neither need classical zones nor corridors. Weird.");
+			return;
+		}
+		final ZOIComputer zoi = new ZOIComputer(this, gmap);
+		final SpecialRoomZones availables = new SpecialRoomZones(pool, zoi, gmap, needClassical,
+				needCorridors);
+		availables.removeZonesAdjacentTo(start);
+		availables.removeZonesAdjacentTo(exit);
+		final EnumMultiset<SpecialRoomKind> shistory = lg.getSpecialRoomHistory();
+		final SpecialRoomCreatorInput input = new SpecialRoomCreatorInput(pool, iig, stable, detail, shistory,
+				this, gmap.pathBetweenStairs, zoi, availables, items);
+		for (SpecialRoomCreator srcreator : srcreators) {
+			final SpecialRoomCreatorResult created = srcreator.create(input);
+			if (created == null)
+				continue;
+			final Zone zone = created.getZone();
+			if (Global.DEBUG)
+				Global.infoLog(SquidTags.GENERATION,
+						"Creating a special room: " + srcreator.getSpecialRoomKind() + " (at " + zone + ")");
+			addRedCarpetZones(created.getRedCarpetZones(), detail);
+			if (created.hasEventHandler())
+				stepEffects.add(created.getEventHandler());
+			if (!created.acceptsRandomItems())
+				forbiddenZonesForItems.add(zone);
+			availables.removeZone(zone);
+			if (availables.isEmpty())
+				/* Cannot add additional rooms */
+				break;
+		}
+		availables.dispose(pool);
 	}
 
 	/** This method sets {@link #exit} and {@link #start}. */

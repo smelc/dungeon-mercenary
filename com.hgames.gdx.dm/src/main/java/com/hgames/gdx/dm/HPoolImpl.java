@@ -17,6 +17,7 @@ import com.hgames.core.dm.pool.HPool;
 import com.hgames.core.dm.scheduling.Scheduler;
 import com.hgames.core.dm.team.Team;
 
+import squidpony.squidgrid.zone.Zone;
 import squidpony.squidmath.Coord;
 
 /**
@@ -34,6 +35,7 @@ public class HPoolImpl implements HPool {
 	};
 
 	private final ArrayListPool<Coord> alcPool = new ArrayListPool<Coord>(Coord.class);
+	private final ArrayListPool<Zone> alzPool = new ArrayListPool<Zone>(Zone.class);
 	private final ArrayListPool<IAnimate> alaPool = new ArrayListPool<IAnimate>(IAnimate.class);
 	private final HashSetPool<Coord> scPool = new HashSetPool<Coord>(Coord.class);
 	private final HashSetPool<IAnimate> saePool = new HashSetPool<IAnimate>(IAnimate.class);
@@ -75,6 +77,13 @@ public class HPoolImpl implements HPool {
 	@Override
 	public ArrayList<Coord> obtainALC() {
 		final ArrayList<Coord> result = alcPool.obtain();
+		assert result.isEmpty();
+		return result;
+	}
+
+	@Override
+	public ArrayList<Zone> obtainALZ() {
+		final ArrayList<Zone> result = alzPool.obtain();
 		assert result.isEmpty();
 		return result;
 	}
@@ -143,6 +152,11 @@ public class HPoolImpl implements HPool {
 	@Override
 	public void freeALC(ArrayList<Coord> o) {
 		alcPool.free(o);
+	}
+
+	@Override
+	public void freeALZ(ArrayList<Zone> o) {
+		alzPool.free(o);
 	}
 
 	@Override
