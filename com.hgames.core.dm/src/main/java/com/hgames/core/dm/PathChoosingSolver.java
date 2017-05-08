@@ -46,7 +46,7 @@ public interface PathChoosingSolver {
 	public /* @Nullable */ Object getSource();
 
 	/**
-	 * This method should only be called after {@link #doThrow()}.
+	 * This method should only be called after {@link #doThrow(Coord[], Coord)}.
 	 * 
 	 * @return Whether {@link #getDoer()}'s turn should be consumed.
 	 */

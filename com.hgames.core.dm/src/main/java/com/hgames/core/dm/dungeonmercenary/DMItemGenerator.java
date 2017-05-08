@@ -310,6 +310,7 @@ final class DMItemGenerator extends IItemGenerator.Skeleton {
 				System.out.println("  " + item.toString());
 			for (SpecialRoomCreator creator : lgen.getSpecialRoomCreators(i)) {
 				switch (creator.getSpecialRoomKind()) {
+				case ASSASSIN_CORRIDOR:
 				case CLOSING_ROOM_TRAP:
 				case PRISONER_ROOM:
 				case VAMPIRE_CIRCLE:

@@ -20,19 +20,20 @@ import com.hgames.core.dm.grid.TextMapParser;
 import com.hgames.core.dm.grid.TextMapParser.TextMapBuildingInstructions;
 import com.hgames.core.dm.gridelement.IAnimate;
 import com.hgames.core.dm.gridelement.wall.Altar;
-import com.hgames.core.dm.gridelement.wall.ForgeKind;
 import com.hgames.core.dm.gridelement.wall.Altar.AltarKind;
+import com.hgames.core.dm.gridelement.wall.ForgeKind;
 import com.hgames.core.dm.item.IItemGenerator;
 import com.hgames.core.dm.level.BarrelKind;
 import com.hgames.core.dm.level.ILevelBuildingInstructions;
-import com.hgames.core.dm.level.Level;
-import com.hgames.core.dm.level.LevelGenerator;
-import com.hgames.core.dm.level.MapOnlyLevelBuildingInstructions;
 import com.hgames.core.dm.level.ILevelBuildingInstructions.LevelKind;
 import com.hgames.core.dm.level.IQuest.QuestKind;
+import com.hgames.core.dm.level.Level;
+import com.hgames.core.dm.level.LevelGenerator;
 import com.hgames.core.dm.level.MapGenerator.RawMap;
+import com.hgames.core.dm.level.MapOnlyLevelBuildingInstructions;
 import com.hgames.core.dm.level.specialroom.SpecialRoomCreator;
 import com.hgames.core.dm.level.specialroom.SpecialRoomKind;
+import com.hgames.core.dm.level.specialroom.assassincorridor.AssassinCorridorCreator;
 import com.hgames.core.dm.level.specialroom.closingroomtrap.ClosingRoomTrapCreator;
 import com.hgames.core.dm.level.specialroom.treasurechoiceroom.TreasureChoiceRoomCreator;
 import com.hgames.core.dm.level.specialroom.vampirecross.VampireCrossRoomCreator;
@@ -493,16 +494,19 @@ public class DMLevelGenerator implements LevelGenerator {
 	@Override
 	public List<SpecialRoomCreator> getSpecialRoomCreators(int depth) {
 		final List<SpecialRoomCreator> result = new ArrayList<SpecialRoomCreator>();
-//		if (depth == Level.STARTING_DEPTH || stable.nextBoolean())
+		if (depth == Level.STARTING_DEPTH || stable.nextBoolean())
 			result.add(new TreasureChoiceRoomCreator());
-//		if (!specialRoomHistory.contains(SpecialRoomKind.CLOSING_ROOM_TRAP) && stable.nextInt(8) == 0)
+		if (!specialRoomHistory.contains(SpecialRoomKind.CLOSING_ROOM_TRAP) && stable.nextInt(8) == 0)
 			result.add(new ClosingRoomTrapCreator());
-//		if (!specialRoomHistory.contains(SpecialRoomKind.VAMPIRE_CIRCLE)
-//				&& UndeadDesolationGridColors.START_DEPTH <= depth
-//				&& depth <= UndeadDesolationGridColors.END_DEPTH) // &&
-																	// stable.nextInt(8)
-																	// == 0)
+		if (!specialRoomHistory.contains(SpecialRoomKind.VAMPIRE_CIRCLE)
+				&& UndeadDesolationGridColors.START_DEPTH <= depth
+				&& depth <= UndeadDesolationGridColors.END_DEPTH && stable.nextInt(8) == 0)
 			result.add(new VampireCrossRoomCreator());
+		if (!specialRoomHistory.contains(SpecialRoomKind.ASSASSIN_CORRIDOR)
+				&& UndeadDesolationGridColors.START_DEPTH - 2 <= depth
+				&& depth <= UndeadDesolationGridColors.START_DEPTH - 1 && stable.nextInt(4) == 0)
+			result.add(new AssassinCorridorCreator());
+		// FIXME CH Introduce a method
 		return result;
 	}
 
