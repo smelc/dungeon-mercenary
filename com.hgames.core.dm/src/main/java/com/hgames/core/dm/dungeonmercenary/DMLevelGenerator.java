@@ -494,20 +494,57 @@ public class DMLevelGenerator implements LevelGenerator {
 	@Override
 	public List<SpecialRoomCreator> getSpecialRoomCreators(int depth) {
 		final List<SpecialRoomCreator> result = new ArrayList<SpecialRoomCreator>();
-		if (depth == Level.STARTING_DEPTH || stable.nextBoolean())
-			result.add(new TreasureChoiceRoomCreator());
-		if (!specialRoomHistory.contains(SpecialRoomKind.CLOSING_ROOM_TRAP) && stable.nextInt(8) == 0)
-			result.add(new ClosingRoomTrapCreator());
-		if (!specialRoomHistory.contains(SpecialRoomKind.VAMPIRE_CIRCLE)
-				&& UndeadDesolationGridColors.START_DEPTH <= depth
-				&& depth <= UndeadDesolationGridColors.END_DEPTH && stable.nextInt(8) == 0)
-			result.add(new VampireCrossRoomCreator());
-		if (!specialRoomHistory.contains(SpecialRoomKind.ASSASSIN_CORRIDOR)
-				&& UndeadDesolationGridColors.START_DEPTH - 2 <= depth
-				&& depth <= UndeadDesolationGridColors.START_DEPTH - 1 && stable.nextInt(4) == 0)
-			result.add(new AssassinCorridorCreator());
-		// FIXME CH Introduce a method
+		for (SpecialRoomKind kind : SpecialRoomKind.values()) {
+			if (!shouldCreateSpecialRoom(kind, depth))
+				continue;
+			switch (kind) {
+			case ASSASSIN_CORRIDOR:
+				result.add(new AssassinCorridorCreator());
+				continue;
+			case CLOSING_ROOM_TRAP:
+				result.add(new ClosingRoomTrapCreator());
+				continue;
+			case PRISONER_ROOM:
+				continue;
+			case TREASURE_CHOICE_ROOM:
+				result.add(new TreasureChoiceRoomCreator());
+				continue;
+			case VAMPIRE_CROSS:
+				result.add(new VampireCrossRoomCreator());
+				continue;
+			}
+		}
 		return result;
+	}
+
+	private boolean shouldCreateSpecialRoom(SpecialRoomKind kind, int depth) {
+		switch (kind) {
+		case ASSASSIN_CORRIDOR:
+			if (specialRoomHistory.contains(SpecialRoomKind.ASSASSIN_CORRIDOR))
+				return false;
+			if (depth < UndeadDesolationGridColors.START_DEPTH - 2)
+				return false;
+			if (UndeadDesolationGridColors.START_DEPTH <= depth)
+				return false;
+			return stable.nextInt(4) == 0;
+		case CLOSING_ROOM_TRAP:
+			if (specialRoomHistory.contains(SpecialRoomKind.CLOSING_ROOM_TRAP))
+				return false;
+			return stable.nextInt(8) == 0;
+		case PRISONER_ROOM:
+			return false;
+		case TREASURE_CHOICE_ROOM:
+			return depth == Level.STARTING_DEPTH || stable.nextBoolean();
+		case VAMPIRE_CROSS:
+			if (specialRoomHistory.contains(SpecialRoomKind.VAMPIRE_CROSS))
+				return false;
+			if (depth < UndeadDesolationGridColors.START_DEPTH)
+				return false;
+			if (UndeadDesolationGridColors.END_DEPTH < depth)
+				return false;
+			return stable.nextInt(8) == 0;
+		}
+		throw Utils.newUnmatchedISE(kind);
 	}
 
 	private void loadMasterOfficeMap(HPool pool) {

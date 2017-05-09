@@ -42,7 +42,7 @@ public class VampireCrossRoomCreator extends AbstractSpecialRoomCreator {
 
 	@Override
 	public SpecialRoomKind getSpecialRoomKind() {
-		return SpecialRoomKind.VAMPIRE_CIRCLE;
+		return SpecialRoomKind.VAMPIRE_CROSS;
 	}
 
 	@Override
