@@ -7,33 +7,30 @@ do
 	if [[ $arg == "--serve" ]]
 	then
 		echo "Recognizing argument: "$arg
-		SERVE="defined"
+		declare -r SERVE="defined"
 	elif [[ $arg == '--checklinks' ]]
 	then
 		echo "Recognizing argument: "$arg
-		CHECKLINKS="defined"
+		declare -r CHECKLINKS="defined"
 	elif [[ $arg == '--no-jar' ]]
 	then
 		echo "Recognizing argument: "$arg
-		NO_JAR="defined"
+		declare -r NO_JAR="defined"
 	else
 		echo "Unrecognized argument: $arg"
 	fi
 done
 
-if [ -e "$HTML_DIR/$DEST_DIR" ]
-then
-	run rm "$HTML_DIR/$DEST_DIR" -Rf
-fi
+if [[ -e "$HTML_DIR/$DEST_DIR" ]]; then run rm "$HTML_DIR/$DEST_DIR" -Rf; fi
 
 run cd com.hgames.gdx.html.dm
-run ./pack.sh
-run cd ..
+run ./pack.sh || { echo "Compilation to Gwt failed ($?). Exiting."; exit 1; }
+run cd -
 
 run cp com.hgames.gdx.html.dm/pack -R $HTML_DIR
 run mv $HTML_DIR/pack $HTML_DIR/$DEST_DIR
 
-TRANSLATION_SRC=hgames-translate
+declare -r TRANSLATION_SRC="hgames-translate"
 if [[ -e $TRANSLATION_SRC ]]; then run rm $TRANSLATION_SRC -rf; fi
 run mkdir $TRANSLATION_SRC
 run mkdir -p $TRANSLATION_SRC

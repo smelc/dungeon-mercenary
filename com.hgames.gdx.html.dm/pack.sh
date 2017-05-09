@@ -9,10 +9,11 @@ function run () {
 
 DEST=pack
 
-if [ -e $DEST ]
-then
-	run rm -Rf $DEST
-fi
+if [[ -e "$DEST" ]]; then run rm -Rf $DEST; fi
+
+run cd ../gradle.dm
+run gradle compileGwt || { echo "Compiling to Gwt failed ($?). Exiting."; exit 1; }
+run cd -
 
 run mkdir $DEST
 for f in index.html soundmanager2-jsmin.js soundmanager2-setup.js styles.css refresh.png
@@ -30,5 +31,5 @@ then
 	killall python3
 	cd pack
 	python3 -m http.server &
-	cd ..
+	cd -
 fi
