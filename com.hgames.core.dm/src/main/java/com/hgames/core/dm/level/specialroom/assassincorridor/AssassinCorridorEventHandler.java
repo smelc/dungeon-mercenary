@@ -1,0 +1,194 @@
+package com.hgames.core.dm.level.specialroom.assassincorridor;
+
+import com.hgames.core.dm.MustRunnable;
+import com.hgames.core.dm.Utils;
+import com.hgames.core.dm.animations.ApparitionAnimation;
+import com.hgames.core.dm.animations.IAnimation;
+import com.hgames.core.dm.animations.IAnimationsPerformer;
+import com.hgames.core.dm.game.Game;
+import com.hgames.core.dm.game.IGame;
+import com.hgames.core.dm.gridelement.IAnimate;
+import com.hgames.core.dm.gridelement.IMapCell;
+import com.hgames.core.dm.gridelement.IMapCell.Floor.FloorAttribute;
+import com.hgames.core.dm.gridelement.wall.VanillaWall;
+import com.hgames.core.dm.item.IRunic.RunicKind;
+import com.hgames.core.dm.item.Item;
+import com.hgames.core.dm.level.IEventHandler;
+import com.hgames.core.dm.level.Level;
+import com.hgames.lib.color.Colors;
+import com.hgames.rhogue.generation.corridor.Corridors;
+
+import squidpony.squidgrid.mapping.Rectangle;
+import squidpony.squidmath.Coord;
+
+/**
+ * @author smelC
+ */
+public class AssassinCorridorEventHandler implements IEventHandler {
+
+	private final Rectangle corridor;
+
+	private boolean shouldBeRemoved = false;
+	/** The Coord that was turned into a wall when the trap activated */
+	private Coord closedPoint;
+	private IAnimate assassin;
+
+	private static final long serialVersionUID = 8989785949074976704L;
+
+	public AssassinCorridorEventHandler(Rectangle corridor) {
+		this.corridor = corridor;
+	}
+
+	@Override
+	public void preMove(IGame<?> game, IAnimate ae, Coord cdest) {
+		/* Nothing to do */
+	}
+
+	@Override
+	public void postMove(Game<?> game, IAnimate ae, Coord cdest) {
+		assert (closedPoint == null) == (assassin == null);
+		if (isActivated())
+			return;
+		if (!ae.isPlayer())
+			/* Nothing to do */
+			return;
+		if (activate(game, ae, true))
+			activate(game, ae, false);
+	}
+
+	@Override
+	public void pickup(Game<?> game, Level<?> level, IAnimate animate, Item pickedUp, Coord where) {
+		/* Nothing to do */
+	}
+
+	@Override
+	public boolean shouldBeRemoved() {
+		return shouldBeRemoved;
+	}
+
+	private boolean isActivated() {
+		return closedPoint != null;
+	}
+
+	/** @return Whether activation could be done */
+	private boolean activate(Game<?> game, IAnimate player, boolean dry) {
+		final Coord pc = player.toCoord();
+		if (!corridor.contains(pc))
+			return false;
+		final Coord fste = getCorridorExtremity(true);
+		final Coord snde = getCorridorExtremity(false);
+		final Coord closest = getClosest(pc, fste, snde);
+		assert closest == fste || closest == snde;
+		final Coord farthest = closest == fste ? snde : fste;
+		if (pc.equals(closest))
+			return false;
+		final Level<?> level = player.getLevel();
+		if (level == null)
+			return false;
+		if (!canClose(level, closest))
+			return false;
+		if (!canPutWalker(level, farthest))
+			return false;
+		if (!dry) {
+			/* Really do it */
+			assert closedPoint == null;
+			assert assassin == null;
+			final IAnimation addWall;
+			{
+				addWall = IAnimation.Tint.create(level, closest, Colors.WHITE, false);
+				addWall.setPost(new MustRunnable() {
+					@Override
+					protected void run0() {
+						level.set(closest.x, closest.y, new VanillaWall(0));
+					}
+				});
+			}
+			final IAnimation apparition;
+			{
+				apparition = IAnimation.Tint.create(level, farthest, RunicKind.POISON.getColor(), true);
+				apparition.setPost(new ApparitionAnimation.ApparitionRunnable(game, level, assassin));
+			}
+
+			final IAnimation seq = IAnimation.Sequence.create(level, addWall, apparition);
+			final IAnimation ultimately = IAnimation.Sequence.lockInputDuring(game, level, seq, true);
+
+			final IAnimationsPerformer animations = game.getAnimationsPerformer();
+			animations.enqueueAnimation(ultimately);
+		}
+		return true;
+	}
+
+	private Coord getCorridorExtremity(boolean fstOrSnd) {
+		final boolean horizontal = Corridors.isHorizontal(corridor);
+		if (horizontal) {
+			final int y = corridor.y(true);
+			assert y == corridor.y(false);
+			return Coord.get(corridor.x(fstOrSnd), y);
+		} else {
+			final int x = corridor.x(true);
+			assert x == corridor.x(false);
+			return Coord.get(x, corridor.y(fstOrSnd));
+		}
+	}
+
+	private static boolean canClose(Level<?> level, Coord c) {
+		final IMapCell mc = level.getMapCellAt(c);
+		if (mc == null) {
+			assert false;
+			return false;
+		}
+		switch (mc.getMapCellKind()) {
+		case CHASM:
+		case WALL:
+			return false;
+		case FLOOR:
+			final IMapCell.Floor floor = (IMapCell.Floor) mc;
+			if (floor.hasWalker())
+				return false;
+			final IAnimate buried = floor.getBuried();
+			if (buried != null && buried.isPlayer())
+				/* Do not forget this corpse */
+				return false;
+			if (floor.hasAnyAttribute())
+				return false;
+			return true;
+		}
+		throw Utils.newUnmatchedMapCellKind(mc);
+	}
+
+	private static boolean canPutWalker(Level<?> level, Coord c) {
+		final IMapCell mc = level.getMapCellAt(c);
+		if (mc == null)
+			return false;
+		switch (mc.getMapCellKind()) {
+		case CHASM:
+		case WALL:
+			return false;
+		case FLOOR:
+			final IMapCell.Floor floor = (IMapCell.Floor) mc;
+			for (FloorAttribute fa : FloorAttribute.values()) {
+				if (floor.hasAttribute(fa)) {
+					switch (fa) {
+					case ITEM:
+						break;
+					case DOOR:
+						/* Door could be acceptable */
+					case BARREL:
+					case ON_FIRE:
+					case TRAP:
+						return false;
+					}
+				}
+			}
+			return floor.canPutAnimate(false, false, false, false);
+		}
+		throw Utils.newUnmatchedMapCellKind(mc);
+	}
+
+	private static Coord getClosest(Coord c, Coord c1, Coord c2) {
+		final double d1 = c.distance(c1);
+		final double d2 = c.distance(c2);
+		return d1 < d2 ? c1 : c2;
+	}
+
+}

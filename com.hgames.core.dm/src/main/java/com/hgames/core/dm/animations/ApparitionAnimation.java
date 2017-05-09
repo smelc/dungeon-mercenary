@@ -52,13 +52,13 @@ public class ApparitionAnimation {
 	/**
 	 * @author smelC
 	 */
-	private static class ApparitionRunnable extends MustRunnable {
+	public static class ApparitionRunnable extends MustRunnable {
 
 		private final Game<?> game;
 		private final Level<?> level;
 		private final IAnimate animate;
 
-		ApparitionRunnable(Game<?> game, Level<?> level, IAnimate animate) {
+		public ApparitionRunnable(Game<?> game, Level<?> level, IAnimate animate) {
 			this.game = game;
 			this.level = level;
 			this.animate = animate;

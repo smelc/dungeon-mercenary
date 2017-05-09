@@ -7,6 +7,7 @@ import java.util.Map;
 
 import com.hgames.core.dm.Strings;
 import com.hgames.core.dm.Utils;
+import com.hgames.core.dm.game.IGame;
 import com.hgames.core.dm.gridelement.IMapCellAffector;
 import com.hgames.core.dm.level.Level;
 import com.hgames.core.dm.technique.IAOE;
@@ -269,6 +270,13 @@ public interface IAnimation {
 			default:
 				return new IAnimation.Sequence(level, animations);
 			}
+		}
+
+		public static IAnimation lockInputDuring(IGame<?> game, Level<?> level, IAnimation a,
+				boolean putMapsAtTheEnd) {
+			final IAnimation lock = new SetInputLockingAnimation(game, level, 0, true, false);
+			final IAnimation unlock = new SetInputLockingAnimation(game, level, 0, false, putMapsAtTheEnd);
+			return create(level, lock, a, unlock);
 		}
 
 		/**
