@@ -366,6 +366,7 @@ public class DMLevelGenerator implements LevelGenerator {
 		case CHAOS_DOG:
 		case CHAOS_FAIRY:
 		case GOBLIN:
+		case GOBLIN_ASSASSIN:
 		case GOBLIN_KING:
 		case GOBLIN_LEADER:
 		case GOBLIN_NECROMANCER:
@@ -520,13 +521,14 @@ public class DMLevelGenerator implements LevelGenerator {
 	private boolean shouldCreateSpecialRoom(SpecialRoomKind kind, int depth) {
 		switch (kind) {
 		case ASSASSIN_CORRIDOR:
-			if (specialRoomHistory.contains(SpecialRoomKind.ASSASSIN_CORRIDOR))
-				return false;
-			if (depth < UndeadDesolationGridColors.START_DEPTH - 2)
-				return false;
-			if (UndeadDesolationGridColors.START_DEPTH <= depth)
-				return false;
-			return stable.nextInt(4) == 0;
+			return true;
+//			if (specialRoomHistory.contains(SpecialRoomKind.ASSASSIN_CORRIDOR))
+//				return false;
+//			if (depth < UndeadDesolationGridColors.START_DEPTH - 2)
+//				return false;
+//			if (UndeadDesolationGridColors.START_DEPTH <= depth)
+//				return false;
+//			return stable.nextInt(4) == 0;
 		case CLOSING_ROOM_TRAP:
 			if (specialRoomHistory.contains(SpecialRoomKind.CLOSING_ROOM_TRAP))
 				return false;

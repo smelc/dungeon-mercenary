@@ -175,6 +175,7 @@ public class GermanMessages extends EnglishMessages implements IMessages {
 				return "Gheist";
 			case GOBLIN:
 				return presentMonsterKind(monsterKind) + "s";
+			case GOBLIN_ASSASSIN:
 			case GOBLIN_LEADER:
 			case GOBLIN_NECROMANCER:
 			case GOBLIN_NINJA:
@@ -269,6 +270,7 @@ public class GermanMessages extends EnglishMessages implements IMessages {
 			case CHAOS_FAIRY:
 			case GREEN_BABY_DRAGON:
 			case BLUE_BABY_DRAGON:
+			case GOBLIN_ASSASSIN:
 			case GOBLIN_KING:
 			case GOBLIN_QUEEN:
 			case KOBOLD_WIZARD:
@@ -821,6 +823,7 @@ public class GermanMessages extends EnglishMessages implements IMessages {
 				case SKELETON:
 					result.append("schneidet");
 					break;
+				case GOBLIN_ASSASSIN:
 				case GOBLIN_NINJA:
 					result.append("sticht");
 					break;
@@ -2024,6 +2027,7 @@ public class GermanMessages extends EnglishMessages implements IMessages {
 			case TROLL:
 			case MOUNTAIN_TROLL:
 				/* Added by smelC */
+			case GOBLIN_ASSASSIN:
 			case YOUNG_VAMPIRE:
 				return Gender.MALE;
 			case ORC_WITCH:

@@ -14,9 +14,14 @@ import com.hgames.core.dm.monster.DragonColor;
  */
 public class Inventories {
 
+	private static final IWeaponDamage GOBLIN_IWD = new IWeaponDamage.Dices(1, 4, 1);
+
 	/* 2 -> 5 damage. Serves as input to SPIDER_INVENTORY. */
 	public static final Inventory GOBLIN_INVENTORY = newSingleWieldedWeaponInventory(
-			Weapons.newRunicsLessMonsterNoParryWeapon(new IWeaponDamage.Dices(1, 4, 1), false));
+			Weapons.newRunicsLessMonsterNoParryWeapon(GOBLIN_IWD, false));
+
+	public static final Inventory GOBLIN_ASSASSIN_INVENTORY = newSingleWieldedWeaponInventory(
+			Weapons.newSingleRunicMonsterNoParryWeapon(GOBLIN_IWD, RunicKind.POISON, 5, false));
 
 	/* 1 -> 4 damage */
 	public static final Inventory KOBOLD_INVENTORY = newSingleWieldedWeaponInventory(

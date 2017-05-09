@@ -101,6 +101,8 @@ public class Monsters {
 				return newWhiteGhost(mas);
 			case GOBLIN:
 				return newGoblin(team, false, mas);
+			case GOBLIN_ASSASSIN:
+				return newGoblinAssassin(team, false, mas);
 			case GOBLIN_KING:
 				return newGoblinKingOrQueen(team, true, mas);
 			case GOBLIN_LEADER:
@@ -213,6 +215,12 @@ public class Monsters {
 		private IAnimate newGoblin(Team team, boolean leader, AI mas) {
 			final MKind mk = leader ? MKind.GOBLIN_LEADER : MKind.GOBLIN;
 			return build(IRace.GOBLIN, team, mk, GOBLIN_HEALTH, mas, null, Inventories.GOBLIN_INVENTORY);
+		}
+
+		/** @return A goblin assassin at (0, 0). */
+		private IAnimate newGoblinAssassin(Team team, boolean leader, AI mas) {
+			final MKind mk = MKind.GOBLIN_ASSASSIN;
+			return build(IRace.GOBLIN, team, mk, GOBLIN_HEALTH, mas, null, Inventories.GOBLIN_ASSASSIN_INVENTORY);
 		}
 
 		private IAnimate newGoblinKingOrQueen(Team team, boolean kingOrQueen, AI mas) {

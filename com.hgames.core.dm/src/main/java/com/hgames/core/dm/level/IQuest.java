@@ -60,6 +60,8 @@ public interface IQuest {
 						return min ? 1 : (queenOrKing ? 1 : 2);
 					case GOBLIN_QUEEN:
 						return queenOrKing ? 1 : 0;
+					case GOBLIN_ASSASSIN:
+						return 0;
 					case BLACK_SPIDER:
 					case BLUE_BABY_DRAGON:
 					case CHAOS_DOG:

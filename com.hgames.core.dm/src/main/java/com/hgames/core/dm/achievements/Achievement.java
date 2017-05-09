@@ -201,6 +201,7 @@ public enum Achievement {
 		case BLUE_BABY_DRAGON:
 		case GREEN_BABY_DRAGON:
 		case GOBLIN:
+		case GOBLIN_ASSASSIN:
 		case GOBLIN_LEADER:
 		case GOBLIN_NECROMANCER:
 		case GOBLIN_NINJA:

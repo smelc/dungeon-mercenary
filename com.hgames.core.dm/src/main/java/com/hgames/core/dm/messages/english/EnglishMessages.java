@@ -647,6 +647,8 @@ public class EnglishMessages extends MessagesSkeleton {
 			return "ghost";
 		case GOBLIN:
 			return "goblin";
+		case GOBLIN_ASSASSIN:
+			return "goblin assassin";
 		case GOBLIN_KING:
 			return "goblin king";
 		case GOBLIN_LEADER:
@@ -1699,6 +1701,7 @@ public class EnglishMessages extends MessagesSkeleton {
 			case SKELETON:
 				result.append("cuts");
 				break;
+			case GOBLIN_ASSASSIN:
 			case GOBLIN_NINJA:
 				result.append("stabs");
 				break;
@@ -3614,6 +3617,7 @@ public class EnglishMessages extends MessagesSkeleton {
 		switch (kind) {
 		case CHAOS_DOG:
 		case GOBLIN:
+		case GOBLIN_ASSASSIN:
 		case GOBLIN_KING:
 		case GOBLIN_LEADER:
 		case GOBLIN_NECROMANCER:
