@@ -54,9 +54,9 @@ public class ApparitionAnimation {
 	 */
 	public static class ApparitionRunnable extends MustRunnable {
 
-		private final Game<?> game;
-		private final Level<?> level;
-		private final IAnimate animate;
+		protected final Game<?> game;
+		protected final Level<?> level;
+		protected final IAnimate animate;
 
 		public ApparitionRunnable(Game<?> game, Level<?> level, IAnimate animate) {
 			this.game = game;
@@ -68,16 +68,26 @@ public class ApparitionAnimation {
 		protected void run0() {
 			final boolean added = level.addAnimateElementAt(false, animate, animate.toCoord(),
 					Direction.OUTWARDS, false);
+			final boolean visible;
 			if (added) {
 				final Scheduler scheduler = game.getScheduler();
 				assert !scheduler.isBeingScheduled(animate);
 				scheduler.schedule(new MonsterTurnEvent<>(game, animate));
 				// Requerying the Coord, in case it got changed by placement
 				// (fallback)
-				if (Boolean.TRUE.equals(level.visibleByPlayersFOV(animate.toCoord())))
+				visible = Boolean.TRUE.equals(level.visibleByPlayersFOV(animate.toCoord()));
+				if (visible)
 					game.getMessageService().write(game.getMessages().aFooAppears(animate));
-			} else
+			} else {
 				Global.errLog(Tags.ANIMATIONS, "Could not add " + animate + " to " + animate.toCoord());
+				visible = false;
+			}
+
+			post(added, visible);
+		}
+
+		protected void post(boolean added, boolean visible) {
+			/* Nothing done */
 		}
 
 	}

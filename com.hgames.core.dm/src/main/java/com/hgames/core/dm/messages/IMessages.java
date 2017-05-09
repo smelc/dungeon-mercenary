@@ -280,6 +280,10 @@ public interface IMessages extends com.hgames.rhogue.messages.IMessages {
 
 	public String youEnterWhatSeemsToBeAnOldTreasureVault(/* @Nullable */ Character tellDescribeShortcut);
 
+	public String youHearAGrindingSoundAndSeeTheWallsBehindYouClosingUp();
+
+	public String youHearTheAssassinShoutAMenace(boolean visible);
+
 	public String youMissYourSpecialAttack(Weapon w);
 
 	public <T> IColoredString<T> youAchieved(HColorCenter<T> hcc, Achievement a);

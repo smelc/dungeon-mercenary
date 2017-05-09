@@ -796,6 +796,19 @@ public class EnglishMessages extends MessagesSkeleton {
 	}
 
 	@Override
+	public String youHearAGrindingSoundAndSeeTheWallsBehindYouClosingUp() {
+		return "You hear a grinding sound and see the walls behind you closing up!";
+	}
+
+	@Override
+	public String youHearTheAssassinShoutAMenace(boolean visible) {
+		final StringBuilder result = new StringBuilder();
+		result.append(visible ? "The goblin assassin shouts:" : "You hear someone shout in the distance:");
+		result.append(" \"You've killed too many of us. Now is time for you to suffer, and then die!\"");
+		return result.toString();
+	}
+
+	@Override
 	public String youMissYourSpecialAttack(Weapon w) {
 		return "You miss your " + en_presentWeaponKind(w.getWeaponKind()) + "'s special attack.";
 	}

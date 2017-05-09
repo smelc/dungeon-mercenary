@@ -15,6 +15,9 @@ import com.hgames.core.dm.item.IRunic.RunicKind;
 import com.hgames.core.dm.item.Item;
 import com.hgames.core.dm.level.IEventHandler;
 import com.hgames.core.dm.level.Level;
+import com.hgames.core.dm.messages.IMessages;
+import com.hgames.core.dm.monster.MKind;
+import com.hgames.core.dm.monster.Monsters.MonstersFactory;
 import com.hgames.lib.color.Colors;
 import com.hgames.rhogue.generation.corridor.Corridors;
 
@@ -71,7 +74,7 @@ public class AssassinCorridorEventHandler implements IEventHandler {
 	}
 
 	/** @return Whether activation could be done */
-	private boolean activate(Game<?> game, IAnimate player, boolean dry) {
+	private boolean activate(final Game<?> game, IAnimate player, boolean dry) {
 		final Coord pc = player.toCoord();
 		if (!corridor.contains(pc))
 			return false;
@@ -95,10 +98,14 @@ public class AssassinCorridorEventHandler implements IEventHandler {
 			assert assassin == null;
 			final IAnimation addWall;
 			{
+				closedPoint = closest;
 				addWall = IAnimation.Tint.create(level, closest, Colors.WHITE, false);
 				addWall.setPost(new MustRunnable() {
 					@Override
 					protected void run0() {
+						final IMessages msgs = game.getMessages();
+						game.getMessageService()
+								.write(msgs.youHearAGrindingSoundAndSeeTheWallsBehindYouClosingUp());
 						level.set(closest.x, closest.y, new VanillaWall(0));
 					}
 				});
@@ -106,7 +113,23 @@ public class AssassinCorridorEventHandler implements IEventHandler {
 			final IAnimation apparition;
 			{
 				apparition = IAnimation.Tint.create(level, farthest, RunicKind.POISON.getColor(), true);
-				apparition.setPost(new ApparitionAnimation.ApparitionRunnable(game, level, assassin));
+				final MonstersFactory mf = new MonstersFactory();
+				assassin = mf.createMonster(MKind.GOBLIN_ASSASSIN);
+				assassin.setCoord(farthest);
+				final Runnable r = new ApparitionAnimation.ApparitionRunnable(game, level, assassin) {
+					@Override
+					protected void post(boolean added, boolean visible) {
+						if (!added)
+							return;
+						final IMessages msgs = game.getMessages();
+						game.getMessageService().write(msgs.youHearTheAssassinShoutAMenace(visible));
+						if (visible) {
+							game.putMapsForPlayers(true);
+							game.requestRendering();
+						}
+					}
+				};
+				apparition.setPost(r);
 			}
 
 			final IAnimation seq = IAnimation.Sequence.create(level, addWall, apparition);

@@ -20,7 +20,8 @@ public class Inventories {
 	public static final Inventory GOBLIN_INVENTORY = newSingleWieldedWeaponInventory(
 			Weapons.newRunicsLessMonsterNoParryWeapon(GOBLIN_IWD, false));
 
-	public static final Inventory GOBLIN_ASSASSIN_INVENTORY = newSingleWieldedWeaponInventory(
+	public static final Inventory GOBLIN_ASSASSIN_INVENTORY = newTwoWieldedWeaponsInventory(
+			Weapons.newSingleRunicMonsterNoParryWeapon(GOBLIN_IWD, RunicKind.POISON, 5, false),
 			Weapons.newSingleRunicMonsterNoParryWeapon(GOBLIN_IWD, RunicKind.POISON, 5, false));
 
 	/* 1 -> 4 damage */
@@ -86,11 +87,24 @@ public class Inventories {
 	public static final Inventory RED_DRAGON_INVENTORY = buildDragonInventory(DragonColor.RED, false);
 	public static final Inventory GOLD_DRAGON_INVENTORY = buildDragonInventory(DragonColor.GOLD, false);
 
-	private static Inventory newSingleWieldedWeaponInventory(/* @Nullable */Weapon weapon) {
+	private static Inventory newSingleWieldedWeaponInventory(Weapon weapon) {
 		final Inventory inventory = new Inventory(1, 0, 0, 0, 0, 0, 0, 0, 0);
 		/* This makes it wielded */
 		final InventoryAddResult iar = inventory.add(weapon);
 		assert iar.added() && iar.equipped();
+		return inventory;
+	}
+
+	private static Inventory newTwoWieldedWeaponsInventory(Weapon w1, Weapon w2) {
+		final Inventory inventory = new Inventory(2, 0, 0, 0, 0, 0, 0, 0, 0);
+		{
+			final InventoryAddResult iar = inventory.add(w1);
+			assert iar.added() && iar.equipped();
+		}
+		{
+			final InventoryAddResult iar = inventory.add(w2);
+			assert iar.added() && iar.equipped();
+		}
 		return inventory;
 	}
 

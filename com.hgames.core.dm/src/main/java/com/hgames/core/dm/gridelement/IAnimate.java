@@ -220,6 +220,11 @@ public interface IAnimate extends InRightPartElement, IAttacker, AnimateOrItemOr
 					 * if you think about it).
 					 */
 					ae.dealDamage(damages, true);
+					if (Global.DEBUG) {
+						Global.infoLog(Tags.COMBAT, (ae.isPlayer() ? "You" : "The " + ae.getMonsterKind())
+								+ " suffers " + String.valueOf(damages) + " poison damage");
+					}
+
 					wounded = true;
 				} else
 					wounded = false;
