@@ -4,11 +4,11 @@ apply plugin: "jetty"
 sourceCompatibility = 1.6
 
 gwt {
-    gwtVersion='2.8.0' // Should match the gwt version used for building the gwt backend
+    gwtVersion='2.6.0' // Should match the gwt version used for building the gwt backend
     maxHeapSize="1G" // Default 256m is not enough for gwt compiler. GWT is HUNGRY
     minHeapSize="1G"
 
-    src = files(file("src/")) // Needs to be in front of "modules" below.
+    src = files(file("src/main/java")) // Needs to be in front of "modules" below.
     modules 'com.hgames.gdx.html.dm.GdxDefinition'
     devModules 'com.hgames.gdx.html.dm.GdxDefinitionSuperdev'
     project.webAppDirName = 'webapp'
@@ -57,6 +57,14 @@ draftWar {
 
 task addSource << {
 	sourceSets.main.compileClasspath += files(project(':com.hgames.gdx.html.dm').sourceSets.main.allJava.srcDirs)
+	sourceSets.main.compileClasspath += files(project(':com.hgames.gdx.dm').sourceSets.main.allJava.srcDirs)
+	sourceSets.main.compileClasspath += files(project(':com.hgames.gdx').sourceSets.main.allJava.srcDirs)
+	sourceSets.main.compileClasspath += files(project(':com.hgames.gdx.gamejolt').sourceSets.main.allJava.srcDirs)
+	sourceSets.main.compileClasspath += files(project(':com.hgames.core.dm').sourceSets.main.allJava.srcDirs)
+	sourceSets.main.compileClasspath += files(project(':com.hgames.rhogue').sourceSets.main.allJava.srcDirs)
+	sourceSets.main.compileClasspath += files(project(':com.hgames.lib').sourceSets.main.allJava.srcDirs)
+	sourceSets.main.compileClasspath += files(project(':SquidLib').sourceSets.main.allJava.srcDirs)
+	sourceSets.main.compileClasspath += files(project(':RegExodus').sourceSets.main.allJava.srcDirs)
 }
 
 tasks.compileGwt.dependsOn(addSource)

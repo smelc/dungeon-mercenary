@@ -4,7 +4,6 @@ import static squidpony.SquidTags.GENERATION;
 
 import java.io.Serializable;
 import java.util.ArrayList;
-import java.util.BitSet;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.EnumMap;
@@ -702,22 +701,23 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 					"Moved " + ge + " from " + oldx + "," + oldy + " to " + newx + "," + newy);
 
 		{
-			BitSet toRemove = null;
+			// FIXME CH use BitSet when upgrading GWT version
+			Set<Integer> toRemove = null;
 			for (int i = 0; i < nbse; i++) {
 				final IEventHandler stepEffect = stepEffects.get(i);
 				/* Can mute the inventory */
 				stepEffect.postMove(game, ge, cdest);
 				if (stepEffect.shouldBeRemoved()) {
 					if (toRemove == null)
-						toRemove = new BitSet(nbse);
-					toRemove.set(i);
+						toRemove = new HashSet<Integer>(nbse);
+					toRemove.add(i);
 					if (Global.DEBUG)
 						Global.infoLog(Tags.GAME, "Scheduling an instance of "
 								+ stepEffect.getClass().getSimpleName() + " for removal");
 				}
 			}
 			if (toRemove != null)
-				Lists.remove(stepEffects, toRemove);
+				Lists.removeByIndexes(stepEffects, toRemove);
 		}
 
 		return true;
@@ -778,22 +778,23 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 			assert element.getHealth() <= 0;
 
 			if (stepEffects != null) {
-				BitSet toRemove = null;
+				// FIXME CH use BitSet when upgrading GWT version
+				Set<Integer> toRemove = null;
 				final int nbeh = stepEffects.size();
 				for (int i = 0; i < nbeh; i++) {
 					final IEventHandler eh = stepEffects.get(i);
 					eh.kill(game, element);
 					if (eh.shouldBeRemoved()) {
 						if (toRemove == null)
-							toRemove = new BitSet();
-						toRemove.set(i);
+							toRemove = new HashSet<Integer>();
+						toRemove.add(i);
 						if (Global.DEBUG)
 							Global.infoLog(Tags.GAME, "Scheduling an instance of "
 									+ eh.getClass().getSimpleName() + " for removal");
 					}
 				}
 				if (toRemove != null)
-					Lists.remove(stepEffects, toRemove);
+					Lists.removeByIndexes(stepEffects, toRemove);
 			}
 		}
 

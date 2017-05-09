@@ -16,6 +16,13 @@
 	<!-- in project SquidLib, in directory squidlib-util -->
 	<inherits name='squidlib-util' />
 
+	<!-- in project com.hgames.gdx -->
+	<inherits name='hgamesgdx' />
+	<!-- in project com.hgames.rhogue-->
+	<inherits name='hgamesrhogue' />
+	<!-- in project com.hgames.lib-->
+	<inherits name='hgameslib' />
+
 	<entry-point class='com.hgames.gdx.html.dm.client.HtmlLauncher' />
 	
 	<set-configuration-property name="gdx.assetpath" value="../com.hgames.gdx.dm/assets" />

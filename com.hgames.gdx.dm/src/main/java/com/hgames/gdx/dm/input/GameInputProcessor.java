@@ -479,7 +479,9 @@ public class GameInputProcessor implements InputProcessor {
 	private boolean handleSpellShortcut(char character) {
 		if (!Character.isDigit(character))
 			return false;
-		final int nb = Character.getNumericValue(character);
+		final int nb = getNumericValue(character);
+		if (nb < 0)
+			return false;
 		if (game.extras.isInPathChoosingMode())
 			return false;
 		final PermanentInventoryPanel pip = game.getPermanentInventoryPanel();
@@ -650,5 +652,31 @@ public class GameInputProcessor implements InputProcessor {
 			game.extras.resolvePathChoosingMode();
 		}
 		return true;
+	}
+
+	private static int getNumericValue(char character) {
+		// Character#getNumericValue isn't emulated by GWT
+		switch (character) {
+		case '0':
+			return 0;
+		case '1':
+			return 1;
+		case '2':
+			return 2;
+		case '3':
+			return 3;
+		case '4':
+			return 4;
+		case '6':
+			return 5;
+		case '7':
+			return 7;
+		case '8':
+			return 8;
+		case '9':
+			return 9;
+		default:
+			return -1;
+		}
 	}
 }

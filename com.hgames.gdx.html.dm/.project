@@ -32,6 +32,43 @@
 		<nature>com.google.gwt.eclipse.core.gwtNature</nature>
 		<nature>org.eclipse.buildship.core.gradleprojectnature</nature>
 	</natures>
+	<linkedResources>
+		<link>
+			<name>com.hgames.core.dm</name>
+			<type>2</type>
+			<location>/home/churlin/PERSONNEL/hgames/com.hgames.core.dm/src/main/java</location>
+		</link>
+		<link>
+			<name>com.hgames.gdx</name>
+			<type>2</type>
+			<location>/home/churlin/PERSONNEL/hgames/com.hgames.gdx/src/main/java</location>
+		</link>
+		<link>
+			<name>com.hgames.gdx.dm</name>
+			<type>2</type>
+			<location>/home/churlin/PERSONNEL/hgames/com.hgames.gdx.dm/src/main/java</location>
+		</link>
+		<link>
+			<name>com.hgames.lib</name>
+			<type>2</type>
+			<location>/home/churlin/PERSONNEL/hgames/com.hgames.lib/src/main/java</location>
+		</link>
+		<link>
+			<name>com.hgames.rhogue</name>
+			<type>2</type>
+			<location>/home/churlin/PERSONNEL/hgames/com.hgames.rhogue/src/main/java</location>
+		</link>
+		<link>
+			<name>squidlib</name>
+			<type>2</type>
+			<location>/home/churlin/PERSONNEL/hgames/SquidLib/squidlib/src/main/java</location>
+		</link>
+		<link>
+			<name>squidlib-util</name>
+			<type>2</type>
+			<location>/home/churlin/PERSONNEL/hgames/SquidLib/squidlib-util/src/main/java</location>
+		</link>
+	</linkedResources>
 	<filteredResources>
 		<filter>
 			<id>1485184491251</id>

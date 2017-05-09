@@ -24,6 +24,7 @@ import com.hgames.core.dm.highscores.HighScores;
 import com.hgames.core.dm.persistent.HProperties;
 import com.hgames.core.dm.persistent.Save;
 import com.hgames.gdx.gamejolt.GdxGameJolt;
+import com.hgames.gdx.gamejolt.GwtIncompatible;
 import com.hgames.gdx.gamejolt.NonGwtGdxGameJolt;
 
 import squidpony.squidmath.RNG;
@@ -31,6 +32,7 @@ import squidpony.squidmath.RNG;
 /**
  * @author smelC
  */
+@GwtIncompatible
 public class AndroidOrDesktopPlatformDependent extends PlatformDependent {
 
 	public AndroidOrDesktopPlatformDependent(String gameAcronym) {
