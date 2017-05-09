@@ -761,6 +761,8 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 	 * Do things required to be done when a monster/player leaves the level or
 	 * dies.
 	 * 
+	 * @param game
+	 *            The game. Can be null only if {@code kill} is false.
 	 * @param element
 	 * @param kill
 	 *            {@code true} if {@code monster} is being removed because it
@@ -770,9 +772,31 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 	 *            {@link IAnimate#toCoord()}.
 	 * @param recovery
 	 */
-	public void remove(IAnimate element, boolean kill, /* @Nullable */ Coord c, boolean recovery) {
-		if (kill)
+	public void remove(/* @Nullable */ Game<?> game, IAnimate element, boolean kill, /* @Nullable */ Coord c,
+			boolean recovery) {
+		if (kill) {
 			assert element.getHealth() <= 0;
+
+			if (stepEffects != null) {
+				BitSet toRemove = null;
+				final int nbeh = stepEffects.size();
+				for (int i = 0; i < nbeh; i++) {
+					final IEventHandler eh = stepEffects.get(i);
+					eh.kill(game, element);
+					if (eh.shouldBeRemoved()) {
+						if (toRemove == null)
+							toRemove = new BitSet();
+						toRemove.set(i);
+						if (Global.DEBUG)
+							Global.infoLog(Tags.GAME, "Scheduling an instance of "
+									+ eh.getClass().getSimpleName() + " for removal");
+					}
+				}
+				if (toRemove != null)
+					Lists.remove(stepEffects, toRemove);
+			}
+		}
+
 		final Coord c_ = c == null ? element.toCoord() : c;
 		final boolean rmed1 = teamToCoords.get(element.getTeam()).remove(c_);
 		if (!rmed1 && !recovery)
@@ -818,7 +842,7 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 					if (walker == element) {
 						Global.infoLog(Tags.GAME,
 								"Recovery removal of walking " + element + " at " + x + "," + y);
-						remove(walker, false, Coord.get(x, y), true);
+						remove(null, walker, false, Coord.get(x, y), true);
 					}
 					/*
 					 * Do not quit, this is a recovery, maybe the element is at
@@ -831,7 +855,6 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 		}
 	}
 
-	/** <b>Doesn't update {@link #chasms}.</b> */
 	public void set(int x, int y, IMapCell mc) {
 		Boolean chasmBefore = null;
 		Boolean floorBefore = null;

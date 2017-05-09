@@ -226,7 +226,7 @@ public class PotionSolver<U> extends ThrowableItemSolver<U, Potion> {
 				if (level == null)
 					Global.errLog(Tags.GAME, "Killing a level-less monster with a negation potion: " + ae);
 				else
-					level.remove(ae, true, null, false);
+					level.remove(game, ae, true, null, false);
 				if (visibleByPlayers(ae))
 					game.getMessageService().write(
 							messages.theFooIsKilledByTheNegationPotion(ae, !solveSpill),

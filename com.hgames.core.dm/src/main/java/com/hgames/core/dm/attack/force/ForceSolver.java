@@ -414,7 +414,7 @@ public abstract class ForceSolver<T> extends IAttackSolver.Skeleton<T, IAnimate>
 				if (placed) {
 					if (Global.DEBUG)
 						Global.infoLog(Tags.GAME, "Moved " + toAdd + " from " + src + " to " + finally_);
-					final boolean rmed = level.extras.removeMovable(src, toAdd, false);
+					final boolean rmed = level.extras.removeMovable(game, src, toAdd, false);
 					assert rmed;
 					if (blocker != null) {
 						switch (flyer.getKind()) {

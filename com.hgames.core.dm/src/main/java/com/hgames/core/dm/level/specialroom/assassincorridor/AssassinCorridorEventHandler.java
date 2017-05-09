@@ -1,6 +1,8 @@
 package com.hgames.core.dm.level.specialroom.assassincorridor;
 
+import com.hgames.core.dm.Global;
 import com.hgames.core.dm.MustRunnable;
+import com.hgames.core.dm.Tags;
 import com.hgames.core.dm.Utils;
 import com.hgames.core.dm.animations.ApparitionAnimation;
 import com.hgames.core.dm.animations.IAnimation;
@@ -65,6 +67,37 @@ public class AssassinCorridorEventHandler implements IEventHandler {
 	}
 
 	@Override
+	public void kill(final Game<?> game, IAnimate killed) {
+		if (shouldBeRemoved) {
+			assert false;
+			return;
+		}
+		if (killed != assassin)
+			return;
+		final Level<?> level = killed.getLevel();
+		if (level == null) {
+			Global.errLog(Tags.GAME,
+					"Assassin has no Level when dying, cannot turn wall back into floor. This is bad.");
+			return;
+		}
+		shouldBeRemoved = true;
+		final IAnimation tint = IAnimation.Tint.create(killed.getLevel(), closedPoint, Colors.WHITE, false);
+		tint.setPost(new MustRunnable() {
+			@Override
+			protected void run0() {
+				level.set(closedPoint.x, closedPoint.y, new IMapCell.Floor());
+				final boolean visible = Boolean.TRUE.equals(level.visibleByPlayersFOV(closedPoint));
+				final IMessages msgs = game.getMessages();
+				game.getMessageService()
+						.write(msgs.youHearAGrindingSoundAndSeeTheWallsBehindYou(visible, false));
+				game.putMapsForPlayers(true);
+				game.requestRendering();
+			}
+		});
+		game.getAnimationsPerformer().enqueueAnimation(tint);
+	}
+
+	@Override
 	public boolean shouldBeRemoved() {
 		return shouldBeRemoved;
 	}
@@ -105,7 +138,7 @@ public class AssassinCorridorEventHandler implements IEventHandler {
 					protected void run0() {
 						final IMessages msgs = game.getMessages();
 						game.getMessageService()
-								.write(msgs.youHearAGrindingSoundAndSeeTheWallsBehindYouClosingUp());
+								.write(msgs.youHearAGrindingSoundAndSeeTheWallsBehindYou(true, true));
 						level.set(closest.x, closest.y, new VanillaWall(0));
 					}
 				});

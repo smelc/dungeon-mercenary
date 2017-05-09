@@ -100,7 +100,7 @@ public final class MoveResolutioner<T> {
 			Global.infoLog(Tags.GAME, animate + " is falling from depth " + current.depth);
 			final Global global = game.getGlobal();
 			final IMessages messages = global.messages;
-			current.remove(animate, false, null, false);
+			current.remove(game, animate, false, null, false);
 			final int targetDepth = current.depth + 1;
 			final Level<?> levelAtDepth = game.getLevelAtDepth(targetDepth);
 			if (levelAtDepth == null) {
@@ -124,7 +124,7 @@ public final class MoveResolutioner<T> {
 					animate.dealDamage(FALL_DAMAGES, true);
 					final boolean dies = animate.isDead();
 					if (dies)
-						levelAtDepth.remove(animate, true, null, false);
+						levelAtDepth.remove(game, animate, true, null, false);
 					/* Maybe write a message */
 					if (game.extras.visibleFromAPlayer(levelAtDepth, end)) {
 						/* Player sees it appearing */
@@ -141,7 +141,7 @@ public final class MoveResolutioner<T> {
 			}
 		} else {
 			/* else: falling from the last level: dying */
-			current.remove(animate, true, null, false);
+			current.remove(game, animate, true, null, false);
 		}
 	}
 
@@ -168,7 +168,7 @@ public final class MoveResolutioner<T> {
 				assert !deadBefore;
 				if (deadBefore) {
 					if (locationToRemoveFrom != null)
-						fallingFrom.remove(animate, false, locationToRemoveFrom, true);
+						fallingFrom.remove(game, animate, false, locationToRemoveFrom, true);
 					return;
 				}
 				changeLevel_(animate, true, dest, true, 3, false);
@@ -257,7 +257,7 @@ public final class MoveResolutioner<T> {
 			return true;
 
 		/* Make the place for a2 */
-		level.remove(a1, false, null, false);
+		level.remove(game, a1, false, null, false);
 
 		final boolean added2 = level.addAnimateElementAt(false, a2, c1, null, /* dry */ true);
 		if (!added2) {
@@ -398,7 +398,7 @@ public final class MoveResolutioner<T> {
 					 * Cannot use 'element's location, that has been changed by
 					 * 'addAnimateElementAtOrFallback'.
 					 */
-					now.remove(element, false, c, false);
+					now.remove(game, element, false, c, false);
 					if (Global.DEBUG)
 						Global.infoLog(Tags.GAME, element + " took a stair " + (down ? "down" : "up")
 								+ " (depth " + now.depth + "->" + dest.depth + ")");
@@ -707,7 +707,7 @@ public final class MoveResolutioner<T> {
 				toUnschedule = null;
 		}
 
-		current.remove(trigger, false,
+		current.remove(game, trigger, false,
 				/* valid coz 'trigger's position hasn't been changed yet */ null, false);
 
 		if (toUnschedule != null) {

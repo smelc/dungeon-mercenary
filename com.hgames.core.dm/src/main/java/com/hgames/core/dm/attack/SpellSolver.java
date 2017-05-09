@@ -964,7 +964,7 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 				 * Recall that MonsterTurnEvent will take care of unscheduling
 				 * me
 				 */
-				level.remove(teleported, false, null, false);
+				level.remove(game, teleported, false, null, false);
 				game.putMapsForPlayers(false);
 				final boolean reappearitionVisibleFromPlayer = game.extras.visibleFromAPlayer(level, dest);
 				if (reappearitionVisibleFromPlayer)

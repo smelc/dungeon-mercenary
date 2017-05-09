@@ -796,8 +796,16 @@ public class EnglishMessages extends MessagesSkeleton {
 	}
 
 	@Override
-	public String youHearAGrindingSoundAndSeeTheWallsBehindYouClosingUp() {
-		return "You hear a grinding sound and see the walls behind you closing up!";
+	public String youHearAGrindingSoundAndSeeTheWallsBehindYou(boolean wallVisible, boolean closingUp) {
+		final StringBuilder result = new StringBuilder();
+		result.append("You hear a grinding sound");
+		if (wallVisible) {
+			result.append(" and you see the walls behind you ");
+			result.append(closingUp ? "closing" : "opening");
+			result.append(" up");
+		}
+		result.append(".");
+		return result.toString();
 	}
 
 	@Override

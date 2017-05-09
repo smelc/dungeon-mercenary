@@ -42,6 +42,8 @@ public interface IEventHandler extends Serializable {
 	 */
 	public void pickup(Game<?> game, Level<?> level, IAnimate animate, Item pickedUp, Coord where);
 
+	public void kill(Game<?> game, IAnimate killed);
+
 	/**
 	 * This method is called after {@link #postMove(Game, IAnimate, Coord)}.
 	 * 

@@ -132,6 +132,11 @@ final class TreasureChoiceRoomStepEffect implements IEventHandler {
 	}
 
 	@Override
+	public void kill(Game<?> game, IAnimate killed) {
+		/* Nothing to do */
+	}
+
+	@Override
 	public boolean shouldBeRemoved() {
 		return toRemove;
 	}

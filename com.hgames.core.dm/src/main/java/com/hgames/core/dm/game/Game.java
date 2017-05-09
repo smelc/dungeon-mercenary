@@ -575,7 +575,7 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 	public void solveKill(IAttacker attacker, IAnimate killed) {
 		{
 			final Level<?> kl = killed.getLevel();
-			kl.remove(killed, true, null, false);
+			kl.remove(this, killed, true, null, false);
 		}
 
 		if (killed.isPlayer())

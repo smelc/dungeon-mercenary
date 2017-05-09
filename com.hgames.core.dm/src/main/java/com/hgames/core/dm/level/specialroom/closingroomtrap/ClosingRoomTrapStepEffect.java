@@ -87,6 +87,11 @@ final class ClosingRoomTrapStepEffect implements IEventHandler {
 	}
 
 	@Override
+	public void kill(Game<?> game, IAnimate killed) {
+		/* Nothing to do */
+	}
+
+	@Override
 	public boolean shouldBeRemoved() {
 		assert !left || activated;
 		return activated && left;

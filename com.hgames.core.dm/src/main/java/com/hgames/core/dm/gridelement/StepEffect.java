@@ -294,6 +294,11 @@ public final class StepEffect implements Serializable, IEventHandler {
 	}
 
 	@Override
+	public void kill(Game<?> game, IAnimate killed) {
+		/* Nothing to do */
+	}
+
+	@Override
 	public boolean shouldBeRemoved() {
 		return false;
 	}

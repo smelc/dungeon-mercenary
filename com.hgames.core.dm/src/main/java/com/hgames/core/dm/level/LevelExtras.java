@@ -4,6 +4,7 @@ import java.io.Serializable;
 import java.util.ArrayList;
 
 import com.hgames.core.dm.Utils;
+import com.hgames.core.dm.game.Game;
 import com.hgames.core.dm.grid.Grids;
 import com.hgames.core.dm.gridelement.IAnimate;
 import com.hgames.core.dm.gridelement.IMapCell;
@@ -151,6 +152,7 @@ public class LevelExtras<T> implements Serializable {
 	}
 
 	/**
+	 * @param game
 	 * @param c
 	 * @param rmed
 	 * @param kill
@@ -158,11 +160,11 @@ public class LevelExtras<T> implements Serializable {
 	 *            because it is being killed. {@code false} otherwise.
 	 * @return Whether the removal was done.
 	 */
-	public boolean removeMovable(Coord c, Movable rmed, boolean kill) {
+	public boolean removeMovable(Game<?> game, Coord c, Movable rmed, boolean kill) {
 		switch (rmed.getMovableKind()) {
 		case ANIMATE:
 			final IAnimate animate = (IAnimate) rmed;
-			level.remove(animate, kill, c, false);
+			level.remove(game, animate, kill, c, false);
 			return true;
 		case BARREL:
 		case ITEM:

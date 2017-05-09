@@ -113,6 +113,12 @@ public class VampireCrossEventHandler implements IEventHandler {
 	}
 
 	@Override
+	public void kill(Game<?> game, IAnimate killed) {
+		/* Nothing to do */
+		// XXX Could remove the cross
+	}
+
+	@Override
 	public boolean shouldBeRemoved() {
 		return shouldBeRemoved;
 	}
