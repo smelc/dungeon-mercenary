@@ -27,6 +27,16 @@ task dist(type: Jar) {
 
 dist.dependsOn classes
 
+shadowJar {
+    // defaults to "all" if DM_VERSION is unset
+	version = System.getenv("DM_VERSION")
+    from files(project.assetsDir);
+
+    manifest {
+        attributes 'Main-Class': project.mainClassName
+    }
+}
+
 eclipse {
     project {
         linkedResource name: 'assets', type: '2', location: 'PARENT-1-PROJECT_LOC/com.hgames.gdx.dm/assets'

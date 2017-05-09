@@ -520,6 +520,8 @@ public class TextMapParser {
 			return 'ǧ';
 		case GOBLIN_QUEEN:
 			return 'ğ';
+		case GOBLIN_ASSASSIN:
+			return 'Ģ';
 		case MUD_GOLEM:
 			return 'G';
 		case KOBOLD:
@@ -633,6 +635,11 @@ public class TextMapParser {
 			}
 		}
 
+	}
+
+	public static void main(String[] args) {
+		TextMapParser.verifyMKindCorrectness();
+		System.out.println("MKind mapping is correct");
 	}
 
 	/**

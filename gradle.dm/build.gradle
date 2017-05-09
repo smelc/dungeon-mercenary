@@ -11,6 +11,11 @@ buildscript {
     }
 }
 
+/* https://github.com/johnrengelman/shadow */
+plugins {
+  id "com.github.johnrengelman.shadow" version "1.2.4"
+}
+
 allprojects {
     apply plugin: "eclipse"
     apply plugin: "idea"
@@ -39,6 +44,7 @@ project(":com.hgames.gdx.dm") {
 
 project(":com.hgames.gdx.desktop.dm") {
     apply plugin: "java"
+    apply plugin: 'com.github.johnrengelman.shadow'
 
     dependencies {
         compile project(":com.hgames.gdx.dm")

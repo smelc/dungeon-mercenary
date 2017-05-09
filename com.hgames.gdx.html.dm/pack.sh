@@ -20,7 +20,9 @@ do
 	run cp war/$f -R $DEST/.
 done
 run cp war/assets -R $DEST/.
-run cp war/html -R $DEST/.
+if [[ -e "$DEST/html" ]]; then run rm "$DEST/html"; fi
+if [[ ! -e "build/gwt/out/html" ]]; then echo "build/gwt/out/html doesn't exist. Cannot build html release"; exit 1; fi
+run cp "build/gwt/out/html" -R $DEST/.
 run cp ../screenshots/icon/at-icon-48x48.png -R $DEST/assets/.
 
 if [ "$1" == "--serve" ]
