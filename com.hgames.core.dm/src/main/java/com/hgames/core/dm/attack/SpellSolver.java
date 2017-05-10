@@ -31,7 +31,6 @@ import com.hgames.core.dm.grid.Constants;
 import com.hgames.core.dm.gridelement.Attributes;
 import com.hgames.core.dm.gridelement.IAnimate;
 import com.hgames.core.dm.gridelement.IMapCell;
-import com.hgames.core.dm.gridelement.IMapCell.Chasm;
 import com.hgames.core.dm.gridelement.IMapCell.Floor;
 import com.hgames.core.dm.gridelement.IMapCell.Floor.FloorAttribute;
 import com.hgames.core.dm.gridelement.IMapCellAffector;
@@ -326,11 +325,32 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 				: getTargetChooser().chooseTargetForOffensiveSpell(spell.getRadius());
 		if (targetCoord == null && !player)
 			return false;
+		final /* @Nullable */ IAnimate target = level.extras.getWalkerAt(targetCoord);
 		final /* @Nullable */ RunicKind slayingKind = RunicKind.ofSpellKind(spell.getSpellKind());
 		final boolean firebolt = slayingKind == null;
 		final IColor offensiveColor = firebolt ? spell.toOffensiveColor() : slayingKind.getColor();
-		final IAnimation.Slide a = new IAnimation.Slide(level, attacker.toCoord(), Constants.SHIELD,
-				offensiveColor, targetCoord, true, -1);
+		final IAnimation.Slide a;
+		{
+			final Coord start = attacker.toCoord();
+			final char sym = Constants.SHIELD;
+			final boolean createLight = true;
+			final float duration = -1f;
+			if (target == null)
+				a = new IAnimation.FixedDestSlide(level, start, sym, offensiveColor, targetCoord, createLight,
+						duration);
+			else {
+				a = new IAnimation.Slide(level, start, sym, offensiveColor, createLight, duration) {
+					@Override
+					public Coord getEnd() {
+						if (target.isDead())
+							return targetCoord;
+						else
+							return target.toCoord();
+					}
+				};
+			}
+		}
+
 		a.affector = new IMapCellAffector() {
 			@Override
 			public void affect(IMapCell mc) {
@@ -366,13 +386,15 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 				throw Utils.newUnmatchedMapCellKind(mc);
 			}
 		};
-		a.setPost(new MustRunnable() {
-			@Override
-			protected void run0() {
-				handleFireboltOrSlayingOrVanillaBreathHit(slayingKind == null, offensiveColor, targetCoord,
-						true);
-			}
-		});
+		if (target != null) {
+			a.setPost(new MustRunnable() {
+				@Override
+				protected void run0() {
+					handleFireboltOrSlayingOrVanillaBreathAnimateHit(slayingKind == null, offensiveColor,
+							target, true);
+				}
+			});
+		}
 		addAnimation(a);
 		return true;
 	}
@@ -1181,38 +1203,6 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 			}
 			throw Utils.newUnmatchedISE(color);
 		}
-	}
-
-	/**
-	 * @param fireboltOrSlayingOrBreath
-	 *            true for firebolt, false for a slaying projectile, null for a
-	 *            breath.
-	 */
-	private void handleFireboltOrSlayingOrVanillaBreathHit(Boolean fireboltOrSlayingOrBreath,
-			IColor textColor, Coord targetCoord, boolean async) {
-		if (!level.grid.isInGrid(targetCoord))
-			return;
-		final IMapCell mc = level.grid.getCellAt(targetCoord);
-
-		switch (mc.getMapCellKind()) {
-		case WALL:
-			/* Nothing to do */
-			return;
-		case CHASM:
-			final Chasm chasm = (Chasm) mc;
-			handleFireboltOrSlayingOrVanillaBreathAnimateHit(fireboltOrSlayingOrBreath, textColor,
-					chasm.getWalker(), async);
-			return;
-		case FLOOR:
-			final Floor floor = (Floor) mc;
-			if (floor.hasWalker()) {
-				handleFireboltOrSlayingOrVanillaBreathAnimateHit(fireboltOrSlayingOrBreath, textColor,
-						floor.getWalker(), async);
-				return;
-			}
-			return;
-		}
-		throw Utils.newUnmatchedMapCellKind(mc);
 	}
 
 	private void handleFireboltOrSlayingOrVanillaBreathAnimateHit(Boolean fireboltOrSlayingOrBreath,

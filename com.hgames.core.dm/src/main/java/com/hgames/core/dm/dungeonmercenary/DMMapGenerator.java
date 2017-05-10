@@ -68,6 +68,7 @@ public class DMMapGenerator implements MapGenerator {
 		// Funky seeds for bridges: 134, 136, 150 (fix this last one)
 		// TODO Correct problem with seed 132 (deep water makes
 		// part of the dungeon unreachable)
+		// FIXME Correct connectivity of seed 512 at depth 1
 		// See seed 258 for useless chasm-neighbor door
 		this.stable = new RNG(seed++);
 	}

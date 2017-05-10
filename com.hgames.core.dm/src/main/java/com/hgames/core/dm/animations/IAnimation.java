@@ -619,12 +619,11 @@ public interface IAnimation {
 	/**
 	 * @author smelC
 	 */
-	public static class Slide extends AtomicAnimation {
+	public static abstract class Slide extends AtomicAnimation {
 
 		public final Coord start;
 		public final char sym;
 		public final IColor color;
-		public final Coord end;
 
 		/** Whether 'sym' create lights while moving */
 		public final boolean createLight;
@@ -641,14 +640,38 @@ public interface IAnimation {
 		 *            Can be negative to indicate that a default value must be
 		 *            used.
 		 */
-		public Slide(Level<?> level, Coord start, char sym, IColor color, Coord end, boolean createLight,
+		public Slide(Level<?> level, Coord start, char sym, IColor color, boolean createLight,
 				float duration) {
 			super(level, AnimationKind.SLIDE, duration, false);
 			this.start = start;
 			this.sym = sym;
 			this.color = color;
-			this.end = end;
 			this.createLight = createLight;
+		}
+
+		public abstract /*@Nullable*/ Coord getEnd();
+
+	}
+
+	/**
+	 * Implementation of {@link Slide} where the endpoint is known starting the
+	 * animation.
+	 * 
+	 * @author smelC
+	 */
+	public static class FixedDestSlide extends Slide {
+
+		private final Coord end;
+
+		public FixedDestSlide(Level<?> level, Coord start, char sym, IColor color, Coord end,
+				boolean createLight, float duration) {
+			super(level, start, sym, color, createLight, duration);
+			this.end = end;
+		}
+
+		@Override
+		public Coord getEnd() {
+			return end;
 		}
 
 	}

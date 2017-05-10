@@ -300,12 +300,15 @@ public class AnimationsPerformer implements IAnimationsPerformer {
 			final Color color = cc.get(slide.color);
 			final float duration = slide.getDuration();
 			final char sym = slide.sym;
+			final Coord end = slide.getEnd();
 			if (slide.createLight) {
-				game.addProjectileAnimation(delay, slide.start, sym, slide.end, color, duration, true,
+				game.addProjectileAnimation(delay, slide.start, sym, end, color, duration, true,
 						todo.getPost(), slide.affector);
 			} else {
 				final Coord vpStart = vpClamp(game.extras.absoluteToSquidMapViewPort(slide.start));
-				final Coord vpEnd = vpClamp(game.extras.absoluteToSquidMapViewPort(slide.end));
+				final Coord vpEnd = vpClamp(game.extras.absoluteToSquidMapViewPort(end));
+				// affector is not supported in this handler
+				assert slide.affector == null;
 				game.mapFGPanel.slide(vpStart.x, vpStart.y, String.valueOf(sym), color, vpEnd.x, vpEnd.y,
 						duration, todo.getPost());
 			}
