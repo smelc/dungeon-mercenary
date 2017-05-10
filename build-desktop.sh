@@ -56,5 +56,6 @@ run rm VERSION
 
 run cp $GRADLE_GEN_JAR $HTML_DIR/dm-$VERSION.jar
 
-# Now to the Windows executable
-run "./win64-exe-build.sh $HTML_DIR/dm-$VERSION.jar" || { echo "Generating Windows' executable failed ($?). Exiting."; exit 1; }
+# Now to the Windows executables
+run ./windows-build.sh $HTML_DIR/dm-$VERSION.jar windows32 java-1.8.0-openjdk-1.8.0.131-1.b11.ojdkbuild.windows.x86.zip || { echo "Generating Windows' 32-bits executable failed ($?). Exiting."; exit 1; }
+run ./windows-build.sh $HTML_DIR/dm-$VERSION.jar windows64 zulu8.15.0.1-jdk8.0.92-win_x64.zip || { echo "Generating Windows' 64-bits executable failed ($?). Exiting."; exit 1; }
