@@ -123,6 +123,7 @@ public final class GDXGame extends Game<Color> {
 	protected final MessageService messageService;
 
 	private KeysInterpretation keysInterpretation;
+	private final GameInputProcessor gameInputProcessor;
 	public InputProcessor inputProcessor;
 
 	protected final MenusManager menus;
@@ -141,11 +142,11 @@ public final class GDXGame extends Game<Color> {
 
 		this.gameScreen = gameScreen;
 
-		final GameInputProcessor ip = new GameInputProcessor(this, getKeysInterpretation());
+		this.gameInputProcessor = new GameInputProcessor(this, getKeysInterpretation());
 		final GestureListener gl = new GameGestureListener(this);
 
 		this.inputProcessor = new InputMultiplexer(new AnywhereInputProcessor(gameScreen),
-				new GestureDetector(gl), ip);
+				new GestureDetector(gl), gameInputProcessor);
 
 		this.menus = new MenusManager(this);
 		this.messageService = new MessageService(this);
@@ -228,6 +229,9 @@ public final class GDXGame extends Game<Color> {
 	 *            The time in seconds since the last render.
 	 */
 	public void render(float delta) {
+		if (!locked)
+			gameInputProcessor.handleContinuousMove(delta);
+
 		Gdx.gl.glClearColor(0, 0, 0, 1);
 		Gdx.gl.glClear(GL20.GL_COLOR_BUFFER_BIT);
 
@@ -271,6 +275,11 @@ public final class GDXGame extends Game<Color> {
 
 		if (menus.panel == null || menus.panel.getPanelKind().shouldDrawInnerMargins())
 			putMarginsWithinStage();
+
+		if (!gameInputProcessor.getCurrentlyMoving().isEmpty())
+			// So that this method is called again soon and we handle the move
+			// at its beginning (see usage of 'gameInputProcessor' above)
+			requestRendering();
 	}
 
 	/**

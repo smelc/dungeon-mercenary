@@ -51,6 +51,7 @@ public class GameInputProcessor implements InputProcessor {
 
 	protected final GDXGame game;
 	protected final IKeysInterpretation ki;
+	private final CurrentlyMoving currentlyMoving;
 
 	/**
 	 * @param game
@@ -61,6 +62,7 @@ public class GameInputProcessor implements InputProcessor {
 	public GameInputProcessor(GDXGame game, IKeysInterpretation ki) {
 		this.game = game;
 		this.ki = ki;
+		this.currentlyMoving = new CurrentlyMoving();
 	}
 
 	@Override
@@ -68,9 +70,24 @@ public class GameInputProcessor implements InputProcessor {
 		if (locked())
 			return false;
 
-		if (!game.getPlayerService().isPlayerTurn() && !game.extras.isLost()) {
+		final IPlayerService<IAnimate> ps = game.getPlayerService();
+		final IAnimate player = ps.getPlayerWhoseTurnItIs();
+		final boolean isPlayerTurn = player != null;
+
+		if (!isPlayerTurn && !game.extras.isLost()) {
 			handleNotPlayerTurn(game);
 			return false;
+		}
+
+		if (isPlayerTurn) {
+			final Direction dir = getArrowDirection(keycode);
+			if (dir != null) {
+				if (Global.EXTRA_DEBUG)
+					Global.infoLog(Tags.INPUT, "Marking player " + player + " as moving to the " + dir);
+				currentlyMoving.setMoving(player, dir);
+				handleDirection(dir);
+				return true;
+			}
 		}
 
 		final Stage stage = getStage();
@@ -87,6 +104,8 @@ public class GameInputProcessor implements InputProcessor {
 	public boolean keyUp(int keycode) {
 		if (locked())
 			return false;
+
+		currentlyMoving.setNotMoving();
 
 		final boolean lost = game.extras.isLost();
 		final IPlayerService<IAnimate> ps = game.getPlayerService();
@@ -108,11 +127,6 @@ public class GameInputProcessor implements InputProcessor {
 
 			if (!someMenu) {
 				final PathChoosingMode tw = game.getThrowMode();
-				final Direction d = getArrowDirection(keycode);
-				if (d != null) {
-					handleDirection(d);
-					return true;
-				}
 
 				if (tw != null && Keys.ENTER == keycode) {
 					if (tw.impactPoint != null
@@ -469,6 +483,26 @@ public class GameInputProcessor implements InputProcessor {
 		return true;
 	}
 
+	public CurrentlyMoving getCurrentlyMoving() {
+		return currentlyMoving;
+	}
+
+	public boolean handleContinuousMove(float delta) {
+		if (currentlyMoving.isEmpty())
+			return false;
+		currentlyMoving.addDeltaTime(delta);
+		if (!currentlyMoving.shouldHandleContinuousMove())
+			return false;
+		final Direction dir = currentlyMoving.getMovingDirection();
+		if (dir == null) {
+			assert false;
+			return false;
+		}
+		handleDirection(dir);
+		currentlyMoving.resetDelta();
+		return true;
+	}
+
 	private /* @Nullable */ Stage getStage() {
 		final Stage stage = game.getStage();
 		if (stage == null)
@@ -551,17 +585,18 @@ public class GameInputProcessor implements InputProcessor {
 			return false;
 	}
 
-	public static Direction getArrowDirection(int keycode) {
+	/** Note that this method applies both for the numpad and for arrows. */
+	public static /* @Nullable */ Direction getArrowDirection(int keycode) {
 		switch (keycode) {
-		case Input.Keys.NUMPAD_3:
+		case Input.Keys.NUMPAD_3: /* Numpad */
 			return Direction.DOWN_RIGHT;
 		case Input.Keys.NUMPAD_2:
-		case Input.Keys.DOWN:
+		case Input.Keys.DOWN: /* Arrow */
 			return Direction.DOWN;
 		case Input.Keys.NUMPAD_1:
 			return Direction.DOWN_LEFT;
-		case Input.Keys.NUMPAD_4:
-		case Input.Keys.LEFT:
+		case Input.Keys.NUMPAD_4: /* Numpad.. */
+		case Input.Keys.LEFT: /* Arrow... */
 			return Direction.LEFT;
 		case Input.Keys.NUMPAD_7:
 			return Direction.UP_LEFT;
