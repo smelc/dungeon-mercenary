@@ -157,8 +157,11 @@ public class StatusPanel extends Actor implements IStatusPanel {
 		final List<Attributes.TemporaryEffect> effects = player.getAttributes().toTemporaryEffects();
 		final int bound = effects.size();
 
-		for (int i = 0; i < bound && i + 1 < cellsHeight && 0 <= y; i++, y -= cellHeight)
-			putPlayerEffect(batch, effects.get(i), x, y, width);
+		for (int i = 0; i < bound && i + 1 < cellsHeight && 0 <= y; i++) {
+			final boolean put = putPlayerEffect(batch, effects.get(i), x, y, width);
+			if (put)
+				y -= cellHeight;
+		}
 	}
 
 	@Override
@@ -335,16 +338,19 @@ public class StatusPanel extends Actor implements IStatusPanel {
 	 * @param y
 	 *            In pixels
 	 */
-	private void putPlayerEffect(Batch batch, Attributes.TemporaryEffect next, float x, float y,
+	private boolean putPlayerEffect(Batch batch, Attributes.TemporaryEffect effect, float x, float y,
 			float width) {
-		final IColor light = ImmutableIColor.setAlpha(next.tek.toColor(1), 255);
+		if (!shouldPutTextForEffect(effect.tek))
+			return false;
+		final IColor light = ImmutableIColor.setAlpha(effect.tek.toColor(1), 255);
 		final IColor heavy = ImmutableIColor.blackify(light, 50);
 		final HColorCenter<Color> hcc = game.getColorCenter();
 		final Color fg = hcc.get(light);
 		final Color bg = hcc.get(heavy);
 		toDisplay.clear();
-		toDisplay.append(game.getGlobal().messages.presentEffectKind(next.tek, false), null);
-		putBar(batch, x, y, fg, bg, next.remaining, next.duration, toDisplay, width);
+		toDisplay.append(game.getGlobal().messages.presentEffectKind(effect.tek, false), null);
+		putBar(batch, x, y, fg, bg, effect.remaining, effect.duration, toDisplay, width);
+		return true;
 	}
 
 	private void putElement(Batch batch, InRightPartElement e, float x, float y, float width) {
@@ -633,7 +639,7 @@ public class StatusPanel extends Actor implements IStatusPanel {
 		if (attrs != null) {
 			for (EffectKind tek : EffectKind.values()) {
 				final int level = attrs.getLevel(tek);
-				if (0 < level)
+				if (0 < level && shouldPutTextForEffect(tek))
 					addEffect(msgs.presentEffectKind(tek, true), hcc.get(tek.toColor(level)));
 			}
 		}
@@ -795,6 +801,26 @@ public class StatusPanel extends Actor implements IStatusPanel {
 
 	private float getBarRectangleHeight() {
 		return game.getSizeManager().cellPixelsHeight;
+	}
+
+	private static boolean shouldPutTextForEffect(EffectKind kind) {
+		switch (kind) {
+		case PROTECTION:
+			/* Protection is drawn with {@link #drawProtection} */
+			return false;
+		case BLOOD_LUST:
+		case DASH_COOLDOWN:
+		case FURY:
+		case MONOCHROMATISM:
+		case ON_FIRE:
+		case PARALYSIS:
+		case POISON:
+		case SLOWNESS:
+		case SPECIAL_ATTACK_COOLDOWN:
+		case TELEPATHY:
+			return true;
+		}
+		throw Utils.newUnmatchedISE(kind);
 	}
 
 	private static boolean validProtection(IEffect e) {
