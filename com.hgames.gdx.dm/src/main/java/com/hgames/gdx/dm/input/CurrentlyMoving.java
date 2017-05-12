@@ -2,7 +2,6 @@ package com.hgames.gdx.dm.input;
 
 import com.hgames.core.dm.Global;
 import com.hgames.core.dm.Tags;
-import com.hgames.core.dm.gridelement.IAnimate;
 
 import squidpony.squidgrid.Direction;
 
@@ -11,14 +10,7 @@ import squidpony.squidgrid.Direction;
  */
 public class CurrentlyMoving {
 
-	/**
-	 * Class invariant: ({@link #player} == null) == ({@link #dir} == null).
-	 */
-
-	/** The player currently moving (if any) */
-	private /* @Nullable */ IAnimate player;
-
-	/** Where {@link #player} is moving. */
+	/** Where the player(s) is moving. */
 	private /* @Nullable */ Direction dir;
 
 	private float timeSpentSinceLastContinuousMoveHandling;
@@ -31,21 +23,18 @@ public class CurrentlyMoving {
 	}
 
 	public boolean isEmpty() {
-		return player == null;
-	}
-
-			/* @Nullable */ IAnimate getMoving() {
-		return player;
+		return dir == null;
 	}
 
 			/* @Nullable */ Direction getMovingDirection() {
 		return dir;
 	}
 
-	void setMoving(IAnimate animate, Direction d) {
-		assert animate != null && animate.isPlayer();
-		assert d != null;
-		player = animate;
+	void setMoving(Direction d) {
+		if (d == null) {
+			assert false;
+			return;
+		}
 		dir = d;
 		fst = true;
 		timeSpentSinceLastContinuousMoveHandling = 0f;
@@ -73,9 +62,8 @@ public class CurrentlyMoving {
 	}
 
 	void setNotMoving() {
-		if (player != null & Global.EXTRA_DEBUG)
-			Global.infoLog(Tags.INPUT, "Stopping considering player " + player + " as moving");
-		player = null;
+		if (dir != null & Global.EXTRA_DEBUG)
+			Global.infoLog(Tags.INPUT, "Stopping considering player(s) as moving");
 		dir = null;
 		fst = true;
 		timeSpentSinceLastContinuousMoveHandling = 0;

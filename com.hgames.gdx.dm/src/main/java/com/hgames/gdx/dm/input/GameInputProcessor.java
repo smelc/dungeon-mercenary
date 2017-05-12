@@ -12,10 +12,10 @@ import com.badlogic.gdx.scenes.scene2d.Stage;
 import com.hgames.core.dm.Global;
 import com.hgames.core.dm.IKeysInterpretation;
 import com.hgames.core.dm.IKeysInterpretation.Action;
+import com.hgames.core.dm.PathChoosingMode;
 import com.hgames.core.dm.PathChoosingSolver;
 import com.hgames.core.dm.SerifFontUser;
 import com.hgames.core.dm.Tags;
-import com.hgames.core.dm.PathChoosingMode;
 import com.hgames.core.dm.Utils;
 import com.hgames.core.dm.attack.IAttacker;
 import com.hgames.core.dm.command.Command;
@@ -70,9 +70,7 @@ public class GameInputProcessor implements InputProcessor {
 		if (locked())
 			return false;
 
-		final IPlayerService<IAnimate> ps = game.getPlayerService();
-		final IAnimate player = ps.getPlayerWhoseTurnItIs();
-		final boolean isPlayerTurn = player != null;
+		final boolean isPlayerTurn = game.getPlayerService().isPlayerTurn();
 
 		if (!isPlayerTurn && !game.extras.isLost()) {
 			handleNotPlayerTurn(game);
@@ -83,8 +81,8 @@ public class GameInputProcessor implements InputProcessor {
 			final Direction dir = getArrowDirection(keycode);
 			if (dir != null) {
 				if (Global.EXTRA_DEBUG)
-					Global.infoLog(Tags.INPUT, "Marking player " + player + " as moving to the " + dir);
-				currentlyMoving.setMoving(player, dir);
+					Global.infoLog(Tags.INPUT, "Marking player(s) as moving to: " + dir);
+				currentlyMoving.setMoving(dir);
 				handleDirection(dir);
 				return true;
 			}
