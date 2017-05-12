@@ -54,6 +54,9 @@ public class EnglishClassesDescriptions implements IClassesDescriptions {
 		case UNDEAD_COMMANDER:
 			result = "Undead Commander";
 			break;
+		case MAGE_WANNABE:
+			result = "Mage Wannabe";
+			break;
 		case OPTIMIST:
 			result = "Optimist";
 			break;
@@ -121,6 +124,12 @@ public class EnglishClassesDescriptions implements IClassesDescriptions {
 			result.append("are well protected melee fighters. They use their sword's special attack (", null);
 			result.append("Alt", HelpSkeleton.MODIFIER_COLOR);
 			result.append(" + move) to kill enemies from a distance.", null);
+			break;
+		case MAGE_WANNABE:
+			result.append(
+					"started mage school, but ultimately dropped out to discover the outside world on their own.");
+			result.append(
+					" They only know their basics, but took a little something from the school's storage areas on the way out…");
 			break;
 		case UNDEAD_COMMANDER:
 			result.append("excel at raising a large undead army at their service.", null);

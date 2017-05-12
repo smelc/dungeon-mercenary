@@ -68,6 +68,7 @@ import com.hgames.core.dm.messages.MessagesSkeleton;
 import com.hgames.core.dm.monster.DragonColor;
 import com.hgames.core.dm.monster.MKind;
 import com.hgames.core.dm.ui.ToggableMenu;
+import com.hgames.lib.color.Colors;
 import com.hgames.lib.color.IColor;
 
 import squidpony.panel.IColoredString;
@@ -3140,7 +3141,7 @@ public class EnglishMessages extends MessagesSkeleton {
 			buf.appendInt(Math.abs(level), null);
 			buf.append(' ');
 		}
-		buf.append(kind, colorSpell ? sk.getIColor() : null);
+		buf.append(kind, colorSpell ? (sk == null ? Colors.WHITE : sk.getIColor()) : null);
 		buf.append(" spell");
 		return buf;
 	}

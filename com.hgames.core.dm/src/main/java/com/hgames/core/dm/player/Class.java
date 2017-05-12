@@ -19,7 +19,7 @@ import com.hgames.core.dm.item.weapon.Weapon;
 import com.hgames.core.dm.item.weapon.Weapons;
 
 public enum Class {
-	ASSASSIN, BARBARIAN, CONJUROR_OF_CHEAP_TRICKS, OPTIMIST, ELEMENTS_CONJUROR, FILTH_ASSASSIN, FILTH_MAGE, KNIGHT, UNDEAD_COMMANDER, NECROMANCER, PALADIN, PRIEST, SLAYER, SOUTHERN_KNIGHT, TOURIST;
+	ASSASSIN, BARBARIAN, CONJUROR_OF_CHEAP_TRICKS, OPTIMIST, ELEMENTS_CONJUROR, FILTH_ASSASSIN, FILTH_MAGE, KNIGHT, MAGE_WANNABE, UNDEAD_COMMANDER, NECROMANCER, PALADIN, PRIEST, SLAYER, SOUTHERN_KNIGHT, TOURIST;
 
 	private static final int FILTH_POISON_LEVEL = 4;
 
@@ -66,6 +66,13 @@ public enum Class {
 			TOURIST.addItems(acc);
 			/* Because spells start at +1 */
 			acc.add(new SpellImpl(FILTH_POISON_LEVEL - 1, SpellKind.POISON, false));
+			return;
+		case MAGE_WANNABE:
+			TOURIST.addItems(acc);
+			acc.add(SpellImpl.newSpellForItemPlacement(SpellKind.SLOWNESS));
+			acc.add(SpellImpl.newSpellForItemPlacement(null));
+			acc.add(SpellImpl.newSpellForItemPlacement(null));
+			acc.add(SpellImpl.newSpellForItemPlacement(null));
 			return;
 		case KNIGHT:
 			acc.add(Weapons.SWORD.deepClone());
