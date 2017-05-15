@@ -68,7 +68,9 @@ public class TreasureChoiceRoomCreator extends AbstractSpecialRoomCreator {
 	}
 
 	@Override
-	protected SpecialRoomCreatorResult create(SpecialRoomCreatorInput input, Zone candidate) {
+	protected /* @Nullable */ SpecialRoomCreatorResult create(SpecialRoomCreatorInput input, Zone candidate) {
+		if (!input.isWallDoorEncircled(candidate))
+			return null;
 		final RNG stable = input.getStableRNG();
 		final Level<?> level = input.getLevel();
 		final LightLevelPlacement placement = input.getPlacement();
@@ -144,7 +146,8 @@ public class TreasureChoiceRoomCreator extends AbstractSpecialRoomCreator {
 		for (int i = 0; i < sz; i++) {
 			final Coord c = shuffle.get(i);
 			assert !buffer.contains(c);
-			if (placement.placeItem(c, null, true) && !hasAdjacent(buffer, c) && !cardinalToDoor(level, c)) {
+			if (placement.placeItem(c, null, true) && !hasAdjacent(buffer, c) && !cardinalToDoor(level, c)
+					&& 3 <= zoneAdjacency(level, c, candidate)) {
 				buffer.add(c);
 				if (buffer.size() == howManyItems)
 					/* Success */
@@ -215,6 +218,36 @@ public class TreasureChoiceRoomCreator extends AbstractSpecialRoomCreator {
 			}
 			throw Utils.newUnmatchedMapCellKind(mc);
 		}
+	}
+
+	/**
+	 * @param c
+	 * @param candidate
+	 * @return The number of floor neighbors of {@code c} that are in
+	 *         {@code candidate} + the number of chasm neighbors (where being in
+	 *         {@code candidate} doesn't matter).
+	 */
+	private static int zoneAdjacency(Level<?> level, Coord c, Zone candidate) {
+		int result = 0;
+		for (Direction dir : Direction.OUTWARDS) {
+			final Coord d = c.translate(dir);
+			final IMapCell mc = level.getMapCellAt(d);
+			if (mc == null)
+				continue;
+			switch (mc.getMapCellKind()) {
+			case FLOOR:
+				if (!candidate.contains(d))
+					continue;
+				//$FALL-THROUGH$
+			case CHASM:
+				result++;
+				continue;
+			case WALL:
+				continue;
+			}
+			throw Utils.newUnmatchedMapCellKind(mc);
+		}
+		return result;
 	}
 
 	private static boolean cardinalToDoor(Level<?> level, Coord c) {

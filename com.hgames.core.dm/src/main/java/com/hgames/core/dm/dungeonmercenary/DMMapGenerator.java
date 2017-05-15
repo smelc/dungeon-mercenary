@@ -62,7 +62,7 @@ public class DMMapGenerator implements MapGenerator {
 	protected static final PriorityCell<Pair<Coord, Coord>> PCELL2 = PriorityCell.createEmpty();
 	private static final Boolean SHOW_CORRIDORS = Boolean.FALSE;
 
-	private static int seed = 512;
+	private static int seed = 513;
 
 	public DMMapGenerator(RNG stable) {
 		// Funky seeds for bridges: 134, 136, 150 (fix this last one)
