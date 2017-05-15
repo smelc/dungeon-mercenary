@@ -178,14 +178,7 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 		case HEALTH:
 			return solveHealth();
 		case SLOWNESS:
-			final IColor c = SpellKind.SLOWNESS.getIColor();
-			final IColor opaquec = ImmutableIColor.setAlpha(c, 255);
-			final IAnimate affected = genericSolveOffensiveBeamSpell(c, EffectKind.SLOWNESS, true);
-			if (affected == null)
-				return false;
-			if (affected.isPlayer())
-				addInfo(global.messages.youFeelThatYourEntiredBodyBecomeSlowerAsAPurpleHaze(), opaquec);
-			return true;
+			return solveSlowness();
 		case TELEPORTATION:
 			return attacker.isPlayer() ? solvePlayerTeleportation() : solveMonsterTeleportation();
 		case FORCE:
@@ -886,6 +879,20 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 
 	private void addTeleportationAnimation(Coord c) {
 		addAnimation(new IAnimation.Tint(level, -1, c, SpellKind.TELEPORTATION.getIColor(), false));
+	}
+
+	protected boolean solveSlowness() {
+		final IColor c = SpellKind.SLOWNESS.getIColor();
+		final IColor opaquec = ImmutableIColor.setAlpha(c, 255);
+		final IAnimate affected = genericSolveOffensiveBeamSpell(c, EffectKind.SLOWNESS, true);
+		if (affected == null)
+			return false;
+		final Level<?> level = affected.getLevel();
+		final boolean visible = affected.isPlayer()
+				|| (level != null && Boolean.TRUE.equals(level.visibleByPlayersFOV(affected.toCoord())));
+		if (visible)
+			addInfo(global.messages.theFooIsSlowedDownAsAPurpleHaze(affected), opaquec);
+		return true;
 	}
 
 	/** @return Whether the spell was cast. */

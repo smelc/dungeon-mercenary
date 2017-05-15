@@ -638,6 +638,8 @@ public interface IMessages extends com.hgames.rhogue.messages.IMessages {
 	 */
 	public String theFooLooksHealthier(IAnimate animate, boolean much, boolean woundsClose);
 
+	public String theFooIsSlowedDownAsAPurpleHaze(IAnimate affected);
+
 	public String afraidOfYourSwingTheFooMustBackAway(IAnimate pushed);
 
 	public String theFooSeemsToHaveForgottenSomething(IAnimate animate);
@@ -795,8 +797,6 @@ public interface IMessages extends com.hgames.rhogue.messages.IMessages {
 	public String youFeelThatSomethingIsMovingUnderground();
 
 	public String youFeelThatYourWeaponAbsorbsYourVitalEnergy(WeaponKind wk);
-
-	public String youFeelThatYourEntiredBodyBecomeSlowerAsAPurpleHaze();
 
 	public String yourFooMergesWithYourBody(ItemWithRunics iwr);
 

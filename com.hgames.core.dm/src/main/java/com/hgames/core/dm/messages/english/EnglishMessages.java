@@ -2223,6 +2223,22 @@ public class EnglishMessages extends MessagesSkeleton {
 	}
 
 	@Override
+	public String theFooIsSlowedDownAsAPurpleHaze(IAnimate affected) {
+		if (affected.isPlayer())
+			return "You feel that your entire body becomes slower as a purple haze coalesces around you.";
+		else {
+			final StringBuilder result = new StringBuilder();
+			result.append("The ");
+			final MKind mkind = affected.getMonsterKind();
+			result.append(presentMonsterKind(mkind));
+			result.append(" gets slowed down as a purple haze coalesces around ");
+			result.append(toComplementPronoun(getGender(mkind)));
+			result.append(".");
+			return result.toString();
+		}
+	}
+
+	@Override
 	public String afraidOfYourSwingTheFooMustBackAway(IAnimate pushed) {
 		final StringBuilder result = new StringBuilder();
 		result.append("To avoid your fierce attack, ");
@@ -2967,11 +2983,6 @@ public class EnglishMessages extends MessagesSkeleton {
 	@Override
 	public String youFeelThatYourWeaponAbsorbsYourVitalEnergy(WeaponKind wk) {
 		return "You feel that your " + en_presentWeaponKind(wk) + " absorbs your vital energy.";
-	}
-
-	@Override
-	public String youFeelThatYourEntiredBodyBecomeSlowerAsAPurpleHaze() {
-		return "You feel that your entire body becomes slower as a purple haze coalesces around you.";
 	}
 
 	@Override
