@@ -62,15 +62,15 @@ public class DMMapGenerator implements MapGenerator {
 	protected static final PriorityCell<Pair<Coord, Coord>> PCELL2 = PriorityCell.createEmpty();
 	private static final Boolean SHOW_CORRIDORS = Boolean.FALSE;
 
-	private static int seed = 513;
+	// private static int seed = 513;
 
 	public DMMapGenerator(RNG stable) {
 		// Funky seeds for bridges: 134, 136, 150 (fix this last one)
-		// TODO Correct problem with seed 132 (deep water makes
+		// TODO Correct problem with seed 132 and 513 (deep water makes
 		// part of the dungeon unreachable)
-		// FIXME Correct connectivity of seed 512 at depth 1
+		// FIXME Correct connectivity of seed 512 and 513 at depth 1
 		// See seed 258 for useless chasm-neighbor door
-		this.stable = new RNG(seed++);
+		this.stable = stable; // new RNG(seed++);
 	}
 
 	@Override
@@ -163,6 +163,9 @@ public class DMMapGenerator implements MapGenerator {
 						"Generated " + (arch ? "arch" : "upward stair") + " at " + stairUp);
 			stairDown = generateStair(result, stable, validWallsForStairs, true);
 			assert stairDown != null;
+			if (stairDown.equals(stairUp))
+				throw new UnbuildableLevel("Placed stair down and stair up at the same position: " + stairDown
+						+ ". This is invalid.");
 			if (Global.DEBUG)
 				Global.infoLog(SquidTags.GENERATION, "Generated "
 						+ (depth == Level.MAX_DEPTH ? "escape" : "downward stair") + " at " + stairDown);

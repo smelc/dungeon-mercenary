@@ -339,8 +339,8 @@ public class GameInputProcessor implements InputProcessor {
 	}
 
 	private boolean tryEnterCommandMode(char typed) {
-		if (!Global.DEBUG)
-			return false;
+		// if (!Global.DEBUG)
+		// return false;
 		if (game.extras.isInCommandMode())
 			return false;
 		if (!ki.isCommand(typed))

@@ -178,6 +178,7 @@ public final class SpellCastingSolver<U> extends ThrowableItemSolver<U, Spell> {
 		case PARALYSIS:
 		case POISON:
 		case QUIETUS:
+		case SLOWNESS:
 		case UNDEAD_SLAYING:
 		case VAMPIRISM:
 			return true;
@@ -186,7 +187,6 @@ public final class SpellCastingSolver<U> extends ThrowableItemSolver<U, Spell> {
 		case HEALTH:
 		case PROTECTION:
 		case RAISE_SKELETON:
-		case SLOWNESS:
 		case TELEPORTATION:
 			return false;
 		}
