@@ -444,6 +444,15 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 				 * push more things anyway.
 				 */
 			}
+			if (!effect && player) {
+				/*
+				 * Nothing is done. Let's put an animation to show that spell
+				 * was cast.
+				 */
+				addTintOrBeamAnimation(attacker.toCoord(), RunicKind.FORCE.getColor(), targetCoord);
+				/* So that the spell is considered cast */
+				effect |= true;
+			}
 			return effect;
 		}
 	}
@@ -471,9 +480,9 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 				case BARREL:
 				case ITEM:
 					final ForceSolver<T> fsolver = buildForceSolver(100, c);
-					fsolver.solveOnNonPlayer();
+					final boolean effect = fsolver.solveOnNonPlayer();
 					fsolver.pourInto(this);
-					return true;
+					return effect;
 				case DOOR:
 				case ON_FIRE:
 				case TRAP:

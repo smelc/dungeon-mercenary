@@ -81,40 +81,49 @@ public abstract class ForceSolver<T> extends IAttackSolver.Skeleton<T, IAnimate>
 	/**
 	 * You should call that if applying this solver on something that isn't a
 	 * player
+	 * 
+	 * @return Whether there was an effect.
 	 */
-	public void solveOnNonPlayer() {
-		solve0(false);
+	public boolean solveOnNonPlayer() {
+		return solve0(false);
 	}
 
-	private void solve0(boolean printWarning) {
+	/**
+	 * @param printWarning
+	 * @return Whether there was an effect.
+	 */
+	private boolean solve0(boolean printWarning) {
 		if (printWarning)
 			Global.errLog(Tags.GAME, "Don't call " + getClass().getSimpleName()
 					+ "::solve, call fsolve instead. But I'll recover for you.");
 		try {
-			fsolve();
+			return fsolve();
 		} catch (PlayerChangeLevelException e) {
-
 			Global.errLog(Tags.GAME, "Ignoring " + e + ". Let's pray for the best.");
 			e.printStackTrace();
-			return;
+			return true;
 		}
 	}
 
-	/** Safe API */
-	public void fsolve() throws PlayerChangeLevelException {
+	/**
+	 * Safe API
+	 * 
+	 * @return Whether there was an effect.
+	 */
+	public boolean fsolve() throws PlayerChangeLevelException {
 		if (forceLevel == 0)
-			return;
+			return false;
 
 		final Coord c = attacked;
 		if (!level.grid.isInGrid(attacked))
-			return;
+			return false;
 
 		final IMapCell cell = level.grid.getCellAt(c);
 		final Affected affected = getAffected(cell);
 
 		if (affected == null)
 			/* Nothing to do */
-			return;
+			return false;
 
 		IAnimate dealer = null;
 		switch (affected.getKind()) {
@@ -123,7 +132,7 @@ public abstract class ForceSolver<T> extends IAttackSolver.Skeleton<T, IAnimate>
 			final IAnimate hitAnimate = (IAnimate) affected.get();
 			if (hitAnimate.isDead() || hitAnimate.getRace().isImmuneTo(RunicKind.FORCE))
 				/* Nothing to do */
-				return;
+				return false;
 			dealer = attack ? attacker : hitAnimate;
 			break;
 		case BARREL:
@@ -135,7 +144,7 @@ public abstract class ForceSolver<T> extends IAttackSolver.Skeleton<T, IAnimate>
 		if (dealer == null) {
 			assert false;
 			Global.errLog(Tags.GAME, "Seeing a null dealer in ForceSolver.");
-			return;
+			return false;
 		}
 
 		final RNG detail = global.detailRNG;
@@ -144,7 +153,7 @@ public abstract class ForceSolver<T> extends IAttackSolver.Skeleton<T, IAnimate>
 
 		if (probability < 100 && probability < detail.nextInt(101))
 			/* Doesn't trigger */
-			return;
+			return false;
 
 		final Level<?> lvl = dealer.getLevel();
 		final IMapCell[][] map = lvl.grid.map;
@@ -202,21 +211,21 @@ public abstract class ForceSolver<T> extends IAttackSolver.Skeleton<T, IAnimate>
 
 		/* Force triggers! */
 		final IColor forceIColor = IRunic.RunicKind.FORCE.getColor();
-		addAnimation(new IAnimation.Beam(lvl, 0f, hcoord, cur, false, forceIColor, false));
+		addAnimation(new IAnimation.Beam(lvl, -1f, hcoord, cur, false, forceIColor, false));
 
 		switch (affected.getKind()) {
 		case ANIMATE:
 			if (0 < effectiveFlyingDistance)
 				solveAnimateFlight(effectiveFlyingDistance, dealer, (IAnimate) affected.get(), blocker, cur);
-			return;
+			return true;
 		case ITEM:
 			if (0 == effectiveFlyingDistance)
-				return;
+				return false;
 			//$FALL-THROUGH$
 		case BARREL:
 			solveBarrelOrItemFlight(hcoord, effectiveFlyingDistance, dealer, affected, blocker, cur,
 					hitDirection);
-			return;
+			return true;
 		}
 		throw Utils.newUnmatchedISE(affected.getKind());
 	}
@@ -430,10 +439,11 @@ public abstract class ForceSolver<T> extends IAttackSolver.Skeleton<T, IAnimate>
 					}
 					return;
 				}
-				assert false;
 				finally_ = finally_.translate(flyingDirection.opposite());
 			}
-			Global.errLog(Tags.GAME, "Could not force-pushed barrel/item from " + src);
+			if (Global.DEBUG)
+				Global.infoLog(Tags.GAME, "Could not force-pushed barrel/item from " + src
+						+ ". Can happen if barrel/item is blocked.");
 			break;
 		case WALL:
 			Global.errLog(Tags.GAME, "Invalid destination of force-pushed barrel/item: wall at " + dest);
