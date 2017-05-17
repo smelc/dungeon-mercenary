@@ -31,14 +31,12 @@ echo "#!/bin/sh" > $GAMEJOLT_ZIP_BUILD_DIR/launch.sh
 echo "" >> $GAMEJOLT_ZIP_BUILD_DIR/launch.sh
 # We forward arguments, to interface with GameJolt's API
 echo "java -jar dm-$VERSION.jar \$@" >> $GAMEJOLT_ZIP_BUILD_DIR/launch.sh
-# Generate Windows launcher (useful for Windows 32)
-echo "java -jar dm-$VERSION.jar" > $GAMEJOLT_ZIP_BUILD_DIR/launch.bat
 
-MAC_LINUX_WIN32_BUILD="dm-$VERSION-mac-linux-win32.zip"
+declare -r MAC_LINUX_WIN32_BUILD="dm-$VERSION-mac-linux.zip"
 
-run pushd $GAMEJOLT_ZIP_BUILD_DIR
+run cd $GAMEJOLT_ZIP_BUILD_DIR
 run zip -r $MAC_LINUX_WIN32_BUILD . > /dev/null
-run popd
+run cd -
 
 run mv $GAMEJOLT_ZIP_BUILD_DIR/$MAC_LINUX_WIN32_BUILD $GAMEJOLT_BUILD_DIR/.
 echo "Generated $GAMEJOLT_BUILD_DIR/$MAC_LINUX_WIN32_BUILD"
