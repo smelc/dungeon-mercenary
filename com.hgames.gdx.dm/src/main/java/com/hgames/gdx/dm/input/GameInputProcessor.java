@@ -124,6 +124,9 @@ public class GameInputProcessor implements InputProcessor {
 				return true;
 
 			if (!someMenu) {
+				if (handleSpellShortcut(keycode))
+					return true;
+
 				final PathChoosingMode tw = game.getThrowMode();
 
 				if (tw != null && Keys.ENTER == keycode) {
@@ -189,11 +192,6 @@ public class GameInputProcessor implements InputProcessor {
 		}
 		if (!someMenu && !lost && handleAlternativeKeyTypedDirection(character))
 			return true;
-
-		if (!someMenu && !lost && Character.isDigit(character)) {
-			if (handleSpellShortcut(character))
-				return true;
-		}
 
 		final Boolean offset = ki.isOffset(character);
 		if (offset != null) {
@@ -339,8 +337,8 @@ public class GameInputProcessor implements InputProcessor {
 	}
 
 	private boolean tryEnterCommandMode(char typed) {
-		// if (!Global.DEBUG)
-		// return false;
+		if (!Global.DEBUG)
+			return false;
 		if (game.extras.isInCommandMode())
 			return false;
 		if (!ki.isCommand(typed))
@@ -508,11 +506,9 @@ public class GameInputProcessor implements InputProcessor {
 		return stage;
 	}
 
-	private boolean handleSpellShortcut(char character) {
-		if (!Character.isDigit(character))
-			return false;
-		final int nb = getNumericValue(character);
-		if (nb < 0)
+	private boolean handleSpellShortcut(int keycode) {
+		final int nb = getNumericValueOfFfoo(keycode);
+		if (nb < 1)
 			return false;
 		if (game.extras.isInPathChoosingMode())
 			return false;
@@ -687,26 +683,23 @@ public class GameInputProcessor implements InputProcessor {
 		return true;
 	}
 
-	private static int getNumericValue(char character) {
-		// Character#getNumericValue isn't emulated by GWT
-		switch (character) {
-		case '0':
-			return 0;
-		case '1':
+	private static int getNumericValueOfFfoo(int keycode) {
+		switch (keycode) {
+		case Keys.F1:
 			return 1;
-		case '2':
+		case Keys.F2:
 			return 2;
-		case '3':
+		case Keys.F3:
 			return 3;
-		case '4':
+		case Keys.F4:
 			return 4;
-		case '6':
+		case Keys.F6:
 			return 5;
-		case '7':
+		case Keys.F7:
 			return 7;
-		case '8':
+		case Keys.F8:
 			return 8;
-		case '9':
+		case Keys.F9:
 			return 9;
 		default:
 			return -1;

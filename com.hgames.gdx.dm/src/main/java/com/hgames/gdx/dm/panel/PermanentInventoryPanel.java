@@ -111,7 +111,7 @@ public class PermanentInventoryPanel extends Actor {
 	 */
 	private final List<List<ToDraw>> columns;
 
-	/** Spell at index {@code i} should be bound to shortcut i */
+	/** Spell at index {@code i} should be bound to shortcut <b>i+1</b> */
 	private /* @Nullable */ Spell[] spellBindings;
 
 	private final /* Nullable */ Color equippedColor;
@@ -223,11 +223,16 @@ public class PermanentInventoryPanel extends Actor {
 		return null;
 	}
 
+	/**
+	 * @param i
+	 *            An index in [1, 9].
+	 * @return The spell bound, or null if none.
+	 */
 	public /* @Nullable */ Spell getSpellBoundBy(int i) {
-		if (i < 0 || spellBindings == null || spellBindings.length <= i)
+		if (i < 1 || spellBindings == null || spellBindings.length < i)
 			return null;
 		else
-			return spellBindings[i];
+			return spellBindings[i - 1];
 	}
 
 	public int getSpellBinding(Spell spell) {
@@ -236,7 +241,7 @@ public class PermanentInventoryPanel extends Actor {
 		else {
 			for (int i = 0; i < spellBindings.length; i++) {
 				if (spellBindings[i] == spell)
-					return i;
+					return i + 1;
 			}
 			return -1;
 		}
@@ -416,15 +421,19 @@ public class PermanentInventoryPanel extends Actor {
 			buf = IColoredString.Impl.create();
 		else
 			buf.clear();
+		/* F1...F9 bindings or not. Starts at F1, hence the + 1 below. */
+		final boolean isKeyboardAvail = game.getPlatformHandler().getPlatform().isKeyboardAvailable();
+		final String spellIdxString = String.valueOf(spellIdx + 1);
 		if (spell.isReady()) {
 			color = hcc.getWhite();
 			/* Show shortcut */
-			buf.append(String.valueOf(spellIdx), hcc.getShortcutColor());
-			buf.append(" " + name, null);
+			if (isKeyboardAvail) {
+				buf.append("F" + spellIdxString, hcc.getShortcutColor());
+				buf.append(" ", null);
+			}
+			buf.append(name, null);
 		} else {
-			/* Show cooldown time */
-			final String spellIdxString = String.valueOf(spellIdx);
-			final String toShow = spellIdxString + " " + name;
+			final String toShow = isKeyboardAvail ? ("F" + spellIdxString + " " + name) : name;
 			appendCooldowningSpell(hcc, buf, spell, toShow);
 			color = hcc.getDisabledButtonColor();
 		}
@@ -441,6 +450,12 @@ public class PermanentInventoryPanel extends Actor {
 		}
 	}
 
+	/**
+	 * @param i
+	 *            x if spell must be bound by x + 1 (recall that bindings start
+	 *            at 1).
+	 * @param spell
+	 */
 	private void setSpellBinding(int i, Spell spell) {
 		final int reqLen = i + 1;
 		if (spellBindings == null)

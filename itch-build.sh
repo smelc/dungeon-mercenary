@@ -7,7 +7,7 @@ do
 	if [[ "$arg" == "--butler" ]]
 	then
 		BUTLER="true"
-		echo "Recognizing --butler argumen"
+		echo "Recognizing --butler argument"
 	else
 		echo "Unrecognized argument to itch-build.sh: $arg"
 	fi
@@ -36,9 +36,9 @@ then
 	run mkdir $ITCH_BUILD_DIR/jar
 	run cp www/dm-$VERSION.jar $JAR_DIR/.
 else
-	run pushd $ITCH_BUILD_DIR/dm
+	run cd $ITCH_BUILD_DIR/dm
 	run zip -r dm.zip . > /dev/null
-	run popd
+	run cd -
 	run mv $ITCH_BUILD_DIR/dm/dm.zip $ITCH_BUILD_DIR
 	echo "Generated $ITCH_BUILD_DIR/dm.zip"
 	# $ITCH_BUILD_DIR/dm.zip contains the game
