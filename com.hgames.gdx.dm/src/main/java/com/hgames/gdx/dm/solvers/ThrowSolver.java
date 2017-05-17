@@ -61,12 +61,12 @@ abstract class ThrowSolver<U> {
 				 */
 				game.playUntilPlayerTurn(thrower);
 				/* When we leave, it's the player's turn, as expected */
-				game.locked = false;
+				game.getInputService().considerInput();
 			}
 		};
 		animation.setPost(r);
 		game.getAnimationsPerformer().enqueueAnimation(animation);
-		gdxGame.locked |= true;
+		gdxGame.getInputService().ignoreInput();
 	}
 
 	protected abstract IEvent buildEvent(Level<?> level);

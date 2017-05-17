@@ -113,12 +113,12 @@ final class TreasureChoiceRoomStepEffect implements IEventHandler {
 			ap.enqueueAnimation(tint);
 		}
 		if (0 < howMany) {
-			game.setInputLocking(true);
+			game.getInputService().ignoreInput();
 			final IAnimation animation = new IAnimation.Nop(level, -1);
 			animation.setPost(new MustRunnable() {
 				@Override
 				protected void run0() {
-					game.setInputLocking(false);
+					game.getInputService().considerInput();
 				}
 			});
 			ap.enqueueAnimation(animation);

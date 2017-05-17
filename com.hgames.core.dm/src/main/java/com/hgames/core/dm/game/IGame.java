@@ -7,9 +7,9 @@ import java.util.Map;
 import com.hgames.core.dm.Global;
 import com.hgames.core.dm.IGameMenusManager;
 import com.hgames.core.dm.KeysInterpretation;
+import com.hgames.core.dm.PathChoosingMode;
 import com.hgames.core.dm.PathChoosingSolver;
 import com.hgames.core.dm.SizeManager;
-import com.hgames.core.dm.PathChoosingMode;
 import com.hgames.core.dm.TryMoveResult;
 import com.hgames.core.dm.Utils;
 import com.hgames.core.dm.achievements.AchievementsAndHighScoresCenter;
@@ -74,6 +74,9 @@ public interface IGame<T> extends com.hgames.rhogue.game.IGame<Level<T>, IAnimat
 	public List<IAnimate> getPlayers(boolean liveOnly);
 
 	public Scheduler getScheduler();
+
+	@Override
+	public InputService getInputService();
 
 	public SizeManager getSizeManager();
 
@@ -198,8 +201,6 @@ public interface IGame<T> extends com.hgames.rhogue.game.IGame<Level<T>, IAnimat
 
 	public boolean isKeyboardAvailable();
 
-	public void setInputLocking(boolean val);
-
 	/**
 	 * @author smelC
 	 */
@@ -220,7 +221,7 @@ public interface IGame<T> extends com.hgames.rhogue.game.IGame<Level<T>, IAnimat
 		/** Values in this map can be dead */
 		protected final Map<IAnimate, KillList> killLists = new HashMap<>();
 
-		public boolean locked = false;
+		protected final transient InputService inputService;
 
 		/**
 		 * The level to show, instead of the player's level when non-null. Used
@@ -228,7 +229,7 @@ public interface IGame<T> extends com.hgames.rhogue.game.IGame<Level<T>, IAnimat
 		 */
 		protected Level<?> overriding;
 
-		private final IPlayerService<IAnimate> playerService;
+		private final transient IPlayerService<IAnimate> playerService;
 
 		public SkeletalGame(Scheduler scheduler, /* @Nullable */ Map<IAnimate, KillList> saved) {
 			this.scheduler = scheduler;
@@ -237,6 +238,7 @@ public interface IGame<T> extends com.hgames.rhogue.game.IGame<Level<T>, IAnimat
 				killLists.putAll(saved);
 
 			this.playerService = new PlayerService(this);
+			this.inputService = new InputService();
 		}
 
 		@Override
@@ -296,13 +298,13 @@ public interface IGame<T> extends com.hgames.rhogue.game.IGame<Level<T>, IAnimat
 			return playerService;
 		}
 
-		public/* @Nullable */KillList getKillList() {
-			return killLists.isEmpty() ? null : killLists.values().iterator().next();
+		@Override
+		public InputService getInputService() {
+			return inputService;
 		}
 
-		@Override
-		public final void setInputLocking(boolean val) {
-			locked = val;
+		public/* @Nullable */KillList getKillList() {
+			return killLists.isEmpty() ? null : killLists.values().iterator().next();
 		}
 	}
 }

@@ -142,7 +142,7 @@ final class ClosingRoomTrapStepEffect implements IEventHandler {
 					tint = Colors.WHITE;
 				else
 					tint = hcc.unsafeToIColor(ilc.getWalls(Layer.FG).get(0));
-				game.setInputLocking(true); // Matched by (A)
+				game.getInputService().ignoreInput(); // Matched by (A)
 				for (final Coord affectedDoor : affectedDoors) {
 					final IAnimation anim = new IAnimation.Tint(level, -1, affectedDoor, tint, false);
 					// We could do a single animation for putting the maps and
@@ -180,7 +180,7 @@ final class ClosingRoomTrapStepEffect implements IEventHandler {
 								level.destroy(game.getDetailRNG(), DestroyKind.DOOR, x, y);
 								level.set(x, y, new VanillaWall(0));
 								game.putMapsForPlayers(true);
-								game.setInputLocking(false); // (A)
+								game.getInputService().considerInput(); // (A)
 								return;
 							}
 						}

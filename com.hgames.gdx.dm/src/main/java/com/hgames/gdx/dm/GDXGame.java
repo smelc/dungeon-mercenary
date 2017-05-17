@@ -229,7 +229,7 @@ public final class GDXGame extends Game<Color> {
 	 *            The time in seconds since the last render.
 	 */
 	public void render(float delta) {
-		if (!locked)
+		if (!getInputService().isInputIgnored())
 			gameInputProcessor.handleContinuousMove(delta);
 
 		Gdx.gl.glClearColor(0, 0, 0, 1);
@@ -548,7 +548,7 @@ public final class GDXGame extends Game<Color> {
 		stage.addActor(actor);
 
 		Global.infoLog(Tags.ANIMATIONS, "Locking input for screen-wide fading animation");
-		locked |= true;
+		getInputService().orInputIgnoring(true);
 
 		final float duration = 1f;
 		final AlphaAction fadein = Actions.fadeIn(duration);
@@ -576,7 +576,7 @@ public final class GDXGame extends Game<Color> {
 					stage.getActors().removeValue(actor, true);
 				}
 				Global.infoLog(Tags.ANIMATIONS, "Unlocking input for screen-wide fading animation");
-				locked = false;
+				getInputService().considerInput();
 			}
 		});
 		/* Action that will remove this action from the acting list */
@@ -660,7 +660,7 @@ public final class GDXGame extends Game<Color> {
 		/* Remove 'throw' mode if any */
 		extras.turnPathChoosingModeOFF();
 		/* In case during a nasty animation */
-		locked = false;
+		getInputService().considerInput();
 
 		animationsPerformer.flushMustRunnable();
 
@@ -1154,7 +1154,7 @@ public final class GDXGame extends Game<Color> {
 				destIsMapViewPortDependent ? moveTo : null);
 		final Action[] sequence = new Action[3 + (0 < delay ? 1 : 0) + (post == null ? 0 : 1)];
 		int i = 0;
-		locked |= true;
+		getInputService().ignoreInput();
 		if (0 < delay)
 			sequence[i++] = Actions.delay(delay);
 		sequence[i++] = moveTo;
@@ -1166,7 +1166,7 @@ public final class GDXGame extends Game<Color> {
 				spTarget.removeActor(a);
 				/* So that the actor disappears */
 				requestRendering();
-				locked = false;
+				getInputService().considerInput();
 			}
 		};
 		animationsPerformer.addMustRun(mr);

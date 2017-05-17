@@ -69,7 +69,7 @@ public class GameInputProcessor implements InputProcessor {
 
 	@Override
 	public boolean keyDown(int keycode) {
-		if (locked())
+		if (isLocked())
 			return false;
 
 		final boolean isPlayerTurn = game.getPlayerService().isPlayerTurn();
@@ -102,7 +102,7 @@ public class GameInputProcessor implements InputProcessor {
 
 	@Override
 	public boolean keyUp(int keycode) {
-		if (locked())
+		if (isLocked())
 			return false;
 
 		currentlyMoving.setNotMoving();
@@ -161,7 +161,7 @@ public class GameInputProcessor implements InputProcessor {
 
 	@Override
 	public boolean keyTyped(char character) {
-		if (locked())
+		if (isLocked())
 			return false;
 
 		final boolean lost = game.extras.isLost();
@@ -408,7 +408,7 @@ public class GameInputProcessor implements InputProcessor {
 
 	@Override
 	public boolean touchDown(int screenX, int screenY, int pointer, int button) {
-		if (locked())
+		if (isLocked())
 			return false;
 
 		final Stage stage = getStage();
@@ -426,7 +426,7 @@ public class GameInputProcessor implements InputProcessor {
 
 	@Override
 	public boolean touchUp(int screenX, int screenY, int pointer, int button) {
-		if (locked())
+		if (isLocked())
 			return false;
 
 		final Stage stage = game.getStage();
@@ -439,7 +439,7 @@ public class GameInputProcessor implements InputProcessor {
 
 	@Override
 	public boolean touchDragged(int screenX, int screenY, int pointer) {
-		if (locked())
+		if (isLocked())
 			return false;
 
 		if (!game.getPlayerService().isPlayerTurn() && !game.extras.isLost()) {
@@ -452,7 +452,7 @@ public class GameInputProcessor implements InputProcessor {
 
 	@Override
 	public boolean mouseMoved(int screenX, int screenY) {
-		if (locked())
+		if (isLocked())
 			return false;
 
 		final Stage stage = getStage();
@@ -465,7 +465,7 @@ public class GameInputProcessor implements InputProcessor {
 
 	@Override
 	public boolean scrolled(int amount) {
-		if (locked())
+		if (isLocked())
 			return false;
 
 		if (!game.getPlayerService().isPlayerTurn()) {
@@ -582,8 +582,8 @@ public class GameInputProcessor implements InputProcessor {
 				true);
 	}
 
-	private boolean locked() {
-		if (game.locked) {
+	private boolean isLocked() {
+		if (game.getInputService().isInputIgnored()) {
 			if (Global.DEBUG)
 				Global.infoLog(Tags.INPUT, "Ignoring input while game is locked");
 			return true;

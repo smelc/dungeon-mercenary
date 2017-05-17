@@ -19,7 +19,7 @@ public final class SetInputLockingAnimation extends IAnimation.Nop {
 
 				@Override
 				public void run() {
-					game.setInputLocking(true);
+					game.getInputService().ignoreInput();
 					if (putMaps)
 						game.putMapsForPlayers(true);
 				}
@@ -28,7 +28,7 @@ public final class SetInputLockingAnimation extends IAnimation.Nop {
 			r = new MustRunnable() {
 				@Override
 				protected void run0() {
-					game.setInputLocking(false);
+					game.getInputService().considerInput();
 					if (putMaps)
 						game.putMapsForPlayers(true);
 				}
