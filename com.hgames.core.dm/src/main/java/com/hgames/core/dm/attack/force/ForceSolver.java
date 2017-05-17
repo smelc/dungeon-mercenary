@@ -13,16 +13,17 @@ import com.hgames.core.dm.gridelement.IMapCell;
 import com.hgames.core.dm.gridelement.IMapCell.Floor.FloorAttribute;
 import com.hgames.core.dm.item.IRunic;
 import com.hgames.core.dm.item.IRunic.RunicKind;
-import com.hgames.core.dm.item.spell.Spell;
-import com.hgames.core.dm.item.spell.Spell.SpellKind;
-import com.hgames.core.dm.item.weapon.Weapon;
 import com.hgames.core.dm.item.Item;
 import com.hgames.core.dm.item.ItemNCoord;
 import com.hgames.core.dm.item.ItemWithRunics;
+import com.hgames.core.dm.item.spell.Spell;
+import com.hgames.core.dm.item.spell.Spell.SpellKind;
+import com.hgames.core.dm.item.weapon.Weapon;
 import com.hgames.core.dm.level.BarrelKind;
 import com.hgames.core.dm.level.BarrelNCoord;
 import com.hgames.core.dm.level.Level;
 import com.hgames.core.dm.level.LightLevelPlacement;
+import com.hgames.core.dm.level.LightLevelPlacement.PlacementResult;
 import com.hgames.core.dm.level.Movable;
 import com.hgames.core.dm.level.Movable.MovableKind;
 import com.hgames.core.dm.messages.IMessages;
@@ -363,7 +364,8 @@ public abstract class ForceSolver<T> extends IAttackSolver.Skeleton<T, IAnimate>
 	 *            Where {@code flyer} is now.
 	 */
 	private void solveBarrelOrItemFlight(Coord src, int effectiveFlyingDistance, IAnimate dealer,
-			Affected flyer, /* @Nullable */ ForceBlocker blocker, Coord dest, Direction flyingDirection) {
+			Affected flyer, /* @Nullable */ ForceBlocker blocker_, Coord dest, Direction flyingDirection) {
+		ForceBlocker blocker = blocker_;
 		if (!level.grid.isInGrid(dest)) {
 			Global.errLog(Tags.GAME,
 					"Seeing an oob coord in " + getClass().getSimpleName() + "::solveBarrelOrItemFlight");
@@ -407,20 +409,24 @@ public abstract class ForceSolver<T> extends IAttackSolver.Skeleton<T, IAnimate>
 			 * Having a barrel or item on a chasm is impossible: it falls to the
 			 * next Level.
 			 */
-			try {
-				game.moveResolutioner.makeFallToNextLevel(level, toAdd, dest, src);
-			} catch (PlayerChangeLevelException e) {
-				// Because of check on 'flyer.getKind()' above
-				assert false;
-				Global.log(Tags.GAME, "Player should not change level when moving a barrel or item", e);
-			}
+			makeItemOrBarrelFallToNextLevel(toAdd, dest, src);
+			/* Blocker doesn't count in this case */
+			blocker = null;
 			break;
 		case FLOOR:
 			final LightLevelPlacement placement = new LightLevelPlacement(game, level);
 			Coord finally_ = dest;
-			while (!finally_.equals(src)) {
-				final boolean placed = placeBarrelOrItemAt(placement, finally_, toAdd);
-				if (placed) {
+			loop: while (!finally_.equals(src)) {
+				final PlacementResult placed = placeBarrelOrItemAt(placement, finally_, toAdd);
+				switch (placed) {
+				case FALLEN: {
+					makeItemOrBarrelFallToNextLevel(toAdd, finally_, src);
+					/* Blocker doesn't count in this case */
+					assert blocker == null;
+					blocker = null;
+					break loop;
+				}
+				case PLACED:
 					if (Global.DEBUG)
 						Global.infoLog(Tags.GAME, "Moved " + toAdd + " from " + src + " to " + finally_);
 					final boolean rmed = level.extras.removeMovable(game, src, toAdd, false);
@@ -438,12 +444,12 @@ public abstract class ForceSolver<T> extends IAttackSolver.Skeleton<T, IAnimate>
 						}
 					}
 					return;
+				case NOT_PLACED:
+					finally_ = finally_.translate(flyingDirection.opposite());
+					continue;
 				}
-				finally_ = finally_.translate(flyingDirection.opposite());
+				throw Utils.newUnmatchedISE(placed);
 			}
-			if (Global.DEBUG)
-				Global.infoLog(Tags.GAME, "Could not force-pushed barrel/item from " + src
-						+ ". Can happen if barrel/item is blocked.");
 			break;
 		case WALL:
 			Global.errLog(Tags.GAME, "Invalid destination of force-pushed barrel/item: wall at " + dest);
@@ -465,6 +471,28 @@ public abstract class ForceSolver<T> extends IAttackSolver.Skeleton<T, IAnimate>
 		}
 	}
 
+	private boolean makeItemOrBarrelFallToNextLevel(Movable m, Coord dst, Coord toRemoveFrom) {
+		switch (m.getMovableKind()) {
+		case ANIMATE:
+			assert false;
+			return false;
+		case BARREL:
+		case ITEM:
+			try {
+				if (Global.DEBUG)
+					Global.infoLog(Tags.GAME, m + " falls from the level at " + dst);
+				game.moveResolutioner.makeFallToNextLevel(level, m, dst, toRemoveFrom);
+				addInfo(game.getMessages().theWhatFallsIntoTheChasm(m));
+				return true;
+			} catch (PlayerChangeLevelException e) {
+				assert false;
+				Global.log(Tags.GAME, "Player should not change level when moving a barrel or item", e);
+				return false;
+			}
+		}
+		throw Utils.newUnmatchedISE(m.getMovableKind());
+	}
+
 	/**
 	 * @param placement
 	 * @param at
@@ -472,17 +500,17 @@ public abstract class ForceSolver<T> extends IAttackSolver.Skeleton<T, IAnimate>
 	 *            {@code toAdd}).
 	 * @param toAdd
 	 */
-	private boolean placeBarrelOrItemAt(LightLevelPlacement placement, Coord at, Movable toAdd) {
+	private PlacementResult placeBarrelOrItemAt(LightLevelPlacement placement, Coord at, Movable toAdd) {
 		switch (toAdd.getMovableKind()) {
 		case ANIMATE:
 			Global.errLog(Tags.GAME, "Not expecting a " + toAdd.getMovableKind() + " kind here");
-			return false;
+			return PlacementResult.NOT_PLACED;
 		case BARREL:
 			final BarrelNCoord bnc = (BarrelNCoord) toAdd;
-			return placement.placeBarrel(null, at, bnc.bk, false);
+			return placement.placeBarrel(null, at, bnc.bk, true, false);
 		case ITEM:
 			final ItemNCoord inc = (ItemNCoord) toAdd;
-			return placement.placeItem(at, inc.item, false);
+			return placement.placeItem(at, inc.item, true, false);
 		}
 		throw Utils.newUnmatchedISE(toAdd.getMovableKind());
 	}

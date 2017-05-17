@@ -196,6 +196,8 @@ public final class MoveResolutioner<T> {
 				 */
 			}
 			/* else falling from the last level, nothing to add */
+			if (locationToRemoveFrom != null)
+				fallingFrom.extras.removeMovable(game, locationToRemoveFrom, toAdd, false);
 			return;
 		}
 	}
@@ -834,7 +836,7 @@ public final class MoveResolutioner<T> {
 			/* Place items */
 			final int nbplaceds = next.addItems(global.pool, game.stable, detail, ibuf,
 					new PlacementFallbackStrategies.Radius(3), false);
-			final int diff = bbuf.size() - nbplaceds;
+			final int diff = ibuf.size() - nbplaceds;
 			if (0 < diff && Global.DEBUG) {
 				Global.infoLog(SquidTags.GENERATION,
 						"Could not place " + diff + " (previously fallen) item" + (diff == 1 ? "" : "s")

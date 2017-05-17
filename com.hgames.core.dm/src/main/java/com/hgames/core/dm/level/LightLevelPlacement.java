@@ -257,19 +257,19 @@ public class LightLevelPlacement {
 	 * 
 	 * @return Whether the barrel could be placed
 	 */
-	public boolean placeBarrel(/* @Nullable */ Collection<Coord> mandatoryPath, Coord c, BarrelKind bk,
-			boolean dry) {
+	public PlacementResult placeBarrel(/* @Nullable */ Collection<Coord> mandatoryPath, Coord c,
+			BarrelKind bk, boolean allowFalling, boolean dry) {
 		assert bk != null;
 		if (!DungeonUtility.inLevel(level.grid.map, c))
-			return false;
+			return PlacementResult.NOT_PLACED;
 		if (mandatoryPath != null && mandatoryPath.contains(c))
-			return false;
+			return PlacementResult.NOT_PLACED;
 		final IMapCell sge = level.grid.map[c.x][c.y];
 		switch (sge.getMapCellKind()) {
 		case FLOOR:
 			final IMapCell.Floor stack = (IMapCell.Floor) sge;
 			if (stack.getOnFloor() != null)
-				return false;
+				return PlacementResult.NOT_PLACED;
 			assert stack.getWalker() == null;
 			for (FloorAttribute fa : FloorAttribute.values()) {
 				if (stack.hasAttribute(fa)) {
@@ -278,19 +278,36 @@ public class LightLevelPlacement {
 					case DOOR:
 					case ITEM:
 					case ON_FIRE:
-						return false;
+						return PlacementResult.NOT_PLACED;
 					case TRAP:
 						continue;
 					}
 					throw Utils.newUnmatchedISE(fa);
 				}
 			}
-			return placeBarrelAt(stack, c, bk, dry);
+			return placeBarrelAt(stack, c, bk, dry) ? PlacementResult.PLACED : PlacementResult.NOT_PLACED;
 		case CHASM:
+			return allowFalling ? PlacementResult.FALLEN : PlacementResult.NOT_PLACED;
 		case WALL:
-			return false;
+			return PlacementResult.NOT_PLACED;
 		}
 		throw Utils.newUnmatchedISE(sge.getMapCellKind());
+	}
+
+	/** Place a barrel, forbidding it to fall. */
+	public boolean placeBarrel(/* @Nullable */ Collection<Coord> mandatoryPath, Coord c, BarrelKind bk,
+			boolean dry) {
+		final PlacementResult res = placeBarrel(mandatoryPath, c, bk, false, dry);
+		switch (res) {
+		case FALLEN:
+			assert false;
+			return false;
+		case NOT_PLACED:
+			return false;
+		case PLACED:
+			return true;
+		}
+		throw Utils.newUnmatchedISE(res);
 	}
 
 	public int placeBarrels(/* @Nullable */ Collection<Coord> mandatoryPath, Coord center, BarrelKind bk,
@@ -347,29 +364,45 @@ public class LightLevelPlacement {
 	 *            holds).
 	 * @return Whether the item could be placed.
 	 */
-	public boolean placeItem(Coord c, /* @Nullable */ Item item, boolean dry) {
+	public PlacementResult placeItem(Coord c, /* @Nullable */ Item item, boolean allowFalling, boolean dry) {
 		assert item != null || dry;
 		final IMapCell[][] map = level.grid.map;
 		final IMapCell mc = map[c.x][c.y];
 		switch (mc.getMapCellKind()) {
 		case CHASM:
+			return allowFalling ? PlacementResult.FALLEN : PlacementResult.NOT_PLACED;
 		case WALL:
-			return false;
+			return PlacementResult.NOT_PLACED;
 		case FLOOR:
 			final IMapCell.Floor floor = (IMapCell.Floor) mc;
 			if (floor.getOnFloor() != null)
-				return false;
+				return PlacementResult.NOT_PLACED;
 			if (isAcceptableForItemPlacement(floor.getLiquidOrPlant())) {
 				if (!dry) {
 					floor.add(null, item, null);
 					level.grid.update(c.x, c.y);
 					Global.logIfDebug(SquidTags.GENERATION, "Placed a " + item + " at " + c, false);
 				}
-				return true;
+				return PlacementResult.PLACED;
 			} else
-				return false;
+				return PlacementResult.NOT_PLACED;
 		}
 		throw Utils.newUnmatchedMapCellKind(mc);
+	}
+
+	/** Place an item, forbidding it to fall. */
+	public boolean placeItem(Coord c, /* @Nullable */ Item item, boolean dry) {
+		final PlacementResult res = placeItem(c, item, false, dry);
+		switch (res) {
+		case FALLEN:
+			assert false;
+			return false;
+		case NOT_PLACED:
+			return false;
+		case PLACED:
+			return true;
+		}
+		throw Utils.newUnmatchedISE(res);
 	}
 
 	/**
@@ -380,8 +413,17 @@ public class LightLevelPlacement {
 	 */
 	public /* @Nullable */ Coord placeItem(Zone zone, /* @Nullable */ Item item, boolean dry) {
 		for (Coord c : zone) {
-			if (placeItem(c, item, dry))
+			final PlacementResult res = placeItem(c, item, false, dry);
+			switch (res) {
+			case FALLEN:
+				assert false;
+				continue;
+			case NOT_PLACED:
+				continue;
+			case PLACED:
 				return c;
+			}
+			throw Utils.newUnmatchedISE(res);
 		}
 		return null;
 	}
@@ -400,11 +442,19 @@ public class LightLevelPlacement {
 			for (Coord c : zone) {
 				if (consumeds != null && consumeds.contains(c))
 					continue;
-				if (placeItem(c, item, dry)) {
+				final PlacementResult pres = placeItem(c, item, false, dry);
+				switch (pres) {
+				case FALLEN:
+					assert false;
+					continue;
+				case NOT_PLACED:
+					continue;
+				case PLACED:
 					if (consumeds != null)
 						consumeds.add(c);
 					continue nextItem;
 				}
+				throw Utils.newUnmatchedISE(pres);
 			}
 			return false;
 		}
@@ -1231,4 +1281,15 @@ public class LightLevelPlacement {
 		return false;
 	}
 
+	/**
+	 * @author smelC
+	 */
+	public static enum PlacementResult {
+		/** Thing was placed */
+		PLACED,
+		/** Thing was placed on a chasm, i.e. it fell */
+		FALLEN,
+		/** Thing wasn't placed */
+		NOT_PLACED;
+	}
 }

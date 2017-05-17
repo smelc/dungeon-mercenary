@@ -125,8 +125,7 @@ public class TreasureChoiceRoomCreator extends AbstractSpecialRoomCreator {
 			final IMapCell.Floor floor = (IMapCell.Floor) mc;
 			if (floor.hasAttribute(FloorAttribute.BARREL))
 				floor.removeBarrel();
-			final boolean placed = placement.placeItem(c, item, false);
-			return placed;
+			return placement.placeItem(c, item, false);
 		}
 		throw Utils.newUnmatchedMapCellKind(mc);
 	}
