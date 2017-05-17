@@ -53,6 +53,8 @@ public class GameInputProcessor implements InputProcessor {
 	protected final IKeysInterpretation ki;
 	private final CurrentlyMoving currentlyMoving;
 
+	private static final Boolean ALLOW_COMMAND_MODE = Boolean.TRUE;
+
 	/**
 	 * @param game
 	 *            The master game
@@ -273,12 +275,16 @@ public class GameInputProcessor implements InputProcessor {
 			return true;
 		}
 
-		if (ki.isEscape(character) || ki.isBackSpace(character)) {
+		final boolean escape = ki.isEscape(character);
+		final boolean backspace = ki.isBackSpace(character);
+		if (escape || backspace) {
 			if (mm.isSomeMenuOpen()) {
 				mm.closeAnyMenu();
 				game.requestRendering();
 			} else if (game.extras.isInPathChoosingMode()) {
 				game.extras.turnPathChoosingModeOFF();
+			} else if (escape && game.extras.isInCommandMode()) {
+				game.extras.exitCommandMode(false);
 			} else {
 				mm.openResumeSaveQuitMenu(Direction.NONE);
 			}
@@ -337,7 +343,7 @@ public class GameInputProcessor implements InputProcessor {
 	}
 
 	private boolean tryEnterCommandMode(char typed) {
-		if (!Global.DEBUG)
+		if (!ALLOW_COMMAND_MODE)
 			return false;
 		if (game.extras.isInCommandMode())
 			return false;
@@ -348,7 +354,7 @@ public class GameInputProcessor implements InputProcessor {
 	}
 
 	private boolean tryContinueOrCancelCommand(char typed) {
-		if (!Global.DEBUG)
+		if (!ALLOW_COMMAND_MODE)
 			return false;
 		if (!game.extras.isInCommandMode())
 			return false;
@@ -366,8 +372,14 @@ public class GameInputProcessor implements InputProcessor {
 	}
 
 	private boolean tryExitCommandMode(int keycode) {
+		if (!ALLOW_COMMAND_MODE)
+			return false;
 		if (!game.extras.isInCommandMode())
 			return false;
+		if (keycode == Keys.ESCAPE) {
+			game.extras.exitCommandMode(false);
+			return true;
+		}
 		if (keycode == Keys.ENTER) {
 			game.extras.exitCommandMode(true);
 			return true;
