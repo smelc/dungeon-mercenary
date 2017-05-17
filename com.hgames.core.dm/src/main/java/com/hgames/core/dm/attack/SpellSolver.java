@@ -180,7 +180,7 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 		case SLOWNESS:
 			return solveSlowness();
 		case TELEPORTATION:
-			return attacker.isPlayer() ? solvePlayerTeleportation() : solveMonsterTeleportation();
+			return attacker.isPlayer() ? solvePlayerCastedTeleportation() : solveMonsterCastedTeleportation();
 		case FORCE:
 			try {
 				return solveForce();
@@ -758,7 +758,7 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 		return true;
 	}
 
-	protected boolean solveMonsterTeleportation() {
+	protected boolean solveMonsterCastedTeleportation() {
 		final AI ai = attacker.getAI();
 		switch (ai.getState()) {
 		case GUARDING:
@@ -831,7 +831,7 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 		throw Utils.newUnmatchedISE(ai.getState());
 	}
 
-	private boolean solvePlayerTeleportation() {
+	private boolean solvePlayerCastedTeleportation() {
 		if (target == null) {
 			Global.errLog(Tags.GAME,
 					"ISpellSolver.Impl::target should not be null when a player casts teleportation");
@@ -983,6 +983,9 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 		final IColor icolor = SpellKind.TELEPORTATION.getIColor();
 		final boolean disappearanceVisible = game.extras.visibleFromAPlayer(level, teleported.toCoord());
 		final boolean lock = disappearanceVisible;
+		final boolean playerCasted = attacker.isPlayer();
+		if (playerCasted && !teleported.isPlayer())
+			game.getScheduler().stripMonster(teleported); // (Z).
 		game.locked |= lock; // (A)
 		final Runnable disparition = new MustRunnable() {
 			@Override
@@ -1000,7 +1003,8 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 							.write(messages.theFooTeleportsInABlueHaze(teleported, true, true), icolor);
 				/*
 				 * Recall that MonsterTurnEvent will take care of unscheduling
-				 * me
+				 * me if teleportation is being casted by a monster. Else see
+				 * (Z).
 				 */
 				level.remove(game, teleported, false, null, false);
 				game.putMapsForPlayers(false);

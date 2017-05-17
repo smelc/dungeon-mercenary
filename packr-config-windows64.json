@@ -3,7 +3,7 @@
     "jdk": "/home/churlin/PERSONNEL/hgames/zulu8.15.0.1-jdk8.0.92-win_x64.zip",
     "executable": "DungeonMercenary",
     "classpath": [
-        "/home/churlin/PERSONNEL/hgames/www/dm-17-05-16.jar"
+        "/home/churlin/PERSONNEL/hgames/www/dm-17-05-17.jar"
     ],
     "mainclass": "com.hgames.gdx.desktop.dm.DesktopLauncher",
     "minimizejre": "soft",
