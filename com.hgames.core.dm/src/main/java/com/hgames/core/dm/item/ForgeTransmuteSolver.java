@@ -37,10 +37,8 @@ public final class ForgeTransmuteSolver<U> extends StuffSolver<U, RunicKind> {
 
 		game.getMessageService().write(game.getGlobal().messages.youTransmute(item, out));
 
-		game.getAnimationsPerformer()
-				.enqueueAnimation(IAnimation.Sequence.createNineCircleGradient(ae.getLevel(),
-						IAnimation.Sequence.DEFAULT_NINE_CIRCLE_DURATION, ae.toCoord(), item.getColor(),
-						out.getColor(), false));
+		game.getAnimationsPerformer().enqueueAnimation(IAnimation.Sequence.createNineCircleGradient(
+				ae.getLevel(), ae.toCoord(), item.getColor(), out.getColor(), false));
 	}
 
 }

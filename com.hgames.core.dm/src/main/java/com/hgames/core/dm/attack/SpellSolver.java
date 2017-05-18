@@ -1023,10 +1023,8 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 					reappearition.run();
 				} else {
 					if (reappearitionVisibleFromPlayer) {
-						final IAnimation reappear = reappearitionVisibleFromPlayer
-								? IAnimation.Sequence.createNineCircleGradient(level,
-										IAnimation.Sequence.DEFAULT_NINE_CIRCLE_DURATION, dest, icolor, white,
-										false)
+						final IAnimation reappear = reappearitionVisibleFromPlayer ? IAnimation.Sequence
+								.createNineCircleGradient(level, dest, icolor, white, false)
 								: new IAnimation.Nop(level, 0f);
 						reappear.setPost(reappearition);
 						final boolean set = reappear.setLockInputAndIgnoreScheduling();
@@ -1040,8 +1038,7 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 		};
 		if (disappearanceVisible) {
 			final IAnimation disappear = IAnimation.Sequence.createNineCircleGradient(level,
-					IAnimation.Sequence.DEFAULT_NINE_CIRCLE_DURATION, teleported.toCoord(), white, icolor,
-					false);
+					teleported.toCoord(), white, icolor, false);
 			disappear.setPost(disparition);
 			final boolean set = disappear.setLockInputAndIgnoreScheduling();
 			assert set;

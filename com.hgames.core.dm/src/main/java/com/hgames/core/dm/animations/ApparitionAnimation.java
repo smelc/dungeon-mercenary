@@ -38,8 +38,8 @@ public class ApparitionAnimation {
 		final List<IAnimation> subs = new ArrayList<IAnimation>(sz);
 		for (int i = 0; i < sz; i++) {
 			final IAnimate animate = animates.get(i);
-			final IAnimation sub = IAnimation.Sequence.createNineCircleGradient(level,
-					IAnimation.Sequence.DEFAULT_NINE_CIRCLE_DURATION, animate.toCoord(), start, end, false);
+			final IAnimation sub = IAnimation.Sequence.createNineCircleGradient(level, animate.toCoord(),
+					start, end, false);
 			sub.setPost(new ApparitionRunnable(game, level, animate));
 			subs.add(sub);
 		}

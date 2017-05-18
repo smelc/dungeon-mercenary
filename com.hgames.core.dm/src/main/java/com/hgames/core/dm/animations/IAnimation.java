@@ -460,13 +460,11 @@ public interface IAnimation {
 		}
 
 		/**
-		 * @param duration
-		 *            Likely use {@link #DEFAULT_NINE_CIRCLE_DURATION}.
 		 * @return An animation that tints nine cells in a circle-like sequence,
 		 *         with the color moving from {@code start} to {@code end}.
 		 */
-		public static IAnimation createNineCircleGradient(Level<?> level, float duration, Coord center,
-				IColor start, IColor end, boolean filterWalls) {
+		public static IAnimation createNineCircleGradient(Level<?> level, Coord center, IColor start,
+				IColor end, boolean filterWalls) {
 			final List<Tint> subs = new ArrayList<Tint>(10);
 
 			final IColor[] tinters = ImmutableIColor.gradient(start, end, 9);
@@ -484,7 +482,7 @@ public interface IAnimation {
 						break;
 				}
 				assert dir != null;
-				subs.add(new Tint(level, duration, center.translate(dir), tinters[i], filterWalls));
+				subs.add(new Tint(level, 0.07f, center.translate(dir), tinters[i], filterWalls));
 				i++;
 			}
 			assert subs.size() <= 9;
