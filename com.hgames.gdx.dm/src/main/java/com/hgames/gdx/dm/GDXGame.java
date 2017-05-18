@@ -429,16 +429,24 @@ public final class GDXGame extends Game<Color> {
 			return;
 		/* If this code is changed, so should GdxBombSolver */
 		scheduler.popAndReschedulePlayerTurn();
-		playUntilPlayerTurn(player);
+		playUntilPlayerTurn();
 	}
 
 	@Override
-	public void playUntilPlayerTurn(IAnimate player) {
-		if (!scheduler.isPlayerTurnNext())
-			scheduler.playBeforePlayerTurn();
-		assert scheduler.isPlayerTurnNext();
-		ppt.doIt(player);
-		assert scheduler.isPlayerTurnNext();
+	public boolean playUntilPlayerTurn() {
+		if (scheduler.isPlayerTurnNext())
+			return false;
+		if (getInputService().isIgnoringScheduling())
+			return false;
+
+		boolean result = scheduler.playBeforePlayerTurn();
+		if (scheduler.isPlayerTurnNext()) {
+			final IAnimate player = scheduler.getPlayerWhoseTurnIsNext();
+			ppt.doIt(player);
+			result |= true;
+		}
+		/* else maybe the player died */
+		return result;
 	}
 
 	@Override
@@ -1154,7 +1162,6 @@ public final class GDXGame extends Game<Color> {
 				destIsMapViewPortDependent ? moveTo : null);
 		final Action[] sequence = new Action[3 + (0 < delay ? 1 : 0) + (post == null ? 0 : 1)];
 		int i = 0;
-		getInputService().ignoreInput();
 		if (0 < delay)
 			sequence[i++] = Actions.delay(delay);
 		sequence[i++] = moveTo;
@@ -1166,7 +1173,6 @@ public final class GDXGame extends Game<Color> {
 				spTarget.removeActor(a);
 				/* So that the actor disappears */
 				requestRendering();
-				getInputService().considerInput();
 			}
 		};
 		animationsPerformer.addMustRun(mr);
@@ -1248,7 +1254,8 @@ public final class GDXGame extends Game<Color> {
 			statusPanel.putRightPart(getToPutInStatusPanelRightPart(player));
 	}
 
-	private boolean hasActiveAnimations() {
+	@Override
+	public boolean hasActiveAnimations() {
 		if (mapBGPanel.hasActiveAnimations() || mapFGPanel.hasActiveAnimations()
 				|| mapLightsPanelUnderFow.hasActiveAnimations() || mapFowPanel.hasActiveAnimations()
 				|| mapLightsPanel.hasActiveAnimations())

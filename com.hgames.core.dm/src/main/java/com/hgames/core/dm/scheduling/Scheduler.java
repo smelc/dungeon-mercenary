@@ -13,6 +13,7 @@ import com.hgames.core.dm.IRace;
 import com.hgames.core.dm.Tags;
 import com.hgames.core.dm.Utils;
 import com.hgames.core.dm.game.Game;
+import com.hgames.core.dm.game.InputService;
 import com.hgames.core.dm.gridelement.IAnimate;
 import com.hgames.core.dm.level.Level;
 import com.hgames.core.dm.pool.HPool;
@@ -56,13 +57,20 @@ public class Scheduler implements Iterable<Scheduler.Bucket>, Serializable {
 
 	/**
 	 * Play all events before the player's turn.
+	 * 
+	 * <b>Callers of this method should honor
+	 * {@link InputService#considerScheduling()}.</b>
 	 */
-	public void playBeforePlayerTurn() {
+	public boolean playBeforePlayerTurn() {
 		if (!hasPlayerTurnEvent())
-			return;
+			return false;
 
-		while (!isPlayerTurnNext())
+		boolean result = false;
+		while (!isPlayerTurnNext()) {
 			playFirstBatchBeforePlayerTurn();
+			result |= true;
+		}
+		return result;
 	}
 
 	/**

@@ -20,6 +20,7 @@ import com.hgames.core.dm.Utils;
 import com.hgames.core.dm.attack.IAttacker;
 import com.hgames.core.dm.command.Command;
 import com.hgames.core.dm.game.Game;
+import com.hgames.core.dm.game.InputService;
 import com.hgames.core.dm.gridelement.IAnimate;
 import com.hgames.core.dm.item.ThrowableOrSpellItem;
 import com.hgames.core.dm.item.spell.Spell;
@@ -629,9 +630,16 @@ public class GameInputProcessor implements InputProcessor {
 	}
 
 	public static void handleNotPlayerTurn(Game<?> game) {
-		// Not an error since bomb throwing (see BombSolver)
-		Global.infoLog(Tags.INPUT,
-				"It isn't the player's turn when entering the input handler. This should only happen when starting the game and when some animation is running.");
+		final InputService is = game.getInputService();
+		if (is.isIgnoringScheduling()) {
+			if (game.hasActiveAnimations())
+				return;
+			else {
+				Global.errLog(Tags.SCHEDULING,
+						"Game is ignoring scheduling, but no animations are running. This could lock the game. Fixing that. This is a very very serious bug. Please report me.");
+				is.considerScheduling();
+			}
+		}
 		game.getScheduler().playBeforePlayerTurn();
 	}
 

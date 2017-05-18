@@ -23,6 +23,7 @@ import com.hgames.core.dm.animations.IAnimation.AnimationKind;
 import com.hgames.core.dm.animations.IAnimationsPerformer;
 import com.hgames.core.dm.animations.statuspanel.StatusPanelAnimation;
 import com.hgames.core.dm.color.HColorCenter;
+import com.hgames.core.dm.game.InputService;
 import com.hgames.core.dm.gridelement.IMapCell;
 import com.hgames.core.dm.level.Level;
 import com.hgames.core.dm.technique.IAOE;
@@ -68,12 +69,80 @@ public class AnimationsPerformer implements IAnimationsPerformer {
 
 	@Override
 	public void enqueueAnimation(IAnimation animation) {
-		this.toPerform.add(animation);
+		final boolean lockInput = animation.isLockingInput();
+		final boolean lockScheduling = animation.isIgnoringScheduling();
+		final IAnimation toAdd;
+		if (lockInput || lockScheduling) {
+			final Level<?> level = animation.getLevel();
+			final InputService is = game.getInputService();
+			/*
+			 * We wanna lock as soon as this call is done, not when the
+			 * animation begins: That's the trick to chaint the scheduler
+			 */
+			if (lockInput) {
+				if (Global.DEBUG)
+					Global.infoLog(Tags.GAME, "Locking the input");
+				is.ignoreInput();
+			}
+			if (lockScheduling) {
+				if (Global.DEBUG)
+					Global.infoLog(Tags.GAME, "Locking the scheduling");
+				is.ignoreScheduling();
+			}
+			final Runnable unlock = new MustRunnable() {
+				@Override
+				protected void run0() {
+					final InputService is = game.getInputService();
+					if (lockInput) {
+						if (Global.DEBUG)
+							Global.infoLog(Tags.GAME, "Unlocking the input");
+						is.considerInput();
+					}
+					if (lockScheduling) {
+						if (Global.DEBUG)
+							Global.infoLog(Tags.GAME, "Unlocking the scheduling");
+						is.considerScheduling();
+						/* To give control back to the player */
+						/* final boolean effect = */ game.playUntilPlayerTurn();
+						// if (effect) <- no some code relies on this being done
+						// no matter what: (ALWAYS_ANIM_PUT)
+						game.putMapsForPlayers(true);
+						/* else it was the player's turn already */
+						/* To be safe */
+						game.requestRendering();
+					}
+				}
+			};
+			if (animation.getPost() == null) {
+				/* Use the given animation as career */
+				animation.setPost(unlock);
+				toAdd = animation;
+			} else {
+				/* Create a sequence */
+				final IAnimation post = new IAnimation.Nop(level, 0);
+				post.setPost(unlock);
+				toAdd = IAnimation.Sequence.create(level, animation, post);
+			}
+		} else
+			toAdd = animation;
+		this.toPerform.add(toAdd);
 	}
 
 	@Override
 	public void enqueueAllAnimations(List<IAnimation> animations) {
-		this.toPerform.addAll(animations);
+		final int sz = animations.size();
+		switch (sz) {
+		case 0:
+			return;
+		case 1:
+			/* Avoid allocating the Iterator */
+			enqueueAnimation(animations.get(0));
+			return;
+		default:
+			for (IAnimation a : animations)
+				enqueueAnimation(a);
+			return;
+		}
 	}
 
 	@Override

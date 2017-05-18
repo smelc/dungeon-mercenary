@@ -51,7 +51,6 @@ import com.hgames.core.dm.monster.MKind;
 import com.hgames.core.dm.monster.Monsters.MonstersFactory;
 import com.hgames.core.dm.pool.HPool;
 import com.hgames.core.dm.scheduling.MonsterTurnEvent;
-import com.hgames.core.dm.scheduling.Scheduler;
 import com.hgames.core.dm.team.Team;
 import com.hgames.core.dm.technique.IAOE;
 import com.hgames.core.dm.technique.IAOE.CoordNDouble;
@@ -281,31 +280,20 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 		}
 		final IAnimation anim = new IAnimation.Breath(level, distance2Cells, color, true);
 		if (coversBarrels(area)) {
-			game.getInputService().ignoreInput();
 			final Runnable destroyBarrels = new MustRunnable() {
 				@Override
 				public void run0() {
-					final Scheduler scheduler = game.getScheduler();
 					final Level<?> level = attacker.getLevel();
-					boolean done = false;
 					for (CoordNDouble covered : area) {
 						final IMapCell sge = map[covered.c.x][covered.c.y];
 						final BarrelKind bk = getBarrelKind(sge);
-						if (bk != null) {
+						if (bk != null)
 							explodeBarrelAt(level, covered.c, bk);
-							done |= true;
-						}
 					}
-					if (done) {
-						/* Required before giving control back */
-						scheduler.playBeforePlayerTurn();
-						// Maybe not, if he got killed by the barrel:
-						// assert scheduler.isPlayerTurnNext();
-					}
-					game.getInputService().considerInput();
 				}
 			};
 			anim.setPost(destroyBarrels);
+			anim.setLockInputAndIgnoreScheduling();
 		}
 		/* else avoid locking the game */
 		addAnimation(anim);
@@ -328,20 +316,8 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 			final char sym = Constants.SHIELD;
 			final boolean createLight = true;
 			final float duration = -1f;
-			if (target == null)
-				a = new IAnimation.FixedDestSlide(level, start, sym, offensiveColor, targetCoord, createLight,
-						duration);
-			else {
-				a = new IAnimation.Slide(level, start, sym, offensiveColor, createLight, duration) {
-					@Override
-					public Coord getEnd() {
-						if (target.isDead())
-							return targetCoord;
-						else
-							return target.toCoord();
-					}
-				};
-			}
+			a = new IAnimation.FixedDestSlide(level, start, sym, offensiveColor, targetCoord, createLight,
+					duration);
 		}
 
 		a.affector = new IMapCellAffector() {
@@ -985,16 +961,12 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 		final boolean playerCasted = attacker.isPlayer();
 		if (playerCasted && !teleported.isPlayer())
 			game.getScheduler().stripMonster(teleported); // (Z).
-		if (disappearanceVisible)
-			game.getInputService().ignoreInput(); // (A)
 		final Runnable disparition = new MustRunnable() {
 			@Override
 			protected void run0() {
 				if (teleported.getLevel() != level || level.extras.getWalkerAt(dest) != null) {
 					/* Something changed */
 					Global.infoLog(Tags.GAME, "Cancelling teleportation of " + teleported);
-					if (disappearanceVisible)
-						game.getInputService().considerInput(); // Matches (A)
 					return;
 				}
 				final IMessages messages = global.messages;
@@ -1009,21 +981,9 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 				level.remove(game, teleported, false, null, false);
 				game.putMapsForPlayers(false);
 				final boolean reappearitionVisibleFromPlayer = game.extras.visibleFromAPlayer(level, dest);
-				if (reappearitionVisibleFromPlayer)
-					game.getInputService().ignoreInput(); // (B)
 				final MustRunnable reappearition = new MustRunnable() {
 					@Override
 					protected void run0() {
-						try {
-							run1();
-						} finally {
-							if (reappearitionVisibleFromPlayer)
-								game.getInputService().considerInput(); // Matches
-																		// (B)
-						}
-					}
-
-					protected void run1() {
 						if (teleported.getLevel() != level || level.extras.getWalkerAt(dest) != null)
 							/* Something changed */
 							return;
@@ -1069,11 +1029,10 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 										false)
 								: new IAnimation.Nop(level, 0f);
 						reappear.setPost(reappearition);
+						final boolean set = reappear.setLockInputAndIgnoreScheduling();
+						assert set;
 						game.getAnimationsPerformer().enqueueAnimation(reappear);
 					} else {
-						if (disappearanceVisible)
-							game.getInputService().considerInput(); // Matches
-																	// (A)
 						reappearition.run();
 					}
 				}
@@ -1084,9 +1043,14 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 					IAnimation.Sequence.DEFAULT_NINE_CIRCLE_DURATION, teleported.toCoord(), white, icolor,
 					false);
 			disappear.setPost(disparition);
+			final boolean set = disappear.setLockInputAndIgnoreScheduling();
+			assert set;
 			game.getAnimationsPerformer().enqueueAnimation(disappear);
 		} else
-			/* Execute synchronously. Possible as input isn't locked. */
+			/*
+			 * Execute synchronously. Possible as input/scheduling doesn't have
+			 * to be locked.
+			 */
 			disparition.run();
 		return true;
 	}

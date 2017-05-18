@@ -43,10 +43,9 @@ public class ApparitionAnimation {
 			sub.setPost(new ApparitionRunnable(game, level, animate));
 			subs.add(sub);
 		}
-		final IAnimation lock = new SetInputLockingAnimation(game, level, 0f, true, false);
 		final IAnimation main = IAnimation.Parallel.create(level, subs);
-		final IAnimation unlock = new SetInputLockingAnimation(game, level, 0f, false, true);
-		return IAnimation.Sequence.create(level, lock, main, unlock);
+		main.setLockInputAndIgnoreScheduling();
+		return main;
 	}
 
 	/**

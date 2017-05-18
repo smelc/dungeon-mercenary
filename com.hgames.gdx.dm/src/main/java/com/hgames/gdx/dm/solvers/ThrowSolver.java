@@ -7,7 +7,6 @@ import com.hgames.core.dm.gridelement.IAnimate;
 import com.hgames.core.dm.level.Level;
 import com.hgames.core.dm.scheduling.IEvent;
 import com.hgames.core.dm.scheduling.Scheduler;
-import com.hgames.gdx.dm.GDXGame;
 import com.hgames.lib.color.IColor;
 
 import squidpony.squidmath.Coord;
@@ -37,7 +36,6 @@ abstract class ThrowSolver<U> {
 			animation = new IAnimation.FixedDestSlide(level, src, thrownChar, thrownStuffColor, dst, false,
 					slideDuration);
 		}
-		final GDXGame gdxGame = (GDXGame) game;
 		final Runnable r = new MustRunnable() {
 			@Override
 			public void run0() {
@@ -52,21 +50,15 @@ abstract class ThrowSolver<U> {
 					scheduler.popAndReschedulePlayerTurn();
 					final IEvent event = buildEvent(level);
 					if (event != null)
+						/* Execute event now! */
 						scheduler.execute(event);
 				}
-				// else should not happen
-				/*
-				 * This executes the event (as well as the events created by the
-				 * event), as well as ticking the player's turn.
-				 */
-				game.playUntilPlayerTurn(thrower);
-				/* When we leave, it's the player's turn, as expected */
-				game.getInputService().considerInput();
 			}
 		};
 		animation.setPost(r);
+		final boolean set = animation.setLockInputAndIgnoreScheduling();
+		assert set;
 		game.getAnimationsPerformer().enqueueAnimation(animation);
-		gdxGame.getInputService().ignoreInput();
 	}
 
 	protected abstract IEvent buildEvent(Level<?> level);

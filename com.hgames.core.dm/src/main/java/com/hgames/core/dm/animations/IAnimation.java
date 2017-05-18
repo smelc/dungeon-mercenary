@@ -7,7 +7,6 @@ import java.util.Map;
 
 import com.hgames.core.dm.Strings;
 import com.hgames.core.dm.Utils;
-import com.hgames.core.dm.game.IGame;
 import com.hgames.core.dm.gridelement.IMapCellAffector;
 import com.hgames.core.dm.level.Level;
 import com.hgames.core.dm.technique.IAOE;
@@ -47,6 +46,28 @@ public interface IAnimation {
 	public Boolean filterWalls();
 
 	public boolean supportFilterWalls();
+
+	public boolean isLockingInput();
+
+	public boolean isIgnoringScheduling();
+
+	/**
+	 * @return Whether it could be honored. Only false for empty nary
+	 *         animations.
+	 */
+	public boolean setLockInput();
+
+	/**
+	 * @return Whether it could be honored. Only false for empty nary
+	 *         animations.
+	 */
+	public boolean setIgnoreScheduling();
+
+	/**
+	 * @return Whether it could be honored. Only false for empty nary
+	 *         animations.
+	 */
+	public boolean setLockInputAndIgnoreScheduling();
 
 	/**
 	 * @author smelC
@@ -167,6 +188,57 @@ public interface IAnimation {
 		public final List<? extends IAnimation> getSubs() {
 			return subs;
 		}
+
+		@Override
+		public boolean isLockingInput() {
+			final int sz = subs.size();
+			for (int i = 0; i < sz; i++) {
+				if (subs.get(i).isLockingInput())
+					return true;
+			}
+			return false;
+		}
+
+		@Override
+		public boolean isIgnoringScheduling() {
+			final int sz = subs.size();
+			for (int i = 0; i < sz; i++) {
+				if (subs.get(i).isIgnoringScheduling())
+					return true;
+			}
+			return false;
+		}
+
+		@Override
+		public boolean setLockInput() {
+			final int sz = subs.size();
+			for (int i = 0; i < sz; i++) {
+				if (subs.get(i).setLockInput())
+					return true;
+			}
+			return false;
+		}
+
+		@Override
+		public boolean setIgnoreScheduling() {
+			final int sz = subs.size();
+			for (int i = 0; i < sz; i++) {
+				if (subs.get(i).setIgnoreScheduling())
+					return true;
+			}
+			return false;
+		}
+
+		@Override
+		public boolean setLockInputAndIgnoreScheduling() {
+			final int sz = subs.size();
+			for (int i = 0; i < sz; i++) {
+				if (subs.get(i).setLockInputAndIgnoreScheduling())
+					return true;
+			}
+			return false;
+		}
+
 	}
 
 	/**
@@ -177,6 +249,8 @@ public interface IAnimation {
 		public static final float DEFAULT_DURATION = 0.5f;
 
 		private final float duration;
+		private boolean isLockingInput = false;
+		private boolean isIgnoringScheduling = false;
 
 		/**
 		 * @param level
@@ -199,6 +273,46 @@ public interface IAnimation {
 			return duration;
 		}
 
+		@Override
+		public boolean isLockingInput() {
+			return isLockingInput;
+		}
+
+		@Override
+		public boolean isIgnoringScheduling() {
+			return isIgnoringScheduling;
+		}
+
+		@Override
+		public final boolean setLockInput() {
+			return setLockInput(true);
+		}
+
+		public final boolean setLockInput(boolean val) {
+			this.isLockingInput = val;
+			return true;
+		}
+
+		@Override
+		public final boolean setIgnoreScheduling() {
+			return setIgnoreScheduling(true);
+		}
+
+		public final boolean setIgnoreScheduling(boolean val) {
+			this.isIgnoringScheduling = val;
+			return true;
+		}
+
+		@Override
+		public final boolean setLockInputAndIgnoreScheduling() {
+			return setLockInputAndIgnoreScheduling(true);
+		}
+
+		public final boolean setLockInputAndIgnoreScheduling(boolean val) {
+			boolean res = setLockInput(val);
+			res &= setIgnoreScheduling(val);
+			return res;
+		}
 	}
 
 	/**
@@ -208,7 +322,15 @@ public interface IAnimation {
 	 */
 	public static class Sequence extends NAryAnimation {
 
-		protected Sequence(Level<?> level, List<? extends IAnimation> subs) {
+		/**
+		 * Use this constructor when you want to attach a postcondition to the
+		 * sequence and don't want to erase the only animation's postcondition
+		 * if the sequence would be of size 1.
+		 * 
+		 * @param level
+		 * @param subs
+		 */
+		private Sequence(Level<?> level, List<? extends IAnimation> subs) {
 			super(level, AnimationKind.SEQUENCE, computeDuration(subs), /* Irrelevant */ false, subs);
 		}
 
@@ -270,13 +392,6 @@ public interface IAnimation {
 			default:
 				return new IAnimation.Sequence(level, animations);
 			}
-		}
-
-		public static IAnimation lockInputDuring(IGame<?> game, Level<?> level, IAnimation a,
-				boolean putMapsAtTheEnd) {
-			final IAnimation lock = new SetInputLockingAnimation(game, level, 0, true, false);
-			final IAnimation unlock = new SetInputLockingAnimation(game, level, 0, false, putMapsAtTheEnd);
-			return create(level, lock, a, unlock);
 		}
 
 		/**
@@ -647,9 +762,10 @@ public interface IAnimation {
 			this.sym = sym;
 			this.color = color;
 			this.createLight = createLight;
+			setLockInputAndIgnoreScheduling(true);
 		}
 
-		public abstract /*@Nullable*/ Coord getEnd();
+		public abstract /* @Nullable */ Coord getEnd();
 
 	}
 

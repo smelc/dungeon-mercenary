@@ -156,20 +156,17 @@ public class AssassinCorridorEventHandler implements IEventHandler {
 							return;
 						final IMessages msgs = game.getMessages();
 						game.getMessageService().write(msgs.youHearTheAssassinShoutAMenace(visible));
-						if (visible) {
-							game.putMapsForPlayers(true);
-							game.requestRendering();
-						}
+						// (ALWAYS_ANIM_PUT)
 					}
 				};
 				apparition.setPost(r);
 			}
 
 			final IAnimation seq = IAnimation.Sequence.create(level, addWall, apparition);
-			final IAnimation ultimately = IAnimation.Sequence.lockInputDuring(game, level, seq, true);
-
+			final boolean set = seq.setLockInputAndIgnoreScheduling();
+			assert set;
 			final IAnimationsPerformer animations = game.getAnimationsPerformer();
-			animations.enqueueAnimation(ultimately);
+			animations.enqueueAnimation(seq);
 		}
 		return true;
 	}

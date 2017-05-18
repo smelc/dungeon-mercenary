@@ -103,9 +103,9 @@ public interface IGame<T> extends com.hgames.rhogue.game.IGame<Level<T>, IAnimat
 	/**
 	 * What to do after scheduling impromptu events, after the player's turn.
 	 * 
-	 * @param player
+	 * @return Whether it did something
 	 */
-	public void playUntilPlayerTurn(IAnimate player);
+	public boolean playUntilPlayerTurn();
 
 	public IGameMenusManager getMenusManager();
 
@@ -150,6 +150,8 @@ public interface IGame<T> extends com.hgames.rhogue.game.IGame<Level<T>, IAnimat
 	public void setColorFilter(/* @Nullable */ ColorFilterKind cfk);
 
 	public IAnimationsPerformer getAnimationsPerformer();
+
+	public boolean hasActiveAnimations();
 
 	public void requestRendering();
 

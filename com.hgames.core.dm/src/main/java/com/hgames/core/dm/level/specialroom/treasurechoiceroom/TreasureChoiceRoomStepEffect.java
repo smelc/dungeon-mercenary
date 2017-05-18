@@ -1,5 +1,7 @@
 package com.hgames.core.dm.level.specialroom.treasurechoiceroom;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Set;
 
 import com.hgames.core.dm.IKeysInterpretation;
@@ -84,13 +86,14 @@ final class TreasureChoiceRoomStepEffect implements IEventHandler {
 		final IAnimationsPerformer ap = game.getAnimationsPerformer();
 		int howMany = 0;
 		int howManyVisible = 0;
+		final List<IAnimation> subs = new ArrayList<IAnimation>(whereItemsAre.size());
 		for (final Coord whereAnItemIs : whereItemsAre) {
 			if (whereAnItemIs.equals(where))
 				continue;
 			howMany++;
 			if (level.visibleByPlayersFOV(whereAnItemIs))
 				howManyVisible++;
-			final IAnimation tint = new IAnimation.Tint(level, -1, whereAnItemIs, Colors.WHITE, true);
+			final IAnimation.Tint tint = new IAnimation.Tint(level, -1, whereAnItemIs, Colors.WHITE, true);
 			tint.setPost(new MustRunnable() {
 				@Override
 				protected void run0() {
@@ -101,27 +104,21 @@ final class TreasureChoiceRoomStepEffect implements IEventHandler {
 						return;
 					case FLOOR:
 						final IMapCell.Floor floor = (IMapCell.Floor) mc;
-						if (floor.hasAttribute(FloorAttribute.ITEM)) {
+						if (floor.hasAttribute(FloorAttribute.ITEM))
 							floor.remove(false, true, false);
-							game.putMapsForPlayers(true);
-						}
 						return;
 					}
 					throw Utils.newUnmatchedMapCellKind(mc);
 				}
 			});
-			ap.enqueueAnimation(tint);
+			subs.add(tint);
+			tint.setLockInputAndIgnoreScheduling(true);
 		}
 		if (0 < howMany) {
-			game.getInputService().ignoreInput();
-			final IAnimation animation = new IAnimation.Nop(level, -1);
-			animation.setPost(new MustRunnable() {
-				@Override
-				protected void run0() {
-					game.getInputService().considerInput();
-				}
-			});
-			ap.enqueueAnimation(animation);
+			assert !subs.isEmpty();
+			final IAnimation sequence = IAnimation.Sequence.create(level, subs);
+			// (ALWAYS_ANIM_PUT)
+			ap.enqueueAnimation(sequence);
 		}
 		if (0 < howManyVisible) {
 			final IMessageService ms = game.getMessageService();
