@@ -19,6 +19,7 @@ import com.hgames.core.dm.animations.IAnimation;
 import com.hgames.core.dm.animations.statuspanel.HealthPotionAnimation;
 import com.hgames.core.dm.animations.statuspanel.VampirismAnimation;
 import com.hgames.core.dm.attack.LightningSolver.LightningTrigger;
+import com.hgames.core.dm.attack.affector.FireboltCellAffector;
 import com.hgames.core.dm.attack.force.ForceSolver;
 import com.hgames.core.dm.attack.teleportation.BarrelTeleporter;
 import com.hgames.core.dm.attack.teleportation.ItemTeleporter;
@@ -33,8 +34,6 @@ import com.hgames.core.dm.gridelement.IAnimate;
 import com.hgames.core.dm.gridelement.IMapCell;
 import com.hgames.core.dm.gridelement.IMapCell.Floor;
 import com.hgames.core.dm.gridelement.IMapCell.Floor.FloorAttribute;
-import com.hgames.core.dm.gridelement.IMapCellAffector;
-import com.hgames.core.dm.gridelement.floor.FloorTerrain;
 import com.hgames.core.dm.group.IGroup.GroupKind;
 import com.hgames.core.dm.item.IRunic.RunicKind;
 import com.hgames.core.dm.item.potion.Potion.PotionKind;
@@ -246,7 +245,7 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 		 * Let's check if another dragon is covered. If yes, the dragon doesn't
 		 * breath. Otherwise he doesn't care.
 		 */
-		if (!attacker.isPlayer()) {
+		if (attacker.getMonsterKind().toDragonColor() != null) {
 			for (CoordNDouble covered : area) {
 				final IAnimate walker = level.extras.getWalkerAt(covered.c.x, covered.c.y);
 				if (walker != null && walker.getMonsterKind().isDragon())
@@ -316,45 +315,11 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 			final char sym = Constants.SHIELD;
 			final boolean createLight = true;
 			final float duration = -1f;
-			a = new IAnimation.FixedDestSlide(level, start, sym, offensiveColor, targetCoord, createLight,
-					duration);
+			a = new IAnimation.Slide(level, start, sym, offensiveColor, targetCoord, createLight, duration);
 		}
 
-		a.affector = new IMapCellAffector() {
-			@Override
-			public void affect(IMapCell mc) {
-				switch (mc.getMapCellKind()) {
-				case CHASM:
-				case WALL:
-					return;
-				case FLOOR:
-					final Floor floor = (Floor) mc;
-					final FloorTerrain lop = floor.getLiquidOrPlant();
-					if (lop != null) {
-						switch (lop.kind) {
-						case GRASS:
-						case HIGH_GRASS:
-							/* Remove it */
-							floor.setStackTerrain(null);
-							break;
-						case BENCH:
-						case CHASM_NEIGHBOR:
-						case DEEP_WATER:
-						case GRAVAS:
-						case LAVA:
-						case MUD:
-						case SHALLOW_WATER:
-						case TOMB:
-							break;
-						}
-					}
-					if (floor.hasBarrel())
-						explodeBarrelAt(level, targetCoord, floor.getBarrelKind());
-					return;
-				}
-				throw Utils.newUnmatchedMapCellKind(mc);
-			}
-		};
+		a.affector = new FireboltCellAffector(this);
+
 		if (target != null) {
 			a.setPost(new MustRunnable() {
 				@Override

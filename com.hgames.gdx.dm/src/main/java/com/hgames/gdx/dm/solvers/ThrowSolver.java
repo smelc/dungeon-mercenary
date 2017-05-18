@@ -33,7 +33,7 @@ abstract class ThrowSolver<U> {
 			if (level == null)
 				/* Should not happen */
 				return;
-			animation = new IAnimation.FixedDestSlide(level, src, thrownChar, thrownStuffColor, dst, false,
+			animation = new IAnimation.Slide(level, src, thrownChar, thrownStuffColor, dst, false,
 					slideDuration);
 		}
 		final Runnable r = new MustRunnable() {

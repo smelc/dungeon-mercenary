@@ -320,7 +320,7 @@ public interface IAnimation {
 	 * 
 	 * @author smelC
 	 */
-	public static class Sequence extends NAryAnimation {
+	public static final class Sequence extends NAryAnimation {
 
 		/**
 		 * Use this constructor when you want to attach a postcondition to the
@@ -523,7 +523,7 @@ public interface IAnimation {
 	 * 
 	 * @author smelC
 	 */
-	public static class Parallel extends NAryAnimation {
+	public static final class Parallel extends NAryAnimation {
 
 		protected Parallel(Level<?> level, List<? extends IAnimation> subs) {
 			super(level, AnimationKind.PARALLEL, computeDuration(subs), /* Irrelevant */ false, subs);
@@ -576,7 +576,7 @@ public interface IAnimation {
 	/**
 	 * @author smelC
 	 */
-	public static class Tint extends AtomicAnimation {
+	public static final class Tint extends AtomicAnimation {
 
 		public final Coord target;
 		public final IColor tint;
@@ -618,7 +618,7 @@ public interface IAnimation {
 	 * 
 	 * @author smelC
 	 */
-	public static class Beam extends AtomicAnimation {
+	public static final class Beam extends AtomicAnimation {
 
 		/** The starting position of the attacked monster */
 		public final Coord start;
@@ -651,7 +651,7 @@ public interface IAnimation {
 	 * 
 	 * @author smelC
 	 */
-	public static class Nine extends AtomicAnimation implements IAOE {
+	public static final class Nine extends AtomicAnimation implements IAOE {
 
 		public final Coord center;
 
@@ -691,7 +691,7 @@ public interface IAnimation {
 	 * 
 	 * @author smelC
 	 */
-	public static class Nop extends AtomicAnimation {
+	public static final class Nop extends AtomicAnimation {
 
 		/**
 		 * @param duration
@@ -732,11 +732,12 @@ public interface IAnimation {
 	/**
 	 * @author smelC
 	 */
-	public static abstract class Slide extends AtomicAnimation {
+	public static final class Slide extends AtomicAnimation {
 
 		public final Coord start;
 		public final char sym;
 		public final IColor color;
+		public final Coord end;
 
 		/** Whether 'sym' create lights while moving */
 		public final boolean createLight;
@@ -753,39 +754,15 @@ public interface IAnimation {
 		 *            Can be negative to indicate that a default value must be
 		 *            used.
 		 */
-		public Slide(Level<?> level, Coord start, char sym, IColor color, boolean createLight,
+		public Slide(Level<?> level, Coord start, char sym, IColor color, Coord end, boolean createLight,
 				float duration) {
 			super(level, AnimationKind.SLIDE, duration, false);
 			this.start = start;
 			this.sym = sym;
 			this.color = color;
+			this.end = end;
 			this.createLight = createLight;
 			setLockInputAndIgnoreScheduling(true);
-		}
-
-		public abstract /* @Nullable */ Coord getEnd();
-
-	}
-
-	/**
-	 * Implementation of {@link Slide} where the endpoint is known starting the
-	 * animation.
-	 * 
-	 * @author smelC
-	 */
-	public static class FixedDestSlide extends Slide {
-
-		private final Coord end;
-
-		public FixedDestSlide(Level<?> level, Coord start, char sym, IColor color, Coord end,
-				boolean createLight, float duration) {
-			super(level, start, sym, color, createLight, duration);
-			this.end = end;
-		}
-
-		@Override
-		public Coord getEnd() {
-			return end;
 		}
 
 	}

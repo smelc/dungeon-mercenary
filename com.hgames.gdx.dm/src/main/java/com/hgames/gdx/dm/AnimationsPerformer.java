@@ -369,7 +369,7 @@ public class AnimationsPerformer implements IAnimationsPerformer {
 			final Color color = cc.get(slide.color);
 			final float duration = slide.getDuration();
 			final char sym = slide.sym;
-			final Coord end = slide.getEnd();
+			final Coord end = slide.end;
 			if (slide.createLight) {
 				game.addProjectileAnimation(delay, slide.start, sym, end, color, duration, true,
 						todo.getPost(), slide.affector);

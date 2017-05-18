@@ -1,5 +1,7 @@
 package com.hgames.core.dm.gridelement;
 
+import squidpony.squidmath.Coord;
+
 /**
  * Something that does something on an {@link IMapCell}.
  * 
@@ -7,6 +9,11 @@ package com.hgames.core.dm.gridelement;
  */
 public interface IMapCellAffector {
 
-	public void affect(IMapCell mc);
+	/**
+	 * @param c
+	 *            Where {@code mc} is.
+	 * @param mc
+	 */
+	public void affect(Coord c, IMapCell mc);
 
 }

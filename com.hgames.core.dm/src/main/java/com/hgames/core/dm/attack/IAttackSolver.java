@@ -373,6 +373,32 @@ public interface IAttackSolver {
 			infos.addAll(others);
 		}
 
+		public void explodeBarrelAt(Level<?> level, Coord where, BarrelKind bk) {
+			if (bk.isExplosive())
+				/* May explode neary barrels */
+				game.getScheduler()
+						.execute(new BombOrBarrelEvent<T>(game, level, new BarrelAboutToBlow(where, bk)));
+			else {
+				final IMapCell mc = level.grid.getCellAt(where);
+				switch (mc.getMapCellKind()) {
+				case CHASM:
+				case WALL:
+					Global.infoLog(Tags.GAME, "Not exploding a barrel on a " + mc.getMapCellKind());
+					return;
+				case FLOOR:
+					final Floor floor = (Floor) mc;
+					if (floor.hasBarrel()) {
+						floor.removeBarrel();
+						game.getMessageService().write(game.getMessages().theBarrelBlowsUp());
+					} else
+						Global.infoLog(Tags.GAME, "I thought I would find a barrel at " + where.x + ","
+								+ where.y + ", but maybe it got blown up in a massive explosion ?");
+					return;
+				}
+				throw Utils.newUnmatchedMapCellKind(mc);
+			}
+		}
+
 		/**
 		 * Contributes to spatter.
 		 * 
@@ -419,32 +445,6 @@ public interface IAttackSolver {
 				return false;
 			}
 			throw Utils.newUnmatchedISE(ai.getState());
-		}
-
-		protected void explodeBarrelAt(Level<?> level, Coord where, BarrelKind bk) {
-			if (bk.isExplosive())
-				/* May explode neary barrels */
-				game.getScheduler()
-						.execute(new BombOrBarrelEvent<T>(game, level, new BarrelAboutToBlow(where, bk)));
-			else {
-				final IMapCell mc = level.grid.getCellAt(where);
-				switch (mc.getMapCellKind()) {
-				case CHASM:
-				case WALL:
-					Global.infoLog(Tags.GAME, "Not exploding a barrel on a " + mc.getMapCellKind());
-					return;
-				case FLOOR:
-					final Floor floor = (Floor) mc;
-					if (floor.hasBarrel()) {
-						floor.removeBarrel();
-						game.getMessageService().write(game.getMessages().theBarrelBlowsUp());
-					} else
-						Global.infoLog(Tags.GAME, "I thought I would find a barrel at " + where.x + ","
-								+ where.y + ", but maybe it got blown up in a massive explosion ?");
-					return;
-				}
-				throw Utils.newUnmatchedMapCellKind(mc);
-			}
 		}
 
 		/** @return The resulting damage */
