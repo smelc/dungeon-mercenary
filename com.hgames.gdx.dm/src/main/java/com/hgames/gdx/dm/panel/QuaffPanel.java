@@ -6,6 +6,7 @@ import java.util.List;
 import com.badlogic.gdx.graphics.Color;
 import com.hgames.core.dm.Global;
 import com.hgames.core.dm.Tags;
+import com.hgames.core.dm.color.HColorCenter;
 import com.hgames.core.dm.IKeysInterpretation.Action;
 import com.hgames.core.dm.gridelement.IAnimate;
 import com.hgames.core.dm.item.ItemPresenter;
@@ -44,6 +45,8 @@ public final class QuaffPanel extends StuffPanel {
 		final /* @Nullable */ EnumMultiset<PotionKind> potions = player.getInventory().getPotions();
 		this.potions = new ArrayList<PotionKind>(potions == null ? 0 : potions.size());
 		final ItemPresenter<Color> ip = game.getItemPresenter();
+		final boolean dead = player.isDead();
+		final HColorCenter<Color> hcc = game.getColorCenter();
 		for (PotionKind pk : PotionKind.values()) {
 			final int count = potions == null ? null : potions.count(pk);
 			if (count <= 0)
@@ -51,7 +54,16 @@ public final class QuaffPanel extends StuffPanel {
 			this.potions.add(pk);
 			final Potion stub = Potions.getReadOnly(pk);
 			/* 1: Because a potion is quaffed one at a time */
-			buttonsText.add(ip.present(stub, 1));
+			final IColoredString<Color> text = ip.present(stub, 1);
+			if (dead) {
+				/*
+				 * Normally this is useless because this panel cannot be opened
+				 * when dead, but being safe.
+				 */
+				addDoNotBind(buttonsText.size());
+				text.setColor(hcc.getDisabledButtonColor());
+			}
+			buttonsText.add(text);
 			addUnbindable(stub.toDraw());
 		}
 
@@ -101,6 +113,10 @@ public final class QuaffPanel extends StuffPanel {
 			Global.errLog(Tags.MENUS, "Unexpected index in quaff menu: " + index);
 			return;
 		}
+
+		if (player.isDead())
+			/* Cannot quaff when dead */
+			return;
 
 		assert jdx < tsz;
 

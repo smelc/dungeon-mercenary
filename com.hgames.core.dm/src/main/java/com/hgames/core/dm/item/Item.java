@@ -91,8 +91,19 @@ public interface Item extends IFGColorProvider, ItemOrTrap, InRightPartElement, 
 	/**
 	 * @author smelC
 	 */
-	public static enum WeaponOrShieldActionKind {
-		WIELD, UNEQUIP, DROP
+	public static enum WeaponOrShieldActionKind implements ItemAction {
+		WIELD, UNEQUIP, DROP;
+
+		@Override
+		public boolean forbiddenWhenDead() {
+			switch (this) {
+			case DROP:
+			case UNEQUIP:
+			case WIELD:
+				return true;
+			}
+			throw Utils.newUnmatchedISE(this);
+		}
 	}
 
 	/**

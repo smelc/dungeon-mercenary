@@ -9,6 +9,7 @@ import com.hgames.core.dm.gridelement.floor.BombOrBarrel;
 import com.hgames.core.dm.item.IRunic.RunicKind;
 import com.hgames.core.dm.item.IRunics;
 import com.hgames.core.dm.item.Item;
+import com.hgames.core.dm.item.ItemAction;
 import com.hgames.core.dm.item.ThrowableOrSpellItem;
 import com.hgames.core.dm.level.BarrelKind;
 import com.hgames.core.dm.team.Team;
@@ -111,9 +112,20 @@ public interface Bomb extends Item, ThrowableOrSpellItem, BombOrBarrel, IAttacke
 	/**
 	 * @author smelC
 	 */
-	public static enum BombActionKind {
+	public static enum BombActionKind implements ItemAction {
 		/* This order is the one of the corresponding buttons */
 		ACTIVATE, THROW, DROP;
+
+		@Override
+		public boolean forbiddenWhenDead() {
+			switch (this) {
+			case ACTIVATE:
+			case DROP:
+			case THROW:
+				return true;
+			}
+			throw Utils.newUnmatchedISE(this);
+		}
 	}
 
 	/**

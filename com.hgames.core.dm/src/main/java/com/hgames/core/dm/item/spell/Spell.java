@@ -12,6 +12,7 @@ import com.hgames.core.dm.item.CurseAffectedAction;
 import com.hgames.core.dm.item.IRunic.RunicKind;
 import com.hgames.core.dm.item.IRunic.SlayingKind;
 import com.hgames.core.dm.item.Item;
+import com.hgames.core.dm.item.ItemAction;
 import com.hgames.core.dm.item.ItemWithRunics;
 import com.hgames.core.dm.item.ThrowableOrSpellItem;
 import com.hgames.core.dm.item.potion.Potion.PotionKind;
@@ -614,7 +615,10 @@ public interface Spell extends Item, ItemWithRunics, ThrowableOrSpellItem, Seria
 		}
 	}
 
-	public static enum SpellActionKind implements CurseAffectedAction {
+	/**
+	 * @author smelC
+	 */
+	public static enum SpellActionKind implements CurseAffectedAction, ItemAction {
 		CAST, DROP;
 
 		@Override
@@ -622,6 +626,16 @@ public interface Spell extends Item, ItemWithRunics, ThrowableOrSpellItem, Seria
 			switch (this) {
 			case CAST:
 				return false;
+			case DROP:
+				return true;
+			}
+			throw Utils.newUnmatchedISE(this);
+		}
+
+		@Override
+		public boolean forbiddenWhenDead() {
+			switch (this) {
+			case CAST:
 			case DROP:
 				return true;
 			}

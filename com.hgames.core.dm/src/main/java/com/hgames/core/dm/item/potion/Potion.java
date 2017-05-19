@@ -3,6 +3,7 @@ package com.hgames.core.dm.item.potion;
 import com.hgames.core.dm.Utils;
 import com.hgames.core.dm.game.GameExtras.ShortcutSuggestionKind;
 import com.hgames.core.dm.item.Item;
+import com.hgames.core.dm.item.ItemAction;
 import com.hgames.core.dm.item.ThrowableOrSpellItem;
 import com.hgames.lib.color.IColor;
 import com.hgames.lib.color.ImmutableIColor;
@@ -66,7 +67,7 @@ public interface Potion extends Item, ThrowableOrSpellItem {
 	 * 
 	 * @author smelC
 	 */
-	public static enum PotionActionKind {
+	public static enum PotionActionKind implements ItemAction {
 		/* This order is the one of the corresponding buttons */
 		DRINK, THROW, DROP;
 
@@ -78,6 +79,17 @@ public interface Potion extends Item, ThrowableOrSpellItem {
 				return ShortcutSuggestionKind.DROP;
 			case THROW:
 				return ShortcutSuggestionKind.THROW;
+			}
+			throw Utils.newUnmatchedISE(this);
+		}
+
+		@Override
+		public boolean forbiddenWhenDead() {
+			switch (this) {
+			case DRINK:
+			case DROP:
+			case THROW:
+				return true;
 			}
 			throw Utils.newUnmatchedISE(this);
 		}

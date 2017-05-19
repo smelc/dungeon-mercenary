@@ -9,6 +9,7 @@ import com.hgames.core.dm.Tags;
 import com.hgames.core.dm.color.HColorCenter;
 import com.hgames.core.dm.gridelement.IAnimate;
 import com.hgames.core.dm.item.Item;
+import com.hgames.core.dm.item.ItemAction;
 import com.hgames.core.dm.messages.IMessages;
 import com.hgames.core.dm.ui.ToggableMenu;
 import com.hgames.gdx.dm.GDXGame;
@@ -22,7 +23,8 @@ import squidpony.panel.IColoredString;
 /**
  * @author smelC
  */
-public abstract class ItemPanel<T extends Item, U extends Enum<?>> extends StuffPanel {
+/* New subclassers may want to override #isDisabled */
+public abstract class ItemPanel<T extends Item, U extends Enum<?> & ItemAction> extends StuffPanel {
 
 	protected final IAnimate player;
 	protected final T item;
@@ -56,9 +58,12 @@ public abstract class ItemPanel<T extends Item, U extends Enum<?>> extends Stuff
 		/* If this is changed, so should getDefaultFocusIndex */
 
 		for (U action : actions) {
-			result.add(hcc.translate(buttonText(msgs, action)));
-			if (isDisabled(action))
+			final IColoredString<Color> text = hcc.translate(buttonText(msgs, action));
+			if (isDisabled(action)) {
 				addDoNotBind(idx);
+				text.setColor(hcc.getDisabledButtonColor());
+			}
+			result.add(text);
 			idx++;
 		}
 
@@ -94,7 +99,7 @@ public abstract class ItemPanel<T extends Item, U extends Enum<?>> extends Stuff
 	}
 
 	protected boolean isDisabled(U u) {
-		return false;
+		return player.isDead() && u.forbiddenWhenDead();
 	}
 
 	@Override

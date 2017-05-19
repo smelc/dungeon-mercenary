@@ -8,6 +8,7 @@ import com.hgames.core.dm.attack.ContactAttackSolver;
 import com.hgames.core.dm.item.ArmorOrShield;
 import com.hgames.core.dm.item.CurseAffectedAction;
 import com.hgames.core.dm.item.Item;
+import com.hgames.core.dm.item.ItemAction;
 import com.hgames.core.dm.item.ItemWithRunics;
 
 import squidpony.squidmath.RNG;
@@ -160,7 +161,7 @@ public interface Armor extends Item, ItemWithRunics, ArmorOrShield {
 	/**
 	 * @author smelC
 	 */
-	public static enum ArmorActionKind implements CurseAffectedAction {
+	public static enum ArmorActionKind implements CurseAffectedAction, ItemAction {
 		EQUIP, UNEQUIP, DROP;
 
 		@Override
@@ -174,6 +175,18 @@ public interface Armor extends Item, ItemWithRunics, ArmorOrShield {
 			}
 			throw Utils.newUnmatchedISE(this);
 		}
+
+		@Override
+		public boolean forbiddenWhenDead() {
+			switch (this) {
+			case DROP:
+			case EQUIP:
+			case UNEQUIP:
+				return true;
+			}
+			throw Utils.newUnmatchedISE(this);
+		}
+
 	}
 
 }

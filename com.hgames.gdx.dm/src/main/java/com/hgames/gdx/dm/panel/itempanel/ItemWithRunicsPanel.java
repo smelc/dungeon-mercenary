@@ -4,6 +4,7 @@ import com.badlogic.gdx.graphics.Color;
 import com.hgames.core.dm.color.HColorCenter;
 import com.hgames.core.dm.gridelement.IAnimate;
 import com.hgames.core.dm.item.CurseAffectedAction;
+import com.hgames.core.dm.item.ItemAction;
 import com.hgames.core.dm.item.ItemWithRunics;
 import com.hgames.core.dm.messages.IMessages;
 import com.hgames.gdx.dm.GDXGame;
@@ -14,7 +15,7 @@ import squidpony.panel.IColoredString;
 /**
  * @author smelC
  */
-public abstract class ItemWithRunicsPanel<T extends ItemWithRunics, U extends Enum<?> & CurseAffectedAction>
+public abstract class ItemWithRunicsPanel<T extends ItemWithRunics, U extends Enum<?> & CurseAffectedAction & ItemAction>
 		extends ItemPanel<T, U> {
 
 	public ItemWithRunicsPanel(GDXGame game, IAnimate player, T item, U[] actions,
@@ -35,7 +36,7 @@ public abstract class ItemWithRunicsPanel<T extends ItemWithRunics, U extends En
 
 	@Override
 	protected boolean isDisabled(U u) {
-		return item.isCursed() && u.forbiddenWhenCursed();
+		return super.isDisabled(u) || (item.isCursed() && u.forbiddenWhenCursed());
 	}
 
 	@Override

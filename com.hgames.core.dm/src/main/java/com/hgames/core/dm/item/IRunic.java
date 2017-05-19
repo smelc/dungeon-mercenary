@@ -212,8 +212,18 @@ public interface IRunic extends Item {
 	 * 
 	 * @author smelC
 	 */
-	public static enum RunicActionKind {
-		APPLY, DROP
+	public static enum RunicActionKind implements ItemAction {
+		APPLY, DROP;
+
+		@Override
+		public boolean forbiddenWhenDead() {
+			switch (this) {
+			case APPLY:
+			case DROP:
+				return true;
+			}
+			throw Utils.newUnmatchedISE(this);
+		}
 	}
 
 	/**
