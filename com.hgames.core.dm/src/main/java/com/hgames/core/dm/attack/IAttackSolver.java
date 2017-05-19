@@ -161,6 +161,10 @@ public interface IAttackSolver {
 			return attacker;
 		}
 
+		public Game<T> getGame() {
+			return game;
+		}
+
 		@Override
 		public Level<?> getLevel() {
 			return level;
@@ -375,7 +379,7 @@ public interface IAttackSolver {
 
 		public void explodeBarrelAt(Level<?> level, Coord where, BarrelKind bk) {
 			if (bk.isExplosive())
-				/* May explode neary barrels */
+				/* May explode nearby barrels */
 				game.getScheduler()
 						.execute(new BombOrBarrelEvent<T>(game, level, new BarrelAboutToBlow(where, bk)));
 			else {

@@ -28,25 +28,8 @@ public class FireboltCellAffector implements IMapCellAffector {
 			return;
 		case FLOOR:
 			final Floor floor = (Floor) mc;
-			final FloorTerrain lop = floor.getLiquidOrPlant();
-			if (lop != null) {
-				switch (lop.kind) {
-				case GRASS:
-				case HIGH_GRASS:
-					/* Remove it */
-					floor.setStackTerrain(null);
-					break;
-				case BENCH:
-				case CHASM_NEIGHBOR:
-				case DEEP_WATER:
-				case GRAVAS:
-				case LAVA:
-				case MUD:
-				case SHALLOW_WATER:
-				case TOMB:
-					break;
-				}
-			}
+			/* Remove grass if any */
+			floor.removeStackTerrain(FloorTerrain.GRASSES_KINDS);
 			if (floor.hasBarrel())
 				solver.explodeBarrelAt(solver.getLevel(), targetCoord, floor.getBarrelKind());
 			return;

@@ -1,7 +1,9 @@
 package com.hgames.core.dm.gridelement.floor;
 
 import java.io.Serializable;
+import java.util.EnumSet;
 
+import com.hgames.core.dm.Utils;
 import com.hgames.core.dm.color.IFGColorProvider;
 
 /**
@@ -43,6 +45,8 @@ public class FloorTerrain implements IFGColorProvider, Serializable {
 	public static final FloorTerrain[] SHALLOW_WATERS = new FloorTerrain[5];
 	public static final FloorTerrain[] WATERS = new FloorTerrain[SHALLOW_WATERS.length];
 
+	public static final EnumSet<FloorTerrain.Kind> GRASSES_KINDS;
+
 	private static final long serialVersionUID = -3727801529660622831L;
 
 	static {
@@ -57,6 +61,26 @@ public class FloorTerrain implements IFGColorProvider, Serializable {
 			SHALLOW_WATERS[i] = new FloorTerrain(Kind.SHALLOW_WATER, i);
 		for (int i = 0; i < WATERS.length; i++)
 			WATERS[i] = new FloorTerrain(Kind.DEEP_WATER, i);
+
+		GRASSES_KINDS = EnumSet.noneOf(Kind.class);
+		for (Kind k : Kind.values()) {
+			switch (k) {
+			case GRASS:
+			case HIGH_GRASS:
+				GRASSES_KINDS.add(k);
+				continue;
+			case BENCH:
+			case CHASM_NEIGHBOR:
+			case DEEP_WATER:
+			case GRAVAS:
+			case LAVA:
+			case MUD:
+			case SHALLOW_WATER:
+			case TOMB:
+				continue;
+			}
+			throw Utils.newUnmatchedISE(k);
+		}
 	}
 
 	private FloorTerrain(Kind kind, int i) {
@@ -80,14 +104,16 @@ public class FloorTerrain implements IFGColorProvider, Serializable {
 	public static enum Kind {
 		/** Benchs */
 		@SuppressWarnings("hiding") BENCH,
-		/** Neighbor of {@link com.hgames.core.dm.gridelement.IMapCell.Chasm}. */
+		/**
+		 * Neighbor of {@link com.hgames.core.dm.gridelement.IMapCell.Chasm}.
+		 */
 		@SuppressWarnings("hiding") CHASM_NEIGHBOR,
 		/** Grass */
-		GRASS, 
+		GRASS,
 		/** Gravas */
 		@SuppressWarnings("hiding") GRAVAS,
 		/** High grass */
-		HIGH_GRASS, 
+		HIGH_GRASS,
 		/** Lava */
 		LAVA,
 		/** Lava */

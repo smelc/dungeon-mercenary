@@ -1,0 +1,96 @@
+package com.hgames.core.dm.attack.affector;
+
+import com.hgames.core.dm.Utils;
+import com.hgames.core.dm.attack.DragonBreathSolver;
+import com.hgames.core.dm.attack.SpellSolver;
+import com.hgames.core.dm.game.Game;
+import com.hgames.core.dm.gridelement.IAnimate;
+import com.hgames.core.dm.gridelement.IMapCell;
+import com.hgames.core.dm.gridelement.IMapCell.Floor.FloorAttribute;
+import com.hgames.core.dm.gridelement.IMapCellAffector;
+import com.hgames.core.dm.gridelement.floor.FloorTerrain;
+import com.hgames.core.dm.level.BarrelKind;
+import com.hgames.core.dm.monster.DragonColor;
+
+import squidpony.squidmath.Coord;
+
+public class DragonBreathCellAffector<T> implements IMapCellAffector {
+
+	private final SpellSolver<T> solver;
+	private /* @Nullable */ final DragonColor color;
+
+	public DragonBreathCellAffector(SpellSolver<T> solver, DragonColor color) {
+		this.solver = solver;
+		this.color = color;
+	}
+
+	@Override
+	public void affect(Coord c, IMapCell mc) {
+		affect(c, mc, false);
+	}
+
+	/**
+	 * @return true if this can be done asap, i.e. it it only affects a player
+	 *         or harmless stuff
+	 */
+	public boolean affect(Coord c, IMapCell mc, boolean dry) {
+		IAnimate walker = null;
+		boolean result = true;
+		switch (mc.getMapCellKind()) {
+		case CHASM:
+			walker = ((IMapCell.Chasm) mc).getWalker();
+			break;
+		case FLOOR:
+			final IMapCell.Floor floor = (IMapCell.Floor) mc;
+			walker = floor.getWalker();
+			for (FloorAttribute fa : FloorAttribute.values()) {
+				if (!floor.hasAttribute(fa))
+					continue;
+				switch (fa) {
+				case BARREL:
+					final BarrelKind bk = floor.getBarrelKind();
+					if (bk != null) {
+						if (!dry)
+							solver.explodeBarrelAt(solver.getLevel(), c, bk);
+						result &= false;
+					}
+					continue;
+				case DOOR:
+				case ITEM:
+				case ON_FIRE:
+				case TRAP:
+					continue;
+				}
+				throw Utils.newUnmatchedISE(fa);
+			}
+			/* Remove grass if any */
+			if (!dry) {
+				floor.removeStackTerrain(FloorTerrain.GRASSES_KINDS);
+				/*
+				 * Do not touch 'result', this doesn't forbid to do the effect
+				 * asap
+				 */
+			}
+			break;
+		case WALL:
+			return result;
+		}
+
+		if (walker == null)
+			return result;
+
+		if (!walker.isPlayer())
+			result &= false;
+
+		if (!dry) {
+			final Game<T> game = solver.getGame();
+			final DragonBreathSolver<T> sub = new DragonBreathSolver<T>(solver.getGame(), solver.getLevel(),
+					solver.getAttacker(), solver.getSpell(), color, walker);
+			sub.solve();
+			game.resolve(sub, false);
+		}
+
+		return result;
+	}
+
+}

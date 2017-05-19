@@ -488,6 +488,17 @@ public interface IMapCell extends com.hgames.rhogue.grid.IMapCell, Serializable 
 			this.lop = st;
 		}
 
+		public boolean removeStackTerrain(EnumSet<FloorTerrain.Kind> toRemove) {
+			if (this.lop == null)
+				return false;
+			if (this.lop.kind == null)
+				return false;
+			if (!toRemove.contains(this.lop.kind))
+				return false;
+			setStackTerrain(null);
+			return true;
+		}
+
 		/**
 		 * @return {@code null} if not burning
 		 */

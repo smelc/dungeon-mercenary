@@ -321,6 +321,7 @@ public class AnimationsPerformer implements IAnimationsPerformer {
 
 		switch (todo.getAnimationKind()) {
 		case BREATH: {
+			// FIXME CH Use the IMapCellAffector
 			final IAnimation.Breath b = (IAnimation.Breath) todo;
 			final int approxNbCells = b.distance2Cells.size() * 2;
 			application = new ArrayList<CoordNDouble>(approxNbCells);

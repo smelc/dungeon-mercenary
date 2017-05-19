@@ -713,6 +713,8 @@ public interface IAnimation {
 
 		public final IColor color;
 
+		public IMapCellAffector affector;
+
 		/**
 		 * @param level
 		 * @param distance2Cells

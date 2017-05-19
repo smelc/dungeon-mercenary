@@ -1,7 +1,6 @@
 package com.hgames.core.dm.attack;
 
 import java.util.ArrayList;
-import java.util.Collection;
 import java.util.HashMap;
 import java.util.Iterator;
 import java.util.List;
@@ -18,7 +17,7 @@ import com.hgames.core.dm.Utils.CoordAndDistance;
 import com.hgames.core.dm.animations.IAnimation;
 import com.hgames.core.dm.animations.statuspanel.HealthPotionAnimation;
 import com.hgames.core.dm.animations.statuspanel.VampirismAnimation;
-import com.hgames.core.dm.attack.LightningSolver.LightningTrigger;
+import com.hgames.core.dm.attack.affector.DragonBreathCellAffector;
 import com.hgames.core.dm.attack.affector.FireboltCellAffector;
 import com.hgames.core.dm.attack.force.ForceSolver;
 import com.hgames.core.dm.attack.teleportation.BarrelTeleporter;
@@ -141,6 +140,10 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 		return wasCast;
 	}
 
+	public Spell getSpell() {
+		return spell;
+	}
+
 	private void dispose() {
 		if (targetChooser != null)
 			global.pool.freeTargetChooser(targetChooser);
@@ -238,14 +241,11 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 		final IAOE.BreathAOE aoe = new IAOE.BreathAOE(attackerc, target);
 		final Set<CoordNDouble> area = aoe.effect();
 
-		/* Do it */
-		final IMapCell[][] map = level.grid.map;
-
 		/*
 		 * Let's check if another dragon is covered. If yes, the dragon doesn't
 		 * breath. Otherwise he doesn't care.
 		 */
-		if (attacker.getMonsterKind().toDragonColor() != null) {
+		if (attacker.getMonsterKind().isDragon()) {
 			for (CoordNDouble covered : area) {
 				final IAnimate walker = level.extras.getWalkerAt(covered.c.x, covered.c.y);
 				if (walker != null && walker.getMonsterKind().isDragon())
@@ -254,14 +254,14 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 			}
 		}
 
-		/* Do the effect */
 		final /* @Nullable */ DragonColor dragonColor = mkind.toDragonColor();
-		final int spellLevel = spell.getEffectiveLevel();
-		for (CoordNDouble covered : area) {
-			final IAnimate walker = level.extras.getWalkerAt(covered.c.x, covered.c.y);
-			if (walker != null)
-				handleDragonBreathAnimateHit(attacker, dragonColor, spellLevel, walker, false);
-		}
+		final DragonBreathCellAffector<T> affector = new DragonBreathCellAffector<T>(this, dragonColor);
+
+		/*
+		 * We try do the effect synchronously, so that battling dragons is
+		 * smoother.
+		 */
+		boolean asap = true;
 
 		/* Do the animation */
 		final IColor color = dragonColor == null ? spell.toOffensiveColor() : dragonColor.getColor();
@@ -276,26 +276,27 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 				distance2Cells.put(d, list);
 			}
 			list.add(c);
+			final IMapCell mc = level.getMapCellAt(c);
+			assert mc != null;
+			if (mc != null)
+				asap &= affector.affect(c, mc, true);
 		}
-		final IAnimation anim = new IAnimation.Breath(level, distance2Cells, color, true);
-		if (coversBarrels(area)) {
-			final Runnable destroyBarrels = new MustRunnable() {
-				@Override
-				public void run0() {
-					final Level<?> level = attacker.getLevel();
-					for (CoordNDouble covered : area) {
-						final IMapCell sge = map[covered.c.x][covered.c.y];
-						final BarrelKind bk = getBarrelKind(sge);
-						if (bk != null)
-							explodeBarrelAt(level, covered.c, bk);
-					}
-				}
-			};
-			anim.setPost(destroyBarrels);
+
+		if (asap) {
+			/* Avoid locking the game: do effect asap */
+			for (CoordNDouble cnd : area) {
+				final Coord c = cnd.c;
+				final IMapCell mc = level.getMapCellAt(c);
+				assert mc != null;
+				if (mc != null)
+					affector.affect(c, mc);
+			}
+		} else {
+			final IAnimation.Breath anim = new IAnimation.Breath(level, distance2Cells, color, true);
+			anim.affector = affector;
 			anim.setLockInputAndIgnoreScheduling();
+			addAnimation(anim);
 		}
-		/* else avoid locking the game */
-		addAnimation(anim);
 		return true;
 	}
 
@@ -318,14 +319,22 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 			a = new IAnimation.Slide(level, start, sym, offensiveColor, targetCoord, createLight, duration);
 		}
 
+		/*
+		 * We only need to do the hit on the target (i.e. we don't need to call
+		 * FireboltCellAffector in the affector), because the caller already
+		 * took care of cutting the beam so that it stops at the target if any.
+		 */
+
 		a.affector = new FireboltCellAffector(this);
 
 		if (target != null) {
 			a.setPost(new MustRunnable() {
 				@Override
 				protected void run0() {
-					handleFireboltOrSlayingOrVanillaBreathAnimateHit(slayingKind == null, offensiveColor,
-							target, true);
+					final IAttackSolver solver = new FireboltOrSlayingSpellSolver<>(game, level, attacker,
+							spell, target, offensiveColor, firebolt);
+					solver.solve();
+					game.resolve(solver, true);
 				}
 			});
 		}
@@ -1114,84 +1123,6 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 		return walker;
 	}
 
-	/**
-	 * @param color
-	 *            Nullable when cast not by a dragon
-	 */
-	/*
-	 * No need for a method handling the hit of a Coord, it is done in
-	 * solveDragonBreath
-	 */
-	private void handleDragonBreathAnimateHit(IAnimate caster, /* @Nullable */ DragonColor color, int level,
-			/* @Nullable */ IAnimate hit, boolean async) {
-		if (hit == null || hit == attacker)
-			return;
-		if (color == null) {
-			handleFireboltOrSlayingOrVanillaBreathAnimateHit(null, Colors.WHITE, hit, async);
-		} else {
-			switch (color) {
-			case GREEN:
-				final boolean affected = ContactAttackSolver.handlePoison(level, global.detailRNG, attacked,
-						/* hit proba */ 100);
-				if (affected)
-					addInfo(global.messages.hitByDragonBreath(attacked, caster, color));
-				return;
-			case BLUE:
-				final IAttackSolver lsolver = new LightningSolver<T>(game, attacked.getLevel(), attacker,
-						level, attacked, LightningTrigger.DRAGON_BREATH);
-				lsolver.solve();
-				lsolver.pourInto(this);
-				return;
-			case BLACK:
-			case GOLD:
-			case RED:
-				handleFireboltOrSlayingOrVanillaBreathAnimateHit(null,
-						color == null ? Colors.WHITE : color.getColor(), hit, async);
-				return;
-			}
-			throw Utils.newUnmatchedISE(color);
-		}
-	}
-
-	private void handleFireboltOrSlayingOrVanillaBreathAnimateHit(Boolean fireboltOrSlayingOrBreath,
-			IColor textColor, /* @Nullable */ IAnimate hit, boolean async) {
-		if (hit == null)
-			/* Nothing to do */
-			return;
-		if (hit.isDead())
-			/* Got killed asynchronously!? */
-			return;
-		final Level<?> l = hit.getLevel();
-		final IAttackSolver.Skeleton<T, IAnimate> affected = async
-				? new NopAttackSolver<T, IAnimate>(game, level, attacker) : this;
-		if (hit.isPlayer() || (l != null && Boolean.TRUE.equals(l.visibleByPlayersFOV(hit.toCoord())))) {
-			affected.addInfo(global.messages.theFooSkinBurnsAsHesHitByFireboltOrSlayingProjectile(hit,
-					fireboltOrSlayingOrBreath), textColor);
-		}
-		final int effectiveLevel = spell.getEffectiveLevel();
-		final int damages = SpellKind.getDamages(
-				fireboltOrSlayingOrBreath == null ? SpellKind.DRAGON_BREATH
-						: (fireboltOrSlayingOrBreath ? SpellKind.FIREBOLT : SpellKind.DRAGON_SLAYING),
-				effectiveLevel);
-		affected.doDamages(attacker, hit, damages, false);
-		if (async) {
-			affected.pourInto(this);
-			game.resolve(affected, true);
-		} else
-			assert affected == this;
-	}
-
-	private boolean coversBarrels(Collection<? extends CoordNDouble> cs) {
-		final Iterator<? extends CoordNDouble> it = cs.iterator();
-		while (it.hasNext()) {
-			final Coord c = it.next().c;
-			final IMapCell sge = level.grid.map[c.x][c.y];
-			if (getBarrelKind(sge) != null)
-				return true;
-		}
-		return false;
-	}
-
 	private void addNineSparksAnimation(Level<?> level, Coord coord, IColor color) {
 		if (level != null)
 			addAnimation(
@@ -1212,18 +1143,6 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 			animation = new IAnimation.Beam(level, -1, shiftedStart, end, true, color, true);
 		}
 		return animation;
-	}
-
-	private /* @Nullable */ BarrelKind getBarrelKind(IMapCell sge) {
-		switch (sge.getMapCellKind()) {
-		case FLOOR:
-			final IMapCell.Floor stack = (IMapCell.Floor) sge;
-			return stack.getBarrelKind();
-		case CHASM:
-		case WALL:
-			return null;
-		}
-		throw Utils.newUnmatchedISE(sge.getMapCellKind());
 	}
 
 	private int spellLevelToColorLevel() {
