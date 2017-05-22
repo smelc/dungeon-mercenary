@@ -74,13 +74,15 @@ public class GameInputProcessor implements InputProcessor {
 			return false;
 
 		final boolean isPlayerTurn = game.getPlayerService().isPlayerTurn();
+		final boolean lost = game.extras.isLost();
 
-		if (!isPlayerTurn && !game.extras.isLost()) {
-			handleNotPlayerTurn(game);
-			return false;
-		}
+		if (!lost) {
+			if (!isPlayerTurn) {
+				handleNotPlayerTurn(game);
+				return false;
+			}
 
-		if (isPlayerTurn) {
+			assert isPlayerTurn;
 			final Direction dir = getArrowDirection(keycode);
 			if (dir != null) {
 				if (Global.EXTRA_DEBUG)
@@ -502,6 +504,10 @@ public class GameInputProcessor implements InputProcessor {
 		currentlyMoving.addDeltaTime(delta);
 		if (!currentlyMoving.shouldHandleContinuousMove())
 			return false;
+		if (game.extras.isLost()) {
+			currentlyMoving.setNotMoving();
+			return false;
+		}
 		final Direction dir = currentlyMoving.getMovingDirection();
 		if (dir == null) {
 			assert false;
@@ -534,6 +540,8 @@ public class GameInputProcessor implements InputProcessor {
 	private void handleDirection(Direction d) {
 		if (d == Direction.NONE)
 			return;
+
+		assert !game.extras.isLost();
 
 		if (game.extras.isInPathChoosingMode()) {
 			final PathChoosingMode throwMode = game.getThrowMode();

@@ -57,12 +57,22 @@ public class TransmuteSecondPanel extends StuffPanel {
 		text.addText(messages.transmuteInto(hcc, toTransmute));
 		images = transmutableTo(fk, toTransmute);
 		final ItemPresenter<Color> ip = game.getItemPresenter();
+		/*
+		 * Normally this is useless because this panel cannot be opened when
+		 * dead, but being safe.
+		 */
+		final boolean dead = player.isDead();
 		for (RunicKind image : images) {
 			if (image == null)
 				/* Should not happen */
 				continue;
 			final IRunic item = IRunic.Util.getReadOnlyLevel1(image);
-			text.addTextOnNewLine(ip.present(item, 1));
+			final IColoredString<Color> textAtom = ip.present(item, 1);
+			if (dead) {
+				textAtom.setColor(hcc.getDisabledButtonColor());
+				addDoNotBind(text.size());
+			}
+			text.addTextOnNewLine(textAtom);
 		}
 		text.addTextOnNewLine(messages.cancel());
 

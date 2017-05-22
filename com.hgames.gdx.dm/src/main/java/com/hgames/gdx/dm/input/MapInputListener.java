@@ -149,6 +149,8 @@ public class MapInputListener extends InputListener {
 			assert throwMode != null;
 			if (throwMode == null)
 				return false;
+			if (doer.isDead())
+				return false;
 
 			final Queue<Coord> line = Bresenham.line2D(doer.toCoord(), Coord.get(x, y));
 
@@ -158,6 +160,7 @@ public class MapInputListener extends InputListener {
 
 			return true;
 		} else {
+			// Block OK when dead
 			final MenusManager mm = game.getMenusManager();
 			final Coord displayed = mm.getExploredCoordinate();
 			if (displayed != null && (displayed.x != x || displayed.y != y)) {
@@ -212,6 +215,7 @@ public class MapInputListener extends InputListener {
 	}
 
 	private void touchUpOnPlayer(IAnimate player) {
+		assert !player.isDead();
 		if (game.extras.isInPathChoosingMode()) {
 			GameInputProcessor.resolveThrowModeOnCaster(game);
 		} else {

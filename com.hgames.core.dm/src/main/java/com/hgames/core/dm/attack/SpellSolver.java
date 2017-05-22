@@ -232,6 +232,8 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 				return false;
 		}
 
+		// FIXME CH PROOF READ ME
+
 		if (SpellKind.DRAGON_BREATH.needLOS()
 				&& !level.grid.calculateLOS(true, attackerc.x, attackerc.y, target.x, target.y))
 			/* No LOS */

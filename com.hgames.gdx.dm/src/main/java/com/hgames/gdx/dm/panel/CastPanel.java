@@ -5,8 +5,8 @@ import java.util.List;
 
 import com.badlogic.gdx.graphics.Color;
 import com.hgames.core.dm.Global;
-import com.hgames.core.dm.Tags;
 import com.hgames.core.dm.IKeysInterpretation.Action;
+import com.hgames.core.dm.Tags;
 import com.hgames.core.dm.color.HColorCenter;
 import com.hgames.core.dm.gridelement.IAnimate;
 import com.hgames.core.dm.item.ItemPresenter;
@@ -44,6 +44,7 @@ public final class CastPanel extends StuffPanel {
 		this.spells = new ArrayList<Spell>(nbp);
 		final ItemPresenter<Color> ip = game.getItemPresenter();
 		if (spells != null) {
+			final boolean dead = player.isDead();
 			for (int i = 0, j = 1; i < nbp; i++) {
 				final Spell spell = spells.get(i);
 				if (spell == null) {
@@ -53,9 +54,13 @@ public final class CastPanel extends StuffPanel {
 				this.spells.add(spell);
 				addUnbindable(spell.toDraw());
 				final IColoredString<IColor> ics = ip.presentIColor(spell, 1);
-				if (spell.isReady())
+				if (spell.isReady()) {
+					if (dead)
+						ics.setColor(hcc.toIColor(hcc.getDisabledButtonColor()));
 					buttonsText.add(hcc.translate(ics));
-				else if (!spell.isBlank()) {
+					if (dead)
+						addDoNotBind(j);
+				} else if (!spell.isBlank()) {
 					final String toShow = ics.present();
 					final IColoredString<Color> buf = IColoredString.Impl.create();
 					PermanentInventoryPanel.appendCooldowningSpell(hcc, buf, spell, toShow);
@@ -123,9 +128,8 @@ public final class CastPanel extends StuffPanel {
 
 		assert jdx < tsz;
 		final Spell spell = spells.get(jdx);
-		if (!spell.isReady()) {
+		if (!spell.isReady() || player.isDead())
 			return;
-		}
 
 		/* Go into casting mode */
 		goIntoCastingMode(spell);

@@ -44,10 +44,16 @@ public final class DropPanel extends StuffPanel {
 				.present(game.getItemPresenter());
 		final int nbi = iids.size();
 		this.toDrop = new ArrayList<Item>(nbi);
+		final boolean dead = player.isDead();
 		for (int i = 0; i < nbi; i++) {
 			final InventoryItemDisplay<IColor> iid = iids.get(i);
 			toDrop.add(iid.item);
+			if (dead)
+				iid.display.setColor(hcc.toIColor(hcc.getDisabledButtonColor()));
 			buttonsText.add(hcc.translate(iid.display));
+			if (dead)
+				// +1 to account for the header
+				addDoNotBind(i + 1);
 		}
 
 		buttonsText.addTextOnNewLine(msgs.cancel());
@@ -97,6 +103,10 @@ public final class DropPanel extends StuffPanel {
 			Global.errLog(Tags.MENUS, "Unexpected index in drop menu: " + index);
 			return;
 		}
+
+		if (player.isDead())
+			/* Should not do */
+			return;
 
 		assert jdx < tsz;
 

@@ -53,12 +53,18 @@ public final class ForgePanel extends StuffPanel {
 		text.addText(" ");
 		text.addText(messages.aForge(forge.getForgeKind()));
 		final int charges = forge.getMeltingCharges();
-		text.addColoredTextOnNewLine(getMeltMessage(messages), 0 < charges ? c : disabled);
+		/*
+		 * Normally this is useless because this panel cannot be opened when
+		 * dead, but being safe.
+		 */
+		final boolean dead = player.isDead();
+		final Color defaultc = dead ? disabled : c;
+		text.addColoredTextOnNewLine(getMeltMessage(messages), 0 < charges ? defaultc : disabled);
 		if (charges < 1)
 			addDoNotBind(1);
-		text.addColoredTextOnNewLine(messages.transmute(), c);
-		text.addColoredTextOnNewLine(messages.description(), c);
-		text.addColoredTextOnNewLine(messages.cancel(), c);
+		text.addColoredTextOnNewLine(messages.transmute(), defaultc);
+		text.addColoredTextOnNewLine(messages.description(), defaultc);
+		text.addColoredTextOnNewLine(messages.cancel(), defaultc);
 
 		setButtons(text);
 
@@ -77,11 +83,13 @@ public final class ForgePanel extends StuffPanel {
 			/* The header, should not happen */
 			return;
 		case 1:
-			handleMeltRequest();
+			if (!player.isDead())
+				handleMeltRequest();
 			return;
 		case 2:
 			/* Transmute */
-			handleTransmuteRequest();
+			if (!player.isDead())
+				handleTransmuteRequest();
 			return;
 		case 3:
 			/* Description */

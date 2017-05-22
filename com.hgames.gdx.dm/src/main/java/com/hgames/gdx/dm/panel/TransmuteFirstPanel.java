@@ -7,6 +7,7 @@ import java.util.List;
 import com.badlogic.gdx.graphics.Color;
 import com.hgames.core.dm.Global;
 import com.hgames.core.dm.Tags;
+import com.hgames.core.dm.color.HColorCenter;
 import com.hgames.core.dm.grid.Constants;
 import com.hgames.core.dm.gridelement.IAnimate;
 import com.hgames.core.dm.gridelement.wall.Forge;
@@ -46,10 +47,16 @@ public final class TransmuteFirstPanel extends StuffPanel {
 		addUnbindable(Constants.RUNIC);
 
 		final IMessages messages = game.getGlobal().messages;
+		final HColorCenter<Color> hcc = game.getColorCenter();
 		final ColoredStringList<Color> text = ColoredStringList.create();
 		final EnumSet<RunicKind> added = EnumSet.noneOf(RunicKind.class);
 		text.addText(messages.transmute() + ":");
 		final ItemPresenter<Color> ip = game.getItemPresenter();
+		/*
+		 * Normally this is useless because this panel cannot be opened when
+		 * dead, but being safe.
+		 */
+		final boolean dead = player.isDead();
 		for (RunicKind rk : transmutableRunics.keySet()) {
 			int level = transmutableRunics.count(rk);
 			if (level < 1)
@@ -57,7 +64,12 @@ public final class TransmuteFirstPanel extends StuffPanel {
 			final Item i = IRunic.Util.getReadOnlyLevel1(rk);
 			while (1 <= level) {
 				if (added.add(rk)) {
-					text.addTextOnNewLine(ip.present(i, 1));
+					final IColoredString<Color> atom = ip.present(i, 1);
+					if (dead) {
+						atom.setColor(hcc.getDisabledButtonColor());
+						addDoNotBind(text.size());
+					}
+					text.addTextOnNewLine(atom);
 					transmutable.add(rk);
 				}
 				level--;
@@ -99,6 +111,9 @@ public final class TransmuteFirstPanel extends StuffPanel {
 			cancel();
 			return;
 		}
+
+		if (player.isDead())
+			return;
 
 		final RunicKind toTransmute = transmutable.get(j);
 		final MenusManager mm = game.getMenusManager();

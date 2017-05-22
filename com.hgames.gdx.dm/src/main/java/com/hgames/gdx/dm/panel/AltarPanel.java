@@ -47,7 +47,12 @@ public final class AltarPanel extends StuffPanel {
 		first.append(messages.anAltar(altar.ak), c);
 		text.add(first);
 		text.add(IColoredString.Impl.create(messages.activate(), c));
-		text.add(IColoredString.Impl.create(messages.description(), c));
+		/*
+		 * Normally this is useless because this panel cannot be opened when
+		 * dead, but being safe.
+		 */
+		final boolean dead = player.isDead();
+		text.add(IColoredString.Impl.create(messages.description(), dead ? hcc.getDisabledButtonColor() : c));
 		text.add(IColoredString.Impl.create(messages.cancel(), c));
 
 		setButtons(text);
@@ -64,7 +69,8 @@ public final class AltarPanel extends StuffPanel {
 			return;
 		case 1:
 			/* On the way to activation */
-			new GDXAltarSolver(game, player, altar).solve();
+			if (!player.isDead())
+				new GDXAltarSolver(game, player, altar).solve();
 			break;
 		case 2:
 			/* Description */
@@ -100,4 +106,5 @@ public final class AltarPanel extends StuffPanel {
 	protected void cancel() {
 		game.getMenusManager().closeAltarMenu();
 	}
+
 }

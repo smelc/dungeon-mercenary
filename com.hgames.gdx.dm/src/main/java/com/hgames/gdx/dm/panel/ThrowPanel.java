@@ -6,6 +6,7 @@ import java.util.List;
 import com.badlogic.gdx.graphics.Color;
 import com.hgames.core.dm.Global;
 import com.hgames.core.dm.Tags;
+import com.hgames.core.dm.color.HColorCenter;
 import com.hgames.core.dm.IKeysInterpretation.Action;
 import com.hgames.core.dm.gridelement.IAnimate;
 import com.hgames.core.dm.item.Inventory;
@@ -71,12 +72,23 @@ public final class ThrowPanel extends StuffPanel {
 		if (inventory == null)
 			return;
 		final ItemPresenter<Color> ip = game.getItemPresenter();
+		final HColorCenter<Color> hcc = game.getColorCenter();
+		/*
+		 * Should be useless, since this panel cannot be opened when dead; but
+		 * being safe
+		 */
+		final boolean dead = player.isDead();
 		for (BombKind k : BombKind.values()) {
 			if (inventory.hasAtLeastOne(k)) {
 				final Bomb stub = Bombs.getReadOnly(k);
 				this.items.add(stub);
 				/* 1: Because a bomb is thrown one at a time */
-				buttonsText.add(ip.present(stub, 1));
+				final IColoredString<Color> text = ip.present(stub, 1);
+				if (dead) {
+					text.setColor(hcc.getDisabledButtonColor());
+					addDoNotBind(buttonsText.size());
+				}
+				buttonsText.add(text);
 			}
 		}
 	}
@@ -87,12 +99,23 @@ public final class ThrowPanel extends StuffPanel {
 		if (inventory == null)
 			return;
 		final ItemPresenter<Color> ip = game.getItemPresenter();
+		final HColorCenter<Color> hcc = game.getColorCenter();
+		/*
+		 * Should be useless, since this panel cannot be opened when dead; but
+		 * being safe
+		 */
+		final boolean dead = player.isDead();
 		for (PotionKind k : PotionKind.values()) {
 			if (inventory.hasAtLeastOne(k)) {
 				final Potion stub = Potions.getReadOnly(k);
 				this.items.add(stub);
 				/* 1: Because a potion is thrown one at a time */
-				buttonsText.add(ip.present(stub, 1));
+				final IColoredString<Color> text = ip.present(stub, 1);
+				if (dead) {
+					text.setColor(hcc.getDisabledButtonColor());
+					addDoNotBind(buttonsText.size());
+				}
+				buttonsText.add(text);
 			}
 		}
 	}
@@ -131,6 +154,9 @@ public final class ThrowPanel extends StuffPanel {
 			Global.errLog(Tags.MENUS, "Unexpected index in throw menu: " + index);
 			return;
 		}
+
+		if (player.isDead())
+			return;
 
 		assert jdx < tsz;
 		final ThrowableOrSpellItem item = items.get(jdx);
