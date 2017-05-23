@@ -15,6 +15,21 @@ then
 	run rm "$GRADLE_GEN_JAR"
 fi
 
+declare -r GIP="com.hgames.gdx.dm/src/main/java/com/hgames/gdx/dm/input/GameInputProcessor.java"
+if [[ ! -e "$GIP" ]]; then echo "Expecting $GIP to exist. Exiting."; exit 1; fi
+declare -r COMMAND_MODE=`grep ALLOW_COMMAND_MODE "$GIP" | grep = | sed 's/.*= Boolean.\(.*\);/\1/'`
+if [[ "$COMMAND_MODE" != "FALSE" ]]
+then
+	echo "ALLOW_COMMAND_MODE is set to $COMMAND_MODE, while I'm expecting FALSE to release. Are you sure ? Write 'ok' to continue. Anything else will cancel."
+	read INPUT
+	if [[ "$INPUT" != "ok" ]]
+	then
+		echo "Read '$INPUT'. Exiting."
+		exit 0
+	fi
+	echo "Read '$INPUT', continuing."
+fi
+
 cd gradle.dm
 run gradle shadowJar || { echo "gradle failed ($?). Exiting."; exit $?; }
 run cd -
