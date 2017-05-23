@@ -75,6 +75,7 @@ public class GameInputProcessor implements InputProcessor {
 
 		final boolean isPlayerTurn = game.getPlayerService().isPlayerTurn();
 		final boolean lost = game.extras.isLost();
+		final boolean someMenu = game.getMenusManager().isSomeMenuOpen();
 
 		if (!lost) {
 			if (!isPlayerTurn) {
@@ -84,7 +85,8 @@ public class GameInputProcessor implements InputProcessor {
 
 			assert isPlayerTurn;
 			final Direction dir = getArrowDirection(keycode);
-			if (dir != null) {
+			/* If someMenu holds, we want the Stage to handle the arrow */
+			if (dir != null && !someMenu) {
 				if (Global.EXTRA_DEBUG)
 					Global.infoLog(Tags.INPUT, "Marking player(s) as moving to: " + dir);
 				currentlyMoving.setMoving(dir);
