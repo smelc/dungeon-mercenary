@@ -31,8 +31,10 @@ abstract class GenericBoostedItemParser<K> {
 		if (chosen == null) {
 			final StringBuilder expl = new StringBuilder(
 					"In command: unrecognized kind: " + tail + ". Recognized kinds:");
-			for (K k : domain)
-				expl.append(" " + presentKind(k));
+			for (int i = 0; i < domain.length; i++) {
+				final K k = domain[i];
+				expl.append((i == 0 ? " " : ", ") + presentKind(k));
+			}
 
 			return Sum.<Item, String> createRight(expl.toString());
 		} else {
@@ -51,6 +53,11 @@ abstract class GenericBoostedItemParser<K> {
 
 	protected abstract String presentKind(K k);
 
-	protected abstract Item buildItem(K k, int boost);
+	/**
+	 * @param k
+	 * @param boost
+	 * @return null if {@code k} cannot be honored.
+	 */
+	protected abstract /* @Nullable */ Item buildItem(K k, int boost);
 
 }

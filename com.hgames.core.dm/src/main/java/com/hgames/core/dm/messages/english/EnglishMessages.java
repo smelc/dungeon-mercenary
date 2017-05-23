@@ -3238,7 +3238,7 @@ public class EnglishMessages extends MessagesSkeleton {
 		throw Utils.newUnmatchedISE(iwr.getIWRKind());
 	}
 
-	String en_presentWeaponKind(Weapon.WeaponKind wkind) {
+	public String en_presentWeaponKind(Weapon.WeaponKind wkind) {
 		switch (wkind) {
 		case AXE:
 			return "small axe";
@@ -3260,7 +3260,7 @@ public class EnglishMessages extends MessagesSkeleton {
 		throw Utils.newUnmatchedISE(wkind);
 	}
 
-	protected String en_presentArmorKind(Armor.ArmorKind akind) {
+	public String en_presentArmorKind(Armor.ArmorKind akind) {
 		switch (akind) {
 		case BANDED_MAIL:
 			return "banded mail";
@@ -3419,7 +3419,7 @@ public class EnglishMessages extends MessagesSkeleton {
 		throw Utils.newUnmatchedISE(bkind);
 	}
 
-	private String en_presentShieldKind(Shield.ShieldKind sk) {
+	public String en_presentShieldKind(Shield.ShieldKind sk) {
 		switch (sk) {
 		case LIGHT_WOOD_SHIELD:
 			return "buckler";

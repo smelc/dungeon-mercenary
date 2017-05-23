@@ -4,9 +4,12 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
+import com.hgames.core.dm.Global;
+import com.hgames.core.dm.Tags;
 import com.hgames.core.dm.Utils;
 import com.hgames.core.dm.item.IRunic.RunicKind;
 import com.hgames.core.dm.item.Item.ItemCategory;
+import com.hgames.core.dm.item.weapon.Weapon.WeaponKind;
 
 import squidpony.squidmath.RNG;
 
@@ -115,6 +118,29 @@ public class Weapons {
 			return rng.getRandomElement(ALL_MIDDLE_WEAPONS).deepClone();
 		}
 		throw Utils.newUnmatchedISE(c);
+	}
+
+	public static /* @Nullable */ Weapon getFreshClone(WeaponKind k) {
+		switch (k) {
+		case AXE:
+			return AXE.deepClone();
+		case DAGGER:
+			return DAGGER.deepClone();
+		case FALCHION:
+			return FALCHION.deepClone();
+		case GREAT_AXE:
+			return GREAT_AXE.deepClone();
+		case HAMMER:
+			return HAMMER.deepClone();
+		case SWORD:
+			return SWORD.deepClone();
+		case WARHAMMER:
+			return WARHAMMER.deepClone();
+		case MONSTER_ONLY:
+			Global.errLog(Tags.GAME, "Cannot obtain a " + k + " weapon");
+			return null;
+		}
+		throw Utils.newUnmatchedISE(k);
 	}
 
 	/**

@@ -7,12 +7,20 @@ import com.hgames.core.dm.item.IRunic;
 import com.hgames.core.dm.item.IRunic.RunicKind;
 import com.hgames.core.dm.item.IRunics;
 import com.hgames.core.dm.item.Item;
+import com.hgames.core.dm.item.ItemWithRunics;
+import com.hgames.core.dm.item.armor.Armor.ArmorKind;
+import com.hgames.core.dm.item.armor.ArmorImpl;
 import com.hgames.core.dm.item.potion.Potion.PotionKind;
 import com.hgames.core.dm.item.potion.PotionImpl;
 import com.hgames.core.dm.item.ring.RingImpl;
 import com.hgames.core.dm.item.ring.RingKind;
+import com.hgames.core.dm.item.shield.Shield.ShieldKind;
+import com.hgames.core.dm.item.shield.ShieldImpl;
 import com.hgames.core.dm.item.spell.Spell.SpellKind;
 import com.hgames.core.dm.item.spell.SpellImpl;
+import com.hgames.core.dm.item.weapon.Weapon;
+import com.hgames.core.dm.item.weapon.Weapon.WeaponKind;
+import com.hgames.core.dm.item.weapon.Weapons;
 import com.hgames.core.dm.messages.english.EnglishMessages;
 import com.hgames.lib.Strings;
 import com.hgames.lib.sum.Sum;
@@ -95,6 +103,65 @@ public class CommandParser {
 			};
 			itemParsers.add(new SubParserImpl<PotionKind>(parser, "potion of"));
 		}
+
+		{
+			final GenericBoostedItemParser<WeaponKind> parser = new GenericBoostedItemParser<WeaponKind>(
+					WeaponKind.values()) {
+				@Override
+				protected String presentKind(WeaponKind k) {
+					return emsgs.en_presentWeaponKind(k);
+				}
+
+				@Override
+				protected Item buildItem(WeaponKind k, int boost) {
+					Weapon result = Weapons.getFreshClone(k);
+					if (result == null)
+						return result;
+					if (0 < boost)
+						result = result.addToRunicKindLevel(RunicKind.VANILLA, boost);
+					return result;
+				}
+			};
+			itemParsers.add(new SubParserImpl<WeaponKind>(parser, "weapon"));
+		}
+
+		{
+			final GenericBoostedItemParser<ArmorKind> parser = new GenericBoostedItemParser<ArmorKind>(
+					ArmorKind.values()) {
+				@Override
+				protected String presentKind(ArmorKind k) {
+					return emsgs.en_presentArmorKind(k);
+				}
+
+				@Override
+				protected Item buildItem(ArmorKind k, int boost) {
+					ItemWithRunics result = new ArmorImpl(k, null, false);
+					if (0 < boost)
+						result = result.addToRunicKindLevel(RunicKind.VANILLA, boost);
+					return result;
+				}
+			};
+			itemParsers.add(new SubParserImpl<ArmorKind>(parser, "armor"));
+		}
+
+		{
+			final GenericBoostedItemParser<ShieldKind> parser = new GenericBoostedItemParser<ShieldKind>(
+					ShieldKind.values()) {
+				@Override
+				protected String presentKind(ShieldKind k) {
+					return emsgs.en_presentShieldKind(k);
+				}
+
+				@Override
+				protected Item buildItem(ShieldKind k, int boost) {
+					ItemWithRunics result = new ShieldImpl(k, null, false);
+					if (0 < boost)
+						result = result.addToRunicKindLevel(RunicKind.VANILLA, boost);
+					return result;
+				}
+			};
+			itemParsers.add(new SubParserImpl<ShieldKind>(parser, "shield"));
+		}
 	}
 
 	/**
@@ -131,9 +198,11 @@ public class CommandParser {
 
 	static <K> Sum<Command, String> useParser(GenericBoostedItemParser<K> parser, String full, String tail) {
 		final Sum<Item, String> parsed = parser.parse(tail);
-		if (parsed.isLeft())
-			return newGimmeCommand(full, parsed.getLeft());
-		else
+		if (parsed.isLeft()) {
+			final Item item = parsed.getLeft();
+			return item == null ? explanation("requested item cannot be obtained")
+					: newGimmeCommand(full, item);
+		} else
 			return explanation(parsed.getRight());
 	}
 
