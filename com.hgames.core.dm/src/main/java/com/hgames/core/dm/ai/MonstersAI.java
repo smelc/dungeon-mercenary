@@ -87,7 +87,7 @@ public final class MonstersAI<T> extends AIForAll<T> {
 		}
 		case HUNTING: {
 			if (animate.getTeam() == Team.NEUTRAL) {
-				Global.errLog(Tags.AI, "A neutral monster is hunting. Recovering..");
+				Global.errLog(Tags.AI, "A neutral monster is hunting. Recovering.");
 				Wandering.startWander(this, level);
 			} else
 				Hunting.tryHunting(this, mas);
@@ -120,8 +120,12 @@ public final class MonstersAI<T> extends AIForAll<T> {
 						followPath(level, mas, false);
 					}
 				}
-			} else
-				Hunting.startHunting(this, level, mas, hunted);
+			} else {
+				if (animate == hunted)
+					Global.errLog(Tags.GAME, animate + " cannot hunt itself");
+				else
+					Hunting.startHunting(this, level, mas, hunted);
+			}
 			return;
 		}
 		}

@@ -345,9 +345,9 @@ public final class StepEffect implements Serializable, IEventHandler {
 			return;
 
 		if (monster.getTeam() == Team.NEUTRAL)
-			ais.setHunting(player, true);
-		else
 			ais.setWandering(null);
+		else
+			ais.setHunting(player, true);
 		game.getMessageService().write(game.getGlobal().messages.wakesUp(monster));
 	}
 

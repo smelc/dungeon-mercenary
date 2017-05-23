@@ -642,7 +642,9 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 					"Unexpectedly seeing a monster weapon in describe(IAnimateElement,Item)");
 			break;
 		case SWORD:
-			buf.append(" is the first weapon you learnt to wield.", null);
+			buf.append(
+					" is the first weapon you learnt to wield. It is a versatile weapon that fits both defensive and offensive mercenaries.",
+					null);
 			break;
 		case HAMMER:
 			buf.append(

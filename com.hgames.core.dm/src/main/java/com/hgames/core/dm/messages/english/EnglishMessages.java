@@ -666,7 +666,7 @@ public class EnglishMessages extends MessagesSkeleton {
 			return "goblin queen";
 		case GREEN_BABY_DRAGON:
 		case BLUE_BABY_DRAGON:
-			return colorOf(mkind.toDragonColor(), false) + " dragon";
+			return colorOf(mkind.toDragonColor(), false) + " baby dragon";
 		case GREEN_DRAGON:
 		case BLUE_DRAGON:
 		case BLACK_DRAGON:
@@ -2342,19 +2342,17 @@ public class EnglishMessages extends MessagesSkeleton {
 		final StringBuilder result = new StringBuilder();
 		final boolean player = hit.isPlayer();
 		if (player) {
-			result.append("As you're engulfed by the ");
+			result.append("As you're engulfed in the ");
 		} else {
 			result.append("The ");
 			result.append(presentMonsterKind(hit.getMonsterKind()));
-			result.append(" is engulfed by the ");
+			result.append(" is engulfed in the ");
 		}
 		result.append(colorOf(color, false));
-		result.append("'s ");
 		if (caster.getMonsterKind().isDragon())
-			result.append("'dragon ");
+			result.append(" dragon ");
 		result.append("breath");
-		if (player)
-			result.append(player ? ", " : " and ");
+		result.append(player ? ", " : " and ");
 		switch (color) {
 		case GREEN:
 			result.append(player ? "you feel sick" : "and starts looking sick");

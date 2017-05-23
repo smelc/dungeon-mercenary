@@ -46,7 +46,7 @@ public final class DragonBreathSolver<T> extends IAttackSolver.Skeleton<T, IAnim
 				return;
 			case BLUE:
 				final IAttackSolver lsolver = new LightningSolver<T>(game, hit.getLevel(), attacker, level,
-						attacker, LightningTrigger.DRAGON_BREATH);
+						hit, LightningTrigger.DRAGON_BREATH);
 				lsolver.solve();
 				lsolver.pourInto(this);
 				return;
