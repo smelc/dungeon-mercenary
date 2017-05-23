@@ -14,6 +14,7 @@ import com.hgames.core.dm.item.ring.RingKind;
 import com.hgames.core.dm.item.spell.Spell.SpellKind;
 import com.hgames.core.dm.item.spell.SpellImpl;
 import com.hgames.core.dm.messages.english.EnglishMessages;
+import com.hgames.lib.Strings;
 import com.hgames.lib.sum.Sum;
 
 /**
@@ -24,8 +25,76 @@ public class CommandParser {
 	/** The command entered */
 	protected final String text;
 
+	protected final List<SubParser> itemParsers;
+
 	public CommandParser(String text) {
 		this.text = text;
+		this.itemParsers = new ArrayList<SubParser>();
+
+		final EnglishMessages emsgs = new EnglishMessages();
+		{
+			final GenericBoostedItemParser<RingKind> parser = new GenericBoostedItemParser<RingKind>(
+					RingKind.values()) {
+				@Override
+				protected String presentKind(RingKind k) {
+					return emsgs.en_presentRingKind(k);
+				}
+
+				@Override
+				protected Item buildItem(RingKind k, int boost) {
+					return new RingImpl(k, boost, false);
+				}
+			};
+			itemParsers.add(new SubParserImpl<RingKind>(parser, "ring of"));
+		}
+
+		{
+			final GenericBoostedItemParser<RunicKind> parser = new GenericBoostedItemParser<RunicKind>(
+					RunicKind.values()) {
+				@Override
+				protected String presentKind(RunicKind k) {
+					return emsgs.presentRunicKind(k);
+				}
+
+				@Override
+				protected Item buildItem(RunicKind k, int boost) {
+					return new IRunic.Impl(boost, k);
+				}
+			};
+			itemParsers.add(new SubParserImpl<RunicKind>(parser, "runic of"));
+		}
+
+		{
+			final GenericBoostedItemParser<SpellKind> parser = new GenericBoostedItemParser<SpellKind>(
+					SpellKind.values()) {
+				@Override
+				protected String presentKind(SpellKind k) {
+					return emsgs.presentSpellKind(k);
+				}
+
+				@Override
+				protected Item buildItem(SpellKind k, int boost) {
+					return new SpellImpl(boost, k, false);
+				}
+			};
+			itemParsers.add(new SubParserImpl<SpellKind>(parser, "spell of"));
+		}
+
+		{
+			final GenericBoostedItemParser<PotionKind> parser = new GenericBoostedItemParser<PotionKind>(
+					PotionKind.values()) {
+				@Override
+				protected String presentKind(PotionKind k) {
+					return emsgs.en_presentPotionKind(k);
+				}
+
+				@Override
+				protected Item buildItem(PotionKind k, int boost) {
+					return new PotionImpl(k);
+				}
+			};
+			itemParsers.add(new SubParserImpl<PotionKind>(parser, "potion of"));
+		}
 	}
 
 	/**
@@ -40,114 +109,32 @@ public class CommandParser {
 		return explanation("Command doesn't start with 'gimme ' (received '" + text + "')");
 	}
 
+	protected String getText() {
+		return text;
+	}
+
 	/**
 	 * @param text
 	 *            The part of the text after {@code "gimme "}.
 	 */
 	private Sum<Command, String> parseGimme(String text) {
-		if (text.startsWith("ring of "))
-			return parseRing(text.substring("ring of ".length()));
-		else if (text.startsWith("runic of "))
-			return parseRunic_(text.substring("runic of ".length()));
-		else if (text.startsWith("spell of "))
-			return parseSpell(text.substring("spell of ".length()));
-		else if (text.startsWith("potion of "))
-			return parsePotion(text.substring("potion of ".length()));
-
-		return explanation("expecting 'ring of' or 'runic of' or 'spell of' or 'potion of' after 'gimme '");
+		for (SubParser itemParser : itemParsers) {
+			final String prefix = itemParser.getDiscriminatingPrefix() + " ";
+			if (text.startsWith(prefix))
+				return itemParser.parseSuffix(text, text.substring(prefix.length()));
+		}
+		final List<String> prefixes = new ArrayList<String>();
+		for (SubParser itemParser : itemParsers)
+			prefixes.add("'" + itemParser.getDiscriminatingPrefix() + "'");
+		return explanation("Expecting " + Strings.join(prefixes, " or ") + " after 'gimme '");
 	}
 
-	/**
-	 * @param tail
-	 *            The text after 'gimme ring of '
-	 */
-	private Sum<Command, String> parseRing(String tail) {
-		final EnglishMessages emsgs = new EnglishMessages();
-		final GenericBoostedItemParser<RingKind> parser = new GenericBoostedItemParser<RingKind>(
-				RingKind.values()) {
-			@Override
-			protected String presentKind(RingKind k) {
-				return emsgs.en_presentRingKind(k);
-			}
-
-			@Override
-			protected Item buildItem(RingKind k, int boost) {
-				return new RingImpl(k, boost, false);
-			}
-		};
-		return useParser(parser, tail);
-	}
-
-	/**
-	 * @param tail
-	 *            The text after 'gimme runic of '
-	 */
-	private Sum<Command, String> parseRunic_(String tail) {
-		final EnglishMessages emsgs = new EnglishMessages();
-		final GenericBoostedItemParser<RunicKind> parser = new GenericBoostedItemParser<RunicKind>(
-				RunicKind.values()) {
-			@Override
-			protected String presentKind(RunicKind k) {
-				return emsgs.presentRunicKind(k);
-			}
-
-			@Override
-			protected Item buildItem(RunicKind k, int boost) {
-				return new IRunic.Impl(boost, k);
-			}
-		};
-		return useParser(parser, tail);
-	}
-
-	/**
-	 * @param tail
-	 *            The text after 'gimme spell of '
-	 */
-	private Sum<Command, String> parseSpell(String tail) {
-		final EnglishMessages emsgs = new EnglishMessages();
-		final GenericBoostedItemParser<SpellKind> parser = new GenericBoostedItemParser<SpellKind>(
-				SpellKind.values()) {
-			@Override
-			protected String presentKind(SpellKind k) {
-				return emsgs.presentSpellKind(k);
-			}
-
-			@Override
-			protected Item buildItem(SpellKind k, int boost) {
-				return new SpellImpl(boost, k, false);
-			}
-		};
-		return useParser(parser, tail);
-	}
-
-	private <K> Sum<Command, String> useParser(GenericBoostedItemParser<K> parser, String tail) {
+	static <K> Sum<Command, String> useParser(GenericBoostedItemParser<K> parser, String full, String tail) {
 		final Sum<Item, String> parsed = parser.parse(tail);
 		if (parsed.isLeft())
-			return newGimmeCommand(parsed.getLeft());
+			return newGimmeCommand(full, parsed.getLeft());
 		else
 			return explanation(parsed.getRight());
-	}
-
-	/**
-	 * @param tail
-	 *            The text after 'gimme potion of '
-	 */
-	private Sum<Command, String> parsePotion(String tail) {
-		final EnglishMessages emsgs = new EnglishMessages();
-		for (PotionKind k : PotionKind.values()) {
-			if (tail.startsWith(emsgs.en_presentPotionKind(k)))
-				return newGimmeCommand(new PotionImpl(k));
-		}
-		final StringBuilder expl = new StringBuilder(
-				"In command: unrecognized potion kind: " + tail + ". Recognized potion kinds:");
-		for (PotionKind k : PotionKind.values())
-			expl.append(" " + emsgs.en_presentPotionKind(k));
-
-		return Sum.<Command, String> createRight(expl.toString());
-	}
-
-	private Sum<Command, String> newGimmeCommand(/* @Nullable */ Item item) {
-		return Sum.<Command, String> createLeft(new GimmeCommand(text, item));
 	}
 
 	static /* @Nullable */ Sum<IRunics, String> parseRunics(String tail) {
@@ -189,6 +176,10 @@ public class CommandParser {
 			}
 		} else
 			return Sum.<IRunic, String> createRight("Expecting runic to begin with '+'. Received: " + string);
+	}
+
+	private static Sum<Command, String> newGimmeCommand(String full, /* @Nullable */ Item item) {
+		return Sum.<Command, String> createLeft(new GimmeCommand(full, item));
 	}
 
 	private static Sum<Command, String> explanation(String text) {

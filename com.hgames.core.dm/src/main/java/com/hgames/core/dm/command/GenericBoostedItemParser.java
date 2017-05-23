@@ -30,7 +30,7 @@ abstract class GenericBoostedItemParser<K> {
 		}
 		if (chosen == null) {
 			final StringBuilder expl = new StringBuilder(
-					"In command: unrecognized potion kind: " + tail + ". Recognized potion kinds:");
+					"In command: unrecognized kind: " + tail + ". Recognized kinds:");
 			for (K k : domain)
 				expl.append(" " + presentKind(k));
 

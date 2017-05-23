@@ -350,7 +350,7 @@ public interface IAnimation {
 
 		@Override
 		public String toString() {
-			return "(" + Strings.join(subs, "; ") + ")";
+			return "(" + com.hgames.lib.Strings.join(subs, "; ") + ")";
 		}
 
 		public static IAnimation create(Level<?> level, IAnimation first, IAnimation second) {
@@ -542,7 +542,7 @@ public interface IAnimation {
 
 		@Override
 		public String toString() {
-			return "(" + Strings.join(subs, " || ") + ")";
+			return "(" + com.hgames.lib.Strings.join(subs, " || ") + ")";
 		}
 
 		public static IAnimation create(Level<?> level, IAnimation first, IAnimation second) {
