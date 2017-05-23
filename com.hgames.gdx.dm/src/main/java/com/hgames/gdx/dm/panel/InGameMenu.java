@@ -14,6 +14,7 @@ import com.hgames.core.dm.SizeManager;
 import com.hgames.core.dm.Tags;
 import com.hgames.core.dm.Utils;
 import com.hgames.core.dm.color.HColorCenter;
+import com.hgames.core.dm.messages.IMessages;
 import com.hgames.gdx.dm.GDXGame;
 import com.hgames.gdx.dm.HAssetManager;
 import com.hgames.lib.collection.list.Lists;
@@ -49,10 +50,10 @@ public abstract class InGameMenu extends TightTextMenu<Color> implements HPanel 
 				szm.cellPixelsHeight);
 
 		/*
-		 * So that we can bind 'cancel' to it. It gets removed when computing
-		 * the last button's shortcut.
+		 * So that we can always bind 'cancel' to it. It gets removed when
+		 * computing the last button's shortcut.
 		 */
-		addUnbindable('c');
+		handleCancelShortcut(true);
 
 		this.scrollPane.addListener(new InputListener() {
 			@Override
@@ -172,9 +173,8 @@ public abstract class InGameMenu extends TightTextMenu<Color> implements HPanel 
 
 	@Override
 	protected void contributeShortcut(IColoredString<Color> text, int buttonIndex) {
-		if (buttonIndex == buttons.size() - 1 && text.toString().equals(game.getGlobal().messages.cancel())
-				&& unbindable != null)
-			this.unbindable.remove('c');
+		if (buttonIndex == buttons.size() - 1)
+			handleCancelShortcut(false);
 
 		super.contributeShortcut(text, buttonIndex);
 	}
@@ -182,4 +182,18 @@ public abstract class InGameMenu extends TightTextMenu<Color> implements HPanel 
 	protected abstract void cancel();
 
 	protected abstract int getDefaultFocusIndex(List<IColoredString<Color>> text);
+
+	private void handleCancelShortcut(boolean addToUnbindOrRemove) {
+		final IMessages messages = game.getMessages();
+		final String cancel = messages.cancel();
+		if (cancel.isEmpty()) {
+			assert false;
+			return;
+		}
+		final char c = cancel.charAt(0);
+		if (addToUnbindOrRemove)
+			addUnbindable(c);
+		else
+			removeUnbindable(c);
+	}
 }

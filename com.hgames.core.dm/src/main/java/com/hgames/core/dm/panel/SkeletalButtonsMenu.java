@@ -76,7 +76,7 @@ public class SkeletalButtonsMenu<T> {
 	 * need it to fill this set with characters such as '#', '/', etc; but you
 	 * need to put 'é', 'à', etc. if you want to rule out "complex" letters.
 	 */
-	public /* @Nullable */ Set<Character> unbindable;
+	private /* @Nullable */ Set<Character> unbindable;
 
 	public float paddingWhenScrolling = 8;
 
@@ -120,6 +120,12 @@ public class SkeletalButtonsMenu<T> {
 		if (this.unbindable == null)
 			this.unbindable = new HashSet<>();
 		this.unbindable.add(Character.toLowerCase(c));
+	}
+
+	public boolean removeUnbindable(char c) {
+		if (this.unbindable == null)
+			return false;
+		return this.unbindable.remove(Character.toLowerCase(c));
 	}
 
 	/** This method contributes shortcuts */
@@ -183,7 +189,7 @@ public class SkeletalButtonsMenu<T> {
 			return -1;
 		current = incrementIndex(current, prev);
 		while (current != focusIndex && 0 <= current && current < nbb) {
-			if (unbindable == null || !unbindable.contains(current))
+			if (doNotBind == null || !doNotBind.contains(current))
 				return current;
 			current = incrementIndex(current, prev);
 		}
@@ -209,8 +215,7 @@ public class SkeletalButtonsMenu<T> {
 			return -1;
 		current = incrementIndex(current, prev, cycle);
 		while (current != focusIndex && 0 <= current && current < nbb) {
-			if ((unbindable == null || !unbindable.contains(current))
-					&& (doNotBind == null || !doNotBind.contains(current)))
+			if (doNotBind == null || !doNotBind.contains(current))
 				return current;
 			current = incrementIndex(current, prev, cycle);
 		}
@@ -229,7 +234,7 @@ public class SkeletalButtonsMenu<T> {
 		int current = up ? 0 : nbb - 1;
 		final int inc = up ? 1 : -1;
 		while (0 <= current && current < nbb) {
-			if (unbindable == null || !unbindable.contains(current))
+			if (doNotBind == null || !doNotBind.contains(current))
 				return current;
 			current += inc;
 		}
