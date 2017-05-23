@@ -109,9 +109,9 @@ public class ContactAttackSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> 
 		return 0 < level ? level * 3 : 0;
 	}
 
-	public static float SLAYING_DEFENSE_MULTIPLIER = 0.33f;
+	public static final float SLAYING_DEFENSE_MULTIPLIER = 0.33f;
 
-	public static int SWORD_SPECIAL_DAMAGE_PER_LEVEL = 4;
+	public static final int SWORD_SPECIAL_DAMAGE_PER_LEVEL = 2;
 
 	@Override
 	public void solve() {
