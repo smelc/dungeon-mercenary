@@ -38,17 +38,18 @@ public final class FireboltOrSlayingSpellSolver<T> extends IAttackSolver.Skeleto
 			/* Nothing to do */
 			return;
 		final Level<?> level = hit.getLevel();
-		if (hit.isPlayer()
-				|| (level != null && Boolean.TRUE.equals(level.visibleByPlayersFOV(hit.toCoord())))) {
-			addInfo(global.messages.theFooSkinBurnsAsHesHitByFireboltOrSlayingProjectile(hit,
-					fireboltOrSlayingOrBreath), textColor);
-		}
 		final int effectiveLevel = spell.getEffectiveLevel();
 		final int damages = SpellKind.getDamages(
 				fireboltOrSlayingOrBreath == null ? SpellKind.DRAGON_BREATH
 						: (fireboltOrSlayingOrBreath ? SpellKind.FIREBOLT : SpellKind.DRAGON_SLAYING),
 				effectiveLevel);
 		doDamages(attacker, hit, damages, false);
+		final boolean died = hit.isDead();
+		if (hit.isPlayer()
+				|| (level != null && Boolean.TRUE.equals(level.visibleByPlayersFOV(hit.toCoord())))) {
+			addInfo(global.messages.theFooSkinBurnsAsHesHitByFireboltOrSlayingProjectile(hit,
+					fireboltOrSlayingOrBreath, died), textColor);
+		}
 	}
 
 }

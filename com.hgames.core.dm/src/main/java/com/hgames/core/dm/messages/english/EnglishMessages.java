@@ -1527,39 +1527,74 @@ public class EnglishMessages extends MessagesSkeleton {
 	}
 
 	@Override
-	public String theFooSkinBurnsAsHesHitByFireboltOrSlayingProjectile(IAnimate a, Boolean firebolt) {
+	public String theFooSkinBurnsAsHesHitByFireboltOrSlayingProjectile(IAnimate hit, Boolean firebolt,
+			boolean dies) {
 		final StringBuilder result = new StringBuilder();
-		if (a.isPlayer())
-			result.append("Your skin");
-		else {
-			result.append("The ");
-			result.append(presentMonsterKind(a.getMonsterKind()));
-			result.append("'s skin");
-		}
-		result.append(" burns as ");
-		if (a.isPlayer())
-			result.append("you're hit");
-		else {
-			switch (getGender(a.getMonsterKind())) {
-			case FEMALE:
-				result.append("she");
-				break;
-			case MALE:
-				result.append("he");
-				break;
-			case NEUTRAL:
-				result.append("it");
-				break;
+		if (dies) {
+			if (hit.isPlayer())
+				result.append("You are");
+			else {
+				result.append("The ");
+				result.append(presentMonsterKind(hit.getMonsterKind()));
+				result.append(" is");
 			}
-			result.append(" is hit");
+			result.append(" reduced to ashes as ");
+			if (hit.isPlayer())
+				result.append("you are");
+			else {
+				switch (getGender(hit.getMonsterKind())) {
+				case FEMALE:
+					result.append("she");
+					break;
+				case MALE:
+					result.append("he");
+					break;
+				case NEUTRAL:
+					result.append("it");
+					break;
+				}
+				result.append(" is");
+			}
+			result.append(" ");
+			if (firebolt == null)
+				result.append("engulfed in a cone of burning fire");
+			else if (firebolt)
+				result.append("hit by the firebolt");
+			else
+				result.append("hit by the magic projectile");
+		} else {
+			if (hit.isPlayer())
+				result.append("Your skin");
+			else {
+				result.append("The ");
+				result.append(presentMonsterKind(hit.getMonsterKind()));
+				result.append("'s skin");
+			}
+			result.append(" burns as ");
+			if (hit.isPlayer())
+				result.append("you're hit");
+			else {
+				switch (getGender(hit.getMonsterKind())) {
+				case FEMALE:
+					result.append("she");
+					break;
+				case MALE:
+					result.append("he");
+					break;
+				case NEUTRAL:
+					result.append("it");
+					break;
+				}
+				result.append(" is hit");
+			}
+			result.append(" by ");
+			if (firebolt == null)
+				result.append("a cone of burning fire");
+			else if (firebolt)
+				result.append("the firebolt");
+			else
+				result.append("the magic projectile");
 		}
-		result.append(" by ");
-		if (firebolt == null)
-			result.append("a cone of burning fire");
-		else if (firebolt)
-			result.append("the firebolt");
-		else
-			result.append("the projectile");
 		result.append(".");
 		return result.toString();
 	}

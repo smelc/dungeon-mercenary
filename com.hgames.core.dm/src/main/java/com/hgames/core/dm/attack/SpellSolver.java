@@ -284,6 +284,7 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 				asap &= affector.affect(c, mc, true);
 		}
 
+		final IAnimation.Breath anim = new IAnimation.Breath(level, distance2Cells, color, true);
 		if (asap) {
 			/* Avoid locking the game: do effect asap */
 			for (CoordNDouble cnd : area) {
@@ -294,11 +295,11 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 					affector.affect(c, mc);
 			}
 		} else {
-			final IAnimation.Breath anim = new IAnimation.Breath(level, distance2Cells, color, true);
+			/* Defer animation and lock game */
 			anim.affector = affector;
 			anim.setLockInputAndIgnoreScheduling();
-			addAnimation(anim);
 		}
+		addAnimation(anim);
 		return true;
 	}
 

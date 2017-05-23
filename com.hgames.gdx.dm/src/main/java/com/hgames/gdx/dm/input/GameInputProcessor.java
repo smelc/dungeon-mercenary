@@ -231,11 +231,14 @@ public class GameInputProcessor implements InputProcessor {
 				}
 				throw Utils.newUnmatchedISE(tp);
 			}
+		}
 
-			if (ki.isExplore(character) && !someMenu) {
-				game.togglePathChoosingMode(new DescriptionSolver(game, game.getPlayers(false).get(0)));
-				return true;
-			}
+		if (ki.isExplore(character) && !someMenu) {
+			/* Toggle throw mode */
+			final PathChoosingSolver pcs = throwMode ? null
+					: new DescriptionSolver(game, game.getPlayers(false).get(0));
+			game.togglePathChoosingMode(pcs);
+			return true;
 		}
 
 		if (ki.isHelp(character) && (!someMenu || mm.isHelpMenuOpen())) {

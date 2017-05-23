@@ -62,8 +62,8 @@ public final class DragonBreathSolver<T> extends IAttackSolver.Skeleton<T, IAnim
 	}
 
 	private void delegateToFirebolt(IColor textColor) {
-		final FireboltOrSlayingSpellSolver<T> delegate = new FireboltOrSlayingSpellSolver<>(game, level, hit,
-				spell, hit, textColor, null);
+		final FireboltOrSlayingSpellSolver<T> delegate = new FireboltOrSlayingSpellSolver<>(game, level,
+				attacker, spell, hit, textColor, null);
 		delegate.solve();
 		delegate.pourInto(this);
 	}

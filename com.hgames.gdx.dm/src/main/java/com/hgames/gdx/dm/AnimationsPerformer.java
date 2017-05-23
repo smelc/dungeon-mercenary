@@ -25,6 +25,7 @@ import com.hgames.core.dm.animations.statuspanel.StatusPanelAnimation;
 import com.hgames.core.dm.color.HColorCenter;
 import com.hgames.core.dm.game.InputService;
 import com.hgames.core.dm.gridelement.IMapCell;
+import com.hgames.core.dm.gridelement.IMapCellAffector;
 import com.hgames.core.dm.level.Level;
 import com.hgames.core.dm.technique.IAOE;
 import com.hgames.core.dm.technique.IAOE.CoordNDouble;
@@ -319,10 +320,12 @@ public class AnimationsPerformer implements IAnimationsPerformer {
 		final int viewPortWidth = game.mapLightsPanel.gridWidth();
 		final int viewPortHeight = game.mapLightsPanel.gridHeight();
 
+		IMapCellAffector affector = null;
+
 		switch (todo.getAnimationKind()) {
 		case BREATH: {
-			// FIXME CH Use the IMapCellAffector
 			final IAnimation.Breath b = (IAnimation.Breath) todo;
+			affector = b.affector;
 			final int approxNbCells = b.distance2Cells.size() * 2;
 			application = new ArrayList<CoordNDouble>(approxNbCells);
 			customDelay = new HashMap<>(approxNbCells);
@@ -416,7 +419,7 @@ public class AnimationsPerformer implements IAnimationsPerformer {
 		final Runnable post = todo.getPost();
 		final float duration = todo.getDuration();
 
-		if (post != null) {
+		if (post != null || affector != null) {
 			float max = 0;
 			for (CoordNDouble abs : application) {
 				assert abs != null;
@@ -464,17 +467,41 @@ public class AnimationsPerformer implements IAnimationsPerformer {
 					 * 'applications' *keys*
 					 */
 					extraDelay = customDelay.containsKey(abs.c) ? customDelay.get(abs.c) : 0f;
-				put(x, y, tinter, abs.d, delay + extraDelay, duration, lastToTerminate == abs ? post : null);
+				put(level, abs.c, x, y, tinter, abs.d, delay + extraDelay, duration, affector,
+						lastToTerminate == abs ? post : null);
 			}
 		}
 	}
 
-	private void put(int x, int y, Color tinter, double strength, float delay, float duration,
-			/* @Nullable */ Runnable post) {
+	private void put(final Level<?> level, final Coord absolute, int relativex, int relativey, Color tinter,
+			double strength, float delay, float duration, final /* @Nullable */ IMapCellAffector affector,
+			final /* @Nullable */ Runnable post) {
+		final Runnable raffector = affector == null ? null : new Runnable() {
+			@Override
+			public void run() {
+				final IMapCell mc = level.getMapCellAt(absolute.x, absolute.y);
+				if (mc != null)
+					affector.affect(absolute, mc);
+			}
+		};
+
+		final Runnable runnable;
 		if (post == null)
-			game.mapBGPanel.tint(delay, x, y, tinter, duration);
-		else
-			game.mapBGPanel.tint(delay, x, y, tinter, duration, post);
+			runnable = raffector;
+		else if (raffector == null)
+			runnable = post;
+		else {
+			/* Need to combine the two runnables */
+			runnable = new Runnable() {
+				@Override
+				public void run() {
+					raffector.run();
+					post.run();
+				}
+			};
+		}
+
+		game.mapBGPanel.tint(delay, relativex, relativey, tinter, duration, runnable);
 	}
 
 	/**

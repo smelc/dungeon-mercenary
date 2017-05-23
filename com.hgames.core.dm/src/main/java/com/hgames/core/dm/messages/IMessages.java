@@ -448,8 +448,11 @@ public interface IMessages extends com.hgames.rhogue.messages.IMessages {
 	 * @param firebolt
 	 *            true for firebolt, false for a slaying projectile, null for a
 	 *            breath.
+	 * @param dies
+	 *            Whether {@code hit} dies in the process.
 	 */
-	public String theFooSkinBurnsAsHesHitByFireboltOrSlayingProjectile(IAnimate hit, Boolean firebolt);
+	public String theFooSkinBurnsAsHesHitByFireboltOrSlayingProjectile(IAnimate hit, Boolean firebolt,
+			boolean dies);
 
 	public String theFooIsAffectedOrNotByTheBeamFiredBy(IAnimate hit, BeamSpellKind bsk, IAnimate caster,
 			boolean affected);

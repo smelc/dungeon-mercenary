@@ -462,7 +462,7 @@ public interface Spell extends Item, ItemWithRunics, ThrowableOrSpellItem, Seria
 				return 0;
 			// return LightningSolver.getLightningDamages(level);
 			case DRAGON_BREATH:
-				return getVanillaBreathDamagae(level);
+				return getVanillaBreathDamage(level);
 			case DRAGON_SLAYING:
 			case ORC_N_GOBS_N_TROLLS_SLAYING:
 			case UNDEAD_SLAYING:
@@ -489,7 +489,7 @@ public interface Spell extends Item, ItemWithRunics, ThrowableOrSpellItem, Seria
 			return /* base */ 4 + /* boost */ ((level * 3) * (firebolt ? 1 : 2));
 		}
 
-		private static int getVanillaBreathDamagae(int level) {
+		private static int getVanillaBreathDamage(int level) {
 			return getFireboltOrSlayingDamage(true, level);
 		}
 
