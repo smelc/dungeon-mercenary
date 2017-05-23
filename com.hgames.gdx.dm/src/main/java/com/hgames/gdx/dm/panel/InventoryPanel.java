@@ -60,7 +60,7 @@ public class InventoryPanel extends InGameMenu {
 		for (InventoryItemDisplay<Color> c : this.content)
 			buttonTexts.add(c.toColoredString());
 
-		buttonTexts.add(IColoredString.Impl.<Color> create(game.getGlobal().messages.cancel(), null));
+		buttonTexts.add(IColoredString.Impl.<Color> create(game.getMessages().cancel()));
 
 		/*
 		 * Calls to 'addUnbindable' must be done before 'addButtons', as the
@@ -135,7 +135,7 @@ public class InventoryPanel extends InGameMenu {
 		/* Close me */
 		mm.closeToggableMenu(ToggableMenu.INVENTORY);
 		/* Open next menu, to the right */
-		mm.openItemActionPanel(player, used, false);
+		mm.openItemActionPanel(player, used, true);
 	}
 
 	@Override

@@ -557,7 +557,7 @@ public class PermanentInventoryPanel extends Actor {
 		final MenusManager mm = game.getMenusManager();
 		mm.closeAnyMenu();
 
-		mm.openItemActionPanel(game.getPlayers(false).get(0), selected.item, true);
+		mm.openItemActionPanel(game.getPlayers(false).get(0), selected.item, false);
 	}
 
 	/**

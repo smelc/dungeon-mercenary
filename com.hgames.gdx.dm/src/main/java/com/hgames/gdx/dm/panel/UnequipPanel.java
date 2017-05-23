@@ -90,6 +90,8 @@ public class UnequipPanel extends InGameMenu {
 		}
 		}
 
+		text.add(IColoredString.Impl.<Color> create(game.getMessages().cancel()));
+
 		InventoryPanel.addUnbindables(this, toUnequip);
 		/* Do not bind header */
 		addDoNotBind(0);
@@ -105,7 +107,10 @@ public class UnequipPanel extends InGameMenu {
 			return;
 		} else if (i <= toUnequip.size())
 			unequip(toUnequip.get(i - 1));
-		else {
+		else if (i == toUnequip.size() + 1) {
+			/* Cancel */
+			cancel();
+		} else {
 			/* Weird */
 			Gdx.app.log(Tags.MENUS, "unexpected button index in unequip menu: " + i);
 		}
@@ -118,7 +123,7 @@ public class UnequipPanel extends InGameMenu {
 		mm.closeUnequipMenu();
 		/* Open previous menu */
 		mm.openItemActionPanel(ae, toEquip,
-				mm.rootPanelIsTemporaryInventory == null ? false : !mm.rootPanelIsTemporaryInventory);
+				mm.rootPanelIsTemporaryInventory == null ? false : mm.rootPanelIsTemporaryInventory);
 	}
 
 	@Override
