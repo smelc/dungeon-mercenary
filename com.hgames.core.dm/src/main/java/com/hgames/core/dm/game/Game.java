@@ -893,8 +893,8 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 		return extras;
 	}
 
-	/** @return 'x' if there's no binding */
-	public abstract char getSpellCastingShortcut(Spell spell);
+	/** @return null if there's no binding */
+	public abstract /*@Nullable*/ String getSpellCastingShortcut(Spell spell);
 
 	@Override
 	public boolean isBeingScheduled(Level<?> level) {

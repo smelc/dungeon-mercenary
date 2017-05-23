@@ -371,14 +371,18 @@ public class EnglishMessages extends MessagesSkeleton {
 
 	@Override
 	public IColoredString<IColor> toSaveKeyStrokesYouMayUse(IColor shortcutColor,
-			ShortcutSuggestionKind action, char shortcut) {
+			ShortcutSuggestionKind action, String[] shortcuts) {
 		final IColoredString<IColor> result = IColoredString.Impl.create();
 		result.append("To save keystrokes, you can use ", null);
-		result.append(String.valueOf(shortcut), shortcutColor);
+		for (int i = 0; i < shortcuts.length; i++) {
+			result.append(shortcuts[i], shortcutColor);
+			if (i < shortcuts.length - 1)
+				result.append(" or ");
+		}
 		result.append(" to ", null);
 		switch (action) {
 		case CAST:
-			if (Character.isDigit(shortcut))
+			if (0 < shortcuts.length && Character.isDigit(shortcuts[0].charAt(shortcuts[0].length() - 1)))
 				/* Dirty */
 				result.append("cast this spell", null);
 			else
@@ -786,12 +790,23 @@ public class EnglishMessages extends MessagesSkeleton {
 	}
 
 	@Override
-	public String youEnterWhatSeemsToBeAnOldTreasureVault(/* @Nullable */ Character tellDescribeShortcut) {
+	public String youEnterWhatSeemsToBeAnOldTreasureVault(/* @Nullable */ char[] tellDescribeShortcut) {
 		final StringBuilder result = new StringBuilder();
 		result.append("You enter what seems to be an old treasure vault.");
-		if (tellDescribeShortcut != null) {
-			result.append(" Press '" + tellDescribeShortcut
-					+ "' to see the items' details (and Enter to select) or hover over them with the mouse.");
+		if (tellDescribeShortcut != null && 0 < tellDescribeShortcut.length) {
+			final boolean many = 1 < tellDescribeShortcut.length;
+			result.append(" Press ");
+			if (many)
+				result.append("one of ");
+			for (int i = 0; i < tellDescribeShortcut.length; i++) {
+				result.append("'");
+				result.append(tellDescribeShortcut[i]);
+				result.append("'");
+				if (many && i < tellDescribeShortcut.length - 1)
+					result.append(" or ");
+			}
+			result.append(
+					" to see the items' details (and Enter to select) or hover over them with the mouse.");
 		}
 		return result.toString();
 	}
@@ -1645,9 +1660,7 @@ public class EnglishMessages extends MessagesSkeleton {
 		}
 
 		if (caster.isPlayer()) {
-			if (hitIsPlayer)
-				result.append(" by the other player's beam");
-			else {
+			if (caster == hit) {
 				switch (bsk) {
 				case QUIETUS:
 					result.append(" by your quietus beam");
@@ -1660,10 +1673,11 @@ public class EnglishMessages extends MessagesSkeleton {
 				case PARALYSIS:
 				case POISON:
 				case SLOWNESS:
-					result.append(" by the beam you fired");
+					result.append(" by your own beam");
 					break;
 				}
-			}
+			} else
+				result.append(" by the other player's beam");
 		} else
 			result.append(" by the " + presentMonsterKind(caster.getMonsterKind()) + "'s beam");
 		result.append(".");

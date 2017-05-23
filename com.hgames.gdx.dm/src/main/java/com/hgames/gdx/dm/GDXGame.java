@@ -616,12 +616,11 @@ public final class GDXGame extends Game<Color> {
 	}
 
 	@Override
-	public char getSpellCastingShortcut(Spell s) {
+	public /* @Nullable */ String getSpellCastingShortcut(Spell s) {
 		final PermanentInventoryPanel pip = getPermanentInventoryPanel();
 		if (pip == null)
-			return 'x';
-		final int i = pip.getSpellBinding(s);
-		return i < 0 ? 'x' : Integer.toString(i).charAt(0);
+			return null;
+		return pip.getSpellBinding(s);
 	}
 
 	@Override

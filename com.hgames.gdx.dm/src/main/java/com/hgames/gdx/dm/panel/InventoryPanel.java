@@ -71,7 +71,7 @@ public class InventoryPanel extends InGameMenu {
 		 * So that 'i' isn't bound by this panel, and can be used to toggle the
 		 * inventory.
 		 */
-		addUnbindable(game.getKeysInterpretation().getShortcut(Action.TOGGLE_INVENTORY_PANEL));
+		addUnbindable(game.getKeysInterpretation().getShortcuts(Action.TOGGLE_INVENTORY_PANEL));
 
 		setButtons(buttonTexts);
 

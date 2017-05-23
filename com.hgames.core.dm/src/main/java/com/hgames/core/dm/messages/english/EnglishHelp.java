@@ -65,7 +65,7 @@ public class EnglishHelp extends HelpSkeleton implements IHelp {
 		result.addEmptyLine();
 		addItems(hcc, result, colorIt);
 		result.addEmptyLine();
-		addAdvancedMoves(hcc, result, colorIt);
+		addAdvancedMoves(hcc, kinterp, result, colorIt);
 		return result;
 	}
 
@@ -101,7 +101,7 @@ public class EnglishHelp extends HelpSkeleton implements IHelp {
 		result.addText("The main menu is the ");
 		result.addColoredText("inventory", colorIt.next());
 		result.addText(" menu, which is toggled by pressing ");
-		result.addColoredText(String.valueOf(kinterp.getShortcut(Action.TOGGLE_INVENTORY_PANEL)), KEY_COLOR);
+		result.addText(presentShortcuts(kinterp.getShortcuts(Action.TOGGLE_INVENTORY_PANEL)));
 		result.addText(" or by clicking on 'Inventory' on the right of the screen.");
 		result.addTextOnNewLine("  ");
 		result.addText("The other main menu is the ");
@@ -117,7 +117,7 @@ public class EnglishHelp extends HelpSkeleton implements IHelp {
 				continue;
 			result.addTextOnNewLine(
 					"    The " + msgs.getMenuName(tm, false) + " menu is toggled by pressing ");
-			result.addColoredText(String.valueOf(kinterp.getShortcut(tm.toAction())), KEY_COLOR);
+			result.addText(presentShortcuts(kinterp.getShortcuts(tm.toAction())));
 			result.addText(".");
 		}
 		result.addEmptyLine();
@@ -130,7 +130,7 @@ public class EnglishHelp extends HelpSkeleton implements IHelp {
 		result.addText("  The ");
 		result.addColoredText("explore", colorIt.next());
 		result.addText(" mode is toggled by pressing ");
-		result.addColoredText(String.valueOf(kinterp.getShortcut(Action.GO_IN_DESCRIPTION_MODE)), KEY_COLOR);
+		result.addText(presentShortcuts(kinterp.getShortcuts(Action.GO_IN_DESCRIPTION_MODE)));
 		result.addText(". In this mode, pressing ");
 		result.addColoredText("Enter", KEY_COLOR);
 		result.addText(
@@ -340,11 +340,14 @@ public class EnglishHelp extends HelpSkeleton implements IHelp {
 		result.addColoredText("i", KEY_COLOR);
 		result.addText(" or by pressing the 'Inventory' label on the right of the screen. ");
 		result.addText(
-				"An item's detailed description can be seen by selecting this item in the inventory and pressing 'Description'.");
+				"An item's detailed description can be seen by selecting this item in the inventory and pressing 'Description', or use the ");
+		result.addColoredText("explore", colorIt.next());
+		result.addText(" mode (see end of 'Menus' entry above), or hover over it with the mouse");
+		result.addText(".");
 	}
 
-	private <T> void addAdvancedMoves(HColorCenter<T> hcc, ColoredStringList<IColor> result,
-			Iterator<IColor> colorIt) {
+	private <T> void addAdvancedMoves(HColorCenter<T> hcc, IKeysInterpretation kinterp,
+			ColoredStringList<IColor> result, Iterator<IColor> colorIt) {
 		result.addColoredText("Advanced moves", ITEMS_COLOR);
 		result.addText(": ");
 		result.addTextOnNewLine("  ");
@@ -357,6 +360,10 @@ public class EnglishHelp extends HelpSkeleton implements IHelp {
 		result.addText("You can jump in pits by moving into a pit's cell. The game will ask a confirmation.");
 		startNewListItem(result);
 		result.addText("You can swim through deep water, but your equipment won't like it.");
+		startNewListItem(result);
+		result.addText("To wait, press ");
+		result.addText(presentShortcuts(kinterp.getShortcuts(Action.WAIT)));
+		result.addText(".");
 	}
 
 	private void addExplanationDisplay(ColoredStringList<IColor> result, String what,
@@ -382,5 +389,15 @@ public class EnglishHelp extends HelpSkeleton implements IHelp {
 
 	private void startNewListItem(ColoredStringList<?> buf) {
 		buf.addTextOnNewLine("  ");
+	}
+
+	private static IColoredString<IColor> presentShortcuts(char[] shortcuts) {
+		final IColoredString<IColor> result = IColoredString.Impl.create();
+		for (int i = 0; i < shortcuts.length; i++) {
+			result.append(String.valueOf(shortcuts[i]), KEY_COLOR);
+			if (i < shortcuts.length - 1)
+				result.append(" or ");
+		}
+		return result;
 	}
 }

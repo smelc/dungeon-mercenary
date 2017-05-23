@@ -1,5 +1,7 @@
 package com.hgames.core.dm;
 
+import com.hgames.lib.Arrays;
+
 import squidpony.squidgrid.Direction;
 
 /**
@@ -10,29 +12,38 @@ import squidpony.squidgrid.Direction;
  */
 public class KeysInterpretation implements IKeysInterpretation {
 
+	private static final char[] SHORTCUTS_EXPLORE = { 'x' };
+	private static final char[] SHORTCUTS_CAST = { 'c' };
+	private static final char[] SHORTCUTS_DROP = { 'd' };
+	private static final char[] SHORTCUTS_INVENTORY = { 'i' };
+	private static final char[] SHORTCUTS_QUAFF = { 'q' };
+	private static final char[] SHORTCUTS_THROW = { 't' };
+	private static final char[] SHORTCUTS_OMINISCIENCE = { 'o' };
+	private static final char[] SHORTCUTS_WAIT = { 'z', '.' };
+
 	public KeysInterpretation() {
 		/* Nothing to do */
 	}
 
 	@Override
-	public char getShortcut(Action s) {
+	public char[] getShortcuts(Action s) {
 		switch (s) {
 		case GO_IN_DESCRIPTION_MODE:
-			return getExplore();
+			return SHORTCUTS_EXPLORE;
 		case TOGGLE_CAST_PANEL:
-			return 'c';
+			return SHORTCUTS_CAST;
 		case TOGGLE_DROP_PANEL:
-			return 'd';
+			return SHORTCUTS_DROP;
 		case TOGGLE_INVENTORY_PANEL:
-			return 'i';
+			return SHORTCUTS_INVENTORY;
 		case TOGGLE_QUAFF_PANEL:
-			return 'q';
+			return SHORTCUTS_QUAFF;
 		case TOGGLE_THROW_PANEL:
-			return 't';
+			return SHORTCUTS_THROW;
 		case TOGGLE_OMNISCIENCE:
-			return 'o';
+			return SHORTCUTS_OMINISCIENCE;
 		case WAIT:
-			return 'z';
+			return SHORTCUTS_WAIT;
 		}
 		throw Utils.newUnmatchedISE(s);
 	}
@@ -40,7 +51,7 @@ public class KeysInterpretation implements IKeysInterpretation {
 	@Override
 	public /* @Nullable */ Action getAction(char c) {
 		for (Action action : Action.values()) {
-			if (getShortcut(action) == c)
+			if (Arrays.contains(getShortcuts(action), c))
 				return action;
 		}
 		return null;
@@ -105,7 +116,7 @@ public class KeysInterpretation implements IKeysInterpretation {
 
 	@Override
 	public boolean isExplore(char c) {
-		return c == getExplore();
+		return getAction(c) == Action.GO_IN_DESCRIPTION_MODE;
 	}
 
 	@Override
@@ -116,9 +127,5 @@ public class KeysInterpretation implements IKeysInterpretation {
 	@Override
 	public char getCommand() {
 		return ':'; // vim style
-	}
-
-	protected char getExplore() {
-		return 'x';
 	}
 }

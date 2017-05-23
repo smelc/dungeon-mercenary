@@ -11,7 +11,7 @@ import squidpony.squidgrid.Direction;
  */
 public interface IKeysInterpretation {
 
-	public char getShortcut(Action s);
+	public char[] getShortcuts(Action s);
 
 	public /* @Nullable */ Action getAction(char c);
 

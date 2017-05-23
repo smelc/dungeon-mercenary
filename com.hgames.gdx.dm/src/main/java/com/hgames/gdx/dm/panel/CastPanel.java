@@ -78,7 +78,7 @@ public final class CastPanel extends StuffPanel {
 		 * latter does bindings.
 		 */
 		/* So that panel can be toggled */
-		addUnbindable(game.getKeysInterpretation().getShortcut(Action.TOGGLE_CAST_PANEL));
+		addUnbindable(game.getKeysInterpretation().getShortcuts(Action.TOGGLE_CAST_PANEL));
 
 		setButtons(buttonsText);
 	}

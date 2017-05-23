@@ -74,7 +74,7 @@ public final class QuaffPanel extends StuffPanel {
 		 * latter does bindings.
 		 */
 		/* So that panel can be toggled */
-		addUnbindable(game.getKeysInterpretation().getShortcut(Action.TOGGLE_QUAFF_PANEL));
+		addUnbindable(game.getKeysInterpretation().getShortcuts(Action.TOGGLE_QUAFF_PANEL));
 
 		setButtons(buttonsText);
 	}

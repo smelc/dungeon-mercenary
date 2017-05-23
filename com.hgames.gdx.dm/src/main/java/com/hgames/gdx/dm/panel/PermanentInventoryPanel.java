@@ -235,15 +235,15 @@ public class PermanentInventoryPanel extends Actor {
 			return spellBindings[i - 1];
 	}
 
-	public int getSpellBinding(Spell spell) {
+	public /* @Nullable */ String getSpellBinding(Spell spell) {
 		if (spellBindings == null)
-			return -1;
+			return null;
 		else {
 			for (int i = 0; i < spellBindings.length; i++) {
 				if (spellBindings[i] == spell)
-					return i + 1;
+					return "F" + (i + 1);
 			}
-			return -1;
+			return null;
 		}
 	}
 

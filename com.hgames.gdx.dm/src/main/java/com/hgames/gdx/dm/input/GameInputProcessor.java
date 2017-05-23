@@ -35,6 +35,7 @@ import com.hgames.gdx.dm.panel.DescriptionSolver;
 import com.hgames.gdx.dm.panel.PermanentInventoryPanel;
 import com.hgames.gdx.dm.panel.itempanel.SpellCastingSolver;
 import com.hgames.gdx.dm.panel.textandchoices.YesNoPanel;
+import com.hgames.lib.Arrays;
 import com.hgames.rhogue.game.IPlayerService;
 
 import squidpony.ColoredStringList;
@@ -395,7 +396,8 @@ public class GameInputProcessor implements InputProcessor {
 	private boolean toggleMenu(ToggableMenu tp, char character, boolean lost, boolean openOnlyWhenNotLost) {
 		final MenusManager mm = game.getMenusManager();
 		final boolean someMenu = mm.isSomeMenuOpen();
-		if (ki.getShortcut(tp.toAction()) == character && (!someMenu || mm.isToggableMenuOpen(tp))) {
+		if (Arrays.contains(ki.getShortcuts(tp.toAction()), character)
+				&& (!someMenu || mm.isToggableMenuOpen(tp))) {
 			if (mm.isToggableMenuOpen(tp)) {
 				/* Close it */
 				mm.closeToggableMenu(tp);

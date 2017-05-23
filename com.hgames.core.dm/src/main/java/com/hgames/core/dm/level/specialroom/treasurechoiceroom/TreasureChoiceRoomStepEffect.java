@@ -59,15 +59,15 @@ final class TreasureChoiceRoomStepEffect implements IEventHandler {
 			final GameExtras<?> extras = game.getExtras();
 			final ShortcutSuggestionKind ssk = ShortcutSuggestionKind.DESCRIBE;
 			final boolean shouldSuggestShortcut = extras.wasNeverSuggestedSoFar(ssk);
-			final Character shortcut;
+			final char[] shortcuts;
 			if (shouldSuggestShortcut) {
 				final IKeysInterpretation ki = game.getKeysInterpretation();
-				shortcut = ki.getShortcut(ssk.toAction());
+				shortcuts = ki.getShortcuts(ssk.toAction());
 			} else {
-				shortcut = null;
+				shortcuts = null;
 			}
-			ms.write(msgs.youEnterWhatSeemsToBeAnOldTreasureVault(shortcut));
-			if (shortcut != null)
+			ms.write(msgs.youEnterWhatSeemsToBeAnOldTreasureVault(shortcuts));
+			if (shortcuts != null)
 				extras.recordSuggestion(ssk);
 			entered = true;
 		}

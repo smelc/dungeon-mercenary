@@ -140,7 +140,7 @@ public interface IMessages extends com.hgames.rhogue.messages.IMessages {
 	public String getMenuName(ToggableMenu tm, boolean firstWord);
 
 	public IColoredString<IColor> toSaveKeyStrokesYouMayUse(IColor shortcutColor,
-			ShortcutSuggestionKind action, char shortcut);
+			ShortcutSuggestionKind action, String[] shortcuts);
 
 	public String melt();
 
@@ -278,7 +278,7 @@ public interface IMessages extends com.hgames.rhogue.messages.IMessages {
 
 	public String youCannotPullOrPushTheBarrels();
 
-	public String youEnterWhatSeemsToBeAnOldTreasureVault(/* @Nullable */ Character tellDescribeShortcut);
+	public String youEnterWhatSeemsToBeAnOldTreasureVault(/* @Nullable */ char[] tellDescribeShortcut);
 
 	public String youHearAGrindingSoundAndSeeTheWallsBehindYou(boolean wallVisible, boolean closingUp);
 

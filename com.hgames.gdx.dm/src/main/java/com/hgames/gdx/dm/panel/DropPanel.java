@@ -63,7 +63,7 @@ public final class DropPanel extends StuffPanel {
 		 * latter does bindings
 		 */
 		/* So that panel can be toggled */
-		addUnbindable(game.getKeysInterpretation().getShortcut(Action.TOGGLE_DROP_PANEL));
+		addUnbindable(game.getKeysInterpretation().getShortcuts(Action.TOGGLE_DROP_PANEL));
 		InventoryPanel.addUnbindables_(this, iids);
 
 		setButtons(buttonsText);

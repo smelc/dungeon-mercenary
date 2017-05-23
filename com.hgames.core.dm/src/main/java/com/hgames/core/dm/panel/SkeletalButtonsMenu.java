@@ -122,6 +122,15 @@ public class SkeletalButtonsMenu<T> {
 		this.unbindable.add(Character.toLowerCase(c));
 	}
 
+	public void addUnbindable(char[] cs) {
+		if (cs == null || cs.length == 0)
+			return;
+		if (this.unbindable == null)
+			this.unbindable = new HashSet<>();
+		for (char c : cs)
+			this.unbindable.add(Character.toLowerCase(c));
+	}
+
 	public boolean removeUnbindable(char c) {
 		if (this.unbindable == null)
 			return false;

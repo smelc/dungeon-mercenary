@@ -259,17 +259,20 @@ public final class GameExtras<T> {
 			/* Reset */
 			shortcutToActionCount.put(ssk, 0);
 			if (shouldSuggestShortcuts()) {
-				final char shortcut = getShortcut(ssk, item);
-				final HColorCenter<T> hcc = game.getColorCenter();
-				game.getMessageService().write(game.getMessages()
-						.toSaveKeyStrokesYouMayUse(hcc.toIColor(hcc.getShortcutColor()), ssk, shortcut));
-				final int nextBound = bound * 2;
-				shortcutToNextSuggestion.put(ssk, nextBound);
-				if (Global.DEBUG)
-					Global.infoLog(Tags.INPUT,
-							"Increasing bound for suggesting shorcut from " + bound + " to " + nextBound);
+				final String[] shortcuts = getShortcuts(ssk, item);
+				if (shortcuts != null && 0 < shortcuts.length) {
+					final HColorCenter<T> hcc = game.getColorCenter();
+					game.getMessageService().write(game.getMessages()
+							.toSaveKeyStrokesYouMayUse(hcc.toIColor(hcc.getShortcutColor()), ssk, shortcuts));
+					final int nextBound = bound * 2;
+					shortcutToNextSuggestion.put(ssk, nextBound);
+					if (Global.DEBUG)
+						Global.infoLog(Tags.INPUT,
+								"Increasing bound for suggesting shorcut from " + bound + " to " + nextBound);
+				}
 			}
-		}
+		} else
+			shortcutToActionCount.put(ssk, i);
 	}
 
 	public boolean wasNeverSuggestedSoFar(ShortcutSuggestionKind ssk) {
@@ -282,7 +285,7 @@ public final class GameExtras<T> {
 		shortcutToActionCount.put(ssk, inThere == null ? 1 : inThere + 1);
 	}
 
-	private char getShortcut(ShortcutSuggestionKind ssk, Item item) {
+	private String[] getShortcuts(ShortcutSuggestionKind ssk, Item item) {
 		switch (item.getItemKind()) {
 		case ARMOR:
 		case BOMB:
@@ -291,27 +294,32 @@ public final class GameExtras<T> {
 		case RUNIC:
 		case SHIELD:
 		case WEAPON:
-			return getShortcut(ssk);
+			return toStringArray(getShortcuts(ssk));
 		case SPELL:
 			switch (ssk) {
 			case CAST:
-				final char c = game.getSpellCastingShortcut((Spell) item);
-				return c == 'x' ? getShortcut(ssk) : c;
+				final String s = game.getSpellCastingShortcut((Spell) item);
+				if (s == null)
+					return toStringArray(getShortcuts(ssk));
+				else {
+					final String[] result = { s };
+					return result;
+				}
 			case DESCRIBE:
 				assert false;
 				//$FALL-THROUGH$
 			case DROP:
 			case QUAFF:
 			case THROW:
-				return getShortcut(ssk);
+				return toStringArray(getShortcuts(ssk));
 			}
 			throw Utils.newUnmatchedISE(ssk);
 		}
 		throw Utils.newUnmatchedISE(item.getItemKind());
 	}
 
-	private char getShortcut(ShortcutSuggestionKind ssk) {
-		return game.getKeysInterpretation().getShortcut(ssk.toAction());
+	private char[] getShortcuts(ShortcutSuggestionKind ssk) {
+		return game.getKeysInterpretation().getShortcuts(ssk.toAction());
 	}
 
 	List<InRightPartElement> getStatusRightBuffer() {
@@ -355,6 +363,16 @@ public final class GameExtras<T> {
 		final IPlatformHandler iph = game.getPlatformHandler();
 		final Platform platform = iph == null ? null : iph.getPlatform();
 		return platform == null ? false : platform.isKeyboardAvailable();
+	}
+
+	private static String[] toStringArray(char[] chars) {
+		final String[] result = new String[chars == null ? 0 : chars.length];
+		if (chars != null) {
+			int i = 0;
+			for (char c : chars)
+				result[i++] = String.valueOf(c);
+		}
+		return result;
 	}
 
 	/**
