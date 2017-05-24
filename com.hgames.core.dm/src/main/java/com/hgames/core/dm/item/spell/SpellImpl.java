@@ -38,7 +38,7 @@ public final class SpellImpl extends Item.SkeletonWithBoostRunics implements Spe
 	}
 
 	public static Spell createMonsterSpell(int level, SpellKind spellKind) {
-		return new SpellImpl(0, spellKind, false);
+		return new SpellImpl(level, spellKind, false);
 	}
 
 	@Override

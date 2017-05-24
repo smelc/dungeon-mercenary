@@ -835,7 +835,7 @@ public class ContactAttackSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> 
 			return false;
 
 		final int proba = 0 <= probability ? probability : IRunic.Util.probability(RunicKind.POISON, level);
-		final int roll = detail.nextInt(101);
+		final int roll = proba == 100 ? 100 : detail.nextInt(101);
 		if (roll <= proba) {
 			hit.getAttributes().addTemporaryEffect(EffectKind.POISON, level);
 			return true;
