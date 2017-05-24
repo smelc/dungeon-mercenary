@@ -270,8 +270,7 @@ public class GameInputProcessor implements InputProcessor {
 
 		if (!lost && !someMenu && ki.getAction(character) == Action.WAIT) {
 			/* Disallowed when 'lost' */
-			game.getMessageService().write(game.getMessages().youWait());
-			game.rightAfterPlayerTurn(game.getPlayers(false).get(0));
+			playerWait();
 			return true;
 		}
 
@@ -303,6 +302,11 @@ public class GameInputProcessor implements InputProcessor {
 		// /* Unrecognized */
 
 		return false;
+	}
+
+	private void playerWait() {
+		game.getMessageService().write(game.getMessages().youWait());
+		game.rightAfterPlayerTurn(game.getPlayers(false).get(0));
 	}
 
 	private boolean handleAlternativeKeyTypedDirection(char character) {
@@ -545,8 +549,10 @@ public class GameInputProcessor implements InputProcessor {
 	}
 
 	private void handleDirection(Direction d) {
-		if (d == Direction.NONE)
+		if (d == Direction.NONE) {
+			playerWait();
 			return;
+		}
 
 		assert !game.extras.isLost();
 
@@ -620,6 +626,8 @@ public class GameInputProcessor implements InputProcessor {
 		case Input.Keys.NUMPAD_4: /* Numpad.. */
 		case Input.Keys.LEFT: /* Arrow... */
 			return Direction.LEFT;
+		case Input.Keys.NUMPAD_5:
+			return Direction.NONE;
 		case Input.Keys.NUMPAD_7:
 			return Direction.UP_LEFT;
 		case Input.Keys.UP:
