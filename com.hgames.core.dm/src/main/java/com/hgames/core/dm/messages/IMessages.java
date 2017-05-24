@@ -512,6 +512,8 @@ public interface IMessages extends com.hgames.rhogue.messages.IMessages {
 	 */
 	public String firstKill();
 
+	public String theDoorBurnsDown();
+
 	/**
 	 * @param attacker
 	 * @param w

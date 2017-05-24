@@ -309,7 +309,7 @@ public abstract class ForceSolver<T> extends IAttackSolver.Skeleton<T, IAnimate>
 					final Coord location = blocker.getLocation();
 					assert location != null;
 					if (location != null)
-						explodeBarrelAt(level, location, bk);
+						explodeBarrelAt(level, location, bk, true);
 				}
 				//$FALL-THROUGH$
 			case WALL:
@@ -386,7 +386,7 @@ public abstract class ForceSolver<T> extends IAttackSolver.Skeleton<T, IAnimate>
 				if (bk.isExplosive()) {
 					assert src.equals(dest);
 					/* Make the barrel explode */
-					explodeBarrelAt(level, src, bk);
+					explodeBarrelAt(level, src, bk, true);
 					// No need to explode the nearby barrel if any
 					// It'll be done by the event
 					return;
@@ -439,7 +439,7 @@ public abstract class ForceSolver<T> extends IAttackSolver.Skeleton<T, IAnimate>
 						case BARREL:
 							final BarrelKind bk = (BarrelKind) flyer.get();
 							if (bk.isExplosive())
-								explodeBarrelAt(level, finally_, bk);
+								explodeBarrelAt(level, finally_, bk, true);
 							break;
 						}
 					}
@@ -465,7 +465,7 @@ public abstract class ForceSolver<T> extends IAttackSolver.Skeleton<T, IAnimate>
 				final BarrelKind bk = ((BarrelNCoord) blocker.get()).bk;
 				if (bk.isExplosive())
 					/* An explosive barrel blocks a force, it explodes */
-					explodeBarrelAt(level, src, bk);
+					explodeBarrelAt(level, src, bk, true);
 				break;
 			}
 		}

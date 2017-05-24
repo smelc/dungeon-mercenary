@@ -1364,6 +1364,11 @@ public class EnglishMessages extends MessagesSkeleton {
 	}
 
 	@Override
+	public String theDoorBurnsDown() {
+		return "The door burns down.";
+	}
+
+	@Override
 	public String pickUpOnRackOrBookshelf(boolean you, String name, Item item, boolean rackOrBookshelf) {
 		final int nbRunics = Item.Util.nbBrandedRunics(item);
 		final String runics;

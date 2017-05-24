@@ -377,9 +377,10 @@ public interface IAttackSolver {
 			infos.addAll(others);
 		}
 
-		public void explodeBarrelAt(Level<?> level, Coord where, BarrelKind bk) {
+		public void explodeBarrelAt(Level<?> level, Coord where, BarrelKind bk, boolean writeAsap) {
 			if (bk.isExplosive())
 				/* May explode nearby barrels */
+				/* Cannot honor 'writeAsap' */
 				game.getScheduler()
 						.execute(new BombOrBarrelEvent<T>(game, level, new BarrelAboutToBlow(where, bk)));
 			else {
@@ -393,7 +394,11 @@ public interface IAttackSolver {
 					final Floor floor = (Floor) mc;
 					if (floor.hasBarrel()) {
 						floor.removeBarrel();
-						game.getMessageService().write(game.getMessages().theBarrelBlowsUp());
+						final String msg = game.getMessages().theBarrelBlowsUp();
+						if (writeAsap)
+							game.getMessageService().write(msg);
+						else
+							addInfo(msg);
 					} else
 						Global.infoLog(Tags.GAME, "I thought I would find a barrel at " + where.x + ","
 								+ where.y + ", but maybe it got blown up in a massive explosion ?");
@@ -401,6 +406,40 @@ public interface IAttackSolver {
 				}
 				throw Utils.newUnmatchedMapCellKind(mc);
 			}
+		}
+
+		public void burnDoorDown(Level<?> level, Coord c, boolean writeAsap) {
+			final boolean done = burnDoorDown0(level, c, writeAsap);
+			if (!done) {
+				Global.infoLog(Tags.GAME, "I though there would be a door to burn down at " + c
+						+ ", but it may have changed asynchonously");
+			}
+		}
+
+		private boolean burnDoorDown0(Level<?> level, Coord c, boolean writeAsap) {
+			if (level == null)
+				return false;
+			final IMapCell mc = level.getMapCellAt(c);
+			if (mc == null)
+				return false;
+			switch (mc.getMapCellKind()) {
+			case CHASM:
+			case WALL:
+				return false;
+			case FLOOR:
+				final IMapCell.Floor floor = (IMapCell.Floor) mc;
+				if (floor.hasDoor()) {
+					floor.removeDoor();
+					final String msg = game.getMessages().theDoorBurnsDown();
+					if (writeAsap)
+						game.getMessageService().write(msg);
+					else
+						addInfo(msg);
+					return true;
+				} else
+					return false;
+			}
+			throw Utils.newUnmatchedMapCellKind(mc);
 		}
 
 		/**

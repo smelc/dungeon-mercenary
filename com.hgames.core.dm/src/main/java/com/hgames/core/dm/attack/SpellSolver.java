@@ -232,8 +232,6 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 				return false;
 		}
 
-		// FIXME CH PROOF READ ME
-
 		if (SpellKind.DRAGON_BREATH.needLOS()
 				&& !level.grid.calculateLOS(true, attackerc.x, attackerc.y, target.x, target.y))
 			/* No LOS */
@@ -257,6 +255,10 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 		}
 
 		final /* @Nullable */ DragonColor dragonColor = mkind.toDragonColor();
+		/*
+		 * The affector deals with all cells. It'll delegate to the solver for
+		 * IAnimate hits.
+		 */
 		final DragonBreathCellAffector<T> affector = new DragonBreathCellAffector<T>(this, dragonColor);
 
 		/*
@@ -326,6 +328,9 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 		 * We only need to do the hit on the target (i.e. we don't need to call
 		 * FireboltCellAffector in the affector), because the caller already
 		 * took care of cutting the beam so that it stops at the target if any.
+		 * 
+		 * The affector hence deals with cells flown over while the
+		 * postcondition will handle the hit (if any) with the sub solver.
 		 */
 
 		a.affector = new FireboltCellAffector(this);
@@ -334,8 +339,8 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 			a.setPost(new MustRunnable() {
 				@Override
 				protected void run0() {
-					final IAttackSolver solver = new FireboltOrSlayingSpellSolver<>(game, level, attacker,
-							spell, target, offensiveColor, firebolt);
+					final IAttackSolver solver = new FireboltOrSlayingAnimateHitSpellSolver<>(game, level,
+							attacker, spell, target, offensiveColor, firebolt);
 					solver.solve();
 					game.resolve(solver, true);
 				}
@@ -526,7 +531,7 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 			final BarrelKind bk = floor.getBarrelKind();
 			/* Do the barrel if any */
 			if (bk != null && bk.isExplosive()) {
-				explodeBarrelAt(level, c, bk);
+				explodeBarrelAt(level, c, bk, true);
 				effect |= true;
 			}
 			return effect;

@@ -16,6 +16,12 @@ import squidpony.squidmath.Coord;
 
 public class DragonBreathCellAffector<T> implements IMapCellAffector {
 
+	/**
+	 * <b>Nothing should be poured into this solver</b> (because this affector
+	 * is asynchronous, the solver was resolved already).
+	 * 
+	 * See (SYNC).
+	 */
 	private final SpellSolver<T> solver;
 	private /* @Nullable */ final DragonColor color;
 
@@ -51,11 +57,18 @@ public class DragonBreathCellAffector<T> implements IMapCellAffector {
 					final BarrelKind bk = floor.getBarrelKind();
 					if (bk != null) {
 						if (!dry)
-							solver.explodeBarrelAt(solver.getLevel(), c, bk);
+							/* 'true': (SYNC) */
+							solver.explodeBarrelAt(solver.getLevel(), c, bk, true);
 						result &= false;
 					}
 					continue;
 				case DOOR:
+					if (!dry) {
+						/* 'true': (SYNC) */
+						solver.burnDoorDown(solver.getLevel(), c, true);
+					}
+					result &= false;
+					continue;
 				case ITEM:
 				case ON_FIRE:
 				case TRAP:
@@ -83,6 +96,7 @@ public class DragonBreathCellAffector<T> implements IMapCellAffector {
 			result &= false;
 
 		if (!dry) {
+			/* Deal with the animate (walker) hit */
 			final Game<T> game = solver.getGame();
 			final DragonBreathSolver<T> sub = new DragonBreathSolver<T>(solver.getGame(), solver.getLevel(),
 					solver.getAttacker(), solver.getSpell(), color, walker);

@@ -11,7 +11,7 @@ import com.hgames.lib.color.IColor;
  * @author smelC
  * @param <T>
  */
-public final class FireboltOrSlayingSpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> {
+public final class FireboltOrSlayingAnimateHitSpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> {
 
 	private final Spell spell;
 	private final IAnimate hit;
@@ -23,8 +23,8 @@ public final class FireboltOrSlayingSpellSolver<T> extends IAttackSolver.Skeleto
 	 *            true for firebolt, false for a slaying projectile, null for a
 	 *            breath.
 	 */
-	public FireboltOrSlayingSpellSolver(Game<T> game, Level<?> level, IAnimate attacker, Spell spell,
-			IAnimate hit, IColor textColor, Boolean fireboltOrSlayingOrBreath) {
+	public FireboltOrSlayingAnimateHitSpellSolver(Game<T> game, Level<?> level, IAnimate attacker,
+			Spell spell, IAnimate hit, IColor textColor, Boolean fireboltOrSlayingOrBreath) {
 		super(game, level, attacker);
 		this.spell = spell;
 		this.hit = hit;
