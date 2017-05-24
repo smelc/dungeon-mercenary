@@ -616,11 +616,14 @@ public class GameInputProcessor implements InputProcessor {
 	/** Note that this method applies both for the numpad and for arrows. */
 	public static /* @Nullable */ Direction getArrowDirection(int keycode) {
 		switch (keycode) {
+		/* Simulates NUMPAD_3, which is never received */
+		case Input.Keys.PAGE_DOWN:
 		case Input.Keys.NUMPAD_3: /* Numpad */
 			return Direction.DOWN_RIGHT;
 		case Input.Keys.NUMPAD_2:
 		case Input.Keys.DOWN: /* Arrow */
 			return Direction.DOWN;
+		case Input.Keys.END: /* Simulates NUMPAD_1 ... */
 		case Input.Keys.NUMPAD_1:
 			return Direction.DOWN_LEFT;
 		case Input.Keys.NUMPAD_4: /* Numpad.. */
@@ -628,11 +631,13 @@ public class GameInputProcessor implements InputProcessor {
 			return Direction.LEFT;
 		case Input.Keys.NUMPAD_5:
 			return Direction.NONE;
+		case Input.Keys.HOME: /* Simulates... *//* Correct on FR/EN */
 		case Input.Keys.NUMPAD_7:
 			return Direction.UP_LEFT;
 		case Input.Keys.UP:
 		case Input.Keys.NUMPAD_8:
 			return Direction.UP;
+		case Input.Keys.PAGE_UP: /* Simulates... */
 		case Input.Keys.NUMPAD_9:
 			return Direction.UP_RIGHT;
 		case Input.Keys.NUMPAD_6:
