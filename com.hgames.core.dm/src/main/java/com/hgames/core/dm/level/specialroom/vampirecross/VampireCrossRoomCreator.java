@@ -81,12 +81,13 @@ public class VampireCrossRoomCreator extends AbstractSpecialRoomCreator {
 			Coord center) {
 		final DoerInACircle doer = new DoerInACircle() {
 			@Override
-			protected void doOnACell(int x, int y) {
+			protected boolean doOnACell(int x, int y) {
 				if (stable.nextBoolean()) {
 					final Coord c = Coord.get(x, y);
 					if (placement.placeCorpse(null, c, true))
 						placement.placeCorpse(mf.createMonster(MKind.SKELETON), c, false);
 				}
+				return false;
 			}
 		};
 		doer.doInACircle(center.x, center.y, 3);

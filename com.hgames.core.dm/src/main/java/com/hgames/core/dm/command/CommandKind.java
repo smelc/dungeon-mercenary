@@ -5,5 +5,7 @@ package com.hgames.core.dm.command;
  */
 public enum CommandKind {
 	/** Command to request an item */
-	GIMME;
+	GIMME,
+	/** Command to invoke a monster */
+	INVOKE;
 }

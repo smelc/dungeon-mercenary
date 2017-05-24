@@ -1868,7 +1868,7 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 
 		if (map[c.x][c.y].canPutAnimate(initial, ae.getMonsterKind().isWaterborn(), ae.isFlying(), false)) {
 			setWalkerOrEngraved(grid, c, ae, false, dry);
-			if (!ae.isPlayer())
+			if (!ae.isPlayer() && !dry)
 				monsters.add(ae);
 			return true;
 		} else

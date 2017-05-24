@@ -338,8 +338,10 @@ public class LevelUtils {
 		for (IAnimate monster : monsters) {
 			final Level<?> mlevel = monster.getLevel();
 			if (mlevel != level) {
-				Global.errLog(Tags.GAME, monster + " is found in level " + level.depth
-						+ ", but it believes being in level " + mlevel.depth);
+				Global.errLog(Tags.GAME,
+						monster + " is found in level " + (level == null ? "null" : level.depth)
+								+ ", but it believes being in level "
+								+ (mlevel == null ? "null" : mlevel.depth));
 				return false;
 			}
 			final Coord c = monster.toCoord();

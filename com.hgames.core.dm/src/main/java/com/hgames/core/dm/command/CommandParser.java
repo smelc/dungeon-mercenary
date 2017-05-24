@@ -3,6 +3,7 @@ package com.hgames.core.dm.command;
 import java.util.ArrayList;
 import java.util.List;
 
+import com.hgames.core.dm.Strings;
 import com.hgames.core.dm.item.IRunic;
 import com.hgames.core.dm.item.IRunic.RunicKind;
 import com.hgames.core.dm.item.IRunics;
@@ -22,6 +23,7 @@ import com.hgames.core.dm.item.weapon.Weapon;
 import com.hgames.core.dm.item.weapon.Weapon.WeaponKind;
 import com.hgames.core.dm.item.weapon.Weapons;
 import com.hgames.core.dm.messages.english.EnglishMessages;
+import com.hgames.core.dm.monster.MKind;
 import com.hgames.lib.sum.Sum;
 
 /**
@@ -36,6 +38,9 @@ public class CommandParser {
 
 	/** Parser for the :gimme command */
 	protected final Parser gimmeParser;
+
+	/** Parser for the :invoke command */
+	protected final Parser invokeParser;
 
 	public CommandParser(String text) {
 		this.text = text;
@@ -166,6 +171,35 @@ public class CommandParser {
 		}
 
 		this.gimmeParser = new DisjunctiveParser(null, "gimme", itemParsers);
+
+		this.invokeParser = new Parser() {
+			@Override
+			public Sum<Command, String> parseSuffix(String full, String tail) {
+				for (MKind mk : MKind.values()) {
+					if (mk == MKind.PLAYER)
+						continue;
+					final String presented = emsgs.presentMonsterKind(mk);
+					if (presented.equals(tail)) {
+						return Sum.<Command, String> createLeft(
+								new InvokeCommand(CommandKind.INVOKE, true, full, mk));
+					}
+				}
+				final StringBuilder msg = new StringBuilder(MKind.values().length * 16);
+				msg.append("Unrecognized monster kind: " + tail + ". Recognized monster kinds are:");
+				for (MKind mk : MKind.values()) {
+					if (mk == MKind.PLAYER)
+						continue;
+					final String presented = emsgs.presentMonsterKind(mk);
+					msg.append(Strings.EOL + "  " + presented);
+				}
+				return explanation(msg.toString());
+			}
+
+			@Override
+			public String getDiscriminatingPrefix() {
+				return "invoke";
+			}
+		};
 	}
 
 	/**
@@ -179,6 +213,7 @@ public class CommandParser {
 			return explanation("Command is empty");
 		final List<Parser> operands = new ArrayList<Parser>();
 		operands.add(gimmeParser);
+		operands.add(invokeParser);
 		final Parser topLevel = new DisjunctiveParser(null, "", operands);
 		return topLevel.parseSuffix(text, text);
 	}
