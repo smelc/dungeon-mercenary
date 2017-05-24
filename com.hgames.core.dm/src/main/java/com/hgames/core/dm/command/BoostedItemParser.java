@@ -1,5 +1,6 @@
 package com.hgames.core.dm.command;
 
+import com.hgames.core.dm.item.Item;
 import com.hgames.lib.sum.Sum;
 
 /**
@@ -22,7 +23,13 @@ class BoostedItemParser<K> implements Parser {
 
 	@Override
 	public Sum<Command, String> parseSuffix(String full, String tail) {
-		return CommandParser.useParser(delegate, full, tail);
+		final Sum<Item, String> parsed = delegate.parse(tail);
+		if (parsed.isLeft()) {
+			final /* @Nullable */ Item item = parsed.getLeft();
+			return item == null ? CommandParser.explanation("requested item cannot be obtained")
+					: Sum.<Command, String> createLeft(new GimmeCommand(full, item));
+		} else
+			return CommandParser.explanation(parsed.getRight());
 	}
 
 }

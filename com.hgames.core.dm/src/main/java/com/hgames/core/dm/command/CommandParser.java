@@ -187,16 +187,6 @@ public class CommandParser {
 		return text;
 	}
 
-	static <K> Sum<Command, String> useParser(GenericBoostedItemParser<K> parser, String full, String tail) {
-		final Sum<Item, String> parsed = parser.parse(tail);
-		if (parsed.isLeft()) {
-			final Item item = parsed.getLeft();
-			return item == null ? explanation("requested item cannot be obtained")
-					: newGimmeCommand(full, item);
-		} else
-			return explanation(parsed.getRight());
-	}
-
 	static /* @Nullable */ Sum<IRunics, String> parseRunics(String tail) {
 		if (tail == null || tail.isEmpty())
 			/* It's okay */
@@ -238,11 +228,7 @@ public class CommandParser {
 			return Sum.<IRunic, String> createRight("Expecting runic to begin with '+'. Received: " + string);
 	}
 
-	private static Sum<Command, String> newGimmeCommand(String full, /* @Nullable */ Item item) {
-		return Sum.<Command, String> createLeft(new GimmeCommand(full, item));
-	}
-
-	private static Sum<Command, String> explanation(String text) {
+	static Sum<Command, String> explanation(String text) {
 		return Sum.<Command, String> createRight(text);
 	}
 
