@@ -5,7 +5,7 @@ import com.hgames.lib.sum.Sum;
 /**
  * @author smelC
  */
-public interface SubParser {
+public interface Parser {
 
 	public String getDiscriminatingPrefix();
 

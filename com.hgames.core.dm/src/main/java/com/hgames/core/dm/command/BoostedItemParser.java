@@ -5,12 +5,12 @@ import com.hgames.lib.sum.Sum;
 /**
  * @author smelC
  */
-class SubParserImpl<K> implements SubParser {
+class BoostedItemParser<K> implements Parser {
 
 	protected final GenericBoostedItemParser<K> delegate;
 	private final String discriminatingSuffix;
 
-	SubParserImpl(GenericBoostedItemParser<K> delegate, String discriminatingSuffix) {
+	BoostedItemParser(GenericBoostedItemParser<K> delegate, String discriminatingSuffix) {
 		this.delegate = delegate;
 		this.discriminatingSuffix = discriminatingSuffix;
 	}

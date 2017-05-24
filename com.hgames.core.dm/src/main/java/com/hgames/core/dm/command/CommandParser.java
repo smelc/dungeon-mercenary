@@ -32,14 +32,14 @@ public class CommandParser {
 	/** The command entered */
 	protected final String text;
 
-	protected final List<SubParser> itemParsers;
+	protected final List<Parser> itemParsers;
 
 	/** Parser for the :gimme command */
-	protected final SubParser gimmeParser;
+	protected final Parser gimmeParser;
 
 	public CommandParser(String text) {
 		this.text = text;
-		this.itemParsers = new ArrayList<SubParser>();
+		this.itemParsers = new ArrayList<Parser>();
 
 		final EnglishMessages emsgs = new EnglishMessages();
 		{
@@ -55,7 +55,7 @@ public class CommandParser {
 					return new RingImpl(k, boost, false);
 				}
 			};
-			itemParsers.add(new SubParserImpl<RingKind>(parser, "ring of"));
+			itemParsers.add(new BoostedItemParser<RingKind>(parser, "ring of"));
 		}
 
 		{
@@ -71,7 +71,7 @@ public class CommandParser {
 					return new IRunic.Impl(boost, k);
 				}
 			};
-			itemParsers.add(new SubParserImpl<RunicKind>(parser, "runic of"));
+			itemParsers.add(new BoostedItemParser<RunicKind>(parser, "runic of"));
 		}
 
 		{
@@ -87,7 +87,7 @@ public class CommandParser {
 					return new SpellImpl(boost, k, false);
 				}
 			};
-			itemParsers.add(new SubParserImpl<SpellKind>(parser, "spell of"));
+			itemParsers.add(new BoostedItemParser<SpellKind>(parser, "spell of"));
 		}
 
 		{
@@ -103,7 +103,7 @@ public class CommandParser {
 					return new PotionImpl(k);
 				}
 			};
-			itemParsers.add(new SubParserImpl<PotionKind>(parser, "potion of"));
+			itemParsers.add(new BoostedItemParser<PotionKind>(parser, "potion of"));
 		}
 
 		{
@@ -124,7 +124,7 @@ public class CommandParser {
 					return result;
 				}
 			};
-			itemParsers.add(new SubParserImpl<WeaponKind>(parser, "weapon"));
+			itemParsers.add(new BoostedItemParser<WeaponKind>(parser, "weapon"));
 		}
 
 		{
@@ -143,7 +143,7 @@ public class CommandParser {
 					return result;
 				}
 			};
-			itemParsers.add(new SubParserImpl<ArmorKind>(parser, "armor"));
+			itemParsers.add(new BoostedItemParser<ArmorKind>(parser, "armor"));
 		}
 
 		{
@@ -162,7 +162,7 @@ public class CommandParser {
 					return result;
 				}
 			};
-			itemParsers.add(new SubParserImpl<ShieldKind>(parser, "shield"));
+			itemParsers.add(new BoostedItemParser<ShieldKind>(parser, "shield"));
 		}
 
 		this.gimmeParser = new DisjunctiveParser(null, "gimme", itemParsers);
@@ -175,9 +175,11 @@ public class CommandParser {
 	public Sum<Command, String> parse() {
 		if (text == null)
 			return explanation("Command is null");
-		final List<SubParser> operands = new ArrayList<SubParser>();
+		if (text.isEmpty())
+			return explanation("Command is empty");
+		final List<Parser> operands = new ArrayList<Parser>();
 		operands.add(gimmeParser);
-		final SubParser topLevel = new DisjunctiveParser(null, "", operands);
+		final Parser topLevel = new DisjunctiveParser(null, "", operands);
 		return topLevel.parseSuffix(text, text);
 	}
 

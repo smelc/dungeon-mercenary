@@ -11,13 +11,13 @@ import com.hgames.lib.sum.Sum;
 /**
  * @author smelC
  */
-public class DisjunctiveParser implements SubParser {
+public class DisjunctiveParser implements Parser {
 
 	protected final /* @Nullable */ String parentPrefix;
 	protected final String prefix;
-	protected final List<SubParser> operands;
+	protected final List<Parser> operands;
 
-	DisjunctiveParser(String parentPrefix, String prefix, List<SubParser> operands) {
+	DisjunctiveParser(String parentPrefix, String prefix, List<Parser> operands) {
 		this.parentPrefix = parentPrefix;
 		if (prefix == null) {
 			Global.errLog(Tags.PARSING,
@@ -35,13 +35,13 @@ public class DisjunctiveParser implements SubParser {
 
 	@Override
 	public Sum<Command, String> parseSuffix(String full, String text) {
-		for (SubParser operand : operands) {
+		for (Parser operand : operands) {
 			final String prefix = operand.getDiscriminatingPrefix() + " ";
 			if (text.startsWith(prefix))
 				return operand.parseSuffix(text, text.substring(prefix.length()));
 		}
 		final List<String> prefixes = new ArrayList<String>();
-		for (SubParser operand : operands)
+		for (Parser operand : operands)
 			prefixes.add("'" + operand.getDiscriminatingPrefix() + "'");
 		return Sum.<Command, String> createRight("Expecting " + Strings.join(prefixes, " or ")
 				+ ((parentPrefix == null || parentPrefix.isEmpty()) ? ""
