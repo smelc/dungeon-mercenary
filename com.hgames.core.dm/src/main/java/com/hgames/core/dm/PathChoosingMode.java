@@ -171,9 +171,12 @@ public final class PathChoosingMode {
 					}
 				}
 			} else {
-				for (Coord c : area)
-					/* 'false', because this is an area of effect spell */
-					addToCoveredArea(level, thrower, c, false, acc);
+				for (Coord c : area) {
+					if (!c.equals(impactPoint)) {
+						/* 'false', because this is an area of effect spell */
+						addToCoveredArea(level, thrower, c, false, acc);
+					}
+				}
 			}
 		}
 	}

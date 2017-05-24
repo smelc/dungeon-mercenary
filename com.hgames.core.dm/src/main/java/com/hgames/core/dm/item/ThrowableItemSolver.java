@@ -43,13 +43,11 @@ public abstract class ThrowableItemSolver<U, T extends ThrowableOrSpellItem> ext
 	/**
 	 * @param impactPoint
 	 * @return The covered area, or {@code null} if
-	 *         {@link #getAffectedArea(Coord)} should be used. Implementations
+	 *         {@link #getAffectedDirections()} should be used. Implementations
 	 *         returning something non-null are considered as "area of effect"
 	 *         spells and so the preview is different.
 	 */
-	public /* @Nullable */ Set<Coord> getAffectedArea(Coord impactPoint) {
-		return null;
-	}
+	public abstract /* @Nullable */ Set<Coord> getAffectedArea(Coord impactPoint);
 
 	@Override
 	public int getMaxDistance() {

@@ -19,6 +19,7 @@ import com.hgames.core.dm.item.ThrowableItemSolver;
 import com.hgames.core.dm.item.spell.Spell;
 import com.hgames.core.dm.item.spell.Spell.BeamSpellKind;
 import com.hgames.core.dm.item.spell.Spell.SpellKind;
+import com.hgames.core.dm.level.Level;
 import com.hgames.core.dm.messages.IMessages;
 import com.hgames.core.dm.technique.IAOE;
 import com.hgames.core.dm.technique.IAOE.CoordNDouble;
@@ -101,8 +102,23 @@ public final class SpellCastingSolver<U> extends ThrowableItemSolver<U, Spell> {
 			final IAOE.BreathAOE aoe = new IAOE.BreathAOE(ae.toCoord(), impactPoint);
 			final Set<CoordNDouble> area = aoe.effect();
 			final Set<Coord> result = new HashSet<Coord>(area.size());
-			for (CoordNDouble cnd : area)
+			final Level<?> level = ae.getLevel();
+			for (CoordNDouble cnd : area) {
+				if (level != null) {
+					final IMapCell mc = level.getMapCellAt(cnd.c);
+					if (mc == null)
+						continue;
+					switch (mc.getMapCellKind()) {
+					case WALL:
+						continue;
+					case CHASM:
+					case FLOOR:
+						break;
+					}
+				} else
+					assert false;
 				result.add(cnd.c);
+			}
 			return result;
 		}
 		case BLOOD_LUST:

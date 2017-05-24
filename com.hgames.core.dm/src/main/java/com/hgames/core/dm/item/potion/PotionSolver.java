@@ -1,5 +1,7 @@
 package com.hgames.core.dm.item.potion;
 
+import java.util.Set;
+
 import com.hgames.core.dm.Global;
 import com.hgames.core.dm.PathChoosingSolver;
 import com.hgames.core.dm.Tags;
@@ -121,6 +123,11 @@ public class PotionSolver<U> extends ThrowableItemSolver<U, Potion> {
 	@Override
 	public final Direction[] getAffectedDirections() {
 		return Direction.OUTWARDS;
+	}
+
+	@Override
+	public final Set<Coord> getAffectedArea(Coord impactPoint) {
+		return null;
 	}
 
 	@Override

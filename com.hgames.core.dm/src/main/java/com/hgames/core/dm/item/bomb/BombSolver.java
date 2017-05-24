@@ -1,14 +1,19 @@
 package com.hgames.core.dm.item.bomb;
 
+import java.util.Set;
+
 import com.hgames.core.dm.PathChoosingSolver;
 import com.hgames.core.dm.Utils;
 import com.hgames.core.dm.game.Game;
 import com.hgames.core.dm.gridelement.IAnimate;
+import com.hgames.core.dm.gridelement.IMapCell;
 import com.hgames.core.dm.item.ThrowableItemSolver;
 import com.hgames.core.dm.item.bomb.Bomb.BombActionKind;
 import com.hgames.core.dm.level.Level;
+import com.hgames.core.dm.messages.IMessages;
 import com.hgames.core.dm.scheduling.BombOrBarrelEvent;
 
+import squidpony.squidgrid.Direction;
 import squidpony.squidmath.Coord;
 
 /**
@@ -75,6 +80,37 @@ public abstract class BombSolver<U> extends ThrowableItemSolver<U, Bomb> {
 	public final boolean throwOrBeamIsOnlyStoppedByWalls() {
 		/* Thrown potions are stopped by usual things (animates, barrels) */
 		return false;
+	}
+
+	@Override
+	public final Direction[] getAffectedDirections() {
+		return Direction.OUTWARDS;
+	}
+
+	@Override
+	public final Set<Coord> getAffectedArea(Coord impactPoint) {
+		return null;
+	}
+
+	@Override
+	public boolean mayAffect(IMapCell mc) {
+		return BombOrBarrelEvent.mayAffect(item, mc);
+	}
+
+	@Override
+	public String getCancelMessage(IMessages msgs) {
+		return msgs.cancelThrow();
+	}
+
+	@Override
+	public boolean requiresConfirmationWhenAppliedAtItself() {
+		switch (item.getBombKind()) {
+		case DYNAMITE:
+		case PARALYSIS:
+		case POISON:
+			return true;
+		}
+		throw Utils.newUnmatchedISE(item.getBombKind());
 	}
 
 	@Override
