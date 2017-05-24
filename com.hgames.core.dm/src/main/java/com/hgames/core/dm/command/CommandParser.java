@@ -22,7 +22,6 @@ import com.hgames.core.dm.item.weapon.Weapon;
 import com.hgames.core.dm.item.weapon.Weapon.WeaponKind;
 import com.hgames.core.dm.item.weapon.Weapons;
 import com.hgames.core.dm.messages.english.EnglishMessages;
-import com.hgames.lib.Strings;
 import com.hgames.lib.sum.Sum;
 
 /**
@@ -34,6 +33,9 @@ public class CommandParser {
 	protected final String text;
 
 	protected final List<SubParser> itemParsers;
+
+	/** Parser for the :gimme command */
+	protected final SubParser gimmeParser;
 
 	public CommandParser(String text) {
 		this.text = text;
@@ -162,6 +164,8 @@ public class CommandParser {
 			};
 			itemParsers.add(new SubParserImpl<ShieldKind>(parser, "shield"));
 		}
+
+		this.gimmeParser = new DisjunctiveParser(null, "gimme", itemParsers);
 	}
 
 	/**
@@ -171,29 +175,14 @@ public class CommandParser {
 	public Sum<Command, String> parse() {
 		if (text == null)
 			return explanation("Command is null");
-		if (text.startsWith("gimme "))
-			return parseGimme(text.substring("gimme ".length()));
-		return explanation("Command doesn't start with 'gimme ' (received '" + text + "')");
+		final List<SubParser> operands = new ArrayList<SubParser>();
+		operands.add(gimmeParser);
+		final SubParser topLevel = new DisjunctiveParser(null, "", operands);
+		return topLevel.parseSuffix(text, text);
 	}
 
 	protected String getText() {
 		return text;
-	}
-
-	/**
-	 * @param text
-	 *            The part of the text after {@code "gimme "}.
-	 */
-	private Sum<Command, String> parseGimme(String text) {
-		for (SubParser itemParser : itemParsers) {
-			final String prefix = itemParser.getDiscriminatingPrefix() + " ";
-			if (text.startsWith(prefix))
-				return itemParser.parseSuffix(text, text.substring(prefix.length()));
-		}
-		final List<String> prefixes = new ArrayList<String>();
-		for (SubParser itemParser : itemParsers)
-			prefixes.add("'" + itemParser.getDiscriminatingPrefix() + "'");
-		return explanation("Expecting " + Strings.join(prefixes, " or ") + " after 'gimme '");
 	}
 
 	static <K> Sum<Command, String> useParser(GenericBoostedItemParser<K> parser, String full, String tail) {
