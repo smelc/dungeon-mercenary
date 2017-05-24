@@ -56,16 +56,6 @@ public final class MonsterSpellTargetChooser {
 		/* Nothing to do */
 	}
 
-	public void init(Game<?> game, IAnimate attacker, IAnimate attacked, Spell spell) {
-		this.game = game;
-		this.attacker = attacker;
-		this.target = attacked;
-		this.spell = spell;
-		if (spell.isBlank())
-			Global.errLog(Tags.GAME,
-					"Building an instance of " + getClass().getSimpleName() + " for a blank spell");
-	}
-
 	public void clear() {
 		attacker = null;
 		target = null;
@@ -84,7 +74,7 @@ public final class MonsterSpellTargetChooser {
 			/* @Nullable */Coord chooseTargetForDefensiveSpell(/* @Nullable */EffectKind tek,
 					/* @Nullable */ GroupKind gk) {
 		if (!checkAttackerIsntPlayer())
-			/* Fallback */
+			/* A player, fallback */
 			return target == null ? null : target.toCoord();
 		if (spell.isBlank())
 			/* Defense */
@@ -181,7 +171,7 @@ public final class MonsterSpellTargetChooser {
 			/* @Nullable */ Coord chooseTargetForOffensiveSpell(int radius) {
 		final RunicKind rk = RunicKind.ofSpellKind(spell.getSpellKind());
 		if (!checkAttackerIsntPlayer())
-			/* Fallback */
+			/* A player, fallback */
 			return target == null ? null : target.toCoord();
 		if (spell.isBlank())
 			/* Defense */
@@ -194,7 +184,8 @@ public final class MonsterSpellTargetChooser {
 			/* Cannot do */
 			return null;
 
-		if (target != null && !ruledOutByRadiusOrImmunity(rk, radius, target))
+		if (target != null && 0 <= priorityAsTargetForOffensiveSpell(target)
+				&& !ruledOutByRadiusOrImmunity(rk, radius, target))
 			return target.toCoord();
 
 		/* Try to find another target */
@@ -312,6 +303,7 @@ public final class MonsterSpellTargetChooser {
 		throw Utils.newUnmatchedMapCellKind(mc);
 	}
 
+	/** @return true if {@link #attacker} is a monster */
 	private boolean checkAttackerIsntPlayer() {
 		if (attacker.isPlayer()) {
 			Global.errLog(Tags.GAME, "Using " + getClass().getSimpleName() + " for a player: " + attacker);
