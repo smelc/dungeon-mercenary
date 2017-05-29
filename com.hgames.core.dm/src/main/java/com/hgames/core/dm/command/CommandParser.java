@@ -11,6 +11,8 @@ import com.hgames.core.dm.item.Item;
 import com.hgames.core.dm.item.ItemWithRunics;
 import com.hgames.core.dm.item.armor.Armor.ArmorKind;
 import com.hgames.core.dm.item.armor.ArmorImpl;
+import com.hgames.core.dm.item.bomb.Bomb;
+import com.hgames.core.dm.item.bomb.Bomb.BombKind;
 import com.hgames.core.dm.item.potion.Potion.PotionKind;
 import com.hgames.core.dm.item.potion.PotionImpl;
 import com.hgames.core.dm.item.ring.RingImpl;
@@ -49,7 +51,7 @@ public class CommandParser {
 		final EnglishMessages emsgs = new EnglishMessages();
 		{
 			final GenericBoostedItemParser<RingKind> parser = new GenericBoostedItemParser<RingKind>(
-					RingKind.values()) {
+					RingKind.values(), true) {
 				@Override
 				protected String presentKind(RingKind k) {
 					return emsgs.en_presentRingKind(k);
@@ -65,7 +67,7 @@ public class CommandParser {
 
 		{
 			final GenericBoostedItemParser<RunicKind> parser = new GenericBoostedItemParser<RunicKind>(
-					RunicKind.values()) {
+					RunicKind.values(), true) {
 				@Override
 				protected String presentKind(RunicKind k) {
 					return emsgs.presentRunicKind(k);
@@ -81,7 +83,7 @@ public class CommandParser {
 
 		{
 			final GenericBoostedItemParser<SpellKind> parser = new GenericBoostedItemParser<SpellKind>(
-					SpellKind.values()) {
+					SpellKind.values(), true) {
 				@Override
 				protected String presentKind(SpellKind k) {
 					return emsgs.presentSpellKind(k);
@@ -97,7 +99,7 @@ public class CommandParser {
 
 		{
 			final GenericBoostedItemParser<PotionKind> parser = new GenericBoostedItemParser<PotionKind>(
-					PotionKind.values()) {
+					PotionKind.values(), true) {
 				@Override
 				protected String presentKind(PotionKind k) {
 					return emsgs.en_presentPotionKind(k);
@@ -113,7 +115,7 @@ public class CommandParser {
 
 		{
 			final GenericBoostedItemParser<WeaponKind> parser = new GenericBoostedItemParser<WeaponKind>(
-					WeaponKind.values()) {
+					WeaponKind.values(), true) {
 				@Override
 				protected String presentKind(WeaponKind k) {
 					return emsgs.en_presentWeaponKind(k);
@@ -134,7 +136,7 @@ public class CommandParser {
 
 		{
 			final GenericBoostedItemParser<ArmorKind> parser = new GenericBoostedItemParser<ArmorKind>(
-					ArmorKind.values()) {
+					ArmorKind.values(), true) {
 				@Override
 				protected String presentKind(ArmorKind k) {
 					return emsgs.en_presentArmorKind(k);
@@ -153,7 +155,7 @@ public class CommandParser {
 
 		{
 			final GenericBoostedItemParser<ShieldKind> parser = new GenericBoostedItemParser<ShieldKind>(
-					ShieldKind.values()) {
+					ShieldKind.values(), true) {
 				@Override
 				protected String presentKind(ShieldKind k) {
 					return emsgs.en_presentShieldKind(k);
@@ -168,6 +170,22 @@ public class CommandParser {
 				}
 			};
 			itemParsers.add(new BoostedItemParser<ShieldKind>(parser, "shield"));
+		}
+
+		{
+			final GenericBoostedItemParser<BombKind> parser = new GenericBoostedItemParser<BombKind>(
+					BombKind.values(), false) {
+				@Override
+				protected String presentKind(BombKind k) {
+					return emsgs.en_presentBombKind(k);
+				}
+
+				@Override
+				protected Item buildItem(BombKind k, int boost) {
+					return Bomb.Impl.unplantedBomb(k);
+				}
+			};
+			itemParsers.add(new BoostedItemParser<BombKind>(parser, "bomb of"));
 		}
 
 		this.gimmeParser = new DisjunctiveParser(null, "gimme", itemParsers);

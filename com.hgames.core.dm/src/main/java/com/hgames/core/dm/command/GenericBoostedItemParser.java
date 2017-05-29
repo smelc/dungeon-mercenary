@@ -12,9 +12,11 @@ import com.hgames.lib.sum.Sum;
 abstract class GenericBoostedItemParser<K> {
 
 	protected final K[] domain;
+	protected final boolean acceptBoost;
 
-	GenericBoostedItemParser(K[] domain) {
+	GenericBoostedItemParser(K[] domain, boolean acceptBoost) {
 		this.domain = domain;
+		this.acceptBoost = acceptBoost;
 	}
 
 	Sum<Item, String> parse(String tail) {
@@ -37,18 +39,21 @@ abstract class GenericBoostedItemParser<K> {
 			}
 
 			return Sum.<Item, String> createRight(expl.toString());
-		} else {
+		}
+
+		final int boost;
+		if (acceptBoost) {
 			final String rest = next == -1 || tail.length() <= next ? "" : tail.substring(next);
 			final Sum<IRunics, String> runics = CommandParser.parseRunics(rest.trim());
-			final int boost;
 			if (runics == null)
 				boost = 1;
 			else if (runics.isLeft())
 				boost = runics.getLeft().getLevel(RunicKind.VANILLA);
 			else
 				return Sum.<Item, String> createRight(runics.getRight());
-			return Sum.<Item, String> createLeft(buildItem(chosen, boost));
-		}
+		} else
+			boost = 0;
+		return Sum.<Item, String> createLeft(buildItem(chosen, boost));
 	}
 
 	protected abstract String presentKind(K k);

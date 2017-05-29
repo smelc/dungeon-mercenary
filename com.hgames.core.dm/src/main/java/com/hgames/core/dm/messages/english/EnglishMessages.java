@@ -3447,7 +3447,7 @@ public class EnglishMessages extends MessagesSkeleton {
 		return en_presentSpellKind(sk);
 	}
 
-	protected String en_presentBombKind(BombKind bkind) {
+	public String en_presentBombKind(BombKind bkind) {
 		switch (bkind) {
 		case DYNAMITE:
 			return "dynamite";
