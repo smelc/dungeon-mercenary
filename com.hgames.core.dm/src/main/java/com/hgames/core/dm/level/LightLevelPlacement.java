@@ -44,6 +44,7 @@ import com.hgames.core.dm.pool.HPool;
 import com.hgames.lib.collection.iterable.Iterables;
 import com.hgames.rhogue.generation.ForwardingBoundedIterator;
 import com.hgames.rhogue.generation.RandomStartMapIterator;
+import com.hgames.rhogue.grid.Positioned;
 
 import squidpony.SquidTags;
 import squidpony.squidgrid.Direction;
@@ -255,7 +256,8 @@ public class LightLevelPlacement {
 	/**
 	 * Also see {@link LevelExtras} and {@link LevelPlacement}.
 	 * 
-	 * @return Whether the barrel could be placed
+	 * @return Whether the barrel could be placed. <b>It is the caller's
+	 *         responsibility to honor {@link PlacementResult#FALLEN}.</b>
 	 */
 	public PlacementResult placeBarrel(/* @Nullable */ Collection<Coord> mandatoryPath, Coord c,
 			BarrelKind bk, boolean allowFalling, boolean dry) {
@@ -362,7 +364,8 @@ public class LightLevelPlacement {
 	 * @param item
 	 *            The item to put, or {@code null} (only allowed if {@code dry}
 	 *            holds).
-	 * @return Whether the item could be placed.
+	 * @return Whether the item could be placed. <b>It is the caller's
+	 *         responsibility to honor {@link PlacementResult#FALLEN}.</b>
 	 */
 	public PlacementResult placeItem(Coord c, /* @Nullable */ Item item, boolean allowFalling, boolean dry) {
 		assert item != null || dry;
@@ -381,6 +384,12 @@ public class LightLevelPlacement {
 				if (!dry) {
 					floor.add(null, item, null);
 					level.grid.update(c.x, c.y);
+					if (item instanceof Positioned) {
+						/* For activated bombs */
+						final Positioned positioned = (Positioned) item;
+						positioned.setX(c.x);
+						positioned.setY(c.y);
+					}
 					Global.logIfDebug(SquidTags.GENERATION, "Placed a " + item + " at " + c, false);
 				}
 				return PlacementResult.PLACED;

@@ -1,5 +1,7 @@
 package com.hgames.core.dm.item.bomb;
 
+import com.hgames.core.dm.Global;
+import com.hgames.core.dm.Tags;
 import com.hgames.core.dm.Utils;
 import com.hgames.core.dm.attack.IAttacker;
 import com.hgames.core.dm.color.IFGColorProvider;
@@ -196,6 +198,39 @@ public interface Bomb extends Item, ThrowableOrSpellItem, BombOrBarrel, IAttacke
 		@Override
 		public final Coord toCoord() {
 			return getPlantPosition();
+		}
+
+		@Override
+		public boolean setX(int x) {
+			if (plantPosition == null) {
+				Global.errLog(Tags.GAME, "Trying to change the coordinate of an unplanted bomb");
+				return false;
+			} else {
+				plantPosition = Coord.get(x, plantPosition.y);
+				return true;
+			}
+		}
+
+		@Override
+		public boolean setY(int y) {
+			if (plantPosition == null) {
+				Global.errLog(Tags.GAME, "Trying to change the coordinate of an unplanted bomb");
+				return false;
+			} else {
+				plantPosition = Coord.get(plantPosition.x, y);
+				return true;
+			}
+		}
+
+		@Override
+		public boolean setCoord(Coord c) {
+			if (plantPosition == null) {
+				Global.errLog(Tags.GAME, "Trying to change the coordinate of an unplanted bomb");
+				return false;
+			} else {
+				plantPosition = c;
+				return true;
+			}
 		}
 
 		@Override

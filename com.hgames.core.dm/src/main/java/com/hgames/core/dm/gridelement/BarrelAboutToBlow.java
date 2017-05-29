@@ -82,6 +82,21 @@ public final class BarrelAboutToBlow implements BombOrBarrel {
 	}
 
 	@Override
+	public boolean setCoord(Coord c) {
+		return false;
+	}
+
+	@Override
+	public boolean setX(int x) {
+		return false;
+	}
+
+	@Override
+	public boolean setY(int y) {
+		return false;
+	}
+
+	@Override
 	public final Coord toCoord() {
 		return getPlantPosition();
 	}

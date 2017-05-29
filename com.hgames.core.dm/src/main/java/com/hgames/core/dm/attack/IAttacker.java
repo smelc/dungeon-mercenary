@@ -64,6 +64,21 @@ public interface IAttacker extends Positioned, Serializable {
 		}
 
 		@Override
+		public boolean setCoord(Coord c) {
+			return false;
+		}
+
+		@Override
+		public boolean setX(int x) {
+			return false;
+		}
+
+		@Override
+		public boolean setY(int y) {
+			return false;
+		}
+
+		@Override
 		public Team getTeam() {
 			return t;
 		}

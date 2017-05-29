@@ -10,6 +10,7 @@ import com.hgames.core.dm.Global;
 import com.hgames.core.dm.Tags;
 import com.hgames.core.dm.Utils;
 import com.hgames.core.dm.color.HColorCenter;
+import com.hgames.core.dm.game.Game;
 import com.hgames.core.dm.grid.ILevelColors.Layer;
 import com.hgames.core.dm.gridelement.CellDrawingConfiguration;
 import com.hgames.core.dm.gridelement.IAnimate;
@@ -261,9 +262,8 @@ public final class Grid extends SkeletalGrid {
 	}
 
 	/**
-	 * Avoid calling this method. Prefer
-	 * {@link Level#set(int, int, IMapCell)} that'll update
-	 * the raw map too.
+	 * Avoid calling this method. Prefer {@link Level#set(int, int, IMapCell)}
+	 * that'll update the raw map too.
 	 * 
 	 * Sets {@code mc} as the new cell at {@code (x, y)}.
 	 */
@@ -361,7 +361,7 @@ public final class Grid extends SkeletalGrid {
 
 	/**
 	 * You should not call this method directly, call
-	 * {@link Level#remove(IAnimate, boolean, Coord, boolean)} instead.
+	 * {@link Level#remove(Game, IAnimate, boolean, Coord, boolean)} instead.
 	 * 
 	 * @param ae
 	 * @param kill

@@ -5,7 +5,6 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 
-import com.hgames.core.dm.Strings;
 import com.hgames.core.dm.Utils;
 import com.hgames.core.dm.gridelement.IMapCellAffector;
 import com.hgames.core.dm.level.Level;

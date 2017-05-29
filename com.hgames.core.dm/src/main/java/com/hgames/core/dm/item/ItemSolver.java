@@ -1,7 +1,5 @@
 package com.hgames.core.dm.item;
 
-import java.util.Iterator;
-
 import com.hgames.core.dm.Utils;
 import com.hgames.core.dm.game.Game;
 import com.hgames.core.dm.game.GameExtras.ShortcutSuggestionKind;
@@ -11,9 +9,12 @@ import com.hgames.core.dm.item.bomb.Bomb;
 import com.hgames.core.dm.item.potion.Potion;
 import com.hgames.core.dm.item.potion.Potions;
 import com.hgames.core.dm.level.Level;
+import com.hgames.core.dm.level.LightLevelPlacement;
+import com.hgames.core.dm.level.LightLevelPlacement.PlacementResult;
 import com.hgames.core.dm.messages.IMessages;
+import com.hgames.rhogue.game.IMessageService;
 
-import squidpony.squidgrid.iterator.SquidIterators;
+import squidpony.squidgrid.Direction;
 import squidpony.squidmath.Coord;
 
 /**
@@ -71,55 +72,77 @@ public abstract class ItemSolver<U, T extends Item> extends StuffSolver<U, T> {
 			/* Weird */
 			return;
 
-		IMapCell[][] map = level.grid.map;
-
 		final Coord aec = ae.toCoord();
-		boolean first = true;
-		final Iterator<Coord> it = new SquidIterators.AroundCounterClockWise(map.length,
-				map.length == 0 ? 0 : map[0].length, aec);
-		while (first || it.hasNext()) {
-			final Coord now;
-			if (first) {
-				first = false;
-				now = aec;
-			} else
-				now = it.next();
-			final int x = now.x;
-			final int y = now.y;
-			final IMapCell sge = map[x][y];
-			switch (sge.getMapCellKind()) {
-			case WALL:
-				/* Do not put on rack for now. It'd be weird. */
-				continue;
-			case CHASM:
-				/* Do not drop on chasm */
-				continue;
-			case FLOOR:
-				final IMapCell.Floor floor = (IMapCell.Floor) sge;
-				if (floor.getOnFloor() != null)
-					continue;
-				/* Can do */
-				removeFromInventory();
-				game.flyFromInventory(level, item, now);
-				floor.add(null, toPutOnFloorWhenDropping(), null);
-				level.grid.update(x, y);
-				game.getMessageService().write(game.getGlobal().messages.youDrop(item));
-				dropped |= true;
+
+		final LightLevelPlacement placement = new LightLevelPlacement(game, level);
+		final Item toPutOnFloor = toPutOnFloorWhenDropping();
+		Coord where = drop1(placement, aec, toPutOnFloor, false);
+		if (where == null)
+			/* Allow dropping to next level */
+			where = drop1(placement, aec, toPutOnFloor, true);
+
+		final IMessageService ms = game.getMessageService();
+		final IMessages msgs = game.getMessages();
+
+		if (where != null) {
+			/* Item got dropped on the floor */
+
+			/* Remove from the inventory */
+			removeFromInventory();
+			/* Add animation */
+			game.flyFromInventory(level, item, where);
+			ms.write(msgs.youDrop(item));
+			dropped |= true;
+			if (!where.equals(aec)) {
 				/*
 				 * It is required to redraw the symbol when item isn't dropped
 				 * below the player
 				 */
-				game.putMapsForPlayers(!first);
-				if (!first)
-					/* Because a new item is visible */
-					game.putStatusPanel(ae, false, true);
-				return;
+				game.putMapsForPlayers(true);
+				/* Because a new item is visible if not put under the player */
+				game.putStatusPanel(ae, false, true);
 			}
-			throw Utils.newUnmatchedMapCellKind(sge);
+		} else {
+			/* Cannot drop */
+			ms.write(msgs.cannotDrop(item.getItemKind(), false));
 		}
+	}
 
-		/* Cannot drop */
-		game.getMessageService().write(game.getGlobal().messages.cannotDrop(item.getItemKind(), false));
+	/**
+	 * @param c
+	 * @param item
+	 *            Can be null only if dry is true.
+	 * @param allowFalling
+	 * @return Where the item got placed. Or null.
+	 */
+	private Coord drop1(LightLevelPlacement placement, Coord c, /* @Nullable */ Item item,
+			boolean allowFalling) {
+		PlacementResult result = placement.placeItem(c, item, allowFalling, false);
+		switch (result) {
+		case FALLEN:
+			if (allowFalling)
+				return c;
+			//$FALL-THROUGH$
+		case NOT_PLACED:
+			for (Direction dir : Direction.OUTWARDS) {
+				final Coord d = c.translate(dir);
+				result = placement.placeItem(d, item, allowFalling, false);
+				switch (result) {
+				case FALLEN:
+					if (allowFalling)
+						return d;
+					continue;
+				case NOT_PLACED:
+					continue;
+				case PLACED:
+					return d;
+				}
+			}
+			return null;
+		case PLACED:
+			return c;
+		}
+		throw Utils.newUnmatchedISE(result);
 	}
 
 	/**

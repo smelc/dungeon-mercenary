@@ -12,4 +12,10 @@ public interface Positioned extends com.hgames.rhogue.grid.Positioned {
 	 */
 	public Coord toCoord();
 
+	/**
+	 * @param c
+	 * @return Whether the change could be honored.
+	 */
+	public boolean setCoord(Coord c);
+
 }
