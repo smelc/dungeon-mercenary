@@ -309,7 +309,7 @@ public interface Item extends IFGColorProvider, ItemOrTrap, InRightPartElement, 
 
 		@Override
 		public final List<IRunic> getOrderedRunics(boolean includeVanilla) {
-			if (boost == 0)
+			if (boost == 0 || !includeVanilla)
 				return Collections.emptyList();
 			else {
 				if (runics == null)
