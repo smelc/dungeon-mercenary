@@ -118,4 +118,9 @@ public abstract class BombSolver<U> extends ThrowableItemSolver<U, Bomb> {
 		return PathChoosingSolver.ThrowableOrSpellTarget.ENEMY;
 	}
 
+	@Override
+	public PathChoosingSolverKind getPathChoosingSolverKind() {
+		return PathChoosingSolverKind.BOMB_THROWER;
+	}
+
 }

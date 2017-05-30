@@ -120,6 +120,11 @@ public final class DescriptionSolver implements PathChoosingSolver {
 	}
 
 	@Override
+	public PathChoosingSolverKind getPathChoosingSolverKind() {
+		return PathChoosingSolverKind.DESCRIPTION;
+	}
+
+	@Override
 	public String getCancelMessage(IMessages msgs) {
 		return msgs.cancelExploreMode();
 	}

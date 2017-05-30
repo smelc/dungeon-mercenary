@@ -10,6 +10,7 @@ import com.hgames.core.dm.Global;
 import com.hgames.core.dm.SizeManager;
 import com.hgames.core.dm.Tags;
 import com.hgames.core.dm.PathChoosingMode;
+import com.hgames.core.dm.PathChoosingSolver.PathChoosingSolverKind;
 import com.hgames.core.dm.gridelement.IAnimate;
 import com.hgames.core.dm.gridelement.IMapCell;
 import com.hgames.core.dm.level.Level;
@@ -144,7 +145,9 @@ public class MapInputListener extends InputListener {
 		if (!ps.isPlayerTurn())
 			return false;
 		final IAnimate doer = ps.getPlayerWhoseTurnItIs();
-		if (game.extras.isInPathChoosingMode()) {
+
+		if (game.extras.isInPathChoosingMode() && game.getThrowMode().getSolver()
+				.getPathChoosingSolverKind() != PathChoosingSolverKind.DESCRIPTION) {
 			final PathChoosingMode throwMode = game.getThrowMode();
 			assert throwMode != null;
 			if (throwMode == null)

@@ -45,6 +45,8 @@ public interface PathChoosingSolver {
 	 */
 	public /* @Nullable */ Object getSource();
 
+	public PathChoosingSolverKind getPathChoosingSolverKind();
+
 	/**
 	 * This method should only be called after {@link #doThrow(Coord[], Coord)}.
 	 * 
@@ -56,4 +58,7 @@ public interface PathChoosingSolver {
 		ENEMY, ALLY, ALLY_OR_ITSELF, BURIED, DESCRIPTIBLE
 	}
 
+	public enum PathChoosingSolverKind {
+		DESCRIPTION, BOMB_THROWER, POTION_THROWER, SPELL_CASTING,
+	}
 }

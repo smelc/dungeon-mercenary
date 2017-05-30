@@ -208,4 +208,10 @@ public final class SpellCastingSolver<U> extends ThrowableItemSolver<U, Spell> {
 		}
 		throw Utils.newUnmatchedISE(item.getSpellKind());
 	}
+
+	@Override
+	public PathChoosingSolverKind getPathChoosingSolverKind() {
+		return PathChoosingSolverKind.SPELL_CASTING;
+	}
+
 }

@@ -148,6 +148,11 @@ public class PotionSolver<U> extends ThrowableItemSolver<U, Potion> {
 		throw Utils.newUnmatchedISE(item.getPotionKind());
 	}
 
+	@Override
+	public PathChoosingSolverKind getPathChoosingSolverKind() {
+		return PathChoosingSolverKind.POTION_THROWER;
+	}
+
 	/**
 	 * @param ae
 	 * @return The full health that {@code ae} would have if he drinks a life
