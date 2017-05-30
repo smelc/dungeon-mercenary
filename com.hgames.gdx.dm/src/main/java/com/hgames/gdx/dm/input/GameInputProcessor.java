@@ -741,8 +741,10 @@ public class GameInputProcessor implements InputProcessor {
 			return 3;
 		case Keys.F4:
 			return 4;
-		case Keys.F6:
+		case Keys.F5:
 			return 5;
+		case Keys.F6:
+			return 6;
 		case Keys.F7:
 			return 7;
 		case Keys.F8:
