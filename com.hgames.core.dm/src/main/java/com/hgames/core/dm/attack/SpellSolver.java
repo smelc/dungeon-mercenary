@@ -211,7 +211,11 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 		if (chosen == null)
 			return attacker.isPlayer();
 
-		addInfo(global.messages.wavesHisHandAndAFooBloodLustGetsDecupled(attacker, chosen), null);
+		final IAnimate filteredAttacker = filterByPlayersVisibility(attacker);
+		final IAnimate filteredChosen = filterByPlayersVisibility(chosen);
+		if (filteredAttacker != null || filteredChosen != null)
+			addInfo(global.messages.wavesHisHandAndAFooBloodLustGetsDecupled(filteredAttacker,
+					filteredChosen), null);
 		return true;
 	}
 
@@ -366,9 +370,11 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 		target.setHealth(
 				Math.min(currentHealth + SpellKind.getHealthAmount(spell.getEffectiveLevel()), fullHealth));
 		assert target.getHealth() <= fullHealth;
-		addInfo(global.messages.theFooLooksHealthier(target, false, true), icolor);
-		game.getAnimationsPerformer()
-				.enqueueStatusPanelAnimation(new HealthPotionAnimation(target, currentHealth, fullHealth));
+		if (visibleByPlayersFOV(target)) {
+			addInfo(game.getMessages().theFooLooksHealthier(target, false, true), icolor);
+			game.getAnimationsPerformer().enqueueStatusPanelAnimation(
+					new HealthPotionAnimation(target, currentHealth, fullHealth));
+		}
 		return true;
 	}
 
@@ -569,13 +575,21 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 				false);
 		if (chosen == null)
 			return attacker.isPlayer();
-		if (MonsterSpellTargetChooser.protectionWouldBeUseless(chosen))
-			addInfo(global.messages.wavesHisHandButProtectionFails(attacker, chosen));
-		else {
+		final IMessages msgs = game.getMessages();
+		final IAnimate filteredAttacker = filterByPlayersVisibility(attacker);
+		final IAnimate filteredChosen = filterByPlayersVisibility(chosen);
+		final boolean msg = filteredAttacker != null || filteredChosen != null;
+		if (MonsterSpellTargetChooser.protectionWouldBeUseless(chosen)) {
+			if (msg)
+				addInfo(msgs.wavesHisHandButProtectionFails(filteredAttacker, filteredChosen));
+		} else {
 			chosen.getAttributes()
 					.addToProtectionEffect(SpellKind.getProtectionAmount(spell.getEffectiveLevel()));
-			addInfo(global.messages.wavesHisHandAndAProtectiveHazeCoalesesAround(attacker, chosen), ic);
-			addNineSparksAnimation(level, chosen.toCoord(), ic);
+			if (msg)
+				addInfo(msgs.wavesHisHandAndAProtectiveHazeCoalesesAround(filteredAttacker, filteredChosen),
+						ic);
+			if (filteredChosen != null)
+				addNineSparksAnimation(level, chosen.toCoord(), ic);
 		}
 		return true;
 	}
@@ -702,11 +716,14 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 		/* Enqueue the skeleton's turn */
 		game.getScheduler().schedule(new MonsterTurnEvent<T>(game, skeleton));
 		/* Then tell something, if incantation if visible */
-		if (Boolean.TRUE.equals(level.visibleByPlayersFOV(attacker_c)))
-			addInfo(global.messages.wavesHisHandAndAFooAppear(attacker, skeleton.getMonsterKind()), null);
+		final IAnimate filteredAttacker = filterByPlayersVisibility(attacker);
 		/* And record an animation, if raised monster visible */
 		final Coord skeleton_c = skeleton.toCoord();
-		if (Boolean.TRUE.equals(level.visibleByPlayersFOV(skeleton_c))) {
+		final boolean skeletonVisible = visibleByPlayersFOV(skeleton_c);
+		if (filteredAttacker != null || skeletonVisible)
+			addInfo(global.messages.wavesHisHandAndAFooAppear(filteredAttacker,
+					skeletonVisible ? skeleton.getMonsterKind() : null), null);
+		if (skeletonVisible) {
 			final HColorCenter<T> hcc = game.getColorCenter();
 			final T color = hcc.getFGColor(skeleton);
 			if (color != null)
@@ -854,11 +871,8 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 		final IAnimate affected = genericSolveOffensiveBeamSpell(c, EffectKind.SLOWNESS, true);
 		if (affected == null)
 			return false;
-		final Level<?> level = affected.getLevel();
-		final boolean visible = affected.isPlayer()
-				|| (level != null && Boolean.TRUE.equals(level.visibleByPlayersFOV(affected.toCoord())));
-		if (visible)
-			addInfo(global.messages.theFooIsSlowedDownAsAPurpleHaze(affected), opaquec);
+		if (visibleByPlayersFOV(affected))
+			addInfo(game.getMessages().theFooIsSlowedDownAsAPurpleHaze(affected), opaquec);
 		return true;
 	}
 

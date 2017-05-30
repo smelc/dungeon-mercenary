@@ -23,7 +23,7 @@ public interface IAttacker extends Positioned, Serializable {
 	 * @author smelC
 	 */
 	public static enum AttackerKind {
-		/** Kind corresponding to {@code IAnimateElement} */
+		/** Kind corresponding to {@code IAnimate} */
 		ANIMATE_ELEMENT,
 		/** Kind corresponding to {@code Bomb} */
 		BOMB,

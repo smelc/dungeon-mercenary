@@ -299,8 +299,9 @@ public abstract class ForceSolver<T> extends IAttackSolver.Skeleton<T, IAnimate>
 				final IAnimate crashedInto = (IAnimate) blocker.get();
 				doDamages(flyer, crashedInto, flightDamages, true);
 				final boolean crashedIntoDies = crashedInto.isDead();
-				addInfo(msgs.crashesAgainstThe(dealer, flyer, crashedInto, dies, crashedIntoDies, trigger),
-						forceColor);
+				if (visibleByPlayersFOV(flyer))
+					addInfo(msgs.crashesAgainstThe(dealer, flyer, crashedInto, dies, crashedIntoDies,
+							trigger), forceColor);
 				break;
 			case BARREL:
 				final BarrelKind bk = (BarrelKind) blocker.get();
@@ -313,7 +314,8 @@ public abstract class ForceSolver<T> extends IAttackSolver.Skeleton<T, IAnimate>
 				}
 				//$FALL-THROUGH$
 			case WALL:
-				addInfo(msgs.crashesAgainstTheWhat(dealer, flyer, blocker, dies, trigger), forceColor);
+				if (visibleByPlayersFOV(flyer))
+					addInfo(msgs.crashesAgainstTheWhat(dealer, flyer, blocker, dies, trigger), forceColor);
 				break;
 			}
 		} else {
@@ -324,10 +326,12 @@ public abstract class ForceSolver<T> extends IAttackSolver.Skeleton<T, IAnimate>
 				break;
 			case ARMOR:
 			case SHIELD:
-				addInfo(msgs.blownAwayByArmorOrShieldForce(flyer, dealer, trigger), forceColor);
+				if (visibleByPlayersFOV(flyer))
+					addInfo(msgs.blownAwayByArmorOrShieldForce(flyer, dealer, trigger), forceColor);
 				break;
 			case SPELL:
-				addInfo(msgs.blownAwayByForceBeam(flyer, dealer), forceColor);
+				if (visibleByPlayersFOV(flyer))
+					addInfo(msgs.blownAwayByForceBeam(flyer, dealer), forceColor);
 				break;
 			case WEAPON:
 				msgs.blownAwayByWeapon(flyer, dealer, (Weapon) trigger);

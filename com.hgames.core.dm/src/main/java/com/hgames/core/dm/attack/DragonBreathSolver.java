@@ -14,23 +14,21 @@ import com.hgames.lib.color.IColor;
  * @author smelC
  * @param <T>
  */
-public final class DragonBreathSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> {
+public final class DragonBreathSolver<T> extends BinaryAttackSolverSkeleton<T> {
 
 	protected final Spell spell;
 	protected final /* @Nullable */ DragonColor color;
-	protected final IAnimate hit;
 
 	public DragonBreathSolver(Game<T> game, Level<?> level, IAnimate attacker, Spell spell,
 			/* @Nullable */ DragonColor color, IAnimate hit) {
-		super(game, level, attacker);
+		super(game, level, attacker, hit);
 		this.spell = spell;
-		this.hit = hit;
 		this.color = color;
 	}
 
 	@Override
 	public void solve() {
-		if (hit == null || hit == attacker)
+		if (attacked == null || attacked == attacker)
 			return;
 		if (color == null) {
 			delegateToFirebolt(Colors.WHITE);
@@ -39,14 +37,14 @@ public final class DragonBreathSolver<T> extends IAttackSolver.Skeleton<T, IAnim
 			final int level = spell.getEffectiveLevel();
 			switch (color) {
 			case GREEN:
-				final boolean affected = ContactAttackSolver.handlePoison(level, global.detailRNG, hit,
+				final boolean affected = ContactAttackSolver.handlePoison(level, global.detailRNG, attacked,
 						/* hit proba */ 100);
 				if (affected)
-					addInfo(global.messages.hitByDragonBreath(hit, attacker, color));
+					addInfo(global.messages.hitByDragonBreath(attacked, attacker, color));
 				return;
 			case BLUE:
-				final IAttackSolver lsolver = new LightningSolver<T>(game, hit.getLevel(), attacker, level,
-						hit, LightningTrigger.DRAGON_BREATH);
+				final IAttackSolver lsolver = new LightningSolver<T>(game, attacked.getLevel(), attacker,
+						level, attacked, LightningTrigger.DRAGON_BREATH);
 				lsolver.solve();
 				lsolver.pourInto(this);
 				return;
@@ -62,8 +60,8 @@ public final class DragonBreathSolver<T> extends IAttackSolver.Skeleton<T, IAnim
 	}
 
 	private void delegateToFirebolt(IColor textColor) {
-		final FireboltOrSlayingAnimateHitSpellSolver<T> delegate = new FireboltOrSlayingAnimateHitSpellSolver<>(game, level,
-				attacker, spell, hit, textColor, null);
+		final FireboltOrSlayingAnimateHitSpellSolver<T> delegate = new FireboltOrSlayingAnimateHitSpellSolver<>(
+				game, level, attacker, spell, attacked, textColor, null);
 		delegate.solve();
 		delegate.pourInto(this);
 	}

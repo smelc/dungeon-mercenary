@@ -343,7 +343,11 @@ public interface IAttackSolver {
 		public final void addInfo(IColoredString<IColor> info) {
 			if (infos == null)
 				infos = new ArrayList<IColoredString<IColor>>();
-			infos.add(info);
+			if (info == null)
+				Global.errLog(Tags.INFOS,
+						"Trying to add a null info to an instance of " + getClass().getSimpleName());
+			else
+				infos.add(info);
 		}
 
 		@Override
@@ -414,6 +418,52 @@ public interface IAttackSolver {
 				Global.infoLog(Tags.GAME, "I though there would be a door to burn down at " + c
 						+ ", but it may have changed asynchonously");
 			}
+		}
+
+		private Boolean isAttackerVisible;
+
+		public final boolean isAttackerVisible() {
+			if (isAttackerVisible == null) {
+				/* Need to compute it */
+				if (attacker != null) {
+					switch (attacker.getAttackerKind()) {
+					case ANIMATE_ELEMENT:
+						final IAnimate a = (IAnimate) attacker;
+						if (a.isPlayer())
+							isAttackerVisible = true;
+						else {
+							final Level<?> l = a.getLevel();
+							isAttackerVisible = l != null
+									&& Boolean.TRUE.equals(l.visibleByPlayersFOV(a.getX(), a.getY()));
+						}
+						break;
+					case BARREL:
+					case BOMB:
+					case POISON:
+						break;
+					}
+				}
+				if (isAttackerVisible == null)
+					isAttackerVisible = false;
+				assert isAttackerVisible != null;
+			}
+			return isAttackerVisible;
+		}
+
+		public boolean visibleByPlayersFOV(IAnimate a) {
+			if (a.isPlayer())
+				return true;
+			final Coord c = a.toCoord();
+			final Level<?> l = a.getLevel();
+			return c != null && l != null && Boolean.TRUE.equals(l.visibleByPlayersFOV(c));
+		}
+
+		public boolean visibleByPlayersFOV(Coord c) {
+			return Boolean.TRUE.equals(level.visibleByPlayersFOV(c));
+		}
+
+		public /* @Nullable */ IAnimate filterByPlayersVisibility(IAnimate a) {
+			return visibleByPlayersFOV(a) ? a : null;
 		}
 
 		private boolean burnDoorDown0(Level<?> level, Coord c, boolean writeAsap) {

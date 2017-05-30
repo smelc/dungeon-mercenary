@@ -116,12 +116,14 @@ public final class LightningSolver<T> extends IAttackSolver.Skeleton<T, IAnimate
 			assert 0 < damages;
 			doDamages(dealer, aeHit, damages, true);
 			animations.add(new IAnimation.Tint(lvl, 0f, additional.toCoord(), c, false));
-			if (trigger == LightningTrigger.DRAGON_BREATH)
-				addInfo(messages.hitByDragonBreath(additional, attacker,
-						attacker.getMonsterKind().toDragonColor()));
-			else
-				addInfo(IColoredString.Impl
-						.create(messages.isHitByALightning(additional, additional.isDead()), c));
+			if (visibleByPlayersFOV(additional)) {
+				if (trigger == LightningTrigger.DRAGON_BREATH)
+					addInfo(messages.hitByDragonBreath(additional, attacker,
+							attacker.getMonsterKind().toDragonColor()));
+				else
+					addInfo(IColoredString.Impl
+							.create(messages.isHitByALightning(additional, additional.isDead()), c));
+			}
 		}
 
 		addAnimation(IAnimation.Sequence.create(lvl, animations));

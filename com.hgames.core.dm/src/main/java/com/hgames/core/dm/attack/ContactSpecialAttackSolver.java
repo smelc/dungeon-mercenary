@@ -63,19 +63,22 @@ class ContactSpecialAttackSolver<T> {
 			final IColor redish = Colors.MESSAGES_REDISH;
 			final Global global = cac.game.getGlobal();
 			final IMessages messages = global.messages;
-			cac.addInfo(messages.slitThroatOf(cac.attacker, cac.attacked), redish);
+			if (cac.isAnyVisible())
+				cac.addInfo(messages.slitThroatOf(cac.attacker, cac.attacked), redish);
 			final int vampLevel = w.getLevel(RunicKind.VAMPIRISM);
 			if (0 < vampLevel)
 				cac.handleVampirism(vampLevel, global.detailRNG, Trigger.WEAPON, damages, w);
 			if (attrs.hasEffect(EffectKind.DASH_COOLDOWN)) {
 				attrs.removeEffect(EffectKind.DASH_COOLDOWN);
-				cac.addInfo(messages.dashCoolDownAfterSpecialDaggerAttack(), RunicKind.FORCE.getColor());
+				if (cac.attacker.isPlayer())
+					cac.addInfo(messages.dashCoolDownAfterSpecialDaggerAttack(), RunicKind.FORCE.getColor());
 			}
 			/* Previous message will suffice */
 			cac.doNotTellKill.add(cac.attacked);
-			/* Record animation */
-			cac.addAnimation(
-					new IAnimation.Tint(cac.attacked.getLevel(), 1, cac.attacked.toCoord(), redish, false));
+			if (cac.isAttackedVisible())
+				/* Record animation */
+				cac.addAnimation(new IAnimation.Tint(cac.attacked.getLevel(), 1, cac.attacked.toCoord(),
+						redish, false));
 			return true;
 		}
 		case AXE:

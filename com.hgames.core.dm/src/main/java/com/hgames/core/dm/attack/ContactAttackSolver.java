@@ -43,11 +43,9 @@ import squidpony.squidmath.RNG;
  * 
  * @author smelC
  */
-public class ContactAttackSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> {
+public class ContactAttackSolver<T> extends BinaryAttackSolverSkeleton<T> {
 
 	protected final /* @Nullable */ MoveOption moption;
-
-	protected final IAnimate attacked;
 
 	/** Whether the first hand (the right one) must be done. */
 	protected final boolean doFirstHand;
@@ -77,10 +75,9 @@ public class ContactAttackSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> 
 
 	protected ContactAttackSolver(Game<T> game, IAnimate attacker, IAnimate attacked, boolean root,
 			/* @Nullable */ MoveOption moption, boolean doFirstHand, boolean doSecondHand) {
-		super(game, attacker.getLevel(), attacker);
+		super(game, attacker.getLevel(), attacker, attacked);
 		assert attacker.getLevel() == attacked.getLevel();
 		this.moption = moption;
-		this.attacked = attacked;
 		this.root = root;
 		this.special = new ContactSpecialAttackSolver<T>(this);
 		this.doFirstHand = doFirstHand;
@@ -183,7 +180,7 @@ public class ContactAttackSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> 
 			/* Attacked element is paralyzed: auto hit */
 			autoHits = true;
 		else if (!attackerAttrs.discovered) {
-			if (isFightVisible()) {
+			if (isAttackerVisible()) {
 				addInfo(msgs.theNinjaUnravelsHisHidingCloak(attacker), Colors.MESSAGES_REDISH);
 				/* He gets discovered, as he is visible */
 				attackerAttrs.discovered = true;
@@ -239,16 +236,16 @@ public class ContactAttackSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> 
 			if (!hits) {
 				/* Attack doesn't hit, did parry or shield or armor helped ? */
 				if (oneParryHitP < accuracy && oneParryHitP <= roll) {
-					if (isFightVisible())
+					if (isAttackedVisible())
 						addInfo(messages.parry(attacked, attacker,
 								attacked.getInventory().getFirstWieldedWeapon()), null);
 				} else if (twoParryHitP < oneParryHitP && twoParryHitP <= roll) {
-					if (isFightVisible())
+					if (isAttackedVisible())
 						addInfo(messages.parry(attacked, attacker,
 								attacked.getInventory().getSecondWieldedWeapon()), null);
 				} else if (twoParryNShieldHitP < twoParryHitP && twoParryNShieldHitP <= roll) {
 					/* Shield helped */
-					if (isFightVisible())
+					if (isAnyVisible())
 						addInfo(messages.block(attacked, attacker));
 					handleArmorOrShieldRunics(detail, dealer, false);
 				} else if (finalHitProbability < twoParryNShieldHitP) {
@@ -289,7 +286,6 @@ public class ContactAttackSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> 
 		assert level != null;
 
 		final IMessages msgs = game.getMessages();
-		final boolean visibleFight = isFightVisible();
 
 		final int base;
 		final int sbonus;
@@ -297,7 +293,7 @@ public class ContactAttackSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> 
 			/* vanilla bonus, can be negative */
 			final int vbonus = w == null ? 0 : w.getVanillaLevel();
 			/* slaying bonus */
-			sbonus = w == null ? 0 : getSlayingDamageBonus(attacker, w, attacked, visibleFight);
+			sbonus = w == null ? 0 : getSlayingDamageBonus(attacker, w, attacked);
 			assert 0 <= sbonus;
 			base = Math.max(1, getDamage(detail, w) + vbonus + sbonus);
 		}
@@ -321,7 +317,7 @@ public class ContactAttackSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> 
 			if (kill && w == null && attacker.isPlayer())
 				game.getAchievementsCenter().recordAchievement(Achievement.CHUCK_NORRIS);
 			if (sbonus == 0) {
-				if (tellDamages && visibleFight)
+				if (tellDamages && isAnyVisible())
 					addInfo(msgs.dealtDamageWithTo(attacker, w, attacked, kill));
 			} else {
 				/*
@@ -329,7 +325,7 @@ public class ContactAttackSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> 
 				 * 'getSlayingDamageBonus' showed a message already
 				 */
 				/* Do not honor 'tellDamages': intended */
-				if (attacked.isDead() && visibleFight)
+				if (attacked.isDead() && isAnyVisible())
 					addInfo(msgs.kills(attacker, attacked.getMonsterKind()));
 			}
 			/*
@@ -340,7 +336,6 @@ public class ContactAttackSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> 
 			if (0 < damageDealt && attacked.isPlayer()
 					&& attacker.getAttackerKind() == AttackerKind.ANIMATE_ELEMENT) {
 				if (attacker.getMonsterKind() == MKind.BLACK_SPIDER) {
-					assert visibleFight;
 					attacked.getAttributes().addTemporaryEffect(EffectKind.MONOCHROMATISM, -1);
 					game.setColorFilter(ColorFilterKind.MONOCHROMATIC);
 					addInfo(global.messages.youBecomeColorblind());
@@ -415,8 +410,9 @@ public class ContactAttackSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> 
 					final int damages = Math.round(multiplier * base);
 					if (0 < damages) {
 						doDamages(attacked, attacker, damages, true);
-						addInfo(game.getMessages().theFooGrimacesAsHeHitsTheDefenseOfBlah(attacker,
-								armorOrShield, attacked), null);
+						if (isAttackedVisible())
+							addInfo(game.getMessages().theFooGrimacesAsHeHitsTheDefenseOfBlah(attacker,
+									armorOrShield, attacked), null);
 					}
 				}
 				continue;
@@ -614,7 +610,7 @@ public class ContactAttackSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> 
 				: /* Each slaying level counts as 3 vanilla levels */ (r.getLevel() * 3);
 	}
 
-	private int getSlayingDamageBonus(IAnimate dealer, Weapon w, IAnimate hit, boolean visible) {
+	private int getSlayingDamageBonus(IAnimate dealer, Weapon w, IAnimate hit) {
 		if (w == null)
 			return 0;
 		final RunicKind weakness = hit.getRace().getWeakness();
@@ -624,7 +620,7 @@ public class ContactAttackSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> 
 		final IRunic r = w.getRunicOfKind(weakness);
 		final int level = r == null ? 0 : r.getLevel();
 		if (0 < level) {
-			if (visible)
+			if (isAttackerVisible())
 				addInfo(game.getMessages().yourFooGlowsAsYouHitTheBlah(dealer, w, weakness, hit), null);
 			return getSlayingDamageIncrease(w, level);
 		} else
@@ -647,7 +643,7 @@ public class ContactAttackSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> 
 		final int probability = IRunic.Util.probability(RunicKind.QUIETUS, level);
 		if (detail.nextInt(101) <= probability) {
 			/* Quietus triggers! */
-			if (isFightVisible()) {
+			if (isAttackedVisible()) {
 				addAnimation(IAnimation.Tint.create(attacker.getLevel(), attacked.toCoord(),
 						RunicKind.QUIETUS.getColor(), /* doesn't matter */ false));
 
@@ -672,11 +668,7 @@ public class ContactAttackSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> 
 					break;
 				}
 
-				if (msg != null)
-					addInfo(msg);
-				else
-					Global.errLog(Tags.GAME,
-							"Unexpected state in " + getClass().getSimpleName() + ".handleQuietus()");
+				addInfo(msg);
 			}
 
 			/* 'false': no blood spatter */
@@ -724,11 +716,9 @@ public class ContactAttackSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> 
 			/* Doesn't trigger */
 			return;
 
-		final boolean visible = isFightVisible();
-
 		final IMessages msgs = game.getMessages();
 		if (suckedAE.getRace().isImmuneTo(RunicKind.VAMPIRISM)) {
-			if (attack && visible)
+			if (attack && visibleByPlayersFOV(suckedAE))
 				addInfo(msgs.fooIsUnaffectedByBlah(suckedAE, RunicKind.VAMPIRISM, item, suckingAE));
 			return;
 		}
@@ -738,7 +728,7 @@ public class ContactAttackSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> 
 		suckingAE.setHealth(Math.min(fh, h + effectivelySucked));
 
 		final IColor root = RunicKind.VAMPIRISM.getColor();
-		if (visible) {
+		if (visibleByPlayersFOV(suckingAE)) {
 			if (attack)
 				addInfo(msgs.feelHealthierAsFooWeaponSucksUpTheBlahLife(suckingAE, (Weapon) item, suckedAE),
 						root);
@@ -802,23 +792,27 @@ public class ContactAttackSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> 
 			hit.getAttributes().addTemporaryEffect(EffectKind.PARALYSIS,
 					IRunic.Util.getParalysisDuration(level));
 			final IMessages msgs = game.getMessages();
-			if (attack)
-				addInfo(msgs.theFooIsParalysed(hit), null);
-			else {
-				Boolean armorOrShield = null;
-				switch (trigger) {
-				case ARMOR:
-					armorOrShield = true;
-					break;
-				case SHIELD:
-					armorOrShield = false;
-					break;
-				case WEAPON:
-					throw new IllegalStateException();
+			if (visibleByPlayersFOV(hit)) {
+				if (attack)
+					addInfo(msgs.theFooIsParalysed(hit), null);
+				else {
+					Boolean armorOrShield = null;
+					switch (trigger) {
+					case ARMOR:
+						armorOrShield = true;
+						break;
+					case SHIELD:
+						armorOrShield = false;
+						break;
+					case WEAPON:
+						Global.errLog(Tags.GAME, "Unexpected case in handling of paralysis");
+						assert false;
+						break;
+					}
+					if (armorOrShield != null)
+						addInfo(msgs.theFooHitsTheAmorPieceOfAndGetsParalysed(hit, dealer, armorOrShield),
+								null);
 				}
-				if (armorOrShield == null)
-					throw Utils.newUnmatchedISE(trigger);
-				addInfo(msgs.theFooHitsTheAmorPieceOfAndGetsParalysed(hit, dealer, armorOrShield), null);
 			}
 		}
 	}
@@ -826,31 +820,8 @@ public class ContactAttackSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> 
 	private void handlePoison(int level, RNG detail, Trigger trigger) {
 		final IAnimate hit = trigger.isAttack() ? attacked : attacker;
 		final boolean affected = handlePoison(level, detail, hit, -1);
-		if (affected)
+		if (affected && visibleByPlayersFOV(hit))
 			addInfo(game.getMessages().theFooLooksSick(hit), null);
-	}
-
-	private Boolean visibleFight;
-
-	private boolean isFightVisible() {
-		if (visibleFight == null) {
-			/* Need to compute it */
-			if (attacked.isPlayer() || attacker.isPlayer())
-				visibleFight = true;
-			else {
-				Level<?> level = attacked.getLevel();
-				assert level != null;
-				if (level == null)
-					level = attacker.getLevel();
-				if (level != null)
-					visibleFight = Boolean.TRUE.equals(level.visibleByPlayersFOV(attacked.toCoord()))
-							|| Boolean.TRUE.equals(level.visibleByPlayersFOV(attacker.toCoord()));
-				else
-					visibleFight = false;
-			}
-			assert visibleFight != null;
-		}
-		return visibleFight;
 	}
 
 	/**

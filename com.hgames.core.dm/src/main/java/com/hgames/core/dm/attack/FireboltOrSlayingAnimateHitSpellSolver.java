@@ -11,10 +11,9 @@ import com.hgames.lib.color.IColor;
  * @author smelC
  * @param <T>
  */
-public final class FireboltOrSlayingAnimateHitSpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> {
+public final class FireboltOrSlayingAnimateHitSpellSolver<T> extends BinaryAttackSolverSkeleton<T> {
 
 	private final Spell spell;
-	private final IAnimate hit;
 	private final IColor textColor;
 	private final Boolean fireboltOrSlayingOrBreath;
 
@@ -25,31 +24,27 @@ public final class FireboltOrSlayingAnimateHitSpellSolver<T> extends IAttackSolv
 	 */
 	public FireboltOrSlayingAnimateHitSpellSolver(Game<T> game, Level<?> level, IAnimate attacker,
 			Spell spell, IAnimate hit, IColor textColor, Boolean fireboltOrSlayingOrBreath) {
-		super(game, level, attacker);
+		super(game, level, attacker, hit);
 		this.spell = spell;
-		this.hit = hit;
 		this.textColor = textColor;
 		this.fireboltOrSlayingOrBreath = fireboltOrSlayingOrBreath;
 	}
 
 	@Override
 	public void solve() {
-		if (hit == null || hit.isDead())
+		if (attacked == null || attacked.isDead())
 			/* Nothing to do */
 			return;
-		final Level<?> level = hit.getLevel();
 		final int effectiveLevel = spell.getEffectiveLevel();
 		final int damages = SpellKind.getDamages(
 				fireboltOrSlayingOrBreath == null ? SpellKind.DRAGON_BREATH
 						: (fireboltOrSlayingOrBreath ? SpellKind.FIREBOLT : SpellKind.DRAGON_SLAYING),
 				effectiveLevel);
-		doDamages(attacker, hit, damages, false);
-		final boolean died = hit.isDead();
-		if (hit.isPlayer()
-				|| (level != null && Boolean.TRUE.equals(level.visibleByPlayersFOV(hit.toCoord())))) {
-			addInfo(global.messages.theFooSkinBurnsAsHesHitByFireboltOrSlayingProjectile(hit,
+		doDamages(attacker, attacked, damages, false);
+		final boolean died = attacked.isDead();
+		if (isAttackedVisible())
+			addInfo(game.getMessages().theFooSkinBurnsAsHesHitByFireboltOrSlayingProjectile(attacked,
 					fireboltOrSlayingOrBreath, died), textColor);
-		}
 	}
 
 }

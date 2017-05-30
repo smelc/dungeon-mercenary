@@ -728,15 +728,24 @@ public interface IMessages extends com.hgames.rhogue.messages.IMessages {
 
 	public String wakesUp(IAnimate ae);
 
-	public String wavesHisHandAndAFooAppear(IAnimate caster, MKind appear);
+	/**
+	 * @param caster
+	 *            The caster, if visible.
+	 * @param appear
+	 *            The appearing monster, if visible.
+	 */
+	public String wavesHisHandAndAFooAppear(/* @Nullable */ IAnimate caster, /* @Nullable */ MKind appear);
 
 	/**
 	 * @param caster
+	 *            The caster if visible.
 	 * @param target
+	 *            The target if visible.
 	 * @return A message telling "the {@code caster} waves his hands and
 	 *         {@code target}'s energy is decupled".
 	 */
-	public String wavesHisHandAndAFooBloodLustGetsDecupled(IAnimate caster, IAnimate target);
+	public String wavesHisHandAndAFooBloodLustGetsDecupled(/* @Nullable */ IAnimate caster,
+			/* @Nullable */ IAnimate target);
 
 	/**
 	 * @param caster
@@ -746,7 +755,14 @@ public interface IMessages extends com.hgames.rhogue.messages.IMessages {
 	 */
 	public String wavesHisHandAndAProtectiveHazeCoalesesAround(IAnimate caster, IAnimate target);
 
-	public String wavesHisHandButProtectionFails(IAnimate caster, IAnimate target);
+	/**
+	 * @param caster
+	 *            Visible if non null.
+	 * @param target
+	 *            Visible if non null.
+	 */
+	public String wavesHisHandButProtectionFails(/* @Nullable */ IAnimate caster,
+			/* @Nullable */ IAnimate target);
 
 	/**
 	 * @param wounded

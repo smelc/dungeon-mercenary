@@ -2838,24 +2838,50 @@ public class EnglishMessages extends MessagesSkeleton {
 	}
 
 	@Override
-	public String wavesHisHandAndAFooAppear(IAnimate caster, MKind appear) {
-		final StringBuilder result = wavesHisHands(caster, false);
-		result.append(" and a ");
-		result.append(presentMonsterKind(appear));
-		result.append(" appears!");
+	public String wavesHisHandAndAFooAppear(/* @Nullable */ IAnimate caster, /* @Nullable */ MKind appear) {
+		assert !(caster == null && appear == null);
+		final boolean finalDot = appear == null;
+		final StringBuilder result;
+		if (caster == null) {
+			result = new StringBuilder();
+			result.append("A ");
+		} else {
+			result = wavesHisHands(caster, finalDot);
+			if (!finalDot)
+				result.append(" and a ");
+		}
+		if (appear != null) {
+			result.append(presentMonsterKind(appear));
+			result.append(" appears!");
+		}
 		return result.toString();
 	}
 
 	@Override
-	public String wavesHisHandAndAFooBloodLustGetsDecupled(IAnimate caster, IAnimate target) {
-		final StringBuilder result = wavesHisHands(caster, false);
-		result.append(" and ");
-		if (target.isPlayer())
-			result.append("your ");
-		else if (caster == target)
-			result.append(toPossessive(getGender(target.getMonsterKind())));
+	public String wavesHisHandAndAFooBloodLustGetsDecupled(/* @Nullable */ IAnimate caster,
+			/* @Nullable */ IAnimate target) {
+		if (caster == null && target == null) {
+			assert false;
+			return "";
+		}
+
+		final StringBuilder result;
+		if (caster == null)
+			result = new StringBuilder();
 		else {
-			result.append("the ");
+			final boolean finalDot = target == null;
+			result = wavesHisHands(caster, finalDot);
+			if (finalDot)
+				return result.toString();
+			result.append(" and ");
+		}
+		final boolean capitalizeFirst = result.length() == 0;
+		if (target.isPlayer())
+			result.append(capitalizeFirst("your ", capitalizeFirst));
+		else if (caster == target)
+			result.append(capitalizeFirst(toPossessive(getGender(target.getMonsterKind())), capitalizeFirst));
+		else {
+			result.append(capitalizeFirst("the ", capitalizeFirst));
 			result.append(presentMonsterKind(target.getMonsterKind()));
 			result.append("'s ");
 		}
@@ -2880,8 +2906,14 @@ public class EnglishMessages extends MessagesSkeleton {
 	}
 
 	@Override
-	public String wavesHisHandButProtectionFails(IAnimate caster, IAnimate target) {
-		final StringBuilder result = wavesHisHands(caster, false);
+	public String wavesHisHandButProtectionFails(/* @Nullable */ IAnimate caster,
+			/* @Nullable */ IAnimate target) {
+		assert !(caster == null && target == null);
+		final boolean finalDot = target == null;
+		final StringBuilder result = wavesHisHands(caster, finalDot);
+		if (finalDot)
+			return result.toString();
+		assert target != null;
 		result.append(", but nothing happens as the air around ");
 		if (target.isPlayer())
 			result.append("you");
@@ -2918,15 +2950,20 @@ public class EnglishMessages extends MessagesSkeleton {
 
 	private StringBuilder wavesHisHands(IAnimate caster, boolean finalDot) {
 		final StringBuilder result = new StringBuilder();
-		if (caster.isPlayer())
+		if (caster != null && caster.isPlayer())
 			result.append("You wave your hands");
 		else {
 			result.append("The ");
-			final MKind mkind = caster.getMonsterKind();
-			result.append(presentMonsterKind(mkind));
-			result.append(" waves ");
-			result.append(toPossessive(getGender(mkind)));
-			result.append(" hands");
+			if (caster == null) {
+				assert false;
+				result.append("? waves its hands");
+			} else {
+				final MKind mkind = caster.getMonsterKind();
+				result.append(presentMonsterKind(mkind));
+				result.append(" waves ");
+				result.append(toPossessive(getGender(mkind)));
+				result.append(" hands");
+			}
 		}
 		if (finalDot)
 			result.append(".");
@@ -3783,5 +3820,9 @@ public class EnglishMessages extends MessagesSkeleton {
 			return "its";
 		}
 		throw Utils.newUnmatchedISE(gender);
+	}
+
+	private static final String capitalizeFirst(String s, boolean capitalize) {
+		return capitalize ? Utils.capitalizeFirst(s) : s;
 	}
 }
