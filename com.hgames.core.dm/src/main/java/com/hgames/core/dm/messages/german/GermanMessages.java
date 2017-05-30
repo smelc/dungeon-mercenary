@@ -551,11 +551,12 @@ public class GermanMessages extends EnglishMessages implements IMessages {
 	}
 
 	@Override
-	public String youDrop(final Item i) {
+	public String youDrop(final Item i, boolean inChasm) {
 		final StringBuilder builder = new StringBuilder("Du lässt ");
 		builder.append(getArticle(getGender(i), Case.NOMINATIVE));
 		builder.append(SPACE);
 		builder.append(getSimpleNounPhrase(i));
+		// TODO use 'inChasm'
 		builder.append(" fallen.");
 		return builder.toString();
 	}

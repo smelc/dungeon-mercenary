@@ -3,7 +3,6 @@ package com.hgames.gdx.dm.panel;
 import java.util.ArrayList;
 import java.util.List;
 
-import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.Color;
 import com.hgames.core.dm.Global;
 import com.hgames.core.dm.Tags;
@@ -70,7 +69,6 @@ public class UnequipPanel extends InGameMenu {
 					}
 				}
 			}
-			/* else weird */
 			break;
 		case SHIELD:
 		case WEAPON: {
@@ -112,7 +110,7 @@ public class UnequipPanel extends InGameMenu {
 			cancel();
 		} else {
 			/* Weird */
-			Gdx.app.log(Tags.MENUS, "unexpected button index in unequip menu: " + i);
+			Global.infoLog(Tags.MENUS, "unexpected button index in unequip menu: " + i);
 		}
 	}
 
@@ -153,7 +151,7 @@ public class UnequipPanel extends InGameMenu {
 		final Inventory inventory = ae.getInventory();
 		if (i == null || inventory == null) {
 			/* Weird */
-			Gdx.app.log(Tags.MENUS, "Unexpected state in unequip menu");
+			Global.errLog(Tags.MENUS, "Unexpected state in unequip menu");
 			return;
 		}
 
@@ -173,7 +171,8 @@ public class UnequipPanel extends InGameMenu {
 			is.solve();
 			final boolean dropped = is.didDrop();
 			canEquip = dropped;
-			ms.write(dropped ? msgs.youDrop(toEquip) : msgs.youCannotUnequipNorDrop(toEquip, false));
+			if (!dropped)
+				ms.write(msgs.youCannotUnequipNorDrop(toEquip, false));
 		}
 
 		if (canEquip) {

@@ -1,7 +1,10 @@
 package com.hgames.core.dm.item;
 
+import com.hgames.core.dm.Global;
+import com.hgames.core.dm.Tags;
 import com.hgames.core.dm.Utils;
 import com.hgames.core.dm.game.Game;
+import com.hgames.core.dm.game.Game.PlayerChangeLevelException;
 import com.hgames.core.dm.game.GameExtras.ShortcutSuggestionKind;
 import com.hgames.core.dm.gridelement.IAnimate;
 import com.hgames.core.dm.gridelement.IMapCell;
@@ -12,6 +15,7 @@ import com.hgames.core.dm.level.Level;
 import com.hgames.core.dm.level.LightLevelPlacement;
 import com.hgames.core.dm.level.LightLevelPlacement.PlacementResult;
 import com.hgames.core.dm.messages.IMessages;
+import com.hgames.lib.Pair;
 import com.hgames.rhogue.game.IMessageService;
 
 import squidpony.squidgrid.Direction;
@@ -76,22 +80,23 @@ public abstract class ItemSolver<U, T extends Item> extends StuffSolver<U, T> {
 
 		final LightLevelPlacement placement = new LightLevelPlacement(game, level);
 		final Item toPutOnFloor = toPutOnFloorWhenDropping();
-		Coord where = drop1(placement, aec, toPutOnFloor, false);
-		if (where == null)
+		Pair<Coord, PlacementResult> pair = drop1(placement, aec, toPutOnFloor, false);
+		if (pair == null)
 			/* Allow dropping to next level */
-			where = drop1(placement, aec, toPutOnFloor, true);
+			pair = drop1(placement, aec, toPutOnFloor, true);
+		assert pair == null || pair.snd != PlacementResult.NOT_PLACED;
 
 		final IMessageService ms = game.getMessageService();
 		final IMessages msgs = game.getMessages();
 
-		if (where != null) {
-			/* Item got dropped on the floor */
+		if (pair != null) {
+			/* Item got dropped */
+			final Coord where = pair.fst;
 
 			/* Remove from the inventory */
 			removeFromInventory();
 			/* Add animation */
 			game.flyFromInventory(level, item, where);
-			ms.write(msgs.youDrop(item));
 			dropped |= true;
 			if (!where.equals(aec)) {
 				/*
@@ -101,6 +106,24 @@ public abstract class ItemSolver<U, T extends Item> extends StuffSolver<U, T> {
 				game.putMapsForPlayers(true);
 				/* Because a new item is visible if not put under the player */
 				game.putStatusPanel(ae, false, true);
+			}
+			switch (pair.snd) {
+			case FALLEN:
+				ms.write(msgs.youDrop(item, true));
+				try {
+					game.moveResolutioner.makeFallToNextLevel(level, new ItemNCoord(toPutOnFloor, aec), aec,
+							null);
+				} catch (PlayerChangeLevelException e) {
+					assert false;
+					Global.errLog(Tags.GAME, "A player should not change level when dropping an item");
+				}
+				break;
+			case PLACED:
+				ms.write(msgs.youDrop(item, false));
+				break;
+			case NOT_PLACED:
+				assert false;
+				break;
 			}
 		} else {
 			/* Cannot drop */
@@ -115,13 +138,13 @@ public abstract class ItemSolver<U, T extends Item> extends StuffSolver<U, T> {
 	 * @param allowFalling
 	 * @return Where the item got placed. Or null.
 	 */
-	private Coord drop1(LightLevelPlacement placement, Coord c, /* @Nullable */ Item item,
-			boolean allowFalling) {
+	private Pair<Coord, PlacementResult> drop1(LightLevelPlacement placement, Coord c,
+			/* @Nullable */ Item item, boolean allowFalling) {
 		PlacementResult result = placement.placeItem(c, item, allowFalling, false);
 		switch (result) {
 		case FALLEN:
 			if (allowFalling)
-				return c;
+				return Pair.of(c, result);
 			//$FALL-THROUGH$
 		case NOT_PLACED:
 			for (Direction dir : Direction.OUTWARDS) {
@@ -130,17 +153,17 @@ public abstract class ItemSolver<U, T extends Item> extends StuffSolver<U, T> {
 				switch (result) {
 				case FALLEN:
 					if (allowFalling)
-						return d;
+						return Pair.of(d, result);
 					continue;
 				case NOT_PLACED:
 					continue;
 				case PLACED:
-					return d;
+					return Pair.of(d, result);
 				}
 			}
 			return null;
 		case PLACED:
-			return c;
+			return Pair.of(c, result);
 		}
 		throw Utils.newUnmatchedISE(result);
 	}

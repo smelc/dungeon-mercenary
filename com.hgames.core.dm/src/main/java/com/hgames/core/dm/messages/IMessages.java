@@ -465,7 +465,7 @@ public interface IMessages extends com.hgames.rhogue.messages.IMessages {
 
 	public String youPickup(Item item);
 
-	public String youDrop(Item i);
+	public String youDrop(Item i, boolean inChasm);
 
 	public String youUnequip(Item i);
 

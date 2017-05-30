@@ -1311,8 +1311,14 @@ public class EnglishMessages extends MessagesSkeleton {
 	}
 
 	@Override
-	public String youDrop(Item item) {
-		return "You drop the " + getSimpleNounPhrase(item) + ".";
+	public String youDrop(Item item, boolean inChasm) {
+		final StringBuilder result = new StringBuilder();
+		result.append("You drop the ");
+		result.append(getSimpleNounPhrase(item));
+		if (inChasm)
+			result.append(" into the pit");
+		result.append(".");
+		return result.toString();
 	}
 
 	@Override

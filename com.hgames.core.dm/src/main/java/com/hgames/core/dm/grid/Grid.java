@@ -16,8 +16,8 @@ import com.hgames.core.dm.gridelement.CellDrawingConfiguration;
 import com.hgames.core.dm.gridelement.IAnimate;
 import com.hgames.core.dm.gridelement.IMapCell;
 import com.hgames.core.dm.gridelement.IMapCell.Floor;
-import com.hgames.core.dm.gridelement.IMapCell.MapCellKind;
 import com.hgames.core.dm.gridelement.IMapCell.Floor.FloorAttribute;
+import com.hgames.core.dm.gridelement.IMapCell.MapCellKind;
 import com.hgames.core.dm.gridelement.floor.FloorTerrain;
 import com.hgames.core.dm.gridelement.wall.VanillaWall;
 import com.hgames.core.dm.level.Level;
@@ -34,12 +34,6 @@ import squidpony.squidmath.RNG;
 
 /**
  * A map, and all information to draw it.
- * 
- * <p>
- * This class decides how to draw an element. At most two elements can be in the
- * same place, either an inanimate and an animate one (player/monster on a
- * trap), or two animate ones (that must be players)(dwarf on dragon).
- * </p>
  * 
  * @author smelC
  */
