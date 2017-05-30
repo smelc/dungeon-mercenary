@@ -1,6 +1,7 @@
 package com.hgames.gdx.dm.panel;
 
 import java.util.List;
+import java.util.Set;
 
 import com.badlogic.gdx.graphics.Color;
 import com.hgames.gdx.dm.GDXGame;
@@ -17,10 +18,20 @@ import squidpony.panel.IColoredString;
 public abstract class StuffPanel extends InGameMenu {
 
 	protected StuffPanel(GDXGame game, /* @Nullable */ List<IColoredString<Color>> buttonTexts) {
+		this(game, buttonTexts, null);
+	}
+
+	protected StuffPanel(GDXGame game, /* @Nullable */ List<IColoredString<Color>> buttonTexts,
+			/* @Nullable */ Set<Character> unbindable) {
 		super(game);
 
 		addDoNotBind(0);
 		this.buttonBorder = 0;
+
+		if (unbindable != null) {
+			for (Character c : unbindable)
+				addUnbindable(c);
+		}
 
 		if (buttonTexts != null)
 			setButtons(buttonTexts);
@@ -28,7 +39,12 @@ public abstract class StuffPanel extends InGameMenu {
 
 	protected StuffPanel(/* @Nullable */ List<? extends IColoredString<? extends IColor>> buttonTexts,
 			GDXGame game) {
-		this(game, buttonTexts == null ? null : game.getColorCenter().translate(buttonTexts));
+		this(buttonTexts, game, null);
+	}
+
+	protected StuffPanel(/* @Nullable */ List<? extends IColoredString<? extends IColor>> buttonTexts,
+			GDXGame game, /* @Nullable */ Set<Character> unbindable) {
+		this(game, buttonTexts == null ? null : game.getColorCenter().translate(buttonTexts), unbindable);
 	}
 
 }

@@ -63,7 +63,7 @@ public final class DropPanel extends StuffPanel {
 		buttonsText.addTextOnNewLine(msgs.cancel());
 
 		/*
-		 * Calls to 'addUnbindable' must be done before 'addButtons', as the
+		 * Calls to 'addUnbindable' must be done before 'setButtons', as the
 		 * latter does bindings
 		 */
 		/* So that panel can be toggled */

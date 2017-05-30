@@ -1,6 +1,7 @@
 package com.hgames.gdx.dm.item;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -15,12 +16,12 @@ import com.hgames.core.dm.gridelement.IAnimate;
 import com.hgames.core.dm.gridelement.wall.Altar;
 import com.hgames.core.dm.item.AltarSolver;
 import com.hgames.core.dm.item.IRunic;
+import com.hgames.core.dm.item.IRunic.RunicKind;
 import com.hgames.core.dm.item.Inventory;
 import com.hgames.core.dm.item.ItemPresenter;
 import com.hgames.core.dm.item.ItemWithRunics;
-import com.hgames.core.dm.item.StuffSolver;
-import com.hgames.core.dm.item.IRunic.RunicKind;
 import com.hgames.core.dm.item.ItemWithRunics.ItemWithRunicKind;
+import com.hgames.core.dm.item.StuffSolver;
 import com.hgames.core.dm.item.weapon.Weapon;
 import com.hgames.core.dm.messages.IMessages;
 import com.hgames.gdx.dm.GDXGame;
@@ -147,17 +148,19 @@ public class GDXAltarSolver extends StuffSolver<Color, Altar> {
 
 				final Set<T> keys = weaponToCandidate.keySet();
 				final List<T> keysl = new ArrayList<>(keys.size());
+				final Set<Character> unbindable = new HashSet<Character>();
 
 				final ItemPresenter<Color> ip = gdxGame.getItemPresenter();
 				for (T iwr : keys) {
 					text.add(ip.presentIColor(iwr, 1));
 					keysl.add(iwr);
+					unbindable.add(iwr.toDraw());
 				}
 
 				text.add(IColoredString.Impl.<IColor> create(msgs.cancel(), null));
 
 				/* Display the list of weapons */
-				final InGameMenu cbp = new StuffPanel(text, gdxGame) {
+				final InGameMenu cbp = new StuffPanel(text, gdxGame, unbindable) {
 					@Override
 					protected void selectedButton(int i) {
 						if (i == 0)
