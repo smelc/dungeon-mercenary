@@ -13,6 +13,7 @@ import com.hgames.core.dm.item.DropSolver;
 import com.hgames.core.dm.item.InventoryItemDisplay;
 import com.hgames.core.dm.item.Item;
 import com.hgames.core.dm.item.ItemSolver;
+import com.hgames.core.dm.item.ItemWithRunics;
 import com.hgames.core.dm.messages.IMessages;
 import com.hgames.core.dm.ui.ToggableMenu;
 import com.hgames.gdx.dm.GDXGame;
@@ -47,11 +48,14 @@ public final class DropPanel extends StuffPanel {
 		final boolean dead = player.isDead();
 		for (int i = 0; i < nbi; i++) {
 			final InventoryItemDisplay<IColor> iid = iids.get(i);
+			final boolean cursed = iid.item instanceof ItemWithRunics
+					&& ((ItemWithRunics) iid.item).isCursed();
 			toDrop.add(iid.item);
-			if (dead)
+			final boolean disabled = dead || cursed;
+			if (disabled)
 				iid.display.setColor(hcc.toIColor(hcc.getDisabledButtonColor()));
 			buttonsText.add(hcc.translate(iid.display));
-			if (dead)
+			if (disabled)
 				// +1 to account for the header
 				addDoNotBind(i + 1);
 		}
