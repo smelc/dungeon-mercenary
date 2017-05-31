@@ -486,7 +486,8 @@ public abstract class ForceSolver<T> extends IAttackSolver.Skeleton<T, IAnimate>
 				if (Global.DEBUG)
 					Global.infoLog(Tags.GAME, m + " falls from the level at " + dst);
 				game.moveResolutioner.makeFallToNextLevel(level, m, dst, toRemoveFrom);
-				addInfo(game.getMessages().theWhatFallsIntoTheChasm(m));
+				if (Boolean.TRUE.equals(level.visibleByPlayersFOV(toRemoveFrom)))
+					addInfo(game.getMessages().theWhatFallsIntoTheChasm(m));
 				return true;
 			} catch (PlayerChangeLevelException e) {
 				assert false;

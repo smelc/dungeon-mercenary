@@ -833,11 +833,6 @@ public class EnglishMessages extends MessagesSkeleton {
 	}
 
 	@Override
-	public String youMissYourSpecialAttack(Weapon w) {
-		return "You miss your " + en_presentWeaponKind(w.getWeaponKind()) + "'s special attack.";
-	}
-
-	@Override
 	public <T> IColoredString<T> youAchieved(HColorCenter<T> hcc, Achievement a) {
 		final IColoredString<T> result = IColoredString.Impl.create();
 		result.append("Congratulations, you just unlocked the '", null);
@@ -1535,6 +1530,22 @@ public class EnglishMessages extends MessagesSkeleton {
 		result.append(presentSpellKind(sk), sk.getIColor());
 		result.append(" is ready.", null);
 		return result;
+	}
+
+	@Override
+	public String theFooMissesItsSpecialAttack(IAnimate a, Weapon w) {
+		final StringBuilder result = new StringBuilder();
+		if (a.isPlayer())
+			result.append("You miss your");
+		else {
+			result.append("The ");
+			result.append(presentMonsterKind(a.getMonsterKind()));
+			result.append(" misses its");
+		}
+		result.append(" ");
+		result.append(en_presentWeaponKind(w.getWeaponKind()));
+		result.append("'s special attack.");
+		return result.toString();
 	}
 
 	@Override

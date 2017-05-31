@@ -258,10 +258,8 @@ public interface IAttackSolver {
 				return;
 			final AI woundedAI = wounded.getAI();
 			final boolean sleeping = woundedAI.getState() == AI.AIState.SLEEPING;
-			if (sleeping) {
-				/* Monster wakes up */
-				addInfo(global.messages.wakesUp(wounded));
-			}
+			if (sleeping && visibleByPlayersFOV(wounded))
+				addInfo(game.getMessages().wakesUp(wounded));
 			/*
 			 * Hitting a guarding monster can make him non-guarding (if non
 			 * SMART). In any case, it'll hunt the attacker (see below).
@@ -374,6 +372,13 @@ public interface IAttackSolver {
 			addInfo(info, null);
 		}
 
+		public final void writeOrAddInfo(String info, boolean writeOrAdd) {
+			if (writeOrAdd)
+				game.getMessageService().write(info);
+			else
+				addInfo(info, null);
+		}
+
 		@Override
 		public final void addInfos(List<? extends IColoredString<IColor>> others) {
 			if (infos == null)
@@ -398,11 +403,8 @@ public interface IAttackSolver {
 					final Floor floor = (Floor) mc;
 					if (floor.hasBarrel()) {
 						floor.removeBarrel();
-						final String msg = game.getMessages().theBarrelBlowsUp();
-						if (writeAsap)
-							game.getMessageService().write(msg);
-						else
-							addInfo(msg);
+						if (visibleByPlayersFOV(where))
+							writeOrAddInfo(game.getMessages().theBarrelBlowsUp(), writeAsap);
 					} else
 						Global.infoLog(Tags.GAME, "I thought I would find a barrel at " + where.x + ","
 								+ where.y + ", but maybe it got blown up in a massive explosion ?");
@@ -480,11 +482,8 @@ public interface IAttackSolver {
 				final IMapCell.Floor floor = (IMapCell.Floor) mc;
 				if (floor.hasDoor()) {
 					floor.removeDoor();
-					final String msg = game.getMessages().theDoorBurnsDown();
-					if (writeAsap)
-						game.getMessageService().write(msg);
-					else
-						addInfo(msg);
+					if (visibleByPlayersFOV(c))
+						writeOrAddInfo(game.getMessages().theDoorBurnsDown(), writeAsap);
 					return true;
 				} else
 					return false;
@@ -566,8 +565,9 @@ public interface IAttackSolver {
 					pe.addToAbsorb(-absorb);
 					assert 0 < pe.getAbsorb();
 				}
-				game.getMessageService()
-						.write(game.getMessages().protectionProtects(wounded, absorb, vanishes));
+				if (visibleByPlayersFOV(wounded))
+					game.getMessageService()
+							.write(game.getMessages().protectionProtects(wounded, absorb, vanishes));
 				return damage - absorb;
 			}
 		}

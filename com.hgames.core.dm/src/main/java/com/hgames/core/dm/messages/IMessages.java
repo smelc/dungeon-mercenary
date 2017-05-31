@@ -284,8 +284,6 @@ public interface IMessages extends com.hgames.rhogue.messages.IMessages {
 
 	public String youHearTheAssassinShoutAMenace(boolean visible);
 
-	public String youMissYourSpecialAttack(Weapon w);
-
 	public <T> IColoredString<T> youAchieved(HColorCenter<T> hcc, Achievement a);
 
 	public String youBatterYourOnTheForgeAndExtract(ItemWithRunics iwr, int nbRunics);
@@ -443,6 +441,8 @@ public interface IMessages extends com.hgames.rhogue.messages.IMessages {
 	public String yourRingOfToughnessProtectsYou(int reduction, int howManyRings);
 
 	public IColoredString<IColor> yourSpellIsReady(SpellKind sk);
+
+	public String theFooMissesItsSpecialAttack(IAnimate attacker, Weapon w);
 
 	/**
 	 * @param firebolt

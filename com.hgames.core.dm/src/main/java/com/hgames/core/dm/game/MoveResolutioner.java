@@ -393,6 +393,7 @@ public final class MoveResolutioner<T> {
 			final boolean put = dest.addAnimateElementAtOrFallback(true, element,
 					down ? dest.start : dest.exit, global.detailRNG, alts, dry);
 			if (put) {
+				final boolean destIsScheduled = game.isBeingScheduled(dest);
 				/* FIXME CH use 'crash' */
 				if (!dry) {
 					assert element.getLevel() == dest;
@@ -401,11 +402,13 @@ public final class MoveResolutioner<T> {
 					 * 'addAnimateElementAtOrFallback'.
 					 */
 					now.remove(game, element, false, c, false);
+					if (destIsScheduled && Boolean.TRUE.equals(dest.visibleByPlayersFOV(element.toCoord())))
+						game.getMessageService().write(game.getMessages().comesFromTheStair(element, down));
 					if (Global.DEBUG)
 						Global.infoLog(Tags.GAME, element + " took a stair " + (down ? "down" : "up")
 								+ " (depth " + now.depth + "->" + dest.depth + ")");
 				}
-				if (!game.isBeingScheduled(dest))
+				if (!destIsScheduled)
 					return TryMoveResult.UNSCHEDULE_ME;
 			}
 			return put ? TryMoveResult.CONSUMED : TryMoveResult.NOT_CONSUMED;

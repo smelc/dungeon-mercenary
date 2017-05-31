@@ -39,8 +39,8 @@ public final class DragonBreathSolver<T> extends BinaryAttackSolverSkeleton<T> {
 			case GREEN:
 				final boolean affected = ContactAttackSolver.handlePoison(level, global.detailRNG, attacked,
 						/* hit proba */ 100);
-				if (affected)
-					addInfo(global.messages.hitByDragonBreath(attacked, attacker, color));
+				if (affected && isAttackedVisible())
+					addInfo(game.getMessages().hitByDragonBreath(attacked, attacker, color));
 				return;
 			case BLUE:
 				final IAttackSolver lsolver = new LightningSolver<T>(game, attacked.getLevel(), attacker,

@@ -125,9 +125,11 @@ class ContactSpecialAttackSolver<T> {
 			 * will tell it.
 			 */
 			cac.dealDamage(cac.global.detailRNG, w, rightHand, false);
-			cac.addInfo(cac.global.messages.youRushOnTheFooAndDealADevastatingBlow(cac.attacked));
-			cac.addAnimation(new IAnimation.Tint(cac.level, -1, cac.attacked.toCoord(),
-					PotionKind.TELEPATHY.getIColor(), false));
+			if (cac.isAnyVisible()) {
+				cac.addInfo(cac.global.messages.youRushOnTheFooAndDealADevastatingBlow(cac.attacked));
+				cac.addAnimation(new IAnimation.Tint(cac.level, -1, cac.attacked.toCoord(),
+						PotionKind.TELEPATHY.getIColor(), false));
+			}
 			return true;
 		}
 		case GREAT_AXE:

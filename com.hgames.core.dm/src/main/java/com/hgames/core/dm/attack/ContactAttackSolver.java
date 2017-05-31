@@ -194,8 +194,9 @@ public class ContactAttackSolver<T> extends BinaryAttackSolverSkeleton<T> {
 				/* No further damage must be dealt */
 				return false;
 			} else {
-				if (attacker.isPlayer())
-					addInfo(msgs.youMissYourSpecialAttack(dealer));
+				if (isAttackerVisible())
+					addInfo(msgs.theFooMissesItsSpecialAttack(attacker, dealer));
+				/* FIXME CH return false here */
 				autoHits = false;
 			}
 		} else

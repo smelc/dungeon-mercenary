@@ -465,9 +465,9 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 
 		final boolean immune = walker.getRace().isImmuneTo(RunicKind.FORCE);
 		if (immune) {
-			if (attacker.isPlayer())
-				addInfo(game.getGlobal().messages.theFooIsUnaffectedByTheBeamFiredBy(walker,
-						BeamSpellKind.FORCE, attacker));
+			if (visibleByPlayersFOV(walker))
+				addInfo(game.getMessages().theFooIsUnaffectedByTheBeamFiredBy(walker, BeamSpellKind.FORCE,
+						attacker));
 			return false;
 		}
 
@@ -552,9 +552,10 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 			/* Nothing to do */
 			return false;
 		if (animate.getRace().isImmuneTo(RunicKind.LIGHTNING)) {
-			if (attacker.isPlayer())
-				addInfo(global.messages.theFooIsUnaffectedByTheBeamFiredBy(animate, BeamSpellKind.LIGHTNING,
-						attacker));
+			if (visibleByPlayersFOV(animate))
+				// XXX Could filter visibility
+				addInfo(game.getMessages().theFooIsUnaffectedByTheBeamFiredBy(animate,
+						BeamSpellKind.LIGHTNING, attacker));
 			return false;
 		}
 		final IWeaponDamage dmg = LightningSolver.getLightningDamages(spell.getEffectiveLevel());
@@ -891,7 +892,9 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 			affected = false;
 		else {
 			affected = !target.getRace().isImmuneTo(rk);
-			addInfo(global.messages.theFooIsAffectedOrNotByTheBeamFiredBy(target, bsk, attacker, affected));
+			if (visibleByPlayersFOV(target))
+				addInfo(global.messages.theFooIsAffectedOrNotByTheBeamFiredBy(target, bsk, attacker,
+						affected));
 		}
 		if (affected) {
 			target.kill();
@@ -930,13 +933,15 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 				final int newh = ah + gained;
 				assert newh <= afh;
 				attacker.setHealth(newh);
-				game.getAnimationsPerformer()
-						.enqueueStatusPanelAnimation(new VampirismAnimation(attacker, ah, newh));
+				if (isAttackerVisible())
+					game.getAnimationsPerformer()
+							.enqueueStatusPanelAnimation(new VampirismAnimation(attacker, ah, newh));
 			} else
 				returnAnim = null;
 			final IAnimation goAnim = buildTintOrBeamAnimation(start, color, end);
-			addAnimation(returnAnim == null ? goAnim
-					: IAnimation.Sequence.create(attacker.getLevel(), goAnim, returnAnim));
+			if (isAttackerVisible() || visibleByPlayersFOV(target))
+				addAnimation(returnAnim == null ? goAnim
+						: IAnimation.Sequence.create(attacker.getLevel(), goAnim, returnAnim));
 			wakeUp(target);
 		}
 		final BeamSpellKind bsk = BeamSpellKind.VAMPIRISM;
@@ -1058,7 +1063,10 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 			/* Because a player can cast a spell on a useless cell */
 			return attacker.isPlayer();
 		final boolean affected = !target.getRace().isImmuneTo(rk);
-		addInfo(global.messages.theFooIsAffectedOrNotByTheBeamFiredBy(target, bsk, attacker, affected));
+		if (visibleByPlayersFOV(target))
+			// XXX Could filter attacker and target visibility
+			addInfo(game.getMessages().theFooIsAffectedOrNotByTheBeamFiredBy(target, bsk, attacker,
+					affected));
 		return true;
 	}
 
