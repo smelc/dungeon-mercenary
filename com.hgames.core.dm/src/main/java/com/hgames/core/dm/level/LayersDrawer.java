@@ -24,7 +24,6 @@ import com.hgames.core.dm.gridelement.IMapCell.MapCellKind;
 import com.hgames.core.dm.level.Level.Layers;
 import com.hgames.core.dm.team.Team;
 import com.hgames.lib.color.IColor;
-import com.hgames.lib.color.ImmutableIColor;
 
 import squidpony.squidmath.Coord;
 
@@ -35,7 +34,8 @@ class LayersDrawer<T> {
 	/** Fogs of war, by decreasing darkness */
 	protected transient List<T> fows;
 
-	protected transient List<T> awareColors;
+	protected transient /* @Nullable */ T enemyAwareColor;
+	protected transient /* @Nullable */ T allyAwareColor;
 
 	/*
 	 * A Set shared in-between calls to getLayersToDrawFor, as I suspect it's
@@ -149,12 +149,18 @@ class LayersDrawer<T> {
 				/* @Nullable */IFGColorProvider icp = mc.getFGColorProvider(cellDrawingConfiguration);
 				boolean awareVisible = aware && icp instanceof IAnimate;
 				final double awareDist;
+				final boolean awareEnemyOrAlly; // false if not aware
 				if (awareVisible) {
 					final IAnimate a = (IAnimate) icp;
 					awareDist = Coords.distance(a.getX(), a.getY(), opts.pov.x, opts.pov.y);
 					awareVisible &= awareDist <= opts.awareness;
-				} else
+					awareEnemyOrAlly = awareVisible ? Team.PLAYER.adversaries(a.getTeam()) : false;
+					// awareEnemyOrAlly => awareVisible
+					assert !awareEnemyOrAlly || awareVisible;
+				} else {
 					awareDist = -1;
+					awareEnemyOrAlly = false;
+				}
 				if (visible || known || telepathyVisible || awareVisible || corpseVisible) {
 					cellDrawingConfiguration.ignoreWalker = !(visible || telepathyVisible);
 					icp = mc.getFGColorProvider(cellDrawingConfiguration);
@@ -162,7 +168,7 @@ class LayersDrawer<T> {
 							: ((telepathyVisible || corpseVisible || awareVisible) ? transparent
 									: knownUnseenFow);
 					setLightsUnderFow(mc, icp, global, x, y, visible, telepathyVisible, awareDist, adjacency,
-							transparent, opts);
+							transparent, opts, awareEnemyOrAlly);
 					setForeground(cellDrawingConfiguration, mc, icp, x, y, visible, telepathyVisible,
 							awareVisible, perlinCounter);
 					/* The background color */
@@ -177,8 +183,8 @@ class LayersDrawer<T> {
 					layers.bgColors[x][y] = black;
 					layers.symColors[x][y] = black;
 					layers.symbols[x][y] = ' ';
-					layers.lightsUnderFow[x][y] = awareVisible ? getAwarenessColor(awareDist, opts.awareness)
-							: transparent;
+					layers.lightsUnderFow[x][y] = awareVisible
+							? getAwarenessColor(awareDist, opts.awareness, awareEnemyOrAlly) : transparent;
 					layers.fow[x][y] = transparent;
 				}
 				layers.lights[x][y] = light;
@@ -190,13 +196,14 @@ class LayersDrawer<T> {
 
 	private void setLightsUnderFow(IMapCell mc, IFGColorProvider icp, Global global, int x, int y,
 			boolean visible, boolean telepathyVisible, double awareDist, Adjacency adjacency, T transparent,
-			DrawOptions opts) {
+			DrawOptions opts, boolean awareEnemyOrAlly) {
 		final boolean awareVisible = 0 <= awareDist;
 		if (!visible && (telepathyVisible || opts.showBurieds || awareVisible)) {
 			assert adjacency != null || opts.showBurieds || awareVisible;
 			if (!opts.perlin) {
 				if (!telepathyVisible && awareVisible) {
-					level.layers.lightsUnderFow[x][y] = getAwarenessColor(awareDist, opts.awareness);
+					level.layers.lightsUnderFow[x][y] = getAwarenessColor(awareDist, opts.awareness,
+							awareEnemyOrAlly);
 				} else {
 					final List<T> tlights = level.colorCenter.getTelepathyLights();
 					final int tlightsIdx;
@@ -264,24 +271,20 @@ class LayersDrawer<T> {
 		}
 	}
 
-	private T getAwarenessColor(double d_, int awareness) {
-		assert 0 < awareness;
-		assert 0 <= d_;
-		if (awareColors == null || awareColors.size() != awareness) {
-			final int r = Colors.MESSAGES_REDISH.getRed();
-			final int g = Colors.MESSAGES_REDISH.getGreen();
-			final int b = Colors.MESSAGES_REDISH.getBlue();
-			final IColor start = new ImmutableIColor(r, g, b, 240);
-			final IColor end = new ImmutableIColor(r, g, b, 100);
-			final IColor[] gradient = ImmutableIColor.gradient(start, end, awareness);
-			awareColors = new ArrayList<T>(gradient.length);
-			for (int i = 0; i < gradient.length; i++)
-				awareColors.add(level.colorCenter.get(gradient[i]));
+	private T getAwarenessColor(double d_, int awareness, boolean enemyOrAlly) {
+		if (enemyOrAlly) {
+			if (enemyAwareColor == null) {
+				final int r = Colors.MESSAGES_REDISH.getRed();
+				final int g = Colors.MESSAGES_REDISH.getGreen();
+				final int b = Colors.MESSAGES_REDISH.getBlue();
+				enemyAwareColor = level.colorCenter.get(r, g, b, 110);
+			}
+			return enemyAwareColor;
+		} else {
+			if (allyAwareColor == null)
+				allyAwareColor = level.colorCenter.get(95, 195, 0, 100);
+			return allyAwareColor;
 		}
-		final int idx = (int) Math.floor(d_);
-		final int jdx = idx < awareness ? idx : awareness - 1;
-		return awareColors.get(jdx);
-
 	}
 
 	private static <T> List<T> computeFows(HColorCenter<T> hcc) {
