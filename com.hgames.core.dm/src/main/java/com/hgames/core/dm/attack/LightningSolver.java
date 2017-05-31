@@ -26,19 +26,16 @@ import squidpony.squidmath.Coord;
 /**
  * @author smelC
  */
-public final class LightningSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> {
+public final class LightningSolver<T> extends BinaryAttackSolverSkeleton<T> {
 
 	/** The level of lightning */
 	protected final int lightningLevel;
-
-	protected final IAnimate attacked;
 
 	protected final LightningTrigger trigger;
 
 	public LightningSolver(Game<T> game, Level<?> level, IAnimate attacker, int lightningLevel,
 			IAnimate attacked, LightningTrigger trigger) {
-		super(game, level, attacker);
-		this.attacked = attacked;
+		super(game, level, attacker, attacked);
 		this.trigger = trigger;
 		this.lightningLevel = lightningLevel;
 	}
