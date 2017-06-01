@@ -851,7 +851,7 @@ public class LevelPlacement extends LightLevelPlacement {
 		nextMonster: while (0 < remaining) {
 			for (Coord c : stable.getRandomStartIterable(availables)) {
 				if (placeCorpse(null, c, true)) {
-					placeCorpse(mf.createMonster(MKind.SKELETON), c, true);
+					placeCorpse(mf.createMonster(MKind.SKELETON), c, false);
 					/*
 					 * No need to fill level#monsters, coz it's an engraved
 					 * monster.

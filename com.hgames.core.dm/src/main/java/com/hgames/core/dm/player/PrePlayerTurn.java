@@ -52,6 +52,7 @@ public class PrePlayerTurn<T> {
 		final Global global = game.getGlobal();
 
 		fillCooldowning(player);
+		assert !player.isDead();
 
 		/*
 		 * We tick the player's turn before its turn, like monsters (see
