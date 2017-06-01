@@ -50,25 +50,25 @@ public abstract class ForceSolver<T> extends IAttackSolver.Skeleton<T, IAnimate>
 		this.trigger = trigger;
 		this.attacked = attacked;
 
-		Integer forceLevel = null;
+		Integer forceLevel_ = null;
 		switch (trigger.getIWRKind()) {
 		case ARMOR:
 		case SHIELD:
 		case WEAPON:
-			forceLevel = trigger.getLevel(RunicKind.FORCE);
+			forceLevel_ = trigger.getLevel(RunicKind.FORCE);
 			break;
 		case SPELL:
 			final Spell s = (Spell) trigger;
-			forceLevel = s.getSpellKind() == SpellKind.FORCE ? s.getEffectiveLevel() : 0;
+			forceLevel_ = s.getSpellKind() == SpellKind.FORCE ? s.getEffectiveLevel() : 0;
 			break;
 		case RING:
 			Global.errLog(Tags.GAME, "Ring " + trigger + " shouldn't be a trigger of force");
-			forceLevel = 0;
+			forceLevel_ = 0;
 			break;
 		}
-		if (forceLevel == null)
+		if (forceLevel_ == null)
 			throw Utils.newUnmatchedISE(trigger.getIWRKind());
-		this.forceLevel = forceLevel;
+		this.forceLevel = forceLevel_;
 		if (this.forceLevel <= 0)
 			Global.errLog(Tags.COMBAT, "Building a useless instance of " + getClass().getSimpleName());
 	}
@@ -224,14 +224,13 @@ public abstract class ForceSolver<T> extends IAttackSolver.Skeleton<T, IAnimate>
 				return false;
 			//$FALL-THROUGH$
 		case BARREL:
-			solveBarrelOrItemFlight(hcoord, effectiveFlyingDistance, dealer, affected, blocker, cur,
-					hitDirection);
+			solveBarrelOrItemFlight(hcoord, effectiveFlyingDistance, affected, blocker, cur, hitDirection);
 			return true;
 		}
 		throw Utils.newUnmatchedISE(affected.getKind());
 	}
 
-	protected abstract int getProbability(int forceLevel);
+	protected abstract int getProbability(int forceLevel_);
 
 	private Affected getAffected(IMapCell mc) {
 		switch (mc.getMapCellKind()) {
@@ -367,8 +366,8 @@ public abstract class ForceSolver<T> extends IAttackSolver.Skeleton<T, IAnimate>
 	 * @param src
 	 *            Where {@code flyer} is now.
 	 */
-	private void solveBarrelOrItemFlight(Coord src, int effectiveFlyingDistance, IAnimate dealer,
-			Affected flyer, /* @Nullable */ ForceBlocker blocker_, Coord dest, Direction flyingDirection) {
+	private void solveBarrelOrItemFlight(Coord src, int effectiveFlyingDistance, Affected flyer,
+			/* @Nullable */ ForceBlocker blocker_, Coord dest, Direction flyingDirection) {
 		ForceBlocker blocker = blocker_;
 		if (!level.grid.isInGrid(dest)) {
 			Global.errLog(Tags.GAME,

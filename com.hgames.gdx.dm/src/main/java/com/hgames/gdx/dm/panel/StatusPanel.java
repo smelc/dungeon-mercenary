@@ -154,11 +154,11 @@ public class StatusPanel extends Actor implements IStatusPanel {
 		if (cellsHeight == 1)
 			return;
 
-		final List<Attributes.TemporaryEffect> effects = player.getAttributes().toTemporaryEffects();
-		final int bound = effects.size();
+		final List<Attributes.TemporaryEffect> playerEffects = player.getAttributes().toTemporaryEffects();
+		final int bound = playerEffects.size();
 
 		for (int i = 0; i < bound && i + 1 < cellsHeight && 0 <= y; i++) {
-			final boolean put = putPlayerEffect(batch, effects.get(i), x, y, width);
+			final boolean put = putPlayerEffect(batch, playerEffects.get(i), x, y, width);
 			if (put)
 				y -= cellHeight;
 		}
@@ -760,8 +760,8 @@ public class StatusPanel extends Actor implements IStatusPanel {
 			int align) {
 		final int cellHeight = game.getSizeManager().cellPixelsHeight;
 		final GlyphLayout glyph = Pools.obtain(GlyphLayout.class);
-		final String toDisplay = string.presentWithMarkup(markup);
-		glyph.setText(font, toDisplay, 0, toDisplay.length(), game.getColorCenter().getWhite(), width, align,
+		final String sent = string.presentWithMarkup(markup);
+		glyph.setText(font, sent, 0, sent.length(), game.getColorCenter().getWhite(), width, align,
 				/* do not wrap */ false, "…");
 		final float finaly = y + cellHeight - font.getDescent();
 		// System.out.println("Drawing " + string + " at " + x + "," + finaly);
@@ -847,8 +847,8 @@ public class StatusPanel extends Actor implements IStatusPanel {
 		}
 
 		@Override
-		protected void update(float percent) {
-			this.percent = percent;
+		protected void update(float percent_) {
+			this.percent = percent_;
 		}
 
 	}

@@ -159,8 +159,8 @@ public interface Bomb extends Item, ThrowableOrSpellItem, BombOrBarrel, IAttacke
 		}
 
 		@Override
-		public final void activate(Coord plantPosition, boolean throw_) {
-			this.plantPosition = plantPosition;
+		public final void activate(Coord plantPositionToSet, boolean throw_) {
+			this.plantPosition = plantPositionToSet;
 			this.remaining = throw_ ? 0 : bk.getDelay();
 		}
 

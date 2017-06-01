@@ -219,14 +219,14 @@ public abstract class TextMenu<T extends Color> extends SkeletalButtonsMenu<T> {
 			// a.setDebug(true);
 			a.addListener(new InputListener() {
 				@Override
-				public boolean touchDown(InputEvent event, float x, float y, int pointer, int button) {
+				public boolean touchDown(InputEvent event, float x, float y, int pointer, int inputButton) {
 					/* To receive touchUp */
-					return button == Input.Buttons.LEFT || button == Input.Buttons.FORWARD;
+					return inputButton == Input.Buttons.LEFT || inputButton == Input.Buttons.FORWARD;
 				}
 
 				@Override
-				public void touchUp(InputEvent event, float x, float y, int pointer, int button) {
-					assert button == Input.Buttons.LEFT || button == Input.Buttons.FORWARD;
+				public void touchUp(InputEvent event, float x, float y, int pointer, int inputButton) {
+					assert inputButton == Input.Buttons.LEFT || inputButton == Input.Buttons.FORWARD;
 					selectedButton(fbuttonIndex);
 				}
 			});

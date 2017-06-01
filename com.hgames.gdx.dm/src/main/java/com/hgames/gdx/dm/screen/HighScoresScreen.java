@@ -143,9 +143,9 @@ public class HighScoresScreen extends ScrollPaneScreen<Color, VerticalGroup> {
 		text.append(String.valueOf(highScore.getLocalRank()), normal);
 		text.append(spacing, null);
 		text.append(String.valueOf(highScore.getScore()), normal);
-		final int global = highScore.getGlobalRank();
-		if (0 < global)
-			text.append(spacing + "(# " + String.valueOf(global) + " worldwide)", highlight);
+		final int globalRank = highScore.getGlobalRank();
+		if (0 < globalRank)
+			text.append(spacing + "(# " + String.valueOf(globalRank) + " worldwide)", highlight);
 		final String date = highScore.getDate();
 		if (date != null) {
 			final List<String> pieces = new ArrayList<String>(3);

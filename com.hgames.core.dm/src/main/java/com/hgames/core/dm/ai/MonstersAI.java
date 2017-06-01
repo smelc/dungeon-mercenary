@@ -68,7 +68,7 @@ public final class MonstersAI<T> extends AIForAll<T> {
 			} else {
 				IAnimate hunted = mas.getHunted();
 				if (hunted == null)
-					hunted = Hunting.chooseFreshHuntingTarget(this, level);
+					hunted = Hunting.chooseFreshHuntingTarget(this);
 				if (hunted == null) {
 					/* Continue guarding */
 					final boolean tooMuchFrustrated = Guarding.tryGuarding(this, mas);
@@ -95,7 +95,7 @@ public final class MonstersAI<T> extends AIForAll<T> {
 		}
 		case WANDERING: {
 			final boolean neutral = animate.getTeam() == Team.NEUTRAL;
-			final IAnimate hunted = neutral ? null : Hunting.chooseFreshHuntingTarget(this, level);
+			final IAnimate hunted = neutral ? null : Hunting.chooseFreshHuntingTarget(this);
 			if (hunted == null) {
 				/* Let's see if this monster could guard something */
 				final Coord g = neutral ? null : Guarding.chooseFreshGuardingTarget(this, level);
@@ -124,7 +124,7 @@ public final class MonstersAI<T> extends AIForAll<T> {
 				if (animate == hunted)
 					Global.errLog(Tags.GAME, animate + " cannot hunt itself");
 				else
-					Hunting.startHunting(this, level, mas, hunted);
+					Hunting.startHunting(this, mas, hunted);
 			}
 			return;
 		}

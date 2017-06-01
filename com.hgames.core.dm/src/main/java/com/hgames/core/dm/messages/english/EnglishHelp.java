@@ -65,7 +65,7 @@ public class EnglishHelp extends HelpSkeleton implements IHelp {
 		result.addEmptyLine();
 		addItems(hcc, result, colorIt);
 		result.addEmptyLine();
-		addAdvancedMoves(hcc, kinterp, result, colorIt);
+		addAdvancedMoves(kinterp, result, colorIt);
 		return result;
 	}
 
@@ -143,7 +143,7 @@ public class EnglishHelp extends HelpSkeleton implements IHelp {
 	}
 
 	private <T> void addDungeonSymbols(HColorCenter<T> hcc, ColoredStringList<IColor> result,
-			Iterator<IColor> colorIt) {
+			@SuppressWarnings("unused") Iterator<IColor> colorIt) {
 		result.addColoredText("The dungeon", ITEMS_COLOR);
 		result.addText(": ");
 		result.addTextOnNewLine("  ");
@@ -346,8 +346,8 @@ public class EnglishHelp extends HelpSkeleton implements IHelp {
 		result.addText(".");
 	}
 
-	private <T> void addAdvancedMoves(HColorCenter<T> hcc, IKeysInterpretation kinterp,
-			ColoredStringList<IColor> result, Iterator<IColor> colorIt) {
+	private void addAdvancedMoves(IKeysInterpretation kinterp, ColoredStringList<IColor> result,
+			Iterator<IColor> colorIt) {
 		result.addColoredText("Advanced moves", ITEMS_COLOR);
 		result.addText(": ");
 		result.addTextOnNewLine("  ");

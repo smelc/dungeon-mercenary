@@ -40,7 +40,7 @@ public interface IEventHandler extends Serializable {
 	 * @param pickedUp
 	 * @param where
 	 */
-	public void pickup(Game<?> game, Level<?> level, IAnimate animate, Item pickedUp, Coord where);
+	public void pickup(Game<?> game, Level<?> pickupLevel, IAnimate animate, Item pickedUp, Coord where);
 
 	public void kill(Game<?> game, IAnimate killed);
 

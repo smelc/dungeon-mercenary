@@ -148,26 +148,23 @@ class LayersDrawer<T> {
 				final boolean corpseVisible = opts.showBurieds && hasBuried(mc);
 				/* @Nullable */IFGColorProvider icp = mc.getFGColorProvider(cellDrawingConfiguration);
 				boolean awareVisible = aware && icp instanceof IAnimate;
-				final double awareDist;
 				final boolean awareEnemyOrAlly; // false if not aware
 				if (awareVisible) {
 					final IAnimate a = (IAnimate) icp;
-					awareDist = Coords.distance(a.getX(), a.getY(), opts.pov.x, opts.pov.y);
+					final double awareDist = Coords.distance(a.getX(), a.getY(), opts.pov.x, opts.pov.y);
 					awareVisible &= awareDist <= opts.awareness;
 					awareEnemyOrAlly = awareVisible ? Team.PLAYER.adversaries(a.getTeam()) : false;
 					// awareEnemyOrAlly => awareVisible
 					assert !awareEnemyOrAlly || awareVisible;
-				} else {
-					awareDist = -1;
+				} else
 					awareEnemyOrAlly = false;
-				}
 				if (visible || known || telepathyVisible || awareVisible || corpseVisible) {
 					cellDrawingConfiguration.ignoreWalker = !(visible || telepathyVisible);
 					icp = mc.getFGColorProvider(cellDrawingConfiguration);
 					layers.fow[x][y] = visible ? chooseFOW(x, y, level.playersFOV[mapx][mapy])
 							: ((telepathyVisible || corpseVisible || awareVisible) ? transparent
 									: knownUnseenFow);
-					setLightsUnderFow(mc, icp, global, x, y, visible, telepathyVisible, awareDist, adjacency,
+					setLightsUnderFow(icp, global, x, y, visible, telepathyVisible, awareVisible, adjacency,
 							transparent, opts, awareEnemyOrAlly);
 					setForeground(cellDrawingConfiguration, mc, icp, x, y, visible, telepathyVisible,
 							awareVisible, perlinCounter);
@@ -183,8 +180,8 @@ class LayersDrawer<T> {
 					layers.bgColors[x][y] = black;
 					layers.symColors[x][y] = black;
 					layers.symbols[x][y] = ' ';
-					layers.lightsUnderFow[x][y] = awareVisible
-							? getAwarenessColor(awareDist, opts.awareness, awareEnemyOrAlly) : transparent;
+					layers.lightsUnderFow[x][y] = awareVisible ? getAwarenessColor(awareEnemyOrAlly)
+							: transparent;
 					layers.fow[x][y] = transparent;
 				}
 				layers.lights[x][y] = light;
@@ -194,16 +191,14 @@ class LayersDrawer<T> {
 		return layers;
 	}
 
-	private void setLightsUnderFow(IMapCell mc, IFGColorProvider icp, Global global, int x, int y,
-			boolean visible, boolean telepathyVisible, double awareDist, Adjacency adjacency, T transparent,
+	private void setLightsUnderFow(IFGColorProvider icp, Global global, int x, int y, boolean visible,
+			boolean telepathyVisible, boolean awareVisible, Adjacency adjacency, T transparent,
 			DrawOptions opts, boolean awareEnemyOrAlly) {
-		final boolean awareVisible = 0 <= awareDist;
 		if (!visible && (telepathyVisible || opts.showBurieds || awareVisible)) {
 			assert adjacency != null || opts.showBurieds || awareVisible;
 			if (!opts.perlin) {
 				if (!telepathyVisible && awareVisible) {
-					level.layers.lightsUnderFow[x][y] = getAwarenessColor(awareDist, opts.awareness,
-							awareEnemyOrAlly);
+					level.layers.lightsUnderFow[x][y] = getAwarenessColor(awareEnemyOrAlly);
 				} else {
 					final List<T> tlights = level.colorCenter.getTelepathyLights();
 					final int tlightsIdx;
@@ -271,7 +266,7 @@ class LayersDrawer<T> {
 		}
 	}
 
-	private T getAwarenessColor(double d_, int awareness, boolean enemyOrAlly) {
+	private T getAwarenessColor(boolean enemyOrAlly) {
 		if (enemyOrAlly) {
 			if (enemyAwareColor == null) {
 				final int r = Colors.MESSAGES_REDISH.getRed();

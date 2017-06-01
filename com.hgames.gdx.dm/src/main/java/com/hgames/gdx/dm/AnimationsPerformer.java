@@ -93,16 +93,16 @@ public class AnimationsPerformer implements IAnimationsPerformer {
 			final Runnable unlock = new MustRunnable() {
 				@Override
 				protected void run0() {
-					final InputService is = game.getInputService();
+					final InputService is_ = game.getInputService();
 					if (lockInput) {
 						if (Global.DEBUG)
 							Global.infoLog(Tags.GAME, "Unlocking the input");
-						is.considerInput();
+						is_.considerInput();
 					}
 					if (lockScheduling) {
 						if (Global.DEBUG)
 							Global.infoLog(Tags.GAME, "Unlocking the scheduling");
-						is.considerScheduling();
+						is_.considerScheduling();
 						/* To give control back to the player */
 						/* final boolean effect = */ game.playUntilPlayerTurn();
 						// if (effect) <- no some code relies on this being done
@@ -467,14 +467,14 @@ public class AnimationsPerformer implements IAnimationsPerformer {
 					 * 'applications' *keys*
 					 */
 					extraDelay = customDelay.containsKey(abs.c) ? customDelay.get(abs.c) : 0f;
-				put(level, abs.c, x, y, tinter, abs.d, delay + extraDelay, duration, affector,
+				put(level, abs.c, x, y, tinter, delay + extraDelay, duration, affector,
 						lastToTerminate == abs ? post : null);
 			}
 		}
 	}
 
 	private void put(final Level<?> level, final Coord absolute, int relativex, int relativey, Color tinter,
-			double strength, float delay, float duration, final /* @Nullable */ IMapCellAffector affector,
+			float delay, float duration, final /* @Nullable */ IMapCellAffector affector,
 			final /* @Nullable */ Runnable post) {
 		final Runnable raffector = affector == null ? null : new Runnable() {
 			@Override

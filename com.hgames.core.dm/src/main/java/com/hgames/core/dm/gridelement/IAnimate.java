@@ -374,7 +374,6 @@ public interface IAnimate extends InRightPartElement, IAttacker, AnimateOrItemOr
 			if (attrs.spellBook.hasSpell(SpellKind.DRAGON_BREATH))
 				return true;
 
-			final MKind mkind = getMonsterKind();
 			return mkind == MKind.YOUNG_VAMPIRE;
 		}
 

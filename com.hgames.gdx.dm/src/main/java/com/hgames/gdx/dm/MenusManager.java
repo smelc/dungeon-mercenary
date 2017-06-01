@@ -219,13 +219,7 @@ public class MenusManager implements IGameMenusManager, AchievementsRecordingHan
 			for (InventoryItemDisplay<?> iid : content)
 				maxTextWidth = Math.max(iid.display.length(), maxTextWidth);
 
-			final SizeManager szm = game.getSizeManager();
-			/* -1 to always be able to put a margin */
-			final int maxWidth = Math.min(szm.mapMaximumVisibleHorizontalCells - 1, maxTextWidth);
-			final int maxHeight = Math.min(content.size(), szm.mapMaximumVisibleVerticalCells - 2);
-
-			final InventoryPanel inventoryPanel = new InventoryPanel(game, player, maxWidth, maxHeight,
-					content);
+			final InventoryPanel inventoryPanel = new InventoryPanel(game, player, content);
 
 			/*
 			 * We want the inventory to be aligned in the map's top left corner
@@ -241,8 +235,8 @@ public class MenusManager implements IGameMenusManager, AchievementsRecordingHan
 	public void openItemActionPanel(IAnimate player, Item item, boolean inventoryPanelRoot) {
 		closeAnyMenu();
 
-		final ItemPanel<?, ?> panel = createItemPanel(player, item, inventoryPanelRoot);
-		openMenuAtMapTopWhat(panel, /* take focus */ true, /* right */ false);
+		final ItemPanel<?, ?> itemPanel = createItemPanel(player, item, inventoryPanelRoot);
+		openMenuAtMapTopWhat(itemPanel, /* take focus */ true, /* right */ false);
 	}
 
 	@Override
@@ -272,8 +266,8 @@ public class MenusManager implements IGameMenusManager, AchievementsRecordingHan
 			return;
 		}
 
-		final ResumeSaveQuitPanel panel = new ResumeSaveQuitPanel(game);
-		layoutFullScreenTextMenu(panel, true);
+		final ResumeSaveQuitPanel resumePanel = new ResumeSaveQuitPanel(game);
+		layoutFullScreenTextMenu(resumePanel, true);
 	}
 
 	@Override

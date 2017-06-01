@@ -894,7 +894,7 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 	}
 
 	/** @return null if there's no binding */
-	public abstract /*@Nullable*/ String getSpellCastingShortcut(Spell spell);
+	public abstract /* @Nullable */ String getSpellCastingShortcut(Spell spell);
 
 	@Override
 	public boolean isBeingScheduled(Level<?> level) {
@@ -1027,7 +1027,7 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 	 */
 	/* If this method is changed, change buildReinitLevelInput too */
 	protected LevelInput<T> buildLevelInput(int depth) throws UnbuildableLevel {
-		final ILevelBuildingInstructions instructions = lg.getRawMap(global.pool, stable, depth);
+		final ILevelBuildingInstructions instructions = lg.getRawMap(global.pool, depth);
 		final char[][] rawMap = instructions.getRawMap().rawMap;
 		final int width = rawMap.length;
 		final int height = width == 0 ? 0 : rawMap[0].length;

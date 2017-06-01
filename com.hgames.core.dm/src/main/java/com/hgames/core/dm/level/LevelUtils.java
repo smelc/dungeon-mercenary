@@ -317,8 +317,8 @@ public class LevelUtils {
 	 * @param d
 	 *            The direction where {@code ae} is going
 	 */
-	static /* @Nullable */ List<Coord> pullOrPush(HPool pool, Level<?> level, IAnimate ae, Direction d) {
-		final List<Coord> result = pullOrPush0(pool, level, ae, d);
+	static /* @Nullable */ List<Coord> pullOrPush(Level<?> level, IAnimate ae, Direction d) {
+		final List<Coord> result = pullOrPush0(level, ae, d);
 		if (Global.DEBUG && result != null && !result.isEmpty()) {
 			final Coord first = result.get(0);
 			final Coord aec = ae.toCoord();
@@ -488,8 +488,7 @@ public class LevelUtils {
 	 *            The direction where {@code ae} is going
 	 * @return The barrels pulled or pushed, if any
 	 */
-	private static/* @Nullable */ List<Coord> pullOrPush0(HPool pool, Level<?> level, IAnimate ae,
-			Direction d) {
+	private static/* @Nullable */ List<Coord> pullOrPush0(Level<?> level, IAnimate ae, Direction d) {
 		/* Push has priority over pull, hence starting with push */
 		final Coord aec = ae.toCoord();
 		List<Coord> result = barrelsToPullOrPush(level, d, aec, false);
@@ -569,7 +568,7 @@ public class LevelUtils {
 		throw Utils.newUnmatchedISE(sge.getMapCellKind());
 	}
 
-	private static boolean descriptible(IAnimate walker) {
+	private static boolean descriptible(@SuppressWarnings("unused") IAnimate walker) {
 		// At some point:
 		// return walker != null && !walker.isPlayer();
 		return false;

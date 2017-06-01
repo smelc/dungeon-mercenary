@@ -124,7 +124,8 @@ class EnglishRingsDescription {
 		return describeBoost(ae, ring, true, true);
 	}
 
-	ColoredStringList<IColor> describeBoost(IAnimate ae, Ring ring, boolean verbose, boolean yourOrIt) {
+	ColoredStringList<IColor> describeBoost(@SuppressWarnings("unused") IAnimate ae, Ring ring,
+			boolean verbose, boolean yourOrIt) {
 		final ColoredStringList<IColor> result = ColoredStringList.create();
 		result.addText("Boosting ");
 		result.addText(yourOrIt ? "your" : "it");

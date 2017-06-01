@@ -16,10 +16,10 @@ public class YouCannotDiveIntoTheDepthsPanel extends AffirmationPanel {
 	public YouCannotDiveIntoTheDepthsPanel(GDXGame game, BitmapFont font) {
 		super(game, font);
 
-		final ColoredStringList<Color> text = ColoredStringList.create();
-		text.addText(game.getGlobal().messages.youCannotDiveIntoTheDepthsItWouldKillYou());
+		final ColoredStringList<Color> textList = ColoredStringList.create();
+		textList.addText(game.getGlobal().messages.youCannotDiveIntoTheDepthsItWouldKillYou());
 
-		init(false, text);
+		init(false, textList);
 	}
 
 	@Override

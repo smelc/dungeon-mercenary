@@ -91,7 +91,7 @@ public class LightLevelPlacement {
 	 * This method can remove torches.
 	 */
 	@Deprecated
-	boolean placeStartingRack(LevelGenerator lg, RNG stable, IItemGenerator iig) {
+	boolean placeStartingRack(IItemGenerator iig) {
 		if (level.start == null)
 			/* Cannot place rack */
 			return false;
@@ -116,9 +116,6 @@ public class LightLevelPlacement {
 			throw Utils.newUnmatchedISE(rms);
 		}
 
-		final IMapCell[][] map = level.grid.map;
-		final int width = map.length;
-		final int height = width == 0 ? 0 : map[0].length;
 		final SquidIterator gi = new SquidIterators.VerticalUp(level.start, width, height);
 		int rackSize = 3;
 		while (0 < rackSize) {
@@ -749,7 +746,8 @@ public class LightLevelPlacement {
 		return placeChest0(walkable.x, walkable.y, item, dry);
 	}
 
-	public Iterable<Coord> getStairPlacementIterable(boolean upOrDown, int bound) {
+	public Iterable<Coord> getStairPlacementIterable(@SuppressWarnings("unused") boolean upOrDown,
+			int bound) {
 		return getRandomStartMapIterator(bound);
 	}
 
@@ -956,8 +954,7 @@ public class LightLevelPlacement {
 		return level.floors == null ? level.floors : getRandomStartMapIterator(128);
 	}
 
-	public boolean placeVanillaWall(Collection<Coord> mandatoryPath, /* @Nullable */ RNG detail, int x, int y,
-			boolean dry) {
+	public boolean placeVanillaWall(Collection<Coord> mandatoryPath, int x, int y, boolean dry) {
 		final IMapCell mc = level.getMapCellAt(x, y);
 		if (mc == null)
 			return false;

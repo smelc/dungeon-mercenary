@@ -204,7 +204,7 @@ public interface IAttackSolver {
 		 * 
 		 * @return The damage dealt.
 		 */
-		public int doDamages(IAttacker attacker, IAnimate wounded, int damage_, boolean quietus) {
+		public int doDamages(IAttacker attacker_, IAnimate wounded, int damage_, boolean quietus) {
 			armorReducedDamage = false;
 			if (wounded.isDead())
 				/* Nothing to do */
@@ -220,8 +220,8 @@ public interface IAttackSolver {
 				damage = afterArmorDamage / (1 + woundedFury);
 			}
 			if (Global.DEBUG) {
-				final String dealer = attacker.getAttackerKind() == AttackerKind.ANIMATE_ELEMENT
-						? ((IAnimate) attacker).getMonsterKind().toString() : attacker.toString();
+				final String dealer = attacker_.getAttackerKind() == AttackerKind.ANIMATE_ELEMENT
+						? ((IAnimate) attacker_).getMonsterKind().toString() : attacker_.toString();
 				final StringBuilder desc = new StringBuilder();
 				desc.append(dealer + " deals " + damage_ + " damage" + (damage_ == 1 ? "" : "s"));
 				if (afterProtectionDamage < damage_)
@@ -241,7 +241,7 @@ public interface IAttackSolver {
 			wounded.setHealth(after);
 			final Coord c = wounded.toCoord();
 			if (!quietus && wounded.getMonsterKind().canBleed())
-				contributeSpatter(c, damage, Direction.toGoTo(attacker.toCoord(), c));
+				contributeSpatter(c, damage, Direction.toGoTo(attacker_.toCoord(), c));
 			if (wounded.isDead())
 				addKill(wounded);
 			else
@@ -386,14 +386,14 @@ public interface IAttackSolver {
 			infos.addAll(others);
 		}
 
-		public void explodeBarrelAt(Level<?> level, Coord where, BarrelKind bk, boolean writeAsap) {
+		public void explodeBarrelAt(Level<?> barrelLevel, Coord where, BarrelKind bk, boolean writeAsap) {
 			if (bk.isExplosive())
 				/* May explode nearby barrels */
 				/* Cannot honor 'writeAsap' */
-				game.getScheduler()
-						.execute(new BombOrBarrelEvent<T>(game, level, new BarrelAboutToBlow(where, bk)));
+				game.getScheduler().execute(
+						new BombOrBarrelEvent<T>(game, barrelLevel, new BarrelAboutToBlow(where, bk)));
 			else {
-				final IMapCell mc = level.grid.getCellAt(where);
+				final IMapCell mc = barrelLevel.grid.getCellAt(where);
 				switch (mc.getMapCellKind()) {
 				case CHASM:
 				case WALL:
@@ -414,8 +414,8 @@ public interface IAttackSolver {
 			}
 		}
 
-		public void burnDoorDown(Level<?> level, Coord c, boolean writeAsap) {
-			final boolean done = burnDoorDown0(level, c, writeAsap);
+		public void burnDoorDown(Level<?> doorLevel, Coord c, boolean writeAsap) {
+			final boolean done = burnDoorDown0(doorLevel, c, writeAsap);
 			if (!done) {
 				Global.infoLog(Tags.GAME, "I though there would be a door to burn down at " + c
 						+ ", but it may have changed asynchonously");
@@ -468,10 +468,10 @@ public interface IAttackSolver {
 			return visibleByPlayersFOV(a) ? a : null;
 		}
 
-		private boolean burnDoorDown0(Level<?> level, Coord c, boolean writeAsap) {
-			if (level == null)
+		private boolean burnDoorDown0(Level<?> doorLevel, Coord c, boolean writeAsap) {
+			if (doorLevel == null)
 				return false;
-			final IMapCell mc = level.getMapCellAt(c);
+			final IMapCell mc = doorLevel.getMapCellAt(c);
 			if (mc == null)
 				return false;
 			switch (mc.getMapCellKind()) {

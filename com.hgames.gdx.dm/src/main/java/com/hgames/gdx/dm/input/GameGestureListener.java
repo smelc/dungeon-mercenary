@@ -33,7 +33,7 @@ public class GameGestureListener extends GestureAdapter {
 
 	public GameGestureListener(GDXGame game) {
 		this.game = game;
-		this.zoomSession = new ZoomSession(game);
+		this.zoomSession = new ZoomSession();
 		this.panSession = new PanSession();
 	}
 
@@ -196,14 +196,10 @@ public class GameGestureListener extends GestureAdapter {
 		@SuppressWarnings("unused")
 		long initialMsTime;
 
-		ZoomSession(GDXGame g) {
-
-		}
-
-		void init(float initialDistance) {
-			if (this.initialDistance != initialDistance) {
+		void init(float initialDistanceToUse) {
+			if (this.initialDistance != initialDistanceToUse) {
 				/* Really init */
-				this.initialDistance = initialDistance;
+				this.initialDistance = initialDistanceToUse;
 				this.cellSizeInitially = game.getSizeManager().cellPixelsHeight;
 				this.initialMsTime = System.currentTimeMillis();
 			}

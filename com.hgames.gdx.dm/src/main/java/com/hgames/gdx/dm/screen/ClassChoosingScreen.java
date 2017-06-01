@@ -210,8 +210,8 @@ public final class ClassChoosingScreen extends ScrollPaneScreen<Color, VerticalG
 					/* The first selection */
 
 					for (Class some : Class.values()) {
-						final boolean greify = some != clazz;
-						setActorForClass(some, greify, !greify);
+						final boolean greify_ = some != clazz;
+						setActorForClass(some, greify_, !greify_);
 					}
 
 					ClassChoosingScreen.this.chosen = clazz;
@@ -245,26 +245,25 @@ public final class ClassChoosingScreen extends ScrollPaneScreen<Color, VerticalG
 		return wrapper;
 	}
 
-	private Actor buildClassActor(final Class clazz, final boolean grey, final boolean go, float width) {
+	private Actor buildClassActor(final Class clazz, final boolean grey_, final boolean go, float width) {
 		if (Global.DEBUG)
-			Global.infoLog(Tags.MENUS, "Building Actor for " + clazz + ", grey:" + grey + ", go:" + go);
+			Global.infoLog(Tags.MENUS, "Building Actor for " + clazz + ", grey:" + grey_ + ", go:" + go);
 		if (go) {
 			final Actor button = new Label("Go!", new Label.LabelStyle(titleFont, borderColor));
 			final ActorBorderer<?> goWrapper = new ActorBorderer<Actor>(renderer, button, CornerStyle.ROUNDED,
 					padSize, getColorCenter().getActionPanelBorderColor());
 			goWrapper.addListener(new InputListener() {
 				@Override
-				public boolean touchDown(InputEvent event, float x, float y, int pointer, int button) {
+				public boolean touchDown(InputEvent event, float x, float y, int pointer, int __) {
 					/* To receive touchUp */
 					return true;
 				}
 
 				@Override
-				public void touchUp(InputEvent event, float x, float y, int pointer, int button) {
+				public void touchUp(InputEvent event, float x, float y, int pointer, int button_) {
 					Global.infoLog(Tags.MENUS, "Go! button selected on " + clazz);
-					if (button == Buttons.LEFT) {
+					if (button_ == Buttons.LEFT)
 						ClassChoosingScreen.this.dispose();
-					}
 				}
 			});
 			goWrapper.yoffset = textFont.getDescent();
@@ -273,7 +272,7 @@ public final class ClassChoosingScreen extends ScrollPaneScreen<Color, VerticalG
 			goPadder.padRight(padSize * 2);
 
 			final float clazzWidth = Math.max(0, width - goPadder.getPrefWidth());
-			final Actor clazzActor = buildClassDescriptionActor(clazz, grey, clazzWidth);
+			final Actor clazzActor = buildClassDescriptionActor(clazz, grey_, clazzWidth);
 
 			final HorizontalGroup hgroup = new HorizontalGroup();
 			hgroup.addActor(clazzActor);
@@ -281,7 +280,7 @@ public final class ClassChoosingScreen extends ScrollPaneScreen<Color, VerticalG
 
 			return hgroup;
 		} else {
-			final Actor clazzActor = buildClassDescriptionActor(clazz, grey, width);
+			final Actor clazzActor = buildClassDescriptionActor(clazz, grey_, width);
 			return clazzActor;
 		}
 	}

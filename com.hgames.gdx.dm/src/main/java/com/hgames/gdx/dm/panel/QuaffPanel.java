@@ -5,16 +5,16 @@ import java.util.List;
 
 import com.badlogic.gdx.graphics.Color;
 import com.hgames.core.dm.Global;
+import com.hgames.core.dm.IKeysInterpretation.Action;
 import com.hgames.core.dm.Tags;
 import com.hgames.core.dm.color.HColorCenter;
-import com.hgames.core.dm.IKeysInterpretation.Action;
 import com.hgames.core.dm.gridelement.IAnimate;
 import com.hgames.core.dm.item.ItemPresenter;
 import com.hgames.core.dm.item.potion.Potion;
-import com.hgames.core.dm.item.potion.PotionSolver;
-import com.hgames.core.dm.item.potion.Potions;
 import com.hgames.core.dm.item.potion.Potion.PotionActionKind;
 import com.hgames.core.dm.item.potion.Potion.PotionKind;
+import com.hgames.core.dm.item.potion.PotionSolver;
+import com.hgames.core.dm.item.potion.Potions;
 import com.hgames.core.dm.messages.IMessages;
 import com.hgames.core.dm.ui.ToggableMenu;
 import com.hgames.gdx.dm.GDXGame;
@@ -42,13 +42,14 @@ public final class QuaffPanel extends StuffPanel {
 		final ColoredStringList<Color> buttonsText = ColoredStringList.create();
 
 		buttonsText.addText(msgs.getMenuName(ToggableMenu.QUAFF, true) + ":");
-		final /* @Nullable */ EnumMultiset<PotionKind> potions = player.getInventory().getPotions();
-		this.potions = new ArrayList<PotionKind>(potions == null ? 0 : potions.size());
+		final /* @Nullable */ EnumMultiset<PotionKind> potionsInInventory = player.getInventory()
+				.getPotions();
+		this.potions = new ArrayList<PotionKind>(potionsInInventory == null ? 0 : potionsInInventory.size());
 		final ItemPresenter<Color> ip = game.getItemPresenter();
 		final boolean dead = player.isDead();
 		final HColorCenter<Color> hcc = game.getColorCenter();
 		for (PotionKind pk : PotionKind.values()) {
-			final int count = potions == null ? null : potions.count(pk);
+			final int count = potionsInInventory == null ? null : potionsInInventory.count(pk);
 			if (count <= 0)
 				continue;
 			this.potions.add(pk);

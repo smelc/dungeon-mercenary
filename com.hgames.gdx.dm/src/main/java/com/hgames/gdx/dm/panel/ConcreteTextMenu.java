@@ -136,7 +136,7 @@ public abstract class ConcreteTextMenu extends TextMenu<Color> {
 		return mainFontSize / 6;
 	}
 
-	public void drawHelpTip(Batch batch, IMessages messages, boolean cancel) {
+	public void drawHelpTip(Batch batch, IMessages messages, @SuppressWarnings("unused") boolean cancel) {
 		if (helpFont == null || !displayHelp)
 			return;
 

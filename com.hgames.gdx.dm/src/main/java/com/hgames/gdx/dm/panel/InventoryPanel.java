@@ -49,8 +49,7 @@ public class InventoryPanel extends InGameMenu {
 	 */
 	protected Boolean armorEquipProposal;
 
-	public InventoryPanel(GDXGame game, IAnimate player, int maxWidth, int maxHeight,
-			List<InventoryItemDisplay<Color>> content) {
+	public InventoryPanel(GDXGame game, IAnimate player, List<InventoryItemDisplay<Color>> content) {
 		super(game);
 
 		this.content = new ArrayList<InventoryItemDisplay<Color>>(content);

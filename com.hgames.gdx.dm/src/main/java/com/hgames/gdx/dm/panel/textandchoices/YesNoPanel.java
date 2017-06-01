@@ -30,14 +30,14 @@ public abstract class YesNoPanel extends ConcreteTextAndChoicesPanel {
 		this.game = game;
 	}
 
-	public void init(boolean stretchVertically, List<? extends IColoredString<Color>> text) {
+	public void init(boolean stretchVertically, List<? extends IColoredString<Color>> textToPut) {
 		final ColoredStringList<Color> yesAndNo = ColoredStringList.create();
 
 		final IMessages messages = game.getGlobal().messages;
 		yesAndNo.addText(messages.yes());
 		yesAndNo.addTextOnNewLine(messages.no());
 
-		super.init(game.getSizeManager(), stretchVertically, text, yesAndNo);
+		super.init(game.getSizeManager(), stretchVertically, textToPut, yesAndNo);
 	}
 
 	@Override

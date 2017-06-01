@@ -245,12 +245,12 @@ public final class MonsterSpellTargetChooser {
 		return (int) Math.floor(ac.distance(cc));
 	}
 
-	private boolean canFireBeam(Coord target) {
+	private boolean canFireBeam(Coord beamTarget) {
 		final Level<?> level = attacker.getLevel();
 		if (level == null)
 			return false;
 		final boolean hasLOS = level.grid.calculateLOS(!attacker.isPlayer(), attacker.getX(), attacker.getY(),
-				target.x, target.y);
+				beamTarget.x, beamTarget.y);
 		if (hasLOS) {
 			/* Unacceptable */
 			return false;
@@ -271,7 +271,7 @@ public final class MonsterSpellTargetChooser {
 		while (it.hasNext()) {
 			final Coord next = it.next();
 			if (!it.hasNext()) {
-				if (!target.equals(next)) {
+				if (!beamTarget.equals(next)) {
 					Global.errLog(Tags.GAME, "It seemed I had an LOS, but given path doesn't end at target");
 					return false;
 				} else

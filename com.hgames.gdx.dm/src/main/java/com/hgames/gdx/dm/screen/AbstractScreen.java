@@ -125,23 +125,23 @@ public abstract class AbstractScreen<T extends Color> extends AbstractSquidScree
 	protected abstract AbstractScreen<T> getNextAfterResize();
 
 	private void switchToFullScreen() {
-		final IPlatformDependent ipd = getIPlatformDependent();
-		final HProperties prefs = ipd.getProperties();
+		final IPlatformDependent ipd_ = getIPlatformDependent();
+		final HProperties prefs = ipd_.getProperties();
 		/* Save size of windowed mode */
 		final DisplayMode dm = Gdx.graphics.getDisplayMode();
 		prefs.setProperty(HPropertiesKeys.PREFERRED_WINDOW_WIDTH, String.valueOf(dm.width));
 		prefs.setProperty(HPropertiesKeys.PREFERRED_WINDOW_HEIGHT, String.valueOf(dm.height));
 		/* Record that fullscreen is preferred */
 		prefs.setProperty(HPropertiesKeys.PREFER_FULLSCREEN, String.valueOf(true));
-		ipd.writePreferences(prefs);
+		ipd_.writePreferences(prefs);
 		final boolean set = Gdx.graphics.setFullscreenMode(dm);
 		Global.infoLog(SquidTags.SCREEN, (set ? "Switched" : "Could not switch") + " display mode " + dm.width
 				+ "x" + dm.height + " to fullscreen");
 	}
 
 	private void switchToWindowedMode() {
-		final IPlatformDependent ipd = getIPlatformDependent();
-		final HProperties prefs = ipd.getProperties();
+		final IPlatformDependent ipd_ = getIPlatformDependent();
+		final HProperties prefs = ipd_.getProperties();
 		final DisplayMode dm = Gdx.graphics.getDisplayMode();
 		final int width = PlatformDependent.getPreferredSize(prefs, true);
 		final int height = PlatformDependent.getPreferredSize(prefs, false);
@@ -158,7 +158,7 @@ public abstract class AbstractScreen<T extends Color> extends AbstractSquidScree
 			assert prefs != null;
 			/* Record that fullscreen is not preferred */
 			prefs.setProperty(HPropertiesKeys.PREFER_FULLSCREEN, String.valueOf(false));
-			ipd.writePreferences(prefs);
+			ipd_.writePreferences(prefs);
 		}
 	}
 

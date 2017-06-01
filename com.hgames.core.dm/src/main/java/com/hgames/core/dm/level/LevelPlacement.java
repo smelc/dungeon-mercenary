@@ -187,8 +187,8 @@ public class LevelPlacement extends LightLevelPlacement {
 		}
 	}
 
-	private void placeChests0(/* @Nullable */ List<Coord> coords, boolean openedOrCloseds,
-			ListIterator<Item> items) {
+	private void placeChests0(/* @Nullable */ List<Coord> coords,
+			@SuppressWarnings("unused") boolean openedOrCloseds, ListIterator<Item> items) {
 		if (coords == null)
 			/* Nothing to do */
 			return;
@@ -468,8 +468,6 @@ public class LevelPlacement extends LightLevelPlacement {
 	private boolean canPlaceGroupAround(boolean initial, Coord p, int nb, boolean waterborn, boolean flying) {
 		if (9 < nb)
 			return false;
-		final int width = level.rawMap.length;
-		final int height = width == 0 ? 0 : level.rawMap[0].length;
 		int remains = nb;
 		final IMapCell[][] map = level.grid.map;
 		final Direction[] dirs = Direction.values();
@@ -764,7 +762,7 @@ public class LevelPlacement extends LightLevelPlacement {
 		if (!doIt)
 			return;
 
-		final List<Coord[]> grasses = gmap.getGrasses(level.grid.config);
+		final List<Coord[]> grasses = gmap.getGrasses();
 		if (grasses.isEmpty()) {
 			Global.infoLog(SquidTags.GENERATION,
 					"Could not honor request to place a " + QuestKind.CEMETERY + " quest");
@@ -1390,11 +1388,9 @@ public class LevelPlacement extends LightLevelPlacement {
 			return false;
 		final ByRef<Zone> redCarpetZone = ByRef.make(null);
 		for (Rectangle rectRoom : rectRooms) {
-			final int width = rectRoom.getWidth();
-			if (width < 5)
+			if (rectRoom.getWidth() < 5)
 				continue;
-			final int height = rectRoom.getHeight();
-			if (height < 5)
+			if (rectRoom.getHeight() < 5)
 				continue;
 			/* The default */
 			redCarpetZone.set(rectRoom);

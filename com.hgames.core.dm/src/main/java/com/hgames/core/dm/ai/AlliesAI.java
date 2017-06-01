@@ -77,11 +77,11 @@ public class AlliesAI<T> extends AIForAll<T> {
 				if (hunted == null)
 					hunted = chooseHuntingTarget(level);
 				if (hunted == null) {
-					tryGuarding(level);
+					tryGuarding();
 				} else {
 					if (!Guarding.tryHuntingWhenGuarding(this, hunted)) {
 						/* Looks like I should guard after all */
-						tryGuarding(level);
+						tryGuarding();
 					}
 					/* else I hunted */
 				}
@@ -154,7 +154,7 @@ public class AlliesAI<T> extends AIForAll<T> {
 		}
 	}
 
-	protected void tryGuarding(Level<?> level) {
+	protected void tryGuarding() {
 		final boolean tooMuchFrustrated = Guarding.tryGuarding(this, animate.getAI());
 		if (tooMuchFrustrated)
 			tryGetCloseToPlayer();
@@ -190,7 +190,7 @@ public class AlliesAI<T> extends AIForAll<T> {
 			return false;
 		if (changeState)
 			ai.setHunting(hunted, true);
-		final boolean frustrated = Hunting.huntTarget(this, ai, false);
+		final boolean frustrated = Hunting.huntTarget(this, ai);
 		if (frustrated)
 			ai.incFrustation(true);
 		return frustrated;

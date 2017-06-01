@@ -86,12 +86,12 @@ public class DMLevelGenerator implements LevelGenerator {
 	/**
 	 * To call after deserialization
 	 * 
-	 * @param assetLoader
+	 * @param assetLoaderToUse
 	 */
 	@Override
-	public void reinit(ITextMapInAssetsLoader assetLoader, RNG stable) {
-		this.assetLoader = assetLoader;
-		this.stable = stable;
+	public void reinit(ITextMapInAssetsLoader assetLoaderToUse, RNG stableToUse) {
+		this.assetLoader = assetLoaderToUse;
+		this.stable = stableToUse;
 		this.mf = new MonstersFactory();
 	}
 
@@ -101,14 +101,14 @@ public class DMLevelGenerator implements LevelGenerator {
 	}
 
 	@Override
-	public ILevelBuildingInstructions getRawMap(HPool pool, RNG stable, int depth) throws UnbuildableLevel {
+	public ILevelBuildingInstructions getRawMap(HPool pool, int depth) throws UnbuildableLevel {
 		if (shouldLoadMastersOffice(depth)) {
 			/* Load */
 			loadMasterOfficeMap(pool);
 			if (masterOfficeMap == null || masterOfficeMap.isDisposed()) {
 				/* Fallback, coz loading failed */
 				assert !mastersOfficeAtDepth3;
-				return getRawMap(pool, stable, depth);
+				return getRawMap(pool, depth);
 			} else
 				return masterOfficeMap;
 		} else if (shouldLoadSolidbridge(depth)) {
@@ -117,7 +117,7 @@ public class DMLevelGenerator implements LevelGenerator {
 			if (solidBridgeMap == null || solidBridgeMap.isDisposed()) {
 				/* Fallback, coz loading failed */
 				assert !goblinBridgeAtDepth5;
-				return getRawMap(pool, stable, depth);
+				return getRawMap(pool, depth);
 			} else
 				return solidBridgeMap;
 		} else if (depth == Level.MAX_DEPTH - 1 && dragonsDenAtPenUltimateDepth) {
@@ -126,7 +126,7 @@ public class DMLevelGenerator implements LevelGenerator {
 			if (dragonsDenMap == null || dragonsDenMap.isDisposed()) {
 				/* Fallback, coz loading failed */
 				dragonsDenAtPenUltimateDepth = false;
-				return getRawMap(pool, stable, depth);
+				return getRawMap(pool, depth);
 			} else
 				return dragonsDenMap;
 		} else {
@@ -198,7 +198,7 @@ public class DMLevelGenerator implements LevelGenerator {
 		if (1 == depth)
 			return new IMonsterGenerator.Skeleton(mf) {
 				@Override
-				public Collection<IAnimate> getMonsters(RNG stable, int nb) {
+				public Collection<IAnimate> getMonsters(RNG __, int nb) {
 					/* We don't want any surprise for the first level */
 					final List<IAnimate> result = new ArrayList<IAnimate>(8);
 
@@ -230,8 +230,8 @@ public class DMLevelGenerator implements LevelGenerator {
 				/* Depth 3 */
 				final IMonsterGenerator snd = new IMonsterGenerator.SingleMonsterGenerator() {
 					@Override
-					protected IAnimate getMonster(RNG stable) {
-						final MKind mkind = stable.getRandomElement(MKind.BABY_DRAGON_KINDS);
+					protected IAnimate getMonster(RNG stableRNG) {
+						final MKind mkind = stableRNG.getRandomElement(MKind.BABY_DRAGON_KINDS);
 						/*
 						 * This baby dragon is always sleeping, because it is a
 						 * difficult monster at this level. In addition, Level

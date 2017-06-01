@@ -89,7 +89,7 @@ abstract class ThingTeleporter<T> {
 	/**
 	 * Method called when the thing at {@code src} could not be teleported.
 	 */
-	protected void addTeleportationFailure(Coord src) {
+	protected final void addTeleportationFailure(@SuppressWarnings("unused") Coord src) {
 		final IAttacker attacker = toPourInto.getAttacker();
 		switch (attacker.getAttackerKind()) {
 		case ANIMATE_ELEMENT:

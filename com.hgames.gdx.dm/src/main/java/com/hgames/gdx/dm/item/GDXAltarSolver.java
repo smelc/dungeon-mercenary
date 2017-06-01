@@ -191,10 +191,10 @@ public class GDXAltarSolver extends StuffSolver<Color, Altar> {
 					}
 
 					@Override
-					protected int getDefaultFocusIndex(List<IColoredString<Color>> text) {
-						assert !text.isEmpty();
+					protected int getDefaultFocusIndex(List<IColoredString<Color>> text_) {
+						assert !text_.isEmpty();
 						/* Skip header */
-						return text.isEmpty() ? -1 : 1;
+						return text_.isEmpty() ? -1 : 1;
 					}
 
 				};
@@ -255,10 +255,10 @@ public class GDXAltarSolver extends StuffSolver<Color, Altar> {
 				}
 
 				@Override
-				protected int getDefaultFocusIndex(List<IColoredString<Color>> text) {
-					assert !text.isEmpty();
+				protected int getDefaultFocusIndex(List<IColoredString<Color>> text_) {
+					assert !text_.isEmpty();
 					/* Skip header */
-					return text.isEmpty() ? -1 : 1;
+					return text_.isEmpty() ? -1 : 1;
 				}
 
 				@Override

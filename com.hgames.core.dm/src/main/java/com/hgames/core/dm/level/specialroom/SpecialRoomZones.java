@@ -40,15 +40,15 @@ public class SpecialRoomZones {
 		this.needCorridors = needCorridors;
 		if (needCorridors) {
 			this.corridors = pool.obtainALZ();
-			final Corridors corridors = gmap.getCorridors();
-			this.corridors.addAll(corridors.getAll());
+			final Corridors gcorridors = gmap.getCorridors();
+			this.corridors.addAll(gcorridors.getAll());
 			/*
 			 * We remove corridors from classical rooms, as they may not be
 			 * disjoint.
 			 */
 			if (needClassical) {
 				final HashSet<Coord> fatSet = pool.obtainSC();
-				corridors.getFatSet(fatSet);
+				gcorridors.getFatSet(fatSet);
 				for (ListZone classical : classicals)
 					classical.getState().removeAll(fatSet);
 				pool.freeSC(fatSet);

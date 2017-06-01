@@ -36,7 +36,7 @@ public class EnglishSpellsDescription {
 		this.encloser = encloser;
 	}
 
-	List<IColoredString<IColor>> describeSpell(IAnimate ae, Spell spell) {
+	List<IColoredString<IColor>> describeSpell(@SuppressWarnings("unused") IAnimate ae, Spell spell) {
 		final SpellKind sk = spell.getSpellKind();
 		if (sk == null)
 			return describeBlank(spell);
@@ -92,7 +92,8 @@ public class EnglishSpellsDescription {
 		return buf;
 	}
 
-	ColoredStringList<IColor> describeBoost(IAnimate ae, Spell spell, RunicKind rk) {
+	ColoredStringList<IColor> describeBoost(@SuppressWarnings("unused") IAnimate ae, Spell spell,
+			RunicKind rk) {
 		final ColoredStringList<IColor> buf = ColoredStringList.create();
 		if (spell.isBlank()) {
 			buf.addText("Putting this ");

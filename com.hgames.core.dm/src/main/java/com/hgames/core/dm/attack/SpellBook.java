@@ -96,7 +96,7 @@ public class SpellBook implements Serializable {
 		return result;
 	}
 
-	public static SpellBook createVampireSpellBook(boolean young) {
+	public static SpellBook createVampireSpellBook(@SuppressWarnings("unused") boolean young) {
 		final SpellBook result = new SpellBook();
 		final int level = RARE;
 		result.addSpell(SpellImpl.createMonsterSpell(level, SpellKind.RAISE_SKELETON));

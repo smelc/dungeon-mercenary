@@ -25,10 +25,10 @@ public class DiveIntoTheDepthsQuestionPanel extends YesNoPanel {
 		this.jumper = animate;
 		this.jumpingDir = dir;
 
-		final ColoredStringList<Color> text = ColoredStringList.create();
-		text.addText(game.getGlobal().messages.diveIntoTheDepthsQuestion());
+		final ColoredStringList<Color> textList = ColoredStringList.create();
+		textList.addText(game.getGlobal().messages.diveIntoTheDepthsQuestion());
 
-		init(false, text);
+		init(false, textList);
 	}
 
 	@Override

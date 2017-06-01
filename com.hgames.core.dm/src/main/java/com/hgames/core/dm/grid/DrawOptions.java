@@ -69,6 +69,7 @@ public class DrawOptions {
 		this.inWater = false;
 	}
 
+	@SuppressWarnings("hiding")
 	private void update(Level<?> level, Coord pov, Team team, boolean perlin, int infuriation, int paralysis,
 			int poisoning, int awareness, boolean telepathic, boolean inWater, boolean onFire,
 			boolean showBurieds) {

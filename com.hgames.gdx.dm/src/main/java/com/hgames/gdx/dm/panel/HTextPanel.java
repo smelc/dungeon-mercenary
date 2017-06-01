@@ -145,11 +145,11 @@ public class HTextPanel<T extends Color> extends IPanelWithBorder.Skeleton<T> {
 	 *            smaller than the height of the text actor).
 	 * @param width
 	 *            The width of the scrollpane and the text actor.
-	 * @param text
+	 * @param textToPut
 	 */
 	public void init(float width, float maxHeight, boolean stretchVertically,
-			Collection<? extends IColoredString<T>> text) {
-		this.text = new ArrayList<>(text);
+			Collection<? extends IColoredString<T>> textToPut) {
+		this.text = new ArrayList<>(textToPut);
 
 		scrollPane.setWidth(width);
 		final float taWidth = Math.max(0,

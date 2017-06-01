@@ -395,18 +395,18 @@ public interface IMapCell extends com.hgames.rhogue.grid.IMapCell, Serializable 
 			return true;
 		}
 
-		public void add(IAnimate walker, ItemOrTrap onFloor, IAnimate below) {
-			if (walker != null) {
+		public void add(IAnimate walkerToAdd, ItemOrTrap onFloorToAdd, IAnimate below) {
+			if (walkerToAdd != null) {
 				if (this.walker == null)
-					this.walker = walker;
+					this.walker = walkerToAdd;
 				else
 					Global.errLog(Tags.GAME,
 							"Cannot place two walkers on a single location. Ignoring new one");
 			}
 
-			if (onFloor != null) {
+			if (onFloorToAdd != null) {
 				if (this.onFloor == null)
-					this.onFloor = onFloor;
+					this.onFloor = onFloorToAdd;
 				else
 					Global.errLog(Tags.GAME,
 							"Cannot place two item/traps on a single location. Ignoring new one");
@@ -422,22 +422,22 @@ public interface IMapCell extends com.hgames.rhogue.grid.IMapCell, Serializable 
 		}
 
 		@Override
-		public void addWalker(IAnimate walker) {
-			add(walker, null, null);
+		public void addWalker(IAnimate walkerToAdd) {
+			add(walkerToAdd, null, null);
 		}
 
 		/**
-		 * @param walker
+		 * @param delWalker
 		 *            Whether to remove {@link #getWalker()}.
-		 * @param onFloor
+		 * @param delOnFloor
 		 *            Whether to remove {@link #getOnFloor()}.
 		 * @param belowFloor
 		 *            Whether to remove {@link #getBuried()}.
 		 */
-		public void remove(boolean walker, boolean onFloor, boolean belowFloor) {
-			if (walker)
+		public void remove(boolean delWalker, boolean delOnFloor, boolean belowFloor) {
+			if (delWalker)
 				this.walker = null;
-			if (onFloor)
+			if (delOnFloor)
 				this.onFloor = null;
 			if (belowFloor)
 				this.buried = null;

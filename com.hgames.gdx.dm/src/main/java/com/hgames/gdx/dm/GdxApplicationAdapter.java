@@ -190,11 +190,10 @@ public final class GdxApplicationAdapter extends ApplicationAdapter {
 						/* It's not fullscreen now, let's change that */
 						final DisplayMode dm = Gdx.graphics.getDisplayMode();
 						final boolean set = Gdx.graphics.setFullscreenMode(dm);
-						Global.infoLog(SquidTags.SCREEN,
-								set ? ("Changed display mode to fullscreen: " + dm.width + "x" + dm.height
+						Global.infoLog(SquidTags.SCREEN, set
+								? ("Changed display mode to fullscreen: " + dm.width + "x" + dm.height
 										+ " to honor preferences")
-										: ("Could not switch to fullscreen (" + dm.width + "x" + dm.height
-												+ ")"));
+								: ("Could not switch to fullscreen (" + dm.width + "x" + dm.height + ")"));
 					}
 				} else {
 					/*
@@ -271,13 +270,13 @@ public final class GdxApplicationAdapter extends ApplicationAdapter {
 	}
 
 	/**
-	 * @param desiredCellSize
+	 * @param desiredCellSize_
 	 *            The cell size to use, or {@code -1} to let this algorithm
 	 *            choose.
 	 * @return The cell size to use, trying to honor {@code desiredCellSize}.
 	 */
-	private int chooseCellSize(int desiredCellSize, int screenWidth, int screenHeight) {
-		if (desiredCellSize < 0) {
+	private int chooseCellSize(int desiredCellSize_, int screenWidth, int screenHeight) {
+		if (desiredCellSize_ < 0) {
 			/* Let's choose on our own */
 			/* We would like 18 cells height, and 32 cells wide (16/9 ratio) */
 			final int hsize = screenWidth / 18;
@@ -293,7 +292,7 @@ public final class GdxApplicationAdapter extends ApplicationAdapter {
 
 			return chooseCellSize(mean, screenWidth, screenHeight);
 		} else {
-			final int sz = Utils.isEven(desiredCellSize) ? desiredCellSize : desiredCellSize - 1;
+			final int sz = Utils.isEven(desiredCellSize_) ? desiredCellSize_ : desiredCellSize_ - 1;
 			assert Utils.isEven(sz);
 			return ipb.adjustCellSize(sz);
 		}

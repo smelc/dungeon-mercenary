@@ -133,14 +133,14 @@ public abstract class ItemSolver<U, T extends Item> extends StuffSolver<U, T> {
 
 	/**
 	 * @param c
-	 * @param item
+	 * @param itemToDrop
 	 *            Can be null only if dry is true.
 	 * @param allowFalling
 	 * @return Where the item got placed. Or null.
 	 */
 	private Pair<Coord, PlacementResult> drop1(LightLevelPlacement placement, Coord c,
-			/* @Nullable */ Item item, boolean allowFalling) {
-		PlacementResult result = placement.placeItem(c, item, allowFalling, false);
+			/* @Nullable */ Item itemToDrop, boolean allowFalling) {
+		PlacementResult result = placement.placeItem(c, itemToDrop, allowFalling, false);
 		switch (result) {
 		case FALLEN:
 			if (allowFalling)
@@ -149,7 +149,7 @@ public abstract class ItemSolver<U, T extends Item> extends StuffSolver<U, T> {
 		case NOT_PLACED:
 			for (Direction dir : Direction.OUTWARDS) {
 				final Coord d = c.translate(dir);
-				result = placement.placeItem(d, item, allowFalling, false);
+				result = placement.placeItem(d, itemToDrop, allowFalling, false);
 				switch (result) {
 				case FALLEN:
 					if (allowFalling)

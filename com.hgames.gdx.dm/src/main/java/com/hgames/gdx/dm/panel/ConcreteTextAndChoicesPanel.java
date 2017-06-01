@@ -32,14 +32,14 @@ public abstract class ConcreteTextAndChoicesPanel extends HTextAndChoicesPanel<C
 		this.buttonsHelper.focusColor = hcc.getFocusColor();
 		this.buttonsHelper.focusIndex = getDefaultFocusIndex();
 
-		ConcreteTextPanel.installScrollPaneStyle(game.gameScreen.getAssetManager(), scrollPane, szm.cellPixelsWidth,
-				szm.cellPixelsHeight);
+		ConcreteTextPanel.installScrollPaneStyle(game.gameScreen.getAssetManager(), scrollPane,
+				szm.cellPixelsWidth, szm.cellPixelsHeight);
 	}
 
-	public void init(SizeManager szm, boolean stretchVertically, List<? extends IColoredString<Color>> text,
-			List<? extends IColoredString<Color>> buttons) {
+	public void init(SizeManager szm, boolean stretchVertically,
+			List<? extends IColoredString<Color>> textToPut, List<? extends IColoredString<Color>> buttons) {
 		super.init(ConcreteTextPanel.desiredWidth(szm), ConcreteTextPanel.desiredMaxHeight(szm),
-				stretchVertically, text, buttons);
+				stretchVertically, textToPut, buttons);
 	}
 
 	@Override
@@ -48,8 +48,8 @@ public abstract class ConcreteTextAndChoicesPanel extends HTextAndChoicesPanel<C
 	 * instead.
 	 */
 	public final void init(float width, float maxHeight, boolean stretchVertically,
-			List<? extends IColoredString<Color>> text, List<? extends IColoredString<Color>> buttons) {
-		super.init(width, maxHeight, stretchVertically, text, buttons);
+			List<? extends IColoredString<Color>> textToPut, List<? extends IColoredString<Color>> buttons) {
+		super.init(width, maxHeight, stretchVertically, textToPut, buttons);
 	}
 
 	protected abstract int getDefaultFocusIndex();

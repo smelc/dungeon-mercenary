@@ -41,13 +41,13 @@ public class Hunting {
 	private static final DoublePriorityCell<Coord> PCELL = DoublePriorityCell.createEmpty();
 	private static final DoublePriorityCell<IAnimate> DPCELL = DoublePriorityCell.createEmpty();
 
-	public static <T> void startHunting(AIForAll<T> mte, Level<?> level, AI mas, IAnimate target) {
+	public static <T> void startHunting(AIForAll<T> mte, AI mas, IAnimate target) {
 		mas.setHunting(target, true);
 		tryHunting(mte, mas);
 	}
 
 	static <T> void tryHunting(AIForAll<T> mte, AI mas) {
-		final boolean increaseFrustration = huntTarget(mte, mas, false);
+		final boolean increaseFrustration = huntTarget(mte, mas);
 		if (increaseFrustration) {
 			mas.incFrustation(false);
 			if (mas.tooMuchFrustrated(false))
@@ -77,7 +77,7 @@ public class Hunting {
 	}
 
 	/** @return Whether frustration must be increased. */
-	static <T> boolean huntTarget(AIForAll<T> mte, AI mas, boolean changeStateIfFailing) {
+	static <T> boolean huntTarget(AIForAll<T> mte, AI mas) {
 		final IAnimate monster = mte.getAnimate();
 		final Level<?> level = monster.getLevel();
 		if (level == null) {
@@ -226,8 +226,8 @@ public class Hunting {
 		return mte.goToOrHit(path.get(0), true);
 	}
 
-	public static <T> /* @Nullable */IAnimate chooseFreshHuntingTarget(AIForAll<T> mte, Level<?> level) {
-		final IAnimate chosen = chooseFreshHuntingTarget0(mte, level);
+	public static <T> /* @Nullable */IAnimate chooseFreshHuntingTarget(AIForAll<T> mte) {
+		final IAnimate chosen = chooseFreshHuntingTarget0(mte);
 		if (chosen == null)
 			return null;
 		else {
@@ -293,7 +293,7 @@ public class Hunting {
 			return false;
 	}
 
-	private static <T> /* @Nullable */IAnimate chooseFreshHuntingTarget0(AIForAll<T> mte, Level<?> level) {
+	private static <T> /* @Nullable */IAnimate chooseFreshHuntingTarget0(AIForAll<T> mte) {
 		final IAnimate monster = mte.getAnimate();
 		if (monster.getTeam() != Team.MONSTERS) {
 			Global.errLog(Tags.AI, "This AI code should only apply to monsters. Found: " + monster.getTeam());

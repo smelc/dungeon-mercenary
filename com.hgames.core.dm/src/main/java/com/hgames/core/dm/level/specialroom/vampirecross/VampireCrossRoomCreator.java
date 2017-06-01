@@ -16,7 +16,6 @@ import com.hgames.core.dm.level.specialroom.SpecialRoomKind;
 import com.hgames.core.dm.level.specialroom.SpecialRoomZoneRequest;
 import com.hgames.core.dm.monster.MKind;
 import com.hgames.core.dm.monster.Monsters.MonstersFactory;
-import com.hgames.core.dm.pool.HPool;
 import com.hgames.rhogue.grid.DoerInACircle;
 
 import squidpony.squidgrid.Direction;
@@ -62,10 +61,9 @@ public class VampireCrossRoomCreator extends AbstractSpecialRoomCreator {
 
 	@Override
 	protected /* @Nullable */ SpecialRoomCreatorResult create(SpecialRoomCreatorInput input, Zone candidate) {
-		final HPool pool = input.getPool();
 		final Level<?> level = input.getLevel();
 		final Coord center = candidate.getCenter();
-		final Zone cross = getCross(pool, level, input.getPathBetweenStairs(), candidate, center);
+		final Zone cross = getCross(level, input.getPathBetweenStairs(), candidate, center);
 		if (cross == null)
 			return null;
 		putCorpses(input.getStableRNG(), input.getPlacement(), input.getMonstersFactory(), center);
@@ -93,8 +91,8 @@ public class VampireCrossRoomCreator extends AbstractSpecialRoomCreator {
 		doer.doInACircle(center.x, center.y, 3);
 	}
 
-	private /* @Nullable */ Zone getCross(HPool pool, Level<?> level, Collection<Coord> pathBetweenStairs,
-			Zone candidate, Coord center) {
+	private /* @Nullable */ Zone getCross(Level<?> level, Collection<Coord> pathBetweenStairs, Zone candidate,
+			Coord center) {
 		final List<Coord> result = getCrossAt(center, false);
 		final int rsz = result.size();
 		nextc: for (int i = 0; i < rsz; i++) {

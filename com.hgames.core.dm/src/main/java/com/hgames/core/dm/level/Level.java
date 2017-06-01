@@ -310,7 +310,7 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 		}
 
 		if (lg.placeStartingRack(depth))
-			placement.placeStartingRack(lg, stable, iig);
+			placement.placeStartingRack(iig);
 
 		placement.placeForges(lg);
 
@@ -396,8 +396,8 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 		final ILevelColors<T> colors = colorCenter.getLevelColors();
 
 		final IMapCell[][] map = grid.map;
-		final int width = map.length;
-		final int height = width == 0 ? 0 : map[0].length;
+		assert width == map.length;
+		assert height == (width == 0 ? 0 : map[0].length);
 
 		final List<T> wallsBGColors = colors.getWalls(Layer.BG);
 		final List<T> emptyBGColors = colors.getFloorBG();
@@ -1025,8 +1025,8 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 		/* We do not use #backgroundColors. It is too dark */
 		final IColor iemptyBG = colorCenter.toIColor(lcs.getFloorBG().get(0));
 
-		final int width = layers.getNumberOfHorizontalVisibleCells();
-		final int height = layers.getNumberOfVerticalVisibleCells();
+		final int lwidth = layers.getNumberOfHorizontalVisibleCells();
+		final int lheight = layers.getNumberOfVerticalVisibleCells();
 
 		final int playerX = player.getX();
 		final int playerY = player.getY();
@@ -1044,8 +1044,8 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 		final int nbAAPC = altarAffectedPerlinCells.size();
 		final int altarBGWeight = 20;
 
-		for (int x = 0; x < width; x++) {
-			for (int y = 0; y < height; y++) {
+		for (int x = 0; x < lwidth; x++) {
+			for (int y = 0; y < lheight; y++) {
 				final int mapx = x + leftX;
 				assert mapx < this.width;
 				final int mapy = y + topY;
@@ -1603,8 +1603,8 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 	 */
 	protected Grid createNewMonsterLessGrid(ILevelBuildingInstructions instructions, HPool pool, RNG rng,
 			RNG detail, IGridConfiguration config, RawMap gmap, double torchDistribution) {
-		final int width = rawMap.length;
-		final int height = width == 0 ? 0 : rawMap[0].length;
+		assert width == rawMap.length;
+		assert height == (width == 0 ? 0 : rawMap[0].length);
 
 		final IMapCell[][] result = new IMapCell[width][height];
 		final int szwc = colorCenter.getLevelColors().getWalls(Layer.FG).size();
@@ -1860,8 +1860,8 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 			return false;
 
 		final IMapCell[][] map = grid.map;
-		final int width = map.length;
-		final int height = width == 0 ? 0 : map[0].length;
+		assert width == map.length;
+		assert height == (width == 0 ? 0 : map[0].length);
 
 		if (width <= c.x || height <= c.y)
 			return false;

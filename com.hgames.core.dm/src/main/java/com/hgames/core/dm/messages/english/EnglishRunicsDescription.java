@@ -86,7 +86,7 @@ public class EnglishRunicsDescription {
 						}
 						buf.clear();
 						if (rk == RunicKind.VANILLA) {
-							describeVanillaBoostOnItemThatHasIt(inventory, buf, eligible, singleParagraph);
+							describeVanillaBoostOnItemThatHasIt(inventory, buf, eligible);
 							buf.append('.', null);
 							result.addText(buf);
 						} else {
@@ -191,7 +191,7 @@ public class EnglishRunicsDescription {
 	}
 
 	private void describeVanillaBoostOnItemThatHasIt(Inventory inventory, IColoredString<IColor> buf,
-			ItemWithRunics iwr, boolean singleParagraph) {
+			ItemWithRunics iwr) {
 		buf.append("If you put this boost runic on your ", RunicKind.VANILLA.getColor());
 		buf.append(encloser.messages.en_presentItemUsingType(iwr), encloser.getNextDifferentColor());
 		if (inventory.isEquipped(iwr))

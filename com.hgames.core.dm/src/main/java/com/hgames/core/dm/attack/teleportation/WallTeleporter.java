@@ -90,7 +90,6 @@ public class WallTeleporter extends ThingTeleporter<IMapCell.Wall> {
 
 	@Override
 	protected boolean solve(IMapCell __, IMapCell.Wall src, Coord srcCoord, Coord destCoord, IMapCell dest) {
-		final LightLevelPlacement placement = new LightLevelPlacement(game, level);
 		switch (src.getWallKind()) {
 		case ALTAR: {
 			final Altar a = (Altar) src;
@@ -169,8 +168,7 @@ public class WallTeleporter extends ThingTeleporter<IMapCell.Wall> {
 				}
 				mandatoryPath = Utils.toHashSet(path);
 			}
-			final boolean placed = placement.placeVanillaWall(mandatoryPath, game.getDetailRNG(), destCoord.x,
-					destCoord.y, false);
+			final boolean placed = placement.placeVanillaWall(mandatoryPath, destCoord.x, destCoord.y, false);
 			if (placed)
 				destroyWall(srcCoord);
 			return placed;

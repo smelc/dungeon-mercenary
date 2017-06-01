@@ -100,32 +100,32 @@ public final class StepEffect implements Serializable, IEventHandler {
 			final IMessages msgs = game.getGlobal().messages;
 			final int i = lop.i;
 
-			final int level;
+			final int grassLevel;
 			final boolean high = lop.kind == Kind.GRASS;
 			if (high) {
 				/* 'i' goes from 0 to 4 */
 				if (0 <= i && i < 4)
-					level = i;
+					grassLevel = i;
 				else if (i == 4)
-					level = i - 1;
+					grassLevel = i - 1;
 				else
-					level = -1;
+					grassLevel = -1;
 			} else {
 				if (i == 0)
-					level = 0;
+					grassLevel = 0;
 				else if (1 <= i && i <= 3)
-					level = 1;
+					grassLevel = 1;
 				else if (4 <= i && i <= 6)
-					level = 2;
+					grassLevel = 2;
 				else if (7 <= i && i <= 9)
-					level = 3;
+					grassLevel = 3;
 				else
-					level = -1;
+					grassLevel = -1;
 			}
-			if (0 == level)
+			if (0 == grassLevel)
 				game.getMessageService().write(msgs.youStepOnGrass(high));
-			else if (0 < level)
-				game.getMessageService().write(msgs.someoneSteppedOnGrass(high, level - 1));
+			else if (0 < grassLevel)
+				game.getMessageService().write(msgs.someoneSteppedOnGrass(high, grassLevel - 1));
 			return;
 		}
 		case GRAVAS: {
@@ -289,7 +289,7 @@ public final class StepEffect implements Serializable, IEventHandler {
 	}
 
 	@Override
-	public void pickup(Game<?> game, Level<?> level, IAnimate animate, Item pickedUp, Coord where) {
+	public void pickup(Game<?> game, Level<?> pickupLevel, IAnimate animate, Item pickedUp, Coord where) {
 		/* Nothing done */
 	}
 

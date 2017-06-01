@@ -281,7 +281,7 @@ public abstract class AIForAll<T> extends SkeletalAI<IAnimate> {
 	}
 
 	List<Coord> findAttackPath(Level<?> level, Coord target, int preferredRange,
-			/* @Nullable */ Integer length) {
+			/* @Nullable */ @SuppressWarnings("unused") Integer length) {
 		final DijkstraMap dMap = getDijkstraMap(animate, level);
 		final Team team = animate.getTeam();
 		assert target != null;

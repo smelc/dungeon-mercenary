@@ -102,7 +102,7 @@ public class Monsters {
 			case GOBLIN:
 				return newGoblin(team, false, mas);
 			case GOBLIN_ASSASSIN:
-				return newGoblinAssassin(team, false, mas);
+				return newGoblinAssassin(team, mas);
 			case GOBLIN_KING:
 				return newGoblinKingOrQueen(team, true, mas);
 			case GOBLIN_LEADER:
@@ -110,7 +110,7 @@ public class Monsters {
 			case GOBLIN_NECROMANCER:
 				return newGoblinNecromancer(team, mas);
 			case GOBLIN_NINJA:
-				return newGoblinNinja(team, false, mas);
+				return newGoblinNinja(team, mas);
 			case GOBLIN_QUEEN:
 				return newGoblinKingOrQueen(team, false, mas);
 			case MUD_GOLEM:
@@ -218,9 +218,10 @@ public class Monsters {
 		}
 
 		/** @return A goblin assassin at (0, 0). */
-		private IAnimate newGoblinAssassin(Team team, boolean leader, AI mas) {
+		private IAnimate newGoblinAssassin(Team team, AI mas) {
 			final MKind mk = MKind.GOBLIN_ASSASSIN;
-			return build(IRace.GOBLIN, team, mk, GOBLIN_HEALTH, mas, null, Inventories.GOBLIN_ASSASSIN_INVENTORY);
+			return build(IRace.GOBLIN, team, mk, GOBLIN_HEALTH, mas, null,
+					Inventories.GOBLIN_ASSASSIN_INVENTORY);
 		}
 
 		private IAnimate newGoblinKingOrQueen(Team team, boolean kingOrQueen, AI mas) {
@@ -230,7 +231,7 @@ public class Monsters {
 		}
 
 		/** @return A goblin at (0, 0). */
-		private IAnimate newGoblinNinja(Team team, boolean leader, AI mas) {
+		private IAnimate newGoblinNinja(Team team, AI mas) {
 			return build(IRace.GOBLIN, team, MKind.GOBLIN_NINJA, GOBLIN_HEALTH, mas, null,
 					Inventories.GOBLIN_INVENTORY);
 		}

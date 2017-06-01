@@ -304,9 +304,9 @@ public class AI implements Serializable {
 			buf.append(" " + guarded.x + "," + guarded.y);
 			break;
 		case HUNTING:
-			final IAnimate hunted = getHunted();
-			if (hunted != null) {
-				final Coord coord = hunted.toCoord();
+			final IAnimate h = getHunted();
+			if (h != null) {
+				final Coord coord = h.toCoord();
 				buf.append(" " + coord.x + "," + coord.y);
 			}
 			break;

@@ -156,12 +156,12 @@ public class DMMapGenerator implements MapGenerator {
 			if (arch)
 				stairUp = generateStartingArch(result);
 			else
-				stairUp = generateStair(result, stable, validWallsForStairs, false);
+				stairUp = generateStair(result, validWallsForStairs, false);
 			assert stairUp != null;
 			if (Global.DEBUG)
 				Global.infoLog(SquidTags.GENERATION,
 						"Generated " + (arch ? "arch" : "upward stair") + " at " + stairUp);
-			stairDown = generateStair(result, stable, validWallsForStairs, true);
+			stairDown = generateStair(result, validWallsForStairs, true);
 			assert stairDown != null;
 			if (stairDown.equals(stairUp))
 				throw new UnbuildableLevel("Placed stair down and stair up at the same position: " + stairDown
@@ -945,7 +945,7 @@ public class DMMapGenerator implements MapGenerator {
 		}
 	}
 
-	public int getRoundRoomCarvers(int depth) {
+	public int getRoundRoomCarvers(@SuppressWarnings("unused") int depth) {
 		return 0;
 	}
 
@@ -1017,7 +1017,7 @@ public class DMMapGenerator implements MapGenerator {
 				"Can't place starting arch. Either the dunjeon generator is weird or the map is too small.");
 	}
 
-	private Coord generateStair(char[][] map, RNG stable, List<Coord> wallsNextToWalkable, boolean downOrUp)
+	private Coord generateStair(char[][] map, List<Coord> wallsNextToWalkable, boolean downOrUp)
 			throws UnbuildableLevel {
 		for (Coord wall : stable.getRandomStartIterable(wallsNextToWalkable))
 			return wall;

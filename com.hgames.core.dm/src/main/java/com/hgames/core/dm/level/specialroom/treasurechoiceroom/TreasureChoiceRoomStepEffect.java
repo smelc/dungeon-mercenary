@@ -74,7 +74,7 @@ final class TreasureChoiceRoomStepEffect implements IEventHandler {
 	}
 
 	@Override
-	public void pickup(final Game<?> game, final Level<?> level, IAnimate animate, Item pickedUp,
+	public void pickup(final Game<?> game, final Level<?> pickupLevel, IAnimate animate, Item pickedUp,
 			Coord where) {
 		if (toRemove) {
 			assert false;
@@ -91,13 +91,14 @@ final class TreasureChoiceRoomStepEffect implements IEventHandler {
 			if (whereAnItemIs.equals(where))
 				continue;
 			howMany++;
-			if (level.visibleByPlayersFOV(whereAnItemIs))
+			if (pickupLevel.visibleByPlayersFOV(whereAnItemIs))
 				howManyVisible++;
-			final IAnimation.Tint tint = new IAnimation.Tint(level, -1, whereAnItemIs, Colors.WHITE, true);
+			final IAnimation.Tint tint = new IAnimation.Tint(pickupLevel, -1, whereAnItemIs, Colors.WHITE,
+					true);
 			tint.setPost(new MustRunnable() {
 				@Override
 				protected void run0() {
-					final IMapCell mc = level.getMapCellAt(whereAnItemIs.x, whereAnItemIs.y);
+					final IMapCell mc = pickupLevel.getMapCellAt(whereAnItemIs.x, whereAnItemIs.y);
 					switch (mc.getMapCellKind()) {
 					case CHASM:
 					case WALL:
@@ -116,7 +117,7 @@ final class TreasureChoiceRoomStepEffect implements IEventHandler {
 		}
 		if (0 < howMany) {
 			assert !subs.isEmpty();
-			final IAnimation sequence = IAnimation.Sequence.create(level, subs);
+			final IAnimation sequence = IAnimation.Sequence.create(pickupLevel, subs);
 			// (ALWAYS_ANIM_PUT)
 			ap.enqueueAnimation(sequence);
 		}

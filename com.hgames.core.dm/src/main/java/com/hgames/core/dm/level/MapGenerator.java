@@ -12,7 +12,6 @@ import com.hgames.core.dm.Global;
 import com.hgames.core.dm.Utils;
 import com.hgames.core.dm.game.Game.UnbuildableLevel;
 import com.hgames.core.dm.grid.Grids;
-import com.hgames.core.dm.grid.IGridConfiguration;
 import com.hgames.core.dm.grid.IGridConfiguration.RawMapSymbol;
 import com.hgames.rhogue.generation.corridor.CorridorComputer;
 import com.hgames.rhogue.generation.corridor.Corridors;
@@ -161,7 +160,7 @@ public interface MapGenerator {
 			return chasms == null ? Collections.<Zone> emptyList() : chasms;
 		}
 
-		public List<Coord[]> getGrasses(IGridConfiguration config) {
+		public List<Coord[]> getGrasses() {
 			if (grasses == null) {
 				/* Need to compute it */
 				final ArrayList<short[]> islands = CoordPacker

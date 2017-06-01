@@ -31,7 +31,7 @@ public final class Wandering {
 		startWander(mte, level, target);
 	}
 
-	static <T> void startWander(AIForAll<?> mte, Level<?> level, /* @Nullable */Coord target) {
+	static void startWander(AIForAll<?> mte, Level<?> level, /* @Nullable */Coord target) {
 		if (target == null)
 			return;
 		final IAnimate monster = mte.getAnimate();

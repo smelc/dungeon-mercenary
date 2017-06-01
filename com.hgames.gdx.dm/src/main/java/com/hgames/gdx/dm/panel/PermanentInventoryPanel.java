@@ -153,13 +153,13 @@ public class PermanentInventoryPanel extends Actor {
 		addListener(new ClickListener() {
 			@Override
 			public void clicked(InputEvent event, float x, float y) {
-				final SizeManager szm = PermanentInventoryPanel.this.game.getSizeManager();
-				final int column = MathUtils.floor(x / szm.cellPixelsWidth);
+				final SizeManager curSzm = PermanentInventoryPanel.this.game.getSizeManager();
+				final int column = MathUtils.floor(x / curSzm.cellPixelsWidth);
 				if (columns.size() <= column) {
 					Global.log(Tags.INVENTORY, "Seeing a too large column index: " + column, true);
 					return;
 				}
-				int itemIndex = (cellsHeight - (MathUtils.floor(y / szm.cellPixelsHeight))) - 1;
+				int itemIndex = (cellsHeight - (MathUtils.floor(y / curSzm.cellPixelsHeight))) - 1;
 				if (itemIndex < 0) {
 					if (Global.DEBUG)
 						Global.log(Tags.INVENTORY, "Seeing a negative item index: " + itemIndex, true);
@@ -251,7 +251,8 @@ public class PermanentInventoryPanel extends Actor {
 	 * @param batch
 	 *            Can be null if {@code dry} holds.
 	 */
-	private void draw(/* @Nullable */ Batch batch, float parentAlpha, boolean dry) {
+	private void draw(/* @Nullable */ Batch batch, @SuppressWarnings("unused") float parentAlpha,
+			boolean dry) {
 		if (cellsWidth == 0)
 			return;
 

@@ -1303,7 +1303,7 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 			String verb) {
 		if (ContactAttackSolver.ARMOR_DECREASES_HIT_PROBABILITY || aos.getItemKind() == ItemKind.SHIELD)
 			describeArmorOrShieldHitProbaFromDefenseBoost(prefix, buf, aos.getTotalDefense(),
-					nextDefense(aos), aos, verb);
+					nextDefense(aos), verb);
 		else {
 			assert aos.getItemKind() == ItemKind.ARMOR
 					&& !ContactAttackSolver.ARMOR_DECREASES_HIT_PROBABILITY;
@@ -1322,11 +1322,11 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 			ArmorOrShield aos, boolean thisOrIt) {
 		final String prefix = "Boosting "
 				+ (thisOrIt ? ("this " + (aos.getItemKind() == ItemKind.ARMOR ? "armor" : "shield")) : "it");
-		describeArmorOrShieldHitProbaFromDefenseBoost(prefix, buf, totalDefense, next, aos, "would");
+		describeArmorOrShieldHitProbaFromDefenseBoost(prefix, buf, totalDefense, next, "would");
 	}
 
 	private void describeArmorOrShieldHitProbaFromDefenseBoost(String prefix, IColoredString<IColor> buf,
-			int totalDefense, int next, ArmorOrShield aos, String verb) {
+			int totalDefense, int next, String verb) {
 		if (totalDefense < next) {
 			buf.append(prefix + " " + verb + " reduce ", null);
 			buf.append("hit probability by ", null);

@@ -36,9 +36,9 @@ public class DisjunctiveParser implements Parser {
 	@Override
 	public Sum<Command, String> parseSuffix(String full, String text) {
 		for (Parser operand : operands) {
-			final String prefix = operand.getDiscriminatingPrefix() + " ";
-			if (text.startsWith(prefix))
-				return operand.parseSuffix(text, text.substring(prefix.length()));
+			final String discrPrefix = operand.getDiscriminatingPrefix() + " ";
+			if (text.startsWith(discrPrefix))
+				return operand.parseSuffix(text, text.substring(discrPrefix.length()));
 		}
 		final List<String> prefixes = new ArrayList<String>();
 		for (Parser operand : operands)

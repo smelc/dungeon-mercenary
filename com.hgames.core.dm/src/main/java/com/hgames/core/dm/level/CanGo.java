@@ -82,10 +82,10 @@ class CanGo {
 		final boolean dash = 1 < distance;
 		try {
 			clear();
-			canGo(game, animate, dir, pullOrPush, distance, false, dry);
+			canGo(animate, dir, pullOrPush, distance, false);
 			if (mblocker == null) {
 				assert blocker == null;
-				return noBlocker(game, animate, dir, pullOrPush, dash);
+				return noBlocker(animate, dir, pullOrPush, dash);
 			} else if (dash) {
 				/* There's a blocker */
 				/* Is the blocker a chasm ? If yes maybe one can dash above ? */
@@ -98,9 +98,9 @@ class CanGo {
 				case CHASM:
 					while (1 < distance) {
 						clear();
-						canGo(game, animate, dir, pullOrPush, distance, true, dry);
+						canGo(animate, dir, pullOrPush, distance, true);
 						if (blocker == null)
-							return noBlocker(game, animate, dir, pullOrPush, dash);
+							return noBlocker(animate, dir, pullOrPush, dash);
 						distance--;
 					}
 					break;
@@ -118,7 +118,7 @@ class CanGo {
 				dest = save_dest;
 			}
 
-			return blocker(game, animate, dir, dash);
+			return blocker(game, animate, dash);
 		} finally {
 			if (dash && !dest.equals(src) && !dest.isAdjacent(src)) {
 				final Coord last = dest.translate(dir.opposite());
@@ -130,8 +130,8 @@ class CanGo {
 		}
 	}
 
-	private void canGo(Game<?> game, IAnimate e, Direction d, boolean pullOrPush, int distance,
-			boolean ignoreChasmBlockersExceptTheDestination, boolean dry) {
+	private void canGo(IAnimate e, Direction d, boolean pullOrPush, int distance,
+			boolean ignoreChasmBlockersExceptTheDestination) {
 		final Coord src = e.toCoord();
 		int done = 0;
 		dest = src;
@@ -189,10 +189,9 @@ class CanGo {
 	 * @param pullOrPush
 	 *            Whether a pull or push has been requested.
 	 */
-	private IMoveResolution noBlocker(Game<?> game, IAnimate e, Direction dir, boolean pullOrPush,
-			boolean dash) {
+	private IMoveResolution noBlocker(IAnimate e, Direction dir, boolean pullOrPush, boolean dash) {
 		ItemOrTrap picked = null;
-		final IMapCell mc = level.grid.map[dest.x][dest.y];
+		final IMapCell mc = level.getMapCellAt(dest);
 		switch (mc.getMapCellKind()) {
 		case CHASM:
 			/* No item there */
@@ -205,15 +204,14 @@ class CanGo {
 			break;
 		}
 
-		final List<Coord> barrels = pullOrPush ? LevelUtils.pullOrPush(game.getGlobal().pool, level, e, dir)
-				: null;
+		final List<Coord> barrels = pullOrPush ? LevelUtils.pullOrPush(level, e, dir) : null;
 		if (pullOrPush && barrels == null)
 			return new CannotMoveBarrelMoveResolution(pullOrPush);
 		else
 			return new CanGoMoveResolution(picked, dest, dash, barrels);
 	}
 
-	private IMoveResolution blocker(Game<?> game, IAnimate animate, Direction dir, boolean dash) {
+	private IMoveResolution blocker(Game<?> game, IAnimate animate, boolean dash) {
 		final boolean player = animate.isPlayer();
 
 		/* Code must be coherent with 'isMoveBlocking' */

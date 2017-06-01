@@ -34,17 +34,17 @@ public final class DragonBreathSolver<T> extends BinaryAttackSolverSkeleton<T> {
 			delegateToFirebolt(Colors.WHITE);
 			return;
 		} else {
-			final int level = spell.getEffectiveLevel();
+			final int spellLevel = spell.getEffectiveLevel();
 			switch (color) {
 			case GREEN:
-				final boolean affected = ContactAttackSolver.handlePoison(level, global.detailRNG, attacked,
-						/* hit proba */ 100);
+				final boolean affected = ContactAttackSolver.handlePoison(spellLevel, global.detailRNG,
+						attacked, /* hit proba */ 100);
 				if (affected && isAttackedVisible())
 					addInfo(game.getMessages().hitByDragonBreath(attacked, attacker, color));
 				return;
 			case BLUE:
 				final IAttackSolver lsolver = new LightningSolver<T>(game, attacked.getLevel(), attacker,
-						level, attacked, LightningTrigger.DRAGON_BREATH);
+						spellLevel, attacked, LightningTrigger.DRAGON_BREATH);
 				lsolver.solve();
 				lsolver.pourInto(this);
 				return;

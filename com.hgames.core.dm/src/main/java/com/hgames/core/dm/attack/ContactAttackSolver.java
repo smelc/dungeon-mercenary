@@ -205,7 +205,7 @@ public class ContactAttackSolver<T> extends BinaryAttackSolverSkeleton<T> {
 		if (autoHits)
 			hits = true;
 		else {
-			final float accuracy = getAccuracy(attacker, dealer, first, attacked) + getEvasionMalus(attacked);
+			final float accuracy = getAccuracy(attacker, dealer, first) + getEvasionMalus(attacked);
 			final float fstParrydMod = getHitModifier(getParryBonus(attacked, true));
 			final float sndParrydMod = getHitModifier(getParryBonus(attacked, false));
 			final float shielddMod = getHitModifier(getShieldDefense(attacked));
@@ -283,8 +283,8 @@ public class ContactAttackSolver<T> extends BinaryAttackSolverSkeleton<T> {
 			/* No need to tell the kill message, quietus did it */
 			return;
 
-		final Level<?> level = attacked.getLevel();
-		assert level != null;
+		final Level<?> attackedLevel = attacked.getLevel();
+		assert attackedLevel != null;
 
 		final IMessages msgs = game.getMessages();
 
@@ -347,7 +347,7 @@ public class ContactAttackSolver<T> extends BinaryAttackSolverSkeleton<T> {
 
 		handleVampirism(Item.Util.getLevel(w, RunicKind.VAMPIRISM), detail, trigger, damageDealt, w);
 
-		handleLightning(Item.Util.getLevel(w, RunicKind.LIGHTNING), detail, trigger);
+		handleLightning(Item.Util.getLevel(w, RunicKind.LIGHTNING), trigger);
 
 		/*
 		 * Paralysis gets resolved after its multiplying modifier. Yep,
@@ -361,7 +361,7 @@ public class ContactAttackSolver<T> extends BinaryAttackSolverSkeleton<T> {
 		 * Because force is resolved after paralysis, it can send flying a
 		 * paralyzed monster. Kickass!
 		 */
-		handleForce(Item.Util.getLevel(w, RunicKind.FORCE), detail, trigger, w);
+		handleForce(Item.Util.getLevel(w, RunicKind.FORCE), trigger, w);
 	}
 
 	/**
@@ -390,10 +390,10 @@ public class ContactAttackSolver<T> extends BinaryAttackSolverSkeleton<T> {
 				handleQuietus(Item.Util.getLevel(blocker, RunicKind.QUIETUS), detail, trigger);
 				continue;
 			case FORCE:
-				handleForce(Item.Util.getLevel(blocker, RunicKind.FORCE), detail, trigger, blocker);
+				handleForce(Item.Util.getLevel(blocker, RunicKind.FORCE), trigger, blocker);
 				continue;
 			case LIGHTNING:
-				handleLightning(Item.Util.getLevel(blocker, RunicKind.LIGHTNING), detail, trigger);
+				handleLightning(Item.Util.getLevel(blocker, RunicKind.LIGHTNING), trigger);
 				continue;
 			case DRAGON_SLAYING:
 			case ORC_N_GOBS_N_TROLLS_SLAYING:
@@ -439,7 +439,7 @@ public class ContactAttackSolver<T> extends BinaryAttackSolverSkeleton<T> {
 	 * @param first
 	 *            See {@link #hits(RNG, boolean)}.
 	 */
-	protected float getAccuracy(IAnimate hitter, /* @Nullable */Weapon weapon, boolean first, IAnimate hit) {
+	protected float getAccuracy(IAnimate hitter, /* @Nullable */Weapon weapon, boolean first) {
 		final int base = hitter.getRace().getAccuracy();
 
 		final int enchant;
@@ -449,7 +449,7 @@ public class ContactAttackSolver<T> extends BinaryAttackSolverSkeleton<T> {
 		else {
 			/* Handle vanilla runic and slaying runics */
 			final IRunic vanillaRunic = weapon.getRunicOfKind(IRunic.RunicKind.VANILLA);
-			final int positiveEnchant = getSlayingHitBonus(attacker, weapon, attacked)
+			final int positiveEnchant = getSlayingHitBonus(weapon, attacked)
 					+ (vanillaRunic == null ? 0 : vanillaRunic.getLevel());
 			/* Malus equivalent to -3 enchant for left hand with a weapon */
 			final int negativeEnchant = first ? 0 : 3;
@@ -600,7 +600,7 @@ public class ContactAttackSolver<T> extends BinaryAttackSolverSkeleton<T> {
 		return armor == null ? 0 : armor.getArmorKind().getEvasionMalus();
 	}
 
-	private int getSlayingHitBonus(IAnimate hitter, /* @Nullable */Weapon w, IAnimate hit) {
+	private int getSlayingHitBonus(/* @Nullable */Weapon w, IAnimate hit) {
 		if (w == null)
 			return 0;
 		final RunicKind weakness = hit.getRace().getWeakness();
@@ -619,17 +619,17 @@ public class ContactAttackSolver<T> extends BinaryAttackSolverSkeleton<T> {
 			return 0;
 
 		final IRunic r = w.getRunicOfKind(weakness);
-		final int level = r == null ? 0 : r.getLevel();
-		if (0 < level) {
+		final int runicLevel = r == null ? 0 : r.getLevel();
+		if (0 < runicLevel) {
 			if (isAttackerVisible())
 				addInfo(game.getMessages().yourFooGlowsAsYouHitTheBlah(dealer, w, weakness, hit), null);
-			return getSlayingDamageIncrease(w, level);
+			return getSlayingDamageIncrease(w, runicLevel);
 		} else
 			return 0;
 	}
 
-	private void handleQuietus(int level, RNG detail, Trigger trigger) {
-		if (level == 0)
+	private void handleQuietus(int quietusLevel, RNG detail, Trigger trigger) {
+		if (quietusLevel == 0)
 			/* No quietus */
 			return;
 
@@ -641,7 +641,7 @@ public class ContactAttackSolver<T> extends BinaryAttackSolverSkeleton<T> {
 
 		final IAnimate dealer = attack ? attacker : attacked;
 
-		final int probability = IRunic.Util.probability(RunicKind.QUIETUS, level);
+		final int probability = IRunic.Util.probability(RunicKind.QUIETUS, quietusLevel);
 		if (detail.nextInt(101) <= probability) {
 			/* Quietus triggers! */
 			if (isAttackedVisible()) {
@@ -651,21 +651,21 @@ public class ContactAttackSolver<T> extends BinaryAttackSolverSkeleton<T> {
 				/* The quietus message will suffice */
 				doNotTellKill.add(hit);
 
-				final Global global = game.getGlobal();
+				final IMessages msgs = game.getMessages();
 				final IColor color = IRunic.RunicKind.QUIETUS.getColor();
 
 				IColoredString<IColor> msg = null;
 				switch (trigger) {
 				case ARMOR:
-					msg = IColoredString.Impl.create(
-							global.messages.landsABlowOnAndDisappearsIntoTheVoid(hit, true, dealer), color);
+					msg = IColoredString.Impl
+							.create(msgs.landsABlowOnAndDisappearsIntoTheVoid(hit, true, dealer), color);
 					break;
 				case SHIELD:
-					msg = IColoredString.Impl.create(
-							global.messages.landsABlowOnAndDisappearsIntoTheVoid(hit, false, dealer), color);
+					msg = IColoredString.Impl
+							.create(msgs.landsABlowOnAndDisappearsIntoTheVoid(hit, false, dealer), color);
 					break;
 				case WEAPON:
-					msg = IColoredString.Impl.create(global.messages.disappearsIntoTheVoid(attacked), color);
+					msg = IColoredString.Impl.create(msgs.disappearsIntoTheVoid(attacked), color);
 					break;
 				}
 
@@ -684,7 +684,7 @@ public class ContactAttackSolver<T> extends BinaryAttackSolverSkeleton<T> {
 	 * @param item
 	 *            The item causing vampirism.
 	 */
-	void handleVampirism(final int level, RNG detail, Trigger trigger, int damageDealt, Item item) {
+	void handleVampirism(final int vampirismLevel, RNG detail, Trigger trigger, int damageDealt, Item item) {
 		if (damageDealt == 0)
 			return;
 
@@ -695,7 +695,7 @@ public class ContactAttackSolver<T> extends BinaryAttackSolverSkeleton<T> {
 
 		if (suckedAE.isDead())
 			return;
-		final int sucked = getSuckedDamages(level, damageDealt);
+		final int sucked = getSuckedDamages(vampirismLevel, damageDealt);
 		if (sucked == 0)
 			return;
 
@@ -712,7 +712,7 @@ public class ContactAttackSolver<T> extends BinaryAttackSolverSkeleton<T> {
 			return;
 		}
 
-		final int probability = IRunic.Util.probability(RunicKind.VAMPIRISM, level);
+		final int probability = IRunic.Util.probability(RunicKind.VAMPIRISM, vampirismLevel);
 		if (probability < detail.nextInt(101))
 			/* Doesn't trigger */
 			return;
@@ -728,25 +728,25 @@ public class ContactAttackSolver<T> extends BinaryAttackSolverSkeleton<T> {
 		/* Math.min here is just a precaution */
 		suckingAE.setHealth(Math.min(fh, h + effectivelySucked));
 
-		final IColor root = RunicKind.VAMPIRISM.getColor();
+		final IColor vcolor = RunicKind.VAMPIRISM.getColor();
 		if (visibleByPlayersFOV(suckingAE)) {
 			if (attack)
 				addInfo(msgs.feelHealthierAsFooWeaponSucksUpTheBlahLife(suckingAE, (Weapon) item, suckedAE),
-						root);
+						vcolor);
 			else
-				addInfo(msgs.feelHealthierAsFooDefenseBlocksABlow(suckingAE, item, suckedAE), root);
-			addAnimation(IAnimation.Sequence.createNineSparks(attacker.getLevel(), suckingAE.toCoord(), root,
-					detail, Math.max(0, 9 - level), false));
+				addInfo(msgs.feelHealthierAsFooDefenseBlocksABlow(suckingAE, item, suckedAE), vcolor);
+			addAnimation(IAnimation.Sequence.createNineSparks(attacker.getLevel(), suckingAE.toCoord(),
+					vcolor, detail, Math.max(0, 9 - vampirismLevel), false));
 		}
 	}
 
-	private void handleLightning(final int level, RNG detail, Trigger trigger) {
-		if (level <= 0)
+	private void handleLightning(final int lightningLevel, Trigger trigger) {
+		if (lightningLevel <= 0)
 			/* Nothing to do */
 			return;
 
-		final LightningSolver<T> lsolver = new LightningSolver<T>(game, getLevel(), attacker, level, attacked,
-				trigger.toLightningTrigger());
+		final LightningSolver<T> lsolver = new LightningSolver<T>(game, getLevel(), attacker, lightningLevel,
+				attacked, trigger.toLightningTrigger());
 		lsolver.solve();
 		lsolver.pourInto(this);
 	}
@@ -760,16 +760,16 @@ public class ContactAttackSolver<T> extends BinaryAttackSolverSkeleton<T> {
 	 * @param item
 	 *            The item causing force
 	 */
-	private void handleForce(int level, RNG detail, Trigger trigger, ItemWithRunics item) {
-		if (level == 0)
+	private void handleForce(int forceLevel, Trigger trigger, ItemWithRunics item) {
+		if (forceLevel == 0)
 			return;
 
 		@SuppressWarnings("unchecked")
 		final ForceSolver<T> fsolver = new ForceSolver<T>(game, (Level<T>) attacker.getLevel(), attacker,
 				item, attacked.toCoord()) {
 			@Override
-			protected int getProbability(int forceLevel) {
-				return IRunic.Util.probability(RunicKind.FORCE, forceLevel);
+			protected int getProbability(int forceLevel_) {
+				return IRunic.Util.probability(RunicKind.FORCE, forceLevel_);
 			}
 		};
 
@@ -777,8 +777,8 @@ public class ContactAttackSolver<T> extends BinaryAttackSolverSkeleton<T> {
 		fsolver.pourInto(this);
 	}
 
-	private void handleParalysis(int level, RNG detail, Trigger trigger) {
-		if (level <= 0)
+	private void handleParalysis(int paralysisLevel, RNG detail, Trigger trigger) {
+		if (paralysisLevel <= 0)
 			return;
 		final boolean attack = trigger.isAttack();
 		final IAnimate hit = attack ? attacked : attacker;
@@ -788,10 +788,10 @@ public class ContactAttackSolver<T> extends BinaryAttackSolverSkeleton<T> {
 		final IAnimate dealer = attack ? attacker : attacked;
 
 		final int roll = detail.nextInt(101);
-		if (roll <= IRunic.Util.probability(RunicKind.PARALYSIS, level)) {
+		if (roll <= IRunic.Util.probability(RunicKind.PARALYSIS, paralysisLevel)) {
 			/* Paralysis triggers! */
 			hit.getAttributes().addTemporaryEffect(EffectKind.PARALYSIS,
-					IRunic.Util.getParalysisDuration(level));
+					IRunic.Util.getParalysisDuration(paralysisLevel));
 			final IMessages msgs = game.getMessages();
 			if (visibleByPlayersFOV(hit)) {
 				if (attack)
@@ -818,9 +818,9 @@ public class ContactAttackSolver<T> extends BinaryAttackSolverSkeleton<T> {
 		}
 	}
 
-	private void handlePoison(int level, RNG detail, Trigger trigger) {
+	private void handlePoison(int poisonLevel, RNG detail, Trigger trigger) {
 		final IAnimate hit = trigger.isAttack() ? attacked : attacker;
-		final boolean affected = handlePoison(level, detail, hit, -1);
+		final boolean affected = handlePoison(poisonLevel, detail, hit, -1);
 		if (affected && visibleByPlayersFOV(hit))
 			addInfo(game.getMessages().theFooLooksSick(hit), null);
 	}
@@ -861,16 +861,16 @@ public class ContactAttackSolver<T> extends BinaryAttackSolverSkeleton<T> {
 		if (w == null || !w.getWeaponKind().isAxe())
 			return;
 
-		final Level<?> level = attacker.getLevel();
+		final Level<?> attackerLevel = attacker.getLevel();
 
-		final IMapCell[][] map = level.grid.map;
+		final IMapCell[][] map = attackerLevel.grid.map;
 		final Coord c = attacker.toCoord();
 
 		for (Direction d : Direction.OUTWARDS) {
 			assert d != Direction.NONE;
 			final Coord adjacent = c.translate(d);
-			if (!level.grid.isInGrid(adjacent)
-					|| (d.isDiagonal() && level.grid.isDiagonalMoveStaticallyPossible(c.x, c.y, d) != null))
+			if (!attackerLevel.grid.isInGrid(adjacent) || (d.isDiagonal()
+					&& attackerLevel.grid.isDiagonalMoveStaticallyPossible(c.x, c.y, d) != null))
 				continue;
 			final IMapCell sge = map[adjacent.x][adjacent.y];
 			switch (sge.getMapCellKind()) {

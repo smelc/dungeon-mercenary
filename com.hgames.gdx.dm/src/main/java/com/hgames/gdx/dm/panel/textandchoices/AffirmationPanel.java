@@ -30,13 +30,13 @@ public abstract class AffirmationPanel extends ConcreteTextAndChoicesPanel {
 		this.game = game;
 	}
 
-	public void init(boolean stretchVertically, List<? extends IColoredString<Color>> text) {
+	public void init(boolean stretchVertically, List<? extends IColoredString<Color>> textToPut) {
 		final ColoredStringList<Color> ok = ColoredStringList.create();
 
 		final IMessages messages = game.getGlobal().messages;
 		ok.addText(messages.ok());
 
-		super.init(game.getSizeManager(), stretchVertically, text, ok);
+		super.init(game.getSizeManager(), stretchVertically, textToPut, ok);
 	}
 
 	@Override

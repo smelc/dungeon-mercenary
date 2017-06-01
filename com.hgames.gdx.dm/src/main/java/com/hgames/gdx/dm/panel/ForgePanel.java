@@ -145,7 +145,7 @@ public final class ForgePanel extends StuffPanel {
 				}
 
 				@Override
-				protected int getDefaultFocusIndex(List<IColoredString<Color>> text) {
+				protected int getDefaultFocusIndex(List<IColoredString<Color>> __) {
 					return 1;
 				}
 

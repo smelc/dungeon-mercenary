@@ -315,7 +315,7 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 				: getTargetChooser().chooseTargetForOffensiveSpell(spell.getRadius());
 		if (targetCoord == null && !player)
 			return false;
-		final /* @Nullable */ IAnimate target = level.extras.getWalkerAt(targetCoord);
+		final /* @Nullable */ IAnimate spellTarget = level.extras.getWalkerAt(targetCoord);
 		final /* @Nullable */ RunicKind slayingKind = RunicKind.ofSpellKind(spell.getSpellKind());
 		final boolean firebolt = slayingKind == null;
 		final IColor offensiveColor = firebolt ? spell.toOffensiveColor() : slayingKind.getColor();
@@ -339,12 +339,12 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 
 		a.affector = new FireboltCellAffector(this);
 
-		if (target != null) {
+		if (spellTarget != null) {
 			a.setPost(new MustRunnable() {
 				@Override
 				protected void run0() {
 					final IAttackSolver solver = new FireboltOrSlayingAnimateHitSpellSolver<>(game, level,
-							attacker, spell, target, offensiveColor, firebolt);
+							attacker, spell, spellTarget, offensiveColor, firebolt);
 					solver.solve();
 					game.resolve(solver, true);
 				}
@@ -356,24 +356,24 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 
 	protected boolean solveHealth() {
 		final IColor icolor = PotionKind.HEALTH.getIColor();
-		final IAnimate target = genericSolveDefensiveSpell(icolor, null,
+		final IAnimate spellTarget = genericSolveDefensiveSpell(icolor, null,
 				attacker.getMonsterKind().getGroupKind(), true);
-		if (target == null)
+		if (spellTarget == null)
 			return attacker.isPlayer();
-		final int currentHealth = target.getHealth();
-		final int fullHealth = target.getFullHealth();
+		final int currentHealth = spellTarget.getHealth();
+		final int fullHealth = spellTarget.getFullHealth();
 		/*
 		 * Holds because 'genericSolveDefensiveSpell' takes care of selecting a
 		 * wounded target.
 		 */
 		assert currentHealth < fullHealth;
-		target.setHealth(
+		spellTarget.setHealth(
 				Math.min(currentHealth + SpellKind.getHealthAmount(spell.getEffectiveLevel()), fullHealth));
-		assert target.getHealth() <= fullHealth;
-		if (visibleByPlayersFOV(target)) {
-			addInfo(game.getMessages().theFooLooksHealthier(target, false, true), icolor);
+		assert spellTarget.getHealth() <= fullHealth;
+		if (visibleByPlayersFOV(spellTarget)) {
+			addInfo(game.getMessages().theFooLooksHealthier(spellTarget, false, true), icolor);
 			game.getAnimationsPerformer().enqueueStatusPanelAnimation(
-					new HealthPotionAnimation(target, currentHealth, fullHealth));
+					new HealthPotionAnimation(spellTarget, currentHealth, fullHealth));
 		}
 		return true;
 	}
@@ -484,7 +484,7 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 	private ForceSolver<T> buildForceSolver(final int probability, final Coord affected) {
 		return new ForceSolver<T>(game, (Level<T>) attacker.getLevel(), attacker, spell, affected) {
 			@Override
-			protected int getProbability(int forceLevel) {
+			protected int getProbability(int __) {
 				return probability;
 			}
 		};
@@ -881,25 +881,25 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 	protected boolean solveQuietus() {
 		final RunicKind rk = RunicKind.QUIETUS;
 		final BeamSpellKind bsk = BeamSpellKind.QUIETUS;
-		final IAnimate target = genericSolveOffensiveBeamSpell(rk.getColor(), null, true);
+		final IAnimate spellTarget = genericSolveOffensiveBeamSpell(rk.getColor(), null, true);
 		final boolean player = attacker.isPlayer();
-		if (target == null && !attacker.isPlayer())
+		if (spellTarget == null && !attacker.isPlayer())
 			return false;
-		if (target == attacker)
+		if (spellTarget == attacker)
 			return false;
 		final boolean affected;
-		if (target == null)
+		if (spellTarget == null)
 			affected = false;
 		else {
-			affected = !target.getRace().isImmuneTo(rk);
-			if (visibleByPlayersFOV(target))
-				addInfo(global.messages.theFooIsAffectedOrNotByTheBeamFiredBy(target, bsk, attacker,
+			affected = !spellTarget.getRace().isImmuneTo(rk);
+			if (visibleByPlayersFOV(spellTarget))
+				addInfo(global.messages.theFooIsAffectedOrNotByTheBeamFiredBy(spellTarget, bsk, attacker,
 						affected));
 		}
 		if (affected) {
-			target.kill();
-			addKill(target);
-			addDoNotTellKill(target);
+			spellTarget.kill();
+			addKill(spellTarget);
+			addDoNotTellKill(spellTarget);
 		}
 		return affected || player;
 	}
@@ -908,24 +908,24 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 	protected boolean solveVampirism() {
 		final RunicKind rk = RunicKind.VAMPIRISM;
 		final IColor color = rk.getColor();
-		final IAnimate target = genericSolveOffensiveBeamSpell(color, null, false);
-		if (target == null)
+		final IAnimate spellTarget = genericSolveOffensiveBeamSpell(color, null, false);
+		if (spellTarget == null)
 			return false;
-		final boolean affected = !target.getRace().isImmuneTo(rk);
+		final boolean affected = !spellTarget.getRace().isImmuneTo(rk);
 		if (affected) {
 			final int maxSuckedOut = SpellKind.getDamages(SpellKind.VAMPIRISM, spell.getEffectiveLevel());
-			int actuallySuckedOut = target.getHealth();
+			int actuallySuckedOut = spellTarget.getHealth();
 			if (maxSuckedOut < actuallySuckedOut)
 				actuallySuckedOut = maxSuckedOut;
-			assert actuallySuckedOut <= target.getHealth();
+			assert actuallySuckedOut <= spellTarget.getHealth();
 			/* false: Protection doesn't protect against vampirism */
-			target.dealDamage(actuallySuckedOut, false);
-			if (target.isDead())
-				addKill(target);
+			spellTarget.dealDamage(actuallySuckedOut, false);
+			if (spellTarget.isDead())
+				addKill(spellTarget);
 			final int ah = attacker.getHealth();
 			final int afh = attacker.getFullHealth();
 			final Coord start = attacker.toCoord();
-			final Coord end = target.toCoord();
+			final Coord end = spellTarget.toCoord();
 			final IAnimation returnAnim;
 			if (ah < afh) {
 				final int gained = Math.min(afh - ah, actuallySuckedOut);
@@ -939,13 +939,13 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 			} else
 				returnAnim = null;
 			final IAnimation goAnim = buildTintOrBeamAnimation(start, color, end);
-			if (isAttackerVisible() || visibleByPlayersFOV(target))
+			if (isAttackerVisible() || visibleByPlayersFOV(spellTarget))
 				addAnimation(returnAnim == null ? goAnim
 						: IAnimation.Sequence.create(attacker.getLevel(), goAnim, returnAnim));
-			wakeUp(target);
+			wakeUp(spellTarget);
 		}
 		final BeamSpellKind bsk = BeamSpellKind.VAMPIRISM;
-		addInfo(global.messages.theFooIsAffectedOrNotByTheBeamFiredBy(target, bsk, attacker, affected));
+		addInfo(global.messages.theFooIsAffectedOrNotByTheBeamFiredBy(spellTarget, bsk, attacker, affected));
 		return true;
 	}
 
@@ -1058,14 +1058,14 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 		final SpellKind sk = spell.getSpellKind();
 		final RunicKind rk = RunicKind.ofSpellKind(sk);
 		final BeamSpellKind bsk = sk.toBeamSpellKind();
-		final IAnimate target = genericSolveOffensiveBeamSpell(rk.getColor(), tek, true);
-		if (target == null)
+		final IAnimate spellTarget = genericSolveOffensiveBeamSpell(rk.getColor(), tek, true);
+		if (spellTarget == null)
 			/* Because a player can cast a spell on a useless cell */
 			return attacker.isPlayer();
-		final boolean affected = !target.getRace().isImmuneTo(rk);
-		if (visibleByPlayersFOV(target))
+		final boolean affected = !spellTarget.getRace().isImmuneTo(rk);
+		if (visibleByPlayersFOV(spellTarget))
 			// XXX Could filter attacker and target visibility
-			addInfo(game.getMessages().theFooIsAffectedOrNotByTheBeamFiredBy(target, bsk, attacker,
+			addInfo(game.getMessages().theFooIsAffectedOrNotByTheBeamFiredBy(spellTarget, bsk, attacker,
 					affected));
 		return true;
 	}
@@ -1075,8 +1075,9 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 	 *            The effect to put on the target, if non-{@code null}.
 	 * @return The enemy on which the spell was cast, if any.
 	 */
-	protected/* @Nullable */IAnimate genericSolveDefensiveBeamSpell(BeamSpellKind bek, IColor ic,
-			/* @Nullable */ EffectKind tek, /* @Nullable */ GroupKind gk) {
+	protected/* @Nullable */IAnimate genericSolveDefensiveBeamSpell(
+			@SuppressWarnings("unused") BeamSpellKind bek, IColor ic, /* @Nullable */ EffectKind tek,
+			/* @Nullable */ GroupKind gk) {
 		final boolean player = attacker.isPlayer();
 		final Coord tcoord = player ? target : getTargetChooser().chooseTargetForDefensiveSpell(tek, gk);
 		final IAnimate walker = attacker.getLevel().extras.getWalkerAt(tcoord);
@@ -1107,7 +1108,8 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 		assert tcoord != null;
 		/* Record an animation */
 		final Coord acoord = attacker.toCoord();
-		addTintOrBeamAnimation(acoord, color, tcoord);
+		if (addAnimation)
+			addTintOrBeamAnimation(acoord, color, tcoord);
 		final IAnimate walker = attacker.getLevel().extras.getWalkerAt(tcoord);
 		if (walker != null && tek != null && !immuneTo(walker, tek))
 			walker.getAttributes().addTemporaryEffect(tek, spell.getDuration());
@@ -1133,11 +1135,11 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 		final Coord targetCoord = player ? target : getTargetChooser().chooseTargetForDefensiveSpell(tek, gk);
 		if (targetCoord == null && !attacker.isPlayer())
 			return null;
-		final Level<?> level = attacker.getLevel();
+		final Level<?> attackerLevel = attacker.getLevel();
 		if (addAnim)
 			/* Record an animation */
-			addNineSparksAnimation(level, targetCoord, color);
-		final IAnimate walker = level.extras.getWalkerAt(targetCoord);
+			addNineSparksAnimation(attackerLevel, targetCoord, color);
+		final IAnimate walker = attackerLevel.extras.getWalkerAt(targetCoord);
 		if (walker != null && tek != null) {
 			final Attributes attrs = walker.getAttributes();
 			switch (tek.getCategory()) {
@@ -1153,10 +1155,10 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 		return walker;
 	}
 
-	private void addNineSparksAnimation(Level<?> level, Coord coord, IColor color) {
-		if (level != null)
+	private void addNineSparksAnimation(Level<?> level_, Coord coord, IColor color) {
+		if (level_ != null)
 			addAnimation(
-					IAnimation.Sequence.createNineSparks(level, coord, color, global.detailRNG, 3, false));
+					IAnimation.Sequence.createNineSparks(level_, coord, color, global.detailRNG, 3, false));
 	}
 
 	private void addTintOrBeamAnimation(Coord start, IColor color, Coord end) {
@@ -1176,10 +1178,10 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 	}
 
 	private int spellLevelToColorLevel() {
-		final int level = spell.getDisplayedLevel();
-		if (level <= 3)
+		final int spellLevel = spell.getDisplayedLevel();
+		if (spellLevel <= 3)
 			return 1;
-		else if (level <= 6)
+		else if (spellLevel <= 6)
 			return 2;
 		else
 			return 3;

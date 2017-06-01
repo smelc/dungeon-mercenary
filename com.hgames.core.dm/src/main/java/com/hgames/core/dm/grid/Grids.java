@@ -52,7 +52,7 @@ public class Grids {
 	 * @return Whether {@code c} is in a grid of {@code width} and
 	 *         {@code height}.
 	 */
-	public static <E> boolean isInGrid(Coord c, int width, int height) {
+	public static boolean isInGrid(Coord c, int width, int height) {
 		if (c.x < 0 || c.y < 0)
 			return false;
 		if (width == 0)
@@ -66,7 +66,7 @@ public class Grids {
 	 * @return Whether {@code x, y} is in a grid of {@code width} and
 	 *         {@code height}.
 	 */
-	public static <E> boolean isInGrid(int x, int y, int width, int height) {
+	public static boolean isInGrid(int x, int y, int width, int height) {
 		if (x < 0 || y < 0)
 			return false;
 		if (width == 0)
@@ -75,7 +75,6 @@ public class Grids {
 			return false;
 		return y < height;
 	}
-
 
 	/**
 	 * @return The closest variant of {@code c} that is within a map with the

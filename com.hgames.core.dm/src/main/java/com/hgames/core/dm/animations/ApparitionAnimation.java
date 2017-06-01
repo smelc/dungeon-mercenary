@@ -85,6 +85,7 @@ public class ApparitionAnimation {
 			post(added, visible);
 		}
 
+		@SuppressWarnings("unused")
 		protected void post(boolean added, boolean visible) {
 			/* Nothing done */
 		}

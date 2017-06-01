@@ -128,11 +128,11 @@ public abstract class HTextAndChoicesPanel<T extends Color> extends IPanelWithBo
 	 *            smaller than the height of the text actor).
 	 * @param width
 	 *            The width of the scrollpane and the text actor.
-	 * @param text
+	 * @param textToPut
 	 */
 	public void init(float width, float maxHeight, boolean stretchVertically,
-			List<? extends IColoredString<T>> text, List<? extends IColoredString<T>> buttons) {
-		this.text = new ArrayList<>(text);
+			List<? extends IColoredString<T>> textToPut, List<? extends IColoredString<T>> buttons) {
+		this.text = new ArrayList<>(textToPut);
 		buttonsHelper.setButtons(new ArrayList<>(buttons));
 
 		scrollPane.setWidth(width);
@@ -354,7 +354,7 @@ public abstract class HTextAndChoicesPanel<T extends Color> extends IPanelWithBo
 				focus(new_, true);
 			}
 
-			private void focus(int idx, boolean focusOrUnfocus) {
+			private void focus(int idx, @SuppressWarnings("unused") boolean focusOrUnfocus) {
 				if (idx < 0)
 					return;
 				if (nbButtons <= idx) {
