@@ -203,9 +203,9 @@ public interface Bomb extends Item, ThrowableOrSpellItem, BombOrBarrel, IAttacke
 		@Override
 		public boolean setX(int x) {
 			if (plantPosition == null) {
-				Global.errLog(Tags.GAME, "Trying to change the coordinate of an unplanted bomb");
 				return false;
 			} else {
+				Global.infoLog(Tags.GAME, "Changing the position of a planted bomb");
 				plantPosition = Coord.get(x, plantPosition.y);
 				return true;
 			}
@@ -214,9 +214,9 @@ public interface Bomb extends Item, ThrowableOrSpellItem, BombOrBarrel, IAttacke
 		@Override
 		public boolean setY(int y) {
 			if (plantPosition == null) {
-				Global.errLog(Tags.GAME, "Trying to change the coordinate of an unplanted bomb");
 				return false;
 			} else {
+				Global.infoLog(Tags.GAME, "Changing the position of a planted bomb");
 				plantPosition = Coord.get(plantPosition.x, y);
 				return true;
 			}
@@ -225,9 +225,9 @@ public interface Bomb extends Item, ThrowableOrSpellItem, BombOrBarrel, IAttacke
 		@Override
 		public boolean setCoord(Coord c) {
 			if (plantPosition == null) {
-				Global.errLog(Tags.GAME, "Trying to change the coordinate of an unplanted bomb");
 				return false;
 			} else {
+				Global.infoLog(Tags.GAME, "Changing the position of a planted bomb");
 				plantPosition = c;
 				return true;
 			}

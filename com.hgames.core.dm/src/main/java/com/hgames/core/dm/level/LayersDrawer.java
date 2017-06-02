@@ -147,7 +147,8 @@ class LayersDrawer<T> {
 				final boolean telepathyVisible = adjacency != null;
 				final boolean corpseVisible = opts.showBurieds && hasBuried(mc);
 				/* @Nullable */IFGColorProvider icp = mc.getFGColorProvider(cellDrawingConfiguration);
-				boolean awareVisible = aware && icp instanceof IAnimate;
+				// showBurieds turns awareness OFF
+				boolean awareVisible = aware && !opts.showBurieds && icp instanceof IAnimate;
 				final boolean awareEnemyOrAlly; // false if not aware
 				if (awareVisible) {
 					final IAnimate a = (IAnimate) icp;
