@@ -570,7 +570,7 @@ public class PermanentInventoryPanel extends Actor {
 			Global.errLog(Tags.INPUT, "Invalid spell index in " + getClass().getSimpleName() + ": " + y);
 			return;
 		}
-		GameInputProcessor.handleSpellSelection(game, getSpellBoundBy(y));
+		GameInputProcessor.handleSpellSelection(game, getSpellBoundBy(y + 1));
 	}
 
 	/**

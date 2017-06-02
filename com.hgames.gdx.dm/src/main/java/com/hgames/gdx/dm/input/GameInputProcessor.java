@@ -540,8 +540,6 @@ public class GameInputProcessor implements InputProcessor {
 		final int nb = getNumericValueOfFfoo(keycode);
 		if (nb < 1)
 			return false;
-		if (game.extras.isInPathChoosingMode())
-			return false;
 		final PermanentInventoryPanel pip = game.getPermanentInventoryPanel();
 		if (pip == null)
 			return false;
@@ -671,16 +669,53 @@ public class GameInputProcessor implements InputProcessor {
 		game.getScheduler().playBeforePlayerTurn();
 	}
 
-	/** @return Whether it was handled */
+	/**
+	 * @param spell
+	 *            The spell to switch to.
+	 * @return Whether it was handled
+	 */
 	public static boolean handleSpellSelection(GDXGame game, /* @Nullable */ Spell spell) {
 		if (spell == null || spell.isBlank())
 			return false;
+
+		final boolean inThrowMode = game.extras.isInPathChoosingMode();
+		/* @Nullable */ Spell spellInThrowMode = null;
+
+		if (inThrowMode) {
+			final PathChoosingMode pcMode = game.getThrowMode();
+			final PathChoosingSolver solver = pcMode.getSolver();
+			switch (solver.getPathChoosingSolverKind()) {
+			case BOMB_THROWER:
+			case DESCRIPTION:
+			case POTION_THROWER:
+				break;
+			case SPELL_CASTING:
+				final SpellCastingSolver<?> scSolver = (SpellCastingSolver<?>) solver;
+				spellInThrowMode = scSolver.getSource();
+				break;
+			}
+		}
+
 		if (!spell.isReady()) {
-			final MessageService ms = game.getMessageService();
-			final IMessages msgs = game.getMessages();
-			ms.write(msgs.youCannotCastThisSpellYet(spell.getSpellKind(), spell.getActualCooldown()));
+			if (!inThrowMode) {
+				final MessageService ms = game.getMessageService();
+				final IMessages msgs = game.getMessages();
+				ms.write(msgs.youCannotCastThisSpellYet(spell.getSpellKind(), spell.getActualCooldown()));
+			}
+			/*
+			 * else the info panel isn't there (there's the "cancel throw"
+			 * button instead)
+			 */
 			return true;
 		}
+
+		if (inThrowMode)
+			/* Turn the existing mode OFF */
+			game.togglePathChoosingMode(null);
+
+		if (spellInThrowMode == spell)
+			/* The mode was turned OFF. It was a toggling action */
+			return true;
 
 		final IPlayerService<IAnimate> ps = game.getPlayerService();
 		/* By caller */

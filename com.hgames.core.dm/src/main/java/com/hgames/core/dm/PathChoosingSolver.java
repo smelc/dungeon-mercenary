@@ -57,6 +57,8 @@ public interface PathChoosingSolver {
 	}
 
 	public enum PathChoosingSolverKind {
-		DESCRIPTION, BOMB_THROWER, POTION_THROWER, SPELL_CASTING,
+		DESCRIPTION, BOMB_THROWER, POTION_THROWER,
+		/** The kind corresponding to {@code SpellCastingSolver} */
+		SPELL_CASTING,
 	}
 }
