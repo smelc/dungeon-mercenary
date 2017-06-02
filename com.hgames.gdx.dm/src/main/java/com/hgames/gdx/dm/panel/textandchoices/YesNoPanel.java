@@ -56,10 +56,16 @@ public abstract class YesNoPanel extends ConcreteTextAndChoicesPanel {
 		}
 	}
 
-	/** What to do when the Yes button is selected */
+	/**
+	 * What to do when the Yes button is selected. May also be called at
+	 * {@link #cancel()}.
+	 */
 	protected abstract void yes();
 
-	/** What to do when the No button is selected */
+	/**
+	 * What to do when the No button is selected. May also be called at
+	 * {@link #cancel()}.
+	 */
 	protected abstract void no();
 
 	@Override

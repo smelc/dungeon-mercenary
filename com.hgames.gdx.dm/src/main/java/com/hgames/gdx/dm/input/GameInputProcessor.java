@@ -706,15 +706,20 @@ public class GameInputProcessor implements InputProcessor {
 			final YesNoPanel panel = new YesNoPanel(game, game.getSerifFont(SerifFontUser.IN_GAME_MENU)) {
 				@Override
 				protected void yes() {
-					/* Close this menu */
-					game.getMenusManager().closeAnyMenu();
-					/* End throw mode */
-					game.extras.resolvePathChoosingMode();
+					close(true);
 				}
 
 				@Override
 				protected void no() {
-					/* Nothing to do */
+					close(false);
+				}
+
+				private void close(boolean doIt) {
+					/* Close this menu */
+					game.getMenusManager().closeAnyMenu();
+					if (doIt)
+						/* End throw mode */
+						game.extras.resolvePathChoosingMode();
 				}
 			};
 			final ColoredStringList<Color> text = ColoredStringList.create();
