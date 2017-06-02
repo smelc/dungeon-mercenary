@@ -39,6 +39,14 @@ public abstract class ItemSolver<U, T extends Item> extends StuffSolver<U, T> {
 	private boolean consumeTurn = false;
 	protected boolean shouldSuggestPanelShortcut;
 
+	private static final Direction[] DROP_ORDER = { Direction.NONE, Direction.RIGHT, Direction.UP,
+			Direction.LEFT, Direction.DOWN, Direction.UP_RIGHT, Direction.UP_LEFT, Direction.DOWN_LEFT,
+			Direction.DOWN_RIGHT };
+
+	static {
+		assert DROP_ORDER.length == Direction.values().length;
+	}
+
 	protected ItemSolver(Game<U> game, IAnimate ae, T item, boolean shouldSuggestPanelShortcut) {
 		super(game, ae, item);
 		this.shouldSuggestPanelShortcut = shouldSuggestPanelShortcut;
@@ -147,7 +155,10 @@ public abstract class ItemSolver<U, T extends Item> extends StuffSolver<U, T> {
 				return Pair.of(c, result);
 			//$FALL-THROUGH$
 		case NOT_PLACED:
-			for (Direction dir : Direction.OUTWARDS) {
+			for (Direction dir : DROP_ORDER) {
+				if (dir == Direction.NONE)
+					/* Tried before */
+					continue;
 				final Coord d = c.translate(dir);
 				result = placement.placeItem(d, itemToDrop, allowFalling, false);
 				switch (result) {
