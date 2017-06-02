@@ -188,7 +188,7 @@ public class ContactAttackSolver<T> extends BinaryAttackSolverSkeleton<T> {
 			/* A ninja attacks while being hidden: he automatically hits */
 			autoHits = true;
 		} else if (ContactSpecialAttackSolver.specialRequested(moption, attacker, first)
-				&& special.specialApplies(dealer)) {
+				&& special.specialApplies(dealer, true)) {
 			if (detail.nextInt(101) <= getSpecialLikeliness(attacker.getInventory(), dealer)) {
 				special.applySpecial(dealer, first);
 				/* No further damage must be dealt */
@@ -196,8 +196,7 @@ public class ContactAttackSolver<T> extends BinaryAttackSolverSkeleton<T> {
 			} else {
 				if (isAttackerVisible())
 					addInfo(msgs.theFooMissesItsSpecialAttack(attacker, dealer));
-				/* FIXME CH return false here */
-				autoHits = false;
+				return false;
 			}
 		} else
 			autoHits = false;

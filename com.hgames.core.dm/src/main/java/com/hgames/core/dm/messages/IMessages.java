@@ -489,6 +489,8 @@ public interface IMessages extends com.hgames.rhogue.messages.IMessages {
 
 	public String slitThroatOf(IAnimate attacker, IAnimate attacked);
 
+	public String youCannotSlitTheFooThroat(MKind attacked);
+
 	public String youRushOnTheFooAndDealADevastatingBlow(IAnimate attacked);
 
 	public String youPut(Armor item);

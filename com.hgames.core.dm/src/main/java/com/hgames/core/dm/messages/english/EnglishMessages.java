@@ -1185,6 +1185,18 @@ public class EnglishMessages extends MessagesSkeleton {
 	}
 
 	@Override
+	public String youCannotSlitTheFooThroat(MKind attacked) {
+		final StringBuilder result = new StringBuilder();
+		assert !attacked.hasThroat();
+		result.append("You cannot slit the ");
+		result.append(presentMonsterKind(attacked));
+		result.append("'s throat, as ");
+		result.append(toSubjectPronoun(getGender(attacked)));
+		result.append(" doesn't have one.");
+		return result.toString();
+	}
+
+	@Override
 	public String youRushOnTheFooAndDealADevastatingBlow(IAnimate attacked) {
 		final StringBuilder result = new StringBuilder();
 		result.append("You rush on ");
@@ -1535,6 +1547,7 @@ public class EnglishMessages extends MessagesSkeleton {
 	@Override
 	public String theFooMissesItsSpecialAttack(IAnimate a, Weapon w) {
 		final StringBuilder result = new StringBuilder();
+		final boolean player = a.isPlayer();
 		if (a.isPlayer())
 			result.append("You miss your");
 		else {
@@ -1544,7 +1557,9 @@ public class EnglishMessages extends MessagesSkeleton {
 		}
 		result.append(" ");
 		result.append(en_presentWeaponKind(w.getWeaponKind()));
-		result.append("'s special attack.");
+		result.append("'s special attack and hence ");
+		result.append(player ? "do" : "does");
+		result.append(" not hit at all.");
 		return result.toString();
 	}
 

@@ -20,6 +20,7 @@ import com.hgames.core.dm.item.potion.Potion.PotionKind;
 import com.hgames.core.dm.item.weapon.Weapon;
 import com.hgames.core.dm.messages.IDescriptions;
 import com.hgames.core.dm.messages.IMessages;
+import com.hgames.core.dm.monster.MKind;
 import com.hgames.core.dm.move.MoveOption;
 import com.hgames.lib.color.IColor;
 
@@ -44,7 +45,7 @@ class ContactSpecialAttackSolver<T> {
 	 * @return Whether {@code w}'s special attack was done.
 	 */
 	boolean applySpecial(Weapon w, boolean rightHand) {
-		if (!specialApplies(w))
+		if (!specialApplies(w, false))
 			return false;
 
 		final Attributes attrs = cac.attacker.getAttributes();
@@ -143,7 +144,7 @@ class ContactSpecialAttackSolver<T> {
 	}
 
 	/* Must be coherent with 'ContactAttackSolver::hasSpecial' */
-	boolean specialApplies(/* @Nullable */Weapon w) {
+	boolean specialApplies(/* @Nullable */Weapon w, boolean log) {
 		if (w == null)
 			return false;
 		else {
@@ -162,7 +163,15 @@ class ContactSpecialAttackSolver<T> {
 				/* Can the opponent be pushed back ? */
 				return toPush(false) != null;
 			case DAGGER:
-				return cac.attacked.getMonsterKind().hasThroat();
+				final MKind mk = cac.attacked.getMonsterKind();
+				if (mk.hasThroat())
+					return true;
+				else {
+					if (cac.attacker.isPlayer() && log)
+						cac.game.getMessageService()
+								.write(cac.game.getMessages().youCannotSlitTheFooThroat(mk));
+					return false;
+				}
 			case SWORD:
 				/*
 				 * So that the sword special can never trigger from
