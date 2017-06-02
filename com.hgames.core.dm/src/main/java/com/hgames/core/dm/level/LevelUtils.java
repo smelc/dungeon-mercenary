@@ -122,6 +122,9 @@ public class LevelUtils {
 						continue;
 					case FLOOR:
 						final IMapCell.Floor floor = (IMapCell.Floor) mc;
+						if (floor.hasWalker())
+							/* Cannot raise buried body here */
+							continue;
 						final IAnimate buried = floor.getBuried();
 						if (buried != null) {
 							assert buried.toCoord().equals(c);

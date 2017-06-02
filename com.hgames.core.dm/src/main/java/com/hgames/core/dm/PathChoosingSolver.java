@@ -34,8 +34,6 @@ public interface PathChoosingSolver {
 
 	public abstract boolean requiresConfirmationWhenAppliedAtItself();
 
-	public abstract boolean mayRequireConfirmation();
-
 	public abstract String getCancelMessage(IMessages msgs);
 
 	/**

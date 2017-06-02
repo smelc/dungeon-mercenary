@@ -101,11 +101,6 @@ public final class DescriptionSolver implements PathChoosingSolver {
 
 	@Override
 	public final boolean requiresConfirmationWhenAppliedAtItself() {
-		return mayRequireConfirmation();
-	}
-
-	@Override
-	public boolean mayRequireConfirmation() {
 		return false;
 	}
 

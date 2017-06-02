@@ -64,9 +64,4 @@ public abstract class ThrowableItemSolver<U, T extends ThrowableOrSpellItem> ext
 		return true;
 	}
 
-	@Override
-	public boolean mayRequireConfirmation() {
-		return true;
-	}
-
 }

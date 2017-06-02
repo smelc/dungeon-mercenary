@@ -97,7 +97,8 @@ class LayersDrawer<T> {
 
 		final boolean omniscient = global.omniscient;
 		final boolean telepathic = opts.telepathic;
-		final boolean aware = 0 < opts.awareness;
+		// showBurieds turns awareness OFF
+		final boolean aware = !opts.showBurieds && 0 < opts.awareness;
 
 		final T transparent = colorCenter.getTransparent();
 		final T knownUnseenFow = colorCenter.get(0, 0, 0, 220);
@@ -147,8 +148,9 @@ class LayersDrawer<T> {
 				final boolean telepathyVisible = adjacency != null;
 				final boolean corpseVisible = opts.showBurieds && hasBuried(mc);
 				/* @Nullable */IFGColorProvider icp = mc.getFGColorProvider(cellDrawingConfiguration);
-				// showBurieds turns awareness OFF
-				boolean awareVisible = aware && !opts.showBurieds && icp instanceof IAnimate;
+				boolean awareVisible = aware && icp instanceof IAnimate;
+				// opts.showBurieds => !awareVisible
+				assert !opts.showBurieds || !awareVisible;
 				final boolean awareEnemyOrAlly; // false if not aware
 				if (awareVisible) {
 					final IAnimate a = (IAnimate) icp;
