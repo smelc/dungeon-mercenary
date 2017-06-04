@@ -171,7 +171,7 @@ public class EnglishSpellsDescription {
 				final boolean health = sk == SpellKind.HEALTH;
 				final String what = health ? "health restoration" : "hit points transfer";
 				buf.addColoredText("increase " + what, POSITIVE);
-				buf.addText(" from");
+				buf.addText(" from ");
 				final int amount = health ? SpellKind.getHealthAmount(effectiveLevel)
 						: SpellKind.getDamages(sk, effectiveLevel);
 				buf.addColoredText(String.valueOf(amount), POSITIVE);

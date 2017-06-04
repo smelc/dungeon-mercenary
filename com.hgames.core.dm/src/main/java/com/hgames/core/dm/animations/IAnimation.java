@@ -6,6 +6,7 @@ import java.util.List;
 import java.util.Map;
 
 import com.hgames.core.dm.Utils;
+import com.hgames.core.dm.gridelement.IAnimate;
 import com.hgames.core.dm.gridelement.IMapCellAffector;
 import com.hgames.core.dm.level.Level;
 import com.hgames.core.dm.technique.IAOE;
@@ -352,14 +353,15 @@ public interface IAnimation {
 			return "(" + com.hgames.lib.Strings.join(subs, "; ") + ")";
 		}
 
-		public static IAnimation create(Level<?> level, IAnimation first, IAnimation second) {
+		public static /* @Nullable */ IAnimation create(Level<?> level, /* @Nullable */ IAnimation first,
+				/* @Nullable */ IAnimation second) {
+			if (first == null)
+				return second;
+			if (second == null)
+				return first;
 			final List<IAnimation> list = new ArrayList<IAnimation>(2);
-			if (first != null)
-				/* Defense */
-				list.add(first);
-			if (second != null)
-				/* Defense */
-				list.add(second);
+			list.add(first);
+			list.add(second);
 			return create(level, list);
 		}
 
@@ -456,6 +458,12 @@ public interface IAnimation {
 			}
 			assert subs.size() <= 9;
 			return create(level, subs);
+		}
+
+		// FIXME CH Use this constructor more often
+		public static IAnimation createNineCircle(IAnimate target, IColor tinter, boolean filterWalls) {
+			return createNineCircle(target.getLevel(), DEFAULT_NINE_CIRCLE_DURATION, target.toCoord(), tinter,
+					filterWalls);
 		}
 
 		/**
@@ -593,6 +601,11 @@ public interface IAnimation {
 			assert tint != null;
 			this.target = target;
 			this.tint = tint;
+		}
+
+		// FIXME CH Use this constructor more often
+		public Tint(IAnimate target, IColor tint, Boolean filterWalls) {
+			this(target.getLevel(), -1, target.toCoord(), tint, filterWalls);
 		}
 
 		/**

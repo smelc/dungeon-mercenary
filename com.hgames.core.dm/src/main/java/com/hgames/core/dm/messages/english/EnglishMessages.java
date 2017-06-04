@@ -1545,6 +1545,20 @@ public class EnglishMessages extends MessagesSkeleton {
 	}
 
 	@Override
+	public String theFooIsAtFullHealthAlready(IAnimate foo) {
+		final StringBuilder result = new StringBuilder();
+		if (foo.isPlayer())
+			result.append("You are");
+		else {
+			result.append("The ");
+			result.append(presentMonsterKind(foo.getMonsterKind()));
+			result.append(" is");
+		}
+		result.append(" in perfect health already.");
+		return result.toString();
+	}
+
+	@Override
 	public String theFooMissesItsSpecialAttack(IAnimate a, Weapon w) {
 		final StringBuilder result = new StringBuilder();
 		final boolean player = a.isPlayer();

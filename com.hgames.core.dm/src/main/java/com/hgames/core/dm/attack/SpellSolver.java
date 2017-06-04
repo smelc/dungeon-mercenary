@@ -15,6 +15,7 @@ import com.hgames.core.dm.Tags;
 import com.hgames.core.dm.Utils;
 import com.hgames.core.dm.Utils.CoordAndDistance;
 import com.hgames.core.dm.animations.IAnimation;
+import com.hgames.core.dm.animations.IAnimationsPerformer;
 import com.hgames.core.dm.animations.statuspanel.HealthPotionAnimation;
 import com.hgames.core.dm.animations.statuspanel.VampirismAnimation;
 import com.hgames.core.dm.attack.affector.DragonBreathCellAffector;
@@ -357,24 +358,42 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 	protected boolean solveHealth() {
 		final IColor icolor = PotionKind.HEALTH.getIColor();
 		final IAnimate spellTarget = genericSolveDefensiveSpell(icolor, null,
-				attacker.getMonsterKind().getGroupKind(), true);
+				attacker.getMonsterKind().getGroupKind(), false);
 		if (spellTarget == null)
 			return attacker.isPlayer();
 		final int currentHealth = spellTarget.getHealth();
 		final int fullHealth = spellTarget.getFullHealth();
+		if (fullHealth <= currentHealth) {
+			assert currentHealth == fullHealth;
+			assert attacker.isPlayer();
+			if (attacker.isPlayer())
+				addInfo(game.getMessages().theFooIsAtFullHealthAlready(spellTarget), icolor);
+			return false;
+		}
 		/*
 		 * Holds because 'genericSolveDefensiveSpell' takes care of selecting a
-		 * wounded target.
+		 * wounded target (for monsters).
 		 */
 		assert currentHealth < fullHealth;
 		spellTarget.setHealth(
 				Math.min(currentHealth + SpellKind.getHealthAmount(spell.getEffectiveLevel()), fullHealth));
 		assert spellTarget.getHealth() <= fullHealth;
+		final IAnimation pre = visibleByPlayersFOV(attacker)
+				? new IAnimation.Tint(attacker.getLevel(), -1, attacker.toCoord(), icolor, false) : null;
+		final IAnimation post;
+		final IAnimationsPerformer animationsPerformer = game.getAnimationsPerformer();
 		if (visibleByPlayersFOV(spellTarget)) {
 			addInfo(game.getMessages().theFooLooksHealthier(spellTarget, false, true), icolor);
-			game.getAnimationsPerformer().enqueueStatusPanelAnimation(
+			animationsPerformer.enqueueStatusPanelAnimation(
 					new HealthPotionAnimation(spellTarget, currentHealth, fullHealth));
-		}
+			post = IAnimation.Sequence.createNineCircle(spellTarget, icolor, false);
+			post.setLockInputAndIgnoreScheduling();
+		} else
+			post = null;
+		final /* @Nullable */ IAnimation finally_ = IAnimation.Sequence.create(attacker.getLevel(), pre,
+				post);
+		if (finally_ != null)
+			animationsPerformer.enqueueAnimation(finally_);
 		return true;
 	}
 

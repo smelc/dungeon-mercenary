@@ -121,6 +121,7 @@ public interface IAttackSolver {
 	public static abstract class Skeleton<T, U extends IAttacker> implements IAttackSolver {
 
 		protected final Game<T> game;
+		// FIXME CH Delete me
 		protected final Level<?> level;
 		protected final Global global;
 
