@@ -44,6 +44,9 @@ public class CommandParser {
 	/** Parser for the :invoke command */
 	protected final Parser invokeParser;
 
+	/** Parser for the :rejuvenate command */
+	protected final Parser rejuvenateParser;
+
 	public CommandParser(String text) {
 		this.text = text;
 		this.itemParsers = new ArrayList<Parser>();
@@ -219,6 +222,28 @@ public class CommandParser {
 			public String getDiscriminatingPrefix() {
 				return "invoke";
 			}
+
+			@Override
+			public boolean parsesSuffix() {
+				return true;
+			}
+		};
+
+		this.rejuvenateParser = new Parser() {
+			@Override
+			public String getDiscriminatingPrefix() {
+				return "rejuvenate";
+			}
+
+			@Override
+			public Sum<Command, String> parseSuffix(String full, String tail) {
+				return Sum.<Command, String> createLeft(new RejuvenateCommand(full));
+			}
+
+			@Override
+			public boolean parsesSuffix() {
+				return false;
+			}
 		};
 	}
 
@@ -234,6 +259,7 @@ public class CommandParser {
 		final List<Parser> operands = new ArrayList<Parser>();
 		operands.add(gimmeParser);
 		operands.add(invokeParser);
+		operands.add(rejuvenateParser);
 		final Parser topLevel = new DisjunctiveParser(null, "", operands);
 		return topLevel.parseSuffix(text, text);
 	}

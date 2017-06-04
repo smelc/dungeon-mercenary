@@ -1,0 +1,39 @@
+package com.hgames.core.dm.command;
+
+import com.hgames.core.dm.game.Game;
+import com.hgames.core.dm.gridelement.IAnimate;
+import com.hgames.core.dm.item.Inventory;
+import com.hgames.core.dm.item.spell.Spell;
+import com.hgames.core.dm.messages.IMessages;
+import com.hgames.rhogue.game.IMessageService;
+import com.hgames.rhogue.inventory.BoundedList;
+
+/**
+ * @author smelC
+ */
+public class RejuvenateCommand extends AbstractCommand {
+
+	public RejuvenateCommand(String text) {
+		super(CommandKind.REJUVENATE, true, text);
+	}
+
+	@Override
+	protected void execute0(Game<?> game, IAnimate player) {
+		final Inventory inventory = player.getInventory();
+		if (inventory == null)
+			return;
+		final BoundedList<Spell> spells = inventory.getSpells();
+		if (spells == null)
+			return;
+		final IMessageService ms = game.getMessageService();
+		final IMessages msgs = game.getMessages();
+		for (Spell spell : spells) {
+			if (spell == null || spell.isBlank() || spell.isReady())
+				continue;
+			while (!spell.isReady())
+				spell.tickTurn();
+			ms.write(msgs.yourSpellIsReady(spell.getSpellKind()));
+		}
+	}
+
+}

@@ -9,6 +9,8 @@ public interface Parser {
 
 	public String getDiscriminatingPrefix();
 
+	public boolean parsesSuffix();
+
 	public Sum<Command, String> parseSuffix(String full, String tail);
 
 }

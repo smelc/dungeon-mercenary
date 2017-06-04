@@ -36,7 +36,8 @@ public class DisjunctiveParser implements Parser {
 	@Override
 	public Sum<Command, String> parseSuffix(String full, String text) {
 		for (Parser operand : operands) {
-			final String discrPrefix = operand.getDiscriminatingPrefix() + " ";
+			final String discrPrefix = operand.getDiscriminatingPrefix()
+					+ (operand.parsesSuffix() ? " " : "");
 			if (text.startsWith(discrPrefix))
 				return operand.parseSuffix(text, text.substring(discrPrefix.length()));
 		}
@@ -46,6 +47,14 @@ public class DisjunctiveParser implements Parser {
 		return Sum.<Command, String> createRight("Expecting " + Strings.join(prefixes, " or ")
 				+ ((parentPrefix == null || parentPrefix.isEmpty()) ? ""
 						: (" after '" + parentPrefix + " '")));
+	}
+
+	@Override
+	public boolean parsesSuffix() {
+		for (Parser parser : operands)
+			if (parser.parsesSuffix())
+				return true;
+		return false;
 	}
 
 }

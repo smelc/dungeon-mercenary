@@ -32,4 +32,9 @@ class BoostedItemParser<K> implements Parser {
 			return CommandParser.explanation(parsed.getRight());
 	}
 
+	@Override
+	public boolean parsesSuffix() {
+		return true;
+	}
+
 }
