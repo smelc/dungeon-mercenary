@@ -25,6 +25,7 @@ import com.badlogic.gdx.scenes.scene2d.actions.Actions;
 import com.badlogic.gdx.scenes.scene2d.actions.AlphaAction;
 import com.badlogic.gdx.scenes.scene2d.actions.MoveToAction;
 import com.badlogic.gdx.utils.viewport.ScreenViewport;
+import com.hgames.core.dm.CurrentlyMoving;
 import com.hgames.core.dm.Global;
 import com.hgames.core.dm.KeysInterpretation;
 import com.hgames.core.dm.MustRunnable;
@@ -41,6 +42,7 @@ import com.hgames.core.dm.animations.IAnimationsPerformer;
 import com.hgames.core.dm.color.HColorCenter;
 import com.hgames.core.dm.effect.EffectKind;
 import com.hgames.core.dm.game.Game;
+import com.hgames.core.dm.game.InputService;
 import com.hgames.core.dm.grid.DrawOptions;
 import com.hgames.core.dm.gridelement.IAnimate;
 import com.hgames.core.dm.gridelement.IMapCellAffector;
@@ -124,6 +126,7 @@ public final class GDXGame extends Game<Color> {
 
 	private KeysInterpretation keysInterpretation;
 	private final GameInputProcessor gameInputProcessor;
+	private final InputService inputService;
 	public InputProcessor inputProcessor;
 
 	protected final MenusManager menus;
@@ -143,6 +146,7 @@ public final class GDXGame extends Game<Color> {
 		this.gameScreen = gameScreen;
 
 		this.gameInputProcessor = new GameInputProcessor(this, getKeysInterpretation());
+		this.inputService = new InputService(this);
 		final GestureListener gl = new GameGestureListener(this);
 
 		this.inputProcessor = new InputMultiplexer(new AnywhereInputProcessor(gameScreen),
@@ -433,6 +437,7 @@ public final class GDXGame extends Game<Color> {
 	}
 
 	@Override
+	// FIXME return void
 	public boolean playUntilPlayerTurn() {
 		if (scheduler.isPlayerTurnNext())
 			return false;
@@ -442,8 +447,10 @@ public final class GDXGame extends Game<Color> {
 		boolean result = scheduler.playBeforePlayerTurn();
 		if (scheduler.isPlayerTurnNext()) {
 			final IAnimate player = scheduler.getPlayerWhoseTurnIsNext();
-			ppt.doIt(player);
-			result |= true;
+			if (!player.isDead()) {
+				ppt.doIt(player);
+				result |= true;
+			}
 		}
 		/* else maybe the player died */
 		return result;
@@ -556,7 +563,7 @@ public final class GDXGame extends Game<Color> {
 		stage.addActor(actor);
 
 		Global.infoLog(Tags.ANIMATIONS, "Locking input for screen-wide fading animation");
-		getInputService().orInputIgnoring(true);
+		getInputService().ignoreInput();
 
 		final float duration = 1f;
 		final AlphaAction fadein = Actions.fadeIn(duration);
@@ -870,6 +877,16 @@ public final class GDXGame extends Game<Color> {
 	@Override
 	public ILevelService<Level<Color>> getLevelService() {
 		throw Utils.newImplementMeISE();
+	}
+
+	@Override
+	public InputService getInputService() {
+		return inputService;
+	}
+
+	@Override
+	public CurrentlyMoving getCurrentlyMoving() {
+		return gameInputProcessor.getCurrentlyMoving();
 	}
 
 	@Override

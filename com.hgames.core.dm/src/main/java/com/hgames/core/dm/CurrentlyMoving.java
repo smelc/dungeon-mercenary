@@ -1,7 +1,4 @@
-package com.hgames.gdx.dm.input;
-
-import com.hgames.core.dm.Global;
-import com.hgames.core.dm.Tags;
+package com.hgames.core.dm;
 
 import squidpony.squidgrid.Direction;
 
@@ -18,7 +15,7 @@ public class CurrentlyMoving {
 
 	private static final float REQUIRED_DELTA_FOR_HANDLING = 0.125f;
 
-	CurrentlyMoving() {
+	public CurrentlyMoving() {
 		/* Nothing to do */
 	}
 
@@ -26,11 +23,11 @@ public class CurrentlyMoving {
 		return dir == null;
 	}
 
-			/* @Nullable */ Direction getMovingDirection() {
+	public /* @Nullable */ Direction getMovingDirection() {
 		return dir;
 	}
 
-	void setMoving(Direction d) {
+	public void setMoving(Direction d) {
 		if (d == null) {
 			assert false;
 			return;
@@ -40,7 +37,7 @@ public class CurrentlyMoving {
 		timeSpentSinceLastContinuousMoveHandling = 0f;
 	}
 
-	void addDeltaTime(float additionalDelta) {
+	public void addDeltaTime(float additionalDelta) {
 		if (fst) {
 			/*
 			 * Delta is big, because player wasn't moving before (hence screen
@@ -53,7 +50,7 @@ public class CurrentlyMoving {
 		timeSpentSinceLastContinuousMoveHandling += additionalDelta;
 	}
 
-	boolean shouldHandleContinuousMove() {
+	public boolean shouldHandleContinuousMove() {
 		final boolean result = REQUIRED_DELTA_FOR_HANDLING <= timeSpentSinceLastContinuousMoveHandling;
 		if (!result && Global.EXTRA_DEBUG)
 			Global.infoLog(Tags.INPUT,
@@ -61,7 +58,7 @@ public class CurrentlyMoving {
 		return result;
 	}
 
-	void setNotMoving() {
+	public void setNotMoving() {
 		if (dir != null & Global.EXTRA_DEBUG)
 			Global.infoLog(Tags.INPUT, "Stopping considering player(s) as moving");
 		dir = null;
@@ -69,7 +66,7 @@ public class CurrentlyMoving {
 		timeSpentSinceLastContinuousMoveHandling = 0;
 	}
 
-	void resetDelta() {
+	public void resetDelta() {
 		timeSpentSinceLastContinuousMoveHandling = 0f;
 	}
 }

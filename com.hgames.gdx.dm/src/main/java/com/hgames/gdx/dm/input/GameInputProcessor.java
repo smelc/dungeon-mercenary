@@ -9,6 +9,7 @@ import com.badlogic.gdx.Input.Keys;
 import com.badlogic.gdx.InputProcessor;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.scenes.scene2d.Stage;
+import com.hgames.core.dm.CurrentlyMoving;
 import com.hgames.core.dm.Global;
 import com.hgames.core.dm.IKeysInterpretation;
 import com.hgames.core.dm.IKeysInterpretation.Action;

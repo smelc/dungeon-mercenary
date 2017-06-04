@@ -1,5 +1,6 @@
 package com.hgames.core.dm.game;
 
+import com.hgames.core.dm.CurrentlyMoving;
 import com.hgames.rhogue.game.IInputService;
 
 /**
@@ -8,6 +9,19 @@ import com.hgames.rhogue.game.IInputService;
 public final class InputService extends IInputService.Skeleton {
 
 	protected boolean ignoreScheduling = false;
+	protected final IGame<?> game;
+
+	public InputService(IGame<?> game) {
+		this.game = game;
+	}
+
+	@Override
+	public final void ignoreInput() {
+		super.ignoreInput();
+		final CurrentlyMoving cm = game.getCurrentlyMoving();
+		if (cm != null)
+			cm.setNotMoving();
+	}
 
 	public void ignoreScheduling() {
 		this.ignoreScheduling = true;

@@ -4,6 +4,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+import com.hgames.core.dm.CurrentlyMoving;
 import com.hgames.core.dm.Global;
 import com.hgames.core.dm.IGameMenusManager;
 import com.hgames.core.dm.KeysInterpretation;
@@ -77,6 +78,8 @@ public interface IGame<T> extends com.hgames.rhogue.game.IGame<Level<T>, IAnimat
 
 	@Override
 	public InputService getInputService();
+
+	public CurrentlyMoving getCurrentlyMoving();
 
 	public SizeManager getSizeManager();
 
@@ -223,8 +226,6 @@ public interface IGame<T> extends com.hgames.rhogue.game.IGame<Level<T>, IAnimat
 		/** Values in this map can be dead */
 		protected final Map<IAnimate, KillList> killLists = new HashMap<>();
 
-		protected final transient InputService inputService;
-
 		/**
 		 * The level to show, instead of the player's level when non-null. Used
 		 * when fadeing out a level
@@ -240,7 +241,6 @@ public interface IGame<T> extends com.hgames.rhogue.game.IGame<Level<T>, IAnimat
 				killLists.putAll(saved);
 
 			this.playerService = new PlayerService(this);
-			this.inputService = new InputService();
 		}
 
 		@Override
@@ -298,11 +298,6 @@ public interface IGame<T> extends com.hgames.rhogue.game.IGame<Level<T>, IAnimat
 		@Override
 		public final IPlayerService<IAnimate> getPlayerService() {
 			return playerService;
-		}
-
-		@Override
-		public InputService getInputService() {
-			return inputService;
 		}
 
 		public/* @Nullable */KillList getKillList() {
