@@ -103,7 +103,7 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 	 * walls (required for DijkstraMap and LOS).
 	 * </p>
 	 */
-	public final char[][] rawMap;
+	protected final char[][] rawMap;
 
 	/** The background colors in the map */
 	protected transient T[][] backgroundColors;
@@ -856,6 +856,13 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 		}
 	}
 
+	/**
+	 * Please avoid calling this method.
+	 */
+	public void updateRawMap(int x, int y, RawMapSymbol rms) {
+		this.rawMap[x][y] = rms.getSym();
+	}
+
 	public void set(int x, int y, IMapCell mc) {
 		Boolean chasmBefore = null;
 		Boolean floorBefore = null;
@@ -878,7 +885,9 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 		if (!done)
 			return;
 
-		rawMap[x][y] = mc.toRawMapSymbol().getSym();
+		final RawMapSymbol rms = mc.toRawMapSymbol();
+		rawMap[x][y] = rms.getSym();
+		updateSearchMaps(x, y, rms);
 		assert floorBefore != null && chasmBefore != null;
 
 		final Coord c = Coord.get(x, y);
@@ -980,7 +989,9 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 					break;
 				}
 				final boolean onEdge = grid.isOnEdge(x, y);
-				rawMap[x][y] = (onEdge ? RawMapSymbol.WALL : RawMapSymbol.FLOOR).getSym();
+				final RawMapSymbol rms = onEdge ? RawMapSymbol.WALL : RawMapSymbol.FLOOR;
+				updateSearchMaps(x, y, rms);
+				rawMap[x][y] = rms.getSym();
 				if (!onEdge) {
 					final ILevelColors<T> levelColors = colorCenter.getLevelColors();
 					if (levelColors != null)
@@ -1557,10 +1568,7 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 
 	@Override
 	public String toString() {
-		if (grid == null)
-			return Grids.printc(rawMap);
-		else
-			return grid.toString();
+		return grid == null ? Grids.printc(rawMap) : grid.toString();
 	}
 
 	Set<Coord> turnFoosIntoBlahsOrBackInRawMap(RawMapSymbol in, /* @Nullable */ Set<Coord> doors,
@@ -2115,6 +2123,15 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 		throw Utils.newUnmatchedISE(smk);
 	}
 
+	private void updateSearchMaps(int x, int y, RawMapSymbol rms) {
+		if (waterbornMap != null)
+			waterbornMap.update(x, y, rms);
+		if (flyersMap != null)
+			flyersMap.update(x, y, rms);
+		if (groundMap != null)
+			groundMap.update(x, y, rms);
+	}
+
 	private void contributeToTeamToCoords(IAnimate e) {
 		final Team team = e.getTeam();
 		HashSet<Coord> coords = teamToCoords.get(team);
@@ -2259,7 +2276,7 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 		}
 
 		protected void initStarSearch(Level<?> encloser) {
-			starSearch = Searchs.astarSearch(encloser.rawMap, kind);
+			starSearch = Searchs.aStarSearch(encloser.rawMap, kind);
 			if (Global.DEBUG) {
 				Global.infoLog(Tags.GAME, "Initialized A* map for " + kind);
 				// Global.infoLog(Tags.GAME, starSearch.toString());
@@ -2271,6 +2288,27 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 			if (Global.DEBUG) {
 				Global.infoLog(Tags.GAME, "Initialized Dijkstra map for " + kind);
 				// Global.infoLog(Tags.GAME, dijsktraMap.toString());
+			}
+		}
+
+		protected void update(int x, int y, RawMapSymbol rms) {
+			if (starSearch != null) {
+				final double weight = Searchs.aStarWeight(rms, kind);
+				final int width = starSearch.getWidth();
+				final int height = starSearch.getHeight();
+				if (x < 0 || y < 0 || width <= x || height <= y)
+					assert false;
+				else
+					starSearch.changeCellWeight(x, y, weight);
+			}
+			if (dijsktraMap != null) {
+				final double weight = Searchs.dijsktraWeight(rms, kind);
+				final int width = dijsktraMap.width;
+				final int height = dijsktraMap.height;
+				if (x < 0 || y < 0 || width <= x || height <= y)
+					assert false;
+				else
+					dijsktraMap.physicalMap[x][y] = weight;
 			}
 		}
 

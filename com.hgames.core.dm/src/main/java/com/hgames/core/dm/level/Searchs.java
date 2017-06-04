@@ -14,7 +14,7 @@ import squidpony.squidmath.AStarSearch;
  */
 public class Searchs {
 
-	public static AStarSearch astarSearch(char[][] rawMap, SearchMapsKind smk) {
+	public static AStarSearch aStarSearch(char[][] rawMap, SearchMapsKind smk) {
 		final int width = rawMap.length;
 		final int height = width == 0 ? 0 : rawMap[0].length;
 		final double[][] weights = new double[width][height];
@@ -27,21 +27,23 @@ public class Searchs {
 					continue;
 				}
 
-				switch (smk) {
-				case WATERBORN:
-					weights[x][y] = aStarWaterbornWeight(rms);
-					continue;
-				case FLYING:
-					weights[x][y] = aStarFlyingWeight(rms);
-					continue;
-				case CLASSICAL:
-					weights[x][y] = aStarClassicalWeight(rms);
-					continue;
-				}
+				weights[x][y] = aStarWeight(rms, smk);
 			}
 		}
 
 		return new AStarSearch(weights, AStarSearch.SearchType.CHEBYSHEV);
+	}
+
+	static double aStarWeight(RawMapSymbol rms, SearchMapsKind smk) {
+		switch (smk) {
+		case WATERBORN:
+			return aStarWaterbornWeight(rms);
+		case FLYING:
+			return aStarFlyingWeight(rms);
+		case CLASSICAL:
+			return aStarClassicalWeight(rms);
+		}
+		throw Utils.newUnmatchedISE(smk);
 	}
 
 	public static DijkstraMap dijkstraMap(char[][] rawMap, SearchMapsKind smk) {
@@ -61,22 +63,23 @@ public class Searchs {
 						continue;
 					}
 
-					switch (smk) {
-					case WATERBORN:
-						weights[x][y] = dijkstraWaterbornWeight(rms);
-						continue;
-					case FLYING:
-						weights[x][y] = dijkstraFlyingWeight(rms);
-						continue;
-					case CLASSICAL:
-						weights[x][y] = dijkstraClassicalWeight(rms);
-						continue;
-					}
-					throw Utils.newUnmatchedISE(smk);
+					weights[x][y] = dijsktraWeight(rms, smk);
 				}
 			}
 
 			return new DijkstraMap(weights, DijkstraMap.Measurement.CHEBYSHEV);
+		}
+		throw Utils.newUnmatchedISE(smk);
+	}
+
+	static double dijsktraWeight(RawMapSymbol rms, SearchMapsKind smk) {
+		switch (smk) {
+		case WATERBORN:
+			return dijkstraWaterbornWeight(rms);
+		case FLYING:
+			return dijkstraFlyingWeight(rms);
+		case CLASSICAL:
+			return dijkstraClassicalWeight(rms);
 		}
 		throw Utils.newUnmatchedISE(smk);
 	}

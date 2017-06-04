@@ -197,10 +197,12 @@ public class CommandParser {
 					if (mk == MKind.PLAYER)
 						continue;
 					final String presented = emsgs.presentMonsterKind(mk);
-					if (presented.equals(tail)) {
-						return Sum.<Command, String> createLeft(
-								new InvokeCommand(CommandKind.INVOKE, true, full, mk));
-					}
+					final boolean match = tail.startsWith(presented);
+					if (!match)
+						continue;
+					final boolean ally = tail.equals(presented + " ally");
+					return Sum.<Command, String> createLeft(
+							new InvokeCommand(CommandKind.INVOKE, true, full, mk, ally));
 				}
 				final StringBuilder msg = new StringBuilder(MKind.values().length * 16);
 				msg.append("Unrecognized monster kind: " + tail + ". Recognized monster kinds are:");

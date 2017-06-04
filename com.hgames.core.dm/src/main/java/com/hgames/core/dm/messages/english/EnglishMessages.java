@@ -1446,7 +1446,7 @@ public class EnglishMessages extends MessagesSkeleton {
 
 	@Override
 	public String crunchFoliage() {
-		return "Repeated walking on this square of foliage reduces it to a pulp of grass.";
+		return "Repeated walking on this foliage reduces it to a pulp of grass.";
 	}
 
 	@Override

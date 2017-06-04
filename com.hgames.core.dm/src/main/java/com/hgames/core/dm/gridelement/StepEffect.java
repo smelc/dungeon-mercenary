@@ -166,7 +166,7 @@ public final class StepEffect implements Serializable, IEventHandler {
 						f.setStackTerrain(FloorTerrain.GRASSES[FloorTerrain.GRASSES.length - 1]);
 						if (player) {
 							game.getMessageService().write(game.getGlobal().messages.crunchFoliage());
-							level.rawMap[cdest.x][cdest.y] = RawMapSymbol.HIGH_GRASS.sym;
+							level.updateRawMap(cdest.x, cdest.y, RawMapSymbol.HIGH_GRASS);
 						}
 					}
 				}

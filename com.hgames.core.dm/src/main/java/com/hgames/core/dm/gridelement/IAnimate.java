@@ -144,6 +144,8 @@ public interface IAnimate extends InRightPartElement, IAttacker, AnimateOrItemOr
 	 */
 	public void setGroup(IGroup group);
 
+	public void setTeam(Team team);
+
 	/**
 	 * Sets this element's health to {@code 0}.
 	 */
@@ -531,6 +533,11 @@ public interface IAnimate extends InRightPartElement, IAttacker, AnimateOrItemOr
 		@Override
 		public void setGroup(IGroup group) {
 			this.group = group;
+		}
+
+		@Override
+		public void setTeam(Team team) {
+			this.team = team;
 		}
 
 		@Override

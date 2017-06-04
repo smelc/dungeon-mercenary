@@ -9,6 +9,7 @@ import com.hgames.core.dm.gridelement.IAnimate;
 import com.hgames.core.dm.level.Level;
 import com.hgames.core.dm.monster.MKind;
 import com.hgames.core.dm.monster.Monsters.MonstersFactory;
+import com.hgames.core.dm.team.Team;
 import com.hgames.lib.ByRef;
 import com.hgames.lib.collection.list.Lists;
 import com.hgames.lib.color.Colors;
@@ -23,10 +24,12 @@ public class InvokeCommand extends AbstractCommand {
 
 	/** The kind of monster to invoke */
 	protected final MKind mkind;
+	private final boolean ally;
 
-	InvokeCommand(CommandKind kind, boolean ready, String text, MKind mkind) {
+	InvokeCommand(CommandKind kind, boolean ready, String text, MKind mkind, boolean ally) {
 		super(kind, ready, text);
 		this.mkind = mkind;
+		this.ally = ally;
 	}
 
 	@Override
@@ -57,6 +60,8 @@ public class InvokeCommand extends AbstractCommand {
 			Global.infoLog(Tags.GAME, "Cannot find a destination for the invokation");
 			return;
 		}
+		if (ally)
+			monster.setTeam(Team.PLAYER_ALLIES);
 		monster.setCoord(dest);
 		final IAnimation apparition = ApparitionAnimation.create(game, level,
 				Lists.newSingletonArrayList(monster), Colors.WHITE, Colors.WHITE);
