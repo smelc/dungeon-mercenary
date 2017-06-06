@@ -1,9 +1,14 @@
 package com.hgames.gdx.desktop.dm.tests;
 
+import com.hgames.core.dm.IRace;
 import com.hgames.core.dm.gridelement.IAnimate;
+import com.hgames.core.dm.item.spell.Spell.BeamSpellKind;
 import com.hgames.core.dm.messages.english.EnglishMessages;
 import com.hgames.core.dm.monster.MKind;
+import com.hgames.core.dm.monster.AI;
+import com.hgames.core.dm.monster.AI.AIState;
 import com.hgames.core.dm.monster.Monsters.MonstersFactory;
+import com.hgames.core.dm.team.Team;
 
 /**
  * @author smelC
@@ -14,24 +19,47 @@ public class EnglishMessagesTests {
 		final MonstersFactory mf = new MonstersFactory();
 		final IAnimate sk = mf.createMonster(MKind.SKELETON);
 		final IAnimate rd = mf.createMonster(MKind.RED_DRAGON);
+		final IRace race = IRace.DWARF;
+		final Team pteam = Team.PLAYER;
+		final AI ai = new AI(AIState.WANDERING);
+		final IAnimate p1 = new IAnimate.Impl(race, "célestin", MKind.PLAYER, 5, pteam, ai, null);
+		final IAnimate p2 = new IAnimate.Impl(race, "whoknows", MKind.PLAYER, 5, pteam, ai, null);
 		final EnglishMessages msgs = new EnglishMessages();
 		System.out.println(msgs.wavesHisHandAndAProtectiveHazeCoalesesAround(sk, rd));
+		System.out.println(msgs.wavesHisHandAndAProtectiveHazeCoalesesAround(sk, p1));
+		System.out.println(msgs.wavesHisHandAndAProtectiveHazeCoalesesAround(p1, rd));
 		System.out.println(msgs.wavesHisHandAndAProtectiveHazeCoalesesAround(null, rd));
 		System.out.println(msgs.wavesHisHandAndAProtectiveHazeCoalesesAround(sk, null));
 		System.out.println("---");
 		System.out.println(msgs.wavesHisHandAndAFooBloodLustGetsDecupled(sk, rd));
+		System.out.println(msgs.wavesHisHandAndAFooBloodLustGetsDecupled(sk, p1));
+		System.out.println(msgs.wavesHisHandAndAFooBloodLustGetsDecupled(p1, rd));
 		System.out.println(msgs.wavesHisHandAndAFooBloodLustGetsDecupled(null, rd));
 		System.out.println(msgs.wavesHisHandAndAFooBloodLustGetsDecupled(sk, null));
 		System.out.println(msgs.wavesHisHandAndAFooBloodLustGetsDecupled(sk, sk));
 		System.out.println("---");
 		System.out.println(msgs.wavesHisHandAndAFooAppear(sk, MKind.BLACK_DRAGON));
+		System.out.println(msgs.wavesHisHandAndAFooAppear(p1, MKind.BLACK_DRAGON));
+		System.out.println(msgs.wavesHisHandAndAFooAppear(p1, null));
 		System.out.println(msgs.wavesHisHandAndAFooAppear(sk, null));
 		System.out.println(msgs.wavesHisHandAndAFooAppear(null, MKind.BLACK_DRAGON));
 		System.out.println("---");
 		System.out.println(msgs.wavesHisHandButProtectionFails(sk, rd));
+		System.out.println(msgs.wavesHisHandButProtectionFails(sk, p1));
+		System.out.println(msgs.wavesHisHandButProtectionFails(p1, rd));
 		System.out.println(msgs.wavesHisHandButProtectionFails(sk, null));
 		System.out.println(msgs.wavesHisHandButProtectionFails(null, rd));
 		System.out.println(msgs.wavesHisHandButProtectionFails(sk, sk));
+		System.out.println("---");
+		System.out.println(msgs.theFooIsUnaffectedByTheBeamFiredBy(sk, BeamSpellKind.FORCE, rd));
+		System.out.println(msgs.theFooIsUnaffectedByTheBeamFiredBy(p1, BeamSpellKind.VAMPIRISM, rd));
+		System.out.println(msgs.theFooIsUnaffectedByTheBeamFiredBy(sk, BeamSpellKind.QUIETUS, p1));
+		System.out.println(msgs.theFooIsUnaffectedByTheBeamFiredBy(p1, BeamSpellKind.PARALYSIS, p2));
+		System.out.println("---");
+		System.out.println(msgs.theFooIsAffectedByTheBeamFiredBy(sk, BeamSpellKind.POISON, rd));
+		System.out.println(msgs.theFooIsAffectedByTheBeamFiredBy(p1, BeamSpellKind.VAMPIRISM, rd));
+		System.out.println(msgs.theFooIsAffectedByTheBeamFiredBy(p1, BeamSpellKind.SLOWNESS, p2));
+		System.out.println(msgs.theFooIsAffectedByTheBeamFiredBy(sk, BeamSpellKind.SLOWNESS, p1));
 		System.out.println("---");
 	}
 

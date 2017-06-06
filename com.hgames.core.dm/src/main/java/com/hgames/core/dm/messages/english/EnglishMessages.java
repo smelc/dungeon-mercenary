@@ -1661,34 +1661,34 @@ public class EnglishMessages extends MessagesSkeleton {
 		result.append(" affected by the ");
 		switch (bsk) {
 		case FORCE:
-			result.append("force");
+			result.append("force ");
 			break;
 		case LIGHTNING:
-			result.append("lightning");
+			result.append("lightning ");
 			break;
 		case PARALYSIS:
-			result.append("paralysing");
+			result.append("paralysing ");
 			break;
 		case POISON:
-			result.append("poisonous");
+			result.append("poisonous ");
 			break;
 		case QUIETUS:
-			result.append("quietus");
+			result.append("quietus ");
 			break;
 		case SLOWNESS:
-			result.append("slowing");
+			result.append("slowing ");
 			break;
 		case VAMPIRISM:
 			break;
 		}
-		result.append(" beam ");
+		result.append("beam ");
 		if (caster.isPlayer()) {
 			if (hitIsPlayer && caster != hit)
-				result.append(" fired by the other player");
+				result.append("fired by the other player");
 			else
-				result.append(" you fired");
+				result.append("you fired");
 		} else
-			result.append(" fired by the " + presentMonsterKind(caster.getMonsterKind()));
+			result.append("fired by the " + presentMonsterKind(caster.getMonsterKind()));
 		result.append(".");
 		return result.toString();
 	}
@@ -1729,7 +1729,7 @@ public class EnglishMessages extends MessagesSkeleton {
 		}
 		result.append(" as ");
 		if (hitIsPlayer)
-			result.append("you're hit ");
+			result.append("you're hit");
 		else {
 			switch (getGender(hit.getMonsterKind())) {
 			case MALE:
@@ -1762,8 +1762,14 @@ public class EnglishMessages extends MessagesSkeleton {
 					result.append(" by your own beam");
 					break;
 				}
-			} else
-				result.append(" by the other player's beam");
+			} else {
+				result.append(" by ");
+				if (hit.isPlayer())
+					result.append("the other player's");
+				else
+					result.append("your");
+				result.append(" beam");
+			}
 		} else
 			result.append(" by the " + presentMonsterKind(caster.getMonsterKind()) + "'s beam");
 		result.append(".");
@@ -2934,7 +2940,7 @@ public class EnglishMessages extends MessagesSkeleton {
 		}
 		final boolean capitalizeFirst = result.length() == 0;
 		if (target.isPlayer())
-			result.append(capitalizeFirst("your ", capitalizeFirst));
+			result.append(capitalizeFirst("your", capitalizeFirst));
 		else if (caster == target)
 			result.append(capitalizeFirst(toPossessive(getGender(target.getMonsterKind())), capitalizeFirst));
 		else {
