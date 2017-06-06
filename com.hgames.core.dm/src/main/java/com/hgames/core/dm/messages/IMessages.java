@@ -755,7 +755,8 @@ public interface IMessages extends com.hgames.rhogue.messages.IMessages {
 	 * @return A message telling "the {@code caster} waves his hands and a
 	 *         shield coalesces around {@code target}".
 	 */
-	public String wavesHisHandAndAProtectiveHazeCoalesesAround(IAnimate caster, IAnimate target);
+	public String wavesHisHandAndAProtectiveHazeCoalesesAround(/* @Nullable */ IAnimate caster,
+			/* @Nullable */ IAnimate target);
 
 	/**
 	 * @param caster

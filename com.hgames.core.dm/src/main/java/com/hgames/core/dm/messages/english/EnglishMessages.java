@@ -2897,12 +2897,12 @@ public class EnglishMessages extends MessagesSkeleton {
 	@Override
 	public String wavesHisHandAndAFooAppear(/* @Nullable */ IAnimate caster, /* @Nullable */ MKind appear) {
 		assert !(caster == null && appear == null);
-		final boolean finalDot = appear == null;
 		final StringBuilder result;
 		if (caster == null) {
 			result = new StringBuilder();
 			result.append("A ");
 		} else {
+			final boolean finalDot = appear == null;
 			result = wavesHisHands(caster, finalDot);
 			if (!finalDot)
 				result.append(" and a ");
@@ -2940,7 +2940,7 @@ public class EnglishMessages extends MessagesSkeleton {
 		else {
 			result.append(capitalizeFirst("the ", capitalizeFirst));
 			result.append(presentMonsterKind(target.getMonsterKind()));
-			result.append("'s ");
+			result.append("'s");
 		}
 		result.append(" blood lust looks decupled.");
 		return result.toString();
@@ -2948,8 +2948,20 @@ public class EnglishMessages extends MessagesSkeleton {
 
 	@Override
 	public String wavesHisHandAndAProtectiveHazeCoalesesAround(IAnimate caster, IAnimate target) {
-		final StringBuilder result = wavesHisHands(caster, false);
-		result.append(" and a protective haze coalesces around ");
+		assert !(caster == null && target == null);
+		final StringBuilder result;
+		if (caster == null) {
+			result = new StringBuilder();
+			result.append("A ");
+		} else {
+			final boolean finalDot = target == null;
+			result = wavesHisHands(caster, finalDot);
+			if (finalDot)
+				return result.toString();
+			result.append(" and a ");
+		}
+		assert caster != null && target != null;
+		result.append("protective haze coalesces around ");
 		if (target.isPlayer())
 			result.append("you");
 		else if (caster == target)
@@ -2966,18 +2978,34 @@ public class EnglishMessages extends MessagesSkeleton {
 	public String wavesHisHandButProtectionFails(/* @Nullable */ IAnimate caster,
 			/* @Nullable */ IAnimate target) {
 		assert !(caster == null && target == null);
-		final boolean finalDot = target == null;
-		final StringBuilder result = wavesHisHands(caster, finalDot);
-		if (finalDot)
-			return result.toString();
-		assert target != null;
-		result.append(", but nothing happens as the air around ");
-		if (target.isPlayer())
-			result.append("you");
-		else {
-			result.append(toComplementPronoun(getGender(target.getMonsterKind())));
+		final StringBuilder result;
+		if (caster == null) {
+			result = new StringBuilder();
+			result.append("The air around ");
+			if (target.isPlayer())
+				result.append("you");
+			else {
+				result.append("the ");
+				result.append(presentMonsterKind(target.getMonsterKind()));
+			}
+			result.append(" is saturated with protection magic.");
+		} else {
+			final boolean finalDot = target == null;
+			result = wavesHisHands(caster, finalDot);
+			if (finalDot)
+				return result.toString();
+			assert target != null;
+			result.append(", but nothing happens as the air around ");
+			if (target.isPlayer())
+				result.append("you");
+			else {
+				if (target == caster)
+					result.append(toComplementPronoun(getGender(target.getMonsterKind())));
+				else
+					result.append("the " + presentMonsterKind(target.getMonsterKind()));
+			}
+			result.append(" is saturated with protection magic already.");
 		}
-		result.append(" is saturated with protection magic already.");
 		return result.toString();
 	}
 
