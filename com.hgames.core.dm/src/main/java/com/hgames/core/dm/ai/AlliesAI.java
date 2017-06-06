@@ -64,57 +64,22 @@ public class AlliesAI<T> extends AIForAll<T> {
 
 		switch (ai.getState()) {
 		case GUARDING:
-			/* Allies never guard */
+			/* Allies never guard, hence fallbacking */
+		case HUNTING:
 			default_();
 			return;
-		case HUNTING: {
-			default_();
-			return;
-		}
 		case WANDERING:
-			final boolean hunted = hunt(false);
-			if (hunted)
+			final HuntResult hr = hunt(false);
+			switch (hr) {
+			case FRUSTRATED:
+				wander();
 				return;
-			assert ai.getState() == AIState.WANDERING;
-			/* XXX CH I should try to guard */
-			List<Coord> path = ai.getPath();
-			if (path != null && !path.isEmpty()) {
-				/* Continue wandering */
-				final boolean peakFrustration = Wandering.tryWander(this, level, false);
-				if (DEBUG) {
-					Global.infoLog(Tags.AI, animate.toString() + " tried to wander"
-							+ (peakFrustration ? " (and its frustration is peaking)" : ""));
-				}
-				if (peakFrustration) {
-					path = pathToGetCloseToPlayer();
-					if (path != null && !path.isEmpty()) {
-						if (DEBUG)
-							Global.infoLog(Tags.AI, "but a new path: " + path + " was obtained");
-						ai.setPath(path);
-						Wandering.tryWander(this, level, false);
-					} else {
-						if (DEBUG)
-							Global.infoLog(Tags.AI, "and nothing could be done about it");
-					}
-				}
-				return;
-			} else {
-				/* Get new path */
-				path = pathToGetCloseToPlayer();
-				if (path == null || path.isEmpty()) {
-					if (DEBUG)
-						Global.infoLog(Tags.AI, animate.toString() + " could not obtain a new path");
-					/* Cannot do */
-					return;
-				} else {
-					ai.setPath(path);
-					if (DEBUG)
-						Global.infoLog(Tags.AI,
-								animate.toString() + " obtained a new path and is about to wander");
-					Wandering.tryWander(this, level, false);
-				}
+			case HUNTED:
+			case WANDERED:
+				/* Something was done already */
 				return;
 			}
+			throw Utils.newUnmatchedISE(hr);
 		case SLEEPING:
 			// TODO CH Wake up if player is nearby
 			/* Easy */
@@ -124,12 +89,63 @@ public class AlliesAI<T> extends AIForAll<T> {
 	}
 
 	protected void default_() {
-		final boolean hunted = hunt(true);
-		if (!hunted) {
-			final AI ai = animate.getAI();
-			/* State changed or frustration is too high */
-			if (ai.getState() != AIState.HUNTING || tooMuchFrustrated())
-				tryGetCloseToPlayer();
+		assert animate.getLevel() != null;
+
+		final HuntResult hr = hunt(true);
+		switch (hr) {
+		case FRUSTRATED:
+			if (tooMuchFrustrated()) {
+				final AI ai = animate.getAI();
+				ai.setWandering(null);
+				wander();
+			}
+			return;
+		case HUNTED:
+		case WANDERED:
+			return;
+		}
+		throw Utils.newUnmatchedISE(hr);
+	}
+
+	private void wander() {
+		final Level<?> level = animate.getLevel();
+		assert level != null;
+		final AI ai = animate.getAI();
+		assert ai.getState() == AIState.WANDERING;
+		List<Coord> path = ai.getPath();
+		if (path != null && !path.isEmpty()) {
+			/* Continue wandering */
+			final boolean peakFrustration = Wandering.tryWander(this, level, false);
+			if (DEBUG) {
+				Global.infoLog(Tags.AI, animate.toString() + " tried to wander"
+						+ (peakFrustration ? " (and its frustration is peaking)" : ""));
+			}
+			if (peakFrustration) {
+				path = pathToGetCloseToPlayer();
+				if (path != null && !path.isEmpty()) {
+					if (DEBUG)
+						Global.infoLog(Tags.AI, "but a new path: " + path + " was obtained");
+					ai.setPath(path);
+					Wandering.tryWander(this, level, false);
+				} else {
+					if (DEBUG)
+						Global.infoLog(Tags.AI, "and nothing could be done about it");
+				}
+			}
+		} else {
+			/* Get new path */
+			path = pathToGetCloseToPlayer();
+			if (path == null || path.isEmpty()) {
+				if (DEBUG)
+					Global.infoLog(Tags.AI, animate.toString() + " could not obtain a new path");
+				/* Cannot do */
+			} else {
+				ai.setPath(path);
+				if (DEBUG)
+					Global.infoLog(Tags.AI,
+							animate.toString() + " obtained a new path and is about to wander");
+				Wandering.tryWander(this, level, false);
+			}
 		}
 	}
 
@@ -137,20 +153,29 @@ public class AlliesAI<T> extends AIForAll<T> {
 	 * @boolean alwaysChangeState To change the AI's state to hunting no matter
 	 *          what. Give false if you wanna keep the AI's existing path in
 	 *          case this method fails.
-	 * @return Whether hunting succeeded.
+	 * @return What was done
 	 */
-	private boolean hunt(boolean alwaysChangeState) {
+	private HuntResult hunt(boolean alwaysChangeState) {
 		final Level<?> level = animate.getLevel();
-		if (level == null)
-			return false;
+		assert level != null;
 		final AI ai = animate.getAI();
 		/* @Nullable */ IAnimate hunted = ai.getHunted();
 		if (isInvalidHuntingTarget(hunted)) {
 			/* No target, or target needs updating */
 			hunted = chooseHuntingTarget(level);
 			if (hunted == null) {
-				ai.incFrustation(true);
-				return false;
+				/*
+				 * I was supposed to hunt, but could not do it; and no new
+				 * target is available.
+				 */
+				ai.setWandering(null);
+				wander();
+				/*
+				 * We don't check if wandering was possible, since we have no
+				 * fallback anyway. The caller should think something was done
+				 * in all cases.
+				 */
+				return HuntResult.WANDERED;
 			}
 			if (alwaysChangeState)
 				ai.startHunting(hunted, true);
@@ -160,10 +185,10 @@ public class AlliesAI<T> extends AIForAll<T> {
 		if (frustrated)
 			ai.incFrustation(true);
 		else {
-			// This resets the frustration.
+			/* This resets the frustration. */
 			ai.setHunting(hunted, true, true);
 		}
-		return !frustrated;
+		return frustrated ? HuntResult.FRUSTRATED : HuntResult.HUNTED;
 	}
 
 	/**
@@ -217,18 +242,6 @@ public class AlliesAI<T> extends AIForAll<T> {
 		}
 
 		return PCELL.get();
-	}
-
-	/** Whether the trial was successful */
-	private boolean tryGetCloseToPlayer() {
-		final List<Coord> path = pathToGetCloseToPlayer();
-		if (path == null)
-			return false;
-		if (!path.isEmpty()) {
-			final AI ai = animate.getAI();
-			ai.setWandering(path);
-		}
-		return true;
 	}
 
 	/**
@@ -310,5 +323,12 @@ public class AlliesAI<T> extends AIForAll<T> {
 		if (!hasLOS(animate, enemy))
 			return -1;
 		return Math.max(0, result - (isTargetOfPlayer ? 3 : 0));
+	}
+
+	/**
+	 * @author smelC
+	 */
+	private static enum HuntResult {
+		HUNTED, FRUSTRATED, WANDERED,
 	}
 }
