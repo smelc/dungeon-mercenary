@@ -251,7 +251,7 @@ public final class MonsterSpellTargetChooser {
 			return false;
 		final boolean hasLOS = level.grid.calculateLOS(!attacker.isPlayer(), attacker.getX(), attacker.getY(),
 				beamTarget.x, beamTarget.y);
-		if (hasLOS) {
+		if (!hasLOS) {
 			/* Unacceptable */
 			return false;
 		}
