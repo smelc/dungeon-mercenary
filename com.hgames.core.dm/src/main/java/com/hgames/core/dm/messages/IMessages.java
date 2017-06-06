@@ -612,7 +612,6 @@ public interface IMessages extends com.hgames.rhogue.messages.IMessages {
 	 *            Makes only sense if {@code disappearance} is false. It
 	 *            indicates if the disappearance was visible.
 	 */
-	// FIXME CH Use AddableToUncreatedLevel
 	public String theFooTeleportsInABlueHaze(IAnimate animate, boolean disappearance,
 			boolean disappearanceWasVisible);
 
@@ -623,13 +622,12 @@ public interface IMessages extends com.hgames.rhogue.messages.IMessages {
 	 *            Whether this is the message for {@code item/bk} disappearing
 	 *            from its teleportation source, or for {@code item/bk}
 	 *            appearing at its teleporation destination.
-	 * @param item
-	 *            null if bk is non-null
-	 * @param bk
-	 *            null if item is non-null
+	 * @param movable
+	 *            A <b>non-animate</b> instance of {@link Movable}.
 	 */
-	// FIXME CH Use AddableToUncreatedLevel
-	public String theThingTeleportsInABlueHaze(boolean disappearance, Item item, BarrelKind bk);
+	public String theThingTeleportsInABlueHaze(boolean disappearance, Movable movable);
+
+	public String theDoorTeleportsInABlueHaze(boolean disappearance);
 
 	/**
 	 * Method called when a wall is teleported away by the player.

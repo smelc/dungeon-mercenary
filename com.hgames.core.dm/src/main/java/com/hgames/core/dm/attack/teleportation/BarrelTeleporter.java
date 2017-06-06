@@ -1,5 +1,7 @@
 package com.hgames.core.dm.attack.teleportation;
 
+import com.hgames.core.dm.level.BarrelNCoord;
+
 import com.hgames.core.dm.attack.IAttackSolver;
 import com.hgames.core.dm.game.Game;
 import com.hgames.core.dm.gridelement.IMapCell;
@@ -34,11 +36,11 @@ public final class BarrelTeleporter extends ThingTeleporter.FloorTeleporter<Barr
 
 	@Override
 	protected void addTeleportationInfo(Coord src, BarrelKind bk, Coord dest) {
-		final IMessages messages = game.getGlobal().messages;
+		final IMessages messages = game.getMessages();
 		if (Boolean.TRUE.equals(level.visibleByPlayersFOV(src)))
-			toPourInto.addInfo(messages.theThingTeleportsInABlueHaze(true, null, bk));
+			toPourInto.addInfo(messages.theThingTeleportsInABlueHaze(true, new BarrelNCoord(bk, src)));
 		if (Boolean.TRUE.equals(level.visibleByPlayersFOV(dest)))
-			toPourInto.addInfo(messages.theThingTeleportsInABlueHaze(false, null, bk));
+			toPourInto.addInfo(messages.theThingTeleportsInABlueHaze(false, new BarrelNCoord(bk, dest)));
 	}
 
 }

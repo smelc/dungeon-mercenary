@@ -1,5 +1,6 @@
 package com.hgames.core.dm.attack.teleportation;
 
+import com.hgames.core.dm.item.ItemNCoord;
 import com.hgames.core.dm.ItemOrTrap;
 import com.hgames.core.dm.attack.IAttackSolver;
 import com.hgames.core.dm.game.Game;
@@ -41,9 +42,9 @@ public final class ItemTeleporter extends ThingTeleporter.FloorTeleporter<Item> 
 	protected void addTeleportationInfo(Coord src, Item item, Coord dest) {
 		final IMessages messages = game.getMessages();
 		if (Boolean.TRUE.equals(level.visibleByPlayersFOV(src)))
-			toPourInto.addInfo(messages.theThingTeleportsInABlueHaze(true, item, null));
+			toPourInto.addInfo(messages.theThingTeleportsInABlueHaze(true, new ItemNCoord(item, src)));
 		if (Boolean.TRUE.equals(level.visibleByPlayersFOV(dest)))
-			toPourInto.addInfo(messages.theThingTeleportsInABlueHaze(false, item, null));
+			toPourInto.addInfo(messages.theThingTeleportsInABlueHaze(false, new ItemNCoord(item, dest)));
 	}
 
 }

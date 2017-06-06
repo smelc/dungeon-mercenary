@@ -9,7 +9,6 @@ import java.util.PriorityQueue;
 import java.util.Set;
 
 import com.hgames.core.dm.Global;
-import com.hgames.core.dm.ItemOrTrap;
 import com.hgames.core.dm.MustRunnable;
 import com.hgames.core.dm.Tags;
 import com.hgames.core.dm.Utils;
@@ -22,7 +21,9 @@ import com.hgames.core.dm.attack.affector.DragonBreathCellAffector;
 import com.hgames.core.dm.attack.affector.FireboltCellAffector;
 import com.hgames.core.dm.attack.force.ForceSolver;
 import com.hgames.core.dm.attack.teleportation.BarrelTeleporter;
+import com.hgames.core.dm.attack.teleportation.DoorTeleporter;
 import com.hgames.core.dm.attack.teleportation.ItemTeleporter;
+import com.hgames.core.dm.attack.teleportation.ThingTeleporter;
 import com.hgames.core.dm.attack.teleportation.WallTeleporter;
 import com.hgames.core.dm.color.HColorCenter;
 import com.hgames.core.dm.effect.EffectKind;
@@ -93,6 +94,15 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 	private MonsterSpellTargetChooser targetChooser;
 
 	protected boolean wasCast = false;
+
+	private static final FloorAttribute[] FloorAttributeTeleportOrder;
+
+	static {
+		FloorAttribute[] array = { FloorAttribute.BARREL, FloorAttribute.DOOR, FloorAttribute.ITEM,
+				FloorAttribute.ON_FIRE, FloorAttribute.TRAP };
+		FloorAttributeTeleportOrder = array;
+		assert FloorAttributeTeleportOrder.length == FloorAttribute.values().length;
+	}
 
 	public SpellSolver(Game<T> game, IAnimate attacker, Coord target, Spell spell,
 			/* @Nullable */ Coord[] beam) {
@@ -851,21 +861,33 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 			}
 			case FLOOR: {
 				final IMapCell.Floor src = (IMapCell.Floor) mc;
-				final BarrelKind bk = src.getBarrelKind();
-				if (bk != null) {
-					final BarrelTeleporter barrelTeleporter = new BarrelTeleporter(game, level, this);
-					final boolean done = barrelTeleporter.teleport(target) != null;
-					if (done)
+				for (FloorAttribute fa : FloorAttributeTeleportOrder) {
+					if (!src.hasAttribute(fa))
+						continue;
+					ThingTeleporter.FloorTeleporter<?> teleporter = null;
+					switch (fa) {
+					case BARREL:
+						teleporter = new BarrelTeleporter(game, level, this);
+						break;
+					case DOOR:
+						teleporter = new DoorTeleporter(game, level, this);
+						break;
+					case ITEM:
+						teleporter = new ItemTeleporter(game, level, this);
+						break;
+					case ON_FIRE:
+					case TRAP:
+						continue;
+					}
+					if (teleporter == null) {
+						assert false;
+						continue;
+					}
+					final boolean done = teleporter.teleport(target) != null;
+					if (done) {
 						addTeleportationAnimation(target);
-					return done;
-				}
-				final ItemOrTrap onFloor = src.getOnFloor();
-				if (onFloor != null && onFloor.isItem()) {
-					final ItemTeleporter itemTeleporter = new ItemTeleporter(game, level, this);
-					final boolean done = itemTeleporter.teleport(target) != null;
-					if (done)
-						addTeleportationAnimation(target);
-					return done;
+						return true;
+					}
 				}
 				return false;
 			}

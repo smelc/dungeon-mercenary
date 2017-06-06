@@ -22,7 +22,7 @@ import squidpony.squidmath.Coord;
  */
 // XXX Maybe Movable could be used instead of T, or T extends Movable
 // to benefit of methods in LevelExtras.
-abstract class ThingTeleporter<T> {
+public abstract class ThingTeleporter<T> {
 
 	protected final Game<?> game;
 	protected final Level<?> level;
@@ -108,7 +108,7 @@ abstract class ThingTeleporter<T> {
 	 * @author smelC
 	 * @param <T>
 	 */
-	static abstract class FloorTeleporter<T> extends ThingTeleporter<T> {
+	public static abstract class FloorTeleporter<T> extends ThingTeleporter<T> {
 
 		protected FloorTeleporter(Game<?> game, Level<?> level, IAttackSolver toPourInto) {
 			super(game, level, toPourInto);
@@ -141,6 +141,12 @@ abstract class ThingTeleporter<T> {
 			throw Utils.newUnmatchedMapCellKind(dst);
 		}
 
+		/**
+		 * @param src
+		 * @param t
+		 * @param destCoord
+		 * @return Whether teleportation could be done.
+		 */
 		protected abstract boolean solve0(IMapCell.Floor src, T t, Coord destCoord);
 
 		@Override

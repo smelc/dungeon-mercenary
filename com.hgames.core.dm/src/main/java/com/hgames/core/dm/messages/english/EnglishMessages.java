@@ -2242,20 +2242,37 @@ public class EnglishMessages extends MessagesSkeleton {
 	}
 
 	@Override
-	public String theThingTeleportsInABlueHaze(boolean disappearance, Item item, BarrelKind k) {
+	public String theThingTeleportsInABlueHaze(boolean disappearance, Movable m) {
 		final StringBuilder builder = new StringBuilder();
 		builder.append("With a blue smoke, ");
 		builder.append(disappearance ? "the" : "a");
 		builder.append(" ");
-		if (item == null) {
-			assert k != null;
-			builder.append(en_presentBarrelKind(k));
+		switch (m.getMovableKind()) {
+		case ANIMATE:
+			assert false;
+			return "";
+		case BARREL:
+			final BarrelNCoord bnc = ((BarrelNCoord) m);
+			builder.append(en_presentBarrelKind(bnc.bk));
 			builder.append(" barrel");
-		} else {
-			assert k == null;
-			builder.append(getSimpleNounPhrase(item));
+			break;
+		case ITEM:
+			final ItemNCoord inc = ((ItemNCoord) m);
+			builder.append(getSimpleNounPhrase(inc.item));
+			break;
 		}
 		builder.append(" ");
+		builder.append(disappearance ? "vanishes" : "appears");
+		builder.append(".");
+		return builder.toString();
+	}
+
+	@Override
+	public String theDoorTeleportsInABlueHaze(boolean disappearance) {
+		final StringBuilder builder = new StringBuilder();
+		builder.append("With a blue smoke, ");
+		builder.append(disappearance ? "the" : "a");
+		builder.append(" door ");
 		builder.append(disappearance ? "vanishes" : "appears");
 		builder.append(".");
 		return builder.toString();
