@@ -396,7 +396,7 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 			addInfo(game.getMessages().theFooLooksHealthier(spellTarget, false, true), icolor);
 			animationsPerformer.enqueueStatusPanelAnimation(
 					new HealthPotionAnimation(spellTarget, currentHealth, fullHealth));
-			post = IAnimation.Sequence.createNineCircle(spellTarget, icolor, false);
+			post = IAnimation.Sequence.createNineCircle(spellTarget, icolor);
 			post.setLockInputAndIgnoreScheduling();
 		} else
 			post = null;
@@ -758,7 +758,7 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 			final T color = hcc.getFGColor(skeleton);
 			if (color != null)
 				addAnimation(IAnimation.Sequence.createNineSparks(level, skeleton_c, hcc.toIColor(color),
-						global.detailRNG, 3, false));
+						global.detailRNG));
 		}
 		return true;
 	}
@@ -1198,8 +1198,7 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 
 	private void addNineSparksAnimation(Level<?> level_, Coord coord, IColor color) {
 		if (level_ != null)
-			addAnimation(
-					IAnimation.Sequence.createNineSparks(level_, coord, color, global.detailRNG, 3, false));
+			addAnimation(IAnimation.Sequence.createNineSparks(level_, coord, color, global.detailRNG));
 	}
 
 	private void addTintOrBeamAnimation(Coord start, IColor color, Coord end) {

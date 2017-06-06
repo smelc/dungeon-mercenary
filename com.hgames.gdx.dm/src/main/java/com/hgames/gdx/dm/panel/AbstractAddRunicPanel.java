@@ -6,6 +6,7 @@ import com.hgames.core.dm.animations.IAnimation;
 import com.hgames.core.dm.gridelement.IAnimate;
 import com.hgames.core.dm.item.IRunic;
 import com.hgames.core.dm.item.ItemWithRunics;
+import com.hgames.core.dm.messages.IMessages;
 import com.hgames.core.dm.item.IRunic.RunicKind;
 import com.hgames.gdx.dm.GDXGame;
 
@@ -41,10 +42,10 @@ public abstract class AbstractAddRunicPanel extends InGameMenu {
 		/* Then remove runic from the player's inventory */
 		final boolean rmed = player.getInventory().removeOne(toRemove);
 		if (rmed) {
-			final Global global = game.getGlobal();
-			game.getMessageService().write(global.messages.aHazeCoalescesAround(item, anim));
-			game.getAnimationsPerformer().enqueueAnimation(IAnimation.Sequence.createAllNineSparks(
-					player.getLevel(), player.toCoord(), anim.getColor(), global.detailRNG, false));
+			final IMessages msgs = game.getMessages();
+			game.getMessageService().write(msgs.aHazeCoalescesAround(item, anim));
+			game.getAnimationsPerformer().enqueueAnimation(IAnimation.Sequence.createNineSparks(
+					player.getLevel(), player.toCoord(), anim.getColor(), game.getDetailRNG()));
 			game.getPermanentInventoryPanel().addRunicPopDown(toRemove);
 		} else
 			Global.log(Tags.GAME,

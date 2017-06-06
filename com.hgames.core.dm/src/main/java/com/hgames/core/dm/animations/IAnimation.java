@@ -22,6 +22,7 @@ import squidpony.squidmath.RNG;
  */
 public interface IAnimation {
 
+	// Move to AtomicAnimation
 	/** The level on which the animation takes place */
 	public Level<?> getLevel();
 
@@ -344,9 +345,9 @@ public interface IAnimation {
 			return result;
 		}
 
-		public static final float DEFAULT_NINE_SPARKS_DURATION = 0.15f;
+		public static final float DEFAULT_NINE_SPARKS_ATOM_DURATION = 0.15f;
 
-		public static final float DEFAULT_NINE_CIRCLE_DURATION = 0.09f;
+		private static final float DEFAULT_NINE_CIRCLE_ATOM_DURATION = 0.09f;
 
 		@Override
 		public String toString() {
@@ -362,20 +363,6 @@ public interface IAnimation {
 			final List<IAnimation> list = new ArrayList<IAnimation>(2);
 			list.add(first);
 			list.add(second);
-			return create(level, list);
-		}
-
-		public static IAnimation create(Level<?> level, IAnimation first, IAnimation second, IAnimation thd) {
-			final List<IAnimation> list = new ArrayList<IAnimation>(2);
-			if (first != null)
-				/* Defense */
-				list.add(first);
-			if (second != null)
-				/* Defense */
-				list.add(second);
-			if (thd != null)
-				/* Defense */
-				list.add(thd);
 			return create(level, list);
 		}
 
@@ -395,51 +382,45 @@ public interface IAnimation {
 			}
 		}
 
+		private static final Direction[] DIR_BUF = new Direction[Direction.values().length];
+
 		/**
 		 * @param duration
 		 * @return An animation that tints the center of nine cells, and
 		 *         randomly tint members of the nine cells around this center.
 		 */
 		public static IAnimation createNineSparks(Level<?> level, float duration, Coord center, IColor tinter,
-				RNG detail, int chance, boolean filterWalls) {
+				RNG detail) {
 			final List<Tint> subs = new ArrayList<Tint>(10);
 
+			detail.shuffle(Direction.values(), DIR_BUF);
+
 			/* No delay for the first one */
-			subs.add(new Tint(level, 0f, center, tinter, filterWalls));
-			for (Direction d : Direction.values()) {
+			subs.add(new Tint(level, 0f, center, tinter, false));
+			for (Direction d : DIR_BUF) {
 				if (d == Direction.NONE)
 					continue;
-				if (detail.nextInt(chance) == 0) {
-					final boolean neg = detail.nextBoolean();
-					final int off = detail.nextInt(26);
-					final int noise = (neg ? -1 : 1) * off;
-					subs.add(new Tint(level, duration, center.translate(d),
-							ImmutableIColor.whiteify(tinter, 50 + noise), filterWalls));
-				}
+				final boolean neg = detail.nextBoolean();
+				final int off = detail.nextInt(26);
+				final int noise = (neg ? -1 : 1) * off;
+				subs.add(new Tint(level, duration, center.translate(d),
+						ImmutableIColor.whiteify(tinter, 50 + noise), false));
 			}
 			assert subs.size() <= 10;
 			return create(level, subs);
 		}
 
-		public static IAnimation createNineSparks(Level<?> level, Coord center, IColor tinter, RNG detail,
-				int chance, boolean filterWalls) {
-			return createNineSparks(level, DEFAULT_NINE_SPARKS_DURATION, center, tinter, detail, chance,
-					filterWalls);
-		}
-
-		public static IAnimation createAllNineSparks(Level<?> level, Coord center, IColor tinter, RNG detail,
-				boolean filterWalls) {
-			return createNineSparks(level, DEFAULT_NINE_SPARKS_DURATION, center, tinter, detail, 1,
-					filterWalls);
+		public static IAnimation createNineSparks(Level<?> level, Coord center, IColor tinter, RNG detail) {
+			return createNineSparks(level, DEFAULT_NINE_SPARKS_ATOM_DURATION, center, tinter, detail);
 		}
 
 		/**
-		 * @param duration
-		 *            Likely use {@link #DEFAULT_NINE_CIRCLE_DURATION}.
+		 * @param atomDuration
+		 *            Likely use {@link #DEFAULT_NINE_CIRCLE_ATOM_DURATION}.
 		 * @return An animation that tints nine cells in circle-like sequence.
 		 */
-		public static IAnimation createNineCircle(Level<?> level, float duration, Coord center, IColor tinter,
-				boolean filterWalls) {
+		private static IAnimation createNineCircle(Level<?> level, float atomDuration, Coord center,
+				IColor tinter) {
 			final List<Tint> subs = new ArrayList<Tint>(10);
 
 			Direction dir = null;
@@ -454,16 +435,15 @@ public interface IAnimation {
 						break;
 				}
 				assert dir != null;
-				subs.add(new Tint(level, duration, center.translate(dir), tinter, filterWalls));
+				subs.add(new Tint(level, atomDuration, center.translate(dir), tinter, false));
 			}
 			assert subs.size() <= 9;
 			return create(level, subs);
 		}
 
-		// FIXME CH Use this constructor more often
-		public static IAnimation createNineCircle(IAnimate target, IColor tinter, boolean filterWalls) {
-			return createNineCircle(target.getLevel(), DEFAULT_NINE_CIRCLE_DURATION, target.toCoord(), tinter,
-					filterWalls);
+		public static IAnimation createNineCircle(IAnimate target, IColor tinter) {
+			return createNineCircle(target.getLevel(), DEFAULT_NINE_CIRCLE_ATOM_DURATION, target.toCoord(),
+					tinter);
 		}
 
 		/**
@@ -521,7 +501,8 @@ public interface IAnimation {
 
 		public static IAnimation createTenSparks(Level<?> level, Coord center, RNG detail,
 				boolean filterWalls, IColor... tinters) {
-			return createTenSparks(level, DEFAULT_NINE_SPARKS_DURATION, center, detail, filterWalls, tinters);
+			return createTenSparks(level, DEFAULT_NINE_SPARKS_ATOM_DURATION, center, detail, filterWalls,
+					tinters);
 		}
 	}
 
