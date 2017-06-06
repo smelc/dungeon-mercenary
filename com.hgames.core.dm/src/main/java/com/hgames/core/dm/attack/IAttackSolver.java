@@ -274,13 +274,13 @@ public interface IAttackSolver {
 				 * same team hit each other (bounce of Force runic).
 				 */
 				if (!attackerAE.getTeam().equals(wounded.getRace()) && attackerAE.getTeam() != Team.NEUTRAL)
-					woundedAI.setHunting(attackerAE,
+					woundedAI.startHunting(attackerAE,
 							/* change state? */
 							sleeping || wounded.getRace().getIntelligence() != Intelligence.SMART);
 				if (attackerAE.isPlayer() && wounded.getTeam() != Team.NEUTRAL) {
 					/* So that allies of players can use this information */
 					final AI ai = attackerAE.getAI();
-					ai.setHunting(wounded, true);
+					ai.startHunting(wounded, true);
 				}
 				break;
 			case BOMB:

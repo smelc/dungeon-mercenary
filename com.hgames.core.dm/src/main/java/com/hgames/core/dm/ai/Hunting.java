@@ -23,6 +23,8 @@ import com.hgames.core.dm.item.spell.Spell;
 import com.hgames.core.dm.item.spell.Spell.SpellKind;
 import com.hgames.core.dm.level.Level;
 import com.hgames.core.dm.monster.AI;
+import com.hgames.core.dm.monster.AI.AIState;
+import com.hgames.core.dm.monster.PathHolder;
 import com.hgames.core.dm.pool.HPool;
 import com.hgames.core.dm.team.Team;
 import com.hgames.lib.choice.DoublePriorityCell;
@@ -42,17 +44,20 @@ public class Hunting {
 	private static final DoublePriorityCell<IAnimate> DPCELL = DoublePriorityCell.createEmpty();
 
 	public static <T> void startHunting(AIForAll<T> mte, AI mas, IAnimate target) {
-		mas.setHunting(target, true);
+		mas.startHunting(target, true);
 		tryHunting(mte, mas);
 	}
 
 	static <T> void tryHunting(AIForAll<T> mte, AI mas) {
+		assert mas.getState() == AIState.HUNTING;
 		final boolean increaseFrustration = huntTarget(mte, mas);
 		if (increaseFrustration) {
+			// FIXME CH Should be 'true' right ?
 			mas.incFrustation(false);
-			if (mas.tooMuchFrustrated(false))
+			if (mte.tooMuchFrustrated())
 				mas.setWandering(null);
 		} else
+			// FIXME CH Should be 'true' right ?
 			mas.resetFrustration(false);
 
 		final IAnimate hunted = mas.getHunted();
@@ -67,17 +72,24 @@ public class Hunting {
 						.getMemory() < (int) Math.floor(monster.toCoord().distance(hunted.toCoord()))) {
 					mas.incFrustation(true);
 				}
-				if (mas.tooMuchFrustrated(true))
+				if (mte.tooMuchFrustrated())
 					mas.setWandering(null);
 			}
-		}
-		/*
-		 * else monster can be en route to the stair. Don't interfere with that.
-		 */
+			/*
+			 * else monster can be en route to the stair. Don't interfere with
+			 * that.
+			 */
+		} else
+			assert false;
 	}
 
 	/** @return Whether frustration must be increased. */
 	static <T> boolean huntTarget(AIForAll<T> mte, AI mas) {
+		return huntTarget(mte, mas, mas.getHunted());
+	}
+
+	/** @return Whether frustration must be increased. */
+	static <T> boolean huntTarget(AIForAll<T> mte, PathHolder mas, IAnimate hunted) {
 		final IAnimate monster = mte.getAnimate();
 		final Level<?> level = monster.getLevel();
 		if (level == null) {
@@ -87,7 +99,6 @@ public class Hunting {
 		}
 
 		final Coord mpos = monster.toCoord();
-		final IAnimate hunted = mas.getHunted();
 		if (hunted == null) {
 			/* Should not happen */
 			Global.errLog(Tags.AI,

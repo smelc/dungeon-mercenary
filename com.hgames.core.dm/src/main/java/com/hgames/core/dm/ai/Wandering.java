@@ -11,6 +11,7 @@ import com.hgames.core.dm.gridelement.IAnimate;
 import com.hgames.core.dm.group.IGroup;
 import com.hgames.core.dm.level.Level;
 import com.hgames.core.dm.monster.AI;
+import com.hgames.core.dm.monster.AI.AIState;
 import com.hgames.core.dm.team.Team;
 
 import squidpony.squidgrid.zone.Zone;
@@ -53,10 +54,11 @@ public final class Wandering {
 	/** @return true if frustration peaked and nothing was done about it */
 	static <T> boolean tryWander(AIForAll<T> ai, Level<?> level, boolean wanderAnywhereIfTooMuchFrustrated) {
 		final AI mas = ai.getAnimate().getAI();
+		assert mas.getState() == AIState.WANDERING;
 		final boolean increaseFrustation = ai.followPath(level, mas, false);
 		if (increaseFrustation) {
 			mas.incFrustation(false);
-			final boolean tooMuchFrustrated = mas.tooMuchFrustrated(false);
+			final boolean tooMuchFrustrated = ai.tooMuchFrustrated();
 			if (tooMuchFrustrated) {
 				if (wanderAnywhereIfTooMuchFrustrated) {
 					mas.setWandering(null);

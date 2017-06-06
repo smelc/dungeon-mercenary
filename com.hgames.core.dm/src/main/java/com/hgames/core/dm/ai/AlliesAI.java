@@ -10,7 +10,6 @@ import com.hgames.core.dm.Utils;
 import com.hgames.core.dm.gridelement.IAnimate;
 import com.hgames.core.dm.level.Level;
 import com.hgames.core.dm.monster.AI;
-import com.hgames.core.dm.monster.IGuardable;
 import com.hgames.core.dm.monster.AI.AIState;
 import com.hgames.core.dm.scheduling.MonsterTurnEvent;
 import com.hgames.core.dm.team.Team;
@@ -28,8 +27,7 @@ public class AlliesAI<T> extends AIForAll<T> {
 
 	private static final DoublePriorityCell<IAnimate> PCELL = DoublePriorityCell.createEmpty();
 
-	/* Not final to ease hot swapping */
-	private static Boolean DEBUG = Boolean.FALSE;
+	private static final Boolean DEBUG = Boolean.FALSE;
 
 	public AlliesAI(MonsterTurnEvent<T> mte) {
 		super(mte.getAnimate(), mte.getGame());
@@ -66,35 +64,18 @@ public class AlliesAI<T> extends AIForAll<T> {
 
 		switch (ai.getState()) {
 		case GUARDING:
-			final Coord guarded = ai.getGuarded();
-			final IGuardable ig = guarded == null ? null
-					: level.grid.map[guarded.x][guarded.y].getGuardable();
-			if (ig == null) {
-				/* Happens if guarding becomes uninteresting */
-				default_();
-			} else {
-				IAnimate hunted = ai.getHunted();
-				if (hunted == null)
-					hunted = chooseHuntingTarget(level);
-				if (hunted == null) {
-					tryGuarding();
-				} else {
-					if (!Guarding.tryHuntingWhenGuarding(this, hunted)) {
-						/* Looks like I should guard after all */
-						tryGuarding();
-					}
-					/* else I hunted */
-				}
-			}
+			/* Allies never guard */
+			default_();
 			return;
 		case HUNTING: {
 			default_();
 			return;
 		}
 		case WANDERING:
-			final boolean hunted = hunt();
+			final boolean hunted = hunt(false);
 			if (hunted)
 				return;
+			assert ai.getState() == AIState.WANDERING;
 			/* XXX CH I should try to guard */
 			List<Coord> path = ai.getPath();
 			if (path != null && !path.isEmpty()) {
@@ -143,59 +124,54 @@ public class AlliesAI<T> extends AIForAll<T> {
 	}
 
 	protected void default_() {
-		final boolean hunted = hunt();
+		final boolean hunted = hunt(true);
 		if (!hunted) {
 			final AI ai = animate.getAI();
 			/* State changed or frustration is too high */
-			if (ai.getState() != AIState.HUNTING || ai.tooMuchFrustrated(true))
+			if (ai.getState() != AIState.HUNTING || tooMuchFrustrated())
 				tryGetCloseToPlayer();
-			else
-				ai.incFrustation(true);
 		}
 	}
 
-	protected void tryGuarding() {
-		final boolean tooMuchFrustrated = Guarding.tryGuarding(this, animate.getAI());
-		if (tooMuchFrustrated)
-			tryGetCloseToPlayer();
-	}
-
 	/**
+	 * @boolean alwaysChangeState To change the AI's state to hunting no matter
+	 *          what. Give false if you wanna keep the AI's existing path in
+	 *          case this method fails.
 	 * @return Whether hunting succeeded.
 	 */
-	protected boolean hunt() {
+	private boolean hunt(boolean alwaysChangeState) {
 		final Level<?> level = animate.getLevel();
 		if (level == null)
 			return false;
 		final AI ai = animate.getAI();
 		/* @Nullable */ IAnimate hunted = ai.getHunted();
-		final boolean changeState;
-		if (hunted == null || hunted.isDead() || !hunted.getTeam().adversaries(animate.getTeam())) {
+		if (isInvalidHuntingTarget(hunted)) {
 			/* No target, or target needs updating */
 			hunted = chooseHuntingTarget(level);
-			changeState = true;
-		} else {
-			if (isInvalidHuntingTarget(hunted)) {
-				hunted = chooseHuntingTarget(level);
-				if (hunted == null) {
-					/* Cannot do */
-					/* Forget target */
-					ai.setHunting(null, false);
-					return false;
-				}
+			if (hunted == null) {
+				ai.incFrustation(true);
+				return false;
 			}
-			changeState = false;
+			if (alwaysChangeState)
+				ai.startHunting(hunted, true);
 		}
-		if (hunted == null)
-			return false;
-		if (changeState)
-			ai.setHunting(hunted, true);
-		final boolean frustrated = Hunting.huntTarget(this, ai);
+		assert hunted != null && !isInvalidHuntingTarget(hunted);
+		final boolean frustrated = Hunting.huntTarget(this, ai, hunted);
 		if (frustrated)
 			ai.incFrustation(true);
-		return frustrated;
+		else {
+			// This resets the frustration.
+			ai.setHunting(hunted, true, true);
+		}
+		return !frustrated;
 	}
 
+	/**
+	 * @param level
+	 * @return An {@link IAnimate} who is valid w.r.t
+	 *         {@link #isInvalidHuntingTarget(com.hgames.rhogue.animate.IAnimate)}
+	 *         .
+	 */
 	private /* @Nullable */ IAnimate chooseHuntingTarget(Level<?> level) {
 		final Team myTeam = animate.getTeam();
 		final List<IAnimate> players = game.getPlayers(true);

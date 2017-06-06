@@ -26,7 +26,7 @@ public class Guarding {
 		final boolean increaseFrustration = tryGuarding0(mte, mas);
 		if (increaseFrustration) {
 			mas.incFrustation(false);
-			return mas.tooMuchFrustrated(false);
+			return mte.tooMuchFrustrated();
 		} else {
 			mas.resetFrustration(false);
 			return false;
@@ -109,7 +109,7 @@ public class Guarding {
 			/*
 			 * 'hunted' is closer to the guarded thing than me, let's hunt him!
 			 */
-			mas.setHunting(hunted, false);
+			mas.startHunting(hunted, false);
 			final boolean frustrated = Hunting.huntTarget(mte, mas);
 			return !frustrated;
 		}

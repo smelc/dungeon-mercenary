@@ -144,6 +144,11 @@ public abstract class AIForAll<T> extends SkeletalAI<IAnimate> {
 		return true;
 	}
 
+	public boolean tooMuchFrustrated() {
+		final AI ai = animate.getAI();
+		return ai.tooMuchFrustrated(animate);
+	}
+
 	Game<T> getGame() {
 		return game;
 	}

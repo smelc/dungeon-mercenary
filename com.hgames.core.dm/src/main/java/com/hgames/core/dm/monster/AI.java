@@ -18,7 +18,7 @@ import squidpony.squidmath.Coord;
  * 
  * @author smelC
  */
-public class AI implements Serializable {
+public class AI implements PathHolder, Serializable {
 
 	protected AIState state;
 
@@ -86,11 +86,17 @@ public class AI implements Serializable {
 			frustration++;
 	}
 
-	public boolean tooMuchFrustrated(boolean hunting) {
-		if (hunting) {
-			return hunted.getRace().getIntelligence().getMemory() < huntingFrustration;
-		} else
+	public boolean tooMuchFrustrated(IAnimate this_) {
+		switch (state) {
+		case WANDERING:
 			return 3 < frustration;
+		case GUARDING:
+		case HUNTING:
+			return this_.getRace().getIntelligence().getMemory() < huntingFrustration;
+		case SLEEPING:
+			return false;
+		}
+		throw com.hgames.core.dm.Utils.newUnmatchedISE(state);
 	}
 
 	/**
@@ -106,6 +112,7 @@ public class AI implements Serializable {
 		return result;
 	}
 
+	@Override
 	public/* @Nullable */LinkedList<Coord> getPath() {
 		return path == null ? null : path;
 	}
@@ -128,6 +135,7 @@ public class AI implements Serializable {
 		return path.get(i);
 	}
 
+	@Override
 	public/* @Nullable */Coord getPathEnd() {
 		return path == null || path.isEmpty() ? null : path.getLast();
 	}
@@ -186,6 +194,7 @@ public class AI implements Serializable {
 	 * 
 	 * @param path
 	 */
+	@Override
 	public void setPath(Collection<Coord> path) {
 		if (path == null)
 			this.path = null;
@@ -238,21 +247,30 @@ public class AI implements Serializable {
 	}
 
 	/**
+	 * @param hunted_
+	 * @param setStateToHunting
+	 */
+	public void startHunting(/* @Nullable */ IAnimate hunted_, boolean setStateToHunting) {
+		setHunting(hunted_, setStateToHunting, false);
+	}
+
+	/**
 	 * @param hunted
 	 */
-	public void setHunting(/* @Nullable */ IAnimate hunted, boolean changeState) {
+	public void setHunting(/* @Nullable */ IAnimate hunted, boolean setStateToHunting, boolean keepPath) {
 		if (hunted != null && hunted.getTeam() == Team.NEUTRAL) {
 			Global.errLog(Tags.AI, "A neutral monster be shouldn't chosen as a hunting target. Recovering");
 			return;
 		}
-		if (changeState) {
+		if (setStateToHunting) {
 			if (hunted == null)
 				Global.errLog(Tags.AI, "Hunting state should not be set when hunted target is null.");
 			else
 				this.state = AIState.HUNTING;
 		}
 		this.hunted = hunted;
-		this.path = null;
+		if (!keepPath)
+			this.path = null;
 		this.frustration = 0;
 		this.huntingFrustration = 0;
 	}
@@ -268,6 +286,10 @@ public class AI implements Serializable {
 
 	public void setZone(/* @Nullable */ Zone zone) {
 		this.zone = zone;
+	}
+
+	public void ensureStateIs(AIState other_) {
+		this.state = other_;
 	}
 
 	/**
