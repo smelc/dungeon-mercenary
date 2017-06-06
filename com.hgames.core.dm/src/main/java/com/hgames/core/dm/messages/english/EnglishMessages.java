@@ -2966,7 +2966,7 @@ public class EnglishMessages extends MessagesSkeleton {
 				return result.toString();
 			result.append(" and a ");
 		}
-		assert caster != null && target != null;
+		assert target != null;
 		result.append("protective haze coalesces around ");
 		if (target.isPlayer())
 			result.append("you");

@@ -91,9 +91,9 @@ public class Players {
 	protected static Inventory createInitialPlayerInventory(RNG stable, boolean hack, Class clazz,
 			int depth) {
 		final int nbSpells = 6;
-		final Inventory inventory = new Inventory(/* Weapons */ 4, /* Armors */ 2, /* Shields */ 2,
-				/* Spells */ nbSpells, /* Potions */ 8, /* Bombs */ 4, /* Rings */ 16, /* Fingers */ 2,
-				/* Runics */ -1);
+		final int nbBombs = 6;
+		final Inventory inventory = new Inventory(/* Weapons */ 4, /* Armors */ 2, /* Shields */ 2, nbSpells,
+				/* Potions */ 8, nbBombs, /* Rings */ 16, /* Fingers */ 2, /* Runics */ -1);
 		final List<Item> acc = new ArrayList<Item>(2);
 		clazz.addItems(acc);
 		final int nbi = acc.size();

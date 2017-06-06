@@ -1,5 +1,7 @@
 package com.hgames.core.dm.ai;
 
+import com.hgames.core.dm.level.LevelUtils;
+
 import static com.hgames.core.dm.level.LevelUtils.neighborTo;
 import static com.hgames.core.dm.level.LevelUtils.onMapCellKind;
 
@@ -223,8 +225,14 @@ public class Hunting {
 				 * fighter, let's find an attack path. We do not use a previous
 				 * result, since the target can move.
 				 */
-				path = mte.findAttackPath(level, hunted.toCoord(),
-						mostlyContactFighter ? 1 : preferredDistance, null);
+				final Coord hc = hunted.toCoord();
+				if (LevelUtils.hasLOS(level, monster, hc))
+					/* Allowed to compute a new path */
+					path = mte.findAttackPath(level, hunted.toCoord(),
+							mostlyContactFighter ? 1 : preferredDistance, null);
+				else
+					/* Reuse my current path */
+					path = mas.getPath();
 			}
 		}
 
