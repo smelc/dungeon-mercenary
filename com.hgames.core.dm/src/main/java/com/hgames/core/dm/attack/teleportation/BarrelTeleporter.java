@@ -26,7 +26,7 @@ public final class BarrelTeleporter extends ThingTeleporter.FloorTeleporter<Barr
 	}
 
 	@Override
-	protected boolean solve0(IMapCell.Floor src, BarrelKind bk, Coord destCoord) {
+	protected boolean solve0(Coord srcCoord, IMapCell.Floor src, BarrelKind bk, Coord destCoord) {
 		if (placement.placeBarrel(null, destCoord, bk, false)) {
 			src.removeBarrel();
 			return true;

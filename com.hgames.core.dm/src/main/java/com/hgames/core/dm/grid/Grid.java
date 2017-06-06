@@ -73,6 +73,7 @@ public final class Grid extends SkeletalGrid {
 	protected transient double[][] lightResistanceMap;
 
 	/** Computed in {@link #init(HColorCenter, RNG)}. */
+	// FIXME CH Delete me
 	protected transient Set<Coord> doors;
 
 	public final IGridConfiguration config;
@@ -144,11 +145,9 @@ public final class Grid extends SkeletalGrid {
 					break;
 				case FLOOR:
 					final IMapCell.Floor floor = (IMapCell.Floor) mc;
-					if (floor.hasAttribute(FloorAttribute.DOOR)) {
+					if (floor.hasAttribute(FloorAttribute.DOOR))
 						doors.add(Coord.get(x, y));
-						binaryResistanceMap[x][y] = 1.0;
-					} else
-						binaryResistanceMap[x][y] = 0.0;
+					binaryResistanceMap[x][y] = initBinaryResistance(floor);
 					break;
 				}
 				lightResistanceMap[x][y] = computeLightResistance(config, mc, staticLighting[x][y]);
@@ -627,8 +626,10 @@ public final class Grid extends SkeletalGrid {
 	private static double initBinaryResistance(IMapCell mc) {
 		switch (mc.getMapCellKind()) {
 		case CHASM:
-		case FLOOR:
 			return 0.0;
+		case FLOOR:
+			final IMapCell.Floor floor = (IMapCell.Floor) mc;
+			return floor.hasAttribute(FloorAttribute.DOOR) ? 1.0 : 0.0;
 		case WALL:
 			return 1.0;
 		}

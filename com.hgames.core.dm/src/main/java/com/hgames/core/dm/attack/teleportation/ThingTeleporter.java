@@ -136,18 +136,19 @@ public abstract class ThingTeleporter<T> {
 				return false;
 			case FLOOR:
 				final IMapCell.Floor src_ = (IMapCell.Floor) src;
-				return solve0(src_, t, destCoord);
+				return solve0(srcCoord, src_, t, destCoord);
 			}
 			throw Utils.newUnmatchedMapCellKind(dst);
 		}
 
 		/**
+		 * @param srcCoord
 		 * @param src
 		 * @param t
 		 * @param destCoord
 		 * @return Whether teleportation could be done.
 		 */
-		protected abstract boolean solve0(IMapCell.Floor src, T t, Coord destCoord);
+		protected abstract boolean solve0(Coord srcCoord, IMapCell.Floor src, T t, Coord destCoord);
 
 		@Override
 		protected final Iterable<Coord> getCandidateDestinations(Coord __, T t) {

@@ -2147,7 +2147,7 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 	private boolean invariant(/* @Nullable */ Global global) {
 		assert IAnimate.Util.allLiving(monsters);
 		assert LevelUtils.allMonstersOnFloorsOrChasms(this, monsters);
-//		assert LevelUtils.cachesAreCorrect(this, global == null ? null : global.pool, monsters, teamToCoords);
+		assert LevelUtils.cachesAreCorrect(this, global == null ? null : global.pool, monsters, teamToCoords);
 		return true;
 	}
 

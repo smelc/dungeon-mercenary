@@ -30,7 +30,7 @@ public final class ItemTeleporter extends ThingTeleporter.FloorTeleporter<Item> 
 	}
 
 	@Override
-	protected boolean solve0(IMapCell.Floor src, Item t, Coord destCoord) {
+	protected boolean solve0(Coord srcCoord, IMapCell.Floor src, Item t, Coord destCoord) {
 		if (placement.placeItem(destCoord, t, false)) {
 			src.remove(false, true, false);
 			return true;
