@@ -6,6 +6,7 @@ import java.util.Set;
 
 import com.hgames.core.dm.gridelement.IAnimate;
 import com.hgames.core.dm.gridelement.IMapCell;
+import com.hgames.core.dm.gridelement.IMapCell.Floor.FloorAttribute;
 import com.hgames.core.dm.item.ThrowableItemSolver;
 import com.hgames.core.dm.level.Level;
 import com.hgames.core.dm.level.LevelUtils;
@@ -85,31 +86,9 @@ public final class PathChoosingMode {
 			for (int i = 0; blocker < 0 && i < orangePath.length; i++) {
 				final Coord c = orangePath[i];
 				assert DungeonUtility.inLevel(level.grid.map, c);
-				final IMapCell sge = level.grid.map[c.x][c.y];
-				switch (sge.getMapCellKind()) {
-				case CHASM:
-					final IMapCell.ChasmOrFloor chasm = (IMapCell.ChasmOrFloor) sge;
-					if (unstoppableBeam)
-						continue;
-					if (blocker(throwerTeam, chasm.getWalker()))
-						/* We'll exit the loop right away */
-						blocker = i;
-					continue;
-				case FLOOR:
-					final IMapCell.Floor stack = (IMapCell.Floor) sge;
-					if (unstoppableBeam)
-						continue;
-					if (stack.hasDoor() || stack.getBarrelKind() != null
-							|| blocker(throwerTeam, stack.getWalker()))
-						/* We'll exit the loop right away */
-						blocker = i;
-					continue;
-				case WALL:
+				if (!unstoppableBeam && isBeamBlocker(throwerTeam, level.getMapCellAt(c)))
 					/* We'll exit the loop right away */
 					blocker = i;
-					continue;
-				}
-				throw Utils.newUnmatchedISE(sge.getMapCellKind());
 			}
 			if (0 <= blocker) {
 				/* Throwing path is blocked, strip its end */
@@ -201,7 +180,39 @@ public final class PathChoosingMode {
 		impactPoint = null;
 	}
 
-	private boolean blocker(Team throwerTeam, /* @Nullable */ IAnimate ae) {
+	public static boolean isBeamBlocker(Team throwerTeam, IMapCell sge) {
+		switch (sge.getMapCellKind()) {
+		case CHASM:
+			final IMapCell.ChasmOrFloor chasm = (IMapCell.ChasmOrFloor) sge;
+			if (isBeamBlocker(throwerTeam, chasm.getWalker()))
+				return true;
+			return false;
+		case FLOOR:
+			final IMapCell.Floor stack = (IMapCell.Floor) sge;
+			for (FloorAttribute fa : IMapCell.Floor.FloorAttribute.values()) {
+				if (stack.hasAttribute(fa)) {
+					switch (fa) {
+					case BARREL:
+					case DOOR:
+						return true;
+					case ITEM:
+					case ON_FIRE:
+					case TRAP:
+						continue;
+					}
+					throw Utils.newUnmatchedISE(fa);
+				}
+			}
+			if (isBeamBlocker(throwerTeam, stack.getWalker()))
+				return true;
+			return false;
+		case WALL:
+			return true;
+		}
+		throw Utils.newUnmatchedMapCellKind(sge);
+	}
+
+	private static boolean isBeamBlocker(Team throwerTeam, /* @Nullable */ IAnimate ae) {
 		if (ae == null)
 			return false;
 		if (throwerTeam.allies(ae.getTeam(), true))

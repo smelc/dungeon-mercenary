@@ -11,6 +11,7 @@ import java.util.Set;
 
 import com.hgames.core.dm.Global;
 import com.hgames.core.dm.ItemOrTrap;
+import com.hgames.core.dm.PathChoosingMode;
 import com.hgames.core.dm.PathChoosingSolver;
 import com.hgames.core.dm.Tags;
 import com.hgames.core.dm.Utils;
@@ -27,6 +28,7 @@ import com.hgames.lib.collection.Union;
 import squidpony.SquidTags;
 import squidpony.squidgrid.Direction;
 import squidpony.squidgrid.mapping.DungeonUtility;
+import squidpony.squidmath.Bresenham;
 import squidpony.squidmath.Coord;
 
 /**
@@ -44,19 +46,22 @@ public class LevelUtils {
 	 *         within {@code distance} and is {@code visible} (if set). Or
 	 *         {@code null} if not found.
 	 */
-	public static Coord findClosest(HPool pool, IAnimate element, int distance,
-			PathChoosingSolver.ThrowableOrSpellTarget what, boolean visible) {
+	public static Coord findClosest(HPool pool, IAnimate element, int distance, PathChoosingSolver solver,
+			boolean visible) {
 		final Level<?> level = element.getLevel();
+		final PathChoosingSolver.ThrowableOrSpellTarget what = solver.getTargetKind();
 		if (level == null) {
 			Global.errLog(Tags.GAME,
 					"Requesting closest " + what + " of " + element + ", but the latter has no Level");
 			return null;
 		}
+		final boolean unstoppableBeam = solver.throwOrBeamIsOnlyStoppedByWalls();
+		final Team eTeam = element.getTeam();
+		final Coord ecoord = element.toCoord();
 		switch (what) {
 		case ALLY:
 		case ALLY_OR_ITSELF:
 		case ENEMY: {
-			final Coord ecoord = element.toCoord();
 			final Union<Coord> targets;
 			if (what == PathChoosingSolver.ThrowableOrSpellTarget.ENEMY)
 				targets = level.getEnemiesOf(element.getTeam());
@@ -66,11 +71,18 @@ public class LevelUtils {
 			double minDistance = Double.MAX_VALUE;
 			Coord atMinDistance = null;
 			for (Coord target : targets) {
-				final double local = target.distance(ecoord);
+				double local = target.distance(ecoord);
 				if (visible && (!hasLOS(level, element, target)
 						|| (what == PathChoosingSolver.ThrowableOrSpellTarget.ENEMY
 								&& animateElementIsHidden(level, target))))
 					continue;
+				if (!unstoppableBeam) {
+					/* Prefer unobstructed beams */
+					for (Coord inPath : Bresenham.line2D_(ecoord, target)) {
+						if (PathChoosingMode.isBeamBlocker(eTeam, level.getMapCellAt(inPath)))
+							local += 128;
+					}
+				}
 				if (local < minDistance) {
 					minDistance = local;
 					atMinDistance = target;
@@ -108,11 +120,11 @@ public class LevelUtils {
 			try {
 				DungeonUtility.circle(element.getX(), element.getY(), distance, circle);
 				final int bound = circle.size();
-				final Coord ecoord = element.toCoord();
 				double minDistance = Double.MAX_VALUE;
 				IAnimate atMinDistance = null;
 				for (int i = 0; i < bound; i++) {
 					final Coord c = circle.get(i);
+					System.out.println("Inspecting " + c);
 					if (!DungeonUtility.inLevel(level.grid.map, c))
 						continue;
 					final IMapCell mc = level.grid.map[c.x][c.y];
@@ -128,7 +140,14 @@ public class LevelUtils {
 						final IAnimate buried = floor.getBuried();
 						if (buried != null) {
 							assert buried.toCoord().equals(c);
-							final double local = c.distance(ecoord);
+							double local = c.distance(ecoord);
+							if (!unstoppableBeam) {
+								/* Prefer unobstructed beams */
+								for (Coord inLine : Bresenham.line2D_(ecoord, c)) {
+									if (PathChoosingMode.isBeamBlocker(eTeam, level.getMapCellAt(inLine)))
+										local += 128;
+								}
+							}
 							if (local < minDistance) {
 								minDistance = local;
 								atMinDistance = buried;
@@ -148,7 +167,6 @@ public class LevelUtils {
 			try {
 				DungeonUtility.circle(element.getX(), element.getY(), distance, circle);
 				final int bound = circle.size();
-				final Coord ecoord = element.toCoord();
 				double minDistance = Double.MAX_VALUE;
 				Coord atMinDistance = null;
 				for (int i = 0; i < bound; i++) {

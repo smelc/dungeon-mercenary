@@ -492,7 +492,7 @@ public final class GDXGame extends Game<Color> {
 			assert ps.isPlayerTurn();
 			final IAnimate player = ps.getPlayerWhoseTurnItIs();
 			final Coord closestTarget = LevelUtils.findClosest(getGlobal().pool, player,
-					(int) Math.round(player.getSightDistance()), solver.getTargetKind(), true);
+					(int) Math.round(player.getSightDistance()), solver, true);
 
 			if (closestTarget == null) {
 				throwMode.userCursor = player.toCoord();

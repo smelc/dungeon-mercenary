@@ -152,7 +152,7 @@ public class ClosingRoomTrapCreator extends AbstractSpecialRoomCreator {
 			return null;
 		} else {
 			/* A spell of teleportation */
-			if (roll != 3) {
+			if (roll < 0 || 3 < roll) {
 				Global.errLog(SquidTags.GENERATION,
 						"Expected a roll in between 0 (inclusive) and 3 (inclusive). Received: " + roll);
 				assert false;
