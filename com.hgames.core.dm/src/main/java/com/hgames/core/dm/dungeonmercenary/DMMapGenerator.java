@@ -983,11 +983,12 @@ public class DMMapGenerator implements MapGenerator {
 		}
 	}
 
-	static int getSize(int depth, boolean widthOrHeight) {
-		if (ForestColors.STARTING_DEPTH + 1 <= depth && depth <= ForestColors.END_DEPTH)
-			return 30;
-		else
-			return widthOrHeight ? 60 : 30;
+	static int getSize(@SuppressWarnings("unused") int depth, boolean widthOrHeight) {
+		// if (ForestColors.STARTING_DEPTH + 1 <= depth && depth <=
+		// ForestColors.END_DEPTH)
+		// return 50;
+		// else
+		return widthOrHeight ? 60 : 30;
 	}
 
 	private Coord generateStartingArch(char[][] rawMap) throws UnbuildableLevel {
