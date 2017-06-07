@@ -80,7 +80,14 @@ public final class SpellImpl extends Item.SkeletonWithBoostRunics implements Spe
 
 	@Override
 	public boolean eligibleToReceiveRune(RunicKind rk) {
-		return rk == RunicKind.VANILLA || (spellKind == null && rk.toSpellKind() != null);
+		if (rk == RunicKind.VANILLA)
+			return true;
+		if (spellKind == null)
+			return rk.toSpellKind() != null;
+		else {
+			final RunicKind here = RunicKind.ofSpellKind(spellKind);
+			return here != null && here.equals(rk);
+		}
 	}
 
 	@Override
