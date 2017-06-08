@@ -26,6 +26,7 @@ import com.hgames.core.dm.item.bomb.Bomb.BombKind;
 import com.hgames.core.dm.level.BarrelKind;
 import com.hgames.core.dm.level.Level;
 import com.hgames.core.dm.level.Level.DestroyKind;
+import com.hgames.core.dm.messages.IMessages;
 import com.hgames.core.dm.monster.AI.AIState;
 import com.hgames.lib.color.IColor;
 import com.hgames.lib.color.ImmutableIColor;
@@ -284,7 +285,7 @@ public final class BombOrBarrelEvent<T> extends IEvent.Skeleton<T> {
 							if (stack.hasAttribute(FloorAttribute.DOOR)) {
 								level.destroy(global.detailRNG, DestroyKind.DOOR, close.x, close.y);
 								game.getMessageService().write(global.messages.theDynamiteBlowsUp(
-								bombOrBarrel.isBombOrIsBarrel(), DestroyKind.DOOR));
+										bombOrBarrel.isBombOrIsBarrel(), DestroyKind.DOOR));
 								game.getAchievementsCenter().recordAchievement(Achievement.DWARF_DOOR_KNOCK);
 							}
 							handleBarrelInBlow(close, stack, nexts);
@@ -308,7 +309,7 @@ public final class BombOrBarrelEvent<T> extends IEvent.Skeleton<T> {
 									continue;
 								level.destroy(global.detailRNG, DestroyKind.WALL, close.x, close.y);
 								game.getMessageService().write(global.messages.theDynamiteBlowsUp(
-								bombOrBarrel.isBombOrIsBarrel(), DestroyKind.WALL));
+										bombOrBarrel.isBombOrIsBarrel(), DestroyKind.WALL));
 								continue;
 							}
 							throw Utils.newUnmatchedISE(wall.getWallKind());
@@ -321,6 +322,7 @@ public final class BombOrBarrelEvent<T> extends IEvent.Skeleton<T> {
 				case PARALYSIS:
 					final int duration = bk.getEffectDuration();
 					final EffectKind tek = bk.getTemporaryEffectKind();
+					final /* @Nullable */ RunicKind rk = tek.toRunicKind();
 
 					final List<IAnimate> affecteds = new ArrayList<IAnimate>();
 
@@ -334,7 +336,7 @@ public final class BombOrBarrelEvent<T> extends IEvent.Skeleton<T> {
 						case FLOOR:
 							final IMapCell.ChasmOrFloor stack = (IMapCell.ChasmOrFloor) map[close.x][close.y];
 							final IAnimate walker = stack.getWalker();
-							if (walker != null)
+							if (walker != null && (rk == null || !walker.getRace().isImmuneTo(rk)))
 								affecteds.add(walker);
 							if (k == IMapCell.MapCellKind.FLOOR)
 								handleBarrelInBlow(close, (IMapCell.Floor) stack, nexts);
@@ -346,6 +348,7 @@ public final class BombOrBarrelEvent<T> extends IEvent.Skeleton<T> {
 					}
 
 					for (IAnimate affected : affecteds) {
+						assert rk == null || !affected.getRace().isImmuneTo(rk);
 						affected.getAttributes().addTemporaryEffect(tek, duration);
 						if (!Boolean.TRUE.equals(level.visibleByPlayersFOV(affected.toCoord())))
 							/* Don't rat */
@@ -355,13 +358,19 @@ public final class BombOrBarrelEvent<T> extends IEvent.Skeleton<T> {
 							affected.getAI().setWandering(null);
 						}
 
+						final IMessages msgs = game.getMessages();
 						/* Effect is visible */
-						if (bk == BombKind.POISON)
-							game.getMessageService().write(global.messages.theFooLooksSick(affected));
-						else if (bk == BombKind.PARALYSIS)
-							game.getMessageService().write(global.messages.theFooIsParalysed(affected));
-						else
-							throw Utils.newUnmatchedISE(bk);
+						switch (bk) {
+						case POISON:
+							game.getMessageService().write(msgs.theFooLooksSick(affected));
+							continue;
+						case PARALYSIS:
+							game.getMessageService().write(msgs.theFooIsParalysed(affected));
+							continue;
+						case DYNAMITE:
+							assert false;
+							continue;
+						}
 					}
 
 					break;

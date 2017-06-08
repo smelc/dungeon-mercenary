@@ -202,9 +202,9 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 		case LIGHTNING:
 			return solveLightning();
 		case PARALYSIS:
-			return genericSolveOffensiveBeamRunicSpell(EffectKind.PARALYSIS);
+			return genericSolveOffensiveBeamRunicSpell(EffectKind.PARALYSIS, RunicKind.PARALYSIS);
 		case POISON:
-			return genericSolveOffensiveBeamRunicSpell(EffectKind.POISON);
+			return solvePoison();
 		case QUIETUS:
 			return solveQuietus();
 		case VAMPIRISM:
@@ -919,6 +919,26 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 	}
 
 	/** @return Whether the spell was cast. */
+	protected boolean solvePoison() {
+		final RunicKind rk = RunicKind.POISON;
+		final IAnimate spellTarget = genericSolveOffensiveBeamSpell(rk.getColor(), EffectKind.POISON, true);
+		if (spellTarget == null)
+			/* Because a player can cast a spell on a useless cell */
+			return attacker.isPlayer();
+		final boolean affected = !spellTarget.getRace().isImmuneTo(rk);
+		if (visibleByPlayersFOV(spellTarget)) {
+			// XXX Could filter attacker and target visibility
+			final IMessages msgs = game.getMessages();
+			final BeamSpellKind bsk = BeamSpellKind.POISON;
+			addInfo(affected ? msgs.theFooLooksSick(spellTarget)
+					: msgs.theFooIsAffectedOrNotByTheBeamFiredBy(spellTarget, bsk, attacker, affected));
+			if (affected)
+				wakeUp(spellTarget);
+		}
+		return true;
+	}
+
+	/** @return Whether the spell was cast. */
 	protected boolean solveQuietus() {
 		final RunicKind rk = RunicKind.QUIETUS;
 		final BeamSpellKind bsk = BeamSpellKind.QUIETUS;
@@ -1095,19 +1115,21 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 	}
 
 	/** @return Whether the spell was cast. */
-	protected boolean genericSolveOffensiveBeamRunicSpell(EffectKind tek) {
+	protected boolean genericSolveOffensiveBeamRunicSpell(EffectKind tek, RunicKind rk) {
 		final SpellKind sk = spell.getSpellKind();
-		final RunicKind rk = RunicKind.ofSpellKind(sk);
 		final BeamSpellKind bsk = sk.toBeamSpellKind();
 		final IAnimate spellTarget = genericSolveOffensiveBeamSpell(rk.getColor(), tek, true);
 		if (spellTarget == null)
 			/* Because a player can cast a spell on a useless cell */
 			return attacker.isPlayer();
 		final boolean affected = !spellTarget.getRace().isImmuneTo(rk);
-		if (visibleByPlayersFOV(spellTarget))
+		if (visibleByPlayersFOV(spellTarget)) {
 			// XXX Could filter attacker and target visibility
 			addInfo(game.getMessages().theFooIsAffectedOrNotByTheBeamFiredBy(spellTarget, bsk, attacker,
 					affected));
+			if (affected)
+				wakeUp(spellTarget);
+		}
 		return true;
 	}
 

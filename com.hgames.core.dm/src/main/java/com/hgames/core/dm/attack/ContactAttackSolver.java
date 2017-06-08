@@ -776,6 +776,7 @@ public class ContactAttackSolver<T> extends BinaryAttackSolverSkeleton<T> {
 			}
 		};
 
+		// FIXME CH Call fsolve instead
 		fsolver.solve();
 		fsolver.pourInto(this);
 	}
@@ -824,11 +825,18 @@ public class ContactAttackSolver<T> extends BinaryAttackSolverSkeleton<T> {
 	private void handlePoison(int poisonLevel, RNG detail, Trigger trigger) {
 		final IAnimate hit = trigger.isAttack() ? attacked : attacker;
 		final boolean affected = handlePoison(poisonLevel, detail, hit, -1);
-		if (affected && visibleByPlayersFOV(hit))
-			addInfo(game.getMessages().theFooLooksSick(hit), null);
+		if (affected) {
+			if (visibleByPlayersFOV(hit)) {
+				final IMessages msgs = game.getMessages();
+				addInfo(msgs.theFooLooksSick(hit), null);
+			}
+			wakeUp(hit);
+		}
 	}
 
 	/**
+	 * <b>It is the callers' responsibility to wake up 'hit' if affected.</b>
+	 * 
 	 * @param level
 	 * @param detail
 	 * @param hit
@@ -850,6 +858,7 @@ public class ContactAttackSolver<T> extends BinaryAttackSolverSkeleton<T> {
 		final int roll = proba == 100 ? 100 : detail.nextInt(101);
 		if (roll <= proba) {
 			hit.getAttributes().addTemporaryEffect(EffectKind.POISON, level);
+			// It'd be better to wake up 'hit' here than in callers
 			return true;
 		} else
 			return false;
