@@ -282,22 +282,19 @@ public interface IAttackSolver {
 					final AI ai = attackerAE.getAI();
 					ai.startHunting(wounded, true);
 				}
-				break;
+				return;
 			case BOMB:
 			case BARREL:
+			case POISON:
 				/*
-				 * Cannot make 'wounded' attack the bomb/barrel.. but wake it up
-				 * nonetheless
+				 * Cannot make 'wounded' attack the bomb/barrel/poison.. but
+				 * wake it up nonetheless
 				 */
 				if (sleeping)
 					woundedAI.setWandering(null);
-				break;
-			case POISON:
-				Global.log(Tags.GAME,
-						"Unexpected but harmless state: seeing POISON in IAttackerSolver::wakeUp. Poison should be handled elsewhere.",
-						false);
-				break;
+				return;
 			}
+			throw Utils.newUnmatchedISE(attacker.getAttackerKind());
 		}
 
 		@Override
