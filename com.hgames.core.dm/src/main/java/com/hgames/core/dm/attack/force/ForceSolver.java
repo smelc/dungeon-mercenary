@@ -115,32 +115,23 @@ public abstract class ForceSolver<T> extends IAttackSolver.Skeleton<T, IAnimate>
 		if (forceLevel == 0)
 			return false;
 
-		final Coord c = attacked;
-		if (!level.grid.isInGrid(attacked))
-			return false;
+		IAnimate dealer = null;
+		Affected affected = null;
+		Coord affectedCoord = null;
 
-		final IMapCell cell = level.grid.getCellAt(c);
-		final Affected affected = getAffected(cell);
+		if (triggerIsAttack()) {
+			affected = getAffected(attacked);
+			affectedCoord = attacked;
+			dealer = attacker;
+		} else {
+			affectedCoord = attacker.toCoord();
+			affected = getAffected(affectedCoord);
+			dealer = level.extras.getWalkerAt(attacked);
+		}
 
 		if (affected == null)
 			/* Nothing to do */
 			return false;
-
-		IAnimate dealer = null;
-		switch (affected.getKind()) {
-		case ANIMATE:
-			final boolean attack = triggerIsAttack();
-			final IAnimate hitAnimate = (IAnimate) affected.get();
-			if (hitAnimate.isDead() || hitAnimate.getRace().isImmuneTo(RunicKind.FORCE))
-				/* Nothing to do */
-				return false;
-			dealer = attack ? attacker : hitAnimate;
-			break;
-		case BARREL:
-		case ITEM:
-			dealer = attacker;
-			break;
-		}
 
 		if (dealer == null) {
 			assert false;
@@ -152,25 +143,25 @@ public abstract class ForceSolver<T> extends IAttackSolver.Skeleton<T, IAnimate>
 
 		final int probability = getProbability(forceLevel);
 
-		if (probability < 100 && probability < detail.nextInt(101))
-			/* Doesn't trigger */
-			return false;
+		// if (probability < 100 && probability < detail.nextInt(101))
+		// /* Doesn't trigger */
+		// return false;
 
 		final Level<?> lvl = dealer.getLevel();
 		final IMapCell[][] map = lvl.grid.map;
-		final Coord dcoord = dealer.toCoord();
-		Coord hcoord = c;
+		final Coord dealerCoord = dealer.toCoord();
+		Coord hcoord = affectedCoord;
 		/* Can be Direction.NONE */
 		final Direction hitDirection;
-		if (dcoord.isAdjacent(hcoord))
-			hitDirection = dcoord.toGoTo(hcoord);
-		else if (dcoord.equals(hcoord)) {
+		if (dealerCoord.isAdjacent(hcoord))
+			hitDirection = dealerCoord.toGoTo(hcoord);
+		else if (dealerCoord.equals(hcoord)) {
 			/* Force cast on itself. Take a random non-blocking direction. */
 			final Direction[] outwards = new Direction[Direction.OUTWARDS.length];
 			game.getDetailRNG().shuffle(Direction.OUTWARDS, outwards);
 			Direction chosen = null;
 			for (Direction d : outwards) {
-				final Coord close = dcoord.translate(d);
+				final Coord close = dealerCoord.translate(d);
 				if (!lvl.grid.isInGrid(close))
 					continue;
 				final IMapCell mc = map[close.x][close.y];
@@ -181,7 +172,7 @@ public abstract class ForceSolver<T> extends IAttackSolver.Skeleton<T, IAnimate>
 			}
 			hitDirection = chosen == null ? Direction.NONE : chosen;
 		} else
-			hitDirection = Direction.toGoTo(dcoord, hcoord);
+			hitDirection = Direction.toGoTo(dealerCoord, hcoord);
 
 		final int flyingDistance = getForceFlyingDistance(forceLevel);
 
@@ -231,6 +222,11 @@ public abstract class ForceSolver<T> extends IAttackSolver.Skeleton<T, IAnimate>
 	}
 
 	protected abstract int getProbability(int forceLevel_);
+
+	private Affected getAffected(Coord c) {
+		final IMapCell mc = level.getMapCellAt(c);
+		return mc == null ? null : getAffected(mc);
+	}
 
 	private Affected getAffected(IMapCell mc) {
 		switch (mc.getMapCellKind()) {
