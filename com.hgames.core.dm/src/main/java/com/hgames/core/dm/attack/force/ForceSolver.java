@@ -139,13 +139,12 @@ public abstract class ForceSolver<T> extends IAttackSolver.Skeleton<T, IAnimate>
 			return false;
 		}
 
-		final RNG detail = global.detailRNG;
-
+		final RNG detail = game.getDetailRNG();
 		final int probability = getProbability(forceLevel);
 
-		// if (probability < 100 && probability < detail.nextInt(101))
-		// /* Doesn't trigger */
-		// return false;
+		if (probability < 100 && probability < detail.nextInt(101))
+			/* Doesn't trigger */
+			return false;
 
 		final Level<?> lvl = dealer.getLevel();
 		final IMapCell[][] map = lvl.grid.map;
