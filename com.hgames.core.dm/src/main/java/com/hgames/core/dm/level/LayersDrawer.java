@@ -164,9 +164,9 @@ class LayersDrawer<T> {
 				if (visible || known || telepathyVisible || awareVisible || corpseVisible) {
 					cellDrawingConfiguration.ignoreWalker = !(visible || telepathyVisible);
 					icp = mc.getFGColorProvider(cellDrawingConfiguration);
-					layers.fow[x][y] = visible ? chooseFOW(x, y, level.playersFOV[mapx][mapy])
+					layers.fow[x][y] = visible ? chooseFOW(mapx, mapy, level.playersFOV[mapx][mapy])
 							: ((telepathyVisible || corpseVisible || awareVisible) ? transparent
-									: knownUnseenFow);
+									: (isStair(mapx, mapy) ? fows.get(fows.size() / 2) : knownUnseenFow));
 					setLightsUnderFow(icp, global, x, y, visible, telepathyVisible, awareVisible, adjacency,
 							transparent, opts, awareEnemyOrAlly);
 					setForeground(cellDrawingConfiguration, mc, icp, x, y, visible, telepathyVisible,
@@ -255,10 +255,10 @@ class LayersDrawer<T> {
 
 	protected T chooseFOW(int x, int y, double d) {
 		assert 0 <= d && d <= 1.0;
-		if (d == 0.0)
+		if (d == 0.0) {
 			/* No fog of war */
 			return level.colorCenter.getTransparent();
-		else {
+		} else {
 			final int base = (int) Math.ceil(d * 10) - 1;
 			final int[][] staticLights = level.grid.getStaticLighting();
 			/* This computation is a key part of the vision */
@@ -283,6 +283,14 @@ class LayersDrawer<T> {
 				allyAwareColor = level.colorCenter.get(95, 195, 0, 100);
 			return allyAwareColor;
 		}
+	}
+
+	private boolean isStair(int x, int y) {
+		if (level.exit.x == x && level.exit.y == y)
+			return true;
+		if (level.start.x == x && level.start.y == y)
+			return true;
+		return false;
 	}
 
 	private static <T> List<T> computeFows(HColorCenter<T> hcc) {
