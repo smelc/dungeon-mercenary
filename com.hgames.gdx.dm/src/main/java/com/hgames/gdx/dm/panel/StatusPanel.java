@@ -148,7 +148,7 @@ public class StatusPanel extends Actor implements IStatusPanel {
 		final int cellHeight = game.getSizeManager().cellPixelsHeight;
 		float y = getStartingY();
 		final float x = getX();
-		putHealthBar(batch, player, x, y, width);
+		putHealthBar(batch, player, x, y, width, false);
 		y -= cellHeight;
 
 		if (cellsHeight == 1)
@@ -279,7 +279,7 @@ public class StatusPanel extends Actor implements IStatusPanel {
 		for (int i = start; i < end && 0 <= y; i++, y -= cellHeight) {
 			final InRightPartElement next = monsters.get(i);
 			if (next != null)
-				putElement(batch, next, x, y, width);
+				putElement(batch, next, x, y, width, false);
 		}
 	}
 
@@ -353,7 +353,8 @@ public class StatusPanel extends Actor implements IStatusPanel {
 		return true;
 	}
 
-	private void putElement(Batch batch, InRightPartElement e, float x, float y, float width) {
+	private void putElement(Batch batch, InRightPartElement e, float x, float y, float width,
+			boolean highlight) {
 		if (width <= 0 || e == null) {
 			Global.errLog(Tags.STATUS, "Unexpected width when putting status panel: " + width);
 			return;
@@ -383,7 +384,7 @@ public class StatusPanel extends Actor implements IStatusPanel {
 			if (IAnimate.Util.isHidden(ae))
 				Global.errLog(Tags.GAME,
 						"Showing an undiscovered (ninja I guess?) in the status panel. There's a bug.");
-			putHealthBar(batch, ae, x, y, width);
+			putHealthBar(batch, ae, x, y, width, highlight);
 			return;
 		case BARREL: {
 			toDisplay.clear();
@@ -495,7 +496,7 @@ public class StatusPanel extends Actor implements IStatusPanel {
 	private final IColoredString<Color> toDisplay = IColoredString.Impl.create();
 	private final IColoredString<Color> effects = IColoredString.Impl.create();
 
-	private void putHealthBar(Batch batch, IAnimate ae, float x, float y, float width) {
+	private void putHealthBar(Batch batch, IAnimate ae, float x, float y, float width, boolean highlight) {
 		final HColorCenter<Color> hcc = game.getColorCenter();
 		final/* @Nullable */ILevelColors<Color> levelColors = hcc.getLevelColors();
 		if (levelColors == null)
@@ -560,6 +561,30 @@ public class StatusPanel extends Actor implements IStatusPanel {
 		assert protectionWidth <= width;
 		prepareDisplayOfAnimateText(ae);
 		putBar(batch, x, y, fg, bg, aeh, aefh, toDisplay, width - protectionWidth);
+		if (highlight)
+			drawMarginsAroundBar(batch, x, y, width);
+	}
+
+	/**
+	 * @param x
+	 *            The bar's bottom left
+	 * @param y
+	 *            The bar's bottom left
+	 * @param width
+	 *            The bar's width
+	 */
+	private void drawMarginsAroundBar(Batch batch, float x, float y, float width) {
+		final float barHeight = getBarRectangleHeight();
+		final float margin = Math.min(5f, Math.max(1f, barHeight / 10));
+		final Color white = game.getColorCenter().getWhite();
+		/* Bottom rectangle */
+		drawRectangle(batch, white, x, y, width, margin);
+		/* Top rectangle */
+		drawRectangle(batch, white, x, y + barHeight - margin, width, margin);
+		/* Left rectangle */
+		drawRectangle(batch, white, x, y, margin, barHeight);
+		/* Right rectangle */
+		drawRectangle(batch, white, x + width - margin, y, margin, barHeight);
 	}
 
 	private void prepareDisplayOfAnimateText(IAnimate ae) {
