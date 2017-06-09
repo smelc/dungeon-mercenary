@@ -947,7 +947,7 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 			if (!current.grid.isInGrid(c))
 				continue;
 			final IMapCell sge = current.getMapCellAt(c.x, c.y);
-			final InRightPartElement rpe = GameExtras.rightPartElementOf(colorCenter, current, sge, c);
+			final InRightPartElement rpe = GameExtras.rightPartElementOf(colorCenter, current, sge, c, false);
 			if (rpe == null)
 				continue;
 			switch (rpe.getRightPartKind()) {

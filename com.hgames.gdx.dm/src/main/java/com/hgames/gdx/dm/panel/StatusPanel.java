@@ -1,6 +1,5 @@
 package com.hgames.gdx.dm.panel;
 
-import java.util.Collection;
 import java.util.List;
 
 import com.badlogic.gdx.graphics.Color;
@@ -353,7 +352,7 @@ public class StatusPanel extends Actor implements IStatusPanel {
 		final Color fg = hcc.get(light);
 		final Color bg = hcc.get(heavy);
 		toDisplay.clear();
-		toDisplay.append(game.getGlobal().messages.presentEffectKind(effect.tek, false), null);
+		toDisplay.append(game.getMessages().presentEffectKind(effect.tek, false), null);
 		putBar(batch, x, y, fg, bg, effect.remaining, effect.duration, toDisplay, width);
 		return true;
 	}
@@ -371,18 +370,18 @@ public class StatusPanel extends Actor implements IStatusPanel {
 		case ALTAR:
 			final Altar altar = (Altar) e;
 			final AltarKind ak = altar.ak;
-			putSymAndText(batch, Constants.ALTAR, hcc.get(ak.toColor()),
-					game.getGlobal().messages.anAltar(ak), hcc.getWhite(), x, y, width);
+			putSymAndText(batch, Constants.ALTAR, hcc.get(ak.toColor()), game.getMessages().anAltar(ak),
+					hcc.getWhite(), x, y, width, highlight);
 			return;
 		case CHEST:
 			final Chest cs = (Chest) e;
 			putSymAndText(batch, cs.getSymbol(), hcc.getFGColor(cs),
-					game.getGlobal().messages.aChest(cs.openedByPlayer()), hcc.getWhite(), x, y, width);
+					game.getMessages().aChest(cs.openedByPlayer()), hcc.getWhite(), x, y, width, highlight);
 			return;
 		case FORGE:
 			final Forge forge = (Forge) e;
 			putSymAndText(batch, forge.getSymbol(), hcc.getFGColor(forge),
-					game.getGlobal().messages.aForge(forge.getForgeKind()), hcc.getWhite(), x, y, width);
+					game.getMessages().aForge(forge.getForgeKind()), hcc.getWhite(), x, y, width, highlight);
 			return;
 		case ANIMATE_ELEMENT:
 			final IAnimate ae = (IAnimate) e;
@@ -398,9 +397,9 @@ public class StatusPanel extends Actor implements IStatusPanel {
 			toDisplay.append(Constants.BARREL, hcc.getFGColor(BarrelColorProvider.of(brpe.t)));
 			toDisplay.append(' ', null);
 			/* Some text */
-			toDisplay.append(game.getGlobal().messages.aBarrel(brpe.t), hcc.getWhite());
+			toDisplay.append(game.getMessages().aBarrel(brpe.t), hcc.getWhite());
 
-			genericPut(batch, null, x, y, width, toDisplay);
+			genericPut(batch, null, x, y, width, toDisplay, highlight);
 			return;
 		}
 		case DOOR: {
@@ -408,22 +407,22 @@ public class StatusPanel extends Actor implements IStatusPanel {
 			toDisplay.clear();
 			toDisplay.append(Constants.DOOR, drpe.closed ? hcc.get(drpe.bgColor) : hcc.getFGColor(drpe.door));
 			toDisplay.append(' ', null);
-			toDisplay.append(game.getGlobal().messages.aDoor(drpe.closed), null);
-			genericPut(batch, null, x, y, width, toDisplay);
+			toDisplay.append(game.getMessages().aDoor(drpe.closed), null);
+			genericPut(batch, null, x, y, width, toDisplay, highlight);
 			return;
 		}
 		case ITEM:
-			putItem(batch, (Item) e, x, y, width);
+			putItem(batch, (Item) e, x, y, width, highlight);
 			return;
 		case BOOKSHELF:
 		case ITEM_ON_RACK:
 			final Item item = ((ItemOnWall) e).getItem();
 			if (item != null)
-				putItem(batch, item, x, y, width);
+				putItem(batch, item, x, y, width, highlight);
 			else if (e.getRightPartKind() == RightPartKind.BOOKSHELF) {
 				final Bookshelf bs = (Bookshelf) e;
-				putSymAndText(batch, Constants.BOOKSHELF, hcc.getFGColor(bs),
-						game.getGlobal().messages.aBookshelf(), hcc.getWhite(), x, y, width);
+				putSymAndText(batch, Constants.BOOKSHELF, hcc.getFGColor(bs), game.getMessages().aBookshelf(),
+						hcc.getWhite(), x, y, width, highlight);
 			}
 			/* else do nothing */
 			return;
@@ -433,7 +432,7 @@ public class StatusPanel extends Actor implements IStatusPanel {
 			toDisplay.append(stair.getSymbol(), hcc.getArchOrEscapeOrStairColor());
 			toDisplay.append(' ', null);
 			String str = null;
-			final IMessages msgs = game.getGlobal().messages;
+			final IMessages msgs = game.getMessages();
 			switch (stair.getStairKind()) {
 			case ARCH:
 				str = msgs.aSpecialStair(true);
@@ -451,7 +450,7 @@ public class StatusPanel extends Actor implements IStatusPanel {
 			if (str == null)
 				throw Utils.newUnmatchedISE(stair.getStairKind());
 			toDisplay.append(str, hcc.getWhite());
-			genericPut(batch, null, x, y, width, toDisplay);
+			genericPut(batch, null, x, y, width, toDisplay, highlight);
 			return;
 		}
 		}
@@ -459,15 +458,15 @@ public class StatusPanel extends Actor implements IStatusPanel {
 	}
 
 	private void putSymAndText(Batch batch, char sym, Color symColor, String text, Color textColor, float x,
-			float y, float width) {
+			float y, float width, boolean highlight) {
 		toDisplay.clear();
 		toDisplay.append(sym, symColor);
 		toDisplay.append(' ', null);
 		toDisplay.append(text, textColor);
-		genericPut(batch, null, x, y, width, toDisplay);
+		genericPut(batch, null, x, y, width, toDisplay, highlight);
 	}
 
-	private void putItem(Batch batch, Item item, float x, float y, float width) {
+	private void putItem(Batch batch, Item item, float x, float y, float width, boolean highlight) {
 		if (width <= 0)
 			return;
 
@@ -477,7 +476,7 @@ public class StatusPanel extends Actor implements IStatusPanel {
 		drawRectangle(batch, hcc.getBlack(), x, y, width, cellHeight);
 
 		final IColoredString<Color> display = game.getItemPresenter().present(item, 1);
-		genericPut(batch, null, x, y, width, display);
+		genericPut(batch, null, x, y, width, display, highlight);
 	}
 
 	/**
@@ -485,7 +484,7 @@ public class StatusPanel extends Actor implements IStatusPanel {
 	 *            The background color to use, or {@code null} for black.
 	 */
 	private void genericPut(Batch batch, /* @Nullable */Color bg, float x, float y, float width,
-			IColoredString<Color> display) {
+			IColoredString<Color> display, boolean highlight) {
 		if (width <= 0)
 			/* Should not happen */
 			return;
@@ -495,6 +494,8 @@ public class StatusPanel extends Actor implements IStatusPanel {
 				game.getSizeManager().cellPixelsHeight);
 
 		drawText(batch, x, y, width, display, Align.left);
+		if (highlight)
+			drawMarginsAroundBar(batch, x, y, width);
 	}
 
 	/** A shared buffer */
@@ -599,7 +600,7 @@ public class StatusPanel extends Actor implements IStatusPanel {
 		final Color white = hcc.getWhite();
 		toDisplay.append(':', white);
 
-		final IMessages msgs = game.getGlobal().messages;
+		final IMessages msgs = game.getMessages();
 		if (ae.isPlayer())
 			toDisplay.append(msgs.health(), white);
 		else

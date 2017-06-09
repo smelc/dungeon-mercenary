@@ -187,7 +187,7 @@ public class MapInputListener extends InputListener {
 				final Level<Color> level = game.getCurrentLevel();
 				if (level != null) {
 					final InRightPartElement rpe = GameExtras.rightPartElementOf(game.getColorCenter(), level,
-							mc, mcCoord);
+							mc, mcCoord, true);
 					if (rpe != null)
 						game.extras.addHighLight(rpe);
 				}

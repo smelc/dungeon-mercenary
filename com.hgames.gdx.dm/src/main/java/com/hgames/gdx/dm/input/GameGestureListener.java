@@ -2,8 +2,8 @@ package com.hgames.gdx.dm.input;
 
 import java.util.List;
 
-import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.input.GestureDetector.GestureAdapter;
+import com.hgames.core.dm.Global;
 import com.hgames.core.dm.SizeManager;
 import com.hgames.core.dm.grid.DrawOptions;
 import com.hgames.core.dm.gridelement.IAnimate;
@@ -49,7 +49,11 @@ public class GameGestureListener extends GestureAdapter {
 
 	@Override
 	public boolean zoom(float initialDistance, float distance) {
-		Gdx.app.log(SquidTags.LAYOUT, "Receiving ZOOM request: " + initialDistance + "," + distance);
+		if (game.getInputService().isInputIgnored())
+			return false;
+
+		if (Global.DEBUG)
+			Global.infoLog(SquidTags.LAYOUT, "Receiving ZOOM request: " + initialDistance + "," + distance);
 
 		zoomSession.init(initialDistance);
 
@@ -58,24 +62,30 @@ public class GameGestureListener extends GestureAdapter {
 
 		final int cellSizeInitially = zoomSession.cellSizeInitially;
 
-		Gdx.app.log(SquidTags.LAYOUT, "Cell size before zoom: " + cellSizeInitially);
+		if (Global.DEBUG)
+			Global.infoLog(SquidTags.LAYOUT, "Cell size before zoom: " + cellSizeInitially);
 
 		final int cellSizeNow = game.getSizeManager().cellPixelsHeight;
 
-		Gdx.app.log(SquidTags.LAYOUT, "Cell size now: " + cellSizeNow);
+		if (Global.DEBUG)
+			Global.infoLog(SquidTags.LAYOUT, "Cell size now: " + cellSizeNow);
 
 		final int cellSizeAccordingToCurrentZoom = cellSizeInitially
 				+ (chunks) * (distance < initialDistance ? -1 : 1);
 
-		Gdx.app.log(SquidTags.LAYOUT,
-				"Cell size according to current zoom: " + cellSizeAccordingToCurrentZoom);
+		if (Global.DEBUG)
+			Global.infoLog(SquidTags.LAYOUT,
+					"Cell size according to current zoom: " + cellSizeAccordingToCurrentZoom);
 
 		if (cellSizeNow != cellSizeAccordingToCurrentZoom) {
 			if (game.acceptsCellSize(cellSizeAccordingToCurrentZoom)) {
-				Gdx.app.log(SquidTags.LAYOUT, "Changing cell size to " + cellSizeAccordingToCurrentZoom);
+				if (Global.DEBUG)
+					Global.infoLog(SquidTags.LAYOUT,
+							"Changing cell size to " + cellSizeAccordingToCurrentZoom);
 				game.handleCellSize(cellSizeAccordingToCurrentZoom);
-			} else
-				Gdx.app.log(SquidTags.LAYOUT, "Cannot change cell size to " + cellSizeAccordingToCurrentZoom);
+			} else if (Global.DEBUG)
+				Global.infoLog(SquidTags.LAYOUT,
+						"Cannot change cell size to " + cellSizeAccordingToCurrentZoom);
 		}
 
 		return true;
@@ -83,6 +93,9 @@ public class GameGestureListener extends GestureAdapter {
 
 	@Override
 	public boolean pan(float x, float y, float deltaX, float deltaY) {
+		if (game.getInputService().isInputIgnored())
+			return false;
+
 		final List<IAnimate> living = game.getPlayers(true);
 		if (living.isEmpty())
 			return false;
@@ -160,6 +173,10 @@ public class GameGestureListener extends GestureAdapter {
 
 	@Override
 	public boolean panStop(float x, float y, int pointer, int button) {
+		if (game.getInputService().isInputIgnored())
+			/* Not sure about this one */
+			return false;
+
 		if (0 < panSession.lastPanMsTime) {
 			/* Mark session as closed */
 			panSession.lastPanMsTime = 0;

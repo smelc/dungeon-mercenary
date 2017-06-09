@@ -1,6 +1,5 @@
 package com.hgames.core.dm.panel;
 
-import java.util.Collection;
 import java.util.List;
 
 import com.hgames.core.dm.InRightPartElement;

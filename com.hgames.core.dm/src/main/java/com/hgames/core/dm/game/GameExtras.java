@@ -391,7 +391,7 @@ public final class GameExtras<T> {
 	 *            Where {@code sge} is.
 	 */
 	public static <T> /* @Nullable */ InRightPartElement rightPartElementOf(HColorCenter<T> hcc,
-			Level<T> current, IMapCell sge, Coord c) {
+			Level<T> current, IMapCell sge, Coord c, boolean includePlayer) {
 		switch (sge.getMapCellKind()) {
 		case WALL:
 			final IMapCell.Wall w = (IMapCell.Wall) sge;
@@ -412,7 +412,7 @@ public final class GameExtras<T> {
 		case FLOOR:
 			final IMapCell.ChasmOrFloor cof = (IMapCell.ChasmOrFloor) sge;
 			final IAnimate walker = cof.getWalker();
-			if (walker != null && !walker.isPlayer() && !IAnimate.Util.isHidden(walker))
+			if (walker != null && (!walker.isPlayer() || includePlayer) && !IAnimate.Util.isHidden(walker))
 				return walker;
 			if (sge.getMapCellKind() == MapCellKind.CHASM)
 				/* Stop here */
