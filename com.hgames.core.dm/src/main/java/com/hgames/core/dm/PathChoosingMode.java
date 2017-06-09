@@ -4,6 +4,9 @@ import java.util.List;
 import java.util.Queue;
 import java.util.Set;
 
+import com.hgames.core.dm.color.HColorCenter;
+import com.hgames.core.dm.game.Game;
+import com.hgames.core.dm.game.GameExtras;
 import com.hgames.core.dm.gridelement.IAnimate;
 import com.hgames.core.dm.gridelement.IMapCell;
 import com.hgames.core.dm.gridelement.IMapCell.Floor.FloorAttribute;
@@ -24,7 +27,10 @@ public final class PathChoosingMode {
 	public /* @Nullable */ Coord[] completePath;
 	public /* @Nullable */ Coord[] orangePath;
 
-	/** Where the user moved the cursor */
+	/**
+	 * Where the user moved the cursor. It can be included in
+	 * {@link #orangePath} (not ideal, but difficult to do it)
+	 */
 	public /* @Nullable */ Coord userCursor;
 
 	/* /!\ If you add a field, complete 'clear()' /!\ */
@@ -42,22 +48,42 @@ public final class PathChoosingMode {
 		this.solver = solver;
 	}
 
+	public <T> void set(Game<T> game, IAnimate thrower, Queue<Coord> fullPath) {
+		game.extras.clearHighlights();
+		set(thrower, fullPath);
+		final Level<T> level = game.getCurrentLevel();
+		if (level == null)
+			return;
+		final HColorCenter<T> hcc = game.getColorCenter();
+		if (orangePath != null) {
+			for (Coord c : orangePath)
+				game.extras.addHighLight(
+						GameExtras.rightPartElementOf(hcc, level, level.getMapCellAt(c), c, true));
+		}
+		final boolean addUserCursor = userCursor != null && (orangePath == null
+				|| (orangePath.length == 0 || !orangePath[orangePath.length - 1].equals(userCursor)));
+		if (addUserCursor)
+			game.extras.addHighLight(GameExtras.rightPartElementOf(hcc, level, level.getMapCellAt(userCursor),
+					userCursor, true));
+	}
+
 	/**
 	 * @param thrower
 	 * @param fullPath
 	 *            The path, starting from the player. It is unfiltered (walls
 	 *            are in there).
 	 */
-	public void set(IAnimate thrower, Queue<Coord> fullPath) {
+	private void set(IAnimate thrower, Queue<Coord> fullPath) {
 		clear();
 		final int sz = fullPath.size();
 		switch (sz) {
 		case 0:
 			return;
 		case 1:
-			completePath = null;
+			completePath = new Coord[1];
 			orangePath = null;
 			userCursor = fullPath.poll();
+			completePath[0] = userCursor;
 			impactPoint = userCursor;
 			return;
 		default: {
@@ -68,6 +94,7 @@ public final class PathChoosingMode {
 			completePath = new Coord[fullPath.size()];
 			for (int i = 0; i < completePath.length; i++)
 				completePath[i] = fullPath.remove();
+			userCursor = completePath[completePath.length - 1];
 			orangePath = new Coord[Math.min(completePath.length, throwDistance)];
 			/* Copy 'fullPath' to 'orangePath' */
 			for (int i = 0; i < orangePath.length; i++)
@@ -83,12 +110,13 @@ public final class PathChoosingMode {
 				return;
 			int blocker = -1;
 			final Team throwerTeam = thrower.getTeam();
-			for (int i = 0; blocker < 0 && i < orangePath.length; i++) {
+			for (int i = 0; i < orangePath.length; i++) {
 				final Coord c = orangePath[i];
 				assert DungeonUtility.inLevel(level.grid.map, c);
-				if (!unstoppableBeam && isBeamBlocker(throwerTeam, level.getMapCellAt(c)))
-					/* We'll exit the loop right away */
+				if (!unstoppableBeam && isBeamBlocker(throwerTeam, level.getMapCellAt(c))) {
 					blocker = i;
+					break;
+				}
 			}
 			if (0 <= blocker) {
 				/* Throwing path is blocked, strip its end */
@@ -102,7 +130,6 @@ public final class PathChoosingMode {
 				/* No blocker */
 				impactPoint = orangePath.length == 0 ? null : orangePath[orangePath.length - 1];
 			}
-			assignUserCursor();
 			return;
 		}
 		}
@@ -115,11 +142,6 @@ public final class PathChoosingMode {
 
 	public final boolean showPath() {
 		return solver != null && solver.showPath();
-	}
-
-	private void assignUserCursor() {
-		if (completePath != null)
-			userCursor = completePath[completePath.length - 1];
 	}
 
 	public void pourCoveredArea(Level<?> level, List<Coord> acc) {

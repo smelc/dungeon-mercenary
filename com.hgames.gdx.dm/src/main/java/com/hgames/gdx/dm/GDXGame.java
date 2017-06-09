@@ -2,6 +2,7 @@ package com.hgames.gdx.dm;
 
 import java.util.ArrayList;
 import java.util.HashSet;
+import java.util.LinkedList;
 import java.util.Queue;
 import java.util.Set;
 
@@ -494,14 +495,16 @@ public final class GDXGame extends Game<Color> {
 			final Coord closestTarget = LevelUtils.findClosest(getGlobal().pool, player,
 					(int) Math.round(player.getSightDistance()), solver, true);
 
+			final Queue<Coord> line;
 			if (closestTarget == null) {
-				throwMode.userCursor = player.toCoord();
-				throwMode.impactPoint = throwMode.userCursor;
+				line = new LinkedList<Coord>();
+				line.add(player.toCoord());
 			} else {
-				final Queue<Coord> line = Bresenham.line2D(player.toCoord(), closestTarget);
-				if (!line.isEmpty())
-					throwMode.set(player, line);
+				line = Bresenham.line2D(player.toCoord(), closestTarget);
 			}
+			assert line != null;
+			if (line != null)
+				throwMode.set(this, player, line);
 
 			/* Replace the info panel by a Cancel button */
 			stage.getActors().removeValue(infoPanel, true);
@@ -539,6 +542,7 @@ public final class GDXGame extends Game<Color> {
 				stage.getActors().add(infoPanel);
 				throwMode = null;
 				gdxThrowMode = null;
+				extras.clearHighlights();
 			}
 		}
 

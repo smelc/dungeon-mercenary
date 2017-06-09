@@ -163,8 +163,11 @@ public final class GameExtras<T> {
 		highlights.clear();
 	}
 
-	public void addHighLight(InRightPartElement rpe) {
-		highlights.add(rpe);
+	public void addHighLight(/* @Nullable */ InRightPartElement rpe) {
+		if (rpe != null) {
+			assert !highlights.contains(rpe);
+			highlights.add(rpe);
+		}
 	}
 
 	public boolean isInCommandMode() {
@@ -391,7 +394,9 @@ public final class GameExtras<T> {
 	 *            Where {@code sge} is.
 	 */
 	public static <T> /* @Nullable */ InRightPartElement rightPartElementOf(HColorCenter<T> hcc,
-			Level<T> current, IMapCell sge, Coord c, boolean includePlayer) {
+			Level<T> current, /* @Nullable */ IMapCell sge, Coord c, boolean includePlayer) {
+		if (sge == null)
+			return null;
 		switch (sge.getMapCellKind()) {
 		case WALL:
 			final IMapCell.Wall w = (IMapCell.Wall) sge;

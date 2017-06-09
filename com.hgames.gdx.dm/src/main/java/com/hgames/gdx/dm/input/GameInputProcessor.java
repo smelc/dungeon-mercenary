@@ -573,7 +573,7 @@ public class GameInputProcessor implements InputProcessor {
 			}
 			final IAnimate thrower = game.getPlayerService().getPlayerWhoseTurnItIs();
 			final Queue<Coord> line = Bresenham.line2D(thrower.toCoord(), newEnd);
-			throwMode.set(thrower, line);
+			throwMode.set(game, thrower, line);
 			game.putMapsForPlayers(true);
 			game.requestRendering();
 		} else {
