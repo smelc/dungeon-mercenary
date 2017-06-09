@@ -1,5 +1,6 @@
 package com.hgames.core.dm;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Queue;
 import java.util.Set;
@@ -13,6 +14,7 @@ import com.hgames.core.dm.gridelement.IMapCell.Floor.FloorAttribute;
 import com.hgames.core.dm.item.ThrowableItemSolver;
 import com.hgames.core.dm.level.Level;
 import com.hgames.core.dm.level.LevelUtils;
+import com.hgames.core.dm.pool.HPool;
 import com.hgames.core.dm.team.Team;
 
 import squidpony.squidgrid.Direction;
@@ -29,7 +31,10 @@ public final class PathChoosingMode {
 
 	/**
 	 * Where the user moved the cursor. It can be included in
-	 * {@link #orangePath} (not ideal, but difficult to do it)
+	 * {@link #orangePath} (not ideal, but difficult to do it). If it is it can
+	 * only be {@link #orangePath}'s last cell.
+	 * 
+	 * FIXME CH Change that
 	 */
 	public /* @Nullable */ Coord userCursor;
 
@@ -55,16 +60,28 @@ public final class PathChoosingMode {
 		if (level == null)
 			return;
 		final HColorCenter<T> hcc = game.getColorCenter();
-		if (orangePath != null) {
-			for (Coord c : orangePath)
-				game.extras.addHighLight(
-						GameExtras.rightPartElementOf(hcc, level, level.getMapCellAt(c), c, true));
+		final HPool pool = game.getGlobal().getPool();
+		final ArrayList<Coord> buf = pool.obtainALC();
+		pourCoveredArea(level, buf);
+		final int bsz = buf.size();
+		for (int i = 0; i < bsz; i++) {
+			final Coord c = buf.get(i);
+			game.extras
+					.addHighLight(GameExtras.rightPartElementOf(hcc, level, level.getMapCellAt(c), c, true));
 		}
-		final boolean addUserCursor = userCursor != null && (orangePath == null
+		if (orangePath != null) {
+			for (Coord c : orangePath) {
+				if (!buf.contains(c))
+					game.extras.addHighLight(
+							GameExtras.rightPartElementOf(hcc, level, level.getMapCellAt(c), c, true));
+			}
+		}
+		final boolean addUserCursor = userCursor != null && !buf.contains(userCursor) && (orangePath == null
 				|| (orangePath.length == 0 || !orangePath[orangePath.length - 1].equals(userCursor)));
 		if (addUserCursor)
 			game.extras.addHighLight(GameExtras.rightPartElementOf(hcc, level, level.getMapCellAt(userCursor),
 					userCursor, true));
+		pool.freeALC(buf);
 	}
 
 	/**
