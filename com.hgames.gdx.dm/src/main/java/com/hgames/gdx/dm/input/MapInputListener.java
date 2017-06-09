@@ -3,14 +3,17 @@ package com.hgames.gdx.dm.input;
 import java.util.Queue;
 
 import com.badlogic.gdx.Input.Buttons;
+import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.math.MathUtils;
 import com.badlogic.gdx.scenes.scene2d.InputEvent;
 import com.badlogic.gdx.scenes.scene2d.InputListener;
 import com.hgames.core.dm.Global;
+import com.hgames.core.dm.InRightPartElement;
 import com.hgames.core.dm.SizeManager;
 import com.hgames.core.dm.Tags;
 import com.hgames.core.dm.PathChoosingMode;
 import com.hgames.core.dm.PathChoosingSolver.PathChoosingSolverKind;
+import com.hgames.core.dm.game.GameExtras;
 import com.hgames.core.dm.gridelement.IAnimate;
 import com.hgames.core.dm.gridelement.IMapCell;
 import com.hgames.core.dm.level.Level;
@@ -123,6 +126,8 @@ public class MapInputListener extends InputListener {
 
 	@Override
 	public boolean mouseMoved(InputEvent event, float fx, float fy) {
+		game.extras.clearHighlights();
+
 		final Level<?> current = game.getCurrentLevel();
 		if (!canTranslateXorY(current))
 			return false;
@@ -163,15 +168,31 @@ public class MapInputListener extends InputListener {
 
 			return true;
 		} else {
-			// Block OK when dead
+			// Executing this block is OK when dead
 			final MenusManager mm = game.getMenusManager();
 			final Coord displayed = mm.getExploredCoordinate();
 			if (displayed != null && (displayed.x != x || displayed.y != y)) {
 				if (mm.isSomeMenuOpen()) {
+					// An explored panel is shown already
 					mm.closeAnyMenu();
 					game.requestRendering();
 				}
+				/* else weird, but harmless */
 			}
+
+			final Coord mcCoord = Coord.get(x, y);
+
+			{
+				// Highlight
+				final Level<Color> level = game.getCurrentLevel();
+				if (level != null) {
+					final InRightPartElement rpe = GameExtras.rightPartElementOf(game.getColorCenter(), level,
+							mc, mcCoord);
+					if (rpe != null)
+						game.extras.addHighLight(rpe);
+				}
+			}
+
 			final Object toDescribe = LevelUtils.getToDescribe(mc);
 			final boolean visible;
 			if (toDescribe == null)
@@ -182,8 +203,8 @@ public class MapInputListener extends InputListener {
 						: (game.getGlobal().omniscient || level.visibleByPlayersFOV(x, y));
 			}
 			if (visible) {
-				final ExplorePanel xpanel = DescriptionSolver.createExplorePanel(game, doer, mc,
-						Coord.get(x, y), false);
+				final ExplorePanel xpanel = DescriptionSolver.createExplorePanel(game, doer, mc, mcCoord,
+						false);
 				if (xpanel == null)
 					return false;
 				else {

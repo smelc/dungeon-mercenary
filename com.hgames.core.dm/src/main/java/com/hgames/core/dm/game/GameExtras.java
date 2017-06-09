@@ -8,6 +8,7 @@ import java.util.Map;
 import com.hgames.core.dm.Global;
 import com.hgames.core.dm.IKeysInterpretation;
 import com.hgames.core.dm.InRightPartElement;
+import com.hgames.core.dm.ItemOrTrap;
 import com.hgames.core.dm.PathChoosingMode;
 import com.hgames.core.dm.PathChoosingSolver;
 import com.hgames.core.dm.Platform;
@@ -19,6 +20,9 @@ import com.hgames.core.dm.command.Command;
 import com.hgames.core.dm.command.CommandParser;
 import com.hgames.core.dm.command.UnreadyCommand;
 import com.hgames.core.dm.gridelement.IAnimate;
+import com.hgames.core.dm.gridelement.IMapCell;
+import com.hgames.core.dm.gridelement.IMapCell.Floor.FloorAttribute;
+import com.hgames.core.dm.gridelement.IMapCell.MapCellKind;
 import com.hgames.core.dm.item.Item;
 import com.hgames.core.dm.item.spell.Spell;
 import com.hgames.core.dm.level.Level;
@@ -47,6 +51,7 @@ public final class GameExtras<T> {
 
 	private Map<IAnimate, IAttacker> killers;
 	private /* @Nullable */ List<InRightPartElement> statusRightBuffer;
+	private final List<InRightPartElement> highlights;
 
 	/**
 	 * When a value of this map hits the number in
@@ -69,6 +74,7 @@ public final class GameExtras<T> {
 				ShortcutSuggestionKind.class);
 		for (ShortcutSuggestionKind ssk : ShortcutSuggestionKind.values())
 			shortcutToNextSuggestion.put(ssk, 1);
+		this.highlights = new ArrayList<InRightPartElement>();
 	}
 
 	/**
@@ -147,6 +153,18 @@ public final class GameExtras<T> {
 		}
 
 		turnPathChoosingModeOFF();
+	}
+
+	public List<InRightPartElement> getHighlights() {
+		return highlights;
+	}
+
+	public void clearHighlights() {
+		highlights.clear();
+	}
+
+	public void addHighLight(InRightPartElement rpe) {
+		highlights.add(rpe);
 	}
 
 	public boolean isInCommandMode() {
@@ -363,6 +381,54 @@ public final class GameExtras<T> {
 		final IPlatformHandler iph = game.getPlatformHandler();
 		final Platform platform = iph == null ? null : iph.getPlatform();
 		return platform == null ? false : platform.isKeyboardAvailable();
+	}
+
+	/**
+	 * @param hcc
+	 * @param current
+	 * @param sge
+	 * @param c
+	 *            Where {@code sge} is.
+	 */
+	public static <T> /* @Nullable */ InRightPartElement rightPartElementOf(HColorCenter<T> hcc,
+			Level<T> current, IMapCell sge, Coord c) {
+		switch (sge.getMapCellKind()) {
+		case WALL:
+			final IMapCell.Wall w = (IMapCell.Wall) sge;
+			switch (w.getWallKind()) {
+			case ALTAR:
+			case BOOKSHELF:
+			case CHEST:
+			case FORGE:
+			case ITEM_ON_RACK:
+			case STAIR:
+				return w;
+			case VANILLA:
+			case TORCH:
+				return null;
+			}
+			throw Utils.newUnmatchedISE(w.getWallKind());
+		case CHASM:
+		case FLOOR:
+			final IMapCell.ChasmOrFloor cof = (IMapCell.ChasmOrFloor) sge;
+			final IAnimate walker = cof.getWalker();
+			if (walker != null && !walker.isPlayer() && !IAnimate.Util.isHidden(walker))
+				return walker;
+			if (sge.getMapCellKind() == MapCellKind.CHASM)
+				/* Stop here */
+				return null;
+			final IMapCell.Floor stack = (IMapCell.Floor) sge;
+			if (stack.hasAttribute(FloorAttribute.DOOR))
+				return new InRightPartElement.DoorRPE(stack.getDoor(),
+						hcc.toIColor(current.getBackgroundColor(c.x, c.y)));
+			if (stack.getBarrelKind() != null)
+				return new InRightPartElement.BarrelRPE(stack.getBarrelKind(), c);
+			final ItemOrTrap onFloor = stack.getOnFloor();
+			if (onFloor != null && onFloor.isItem())
+				return (Item) onFloor;
+			return null;
+		}
+		throw Utils.newUnmatchedISE(sge.getMapCellKind());
 	}
 
 	private static String[] toStringArray(char[] chars) {

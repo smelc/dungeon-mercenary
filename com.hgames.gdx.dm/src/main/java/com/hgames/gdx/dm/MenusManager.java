@@ -428,6 +428,9 @@ public class MenusManager implements IGameMenusManager, AchievementsRecordingHan
 		return panel != null && panel.isActing();
 	}
 
+	/**
+	 * @return The coord shown by the actual explore panel, if any.
+	 */
 	public /* @Nullable */ Coord getExploredCoordinate() {
 		if (panel == null)
 			return null;

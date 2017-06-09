@@ -14,11 +14,10 @@ import com.hgames.core.dm.Global;
 import com.hgames.core.dm.IGameMenusManager;
 import com.hgames.core.dm.IRace;
 import com.hgames.core.dm.InRightPartElement;
-import com.hgames.core.dm.ItemOrTrap;
 import com.hgames.core.dm.MustRunnable;
+import com.hgames.core.dm.PathChoosingMode;
 import com.hgames.core.dm.SizeManager;
 import com.hgames.core.dm.Tags;
-import com.hgames.core.dm.PathChoosingMode;
 import com.hgames.core.dm.TryMoveResult;
 import com.hgames.core.dm.Utils;
 import com.hgames.core.dm.achievements.Achievement;
@@ -33,8 +32,6 @@ import com.hgames.core.dm.dungeonmercenary.DMLevelGenerator;
 import com.hgames.core.dm.grid.DrawOptions;
 import com.hgames.core.dm.gridelement.IAnimate;
 import com.hgames.core.dm.gridelement.IMapCell;
-import com.hgames.core.dm.gridelement.IMapCell.Floor.FloorAttribute;
-import com.hgames.core.dm.gridelement.IMapCell.MapCellKind;
 import com.hgames.core.dm.gridelement.IMapCell.Wall;
 import com.hgames.core.dm.item.Inventory;
 import com.hgames.core.dm.item.InventoryAddResult;
@@ -950,59 +947,34 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 			if (!current.grid.isInGrid(c))
 				continue;
 			final IMapCell sge = current.getMapCellAt(c.x, c.y);
-			switch (sge.getMapCellKind()) {
-			case WALL:
-				final IMapCell.Wall w = (IMapCell.Wall) sge;
-				switch (w.getWallKind()) {
-				case ALTAR:
-				case CHEST:
-				case FORGE:
-				case ITEM_ON_RACK:
-				case STAIR:
-					list.add(w);
-					continue;
-				case BOOKSHELF:
-					if (!bs) {
-						/* Put only one as they are numerous and boring */
-						list.add(w);
-						bs = true;
-					}
-					continue;
-				case VANILLA:
-				case TORCH:
-					continue;
+			final InRightPartElement rpe = GameExtras.rightPartElementOf(colorCenter, current, sge, c);
+			if (rpe == null)
+				continue;
+			switch (rpe.getRightPartKind()) {
+			case ALTAR:
+			case BARREL:
+			case CHEST:
+			case DOOR:
+			case FORGE:
+			case ITEM:
+			case ITEM_ON_RACK:
+			case STAIR:
+				list.add(rpe);
+				continue;
+			case BOOKSHELF:
+				if (!bs) {
+					/* Put only one as they are numerous and boring */
+					list.add(rpe);
+					bs = true;
 				}
-				throw Utils.newUnmatchedISE(w.getWallKind());
-			case CHASM:
-			case FLOOR:
-				final IMapCell.ChasmOrFloor cof = (IMapCell.ChasmOrFloor) sge;
-				final IAnimate walker = cof.getWalker();
-				if (walker != null && walker != player && !IAnimate.Util.isHidden(walker)) {
-					list.add(walker);
-					if (walker.getMonsterKind() == MKind.WHITE_GHOST && !current.extras.seenWhiteGhost) {
-						getMessageService().write(global.messages.theGhostWandersSilently());
-						current.extras.seenWhiteGhost |= true;
-					}
-					continue;
+				continue;
+			case ANIMATE_ELEMENT:
+				final IAnimate walker = (IAnimate) rpe;
+				if (walker.getMonsterKind() == MKind.WHITE_GHOST && !current.extras.seenWhiteGhost) {
+					getMessageService().write(global.messages.theGhostWandersSilently());
+					current.extras.seenWhiteGhost |= true;
 				}
-				if (sge.getMapCellKind() == MapCellKind.CHASM)
-					/* Stop here */
-					continue;
-				final IMapCell.Floor stack = (IMapCell.Floor) sge;
-				if (stack.hasAttribute(FloorAttribute.DOOR)) {
-					list.add(new InRightPartElement.DoorRPE(stack.getDoor(),
-							colorCenter.toIColor(current.getBackgroundColor(c.x, c.y))));
-					continue;
-				}
-				if (stack.getBarrelKind() != null) {
-					list.add(new InRightPartElement.BarrelRPE(stack.getBarrelKind(), c));
-					continue;
-				}
-				final ItemOrTrap onFloor = stack.getOnFloor();
-				if (onFloor != null && onFloor.isItem()) {
-					list.add((Item) onFloor);
-					continue;
-				}
+				list.add(rpe);
 				continue;
 			}
 			throw Utils.newUnmatchedISE(sge.getMapCellKind());

@@ -1,5 +1,6 @@
 package com.hgames.gdx.dm.panel;
 
+import java.util.Collection;
 import java.util.List;
 
 import com.badlogic.gdx.graphics.Color;
@@ -84,15 +85,19 @@ public class StatusPanel extends Actor implements IStatusPanel {
 
 	protected /* @Nullable */ List<? extends InRightPartElement> rightPart;
 
+	/** A collection that is externally muted. Do not modify here */
+	private final List<InRightPartElement> highlights;
+
 	private InputListener currentIP;
 
 	private final GDXMarkup markup = new GDXMarkup();
 
 	private static final float HEALTH_BAR_ANIM_DURATION_SECONDS = 1.5f;
 
-	public StatusPanel(GDXGame game, IAnimate player) {
+	public StatusPanel(GDXGame game, IAnimate player, List<InRightPartElement> highlights) {
 		this.game = game;
 		this.player = player;
+		this.highlights = highlights;
 
 		final SizeManager szm = game.getSizeManager();
 
@@ -148,7 +153,7 @@ public class StatusPanel extends Actor implements IStatusPanel {
 		final int cellHeight = game.getSizeManager().cellPixelsHeight;
 		float y = getStartingY();
 		final float x = getX();
-		putHealthBar(batch, player, x, y, width, false);
+		putHealthBar(batch, player, x, y, width, isHighlighted(player));
 		y -= cellHeight;
 
 		if (cellsHeight == 1)
@@ -279,7 +284,7 @@ public class StatusPanel extends Actor implements IStatusPanel {
 		for (int i = start; i < end && 0 <= y; i++, y -= cellHeight) {
 			final InRightPartElement next = monsters.get(i);
 			if (next != null)
-				putElement(batch, next, x, y, width, false);
+				putElement(batch, next, x, y, width, isHighlighted(next));
 		}
 	}
 
@@ -822,6 +827,73 @@ public class StatusPanel extends Actor implements IStatusPanel {
 			}
 		}
 		return null;
+	}
+
+	private boolean isHighlighted(InRightPartElement elem) {
+		if (elem == null)
+			return false;
+		if (highlights == null || highlights.isEmpty())
+			return false;
+		switch (elem.getRightPartKind()) {
+		case ALTAR:
+			final Altar altar = (Altar) elem;
+			return highlights.contains(altar);
+		case CHEST:
+			final Chest cs = (Chest) elem;
+			return highlights.contains(cs);
+		case FORGE:
+			final Forge forge = (Forge) elem;
+			return highlights.contains(forge);
+		case ANIMATE_ELEMENT:
+			final IAnimate ae = (IAnimate) elem;
+			return highlights.contains(ae);
+		case BARREL: {
+			final BarrelRPE brpe = (BarrelRPE) elem;
+			final int sz = highlights.size();
+			for (int i = 0; i < sz; i++) {
+				final InRightPartElement hl = highlights.get(i);
+				if (hl.getRightPartKind() != InRightPartElement.RightPartKind.BARREL)
+					continue;
+				final BarrelRPE hlBarrel = (BarrelRPE) hl;
+				if (hlBarrel.coord.equals(brpe.coord))
+					return true;
+			}
+			return false;
+		}
+		case DOOR: {
+			final DoorRPE drpe = (DoorRPE) elem;
+			final int sz = highlights.size();
+			for (int i = 0; i < sz; i++) {
+				final InRightPartElement hl = highlights.get(i);
+				if (hl.getRightPartKind() != InRightPartElement.RightPartKind.DOOR)
+					continue;
+				final DoorRPE hlDoor = (DoorRPE) hl;
+				if (hlDoor.door.equals(drpe.door))
+					return true;
+			}
+			return false;
+		}
+		case ITEM: {
+			final Item item = (Item) elem;
+			return highlights.contains(item);
+		}
+		case BOOKSHELF:
+		case ITEM_ON_RACK:
+			final Item item = ((ItemOnWall) elem).getItem();
+			if (item != null)
+				return highlights.contains(item);
+			else if (elem.getRightPartKind() == RightPartKind.BOOKSHELF) {
+				final Bookshelf bs = (Bookshelf) elem;
+				return highlights.contains(bs);
+			}
+			/* else do nothing */
+			return false;
+		case STAIR: {
+			final Stair stair = (Stair) elem;
+			return highlights.contains(stair);
+		}
+		}
+		throw Utils.newUnmatchedISE(elem.getRightPartKind());
 	}
 
 	private float getBarRectangleHeight() {

@@ -1009,7 +1009,7 @@ public final class GDXGame extends Game<Color> {
 
 	@Override
 	protected void buildStatusPanel(int width, int height) {
-		statusPanel = new StatusPanel(this, getPlayers(false).get(0));
+		statusPanel = new StatusPanel(this, getPlayers(false).get(0), extras.getHighlights());
 	}
 
 	@Override
