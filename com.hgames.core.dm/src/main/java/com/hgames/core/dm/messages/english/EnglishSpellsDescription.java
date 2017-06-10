@@ -37,6 +37,7 @@ public class EnglishSpellsDescription {
 	}
 
 	List<IColoredString<IColor>> describeSpell(@SuppressWarnings("unused") IAnimate ae, Spell spell) {
+		final boolean thisOrYour = true; /* this */
 		final SpellKind sk = spell.getSpellKind();
 		if (sk == null)
 			return describeBlank(spell);
@@ -47,13 +48,13 @@ public class EnglishSpellsDescription {
 					"Description of " + sk + " should not be requested, as it shouldn't be player-usable");
 			break;
 		case DRAGON_BREATH:
-			describeDragonBreath(buf, spell);
+			describeDragonBreath(buf, spell, thisOrYour);
 			break;
 		case FIREBOLT:
 		case DRAGON_SLAYING:
 		case ORC_N_GOBS_N_TROLLS_SLAYING:
 		case UNDEAD_SLAYING:
-			describeProjectileSpell(buf, spell, sk.toProjectileSpellKind());
+			describeProjectileSpell(buf, spell, sk.toProjectileSpellKind(), thisOrYour);
 			break;
 		case FORCE:
 			describeForce(buf, spell);
@@ -65,7 +66,7 @@ public class EnglishSpellsDescription {
 			describeLightning(buf, spell);
 			break;
 		case PARALYSIS:
-			describeParalysis(buf, spell);
+			describeParalysis(buf, spell, thisOrYour);
 			break;
 		case POISON:
 			describePoison(buf, spell);
@@ -74,19 +75,19 @@ public class EnglishSpellsDescription {
 			describeProtection(buf, spell);
 			break;
 		case QUIETUS:
-			describeQuietus(buf, spell);
+			describeQuietus(buf, spell, thisOrYour);
 			break;
 		case RAISE_SKELETON:
-			describeRaiseSkeleton(buf, spell);
+			describeRaiseSkeleton(buf, spell, thisOrYour);
 			break;
 		case SLOWNESS:
-			describeSlowness(buf, spell);
+			describeSlowness(buf, spell, thisOrYour);
 			break;
 		case TELEPORTATION:
-			describeTeleportation(buf, spell);
+			describeTeleportation(buf, spell, thisOrYour);
 			break;
 		case VAMPIRISM:
-			describeVampirism(buf, spell);
+			describeVampirism(buf, spell, thisOrYour);
 			break;
 		}
 		return buf;
@@ -98,7 +99,7 @@ public class EnglishSpellsDescription {
 		if (spell.isBlank()) {
 			buf.addText("Putting this ");
 			buf.addColoredText(encloser.messages.presentRunicKind(rk), rk.getColor());
-			buf.addText(" rune on your ");
+			buf.addText(" runic on your ");
 			addSpellLevel(buf, spell);
 			buf.addText("blank spell would ");
 			if (rk == RunicKind.VANILLA) {
@@ -121,6 +122,8 @@ public class EnglishSpellsDescription {
 		} else {
 			assert rk == RunicKind.VANILLA;
 
+			final boolean thisOrYour = false; /* Your */
+
 			final SpellKind sk = spell.getSpellKind();
 			assert sk != null;
 			final int effectiveLevel = spell.getEffectiveLevel();
@@ -137,18 +140,18 @@ public class EnglishSpellsDescription {
 				assert sk.damageVaries();
 				final int damage = SpellKind.getDamages(sk, effectiveLevel);
 				final int nextDamage = SpellKind.getDamages(sk, effectiveLevel + 1);
-				describeDamageAndDamageBoostShort(buf, spell, damage, nextDamage);
+				describeDamageAndDamageBoostShort(buf, spell, damage, nextDamage, thisOrYour);
 				break;
 			}
 			case LIGHTNING: {
 				assert sk.damageVaries();
 				final IWeaponDamage damage = LightningSolver.getLightningDamages(effectiveLevel);
 				final IWeaponDamage nextDamage = LightningSolver.getLightningDamages(effectiveLevel + 1);
-				describeRangeDamageBoost(buf, spell, damage, nextDamage);
+				describeRangeDamageBoost(buf, spell, damage, nextDamage, thisOrYour);
 				break;
 			}
 			case FORCE: {
-				addBoostPrelude(buf, spell);
+				addBoostPrelude(buf, spell, thisOrYour);
 				buf.addColoredText("increase the distance", POSITIVE);
 				buf.addText("by which an opponent is pushed back from ");
 				final int distance = ForceSolver.getForceFlyingDistance(effectiveLevel);
@@ -167,7 +170,7 @@ public class EnglishSpellsDescription {
 			}
 			case HEALTH:
 			case VAMPIRISM: {
-				addBoostPrelude(buf, spell);
+				addBoostPrelude(buf, spell, thisOrYour);
 				final boolean health = sk == SpellKind.HEALTH;
 				final String what = health ? "health restoration" : "hit points transfer";
 				buf.addColoredText("increase " + what, POSITIVE);
@@ -194,12 +197,12 @@ public class EnglishSpellsDescription {
 			case PARALYSIS:
 			case PROTECTION:
 			case SLOWNESS:
-				describeDurationAndDurationBoost(buf, spell);
+				describeDurationAndDurationBoost(buf, spell, thisOrYour);
 				break;
 			case QUIETUS:
 			case RAISE_SKELETON:
 			case TELEPORTATION:
-				describeCooldownAndCooldownBoost(buf, spell);
+				describeCooldownAndCooldownBoost(buf, spell, thisOrYour);
 				break;
 			}
 		}
@@ -220,7 +223,7 @@ public class EnglishSpellsDescription {
 		return buf;
 	}
 
-	private void describeDragonBreath(ColoredStringList<IColor> buf, Spell spell) {
+	private void describeDragonBreath(ColoredStringList<IColor> buf, Spell spell, boolean thisOrYour) {
 		assert spell.getSpellKind() == SpellKind.DRAGON_BREATH;
 		buf.addText("This ");
 		addSpellLevel(buf, spell);
@@ -238,7 +241,7 @@ public class EnglishSpellsDescription {
 		buf.addText(".");
 		buf.addEmptyLine();
 		final int nextDamage = SpellKind.getDamages(SpellKind.DRAGON_BREATH, effectiveLevel + 1);
-		describeDamageBoost(buf, spell, damage, nextDamage);
+		describeDamageBoost(buf, spell, damage, nextDamage, thisOrYour);
 	}
 
 	private static void describeForce(ColoredStringList<IColor> buf, Spell spell) {
@@ -330,7 +333,7 @@ public class EnglishSpellsDescription {
 		buf.addText(".");
 	}
 
-	private void describeParalysis(ColoredStringList<IColor> buf, Spell spell) {
+	private void describeParalysis(ColoredStringList<IColor> buf, Spell spell, boolean thisOrYour) {
 		final SpellKind sk = spell.getSpellKind();
 		assert sk == SpellKind.PARALYSIS;
 		buf.addText("This ");
@@ -349,11 +352,11 @@ public class EnglishSpellsDescription {
 		buf.addText(" and ");
 		buf.addColoredText("suffer thrice damages).", POSITIVE);
 		buf.addEmptyLine();
-		describeDurationBoost(buf, spell);
+		describeDurationBoost(buf, spell, thisOrYour);
 	}
 
-	private void describeProjectileSpell(ColoredStringList<IColor> buf, Spell spell,
-			ProjectileSpellKind psk) {
+	private void describeProjectileSpell(ColoredStringList<IColor> buf, Spell spell, ProjectileSpellKind psk,
+			boolean thisOrYour) {
 		switch (psk) {
 		case FIREBOLT:
 			buf.addText(
@@ -399,7 +402,7 @@ public class EnglishSpellsDescription {
 		assert sk != null;
 		final int damage = SpellKind.getDamages(sk, effectiveLevel);
 		final int nextDamage = SpellKind.getDamages(sk, effectiveLevel + 1);
-		describeDamageAndDamageBoost(buf, spell, damage, nextDamage);
+		describeDamageAndDamageBoost(buf, spell, damage, nextDamage, thisOrYour);
 	}
 
 	private static void describePoison(ColoredStringList<IColor> buf, Spell spell) {
@@ -473,7 +476,7 @@ public class EnglishSpellsDescription {
 		buf.addText(".");
 	}
 
-	private void describeQuietus(ColoredStringList<IColor> buf, Spell spell) {
+	private void describeQuietus(ColoredStringList<IColor> buf, Spell spell, boolean thisOrYour) {
 		final SpellKind sk = spell.getSpellKind();
 		buf.addText("This ");
 		addSpellLevel(buf, spell);
@@ -485,10 +488,10 @@ public class EnglishSpellsDescription {
 		buf.addColoredText("instantly killed", POSITIVE);
 		buf.addText(".");
 		buf.addEmptyLine();
-		describeCooldownAndCooldownBoost(buf, spell);
+		describeCooldownAndCooldownBoost(buf, spell, thisOrYour);
 	}
 
-	private void describeRaiseSkeleton(ColoredStringList<IColor> buf, Spell spell) {
+	private void describeRaiseSkeleton(ColoredStringList<IColor> buf, Spell spell, boolean thisOrYour) {
 		final SpellKind sk = spell.getSpellKind();
 		assert sk == SpellKind.RAISE_SKELETON;
 		buf.addText("This ");
@@ -501,10 +504,10 @@ public class EnglishSpellsDescription {
 		buf.addColoredText("an ally skeleton", POSITIVE);
 		buf.addText(" will raise and be under your command!");
 		buf.addEmptyLine();
-		describeCooldownAndCooldownBoost(buf, spell);
+		describeCooldownAndCooldownBoost(buf, spell, thisOrYour);
 	}
 
-	private void describeSlowness(ColoredStringList<IColor> buf, Spell spell) {
+	private void describeSlowness(ColoredStringList<IColor> buf, Spell spell, boolean thisOrYour) {
 		final SpellKind sk = spell.getSpellKind();
 		assert sk == SpellKind.SLOWNESS;
 		buf.addText("This ");
@@ -521,10 +524,10 @@ public class EnglishSpellsDescription {
 		if (1 < duration)
 			buf.addText("s");
 		buf.addEmptyLine();
-		describeDurationBoost(buf, spell);
+		describeDurationBoost(buf, spell, thisOrYour);
 	}
 
-	private void describeTeleportation(ColoredStringList<IColor> buf, Spell spell) {
+	private void describeTeleportation(ColoredStringList<IColor> buf, Spell spell, boolean thisOrYour) {
 		final SpellKind sk = spell.getSpellKind();
 		assert sk == SpellKind.TELEPORTATION;
 		buf.addText("This ");
@@ -537,10 +540,10 @@ public class EnglishSpellsDescription {
 		buf.addText(" the caster, an ally, an opponent, or a thing.");
 		buf.addText(" The affected element is teleported away to a random location in the current level.");
 		buf.addEmptyLine();
-		describeCooldownAndCooldownBoost(buf, spell);
+		describeCooldownAndCooldownBoost(buf, spell, thisOrYour);
 	}
 
-	private void describeVampirism(ColoredStringList<IColor> buf, Spell spell) {
+	private void describeVampirism(ColoredStringList<IColor> buf, Spell spell, boolean thisOrYour) {
 		final SpellKind sk = spell.getSpellKind();
 		assert sk == SpellKind.VAMPIRISM;
 		buf.addText("This ");
@@ -557,17 +560,17 @@ public class EnglishSpellsDescription {
 			buf.addText("s");
 		buf.addText(" is transferred from the target to you.");
 		buf.addEmptyLine();
-		addBoostPrelude(buf, spell);
+		addBoostPrelude(buf, spell, thisOrYour);
 		buf.addText("increase the maximum amount of transferred hit points to ");
 		final int nextDamage = Spell.SpellKind.getDamages(sk, effectiveLevel + 1);
 		buf.addColoredText(String.valueOf(nextDamage), POSITIVE);
 		buf.addText(".");
 	}
 
-	private void describeDurationBoost(ColoredStringList<IColor> buf, Spell spell) {
+	private void describeDurationBoost(ColoredStringList<IColor> buf, Spell spell, boolean thisOrYour) {
 		final SpellKind sk = spell.getSpellKind();
 		assert sk.durationVaries();
-		addBoostPrelude(buf, spell);
+		addBoostPrelude(buf, spell, thisOrYour);
 		buf.addText("increase its duration to ");
 		final int nextDuration = spell.boost().getDuration();
 		buf.addColoredText(String.valueOf(nextDuration), DURATION);
@@ -577,10 +580,11 @@ public class EnglishSpellsDescription {
 		buf.addText(".");
 	}
 
-	private void describeDurationAndDurationBoost(ColoredStringList<IColor> buf, Spell spell) {
+	private void describeDurationAndDurationBoost(ColoredStringList<IColor> buf, Spell spell,
+			boolean thisOrYour) {
 		final SpellKind sk = spell.getSpellKind();
 		assert sk != null && sk.durationVaries();
-		addBoostPrelude(buf, spell);
+		addBoostPrelude(buf, spell, thisOrYour);
 		buf.addText("increase its duration from ");
 		final int duration = spell.boost().getDuration();
 		buf.addColoredText(String.valueOf(duration), DURATION);
@@ -596,10 +600,11 @@ public class EnglishSpellsDescription {
 		buf.addText(".");
 	}
 
-	private void describeCooldownAndCooldownBoost(ColoredStringList<IColor> buf, Spell spell) {
+	private void describeCooldownAndCooldownBoost(ColoredStringList<IColor> buf, Spell spell,
+			boolean thisOrYour) {
 		final SpellKind sk = spell.getSpellKind();
 		assert sk != null && sk.cooldownVaries();
-		addBoostPrelude(buf, spell);
+		addBoostPrelude(buf, spell, thisOrYour);
 		buf.addColoredText("decrease its cooldown time", POSITIVE);
 		final int cooldown = spell.getFormalCooldown();
 		buf.addText(" from ");
@@ -617,7 +622,7 @@ public class EnglishSpellsDescription {
 	}
 
 	private void describeDamageAndDamageBoost(ColoredStringList<IColor> buf, Spell spell, int damage,
-			int nextDamage) {
+			int nextDamage, boolean thisOrYour) {
 		buf.addText("This ");
 		addSpellLevel(buf, spell);
 		buf.addText("spell deals ");
@@ -627,20 +632,18 @@ public class EnglishSpellsDescription {
 			buf.addText("s");
 		buf.addText(".");
 		buf.addEmptyLine();
-		describeDamageBoost(buf, spell, damage, nextDamage);
+		describeDamageBoost(buf, spell, damage, nextDamage, thisOrYour);
 	}
 
 	private void describeDamageAndDamageBoostShort(ColoredStringList<IColor> buf, Spell spell, int damage,
-			int nextDamage) {
+			int nextDamage, boolean thisOrYour) {
 		final SpellKind sk = spell.getSpellKind();
 		assert sk != null && sk.damageVaries();
-		addBoostPrelude(buf, spell);
+		addBoostPrelude(buf, spell, thisOrYour);
 		if (damage == nextDamage)
 			buf.addColoredText("do nothing", NEGATIVE);
 		else {
 			buf.addColoredText("increase damage", POSITIVE);
-			if (1 < damage)
-				buf.addColoredText("s", POSITIVE);
 			buf.addText(" from ");
 			buf.addColoredText(String.valueOf(damage), POSITIVE);
 			buf.addText(" to ");
@@ -650,9 +653,9 @@ public class EnglishSpellsDescription {
 	}
 
 	private void describeDamageBoost(ColoredStringList<IColor> buf, Spell spell, final int damage,
-			final int nextDamage) {
+			final int nextDamage, boolean thisOrYour) {
 		assert !spell.isBlank() && spell.getSpellKind().damageVaries();
-		addBoostPrelude(buf, spell);
+		addBoostPrelude(buf, spell, thisOrYour);
 		buf.addColoredText("increase damage", POSITIVE);
 		if (1 < damage)
 			buf.addColoredText("s", POSITIVE);
@@ -662,23 +665,23 @@ public class EnglishSpellsDescription {
 	}
 
 	private void describeRangeDamageBoost(ColoredStringList<IColor> buf, Spell spell, IWeaponDamage damage,
-			IWeaponDamage nextDamage) {
+			IWeaponDamage nextDamage, boolean thisOrYour) {
 		final SpellKind sk = spell.getSpellKind();
 		assert sk != null && sk.damageVaries();
-		addBoostPrelude(buf, spell);
+		addBoostPrelude(buf, spell, thisOrYour);
 		buf.addColoredText("increase damage", POSITIVE);
-		if (1 < damage.getMax())
-			buf.addColoredText("s", POSITIVE);
 		buf.addText(" from ");
-		describeDamageRange2(buf, damage.getMax(), damage.getMax());
+		describeDamageRange2(buf, damage.getMin(), damage.getMax());
 		buf.addText(" to ");
-		describeDamageRange2(buf, nextDamage.getMax(), nextDamage.getMax());
+		describeDamageRange2(buf, nextDamage.getMin(), nextDamage.getMax());
 		buf.addText(".");
 	}
 
-	private void addBoostPrelude(ColoredStringList<IColor> buf, Spell spell) {
+	private void addBoostPrelude(ColoredStringList<IColor> buf, Spell spell, boolean thisOrYour) {
 		final /* @Nullable */ SpellKind sk = spell.getSpellKind();
-		buf.addText("Boosting this ");
+		buf.addText("Boosting ");
+		buf.addText(thisOrYour ? "this" : "your");
+		buf.addText(" ");
 		addSpellLevel(buf, spell);
 		buf.addColoredText(encloser.messages.en_presentSpellKind(sk), sk == null ? null : sk.getIColor());
 		buf.addText(" spell would ");
