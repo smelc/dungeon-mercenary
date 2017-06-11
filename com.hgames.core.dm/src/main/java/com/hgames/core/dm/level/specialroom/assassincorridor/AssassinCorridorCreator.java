@@ -87,15 +87,16 @@ public class AssassinCorridorCreator extends AbstractSpecialRoomCreator {
 		case FLOOR:
 			final IMapCell.Floor floor = (IMapCell.Floor) mc;
 			for (FloorAttribute fa : FloorAttribute.values()) {
-				if (!floor.hasAttribute(fa))
-					continue;
-				switch (fa) {
-				case BARREL:
-				case DOOR:
-				case ITEM:
-				case ON_FIRE:
-				case TRAP:
-					return false;
+				if (floor.hasAttribute(fa)) {
+					switch (fa) {
+					case BARREL:
+					case DOOR:
+					case ITEM:
+					case ON_FIRE:
+					case TRAP:
+						return false;
+					}
+					throw Utils.newUnmatchedISE(fa);
 				}
 			}
 			return true;

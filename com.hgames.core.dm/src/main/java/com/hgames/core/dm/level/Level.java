@@ -372,8 +372,12 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 				this, gmap.pathBetweenStairs, zoi, availables, items);
 		for (SpecialRoomCreator srcreator : srcreators) {
 			final SpecialRoomCreatorResult created = srcreator.create(input);
-			if (created == null)
+			if (created == null) {
+				if (Global.DEBUG)
+					Global.infoLog(SquidTags.GENERATION,
+							srcreator.getSpecialRoomKind() + " could not find a matching zone");
 				continue;
+			}
 			final Zone zone = created.getZone();
 			if (Global.DEBUG)
 				Global.infoLog(SquidTags.GENERATION,

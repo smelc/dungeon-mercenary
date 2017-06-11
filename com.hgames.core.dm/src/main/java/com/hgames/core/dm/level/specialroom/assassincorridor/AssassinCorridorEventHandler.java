@@ -18,6 +18,7 @@ import com.hgames.core.dm.item.Item;
 import com.hgames.core.dm.level.IEventHandler;
 import com.hgames.core.dm.level.Level;
 import com.hgames.core.dm.messages.IMessages;
+import com.hgames.core.dm.monster.AI;
 import com.hgames.core.dm.monster.MKind;
 import com.hgames.core.dm.monster.Monsters.MonstersFactory;
 import com.hgames.lib.color.Colors;
@@ -91,6 +92,7 @@ public class AssassinCorridorEventHandler implements IEventHandler {
 				game.getMessageService()
 						.write(msgs.youHearAGrindingSoundAndSeeTheWallsBehindYou(visible, false));
 				game.putMapsForPlayers(true);
+				game.putStatusPanelOfAllPlayers(false, true);
 				game.requestRendering();
 			}
 		});
@@ -107,7 +109,7 @@ public class AssassinCorridorEventHandler implements IEventHandler {
 	}
 
 	/** @return Whether activation could be done */
-	private boolean activate(final Game<?> game, IAnimate player, boolean dry) {
+	private boolean activate(final Game<?> game, final IAnimate player, boolean dry) {
 		final Coord pc = player.toCoord();
 		if (!corridor.contains(pc))
 			return false;
@@ -157,6 +159,8 @@ public class AssassinCorridorEventHandler implements IEventHandler {
 						final IMessages msgs = game.getMessages();
 						game.getMessageService().write(msgs.youHearTheAssassinShoutAMenace(visible));
 						// (NO_SCHED_ALWAYS_ANIM_PUT)
+						final AI ai = assassin.getAI();
+						ai.setHunting(player, true, false);
 					}
 				};
 				apparition.setPost(r);
