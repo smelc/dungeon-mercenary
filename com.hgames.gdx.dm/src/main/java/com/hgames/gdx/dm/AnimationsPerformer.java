@@ -106,7 +106,7 @@ public class AnimationsPerformer implements IAnimationsPerformer {
 						/* To give control back to the player */
 						/* final boolean effect = */ game.playUntilPlayerTurn();
 						// if (effect) <- no some code relies on this being done
-						// no matter what: (ALWAYS_ANIM_PUT)
+						// no matter what: (NO_SCHED_ALWAYS_ANIM_PUT)
 						game.putMapsForPlayers(true);
 						/* else it was the player's turn already */
 						/* To be safe */
@@ -186,7 +186,7 @@ public class AnimationsPerformer implements IAnimationsPerformer {
 		final AnimationKind ak = todo.getAnimationKind();
 		switch (ak) {
 		case NOP: {
-			perform0(todo, 0f);
+			perform0(todo, baseDelay);
 			return;
 		}
 		case BEAM:
@@ -194,7 +194,7 @@ public class AnimationsPerformer implements IAnimationsPerformer {
 		case NINE:
 		case SLIDE:
 		case TINT: {
-			perform0(todo, 0f);
+			perform0(todo, baseDelay);
 			return;
 		}
 		case PARALLEL: {

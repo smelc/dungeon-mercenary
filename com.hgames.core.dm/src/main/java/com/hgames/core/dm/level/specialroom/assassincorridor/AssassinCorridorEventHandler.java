@@ -156,13 +156,14 @@ public class AssassinCorridorEventHandler implements IEventHandler {
 							return;
 						final IMessages msgs = game.getMessages();
 						game.getMessageService().write(msgs.youHearTheAssassinShoutAMenace(visible));
-						// (ALWAYS_ANIM_PUT)
+						// (NO_SCHED_ALWAYS_ANIM_PUT)
 					}
 				};
 				apparition.setPost(r);
 			}
 
 			final IAnimation seq = IAnimation.Sequence.create(level, addWall, apparition);
+			// That's what make sure NO_SCHED_ALWAYS_ANIM_PUT is honored
 			final boolean set = seq.setLockInputAndIgnoreScheduling();
 			assert set;
 			final IAnimationsPerformer animations = game.getAnimationsPerformer();

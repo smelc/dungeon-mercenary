@@ -91,7 +91,7 @@ final class TreasureChoiceRoomStepEffect implements IEventHandler {
 			if (whereAnItemIs.equals(where))
 				continue;
 			howMany++;
-			if (pickupLevel.visibleByPlayersFOV(whereAnItemIs))
+			if (Boolean.TRUE.equals(pickupLevel.visibleByPlayersFOV(whereAnItemIs)))
 				howManyVisible++;
 			final IAnimation.Tint tint = new IAnimation.Tint(pickupLevel, -1, whereAnItemIs, Colors.WHITE,
 					true);
@@ -105,21 +105,28 @@ final class TreasureChoiceRoomStepEffect implements IEventHandler {
 						return;
 					case FLOOR:
 						final IMapCell.Floor floor = (IMapCell.Floor) mc;
-						if (floor.hasAttribute(FloorAttribute.ITEM))
+						if (floor.hasAttribute(FloorAttribute.ITEM)) {
 							floor.remove(false, true, false);
+							/*
+							 * We could do it once and for all, but this covers
+							 * both the 1 tint and n tints cases and is KISS.
+							 */
+							game.putMapsForPlayers(true);
+							game.requestRendering();
+						}
 						return;
 					}
 					throw Utils.newUnmatchedMapCellKind(mc);
 				}
 			});
 			subs.add(tint);
-			tint.setLockInputAndIgnoreScheduling(true);
+			tint.setLockInputAndIgnoreScheduling();
 		}
 		if (0 < howMany) {
 			assert !subs.isEmpty();
-			final IAnimation sequence = IAnimation.Sequence.create(pickupLevel, subs);
-			// (ALWAYS_ANIM_PUT)
-			ap.enqueueAnimation(sequence);
+			final IAnimation parallel = IAnimation.Parallel.create(pickupLevel, subs);
+			parallel.setLockInputAndIgnoreScheduling();
+			ap.enqueueAnimation(parallel);
 		}
 		if (0 < howManyVisible) {
 			final IMessageService ms = game.getMessageService();
