@@ -16,6 +16,7 @@ import com.hgames.core.dm.level.Level;
 import com.hgames.core.dm.level.LevelUtils;
 import com.hgames.core.dm.pool.HPool;
 import com.hgames.core.dm.team.Team;
+import com.hgames.lib.Arrays;
 
 import squidpony.squidgrid.Direction;
 import squidpony.squidgrid.mapping.DungeonUtility;
@@ -81,6 +82,11 @@ public final class PathChoosingMode {
 		if (addUserCursor)
 			game.extras.addHighLight(GameExtras.rightPartElementOf(hcc, level, level.getMapCellAt(userCursor),
 					userCursor, true));
+		final boolean addImpactPoint = impactPoint != null && !buf.contains(impactPoint)
+				&& (orangePath == null || !Arrays.contains(orangePath, impactPoint, true));
+		if (addImpactPoint)
+			game.extras.addHighLight(GameExtras.rightPartElementOf(hcc, level,
+					level.getMapCellAt(impactPoint), impactPoint, true));
 		pool.freeALC(buf);
 	}
 
