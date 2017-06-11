@@ -278,10 +278,10 @@ public interface MapGenerator {
 			case WALL:
 			case STAIR_DOWN:
 			case STAIR_UP:
-			case CHASM:
 			case DEEP_WATER:
 			case DOOR:
 				return true;
+			case CHASM:
 			case SHALLOW_WATER:
 			case FLOOR:
 			case GRASS:
