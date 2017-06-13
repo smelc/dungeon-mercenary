@@ -19,7 +19,7 @@ import com.hgames.core.dm.item.weapon.Weapon;
 import com.hgames.core.dm.item.weapon.Weapons;
 
 public enum Class {
-	ASSASSIN, BARBARIAN, CONJUROR_OF_CHEAP_TRICKS, OPTIMIST, ELEMENTS_CONJUROR, FILTH_ASSASSIN, FILTH_MAGE, KNIGHT, MAGE_WANNABE, UNDEAD_COMMANDER, NECROMANCER, PALADIN, PRIEST, SLAYER, SOUTHERN_KNIGHT, TOURIST;
+	ASSASSIN, BARBARIAN, CONJUROR_OF_CHEAP_TRICKS, OPTIMIST, ELEMENTS_CONJUROR, FILTH_ASSASSIN, FILTH_MAGE, KNIGHT, MAGE_WANNABE, UNDEAD_COMMANDER, NECROMANCER, PALADIN, PRIEST, SLAYER, SOUTHERN_KNIGHT, TOURIST, VAMPIRE;
 
 	private static final int FILTH_POISON_LEVEL = 4;
 
@@ -116,6 +116,13 @@ public enum Class {
 		case TOURIST:
 			acc.add(Weapons.DAGGER.deepClone());
 			return;
+		case VAMPIRE: {
+			Weapon sword = Weapons.SWORD.deepClone();
+			sword = sword.addToRunicKindLevel(RunicKind.VAMPIRISM, 1);
+			acc.add(sword);
+			acc.add(SpellImpl.newSpellForItemPlacement(SpellKind.RAISE_SKELETON));
+			return;
+		}
 		}
 		throw Utils.newUnmatchedISE(this);
 	}

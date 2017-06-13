@@ -424,7 +424,7 @@ public class DMLevelGenerator implements LevelGenerator {
 			else if (depth == 4)
 				/* 50% */
 				return 2;
-			else if (depth <= 7)
+			else if (depth <= UndeadDesolationGridColors.END_DEPTH)
 				/* 12% */
 				return 8;
 			else

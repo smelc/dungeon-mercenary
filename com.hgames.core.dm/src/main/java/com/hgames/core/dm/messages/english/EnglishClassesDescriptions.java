@@ -78,6 +78,9 @@ public class EnglishClassesDescriptions implements IClassesDescriptions {
 		case TOURIST:
 			result = "Tourist";
 			break;
+		case VAMPIRE:
+			result = "Vampire";
+			break;
 		}
 		if (result == null)
 			throw Utils.newUnmatchedISE(clazz);
@@ -165,6 +168,8 @@ public class EnglishClassesDescriptions implements IClassesDescriptions {
 					"are badly equipped for surviving in a dungeon. They just bring the most basic equipment.",
 					null);
 			break;
+		case VAMPIRE:
+			result.append("are good melee fighters and like being accompanied by an army of disposable minions.");
 		}
 		return result;
 	}
