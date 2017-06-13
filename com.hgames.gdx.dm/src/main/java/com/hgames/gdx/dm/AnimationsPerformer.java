@@ -58,6 +58,8 @@ public class AnimationsPerformer implements IAnimationsPerformer {
 
 	protected final List<MoveToAction> mapViewPortDependent;
 
+	private static final Boolean DEBUG = Boolean.TRUE;
+
 	public AnimationsPerformer(GDXGame game) {
 		this.game = game;
 		this.gdxAnimations = new ArrayList<Actor>();
@@ -104,14 +106,27 @@ public class AnimationsPerformer implements IAnimationsPerformer {
 							Global.infoLog(Tags.GAME, "Unlocking the scheduling");
 						is_.considerScheduling();
 						/* To give control back to the player */
-						/* final boolean effect = */ game.playUntilPlayerTurn();
-						// if (effect) <- no some code relies on this being done
-						// no matter what: (NO_SCHED_ALWAYS_ANIM_PUT)
-						game.putMapsForPlayers(true);
-						/* else it was the player's turn already */
-						/* To be safe */
-						game.requestRendering();
+						final boolean put = game.playUntilPlayerTurn();
+						assert put;
+						if (!put) {
+							/*
+							 * Users of IAnimation and friends should not rely
+							 * on that to consider that the game has been
+							 * appropriately redrawn. Indeed, it may not be the
+							 * case if the action was to an Actor of SquidPanel
+							 * (tint), because this Runnable is added to
+							 * SquidPanel itself, and a parent's action run
+							 * before its children action (see Group::act).
+							 */
+							game.putAll(false);
+							game.requestRendering();
+						}
 					}
+				}
+
+				@Override
+				public String toString() {
+					return "Runnable to unlock input and/or scheduling";
 				}
 			};
 			if (animation.getPost() == null) {
@@ -208,7 +223,11 @@ public class AnimationsPerformer implements IAnimationsPerformer {
 			final /* @Nullable */ Runnable post = par.getPost();
 			if (post != null) {
 				registerMustRunnableIfAny(par);
-				game.mapBGPanel.addAction(delayAction(baseDelay + par.getDuration(), Actions.run(post)));
+				final float postDelay = baseDelay + par.getDuration();
+				if (DEBUG)
+					Global.infoLog(Tags.ANIMATIONS,
+							"Posting runnable: " + post.toString() + " with delay: " + postDelay);
+				game.mapBGPanel.addAction(delayAction(postDelay, Actions.run(post)));
 			}
 			return;
 		}
@@ -227,6 +246,9 @@ public class AnimationsPerformer implements IAnimationsPerformer {
 			if (post != null) {
 				registerMustRunnableIfAny(sequence);
 				assert delay - baseDelay == sequence.getDuration();
+				if (DEBUG)
+					Global.infoLog(Tags.ANIMATIONS,
+							"Posting runnable: " + post.toString() + " with delay: " + delay);
 				game.mapBGPanel.addAction(delayAction(delay, Actions.run(post)));
 			}
 			return;
@@ -445,9 +467,13 @@ public class AnimationsPerformer implements IAnimationsPerformer {
 
 		if (application.isEmpty()) {
 			/* Happens for IAnimation.Nop */
-			if (post != null)
-				game.mapBGPanel
-						.addAction(Actions.sequence(Actions.delay(delay + duration), Actions.run(post)));
+			if (post != null) {
+				final float postDelay = delay + duration;
+				if (DEBUG)
+					Global.infoLog(Tags.ANIMATIONS,
+							"Posting runnable: " + post.toString() + " with delay: " + postDelay);
+				game.mapBGPanel.addAction(Actions.sequence(Actions.delay(postDelay), Actions.run(post)));
+			}
 		} else {
 			for (CoordNDouble abs : application) {
 				assert abs != null;

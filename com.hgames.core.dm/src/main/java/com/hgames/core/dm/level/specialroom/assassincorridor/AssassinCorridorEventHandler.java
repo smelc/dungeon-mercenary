@@ -143,6 +143,11 @@ public class AssassinCorridorEventHandler implements IEventHandler {
 								.write(msgs.youHearAGrindingSoundAndSeeTheWallsBehindYou(true, true));
 						level.set(closest.x, closest.y, new VanillaWall(0));
 					}
+
+					@Override
+					public String toString() {
+						return "Info that wall close up in assassin corridor";
+					}
 				});
 			}
 			final IAnimation apparition;
@@ -158,9 +163,15 @@ public class AssassinCorridorEventHandler implements IEventHandler {
 							return;
 						final IMessages msgs = game.getMessages();
 						game.getMessageService().write(msgs.youHearTheAssassinShoutAMenace(visible));
-						// (NO_SCHED_ALWAYS_ANIM_PUT)
 						final AI ai = assassin.getAI();
 						ai.setHunting(player, true, false);
+						game.putAll(false);
+						game.requestRendering();
+					}
+
+					@Override
+					public String toString() {
+						return "Post of apparition of goblin assassin";
 					}
 				};
 				apparition.setPost(r);

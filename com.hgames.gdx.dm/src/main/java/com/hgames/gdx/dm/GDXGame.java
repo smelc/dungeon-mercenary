@@ -437,9 +437,9 @@ public final class GDXGame extends Game<Color> {
 	}
 
 	@Override
-	public void playUntilPlayerTurn() {
+	public boolean playUntilPlayerTurn() {
 		if (getInputService().isIgnoringScheduling())
-			return;
+			return false;
 
 		scheduler.playBeforePlayerTurn();
 		boolean put = false;
@@ -452,10 +452,13 @@ public final class GDXGame extends Game<Color> {
 
 		if (!put) {
 			/* To be safe, to avoid a "no update at move bug" */
-			putMapsForPlayers(true);
-			putStatusPanelOfAllPlayers(true, true);
+			putAll(false);
 			requestRendering();
+			put |= true;
 		}
+
+		assert put;
+		return put;
 	}
 
 	@Override

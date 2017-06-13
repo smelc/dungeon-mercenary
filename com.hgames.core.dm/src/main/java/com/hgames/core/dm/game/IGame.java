@@ -103,7 +103,10 @@ public interface IGame<T> extends com.hgames.rhogue.game.IGame<Level<T>, IAnimat
 	 */
 	public void rightAfterPlayerTurn(IAnimate player);
 
-	public void playUntilPlayerTurn();
+	/**
+	 * @return Whether the screen got prepared and redrawing was requested.
+	 */
+	public boolean playUntilPlayerTurn();
 
 	public IGameMenusManager getMenusManager();
 

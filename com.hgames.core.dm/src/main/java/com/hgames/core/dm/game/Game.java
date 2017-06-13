@@ -751,16 +751,19 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 	}
 
 	/**
-	 * Reputs all graphics components, but does not redraw them.
+	 * Reputs all graphics components, which will get redraw soon.
 	 * 
 	 * @param margins
 	 *            Whether to reput margins too.
 	 */
+	// FIXME CH Delete the parameter and the call to putMargins
 	public void putAll(boolean margins) {
 		if (margins)
 			putMargins();
 		putMapsForPlayers(true);
 		putStatusPanelOfAllPlayers(true, true);
+		// FIXME CH Do that:
+		// requestRendering();
 	}
 
 	public abstract void fadeChangeLevel(MustRunnable changeLevel);
@@ -1010,6 +1013,7 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 	/**
 	 * Rewrites outside margins to screen
 	 */
+	// FIXME CH Rename me into drawMargins
 	protected abstract void putMargins();
 
 	protected abstract double getPerlinCounter();

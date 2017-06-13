@@ -97,8 +97,7 @@ public class PrePlayerTurn<T> {
 		 * We need to update's the status panel of 'player' to display the
 		 * health of monsters that entered its FOV.
 		 */
-		game.putMapsForPlayers(true);
-		game.putStatusPanel(player, true, true);
+		game.putAll(false);
 		game.requestRendering();
 
 		return true;

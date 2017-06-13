@@ -82,12 +82,20 @@ public class ApparitionAnimation {
 				visible = false;
 			}
 
+			game.putAll(false);
+			game.requestRendering();
+
 			post(added, visible);
 		}
 
 		@SuppressWarnings("unused")
 		protected void post(boolean added, boolean visible) {
 			/* Nothing done */
+		}
+
+		@Override
+		public String toString() {
+			return "ApparitionRunnable";
 		}
 
 	}
