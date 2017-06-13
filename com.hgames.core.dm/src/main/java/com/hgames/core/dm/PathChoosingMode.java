@@ -83,6 +83,7 @@ public final class PathChoosingMode {
 			game.extras.addHighLight(GameExtras.rightPartElementOf(hcc, level, level.getMapCellAt(userCursor),
 					userCursor, true));
 		final boolean addImpactPoint = impactPoint != null && !buf.contains(impactPoint)
+				&& (userCursor == null || !userCursor.equals(impactPoint))
 				&& (orangePath == null || !Arrays.contains(orangePath, impactPoint, true));
 		if (addImpactPoint)
 			game.extras.addHighLight(GameExtras.rightPartElementOf(hcc, level,
