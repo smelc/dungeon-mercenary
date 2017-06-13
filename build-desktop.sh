@@ -15,6 +15,16 @@ then
 	run rm "$GRADLE_GEN_JAR"
 fi
 
+declare -r LEVEL="com.hgames.core.dm/src/main/java/com/hgames/core/dm/level/Level.java"
+if [[ ! -e "$LEVEL" ]]; then echo "Expecting $LEVEL to exist. Exiting."; exit 1; fi
+declare -r STARTING_DEPTH=`grep 'STARTING_DEPTH =' $LEVEL | sed 's/.*STARTING_DEPTH = //g' | tr -d ';'`
+if [[ "$STARTING_DEPTH" != "1" ]]
+then
+	echo "STARTING_DEPTH must be set to 1 when releasing, but found: $STARTING_DEPTH. Exiting."
+	exit 1
+fi
+exit 0
+
 declare -r GIP="com.hgames.gdx.dm/src/main/java/com/hgames/gdx/dm/input/GameInputProcessor.java"
 if [[ ! -e "$GIP" ]]; then echo "Expecting $GIP to exist. Exiting."; exit 1; fi
 declare -r COMMAND_MODE=`grep ALLOW_COMMAND_MODE "$GIP" | grep = | sed 's/.*= Boolean.\(.*\);/\1/'`
