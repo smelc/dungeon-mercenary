@@ -150,6 +150,8 @@ public interface IMessages extends com.hgames.rhogue.messages.IMessages {
 
 	public String youWait();
 
+	public String youCannotUseASpecialAttackYet(int cooldown);
+
 	public IColoredString<IColor> youCannotCastThisSpellYet(/* @Nullable */ SpellKind sk, int cooldown);
 
 	public String transmute();

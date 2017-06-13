@@ -9,6 +9,7 @@ import com.badlogic.gdx.Input.Keys;
 import com.badlogic.gdx.InputProcessor;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.scenes.scene2d.Stage;
+import com.badlogic.gdx.scenes.scene2d.utils.UIUtils;
 import com.hgames.core.dm.CurrentlyMoving;
 import com.hgames.core.dm.Global;
 import com.hgames.core.dm.IKeysInterpretation;
@@ -20,8 +21,12 @@ import com.hgames.core.dm.Tags;
 import com.hgames.core.dm.Utils;
 import com.hgames.core.dm.attack.IAttacker;
 import com.hgames.core.dm.command.Command;
+import com.hgames.core.dm.effect.Effect;
+import com.hgames.core.dm.effect.EffectKind;
 import com.hgames.core.dm.game.Game;
+import com.hgames.core.dm.game.IGame;
 import com.hgames.core.dm.game.InputService;
+import com.hgames.core.dm.gridelement.Attributes;
 import com.hgames.core.dm.gridelement.IAnimate;
 import com.hgames.core.dm.item.ThrowableOrSpellItem;
 import com.hgames.core.dm.item.spell.Spell;
@@ -37,6 +42,7 @@ import com.hgames.gdx.dm.panel.PermanentInventoryPanel;
 import com.hgames.gdx.dm.panel.itempanel.SpellCastingSolver;
 import com.hgames.gdx.dm.panel.textandchoices.YesNoPanel;
 import com.hgames.lib.Arrays;
+import com.hgames.lib.Pair;
 import com.hgames.rhogue.game.IPlayerService;
 
 import squidpony.ColoredStringList;
@@ -577,7 +583,8 @@ public class GameInputProcessor implements InputProcessor {
 			game.putMapsForPlayers(true);
 			game.requestRendering();
 		} else {
-			game.tryMove(game.getPlayerService().getPlayerWhoseTurnItIs(), d, getMoveOption(), false);
+			final IAnimate player = game.getPlayerService().getPlayerWhoseTurnItIs();
+			game.tryMove(player, d, getMoveOption(game, player), false);
 		}
 	}
 
@@ -647,13 +654,39 @@ public class GameInputProcessor implements InputProcessor {
 		}
 	}
 
-	public static /* @Nullable */ MoveOption getMoveOption() {
+	public static /* @Nullable */ MoveOption getMoveOption(IGame<?> game, IAnimate animate) {
 		final boolean dash = Gdx.input.isKeyPressed(Keys.SHIFT_LEFT)
 				|| Gdx.input.isKeyPressed(Keys.SHIFT_RIGHT);
 		final boolean pull = Gdx.input.isKeyPressed(Keys.CONTROL_LEFT)
-				|| Gdx.input.isKeyPressed(Keys.CONTROL_RIGHT);
-		return MoveOption.of(dash, Gdx.input.isKeyPressed(Keys.ALT_LEFT),
-				Gdx.input.isKeyPressed(Keys.ALT_RIGHT), pull);
+				|| Gdx.input.isKeyPressed(Keys.CONTROL_RIGHT)
+				|| (UIUtils.isMac && Gdx.input.isKeyPressed(Keys.SYM));
+		final boolean leftSpecial = getSpecial(game, animate, true);
+		final boolean rightSpecial = getSpecial(game, animate, false);
+		return MoveOption.of(dash, leftSpecial, rightSpecial, pull);
+	}
+
+	private static boolean getSpecial(IGame<?> game, IAnimate animate, boolean leftOrRight) {
+		boolean result = Gdx.input.isKeyPressed(leftOrRight ? Keys.ALT_LEFT : Keys.ALT_RIGHT);
+		final Attributes attrs = animate.getAttributes();
+		if (result && attrs != null) {
+			final Effect effect = attrs.getTemporaryEffect(EffectKind.SPECIAL_ATTACK_COOLDOWN);
+			if (effect != null) {
+				final List<Pair<Integer, Integer>> inProgress = effect.getInProgress();
+				if (inProgress != null && !inProgress.isEmpty()) {
+					final int sz = inProgress.size();
+					int max = 0;
+					for (int i = 0; i < sz; i++)
+						max = Math.max(inProgress.get(i).fst, max);
+					if (0 < max) {
+						result = false;
+						if (animate.isPlayer())
+							game.getMessageService()
+									.write(game.getMessages().youCannotUseASpecialAttackYet(max));
+					}
+				}
+			}
+		}
+		return result;
 	}
 
 	public static void handleNotPlayerTurn(Game<?> game) {

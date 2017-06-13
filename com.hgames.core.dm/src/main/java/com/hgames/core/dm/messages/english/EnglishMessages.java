@@ -448,6 +448,17 @@ public class EnglishMessages extends MessagesSkeleton {
 	}
 
 	@Override
+	public String youCannotUseASpecialAttackYet(int cooldown) {
+		final StringBuilder result = new StringBuilder();
+		result.append("You cannot perform a special attack yet. It'll be possible again in ");
+		result.append(cooldown);
+		result.append(" turn");
+		result.append(cooldown == 1 ? "" : "s");
+		result.append(".");
+		return result.toString();
+	}
+
+	@Override
 	public IColoredString<IColor> youCannotCastThisSpellYet(SpellKind sk, int cooldown) {
 		final IColoredString<IColor> result = IColoredString.Impl.create();
 		if (sk == null)
