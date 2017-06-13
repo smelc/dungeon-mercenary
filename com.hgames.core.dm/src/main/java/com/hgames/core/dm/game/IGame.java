@@ -103,12 +103,7 @@ public interface IGame<T> extends com.hgames.rhogue.game.IGame<Level<T>, IAnimat
 	 */
 	public void rightAfterPlayerTurn(IAnimate player);
 
-	/**
-	 * What to do after scheduling impromptu events, after the player's turn.
-	 * 
-	 * @return Whether it did something
-	 */
-	public boolean playUntilPlayerTurn();
+	public void playUntilPlayerTurn();
 
 	public IGameMenusManager getMenusManager();
 

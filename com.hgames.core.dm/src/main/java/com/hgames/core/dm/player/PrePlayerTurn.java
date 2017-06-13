@@ -44,7 +44,11 @@ public class PrePlayerTurn<T> {
 		this.game = game;
 	}
 
-	public void doIt(IAnimate player) {
+	/**
+	 * @param player
+	 * @return Whether the screen was redrawn
+	 */
+	public boolean doIt(IAnimate player) {
 		final Level<?> current = player.getLevel();
 
 		final boolean monochromatic = player.getAttributes().hasEffect(EffectKind.MONOCHROMATISM);
@@ -96,6 +100,8 @@ public class PrePlayerTurn<T> {
 		game.putMapsForPlayers(true);
 		game.putStatusPanel(player, true, true);
 		game.requestRendering();
+
+		return true;
 	}
 
 	protected void showSuggestion(IAnimate player, /* @Nullable */ Suggestion s) {

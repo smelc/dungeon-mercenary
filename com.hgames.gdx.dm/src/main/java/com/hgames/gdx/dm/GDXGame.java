@@ -432,29 +432,30 @@ public final class GDXGame extends Game<Color> {
 	public void rightAfterPlayerTurn(IAnimate player) {
 		if (player.isDead())
 			return;
-		/* If this code is changed, so should GdxBombSolver */
 		scheduler.popAndReschedulePlayerTurn();
 		playUntilPlayerTurn();
 	}
 
 	@Override
-	// FIXME return void
-	public boolean playUntilPlayerTurn() {
-		if (scheduler.isPlayerTurnNext())
-			return false;
+	public void playUntilPlayerTurn() {
 		if (getInputService().isIgnoringScheduling())
-			return false;
+			return;
 
-		boolean result = scheduler.playBeforePlayerTurn();
+		scheduler.playBeforePlayerTurn();
+		boolean put = false;
 		if (scheduler.isPlayerTurnNext()) {
 			final IAnimate player = scheduler.getPlayerWhoseTurnIsNext();
-			if (!player.isDead()) {
-				ppt.doIt(player);
-				result |= true;
-			}
+			if (!player.isDead())
+				put |= ppt.doIt(player);
 		}
 		/* else maybe the player died */
-		return result;
+
+		if (!put) {
+			/* To be safe, to avoid a "no update at move bug" */
+			putMapsForPlayers(true);
+			putStatusPanelOfAllPlayers(true, true);
+			requestRendering();
+		}
 	}
 
 	@Override
