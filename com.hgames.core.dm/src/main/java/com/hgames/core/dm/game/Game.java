@@ -351,17 +351,23 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 						final boolean done = pickup(element, item, element.isPlayer());
 						if (done) {
 							{
-								final List<IEventHandler> ehs = current.getEventHandlers();
-								final int sz = ehs.size();
-								for (int i = 0; i < sz; i++)
-									ehs.get(i).pickup(this, current, element, item, dest);
-							}
-							{
 								final IMapCell.Floor stack = (IMapCell.Floor) current.grid.map[dest.x][dest.y];
+								// Got broken once in a dash,
+								// while this code was after the IEventHandler.
+								// Don't understand how it could happen.
+								// Hence putting the handlers after, as it seems
+								// better
+								// anyway.
 								assert stack.getOnFloor() == item;
 								stack.remove(false, true, false);
 								current.grid.update(dest.x, dest.y);
 								flyToInventory(current, dest, item);
+							}
+							{
+								final List<IEventHandler> ehs = current.getEventHandlers();
+								final int sz = ehs.size();
+								for (int i = 0; i < sz; i++)
+									ehs.get(i).pickup(this, current, element, item, dest);
 							}
 						}
 					}
