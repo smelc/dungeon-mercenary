@@ -223,29 +223,26 @@ public class DMLevelGenerator implements LevelGenerator {
 					return result;
 				}
 			};
-		else if (depth <= 3) {
-			/* Depth 2 or 3 */
-			final IMonsterGenerator base = new DMMonsterGenerator(mf, depth);
-			if (depth == Level.STARTING_DEPTH + 2) {
-				/* Depth 3 */
-				final IMonsterGenerator snd = new IMonsterGenerator.SingleMonsterGenerator() {
-					@Override
-					protected IAnimate getMonster(RNG stableRNG) {
-						final MKind mkind = stableRNG.getRandomElement(MKind.BABY_DRAGON_KINDS);
-						/*
-						 * This baby dragon is always sleeping, because it is a
-						 * difficult monster at this level. In addition, Level
-						 * takes care of placing dragons on optional paths (i.e.
-						 * not on the path between the stairs).
-						 */
-						return mf.createMonster(mkind, true);
-					}
-				};
-				return new IMonsterGenerator.Union(base, snd);
-			} else
-				return base;
-		} else
-			return new DMMonsterGenerator(mf, depth);
+
+		final IMonsterGenerator base = new DMMonsterGenerator(mf, depth);
+		if (depth == 3) {
+			final IMonsterGenerator snd = new IMonsterGenerator.SingleMonsterGenerator() {
+				@Override
+				protected IAnimate getMonster(RNG stableRNG) {
+					final MKind mkind = stableRNG.getRandomElement(MKind.BABY_DRAGON_KINDS);
+					/*
+					 * This baby dragon is always sleeping, because it is a
+					 * difficult monster at this level. In addition, Level takes
+					 * care of placing dragons on optional paths (i.e. not on
+					 * the path between the stairs).
+					 */
+					return mf.createMonster(mkind, true);
+				}
+			};
+			return new IMonsterGenerator.Union(base, snd);
+		}
+
+		return base;
 	}
 
 	private IItemGenerator iig;

@@ -41,6 +41,7 @@ import com.hgames.core.dm.monster.Monsters.MonstersFactory;
 import com.hgames.core.dm.pool.HPool;
 import com.hgames.lib.ByRef;
 import com.hgames.lib.collection.list.Lists;
+import com.hgames.rhogue.zone.NineOrTenCellsZone;
 import com.hgames.rhogue.zone.Zones;
 
 import squidpony.SquidTags;
@@ -582,14 +583,18 @@ public class LevelPlacement extends LightLevelPlacement {
 			/* Dangerous monsters are always sleeping */
 			mas.setSleeping();
 			final Iterator<Coord> places = stable.shuffle(rectangle.getAll()).iterator();
-			placeMonstersIn(initial, monsters, places, acc);
-			level.putRedCarpet(zoi, detail, rectangle);
-			level.addRedCarpetZone(rectangle, null);
-			/* Book the room */
-			gmap.removeRectangleRoom(rectangle);
-			/* Put a reward in the room */
-			placeItem(iig.getReward(stable, level.depth), Rectangle.Utils.cells(rectangle), false);
-			return true;
+			final boolean put = placeMonstersIn(initial, monsters, places, acc);
+			if (put) {
+				level.putRedCarpet(zoi, detail, rectangle);
+				level.addRedCarpetZone(rectangle, null);
+				/* Book the room */
+				gmap.removeRectangleRoom(rectangle);
+				/* Put a reward next to the dangerous monster */
+				placeItem(new NineOrTenCellsZone(dangerous.toCoord(), false),
+						iig.getReward(stable, level.depth), false);
+				return true;
+			} else
+				return false;
 		}
 		Global.logIfDebug(SquidTags.GENERATION, "Could not place dangerous monster: " + dangerous + " ("
 				+ inspected + " room" + (inspected == 1 ? " was" : "s were") + " inspected)", false);
@@ -945,22 +950,6 @@ public class LevelPlacement extends LightLevelPlacement {
 			return false;
 		} else
 			return true;
-	}
-
-	/**
-	 * @param item
-	 * @param possibilities
-	 *            Where {@code item} can be placed.
-	 * @return Whether the item could be placed.
-	 */
-	private boolean placeItem(Item item, Iterator<Coord> possibilities, boolean dry) {
-		if (item == null)
-			return false;
-		while (possibilities.hasNext()) {
-			if (placeItem(possibilities.next(), item, dry))
-				return true;
-		}
-		return false;
 	}
 
 	/**

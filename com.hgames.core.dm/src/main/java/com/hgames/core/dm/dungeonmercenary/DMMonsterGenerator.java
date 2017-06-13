@@ -277,11 +277,6 @@ public class DMMonsterGenerator extends IMonsterGenerator.AbstractRuleThemAll {
 			return depth == 2 ? 1 : 0;
 		case BLUE_BABY_DRAGON:
 		case GREEN_BABY_DRAGON:
-			/*
-			 * Dragons are considered dangerous at this depth, hence on an
-			 * optional path
-			 */
-			return depth == 3 ? 1 : 0;
 		case BLACK_DRAGON:
 		case BLACK_SPIDER:
 		case BLUE_DRAGON:
@@ -318,4 +313,5 @@ public class DMMonsterGenerator extends IMonsterGenerator.AbstractRuleThemAll {
 		}
 		throw Utils.newUnmatchedISE(mkind);
 	}
+
 }
