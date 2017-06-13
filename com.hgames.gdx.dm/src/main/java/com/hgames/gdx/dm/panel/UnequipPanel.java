@@ -155,8 +155,14 @@ public class UnequipPanel extends InGameMenu {
 			return;
 		}
 
-		final boolean unequiped = ae.getInventory().unequip(i);
-
+		final boolean unequiped = inventory.unequip(i);
+		/*
+		 * If equipping a Shield, no need to switch the equipped weapon from
+		 * left to right hand if the right hand was unequipped; Inventory does
+		 * it on its own in two ways: when unequipping the Weapon (switching
+		 * left hand to right hand if possible) and when equipping the shield
+		 * (putting left hand weapon into right hand).
+		 */
 		final boolean canEquip;
 
 		final IMessages msgs = game.getGlobal().messages;

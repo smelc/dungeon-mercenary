@@ -529,7 +529,7 @@ public final class Inventory implements Serializable {
 
 			if (secondHand == null) {
 				secondHand = s;
-				return new InventoryEquipResult(false, false, true);
+				return new InventoryEquipResult(true, false, true);
 			} else {
 				Global.errLog(Tags.GAME, "Cannot equip a shield while left hand holds something");
 				return new InventoryEquipResult(false, false, false);
