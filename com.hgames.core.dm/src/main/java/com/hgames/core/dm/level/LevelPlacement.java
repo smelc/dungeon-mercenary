@@ -758,10 +758,7 @@ public class LevelPlacement extends LightLevelPlacement {
 			doIt = true;
 		else {
 			final int proba = lg.questProbability(level.depth, QuestKind.CEMETERY);
-			if (proba < 0)
-				doIt = false;
-			else
-				doIt = stable.nextInt(proba) == 0;
+			doIt = 0 < proba && stable.nextInt(proba) == 0;
 		}
 
 		if (!doIt)

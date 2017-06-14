@@ -124,7 +124,6 @@ public class LevelUtils {
 				IAnimate atMinDistance = null;
 				for (int i = 0; i < bound; i++) {
 					final Coord c = circle.get(i);
-					System.out.println("Inspecting " + c);
 					if (!DungeonUtility.inLevel(level.grid.map, c))
 						continue;
 					final IMapCell mc = level.grid.map[c.x][c.y];
