@@ -73,45 +73,20 @@ public abstract class ForceSolver<T> extends IAttackSolver.Skeleton<T, IAnimate>
 			Global.errLog(Tags.COMBAT, "Building a useless instance of " + getClass().getSimpleName());
 	}
 
+	/**
+	 * {@inheritDoc}
+	 * 
+	 * The player can change level during this call.
+	 */
 	@Override
-	/** You should never call that */
 	public void solve() {
-		solve0(true);
+		fsolve();
 	}
 
 	/**
-	 * You should call that if applying this solver on something that isn't a
-	 * player
-	 * 
 	 * @return Whether there was an effect.
 	 */
-	public boolean solveOnNonPlayer() {
-		return solve0(false);
-	}
-
-	/**
-	 * @param printWarning
-	 * @return Whether there was an effect.
-	 */
-	private boolean solve0(boolean printWarning) {
-		if (printWarning)
-			Global.errLog(Tags.GAME, "Don't call " + getClass().getSimpleName()
-					+ "::solve, call fsolve instead. But I'll recover for you.");
-		try {
-			return fsolve();
-		} catch (PlayerChangeLevelException e) {
-			Global.errLog(Tags.GAME, "Ignoring " + e + ". Let's pray for the best.");
-			e.printStackTrace();
-			return true;
-		}
-	}
-
-	/**
-	 * Safe API
-	 * 
-	 * @return Whether there was an effect.
-	 */
-	public boolean fsolve() throws PlayerChangeLevelException {
+	public boolean fsolve() {
 		if (forceLevel == 0)
 			return false;
 
@@ -267,11 +242,9 @@ public abstract class ForceSolver<T> extends IAttackSolver.Skeleton<T, IAnimate>
 
 	/**
 	 * Method called when an animate is pushed
-	 * 
-	 * @throws PlayerChangeLevelException
 	 */
 	private void solveAnimateFlight(int effectiveFlyingDistance, IAnimate dealer, IAnimate flyer,
-			/* @Nullable */ ForceBlocker blocker, Coord dest) throws PlayerChangeLevelException {
+			/* @Nullable */ ForceBlocker blocker, Coord dest) {
 		final IMessages msgs = global.messages;
 		final IColor forceColor = RunicKind.FORCE.getColor();
 
@@ -340,8 +313,13 @@ public abstract class ForceSolver<T> extends IAttackSolver.Skeleton<T, IAnimate>
 			case CHASM:
 				if (!flyer.isFlying()) {
 					/* Make it fall to the next level */
-					game.moveResolutioner.makeFallToNextLevel(flevel, flyer, dest, flyer.toCoord());
-					/* Executes if it's a monster, in which case we're done */
+					try {
+						game.moveResolutioner.makeFallToNextLevel(flevel, flyer, dest, flyer.toCoord());
+					} catch (PlayerChangeLevelException e) {
+						game.getMessageService().write(game.getMessages().theWhatFallsIntoTheChasm(flyer),
+								forceColor);
+						game.enqueueChangeLevelRunnable(e.addPlayer);
+					}
 					return;
 				}
 				//$FALL-THROUGH$

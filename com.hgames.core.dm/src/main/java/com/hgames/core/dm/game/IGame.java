@@ -1,5 +1,6 @@
 package com.hgames.core.dm.game;
 
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -131,6 +132,8 @@ public interface IGame<T> extends com.hgames.rhogue.game.IGame<Level<T>, IAnimat
 	public TryMoveResult tryMove(IAnimate element, Direction d, MoveOption moption, boolean dry)
 			throws PlayerChangeLevelException;
 
+	public void enqueueChangeLevelRunnable(Runnable r);
+
 	/**
 	 * Do stuff that should be done after calling {@link IAttackSolver#solve()}
 	 * (animations + info panel + blood spatter + kill list + score). This
@@ -230,6 +233,8 @@ public interface IGame<T> extends com.hgames.rhogue.game.IGame<Level<T>, IAnimat
 		 */
 		protected Level<?> overriding;
 
+		protected List<Runnable> enqueuedChangeLevelRunnable;
+
 		private final transient IPlayerService<IAnimate> playerService;
 
 		public SkeletalGame(Scheduler scheduler, /* @Nullable */ Map<IAnimate, KillList> saved) {
@@ -251,6 +256,13 @@ public interface IGame<T> extends com.hgames.rhogue.game.IGame<Level<T>, IAnimat
 		@Override
 		public final void putMapsForPlayers(boolean fow) {
 			putMapsForPlayers(fow, false);
+		}
+
+		@Override
+		public final void enqueueChangeLevelRunnable(Runnable r) {
+			if (enqueuedChangeLevelRunnable == null)
+				enqueuedChangeLevelRunnable = new ArrayList<Runnable>();
+			enqueuedChangeLevelRunnable.add(r);
 		}
 
 		@Override

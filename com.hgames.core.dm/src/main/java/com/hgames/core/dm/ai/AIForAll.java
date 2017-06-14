@@ -238,6 +238,10 @@ public abstract class AIForAll<T> extends SkeletalAI<IAnimate> {
 		return followPath(level, mas, true);
 	}
 
+	/**
+	 * @param d
+	 * @return Whether the move was a success.
+	 */
 	boolean tryMove(Direction d) {
 		if (!canBeOn(animate.getX() + d.deltaX, animate.getY() + d.deltaY, false,
 				isHuntingTargetOnAnotherLevel() || isFollowingPlayerToAnotherLevel()))
@@ -257,9 +261,8 @@ public abstract class AIForAll<T> extends SkeletalAI<IAnimate> {
 			}
 			throw Utils.newUnmatchedISE(res);
 		} catch (PlayerChangeLevelException e) {
-			Global.errLog(Tags.GAME, "Seeing a player change level during a monster turn!");
-			e.printStackTrace();
-			return false;
+			game.enqueueChangeLevelRunnable(e.addPlayer);
+			return true;
 		}
 	}
 

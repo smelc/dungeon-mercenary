@@ -145,6 +145,15 @@ public final class MoveResolutioner<T> {
 		}
 	}
 
+	public void safeMakeFallToNextLevel(Level<?> fallingFrom, Movable toAdd, Coord dest,
+			/* @Nullable */ Coord locationToRemoveFrom) {
+		try {
+			makeFallToNextLevel(fallingFrom, toAdd, dest, locationToRemoveFrom);
+		} catch (PlayerChangeLevelException e) {
+			game.enqueueChangeLevelRunnable(e.addPlayer);
+		}
+	}
+
 	/**
 	 * Note: the player can die during this method call.
 	 * 
@@ -365,9 +374,8 @@ public final class MoveResolutioner<T> {
 					final String extraWelcome = msgs.welcome(novel.levelKind);
 					if (extraWelcome != null)
 						game.getMessageService().write(extraWelcome);
-					if (element.isDead())
-						/* Otherwise there's no update */
-						game.requestRendering();
+					game.putAll(true);
+					game.requestRendering();
 					final Achievement a = com.hgames.core.dm.achievements.Achievement
 							.getDepthReach(novel.depth);
 					if (a != null)

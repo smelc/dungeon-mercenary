@@ -255,6 +255,17 @@ public final class GDXGame extends Game<Color> {
 				return;
 		}
 
+		if (enqueuedChangeLevelRunnable != null && !enqueuedChangeLevelRunnable.isEmpty()) {
+			final Runnable fst = enqueuedChangeLevelRunnable.remove(0);
+			fadeChangeLevel(new MustRunnable() {
+				@Override
+				protected void run0() {
+					fst.run();
+				}
+			});
+			return;
+		}
+
 		/* Now the usual business */
 		putMargins();
 

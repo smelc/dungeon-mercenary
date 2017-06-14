@@ -692,6 +692,9 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 
 		final Level.Layers<T> layers = current.getLayersToDrawFor(this, opts, getPerlinCounter());
 
+		if (layers == null)
+			return;
+
 		// if (Global.DEBUG) {
 		// System.out.println("Displaying:");
 		// System.out.println(Grids.printc(layers.symbols));

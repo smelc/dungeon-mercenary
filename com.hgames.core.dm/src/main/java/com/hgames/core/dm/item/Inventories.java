@@ -61,7 +61,7 @@ public class Inventories {
 
 	/* 7 -> 10 damage + force */
 	public static final Inventory URUK_HAI_INVENTORY = newSingleWieldedWeaponInventory(
-			Weapons.newSingleRunicMonsterNoParryWeapon(ORC_IWD, RunicKind.FORCE, 1, false));
+			Weapons.newSingleRunicMonsterNoParryWeapon(ORC_IWD, RunicKind.FORCE, 2, false));
 
 	/* 10 -> 15 */
 	private static final IWeaponDamage TROLL_IWD = new IWeaponDamage.Dices(9, 6, 1);
@@ -75,7 +75,7 @@ public class Inventories {
 
 	/* 10 -> 15 */
 	public static final Inventory MOUNTAIN_TROLL_INVENTORY = newSingleWieldedWeaponInventory(
-			Weapons.newSingleRunicMonsterNoParryWeapon(TROLL_IWD, RunicKind.FORCE, 1, false));
+			Weapons.newSingleRunicMonsterNoParryWeapon(TROLL_IWD, RunicKind.FORCE, 4, false));
 
 	public static final Inventory MUD_GOLEM_INVENTORY = ORC_INVENTORY;
 

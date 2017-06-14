@@ -54,6 +54,9 @@ class LayersDrawer<T> {
 	Layers<T> getLayersToDrawFor(Game<T> game, DrawOptions opts, double perlinCounter) {
 		final Level.Layers<T> layers = level.layers;
 
+		if (layers == null)
+			return null;
+
 		if (level.playersFOV == null) {
 			Global.infoLog(Tags.RENDER,
 					"Cannot put layers when FOV hasn't been computed yet. This is not a bug.");

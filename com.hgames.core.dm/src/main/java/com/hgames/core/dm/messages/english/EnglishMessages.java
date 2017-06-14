@@ -2106,16 +2106,24 @@ public class EnglishMessages extends MessagesSkeleton {
 	@Override
 	public String theWhatFallsIntoTheChasm(Movable addable) {
 		final StringBuilder result = new StringBuilder();
-		result.append("The ");
 		switch (addable.getMovableKind()) {
 		case ANIMATE:
-			result.append(presentMonsterKind(((IAnimate) addable).getMonsterKind()));
+			final IAnimate animate = (IAnimate) addable;
+			if (animate.isPlayer())
+				result.append("You fall");
+			else {
+				result.append("The " + presentMonsterKind(animate.getMonsterKind()));
+				result.append(" falls");
+			}
 			break;
 		case ITEM:
+			result.append("The ");
 			final ItemNCoord inc = (ItemNCoord) addable;
 			result.append(en_present(inc.item.getItemKind()));
+			result.append(" falls");
 			break;
 		case BARREL:
+			result.append("The ");
 			final BarrelNCoord bnc = (BarrelNCoord) addable;
 			switch (bnc.bk) {
 			case DYNAMITE:
@@ -2127,9 +2135,9 @@ public class EnglishMessages extends MessagesSkeleton {
 			case VANILLA:
 				break;
 			}
-			result.append("barrel");
+			result.append("barrel falls");
 		}
-		result.append(" falls into the dark pit!");
+		result.append(" into the dark pit!");
 		return result.toString();
 	}
 

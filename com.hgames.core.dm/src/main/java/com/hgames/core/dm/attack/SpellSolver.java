@@ -28,7 +28,6 @@ import com.hgames.core.dm.attack.teleportation.WallTeleporter;
 import com.hgames.core.dm.color.HColorCenter;
 import com.hgames.core.dm.effect.EffectKind;
 import com.hgames.core.dm.game.Game;
-import com.hgames.core.dm.game.Game.PlayerChangeLevelException;
 import com.hgames.core.dm.grid.Constants;
 import com.hgames.core.dm.gridelement.Attributes;
 import com.hgames.core.dm.gridelement.IAnimate;
@@ -194,11 +193,7 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 		case TELEPORTATION:
 			return attacker.isPlayer() ? solvePlayerCastedTeleportation() : solveMonsterCastedTeleportation();
 		case FORCE:
-			try {
-				return solveForce();
-			} catch (PlayerChangeLevelException e) {
-				return true;
-			}
+			return solveForce();
 		case LIGHTNING:
 			return solveLightning();
 		case PARALYSIS:
@@ -408,10 +403,11 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 	}
 
 	/**
+	 * The player can change level during this call.
+	 * 
 	 * @return Whether the spell was cast
-	 * @throws PlayerChangeLevelException
 	 */
-	protected boolean solveForce() throws PlayerChangeLevelException {
+	protected boolean solveForce() {
 		final boolean player = attacker.isPlayer();
 		final Coord targetCoord = player ? target : getTargetChooser().chooseTargetForOffensiveSpell(-1);
 		if (targetCoord == null)
@@ -432,10 +428,6 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 			for (int i = beam.length - 1; 0 <= i; i--) {
 				final Coord c = beam[i];
 				effect |= applyForceOn(c);
-				/*
-				 * If the PlayerChangeLevelException happens, we don't need to
-				 * push more things anyway.
-				 */
 			}
 			if (!effect && player) {
 				/*
@@ -450,7 +442,10 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 		}
 	}
 
-	private boolean applyForceOn(Coord c) throws PlayerChangeLevelException {
+	/**
+	 * The player can change level during this call.
+	 */
+	private boolean applyForceOn(Coord c) {
 		if (!level.grid.isInGrid(c))
 			return false;
 		final IMapCell mc = level.grid.getCellAt(c);
@@ -473,7 +468,7 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 				case BARREL:
 				case ITEM:
 					final ForceSolver<T> fsolver = buildForceSolver(100, c);
-					final boolean effect = fsolver.solveOnNonPlayer();
+					final boolean effect = fsolver.fsolve();
 					fsolver.pourInto(this);
 					return effect;
 				case DOOR:
@@ -488,7 +483,10 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 		throw Utils.newUnmatchedMapCellKind(mc);
 	}
 
-	private boolean applyForceOn(/* @Nullable */ IAnimate walker) throws PlayerChangeLevelException {
+	/**
+	 * The player can change level during this call.
+	 */
+	private boolean applyForceOn(/* @Nullable */ IAnimate walker) {
 		if (walker == null)
 			return false;
 
@@ -501,7 +499,7 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 		}
 
 		final ForceSolver<T> fsolver = buildForceSolver(100, walker.toCoord());
-		fsolver.fsolve();
+		fsolver.solve();
 		fsolver.pourInto(this);
 
 		wakeUp(walker);
