@@ -99,7 +99,7 @@ final class ClosingRoomTrapStepEffect implements IEventHandler {
 		return activated && left;
 	}
 
-	private boolean activate(HPool pool, final IGame<?> game, final Level<?> level, Coord cdest,
+	private boolean activate(HPool pool, final Game<?> game, final Level<?> level, Coord cdest,
 			boolean dry) {
 		assert !activated;
 		if (!zone.contains(cdest))
@@ -151,7 +151,7 @@ final class ClosingRoomTrapStepEffect implements IEventHandler {
 					anim.setLockInputAndIgnoreScheduling(true);
 				}
 				final IAnimationsPerformer animator = game.getAnimationsPerformer();
-				animator.enqueueAnimation(IAnimation.Sequence.create(level, subs));
+				animator.enqueueAnimation(IAnimation.Parallel.create(level, subs));
 			}
 			return result;
 		} finally {
@@ -161,7 +161,7 @@ final class ClosingRoomTrapStepEffect implements IEventHandler {
 		}
 	}
 
-	private MustRunnable createReplaceDoorByWallRunnable(final IGame<?> game, final Level<?> level,
+	private MustRunnable createReplaceDoorByWallRunnable(final Game<?> game, final Level<?> level,
 			final Coord affectedDoor) {
 		return new MustRunnable() {
 			@Override
@@ -190,7 +190,14 @@ final class ClosingRoomTrapStepEffect implements IEventHandler {
 					}
 					level.destroy(game.getDetailRNG(), DestroyKind.DOOR, x, y);
 					level.set(x, y, new VanillaWall(0));
+					game.putAll(false);
+					game.requestRendering();
 				}
+			}
+
+			@Override
+			public String toString() {
+				return "Runnable to transform a door into a wall";
 			}
 		};
 	}
