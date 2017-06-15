@@ -49,6 +49,9 @@ public class DrawOptions {
 	/** Whether drawing is solely required for a perlin update */
 	public boolean perlin;
 
+	/** The only coordinate being highlight */
+	public /* @Nullable */ Coord highlight;
+
 	/** Whether {@link #pov} is in (deep) water */
 	private boolean inWater;
 
@@ -67,12 +70,13 @@ public class DrawOptions {
 		this.showBurieds = false;
 		this.perlin = false;
 		this.inWater = false;
+		this.highlight = null;
 	}
 
 	@SuppressWarnings("hiding")
 	private void update(Level<?> level, Coord pov, Team team, boolean perlin, int infuriation, int paralysis,
 			int poisoning, int awareness, boolean telepathic, boolean inWater, boolean onFire,
-			boolean showBurieds) {
+			boolean showBurieds, /* @Nullable */ Coord highlight) {
 		this.level = level;
 		this.pov = pov;
 		this.team = team;
@@ -85,6 +89,7 @@ public class DrawOptions {
 		this.inWater = inWater;
 		this.onFire = onFire;
 		this.showBurieds = showBurieds;
+		this.highlight = highlight;
 	}
 
 	private static final IColor WATER_COLOR = new ImmutableIColor(58, 178, 255, 125);
@@ -120,7 +125,7 @@ public class DrawOptions {
 	}
 
 	public static DrawOptions create(Level<?> level, Coord c, IAnimate ae, boolean perlin,
-			boolean showBurieds) {
+			boolean showBurieds, /*@Nullable*/ Coord highlight) {
 		final Attributes attrs = ae.getAttributes();
 		final IMapCell mc = level.grid.map[c.x][c.y];
 		final boolean inWater = isDeepWater(mc);
@@ -130,7 +135,7 @@ public class DrawOptions {
 		final int aware = awareness == 0 ? 0
 				: (awareness * RingKind.AWARENESS_MULTIPLIER) + (int) Math.floor(ae.getSightDistance());
 		INSTANCE.update(level, c, ae.getTeam(), perlin, attrs.getFuryLevel(), attrs.getParalysisLevel(),
-				attrs.getPoisoningLevel(), aware, telepathic, inWater, attrs.isOnFire(), showBurieds);
+				attrs.getPoisoningLevel(), aware, telepathic, inWater, attrs.isOnFire(), showBurieds, highlight);
 		return INSTANCE;
 	}
 

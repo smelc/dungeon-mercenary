@@ -28,6 +28,7 @@ import com.badlogic.gdx.scenes.scene2d.actions.MoveToAction;
 import com.badlogic.gdx.utils.viewport.ScreenViewport;
 import com.hgames.core.dm.CurrentlyMoving;
 import com.hgames.core.dm.Global;
+import com.hgames.core.dm.InRightPartElement;
 import com.hgames.core.dm.KeysInterpretation;
 import com.hgames.core.dm.MustRunnable;
 import com.hgames.core.dm.PathChoosingMode;
@@ -220,6 +221,7 @@ public final class GDXGame extends Game<Color> {
 
 	@Override
 	public void putMaps(boolean fow, DrawOptions opts) {
+		// FIXME Delete this override, call requestRendering in super
 		super.putMaps(fow, opts);
 		requestRendering();
 	}
@@ -243,7 +245,11 @@ public final class GDXGame extends Game<Color> {
 		/* Do animations */
 		animationsPerformer.perform();
 
-		if (hasActiveAnimations()) {
+		/*
+		 * We need to check getStatusPanelHighlight, because StatusPanel listens
+		 * to exit events, which are triggered from Stage::act().
+		 */
+		if (hasActiveAnimations() || getStatusPanelHighlightRPE() != null) {
 			menus.act();
 			stage.act();
 			if (gameScreen.isDisposed())
@@ -922,6 +928,21 @@ public final class GDXGame extends Game<Color> {
 	}
 
 	@Override
+	public /* @Nullable */ Coord getStatusPanelHighlight() {
+		if (statusPanel == null)
+			return null;
+		final InRightPartElement rpe = getStatusPanelHighlightRPE();
+		if (rpe instanceof IAnimate)
+			/*
+			 * So that it works for players, who do not get recorded into
+			 * 'rpeToCoord'
+			 */
+			return ((IAnimate) rpe).toCoord();
+		else
+			return rpe == null ? null : rpeToCoord.get(rpe);
+	}
+
+	@Override
 	protected void buildGDXActors(boolean nonMapPanels) {
 		if (mapGroup != null && stage != null)
 			stage.getActors().removeValue(mapGroup, true);
@@ -1314,6 +1335,10 @@ public final class GDXGame extends Game<Color> {
 				return;
 			}
 		}
+	}
+
+	public /* @Nullable */ InRightPartElement getStatusPanelHighlightRPE() {
+		return statusPanel == null ? null : statusPanel.getHighlight();
 	}
 
 	private static Stage buildStage() {

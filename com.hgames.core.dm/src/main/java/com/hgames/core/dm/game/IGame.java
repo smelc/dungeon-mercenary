@@ -227,12 +227,6 @@ public interface IGame<T> extends com.hgames.rhogue.game.IGame<Level<T>, IAnimat
 		/** Values in this map can be dead */
 		protected final Map<IAnimate, KillList> killLists = new HashMap<>();
 
-		/**
-		 * The level to show, instead of the player's level when non-null. Used
-		 * when fadeing out a level
-		 */
-		protected Level<?> overriding;
-
 		protected List<Runnable> enqueuedChangeLevelRunnable;
 
 		private final transient IPlayerService<IAnimate> playerService;
@@ -250,7 +244,8 @@ public interface IGame<T> extends com.hgames.rhogue.game.IGame<Level<T>, IAnimat
 		public void putMapsForPlayers(boolean fow, boolean perlin) {
 			final List<IAnimate> players = getPlayers(false);
 			final IAnimate fst = players.get(0);
-			putMaps(fow, DrawOptions.create(fst.getLevel(), fst.toCoord(), fst, perlin, shouldShowBurieds()));
+			putMaps(fow, DrawOptions.create(fst.getLevel(), fst.toCoord(), fst, perlin, shouldShowBurieds(),
+					getStatusPanelHighlight()));
 		}
 
 		@Override
@@ -309,6 +304,8 @@ public interface IGame<T> extends com.hgames.rhogue.game.IGame<Level<T>, IAnimat
 		public final IPlayerService<IAnimate> getPlayerService() {
 			return playerService;
 		}
+
+		public abstract /* @Nullable */ Coord getStatusPanelHighlight();
 
 		public/* @Nullable */KillList getKillList() {
 			return killLists.isEmpty() ? null : killLists.values().iterator().next();

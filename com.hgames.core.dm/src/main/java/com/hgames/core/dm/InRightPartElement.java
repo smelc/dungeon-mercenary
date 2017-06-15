@@ -84,6 +84,5 @@ public interface InRightPartElement {
 		public final RightPartKind getRightPartKind() {
 			return RightPartKind.BARREL;
 		}
-
 	}
 }

@@ -131,6 +131,7 @@ public class StatusPanel extends Actor implements IStatusPanel {
 
 	@Override
 	public void draw(Batch batch, float parentAlpha) {
+		clearColumns();
 		drawPlayerPart(batch);
 		drawRightPart(batch);
 	}
@@ -216,8 +217,6 @@ public class StatusPanel extends Actor implements IStatusPanel {
 		final float rightPartWidth = getRightPartWidth();
 		float columnWidth;
 
-		clearColumns();
-
 		if (nb <= cellsHeight || rightPartWidth <= minColumnWidth) {
 			/* Use a single column */
 			currentNumberOfColums = 1;
@@ -291,9 +290,17 @@ public class StatusPanel extends Actor implements IStatusPanel {
 
 			@Override
 			public boolean mouseMoved(InputEvent event, float x, float y) {
+				final boolean handled = mouseMoved0(x, y);
+				if (!handled && clearInternalHighlight()) {
+					update();
+					return true;
+				} else
+					return false;
+			}
+
+			private boolean mouseMoved0(float x, float y) {
 				if (columns.isEmpty())
 					return false;
-				clearInternalHighlight();
 				final float playerPartWidth = getPlayerPartWidth();
 				final boolean inPlayerPart = x < playerPartWidth;
 				final int chosenColumn;
@@ -301,12 +308,14 @@ public class StatusPanel extends Actor implements IStatusPanel {
 					/* Valid access by 'isEmpty' test above */
 					chosenColumn = 0;
 				else {
-					final float x_ = x - playerPartWidth;
+					float x_ = x - playerPartWidth;
 					assert 0 <= x_;
 					final int marginBetweenParts = getMarginBetweenParts();
 					if (x_ < marginBetweenParts)
 						/* In the margin between the parts */
 						return false;
+					x_ -= marginBetweenParts;
+					assert 0 <= x_;
 					final int nbRightPartColumns = columns.size() - 1;
 					if (nbRightPartColumns == 0)
 						return false;
@@ -334,32 +343,38 @@ public class StatusPanel extends Actor implements IStatusPanel {
 				if (column.size() <= idx)
 					return false;
 				final InRightPartElement element = column.get(idx);
-				if (element != null && Global.DEBUG)
-					Global.infoLog(Tags.UI, "Setting internal highlight of StatusPanel: " + element);
+				final boolean update = element != internalHighlight;
 				internalHighlight = element;
-				return element != null;
-			}
-
-			@Override
-			public void enter(InputEvent event, float x, float y, int pointer, Actor fromActor) {
-				clearInternalHighlight();
+				if (update)
+					update();
+				return true;
 			}
 
 			@Override
 			public void exit(InputEvent event, float x, float y, int pointer, Actor toActor) {
-				clearInternalHighlight();
+				if (clearInternalHighlight())
+					update();
+			}
+
+			private void update() {
+				StatusPanel.this.game.putAll(true);
+				StatusPanel.this.game.requestRendering();
 			}
 
 		};
 		addListener(currentIP);
 	}
 
+	@Override
 	public /* @Nullable */ InRightPartElement getHighlight() {
 		return internalHighlight;
 	}
 
-	protected void clearInternalHighlight() {
+	/** @return Whether something changed */
+	protected boolean clearInternalHighlight() {
+		final boolean res = internalHighlight != null;
 		internalHighlight = null;
+		return res;
 	}
 
 	private List<InRightPartElement> getClearColumn(int i) {

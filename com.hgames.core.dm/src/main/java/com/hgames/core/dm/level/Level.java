@@ -1304,6 +1304,10 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 		throw Utils.newUnmatchedISE(smk);
 	}
 
+	public char[][] getRawMap() {
+		return rawMap;
+	}
+
 	/**
 	 * @return The path between (xstart, ystart) and (xend, yend), that can be
 	 *         walls; if any. This method handles that these cells aren't

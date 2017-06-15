@@ -21,4 +21,5 @@ public interface IStatusPanel {
 	 */
 	public void putRightPart(List<? extends InRightPartElement> elements);
 
+	public /* @Nullable */ InRightPartElement getHighlight();
 }

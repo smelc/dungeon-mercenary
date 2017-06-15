@@ -203,8 +203,7 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 			 * screen, without any pending resize. If there are pending resizes,
 			 * we MUST do this.
 			 */
-			current.reinit(buildReinitLevelInput(current.depth, current.getWidth(), current.getHeight()),
-					players, stable, global.detailRNG);
+			current.reinit(buildReinitLevelInput(current), players, stable, global.detailRNG);
 			toSchedule.add(current);
 			/*
 			 * I prefer to reinitialize adjacent levels here, to have the
@@ -214,7 +213,7 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 				/* Reinitialize previous level */
 				final Level<T> prev = this.depthToLevel.get(current.depth - 1);
 				if (prev != null) {
-					prev.reinit(buildLevelInput(prev.depth), players, stable, global.detailRNG);
+					prev.reinit(buildReinitLevelInput(prev), players, stable, global.detailRNG);
 					toSchedule.add(prev);
 				}
 			}
@@ -222,7 +221,7 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 				/* Reinitialize next level */
 				final Level<T> next = this.depthToLevel.get(current.depth + 1);
 				if (next != null) {
-					next.reinit(buildLevelInput(next.depth), players, stable, global.detailRNG);
+					next.reinit(buildReinitLevelInput(next), players, stable, global.detailRNG);
 					toSchedule.add(next);
 				}
 			}
@@ -935,11 +934,15 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 		return depthToLevel.get(depth);
 	}
 
+	protected final Map<InRightPartElement, Coord> rpeToCoord = new HashMap<InRightPartElement, Coord>(8);
+
 	protected List<InRightPartElement> getToPutInStatusPanelRightPart(IAnimate player) {
 		@SuppressWarnings("unchecked")
 		final Level<T> current = (Level<T>) player.getLevel();
 		if (current == null)
 			return Collections.emptyList();
+
+		rpeToCoord.clear();
 
 		final List<InRightPartElement> list = extras.getStatusRightBuffer();
 
@@ -962,6 +965,7 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 			final InRightPartElement rpe = GameExtras.rightPartElementOf(colorCenter, current, sge, c, false);
 			if (rpe == null)
 				continue;
+			boolean add = false;
 			switch (rpe.getRightPartKind()) {
 			case ALTAR:
 			case BARREL:
@@ -971,35 +975,35 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 			case ITEM:
 			case ITEM_ON_RACK:
 			case STAIR:
-				list.add(rpe);
-				continue;
+				add |= true;
+				break;
 			case BOOKSHELF:
 				if (!bs) {
 					/* Put only one as they are numerous and boring */
-					list.add(rpe);
+					add |= true;
 					bs = true;
 				}
-				continue;
+				break;
 			case ANIMATE_ELEMENT:
 				final IAnimate walker = (IAnimate) rpe;
 				if (walker.getMonsterKind() == MKind.WHITE_GHOST && !current.extras.seenWhiteGhost) {
 					getMessageService().write(global.messages.theGhostWandersSilently());
 					current.extras.seenWhiteGhost |= true;
 				}
-				list.add(rpe);
-				continue;
+				add |= true;
+				break;
 			}
-			throw Utils.newUnmatchedISE(sge.getMapCellKind());
+			if (add) {
+				rpeToCoord.put(rpe, c);
+				list.add(rpe);
+			}
 		}
 		return list;
 	}
 
-	/**
-	 * @param depth
-	 *            For which depth the data is
-	 */
-	/* If this method is changed, change buildLevelInput too */
-	protected ReinitLevelInput<T> buildReinitLevelInput(int depth, int width, int height) {
+	protected ReinitLevelInput<T> buildReinitLevelInput(Level<T> toReinit) {
+		final int width = toReinit.getWidth();
+		final int height = toReinit.getHeight();
 		return new Level.ReinitLevelInput<T>(global, colorCenter, buildFreshLayers(width, height),
 				buildFreshColorArray(width, height));
 	}

@@ -167,7 +167,7 @@ class LayersDrawer<T> {
 				if (visible || known || telepathyVisible || awareVisible || corpseVisible) {
 					cellDrawingConfiguration.ignoreWalker = !(visible || telepathyVisible);
 					icp = mc.getFGColorProvider(cellDrawingConfiguration);
-					layers.fow[x][y] = visible ? chooseFOW(mapx, mapy, level.playersFOV[mapx][mapy])
+					layers.fow[x][y] = visible ? chooseFOW(opts, mapx, mapy, level.playersFOV[mapx][mapy])
 							: ((telepathyVisible || corpseVisible || awareVisible) ? transparent
 									: (isStair(mapx, mapy) ? fows.get(fows.size() / 2) : knownUnseenFow));
 					setLightsUnderFow(icp, global, x, y, visible, telepathyVisible, awareVisible, adjacency,
@@ -256,19 +256,27 @@ class LayersDrawer<T> {
 		level.layers.symColors[x][y] = symColor;
 	}
 
-	protected T chooseFOW(int x, int y, double d) {
-		assert 0 <= d && d <= 1.0;
-		if (d == 0.0) {
-			/* No fog of war */
-			return level.colorCenter.getTransparent();
+	protected T chooseFOW(DrawOptions opts, int x, int y, double d) {
+		if (opts.highlight == null) {
+			assert 0 <= d && d <= 1.0;
+			if (d == 0.0) {
+				/* No fog of war */
+				return level.colorCenter.getTransparent();
+			} else {
+				final int base = (int) Math.ceil(d * 10) - 1;
+				final int[][] staticLights = level.grid.getStaticLighting();
+				/* This computation is a key part of the vision */
+				final int staticLight = staticLights[x][y] * 3;
+				final double correction = staticLight;
+				final int corrected = (int) Math.ceil(Math.min(9, base + correction));
+				return fows.get(corrected);
+			}
 		} else {
-			final int base = (int) Math.ceil(d * 10) - 1;
-			final int[][] staticLights = level.grid.getStaticLighting();
-			/* This computation is a key part of the vision */
-			final int staticLight = staticLights[x][y] * 3;
-			final double correction = staticLight;
-			final int corrected = (int) Math.ceil(Math.min(9, base + correction));
-			return fows.get(corrected);
+			if (opts.highlight.x == x && opts.highlight.y == y)
+				return level.colorCenter.getTransparent();
+			else {
+				return fows.get(Math.min(fows.size() - 1, 2));
+			}
 		}
 	}
 

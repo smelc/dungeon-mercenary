@@ -165,7 +165,7 @@ public class GameGestureListener extends GestureAdapter {
 
 		if (l.grid.isInGrid(destx, desty)) {
 			game.putMaps(true, DrawOptions.create(ae.getLevel(), Coord.get(destx, desty), ae, false,
-					game.shouldShowBurieds()));
+					game.shouldShowBurieds(), game.getStatusPanelHighlight()));
 			return true;
 		} else
 			return false;
@@ -186,8 +186,10 @@ public class GameGestureListener extends GestureAdapter {
 			final Level<?> l = game.getCurrentLevel();
 			if (!living.isEmpty() && l != null) {
 				final IAnimate ae = living.get(0);
-				game.putMaps(true, DrawOptions.create(game.getCurrentLevel(),
-						Coord.get(panSession.initx, panSession.inity), ae, false, game.shouldShowBurieds()));
+				game.putMaps(true,
+						DrawOptions.create(game.getCurrentLevel(),
+								Coord.get(panSession.initx, panSession.inity), ae, false,
+								game.shouldShowBurieds(), game.getStatusPanelHighlight()));
 			}
 		}
 
