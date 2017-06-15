@@ -8,6 +8,7 @@ import java.util.PriorityQueue;
 
 import com.badlogic.gdx.utils.Pool;
 import com.hgames.core.dm.Global;
+import com.hgames.core.dm.InRightPartElement;
 import com.hgames.core.dm.Tags;
 import com.hgames.core.dm.Utils.CoordAndDistance;
 import com.hgames.core.dm.attack.MonsterSpellTargetChooser;
@@ -37,6 +38,8 @@ public class HPoolImpl implements HPool {
 	private final ArrayListPool<Coord> alcPool = new ArrayListPool<Coord>(Coord.class);
 	private final ArrayListPool<Zone> alzPool = new ArrayListPool<Zone>(Zone.class);
 	private final ArrayListPool<IAnimate> alaPool = new ArrayListPool<IAnimate>(IAnimate.class);
+	private final ArrayListPool<InRightPartElement> alRpePool = new ArrayListPool<InRightPartElement>(
+			IAnimate.class);
 	private final HashSetPool<Coord> scPool = new HashSetPool<Coord>(Coord.class);
 	private final HashSetPool<IAnimate> saePool = new HashSetPool<IAnimate>(IAnimate.class);
 	private final EnumSetPool<FloorAttribute> sfaPool = new EnumSetPool<FloorAttribute>(FloorAttribute.class);
@@ -91,6 +94,13 @@ public class HPoolImpl implements HPool {
 	@Override
 	public ArrayList<IAnimate> obtainALA() {
 		final ArrayList<IAnimate> result = alaPool.obtain();
+		assert result.isEmpty();
+		return result;
+	}
+
+	@Override
+	public ArrayList<InRightPartElement> obtainALRPE() {
+		final ArrayList<InRightPartElement> result = alRpePool.obtain();
 		assert result.isEmpty();
 		return result;
 	}
@@ -162,6 +172,11 @@ public class HPoolImpl implements HPool {
 	@Override
 	public void freeALA(ArrayList<IAnimate> o) {
 		alaPool.free(o);
+	}
+
+	@Override
+	public void freeALRPE(ArrayList<InRightPartElement> o) {
+		alRpePool.free(o);
 	}
 
 	@Override

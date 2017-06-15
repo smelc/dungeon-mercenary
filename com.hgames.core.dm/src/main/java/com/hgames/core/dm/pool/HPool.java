@@ -5,6 +5,7 @@ import java.util.EnumSet;
 import java.util.HashSet;
 import java.util.PriorityQueue;
 
+import com.hgames.core.dm.InRightPartElement;
 import com.hgames.core.dm.Utils.CoordAndDistance;
 import com.hgames.core.dm.attack.MonsterSpellTargetChooser;
 import com.hgames.core.dm.gridelement.IAnimate;
@@ -28,6 +29,8 @@ public interface HPool {
 
 	public ArrayList<IAnimate> obtainALA();
 
+	public ArrayList<InRightPartElement> obtainALRPE();
+
 	public HashSet<Coord> obtainSC();
 
 	public HashSet<IAnimate> obtainSAE();
@@ -49,6 +52,8 @@ public interface HPool {
 	public void freeALZ(ArrayList<Zone> o);
 
 	public void freeALA(ArrayList<IAnimate> o);
+
+	public void freeALRPE(ArrayList<InRightPartElement> o);
 
 	public void freeSC(HashSet<Coord> o);
 

@@ -49,4 +49,6 @@ public class Tags {
 
 	public static final String STORAGE = "storage";
 
+	public static final String UI = "ui";
+
 }

@@ -1,5 +1,6 @@
 package com.hgames.gdx.dm.panel;
 
+import java.util.ArrayList;
 import java.util.List;
 
 import com.badlogic.gdx.graphics.Color;
@@ -51,6 +52,7 @@ import com.hgames.core.dm.messages.IMessages;
 import com.hgames.core.dm.monster.AI;
 import com.hgames.core.dm.monster.AI.AIState;
 import com.hgames.core.dm.panel.IStatusPanel;
+import com.hgames.core.dm.pool.HPool;
 import com.hgames.gdx.dm.GDXGame;
 import com.hgames.gdx.dm.GDXGame.UIElement;
 import com.hgames.gdx.dm.input.MapInputListener;
@@ -84,8 +86,19 @@ public class StatusPanel extends Actor implements IStatusPanel {
 
 	protected /* @Nullable */ List<? extends InRightPartElement> rightPart;
 
+	/**
+	 * The element drawn, from left to right, and from top to bottom. Include
+	 * the player part (first inner list) and the monsters/world part (next
+	 * inner lists). Members of inner lists may be null.
+	 * 
+	 * Inner lists are pooled.
+	 */
+	protected final List<ArrayList<InRightPartElement>> columns;
+
+	private /* @Nullable */ InRightPartElement internalHighlight;
+
 	/** A collection that is externally muted. Do not modify here */
-	private final List<InRightPartElement> highlights;
+	private final List<InRightPartElement> externalHighlights;
 
 	private InputListener currentIP;
 
@@ -93,10 +106,11 @@ public class StatusPanel extends Actor implements IStatusPanel {
 
 	private static final float HEALTH_BAR_ANIM_DURATION_SECONDS = 1.5f;
 
-	public StatusPanel(GDXGame game, IAnimate player, List<InRightPartElement> highlights) {
+	public StatusPanel(GDXGame game, IAnimate player, List<InRightPartElement> externalHighlights) {
 		this.game = game;
 		this.player = player;
-		this.highlights = highlights;
+		this.externalHighlights = externalHighlights;
+		this.columns = new ArrayList<ArrayList<InRightPartElement>>(4);
 
 		final SizeManager szm = game.getSizeManager();
 
@@ -142,6 +156,19 @@ public class StatusPanel extends Actor implements IStatusPanel {
 
 	public void dispose() {
 		texture.dispose();
+		clearColumns();
+		clearInternalHighlight();
+	}
+
+	protected void clearColumns() {
+		final int nbc = columns.size();
+		final HPool pool = game.getGlobal().getPool();
+		for (int i = 0; i < nbc; i++) {
+			final ArrayList<InRightPartElement> column = columns.get(i);
+			if (column != null)
+				pool.freeALRPE(column);
+		}
+		columns.clear();
 	}
 
 	private void drawPlayerPart(Batch batch) {
@@ -149,9 +176,12 @@ public class StatusPanel extends Actor implements IStatusPanel {
 		if (width == 0)
 			/* Defense */
 			return;
+		final List<InRightPartElement> column = getClearColumn(0);
+		assert column.isEmpty();
 		final int cellHeight = game.getSizeManager().cellPixelsHeight;
 		float y = getStartingY();
 		final float x = getX();
+		column.add(player);
 		putHealthBar(batch, player, x, y, width, isHighlighted(player));
 		y -= cellHeight;
 
@@ -163,8 +193,10 @@ public class StatusPanel extends Actor implements IStatusPanel {
 
 		for (int i = 0; i < bound && i + 1 < cellsHeight && 0 <= y; i++) {
 			final boolean put = putPlayerEffect(batch, playerEffects.get(i), x, y, width);
-			if (put)
+			if (put) {
 				y -= cellHeight;
+				column.add(player);
+			}
 		}
 	}
 
@@ -183,6 +215,8 @@ public class StatusPanel extends Actor implements IStatusPanel {
 		final int minColumnWidth = getMinimumColumnWidth();
 		final float rightPartWidth = getRightPartWidth();
 		float columnWidth;
+
+		clearColumns();
 
 		if (nb <= cellsHeight || rightPartWidth <= minColumnWidth) {
 			/* Use a single column */
@@ -207,14 +241,17 @@ public class StatusPanel extends Actor implements IStatusPanel {
 		}
 
 		int j = 0;
+		int ci = 1;
 		float x = getX() + getPlayerPartWidth() + getMarginBetweenParts();
 		final float lastPossibleX = getX() + getWidth() - getMinimumColumnWidth();
 		final int marginBetweenColumns = getMarginBetweenColumns();
 		for (int i = 0; i < currentNumberOfColums && j < nb && x <= lastPossibleX; i++) {
-			putElementsVertically(batch, x, columnWidth, rightPart, j, Math.min(j + cellsHeight, nb));
+			putElementsVertically(batch, x, columnWidth, rightPart, j, Math.min(j + cellsHeight, nb),
+					getClearColumn(ci));
 			x += columnWidth;
 			x += marginBetweenColumns;
 			j += cellsHeight;
+			ci++;
 		}
 	}
 
@@ -251,8 +288,86 @@ public class StatusPanel extends Actor implements IStatusPanel {
 					return;
 				mil.touchUpFromTheOutside(screenXPos, screenYPos, event, gdxx, gdxy, pointer, button);
 			}
+
+			@Override
+			public boolean mouseMoved(InputEvent event, float x, float y) {
+				if (columns.isEmpty())
+					return false;
+				clearInternalHighlight();
+				final float playerPartWidth = getPlayerPartWidth();
+				final boolean inPlayerPart = x < playerPartWidth;
+				final int chosenColumn;
+				if (inPlayerPart)
+					/* Valid access by 'isEmpty' test above */
+					chosenColumn = 0;
+				else {
+					final float x_ = x - playerPartWidth;
+					assert 0 <= x_;
+					final int marginBetweenParts = getMarginBetweenParts();
+					if (x_ < marginBetweenParts)
+						/* In the margin between the parts */
+						return false;
+					final int nbRightPartColumns = columns.size() - 1;
+					if (nbRightPartColumns == 0)
+						return false;
+					final float rightPartWidth = getRightPartWidth();
+					final float columnWidth = rightPartWidth / nbRightPartColumns;
+					chosenColumn = MathUtils.floor(x_ / columnWidth) + 1;
+				}
+				assert 0 <= chosenColumn;
+				if (columns.size() <= chosenColumn)
+					return false;
+				final List<InRightPartElement> column = columns.get(chosenColumn);
+				if (column == null)
+					return false;
+				/* Because our columns are ordered from top to bottom */
+				final float y_ = StatusPanel.this.getHeight() - y;
+				if (y_ < 0) {
+					assert false;
+					return false;
+				}
+				final int idx = MathUtils.floor(y_ / getBarRectangleHeight());
+				if (idx < 0) {
+					assert false;
+					return false;
+				}
+				if (column.size() <= idx)
+					return false;
+				final InRightPartElement element = column.get(idx);
+				if (element != null && Global.DEBUG)
+					Global.infoLog(Tags.UI, "Setting internal highlight of StatusPanel: " + element);
+				internalHighlight = element;
+				return element != null;
+			}
+
+			@Override
+			public void enter(InputEvent event, float x, float y, int pointer, Actor fromActor) {
+				clearInternalHighlight();
+			}
+
+			@Override
+			public void exit(InputEvent event, float x, float y, int pointer, Actor toActor) {
+				clearInternalHighlight();
+			}
+
 		};
 		addListener(currentIP);
+	}
+
+	public /* @Nullable */ InRightPartElement getHighlight() {
+		return internalHighlight;
+	}
+
+	protected void clearInternalHighlight() {
+		internalHighlight = null;
+	}
+
+	private List<InRightPartElement> getClearColumn(int i) {
+		while (columns.size() <= i)
+			columns.add(game.getGlobal().pool.obtainALRPE());
+		final List<InRightPartElement> result = columns.get(i);
+		result.clear();
+		return result;
 	}
 
 	/**
@@ -273,17 +388,22 @@ public class StatusPanel extends Actor implements IStatusPanel {
 	 *            The starting index in {@code monsters} (inclusive)
 	 * @param end
 	 *            The ending index in {@code monsters} (exclusive)
+	 * @param tracker
 	 */
 	private void putElementsVertically(Batch batch, float x, float width,
-			List<? extends InRightPartElement> monsters, int start, int end) {
+			List<? extends InRightPartElement> monsters, int start, int end,
+			List<InRightPartElement> tracker) {
 		assert start <= end;
+		assert tracker.isEmpty();
 		final SizeManager szm = game.getSizeManager();
 		final int cellHeight = szm.cellPixelsHeight;
 		float y = getStartingY();
 		for (int i = start; i < end && 0 <= y; i++, y -= cellHeight) {
 			final InRightPartElement next = monsters.get(i);
-			if (next != null)
+			if (next != null) {
 				putElement(batch, next, x, y, width, isHighlighted(next));
+				tracker.add(next);
+			}
 		}
 	}
 
@@ -833,26 +953,26 @@ public class StatusPanel extends Actor implements IStatusPanel {
 	private boolean isHighlighted(InRightPartElement elem) {
 		if (elem == null)
 			return false;
-		if (highlights == null || highlights.isEmpty())
+		if (externalHighlights == null || externalHighlights.isEmpty())
 			return false;
 		switch (elem.getRightPartKind()) {
 		case ALTAR:
 			final Altar altar = (Altar) elem;
-			return highlights.contains(altar);
+			return externalHighlights.contains(altar);
 		case CHEST:
 			final Chest cs = (Chest) elem;
-			return highlights.contains(cs);
+			return externalHighlights.contains(cs);
 		case FORGE:
 			final Forge forge = (Forge) elem;
-			return highlights.contains(forge);
+			return externalHighlights.contains(forge);
 		case ANIMATE_ELEMENT:
 			final IAnimate ae = (IAnimate) elem;
-			return highlights.contains(ae);
+			return externalHighlights.contains(ae);
 		case BARREL: {
 			final BarrelRPE brpe = (BarrelRPE) elem;
-			final int sz = highlights.size();
+			final int sz = externalHighlights.size();
 			for (int i = 0; i < sz; i++) {
-				final InRightPartElement hl = highlights.get(i);
+				final InRightPartElement hl = externalHighlights.get(i);
 				if (hl.getRightPartKind() != InRightPartElement.RightPartKind.BARREL)
 					continue;
 				final BarrelRPE hlBarrel = (BarrelRPE) hl;
@@ -863,9 +983,9 @@ public class StatusPanel extends Actor implements IStatusPanel {
 		}
 		case DOOR: {
 			final DoorRPE drpe = (DoorRPE) elem;
-			final int sz = highlights.size();
+			final int sz = externalHighlights.size();
 			for (int i = 0; i < sz; i++) {
-				final InRightPartElement hl = highlights.get(i);
+				final InRightPartElement hl = externalHighlights.get(i);
 				if (hl.getRightPartKind() != InRightPartElement.RightPartKind.DOOR)
 					continue;
 				final DoorRPE hlDoor = (DoorRPE) hl;
@@ -876,22 +996,22 @@ public class StatusPanel extends Actor implements IStatusPanel {
 		}
 		case ITEM: {
 			final Item item = (Item) elem;
-			return highlights.contains(item);
+			return externalHighlights.contains(item);
 		}
 		case BOOKSHELF:
 		case ITEM_ON_RACK:
 			final Item item = ((ItemOnWall) elem).getItem();
 			if (item != null)
-				return highlights.contains(item);
+				return externalHighlights.contains(item);
 			else if (elem.getRightPartKind() == RightPartKind.BOOKSHELF) {
 				final Bookshelf bs = (Bookshelf) elem;
-				return highlights.contains(bs);
+				return externalHighlights.contains(bs);
 			}
 			/* else do nothing */
 			return false;
 		case STAIR: {
 			final Stair stair = (Stair) elem;
-			return highlights.contains(stair);
+			return externalHighlights.contains(stair);
 		}
 		}
 		throw Utils.newUnmatchedISE(elem.getRightPartKind());
