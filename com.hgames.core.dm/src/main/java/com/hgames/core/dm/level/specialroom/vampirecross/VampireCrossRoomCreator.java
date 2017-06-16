@@ -7,6 +7,8 @@ import java.util.List;
 
 import com.hgames.core.dm.Utils;
 import com.hgames.core.dm.gridelement.IMapCell;
+import com.hgames.core.dm.gridelement.IMapCell.Floor.FloorAttribute;
+import com.hgames.core.dm.gridelement.floor.FloorTerrain;
 import com.hgames.core.dm.level.Level;
 import com.hgames.core.dm.level.LightLevelPlacement;
 import com.hgames.core.dm.level.specialroom.AbstractSpecialRoomCreator;
@@ -102,6 +104,9 @@ public class VampireCrossRoomCreator extends AbstractSpecialRoomCreator {
 				return null;
 			if (pathBetweenStairs.contains(c))
 				return null;
+			final IMapCell mc = level.getMapCellAt(c);
+			if (mc == null || !acceptableCrossCell(mc))
+				return null;
 			for (Direction dir : Direction.CARDINALS) {
 				final Coord d = c.translate(dir);
 				final IMapCell neighbor = level.getMapCellAt(d);
@@ -122,6 +127,48 @@ public class VampireCrossRoomCreator extends AbstractSpecialRoomCreator {
 			return null;
 		}
 		return new ListZone(result);
+	}
+
+	private static boolean acceptableCrossCell(IMapCell mc) {
+		switch (mc.getMapCellKind()) {
+		case CHASM:
+		case WALL:
+			return false;
+		case FLOOR:
+			final IMapCell.Floor floor = (IMapCell.Floor) mc;
+			for (FloorAttribute fa : FloorAttribute.values()) {
+				if (floor.hasAttribute(fa)) {
+					switch (fa) {
+					case BARREL:
+					case ITEM:
+						break;
+					case DOOR:
+					case ON_FIRE:
+					case TRAP:
+						return false;
+					}
+				}
+			}
+			final FloorTerrain terrain = floor.getLiquidOrPlant();
+			if (terrain != null) {
+				switch (terrain.kind) {
+				case GRAVAS:
+				case HIGH_GRASS:
+				case GRASS:
+					break;
+				case CHASM_NEIGHBOR:
+				case BENCH:
+				case DEEP_WATER:
+				case LAVA:
+				case MUD:
+				case SHALLOW_WATER:
+				case TOMB:
+					return false;
+				}
+			}
+			return true;
+		}
+		throw Utils.newUnmatchedMapCellKind(mc);
 	}
 
 	// http://i.imgur.com/TthDxrx.png
