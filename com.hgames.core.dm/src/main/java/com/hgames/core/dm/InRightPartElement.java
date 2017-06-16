@@ -1,6 +1,7 @@
 package com.hgames.core.dm;
 
 import com.hgames.core.dm.gridelement.IAnimate;
+import com.hgames.core.dm.gridelement.IMapCell.Wall;
 import com.hgames.core.dm.gridelement.floor.IDoor;
 import com.hgames.core.dm.gridelement.wall.Altar;
 import com.hgames.core.dm.gridelement.wall.Bookshelf;
@@ -16,6 +17,9 @@ import squidpony.squidmath.Coord;
 
 /**
  * An element that can be displayed in the right part of the status panel.
+ * Because such elements are stored in maps, there references should be constant
+ * over time ({@link IAnimate}, {@link Wall}, {@link Item}) or they should have
+ * adequate {@link Object#equals(Object)} and {@link Object#hashCode()} methods.
  * 
  * @author smelC
  */
@@ -52,7 +56,7 @@ public interface InRightPartElement {
 	/**
 	 * @author smelC
 	 */
-	public static class DoorRPE implements InRightPartElement {
+	public static final class DoorRPE implements InRightPartElement {
 
 		public final IDoor door;
 		public final boolean closed;
@@ -67,6 +71,31 @@ public interface InRightPartElement {
 		@Override
 		public RightPartKind getRightPartKind() {
 			return RightPartKind.DOOR;
+		}
+
+		@Override
+		public int hashCode() {
+			final int prime = 31;
+			int result = 1;
+			result = prime * result + ((door == null) ? 0 : door.hashCode());
+			return result;
+		}
+
+		@Override
+		public boolean equals(Object obj) {
+			if (this == obj)
+				return true;
+			if (obj == null)
+				return false;
+			if (getClass() != obj.getClass())
+				return false;
+			DoorRPE other = (DoorRPE) obj;
+			if (door == null) {
+				if (other.door != null)
+					return false;
+			} else if (!door.equals(other.door))
+				return false;
+			return true;
 		}
 
 	}
@@ -84,5 +113,37 @@ public interface InRightPartElement {
 		public final RightPartKind getRightPartKind() {
 			return RightPartKind.BARREL;
 		}
+
+		@Override
+		public int hashCode() {
+			final int prime = 31;
+			int result = 1;
+			result = prime * result + ((coord == null) ? 0 : coord.hashCode());
+			result = prime * result + ((t == null) ? 0 : t.hashCode());
+			return result;
+		}
+
+		@Override
+		public boolean equals(Object obj) {
+			if (this == obj)
+				return true;
+			if (obj == null)
+				return false;
+			if (getClass() != obj.getClass())
+				return false;
+			final BarrelRPE other = (BarrelRPE) obj;
+			if (coord == null) {
+				if (other.coord != null)
+					return false;
+			} else if (!coord.equals(other.coord))
+				return false;
+			if (t == null) {
+				if (other.t != null)
+					return false;
+			} else if (!t.equals(other.t))
+				return false;
+			return true;
+		}
+
 	}
 }
