@@ -11,6 +11,7 @@ import com.hgames.core.dm.attack.IAttackSolver;
 import com.hgames.core.dm.game.Game;
 import com.hgames.core.dm.gridelement.IMapCell;
 import com.hgames.core.dm.gridelement.IMapCell.Wall.WallKind;
+import com.hgames.core.dm.gridelement.floor.FloorTerrain;
 import com.hgames.core.dm.gridelement.wall.Altar;
 import com.hgames.core.dm.gridelement.wall.Bookshelf;
 import com.hgames.core.dm.gridelement.wall.Chest;
@@ -187,7 +188,7 @@ public class WallTeleporter extends ThingTeleporter<IMapCell.Wall> {
 	}
 
 	private void destroyWall(Coord c) {
-		level.destroy(game.getDetailRNG(), DestroyKind.WALL, c.x, c.y);
+		level.destroy(game.getDetailRNG(), DestroyKind.WALL, c.x, c.y, FloorTerrain.GRAVAS);
 	}
 
 }

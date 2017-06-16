@@ -1,6 +1,6 @@
 package com.hgames.core.dm.level;
 
-import static com.hgames.core.dm.gridelement.MCDirty.hasBuried;
+import static com.hgames.core.dm.gridelement.UnsafeMapCell.hasBuried;
 
 import java.util.ArrayList;
 import java.util.HashSet;

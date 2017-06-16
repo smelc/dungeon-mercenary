@@ -19,6 +19,7 @@ import com.hgames.core.dm.gridelement.IMapCell.Floor;
 import com.hgames.core.dm.gridelement.IMapCell.MapCellKind;
 import com.hgames.core.dm.gridelement.IMapCell.Floor.FloorAttribute;
 import com.hgames.core.dm.gridelement.floor.BombOrBarrel;
+import com.hgames.core.dm.gridelement.floor.FloorTerrain;
 import com.hgames.core.dm.item.IRunic.RunicKind;
 import com.hgames.core.dm.item.bomb.BombSolver;
 import com.hgames.core.dm.item.bomb.Bombs;
@@ -283,7 +284,8 @@ public final class BombOrBarrelEvent<T> extends IEvent.Skeleton<T> {
 							final IMapCell.Floor stack = (IMapCell.Floor) map[close.x][close.y];
 							doDynamiteDamages(stack.getWalker(), damages);
 							if (stack.hasAttribute(FloorAttribute.DOOR)) {
-								level.destroy(global.detailRNG, DestroyKind.DOOR, close.x, close.y);
+								level.destroy(global.detailRNG, DestroyKind.DOOR, close.x, close.y,
+										FloorTerrain.GRAVAS);
 								game.getMessageService().write(global.messages.theDynamiteBlowsUp(
 										bombOrBarrel.isBombOrIsBarrel(), DestroyKind.DOOR));
 								game.getAchievementsCenter().recordAchievement(Achievement.DWARF_DOOR_KNOCK);
@@ -307,7 +309,8 @@ public final class BombOrBarrelEvent<T> extends IEvent.Skeleton<T> {
 										|| height - 1 <= close.y)
 									/* On the edge of the map */
 									continue;
-								level.destroy(global.detailRNG, DestroyKind.WALL, close.x, close.y);
+								level.destroy(global.detailRNG, DestroyKind.WALL, close.x, close.y,
+										FloorTerrain.GRAVAS);
 								game.getMessageService().write(global.messages.theDynamiteBlowsUp(
 										bombOrBarrel.isBombOrIsBarrel(), DestroyKind.WALL));
 								continue;

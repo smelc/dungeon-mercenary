@@ -5,6 +5,7 @@ import com.hgames.core.dm.game.Game;
 import com.hgames.core.dm.gridelement.IMapCell;
 import com.hgames.core.dm.gridelement.floor.IDoor;
 import com.hgames.core.dm.level.Level;
+import com.hgames.core.dm.level.Level.DestroyKind;
 import com.hgames.core.dm.messages.IMessages;
 
 import squidpony.squidmath.Coord;
@@ -27,9 +28,7 @@ public class DoorTeleporter extends ThingTeleporter.FloorTeleporter<IDoor> {
 
 	@Override
 	protected boolean solve0(Coord srcCoord, IMapCell.Floor src, IDoor __, Coord destCoord) {
-		src.removeDoor();
-		/* So that data related to doors (or not) is updated: */
-		level.set(srcCoord.x, srcCoord.y, src);
+		level.destroy(game.getDetailRNG(), DestroyKind.DOOR, srcCoord.x, srcCoord.y, null);
 		return true;
 	}
 

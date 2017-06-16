@@ -99,8 +99,7 @@ final class ClosingRoomTrapStepEffect implements IEventHandler {
 		return activated && left;
 	}
 
-	private boolean activate(HPool pool, final Game<?> game, final Level<?> level, Coord cdest,
-			boolean dry) {
+	private boolean activate(HPool pool, final Game<?> game, final Level<?> level, Coord cdest, boolean dry) {
 		assert !activated;
 		if (!zone.contains(cdest))
 			return false;
@@ -188,7 +187,7 @@ final class ClosingRoomTrapStepEffect implements IEventHandler {
 						/* Unexpected */
 						return;
 					}
-					level.destroy(game.getDetailRNG(), DestroyKind.DOOR, x, y);
+					level.destroy(game.getDetailRNG(), DestroyKind.DOOR, x, y, null);
 					level.set(x, y, new VanillaWall(0));
 					game.putAll(false);
 					game.requestRendering();

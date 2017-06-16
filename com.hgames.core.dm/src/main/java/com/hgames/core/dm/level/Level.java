@@ -32,6 +32,7 @@ import com.hgames.core.dm.grid.ILevelColors.Layer;
 import com.hgames.core.dm.gridelement.IAnimate;
 import com.hgames.core.dm.gridelement.IMapCell;
 import com.hgames.core.dm.gridelement.StepEffect;
+import com.hgames.core.dm.gridelement.UnsafeMapCell;
 import com.hgames.core.dm.gridelement.floor.FloorTerrain;
 import com.hgames.core.dm.gridelement.floor.IDoor;
 import com.hgames.core.dm.gridelement.floor.IKey;
@@ -86,6 +87,8 @@ import squidpony.squidmath.RNG;
  * @author smelC
  * 
  * @see Grid
+ * @see LevelExtras
+ * @see LevelUtils
  */
 public final class Level<T> implements ILevel<IMapCell>, Serializable {
 
@@ -867,10 +870,17 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 		this.rawMap[x][y] = rms.getSym();
 	}
 
-	public void set(int x, int y, IMapCell mc) {
+	public void set(int x, int y, IMapCell novel) {
+		final IMapCell before = getMapCellAt(x, y);
+		if (before == null) {
+			assert false;
+			return;
+		}
+
 		Boolean chasmBefore = null;
 		Boolean floorBefore = null;
-		switch (grid.map[x][y].getMapCellKind()) {
+		boolean doorBefore = false;
+		switch (before.getMapCellKind()) {
 		case CHASM:
 			chasmBefore = true;
 			floorBefore = false;
@@ -878,6 +888,7 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 		case FLOOR:
 			chasmBefore = false;
 			floorBefore = true;
+			doorBefore = ((IMapCell.Floor) before).hasDoor();
 			break;
 		case WALL:
 			chasmBefore = false;
@@ -885,19 +896,22 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 			break;
 		}
 
-		final boolean done = grid.set(x, y, mc);
+		final boolean done = grid.set(x, y, novel);
 		if (!done)
 			return;
 
-		final RawMapSymbol rms = mc.toRawMapSymbol();
+		final RawMapSymbol rms = novel.toRawMapSymbol();
 		rawMap[x][y] = rms.getSym();
 		updateSearchMaps(x, y, rms);
 		assert floorBefore != null && chasmBefore != null;
 
 		final Coord c = Coord.get(x, y);
-		switch (mc.getMapCellKind()) {
+		switch (novel.getMapCellKind()) {
 		case FLOOR:
-			if (!floorBefore) {
+			if (floorBefore) {
+				if (doorBefore)
+					backgroundColors[x][y] = colorCenter.getLevelColors().getFloorBG().get(0);
+			} else {
 				if (chasmBefore)
 					// May do nothing when it's a custom map, it's okay
 					chasms.remove(c);
@@ -947,27 +961,48 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 	 * @param what
 	 * @param x
 	 * @param y
+	 * @param novelTerrain
+	 *            The terrain to put.
 	 */
-	public void destroy(RNG detail, DestroyKind what, int x, int y) {
+	public void destroy(RNG detail, DestroyKind what, int x, int y, /* @Nullable */ FloorTerrain novelTerrain) {
 		/* Must be retrieved before the call to 'grid.destroy' */
-		final IMapCell mc = grid.map[x][y];
-		final boolean done = grid.destroy(what, x, y);
+		final IMapCell before = getMapCellAt(x, y);
+		if (before == null) {
+			assert false;
+			return;
+		}
+		final boolean doorBefore = UnsafeMapCell.hasDoor(before);
+		final boolean done = grid.destroy(what, x, y, novelTerrain);
 		if (!done)
 			/* Bad */
 			return;
 
 		switch (what) {
 		case DOOR:
-			return;
+			switch (before.getMapCellKind()) {
+			case CHASM:
+			case WALL:
+				Global.infoLog(Tags.GAME, "Level::destroy was expecting a door at " + x + "," + y
+						+ ", but it's a " + before.getMapCellKind() + ". Not destroying it.");
+				return;
+			case FLOOR:
+				if (doorBefore) {
+					final ILevelColors<T> levelColors = colorCenter.getLevelColors();
+					if (levelColors != null)
+						backgroundColors[x][y] = detail.getRandomElement(levelColors.getFloorBG());
+				}
+				return;
+			}
+			throw Utils.newUnmatchedMapCellKind(before);
 		case WALL:
-			switch (mc.getMapCellKind()) {
+			switch (before.getMapCellKind()) {
 			case CHASM:
 			case FLOOR:
-				Global.errLog(Tags.GAME, "Level::destroy was expecting a wall at " + x + "," + y
-						+ ", but it's a " + mc.getMapCellKind() + ". Not destroying it.");
+				Global.infoLog(Tags.GAME, "Level::destroy was expecting a wall at " + x + "," + y
+						+ ", but it's a " + before.getMapCellKind() + ". Not destroying it.");
 				return;
 			case WALL:
-				final IMapCell.Wall wall = (IMapCell.Wall) mc;
+				final IMapCell.Wall wall = (IMapCell.Wall) before;
 				switch (wall.getWallKind()) {
 				case ALTAR:
 					if (altarAffectedPerlinCells != null) {
@@ -1004,7 +1039,7 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 				}
 				return;
 			}
-			throw Utils.newUnmatchedMapCellKind(mc);
+			throw Utils.newUnmatchedMapCellKind(before);
 		}
 		throw Utils.newUnmatchedISE(what);
 	}

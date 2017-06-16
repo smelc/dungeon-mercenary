@@ -382,14 +382,16 @@ public final class Grid extends SkeletalGrid {
 
 	/**
 	 * Don't call this method directly, call
-	 * {@link Level#destroy(RNG, DestroyKind, int, int)} instead. This method
-	 * doesn't destroy a wall that is on the map's edge. It replaces it with a
-	 * vanilla wall.
+	 * {@link Level#destroy(RNG, DestroyKind, int, int, FloorTerrain)} instead.
+	 * This method doesn't destroy a wall that is on the map's edge. It replaces
+	 * it with a vanilla wall.
 	 * 
+	 * @param novelTerrain
+	 *            The terrain to put.
 	 * @return Whether it was done. It must be true, otherwise you're screwing
 	 *         up.
 	 */
-	public boolean destroy(DestroyKind what, int x, int y) {
+	public boolean destroy(DestroyKind what, int x, int y, /* @Nullable */ FloorTerrain novelTerrain) {
 		assert DungeonUtility.inLevel(map, x, y);
 		final IMapCell now = map[x][y];
 		switch (what) {
@@ -424,7 +426,7 @@ public final class Grid extends SkeletalGrid {
 				return false;
 			case WALL:
 				/* Create a fresh cell */
-				set(x, y, isOnEdge(x, y) ? new VanillaWall(0) : new IMapCell.Floor(FloorTerrain.GRAVAS));
+				set(x, y, isOnEdge(x, y) ? new VanillaWall(0) : new IMapCell.Floor(novelTerrain));
 				return true;
 			}
 			throw Utils.newUnmatchedMapCellKind(now);
