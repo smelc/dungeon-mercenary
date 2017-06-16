@@ -24,6 +24,8 @@ public class ForestColors extends ILevelColors.Builder {
 
 		addRedCarpetBG(buildOpaque(159, 126, 76));
 
+		setDoorFG(buildOpaque(58, 210, 58));
+
 		deepWatersBG.clear();
 		deepWatersBG.add(new ImmutableIColor(53, 142, 198));
 		deepWatersBG.add(new ImmutableIColor(76, 140, 181));

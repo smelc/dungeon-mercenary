@@ -375,6 +375,7 @@ public interface ILevelColors<C> {
 			result.tombs = ImmutableIColor.weightedMean(l.tombs, lweight, r.tombs, rweight);
 			result.torches = ImmutableIColor.weightedMean(l.torches, lweight, r.torches, rweight);
 			result.chasmFG = ImmutableIColor.weightedMean(l.chasmFG, lweight, r.chasmFG, rweight);
+			result.doorsFG = ImmutableIColor.weightedMean(l.doorsFG, lweight, r.doorsFG, rweight);
 			return result;
 		}
 
@@ -412,6 +413,10 @@ public interface ILevelColors<C> {
 			if (redCarpetBG == null)
 				redCarpetBG = new ArrayList<>();
 			redCarpetBG.add(c);
+		}
+
+		public void setDoorFG(IColor c) {
+			doorsFG = c;
 		}
 
 		public List<IColor> getShallowWaters(Layer l) {

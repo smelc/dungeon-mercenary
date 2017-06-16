@@ -22,6 +22,8 @@ public class MudColors extends ILevelColors.Builder {
 
 		addRedCarpetBG(buildOpaque(159, 126, 76));
 
+		setDoorFG(buildOpaque(160, 48, 39));
+
 		grasses.clear();
 		grasses.add(buildOpaque(205, 191, 37));
 		grasses.add(buildOpaque(183, 160, 36));

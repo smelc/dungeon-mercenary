@@ -25,6 +25,7 @@ public class UndeadDesolationGridColors extends ILevelColors.Builder {
 		addClosedDoorBG(buildOpaque(95, 91, 210));
 		/* Red carpet */
 		addRedCarpetBG(buildOpaque(162, 254, 255));
+		setDoorFG(buildOpaque(54, 210, 210));
 	}
 
 }
