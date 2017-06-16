@@ -110,7 +110,7 @@ class LayersDrawer<T> {
 		T light;
 		{
 			/* @Nullable */
-			IColor c = opts.getLighting(perlinCounter);
+			IColor c = opts.getLighting(colorCenter, perlinCounter);
 			light = c == null ? transparent : colorCenter.get(c);
 		}
 

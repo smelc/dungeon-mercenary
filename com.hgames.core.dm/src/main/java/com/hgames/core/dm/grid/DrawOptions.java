@@ -4,7 +4,9 @@ import java.util.ArrayList;
 import java.util.List;
 
 import com.hgames.core.dm.Utils;
+import com.hgames.core.dm.color.HColorCenter;
 import com.hgames.core.dm.effect.EffectKind;
+import com.hgames.core.dm.grid.ILevelColors.Layer;
 import com.hgames.core.dm.gridelement.Attributes;
 import com.hgames.core.dm.gridelement.IAnimate;
 import com.hgames.core.dm.gridelement.IMapCell;
@@ -15,6 +17,7 @@ import com.hgames.core.dm.level.Level;
 import com.hgames.core.dm.team.Team;
 import com.hgames.lib.color.IColor;
 import com.hgames.lib.color.ImmutableIColor;
+import com.hgames.lib.color.MutableIColor;
 
 import squidpony.squidmath.Coord;
 
@@ -92,12 +95,12 @@ public class DrawOptions {
 		this.highlight = highlight;
 	}
 
-	private static final IColor WATER_COLOR = new ImmutableIColor(58, 178, 255, 125);
+	private static final MutableIColor WATER_COLOR = MutableIColor.create(0, 0, 0, 0);
 	private static final IColor FIRE_COLOR = new ImmutableIColor(255, 63, 0, 125);
 
 	private static final List<IColor> BUF = new ArrayList<IColor>();
 
-	public/* @Nullable */IColor getLighting(double perlinCounter) {
+	public <T> /* @Nullable */IColor getLighting(HColorCenter<T> hcc, double perlinCounter) {
 		BUF.clear();
 
 		if (infuriation != 0)
@@ -106,8 +109,19 @@ public class DrawOptions {
 			BUF.add(EffectKind.PARALYSIS.toColor(paralysis));
 		if (poisoning != 0)
 			BUF.add(EffectKind.POISON.toColor(poisoning));
-		if (inWater)
-			BUF.add(WATER_COLOR);
+		if (inWater && hcc != null) {
+			final ILevelColors<T> lcolors = hcc.getLevelColors();
+			if (lcolors != null) {
+				final List<T> waters = lcolors.getWaters(false, Layer.BG);
+				if (waters != null && !waters.isEmpty()) {
+					// Taking a random color gives a flickering feeling, hence:
+					final IColor ic = hcc.toIColor(waters.get(0));
+					WATER_COLOR.copy(ic);
+					WATER_COLOR.setAlpha(125);
+					BUF.add(WATER_COLOR);
+				}
+			}
+		}
 		if (onFire) {
 			/* Copied from SquidLib's DungeonUtility */
 			final float noise = Utils.getNoise(perlinCounter, pov.x, pov.y);
@@ -125,7 +139,7 @@ public class DrawOptions {
 	}
 
 	public static DrawOptions create(Level<?> level, Coord c, IAnimate ae, boolean perlin,
-			boolean showBurieds, /*@Nullable*/ Coord highlight) {
+			boolean showBurieds, /* @ Nullable */ Coord highlight) {
 		final Attributes attrs = ae.getAttributes();
 		final IMapCell mc = level.grid.map[c.x][c.y];
 		final boolean inWater = isDeepWater(mc);
@@ -135,7 +149,8 @@ public class DrawOptions {
 		final int aware = awareness == 0 ? 0
 				: (awareness * RingKind.AWARENESS_MULTIPLIER) + (int) Math.floor(ae.getSightDistance());
 		INSTANCE.update(level, c, ae.getTeam(), perlin, attrs.getFuryLevel(), attrs.getParalysisLevel(),
-				attrs.getPoisoningLevel(), aware, telepathic, inWater, attrs.isOnFire(), showBurieds, highlight);
+				attrs.getPoisoningLevel(), aware, telepathic, inWater, attrs.isOnFire(), showBurieds,
+				highlight);
 		return INSTANCE;
 	}
 
