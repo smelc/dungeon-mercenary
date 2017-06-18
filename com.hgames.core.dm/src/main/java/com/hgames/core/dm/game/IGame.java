@@ -25,6 +25,7 @@ import com.hgames.core.dm.item.ItemPresenter;
 import com.hgames.core.dm.level.Level;
 import com.hgames.core.dm.messages.IMessages;
 import com.hgames.core.dm.move.MoveOption;
+import com.hgames.core.dm.panel.IPermanentInventoryPanel;
 import com.hgames.core.dm.persistent.IPlatformHandler;
 import com.hgames.core.dm.player.KillList;
 import com.hgames.core.dm.scheduling.Scheduler;
@@ -83,6 +84,8 @@ public interface IGame<T> extends com.hgames.rhogue.game.IGame<Level<T>, IAnimat
 	public CurrentlyMoving getCurrentlyMoving();
 
 	public SizeManager getSizeManager();
+
+	public /* @Nullable */ IPermanentInventoryPanel getPermanentInventoryPanel();
 
 	public Global getGlobal();
 

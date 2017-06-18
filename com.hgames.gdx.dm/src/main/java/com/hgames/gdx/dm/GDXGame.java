@@ -391,10 +391,6 @@ public final class GDXGame extends Game<Color> {
 		return animationsPerformer;
 	}
 
-	public PermanentInventoryPanel getPermanentInventoryPanel() {
-		return inventoryPanel;
-	}
-
 	@Override
 	public TryMoveResult tryMove(final IAnimate e, Direction d, MoveOption option, boolean dry) {
 		final boolean player = e.isPlayer();
@@ -925,6 +921,11 @@ public final class GDXGame extends Game<Color> {
 	/** No caller to this method should be added */
 	public /* @Nullable */ InfoPanel<Color> getInfoPanel() {
 		return infoPanel;
+	}
+
+	@Override
+	public /* @Nullable */ PermanentInventoryPanel getPermanentInventoryPanel() {
+		return inventoryPanel;
 	}
 
 	@Override

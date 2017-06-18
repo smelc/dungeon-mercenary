@@ -5,6 +5,7 @@ import com.hgames.core.dm.gridelement.IAnimate;
 import com.hgames.core.dm.item.Inventory;
 import com.hgames.core.dm.item.spell.Spell;
 import com.hgames.core.dm.messages.IMessages;
+import com.hgames.core.dm.panel.IPermanentInventoryPanel;
 import com.hgames.rhogue.game.IMessageService;
 import com.hgames.rhogue.inventory.BoundedList;
 
@@ -27,12 +28,15 @@ public class RejuvenateCommand extends AbstractCommand {
 			return;
 		final IMessageService ms = game.getMessageService();
 		final IMessages msgs = game.getMessages();
+		final IPermanentInventoryPanel pip = game.getPermanentInventoryPanel();
 		for (Spell spell : spells) {
 			if (spell == null || spell.isBlank() || spell.isReady())
 				continue;
 			while (!spell.isReady())
 				spell.tickTurn();
 			ms.write(msgs.yourSpellIsReady(spell.getSpellKind()));
+			if (pip != null)
+				pip.addSpellCooldownEndAnimation(spell);
 		}
 	}
 

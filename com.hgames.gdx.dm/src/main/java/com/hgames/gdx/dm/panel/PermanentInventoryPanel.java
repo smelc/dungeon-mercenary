@@ -2,7 +2,9 @@ package com.hgames.gdx.dm.panel;
 
 import java.util.ArrayList;
 import java.util.EnumMap;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 
 import com.badlogic.gdx.graphics.Color;
@@ -44,11 +46,15 @@ import com.hgames.core.dm.item.potion.Potions;
 import com.hgames.core.dm.item.ring.Ring;
 import com.hgames.core.dm.item.spell.Spell;
 import com.hgames.core.dm.item.spell.Spell.SpellKind;
+import com.hgames.core.dm.panel.IPermanentInventoryPanel;
 import com.hgames.core.dm.ui.ToggableMenu;
+import com.hgames.gdx.Disposables;
 import com.hgames.gdx.dm.GDXGame;
 import com.hgames.gdx.dm.MenusManager;
 import com.hgames.gdx.dm.input.GameInputProcessor;
 import com.hgames.lib.collection.multiset.EnumMultiset;
+import com.hgames.lib.color.Colors;
+import com.hgames.lib.color.IColor;
 
 import squidpony.panel.IColoredString;
 import squidpony.panel.IMarkup;
@@ -59,7 +65,7 @@ import squidpony.squidmath.Coord;
 /**
  * @author smelC
  */
-public class PermanentInventoryPanel extends Actor {
+public class PermanentInventoryPanel extends Actor implements IPermanentInventoryPanel {
 
 	protected final GDXGame game;
 
@@ -113,6 +119,8 @@ public class PermanentInventoryPanel extends Actor {
 
 	/** Spell at index {@code i} should be bound to shortcut <b>i+1</b> */
 	private /* @Nullable */ Spell[] spellBindings;
+
+	private final Map<Spell, Float> spellToY = new HashMap<Spell, Float>();
 
 	private final /* Nullable */ Color equippedColor;
 
@@ -364,6 +372,7 @@ public class PermanentInventoryPanel extends Actor {
 	}
 
 	private void drawSpells(Batch batch) {
+		spellToY.clear();
 		final List<Spell> spells = element.getInventory().getSpells();
 		final int nbs = getNbSpells();
 		if (nbs == 0)
@@ -403,6 +412,7 @@ public class PermanentInventoryPanel extends Actor {
 			else {
 				setSpellBinding(j, spell);
 				drawSpell(batch, y, spell, j);
+				spellToY.put(spell, y);
 			}
 			y -= szm.cellPixelsHeight;
 			j++;
@@ -523,6 +533,21 @@ public class PermanentInventoryPanel extends Actor {
 
 	public void queueRunicPopupAnimation(EnumMap<RunicKind, Integer> map) {
 		this.runicsPopup = map;
+	}
+
+	@Override
+	public void addSpellCooldownEndAnimation(Spell spell) {
+		final Float y = spellToY.get(spell);
+		if (y == null)
+			return;
+		IColor color = spell.getSpellKind().getIColor();
+		if (color == null) {
+			assert false;
+			color = Colors.WHITE;
+		}
+		final HColorCenter<Color> hcc = game.getColorCenter();
+		final float lineHeight = font.getLineHeight();
+		addAction(new SpellCoolupAction(hcc.get(color), getX(), y - lineHeight, getWidth(), lineHeight));
 	}
 
 	public boolean isActing() {
@@ -990,11 +1015,32 @@ public class PermanentInventoryPanel extends Actor {
 	/**
 	 * @author smelC
 	 */
-	private final class PopUpOrDownAction extends TemporalAction {
+	protected abstract class PipAction extends TemporalAction {
 
-		private final ShapeRenderer renderer;
-		private final Color baseColor;
-		private final Color whiterColor;
+		protected final ShapeRenderer renderer;
+		protected final Color baseColor;
+		protected final Color whiterColor;
+
+		protected PipAction(Color color) {
+			super(0.7f);
+			this.renderer = new ShapeRenderer();
+			this.baseColor = color.cpy();
+			this.whiterColor = this.baseColor.cpy().mul(2f);
+		}
+
+		@Override
+		protected void end() {
+			Disposables.safeDisposeRenderer(renderer);
+			PermanentInventoryPanel.this.removeAction(this);
+		}
+
+	}
+
+	/**
+	 * @author smelC
+	 */
+	private final class PopUpOrDownAction extends PipAction {
+
 		/** x,y positions of popups */
 		private final float[][] positions;
 
@@ -1003,10 +1049,7 @@ public class PermanentInventoryPanel extends Actor {
 
 		protected PopUpOrDownAction(SizeManager szm, Color color, float[][] positions, boolean grow) {
 			/* Duration, in seconds */
-			super(0.7f);
-			this.renderer = new ShapeRenderer();
-			this.baseColor = color.cpy();
-			this.whiterColor = this.baseColor.cpy().mul(2f);
+			super(color);
 			this.positions = positions;
 
 			final float small = szm.cellPixelsWidth * 0.8f;
@@ -1040,12 +1083,50 @@ public class PermanentInventoryPanel extends Actor {
 			}
 		}
 
-		@Override
-		protected void end() {
-			renderer.dispose();
-			PermanentInventoryPanel.this.removeAction(this);
+	}
+
+	/**
+	 * @author smelC
+	 */
+	private final class SpellCoolupAction extends PipAction {
+
+		/*
+		 * When the animation ends, the rectangle width is initialWidth * 1.5
+		 * and its height is initialHeight * 2.
+		 */
+
+		private final float x;
+		private final float y;
+		private final float initialWidth;
+		private final float initialHeight;
+
+		protected SpellCoolupAction(Color color, float x, float y, float initialWidth, float initialHeight) {
+			super(color);
+			this.x = x;
+			this.y = y;
+			this.initialWidth = initialWidth;
+			this.initialHeight = initialHeight;
 		}
 
+		@Override
+		protected void update(float percent) {
+			final float extraWidth = (initialWidth * percent) / 2;
+			final float width = initialWidth + extraWidth;
+			final float extraHeight = initialHeight * percent;
+			final float height = initialHeight + extraHeight;
+			final float xNow = Math.max(1, x - (extraWidth / 2));
+			final float yNow = Math.max(1, y - (extraHeight / 2));
+			drawRectangle(baseColor, xNow, yNow, width, height);
+			drawRectangle(whiterColor, xNow - 1, yNow - 1, width + 2, height + 2);
+		}
+
+		@SuppressWarnings("hiding")
+		private void drawRectangle(Color color, float x, float y, float width, float height) {
+			renderer.begin(ShapeType.Line);
+			renderer.setColor(color);
+			renderer.rect(x, y, width, height);
+			renderer.end();
+		}
 	}
 
 }

@@ -23,7 +23,6 @@ then
 	echo "STARTING_DEPTH must be set to 1 when releasing, but found: $STARTING_DEPTH. Exiting."
 	exit 1
 fi
-exit 0
 
 declare -r GIP="com.hgames.gdx.dm/src/main/java/com/hgames/gdx/dm/input/GameInputProcessor.java"
 if [[ ! -e "$GIP" ]]; then echo "Expecting $GIP to exist. Exiting."; exit 1; fi

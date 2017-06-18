@@ -23,6 +23,7 @@ import com.hgames.core.dm.item.weapon.Weapon;
 import com.hgames.core.dm.item.weapon.Weapon.WeaponKind;
 import com.hgames.core.dm.level.Level;
 import com.hgames.core.dm.messages.ISuggestions;
+import com.hgames.core.dm.panel.IPermanentInventoryPanel;
 import com.hgames.core.dm.persistent.HProperties;
 import com.hgames.core.dm.persistent.HPropertiesKeys;
 import com.hgames.core.dm.persistent.IPlatformHandler;
@@ -84,6 +85,9 @@ public class PrePlayerTurn<T> {
 						assert !spell.isBlank();
 						game.getMessageService()
 								.write(global.messages.yourSpellIsReady(spell.getSpellKind()));
+						final IPermanentInventoryPanel pip = game.getPermanentInventoryPanel();
+						if (pip != null)
+							pip.addSpellCooldownEndAnimation(spell);
 					}
 				}
 			}
