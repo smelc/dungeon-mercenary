@@ -77,7 +77,7 @@ public abstract class BombSolver<U> extends ThrowableItemSolver<U, Bomb> {
 	}
 
 	@Override
-	public final boolean throwOrBeamIsOnlyStoppedByWalls() {
+	public final boolean rayIsOnlyStoppedByWalls() {
 		/* Thrown potions are stopped by usual things (animates, barrels) */
 		return false;
 	}

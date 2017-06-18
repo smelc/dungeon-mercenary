@@ -55,7 +55,7 @@ public class LevelUtils {
 					"Requesting closest " + what + " of " + element + ", but the latter has no Level");
 			return null;
 		}
-		final boolean unstoppableBeam = solver.throwOrBeamIsOnlyStoppedByWalls();
+		final boolean unstoppableBeam = solver.rayIsOnlyStoppedByWalls();
 		final Team eTeam = element.getTeam();
 		final Coord ecoord = element.toCoord();
 		switch (what) {

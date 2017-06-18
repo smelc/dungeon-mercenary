@@ -553,17 +553,11 @@ public interface Spell extends Item, ItemWithRunics, ThrowableOrSpellItem, Seria
 			}
 			throw Utils.newUnmatchedISE(this);
 		}
-	}
 
-	/**
-	 * @author smelC
-	 */
-	public static enum BeamSpellKind {
-		FORCE, LIGHTNING, PARALYSIS, POISON, QUIETUS, SLOWNESS, VAMPIRISM;
-
-		public boolean isBeamUnstoppable() {
+		public boolean isRayUnstoppable() {
 			switch (this) {
 			case LIGHTNING:
+			case DRAGON_BREATH:
 				return true;
 			case FORCE:
 			case PARALYSIS:
@@ -571,10 +565,26 @@ public interface Spell extends Item, ItemWithRunics, ThrowableOrSpellItem, Seria
 			case QUIETUS:
 			case SLOWNESS:
 			case VAMPIRISM:
+			case BLOOD_LUST:
+			case DRAGON_SLAYING:
+			case FIREBOLT:
+			case HEALTH:
+			case ORC_N_GOBS_N_TROLLS_SLAYING:
+			case PROTECTION:
+			case RAISE_SKELETON:
+			case TELEPORTATION:
+			case UNDEAD_SLAYING:
 				return false;
 			}
 			throw Utils.newUnmatchedISE(this);
 		}
+	}
+
+	/**
+	 * @author smelC
+	 */
+	public static enum BeamSpellKind {
+		FORCE, LIGHTNING, PARALYSIS, POISON, QUIETUS, SLOWNESS, VAMPIRISM;
 
 		public /* @Nullable */ RunicKind toRunicKind() {
 			switch (this) {

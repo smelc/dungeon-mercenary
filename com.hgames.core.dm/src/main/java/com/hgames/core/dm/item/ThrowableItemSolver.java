@@ -28,7 +28,7 @@ public abstract class ThrowableItemSolver<U, T extends ThrowableOrSpellItem> ext
 	/**
 	 * @param beam
 	 *            The beam of the throw. It stops at {@code where} if
-	 *            {@link #throwOrBeamIsOnlyStoppedByWalls()} is {@code false},
+	 *            {@link #rayIsOnlyStoppedByWalls()} is {@code false},
 	 *            otherwise it is the full beam chosen by the user.
 	 * @param where
 	 */

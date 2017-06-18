@@ -30,7 +30,7 @@ public interface PathChoosingSolver {
 	 */
 	public abstract PathChoosingSolver.ThrowableOrSpellTarget getTargetKind();
 
-	public boolean throwOrBeamIsOnlyStoppedByWalls();
+	public boolean rayIsOnlyStoppedByWalls();
 
 	public abstract boolean requiresConfirmationWhenAppliedAtItself();
 

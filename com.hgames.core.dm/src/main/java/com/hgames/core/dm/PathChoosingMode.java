@@ -127,7 +127,7 @@ public final class PathChoosingMode {
 			 * Now delete the end of the path that is blocked by an impassable
 			 * element (if any).
 			 */
-			final boolean unstoppableBeam = solver.throwOrBeamIsOnlyStoppedByWalls();
+			final boolean unstoppableBeam = solver.rayIsOnlyStoppedByWalls();
 			final Level<?> level = thrower.getLevel();
 			if (level == null)
 				/* Weird */

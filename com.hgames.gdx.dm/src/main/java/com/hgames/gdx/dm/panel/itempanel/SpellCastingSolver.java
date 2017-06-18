@@ -17,7 +17,6 @@ import com.hgames.core.dm.gridelement.IAnimate;
 import com.hgames.core.dm.gridelement.IMapCell;
 import com.hgames.core.dm.item.ThrowableItemSolver;
 import com.hgames.core.dm.item.spell.Spell;
-import com.hgames.core.dm.item.spell.Spell.BeamSpellKind;
 import com.hgames.core.dm.item.spell.Spell.SpellKind;
 import com.hgames.core.dm.level.Level;
 import com.hgames.core.dm.messages.IMessages;
@@ -74,15 +73,9 @@ public final class SpellCastingSolver<U> extends ThrowableItemSolver<U, Spell> {
 	}
 
 	@Override
-	public final boolean throwOrBeamIsOnlyStoppedByWalls() {
+	public final boolean rayIsOnlyStoppedByWalls() {
 		final SpellKind sk = item.getSpellKind();
-		assert sk != null;
-		final BeamSpellKind bsk = sk == null ? null : sk.toBeamSpellKind();
-		/*
-		 * If not a beam spell, it is stopped by usual things (animates,
-		 * barrels)
-		 */
-		return bsk == null ? false : bsk.isBeamUnstoppable();
+		return sk.isRayUnstoppable();
 	}
 
 	@Override
