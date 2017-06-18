@@ -121,6 +121,8 @@ public class PermanentInventoryPanel extends Actor implements IPermanentInventor
 	private /* @Nullable */ Spell[] spellBindings;
 
 	private final Map<Spell, Float> spellToY = new HashMap<Spell, Float>();
+	// TODO Dispose me
+	// protected final Texture texture;
 
 	private final /* Nullable */ Color equippedColor;
 
@@ -148,6 +150,7 @@ public class PermanentInventoryPanel extends Actor implements IPermanentInventor
 
 		this.element = element;
 		this.equippedColor = null;
+		// this.texture = GDXUtils.createTexture();
 
 		this.showTitle = 1 < this.cellsHeight;
 		this.columns = new ArrayList<List<ToDraw>>(cellsWidth);
@@ -203,6 +206,19 @@ public class PermanentInventoryPanel extends Actor implements IPermanentInventor
 		draw(batch, parentAlpha, false);
 
 		doRunicsPopup();
+
+		final Array<Action> actions = getActions();
+		if (actions != null) {
+			final int nba = actions.size;
+			for (int i = 0; i < nba; i++) {
+				final Action action = actions.get(i);
+				// FIXME CH Do the same for the other kind of Action
+				if (action != null && action instanceof SpellCoolupAction) {
+					final SpellCoolupAction sca = (SpellCoolupAction) action;
+					sca.draw();
+				}
+			}
+		}
 	}
 
 	/**
@@ -1099,6 +1115,7 @@ public class PermanentInventoryPanel extends Actor implements IPermanentInventor
 		private final float y;
 		private final float initialWidth;
 		private final float initialHeight;
+		private float percent;
 
 		protected SpellCoolupAction(Color color, float x, float y, float initialWidth, float initialHeight) {
 			super(color);
@@ -1109,7 +1126,11 @@ public class PermanentInventoryPanel extends Actor implements IPermanentInventor
 		}
 
 		@Override
-		protected void update(float percent) {
+		protected void update(float p) {
+			this.percent = p;
+		}
+
+		protected void draw() {
 			final float extraWidth = (initialWidth * percent) / 2;
 			final float width = initialWidth + extraWidth;
 			final float extraHeight = initialHeight * percent;

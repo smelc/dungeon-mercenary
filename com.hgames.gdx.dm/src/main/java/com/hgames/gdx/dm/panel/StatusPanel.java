@@ -4,7 +4,6 @@ import java.util.ArrayList;
 import java.util.List;
 
 import com.badlogic.gdx.graphics.Color;
-import com.badlogic.gdx.graphics.Pixmap;
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.Batch;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
@@ -53,6 +52,7 @@ import com.hgames.core.dm.monster.AI;
 import com.hgames.core.dm.monster.AI.AIState;
 import com.hgames.core.dm.panel.IStatusPanel;
 import com.hgames.core.dm.pool.HPool;
+import com.hgames.gdx.GDXUtils;
 import com.hgames.gdx.dm.GDXGame;
 import com.hgames.gdx.dm.GDXGame.UIElement;
 import com.hgames.gdx.dm.input.MapInputListener;
@@ -120,13 +120,7 @@ public class StatusPanel extends Actor implements IStatusPanel {
 		setSize(cellsWidth * szm.cellPixelsWidth, cellsHeight * szm.cellPixelsHeight);
 
 		this.font = game.getPanelBuilder().serifFontForCellSize(szm.cellPixelsWidth);
-
-		final Pixmap tmp = new Pixmap(1, 1, Pixmap.Format.RGBA8888);
-		tmp.setColor(Color.WHITE);
-		tmp.fill();
-		this.texture = new Texture(1, 1, Pixmap.Format.RGBA8888);
-		texture.draw(tmp, 0, 0);
-		tmp.dispose();
+		this.texture = GDXUtils.createTexture();
 	}
 
 	@Override
