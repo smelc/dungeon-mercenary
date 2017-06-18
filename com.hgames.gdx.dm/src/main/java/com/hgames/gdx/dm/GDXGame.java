@@ -316,6 +316,8 @@ public final class GDXGame extends Game<Color> {
 		Disposables.safeDisposeRenderer(renderer);
 		if (statusPanel != null)
 			statusPanel.dispose();
+		if (inventoryPanel != null)
+			inventoryPanel.dispose();
 
 		// To avoid disposing twice
 		renderer = null;

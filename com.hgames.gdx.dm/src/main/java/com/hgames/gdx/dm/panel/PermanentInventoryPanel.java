@@ -8,6 +8,7 @@ import java.util.Map;
 import java.util.Set;
 
 import com.badlogic.gdx.graphics.Color;
+import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.Batch;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.graphics.g2d.BitmapFont.BitmapFontData;
@@ -49,6 +50,7 @@ import com.hgames.core.dm.item.spell.Spell.SpellKind;
 import com.hgames.core.dm.panel.IPermanentInventoryPanel;
 import com.hgames.core.dm.ui.ToggableMenu;
 import com.hgames.gdx.Disposables;
+import com.hgames.gdx.GDXUtils;
 import com.hgames.gdx.dm.GDXGame;
 import com.hgames.gdx.dm.MenusManager;
 import com.hgames.gdx.dm.input.GameInputProcessor;
@@ -121,8 +123,7 @@ public class PermanentInventoryPanel extends Actor implements IPermanentInventor
 	private /* @Nullable */ Spell[] spellBindings;
 
 	private final Map<Spell, Float> spellToY = new HashMap<Spell, Float>();
-	// TODO Dispose me
-	// protected final Texture texture;
+	protected final Texture texture;
 
 	private final /* Nullable */ Color equippedColor;
 
@@ -150,7 +151,7 @@ public class PermanentInventoryPanel extends Actor implements IPermanentInventor
 
 		this.element = element;
 		this.equippedColor = null;
-		// this.texture = GDXUtils.createTexture();
+		this.texture = GDXUtils.createTexture();
 
 		this.showTitle = 1 < this.cellsHeight;
 		this.columns = new ArrayList<List<ToDraw>>(cellsWidth);
@@ -214,7 +215,7 @@ public class PermanentInventoryPanel extends Actor implements IPermanentInventor
 				final Action action = actions.get(i);
 				if (action != null && action instanceof PipAction) {
 					final PipAction sca = (PipAction) action;
-					sca.draw();
+					sca.draw(batch);
 				}
 			}
 		}
@@ -576,6 +577,10 @@ public class PermanentInventoryPanel extends Actor implements IPermanentInventor
 
 	public void invalidateColoredText() {
 		typesetTitle = null;
+	}
+
+	public void dispose() {
+		Disposables.safeDispose(texture);
 	}
 
 	/** Callback done when {@code columns[x][y]} has been selected. */
@@ -1043,7 +1048,7 @@ public class PermanentInventoryPanel extends Actor implements IPermanentInventor
 			this.whiterColor = this.baseColor.cpy().mul(2f);
 		}
 
-		protected abstract void draw();
+		protected abstract void draw(Batch batch);
 
 		@Override
 		protected void end() {
@@ -1084,7 +1089,7 @@ public class PermanentInventoryPanel extends Actor implements IPermanentInventor
 		}
 
 		@Override
-		protected void draw() {
+		protected void draw(Batch batch) {
 			baseColor.a = percent;
 
 			renderer.begin(ShapeType.Line);
@@ -1139,23 +1144,16 @@ public class PermanentInventoryPanel extends Actor implements IPermanentInventor
 		}
 
 		@Override
-		protected void draw() {
+		protected void draw(Batch batch) {
 			final float extraWidth = (initialWidth * percent) / 2;
 			final float width = initialWidth + extraWidth;
 			final float extraHeight = initialHeight * percent;
 			final float height = initialHeight + extraHeight;
 			final float xNow = Math.max(1, x - (extraWidth / 2));
 			final float yNow = Math.max(1, y - (extraHeight / 2));
-			drawRectangle(baseColor, xNow, yNow, width, height);
-			drawRectangle(whiterColor, xNow - 1, yNow - 1, width + 2, height + 2);
-		}
-
-		@SuppressWarnings("hiding")
-		private void drawRectangle(Color color, float x, float y, float width, float height) {
-			renderer.begin(ShapeType.Line);
-			renderer.setColor(color);
-			renderer.rect(x, y, width, height);
-			renderer.end();
+			GDXUtils.drawRectangleFrame(batch, texture, baseColor, xNow, yNow, width, height);
+			GDXUtils.drawRectangleFrame(batch, texture, whiterColor, xNow - 1, yNow - 1, width + 2,
+					height + 2);
 		}
 	}
 

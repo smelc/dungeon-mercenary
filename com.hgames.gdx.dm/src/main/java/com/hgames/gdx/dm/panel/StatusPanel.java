@@ -602,7 +602,7 @@ public class StatusPanel extends Actor implements IStatusPanel {
 		final HColorCenter<Color> hcc = game.getColorCenter();
 
 		final int cellHeight = game.getSizeManager().cellPixelsHeight;
-		drawRectangle(batch, hcc.getBlack(), x, y, width, cellHeight);
+		GDXUtils.drawRectangle(batch, texture, hcc.getBlack(), x, y, width, cellHeight);
 
 		final IColoredString<Color> display = game.getItemPresenter().present(item, 1);
 		genericPut(batch, null, x, y, width, display, highlight);
@@ -619,8 +619,8 @@ public class StatusPanel extends Actor implements IStatusPanel {
 			return;
 
 		/* Paint the background */
-		drawRectangle(batch, bg == null ? game.getColorCenter().getBlack() : bg, x, y, width,
-				game.getSizeManager().cellPixelsHeight);
+		GDXUtils.drawRectangle(batch, texture, bg == null ? game.getColorCenter().getBlack() : bg, x, y,
+				width, game.getSizeManager().cellPixelsHeight);
 
 		drawText(batch, x, y, width, display, Align.left);
 		if (highlight)
@@ -713,13 +713,13 @@ public class StatusPanel extends Actor implements IStatusPanel {
 		final float margin = Math.min(5f, Math.max(1f, barHeight / 10));
 		final Color white = game.getColorCenter().getWhite();
 		/* Bottom rectangle */
-		drawRectangle(batch, white, x, y, width, margin);
+		GDXUtils.drawRectangle(batch, texture, white, x, y, width, margin);
 		/* Top rectangle */
-		drawRectangle(batch, white, x, y + barHeight - margin, width, margin);
+		GDXUtils.drawRectangle(batch, texture, white, x, y + barHeight - margin, width, margin);
 		/* Left rectangle */
-		drawRectangle(batch, white, x, y, margin, barHeight);
+		GDXUtils.drawRectangle(batch, texture, white, x, y, margin, barHeight);
 		/* Right rectangle */
-		drawRectangle(batch, white, x + width - margin, y, margin, barHeight);
+		GDXUtils.drawRectangle(batch, texture, white, x + width - margin, y, margin, barHeight);
 	}
 
 	private void prepareDisplayOfAnimateText(IAnimate ae) {
@@ -834,11 +834,12 @@ public class StatusPanel extends Actor implements IStatusPanel {
 		assert leftWidth <= width;
 		/* Left part (growing one) */
 		final float barRectangleHeight = getBarRectangleHeight();
-		drawRectangle(batch, fg, x, y, leftWidth, barRectangleHeight);
+		GDXUtils.drawRectangle(batch, texture, fg, x, y, leftWidth, barRectangleHeight);
 		if (leftWidth < width) {
 			/* Right part (shrinking one) */
-			drawRectangle(batch, healthOrLife ? bg : game.getColorCenter().get(PotionKind.LIFE.getIColor()),
-					x + leftWidth, y, width - leftWidth, barRectangleHeight);
+			GDXUtils.drawRectangle(batch, texture,
+					healthOrLife ? bg : game.getColorCenter().get(PotionKind.LIFE.getIColor()), x + leftWidth,
+					y, width - leftWidth, barRectangleHeight);
 		}
 		prepareDisplayOfAnimateText(ae);
 		drawText(batch, x, y, width, toDisplay, Align.center);
@@ -856,8 +857,8 @@ public class StatusPanel extends Actor implements IStatusPanel {
 		final float leftWidth = (lowHP + growing) * perPoint;
 		final float rightWidth = width - leftWidth;
 		final float barRectangleHeight = getBarRectangleHeight();
-		drawRectangle(batch, fg, x, y, leftWidth, barRectangleHeight);
-		drawRectangle(batch, bg, x + leftWidth, y, rightWidth, barRectangleHeight);
+		GDXUtils.drawRectangle(batch, texture, fg, x, y, leftWidth, barRectangleHeight);
+		GDXUtils.drawRectangle(batch, texture, bg, x + leftWidth, y, rightWidth, barRectangleHeight);
 
 		prepareDisplayOfAnimateText(ae);
 		drawText(batch, x, y, width, toDisplay, Align.center);
@@ -890,7 +891,7 @@ public class StatusPanel extends Actor implements IStatusPanel {
 		final float barHeight = getBarRectangleHeight();
 
 		/* foreground color (left) */
-		drawRectangle(batch, fg, x, y, width, barHeight);
+		GDXUtils.drawRectangle(batch, texture, fg, x, y, width, barHeight);
 
 		assert current <= full;
 
@@ -900,7 +901,7 @@ public class StatusPanel extends Actor implements IStatusPanel {
 			assert fgEnd <= width;
 			if (fgEnd < width) {
 				/* Background (right) */
-				drawRectangle(batch, bg, x + fgEnd + 1, y, width - fgEnd, barHeight);
+				GDXUtils.drawRectangle(batch, texture, bg, x + fgEnd + 1, y, width - fgEnd, barHeight);
 			}
 		}
 	}
@@ -927,15 +928,6 @@ public class StatusPanel extends Actor implements IStatusPanel {
 		// System.out.println("Drawing " + string + " at " + x + "," + finaly);
 		font.draw(batch, glyph, x, finaly);
 		Pools.free(glyph);
-	}
-
-	private void drawRectangle(Batch batch, Color color, float x, float y, float width, float height) {
-		final Color save = batch.getColor();
-		batch.setColor(color);
-		// System.out.println("Drawing a rectangle at " + x + "," + y + ": " +
-		// width + "," + height);
-		batch.draw(texture, x, y, width, height);
-		batch.setColor(save);
 	}
 
 	/**
