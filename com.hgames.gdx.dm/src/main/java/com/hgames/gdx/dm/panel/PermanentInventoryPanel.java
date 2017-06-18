@@ -212,9 +212,8 @@ public class PermanentInventoryPanel extends Actor implements IPermanentInventor
 			final int nba = actions.size;
 			for (int i = 0; i < nba; i++) {
 				final Action action = actions.get(i);
-				// FIXME CH Do the same for the other kind of Action
-				if (action != null && action instanceof SpellCoolupAction) {
-					final SpellCoolupAction sca = (SpellCoolupAction) action;
+				if (action != null && action instanceof PipAction) {
+					final PipAction sca = (PipAction) action;
 					sca.draw();
 				}
 			}
@@ -1044,6 +1043,8 @@ public class PermanentInventoryPanel extends Actor implements IPermanentInventor
 			this.whiterColor = this.baseColor.cpy().mul(2f);
 		}
 
+		protected abstract void draw();
+
 		@Override
 		protected void end() {
 			Disposables.safeDisposeRenderer(renderer);
@@ -1063,6 +1064,8 @@ public class PermanentInventoryPanel extends Actor implements IPermanentInventor
 		private final float initialSize;
 		private final float targetSize;
 
+		private float percent;
+
 		protected PopUpOrDownAction(SizeManager szm, Color color, float[][] positions, boolean grow) {
 			/* Duration, in seconds */
 			super(color);
@@ -1076,7 +1079,12 @@ public class PermanentInventoryPanel extends Actor implements IPermanentInventor
 		}
 
 		@Override
-		protected void update(float percent) {
+		protected void update(float p) {
+			this.percent = p;
+		}
+
+		@Override
+		protected void draw() {
 			baseColor.a = percent;
 
 			renderer.begin(ShapeType.Line);
@@ -1084,13 +1092,13 @@ public class PermanentInventoryPanel extends Actor implements IPermanentInventor
 			final float sizeDiff = targetSize - initialSize;
 			final float currentSize = initialSize + (sizeDiff * percent);
 
-			draw(baseColor, currentSize);
-			draw(whiterColor, currentSize + 1);
+			draw0(baseColor, currentSize);
+			draw0(whiterColor, currentSize + 1);
 
 			renderer.end();
 		}
 
-		private void draw(Color color, float size) {
+		private void draw0(Color color, float size) {
 			renderer.setColor(color);
 
 			for (int i = 0; i < positions.length; i++) {
@@ -1130,6 +1138,7 @@ public class PermanentInventoryPanel extends Actor implements IPermanentInventor
 			this.percent = p;
 		}
 
+		@Override
 		protected void draw() {
 			final float extraWidth = (initialWidth * percent) / 2;
 			final float width = initialWidth + extraWidth;
