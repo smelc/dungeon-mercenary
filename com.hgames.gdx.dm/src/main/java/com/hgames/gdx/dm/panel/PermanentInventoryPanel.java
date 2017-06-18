@@ -215,7 +215,8 @@ public class PermanentInventoryPanel extends Actor implements IPermanentInventor
 				final Action action = actions.get(i);
 				if (action != null && action instanceof PipAction) {
 					final PipAction sca = (PipAction) action;
-					sca.draw(batch);
+					if (sca.drawAtDrawOrAtAct())
+						sca.draw(batch);
 				}
 			}
 		}
@@ -1050,6 +1051,8 @@ public class PermanentInventoryPanel extends Actor implements IPermanentInventor
 
 		protected abstract void draw(Batch batch);
 
+		protected abstract boolean drawAtDrawOrAtAct();
+
 		@Override
 		protected void end() {
 			Disposables.safeDisposeRenderer(renderer);
@@ -1086,10 +1089,22 @@ public class PermanentInventoryPanel extends Actor implements IPermanentInventor
 		@Override
 		protected void update(float p) {
 			this.percent = p;
+
+			/*
+			 * Hence drawing is done during act(), as this method is called
+			 * during act().
+			 */
+			draw(null);
 		}
 
 		@Override
-		protected void draw(Batch batch) {
+		protected boolean drawAtDrawOrAtAct() {
+			/* Drawing is done during act() */
+			return false;
+		}
+
+		@Override
+		protected void draw(/* @Nullable */ Batch batch) {
 			baseColor.a = percent;
 
 			renderer.begin(ShapeType.Line);
@@ -1141,6 +1156,12 @@ public class PermanentInventoryPanel extends Actor implements IPermanentInventor
 		@Override
 		protected void update(float p) {
 			this.percent = p;
+		}
+
+		@Override
+		protected boolean drawAtDrawOrAtAct() {
+			/* Drawing is done during draw(SpriteBatch) */
+			return true;
 		}
 
 		@Override
