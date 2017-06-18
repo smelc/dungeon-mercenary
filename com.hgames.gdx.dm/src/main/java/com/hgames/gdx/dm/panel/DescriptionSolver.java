@@ -95,7 +95,7 @@ public final class DescriptionSolver implements PathChoosingSolver {
 	}
 
 	@Override
-	public boolean throwOrBeamIsOnlyStoppedByWalls() {
+	public boolean rayIsOnlyStoppedByWalls() {
 		return true;
 	}
 
