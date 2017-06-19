@@ -120,11 +120,18 @@ public class EnglishSpellsDescription {
 				buf.addText(" spell.");
 			}
 		} else {
-			assert rk == RunicKind.VANILLA;
-
 			final boolean thisOrYour = false; /* Your */
-
 			final SpellKind sk = spell.getSpellKind();
+			final RunicKind inThere = RunicKind.ofSpellKind(sk);
+			if (inThere == null || !inThere.equals(rk)) {
+				buf.addText("Using " + (thisOrYour ? "this" : "your") + " ");
+				buf.addColoredText(encloser.messages.presentRunicKind(rk), rk.getColor());
+				buf.addText(" runic on " + (thisOrYour ? "this" : "your") + " ");
+				buf.addColoredText(encloser.messages.en_presentSpellKind(sk), sk.getIColor());
+				buf.addText(" spell would be no different than using a boost runic: ");
+				buf.addEmptyLine();
+			}
+
 			assert sk != null;
 			final int effectiveLevel = spell.getEffectiveLevel();
 			switch (sk) {

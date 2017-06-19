@@ -83,11 +83,14 @@ public final class SpellImpl extends Item.SkeletonWithBoostRunics implements Spe
 		if (rk == RunicKind.VANILLA)
 			return true;
 		if (spellKind == null)
+			/* A blank spell */
 			return rk.toSpellKind() != null;
-		else {
-			final RunicKind here = RunicKind.ofSpellKind(spellKind);
-			return here != null && here.equals(rk);
-		}
+		else
+			/*
+			 * You can always apply a branded runic to boost a branded spell,
+			 * even if the two brands differ
+			 */
+			return true;
 	}
 
 	@Override
@@ -133,15 +136,7 @@ public final class SpellImpl extends Item.SkeletonWithBoostRunics implements Spe
 			else
 				return new SpellImpl(variation, rk.toSpellKind(), cursed);
 		} else {
-			if (rk == RunicKind.VANILLA)
-				return new SpellImpl(boost + variation, spellKind, cursed);
-			else {
-				if (rk.toSpellKind() != spellKind) {
-					Global.errLog(Tags.GAME, "Cannot boost a " + spellKind + " spell with a " + rk + " rune");
-					return this;
-				}
-				return new SpellImpl(boost + variation, spellKind, cursed);
-			}
+			return new SpellImpl(boost + variation, spellKind, cursed);
 		}
 	}
 
