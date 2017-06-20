@@ -31,6 +31,14 @@ public final class RingImpl extends SkeletonWithBoostRunics implements Ring {
 	}
 
 	@Override
+	public int getAwarenessDistanceBonus() {
+		if (kind != RingKind.AWARENESS)
+			Global.errLog(Tags.GAME, "Calling getAwarenessDistanceBonus on a " + kind + " ring (expected "
+					+ RingKind.AWARENESS + ")");
+		return getLevel(RunicKind.VANILLA) * RingKind.AWARENESS_MULTIPLIER;
+	}
+
+	@Override
 	public int getToughnessDamageReduction() {
 		if (kind != RingKind.TOUGHNESS)
 			Global.errLog(Tags.GAME, "Calling getToughnessDamageReduction on a " + kind + " ring (expected "

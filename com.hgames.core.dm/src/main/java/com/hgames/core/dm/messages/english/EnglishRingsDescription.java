@@ -141,12 +141,23 @@ class EnglishRingsDescription {
 		switch (k) {
 		case AWARENESS:
 			result.addColoredText("increase the distance", POSITIVE);
-			result.addText(" by which you're aware of nearby creatures by ");
-			final int increase = RingKind.AWARENESS_MULTIPLIER;
-			result.addColoredText(String.valueOf(increase), POSITIVE);
-			result.addColoredText(" cell", POSITIVE);
-			if (increase != 1)
-				result.addColoredText("s", POSITIVE);
+			result.addText(" by which you're aware of nearby creatures ");
+			if (verbose) {
+				result.addText("from ");
+				addNbCells(result, ring.getAwarenessDistanceBonus());
+				result.addText(" to ");
+				addNbCells(result, ring.enchant(1).getAwarenessDistanceBonus());
+			} else {
+				result.addText("by ");
+				final int increase = RingKind.AWARENESS_MULTIPLIER;
+				result.addColoredText(String.valueOf(increase), POSITIVE);
+				result.addColoredText(" cell", POSITIVE);
+				if (increase != 1)
+					result.addColoredText("s", POSITIVE);
+				result.addText(" (hereby for a total of ");
+				addNbCells(result, ring.enchant(1).getAwarenessDistanceBonus());
+				result.addText(")");
+			}
 			result.addText(".");
 			break;
 		case DEXTERITY: {
@@ -164,20 +175,29 @@ class EnglishRingsDescription {
 			break;
 		}
 		case SIGHT: {
-			final int next = ring.enchant(1).getVisionDistanceBonus();
 			result.addText("increase your sight distance by ");
-			addNbCells(result, next);
+			addNbCells(result, ring.enchant(1).getVisionDistanceBonus());
+			if (verbose) {
+				result.addText(" (it is increased by ");
+				addNbCells(result, ring.getVisionDistanceBonus());
+				result.addText(" now)");
+			}
 			result.addText(".");
 			break;
 		}
 		case STRENGTH: {
 			result.addText("add ");
-			final int strength = ring.enchant(1).getStrengthDamageBonus();
-			result.addColoredText(String.valueOf(strength), POSITIVE);
+			result.addColoredText(String.valueOf(ring.enchant(1).getStrengthDamageBonus()), POSITIVE);
 			result.addText(" ");
 			result.addColoredText("damage", POSITIVE);
 			result.addText(" to every ");
 			result.addColoredText("melee attack", POSITIVE);
+			if (verbose) {
+				result.addText(" (it adds ");
+				result.addColoredText(String.valueOf(ring.getStrengthDamageBonus()), POSITIVE);
+				result.addColoredText(" damage", DAMAGE);
+				result.addText(" now)");
+			}
 			result.addText(".");
 			break;
 		}
@@ -186,11 +206,20 @@ class EnglishRingsDescription {
 			result.addText(" ");
 			result.addColoredText("every damage", POSITIVE);
 			result.addText(" you take by ");
-			final int reduc = ring.enchant(1).getToughnessDamageReduction();
-			result.addColoredText(String.valueOf(reduc), POSITIVE);
+			final int nextReduc = ring.enchant(1).getToughnessDamageReduction();
+			result.addColoredText(String.valueOf(nextReduc), POSITIVE);
 			result.addText(" hit point");
-			if (1 < reduc)
+			if (1 < nextReduc)
 				result.addText("s");
+			if (verbose) {
+				result.addText(" (reduction is ");
+				final int reduc = ring.getToughnessDamageReduction();
+				result.addColoredText(String.valueOf(reduc), POSITIVE);
+				result.addText(" hit point");
+				if (1 < reduc)
+					result.addText("s");
+				result.addText(" now)");
+			}
 			result.addText(".");
 			break;
 		}
