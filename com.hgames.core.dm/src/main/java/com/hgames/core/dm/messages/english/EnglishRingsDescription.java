@@ -1,5 +1,6 @@
 package com.hgames.core.dm.messages.english;
 
+import static com.hgames.core.dm.messages.IDescriptions.Skeleton.DAMAGE;
 import static com.hgames.core.dm.messages.IDescriptions.Skeleton.POSITIVE;
 
 import java.util.List;
@@ -200,8 +201,9 @@ class EnglishRingsDescription {
 	private static void addRingLevel(ColoredStringList<IColor> buf, Ring r) {
 		final int level = r.getVanillaLevel();
 		if (0 < level) {
-			buf.addColoredText("+", POSITIVE);
-			buf.addColoredText(String.valueOf(level), POSITIVE);
+			/* Color consistent with EnglishSpellsDescription::addSpellLevel */
+			buf.addColoredText("+", DAMAGE);
+			buf.addColoredText(String.valueOf(level), DAMAGE);
 			buf.addText(" ");
 		}
 	}

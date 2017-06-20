@@ -240,7 +240,7 @@ public class EnglishSpellsDescription {
 		buf.addText(".");
 		buf.addEmptyLine();
 		final int nextDamage = SpellKind.getDamages(SpellKind.DRAGON_BREATH, effectiveLevel + 1);
-		describeDamageBoost(buf, booster, spell, damage, nextDamage, thisOrYour);
+		describeDamageBoost(buf, booster, spell, nextDamage, thisOrYour);
 	}
 
 	private static void describeForce(ColoredStringList<IColor> buf, Spell spell) {
@@ -638,7 +638,7 @@ public class EnglishSpellsDescription {
 			buf.addText("s");
 		buf.addText(".");
 		buf.addEmptyLine();
-		describeDamageBoost(buf, booster, spell, damage, nextDamage, thisOrYour);
+		describeDamageBoost(buf, booster, spell, nextDamage, thisOrYour);
 	}
 
 	private void describeDamageAndDamageBoostShort(ColoredStringList<IColor> buf, RunicKind booster,
@@ -649,23 +649,21 @@ public class EnglishSpellsDescription {
 		if (damage == nextDamage)
 			buf.addColoredText("do nothing", NEGATIVE);
 		else {
-			buf.addColoredText("increase damage", POSITIVE);
+			buf.addColoredText("increase its damage", POSITIVE);
 			buf.addText(" from ");
-			buf.addColoredText(String.valueOf(damage), POSITIVE);
+			buf.addColoredText(String.valueOf(damage), DAMAGE);
 			buf.addText(" to ");
-			buf.addColoredText(String.valueOf(nextDamage), POSITIVE);
+			buf.addColoredText(String.valueOf(nextDamage), DAMAGE);
 			buf.addText(".");
 		}
 	}
 
 	private void describeDamageBoost(ColoredStringList<IColor> buf, RunicKind booster, Spell spell,
-			final int damage, final int nextDamage, boolean thisOrYour) {
+			final int nextDamage, boolean thisOrYour) {
 		assert !spell.isBlank() && spell.getSpellKind().damageVaries();
 		addBoostPrelude(buf, booster, spell, thisOrYour);
-		buf.addColoredText("increase damage", POSITIVE);
-		if (1 < damage)
-			buf.addColoredText("s", POSITIVE);
-		buf.addText(" to ");
+		buf.addColoredText("increase the damage", POSITIVE);
+		buf.addText(" it deals to ");
 		buf.addColoredText(String.valueOf(nextDamage), DAMAGE);
 		buf.addText(".");
 	}
@@ -675,7 +673,7 @@ public class EnglishSpellsDescription {
 		final SpellKind sk = spell.getSpellKind();
 		assert sk != null && sk.damageVaries();
 		addBoostPrelude(buf, booster, spell, thisOrYour);
-		buf.addColoredText("increase damage", POSITIVE);
+		buf.addColoredText("increase its damage", POSITIVE);
 		buf.addText(" from ");
 		describeDamageRange2(buf, damage.getMin(), damage.getMax());
 		buf.addText(" to ");
@@ -710,8 +708,6 @@ public class EnglishSpellsDescription {
 			buf.addColoredText(String.valueOf(max), DAMAGE);
 		}
 		buf.addText(" damage");
-		if (1 < max)
-			buf.addText("s");
 	}
 
 	private static void describeDamageRange2(ColoredStringList<IColor> buf, int min, int max) {
@@ -731,6 +727,7 @@ public class EnglishSpellsDescription {
 	/** @return Whether something was added */
 	private static boolean addSpellLevel(ColoredStringList<IColor> buf, int displayedLevel) {
 		if (0 < displayedLevel) {
+			/* Color consistent with EnglishRingsDescription::addRingLevel */
 			buf.addColoredText("+", DAMAGE);
 			buf.addColoredText(String.valueOf(displayedLevel), DAMAGE);
 			buf.addText(" ");
