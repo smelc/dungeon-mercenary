@@ -392,7 +392,9 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 			animationsPerformer.enqueueStatusPanelAnimation(
 					new HealthPotionAnimation(spellTarget, currentHealth, fullHealth));
 			post = IAnimation.Sequence.createNineCircle(spellTarget, icolor);
-			post.setLockInputAndIgnoreScheduling();
+			if (!spellTarget.isPlayer())
+				/* So that which monsters is being healthed is clear */
+				post.setLockInputAndIgnoreScheduling();
 		} else
 			post = null;
 		final /* @Nullable */ IAnimation finally_ = IAnimation.Sequence.create(attacker.getLevel(), pre,

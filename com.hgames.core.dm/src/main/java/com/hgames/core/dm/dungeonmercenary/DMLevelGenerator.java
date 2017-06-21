@@ -42,6 +42,7 @@ import com.hgames.core.dm.monster.MKind;
 import com.hgames.core.dm.monster.Monsters.MonstersFactory;
 import com.hgames.core.dm.persistent.ITextMapInAssetsLoader;
 import com.hgames.core.dm.pool.HPool;
+import com.hgames.lib.Ints;
 import com.hgames.lib.collection.multiset.EnumMultiset;
 
 import squidpony.SquidTags;
@@ -262,8 +263,18 @@ public class DMLevelGenerator implements LevelGenerator {
 			return 10;
 		else if (depth == 3)
 			return 12;
-		else
+		else if (depth < UndeadDesolationGridColors.START_DEPTH)
+			/* < 5 */
 			return 16;
+		else if (Ints.inInterval(UndeadDesolationGridColors.START_DEPTH, depth, MudColors.END_DEPTH))
+			/* 5 -> 9 */
+			return 20;
+		else if (Ints.inInterval(ForestColors.STARTING_DEPTH, depth, ForestColors.END_DEPTH))
+			/* 10 -> 12 */
+			/* Because these levels are a bit smaller */
+			return 16;
+		else
+			return 20;
 	}
 
 	@Override
