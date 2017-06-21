@@ -33,6 +33,7 @@ import com.hgames.core.dm.item.spell.Spell;
 import com.hgames.core.dm.messages.IMessages;
 import com.hgames.core.dm.move.MoveOption;
 import com.hgames.core.dm.player.IWinOrLose;
+import com.hgames.core.dm.scheduling.Scheduler;
 import com.hgames.core.dm.ui.ToggableMenu;
 import com.hgames.gdx.dm.GDXGame;
 import com.hgames.gdx.dm.MenusManager;
@@ -689,18 +690,24 @@ public class GameInputProcessor implements InputProcessor {
 		return result;
 	}
 
-	public static void handleNotPlayerTurn(Game<?> game) {
+	/**
+	 * @param game
+	 * @return The player whose turn it is next now, if any.
+	 */
+	public static /* @Nullable */ IAnimate handleNotPlayerTurn(Game<?> game) {
 		final InputService is = game.getInputService();
 		if (is.isIgnoringScheduling()) {
 			if (game.hasActiveAnimations())
-				return;
+				return null;
 			else {
 				Global.errLog(Tags.SCHEDULING,
 						"Game is ignoring scheduling, but no animations are running. This could lock the game. Fixing that. This is a very very serious bug. Please report me.");
 				is.considerScheduling();
 			}
 		}
-		game.getScheduler().playBeforePlayerTurn();
+		final Scheduler scheduler = game.getScheduler();
+		scheduler.playBeforePlayerTurn();
+		return scheduler.isPlayerTurnNext() ? scheduler.getPlayerWhoseTurnIsNext() : null;
 	}
 
 	/**
@@ -752,9 +759,15 @@ public class GameInputProcessor implements InputProcessor {
 			return true;
 
 		final IPlayerService<IAnimate> ps = game.getPlayerService();
-		/* By caller */
-		assert ps.isPlayerTurn();
-		final IAnimate player = ps.getPlayerWhoseTurnItIs();
+		IAnimate player = ps.getPlayerWhoseTurnItIs();
+		if (player == null) {
+			/* Not the player's turn. */
+			/* Try to make it happen nevertheless */
+			player = handleNotPlayerTurn(game);
+			if (player == null)
+				/* There's nothing I can do about it now */
+				return false;
+		}
 
 		game.togglePathChoosingMode(new SpellCastingSolver<>(game, player, spell, false));
 		return true;
