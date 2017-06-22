@@ -151,7 +151,7 @@ public class EnglishSpellsDescription {
 			case FORCE: {
 				addBoostPrelude(buf, rk, spell, thisOrYour);
 				buf.addColoredText("increase the distance", POSITIVE);
-				buf.addText("by which an opponent is pushed back from ");
+				buf.addText(" by which an opponent is pushed back from ");
 				final int distance = ForceSolver.getForceFlyingDistance(effectiveLevel);
 				buf.addColoredText(String.valueOf(distance), POSITIVE);
 				buf.addText(" cell");

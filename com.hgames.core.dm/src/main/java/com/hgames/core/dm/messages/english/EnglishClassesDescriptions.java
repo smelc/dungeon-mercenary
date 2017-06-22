@@ -39,6 +39,9 @@ public class EnglishClassesDescriptions implements IClassesDescriptions {
 			break;
 		case CONJUROR_OF_CHEAP_TRICKS:
 			return "Conjuror" + (plural ? "s" : "") + " of Cheap Tricks";
+		case DRAGONIST:
+			result = "Dragonist";
+			break;
 		case ELEMENTS_CONJUROR:
 			result = "Elements Conjuror";
 			break;
@@ -107,6 +110,10 @@ public class EnglishClassesDescriptions implements IClassesDescriptions {
 			result.append(
 					"try to avoid combat by all means. They excel at staying alive no matter what's thrown at them.",
 					null);
+			break;
+		case DRAGONIST:
+			result.append(
+					"walk the dangerous path of taming dragons. They usually accidentally fry a girlfriend or two before being banned from society.");
 			break;
 		case ELEMENTS_CONJUROR:
 			result.append(

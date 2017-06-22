@@ -19,7 +19,7 @@ import com.hgames.core.dm.item.weapon.Weapon;
 import com.hgames.core.dm.item.weapon.Weapons;
 
 public enum Class {
-	ASSASSIN, BARBARIAN, CONJUROR_OF_CHEAP_TRICKS, OPTIMIST, ELEMENTS_CONJUROR, FILTH_ASSASSIN, FILTH_MAGE, KNIGHT, MAGE_WANNABE, UNDEAD_COMMANDER, NECROMANCER, PALADIN, PRIEST, SLAYER, SOUTHERN_KNIGHT, TOURIST, VAMPIRE;
+	ASSASSIN, BARBARIAN, CONJUROR_OF_CHEAP_TRICKS, DRAGONIST, OPTIMIST, ELEMENTS_CONJUROR, FILTH_ASSASSIN, FILTH_MAGE, KNIGHT, MAGE_WANNABE, UNDEAD_COMMANDER, NECROMANCER, PALADIN, PRIEST, SLAYER, SOUTHERN_KNIGHT, TOURIST, VAMPIRE;
 
 	private static final int FILTH_POISON_LEVEL = 4;
 
@@ -45,6 +45,10 @@ public enum Class {
 			acc.add(SpellImpl.newSpellForItemPlacement(SpellKind.FORCE));
 			acc.add(SpellImpl.newSpellForItemPlacement(SpellKind.TELEPORTATION));
 			acc.add(new RingImpl(RingKind.AWARENESS, 2, false));
+			return;
+		case DRAGONIST:
+			TOURIST.addItems(acc);
+			acc.add(SpellImpl.newSpellForItemPlacement(SpellKind.DRAGON_BREATH));
 			return;
 		case OPTIMIST:
 			acc.add(Weapons.DAGGER.deepClone());
