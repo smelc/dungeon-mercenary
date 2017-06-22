@@ -11,6 +11,10 @@ DEST=pack
 
 if [[ -e "$DEST" ]]; then run rm -Rf $DEST; fi
 
+# To force compilation to be redone from scratch (otherwise witnessed erroneous
+# use of caches)
+run rm gwt-unitCache build -Rf
+
 run cd ../gradle.dm
 run gradle compileGwt || { echo "Compiling to Gwt failed ($?). Exiting."; exit 1; }
 run cd -

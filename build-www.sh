@@ -42,12 +42,6 @@ if [[ -z "$NO_JAR" ]]
 then
 	echo "./build-desktop.sh"
 	./build-desktop.sh || { echo "./build-desktop.sh failed. Exiting."; exit 1; }
-	STANDALONE_FILENAME="dm-$VERSION.jar"
-	echo "Put standalone jar at $HTML_DIR/$STANDALONE_FILENAME"
-	run cp $DM_JARS_DIR/$STANDALONE_OBF_JAR $HTML_DIR/$STANDALONE_FILENAME
-	WIN_FILENAME="dm-$VERSION-windows.zip"
-	run mv $WIN_FILENAME $HTML_DIR/.
-	echo "Put Windows executable at $HTML_DIR/$WIN_FILENAME"
 else
 	echo "Not building the desktop versions, because --no-jar was given"
 fi
