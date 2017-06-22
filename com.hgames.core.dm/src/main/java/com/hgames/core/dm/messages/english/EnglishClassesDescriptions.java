@@ -1,5 +1,6 @@
 package com.hgames.core.dm.messages.english;
 
+import com.hgames.core.dm.Strings;
 import com.hgames.core.dm.Utils;
 import com.hgames.core.dm.messages.HelpSkeleton;
 import com.hgames.core.dm.messages.IClassesDescriptions;
@@ -176,7 +177,8 @@ public class EnglishClassesDescriptions implements IClassesDescriptions {
 					null);
 			break;
 		case VAMPIRE:
-			result.append("are good melee fighters and like being accompanied by an army of disposable minions.");
+			result.append(
+					"are good melee fighters and like being accompanied by an army of disposable minions.");
 		}
 		return result;
 	}
@@ -184,6 +186,24 @@ public class EnglishClassesDescriptions implements IClassesDescriptions {
 	@Override
 	public String startWithTheFollowingEquipment(Class clazz) {
 		return "They start with the following equipment";
+	}
+
+	public static void main(String[] args) {
+		final StringBuilder builder = new StringBuilder();
+		final EnglishClassesDescriptions descs = new EnglishClassesDescriptions();
+		final Class[] classes = Class.values();
+		builder.append("There " + (classes.length == 1 ? "is" : "are") + " " + classes.length + " classe"
+				+ (classes.length == 1 ? "" : "s") + ":" + Strings.EOL);
+		for (Class clazz : classes)
+			appendToBuilder(descs, builder, clazz);
+		System.out.println(builder.toString() + Strings.EOL);
+	}
+
+	private static void appendToBuilder(EnglishClassesDescriptions descs, StringBuilder builder,
+			Class clazz) {
+		builder.append(Strings.EOL);
+		builder.append("* _" + descs.name(clazz, false) + "_: ");
+		builder.append(descs.describe(clazz).toString());
 	}
 
 }

@@ -263,10 +263,10 @@ public class DMLevelGenerator implements LevelGenerator {
 			return 10;
 		else if (depth == 3)
 			return 12;
-		else if (depth < UndeadDesolationGridColors.START_DEPTH)
+		else if (depth < UndeadDesolationGridColors.STARTING_DEPTH)
 			/* < 5 */
 			return 16;
-		else if (Ints.inInterval(UndeadDesolationGridColors.START_DEPTH, depth, MudColors.END_DEPTH))
+		else if (Ints.inInterval(UndeadDesolationGridColors.STARTING_DEPTH, depth, MudColors.END_DEPTH))
 			/* 5 -> 9 */
 			return 20;
 		else if (Ints.inInterval(ForestColors.STARTING_DEPTH, depth, ForestColors.END_DEPTH))
@@ -531,9 +531,9 @@ public class DMLevelGenerator implements LevelGenerator {
 		case ASSASSIN_CORRIDOR:
 			if (specialRoomHistory.contains(SpecialRoomKind.ASSASSIN_CORRIDOR))
 				return false;
-			if (depth < UndeadDesolationGridColors.START_DEPTH - 2)
+			if (depth < UndeadDesolationGridColors.STARTING_DEPTH - 2)
 				return false;
-			if (UndeadDesolationGridColors.START_DEPTH <= depth)
+			if (UndeadDesolationGridColors.STARTING_DEPTH <= depth)
 				return false;
 			return stable.nextInt(8) == 0;
 		case CLOSING_ROOM_TRAP:
@@ -547,7 +547,7 @@ public class DMLevelGenerator implements LevelGenerator {
 		case VAMPIRE_CROSS:
 			if (specialRoomHistory.contains(SpecialRoomKind.VAMPIRE_CROSS))
 				return false;
-			if (depth < UndeadDesolationGridColors.START_DEPTH)
+			if (depth < UndeadDesolationGridColors.STARTING_DEPTH)
 				return false;
 			if (UndeadDesolationGridColors.END_DEPTH < depth)
 				return false;

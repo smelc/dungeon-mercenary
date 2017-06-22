@@ -12,7 +12,7 @@ import com.hgames.core.dm.grid.ILevelColors;
  */
 public class UndeadDesolationGridColors extends ILevelColors.Builder {
 
-	public static final int START_DEPTH = 5;
+	public static final int STARTING_DEPTH = 5;
 	public static final int END_DEPTH = 7;
 
 	public UndeadDesolationGridColors() {

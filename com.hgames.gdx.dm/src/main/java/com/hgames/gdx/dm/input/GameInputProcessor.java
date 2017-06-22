@@ -63,7 +63,7 @@ public class GameInputProcessor implements InputProcessor {
 	protected final IKeysInterpretation ki;
 	private final CurrentlyMoving currentlyMoving;
 
-	private static final Boolean ALLOW_COMMAND_MODE = Boolean.TRUE;
+	private static final Boolean ALLOW_COMMAND_MODE = Boolean.FALSE;
 
 	/**
 	 * @param game
