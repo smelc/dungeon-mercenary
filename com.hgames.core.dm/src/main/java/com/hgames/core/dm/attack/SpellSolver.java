@@ -382,7 +382,8 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 		assert currentHealth < fullHealth;
 		spellTarget.setHealth(
 				Math.min(currentHealth + SpellKind.getHealthAmount(spell.getEffectiveLevel()), fullHealth));
-		assert spellTarget.getHealth() <= fullHealth;
+		final int healthAfter = spellTarget.getHealth();
+		assert healthAfter <= fullHealth;
 		final IAnimation pre = visibleByPlayersFOV(attacker)
 				? new IAnimation.Tint(attacker.getLevel(), -1, attacker.toCoord(), icolor, false) : null;
 		final IAnimation post;
@@ -390,7 +391,7 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 		if (visibleByPlayersFOV(spellTarget)) {
 			addInfo(game.getMessages().theFooLooksHealthier(spellTarget, false, true), icolor);
 			animationsPerformer.enqueueStatusPanelAnimation(
-					new HealthPotionAnimation(spellTarget, currentHealth, fullHealth));
+					new HealthPotionAnimation(spellTarget, currentHealth, healthAfter));
 			post = IAnimation.Sequence.createNineCircle(spellTarget, icolor);
 			if (!spellTarget.isPlayer())
 				/* So that which monsters is being healthed is clear */

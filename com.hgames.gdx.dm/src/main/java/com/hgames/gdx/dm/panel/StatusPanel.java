@@ -141,7 +141,6 @@ public class StatusPanel extends Actor implements IStatusPanel {
 	public void addAnimation(StatusPanelAnimation animation) {
 		addAction(new SPBarAction(HEALTH_BAR_ANIM_DURATION_SECONDS, animation));
 		game.requestRendering();
-		getHealtBarAnimation(null);
 	}
 
 	public boolean isActing() {
@@ -828,10 +827,16 @@ public class StatusPanel extends Actor implements IStatusPanel {
 		// This is the limit between the left and the right part
 		final float curHealthLimit = lowHP + (diff * percent);
 		assert curHealthLimit <= highHP;
-		final float leftWidthBase = width * (((float) lowHP) / ((float) highHP));
-		final float rightWidthBase = width - leftWidthBase;
-		final float leftWidth = leftWidthBase + (rightWidthBase * percent);
-		assert leftWidth <= width;
+		final float leftWidth;
+		if (healthOrLife) {
+			final float fullHP = ae.getFullHealth();
+			leftWidth = width * (curHealthLimit / fullHP);
+		} else {
+			final float leftWidthBase = width * (((float) lowHP) / ((float) highHP));
+			final float rightWidthBase = width - leftWidthBase;
+			leftWidth = leftWidthBase + (rightWidthBase * percent);
+			assert leftWidth <= width;
+		}
 		/* Left part (growing one) */
 		final float barRectangleHeight = getBarRectangleHeight();
 		GDXUtils.drawRectangle(batch, texture, fg, x, y, leftWidth, barRectangleHeight);
@@ -937,6 +942,10 @@ public class StatusPanel extends Actor implements IStatusPanel {
 	 *         there should never be more than 1 such action.
 	 */
 	private /* @Nullable */ SPBarAction getHealtBarAnimation(IAnimate animate) {
+		if (animate == null) {
+			assert false;
+			return null;
+		}
 		final Array<Action> actions = getActions();
 		if (actions == null)
 			return null;
@@ -944,7 +953,7 @@ public class StatusPanel extends Actor implements IStatusPanel {
 			final Action action = actions.get(i);
 			if (action instanceof SPBarAction) {
 				final SPBarAction spba = (SPBarAction) action;
-				if (spba.animation.getAnimate() == animate)
+				if (animate.equals(spba.animation.getAnimate()))
 					return spba;
 			}
 		}
