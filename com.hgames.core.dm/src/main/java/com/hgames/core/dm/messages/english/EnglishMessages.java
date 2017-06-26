@@ -227,24 +227,28 @@ public class EnglishMessages extends MessagesSkeleton {
 	@Override
 	public String achievementBrief(Achievement a) {
 		switch (a) {
+		case BARFLY:
+			return "Barfly";
 		case CHUCK_NORRIS:
 			return "Chuck Norris";
+		case DRAGON_SLAYER:
+			return "Dragon Slayer";
 		case DWARF_DOOR_KNOCK:
 			return "Dwarf Door Knock";
 		case FRODO:
 			return "Frodo";
 		case GIMLI:
 			return "Gimli";
-		case ITS_A_TRAP:
-			return "It's a Trap!";
-		case PERMANENTLY_TELEPATHIC:
-			return "Permanently Telepathic";
 		case GKING_SLAYER:
 			return "Goblin King Slayer";
 		case GQUEEN_SLAYER:
 			return "Goblin Queen Slayer";
-		case DRAGON_SLAYER:
-			return "Dragon Slayer";
+		case ITS_A_TRAP:
+			return "It's a Trap!";
+		case PEASANT:
+			return "Peasant";
+		case PERMANENTLY_TELEPATHIC:
+			return "Permanently Telepathic";
 		case REACH_DEPTH_2:
 		case REACH_DEPTH_3:
 		case REACH_DEPTH_4:
@@ -259,6 +263,8 @@ public class EnglishMessages extends MessagesSkeleton {
 		case REACH_DEPTH_13:
 		case REACH_DEPTH_14:
 			return difficulty(a.getDifficulty()) + " Mercenary " + a.depth();
+		case ROOKIE:
+			return "Rookie";
 		}
 		throw Utils.newUnmatchedISE(a);
 	}
@@ -266,24 +272,28 @@ public class EnglishMessages extends MessagesSkeleton {
 	@Override
 	public String achievementDescription(Achievement a) {
 		switch (a) {
+		case BARFLY:
+			return "Drink a potion";
 		case CHUCK_NORRIS:
 			return "Kill a monster with your fists";
+		case DRAGON_SLAYER:
+			return "Kill an adult dragon";
 		case DWARF_DOOR_KNOCK:
 			return "Blow up a door with a dynamite bomb";
 		case FRODO:
 			return "Kill a spider";
-		case GIMLI:
-			return "Kill an " + presentMonsterKind(MKind.URUK_HAI);
-		case ITS_A_TRAP:
-			return "Kill a monster with a barrel's explosion";
-		case PERMANENTLY_TELEPATHIC:
-			return "Become permanently telepathic";
 		case GKING_SLAYER:
 			return "Kill a goblin king";
 		case GQUEEN_SLAYER:
 			return "Kill a goblin queen";
-		case DRAGON_SLAYER:
-			return "Kill an adult dragon";
+		case GIMLI:
+			return "Kill an " + presentMonsterKind(MKind.URUK_HAI);
+		case ITS_A_TRAP:
+			return "Kill a monster with a barrel's explosion";
+		case PEASANT:
+			return "Walk on grass";
+		case PERMANENTLY_TELEPATHIC:
+			return "Become permanently telepathic";
 		case REACH_DEPTH_2:
 		case REACH_DEPTH_3:
 		case REACH_DEPTH_4:
@@ -298,6 +308,8 @@ public class EnglishMessages extends MessagesSkeleton {
 		case REACH_DEPTH_13:
 		case REACH_DEPTH_14:
 			return "Reach the dungeon's depth " + a.depth();
+		case ROOKIE:
+			return "Kill a monster";
 		}
 		throw Utils.newUnmatchedISE(a);
 	}
@@ -849,9 +861,11 @@ public class EnglishMessages extends MessagesSkeleton {
 		result.append("Congratulations, you just unlocked the '", null);
 		final String brief = achievementBrief(a);
 		switch (a) {
+		case BARFLY:
 		case DWARF_DOOR_KNOCK:
 		case CHUCK_NORRIS:
 		case ITS_A_TRAP:
+		case PEASANT:
 		case REACH_DEPTH_2:
 		case REACH_DEPTH_3:
 		case REACH_DEPTH_4:
@@ -865,6 +879,7 @@ public class EnglishMessages extends MessagesSkeleton {
 		case REACH_DEPTH_12:
 		case REACH_DEPTH_13:
 		case REACH_DEPTH_14:
+		case ROOKIE:
 			result.append(brief, hcc.getMessagesRedish());
 			break;
 		case FRODO:
@@ -880,6 +895,9 @@ public class EnglishMessages extends MessagesSkeleton {
 		}
 		result.append("' achievement", null);
 		switch (a) {
+		case BARFLY:
+			result.append(", because you drank a potion!", null);
+			break;
 		case DWARF_DOOR_KNOCK:
 			result.append(", because you blew up a locked door!", null);
 			break;
@@ -904,6 +922,9 @@ public class EnglishMessages extends MessagesSkeleton {
 		case ITS_A_TRAP:
 			result.append(", because you killed a monster with a barrel's explosion!", null);
 			break;
+		case PEASANT:
+			result.append(", because you walked on grass!", null);
+			break;
 		case PERMANENTLY_TELEPATHIC:
 			result.append(", because you became permanently telepathic!", null);
 			break;
@@ -920,6 +941,9 @@ public class EnglishMessages extends MessagesSkeleton {
 		case REACH_DEPTH_12:
 		case REACH_DEPTH_13:
 		case REACH_DEPTH_14:
+			break;
+		case ROOKIE:
+			result.append(", because you killed a monster!", null);
 			break;
 		}
 		result.append(".", null);

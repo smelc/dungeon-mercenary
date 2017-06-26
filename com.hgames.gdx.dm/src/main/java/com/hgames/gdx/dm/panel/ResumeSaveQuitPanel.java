@@ -104,15 +104,10 @@ public class ResumeSaveQuitPanel extends ConcreteHTextMenu {
 			 */
 
 			final AchievementsAndHighScoresCenter center = game.getAchievementsCenter();
-			switch (center.getHighScoresSupport()) {
-			case LOCAL:
-			case LOCAL_AND_GLOBAL:
+			if (center.getHighScoresSupport()) {
 				final HighScore hs = game.getHighScore(new IWinOrLose.Lost(null, game.extras.getScore()),
 						game.getGlobal().messages.fledTheDungeon() + ".");
 				center.recordHighScore(null, hs);
-				break;
-			case NONE:
-				break;
 			}
 
 			/* Quit without saving */

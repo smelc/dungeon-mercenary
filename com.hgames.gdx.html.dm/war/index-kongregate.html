@@ -1,0 +1,51 @@
+<!doctype html>
+<html>
+       <head>
+              <title>Dungeon Mercenary</title>
+              <meta http-equiv="content-type" content="text/html; charset=UTF-8">
+              <link href="styles.css" rel="stylesheet" type="text/css">
+              <link rel="shortcut icon" type="image/png" href="assets/at-icon-48x48.png"/>
+              <script src="soundmanager2-setup.js"></script>
+  	      <script src="soundmanager2-jsmin.js"></script>
+              <script src="https://cdn1.kongregate.com/javascripts/kongregate_api.js"></script>
+       </head>
+
+       <body onkeydown="preventUseOfDefaultKeys(event);">
+              <div align="center" id="embed-html"></div>
+              <script type="text/javascript" src="html/html.nocache.js"></script>
+       </body>
+
+       <!-- 8 is Backspace, 9 is Tab, Enter is 13, Shift, Ctrl, and Alt are 16 17 18 -->
+       <!-- 27 is Esc, 32 is space, left arrow is 37, up arrow is 38, right arrow is 39, down arrow is 40, page up is 33, page down is 34 -->
+       <!-- F1 -> F12 are 112->123 -->
+       <script>
+              function handleMouseDown(evt) {
+		window.setFocus();
+                evt.preventDefault();
+                evt.stopPropagation();
+                evt.target.style.cursor = 'default';
+              }
+
+              function handleMouseUp(evt) {
+                evt.preventDefault();
+                evt.stopPropagation();
+                evt.target.style.cursor = '';
+              }
+
+              function preventUseOfDefaultKeys(event) {
+                if (event.keyCode == 8 || event.keyCode == 9 || event.keyCode == 13 || event.keyCode == 16 || event.keyCode == 17 || event.keyCode == 18 || event.keyCode == 27 || event.keyCode == 32 || (37 <= event.keyCode &&  event.keyCode <= 40) || event.keyCode == 33 || event.keyCode == 34 ||
+		    (96 <= event.keyCode && event.keyCode <= 105) || (112 <= event.keyCode && event.keyCode <= 123)) {
+                  event.preventDefault();
+                }
+              }
+
+              document.getElementById('embed-html').addEventListener('mousedown', handleMouseDown, false);
+              document.getElementById('embed-html').addEventListener('mouseup', handleMouseUp, false);
+	      document.getElementById('embed-html').focus();
+       </script>
+       <script>
+         kongregateAPI.loadAPI(function(){
+            window.kongregate = kongregateAPI.getAPI();
+         });
+       </script>
+</html>

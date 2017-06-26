@@ -12,23 +12,25 @@ do
 	then
 		echo "Recognizing argument: "$arg
 		declare -r CHECKLINKS="defined"
-	elif [[ $arg == '--no-jar' ]]
+	elif [[ $arg == 'desktop' ]]
 	then
 		echo "Recognizing argument: "$arg
-		declare -r NO_JAR="defined"
+		declare -r DESKTOP="true"
+	elif [[ $arg == 'html5' ]]
+	then
+		echo "Recognizing argument: "$arg
+		declare -r HTML5="true"
 	else
 		echo "Unrecognized argument: $arg"
 	fi
 done
 
-if [[ -e "$HTML_DIR/$DEST_DIR" ]]; then run rm "$HTML_DIR/$DEST_DIR" -Rf; fi
-
-run cd com.hgames.gdx.html.dm
-run ./pack.sh || { echo "Compilation to Gwt failed ($?). Exiting."; exit 1; }
-run cd -
-
-run cp com.hgames.gdx.html.dm/pack -R $HTML_DIR
-run mv $HTML_DIR/pack $HTML_DIR/$DEST_DIR
+if [[ "$HTML5" == "true" ]]
+then 
+	run ./build-html5.sh
+else
+	echo "Not building the HTML5 versions, because 'html5' wasn't given"
+fi
 
 declare -r TRANSLATION_SRC="hgames-translate"
 if [[ -e $TRANSLATION_SRC ]]; then run rm $TRANSLATION_SRC -rf; fi
@@ -38,12 +40,12 @@ run cp com.hgames.core.dm/src/main/java/com/hgames/core/dm/messages/ -R $TRANSLA
 run tar -czf www/$TRANSLATION_SRC.tgz $TRANSLATION_SRC
 run rm -R $TRANSLATION_SRC
 
-if [[ -z "$NO_JAR" ]]
+if [[ "$DESKTOP" == "true" ]]
 then
 	echo "./build-desktop.sh"
 	./build-desktop.sh || { echo "./build-desktop.sh failed. Exiting."; exit 1; }
 else
-	echo "Not building the desktop versions, because --no-jar was given"
+	echo "Not building the desktop versions, because 'desktop' wasn't given"
 fi
 
 run ./build-www-no-game.sh
@@ -61,7 +63,7 @@ then
 	run linkchecker -a www/index.html
 fi
 
-if [[ ! -z "$NO_JAR" ]]
+if [[ "$DESKTOP" == "true" ]]
 then
 	echo "Don't forget to test the standalone jar with: java -jar www/dm-$VERSION.jar"
 fi

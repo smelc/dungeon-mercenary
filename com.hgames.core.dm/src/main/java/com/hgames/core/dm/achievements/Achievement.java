@@ -4,8 +4,6 @@ import java.util.ArrayList;
 import java.util.EnumSet;
 import java.util.List;
 
-import com.hgames.core.dm.Global;
-import com.hgames.core.dm.Tags;
 import com.hgames.core.dm.Utils;
 import com.hgames.core.dm.monster.MKind;
 
@@ -13,12 +11,19 @@ import com.hgames.core.dm.monster.MKind;
  * @author smelC
  */
 public enum Achievement {
+	/** Drink a potion */
+	BARFLY,
 	/** The achievement to kill a monster with fists */
 	CHUCK_NORRIS,
 	/** Kill a spider */
 	FRODO,
 	/** Kill a uruk hai */
-	GIMLI, PERMANENTLY_TELEPATHIC,
+	GIMLI, 
+	/** Walk on grass */
+	PEASANT,
+	PERMANENTLY_TELEPATHIC,
+	/** Kill a monster */
+	ROOKIE,
 	/** Blast a door with a bomb */
 	DWARF_DOOR_KNOCK,
 	/** Kill a monster by blowing up a dynamite barrel */
@@ -65,17 +70,20 @@ public enum Achievement {
 
 	public AchievementDifficulty getDifficulty() {
 		switch (this) {
+		case BARFLY:
 		case DWARF_DOOR_KNOCK:
 		case CHUCK_NORRIS:
 		case PERMANENTLY_TELEPATHIC:
 		case ITS_A_TRAP:
 		case GKING_SLAYER:
 		case GQUEEN_SLAYER:
+		case PEASANT:
 		case REACH_DEPTH_2:
 		case REACH_DEPTH_3:
 		case REACH_DEPTH_4:
 		case REACH_DEPTH_5:
 		case REACH_DEPTH_6:
+		case ROOKIE:
 			return AchievementDifficulty.BRONZE;
 		case FRODO:
 		case GIMLI:
@@ -95,23 +103,24 @@ public enum Achievement {
 		throw Utils.newUnmatchedISE(this);
 	}
 
-	public String getPropertyKey() {
-		return this.name();
-	}
-
+	/**
+	 * @return The depth to which this achievement corresponds, or something
+	 *         negative if not a depth-related achievement.
+	 */
 	public int depth() {
 		switch (this) {
+		case BARFLY:
 		case CHUCK_NORRIS:
 		case FRODO:
 		case GIMLI:
+		case PEASANT:
 		case PERMANENTLY_TELEPATHIC:
+		case ROOKIE:
 		case ITS_A_TRAP:
 		case DWARF_DOOR_KNOCK:
 		case GKING_SLAYER:
 		case GQUEEN_SLAYER:
 		case DRAGON_SLAYER:
-			Global.log(Tags.ACHIEVEMENTS, "Unexpected state in " + getClass().getSimpleName() + "::depth()",
-					true);
 			return -1;
 		case REACH_DEPTH_2:
 			return 2;
@@ -153,12 +162,14 @@ public enum Achievement {
 		case CHUCK_NORRIS:
 		case DWARF_DOOR_KNOCK:
 			return true;
+		case BARFLY:
 		case FRODO:
 		case GIMLI:
 		case ITS_A_TRAP:
 		case GKING_SLAYER:
 		case GQUEEN_SLAYER:
 		case DRAGON_SLAYER:
+		case PEASANT:
 		case PERMANENTLY_TELEPATHIC:
 		case REACH_DEPTH_2:
 		case REACH_DEPTH_3:
@@ -173,6 +184,7 @@ public enum Achievement {
 		case REACH_DEPTH_12:
 		case REACH_DEPTH_13:
 		case REACH_DEPTH_14:
+		case ROOKIE:
 			return false;
 		}
 		throw Utils.newUnmatchedISE(this);

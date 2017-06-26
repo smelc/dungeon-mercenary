@@ -50,22 +50,7 @@ public class StartupScreen extends AbstractMenuScreen {
 		final AchievementsAndHighScoresCenter ahsCenter = si.ipd.getAchievementsAndHighScoresCenter();
 
 		this.showAchievements = ahsCenter.supportsGetAchievedAchievements();
-
-		Boolean showHS = null;
-
-		switch (ahsCenter.getHighScoresSupport()) {
-		case LOCAL:
-		case LOCAL_AND_GLOBAL:
-			showHS = true;
-			break;
-		case NONE:
-			showHS = false;
-			break;
-		}
-
-		assert showHS != null;
-
-		this.showHighScores = showHS;
+		this.showHighScores = ahsCenter.getHighScoresSupport();
 
 		// To have log in HTML
 		// Gdx.app.setLogLevel(com.badlogic.gdx.Application.LOG_INFO);

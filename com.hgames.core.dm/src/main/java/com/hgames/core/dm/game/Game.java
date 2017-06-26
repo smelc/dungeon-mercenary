@@ -623,9 +623,11 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 			/* Killing a monster contributes a point */
 			extras.incrementScore(1);
 
+			final AchievementsAndHighScoresCenter acenter = getAchievementsCenter();
+			acenter.recordAchievement(Achievement.ROOKIE);
 			final Achievement achievement = Achievement.ofKill(killedKind);
 			if (achievement != null)
-				getAchievementsCenter().recordAchievement(achievement);
+				acenter.recordAchievement(achievement);
 		}
 	}
 

@@ -46,7 +46,7 @@ public class DesktopAchievementsAndHighScoresCenter implements AchievementsAndHi
 		final EnumSet<Achievement> result = EnumSet.noneOf(Achievement.class);
 		final HProperties achievements = iph.getAchievements();
 		for (Achievement a : Achievement.values()) {
-			final String key = a.getPropertyKey();
+			final String key = getPropertyKey(a);
 			final String val = achievements.getProperty(key);
 			if (val == null)
 				continue;
@@ -57,8 +57,8 @@ public class DesktopAchievementsAndHighScoresCenter implements AchievementsAndHi
 	}
 
 	@Override
-	public HighScoreSupport getHighScoresSupport() {
-		return HighScoreSupport.LOCAL;
+	public boolean getHighScoresSupport() {
+		return true;
 	}
 
 	@Override
@@ -84,7 +84,7 @@ public class DesktopAchievementsAndHighScoresCenter implements AchievementsAndHi
 		final HProperties props = iph.getAchievements();
 		if (props == null)
 			return null;
-		final String key = a.getPropertyKey();
+		final String key = getPropertyKey(a);
 		if (props.containsKey(key)) {
 			final String value = props.getProperty(key);
 			final String TRUE = String.valueOf(true);
@@ -100,6 +100,10 @@ public class DesktopAchievementsAndHighScoresCenter implements AchievementsAndHi
 			props.setProperty(key, String.valueOf(true));
 			return props;
 		}
+	}
+
+	private static String getPropertyKey(Achievement a) {
+		return a.name();
 	}
 
 }

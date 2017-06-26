@@ -19,6 +19,7 @@ import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.utils.GdxRuntimeException;
 import com.hgames.core.dm.Global;
 import com.hgames.core.dm.Tags;
+import com.hgames.core.dm.achievements.IKongregateAPI;
 import com.hgames.core.dm.highscores.HighScore;
 import com.hgames.core.dm.highscores.HighScores;
 import com.hgames.core.dm.persistent.HProperties;
@@ -198,6 +199,11 @@ public class AndroidOrDesktopPlatformDependent extends PlatformDependent {
 	@Override
 	protected HProperties getEmptyProperties() {
 		return new AndroidOrDesktopProperties();
+	}
+
+	@Override
+	protected final IKongregateAPI getKongregateAPI() {
+		return null;
 	}
 
 	@Override

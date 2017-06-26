@@ -135,7 +135,7 @@ public class EnglishHelp extends HelpSkeleton implements IHelp {
 		result.addColoredText("Enter", KEY_COLOR);
 		result.addText(
 				" opens a description of the element under the cursor (works for all items and some walls).");
-		result.addText("You can also ");
+		result.addText(" You can also ");
 		result.addColoredText("hover", colorIt.next());
 		result.addText(" over elements ");
 		result.addColoredText("with the mouse", colorIt.next());

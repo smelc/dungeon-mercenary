@@ -201,15 +201,18 @@ public class PotionSolver<U> extends ThrowableItemSolver<U, Potion> {
 		throw Utils.newUnmatchedISE(pak);
 	}
 
-	protected void drink() {
+	private void drink() {
 		if (Global.DEBUG)
 			Global.infoLog(Tags.GAME, "Solving drink of " + item + " on " + ae);
 		final PotionKind pk = item.getPotionKind();
 		final IMessages messages = game.getGlobal().messages;
 		if (solveSpill)
 			game.getMessageService().write(messages.thePotionSpillsOnTheFoo(ae, pk));
-		else
+		else {
+			if (ae.isPlayer())
+				game.getAchievementsCenter().recordAchievement(Achievement.BARFLY);
 			ae.getInventory().removeOne(pk);
+		}
 		switch (pk) {
 		case HEALTH:
 			final int currentHealth = ae.getHealth();

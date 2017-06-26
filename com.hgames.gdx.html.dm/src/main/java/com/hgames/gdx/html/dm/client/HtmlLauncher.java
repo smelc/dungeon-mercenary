@@ -19,6 +19,7 @@ import com.google.gwt.user.client.ui.HasVerticalAlignment;
 import com.google.gwt.user.client.ui.VerticalPanel;
 import com.hgames.core.dm.Global;
 import com.hgames.core.dm.Tags;
+import com.hgames.core.dm.achievements.IKongregateAPI;
 import com.hgames.core.dm.highscores.HighScore;
 import com.hgames.core.dm.highscores.HighScores;
 import com.hgames.core.dm.persistent.HProperties;
@@ -27,6 +28,7 @@ import com.hgames.gdx.dm.GdxApplicationAdapter;
 import com.hgames.gdx.dm.PlatformDependent;
 import com.hgames.gdx.gamejolt.GdxGameJolt;
 import com.hgames.gdx.gamejolt.GwtGdxGameJolt;
+import com.hgames.gdx.html.dm.KongregateAPI;
 
 import squidpony.squidmath.RNG;
 
@@ -212,6 +214,13 @@ public class HtmlLauncher extends GwtApplication {
 			Global.log(Tags.STORAGE, "Not writing properties file in HTML backend", false);
 		}
 
+		@Override
+		protected IKongregateAPI getKongregateAPI() {
+			final String hostname = com.google.gwt.user.client.Window.Location.getHostName();
+			if (hostname == null || !hostname.contains("kongregate"))
+				return null;
+			return new KongregateAPI();
+		}
 	}
 
 	private static class HtmlProperties implements HProperties {

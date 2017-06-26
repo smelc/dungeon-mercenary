@@ -16,7 +16,7 @@ if [[ -e "$DEST" ]]; then run rm -Rf $DEST; fi
 run rm gwt-unitCache build -Rf
 
 run cd ../gradle.dm
-run gradle compileGwt || { echo "Compiling to Gwt failed ($?). Exiting."; exit 1; }
+run time gradle compileGwt || { echo "Compiling to Gwt failed ($?). Exiting."; exit 1; }
 run cd -
 
 run mkdir $DEST

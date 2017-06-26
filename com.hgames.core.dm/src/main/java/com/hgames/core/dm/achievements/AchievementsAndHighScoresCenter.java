@@ -7,6 +7,10 @@ import com.hgames.core.dm.highscores.HighScore;
 import com.hgames.core.dm.highscores.HighScores;
 
 /**
+ * Implementors of this class should honor
+ * {@link #setHandler(AchievementsRecordingHandler)} and call the handler
+ * accordingly in {@link #recordAchievement(Achievement)}.
+ * 
  * @author smelC
  * 
  * @see AchievementsRecordingHandler
@@ -34,11 +38,11 @@ public interface AchievementsAndHighScoresCenter {
 	public Future<EnumSet<Achievement>> getAchievedAchievements();
 
 	/**
-	 * @return Something not {@link HighScoreSupport#NONE} if
-	 *         {@link #getHighScores(String)} can return something non-null
-	 *         inside the future.
+	 * @return true if {@link #getHighScores(String)} can return something
+	 *         non-null inside the future.
 	 */
-	public HighScoreSupport getHighScoresSupport();
+	// FIXME CH Rename me
+	public boolean getHighScoresSupport();
 
 	/**
 	 * @param id

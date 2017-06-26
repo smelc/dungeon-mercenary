@@ -122,8 +122,8 @@ public class GameJoltAchievementsAndHighScoresCenter implements AchievementsAndH
 	}
 
 	@Override
-	public HighScoreSupport getHighScoresSupport() {
-		return HighScoreSupport.LOCAL_AND_GLOBAL;
+	public boolean getHighScoresSupport() {
+		return true;
 	}
 
 	@Override
@@ -167,8 +167,12 @@ public class GameJoltAchievementsAndHighScoresCenter implements AchievementsAndH
 		logSending(asr);
 	}
 
+	/**
+	 * @param a
+	 * @return null if this achievement is not supported on gamejolt.
+	 */
 	/* If you change this method, change 'trophyIDToAchievement' too */
-	private String achievementToTrophyID(Achievement a) {
+	private /* @Nullable */ String achievementToTrophyID(Achievement a) {
 		/* Put me in the same order as the other method */
 		switch (a) {
 		case REACH_DEPTH_2:
@@ -197,6 +201,8 @@ public class GameJoltAchievementsAndHighScoresCenter implements AchievementsAndH
 			return "70110";
 		case REACH_DEPTH_14:
 			return "70111";
+		case BARFLY:
+			return "79141";
 		case CHUCK_NORRIS:
 			return "60592";
 		case DWARF_DOOR_KNOCK:
@@ -213,8 +219,12 @@ public class GameJoltAchievementsAndHighScoresCenter implements AchievementsAndH
 			return "69284";
 		case DRAGON_SLAYER:
 			return "70107";
+		case PEASANT:
+			return "79142";
 		case PERMANENTLY_TELEPATHIC:
 			return "61204";
+		case ROOKIE:
+			return "79143";
 		}
 		Global.log(Tags.ACHIEVEMENTS, "Achievement has no GameJolt identifier: " + a, true);
 		return null;
@@ -223,7 +233,9 @@ public class GameJoltAchievementsAndHighScoresCenter implements AchievementsAndH
 	/* If you change this method, change 'achievementToTrophyID' too */
 	private Achievement trophyIDToAchievement(String s) {
 		/* Put me in the same order as the other method */
-		if (s.equals("60592"))
+		if ("79141".equals(s))
+			return Achievement.BARFLY;
+		else if (s.equals("60592"))
 			return Achievement.CHUCK_NORRIS;
 		else if (s.equals("60619"))
 			return Achievement.DWARF_DOOR_KNOCK;
@@ -231,6 +243,8 @@ public class GameJoltAchievementsAndHighScoresCenter implements AchievementsAndH
 			return Achievement.FRODO;
 		else if (s.equals("61203"))
 			return Achievement.GIMLI;
+		else if (s.equals("79142"))
+			return Achievement.PEASANT;
 		else if (s.equals("61204"))
 			return Achievement.PERMANENTLY_TELEPATHIC;
 		else if (s.equals("60593"))
@@ -267,6 +281,8 @@ public class GameJoltAchievementsAndHighScoresCenter implements AchievementsAndH
 			return Achievement.GQUEEN_SLAYER;
 		else if (s.equals("70107"))
 			return Achievement.DRAGON_SLAYER;
+		else if ("79142".equals(s))
+			return Achievement.ROOKIE;
 		Global.log(Tags.ACHIEVEMENTS, "GameJolt identifier isn't mapped to an achievement: " + s, true);
 		return null;
 	}

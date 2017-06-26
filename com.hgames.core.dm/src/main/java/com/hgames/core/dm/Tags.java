@@ -31,6 +31,8 @@ public class Tags {
 
 	public static final String INVENTORY = "inventory";
 
+	public static final String KONGREGATE = "kongregate";
+
 	public static final String LIFE_CYCLE = "lifecycle";
 
 	public static final String MEMORY = "memory";

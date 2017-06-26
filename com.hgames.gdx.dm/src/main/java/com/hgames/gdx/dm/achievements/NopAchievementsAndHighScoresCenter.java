@@ -12,7 +12,7 @@ import com.hgames.core.dm.highscores.HighScores;
 /**
  * @author smelC
  */
-// TODO Add things in runtime ?
+// FIXME Add things in runtime ?
 public class NopAchievementsAndHighScoresCenter implements AchievementsAndHighScoresCenter {
 
 	@Override
@@ -31,8 +31,8 @@ public class NopAchievementsAndHighScoresCenter implements AchievementsAndHighSc
 	}
 
 	@Override
-	public HighScoreSupport getHighScoresSupport() {
-		return HighScoreSupport.NONE;
+	public boolean getHighScoresSupport() {
+		return false;
 	}
 
 	@Override

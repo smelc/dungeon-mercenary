@@ -7,6 +7,7 @@ import com.hgames.core.dm.Colors;
 import com.hgames.core.dm.Global;
 import com.hgames.core.dm.Tags;
 import com.hgames.core.dm.Utils;
+import com.hgames.core.dm.achievements.Achievement;
 import com.hgames.core.dm.game.Game;
 import com.hgames.core.dm.game.IGame;
 import com.hgames.core.dm.grid.IGridConfiguration.RawMapSymbol;
@@ -156,6 +157,8 @@ public final class StepEffect implements Serializable, IEventHandler {
 			if (lop != null) {
 				if (lop.kind == FloorTerrain.Kind.GRASS || lop.kind == FloorTerrain.Kind.HIGH_GRASS) {
 					/* Handle walking on grass */
+					if (player)
+						game.getAchievementsCenter().recordAchievement(Achievement.PEASANT);
 					final FloorTerrain[] all = lop.kind == FloorTerrain.Kind.GRASS ? FloorTerrain.GRASSES
 							: FloorTerrain.HIGH_GRASSES;
 					if (lop.i < all.length - 1)
@@ -296,6 +299,10 @@ public final class StepEffect implements Serializable, IEventHandler {
 	@Override
 	public void kill(Game<?> game, IAnimate killed) {
 		/* Nothing to do */
+		/*
+		 * If you're tempted to do something here, look at Game::solveKill
+		 * before
+		 */
 	}
 
 	@Override
