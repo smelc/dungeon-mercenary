@@ -277,7 +277,6 @@ public interface IRunic extends Item {
 		 * @return The probability that {@code rk} triggers
 		 */
 		public static int probability(RunicKind rk, int level) {
-			// FIXME CH AUgment proba of lightning ?
 			int base = arithmeticProbability(level);
 			switch (rk) {
 			case DRAGON_SLAYING:

@@ -1,10 +1,7 @@
 package com.hgames.core.dm.grid;
 
 import java.util.Collection;
-import java.util.Collections;
-import java.util.HashSet;
 import java.util.LinkedList;
-import java.util.Set;
 
 import com.hgames.core.dm.Global;
 import com.hgames.core.dm.Tags;
@@ -72,10 +69,6 @@ public final class Grid extends SkeletalGrid {
 	 */
 	protected transient double[][] lightResistanceMap;
 
-	/** Computed in {@link #init(HColorCenter, RNG)}. */
-	// FIXME CH Delete me
-	protected transient Set<Coord> doors;
-
 	public final IGridConfiguration config;
 
 	/**
@@ -131,8 +124,6 @@ public final class Grid extends SkeletalGrid {
 		this.lightResistanceMap = new double[width][height];
 		this.aStarSearchMap = new double[width][height];
 
-		this.doors = new HashSet<>(8);
-
 		for (int x = 0; x < width; x++) {
 			for (int y = 0; y < height; y++) {
 				final IMapCell mc = map[x][y];
@@ -145,8 +136,6 @@ public final class Grid extends SkeletalGrid {
 					break;
 				case FLOOR:
 					final IMapCell.Floor floor = (IMapCell.Floor) mc;
-					if (floor.hasAttribute(FloorAttribute.DOOR))
-						doors.add(Coord.get(x, y));
 					binaryResistanceMap[x][y] = initBinaryResistance(floor);
 					break;
 				}
@@ -217,13 +206,6 @@ public final class Grid extends SkeletalGrid {
 			throw Utils.newUnmatchedMapCellKind(mc);
 		}
 		return null;
-	}
-
-	/**
-	 * @return An immutable view of the doors in this grid.
-	 */
-	public Set<Coord> getDoors() {
-		return Collections.unmodifiableSet(doors);
 	}
 
 	/**
@@ -403,11 +385,10 @@ public final class Grid extends SkeletalGrid {
 					now_.removeDoor();
 					/* To recompute stuff */
 					update(x, y);
-					if (doors != null)
-						doors.remove(Coord.get(x, y));
 					return true;
 				} else {
-					Global.errLog(Tags.GAME, "Supposed to destroy a door but cell has none.");
+					Global.infoLog(Tags.GAME, "Supposed to destroy a door at " + x + "," + y
+							+ ", but cell has none (concurrency issue ?).");
 					return false;
 				}
 			case CHASM:

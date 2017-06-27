@@ -62,6 +62,7 @@ import com.hgames.core.dm.move.IMoveResolution;
 import com.hgames.core.dm.move.MoveOption;
 import com.hgames.core.dm.pool.HPool;
 import com.hgames.core.dm.team.Team;
+import com.hgames.lib.Pair;
 import com.hgames.lib.collection.Union;
 import com.hgames.lib.collection.Unions;
 import com.hgames.lib.collection.list.Lists;
@@ -260,8 +261,10 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 		assert levelInput.layers.getNumberOfHorizontalVisibleCells() <= width;
 		assert levelInput.layers.getNumberOfVerticalVisibleCells() <= height;
 
-		this.grid = createNewMonsterLessGrid(instructions, levelInput.global.pool, stable, detail, config,
-				gmap, lg.getTorchDistribution(depth));
+		final Pair<Grid, List<Coord>> pair = createNewMonsterLessGrid(instructions, levelInput.global.pool,
+				stable, detail, config, gmap, lg.getTorchDistribution(depth));
+		this.grid = pair.getFst();
+		final List<Coord> doors = pair.getSnd();
 
 		this.stepEffects = new ArrayList<IEventHandler>();
 
@@ -325,7 +328,7 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 				forbiddenZonesForItems == null ? Collections.<Zone> emptyList() : forbiddenZonesForItems,
 				false);
 
-		closeDoors(stable, detail, lg, gmap.pathBetweenStairs, placedItems);
+		closeDoors(stable, detail, lg, gmap.pathBetweenStairs, doors, placedItems);
 
 		placement.placeGravas();
 		placement.placeBookshelfs();
@@ -964,7 +967,8 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 	 * @param novelTerrain
 	 *            The terrain to put.
 	 */
-	public void destroy(RNG detail, DestroyKind what, int x, int y, /* @Nullable */ FloorTerrain novelTerrain) {
+	public void destroy(RNG detail, DestroyKind what, int x, int y,
+			/* @Nullable */ FloorTerrain novelTerrain) {
 		/* Must be retrieved before the call to 'grid.destroy' */
 		final IMapCell before = getMapCellAt(x, y);
 		if (before == null) {
@@ -1650,14 +1654,17 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 	 *            A rng that doesn't matter for stability, seed-wise.
 	 * @param config
 	 * @param gmap
-	 * @return A {@link Grid} corresponding to {@link #rawMap}.
+	 * @return A {@link Grid} corresponding to {@link #rawMap} and the doors of
+	 *         {@code rawMap}.
 	 */
-	protected Grid createNewMonsterLessGrid(ILevelBuildingInstructions instructions, HPool pool, RNG rng,
-			RNG detail, IGridConfiguration config, RawMap gmap, double torchDistribution) {
+	protected Pair<Grid, List<Coord>> createNewMonsterLessGrid(ILevelBuildingInstructions instructions,
+			HPool pool, RNG rng, RNG detail, IGridConfiguration config, RawMap gmap,
+			double torchDistribution) {
 		assert width == rawMap.length;
 		assert height == (width == 0 ? 0 : rawMap[0].length);
 
 		final IMapCell[][] result = new IMapCell[width][height];
+		final List<Coord> doors = new ArrayList<Coord>();
 		final int szwc = colorCenter.getLevelColors().getWalls(Layer.FG).size();
 
 		final boolean genProcTorches = instructions.getTorches() == null;
@@ -1684,6 +1691,7 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 					continue;
 				case DOOR:
 					result[x][y] = new IMapCell.Floor(new IDoor.Impl(null));
+					doors.add(Coord.get(x, y));
 					continue;
 				case FLOOR:
 					result[x][y] = new IMapCell.Floor();
@@ -1791,7 +1799,7 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 		}
 
 		final Grid res = new Grid(colorCenter, detail, result, config, torchesRadius);
-		return res;
+		return Pair.of(res, doors);
 	}
 
 	private void placeCorpses(LevelGenerator lg, RNG stable) {
@@ -1840,13 +1848,13 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 	}
 
 	private void closeDoors(RNG stable, RNG detail, LevelGenerator lg, Set<Coord> pathBetweenStairs,
-			List<Item> placedItems) {
+			List<Coord> doors_, List<Item> placedItems) {
 		int nb = lg.getNumberOfClosedDoors(depth);
 		if (nb <= 0)
 			/* Nothing to do */
 			return;
 
-		final List<Coord> doors = stable.shuffle(new ArrayList<>(grid.getDoors()));
+		final List<Coord> doors = stable.shuffle(doors_, new ArrayList<Coord>(doors_.size()));
 		if (doors.isEmpty())
 			/* Nothing to do */
 			return;
@@ -1892,7 +1900,8 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 				/* Do not keep track of the key for now */
 				stack.setDoorStatus(new IDoor.Impl(new IKey.Impl()));
 				backgroundColors[door.x][door.y] = detail.getRandomElement(closedDoorsBG);
-				Global.logIfDebug(SquidTags.GENERATION, "Closed a door at " + door.x + "," + door.y, false);
+				if (Global.DEBUG)
+					Global.infoLog(SquidTags.GENERATION, "Closed a door at " + door.x + "," + door.y);
 			} else {
 				Global.errLog(SquidTags.GENERATION, "Expected to find a door at " + door.x + "," + door.y);
 			}

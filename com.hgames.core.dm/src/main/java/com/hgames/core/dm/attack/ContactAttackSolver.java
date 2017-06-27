@@ -776,7 +776,6 @@ public class ContactAttackSolver<T> extends BinaryAttackSolverSkeleton<T> {
 			}
 		};
 
-		// FIXME CH Call fsolve instead
 		fsolver.solve();
 		fsolver.pourInto(this);
 	}
