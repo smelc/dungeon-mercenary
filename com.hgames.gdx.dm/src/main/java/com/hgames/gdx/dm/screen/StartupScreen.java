@@ -3,6 +3,7 @@ package com.hgames.gdx.dm.screen;
 import java.util.ArrayList;
 import java.util.List;
 
+import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.Color;
 import com.hgames.core.dm.Global;
 import com.hgames.core.dm.achievements.AchievementsAndHighScoresCenter;
@@ -53,7 +54,7 @@ public class StartupScreen extends AbstractMenuScreen {
 		this.showHighScores = ahsCenter.getHighScoresSupport();
 
 		// To have log in HTML
-		// Gdx.app.setLogLevel(com.badlogic.gdx.Application.LOG_INFO);
+		Gdx.app.setLogLevel(com.badlogic.gdx.Application.LOG_INFO);
 	}
 
 	@Override

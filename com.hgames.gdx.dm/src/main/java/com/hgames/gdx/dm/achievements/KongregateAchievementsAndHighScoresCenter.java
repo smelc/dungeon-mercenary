@@ -3,6 +3,8 @@ package com.hgames.gdx.dm.achievements;
 import java.util.EnumSet;
 
 import com.hgames.core.dm.Future;
+import com.hgames.core.dm.Global;
+import com.hgames.core.dm.Tags;
 import com.hgames.core.dm.Utils;
 import com.hgames.core.dm.achievements.Achievement;
 import com.hgames.core.dm.achievements.AchievementsAndHighScoresCenter;
@@ -23,6 +25,7 @@ public class KongregateAchievementsAndHighScoresCenter implements AchievementsAn
 	public KongregateAchievementsAndHighScoresCenter(IKongregateAPI kapi) {
 		this.kapi = kapi;
 		this.sent = EnumSet.noneOf(Achievement.class);
+		Global.infoLog(Tags.KONGREGATE, "Creating Kongregate Achievements and HighScores center");
 	}
 
 	@Override
@@ -43,6 +46,7 @@ public class KongregateAchievementsAndHighScoresCenter implements AchievementsAn
 		assert stat != null;
 		final boolean done = kapi.submitStat(stat, val);
 		if (handler != null && done) {
+			Global.infoLog(Tags.KONGREGATE, "Submitting " + a);
 			handler.recorded(a);
 			sent.add(a);
 		}

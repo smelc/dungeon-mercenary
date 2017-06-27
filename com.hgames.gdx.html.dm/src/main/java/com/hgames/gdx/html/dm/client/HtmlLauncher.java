@@ -40,8 +40,8 @@ import squidpony.squidmath.RNG;
  */
 public class HtmlLauncher extends GwtApplication {
 
-	static final int WIDTH = 1024;
-	static final int HEIGHT = 450;
+	static final int WIDTH = 1280;
+	static final int HEIGHT = 1024;
 
 	static HtmlLauncher INSTANCE;
 

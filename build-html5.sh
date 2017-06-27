@@ -15,5 +15,16 @@ declare -r KBUILD="kongregate-build"
 if [[ -e "$KBUILD" ]]; then run rm -Rf "$KBUILD"; fi
 
 run cp -R $HTML_DIR/$DEST_DIR $KBUILD
+run rm $KBUILD/index.html
+
+run cd $KBUILD
+declare -r KONGREGATE_ZIP="dm-kongregate.zip"
+run zip -r "$KONGREGATE_ZIP" *
+run cd -
+
+run mv "$KBUILD/$KONGREGATE_ZIP" .
+run rm -Rf $KBUILD
+run mkdir $KBUILD
+run mv "$KONGREGATE_ZIP" $KBUILD/.
 run cp com.hgames.gdx.html.dm/war/index-kongregate.html $KBUILD/index.html
 echo "Kongregate version generated in directory $KBUILD"
