@@ -40,8 +40,9 @@ import squidpony.squidmath.RNG;
  */
 public class HtmlLauncher extends GwtApplication {
 
-	static final int WIDTH = 1280;
-	static final int HEIGHT = 1024;
+	// https://www.reddit.com/r/incremental_games/comments/42p9g7/recommended_ideal_canvas_size_for_kongregate/
+	static final int WIDTH = 1050;
+	static final int HEIGHT = 700;
 
 	static HtmlLauncher INSTANCE;
 
