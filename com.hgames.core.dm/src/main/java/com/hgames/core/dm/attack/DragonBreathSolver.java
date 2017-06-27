@@ -5,7 +5,6 @@ import com.hgames.core.dm.attack.LightningSolver.LightningTrigger;
 import com.hgames.core.dm.game.Game;
 import com.hgames.core.dm.gridelement.IAnimate;
 import com.hgames.core.dm.item.spell.Spell;
-import com.hgames.core.dm.level.Level;
 import com.hgames.core.dm.monster.DragonColor;
 import com.hgames.lib.color.Colors;
 import com.hgames.lib.color.IColor;
@@ -19,9 +18,9 @@ public final class DragonBreathSolver<T> extends BinaryAttackSolverSkeleton<T> {
 	protected final Spell spell;
 	protected final /* @Nullable */ DragonColor color;
 
-	public DragonBreathSolver(Game<T> game, Level<?> level, IAnimate attacker, Spell spell,
-			/* @Nullable */ DragonColor color, IAnimate hit) {
-		super(game, level, attacker, hit);
+	public DragonBreathSolver(Game<T> game, IAnimate attacker, Spell spell, /* @Nullable */ DragonColor color,
+			IAnimate hit) {
+		super(game, attacker, hit);
 		this.spell = spell;
 		this.color = color;
 	}
@@ -46,8 +45,8 @@ public final class DragonBreathSolver<T> extends BinaryAttackSolverSkeleton<T> {
 				}
 				return;
 			case BLUE:
-				final IAttackSolver lsolver = new LightningSolver<T>(game, attacked.getLevel(), attacker,
-						spellLevel, attacked, LightningTrigger.DRAGON_BREATH);
+				final IAttackSolver lsolver = new LightningSolver<T>(game, attacker, spellLevel, attacked,
+						LightningTrigger.DRAGON_BREATH);
 				lsolver.solve();
 				lsolver.pourInto(this);
 				return;
@@ -64,7 +63,7 @@ public final class DragonBreathSolver<T> extends BinaryAttackSolverSkeleton<T> {
 
 	private void delegateToFirebolt(IColor textColor) {
 		final FireboltOrSlayingAnimateHitSpellSolver<T> delegate = new FireboltOrSlayingAnimateHitSpellSolver<>(
-				game, level, attacker, spell, attacked, textColor, null);
+				game, attacker, spell, attacked, textColor, null);
 		delegate.solve();
 		delegate.pourInto(this);
 	}

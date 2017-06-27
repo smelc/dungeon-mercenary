@@ -216,7 +216,7 @@ public final class BombOrBarrelEvent<T> extends IEvent.Skeleton<T> {
 		/* Other barrels that explode because of 'this' */
 		final List<BarrelAboutToBlow> nexts = new ArrayList<BarrelAboutToBlow>();
 
-		final IAttackSolver ias = new IAttackSolver.Skeleton<T, BombOrBarrel>(game, level, bombOrBarrel) {
+		final IAttackSolver ias = new IAttackSolver.Skeleton<T, BombOrBarrel>(game, bombOrBarrel) {
 			@Override
 			public void solve() {
 				final Coord source = attacker.toCoord();

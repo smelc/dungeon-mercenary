@@ -10,6 +10,7 @@ import com.hgames.core.dm.gridelement.IMapCell.Floor.FloorAttribute;
 import com.hgames.core.dm.gridelement.IMapCellAffector;
 import com.hgames.core.dm.gridelement.floor.FloorTerrain;
 import com.hgames.core.dm.level.BarrelKind;
+import com.hgames.core.dm.level.Level;
 import com.hgames.core.dm.monster.DragonColor;
 
 import squidpony.squidmath.Coord;
@@ -24,10 +25,13 @@ public class DragonBreathCellAffector<T> implements IMapCellAffector {
 	 */
 	private final SpellSolver<T> solver;
 	private /* @Nullable */ final DragonColor color;
+	private Level<?> level;
 
 	public DragonBreathCellAffector(SpellSolver<T> solver, DragonColor color) {
 		this.solver = solver;
 		this.color = color;
+		/* Correct, because synchronous at this point: */
+		this.level = solver.getAttacker().getLevel();
 	}
 
 	@Override
@@ -56,16 +60,21 @@ public class DragonBreathCellAffector<T> implements IMapCellAffector {
 				case BARREL:
 					final BarrelKind bk = floor.getBarrelKind();
 					if (bk != null) {
-						if (!dry)
+						if (!dry) {
 							/* 'true': (SYNC) */
-							solver.explodeBarrelAt(solver.getLevel(), c, bk, true);
+							/*
+							 * Not querying the Level<?> from
+							 * solver.getAttacker(), in case its Level changed.
+							 */
+							solver.explodeBarrelAt(level, c, bk, true);
+						}
 						result &= false;
 					}
 					continue;
 				case DOOR:
 					if (!dry) {
 						/* 'true': (SYNC) */
-						solver.burnDoorDown(solver.getLevel(), c, true);
+						solver.burnDoorDown(level, c, true);
 					}
 					result &= false;
 					continue;
@@ -98,7 +107,7 @@ public class DragonBreathCellAffector<T> implements IMapCellAffector {
 		if (!dry) {
 			/* Deal with the animate (walker) hit */
 			final Game<T> game = solver.getGame();
-			final DragonBreathSolver<T> sub = new DragonBreathSolver<T>(solver.getGame(), solver.getLevel(),
+			final DragonBreathSolver<T> sub = new DragonBreathSolver<T>(solver.getGame(),
 					solver.getAttacker(), solver.getSpell(), color, walker);
 			sub.solve();
 			game.resolve(sub, false);

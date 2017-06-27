@@ -94,7 +94,12 @@ public interface IAnimate extends InRightPartElement, IAttacker, AnimateOrItemOr
 	 */
 	public char getSymbol();
 
-	/** The level of this element. {@code null} only when initializing. */
+	public boolean hasLevel();
+
+	/**
+	 * The level of this element. {@code null} only when initializing or when
+	 * changing level.
+	 */
 	@Override
 	public /* @Nullable */ Level<?> getLevel();
 
@@ -320,7 +325,12 @@ public interface IAnimate extends InRightPartElement, IAttacker, AnimateOrItemOr
 		}
 
 		@Override
-		public /* @Nullable */ Level<?> getLevel() {
+		public final boolean hasLevel() {
+			return level != null;
+		}
+
+		@Override
+		public final /* @Nullable */ Level<?> getLevel() {
 			return level;
 		}
 

@@ -552,8 +552,6 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 	public void resolve(IAttackSolver ias, boolean putMaps) {
 		final IAttacker attacker = ias.getAttacker();
 
-		final Level<?> level = ias.getLevel();
-
 		/* Pour 'ias' animations into {@code this} */
 		getAnimationsPerformer().enqueueAllAnimations(ias.getAnimations());
 
@@ -565,10 +563,14 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 		for (IAnimate killed : ias.getKills())
 			solveKill(attacker, killed);
 
-		final List<Spatter> spatters = ias.getSpatter();
-		final int size = spatters.size();
-		for (int i = 0; i < size; ++i)
-			solveSpatter(level, spatters.get(i));
+		@SuppressWarnings("deprecation")
+		final /* @Nullable */ Level<?> level = ias.getLevel();
+		if (level != null) {
+			final List<Spatter> spatters = ias.getSpatter();
+			final int size = spatters.size();
+			for (int i = 0; i < size; ++i)
+				solveSpatter(level, spatters.get(i));
+		}
 
 		if (putMaps)
 			putMapsForPlayersOnScreen();

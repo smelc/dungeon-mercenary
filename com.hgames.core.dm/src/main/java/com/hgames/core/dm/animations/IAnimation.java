@@ -452,6 +452,10 @@ public interface IAnimation {
 		 */
 		public static IAnimation createNineCircleGradient(Level<?> level, Coord center, IColor start,
 				IColor end, boolean filterWalls) {
+			if (level == null) {
+				assert false;
+				return new IAnimation.Nop(level);
+			}
 			final List<Tint> subs = new ArrayList<Tint>(10);
 
 			final IColor[] tinters = ImmutableIColor.gradient(start, end, 9);
@@ -685,6 +689,10 @@ public interface IAnimation {
 	 * @author smelC
 	 */
 	public static final class Nop extends AtomicAnimation {
+
+		public Nop(Level<?> level) {
+			this(level, -1);
+		}
 
 		/**
 		 * @param duration

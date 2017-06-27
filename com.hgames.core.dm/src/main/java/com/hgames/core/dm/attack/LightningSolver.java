@@ -33,9 +33,9 @@ public final class LightningSolver<T> extends BinaryAttackSolverSkeleton<T> {
 
 	protected final LightningTrigger trigger;
 
-	public LightningSolver(Game<T> game, Level<?> level, IAnimate attacker, int lightningLevel,
-			IAnimate attacked, LightningTrigger trigger) {
-		super(game, level, attacker, attacked);
+	public LightningSolver(Game<T> game, IAnimate attacker, int lightningLevel, IAnimate attacked,
+			LightningTrigger trigger) {
+		super(game, attacker, attacked);
 		this.trigger = trigger;
 		this.lightningLevel = lightningLevel;
 	}

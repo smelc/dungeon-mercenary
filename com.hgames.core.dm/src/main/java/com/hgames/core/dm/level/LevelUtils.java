@@ -36,6 +36,10 @@ import squidpony.squidmath.Coord;
  */
 public class LevelUtils {
 
+	public static boolean inSameLevel(IAnimate a1, IAnimate a2) {
+		return a1.getLevel() == a2.getLevel();
+	}
+
 	/**
 	 * @param element
 	 * @param distance

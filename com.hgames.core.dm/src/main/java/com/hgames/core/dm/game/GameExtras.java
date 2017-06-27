@@ -98,12 +98,12 @@ public final class GameExtras<T> {
 	 * @param wherec
 	 * @return true if {@code wherec} is visible in {@code where}, by a player
 	 */
-	public boolean visibleFromAPlayer(Level<?> where, Coord wherec) {
+	public boolean visibleFromAPlayer(/* @Nullable */ Level<?> where, Coord wherec) {
 		for (IAnimate livingPlayer : game.getPlayers(true)) {
 			final Level<?> current = livingPlayer.getLevel();
-			if (current != where)
+			if (current != where || current == null)
 				continue;
-			if (current.visibleByPlayersFOV(wherec))
+			if (Boolean.TRUE.equals(current.visibleByPlayersFOV(wherec)))
 				return true;
 		}
 		return false;

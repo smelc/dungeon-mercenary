@@ -75,7 +75,7 @@ public class ContactAttackSolver<T> extends BinaryAttackSolverSkeleton<T> {
 
 	protected ContactAttackSolver(Game<T> game, IAnimate attacker, IAnimate attacked, boolean root,
 			/* @Nullable */ MoveOption moption, boolean doFirstHand, boolean doSecondHand) {
-		super(game, attacker.getLevel(), attacker, attacked);
+		super(game, attacker, attacked);
 		assert attacker.getLevel() == attacked.getLevel();
 		this.moption = moption;
 		this.root = root;
@@ -734,6 +734,7 @@ public class ContactAttackSolver<T> extends BinaryAttackSolverSkeleton<T> {
 						vcolor);
 			else
 				addInfo(msgs.feelHealthierAsFooDefenseBlocksABlow(suckingAE, item, suckedAE), vcolor);
+			final Level<?> level = suckingAE.getLevel();
 			if (level != null) {
 				final IAnimation anim = IAnimation.Sequence.create(level,
 						IAnimation.Tint.create(level, suckedAE.toCoord(), vcolor, false),
@@ -748,8 +749,8 @@ public class ContactAttackSolver<T> extends BinaryAttackSolverSkeleton<T> {
 			/* Nothing to do */
 			return;
 
-		final LightningSolver<T> lsolver = new LightningSolver<T>(game, getLevel(), attacker, lightningLevel,
-				attacked, trigger.toLightningTrigger());
+		final LightningSolver<T> lsolver = new LightningSolver<T>(game, attacker, lightningLevel, attacked,
+				trigger.toLightningTrigger());
 		lsolver.solve();
 		lsolver.pourInto(this);
 	}
@@ -764,20 +765,16 @@ public class ContactAttackSolver<T> extends BinaryAttackSolverSkeleton<T> {
 	 *            The item causing force
 	 */
 	private void handleForce(int forceLevel, Trigger trigger, ItemWithRunics item) {
-		if (forceLevel == 0)
-			return;
-
-		@SuppressWarnings("unchecked")
-		final ForceSolver<T> fsolver = new ForceSolver<T>(game, (Level<T>) attacker.getLevel(), attacker,
-				item, attacked.toCoord()) {
-			@Override
-			protected int getProbability(int forceLevel_) {
-				return IRunic.Util.probability(RunicKind.FORCE, forceLevel_);
-			}
-		};
-
-		fsolver.solve();
-		fsolver.pourInto(this);
+		if (0 < forceLevel) {
+			final ForceSolver<T> fsolver = new ForceSolver<T>(game, attacker, item, attacked.toCoord()) {
+				@Override
+				protected int getProbability(int forceLevel_) {
+					return IRunic.Util.probability(RunicKind.FORCE, forceLevel_);
+				}
+			};
+			fsolver.solve();
+			fsolver.pourInto(this);
+		}
 	}
 
 	private void handleParalysis(int paralysisLevel, RNG detail, Trigger trigger) {

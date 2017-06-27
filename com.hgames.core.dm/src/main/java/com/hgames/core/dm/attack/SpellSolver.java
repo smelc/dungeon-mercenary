@@ -105,7 +105,7 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 
 	public SpellSolver(Game<T> game, IAnimate attacker, Coord target, Spell spell,
 			/* @Nullable */ Coord[] beam) {
-		super(game, attacker.getLevel(), attacker);
+		super(game, attacker);
 		assert target != null;
 		this.attacked = attacker.getLevel().extras.getWalkerAt(target);
 		this.target = target;
@@ -115,7 +115,7 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 
 	public SpellSolver(Game<T> game, IAnimate attacker, IAnimate attacked, Spell spell,
 			/* @Nullable */ Coord[] beam) {
-		super(game, attacker.getLevel(), attacker);
+		super(game, attacker);
 		assert attacked != null;
 		assert attacker.getLevel() == attacked.getLevel();
 		this.attacked = attacked;
@@ -242,6 +242,12 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 				return false;
 		}
 
+		final Level<?> level = attacker.getLevel();
+		if (level == null) {
+			assert false;
+			return false;
+		}
+
 		if (SpellKind.DRAGON_BREATH.needLOS()
 				&& !level.grid.calculateLOS(true, attackerc.x, attackerc.y, target.x, target.y))
 			/* No LOS */
@@ -321,7 +327,10 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 				: getTargetChooser().chooseTargetForOffensiveSpell(spell.getRadius());
 		if (targetCoord == null && !player)
 			return false;
-		final /* @Nullable */ IAnimate spellTarget = level.extras.getWalkerAt(targetCoord);
+		final Level<?> attackerLevel = attacker.getLevel();
+		if (attackerLevel == null)
+			return false;
+		final /* @Nullable */ IAnimate spellTarget = attackerLevel.extras.getWalkerAt(targetCoord);
 		final /* @Nullable */ RunicKind slayingKind = RunicKind.ofSpellKind(spell.getSpellKind());
 		final boolean firebolt = slayingKind == null;
 		final IColor offensiveColor = firebolt ? spell.toOffensiveColor() : slayingKind.getColor();
@@ -331,7 +340,8 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 			final char sym = Constants.SHIELD;
 			final boolean createLight = true;
 			final float duration = -1f;
-			a = new IAnimation.Slide(level, start, sym, offensiveColor, targetCoord, createLight, duration);
+			a = new IAnimation.Slide(attackerLevel, start, sym, offensiveColor, targetCoord, createLight,
+					duration);
 		}
 
 		/*
@@ -349,8 +359,8 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 			a.setPost(new MustRunnable() {
 				@Override
 				protected void run0() {
-					final IAttackSolver solver = new FireboltOrSlayingAnimateHitSpellSolver<>(game, level,
-							attacker, spell, spellTarget, offensiveColor, firebolt);
+					final IAttackSolver solver = new FireboltOrSlayingAnimateHitSpellSolver<>(game, attacker,
+							spell, spellTarget, offensiveColor, firebolt);
 					solver.solve();
 					game.resolve(solver, true);
 				}
@@ -415,6 +425,11 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 		final Coord targetCoord = player ? target : getTargetChooser().chooseTargetForOffensiveSpell(-1);
 		if (targetCoord == null)
 			return false;
+		final Level<?> level = attacker.getLevel();
+		if (level == null) {
+			assert false;
+			return false;
+		}
 		final IAnimate walker = level.extras.getWalkerAt(targetCoord);
 		if (walker == null && !player) {
 			assert false;
@@ -449,9 +464,14 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 	 * The player can change level during this call.
 	 */
 	private boolean applyForceOn(Coord c) {
-		if (!level.grid.isInGrid(c))
+		final Level<?> level = attacker.getLevel();
+		if (level == null) {
+			assert false;
 			return false;
-		final IMapCell mc = level.grid.getCellAt(c);
+		}
+		final IMapCell mc = level.getMapCellAt(c);
+		if (mc == null)
+			return false;
 		switch (mc.getMapCellKind()) {
 		case WALL:
 			return false;
@@ -510,9 +530,8 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 		return true;
 	}
 
-	@SuppressWarnings("unchecked")
 	private ForceSolver<T> buildForceSolver(final int probability, final Coord affected) {
-		return new ForceSolver<T>(game, (Level<T>) attacker.getLevel(), attacker, spell, affected) {
+		return new ForceSolver<T>(game, attacker, spell, affected) {
 			@Override
 			protected int getProbability(int __) {
 				return probability;
@@ -524,17 +543,22 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 	protected boolean solveLightning() {
 		boolean result = false;
 		boolean doTarget = true;
+		final Level<?> level = attacker.getLevel();
+		if (level == null) {
+			assert false;
+			return false;
+		}
 		if (beam != null) {
 			assert attacked == null || attacked.toCoord().equals(target);
 			for (Coord c : beam) {
-				result |= handleLightningBeamHit(c, level.getMapCellAt(c.x, c.y));
+				result |= handleLightningBeamHit(level, c, level.getMapCellAt(c.x, c.y));
 				if (doTarget && c.equals(target))
 					doTarget = false;
 			}
 		}
 
 		if (doTarget && target != null)
-			result |= handleLightningBeamHit(target, level.getMapCellAt(target.x, target.y));
+			result |= handleLightningBeamHit(level, target, level.getMapCellAt(target.x, target.y));
 
 		/* Because a player can cast a useless spell */
 		final boolean cast = attacker.isPlayer() ? true : result;
@@ -551,7 +575,7 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 	 *            Where {@code mc} is.
 	 * @param mc
 	 */
-	private boolean handleLightningBeamHit(Coord c, IMapCell mc) {
+	private boolean handleLightningBeamHit(Level<?> level, Coord c, IMapCell mc) {
 		if (mc == null)
 			return false;
 		switch (mc.getMapCellKind()) {
@@ -588,10 +612,11 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 						BeamSpellKind.LIGHTNING, attacker));
 			return false;
 		}
+		final /* @Nullable */ Level<?> level = animate.getLevel();
 		final IWeaponDamage dmg = LightningSolver.getLightningDamages(spell.getEffectiveLevel());
 		doDamages(attacker, animate, dmg.deal(global.detailRNG), false);
 		final boolean dies = animate.isDead();
-		if (Boolean.TRUE.equals(level.visibleByPlayersFOV(animate.toCoord())))
+		if (level != null && Boolean.TRUE.equals(level.visibleByPlayersFOV(animate.toCoord())))
 			addInfo(global.messages.isHitByALightning(animate, dies));
 		if (dies)
 			addDoNotTellKill(animate);
@@ -619,8 +644,8 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 			if (msg)
 				addInfo(msgs.wavesHisHandAndAProtectiveHazeCoalesesAround(filteredAttacker, filteredChosen),
 						ic);
-			if (filteredChosen != null)
-				addNineSparksAnimation(level, chosen.toCoord(), ic);
+			if (filteredChosen != null && attacker.hasLevel())
+				addNineSparksAnimation(attacker.getLevel(), chosen.toCoord(), ic);
 		}
 		return true;
 	}
@@ -651,10 +676,17 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 		 */
 		final Coord appears;
 
+		final Level<?> level = attacker.getLevel();
+		if (level == null) {
+			assert false;
+			return false;
+		}
 		if (attacker.isPlayer()) {
-			if (target == null || !level.grid.isInGrid(target))
+			if (target == null)
 				return false;
-			final IMapCell mc = level.grid.getCellAt(target);
+			final IMapCell mc = level.getMapCellAt(target);
+			if (mc == null)
+				return false;
 			switch (mc.getMapCellKind()) {
 			case CHASM:
 			case WALL:
@@ -670,9 +702,8 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 			appears = target;
 		} else {
 			/* Let's choose for the monster */
-			final IMapCell[][] map = level.grid.map;
-			final int width = level.grid.getWidth();
-			final int height = level.grid.getHeight();
+			final int width = level.getWidth();
+			final int height = level.getHeight();
 			final DoublePriorityCell<CorpseAndPopLocation> cell = DoublePriorityCell
 					.<CorpseAndPopLocation> createEmpty();
 			final Coord target_c = attacked.toCoord();
@@ -687,7 +718,8 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 			while (it.hasNext()) {
 				final Coord c = it.next();
 				assert level.grid.isInGrid(c);
-				final IMapCell sge = map[c.x][c.y];
+				final IMapCell sge = level.getMapCellAt(c);
+				assert sge != null;
 				switch (sge.getMapCellKind()) {
 				case FLOOR:
 					final IMapCell.Floor stack = (IMapCell.Floor) sge;
@@ -700,7 +732,7 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 					} else {
 						for (Direction d : Direction.values()) {
 							final Coord adjacent_c = c.translate(d);
-							if (level.grid.isInGrid(adjacent_c) && map[adjacent_c.x][adjacent_c.y]
+							if (level.grid.isInGrid(adjacent_c) && level.getMapCellAt(adjacent_c)
 									.canPutAnimate(false, false, false, false)) {
 								/* Found an adjacent cell */
 								/*
@@ -750,7 +782,7 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 		final IAnimate filteredAttacker = filterByPlayersVisibility(attacker);
 		/* And record an animation, if raised monster visible */
 		final Coord skeleton_c = skeleton.toCoord();
-		final boolean skeletonVisible = visibleByPlayersFOV(skeleton_c);
+		final boolean skeletonVisible = Boolean.TRUE.equals(level.visibleByPlayersFOV(skeleton_c));
 		if (filteredAttacker != null || skeletonVisible)
 			addInfo(global.messages.wavesHisHandAndAFooAppear(filteredAttacker,
 					skeletonVisible ? skeleton.getMonsterKind() : null), null);
@@ -787,6 +819,12 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 			final boolean waterborn = attacker.getMonsterKind().isWaterborn();
 			final boolean flying = attacker.isFlying();
 
+			final Level<?> level = attacker.getLevel();
+			if (level == null) {
+				assert false;
+				return false;
+			}
+
 			final ArrayList<Coord> circle = pool.obtainALC();
 			/* Cannot be replaced with a DoublePriorityCell */
 			final PriorityQueue<CoordAndDistance> queue = pool.obtainPQCAD();
@@ -799,13 +837,13 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 				final int sz = circle.size();
 				for (int i = 0; i < sz; i++) {
 					final Coord c = circle.get(i);
-					if (!DungeonUtility.inLevel(level.grid.map, c.x, c.y))
+					final IMapCell mc = level.getMapCellAt(c);
+					if (mc == null)
 						continue;
 					final double distance = Integer.MAX_VALUE - c.distance(huntedc);
 					if (distance < actualDistance)
 						/* It'd get me closer! */
 						continue;
-					final IMapCell mc = level.grid.map[c.x][c.y];
 					if (!mc.canPutAnimate(true, waterborn, flying, false))
 						continue;
 					final CoordAndDistance cnd = pool.obtainCnD();
@@ -841,6 +879,11 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 		if (target == null) {
 			Global.errLog(Tags.GAME,
 					"ISpellSolver.Impl::target should not be null when a player casts teleportation");
+			return false;
+		}
+		final Level<?> level = attacker.getLevel();
+		if (level == null) {
+			assert false;
 			return false;
 		}
 		/* Teleport the thing/animate at #target */
@@ -905,7 +948,11 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 	}
 
 	private void addTeleportationAnimation(Coord c) {
-		addAnimation(new IAnimation.Tint(level, -1, c, SpellKind.TELEPORTATION.getIColor(), false));
+		if (attacker.hasLevel())
+			addAnimation(new IAnimation.Tint(attacker.getLevel(), -1, c, SpellKind.TELEPORTATION.getIColor(),
+					false));
+		else
+			assert false;
 	}
 
 	protected boolean solveSlowness() {
@@ -1020,14 +1067,20 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 	private boolean teleport(final IAnimate teleported, final Coord dest) {
 		final IColor white = Colors.WHITE;
 		final IColor icolor = SpellKind.TELEPORTATION.getIColor();
-		final boolean disappearanceVisible = game.extras.visibleFromAPlayer(level, teleported.toCoord());
+		final Level<?> levelAtStart = teleported.getLevel();
+		if (levelAtStart == null) {
+			assert false;
+			return false;
+		}
+		final boolean disappearanceVisible = teleported.isPlayer()
+				|| game.extras.visibleFromAPlayer(levelAtStart, teleported.toCoord());
 		final boolean playerCasted = attacker.isPlayer();
 		if (playerCasted && !teleported.isPlayer())
 			game.getScheduler().stripMonster(teleported); // (Z).
 		final Runnable disparition = new MustRunnable() {
 			@Override
 			protected void run0() {
-				if (teleported.getLevel() != level || level.extras.getWalkerAt(dest) != null) {
+				if (teleported.getLevel() != levelAtStart || levelAtStart.extras.getWalkerAt(dest) != null) {
 					/* Something changed */
 					Global.infoLog(Tags.GAME, "Cancelling teleportation of " + teleported);
 					return;
@@ -1041,19 +1094,21 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 				 * me if teleportation is being casted by a monster. Else see
 				 * (Z).
 				 */
-				level.remove(game, teleported, false, null, false);
+				levelAtStart.remove(game, teleported, false, null, false);
 				game.putMapsForPlayersOnScreen();
-				final boolean reappearitionVisibleFromPlayer = game.extras.visibleFromAPlayer(level, dest);
+				final boolean reappearitionVisibleFromPlayer = teleported.isPlayer()
+						|| game.extras.visibleFromAPlayer(levelAtStart, dest);
 				final MustRunnable reappearition = new MustRunnable() {
 					@Override
 					protected void run0() {
-						if (teleported.getLevel() != level || level.extras.getWalkerAt(dest) != null)
+						if (teleported.getLevel() != levelAtStart
+								|| levelAtStart.extras.getWalkerAt(dest) != null)
 							/* Something changed */
 							return;
-						final boolean added = level.addAnimateElementAt(true, teleported, dest,
+						final boolean added = levelAtStart.addAnimateElementAt(true, teleported, dest,
 								Direction.OUTWARDS, false);
 						if (added) {
-							if (game.extras.visibleFromAPlayer(level, dest))
+							if (game.extras.visibleFromAPlayer(levelAtStart, dest))
 								game.getMessageService().write(messages.theFooTeleportsInABlueHaze(teleported,
 										false, disappearanceVisible), icolor);
 							/* Reschedule */
@@ -1064,7 +1119,7 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 							if (teleported.isPlayer()) {
 								/* Really place him */
 								/* first 'false': maximize chances */
-								final boolean added2 = level.addAnimateElementAtRandomLocation(false,
+								final boolean added2 = levelAtStart.addAnimateElementAtRandomLocation(false,
 										teleported, global.detailRNG, false);
 								if (!added2) {
 									/* This is really bad */
@@ -1087,8 +1142,8 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 				} else {
 					if (reappearitionVisibleFromPlayer) {
 						final IAnimation reappear = reappearitionVisibleFromPlayer ? IAnimation.Sequence
-								.createNineCircleGradient(level, dest, icolor, white, false)
-								: new IAnimation.Nop(level, 0f);
+								.createNineCircleGradient(levelAtStart, dest, icolor, white, false)
+								: new IAnimation.Nop(levelAtStart, 0f);
 						reappear.setPost(reappearition);
 						final boolean set = reappear.setLockInputAndIgnoreScheduling();
 						assert set;
@@ -1100,7 +1155,7 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 			}
 		};
 		if (disappearanceVisible) {
-			final IAnimation disappear = IAnimation.Sequence.createNineCircleGradient(level,
+			final IAnimation disappear = IAnimation.Sequence.createNineCircleGradient(levelAtStart,
 					teleported.toCoord(), white, icolor, false);
 			disappear.setPost(disparition);
 			final boolean set = disappear.setLockInputAndIgnoreScheduling();
@@ -1229,6 +1284,11 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 	}
 
 	private IAnimation buildTintOrBeamAnimation(Coord start, IColor color, Coord end) {
+		final Level<?> level = attacker.getLevel();
+		if (level == null) {
+			assert false;
+			return new IAnimation.Nop(level);
+		}
 		final IAnimation animation;
 		if (start.equals(end))
 			animation = new IAnimation.Tint(level, -1, end, color, false);

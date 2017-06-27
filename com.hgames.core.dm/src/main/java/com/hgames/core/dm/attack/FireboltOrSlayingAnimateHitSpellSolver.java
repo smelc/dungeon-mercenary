@@ -4,7 +4,6 @@ import com.hgames.core.dm.game.Game;
 import com.hgames.core.dm.gridelement.IAnimate;
 import com.hgames.core.dm.item.spell.Spell;
 import com.hgames.core.dm.item.spell.Spell.SpellKind;
-import com.hgames.core.dm.level.Level;
 import com.hgames.lib.color.IColor;
 
 /**
@@ -22,9 +21,9 @@ public final class FireboltOrSlayingAnimateHitSpellSolver<T> extends BinaryAttac
 	 *            true for firebolt, false for a slaying projectile, null for a
 	 *            breath.
 	 */
-	public FireboltOrSlayingAnimateHitSpellSolver(Game<T> game, Level<?> level, IAnimate attacker,
-			Spell spell, IAnimate hit, IColor textColor, Boolean fireboltOrSlayingOrBreath) {
-		super(game, level, attacker, hit);
+	public FireboltOrSlayingAnimateHitSpellSolver(Game<T> game, IAnimate attacker, Spell spell, IAnimate hit,
+			IColor textColor, Boolean fireboltOrSlayingOrBreath) {
+		super(game, attacker, hit);
 		this.spell = spell;
 		this.textColor = textColor;
 		this.fireboltOrSlayingOrBreath = fireboltOrSlayingOrBreath;

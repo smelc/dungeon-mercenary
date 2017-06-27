@@ -18,6 +18,7 @@ import com.hgames.core.dm.gridelement.IMapCell;
 import com.hgames.core.dm.item.IRunic.RunicKind;
 import com.hgames.core.dm.item.potion.Potion.PotionKind;
 import com.hgames.core.dm.item.weapon.Weapon;
+import com.hgames.core.dm.level.Level;
 import com.hgames.core.dm.messages.IDescriptions;
 import com.hgames.core.dm.messages.IMessages;
 import com.hgames.core.dm.monster.MKind;
@@ -95,27 +96,33 @@ class ContactSpecialAttackSolver<T> {
 				 * most-outwards monsters
 				 */
 				final int nbp = toPush.size();
+				final Level<?> level = cac.attacker.getLevel();
+				if (level == null) {
+					assert false;
+					return false;
+				}
 				final LinkedList<IAnimation> animations = new LinkedList<IAnimation>();
 				for (int i = nbp - 1; 0 <= i; i--) {
 					final IAnimate pushed = toPush.get(i);
 					final Coord pushedCoord = pushed.toCoord();
-					final boolean done = cac.level.move(cac.game, pushed,
+					final boolean done = level.move(cac.game, pushed,
 							pushedCoord.translate(pushDir).translate(pushDir));
 					if (!done)
 						/* An error message was written already */
 						return i < nbp - 1;
-					animations.addFirst(new IAnimation.Tint(cac.level, -1, pushedCoord,
+					animations.addFirst(new IAnimation.Tint(level, -1, pushedCoord,
 							IDescriptions.Skeleton.PROTECTION, false));
 					cac.addInfo(messages.afraidOfYourSwingTheFooMustBackAway(pushed), null);
 				}
 				/* Special done correctly */
 				if (!animations.isEmpty())
+					// FIXME Create a Parallel animation
 					cac.game.getAnimationsPerformer()
-							.enqueueAnimation(IAnimation.Sequence.create(cac.level, animations));
+							.enqueueAnimation(IAnimation.Sequence.create(level, animations));
 				return true;
 			} else {
 				Global.log(Tags.COMBAT,
-						"It seemed I could use the falchion's special, but ultimately it wasn't possible",
+						"It seemed I could use the axe/falchion's special, but ultimately it wasn't possible",
 						true);
 				return false;
 			}
@@ -128,7 +135,7 @@ class ContactSpecialAttackSolver<T> {
 			cac.dealDamage(cac.global.detailRNG, w, rightHand, false);
 			if (cac.isAnyVisible()) {
 				cac.addInfo(cac.global.messages.youRushOnTheFooAndDealADevastatingBlow(cac.attacked));
-				cac.addAnimation(new IAnimation.Tint(cac.level, -1, cac.attacked.toCoord(),
+				cac.addAnimation(new IAnimation.Tint(cac.attacker.getLevel(), -1, cac.attacked.toCoord(),
 						PotionKind.TELEPATHY.getIColor(), false));
 			}
 			return true;
@@ -213,17 +220,23 @@ class ContactSpecialAttackSolver<T> {
 		if (!attackerCoord.isAdjacent(defenderCoord))
 			/* It should not happen, but being safe */
 			return null;
-		final int width = cac.level.grid.map.length;
-		final int height = width == 0 ? 0 : cac.level.grid.map[0].length;
+		final Level<?> level = cac.attacker.getLevel();
+		if (level == null) {
+			assert false;
+			return null;
+		}
+		final int width = level.getWidth();
+		final int height = level.getHeight();
 		final Direction pushdir = attackerCoord.toGoTo(defenderCoord);
 		/* Compute the first cell behind the line of monsters */
 		Coord firstFree = null;
 		final List<IAnimate> result = fill ? new ArrayList<IAnimate>() : Collections.<IAnimate> emptyList();
 		search: while (toPush != null) {
 			final Coord destination = toPush.toCoord().translate(pushdir);
-			if (destination.x < 0 || destination.y < 0 || width <= destination.x || height <= destination.y)
+			final IMapCell sge = level.getMapCellAt(destination);
+			if (sge == null)
+				/* Out of bound */
 				return null;
-			final IMapCell sge = cac.level.grid.map[destination.x][destination.y];
 			switch (sge.getMapCellKind()) {
 			case CHASM:
 			case FLOOR:
@@ -252,7 +265,8 @@ class ContactSpecialAttackSolver<T> {
 		if (last.x < 0 || last.y < 0 || width <= last.x || height <= last.y)
 			/* Out of bounds */
 			return null;
-		final IMapCell sge = cac.level.grid.map[last.x][last.y];
+		final IMapCell sge = level.getMapCellAt(last);
+		assert sge != null;
 		switch (sge.getMapCellKind()) {
 		case CHASM:
 		case FLOOR:

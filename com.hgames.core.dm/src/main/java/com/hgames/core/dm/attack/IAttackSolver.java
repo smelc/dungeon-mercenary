@@ -53,8 +53,16 @@ public interface IAttackSolver {
 
 	public IAttacker getAttacker();
 
-	/** The level where {@code this} is happening */
-	public Level<?> getLevel();
+	/**
+	 * The level where {@code this} is happening when it was created.
+	 * 
+	 * <p>
+	 * Deprecated, because it is better to always retrieve the Level<?> from
+	 * {@link IAnimate}.
+	 * </p>
+	 */
+	@Deprecated
+	public /* @Nullable */ Level<?> getLevel();
 
 	/**
 	 * Resolves the attack.
@@ -121,8 +129,6 @@ public interface IAttackSolver {
 	public static abstract class Skeleton<T, U extends IAttacker> implements IAttackSolver {
 
 		protected final Game<T> game;
-		// FIXME CH Delete me
-		protected final Level<?> level;
 		protected final Global global;
 
 		protected final U attacker;
@@ -147,12 +153,10 @@ public interface IAttackSolver {
 		// implemented.
 		public final static Boolean ARMOR_DECREASES_HIT_PROBABILITY = Boolean.FALSE;
 
-		/* FIXME CH Make it 5 for shields ? */
 		public static final int SHIELD_ARMOR_PARRY_MULTIPLIER = 4;
 
-		protected Skeleton(Game<T> game, Level<?> level, U attacker) {
+		protected Skeleton(Game<T> game, U attacker) {
 			this.game = game;
-			this.level = level;
 			this.global = game.getGlobal();
 			this.attacker = attacker;
 		}
@@ -166,9 +170,22 @@ public interface IAttackSolver {
 			return game;
 		}
 
+		@SuppressWarnings("deprecation")
+		@Deprecated
 		@Override
-		public Level<?> getLevel() {
-			return level;
+		public final /* @Nullable */ Level<?> getLevel() {
+			if (attacker == null)
+				return null;
+			switch (attacker.getAttackerKind()) {
+			case ANIMATE_ELEMENT:
+				final IAnimate animate = (IAnimate) attacker;
+				return animate.getLevel();
+			case BARREL:
+			case BOMB:
+			case POISON:
+				return null;
+			}
+			throw Utils.newUnmatchedISE(attacker.getAttackerKind());
 		}
 
 		@Override
@@ -401,7 +418,7 @@ public interface IAttackSolver {
 					final Floor floor = (Floor) mc;
 					if (floor.hasBarrel()) {
 						floor.removeBarrel();
-						if (visibleByPlayersFOV(where))
+						if (Boolean.TRUE.equals(barrelLevel.visibleByPlayersFOV(where)))
 							writeOrAddInfo(game.getMessages().theBarrelBlowsUp(), writeAsap);
 					} else
 						Global.infoLog(Tags.GAME, "I thought I would find a barrel at " + where.x + ","
@@ -458,10 +475,6 @@ public interface IAttackSolver {
 			return c != null && l != null && Boolean.TRUE.equals(l.visibleByPlayersFOV(c));
 		}
 
-		public boolean visibleByPlayersFOV(Coord c) {
-			return Boolean.TRUE.equals(level.visibleByPlayersFOV(c));
-		}
-
 		public /* @Nullable */ IAnimate filterByPlayersVisibility(IAnimate a) {
 			return visibleByPlayersFOV(a) ? a : null;
 		}
@@ -480,7 +493,7 @@ public interface IAttackSolver {
 				final IMapCell.Floor floor = (IMapCell.Floor) mc;
 				if (floor.hasDoor()) {
 					floor.removeDoor();
-					if (visibleByPlayersFOV(c))
+					if (Boolean.TRUE.equals(doorLevel.visibleByPlayersFOV(c)))
 						writeOrAddInfo(game.getMessages().theDoorBurnsDown(), writeAsap);
 					return true;
 				} else

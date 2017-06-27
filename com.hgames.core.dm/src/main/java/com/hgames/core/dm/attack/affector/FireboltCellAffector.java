@@ -8,6 +8,7 @@ import com.hgames.core.dm.gridelement.IMapCell;
 import com.hgames.core.dm.gridelement.IMapCell.Floor;
 import com.hgames.core.dm.gridelement.IMapCellAffector;
 import com.hgames.core.dm.gridelement.floor.FloorTerrain;
+import com.hgames.core.dm.level.Level;
 
 import squidpony.squidmath.Coord;
 
@@ -20,9 +21,12 @@ import squidpony.squidmath.Coord;
 public class FireboltCellAffector implements IMapCellAffector {
 
 	private final SpellSolver<?> solver;
+	private final Level<?> level;
 
 	public FireboltCellAffector(SpellSolver<?> solver) {
 		this.solver = solver;
+		/* Correct, because synchronous at this point: */
+		this.level = solver.getAttacker().getLevel();
 	}
 
 	@Override
@@ -37,9 +41,9 @@ public class FireboltCellAffector implements IMapCellAffector {
 			floor.removeStackTerrain(FloorTerrain.GRASSES_KINDS);
 			final boolean writeAsap = true;
 			if (floor.hasBarrel())
-				solver.explodeBarrelAt(solver.getLevel(), targetCoord, floor.getBarrelKind(), writeAsap);
+				solver.explodeBarrelAt(level, targetCoord, floor.getBarrelKind(), writeAsap);
 			if (floor.hasDoor())
-				solver.burnDoorDown(solver.getLevel(), targetCoord, writeAsap);
+				solver.burnDoorDown(level, targetCoord, writeAsap);
 			return;
 		}
 		throw Utils.newUnmatchedMapCellKind(mc);

@@ -44,9 +44,8 @@ public abstract class ForceSolver<T> extends IAttackSolver.Skeleton<T, IAnimate>
 
 	protected final int forceLevel;
 
-	public ForceSolver(Game<T> game, Level<T> level, IAnimate attacker, ItemWithRunics trigger,
-			Coord attacked) {
-		super(game, level, attacker);
+	public ForceSolver(Game<T> game, IAnimate attacker, ItemWithRunics trigger, Coord attacked) {
+		super(game, attacker);
 		this.trigger = trigger;
 		this.attacked = attacked;
 
@@ -101,7 +100,7 @@ public abstract class ForceSolver<T> extends IAttackSolver.Skeleton<T, IAnimate>
 		} else {
 			affectedCoord = attacker.toCoord();
 			affected = getAffected(affectedCoord);
-			dealer = level.extras.getWalkerAt(attacked);
+			dealer = attacker.getLevel().extras.getWalkerAt(attacked);
 		}
 
 		if (affected == null)
@@ -198,7 +197,7 @@ public abstract class ForceSolver<T> extends IAttackSolver.Skeleton<T, IAnimate>
 	protected abstract int getProbability(int forceLevel_);
 
 	private Affected getAffected(Coord c) {
-		final IMapCell mc = level.getMapCellAt(c);
+		final IMapCell mc = attacker.getLevel().getMapCellAt(c);
 		return mc == null ? null : getAffected(mc);
 	}
 
@@ -277,7 +276,7 @@ public abstract class ForceSolver<T> extends IAttackSolver.Skeleton<T, IAnimate>
 					final Coord location = blocker.getLocation();
 					assert location != null;
 					if (location != null)
-						explodeBarrelAt(level, location, bk, true);
+						explodeBarrelAt(attacker.getLevel(), location, bk, true);
 				}
 				//$FALL-THROUGH$
 			case WALL:
@@ -324,7 +323,7 @@ public abstract class ForceSolver<T> extends IAttackSolver.Skeleton<T, IAnimate>
 				}
 				//$FALL-THROUGH$
 			case FLOOR:
-				level.move(game, flyer, dest);
+				attacker.getLevel().move(game, flyer, dest);
 				break;
 			case WALL:
 				Global.errLog(Tags.GAME, "Invalid animate destination : " + dmc);
@@ -341,6 +340,11 @@ public abstract class ForceSolver<T> extends IAttackSolver.Skeleton<T, IAnimate>
 	 */
 	private void solveBarrelOrItemFlight(Coord src, int effectiveFlyingDistance, Affected flyer,
 			/* @Nullable */ ForceBlocker blocker_, Coord dest, Direction flyingDirection) {
+		final Level<?> level = attacker.getLevel();
+		if (level == null) {
+			assert false;
+			return;
+		}
 		ForceBlocker blocker = blocker_;
 		if (!level.grid.isInGrid(dest)) {
 			Global.errLog(Tags.GAME,
@@ -385,7 +389,7 @@ public abstract class ForceSolver<T> extends IAttackSolver.Skeleton<T, IAnimate>
 			 * Having a barrel or item on a chasm is impossible: it falls to the
 			 * next Level.
 			 */
-			makeItemOrBarrelFallToNextLevel(toAdd, dest, src);
+			makeItemOrBarrelFallToNextLevel(level, toAdd, dest, src);
 			/* Blocker doesn't count in this case */
 			blocker = null;
 			break;
@@ -396,7 +400,7 @@ public abstract class ForceSolver<T> extends IAttackSolver.Skeleton<T, IAnimate>
 				final PlacementResult placed = placeBarrelOrItemAt(placement, finally_, toAdd);
 				switch (placed) {
 				case FALLEN: {
-					makeItemOrBarrelFallToNextLevel(toAdd, finally_, src);
+					makeItemOrBarrelFallToNextLevel(level, toAdd, finally_, src);
 					/* Blocker doesn't count in this case */
 					assert blocker == null;
 					blocker = null;
@@ -447,7 +451,8 @@ public abstract class ForceSolver<T> extends IAttackSolver.Skeleton<T, IAnimate>
 		}
 	}
 
-	private boolean makeItemOrBarrelFallToNextLevel(Movable m, Coord dst, Coord toRemoveFrom) {
+	private boolean makeItemOrBarrelFallToNextLevel(Level<?> level, Movable m, Coord dst,
+			Coord toRemoveFrom) {
 		switch (m.getMovableKind()) {
 		case ANIMATE:
 			assert false;
