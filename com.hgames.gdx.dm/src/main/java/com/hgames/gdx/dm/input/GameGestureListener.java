@@ -164,7 +164,7 @@ public class GameGestureListener extends GestureAdapter {
 		// Gdx.app.log(Tags.ANIMATIONS, "destx,desty: " + destx + "," + desty);
 
 		if (l.grid.isInGrid(destx, desty)) {
-			game.putMaps(true, DrawOptions.create(ae.getLevel(), Coord.get(destx, desty), ae, false,
+			game.putMapsOnScreen(DrawOptions.create(ae.getLevel(), Coord.get(destx, desty), ae, false,
 					game.shouldShowBurieds(), game.getStatusPanelHighlight()));
 			return true;
 		} else
@@ -186,10 +186,9 @@ public class GameGestureListener extends GestureAdapter {
 			final Level<?> l = game.getCurrentLevel();
 			if (!living.isEmpty() && l != null) {
 				final IAnimate ae = living.get(0);
-				game.putMaps(true,
-						DrawOptions.create(game.getCurrentLevel(),
-								Coord.get(panSession.initx, panSession.inity), ae, false,
-								game.shouldShowBurieds(), game.getStatusPanelHighlight()));
+				game.putMapsOnScreen(DrawOptions.create(game.getCurrentLevel(),
+						Coord.get(panSession.initx, panSession.inity), ae, false,
+						game.shouldShowBurieds(), game.getStatusPanelHighlight()));
 			}
 		}
 

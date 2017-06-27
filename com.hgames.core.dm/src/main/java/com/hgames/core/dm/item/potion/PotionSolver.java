@@ -182,7 +182,7 @@ public class PotionSolver<U> extends ThrowableItemSolver<U, Potion> {
 			drink();
 			if (!solveSpill) {
 				game.putStatusPanel(ae, true, true);
-				game.putMapsForPlayers(true);
+				game.putMapsForPlayersOnScreen();
 			}
 			setConsumeTurn();
 			/* otherwise it'll be done once globally */

@@ -111,7 +111,7 @@ final class TreasureChoiceRoomStepEffect implements IEventHandler {
 							 * We could do it once and for all, but this covers
 							 * both the 1 tint and n tints cases and is KISS.
 							 */
-							game.putMapsForPlayers(true);
+							game.putMapsForPlayersOnScreen();
 							game.putStatusPanelOfAllPlayers(false, true);
 							game.requestRendering();
 						}

@@ -42,8 +42,8 @@ public abstract class AbstractCommand implements Command {
 			return;
 		}
 		execute0(game, player);
-		game.putAll(false);
-	}
+		game.putAllOnScreen();
+    }
 
 	protected abstract void execute0(Game<?> game, IAnimate player);
 

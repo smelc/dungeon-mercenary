@@ -142,7 +142,7 @@ public class UnequipPanel extends InGameMenu {
 			/* Bye bye */
 			game.getMenusManager().closeUnequipMenu();
 			/* Required when item gets dropped (should not happen but hey) */
-			game.putMapsForPlayers(false);
+			game.putMapsForPlayersOnScreen();
 			game.requestRendering();
 		}
 	}

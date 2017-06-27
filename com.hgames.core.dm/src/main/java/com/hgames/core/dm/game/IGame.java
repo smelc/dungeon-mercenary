@@ -144,7 +144,7 @@ public interface IGame<T> extends com.hgames.rhogue.game.IGame<Level<T>, IAnimat
 	 * 
 	 * @param ias
 	 * @param putMaps
-	 *            Whether {@link #putMapsForPlayers(boolean)} should be called
+	 *            Whether {@link #putMapsForPlayersOnScreen()} should be called
 	 *            after {@link IAttackSolver#solve()}.
 	 */
 	public void resolve(IAttackSolver ias, boolean putMaps);
@@ -165,26 +165,22 @@ public interface IGame<T> extends com.hgames.rhogue.game.IGame<Level<T>, IAnimat
 	public void highlight(Coord[] path, T color);
 
 	/**
-	 * @param fow
-	 *            Whether to update the fog of war map.
 	 * @param opts
 	 */
-	public void putMaps(boolean fow, DrawOptions opts);
+	public void putMapsOnScreen(DrawOptions opts);
 
 	/**
 	 * A convenience method that puts the maps from the players' POV.
 	 * 
-	 * @param fow
+	 * @param perlin
 	 */
-	public void putMapsForPlayers(boolean fow, boolean perlin);
+	public void putMapsForPlayersOnScreen(boolean perlin);
 
 	/**
 	 * A convenience method that calls
-	 * {@link #putMapsForPlayers(boolean, boolean)} with {@code perlin=false}.
-	 * 
-	 * @param fow
+	 * {@link #putMapsForPlayersOnScreen(boolean)} with {@code perlin=false}.
 	 */
-	public void putMapsForPlayers(boolean fow);
+	public void putMapsForPlayersOnScreen();
 
 	/**
 	 * @param sz
@@ -244,16 +240,8 @@ public interface IGame<T> extends com.hgames.rhogue.game.IGame<Level<T>, IAnimat
 		}
 
 		@Override
-		public void putMapsForPlayers(boolean fow, boolean perlin) {
-			final List<IAnimate> players = getPlayers(false);
-			final IAnimate fst = players.get(0);
-			putMaps(fow, DrawOptions.create(fst.getLevel(), fst.toCoord(), fst, perlin, shouldShowBurieds(),
-					getStatusPanelHighlight()));
-		}
-
-		@Override
-		public final void putMapsForPlayers(boolean fow) {
-			putMapsForPlayers(fow, false);
+		public final void putMapsForPlayersOnScreen() {
+			putMapsForPlayersOnScreen(false);
 		}
 
 		@Override

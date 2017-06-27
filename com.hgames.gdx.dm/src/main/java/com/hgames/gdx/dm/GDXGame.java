@@ -174,7 +174,7 @@ public final class GDXGame extends Game<Color> {
 
 		buildPanels(current.getWidth(), current.getHeight(), buildNonMapPanels);
 
-		putMapsForPlayers(true);
+		putMapsForPlayersOnScreen();
 
 		buildGDXActors(buildNonMapPanels);
 
@@ -196,34 +196,36 @@ public final class GDXGame extends Game<Color> {
 	}
 
 	@Override
-	public void putMapsForPlayers(boolean fow, boolean perlin) {
-		/*
-		 * Include dead players, useful when player just got killed, and map is
-		 * updated after monster turn.
-		 */
-		for (IAnimate player : getPlayers(false)) {
-			final Level<?> level = player.getLevel();
-			if (level != null) {
-				final HPool pool = global.pool;
-				final ArrayList<IAnimate> list = pool.obtainALA();
-				try {
-					list.add(player);
-					level.computePlayersFOV(list);
-				} finally {
-					pool.freeALA(list);
+	public void putMapsForPlayersOnScreen(boolean perlin) {
+		putMapsForPlayers(true, perlin);
+	}
+
+	private void putMapsForPlayers(boolean fieldOfView, boolean perlin) {
+		if (fieldOfView) {
+			/*
+			 * Include dead players, useful when player just got killed, and map
+			 * is updated after monster turn.
+			 */
+			for (IAnimate player : getPlayers(false)) {
+				final Level<?> level = player.getLevel();
+				if (level != null) {
+					final HPool pool = global.getPool();
+					final ArrayList<IAnimate> list = pool.obtainALA();
+					try {
+						list.add(player);
+						level.computePlayersFOV(list);
+					} finally {
+						pool.freeALA(list);
+					}
 				}
 			}
 		}
-		/* else weird */
 
-		super.putMapsForPlayers(fow, perlin);
-	}
-
-	@Override
-	public void putMaps(boolean fow, DrawOptions opts) {
-		// FIXME Delete this override, call requestRendering in super
-		super.putMaps(fow, opts);
-		requestRendering();
+		if (!players.isEmpty()) {
+			final IAnimate fst = players.get(0);
+			putMapsOnScreen(DrawOptions.create(fst.getLevel(), fst.toCoord(), fst, perlin,
+					shouldShowBurieds(), getStatusPanelHighlight()));
+		}
 	}
 
 	@Override
@@ -283,7 +285,8 @@ public final class GDXGame extends Game<Color> {
 				final boolean upd = current.updatePerlinSensitiveBGData(global, perlinCounter,
 						players.get(0));
 				if (upd) {
-					putMapsForPlayers(true, /* in doubt */ true);
+					// No need to recompute fov
+					putMapsForPlayers(false, /* in doubt */ true);
 					/* Schedule update */
 					requestRendering();
 				}
@@ -470,8 +473,7 @@ public final class GDXGame extends Game<Color> {
 
 		if (!put) {
 			/* To be safe, to avoid a "no update at move bug" */
-			putAll(false);
-			requestRendering();
+			putAllOnScreen();
 			put |= true;
 		}
 
@@ -570,7 +572,7 @@ public final class GDXGame extends Game<Color> {
 
 		if (update) {
 			/* Show/hide throwing path */
-			putMapsForPlayers(true);
+			putMapsForPlayersOnScreen();
 			/* Update accordingly */
 			requestRendering();
 		}
@@ -1070,6 +1072,7 @@ public final class GDXGame extends Game<Color> {
 
 	@Override
 	protected void putMargins() {
+		// FIXME Do that with SpriteBatch
 		if (renderer == null)
 			renderer = new ShapeRenderer();
 		final Color c = Global.DEBUG ? colorCenter.get(30, 30, 30) : colorCenter.getBlack();
@@ -1272,7 +1275,7 @@ public final class GDXGame extends Game<Color> {
 				if (phantomHolder != null) {
 					phantomHolder.phantom = null;
 					/* So that the phantom reappears */
-					putMapsForPlayers(true);
+					putMapsForPlayersOnScreen();
 				}
 				super.end();
 				/* So that the actor disappears */

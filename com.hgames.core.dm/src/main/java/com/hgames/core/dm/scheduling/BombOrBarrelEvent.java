@@ -145,7 +145,7 @@ public final class BombOrBarrelEvent<T> extends IEvent.Skeleton<T> {
 			bombOrBarrel.tick();
 			finished = false;
 			/* So that count is updated on map */
-			game.putMapsForPlayers(false);
+			game.putMapsForPlayersOnScreen();
 		}
 	}
 
@@ -255,7 +255,7 @@ public final class BombOrBarrelEvent<T> extends IEvent.Skeleton<T> {
 				}
 
 				/* To make the bomb/barrel disappear before triggering it */
-				game.putMapsForPlayers(true);
+				game.putMapsForPlayersOnScreen();
 
 				final BombKind bk = bombOrBarrel.getBombKind();
 

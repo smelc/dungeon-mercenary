@@ -350,8 +350,7 @@ public class StatusPanel extends Actor implements IStatusPanel {
 			}
 
 			private void update() {
-				StatusPanel.this.game.putAll(true);
-				StatusPanel.this.game.requestRendering();
+				StatusPanel.this.game.putAllOnScreen();
 			}
 
 		};

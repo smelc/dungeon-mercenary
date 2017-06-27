@@ -91,7 +91,7 @@ public class AssassinCorridorEventHandler implements IEventHandler {
 				final IMessages msgs = game.getMessages();
 				game.getMessageService()
 						.write(msgs.youHearAGrindingSoundAndSeeTheWallsBehindYou(visible, false));
-				game.putMapsForPlayers(true);
+				game.putMapsForPlayersOnScreen();
 				game.putStatusPanelOfAllPlayers(false, true);
 				game.requestRendering();
 			}
@@ -165,8 +165,7 @@ public class AssassinCorridorEventHandler implements IEventHandler {
 						game.getMessageService().write(msgs.youHearTheAssassinShoutAMenace(visible));
 						final AI ai = assassin.getAI();
 						ai.setHunting(player, true, false);
-						game.putAll(false);
-						game.requestRendering();
+						game.putAllOnScreen();
 					}
 
 					@Override

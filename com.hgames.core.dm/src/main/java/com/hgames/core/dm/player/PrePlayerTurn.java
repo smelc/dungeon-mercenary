@@ -97,13 +97,7 @@ public class PrePlayerTurn<T> {
 		if (suggestion != null)
 			showSuggestion(player, suggestion);
 
-		/*
-		 * We need to update's the status panel of 'player' to display the
-		 * health of monsters that entered its FOV.
-		 */
-		game.putAll(false);
-		game.requestRendering();
-
+		game.putAllOnScreen();
 		return true;
 	}
 

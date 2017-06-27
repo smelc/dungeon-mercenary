@@ -374,8 +374,7 @@ public final class MoveResolutioner<T> {
 					final String extraWelcome = msgs.welcome(novel.levelKind);
 					if (extraWelcome != null)
 						game.getMessageService().write(extraWelcome);
-					game.putAll(true);
-					game.requestRendering();
+					game.putAllOnScreen();
 					final Achievement a = com.hgames.core.dm.achievements.Achievement
 							.getDepthReach(novel.depth);
 					if (a != null)

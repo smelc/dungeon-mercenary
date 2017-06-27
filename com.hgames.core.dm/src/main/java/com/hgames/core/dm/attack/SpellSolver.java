@@ -1042,7 +1042,7 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 				 * (Z).
 				 */
 				level.remove(game, teleported, false, null, false);
-				game.putMapsForPlayers(false);
+				game.putMapsForPlayersOnScreen();
 				final boolean reappearitionVisibleFromPlayer = game.extras.visibleFromAPlayer(level, dest);
 				final MustRunnable reappearition = new MustRunnable() {
 					@Override
@@ -1059,7 +1059,7 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 							/* Reschedule */
 							if (!teleported.isPlayer())
 								game.getScheduler().schedule(new MonsterTurnEvent<T>(game, teleported));
-							game.putMapsForPlayers(false);
+							game.putMapsForPlayersOnScreen();
 						} else {
 							if (teleported.isPlayer()) {
 								/* Really place him */

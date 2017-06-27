@@ -118,8 +118,7 @@ public class AnimationsPerformer implements IAnimationsPerformer {
 							 * SquidPanel itself, and a parent's action run
 							 * before its children action (see Group::act).
 							 */
-							game.putAll(false);
-							game.requestRendering();
+							game.putAllOnScreen();
 						}
 					}
 				}

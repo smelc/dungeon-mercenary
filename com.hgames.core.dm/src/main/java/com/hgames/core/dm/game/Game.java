@@ -571,7 +571,7 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 			solveSpatter(level, spatters.get(i));
 
 		if (putMaps)
-			putMapsForPlayers(true);
+			putMapsForPlayersOnScreen();
 	}
 
 	public void solveKill(IAttacker attacker, IAnimate killed) {
@@ -684,7 +684,7 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 	}
 
 	@Override
-	public void putMaps(boolean fow, DrawOptions opts) {
+	public final void putMapsOnScreen(DrawOptions opts) {
 		@SuppressWarnings("unchecked")
 		final Level<T> current = (Level<T>) opts.level;
 		if (current == null)
@@ -721,8 +721,7 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 		map.bg.put(null, layers.bgColors);
 
 		map.lights.put(null, layers.lights);
-		if (fow)
-			map.fow.put(null, layers.fow);
+		map.fow.put(null, layers.fow);
 
 		if (throwMode != null) {
 			final T redc = colorCenter.getMessagesRedish();
@@ -758,22 +757,16 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 		}
 
 		map.lightsUnderFow.put(null, layers.lightsUnderFow);
+		requestRendering();
 	}
 
 	/**
 	 * Reputs all graphics components, which will get redraw soon.
-	 * 
-	 * @param margins
-	 *            Whether to reput margins too.
 	 */
-	// FIXME CH Delete the parameter and the call to putMargins
-	public void putAll(boolean margins) {
-		if (margins)
-			putMargins();
-		putMapsForPlayers(true);
+	public void putAllOnScreen() {
+		putMapsForPlayersOnScreen();
 		putStatusPanelOfAllPlayers(true, true);
-		// FIXME CH Do that:
-		// requestRendering();
+		requestRendering();
 	}
 
 	public abstract void fadeChangeLevel(MustRunnable changeLevel);

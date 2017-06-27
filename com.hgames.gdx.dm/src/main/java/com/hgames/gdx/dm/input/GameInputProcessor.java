@@ -63,7 +63,7 @@ public class GameInputProcessor implements InputProcessor {
 	protected final IKeysInterpretation ki;
 	private final CurrentlyMoving currentlyMoving;
 
-	private static final Boolean ALLOW_COMMAND_MODE = Boolean.FALSE;
+	private static final Boolean ALLOW_COMMAND_MODE = Boolean.TRUE;
 
 	/**
 	 * @param game
@@ -271,7 +271,7 @@ public class GameInputProcessor implements InputProcessor {
 			final Global global = game.getGlobal();
 			global.omniscient = !global.omniscient;
 			/* Redraw map */
-			game.putMapsForPlayers(true);
+			game.putMapsForPlayersOnScreen();
 			game.requestRendering();
 			return true;
 		}
@@ -581,7 +581,7 @@ public class GameInputProcessor implements InputProcessor {
 			final IAnimate thrower = game.getPlayerService().getPlayerWhoseTurnItIs();
 			final Queue<Coord> line = Bresenham.line2D(thrower.toCoord(), newEnd);
 			throwMode.set(game, thrower, line);
-			game.putMapsForPlayers(true);
+			game.putMapsForPlayersOnScreen();
 			game.requestRendering();
 		} else {
 			final IAnimate player = game.getPlayerService().getPlayerWhoseTurnItIs();

@@ -111,7 +111,7 @@ public abstract class ItemSolver<U, T extends Item> extends StuffSolver<U, T> {
 				 * It is required to redraw the symbol when item isn't dropped
 				 * below the player
 				 */
-				game.putMapsForPlayers(true);
+				game.putMapsForPlayersOnScreen();
 				/* Because a new item is visible if not put under the player */
 				game.putStatusPanel(ae, false, true);
 			}

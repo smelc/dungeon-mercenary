@@ -82,8 +82,7 @@ public class ApparitionAnimation {
 				visible = false;
 			}
 
-			game.putAll(false);
-			game.requestRendering();
+			game.putAllOnScreen();
 
 			post(added, visible);
 		}

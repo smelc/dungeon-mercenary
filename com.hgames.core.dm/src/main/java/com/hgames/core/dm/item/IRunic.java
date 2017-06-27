@@ -20,7 +20,6 @@ import squidpony.panel.IColoredString;
  * 
  * @author smelC
  */
-// FIXME CH Delete me, put everying in RunicKind
 public interface IRunic extends Item {
 
 	/**

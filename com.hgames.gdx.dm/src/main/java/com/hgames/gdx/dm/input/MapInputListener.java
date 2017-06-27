@@ -163,7 +163,7 @@ public class MapInputListener extends InputListener {
 			final Queue<Coord> line = Bresenham.line2D(doer.toCoord(), Coord.get(x, y));
 
 			throwMode.set(game, doer, line);
-			game.putMapsForPlayers(true);
+			game.putMapsForPlayersOnScreen();
 			game.requestRendering();
 
 			return true;

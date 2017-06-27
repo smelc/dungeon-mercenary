@@ -93,7 +93,7 @@ public final class PotionSpillEvent<T> extends IEvent.Skeleton<T> {
 		if (!someEffect)
 			game.getMessageService().write(global.messages.thePotionsFlaskUselessBreaksOnTheFloor(pk));
 
-		game.putAll(false);
+		game.putAllOnScreen();
 	}
 
 	@Override
