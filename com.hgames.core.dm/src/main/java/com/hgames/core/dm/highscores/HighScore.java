@@ -51,9 +51,8 @@ public interface HighScore {
 
 		public static final char GAMEJOLT_SPACE_REPLACER = '$';
 
-		// TODO CH Change param order (put desc after seed)
 		public Impl(int score, /* @Nullable */ String date, int local, int global,
-				/* @Nullable */ String desc, /* @Nullable */ String seed) {
+				/* @Nullable */ String seed, /* @Nullable */ String desc) {
 			this.score = score;
 			this.date = date;
 			this.local = local;

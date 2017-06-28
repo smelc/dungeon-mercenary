@@ -898,8 +898,8 @@ public final class GDXGame extends Game<Color> {
 					: global.messages.killedBy(winOrLose.getKiller(), level == null ? -1 : level.depth);
 		else
 			desc = description;
-		return new HighScore.Impl(extras.getScore(), date[0] + "-" + date[1] + "-" + date[2], -1, -1, desc,
-				null);
+		return new HighScore.Impl(extras.getScore(), date[0] + "-" + date[1] + "-" + date[2], -1, -1, null,
+				desc);
 	}
 
 	@Override

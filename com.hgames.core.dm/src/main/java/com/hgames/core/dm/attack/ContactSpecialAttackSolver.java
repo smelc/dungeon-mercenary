@@ -114,10 +114,12 @@ class ContactSpecialAttackSolver<T> {
 					cac.addInfo(messages.afraidOfYourSwingTheFooMustBackAway(pushed), null);
 				}
 				/* Special done correctly */
-				if (!animations.isEmpty())
-					// FIXME Create a Parallel animation
+				if (!animations.isEmpty()) {
+					// We want a sequential animation, since the monsters
+					// push each other.
 					cac.game.getAnimationsPerformer()
 							.enqueueAnimation(IAnimation.Sequence.create(level, animations));
+				}
 				return true;
 			} else {
 				Global.log(Tags.COMBAT,

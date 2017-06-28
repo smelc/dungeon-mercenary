@@ -115,7 +115,7 @@ public interface HighScores {
 				} else
 					break;
 			}
-			return new HighScore.Impl(score, date, rank, -1, desc, seed);
+			return new HighScore.Impl(score, date, rank, -1, seed, desc);
 		}
 
 		private static /* @Nullable */ String getValue(String key, String string, boolean quoted,

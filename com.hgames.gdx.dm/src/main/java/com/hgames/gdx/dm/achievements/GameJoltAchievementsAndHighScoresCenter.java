@@ -474,7 +474,7 @@ public class GameJoltAchievementsAndHighScoresCenter implements AchievementsAndH
 							"Mismatch in table ID (" + request.tableID + ") and seed received: " + seed);
 				}
 				scores.add(new HighScore.Impl(score.sort, score.stored, local ? idx : -1, local ? -1 : idx,
-						desc, request.tableID == null ? seed : request.tableID));
+						request.tableID == null ? seed : request.tableID, desc));
 				idx++;
 			}
 			final HighScores hs = new HighScores.Impl(scores);
@@ -508,7 +508,7 @@ public class GameJoltAchievementsAndHighScoresCenter implements AchievementsAndH
 						j++;
 					}
 					final HighScore hs = new HighScore.Impl(locScore, loc.getDate(), loc.getLocalRank(),
-							worldwide, loc.getDescription(), loc.getSeed());
+							worldwide, loc.getSeed(), loc.getDescription());
 					scores.add(hs);
 				} else {
 					/* Local score cannot appear in globals. No change. */
