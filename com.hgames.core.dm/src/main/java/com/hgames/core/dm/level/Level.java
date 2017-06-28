@@ -118,6 +118,16 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 	 */
 	public final Grid grid;
 
+	/** Rebuilt when reinitializing. Please don't use the package visiblity. */
+	/*
+	 * Note that we don't need to maintain this path when barrels are pushed,
+	 * because they don't count as blocking the mandatory path. We avoid
+	 * *generating* barrels on this path, but if the player blocks it, it's his
+	 * problem. In addition this fits the implementation, because reinit ignores
+	 * barrels when recomputing this path upon reloading.
+	 */
+	transient /* @Nullable */ HashSet<Coord> mandatoryPath;
+
 	/** The map's width. */
 	protected final int width;
 	/** The map's height. */
@@ -126,10 +136,16 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 	/** How this level was generated */
 	public final LevelKind levelKind;
 
-	/** The arch if the first level, otherwise the upward stair */
+	/**
+	 * The arch if the first level, otherwise the upward stair. If this field is
+	 * muted, {@link #mandatoryPath} should be updated accordingly.
+	 */
 	public Coord start;
 
-	/** The downward stair. Can be null if this is the last level */
+	/**
+	 * The downward stair. Can be null if this is the last level. If this field
+	 * is muted, {@link #mandatoryPath} should be updated accordingly.
+	 */
 	public /* @Nullable */Coord exit;
 
 	/**
@@ -252,6 +268,7 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 			throw new UnbuildableLevel("Instructions are null. This is an internal bug.");
 		this.levelKind = instructions.getLevelKind();
 		final RawMap gmap = instructions.getRawMap();
+		this.mandatoryPath = gmap.getMandatoryPath();
 
 		this.rawMap = gmap.rawMap;
 		assert LevelUtils.containsOnlyRawSymbols(rawMap);
@@ -293,7 +310,7 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 		final LevelPlacement placement = new LevelPlacement(this, instructions, stable, detail);
 
 		/* This method mutes 'items' and #floors */
-		placement.placeChests(lg.getNumberOfChests(depth), items, gmap.pathBetweenStairs);
+		placement.placeChests(lg.getNumberOfChests(depth), items, mandatoryPath);
 
 		/* This method requires 'perlinAffectedCells' to be set. */
 		placement.placeBarrels(lg, gmap);
@@ -328,7 +345,7 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 				forbiddenZonesForItems == null ? Collections.<Zone> emptyList() : forbiddenZonesForItems,
 				false);
 
-		closeDoors(stable, detail, lg, gmap.pathBetweenStairs, doors, placedItems);
+		closeDoors(stable, detail, lg, mandatoryPath, doors, placedItems);
 
 		placement.placeGravas();
 		placement.placeBookshelfs();
@@ -375,7 +392,7 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 		availables.removeZonesAdjacentTo(exit);
 		final EnumMultiset<SpecialRoomKind> shistory = lg.getSpecialRoomHistory();
 		final SpecialRoomCreatorInput input = new SpecialRoomCreatorInput(pool, iig, stable, detail, shistory,
-				this, gmap.pathBetweenStairs, zoi, availables, items);
+				this, Collections.unmodifiableSet(mandatoryPath), zoi, availables, items);
 		for (SpecialRoomCreator srcreator : srcreators) {
 			final SpecialRoomCreatorResult created = srcreator.create(input);
 			if (created == null) {
@@ -539,6 +556,16 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 		this.colorCenter = levelInput.icf;
 		this.layers = levelInput.layers;
 		this.canGo = new CanGo(this);
+
+		Queue<Coord> path = getPathBetweenWalls(start.x, start.y, exit.x, exit.y, true);
+		if (path == null)
+			Global.errLog(SquidTags.GENERATION,
+					"Cannot recompute mandatory path. This is bad, but I should be able to keep going.");
+		else {
+			this.mandatoryPath = Utils.toHashSet(path);
+			Global.infoLog(SquidTags.GENERATION, "Recomputed mandatory path for level " + depth
+					+ ". It is of size " + mandatoryPath.size() + ".");
+		}
 
 		grid.init(colorCenter, detail);
 
@@ -741,11 +768,10 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 		if (bound == 0)
 			return 0;
 		int result = 0;
-		/* TODO CH Provide the mandatory path */
 		final LevelPlacement placement = new LevelPlacement(this, null, stable, detail);
 		for (int i = 0; i < bound; ++i) {
 			final BarrelNCoord bnc = barrels.get(i);
-			final boolean placed = placement.placeBarrel(pool, null, bnc.bk, bnc.c, strategy, dry);
+			final boolean placed = placement.placeBarrel(pool, mandatoryPath, bnc.bk, bnc.c, strategy, dry);
 			result += (placed ? 1 : 0);
 		}
 		return result;
@@ -1348,19 +1374,41 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 	}
 
 	/**
+	 * Please don't go crazy on this method, especially if {@code mandatory}
+	 * holds.
+	 * 
+	 * @param mandatory
+	 *            Whether it's for the mandatory path. In this case only
+	 *            cardinal movements are allowed.
 	 * @return The path between (xstart, ystart) and (xend, yend), that can be
 	 *         walls; if any. This method handles that these cells aren't
 	 *         walkable.
 	 */
-	public /* @Nullable */ Queue<Coord> getPathBetweenWalls(int xstart, int ystart, int xend, int yend) {
+	public /* @Nullable */ Queue<Coord> getPathBetweenWalls(int xstart, int ystart, int xend, int yend,
+			boolean mandatory) {
 		final Coord altStart = grid.findClosestWalkableToGoTo(Coord.get(xstart, ystart), false);
 		if (altStart == null)
 			return null;
 		final Coord altDest = grid.findClosestWalkableToGoTo(Coord.get(xend, yend), false);
 		if (altDest == null)
 			return null;
-		final AStarSearch astar = getAStarSearch(MKind.PLAYER);
+		final AStarSearch astar;
+		if (mandatory) {
+			final SearchMaps smaps = SearchMaps.createForMandatoryPath(SearchMapsKind.CLASSICAL);
+			smaps.initStarSearch(this);
+			astar = smaps.starSearch;
+			// By initStarSearch
+			assert astar != null;
+		} else
+			// This map isn't adequate for the mandatory path, since it allows
+			// diagonal movement.
+			astar = getAStarSearch(MKind.PLAYER);
 		return astar.path(altStart, altDest);
+	}
+
+	/** Don't go crazy on this method */
+	public /* @Nullable */ Set<Coord> getMandatoryPath() {
+		return mandatoryPath == null ? null : Collections.unmodifiableSet(mandatoryPath);
 	}
 
 	/**
@@ -2161,15 +2209,15 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 		switch (smk) {
 		case WATERBORN:
 			if (waterbornMap == null)
-				waterbornMap = new SearchMaps(smk);
+				waterbornMap = SearchMaps.createForMonstersAndPlayers(smk);
 			return waterbornMap;
 		case FLYING:
 			if (flyersMap == null)
-				flyersMap = new SearchMaps(smk);
+				flyersMap = SearchMaps.createForMonstersAndPlayers(smk);
 			return flyersMap;
 		case CLASSICAL:
 			if (groundMap == null)
-				groundMap = new SearchMaps(smk);
+				groundMap = SearchMaps.createForMonstersAndPlayers(smk);
 			return groundMap;
 		}
 		throw Utils.newUnmatchedISE(smk);
@@ -2312,8 +2360,22 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 		/** Lazily allocated. Never visible as {@code null} outside Level. */
 		protected DijkstraMap dijsktraMap;
 
-		protected SearchMaps(SearchMapsKind kind) {
+		private final AStarSearch.SearchType searchType;
+		private final DijkstraMap.Measurement measurement;
+
+		private SearchMaps(SearchMapsKind kind, AStarSearch.SearchType searchType,
+				DijkstraMap.Measurement measurement) {
 			this.kind = kind;
+			this.searchType = searchType;
+			this.measurement = measurement;
+		}
+
+		protected static SearchMaps createForMonstersAndPlayers(SearchMapsKind kind) {
+			return new SearchMaps(kind, AStarSearch.SearchType.CHEBYSHEV, DijkstraMap.Measurement.CHEBYSHEV);
+		}
+
+		protected static SearchMaps createForMandatoryPath(SearchMapsKind kind) {
+			return new SearchMaps(kind, AStarSearch.SearchType.MANHATTAN, DijkstraMap.Measurement.MANHATTAN);
 		}
 
 		public void changeDijkstraStairsStatus(Level<?> encloser, boolean makePassable) {
@@ -2328,7 +2390,7 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 		}
 
 		protected void initStarSearch(Level<?> encloser) {
-			starSearch = Searchs.aStarSearch(encloser.rawMap, kind);
+			starSearch = Searchs.aStarSearch(encloser.rawMap, kind, searchType);
 			if (Global.DEBUG) {
 				Global.infoLog(Tags.GAME, "Initialized A* map for " + kind);
 				// Global.infoLog(Tags.GAME, starSearch.toString());
@@ -2336,7 +2398,7 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 		}
 
 		protected void initDijkstraSearch(Level<?> encloser) {
-			dijsktraMap = Searchs.dijkstraMap(encloser.rawMap, kind);
+			dijsktraMap = Searchs.dijkstraMap(encloser.rawMap, kind, measurement);
 			if (Global.DEBUG) {
 				Global.infoLog(Tags.GAME, "Initialized Dijkstra map for " + kind);
 				// Global.infoLog(Tags.GAME, dijsktraMap.toString());

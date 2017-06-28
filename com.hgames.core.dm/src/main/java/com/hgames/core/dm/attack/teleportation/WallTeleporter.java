@@ -161,13 +161,20 @@ public class WallTeleporter extends ThingTeleporter<IMapCell.Wall> {
 		}
 		case VANILLA: {
 			if (mandatoryPath == null) {
-				final Queue<Coord> path = level.getPathBetweenWalls(level.start.x, level.start.y,
-						level.exit.x, level.exit.y);
-				if (path == null) {
-					assert false;
-					return false;
+				// This is likely to be useless, because this.mandatoryPath
+				// was obtained in this way. But it's cheap anyway and we're
+				// trying to recover no matter what.
+				mandatoryPath = level.getMandatoryPath();
+				if (mandatoryPath == null) {
+					// Then try harder
+					final Queue<Coord> path = level.getPathBetweenWalls(level.start.x, level.start.y,
+							level.exit.x, level.exit.y, true);
+					if (path == null) {
+						assert false;
+						return false;
+					}
+					mandatoryPath = Utils.toHashSet(path);
 				}
-				mandatoryPath = Utils.toHashSet(path);
 			}
 			final boolean placed = placement.placeVanillaWall(mandatoryPath, destCoord.x, destCoord.y, false);
 			if (placed)

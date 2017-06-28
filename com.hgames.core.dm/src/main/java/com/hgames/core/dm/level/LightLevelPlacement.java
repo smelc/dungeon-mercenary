@@ -573,15 +573,13 @@ public class LightLevelPlacement {
 
 	/** Don't go crazy on this method. */
 	public List<Coord> getAltarsPlacementIterable(AltarAffectedPerlinCells.PatternKind pk, int bound) {
-		final Queue<Coord> mandatoryPath = level.getPathBetweenWalls(level.start.x, level.start.y,
-				level.exit.x, level.exit.y);
+		final HashSet<Coord> mandatoryPath = level.mandatoryPath;
 		if (mandatoryPath == null) {
 			Global.errLog(Tags.GAME, "Path between stairs cannot be found");
 			assert false;
 			return Collections.emptyList();
 		}
-		final Set<Coord> mPathSet = Utils.toHashSet(mandatoryPath);
-		final RawMap gmap = new RawMap(level.rawMap, mPathSet);
+		final RawMap gmap = new RawMap(level.rawMap, mandatoryPath);
 
 		List<Coord> result = null;
 
@@ -752,9 +750,9 @@ public class LightLevelPlacement {
 	}
 
 	public boolean placeStair(int x, int y, boolean upOrDown, boolean dry) {
-		if (!level.grid.isInGrid(x, y))
-			return false;
 		final IMapCell where = level.getMapCellAt(x, y);
+		if (where == null)
+			return false;
 		switch (where.getMapCellKind()) {
 		case CHASM:
 		case FLOOR:
@@ -770,7 +768,8 @@ public class LightLevelPlacement {
 			return false;
 
 		final Coord other = upOrDown ? level.exit : level.start;
-		if (level.getPathBetweenWalls(x, y, other.x, other.y) == null)
+		final Queue<Coord> path = level.getPathBetweenWalls(x, y, other.x, other.y, true);
+		if (path == null)
 			return false;
 
 		if (!dry) {
@@ -779,6 +778,7 @@ public class LightLevelPlacement {
 				level.start = chosen;
 			else
 				level.exit = chosen;
+			level.mandatoryPath = Utils.toHashSet(path);
 			if (Global.DEBUG)
 				Global.infoLog(SquidTags.GENERATION,
 						"Placing " + (upOrDown ? "up" : "down") + " stair at " + chosen);
@@ -1082,7 +1082,7 @@ public class LightLevelPlacement {
 			return false;
 		}
 
-		if (gmap.pathBetweenStairs.contains(center))
+		if (gmap.hasMandatoryPath() && gmap.getMandatoryPath().contains(center))
 			return false;
 
 		return placeAltar(center, pk, /* doesn't matter */ AltarKind.CHAOS,

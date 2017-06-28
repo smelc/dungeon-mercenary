@@ -174,7 +174,7 @@ public class DMMapGenerator implements MapGenerator {
 		result[stairUp.x][stairUp.y] = RawMapSymbol.STAIR_UP.getSym();
 		result[stairDown.x][stairDown.y] = RawMapSymbol.STAIR_DOWN.getSym();
 
-		final Set<Coord> betweenStairs;
+		final HashSet<Coord> betweenStairs;
 		{
 			final double[][] stairsMap = Searchs.astarMapForStairsPath(result);
 			/*
@@ -777,7 +777,7 @@ public class DMMapGenerator implements MapGenerator {
 		final Set<Coord> trieds = new HashSet<>();
 		while (!toTry.isEmpty()) {
 			final Coord current = toTry.removeFirst();
-			if (gmap.pathBetweenStairs != null && gmap.pathBetweenStairs.contains(current))
+			if (gmap.hasMandatoryPath() && gmap.getMandatoryPath().contains(current))
 				/* The zone is connected to the rest of the dungeon */
 				return null;
 			assert DungeonUtility.inLevel(gmap.rawMap, current);

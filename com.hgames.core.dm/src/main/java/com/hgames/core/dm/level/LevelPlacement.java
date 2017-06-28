@@ -405,9 +405,10 @@ public class LevelPlacement extends LightLevelPlacement {
 
 		int placeds = 0;
 		int dir = 0;
+		final /* @Nullable */ Collection<Coord> mandatoryPath = gmap.getMandatoryPath();
 		while (placeds < howMany && dir < BUFFER.length) {
 			final Direction d = BUFFER[dir];
-			placeds += placeBarrel(gmap.pathBetweenStairs, walkable.translate(d), bk, dry) ? 1 : 0;
+			placeds += placeBarrel(mandatoryPath, walkable.translate(d), bk, dry) ? 1 : 0;
 			dir++;
 		}
 		final boolean result = placeds == howMany;
@@ -569,9 +570,10 @@ public class LevelPlacement extends LightLevelPlacement {
 		final boolean flying = dangerous.isFlying();
 		/* Place in a room that isn't on the mandatory path */
 		int inspected = 0;
+		final Collection<Coord> mandatoryPath = gmap.getMandatoryPath();
 		for (Rectangle rectangle : stable.getRandomStartIterable(gmap.getRectangleRooms())) {
 			inspected++;
-			if (Rectangle.Utils.containsAny(rectangle, gmap.pathBetweenStairs))
+			if (mandatoryPath != null && Rectangle.Utils.containsAny(rectangle, mandatoryPath))
 				/* Room is on mandatory path. Skip it. */
 				continue;
 			if (!canPlaceWalkersIn(initial, 1, Rectangle.Utils.cellsList(rectangle), waterborn, flying))
@@ -1529,6 +1531,8 @@ public class LevelPlacement extends LightLevelPlacement {
 				}
 			}
 
+			final Collection<Coord> mandatoryPath = rmap.getMandatoryPath();
+
 			{
 				/* Place chests now */
 				final List<Coord> shuffle = stable.shuffle(throneFloor);
@@ -1538,7 +1542,7 @@ public class LevelPlacement extends LightLevelPlacement {
 				int placedChests = 0;
 				for (int i = 0; i < bound && placedChests < expectedNbChests; i++) {
 					final Coord floor = shuffle.get(i);
-					if (rmap.pathBetweenStairs.contains(floor)
+					if ((mandatoryPath != null && mandatoryPath.contains(floor))
 							|| (forbiddenChestLocations != null && forbiddenChestLocations.contains(floor)))
 						continue;
 					final boolean put = putChestInThroneRoomAt(rmap, floor, toPutInChest);
@@ -1566,6 +1570,7 @@ public class LevelPlacement extends LightLevelPlacement {
 	private boolean putChestInThroneRoomAt(RawMap rmap, Coord c, /* @Nullable */ Item item) {
 		if (!DungeonUtility.inLevel(level.grid.map, c))
 			return false;
+		final Collection<Coord> mandatoryPath = rmap.getMandatoryPath();
 		for (Direction dir : Direction.OUTWARDS) {
 			final Coord d = c.translate(dir);
 			if (!DungeonUtility.inLevel(level.grid.map, d))
@@ -1576,7 +1581,7 @@ public class LevelPlacement extends LightLevelPlacement {
 			case WALL:
 				return false;
 			case FLOOR:
-				if (rmap.pathBetweenStairs.contains(d))
+				if (mandatoryPath != null && mandatoryPath.contains(d))
 					return false;
 				final IMapCell.Floor floor = (IMapCell.Floor) mc;
 				if (floor.hasAnyAttribute() || floor.getWalker() != null)

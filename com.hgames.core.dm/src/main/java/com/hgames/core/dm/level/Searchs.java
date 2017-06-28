@@ -14,7 +14,8 @@ import squidpony.squidmath.AStarSearch;
  */
 public class Searchs {
 
-	public static AStarSearch aStarSearch(char[][] rawMap, SearchMapsKind smk) {
+	public static AStarSearch aStarSearch(char[][] rawMap, SearchMapsKind smk,
+			AStarSearch.SearchType searchType) {
 		final int width = rawMap.length;
 		final int height = width == 0 ? 0 : rawMap[0].length;
 		final double[][] weights = new double[width][height];
@@ -31,7 +32,7 @@ public class Searchs {
 			}
 		}
 
-		return new AStarSearch(weights, AStarSearch.SearchType.CHEBYSHEV);
+		return new AStarSearch(weights, searchType);
 	}
 
 	static double aStarWeight(RawMapSymbol rms, SearchMapsKind smk) {
@@ -46,7 +47,8 @@ public class Searchs {
 		throw Utils.newUnmatchedISE(smk);
 	}
 
-	public static DijkstraMap dijkstraMap(char[][] rawMap, SearchMapsKind smk) {
+	public static DijkstraMap dijkstraMap(char[][] rawMap, SearchMapsKind smk,
+			DijkstraMap.Measurement measurement) {
 		switch (smk) {
 		case CLASSICAL:
 		case FLYING:
@@ -67,7 +69,7 @@ public class Searchs {
 				}
 			}
 
-			return new DijkstraMap(weights, DijkstraMap.Measurement.CHEBYSHEV);
+			return new DijkstraMap(weights, measurement);
 		}
 		throw Utils.newUnmatchedISE(smk);
 	}

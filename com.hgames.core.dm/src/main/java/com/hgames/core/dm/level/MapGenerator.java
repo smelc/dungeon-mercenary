@@ -3,6 +3,7 @@ package com.hgames.core.dm.level;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Queue;
@@ -57,8 +58,12 @@ public interface MapGenerator {
 
 		public final char[][] rawMap;
 
-		/** The path between stairs, that should not be blocked */
-		public final Set<Coord> pathBetweenStairs;
+		/**
+		 * The path between stairs, that should not be blocked. Only consists of
+		 * cardinal moves. Beware that Level<?> takes ownership of this
+		 * set upon its creation.
+		 */
+		private final HashSet<Coord> pathBetweenStairs;
 
 		/** {@code null} if not yet computed */
 		protected /* @Nullable */ List<Rectangle> rectangleRooms;
@@ -72,7 +77,7 @@ public interface MapGenerator {
 		/** {@code null} if not yet computed */
 		private transient /* @Nullable */ Corridors corridors;
 
-		public RawMap(char[][] rawMap, Set<Coord> pathBetweenStairs) {
+		public RawMap(char[][] rawMap, HashSet<Coord> pathBetweenStairs) {
 			this.rawMap = rawMap;
 			this.pathBetweenStairs = pathBetweenStairs;
 		}
@@ -94,6 +99,15 @@ public interface MapGenerator {
 			if (path == null)
 				throw new Exception("Cannot find path between stairs");
 			this.pathBetweenStairs = Utils.toHashSet(path);
+		}
+
+		/* Should never return false */
+		public boolean hasMandatoryPath() {
+			return pathBetweenStairs != null;
+		}
+
+		public HashSet<Coord> getMandatoryPath() {
+			return pathBetweenStairs;
 		}
 
 		/**
