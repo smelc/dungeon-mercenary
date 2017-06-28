@@ -64,7 +64,7 @@ public class KongregateAchievementsAndHighScoresCenter implements AchievementsAn
 	}
 
 	@Override
-	public boolean getHighScoresSupport() {
+	public boolean supportGetsHighScores() {
 		// Kongregate has its own high scores.
 		return false;
 	}

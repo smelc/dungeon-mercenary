@@ -31,7 +31,7 @@ public class NopAchievementsAndHighScoresCenter implements AchievementsAndHighSc
 	}
 
 	@Override
-	public boolean getHighScoresSupport() {
+	public boolean supportGetsHighScores() {
 		return false;
 	}
 

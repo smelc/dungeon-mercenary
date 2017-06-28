@@ -122,7 +122,7 @@ public class GameJoltAchievementsAndHighScoresCenter implements AchievementsAndH
 	}
 
 	@Override
-	public boolean getHighScoresSupport() {
+	public boolean supportGetsHighScores() {
 		return true;
 	}
 

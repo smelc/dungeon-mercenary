@@ -41,14 +41,13 @@ public interface AchievementsAndHighScoresCenter {
 	 * @return true if {@link #getHighScores(String)} can return something
 	 *         non-null inside the future.
 	 */
-	// FIXME CH Rename me
-	public boolean getHighScoresSupport();
+	public boolean supportGetsHighScores();
 
 	/**
 	 * @param id
 	 * @return The high scores for the table identified by {@code id}. May
-	 *         contain {@code null} as a value if
-	 *         {@link #getHighScoresSupport()} doesn't hold.
+	 *         contain {@code null} as a value if {@link #supportGetsHighScores()}
+	 *         doesn't hold.
 	 */
 	public Future<HighScores> getHighScores(String id);
 

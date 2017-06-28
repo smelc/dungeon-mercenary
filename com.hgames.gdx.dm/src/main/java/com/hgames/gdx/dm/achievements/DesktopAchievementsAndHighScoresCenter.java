@@ -57,7 +57,7 @@ public class DesktopAchievementsAndHighScoresCenter implements AchievementsAndHi
 	}
 
 	@Override
-	public boolean getHighScoresSupport() {
+	public boolean supportGetsHighScores() {
 		return true;
 	}
 
