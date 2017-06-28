@@ -45,7 +45,7 @@ public class MapInputListener extends InputListener {
 
 	@Override
 	public boolean touchDown(InputEvent event, float x, float y, int pointer, int button) {
-		if (!game.getPlayerService().isPlayerTurn() && !game.extras.isLost()) {
+		if (!game.getPlayerService().isPlayerTurn() && !game.getExtras().isLost()) {
 			GameInputProcessor.handleNotPlayerTurn(game);
 			return false;
 		}
@@ -103,12 +103,13 @@ public class MapInputListener extends InputListener {
 			touchUpOnPlayer(player);
 			return;
 		} else {
-			if (game.extras.isInPathChoosingMode()) {
+			final GameExtras<?> gextras = game.getExtras();
+			if (game.getExtras().isInPathChoosingMode()) {
 				if (Buttons.RIGHT == button) {
 					/* Cancel throw */
-					game.extras.turnPathChoosingModeOFF();
+					gextras.turnPathChoosingModeOFF();
 				} else
-					game.extras.resolvePathChoosingMode();
+					gextras.resolvePathChoosingMode();
 			} else {
 				final Direction d = Direction.getDirection(x - px, y - py);
 				if (d != Direction.NONE)
@@ -126,7 +127,8 @@ public class MapInputListener extends InputListener {
 
 	@Override
 	public boolean mouseMoved(InputEvent event, float fx, float fy) {
-		game.extras.clearHighlights();
+		final GameExtras<?> gextras = game.getExtras();
+		gextras.clearHighlights();
 
 		final Level<?> current = game.getCurrentLevel();
 		if (!canTranslateXorY(current))
@@ -151,7 +153,7 @@ public class MapInputListener extends InputListener {
 			return false;
 		final IAnimate doer = ps.getPlayerWhoseTurnItIs();
 
-		if (game.extras.isInPathChoosingMode() && game.getThrowMode().getSolver()
+		if (gextras.isInPathChoosingMode() && game.getThrowMode().getSolver()
 				.getPathChoosingSolverKind() != PathChoosingSolverKind.DESCRIPTION) {
 			final PathChoosingMode throwMode = game.getThrowMode();
 			assert throwMode != null;
@@ -189,7 +191,7 @@ public class MapInputListener extends InputListener {
 					final InRightPartElement rpe = GameExtras.rightPartElementOf(game.getColorCenter(), level,
 							mc, mcCoord, true);
 					if (rpe != null)
-						game.extras.addHighLight(rpe);
+						gextras.addHighLight(rpe);
 				}
 			}
 
@@ -240,7 +242,7 @@ public class MapInputListener extends InputListener {
 
 	private void touchUpOnPlayer(IAnimate player) {
 		assert !player.isDead();
-		if (game.extras.isInPathChoosingMode()) {
+		if (game.getExtras().isInPathChoosingMode()) {
 			GameInputProcessor.resolveThrowModeOnCaster(game);
 		} else {
 			/* Nothing done for now */

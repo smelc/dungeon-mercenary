@@ -1073,7 +1073,7 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 			return false;
 		}
 		final boolean disappearanceVisible = teleported.isPlayer()
-				|| game.extras.visibleFromAPlayer(levelAtStart, teleported.toCoord());
+				|| game.getExtras().visibleFromAPlayer(levelAtStart, teleported.toCoord());
 		final boolean playerCasted = attacker.isPlayer();
 		if (playerCasted && !teleported.isPlayer())
 			game.getScheduler().stripMonster(teleported); // (Z).
@@ -1097,7 +1097,7 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 				levelAtStart.remove(game, teleported, false, null, false);
 				game.putMapsForPlayersOnScreen();
 				final boolean reappearitionVisibleFromPlayer = teleported.isPlayer()
-						|| game.extras.visibleFromAPlayer(levelAtStart, dest);
+						|| game.getExtras().visibleFromAPlayer(levelAtStart, dest);
 				final MustRunnable reappearition = new MustRunnable() {
 					@Override
 					protected void run0() {
@@ -1108,7 +1108,7 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 						final boolean added = levelAtStart.addAnimateElementAt(true, teleported, dest,
 								Direction.OUTWARDS, false);
 						if (added) {
-							if (game.extras.visibleFromAPlayer(levelAtStart, dest))
+							if (game.getExtras().visibleFromAPlayer(levelAtStart, dest))
 								game.getMessageService().write(messages.theFooTeleportsInABlueHaze(teleported,
 										false, disappearanceVisible), icolor);
 							/* Reschedule */

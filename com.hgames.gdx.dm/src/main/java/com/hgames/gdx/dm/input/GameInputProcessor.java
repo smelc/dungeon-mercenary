@@ -24,6 +24,7 @@ import com.hgames.core.dm.command.Command;
 import com.hgames.core.dm.effect.Effect;
 import com.hgames.core.dm.effect.EffectKind;
 import com.hgames.core.dm.game.Game;
+import com.hgames.core.dm.game.GameExtras;
 import com.hgames.core.dm.game.IGame;
 import com.hgames.core.dm.game.InputService;
 import com.hgames.core.dm.gridelement.Attributes;
@@ -83,7 +84,7 @@ public class GameInputProcessor implements InputProcessor {
 			return false;
 
 		final boolean isPlayerTurn = game.getPlayerService().isPlayerTurn();
-		final boolean lost = game.extras.isLost();
+		final boolean lost = game.getExtras().isLost();
 		final boolean someMenu = game.getMenusManager().isSomeMenuOpen();
 
 		if (!lost) {
@@ -121,7 +122,7 @@ public class GameInputProcessor implements InputProcessor {
 
 		currentlyMoving.setNotMoving();
 
-		final boolean lost = game.extras.isLost();
+		final boolean lost = game.getExtras().isLost();
 		final IPlayerService<IAnimate> ps = game.getPlayerService();
 		if (ps.isPlayerTurn()) {
 			if (lost)
@@ -150,7 +151,7 @@ public class GameInputProcessor implements InputProcessor {
 							& tw.impactPoint.equals(ps.getPlayerWhoseTurnItIs().toCoord())) {
 						return resolveThrowModeOnCaster(game);
 					} else {
-						game.extras.resolvePathChoosingMode();
+						game.getExtras().resolvePathChoosingMode();
 						return true;
 					}
 				}
@@ -178,7 +179,8 @@ public class GameInputProcessor implements InputProcessor {
 		if (isLocked())
 			return false;
 
-		final boolean lost = game.extras.isLost();
+		final GameExtras<?> gextras = game.getExtras();
+		final boolean lost = gextras.isLost();
 
 		if (!game.getPlayerService().isPlayerTurn() && !lost) {
 			handleNotPlayerTurn(game);
@@ -217,7 +219,7 @@ public class GameInputProcessor implements InputProcessor {
 			return true;
 		}
 
-		final boolean throwMode = game.extras.isInPathChoosingMode();
+		final boolean throwMode = gextras.isInPathChoosingMode();
 
 		if (!throwMode) {
 			for (ToggableMenu tp : ToggableMenu.values()) {
@@ -297,10 +299,10 @@ public class GameInputProcessor implements InputProcessor {
 			if (mm.isSomeMenuOpen()) {
 				mm.closeAnyMenu();
 				game.requestRendering();
-			} else if (game.extras.isInPathChoosingMode()) {
-				game.extras.turnPathChoosingModeOFF();
-			} else if (escape && game.extras.isInCommandMode()) {
-				game.extras.exitCommandMode(false);
+			} else if (gextras.isInPathChoosingMode()) {
+				gextras.turnPathChoosingModeOFF();
+			} else if (escape && gextras.isInCommandMode()) {
+				gextras.exitCommandMode(false);
 			} else {
 				mm.openResumeSaveQuitMenu(Direction.NONE);
 			}
@@ -366,27 +368,29 @@ public class GameInputProcessor implements InputProcessor {
 	private boolean tryEnterCommandMode(char typed) {
 		if (!ALLOW_COMMAND_MODE)
 			return false;
-		if (game.extras.isInCommandMode())
+		final GameExtras<?> gextras = game.getExtras();
+		if (gextras.isInCommandMode())
 			return false;
 		if (!ki.isCommand(typed))
 			return false;
-		game.extras.enterCommandMode();
+		gextras.enterCommandMode();
 		return true;
 	}
 
 	private boolean tryContinueOrCancelCommand(char typed) {
 		if (!ALLOW_COMMAND_MODE)
 			return false;
-		if (!game.extras.isInCommandMode())
+		final GameExtras<?> gextras = game.getExtras();
+		if (!gextras.isInCommandMode())
 			return false;
 		if (ki.isBackSpace(typed)) {
-			game.extras.handleCommandBackspace();
-			final Command command = game.extras.getCommand();
+			gextras.handleCommandBackspace();
+			final Command command = gextras.getCommand();
 			if (command == null || command.getText().isEmpty())
-				game.extras.exitCommandMode(false);
+				gextras.exitCommandMode(false);
 			return true;
 		} else if (Character.isLetterOrDigit(typed) || typed == '+' || typed == ' ') {
-			game.extras.handleCommandCharacter(typed);
+			gextras.handleCommandCharacter(typed);
 			return true;
 		} else
 			return false;
@@ -395,14 +399,15 @@ public class GameInputProcessor implements InputProcessor {
 	private boolean tryExitCommandMode(int keycode) {
 		if (!ALLOW_COMMAND_MODE)
 			return false;
-		if (!game.extras.isInCommandMode())
+		final GameExtras<?> gextras = game.getExtras();
+		if (!gextras.isInCommandMode())
 			return false;
 		if (keycode == Keys.ESCAPE) {
-			game.extras.exitCommandMode(false);
+			gextras.exitCommandMode(false);
 			return true;
 		}
 		if (keycode == Keys.ENTER) {
-			game.extras.exitCommandMode(true);
+			gextras.exitCommandMode(true);
 			return true;
 		}
 		return false;
@@ -437,7 +442,7 @@ public class GameInputProcessor implements InputProcessor {
 		if (stage == null)
 			return false;
 		else {
-			final boolean lost = game.extras.isLost();
+			final boolean lost = game.getExtras().isLost();
 			if (lost) {
 				handleLoosing();
 				return true;
@@ -464,7 +469,7 @@ public class GameInputProcessor implements InputProcessor {
 		if (isLocked())
 			return false;
 
-		if (!game.getPlayerService().isPlayerTurn() && !game.extras.isLost()) {
+		if (!game.getPlayerService().isPlayerTurn() && !game.getExtras().isLost()) {
 			handleNotPlayerTurn(game);
 			return false;
 		}
@@ -495,7 +500,7 @@ public class GameInputProcessor implements InputProcessor {
 			return false;
 		}
 
-		final boolean lost = game.extras.isLost();
+		final boolean lost = game.getExtras().isLost();
 
 		if (lost) {
 			/* Do nothing */
@@ -523,7 +528,7 @@ public class GameInputProcessor implements InputProcessor {
 		currentlyMoving.addDeltaTime(delta);
 		if (!currentlyMoving.shouldHandleContinuousMove())
 			return false;
-		if (game.extras.isLost()) {
+		if (game.getExtras().isLost()) {
 			currentlyMoving.setNotMoving();
 			return false;
 		}
@@ -560,9 +565,10 @@ public class GameInputProcessor implements InputProcessor {
 			return;
 		}
 
-		assert !game.extras.isLost();
+		final GameExtras<?> gextras = game.getExtras();
+		assert !gextras.isLost();
 
-		if (game.extras.isInPathChoosingMode()) {
+		if (gextras.isInPathChoosingMode()) {
 			final PathChoosingMode throwMode = game.getThrowMode();
 			assert throwMode != null;
 			if (throwMode.userCursor == null) {
@@ -573,7 +579,7 @@ public class GameInputProcessor implements InputProcessor {
 			}
 			final Coord newEnd = throwMode.userCursor.translate(d);
 			{
-				final Coord vp = game.extras.absoluteToSquidMapViewPort(newEnd);
+				final Coord vp = gextras.absoluteToSquidMapViewPort(newEnd);
 				if (!DungeonUtility.inLevel(game.getCurrentLevel().grid.map, vp))
 					/* Disallowed move */
 					return;
@@ -600,9 +606,9 @@ public class GameInputProcessor implements InputProcessor {
 			killer = null;
 		} else {
 			final IAnimate player = players.get(0);
-			killer = game.extras.getKillers().get(player);
+			killer = game.getExtras().getKillers().get(player);
 		}
-		game.handleWinOrLose(new IWinOrLose.Lost(killer, game.extras.getScore()));
+		game.handleWinOrLose(new IWinOrLose.Lost(killer, game.getExtras().getScore()));
 		return true;
 	}
 
@@ -719,7 +725,7 @@ public class GameInputProcessor implements InputProcessor {
 		if (spell == null || spell.isBlank())
 			return false;
 
-		final boolean inThrowMode = game.extras.isInPathChoosingMode();
+		final boolean inThrowMode = game.getExtras().isInPathChoosingMode();
 		/* @Nullable */ Spell spellInThrowMode = null;
 
 		if (inThrowMode) {
@@ -801,7 +807,7 @@ public class GameInputProcessor implements InputProcessor {
 					game.getMenusManager().closeAnyMenu();
 					if (doIt)
 						/* End throw mode */
-						game.extras.resolvePathChoosingMode();
+						game.getExtras().resolvePathChoosingMode();
 				}
 			};
 			final ColoredStringList<Color> text = ColoredStringList.create();
@@ -813,7 +819,7 @@ public class GameInputProcessor implements InputProcessor {
 			if (Global.DEBUG)
 				Global.infoLog(Tags.GAME, "Solving throwing or casting of " + source
 						+ " on itself doesn't require a confirmation. Going on.");
-			game.extras.resolvePathChoosingMode();
+			game.getExtras().resolvePathChoosingMode();
 		}
 		return true;
 	}

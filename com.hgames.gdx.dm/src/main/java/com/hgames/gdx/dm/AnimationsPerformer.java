@@ -23,6 +23,7 @@ import com.hgames.core.dm.animations.IAnimation.AnimationKind;
 import com.hgames.core.dm.animations.IAnimationsPerformer;
 import com.hgames.core.dm.animations.statuspanel.StatusPanelAnimation;
 import com.hgames.core.dm.color.HColorCenter;
+import com.hgames.core.dm.game.GameExtras;
 import com.hgames.core.dm.game.InputService;
 import com.hgames.core.dm.gridelement.IMapCell;
 import com.hgames.core.dm.gridelement.IMapCellAffector;
@@ -399,8 +400,9 @@ public class AnimationsPerformer implements IAnimationsPerformer {
 				game.addProjectileAnimation(delay, slide.start, sym, end, color, duration, true,
 						todo.getPost(), slide.affector);
 			} else {
-				final Coord vpStart = vpClamp(game.extras.absoluteToSquidMapViewPort(slide.start));
-				final Coord vpEnd = vpClamp(game.extras.absoluteToSquidMapViewPort(end));
+				final GameExtras<Color> gextras = game.getExtras();
+				final Coord vpStart = vpClamp(gextras.absoluteToSquidMapViewPort(slide.start));
+				final Coord vpEnd = vpClamp(gextras.absoluteToSquidMapViewPort(end));
 				// affector is not supported in this handler
 				assert slide.affector == null;
 				game.mapFGPanel.slide(vpStart.x, vpStart.y, String.valueOf(sym), color, vpEnd.x, vpEnd.y,
@@ -585,8 +587,9 @@ public class AnimationsPerformer implements IAnimationsPerformer {
 		final Map<CoordNDouble, CoordNDouble> result = new HashMap<CoordNDouble, CoordNDouble>(
 				application.size());
 
+		final GameExtras<Color> gextras = game.getExtras();
 		for (CoordNDouble entry : application) {
-			final Coord relative = game.extras.absoluteToSquidMapViewPort(entry.c);
+			final Coord relative = gextras.absoluteToSquidMapViewPort(entry.c);
 			if (relative == null)
 				/* Unavailable */
 				continue;

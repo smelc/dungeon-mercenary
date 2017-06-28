@@ -115,8 +115,7 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 	/** The level of the players, and the levels before and after them */
 	protected final Set<Level<T>> toSchedule = new HashSet<Level<T>>();
 
-	// FIXME CH Make me protected
-	public final transient GameExtras<T> extras;
+	protected final transient GameExtras<T> extras;
 
 	public final PrePlayerTurn<T> ppt;
 

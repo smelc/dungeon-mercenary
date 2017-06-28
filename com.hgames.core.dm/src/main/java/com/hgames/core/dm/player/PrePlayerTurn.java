@@ -70,7 +70,7 @@ public class PrePlayerTurn<T> {
 						Colors.MESSAGES_REDISH);
 				if (current != null)
 					current.remove(game, player, true, null, false);
-				game.extras.setKiller(player, new IAttacker.Impl(null, null, AttackerKind.POISON));
+				game.getExtras().setKiller(player, new IAttacker.Impl(null, null, AttackerKind.POISON));
 			}
 			if (!dead) {
 				if (monochromatic && !player.getAttributes().hasEffect(EffectKind.MONOCHROMATISM)) {

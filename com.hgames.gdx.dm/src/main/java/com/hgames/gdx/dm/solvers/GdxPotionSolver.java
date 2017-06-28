@@ -40,7 +40,7 @@ public final class GdxPotionSolver<U> extends PotionSolver<U> {
 	public void doThrow(Coord[] beam, final Coord where) {
 		if (shouldSuggestPanelShortcut) {
 			assert pak == PotionActionKind.THROW;
-			game.extras.maybeSuggestPossibleUseOfShortcut(pak.toShortcutSuggestionKind(), item);
+			game.getExtras().maybeSuggestPossibleUseOfShortcut(pak.toShortcutSuggestionKind(), item);
 		}
 		removeFromInventory();
 		final ThrowSolver<U> subSolver = new ThrowSolver<U>(game) {

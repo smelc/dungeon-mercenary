@@ -55,7 +55,8 @@ public final class PathChoosingMode {
 	}
 
 	public <T> void set(Game<T> game, IAnimate thrower, Queue<Coord> fullPath) {
-		game.extras.clearHighlights();
+		final GameExtras<?> gextras = game.getExtras();
+		gextras.clearHighlights();
 		set(thrower, fullPath);
 		final Level<T> level = game.getCurrentLevel();
 		if (level == null)
@@ -67,27 +68,26 @@ public final class PathChoosingMode {
 		final int bsz = buf.size();
 		for (int i = 0; i < bsz; i++) {
 			final Coord c = buf.get(i);
-			game.extras
-					.addHighLight(GameExtras.rightPartElementOf(hcc, level, level.getMapCellAt(c), c, true));
+			gextras.addHighLight(GameExtras.rightPartElementOf(hcc, level, level.getMapCellAt(c), c, true));
 		}
 		if (orangePath != null) {
 			for (Coord c : orangePath) {
 				if (!buf.contains(c))
-					game.extras.addHighLight(
+					gextras.addHighLight(
 							GameExtras.rightPartElementOf(hcc, level, level.getMapCellAt(c), c, true));
 			}
 		}
 		final boolean addUserCursor = userCursor != null && !buf.contains(userCursor) && (orangePath == null
 				|| (orangePath.length == 0 || !orangePath[orangePath.length - 1].equals(userCursor)));
 		if (addUserCursor)
-			game.extras.addHighLight(GameExtras.rightPartElementOf(hcc, level, level.getMapCellAt(userCursor),
+			gextras.addHighLight(GameExtras.rightPartElementOf(hcc, level, level.getMapCellAt(userCursor),
 					userCursor, true));
 		final boolean addImpactPoint = impactPoint != null && !buf.contains(impactPoint)
 				&& (userCursor == null || !userCursor.equals(impactPoint))
 				&& (orangePath == null || !Arrays.contains(orangePath, impactPoint, true));
 		if (addImpactPoint)
-			game.extras.addHighLight(GameExtras.rightPartElementOf(hcc, level,
-					level.getMapCellAt(impactPoint), impactPoint, true));
+			gextras.addHighLight(GameExtras.rightPartElementOf(hcc, level, level.getMapCellAt(impactPoint),
+					impactPoint, true));
 		pool.freeALC(buf);
 	}
 

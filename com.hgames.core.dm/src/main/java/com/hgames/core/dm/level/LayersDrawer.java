@@ -179,7 +179,7 @@ class LayersDrawer<T> {
 					if (!omniscient && visible || known || telepathyVisible) {
 						final boolean beforehand = stackedElements[mapx][mapy].recordSeenByPlayer();
 						if (!beforehand)
-							game.extras.incrementScore(1);
+							game.getExtras().incrementScore(1);
 					}
 				} else {
 					/* neither known nor seen element */
