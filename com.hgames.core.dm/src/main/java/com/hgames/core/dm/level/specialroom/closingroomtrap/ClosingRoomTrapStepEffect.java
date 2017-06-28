@@ -144,7 +144,7 @@ final class ClosingRoomTrapStepEffect implements IEventHandler {
 					tint = hcc.unsafeToIColor(ilc.getWalls(Layer.FG).get(0));
 				final List<IAnimation> subs = new ArrayList<IAnimation>(doorsTurned);
 				for (final Coord affectedDoor : affectedDoors) {
-					final IAnimation.Tint anim = new IAnimation.Tint(level, -1, affectedDoor, tint, false);
+					final IAnimation.Tint anim = new IAnimation.Tint(level, affectedDoor, tint, false);
 					anim.setPost(createReplaceDoorByWallRunnable(game, level, affectedDoor));
 					subs.add(anim);
 					anim.setLockInputAndIgnoreScheduling(true);

@@ -394,8 +394,8 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 				Math.min(currentHealth + SpellKind.getHealthAmount(spell.getEffectiveLevel()), fullHealth));
 		final int healthAfter = spellTarget.getHealth();
 		assert healthAfter <= fullHealth;
-		final IAnimation pre = visibleByPlayersFOV(attacker)
-				? new IAnimation.Tint(attacker.getLevel(), -1, attacker.toCoord(), icolor, false) : null;
+		final IAnimation pre = visibleByPlayersFOV(attacker) ? new IAnimation.Tint(attacker, icolor, false)
+				: null;
 		final IAnimation post;
 		final IAnimationsPerformer animationsPerformer = game.getAnimationsPerformer();
 		if (visibleByPlayersFOV(spellTarget)) {
@@ -949,8 +949,7 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 
 	private void addTeleportationAnimation(Coord c) {
 		if (attacker.hasLevel())
-			addAnimation(new IAnimation.Tint(attacker.getLevel(), -1, c, SpellKind.TELEPORTATION.getIColor(),
-					false));
+			addAnimation(new IAnimation.Tint(attacker, c, SpellKind.TELEPORTATION.getIColor(), false));
 		else
 			assert false;
 	}
@@ -1291,7 +1290,7 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 		}
 		final IAnimation animation;
 		if (start.equals(end))
-			animation = new IAnimation.Tint(level, -1, end, color, false);
+			animation = new IAnimation.Tint(level, end, color, false);
 		else {
 			/* To avoid including the caster in the beam */
 			final Coord shiftedStart = start.translate(Direction.toGoTo(start, end));

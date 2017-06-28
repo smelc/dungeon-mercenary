@@ -39,7 +39,7 @@ public class DisjunctiveParser implements Parser {
 			final String discrPrefix = operand.getDiscriminatingPrefix()
 					+ (operand.parsesSuffix() ? " " : "");
 			if (text.startsWith(discrPrefix))
-				return operand.parseSuffix(text, text.substring(discrPrefix.length()));
+				return operand.parseSuffix(full, text.substring(discrPrefix.length()));
 		}
 		final List<String> prefixes = new ArrayList<String>();
 		for (Parser operand : operands)

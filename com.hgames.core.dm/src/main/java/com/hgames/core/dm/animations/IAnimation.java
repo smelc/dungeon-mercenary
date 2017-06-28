@@ -588,9 +588,16 @@ public interface IAnimation {
 			this.tint = tint;
 		}
 
-		// FIXME CH Use this constructor more often
+		public Tint(Level<?> level, Coord target, IColor tint, Boolean filterWalls) {
+			this(level, -1, target, tint, filterWalls);
+		}
+
 		public Tint(IAnimate target, IColor tint, Boolean filterWalls) {
-			this(target.getLevel(), -1, target.toCoord(), tint, filterWalls);
+			this(target, target.toCoord(), tint, filterWalls);
+		}
+
+		public Tint(IAnimate animate, Coord target, IColor tint, Boolean filterWalls) {
+			this(animate.getLevel(), -1, target, tint, filterWalls);
 		}
 
 		/**
@@ -600,7 +607,7 @@ public interface IAnimation {
 		 * @return A tint with a default duration.
 		 */
 		public static Tint create(Level<?> level, Coord target, IColor tint, boolean filterWalls) {
-			return new Tint(level, -1f, target, tint, filterWalls);
+			return new Tint(level, target, tint, filterWalls);
 		}
 
 		@Override

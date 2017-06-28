@@ -93,8 +93,7 @@ final class TreasureChoiceRoomStepEffect implements IEventHandler {
 			howMany++;
 			if (Boolean.TRUE.equals(pickupLevel.visibleByPlayersFOV(whereAnItemIs)))
 				howManyVisible++;
-			final IAnimation.Tint tint = new IAnimation.Tint(pickupLevel, -1, whereAnItemIs, Colors.WHITE,
-					true);
+			final IAnimation.Tint tint = new IAnimation.Tint(pickupLevel, whereAnItemIs, Colors.WHITE, true);
 			tint.setPost(new MustRunnable() {
 				@Override
 				protected void run0() {
