@@ -177,12 +177,13 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 
 	/**
 	 * This map is complete, it neither misses a team, nor a monster; and is
-	 * always up-to-date. It does not contain dead elements. XXX could be
-	 * transient.
+	 * always up-to-date. It does not contain dead elements.
 	 * 
+	 * <p>
 	 * It concerns non-engraved monsters.
+	 * </p>
 	 */
-	private final EnumMap<Team, HashSet<Coord>> teamToCoords = new EnumMap<>(Team.class);
+	private transient EnumMap<Team, HashSet<Coord>> teamToCoords = new EnumMap<>(Team.class);
 
 	/** Maps for non waterborn monsters. Lazily initialized. */
 	protected transient SearchMaps groundMap;
@@ -293,7 +294,7 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 			this.chasms = new ArrayList<Coord>(64);
 			this.deepWaters = new ArrayList<Coord>(64);
 
-			fillBGColorsAndWalkablesAndStairsAndPerlin(stable);
+			fillBGColorsAndWalkablesAndStairsAndPerlinAndTeamToCoords(stable);
 		}
 
 		/*
@@ -419,7 +420,8 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 	}
 
 	/** This method sets {@link #exit} and {@link #start}. */
-	private void fillBGColorsAndWalkablesAndStairsAndPerlin(RNG stable) throws UnbuildableLevel {
+	private void fillBGColorsAndWalkablesAndStairsAndPerlinAndTeamToCoords(RNG stable)
+			throws UnbuildableLevel {
 		final ILevelColors<T> colors = colorCenter.getLevelColors();
 
 		final IMapCell[][] map = grid.map;
@@ -453,12 +455,37 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 					continue;
 				}
 
+				final Coord coord = Coord.get(i, j);
+
+				final IMapCell mc = map[i][j];
+				if (mc != null) {
+					switch (mc.getMapCellKind()) {
+					case CHASM:
+					case FLOOR:
+						final IMapCell.ChasmOrFloor cof = (IMapCell.ChasmOrFloor) mc;
+						final IAnimate walker = cof.getWalker();
+						if (walker != null && !walker.isDead()) {
+							final Team team = walker.getTeam();
+							HashSet<Coord> coords = teamToCoords.get(team);
+							if (coords == null) {
+								coords = new HashSet<Coord>(team.toLevelSize());
+								teamToCoords.put(team, coords);
+							}
+							coords.add(coord);
+						}
+						break;
+					case WALL:
+						break;
+					}
+				} else
+					assert false;
+
 				// This code must be consistent with IMapCell::toRawMapSymbol
 
 				switch (rms) {
 				case CHASM: {
 					backgroundColors[i][j] = chasmBG;
-					chasms.add(Coord.get(i, j));
+					chasms.add(coord);
 					continue;
 				}
 				case DOOR: {
@@ -467,9 +494,9 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 					 * later on in 'closeDoors' (when called from the
 					 * constructor).
 					 */
-					final IMapCell.Floor stack = (IMapCell.Floor) map[i][j];
+					final IMapCell.Floor stack = (IMapCell.Floor) mc;
 					if (stack.hasDoor()) {
-						floors.add(Coord.get(i, j));
+						floors.add(coord);
 						backgroundColors[i][j] = stack.getDoor().requiresKey()
 								? stable.getRandomElement(closedDoorsBG) : colors.getOpenDoorsBG();
 						continue;
@@ -481,9 +508,8 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 				case FLOOR:
 				case GRASS:
 				case HIGH_GRASS:
-					final Coord coord = Coord.get(i, j);
 					floors.add(coord);
-					final IMapCell.Floor floor = (IMapCell.Floor) map[i][j];
+					final IMapCell.Floor floor = (IMapCell.Floor) mc;
 					if (floor.getFireStatus() != null)
 						firePerlinAffectedCells.add(coord);
 					final FloorTerrain lop = floor.getLiquidOrPlant();
@@ -505,20 +531,19 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 					backgroundColors[i][j] = currentColor;
 
 					if (rms == RawMapSymbol.STAIR_UP)
-						start = Coord.get(i, j);
+						start = coord;
 					else if (rms == RawMapSymbol.STAIR_DOWN)
-						exit = Coord.get(i, j);
+						exit = coord;
 
 					continue;
 				}
 				case SHALLOW_WATER:
 				case DEEP_WATER: {
 					final boolean shallow = rms == RawMapSymbol.SHALLOW_WATER;
-					final Coord co = Coord.get(i, j);
-					(shallow ? floors : deepWaters).add(co);
+					(shallow ? floors : deepWaters).add(coord);
 					backgroundColors[i][j] = colors.getWater(shallow, Layer.BG,
-							((IMapCell.Floor) map[i][j]).getLiquidOrPlant().i);
-					waterPerlinAffectedCells.add(co);
+							((IMapCell.Floor) mc).getLiquidOrPlant().i);
+					waterPerlinAffectedCells.add(coord);
 					continue;
 				}
 				}
@@ -576,8 +601,9 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 		this.waterPerlinAffectedCells = new HashSet<Coord>(32);
 		this.firePerlinAffectedCells = new HashSet<Coord>(4);
 		this.perlinAffectedCells = new HashSet<>(48);
+		this.teamToCoords = new EnumMap<Team, HashSet<Coord>>(Team.class);
 		try {
-			fillBGColorsAndWalkablesAndStairsAndPerlin(stable);
+			fillBGColorsAndWalkablesAndStairsAndPerlinAndTeamToCoords(stable);
 		} catch (UnbuildableLevel e) {
 			throw new IllegalStateException("Unbuildable saved level. This should not happen!", e);
 		}
