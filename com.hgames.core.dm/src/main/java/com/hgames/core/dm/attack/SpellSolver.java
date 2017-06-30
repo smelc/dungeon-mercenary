@@ -408,8 +408,7 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 				post.setLockInputAndIgnoreScheduling();
 		} else
 			post = null;
-		final /* @Nullable */ IAnimation finally_ = IAnimation.Sequence.create(attacker.getLevel(), pre,
-				post);
+		final /* @Nullable */ IAnimation finally_ = IAnimation.Sequence.create(pre, post);
 		if (finally_ != null)
 			animationsPerformer.enqueueAnimation(finally_);
 		return true;
@@ -1049,7 +1048,7 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 			final IAnimation goAnim = buildTintOrBeamAnimation(start, color, end);
 			if (isAttackerVisible() || visibleByPlayersFOV(spellTarget))
 				addAnimation(returnAnim == null ? goAnim
-						: IAnimation.Sequence.create(attacker.getLevel(), goAnim, returnAnim));
+						: IAnimation.Sequence.create(goAnim, returnAnim));
 			wakeUp(spellTarget);
 		}
 		final BeamSpellKind bsk = BeamSpellKind.VAMPIRISM;
@@ -1142,7 +1141,7 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 					if (reappearitionVisibleFromPlayer) {
 						final IAnimation reappear = reappearitionVisibleFromPlayer ? IAnimation.Sequence
 								.createNineCircleGradient(levelAtStart, dest, icolor, white, false)
-								: new IAnimation.Nop(levelAtStart, 0f);
+								: new IAnimation.Nop(0f);
 						reappear.setPost(reappearition);
 						final boolean set = reappear.setLockInputAndIgnoreScheduling();
 						assert set;
@@ -1286,7 +1285,7 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 		final Level<?> level = attacker.getLevel();
 		if (level == null) {
 			assert false;
-			return new IAnimation.Nop(level);
+			return new IAnimation.Nop();
 		}
 		final IAnimation animation;
 		if (start.equals(end))

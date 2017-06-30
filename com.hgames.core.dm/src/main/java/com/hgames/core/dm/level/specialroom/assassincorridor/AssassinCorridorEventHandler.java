@@ -176,7 +176,7 @@ public class AssassinCorridorEventHandler implements IEventHandler {
 				apparition.setPost(r);
 			}
 
-			final IAnimation seq = IAnimation.Sequence.create(level, addWall, apparition);
+			final IAnimation seq = IAnimation.Sequence.create(addWall, apparition);
 			// That's what make sure NO_SCHED_ALWAYS_ANIM_PUT is honored
 			final boolean set = seq.setLockInputAndIgnoreScheduling();
 			assert set;

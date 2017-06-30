@@ -118,7 +118,7 @@ class ContactSpecialAttackSolver<T> {
 					// We want a sequential animation, since the monsters
 					// push each other.
 					cac.game.getAnimationsPerformer()
-							.enqueueAnimation(IAnimation.Sequence.create(level, animations));
+							.enqueueAnimation(IAnimation.Sequence.create(animations));
 				}
 				return true;
 			} else {

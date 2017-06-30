@@ -43,7 +43,7 @@ public class ApparitionAnimation {
 			sub.setPost(new ApparitionRunnable(game, level, animate));
 			subs.add(sub);
 		}
-		final IAnimation main = IAnimation.Parallel.create(level, subs);
+		final IAnimation main = IAnimation.Parallel.create(subs);
 		main.setLockInputAndIgnoreScheduling();
 		return main;
 	}

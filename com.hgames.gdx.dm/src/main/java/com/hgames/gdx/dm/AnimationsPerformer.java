@@ -77,7 +77,6 @@ public class AnimationsPerformer implements IAnimationsPerformer {
 		final boolean lockScheduling = animation.isIgnoringScheduling();
 		final IAnimation toAdd;
 		if (lockInput || lockScheduling) {
-			final Level<?> level = animation.getLevel();
 			final InputService is = game.getInputService();
 			/*
 			 * We wanna lock as soon as this call is done, not when the
@@ -135,9 +134,9 @@ public class AnimationsPerformer implements IAnimationsPerformer {
 				toAdd = animation;
 			} else {
 				/* Create a sequence */
-				final IAnimation post = new IAnimation.Nop(level, 0);
+				final IAnimation post = new IAnimation.Nop(0);
 				post.setPost(unlock);
-				toAdd = IAnimation.Sequence.create(level, animation, post);
+				toAdd = IAnimation.Sequence.create(animation, post);
 			}
 		} else
 			toAdd = animation;
@@ -333,7 +332,15 @@ public class AnimationsPerformer implements IAnimationsPerformer {
 		Color tinter = null;
 
 		final HColorCenter<Color> cc = game.getColorCenter();
-		final Level<?> level = todo.getLevel();
+		final /* @Nullable */ Level<?> level;
+		if (todo instanceof IAnimation.AtomicAnimation) {
+			level = ((IAnimation.AtomicAnimation) todo).getLevel();
+		} else {
+			/* By switch on getAnimationKind above */
+			assert false;
+			return;
+		}
+		assert level != null || todo.getAnimationKind() == AnimationKind.NOP;
 
 		Collection<CoordNDouble> application = null;
 		/* An optional Map to specify extra delay for tinting a cell */

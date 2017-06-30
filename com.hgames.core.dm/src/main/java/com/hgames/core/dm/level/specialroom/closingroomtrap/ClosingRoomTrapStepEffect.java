@@ -150,7 +150,7 @@ final class ClosingRoomTrapStepEffect implements IEventHandler {
 					anim.setLockInputAndIgnoreScheduling(true);
 				}
 				final IAnimationsPerformer animator = game.getAnimationsPerformer();
-				animator.enqueueAnimation(IAnimation.Parallel.create(level, subs));
+				animator.enqueueAnimation(IAnimation.Parallel.create(subs));
 			}
 			return result;
 		} finally {

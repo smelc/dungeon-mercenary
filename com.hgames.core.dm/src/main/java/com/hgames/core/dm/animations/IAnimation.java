@@ -22,10 +22,6 @@ import squidpony.squidmath.RNG;
  */
 public interface IAnimation {
 
-	// Move to AtomicAnimation
-	/** The level on which the animation takes place */
-	public Level<?> getLevel();
-
 	public AnimationKind getAnimationKind();
 
 	/**
@@ -97,30 +93,21 @@ public interface IAnimation {
 	 */
 	public static abstract class Skeleton implements IAnimation {
 
-		protected final Level<?> level;
 		protected final AnimationKind kind;
 		/* If true, filter walls; if false not; if null only consider walls */
 		protected final Boolean filterWalls;
 		protected Runnable post;
 
 		/**
-		 * @param level
-		 *            The level where the animation takes place.
 		 * @param kind
 		 * @param filterWalls
 		 *            If true, filter walls; if false not; if null only consider
 		 *            walls
 		 */
-		public Skeleton(Level<?> level, AnimationKind kind, Boolean filterWalls) {
-			this.level = level;
+		public Skeleton(AnimationKind kind, Boolean filterWalls) {
 			this.kind = kind;
 			this.filterWalls = filterWalls;
 			this.post = null;
-		}
-
-		@Override
-		public Level<?> getLevel() {
-			return level;
 		}
 
 		@Override
@@ -165,14 +152,18 @@ public interface IAnimation {
 	/**
 	 * @author smelC
 	 */
+	/*
+	 * If a new subtype is added, consider extending the switch at the beginning
+	 * of AnimationsPerformer::perform0.
+	 */
 	class NAryAnimation extends Skeleton {
 
 		protected final float duration;
 		protected final List<? extends IAnimation> subs;
 
-		protected NAryAnimation(Level<?> level, AnimationKind kind, float duration, Boolean filterWalls,
+		protected NAryAnimation(AnimationKind kind, float duration, Boolean filterWalls,
 				List<? extends IAnimation> subs) {
-			super(level, kind, filterWalls);
+			super(kind, filterWalls);
 			this.duration = duration;
 			this.subs = subs;
 		}
@@ -249,12 +240,12 @@ public interface IAnimation {
 
 		public static final float DEFAULT_DURATION = 0.5f;
 
+		private final Level<?> level;
 		private final float duration;
 		private boolean isLockingInput = false;
 		private boolean isIgnoringScheduling = false;
 
 		/**
-		 * @param level
 		 * @param kind
 		 * @param duration
 		 *            Can be negative to indicate that a default value must be
@@ -262,11 +253,20 @@ public interface IAnimation {
 		 * @param filterWalls
 		 */
 		public AtomicAnimation(Level<?> level, AnimationKind kind, float duration, Boolean filterWalls) {
-			super(level, kind, filterWalls);
+			super(kind, filterWalls);
+			this.level = level;
 			if (kind == AnimationKind.NOP)
 				this.duration = duration;
 			else
 				this.duration = duration < 0f ? DEFAULT_DURATION : duration;
+		}
+
+		/**
+		 * The level on which the animation takes place. Can only be null for
+		 * the Nop animation.
+		 */
+		public /* @Nullable */ final Level<?> getLevel() {
+			return level;
 		}
 
 		@Override
@@ -328,11 +328,10 @@ public interface IAnimation {
 		 * sequence and don't want to erase the only animation's postcondition
 		 * if the sequence would be of size 1.
 		 * 
-		 * @param level
 		 * @param subs
 		 */
-		private Sequence(Level<?> level, List<? extends IAnimation> subs) {
-			super(level, AnimationKind.SEQUENCE, computeDuration(subs), /* Irrelevant */ false, subs);
+		private Sequence(List<? extends IAnimation> subs) {
+			super(AnimationKind.SEQUENCE, computeDuration(subs), /* Irrelevant */ false, subs);
 		}
 
 		protected static float computeDuration(List<? extends IAnimation> subs) {
@@ -354,8 +353,7 @@ public interface IAnimation {
 			return "(" + com.hgames.lib.Strings.join(subs, "; ") + ")";
 		}
 
-		public static /* @Nullable */ IAnimation create(Level<?> level, /* @Nullable */ IAnimation first,
-				/* @Nullable */ IAnimation second) {
+		public static /* @Nullable */ IAnimation create(/* @Nullable */ IAnimation first, /* @Nullable */ IAnimation second) {
 			if (first == null)
 				return second;
 			if (second == null)
@@ -363,22 +361,21 @@ public interface IAnimation {
 			final List<IAnimation> list = new ArrayList<IAnimation>(2);
 			list.add(first);
 			list.add(second);
-			return create(level, list);
+			return create(list);
 		}
 
 		/**
-		 * @param level
 		 * @param animations
 		 *            All these animations must be in {@code level}.
 		 */
-		public static IAnimation create(Level<?> level, List<? extends IAnimation> animations) {
+		public static IAnimation create(List<? extends IAnimation> animations) {
 			switch (animations.size()) {
 			case 0:
-				return new Sequence(level, Collections.<IAnimation> emptyList());
+				return new Sequence(Collections.<IAnimation> emptyList());
 			case 1:
 				return animations.iterator().next();
 			default:
-				return new IAnimation.Sequence(level, animations);
+				return new IAnimation.Sequence(animations);
 			}
 		}
 
@@ -407,7 +404,7 @@ public interface IAnimation {
 						ImmutableIColor.whiteify(tinter, 50 + noise), false));
 			}
 			assert subs.size() <= 10;
-			return create(level, subs);
+			return create(subs);
 		}
 
 		public static IAnimation createNineSparks(Level<?> level, Coord center, IColor tinter, RNG detail) {
@@ -438,7 +435,7 @@ public interface IAnimation {
 				subs.add(new Tint(level, atomDuration, center.translate(dir), tinter, false));
 			}
 			assert subs.size() <= 9;
-			return create(level, subs);
+			return create(subs);
 		}
 
 		public static IAnimation createNineCircle(IAnimate target, IColor tinter) {
@@ -454,7 +451,7 @@ public interface IAnimation {
 				IColor end, boolean filterWalls) {
 			if (level == null) {
 				assert false;
-				return new IAnimation.Nop(level);
+				return new IAnimation.Nop();
 			}
 			final List<Tint> subs = new ArrayList<Tint>(10);
 
@@ -477,7 +474,7 @@ public interface IAnimation {
 				i++;
 			}
 			assert subs.size() <= 9;
-			return create(level, subs);
+			return create(subs);
 		}
 
 		/**
@@ -500,7 +497,7 @@ public interface IAnimation {
 				subs.add(new Tint(level, duration, center.translate(d), detail.getRandomElement(tinters),
 						filterWalls));
 			assert subs.size() <= 10;
-			return create(level, subs);
+			return create(subs);
 		}
 
 		public static IAnimation createTenSparks(Level<?> level, Coord center, RNG detail,
@@ -517,8 +514,8 @@ public interface IAnimation {
 	 */
 	public static final class Parallel extends NAryAnimation {
 
-		protected Parallel(Level<?> level, List<? extends IAnimation> subs) {
-			super(level, AnimationKind.PARALLEL, computeDuration(subs), /* Irrelevant */ false, subs);
+		protected Parallel(List<? extends IAnimation> subs) {
+			super(AnimationKind.PARALLEL, computeDuration(subs), /* Irrelevant */ false, subs);
 		}
 
 		protected static float computeDuration(List<? extends IAnimation> subs) {
@@ -537,7 +534,7 @@ public interface IAnimation {
 			return "(" + com.hgames.lib.Strings.join(subs, " || ") + ")";
 		}
 
-		public static IAnimation create(Level<?> level, IAnimation first, IAnimation second) {
+		public static IAnimation create(IAnimation first, IAnimation second) {
 			final List<IAnimation> list = new ArrayList<IAnimation>(2);
 			if (first != null)
 				/* Defense */
@@ -545,22 +542,21 @@ public interface IAnimation {
 			if (second != null)
 				/* Defense */
 				list.add(second);
-			return create(level, list);
+			return create(list);
 		}
 
 		/**
-		 * @param level
 		 * @param animations
 		 *            All these animations must be in {@code level}.
 		 */
-		public static IAnimation create(Level<?> level, List<? extends IAnimation> animations) {
+		public static IAnimation create(List<? extends IAnimation> animations) {
 			switch (animations.size()) {
 			case 0:
-				return new Parallel(level, Collections.<IAnimation> emptyList());
+				return new Parallel(Collections.<IAnimation> emptyList());
 			case 1:
 				return animations.iterator().next();
 			default:
-				return new IAnimation.Parallel(level, animations);
+				return new IAnimation.Parallel(animations);
 			}
 		}
 	}
@@ -697,8 +693,8 @@ public interface IAnimation {
 	 */
 	public static final class Nop extends AtomicAnimation {
 
-		public Nop(Level<?> level) {
-			this(level, -1);
+		public Nop() {
+			this(-1);
 		}
 
 		/**
@@ -706,8 +702,8 @@ public interface IAnimation {
 		 *            Can be negative to indicate that a default value must be
 		 *            used.
 		 */
-		public Nop(Level<?> level, float duration) {
-			super(level, AnimationKind.NOP, duration, true);
+		public Nop(float duration) {
+			super(null, AnimationKind.NOP, duration, true);
 		}
 
 	}

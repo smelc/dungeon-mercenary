@@ -124,7 +124,7 @@ final class TreasureChoiceRoomStepEffect implements IEventHandler {
 		}
 		if (0 < howMany) {
 			assert !subs.isEmpty();
-			final IAnimation parallel = IAnimation.Parallel.create(pickupLevel, subs);
+			final IAnimation parallel = IAnimation.Parallel.create(subs);
 			parallel.setLockInputAndIgnoreScheduling();
 			ap.enqueueAnimation(parallel);
 		}

@@ -736,8 +736,7 @@ public class ContactAttackSolver<T> extends BinaryAttackSolverSkeleton<T> {
 				addInfo(msgs.feelHealthierAsFooDefenseBlocksABlow(suckingAE, item, suckedAE), vcolor);
 			final Level<?> level = suckingAE.getLevel();
 			if (level != null) {
-				final IAnimation anim = IAnimation.Sequence.create(level,
-						IAnimation.Tint.create(level, suckedAE.toCoord(), vcolor, false),
+				final IAnimation anim = IAnimation.Sequence.create(IAnimation.Tint.create(level, suckedAE.toCoord(), vcolor, false),
 						IAnimation.Tint.create(level, suckingAE.toCoord(), vcolor, false));
 				addAnimation(anim);
 			}

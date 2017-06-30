@@ -123,7 +123,7 @@ public final class LightningSolver<T> extends BinaryAttackSolverSkeleton<T> {
 			}
 		}
 
-		addAnimation(IAnimation.Sequence.create(lvl, animations));
+		addAnimation(IAnimation.Sequence.create(animations));
 	}
 
 	protected int getHitProbability() {
