@@ -65,8 +65,7 @@ public class ApparitionAnimation {
 
 		@Override
 		protected void run0() {
-			final boolean added = level.addAnimateElementAt(false, animate, animate.toCoord(),
-					Direction.OUTWARDS, false);
+			final boolean added = level.getAddService().addAnimateElementAt(false, animate, animate.toCoord(), Direction.OUTWARDS, false);
 			final boolean visible;
 			if (added) {
 				final Scheduler scheduler = game.getScheduler();

@@ -118,10 +118,9 @@ public class LevelExtras<T> implements Serializable {
 	 */
 	public boolean addAnimateCloseToOrAtRandomLocation(boolean initial, RNG detail, IAnimate animate,
 			Coord where) {
-		boolean added = level.addAnimateElementAtOrFallback(initial, animate, where, detail,
-				Direction.OUTWARDS, false);
+		boolean added = level.getAddService().addAnimateElementAtOrFallback(initial, animate, where, detail, Direction.OUTWARDS, false);
 		if (!added)
-			added |= level.addAnimateElementAtRandomLocation(initial, animate, detail, false);
+			added |= level.getAddService().addAnimateElementAtRandomLocation(initial, animate, detail, false);
 		return added;
 	}
 

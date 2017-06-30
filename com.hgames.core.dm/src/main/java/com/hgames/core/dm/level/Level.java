@@ -44,7 +44,6 @@ import com.hgames.core.dm.gridelement.wall.VanillaWall;
 import com.hgames.core.dm.item.IItemGenerator;
 import com.hgames.core.dm.item.Item;
 import com.hgames.core.dm.item.Item.ItemKind;
-import com.hgames.core.dm.item.ItemNCoord;
 import com.hgames.core.dm.item.bomb.Bomb;
 import com.hgames.core.dm.item.bomb.Bomb.BombKind;
 import com.hgames.core.dm.level.ILevelBuildingInstructions.LevelKind;
@@ -162,6 +161,7 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 	protected transient Layers<T> layers;
 
 	protected final double torchesRadius;
+	private final ILevelAddService addService;
 
 	/**
 	 * Non-engraved monsters living in this level. Members of this set should
@@ -171,9 +171,9 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 	private final HashSet<IAnimate> monsters;
 
 	/** Contains shallow waters */
-	protected transient List<Coord> floors;
+	transient List<Coord> floors;
 	protected transient List<Coord> chasms;
-	protected transient List<Coord> deepWaters;
+	transient List<Coord> deepWaters;
 
 	/**
 	 * This map is complete, it neither misses a team, nor a monster; and is
@@ -261,6 +261,7 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 		this.depth = depth;
 		this.layers = levelInput.layers;
 		this.torchesRadius = lg.getTorchesRadius();
+		this.addService = new LevelAddService(this);
 
 		final IGridConfiguration config = lg.getGridConfig(depth);
 
@@ -627,93 +628,8 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 		this.playersFOV = null;
 	}
 
-	/**
-	 * @param alts
-	 *            The allowed coords besides {@code c}, before using the
-	 *            fallback.
-	 * @param dry
-	 *            {@code true} if this call should just check conditions.
-	 */
-	public boolean addAnimateElementAtOrFallback(boolean initial, IAnimate ae, Coord c, RNG detail,
-			/* @Nullable */ Collection<? extends Coord> alts, boolean dry) {
-		boolean put = addAnimateElementAt(initial, ae, c, null, dry);
-		if (!put && alts != null) {
-			for (Coord alt : alts) {
-				put |= addAnimateElementAt(initial, ae, alt, null, dry);
-				if (put)
-					break;
-			}
-		}
-		if (!put)
-			put |= addAnimateElementAtRandomLocation(initial, ae, detail, dry);
-		return put;
-	}
-
-	/**
-	 * @param alts
-	 *            The allowed directions around {@code c}, before using the
-	 *            fallback.
-	 * @param dry
-	 *            {@code true} if this call should just check conditions.
-	 */
-	public boolean addAnimateElementAtOrFallback(boolean initial, IAnimate ae, Coord c, RNG detail,
-			Direction[] alts, boolean dry) {
-		boolean put = addAnimateElementAt(initial, ae, c, alts, dry);
-		if (!put)
-			put |= addAnimateElementAtRandomLocation(initial, ae, detail, dry);
-		return put;
-	}
-
-	/**
-	 * This method places {@code ae} at {@code c}, or a cell adjacent to
-	 * {@code c} (if alts is non-null). {@code ae} can be a player or a monster.
-	 * This method mutes {@code ae}'s location if it returns {@code true}.
-	 * 
-	 * <p>
-	 * If you're moving an element, prefer calling
-	 * {@link #move(Game, IAnimate, Coord)}.
-	 * </p>
-	 * 
-	 * @param ae
-	 * @param c
-	 * @param alts
-	 *            The alternative to use from {@code c} if can't place at
-	 *            {@code c}. {@code null} for none.
-	 * @return Whether {@code ae} could be added.
-	 * @param dry
-	 *            {@code true} if this call should just check conditions.
-	 */
-	public boolean addAnimateElementAt(boolean initial, IAnimate ae, Coord c,
-			/* @Nullable */ Direction[] alts, boolean dry) {
-		/* Try 'c' exactly */
-		if (addWalkerAt(initial, ae, c, dry))
-			return true;
-
-		/* Try a cell close to 'c' */
-		if (alts != null) {
-			for (Direction alt : alts) {
-				if (alt != null && addWalkerAt(initial, ae, c.translate(alt), dry))
-					return true;
-			}
-		}
-
-		return false;
-	}
-
-	/**
-	 * This method places {@code ae} at a random cell in {@code this}. This
-	 * method mutes {@code ae}'s location if it returns {@code true}.
-	 * 
-	 * @param ae
-	 * @return Whether {@code ae} could be added.
-	 */
-	public boolean addAnimateElementAtRandomLocation(boolean initial, IAnimate ae, RNG detail, boolean dry) {
-		final boolean waterborn = ae.getMonsterKind().isWaterborn();
-		for (Coord c : detail.getRandomStartIterable(waterborn ? deepWaters : floors)) {
-			if (addAnimateElementAt(initial, ae, c, Direction.OUTWARDS, dry))
-				return true;
-		}
-		return false;
+	public ILevelAddService getAddService() {
+		return addService;
 	}
 
 	/**
@@ -784,39 +700,6 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 		}
 
 		return true;
-	}
-
-	/** @return The number of barrel(s) placed */
-	public int addBarrels(/* @Nullable */ HPool pool, RNG stable, RNG detail,
-			List<? extends BarrelNCoord> barrels, /* @Nullable */ PlacementFallbackStrategy strategy,
-			boolean dry) {
-		final int bound = barrels.size();
-		if (bound == 0)
-			return 0;
-		int result = 0;
-		final LevelPlacement placement = new LevelPlacement(this, null, stable, detail);
-		for (int i = 0; i < bound; ++i) {
-			final BarrelNCoord bnc = barrels.get(i);
-			final boolean placed = placement.placeBarrel(pool, mandatoryPath, bnc.bk, bnc.c, strategy, dry);
-			result += (placed ? 1 : 0);
-		}
-		return result;
-	}
-
-	/** @return The number of item(s) placed */
-	public int addItems(/* @Nullable */ HPool pool, RNG stable, RNG detail, List<? extends ItemNCoord> items,
-			/* @Nullable */ PlacementFallbackStrategy strategy, boolean dry) {
-		final int bound = items.size();
-		if (bound == 0)
-			return 0;
-		int result = 0;
-		final LevelPlacement placement = new LevelPlacement(this, null, stable, detail);
-		for (int i = 0; i < bound; ++i) {
-			final ItemNCoord bnc = items.get(i);
-			final boolean placed = placement.placeItem(pool, bnc.item, bnc.coord, strategy, dry);
-			result += (placed ? 1 : 0);
-		}
-		return result;
 	}
 
 	/**
@@ -1984,12 +1867,12 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 
 	/**
 	 * Prefer calling
-	 * {@link #addAnimateElementAt(boolean, IAnimate, Coord, Direction[], boolean)}
+	 * {@link ILevelAddService#addAnimateElementAt(boolean, IAnimate, Coord, Direction[], boolean)}
 	 * .
 	 * 
 	 * @return Whether {@code ae} could be added.
 	 */
-	private boolean addWalkerAt(boolean initial, IAnimate ae, Coord c, boolean dry) {
+	boolean addWalkerAt(boolean initial, IAnimate ae, Coord c, boolean dry) {
 		if (c.x < 0 || c.y < 0)
 			return false;
 

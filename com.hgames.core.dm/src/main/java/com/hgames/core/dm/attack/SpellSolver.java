@@ -768,7 +768,7 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 		final Team t = attacker.isPlayer() ? Team.PLAYER_ALLIES : attacker.getTeam();
 		final IAnimate skeleton = mf.create(t, MKind.SKELETON, new AI(AI.AIState.WANDERING));
 		/* Add the skeleton */
-		final boolean added = level.addAnimateElementAt(true, skeleton, appears, Direction.OUTWARDS, false);
+		final boolean added = level.getAddService().addAnimateElementAt(true, skeleton, appears, Direction.OUTWARDS, false);
 		if (!added) {
 			Global.infoLog(Tags.GAME, "Could not place monster when casting " + SpellKind.RAISE_SKELETON);
 			return false;
@@ -1103,8 +1103,7 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 								|| levelAtStart.extras.getWalkerAt(dest) != null)
 							/* Something changed */
 							return;
-						final boolean added = levelAtStart.addAnimateElementAt(true, teleported, dest,
-								Direction.OUTWARDS, false);
+						final boolean added = levelAtStart.getAddService().addAnimateElementAt(true, teleported, dest, Direction.OUTWARDS, false);
 						if (added) {
 							if (game.getExtras().visibleFromAPlayer(levelAtStart, dest))
 								game.getMessageService().write(messages.theFooTeleportsInABlueHaze(teleported,
@@ -1117,8 +1116,7 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 							if (teleported.isPlayer()) {
 								/* Really place him */
 								/* first 'false': maximize chances */
-								final boolean added2 = levelAtStart.addAnimateElementAtRandomLocation(false,
-										teleported, global.detailRNG, false);
+								final boolean added2 = levelAtStart.getAddService().addAnimateElementAtRandomLocation(false, teleported, global.detailRNG, false);
 								if (!added2) {
 									/* This is really bad */
 									game.getMessageService().write(
