@@ -139,9 +139,13 @@ public class HighScoresScreen extends ScrollPaneScreen<Color, VerticalGroup> {
 			Color highlight) {
 		final IColoredString<Color> text = IColoredString.Impl.create();
 		final String spacing = "   ";
-		text.append("#", normal);
-		text.append(String.valueOf(highScore.getLocalRank()), normal);
-		text.append(spacing, null);
+		final int localRank = highScore.getLocalRank();
+		if (0 <= localRank) {
+			text.append("#", normal);
+			text.append(String.valueOf(highScore.getLocalRank()), normal);
+			text.append(spacing, null);
+		}
+		/* else should not happen but being safe */
 		text.append(String.valueOf(highScore.getScore()), normal);
 		final int globalRank = highScore.getGlobalRank();
 		if (0 < globalRank)

@@ -17,7 +17,7 @@ import com.hgames.core.dm.persistent.HPropertiesKeys;
 import com.hgames.gdx.dm.achievements.DesktopAchievementsAndHighScoresCenter;
 import com.hgames.gdx.dm.achievements.GameJoltAchievementsAndHighScoresCenter;
 import com.hgames.gdx.dm.achievements.KongregateAchievementsAndHighScoresCenter;
-import com.hgames.gdx.dm.achievements.NopAchievementsAndHighScoresCenter;
+import com.hgames.gdx.dm.achievements.RuntimeOnlyAchievementsAndHighScoresCenter;
 import com.hgames.gdx.gamejolt.GdxGameJolt;
 import com.hgames.gdx.gamejolt.requests.CloseSessionRequest;
 
@@ -237,14 +237,17 @@ public abstract class PlatformDependent implements IPlatformDependent {
 		if (gamejoltAPI == null) {
 			switch (getPlatform()) {
 			case ANDROID:
-				Global.log(Tags.ACHIEVEMENTS, "I'm running on Android, hence disabling achievements", false);
-				return new NopAchievementsAndHighScoresCenter();
+				Global.log(Tags.ACHIEVEMENTS,
+						"I'm running on Android, hence achievements/highscores will live as long as the session",
+						false);
+				return new RuntimeOnlyAchievementsAndHighScoresCenter();
 			case HTML:
 				final IKongregateAPI kapi = getKongregateAPI();
 				if (kapi == null) {
 					Global.log(Tags.ACHIEVEMENTS,
-							"I'm either running on non-Kongregate HTML, hence disabling achievements", false);
-					return new NopAchievementsAndHighScoresCenter();
+							"I'm running on non-Kongregate HTML, hence achievements/highscores will live as long as the session",
+							false);
+					return new RuntimeOnlyAchievementsAndHighScoresCenter();
 				} else {
 					Global.log(Tags.ACHIEVEMENTS,
 							"I'm running on Kongregate (hence HTML), hence using its API", false);
