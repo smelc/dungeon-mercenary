@@ -1,8 +1,6 @@
 apply plugin: "java"
 apply plugin: "eclipse"
 
-sourceCompatibility = 1.7
-
 project.ext.mainClassName = "com.hgames.gdx.desktop.dm.DesktopLauncher"
 project.ext.assetsDir = new File("../com.hgames.gdx.dm/assets");
 

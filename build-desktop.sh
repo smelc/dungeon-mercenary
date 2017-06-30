@@ -40,7 +40,7 @@ then
 fi
 
 cd gradle.dm
-run gradle shadowJar || { echo "gradle failed ($?). Exiting."; exit $?; }
+run gradle $GRADLE_ARGS shadowJar || { echo "gradle failed ($?). Exiting."; exit $?; }
 run cd -
 
 if [[ ! -e "$GRADLE_GEN_JAR" ]]; then echo "$GRADLE_GEN_JAR should be there now. Exiting."; exit 1; fi

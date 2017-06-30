@@ -15,6 +15,12 @@ if [[ -e "$DEST" ]]; then run rm -Rf $DEST; fi
 # use of caches)
 run rm gwt-unitCache build -Rf
 
+if [[ -z "$GRADLE_ARGS" ]]
+then
+	echo "GRADLE_ARGS should be set at some point. Please source ../common.sh beforehand."
+	exit 1
+fi
+
 run cd ../gradle.dm
 run time gradle compileGwt || { echo "Compiling to Gwt failed ($?). Exiting."; exit 1; }
 run cd -

@@ -14,3 +14,5 @@ function run () {
 HTML_DIR=www
 HTML_DEST=$HTML_DIR/index.html
 DEST_DIR=dm
+
+declare -r GRADLE_ARGS="-Dorg.gradle.java.home=/home/churlin/programmes/jdk1.7.0_79/"

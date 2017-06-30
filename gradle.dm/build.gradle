@@ -42,9 +42,20 @@ project(":com.hgames.gdx.dm") {
     apply plugin: "java"
 }
 
+def javaVersion = JavaVersion.VERSION_1_7;
+
 project(":com.hgames.gdx.desktop.dm") {
     apply plugin: "java"
     apply plugin: 'com.github.johnrengelman.shadow'
+
+    // Must be after apply plugin "java"
+    sourceCompatibility = javaVersion
+    targetCompatibility = javaVersion
+
+    def foundVersion = JavaVersion.current();
+    if (foundVersion != javaVersion)
+        throw new IllegalStateException("Wrong Java version; required is "
+            + javaVersion + ", but found " + foundVersion);
 
     dependencies {
         compile project(":com.hgames.gdx.dm")
