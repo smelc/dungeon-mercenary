@@ -768,7 +768,7 @@ public class LightLevelPlacement {
 			return false;
 
 		final Coord other = upOrDown ? level.exit : level.start;
-		final Queue<Coord> path = level.getPathBetweenWalls(x, y, other.x, other.y, true);
+		final Queue<Coord> path = level.getMapService().getPathBetweenWalls(x, y, other.x, other.y, true);
 		if (path == null)
 			return false;
 

@@ -106,7 +106,7 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 	 * walls (required for DijkstraMap and LOS).
 	 * </p>
 	 */
-	protected final char[][] rawMap;
+	final char[][] rawMap;
 
 	/** The background colors in the map */
 	protected transient T[][] backgroundColors;
@@ -161,7 +161,8 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 	protected transient Layers<T> layers;
 
 	protected final double torchesRadius;
-	private final ILevelAddService addService;
+	private transient ILevelAddService addService;
+	private transient ILevelMapService mapService;
 
 	/**
 	 * Non-engraved monsters living in this level. Members of this set should
@@ -186,13 +187,13 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 	private transient EnumMap<Team, HashSet<Coord>> teamToCoords = new EnumMap<>(Team.class);
 
 	/** Maps for non waterborn monsters. Lazily initialized. */
-	protected transient SearchMaps groundMap;
+	transient SearchMaps groundMap;
 
 	/** Maps for waterborn monsters. Lazily initialized. */
-	protected transient SearchMaps waterbornMap;
+	transient SearchMaps waterbornMap;
 
 	/** Maps for non waterborn, flying monsters. Lazily initialized. */
-	protected transient SearchMaps flyersMap;
+	transient SearchMaps flyersMap;
 
 	/** The last result of the computation of the player's fov */
 	protected transient/* @Nullable */double[][] playersFOV;
@@ -262,6 +263,7 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 		this.layers = levelInput.layers;
 		this.torchesRadius = lg.getTorchesRadius();
 		this.addService = new LevelAddService(this);
+		this.mapService = new LevelMapService(this);
 
 		final IGridConfiguration config = lg.getGridConfig(depth);
 
@@ -583,7 +585,10 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 		this.layers = levelInput.layers;
 		this.canGo = new CanGo(this);
 
-		Queue<Coord> path = getPathBetweenWalls(start.x, start.y, exit.x, exit.y, true);
+		this.addService = new LevelAddService(this);
+		this.mapService = new LevelMapService(this);
+
+		Queue<Coord> path = getMapService().getPathBetweenWalls(start.x, start.y, exit.x, exit.y, true);
 		if (path == null)
 			Global.errLog(SquidTags.GENERATION,
 					"Cannot recompute mandatory path. This is bad, but I should be able to keep going.");
@@ -630,6 +635,10 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 
 	public ILevelAddService getAddService() {
 		return addService;
+	}
+
+	public ILevelMapService getMapService() {
+		return mapService;
 	}
 
 	/**
@@ -1190,16 +1199,6 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 		return false;
 	}
 
-	/**
-	 * @param players
-	 * @param c
-	 * @return {@code true} if {@code c} is known by a member of {@code players}
-	 *         . So either it is visible, or it was visible at some point.
-	 */
-	public boolean knownByPlayers(Collection<? extends IAnimate> players, Coord c) {
-		return grid.map[c.x][c.y].seenByPlayer();
-	}
-
 	public void computePlayersFOV(List<? extends IAnimate> players) {
 		playersFOV = fovOf(players);
 	}
@@ -1242,82 +1241,6 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 		}
 
 		return result;
-	}
-
-	/**
-	 * @return The A* search map for {@code mkind}
-	 */
-	public AStarSearch getAStarSearch(MKind mkind) {
-		final SearchMaps smaps = initSearchMaps(SearchMapsKind.of(mkind));
-		if (smaps.starSearch == null)
-			smaps.initStarSearch(this);
-		return smaps.starSearch;
-	}
-
-	/**
-	 * @return The A* search map for {@code mkind}
-	 */
-	public DijkstraMap getDijkstraMap(MKind mkind) {
-		final SearchMaps smaps = initSearchMaps(SearchMapsKind.of(mkind));
-		if (smaps.dijsktraMap == null)
-			smaps.initDijkstraSearch(this);
-		return smaps.dijsktraMap;
-	}
-
-	public SearchMaps getSearchMaps(MKind mkind) {
-		final SearchMapsKind smk = SearchMapsKind.of(mkind);
-		initSearchMaps(smk);
-		switch (smk) {
-		case CLASSICAL:
-			return groundMap;
-		case FLYING:
-			return flyersMap;
-		case WATERBORN:
-			return waterbornMap;
-		}
-		throw Utils.newUnmatchedISE(smk);
-	}
-
-	public char[][] getRawMap() {
-		return rawMap;
-	}
-
-	/**
-	 * Please don't go crazy on this method, especially if {@code mandatory}
-	 * holds.
-	 * 
-	 * @param mandatory
-	 *            Whether it's for the mandatory path. In this case only
-	 *            cardinal movements are allowed.
-	 * @return The path between (xstart, ystart) and (xend, yend), that can be
-	 *         walls; if any. This method handles that these cells aren't
-	 *         walkable.
-	 */
-	public /* @Nullable */ Queue<Coord> getPathBetweenWalls(int xstart, int ystart, int xend, int yend,
-			boolean mandatory) {
-		final Coord altStart = grid.findClosestWalkableToGoTo(Coord.get(xstart, ystart), false);
-		if (altStart == null)
-			return null;
-		final Coord altDest = grid.findClosestWalkableToGoTo(Coord.get(xend, yend), false);
-		if (altDest == null)
-			return null;
-		final AStarSearch astar;
-		if (mandatory) {
-			final SearchMaps smaps = SearchMaps.createForMandatoryPath(SearchMapsKind.CLASSICAL);
-			smaps.initStarSearch(this);
-			astar = smaps.starSearch;
-			// By initStarSearch
-			assert astar != null;
-		} else
-			// This map isn't adequate for the mandatory path, since it allows
-			// diagonal movement.
-			astar = getAStarSearch(MKind.PLAYER);
-		return astar.path(altStart, altDest);
-	}
-
-	/** Don't go crazy on this method */
-	public /* @Nullable */ Set<Coord> getMandatoryPath() {
-		return mandatoryPath == null ? null : Collections.unmodifiableSet(mandatoryPath);
 	}
 
 	/**
@@ -2114,7 +2037,7 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 		throw Utils.newUnmatchedMapCellKind(mc);
 	}
 
-	private SearchMaps initSearchMaps(SearchMapsKind smk) {
+	SearchMaps initSearchMaps(SearchMapsKind smk) {
 		switch (smk) {
 		case WATERBORN:
 			if (waterbornMap == null)
@@ -2298,7 +2221,7 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 			dijsktraMap.physicalMap[encloser.exit.x][encloser.exit.y] = physical;
 		}
 
-		protected void initStarSearch(Level<?> encloser) {
+		void initStarSearch(Level<?> encloser) {
 			starSearch = Searchs.aStarSearch(encloser.rawMap, kind, searchType);
 			if (Global.DEBUG) {
 				Global.infoLog(Tags.GAME, "Initialized A* map for " + kind);
@@ -2306,7 +2229,7 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 			}
 		}
 
-		protected void initDijkstraSearch(Level<?> encloser) {
+		void initDijkstraSearch(Level<?> encloser) {
 			dijsktraMap = Searchs.dijkstraMap(encloser.rawMap, kind, measurement);
 			if (Global.DEBUG) {
 				Global.infoLog(Tags.GAME, "Initialized Dijkstra map for " + kind);

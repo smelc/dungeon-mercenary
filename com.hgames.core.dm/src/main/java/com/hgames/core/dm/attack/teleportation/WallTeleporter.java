@@ -164,11 +164,10 @@ public class WallTeleporter extends ThingTeleporter<IMapCell.Wall> {
 				// This is likely to be useless, because this.mandatoryPath
 				// was obtained in this way. But it's cheap anyway and we're
 				// trying to recover no matter what.
-				mandatoryPath = level.getMandatoryPath();
+				mandatoryPath = level.getMapService().getMandatoryPath();
 				if (mandatoryPath == null) {
 					// Then try harder
-					final Queue<Coord> path = level.getPathBetweenWalls(level.start.x, level.start.y,
-							level.exit.x, level.exit.y, true);
+					final Queue<Coord> path = level.getMapService().getPathBetweenWalls(level.start.x, level.start.y, level.exit.x, level.exit.y, true);
 					if (path == null) {
 						assert false;
 						return false;

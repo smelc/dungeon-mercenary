@@ -69,7 +69,7 @@ public abstract class AIForAll<T> extends SkeletalAI<IAnimate> {
 	}
 
 	public AStarSearch getAStarSearch(Level<?> level) {
-		return level.getAStarSearch(animate.getMonsterKind());
+		return level.getMapService().getAStarSearch(animate.getMonsterKind());
 	}
 
 	/**
@@ -551,7 +551,7 @@ public abstract class AIForAll<T> extends SkeletalAI<IAnimate> {
 	}
 
 	static DijkstraMap getDijkstraMap(IAnimate animate, Level<?> level) {
-		return level.getDijkstraMap(animate.getMonsterKind());
+		return level.getMapService().getDijkstraMap(animate.getMonsterKind());
 	}
 
 	private static int getRecoveryDistance() {
