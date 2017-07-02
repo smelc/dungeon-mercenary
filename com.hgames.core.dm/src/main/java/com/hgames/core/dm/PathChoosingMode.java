@@ -27,15 +27,13 @@ import squidpony.squidmath.Coord;
  */
 public final class PathChoosingMode {
 
+	/** The beam, as it is considered by solvers */
 	public /* @Nullable */ Coord[] completePath;
-	public /* @Nullable */ Coord[] orangePath;
+	public Coord[] orangePath = EMPTY;
 
 	/**
-	 * Where the user moved the cursor. It can be included in
-	 * {@link #orangePath} (not ideal, but difficult to do it). If it is it can
-	 * only be {@link #orangePath}'s last cell.
-	 * 
-	 * FIXME CH Change that
+	 * Where the user moved the cursor. It cannot be included in
+	 * {@link #orangePath}.
 	 */
 	public /* @Nullable */ Coord userCursor;
 
@@ -43,7 +41,7 @@ public final class PathChoosingMode {
 
 	/**
 	 * The last member of {@link #orangePath} that is reachable. It is the
-	 * center of the throwing point.
+	 * center of the throwing point. It can be equals to {@link #userCursor}.
 	 */
 	public /* @Nullable */ Coord impactPoint;
 
@@ -57,6 +55,7 @@ public final class PathChoosingMode {
 	public <T> void set(Game<T> game, IAnimate thrower, Queue<Coord> fullPath) {
 		final GameExtras<?> gextras = game.getExtras();
 		gextras.clearHighlights();
+		/* Here's the main call */
 		set(thrower, fullPath);
 		final Level<T> level = game.getCurrentLevel();
 		if (level == null)
@@ -70,21 +69,17 @@ public final class PathChoosingMode {
 			final Coord c = buf.get(i);
 			gextras.addHighLight(GameExtras.rightPartElementOf(hcc, level, level.getMapCellAt(c), c, true));
 		}
-		if (orangePath != null) {
-			for (Coord c : orangePath) {
-				if (!buf.contains(c))
-					gextras.addHighLight(
-							GameExtras.rightPartElementOf(hcc, level, level.getMapCellAt(c), c, true));
-			}
+		for (Coord c : orangePath) {
+			if (!buf.contains(c))
+				gextras.addHighLight(
+						GameExtras.rightPartElementOf(hcc, level, level.getMapCellAt(c), c, true));
 		}
-		final boolean addUserCursor = userCursor != null && !buf.contains(userCursor) && (orangePath == null
-				|| (orangePath.length == 0 || !orangePath[orangePath.length - 1].equals(userCursor)));
+		final boolean addUserCursor = userCursor != null && !buf.contains(userCursor);
 		if (addUserCursor)
 			gextras.addHighLight(GameExtras.rightPartElementOf(hcc, level, level.getMapCellAt(userCursor),
 					userCursor, true));
 		final boolean addImpactPoint = impactPoint != null && !buf.contains(impactPoint)
-				&& (userCursor == null || !userCursor.equals(impactPoint))
-				&& (orangePath == null || !Arrays.contains(orangePath, impactPoint, true));
+				&& (userCursor == null || !userCursor.equals(impactPoint));
 		if (addImpactPoint)
 			gextras.addHighLight(GameExtras.rightPartElementOf(hcc, level, level.getMapCellAt(impactPoint),
 					impactPoint, true));
@@ -105,7 +100,7 @@ public final class PathChoosingMode {
 			return;
 		case 1:
 			completePath = new Coord[1];
-			orangePath = null;
+			orangePath = EMPTY;
 			userCursor = fullPath.poll();
 			completePath[0] = userCursor;
 			impactPoint = userCursor;
@@ -120,6 +115,7 @@ public final class PathChoosingMode {
 				completePath[i] = fullPath.remove();
 			userCursor = completePath[completePath.length - 1];
 			orangePath = new Coord[Math.min(completePath.length, throwDistance)];
+			assert orangePath.length <= completePath.length;
 			/* Copy 'fullPath' to 'orangePath' */
 			for (int i = 0; i < orangePath.length; i++)
 				orangePath[i] = completePath[i];
@@ -146,13 +142,22 @@ public final class PathChoosingMode {
 				/* Throwing path is blocked, strip its end */
 				impactPoint = orangePath[blocker];
 				assert blocker <= orangePath.length;
-				final Coord[] newOrangePath = new Coord[blocker];
-				for (int i = 0; i < blocker; i++)
-					newOrangePath[i] = orangePath[i];
-				orangePath = newOrangePath;
+				orangePath = java.util.Arrays.copyOfRange(orangePath, 0, blocker);
+				assert !Arrays.contains(orangePath, userCursor, false);
+				assert !Arrays.contains(orangePath, impactPoint, false);
 			} else {
 				/* No blocker */
 				impactPoint = orangePath.length == 0 ? null : orangePath[orangePath.length - 1];
+				if (orangePath.length == completePath.length) {
+					assert orangePath[orangePath.length - 1].equals(userCursor);
+					/*
+					 * To maintain the invariant that orangePath doesn't contain
+					 * userCursor.
+					 */
+					orangePath = java.util.Arrays.copyOfRange(orangePath, 0, orangePath.length - 1);
+				}
+				assert !Arrays.contains(orangePath, userCursor, false);
+				assert !Arrays.contains(orangePath, impactPoint, false);
 			}
 			return;
 		}
@@ -221,7 +226,7 @@ public final class PathChoosingMode {
 
 	private void clear() {
 		completePath = null;
-		orangePath = null;
+		orangePath = EMPTY;
 		userCursor = null;
 		impactPoint = null;
 	}
@@ -266,5 +271,7 @@ public final class PathChoosingMode {
 		else
 			return !IAnimate.Util.isHidden(ae);
 	}
+
+	private static final Coord[] EMPTY = new Coord[0];
 
 }
