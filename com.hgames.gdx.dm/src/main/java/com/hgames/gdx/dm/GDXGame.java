@@ -362,19 +362,13 @@ public final class GDXGame extends Game<Color> {
 	}
 
 	public int getVisibleHorizontalCellsOfMap() {
-		Level<Color> current = getCurrentLevel();
-		if (current == null)
-			return -1;
-		else
-			return sizeManager.getVisibleHorizontalCellsOfMap(current.getWidth());
+		final Level<Color> current = getCurrentLevel();
+		return current == null ? -1 : sizeManager.getVisibleHorizontalCellsOfMap(current.getWidth());
 	}
 
 	public int getVisibleVerticalCellsOfMap() {
-		Level<Color> current = getCurrentLevel();
-		if (current == null)
-			return -1;
-		else
-			return sizeManager.getVisibleVerticalCellsOfMap(current.getHeight());
+		final Level<Color> current = getCurrentLevel();
+		return current == null ? -1 : sizeManager.getVisibleVerticalCellsOfMap(current.getHeight());
 	}
 
 	public Stage getStage() {
