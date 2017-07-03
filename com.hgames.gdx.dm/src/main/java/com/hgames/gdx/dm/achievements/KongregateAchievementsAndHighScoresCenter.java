@@ -29,27 +29,29 @@ public class KongregateAchievementsAndHighScoresCenter implements AchievementsAn
 	}
 
 	@Override
-	public void recordAchievement(Achievement a) {
+	public boolean recordAchievement(Achievement a) {
 		if (sent.contains(a))
 			/* Sent already */
-			return;
+			return false;
 		String stat = getStatName(a);
 		final int val;
 		if (stat == null) {
 			final int depth = a.depth();
 			if (depth < 0)
-				return;
+				return false;
 			stat = "Deepest dungeon depth reached";
 			val = depth;
 		} else
 			val = 1;
 		assert stat != null;
 		final boolean done = kapi.submitStat(stat, val);
-		if (handler != null && done) {
-			Global.infoLog(Tags.KONGREGATE, "Submitting " + a);
-			handler.recorded(a);
-			sent.add(a);
-		}
+		if (handler == null || !done)
+			return false;
+
+		Global.infoLog(Tags.KONGREGATE, "Submitting " + a);
+		handler.recorded(a);
+		sent.add(a);
+		return true;
 	}
 
 	@Override

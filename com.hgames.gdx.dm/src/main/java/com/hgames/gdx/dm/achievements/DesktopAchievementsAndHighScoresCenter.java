@@ -24,16 +24,19 @@ public class DesktopAchievementsAndHighScoresCenter implements AchievementsAndHi
 	}
 
 	@Override
-	public void recordAchievement(Achievement a) {
+	public boolean recordAchievement(Achievement a) {
 		final HProperties added = addAchievementToRuntime(a);
 		if (added == null)
 			/* Not added */
-			return;
+			return false;
 
 		/* Record it do disk */
 		iph.writeAchievements(added);
-		if (handler != null)
-			handler.recorded(a);
+		if (handler == null)
+			return false;
+
+		handler.recorded(a);
+		return true;
 	}
 
 	@Override

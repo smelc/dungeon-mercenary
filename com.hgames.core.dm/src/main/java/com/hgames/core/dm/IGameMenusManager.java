@@ -76,6 +76,12 @@ public interface IGameMenusManager {
 
 	public boolean isSomeMenuOpen();
 
+	/**
+	 * @return If {@link #isSomeMenuOpen()} holds and the open menu captures
+	 *         input
+	 */
+	public boolean isSomeCapturingMenuOpen();
+
 	public void closeToggableMenu(ToggableMenu tp);
 
 	public void closeAltarMenu();

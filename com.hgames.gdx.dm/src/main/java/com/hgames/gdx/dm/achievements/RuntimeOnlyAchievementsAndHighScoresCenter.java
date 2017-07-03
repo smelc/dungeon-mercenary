@@ -30,10 +30,12 @@ public class RuntimeOnlyAchievementsAndHighScoresCenter implements AchievementsA
 	}
 
 	@Override
-	public void recordAchievement(Achievement a) {
+	public boolean recordAchievement(Achievement a) {
 		final boolean added = achieveds.add(a);
-		if (added && handler != null)
-			handler.recorded(a);
+		if (!added || handler == null)
+			return false;
+		handler.recorded(a);
+		return true;
 	}
 
 	@Override

@@ -395,7 +395,7 @@ public final class GDXGame extends Game<Color> {
 		final boolean player = e.isPlayer();
 
 		if (player)
-			menus.clearExtraPanel();
+			menus.closeAnyMenu();
 		/*
 		 * else, it is the monster turns; but the player's last move triggered
 		 * opening a menu that he'll have to dispatch in its next turn (for

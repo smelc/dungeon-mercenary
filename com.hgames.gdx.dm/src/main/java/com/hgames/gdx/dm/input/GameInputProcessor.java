@@ -85,7 +85,7 @@ public class GameInputProcessor implements InputProcessor {
 
 		final boolean isPlayerTurn = game.getPlayerService().isPlayerTurn();
 		final boolean lost = game.getExtras().isLost();
-		final boolean someMenu = game.getMenusManager().isSomeMenuOpen();
+		final boolean someCapturingMenu = game.getMenusManager().isSomeCapturingMenuOpen();
 
 		if (!lost) {
 			if (!isPlayerTurn) {
@@ -95,8 +95,10 @@ public class GameInputProcessor implements InputProcessor {
 
 			assert isPlayerTurn;
 			final Direction dir = getArrowDirection(keycode);
-			/* If someMenu holds, we want the Stage to handle the arrow */
-			if (dir != null && !someMenu) {
+			/*
+			 * If someCapturingMenu holds, we want the Stage to handle the arrow
+			 */
+			if (dir != null && !someCapturingMenu) {
 				if (Global.EXTRA_DEBUG)
 					Global.infoLog(Tags.INPUT, "Marking player(s) as moving to: " + dir);
 				currentlyMoving.setMoving(dir);
@@ -128,7 +130,7 @@ public class GameInputProcessor implements InputProcessor {
 			if (lost)
 				return false;
 
-			final boolean someMenu = game.getMenusManager().isSomeMenuOpen();
+			final boolean someCapturingMenu = game.getMenusManager().isSomeCapturingMenuOpen();
 
 			final Stage stage = getStage();
 			if (stage != null) {
@@ -140,7 +142,7 @@ public class GameInputProcessor implements InputProcessor {
 			if (tryExitCommandMode(keycode))
 				return true;
 
-			if (!someMenu) {
+			if (!someCapturingMenu) {
 				if (handleSpellShortcut(keycode))
 					return true;
 
@@ -200,15 +202,15 @@ public class GameInputProcessor implements InputProcessor {
 			return true;
 
 		final MenusManager mm = game.getMenusManager();
-		final boolean someMenu = mm.isSomeMenuOpen();
+		final boolean someCapturingMenu = mm.isSomeCapturingMenuOpen();
 
 		final Direction d = ki.getDirection(character);
-		if (!someMenu && !lost && d != null) {
+		if (!someCapturingMenu && !lost && d != null) {
 			/* Move, disallowed when 'lost' */
 			handleDirection(d);
 			return true;
 		}
-		if (!someMenu && !lost && handleAlternativeKeyTypedDirection(character))
+		if (!someCapturingMenu && !lost && handleAlternativeKeyTypedDirection(character))
 			return true;
 
 		final Boolean offset = ki.isOffset(character);
@@ -243,7 +245,7 @@ public class GameInputProcessor implements InputProcessor {
 			}
 		}
 
-		if (ki.isExplore(character) && !someMenu) {
+		if (ki.isExplore(character) && !someCapturingMenu) {
 			/* Toggle throw mode */
 			final PathChoosingSolver pcs = throwMode ? null
 					: new DescriptionSolver(game, game.getPlayers(false).get(0));
@@ -251,7 +253,7 @@ public class GameInputProcessor implements InputProcessor {
 			return true;
 		}
 
-		if (ki.isHelp(character) && (!someMenu || mm.isHelpMenuOpen())) {
+		if (ki.isHelp(character) && (!someCapturingMenu || mm.isHelpMenuOpen())) {
 			if (mm.isHelpMenuOpen()) {
 				/*
 				 * This code isn't used, because GameInputProcessor is chainted
@@ -268,7 +270,7 @@ public class GameInputProcessor implements InputProcessor {
 			}
 		}
 
-		if (Global.DEBUG && !someMenu && ki.getAction(character) == Action.TOGGLE_OMNISCIENCE) {
+		if (Global.DEBUG && !someCapturingMenu && ki.getAction(character) == Action.TOGGLE_OMNISCIENCE) {
 			/* Allowed when 'lost' */
 			final Global global = game.getGlobal();
 			global.omniscient = !global.omniscient;
@@ -278,7 +280,7 @@ public class GameInputProcessor implements InputProcessor {
 			return true;
 		}
 
-		if (!lost && !someMenu && ki.getAction(character) == Action.WAIT) {
+		if (!lost && !someCapturingMenu && ki.getAction(character) == Action.WAIT) {
 			/* Disallowed when 'lost' */
 			playerWait();
 			return true;
@@ -297,6 +299,9 @@ public class GameInputProcessor implements InputProcessor {
 		final boolean backspace = ki.isBackSpace(character);
 		if (escape || backspace) {
 			if (mm.isSomeMenuOpen()) {
+				// We wanna close the menu even if it doesn't capture input,
+				// hence the call to isSomeMenuOpen instead
+				// isSomeCapturingMenuOpen
 				mm.closeAnyMenu();
 				game.requestRendering();
 			} else if (gextras.isInPathChoosingMode()) {

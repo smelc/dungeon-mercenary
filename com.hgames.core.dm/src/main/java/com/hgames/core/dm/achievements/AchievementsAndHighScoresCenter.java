@@ -22,8 +22,11 @@ public interface AchievementsAndHighScoresCenter {
 	 * achieved yet.
 	 * 
 	 * @param a
+	 * @return Whether the callback was done. If the callback is changed to do
+	 *         something else than opening a menu, users of this value should be
+	 *         checked.
 	 */
-	public void recordAchievement(Achievement a);
+	public boolean recordAchievement(Achievement a);
 
 	/**
 	 * @return {@code true} if {@link #getAchievedAchievements()} can return
@@ -46,8 +49,8 @@ public interface AchievementsAndHighScoresCenter {
 	/**
 	 * @param id
 	 * @return The high scores for the table identified by {@code id}. May
-	 *         contain {@code null} as a value if {@link #supportGetsHighScores()}
-	 *         doesn't hold.
+	 *         contain {@code null} as a value if
+	 *         {@link #supportGetsHighScores()} doesn't hold.
 	 */
 	public Future<HighScores> getHighScores(String id);
 
@@ -61,10 +64,4 @@ public interface AchievementsAndHighScoresCenter {
 
 	public void setHandler(/* @Nullable */ AchievementsRecordingHandler handler);
 
-	/**
-	 * @author smelC
-	 */
-	public static enum HighScoreSupport {
-		NONE, LOCAL, LOCAL_AND_GLOBAL,
-	}
 }

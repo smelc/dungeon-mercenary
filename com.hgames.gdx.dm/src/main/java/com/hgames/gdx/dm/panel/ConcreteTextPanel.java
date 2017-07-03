@@ -31,6 +31,7 @@ public class ConcreteTextPanel extends HTextPanel<Color> implements HPanel {
 
 	public final boolean stretchVertically;
 	private final PanelKind panelKind;
+	private boolean capturesInput = true;
 
 	/* The alpha to set, if acting. Or something negative if not acting. */
 	public float alpha = -1;
@@ -97,6 +98,15 @@ public class ConcreteTextPanel extends HTextPanel<Color> implements HPanel {
 		this.text = new ArrayList<IColoredString<Color>>(save.size());
 		for (IColoredString<Color> ics : save)
 			this.text.add(setAlpha(hcc, ics, alpha));
+	}
+
+	@Override
+	public boolean isInputCapturing() {
+		return capturesInput;
+	}
+
+	public void setCapturesInput(boolean val) {
+		this.capturesInput = val;
 	}
 
 	@Override

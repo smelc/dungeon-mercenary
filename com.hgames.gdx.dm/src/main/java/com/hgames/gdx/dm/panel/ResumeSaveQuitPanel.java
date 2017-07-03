@@ -21,7 +21,7 @@ import squidpony.panel.IColoredString;
 /**
  * @author smelC
  */
-public class ResumeSaveQuitPanel extends ConcreteHTextMenu {
+public final class ResumeSaveQuitPanel extends ConcreteHTextMenu {
 
 	private final GDXGame game;
 
@@ -63,6 +63,11 @@ public class ResumeSaveQuitPanel extends ConcreteHTextMenu {
 	@Override
 	public void drawBorder(Batch batch) {
 		drawHelpTip(batch, game.getGlobal().messages, true);
+	}
+
+	@Override
+	public boolean isInputCapturing() {
+		return true;
 	}
 
 	protected List<IColoredString<Color>> buildButtonsText(IMessages msgs) {

@@ -31,6 +31,7 @@ import squidpony.squidgrid.gui.gdx.GDXMarkup;
 public abstract class InGameMenu extends TightTextMenu<Color> implements HPanel {
 
 	protected final GDXGame game;
+	protected boolean capturesInput = true;
 
 	protected InGameMenu(GDXGame game) {
 		super(new GDXMarkup(), game.getSerifFont(SerifFontUser.IN_GAME_MENU));
@@ -119,6 +120,15 @@ public abstract class InGameMenu extends TightTextMenu<Color> implements HPanel 
 			break;
 		}
 		super.setButtons(text);
+	}
+
+	@Override
+	public boolean isInputCapturing() {
+		return capturesInput;
+	}
+
+	public void setInputCapturing(boolean val) {
+		this.capturesInput = val;
 	}
 
 	@Override

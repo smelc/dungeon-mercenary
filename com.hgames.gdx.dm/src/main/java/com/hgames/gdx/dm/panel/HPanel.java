@@ -24,6 +24,12 @@ public interface HPanel {
 	public boolean isActing();
 
 	/**
+	 * return true if this menu is meant to capture events, besides usual panel
+	 * events (hjkl, arrows, and mouse for scrollbars).
+	 */
+	public boolean isInputCapturing();
+
+	/**
 	 * Draws the border. You have to call this method manually, because the
 	 * border can be outside the actor and hence should be drawn at the very
 	 * end, otherwise it can get overwritten by UI element.

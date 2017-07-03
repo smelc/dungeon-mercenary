@@ -54,27 +54,28 @@ public class GameJoltAchievementsAndHighScoresCenter implements AchievementsAndH
 	}
 
 	@Override
-	public void recordAchievement(Achievement a) {
+	public boolean recordAchievement(Achievement a) {
 		if (a == null) {
 			Global.log(Tags.ACHIEVEMENTS, "Invalid null achievement", true);
-			return;
+			return false;
 		}
 
 		if (achieveds.contains(a)) {
 			Global.log(Tags.ACHIEVEMENTS, "Not sending an achievement already known to be achieved: " + a,
 					false);
-			return;
+			return false;
 		}
 
 		final String id = achievementToTrophyID(a);
 		if (id == null)
-			return;
+			return false;
 
 		final AddTrophyRequest request = new AddTrophyRequest(id);
 		forwarder.toForwardAsRecorded.add(request);
 
 		gamejoltAPI.addTrophy(request);
 		logSending(request);
+		return true;
 	}
 
 	@Override

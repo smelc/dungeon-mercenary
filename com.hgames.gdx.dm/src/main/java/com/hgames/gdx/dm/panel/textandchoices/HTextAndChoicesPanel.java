@@ -72,6 +72,8 @@ public abstract class HTextAndChoicesPanel<T extends Color> extends IPanelWithBo
 
 	protected boolean yScrolling;
 
+	private boolean capturesInput = true;
+
 	/**
 	 * The text to display MUST be set later on with
 	 * {@link #init(float, float, boolean, List, List)}.
@@ -319,6 +321,15 @@ public abstract class HTextAndChoicesPanel<T extends Color> extends IPanelWithBo
 	@Override
 	public boolean isActing() {
 		return yScrolling;
+	}
+
+	@Override
+	public boolean isInputCapturing() {
+		return capturesInput;
+	}
+
+	public void setCapturesInput(boolean val) {
+		this.capturesInput = val;
 	}
 
 	/**
