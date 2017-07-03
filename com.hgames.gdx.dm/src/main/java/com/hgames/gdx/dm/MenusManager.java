@@ -39,6 +39,7 @@ import com.hgames.core.dm.item.ring.Ring;
 import com.hgames.core.dm.item.shield.Shield;
 import com.hgames.core.dm.item.spell.Spell;
 import com.hgames.core.dm.item.weapon.Weapon;
+import com.hgames.core.dm.level.Level;
 import com.hgames.core.dm.ui.ToggableMenu;
 import com.hgames.gdx.dm.panel.AddRunicPanel;
 import com.hgames.gdx.dm.panel.AltarPanel;
@@ -267,15 +268,12 @@ public class MenusManager implements IGameMenusManager, AchievementsRecordingHan
 	}
 
 	/**
-	 * @param centerOrLeftOrRight
-	 *            {@code null} for center, {@code true} for {@code left},
-	 *            {@code false} for {@code right}.
+	 * @param layoutDir
+	 *            {@link Direction#NONE} for a centered menu.
 	 */
-	// FIXME CH Change type of third parameter
-	public void openMenuAtMapTopWhat(HPanel tp, boolean takeFocus, Boolean centerOrLeftOrRight) {
+	public void openMenuAtMapTopWhat(HPanel tp, boolean takeFocus, Direction layoutDir) {
 		clearPanelWithinThis(true);
-		layoutTextPanel(tp, takeFocus, centerOrLeftOrRight == null ? Direction.NONE
-				: (centerOrLeftOrRight ? Direction.LEFT : Direction.RIGHT));
+		layoutTextPanel(tp, takeFocus, layoutDir);
 	}
 
 	public void openTextPanel(ConcreteTextPanel tp, boolean takeFocus) {
@@ -308,14 +306,13 @@ public class MenusManager implements IGameMenusManager, AchievementsRecordingHan
 			return;
 		}
 
-		// Not forcing, since achievement is shown at the top, while suggestion
-		// is shown at the bottom
-		closeAnyMenu();
+		clearPanelWithinThis(true);
 
 		final ConcreteTextPanel ctp = new SuggestionPanel(game);
+		ctp.setCapturesInput(false);
 		ctp.init(game, text, false);
 
-		showFadingPanel(ctp, Direction.DOWN);
+		showFadingPanel(ctp, getPanelYPosition().opposite());
 	}
 
 	@Override
@@ -339,7 +336,7 @@ public class MenusManager implements IGameMenusManager, AchievementsRecordingHan
 
 		ctp.init(game, icss, false);
 
-		showFadingPanel(ctp, Direction.UP);
+		showFadingPanel(ctp, getPanelYPosition().opposite());
 	}
 
 	public void act() {
@@ -452,6 +449,7 @@ public class MenusManager implements IGameMenusManager, AchievementsRecordingHan
 		return clearPanelWithinThis(false);
 	}
 
+	// FIXME CH Rename me into clearPanel
 	boolean clearPanelWithinThis(boolean force) {
 		if (panel == null)
 			/* Nothing to do */
@@ -477,7 +475,8 @@ public class MenusManager implements IGameMenusManager, AchievementsRecordingHan
 		return true;
 	}
 
-	protected void clearPanel(HPanel hpanel) {
+	// FIXME CH Rename me into clearHPanel
+	private void clearPanel(HPanel hpanel) {
 		final Actor a = hpanel.getActor();
 		final Array<Actor> actors = game.stage.getActors();
 		actors.removeValue(a, true);
@@ -726,6 +725,37 @@ public class MenusManager implements IGameMenusManager, AchievementsRecordingHan
 			return new WeaponItemPanel(game, player, (Weapon) item, openInventoryPanelOnCancel);
 		}
 		throw Utils.newUnmatchedISE(item.getItemKind());
+	}
+
+	private Direction getPanelYPosition() {
+		final Direction d = getPlayersYPosition();
+		return d == Direction.NONE ? Direction.UP : d.opposite();
+	}
+
+	/** @return One of UP, DOWN, or NONE */
+	private Direction getPlayersYPosition() {
+		int up = 0;
+		int center = 0;
+		int down = 0;
+
+		final List<IAnimate> players = game.getPlayers(false);
+		for (IAnimate player : players) {
+			final Level<?> level = player.getLevel();
+			if (level == null)
+				continue;
+			final int y = player.getY();
+			final int height = level.getHeight();
+			/* Because small y <==> high on the screen */
+			if (y < height / 3)
+				up++;
+			else if ((height / 3) * 2 < y)
+				down++;
+			else
+				center++;
+		}
+
+		int max = Math.max(up, Math.max(center, down));
+		return max == up ? Direction.UP : (max == down ? Direction.DOWN : Direction.NONE);
 	}
 
 }

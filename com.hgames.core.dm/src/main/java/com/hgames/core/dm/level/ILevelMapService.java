@@ -3,7 +3,6 @@ package com.hgames.core.dm.level;
 import java.util.Queue;
 import java.util.Set;
 
-import com.hgames.core.dm.level.Level.SearchMaps;
 import com.hgames.core.dm.monster.MKind;
 
 import squidpony.squidai.DijkstraMap;

@@ -36,6 +36,7 @@ import com.hgames.core.dm.item.Item;
 import com.hgames.core.dm.item.Item.ItemKind;
 import com.hgames.core.dm.item.ItemNCoord;
 import com.hgames.core.dm.level.BarrelNCoord;
+import com.hgames.core.dm.level.ILevelAddService;
 import com.hgames.core.dm.level.Level;
 import com.hgames.core.dm.level.Level.LevelInput;
 import com.hgames.core.dm.level.Movable;
@@ -115,7 +116,8 @@ public final class MoveResolutioner<T> {
 					game.getMessageService().write(messages.theWhatFallsIntoTheChasm(animate));
 			} else {
 				final Coord start = animate.toCoord();
-				final boolean added = levelAtDepth.getAddService().addAnimateElementAtOrFallback(true, animate, start, global.detailRNG, Direction.OUTWARDS, false);
+				final boolean added = levelAtDepth.getAddService().addAnimateElementAtOrFallback(true,
+						animate, start, global.detailRNG, Direction.OUTWARDS, false);
 				final Coord end = animate.toCoord();
 				if (added) {
 					Global.infoLog(Tags.GAME, "Added " + animate + " to level " + targetDepth);
@@ -358,7 +360,8 @@ public final class MoveResolutioner<T> {
 				public void run() {
 					final List<Coord> alts = alternativePlacementCells(element, novel, where, radiusFallback,
 							down);
-					final boolean put = novel.getAddService().addAnimateElementAtOrFallback(true, element, down ? novel.start : novel.exit, global.detailRNG, alts, false);
+					final boolean put = novel.getAddService().addAnimateElementAtOrFallback(true, element,
+							down ? novel.start : novel.exit, global.detailRNG, alts, false);
 					if (!put)
 						/* Should not happen, coz checked in changeLevel0 */
 						throw new IllegalStateException("Cannot place player: " + element + " in new level.");
@@ -395,7 +398,8 @@ public final class MoveResolutioner<T> {
 				return TryMoveResult.NOT_CONSUMED;
 			}
 			final List<Coord> alts = alternativePlacementCells(element, dest, where, radiusFallback, down);
-			final boolean put = dest.getAddService().addAnimateElementAtOrFallback(true, element, down ? dest.start : dest.exit, global.detailRNG, alts, dry);
+			final boolean put = dest.getAddService().addAnimateElementAtOrFallback(true, element,
+					down ? dest.start : dest.exit, global.detailRNG, alts, dry);
 			if (put) {
 				final boolean destIsScheduled = game.isBeingScheduled(dest);
 				/* FIXME CH use 'crash' */
@@ -622,7 +626,7 @@ public final class MoveResolutioner<T> {
 	 * must be working already.
 	 * 
 	 * <b>The caller is in charge of calling
-	 * {@link Level#addAnimateElementAtOrFallback(boolean, IAnimate, Coord, RNG, Direction[], boolean)}
+	 * {@link ILevelAddService#addAnimateElementAtOrFallback(boolean, IAnimate, Coord, RNG, Direction[], boolean)}
 	 * .</b>
 	 * 
 	 * @param down
@@ -666,7 +670,8 @@ public final class MoveResolutioner<T> {
 				toAddToNewDepth.remove(d);
 			}
 			/* dry call */
-			if (!next.getAddService().addAnimateElementAtOrFallback(true, trigger, down ? next.start : next.exit, game.global.detailRNG, Direction.CARDINALS, true))
+			if (!next.getAddService().addAnimateElementAtOrFallback(true, trigger,
+					down ? next.start : next.exit, game.global.detailRNG, Direction.CARDINALS, true))
 				throw new UnbuildableLevel("Player cannot be placed");
 			toReschedule = null;
 		} else {
@@ -800,7 +805,8 @@ public final class MoveResolutioner<T> {
 			switch (addable.getMovableKind()) {
 			case ANIMATE: {
 				final IAnimate animate = (IAnimate) addable;
-				final boolean placed = next.getAddService().addAnimateElementAtOrFallback(true, animate, animate.toCoord(), detail, Direction.OUTWARDS, false);
+				final boolean placed = next.getAddService().addAnimateElementAtOrFallback(true, animate,
+						animate.toCoord(), detail, Direction.OUTWARDS, false);
 				if (!placed && Global.DEBUG)
 					Global.infoLog(Tags.GAME, "Could not place monster that fell to depth " + next.depth
 							+ ": " + animate + ". About to forget him forever.");
@@ -825,7 +831,8 @@ public final class MoveResolutioner<T> {
 
 		if (bbuf != null) {
 			/* Place barrels */
-			final int nbplaceds = next.getAddService().addBarrels(global.pool, game.stable, detail, bbuf, new PlacementFallbackStrategies.Radius(3), false);
+			final int nbplaceds = next.getAddService().addBarrels(global.pool, game.stable, detail, bbuf,
+					new PlacementFallbackStrategies.Radius(3), false);
 			final int diff = bbuf.size() - nbplaceds;
 			if (0 < diff && Global.DEBUG) {
 				Global.infoLog(SquidTags.GENERATION,
@@ -837,7 +844,8 @@ public final class MoveResolutioner<T> {
 
 		if (ibuf != null) {
 			/* Place items */
-			final int nbplaceds = next.getAddService().addItems(global.pool, game.stable, detail, ibuf, new PlacementFallbackStrategies.Radius(3), false);
+			final int nbplaceds = next.getAddService().addItems(global.pool, game.stable, detail, ibuf,
+					new PlacementFallbackStrategies.Radius(3), false);
 			final int diff = ibuf.size() - nbplaceds;
 			if (0 < diff && Global.DEBUG) {
 				Global.infoLog(SquidTags.GENERATION,
