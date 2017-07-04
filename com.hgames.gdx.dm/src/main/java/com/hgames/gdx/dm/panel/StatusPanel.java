@@ -1035,6 +1035,12 @@ public class StatusPanel extends Actor implements IStatusPanel {
 		case PROTECTION:
 			/* Protection is drawn with {@link #drawProtection} */
 			return false;
+		case PERMANENTLY_TELEPATHIC:
+			/* It's visible in the map panel */
+			return false;
+		case STONE_HEART:
+			/* Life bar is grey */
+			return false;
 		case BLOOD_LUST:
 		case DASH_COOLDOWN:
 		case FURY:

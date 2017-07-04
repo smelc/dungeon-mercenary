@@ -14,6 +14,7 @@ import com.hgames.core.dm.attack.SpellBook;
 import com.hgames.core.dm.effect.Effect;
 import com.hgames.core.dm.effect.EffectCategory;
 import com.hgames.core.dm.effect.EffectKind;
+import com.hgames.core.dm.effect.LastingEffect;
 import com.hgames.core.dm.effect.ProtectionEffect;
 import com.hgames.core.dm.item.spell.Spell;
 import com.hgames.core.dm.item.spell.Spell.SpellKind;
@@ -29,13 +30,12 @@ import com.hgames.rhogue.effect.IEffect;
 public final class Attributes implements Serializable {
 
 	public final/* @Nullable */SpellBook spellBook;
+
+	// FIXME CH Remove me
 	public final boolean clairvoyant;
 
 	/** A flag that is initially {@code false} for ninjas. */
 	public boolean discovered;
-
-	/** Whether player is permanently telepathic */
-	public boolean telepathic = false;
 
 	public/* @Nullable */EnumMap<EffectKind, IEffect> effects;
 
@@ -117,6 +117,9 @@ public final class Attributes implements Serializable {
 	public void addLastingEffect(EffectKind k) {
 		switch (k.getCategory()) {
 		case LASTING:
+			if (effects == null)
+				effects = new EnumMap<EffectKind, IEffect>(EffectKind.class);
+			effects.put(k, new LastingEffect());
 			return;
 		case TEMPORARY:
 			Global.errLog(Tags.GAME, "Cannot add a temporary effect via Attributes::addLastingEffect");
@@ -236,10 +239,7 @@ public final class Attributes implements Serializable {
 	}
 
 	public boolean isTelepathic() {
-		if (telepathic)
-			return true;
-		else
-			return 0 < getLevel(EffectKind.TELEPATHY);
+		return 0 < getLevel(EffectKind.TELEPATHY) || 0 < getLevel(EffectKind.PERMANENTLY_TELEPATHIC);
 	}
 
 	public boolean isOnFire() {

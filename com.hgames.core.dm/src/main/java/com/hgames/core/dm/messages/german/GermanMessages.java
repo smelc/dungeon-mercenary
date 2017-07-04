@@ -1553,6 +1553,8 @@ public class GermanMessages extends EnglishMessages implements IMessages {
 				return "Farbenblindheit";
 			case DASH_COOLDOWN:
 			case ON_FIRE:
+			case PERMANENTLY_TELEPATHIC:
+			case STONE_HEART:
 			case SPECIAL_ATTACK_COOLDOWN:
 			case SLOWNESS:
 				return super.presentEffectKind(tek, pastPerfect);

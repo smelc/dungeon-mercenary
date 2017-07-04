@@ -3225,7 +3225,7 @@ public class EnglishMessages extends MessagesSkeleton {
 
 	@Override
 	public String youBecomePermanentlyTelepathic() {
-		return "You become permanently telepathic!";
+		return "You feel that your blood is saturated with magic, you've got a headache for a moment; and then discover an unexplored area of your brain. You become permanently telepathic!";
 	}
 
 	@Override
@@ -3422,6 +3422,10 @@ public class EnglishMessages extends MessagesSkeleton {
 			return "special attack";
 		case SLOWNESS:
 			return pastPerfect ? "slowed" : "slowness";
+		case STONE_HEART:
+			return "heart of stone";
+		case PERMANENTLY_TELEPATHIC:
+			return pastPerfect ? "permanently telepathic" : "permanent telepathy";
 		case TELEPATHY:
 			return pastPerfect ? "telepathic" : "telepathy";
 		}

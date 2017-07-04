@@ -5,8 +5,12 @@ package com.hgames.core.dm.effect;
  */
 public enum EffectCategory {
 	/**
-	 * Guarantees that associated effect is an instance of
-	 * {@link com.hgames.core.dm.effect.Effect}.
+	 * Can either be an instance of {@link ProtectionEffect} or of
+	 * {@link LastingEffect}.
 	 */
-	TEMPORARY, LASTING
+	LASTING,
+	/**
+	 * Guarantees that associated effect is an instance of {@link Effect}.
+	 */
+	TEMPORARY,
 }

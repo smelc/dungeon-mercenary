@@ -12,6 +12,7 @@ public class Colors {
 
 	public static final IColor MESSAGES_REDISH = new ImmutableIColor(207, 56, 56);
 	public static final IColor MUD_GOLEM = new ImmutableIColor(101, 56, 56);
+	public static final IColor STONE_HEART = new ImmutableIColor(137, 137, 137);
 	public static final IColor YOUNG_VAMPIRE = new ImmutableIColor(94, 155, 255);
 
 	public static IColor vary(RNG rng, IColor color, int max, boolean varyAlpha) {

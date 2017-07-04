@@ -14,10 +14,12 @@ import com.hgames.lib.color.ImmutableIColor;
  * @author smelC
  */
 public enum EffectKind {
-	BLOOD_LUST, DASH_COOLDOWN, FURY, MONOCHROMATISM, ON_FIRE, PARALYSIS, PROTECTION, POISON, SPECIAL_ATTACK_COOLDOWN, SLOWNESS, TELEPATHY;
+	BLOOD_LUST, DASH_COOLDOWN, FURY, MONOCHROMATISM, ON_FIRE, PARALYSIS, PERMANENTLY_TELEPATHIC, PROTECTION, POISON, SPECIAL_ATTACK_COOLDOWN, STONE_HEART, SLOWNESS, TELEPATHY;
 
 	public EffectCategory getCategory() {
 		switch (this) {
+		case STONE_HEART:
+		case PERMANENTLY_TELEPATHIC:
 		case PROTECTION:
 			return EffectCategory.LASTING;
 		case BLOOD_LUST:
@@ -50,8 +52,10 @@ public enum EffectKind {
 		case ON_FIRE:
 		case PROTECTION:
 		case PARALYSIS:
+		case PERMANENTLY_TELEPATHIC:
 		case POISON:
 		case SLOWNESS:
+		case STONE_HEART:
 			// For the last three, duration must come from the spell's level
 			throw new IllegalStateException("getDuration() should not be called on " + this);
 		}
@@ -71,6 +75,8 @@ public enum EffectKind {
 		case FURY:
 		case TELEPATHY:
 		case ON_FIRE:
+		case PERMANENTLY_TELEPATHIC:
+		case STONE_HEART:
 		case PROTECTION:
 			return false;
 		}
@@ -80,6 +86,8 @@ public enum EffectKind {
 	public boolean isRemovedByNegationPotion() {
 		switch (this) {
 		case DASH_COOLDOWN:
+		case PERMANENTLY_TELEPATHIC:
+		case STONE_HEART:
 			return false;
 		case BLOOD_LUST:
 		case FURY:
@@ -107,10 +115,12 @@ public enum EffectKind {
 		case MONOCHROMATISM:
 		case ON_FIRE:
 		case PARALYSIS:
+		case PERMANENTLY_TELEPATHIC:
 		case POISON:
 		case PROTECTION:
 		case SLOWNESS:
 		case SPECIAL_ATTACK_COOLDOWN:
+		case STONE_HEART:
 			return false;
 		case FURY:
 		case TELEPATHY:
@@ -130,9 +140,11 @@ public enum EffectKind {
 		case FURY:
 		case MONOCHROMATISM:
 		case ON_FIRE:
+		case PERMANENTLY_TELEPATHIC:
 		case PROTECTION:
 		case SLOWNESS:
 		case SPECIAL_ATTACK_COOLDOWN:
+		case STONE_HEART:
 		case TELEPATHY:
 			return null;
 		}
@@ -169,6 +181,7 @@ public enum EffectKind {
 		case POISON:
 			base = RunicKind.POISON.getColor();
 			break;
+		case PERMANENTLY_TELEPATHIC:
 		case TELEPATHY:
 			base = PotionKind.TELEPATHY.getIColor();
 			break;
@@ -177,6 +190,9 @@ public enum EffectKind {
 			break;
 		case SPECIAL_ATTACK_COOLDOWN:
 			base = Colors.MESSAGES_REDISH;
+			break;
+		case STONE_HEART:
+			base = Colors.STONE_HEART;
 			break;
 		}
 

@@ -251,7 +251,7 @@ public class PotionSolver<U> extends ThrowableItemSolver<U, Potion> {
 				boolean tekEffect = false;
 				for (EffectKind tek : EffectKind.values()) {
 					if (tek.isRemovedByNegationPotion() && attrs.hasEffect(tek)) {
-						removeEffect(attrs, tek);
+						removeEffectAndExtraIfAny(attrs, tek);
 						tekEffect |= true;
 					}
 				}
@@ -286,7 +286,7 @@ public class PotionSolver<U> extends ThrowableItemSolver<U, Potion> {
 			final int level = attrs.getLevel(EffectKind.TELEPATHY);
 			if (level == 3) {
 				/* Good for you :-) */
-				attrs.telepathic = true;
+				attrs.addLastingEffect(EffectKind.PERMANENTLY_TELEPATHIC);
 				if (player) {
 					game.getMessageService().write(messages.youBecomePermanentlyTelepathic(),
 							PotionKind.TELEPATHY.getIColor());
@@ -307,7 +307,7 @@ public class PotionSolver<U> extends ThrowableItemSolver<U, Potion> {
 			for (EffectKind tek : EffectKind.values()) {
 				final Attributes attrs = ae.getAttributes();
 				if (tek.isRemovedByLifePotion())
-					removeEffect(attrs, tek);
+					removeEffectAndExtraIfAny(attrs, tek);
 			}
 
 			final boolean anim;
@@ -330,7 +330,7 @@ public class PotionSolver<U> extends ThrowableItemSolver<U, Potion> {
 		throw Utils.newUnmatchedISE(item.getPotionKind());
 	}
 
-	private void removeEffect(Attributes attrs, EffectKind tek) {
+	private void removeEffectAndExtraIfAny(Attributes attrs, EffectKind tek) {
 		if (!attrs.hasEffect(tek))
 			return;
 		attrs.removeEffect(tek);
@@ -345,6 +345,8 @@ public class PotionSolver<U> extends ThrowableItemSolver<U, Potion> {
 		case PROTECTION:
 		case SLOWNESS:
 		case SPECIAL_ATTACK_COOLDOWN:
+		case STONE_HEART:
+		case PERMANENTLY_TELEPATHIC:
 		case TELEPATHY:
 			return;
 		case MONOCHROMATISM:
