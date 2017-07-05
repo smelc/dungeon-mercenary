@@ -5,20 +5,24 @@ import com.hgames.core.dm.gridelement.IAnimate;
 /**
  * @author smelC
  */
-public final class LifePotionAnimation extends StatusPanelAnimation.Skeleton {
+public final class LifeOrStoneHeartPotionAnimation extends StatusPanelAnimation.Skeleton {
 
 	public final int fullHealthBefore;
 	public final int fullHealthAfter;
+	private final boolean lifeOrStoneHeart;
 
-	public LifePotionAnimation(IAnimate animate, int littleFullHealth, int newFullHealth) {
+	public LifeOrStoneHeartPotionAnimation(IAnimate animate, int littleFullHealth, int newFullHealth,
+			boolean lifeOrStoneHeart) {
 		super(animate);
 		this.fullHealthBefore = littleFullHealth;
 		this.fullHealthAfter = newFullHealth;
+		this.lifeOrStoneHeart = lifeOrStoneHeart;
 	}
 
 	@Override
 	public final StatusPanelAnimationKind getKind() {
-		return StatusPanelAnimationKind.LIFE_POTION;
+		return lifeOrStoneHeart ? StatusPanelAnimationKind.LIFE_POTION
+				: StatusPanelAnimationKind.STONE_HEART_POTION;
 	}
 
 	@Override

@@ -7,6 +7,7 @@ import java.util.List;
 
 import com.hgames.core.dm.Global;
 import com.hgames.core.dm.Utils;
+import com.hgames.core.dm.color.UndeadDesolationGridColors;
 import com.hgames.core.dm.item.IRunic.RunicKind;
 import com.hgames.core.dm.item.Item.ItemCategory;
 import com.hgames.core.dm.item.Item.ItemKind;
@@ -66,6 +67,8 @@ public interface IItemGenerator {
 	 * @author smelC
 	 */
 	public static abstract class Skeleton implements IItemGenerator, Serializable {
+
+		protected boolean generatedStoneHearthPot;
 
 		private static final long serialVersionUID = -2130000830789123775L;
 
@@ -164,7 +167,7 @@ public interface IItemGenerator {
 			case BOMB:
 				return Bomb.Impl.unplantedBomb(stable.getRandomElement(BombKind.values()));
 			case POTION:
-				return getPotion(stable);
+				return getPotion(stable, depth);
 			case RING:
 				return getRing(stable);
 			case SPELL:
@@ -242,12 +245,25 @@ public interface IItemGenerator {
 
 		/**
 		 * @param stable
-		 * @return A potion whose kind belongs to
-		 *         {@link PotionKind#getRandomOnes()}.
+		 * @return A kinda random potion.
 		 */
-		protected Potion getPotion(RNG stable) {
+		protected Potion getPotion(RNG stable, int depth) {
 			final PotionKind[] values = PotionKind.getRandomOnes();
-			return new PotionImpl(stable.getRandomElement(values));
+			int sz = values.length;
+			if (depth < UndeadDesolationGridColors.STARTING_DEPTH && !generatedStoneHearthPot)
+				sz++;
+			final int roll = stable.nextInt(sz);
+			final PotionKind pk;
+			if (roll < values.length)
+				pk = values[roll];
+			else {
+				pk = PotionKind.STONE_HEART;
+				generatedStoneHearthPot = true;
+				if (Global.DEBUG)
+					Global.infoLog(SquidTags.GENERATION,
+							"Generated a " + pk + " potion. Won't do it anymore");
+			}
+			return new PotionImpl(pk);
 		}
 
 		protected Bomb getBomb(RNG stable) {

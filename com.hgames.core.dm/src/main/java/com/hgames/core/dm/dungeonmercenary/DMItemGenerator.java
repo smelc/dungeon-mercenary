@@ -103,7 +103,7 @@ final class DMItemGenerator extends IItemGenerator.Skeleton {
 
 		/* Add a consumable 33% */
 		if (stable.nextInt(3) == 0)
-			result.add(stable.nextInt(3) == 0 ? getPotion(stable) : getBomb(stable));
+			result.add(stable.nextInt(3) == 0 ? getPotion(stable, depth) : getBomb(stable));
 
 		countConjunction(result);
 
@@ -149,7 +149,7 @@ final class DMItemGenerator extends IItemGenerator.Skeleton {
 			final int idx = stable.nextInt(4);
 			switch (idx) {
 			case 0:
-				result.add(getPotion(stable));
+				result.add(getPotion(stable, depth));
 				break;
 			case 1:
 				result.add(getBomb(stable));

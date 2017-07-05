@@ -443,18 +443,33 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 		}
 		case LIFE: {
 			buf.addText("This potion of ");
-			buf.addColoredText(messages.en_presentPotionKind(pk), PotionKind.LIFE.getIColor());
+			final String potionText = messages.en_presentPotionKind(pk);
+			final IColor potionColor = pk.getIColor();
+			buf.addColoredText(potionText, potionColor);
 			buf.addText(
 					" is a precious gift, whose recipe comes from the northern tribes. It is usually brewed for kings and heroes before the most dangerous battles.");
 			buf.addEmptyLine();
 			buf.addText("Drinking it would ");
-			buf.addColoredText("permanently increase your full health", POSITIVE);
+			if (ae.getAttributes().hasEffect(EffectKind.STONE_HEART)) {
+				buf.addColoredText("do nothing", NEGATIVE);
+				buf.addText(", because you've drunk a ");
+				buf.addColoredText(messages.en_presentPotionKind(PotionKind.STONE_HEART),
+						PotionKind.STONE_HEART.getIColor());
+				buf.addText(" potion before. If you hadn't drank such a potion before, drinking this ");
+				buf.addColoredText(potionText, potionColor);
+				buf.addText(" potion would ");
+			}
+			buf.addColoredText("permanently increase", POSITIVE);
+			buf.addText(" your ");
+			buf.addColoredText("full health", POSITIVE);
 			buf.addText(" from ");
 			buf.addColoredText(String.valueOf(ae.getFullHealth()), PROTECTION);
 			buf.addText(" to ");
 			buf.addColoredText(String.valueOf(PotionSolver.getLifePotionNextFullHealth(ae)), PROTECTION);
 			buf.addText(" (" + PotionSolver.getLifePotionPercentIncrease(ae) + "% increase) and would ");
-			buf.addColoredText("immediately restore your full health", POSITIVE);
+			buf.addColoredText("immediately restore", POSITIVE);
+			buf.addText(" your ");
+			buf.addColoredText("full health", POSITIVE);
 			buf.addText(".");
 			buf.addEmptyLine();
 			buf.addText("Throwing it would have the same effect on creatures spilt on.");
@@ -486,7 +501,7 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 		}
 		case TELEPATHY: {
 			buf.addText("This potion of ");
-			buf.addColoredText(messages.en_presentPotionKind(pk), PotionKind.TELEPATHY.getIColor());
+			buf.addColoredText(messages.en_presentPotionKind(pk), pk.getIColor());
 			buf.addText(
 					" is usually brewed by shamans and seers. Legends say that some tribes know how to make the effect of this potion permanent…");
 			buf.addEmptyLine();
@@ -498,6 +513,43 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 			buf.addEmptyLine();
 			buf.addText(
 					"Throwing it would make all creatures spilt on aware of creatures beyond their usual field of view.");
+			break;
+		}
+		case STONE_HEART: {
+			buf.addText("This ");
+			final String potionText = messages.en_presentPotionKind(pk);
+			final IColor potionColor = pk.getIColor();
+			buf.addColoredText(potionText, potionColor);
+			buf.addText(" potion ");
+			buf.addText(
+					" is thick and it seems that some crumbs of … salt ? are floating in it. Its ancestral recipe comes from dwarfs buried deep below mountains. Legends say that at the hopeless siege of the Vhairatz fortress, dwarfs warriors - that were desperately cornered by orcs - owe their unforeseen victory to drinking large amounts of this potion.");
+			buf.addEmptyLine();
+			if (ae.getAttributes().hasEffect(EffectKind.STONE_HEART)) {
+				buf.addText("Drinking it would do nothing, as you drank one already.");
+			} else {
+				buf.addText("On one hand, drinking it would ");
+				buf.addColoredText("permanently increase your full health", POSITIVE);
+				buf.addText(" from ");
+				buf.addColoredText(String.valueOf(ae.getFullHealth()), PROTECTION);
+				buf.addText(" to ");
+				buf.addColoredText(String.valueOf(PotionSolver.getStoneHeartPotionFullHealth(ae)),
+						PROTECTION);
+				buf.addText(" (" + PotionSolver.getStoneHeartPotionPercentIncrease(ae)
+						+ "% increase) and would ");
+				buf.addColoredText("immediately restore your full health", POSITIVE);
+				buf.addText(".");
+				buf.addText("On the other hand, it would make you ");
+				buf.addColoredText("immune", NEGATIVE);
+				buf.addText(" to ");
+				buf.addColoredText("potions of ", NEGATIVE);
+				buf.addColoredText(messages.en_presentPotionKind(PotionKind.LIFE), NEGATIVE);
+				buf.addText(" and additional ");
+				buf.addColoredText("potions of ", NEGATIVE);
+				buf.addColoredText(potionText, NEGATIVE);
+				buf.addText(".");
+			}
+			buf.addEmptyLine();
+			buf.addText("Throwing it would have the same effect on creatures spilt on.");
 			break;
 		}
 		}

@@ -1,12 +1,12 @@
 package com.hgames.core.dm.item.potion;
 
+import com.hgames.core.dm.Colors;
 import com.hgames.core.dm.Utils;
 import com.hgames.core.dm.game.GameExtras.ShortcutSuggestionKind;
 import com.hgames.core.dm.item.Item;
 import com.hgames.core.dm.item.ItemAction;
 import com.hgames.core.dm.item.ThrowableOrSpellItem;
 import com.hgames.lib.color.IColor;
-import com.hgames.lib.color.ImmutableIColor;
 
 /**
  * @author smelC
@@ -22,20 +22,13 @@ public interface Potion extends Item, ThrowableOrSpellItem {
 	public static enum PotionKind {
 		/* If you add a kind, consider extending getRandomOnes() below */
 		/* Order is the one of presentation in the permanent inventory */
-		LIFE(new ImmutableIColor(22, 205, 0)), HEALTH(new ImmutableIColor(255, 0, 0)), TELEPATHY(
-				new ImmutableIColor(25, 75, 215)), FURY(
-						new ImmutableIColor(94, 0, 73)), NEGATION(new ImmutableIColor(25, 75, 215));
-
-		private final IColor color;
-
-		private PotionKind(IColor color) {
-			this.color = color;
-		}
+		LIFE, HEALTH, TELEPATHY, FURY, NEGATION, STONE_HEART;
 
 		public char toDraw() {
 			switch (this) {
 			case HEALTH:
 			case LIFE:
+			case STONE_HEART:
 				return '♥';
 			case FURY:
 			case TELEPATHY:
@@ -47,7 +40,21 @@ public interface Potion extends Item, ThrowableOrSpellItem {
 		}
 
 		public IColor getIColor() {
-			return color;
+			switch (this) {
+			case FURY:
+				return Colors.FURY;
+			case HEALTH:
+				return Colors.HEALTH;
+			case LIFE:
+				return Colors.LIFE;
+			case NEGATION:
+				return Colors.NEGATION;
+			case STONE_HEART:
+				return Colors.STONE_HEART;
+			case TELEPATHY:
+				return Colors.TELEPATHY;
+			}
+			throw Utils.newUnmatchedISE(this);
 		}
 
 		/**

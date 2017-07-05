@@ -1636,8 +1636,11 @@ public class GermanMessages extends EnglishMessages implements IMessages {
 			case LIFE:
 				return "Leben";
 			case NEGATION:
-				// TODO smelC I wrote this one
+				// GGG
 				return "Negatieren";
+			case STONE_HEART:
+				// GGG
+				return "Stone Heart";
 			case TELEPATHY:
 				return "Telepathie";
 		}

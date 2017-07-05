@@ -3156,9 +3156,11 @@ public class EnglishMessages extends MessagesSkeleton {
 	}
 
 	@Override
-	public String thePotionHasNoEffect(IAnimate target) {
+	public String thePotionHasNoEffect(PotionKind pk, IAnimate target) {
 		final StringBuilder result = new StringBuilder();
-		result.append("The potion has no effect on ");
+		result.append("The ");
+		result.append(en_presentPotionKind(pk));
+		result.append(" potion has no effect on ");
 		if (target.isPlayer())
 			result.append("you");
 		else {
@@ -3191,6 +3193,25 @@ public class EnglishMessages extends MessagesSkeleton {
 		result.append("Your health increases by ");
 		result.append(pourcent);
 		result.append("%.");
+		return result.toString();
+	}
+
+	@Override
+	public String theFooDrinksTheStoneHeartPotion(IAnimate ae, boolean drinkOrSpill) {
+		final StringBuilder result = new StringBuilder();
+		if (ae.isPlayer()) {
+			if (drinkOrSpill) {
+				result.append("As you drink the ");
+				result.append(en_presentPotionKind(PotionKind.STONE_HEART));
+				result.append(" potion, you");
+			} else
+				result.append("You");
+			result.append(" feel as if little crumbs of rocks were gathering in your veins and blood.");
+		} else {
+			result.append("The ");
+			result.append(presentMonsterKind(ae.getMonsterKind()));
+			result.append("'s eyes start looking slightly greyish.");
+		}
 		return result.toString();
 	}
 
@@ -3556,6 +3577,8 @@ public class EnglishMessages extends MessagesSkeleton {
 			return "life";
 		case NEGATION:
 			return "negation";
+		case STONE_HEART:
+			return "stone heart";
 		case TELEPATHY:
 			return "telepathy";
 		}

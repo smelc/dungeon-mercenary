@@ -17,8 +17,14 @@ public interface StatusPanelAnimation {
 	public static enum StatusPanelAnimationKind {
 		/** The kind corresponding to {@link HealthPotionAnimation}. */
 		HEALTH_POTION,
-		/** The kind corresponding to {@link LifePotionAnimation}. */
+		/**
+		 * The kind corresponding to {@link LifeOrStoneHeartPotionAnimation}.
+		 */
 		LIFE_POTION,
+		/**
+		 * The kind corresponding to {@link LifeOrStoneHeartPotionAnimation}.
+		 */
+		STONE_HEART_POTION,
 		/** The kind corresponding to {@link VampirismAnimation}. */
 		VAMPIRISM,
 	}

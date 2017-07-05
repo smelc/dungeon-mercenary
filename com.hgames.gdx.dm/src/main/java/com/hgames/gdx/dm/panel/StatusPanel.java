@@ -17,6 +17,7 @@ import com.badlogic.gdx.scenes.scene2d.actions.TemporalAction;
 import com.badlogic.gdx.utils.Align;
 import com.badlogic.gdx.utils.Array;
 import com.badlogic.gdx.utils.Pools;
+import com.hgames.core.dm.Colors;
 import com.hgames.core.dm.Global;
 import com.hgames.core.dm.InRightPartElement;
 import com.hgames.core.dm.InRightPartElement.BarrelRPE;
@@ -26,9 +27,10 @@ import com.hgames.core.dm.SizeManager;
 import com.hgames.core.dm.Tags;
 import com.hgames.core.dm.Utils;
 import com.hgames.core.dm.animations.statuspanel.HealthPotionAnimation;
-import com.hgames.core.dm.animations.statuspanel.LifePotionAnimation;
+import com.hgames.core.dm.animations.statuspanel.LifeOrStoneHeartPotionAnimation;
 import com.hgames.core.dm.animations.statuspanel.StatusPanelAnimation;
 import com.hgames.core.dm.animations.statuspanel.VampirismAnimation;
+import com.hgames.core.dm.animations.statuspanel.StatusPanelAnimation.StatusPanelAnimationKind;
 import com.hgames.core.dm.color.BarrelColorProvider;
 import com.hgames.core.dm.color.HColorCenter;
 import com.hgames.core.dm.effect.EffectKind;
@@ -637,57 +639,73 @@ public class StatusPanel extends Actor implements IStatusPanel {
 			return;
 
 		final Pair<Color, Color> healths = levelColors.getHealths();
-		final Color bg = healths.fst;
-		final Color fg = healths.snd;
 
 		final int aeh = Math.max(0, ae.getHealth());
 		final int aefh = Math.max(0, ae.getFullHealth());
+		{
+			final Color bg = healths.fst;
+			final Color fg = healths.snd;
 
-		final SPBarAction anim = getHealtBarAnimation(ae);
-		if (anim != null) {
-			final float percent = anim.percent;
-			switch (anim.animation.getKind()) {
-			case HEALTH_POTION:
-				final HealthPotionAnimation hpa = (HealthPotionAnimation) anim.animation;
-				/* Sanity checks */
-				if (hpa.healthBefore <= aefh && hpa.healthAfter <= aefh && hpa.healthBefore < hpa.healthAfter
-						&& 0 <= percent && percent <= 1 && 0 < hpa.healthAfter) {
-					/* Sounds good */
-					animateHealthOrLifePotion(batch, ae, x, y, width, fg, bg, percent, hpa.healthBefore,
-							hpa.healthAfter, true);
-					return;
-				} else
-					Global.errLog(Tags.ANIMATIONS, "Unexpected state when handling "
-							+ hpa.getClass().getSimpleName() + ": " + hpa + " for " + ae);
-				/* Fallback to default */
-				break;
-			case LIFE_POTION:
-				final LifePotionAnimation lpa = (LifePotionAnimation) anim.animation;
-				if (lpa.fullHealthBefore < lpa.fullHealthAfter) {
-					/* Sounds good */
-					animateHealthOrLifePotion(batch, ae, x, y, width, fg, bg, percent, lpa.fullHealthBefore,
-							lpa.fullHealthAfter, false);
-					return;
-				} else
-					Global.errLog(Tags.ANIMATIONS, "Unexpected state when handling "
-							+ lpa.getClass().getSimpleName() + lpa + " for " + ae);
-				/* Fallback to default */
-				break;
-			case VAMPIRISM:
-				final VampirismAnimation va = (VampirismAnimation) anim.animation;
-				final int fhp = va.getAnimate().getFullHealth();
-				final int lowHP = Math.min(va.healthAfter, va.healthBefore);
-				final int highHP = Math.max(va.healthAfter, va.healthBefore);
-				if (lowHP != highHP && highHP <= fhp) {
-					/* Sounds good */
-					animateVampirism(batch, ae, x, y, width, fg, bg, percent, lowHP, highHP, fhp);
-					return;
-				} else
-					Global.errLog(Tags.ANIMATIONS, "Unexpected state when handling "
-							+ va.getClass().getSimpleName() + va + " for " + ae);
-				/* Fallback to default */
-				break;
+			final SPBarAction anim = getHealtBarAnimation(ae);
+			if (anim != null) {
+				final float percent = anim.percent;
+				switch (anim.animation.getKind()) {
+				case HEALTH_POTION:
+					final HealthPotionAnimation hpa = (HealthPotionAnimation) anim.animation;
+					/* Sanity checks */
+					if (hpa.healthBefore <= aefh && hpa.healthAfter <= aefh
+							&& hpa.healthBefore < hpa.healthAfter && 0 <= percent && percent <= 1
+							&& 0 < hpa.healthAfter) {
+						/* Sounds good */
+						animateHealthOrLifePotion(batch, ae, x, y, width, fg, bg, percent, hpa.healthBefore,
+								hpa.healthAfter, Boolean.TRUE);
+						return;
+					} else
+						Global.errLog(Tags.ANIMATIONS, "Unexpected state when handling "
+								+ hpa.getClass().getSimpleName() + ": " + hpa + " for " + ae);
+					/* Fallback to default */
+					break;
+				case LIFE_POTION:
+				case STONE_HEART_POTION:
+					final Boolean healthOrLifeOrStoneHeart = anim.animation
+							.getKind() == StatusPanelAnimationKind.LIFE_POTION ? Boolean.FALSE : null;
+					final LifeOrStoneHeartPotionAnimation lpa = (LifeOrStoneHeartPotionAnimation) anim.animation;
+					if (lpa.fullHealthBefore < lpa.fullHealthAfter) {
+						/* Sounds good */
+						animateHealthOrLifePotion(batch, ae, x, y, width, fg, bg, percent,
+								lpa.fullHealthBefore, lpa.fullHealthAfter, healthOrLifeOrStoneHeart);
+						return;
+					} else
+						Global.errLog(Tags.ANIMATIONS, "Unexpected state when handling "
+								+ lpa.getClass().getSimpleName() + lpa + " for " + ae);
+					/* Fallback to default */
+					break;
+				case VAMPIRISM:
+					final VampirismAnimation va = (VampirismAnimation) anim.animation;
+					final int fhp = va.getAnimate().getFullHealth();
+					final int lowHP = Math.min(va.healthAfter, va.healthBefore);
+					final int highHP = Math.max(va.healthAfter, va.healthBefore);
+					if (lowHP != highHP && highHP <= fhp) {
+						/* Sounds good */
+						animateVampirism(batch, ae, x, y, width, fg, bg, percent, lowHP, highHP, fhp);
+						return;
+					} else
+						Global.errLog(Tags.ANIMATIONS, "Unexpected state when handling "
+								+ va.getClass().getSimpleName() + va + " for " + ae);
+					/* Fallback to default */
+					break;
+				}
 			}
+		}
+
+		final Color bg;
+		final Color fg;
+		if (ae.getAttributes().hasEffect(EffectKind.STONE_HEART)) {
+			bg = hcc.get(Colors.STONE_HEART_DARKER);
+			fg = hcc.get(Colors.STONE_HEART);
+		} else {
+			bg = healths.fst;
+			fg = healths.snd;
 		}
 
 		final float protectionWidth = drawProtection(batch, ae, x, y, width, aefh);
@@ -815,8 +833,12 @@ public class StatusPanel extends Actor implements IStatusPanel {
 		effects.append(text, color);
 	}
 
+	/**
+	 * @param healthOrLifeOrStoneHeart
+	 *            true for health, false for life, null for stone heart
+	 */
 	private void animateHealthOrLifePotion(Batch batch, IAnimate ae, float x, float y, float width_, Color fg,
-			Color bg, float percent, int lowHP, int highHP, boolean healthOrLife) {
+			Color bg, float percent, int lowHP, int highHP, Boolean healthOrLifeOrStoneHeart) {
 		final float protectionWidth = drawProtection(batch, ae, x, y, width_, highHP);
 		assert protectionWidth <= width_;
 		final float width = width_ - protectionWidth;
@@ -827,10 +849,12 @@ public class StatusPanel extends Actor implements IStatusPanel {
 		final float curHealthLimit = lowHP + (diff * percent);
 		assert curHealthLimit <= highHP;
 		final float leftWidth;
-		if (healthOrLife) {
+		if (healthOrLifeOrStoneHeart != null && healthOrLifeOrStoneHeart) {
+			/* life or stone heart */
 			final float fullHP = ae.getFullHealth();
 			leftWidth = width * (curHealthLimit / fullHP);
 		} else {
+			/* health */
 			final float leftWidthBase = width * (((float) lowHP) / ((float) highHP));
 			final float rightWidthBase = width - leftWidthBase;
 			leftWidth = leftWidthBase + (rightWidthBase * percent);
@@ -840,10 +864,16 @@ public class StatusPanel extends Actor implements IStatusPanel {
 		final float barRectangleHeight = getBarRectangleHeight();
 		GDXUtils.drawRectangle(batch, texture, fg, x, y, leftWidth, barRectangleHeight);
 		if (leftWidth < width) {
+			final Color rectColor;
+			if (healthOrLifeOrStoneHeart == null)
+				rectColor = game.getColorCenter().get(PotionKind.STONE_HEART.getIColor());
+			else if (healthOrLifeOrStoneHeart)
+				rectColor = bg;
+			else
+				rectColor = game.getColorCenter().get(PotionKind.LIFE.getIColor());
 			/* Right part (shrinking one) */
-			GDXUtils.drawRectangle(batch, texture,
-					healthOrLife ? bg : game.getColorCenter().get(PotionKind.LIFE.getIColor()), x + leftWidth,
-					y, width - leftWidth, barRectangleHeight);
+			GDXUtils.drawRectangle(batch, texture, rectColor, x + leftWidth, y, width - leftWidth,
+					barRectangleHeight);
 		}
 		prepareDisplayOfAnimateText(ae);
 		drawText(batch, x, y, width, toDisplay, Align.center);

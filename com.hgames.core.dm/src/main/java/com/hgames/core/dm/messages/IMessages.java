@@ -804,11 +804,13 @@ public interface IMessages extends com.hgames.rhogue.messages.IMessages {
 
 	public String xBombsOf(int count, BombKind k);
 
-	public String thePotionHasNoEffect(IAnimate target);
+	public String thePotionHasNoEffect(PotionKind pk, IAnimate target);
 
 	public String theSpellHasNoEffect(IAnimate caster, SpellKind k);
 
 	public String yourHealthIncreasesFooPourcent(int pourcent);
+
+	public String theFooDrinksTheStoneHeartPotion(IAnimate ae, boolean drinkOrSpill);
 
 	/**
 	 * @return The text displayed when a potion of fury affects {@code animate}.

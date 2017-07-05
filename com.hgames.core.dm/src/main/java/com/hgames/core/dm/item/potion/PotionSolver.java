@@ -8,7 +8,7 @@ import com.hgames.core.dm.Tags;
 import com.hgames.core.dm.Utils;
 import com.hgames.core.dm.achievements.Achievement;
 import com.hgames.core.dm.animations.statuspanel.HealthPotionAnimation;
-import com.hgames.core.dm.animations.statuspanel.LifePotionAnimation;
+import com.hgames.core.dm.animations.statuspanel.LifeOrStoneHeartPotionAnimation;
 import com.hgames.core.dm.attack.SpellBook;
 import com.hgames.core.dm.effect.EffectKind;
 import com.hgames.core.dm.game.Game;
@@ -22,6 +22,7 @@ import com.hgames.core.dm.item.spell.Spell.SpellKind;
 import com.hgames.core.dm.level.Level;
 import com.hgames.core.dm.messages.IMessages;
 import com.hgames.core.dm.scheduling.PotionSpillEvent;
+import com.hgames.rhogue.game.IMessageService;
 
 import squidpony.squidgrid.Direction;
 import squidpony.squidmath.Coord;
@@ -107,6 +108,7 @@ public class PotionSolver<U> extends ThrowableItemSolver<U, Potion> {
 		case HEALTH:
 		case LIFE:
 		case TELEPATHY:
+		case STONE_HEART:
 			return PathChoosingSolver.ThrowableOrSpellTarget.ALLY_OR_ITSELF;
 		case NEGATION:
 			return PathChoosingSolver.ThrowableOrSpellTarget.ENEMY;
@@ -138,11 +140,13 @@ public class PotionSolver<U> extends ThrowableItemSolver<U, Potion> {
 	@Override
 	public boolean requiresConfirmationWhenAppliedAtItself() {
 		switch (item.getPotionKind()) {
+		// FIXME CH Test that
 		case FURY:
 		case HEALTH:
 		case LIFE:
 		case NEGATION:
 		case TELEPATHY:
+		case STONE_HEART:
 			return true;
 		}
 		throw Utils.newUnmatchedISE(item.getPotionKind());
@@ -159,10 +163,20 @@ public class PotionSolver<U> extends ThrowableItemSolver<U, Potion> {
 	 *         potion.
 	 */
 	public static int getLifePotionNextFullHealth(IAnimate ae) {
-		final int nowFH = ae.getFullHealth();
-		final int increase = 10;
-		return nowFH + increase;
+		return ae.getFullHealth() + LIFE_POTION_LIFE_INCREASE;
 	}
+
+	/**
+	 * @param ae
+	 * @return The full health that {@code ae} would have if he drinks a heart
+	 *         of stone potion.
+	 */
+	public static int getStoneHeartPotionFullHealth(IAnimate ae) {
+		return ae.getFullHealth() + STONE_HEART_POTION_LIFE_INCREASE;
+	}
+
+	private static final int LIFE_POTION_LIFE_INCREASE = 10;
+	private static final int STONE_HEART_POTION_LIFE_INCREASE = 25;
 
 	/**
 	 * @param ae
@@ -172,6 +186,18 @@ public class PotionSolver<U> extends ThrowableItemSolver<U, Potion> {
 	public static int getLifePotionPercentIncrease(IAnimate ae) {
 		final int nowFH = ae.getFullHealth();
 		final int nextFH = getLifePotionNextFullHealth(ae);
+		final int increase = nextFH - nowFH;
+		return Math.round((100 * increase) / nowFH);
+	}
+
+	/**
+	 * @param ae
+	 * @return The life increase, in percents, if {@code ae} drinks a stone
+	 *         heart potion.
+	 */
+	public static int getStoneHeartPotionPercentIncrease(IAnimate ae) {
+		final int nowFH = ae.getFullHealth();
+		final int nextFH = getStoneHeartPotionFullHealth(ae);
 		final int increase = nextFH - nowFH;
 		return Math.round((100 * increase) / nowFH);
 	}
@@ -205,7 +231,7 @@ public class PotionSolver<U> extends ThrowableItemSolver<U, Potion> {
 		if (Global.DEBUG)
 			Global.infoLog(Tags.GAME, "Solving drink of " + item + " on " + ae);
 		final PotionKind pk = item.getPotionKind();
-		final IMessages messages = game.getGlobal().messages;
+		final IMessages messages = game.getMessages();
 		if (solveSpill)
 			game.getMessageService().write(messages.thePotionSpillsOnTheFoo(ae, pk));
 		else {
@@ -214,6 +240,7 @@ public class PotionSolver<U> extends ThrowableItemSolver<U, Potion> {
 			ae.getInventory().removeOne(pk);
 		}
 		switch (pk) {
+		// FIXME CH Put me after FURY
 		case HEALTH:
 			final int currentHealth = ae.getHealth();
 			final int fullHealth = ae.getFullHealth();
@@ -231,9 +258,10 @@ public class PotionSolver<U> extends ThrowableItemSolver<U, Potion> {
 			if (visibleByPlayers(ae))
 				game.getMessageService().write(messages.forgettingAllHisWoundsTheFooEntersARagingFury(ae));
 			attrs.addTemporaryEffect(EffectKind.FURY,
-					/* Use Fury.getDuration() */-1);
+					/* FURY.getDuration() will be used */-1);
 			return;
 		}
+		// FIXME CH Put me after
 		case NEGATION: {
 			if (ae.getMonsterKind().isAnimatedPurelyByMagic()) {
 				final Level<?> level = ae.getLevel();
@@ -265,17 +293,18 @@ public class PotionSolver<U> extends ThrowableItemSolver<U, Potion> {
 					}
 				}
 				if (player && !tekEffect && !spellEffect)
-					game.getMessageService().write(messages.thePotionHasNoEffect(ae));
+					game.getMessageService().write(messages.thePotionHasNoEffect(pk, ae));
 				if (visibleByPlayers(ae)) {
 					if (spellEffect)
 						game.getMessageService().write(messages.theFooSeemsToHaveForgottenSomething(ae),
 								PotionKind.NEGATION.getIColor());
 					else if (!tekEffect)
-						game.getMessageService().write(messages.thePotionHasNoEffect(ae));
+						game.getMessageService().write(messages.thePotionHasNoEffect(pk, ae));
 				}
 			}
 			return;
 		}
+		// FIXME CH Put me after
 		case TELEPATHY: {
 			final Attributes attrs = ae.getAttributes();
 			attrs.addTemporaryEffect(EffectKind.TELEPATHY,
@@ -297,6 +326,13 @@ public class PotionSolver<U> extends ThrowableItemSolver<U, Potion> {
 			return;
 		}
 		case LIFE: {
+			final Attributes attrs = ae.getAttributes();
+			final IMessageService ms = game.getMessageService();
+			if (attrs != null && attrs.hasEffect(EffectKind.STONE_HEART)) {
+				ms.write(messages.thePotionHasNoEffect(pk, ae));
+				return;
+			}
+
 			final int currentFH = ae.getFullHealth();
 			final int nfh = getLifePotionNextFullHealth(ae);
 			final int pourcent = getLifePotionPercentIncrease(ae);
@@ -305,25 +341,58 @@ public class PotionSolver<U> extends ThrowableItemSolver<U, Potion> {
 			ae.setHealth(nfh);
 
 			for (EffectKind tek : EffectKind.values()) {
-				final Attributes attrs = ae.getAttributes();
 				if (tek.isRemovedByLifePotion())
 					removeEffectAndExtraIfAny(attrs, tek);
 			}
 
 			final boolean anim;
 			if (ae.isPlayer()) {
-				game.getMessageService().write(messages.yourHealthIncreasesFooPourcent(pourcent));
+				ms.write(messages.yourHealthIncreasesFooPourcent(pourcent));
 				anim = true;
 			} else if (visibleByPlayers(ae)) {
-				game.getMessageService().write(messages.theFooLooksHealthier(ae, true, !atFullHealth));
+				ms.write(messages.theFooLooksHealthier(ae, true, !atFullHealth));
 				anim = true;
 			} else
 				anim = false;
 
 			if (anim)
-				game.getAnimationsPerformer()
-						.enqueueStatusPanelAnimation(new LifePotionAnimation(ae, currentFH, nfh));
+				game.getAnimationsPerformer().enqueueStatusPanelAnimation(
+						new LifeOrStoneHeartPotionAnimation(ae, currentFH, nfh, true));
+			return;
+		}
+		case STONE_HEART: {
+			final Attributes attrs = ae.getAttributes();
+			final IMessageService ms = game.getMessageService();
+			if (attrs != null && attrs.hasEffect(EffectKind.STONE_HEART)) {
+				ms.write(messages.thePotionHasNoEffect(pk, ae));
+				return;
+			}
 
+			final int currentFH = ae.getFullHealth();
+			final int nfh = getStoneHeartPotionFullHealth(ae);
+			final int pourcent = getStoneHeartPotionPercentIncrease(ae);
+			final boolean atFullHealth = ae.getHealth() == currentFH;
+			ae.setFullHealth(nfh);
+			ae.setHealth(nfh);
+
+			attrs.addLastingEffect(EffectKind.STONE_HEART);
+
+			final boolean anim;
+			final boolean drinkOrSpill = !solveSpill;
+			if (ae.isPlayer()) {
+				ms.write(messages.theFooDrinksTheStoneHeartPotion(ae, drinkOrSpill));
+				ms.write(messages.yourHealthIncreasesFooPourcent(pourcent));
+				anim = true;
+			} else if (visibleByPlayers(ae)) {
+				ms.write(messages.theFooDrinksTheStoneHeartPotion(ae, drinkOrSpill));
+				ms.write(messages.theFooLooksHealthier(ae, true, !atFullHealth));
+				anim = true;
+			} else
+				anim = false;
+
+			if (anim)
+				game.getAnimationsPerformer().enqueueStatusPanelAnimation(
+						new LifeOrStoneHeartPotionAnimation(ae, currentFH, nfh, false));
 			return;
 		}
 		}
