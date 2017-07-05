@@ -1,7 +1,5 @@
 package com.hgames.core.dm.ai;
 
-import com.hgames.core.dm.level.LevelUtils;
-
 import static com.hgames.core.dm.level.LevelUtils.neighborTo;
 import static com.hgames.core.dm.level.LevelUtils.onMapCellKind;
 
@@ -50,39 +48,33 @@ public class Hunting {
 		tryHunting(mte, mas);
 	}
 
-	static <T> void tryHunting(AIForAll<T> mte, AI mas) {
-		assert mas.getState() == AIState.HUNTING;
-		final boolean increaseFrustration = huntTarget(mte, mas);
-		if (increaseFrustration) {
-			// FIXME CH Should be 'true' right ?
-			mas.incFrustation(false);
-			if (mte.tooMuchFrustrated())
-				mas.setWandering(null);
-		} else
-			// FIXME CH Should be 'true' right ?
-			mas.resetFrustration(false);
+	static <T> void tryHunting(AIForAll<T> aif, AI ai) {
+		assert ai.getState() == AIState.HUNTING;
+		boolean increaseFrustration = huntTarget(aif, ai);
+		if (!increaseFrustration) {
+			/* Is there another reason to increase the frustration ? */
 
-		final IAnimate hunted = mas.getHunted();
-		if (hunted != null) {
-			final IAnimate monster = mte.getAnimate();
-			final Level<?> mine = monster.getLevel();
-			final Level<?> other = hunted.getLevel();
-			if (mine == other) {
-				if (!mine.grid.calculateLOS(monster, hunted))
-					mas.incFrustation(true);
-				if (monster.getRace().getIntelligence()
-						.getMemory() < (int) Math.floor(monster.toCoord().distance(hunted.toCoord()))) {
-					mas.incFrustation(true);
-				}
-				if (mte.tooMuchFrustrated())
-					mas.setWandering(null);
-			}
-			/*
-			 * else monster can be en route to the stair. Don't interfere with
-			 * that.
-			 */
+			final IAnimate hunted = ai.getHunted();
+			if (hunted != null) {
+				final IAnimate monster = aif.getAnimate();
+				final Level<?> mine = monster.getLevel();
+				final Level<?> other = hunted.getLevel();
+				if (mine == other && !mine.grid.calculateLOS(monster, hunted))
+					increaseFrustration = true;
+				/*
+				 * else if mine!=other, monster can be en route to the stair.
+				 * Don't interfere with that.
+				 */
+			} else
+				assert false;
+		}
+
+		if (increaseFrustration) {
+			ai.incFrustation(true);
+			if (aif.tooMuchFrustrated())
+				ai.setWandering(null);
 		} else
-			assert false;
+			ai.resetFrustration(true);
 	}
 
 	/** @return Whether frustration must be increased. */
@@ -200,6 +192,7 @@ public class Hunting {
 					path = tentative;
 			}
 		} else {
+			/* not adjacent to the target */
 			final double distance = mpos.distance(target);
 			final boolean mostlyContactFighter = monster.isMostlyContactFighter();
 			final int actualDistance = (int) Math.ceil(distance);
@@ -225,14 +218,18 @@ public class Hunting {
 				 * fighter, let's find an attack path. We do not use a previous
 				 * result, since the target can move.
 				 */
-				final Coord hc = hunted.toCoord();
-				if (LevelUtils.hasLOS(level, monster, hc))
-					/* Allowed to compute a new path */
-					path = mte.findAttackPath(level, hunted.toCoord(),
-							mostlyContactFighter ? 1 : preferredDistance, null);
-				else
-					/* Reuse my current path */
-					path = mas.getPath();
+				// final Coord hc = hunted.toCoord();
+				// if (LevelUtils.hasLOS(level, monster, hc))
+				/* Allowed to compute a new path */
+				/*
+				 * The conditional above makes the monster forget their target
+				 * too easily when they do not see it.
+				 */
+				path = mte.findAttackPath(level, hunted.toCoord(),
+						mostlyContactFighter ? 1 : preferredDistance, null);
+				// else
+				// /* Reuse my current path */
+				// path = mas.getPath();
 			}
 		}
 

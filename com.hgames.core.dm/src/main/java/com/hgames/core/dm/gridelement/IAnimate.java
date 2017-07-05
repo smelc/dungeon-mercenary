@@ -634,9 +634,11 @@ public interface IAnimate extends InRightPartElement, IAttacker, AnimateOrItemOr
 			result.append(" at depth " + (level == null ? "?" : level.depth) + " ");
 			result.append("(ai:" + ai.toString() + ")");
 			result.append(" ");
-			final List<Coord> path = ai.getPath();
-			if (path != null)
-				result.append(" " + path.toString() + " ");
+			if (Global.EXTRA_DEBUG) {
+				final List<Coord> path = ai.getPath();
+				if (path != null)
+					result.append(" " + path.toString() + " ");
+			}
 			result.append(Integer.toHexString(hashCode()));
 			return result.toString();
 		}

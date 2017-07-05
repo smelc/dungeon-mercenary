@@ -80,6 +80,8 @@ public class AI implements PathHolder, Serializable {
 	}
 
 	public void incFrustation(boolean hunting) {
+		if (hunted != null && hunted.isPlayer())
+			Global.infoLog(Tags.AI, "Increasing " + (hunting ? "hunting " : "") + "frustration ");
 		if (hunting)
 			huntingFrustration++;
 		else
