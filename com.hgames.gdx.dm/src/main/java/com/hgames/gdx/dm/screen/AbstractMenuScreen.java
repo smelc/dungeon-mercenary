@@ -7,9 +7,12 @@ import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Input.Keys;
 import com.badlogic.gdx.InputMultiplexer;
 import com.badlogic.gdx.graphics.Color;
+import com.badlogic.gdx.graphics.g2d.BitmapFont;
+import com.badlogic.gdx.graphics.g2d.GlyphLayout;
 import com.badlogic.gdx.scenes.scene2d.InputEvent;
 import com.badlogic.gdx.scenes.scene2d.InputListener;
 import com.badlogic.gdx.scenes.scene2d.actions.Actions;
+import com.badlogic.gdx.scenes.scene2d.ui.Label;
 import com.badlogic.gdx.scenes.scene2d.ui.ScrollPane;
 import com.badlogic.gdx.scenes.scene2d.ui.VerticalGroup;
 import com.badlogic.gdx.scenes.scene2d.ui.WidgetGroup;
@@ -83,15 +86,41 @@ public abstract class AbstractMenuScreen extends AbstractScreen<Color> {
 				AbstractMenuScreen.this.cancel();
 			}
 		};
+		stage = buildStage();
 		// menu.bgColor = hcc.getDefaultBackgroundColor();
 		final List<IColoredString<Color>> buttonsText = buildButtonsText(global.messages);
 		menu.setButtons(buttonsText);
 		{
-			final int cellSize = AbstractMenuScreen.getCellSize(hpb, buttonsText, sizeManager, 0);
+			final int cellSize;
+			try {
+				cellSize = AbstractMenuScreen.getCellSize(hpb, buttonsText, sizeManager, 0);
+			} catch (CannotLayoutScreenException e) {
+				final String msg = "Please make the window bigger";
+				/* Let's try to write a message */
+				final int size = sizeManager.screenWidth / (msg.length() / 2);
+				try {
+					final int adjusted = ipb.adjustCellSize(size);
+					final BitmapFont font = hpb.serifFontForCellSize(adjusted);
+					final Label label = new Label(msg, new Label.LabelStyle(font, hcc.getWhite()));
+					label.layout(); // so that 'glyph' is meaningful
+					final GlyphLayout glyph = label.getGlyphLayout();
+					label.setX(Math.max((sizeManager.screenWidth - glyph.width), 0) / 2);
+					label.setY(sizeManager.screenHeight / 2);
+					stage.addActor(label);
+				} catch (Exception __) {
+					/* Ignore */
+				}
+				Gdx.graphics.requestRendering();
+				stage.draw();
+				/*
+				 * Things will go back to normal if user resizes the window
+				 * appropriately
+				 */
+				return;
+			}
 			menu.setMainFont(cellSize);
 			assert menu.helpFont != null;
 		}
-		stage = buildStage();
 		final ScrollPane master = menu.getMasterGroup();
 		stage.addActor(master);
 		final VerticalGroup group = menu.getGroup();
@@ -220,7 +249,7 @@ public abstract class AbstractMenuScreen extends AbstractScreen<Color> {
 	protected abstract void selectedButton(int i);
 
 	public static int getCellSize(IPanelBuilder ipb, List<IColoredString<Color>> buttonsText,
-			ScreenSizeManager sizeManager, int xpadding) {
+			ScreenSizeManager sizeManager, int xpadding) throws CannotLayoutScreenException {
 		/*
 		 * If values are changed below, or if subclassers can set more
 		 * parameters of ButtonPanel, these two methods must be changed.
@@ -264,7 +293,7 @@ public abstract class AbstractMenuScreen extends AbstractScreen<Color> {
 					hCells += 2;
 				}
 			} else
-				throw Utils.newBugComputationSize();
+				throw new CannotLayoutScreenException();
 		}
 
 		return cellSize;

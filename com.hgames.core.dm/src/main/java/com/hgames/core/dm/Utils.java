@@ -137,10 +137,6 @@ public class Utils {
 		return new IllegalStateException("Unmatched value: " + mc.getMapCellKind());
 	}
 
-	public static IllegalStateException newBugComputationSize() {
-		return new IllegalStateException("Bug in the computation of the cell size");
-	}
-
 	public static IllegalStateException newLevelBuildingFailure(int trials) {
 		return new IllegalStateException(
 				"I've generated " + trials + " levels but they were all wrong in some way, giving up");
