@@ -19,10 +19,10 @@
        <!-- F1 -> F12 are 112->123 -->
        <script>
               function handleMouseDown(evt) {
-		window.setFocus();
                 evt.preventDefault();
                 evt.stopPropagation();
                 evt.target.style.cursor = 'default';
+                window.focus();
               }
 
               function handleMouseUp(evt) {
@@ -40,6 +40,6 @@
 
               document.getElementById('embed-html').addEventListener('mousedown', handleMouseDown, false);
               document.getElementById('embed-html').addEventListener('mouseup', handleMouseUp, false);
-	      document.getElementById('embed-html').focus();
+              document.getElementById('embed-html').focus();
        </script>
 </html>
