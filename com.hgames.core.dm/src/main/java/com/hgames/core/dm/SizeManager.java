@@ -122,6 +122,7 @@ public class SizeManager {
 
 		this.inventoryHorizontalCells = horizontalCells / 8;
 		this.inventoryVerticalCells = verticalCells - (infoPanelVerticalCells + statusPanelVerticalCells);
+		assert 0 <= inventoryVerticalCells;
 
 		this.inventoryPixelsWidth = inventoryHorizontalCells * cellPixelsWidth;
 		this.inventoryPixelsHeight = inventoryVerticalCells * cellPixelsHeight;
@@ -131,7 +132,12 @@ public class SizeManager {
 				+ statusPanelMapMarginHeight;
 
 		this.mapMaximumVisibleHorizontalCells = Math.max(0, horizontalCells - inventoryHorizontalCells);
-		this.mapMaximumVisibleVerticalCells = inventoryVerticalCells;
+		/*
+		 * Because if map has width 0, height cannot be different from 0 (Java
+		 * 2D arrays)
+		 */
+		this.mapMaximumVisibleVerticalCells = mapMaximumVisibleHorizontalCells == 0 ? 0
+				: inventoryVerticalCells;
 
 		this.mapMaximumVisibleHorizontalPixels = mapMaximumVisibleHorizontalCells * cellPixelsWidth;
 		this.mapMaximumVisibleVerticalPixels = mapMaximumVisibleVerticalCells * cellPixelsHeight;
@@ -144,9 +150,10 @@ public class SizeManager {
 		assert leftMargin + infoPanelPixelsWidth + rightMargin == screenPixelsWidth;
 		assert leftMargin + statusPanelPixelsWidth + rightMargin == screenPixelsWidth;
 
-		assert botMargin + statusPanelPixelsHeight + statusPanelMapMarginHeight
+		final int consumedHeight = botMargin + statusPanelPixelsHeight + statusPanelMapMarginHeight
 				+ mapMaximumVisibleVerticalPixels + mapInfoPanelMarginHeight + infoPanelPixelsHeight
-				+ topMargin == screenPixelsHeight;
+				+ topMargin;
+		assert consumedHeight == screenPixelsHeight;
 	}
 
 	public Coord getMapPixelsBottomLeft(int mapWidthInCells, int mapHeightInCells) {

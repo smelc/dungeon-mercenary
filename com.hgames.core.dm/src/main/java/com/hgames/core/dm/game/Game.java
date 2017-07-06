@@ -1103,6 +1103,8 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 
 		if (objs.length != width)
 			return false;
+		if (width == 0)
+			return height == 0;
 		return objs[0].length == height;
 	}
 
