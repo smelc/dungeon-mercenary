@@ -5,7 +5,6 @@ import java.util.ArrayList;
 import java.util.List;
 
 import com.hgames.core.dm.Global;
-import com.hgames.core.dm.Strings;
 import com.hgames.core.dm.Tags;
 import com.hgames.core.dm.Utils;
 import com.hgames.core.dm.color.HColorCenter;
@@ -25,6 +24,7 @@ import com.hgames.core.dm.item.shield.Shield;
 import com.hgames.core.dm.item.spell.Spell;
 import com.hgames.core.dm.item.weapon.Weapon;
 import com.hgames.core.dm.messages.IMessages;
+import com.hgames.lib.GwtIncompatible;
 import com.hgames.lib.collection.multiset.EnumMultiset;
 import com.hgames.lib.color.Colors;
 import com.hgames.lib.color.IColor;
@@ -1069,6 +1069,7 @@ public final class Inventory implements Serializable {
 	}
 
 	@Override
+	@GwtIncompatible
 	public String toString() {
 		final StringBuilder buf = new StringBuilder();
 		final List<Item> all = getAll(false);
@@ -1076,7 +1077,7 @@ public final class Inventory implements Serializable {
 		for (int i = 0; i < bound; i++) {
 			buf.append(all.get(i).toString());
 			if (i < bound - 1)
-				buf.append(Strings.EOL);
+				buf.append(System.getProperty("line.separator"));
 		}
 		return buf.toString();
 	}

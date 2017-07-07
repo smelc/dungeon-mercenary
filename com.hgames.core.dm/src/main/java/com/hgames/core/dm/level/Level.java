@@ -16,7 +16,6 @@ import java.util.Set;
 
 import com.hgames.core.dm.Global;
 import com.hgames.core.dm.SizeManager;
-import com.hgames.core.dm.Strings;
 import com.hgames.core.dm.Tags;
 import com.hgames.core.dm.Utils;
 import com.hgames.core.dm.color.HColorCenter;
@@ -61,6 +60,7 @@ import com.hgames.core.dm.move.IMoveResolution;
 import com.hgames.core.dm.move.MoveOption;
 import com.hgames.core.dm.pool.HPool;
 import com.hgames.core.dm.team.Team;
+import com.hgames.lib.GwtIncompatible;
 import com.hgames.lib.Pair;
 import com.hgames.lib.collection.Union;
 import com.hgames.lib.collection.Unions;
@@ -2266,6 +2266,7 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 		}
 
 		@Override
+		@GwtIncompatible
 		public String toString() {
 			final StringBuilder result = new StringBuilder();
 			result.append(starSearch.toString());
@@ -2349,15 +2350,17 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 		}
 
 		@Override
+		@GwtIncompatible
 		public String toString() {
+			final String EOL = System.getProperty("line.separator");
 			final StringBuilder builder = new StringBuilder(256 * 256 * 16);
-			builder.append("bgColors:" + Strings.EOL);
+			builder.append("bgColors:" + EOL);
 			builder.append(Grids.printAny(bgColors));
-			builder.append(Strings.EOL + "fow:" + Strings.EOL);
+			builder.append(EOL + "fow:" + EOL);
 			builder.append(Grids.printAny(fow));
-			builder.append(Strings.EOL + "symColors:" + Strings.EOL);
+			builder.append(EOL + "symColors:" + EOL);
 			builder.append(Grids.printAny(symColors));
-			builder.append(Strings.EOL + "symbolds:" + Strings.EOL);
+			builder.append(EOL + "symbolds:" + EOL);
 			builder.append(Grids.printc(symbols));
 			return builder.toString();
 		}

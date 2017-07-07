@@ -1,6 +1,5 @@
 package com.hgames.core.dm.grid;
 
-import com.hgames.core.dm.Strings;
 import com.hgames.core.dm.Utils;
 import com.hgames.core.dm.gridelement.IMapCell;
 import com.hgames.core.dm.gridelement.IMapCell.Wall;
@@ -119,7 +118,8 @@ public class Grids {
 		for (int y = 0; y < height; y++) {
 			for (int x = 0; x < width; x++)
 				result.append(map[x][y]);
-			result.append(Strings.EOL);
+			/* (EOL) */
+			result.append("\n");
 		}
 		return result.toString();
 	}
@@ -137,7 +137,8 @@ public class Grids {
 		for (int y = 0; y < height; y++) {
 			for (int x = 0; x < width; x++)
 				result.append(map[x][y]);
-			result.append(Strings.EOL);
+			/* (EOL) */
+			result.append("\n");
 		}
 		return result.toString();
 	}
@@ -155,7 +156,8 @@ public class Grids {
 		for (int y = 0; y < height; y++) {
 			for (int x = 0; x < width; x++) {
 				result.append(map[x][y]);
-				result.append(x == width - 1 ? Strings.EOL : " ");
+				/* (EOL) */
+				result.append(x == width - 1 ? "\n" : " ");
 			}
 		}
 		return result.toString();
@@ -175,7 +177,8 @@ public class Grids {
 		for (int y = 0; y < height; y++) {
 			for (int x = 0; x < width; x++)
 				result.append(map[x][y]);
-			result.append(Strings.EOL);
+			/* (EOL) */
+			result.append("\n");
 		}
 		return result.toString();
 	}

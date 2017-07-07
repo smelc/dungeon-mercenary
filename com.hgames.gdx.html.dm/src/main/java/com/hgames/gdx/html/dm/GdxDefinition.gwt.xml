@@ -26,4 +26,9 @@
 	<entry-point class='com.hgames.gdx.html.dm.client.HtmlLauncher' />
 	
 	<set-configuration-property name="gdx.assetpath" value="../com.hgames.gdx.dm/assets" />
+
+        <define-configuration-property name="com.hgames.shared.Global.debug" is_multi_valued="false" />
+        <set-configuration-property name="com.hgames.shared.Global.debug" value="FALSE" />
+        <define-configuration-property name="com.hgames.shared.Global.extraDebug" is_multi_valued="false" />
+        <set-configuration-property name="com.hgames.shared.Global.extraDebug" value="FALSE" />
 </module>

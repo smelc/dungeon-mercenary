@@ -1,10 +1,10 @@
 package com.hgames.core.dm.messages.english;
 
-import com.hgames.core.dm.Strings;
 import com.hgames.core.dm.Utils;
 import com.hgames.core.dm.messages.HelpSkeleton;
 import com.hgames.core.dm.messages.IClassesDescriptions;
 import com.hgames.core.dm.player.Class;
+import com.hgames.lib.GwtIncompatible;
 import com.hgames.lib.color.IColor;
 
 import squidpony.panel.IColoredString;
@@ -188,20 +188,23 @@ public class EnglishClassesDescriptions implements IClassesDescriptions {
 		return "They start with the following equipment";
 	}
 
+	@GwtIncompatible // Because of the call to System.getProperty
 	public static void main(String[] args) {
 		final StringBuilder builder = new StringBuilder();
 		final EnglishClassesDescriptions descs = new EnglishClassesDescriptions();
 		final Class[] classes = Class.values();
+		final String EOL = System.getProperty("line.separator");
 		builder.append("There " + (classes.length == 1 ? "is" : "are") + " " + classes.length + " classe"
-				+ (classes.length == 1 ? "" : "s") + ":" + Strings.EOL);
+				+ (classes.length == 1 ? "" : "s") + ":" + EOL);
 		for (Class clazz : classes)
 			appendToBuilder(descs, builder, clazz);
-		System.out.println(builder.toString() + Strings.EOL);
+		System.out.println(builder.toString() + EOL);
 	}
 
+	@GwtIncompatible // Because of the call to System.getProperty
 	private static void appendToBuilder(EnglishClassesDescriptions descs, StringBuilder builder,
 			Class clazz) {
-		builder.append(Strings.EOL);
+		builder.append(System.getProperty("line.separator"));
 		builder.append("* _" + descs.name(clazz, false) + "_: ");
 		builder.append(descs.describe(clazz).toString());
 	}

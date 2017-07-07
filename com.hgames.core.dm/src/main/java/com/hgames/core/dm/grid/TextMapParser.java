@@ -9,13 +9,13 @@ import com.hgames.core.dm.Global;
 import com.hgames.core.dm.Tags;
 import com.hgames.core.dm.Utils;
 import com.hgames.core.dm.grid.IGridConfiguration.RawMapSymbol;
+import com.hgames.core.dm.gridelement.wall.Altar.AltarKind;
 import com.hgames.core.dm.gridelement.wall.ForgeKind;
 import com.hgames.core.dm.gridelement.wall.ItemOnWall;
-import com.hgames.core.dm.gridelement.wall.Altar.AltarKind;
 import com.hgames.core.dm.level.BarrelKind;
 import com.hgames.core.dm.level.ILevelBuildingInstructions;
-import com.hgames.core.dm.level.Level;
 import com.hgames.core.dm.level.ILevelBuildingInstructions.LevelKind;
+import com.hgames.core.dm.level.Level;
 import com.hgames.core.dm.level.MapGenerator.RawMap;
 import com.hgames.core.dm.monster.MKind;
 import com.hgames.core.dm.mutprimitive.MutableInt;
@@ -135,9 +135,8 @@ public class TextMapParser {
 			throw new ParsingException(buildErrMsg("Text map could not be loaded"));
 		if (string.isEmpty())
 			throw new ParsingException(buildErrMsg("Text map is empty"));
-		final String EOL = System.getProperty("line.separator");
 		final MutableInt current = new MutableInt();
-		final String firstLine = getNextLine(current, string, EOL);
+		final String firstLine = getNextLine(current, string);
 		if (firstLine == null)
 			throw new ParsingException(buildErrMsg("Cannot parse first line"));
 		final int height = computeMapHeight(string);
@@ -152,7 +151,7 @@ public class TextMapParser {
 		parseLine(y, width, firstLine);
 		y++;
 		while (y < height - 1) {
-			final String line = getNextLine(current, string, EOL);
+			final String line = getNextLine(current, string);
 			parseLine(y, width, line);
 			y++;
 			if (line == null)
@@ -160,7 +159,7 @@ public class TextMapParser {
 				break;
 		}
 		assert y == height - 1;
-		final String lastLine = getNextLine(current, string, EOL);
+		final String lastLine = getNextLine(current, string);
 		if (!isOnlyWall(y, lastLine))
 			throw new ParsingException(
 					buildErrMsg("Last line (#" + internalIndexToUserIndex(y) + ") must only be walls"));
@@ -567,20 +566,25 @@ public class TextMapParser {
 	private static int computeMapHeight(String string) {
 		int result = 0;
 		final MutableInt current = new MutableInt();
-		final String EOL = System.getProperty("line.separator");
 		while (0 <= current.i) {
-			final String line = getNextLine(current, string, EOL);
+			final String line = getNextLine(current, string);
 			if (!line.isEmpty())
 				result++;
 		}
 		return result;
 	}
 
-	private static /* @Nullable */ String getNextLine(MutableInt cur, /* @Nullable */ String string,
-			String EOL) {
+	private static /* @Nullable */ String getNextLine(MutableInt cur, /* @Nullable */ String string) {
 		if (string == null || cur.i < 0)
 			return null;
-		final int idx = string.indexOf(EOL, cur.i);
+		/* This should be platform independent */
+		String eol = "\n";
+		int idx = string.indexOf(eol, cur.i);
+		if (idx < 0) {
+			/* Try the Windows one */
+			eol = "\r\n";
+			idx = string.indexOf(eol, cur.i);
+		}
 		if (idx < 0) {
 			/* Last line */
 			final String result = string.substring(cur.i);
@@ -588,7 +592,7 @@ public class TextMapParser {
 			return result;
 		} else {
 			final String result = string.substring(cur.i, idx);
-			cur.i = idx + EOL.length();
+			cur.i = idx + eol.length();
 			return result;
 		}
 	}

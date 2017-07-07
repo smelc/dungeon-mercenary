@@ -3,7 +3,6 @@ package com.hgames.core.dm.command;
 import java.util.ArrayList;
 import java.util.List;
 
-import com.hgames.core.dm.Strings;
 import com.hgames.core.dm.item.IRunic;
 import com.hgames.core.dm.item.IRunic.RunicKind;
 import com.hgames.core.dm.item.IRunics;
@@ -213,7 +212,8 @@ public class CommandParser {
 					if (mk == MKind.PLAYER)
 						continue;
 					final String presented = emsgs.presentMonsterKind(mk);
-					msg.append(Strings.EOL + "  " + presented);
+					/* (EOL) */
+					msg.append("\n  " + presented);
 				}
 				return explanation(msg.toString());
 			}
