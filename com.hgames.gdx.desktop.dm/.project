@@ -24,21 +24,6 @@
 		<link>
 			<name>assets</name>
 			<type>2</type>
-			<locationURI>PARENT-1-PROJECT_LOC/com.hgames.gdx/assets</locationURI>
-		</link>
-		<link>
-			<name>assets_</name>
-			<type>2</type>
-			<locationURI>PARENT-1-PROJECT_LOC/com.hgames.gdx/assets</locationURI>
-		</link>
-		<link>
-			<name>assets__</name>
-			<type>2</type>
-			<locationURI>PARENT-1-PROJECT_LOC/com.hgames.gdx/assets</locationURI>
-		</link>
-		<link>
-			<name>assets___</name>
-			<type>2</type>
 			<locationURI>PARENT-1-PROJECT_LOC/com.hgames.gdx.dm/assets</locationURI>
 		</link>
 	</linkedResources>
