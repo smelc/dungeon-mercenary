@@ -107,6 +107,7 @@ public class PotionSolver<U> extends ThrowableItemSolver<U, Potion> {
 		case FURY:
 		case HEALTH:
 		case LIFE:
+		case MANY_COLORS:
 		case TELEPATHY:
 		case STONE_HEART:
 			return PathChoosingSolver.ThrowableOrSpellTarget.ALLY_OR_ITSELF;
@@ -144,6 +145,7 @@ public class PotionSolver<U> extends ThrowableItemSolver<U, Potion> {
 		case FURY:
 		case HEALTH:
 		case LIFE:
+		case MANY_COLORS:
 		case NEGATION:
 		case TELEPATHY:
 		case STONE_HEART:

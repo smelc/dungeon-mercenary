@@ -22,7 +22,7 @@ public interface Potion extends Item, ThrowableOrSpellItem {
 	public static enum PotionKind {
 		/* If you add a kind, consider extending getRandomOnes() below */
 		/* Order is the one of presentation in the permanent inventory */
-		LIFE, HEALTH, TELEPATHY, FURY, NEGATION, STONE_HEART;
+		LIFE, HEALTH, FURY, TELEPATHY, MANY_COLORS, STONE_HEART, NEGATION;
 
 		public char toDraw() {
 			switch (this) {
@@ -31,6 +31,7 @@ public interface Potion extends Item, ThrowableOrSpellItem {
 			case STONE_HEART:
 				return '♥';
 			case FURY:
+			case MANY_COLORS:
 			case TELEPATHY:
 				return '♠';
 			case NEGATION:
@@ -47,6 +48,8 @@ public interface Potion extends Item, ThrowableOrSpellItem {
 				return Colors.HEALTH;
 			case LIFE:
 				return Colors.LIFE;
+			case MANY_COLORS:
+				return com.hgames.lib.color.Colors.WHITE;
 			case NEGATION:
 				return Colors.NEGATION;
 			case STONE_HEART:
