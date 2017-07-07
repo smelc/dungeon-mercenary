@@ -27,7 +27,7 @@ dist.dependsOn classes
 
 shadowJar {
     // defaults to "all" if DM_VERSION is unset
-	version = System.getenv("DM_VERSION")
+    version = System.getenv("DM_VERSION")
     from files(project.assetsDir);
 
     manifest {
