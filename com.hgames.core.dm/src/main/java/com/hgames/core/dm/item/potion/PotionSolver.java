@@ -242,8 +242,15 @@ public class PotionSolver<U> extends ThrowableItemSolver<U, Potion> {
 			ae.getInventory().removeOne(pk);
 		}
 		switch (pk) {
-		// FIXME CH Put me after FURY
-		case HEALTH:
+		case FURY: {
+			final Attributes attrs = ae.getAttributes();
+			if (visibleByPlayers(ae))
+				game.getMessageService().write(messages.forgettingAllHisWoundsTheFooEntersARagingFury(ae));
+			attrs.addTemporaryEffect(EffectKind.FURY,
+					/* FURY.getDuration() will be used */-1);
+			return;
+		}
+		case HEALTH: {
 			final int currentHealth = ae.getHealth();
 			final int fullHealth = ae.getFullHealth();
 			final boolean hasEffect = currentHealth < fullHealth;
@@ -255,15 +262,42 @@ public class PotionSolver<U> extends ThrowableItemSolver<U, Potion> {
 							new HealthPotionAnimation(ae, currentHealth, fullHealth));
 			}
 			return;
-		case FURY: {
+		}
+		case LIFE: {
 			final Attributes attrs = ae.getAttributes();
-			if (visibleByPlayers(ae))
-				game.getMessageService().write(messages.forgettingAllHisWoundsTheFooEntersARagingFury(ae));
-			attrs.addTemporaryEffect(EffectKind.FURY,
-					/* FURY.getDuration() will be used */-1);
+			final IMessageService ms = game.getMessageService();
+			if (attrs != null && attrs.hasEffect(EffectKind.STONE_HEART)) {
+				ms.write(messages.thePotionHasNoEffect(pk, ae));
+				return;
+			}
+
+			final int currentFH = ae.getFullHealth();
+			final int nfh = getLifePotionNextFullHealth(ae);
+			final int pourcent = getLifePotionPercentIncrease(ae);
+			final boolean atFullHealth = ae.getHealth() == currentFH;
+			ae.setFullHealth(nfh);
+			ae.setHealth(nfh);
+
+			for (EffectKind tek : EffectKind.values()) {
+				if (tek.isRemovedByLifePotion())
+					removeEffectAndExtraIfAny(attrs, tek);
+			}
+
+			final boolean anim;
+			if (ae.isPlayer()) {
+				ms.write(messages.yourHealthIncreasesFooPourcent(pourcent));
+				anim = true;
+			} else if (visibleByPlayers(ae)) {
+				ms.write(messages.theFooLooksHealthier(ae, true, !atFullHealth));
+				anim = true;
+			} else
+				anim = false;
+
+			if (anim)
+				game.getAnimationsPerformer().enqueueStatusPanelAnimation(
+						new LifeOrStoneHeartPotionAnimation(ae, currentFH, nfh, true));
 			return;
 		}
-		// FIXME CH Put me after
 		case NEGATION: {
 			if (ae.getMonsterKind().isAnimatedPurelyByMagic()) {
 				final Level<?> level = ae.getLevel();
@@ -306,7 +340,6 @@ public class PotionSolver<U> extends ThrowableItemSolver<U, Potion> {
 			}
 			return;
 		}
-		// FIXME CH Put me after
 		case TELEPATHY: {
 			final Attributes attrs = ae.getAttributes();
 			attrs.addTemporaryEffect(EffectKind.TELEPATHY,
@@ -325,41 +358,6 @@ public class PotionSolver<U> extends ThrowableItemSolver<U, Potion> {
 				}
 				attrs.removeEffect(EffectKind.TELEPATHY);
 			}
-			return;
-		}
-		case LIFE: {
-			final Attributes attrs = ae.getAttributes();
-			final IMessageService ms = game.getMessageService();
-			if (attrs != null && attrs.hasEffect(EffectKind.STONE_HEART)) {
-				ms.write(messages.thePotionHasNoEffect(pk, ae));
-				return;
-			}
-
-			final int currentFH = ae.getFullHealth();
-			final int nfh = getLifePotionNextFullHealth(ae);
-			final int pourcent = getLifePotionPercentIncrease(ae);
-			final boolean atFullHealth = ae.getHealth() == currentFH;
-			ae.setFullHealth(nfh);
-			ae.setHealth(nfh);
-
-			for (EffectKind tek : EffectKind.values()) {
-				if (tek.isRemovedByLifePotion())
-					removeEffectAndExtraIfAny(attrs, tek);
-			}
-
-			final boolean anim;
-			if (ae.isPlayer()) {
-				ms.write(messages.yourHealthIncreasesFooPourcent(pourcent));
-				anim = true;
-			} else if (visibleByPlayers(ae)) {
-				ms.write(messages.theFooLooksHealthier(ae, true, !atFullHealth));
-				anim = true;
-			} else
-				anim = false;
-
-			if (anim)
-				game.getAnimationsPerformer().enqueueStatusPanelAnimation(
-						new LifeOrStoneHeartPotionAnimation(ae, currentFH, nfh, true));
 			return;
 		}
 		case STONE_HEART: {
