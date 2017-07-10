@@ -14,7 +14,7 @@ import com.hgames.lib.color.ImmutableIColor;
  * @author smelC
  */
 public enum EffectKind {
-	BLOOD_LUST, DASH_COOLDOWN, FURY, MONOCHROMATISM, ON_FIRE, PARALYSIS, PERMANENTLY_TELEPATHIC, PROTECTION, POISON, SPECIAL_ATTACK_COOLDOWN, STONE_HEART, SLOWNESS, TELEPATHY;
+	BLOOD_LUST, DASH_COOLDOWN, FURY, MANY_COLORS, MONOCHROMATISM, ON_FIRE, PARALYSIS, PERMANENTLY_TELEPATHIC, PROTECTION, POISON, SPECIAL_ATTACK_COOLDOWN, STONE_HEART, SLOWNESS, TELEPATHY;
 
 	public EffectCategory getCategory() {
 		switch (this) {
@@ -25,6 +25,7 @@ public enum EffectKind {
 		case BLOOD_LUST:
 		case DASH_COOLDOWN:
 		case FURY:
+		case MANY_COLORS:
 		case MONOCHROMATISM:
 		case ON_FIRE:
 		case PARALYSIS:
@@ -46,6 +47,7 @@ public enum EffectKind {
 		case DASH_COOLDOWN:
 		case SPECIAL_ATTACK_COOLDOWN:
 			return 5;
+		case MANY_COLORS:
 		case TELEPATHY:
 			return 50;
 		case BLOOD_LUST:
@@ -65,19 +67,20 @@ public enum EffectKind {
 	public boolean isRemovedByLifePotion() {
 		switch (this) {
 		case DASH_COOLDOWN:
+		case MONOCHROMATISM:
 		case PARALYSIS:
 		case POISON:
-		case MONOCHROMATISM:
 		case SLOWNESS:
 		case SPECIAL_ATTACK_COOLDOWN:
 			return true;
 		case BLOOD_LUST:
 		case FURY:
-		case TELEPATHY:
+		case MANY_COLORS:
 		case ON_FIRE:
 		case PERMANENTLY_TELEPATHIC:
-		case STONE_HEART:
 		case PROTECTION:
+		case STONE_HEART:
+		case TELEPATHY:
 			return false;
 		}
 		throw Utils.newUnmatchedISE(this);
@@ -91,6 +94,7 @@ public enum EffectKind {
 			return false;
 		case BLOOD_LUST:
 		case FURY:
+		case MANY_COLORS:
 		case MONOCHROMATISM:
 		case ON_FIRE:
 		case PARALYSIS:
@@ -123,6 +127,7 @@ public enum EffectKind {
 		case STONE_HEART:
 			return false;
 		case FURY:
+		case MANY_COLORS:
 		case TELEPATHY:
 			return true;
 		}
@@ -138,6 +143,7 @@ public enum EffectKind {
 		case BLOOD_LUST:
 		case DASH_COOLDOWN:
 		case FURY:
+		case MANY_COLORS:
 		case MONOCHROMATISM:
 		case ON_FIRE:
 		case PERMANENTLY_TELEPATHIC:
@@ -170,6 +176,9 @@ public enum EffectKind {
 			return PROTECTION_COLOR;
 		case FURY:
 			base = PotionKind.FURY.getIColor();
+			break;
+		case MANY_COLORS:
+			base = PotionKind.MANY_COLORS.getIColor();
 			break;
 		case MONOCHROMATISM:
 			return MONOCHROMATISM_COLOR;

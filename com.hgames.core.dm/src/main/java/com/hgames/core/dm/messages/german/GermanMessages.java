@@ -1552,6 +1552,7 @@ public class GermanMessages extends EnglishMessages implements IMessages {
 			case MONOCHROMATISM:
 				return "Farbenblindheit";
 			case DASH_COOLDOWN:
+			case MANY_COLORS:
 			case ON_FIRE:
 			case PERMANENTLY_TELEPATHIC:
 			case STONE_HEART:
@@ -1635,12 +1636,15 @@ public class GermanMessages extends EnglishMessages implements IMessages {
 				return "Rage";
 			case LIFE:
 				return "Leben";
+			case MANY_COLORS:
+				// GGG
+				return "many colors";
 			case NEGATION:
 				// GGG
 				return "Negatieren";
 			case STONE_HEART:
 				// GGG
-				return "Stone Heart";
+				return "stone heart";
 			case TELEPATHY:
 				return "Telepathie";
 		}

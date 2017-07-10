@@ -220,7 +220,9 @@ public class HtmlLauncher extends GwtApplication {
 			final String hostname = com.google.gwt.user.client.Window.Location.getHostName();
 			if (hostname == null || !hostname.contains("kongregate"))
 				return null;
-			return new KongregateAPI();
+			final IKongregateAPI result = new KongregateAPI();
+			final boolean fine = result.initialize();
+			return fine ? result : null;
 		}
 	}
 

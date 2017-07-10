@@ -61,6 +61,20 @@ public class EnglishMessagesTests {
 		System.out.println(msgs.theFooIsAffectedByTheBeamFiredBy(p1, BeamSpellKind.SLOWNESS, p2));
 		System.out.println(msgs.theFooIsAffectedByTheBeamFiredBy(sk, BeamSpellKind.SLOWNESS, p1));
 		System.out.println("---");
+		System.out.println(msgs.theFooDrinksTheStoneHeartPotion(p1, true));
+		System.out.println(msgs.theFooDrinksTheStoneHeartPotion(p1, false));
+		System.out.println(msgs.theFooDrinksTheStoneHeartPotion(sk, true));
+		System.out.println(msgs.theFooDrinksTheStoneHeartPotion(sk, false));
+		System.out.println("---");
+		System.out.println(msgs.theFooBecomesOfManyColors(p1, true, false));
+		System.out.println(msgs.theFooBecomesOfManyColors(p1, true, true));
+		System.out.println(msgs.theFooBecomesOfManyColors(p1, false, true));
+		System.out.println(msgs.theFooBecomesOfManyColors(p1, false, false));
+		System.out.println(msgs.theFooBecomesOfManyColors(sk, true, false));
+		System.out.println(msgs.theFooBecomesOfManyColors(sk, true, true));
+		System.out.println(msgs.theFooBecomesOfManyColors(sk, false, true));
+		System.out.println(msgs.theFooBecomesOfManyColors(sk, false, false));
+		System.out.println("---");
 	}
 
 }

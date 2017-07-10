@@ -1,6 +1,22 @@
 package com.hgames.core.dm.effect;
 
+import com.hgames.core.dm.gridelement.Attributes;
+
 /**
+ * Temporary and lasting effects are treated a bit differently in
+ * {@link Attributes}: temporary effects have a {@link Effect#tickTurn()} method
+ * that is called.
+ * 
+ * <p>
+ * The implementation doesn't do assumptions on the implementing classes, except
+ * that the addition of effects is type-invariant. I.e
+ * {@link Attributes#getTemporaryEffect(EffectKind)} supposes that previous
+ * effect of a kind are instances of {@link Effect},
+ * {@link Attributes#addLastingEffect(EffectKind)} supposes that previous effect
+ * of a kind are instances of {@link LastingEffect},
+ * {@link Attributes#addToProtectionEffect(int)} supposes... etc.
+ * </p>
+ * 
  * @author smelC
  */
 public enum EffectCategory {

@@ -1062,6 +1062,9 @@ public class StatusPanel extends Actor implements IStatusPanel {
 
 	private static boolean shouldPutTextForEffect(EffectKind kind) {
 		switch (kind) {
+		case MANY_COLORS:
+			/* Color of IAnimate changes at every drawing */
+			return false;
 		case PROTECTION:
 			/* Protection is drawn with {@link #drawProtection} */
 			return false;

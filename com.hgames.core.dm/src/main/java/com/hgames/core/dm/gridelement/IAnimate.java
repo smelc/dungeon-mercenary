@@ -195,6 +195,15 @@ public interface IAnimate extends InRightPartElement, IAttacker, AnimateOrItemOr
 				return attrs.isParalyzed();
 		}
 
+		public static boolean isOfManyColors(IAnimate ae) {
+			final Attributes attrs = ae.getAttributes();
+			if (attrs == null)
+				return false;
+			if (attrs.hasEffect(EffectKind.MANY_COLORS))
+				return true;
+			return false;
+		}
+
 		public static/* @Nullable */IColor getLightUnderFow(IAnimate ae) {
 			if (ae.isPlayer())
 				/* For the player, such lights are displayed above the fow */

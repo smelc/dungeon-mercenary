@@ -7,6 +7,7 @@ import com.hgames.core.dm.PathChoosingSolver;
 import com.hgames.core.dm.Tags;
 import com.hgames.core.dm.Utils;
 import com.hgames.core.dm.achievements.Achievement;
+import com.hgames.core.dm.animations.IAnimation;
 import com.hgames.core.dm.animations.statuspanel.HealthPotionAnimation;
 import com.hgames.core.dm.animations.statuspanel.LifeOrStoneHeartPotionAnimation;
 import com.hgames.core.dm.attack.SpellBook;
@@ -22,6 +23,7 @@ import com.hgames.core.dm.item.spell.Spell.SpellKind;
 import com.hgames.core.dm.level.Level;
 import com.hgames.core.dm.messages.IMessages;
 import com.hgames.core.dm.scheduling.PotionSpillEvent;
+import com.hgames.lib.color.Colors;
 import com.hgames.rhogue.game.IMessageService;
 
 import squidpony.squidgrid.Direction;
@@ -298,6 +300,24 @@ public class PotionSolver<U> extends ThrowableItemSolver<U, Potion> {
 						new LifeOrStoneHeartPotionAnimation(ae, currentFH, nfh, true));
 			return;
 		}
+		case MANY_COLORS: {
+			final boolean hasAlready = IAnimate.Util.isOfManyColors(ae);
+			ae.getAttributes().addTemporaryEffect(EffectKind.MANY_COLORS,
+					/* Rely on EffectKind::getDuration() */ -1);
+			final boolean visible = visibleByPlayers(ae);
+			if (visible) {
+				final Level<?> level = ae.getLevel();
+				assert level != null;
+				if (level != null) {
+					final IAnimation anim = IAnimation.Sequence.createNineCircleGradient(ae.getLevel(),
+							ae.toCoord(), Colors.BLACK, Colors.WHITE, false);
+					game.getAnimationsPerformer().enqueueAnimation(anim);
+				}
+				final IMessageService ms = game.getMessageService();
+				ms.write(messages.theFooBecomesOfManyColors(ae, hasAlready, !solveSpill));
+			}
+			return;
+		}
 		case NEGATION: {
 			if (ae.getMonsterKind().isAnimatedPurelyByMagic()) {
 				final Level<?> level = ae.getLevel();
@@ -409,6 +429,7 @@ public class PotionSolver<U> extends ThrowableItemSolver<U, Potion> {
 		case DASH_COOLDOWN:
 		case ON_FIRE:
 		case FURY:
+		case MANY_COLORS:
 		case PARALYSIS:
 		case POISON:
 		case PROTECTION:

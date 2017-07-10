@@ -3200,17 +3200,36 @@ public class EnglishMessages extends MessagesSkeleton {
 	public String theFooDrinksTheStoneHeartPotion(IAnimate ae, boolean drinkOrSpill) {
 		final StringBuilder result = new StringBuilder();
 		if (ae.isPlayer()) {
-			if (drinkOrSpill) {
-				result.append("As you drink the ");
-				result.append(en_presentPotionKind(PotionKind.STONE_HEART));
-				result.append(" potion, you");
-			} else
-				result.append("You");
-			result.append(" feel as if little crumbs of rocks were gathering in your veins and blood.");
+			result.append("As ");
+			result.append(drinkOrSpill ? "you drink the" : "the potion of");
+			result.append(" ");
+			result.append(en_presentPotionKind(PotionKind.STONE_HEART));
+			result.append(" ");
+			result.append(drinkOrSpill ? "potion" : "pours over you");
+			result.append(", you feel as if little crumbs of rocks were gathering in your veins and blood.");
 		} else {
 			result.append("The ");
 			result.append(presentMonsterKind(ae.getMonsterKind()));
 			result.append("'s eyes start looking slightly greyish.");
+		}
+		return result.toString();
+	}
+
+	@Override
+	public String theFooBecomesOfManyColors(IAnimate ae, boolean hadAlready, boolean drinkOrSpill) {
+		final StringBuilder result = new StringBuilder();
+		if (ae.isPlayer()) {
+			result.append("As ");
+			result.append(drinkOrSpill ? "you drink the potion of" : "the potion of");
+			result.append(" ");
+			result.append(en_presentPotionKind(PotionKind.MANY_COLORS));
+			if (!drinkOrSpill)
+				result.append(" pours over you");
+			result.append(", you start feeling every bit of magic in the air.");
+		} else {
+			result.append("The ");
+			result.append(presentMonsterKind(ae.getMonsterKind()));
+			result.append(" suddenly start looking smarter.");
 		}
 		return result.toString();
 	}
@@ -3429,6 +3448,8 @@ public class EnglishMessages extends MessagesSkeleton {
 			return "dash";
 		case FURY:
 			return "fury";
+		case MANY_COLORS:
+			return "of many colors";
 		case MONOCHROMATISM:
 			return "colorblind";
 		case PARALYSIS:
@@ -3575,6 +3596,8 @@ public class EnglishMessages extends MessagesSkeleton {
 			return "fury";
 		case LIFE:
 			return "life";
+		case MANY_COLORS:
+			return "many colors";
 		case NEGATION:
 			return "negation";
 		case STONE_HEART:

@@ -812,6 +812,8 @@ public interface IMessages extends com.hgames.rhogue.messages.IMessages {
 
 	public String theFooDrinksTheStoneHeartPotion(IAnimate ae, boolean drinkOrSpill);
 
+	public String theFooBecomesOfManyColors(IAnimate ae, boolean hadAlready, boolean drinkOrSpill);
+
 	/**
 	 * @return The text displayed when a potion of fury affects {@code animate}.
 	 */

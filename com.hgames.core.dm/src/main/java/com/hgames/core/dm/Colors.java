@@ -1,5 +1,8 @@
 package com.hgames.core.dm;
 
+import java.util.ArrayList;
+import java.util.List;
+
 import com.hgames.lib.color.IColor;
 import com.hgames.lib.color.ImmutableIColor;
 
@@ -23,6 +26,28 @@ public class Colors {
 	public static final IColor STONE_HEART = new ImmutableIColor(137, 137, 137);
 
 	public static final IColor STONE_HEART_DARKER = ImmutableIColor.newUniformOpaque(67);
+
+	public static final IColor[] MANY_COLORS;
+
+	static {
+		/*
+		 * The number of colors must be bounded (instead of generating a fresh
+		 * totally random one on demand), to avoid filling IColorCenter's cache.
+		 */
+		final List<IColor> manyColors = new ArrayList<IColor>();
+		manyColors.add(com.hgames.lib.color.Colors.WHITE);
+		manyColors.add(ImmutableIColor.newOpaque(255, 147, 58));
+		manyColors.add(ImmutableIColor.newOpaque(91, 210, 0));
+		manyColors.add(ImmutableIColor.newOpaque(230, 18, 36));
+		manyColors.add(ImmutableIColor.newOpaque(230, 18, 170));
+		manyColors.add(ImmutableIColor.newOpaque(18, 41, 230));
+		manyColors.add(ImmutableIColor.newOpaque(76, 79, 111));
+		manyColors.add(ImmutableIColor.newOpaque(242, 234, 10));
+		manyColors.add(ImmutableIColor.newOpaque(111, 92, 64));
+		/* We rely on this for an animation */
+		assert 9 <= manyColors.size();
+		MANY_COLORS = manyColors.toArray(new IColor[manyColors.size()]);
+	}
 
 	public static IColor vary(RNG rng, IColor color, int max, boolean varyAlpha) {
 		final int maxpp = max + 1;

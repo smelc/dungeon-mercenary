@@ -15,6 +15,7 @@ import com.hgames.core.dm.effect.Effect;
 import com.hgames.core.dm.effect.EffectCategory;
 import com.hgames.core.dm.effect.EffectKind;
 import com.hgames.core.dm.effect.LastingEffect;
+import com.hgames.core.dm.effect.ManyColorsEffect;
 import com.hgames.core.dm.effect.ProtectionEffect;
 import com.hgames.core.dm.item.spell.Spell;
 import com.hgames.core.dm.item.spell.Spell.SpellKind;
@@ -24,6 +25,8 @@ import com.hgames.rhogue.effect.IEffect;
 
 /**
  * Specificities of monsters and players.
+ * 
+ * FIXME CH Remove distinction between temporary and lasting effects.
  * 
  * @author smelC
  */
@@ -37,6 +40,7 @@ public final class Attributes implements Serializable {
 	/** A flag that is initially {@code false} for ninjas. */
 	public boolean discovered;
 
+	// FIXME CH REduce my visibility
 	public/* @Nullable */EnumMap<EffectKind, IEffect> effects;
 
 	private static final long serialVersionUID = 8695496608895037935L;
@@ -79,6 +83,7 @@ public final class Attributes implements Serializable {
 					}
 					continue;
 				case TEMPORARY:
+					// FIXME FIXME Call shouldBeRemoved
 					final Effect te = (Effect) e;
 					change |= te.tickTurn();
 					continue;
@@ -383,5 +388,37 @@ public final class Attributes implements Serializable {
 			return tek + ": " + remaining + "/" + duration;
 		}
 
+	}
+
+	private static Effect buildTemporaryEffect(EffectKind k) {
+		switch (k.getCategory()) {
+		case LASTING:
+			assert false;
+			Global.errLog(Tags.GAME, "EffectKind " + k + " is lasting. Cannot create a temporary instance");
+			return new Effect(k, 0);
+		case TEMPORARY:
+			switch (k) {
+			case STONE_HEART:
+			case PERMANENTLY_TELEPATHIC:
+			case PROTECTION:
+				assert false;
+				return new Effect(k, 0);
+			case BLOOD_LUST:
+			case DASH_COOLDOWN:
+			case FURY:
+			case MONOCHROMATISM:
+			case ON_FIRE:
+			case PARALYSIS:
+			case POISON:
+			case SLOWNESS:
+			case SPECIAL_ATTACK_COOLDOWN:
+			case TELEPATHY:
+				return new Effect(k, k.getDuration());
+			case MANY_COLORS:
+				return new ManyColorsEffect(k.getDuration());
+			}
+			throw Utils.newUnmatchedISE(k);
+		}
+		throw Utils.newUnmatchedISE(k.getCategory());
 	}
 }

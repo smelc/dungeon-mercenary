@@ -21,12 +21,23 @@ public class Effect implements IEffect, Serializable {
 	/* Do not expose me, clients shouldn't need me */
 	private final EffectKind kind;
 
-	/** First int is the remaining turns, second int is the initial duration */
+	/**
+	 * First int is the remaining turns, second int is the initial duration
+	 * 
+	 * <p>
+	 * Only effects that {@link EffectKind#stacks()} can have a list of size >
+	 * 1.
+	 * </p>
+	 */
 	protected final List<Pair<Integer, Integer>> inProgress;
 
 	private static final long serialVersionUID = 2530324338275279071L;
 
 	/**
+	 * <p>
+	 * Should not be called directly. See existing caller.
+	 * </p>
+	 * 
 	 * @param kind
 	 * @param duration
 	 *            The duration to use, or something negative if
@@ -34,7 +45,8 @@ public class Effect implements IEffect, Serializable {
 	 */
 	public Effect(EffectKind kind, int duration) {
 		this.kind = kind;
-		this.inProgress = new LinkedList<>();
+		// LinkedList is better for tickTurn's implementation
+		this.inProgress = new LinkedList<Pair<Integer, Integer>>();
 		final int nbTurns = duration < 0 ? kind.getDuration() : duration;
 		if (0 < nbTurns)
 			this.inProgress.add(Pair.of(nbTurns, nbTurns));
