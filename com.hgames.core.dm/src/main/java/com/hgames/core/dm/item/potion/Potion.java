@@ -64,6 +64,7 @@ public interface Potion extends Item, ThrowableOrSpellItem {
 		 * @return The kind of potions that are generated really randomly.
 		 */
 		public static PotionKind[] getRandomOnes() {
+			// FIXME CH Add MANY_COLORS
 			final PotionKind[] result = new PotionKind[3];
 			result[0] = FURY;
 			result[1] = TELEPATHY;

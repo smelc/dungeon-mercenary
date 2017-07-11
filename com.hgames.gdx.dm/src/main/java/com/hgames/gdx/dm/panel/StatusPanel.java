@@ -481,7 +481,9 @@ public class StatusPanel extends Actor implements IStatusPanel {
 		final Color fg = hcc.get(light);
 		final Color bg = hcc.get(heavy);
 		toDisplay.clear();
-		toDisplay.append(game.getMessages().presentEffectKind(effect.tek, false), null);
+		final IColor textColor = getPlayerEffectTextColor(effect.tek);
+		toDisplay.append(game.getMessages().presentEffectKind(effect.tek, false),
+				textColor == null ? null : hcc.get(textColor));
 		putBar(batch, x, y, fg, bg, effect.remaining, effect.duration, toDisplay, width);
 		return true;
 	}
@@ -956,7 +958,8 @@ public class StatusPanel extends Actor implements IStatusPanel {
 		final int cellHeight = game.getSizeManager().cellPixelsHeight;
 		final GlyphLayout glyph = Pools.obtain(GlyphLayout.class);
 		final String sent = string.presentWithMarkup(markup);
-		glyph.setText(font, sent, 0, sent.length(), game.getColorCenter().getWhite(), width, align,
+		glyph.setText(font, sent, 0, sent.length(),
+				/* For markupless parts of 'string' */game.getColorCenter().getWhite(), width, align,
 				/* do not wrap */ false, "…");
 		final float finaly = y + cellHeight - font.getDescent();
 		// System.out.println("Drawing " + string + " at " + x + "," + finaly);
@@ -1058,6 +1061,29 @@ public class StatusPanel extends Actor implements IStatusPanel {
 
 	private float getBarRectangleHeight() {
 		return game.getSizeManager().cellPixelsHeight;
+	}
+
+	private static IColor getPlayerEffectTextColor(EffectKind kind) {
+		switch (kind) {
+		case MANY_COLORS:
+			/* Because background is white */
+			return com.hgames.lib.color.Colors.BLACK;
+		case BLOOD_LUST:
+		case DASH_COOLDOWN:
+		case FURY:
+		case MONOCHROMATISM:
+		case ON_FIRE:
+		case PARALYSIS:
+		case PERMANENTLY_TELEPATHIC:
+		case POISON:
+		case PROTECTION:
+		case SLOWNESS:
+		case SPECIAL_ATTACK_COOLDOWN:
+		case STONE_HEART:
+		case TELEPATHY:
+			return com.hgames.lib.color.Colors.WHITE;
+		}
+		throw Utils.newUnmatchedISE(kind);
 	}
 
 	private static boolean shouldPutTextForEffect(EffectKind kind) {
