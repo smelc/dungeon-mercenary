@@ -20,15 +20,19 @@ import com.hgames.core.dm.item.spell.Spell;
 import com.hgames.core.dm.item.spell.Spell.SpellKind;
 import com.hgames.core.dm.level.Level;
 import com.hgames.core.dm.level.Movable;
+import com.hgames.core.dm.messages.IMessages;
 import com.hgames.core.dm.monster.AI;
 import com.hgames.core.dm.monster.IGuardable;
 import com.hgames.core.dm.monster.IGuardableProvider;
 import com.hgames.core.dm.monster.MKind;
+import com.hgames.core.dm.mutprimitive.MutableInt;
 import com.hgames.core.dm.team.Team;
 import com.hgames.lib.color.IColor;
 import com.hgames.lib.color.ImmutableIColor;
+import com.hgames.rhogue.game.IMessageService;
 
 import squidpony.squidmath.Coord;
+import squidpony.squidmath.RNG;
 
 /**
  * An animate element, i.e. an element that can move. Animate elements are
@@ -177,7 +181,10 @@ public interface IAnimate extends InRightPartElement, IAttacker, AnimateOrItemOr
 	 * 
 	 * @author smelC
 	 */
+	// FIXME CH Move to class 'Animates'
 	public static class Util {
+
+		private static final MutableInt MANY_COLORS_CONTRIB = MutableInt.create(0);
 
 		public static int getFuryLevel(IAnimate ae) {
 			final Attributes attrs = ae.getAttributes();
@@ -220,9 +227,17 @@ public interface IAnimate extends InRightPartElement, IAttacker, AnimateOrItemOr
 		 * @param ae
 		 * @return {@code true} if something changed.
 		 */
-		public static boolean tickTurn(IAnimate ae) {
+		public static boolean tickTurn(IMessageService ms, IMessages msgs, IAnimate ae, RNG detail) {
 			boolean change = false;
-			change |= ae.getInventory().tickTurn();
+			/*
+			 * Despite the apparences, MANY_COLORS_CONTRIB is used only once,
+			 * because first call can only do something in players (whose spells
+			 * are in the inventory) and the second call can only do something
+			 * in monsters (whose spells are in Attributes).
+			 */
+			MANY_COLORS_CONTRIB.i = 0;
+			change |= ae.getInventory().tickTurn(Animates.getManyColor(ae),
+					ae.isPlayer() ? MANY_COLORS_CONTRIB : null);
 			final Attributes attrs = ae.getAttributes();
 			if (attrs != null) {
 				final int damages = attrs.getPoisoningDuration();
@@ -243,8 +258,11 @@ public interface IAnimate extends InRightPartElement, IAttacker, AnimateOrItemOr
 				} else
 					wounded = false;
 				change |= wounded;
-				change |= attrs.tickTurn();
+				change |= attrs.tickTurn(detail, ae.isPlayer() ? null : MANY_COLORS_CONTRIB);
 			}
+			Animates.applyManyColorsDrain(ms, msgs, ae, MANY_COLORS_CONTRIB.i);
+			assert MANY_COLORS_CONTRIB.i == 0 || change;
+			MANY_COLORS_CONTRIB.i = 0;
 			final int regen = ae.getMonsterKind().getRegeneration();
 			if (0 < regen) {
 				final int fh = ae.getFullHealth();

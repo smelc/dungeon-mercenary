@@ -7,6 +7,7 @@ import com.hgames.core.dm.grid.Constants;
 import com.hgames.core.dm.gridelement.IAnimate;
 import com.hgames.core.dm.item.IRunic.RunicKind;
 import com.hgames.core.dm.item.Item;
+import com.hgames.core.dm.mutprimitive.MutableInt;
 import com.hgames.lib.color.IColor;
 import com.hgames.lib.color.ImmutableIColor;
 
@@ -161,9 +162,16 @@ public final class SpellImpl extends Item.SkeletonWithBoostRunics implements Spe
 	}
 
 	@Override
-	public boolean tickTurn() {
+	public boolean tickTurn(int manyColorsLevel, /* @Nullable */ MutableInt manyColorsContribution) {
 		if (0 < cooldown) {
 			cooldown--;
+			if (0 < cooldown) {
+				final int extra = Math.min(cooldown, manyColorsLevel);
+				cooldown -= extra;
+				if (manyColorsContribution != null)
+					manyColorsContribution.i += extra;
+			}
+			assert 0 <= cooldown;
 			return true;
 		} else
 			return false;

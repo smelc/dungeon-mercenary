@@ -10,6 +10,8 @@ import com.hgames.core.dm.Tags;
 import com.hgames.lib.Pair;
 import com.hgames.rhogue.effect.IEffect;
 
+import squidpony.squidmath.RNG;
+
 /**
  * A temporary effect. This class handles temporary effects that stack, but,
  * contrary to brogue, the stacked effects keep their own durations.
@@ -55,7 +57,7 @@ public class Effect implements IEffect, Serializable {
 	/**
 	 * @return Whether something changed.
 	 */
-	public boolean tickTurn() {
+	public boolean tickTurn(RNG detail) {
 		final ListIterator<Pair<Integer, Integer>> it = inProgress.listIterator();
 		boolean change = false;
 		while (it.hasNext()) {

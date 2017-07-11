@@ -90,7 +90,8 @@ public class MonsterTurnEvent<T> extends TurnEvent<T> {
 		 * We tick the monster's turn before its turn, like players (see
 		 * Game#prePlayerTurn)
 		 */
-		final boolean change = IAnimate.Util.tickTurn(animate);
+		final boolean change = IAnimate.Util.tickTurn(game.getMessageService(), game.getMessages(), animate,
+				game.getDetailRNG());
 		if (change) {
 			game.requestRendering();
 			if (animate.isDead()) {

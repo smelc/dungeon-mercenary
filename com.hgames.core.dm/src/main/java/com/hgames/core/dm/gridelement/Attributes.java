@@ -20,8 +20,11 @@ import com.hgames.core.dm.effect.ProtectionEffect;
 import com.hgames.core.dm.item.spell.Spell;
 import com.hgames.core.dm.item.spell.Spell.SpellKind;
 import com.hgames.core.dm.monster.MKind;
+import com.hgames.core.dm.mutprimitive.MutableInt;
 import com.hgames.lib.Pair;
 import com.hgames.rhogue.effect.IEffect;
+
+import squidpony.squidmath.RNG;
 
 /**
  * Specificities of monsters and players.
@@ -65,10 +68,12 @@ public final class Attributes implements Serializable {
 	 * 
 	 * @return If something changed
 	 */
-	boolean tickTurn() {
+	boolean tickTurn(RNG detail, /*@Nullable*/ MutableInt manyColorsContribution) {
 		boolean change = false;
-		if (spellBook != null)
-			change |= spellBook.tickTurn();
+		if (spellBook != null) {
+			final int manyColorsLevel = getLevel(EffectKind.MANY_COLORS);
+			change |= spellBook.tickTurn(manyColorsLevel, manyColorsContribution);
+		}
 		if (effects != null && !effects.isEmpty()) {
 			final Iterator<EffectKind> it = effects.keySet().iterator();
 			while (it.hasNext()) {
@@ -85,7 +90,7 @@ public final class Attributes implements Serializable {
 				case TEMPORARY:
 					// FIXME FIXME Call shouldBeRemoved
 					final Effect te = (Effect) e;
-					change |= te.tickTurn();
+					change |= te.tickTurn(detail);
 					continue;
 				}
 				throw Utils.newUnmatchedISE(c);
@@ -110,7 +115,7 @@ public final class Attributes implements Serializable {
 				effects = new EnumMap<EffectKind, IEffect>(EffectKind.class);
 			Effect te = (Effect) effects.get(k);
 			if (te == null) {
-				te = new Effect(k, duration);
+				te = buildTemporaryEffect(k, duration);
 				effects.put(k, te);
 			} else
 				te.addNewEffect(duration);
@@ -390,7 +395,13 @@ public final class Attributes implements Serializable {
 
 	}
 
-	private static Effect buildTemporaryEffect(EffectKind k) {
+	/**
+	 * @param k
+	 * @param duration
+	 *            The duration to use, or something negative if
+	 *            {@link EffectKind#getDuration()} must be used.
+	 */
+	private static Effect buildTemporaryEffect(EffectKind k, int duration) {
 		switch (k.getCategory()) {
 		case LASTING:
 			assert false;
@@ -413,9 +424,9 @@ public final class Attributes implements Serializable {
 			case SLOWNESS:
 			case SPECIAL_ATTACK_COOLDOWN:
 			case TELEPATHY:
-				return new Effect(k, k.getDuration());
+				return new Effect(k, duration);
 			case MANY_COLORS:
-				return new ManyColorsEffect(k.getDuration());
+				return new ManyColorsEffect(duration);
 			}
 			throw Utils.newUnmatchedISE(k);
 		}

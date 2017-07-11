@@ -286,7 +286,7 @@ public class MenusManager implements IGameMenusManager, AchievementsRecordingHan
 		clearPanelWithinThis(true);
 		final HPanel yesOrNo = new DiveIntoTheDepthsQuestionPanel(game,
 				game.getSerifFont(SerifFontUser.TEXT_PANEL), animate, jumpingDir);
-		layoutTextPanel(yesOrNo, true, null);
+		layoutTextPanel(yesOrNo, true, Direction.NONE);
 	}
 
 	@Override
@@ -294,7 +294,7 @@ public class MenusManager implements IGameMenusManager, AchievementsRecordingHan
 		clearPanelWithinThis(true);
 		final HPanel yesOrNo = new YouCannotDiveIntoTheDepthsPanel(game,
 				game.getSerifFont(SerifFontUser.TEXT_PANEL));
-		layoutTextPanel(yesOrNo, true, null);
+		layoutTextPanel(yesOrNo, true, Direction.NONE);
 	}
 
 	public void showSuggestion(ColoredStringList<Color> text) {

@@ -3255,6 +3255,11 @@ public class EnglishMessages extends MessagesSkeleton {
 	}
 
 	@Override
+	public String youFeelThatTheMagnificientColorAuraAroundYouDrainSomeOfYourLife() {
+		return "You feel that the splendid colorful aura around you drains some of your life.";
+	}
+
+	@Override
 	public String yourFooMergesWithYourBody(ItemWithRunics iwr) {
 		final StringBuilder result = new StringBuilder();
 		result.append("Your ");

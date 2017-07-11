@@ -22,11 +22,13 @@ import com.hgames.core.dm.item.spell.Spell;
 import com.hgames.core.dm.item.weapon.Weapon;
 import com.hgames.core.dm.item.weapon.Weapon.WeaponKind;
 import com.hgames.core.dm.level.Level;
+import com.hgames.core.dm.messages.IMessages;
 import com.hgames.core.dm.messages.ISuggestions;
 import com.hgames.core.dm.panel.IPermanentInventoryPanel;
 import com.hgames.core.dm.persistent.HProperties;
 import com.hgames.core.dm.persistent.HPropertiesKeys;
 import com.hgames.core.dm.persistent.IPlatformHandler;
+import com.hgames.rhogue.game.IMessageService;
 
 import squidpony.ColoredStringList;
 import squidpony.squidgrid.Direction;
@@ -58,16 +60,17 @@ public class PrePlayerTurn<T> {
 
 		fillCooldowning(player);
 
+		final IMessageService ms = game.getMessageService();
+		final IMessages msgs = game.getMessages();
 		/*
 		 * We tick the player's turn before its turn, like monsters (see
 		 * MonsterTurnEvent)
 		 */
-		final boolean change = IAnimate.Util.tickTurn(player);
+		final boolean change = IAnimate.Util.tickTurn(ms, msgs, player, game.getDetailRNG());
 		final boolean dead = player.isDead();
 		if (change) {
 			if (dead) {
-				game.getMessageService().write(global.messages.theFooDiesOfPoisoning(player),
-						Colors.MESSAGES_REDISH);
+				ms.write(msgs.theFooDiesOfPoisoning(player), Colors.MESSAGES_REDISH);
 				if (current != null)
 					current.remove(game, player, true, null, false);
 				game.getExtras().setKiller(player, new IAttacker.Impl(null, null, AttackerKind.POISON));

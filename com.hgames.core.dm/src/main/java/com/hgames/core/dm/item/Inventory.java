@@ -24,6 +24,7 @@ import com.hgames.core.dm.item.shield.Shield;
 import com.hgames.core.dm.item.spell.Spell;
 import com.hgames.core.dm.item.weapon.Weapon;
 import com.hgames.core.dm.messages.IMessages;
+import com.hgames.core.dm.mutprimitive.MutableInt;
 import com.hgames.lib.GwtIncompatible;
 import com.hgames.lib.collection.multiset.EnumMultiset;
 import com.hgames.lib.color.Colors;
@@ -737,13 +738,23 @@ public final class Inventory implements Serializable {
 			runics.multiAdd(rk, level);
 	}
 
-	/** @return Whether something changed */
-	public boolean tickTurn() {
+	/**
+	 * @param manyColorsLevel
+	 *            0 if not of many colors.
+	 * @param manyColorsContribution
+	 *            Where to record cooldowns done thanks to manyColorsLevel being
+	 *            > 0
+	 * @return Whether something changed
+	 */
+	public boolean tickTurn(int manyColorsLevel, /* @Nullable */ MutableInt manyColorsContribution) {
+		assert manyColorsContribution == null || manyColorsContribution.i == 0;
 		boolean change = false;
 		if (spells != null) {
 			for (Spell spell : spells) {
-				if (spell != null)
-					change |= spell.tickTurn();
+				if (spell != null) {
+					change |= spell.tickTurn(manyColorsLevel, manyColorsContribution);
+					assert manyColorsContribution == null || manyColorsContribution.i == 0 || change;
+				}
 			}
 		}
 		return change;

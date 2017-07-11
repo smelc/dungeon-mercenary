@@ -819,7 +819,7 @@ public class GameInputProcessor implements InputProcessor {
 			text.addText(game.getGlobal().messages
 					.areYouSureYouWantToThrowCastOnYourself((ThrowableOrSpellItem) source));
 			panel.init(false, text);
-			game.getMenusManager().openMenuAtMapTopWhat(panel, true, null);
+			game.getMenusManager().openMenuAtMapTopWhat(panel, true, Direction.NONE);
 		} else {
 			if (Global.DEBUG)
 				Global.infoLog(Tags.GAME, "Solving throwing or casting of " + source

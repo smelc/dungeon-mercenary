@@ -26,7 +26,8 @@ public enum EffectCategory {
 	 */
 	LASTING,
 	/**
-	 * Guarantees that associated effect is an instance of {@link Effect}.
+	 * Guarantees that associated effect is an instance of {@link Effect} (can
+	 * be a subtype).
 	 */
 	TEMPORARY,
 }

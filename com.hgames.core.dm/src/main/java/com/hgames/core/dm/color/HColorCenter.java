@@ -13,6 +13,7 @@ import com.hgames.core.dm.effect.EffectKind;
 import com.hgames.core.dm.game.IGame.ColorFilterKind;
 import com.hgames.core.dm.grid.ILevelColors;
 import com.hgames.core.dm.grid.ILevelColors.Layer;
+import com.hgames.core.dm.gridelement.Animates;
 import com.hgames.core.dm.gridelement.IAnimate;
 import com.hgames.core.dm.gridelement.floor.FloorTerrain;
 import com.hgames.core.dm.gridelement.wall.Altar;
@@ -705,6 +706,19 @@ public interface HColorCenter<T> extends IColorCenter<T> {
 		}
 
 		private T getAEColor(IAnimate ae) {
+			final int manyColor = Animates.getManyColor(ae);
+			if (manyColor < 0)
+				return getAEColor0(ae);
+			else if (manyColor < Colors.MANY_COLORS.length)
+				return get(Colors.MANY_COLORS[manyColor]);
+			else {
+				Global.errLog(Tags.GAME, "Invalid 'many color' index: " + manyColor
+						+ ". Valid indexes are [0, " + (Colors.MANY_COLORS.length - 1) + "]");
+				return getAEColor0(ae);
+			}
+		}
+
+		private T getAEColor0(IAnimate ae) {
 			switch (ae.getMonsterKind()) {
 			case CHAOS_FAIRY:
 				return wizard;

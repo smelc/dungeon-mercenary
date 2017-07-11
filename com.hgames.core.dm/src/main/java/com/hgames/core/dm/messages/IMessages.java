@@ -828,6 +828,8 @@ public interface IMessages extends com.hgames.rhogue.messages.IMessages {
 
 	public String youFeelThatYourWeaponAbsorbsYourVitalEnergy(WeaponKind wk);
 
+	public String youFeelThatTheMagnificientColorAuraAroundYouDrainSomeOfYourLife();
+
 	public String yourFooMergesWithYourBody(ItemWithRunics iwr);
 
 	public String youBecomePermanentlyTelepathic();

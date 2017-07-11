@@ -16,6 +16,7 @@ import com.hgames.core.dm.item.ItemAction;
 import com.hgames.core.dm.item.ItemWithRunics;
 import com.hgames.core.dm.item.ThrowableOrSpellItem;
 import com.hgames.core.dm.item.potion.Potion.PotionKind;
+import com.hgames.core.dm.mutprimitive.MutableInt;
 import com.hgames.lib.color.Colors;
 import com.hgames.lib.color.IColor;
 import com.hgames.lib.color.ImmutableIColor;
@@ -63,9 +64,14 @@ public interface Spell extends Item, ItemWithRunics, ThrowableOrSpellItem, Seria
 	public boolean isBlank();
 
 	/**
-	 * @return If something changed.
+	 * @param manyColorsLevel
+	 *            0 if not of many colors.
+	 * @param manyColorsContribution
+	 *            Where to record cooldowns done thanks to manyColorsLevel being
+	 *            > 0
+	 * @return Whether something changed
 	 */
-	public boolean tickTurn();
+	public boolean tickTurn(int manyColorsLevel, /*@Nullable*/ MutableInt manyColorsContribution);
 
 	public IColor toOffensiveColor();
 

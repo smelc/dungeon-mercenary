@@ -9,6 +9,7 @@ import com.hgames.core.dm.item.spell.Spell;
 import com.hgames.core.dm.item.spell.Spell.SpellKind;
 import com.hgames.core.dm.item.spell.SpellImpl;
 import com.hgames.core.dm.monster.DragonColor;
+import com.hgames.core.dm.mutprimitive.MutableInt;
 
 /**
  * A collection of spells.
@@ -156,13 +157,19 @@ public class SpellBook implements Serializable {
 	}
 
 	/**
+	 * @param manyColorsContribution
+	 *            Where to record cooldowns done thanks to manyColorsLevel being
+	 *            > 0
 	 * @return Whether something changed.
 	 */
-	public boolean tickTurn() {
-		boolean result = false;
-		for (Spell s : spells.values())
-			result |= s.tickTurn();
-		return result;
+	public boolean tickTurn(int manyColorsLevel, /* @Nullable */ MutableInt manyColorsContribution) {
+		assert manyColorsContribution == null || manyColorsContribution.i == 0;
+		boolean change = false;
+		for (Spell s : spells.values()) {
+			change |= s.tickTurn(manyColorsLevel, manyColorsContribution);
+			assert manyColorsContribution == null || manyColorsContribution.i == 0 || change;
+		}
+		return change;
 	}
 
 	@Override

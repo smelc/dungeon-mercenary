@@ -33,7 +33,8 @@ public class RejuvenateCommand extends AbstractCommand {
 			if (spell == null || spell.isBlank() || spell.isReady())
 				continue;
 			while (!spell.isReady())
-				spell.tickTurn();
+				/* many colors not needed and we don't want the drain */
+				spell.tickTurn(0, null);
 			ms.write(msgs.yourSpellIsReady(spell.getSpellKind()));
 			if (pip != null)
 				pip.addSpellCooldownEndAnimation(spell);
