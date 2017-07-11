@@ -5,13 +5,6 @@
 			<attribute name="FROM_GRADLE_MODEL" value="true"/>
 		</attributes>
 	</classpathentry>
-	<classpathentry kind="src" path="com.hgames.lib"/>
-	<classpathentry kind="src" path="com.hgames.rhogue"/>
-	<classpathentry kind="src" path="squidlib"/>
-	<classpathentry kind="src" path="squidlib-util"/>
-	<classpathentry kind="src" path="com.hgames.gdx"/>
-	<classpathentry kind="src" path="com.hgames.gdx.dm"/>
-	<classpathentry kind="src" path="com.hgames.core.dm"/>
 	<classpathentry kind="con" path="org.eclipse.jdt.launching.JRE_CONTAINER/org.eclipse.jdt.internal.debug.ui.launcher.StandardVMType/JavaSE-1.7/"/>
 	<classpathentry kind="con" path="com.google.gwt.eclipse.core.GWT_CONTAINER"/>
 	<classpathentry kind="src" path="/com.hgames.gdx.dm"/>

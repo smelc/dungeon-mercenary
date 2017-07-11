@@ -57,7 +57,8 @@ public class Effect implements IEffect, Serializable {
 	/**
 	 * @return Whether something changed.
 	 */
-	public boolean tickTurn(RNG detail) {
+	// 'detail' is used in a subclass
+	public boolean tickTurn(@SuppressWarnings("unused") RNG detail) {
 		final ListIterator<Pair<Integer, Integer>> it = inProgress.listIterator();
 		boolean change = false;
 		while (it.hasNext()) {

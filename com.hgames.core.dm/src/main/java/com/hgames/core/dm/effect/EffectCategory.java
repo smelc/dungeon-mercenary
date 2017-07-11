@@ -2,10 +2,12 @@ package com.hgames.core.dm.effect;
 
 import com.hgames.core.dm.gridelement.Attributes;
 
+import squidpony.squidmath.RNG;
+
 /**
  * Temporary and lasting effects are treated a bit differently in
- * {@link Attributes}: temporary effects have a {@link Effect#tickTurn()} method
- * that is called.
+ * {@link Attributes}: temporary effects have a {@link Effect#tickTurn(RNG)}
+ * method that is called.
  * 
  * <p>
  * The implementation doesn't do assumptions on the implementing classes, except
