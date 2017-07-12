@@ -18,6 +18,7 @@ import com.google.gwt.user.client.ui.HasHorizontalAlignment;
 import com.google.gwt.user.client.ui.HasVerticalAlignment;
 import com.google.gwt.user.client.ui.VerticalPanel;
 import com.hgames.core.dm.Global;
+import com.hgames.core.dm.Global.ILogger;
 import com.hgames.core.dm.Tags;
 import com.hgames.core.dm.achievements.IKongregateAPI;
 import com.hgames.core.dm.highscores.HighScore;
@@ -136,7 +137,7 @@ public class HtmlLauncher extends GwtApplication {
 	private static class HtmlPlatformDependent extends PlatformDependent {
 
 		public HtmlPlatformDependent(String gameAcronym) {
-			super(gameAcronym);
+			super(buildLogger(), gameAcronym);
 		}
 
 		@Override
@@ -224,6 +225,34 @@ public class HtmlLauncher extends GwtApplication {
 			final boolean fine = result.initialize();
 			return fine ? result : null;
 		}
+
+		private static ILogger buildLogger() {
+			return new ILogger() {
+				@Override
+				public void log(String tag, String message, boolean err) {
+					// Set DEBUG to 'true' in GdxDefiniton.gwt.xml for info
+					// debug (in com.hgames.gdx.html.dm/src/main/java/com/hgames/gdx/html/dm/GdxDefinition.gwt.xml)
+					if (err || Global.DEBUG)
+						nativeLog(tag, message);
+				}
+
+				@Override
+				public void log(String tag, String message, Throwable t) {
+					log(tag, message, true);
+					final StackTraceElement[] trace = t.getStackTrace();
+					if (trace != null) {
+						for (StackTraceElement element : trace) {
+							if (element != null)
+								log(tag, element.toString(), true);
+						}
+					}
+				}
+			};
+		}
+
+		static native void nativeLog(String tag, String message) /*-{
+			console.log(tag + ": " + message);
+		}-*/;
 	}
 
 	private static class HtmlProperties implements HProperties {

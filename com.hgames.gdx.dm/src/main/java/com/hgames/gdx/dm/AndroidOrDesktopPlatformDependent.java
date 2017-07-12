@@ -18,6 +18,7 @@ import com.badlogic.gdx.files.FileHandle;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.utils.GdxRuntimeException;
 import com.hgames.core.dm.Global;
+import com.hgames.core.dm.Global.ILogger;
 import com.hgames.core.dm.Tags;
 import com.hgames.core.dm.achievements.IKongregateAPI;
 import com.hgames.core.dm.highscores.HighScore;
@@ -37,7 +38,7 @@ import squidpony.squidmath.RNG;
 public class AndroidOrDesktopPlatformDependent extends PlatformDependent {
 
 	public AndroidOrDesktopPlatformDependent(String gameAcronym) {
-		super(gameAcronym);
+		super(buildLogger(), gameAcronym);
 	}
 
 	@Override
@@ -339,6 +340,46 @@ public class AndroidOrDesktopPlatformDependent extends PlatformDependent {
 				Gdx.app.log(Tags.STORAGE, "While closing stream from " + fh.path(), e);
 			}
 		}
+	}
+
+	private static ILogger buildLogger() {
+		return new Global.ILogger() {
+			@Override
+			public void log(String tag, String message, boolean err) {
+				if (err) {
+					if (Gdx.app == null)
+						/*
+						 * Happens on Windows, on packr-generated .exe, during
+						 * initialization
+						 */
+						System.err.println("[" + tag + "] " + message);
+					else
+						Gdx.app.error(tag, message);
+				} else {
+					if (Gdx.app == null)
+						/*
+						 * Happens on Windows, on packr-generated .exe, during
+						 * initialization
+						 */
+						System.out.println(message);
+					else
+						Gdx.app.log(tag, message);
+				}
+			}
+
+			@Override
+			public void log(String tag, String message, Throwable t) {
+				if (Gdx.app == null) {
+					/*
+					 * Happens on Windows, on packr-generated .exe, during
+					 * initialization
+					 */
+					System.err.println("[" + tag + "] " + message);
+					t.printStackTrace();
+				} else
+					Gdx.app.error(tag, message, t);
+			}
+		};
 	}
 
 	/**

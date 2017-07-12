@@ -4,6 +4,7 @@ import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.files.FileHandle;
 import com.badlogic.gdx.utils.GdxRuntimeException;
 import com.hgames.core.dm.Global;
+import com.hgames.core.dm.Global.ILogger;
 import com.hgames.core.dm.Platform;
 import com.hgames.core.dm.Tags;
 import com.hgames.core.dm.Utils;
@@ -26,6 +27,8 @@ import com.hgames.gdx.gamejolt.requests.CloseSessionRequest;
  */
 public abstract class PlatformDependent implements IPlatformDependent {
 
+	private final ILogger logger;
+
 	/** {@code null} if GameJolt's parameters weren't given at creation time */
 	/* @Nullable */ GdxGameJolt gamejoltAPI;
 
@@ -40,8 +43,13 @@ public abstract class PlatformDependent implements IPlatformDependent {
 	/**
 	 * @param gameAcronym
 	 */
-	public PlatformDependent(String gameAcronym) {
+	public PlatformDependent(ILogger logger, String gameAcronym) {
+		this.logger = logger;
 		this.gameAcronym = gameAcronym;
+	}
+
+	final ILogger getLogger() {
+		return logger;
 	}
 
 	void setGameJoltAPI(/* @Nulllable */ GdxGameJolt gamejoltAPI) {

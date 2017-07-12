@@ -58,44 +58,7 @@ public final class GdxApplicationAdapter extends ApplicationAdapter {
 		this.colorCenter = new ColorCenter(ipd.newRNG(), null);
 		this.desiredCellSize = -1;
 
-		Global.logger = new Global.ILogger() {
-			@Override
-			public void log(String tag, String message, boolean err) {
-				if (err) {
-					if (Gdx.app == null)
-						/*
-						 * Happens on Windows, on packr-generated .exe, during
-						 * initialization
-						 */
-						System.err.println("[" + tag + "] " + message);
-					else
-						Gdx.app.error(tag, message);
-				} else {
-					if (Gdx.app == null)
-						/*
-						 * Happens on Windows, on packr-generated .exe, during
-						 * initialization
-						 */
-						System.out.println(message);
-					else
-						Gdx.app.log(tag, message);
-				}
-			}
-
-			@Override
-			public void log(String tag, String message, Throwable t) {
-				if (Gdx.app == null) {
-					System.err.println("[" + tag + "] " + message);
-					t.printStackTrace();
-				} else
-					Gdx.app.log(tag, message, t);
-			}
-
-			@Override
-			public String toString() {
-				return "Forwarder to libgdx's logger";
-			}
-		};
+		Global.logger = ipd.getLogger();
 
 		this.ipb = new HPanelBuilder(colorCenter, assetManager);
 

@@ -140,6 +140,7 @@ public class Global {
 	/**
 	 * @author smelC
 	 */
+	// FIXME Extract me
 	public interface ILogger {
 
 		public void log(String tag, String message, boolean err);
