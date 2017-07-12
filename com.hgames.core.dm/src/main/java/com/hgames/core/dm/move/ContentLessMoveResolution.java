@@ -13,7 +13,7 @@ public class ContentLessMoveResolution implements IMoveResolution {
 			IMoveResolution.Kind.BUMP_CLOSED_DOOR);
 
 	/** Avoid using for the player */
-	public static IMoveResolution CANNOT_GO = new ContentLessMoveResolution(IMoveResolution.Kind.CANNOT_GO);
+	public static final IMoveResolution CANNOT_GO = new ContentLessMoveResolution(IMoveResolution.Kind.CANNOT_GO);
 
 	private ContentLessMoveResolution(IMoveResolution.Kind kind) {
 		this.kind = kind;

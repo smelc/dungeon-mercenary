@@ -1,6 +1,8 @@
 package com.hgames.core.dm.command;
 
+import com.hgames.core.dm.effect.EffectKind;
 import com.hgames.core.dm.game.Game;
+import com.hgames.core.dm.gridelement.Attributes;
 import com.hgames.core.dm.gridelement.IAnimate;
 import com.hgames.core.dm.item.Inventory;
 import com.hgames.core.dm.item.spell.Spell;
@@ -19,8 +21,8 @@ public class RejuvenateCommand extends AbstractCommand {
 	}
 
 	@Override
-	protected void execute0(Game<?> game, IAnimate player) {
-		final Inventory inventory = player.getInventory();
+	protected void execute0(Game<?> game, IAnimate animate) {
+		final Inventory inventory = animate.getInventory();
 		if (inventory == null)
 			return;
 		final BoundedList<Spell> spells = inventory.getSpells();
@@ -39,6 +41,9 @@ public class RejuvenateCommand extends AbstractCommand {
 			if (pip != null)
 				pip.addSpellCooldownEndAnimation(spell);
 		}
+		final Attributes attrs = animate.getAttributes();
+		if (attrs != null)
+			attrs.removeEffect(EffectKind.DASH_COOLDOWN);
 	}
 
 }
