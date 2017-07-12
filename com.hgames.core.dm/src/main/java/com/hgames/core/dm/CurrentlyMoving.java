@@ -19,8 +19,14 @@ public class CurrentlyMoving {
 		/* Nothing to do */
 	}
 
+	/** @return Whether {@link #getMovingDirection()} is null. */
 	public boolean isEmpty() {
 		return dir == null;
+	}
+
+	/** @return Whether {@link #getMovingDirection()} is not null. */
+	public boolean isMoving() {
+		return dir != null;
 	}
 
 	public /* @Nullable */ Direction getMovingDirection() {

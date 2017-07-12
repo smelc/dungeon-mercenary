@@ -5,14 +5,16 @@ import java.util.Queue;
 import com.badlogic.gdx.Input.Buttons;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.math.MathUtils;
+import com.badlogic.gdx.scenes.scene2d.Actor;
 import com.badlogic.gdx.scenes.scene2d.InputEvent;
 import com.badlogic.gdx.scenes.scene2d.InputListener;
+import com.hgames.core.dm.CurrentlyMoving;
 import com.hgames.core.dm.Global;
 import com.hgames.core.dm.InRightPartElement;
-import com.hgames.core.dm.SizeManager;
-import com.hgames.core.dm.Tags;
 import com.hgames.core.dm.PathChoosingMode;
 import com.hgames.core.dm.PathChoosingSolver.PathChoosingSolverKind;
+import com.hgames.core.dm.SizeManager;
+import com.hgames.core.dm.Tags;
 import com.hgames.core.dm.game.GameExtras;
 import com.hgames.core.dm.gridelement.IAnimate;
 import com.hgames.core.dm.gridelement.IMapCell;
@@ -44,10 +46,40 @@ public class MapInputListener extends InputListener {
 	}
 
 	@Override
-	public boolean touchDown(InputEvent event, float x, float y, int pointer, int button) {
+	public void exit(InputEvent event, float x, float y, int pointer, Actor toActor) {
+		game.getCurrentlyMoving().setNotMoving();
+	}
+
+	@Override
+	public boolean touchDown(InputEvent event, float fx, float fy, int pointer, int button) {
 		if (!game.getPlayerService().isPlayerTurn() && !game.getExtras().isLost()) {
 			GameInputProcessor.handleNotPlayerTurn(game);
 			return false;
+		}
+
+		final Level<?> current = game.getCurrentLevel();
+		if (!canTranslateXorY(current))
+			/* Cannot do anything */
+			return false;
+
+		if (!game.getExtras().isInPathChoosingMode()) {
+			final IPlayerService<IAnimate> ps = game.getPlayerService();
+			assert ps.isPlayerTurn(); // by test above
+			final IAnimate player = ps.getPlayerWhoseTurnItIs();
+			assert player != null; // by test above
+			final int px = player.getX();
+			final int py = player.getY();
+
+			final SizeManager szm = game.getSizeManager();
+			final int x = xToSquidMapCell(szm, current, fx);
+			final int y = yToSquidMapCell(szm, current, fy);
+
+			final Direction d = Direction.getDirection(x - px, y - py);
+			// d == NONE: touchDown on player
+			if (d != Direction.NONE) {
+				game.getCurrentlyMoving().setMoving(d);
+				game.tryMove(player, d, GameInputProcessor.getMoveOption(game, player), false);
+			}
 		}
 
 		/* Because we want to receive touchUp */
@@ -60,6 +92,9 @@ public class MapInputListener extends InputListener {
 		if (!canTranslateXorY(current))
 			/* Cannot do anything */
 			return;
+
+		final CurrentlyMoving currentlyMoving = game.getCurrentlyMoving();
+		currentlyMoving.setNotMoving();
 
 		final SizeManager szm = game.getSizeManager();
 		final int x = xToSquidMapCell(szm, current, fx);
@@ -110,11 +145,6 @@ public class MapInputListener extends InputListener {
 					gextras.turnPathChoosingModeOFF();
 				} else
 					gextras.resolvePathChoosingMode();
-			} else {
-				final Direction d = Direction.getDirection(x - px, y - py);
-				if (d != Direction.NONE)
-					game.tryMove(player, d, GameInputProcessor.getMoveOption(game, player), false);
-				/* else should not happen */
 			}
 		}
 	}
@@ -129,15 +159,18 @@ public class MapInputListener extends InputListener {
 	public boolean mouseMoved(InputEvent event, float fx, float fy) {
 		final GameExtras<?> gextras = game.getExtras();
 		gextras.clearHighlights();
+		game.getCurrentlyMoving().setNotMoving();
 
 		final Level<?> current = game.getCurrentLevel();
 		if (!canTranslateXorY(current))
 			return false;
 
-		final SizeManager szm = game.getSizeManager();
-
-		final int x = xToSquidMapCell(szm, current, fx);
-		final int y = yToSquidMapCell(szm, current, fy);
+		final int x, y;
+		{
+			final SizeManager szm = game.getSizeManager();
+			x = xToSquidMapCell(szm, current, fx);
+			y = yToSquidMapCell(szm, current, fy);
+		}
 
 		if (Global.EXTRA_DEBUG)
 			game.getMessageService().write("Cell " + x + "," + y);
@@ -151,7 +184,7 @@ public class MapInputListener extends InputListener {
 		final IPlayerService<IAnimate> ps = game.getPlayerService();
 		if (!ps.isPlayerTurn())
 			return false;
-		final IAnimate doer = ps.getPlayerWhoseTurnItIs();
+		final IAnimate player = ps.getPlayerWhoseTurnItIs();
 
 		if (gextras.isInPathChoosingMode() && game.getThrowMode().getSolver()
 				.getPathChoosingSolverKind() != PathChoosingSolverKind.DESCRIPTION) {
@@ -159,12 +192,12 @@ public class MapInputListener extends InputListener {
 			assert throwMode != null;
 			if (throwMode == null)
 				return false;
-			if (doer.isDead())
+			if (player.isDead())
 				return false;
 
-			final Queue<Coord> line = Bresenham.line2D(doer.toCoord(), Coord.get(x, y));
+			final Queue<Coord> line = Bresenham.line2D(player.toCoord(), Coord.get(x, y));
 
-			throwMode.set(game, doer, line);
+			throwMode.set(game, player, line);
 			game.putMapsForPlayersOnScreen();
 			game.requestRendering();
 
@@ -200,12 +233,12 @@ public class MapInputListener extends InputListener {
 			if (toDescribe == null)
 				visible = false;
 			else {
-				final Level<?> level = doer.getLevel();
+				final Level<?> level = player.getLevel();
 				visible = level == null ? false
 						: (game.getGlobal().omniscient || level.visibleByPlayersFOV(x, y));
 			}
 			if (visible) {
-				final ExplorePanel xpanel = DescriptionSolver.createExplorePanel(game, doer, mc, mcCoord,
+				final ExplorePanel xpanel = DescriptionSolver.createExplorePanel(game, player, mc, mcCoord,
 						false);
 				if (xpanel == null)
 					return false;
