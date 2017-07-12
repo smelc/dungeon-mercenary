@@ -30,3 +30,34 @@ then
 	echo "Expected GRADLE_ARGS to be $EXPECTED_GRADLE_ARGS but found $GRADLE_ARGS"
 	exit 1
 fi
+
+function check_starting_depth() {
+	local -r LEVEL="com.hgames.core.dm/src/main/java/com/hgames/core/dm/level/Level.java"
+	if [[ ! -e "$LEVEL" ]]; then echo "Expecting $LEVEL to exist. Exiting."; return 1; fi
+	local -r STARTING_DEPTH=`grep 'STARTING_DEPTH =' $LEVEL | sed 's/.*STARTING_DEPTH = //g' | tr -d ';'`
+	if [[ "$STARTING_DEPTH" != "1" ]]
+	then
+		echo "STARTING_DEPTH must be set to 1 when releasing, but found: $STARTING_DEPTH. Exiting."
+		return 1
+	fi
+}
+
+function check_gip() {
+	local -r GIP="com.hgames.gdx.dm/src/main/java/com/hgames/gdx/dm/input/GameInputProcessor.java"
+	if [[ ! -e "$GIP" ]]; then echo "Expecting $GIP to exist. Exiting."; return 1; fi
+	local -r COMMAND_MODE=`grep ALLOW_COMMAND_MODE "$GIP" | grep = | sed 's/.*= Boolean.\(.*\);/\1/'`
+	if [[ "$COMMAND_MODE" != "FALSE" ]]
+	then
+		echo "ALLOW_COMMAND_MODE is set to $COMMAND_MODE, while I'm expecting FALSE to release. Are you sure ? Write 'ok' to continue. Anything else will cancel."
+		read INPUT
+		if [[ "$INPUT" != "ok" ]]
+		then
+			echo "Read '$INPUT'. Exiting."
+			exit 0
+		fi
+		echo "Read '$INPUT', continuing."
+	fi
+}
+
+check_starting_depth || exit 1
+check_gip || exit 1

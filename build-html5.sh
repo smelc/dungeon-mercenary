@@ -1,6 +1,7 @@
 #!/bin/bash
 
-source common.sh --silent
+if [[ ! -z "$VERSION" ]]; then SOURCE_ARG="--silent"; fi
+source common.sh $SOURCE_ARG
 
 if [[ -e "$HTML_DIR/$DEST_DIR" ]]; then run rm "$HTML_DIR/$DEST_DIR" -Rf; fi
 

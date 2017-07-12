@@ -15,30 +15,6 @@ then
 	run rm "$GRADLE_GEN_JAR"
 fi
 
-declare -r LEVEL="com.hgames.core.dm/src/main/java/com/hgames/core/dm/level/Level.java"
-if [[ ! -e "$LEVEL" ]]; then echo "Expecting $LEVEL to exist. Exiting."; exit 1; fi
-declare -r STARTING_DEPTH=`grep 'STARTING_DEPTH =' $LEVEL | sed 's/.*STARTING_DEPTH = //g' | tr -d ';'`
-if [[ "$STARTING_DEPTH" != "1" ]]
-then
-	echo "STARTING_DEPTH must be set to 1 when releasing, but found: $STARTING_DEPTH. Exiting."
-	exit 1
-fi
-
-declare -r GIP="com.hgames.gdx.dm/src/main/java/com/hgames/gdx/dm/input/GameInputProcessor.java"
-if [[ ! -e "$GIP" ]]; then echo "Expecting $GIP to exist. Exiting."; exit 1; fi
-declare -r COMMAND_MODE=`grep ALLOW_COMMAND_MODE "$GIP" | grep = | sed 's/.*= Boolean.\(.*\);/\1/'`
-if [[ "$COMMAND_MODE" != "FALSE" ]]
-then
-	echo "ALLOW_COMMAND_MODE is set to $COMMAND_MODE, while I'm expecting FALSE to release. Are you sure ? Write 'ok' to continue. Anything else will cancel."
-	read INPUT
-	if [[ "$INPUT" != "ok" ]]
-	then
-		echo "Read '$INPUT'. Exiting."
-		exit 0
-	fi
-	echo "Read '$INPUT', continuing."
-fi
-
 cd gradle.dm
 run gradle $GRADLE_ARGS shadowJar || { echo "gradle failed ($?). Exiting."; exit $?; }
 run cd -
@@ -52,31 +28,6 @@ run ./add-file-to-jar.sh $GRADLE_GEN_JAR VERSION $TMP
 run mv $TMP $GRADLE_GEN_JAR
 echo "Added VERSION file to $GRADLE_GEN_JAR: `cat VERSION`"
 run rm VERSION
-
-# echo "$MODULAR_JAR exists, obfuscating it..."
-# if [[ -e "$PROGUARD_CONFIG" ]]
-# then
-	# echo "$PROGUARD_CONFIG exists. Backuping it."
-	# run mv $PROGUARD_CONFIG "$PROGUARD_CONFIG".bak
-# fi
-
-# echo "Generating $PROGUARD_CONFIG"
-# echo "./generate-proguard-config.sh $PROGUARD_CONFIG"
-# ./generate-proguard-config.sh $PROGUARD_CONFIG || { echo "Generating proguard's configuration failed. Exiting"; exit 1; }
-
-# diff $PROGUARD_CONFIG $PROGUARD_CONFIG.bak
-# if [[ ! $? -eq "0" ]]
-# then
-# 	echo "Proguard's configuration file changed. Please review the change. Exiting."
-# 	exit 1
-# fi
-# 
-# Now run proguard on the modular jar
-# echo "java -jar proguard5.2.1/lib/proguard.jar @$PROGUARD_CONFIG"
-# java -jar proguard5.2.1/lib/proguard.jar @$PROGUARD_CONFIG || { echo "proguard returned an error. Exiting."; exit 1; }
-
-# echo "Generated $DM_JARS_DIR/$MODULAR_OBF_JAR"
-# run mv proguard-log.txt mappings/proguard-log-$VERSION.txt
 
 run cp $GRADLE_GEN_JAR $HTML_DIR/dm-$VERSION.jar
 
