@@ -135,8 +135,8 @@ public abstract class HTextAndChoicesPanel<T extends Color> extends IPanelWithBo
 	 */
 	public void init(float width, float maxHeight, boolean stretchVertically,
 			List<? extends IColoredString<T>> textToPut, List<? extends IColoredString<T>> buttons) {
-		this.text = new ArrayList<>(textToPut);
-		buttonsHelper.setButtons(new ArrayList<>(buttons));
+		this.text = new ArrayList<IColoredString<T>>(textToPut);
+		buttonsHelper.setButtons(new ArrayList<IColoredString<T>>(buttons));
 
 		scrollPane.setWidth(width);
 
@@ -248,7 +248,7 @@ public abstract class HTextAndChoicesPanel<T extends Color> extends IPanelWithBo
 			if (widthConsumed <= width) {
 				final float remainingWidth = width - widthConsumed;
 				final float inBetweenButtons = remainingWidth / (bound + 1);
-				buttonsGroup.align(Align.center);
+				// buttonsGroup.align(Align.center);
 				buttonsGroup.space(inBetweenButtons);
 				buttonsGroup.padLeft(inBetweenButtons);
 				buttonsGroup.padRight(inBetweenButtons);
