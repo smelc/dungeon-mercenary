@@ -3,6 +3,26 @@
 if [[ ! -z "$VERSION" ]]; then SOURCE_ARG="--silent"; fi
 source common.sh $SOURCE_ARG
 
+function check_debug() {
+	local -r GDX_DEF="com.hgames.gdx.html.dm/src/main/java/com/hgames/gdx/html/dm/GdxDefinition.gwt.xml" 
+	if [[ ! -e "$GDX_DEF" ]]; then echo "Expecting $GDX_DEF to exist"; return 1; fi
+	local -r DEBUG_VALUE=`grep debug $GDX_DEF | grep value= | sed 's/.*value="\(.*\)".*/\1/g'`
+	if [[ "$DEBUG_VALUE" != "FALSE" ]]
+	then
+		echo "Global.DEBUG is set to $DEBUG_VALUE, while I'm expecting FALSE to release (in $GDX_DEF)."
+		echo " Are you sure ? Write 'ok' to continue. Anything else will cancel."
+		read INPUT
+		if [[ "$INPUT" != "ok" ]]
+		then
+			echo "Read '$INPUT'. Exiting."
+			exit 0
+		fi
+		echo "Read '$INPUT', continuing."
+	fi
+}
+
+check_debug
+
 if [[ -e "$HTML_DIR/$DEST_DIR" ]]; then run rm "$HTML_DIR/$DEST_DIR" -Rf; fi
 
 run cd com.hgames.gdx.html.dm
