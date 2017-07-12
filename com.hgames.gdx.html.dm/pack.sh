@@ -22,7 +22,7 @@ then
 fi
 
 run cd ../gradle.dm
-run time gradle compileGwt || { echo "Compiling to Gwt failed ($?). Exiting."; exit 1; }
+run time gradle $GRADLE_ARGS compileGwt || { echo "Compiling to Gwt failed ($?). Exiting."; exit 1; }
 run cd -
 
 run mkdir $DEST

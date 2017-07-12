@@ -15,7 +15,8 @@
        </body>
 
        <!-- 8 is Backspace, 9 is Tab, Enter is 13, Shift, Ctrl, and Alt are 16 17 18 -->
-       <!-- 27 is Esc, 32 is space, left arrow is 37, up arrow is 38, right arrow is 39, down arrow is 40, page up is 33, page down is 34 -->
+       <!-- page up is 33, page down is 34, end is 35, home is 36 <- See GameInputProcessor for usage -->
+       <!-- 27 is Esc, 32 is space, left arrow is 37, up arrow is 38, right arrow is 39, down arrow is 40 -->
        <!-- F1 -> F12 are 112->123 -->
        <script>
               function handleMouseDown(evt) {
@@ -32,7 +33,7 @@
               }
 
               function preventUseOfDefaultKeys(event) {
-                if (event.keyCode == 8 || event.keyCode == 9 || event.keyCode == 13 || event.keyCode == 16 || event.keyCode == 17 || event.keyCode == 18 || event.keyCode == 27 || event.keyCode == 32 || (37 <= event.keyCode &&  event.keyCode <= 40) || event.keyCode == 33 || event.keyCode == 34 ||
+                if (event.keyCode == 8 || event.keyCode == 9 || event.keyCode == 13 || event.keyCode == 16 || event.keyCode == 17 || event.keyCode == 18 || event.keyCode == 27 || event.keyCode == 32 || (33 <= event.keyCode &&  event.keyCode <= 40) ||
 		    (96 <= event.keyCode && event.keyCode <= 105) || (112 <= event.keyCode && event.keyCode <= 123)) {
                   event.preventDefault();
                 }
