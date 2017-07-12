@@ -146,7 +146,7 @@ public final class PathChoosingMode {
 				assert !Arrays.contains(orangePath, userCursor, false);
 				assert !Arrays.contains(orangePath, impactPoint, false);
 			} else {
-				/* No blocker */
+				/* No blocker, yet orangePath can be shorter than completePath if throwDistance was limiting */
 				impactPoint = orangePath.length == 0 ? null : orangePath[orangePath.length - 1];
 				if (orangePath.length == completePath.length) {
 					assert orangePath[orangePath.length - 1].equals(userCursor);
@@ -157,7 +157,6 @@ public final class PathChoosingMode {
 					orangePath = java.util.Arrays.copyOfRange(orangePath, 0, orangePath.length - 1);
 				}
 				assert !Arrays.contains(orangePath, userCursor, false);
-				assert !Arrays.contains(orangePath, impactPoint, false);
 			}
 			return;
 		}

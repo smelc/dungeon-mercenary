@@ -166,7 +166,8 @@ public final class SpellImpl extends Item.SkeletonWithBoostRunics implements Spe
 		if (0 < cooldown) {
 			cooldown--;
 			if (0 < cooldown) {
-				final int extra = Math.min(cooldown, manyColorsLevel);
+				// manyColorsLevel < 0 <==> no many colors
+				final int extra = Math.min(cooldown, manyColorsLevel < 0 ? 0 : manyColorsLevel);
 				cooldown -= extra;
 				if (manyColorsContribution != null)
 					manyColorsContribution.i += extra;
