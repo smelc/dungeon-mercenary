@@ -47,9 +47,11 @@ public class KongregateAPI implements IKongregateAPI {
 	}
 
 	@Override
-	public void submitScore(int score) {
-		if (isReady())
-			nativeSubmitStat("High Score", score);
+	public boolean submitScore(int score) {
+		if (!isReady())
+			return false;
+		nativeSubmitStat("High Score", score);
+		return true;
 	}
 
 	private /* @Nullable */ String getUsername() {

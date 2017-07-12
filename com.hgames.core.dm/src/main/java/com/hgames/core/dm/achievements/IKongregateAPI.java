@@ -8,8 +8,9 @@ package com.hgames.core.dm.achievements;
 public interface IKongregateAPI {
 
 	/**
-	 * @return Whether the API could initialize itself. It should not be used if
-	 *         this method returns false.
+	 * @return Whether the API could initialize itself. {@code this} should not
+	 *         be used anymore if this method returns false as there's no hope
+	 *         it'll succeed initializing later on.
 	 */
 	public boolean initialize();
 
@@ -27,7 +28,8 @@ public interface IKongregateAPI {
 	/**
 	 * @param score
 	 *            A score reached by the player.
+	 * @return Whether the score could be submitted.
 	 */
-	public void submitScore(int score);
+	public boolean submitScore(int score);
 
 }
