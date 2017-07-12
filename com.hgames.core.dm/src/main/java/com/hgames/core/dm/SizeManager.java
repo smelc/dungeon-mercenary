@@ -204,6 +204,7 @@ public class SizeManager {
 		return Coord.get(leftMargin, botMargin);
 	}
 
+	/** The center of the whole screen */
 	public Coord getPixelsCenter() {
 		return Coord.get(screenPixelsWidth / 2, screenPixelsHeight / 2);
 	}

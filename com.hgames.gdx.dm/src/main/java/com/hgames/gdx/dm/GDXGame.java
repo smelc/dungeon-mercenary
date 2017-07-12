@@ -25,6 +25,7 @@ import com.badlogic.gdx.scenes.scene2d.Stage;
 import com.badlogic.gdx.scenes.scene2d.actions.Actions;
 import com.badlogic.gdx.scenes.scene2d.actions.AlphaAction;
 import com.badlogic.gdx.scenes.scene2d.actions.MoveToAction;
+import com.badlogic.gdx.utils.SnapshotArray;
 import com.badlogic.gdx.utils.viewport.ScreenViewport;
 import com.hgames.core.dm.CurrentlyMoving;
 import com.hgames.core.dm.Global;
@@ -813,6 +814,36 @@ public final class GDXGame extends Game<Color> {
 			return statusPanel == null ? -1 : (xOrY ? statusPanel.getX() : statusPanel.getY());
 		}
 		throw Utils.newUnmatchedISE(ui);
+	}
+
+	/**
+	 * @param ui
+	 * @param widthOrHeight
+	 * @return {@code ui}'s width or height, or 0 if not yet built.
+	 */
+	public float getSize(UIElement ui, boolean widthOrHeight) {
+		Actor a = null;
+		switch (ui) {
+		case INFO_PANEL:
+			a = infoPanel;
+			break;
+		case MAP:
+			final SnapshotArray<Actor> children = mapGroup.getChildren();
+			if (children.size == 0)
+				/* This is bad */
+				a = mapGroup;
+			else
+				/* Because the Group doesn't have its size set */
+				a = children.first();
+			break;
+		case STATUS_PANEL:
+			a = statusPanel;
+			break;
+		}
+		if (a == null)
+			return 0;
+		else
+			return widthOrHeight ? a.getWidth() : a.getHeight();
 	}
 
 	public HPanelBuilder getPanelBuilder() {

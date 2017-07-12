@@ -34,6 +34,7 @@ import com.hgames.gdx.dm.panel.HPanel;
 import com.hgames.gdx.dm.panel.HTextPanel;
 import com.hgames.gdx.dm.panel.IPanelWithBorder;
 
+import squidpony.SquidTags;
 import squidpony.panel.IColoredString;
 import squidpony.panel.IMarkup;
 import squidpony.squidgrid.gui.gdx.TextPanel;
@@ -252,6 +253,8 @@ public abstract class HTextAndChoicesPanel<T extends Color> extends IPanelWithBo
 				buttonsGroup.padLeft(inBetweenButtons);
 				buttonsGroup.padRight(inBetweenButtons);
 			} else {
+				Global.errLog(SquidTags.LAYOUT,
+						"Cannot layout instance of " + getClass().getSimpleName() + " well");
 				/* It'll look bad */
 				buttonsGroup.space(0);
 			}
@@ -288,22 +291,12 @@ public abstract class HTextAndChoicesPanel<T extends Color> extends IPanelWithBo
 		return scrollPane;
 	}
 
-	/**
-	 * @return The {@link Actor} where the text is drawn. It may be bigger than
-	 *         {@link #getScrollPane()}.
-	 */
-	public Actor getTextActor() {
-		return textActor;
-	}
-
 	@Override
 	public final float getBorderSize() {
 		return borderSize;
 	}
 
-	/**
-	 * @return The font used, if set.
-	 */
+	/** @return The font used, if set. */
 	public /* @Nullable */ BitmapFont getFont() {
 		return font;
 	}
@@ -454,7 +447,7 @@ public abstract class HTextAndChoicesPanel<T extends Color> extends IPanelWithBo
 	}
 
 	protected void drawMarginsAroundButton(Actor a, T color, /* @Nullable */Matrix4 transformMatrix) {
-		if (color == null)
+		if (color == null || buttonsHelper.buttonBorder == 0)
 			return;
 		final ShapeRenderer sr = getRenderer();
 		if (transformMatrix != null)

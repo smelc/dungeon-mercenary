@@ -41,6 +41,7 @@ import com.hgames.core.dm.item.spell.Spell;
 import com.hgames.core.dm.item.weapon.Weapon;
 import com.hgames.core.dm.level.Level;
 import com.hgames.core.dm.ui.ToggableMenu;
+import com.hgames.gdx.dm.GDXGame.UIElement;
 import com.hgames.gdx.dm.panel.AddRunicPanel;
 import com.hgames.gdx.dm.panel.AltarPanel;
 import com.hgames.gdx.dm.panel.CTPAlphaAction;
@@ -586,28 +587,30 @@ public class MenusManager implements IGameMenusManager, AchievementsRecordingHan
 	 *            Direction {@link Direction#NONE} to center.
 	 */
 	protected void layoutTextPanel(HPanel tp, boolean takeFocus, Direction layout) {
-		final ScrollPane sp = tp.getScrollPane();
+		final Actor a = tp.getActor();
+		assert a == tp.getScrollPane();
 		panel = tp;
+
+		final float borderSize = tp.getBorderSize();
+		final float xpos = getTextPanelX(layout, a.getWidth(), borderSize);
+		assert 0 <= xpos;
+		final float ypos = getTextPanelY(layout, a.getHeight(), borderSize);
+		assert 0 <= ypos;
+
 		if (Global.DEBUG)
-			Global.infoLog(SquidTags.LAYOUT, "Adding actor for: " + tp + " at " + layout);
-		game.stage.addActor(sp);
+			Global.infoLog(SquidTags.LAYOUT,
+					"Adding actor for: " + tp + " at " + layout + " (" + xpos + "," + ypos + ")");
+		game.stage.addActor(a);
 
 		if (takeFocus) {
 			Global.logIfDebug(Tags.INPUT,
 					"[" + getClass().getSimpleName() + "] Giving stage keyboard/scroll focus to " + tp,
 					false);
-			game.stage.setKeyboardFocus(sp);
-			game.stage.setScrollFocus(sp);
+			game.stage.setKeyboardFocus(a);
+			game.stage.setScrollFocus(tp.getScrollPane());
 		}
 
-		final float borderSize = tp.getBorderSize();
-		final float xpos = getTextPanelX(layout, sp.getWidth(), borderSize);
-		assert 0 <= xpos;
-		final float ypos = getTextPanelY(layout, sp.getHeight(), borderSize);
-		assert 0 <= ypos;
-
-		sp.setPosition(xpos, ypos);
-		tp.getActor().setPosition(xpos, ypos);
+		a.setPosition(xpos, ypos);
 
 		game.requestRendering();
 	}
@@ -660,22 +663,23 @@ public class MenusManager implements IGameMenusManager, AchievementsRecordingHan
 
 	private float getTextPanelX(Direction panelLayoutDir, float panelWidth, float borderSize) {
 		final SizeManager szm = game.getSizeManager();
-		final Coord center = szm.getPixelsCenter();
-		final Coord mbl = szm.getMapPixelsBottomLeftIfTakingWholeSpace();
+		final float size = game.getSize(UIElement.MAP, true);
+		final float mbl = game.getPosition(UIElement.MAP, true);
+		final float center = mbl + (size / 2);
 
 		switch (panelLayoutDir) {
 		case DOWN:
 		case NONE:
 		case UP:
-			return Math.max(0, center.x - (panelWidth / 2));
+			return Math.max(0, center - (panelWidth / 2));
 		case DOWN_LEFT:
 		case LEFT:
 		case UP_LEFT:
-			return mbl.x + borderSize + szm.cellPixelsWidth;
+			return mbl + borderSize + szm.cellPixelsWidth;
 		case DOWN_RIGHT:
 		case RIGHT:
 		case UP_RIGHT:
-			return Math.max(0, (mbl.x + (szm.mapMaximumVisibleHorizontalCells * szm.cellPixelsWidth))
+			return Math.max(0, (mbl + (szm.mapMaximumVisibleHorizontalCells * szm.cellPixelsWidth))
 					- (borderSize + szm.cellPixelsWidth + panelWidth));
 		}
 		throw Utils.newUnmatchedISE(panelLayoutDir);
@@ -683,22 +687,23 @@ public class MenusManager implements IGameMenusManager, AchievementsRecordingHan
 
 	private float getTextPanelY(Direction panelLayoutDir, float panelHeight, float borderSize) {
 		final SizeManager szm = game.getSizeManager();
-		final Coord center = szm.getPixelsCenter();
-		final Coord mbl = szm.getMapPixelsBottomLeftIfTakingWholeSpace();
+		final float size = game.getSize(UIElement.MAP, false);
+		final float mbl = game.getPosition(UIElement.MAP, false);
+		final float center = mbl + (size / 2);
 
 		switch (panelLayoutDir) {
 		case LEFT:
 		case NONE:
 		case RIGHT:
-			return Math.max(0, center.y - (panelHeight / 2));
+			return Math.max(0, center - (panelHeight / 2));
 		case DOWN_LEFT:
 		case DOWN_RIGHT:
 		case DOWN:
-			return mbl.y + borderSize + szm.cellPixelsHeight;
+			return mbl + borderSize + szm.cellPixelsHeight;
 		case UP_LEFT:
 		case UP:
 		case UP_RIGHT:
-			return (mbl.y + (szm.mapMaximumVisibleVerticalCells * szm.cellPixelsHeight))
+			return (mbl + (szm.mapMaximumVisibleVerticalCells * szm.cellPixelsHeight))
 					- (borderSize + szm.cellPixelsHeight + panelHeight);
 		}
 		throw Utils.newUnmatchedISE(panelLayoutDir);

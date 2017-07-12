@@ -84,6 +84,13 @@ public abstract class TextActor<T extends Color> extends Actor {
 	protected abstract T getBackgroundColor();
 
 	protected abstract float getTextHeight();
+	// Nope:
+	// if (font == null)
+	// return 0f;
+	// final List<String> text = getTypesetText();
+	// if (text == null)
+	// return 0f;
+	// return text.size() * font.getLineHeight();
 
 	protected abstract float getScrollY();
 

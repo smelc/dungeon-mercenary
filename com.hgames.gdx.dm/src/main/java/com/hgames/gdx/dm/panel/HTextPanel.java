@@ -149,7 +149,7 @@ public class HTextPanel<T extends Color> extends IPanelWithBorder.Skeleton<T> {
 	 */
 	public void init(float width, float maxHeight, boolean stretchVertically,
 			Collection<? extends IColoredString<T>> textToPut) {
-		this.text = new ArrayList<>(textToPut);
+		this.text = new ArrayList<IColoredString<T>>(textToPut);
 
 		scrollPane.setWidth(width);
 		final float taWidth = Math.max(0,
