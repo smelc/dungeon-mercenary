@@ -5,6 +5,8 @@ import com.hgames.core.dm.Tags;
 import com.hgames.core.dm.achievements.IKongregateAPI;
 
 /**
+ * A KISS implementation of {@link IKongregateAPI}.
+ * 
  * @author smelC
  */
 public class KongregateAPI implements IKongregateAPI {
@@ -53,7 +55,7 @@ public class KongregateAPI implements IKongregateAPI {
 	private /* @Nullable */ String getUsername() {
 		if (!isReady())
 			return null;
-		if (username == null && !isGuest())
+		if (username == null && !nativeIsGuest())
 			username = nativeGetUsername();
 		return username;
 	}
@@ -77,7 +79,7 @@ public class KongregateAPI implements IKongregateAPI {
 		$wnd.kongregate.stats.submit(stat, score);
 	}-*/;
 
-	private static native boolean isGuest() /*-{
+	private static native boolean nativeIsGuest() /*-{
 		return kongregate.services.isGuest();
 	}-*/;
 

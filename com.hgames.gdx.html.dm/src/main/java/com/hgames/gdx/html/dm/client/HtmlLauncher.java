@@ -218,12 +218,16 @@ public class HtmlLauncher extends GwtApplication {
 
 		@Override
 		protected IKongregateAPI getKongregateAPI() {
-			final String hostname = com.google.gwt.user.client.Window.Location.getHostName();
-			if (hostname == null || !hostname.contains("kongregate"))
+			final String href = com.google.gwt.user.client.Window.Location.getHref();
+			Global.infoLog(Tags.KONGREGATE, "href is " + href);
+			if (href == null)
 				return null;
-			final IKongregateAPI result = new KongregateAPI();
-			final boolean fine = result.initialize();
-			return fine ? result : null;
+			if (href.contains("konggames") || href.contains("kongregate")) {
+				final IKongregateAPI result = new KongregateAPI();
+				final boolean fine = result.initialize();
+				return fine ? result : null;
+			} else
+				return null;
 		}
 
 		private static ILogger buildLogger() {
@@ -231,7 +235,8 @@ public class HtmlLauncher extends GwtApplication {
 				@Override
 				public void log(String tag, String message, boolean err) {
 					// Set DEBUG to 'true' in GdxDefiniton.gwt.xml for info
-					// debug (in com.hgames.gdx.html.dm/src/main/java/com/hgames/gdx/html/dm/GdxDefinition.gwt.xml)
+					// debug (in
+					// com.hgames.gdx.html.dm/src/main/java/com/hgames/gdx/html/dm/GdxDefinition.gwt.xml)
 					if (err || Global.DEBUG)
 						nativeLog(tag, message);
 				}
