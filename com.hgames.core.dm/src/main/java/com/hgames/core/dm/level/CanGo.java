@@ -205,9 +205,15 @@ class CanGo {
 		}
 
 		final List<Coord> barrels = pullOrPush ? LevelUtils.pullOrPush(level, e, dir) : null;
-		if (pullOrPush && barrels == null)
+		if (pullOrPush && barrels == null) {
+			/*
+			 * Because there'll be no move after all. At the time of writing
+			 * this, this has for sole effect to disable dash when trying a
+			 * barrel pull/push when there's no barrel.
+			 */
+			dest = e.toCoord();
 			return new CannotMoveBarrelMoveResolution(pullOrPush);
-		else
+		} else
 			return new CanGoMoveResolution(picked, dest, dash, barrels);
 	}
 
