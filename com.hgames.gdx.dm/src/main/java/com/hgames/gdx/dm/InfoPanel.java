@@ -80,20 +80,26 @@ public class InfoPanel<T extends Color> extends LinesPanel<T> {
 		addListener(new InputListener() {
 			@Override
 			public boolean touchDown(InputEvent event, float x, float y, int pointer, int button) {
+				touch(true, event, x, y, pointer, button);
 				/* We wanna receive touchUp */
-				return mil.touchDown(event, x, y, pointer, button);
+				return true;
 			}
 
 			@Override
-			public void touchUp(InputEvent event, float gdxx, float gdxy, int pointer, int button) {
-				if (game.getMenusManager().closeAnyMenu())
+			public void touchUp(InputEvent event, float x, float y, int pointer, int button) {
+				touch(false, event, x, y, pointer, button);
+			}
+
+			private void touch(boolean downOrUp, InputEvent event, float gdxx, float gdxy, int pointer,
+					int button) {
+				if (!downOrUp && game.getMenusManager().closeAnyMenu())
 					/* Like unrecognized stuff in GameInputProcessor */
 					return;
 				final float screenXPos = game.getPosition(UIElement.INFO_PANEL, true);
 				final float screenYPos = game.getPosition(UIElement.INFO_PANEL, false);
 				if (screenXPos < 0 || screenYPos < 0)
 					return;
-				mil.touchUpFromTheOutside(screenXPos, screenYPos, event, gdxx, gdxy, pointer, button);
+				mil.touchFromTheOutside(downOrUp, screenXPos, screenYPos, event, gdxx, gdxy, pointer, button);
 			}
 		});
 	}

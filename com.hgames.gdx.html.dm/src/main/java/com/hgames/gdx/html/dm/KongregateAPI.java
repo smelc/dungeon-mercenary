@@ -5,7 +5,7 @@ import com.hgames.core.dm.Tags;
 import com.hgames.core.dm.achievements.IKongregateAPI;
 
 /**
- * A KISS implementation of {@link IKongregateAPI}.
+ * An unsurprising implementation of {@link IKongregateAPI}.
  * 
  * @author smelC
  */

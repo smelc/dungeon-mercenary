@@ -29,8 +29,8 @@ import com.hgames.core.dm.Utils;
 import com.hgames.core.dm.animations.statuspanel.HealthPotionAnimation;
 import com.hgames.core.dm.animations.statuspanel.LifeOrStoneHeartPotionAnimation;
 import com.hgames.core.dm.animations.statuspanel.StatusPanelAnimation;
-import com.hgames.core.dm.animations.statuspanel.VampirismAnimation;
 import com.hgames.core.dm.animations.statuspanel.StatusPanelAnimation.StatusPanelAnimationKind;
+import com.hgames.core.dm.animations.statuspanel.VampirismAnimation;
 import com.hgames.core.dm.color.BarrelColorProvider;
 import com.hgames.core.dm.color.HColorCenter;
 import com.hgames.core.dm.effect.EffectKind;
@@ -262,25 +262,31 @@ public class StatusPanel extends Actor implements IStatusPanel {
 		currentIP = new InputListener() {
 			@Override
 			public boolean touchDown(InputEvent event, float x, float y, int pointer, int button) {
+				touch(true, event, x, y, pointer, button);
 				/* We wanna receive touchUp */
-				return mil.touchDown(event, x, y, pointer, button);
+				return true;
 			}
 
 			@Override
 			public void touchUp(InputEvent event, float gdxx, float gdxy, int pointer, int button) {
+				touch(false, event, gdxx, gdxy, pointer, button);
+			}
+
+			private void touch(boolean downOrUp, InputEvent event, float gdxx, float gdxy, int pointer,
+					int button) {
 				/*
 				 * We wanna forward to the map input listener, exactly as if it
 				 * was larger and the player clicked in its low area. Except for
 				 * the ON/OFF button.
 				 */
-				if (game.getMenusManager().closeAnyMenu())
+				if (!downOrUp && game.getMenusManager().closeAnyMenu())
 					/* Like unrecognized stuff in GameInputProcessor */
 					return;
 				final float screenXPos = game.getPosition(UIElement.STATUS_PANEL, true);
 				final float screenYPos = game.getPosition(UIElement.STATUS_PANEL, false);
 				if (screenXPos < 0 || screenYPos < 0)
 					return;
-				mil.touchUpFromTheOutside(screenXPos, screenYPos, event, gdxx, gdxy, pointer, button);
+				mil.touchFromTheOutside(downOrUp, screenXPos, screenYPos, event, gdxx, gdxy, pointer, button);
 			}
 
 			@Override

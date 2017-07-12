@@ -252,16 +252,16 @@ public class MapInputListener extends InputListener {
 	}
 
 	/**
-	 * Simulates a touch down, whereas the event comes from another UI element
-	 * than the map
+	 * Simulates a touch down/up, whereas the event comes from another UI
+	 * element than the map
 	 * 
 	 * @param screenXPos
 	 *            The position of the caller, screen-wise.
 	 * @param screenYPos
 	 *            The position of the caller, screen-wise.
 	 */
-	public void touchUpFromTheOutside(float screenXPos, float screenYPos, InputEvent event, float fx,
-			float fy, int pointer, int button) {
+	public void touchFromTheOutside(boolean downOrUp, float screenXPos, float screenYPos, InputEvent event,
+			float fx, float fy, int pointer, int button) {
 		final float mx = game.getPosition(GDXGame.UIElement.MAP, true);
 		if (mx < 0)
 			return;
@@ -270,7 +270,10 @@ public class MapInputListener extends InputListener {
 			return;
 		final float simulatedx = (screenXPos - mx) + fx;
 		final float simulatedy = (screenYPos - my) + fy;
-		touchUp(event, simulatedx, simulatedy, pointer, button);
+		if (downOrUp)
+			touchDown(event, simulatedx, simulatedy, pointer, button);
+		else
+			touchUp(event, simulatedx, simulatedy, pointer, button);
 	}
 
 	private void touchUpOnPlayer(IAnimate player) {
