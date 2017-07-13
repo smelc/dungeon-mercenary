@@ -10,17 +10,24 @@ import com.badlogic.gdx.scenes.scene2d.utils.SpriteDrawable;
 import com.hgames.core.dm.Global;
 import com.hgames.core.dm.Tags;
 import com.hgames.core.dm.TextureNameProvider;
-import com.hgames.core.dm.Utils;
 import com.hgames.core.dm.TextureNameProvider.ScrollBarKind;
+import com.hgames.core.dm.Utils;
+import com.hgames.gdx.Disposables;
+import com.hgames.gdx.GDXUtils;
 
 import squidpony.SquidTags;
 
 /**
  * @author smelC
  */
-public class HAssetManager extends AssetManager {
+public final class HAssetManager extends AssetManager {
 
 	protected final TextureNameProvider tnp = new TextureNameProvider();
+
+	// Not converting {v,h}scroll{knob,}.png yet, coz they
+	// may hold real texture in the future (not only a single color
+	// rectangle).
+	private /* @Nullable */ Texture panelbg;
 
 	public HAssetManager() {
 		super();
@@ -45,10 +52,22 @@ public class HAssetManager extends AssetManager {
 	}
 
 	public Texture getTexture(TextureKind tk) {
-		final String name = textureKindToAssetName(tk);
-		super.load(name, Texture.class);
-		super.finishLoading();
-		return super.get(name, Texture.class);
+		// switch should be consistent with textureKindToAssetName
+		switch (tk) {
+		case PANELBG:
+			if (panelbg == null)
+				panelbg = GDXUtils.createTexture(GDXUtils.newGreyColor(40));
+			return panelbg;
+		case HSCROLL:
+		case HSCROLLKNOB:
+		case VSCROLL:
+		case VSCROLLKNOB:
+			final String name = textureKindToAssetName(tk);
+			super.load(name, Texture.class);
+			super.finishLoading();
+			return super.get(name, Texture.class);
+		}
+		throw Utils.newUnmatchedISE(tk);
 	}
 
 	public Drawable getDrawable(TextureKind tk) {
@@ -83,18 +102,26 @@ public class HAssetManager extends AssetManager {
 		return result;
 	}
 
-	protected String textureKindToAssetName(TextureKind tk) {
+	@Override
+	public synchronized void dispose() {
+		super.dispose();
+		Disposables.safeDispose(panelbg);
+	}
+
+	private String textureKindToAssetName(TextureKind tk) {
+		// switch should be consistent with getTexture
 		switch (tk) {
 		case HSCROLL:
 			return tnp.getScroll(ScrollBarKind.HORIZONTAL);
 		case HSCROLLKNOB:
 			return tnp.getScrollKnob(ScrollBarKind.HORIZONTAL);
-		case PANELBG:
-			return tnp.getPanelBG();
 		case VSCROLL:
 			return tnp.getScroll(ScrollBarKind.VERTICAL);
 		case VSCROLLKNOB:
 			return tnp.getScrollKnob(ScrollBarKind.VERTICAL);
+		case PANELBG:
+			throw new IllegalStateException(
+					"Texture " + tk + " is generated dynamically, you shouldn't query its filename");
 		}
 		throw Utils.newUnmatchedISE(tk);
 	}

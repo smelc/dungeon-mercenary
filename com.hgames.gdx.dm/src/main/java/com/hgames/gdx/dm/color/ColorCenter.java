@@ -8,6 +8,7 @@ import com.hgames.core.dm.Utils;
 import com.hgames.core.dm.color.HColorCenter;
 import com.hgames.core.dm.game.IGame.ColorFilterKind;
 import com.hgames.core.dm.grid.ILevelColors;
+import com.hgames.gdx.GDXUtils;
 import com.hgames.lib.color.Colors;
 import com.hgames.lib.color.IColor;
 
@@ -35,12 +36,8 @@ public final class ColorCenter extends HColorCenter.Skeleton<Color> {
 
 	@Override
 	protected Color create(int red, int green, int blue, int opacity) {
-		final float r = red / 255f;
-		final float g = green / 255f;
-		final float b = blue / 255f;
-		final float a = opacity / 255f;
-
-		return filter == null ? new Color(r, g, b, a) : filter.alter(r, g, b, a);
+		return filter == null ? GDXUtils.newColor(red, green, blue, opacity)
+				: filter.alter(red, green, blue, opacity);
 	}
 
 	@Override

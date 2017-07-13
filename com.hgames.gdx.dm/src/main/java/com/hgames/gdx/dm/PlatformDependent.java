@@ -1,7 +1,9 @@
 package com.hgames.gdx.dm;
 
 import com.badlogic.gdx.Gdx;
+import com.badlogic.gdx.assets.AssetManager;
 import com.badlogic.gdx.files.FileHandle;
+import com.badlogic.gdx.utils.Disposable;
 import com.badlogic.gdx.utils.GdxRuntimeException;
 import com.hgames.core.dm.Global;
 import com.hgames.core.dm.Global.ILogger;
@@ -38,6 +40,8 @@ public abstract class PlatformDependent implements IPlatformDependent {
 
 	protected /* @Nullable */ HProperties achievements;
 
+	private /* @Nullable */ Disposable assetManager;
+
 	protected final String gameAcronym;
 
 	/**
@@ -56,7 +60,8 @@ public abstract class PlatformDependent implements IPlatformDependent {
 		this.gamejoltAPI = gamejoltAPI;
 	}
 
-	void init() {
+	void init(AssetManager am) {
+		this.assetManager = am;
 		/* Not done in constructor, because we need Gdx.app to be initialized */
 		this.achievementsCenter = buildAchievementsCenter();
 	}
@@ -89,7 +94,19 @@ public abstract class PlatformDependent implements IPlatformDependent {
 			Global.log(Tags.NET, "Sent a close session request to GameJolt", false);
 		}
 
-		Gdx.app.exit();
+		if (assetManager != null)
+			assetManager.dispose();
+
+		final Platform platform = getPlatform();
+		switch (platform) {
+		case ANDROID:
+		case DESKTOP:
+		case HTML:
+			Gdx.app.exit();
+			break;
+		// When iOS is added, don't call app.exit (see Gdx.app.exit()
+		// about that)
+		}
 	}
 
 	@Override

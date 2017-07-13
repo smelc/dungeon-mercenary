@@ -122,7 +122,7 @@ public class StatusPanel extends Actor implements IStatusPanel {
 		setSize(cellsWidth * szm.cellPixelsWidth, cellsHeight * szm.cellPixelsHeight);
 
 		this.font = game.getPanelBuilder().serifFontForCellSize(szm.cellPixelsWidth);
-		this.texture = GDXUtils.createTexture();
+		this.texture = GDXUtils.createTexture(null);
 	}
 
 	@Override

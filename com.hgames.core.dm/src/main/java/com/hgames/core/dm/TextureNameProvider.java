@@ -27,10 +27,6 @@ public class TextureNameProvider {
 		throw Utils.newUnmatchedISE(k);
 	}
 
-	public String getPanelBG() {
-		return "panelbg.png";
-	}
-
 	public static enum ScrollBarKind {
 		HORIZONTAL, VERTICAL
 	}

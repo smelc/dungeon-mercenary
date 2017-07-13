@@ -78,7 +78,7 @@ public final class GdxApplicationAdapter extends ApplicationAdapter {
 			ipd.gamejoltAPI.openSession(new OpenSessionRequest());
 		}
 
-		ipd.init();
+		ipd.init(assetManager);
 
 		Global.infoLog(Tags.LIFE_CYCLE, "Receiving a CREATE event");
 		/*

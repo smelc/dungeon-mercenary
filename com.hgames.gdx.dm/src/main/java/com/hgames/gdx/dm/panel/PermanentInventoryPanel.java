@@ -151,7 +151,7 @@ public class PermanentInventoryPanel extends Actor implements IPermanentInventor
 
 		this.element = element;
 		this.equippedColor = null;
-		this.texture = GDXUtils.createTexture();
+		this.texture = GDXUtils.createTexture(null);
 
 		this.showTitle = 1 < this.cellsHeight;
 		this.columns = new ArrayList<List<ToDraw>>(cellsWidth);
