@@ -1,6 +1,9 @@
 #!/bin/bash
 
-source common.sh
+function run () {
+    echo "$@"
+    "$@"
+}
 
 # Augment $1 with $2, hereby generating $3
 
