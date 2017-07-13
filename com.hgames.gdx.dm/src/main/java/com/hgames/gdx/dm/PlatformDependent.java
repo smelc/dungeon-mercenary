@@ -104,8 +104,9 @@ public abstract class PlatformDependent implements IPlatformDependent {
 		case HTML:
 			Gdx.app.exit();
 			break;
-		// When iOS is added, don't call app.exit (see Gdx.app.exit()
-		// about that)
+		case DESKTOP_IOS:
+			// When iOS is added, don't call app.exit (see Gdx.app.exit()
+			// about that)
 		}
 	}
 
@@ -194,6 +195,7 @@ public abstract class PlatformDependent implements IPlatformDependent {
 			return false;
 		case ANDROID:
 		case DESKTOP:
+		case DESKTOP_IOS:
 			break;
 		}
 
@@ -279,6 +281,7 @@ public abstract class PlatformDependent implements IPlatformDependent {
 					return new KongregateAchievementsAndHighScoresCenter(kapi);
 				}
 			case DESKTOP:
+			case DESKTOP_IOS:
 				/* Use the local files */
 				Global.log(Tags.ACHIEVEMENTS,
 						"I'm running on non-GameJolt desktop, hence reading/writing achievements from/on disk",

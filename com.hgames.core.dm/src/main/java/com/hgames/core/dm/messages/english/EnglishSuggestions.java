@@ -94,6 +94,7 @@ public class EnglishSuggestions implements ISuggestions {
 			result.append(" button on the screen's left, and then do a move to the " + enDir + ".", null);
 			break;
 		case DESKTOP:
+		case DESKTOP_IOS:
 		case HTML:
 			result.append("press ", null);
 			result.append("shift", t);

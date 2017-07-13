@@ -1,10 +1,12 @@
 package com.hgames.core.dm;
 
 /**
+ * Supported platforms.
+ * 
  * @author smelC
  */
 public enum Platform {
-	DESKTOP, HTML, ANDROID,;
+	ANDROID, DESKTOP, DESKTOP_IOS, HTML;
 
 	public boolean isKeyboardAvailable() {
 		switch (this) {
@@ -12,6 +14,7 @@ public enum Platform {
 			return false;
 		case DESKTOP:
 		case HTML:
+		case DESKTOP_IOS:
 			return true;
 		}
 		throw Utils.newUnmatchedISE(this);
