@@ -57,6 +57,15 @@ public interface IDescriptions {
 	public List<IColoredString<IColor>> describe(IAnimate ae, Item i);
 
 	/**
+	 * @param animate
+	 * @param observer
+	 *            The animate observing {@code animate} (a player)
+	 * @return The description of {@code animate}, which is guaranteed not to be
+	 *         a player.
+	 */
+	public List<IColoredString<IColor>> describe(IAnimate animate, IAnimate observer);
+
+	/**
 	 * @author smelC
 	 */
 	public static abstract class Skeleton implements IDescriptions {

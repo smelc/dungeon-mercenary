@@ -18,6 +18,7 @@ import com.hgames.core.dm.messages.IDescriptions;
 import com.hgames.core.dm.messages.IMessages;
 import com.hgames.gdx.dm.GDXGame;
 import com.hgames.lib.color.IColor;
+import com.hgames.rhogue.game.IPlayerService;
 
 import squidpony.panel.IColoredString;
 import squidpony.squidmath.Coord;
@@ -53,8 +54,13 @@ public final class DescriptionSolver implements PathChoosingSolver {
 		} else if (affected instanceof Altar) {
 			final Altar altar = (Altar) affected;
 			text = hcc.translate(descs.describe(altar.ak));
+		} else if (affected instanceof IAnimate && !((IAnimate) affected).isPlayer()) {
+			final IAnimate animate = (IAnimate) affected;
+			final IPlayerService<IAnimate> ps = game.getPlayerService();
+			text = hcc.translate(descs.describe(animate,
+					ps.isPlayerTurn() ? ps.getPlayerWhoseTurnItIs() : game.getPlayers(true).get(0)));
 		} else {
-			Global.infoLog(Tags.GAME, "Unhandled type in " + DescriptionSolver.class.getSimpleName()
+			Global.infoLog(Tags.GAME, "Unhandled stuff in " + DescriptionSolver.class.getSimpleName()
 					+ "::createExplorePanel:" + affected.getClass().getSimpleName());
 			text = null;
 		}

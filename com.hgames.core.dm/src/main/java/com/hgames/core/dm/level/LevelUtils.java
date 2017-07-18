@@ -592,10 +592,8 @@ public class LevelUtils {
 		throw Utils.newUnmatchedISE(sge.getMapCellKind());
 	}
 
-	private static boolean descriptible(@SuppressWarnings("unused") IAnimate walker) {
-		// At some point:
-		// return walker != null && !walker.isPlayer();
-		return false;
+	private static boolean descriptible(IAnimate walker) {
+		return walker != null && !walker.isPlayer();
 	}
 
 	private static void cachesAreCorrect0(IAnimate walker, Set<IAnimate> monsters,

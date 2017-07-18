@@ -61,6 +61,8 @@ public class ContactAttackSolver<T> extends BinaryAttackSolverSkeleton<T> {
 	 */
 	protected final boolean root;
 
+	private static final float[] HIT_BUF = new float[4];
+
 	/**
 	 * A fresh solver.
 	 * 
@@ -204,21 +206,11 @@ public class ContactAttackSolver<T> extends BinaryAttackSolverSkeleton<T> {
 		if (autoHits)
 			hits = true;
 		else {
-			final float accuracy = getAccuracy(attacker, dealer, first) + getEvasionMalus(attacked);
-			final float fstParrydMod = getHitModifier(getParryBonus(attacked, true));
-			final float sndParrydMod = getHitModifier(getParryBonus(attacked, false));
-			final float shielddMod = getHitModifier(getShieldDefense(attacked));
-			final float armordMod = ARMOR_DECREASES_HIT_PROBABILITY
-					? getHitModifier(getArmorDefense(attacked)) : 0;
-			final float oneParryHitP = accuracy * (Math.max(0, 1 + fstParrydMod));
-			final float twoParryHitP = accuracy * (Math.max(0, 1 + (fstParrydMod + sndParrydMod)));
-			final float twoParryNShieldHitP = accuracy
-					* (Math.max(0, 1 + (fstParrydMod + sndParrydMod + shielddMod)));
-			final float finalHitProbability = accuracy
-					* (Math.max(0, 1 + (fstParrydMod + sndParrydMod + shielddMod + armordMod)));
-			assert finalHitProbability <= twoParryNShieldHitP;
-			assert twoParryNShieldHitP <= twoParryHitP;
-			assert twoParryHitP <= oneParryHitP;
+			final float finalHitProbability = getHitProbability(attacker, dealer, first, attacked);
+			final float accuracy = HIT_BUF[0];
+			final float oneParryHitP = HIT_BUF[1];
+			final float twoParryHitP = HIT_BUF[2];
+			final float twoParryNShieldHitP = HIT_BUF[3];
 			final IMessages messages = game.getMessages();
 			if (Global.DEBUG) {
 				if (attacked.isPlayer())
@@ -257,6 +249,30 @@ public class ContactAttackSolver<T> extends BinaryAttackSolverSkeleton<T> {
 			}
 		}
 		return hits;
+	}
+
+	public static float getHitProbability(IAnimate attacker, Weapon dealer, boolean first,
+			IAnimate attacked) {
+		final float accuracy = getAccuracy(attacker, dealer, first, attacked) + getEvasionMalus(attacked);
+		HIT_BUF[0] = accuracy;
+		final float fstParrydMod = getHitModifier(getParryBonus(attacked, true));
+		final float sndParrydMod = getHitModifier(getParryBonus(attacked, false));
+		final float shielddMod = getHitModifier(getShieldDefense(attacked));
+		final float armordMod = ARMOR_DECREASES_HIT_PROBABILITY ? getHitModifier(getArmorDefense(attacked))
+				: 0;
+		final float oneParryHitP = accuracy * (Math.max(0, 1 + fstParrydMod));
+		HIT_BUF[1] = oneParryHitP;
+		final float twoParryHitP = accuracy * (Math.max(0, 1 + (fstParrydMod + sndParrydMod)));
+		HIT_BUF[2] = twoParryHitP;
+		final float twoParryNShieldHitP = accuracy
+				* (Math.max(0, 1 + (fstParrydMod + sndParrydMod + shielddMod)));
+		HIT_BUF[3] = twoParryNShieldHitP;
+		final float finalHitProbability = accuracy
+				* (Math.max(0, 1 + (fstParrydMod + sndParrydMod + shielddMod + armordMod)));
+		assert finalHitProbability <= twoParryNShieldHitP;
+		assert twoParryNShieldHitP <= twoParryHitP;
+		assert twoParryHitP <= oneParryHitP;
+		return finalHitProbability;
 	}
 
 	/**
@@ -438,7 +454,8 @@ public class ContactAttackSolver<T> extends BinaryAttackSolverSkeleton<T> {
 	 * @param first
 	 *            See {@link #hits(RNG, boolean)}.
 	 */
-	protected float getAccuracy(IAnimate hitter, /* @Nullable */Weapon weapon, boolean first) {
+	protected static float getAccuracy(IAnimate hitter, /* @Nullable */Weapon weapon, boolean first,
+			IAnimate attacked) {
 		final int base = hitter.getRace().getAccuracy();
 
 		final int enchant;
@@ -538,7 +555,7 @@ public class ContactAttackSolver<T> extends BinaryAttackSolverSkeleton<T> {
 		}
 	}
 
-	protected int getShieldDefense(IAnimate e) {
+	protected static int getShieldDefense(IAnimate e) {
 		final Inventory inventory = e.getInventory();
 		if (inventory == null)
 			return 0;
@@ -561,7 +578,7 @@ public class ContactAttackSolver<T> extends BinaryAttackSolverSkeleton<T> {
 		}
 	}
 
-	protected int getArmorDefense(IAnimate e) {
+	protected static int getArmorDefense(IAnimate e) {
 		final Inventory inventory = e.getInventory();
 		final Armor armor = inventory == null ? null : inventory.getWornArmor();
 		if (armor == null)
@@ -571,7 +588,7 @@ public class ContactAttackSolver<T> extends BinaryAttackSolverSkeleton<T> {
 		}
 	}
 
-	protected int getParryBonus(IAnimate e, boolean first) {
+	protected static int getParryBonus(IAnimate e, boolean first) {
 		final Inventory inventory = e.getInventory();
 		if (inventory == null)
 			return 0;
@@ -591,7 +608,7 @@ public class ContactAttackSolver<T> extends BinaryAttackSolverSkeleton<T> {
 		}
 	}
 
-	private int getEvasionMalus(IAnimate hit) {
+	private static int getEvasionMalus(IAnimate hit) {
 		final Inventory inventory = hit.getInventory();
 		if (inventory == null)
 			return 0;
@@ -599,7 +616,7 @@ public class ContactAttackSolver<T> extends BinaryAttackSolverSkeleton<T> {
 		return armor == null ? 0 : armor.getArmorKind().getEvasionMalus();
 	}
 
-	private int getSlayingHitBonus(/* @Nullable */Weapon w, IAnimate hit) {
+	private static int getSlayingHitBonus(/* @Nullable */Weapon w, IAnimate hit) {
 		if (w == null)
 			return 0;
 		final RunicKind weakness = hit.getRace().getWeakness();
@@ -736,7 +753,8 @@ public class ContactAttackSolver<T> extends BinaryAttackSolverSkeleton<T> {
 				addInfo(msgs.feelHealthierAsFooDefenseBlocksABlow(suckingAE, item, suckedAE), vcolor);
 			final Level<?> level = suckingAE.getLevel();
 			if (level != null) {
-				final IAnimation anim = IAnimation.Sequence.create(IAnimation.Tint.create(level, suckedAE.toCoord(), vcolor, false),
+				final IAnimation anim = IAnimation.Sequence.create(
+						IAnimation.Tint.create(level, suckedAE.toCoord(), vcolor, false),
 						IAnimation.Tint.create(level, suckingAE.toCoord(), vcolor, false));
 				addAnimation(anim);
 			}

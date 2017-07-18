@@ -224,6 +224,39 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 	}
 
 	@Override
+	public List<IColoredString<IColor>> describe(IAnimate animate, IAnimate observer) {
+		final ColoredStringList<IColor> result = ColoredStringList.create();
+		// XXX 'getFirstHand()' is not very general
+		final Weapon weapon = animate.getInventory().getFirstHand();
+		// XXX true is not very general
+		final int hp = Math.round(ContactAttackSolver.getHitProbability(animate, weapon, true, observer));
+		result.addText("This ");
+		result.addText(messages.presentMonsterKind(animate.getMonsterKind()));
+		result.addText(" has ");
+		result.addColoredText(String.valueOf(hp) + "%", NEGATIVE);
+		result.addText(" chance to hit you.");
+		final int dmin = weapon.getMinDamage(0);
+		final int dmax = weapon.getMaxDamage(0);
+		result.addText(" It deals ");
+		final IColoredString<IColor> sub = IColoredString.Impl.create();
+		describeDamage(sub, dmin, dmax);
+		result.addText(sub);
+		result.addText(".");
+		final int health = observer.getHealth();
+		int minTurns = health / dmax;
+		if ((minTurns * dmax) < health)
+			minTurns++;
+		result.addText(" It can kill you in ");
+		result.addColoredText(String.valueOf(minTurns),
+				minTurns <= 3 ? (minTurns <= 6 ? DAMAGE : POSITIVE) : NEGATIVE);
+		result.addText(" turn");
+		if (1 != minTurns)
+			result.addText("s");
+		result.addText(".");
+		return result;
+	}
+
+	@Override
 	protected List<IColoredString<IColor>> describeArmor(IAnimate ae, Armor a) {
 		final List<IColoredString<IColor>> result = new ArrayList<IColoredString<IColor>>(4);
 		final ArmorKind ak = a.getArmorKind();
