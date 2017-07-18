@@ -1,5 +1,4 @@
 apply plugin: "java"
-apply plugin: "jetty"
 
 gwt {
     gwtVersion='2.8.0' // Should match the gwt version used for building the gwt backend
@@ -17,15 +16,7 @@ gwt {
     }
 }
 
-task draftRun(type: JettyRunWar) {
-    dependsOn draftWar
-    dependsOn.remove('war')
-    webApp=draftWar.archivePath
-    daemon=true
-}
-
 task superDev(type: de.richsource.gradle.plugins.gwt.GwtSuperDev) {
-    dependsOn draftRun
     doFirst {
     	gwt.modules = gwt.devModules
     }
@@ -62,7 +53,6 @@ task addSource << {
 	sourceSets.main.compileClasspath += files(project(':com.hgames.rhogue').sourceSets.main.allJava.srcDirs)
 	sourceSets.main.compileClasspath += files(project(':com.hgames.lib').sourceSets.main.allJava.srcDirs)
 	sourceSets.main.compileClasspath += files(project(':SquidLib').sourceSets.main.allJava.srcDirs)
-	sourceSets.main.compileClasspath += files(project(':RegExodus').sourceSets.main.allJava.srcDirs)
 }
 
 tasks.compileGwt.dependsOn(addSource)
