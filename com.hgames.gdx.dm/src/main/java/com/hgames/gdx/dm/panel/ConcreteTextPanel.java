@@ -167,7 +167,7 @@ public class ConcreteTextPanel extends HTextPanel<Color> implements HPanel {
 	}
 
 	private static Drawable getDrawable(HAssetManager ham, int cellWidth, int cellHeight, TextureKind tk) {
-		final Drawable drawable = ham.getDrawable(tk);
+		final Drawable drawable = ham.getDrawable(tk, cellWidth, cellHeight);
 		switch (tk) {
 		case HSCROLL:
 		case HSCROLLKNOB:
@@ -182,6 +182,8 @@ public class ConcreteTextPanel extends HTextPanel<Color> implements HPanel {
 			drawable.setMinHeight(cellHeight / 4);
 			drawable.setMinWidth(cellWidth / 2);
 			break;
+		case WARBANNER:
+			throw new IllegalStateException(tk + " should not be requested here");
 		}
 		return drawable;
 	}
