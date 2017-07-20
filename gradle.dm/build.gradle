@@ -11,7 +11,6 @@ buildscript {
     }
 }
 
-/* https://github.com/johnrengelman/shadow */
 plugins {
   id "com.github.johnrengelman.shadow" version "1.2.4"
 }

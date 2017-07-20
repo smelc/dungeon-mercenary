@@ -7,7 +7,9 @@ import com.hgames.core.dm.Utils;
 import com.hgames.core.dm.grid.Constants;
 import com.hgames.core.dm.gridelement.wall.Chest;
 import com.hgames.core.dm.group.IGroup.GroupKind;
+import com.hgames.core.dm.item.IRunic.RunicKind;
 import com.hgames.core.dm.monster.IGuardable.GuardableKind;
+import com.hgames.lib.color.IColor;
 
 /**
  * The kind of monsters/players.
@@ -562,6 +564,8 @@ public enum MKind {
 		}
 		throw Utils.newUnmatchedISE(this);
 	}
+
+	public static final IColor ANIMATED_PURELY_BY_MAGIC_COLOR = RunicKind.LIGHTNING.getColor();
 
 	/**
 	 * @return A list without doublons (not a to have allocation-less

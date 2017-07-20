@@ -330,6 +330,10 @@ public final class Attributes implements Serializable {
 		return spellBook == null ? 0 : spellBook.getNbSpells();
 	}
 
+	public boolean hasSpellBook() {
+		return spellBook != null;
+	}
+
 	public /* @Nullable */ SpellBook getSpellBook() {
 		return spellBook;
 	}

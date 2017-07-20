@@ -3,6 +3,8 @@ package com.hgames.core.dm.messages.english;
 import static com.hgames.core.dm.attack.ContactAttackSolver.SWORD_SPECIAL_DAMAGE_PER_LEVEL;
 
 import java.util.ArrayList;
+import java.util.Collection;
+import java.util.Iterator;
 import java.util.List;
 
 import com.hgames.core.dm.Global;
@@ -11,10 +13,12 @@ import com.hgames.core.dm.Utils;
 import com.hgames.core.dm.attack.ContactAttackSolver;
 import com.hgames.core.dm.attack.IAttackSolver;
 import com.hgames.core.dm.attack.LightningSolver;
+import com.hgames.core.dm.attack.SpellBook;
 import com.hgames.core.dm.attack.SwordSpecialAttackSolver;
 import com.hgames.core.dm.attack.force.ForceSolver;
 import com.hgames.core.dm.color.HColorCenter;
 import com.hgames.core.dm.effect.EffectKind;
+import com.hgames.core.dm.gridelement.Attributes;
 import com.hgames.core.dm.gridelement.IAnimate;
 import com.hgames.core.dm.gridelement.wall.Altar.AltarKind;
 import com.hgames.core.dm.gridelement.wall.Forge;
@@ -226,33 +230,91 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 	@Override
 	public List<IColoredString<IColor>> describe(IAnimate animate, IAnimate observer) {
 		final ColoredStringList<IColor> result = ColoredStringList.create();
-		// XXX 'getFirstHand()' is not very general
-		final Weapon weapon = animate.getInventory().getFirstHand();
-		// XXX true is not very general
-		final int hp = Math.round(ContactAttackSolver.getHitProbability(animate, weapon, true, observer));
-		result.addText("This ");
-		result.addText(messages.presentMonsterKind(animate.getMonsterKind()));
-		result.addText(" has ");
-		result.addColoredText(String.valueOf(hp) + "%", NEGATIVE);
-		result.addText(" chance to hit you.");
-		final int dmin = weapon.getMinDamage(0);
-		final int dmax = weapon.getMaxDamage(0);
-		result.addText(" It deals ");
-		final IColoredString<IColor> sub = IColoredString.Impl.create();
-		describeDamage(sub, dmin, dmax);
-		result.addText(sub);
-		result.addText(".");
-		final int health = observer.getHealth();
-		int minTurns = health / dmax;
-		if ((minTurns * dmax) < health)
-			minTurns++;
-		result.addText(" It can kill you in ");
-		result.addColoredText(String.valueOf(minTurns),
-				minTurns <= 3 ? (minTurns <= 6 ? DAMAGE : POSITIVE) : NEGATIVE);
-		result.addText(" turn");
-		if (1 != minTurns)
-			result.addText("s");
-		result.addText(".");
+		final Inventory inventory = animate.getInventory();
+		final /* @Nullable */ Weapon fweapon = inventory.getFirstHand();
+		final /* @Nullable */ Weapon sweapon = inventory.getSecondWieldedWeapon();
+		final MKind mk = animate.getMonsterKind();
+		if (fweapon != null || sweapon != null) {
+			final int hp1 = fweapon == null ? -1
+					: Math.round(ContactAttackSolver.getHitProbability(animate, fweapon, true, observer));
+			final int hp2 = sweapon == null ? -2
+					: Math.round(ContactAttackSolver.getHitProbability(animate, sweapon, false, observer));
+			final int hp = ((hp1 == -1 ? 0 : hp1) + (hp2 == -1 ? 0 : hp2))
+					/ ((hp1 == -1 ? 0 : 1) + (hp2 == -1 ? 0 : 1));
+			result.addText("This ");
+			result.addText(messages.presentMonsterKind(mk));
+			result.addText(" has ");
+			result.addColoredText(String.valueOf(hp) + "%", NEGATIVE);
+			result.addText(" chance to hit you.");
+			final int strength = inventory.getStrength();
+			final int fmin = fweapon == null ? 0 : fweapon.getMinDamage(strength);
+			final int fmax = fweapon == null ? 0 : fweapon.getMaxDamage(strength);
+			final int smin = sweapon == null ? 0 : sweapon.getMinDamage(strength);
+			final int smax = sweapon == null ? 0 : sweapon.getMaxDamage(strength);
+			final int dmin = fmin + smin;
+			final int dmax = fmax + smax;
+			result.addText(" It deals ");
+			final IColoredString<IColor> sub = IColoredString.Impl.create();
+			describeDamage(sub, dmin, dmax);
+			result.addText(sub);
+			result.addText(".");
+			final int health = observer.getHealth();
+			int minTurns = health / dmax;
+			if ((minTurns * dmax) < health)
+				minTurns++;
+			result.addText(" It can kill you in ");
+			result.addColoredText(String.valueOf(minTurns),
+					minTurns <= 3 ? (minTurns <= 6 ? DAMAGE : POSITIVE) : NEGATIVE);
+			result.addText(" turn");
+			if (1 != minTurns)
+				result.addText("s");
+			result.addText(".");
+		}
+		{
+			boolean some = false;
+			if (mk.isAnimatedPurelyByMagic()) {
+				result.addEmptyLine();
+				result.addText("This monster is ");
+				result.addColoredText("animated purely by magic", MKind.ANIMATED_PURELY_BY_MAGIC_COLOR);
+				result.addText(".");
+				some |= true;
+			}
+			if (0 < mk.getRegeneration()) {
+				if (!some)
+					result.addEmptyLine();
+				final int regen = mk.getRegeneration();
+				assert 0 < regen;
+				result.addText("This monster ");
+				result.addColoredText("regenerates " + String.valueOf(regen), POSITIVE);
+				result.addText(" hit point" + (regen == 1 ? "" : "s") + " per turn.");
+				some |= true;
+			}
+		}
+		final Attributes attrs = animate.getAttributes();
+		if (attrs != null && attrs.hasSpellBook()) {
+			final SpellBook spellBook = animate.getAttributes().getSpellBook();
+			assert spellBook != null; // By attrs.hasSpellBook
+			final Collection<Spell> spells = spellBook.getSpells();
+			final int nbSpells = spells.size();
+			if (0 < nbSpells) {
+				result.addText("This monster can cast ");
+				final Iterator<Spell> it = spells.iterator();
+				if (1 < nbSpells)
+					result.addText("the following spells: ");
+				int i = 0;
+				while (it.hasNext()) {
+					final Spell spell = it.next();
+					final /* @Nullable */ SpellKind spellKind = spell.getSpellKind();
+					if (spellKind == null)
+						/* A blank spell */
+						continue;
+					if (0 < i)
+						result.addText(it.hasNext() ? ", " : ", and");
+					result.addColoredText(messages.en_presentSpellKind(spellKind), spellKind.getIColor());
+				}
+				result.addText(".");
+			}
+		}
 		return result;
 	}
 
@@ -546,7 +608,8 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 			buf.addText(" (if any). Finally, all affected monsters animated purely by magic would ");
 			buf.addColoredText("immediately die", POSITIVE);
 			buf.addText(" (such monsters are: ");
-			addMKindList(buf, MKind.getAnimatedPurelyByMagic(), RunicKind.LIGHTNING.getColor(), false, true);
+			addMKindList(buf, MKind.getAnimatedPurelyByMagic(), MKind.ANIMATED_PURELY_BY_MAGIC_COLOR, false,
+					true);
 			buf.addText(").");
 			break;
 		}
