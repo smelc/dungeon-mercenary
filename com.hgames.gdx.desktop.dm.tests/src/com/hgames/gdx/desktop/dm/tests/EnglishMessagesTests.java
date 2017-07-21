@@ -75,6 +75,10 @@ public class EnglishMessagesTests {
 		System.out.println(msgs.theFooBecomesOfManyColors(sk, false, true));
 		System.out.println(msgs.theFooBecomesOfManyColors(sk, false, false));
 		System.out.println("---");
+		System.out.println(msgs.theFooUsesJump(p1, sk));
+		System.out.println(msgs.theFooUsesJump(p1, null));
+		System.out.println(msgs.theFooUsesJump(sk, p1));
+		System.out.println(msgs.theFooUsesJump(sk, null));
 	}
 
 }

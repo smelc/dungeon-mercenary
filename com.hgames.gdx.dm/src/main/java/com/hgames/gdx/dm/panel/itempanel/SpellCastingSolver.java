@@ -92,8 +92,7 @@ public final class SpellCastingSolver<U> extends ThrowableItemSolver<U, Spell> {
 
 		switch (item.getSpellKind()) {
 		case DRAGON_BREATH: {
-			final IAOE.BreathAOE aoe = new IAOE.BreathAOE(ae.toCoord(), impactPoint);
-			final Set<CoordNDouble> area = aoe.effect();
+			final Set<CoordNDouble> area = IAOE.AOEs.breath(ae.toCoord(), impactPoint);
 			final Set<Coord> result = new HashSet<Coord>(area.size());
 			final Level<?> level = ae.getLevel();
 			for (CoordNDouble cnd : area) {

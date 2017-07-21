@@ -15,6 +15,7 @@ import squidpony.squidmath.Coord;
 /**
  * @author smelC
  */
+// FIXME CH Refactor me and delete me
 public interface IAOE {
 
 	/**
@@ -25,20 +26,55 @@ public interface IAOE {
 	/**
 	 * @author smelC
 	 */
-	public static class ExplosionAOE implements IAOE {
+	public static class AOEs {
 
-		private final Coord source;
-		private final Direction direction;
-		private final int strength;
+		private static final float INIT = 1.0f;
+		private static final float MEDIUM = 0.5f;
 
-		public ExplosionAOE(Coord source, Direction direction, int strength) {
-			this.source = source;
-			this.direction = direction;
-			this.strength = strength;
+		/**
+		 * <pre>
+		 *    X
+		 * -> gX
+		 *    X
+		 * </pre>
+		 * 
+		 * <pre>
+		 *    XX
+		 *    gX
+		 *  /
+		 * </pre>
+		 */
+		public static ArrayList<CoordNDouble> around(Coord center, Direction dir) {
+			final ArrayList<CoordNDouble> result = new ArrayList<>(3);
+			result.add(new CoordNDouble(center.translate(dir.clockwise()), 1.0d));
+			result.add(new CoordNDouble(center.translate(dir), 1.0d));
+			result.add(new CoordNDouble(center.translate(dir.counterClockwise()), 1.0d));
+			return result;
 		}
 
-		@Override
-		public List<CoordNDouble> effect() {
+		public static ArrayList<CoordNDouble> beam(Coord start, Coord end) {
+			final Queue<Coord> line = Bresenham.line2D(start, end);
+			final int nbc = line.size();
+			final ArrayList<CoordNDouble> result = new ArrayList<CoordNDouble>(nbc);
+			/* To go from INIT to MEDIUM in the line */
+			final float off = MEDIUM / nbc;
+			float now = INIT;
+			for (Coord c : line) {
+				result.add(new CoordNDouble(c, now));
+				now -= off;
+			}
+			return result;
+		}
+
+		public static Set<CoordNDouble> breath(Coord start, Coord end) {
+			final Direction direction = Direction.toGoTo(start, end);
+			final Set<CoordNDouble> result = new HashSet<CoordNDouble>();
+			result.addAll(IAOE.AOEs.beam(start, end));
+			result.addAll(IAOE.AOEs.around(end, direction));
+			return result;
+		}
+
+		public static List<CoordNDouble> explosion(Coord source, Direction direction, int strength) {
 			if (strength == 0)
 				return Collections.emptyList();
 			else if (strength == 1) {
@@ -61,102 +97,17 @@ public interface IAOE {
 			}
 		}
 
-	}
-
-	/**
-	 * @author smelC
-	 */
-	public static class BeamAOE implements IAOE {
-
-		protected final Coord start;
-		protected final Coord end;
-
-		public BeamAOE(Coord start, Coord end) {
-			this.start = start;
-			this.end = end;
-		}
-
-		@Override
-		public ArrayList<CoordNDouble> effect() {
-			final Queue<Coord> line = Bresenham.line2D(start, end);
+		public static ArrayList<CoordNDouble> path(List<Coord> line) {
 			final int nbc = line.size();
 			final ArrayList<CoordNDouble> result = new ArrayList<CoordNDouble>(nbc);
-			/* To go from 1.0 to 0.5 in the line */
-			final float off = 0.5f / nbc;
-			float now = 1.0f;
-			for (Coord c : line) {
+			/* To go from INIT to MEDIUM in the line */
+			final float off = MEDIUM / nbc;
+			float now = INIT;
+			for (int i = 0; i < nbc; i++) {
+				final Coord c = line.get(i);
 				result.add(new CoordNDouble(c, now));
 				now -= off;
 			}
-			return result;
-		}
-
-	}
-
-	/**
-	 * @author smelC
-	 */
-	public static class BreathAOE implements IAOE {
-
-		protected final Coord start;
-		protected final Coord end;
-
-		protected final Direction direction;
-
-		/**
-		 * @param start
-		 *            The caster of the breath. It won't' be included in the
-		 *            breath.
-		 * @param end
-		 *            The target
-		 */
-		public BreathAOE(Coord start, Coord end) {
-			this.direction = Direction.toGoTo(start, end);
-			this.start = start.translate(direction);
-			this.end = end;
-		}
-
-		@Override
-		public Set<CoordNDouble> effect() {
-			final Set<CoordNDouble> result = new HashSet<CoordNDouble>();
-			result.addAll(new BeamAOE(start, end).effect());
-			result.addAll(new AroundAOE(end, direction).effect());
-			return result;
-		}
-
-	}
-
-	/**
-	 * <pre>
-	 *    X
-	 * -> gX
-	 *    X
-	 * </pre>
-	 * 
-	 * <pre>
-	 *    XX
-	 *    gX
-	 *  /
-	 * </pre>
-	 * 
-	 * @author smelC
-	 */
-	public static class AroundAOE implements IAOE {
-
-		public final Coord center;
-		public final Direction dir;
-
-		public AroundAOE(Coord center, Direction dir) {
-			this.center = center;
-			this.dir = dir;
-		}
-
-		@Override
-		public Collection<CoordNDouble> effect() {
-			final List<CoordNDouble> result = new ArrayList<>(3);
-			result.add(new CoordNDouble(center.translate(dir.clockwise()), 1.0d));
-			result.add(new CoordNDouble(center.translate(dir), 1.0d));
-			result.add(new CoordNDouble(center.translate(dir.counterClockwise()), 1.0d));
 			return result;
 		}
 
@@ -189,5 +140,4 @@ public interface IAOE {
 		}
 
 	}
-
 }

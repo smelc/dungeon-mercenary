@@ -667,6 +667,8 @@ public class EnglishMessages extends MessagesSkeleton {
 	@Override
 	public String presentMonsterKind(MKind mkind) {
 		switch (mkind) {
+		case CHAOS_DANCER:
+			return "chaos dancer";
 		case CHAOS_DOG:
 			return "chaos dog";
 		case CHAOS_FAIRY:
@@ -1812,6 +1814,24 @@ public class EnglishMessages extends MessagesSkeleton {
 	}
 
 	@Override
+	public String theFooUsesJump(IAnimate jumper, /* @Nullable */ IAnimate jumpedAbove) {
+		final StringBuilder result = new StringBuilder();
+		if (jumper.isPlayer())
+			result.append("You jump");
+		else
+			result.append("The " + presentMonsterKind(jumper.getMonsterKind()) + " jumps");
+		if (jumpedAbove != null) {
+			result.append(" above ");
+			if (jumpedAbove.isPlayer()) {
+				result.append(jumper.isPlayer() ? "the other player" : "you");
+			} else
+				result.append("the " + presentMonsterKind(jumpedAbove.getMonsterKind()));
+		}
+		result.append(".");
+		return result.toString();
+	}
+
+	@Override
 	public String dealtDamageWithTo(IAnimate attacker, /* @Nullable */Weapon w, IAnimate attacked,
 			boolean kill) {
 		final StringBuilder result = new StringBuilder();
@@ -1857,6 +1877,7 @@ public class EnglishMessages extends MessagesSkeleton {
 			case WHITE_GHOST:
 				Global.errLog(Tags.COMBAT, "A " + mkind + " shouldn't attack");
 				//$FALL-THROUGH$
+			case CHAOS_DANCER:
 			case GOBLIN:
 			case GOBLIN_LEADER:
 			case GOBLIN_NECROMANCER:
@@ -3932,6 +3953,7 @@ public class EnglishMessages extends MessagesSkeleton {
 
 	private static final Gender getGender(final MKind kind) {
 		switch (kind) {
+		case CHAOS_DANCER:
 		case CHAOS_DOG:
 		case GOBLIN:
 		case GOBLIN_ASSASSIN:

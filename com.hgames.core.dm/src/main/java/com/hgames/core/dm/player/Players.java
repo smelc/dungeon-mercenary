@@ -40,7 +40,7 @@ import squidpony.squidmath.RNG;
  */
 public class Players {
 
-	private static final int INITIAL_PLAYER_HEALTH = 30;
+	public static final int INITIAL_PLAYER_HEALTH = 30;
 
 	/**
 	 * @param x

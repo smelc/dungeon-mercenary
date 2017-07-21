@@ -207,6 +207,7 @@ public enum Achievement {
 		case RED_DRAGON:
 		case GOLD_DRAGON:
 			return Achievement.DRAGON_SLAYER;
+		case CHAOS_DANCER:
 		case CHAOS_FAIRY:
 		case WHITE_GHOST:
 		case CHAOS_DOG:

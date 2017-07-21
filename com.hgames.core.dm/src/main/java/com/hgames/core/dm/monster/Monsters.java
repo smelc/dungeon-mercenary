@@ -25,11 +25,12 @@ public class Monsters {
 	private static final int KOBOLD_HEALTH = 7;
 	private static final int OGRE_HEALTH = 65;
 	private static final int ORC_HEALTH = 30;
+	private static final int CHAOS_DANCER_HEALTH = (GOBLIN_HEALTH + ORC_HEALTH) / 2;
 	private static final int GOLEM_HEALTH = ORC_HEALTH * 2;
 	private static final int BABY_DRAGON_HEALTH = ORC_HEALTH;
 	private static final int DRAGON_HEALTH = 150;
-	private static final int SKELETON_HEALTH = GOBLIN_HEALTH;
-	private static final int SPIDER_HEALTH = (GOBLIN_HEALTH + ORC_HEALTH) / 2;
+	private static final int SKELETON_HEALTH = GOBLIN_HEALTH; // FIXME TOO MUCH ?
+	private static final int SPIDER_HEALTH = (GOBLIN_HEALTH + ORC_HEALTH) / 2; // FIXME TOO MUCH ?
 	private static final int RAT_HEALTH = 5;
 	private static final int RAT_LEADER_HEALTH = 7;
 	private static final int YOUNG_VAMPIRE_HEALTH = (ORC_HEALTH + OGRE_HEALTH) / 2;
@@ -93,6 +94,8 @@ public class Monsters {
 			case RED_DRAGON:
 			case GOLD_DRAGON:
 				return newDragon(team, mas, mkind.toDragonColor(), false);
+			case CHAOS_DANCER:
+				return newChaosDancer(team, mas);
 			case CHAOS_DOG:
 				return newChaosDog(team, mas);
 			case CHAOS_FAIRY:
@@ -188,6 +191,12 @@ public class Monsters {
 					/* clairvoyant */true);
 			return build(IRace.DRAGON, team, mk, baby ? BABY_DRAGON_HEALTH : DRAGON_HEALTH, mas, attrs,
 					Inventories.getDragonInventory(color, baby));
+		}
+
+		/** @return A chaos dancer at (0, 0). */
+		private IAnimate newChaosDancer(Team team, AI mas) {
+			return build(IRace.ELF, team, MKind.CHAOS_DANCER, CHAOS_DANCER_HEALTH, mas, null,
+					Inventories.CHAOS_DANCER_INVENTORY);
 		}
 
 		/** @return A chaos dog at (0, 0). */

@@ -15,6 +15,11 @@ import com.hgames.core.dm.monster.DragonColor;
 public class Inventories {
 
 	private static final IWeaponDamage GOBLIN_IWD = new IWeaponDamage.Dices(1, 4, 1);
+	/* 7 -> 10 */
+	private static final IWeaponDamage ORC_IWD = new IWeaponDamage.Dices(6, 4, 1);
+
+	public static final Inventory CHAOS_DANCER_INVENTORY = newSingleWieldedWeaponInventory(
+			Weapons.newRunicsLessMonsterNoParryWeapon(ORC_IWD, false));
 
 	/* 2 -> 5 damage. Serves as input to SPIDER_INVENTORY. */
 	public static final Inventory GOBLIN_INVENTORY = newSingleWieldedWeaponInventory(
@@ -41,9 +46,6 @@ public class Inventories {
 
 	public static final Inventory YOUNG_VAMPIRE_INVENTORY = newSingleWieldedWeaponInventory(
 			Weapons.newSingleRunicMonsterNoParryWeapon(OGRE_IWD, RunicKind.VAMPIRISM, 3, false));
-
-	/* 7 -> 10 */
-	private static final IWeaponDamage ORC_IWD = new IWeaponDamage.Dices(6, 4, 1);
 
 	/* 7 -> 10 damage. Serves as input to SPIDER_INVENTORY. */
 	public static final Inventory ORC_INVENTORY = newSingleWieldedWeaponInventory(

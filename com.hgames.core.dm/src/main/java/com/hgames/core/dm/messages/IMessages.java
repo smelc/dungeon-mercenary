@@ -465,6 +465,8 @@ public interface IMessages extends com.hgames.rhogue.messages.IMessages {
 
 	public String theFooIsAffectedByTheBeamFiredBy(IAnimate hit, BeamSpellKind bsk, IAnimate caster);
 
+	public String theFooUsesJump(IAnimate jumper, /* @Nullable */ IAnimate jumpedAbove);
+
 	public String yourTeammateLikesThisCaress();
 
 	public String youPickup(Item item);

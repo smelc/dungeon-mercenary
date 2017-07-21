@@ -371,6 +371,7 @@ public class DMLevelGenerator implements LevelGenerator {
 			return depth < 18;
 		case WHITE_GHOST:
 		case BLACK_SPIDER:
+		case CHAOS_DANCER:
 		case CHAOS_DOG:
 		case CHAOS_FAIRY:
 		case GOBLIN:

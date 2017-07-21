@@ -487,10 +487,10 @@ public class TextMapParser {
 		 * letter are consecutive)
 		 */
 		switch (mkind) {
+		case CHAOS_DANCER:
+			return 'ḑ';
 		case CHAOS_DOG:
 			return 'd';
-		case CHAOS_FAIRY:
-			return 'f';
 		case BLUE_BABY_DRAGON:
 			return 'ḑ';
 		case GREEN_BABY_DRAGON:
@@ -505,6 +505,8 @@ public class TextMapParser {
 			return 'Ḍ';
 		case GOLD_DRAGON:
 			return 'Đ';
+		case CHAOS_FAIRY:
+			return 'f';
 		case GOBLIN:
 			return 'g';
 		case GOBLIN_LEADER:

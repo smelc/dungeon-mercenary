@@ -21,7 +21,7 @@ public enum MKind {
 	 * When this enum is completed, think about completing
 	 * IAnimate::isMostlyContactFighter.
 	 */
-	CHAOS_DOG, CHAOS_FAIRY, WHITE_GHOST, GOBLIN, GOBLIN_ASSASSIN, GOBLIN_KING, GOBLIN_LEADER, GOBLIN_NECROMANCER, GOBLIN_NINJA, GOBLIN_QUEEN, GREEN_BABY_DRAGON, BLUE_BABY_DRAGON, GREEN_DRAGON, BLUE_DRAGON, RED_DRAGON, BLACK_DRAGON, GOLD_DRAGON, MUD_GOLEM, KOBOLD, KOBOLD_WIZARD, OGRE, OGRE_SHAMAN, ORC, ORC_SHAMAN, ORC_WITCH, PLAYER, RAT, RAT_LEADER, SKELETON, TROLL, MOUNTAIN_TROLL, BLACK_SPIDER, PINK_SPIDER, YOUNG_VAMPIRE, WHITE_SPIDER, URUK_HAI;
+	CHAOS_DANCER, CHAOS_DOG, CHAOS_FAIRY, WHITE_GHOST, GOBLIN, GOBLIN_ASSASSIN, GOBLIN_KING, GOBLIN_LEADER, GOBLIN_NECROMANCER, GOBLIN_NINJA, GOBLIN_QUEEN, GREEN_BABY_DRAGON, BLUE_BABY_DRAGON, GREEN_DRAGON, BLUE_DRAGON, RED_DRAGON, BLACK_DRAGON, GOLD_DRAGON, MUD_GOLEM, KOBOLD, KOBOLD_WIZARD, OGRE, OGRE_SHAMAN, ORC, ORC_SHAMAN, ORC_WITCH, PLAYER, RAT, RAT_LEADER, SKELETON, TROLL, MOUNTAIN_TROLL, BLACK_SPIDER, PINK_SPIDER, YOUNG_VAMPIRE, WHITE_SPIDER, URUK_HAI;
 
 	public static final MKind[] BABY_DRAGON_KINDS;
 
@@ -45,6 +45,8 @@ public enum MKind {
 		case RED_DRAGON:
 		case GOLD_DRAGON:
 			return 'Đ';
+		case CHAOS_DANCER:
+			return 'ù'; // FIXME CH Change me
 		case CHAOS_DOG:
 			return 'd';
 		case CHAOS_FAIRY:
@@ -117,6 +119,7 @@ public enum MKind {
 			throw Utils.newUnmatchedISE(gk);
 		case GOBLIN_NECROMANCER:
 			return gk == GuardableKind.CORPSE;
+		case CHAOS_DANCER:
 		case CHAOS_FAIRY:
 		case WHITE_GHOST:
 		case GREEN_BABY_DRAGON:
@@ -153,6 +156,7 @@ public enum MKind {
 
 	public boolean isWaterborn() {
 		switch (this) {
+		case CHAOS_DANCER:
 		case CHAOS_DOG:
 		case CHAOS_FAIRY:
 		case WHITE_GHOST:
@@ -207,6 +211,7 @@ public enum MKind {
 		case BLACK_SPIDER:
 		case BLUE_BABY_DRAGON:
 		case BLUE_DRAGON:
+		case CHAOS_DANCER:
 		case CHAOS_DOG:
 		case CHAOS_FAIRY:
 		case GOBLIN:
@@ -252,6 +257,7 @@ public enum MKind {
 		case BLACK_SPIDER:
 		case BLUE_BABY_DRAGON:
 		case BLUE_DRAGON:
+		case CHAOS_DANCER:
 		case CHAOS_DOG:
 		case GOBLIN:
 		case GOBLIN_ASSASSIN:
@@ -300,6 +306,7 @@ public enum MKind {
 		case BLACK_SPIDER:
 		case BLUE_BABY_DRAGON:
 		case BLUE_DRAGON:
+		case CHAOS_DANCER:
 		case CHAOS_DOG:
 		case CHAOS_FAIRY:
 		case GOBLIN:
@@ -337,6 +344,7 @@ public enum MKind {
 	public GroupKind getGroupKind() {
 		switch (this) {
 		case BLACK_SPIDER:
+		case CHAOS_DANCER:
 		case CHAOS_DOG:
 		case CHAOS_FAIRY:
 		case WHITE_GHOST:
@@ -397,6 +405,7 @@ public enum MKind {
 		case GOLD_DRAGON:
 			return DragonColor.GOLD;
 		case BLACK_SPIDER:
+		case CHAOS_DANCER:
 		case CHAOS_DOG:
 		case CHAOS_FAIRY:
 		case WHITE_GHOST:
@@ -446,6 +455,7 @@ public enum MKind {
 		case BLACK_DRAGON:
 		case RED_DRAGON:
 		case GOLD_DRAGON:
+		case CHAOS_DANCER:
 		case CHAOS_DOG:
 		case CHAOS_FAIRY:
 		case GOBLIN:
@@ -484,6 +494,7 @@ public enum MKind {
 		case BLACK_SPIDER:
 		case BLUE_BABY_DRAGON:
 		case BLUE_DRAGON:
+		case CHAOS_DANCER:
 		case CHAOS_DOG:
 		case CHAOS_FAIRY:
 		case GOBLIN:
@@ -523,6 +534,7 @@ public enum MKind {
 		switch (this) {
 		case BLACK_SPIDER:
 		case BLUE_BABY_DRAGON:
+		case CHAOS_DANCER:
 		case CHAOS_DOG:
 		case GOBLIN:
 		case GOBLIN_ASSASSIN:

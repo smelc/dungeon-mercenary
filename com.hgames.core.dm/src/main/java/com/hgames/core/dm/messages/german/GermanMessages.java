@@ -197,6 +197,7 @@ public class GermanMessages extends EnglishMessages implements IMessages {
 				return presentMonsterKind(monsterKind);
 			case KOBOLD:
 				return presentMonsterKind(monsterKind) + E;
+			case CHAOS_DANCER:
 			case CHAOS_FAIRY:
 			case KOBOLD_WIZARD:
 			case OGRE:
@@ -267,6 +268,7 @@ public class GermanMessages extends EnglishMessages implements IMessages {
 				return "Goblin Totenbeschwörer";
 			case GOBLIN_NINJA:
 				return "Goblin Ninja";
+			case CHAOS_DANCER:
 			case CHAOS_FAIRY:
 			case GREEN_BABY_DRAGON:
 			case BLUE_BABY_DRAGON:
@@ -818,7 +820,8 @@ public class GermanMessages extends EnglishMessages implements IMessages {
 				case GOBLIN_LEADER:
 				case GOBLIN_NECROMANCER:
 				case GOBLIN_QUEEN:
-					/* TODO Those two added by smelC */
+					/* TODO Those three added by smelC */
+				case CHAOS_DANCER:
 				case GREEN_BABY_DRAGON:
 				case BLUE_BABY_DRAGON:
 				case SKELETON:
@@ -2016,6 +2019,7 @@ public class GermanMessages extends EnglishMessages implements IMessages {
 
 	private static final Gender getGender(final MKind kind) {
 		switch (kind) {
+		    case CHAOS_DANCER:
 			case CHAOS_DOG:
 			case GOBLIN:
 			case GOBLIN_LEADER:

@@ -206,6 +206,7 @@ public class AnimationsPerformer implements IAnimationsPerformer {
 		case BEAM:
 		case BREATH:
 		case NINE:
+		case PATH:
 		case SLIDE:
 		case TINT: {
 			perform0(todo, baseDelay);
@@ -373,7 +374,7 @@ public class AnimationsPerformer implements IAnimationsPerformer {
 		case BEAM:
 			final IAnimation.Beam f = (IAnimation.Beam) todo;
 			tinter = cc.get(f.tinter);
-			application = new IAOE.BeamAOE(f.start, f.end).effect();
+			application = IAOE.AOEs.beam(f.start, f.end);
 			if (f.filterPlayersFOV)
 				filterPlayersFOV(application);
 			/*
@@ -392,6 +393,13 @@ public class AnimationsPerformer implements IAnimationsPerformer {
 			break;
 		case NOP:
 			application = Collections.emptyList();
+			break;
+		case PATH:
+			final IAnimation.Path p = (IAnimation.Path) todo;
+			tinter = cc.get(p.tinter);
+			application = IAOE.AOEs.path(p.path);
+			if (p.filterPlayersFOV)
+				filterPlayersFOV(application);
 			break;
 		case PARALLEL:
 		case SEQUENCE:
@@ -419,7 +427,7 @@ public class AnimationsPerformer implements IAnimationsPerformer {
 		}
 		case TINT: {
 			final IAnimation.Tint t = (IAnimation.Tint) todo;
-			application = new IAOE.ExplosionAOE(t.target, Direction.NONE, 1).effect();
+			application = IAOE.AOEs.explosion(t.target, Direction.NONE, 1);
 			tinter = cc.get(t.tint);
 			break;
 		}

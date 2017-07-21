@@ -3,6 +3,8 @@ package com.hgames.core.dm.ai;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashSet;
+import java.util.Iterator;
+import java.util.LinkedList;
 import java.util.List;
 
 import com.hgames.core.dm.Coords;
@@ -11,14 +13,17 @@ import com.hgames.core.dm.Global;
 import com.hgames.core.dm.Tags;
 import com.hgames.core.dm.TryMoveResult;
 import com.hgames.core.dm.Utils;
+import com.hgames.core.dm.animations.IAnimation;
 import com.hgames.core.dm.attack.ISpellSolver;
 import com.hgames.core.dm.attack.SpellSolver;
+import com.hgames.core.dm.effect.EffectKind;
 import com.hgames.core.dm.game.Game;
 import com.hgames.core.dm.game.Game.PlayerChangeLevelException;
 import com.hgames.core.dm.gridelement.Attributes;
 import com.hgames.core.dm.gridelement.IAnimate;
 import com.hgames.core.dm.gridelement.IMapCell;
 import com.hgames.core.dm.gridelement.IMapCell.MapCellKind;
+import com.hgames.core.dm.gridelement.UnsafeMapCell;
 import com.hgames.core.dm.gridelement.floor.FloorTerrain;
 import com.hgames.core.dm.item.spell.Spell;
 import com.hgames.core.dm.item.spell.Spell.SpellKind;
@@ -26,6 +31,7 @@ import com.hgames.core.dm.level.Level;
 import com.hgames.core.dm.level.LevelUtils;
 import com.hgames.core.dm.monster.AI;
 import com.hgames.core.dm.monster.AI.AIState;
+import com.hgames.core.dm.monster.MKind;
 import com.hgames.core.dm.pool.HPool;
 import com.hgames.core.dm.team.Team;
 import com.hgames.lib.choice.DoublePriorityCell;
@@ -123,11 +129,95 @@ public abstract class AIForAll<T> extends SkeletalAI<IAnimate> {
 
 	/**
 	 * @param next
-	 * @param pollPath
 	 * @return Whether frustration must be increased.
 	 */
 	public boolean goToOrHit(Coord next, boolean pollPath) {
+		final int nbSpecialPaths = getNumberOfSpecialMovePaths(animate);
+
 		final AI mas = animate.getAI();
+		final LinkedList<Coord> path = mas.getPath();
+		final Attributes attrs = animate.getAttributes();
+
+		if (0 < nbSpecialPaths && path != null && 1 < path.size()
+				&& !attrs.hasEffect(EffectKind.DASH_COOLDOWN)) {
+			final int lengthOfSpecialPaths = getLengthOfSpecialMovePaths(animate);
+			final int maxPathIndex = Math.min(path.size() - 1, lengthOfSpecialPaths * 2);
+			assert 0 <= maxPathIndex && maxPathIndex < path.size();
+			final HPool pool = game.getGlobal().pool;
+			final HashSet<Coord> inPath = pool.obtainSC();
+			final Iterator<Coord> it = path.iterator();
+			{
+				int i = 0;
+				// Like this, because path is a LinkedList:
+				while (i <= maxPathIndex) {
+					inPath.add(it.next());
+					i++;
+				}
+			}
+			final SpecialPathKind spk = SpecialPathKind.of(animate.getMonsterKind());
+			assert spk != null;
+			boolean somePathUsed = false;
+			nextPath: for (int i = 0; i < nbSpecialPaths; i++) {
+				assert !somePathUsed;
+				fillSpecialMovePath(animate, i);
+				if (SPECIAL_MOVE_PATH.isEmpty())
+					/* Special path #i is oob */
+					continue;
+				assert SPECIAL_MOVE_PATH.size() == lengthOfSpecialPaths;
+				final Coord smDest = SPECIAL_MOVE_PATH.get(lengthOfSpecialPaths - 1);
+				if (!inPath.contains(smDest))
+					/* Not interested to go there */
+					continue;
+				if (!canBeOn(smDest.x, smDest.y, true, false))
+					/* Cannot go to special path destination */
+					continue;
+				final Level<?> level = animate.getLevel();
+				assert level != null;
+				/* -1: no need to check final dest, it is smDest */
+				/* One IAnimate suffices since length of jump is 2 */
+				IAnimate jumpedAbove = null;
+				for (int j = 0; j < lengthOfSpecialPaths - 1; j++) {
+					final Coord intermediate = SPECIAL_MOVE_PATH.get(j);
+					switch (spk) {
+					case CHESS_KNIGHT:
+						if (!canBeOn(intermediate.x, intermediate.y, true, false))
+							continue nextPath;
+						continue;
+					case JUMP:
+						if (!canBeOn(intermediate.x, intermediate.y, false, false))
+							continue nextPath;
+						assert j == 0;
+						jumpedAbove = UnsafeMapCell.getWalker(level.getMapCellAt(intermediate));
+						continue;
+					}
+					throw Utils.newUnmatchedISE(spk);
+				}
+				/* This path can be used */
+				final boolean done = level.move(game, animate, smDest);
+				assert done;
+				if (done) {
+					switch (spk) {
+					case CHESS_KNIGHT:
+						break;
+					case JUMP:
+						game.getMessageService()
+								.write(game.getMessages().theFooUsesJump(animate, jumpedAbove));
+						break;
+					}
+					final List<Coord> copy = new ArrayList<Coord>(SPECIAL_MOVE_PATH);
+					game.getAnimationsPerformer().enqueueAnimation(new IAnimation.Path(level, false, copy,
+							true, EffectKind.DASH_COOLDOWN.toColor(1)));
+					attrs.addTemporaryEffect(EffectKind.DASH_COOLDOWN, -1);
+					somePathUsed = true;
+					break;
+				}
+			}
+			pool.freeSC(inPath);
+			SPECIAL_MOVE_PATH.clear();
+			if (somePathUsed)
+				return false;
+		}
+
 		/*
 		 * We do not need to check whether diagonal movements are possible,
 		 * because if a diagonal move isn't possible, 'getDirection' returns the
@@ -554,6 +644,104 @@ public abstract class AIForAll<T> extends SkeletalAI<IAnimate> {
 		return level.getMapService().getDijkstraMap(animate.getMonsterKind());
 	}
 
+	/** Only contain valid cells w.r.t current level */
+	static final List<Coord> SPECIAL_MOVE_PATH = new ArrayList<Coord>();
+
+	static int getNumberOfSpecialMovePaths(IAnimate animate) {
+		final SpecialPathKind spk = SpecialPathKind.of(animate.getMonsterKind());
+		if (spk == null)
+			return 0;
+		switch (spk) {
+		case JUMP:
+			return Direction.OUTWARDS.length;
+		case CHESS_KNIGHT:
+			/*
+			 * For every direction, there are four paths: 2 paths that start
+			 * with a long line and end with a short turn, and 2 paths that
+			 * start with a shor turn and end with a long line.
+			 */
+			return Direction.OUTWARDS.length * 4;
+		}
+		throw Utils.newUnmatchedISE(spk);
+	}
+
+	static int getLengthOfSpecialMovePaths(IAnimate animate) {
+		final SpecialPathKind spk = SpecialPathKind.of(animate.getMonsterKind());
+		if (spk == null)
+			return 0;
+		switch (spk) {
+		case JUMP:
+			return 2;
+		case CHESS_KNIGHT:
+			return 4;
+		}
+		throw Utils.newUnmatchedISE(spk);
+	}
+
+	static void fillSpecialMovePath(IAnimate animate, int pathNumber) {
+		SPECIAL_MOVE_PATH.clear();
+
+		final Level<?> level = animate.getLevel();
+		if (level == null)
+			/* Cannot do */
+			return;
+
+		assert pathNumber < getNumberOfSpecialMovePaths(animate);
+
+		switch (animate.getMonsterKind()) {
+		case CHAOS_DANCER:
+			final Coord src = animate.toCoord();
+			assert level.grid.isInGrid(src);
+			final Direction dir = Direction.OUTWARDS[pathNumber];
+			final Coord c1 = src.translate(dir);
+			final Coord c2 = c1.translate(dir);
+			if (!level.grid.isInGrid(c1) || !level.grid.isInGrid(c2))
+				return;
+			SPECIAL_MOVE_PATH.add(c1);
+			SPECIAL_MOVE_PATH.add(c2);
+			return;
+		/* Next monsters have no special move */
+		case BLACK_DRAGON:
+		case BLACK_SPIDER:
+		case BLUE_BABY_DRAGON:
+		case BLUE_DRAGON:
+		case CHAOS_DOG:
+		case CHAOS_FAIRY:
+		case GOBLIN:
+		case GOBLIN_ASSASSIN:
+		case GOBLIN_KING:
+		case GOBLIN_LEADER:
+		case GOBLIN_NECROMANCER:
+		case GOBLIN_NINJA:
+		case GOBLIN_QUEEN:
+		case GOLD_DRAGON:
+		case GREEN_BABY_DRAGON:
+		case GREEN_DRAGON:
+		case KOBOLD:
+		case KOBOLD_WIZARD:
+		case MOUNTAIN_TROLL:
+		case MUD_GOLEM:
+		case OGRE:
+		case OGRE_SHAMAN:
+		case ORC:
+		case ORC_SHAMAN:
+		case ORC_WITCH:
+		case PINK_SPIDER:
+		case PLAYER:
+		case RAT:
+		case RAT_LEADER:
+		case RED_DRAGON:
+		case SKELETON:
+		case TROLL:
+		case URUK_HAI:
+		case WHITE_GHOST:
+		case WHITE_SPIDER:
+		case YOUNG_VAMPIRE:
+			return;
+		}
+		throw Utils.newUnmatchedISE(animate.getMonsterKind());
+	}
+
 	private static int getRecoveryDistance() {
 		return 8;
 	}
@@ -578,5 +766,57 @@ public abstract class AIForAll<T> extends SkeletalAI<IAnimate> {
 	private static void clearThreeDirs() {
 		for (int i = 0; i < THREE_DIRS.length; i++)
 			THREE_DIRS[i] = null;
+	}
+
+	/**
+	 * @author smelC
+	 */
+	private static enum SpecialPathKind {
+		JUMP, CHESS_KNIGHT;
+
+		private static /* @Nullable */ SpecialPathKind of(MKind mk) {
+			switch (mk) {
+			case CHAOS_DANCER:
+				return SpecialPathKind.JUMP;
+			case BLACK_DRAGON:
+			case BLACK_SPIDER:
+			case BLUE_BABY_DRAGON:
+			case BLUE_DRAGON:
+			case CHAOS_DOG:
+			case CHAOS_FAIRY:
+			case GOBLIN:
+			case GOBLIN_ASSASSIN:
+			case GOBLIN_KING:
+			case GOBLIN_LEADER:
+			case GOBLIN_NECROMANCER:
+			case GOBLIN_NINJA:
+			case GOBLIN_QUEEN:
+			case GOLD_DRAGON:
+			case GREEN_BABY_DRAGON:
+			case GREEN_DRAGON:
+			case KOBOLD:
+			case KOBOLD_WIZARD:
+			case MOUNTAIN_TROLL:
+			case MUD_GOLEM:
+			case OGRE:
+			case OGRE_SHAMAN:
+			case ORC:
+			case ORC_SHAMAN:
+			case ORC_WITCH:
+			case PINK_SPIDER:
+			case PLAYER:
+			case RAT:
+			case RAT_LEADER:
+			case RED_DRAGON:
+			case SKELETON:
+			case TROLL:
+			case URUK_HAI:
+			case WHITE_GHOST:
+			case WHITE_SPIDER:
+			case YOUNG_VAMPIRE:
+				return null;
+			}
+			throw Utils.newUnmatchedISE(mk);
+		}
 	}
 }

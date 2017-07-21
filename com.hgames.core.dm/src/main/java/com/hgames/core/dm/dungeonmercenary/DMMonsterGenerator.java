@@ -280,6 +280,7 @@ public class DMMonsterGenerator extends IMonsterGenerator.AbstractRuleThemAll {
 		case BLACK_DRAGON:
 		case BLACK_SPIDER:
 		case BLUE_DRAGON:
+		case CHAOS_DANCER:
 		case CHAOS_DOG:
 		case GOBLIN:
 		case GOBLIN_ASSASSIN:

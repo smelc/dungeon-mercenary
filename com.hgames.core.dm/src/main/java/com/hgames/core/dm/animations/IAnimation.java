@@ -80,6 +80,8 @@ public interface IAnimation {
 		NOP,
 		/** Kind corresponding to {@link IAnimation.Parallel}. */
 		PARALLEL,
+		/** Kind corresponding to {@link IAnimation.Path}. */
+		PATH,
 		/** Kind corresponding to {@link IAnimation.Sequence}. */
 		SEQUENCE,
 		/** Kind corresponding to {@link IAnimation.Slide}. */
@@ -127,6 +129,7 @@ public interface IAnimation {
 			case BREATH:
 			case NINE:
 			case NOP:
+			case PATH:
 			case SLIDE:
 			case TINT:
 				return true;
@@ -353,7 +356,8 @@ public interface IAnimation {
 			return "(" + com.hgames.lib.Strings.join(subs, "; ") + ")";
 		}
 
-		public static /* @Nullable */ IAnimation create(/* @Nullable */ IAnimation first, /* @Nullable */ IAnimation second) {
+		public static /* @Nullable */ IAnimation create(/* @Nullable */ IAnimation first,
+				/* @Nullable */ IAnimation second) {
 			if (first == null)
 				return second;
 			if (second == null)
@@ -641,6 +645,52 @@ public interface IAnimation {
 			this.start = start;
 			this.end = end;
 			this.filterPlayersFOV = filterFOV;
+			this.tinter = tinter;
+		}
+
+	}
+
+	/**
+	 * A variant of {@link Beam} that highlights an arbitrary path.
+	 * 
+	 * @author smelC
+	 */
+	public static final class Path extends AtomicAnimation {
+
+		public final List<Coord> path;
+		public final boolean filterPlayersFOV;
+		public final IColor tinter;
+
+		/**
+		 * @param level
+		 * @param duration
+		 * @param filterWalls
+		 * @param path
+		 *            {@code this} takes ownership of this list.
+		 * @param filterPlayersFOV
+		 * @param tinter
+		 */
+		public Path(Level<?> level, float duration, Boolean filterWalls, List<Coord> path,
+				boolean filterPlayersFOV, IColor tinter) {
+			super(level, AnimationKind.PATH, duration, filterWalls);
+			this.path = path;
+			this.filterPlayersFOV = filterPlayersFOV;
+			this.tinter = tinter;
+		}
+
+		public Path(Level<?> level, Boolean filterWalls, List<Coord> path, boolean filterPlayersFOV,
+				IColor tinter) {
+			super(level, AnimationKind.PATH, -1, filterWalls);
+			this.path = path;
+			this.filterPlayersFOV = filterPlayersFOV;
+			this.tinter = tinter;
+		}
+
+		public Path(IAnimate animate, Boolean filterWalls, List<Coord> path, boolean filterPlayersFOV,
+				IColor tinter) {
+			super(animate.getLevel(), AnimationKind.PATH, -1, filterWalls);
+			this.path = path;
+			this.filterPlayersFOV = filterPlayersFOV;
 			this.tinter = tinter;
 		}
 
