@@ -6,6 +6,7 @@ import java.util.HashSet;
 import java.util.Iterator;
 import java.util.LinkedList;
 import java.util.List;
+import java.util.Set;
 
 import com.hgames.core.dm.Coords;
 import com.hgames.core.dm.Directions;
@@ -15,6 +16,7 @@ import com.hgames.core.dm.TryMoveResult;
 import com.hgames.core.dm.Utils;
 import com.hgames.core.dm.animations.IAnimation;
 import com.hgames.core.dm.attack.ISpellSolver;
+import com.hgames.core.dm.attack.SpellBook;
 import com.hgames.core.dm.attack.SpellSolver;
 import com.hgames.core.dm.effect.EffectKind;
 import com.hgames.core.dm.game.Game;
@@ -25,6 +27,11 @@ import com.hgames.core.dm.gridelement.IMapCell;
 import com.hgames.core.dm.gridelement.IMapCell.MapCellKind;
 import com.hgames.core.dm.gridelement.UnsafeMapCell;
 import com.hgames.core.dm.gridelement.floor.FloorTerrain;
+import com.hgames.core.dm.item.Inventory;
+import com.hgames.core.dm.item.potion.Potion.PotionActionKind;
+import com.hgames.core.dm.item.potion.Potion.PotionKind;
+import com.hgames.core.dm.item.potion.PotionSolver;
+import com.hgames.core.dm.item.potion.Potions;
 import com.hgames.core.dm.item.spell.Spell;
 import com.hgames.core.dm.item.spell.Spell.SpellKind;
 import com.hgames.core.dm.level.Level;
@@ -34,7 +41,9 @@ import com.hgames.core.dm.monster.AI.AIState;
 import com.hgames.core.dm.monster.MKind;
 import com.hgames.core.dm.pool.HPool;
 import com.hgames.core.dm.team.Team;
+import com.hgames.lib.GwtIncompatible;
 import com.hgames.lib.choice.DoublePriorityCell;
+import com.hgames.lib.choice.PriorityCell;
 import com.hgames.lib.collection.Unions;
 import com.hgames.rhogue.ai.SkeletalAI;
 import com.hgames.rhogue.level.ILevel;
@@ -157,6 +166,7 @@ public abstract class AIForAll<T> extends SkeletalAI<IAnimate> {
 			final SpecialPathKind spk = SpecialPathKind.of(animate.getMonsterKind());
 			assert spk != null;
 			boolean somePathUsed = false;
+			final IAnimate hunted = mas.getHunted();
 			nextPath: for (int i = 0; i < nbSpecialPaths; i++) {
 				assert !somePathUsed;
 				fillSpecialMovePath(animate, i);
@@ -165,8 +175,13 @@ public abstract class AIForAll<T> extends SkeletalAI<IAnimate> {
 					continue;
 				assert SPECIAL_MOVE_PATH.size() == lengthOfSpecialPaths;
 				final Coord smDest = SPECIAL_MOVE_PATH.get(lengthOfSpecialPaths - 1);
-				if (!inPath.contains(smDest))
-					/* Not interested to go there */
+				if (!inPath.contains(smDest)
+						&& (!spk.ignorePathIfCanGetAdjacentToEnemy() || !animate.isMostlyContactFighter()
+								|| hunted == null || !smDest.isAdjacent(hunted.toCoord())))
+					/*
+					 * Not interested to go there and not interested to close
+					 * the distance
+					 */
 					continue;
 				if (!canBeOn(smDest.x, smDest.y, true, false))
 					/* Cannot go to special path destination */
@@ -198,6 +213,7 @@ public abstract class AIForAll<T> extends SkeletalAI<IAnimate> {
 				if (done) {
 					switch (spk) {
 					case CHESS_KNIGHT:
+						game.getMessageService().write(game.getMessages().theFooUsesChessKnightMove(animate));
 						break;
 					case JUMP:
 						game.getMessageService()
@@ -214,8 +230,10 @@ public abstract class AIForAll<T> extends SkeletalAI<IAnimate> {
 			}
 			pool.freeSC(inPath);
 			SPECIAL_MOVE_PATH.clear();
-			if (somePathUsed)
+			if (somePathUsed) {
+				// FIXME CH poll path
 				return false;
+			}
 		}
 
 		/*
@@ -567,6 +585,56 @@ public abstract class AIForAll<T> extends SkeletalAI<IAnimate> {
 		}
 	}
 
+	private static final PriorityCell<PotionKind> DRINK_CHOICE = PriorityCell.createEmpty();
+
+	/** Whether a potion was drunk */
+	boolean tryDrinkPotion() {
+		final Inventory inventory = animate.getInventory();
+		if (inventory == null)
+			return false;
+		DRINK_CHOICE.clear();
+		for (PotionKind k : PotionKind.values()) {
+			if (0 < inventory.count(k) && applicableToDrink(k))
+				DRINK_CHOICE.union(k, drinkPriority(k));
+		}
+		final PotionKind chosen = DRINK_CHOICE.get();
+		if (chosen == null)
+			return false;
+		final PotionSolver<T> solver = new PotionSolver<>(game, animate, Potions.getReadOnly(chosen),
+				PotionActionKind.DRINK, false, false);
+		solver.solve();
+		return true;
+	}
+
+	private boolean applicableToDrink(PotionKind pk) {
+		switch (pk) {
+		case HEALTH:
+		case LIFE:
+		case STONE_HEART:
+			return animate.getHealth() < (animate.getFullHealth() / 2);
+		case FURY:
+			return animate.isMostlyContactFighter() && isAdjacentToEnemy(animate);
+		case MANY_COLORS:
+			if (animate.isMostlyContactFighter())
+				return false;
+			final SpellBook spellBook = animate.getAttributes().getSpellBook();
+			for (SpellKind sk : SpellKind.values()) {
+				final Spell spell = spellBook.getSpell(sk);
+				if (spell != null && !spell.isBlank()
+						&& (spell.getFormalCooldown() / 2) < spell.getActualCooldown()) {
+					/* A spell far from being ready */
+					assert !spell.isReady();
+					return true;
+				}
+			}
+			return false;
+		case NEGATION:
+		case TELEPATHY:
+			return false;
+		}
+		throw Utils.newUnmatchedISE(pk);
+	}
+
 	protected boolean isHuntingTargetOnAnotherLevel() {
 		final AI ai = animate.getAI();
 		if (ai == null)
@@ -689,7 +757,7 @@ public abstract class AIForAll<T> extends SkeletalAI<IAnimate> {
 		assert pathNumber < getNumberOfSpecialMovePaths(animate);
 
 		switch (animate.getMonsterKind()) {
-		case CHAOS_DANCER:
+		case CHAOS_DANCER: {
 			final Coord src = animate.toCoord();
 			assert level.grid.isInGrid(src);
 			final Direction dir = Direction.OUTWARDS[pathNumber];
@@ -700,6 +768,39 @@ public abstract class AIForAll<T> extends SkeletalAI<IAnimate> {
 			SPECIAL_MOVE_PATH.add(c1);
 			SPECIAL_MOVE_PATH.add(c2);
 			return;
+		}
+		case KNIGHT: {
+			final Coord src = animate.toCoord();
+			assert level.grid.isInGrid(src);
+			final Direction dir = Direction.OUTWARDS[pathNumber / 4];
+			// First two are 'long' then 'short', last two are 'short' then
+			// 'long'.
+			final int rest = pathNumber - ((pathNumber / 4) * 4);
+			assert 0 <= rest && rest <= 3;
+			final Coord c1, c2, c3, c4;
+			if (rest <= 1) {
+				c1 = src.translate(dir);
+				c2 = c1.translate(dir);
+				c3 = c2.translate(dir);
+				c4 = c3.translate(rest % 2 == 0 ? dir.clockwise().clockwise()
+						: dir.counterClockwise().counterClockwise());
+			} else {
+				c1 = src.translate(rest % 2 == 0 ? dir.clockwise().clockwise()
+						: dir.counterClockwise().counterClockwise());
+				c2 = c1.translate(dir);
+				c3 = c2.translate(dir);
+				c4 = c3.translate(dir);
+			}
+			if (!level.grid.isInGrid(c1) || !level.grid.isInGrid(c2))
+				return;
+			if (!level.grid.isInGrid(c3) || !level.grid.isInGrid(c4))
+				return;
+			SPECIAL_MOVE_PATH.add(c1);
+			SPECIAL_MOVE_PATH.add(c2);
+			SPECIAL_MOVE_PATH.add(c3);
+			SPECIAL_MOVE_PATH.add(c4);
+			return;
+		}
 		/* Next monsters have no special move */
 		case BLACK_DRAGON:
 		case BLACK_SPIDER:
@@ -742,6 +843,26 @@ public abstract class AIForAll<T> extends SkeletalAI<IAnimate> {
 		throw Utils.newUnmatchedISE(animate.getMonsterKind());
 	}
 
+	private static boolean isAdjacentToEnemy(IAnimate animate) {
+		final Level<?> level = animate.getLevel();
+		if (level == null)
+			return false;
+		final Coord coord = animate.toCoord();
+		if (coord == null)
+			return false;
+		final Team t = animate.getTeam();
+		for (Direction dir : Direction.OUTWARDS) {
+			final Coord adjacent = coord.translate(dir);
+			final IMapCell mc = level.getMapCellAt(adjacent);
+			if (mc == null)
+				continue;
+			final IAnimate walker = UnsafeMapCell.getWalker(mc);
+			if (walker != null && t.adversaries(walker.getTeam()))
+				return true;
+		}
+		return false;
+	}
+
 	private static int getRecoveryDistance() {
 		return 8;
 	}
@@ -768,16 +889,65 @@ public abstract class AIForAll<T> extends SkeletalAI<IAnimate> {
 			THREE_DIRS[i] = null;
 	}
 
+	private static int drinkPriority(PotionKind pk) {
+		switch (pk) {
+		case FURY:
+			return 3;
+		case HEALTH:
+			return 1;
+		case LIFE:
+			return 0;
+		case MANY_COLORS:
+			return 5;
+		case NEGATION:
+			return 4;
+		case STONE_HEART:
+			return 2;
+		case TELEPATHY:
+			return 6;
+		}
+		throw Utils.newUnmatchedISE(pk);
+	}
+
+	/** Checks that all potions have a distinct priority */
+	@GwtIncompatible
+	public static boolean staticCheck() {
+		final Set<Integer> seen = new HashSet<Integer>();
+		for (PotionKind pk : PotionKind.values()) {
+			final int priority = drinkPriority(pk);
+			if (!seen.add(priority))
+				return false;
+		}
+		return true;
+	}
+
 	/**
 	 * @author smelC
 	 */
 	private static enum SpecialPathKind {
 		JUMP, CHESS_KNIGHT;
 
+		/**
+		 * @return Whether this special move should be done if it allows
+		 *         becoming adjacent to an enemy, even if the special move's
+		 *         destination isn't in the hunting path.
+		 */
+		private boolean ignorePathIfCanGetAdjacentToEnemy() {
+			switch (this) {
+			case CHESS_KNIGHT:
+				return true;
+			case JUMP:
+				return false;
+			}
+			throw Utils.newUnmatchedISE(this);
+		}
+
 		private static /* @Nullable */ SpecialPathKind of(MKind mk) {
 			switch (mk) {
 			case CHAOS_DANCER:
 				return SpecialPathKind.JUMP;
+			case KNIGHT:
+				return SpecialPathKind.CHESS_KNIGHT;
 			case BLACK_DRAGON:
 			case BLACK_SPIDER:
 			case BLUE_BABY_DRAGON:

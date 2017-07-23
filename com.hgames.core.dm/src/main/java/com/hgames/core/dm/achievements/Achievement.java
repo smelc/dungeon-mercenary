@@ -218,6 +218,7 @@ public enum Achievement {
 		case GOBLIN_LEADER:
 		case GOBLIN_NECROMANCER:
 		case GOBLIN_NINJA:
+		case KNIGHT:
 		case KOBOLD:
 		case KOBOLD_WIZARD:
 		case MUD_GOLEM:

@@ -65,6 +65,8 @@ public interface Item extends IFGColorProvider, ItemOrTrap, InRightPartElement, 
 
 	public/* @Nullable */IRunics getRunics();
 
+	public Item deepClone();
+
 	/**
 	 * The various kind of items.
 	 * 
@@ -285,7 +287,7 @@ public interface Item extends IFGColorProvider, ItemOrTrap, InRightPartElement, 
 	public static abstract class SkeletonWithBoostRunics extends Item.Skeleton implements ItemWithRunics {
 
 		protected final int boost;
-		protected final boolean cursed;
+		protected final boolean isCursed;
 
 		protected transient /* @Nullable */ List<IRunic> runics;
 		protected transient IRunics runics_;
@@ -294,7 +296,7 @@ public interface Item extends IFGColorProvider, ItemOrTrap, InRightPartElement, 
 
 		protected SkeletonWithBoostRunics(int boost, boolean cursed) {
 			this.boost = boost;
-			this.cursed = cursed;
+			this.isCursed = cursed;
 		}
 
 		@Override
@@ -338,7 +340,7 @@ public interface Item extends IFGColorProvider, ItemOrTrap, InRightPartElement, 
 
 		@Override
 		public final boolean isCursed() {
-			return cursed;
+			return isCursed;
 		}
 
 		@Override
@@ -352,7 +354,7 @@ public interface Item extends IFGColorProvider, ItemOrTrap, InRightPartElement, 
 			final int prime = 31;
 			int result = 1;
 			result = prime * result + boost;
-			result = prime * result + (cursed ? 1231 : 1237);
+			result = prime * result + (isCursed ? 1231 : 1237);
 			return result;
 		}
 
@@ -367,7 +369,7 @@ public interface Item extends IFGColorProvider, ItemOrTrap, InRightPartElement, 
 			SkeletonWithBoostRunics other = (SkeletonWithBoostRunics) obj;
 			if (boost != other.boost)
 				return false;
-			if (cursed != other.cursed)
+			if (isCursed != other.isCursed)
 				return false;
 			return true;
 		}

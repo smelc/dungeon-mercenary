@@ -467,6 +467,8 @@ public interface IMessages extends com.hgames.rhogue.messages.IMessages {
 
 	public String theFooUsesJump(IAnimate jumper, /* @Nullable */ IAnimate jumpedAbove);
 
+	public String theFooUsesChessKnightMove(IAnimate mover);
+
 	public String yourTeammateLikesThisCaress();
 
 	public String youPickup(Item item);
@@ -644,10 +646,10 @@ public interface IMessages extends com.hgames.rhogue.messages.IMessages {
 	public String theWallTeleportsInABlueHaze(boolean disappearance, WallKind k);
 
 	/**
-	 * @param much
+	 * @param lifeOrHealth
 	 *            True when a life potion is being drank
 	 */
-	public String theFooLooksHealthier(IAnimate animate, boolean much, boolean woundsClose);
+	public String theFooLooksHealthier(IAnimate animate, boolean lifeOrHealth, boolean woundsClose);
 
 	public String theFooIsSlowedDownAsAPurpleHaze(IAnimate affected);
 

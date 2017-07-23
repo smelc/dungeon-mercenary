@@ -4,11 +4,13 @@ import com.hgames.core.dm.IRace;
 import com.hgames.core.dm.gridelement.IAnimate;
 import com.hgames.core.dm.item.spell.Spell.BeamSpellKind;
 import com.hgames.core.dm.messages.english.EnglishMessages;
-import com.hgames.core.dm.monster.MKind;
 import com.hgames.core.dm.monster.AI;
 import com.hgames.core.dm.monster.AI.AIState;
+import com.hgames.core.dm.monster.MKind;
 import com.hgames.core.dm.monster.Monsters.MonstersFactory;
 import com.hgames.core.dm.team.Team;
+
+import squidpony.squidmath.RNG;
 
 /**
  * @author smelC
@@ -16,7 +18,7 @@ import com.hgames.core.dm.team.Team;
 public class EnglishMessagesTests {
 
 	public static void main(String[] args) {
-		final MonstersFactory mf = new MonstersFactory();
+		final MonstersFactory mf = new MonstersFactory(new RNG());
 		final IAnimate sk = mf.createMonster(MKind.SKELETON);
 		final IAnimate rd = mf.createMonster(MKind.RED_DRAGON);
 		final IRace race = IRace.DWARF;

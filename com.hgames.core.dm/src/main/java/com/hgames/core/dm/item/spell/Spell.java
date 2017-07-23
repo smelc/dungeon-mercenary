@@ -75,6 +75,9 @@ public interface Spell extends Item, ItemWithRunics, ThrowableOrSpellItem, Seria
 
 	public IColor toOffensiveColor();
 
+	@Override
+	public Spell deepClone();
+
 	/**
 	 * @author smelC
 	 */

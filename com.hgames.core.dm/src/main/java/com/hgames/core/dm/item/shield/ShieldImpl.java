@@ -82,6 +82,11 @@ public class ShieldImpl extends Item.SkeletonWithRunics implements Shield {
 	}
 
 	@Override
+	public Shield deepClone() {
+		return new ShieldImpl(shieldKind, runics, isCursed);
+	}
+
+	@Override
 	public int hashCode() {
 		final int prime = 31;
 		int result = super.hashCode();

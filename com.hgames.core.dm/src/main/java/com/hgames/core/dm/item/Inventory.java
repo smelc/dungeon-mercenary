@@ -228,6 +228,10 @@ public final class Inventory implements Serializable {
 		return firstHand == i || secondHand == i || wornArmor == i || contains(wornRings, i);
 	}
 
+	public boolean isWielded(Weapon i) {
+		return firstHand == i || secondHand == i;
+	}
+
 	public boolean isWorn(Armor a) {
 		return wornArmor == a;
 	}
@@ -251,6 +255,40 @@ public final class Inventory implements Serializable {
 			}
 			return null;
 		}
+	}
+
+	public int size() {
+		int result = 0;
+		for (ItemKind ik : ItemKind.values()) {
+			switch (ik) {
+			case ARMOR:
+				result += armors.size();
+				continue;
+			case BOMB:
+				result += bombs.size();
+				continue;
+			case POTION:
+				result += potions.size();
+				continue;
+			case RING:
+				result += rings.size();
+				continue;
+			case RUNIC:
+				result += runics.size();
+				continue;
+			case SHIELD:
+				result += shields.size();
+				continue;
+			case SPELL:
+				result += spells.size();
+				continue;
+			case WEAPON:
+				result += weapons.size();
+				continue;
+			}
+			throw Utils.newUnmatchedISE(ik);
+		}
+		return result;
 	}
 
 	/**
@@ -320,7 +358,6 @@ public final class Inventory implements Serializable {
 		case BOMB: {
 			final BombKind k = ((Bomb) item).getBombKind();
 			final boolean added = bombs.add(k);
-			assert added;
 			return new InventoryAddResult.Impl(added, false, false, false);
 		}
 		case RING: {
@@ -346,7 +383,6 @@ public final class Inventory implements Serializable {
 		case RUNIC: {
 			final RunicKind k = ((IRunic) item).getRunicKind();
 			final boolean added = runics.add(k);
-			assert added;
 			return new InventoryAddResult.Impl(added, false, false, false);
 		}
 		case WEAPON: {
@@ -379,7 +415,6 @@ public final class Inventory implements Serializable {
 		case POTION: {
 			final PotionKind k = ((Potion) item).getPotionKind();
 			final boolean added = potions.add(k);
-			assert added;
 			return new InventoryAddResult.Impl(added, false, false, false);
 		}
 		case SPELL: {
@@ -409,7 +444,64 @@ public final class Inventory implements Serializable {
 		}
 		}
 		throw Utils.newUnmatchedISE(item.getItemKind());
+	}
 
+	public int addAll(/* @Nullable */ List<Item> list) {
+		if (list == null)
+			return 0;
+		int result = 0;
+		final int sz = list.size();
+		for (int i = 0; i < sz; i++) {
+			final Item item = list.get(i);
+			if (item != null) {
+				final InventoryAddResult add = add(item);
+				if (add.added())
+					result++;
+			}
+		}
+		return result;
+	}
+
+	/** @return The number of bombs added */
+	public int addBombs(BombKind k, int count) {
+		int result = 0;
+		while (0 < count) {
+			final boolean added = bombs.add(k);
+			if (added)
+				result++;
+			else
+				break;
+			count--;
+		}
+		return result;
+	}
+
+	/** @return The number of potions added */
+	public int addPotions(PotionKind k, int count) {
+		int result = 0;
+		while (0 < count) {
+			final boolean added = potions.add(k);
+			if (added)
+				result++;
+			else
+				break;
+			count--;
+		}
+		return result;
+	}
+
+	/** @return The number of potions added */
+	public int addRunics(RunicKind k, int count) {
+		int result = 0;
+		while (0 < count) {
+			final boolean added = runics.add(k);
+			if (added)
+				result++;
+			else
+				break;
+			count--;
+		}
+		return result;
 	}
 
 	/**
@@ -971,6 +1063,10 @@ public final class Inventory implements Serializable {
 		return bombs == null ? 0 : bombs.count(k);
 	}
 
+	public int count(RunicKind k) {
+		return runics == null ? 0 : runics.count(k);
+	}
+
 	public int count(StackableItem si) {
 		final EnumMultiset<?> multiset = getMultiset(si);
 		return multiset == null ? 0 : multiset.size();
@@ -1003,6 +1099,109 @@ public final class Inventory implements Serializable {
 
 	public int getToughness() {
 		return getSum(RingKind.TOUGHNESS);
+	}
+
+	public Inventory deepClone() {
+		final Inventory result = new Inventory(weapons.getBound(), armors.getBound(), shields.getBound(),
+				spells.getBound(), potions.getBound(), bombs.getBound(), rings.getBound(), nbFingers,
+				runics.getBound());
+		{
+			final int sz = weapons.size();
+			for (int j = 0; j < sz; j++) {
+				final Weapon i = weapons.get(j);
+				if (i != null) {
+					final Weapon ic = i.deepClone();
+					final InventoryAddResult added = result.add(ic);
+					assert added.added();
+					if (isWielded(i))
+						result.equip(ic);
+				}
+			}
+		}
+		{
+			final int sz = armors.size();
+			for (int j = 0; j < sz; j++) {
+				final Armor i = armors.get(j);
+				if (i != null) {
+					final Armor ic = i.deepClone();
+					final InventoryAddResult added = result.add(ic);
+					assert added.added();
+					if (isWorn(i))
+						result.equip(ic);
+				}
+			}
+		}
+		{
+			final int sz = shields.size();
+			for (int j = 0; j < sz; j++) {
+				final Shield i = shields.get(j);
+				if (i != null) {
+					final Shield ic = i.deepClone();
+					final InventoryAddResult added = result.add(ic);
+					assert added.added();
+					if (isEquipped(i))
+						result.equip(ic);
+				}
+			}
+		}
+		{
+			final int sz = rings.size();
+			for (int j = 0; j < sz; j++) {
+				final Ring i = rings.get(j);
+				if (i != null) {
+					final Ring ic = i.deepClone();
+					final InventoryAddResult added = result.add(ic);
+					assert added.added();
+					if (isEquipped(i)) {
+						final InventoryEquipResult equipped = result.equip(ic);
+						assert equipped.equipped;
+					}
+				}
+			}
+		}
+		{
+			final int sz = spells.size();
+			for (int j = 0; j < sz; j++) {
+				final Spell i = spells.get(j);
+				if (i != null) {
+					final Spell ic = i.deepClone();
+					final InventoryAddResult added = result.add(ic);
+					assert added.added();
+					assert !isEquipped(i);
+				}
+			}
+		}
+		{
+			for (BombKind k : BombKind.values()) {
+				final int count = count(k);
+				final int added = result.addBombs(k, count);
+				assert added == count;
+			}
+		}
+		{
+			for (PotionKind k : PotionKind.values()) {
+				final int count = count(k);
+				final int added = result.addPotions(k, count);
+				assert added == count;
+			}
+		}
+		{
+			for (RunicKind k : RunicKind.values()) {
+				final int count = count(k);
+				final int added = result.addRunics(k, count);
+				assert added == count;
+			}
+		}
+		assert result.size() == size();
+		assert com.hgames.lib.collection.Collections.equivalent(result.weapons, weapons);
+		assert com.hgames.lib.collection.Collections.equivalent(result.armors, armors);
+		assert com.hgames.lib.collection.Collections.equivalent(result.shields, shields);
+		assert com.hgames.lib.collection.Collections.equivalent(result.rings, rings);
+		assert com.hgames.lib.collection.Collections.equivalent(result.spells, spells);
+		assert com.hgames.lib.collection.Collections.equivalent(result.bombs, bombs);
+		assert com.hgames.lib.collection.Collections.equivalent(result.potions, potions);
+		assert com.hgames.lib.collection.Collections.equivalent(result.runics, runics);
+		return result;
 	}
 
 	protected InventoryItemDisplay<IColor> toDisplay(ItemPresenter<?> ip, Item i, int count) {

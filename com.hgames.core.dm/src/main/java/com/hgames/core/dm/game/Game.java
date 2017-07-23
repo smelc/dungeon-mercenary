@@ -49,6 +49,7 @@ import com.hgames.core.dm.level.Level.ReinitLevelInput;
 import com.hgames.core.dm.level.LevelGenerator;
 import com.hgames.core.dm.level.LevelUtils;
 import com.hgames.core.dm.level.PlacementFallbackStrategies;
+import com.hgames.core.dm.monster.AI;
 import com.hgames.core.dm.monster.MKind;
 import com.hgames.core.dm.move.BumpAnimateMoveResolution;
 import com.hgames.core.dm.move.BumpBarrelMoveResolution;
@@ -251,6 +252,10 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 		}
 		final IMoveResolution imr = element.getLevel().canGo(this, element, d, moption, dry);
 
+		final AI ai = element.getAI();
+		if (!dry)
+			ai.setLastMoveDirection(null);
+
 		switch (imr.getKind()) {
 		case BUMP_ANIMATE:
 			final BumpAnimateMoveResolution bamr = (BumpAnimateMoveResolution) imr;
@@ -339,6 +344,8 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 			return moveResolutioner.bumpIntoWall(element, bifrmr.wall, dry);
 		}
 		case CAN_GO:
+			if (!dry)
+				ai.setLastMoveDirection(d);
 			final CanGoMoveResolution cgmr = (CanGoMoveResolution) imr;
 			final Coord dest = cgmr.dest;
 			final Level<?> current = element.getLevel();

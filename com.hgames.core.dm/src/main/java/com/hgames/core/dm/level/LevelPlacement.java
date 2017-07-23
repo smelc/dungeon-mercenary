@@ -1171,7 +1171,7 @@ public class LevelPlacement extends LightLevelPlacement {
 
 	private MonstersFactory getMonstersFactory() {
 		if (monstersFactory == null)
-			monstersFactory = new MonstersFactory();
+			monstersFactory = new MonstersFactory(stable);
 		return monstersFactory;
 	}
 
@@ -1491,7 +1491,7 @@ public class LevelPlacement extends LightLevelPlacement {
 				}
 				lg.generatedQuestCallback(QuestKind.ABANDONED_THRONE_ROOM);
 			} else {
-				final MonstersFactory mf = new MonstersFactory();
+				final MonstersFactory mf = getMonstersFactory();
 				final IMonsterGenerator.ByNumber img = IQuest.QuestUtil.monsterGeneratorForGoblinQuest(mf,
 						queenOrKing);
 				final List<IAnimate> monsters = img.getMonsters(stable,

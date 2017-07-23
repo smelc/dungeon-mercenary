@@ -3,6 +3,7 @@ package com.hgames.core.dm.item;
 /**
  * @author smelC
  */
+// FIXME MOVE ME in inventory package
 public class InventoryEquipResult {
 
 	/** Whether the item was equipped */

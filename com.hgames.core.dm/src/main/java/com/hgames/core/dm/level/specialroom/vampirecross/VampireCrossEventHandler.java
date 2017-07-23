@@ -73,7 +73,7 @@ public class VampireCrossEventHandler implements IEventHandler {
 		if (0 == nba)
 			return;
 		/* Nothing should stop us now */
-		final MonstersFactory mf = new MonstersFactory();
+		final MonstersFactory mf = new MonstersFactory(game.getStableRNG());
 		final List<IAnimate> apparitions = new ArrayList<IAnimate>(nba);
 		int i = 0;
 		IAnimate vampire = null;

@@ -80,6 +80,11 @@ public final class PotionImpl extends Item.Skeleton implements Potion {
 	}
 
 	@Override
+	public Item deepClone() {
+		return this;
+	}
+
+	@Override
 	public String toString() {
 		return pkind.toString();
 	}

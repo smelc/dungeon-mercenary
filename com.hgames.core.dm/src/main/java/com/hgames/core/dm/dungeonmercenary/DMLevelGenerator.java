@@ -93,7 +93,7 @@ public class DMLevelGenerator implements LevelGenerator {
 	public void reinit(ITextMapInAssetsLoader assetLoaderToUse, RNG stableToUse) {
 		this.assetLoader = assetLoaderToUse;
 		this.stable = stableToUse;
-		this.mf = new MonstersFactory();
+		this.mf = new MonstersFactory(stableToUse);
 	}
 
 	@Override
@@ -381,6 +381,7 @@ public class DMLevelGenerator implements LevelGenerator {
 		case GOBLIN_NECROMANCER:
 		case GOBLIN_NINJA:
 		case GOBLIN_QUEEN:
+		case KNIGHT:
 		case KOBOLD:
 		case KOBOLD_WIZARD:
 		case MUD_GOLEM:

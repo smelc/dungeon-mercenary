@@ -15,6 +15,7 @@ import squidpony.panel.IColoredString;
  * @param <T>
  *            The type of colors.
  */
+// FIXME MOVE ME in inventory package
 public class InventoryItemDisplay<T> implements IColoredStringProvider<T> {
 
 	/** The corresponding item or {@code null} if none */

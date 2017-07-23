@@ -479,7 +479,7 @@ public class StatusPanel extends Actor implements IStatusPanel {
 	 */
 	private boolean putPlayerEffect(Batch batch, Attributes.TemporaryEffect effect, float x, float y,
 			float width) {
-		if (!shouldPutTextForEffect(effect.tek))
+		if (!shouldPutTextForEffect(effect.tek, true))
 			return false;
 		final IColor light = ImmutableIColor.setAlpha(effect.tek.toColor(1), 255);
 		final IColor heavy = ImmutableIColor.blackify(light, 50);
@@ -823,7 +823,11 @@ public class StatusPanel extends Actor implements IStatusPanel {
 		if (attrs != null) {
 			for (EffectKind tek : EffectKind.values()) {
 				final int level = attrs.getLevel(tek);
-				if (0 < level && shouldPutTextForEffect(tek))
+				/*
+				 * 'false', coz we're sure it's a monster (see return from
+				 * switch above)
+				 */
+				if (0 < level && shouldPutTextForEffect(tek, false))
 					addEffect(msgs.presentEffectKind(tek, true), hcc.get(tek.toColor(level)));
 			}
 		}
@@ -1092,7 +1096,7 @@ public class StatusPanel extends Actor implements IStatusPanel {
 		throw Utils.newUnmatchedISE(kind);
 	}
 
-	private static boolean shouldPutTextForEffect(EffectKind kind) {
+	private static boolean shouldPutTextForEffect(EffectKind kind, boolean playerOrMonster) {
 		switch (kind) {
 		case PROTECTION:
 			/* Protection is drawn with {@link #drawProtection} */
@@ -1105,6 +1109,7 @@ public class StatusPanel extends Actor implements IStatusPanel {
 			return false;
 		case BLOOD_LUST:
 		case DASH_COOLDOWN:
+			return playerOrMonster;
 		case FURY:
 		case MANY_COLORS:
 		case MONOCHROMATISM:

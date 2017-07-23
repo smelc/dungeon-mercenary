@@ -291,6 +291,7 @@ public class DMMonsterGenerator extends IMonsterGenerator.AbstractRuleThemAll {
 		case GOBLIN_QUEEN:
 		case GOLD_DRAGON:
 		case GREEN_DRAGON:
+		case KNIGHT:
 		case KOBOLD:
 		case KOBOLD_WIZARD:
 		case MUD_GOLEM:

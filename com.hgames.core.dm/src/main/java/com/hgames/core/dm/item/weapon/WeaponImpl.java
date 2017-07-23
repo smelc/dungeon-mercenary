@@ -29,6 +29,10 @@ public class WeaponImpl extends Item.SkeletonWithRunics implements Weapon {
 		this.parry = parry;
 	}
 
+	public static Weapon create(Weapon.WeaponKind wk, IWeaponDamage iwd) {
+		return new WeaponImpl(wk, iwd, 0, null, false);
+	}
+
 	@SuppressWarnings("deprecation")
 	@Override
 	public IWeaponDamage getDamage() {

@@ -22,6 +22,7 @@ public interface Potion extends Item, ThrowableOrSpellItem {
 	public static enum PotionKind {
 		/* If you add a kind, consider extending getRandomOnes() below */
 		/* Order is the one of presentation in the permanent inventory */
+		// WHen adding Protection, make it possible for the Knight's inventory
 		LIFE, HEALTH, FURY, TELEPATHY, MANY_COLORS, STONE_HEART, NEGATION;
 
 		public char toDraw() {

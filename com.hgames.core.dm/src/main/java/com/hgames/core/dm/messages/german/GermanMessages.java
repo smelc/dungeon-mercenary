@@ -180,6 +180,7 @@ public class GermanMessages extends EnglishMessages implements IMessages {
 			case GOBLIN_NECROMANCER:
 			case GOBLIN_NINJA:
 			case GREEN_BABY_DRAGON:
+			case KNIGHT:
 			case BLUE_BABY_DRAGON:
 			case GREEN_DRAGON:
 			case BLUE_DRAGON:
@@ -268,6 +269,9 @@ public class GermanMessages extends EnglishMessages implements IMessages {
 				return "Goblin Totenbeschwörer";
 			case GOBLIN_NINJA:
 				return "Goblin Ninja";
+			case KNIGHT:
+				/* TODO I (smelC) wrote this one */
+				return "Ritter";
 			case CHAOS_DANCER:
 			case CHAOS_FAIRY:
 			case GREEN_BABY_DRAGON:
@@ -820,7 +824,8 @@ public class GermanMessages extends EnglishMessages implements IMessages {
 				case GOBLIN_LEADER:
 				case GOBLIN_NECROMANCER:
 				case GOBLIN_QUEEN:
-					/* TODO Those three added by smelC */
+					/* TODO Those 5 added by smelC */
+				case KNIGHT:
 				case CHAOS_DANCER:
 				case GREEN_BABY_DRAGON:
 				case BLUE_BABY_DRAGON:
@@ -2034,6 +2039,7 @@ public class GermanMessages extends EnglishMessages implements IMessages {
 			case RED_DRAGON:
 			case GOLD_DRAGON:
 			case MUD_GOLEM:
+			case KNIGHT:
 			case KOBOLD:
 			case KOBOLD_WIZARD:
 			case ORC:

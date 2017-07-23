@@ -5,16 +5,16 @@ import java.util.List;
 import com.hgames.core.dm.Utils;
 import com.hgames.core.dm.item.IRunic.RunicKind;
 import com.hgames.core.dm.item.IRunic.SlayingKind;
+import com.hgames.core.dm.item.Item;
 import com.hgames.core.dm.item.armor.Armor.ArmorKind;
 import com.hgames.core.dm.item.armor.ArmorImpl;
 import com.hgames.core.dm.item.ring.RingImpl;
 import com.hgames.core.dm.item.ring.RingKind;
 import com.hgames.core.dm.item.shield.Shield;
 import com.hgames.core.dm.item.shield.Shield.ShieldKind;
+import com.hgames.core.dm.item.shield.ShieldImpl;
 import com.hgames.core.dm.item.spell.Spell.SpellKind;
 import com.hgames.core.dm.item.spell.SpellImpl;
-import com.hgames.core.dm.item.shield.ShieldImpl;
-import com.hgames.core.dm.item.Item;
 import com.hgames.core.dm.item.weapon.Weapon;
 import com.hgames.core.dm.item.weapon.Weapons;
 
@@ -80,6 +80,7 @@ public enum Class {
 			return;
 		case KNIGHT:
 			acc.add(Weapons.SWORD.deepClone());
+			// As in Inventories.getKnighInventory()
 			acc.add(new ArmorImpl(ArmorKind.BANDED_MAIL, null, false));
 			acc.add(new RingImpl(RingKind.TOUGHNESS, 1, false));
 			return;
@@ -114,6 +115,7 @@ public enum Class {
 		}
 		case SOUTHERN_KNIGHT:
 			acc.add(Weapons.FALCHION.deepClone());
+			// As in Inventories.getKnighInventory()
 			acc.add(new ArmorImpl(ArmorKind.BANDED_MAIL, null, false));
 			acc.add(new RingImpl(RingKind.TOUGHNESS, 1, false));
 			return;

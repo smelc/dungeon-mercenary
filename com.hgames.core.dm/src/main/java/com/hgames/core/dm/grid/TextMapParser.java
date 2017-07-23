@@ -525,6 +525,8 @@ public class TextMapParser {
 			return 'Ģ';
 		case MUD_GOLEM:
 			return 'G';
+		case KNIGHT:
+			return 'ǩ';
 		case KOBOLD:
 			return 'k';
 		case KOBOLD_WIZARD:

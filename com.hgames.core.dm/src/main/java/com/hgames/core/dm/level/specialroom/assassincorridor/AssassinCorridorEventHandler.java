@@ -153,7 +153,7 @@ public class AssassinCorridorEventHandler implements IEventHandler {
 			final IAnimation apparition;
 			{
 				apparition = IAnimation.Tint.create(level, farthest, RunicKind.POISON.getColor(), true);
-				final MonstersFactory mf = new MonstersFactory();
+				final MonstersFactory mf = new MonstersFactory(game.getStableRNG());
 				assassin = mf.createMonster(MKind.GOBLIN_ASSASSIN);
 				assassin.setCoord(farthest);
 				final Runnable r = new ApparitionAnimation.ApparitionRunnable(game, level, assassin) {

@@ -38,7 +38,7 @@ public class InvokeCommand extends AbstractCommand {
 			Global.errLog(Tags.GAME, "Cannot invoke a player");
 			return;
 		}
-		final MonstersFactory mf = new MonstersFactory();
+		final MonstersFactory mf = new MonstersFactory(game.getStableRNG());
 		final IAnimate monster = mf.createMonster(mkind);
 		final Level<?> level = player.getLevel();
 		if (level == null)
@@ -48,7 +48,8 @@ public class InvokeCommand extends AbstractCommand {
 			@Override
 			protected boolean doOnACell(int x, int y) {
 				final Coord c = Coord.get(x, y);
-				final boolean placed = level.getAddService().addAnimateElementAt(false, monster, c, null, true);
+				final boolean placed = level.getAddService().addAnimateElementAt(false, monster, c, null,
+						true);
 				if (placed)
 					destRef.set(c);
 				return placed;

@@ -3,6 +3,7 @@ package com.hgames.core.dm.item;
 import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.Collections;
 import java.util.EnumMap;
 import java.util.Iterator;
 import java.util.List;
@@ -79,6 +80,8 @@ public interface IRunics extends Serializable {
 	 */
 	public boolean hasPositiveRunic();
 
+	public IRunics deepClone();
+
 	@Override
 	public boolean equals(Object other);
 
@@ -102,20 +105,22 @@ public interface IRunics extends Serializable {
 		public Impl(Collection<? extends IRunic> runics) {
 			this.runics = new EnumMap<RunicKind, IRunic>(RunicKind.class);
 
-			for (IRunic toPut : runics) {
-				if (toPut == null) {
-					Global.errLog(Tags.GAME, "Ooops seen a null runic. Skipping it.");
-					continue;
-				}
-				final RunicKind k = toPut.getRunicKind();
-				final IRunic inThere = this.runics.get(k);
-				if (inThere == null)
-					/* Put entry */
-					this.runics.put(k, toPut);
-				else
-					/* Update entry */
-					this.runics.put(k, new IRunic.Impl(toPut.getLevel() + inThere.getLevel(), k));
+			if (runics != null) {
+				for (IRunic toPut : runics) {
+					if (toPut == null) {
+						Global.errLog(Tags.GAME, "Ooops seen a null runic. Skipping it.");
+						continue;
+					}
+					final RunicKind k = toPut.getRunicKind();
+					final IRunic inThere = this.runics.get(k);
+					if (inThere == null)
+						/* Put entry */
+						this.runics.put(k, toPut);
+					else
+						/* Update entry */
+						this.runics.put(k, new IRunic.Impl(toPut.getLevel() + inThere.getLevel(), k));
 
+				}
 			}
 		}
 
@@ -309,6 +314,19 @@ public interface IRunics extends Serializable {
 					return true;
 			}
 			return false;
+		}
+
+		@Override
+		public IRunics deepClone() {
+			if (runics == null)
+				return new IRunics.Impl(Collections.<IRunic> emptyList());
+			final EnumMap<RunicKind, IRunic> clone = new EnumMap<RunicKind, IRunic>(RunicKind.class);
+			for (RunicKind rk : RunicKind.values()) {
+				final IRunic runic = runics.get(rk);
+				if (runic != null)
+					clone.put(rk, runic.deepClone());
+			}
+			return new Impl(clone);
 		}
 
 		@Override

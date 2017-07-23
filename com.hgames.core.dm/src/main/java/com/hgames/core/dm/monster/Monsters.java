@@ -10,6 +10,8 @@ import com.hgames.core.dm.item.Inventory;
 import com.hgames.core.dm.monster.AI.AIState;
 import com.hgames.core.dm.team.Team;
 
+import squidpony.squidmath.RNG;
+
 /**
  * Constants and helpers about monsters.
  * 
@@ -26,11 +28,16 @@ public class Monsters {
 	private static final int OGRE_HEALTH = 65;
 	private static final int ORC_HEALTH = 30;
 	private static final int CHAOS_DANCER_HEALTH = (GOBLIN_HEALTH + ORC_HEALTH) / 2;
-	private static final int GOLEM_HEALTH = ORC_HEALTH * 2;
+	private static final int KNIGHT_HEALTH = ORC_HEALTH;
+	private static final int GOLEM_HEALTH = ORC_HEALTH * 4;
 	private static final int BABY_DRAGON_HEALTH = ORC_HEALTH;
 	private static final int DRAGON_HEALTH = 150;
-	private static final int SKELETON_HEALTH = GOBLIN_HEALTH; // FIXME TOO MUCH ?
-	private static final int SPIDER_HEALTH = (GOBLIN_HEALTH + ORC_HEALTH) / 2; // FIXME TOO MUCH ?
+	private static final int SKELETON_HEALTH = GOBLIN_HEALTH; // FIXME TOO MUCH
+																// ?
+	private static final int SPIDER_HEALTH = (GOBLIN_HEALTH + ORC_HEALTH) / 2; // FIXME
+																				// TOO
+																				// MUCH
+																				// ?
 	private static final int RAT_HEALTH = 5;
 	private static final int RAT_LEADER_HEALTH = 7;
 	private static final int YOUNG_VAMPIRE_HEALTH = (ORC_HEALTH + OGRE_HEALTH) / 2;
@@ -80,7 +87,10 @@ public class Monsters {
 	 */
 	public static class MonstersFactory {
 
-		public MonstersFactory() {
+		private final /* @Nullable */ RNG stable;
+
+		public MonstersFactory(RNG stable) {
+			this.stable = stable;
 		}
 
 		public IAnimate create(Team team, MKind mkind, AI mas) {
@@ -116,6 +126,8 @@ public class Monsters {
 				return newGoblinNinja(team, mas);
 			case GOBLIN_QUEEN:
 				return newGoblinKingOrQueen(team, false, mas);
+			case KNIGHT:
+				return newKnight(team, mas);
 			case MUD_GOLEM:
 				return newGolem(team, GolemKind.MUD, mas);
 			case KOBOLD:
@@ -263,7 +275,13 @@ public class Monsters {
 			}
 			if (mk == null)
 				throw Utils.newUnmatchedISE(gk);
-			return build(IRace.GOLEM, team, mk, GOLEM_HEALTH * 2, mas, null, Inventories.MUD_GOLEM_INVENTORY);
+			return build(IRace.GOLEM, team, mk, GOLEM_HEALTH, mas, null, Inventories.MUD_GOLEM_INVENTORY);
+		}
+
+		/** @return A knight at (0, 0). */
+		private IAnimate newKnight(Team team, AI mas) {
+			return build(IRace.HUMAN_KNIGHT, team, MKind.KNIGHT, KNIGHT_HEALTH, mas, null,
+					Inventories.getKnightInventory(stable));
 		}
 
 		/** @return A kobold at (0, 0). */

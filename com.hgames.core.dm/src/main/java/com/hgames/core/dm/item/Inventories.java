@@ -2,16 +2,27 @@ package com.hgames.core.dm.item;
 
 import com.hgames.core.dm.Utils;
 import com.hgames.core.dm.item.IRunic.RunicKind;
-import com.hgames.core.dm.item.weapon.Weapon;
+import com.hgames.core.dm.item.armor.Armor.ArmorKind;
+import com.hgames.core.dm.item.armor.ArmorImpl;
+import com.hgames.core.dm.item.inventory.InventoryBuilder;
+import com.hgames.core.dm.item.potion.Potion.PotionKind;
+import com.hgames.core.dm.item.ring.RingImpl;
+import com.hgames.core.dm.item.ring.RingKind;
 import com.hgames.core.dm.item.weapon.IWeaponDamage;
+import com.hgames.core.dm.item.weapon.Weapon;
+import com.hgames.core.dm.item.weapon.Weapon.WeaponKind;
+import com.hgames.core.dm.item.weapon.WeaponImpl;
 import com.hgames.core.dm.item.weapon.Weapons;
 import com.hgames.core.dm.monster.DragonColor;
+
+import squidpony.squidmath.RNG;
 
 /**
  * Utilities and shared instances of {@link Inventory}.
  * 
  * @author smelC
  */
+// FIXME MOVE ME in inventory package
 public class Inventories {
 
 	private static final IWeaponDamage GOBLIN_IWD = new IWeaponDamage.Dices(1, 4, 1);
@@ -135,5 +146,16 @@ public class Inventories {
 			return baby ? null : GOLD_DRAGON_INVENTORY;
 		}
 		throw Utils.newUnmatchedISE(color);
+	}
+
+	public static Inventory getKnightInventory(RNG stable) {
+		final InventoryBuilder inventory = InventoryBuilder.create();
+		inventory.addWeapon(WeaponImpl.create(WeaponKind.MONSTER_ONLY, Inventories.ORC_IWD));
+		// As in Class.{*_KNIGHT}
+		inventory.addArmor(ArmorImpl.create(ArmorKind.BANDED_MAIL));
+		inventory.addRing(new RingImpl(RingKind.TOUGHNESS, 1, false));
+		if (stable != null && stable.nextBoolean())
+			inventory.addPotion(PotionKind.HEALTH);
+		return inventory.build();
 	}
 }

@@ -43,6 +43,9 @@ public interface IRunic extends Item {
 	public RunicKind getRunicKind();
 
 	@Override
+	public IRunic deepClone();
+
+	@Override
 	public boolean equals(Object o);
 
 	@Override
@@ -427,6 +430,11 @@ public interface IRunic extends Item {
 		public boolean shouldAutoPick() {
 			/* So that the AddRunicsPanel can pop up (see Game::tryMove) */
 			return true;
+		}
+
+		@Override
+		public IRunic deepClone() {
+			return new Impl(level, kind);
 		}
 
 		@Override

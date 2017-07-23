@@ -12,6 +12,9 @@ public interface Shield extends Item, ItemWithRunics, ArmorOrShield {
 
 	public ShieldKind getShieldKind();
 
+	@Override
+	public Shield deepClone();
+
 	/**
 	 * @author smelC
 	 */

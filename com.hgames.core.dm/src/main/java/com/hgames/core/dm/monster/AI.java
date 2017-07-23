@@ -10,6 +10,7 @@ import com.hgames.core.dm.Tags;
 import com.hgames.core.dm.gridelement.IAnimate;
 import com.hgames.core.dm.team.Team;
 
+import squidpony.squidgrid.Direction;
 import squidpony.squidgrid.zone.Zone;
 import squidpony.squidmath.Coord;
 
@@ -42,6 +43,8 @@ public class AI implements PathHolder, Serializable {
 	/** Can be non-{@code null} when hunting */
 	protected/* @Nullable */Coord guarding;
 
+	protected /* @Nullable */ Direction lastMoveDirection;
+
 	private static final long serialVersionUID = -6167162815894064460L;
 
 	public AI(AIState state) {
@@ -70,6 +73,13 @@ public class AI implements PathHolder, Serializable {
 
 	public/* @Nullable */Coord getGuarded() {
 		return guarding;
+	}
+
+	/**
+	 * @return The direction of the last successful move (bumps are omitted).
+	 */
+	public/* @Nullable */Direction getLastMoveDirection() {
+		return lastMoveDirection;
 	}
 
 	public void resetFrustration(boolean hunting) {
@@ -282,6 +292,10 @@ public class AI implements PathHolder, Serializable {
 		this.path = null;
 		this.frustration = 0;
 		this.huntingFrustration = 0;
+	}
+
+	public void setLastMoveDirection(Direction dir) {
+		this.lastMoveDirection = dir;
 	}
 
 	public void setZone(/* @Nullable */ Zone zone) {

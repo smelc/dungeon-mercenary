@@ -33,6 +33,7 @@ public interface Bomb extends Item, ThrowableOrSpellItem, BombOrBarrel, IAttacke
 	 */
 	public void activate(Coord where, boolean throw_);
 
+	@Override
 	public Bomb deepClone();
 
 	/**

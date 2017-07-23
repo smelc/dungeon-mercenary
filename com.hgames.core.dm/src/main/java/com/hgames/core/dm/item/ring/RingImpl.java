@@ -20,6 +20,12 @@ public final class RingImpl extends SkeletonWithBoostRunics implements Ring {
 	public static final int DEXTERITY_SPECIAL_BONUS_PER_LEVEL = WeaponKind.DAGGER
 			.getSpecialIncreasePerVanillaLevel();
 
+	/**
+	 * @param kind
+	 * @param boost
+	 *            Give 1 for the ring to do something.
+	 * @param cursed
+	 */
 	public RingImpl(RingKind kind, int boost, boolean cursed) {
 		super(boost, cursed);
 		this.kind = kind;
@@ -27,7 +33,7 @@ public final class RingImpl extends SkeletonWithBoostRunics implements Ring {
 
 	@Override
 	public Ring enchant(int amount) {
-		return amount == 0 ? this : new RingImpl(kind, boost + amount, cursed);
+		return amount == 0 ? this : new RingImpl(kind, boost + amount, isCursed);
 	}
 
 	@Override
@@ -72,12 +78,12 @@ public final class RingImpl extends SkeletonWithBoostRunics implements Ring {
 
 	@Override
 	public Ring addToRunicKindLevel(/* @Nullable */ RunicKind rk, int variation) {
-		return rk == null ? this : new RingImpl(kind, boost + variation, cursed);
+		return rk == null ? this : new RingImpl(kind, boost + variation, isCursed);
 	}
 
 	@Override
 	public ItemWithRunics curse() {
-		return cursed ? this : new RingImpl(kind, boost, true);
+		return isCursed ? this : new RingImpl(kind, boost, true);
 	}
 
 	@Override
@@ -133,6 +139,11 @@ public final class RingImpl extends SkeletonWithBoostRunics implements Ring {
 	@Override
 	public RingKind getRingKind() {
 		return kind;
+	}
+
+	@Override
+	public Ring deepClone() {
+		return new RingImpl(kind, boost, isCursed);
 	}
 
 	@Override

@@ -698,6 +698,8 @@ public class EnglishMessages extends MessagesSkeleton {
 		case RED_DRAGON:
 		case GOLD_DRAGON:
 			return colorOf(mkind.toDragonColor(), false) + " dragon";
+		case KNIGHT:
+			return "knight";
 		case MUD_GOLEM:
 			return "mud golem";
 		case KOBOLD:
@@ -1832,6 +1834,19 @@ public class EnglishMessages extends MessagesSkeleton {
 	}
 
 	@Override
+	public String theFooUsesChessKnightMove(IAnimate mover) {
+		if (mover.isPlayer())
+			return "You move amazingly fast.";
+		else {
+			final StringBuilder result = new StringBuilder();
+			result.append("The ");
+			result.append(presentMonsterKind(mover.getMonsterKind()));
+			result.append(" moves amazingly fast.");
+			return result.toString();
+		}
+	}
+
+	@Override
 	public String dealtDamageWithTo(IAnimate attacker, /* @Nullable */Weapon w, IAnimate attacked,
 			boolean kill) {
 		final StringBuilder result = new StringBuilder();
@@ -1882,6 +1897,7 @@ public class EnglishMessages extends MessagesSkeleton {
 			case GOBLIN_LEADER:
 			case GOBLIN_NECROMANCER:
 			case GOBLIN_QUEEN:
+			case KNIGHT:
 			case SKELETON:
 				result.append("cuts");
 				break;
@@ -2391,19 +2407,17 @@ public class EnglishMessages extends MessagesSkeleton {
 	}
 
 	@Override
-	public String theFooLooksHealthier(IAnimate animate, boolean much, boolean woundsClose) {
+	public String theFooLooksHealthier(IAnimate animate, boolean lifeOrHealth, boolean woundsClose) {
 		if (animate.isPlayer())
 			return "You feel better" + (woundsClose ? " as your wounds heal" : "") + ".";
 		else {
 			final StringBuilder result = new StringBuilder();
 			result.append("The ");
 			result.append(presentMonsterKind(animate.getMonsterKind()));
-			result.append(" looks ");
-			if (much)
+			result.append(" drinks a potion and suddenly looks ");
+			if (lifeOrHealth)
 				result.append("much ");
 			result.append("healthier");
-			if (woundsClose)
-				result.append(" as some of its wounds close up");
 			result.append(".");
 			return result.toString();
 		}
@@ -3963,6 +3977,7 @@ public class EnglishMessages extends MessagesSkeleton {
 		case GOBLIN_NINJA:
 		case GREEN_BABY_DRAGON:
 		case BLUE_BABY_DRAGON:
+		case KNIGHT:
 		case MUD_GOLEM:
 		case KOBOLD:
 		case KOBOLD_WIZARD:

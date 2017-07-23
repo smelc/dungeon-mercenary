@@ -29,6 +29,10 @@ public final class ArmorImpl extends Item.SkeletonWithRunics implements Armor {
 		this.ak = ak;
 	}
 
+	public static Armor create(Armor.ArmorKind ak) {
+		return new ArmorImpl(ak, null, false);
+	}
+
 	@Override
 	public int getDefense() {
 		return ak.getDefense();
@@ -101,6 +105,11 @@ public final class ArmorImpl extends Item.SkeletonWithRunics implements Armor {
 	@Override
 	public final Armor curse() {
 		return new ArmorImpl(ak, runics, true);
+	}
+
+	@Override
+	public Armor deepClone() {
+		return new ArmorImpl(ak, runics == null ? null : runics.deepClone(), isCursed);
 	}
 
 	@Override

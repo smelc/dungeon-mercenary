@@ -94,7 +94,7 @@ public final class SpecialRoomCreatorInput {
 
 	public MonstersFactory getMonstersFactory() {
 		if (mf == null)
-			mf = new MonstersFactory();
+			mf = new MonstersFactory(stable);
 		return mf;
 	}
 

@@ -21,4 +21,7 @@ public interface Ring extends ItemWithRunics {
 
 	public RingKind getRingKind();
 
+	@Override
+	public Ring deepClone();
+
 }

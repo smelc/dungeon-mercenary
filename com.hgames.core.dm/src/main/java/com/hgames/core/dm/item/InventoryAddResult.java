@@ -5,6 +5,7 @@ package com.hgames.core.dm.item;
  * 
  * @author smelC
  */
+// FIXME MOVE ME in inventory package
 public interface InventoryAddResult {
 
 	public boolean added();

@@ -60,6 +60,7 @@ public interface Weapon extends Item, ItemWithRunics {
 
 	public Weapon.WeaponKind getWeaponKind();
 
+	@Override
 	public Weapon deepClone();
 
 	/**

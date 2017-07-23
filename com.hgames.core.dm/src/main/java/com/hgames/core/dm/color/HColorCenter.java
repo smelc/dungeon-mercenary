@@ -225,6 +225,7 @@ public interface HColorCenter<T> extends IColorCenter<T> {
 		protected final T blackDragon;
 		protected final T redDragon;
 		protected final T goldDragon;
+		protected final T knight;
 		protected final T mudGolem;
 		protected final T kobold;
 		protected final T necromancer;
@@ -286,6 +287,7 @@ public interface HColorCenter<T> extends IColorCenter<T> {
 			this.blackDragon = get(DragonColor.BLACK.getColor());
 			this.redDragon = get(DragonColor.RED.getColor());
 			this.goldDragon = get(DragonColor.GOLD.getColor());
+			this.knight = get(199, 199, 199);
 			this.mudGolem = get(Colors.MUD_GOLEM);
 			this.kobold = get(126, 85, 39);
 			this.necromancer = get(61, 0, 39);
@@ -754,6 +756,8 @@ public interface HColorCenter<T> extends IColorCenter<T> {
 				return blackDragon;
 			case GOLD_DRAGON:
 				return goldDragon;
+			case KNIGHT:
+				return knight;
 			case MUD_GOLEM:
 				return mudGolem;
 			case KOBOLD:

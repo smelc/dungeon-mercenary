@@ -21,7 +21,7 @@ public enum MKind {
 	 * When this enum is completed, think about completing
 	 * IAnimate::isMostlyContactFighter.
 	 */
-	CHAOS_DANCER, CHAOS_DOG, CHAOS_FAIRY, WHITE_GHOST, GOBLIN, GOBLIN_ASSASSIN, GOBLIN_KING, GOBLIN_LEADER, GOBLIN_NECROMANCER, GOBLIN_NINJA, GOBLIN_QUEEN, GREEN_BABY_DRAGON, BLUE_BABY_DRAGON, GREEN_DRAGON, BLUE_DRAGON, RED_DRAGON, BLACK_DRAGON, GOLD_DRAGON, MUD_GOLEM, KOBOLD, KOBOLD_WIZARD, OGRE, OGRE_SHAMAN, ORC, ORC_SHAMAN, ORC_WITCH, PLAYER, RAT, RAT_LEADER, SKELETON, TROLL, MOUNTAIN_TROLL, BLACK_SPIDER, PINK_SPIDER, YOUNG_VAMPIRE, WHITE_SPIDER, URUK_HAI;
+	CHAOS_DANCER, CHAOS_DOG, CHAOS_FAIRY, WHITE_GHOST, GOBLIN, GOBLIN_ASSASSIN, GOBLIN_KING, GOBLIN_LEADER, GOBLIN_NECROMANCER, GOBLIN_NINJA, GOBLIN_QUEEN, GREEN_BABY_DRAGON, BLUE_BABY_DRAGON, GREEN_DRAGON, BLUE_DRAGON, RED_DRAGON, BLACK_DRAGON, GOLD_DRAGON, KNIGHT, MUD_GOLEM, KOBOLD, KOBOLD_WIZARD, OGRE, OGRE_SHAMAN, ORC, ORC_SHAMAN, ORC_WITCH, PLAYER, RAT, RAT_LEADER, SKELETON, TROLL, MOUNTAIN_TROLL, BLACK_SPIDER, PINK_SPIDER, YOUNG_VAMPIRE, WHITE_SPIDER, URUK_HAI;
 
 	public static final MKind[] BABY_DRAGON_KINDS;
 
@@ -35,6 +35,7 @@ public enum MKind {
 	 * @return The symbol to display for this kind.
 	 */
 	public char getSymbol() {
+		// Monsters are classified by the symbol
 		switch (this) {
 		case GREEN_BABY_DRAGON:
 		case BLUE_BABY_DRAGON:
@@ -46,7 +47,7 @@ public enum MKind {
 		case GOLD_DRAGON:
 			return 'Đ';
 		case CHAOS_DANCER:
-			return 'ù'; // FIXME CH Change me
+			return 'ḋ';
 		case CHAOS_DOG:
 			return 'd';
 		case CHAOS_FAIRY:
@@ -62,6 +63,7 @@ public enum MKind {
 			return 'g';
 		case MUD_GOLEM:
 			return 'G';
+		case KNIGHT:
 		case KOBOLD:
 		case KOBOLD_WIZARD:
 			return 'k';
@@ -107,6 +109,7 @@ public enum MKind {
 		case GOLD_DRAGON:
 		case GOBLIN:
 		case GOBLIN_LEADER:
+		case KNIGHT:
 		case KOBOLD:
 		case KOBOLD_WIZARD:
 		case OGRE_SHAMAN:
@@ -174,6 +177,7 @@ public enum MKind {
 		case BLACK_DRAGON:
 		case RED_DRAGON:
 		case GOLD_DRAGON:
+		case KNIGHT:
 		case MUD_GOLEM:
 		case KOBOLD:
 		case KOBOLD_WIZARD:
@@ -224,6 +228,7 @@ public enum MKind {
 		case GOLD_DRAGON:
 		case GREEN_BABY_DRAGON:
 		case GREEN_DRAGON:
+		case KNIGHT:
 		case KOBOLD:
 		case KOBOLD_WIZARD:
 		case MOUNTAIN_TROLL:
@@ -269,6 +274,7 @@ public enum MKind {
 		case GOLD_DRAGON:
 		case GREEN_BABY_DRAGON:
 		case GREEN_DRAGON:
+		case KNIGHT:
 		case KOBOLD:
 		case KOBOLD_WIZARD:
 		case MOUNTAIN_TROLL:
@@ -319,6 +325,7 @@ public enum MKind {
 		case GOLD_DRAGON:
 		case GREEN_BABY_DRAGON:
 		case GREEN_DRAGON:
+		case KNIGHT:
 		case KOBOLD:
 		case KOBOLD_WIZARD:
 		case MOUNTAIN_TROLL:
@@ -355,6 +362,7 @@ public enum MKind {
 		case BLACK_DRAGON:
 		case RED_DRAGON:
 		case GOLD_DRAGON:
+		case KNIGHT:
 		case KOBOLD:
 		case KOBOLD_WIZARD:
 		case MUD_GOLEM:
@@ -416,6 +424,7 @@ public enum MKind {
 		case GOBLIN_NECROMANCER:
 		case GOBLIN_NINJA:
 		case GOBLIN_QUEEN:
+		case KNIGHT:
 		case KOBOLD:
 		case KOBOLD_WIZARD:
 		case MUD_GOLEM:
@@ -465,6 +474,7 @@ public enum MKind {
 		case GOBLIN_NECROMANCER:
 		case GOBLIN_NINJA:
 		case GOBLIN_QUEEN:
+		case KNIGHT:
 		case KOBOLD:
 		case KOBOLD_WIZARD:
 		case MUD_GOLEM:
@@ -507,6 +517,7 @@ public enum MKind {
 		case GOLD_DRAGON:
 		case GREEN_BABY_DRAGON:
 		case GREEN_DRAGON:
+		case KNIGHT:
 		case KOBOLD:
 		case KOBOLD_WIZARD:
 		case MUD_GOLEM:
@@ -544,6 +555,7 @@ public enum MKind {
 		case GOBLIN_NINJA:
 		case GOBLIN_QUEEN:
 		case GREEN_BABY_DRAGON:
+		case KNIGHT:
 		case KOBOLD:
 		case KOBOLD_WIZARD:
 		case MUD_GOLEM:

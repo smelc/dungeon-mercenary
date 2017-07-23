@@ -78,7 +78,9 @@ public interface IRace extends Serializable {
 	public static final IRace GOLEM = new RaceBuilder("golem").setDelay(BASE_DELAY * 2)
 			.setSightDistance(BASE_SIGHT_DISTANCE - 2).setAccuracy(225).build();
 	public static final IRace HUMAN = new RaceBuilder("human").build();
+	public static final IRace HUMAN_KNIGHT = new RaceBuilder("human").setAccuracy(125).build();
 	public static final IRace OGRE = new RaceBuilder("ogre").setAccuracy(125).setDelay(BASE_DELAY).build();
+	public static final IRace PLAYER = new RaceBuilder("player").build();
 	public static final IRace RAT = new RaceBuilder("rat").setIntelligence(Intelligence.DUMB).setAccuracy(80)
 			.build();
 	public static final IRace SPIDER = new RaceBuilder("spider").setAccuracy(90).build();

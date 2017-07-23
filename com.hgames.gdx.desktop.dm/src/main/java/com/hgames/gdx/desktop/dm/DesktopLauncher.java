@@ -3,6 +3,7 @@ package com.hgames.gdx.desktop.dm;
 import com.badlogic.gdx.Files.FileType;
 import com.badlogic.gdx.backends.lwjgl.LwjglApplication;
 import com.badlogic.gdx.backends.lwjgl.LwjglApplicationConfiguration;
+import com.hgames.core.dm.ai.AIForAll;
 import com.hgames.gdx.dm.AndroidOrDesktopPlatformDependent;
 import com.hgames.gdx.dm.GdxApplicationAdapter;
 import com.hgames.gdx.dm.PlatformDependent;
@@ -19,6 +20,8 @@ public class DesktopLauncher {
 	 */
 	@SuppressWarnings("unused")
 	public static void main(String[] arg) {
+		assert staticChecks();
+
 		try {
 			final String title = "Dungeon Mercenary";
 			System.out.println(title + "'s desktop main is starting.");
@@ -42,6 +45,11 @@ public class DesktopLauncher {
 		} catch (Throwable e) {
 			e.printStackTrace();
 		}
+	}
+
+	private static boolean staticChecks() {
+		assert AIForAll.staticCheck();
+		return true;
 	}
 
 }

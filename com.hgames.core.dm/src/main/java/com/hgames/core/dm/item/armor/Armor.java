@@ -26,6 +26,9 @@ public interface Armor extends Item, ItemWithRunics, ArmorOrShield {
 
 	public int getVanillaBoostDamagaReductionContrib();
 
+	@Override
+	public Armor deepClone();
+
 	/**
 	 * @author smelC
 	 */

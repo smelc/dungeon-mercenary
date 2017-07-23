@@ -84,6 +84,9 @@ public class Hunting {
 
 	/** @return Whether frustration must be increased. */
 	static <T> boolean huntTarget(AIForAll<T> mte, PathHolder mas, IAnimate hunted) {
+		if (mte.tryDrinkPotion())
+			return false;
+
 		final IAnimate monster = mte.getAnimate();
 		final Level<?> level = monster.getLevel();
 		if (level == null) {

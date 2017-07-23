@@ -135,15 +135,15 @@ public final class SpellImpl extends Item.SkeletonWithBoostRunics implements Spe
 			if (variation == 0)
 				return this;
 			else
-				return new SpellImpl(variation, rk.toSpellKind(), cursed);
+				return new SpellImpl(variation, rk.toSpellKind(), isCursed);
 		} else {
-			return new SpellImpl(boost + variation, spellKind, cursed);
+			return new SpellImpl(boost + variation, spellKind, isCursed);
 		}
 	}
 
 	@Override
 	public Spell curse() {
-		return new SpellImpl(boost, spellKind, cursed);
+		return new SpellImpl(boost, spellKind, isCursed);
 	}
 
 	@Override
@@ -250,6 +250,11 @@ public final class SpellImpl extends Item.SkeletonWithBoostRunics implements Spe
 			return ORANGE_COLOR;
 		else
 			return RED_COLOR;
+	}
+
+	@Override
+	public Spell deepClone() {
+		return new SpellImpl(boost, spellKind, isCursed);
 	}
 
 	@Override
