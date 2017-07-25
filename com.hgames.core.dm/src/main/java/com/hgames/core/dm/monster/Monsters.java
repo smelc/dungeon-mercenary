@@ -32,12 +32,8 @@ public class Monsters {
 	private static final int GOLEM_HEALTH = ORC_HEALTH * 4;
 	private static final int BABY_DRAGON_HEALTH = ORC_HEALTH;
 	private static final int DRAGON_HEALTH = 150;
-	private static final int SKELETON_HEALTH = GOBLIN_HEALTH; // FIXME TOO MUCH
-																// ?
-	private static final int SPIDER_HEALTH = (GOBLIN_HEALTH + ORC_HEALTH) / 2; // FIXME
-																				// TOO
-																				// MUCH
-																				// ?
+	private static final int SKELETON_HEALTH = GOBLIN_HEALTH;
+	private static final int SPIDER_HEALTH = (GOBLIN_HEALTH + ORC_HEALTH) / 2;
 	private static final int RAT_HEALTH = 5;
 	private static final int RAT_LEADER_HEALTH = 7;
 	private static final int YOUNG_VAMPIRE_HEALTH = (ORC_HEALTH + OGRE_HEALTH) / 2;

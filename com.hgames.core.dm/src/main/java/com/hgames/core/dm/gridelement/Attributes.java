@@ -88,9 +88,12 @@ public final class Attributes implements Serializable {
 					}
 					continue;
 				case TEMPORARY:
-					// FIXME FIXME Call shouldBeRemoved
 					final Effect te = (Effect) e;
 					change |= te.tickTurn(detail);
+					if (te.shouldBeRemoved()) {
+						it.remove();
+						change |= true;
+					}
 					continue;
 				}
 				throw Utils.newUnmatchedISE(c);
