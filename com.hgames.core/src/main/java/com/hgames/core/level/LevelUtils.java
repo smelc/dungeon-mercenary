@@ -15,7 +15,7 @@ import com.hgames.core.PathChoosingMode;
 import com.hgames.core.PathChoosingSolver;
 import com.hgames.core.Tags;
 import com.hgames.core.Utils;
-import com.hgames.core.grid.IGridConfiguration.RawMapSymbol;
+import com.hgames.core.grid.DungeonSymbols;
 import com.hgames.core.gridelement.Animates;
 import com.hgames.core.gridelement.IAnimate;
 import com.hgames.core.gridelement.IMapCell;
@@ -486,7 +486,7 @@ public class LevelUtils {
 	static boolean containsOnlyRawSymbols(char[][] rawMap) {
 		final int width = rawMap.length;
 		final int height = width == 0 ? 0 : rawMap[0].length;
-		final Set<Character> valids = RawMapSymbol.toChars();
+		final Set<Character> valids = DungeonSymbols.toChars();
 		for (int x = 0; x < width; x++) {
 			for (int y = 0; y < height; y++) {
 				final char c = rawMap[x][y];

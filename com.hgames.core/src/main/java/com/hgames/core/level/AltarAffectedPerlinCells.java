@@ -5,6 +5,7 @@ import java.util.Collections;
 import java.util.HashSet;
 import java.util.Set;
 
+import com.hgames.core.grid.DungeonSymbols;
 import com.hgames.core.grid.IGridConfiguration.RawMapSymbol;
 import com.hgames.core.gridelement.wall.Altar;
 
@@ -68,7 +69,7 @@ public class AltarAffectedPerlinCells implements Serializable {
 	}
 
 	public static boolean validForAltar(char rawMapSymbol) {
-		return RawMapSymbol.FLOOR.sym == rawMapSymbol;
+		return DungeonSymbols.getSym(RawMapSymbol.FLOOR) == rawMapSymbol;
 	}
 
 	private static Set<Coord> computeAffecteds(PatternKind pk, Coord center) {

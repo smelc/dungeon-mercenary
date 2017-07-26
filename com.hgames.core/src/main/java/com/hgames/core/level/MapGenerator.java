@@ -11,6 +11,7 @@ import java.util.Queue;
 import com.hgames.core.Global;
 import com.hgames.core.Utils;
 import com.hgames.core.game.Game.UnbuildableLevel;
+import com.hgames.core.grid.DungeonSymbols;
 import com.hgames.core.grid.Grids;
 import com.hgames.core.grid.IGridConfiguration.RawMapSymbol;
 import com.hgames.rhogue.generation.corridor.CorridorComputer;
@@ -177,7 +178,7 @@ public interface MapGenerator {
 			if (grasses == null) {
 				/* Need to compute it */
 				final ArrayList<short[]> islands = CoordPacker
-						.split(CoordPacker.pack(rawMap, RawMapSymbol.GRASS.getSym()));
+						.split(CoordPacker.pack(rawMap, DungeonSymbols.getSym(RawMapSymbol.GRASS)));
 				grasses = new ArrayList<>(islands.size());
 				/* Translate from short[] to Coord[] */
 				for (short[] island : islands)
@@ -196,9 +197,9 @@ public interface MapGenerator {
 		}
 
 		public boolean hasStairs(Coord stairUp, Coord stairDown) {
-			if (rawMap[stairUp.x][stairUp.y] != RawMapSymbol.STAIR_UP.getSym())
+			if (rawMap[stairUp.x][stairUp.y] != DungeonSymbols.getSym(RawMapSymbol.STAIR_UP))
 				return false;
-			if (rawMap[stairDown.x][stairDown.y] != RawMapSymbol.STAIR_DOWN.getSym())
+			if (rawMap[stairDown.x][stairDown.y] != DungeonSymbols.getSym(RawMapSymbol.STAIR_DOWN))
 				return false;
 			return true;
 		}
@@ -227,12 +228,12 @@ public interface MapGenerator {
 			final CorridorComputer cc = new CorridorComputer(map) {
 				@Override
 				protected boolean isCorridor(char c) {
-					return RawMap.isCorridorCell(RawMapSymbol.ofSym(c));
+					return RawMap.isCorridorCell(DungeonSymbols.ofSym(c));
 				}
 
 				@Override
 				protected boolean isCorridorNeighbor(char c) {
-					return RawMap.isCorridorNeighborCell(RawMapSymbol.ofSym(c));
+					return RawMap.isCorridorNeighborCell(DungeonSymbols.ofSym(c));
 				}
 
 			};
@@ -266,7 +267,7 @@ public interface MapGenerator {
 					/*
 					 * Should be useless, because it is the default symbol ('.')
 					 */
-					rrf.addFloorCharacter(rms.getSym());
+					rrf.addFloorCharacter(DungeonSymbols.getSym(rms));
 					continue;
 				case CHASM:
 				case DOOR:
@@ -278,7 +279,7 @@ public interface MapGenerator {
 				case WALL:
 				case DEEP_WATER:
 					/* Consider as wall for placing altars */
-					rrf.removeFloorCharacter(rms.getSym());
+					rrf.removeFloorCharacter(DungeonSymbols.getSym(rms));
 					continue;
 				}
 				throw Utils.newUnmatchedISE(rms);

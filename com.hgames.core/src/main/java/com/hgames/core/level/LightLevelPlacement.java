@@ -17,6 +17,7 @@ import com.hgames.core.Utils;
 import com.hgames.core.color.HColorCenter;
 import com.hgames.core.game.IGame;
 import com.hgames.core.grid.ILevelColors;
+import com.hgames.core.grid.DungeonSymbols;
 import com.hgames.core.grid.IGridConfiguration.RawMapSymbol;
 import com.hgames.core.grid.ILevelColors.Layer;
 import com.hgames.core.gridelement.IAnimate;
@@ -1281,7 +1282,7 @@ public class LightLevelPlacement {
 			final int adjacentx = x + d.deltaX;
 			final int adjacenty = y + d.deltaY;
 			if (0 <= adjacentx && adjacentx < width && 0 <= adjacenty && adjacenty < height
-					&& rmss.contains(RawMapSymbol.ofSym(rawMap[adjacentx][adjacenty])))
+					&& rmss.contains(DungeonSymbols.ofSym(rawMap[adjacentx][adjacenty])))
 				return true;
 		}
 		return false;

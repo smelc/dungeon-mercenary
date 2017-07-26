@@ -2,6 +2,7 @@ package com.hgames.core.level;
 
 import com.hgames.core.Global;
 import com.hgames.core.Utils;
+import com.hgames.core.grid.DungeonSymbols;
 import com.hgames.core.grid.IGridConfiguration.RawMapSymbol;
 import com.hgames.core.level.Level.SearchMapsKind;
 
@@ -21,7 +22,7 @@ public class Searchs {
 		final double[][] weights = new double[width][height];
 		for (int x = 0; x < width; x++) {
 			for (int y = 0; y < height; y++) {
-				final RawMapSymbol rms = RawMapSymbol.ofSym(rawMap[x][y]);
+				final RawMapSymbol rms = DungeonSymbols.ofSym(rawMap[x][y]);
 				if (rms == null) {
 					Global.errLog(SquidTags.GENERATION, "Unexpected state in Level::getAStarSearch");
 					weights[x][y] = 0d;
@@ -58,7 +59,7 @@ public class Searchs {
 			final double[][] weights = new double[width][height];
 			for (int x = 0; x < width; x++) {
 				for (int y = 0; y < height; y++) {
-					final RawMapSymbol rms = RawMapSymbol.ofSym(rawMap[x][y]);
+					final RawMapSymbol rms = DungeonSymbols.ofSym(rawMap[x][y]);
 					if (rms == null) {
 						Global.errLog(SquidTags.GENERATION, "Unexpected state in Level::getAStarSearch");
 						weights[x][y] = 0d;
@@ -215,7 +216,7 @@ public class Searchs {
 			for (int y = 0; y < h; y++) {
 				// Don't inline me, handy to debug
 				final char c = rawMap[x][y];
-				final RawMapSymbol rms = RawMapSymbol.ofSym(c);
+				final RawMapSymbol rms = DungeonSymbols.ofSym(c);
 				if (rms == null) {
 					assert false;
 					/* In doubt */

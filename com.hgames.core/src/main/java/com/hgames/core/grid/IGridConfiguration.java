@@ -1,10 +1,7 @@
 package com.hgames.core.grid;
 
 import java.io.Serializable;
-import java.util.HashSet;
-import java.util.Set;
 
-import com.hgames.core.Utils;
 import com.hgames.core.gridelement.IMapCell;
 
 /**
@@ -69,69 +66,25 @@ public interface IGridConfiguration extends Serializable {
 	 */
 	public static enum RawMapSymbol {
 		/** The chasm symbol */
-		CHASM(Constants.CHASM),
+		CHASM,
 		/** The floor symbol */
-		FLOOR(Constants.DOT),
+		FLOOR,
 		/** The door symbol */
-		DOOR(Constants.DOOR),
+		DOOR,
 		/** The grass symbol */
-		GRASS(Constants.GRASS),
+		GRASS,
 		/** The high grass symbol */
-		HIGH_GRASS(Constants.HIGH_GRASS),
+		HIGH_GRASS,
 		/** The shallow water symbol */
-		SHALLOW_WATER(Constants.SHALLOW_WATER),
+		SHALLOW_WATER,
 		/** The stair down symbol */
-		STAIR_DOWN(Constants.STAIR_DOWN),
+		STAIR_DOWN,
 		/** The stair up symbol */
-		STAIR_UP(Constants.STAIR_UP),
+		STAIR_UP,
 		/** The wall symbol */
-		WALL(Constants.WALL),
+		WALL,
 		/** The deep water symbol */
-		DEEP_WATER(Constants.DEEP_WATER);
-
-		public final char sym;
-
-		private RawMapSymbol(char sym) {
-			this.sym = sym;
-		}
-
-		public char getSym() {
-			return sym;
-		}
-
-		public boolean acceptableForPathBetweenStairs() {
-			switch (this) {
-			case CHASM:
-			case DEEP_WATER:
-			case STAIR_DOWN:
-			case STAIR_UP:
-			case WALL:
-				return false;
-			case DOOR:
-			case FLOOR:
-			case GRASS:
-			case HIGH_GRASS:
-			case SHALLOW_WATER:
-				return true;
-			}
-			throw Utils.newUnmatchedISE(this);
-		}
-
-		public static /* @Nullable */ RawMapSymbol ofSym(char c) {
-			for (RawMapSymbol rms : RawMapSymbol.values()) {
-				if (rms.sym == c)
-					return rms;
-			}
-			return null;
-		}
-
-		public static Set<Character> toChars() {
-			final RawMapSymbol[] rmss = RawMapSymbol.values();
-			final Set<Character> result = new HashSet<Character>(rmss.length);
-			for (RawMapSymbol rms : rmss)
-				result.add(rms.getSym());
-			return result;
-		}
+		DEEP_WATER
 	}
 
 	public static final IGridConfiguration DEFAULT_CONFIG = new DefaultGridConfiguration();
