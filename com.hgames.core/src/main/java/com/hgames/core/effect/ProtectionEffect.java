@@ -4,6 +4,8 @@ import com.hgames.core.Global;
 import com.hgames.core.Tags;
 import com.hgames.rhogue.effect.IEffect;
 
+import squidpony.squidmath.RNG;
+
 /**
  * @author smelC
  */
@@ -27,6 +29,12 @@ public final class ProtectionEffect implements IEffect {
 
 	public void addToAbsorb(int diff) {
 		absorb += diff;
+	}
+
+	@Override
+	public boolean tickTurn(RNG rng) {
+		/* Nothing done */
+		return false;
 	}
 
 	@Override

@@ -148,8 +148,8 @@ public class DrawOptions {
 		final int awareness = inventory.getAwareness();
 		final int aware = awareness == 0 ? 0
 				: (awareness * RingKind.AWARENESS_MULTIPLIER) + (int) Math.floor(ae.getSightDistance());
-		INSTANCE.update(level, c, ae.getTeam(), perlin, attrs.getFuryLevel(), attrs.getParalysisLevel(),
-				attrs.getPoisoningLevel(), aware, telepathic, inWater, attrs.isOnFire(), showBurieds,
+		INSTANCE.update(level, c, ae.getTeam(), perlin, attrs.getLevel(EffectKind.FURY), attrs.getLevel(EffectKind.PARALYSIS),
+				attrs.getLevel(EffectKind.POISON), aware, telepathic, inWater, attrs.hasEffect(EffectKind.ON_FIRE), showBurieds,
 				highlight);
 		return INSTANCE;
 	}

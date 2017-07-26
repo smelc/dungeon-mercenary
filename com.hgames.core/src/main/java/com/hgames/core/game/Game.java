@@ -29,6 +29,7 @@ import com.hgames.core.attack.SwordSpecialAttackSolver;
 import com.hgames.core.attack.IAttackSolver.Spatter;
 import com.hgames.core.color.HColorCenter;
 import com.hgames.core.dungeonmercenary.DMLevelGenerator;
+import com.hgames.core.effect.EffectKind;
 import com.hgames.core.grid.DrawOptions;
 import com.hgames.core.gridelement.IAnimate;
 import com.hgames.core.gridelement.IMapCell;
@@ -245,7 +246,7 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 		}
 
 		final boolean player = element.isPlayer();
-		if (element.getAttributes().isParalyzed()) {
+		if (element.getAttributes().hasEffect(EffectKind.PARALYSIS)) {
 			if (!player)
 				Global.errLog(Tags.AI, "Paralyzed monsters should not call this method");
 			return TryMoveResult.CONSUMED;

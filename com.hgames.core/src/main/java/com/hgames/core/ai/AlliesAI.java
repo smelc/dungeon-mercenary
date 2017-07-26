@@ -7,6 +7,7 @@ import java.util.List;
 import com.hgames.core.Global;
 import com.hgames.core.Tags;
 import com.hgames.core.Utils;
+import com.hgames.core.effect.EffectKind;
 import com.hgames.core.gridelement.IAnimate;
 import com.hgames.core.level.Level;
 import com.hgames.core.monster.AI;
@@ -58,7 +59,7 @@ public class AlliesAI<T> extends AIForAll<T> {
 			/* Cannot do */
 			return;
 
-		if (animate.getAttributes().isParalyzed())
+		if (animate.getAttributes().hasEffect(EffectKind.PARALYSIS))
 			/* Easy */
 			return;
 

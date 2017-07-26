@@ -2,6 +2,8 @@ package com.hgames.core.effect;
 
 import com.hgames.rhogue.effect.IEffect;
 
+import squidpony.squidmath.RNG;
+
 /**
  * @author smelC
  */
@@ -11,6 +13,12 @@ public class LastingEffect implements IEffect {
 
 	public LastingEffect() {
 		/* Nothing to do */
+	}
+
+	@Override
+	public boolean tickTurn(RNG rng) {
+		/* Nothing to do */
+		return false;
 	}
 
 	@Override

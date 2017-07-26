@@ -179,7 +179,7 @@ public class ContactAttackSolver<T> extends BinaryAttackSolverSkeleton<T> {
 
 		final boolean autoHits;
 		final boolean hits;
-		if (attackedAttrs.isParalyzed())
+		if (attackedAttrs.hasEffect(EffectKind.PARALYSIS))
 			/* Attacked element is paralyzed: auto hit */
 			autoHits = true;
 		else if (!attackerAttrs.discovered) {
@@ -317,7 +317,7 @@ public class ContactAttackSolver<T> extends BinaryAttackSolverSkeleton<T> {
 
 		/* fury bonus */
 		/* If this is changed, so should fury's description */
-		final int fbonus = attacker.getAttributes().getFuryLevel();
+		final int fbonus = attacker.getAttributes().getLevel(EffectKind.FURY);
 		/* blood lust multiplier */
 		final int blbonus = 0 < attacked.getAttributes().getLevel(EffectKind.BLOOD_LUST) ? 1 : 0;
 		/* paralysis multiplier: paralyzed enemies takes triple damages */

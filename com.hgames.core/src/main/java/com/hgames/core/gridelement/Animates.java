@@ -6,13 +6,13 @@ import com.hgames.core.Colors;
 import com.hgames.core.Global;
 import com.hgames.core.Tags;
 import com.hgames.core.Utils;
-import com.hgames.core.effect.Effect;
 import com.hgames.core.effect.EffectKind;
 import com.hgames.core.effect.ManyColorsEffect;
 import com.hgames.core.messages.IMessages;
 import com.hgames.core.mutprimitive.MutableInt;
 import com.hgames.lib.color.IColor;
 import com.hgames.lib.color.ImmutableIColor;
+import com.hgames.rhogue.effect.IEffect;
 import com.hgames.rhogue.game.IMessageService;
 
 import squidpony.squidmath.RNG;
@@ -30,8 +30,8 @@ public class Animates {
 			return null;
 		else {
 			final Attributes attrs = ae.getAttributes();
-			final IColor paralysisLight = EffectKind.PARALYSIS.toColor(attrs.getParalysisLevel());
-			final IColor poisonLight = EffectKind.POISON.toColor(attrs.getPoisoningLevel());
+			final IColor paralysisLight = EffectKind.PARALYSIS.toColor(attrs.getLevel(EffectKind.PARALYSIS));
+			final IColor poisonLight = EffectKind.POISON.toColor(attrs.getLevel(EffectKind.POISON));
 			return ImmutableIColor.mean(paralysisLight, poisonLight);
 		}
 	}
@@ -46,7 +46,7 @@ public class Animates {
 		final Attributes attrs = animate.getAttributes();
 		if (attrs == null)
 			return -1;
-		final Effect effect = attrs.getTemporaryEffect(EffectKind.MANY_COLORS);
+		final IEffect effect = attrs.getTemporaryEffect(EffectKind.MANY_COLORS);
 		if (effect == null || effect.shouldBeRemoved())
 			return -1;
 		if (!(effect instanceof ManyColorsEffect)) {
@@ -59,7 +59,7 @@ public class Animates {
 
 	public static int getFuryLevel(IAnimate ae) {
 		final Attributes attrs = ae.getAttributes();
-		return attrs == null ? 0 : attrs.getFuryLevel();
+		return attrs == null ? 0 : attrs.getLevel(EffectKind.FURY);
 	}
 
 	public static boolean isHidden(IAnimate ae) {
@@ -77,7 +77,7 @@ public class Animates {
 
 	public static boolean isParalyzed(IAnimate ae) {
 		final Attributes attrs = ae.getAttributes();
-		return attrs != null && attrs.isParalyzed();
+		return attrs != null && attrs.hasEffect(EffectKind.PARALYSIS);
 	}
 
 	public static boolean allLiving(Collection<? extends IAnimate> aes) {

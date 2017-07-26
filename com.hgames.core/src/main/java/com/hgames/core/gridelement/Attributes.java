@@ -12,7 +12,6 @@ import com.hgames.core.Tags;
 import com.hgames.core.Utils;
 import com.hgames.core.attack.SpellBook;
 import com.hgames.core.effect.Effect;
-import com.hgames.core.effect.EffectCategory;
 import com.hgames.core.effect.EffectKind;
 import com.hgames.core.effect.LastingEffect;
 import com.hgames.core.effect.ManyColorsEffect;
@@ -27,9 +26,10 @@ import com.hgames.rhogue.effect.IEffect;
 import squidpony.squidmath.RNG;
 
 /**
- * Specificities of monsters and players.
- * 
- * FIXME CH Remove distinction between temporary and lasting effects.
+ * Specificities of monsters and players. Don't try to remove the difference
+ * between temporary and lasting effects. I thought it was doable at some point,
+ * but I finally don't see how to workaround the invariant that temporary
+ * effects are attached to instances of {@link Effect}.
  * 
  * @author smelC
  */
@@ -55,46 +55,26 @@ public final class Attributes implements Serializable {
 	}
 
 	/**
-	 * Records that a turn is being done.
-	 * 
-	 * @return If something changed
+	 * @param k
+	 *            The effect to add. Can be a lasting or a temporary effect. If
+	 *            a temporary effect is used, its duration will be taken from
+	 *            {@link EffectKind#getDuration()}.
 	 */
-	boolean tickTurn(RNG detail, /* @Nullable */ MutableInt manyColorsContribution) {
-		boolean change = false;
-		if (spellBook != null) {
-			final int manyColorsLevel = getLevel(EffectKind.MANY_COLORS);
-			change |= spellBook.tickTurn(manyColorsLevel, manyColorsContribution);
-		}
-		if (effects != null && !effects.isEmpty()) {
-			final Iterator<EffectKind> it = effects.keySet().iterator();
-			while (it.hasNext()) {
-				final EffectKind k = it.next();
-				final IEffect e = effects.get(k);
-				final EffectCategory c = k.getCategory();
-				switch (c) {
-				case LASTING:
-					if (e.shouldBeRemoved()) {
-						it.remove();
-						change |= true;
-					}
-					continue;
-				case TEMPORARY:
-					final Effect te = (Effect) e;
-					change |= te.tickTurn(detail);
-					if (te.shouldBeRemoved()) {
-						it.remove();
-						change |= true;
-					}
-					continue;
-				}
-				throw Utils.newUnmatchedISE(c);
-			}
-		}
-		return change;
+	public final void addEffect(EffectKind k) {
+		addEffect0(k, -1);
 	}
 
 	/**
 	 * @param k
+	 */
+	public final void addLastingEffect(EffectKind k) {
+		addEffect(k);
+	}
+
+	/**
+	 * @param k
+	 *            The effect to add. Must be a temporary effect, otherwise
+	 *            nothing will be done.
 	 * @param duration
 	 *            The duration to use, or something negative if
 	 *            {@link EffectKind#getDuration()} must be used.
@@ -102,31 +82,11 @@ public final class Attributes implements Serializable {
 	public void addTemporaryEffect(EffectKind k, int duration) {
 		switch (k.getCategory()) {
 		case LASTING:
-			Global.errLog(Tags.GAME, "Cannot add a lasting effect via Attributes::addTemporaryEffect");
+			Global.errLog(Tags.GAME, "Not adding a lasting effect via " + Attributes.class.getSimpleName()
+					+ "::addTemporaryEffect");
 			return;
 		case TEMPORARY:
-			if (effects == null)
-				effects = new EnumMap<EffectKind, IEffect>(EffectKind.class);
-			Effect te = (Effect) effects.get(k);
-			if (te == null) {
-				te = buildTemporaryEffect(k, duration);
-				effects.put(k, te);
-			} else
-				te.addNewEffect(duration);
-			return;
-		}
-		throw Utils.newUnmatchedISE(k.getCategory());
-	}
-
-	public void addLastingEffect(EffectKind k) {
-		switch (k.getCategory()) {
-		case LASTING:
-			if (effects == null)
-				effects = new EnumMap<EffectKind, IEffect>(EffectKind.class);
-			effects.put(k, new LastingEffect());
-			return;
-		case TEMPORARY:
-			Global.errLog(Tags.GAME, "Cannot add a temporary effect via Attributes::addLastingEffect");
+			addEffect0(k, duration);
 			return;
 		}
 		throw Utils.newUnmatchedISE(k.getCategory());
@@ -170,13 +130,40 @@ public final class Attributes implements Serializable {
 		effects.put(key, fresh);
 	}
 
-	public int getFuryLevel() {
-		final Effect te = getTemporaryEffect(EffectKind.FURY);
-		return te == null ? 0 : te.nbActive();
+	public void removeAllEffects() {
+		this.effects = null;
 	}
 
-	public boolean isParalyzed() {
-		return 0 < getLevel(EffectKind.PARALYSIS);
+	public void removeEffect(EffectKind tek) {
+		if (effects != null)
+			effects.remove(tek);
+	}
+
+	public /* @Nullable */ Effect getTemporaryEffect(EffectKind tek) {
+		switch (tek.getCategory()) {
+		case LASTING:
+			Global.errLog(Tags.GAME,
+					"Instances of " + Effect.class + " should not be retrieved via getTemporaryEffect("
+							+ EffectKind.class.getSimpleName() + ")");
+			return null;
+		case TEMPORARY:
+			if (effects == null)
+				return null;
+			else {
+				final IEffect e = effects.get(tek);
+				if (e == null || e instanceof Effect)
+					return (Effect) e;
+				else {
+					Utils.logUnexpectedType(Tags.GAME, e, Effect.class);
+					return null;
+				}
+			}
+		}
+		throw Utils.newUnmatchedISE(tek.getCategory());
+	}
+
+	public IEffect getEffect(EffectKind k) {
+		return effects == null ? null : effects.get(k);
 	}
 
 	public int getLevel(EffectKind tek) {
@@ -197,14 +184,6 @@ public final class Attributes implements Serializable {
 				throw Utils.newUnmatchedISE(tek.getCategory());
 			}
 		}
-	}
-
-	public int getParalysisLevel() {
-		return getLevel(EffectKind.PARALYSIS);
-	}
-
-	public int getPoisoningLevel() {
-		return getLevel(EffectKind.POISON);
 	}
 
 	public int getPoisoningDuration() {
@@ -238,16 +217,24 @@ public final class Attributes implements Serializable {
 		return (ProtectionEffect) effect;
 	}
 
+	public int getNbSpells() {
+		return spellBook == null ? 0 : spellBook.getNbSpells();
+	}
+
+	public Spell getSpell(SpellKind sk) {
+		return spellBook == null ? null : spellBook.getSpell(sk);
+	}
+
+	public /* @Nullable */ SpellBook getSpellBook() {
+		return spellBook;
+	}
+
 	public boolean hasBloodLust() {
 		return 0 < getLevel(EffectKind.BLOOD_LUST);
 	}
 
-	public boolean isTelepathic() {
-		return 0 < getLevel(EffectKind.TELEPATHY) || 0 < getLevel(EffectKind.PERMANENTLY_TELEPATHIC);
-	}
-
-	public boolean isOnFire() {
-		return 0 < getLevel(EffectKind.ON_FIRE);
+	public boolean hasSpellBook() {
+		return spellBook != null;
 	}
 
 	public boolean hasSpellReady(SpellKind sk) {
@@ -259,8 +246,8 @@ public final class Attributes implements Serializable {
 		}
 	}
 
-	public Spell getSpell(SpellKind sk) {
-		return spellBook == null ? null : spellBook.getSpell(sk);
+	public boolean isTelepathic() {
+		return 0 < getLevel(EffectKind.TELEPATHY) || 0 < getLevel(EffectKind.PERMANENTLY_TELEPATHIC);
 	}
 
 	public boolean hasEffect(EffectKind tek) {
@@ -281,16 +268,6 @@ public final class Attributes implements Serializable {
 			}
 			return true;
 		}
-	}
-
-	public void removeAllEffects() {
-		this.effects = null;
-	}
-
-	public void removeEffect(EffectKind tek) {
-		if (effects == null)
-			return;
-		effects.remove(tek);
 	}
 
 	public final List<TemporaryEffect> toTemporaryEffects() {
@@ -320,77 +297,51 @@ public final class Attributes implements Serializable {
 		}
 	}
 
-	public int getNbSpells() {
-		return spellBook == null ? 0 : spellBook.getNbSpells();
-	}
-
-	public boolean hasSpellBook() {
-		return spellBook != null;
-	}
-
-	public /* @Nullable */ SpellBook getSpellBook() {
-		return spellBook;
-	}
-
-	public /* @Nullable */ Effect getTemporaryEffect(EffectKind tek) {
-		switch (tek.getCategory()) {
-		case LASTING:
-			Global.errLog(Tags.GAME,
-					"Instances of " + Effect.class + " should not be retrieved via getTemporaryEffect("
-							+ EffectKind.class.getSimpleName() + ")");
-			return null;
-		case TEMPORARY:
-			if (effects == null)
-				return null;
-			else {
-				final IEffect e = effects.get(tek);
-				if (e == null)
-					return null;
-				else {
-					if (e instanceof Effect) {
-						return (Effect) e;
-					} else {
-						Global.errLog(Tags.GAME,
-								"Seeing an instance of " + e.getClass().getSimpleName() + " attached to "
-										+ tek + ", whereas an instance of " + Effect.class.getSimpleName()
-										+ " is expected");
-						return null;
-					}
+	/**
+	 * Records that a turn is being done.
+	 * 
+	 * @return If something changed
+	 */
+	boolean tickTurn(RNG detail, /* @Nullable */ MutableInt manyColorsContribution) {
+		boolean change = false;
+		if (spellBook != null) {
+			final int manyColorsLevel = getLevel(EffectKind.MANY_COLORS);
+			change |= spellBook.tickTurn(manyColorsLevel, manyColorsContribution);
+		}
+		if (effects != null && !effects.isEmpty()) {
+			final Iterator<EffectKind> it = effects.keySet().iterator();
+			while (it.hasNext()) {
+				final EffectKind k = it.next();
+				final IEffect e = effects.get(k);
+				change |= e.tickTurn(detail);
+				if (e.shouldBeRemoved()) {
+					it.remove();
+					change |= true;
 				}
 			}
 		}
-		throw Utils.newUnmatchedISE(tek.getCategory());
+		return change;
 	}
 
-	/*
-	 * This method works for temporary effects to, despite its name; hence this
-	 * code:
-	 */
-	public IEffect getLastingEffect(EffectKind k) {
-		return effects == null ? null : effects.get(k);
-	}
-
-	/**
-	 * @author smelC
-	 */
-	public class TemporaryEffect {
-
-		public final EffectKind tek;
-		public final int remaining;
-		public final int duration;
-
-		public TemporaryEffect(EffectKind tek, int remaining, int duration) {
-			this.tek = tek;
-			this.remaining = remaining;
-			assert remaining <= duration;
-			this.duration = duration;
+	private void addEffect0(EffectKind k, int duration) {
+		switch (k.getCategory()) {
+		case LASTING:
+			if (effects == null)
+				effects = new EnumMap<EffectKind, IEffect>(EffectKind.class);
+			effects.put(k, new LastingEffect());
+			return;
+		case TEMPORARY:
+			if (effects == null)
+				effects = new EnumMap<EffectKind, IEffect>(EffectKind.class);
+			Effect te = (Effect) effects.get(k);
+			if (te == null) {
+				te = buildTemporaryEffect(k, duration);
+				effects.put(k, te);
+			} else
+				te.addNewEffect(duration);
+			return;
 		}
-
-		@Override
-		public String toString() {
-			return tek + ": " + remaining + "/" + duration;
-		}
-
+		throw Utils.newUnmatchedISE(k.getCategory());
 	}
 
 	/**
@@ -429,5 +380,28 @@ public final class Attributes implements Serializable {
 			throw Utils.newUnmatchedISE(k);
 		}
 		throw Utils.newUnmatchedISE(k.getCategory());
+	}
+
+	/**
+	 * @author smelC
+	 */
+	public class TemporaryEffect {
+
+		public final EffectKind tek;
+		public final int remaining;
+		public final int duration;
+
+		public TemporaryEffect(EffectKind tek, int remaining, int duration) {
+			this.tek = tek;
+			this.remaining = remaining;
+			assert remaining <= duration;
+			this.duration = duration;
+		}
+
+		@Override
+		public String toString() {
+			return tek + ": " + remaining + "/" + duration;
+		}
+
 	}
 }

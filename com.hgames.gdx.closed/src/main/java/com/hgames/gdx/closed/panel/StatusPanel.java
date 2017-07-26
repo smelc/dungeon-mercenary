@@ -768,7 +768,7 @@ public class StatusPanel extends Actor implements IStatusPanel {
 	 */
 	private float drawProtection(Batch batch, IAnimate ae, float x, float y, float width, int aefh) {
 		final Attributes attrs = ae.getAttributes();
-		final IEffect protection = attrs.getLastingEffect(EffectKind.PROTECTION);
+		final IEffect protection = attrs.getEffect(EffectKind.PROTECTION);
 		if (protection == null || !validProtection(protection))
 			return 0.0f;
 		/* Put protection on the right */
