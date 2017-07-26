@@ -105,18 +105,18 @@ public class MenusManager implements IGameMenusManager, AchievementsRecordingHan
 			return;
 		}
 
-		clearPanelWithinThis(true);
+		clearPanel(true);
 		layoutInGameMenuAtMapTopWhat(new AltarPanel(game, player, altar), true, true);
 	}
 
 	@Override
 	public void openForgeMenu(IAnimate player, Forge forge) {
-		clearPanelWithinThis(true);
+		clearPanel(true);
 		layoutInGameMenuAtMapTopWhat(new ForgePanel(game, player, forge), true, true);
 	}
 
 	public void openHelpTextPanel() {
-		clearPanelWithinThis(true);
+		clearPanel(true);
 		final ConcreteTextPanel ctp = new ConcreteTextPanel(game, true, PanelKind.HELP);
 		ctp.borderSize = 0;
 		final HColorCenter<Color> hcc = game.getColorCenter();
@@ -175,7 +175,7 @@ public class MenusManager implements IGameMenusManager, AchievementsRecordingHan
 
 	@Override
 	public void openToggableMenu(ToggableMenu tp, IAnimate player) {
-		clearPanelWithinThis(true);
+		clearPanel(true);
 		switch (tp) {
 		case CAST:
 			layoutInGameMenuAtMapTopWhat(new CastPanel(game, player), true, true);
@@ -220,7 +220,7 @@ public class MenusManager implements IGameMenusManager, AchievementsRecordingHan
 	}
 
 	public void openItemActionPanel(IAnimate player, Item item, boolean inventoryPanelRoot) {
-		clearPanelWithinThis(true);
+		clearPanel(true);
 
 		final ItemPanel<?, ?> itemPanel = createItemPanel(player, item, inventoryPanelRoot);
 		openMenuAtMapTopWhat(itemPanel, /* take focus */ true, /* right */ false);
@@ -228,7 +228,7 @@ public class MenusManager implements IGameMenusManager, AchievementsRecordingHan
 
 	@Override
 	public void openFirstRunicsMenu(IAnimate player, IRunic toPut, boolean inventoryPanelRoot) {
-		clearPanelWithinThis(true);
+		clearPanel(true);
 
 		layoutInGameMenuAtMapTopWhat(new AddRunicPanel(game, player, toPut, inventoryPanelRoot), true, true);
 	}
@@ -236,7 +236,7 @@ public class MenusManager implements IGameMenusManager, AchievementsRecordingHan
 	@Override
 	public void openSecondRunicsMenu(IAnimate player, ItemWithRunics item, IRunic toPut,
 			boolean inventoryPanelRoot) {
-		clearPanelWithinThis(true);
+		clearPanel(true);
 
 		layoutInGameMenuAtMapTopWhat(
 				new ChooseBoostRunicDestinationPanel(game, player, item, toPut, inventoryPanelRoot), true,
@@ -259,12 +259,12 @@ public class MenusManager implements IGameMenusManager, AchievementsRecordingHan
 
 	@Override
 	public void openUnequipMenu(IAnimate ae, Item i) {
-		clearPanelWithinThis(true);
+		clearPanel(true);
 		layoutInGameMenuAtMapTopWhat(new UnequipPanel(game, ae, i), true, true);
 	}
 
 	public void openMenuAtMapTopWhat(InGameMenu bp, boolean takeFocus, boolean left) {
-		clearPanelWithinThis(true);
+		clearPanel(true);
 		layoutInGameMenuAtMapTopWhat(bp, takeFocus, left);
 	}
 
@@ -273,18 +273,18 @@ public class MenusManager implements IGameMenusManager, AchievementsRecordingHan
 	 *            {@link Direction#NONE} for a centered menu.
 	 */
 	public void openMenuAtMapTopWhat(HPanel tp, boolean takeFocus, Direction layoutDir) {
-		clearPanelWithinThis(true);
+		clearPanel(true);
 		layoutTextPanel(tp, takeFocus, layoutDir);
 	}
 
 	public void openTextPanel(ConcreteTextPanel tp, boolean takeFocus) {
-		clearPanelWithinThis(true);
+		clearPanel(true);
 		layoutTextPanel(tp, takeFocus, Direction.NONE);
 	}
 
 	@Override
 	public void openDiveIntoDepthsQuestion(IAnimate animate, Direction jumpingDir) {
-		clearPanelWithinThis(true);
+		clearPanel(true);
 		final HPanel yesOrNo = new DiveIntoTheDepthsQuestionPanel(game,
 				game.getSerifFont(SerifFontUser.TEXT_PANEL), animate, jumpingDir);
 		layoutTextPanel(yesOrNo, true, Direction.NONE);
@@ -292,7 +292,7 @@ public class MenusManager implements IGameMenusManager, AchievementsRecordingHan
 
 	@Override
 	public void openYouCannotDiveIntoDepthsNotification() {
-		clearPanelWithinThis(true);
+		clearPanel(true);
 		final HPanel yesOrNo = new YouCannotDiveIntoTheDepthsPanel(game,
 				game.getSerifFont(SerifFontUser.TEXT_PANEL));
 		layoutTextPanel(yesOrNo, true, Direction.NONE);
@@ -307,7 +307,7 @@ public class MenusManager implements IGameMenusManager, AchievementsRecordingHan
 			return;
 		}
 
-		clearPanelWithinThis(true);
+		clearPanel(true);
 
 		final ConcreteTextPanel ctp = new SuggestionPanel(game);
 		ctp.setCapturesInput(false);
@@ -322,7 +322,7 @@ public class MenusManager implements IGameMenusManager, AchievementsRecordingHan
 			return;
 		}
 
-		clearPanelWithinThis(true);
+		clearPanel(true);
 
 		final ConcreteTextPanel ctp = new ConcreteTextPanel(game, false, PanelKind.OTHER);
 		ctp.setCapturesInput(false);
@@ -409,49 +409,48 @@ public class MenusManager implements IGameMenusManager, AchievementsRecordingHan
 
 	@Override
 	public void closeToggableMenu(ToggableMenu tp) {
-		clearPanelWithinThis(false);
+		clearPanel(false);
 	}
 
 	@Override
 	public void closeAltarMenu() {
-		clearPanelWithinThis(false);
+		clearPanel(false);
 	}
 
 	public void closeHelpTextPanel() {
-		clearPanelWithinThis(false);
+		clearPanel(false);
 	}
 
 	@Override
 	public void closeForgeMenu() {
-		clearPanelWithinThis(false);
+		clearPanel(false);
 	}
 
 	@Override
 	public void closeFirstRunicsMenu() {
-		clearPanelWithinThis(false);
+		clearPanel(false);
 	}
 
 	@Override
 	public void closeSecondRunicsMenu() {
-		clearPanelWithinThis(false);
+		clearPanel(false);
 	}
 
 	public void closeResumeSaveQuitMenu() {
-		clearPanelWithinThis(false);
+		clearPanel(false);
 	}
 
 	@Override
 	public void closeUnequipMenu() {
-		clearPanelWithinThis(false);
+		clearPanel(false);
 	}
 
 	@Override
 	public boolean closeAnyMenu() {
-		return clearPanelWithinThis(false);
+		return clearPanel(false);
 	}
 
-	// FIXME CH Rename me into clearPanel
-	boolean clearPanelWithinThis(boolean force) {
+	boolean clearPanel(boolean force) {
 		if (panel == null)
 			/* Nothing to do */
 			return false;
@@ -464,7 +463,7 @@ public class MenusManager implements IGameMenusManager, AchievementsRecordingHan
 		}
 
 		Global.infoLog(Tags.MENUS, "Closing " + panel);
-		clearPanel(panel);
+		clearHPanel(panel);
 
 		Global.logIfDebug(Tags.INPUT,
 				"[" + getClass().getSimpleName() + "] Setting stage keyboard focus to null", false);
@@ -476,8 +475,7 @@ public class MenusManager implements IGameMenusManager, AchievementsRecordingHan
 		return true;
 	}
 
-	// FIXME CH Rename me into clearHPanel
-	private void clearPanel(HPanel hpanel) {
+	private void clearHPanel(HPanel hpanel) {
 		final Actor a = hpanel.getActor();
 		final Array<Actor> actors = game.stage.getActors();
 		actors.removeValue(a, true);
@@ -495,13 +493,13 @@ public class MenusManager implements IGameMenusManager, AchievementsRecordingHan
 			public void run() {
 				if (MenusManager.this.panel == ctp)
 					/* It's still me */
-					MenusManager.this.clearPanelWithinThis(true);
+					MenusManager.this.clearPanel(true);
 				else
 					/*
 					 * I've been replaced in MenusManager, but I should be
 					 * disposed nevertheless
 					 */
-					MenusManager.this.clearPanel(ctp);
+					MenusManager.this.clearHPanel(ctp);
 			}
 		})));
 		/* Code reading this Action is in ConcreteTextPanel */

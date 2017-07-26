@@ -4,6 +4,7 @@ import static squidpony.SquidTags.GENERATION;
 
 import java.io.Serializable;
 import java.util.ArrayList;
+import java.util.BitSet;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.EnumMap;
@@ -690,16 +691,15 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 					"Moved " + ge + " from " + oldx + "," + oldy + " to " + newx + "," + newy);
 
 		{
-			// FIXME CH use BitSet when upgrading GWT version
-			Set<Integer> toRemove = null;
+			BitSet toRemove = null;
 			for (int i = 0; i < nbse; i++) {
 				final IEventHandler stepEffect = stepEffects.get(i);
 				/* Can mute the inventory */
 				stepEffect.postMove(game, ge, cdest);
 				if (stepEffect.shouldBeRemoved()) {
 					if (toRemove == null)
-						toRemove = new HashSet<Integer>(nbse);
-					toRemove.add(i);
+						toRemove = new BitSet();
+					toRemove.set(i);
 					if (Global.DEBUG)
 						Global.infoLog(Tags.GAME, "Scheduling an instance of "
 								+ stepEffect.getClass().getSimpleName() + " for removal");
