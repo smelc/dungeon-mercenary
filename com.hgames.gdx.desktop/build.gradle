@@ -1,8 +1,8 @@
 apply plugin: "java"
 apply plugin: "eclipse"
 
-project.ext.mainClassName = "com.hgames.gdx.desktop.dm.DesktopLauncher"
-project.ext.assetsDir = new File("../com.hgames.gdx.dm/assets");
+project.ext.mainClassName = "com.hgames.gdx.desktop.DesktopLauncher"
+project.ext.assetsDir = new File("../com.hgames.gdx/assets");
 
 task run(dependsOn: classes, type: JavaExec) {
     main = project.mainClassName
@@ -37,7 +37,7 @@ shadowJar {
 
 eclipse {
     project {
-        linkedResource name: 'assets', type: '2', location: 'PARENT-1-PROJECT_LOC/com.hgames.gdx.dm/assets'
+        linkedResource name: 'assets', type: '2', location: 'PARENT-1-PROJECT_LOC/com.hgames.gdx/assets'
     }
 }
 

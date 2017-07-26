@@ -37,13 +37,13 @@ allprojects {
     }
 }
 
-project(":com.hgames.gdx.dm") {
+project(":com.hgames.gdx.closed") {
     apply plugin: "java"
 }
 
 def javaVersion = JavaVersion.VERSION_1_7;
 
-project(":com.hgames.gdx.desktop.dm") {
+project(":com.hgames.gdx.desktop") {
     apply plugin: "java"
     apply plugin: 'com.github.johnrengelman.shadow'
 
@@ -57,7 +57,7 @@ project(":com.hgames.gdx.desktop.dm") {
             + javaVersion + ", but found " + foundVersion);
 
     dependencies {
-        compile project(":com.hgames.gdx.dm")
+        compile project(":com.hgames.gdx.closed")
         compile "com.badlogicgames.gdx:gdx-backend-lwjgl:$gdxVersion"
         compile "com.badlogicgames.gdx:gdx-platform:$gdxVersion:natives-desktop"
     }
@@ -70,7 +70,7 @@ project(":android") {
     configurations { natives }
 
     dependencies {
-        compile project(":com.hgames.gdx.dm")
+        compile project(":com.hgames.gdx.closed")
         compile "com.badlogicgames.gdx:gdx-backend-android:$gdxVersion"
         natives "com.badlogicgames.gdx:gdx-platform:$gdxVersion:natives-armeabi"
         natives "com.badlogicgames.gdx:gdx-platform:$gdxVersion:natives-armeabi-v7a"
@@ -81,12 +81,12 @@ project(":android") {
 }
 */
 
-project(":com.hgames.gdx.html.dm") {
+project(":com.hgames.gdx.html") {
     apply plugin: "gwt"
     apply plugin: "war"
 
     dependencies {
-        compile project(":com.hgames.gdx.dm")
+        compile project(":com.hgames.gdx.closed")
         compile "com.badlogicgames.gdx:gdx-backend-gwt:$gdxVersion"
         compile "com.badlogicgames.gdx:gdx:$gdxVersion:sources"
         compile "com.badlogicgames.gdx:gdx-backend-gwt:$gdxVersion:sources"

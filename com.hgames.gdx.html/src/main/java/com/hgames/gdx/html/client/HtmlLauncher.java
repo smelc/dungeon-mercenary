@@ -1,4 +1,4 @@
-package com.hgames.gdx.html.dm.client;
+package com.hgames.gdx.html.client;
 
 import java.io.InputStream;
 import java.io.OutputStream;
@@ -29,7 +29,7 @@ import com.hgames.gdx.closed.GdxApplicationAdapter;
 import com.hgames.gdx.closed.PlatformDependent;
 import com.hgames.gdx.gamejolt.GdxGameJolt;
 import com.hgames.gdx.gamejolt.GwtGdxGameJolt;
-import com.hgames.gdx.html.dm.KongregateAPI;
+import com.hgames.gdx.html.KongregateAPI;
 
 import squidpony.squidmath.RNG;
 

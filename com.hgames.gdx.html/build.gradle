@@ -6,8 +6,8 @@ gwt {
     minHeapSize="1G"
 
     src = files(file("src/main/java")) // Needs to be in front of "modules" below.
-    modules 'com.hgames.gdx.html.dm.GdxDefinition'
-    devModules 'com.hgames.gdx.html.dm.GdxDefinitionSuperdev'
+    modules 'com.hgames.gdx.html.GdxDefinition'
+    devModules 'com.hgames.gdx.html.GdxDefinitionSuperdev'
     project.webAppDirName = 'webapp'
 
     compiler {
@@ -45,8 +45,8 @@ draftWar {
 }
 
 task addSource << {
-	sourceSets.main.compileClasspath += files(project(':com.hgames.gdx.html.dm').sourceSets.main.allJava.srcDirs)
-	sourceSets.main.compileClasspath += files(project(':com.hgames.gdx.dm').sourceSets.main.allJava.srcDirs)
+	sourceSets.main.compileClasspath += files(project(':com.hgames.gdx.html').sourceSets.main.allJava.srcDirs)
+	sourceSets.main.compileClasspath += files(project(':com.hgames.gdx.closed').sourceSets.main.allJava.srcDirs)
 	sourceSets.main.compileClasspath += files(project(':com.hgames.gdx').sourceSets.main.allJava.srcDirs)
 	sourceSets.main.compileClasspath += files(project(':com.hgames.gdx.gamejolt').sourceSets.main.allJava.srcDirs)
 	sourceSets.main.compileClasspath += files(project(':com.hgames.core').sourceSets.main.allJava.srcDirs)

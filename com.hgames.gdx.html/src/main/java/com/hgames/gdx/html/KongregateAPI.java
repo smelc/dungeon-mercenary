@@ -1,4 +1,4 @@
-package com.hgames.gdx.html.dm;
+package com.hgames.gdx.html;
 
 import com.hgames.core.Global;
 import com.hgames.core.Tags;

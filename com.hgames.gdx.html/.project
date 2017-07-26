@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <projectDescription>
-	<name>com.hgames.gdx.html.dm</name>
+	<name>com.hgames.gdx.html</name>
 	<comment></comment>
 	<projects>
 		<project>com.hgames.gdx</project>
@@ -34,7 +34,7 @@
 	</natures>
 	<filteredResources>
 		<filter>
-			<id>1485184491251</id>
+			<id>0</id>
 			<name></name>
 			<type>26</type>
 			<matcher>
@@ -43,7 +43,7 @@
 			</matcher>
 		</filter>
 		<filter>
-			<id>1485184491251</id>
+			<id>0</id>
 			<name></name>
 			<type>26</type>
 			<matcher>

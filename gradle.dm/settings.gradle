@@ -3,11 +3,11 @@ project(':com.hgames.gdx.desktop').projectDir = new File('../com.hgames.gdx.desk
 
 /* include 'android' */
 
-include 'com.hgames.gdx.html.dm'
-project(':com.hgames.gdx.html.dm').projectDir = new File('../com.hgames.gdx.html.dm')
+include 'com.hgames.gdx.html'
+project(':com.hgames.gdx.html').projectDir = new File('../com.hgames.gdx.html')
 
-include 'com.hgames.gdx.dm'
-project(':com.hgames.gdx.dm').projectDir = new File('../com.hgames.gdx.dm')
+include 'com.hgames.gdx.closed'
+project(':com.hgames.gdx.closed').projectDir = new File('../com.hgames.gdx.closed')
 
 include 'com.hgames.core'
 project(':com.hgames.core').projectDir = new File('../com.hgames.core')
