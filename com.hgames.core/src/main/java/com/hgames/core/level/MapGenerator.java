@@ -13,9 +13,9 @@ import com.hgames.core.Utils;
 import com.hgames.core.game.Game.UnbuildableLevel;
 import com.hgames.core.grid.DungeonSymbols;
 import com.hgames.core.grid.Grids;
-import com.hgames.core.grid.IGridConfiguration.RawMapSymbol;
 import com.hgames.rhogue.generation.corridor.CorridorComputer;
 import com.hgames.rhogue.generation.corridor.Corridors;
+import com.hgames.rhogue.generation.map.DungeonSymbol;
 
 import squidpony.SquidTags;
 import squidpony.squidgrid.mapping.Rectangle;
@@ -178,7 +178,7 @@ public interface MapGenerator {
 			if (grasses == null) {
 				/* Need to compute it */
 				final ArrayList<short[]> islands = CoordPacker
-						.split(CoordPacker.pack(rawMap, DungeonSymbols.getSym(RawMapSymbol.GRASS)));
+						.split(CoordPacker.pack(rawMap, DungeonSymbols.getSym(DungeonSymbol.GRASS)));
 				grasses = new ArrayList<>(islands.size());
 				/* Translate from short[] to Coord[] */
 				for (short[] island : islands)
@@ -197,9 +197,9 @@ public interface MapGenerator {
 		}
 
 		public boolean hasStairs(Coord stairUp, Coord stairDown) {
-			if (rawMap[stairUp.x][stairUp.y] != DungeonSymbols.getSym(RawMapSymbol.STAIR_UP))
+			if (rawMap[stairUp.x][stairUp.y] != DungeonSymbols.getSym(DungeonSymbol.STAIR_UP))
 				return false;
-			if (rawMap[stairDown.x][stairDown.y] != DungeonSymbols.getSym(RawMapSymbol.STAIR_DOWN))
+			if (rawMap[stairDown.x][stairDown.y] != DungeonSymbols.getSym(DungeonSymbol.STAIR_DOWN))
 				return false;
 			return true;
 		}
@@ -240,7 +240,7 @@ public interface MapGenerator {
 			return cc;
 		}
 
-		public static boolean isCorridorCell(RawMapSymbol rms) {
+		public static boolean isCorridorCell(DungeonSymbol rms) {
 			switch (rms) {
 			case CHASM:
 			case DEEP_WATER:
@@ -261,7 +261,7 @@ public interface MapGenerator {
 
 		private static RectangleRoomFinder buildRectangleRoomsFinder(char[][] rawMap) {
 			final RectangleRoomFinder rrf = new RectangleRoomFinder(rawMap);
-			for (RawMapSymbol rms : RawMapSymbol.values()) {
+			for (DungeonSymbol rms : DungeonSymbol.values()) {
 				switch (rms) {
 				case FLOOR:
 					/*
@@ -287,7 +287,7 @@ public interface MapGenerator {
 			return rrf;
 		}
 
-		private static boolean isCorridorNeighborCell(RawMapSymbol rms) {
+		private static boolean isCorridorNeighborCell(DungeonSymbol rms) {
 			switch (rms) {
 			case WALL:
 			case STAIR_DOWN:

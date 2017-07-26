@@ -61,32 +61,6 @@ public interface IGridConfiguration extends Serializable {
 
 	public double getDefaultLightResistance();
 
-	/**
-	 * @author smelC
-	 */
-	public static enum RawMapSymbol {
-		/** The chasm symbol */
-		CHASM,
-		/** The floor symbol */
-		FLOOR,
-		/** The door symbol */
-		DOOR,
-		/** The grass symbol */
-		GRASS,
-		/** The high grass symbol */
-		HIGH_GRASS,
-		/** The shallow water symbol */
-		SHALLOW_WATER,
-		/** The stair down symbol */
-		STAIR_DOWN,
-		/** The stair up symbol */
-		STAIR_UP,
-		/** The wall symbol */
-		WALL,
-		/** The deep water symbol */
-		DEEP_WATER
-	}
-
 	public static final IGridConfiguration DEFAULT_CONFIG = new DefaultGridConfiguration();
 
 	/**

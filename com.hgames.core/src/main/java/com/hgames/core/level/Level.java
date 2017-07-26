@@ -28,7 +28,6 @@ import com.hgames.core.grid.Grid;
 import com.hgames.core.grid.Grids;
 import com.hgames.core.grid.IGridConfiguration;
 import com.hgames.core.grid.ILevelColors;
-import com.hgames.core.grid.IGridConfiguration.RawMapSymbol;
 import com.hgames.core.grid.ILevelColors.Layer;
 import com.hgames.core.gridelement.Animates;
 import com.hgames.core.gridelement.IAnimate;
@@ -71,6 +70,7 @@ import com.hgames.lib.collection.list.Lists;
 import com.hgames.lib.collection.multiset.EnumMultiset;
 import com.hgames.lib.color.IColor;
 import com.hgames.lib.color.ImmutableIColor;
+import com.hgames.rhogue.generation.map.DungeonSymbol;
 import com.hgames.rhogue.level.ILevel;
 
 import squidpony.SquidTags;
@@ -453,7 +453,7 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 		for (int i = 0; i < width; ++i) {
 			for (int j = 0; j < height; j++) {
 				final char c = rawMap[i][j];
-				final RawMapSymbol rms = DungeonSymbols.ofSym(c);
+				final DungeonSymbol rms = DungeonSymbols.ofSym(c);
 				if (rms == null) {
 					Global.errLog(SquidTags.GENERATION, "Unexpected state in " + getClass().getSimpleName()
 							+ "::fillBackgroundColorsAndWalkables");
@@ -536,16 +536,16 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 						x++;
 					backgroundColors[i][j] = currentColor;
 
-					if (rms == RawMapSymbol.STAIR_UP)
+					if (rms == DungeonSymbol.STAIR_UP)
 						start = coord;
-					else if (rms == RawMapSymbol.STAIR_DOWN)
+					else if (rms == DungeonSymbol.STAIR_DOWN)
 						exit = coord;
 
 					continue;
 				}
 				case SHALLOW_WATER:
 				case DEEP_WATER: {
-					final boolean shallow = rms == RawMapSymbol.SHALLOW_WATER;
+					final boolean shallow = rms == DungeonSymbol.SHALLOW_WATER;
 					(shallow ? floors : deepWaters).add(coord);
 					backgroundColors[i][j] = colors.getWater(shallow, Layer.BG,
 							((IMapCell.Floor) mc).getLiquidOrPlant().i);
@@ -815,7 +815,7 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 	/**
 	 * Please avoid calling this method.
 	 */
-	public void updateRawMap(int x, int y, RawMapSymbol rms) {
+	public void updateRawMap(int x, int y, DungeonSymbol rms) {
 		this.rawMap[x][y] = DungeonSymbols.getSym(rms);
 	}
 
@@ -849,7 +849,7 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 		if (!done)
 			return;
 
-		final RawMapSymbol rms = novel.toRawMapSymbol();
+		final DungeonSymbol rms = novel.toRawMapSymbol();
 		rawMap[x][y] = DungeonSymbols.getSym(rms);
 		updateSearchMaps(x, y, rms);
 		assert floorBefore != null && chasmBefore != null;
@@ -978,7 +978,7 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 					break;
 				}
 				final boolean onEdge = grid.isOnEdge(x, y);
-				final RawMapSymbol rms = onEdge ? RawMapSymbol.WALL : RawMapSymbol.FLOOR;
+				final DungeonSymbol rms = onEdge ? DungeonSymbol.WALL : DungeonSymbol.FLOOR;
 				updateSearchMaps(x, y, rms);
 				rawMap[x][y] = DungeonSymbols.getSym(rms);
 				if (!onEdge) {
@@ -1500,8 +1500,8 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 		return grid == null ? Grids.printc(rawMap) : grid.toString();
 	}
 
-	Set<Coord> turnFoosIntoBlahsOrBackInRawMap(RawMapSymbol in, /* @Nullable */ Set<Coord> doors,
-			RawMapSymbol out) {
+	Set<Coord> turnFoosIntoBlahsOrBackInRawMap(DungeonSymbol in, /* @Nullable */ Set<Coord> doors,
+			DungeonSymbol out) {
 		if (doors == null) {
 			/* Turning doors into walls */
 			final int w = rawMap.length;
@@ -1510,7 +1510,7 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 			final char out_ = DungeonSymbols.getSym(out);
 			for (int x = 0; x < w; x++) {
 				for (int y = 0; y < h; y++) {
-					final RawMapSymbol rms = DungeonSymbols.ofSym(rawMap[x][y]);
+					final DungeonSymbol rms = DungeonSymbols.ofSym(rawMap[x][y]);
 					if (rms == in) {
 						rawMap[x][y] = out_;
 						result.add(Coord.get(x, y));
@@ -1554,13 +1554,13 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 		/* Will only contain locations where the cell is a IMapCell.Wall */
 		final ArrayList<Coord> wallsEligibleForTorches = genProcTorches ? pool.obtainALC() : null;
 
-		final EnumSet<RawMapSymbol> rmss = EnumSet.noneOf(RawMapSymbol.class);
-		rmss.add(RawMapSymbol.FLOOR);
-		rmss.add(RawMapSymbol.GRASS);
+		final EnumSet<DungeonSymbol> rmss = EnumSet.noneOf(DungeonSymbol.class);
+		rmss.add(DungeonSymbol.FLOOR);
+		rmss.add(DungeonSymbol.GRASS);
 
 		for (int x = 0; x < width; x++) {
 			for (int y = 0; y < height; y++) {
-				final RawMapSymbol rms = DungeonSymbols.ofSym(rawMap[x][y]);
+				final DungeonSymbol rms = DungeonSymbols.ofSym(rawMap[x][y]);
 				if (rms == null) {
 					Global.log(SquidTags.GENERATION, "Unexpected state in " + getClass().getSimpleName()
 							+ "::fillBackgroundColorsAndWalkables", true);
@@ -1580,16 +1580,16 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 					continue;
 				case GRASS:
 				case HIGH_GRASS:
-					result[x][y] = new IMapCell.Floor((rms == RawMapSymbol.GRASS ? FloorTerrain.GRASSES
+					result[x][y] = new IMapCell.Floor((rms == DungeonSymbol.GRASS ? FloorTerrain.GRASSES
 							: FloorTerrain.HIGH_GRASSES)[0]);
 					continue;
 				case STAIR_UP:
 				case STAIR_DOWN:
 				case WALL: {
 					final StairKind sk;
-					if (rms == RawMapSymbol.STAIR_UP) {
+					if (rms == DungeonSymbol.STAIR_UP) {
 						sk = depth == STARTING_DEPTH ? StairKind.ARCH : StairKind.UP;
-					} else if (rms == RawMapSymbol.STAIR_DOWN) {
+					} else if (rms == DungeonSymbol.STAIR_DOWN) {
 						sk = depth == MAX_DEPTH ? StairKind.ESCAPE : StairKind.DOWN;
 					} else
 						sk = null;
@@ -2057,7 +2057,7 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 		throw Utils.newUnmatchedISE(smk);
 	}
 
-	private void updateSearchMaps(int x, int y, RawMapSymbol rms) {
+	private void updateSearchMaps(int x, int y, DungeonSymbol rms) {
 		if (waterbornMap != null)
 			waterbornMap.update(x, y, rms);
 		if (flyersMap != null)
@@ -2239,7 +2239,7 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 			}
 		}
 
-		protected void update(int x, int y, RawMapSymbol rms) {
+		protected void update(int x, int y, DungeonSymbol rms) {
 			if (starSearch != null) {
 				final double weight = Searchs.aStarWeight(rms, kind);
 				final int width = starSearch.getWidth();

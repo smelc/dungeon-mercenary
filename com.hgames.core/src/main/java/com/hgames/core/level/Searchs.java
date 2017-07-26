@@ -3,8 +3,8 @@ package com.hgames.core.level;
 import com.hgames.core.Global;
 import com.hgames.core.Utils;
 import com.hgames.core.grid.DungeonSymbols;
-import com.hgames.core.grid.IGridConfiguration.RawMapSymbol;
 import com.hgames.core.level.Level.SearchMapsKind;
+import com.hgames.rhogue.generation.map.DungeonSymbol;
 
 import squidpony.SquidTags;
 import squidpony.squidai.DijkstraMap;
@@ -22,7 +22,7 @@ public class Searchs {
 		final double[][] weights = new double[width][height];
 		for (int x = 0; x < width; x++) {
 			for (int y = 0; y < height; y++) {
-				final RawMapSymbol rms = DungeonSymbols.ofSym(rawMap[x][y]);
+				final DungeonSymbol rms = DungeonSymbols.ofSym(rawMap[x][y]);
 				if (rms == null) {
 					Global.errLog(SquidTags.GENERATION, "Unexpected state in Level::getAStarSearch");
 					weights[x][y] = 0d;
@@ -36,7 +36,7 @@ public class Searchs {
 		return new AStarSearch(weights, searchType);
 	}
 
-	static double aStarWeight(RawMapSymbol rms, SearchMapsKind smk) {
+	static double aStarWeight(DungeonSymbol rms, SearchMapsKind smk) {
 		switch (smk) {
 		case WATERBORN:
 			return aStarWaterbornWeight(rms);
@@ -59,7 +59,7 @@ public class Searchs {
 			final double[][] weights = new double[width][height];
 			for (int x = 0; x < width; x++) {
 				for (int y = 0; y < height; y++) {
-					final RawMapSymbol rms = DungeonSymbols.ofSym(rawMap[x][y]);
+					final DungeonSymbol rms = DungeonSymbols.ofSym(rawMap[x][y]);
 					if (rms == null) {
 						Global.errLog(SquidTags.GENERATION, "Unexpected state in Level::getAStarSearch");
 						weights[x][y] = 0d;
@@ -75,7 +75,7 @@ public class Searchs {
 		throw Utils.newUnmatchedISE(smk);
 	}
 
-	static double dijsktraWeight(RawMapSymbol rms, SearchMapsKind smk) {
+	static double dijsktraWeight(DungeonSymbol rms, SearchMapsKind smk) {
 		switch (smk) {
 		case WATERBORN:
 			return dijkstraWaterbornWeight(rms);
@@ -87,7 +87,7 @@ public class Searchs {
 		throw Utils.newUnmatchedISE(smk);
 	}
 
-	private static double aStarClassicalWeight(RawMapSymbol rms) {
+	private static double aStarClassicalWeight(DungeonSymbol rms) {
 		switch (rms) {
 		case DOOR:
 		case FLOOR:
@@ -109,7 +109,7 @@ public class Searchs {
 		throw Utils.newUnmatchedISE(rms);
 	}
 
-	private static double aStarFlyingWeight(RawMapSymbol rms) {
+	private static double aStarFlyingWeight(DungeonSymbol rms) {
 		switch (rms) {
 		case CHASM:
 		case DOOR:
@@ -128,7 +128,7 @@ public class Searchs {
 		throw Utils.newUnmatchedISE(rms);
 	}
 
-	private static double aStarWaterbornWeight(RawMapSymbol rms) {
+	private static double aStarWaterbornWeight(DungeonSymbol rms) {
 		switch (rms) {
 		case CHASM:
 		case DOOR:
@@ -148,7 +148,7 @@ public class Searchs {
 		throw Utils.newUnmatchedISE(rms);
 	}
 
-	private static double dijkstraClassicalWeight(RawMapSymbol rms) {
+	private static double dijkstraClassicalWeight(DungeonSymbol rms) {
 		switch (rms) {
 		case DOOR:
 		case FLOOR:
@@ -168,7 +168,7 @@ public class Searchs {
 		throw Utils.newUnmatchedISE(rms);
 	}
 
-	private static double dijkstraFlyingWeight(RawMapSymbol rms) {
+	private static double dijkstraFlyingWeight(DungeonSymbol rms) {
 		switch (rms) {
 		case CHASM:
 		case DOOR:
@@ -188,7 +188,7 @@ public class Searchs {
 		throw Utils.newUnmatchedISE(rms);
 	}
 
-	private static double dijkstraWaterbornWeight(RawMapSymbol rms) {
+	private static double dijkstraWaterbornWeight(DungeonSymbol rms) {
 		switch (rms) {
 		case CHASM:
 		case DOOR:
@@ -216,7 +216,7 @@ public class Searchs {
 			for (int y = 0; y < h; y++) {
 				// Don't inline me, handy to debug
 				final char c = rawMap[x][y];
-				final RawMapSymbol rms = DungeonSymbols.ofSym(c);
+				final DungeonSymbol rms = DungeonSymbols.ofSym(c);
 				if (rms == null) {
 					assert false;
 					/* In doubt */
@@ -230,7 +230,7 @@ public class Searchs {
 		return map;
 	}
 
-	public static double astarMapWeightForStairsPath(RawMapSymbol rms) {
+	public static double astarMapWeightForStairsPath(DungeonSymbol rms) {
 		switch (rms) {
 		case DOOR:
 		case FLOOR:

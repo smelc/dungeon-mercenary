@@ -8,9 +8,9 @@ import java.util.Map;
 import java.util.Set;
 
 import com.hgames.core.Global;
-import com.hgames.core.grid.IGridConfiguration.RawMapSymbol;
 import com.hgames.core.level.MapGenerator.RawMap;
 import com.hgames.rhogue.generation.corridor.Corridors;
+import com.hgames.rhogue.generation.map.DungeonSymbol;
 
 import squidpony.SquidTags;
 import squidpony.squidai.ZOI;
@@ -98,9 +98,9 @@ public class ZOIComputer {
 
 		final Set<Coord> doors, grasses;
 		{
-			doors = level.turnFoosIntoBlahsOrBackInRawMap(RawMapSymbol.DOOR, null, RawMapSymbol.WALL);
+			doors = level.turnFoosIntoBlahsOrBackInRawMap(DungeonSymbol.DOOR, null, DungeonSymbol.WALL);
 			if (redCarpetOrSpecialRooms)
-				grasses = level.turnFoosIntoBlahsOrBackInRawMap(RawMapSymbol.GRASS, null, RawMapSymbol.WALL);
+				grasses = level.turnFoosIntoBlahsOrBackInRawMap(DungeonSymbol.GRASS, null, DungeonSymbol.WALL);
 			else
 				grasses = Collections.emptySet();
 		}
@@ -108,9 +108,9 @@ public class ZOIComputer {
 		final ZOI zoi = new ZOI(centers, level.rawMap, Radius.CIRCLE);
 
 		{
-			level.turnFoosIntoBlahsOrBackInRawMap(RawMapSymbol.DOOR, doors, RawMapSymbol.WALL);
+			level.turnFoosIntoBlahsOrBackInRawMap(DungeonSymbol.DOOR, doors, DungeonSymbol.WALL);
 			if (redCarpetOrSpecialRooms)
-				level.turnFoosIntoBlahsOrBackInRawMap(RawMapSymbol.GRASS, grasses, RawMapSymbol.WALL);
+				level.turnFoosIntoBlahsOrBackInRawMap(DungeonSymbol.GRASS, grasses, DungeonSymbol.WALL);
 		}
 
 		final short[][] zois = zoi.calculate();

@@ -2,10 +2,10 @@ package com.hgames.core.gridelement.wall;
 
 import com.hgames.core.color.IFGColorProvider;
 import com.hgames.core.grid.Constants;
-import com.hgames.core.grid.IGridConfiguration.RawMapSymbol;
 import com.hgames.core.gridelement.CellDrawingConfiguration;
 import com.hgames.core.gridelement.IMapCell.Wall;
 import com.hgames.core.monster.IGuardable;
+import com.hgames.rhogue.generation.map.DungeonSymbol;
 
 /**
  * @author smelC
@@ -82,7 +82,7 @@ public final class Torch extends Wall {
 	}
 
 	@Override
-	public RawMapSymbol toRawMapSymbol() {
-		return RawMapSymbol.WALL;
+	public DungeonSymbol toRawMapSymbol() {
+		return DungeonSymbol.WALL;
 	}
 }

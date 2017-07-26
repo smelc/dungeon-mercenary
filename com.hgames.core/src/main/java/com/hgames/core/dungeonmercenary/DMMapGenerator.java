@@ -24,7 +24,6 @@ import com.hgames.core.game.Game.UnbuildableLevel;
 import com.hgames.core.grid.Constants;
 import com.hgames.core.grid.DungeonSymbols;
 import com.hgames.core.grid.Grids;
-import com.hgames.core.grid.IGridConfiguration.RawMapSymbol;
 import com.hgames.core.level.Level;
 import com.hgames.core.level.MapGenerator;
 import com.hgames.core.level.Searchs;
@@ -32,6 +31,7 @@ import com.hgames.lib.Pair;
 import com.hgames.lib.choice.PriorityCell;
 import com.hgames.lib.collection.list.Lists;
 import com.hgames.rhogue.generation.corridor.CorridorComputer;
+import com.hgames.rhogue.generation.map.DungeonSymbol;
 import com.hgames.rhogue.zone.Zones;
 
 import squidpony.SquidTags;
@@ -112,8 +112,8 @@ public class DMMapGenerator implements MapGenerator {
 			 * This loop computes valid walls for stairs, swaps SquidLib's
 			 * second symbol for doors, and compute doors.
 			 */
-			final char wall = DungeonSymbols.getSym(RawMapSymbol.WALL);
-			final char empty = DungeonSymbols.getSym(RawMapSymbol.FLOOR);
+			final char wall = DungeonSymbols.getSym(DungeonSymbol.WALL);
+			final char empty = DungeonSymbols.getSym(DungeonSymbol.FLOOR);
 			for (int i = 0; i < width; ++i) {
 				for (int j = 0; j < height; j++) {
 					final char c = result[i][j];
@@ -172,8 +172,8 @@ public class DMMapGenerator implements MapGenerator {
 						+ (depth == Level.MAX_DEPTH ? "escape" : "downward stair") + " at " + stairDown);
 		}
 
-		result[stairUp.x][stairUp.y] = DungeonSymbols.getSym(RawMapSymbol.STAIR_UP);
-		result[stairDown.x][stairDown.y] = DungeonSymbols.getSym(RawMapSymbol.STAIR_DOWN);
+		result[stairUp.x][stairUp.y] = DungeonSymbols.getSym(DungeonSymbol.STAIR_UP);
+		result[stairDown.x][stairDown.y] = DungeonSymbols.getSym(DungeonSymbol.STAIR_DOWN);
 
 		final HashSet<Coord> betweenStairs;
 		{
@@ -203,15 +203,15 @@ public class DMMapGenerator implements MapGenerator {
 		if (0 < chasms.length) {
 			/* Generate chasms */
 			final Splash spill = new Splash();
-			spill.removeImpassableChar(DungeonSymbols.getSym(RawMapSymbol.WALL));
-			spill.addImpassableChar(DungeonSymbols.getSym(RawMapSymbol.STAIR_UP));
-			spill.addImpassableChar(DungeonSymbols.getSym(RawMapSymbol.STAIR_DOWN));
-			final char floor = DungeonSymbols.getSym(RawMapSymbol.FLOOR);
-			final char chasm = DungeonSymbols.getSym(RawMapSymbol.CHASM);
+			spill.removeImpassableChar(DungeonSymbols.getSym(DungeonSymbol.WALL));
+			spill.addImpassableChar(DungeonSymbols.getSym(DungeonSymbol.STAIR_UP));
+			spill.addImpassableChar(DungeonSymbols.getSym(DungeonSymbol.STAIR_DOWN));
+			final char floor = DungeonSymbols.getSym(DungeonSymbol.FLOOR);
+			final char chasm = DungeonSymbols.getSym(DungeonSymbol.CHASM);
 			final Set<Character> acceptable = new HashSet<Character>(1);
 			acceptable.add(floor);
-			acceptable.add(DungeonSymbols.getSym(RawMapSymbol.WALL));
-			acceptable.add(DungeonSymbols.getSym(RawMapSymbol.GRASS));
+			acceptable.add(DungeonSymbols.getSym(DungeonSymbol.WALL));
+			acceptable.add(DungeonSymbols.getSym(DungeonSymbol.GRASS));
 			@SuppressWarnings("unused")
 			int nbBrigdes = stable.nextInt(chasms.length + 1);
 			for (int percent : chasms) {
@@ -299,7 +299,7 @@ public class DMMapGenerator implements MapGenerator {
 			final CorridorComputer cc = MapGenerator.RawMap.buildCorridorComputer(gmap.rawMap);
 			for (Coord c : cc.compute().getFatSet(null)) {
 				assert MapGenerator.RawMap.isCorridorCell(DungeonSymbols.ofSym(gmap.rawMap[c.x][c.y]));
-				gmap.rawMap[c.x][c.y] = DungeonSymbols.getSym(RawMapSymbol.HIGH_GRASS);
+				gmap.rawMap[c.x][c.y] = DungeonSymbols.getSym(DungeonSymbol.HIGH_GRASS);
 			}
 		}
 
@@ -311,7 +311,7 @@ public class DMMapGenerator implements MapGenerator {
 		/* Generate water */
 		final int islands = wp / 10;
 		final Splash spill = new Splash();
-		for (RawMapSymbol rms : RawMapSymbol.values()) {
+		for (DungeonSymbol rms : DungeonSymbol.values()) {
 			switch (rms) {
 			case DOOR:
 			case FLOOR:
@@ -333,16 +333,16 @@ public class DMMapGenerator implements MapGenerator {
 				continue;
 			}
 		}
-		final char floor = DungeonSymbols.getSym(RawMapSymbol.FLOOR);
-		final char deepWater = DungeonSymbols.getSym(RawMapSymbol.DEEP_WATER);
-		final char shallowWater = DungeonSymbols.getSym(RawMapSymbol.SHALLOW_WATER);
-		final char door = DungeonSymbols.getSym(RawMapSymbol.DOOR);
+		final char floor = DungeonSymbols.getSym(DungeonSymbol.FLOOR);
+		final char deepWater = DungeonSymbols.getSym(DungeonSymbol.DEEP_WATER);
+		final char shallowWater = DungeonSymbols.getSym(DungeonSymbol.SHALLOW_WATER);
+		final char door = DungeonSymbols.getSym(DungeonSymbol.DOOR);
 		/* Doors can be passed, otherwise spills cannot expand enough */
 		final int walkables = nonWallsCells(rawMap);
 		final int totalVolume = (walkables * wp) / 100;
 		final int eachIslandVolume = totalVolume / islands;
 		final Set<Character> acceptable = new HashSet<Character>(1);
-		acceptable.add(DungeonSymbols.getSym(RawMapSymbol.FLOOR));
+		acceptable.add(DungeonSymbols.getSym(DungeonSymbol.FLOOR));
 		for (int i = 0; i < islands; i++) {
 			final Coord start = DungeonUtility.getRandomCell(stable, rawMap, acceptable, 32);
 			if (start == null)
@@ -405,7 +405,7 @@ public class DMMapGenerator implements MapGenerator {
 		while (it.hasNext()) {
 			final Zone chasm = it.next();
 			if (chasm.size() <= 2) {
-				changeSymbol(gmap, chasm, RawMapSymbol.CHASM, RawMapSymbol.FLOOR);
+				changeSymbol(gmap, chasm, DungeonSymbol.CHASM, DungeonSymbol.FLOOR);
 				it.remove();
 			}
 		}
@@ -511,7 +511,7 @@ public class DMMapGenerator implements MapGenerator {
 				if (Global.DEBUG)
 					Global.infoLog(SquidTags.GENERATION, "Turning zone of size " + z.size()
 							+ " into walls, because it has no valid bridge endpoint");
-				changeSymbol(gmap, z, null, RawMapSymbol.WALL);
+				changeSymbol(gmap, z, null, DungeonSymbol.WALL);
 				it.remove();
 			} else
 				possibleBridgesEnd.add(possibleEnds);
@@ -605,7 +605,7 @@ public class DMMapGenerator implements MapGenerator {
 	private List<Coord> cardinallyAccessibleChasmCells(RawMap gmap, Zone z) {
 		final List<Coord> result = new ArrayList<Coord>(z.size() / 4);
 		for (Coord c : z) {
-			if (hasNeighborOfKind(gmap, c, Direction.CARDINALS, RawMapSymbol.CHASM))
+			if (hasNeighborOfKind(gmap, c, Direction.CARDINALS, DungeonSymbol.CHASM))
 				result.add(c);
 		}
 		return result;
@@ -696,7 +696,7 @@ public class DMMapGenerator implements MapGenerator {
 		} else {
 			final Coord chosen = src
 					.translate(stable.nextBoolean() ? dir.clockwise() : dir.counterClockwise());
-			setSymbol(gmap, chosen, RawMapSymbol.FLOOR);
+			setSymbol(gmap, chosen, DungeonSymbol.FLOOR);
 			return Lists.newSingletonArrayList(chosen);
 		}
 	}
@@ -715,7 +715,7 @@ public class DMMapGenerator implements MapGenerator {
 				continue;
 			final Coord now = line[i];
 			result.add(now);
-			final boolean done = setSymbol(gmap, now, RawMapSymbol.FLOOR);
+			final boolean done = setSymbol(gmap, now, DungeonSymbol.FLOOR);
 			assert done;
 			if (prev != null) {
 				assert prev.isAdjacent(now);
@@ -725,7 +725,7 @@ public class DMMapGenerator implements MapGenerator {
 					final Coord alt = now
 							.translate(stable.nextBoolean() ? dir.clockwise() : dir.counterClockwise());
 					assert DungeonUtility.inLevel(gmap.rawMap, alt);
-					setSymbol(gmap, alt, RawMapSymbol.FLOOR);
+					setSymbol(gmap, alt, DungeonSymbol.FLOOR);
 					result.add(alt);
 				}
 			}
@@ -734,15 +734,15 @@ public class DMMapGenerator implements MapGenerator {
 		return result;
 	}
 
-	private void changeSymbol(RawMap gmap, Zone z, /* @Nullable */ RawMapSymbol expected,
-			RawMapSymbol novel) {
+	private void changeSymbol(RawMap gmap, Zone z, /* @Nullable */ DungeonSymbol expected,
+			DungeonSymbol novel) {
 		for (Coord c : z) {
 			assert expected == null || gmap.rawMap[c.x][c.y] == DungeonSymbols.getSym(expected);
 			setSymbol(gmap, c, novel);
 		}
 	}
 
-	private boolean setSymbol(RawMap gmap, Coord c, RawMapSymbol rms) {
+	private boolean setSymbol(RawMap gmap, Coord c, DungeonSymbol rms) {
 		if (DungeonUtility.inLevel(gmap.rawMap, c)) {
 			gmap.rawMap[c.x][c.y] = DungeonSymbols.getSym(rms);
 			return true;
@@ -791,7 +791,7 @@ public class DMMapGenerator implements MapGenerator {
 				final Coord neighbor = current.translate(out);
 				if (!DungeonUtility.inLevel(gmap.rawMap, neighbor) || trieds.contains(neighbor))
 					continue;
-				final RawMapSymbol rms = DungeonSymbols.ofSym(gmap.rawMap[neighbor.x][neighbor.y]);
+				final DungeonSymbol rms = DungeonSymbols.ofSym(gmap.rawMap[neighbor.x][neighbor.y]);
 				switch (rms) {
 				case DOOR:
 				case FLOOR:
@@ -818,7 +818,7 @@ public class DMMapGenerator implements MapGenerator {
 		final int height = width == 0 ? 0 : raw[0].length;
 
 		int result = 0;
-		final char wall = DungeonSymbols.getSym(RawMapSymbol.WALL);
+		final char wall = DungeonSymbols.getSym(DungeonSymbol.WALL);
 
 		for (int x = 0; x < width; x++) {
 			for (int y = 0; y < height; y++)
@@ -996,8 +996,8 @@ public class DMMapGenerator implements MapGenerator {
 		final int height = width == 0 ? 0 : rawMap[0].length;
 		final SquidIterators.BottomLeftToTopRight it = new SquidIterators.BottomLeftToTopRight(width, height);
 
-		final char wall = DungeonSymbols.getSym(RawMapSymbol.WALL);
-		final char deepWater = DungeonSymbols.getSym(RawMapSymbol.DEEP_WATER);
+		final char wall = DungeonSymbols.getSym(DungeonSymbol.WALL);
+		final char deepWater = DungeonSymbols.getSym(DungeonSymbol.DEEP_WATER);
 		/* (TRAP) */
 
 		while (it.hasNext()) {
@@ -1047,7 +1047,7 @@ public class DMMapGenerator implements MapGenerator {
 			if (shouldRemoveUselessDoor(rawMap, door, blockingDir, goDir)) {
 				final char neighbor1 = symbolAt(rawMap, door.translate(goDir));
 				final char neighbor2 = symbolAt(rawMap, door.translate(goDir.opposite()));
-				final char novel = neighbor1 == neighbor2 ? neighbor1 : DungeonSymbols.getSym(RawMapSymbol.FLOOR);
+				final char novel = neighbor1 == neighbor2 ? neighbor1 : DungeonSymbols.getSym(DungeonSymbol.FLOOR);
 				rawMap[door.x][door.y] = novel;
 				if (Global.DEBUG)
 					Global.infoLog(SquidTags.GENERATION, "Removed door at " + door.x + "," + door.y);
@@ -1060,7 +1060,7 @@ public class DMMapGenerator implements MapGenerator {
 
 	private boolean shouldRemoveUselessDoor(char[][] rawMap, Coord door, Direction blockingDir,
 			Direction goDir) {
-		if (rawMap[door.x][door.y] == DungeonSymbols.getSym(RawMapSymbol.DOOR))
+		if (rawMap[door.x][door.y] == DungeonSymbols.getSym(DungeonSymbol.DOOR))
 			/* Door was removed already */
 			return false;
 		Coord neighbor = null;
@@ -1106,7 +1106,7 @@ public class DMMapGenerator implements MapGenerator {
 	 *         position where a wall is expected (north and south for east/west
 	 *         door).
 	 */
-	private boolean acceptableDoorWall(RawMapSymbol rms) {
+	private boolean acceptableDoorWall(DungeonSymbol rms) {
 		switch (rms) {
 		case CHASM:
 		case DEEP_WATER:
@@ -1129,7 +1129,7 @@ public class DMMapGenerator implements MapGenerator {
 	 * @return true if {@code rms} is an acceptable destination for a door, in
 	 *         the position where the door leads.
 	 */
-	private boolean acceptableDoorDestination(RawMapSymbol rms) {
+	private boolean acceptableDoorDestination(DungeonSymbol rms) {
 		switch (rms) {
 		case CHASM:
 		case DEEP_WATER:
@@ -1147,7 +1147,7 @@ public class DMMapGenerator implements MapGenerator {
 		throw Utils.newUnmatchedISE(rms);
 	}
 
-	private boolean hasNeighborOfKind(RawMap gmap, Coord c, Direction[] dirs, RawMapSymbol searched) {
+	private boolean hasNeighborOfKind(RawMap gmap, Coord c, Direction[] dirs, DungeonSymbol searched) {
 		final char s = DungeonSymbols.getSym(searched);
 		for (Direction dir : dirs) {
 			final Coord neighbor = c.translate(dir);
@@ -1169,7 +1169,7 @@ public class DMMapGenerator implements MapGenerator {
 					continue;
 				if (acc.contains(neighbor) || zone.contains(neighbor))
 					continue;
-				final RawMapSymbol rms = DungeonSymbols.ofSym(map[neighbor.x][neighbor.y]);
+				final DungeonSymbol rms = DungeonSymbols.ofSym(map[neighbor.x][neighbor.y]);
 				switch (rms) {
 				case STAIR_DOWN:
 				case STAIR_UP:
@@ -1229,7 +1229,7 @@ public class DMMapGenerator implements MapGenerator {
 	 * @param symbols
 	 * @return true if {@code path} only consists of {@code symbols}
 	 */
-	private boolean isAll(char[][] rawMap, Collection<Coord> path, EnumSet<RawMapSymbol> symbols) {
+	private boolean isAll(char[][] rawMap, Collection<Coord> path, EnumSet<DungeonSymbol> symbols) {
 		final Iterator<Coord> it = path.iterator();
 
 		nextCoord: while (it.hasNext()) {
@@ -1239,7 +1239,7 @@ public class DMMapGenerator implements MapGenerator {
 				return false;
 			}
 			final char c = rawMap[next.x][next.y];
-			for (RawMapSymbol symbol : symbols) {
+			for (DungeonSymbol symbol : symbols) {
 				if (c == DungeonSymbols.getSym(symbol)) {
 					continue nextCoord;
 				}
@@ -1252,14 +1252,14 @@ public class DMMapGenerator implements MapGenerator {
 		return true;
 	}
 
-	private static EnumSet<RawMapSymbol> getAcceptableForPathBetweenStairs() {
-		final EnumSet<RawMapSymbol> result = EnumSet.noneOf(RawMapSymbol.class);
-		for (RawMapSymbol rms : RawMapSymbol.values()) {
+	private static EnumSet<DungeonSymbol> getAcceptableForPathBetweenStairs() {
+		final EnumSet<DungeonSymbol> result = EnumSet.noneOf(DungeonSymbol.class);
+		for (DungeonSymbol rms : DungeonSymbol.values()) {
 			if (DungeonSymbols.acceptableForPathBetweenStairs(rms))
 				result.add(rms);
 		}
-		result.add(RawMapSymbol.STAIR_DOWN);
-		result.add(RawMapSymbol.STAIR_UP);
+		result.add(DungeonSymbol.STAIR_DOWN);
+		result.add(DungeonSymbol.STAIR_UP);
 		return result;
 	}
 

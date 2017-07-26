@@ -8,7 +8,6 @@ import java.util.Map;
 import com.hgames.core.Global;
 import com.hgames.core.Tags;
 import com.hgames.core.Utils;
-import com.hgames.core.grid.IGridConfiguration.RawMapSymbol;
 import com.hgames.core.gridelement.wall.ForgeKind;
 import com.hgames.core.gridelement.wall.ItemOnWall;
 import com.hgames.core.gridelement.wall.Altar.AltarKind;
@@ -20,6 +19,7 @@ import com.hgames.core.level.MapGenerator.RawMap;
 import com.hgames.core.monster.MKind;
 import com.hgames.core.mutprimitive.MutableInt;
 import com.hgames.core.pool.HPool;
+import com.hgames.rhogue.generation.map.DungeonSymbol;
 
 import squidpony.squidgrid.Direction;
 import squidpony.squidmath.Coord;
@@ -93,7 +93,7 @@ public class TextMapParser {
 
 	/**
 	 * Not encoded in {@link TextMapBuildingInstructions#cmap} as there's no
-	 * {@link RawMapSymbol} for this one.
+	 * {@link DungeonSymbol} for this one.
 	 */
 	protected static final char TOMB = '†';
 
@@ -210,7 +210,7 @@ public class TextMapParser {
 				 * flying and this cell is surrounded by chasms or flying
 				 * monsters.
 				 */
-				acc.cmap[x][y] = DungeonSymbols.getSym(RawMapSymbol.FLOOR);
+				acc.cmap[x][y] = DungeonSymbols.getSym(DungeonSymbol.FLOOR);
 				continue;
 			} else {
 				throw new ParsingException("Unrecognized character: " + c + " at "
@@ -243,7 +243,7 @@ public class TextMapParser {
 					continue nextMonster;
 			}
 			/* Turn into chasm */
-			acc.cmap[c.x][c.y] = DungeonSymbols.getSym(RawMapSymbol.CHASM);
+			acc.cmap[c.x][c.y] = DungeonSymbols.getSym(DungeonSymbol.CHASM);
 		}
 	}
 
@@ -256,7 +256,7 @@ public class TextMapParser {
 			return;
 
 		for (Coord c : acc.barrels.keySet()) {
-			final RawMapSymbol rms = getSurroundingTerrainSymbolIfUniform(width, height, c, false);
+			final DungeonSymbol rms = getSurroundingTerrainSymbolIfUniform(width, height, c, false);
 			if (rms == null)
 				continue;
 			acc.cmap[c.x][c.y] = DungeonSymbols.getSym(rms);
@@ -264,18 +264,18 @@ public class TextMapParser {
 	}
 
 	/**
-	 * A terrain symbol, for now only {@link RawMapSymbol#GRASS} or
-	 * {@link RawMapSymbol#HIGH_GRASS}, or null
+	 * A terrain symbol, for now only {@link DungeonSymbol#GRASS} or
+	 * {@link DungeonSymbol#HIGH_GRASS}, or null
 	 */
-	private /* @Nullable */ RawMapSymbol getSurroundingTerrainSymbolIfUniform(int width, int height, Coord c,
+	private /* @Nullable */ DungeonSymbol getSurroundingTerrainSymbolIfUniform(int width, int height, Coord c,
 			boolean allowWater) {
-		RawMapSymbol prev = null;
+		DungeonSymbol prev = null;
 		for (Direction dir : Direction.OUTWARDS) {
 			final Coord d = c.translate(dir);
 			if (d.x < 0 || width <= d.x || d.y < 0 || height <= d.y)
 				/* Ignore */
 				continue;
-			final RawMapSymbol rms = DungeonSymbols.ofSym(acc.cmap[d.x][d.y]);
+			final DungeonSymbol rms = DungeonSymbols.ofSym(acc.cmap[d.x][d.y]);
 			switch (rms) {
 			case CHASM:
 			case DOOR:
@@ -300,7 +300,7 @@ public class TextMapParser {
 			else if (prev != rms)
 				return null;
 		}
-		return prev == RawMapSymbol.FLOOR ? null : prev;
+		return prev == DungeonSymbol.FLOOR ? null : prev;
 	}
 
 	private boolean isChasmOrFlyingMosnter(int x, int y) {
@@ -310,7 +310,7 @@ public class TextMapParser {
 				return true;
 		}
 
-		return acc.cmap[x][y] == DungeonSymbols.getSym(RawMapSymbol.CHASM);
+		return acc.cmap[x][y] == DungeonSymbols.getSym(DungeonSymbol.CHASM);
 	}
 
 	private boolean isOnlyWall(int y, String line) throws ParsingException {
@@ -398,7 +398,7 @@ public class TextMapParser {
 	private boolean parseMapCellChasm(int x, int y, char c, boolean dry) throws ParsingException {
 		if (c == CHASM) {
 			if (!dry)
-				acc.cmap[x][y] = DungeonSymbols.getSym(RawMapSymbol.CHASM);
+				acc.cmap[x][y] = DungeonSymbols.getSym(DungeonSymbol.CHASM);
 			return true;
 		} else
 			return false;
@@ -418,7 +418,7 @@ public class TextMapParser {
 		case VANILLA_BARREL:
 			if (!dry) {
 				acc.addBarrel(x, y, barrelKindOf(c));
-				acc.cmap[x][y] = DungeonSymbols.getSym(RawMapSymbol.FLOOR);
+				acc.cmap[x][y] = DungeonSymbols.getSym(DungeonSymbol.FLOOR);
 			}
 			return true;
 		case BENCH:
@@ -438,19 +438,19 @@ public class TextMapParser {
 		case FLOOR1:
 		case FLOOR2:
 			if (!dry)
-				acc.cmap[x][y] = DungeonSymbols.getSym(RawMapSymbol.FLOOR);
+				acc.cmap[x][y] = DungeonSymbols.getSym(DungeonSymbol.FLOOR);
 			return true;
 		case GRASS:
 			if (!dry)
-				acc.cmap[x][y] = DungeonSymbols.getSym(RawMapSymbol.GRASS);
+				acc.cmap[x][y] = DungeonSymbols.getSym(DungeonSymbol.GRASS);
 			return true;
 		case SHALLOW_WATER:
 			if (!dry)
-				acc.cmap[x][y] = DungeonSymbols.getSym(RawMapSymbol.SHALLOW_WATER);
+				acc.cmap[x][y] = DungeonSymbols.getSym(DungeonSymbol.SHALLOW_WATER);
 			return true;
 		case DEEP_WATER:
 			if (!dry)
-				acc.cmap[x][y] = DungeonSymbols.getSym(RawMapSymbol.DEEP_WATER);
+				acc.cmap[x][y] = DungeonSymbols.getSym(DungeonSymbol.DEEP_WATER);
 			return true;
 		default:
 			return false;

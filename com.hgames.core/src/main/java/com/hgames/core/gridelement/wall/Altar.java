@@ -5,7 +5,6 @@ import com.hgames.core.Tags;
 import com.hgames.core.Utils;
 import com.hgames.core.color.IFGColorProvider;
 import com.hgames.core.grid.Constants;
-import com.hgames.core.grid.IGridConfiguration.RawMapSymbol;
 import com.hgames.core.gridelement.CellDrawingConfiguration;
 import com.hgames.core.gridelement.IMapCell;
 import com.hgames.core.level.Level;
@@ -13,6 +12,7 @@ import com.hgames.core.monster.IGuardable;
 import com.hgames.lib.color.Colors;
 import com.hgames.lib.color.IColor;
 import com.hgames.lib.color.ImmutableIColor;
+import com.hgames.rhogue.generation.map.DungeonSymbol;
 
 /**
  * @author smelC
@@ -94,8 +94,8 @@ public final class Altar extends IMapCell.Wall {
 	}
 
 	@Override
-	public RawMapSymbol toRawMapSymbol() {
-		return RawMapSymbol.WALL;
+	public DungeonSymbol toRawMapSymbol() {
+		return DungeonSymbol.WALL;
 	}
 
 	@Override

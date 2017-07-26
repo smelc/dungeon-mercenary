@@ -3,8 +3,8 @@ package com.hgames.core.dungeonmercenary;
 import java.util.Collection;
 
 import com.hgames.core.grid.DungeonSymbols;
-import com.hgames.core.grid.IGridConfiguration.RawMapSymbol;
 import com.hgames.core.level.MapGenerator.RawMap;
+import com.hgames.rhogue.generation.map.DungeonSymbol;
 
 import squidpony.squidgrid.Direction;
 import squidpony.squidgrid.mapping.DungeonUtility;
@@ -94,7 +94,7 @@ class BridgeBuilder {
 	}
 
 	private void buildBridgeCell(Coord c) {
-		gmap.rawMap[c.x][c.y] = DungeonSymbols.getSym(RawMapSymbol.FLOOR);
+		gmap.rawMap[c.x][c.y] = DungeonSymbols.getSym(DungeonSymbol.FLOOR);
 	}
 
 	private boolean needTurn(Coord start, Coord end) {
@@ -122,7 +122,7 @@ class BridgeBuilder {
 	/** A turn is bad if it isn't surrounded by a lot chasm cells */
 	private int turnBadness(Coord c) {
 		int result = 0;
-		final char chasm = DungeonSymbols.getSym(RawMapSymbol.CHASM);
+		final char chasm = DungeonSymbols.getSym(DungeonSymbol.CHASM);
 		for (Direction out : Direction.OUTWARDS) {
 			final Coord neighbor = c.translate(out);
 			if (!DungeonUtility.inLevel(gmap.rawMap, neighbor))

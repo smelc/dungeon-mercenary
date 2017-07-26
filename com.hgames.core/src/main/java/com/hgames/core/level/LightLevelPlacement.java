@@ -18,7 +18,6 @@ import com.hgames.core.color.HColorCenter;
 import com.hgames.core.game.IGame;
 import com.hgames.core.grid.ILevelColors;
 import com.hgames.core.grid.DungeonSymbols;
-import com.hgames.core.grid.IGridConfiguration.RawMapSymbol;
 import com.hgames.core.grid.ILevelColors.Layer;
 import com.hgames.core.gridelement.IAnimate;
 import com.hgames.core.gridelement.IMapCell;
@@ -45,6 +44,7 @@ import com.hgames.core.pool.HPool;
 import com.hgames.lib.collection.iterable.Iterables;
 import com.hgames.rhogue.generation.ForwardingBoundedIterator;
 import com.hgames.rhogue.generation.RandomStartMapIterator;
+import com.hgames.rhogue.generation.map.DungeonSymbol;
 import com.hgames.rhogue.grid.Positioned;
 
 import squidpony.SquidTags;
@@ -97,8 +97,8 @@ public class LightLevelPlacement {
 			/* Cannot place rack */
 			return false;
 
-		final EnumSet<RawMapSymbol> rmss = EnumSet.noneOf(RawMapSymbol.class);
-		for (RawMapSymbol rms : RawMapSymbol.values()) {
+		final EnumSet<DungeonSymbol> rmss = EnumSet.noneOf(DungeonSymbol.class);
+		for (DungeonSymbol rms : DungeonSymbol.values()) {
 			switch (rms) {
 			case FLOOR:
 			case GRASS:
@@ -128,7 +128,7 @@ public class LightLevelPlacement {
 	}
 
 	@Deprecated
-	private boolean placeStartingRack0(Iterator<Coord> it, IItemGenerator iig, EnumSet<RawMapSymbol> rmss,
+	private boolean placeStartingRack0(Iterator<Coord> it, IItemGenerator iig, EnumSet<DungeonSymbol> rmss,
 			int rackSize, boolean tryRight) {
 		if (rackSize == 0)
 			return false;
@@ -176,7 +176,7 @@ public class LightLevelPlacement {
 	}
 
 	@Deprecated
-	private boolean placeStartingRack1(Coord c, boolean dry, EnumSet<RawMapSymbol> adjacentMustTo,
+	private boolean placeStartingRack1(Coord c, boolean dry, EnumSet<DungeonSymbol> adjacentMustTo,
 			IItemGenerator iig) {
 		if (!level.grid.isInGrid(c))
 			return false;
@@ -1275,7 +1275,7 @@ public class LightLevelPlacement {
 	 * @return Whether {@code (x, y)} is adjacent to a cell whose type is in
 	 *         {@code rmss}.
 	 */
-	static final boolean isAdjacentTo(char[][] rawMap, int x, int y, EnumSet<RawMapSymbol> rmss) {
+	static final boolean isAdjacentTo(char[][] rawMap, int x, int y, EnumSet<DungeonSymbol> rmss) {
 		final int width = rawMap.length;
 		final int height = width == 0 ? 0 : rawMap[0].length;
 		for (Direction d : Direction.values()) {

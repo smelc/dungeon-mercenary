@@ -6,8 +6,8 @@ import java.util.HashSet;
 import java.util.Set;
 
 import com.hgames.core.grid.DungeonSymbols;
-import com.hgames.core.grid.IGridConfiguration.RawMapSymbol;
 import com.hgames.core.gridelement.wall.Altar;
+import com.hgames.rhogue.generation.map.DungeonSymbol;
 
 import squidpony.squidgrid.Direction;
 import squidpony.squidgrid.mapping.DungeonUtility;
@@ -69,7 +69,7 @@ public class AltarAffectedPerlinCells implements Serializable {
 	}
 
 	public static boolean validForAltar(char rawMapSymbol) {
-		return DungeonSymbols.getSym(RawMapSymbol.FLOOR) == rawMapSymbol;
+		return DungeonSymbols.getSym(DungeonSymbol.FLOOR) == rawMapSymbol;
 	}
 
 	private static Set<Coord> computeAffecteds(PatternKind pk, Coord center) {

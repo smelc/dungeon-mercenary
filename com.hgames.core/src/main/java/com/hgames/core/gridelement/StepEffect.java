@@ -10,7 +10,6 @@ import com.hgames.core.Utils;
 import com.hgames.core.achievements.Achievement;
 import com.hgames.core.game.Game;
 import com.hgames.core.game.IGame;
-import com.hgames.core.grid.IGridConfiguration.RawMapSymbol;
 import com.hgames.core.gridelement.floor.FloorTerrain;
 import com.hgames.core.gridelement.floor.FloorTerrain.Kind;
 import com.hgames.core.item.IRunics;
@@ -25,6 +24,7 @@ import com.hgames.core.messages.IMessages;
 import com.hgames.core.monster.AI;
 import com.hgames.core.scheduling.RaiseEngravedMonsterEvent;
 import com.hgames.core.team.Team;
+import com.hgames.rhogue.generation.map.DungeonSymbol;
 
 import squidpony.squidgrid.Direction;
 import squidpony.squidgrid.iterator.SquidIterators;
@@ -169,7 +169,7 @@ public final class StepEffect implements Serializable, IEventHandler {
 						f.setStackTerrain(FloorTerrain.GRASSES[FloorTerrain.GRASSES.length - 1]);
 						if (player) {
 							game.getMessageService().write(game.getGlobal().messages.crunchFoliage());
-							level.updateRawMap(cdest.x, cdest.y, RawMapSymbol.HIGH_GRASS);
+							level.updateRawMap(cdest.x, cdest.y, DungeonSymbol.HIGH_GRASS);
 						}
 					}
 				}

@@ -14,7 +14,6 @@ import com.hgames.core.color.FireColorProvider;
 import com.hgames.core.color.IBloodSpatterColorProvider;
 import com.hgames.core.color.IFGColorProvider;
 import com.hgames.core.grid.Constants;
-import com.hgames.core.grid.IGridConfiguration.RawMapSymbol;
 import com.hgames.core.gridelement.floor.AnimateOrItemOrTrap;
 import com.hgames.core.gridelement.floor.BarrelOnFloor;
 import com.hgames.core.gridelement.floor.FireStatus;
@@ -28,6 +27,7 @@ import com.hgames.core.item.Item;
 import com.hgames.core.level.BarrelKind;
 import com.hgames.core.monster.IGuardable;
 import com.hgames.core.team.Team;
+import com.hgames.rhogue.generation.map.DungeonSymbol;
 
 import squidpony.annotation.GwtIncompatible;
 
@@ -85,7 +85,7 @@ public interface IMapCell extends com.hgames.rhogue.grid.IMapCell, Serializable 
 
 	public MapCellKind getMapCellKind();
 
-	public RawMapSymbol toRawMapSymbol();
+	public DungeonSymbol toRawMapSymbol();
 
 	/**
 	 * @author smelC
@@ -697,19 +697,19 @@ public interface IMapCell extends com.hgames.rhogue.grid.IMapCell, Serializable 
 		}
 
 		@Override
-		public RawMapSymbol toRawMapSymbol() {
+		public DungeonSymbol toRawMapSymbol() {
 			if (hasAttribute(FloorAttribute.DOOR))
-				return RawMapSymbol.DOOR;
+				return DungeonSymbol.DOOR;
 			if (lop != null) {
 				switch (lop.kind) {
 				case DEEP_WATER:
-					return RawMapSymbol.DEEP_WATER;
+					return DungeonSymbol.DEEP_WATER;
 				case SHALLOW_WATER:
-					return RawMapSymbol.SHALLOW_WATER;
+					return DungeonSymbol.SHALLOW_WATER;
 				case GRASS:
-					return RawMapSymbol.GRASS;
+					return DungeonSymbol.GRASS;
 				case HIGH_GRASS:
-					return RawMapSymbol.HIGH_GRASS;
+					return DungeonSymbol.HIGH_GRASS;
 				case LAVA:
 				case MUD:
 				case TOMB:
@@ -719,7 +719,7 @@ public interface IMapCell extends com.hgames.rhogue.grid.IMapCell, Serializable 
 					break;
 				}
 			}
-			return RawMapSymbol.FLOOR;
+			return DungeonSymbol.FLOOR;
 		}
 
 		protected int getNbElements() {
@@ -896,8 +896,8 @@ public interface IMapCell extends com.hgames.rhogue.grid.IMapCell, Serializable 
 		}
 
 		@Override
-		public RawMapSymbol toRawMapSymbol() {
-			return RawMapSymbol.CHASM;
+		public DungeonSymbol toRawMapSymbol() {
+			return DungeonSymbol.CHASM;
 		}
 	}
 
