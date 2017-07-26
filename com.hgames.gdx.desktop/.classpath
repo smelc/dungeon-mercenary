@@ -11,7 +11,7 @@
 			<accessrule kind="nonaccessible" pattern="java/awt/**"/>
 		</accessrules>
 	</classpathentry>
-	<classpathentry kind="src" path="/com.hgames.gdx.dm"/>
+	<classpathentry kind="src" path="/com.hgames.gdx.closed"/>
 	<classpathentry kind="src" path="/com.hgames.gdx.gamejolt"/>
 	<classpathentry kind="src" path="/com.hgames.core"/>
 	<classpathentry kind="src" path="/SquidLib"/>
