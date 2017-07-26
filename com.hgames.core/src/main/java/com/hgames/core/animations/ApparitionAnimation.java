@@ -1,0 +1,100 @@
+package com.hgames.core.animations;
+
+import java.util.ArrayList;
+import java.util.List;
+
+import com.hgames.core.Global;
+import com.hgames.core.MustRunnable;
+import com.hgames.core.Tags;
+import com.hgames.core.game.Game;
+import com.hgames.core.gridelement.IAnimate;
+import com.hgames.core.level.Level;
+import com.hgames.core.scheduling.MonsterTurnEvent;
+import com.hgames.core.scheduling.Scheduler;
+import com.hgames.lib.color.IColor;
+
+import squidpony.squidgrid.Direction;
+
+/**
+ * Animation to add new monsters to a Level.
+ * 
+ * @author smelC
+ */
+public class ApparitionAnimation {
+
+	/**
+	 * @param level
+	 * @param animates
+	 *            The elements that should appear. {@link IAnimate#toCoord()}
+	 *            gives the position where to appear.
+	 * @param start
+	 *            The starting color of the animation.
+	 * @param end
+	 *            The ending color of the animation.
+	 */
+	public static IAnimation create(final Game<?> game, Level<?> level, List<IAnimate> animates, IColor start,
+			IColor end) {
+		final int sz = animates.size();
+		final List<IAnimation> subs = new ArrayList<IAnimation>(sz);
+		for (int i = 0; i < sz; i++) {
+			final IAnimate animate = animates.get(i);
+			final IAnimation sub = IAnimation.Sequence.createNineCircleGradient(level, animate.toCoord(),
+					start, end, false);
+			sub.setPost(new ApparitionRunnable(game, level, animate));
+			subs.add(sub);
+		}
+		final IAnimation main = IAnimation.Parallel.create(subs);
+		main.setLockInputAndIgnoreScheduling();
+		return main;
+	}
+
+	/**
+	 * @author smelC
+	 */
+	public static class ApparitionRunnable extends MustRunnable {
+
+		protected final Game<?> game;
+		protected final Level<?> level;
+		protected final IAnimate animate;
+
+		public ApparitionRunnable(Game<?> game, Level<?> level, IAnimate animate) {
+			this.game = game;
+			this.level = level;
+			this.animate = animate;
+		}
+
+		@Override
+		protected void run0() {
+			final boolean added = level.getAddService().addAnimateElementAt(false, animate, animate.toCoord(), Direction.OUTWARDS, false);
+			final boolean visible;
+			if (added) {
+				final Scheduler scheduler = game.getScheduler();
+				assert !scheduler.isBeingScheduled(animate);
+				scheduler.schedule(new MonsterTurnEvent<>(game, animate));
+				// Requerying the Coord, in case it got changed by placement
+				// (fallback)
+				visible = Boolean.TRUE.equals(level.visibleByPlayersFOV(animate.toCoord()));
+				if (visible)
+					game.getMessageService().write(game.getMessages().aFooAppears(animate));
+			} else {
+				Global.errLog(Tags.ANIMATIONS, "Could not add " + animate + " to " + animate.toCoord());
+				visible = false;
+			}
+
+			game.putAllOnScreen();
+
+			post(added, visible);
+		}
+
+		@SuppressWarnings("unused")
+		protected void post(boolean added, boolean visible) {
+			/* Nothing done */
+		}
+
+		@Override
+		public String toString() {
+			return "ApparitionRunnable";
+		}
+
+	}
+}

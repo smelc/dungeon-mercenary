@@ -1,0 +1,72 @@
+package com.hgames.core.pool;
+
+import java.util.ArrayList;
+import java.util.EnumSet;
+import java.util.HashSet;
+import java.util.PriorityQueue;
+
+import com.hgames.core.InRightPartElement;
+import com.hgames.core.Utils.CoordAndDistance;
+import com.hgames.core.attack.MonsterSpellTargetChooser;
+import com.hgames.core.gridelement.IAnimate;
+import com.hgames.core.gridelement.IMapCell.Floor.FloorAttribute;
+import com.hgames.core.scheduling.Scheduler;
+import com.hgames.core.team.Team;
+
+import squidpony.squidgrid.zone.Zone;
+import squidpony.squidmath.Coord;
+
+/**
+ * @author smelC
+ */
+public interface HPool {
+
+	public CoordAndDistance obtainCnD();
+
+	public ArrayList<Coord> obtainALC();
+
+	public ArrayList<Zone> obtainALZ();
+
+	public ArrayList<IAnimate> obtainALA();
+
+	public ArrayList<InRightPartElement> obtainALRPE();
+
+	public HashSet<Coord> obtainSC();
+
+	public HashSet<IAnimate> obtainSAE();
+
+	public EnumSet<FloorAttribute> obtainSFA();
+
+	public EnumSet<Team> obtainST();
+
+	public PriorityQueue<CoordAndDistance> obtainPQCAD();
+
+	public Scheduler.Bucket obtainSchedulerBucket();
+
+	public MonsterSpellTargetChooser obtainTargetChooser();
+
+	public void freeCnD(CoordAndDistance o);
+
+	public void freeALC(ArrayList<Coord> o);
+
+	public void freeALZ(ArrayList<Zone> o);
+
+	public void freeALA(ArrayList<IAnimate> o);
+
+	public void freeALRPE(ArrayList<InRightPartElement> o);
+
+	public void freeSC(HashSet<Coord> o);
+
+	public void freeSAE(HashSet<IAnimate> o);
+
+	public void freeSFA(EnumSet<FloorAttribute> o);
+
+	public void freeST(EnumSet<Team> o);
+
+	public void freePQCAD(PriorityQueue<CoordAndDistance> o);
+
+	public void freeSchedulerBucket(Scheduler.Bucket o);
+
+	public void freeTargetChooser(MonsterSpellTargetChooser o);
+
+}

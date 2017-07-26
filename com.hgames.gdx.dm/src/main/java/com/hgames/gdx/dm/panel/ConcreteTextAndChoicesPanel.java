@@ -4,8 +4,8 @@ import java.util.List;
 
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
-import com.hgames.core.dm.SizeManager;
-import com.hgames.core.dm.color.HColorCenter;
+import com.hgames.core.SizeManager;
+import com.hgames.core.color.HColorCenter;
 import com.hgames.gdx.dm.GDXGame;
 import com.hgames.gdx.dm.panel.textandchoices.HTextAndChoicesPanel;
 

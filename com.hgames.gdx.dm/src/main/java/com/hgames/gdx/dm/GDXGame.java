@@ -27,42 +27,42 @@ import com.badlogic.gdx.scenes.scene2d.actions.AlphaAction;
 import com.badlogic.gdx.scenes.scene2d.actions.MoveToAction;
 import com.badlogic.gdx.utils.SnapshotArray;
 import com.badlogic.gdx.utils.viewport.ScreenViewport;
-import com.hgames.core.dm.CurrentlyMoving;
-import com.hgames.core.dm.Global;
-import com.hgames.core.dm.InRightPartElement;
-import com.hgames.core.dm.KeysInterpretation;
-import com.hgames.core.dm.MustRunnable;
-import com.hgames.core.dm.PathChoosingMode;
-import com.hgames.core.dm.PathChoosingSolver;
-import com.hgames.core.dm.SerifFontUser;
-import com.hgames.core.dm.SizeManager;
-import com.hgames.core.dm.Tags;
-import com.hgames.core.dm.TryMoveResult;
-import com.hgames.core.dm.Utils;
-import com.hgames.core.dm.achievements.AchievementsAndHighScoresCenter;
-import com.hgames.core.dm.animations.IAnimation;
-import com.hgames.core.dm.animations.IAnimationsPerformer;
-import com.hgames.core.dm.color.HColorCenter;
-import com.hgames.core.dm.effect.EffectKind;
-import com.hgames.core.dm.game.Game;
-import com.hgames.core.dm.game.InputService;
-import com.hgames.core.dm.grid.DrawOptions;
-import com.hgames.core.dm.gridelement.IAnimate;
-import com.hgames.core.dm.gridelement.IMapCellAffector;
-import com.hgames.core.dm.highscores.HighScore;
-import com.hgames.core.dm.item.Item;
-import com.hgames.core.dm.item.spell.Spell;
-import com.hgames.core.dm.level.Level;
-import com.hgames.core.dm.level.LevelUtils;
-import com.hgames.core.dm.messages.IMessages;
-import com.hgames.core.dm.move.MoveOption;
-import com.hgames.core.dm.persistent.HProperties;
-import com.hgames.core.dm.persistent.HPropertiesKeys;
-import com.hgames.core.dm.persistent.IPlatformHandler;
-import com.hgames.core.dm.persistent.Save;
-import com.hgames.core.dm.player.IWinOrLose;
-import com.hgames.core.dm.pool.HPool;
-import com.hgames.core.dm.scheduling.IEvent;
+import com.hgames.core.CurrentlyMoving;
+import com.hgames.core.Global;
+import com.hgames.core.InRightPartElement;
+import com.hgames.core.KeysInterpretation;
+import com.hgames.core.MustRunnable;
+import com.hgames.core.PathChoosingMode;
+import com.hgames.core.PathChoosingSolver;
+import com.hgames.core.SerifFontUser;
+import com.hgames.core.SizeManager;
+import com.hgames.core.Tags;
+import com.hgames.core.TryMoveResult;
+import com.hgames.core.Utils;
+import com.hgames.core.achievements.AchievementsAndHighScoresCenter;
+import com.hgames.core.animations.IAnimation;
+import com.hgames.core.animations.IAnimationsPerformer;
+import com.hgames.core.color.HColorCenter;
+import com.hgames.core.effect.EffectKind;
+import com.hgames.core.game.Game;
+import com.hgames.core.game.InputService;
+import com.hgames.core.grid.DrawOptions;
+import com.hgames.core.gridelement.IAnimate;
+import com.hgames.core.gridelement.IMapCellAffector;
+import com.hgames.core.highscores.HighScore;
+import com.hgames.core.item.Item;
+import com.hgames.core.item.spell.Spell;
+import com.hgames.core.level.Level;
+import com.hgames.core.level.LevelUtils;
+import com.hgames.core.messages.IMessages;
+import com.hgames.core.move.MoveOption;
+import com.hgames.core.persistent.HProperties;
+import com.hgames.core.persistent.HPropertiesKeys;
+import com.hgames.core.persistent.IPlatformHandler;
+import com.hgames.core.persistent.Save;
+import com.hgames.core.player.IWinOrLose;
+import com.hgames.core.pool.HPool;
+import com.hgames.core.scheduling.IEvent;
 import com.hgames.gdx.Disposables;
 import com.hgames.gdx.dm.actor.ConcreteHButton;
 import com.hgames.gdx.dm.actor.HButton;
@@ -752,7 +752,7 @@ public final class GDXGame extends Game<Color> {
 	}
 
 	@Override
-	public void setColorFilter(com.hgames.core.dm.game.IGame.ColorFilterKind cfk) {
+	public void setColorFilter(com.hgames.core.game.IGame.ColorFilterKind cfk) {
 		final HColorCenter<Color> novel;
 		if (colorCenter.hasFilter(cfk))
 			/* Color center doesn't change */

@@ -2,12 +2,12 @@ package com.hgames.gdx.dm.color;
 
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.math.MathUtils;
-import com.hgames.core.dm.Global;
-import com.hgames.core.dm.Tags;
-import com.hgames.core.dm.Utils;
-import com.hgames.core.dm.color.HColorCenter;
-import com.hgames.core.dm.game.IGame.ColorFilterKind;
-import com.hgames.core.dm.grid.ILevelColors;
+import com.hgames.core.Global;
+import com.hgames.core.Tags;
+import com.hgames.core.Utils;
+import com.hgames.core.color.HColorCenter;
+import com.hgames.core.game.IGame.ColorFilterKind;
+import com.hgames.core.grid.ILevelColors;
 import com.hgames.gdx.GDXUtils;
 import com.hgames.lib.color.Colors;
 import com.hgames.lib.color.IColor;
@@ -50,7 +50,7 @@ public final class ColorCenter extends HColorCenter.Skeleton<Color> {
 	}
 
 	@Override
-	public Color set(Color base, com.hgames.core.dm.color.HColorCenter.Component c, float f) {
+	public Color set(Color base, com.hgames.core.color.HColorCenter.Component c, float f) {
 		switch (c) {
 		case RED:
 			return get(MathUtils.round(f * 255f), getGreen(base), getBlue(base), getAlpha(base));

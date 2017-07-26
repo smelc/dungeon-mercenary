@@ -1,0 +1,236 @@
+package com.hgames.core.item.weapon;
+
+import com.hgames.core.Utils;
+import com.hgames.core.item.IRunic;
+import com.hgames.core.item.IRunics;
+import com.hgames.core.item.Item;
+import com.hgames.core.item.ItemWithRunics;
+import com.hgames.core.item.IRunic.RunicKind;
+import com.hgames.lib.collection.multiset.EnumMultiset;
+
+/**
+ * @author smelC
+ */
+public interface Weapon extends Item, ItemWithRunics {
+
+	/**
+	 * @return The parry value of this weapon. Does not include the vanilla
+	 *         boost.
+	 */
+	public int getParry();
+
+	/**
+	 * For this method to return something > 0, {@link #getParry()} must be > 0.
+	 * 
+	 * @return The defense that this weapon provides, including the vanilla
+	 *         runic. At least 0 (despite negative enchantments).
+	 */
+	public int getTotalDefense();
+
+	/**
+	 * Deprecated: use {@link #getMinDamage(int)} and {@link #getMaxDamage(int)}
+	 * instead.
+	 * 
+	 * @return The damage that this weapon deals, runics excluded.
+	 */
+	@Deprecated
+	public IWeaponDamage getDamage();
+
+	/**
+	 * @param strength
+	 *            The bonus given by rings of strength (if any)
+	 */
+	public int getMinDamage(int strength);
+
+	/**
+	 * @param strength
+	 *            The bonus given by rings of strength (if any)
+	 */
+	public int getMaxDamage(int strength);
+
+	/**
+	 * @param rk
+	 * @return The runic of kind {@code rk} in {@code this} or {@code null} if
+	 *         none.
+	 */
+	public/* @Nullable */IRunic getRunicOfKind(IRunic.RunicKind rk);
+
+	@Override
+	public Weapon addToRunicKindLevel(/* @Nullable */ RunicKind rk, int variation);
+
+	public Weapon.WeaponKind getWeaponKind();
+
+	@Override
+	public Weapon deepClone();
+
+	/**
+	 * The various kinds of weapons.
+	 * 
+	 * @author smelC
+	 */
+	public static enum WeaponKind {
+		AXE, DAGGER, FALCHION, GREAT_AXE, HAMMER, MONSTER_ONLY, WARHAMMER, SWORD;
+
+		public ItemCategory getCategory() {
+			switch (this) {
+			case DAGGER:
+			case SWORD:
+			case FALCHION:
+				return ItemCategory.LIGHT;
+			case AXE:
+			case HAMMER:
+			case MONSTER_ONLY:
+				return ItemCategory.MIDDLE;
+			case GREAT_AXE:
+			case WARHAMMER:
+				return ItemCategory.HEAVY;
+			}
+			throw Utils.newUnmatchedISE(this);
+		}
+
+		public int getRunicsLikeliness() {
+			switch (this) {
+			case AXE:
+			case HAMMER:
+				return 30;
+			case DAGGER:
+				return 80;
+			case GREAT_AXE:
+			case WARHAMMER:
+				return 5;
+			case MONSTER_ONLY:
+				return 0;
+			case SWORD:
+			case FALCHION:
+				return 50;
+			}
+			throw Utils.newUnmatchedISE(this);
+		}
+
+		public int getSpecialLikeness() {
+			switch (this) {
+			case GREAT_AXE:
+			case HAMMER:
+			case WARHAMMER:
+			case MONSTER_ONLY:
+				return 0;
+			case DAGGER:
+				return 20;
+			case AXE:
+			case FALCHION:
+				return 50;
+			case SWORD:
+				return 100;
+			}
+			throw Utils.newUnmatchedISE(this);
+		}
+
+		public int getSpecialIncreasePerVanillaLevel() {
+			switch (this) {
+			case AXE:
+				return 5;
+			case FALCHION:
+				return 10;
+			case SWORD:
+				return 0;
+			case GREAT_AXE:
+			case HAMMER:
+			case MONSTER_ONLY:
+			case WARHAMMER:
+				return 0;
+			case DAGGER:
+				return 4;
+			}
+			throw Utils.newUnmatchedISE(this);
+		}
+
+		public boolean isAxe() {
+			switch (this) {
+			case AXE:
+			case GREAT_AXE:
+				return true;
+			case DAGGER:
+			case FALCHION:
+			case HAMMER:
+			case MONSTER_ONLY:
+			case SWORD:
+			case WARHAMMER:
+				return false;
+			}
+			throw Utils.newUnmatchedISE(this);
+		}
+
+		public boolean isMetallic() {
+			switch (this) {
+			case AXE:
+			case GREAT_AXE:
+			case DAGGER:
+			case FALCHION:
+			case HAMMER:
+			case SWORD:
+			case WARHAMMER:
+				return true;
+			case MONSTER_ONLY:
+				return false;
+			}
+			throw Utils.newUnmatchedISE(this);
+		}
+	}
+
+	/**
+	 * @author smelC
+	 */
+	public static enum WeaponActionKind {
+		WIELD, UNEQUIP, DROP;
+	}
+
+	/**
+	 * The base class of implementations of {@link Weapon}.
+	 * 
+	 * @author smelC
+	 */
+	public static abstract class Skeleton extends Item.SkeletonWithRunics implements Weapon {
+
+		protected final Weapon.WeaponKind wk;
+
+		private static final long serialVersionUID = 6757923914514849832L;
+
+		protected Skeleton(Weapon.WeaponKind wk, /* @Nullable */ IRunics runics, boolean isCursed) {
+			super(runics, isCursed);
+			if (wk == null)
+				throw new NullPointerException();
+			this.wk = wk;
+		}
+
+		protected Skeleton(Weapon.WeaponKind wk, boolean isCursed,
+				/* @Nullable */ EnumMultiset<RunicKind> runics) {
+			super(runics, isCursed);
+			if (wk == null)
+				throw new NullPointerException();
+			this.wk = wk;
+		}
+
+		@Override
+		public int hashCode() {
+			final int prime = 31;
+			int result = super.hashCode();
+			result = prime * result + ((wk == null) ? 0 : wk.hashCode());
+			return result;
+		}
+
+		@Override
+		public boolean equals(Object obj) {
+			if (this == obj)
+				return true;
+			if (!super.equals(obj))
+				return false;
+			if (getClass() != obj.getClass())
+				return false;
+			final Weapon.Skeleton other = (Weapon.Skeleton) obj;
+			if (wk != other.wk)
+				return false;
+			return true;
+		}
+
+	}
+}

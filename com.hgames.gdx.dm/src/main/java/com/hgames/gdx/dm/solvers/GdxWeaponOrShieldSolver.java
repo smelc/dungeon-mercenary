@@ -2,15 +2,15 @@ package com.hgames.gdx.dm.solvers;
 
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.Color;
-import com.hgames.core.dm.IGameMenusManager;
-import com.hgames.core.dm.Tags;
-import com.hgames.core.dm.item.AbstractWeaponOrShieldSolver;
-import com.hgames.core.dm.item.Inventory;
-import com.hgames.core.dm.item.Item.WeaponOrShieldActionKind;
-import com.hgames.core.dm.item.ItemWithRunics;
-import com.hgames.core.dm.item.shield.Shield;
-import com.hgames.core.dm.item.weapon.Weapon;
-import com.hgames.core.dm.messages.IMessages;
+import com.hgames.core.IGameMenusManager;
+import com.hgames.core.Tags;
+import com.hgames.core.item.AbstractWeaponOrShieldSolver;
+import com.hgames.core.item.Inventory;
+import com.hgames.core.item.ItemWithRunics;
+import com.hgames.core.item.Item.WeaponOrShieldActionKind;
+import com.hgames.core.item.shield.Shield;
+import com.hgames.core.item.weapon.Weapon;
+import com.hgames.core.messages.IMessages;
 import com.hgames.gdx.dm.GDXGame;
 
 /**

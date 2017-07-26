@@ -3,8 +3,8 @@ package com.hgames.gdx.dm.screen;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.math.MathUtils;
-import com.hgames.core.dm.Future;
-import com.hgames.core.dm.Utils;
+import com.hgames.core.Future;
+import com.hgames.core.Utils;
 
 import squidpony.squidgrid.gui.gdx.UIUtil.CornerStyle;
 

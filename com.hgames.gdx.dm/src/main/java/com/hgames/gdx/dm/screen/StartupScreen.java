@@ -4,11 +4,11 @@ import java.util.ArrayList;
 import java.util.List;
 
 import com.badlogic.gdx.graphics.Color;
-import com.hgames.core.dm.Global;
-import com.hgames.core.dm.achievements.AchievementsAndHighScoresCenter;
-import com.hgames.core.dm.color.HColorCenter;
-import com.hgames.core.dm.messages.IMessages;
-import com.hgames.core.dm.persistent.Save;
+import com.hgames.core.Global;
+import com.hgames.core.achievements.AchievementsAndHighScoresCenter;
+import com.hgames.core.color.HColorCenter;
+import com.hgames.core.messages.IMessages;
+import com.hgames.core.persistent.Save;
 import com.hgames.gdx.dm.IPlatformDependent;
 
 import squidpony.SquidTags;

@@ -2,7 +2,7 @@ package com.hgames.gdx.dm.actor;
 
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
-import com.hgames.core.dm.color.HColorCenter;
+import com.hgames.core.color.HColorCenter;
 import com.hgames.gdx.dm.panel.ConcreteTextMenu;
 
 import squidpony.panel.IColoredString;

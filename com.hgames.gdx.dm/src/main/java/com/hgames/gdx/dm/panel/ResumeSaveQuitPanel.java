@@ -8,10 +8,10 @@ import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.g2d.Batch;
 import com.badlogic.gdx.scenes.scene2d.Actor;
 import com.badlogic.gdx.scenes.scene2d.ui.ScrollPane;
-import com.hgames.core.dm.achievements.AchievementsAndHighScoresCenter;
-import com.hgames.core.dm.highscores.HighScore;
-import com.hgames.core.dm.messages.IMessages;
-import com.hgames.core.dm.player.IWinOrLose;
+import com.hgames.core.achievements.AchievementsAndHighScoresCenter;
+import com.hgames.core.highscores.HighScore;
+import com.hgames.core.messages.IMessages;
+import com.hgames.core.player.IWinOrLose;
 import com.hgames.gdx.dm.GDXGame;
 import com.hgames.gdx.dm.IPlatformDependent;
 

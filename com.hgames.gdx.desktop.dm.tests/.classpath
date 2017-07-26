@@ -2,8 +2,8 @@
 <classpath>
 	<classpathentry kind="src" path="src"/>
 	<classpathentry kind="con" path="org.eclipse.jdt.launching.JRE_CONTAINER"/>
-	<classpathentry combineaccessrules="false" kind="src" path="/com.hgames.gdx.desktop.dm"/>
-	<classpathentry combineaccessrules="false" kind="src" path="/com.hgames.core.dm"/>
+	<classpathentry combineaccessrules="false" kind="src" path="/com.hgames.gdx.desktop"/>
+	<classpathentry combineaccessrules="false" kind="src" path="/com.hgames.core"/>
 	<classpathentry combineaccessrules="false" kind="src" path="/com.hgames.gdx"/>
 	<classpathentry combineaccessrules="false" kind="src" path="/com.hgames.gdx.dm"/>
 	<classpathentry combineaccessrules="false" kind="src" path="/com.hgames.lib"/>

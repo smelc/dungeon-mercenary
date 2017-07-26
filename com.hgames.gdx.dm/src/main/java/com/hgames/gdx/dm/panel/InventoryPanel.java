@@ -4,16 +4,16 @@ import java.util.ArrayList;
 import java.util.List;
 
 import com.badlogic.gdx.graphics.Color;
-import com.hgames.core.dm.Global;
-import com.hgames.core.dm.IKeysInterpretation.Action;
-import com.hgames.core.dm.Tags;
-import com.hgames.core.dm.color.HColorCenter;
-import com.hgames.core.dm.gridelement.IAnimate;
-import com.hgames.core.dm.item.InventoryItemDisplay;
-import com.hgames.core.dm.item.Item;
-import com.hgames.core.dm.item.bomb.Bomb;
-import com.hgames.core.dm.item.bomb.Bombs;
-import com.hgames.core.dm.ui.ToggableMenu;
+import com.hgames.core.Global;
+import com.hgames.core.Tags;
+import com.hgames.core.IKeysInterpretation.Action;
+import com.hgames.core.color.HColorCenter;
+import com.hgames.core.gridelement.IAnimate;
+import com.hgames.core.item.InventoryItemDisplay;
+import com.hgames.core.item.Item;
+import com.hgames.core.item.bomb.Bomb;
+import com.hgames.core.item.bomb.Bombs;
+import com.hgames.core.ui.ToggableMenu;
 import com.hgames.gdx.dm.GDXGame;
 import com.hgames.gdx.dm.MenusManager;
 

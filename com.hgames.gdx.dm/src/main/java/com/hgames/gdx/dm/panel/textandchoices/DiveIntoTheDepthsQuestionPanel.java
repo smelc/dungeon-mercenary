@@ -2,9 +2,9 @@ package com.hgames.gdx.dm.panel.textandchoices;
 
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
-import com.hgames.core.dm.Global;
-import com.hgames.core.dm.Tags;
-import com.hgames.core.dm.gridelement.IAnimate;
+import com.hgames.core.Global;
+import com.hgames.core.Tags;
+import com.hgames.core.gridelement.IAnimate;
 import com.hgames.gdx.dm.GDXGame;
 
 import squidpony.ColoredStringList;

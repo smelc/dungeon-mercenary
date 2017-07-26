@@ -4,7 +4,7 @@ import com.badlogic.gdx.assets.AssetDescriptor;
 import com.badlogic.gdx.assets.AssetManager;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
-import com.hgames.core.dm.Global;
+import com.hgames.core.Global;
 
 import squidpony.IColorCenter;
 import squidpony.SquidTags;

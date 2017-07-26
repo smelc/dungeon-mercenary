@@ -1,16 +1,16 @@
 package com.hgames.gdx.dm.solvers;
 
-import com.hgames.core.dm.color.HColorCenter;
-import com.hgames.core.dm.game.Game;
-import com.hgames.core.dm.game.GameExtras.ShortcutSuggestionKind;
-import com.hgames.core.dm.grid.Constants;
-import com.hgames.core.dm.gridelement.IAnimate;
-import com.hgames.core.dm.item.bomb.Bomb;
-import com.hgames.core.dm.item.bomb.Bomb.BombActionKind;
-import com.hgames.core.dm.item.bomb.BombSolver;
-import com.hgames.core.dm.level.Level;
-import com.hgames.core.dm.scheduling.BombOrBarrelEvent;
-import com.hgames.core.dm.scheduling.IEvent;
+import com.hgames.core.color.HColorCenter;
+import com.hgames.core.game.Game;
+import com.hgames.core.game.GameExtras.ShortcutSuggestionKind;
+import com.hgames.core.grid.Constants;
+import com.hgames.core.gridelement.IAnimate;
+import com.hgames.core.item.bomb.Bomb;
+import com.hgames.core.item.bomb.BombSolver;
+import com.hgames.core.item.bomb.Bomb.BombActionKind;
+import com.hgames.core.level.Level;
+import com.hgames.core.scheduling.BombOrBarrelEvent;
+import com.hgames.core.scheduling.IEvent;
 
 import squidpony.squidmath.Coord;
 

@@ -6,15 +6,15 @@ import java.util.List;
 import java.util.Map;
 
 import com.badlogic.gdx.graphics.Color;
-import com.hgames.core.dm.Global;
-import com.hgames.core.dm.Tags;
-import com.hgames.core.dm.color.HColorCenter;
-import com.hgames.core.dm.gridelement.IAnimate;
-import com.hgames.core.dm.item.IRunic;
-import com.hgames.core.dm.item.IRunics;
-import com.hgames.core.dm.item.ItemWithRunics;
-import com.hgames.core.dm.item.IRunic.RunicKind;
-import com.hgames.core.dm.messages.IMessages;
+import com.hgames.core.Global;
+import com.hgames.core.Tags;
+import com.hgames.core.color.HColorCenter;
+import com.hgames.core.gridelement.IAnimate;
+import com.hgames.core.item.IRunic;
+import com.hgames.core.item.IRunics;
+import com.hgames.core.item.ItemWithRunics;
+import com.hgames.core.item.IRunic.RunicKind;
+import com.hgames.core.messages.IMessages;
 import com.hgames.gdx.dm.GDXGame;
 import com.hgames.gdx.dm.MenusManager;
 

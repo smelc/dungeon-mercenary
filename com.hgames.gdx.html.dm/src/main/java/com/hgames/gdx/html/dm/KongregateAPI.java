@@ -1,8 +1,8 @@
 package com.hgames.gdx.html.dm;
 
-import com.hgames.core.dm.Global;
-import com.hgames.core.dm.Tags;
-import com.hgames.core.dm.achievements.IKongregateAPI;
+import com.hgames.core.Global;
+import com.hgames.core.Tags;
+import com.hgames.core.achievements.IKongregateAPI;
 
 /**
  * An unsurprising implementation of {@link IKongregateAPI}.

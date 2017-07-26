@@ -9,10 +9,10 @@ import com.badlogic.gdx.math.MathUtils;
 import com.badlogic.gdx.scenes.scene2d.InputEvent;
 import com.badlogic.gdx.scenes.scene2d.InputListener;
 import com.badlogic.gdx.scenes.scene2d.ui.ScrollPane;
-import com.hgames.core.dm.Global;
-import com.hgames.core.dm.Tags;
-import com.hgames.core.dm.color.HColorCenter;
-import com.hgames.core.dm.messages.IMessages;
+import com.hgames.core.Global;
+import com.hgames.core.Tags;
+import com.hgames.core.color.HColorCenter;
+import com.hgames.core.messages.IMessages;
 import com.hgames.gdx.dm.HPanelBuilder;
 
 import squidpony.squidgrid.gui.gdx.GDXMarkup;

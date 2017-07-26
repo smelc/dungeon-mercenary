@@ -1,11 +1,11 @@
 package com.hgames.gdx.dm.panel.itempanel;
 
 import com.badlogic.gdx.graphics.Color;
-import com.hgames.core.dm.gridelement.IAnimate;
-import com.hgames.core.dm.item.potion.Potion;
-import com.hgames.core.dm.item.potion.Potion.PotionActionKind;
-import com.hgames.core.dm.item.potion.PotionSolver;
-import com.hgames.core.dm.messages.IMessages;
+import com.hgames.core.gridelement.IAnimate;
+import com.hgames.core.item.potion.Potion;
+import com.hgames.core.item.potion.PotionSolver;
+import com.hgames.core.item.potion.Potion.PotionActionKind;
+import com.hgames.core.messages.IMessages;
 import com.hgames.gdx.dm.GDXGame;
 import com.hgames.gdx.dm.solvers.GdxPotionSolver;
 

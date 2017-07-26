@@ -1,0 +1,51 @@
+package com.hgames.core.attack.affector;
+
+import com.hgames.core.Utils;
+import com.hgames.core.attack.FireboltOrSlayingAnimateHitSpellSolver;
+import com.hgames.core.attack.SpellSolver;
+import com.hgames.core.gridelement.IAnimate;
+import com.hgames.core.gridelement.IMapCell;
+import com.hgames.core.gridelement.IMapCellAffector;
+import com.hgames.core.gridelement.IMapCell.Floor;
+import com.hgames.core.gridelement.floor.FloorTerrain;
+import com.hgames.core.level.Level;
+
+import squidpony.squidmath.Coord;
+
+/**
+ * Note that the affector doesn't take care of an {@link IAnimate} hit. It is
+ * done by {@link FireboltOrSlayingAnimateHitSpellSolver}.
+ * 
+ * @author smelC
+ */
+public class FireboltCellAffector implements IMapCellAffector {
+
+	private final SpellSolver<?> solver;
+	private final Level<?> level;
+
+	public FireboltCellAffector(SpellSolver<?> solver) {
+		this.solver = solver;
+		/* Correct, because synchronous at this point: */
+		this.level = solver.getAttacker().getLevel();
+	}
+
+	@Override
+	public void affect(Coord targetCoord, IMapCell mc) {
+		switch (mc.getMapCellKind()) {
+		case CHASM:
+		case WALL:
+			return;
+		case FLOOR:
+			final Floor floor = (Floor) mc;
+			/* Remove grass if any */
+			floor.removeStackTerrain(FloorTerrain.GRASSES_KINDS);
+			final boolean writeAsap = true;
+			if (floor.hasBarrel())
+				solver.explodeBarrelAt(level, targetCoord, floor.getBarrelKind(), writeAsap);
+			if (floor.hasDoor())
+				solver.burnDoorDown(level, targetCoord, writeAsap);
+			return;
+		}
+		throw Utils.newUnmatchedMapCellKind(mc);
+	}
+}

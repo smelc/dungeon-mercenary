@@ -2,7 +2,7 @@ package com.hgames.gdx.dm.panel;
 
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.scenes.scene2d.actions.AlphaAction;
-import com.hgames.core.dm.color.HColorCenter;
+import com.hgames.core.color.HColorCenter;
 
 public class CTPAlphaAction extends AlphaAction {
 

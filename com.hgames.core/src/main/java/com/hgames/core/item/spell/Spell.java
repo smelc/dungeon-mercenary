@@ -1,0 +1,666 @@
+package com.hgames.core.item.spell;
+
+import java.io.Serializable;
+
+import com.hgames.core.Global;
+import com.hgames.core.PathChoosingSolver;
+import com.hgames.core.Tags;
+import com.hgames.core.Utils;
+import com.hgames.core.effect.EffectKind;
+import com.hgames.core.gridelement.IAnimate;
+import com.hgames.core.item.CurseAffectedAction;
+import com.hgames.core.item.Item;
+import com.hgames.core.item.ItemAction;
+import com.hgames.core.item.ItemWithRunics;
+import com.hgames.core.item.ThrowableOrSpellItem;
+import com.hgames.core.item.IRunic.RunicKind;
+import com.hgames.core.item.IRunic.SlayingKind;
+import com.hgames.core.item.potion.Potion;
+import com.hgames.core.mutprimitive.MutableInt;
+import com.hgames.lib.color.Colors;
+import com.hgames.lib.color.IColor;
+import com.hgames.lib.color.ImmutableIColor;
+
+/**
+ * @author smelC
+ */
+public interface Spell extends Item, ItemWithRunics, ThrowableOrSpellItem, Serializable {
+
+	/**
+	 * @return The spell's kind or null for a blank spell.
+	 */
+	public /* @Nullable */ SpellKind getSpellKind();
+
+	/** @return The level showed to the user */
+	public int getDisplayedLevel();
+
+	/** @return The level used to solve the spell */
+	public int getEffectiveLevel();
+
+	public void recordCast(IAnimate caster);
+
+	public int getCastDistance(IAnimate caster);
+
+	/**
+	 * @return The duration of this spell
+	 * @throws IllegalStateException
+	 *             If {@link SpellKind#getDuration()} throws this exception
+	 */
+	public int getDuration();
+
+	/** @return The cooldown that remains or 0 if the spell is ready */
+	public int getActualCooldown();
+
+	/** @return The cooldown to set when the spell is cast */
+	public int getFormalCooldown();
+
+	/** The spell's radius or anything negative if irrelevant */
+	public int getRadius();
+
+	public Spell boost();
+
+	public boolean isReady();
+
+	public boolean isBlank();
+
+	/**
+	 * @param manyColorsLevel
+	 *            0 if not of many colors.
+	 * @param manyColorsContribution
+	 *            Where to record cooldowns done thanks to manyColorsLevel being
+	 *            > 0
+	 * @return Whether something changed
+	 */
+	public boolean tickTurn(int manyColorsLevel, /*@Nullable*/ MutableInt manyColorsContribution);
+
+	public IColor toOffensiveColor();
+
+	@Override
+	public Spell deepClone();
+
+	/**
+	 * @author smelC
+	 */
+	public enum SpellKind {
+		/** Fury without the decrease of damages taken */
+		BLOOD_LUST, DRAGON_BREATH, DRAGON_SLAYING, FIREBOLT, FORCE, HEALTH, LIGHTNING, PARALYSIS, POISON, PROTECTION, ORC_N_GOBS_N_TROLLS_SLAYING, QUIETUS, RAISE_SKELETON, SLOWNESS, UNDEAD_SLAYING, TELEPORTATION, VAMPIRISM;
+
+		static {
+			for (SpellKind sk : SpellKind.values()) {
+				int nbVariation = 0;
+				if (sk.cooldownVaries())
+					nbVariation++;
+				if (sk.damageVaries())
+					nbVariation++;
+				if (sk.durationVaries())
+					nbVariation++;
+				if (nbVariation != 1)
+					Global.errLog(Tags.GAME,
+							"Unexpected number of boost variation for " + sk + ": " + nbVariation);
+			}
+		}
+
+		public int getCooldown() {
+			switch (this) {
+			case BLOOD_LUST:
+			case DRAGON_BREATH:
+			case FIREBOLT:
+			case SLOWNESS:
+				return 5 + 4;
+			case RAISE_SKELETON:
+				// 16
+				return FIREBOLT.getCooldown() + 7;
+			case VAMPIRISM:
+				return 5 + 4;
+			case DRAGON_SLAYING:
+			case FORCE:
+			case LIGHTNING:
+			case ORC_N_GOBS_N_TROLLS_SLAYING:
+			case POISON:
+			case UNDEAD_SLAYING:
+				return 5 + 4;
+			case TELEPORTATION:
+				/*
+				 * Because it's quite a powerful spell (it is very versatile).
+				 * Boosting it reduces cooldown by 2.
+				 */
+				return (PROTECTION.getCooldown() + PARALYSIS.getCooldown()) / 2;
+			case PARALYSIS:
+				return (QUIETUS.getCooldown() / 3) * 2;
+			case HEALTH:
+				/* Because waiting would make health too strong */
+			case PROTECTION:
+				/* Because protection stacks, it's pretty powerful */
+				return 14 + 4;
+			case QUIETUS:
+				return 40 + 4;
+			}
+			throw Utils.newUnmatchedISE(this);
+		}
+
+		public int getCooldownVariationPerBoostLevel() {
+			switch (this) {
+			case TELEPORTATION:
+			case QUIETUS:
+				return 2;
+			case BLOOD_LUST:
+			case DRAGON_BREATH:
+			case DRAGON_SLAYING:
+			case FIREBOLT:
+			case FORCE:
+			case HEALTH:
+			case LIGHTNING:
+			case ORC_N_GOBS_N_TROLLS_SLAYING:
+			case PARALYSIS:
+			case POISON:
+			case PROTECTION:
+			case RAISE_SKELETON:
+			case SLOWNESS:
+			case UNDEAD_SLAYING:
+			case VAMPIRISM:
+				return 1;
+			}
+			throw Utils.newUnmatchedISE(this);
+		}
+
+		/* FIXME CHECK ME for baby dragon + breath */
+		public int getCastDistance(boolean casterIsPlayer) {
+			if (casterIsPlayer)
+				return 4;
+
+			switch (this) {
+			case DRAGON_BREATH:
+				return 4;
+			case BLOOD_LUST:
+			case RAISE_SKELETON:
+				return 5 + 4;
+			case FIREBOLT:
+			case DRAGON_SLAYING:
+			case FORCE:
+			case LIGHTNING:
+			case ORC_N_GOBS_N_TROLLS_SLAYING:
+			case PARALYSIS:
+			case POISON:
+			case QUIETUS:
+			case UNDEAD_SLAYING:
+				return 6 + 4;
+			case HEALTH:
+			case PROTECTION:
+			case SLOWNESS:
+			case TELEPORTATION:
+			case VAMPIRISM:
+				return 8 + 4;
+			}
+			throw Utils.newUnmatchedISE(this);
+		}
+
+		public boolean cooldownVaries() {
+			switch (this) {
+			case BLOOD_LUST:
+			case DRAGON_BREATH:
+			case DRAGON_SLAYING:
+			case FIREBOLT:
+			case FORCE:
+			case HEALTH:
+			case LIGHTNING:
+			case ORC_N_GOBS_N_TROLLS_SLAYING:
+			case PARALYSIS:
+			case POISON:
+			case PROTECTION:
+			case SLOWNESS:
+			case UNDEAD_SLAYING:
+			case VAMPIRISM:
+				return false;
+			case TELEPORTATION:
+			case RAISE_SKELETON:
+			case QUIETUS:
+				return true;
+			}
+			throw Utils.newUnmatchedISE(this);
+		}
+
+		public boolean durationVaries() {
+			switch (this) {
+			case BLOOD_LUST:
+			case PARALYSIS:
+			case POISON:
+			case SLOWNESS:
+				return true;
+			case DRAGON_BREATH:
+			case DRAGON_SLAYING:
+			case FIREBOLT:
+			case FORCE:
+			case HEALTH:
+			case LIGHTNING:
+			case ORC_N_GOBS_N_TROLLS_SLAYING:
+			case PROTECTION:
+			case QUIETUS:
+			case RAISE_SKELETON:
+			case TELEPORTATION:
+			case UNDEAD_SLAYING:
+			case VAMPIRISM:
+				return false;
+			}
+			throw Utils.newUnmatchedISE(this);
+		}
+
+		public boolean damageVaries() {
+			switch (this) {
+			case BLOOD_LUST:
+			case PARALYSIS:
+			case POISON:
+			case QUIETUS:
+			case RAISE_SKELETON:
+			case SLOWNESS:
+			case TELEPORTATION:
+				return false;
+			case DRAGON_BREATH:
+			case DRAGON_SLAYING:
+			case FIREBOLT:
+			case LIGHTNING:
+			case ORC_N_GOBS_N_TROLLS_SLAYING:
+			case UNDEAD_SLAYING:
+				/* Kind of for these last four */
+			case FORCE:
+			case HEALTH:
+			case PROTECTION:
+			case VAMPIRISM:
+				return true;
+			}
+			throw Utils.newUnmatchedISE(this);
+		}
+
+		/** The spell's radius or anything negative if irrelevant */
+		public int getRadius() {
+			switch (this) {
+			case BLOOD_LUST:
+			case DRAGON_BREATH:
+			case HEALTH:
+			case PROTECTION:
+			case RAISE_SKELETON:
+			case SLOWNESS:
+			case TELEPORTATION:
+			case FORCE:
+			case LIGHTNING:
+			case PARALYSIS:
+			case POISON:
+			case QUIETUS:
+			case VAMPIRISM:
+				return -1;
+			case FIREBOLT:
+			case DRAGON_SLAYING:
+			case ORC_N_GOBS_N_TROLLS_SLAYING:
+			case UNDEAD_SLAYING:
+				return 1;
+			}
+			throw Utils.newUnmatchedISE(this);
+		}
+
+		/**
+		 * @return Whether this spell needs a line of sight to be cast.
+		 */
+		public boolean needLOS() {
+			return toBeamSpellKind() != null || toProjectileSpellKind() != null;
+		}
+
+		public boolean isRemovedByNegationPotion(boolean ownerIsPlayer) {
+			switch (this) {
+			case DRAGON_BREATH:
+				/*
+				 * Because it is implemented as a spell for monsters, but it
+				 * isn't one
+				 */
+				return ownerIsPlayer;
+			case BLOOD_LUST:
+			case FIREBOLT:
+			case HEALTH:
+			case PROTECTION:
+			case RAISE_SKELETON:
+			case SLOWNESS:
+			case TELEPORTATION:
+			case DRAGON_SLAYING:
+			case FORCE:
+			case LIGHTNING:
+			case ORC_N_GOBS_N_TROLLS_SLAYING:
+			case PARALYSIS:
+			case POISON:
+			case QUIETUS:
+			case UNDEAD_SLAYING:
+			case VAMPIRISM:
+				return true;
+			}
+			throw Utils.newUnmatchedISE(this);
+		}
+
+		public BeamSpellKind toBeamSpellKind() {
+			switch (this) {
+			case DRAGON_BREATH:
+			case BLOOD_LUST:
+			case FIREBOLT:
+			case HEALTH:
+			case PROTECTION:
+			case RAISE_SKELETON:
+			case TELEPORTATION:
+			case DRAGON_SLAYING:
+			case ORC_N_GOBS_N_TROLLS_SLAYING:
+			case UNDEAD_SLAYING:
+				return null;
+			case FORCE:
+				return BeamSpellKind.FORCE;
+			case LIGHTNING:
+				return BeamSpellKind.LIGHTNING;
+			case PARALYSIS:
+				return BeamSpellKind.PARALYSIS;
+			case POISON:
+				return BeamSpellKind.POISON;
+			case QUIETUS:
+				return BeamSpellKind.QUIETUS;
+			case SLOWNESS:
+				return BeamSpellKind.SLOWNESS;
+			case VAMPIRISM:
+				return BeamSpellKind.VAMPIRISM;
+			}
+			throw Utils.newUnmatchedISE(this);
+		}
+
+		public ProjectileSpellKind toProjectileSpellKind() {
+			switch (this) {
+			case DRAGON_BREATH:
+			case BLOOD_LUST:
+			case HEALTH:
+			case PROTECTION:
+			case RAISE_SKELETON:
+			case TELEPORTATION:
+			case FORCE:
+			case LIGHTNING:
+			case PARALYSIS:
+			case POISON:
+			case QUIETUS:
+			case SLOWNESS:
+			case VAMPIRISM:
+				return null;
+			case FIREBOLT:
+				return ProjectileSpellKind.FIREBOLT;
+			case DRAGON_SLAYING:
+				return ProjectileSpellKind.DRAGON_SLAYING;
+			case ORC_N_GOBS_N_TROLLS_SLAYING:
+				return ProjectileSpellKind.ORC_N_GOBS_N_TROLLS_SLAYING;
+			case UNDEAD_SLAYING:
+				return ProjectileSpellKind.UNDEAD_SLAYING;
+			}
+			throw Utils.newUnmatchedISE(this);
+		}
+
+		private static final IColor TELEPORTATION_COLOR = new ImmutableIColor(0, 180, 255);
+
+		public IColor getIColor() {
+			switch (this) {
+			case BLOOD_LUST:
+				return Colors.WHITE;
+			case DRAGON_BREATH:
+			case FIREBOLT:
+				return Colors.RED;
+			case HEALTH:
+				return Potion.HEALTH.getIColor();
+			case PROTECTION:
+				return EffectKind.PROTECTION.toColor(1);
+			case SLOWNESS:
+				return EffectKind.SLOWNESS.toColor(1);
+			case RAISE_SKELETON:
+				return RunicKind.ofSpellKind(SpellKind.UNDEAD_SLAYING).getColor();
+			case TELEPORTATION:
+				return TELEPORTATION_COLOR;
+			case DRAGON_SLAYING:
+			case FORCE:
+			case PARALYSIS:
+			case LIGHTNING:
+			case ORC_N_GOBS_N_TROLLS_SLAYING:
+			case UNDEAD_SLAYING:
+			case POISON:
+			case QUIETUS:
+			case VAMPIRISM:
+				return RunicKind.ofSpellKind(this).getColor();
+			}
+			throw Utils.newUnmatchedISE(this);
+		}
+
+		public boolean canBeGenerated() {
+			switch (this) {
+			case BLOOD_LUST:
+				return false;
+			case DRAGON_BREATH:
+			case DRAGON_SLAYING:
+			case FIREBOLT:
+			case FORCE:
+			case HEALTH:
+			case LIGHTNING:
+			case ORC_N_GOBS_N_TROLLS_SLAYING:
+			case PARALYSIS:
+			case POISON:
+			case PROTECTION:
+			case QUIETUS:
+			case RAISE_SKELETON:
+			case SLOWNESS:
+			case TELEPORTATION:
+			case UNDEAD_SLAYING:
+			case VAMPIRISM:
+				return true;
+			}
+			throw Utils.newUnmatchedISE(this);
+		}
+
+		public static int getProtectionAmount(int level) {
+			return Math.max(0, getFireboltOrSlayingDamage(true, level) - 3);
+		}
+
+		public static int getHealthAmount(int level) {
+			return getFireboltOrSlayingDamage(true, level);
+		}
+
+		public static int getDamages(SpellKind sk, int level) {
+			switch (sk) {
+			case BLOOD_LUST:
+			case FORCE:
+			case PARALYSIS:
+			case QUIETUS:
+			case RAISE_SKELETON:
+			case SLOWNESS:
+			case TELEPORTATION:
+				return 0;
+			case LIGHTNING:
+				return 0;
+			// return LightningSolver.getLightningDamages(level);
+			case DRAGON_BREATH:
+				return getVanillaBreathDamage(level);
+			case DRAGON_SLAYING:
+			case ORC_N_GOBS_N_TROLLS_SLAYING:
+			case UNDEAD_SLAYING:
+				return getFireboltOrSlayingDamage(false, level);
+			case FIREBOLT:
+				return getFireboltOrSlayingDamage(true, level);
+			case HEALTH:
+				return getHealthAmount(level);
+			case POISON:
+				return getPoisonCumulativeDamage(level);
+			case PROTECTION:
+				return getProtectionAmount(level);
+			case VAMPIRISM:
+				return getVampirismAmount(level);
+			}
+			throw Utils.newUnmatchedISE(sk);
+		}
+
+		private static int getVampirismAmount(int level) {
+			return (getFireboltOrSlayingDamage(true, level) / 3) * 2;
+		}
+
+		private static int getFireboltOrSlayingDamage(boolean firebolt, int level) {
+			return /* base */ 4 + /* boost */ ((level * 3) * (firebolt ? 1 : 2));
+		}
+
+		private static int getVanillaBreathDamage(int level) {
+			return getFireboltOrSlayingDamage(true, level);
+		}
+
+		private static int getPoisonCumulativeDamage(int duration) {
+			int result = 0;
+			int i = duration;
+			while (0 < i) {
+				result += i;
+				i--;
+			}
+			return result;
+		}
+
+		public PathChoosingSolver.ThrowableOrSpellTarget getTargetKind() {
+			switch (this) {
+			case BLOOD_LUST:
+			case HEALTH:
+			case PROTECTION:
+				return PathChoosingSolver.ThrowableOrSpellTarget.ALLY_OR_ITSELF;
+			case DRAGON_BREATH:
+			case DRAGON_SLAYING:
+			case FIREBOLT:
+			case FORCE:
+			case LIGHTNING:
+			case ORC_N_GOBS_N_TROLLS_SLAYING:
+			case PARALYSIS:
+			case POISON:
+			case QUIETUS:
+			case SLOWNESS:
+			case TELEPORTATION:
+			case UNDEAD_SLAYING:
+			case VAMPIRISM:
+				return PathChoosingSolver.ThrowableOrSpellTarget.ENEMY;
+			case RAISE_SKELETON:
+				return PathChoosingSolver.ThrowableOrSpellTarget.BURIED;
+			}
+			throw Utils.newUnmatchedISE(this);
+		}
+
+		public int getBoostProbability() {
+			switch (this) {
+			case BLOOD_LUST:
+			case DRAGON_BREATH:
+			case DRAGON_SLAYING:
+			case FIREBOLT:
+			case FORCE:
+			case HEALTH:
+			case LIGHTNING:
+			case ORC_N_GOBS_N_TROLLS_SLAYING:
+			case POISON:
+			case PROTECTION:
+			case RAISE_SKELETON:
+			case SLOWNESS:
+			case TELEPORTATION:
+			case UNDEAD_SLAYING:
+			case VAMPIRISM:
+				return 66;
+			case PARALYSIS:
+			case QUIETUS:
+				return 33;
+			}
+			throw Utils.newUnmatchedISE(this);
+		}
+
+		public boolean isRayUnstoppable() {
+			switch (this) {
+			case LIGHTNING:
+			case DRAGON_BREATH:
+				return true;
+			case FORCE:
+			case PARALYSIS:
+			case POISON:
+			case QUIETUS:
+			case SLOWNESS:
+			case VAMPIRISM:
+			case BLOOD_LUST:
+			case DRAGON_SLAYING:
+			case FIREBOLT:
+			case HEALTH:
+			case ORC_N_GOBS_N_TROLLS_SLAYING:
+			case PROTECTION:
+			case RAISE_SKELETON:
+			case TELEPORTATION:
+			case UNDEAD_SLAYING:
+				return false;
+			}
+			throw Utils.newUnmatchedISE(this);
+		}
+	}
+
+	/**
+	 * @author smelC
+	 */
+	public static enum BeamSpellKind {
+		FORCE, LIGHTNING, PARALYSIS, POISON, QUIETUS, SLOWNESS, VAMPIRISM;
+
+		public /* @Nullable */ RunicKind toRunicKind() {
+			switch (this) {
+			case FORCE:
+				return RunicKind.FORCE;
+			case LIGHTNING:
+				return RunicKind.LIGHTNING;
+			case PARALYSIS:
+				return RunicKind.PARALYSIS;
+			case POISON:
+				return RunicKind.POISON;
+			case QUIETUS:
+				return RunicKind.QUIETUS;
+			case VAMPIRISM:
+				return RunicKind.VAMPIRISM;
+			case SLOWNESS:
+				return null;
+			}
+			throw Utils.newUnmatchedISE(this);
+		}
+	}
+
+	public static enum ProjectileSpellKind {
+		DRAGON_SLAYING, FIREBOLT, ORC_N_GOBS_N_TROLLS_SLAYING, UNDEAD_SLAYING;
+
+		public SlayingKind toSlayingKind() {
+			switch (this) {
+			case FIREBOLT:
+				return null;
+			case DRAGON_SLAYING:
+				return SlayingKind.DRAGON;
+			case ORC_N_GOBS_N_TROLLS_SLAYING:
+				return SlayingKind.ORC_N_GOBS_N_TROLLS;
+			case UNDEAD_SLAYING:
+				return SlayingKind.UNDEAD;
+			}
+			throw Utils.newUnmatchedISE(this);
+		}
+	}
+
+	/**
+	 * @author smelC
+	 */
+	public static enum SpellActionKind implements CurseAffectedAction, ItemAction {
+		CAST, DROP;
+
+		@Override
+		public boolean forbiddenWhenCursed() {
+			switch (this) {
+			case CAST:
+				return false;
+			case DROP:
+				return true;
+			}
+			throw Utils.newUnmatchedISE(this);
+		}
+
+		@Override
+		public boolean forbiddenWhenDead() {
+			switch (this) {
+			case CAST:
+			case DROP:
+				return true;
+			}
+			throw Utils.newUnmatchedISE(this);
+		}
+
+	}
+
+}

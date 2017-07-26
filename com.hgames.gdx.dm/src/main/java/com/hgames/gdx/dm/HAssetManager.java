@@ -7,11 +7,11 @@ import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.graphics.g2d.Sprite;
 import com.badlogic.gdx.scenes.scene2d.utils.Drawable;
 import com.badlogic.gdx.scenes.scene2d.utils.SpriteDrawable;
-import com.hgames.core.dm.Global;
-import com.hgames.core.dm.Tags;
-import com.hgames.core.dm.TextureNameProvider;
-import com.hgames.core.dm.TextureNameProvider.ScrollBarKind;
-import com.hgames.core.dm.Utils;
+import com.hgames.core.Global;
+import com.hgames.core.Tags;
+import com.hgames.core.TextureNameProvider;
+import com.hgames.core.Utils;
+import com.hgames.core.TextureNameProvider.ScrollBarKind;
 import com.hgames.gdx.Disposables;
 import com.hgames.gdx.GDXUtils;
 

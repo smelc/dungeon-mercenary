@@ -3,9 +3,9 @@ package com.hgames.gdx.dm.game;
 import java.util.List;
 
 import com.badlogic.gdx.graphics.Color;
-import com.hgames.core.dm.Global;
-import com.hgames.core.dm.Tags;
-import com.hgames.core.dm.color.HColorCenter;
+import com.hgames.core.Global;
+import com.hgames.core.Tags;
+import com.hgames.core.color.HColorCenter;
 import com.hgames.gdx.dm.GDXGame;
 import com.hgames.gdx.dm.InfoPanel;
 import com.hgames.lib.color.IColor;

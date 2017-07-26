@@ -1,10 +1,10 @@
 package com.hgames.gdx.dm.panel.itempanel;
 
-import com.hgames.core.dm.gridelement.IAnimate;
-import com.hgames.core.dm.item.ItemSolver;
-import com.hgames.core.dm.item.ring.Ring;
-import com.hgames.core.dm.item.ring.RingActionKind;
-import com.hgames.core.dm.messages.IMessages;
+import com.hgames.core.gridelement.IAnimate;
+import com.hgames.core.item.ItemSolver;
+import com.hgames.core.item.ring.Ring;
+import com.hgames.core.item.ring.RingActionKind;
+import com.hgames.core.messages.IMessages;
 import com.hgames.gdx.dm.GDXGame;
 import com.hgames.gdx.dm.solvers.GdxRingSolver;
 

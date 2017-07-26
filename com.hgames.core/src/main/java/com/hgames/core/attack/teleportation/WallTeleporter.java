@@ -1,0 +1,200 @@
+package com.hgames.core.attack.teleportation;
+
+import java.util.Collections;
+import java.util.Queue;
+import java.util.Set;
+
+import com.hgames.core.Global;
+import com.hgames.core.Tags;
+import com.hgames.core.Utils;
+import com.hgames.core.attack.IAttackSolver;
+import com.hgames.core.game.Game;
+import com.hgames.core.gridelement.IMapCell;
+import com.hgames.core.gridelement.IMapCell.Wall.WallKind;
+import com.hgames.core.gridelement.floor.FloorTerrain;
+import com.hgames.core.gridelement.wall.Altar;
+import com.hgames.core.gridelement.wall.Bookshelf;
+import com.hgames.core.gridelement.wall.Chest;
+import com.hgames.core.gridelement.wall.Forge;
+import com.hgames.core.gridelement.wall.ItemOnRack;
+import com.hgames.core.gridelement.wall.Torch;
+import com.hgames.core.level.Level;
+import com.hgames.core.level.LightLevelPlacement;
+import com.hgames.core.level.AltarAffectedPerlinCells.PatternKind;
+import com.hgames.core.level.Level.DestroyKind;
+import com.hgames.core.messages.IMessages;
+
+import squidpony.SquidTags;
+import squidpony.squidmath.Coord;
+
+/**
+ * @author smelC
+ */
+public class WallTeleporter extends ThingTeleporter<IMapCell.Wall> {
+
+	public WallTeleporter(Game<?> game, Level<?> level, IAttackSolver toPourInto) {
+		super(game, level, toPourInto);
+	}
+
+	@Override
+	protected IMapCell.Wall extractFromTeleportationSource(Coord src, IMapCell atSrc) {
+		switch (atSrc.getMapCellKind()) {
+		case CHASM:
+		case FLOOR:
+			return null;
+		case WALL:
+			final IMapCell.Wall wall = (IMapCell.Wall) atSrc;
+			if (wall.getWallKind() != WallKind.VANILLA)
+				return wall;
+			/*
+			 * We don't allow to teleport vanilla walls on edges of the map. It
+			 * would allow to duplicate walls.
+			 */
+			return level.grid.isOnEdge(src.x, src.y) ? null : wall;
+		}
+		throw Utils.newUnmatchedMapCellKind(atSrc);
+	}
+
+	@Override
+	protected Iterable<Coord> getCandidateDestinations(Coord srcCoord, IMapCell.Wall atSrc) {
+		final LightLevelPlacement llp = new LightLevelPlacement(game, level);
+		switch (atSrc.getWallKind()) {
+		case ALTAR:
+			return llp.getAltarsPlacementIterable(PatternKind.SQUARE, 16);
+		case BOOKSHELF:
+			return llp.getBookshelfPlacementIterable(128);
+		case CHEST:
+			return llp.getChestPlacementIterable(512);
+		case FORGE:
+			return llp.getForgePlacementIterable(128);
+		case ITEM_ON_RACK:
+			return llp.getItemOnRackPlacementIterable(128);
+		case STAIR:
+			final Boolean upOrDown = level.isStartOrExit(srcCoord);
+			if (upOrDown == null) {
+				Global.errLog(Tags.GAME,
+						getClass().getSimpleName()
+								+ "::getCandidateDestinations for case STAIR. Received coord (" + srcCoord
+								+ ") is neither entry nor exit of the level");
+				return Collections.emptyList();
+			}
+			return llp.getStairPlacementIterable(upOrDown, 256);
+		case TORCH:
+			return llp.getTorchPlacementIterable(128);
+		case VANILLA:
+			return llp.getVanillaWallPlacementIterable();
+		}
+		throw Utils.newUnmatchedISE(atSrc.getWallKind());
+	}
+
+	private Set<Coord> mandatoryPath = null;
+
+	@Override
+	protected boolean solve(IMapCell __, IMapCell.Wall src, Coord srcCoord, Coord destCoord, IMapCell dest) {
+		switch (src.getWallKind()) {
+		case ALTAR: {
+			final Altar a = (Altar) src;
+			final boolean placed = placement.placeAltar(destCoord, PatternKind.SQUARE, a.ak, a.isActive(),
+					false);
+			if (placed)
+				destroyWall(srcCoord);
+			return placed;
+		}
+		case BOOKSHELF: {
+			final Bookshelf bs = (Bookshelf) src;
+			final boolean placed = placement.placeBookshelf(destCoord.x, destCoord.y, bs.getItem(), false);
+			if (placed)
+				destroyWall(srcCoord);
+			return placed;
+		}
+		case CHEST: {
+			final Chest chest = (Chest) src;
+			final boolean placed = placement.placeChest(destCoord, chest.getItem(), false);
+			if (placed)
+				destroyWall(srcCoord);
+			return placed;
+		}
+		case FORGE: {
+			final Forge forge = (Forge) src;
+			final boolean placed = placement.placeForge(forge.getForgeKind(), forge.getMeltingCharges(),
+					false);
+			if (placed)
+				destroyWall(srcCoord);
+			return placed;
+		}
+		case ITEM_ON_RACK: {
+			final ItemOnRack itemOnRack = (ItemOnRack) src;
+			final boolean placed = placement.placeItemOnRack(destCoord.x, destCoord.y, itemOnRack.getItem(),
+					false, false);
+			if (placed)
+				destroyWall(srcCoord);
+			return placed;
+		}
+		case STAIR: {
+			final boolean upOrDown = level.isStartOrExit(srcCoord);
+			final boolean works = placement.placeStair(destCoord.x, destCoord.y, upOrDown, true);
+			if (works) {
+				/* Update level#{start,exit} */
+				placement.placeStair(destCoord.x, destCoord.y, upOrDown, false);
+				/*
+				 * Stair was moved already, but let's place rubble where the old
+				 * stair was. Doesn't affect level#{start,exit}
+				 */
+				destroyWall(srcCoord);
+				if (Global.DEBUG)
+					Global.infoLog(SquidTags.GENERATION, "Destroying stair at " + srcCoord);
+			}
+			return works;
+		}
+		case TORCH: {
+			final Torch torch = (Torch) src;
+			final boolean placed = placement.placeTorch(destCoord.x, destCoord.y, torch.isLit(), false);
+			if (placed)
+				/*
+				 * As this call doesn't destroy the wall if on the map's edge,
+				 * we created a wall. But it's harmless, since the torch was
+				 * moved so you cannot create an infinite number of walls
+				 * easily.
+				 */
+				destroyWall(srcCoord);
+			return placed;
+		}
+		case VANILLA: {
+			if (mandatoryPath == null) {
+				// This is likely to be useless, because this.mandatoryPath
+				// was obtained in this way. But it's cheap anyway and we're
+				// trying to recover no matter what.
+				mandatoryPath = level.getMapService().getMandatoryPath();
+				if (mandatoryPath == null) {
+					// Then try harder
+					final Queue<Coord> path = level.getMapService().getPathBetweenWalls(level.start.x, level.start.y, level.exit.x, level.exit.y, true);
+					if (path == null) {
+						assert false;
+						return false;
+					}
+					mandatoryPath = Utils.toHashSet(path);
+				}
+			}
+			final boolean placed = placement.placeVanillaWall(mandatoryPath, destCoord.x, destCoord.y, false);
+			if (placed)
+				destroyWall(srcCoord);
+			return placed;
+		}
+		}
+		throw Utils.newUnmatchedMapCellKind(src);
+	}
+
+	@Override
+	protected void addTeleportationInfo(Coord src, IMapCell.Wall t, Coord dest) {
+		final IMessages messages = game.getMessages();
+		if (Boolean.TRUE.equals(level.visibleByPlayersFOV(src)))
+			toPourInto.addInfo(messages.theWallTeleportsInABlueHaze(true, t.getWallKind()));
+		if (Boolean.TRUE.equals(level.visibleByPlayersFOV(dest)))
+			toPourInto.addInfo(messages.theWallTeleportsInABlueHaze(false, t.getWallKind()));
+	}
+
+	private void destroyWall(Coord c) {
+		level.destroy(game.getDetailRNG(), DestroyKind.WALL, c.x, c.y, FloorTerrain.GRAVAS);
+	}
+
+}

@@ -1,0 +1,150 @@
+package com.hgames.core.level.specialroom.vampirecross;
+
+import java.util.ArrayList;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Set;
+
+import com.hgames.core.Global;
+import com.hgames.core.Tags;
+import com.hgames.core.Utils;
+import com.hgames.core.animations.ApparitionAnimation;
+import com.hgames.core.animations.IAnimation;
+import com.hgames.core.color.HColorCenter;
+import com.hgames.core.game.Game;
+import com.hgames.core.game.IGame;
+import com.hgames.core.gridelement.IAnimate;
+import com.hgames.core.gridelement.IMapCell;
+import com.hgames.core.group.IGroup;
+import com.hgames.core.item.Item;
+import com.hgames.core.level.IEventHandler;
+import com.hgames.core.level.Level;
+import com.hgames.core.messages.IMessages;
+import com.hgames.core.monster.MKind;
+import com.hgames.core.monster.Monsters.MonstersFactory;
+import com.hgames.lib.color.Colors;
+import com.hgames.lib.color.IColor;
+
+import squidpony.squidmath.Coord;
+
+/**
+ * @author smelC
+ */
+public class VampireCrossEventHandler implements IEventHandler {
+
+	private final Set<Coord> cross;
+	private final Set<Coord> apparitionsSpots;
+	private boolean shouldBeRemoved = false;
+
+	private static final long serialVersionUID = -6407397690214314540L;
+
+	public VampireCrossEventHandler(Set<Coord> cross, List<Coord> crossExtremities) {
+		this.cross = cross;
+		this.apparitionsSpots = new LinkedHashSet<Coord>(crossExtremities);
+	}
+
+	@Override
+	public void preMove(IGame<?> game, IAnimate ae, Coord cdest) {
+		return;
+	}
+
+	@Override
+	public void postMove(Game<?> game, IAnimate ae, Coord cdest) {
+		if (!ae.isPlayer())
+			return;
+		if (!cross.contains(cdest))
+			return;
+		assert !shouldBeRemoved;
+		if (shouldBeRemoved) {
+			Global.errLog(Tags.GAME,
+					"Observing an instance of " + getClass().getName() + " that should have been removed");
+			return;
+		}
+		final Level<?> level = ae.getLevel();
+		if (level == null)
+			/* Cannot do */
+			return;
+		final int busySpots = nbBusySpots(level);
+		if (busySpots == apparitionsSpots.size())
+			/* Cannot do */
+			return;
+		final int nba = apparitionsSpots.size() - busySpots;
+		assert 0 < nba;
+		if (0 == nba)
+			return;
+		/* Nothing should stop us now */
+		final MonstersFactory mf = new MonstersFactory(game.getStableRNG());
+		final List<IAnimate> apparitions = new ArrayList<IAnimate>(nba);
+		int i = 0;
+		IAnimate vampire = null;
+		for (Coord spot : apparitionsSpots) {
+			if (!isCoordBusy(level, spot)) {
+				final IAnimate monster = mf.createMonster(i == 0 ? MKind.YOUNG_VAMPIRE : MKind.SKELETON);
+				if (vampire == null)
+					vampire = monster;
+				monster.setCoord(spot);
+				apparitions.add(monster);
+				i++;
+			}
+		}
+		if (apparitions.isEmpty()) {
+			assert false;
+			return;
+		}
+		{
+			// Copies 'apparitions'
+			final IGroup group = new IGroup.Impl(apparitions);
+			for (IAnimate a : apparitions)
+				a.setGroup(group);
+		}
+		assert vampire != null;
+		shouldBeRemoved = true;
+		final HColorCenter<?> hcc = game.getColorCenter();
+		final IColor end = hcc == null ? Colors.WHITE : com.hgames.core.Colors.YOUNG_VAMPIRE;
+		final IAnimation apparition = ApparitionAnimation.create(game, level, apparitions, Colors.WHITE, end);
+		final IMessages msgs = game.getMessages();
+		game.getMessageService().write(msgs.asYouStepOnTheCarpetYouFeelAMalevolentForceIsWatchingYou());
+		game.getAnimationsPerformer().enqueueAnimation(apparition);
+	}
+
+	@Override
+	public void pickup(Game<?> game, Level<?> level, IAnimate animate, Item pickedUp, Coord where) {
+		/* Nothing to do */
+	}
+
+	@Override
+	public void kill(Game<?> game, IAnimate killed) {
+		/* Nothing to do */
+	}
+
+	@Override
+	public boolean shouldBeRemoved() {
+		return shouldBeRemoved;
+	}
+
+	private int nbBusySpots(Level<?> level) {
+		int result = 0;
+		for (Coord c : apparitionsSpots) {
+			if (isCoordBusy(level, c))
+				result++;
+		}
+		return result;
+	}
+
+	/** A cell is busy if no monster can be put on it */
+	private boolean isCoordBusy(Level<?> level, Coord c) {
+		final IMapCell mc = level.getMapCellAt(c);
+		if (mc == null)
+			return true;
+		switch (mc.getMapCellKind()) {
+		case CHASM:
+		case WALL:
+			return true;
+		case FLOOR:
+			final IMapCell.Floor floor = (IMapCell.Floor) mc;
+			return !floor.canPutAnimate(true, false, false, false);
+		}
+		throw Utils.newUnmatchedMapCellKind(mc);
+	}
+
+}

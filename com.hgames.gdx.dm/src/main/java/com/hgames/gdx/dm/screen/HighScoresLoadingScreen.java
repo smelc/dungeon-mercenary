@@ -3,9 +3,9 @@ package com.hgames.gdx.dm.screen;
 import java.util.List;
 
 import com.badlogic.gdx.graphics.Color;
-import com.hgames.core.dm.Future;
-import com.hgames.core.dm.highscores.HighScores;
-import com.hgames.core.dm.messages.IMessages;
+import com.hgames.core.Future;
+import com.hgames.core.highscores.HighScores;
+import com.hgames.core.messages.IMessages;
 import com.hgames.lib.collection.list.Lists;
 
 import squidpony.panel.IColoredString;

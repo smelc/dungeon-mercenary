@@ -22,15 +22,15 @@ import com.badlogic.gdx.scenes.scene2d.ui.VerticalGroup;
 import com.badlogic.gdx.scenes.scene2d.ui.Widget;
 import com.badlogic.gdx.scenes.scene2d.ui.WidgetGroup;
 import com.badlogic.gdx.utils.Align;
-import com.hgames.core.dm.Global;
-import com.hgames.core.dm.Tags;
-import com.hgames.core.dm.achievements.Achievement.AchievementDifficulty;
-import com.hgames.core.dm.color.HColorCenter;
-import com.hgames.core.dm.item.Item;
-import com.hgames.core.dm.item.ItemPresenter;
-import com.hgames.core.dm.messages.IClassesDescriptions;
-import com.hgames.core.dm.messages.IMessages;
-import com.hgames.core.dm.player.Class;
+import com.hgames.core.Global;
+import com.hgames.core.Tags;
+import com.hgames.core.achievements.Achievement.AchievementDifficulty;
+import com.hgames.core.color.HColorCenter;
+import com.hgames.core.item.Item;
+import com.hgames.core.item.ItemPresenter;
+import com.hgames.core.messages.IClassesDescriptions;
+import com.hgames.core.messages.IMessages;
+import com.hgames.core.player.Class;
 import com.hgames.gdx.Disposables;
 import com.hgames.gdx.actor.ActorBorderer;
 import com.hgames.gdx.actor.ActorLiner;
@@ -169,7 +169,7 @@ public final class ClassChoosingScreen extends ScrollPaneScreen<Color, VerticalG
 		if (renderer == null)
 			renderer = new ShapeRenderer();
 		final float w = parent.getWidth();
-		for (final Class clazz : com.hgames.core.dm.player.Class.values()) {
+		for (final Class clazz : com.hgames.core.player.Class.values()) {
 			final boolean greify = false;
 			final boolean go = false;
 			final Actor lined = buildClassActor(clazz, greify, go, w);

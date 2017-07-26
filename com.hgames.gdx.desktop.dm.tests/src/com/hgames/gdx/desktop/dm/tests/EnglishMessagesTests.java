@@ -1,14 +1,14 @@
 package com.hgames.gdx.desktop.dm.tests;
 
-import com.hgames.core.dm.IRace;
-import com.hgames.core.dm.gridelement.IAnimate;
-import com.hgames.core.dm.item.spell.Spell.BeamSpellKind;
-import com.hgames.core.dm.messages.english.EnglishMessages;
-import com.hgames.core.dm.monster.AI;
-import com.hgames.core.dm.monster.AI.AIState;
-import com.hgames.core.dm.monster.MKind;
-import com.hgames.core.dm.monster.Monsters.MonstersFactory;
-import com.hgames.core.dm.team.Team;
+import com.hgames.core.IRace;
+import com.hgames.core.gridelement.IAnimate;
+import com.hgames.core.item.spell.Spell.BeamSpellKind;
+import com.hgames.core.messages.english.EnglishMessages;
+import com.hgames.core.monster.AI;
+import com.hgames.core.monster.MKind;
+import com.hgames.core.monster.AI.AIState;
+import com.hgames.core.monster.Monsters.MonstersFactory;
+import com.hgames.core.team.Team;
 
 import squidpony.squidmath.RNG;
 

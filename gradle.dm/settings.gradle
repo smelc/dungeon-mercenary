@@ -1,5 +1,5 @@
-include 'com.hgames.gdx.desktop.dm'
-project(':com.hgames.gdx.desktop.dm').projectDir = new File('../com.hgames.gdx.desktop.dm')
+include 'com.hgames.gdx.desktop'
+project(':com.hgames.gdx.desktop').projectDir = new File('../com.hgames.gdx.desktop')
 
 /* include 'android' */
 
@@ -9,8 +9,8 @@ project(':com.hgames.gdx.html.dm').projectDir = new File('../com.hgames.gdx.html
 include 'com.hgames.gdx.dm'
 project(':com.hgames.gdx.dm').projectDir = new File('../com.hgames.gdx.dm')
 
-include 'com.hgames.core.dm'
-project(':com.hgames.core.dm').projectDir = new File('../com.hgames.core.dm')
+include 'com.hgames.core'
+project(':com.hgames.core').projectDir = new File('../com.hgames.core')
 
 include 'com.hgames.gdx.gamejolt'
 project(':com.hgames.gdx.gamejolt').projectDir = new File('../com.hgames.gdx.gamejolt')

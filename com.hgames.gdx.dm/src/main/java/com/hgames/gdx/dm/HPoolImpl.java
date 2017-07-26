@@ -7,16 +7,16 @@ import java.util.HashSet;
 import java.util.PriorityQueue;
 
 import com.badlogic.gdx.utils.Pool;
-import com.hgames.core.dm.Global;
-import com.hgames.core.dm.InRightPartElement;
-import com.hgames.core.dm.Tags;
-import com.hgames.core.dm.Utils.CoordAndDistance;
-import com.hgames.core.dm.attack.MonsterSpellTargetChooser;
-import com.hgames.core.dm.gridelement.IAnimate;
-import com.hgames.core.dm.gridelement.IMapCell.Floor.FloorAttribute;
-import com.hgames.core.dm.pool.HPool;
-import com.hgames.core.dm.scheduling.Scheduler;
-import com.hgames.core.dm.team.Team;
+import com.hgames.core.Global;
+import com.hgames.core.InRightPartElement;
+import com.hgames.core.Tags;
+import com.hgames.core.Utils.CoordAndDistance;
+import com.hgames.core.attack.MonsterSpellTargetChooser;
+import com.hgames.core.gridelement.IAnimate;
+import com.hgames.core.gridelement.IMapCell.Floor.FloorAttribute;
+import com.hgames.core.pool.HPool;
+import com.hgames.core.scheduling.Scheduler;
+import com.hgames.core.team.Team;
 
 import squidpony.squidgrid.zone.Zone;
 import squidpony.squidmath.Coord;

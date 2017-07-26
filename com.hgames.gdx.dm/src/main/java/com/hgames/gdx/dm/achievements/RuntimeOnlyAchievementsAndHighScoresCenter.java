@@ -5,12 +5,12 @@ import java.util.EnumSet;
 import java.util.Iterator;
 import java.util.List;
 
-import com.hgames.core.dm.Future;
-import com.hgames.core.dm.achievements.Achievement;
-import com.hgames.core.dm.achievements.AchievementsAndHighScoresCenter;
-import com.hgames.core.dm.achievements.AchievementsRecordingHandler;
-import com.hgames.core.dm.highscores.HighScore;
-import com.hgames.core.dm.highscores.HighScores;
+import com.hgames.core.Future;
+import com.hgames.core.achievements.Achievement;
+import com.hgames.core.achievements.AchievementsAndHighScoresCenter;
+import com.hgames.core.achievements.AchievementsRecordingHandler;
+import com.hgames.core.highscores.HighScore;
+import com.hgames.core.highscores.HighScores;
 
 /**
  * An instance of {@link AchievementsAndHighScoresCenter} that keep things in

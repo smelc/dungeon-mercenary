@@ -9,7 +9,7 @@
 	<classpathentry kind="con" path="com.google.gwt.eclipse.core.GWT_CONTAINER"/>
 	<classpathentry kind="src" path="/com.hgames.gdx.dm"/>
 	<classpathentry kind="src" path="/com.hgames.gdx.gamejolt"/>
-	<classpathentry kind="src" path="/com.hgames.core.dm"/>
+	<classpathentry kind="src" path="/com.hgames.core"/>
 	<classpathentry kind="src" path="/SquidLib"/>
 	<classpathentry kind="src" path="/com.hgames.lib"/>
 	<classpathentry kind="lib" path="/home/churlin/.gradle/caches/modules-2/files-2.1/com.badlogicgames.gdx/gdx-backend-gwt/1.9.6/1259340b809a450de45f9552954df7968cb11cb7/gdx-backend-gwt-1.9.6.jar" sourcepath="/home/churlin/.gradle/caches/modules-2/files-2.1/com.badlogicgames.gdx/gdx-backend-gwt/1.9.6/c963983c4175846bff6b0e6d0ff50f68b840b002/gdx-backend-gwt-1.9.6-sources.jar"/>

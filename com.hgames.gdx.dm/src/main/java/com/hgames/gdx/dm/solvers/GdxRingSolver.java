@@ -1,15 +1,15 @@
 package com.hgames.gdx.dm.solvers;
 
 import com.badlogic.gdx.graphics.Color;
-import com.hgames.core.dm.IGameMenusManager;
-import com.hgames.core.dm.game.Game;
-import com.hgames.core.dm.gridelement.IAnimate;
-import com.hgames.core.dm.item.Inventory;
-import com.hgames.core.dm.item.InventoryEquipResult;
-import com.hgames.core.dm.item.ring.Ring;
-import com.hgames.core.dm.item.ring.RingActionKind;
-import com.hgames.core.dm.item.ring.RingSolver;
-import com.hgames.core.dm.messages.IMessages;
+import com.hgames.core.IGameMenusManager;
+import com.hgames.core.game.Game;
+import com.hgames.core.gridelement.IAnimate;
+import com.hgames.core.item.Inventory;
+import com.hgames.core.item.InventoryEquipResult;
+import com.hgames.core.item.ring.Ring;
+import com.hgames.core.item.ring.RingActionKind;
+import com.hgames.core.item.ring.RingSolver;
+import com.hgames.core.messages.IMessages;
 import com.hgames.rhogue.game.IMessageService;
 
 /**

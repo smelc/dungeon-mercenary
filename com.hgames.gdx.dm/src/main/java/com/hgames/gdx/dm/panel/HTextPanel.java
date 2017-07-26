@@ -17,7 +17,7 @@ import com.badlogic.gdx.math.Matrix4;
 import com.badlogic.gdx.scenes.scene2d.Actor;
 import com.badlogic.gdx.scenes.scene2d.ui.ScrollPane;
 import com.badlogic.gdx.utils.Align;
-import com.hgames.core.dm.Utils;
+import com.hgames.core.Utils;
 import com.hgames.gdx.dm.actor.TextActor;
 import com.hgames.gdx.dm.input.ScrollPaneInputListener;
 

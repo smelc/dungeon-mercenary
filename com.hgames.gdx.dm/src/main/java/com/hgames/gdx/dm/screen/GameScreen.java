@@ -9,20 +9,20 @@ import com.badlogic.gdx.Input.Keys;
 import com.badlogic.gdx.InputMultiplexer;
 import com.badlogic.gdx.InputProcessor;
 import com.badlogic.gdx.graphics.Color;
-import com.hgames.core.dm.Global;
-import com.hgames.core.dm.Tags;
-import com.hgames.core.dm.Utils;
-import com.hgames.core.dm.dungeonmercenary.DMLevelGenerator;
-import com.hgames.core.dm.game.Game.GameInput;
-import com.hgames.core.dm.game.Game.UnbuildableLevel;
-import com.hgames.core.dm.level.Level;
-import com.hgames.core.dm.level.LevelGenerator;
-import com.hgames.core.dm.messages.IMessages;
-import com.hgames.core.dm.monster.MKind;
-import com.hgames.core.dm.persistent.ITextMapInAssetsLoader;
-import com.hgames.core.dm.persistent.Save;
-import com.hgames.core.dm.player.IWinOrLose;
-import com.hgames.core.dm.player.KillList;
+import com.hgames.core.Global;
+import com.hgames.core.Tags;
+import com.hgames.core.Utils;
+import com.hgames.core.dungeonmercenary.DMLevelGenerator;
+import com.hgames.core.game.Game.GameInput;
+import com.hgames.core.game.Game.UnbuildableLevel;
+import com.hgames.core.level.Level;
+import com.hgames.core.level.LevelGenerator;
+import com.hgames.core.messages.IMessages;
+import com.hgames.core.monster.MKind;
+import com.hgames.core.persistent.ITextMapInAssetsLoader;
+import com.hgames.core.persistent.Save;
+import com.hgames.core.player.IWinOrLose;
+import com.hgames.core.player.KillList;
 import com.hgames.gdx.dm.AnywhereInputProcessor;
 import com.hgames.gdx.dm.GDXGame;
 import com.hgames.gdx.dm.IPlatformDependent;
@@ -70,7 +70,7 @@ public class GameScreen extends AbstractScreen<Color> {
 	 *            The class to use. Only null when {@code save} is not null.
 	 */
 	public GameScreen(ScreenInput<Color> si, /* @Nullable */Save<Color> save,
-			/* @Nullable */ com.hgames.core.dm.player.Class clazz) {
+			/* @Nullable */ com.hgames.core.player.Class clazz) {
 		super(si);
 
 		assert (save == null) != (clazz == null);

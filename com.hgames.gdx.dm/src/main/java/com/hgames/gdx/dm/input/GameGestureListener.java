@@ -3,11 +3,11 @@ package com.hgames.gdx.dm.input;
 import java.util.List;
 
 import com.badlogic.gdx.input.GestureDetector.GestureAdapter;
-import com.hgames.core.dm.Global;
-import com.hgames.core.dm.SizeManager;
-import com.hgames.core.dm.grid.DrawOptions;
-import com.hgames.core.dm.gridelement.IAnimate;
-import com.hgames.core.dm.level.Level;
+import com.hgames.core.Global;
+import com.hgames.core.SizeManager;
+import com.hgames.core.grid.DrawOptions;
+import com.hgames.core.gridelement.IAnimate;
+import com.hgames.core.level.Level;
 import com.hgames.gdx.dm.GDXGame;
 
 import squidpony.SquidTags;

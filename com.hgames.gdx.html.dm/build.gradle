@@ -49,7 +49,7 @@ task addSource << {
 	sourceSets.main.compileClasspath += files(project(':com.hgames.gdx.dm').sourceSets.main.allJava.srcDirs)
 	sourceSets.main.compileClasspath += files(project(':com.hgames.gdx').sourceSets.main.allJava.srcDirs)
 	sourceSets.main.compileClasspath += files(project(':com.hgames.gdx.gamejolt').sourceSets.main.allJava.srcDirs)
-	sourceSets.main.compileClasspath += files(project(':com.hgames.core.dm').sourceSets.main.allJava.srcDirs)
+	sourceSets.main.compileClasspath += files(project(':com.hgames.core').sourceSets.main.allJava.srcDirs)
 	sourceSets.main.compileClasspath += files(project(':com.hgames.rhogue').sourceSets.main.allJava.srcDirs)
 	sourceSets.main.compileClasspath += files(project(':com.hgames.lib').sourceSets.main.allJava.srcDirs)
 	sourceSets.main.compileClasspath += files(project(':SquidLib').sourceSets.main.allJava.srcDirs)

@@ -11,12 +11,12 @@ import com.badlogic.gdx.scenes.scene2d.InputEvent;
 import com.badlogic.gdx.scenes.scene2d.InputListener;
 import com.badlogic.gdx.scenes.scene2d.ui.Label;
 import com.badlogic.gdx.scenes.scene2d.ui.VerticalGroup;
-import com.hgames.core.dm.Global;
-import com.hgames.core.dm.Tags;
-import com.hgames.core.dm.Utils;
-import com.hgames.core.dm.color.HColorCenter;
-import com.hgames.core.dm.highscores.HighScore;
-import com.hgames.core.dm.highscores.HighScores;
+import com.hgames.core.Global;
+import com.hgames.core.Tags;
+import com.hgames.core.Utils;
+import com.hgames.core.color.HColorCenter;
+import com.hgames.core.highscores.HighScore;
+import com.hgames.core.highscores.HighScores;
 import com.hgames.gdx.actor.FixedWidthTextActor;
 import com.hgames.gdx.dm.HAssetManager;
 

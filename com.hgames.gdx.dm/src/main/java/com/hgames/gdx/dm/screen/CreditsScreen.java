@@ -4,8 +4,8 @@ import java.util.List;
 
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.scenes.scene2d.InputEvent;
-import com.hgames.core.dm.color.HColorCenter;
-import com.hgames.core.dm.messages.IDescriptions;
+import com.hgames.core.color.HColorCenter;
+import com.hgames.core.messages.IDescriptions;
 import com.hgames.gdx.dm.input.UniformInputListener;
 
 import squidpony.ColoredStringList;
