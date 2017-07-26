@@ -7,6 +7,7 @@ import com.hgames.core.ai.AIForAll;
 import com.hgames.core.ai.AlliesAI;
 import com.hgames.core.ai.MonstersAI;
 import com.hgames.core.game.Game;
+import com.hgames.core.gridelement.Animates;
 import com.hgames.core.gridelement.IAnimate;
 import com.hgames.core.gridelement.IMapCell;
 import com.hgames.core.level.Level;
@@ -90,7 +91,7 @@ public class MonsterTurnEvent<T> extends TurnEvent<T> {
 		 * We tick the monster's turn before its turn, like players (see
 		 * Game#prePlayerTurn)
 		 */
-		final boolean change = IAnimate.Util.tickTurn(game.getMessageService(), game.getMessages(), animate,
+		final boolean change = Animates.tickTurn(game.getMessageService(), game.getMessages(), animate,
 				game.getDetailRNG());
 		if (change) {
 			game.requestRendering();
@@ -105,7 +106,7 @@ public class MonsterTurnEvent<T> extends TurnEvent<T> {
 			}
 		}
 
-		if (IAnimate.Util.isParalyzed(animate))
+		if (Animates.isParalyzed(animate))
 			/* Easy */
 			return;
 

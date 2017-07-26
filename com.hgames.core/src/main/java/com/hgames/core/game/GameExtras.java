@@ -19,6 +19,7 @@ import com.hgames.core.color.HColorCenter;
 import com.hgames.core.command.Command;
 import com.hgames.core.command.CommandParser;
 import com.hgames.core.command.UnreadyCommand;
+import com.hgames.core.gridelement.Animates;
 import com.hgames.core.gridelement.IAnimate;
 import com.hgames.core.gridelement.IMapCell;
 import com.hgames.core.gridelement.IMapCell.MapCellKind;
@@ -417,7 +418,7 @@ public final class GameExtras<T> {
 		case FLOOR:
 			final IMapCell.ChasmOrFloor cof = (IMapCell.ChasmOrFloor) sge;
 			final IAnimate walker = cof.getWalker();
-			if (walker != null && (!walker.isPlayer() || includePlayer) && !IAnimate.Util.isHidden(walker))
+			if (walker != null && (!walker.isPlayer() || includePlayer) && !Animates.isHidden(walker))
 				return walker;
 			if (sge.getMapCellKind() == MapCellKind.CHASM)
 				/* Stop here */

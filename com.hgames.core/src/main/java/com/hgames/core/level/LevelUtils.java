@@ -16,6 +16,7 @@ import com.hgames.core.PathChoosingSolver;
 import com.hgames.core.Tags;
 import com.hgames.core.Utils;
 import com.hgames.core.grid.IGridConfiguration.RawMapSymbol;
+import com.hgames.core.gridelement.Animates;
 import com.hgames.core.gridelement.Attributes;
 import com.hgames.core.gridelement.IAnimate;
 import com.hgames.core.gridelement.IMapCell;
@@ -583,7 +584,7 @@ public class LevelUtils {
 		case FLOOR:
 			final IMapCell.ChasmOrFloor cof = (IMapCell.ChasmOrFloor) sge;
 			final IAnimate walker = cof.getWalker();
-			final boolean wninja = walker != null && IAnimate.Util.isHidden(walker);
+			final boolean wninja = walker != null && Animates.isHidden(walker);
 			return wninja;
 		case WALL:
 			assert false;

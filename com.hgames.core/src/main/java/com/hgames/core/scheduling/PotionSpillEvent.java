@@ -8,6 +8,7 @@ import com.hgames.core.Tags;
 import com.hgames.core.Utils;
 import com.hgames.core.animations.IAnimation;
 import com.hgames.core.game.Game;
+import com.hgames.core.gridelement.Animates;
 import com.hgames.core.gridelement.IAnimate;
 import com.hgames.core.gridelement.IMapCell;
 import com.hgames.core.item.potion.Potion;
@@ -130,7 +131,7 @@ public final class PotionSpillEvent<T> extends IEvent.Skeleton<T> {
 				return false;
 			else {
 				if (may) {
-					return !IAnimate.Util.isHidden(walker);
+					return !Animates.isHidden(walker);
 				} else {
 					doEffect(game, potion, walker);
 					return true;

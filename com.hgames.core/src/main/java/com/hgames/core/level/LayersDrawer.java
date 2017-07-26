@@ -17,6 +17,7 @@ import com.hgames.core.color.HColorCenter;
 import com.hgames.core.color.IFGColorProvider;
 import com.hgames.core.game.Game;
 import com.hgames.core.grid.DrawOptions;
+import com.hgames.core.gridelement.Animates;
 import com.hgames.core.gridelement.CellDrawingConfiguration;
 import com.hgames.core.gridelement.IAnimate;
 import com.hgames.core.gridelement.IMapCell;
@@ -218,7 +219,7 @@ class LayersDrawer<T> {
 			/* else do not change it, otherwise it'd flicker */
 		} else {
 			if (icp instanceof IAnimate) {
-				final IColor luf = IAnimate.Util.getLightUnderFow((IAnimate) icp);
+				final IColor luf = Animates.getLightUnderFow((IAnimate) icp);
 				level.layers.lightsUnderFow[x][y] = luf == null ? transparent : level.colorCenter.get(luf);
 			} else
 				level.layers.lightsUnderFow[x][y] = transparent;

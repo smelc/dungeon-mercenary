@@ -12,6 +12,7 @@ import com.hgames.core.animations.IAnimation;
 import com.hgames.core.attack.IAttackSolver;
 import com.hgames.core.effect.EffectKind;
 import com.hgames.core.game.Game;
+import com.hgames.core.gridelement.Animates;
 import com.hgames.core.gridelement.BarrelAboutToBlow;
 import com.hgames.core.gridelement.IAnimate;
 import com.hgames.core.gridelement.IMapCell;
@@ -168,7 +169,7 @@ public final class BombOrBarrelEvent<T> extends IEvent.Skeleton<T> {
 		case FLOOR:
 			final IMapCell.ChasmOrFloor cof = (IMapCell.ChasmOrFloor) mc;
 			final IAnimate walker = cof.getWalker();
-			if (walker != null && !IAnimate.Util.isHidden(walker))
+			if (walker != null && !Animates.isHidden(walker))
 				return true;
 			if (mc.getMapCellKind() == MapCellKind.CHASM)
 				return false;

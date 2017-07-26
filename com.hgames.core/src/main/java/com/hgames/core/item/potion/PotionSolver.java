@@ -13,6 +13,7 @@ import com.hgames.core.animations.statuspanel.LifeOrStoneHeartPotionAnimation;
 import com.hgames.core.attack.SpellBook;
 import com.hgames.core.effect.EffectKind;
 import com.hgames.core.game.Game;
+import com.hgames.core.gridelement.Animates;
 import com.hgames.core.gridelement.Attributes;
 import com.hgames.core.gridelement.IAnimate;
 import com.hgames.core.gridelement.IMapCell;
@@ -299,7 +300,7 @@ public class PotionSolver<U> extends ThrowableItemSolver<U, Potion> {
 			return;
 		}
 		case MANY_COLORS: {
-			final boolean hasAlready = IAnimate.Util.isOfManyColors(ae);
+			final boolean hasAlready = Animates.isOfManyColors(ae);
 			ae.getAttributes().addTemporaryEffect(EffectKind.MANY_COLORS,
 					/* Rely on EffectKind::getDuration() */ -1);
 			final boolean visible = visibleByPlayers(ae);

@@ -12,6 +12,7 @@ import com.hgames.core.attack.force.ForceSolver;
 import com.hgames.core.effect.EffectKind;
 import com.hgames.core.game.Game;
 import com.hgames.core.game.IGame.ColorFilterKind;
+import com.hgames.core.gridelement.Animates;
 import com.hgames.core.gridelement.Attributes;
 import com.hgames.core.gridelement.IAnimate;
 import com.hgames.core.gridelement.IMapCell;
@@ -320,7 +321,7 @@ public class ContactAttackSolver<T> extends BinaryAttackSolverSkeleton<T> {
 		/* blood lust multiplier */
 		final int blbonus = 0 < attacked.getAttributes().getLevel(EffectKind.BLOOD_LUST) ? 1 : 0;
 		/* paralysis multiplier: paralyzed enemies takes triple damages */
-		final int pbonus = IAnimate.Util.isParalyzed(attacked) ? 3 : 0;
+		final int pbonus = Animates.isParalyzed(attacked) ? 3 : 0;
 		final int damageToDeal = (1 + fbonus + pbonus + blbonus) * base;
 
 		final int damageDealt;

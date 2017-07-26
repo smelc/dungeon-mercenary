@@ -28,6 +28,7 @@ import com.hgames.core.grid.IGridConfiguration;
 import com.hgames.core.grid.ILevelColors;
 import com.hgames.core.grid.IGridConfiguration.RawMapSymbol;
 import com.hgames.core.grid.ILevelColors.Layer;
+import com.hgames.core.gridelement.Animates;
 import com.hgames.core.gridelement.IAnimate;
 import com.hgames.core.gridelement.IMapCell;
 import com.hgames.core.gridelement.StepEffect;
@@ -2077,7 +2078,7 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 	}
 
 	private boolean invariant(/* @Nullable */ Global global) {
-		assert IAnimate.Util.allLiving(monsters);
+		assert Animates.allLiving(monsters);
 		assert LevelUtils.allMonstersOnFloorsOrChasms(this, monsters);
 		assert LevelUtils.cachesAreCorrect(this, global == null ? null : global.pool, monsters, teamToCoords);
 		return true;

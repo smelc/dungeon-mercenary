@@ -739,7 +739,7 @@ public interface IMapCell extends com.hgames.rhogue.grid.IMapCell, Serializable 
 		 */
 		private AnimateOrItemOrTrap getAnimateOrItemOrTrapToDraw(CellDrawingConfiguration cdc,
 				boolean color) {
-			if (walker != null && !cdc.ignoreWalker && (!IAnimate.Util.isHidden(walker) || color))
+			if (walker != null && !cdc.ignoreWalker && (!Animates.isHidden(walker) || color))
 				return walker;
 			else if (onFloor != null && onFloor != cdc.phantom)
 				return onFloor;
@@ -826,7 +826,7 @@ public interface IMapCell extends com.hgames.rhogue.grid.IMapCell, Serializable 
 
 		@Override
 		public char toDraw(CellDrawingConfiguration cdc) {
-			if (!cdc.ignoreWalker && walker != null && !IAnimate.Util.isHidden(walker))
+			if (!cdc.ignoreWalker && walker != null && !Animates.isHidden(walker))
 				return walker.getSymbol();
 			else
 				return Constants.CHASM;

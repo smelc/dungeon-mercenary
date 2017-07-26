@@ -8,6 +8,7 @@ import java.util.Set;
 import com.hgames.core.color.HColorCenter;
 import com.hgames.core.game.Game;
 import com.hgames.core.game.GameExtras;
+import com.hgames.core.gridelement.Animates;
 import com.hgames.core.gridelement.IAnimate;
 import com.hgames.core.gridelement.IMapCell;
 import com.hgames.core.gridelement.IMapCell.Floor.FloorAttribute;
@@ -268,7 +269,7 @@ public final class PathChoosingMode {
 		if (throwerTeam.allies(ae.getTeam(), true))
 			return true;
 		else
-			return !IAnimate.Util.isHidden(ae);
+			return !Animates.isHidden(ae);
 	}
 
 	private static final Coord[] EMPTY = new Coord[0];

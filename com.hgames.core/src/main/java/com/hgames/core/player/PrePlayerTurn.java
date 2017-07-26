@@ -13,6 +13,7 @@ import com.hgames.core.attack.IAttacker.AttackerKind;
 import com.hgames.core.color.HColorCenter;
 import com.hgames.core.effect.EffectKind;
 import com.hgames.core.game.Game;
+import com.hgames.core.gridelement.Animates;
 import com.hgames.core.gridelement.IAnimate;
 import com.hgames.core.gridelement.IMapCell;
 import com.hgames.core.item.IRunic.RunicKind;
@@ -66,7 +67,7 @@ public class PrePlayerTurn<T> {
 		 * We tick the player's turn before its turn, like monsters (see
 		 * MonsterTurnEvent)
 		 */
-		final boolean change = IAnimate.Util.tickTurn(ms, msgs, player, game.getDetailRNG());
+		final boolean change = Animates.tickTurn(ms, msgs, player, game.getDetailRNG());
 		final boolean dead = player.isDead();
 		if (change) {
 			if (dead) {

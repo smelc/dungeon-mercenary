@@ -37,6 +37,7 @@ import com.hgames.core.effect.EffectKind;
 import com.hgames.core.effect.ProtectionEffect;
 import com.hgames.core.grid.Constants;
 import com.hgames.core.grid.ILevelColors;
+import com.hgames.core.gridelement.Animates;
 import com.hgames.core.gridelement.Attributes;
 import com.hgames.core.gridelement.IAnimate;
 import com.hgames.core.gridelement.wall.Altar;
@@ -522,7 +523,7 @@ public class StatusPanel extends Actor implements IStatusPanel {
 			return;
 		case ANIMATE_ELEMENT:
 			final IAnimate ae = (IAnimate) e;
-			if (IAnimate.Util.isHidden(ae))
+			if (Animates.isHidden(ae))
 				Global.errLog(Tags.GAME,
 						"Showing an undiscovered (ninja I guess?) in the status panel. There's a bug.");
 			putHealthBar(batch, ae, x, y, width, highlight);

@@ -16,6 +16,7 @@ import com.hgames.core.effect.EffectKind;
 import com.hgames.core.effect.ProtectionEffect;
 import com.hgames.core.game.Game;
 import com.hgames.core.game.IGame;
+import com.hgames.core.gridelement.Animates;
 import com.hgames.core.gridelement.Attributes;
 import com.hgames.core.gridelement.BarrelAboutToBlow;
 import com.hgames.core.gridelement.IAnimate;
@@ -234,7 +235,7 @@ public interface IAttackSolver {
 				armorReducedDamage = true;
 			final int damage;
 			{
-				final int woundedFury = IAnimate.Util.getFuryLevel(wounded);
+				final int woundedFury = Animates.getFuryLevel(wounded);
 				damage = afterArmorDamage / (1 + woundedFury);
 			}
 			if (Global.DEBUG) {
