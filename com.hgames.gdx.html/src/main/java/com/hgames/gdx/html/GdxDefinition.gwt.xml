@@ -7,9 +7,9 @@
 	<add-linker name="xsiframe"/>
 	<set-configuration-property name='xsiframe.failIfScriptTag' value='FALSE'/>
 
-	<!-- in project com.hgames.core.dm -->
+	<!-- in project com.hgames.core-->
 	<inherits name='coreDm' />
-	<!-- in project com.hgames.gdx.dm -->
+	<!-- in project com.hgames.gdx-->
 	<inherits name='GdxGame' />
 	<!-- in project SquidLib, in directory squidlib -->
 	<inherits name='squidlib' />
@@ -23,12 +23,12 @@
 	<!-- in project com.hgames.lib-->
 	<inherits name='hgameslib' />
 
-	<entry-point class='com.hgames.gdx.html.dm.client.HtmlLauncher' />
+	<entry-point class='com.hgames.gdx.html.client.HtmlLauncher' />
 	
-	<set-configuration-property name="gdx.assetpath" value="../com.hgames.gdx.dm/assets" />
+	<set-configuration-property name="gdx.assetpath" value="../com.hgames.gdx/assets" />
 
-        <define-configuration-property name="com.hgames.shared.Global.debug" is_multi_valued="false" />
-        <set-configuration-property name="com.hgames.shared.Global.debug" value="FALSE" />
-        <define-configuration-property name="com.hgames.shared.Global.extraDebug" is_multi_valued="false" />
-        <set-configuration-property name="com.hgames.shared.Global.extraDebug" value="FALSE" />
+    <define-configuration-property name="com.hgames.shared.Global.debug" is_multi_valued="false" />
+    <set-configuration-property name="com.hgames.shared.Global.debug" value="FALSE" />
+    <define-configuration-property name="com.hgames.shared.Global.extraDebug" is_multi_valued="false" />
+    <set-configuration-property name="com.hgames.shared.Global.extraDebug" value="FALSE" />
 </module>
