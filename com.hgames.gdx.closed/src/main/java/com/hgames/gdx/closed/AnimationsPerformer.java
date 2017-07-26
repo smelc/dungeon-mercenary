@@ -18,6 +18,8 @@ import com.hgames.core.MustRunnable;
 import com.hgames.core.SizeManager;
 import com.hgames.core.Tags;
 import com.hgames.core.Utils;
+import com.hgames.core.animations.AOEs;
+import com.hgames.core.animations.CoordNDouble;
 import com.hgames.core.animations.IAnimation;
 import com.hgames.core.animations.IAnimationsPerformer;
 import com.hgames.core.animations.IAnimation.AnimationKind;
@@ -28,8 +30,6 @@ import com.hgames.core.game.InputService;
 import com.hgames.core.gridelement.IMapCell;
 import com.hgames.core.gridelement.IMapCellAffector;
 import com.hgames.core.level.Level;
-import com.hgames.core.technique.IAOE;
-import com.hgames.core.technique.IAOE.CoordNDouble;
 import com.hgames.gdx.closed.panel.StatusPanel;
 
 import squidpony.squidgrid.Direction;
@@ -374,7 +374,7 @@ public class AnimationsPerformer implements IAnimationsPerformer {
 		case BEAM:
 			final IAnimation.Beam f = (IAnimation.Beam) todo;
 			tinter = cc.get(f.tinter);
-			application = IAOE.AOEs.beam(f.start, f.end);
+			application = AOEs.beam(f.start, f.end);
 			if (f.filterPlayersFOV)
 				filterPlayersFOV(application);
 			/*
@@ -389,7 +389,7 @@ public class AnimationsPerformer implements IAnimationsPerformer {
 		case NINE:
 			final IAnimation.Nine nine = (IAnimation.Nine) todo;
 			tinter = cc.get(nine.tinter);
-			application = nine.effect();
+			application = AOEs.nine(nine.center);
 			break;
 		case NOP:
 			application = Collections.emptyList();
@@ -397,7 +397,7 @@ public class AnimationsPerformer implements IAnimationsPerformer {
 		case PATH:
 			final IAnimation.Path p = (IAnimation.Path) todo;
 			tinter = cc.get(p.tinter);
-			application = IAOE.AOEs.path(p.path);
+			application = AOEs.path(p.path);
 			if (p.filterPlayersFOV)
 				filterPlayersFOV(application);
 			break;
@@ -427,7 +427,7 @@ public class AnimationsPerformer implements IAnimationsPerformer {
 		}
 		case TINT: {
 			final IAnimation.Tint t = (IAnimation.Tint) todo;
-			application = IAOE.AOEs.explosion(t.target, Direction.NONE, 1);
+			application = AOEs.explosion(t.target, Direction.NONE, 1);
 			tinter = cc.get(t.tint);
 			break;
 		}

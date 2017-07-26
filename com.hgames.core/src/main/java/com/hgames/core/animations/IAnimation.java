@@ -9,7 +9,6 @@ import com.hgames.core.Utils;
 import com.hgames.core.gridelement.IAnimate;
 import com.hgames.core.gridelement.IMapCellAffector;
 import com.hgames.core.level.Level;
-import com.hgames.core.technique.IAOE;
 import com.hgames.lib.color.IColor;
 import com.hgames.lib.color.ImmutableIColor;
 
@@ -701,7 +700,7 @@ public interface IAnimation {
 	 * 
 	 * @author smelC
 	 */
-	public static final class Nine extends AtomicAnimation implements IAOE {
+	public static final class Nine extends AtomicAnimation {
 
 		public final Coord center;
 
@@ -720,17 +719,6 @@ public interface IAnimation {
 			super(level, AnimationKind.NINE, duration, filterWalls);
 			this.center = center;
 			this.tinter = tinter;
-		}
-
-		@Override
-		public List<CoordNDouble> effect() {
-			final List<CoordNDouble> result = new ArrayList<CoordNDouble>(9);
-			final float f = 1.0f;
-			for (Direction d : Direction.values()) {
-				if (d != Direction.NONE)
-					result.add(new CoordNDouble(center.translate(d), f));
-			}
-			return result;
 		}
 
 	}

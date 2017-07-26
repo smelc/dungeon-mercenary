@@ -13,6 +13,8 @@ import com.hgames.core.MustRunnable;
 import com.hgames.core.Tags;
 import com.hgames.core.Utils;
 import com.hgames.core.Utils.CoordAndDistance;
+import com.hgames.core.animations.AOEs;
+import com.hgames.core.animations.CoordNDouble;
 import com.hgames.core.animations.IAnimation;
 import com.hgames.core.animations.IAnimationsPerformer;
 import com.hgames.core.animations.statuspanel.HealthPotionAnimation;
@@ -51,8 +53,6 @@ import com.hgames.core.monster.Monsters.MonstersFactory;
 import com.hgames.core.pool.HPool;
 import com.hgames.core.scheduling.MonsterTurnEvent;
 import com.hgames.core.team.Team;
-import com.hgames.core.technique.IAOE;
-import com.hgames.core.technique.IAOE.CoordNDouble;
 import com.hgames.lib.Pair;
 import com.hgames.lib.choice.DoublePriorityCell;
 import com.hgames.lib.color.Colors;
@@ -254,7 +254,7 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 			return false;
 
 		/* If this is changed, so should code in SpellCastingSolver */
-		final Set<CoordNDouble> area = IAOE.AOEs.breath(attackerc, target);
+		final Set<CoordNDouble> area = AOEs.breath(attackerc, target);
 
 		/*
 		 * Let's check if another dragon is covered. If yes, the dragon doesn't

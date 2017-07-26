@@ -8,6 +8,8 @@ import com.hgames.core.Global;
 import com.hgames.core.PathChoosingSolver;
 import com.hgames.core.Tags;
 import com.hgames.core.Utils;
+import com.hgames.core.animations.AOEs;
+import com.hgames.core.animations.CoordNDouble;
 import com.hgames.core.attack.ISpellSolver;
 import com.hgames.core.attack.SpellPreview;
 import com.hgames.core.attack.SpellSolver;
@@ -20,8 +22,6 @@ import com.hgames.core.item.spell.Spell;
 import com.hgames.core.item.spell.Spell.SpellKind;
 import com.hgames.core.level.Level;
 import com.hgames.core.messages.IMessages;
-import com.hgames.core.technique.IAOE;
-import com.hgames.core.technique.IAOE.CoordNDouble;
 
 import squidpony.squidgrid.Direction;
 import squidpony.squidmath.Coord;
@@ -92,7 +92,7 @@ public final class SpellCastingSolver<U> extends ThrowableItemSolver<U, Spell> {
 
 		switch (item.getSpellKind()) {
 		case DRAGON_BREATH: {
-			final Set<CoordNDouble> area = IAOE.AOEs.breath(ae.toCoord(), impactPoint);
+			final Set<CoordNDouble> area = AOEs.breath(ae.toCoord(), impactPoint);
 			final Set<Coord> result = new HashSet<Coord>(area.size());
 			final Level<?> level = ae.getLevel();
 			for (CoordNDouble cnd : area) {
