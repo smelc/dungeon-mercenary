@@ -37,9 +37,6 @@ public final class Attributes implements Serializable {
 
 	public final/* @Nullable */SpellBook spellBook;
 
-	// FIXME CH Remove me
-	public final boolean clairvoyant;
-
 	/** A flag that is initially {@code false} for ninjas. */
 	public boolean discovered;
 
@@ -49,18 +46,13 @@ public final class Attributes implements Serializable {
 	private static final long serialVersionUID = 8695496608895037935L;
 
 	public Attributes(MKind mkind, /* @Nullable */SpellBook sb) {
-		this(mkind, sb, false);
-	}
-
-	public Attributes(MKind mkind, /* @Nullable */SpellBook sb, boolean clairvoyant) {
 		this.spellBook = sb;
-		this.clairvoyant = clairvoyant;
 		this.effects = null;
 		this.discovered = !mkind.isNinja();
 	}
 
 	public static Attributes newEmpty(MKind mkind) {
-		return new Attributes(mkind, null, false);
+		return new Attributes(mkind, null);
 	}
 
 	/**

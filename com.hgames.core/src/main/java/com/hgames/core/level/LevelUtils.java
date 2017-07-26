@@ -17,7 +17,6 @@ import com.hgames.core.Tags;
 import com.hgames.core.Utils;
 import com.hgames.core.grid.IGridConfiguration.RawMapSymbol;
 import com.hgames.core.gridelement.Animates;
-import com.hgames.core.gridelement.Attributes;
 import com.hgames.core.gridelement.IAnimate;
 import com.hgames.core.gridelement.IMapCell;
 import com.hgames.core.gridelement.IMapCell.Floor.FloorAttribute;
@@ -213,13 +212,8 @@ public class LevelUtils {
 			/* Fallback */
 		}
 
-		final double sightDistance = viewer.getSightDistance();
-		final Attributes attrs = viewer.getAttributes();
-		if (!attrs.clairvoyant && sightDistance < viewer.toCoord().distance(target))
-			/* Too far */
-			return false;
-		else
-			return level.grid.calculateLOS(viewer, target);
+		return viewer.toCoord().distance(target) <= viewer.getSightDistance()
+				&& level.grid.calculateLOS(viewer, target);
 	}
 
 	public static boolean acceptsBarrel(IMapCell sge) {

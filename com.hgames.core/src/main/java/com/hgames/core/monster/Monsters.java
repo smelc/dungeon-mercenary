@@ -196,8 +196,7 @@ public class Monsters {
 			/* Adult dragons are always sleeping */
 			mas.setSleeping();
 			final MKind mk = color.toMKind(baby);
-			final Attributes attrs = new Attributes(mk, SpellBook.createDragonSpellBook(color, baby),
-					/* clairvoyant */true);
+			final Attributes attrs = new Attributes(mk, SpellBook.createDragonSpellBook(color, baby));
 			return build(IRace.DRAGON, team, mk, baby ? BABY_DRAGON_HEALTH : DRAGON_HEALTH, mas, attrs,
 					Inventories.getDragonInventory(color, baby));
 		}
@@ -217,8 +216,7 @@ public class Monsters {
 		/** @return A chaos fairy at (0, 0). */
 		private IAnimate newChaosFairy(Team team, AI mas) {
 			final MKind mkind = MKind.CHAOS_FAIRY;
-			final Attributes attrs = new Attributes(mkind, SpellBook.createChaosFairySpellBook(),
-					/* clairvoyant */ true);
+			final Attributes attrs = new Attributes(mkind, SpellBook.createChaosFairySpellBook());
 			return build(IRace.VANILLA_MONSTER, team, mkind, CHAOS_FAIRY_HEALTH, mas, attrs,
 					Inventories.CHAOS_FAIRY_INVENTORY);
 		}
@@ -257,8 +255,7 @@ public class Monsters {
 		/** @return A goblin necromancer at (0, 0). */
 		private IAnimate newGoblinNecromancer(Team team, AI mas) {
 			final MKind mkind = MKind.GOBLIN_NECROMANCER;
-			final Attributes attrs = new Attributes(mkind, SpellBook.createGoblinNecromancerSpellBook(),
-					/* clairvoyant */ true);
+			final Attributes attrs = new Attributes(mkind, SpellBook.createGoblinNecromancerSpellBook());
 			return build(IRace.GOBLIN, team, mkind, GOBLIN_HEALTH, mas, attrs, Inventories.GOBLIN_INVENTORY);
 		}
 
