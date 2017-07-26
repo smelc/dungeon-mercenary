@@ -6,6 +6,8 @@ import com.hgames.core.animations.IAnimation;
 import com.hgames.core.game.Game;
 import com.hgames.core.gridelement.IAnimate;
 import com.hgames.core.item.IRunic.RunicKind;
+import com.hgames.core.item.inventory.Inventory;
+import com.hgames.core.item.inventory.InventoryAddResult;
 
 /**
  * @author smelC

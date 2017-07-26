@@ -71,7 +71,7 @@ public interface IFGColorProvider {
 		 */
 		ITEM,
 		/**
-		 * The kind identifying {@link com.hgames.core.dm.item.potion.Potion}.
+		 * The kind identifying {@link com.hgames.core.item.potion.Potion}.
 		 */
 		POTION,
 		/** The kind identifying {@code Ring}. */

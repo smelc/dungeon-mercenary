@@ -5,8 +5,8 @@ import com.hgames.core.Utils;
 import com.hgames.core.attack.SpellBook;
 import com.hgames.core.gridelement.Attributes;
 import com.hgames.core.gridelement.IAnimate;
-import com.hgames.core.item.Inventories;
-import com.hgames.core.item.Inventory;
+import com.hgames.core.item.inventory.Inventories;
+import com.hgames.core.item.inventory.Inventory;
 import com.hgames.core.monster.AI.AIState;
 import com.hgames.core.team.Team;
 

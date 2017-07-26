@@ -1,4 +1,4 @@
-package com.hgames.core.item;
+package com.hgames.core.item.inventory;
 
 import java.io.Serializable;
 import java.util.ArrayList;
@@ -8,7 +8,13 @@ import com.hgames.core.Global;
 import com.hgames.core.Tags;
 import com.hgames.core.Utils;
 import com.hgames.core.color.HColorCenter;
+import com.hgames.core.item.IRunic;
+import com.hgames.core.item.Item;
+import com.hgames.core.item.ItemPresenter;
+import com.hgames.core.item.ItemWithRunics;
+import com.hgames.core.item.IRunic.Impl;
 import com.hgames.core.item.IRunic.RunicKind;
+import com.hgames.core.item.IRunic.Util;
 import com.hgames.core.item.Item.ItemKind;
 import com.hgames.core.item.ItemWithRunics.ItemWithRunicKind;
 import com.hgames.core.item.armor.Armor;

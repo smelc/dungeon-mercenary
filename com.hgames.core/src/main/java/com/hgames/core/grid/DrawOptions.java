@@ -11,7 +11,7 @@ import com.hgames.core.gridelement.Attributes;
 import com.hgames.core.gridelement.IAnimate;
 import com.hgames.core.gridelement.IMapCell;
 import com.hgames.core.gridelement.floor.FloorTerrain;
-import com.hgames.core.item.Inventory;
+import com.hgames.core.item.inventory.Inventory;
 import com.hgames.core.item.ring.RingKind;
 import com.hgames.core.level.Level;
 import com.hgames.core.team.Team;

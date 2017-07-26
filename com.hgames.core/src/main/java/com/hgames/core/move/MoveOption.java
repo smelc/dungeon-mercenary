@@ -2,10 +2,10 @@ package com.hgames.core.move;
 
 import com.hgames.core.Utils;
 import com.hgames.core.gridelement.IAnimate;
-import com.hgames.core.item.Inventory;
 import com.hgames.core.item.ItemWithRunics;
 import com.hgames.core.item.Item.ItemCategory;
 import com.hgames.core.item.armor.Armor;
+import com.hgames.core.item.inventory.Inventory;
 import com.hgames.core.item.shield.Shield;
 
 /**

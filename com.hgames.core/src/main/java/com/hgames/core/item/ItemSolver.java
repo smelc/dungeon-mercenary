@@ -9,6 +9,7 @@ import com.hgames.core.game.GameExtras.ShortcutSuggestionKind;
 import com.hgames.core.gridelement.IAnimate;
 import com.hgames.core.gridelement.IMapCell;
 import com.hgames.core.item.bomb.Bomb;
+import com.hgames.core.item.inventory.Inventory;
 import com.hgames.core.item.potion.Potion;
 import com.hgames.core.level.Level;
 import com.hgames.core.level.LightLevelPlacement;

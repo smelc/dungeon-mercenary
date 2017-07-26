@@ -12,6 +12,7 @@ import com.hgames.core.color.IFGColorProvider;
 import com.hgames.core.item.IRunic.RunicKind;
 import com.hgames.core.item.armor.Armor;
 import com.hgames.core.item.bomb.Bomb;
+import com.hgames.core.item.inventory.Inventory;
 import com.hgames.core.item.shield.Shield;
 import com.hgames.core.item.weapon.Weapon;
 import com.hgames.lib.collection.multiset.EnumMultiset;

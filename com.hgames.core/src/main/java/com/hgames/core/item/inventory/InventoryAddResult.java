@@ -1,11 +1,12 @@
-package com.hgames.core.item;
+package com.hgames.core.item.inventory;
+
+import com.hgames.core.item.Item;
 
 /**
  * The return type of {@link Inventory#add(Item)}.
  * 
  * @author smelC
  */
-// FIXME MOVE ME in inventory package
 public interface InventoryAddResult {
 
 	public boolean added();

@@ -14,7 +14,7 @@ import com.hgames.core.effect.ProtectionEffect;
 import com.hgames.core.grid.Constants;
 import com.hgames.core.gridelement.floor.AnimateOrItemOrTrap;
 import com.hgames.core.group.IGroup;
-import com.hgames.core.item.Inventory;
+import com.hgames.core.item.inventory.Inventory;
 import com.hgames.core.item.ring.RingKind;
 import com.hgames.core.item.spell.Spell;
 import com.hgames.core.item.spell.Spell.SpellKind;

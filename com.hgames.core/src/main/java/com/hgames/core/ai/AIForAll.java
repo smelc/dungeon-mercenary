@@ -27,7 +27,7 @@ import com.hgames.core.gridelement.IMapCell;
 import com.hgames.core.gridelement.UnsafeMapCell;
 import com.hgames.core.gridelement.IMapCell.MapCellKind;
 import com.hgames.core.gridelement.floor.FloorTerrain;
-import com.hgames.core.item.Inventory;
+import com.hgames.core.item.inventory.Inventory;
 import com.hgames.core.item.potion.Potion;
 import com.hgames.core.item.potion.PotionSolver;
 import com.hgames.core.item.potion.Potion.PotionActionKind;

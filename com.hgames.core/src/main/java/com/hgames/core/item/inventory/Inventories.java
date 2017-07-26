@@ -1,10 +1,10 @@
-package com.hgames.core.item;
+package com.hgames.core.item.inventory;
 
 import com.hgames.core.Utils;
+import com.hgames.core.item.IRunic;
 import com.hgames.core.item.IRunic.RunicKind;
 import com.hgames.core.item.armor.ArmorImpl;
 import com.hgames.core.item.armor.Armor.ArmorKind;
-import com.hgames.core.item.inventory.InventoryBuilder;
 import com.hgames.core.item.potion.Potion;
 import com.hgames.core.item.ring.RingImpl;
 import com.hgames.core.item.ring.RingKind;
@@ -22,7 +22,6 @@ import squidpony.squidmath.RNG;
  * 
  * @author smelC
  */
-// FIXME MOVE ME in inventory package
 public class Inventories {
 
 	private static final IWeaponDamage GOBLIN_IWD = new IWeaponDamage.Dices(1, 4, 1);

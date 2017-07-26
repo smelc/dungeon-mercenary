@@ -1,10 +1,11 @@
-package com.hgames.core.item;
+package com.hgames.core.item.inventory;
 
 import java.util.ArrayList;
 import java.util.Collection;
 
 import com.hgames.core.IColoredStringProvider;
 import com.hgames.core.color.HColorCenter;
+import com.hgames.core.item.Item;
 import com.hgames.lib.color.IColor;
 
 import squidpony.panel.IColoredString;
@@ -15,7 +16,6 @@ import squidpony.panel.IColoredString;
  * @param <T>
  *            The type of colors.
  */
-// FIXME MOVE ME in inventory package
 public class InventoryItemDisplay<T> implements IColoredStringProvider<T> {
 
 	/** The corresponding item or {@code null} if none */

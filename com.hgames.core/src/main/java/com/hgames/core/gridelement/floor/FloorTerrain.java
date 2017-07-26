@@ -105,7 +105,7 @@ public class FloorTerrain implements IFGColorProvider, Serializable {
 		/** Benchs */
 		@SuppressWarnings("hiding") BENCH,
 		/**
-		 * Neighbor of {@link com.hgames.core.dm.gridelement.IMapCell.Chasm}.
+		 * Neighbor of {@link com.hgames.core.gridelement.IMapCell.Chasm}.
 		 */
 		@SuppressWarnings("hiding") CHASM_NEIGHBOR,
 		/** Grass */
