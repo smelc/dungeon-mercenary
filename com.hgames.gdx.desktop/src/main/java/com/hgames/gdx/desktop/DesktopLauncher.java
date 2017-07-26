@@ -4,9 +4,9 @@ import com.badlogic.gdx.Files.FileType;
 import com.badlogic.gdx.backends.lwjgl.LwjglApplication;
 import com.badlogic.gdx.backends.lwjgl.LwjglApplicationConfiguration;
 import com.hgames.core.ai.AIForAll;
-import com.hgames.gdx.AndroidOrDesktopPlatformDependent;
-import com.hgames.gdx.GdxApplicationAdapter;
-import com.hgames.gdx.PlatformDependent;
+import com.hgames.gdx.closed.AndroidOrDesktopPlatformDependent;
+import com.hgames.gdx.closed.GdxApplicationAdapter;
+import com.hgames.gdx.closed.PlatformDependent;
 
 /**
  * @author smelC & GDX template
