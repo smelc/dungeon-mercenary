@@ -40,7 +40,6 @@ import com.hgames.core.dm.item.bomb.Bomb.BombActionKind;
 import com.hgames.core.dm.item.bomb.Bomb.BombKind;
 import com.hgames.core.dm.item.potion.Potion;
 import com.hgames.core.dm.item.potion.Potion.PotionActionKind;
-import com.hgames.core.dm.item.potion.Potion.PotionKind;
 import com.hgames.core.dm.item.ring.Ring;
 import com.hgames.core.dm.item.ring.RingActionKind;
 import com.hgames.core.dm.item.ring.RingKind;
@@ -438,7 +437,7 @@ public class EnglishMessages extends MessagesSkeleton {
 			break;
 		case POTION:
 			final Potion potion = (Potion) tosi;
-			result.append("throw this " + en_presentPotionKind(potion.getPotionKind()) + " potion ");
+			result.append("throw this " + en_presentPotion(potion) + " potion ");
 			break;
 		case SPELL:
 			final Spell spell = (Spell) tosi;
@@ -894,7 +893,7 @@ public class EnglishMessages extends MessagesSkeleton {
 			result.append(brief, hcc.get(IDescriptions.Skeleton.POSITIVE));
 			break;
 		case PERMANENTLY_TELEPATHIC:
-			result.append(brief, hcc.get(PotionKind.TELEPATHY.getIColor()));
+			result.append(brief, hcc.get(Potion.TELEPATHY.getIColor()));
 			break;
 		}
 		result.append("' achievement", null);
@@ -2233,19 +2232,19 @@ public class EnglishMessages extends MessagesSkeleton {
 	}
 
 	@Override
-	public String thePotionsFlaskUselessBreaksOnTheFloor(PotionKind pk) {
+	public String thePotionsFlaskUselessBreaksOnTheFloor(Potion pk) {
 		final StringBuilder result = new StringBuilder();
 		result.append("The ");
-		result.append(en_presentPotionKind(pk));
+		result.append(en_presentPotion(pk));
 		result.append(" potion's content uselessly spills on the floor.");
 		return result.toString();
 	}
 
 	@Override
-	public String thePotionSpillsOnTheFoo(IAnimate animate, PotionKind pk) {
+	public String thePotionSpillsOnTheFoo(IAnimate animate, Potion pk) {
 		final StringBuilder result = new StringBuilder();
 		result.append("As the ");
-		result.append(en_presentPotionKind(pk));
+		result.append(en_presentPotion(pk));
 		result.append("'s flask breaks, ");
 		if (animate.isPlayer())
 			result.append("you are");
@@ -3173,12 +3172,12 @@ public class EnglishMessages extends MessagesSkeleton {
 	}
 
 	@Override
-	public String xpotionsOf(int count, PotionKind k) {
+	public String xpotionsOf(int count, Potion k) {
 		if (count == 1) {
-			final String s = en_presentPotionKind(k);
+			final String s = en_presentPotion(k);
 			return (needN(s) ? "An" : "A") + " " + s + " potion";
 		} else
-			return count + " " + en_presentPotionKind(k) + " potions";
+			return count + " " + en_presentPotion(k) + " potions";
 	}
 
 	@Override
@@ -3191,10 +3190,10 @@ public class EnglishMessages extends MessagesSkeleton {
 	}
 
 	@Override
-	public String thePotionHasNoEffect(PotionKind pk, IAnimate target) {
+	public String thePotionHasNoEffect(Potion pk, IAnimate target) {
 		final StringBuilder result = new StringBuilder();
 		result.append("The ");
-		result.append(en_presentPotionKind(pk));
+		result.append(en_presentPotion(pk));
 		result.append(" potion has no effect on ");
 		if (target.isPlayer())
 			result.append("you");
@@ -3238,7 +3237,7 @@ public class EnglishMessages extends MessagesSkeleton {
 			result.append("As ");
 			result.append(drinkOrSpill ? "you drink the" : "the potion of");
 			result.append(" ");
-			result.append(en_presentPotionKind(PotionKind.STONE_HEART));
+			result.append(en_presentPotion(Potion.STONE_HEART));
 			result.append(" ");
 			result.append(drinkOrSpill ? "potion" : "pours over you");
 			result.append(", you feel as if little crumbs of rocks were gathering in your veins and blood.");
@@ -3257,7 +3256,7 @@ public class EnglishMessages extends MessagesSkeleton {
 			result.append("As ");
 			result.append(drinkOrSpill ? "you drink the potion of" : "the potion of");
 			result.append(" ");
-			result.append(en_presentPotionKind(PotionKind.MANY_COLORS));
+			result.append(en_presentPotion(Potion.MANY_COLORS));
 			if (!drinkOrSpill)
 				result.append(" pours over you");
 			result.append(", you start feeling every bit of magic in the air.");
@@ -3526,7 +3525,7 @@ public class EnglishMessages extends MessagesSkeleton {
 		case ARMOR:
 			return en_presentArmorKind(((Armor) item).getArmorKind());
 		case POTION:
-			return en_presentPotionKind(((Potion) item).getPotionKind());
+			return en_presentPotion((Potion) item);
 		case SPELL:
 			return en_presentSpellKind(((Spell) item).getSpellKind());
 		case WEAPON:
@@ -3628,7 +3627,7 @@ public class EnglishMessages extends MessagesSkeleton {
 		throw Utils.newUnmatchedISE(wkind);
 	}
 
-	public String en_presentPotionKind(PotionKind pKind) {
+	public String en_presentPotion(Potion pKind) {
 		switch (pKind) {
 		case HEALTH:
 			return "health";
@@ -3958,7 +3957,7 @@ public class EnglishMessages extends MessagesSkeleton {
 		case WEAPON:
 			return en_presentWeaponKind(((Weapon) item).getWeaponKind());
 		case POTION:
-			return en_presentPotionKind(((Potion) item).getPotionKind()) + " " + "potion";
+			return en_presentPotion((Potion) item) + " " + "potion";
 		case ARMOR:
 			return en_presentArmorKind(((Armor) item).getArmorKind());
 		}

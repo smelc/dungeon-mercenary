@@ -42,8 +42,6 @@ import com.hgames.core.dm.item.bomb.Bomb;
 import com.hgames.core.dm.item.bomb.Bomb.BombKind;
 import com.hgames.core.dm.item.bomb.Bombs;
 import com.hgames.core.dm.item.potion.Potion;
-import com.hgames.core.dm.item.potion.Potion.PotionKind;
-import com.hgames.core.dm.item.potion.Potions;
 import com.hgames.core.dm.item.ring.Ring;
 import com.hgames.core.dm.item.spell.Spell;
 import com.hgames.core.dm.item.spell.Spell.SpellKind;
@@ -670,17 +668,17 @@ public class PermanentInventoryPanel extends Actor implements IPermanentInventor
 			return true;
 		}
 		case POTION: {
-			final EnumMultiset<PotionKind> potions = inventory.getPotions();
+			final EnumMultiset<Potion> potions = inventory.getPotions();
 			if (potions == null)
 				return true;
 			/* Can iterate on the EnumMap, it has a constant key ordering */
-			for (PotionKind k : PotionKind.values()) {
+			for (Potion k : Potion.values()) {
 				final int nb = potions.count(k);
 				if (nb <= 0)
 					continue;
 				for (int i = 0; i < nb; i++) {
 					/* Must match ToDraw::itemMatches */
-					if (!addToColumn(idx, Potions.getReadOnly(k), false))
+					if (!addToColumn(idx, k, false))
 						return false;
 				}
 			}
@@ -854,16 +852,15 @@ public class PermanentInventoryPanel extends Actor implements IPermanentInventor
 		switch (iik) {
 		case BOMB:
 			return ((Bomb) phantom).getBombKind() == ((Bomb) i).getBombKind();
-		case POTION:
-			return ((Potion) phantom).getPotionKind() == ((Potion) i).getPotionKind();
 		case RUNIC:
 			return ((IRunic) phantom).getRunicKind() == ((IRunic) i).getRunicKind();
 		case ARMOR:
+		case POTION:
 		case RING:
 		case SHIELD:
 		case SPELL:
 		case WEAPON:
-			return i == phantom;
+			return i.equals(phantom);
 		}
 		throw Utils.newUnmatchedISE(iik);
 	}

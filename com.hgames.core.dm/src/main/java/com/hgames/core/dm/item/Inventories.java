@@ -5,7 +5,7 @@ import com.hgames.core.dm.item.IRunic.RunicKind;
 import com.hgames.core.dm.item.armor.Armor.ArmorKind;
 import com.hgames.core.dm.item.armor.ArmorImpl;
 import com.hgames.core.dm.item.inventory.InventoryBuilder;
-import com.hgames.core.dm.item.potion.Potion.PotionKind;
+import com.hgames.core.dm.item.potion.Potion;
 import com.hgames.core.dm.item.ring.RingImpl;
 import com.hgames.core.dm.item.ring.RingKind;
 import com.hgames.core.dm.item.weapon.IWeaponDamage;
@@ -155,7 +155,7 @@ public class Inventories {
 		inventory.addArmor(ArmorImpl.create(ArmorKind.BANDED_MAIL));
 		inventory.addRing(new RingImpl(RingKind.TOUGHNESS, 1, false));
 		if (stable != null && stable.nextBoolean())
-			inventory.addPotion(PotionKind.HEALTH);
+			inventory.addPotion(Potion.HEALTH);
 		return inventory.build();
 	}
 }

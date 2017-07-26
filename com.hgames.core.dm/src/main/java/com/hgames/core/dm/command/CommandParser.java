@@ -12,8 +12,7 @@ import com.hgames.core.dm.item.armor.Armor.ArmorKind;
 import com.hgames.core.dm.item.armor.ArmorImpl;
 import com.hgames.core.dm.item.bomb.Bomb;
 import com.hgames.core.dm.item.bomb.Bomb.BombKind;
-import com.hgames.core.dm.item.potion.Potion.PotionKind;
-import com.hgames.core.dm.item.potion.PotionImpl;
+import com.hgames.core.dm.item.potion.Potion;
 import com.hgames.core.dm.item.ring.RingImpl;
 import com.hgames.core.dm.item.ring.RingKind;
 import com.hgames.core.dm.item.shield.Shield.ShieldKind;
@@ -100,19 +99,19 @@ public class CommandParser {
 		}
 
 		{
-			final GenericBoostedItemParser<PotionKind> parser = new GenericBoostedItemParser<PotionKind>(
-					PotionKind.values(), true) {
+			final GenericBoostedItemParser<Potion> parser = new GenericBoostedItemParser<Potion>(
+					Potion.values(), true) {
 				@Override
-				protected String presentKind(PotionKind k) {
-					return emsgs.en_presentPotionKind(k);
+				protected String presentKind(Potion k) {
+					return emsgs.en_presentPotion(k);
 				}
 
 				@Override
-				protected Item buildItem(PotionKind k, int boost) {
-					return new PotionImpl(k);
+				protected Item buildItem(Potion k, int boost) {
+					return k;
 				}
 			};
-			itemParsers.add(new BoostedItemParser<PotionKind>(parser, "potion of"));
+			itemParsers.add(new BoostedItemParser<Potion>(parser, "potion of"));
 		}
 
 		{

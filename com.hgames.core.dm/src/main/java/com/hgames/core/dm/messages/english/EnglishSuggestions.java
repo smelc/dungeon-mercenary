@@ -3,7 +3,7 @@ package com.hgames.core.dm.messages.english;
 import com.hgames.core.dm.Global;
 import com.hgames.core.dm.Platform;
 import com.hgames.core.dm.Tags;
-import com.hgames.core.dm.item.potion.Potion.PotionKind;
+import com.hgames.core.dm.item.potion.Potion;
 import com.hgames.core.dm.messages.ISuggestions;
 
 import squidpony.panel.IColoredString;
@@ -41,7 +41,7 @@ public class EnglishSuggestions implements ISuggestions {
 		final IColoredString<T> result = IColoredString.Impl.create();
 		result.append("You seem to be in great danger… You should drink your ", null);
 		result.append(
-				"potion of " + msgs.en_presentPotionKind(lifeOrHealth ? PotionKind.LIFE : PotionKind.HEALTH),
+				"potion of " + msgs.en_presentPotion(lifeOrHealth ? Potion.LIFE : Potion.HEALTH),
 				color);
 		result.append(
 				" as soon as possible! To do that, open the inventory (press 'i' or click on 'Inventory' on the right) and select the potion.",

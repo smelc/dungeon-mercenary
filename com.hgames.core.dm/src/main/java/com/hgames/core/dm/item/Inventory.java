@@ -16,8 +16,6 @@ import com.hgames.core.dm.item.bomb.Bomb;
 import com.hgames.core.dm.item.bomb.Bomb.BombKind;
 import com.hgames.core.dm.item.bomb.Bombs;
 import com.hgames.core.dm.item.potion.Potion;
-import com.hgames.core.dm.item.potion.Potion.PotionKind;
-import com.hgames.core.dm.item.potion.Potions;
 import com.hgames.core.dm.item.ring.Ring;
 import com.hgames.core.dm.item.ring.RingKind;
 import com.hgames.core.dm.item.shield.Shield;
@@ -53,7 +51,7 @@ public final class Inventory implements Serializable {
 	protected final BoundedList<Ring> rings;
 	protected final BoundedList<Spell> spells;
 	protected final StackableInventoryPart<BombKind> bombs;
-	protected final StackableInventoryPart<PotionKind> potions;
+	protected final StackableInventoryPart<Potion> potions;
 	protected final StackableInventoryPart<RunicKind> runics;
 
 	/* /!\ If a field is added, complete method 'present' /!\ */
@@ -120,7 +118,7 @@ public final class Inventory implements Serializable {
 		this.bombs = nbBombs == 0 ? IMMUT_EMPTY_BOMBS
 				: new StackableInventoryPart<BombKind>(BombKind.class, nbBombs);
 		this.potions = nbPotions == 0 ? IMMUT_EMPTY_POTIONS
-				: new StackableInventoryPart<PotionKind>(PotionKind.class, nbPotions);
+				: new StackableInventoryPart<Potion>(Potion.class, nbPotions);
 		this.runics = nbRunics == 0 ? IMMUT_EMPTY_RUNICS
 				: new StackableInventoryPart<RunicKind>(RunicKind.class, nbRunics);
 	}
@@ -178,7 +176,7 @@ public final class Inventory implements Serializable {
 		return bombs;
 	}
 
-	public /* @Nullable */ EnumMultiset<PotionKind> getPotions() {
+	public /* @Nullable */ EnumMultiset<Potion> getPotions() {
 		return potions;
 	}
 
@@ -413,7 +411,7 @@ public final class Inventory implements Serializable {
 				return new InventoryAddResult.Impl(true, false, false, false);
 		}
 		case POTION: {
-			final PotionKind k = ((Potion) item).getPotionKind();
+			final Potion k = (Potion) item;
 			final boolean added = potions.add(k);
 			return new InventoryAddResult.Impl(added, false, false, false);
 		}
@@ -477,7 +475,7 @@ public final class Inventory implements Serializable {
 	}
 
 	/** @return The number of potions added */
-	public int addPotions(PotionKind k, int count) {
+	public int addPotions(Potion k, int count) {
 		int result = 0;
 		while (0 < count) {
 			final boolean added = potions.add(k);
@@ -726,7 +724,7 @@ public final class Inventory implements Serializable {
 	 * @param k
 	 * @return Whether it got removed
 	 */
-	public boolean removeOne(PotionKind k) {
+	public boolean removeOne(Potion k) {
 		final boolean done = potions != null && potions.remove(k);
 		if (!done)
 			Global.errLog(Tags.INVENTORY, "Unexpected state in Inventory::removeOne(PotionKind)");
@@ -927,10 +925,10 @@ public final class Inventory implements Serializable {
 
 		if (potions != null) {
 			/* Done in this manner for stability of presentation */
-			for (PotionKind k : PotionKind.values()) {
+			for (Potion k : Potion.values()) {
 				final int c = count(k);
 				if (0 < c)
-					result.add(toDisplay(ip, Potions.getReadOnly(k), c));
+					result.add(toDisplay(ip, k, c));
 			}
 		}
 
@@ -1004,13 +1002,12 @@ public final class Inventory implements Serializable {
 			}
 		}
 		if (!onlyEligibleToRunics) {
-			for (PotionKind k : potions.keySet()) {
+			for (Potion k : potions.keySet()) {
 				int count = potions.count(k);
 				if (count <= 0)
 					continue;
-				final Potion i = Potions.getReadOnly(k);
 				while (0 < count) {
-					result.add(i);
+					result.add(k);
 					count--;
 				}
 			}
@@ -1027,7 +1024,7 @@ public final class Inventory implements Serializable {
 		case BOMB:
 			return hasAtLeastOne(((Bomb) i).getBombKind());
 		case POTION:
-			return hasAtLeastOne(((Potion) i).getPotionKind());
+			return hasAtLeastOne(((Potion) i));
 		case RING:
 			return rings.has((Ring) i);
 		case RUNIC:
@@ -1047,7 +1044,7 @@ public final class Inventory implements Serializable {
 		return runics != null && level <= runics.count(k);
 	}
 
-	public boolean hasAtLeastOne(PotionKind k) {
+	public boolean hasAtLeastOne(Potion k) {
 		return 1 <= count(k);
 	}
 
@@ -1055,7 +1052,7 @@ public final class Inventory implements Serializable {
 		return 1 <= count(k);
 	}
 
-	public int count(PotionKind k) {
+	public int count(Potion k) {
 		return potions == null ? 0 : potions.count(k);
 	}
 
@@ -1179,7 +1176,7 @@ public final class Inventory implements Serializable {
 			}
 		}
 		{
-			for (PotionKind k : PotionKind.values()) {
+			for (Potion k : Potion.values()) {
 				final int count = count(k);
 				final int added = result.addPotions(k, count);
 				assert added == count;
@@ -1303,8 +1300,8 @@ public final class Inventory implements Serializable {
 	private static final BoundedList<Ring> IMMUT_EMPTY_RINGS = new BoundedList<Ring>(0);
 	private static final StackableInventoryPart<BombKind> IMMUT_EMPTY_BOMBS = new StackableInventoryPart<BombKind>(
 			BombKind.class, 0);
-	private static final StackableInventoryPart<PotionKind> IMMUT_EMPTY_POTIONS = new StackableInventoryPart<PotionKind>(
-			PotionKind.class, 0);
+	private static final StackableInventoryPart<Potion> IMMUT_EMPTY_POTIONS = new StackableInventoryPart<Potion>(
+			Potion.class, 0);
 	private static final StackableInventoryPart<RunicKind> IMMUT_EMPTY_RUNICS = new StackableInventoryPart<RunicKind>(
 			RunicKind.class, 0);
 }

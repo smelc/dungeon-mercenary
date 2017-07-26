@@ -6,7 +6,7 @@ import java.util.List;
 import com.hgames.core.dm.Colors;
 import com.hgames.core.dm.Utils;
 import com.hgames.core.dm.item.IRunic.RunicKind;
-import com.hgames.core.dm.item.potion.Potion.PotionKind;
+import com.hgames.core.dm.item.potion.Potion;
 import com.hgames.lib.color.IColor;
 import com.hgames.lib.color.ImmutableIColor;
 
@@ -175,10 +175,10 @@ public enum EffectKind {
 		case PROTECTION:
 			return PROTECTION_COLOR;
 		case FURY:
-			base = PotionKind.FURY.getIColor();
+			base = Potion.FURY.getIColor();
 			break;
 		case MANY_COLORS:
-			base = PotionKind.MANY_COLORS.getIColor();
+			base = Potion.MANY_COLORS.getIColor();
 			break;
 		case MONOCHROMATISM:
 			return MONOCHROMATISM_COLOR;
@@ -192,7 +192,7 @@ public enum EffectKind {
 			break;
 		case PERMANENTLY_TELEPATHIC:
 		case TELEPATHY:
-			base = PotionKind.TELEPATHY.getIColor();
+			base = Potion.TELEPATHY.getIColor();
 			break;
 		case SLOWNESS:
 			base = SLOWNESS_COLOR;

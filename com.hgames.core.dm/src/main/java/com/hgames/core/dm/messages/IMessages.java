@@ -26,8 +26,8 @@ import com.hgames.core.dm.item.armor.Armor;
 import com.hgames.core.dm.item.armor.Armor.ArmorActionKind;
 import com.hgames.core.dm.item.bomb.Bomb.BombActionKind;
 import com.hgames.core.dm.item.bomb.Bomb.BombKind;
+import com.hgames.core.dm.item.potion.Potion;
 import com.hgames.core.dm.item.potion.Potion.PotionActionKind;
-import com.hgames.core.dm.item.potion.Potion.PotionKind;
 import com.hgames.core.dm.item.ring.Ring;
 import com.hgames.core.dm.item.ring.RingActionKind;
 import com.hgames.core.dm.item.ring.RingKind;
@@ -589,9 +589,9 @@ public interface IMessages extends com.hgames.rhogue.messages.IMessages {
 	public String theFooGrimacesAsHeHitsTheDefenseOfBlah(IAnimate attacker, boolean shieldOrArmor,
 			IAnimate attacked);
 
-	public String thePotionSpillsOnTheFoo(IAnimate animate, PotionKind pk);
+	public String thePotionSpillsOnTheFoo(IAnimate animate, Potion pk);
 
-	public String thePotionsFlaskUselessBreaksOnTheFloor(PotionKind pk);
+	public String thePotionsFlaskUselessBreaksOnTheFloor(Potion pk);
 
 	/**
 	 * @param ae
@@ -804,11 +804,11 @@ public interface IMessages extends com.hgames.rhogue.messages.IMessages {
 
 	public String emptyInventory();
 
-	public String xpotionsOf(int count, PotionKind k);
+	public String xpotionsOf(int count, Potion k);
 
 	public String xBombsOf(int count, BombKind k);
 
-	public String thePotionHasNoEffect(PotionKind pk, IAnimate target);
+	public String thePotionHasNoEffect(Potion pk, IAnimate target);
 
 	public String theSpellHasNoEffect(IAnimate caster, SpellKind k);
 

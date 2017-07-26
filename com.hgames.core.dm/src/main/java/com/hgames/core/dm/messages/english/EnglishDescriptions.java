@@ -36,7 +36,6 @@ import com.hgames.core.dm.item.armor.Armor.ArmorKind;
 import com.hgames.core.dm.item.bomb.Bomb;
 import com.hgames.core.dm.item.bomb.Bomb.BombKind;
 import com.hgames.core.dm.item.potion.Potion;
-import com.hgames.core.dm.item.potion.Potion.PotionKind;
 import com.hgames.core.dm.item.potion.PotionSolver;
 import com.hgames.core.dm.item.ring.Ring;
 import com.hgames.core.dm.item.ring.RingKind;
@@ -478,12 +477,11 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 	@Override
 	protected List<IColoredString<IColor>> describePotion(IAnimate ae, Potion p) {
 		final ColoredStringList<IColor> buf = ColoredStringList.create();
-		final PotionKind pk = p.getPotionKind();
-		switch (pk) {
+		switch (p) {
 		case FURY: {
 			final int furyLevel = ae.getAttributes().getFuryLevel();
 			buf.addText("This potion of ");
-			buf.addColoredText(messages.en_presentPotionKind(pk), PotionKind.FURY.getIColor());
+			buf.addColoredText(messages.en_presentPotion(p), p.getIColor());
 			buf.addText(
 					"'s recipe got lost in the mists of time. Legends say that it was known by the first barbarians that conquered this land. ");
 			buf.addEmptyLine();
@@ -525,7 +523,7 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 		}
 		case HEALTH: {
 			buf.addText("Potions of ");
-			buf.addColoredText(messages.en_presentPotionKind(pk), PotionKind.HEALTH.getIColor());
+			buf.addColoredText(messages.en_presentPotion(p), p.getIColor());
 			buf.addText(
 					" have saved countless lifes in history. Serious groups of mercenaries always feature (or detain..) a priest that knows how to brew them.");
 			buf.addEmptyLine();
@@ -538,8 +536,8 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 		}
 		case LIFE: {
 			buf.addText("This potion of ");
-			final String potionText = messages.en_presentPotionKind(pk);
-			final IColor potionColor = pk.getIColor();
+			final String potionText = messages.en_presentPotion(p);
+			final IColor potionColor = p.getIColor();
 			buf.addColoredText(potionText, potionColor);
 			buf.addText(
 					" is a precious gift, whose recipe comes from the northern tribes. It is usually brewed for kings and heroes before the most dangerous battles.");
@@ -548,8 +546,8 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 			if (ae.getAttributes().hasEffect(EffectKind.STONE_HEART)) {
 				buf.addColoredText("do nothing", NEGATIVE);
 				buf.addText(", because you've drunk a ");
-				buf.addColoredText(messages.en_presentPotionKind(PotionKind.STONE_HEART),
-						PotionKind.STONE_HEART.getIColor());
+				buf.addColoredText(messages.en_presentPotion(Potion.STONE_HEART),
+						Potion.STONE_HEART.getIColor());
 				buf.addText(" potion before. If you hadn't drank such a potion before, drinking this ");
 				buf.addColoredText(potionText, potionColor);
 				buf.addText(" potion would ");
@@ -572,8 +570,8 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 		}
 		case MANY_COLORS: {
 			buf.addText("This potion of ");
-			final String potionText = messages.en_presentPotionKind(pk);
-			final IColor potionColor = pk.getIColor();
+			final String potionText = messages.en_presentPotion(p);
+			final IColor potionColor = p.getIColor();
 			buf.addColoredText(potionText, potionColor);
 			buf.addText(
 					" is an artifact used by wizards in time of needs. As it stands, it is neither good nor evil; but some users became too accustomed to its power…");
@@ -590,8 +588,8 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 		}
 		case NEGATION: {
 			buf.addText("This potion of ");
-			final IColor c = PotionKind.NEGATION.getIColor();
-			buf.addColoredText(messages.en_presentPotionKind(pk), c);
+			final IColor c = p.getIColor();
+			buf.addColoredText(messages.en_presentPotion(p), c);
 			buf.addText(" has first been brewed by dwarf tribes, when fighting chaos legions.");
 			buf.addEmptyLine();
 			buf.addText("Drinking it would");
@@ -615,7 +613,7 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 		}
 		case TELEPATHY: {
 			buf.addText("This potion of ");
-			buf.addColoredText(messages.en_presentPotionKind(pk), pk.getIColor());
+			buf.addColoredText(messages.en_presentPotion(p), p.getIColor());
 			buf.addText(
 					" is usually brewed by shamans and seers. Legends say that some tribes know how to make the effect of this potion permanent…");
 			buf.addEmptyLine();
@@ -631,8 +629,8 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 		}
 		case STONE_HEART: {
 			buf.addText("This ");
-			final String potionText = messages.en_presentPotionKind(pk);
-			final IColor potionColor = pk.getIColor();
+			final String potionText = messages.en_presentPotion(p);
+			final IColor potionColor = p.getIColor();
 			buf.addColoredText(potionText, potionColor);
 			buf.addText(" potion ");
 			buf.addText(
@@ -656,7 +654,7 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 				buf.addColoredText("immune", NEGATIVE);
 				buf.addText(" to ");
 				buf.addColoredText("potions of ", NEGATIVE);
-				buf.addColoredText(messages.en_presentPotionKind(PotionKind.LIFE), NEGATIVE);
+				buf.addColoredText(messages.en_presentPotion(Potion.LIFE), NEGATIVE);
 				buf.addText(" and additional ");
 				buf.addColoredText("potions of ", NEGATIVE);
 				buf.addColoredText(potionText, NEGATIVE);

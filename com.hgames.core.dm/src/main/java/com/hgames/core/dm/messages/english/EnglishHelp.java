@@ -22,8 +22,7 @@ import com.hgames.core.dm.item.IRunic.RunicKind;
 import com.hgames.core.dm.item.Item;
 import com.hgames.core.dm.item.bomb.Bomb;
 import com.hgames.core.dm.item.bomb.Bomb.BombKind;
-import com.hgames.core.dm.item.potion.Potion.PotionKind;
-import com.hgames.core.dm.item.potion.Potions;
+import com.hgames.core.dm.item.potion.Potion;
 import com.hgames.core.dm.item.ring.RingImpl;
 import com.hgames.core.dm.item.ring.RingKind;
 import com.hgames.core.dm.item.spell.Spell.SpellKind;
@@ -173,7 +172,7 @@ public class EnglishHelp extends HelpSkeleton implements IHelp {
 			addExplanationDisplay(result, "A stair up", null, false, Constants.STAIR_UP, stairColor, false);
 		}
 		{
-			final Chest chest = new Chest(0, 0, Potions.getReadOnly(PotionKind.HEALTH));
+			final Chest chest = new Chest(0, 0, Potion.HEALTH);
 			{
 				startNewListItem(result);
 				addExplanationDisplay(result, "A closed chest", null, false, chest.getSymbol(),
@@ -278,10 +277,10 @@ public class EnglishHelp extends HelpSkeleton implements IHelp {
 		}
 		startNewListItem(result);
 		{
-			new ItemsPresenter<T, PotionKind>(hcc, PotionKind.values()) {
+			new ItemsPresenter<T, Potion>(hcc, Potion.values()) {
 				@Override
-				protected Item ofKind(PotionKind kind) {
-					return Potions.getReadOnly(kind);
+				protected Item ofKind(Potion kind) {
+					return kind;
 				}
 			}.doIt(result);
 			result.addText(

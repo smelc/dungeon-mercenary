@@ -15,7 +15,7 @@ import com.hgames.core.dm.item.Item;
 import com.hgames.core.dm.item.ItemAction;
 import com.hgames.core.dm.item.ItemWithRunics;
 import com.hgames.core.dm.item.ThrowableOrSpellItem;
-import com.hgames.core.dm.item.potion.Potion.PotionKind;
+import com.hgames.core.dm.item.potion.Potion;
 import com.hgames.core.dm.mutprimitive.MutableInt;
 import com.hgames.lib.color.Colors;
 import com.hgames.lib.color.IColor;
@@ -401,7 +401,7 @@ public interface Spell extends Item, ItemWithRunics, ThrowableOrSpellItem, Seria
 			case FIREBOLT:
 				return Colors.RED;
 			case HEALTH:
-				return PotionKind.HEALTH.getIColor();
+				return Potion.HEALTH.getIColor();
 			case PROTECTION:
 				return EffectKind.PROTECTION.toColor(1);
 			case SLOWNESS:

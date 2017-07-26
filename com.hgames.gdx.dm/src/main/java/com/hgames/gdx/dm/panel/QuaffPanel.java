@@ -12,9 +12,7 @@ import com.hgames.core.dm.gridelement.IAnimate;
 import com.hgames.core.dm.item.ItemPresenter;
 import com.hgames.core.dm.item.potion.Potion;
 import com.hgames.core.dm.item.potion.Potion.PotionActionKind;
-import com.hgames.core.dm.item.potion.Potion.PotionKind;
 import com.hgames.core.dm.item.potion.PotionSolver;
-import com.hgames.core.dm.item.potion.Potions;
 import com.hgames.core.dm.messages.IMessages;
 import com.hgames.core.dm.ui.ToggableMenu;
 import com.hgames.gdx.dm.GDXGame;
@@ -30,7 +28,7 @@ import squidpony.panel.IColoredString;
 public final class QuaffPanel extends StuffPanel {
 
 	private final IAnimate player;
-	private final List<PotionKind> potions;
+	private final List<Potion> potions;
 
 	public QuaffPanel(GDXGame game, IAnimate player) {
 		super(game, null);
@@ -42,20 +40,18 @@ public final class QuaffPanel extends StuffPanel {
 		final ColoredStringList<Color> buttonsText = ColoredStringList.create();
 
 		buttonsText.addText(msgs.getMenuName(ToggableMenu.QUAFF, true) + ":");
-		final /* @Nullable */ EnumMultiset<PotionKind> potionsInInventory = player.getInventory()
-				.getPotions();
-		this.potions = new ArrayList<PotionKind>(potionsInInventory == null ? 0 : potionsInInventory.size());
+		final /* @Nullable */ EnumMultiset<Potion> potionsInInventory = player.getInventory().getPotions();
+		this.potions = new ArrayList<Potion>(potionsInInventory == null ? 0 : potionsInInventory.size());
 		final ItemPresenter<Color> ip = game.getItemPresenter();
 		final boolean dead = player.isDead();
 		final HColorCenter<Color> hcc = game.getColorCenter();
-		for (PotionKind pk : PotionKind.values()) {
+		for (Potion pk : Potion.values()) {
 			final int count = potionsInInventory == null ? null : potionsInInventory.count(pk);
 			if (count <= 0)
 				continue;
 			this.potions.add(pk);
-			final Potion stub = Potions.getReadOnly(pk);
 			/* 1: Because a potion is quaffed one at a time */
-			final IColoredString<Color> text = ip.present(stub, 1);
+			final IColoredString<Color> text = ip.present(pk, 1);
 			if (dead) {
 				/*
 				 * Normally this is useless because this panel cannot be opened
@@ -65,7 +61,7 @@ public final class QuaffPanel extends StuffPanel {
 				text.setColor(hcc.getDisabledButtonColor());
 			}
 			buttonsText.add(text);
-			addUnbindable(stub.toDraw());
+			addUnbindable(pk.toDraw());
 		}
 
 		buttonsText.addTextOnNewLine(msgs.cancel());
@@ -121,8 +117,8 @@ public final class QuaffPanel extends StuffPanel {
 
 		assert jdx < tsz;
 
-		final PotionKind pk = potions.get(jdx);
-		final PotionSolver<Color> solver = new GdxPotionSolver<Color>(game, player, Potions.getReadOnly(pk),
+		final Potion pk = potions.get(jdx);
+		final PotionSolver<Color> solver = new GdxPotionSolver<Color>(game, player, pk,
 				PotionActionKind.DRINK, false);
 		solver.solve();
 		if (solver.isTurnConsumed())

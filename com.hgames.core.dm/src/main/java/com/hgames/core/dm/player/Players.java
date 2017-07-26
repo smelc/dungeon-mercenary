@@ -17,9 +17,6 @@ import com.hgames.core.dm.item.bomb.Bomb;
 import com.hgames.core.dm.item.bomb.Bomb.BombKind;
 import com.hgames.core.dm.item.bomb.Bombs;
 import com.hgames.core.dm.item.potion.Potion;
-import com.hgames.core.dm.item.potion.Potion.PotionKind;
-import com.hgames.core.dm.item.potion.PotionImpl;
-import com.hgames.core.dm.item.potion.Potions;
 import com.hgames.core.dm.item.ring.RingImpl;
 import com.hgames.core.dm.item.ring.RingKind;
 import com.hgames.core.dm.item.shield.Shield.ShieldKind;
@@ -68,11 +65,8 @@ public class Players {
 			result.setHealth(result.getFullHealth());
 			for (RunicKind rk : RunicKind.values())
 				inventory.add(new IRunic.Impl(1, rk));
-			for (PotionKind k : PotionKind.values()) {
-				final Potion p = Potions.getReadOnly(k);
-				inventory.add(p);
-				inventory.add(p);
-			}
+			for (Potion k : Potion.values())
+				inventory.addPotions(k, 2);
 			for (BombKind k : BombKind.values()) {
 				final Bomb b = Bombs.getReadOnly(k);
 				inventory.add(b);
@@ -104,26 +98,26 @@ public class Players {
 			for (int i = 0; i < depth; i++) {
 				inventory.add(new IRunic.Impl(1, RunicKind.VANILLA));
 				if (stable.nextInt(3) == 0)
-					inventory.add(new PotionImpl(PotionKind.LIFE));
+					inventory.add(Potion.LIFE);
 			}
 			final int tier = Level.MAX_DEPTH / 3;
 			ShieldKind sk = null;
 			ArmorKind ak = null;
 			ItemCategory ic = null;
-			inventory.add(new PotionImpl(PotionKind.HEALTH));
+			inventory.add(Potion.HEALTH);
 			if (tier <= depth && depth <= tier * 2) {
 				sk = ShieldKind.MIDDLE_WOOD_SHIELD;
 				ak = ArmorKind.BANDED_MAIL;
 				ic = ItemCategory.MIDDLE;
 				inventory.add(new RingImpl(stable.getRandomElement(RingKind.values()), 3, false));
-				inventory.add(new PotionImpl(PotionKind.HEALTH));
+				inventory.add(Potion.HEALTH);
 			} else if (tier * 2 <= depth) {
 				sk = ShieldKind.HEAVY_METAL_SHIELD;
 				ak = ArmorKind.PLATE;
 				ic = ItemCategory.HEAVY;
 				inventory.add(new RingImpl(stable.getRandomElement(RingKind.values()), 5, false));
-				inventory.add(new PotionImpl(PotionKind.HEALTH));
-				inventory.add(new PotionImpl(PotionKind.HEALTH));
+				inventory.add(Potion.HEALTH);
+				inventory.add(Potion.HEALTH);
 			}
 			if (sk != null)
 				inventory.add(new ShieldImpl(sk, null, false));

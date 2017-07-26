@@ -13,8 +13,6 @@ import com.hgames.core.dm.item.InventoryItemDisplay;
 import com.hgames.core.dm.item.Item;
 import com.hgames.core.dm.item.bomb.Bomb;
 import com.hgames.core.dm.item.bomb.Bombs;
-import com.hgames.core.dm.item.potion.Potion;
-import com.hgames.core.dm.item.potion.Potions;
 import com.hgames.core.dm.ui.ToggableMenu;
 import com.hgames.gdx.dm.GDXGame;
 import com.hgames.gdx.dm.MenusManager;
@@ -111,6 +109,7 @@ public class InventoryPanel extends InGameMenu {
 		case ARMOR:
 		case RING:
 		case RUNIC:
+		case POTION:
 		case SHIELD:
 		case SPELL:
 		case WEAPON:
@@ -119,10 +118,6 @@ public class InventoryPanel extends InGameMenu {
 		case BOMB:
 			/* Because bombs are used one at a time */
 			used = Bombs.getReadOnly(((Bomb) item).getBombKind());
-			break;
-		case POTION:
-			/* Because potions are used one at a time */
-			used = Potions.getReadOnly(((Potion) item).getPotionKind());
 			break;
 		}
 		if (used == null) {

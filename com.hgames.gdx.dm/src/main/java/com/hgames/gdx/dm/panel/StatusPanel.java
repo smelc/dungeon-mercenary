@@ -47,7 +47,7 @@ import com.hgames.core.dm.gridelement.wall.Forge;
 import com.hgames.core.dm.gridelement.wall.ItemOnWall;
 import com.hgames.core.dm.gridelement.wall.Stair;
 import com.hgames.core.dm.item.Item;
-import com.hgames.core.dm.item.potion.Potion.PotionKind;
+import com.hgames.core.dm.item.potion.Potion;
 import com.hgames.core.dm.level.Level;
 import com.hgames.core.dm.messages.IMessages;
 import com.hgames.core.dm.monster.AI;
@@ -878,11 +878,11 @@ public class StatusPanel extends Actor implements IStatusPanel {
 		if (leftWidth < width) {
 			final Color rectColor;
 			if (healthOrLifeOrStoneHeart == null)
-				rectColor = game.getColorCenter().get(PotionKind.STONE_HEART.getIColor());
+				rectColor = game.getColorCenter().get(Potion.STONE_HEART.getIColor());
 			else if (healthOrLifeOrStoneHeart)
 				rectColor = bg;
 			else
-				rectColor = game.getColorCenter().get(PotionKind.LIFE.getIColor());
+				rectColor = game.getColorCenter().get(Potion.LIFE.getIColor());
 			/* Right part (shrinking one) */
 			GDXUtils.drawRectangle(batch, texture, rectColor, x + leftWidth, y, width - leftWidth,
 					barRectangleHeight);

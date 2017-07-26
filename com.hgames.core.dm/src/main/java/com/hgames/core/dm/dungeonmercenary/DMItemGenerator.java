@@ -13,8 +13,7 @@ import com.hgames.core.dm.item.Item;
 import com.hgames.core.dm.item.Item.ItemKind;
 import com.hgames.core.dm.item.bomb.Bomb;
 import com.hgames.core.dm.item.bomb.Bomb.BombKind;
-import com.hgames.core.dm.item.potion.Potion.PotionKind;
-import com.hgames.core.dm.item.potion.PotionImpl;
+import com.hgames.core.dm.item.potion.Potion;
 import com.hgames.core.dm.item.spell.SpellImpl;
 import com.hgames.core.dm.level.Level;
 import com.hgames.core.dm.level.LevelGenerator;
@@ -54,11 +53,11 @@ final class DMItemGenerator extends IItemGenerator.Skeleton {
 		 */
 		if (depth == Level.STARTING_DEPTH || (depth == Level.STARTING_DEPTH + 1 && stable.nextInt(3) == 0)
 				|| stable.nextInt(4) == 0) {
-			result.add(new PotionImpl(PotionKind.LIFE));
+			result.add(Potion.LIFE);
 		}
 
 		/* There's a potion of health in every level */
-		result.add(new PotionImpl(PotionKind.HEALTH));
+		result.add(Potion.HEALTH);
 
 		if (depth == Level.STARTING_DEPTH) {
 			/*
@@ -68,7 +67,7 @@ final class DMItemGenerator extends IItemGenerator.Skeleton {
 			result.add(Bomb.Impl.unplantedBomb(BombKind.DYNAMITE));
 
 			/* The same goes for telepathyyyyyyyyyy */
-			result.add(new PotionImpl(PotionKind.TELEPATHY));
+			result.add(Potion.TELEPATHY);
 
 			/* There's always a fancy (i.e. non boost) runic at level 1 */
 			result.add(new IRunic.Impl(1, stable.getRandomElement(IRunic.Util.NON_VANILLAS)));
@@ -86,7 +85,7 @@ final class DMItemGenerator extends IItemGenerator.Skeleton {
 			 * The first depth before ogre shamans. Give a potion of negation.
 			 * Otherwise it's quite difficult to handle them.
 			 */
-			result.add(new PotionImpl(PotionKind.NEGATION));
+			result.add(Potion.NEGATION);
 		}
 
 		/* -2/+2 variation */

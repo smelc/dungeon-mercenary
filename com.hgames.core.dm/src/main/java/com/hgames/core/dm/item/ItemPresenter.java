@@ -82,7 +82,7 @@ public class ItemPresenter<C> implements com.hgames.rhogue.item.ItemPresenter<It
 		}
 		case POTION: {
 			final Potion p = (Potion) item;
-			buf.append(msgs.xpotionsOf(count, p.getPotionKind()), null);
+			buf.append(msgs.xpotionsOf(count, p), null);
 			break;
 		}
 		case RING: {

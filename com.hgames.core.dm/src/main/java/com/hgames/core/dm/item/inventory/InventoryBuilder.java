@@ -9,7 +9,7 @@ import com.hgames.core.dm.item.Inventory;
 import com.hgames.core.dm.item.InventoryAddResult;
 import com.hgames.core.dm.item.armor.Armor;
 import com.hgames.core.dm.item.bomb.Bomb.BombKind;
-import com.hgames.core.dm.item.potion.Potion.PotionKind;
+import com.hgames.core.dm.item.potion.Potion;
 import com.hgames.core.dm.item.ring.Ring;
 import com.hgames.core.dm.item.shield.Shield;
 import com.hgames.core.dm.item.spell.Spell;
@@ -25,7 +25,7 @@ public class InventoryBuilder {
 	private /* @Nullable */ List<Armor> armors;
 	private /* @Nullable */ List<Shield> shields;
 	private /* @Nullable */ List<Spell> spells;
-	private /* @Nullable */ EnumMultiset<PotionKind> potions;
+	private /* @Nullable */ EnumMultiset<Potion> potions;
 	private /* @Nullable */ List<Ring> rings;
 	private /* @Nullable */ EnumMultiset<BombKind> bombs;
 	private /* @Nullable */ EnumMultiset<RunicKind> runics;
@@ -50,9 +50,9 @@ public class InventoryBuilder {
 		bombs.add(k);
 	}
 
-	public void addPotion(PotionKind k) {
+	public void addPotion(Potion k) {
 		if (potions == null)
-			potions = EnumMultiset.noneOf(PotionKind.class);
+			potions = EnumMultiset.noneOf(Potion.class);
 		potions.add(k);
 	}
 
@@ -108,7 +108,7 @@ public class InventoryBuilder {
 			}
 		}
 		if (potions != null) {
-			for (PotionKind k : PotionKind.values()) {
+			for (Potion k : Potion.values()) {
 				int i = potions.count(k);
 				final int added = result.addPotions(k, i);
 				assert added == i;

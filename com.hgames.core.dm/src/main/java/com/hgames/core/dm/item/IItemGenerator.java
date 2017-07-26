@@ -16,8 +16,6 @@ import com.hgames.core.dm.item.armor.ArmorImpl;
 import com.hgames.core.dm.item.bomb.Bomb;
 import com.hgames.core.dm.item.bomb.Bomb.BombKind;
 import com.hgames.core.dm.item.potion.Potion;
-import com.hgames.core.dm.item.potion.Potion.PotionKind;
-import com.hgames.core.dm.item.potion.PotionImpl;
 import com.hgames.core.dm.item.ring.Ring;
 import com.hgames.core.dm.item.ring.RingImpl;
 import com.hgames.core.dm.item.ring.RingKind;
@@ -248,22 +246,22 @@ public interface IItemGenerator {
 		 * @return A kinda random potion.
 		 */
 		protected Potion getPotion(RNG stable, int depth) {
-			final PotionKind[] values = PotionKind.getRandomOnes();
+			final Potion[] values = Potion.RANDOM_ONES;
 			int sz = values.length;
 			if (depth < UndeadDesolationGridColors.STARTING_DEPTH && !generatedStoneHearthPot)
 				sz++;
 			final int roll = stable.nextInt(sz);
-			final PotionKind pk;
+			final Potion pk;
 			if (roll < values.length)
 				pk = values[roll];
 			else {
-				pk = PotionKind.STONE_HEART;
+				pk = Potion.STONE_HEART;
 				generatedStoneHearthPot = true;
 				if (Global.DEBUG)
 					Global.infoLog(SquidTags.GENERATION,
 							"Generated a " + pk + " potion. Won't do it anymore");
 			}
-			return new PotionImpl(pk);
+			return pk;
 		}
 
 		protected Bomb getBomb(RNG stable) {

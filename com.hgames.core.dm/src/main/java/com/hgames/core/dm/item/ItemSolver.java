@@ -10,7 +10,6 @@ import com.hgames.core.dm.gridelement.IAnimate;
 import com.hgames.core.dm.gridelement.IMapCell;
 import com.hgames.core.dm.item.bomb.Bomb;
 import com.hgames.core.dm.item.potion.Potion;
-import com.hgames.core.dm.item.potion.Potions;
 import com.hgames.core.dm.level.Level;
 import com.hgames.core.dm.level.LightLevelPlacement;
 import com.hgames.core.dm.level.LightLevelPlacement.PlacementResult;
@@ -231,7 +230,7 @@ public abstract class ItemSolver<U, T extends Item> extends StuffSolver<U, T> {
 			inventory.removeOne(((Bomb) item).getBombKind());
 			return;
 		case POTION:
-			inventory.removeOne(((Potion) item).getPotionKind());
+			inventory.removeOne((Potion) item);
 			return;
 		case RUNIC:
 			inventory.removeOne(((IRunic) item).getRunicKind());
@@ -245,13 +244,12 @@ public abstract class ItemSolver<U, T extends Item> extends StuffSolver<U, T> {
 	protected final Item toPutOnFloorWhenDropping() {
 		switch (item.getItemKind()) {
 		case ARMOR:
+		case POTION:
 		case RING:
 		case SHIELD:
 		case SPELL:
 		case WEAPON:
 			return item;
-		case POTION:
-			return Potions.getReadOnly(((Potion) item).getPotionKind());
 		case RUNIC:
 			return IRunic.Util.getReadOnlyLevel1(((IRunic) item).getRunicKind());
 		case BOMB:

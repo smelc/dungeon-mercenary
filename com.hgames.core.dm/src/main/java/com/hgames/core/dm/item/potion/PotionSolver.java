@@ -18,7 +18,6 @@ import com.hgames.core.dm.gridelement.IAnimate;
 import com.hgames.core.dm.gridelement.IMapCell;
 import com.hgames.core.dm.item.ThrowableItemSolver;
 import com.hgames.core.dm.item.potion.Potion.PotionActionKind;
-import com.hgames.core.dm.item.potion.Potion.PotionKind;
 import com.hgames.core.dm.item.spell.Spell.SpellKind;
 import com.hgames.core.dm.level.Level;
 import com.hgames.core.dm.messages.IMessages;
@@ -105,7 +104,7 @@ public class PotionSolver<U> extends ThrowableItemSolver<U, Potion> {
 
 	@Override
 	public final PathChoosingSolver.ThrowableOrSpellTarget getTargetKind() {
-		switch (item.getPotionKind()) {
+		switch (item) {
 		case FURY:
 		case HEALTH:
 		case LIFE:
@@ -116,7 +115,7 @@ public class PotionSolver<U> extends ThrowableItemSolver<U, Potion> {
 		case NEGATION:
 			return PathChoosingSolver.ThrowableOrSpellTarget.ENEMY;
 		}
-		throw Utils.newUnmatchedISE(item.getPotionKind());
+		throw Utils.newUnmatchedISE(item);
 	}
 
 	@Override
@@ -142,7 +141,7 @@ public class PotionSolver<U> extends ThrowableItemSolver<U, Potion> {
 
 	@Override
 	public boolean requiresConfirmationWhenAppliedAtItself() {
-		switch (item.getPotionKind()) {
+		switch (item) {
 		// FIXME CH Test that
 		case FURY:
 		case HEALTH:
@@ -153,7 +152,7 @@ public class PotionSolver<U> extends ThrowableItemSolver<U, Potion> {
 		case STONE_HEART:
 			return true;
 		}
-		throw Utils.newUnmatchedISE(item.getPotionKind());
+		throw Utils.newUnmatchedISE(item);
 	}
 
 	@Override
@@ -234,16 +233,15 @@ public class PotionSolver<U> extends ThrowableItemSolver<U, Potion> {
 	private void drink() {
 		if (Global.DEBUG)
 			Global.infoLog(Tags.GAME, "Solving drink of " + item + " on " + ae);
-		final PotionKind pk = item.getPotionKind();
 		final IMessages messages = game.getMessages();
 		if (solveSpill)
-			game.getMessageService().write(messages.thePotionSpillsOnTheFoo(ae, pk));
+			game.getMessageService().write(messages.thePotionSpillsOnTheFoo(ae, item));
 		else {
 			if (ae.isPlayer())
 				game.getAchievementsCenter().recordAchievement(Achievement.BARFLY);
-			ae.getInventory().removeOne(pk);
+			ae.getInventory().removeOne(item);
 		}
-		switch (pk) {
+		switch (item) {
 		case FURY: {
 			final Attributes attrs = ae.getAttributes();
 			if (visibleByPlayers(ae))
@@ -269,7 +267,7 @@ public class PotionSolver<U> extends ThrowableItemSolver<U, Potion> {
 			final Attributes attrs = ae.getAttributes();
 			final IMessageService ms = game.getMessageService();
 			if (attrs != null && attrs.hasEffect(EffectKind.STONE_HEART)) {
-				ms.write(messages.thePotionHasNoEffect(pk, ae));
+				ms.write(messages.thePotionHasNoEffect(item, ae));
 				return;
 			}
 
@@ -329,7 +327,7 @@ public class PotionSolver<U> extends ThrowableItemSolver<U, Potion> {
 				if (visibleByPlayers(ae))
 					game.getMessageService().write(
 							messages.theFooIsKilledByTheNegationPotion(ae, !solveSpill),
-							PotionKind.NEGATION.getIColor());
+							Potion.NEGATION.getIColor());
 			} else {
 				final Attributes attrs = ae.getAttributes();
 				boolean tekEffect = false;
@@ -349,13 +347,13 @@ public class PotionSolver<U> extends ThrowableItemSolver<U, Potion> {
 					}
 				}
 				if (player && !tekEffect && !spellEffect)
-					game.getMessageService().write(messages.thePotionHasNoEffect(pk, ae));
+					game.getMessageService().write(messages.thePotionHasNoEffect(item, ae));
 				if (visibleByPlayers(ae)) {
 					if (spellEffect)
 						game.getMessageService().write(messages.theFooSeemsToHaveForgottenSomething(ae),
-								PotionKind.NEGATION.getIColor());
+								Potion.NEGATION.getIColor());
 					else if (!tekEffect)
-						game.getMessageService().write(messages.thePotionHasNoEffect(pk, ae));
+						game.getMessageService().write(messages.thePotionHasNoEffect(item, ae));
 				}
 			}
 			return;
@@ -373,7 +371,7 @@ public class PotionSolver<U> extends ThrowableItemSolver<U, Potion> {
 				attrs.addLastingEffect(EffectKind.PERMANENTLY_TELEPATHIC);
 				if (player) {
 					game.getMessageService().write(messages.youBecomePermanentlyTelepathic(),
-							PotionKind.TELEPATHY.getIColor());
+							Potion.TELEPATHY.getIColor());
 					game.getAchievementsCenter().recordAchievement(Achievement.PERMANENTLY_TELEPATHIC);
 				}
 				attrs.removeEffect(EffectKind.TELEPATHY);
@@ -384,7 +382,7 @@ public class PotionSolver<U> extends ThrowableItemSolver<U, Potion> {
 			final Attributes attrs = ae.getAttributes();
 			final IMessageService ms = game.getMessageService();
 			if (attrs != null && attrs.hasEffect(EffectKind.STONE_HEART)) {
-				ms.write(messages.thePotionHasNoEffect(pk, ae));
+				ms.write(messages.thePotionHasNoEffect(item, ae));
 				return;
 			}
 
@@ -416,7 +414,7 @@ public class PotionSolver<U> extends ThrowableItemSolver<U, Potion> {
 			return;
 		}
 		}
-		throw Utils.newUnmatchedISE(item.getPotionKind());
+		throw Utils.newUnmatchedISE(item);
 	}
 
 	private void removeEffectAndExtraIfAny(Attributes attrs, EffectKind tek) {

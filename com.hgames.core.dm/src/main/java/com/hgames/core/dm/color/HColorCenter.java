@@ -25,7 +25,6 @@ import com.hgames.core.dm.item.IRunic.RunicKind;
 import com.hgames.core.dm.item.bomb.Bomb;
 import com.hgames.core.dm.item.bomb.Bomb.BombKind;
 import com.hgames.core.dm.item.potion.Potion;
-import com.hgames.core.dm.item.potion.Potion.PotionKind;
 import com.hgames.core.dm.item.ring.Ring;
 import com.hgames.core.dm.item.spell.Spell;
 import com.hgames.core.dm.item.spell.Spell.SpellKind;
@@ -253,7 +252,7 @@ public interface HColorCenter<T> extends IColorCenter<T> {
 
 			this.telepathyLights = new ArrayList<T>(6);
 			{
-				final T base = get(PotionKind.TELEPATHY.getIColor());
+				final T base = get(Potion.TELEPATHY.getIColor());
 				final int abase = 100;
 				telepathyLights.add(setAlpha(base, abase));
 				for (int i = 1; i <= 5; i++)
@@ -272,7 +271,7 @@ public interface HColorCenter<T> extends IColorCenter<T> {
 			this.throwEffectAreaColor = get(194, 54, 158);
 
 			this.leader = get(163, 0, 0);
-			this.king = get(PotionKind.TELEPATHY.getIColor());
+			this.king = get(Potion.TELEPATHY.getIColor());
 			this.wizard = king;
 			/* I know, this is so cliché */
 			this.queen = get(218, 35, 183);
@@ -426,7 +425,7 @@ public interface HColorCenter<T> extends IColorCenter<T> {
 				return item;
 			case POTION:
 				final Potion p = (Potion) icp.toFGColorProvider();
-				return this.get(p.getPotionKind().getIColor());
+				return this.get(p.getIColor());
 			case RING:
 				final Ring ring = (Ring) icp.toFGColorProvider();
 				return get(ring.getRingKind().getColor());

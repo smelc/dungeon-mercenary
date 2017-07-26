@@ -20,7 +20,6 @@ import com.hgames.core.dm.item.bomb.Bomb.BombActionKind;
 import com.hgames.core.dm.item.bomb.Bomb.BombKind;
 import com.hgames.core.dm.item.potion.Potion;
 import com.hgames.core.dm.item.potion.Potion.PotionActionKind;
-import com.hgames.core.dm.item.potion.Potion.PotionKind;
 import com.hgames.core.dm.item.ring.Ring;
 import com.hgames.core.dm.item.shield.Shield;
 import com.hgames.core.dm.item.shield.Shield.ShieldKind;
@@ -575,18 +574,14 @@ public class GermanMessages extends EnglishMessages implements IMessages {
 		final ItemKind itemKind = item.getItemKind();
 		switch (itemKind) {
 			case RUNIC:
-				/*
-				 * Should not happen, as runics should not make it to the
-				 * inventory. Not crashing though, this is for display only
-				 */
-				return EMPTY_STRING;
+				return super.youCannotUnequipNorDrop(item, cursed);
 			case BOMB:
 				g = getGender(item);
 				s = fullBombName(((Bomb) item).getBombKind());
 				break;
 			case POTION:
 				g = getGender(item);
-				s = fullPotionName(((Potion) item).getPotionKind());
+				s = fullPotionName((Potion) item);
 				break;
 			case ARMOR:
 			case SHIELD:
@@ -1417,7 +1412,7 @@ public class GermanMessages extends EnglishMessages implements IMessages {
 	}
 
 	@Override
-	public String xpotionsOf(final int quantity, final PotionKind pKind) {
+	public String xpotionsOf(final int quantity, final Potion pKind) {
 		if (quantity == 1) {
 			return "Ein " + fullPotionName(pKind);
 		} else {
@@ -1619,13 +1614,13 @@ public class GermanMessages extends EnglishMessages implements IMessages {
 		throw Utils.newUnmatchedISE(akind);
 	}
 
-	private static final String fullPotionName(final PotionKind pKind) {
+	private static final String fullPotionName(final Potion pKind) {
 		return fullPotionName(pKind, 1);
 	}
 
-	private static final String fullPotionName(final PotionKind pKind, final int quantity) {
-		final StringBuilder builder = new StringBuilder(presentPotionKind(pKind));
-		if (PotionKind.HEALTH.equals(pKind) || PotionKind.LIFE.equals(pKind)) {
+	private static final String fullPotionName(final Potion pKind, final int quantity) {
+		final StringBuilder builder = new StringBuilder(presentPotion(pKind));
+		if (Potion.HEALTH.equals(pKind) || Potion.LIFE.equals(pKind)) {
 			builder.append("s");
 		}
 		if (quantity < 2) {
@@ -1636,7 +1631,7 @@ public class GermanMessages extends EnglishMessages implements IMessages {
 		return builder.toString();
 	}
 
-	static final String presentPotionKind(final PotionKind pKind) {
+	static final String presentPotion(final Potion pKind) {
 		switch (pKind) {
 			case HEALTH:
 				return "Gesundheit";
@@ -1916,7 +1911,7 @@ public class GermanMessages extends EnglishMessages implements IMessages {
 				return ((Spell) item).getSpellKind().toString().toLowerCase() + " spell";
 			case POTION:
 				final Potion p = (Potion) item;
-				return fullPotionName(p.getPotionKind(), 1);
+				return fullPotionName(p, 1);
 			case ARMOR:
 				return presentArmorKind(((Armor) item).getArmorKind());
 		}

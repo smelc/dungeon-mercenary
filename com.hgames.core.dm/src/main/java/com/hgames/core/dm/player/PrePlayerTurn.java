@@ -17,7 +17,7 @@ import com.hgames.core.dm.gridelement.IAnimate;
 import com.hgames.core.dm.gridelement.IMapCell;
 import com.hgames.core.dm.item.IRunic.RunicKind;
 import com.hgames.core.dm.item.Inventory;
-import com.hgames.core.dm.item.potion.Potion.PotionKind;
+import com.hgames.core.dm.item.potion.Potion;
 import com.hgames.core.dm.item.spell.Spell;
 import com.hgames.core.dm.item.weapon.Weapon;
 import com.hgames.core.dm.item.weapon.Weapon.WeaponKind;
@@ -126,7 +126,7 @@ public class PrePlayerTurn<T> {
 				Global.log(Tags.GAME, "Unexpected state when suggesting to drink a life or health pot", true);
 			} else {
 				text.add(suggestions.getLifeOrHealthSuggestion(lifeOrHealth,
-						hcc.get((lifeOrHealth ? PotionKind.LIFE : PotionKind.HEALTH).getIColor())));
+						hcc.get((lifeOrHealth ? Potion.LIFE : Potion.HEALTH).getIColor())));
 			}
 			break;
 		}
@@ -269,9 +269,9 @@ public class PrePlayerTurn<T> {
 		if (inventory == null)
 			return null;
 		/* Prefer suggesting health over life, hence health first */
-		if (0 < inventory.count(PotionKind.HEALTH))
+		if (0 < inventory.count(Potion.HEALTH))
 			return false;
-		else if (0 < inventory.count(PotionKind.LIFE))
+		else if (0 < inventory.count(Potion.LIFE))
 			return true;
 		return null;
 	}

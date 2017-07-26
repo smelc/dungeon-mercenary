@@ -3,7 +3,7 @@ package com.hgames.core.dm.item.ring;
 import com.hgames.core.dm.Colors;
 import com.hgames.core.dm.Utils;
 import com.hgames.core.dm.item.IRunic.RunicKind;
-import com.hgames.core.dm.item.potion.Potion.PotionKind;
+import com.hgames.core.dm.item.potion.Potion;
 import com.hgames.lib.color.IColor;
 
 /**
@@ -32,13 +32,13 @@ public enum RingKind {
 		case AWARENESS:
 			return RunicKind.VANILLA.getColor();
 		case DEXTERITY:
-			return PotionKind.LIFE.getIColor();
+			return Potion.LIFE.getIColor();
 		case STRENGTH:
 			return Colors.MESSAGES_REDISH;
 		case TOUGHNESS:
 			return Colors.MUD_GOLEM;
 		case SIGHT:
-			return PotionKind.TELEPATHY.getIColor();
+			return Potion.TELEPATHY.getIColor();
 		// case WISDOM:
 		// return RunicKind.LIGHTNING.getColor();
 		}

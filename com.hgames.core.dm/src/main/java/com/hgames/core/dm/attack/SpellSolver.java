@@ -36,7 +36,7 @@ import com.hgames.core.dm.gridelement.IMapCell.Floor;
 import com.hgames.core.dm.gridelement.IMapCell.Floor.FloorAttribute;
 import com.hgames.core.dm.group.IGroup.GroupKind;
 import com.hgames.core.dm.item.IRunic.RunicKind;
-import com.hgames.core.dm.item.potion.Potion.PotionKind;
+import com.hgames.core.dm.item.potion.Potion;
 import com.hgames.core.dm.item.spell.Spell;
 import com.hgames.core.dm.item.spell.Spell.BeamSpellKind;
 import com.hgames.core.dm.item.spell.Spell.SpellKind;
@@ -370,7 +370,7 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 	}
 
 	protected boolean solveHealth() {
-		final IColor icolor = PotionKind.HEALTH.getIColor();
+		final IColor icolor = Potion.HEALTH.getIColor();
 		final IAnimate spellTarget = genericSolveDefensiveSpell(icolor, null,
 				attacker.getMonsterKind().getGroupKind(), false);
 		if (spellTarget == null)

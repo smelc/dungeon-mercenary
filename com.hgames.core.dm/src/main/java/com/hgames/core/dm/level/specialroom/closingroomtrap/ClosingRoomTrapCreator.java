@@ -11,8 +11,7 @@ import com.hgames.core.dm.gridelement.IMapCell.Floor.FloorAttribute;
 import com.hgames.core.dm.item.Item;
 import com.hgames.core.dm.item.bomb.Bomb;
 import com.hgames.core.dm.item.bomb.Bomb.BombKind;
-import com.hgames.core.dm.item.potion.Potion.PotionKind;
-import com.hgames.core.dm.item.potion.PotionImpl;
+import com.hgames.core.dm.item.potion.Potion;
 import com.hgames.core.dm.item.spell.Spell;
 import com.hgames.core.dm.item.spell.Spell.SpellKind;
 import com.hgames.core.dm.item.spell.SpellImpl;
@@ -147,7 +146,7 @@ public class ClosingRoomTrapCreator extends AbstractSpecialRoomCreator {
 			final LightLevelPlacement placement = input.getPlacement();
 			for (Coord c : stable.getRandomStartIterable(candidate.getAll())) {
 				if (!adjacentToDoor(level, c) && placement.placeChasm(c, false))
-					return Lists.newSingletonArrayList(new PotionImpl(PotionKind.HEALTH));
+					return Lists.newSingletonArrayList(Potion.HEALTH);
 			}
 			return null;
 		} else {

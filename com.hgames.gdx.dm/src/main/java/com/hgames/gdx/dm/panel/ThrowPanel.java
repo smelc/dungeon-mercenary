@@ -5,21 +5,19 @@ import java.util.List;
 
 import com.badlogic.gdx.graphics.Color;
 import com.hgames.core.dm.Global;
+import com.hgames.core.dm.IKeysInterpretation.Action;
 import com.hgames.core.dm.Tags;
 import com.hgames.core.dm.color.HColorCenter;
-import com.hgames.core.dm.IKeysInterpretation.Action;
 import com.hgames.core.dm.gridelement.IAnimate;
 import com.hgames.core.dm.item.Inventory;
 import com.hgames.core.dm.item.ItemPresenter;
 import com.hgames.core.dm.item.ThrowableOrSpellItem;
 import com.hgames.core.dm.item.bomb.Bomb;
-import com.hgames.core.dm.item.bomb.Bombs;
 import com.hgames.core.dm.item.bomb.Bomb.BombActionKind;
 import com.hgames.core.dm.item.bomb.Bomb.BombKind;
+import com.hgames.core.dm.item.bomb.Bombs;
 import com.hgames.core.dm.item.potion.Potion;
-import com.hgames.core.dm.item.potion.Potions;
 import com.hgames.core.dm.item.potion.Potion.PotionActionKind;
-import com.hgames.core.dm.item.potion.Potion.PotionKind;
 import com.hgames.core.dm.messages.IMessages;
 import com.hgames.core.dm.ui.ToggableMenu;
 import com.hgames.gdx.dm.GDXGame;
@@ -105,12 +103,11 @@ public final class ThrowPanel extends StuffPanel {
 		 * being safe
 		 */
 		final boolean dead = player.isDead();
-		for (PotionKind k : PotionKind.values()) {
+		for (Potion k : Potion.values()) {
 			if (inventory.hasAtLeastOne(k)) {
-				final Potion stub = Potions.getReadOnly(k);
-				this.items.add(stub);
+				this.items.add(k);
 				/* 1: Because a potion is thrown one at a time */
-				final IColoredString<Color> text = ip.present(stub, 1);
+				final IColoredString<Color> text = ip.present(k, 1);
 				if (dead) {
 					text.setColor(hcc.getDisabledButtonColor());
 					addDoNotBind(buttonsText.size());
@@ -165,7 +162,7 @@ public final class ThrowPanel extends StuffPanel {
 			goIntoCastingMode(((Bomb) item).getBombKind());
 			break;
 		case POTION:
-			goIntoCastingMode(((Potion) item).getPotionKind());
+			goIntoCastingMode((Potion) item);
 			break;
 		case SPELL:
 			Global.errLog(Tags.MENUS, "Spells aren't supposed to appear in " + getClass().getSimpleName());
@@ -181,9 +178,9 @@ public final class ThrowPanel extends StuffPanel {
 				new GdxBombSolver<Color>(game, player, Bombs.getReadOnly(k), BombActionKind.THROW, false));
 	}
 
-	private void goIntoCastingMode(PotionKind k) {
-		game.togglePathChoosingMode(new GdxPotionSolver<Color>(game, player, Potions.getReadOnly(k),
-				PotionActionKind.THROW, false));
+	private void goIntoCastingMode(Potion k) {
+		game.togglePathChoosingMode(
+				new GdxPotionSolver<Color>(game, player, k, PotionActionKind.THROW, false));
 	}
 
 }

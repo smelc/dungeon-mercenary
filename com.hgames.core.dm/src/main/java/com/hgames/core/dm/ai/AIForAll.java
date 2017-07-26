@@ -28,10 +28,9 @@ import com.hgames.core.dm.gridelement.IMapCell.MapCellKind;
 import com.hgames.core.dm.gridelement.UnsafeMapCell;
 import com.hgames.core.dm.gridelement.floor.FloorTerrain;
 import com.hgames.core.dm.item.Inventory;
+import com.hgames.core.dm.item.potion.Potion;
 import com.hgames.core.dm.item.potion.Potion.PotionActionKind;
-import com.hgames.core.dm.item.potion.Potion.PotionKind;
 import com.hgames.core.dm.item.potion.PotionSolver;
-import com.hgames.core.dm.item.potion.Potions;
 import com.hgames.core.dm.item.spell.Spell;
 import com.hgames.core.dm.item.spell.Spell.SpellKind;
 import com.hgames.core.dm.level.Level;
@@ -585,7 +584,7 @@ public abstract class AIForAll<T> extends SkeletalAI<IAnimate> {
 		}
 	}
 
-	private static final PriorityCell<PotionKind> DRINK_CHOICE = PriorityCell.createEmpty();
+	private static final PriorityCell<Potion> DRINK_CHOICE = PriorityCell.createEmpty();
 
 	/** Whether a potion was drunk */
 	boolean tryDrinkPotion() {
@@ -593,20 +592,20 @@ public abstract class AIForAll<T> extends SkeletalAI<IAnimate> {
 		if (inventory == null)
 			return false;
 		DRINK_CHOICE.clear();
-		for (PotionKind k : PotionKind.values()) {
+		for (Potion k : Potion.values()) {
 			if (0 < inventory.count(k) && applicableToDrink(k))
 				DRINK_CHOICE.union(k, drinkPriority(k));
 		}
-		final PotionKind chosen = DRINK_CHOICE.get();
+		final Potion chosen = DRINK_CHOICE.get();
 		if (chosen == null)
 			return false;
-		final PotionSolver<T> solver = new PotionSolver<>(game, animate, Potions.getReadOnly(chosen),
-				PotionActionKind.DRINK, false, false);
+		final PotionSolver<T> solver = new PotionSolver<>(game, animate, chosen, PotionActionKind.DRINK,
+				false, false);
 		solver.solve();
 		return true;
 	}
 
-	private boolean applicableToDrink(PotionKind pk) {
+	private boolean applicableToDrink(Potion pk) {
 		switch (pk) {
 		case HEALTH:
 		case LIFE:
@@ -889,7 +888,7 @@ public abstract class AIForAll<T> extends SkeletalAI<IAnimate> {
 			THREE_DIRS[i] = null;
 	}
 
-	private static int drinkPriority(PotionKind pk) {
+	private static int drinkPriority(Potion pk) {
 		switch (pk) {
 		case FURY:
 			return 3;
@@ -913,7 +912,7 @@ public abstract class AIForAll<T> extends SkeletalAI<IAnimate> {
 	@GwtIncompatible
 	public static boolean staticCheck() {
 		final Set<Integer> seen = new HashSet<Integer>();
-		for (PotionKind pk : PotionKind.values()) {
+		for (Potion pk : Potion.values()) {
 			final int priority = drinkPriority(pk);
 			if (!seen.add(priority))
 				return false;

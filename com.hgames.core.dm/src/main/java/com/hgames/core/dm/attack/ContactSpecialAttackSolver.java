@@ -16,7 +16,7 @@ import com.hgames.core.dm.gridelement.Attributes;
 import com.hgames.core.dm.gridelement.IAnimate;
 import com.hgames.core.dm.gridelement.IMapCell;
 import com.hgames.core.dm.item.IRunic.RunicKind;
-import com.hgames.core.dm.item.potion.Potion.PotionKind;
+import com.hgames.core.dm.item.potion.Potion;
 import com.hgames.core.dm.item.weapon.Weapon;
 import com.hgames.core.dm.level.Level;
 import com.hgames.core.dm.messages.IDescriptions;
@@ -136,7 +136,7 @@ class ContactSpecialAttackSolver<T> {
 			cac.dealDamage(cac.global.detailRNG, w, rightHand, false);
 			if (cac.isAnyVisible()) {
 				cac.addInfo(cac.global.messages.youRushOnTheFooAndDealADevastatingBlow(cac.attacked));
-				cac.addAnimation(new IAnimation.Tint(cac.attacker, PotionKind.TELEPATHY.getIColor(), false));
+				cac.addAnimation(new IAnimation.Tint(cac.attacker, Potion.TELEPATHY.getIColor(), false));
 			}
 			return true;
 		}

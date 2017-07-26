@@ -11,9 +11,8 @@ import com.hgames.core.dm.game.Game;
 import com.hgames.core.dm.gridelement.IAnimate;
 import com.hgames.core.dm.gridelement.IMapCell;
 import com.hgames.core.dm.item.potion.Potion;
-import com.hgames.core.dm.item.potion.PotionSolver;
 import com.hgames.core.dm.item.potion.Potion.PotionActionKind;
-import com.hgames.core.dm.item.potion.Potion.PotionKind;
+import com.hgames.core.dm.item.potion.PotionSolver;
 import com.hgames.core.dm.level.Level;
 import com.hgames.lib.color.IColor;
 import com.hgames.lib.color.ImmutableIColor;
@@ -79,8 +78,7 @@ public final class PotionSpillEvent<T> extends IEvent.Skeleton<T> {
 	public void run() {
 		final Global global = game.getGlobal();
 		final RNG detail = global.detailRNG;
-		final PotionKind pk = potion.getPotionKind();
-		final IColor[] tinters = getTinters(pk);
+		final IColor[] tinters = getTinters(potion);
 		final IAnimation animation = IAnimation.Sequence.createTenSparks(level, where, detail, true, tinters);
 		game.getAnimationsPerformer().enqueueAnimation(animation);
 
@@ -91,7 +89,7 @@ public final class PotionSpillEvent<T> extends IEvent.Skeleton<T> {
 			someEffect |= affect(where.x + dir.deltaX, where.y + dir.deltaY, false);
 
 		if (!someEffect)
-			game.getMessageService().write(global.messages.thePotionsFlaskUselessBreaksOnTheFloor(pk));
+			game.getMessageService().write(global.messages.thePotionsFlaskUselessBreaksOnTheFloor(potion));
 
 		game.putAllOnScreen();
 	}
@@ -151,11 +149,11 @@ public final class PotionSpillEvent<T> extends IEvent.Skeleton<T> {
 		}
 	}
 
-	private static transient EnumMap<PotionKind, IColor[]> pk2Tinters;
+	private static transient EnumMap<Potion, IColor[]> pk2Tinters;
 
-	private IColor[] getTinters(PotionKind pk) {
+	private IColor[] getTinters(Potion pk) {
 		if (pk2Tinters == null)
-			pk2Tinters = new EnumMap<PotionKind, IColor[]>(PotionKind.class);
+			pk2Tinters = new EnumMap<Potion, IColor[]>(Potion.class);
 		IColor[] result = pk2Tinters.get(pk);
 		if (result == null) {
 			result = new IColor[5];

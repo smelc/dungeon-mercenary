@@ -12,7 +12,6 @@ import com.hgames.core.dm.color.IFGColorProvider;
 import com.hgames.core.dm.item.IRunic.RunicKind;
 import com.hgames.core.dm.item.armor.Armor;
 import com.hgames.core.dm.item.bomb.Bomb;
-import com.hgames.core.dm.item.potion.Potion;
 import com.hgames.core.dm.item.shield.Shield;
 import com.hgames.core.dm.item.weapon.Weapon;
 import com.hgames.lib.collection.multiset.EnumMultiset;
@@ -111,6 +110,7 @@ public interface Item extends IFGColorProvider, ItemOrTrap, InRightPartElement, 
 	/**
 	 * @author smelC
 	 */
+	// Must be consistent with Potion
 	public static abstract class Skeleton implements Item {
 
 		private static final long serialVersionUID = 236909863554283759L;
@@ -392,6 +392,7 @@ public interface Item extends IFGColorProvider, ItemOrTrap, InRightPartElement, 
 			switch (ik) {
 			case ARMOR:
 			case RING:
+			case POTION:
 			case SHIELD:
 			case SPELL:
 			case WEAPON:
@@ -400,11 +401,6 @@ public interface Item extends IFGColorProvider, ItemOrTrap, InRightPartElement, 
 				final Bomb here = (Bomb) i1;
 				final Bomb other_ = (Bomb) i2;
 				return here.getBombKind() == other_.getBombKind();
-			}
-			case POTION: {
-				final Potion here = (Potion) i1;
-				final Potion other_ = (Potion) i2;
-				return here.getPotionKind() == other_.getPotionKind();
 			}
 			case RUNIC: {
 				final IRunic here = (IRunic) i1;
