@@ -40,8 +40,7 @@ public final class Attributes implements Serializable {
 	/** A flag that is initially {@code false} for ninjas. */
 	public boolean discovered;
 
-	// FIXME CH REduce my visibility
-	public/* @Nullable */EnumMap<EffectKind, IEffect> effects;
+	private /* @Nullable */EnumMap<EffectKind, IEffect> effects;
 
 	private static final long serialVersionUID = 8695496608895037935L;
 
@@ -60,7 +59,7 @@ public final class Attributes implements Serializable {
 	 * 
 	 * @return If something changed
 	 */
-	boolean tickTurn(RNG detail, /*@Nullable*/ MutableInt manyColorsContribution) {
+	boolean tickTurn(RNG detail, /* @Nullable */ MutableInt manyColorsContribution) {
 		boolean change = false;
 		if (spellBook != null) {
 			final int manyColorsLevel = getLevel(EffectKind.MANY_COLORS);

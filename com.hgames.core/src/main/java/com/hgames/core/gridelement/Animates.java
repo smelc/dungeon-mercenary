@@ -59,10 +59,7 @@ public class Animates {
 
 	public static int getFuryLevel(IAnimate ae) {
 		final Attributes attrs = ae.getAttributes();
-		if (attrs == null || attrs.effects == null)
-			return 0;
-		else
-			return attrs.getFuryLevel();
+		return attrs == null ? 0 : attrs.getFuryLevel();
 	}
 
 	public static boolean isHidden(IAnimate ae) {
@@ -80,10 +77,7 @@ public class Animates {
 
 	public static boolean isParalyzed(IAnimate ae) {
 		final Attributes attrs = ae.getAttributes();
-		if (attrs == null || attrs.effects == null)
-			return false;
-		else
-			return attrs.isParalyzed();
+		return attrs != null && attrs.isParalyzed();
 	}
 
 	public static boolean allLiving(Collection<? extends IAnimate> aes) {
