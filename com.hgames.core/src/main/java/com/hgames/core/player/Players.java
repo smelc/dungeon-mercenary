@@ -5,6 +5,7 @@ import java.util.List;
 
 import com.hgames.core.Global;
 import com.hgames.core.IRace;
+import com.hgames.core.gridelement.Animate;
 import com.hgames.core.gridelement.IAnimate;
 import com.hgames.core.item.IRunic;
 import com.hgames.core.item.Item;
@@ -48,7 +49,7 @@ public class Players {
 	 */
 	public static IAnimate createPlayer(RNG stable, IRace race, String name, int x, int y, Team team,
 			int depth, Class clazz) {
-		final IAnimate result = new IAnimate.Impl(race, name, MKind.PLAYER, INITIAL_PLAYER_HEALTH, team,
+		final IAnimate result = new Animate(race, name, MKind.PLAYER, INITIAL_PLAYER_HEALTH, team,
 				new AI(AIState.WANDERING), null);
 		result.setXY(x, y);
 		/*

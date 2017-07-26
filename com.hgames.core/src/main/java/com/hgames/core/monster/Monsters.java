@@ -3,6 +3,7 @@ package com.hgames.core.monster;
 import com.hgames.core.IRace;
 import com.hgames.core.Utils;
 import com.hgames.core.attack.SpellBook;
+import com.hgames.core.gridelement.Animate;
 import com.hgames.core.gridelement.Attributes;
 import com.hgames.core.gridelement.IAnimate;
 import com.hgames.core.item.inventory.Inventories;
@@ -364,7 +365,7 @@ public class Monsters {
 
 		private IAnimate build(IRace race, Team team, MKind mkind, int health, AI mas,
 				/* @Nullable */ Attributes attrs, Inventory inventory) {
-			final IAnimate ae = new IAnimate.Impl(race, null, mkind, health, team, mas, attrs);
+			final IAnimate ae = new Animate(race, null, mkind, health, team, mas, attrs);
 			assert inventory != null;
 			ae.setInventory(inventory);
 			return ae;

@@ -1,6 +1,7 @@
 package com.hgames.gdx.desktop.tests;
 
 import com.hgames.core.IRace;
+import com.hgames.core.gridelement.Animate;
 import com.hgames.core.gridelement.IAnimate;
 import com.hgames.core.item.spell.Spell.BeamSpellKind;
 import com.hgames.core.messages.english.EnglishMessages;
@@ -24,8 +25,8 @@ public class EnglishMessagesTests {
 		final IRace race = IRace.DWARF;
 		final Team pteam = Team.PLAYER;
 		final AI ai = new AI(AIState.WANDERING);
-		final IAnimate p1 = new IAnimate.Impl(race, "célestin", MKind.PLAYER, 5, pteam, ai, null);
-		final IAnimate p2 = new IAnimate.Impl(race, "whoknows", MKind.PLAYER, 5, pteam, ai, null);
+		final IAnimate p1 = new Animate(race, "célestin", MKind.PLAYER, 5, pteam, ai, null);
+		final IAnimate p2 = new Animate(race, "whoknows", MKind.PLAYER, 5, pteam, ai, null);
 		final EnglishMessages msgs = new EnglishMessages();
 		System.out.println(msgs.wavesHisHandAndAProtectiveHazeCoalesesAround(sk, rd));
 		System.out.println(msgs.wavesHisHandAndAProtectiveHazeCoalesesAround(sk, p1));
