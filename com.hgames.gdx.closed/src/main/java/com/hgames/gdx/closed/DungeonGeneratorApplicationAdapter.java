@@ -1,10 +1,13 @@
 package com.hgames.gdx.closed;
 
 import java.util.EnumMap;
+import java.util.Random;
 import java.util.concurrent.TimeUnit;
 
 import com.badlogic.gdx.ApplicationAdapter;
 import com.badlogic.gdx.Gdx;
+import com.badlogic.gdx.Input.Keys;
+import com.badlogic.gdx.InputProcessor;
 import com.badlogic.gdx.Screen;
 import com.badlogic.gdx.assets.AssetManager;
 import com.badlogic.gdx.graphics.Color;
@@ -60,6 +63,9 @@ public final class DungeonGeneratorApplicationAdapter extends ApplicationAdapter
 
 	protected Screen screen;
 
+	// For testing purposes
+	private static final int FIRST_SEED = 32;
+
 	public DungeonGeneratorApplicationAdapter(PlatformDependent ipd) {
 		this.ipd = ipd;
 		this.assetManager = new HAssetManager();
@@ -70,8 +76,15 @@ public final class DungeonGeneratorApplicationAdapter extends ApplicationAdapter
 
 	@Override
 	public void create() {
+		{
+			/* Cannot do that during the constructor. Gdx.input isn't ready. */
+			if (Gdx.input.getInputProcessor() == null)
+				/* Initial creation */
+				Gdx.input.setInputProcessor(getInputProcessor());
+		}
+
 		logger.log(Tags.LIFE_CYCLE, "Receiving a CREATE event", false);
-		create0();
+		create0(FIRST_SEED);
 	}
 
 	@Override
@@ -90,7 +103,7 @@ public final class DungeonGeneratorApplicationAdapter extends ApplicationAdapter
 	@Override
 	public void resize(int width, int height) {
 		logger.log(Tags.LIFE_CYCLE, "Receiving a RESIZE event: " + width + "x" + height, false);
-		create0();
+		create0(FIRST_SEED);
 	}
 
 	@Override
@@ -99,10 +112,10 @@ public final class DungeonGeneratorApplicationAdapter extends ApplicationAdapter
 		render0();
 	}
 
-	private void create0() {
+	private void create0(int seed) {
 		Gdx.graphics.setContinuousRendering(false);
 		Gdx.graphics.requestRendering();
-		screen = new DungeonScreen(logger, assetManager, 32);
+		screen = new DungeonScreen(logger, assetManager, seed);
 		render0();
 	}
 
@@ -111,15 +124,72 @@ public final class DungeonGeneratorApplicationAdapter extends ApplicationAdapter
 			screen.render(Gdx.graphics.getDeltaTime());
 	}
 
+	private InputProcessor getInputProcessor() {
+		return new InputProcessor() {
+
+			@Override
+			public boolean keyDown(int keycode) {
+				return true;
+			}
+
+			@Override
+			public boolean keyUp(int keycode) {
+				if (Keys.F5 == keycode) {
+					DungeonGeneratorApplicationAdapter.this.create0(new Random().nextInt());
+					return true;
+				}
+				return false;
+			}
+
+			@Override
+			public boolean keyTyped(char character) {
+				return false;
+			}
+
+			@Override
+			public boolean touchDown(int screenX, int screenY, int pointer, int button) {
+				return false;
+			}
+
+			@Override
+			public boolean touchUp(int screenX, int screenY, int pointer, int button) {
+				return false;
+			}
+
+			@Override
+			public boolean touchDragged(int screenX, int screenY, int pointer) {
+				return false;
+			}
+
+			@Override
+			public boolean mouseMoved(int screenX, int screenY) {
+				return false;
+			}
+
+			@Override
+			public boolean scrolled(int amount) {
+				return false;
+			}
+		};
+	}
+
 	/**
 	 * @author smelC
 	 */
 	public static class DungeonDrawer {
 
+		/** The x offset when drawing */
+		protected final float xpos;
+		/** The y offset when drawing */
+		protected final float ypos;
+
 		protected final Texture texture;
 		private final EnumMap<oryx_16bit_fantasy_world, TextureRegion> sprite2region;
 
-		protected DungeonDrawer(AssetManager assetManager) {
+		protected DungeonDrawer(AssetManager assetManager, float xpos, float ypos) {
+			this.xpos = xpos;
+			this.ypos = ypos;
+
 			System.out.println("Starting loading the texture");
 			assetManager.load(oryx_16bit_fantasy_world.FILENAME, Texture.class);
 			assetManager.finishLoading();
@@ -150,7 +220,7 @@ public final class DungeonGeneratorApplicationAdapter extends ApplicationAdapter
 					if (sym == null)
 						continue;
 					final TextureRegion region = getTextureRegion(mapDungeonSymbol(sym));
-					batch.draw(region, x * 24, y * 24);
+					batch.draw(region, xpos + (x * 24), ypos + (y * 24));
 				}
 			}
 			final long end = System.nanoTime();
@@ -273,7 +343,7 @@ public final class DungeonGeneratorApplicationAdapter extends ApplicationAdapter
 			logger.log(SquidTags.GENERATION, "Generating a " + width + "x" + height + " dungeon", false);
 			final DungeonGenerators dgens = new DungeonGenerators(new RNG(seed), width, height);
 			final DungeonGenerator dgen = dgens.rogueLikeGenerator();
-			drawer = new DungeonDrawer(manager);
+			drawer = new DungeonDrawer(manager, (fwidth - (width * 24)) / 2, (fheight - (height * 24)) / 2);
 
 			this.dprogression = new DungeonProgression();
 			dgen.setDrawer(dprogression);
