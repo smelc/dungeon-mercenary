@@ -7,6 +7,7 @@ import com.hgames.core.ai.AIForAll;
 import com.hgames.gdx.closed.AndroidOrDesktopPlatformDependent;
 import com.hgames.gdx.closed.GdxApplicationAdapter;
 import com.hgames.gdx.closed.PlatformDependent;
+import com.hgames.rhogue.tests.grid.GridIteratorsTest;
 
 /**
  * @author smelC & GDX template
@@ -49,6 +50,7 @@ public class DesktopLauncher {
 
 	private static boolean staticChecks() {
 		assert AIForAll.staticCheck();
+		GridIteratorsTest.main(null);
 		return true;
 	}
 

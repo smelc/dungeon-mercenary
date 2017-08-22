@@ -129,6 +129,7 @@ public class Utils {
 		return new IllegalStateException("TODO Implement me");
 	}
 
+	// FIXME Replace me with Exceptions.newUnmatchedISE
 	public static IllegalStateException newUnmatchedISE(Enum<?> e) {
 		return new IllegalStateException("Unmatched value: " + e);
 	}
