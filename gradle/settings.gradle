@@ -21,9 +21,6 @@ project(':com.hgames.gdx').projectDir = new File('../com.hgames.gdx')
 include 'SquidLib'
 project(':SquidLib').projectDir = new File('../SquidLib')
 
-include 'RegExodus'
-project(':RegExodus').projectDir = new File('../RegExodus')
-
 include 'com.hgames.rhogue'
 project(':com.hgames.rhogue').projectDir = new File('../com.hgames.rhogue')
 
