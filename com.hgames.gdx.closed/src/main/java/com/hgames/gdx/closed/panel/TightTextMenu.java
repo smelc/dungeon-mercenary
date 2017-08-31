@@ -18,9 +18,9 @@ import com.badlogic.gdx.scenes.scene2d.InputListener;
 import com.badlogic.gdx.scenes.scene2d.ui.ScrollPane;
 import com.badlogic.gdx.utils.Align;
 import com.hgames.core.Global;
-import com.hgames.core.Tags;
 import com.hgames.core.panel.SkeletalButtonsMenu;
 import com.hgames.gdx.closed.input.ButtonsListInputListener;
+import com.hgames.rhogue.Tags;
 
 import squidpony.panel.IColoredString;
 import squidpony.panel.IMarkup;

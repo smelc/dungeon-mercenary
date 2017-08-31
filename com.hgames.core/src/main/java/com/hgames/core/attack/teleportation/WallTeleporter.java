@@ -5,7 +5,6 @@ import java.util.Queue;
 import java.util.Set;
 
 import com.hgames.core.Global;
-import com.hgames.core.Tags;
 import com.hgames.core.Utils;
 import com.hgames.core.attack.IAttackSolver;
 import com.hgames.core.game.Game;
@@ -23,6 +22,7 @@ import com.hgames.core.level.Level;
 import com.hgames.core.level.Level.DestroyKind;
 import com.hgames.core.level.LightLevelPlacement;
 import com.hgames.core.messages.IMessages;
+import com.hgames.rhogue.Tags;
 
 import squidpony.squidmath.Coord;
 

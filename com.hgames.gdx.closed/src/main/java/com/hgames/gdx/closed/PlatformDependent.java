@@ -7,7 +7,6 @@ import com.badlogic.gdx.utils.Disposable;
 import com.badlogic.gdx.utils.GdxRuntimeException;
 import com.hgames.core.Global;
 import com.hgames.core.Platform;
-import com.hgames.core.Tags;
 import com.hgames.core.Utils;
 import com.hgames.core.Global.ILogger;
 import com.hgames.core.achievements.AchievementsAndHighScoresCenter;
@@ -23,6 +22,7 @@ import com.hgames.gdx.closed.achievements.KongregateAchievementsAndHighScoresCen
 import com.hgames.gdx.closed.achievements.RuntimeOnlyAchievementsAndHighScoresCenter;
 import com.hgames.gdx.gamejolt.GdxGameJolt;
 import com.hgames.gdx.gamejolt.requests.CloseSessionRequest;
+import com.hgames.rhogue.Tags;
 
 /**
  * @author smelC

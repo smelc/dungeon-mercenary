@@ -12,7 +12,6 @@ import com.hgames.core.ItemOrTrap;
 import com.hgames.core.PathChoosingMode;
 import com.hgames.core.PathChoosingSolver;
 import com.hgames.core.Platform;
-import com.hgames.core.Tags;
 import com.hgames.core.Utils;
 import com.hgames.core.attack.IAttacker;
 import com.hgames.core.color.HColorCenter;
@@ -31,6 +30,7 @@ import com.hgames.core.persistent.IPlatformHandler;
 import com.hgames.lib.color.Colors;
 import com.hgames.lib.color.IColor;
 import com.hgames.lib.sum.Sum;
+import com.hgames.rhogue.Tags;
 import com.hgames.rhogue.game.IMessageService;
 import com.hgames.rhogue.game.IPlayerService;
 

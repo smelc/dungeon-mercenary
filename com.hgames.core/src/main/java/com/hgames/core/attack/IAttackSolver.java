@@ -7,7 +7,6 @@ import java.util.List;
 import java.util.Set;
 
 import com.hgames.core.Global;
-import com.hgames.core.Tags;
 import com.hgames.core.Utils;
 import com.hgames.core.IRace.Intelligence;
 import com.hgames.core.animations.IAnimation;
@@ -33,6 +32,7 @@ import com.hgames.core.monster.AI;
 import com.hgames.core.scheduling.BombOrBarrelEvent;
 import com.hgames.core.team.Team;
 import com.hgames.lib.color.IColor;
+import com.hgames.rhogue.Tags;
 
 import squidpony.panel.IColoredString;
 import squidpony.squidgrid.Direction;

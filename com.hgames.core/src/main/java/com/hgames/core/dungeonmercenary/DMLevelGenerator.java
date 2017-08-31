@@ -6,7 +6,6 @@ import java.util.EnumMap;
 import java.util.List;
 
 import com.hgames.core.Global;
-import com.hgames.core.Tags;
 import com.hgames.core.Utils;
 import com.hgames.core.color.DarkEternalNightColors;
 import com.hgames.core.color.ForestColors;
@@ -44,6 +43,7 @@ import com.hgames.core.persistent.ITextMapInAssetsLoader;
 import com.hgames.core.pool.HPool;
 import com.hgames.lib.Ints;
 import com.hgames.lib.collection.multiset.EnumMultiset;
+import com.hgames.rhogue.Tags;
 
 import squidpony.squidmath.RNG;
 

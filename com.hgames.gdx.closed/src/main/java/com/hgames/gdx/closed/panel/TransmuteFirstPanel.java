@@ -6,7 +6,6 @@ import java.util.List;
 
 import com.badlogic.gdx.graphics.Color;
 import com.hgames.core.Global;
-import com.hgames.core.Tags;
 import com.hgames.core.color.HColorCenter;
 import com.hgames.core.grid.Constants;
 import com.hgames.core.gridelement.IAnimate;
@@ -19,6 +18,7 @@ import com.hgames.core.messages.IMessages;
 import com.hgames.gdx.closed.GDXGame;
 import com.hgames.gdx.closed.MenusManager;
 import com.hgames.lib.collection.multiset.EnumMultiset;
+import com.hgames.rhogue.Tags;
 
 import squidpony.ColoredStringList;
 import squidpony.panel.IColoredString;

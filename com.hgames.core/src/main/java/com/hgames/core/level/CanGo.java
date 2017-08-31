@@ -4,7 +4,6 @@ import java.util.List;
 
 import com.hgames.core.Global;
 import com.hgames.core.ItemOrTrap;
-import com.hgames.core.Tags;
 import com.hgames.core.Utils;
 import com.hgames.core.animations.IAnimation;
 import com.hgames.core.effect.EffectKind;
@@ -27,6 +26,7 @@ import com.hgames.core.move.CannotMoveBarrelMoveResolution;
 import com.hgames.core.move.ContentLessMoveResolution;
 import com.hgames.core.move.IMoveResolution;
 import com.hgames.core.move.MoveOption;
+import com.hgames.rhogue.Tags;
 
 import squidpony.squidgrid.Direction;
 import squidpony.squidmath.Coord;

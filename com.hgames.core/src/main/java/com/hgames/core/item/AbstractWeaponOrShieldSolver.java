@@ -1,13 +1,13 @@
 package com.hgames.core.item;
 
 import com.hgames.core.Global;
-import com.hgames.core.Tags;
 import com.hgames.core.Utils;
 import com.hgames.core.game.Game;
 import com.hgames.core.game.GameExtras.ShortcutSuggestionKind;
 import com.hgames.core.item.Item.WeaponOrShieldActionKind;
 import com.hgames.core.item.shield.Shield;
 import com.hgames.core.item.weapon.Weapon;
+import com.hgames.rhogue.Tags;
 
 /**
  * What happens when an action is done with a {@link Weapon} or {@link Shield}

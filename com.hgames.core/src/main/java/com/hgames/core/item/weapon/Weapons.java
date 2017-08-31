@@ -5,11 +5,11 @@ import java.util.Collections;
 import java.util.List;
 
 import com.hgames.core.Global;
-import com.hgames.core.Tags;
 import com.hgames.core.Utils;
 import com.hgames.core.item.IRunic.RunicKind;
 import com.hgames.core.item.Item.ItemCategory;
 import com.hgames.core.item.weapon.Weapon.WeaponKind;
+import com.hgames.rhogue.Tags;
 
 import squidpony.squidmath.RNG;
 

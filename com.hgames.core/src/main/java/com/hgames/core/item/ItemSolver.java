@@ -1,7 +1,6 @@
 package com.hgames.core.item;
 
 import com.hgames.core.Global;
-import com.hgames.core.Tags;
 import com.hgames.core.Utils;
 import com.hgames.core.game.Game;
 import com.hgames.core.game.Game.PlayerChangeLevelException;
@@ -16,6 +15,7 @@ import com.hgames.core.level.LightLevelPlacement;
 import com.hgames.core.level.LightLevelPlacement.PlacementResult;
 import com.hgames.core.messages.IMessages;
 import com.hgames.lib.Pair;
+import com.hgames.rhogue.Tags;
 import com.hgames.rhogue.game.IMessageService;
 
 import squidpony.squidgrid.Direction;

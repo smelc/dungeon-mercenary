@@ -5,7 +5,6 @@ import java.util.Iterator;
 
 import com.hgames.core.Colors;
 import com.hgames.core.Global;
-import com.hgames.core.Tags;
 import com.hgames.core.Utils;
 import com.hgames.core.achievements.Achievement;
 import com.hgames.core.game.Game;
@@ -24,6 +23,7 @@ import com.hgames.core.messages.IMessages;
 import com.hgames.core.monster.AI;
 import com.hgames.core.scheduling.RaiseEngravedMonsterEvent;
 import com.hgames.core.team.Team;
+import com.hgames.rhogue.Tags;
 import com.hgames.rhogue.generation.map.DungeonSymbol;
 
 import squidpony.squidgrid.Direction;

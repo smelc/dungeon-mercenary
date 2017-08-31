@@ -5,7 +5,6 @@ import java.util.List;
 
 import com.hgames.core.Global;
 import com.hgames.core.IRace;
-import com.hgames.core.Tags;
 import com.hgames.core.Utils;
 import com.hgames.core.achievements.Achievement;
 import com.hgames.core.animations.IAnimation;
@@ -32,6 +31,7 @@ import com.hgames.core.messages.IMessages;
 import com.hgames.core.monster.AI.AIState;
 import com.hgames.lib.color.IColor;
 import com.hgames.lib.color.ImmutableIColor;
+import com.hgames.rhogue.Tags;
 
 import squidpony.squidgrid.Direction;
 import squidpony.squidgrid.mapping.DungeonUtility;

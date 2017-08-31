@@ -8,11 +8,11 @@ import java.util.Iterator;
 import java.util.List;
 
 import com.hgames.core.Global;
-import com.hgames.core.Tags;
 import com.hgames.core.Utils;
 import com.hgames.core.level.MapGenerator.RawMap;
 import com.hgames.core.level.ZOIComputer;
 import com.hgames.core.pool.HPool;
+import com.hgames.rhogue.Tags;
 import com.hgames.rhogue.generation.corridor.Corridors;
 import com.hgames.rhogue.zone.Zones;
 

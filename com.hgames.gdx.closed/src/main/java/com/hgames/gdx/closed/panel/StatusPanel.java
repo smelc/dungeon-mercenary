@@ -21,7 +21,6 @@ import com.hgames.core.Colors;
 import com.hgames.core.Global;
 import com.hgames.core.InRightPartElement;
 import com.hgames.core.SizeManager;
-import com.hgames.core.Tags;
 import com.hgames.core.Utils;
 import com.hgames.core.InRightPartElement.BarrelRPE;
 import com.hgames.core.InRightPartElement.DoorRPE;
@@ -62,6 +61,7 @@ import com.hgames.gdx.closed.input.MapInputListener;
 import com.hgames.lib.Pair;
 import com.hgames.lib.color.IColor;
 import com.hgames.lib.color.ImmutableIColor;
+import com.hgames.rhogue.Tags;
 import com.hgames.rhogue.effect.IEffect;
 
 import squidpony.panel.IColoredString;

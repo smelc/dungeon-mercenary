@@ -19,7 +19,6 @@ import com.hgames.core.Global;
 import com.hgames.core.IGameMenusManager;
 import com.hgames.core.SerifFontUser;
 import com.hgames.core.SizeManager;
-import com.hgames.core.Tags;
 import com.hgames.core.Utils;
 import com.hgames.core.achievements.Achievement;
 import com.hgames.core.achievements.AchievementsRecordingHandler;
@@ -73,6 +72,7 @@ import com.hgames.gdx.closed.panel.itempanel.SpellItemPanel;
 import com.hgames.gdx.closed.panel.itempanel.WeaponItemPanel;
 import com.hgames.gdx.closed.panel.textandchoices.DiveIntoTheDepthsQuestionPanel;
 import com.hgames.gdx.closed.panel.textandchoices.YouCannotDiveIntoTheDepthsPanel;
+import com.hgames.rhogue.Tags;
 
 import squidpony.ColoredStringList;
 import squidpony.panel.IColoredString;

@@ -1,12 +1,12 @@
 package com.hgames.core.scheduling;
 
 import com.hgames.core.Global;
-import com.hgames.core.Tags;
 import com.hgames.core.effect.EffectKind;
 import com.hgames.core.game.Game;
 import com.hgames.core.gridelement.Attributes;
 import com.hgames.core.gridelement.IAnimate;
 import com.hgames.core.scheduling.IEvent.Skeleton;
+import com.hgames.rhogue.Tags;
 
 /**
  * @author smelC

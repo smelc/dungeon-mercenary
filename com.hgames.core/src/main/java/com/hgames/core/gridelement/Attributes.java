@@ -8,7 +8,6 @@ import java.util.Iterator;
 import java.util.List;
 
 import com.hgames.core.Global;
-import com.hgames.core.Tags;
 import com.hgames.core.Utils;
 import com.hgames.core.attack.SpellBook;
 import com.hgames.core.effect.Effect;
@@ -21,6 +20,7 @@ import com.hgames.core.item.spell.Spell.SpellKind;
 import com.hgames.core.monster.MKind;
 import com.hgames.core.mutprimitive.MutableInt;
 import com.hgames.lib.Pair;
+import com.hgames.rhogue.Tags;
 import com.hgames.rhogue.effect.IEffect;
 
 import squidpony.squidmath.RNG;

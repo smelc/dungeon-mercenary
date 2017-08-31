@@ -7,7 +7,6 @@ import java.util.List;
 
 import com.hgames.core.Colors;
 import com.hgames.core.Global;
-import com.hgames.core.Tags;
 import com.hgames.core.Utils;
 import com.hgames.core.effect.EffectKind;
 import com.hgames.core.game.IGame.ColorFilterKind;
@@ -33,6 +32,7 @@ import com.hgames.core.monster.DragonColor;
 import com.hgames.lib.Pair;
 import com.hgames.lib.color.IColor;
 import com.hgames.lib.color.ImmutableIColor;
+import com.hgames.rhogue.Tags;
 
 import squidpony.IColorCenter;
 import squidpony.IFilter;

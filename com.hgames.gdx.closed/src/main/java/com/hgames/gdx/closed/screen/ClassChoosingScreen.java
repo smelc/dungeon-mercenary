@@ -23,7 +23,6 @@ import com.badlogic.gdx.scenes.scene2d.ui.Widget;
 import com.badlogic.gdx.scenes.scene2d.ui.WidgetGroup;
 import com.badlogic.gdx.utils.Align;
 import com.hgames.core.Global;
-import com.hgames.core.Tags;
 import com.hgames.core.achievements.Achievement.AchievementDifficulty;
 import com.hgames.core.color.HColorCenter;
 import com.hgames.core.item.Item;
@@ -36,6 +35,7 @@ import com.hgames.gdx.actor.ActorBorderer;
 import com.hgames.gdx.actor.ActorLiner;
 import com.hgames.gdx.actor.FixedWidthTextActor;
 import com.hgames.gdx.color.Colors;
+import com.hgames.rhogue.Tags;
 
 import squidpony.ColoredStringList;
 import squidpony.panel.IMarkup;

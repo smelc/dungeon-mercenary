@@ -1,7 +1,6 @@
 package com.hgames.core.item.spell;
 
 import com.hgames.core.Global;
-import com.hgames.core.Tags;
 import com.hgames.core.Utils;
 import com.hgames.core.grid.Constants;
 import com.hgames.core.gridelement.IAnimate;
@@ -10,6 +9,7 @@ import com.hgames.core.item.IRunic.RunicKind;
 import com.hgames.core.mutprimitive.MutableInt;
 import com.hgames.lib.color.IColor;
 import com.hgames.lib.color.ImmutableIColor;
+import com.hgames.rhogue.Tags;
 
 /**
  * @author smelC

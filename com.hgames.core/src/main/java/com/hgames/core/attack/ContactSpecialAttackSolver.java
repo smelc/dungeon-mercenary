@@ -7,7 +7,6 @@ import java.util.List;
 
 import com.hgames.core.Colors;
 import com.hgames.core.Global;
-import com.hgames.core.Tags;
 import com.hgames.core.Utils;
 import com.hgames.core.animations.IAnimation;
 import com.hgames.core.attack.ContactAttackSolver.Trigger;
@@ -24,6 +23,7 @@ import com.hgames.core.messages.IMessages;
 import com.hgames.core.monster.MKind;
 import com.hgames.core.move.MoveOption;
 import com.hgames.lib.color.IColor;
+import com.hgames.rhogue.Tags;
 
 import squidpony.squidgrid.Direction;
 import squidpony.squidmath.Coord;

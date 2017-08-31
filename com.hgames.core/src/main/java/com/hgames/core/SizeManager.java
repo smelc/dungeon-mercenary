@@ -1,6 +1,7 @@
 package com.hgames.core;
 
 import com.hgames.core.game.IGame;
+import com.hgames.rhogue.Tags;
 
 import squidpony.squidmath.Coord;
 

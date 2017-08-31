@@ -4,7 +4,6 @@ import java.util.EnumSet;
 
 import com.hgames.core.Future;
 import com.hgames.core.Global;
-import com.hgames.core.Tags;
 import com.hgames.core.Utils;
 import com.hgames.core.achievements.Achievement;
 import com.hgames.core.achievements.AchievementsAndHighScoresCenter;
@@ -12,6 +11,7 @@ import com.hgames.core.achievements.AchievementsRecordingHandler;
 import com.hgames.core.achievements.IKongregateAPI;
 import com.hgames.core.highscores.HighScore;
 import com.hgames.core.highscores.HighScores;
+import com.hgames.rhogue.Tags;
 
 /**
  * @author smelC

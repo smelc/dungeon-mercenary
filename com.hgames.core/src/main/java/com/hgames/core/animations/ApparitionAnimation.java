@@ -5,13 +5,13 @@ import java.util.List;
 
 import com.hgames.core.Global;
 import com.hgames.core.MustRunnable;
-import com.hgames.core.Tags;
 import com.hgames.core.game.Game;
 import com.hgames.core.gridelement.IAnimate;
 import com.hgames.core.level.Level;
 import com.hgames.core.scheduling.MonsterTurnEvent;
 import com.hgames.core.scheduling.Scheduler;
 import com.hgames.lib.color.IColor;
+import com.hgames.rhogue.Tags;
 
 import squidpony.squidgrid.Direction;
 

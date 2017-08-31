@@ -4,7 +4,6 @@ import java.util.Collection;
 import java.util.LinkedList;
 
 import com.hgames.core.Global;
-import com.hgames.core.Tags;
 import com.hgames.core.Utils;
 import com.hgames.core.color.HColorCenter;
 import com.hgames.core.game.Game;
@@ -19,6 +18,7 @@ import com.hgames.core.gridelement.floor.FloorTerrain;
 import com.hgames.core.gridelement.wall.VanillaWall;
 import com.hgames.core.level.Level;
 import com.hgames.core.level.Level.DestroyKind;
+import com.hgames.rhogue.Tags;
 import com.hgames.rhogue.grid.SkeletalGrid;
 
 import squidpony.squidgrid.Direction;

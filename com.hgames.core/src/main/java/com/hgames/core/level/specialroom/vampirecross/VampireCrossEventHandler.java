@@ -6,7 +6,6 @@ import java.util.List;
 import java.util.Set;
 
 import com.hgames.core.Global;
-import com.hgames.core.Tags;
 import com.hgames.core.Utils;
 import com.hgames.core.animations.ApparitionAnimation;
 import com.hgames.core.animations.IAnimation;
@@ -24,6 +23,7 @@ import com.hgames.core.monster.MKind;
 import com.hgames.core.monster.Monsters.MonstersFactory;
 import com.hgames.lib.color.Colors;
 import com.hgames.lib.color.IColor;
+import com.hgames.rhogue.Tags;
 
 import squidpony.squidmath.Coord;
 

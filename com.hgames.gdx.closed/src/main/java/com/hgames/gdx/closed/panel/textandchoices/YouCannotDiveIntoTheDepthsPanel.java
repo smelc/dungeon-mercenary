@@ -3,8 +3,8 @@ package com.hgames.gdx.closed.panel.textandchoices;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.hgames.core.Global;
-import com.hgames.core.Tags;
 import com.hgames.gdx.closed.GDXGame;
+import com.hgames.rhogue.Tags;
 
 import squidpony.ColoredStringList;
 

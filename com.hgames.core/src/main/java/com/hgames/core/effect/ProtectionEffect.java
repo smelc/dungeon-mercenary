@@ -1,7 +1,7 @@
 package com.hgames.core.effect;
 
 import com.hgames.core.Global;
-import com.hgames.core.Tags;
+import com.hgames.rhogue.Tags;
 import com.hgames.rhogue.effect.IEffect;
 
 import squidpony.squidmath.RNG;

@@ -6,7 +6,6 @@ import java.util.List;
 import java.util.Map;
 
 import com.hgames.core.Global;
-import com.hgames.core.Tags;
 import com.hgames.core.Utils;
 import com.hgames.core.gridelement.wall.ForgeKind;
 import com.hgames.core.gridelement.wall.ItemOnWall;
@@ -19,6 +18,7 @@ import com.hgames.core.level.MapGenerator.RawMap;
 import com.hgames.core.monster.MKind;
 import com.hgames.core.mutprimitive.MutableInt;
 import com.hgames.core.pool.HPool;
+import com.hgames.rhogue.Tags;
 import com.hgames.rhogue.generation.map.DungeonSymbol;
 
 import squidpony.squidgrid.Direction;

@@ -6,7 +6,6 @@ import java.util.List;
 import com.hgames.core.Colors;
 import com.hgames.core.Global;
 import com.hgames.core.Platform;
-import com.hgames.core.Tags;
 import com.hgames.core.Utils;
 import com.hgames.core.attack.IAttacker;
 import com.hgames.core.attack.IAttacker.AttackerKind;
@@ -29,6 +28,7 @@ import com.hgames.core.panel.IPermanentInventoryPanel;
 import com.hgames.core.persistent.HProperties;
 import com.hgames.core.persistent.HPropertiesKeys;
 import com.hgames.core.persistent.IPlatformHandler;
+import com.hgames.rhogue.Tags;
 import com.hgames.rhogue.game.IMessageService;
 
 import squidpony.ColoredStringList;

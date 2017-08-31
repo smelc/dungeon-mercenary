@@ -36,7 +36,6 @@ import com.hgames.core.PathChoosingMode;
 import com.hgames.core.PathChoosingSolver;
 import com.hgames.core.SerifFontUser;
 import com.hgames.core.SizeManager;
-import com.hgames.core.Tags;
 import com.hgames.core.TryMoveResult;
 import com.hgames.core.Utils;
 import com.hgames.core.achievements.AchievementsAndHighScoresCenter;
@@ -76,6 +75,7 @@ import com.hgames.gdx.closed.panel.StatusPanel;
 import com.hgames.gdx.closed.screen.GameScreen;
 import com.hgames.lib.color.IColor;
 import com.hgames.lib.color.ImmutableIColor;
+import com.hgames.rhogue.Tags;
 import com.hgames.rhogue.game.ILevelService;
 import com.hgames.rhogue.game.IPlayerService;
 

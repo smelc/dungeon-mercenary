@@ -23,7 +23,6 @@ import com.badlogic.gdx.scenes.scene2d.ui.TextButton;
 import com.badlogic.gdx.scenes.scene2d.ui.TextButton.TextButtonStyle;
 import com.badlogic.gdx.utils.Align;
 import com.hgames.core.Global;
-import com.hgames.core.Tags;
 import com.hgames.core.Utils;
 import com.hgames.core.panel.SkeletalButtonsMenu;
 import com.hgames.gdx.closed.actor.HInMenuButton;
@@ -33,6 +32,7 @@ import com.hgames.gdx.closed.input.ScrollPaneInputListener;
 import com.hgames.gdx.closed.panel.HPanel;
 import com.hgames.gdx.closed.panel.HTextPanel;
 import com.hgames.gdx.closed.panel.IPanelWithBorder;
+import com.hgames.rhogue.Tags;
 
 import squidpony.panel.IColoredString;
 import squidpony.panel.IMarkup;

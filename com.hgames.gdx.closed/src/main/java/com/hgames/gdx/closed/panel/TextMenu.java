@@ -21,9 +21,9 @@ import com.badlogic.gdx.utils.Array;
 import com.badlogic.gdx.utils.SnapshotArray;
 import com.hgames.core.Global;
 import com.hgames.core.SquidLibCandidate;
-import com.hgames.core.Tags;
 import com.hgames.core.panel.SkeletalButtonsMenu;
 import com.hgames.gdx.closed.actor.HInMenuButton;
+import com.hgames.rhogue.Tags;
 
 import squidpony.panel.IColoredString;
 import squidpony.panel.IMarkup;

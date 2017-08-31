@@ -5,6 +5,7 @@ import com.hgames.core.messages.Language;
 import com.hgames.core.messages.english.EnglishMessages;
 import com.hgames.core.messages.german.GermanMessages;
 import com.hgames.core.pool.HPool;
+import com.hgames.rhogue.Tags;
 
 import squidpony.squidmath.RNG;
 

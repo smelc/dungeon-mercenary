@@ -4,7 +4,6 @@ import java.util.Set;
 
 import com.hgames.core.Global;
 import com.hgames.core.PathChoosingSolver;
-import com.hgames.core.Tags;
 import com.hgames.core.Utils;
 import com.hgames.core.achievements.Achievement;
 import com.hgames.core.animations.IAnimation;
@@ -24,6 +23,7 @@ import com.hgames.core.level.Level;
 import com.hgames.core.messages.IMessages;
 import com.hgames.core.scheduling.PotionSpillEvent;
 import com.hgames.lib.color.Colors;
+import com.hgames.rhogue.Tags;
 import com.hgames.rhogue.game.IMessageService;
 
 import squidpony.squidgrid.Direction;

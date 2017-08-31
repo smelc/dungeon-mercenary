@@ -11,7 +11,6 @@ import com.hgames.core.Coords;
 import com.hgames.core.Directions;
 import com.hgames.core.Global;
 import com.hgames.core.IGameMenusManager;
-import com.hgames.core.Tags;
 import com.hgames.core.TryMoveResult;
 import com.hgames.core.Utils;
 import com.hgames.core.achievements.Achievement;
@@ -46,6 +45,7 @@ import com.hgames.core.messages.IMessages;
 import com.hgames.core.move.IMoveResolution;
 import com.hgames.core.persistent.Save;
 import com.hgames.core.player.IWinOrLose;
+import com.hgames.rhogue.Tags;
 
 import squidpony.squidgrid.Direction;
 import squidpony.squidgrid.mapping.DungeonUtility;

@@ -11,7 +11,6 @@ import java.util.Set;
 import com.hgames.core.Coords;
 import com.hgames.core.Directions;
 import com.hgames.core.Global;
-import com.hgames.core.Tags;
 import com.hgames.core.TryMoveResult;
 import com.hgames.core.Utils;
 import com.hgames.core.animations.IAnimation;
@@ -44,6 +43,7 @@ import com.hgames.lib.GwtIncompatible;
 import com.hgames.lib.choice.DoublePriorityCell;
 import com.hgames.lib.choice.PriorityCell;
 import com.hgames.lib.collection.Unions;
+import com.hgames.rhogue.Tags;
 import com.hgames.rhogue.ai.SkeletalAI;
 import com.hgames.rhogue.level.ILevel;
 

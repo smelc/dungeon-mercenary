@@ -5,7 +5,6 @@ import java.util.ArrayList;
 import java.util.List;
 
 import com.hgames.core.Global;
-import com.hgames.core.Tags;
 import com.hgames.core.Utils;
 import com.hgames.core.color.HColorCenter;
 import com.hgames.core.item.IRunic;
@@ -34,6 +33,7 @@ import com.hgames.lib.collection.multiset.EnumMultiset;
 import com.hgames.lib.color.Colors;
 import com.hgames.lib.color.IColor;
 import com.hgames.lib.color.ImmutableIColor;
+import com.hgames.rhogue.Tags;
 import com.hgames.rhogue.inventory.BoundedList;
 import com.hgames.rhogue.inventory.InventoryPart;
 import com.hgames.rhogue.inventory.StackableInventoryPart;

@@ -2,9 +2,9 @@ package com.hgames.core.messages.english;
 
 import com.hgames.core.Global;
 import com.hgames.core.Platform;
-import com.hgames.core.Tags;
 import com.hgames.core.item.potion.Potion;
 import com.hgames.core.messages.ISuggestions;
+import com.hgames.rhogue.Tags;
 
 import squidpony.panel.IColoredString;
 import squidpony.squidgrid.Direction;

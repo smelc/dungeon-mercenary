@@ -1,11 +1,11 @@
 package com.hgames.core.gridelement;
 
 import com.hgames.core.Global;
-import com.hgames.core.Tags;
 import com.hgames.core.gridelement.floor.BombOrBarrel;
 import com.hgames.core.item.bomb.Bomb.BombKind;
 import com.hgames.core.level.BarrelKind;
 import com.hgames.core.team.Team;
+import com.hgames.rhogue.Tags;
 
 import squidpony.squidmath.Coord;
 

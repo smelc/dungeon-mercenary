@@ -17,7 +17,6 @@ import com.hgames.core.InRightPartElement;
 import com.hgames.core.MustRunnable;
 import com.hgames.core.PathChoosingMode;
 import com.hgames.core.SizeManager;
-import com.hgames.core.Tags;
 import com.hgames.core.TryMoveResult;
 import com.hgames.core.Utils;
 import com.hgames.core.achievements.Achievement;
@@ -71,6 +70,7 @@ import com.hgames.core.scheduling.Scheduler;
 import com.hgames.core.team.Team;
 import com.hgames.lib.collection.list.Lists;
 import com.hgames.lib.color.IColor;
+import com.hgames.rhogue.Tags;
 import com.hgames.rhogue.game.IMessageService;
 
 import squidpony.panel.IColoredString;

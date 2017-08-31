@@ -6,7 +6,6 @@ import java.util.EnumSet;
 import java.util.List;
 
 import com.hgames.core.Global;
-import com.hgames.core.Tags;
 import com.hgames.core.Utils;
 import com.hgames.core.color.UndeadDesolationGridColors;
 import com.hgames.core.item.IRunic.RunicKind;
@@ -29,6 +28,7 @@ import com.hgames.core.item.spell.SpellImpl;
 import com.hgames.core.item.weapon.Weapon;
 import com.hgames.core.item.weapon.Weapons;
 import com.hgames.lib.collection.multiset.EnumMultiset;
+import com.hgames.rhogue.Tags;
 
 import squidpony.squidmath.RNG;
 

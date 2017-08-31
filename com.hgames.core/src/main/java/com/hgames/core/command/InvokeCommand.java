@@ -1,7 +1,6 @@
 package com.hgames.core.command;
 
 import com.hgames.core.Global;
-import com.hgames.core.Tags;
 import com.hgames.core.animations.ApparitionAnimation;
 import com.hgames.core.animations.IAnimation;
 import com.hgames.core.game.Game;
@@ -13,6 +12,7 @@ import com.hgames.core.team.Team;
 import com.hgames.lib.ByRef;
 import com.hgames.lib.collection.list.Lists;
 import com.hgames.lib.color.Colors;
+import com.hgames.rhogue.Tags;
 import com.hgames.rhogue.grid.DoerInACircle;
 
 import squidpony.squidmath.Coord;

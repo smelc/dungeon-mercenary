@@ -3,6 +3,8 @@ package com.hgames.core;
 import java.util.Collection;
 import java.util.Comparator;
 
+import com.hgames.rhogue.Tags;
+
 import squidpony.squidgrid.Direction;
 import squidpony.squidmath.Coord;
 

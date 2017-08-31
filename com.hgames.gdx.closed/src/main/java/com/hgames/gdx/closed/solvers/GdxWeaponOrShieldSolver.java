@@ -3,7 +3,6 @@ package com.hgames.gdx.closed.solvers;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.Color;
 import com.hgames.core.IGameMenusManager;
-import com.hgames.core.Tags;
 import com.hgames.core.item.AbstractWeaponOrShieldSolver;
 import com.hgames.core.item.ItemWithRunics;
 import com.hgames.core.item.Item.WeaponOrShieldActionKind;
@@ -12,6 +11,7 @@ import com.hgames.core.item.shield.Shield;
 import com.hgames.core.item.weapon.Weapon;
 import com.hgames.core.messages.IMessages;
 import com.hgames.gdx.closed.GDXGame;
+import com.hgames.rhogue.Tags;
 
 /**
  * @author smelC

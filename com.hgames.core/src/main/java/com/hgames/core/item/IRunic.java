@@ -3,7 +3,6 @@ package com.hgames.core.item;
 import java.util.EnumMap;
 
 import com.hgames.core.Global;
-import com.hgames.core.Tags;
 import com.hgames.core.Utils;
 import com.hgames.core.color.IFGColorProvider;
 import com.hgames.core.grid.Constants;
@@ -11,6 +10,7 @@ import com.hgames.core.item.spell.Spell.SpellKind;
 import com.hgames.core.messages.IMessages;
 import com.hgames.lib.color.IColor;
 import com.hgames.lib.color.ImmutableIColor;
+import com.hgames.rhogue.Tags;
 
 import squidpony.panel.IColoredString;
 

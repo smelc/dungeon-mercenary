@@ -18,7 +18,6 @@ import com.badlogic.gdx.files.FileHandle;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.utils.GdxRuntimeException;
 import com.hgames.core.Global;
-import com.hgames.core.Tags;
 import com.hgames.core.Global.ILogger;
 import com.hgames.core.achievements.IKongregateAPI;
 import com.hgames.core.highscores.HighScore;
@@ -28,6 +27,7 @@ import com.hgames.core.persistent.Save;
 import com.hgames.gdx.gamejolt.GdxGameJolt;
 import com.hgames.gdx.gamejolt.GwtIncompatible;
 import com.hgames.gdx.gamejolt.NonGwtGdxGameJolt;
+import com.hgames.rhogue.Tags;
 
 import squidpony.squidmath.RNG;
 

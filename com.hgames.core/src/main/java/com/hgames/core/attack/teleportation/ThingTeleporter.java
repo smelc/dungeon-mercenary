@@ -3,7 +3,6 @@ package com.hgames.core.attack.teleportation;
 import java.util.Iterator;
 
 import com.hgames.core.Global;
-import com.hgames.core.Tags;
 import com.hgames.core.Utils;
 import com.hgames.core.attack.IAttackSolver;
 import com.hgames.core.attack.IAttacker;
@@ -13,6 +12,7 @@ import com.hgames.core.gridelement.IMapCell;
 import com.hgames.core.item.spell.Spell.SpellKind;
 import com.hgames.core.level.Level;
 import com.hgames.core.level.LightLevelPlacement;
+import com.hgames.rhogue.Tags;
 import com.hgames.rhogue.game.IMessageService;
 
 import squidpony.squidmath.Coord;

@@ -1,9 +1,9 @@
 package com.hgames.core.command;
 
 import com.hgames.core.Global;
-import com.hgames.core.Tags;
 import com.hgames.core.game.Game;
 import com.hgames.core.gridelement.IAnimate;
+import com.hgames.rhogue.Tags;
 
 /**
  * @author smelC

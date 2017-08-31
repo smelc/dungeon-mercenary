@@ -6,7 +6,6 @@ import java.util.List;
 import java.util.Set;
 
 import com.hgames.core.Global;
-import com.hgames.core.Tags;
 import com.hgames.core.gridelement.IMapCell;
 import com.hgames.core.gridelement.IMapCell.Floor.FloorAttribute;
 import com.hgames.core.item.Item;
@@ -29,6 +28,7 @@ import com.hgames.core.level.specialroom.treasurechoiceroom.TreasureChoiceRoomCr
 import com.hgames.core.pool.HPool;
 import com.hgames.lib.collection.Collections;
 import com.hgames.lib.collection.list.Lists;
+import com.hgames.rhogue.Tags;
 import com.hgames.rhogue.zone.Zones;
 
 import squidpony.squidgrid.Direction;

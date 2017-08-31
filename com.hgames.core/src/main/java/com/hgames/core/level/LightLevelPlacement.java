@@ -12,7 +12,6 @@ import java.util.Set;
 
 import com.hgames.core.Global;
 import com.hgames.core.ItemOrTrap;
-import com.hgames.core.Tags;
 import com.hgames.core.Utils;
 import com.hgames.core.color.HColorCenter;
 import com.hgames.core.game.IGame;
@@ -42,6 +41,7 @@ import com.hgames.core.item.Item;
 import com.hgames.core.level.MapGenerator.RawMap;
 import com.hgames.core.pool.HPool;
 import com.hgames.lib.iterable.Iterables;
+import com.hgames.rhogue.Tags;
 import com.hgames.rhogue.generation.ForwardingBoundedIterator;
 import com.hgames.rhogue.generation.RandomStartMapIterator;
 import com.hgames.rhogue.generation.map.DungeonSymbol;

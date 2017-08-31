@@ -4,7 +4,6 @@ import java.util.List;
 
 import com.hgames.core.Global;
 import com.hgames.core.IRace;
-import com.hgames.core.Tags;
 import com.hgames.core.InRightPartElement.RightPartKind;
 import com.hgames.core.attack.IAttacker.AttackerKind;
 import com.hgames.core.color.IFGColorProvider;
@@ -23,6 +22,7 @@ import com.hgames.core.monster.AI;
 import com.hgames.core.monster.IGuardable;
 import com.hgames.core.monster.MKind;
 import com.hgames.core.team.Team;
+import com.hgames.rhogue.Tags;
 
 import squidpony.squidmath.Coord;
 

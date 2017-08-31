@@ -1,7 +1,6 @@
 package com.hgames.core.item.armor;
 
 import com.hgames.core.Global;
-import com.hgames.core.Tags;
 import com.hgames.core.Utils;
 import com.hgames.core.game.Game;
 import com.hgames.core.gridelement.IAnimate;
@@ -10,6 +9,7 @@ import com.hgames.core.item.armor.Armor.ArmorActionKind;
 import com.hgames.core.item.inventory.Inventory;
 import com.hgames.core.item.inventory.InventoryEquipResult;
 import com.hgames.core.messages.IMessages;
+import com.hgames.rhogue.Tags;
 
 /**
  * @author smelC

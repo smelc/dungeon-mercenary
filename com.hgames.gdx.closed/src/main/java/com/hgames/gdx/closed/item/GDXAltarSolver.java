@@ -10,7 +10,6 @@ import java.util.Set;
 import com.badlogic.gdx.graphics.Color;
 import com.hgames.core.Global;
 import com.hgames.core.IGameMenusManager;
-import com.hgames.core.Tags;
 import com.hgames.core.Utils;
 import com.hgames.core.gridelement.IAnimate;
 import com.hgames.core.gridelement.wall.Altar;
@@ -30,6 +29,7 @@ import com.hgames.gdx.closed.panel.DescriptionPanel;
 import com.hgames.gdx.closed.panel.InGameMenu;
 import com.hgames.gdx.closed.panel.StuffPanel;
 import com.hgames.lib.color.IColor;
+import com.hgames.rhogue.Tags;
 
 import squidpony.panel.IColoredString;
 

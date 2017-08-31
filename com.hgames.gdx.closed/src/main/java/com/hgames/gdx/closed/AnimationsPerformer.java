@@ -16,7 +16,6 @@ import com.badlogic.gdx.scenes.scene2d.actions.MoveToAction;
 import com.hgames.core.Global;
 import com.hgames.core.MustRunnable;
 import com.hgames.core.SizeManager;
-import com.hgames.core.Tags;
 import com.hgames.core.Utils;
 import com.hgames.core.animations.AOEs;
 import com.hgames.core.animations.CoordNDouble;
@@ -31,6 +30,7 @@ import com.hgames.core.gridelement.IMapCell;
 import com.hgames.core.gridelement.IMapCellAffector;
 import com.hgames.core.level.Level;
 import com.hgames.gdx.closed.panel.StatusPanel;
+import com.hgames.rhogue.Tags;
 
 import squidpony.squidgrid.Direction;
 import squidpony.squidgrid.gui.gdx.SquidPanel;

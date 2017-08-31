@@ -1,7 +1,6 @@
 package com.hgames.core.item.bomb;
 
 import com.hgames.core.Global;
-import com.hgames.core.Tags;
 import com.hgames.core.Utils;
 import com.hgames.core.attack.IAttacker;
 import com.hgames.core.color.IFGColorProvider;
@@ -15,6 +14,7 @@ import com.hgames.core.item.ThrowableOrSpellItem;
 import com.hgames.core.item.IRunic.RunicKind;
 import com.hgames.core.level.BarrelKind;
 import com.hgames.core.team.Team;
+import com.hgames.rhogue.Tags;
 
 import squidpony.squidmath.Coord;
 

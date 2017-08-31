@@ -3,7 +3,6 @@ package com.hgames.core.ai;
 import java.util.List;
 
 import com.hgames.core.Global;
-import com.hgames.core.Tags;
 import com.hgames.core.Utils;
 import com.hgames.core.gridelement.IAnimate;
 import com.hgames.core.level.Level;
@@ -12,6 +11,7 @@ import com.hgames.core.monster.IGuardable;
 import com.hgames.core.monster.AI.AIState;
 import com.hgames.core.scheduling.MonsterTurnEvent;
 import com.hgames.core.team.Team;
+import com.hgames.rhogue.Tags;
 
 import squidpony.squidmath.Coord;
 

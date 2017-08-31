@@ -1,7 +1,6 @@
 package com.hgames.core.messages.german;
 
 import com.hgames.core.Global;
-import com.hgames.core.Tags;
 import com.hgames.core.Utils;
 import com.hgames.core.color.MudColors;
 import com.hgames.core.effect.EffectKind;
@@ -33,6 +32,7 @@ import com.hgames.core.messages.english.EnglishDescriptions;
 import com.hgames.core.messages.english.EnglishMessages;
 import com.hgames.core.monster.MKind;
 import com.hgames.lib.color.IColor;
+import com.hgames.rhogue.Tags;
 
 import squidpony.panel.IColoredString;
 

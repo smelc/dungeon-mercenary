@@ -5,9 +5,9 @@ import java.util.Collections;
 import java.util.List;
 
 import com.hgames.core.Global;
-import com.hgames.core.Tags;
 import com.hgames.core.Utils;
 import com.hgames.core.mutprimitive.MutableInt;
+import com.hgames.rhogue.Tags;
 
 /**
  * @author smelC

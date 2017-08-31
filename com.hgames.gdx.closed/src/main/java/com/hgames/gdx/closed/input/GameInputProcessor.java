@@ -16,7 +16,6 @@ import com.hgames.core.IKeysInterpretation;
 import com.hgames.core.PathChoosingMode;
 import com.hgames.core.PathChoosingSolver;
 import com.hgames.core.SerifFontUser;
-import com.hgames.core.Tags;
 import com.hgames.core.Utils;
 import com.hgames.core.IKeysInterpretation.Action;
 import com.hgames.core.attack.IAttacker;
@@ -45,6 +44,7 @@ import com.hgames.gdx.closed.panel.itempanel.SpellCastingSolver;
 import com.hgames.gdx.closed.panel.textandchoices.YesNoPanel;
 import com.hgames.lib.Arrays;
 import com.hgames.lib.Pair;
+import com.hgames.rhogue.Tags;
 import com.hgames.rhogue.game.IPlayerService;
 
 import squidpony.ColoredStringList;

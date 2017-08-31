@@ -2,7 +2,6 @@ package com.hgames.core.level.specialroom.assassincorridor;
 
 import com.hgames.core.Global;
 import com.hgames.core.MustRunnable;
-import com.hgames.core.Tags;
 import com.hgames.core.Utils;
 import com.hgames.core.animations.ApparitionAnimation;
 import com.hgames.core.animations.IAnimation;
@@ -22,6 +21,7 @@ import com.hgames.core.monster.AI;
 import com.hgames.core.monster.MKind;
 import com.hgames.core.monster.Monsters.MonstersFactory;
 import com.hgames.lib.color.Colors;
+import com.hgames.rhogue.Tags;
 import com.hgames.rhogue.generation.corridor.Corridors;
 
 import squidpony.squidgrid.mapping.Rectangle;

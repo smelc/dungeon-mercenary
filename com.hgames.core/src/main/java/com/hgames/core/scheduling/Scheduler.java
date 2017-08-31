@@ -10,7 +10,6 @@ import java.util.Set;
 
 import com.hgames.core.Global;
 import com.hgames.core.IRace;
-import com.hgames.core.Tags;
 import com.hgames.core.Utils;
 import com.hgames.core.game.Game;
 import com.hgames.core.game.InputService;
@@ -18,6 +17,7 @@ import com.hgames.core.gridelement.IAnimate;
 import com.hgames.core.level.Level;
 import com.hgames.core.pool.HPool;
 import com.hgames.core.scheduling.IEvent.EventKind;
+import com.hgames.rhogue.Tags;
 
 /**
  * The scheduler keeps track of events to perform and repeatedly execute the

@@ -1,7 +1,6 @@
 package com.hgames.core.attack.force;
 
 import com.hgames.core.Global;
-import com.hgames.core.Tags;
 import com.hgames.core.Utils;
 import com.hgames.core.animations.IAnimation;
 import com.hgames.core.attack.IAttackSolver;
@@ -28,6 +27,7 @@ import com.hgames.core.level.LightLevelPlacement.PlacementResult;
 import com.hgames.core.level.Movable.MovableKind;
 import com.hgames.core.messages.IMessages;
 import com.hgames.lib.color.IColor;
+import com.hgames.rhogue.Tags;
 
 import squidpony.squidgrid.Direction;
 import squidpony.squidmath.Coord;

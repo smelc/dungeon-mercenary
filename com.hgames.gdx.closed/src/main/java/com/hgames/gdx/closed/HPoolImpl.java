@@ -9,7 +9,6 @@ import java.util.PriorityQueue;
 import com.badlogic.gdx.utils.Pool;
 import com.hgames.core.Global;
 import com.hgames.core.InRightPartElement;
-import com.hgames.core.Tags;
 import com.hgames.core.Utils.CoordAndDistance;
 import com.hgames.core.attack.MonsterSpellTargetChooser;
 import com.hgames.core.gridelement.IAnimate;
@@ -17,6 +16,7 @@ import com.hgames.core.gridelement.IMapCell.Floor.FloorAttribute;
 import com.hgames.core.pool.HPool;
 import com.hgames.core.scheduling.Scheduler;
 import com.hgames.core.team.Team;
+import com.hgames.rhogue.Tags;
 
 import squidpony.squidgrid.zone.Zone;
 import squidpony.squidmath.Coord;

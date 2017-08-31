@@ -1,5 +1,7 @@
 package com.hgames.core;
 
+import com.hgames.rhogue.Tags;
+
 import squidpony.squidgrid.Direction;
 
 /**

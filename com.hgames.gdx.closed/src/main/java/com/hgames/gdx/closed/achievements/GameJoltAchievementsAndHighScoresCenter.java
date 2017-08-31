@@ -8,7 +8,6 @@ import java.util.Set;
 
 import com.hgames.core.Future;
 import com.hgames.core.Global;
-import com.hgames.core.Tags;
 import com.hgames.core.achievements.Achievement;
 import com.hgames.core.achievements.AchievementsAndHighScoresCenter;
 import com.hgames.core.achievements.AchievementsRecordingHandler;
@@ -29,6 +28,7 @@ import com.hgames.gdx.gamejolt.requests.FetchScoresRequest;
 import com.hgames.gdx.gamejolt.requests.FetchTrophyRequest;
 import com.hgames.gdx.gamejolt.requests.OpenSessionRequest;
 import com.hgames.gdx.gamejolt.requests.PingSessionRequest;
+import com.hgames.rhogue.Tags;
 
 /**
  * @author smelC

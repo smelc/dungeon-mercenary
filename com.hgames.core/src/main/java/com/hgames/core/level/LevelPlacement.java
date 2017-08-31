@@ -14,7 +14,6 @@ import java.util.Set;
 
 import com.hgames.core.Global;
 import com.hgames.core.IRace;
-import com.hgames.core.Tags;
 import com.hgames.core.Utils;
 import com.hgames.core.gridelement.IAnimate;
 import com.hgames.core.gridelement.IMapCell;
@@ -41,6 +40,7 @@ import com.hgames.core.monster.Monsters.MonstersFactory;
 import com.hgames.core.pool.HPool;
 import com.hgames.lib.ByRef;
 import com.hgames.lib.collection.list.Lists;
+import com.hgames.rhogue.Tags;
 import com.hgames.rhogue.zone.NineOrTenCellsZone;
 import com.hgames.rhogue.zone.Zones;
 

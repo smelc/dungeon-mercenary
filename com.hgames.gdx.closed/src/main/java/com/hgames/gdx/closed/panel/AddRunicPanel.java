@@ -7,7 +7,6 @@ import java.util.List;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.Color;
 import com.hgames.core.IGameMenusManager;
-import com.hgames.core.Tags;
 import com.hgames.core.color.HColorCenter;
 import com.hgames.core.gridelement.IAnimate;
 import com.hgames.core.item.IRunic;
@@ -18,6 +17,7 @@ import com.hgames.core.item.ItemWithRunics;
 import com.hgames.core.item.IRunic.RunicKind;
 import com.hgames.core.messages.IMessages;
 import com.hgames.gdx.closed.GDXGame;
+import com.hgames.rhogue.Tags;
 
 import squidpony.panel.IColoredString;
 

@@ -1,11 +1,11 @@
 package com.hgames.core.item.ring;
 
 import com.hgames.core.Global;
-import com.hgames.core.Tags;
 import com.hgames.core.item.ItemWithRunics;
 import com.hgames.core.item.IRunic.RunicKind;
 import com.hgames.core.item.Item.SkeletonWithBoostRunics;
 import com.hgames.core.item.weapon.Weapon.WeaponKind;
+import com.hgames.rhogue.Tags;
 
 /**
  * @author smelC

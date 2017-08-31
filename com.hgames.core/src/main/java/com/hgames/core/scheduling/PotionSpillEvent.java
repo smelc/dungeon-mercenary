@@ -4,7 +4,6 @@ import java.util.EnumMap;
 
 import com.hgames.core.Colors;
 import com.hgames.core.Global;
-import com.hgames.core.Tags;
 import com.hgames.core.Utils;
 import com.hgames.core.animations.IAnimation;
 import com.hgames.core.game.Game;
@@ -17,6 +16,7 @@ import com.hgames.core.item.potion.Potion.PotionActionKind;
 import com.hgames.core.level.Level;
 import com.hgames.lib.color.IColor;
 import com.hgames.lib.color.ImmutableIColor;
+import com.hgames.rhogue.Tags;
 
 import squidpony.squidgrid.Direction;
 import squidpony.squidgrid.mapping.DungeonUtility;

@@ -4,7 +4,6 @@ import java.util.ArrayList;
 import java.util.List;
 
 import com.hgames.core.Global;
-import com.hgames.core.Tags;
 import com.hgames.core.Utils;
 import com.hgames.core.achievements.Achievement;
 import com.hgames.core.achievements.Achievement.AchievementDifficulty;
@@ -69,6 +68,7 @@ import com.hgames.core.monster.MKind;
 import com.hgames.core.ui.ToggableMenu;
 import com.hgames.lib.color.Colors;
 import com.hgames.lib.color.IColor;
+import com.hgames.rhogue.Tags;
 
 import squidpony.panel.IColoredString;
 

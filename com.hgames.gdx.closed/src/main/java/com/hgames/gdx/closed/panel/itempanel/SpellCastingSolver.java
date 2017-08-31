@@ -6,7 +6,6 @@ import java.util.Set;
 
 import com.hgames.core.Global;
 import com.hgames.core.PathChoosingSolver;
-import com.hgames.core.Tags;
 import com.hgames.core.Utils;
 import com.hgames.core.animations.AOEs;
 import com.hgames.core.animations.CoordNDouble;
@@ -22,6 +21,7 @@ import com.hgames.core.item.spell.Spell;
 import com.hgames.core.item.spell.Spell.SpellKind;
 import com.hgames.core.level.Level;
 import com.hgames.core.messages.IMessages;
+import com.hgames.rhogue.Tags;
 
 import squidpony.squidgrid.Direction;
 import squidpony.squidmath.Coord;

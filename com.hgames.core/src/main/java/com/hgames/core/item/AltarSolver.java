@@ -1,7 +1,6 @@
 package com.hgames.core.item;
 
 import com.hgames.core.Global;
-import com.hgames.core.Tags;
 import com.hgames.core.animations.IAnimation;
 import com.hgames.core.game.Game;
 import com.hgames.core.gridelement.IAnimate;
@@ -10,6 +9,7 @@ import com.hgames.core.item.IRunic.RunicKind;
 import com.hgames.core.item.inventory.Inventory;
 import com.hgames.core.item.weapon.Weapon;
 import com.hgames.core.level.Level;
+import com.hgames.rhogue.Tags;
 
 /**
  * @author smelC

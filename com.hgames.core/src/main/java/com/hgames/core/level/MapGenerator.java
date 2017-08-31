@@ -9,11 +9,11 @@ import java.util.Map;
 import java.util.Queue;
 
 import com.hgames.core.Global;
-import com.hgames.core.Tags;
 import com.hgames.core.Utils;
 import com.hgames.core.game.Game.UnbuildableLevel;
 import com.hgames.core.grid.DungeonSymbols;
 import com.hgames.core.grid.Grids;
+import com.hgames.rhogue.Tags;
 import com.hgames.rhogue.generation.corridor.CorridorComputer;
 import com.hgames.rhogue.generation.corridor.Corridors;
 import com.hgames.rhogue.generation.map.DungeonSymbol;

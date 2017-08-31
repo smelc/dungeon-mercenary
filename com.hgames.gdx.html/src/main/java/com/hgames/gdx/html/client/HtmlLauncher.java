@@ -18,7 +18,6 @@ import com.google.gwt.user.client.ui.HasHorizontalAlignment;
 import com.google.gwt.user.client.ui.HasVerticalAlignment;
 import com.google.gwt.user.client.ui.VerticalPanel;
 import com.hgames.core.Global;
-import com.hgames.core.Tags;
 import com.hgames.core.Global.ILogger;
 import com.hgames.core.achievements.IKongregateAPI;
 import com.hgames.core.highscores.HighScore;
@@ -30,6 +29,7 @@ import com.hgames.gdx.closed.PlatformDependent;
 import com.hgames.gdx.gamejolt.GdxGameJolt;
 import com.hgames.gdx.gamejolt.GwtGdxGameJolt;
 import com.hgames.gdx.html.KongregateAPI;
+import com.hgames.rhogue.Tags;
 
 import squidpony.squidmath.RNG;
 

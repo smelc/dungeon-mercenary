@@ -8,7 +8,6 @@ import java.util.Iterator;
 import java.util.List;
 
 import com.hgames.core.Global;
-import com.hgames.core.Tags;
 import com.hgames.core.Utils;
 import com.hgames.core.attack.ContactAttackSolver;
 import com.hgames.core.attack.IAttackSolver;
@@ -51,6 +50,7 @@ import com.hgames.core.monster.MKind;
 import com.hgames.core.move.MoveOption;
 import com.hgames.lib.color.IColor;
 import com.hgames.lib.color.ImmutableIColor;
+import com.hgames.rhogue.Tags;
 
 import squidpony.ColoredStringList;
 import squidpony.panel.IColoredString;

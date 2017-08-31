@@ -4,7 +4,6 @@ import java.util.Iterator;
 import java.util.LinkedList;
 
 import com.hgames.core.Global;
-import com.hgames.core.Tags;
 import com.hgames.core.Utils;
 import com.hgames.core.effect.EffectKind;
 import com.hgames.core.effect.ProtectionEffect;
@@ -22,6 +21,7 @@ import com.hgames.core.team.Team;
 import com.hgames.lib.choice.DoublePriorityCell;
 import com.hgames.lib.choice.PriorityCell;
 import com.hgames.lib.collection.Union;
+import com.hgames.rhogue.Tags;
 
 import squidpony.squidgrid.iterator.SquidIterators;
 import squidpony.squidmath.Coord;

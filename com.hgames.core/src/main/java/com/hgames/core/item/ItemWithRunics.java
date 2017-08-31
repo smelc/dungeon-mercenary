@@ -3,9 +3,9 @@ package com.hgames.core.item;
 import java.util.List;
 
 import com.hgames.core.Global;
-import com.hgames.core.Tags;
 import com.hgames.core.Utils;
 import com.hgames.core.item.IRunic.RunicKind;
+import com.hgames.rhogue.Tags;
 
 /**
  * Interface for objets whose {@link Item#eligibleToReceiveRunics()} returns

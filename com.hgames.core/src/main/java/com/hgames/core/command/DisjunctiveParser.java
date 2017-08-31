@@ -4,9 +4,9 @@ import java.util.ArrayList;
 import java.util.List;
 
 import com.hgames.core.Global;
-import com.hgames.core.Tags;
 import com.hgames.lib.Strings;
 import com.hgames.lib.sum.Sum;
+import com.hgames.rhogue.Tags;
 
 /**
  * @author smelC

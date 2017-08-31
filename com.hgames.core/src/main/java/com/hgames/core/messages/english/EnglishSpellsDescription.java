@@ -9,7 +9,6 @@ import static com.hgames.core.messages.IDescriptions.Skeleton.PROTECTION;
 import java.util.List;
 
 import com.hgames.core.Global;
-import com.hgames.core.Tags;
 import com.hgames.core.attack.LightningSolver;
 import com.hgames.core.attack.force.ForceSolver;
 import com.hgames.core.effect.EffectKind;
@@ -21,6 +20,7 @@ import com.hgames.core.item.spell.Spell.SpellKind;
 import com.hgames.core.item.weapon.IWeaponDamage;
 import com.hgames.core.messages.IDescriptions;
 import com.hgames.lib.color.IColor;
+import com.hgames.rhogue.Tags;
 
 import squidpony.ColoredStringList;
 import squidpony.panel.IColoredString;

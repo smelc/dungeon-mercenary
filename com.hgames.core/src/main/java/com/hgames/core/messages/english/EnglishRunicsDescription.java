@@ -6,7 +6,6 @@ import java.util.HashSet;
 import java.util.List;
 
 import com.hgames.core.Global;
-import com.hgames.core.Tags;
 import com.hgames.core.Utils;
 import com.hgames.core.attack.ContactAttackSolver;
 import com.hgames.core.gridelement.IAnimate;
@@ -23,6 +22,7 @@ import com.hgames.core.item.spell.Spell;
 import com.hgames.core.item.weapon.Weapon;
 import com.hgames.core.messages.IDescriptions;
 import com.hgames.lib.color.IColor;
+import com.hgames.rhogue.Tags;
 
 import squidpony.ColoredStringList;
 import squidpony.panel.IColoredString;

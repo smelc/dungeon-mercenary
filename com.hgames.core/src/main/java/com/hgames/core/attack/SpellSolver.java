@@ -10,7 +10,6 @@ import java.util.Set;
 
 import com.hgames.core.Global;
 import com.hgames.core.MustRunnable;
-import com.hgames.core.Tags;
 import com.hgames.core.Utils;
 import com.hgames.core.Utils.CoordAndDistance;
 import com.hgames.core.animations.AOEs;
@@ -58,6 +57,7 @@ import com.hgames.lib.choice.DoublePriorityCell;
 import com.hgames.lib.color.Colors;
 import com.hgames.lib.color.IColor;
 import com.hgames.lib.color.ImmutableIColor;
+import com.hgames.rhogue.Tags;
 
 import squidpony.squidgrid.Direction;
 import squidpony.squidgrid.iterator.SquidIterators;

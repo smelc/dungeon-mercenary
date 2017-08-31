@@ -10,7 +10,6 @@ import java.util.List;
 import java.util.Set;
 
 import com.hgames.core.Global;
-import com.hgames.core.Tags;
 import com.hgames.core.Utils;
 import com.hgames.core.IRace.Intelligence;
 import com.hgames.core.attack.ISpellSolver;
@@ -28,6 +27,7 @@ import com.hgames.core.monster.AI.AIState;
 import com.hgames.core.pool.HPool;
 import com.hgames.core.team.Team;
 import com.hgames.lib.choice.DoublePriorityCell;
+import com.hgames.rhogue.Tags;
 
 import squidpony.squidgrid.Direction;
 import squidpony.squidgrid.mapping.DungeonUtility;

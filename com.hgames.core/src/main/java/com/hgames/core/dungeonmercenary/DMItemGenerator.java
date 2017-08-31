@@ -4,7 +4,6 @@ import java.util.ArrayList;
 import java.util.List;
 
 import com.hgames.core.Global;
-import com.hgames.core.Tags;
 import com.hgames.core.Utils;
 import com.hgames.core.item.IItemGenerator;
 import com.hgames.core.item.IRunic;
@@ -19,6 +18,7 @@ import com.hgames.core.item.spell.SpellImpl;
 import com.hgames.core.level.Level;
 import com.hgames.core.level.LevelGenerator;
 import com.hgames.core.level.specialroom.SpecialRoomCreator;
+import com.hgames.rhogue.Tags;
 
 import squidpony.squidmath.LightRNG;
 import squidpony.squidmath.RNG;

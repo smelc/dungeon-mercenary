@@ -1,10 +1,10 @@
 package com.hgames.core.level;
 
 import com.hgames.core.Global;
-import com.hgames.core.Tags;
 import com.hgames.core.Utils;
 import com.hgames.core.grid.DungeonSymbols;
 import com.hgames.core.level.Level.SearchMapsKind;
+import com.hgames.rhogue.Tags;
 import com.hgames.rhogue.generation.map.DungeonSymbol;
 
 import squidpony.squidai.DijkstraMap;

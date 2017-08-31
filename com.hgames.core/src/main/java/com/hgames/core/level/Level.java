@@ -1,6 +1,6 @@
 package com.hgames.core.level;
 
-import static com.hgames.core.Tags.GENERATION;
+import static com.hgames.rhogue.Tags.GENERATION;
 
 import java.io.Serializable;
 import java.util.ArrayList;
@@ -17,7 +17,6 @@ import java.util.Set;
 
 import com.hgames.core.Global;
 import com.hgames.core.SizeManager;
-import com.hgames.core.Tags;
 import com.hgames.core.Utils;
 import com.hgames.core.color.HColorCenter;
 import com.hgames.core.game.Game;
@@ -70,6 +69,7 @@ import com.hgames.lib.collection.list.Lists;
 import com.hgames.lib.collection.multiset.EnumMultiset;
 import com.hgames.lib.color.IColor;
 import com.hgames.lib.color.ImmutableIColor;
+import com.hgames.rhogue.Tags;
 import com.hgames.rhogue.generation.map.DungeonSymbol;
 import com.hgames.rhogue.level.ILevel;
 

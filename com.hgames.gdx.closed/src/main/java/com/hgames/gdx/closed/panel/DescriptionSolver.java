@@ -5,7 +5,6 @@ import java.util.List;
 import com.badlogic.gdx.graphics.Color;
 import com.hgames.core.Global;
 import com.hgames.core.PathChoosingSolver;
-import com.hgames.core.Tags;
 import com.hgames.core.color.HColorCenter;
 import com.hgames.core.gridelement.IAnimate;
 import com.hgames.core.gridelement.IMapCell;
@@ -18,6 +17,7 @@ import com.hgames.core.messages.IDescriptions;
 import com.hgames.core.messages.IMessages;
 import com.hgames.gdx.closed.GDXGame;
 import com.hgames.lib.color.IColor;
+import com.hgames.rhogue.Tags;
 import com.hgames.rhogue.game.IPlayerService;
 
 import squidpony.panel.IColoredString;

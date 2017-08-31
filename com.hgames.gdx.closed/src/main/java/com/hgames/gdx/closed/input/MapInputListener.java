@@ -13,7 +13,6 @@ import com.hgames.core.Global;
 import com.hgames.core.InRightPartElement;
 import com.hgames.core.PathChoosingMode;
 import com.hgames.core.SizeManager;
-import com.hgames.core.Tags;
 import com.hgames.core.PathChoosingSolver.PathChoosingSolverKind;
 import com.hgames.core.game.GameExtras;
 import com.hgames.core.gridelement.IAnimate;
@@ -25,6 +24,7 @@ import com.hgames.gdx.closed.MenusManager;
 import com.hgames.gdx.closed.panel.DescriptionPanel;
 import com.hgames.gdx.closed.panel.DescriptionSolver;
 import com.hgames.gdx.closed.panel.DescriptionSolver.ExplorePanel;
+import com.hgames.rhogue.Tags;
 import com.hgames.rhogue.game.IPlayerService;
 
 import squidpony.squidgrid.Direction;

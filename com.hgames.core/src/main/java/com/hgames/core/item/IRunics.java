@@ -10,9 +10,9 @@ import java.util.List;
 import java.util.NoSuchElementException;
 
 import com.hgames.core.Global;
-import com.hgames.core.Tags;
 import com.hgames.core.item.IRunic.RunicKind;
 import com.hgames.lib.collection.multiset.EnumMultiset;
+import com.hgames.rhogue.Tags;
 
 /**
  * @author smelC

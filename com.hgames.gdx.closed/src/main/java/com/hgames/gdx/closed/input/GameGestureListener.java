@@ -5,11 +5,11 @@ import java.util.List;
 import com.badlogic.gdx.input.GestureDetector.GestureAdapter;
 import com.hgames.core.Global;
 import com.hgames.core.SizeManager;
-import com.hgames.core.Tags;
 import com.hgames.core.grid.DrawOptions;
 import com.hgames.core.gridelement.IAnimate;
 import com.hgames.core.level.Level;
 import com.hgames.gdx.closed.GDXGame;
+import com.hgames.rhogue.Tags;
 
 import squidpony.squidgrid.Direction;
 import squidpony.squidmath.Coord;

@@ -10,7 +10,6 @@ import java.util.Set;
 import com.hgames.core.Colors;
 import com.hgames.core.Coords;
 import com.hgames.core.Global;
-import com.hgames.core.Tags;
 import com.hgames.core.Utils;
 import com.hgames.core.Utils.Adjacency;
 import com.hgames.core.color.HColorCenter;
@@ -25,6 +24,7 @@ import com.hgames.core.gridelement.IMapCell.MapCellKind;
 import com.hgames.core.level.Level.Layers;
 import com.hgames.core.team.Team;
 import com.hgames.lib.color.IColor;
+import com.hgames.rhogue.Tags;
 
 import squidpony.squidmath.Coord;
 

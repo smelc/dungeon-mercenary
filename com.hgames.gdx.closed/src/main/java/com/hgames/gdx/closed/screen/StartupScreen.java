@@ -5,12 +5,12 @@ import java.util.List;
 
 import com.badlogic.gdx.graphics.Color;
 import com.hgames.core.Global;
-import com.hgames.core.Tags;
 import com.hgames.core.achievements.AchievementsAndHighScoresCenter;
 import com.hgames.core.color.HColorCenter;
 import com.hgames.core.messages.IMessages;
 import com.hgames.core.persistent.Save;
 import com.hgames.gdx.closed.IPlatformDependent;
+import com.hgames.rhogue.Tags;
 
 import squidpony.panel.IColoredString;
 
