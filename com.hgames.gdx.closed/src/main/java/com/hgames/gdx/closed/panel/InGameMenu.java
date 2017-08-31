@@ -100,7 +100,7 @@ public abstract class InGameMenu extends TightTextMenu<Color> implements HPanel 
 		if (!text.isEmpty() && focusIndex == -1)
 			/* The first button */
 			focusIndex = getDefaultFocusIndex(text);
-		this.alignments = Lists.uniformArrayList(Align.right, text.size());
+		this.alignments = Lists.newUniformArrayList(Align.right, text.size());
 		switch (getPanelKind()) {
 		case HELP:
 		case OTHER_NO_INNER_MARGIN:

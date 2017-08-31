@@ -5,6 +5,7 @@ package com.hgames.core;
  * 
  * @author smelC
  */
+// FIXME Use com.hgames.lib's TAGS instead
 public class Tags {
 
 	public static final String ACHIEVEMENTS = "achievements";

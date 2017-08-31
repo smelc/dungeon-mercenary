@@ -57,7 +57,7 @@ public final class AltarPanel extends StuffPanel {
 
 		setButtons(text);
 
-		this.alignments = Lists.uniformArrayList(Align.right, text.size());
+		this.alignments = Lists.newUniformArrayList(Align.right, text.size());
 	}
 
 	@Override
