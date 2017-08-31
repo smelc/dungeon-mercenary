@@ -64,7 +64,6 @@ import com.hgames.lib.color.IColor;
 import com.hgames.lib.color.ImmutableIColor;
 import com.hgames.rhogue.effect.IEffect;
 
-import squidpony.SquidTags;
 import squidpony.panel.IColoredString;
 import squidpony.squidgrid.gui.gdx.GDXMarkup;
 import squidpony.squidmath.Coord;
@@ -231,7 +230,7 @@ public class StatusPanel extends Actor implements IStatusPanel {
 		}
 
 		if (currentNumberOfColums == 0) {
-			Global.log(SquidTags.LAYOUT, "I ended up with 0 columns for the right part", true);
+			Global.log(Tags.LAYOUT, "I ended up with 0 columns for the right part", true);
 			return;
 		}
 

@@ -5,13 +5,13 @@ import java.util.List;
 
 import com.badlogic.gdx.graphics.Color;
 import com.hgames.core.Global;
+import com.hgames.core.Tags;
 import com.hgames.core.achievements.AchievementsAndHighScoresCenter;
 import com.hgames.core.color.HColorCenter;
 import com.hgames.core.messages.IMessages;
 import com.hgames.core.persistent.Save;
 import com.hgames.gdx.closed.IPlatformDependent;
 
-import squidpony.SquidTags;
 import squidpony.panel.IColoredString;
 
 /**
@@ -138,7 +138,7 @@ public class StartupScreen extends AbstractMenuScreen {
 		} else if (i == 3 + showAchievementsOffset + showHighScoresOffset) {
 			quit();
 		} else
-			Global.log(SquidTags.SCREEN, "Unknown button index: " + i + " in %s" + getClass().getSimpleName(),
+			Global.log(Tags.SCREEN, "Unknown button index: " + i + " in %s" + getClass().getSimpleName(),
 					true);
 	}
 

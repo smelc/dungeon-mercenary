@@ -47,7 +47,6 @@ import com.hgames.rhogue.generation.RandomStartMapIterator;
 import com.hgames.rhogue.generation.map.DungeonSymbol;
 import com.hgames.rhogue.grid.Positioned;
 
-import squidpony.SquidTags;
 import squidpony.squidgrid.Direction;
 import squidpony.squidgrid.iterator.SquidIterator;
 import squidpony.squidgrid.iterator.SquidIterators;
@@ -215,7 +214,7 @@ public class LightLevelPlacement {
 							return false;
 						else {
 							if (Global.DEBUG)
-								Global.infoLog(SquidTags.GENERATION,
+								Global.infoLog(Tags.GENERATION,
 										"Placed an item on rack: " + first + " (at " + c.x + "," + c.y + ")");
 							final IMapCell rack = new ItemOnRack(c.x, c.y, first);
 							assert !level.floors.contains(c);
@@ -328,8 +327,7 @@ public class LightLevelPlacement {
 				assert !f.hasBarrel();
 				f.setBarrelKind(bk);
 				if (Global.DEBUG)
-					Global.log(SquidTags.GENERATION, "Placed a " + bk + " barrel at " + c.x + "," + c.y,
-							false);
+					Global.log(Tags.GENERATION, "Placed a " + bk + " barrel at " + c.x + "," + c.y, false);
 			}
 			return true;
 		} else
@@ -388,7 +386,7 @@ public class LightLevelPlacement {
 						positioned.setX(c.x);
 						positioned.setY(c.y);
 					}
-					Global.logIfDebug(SquidTags.GENERATION, "Placed a " + item + " at " + c, false);
+					Global.logIfDebug(Tags.GENERATION, "Placed a " + item + " at " + c, false);
 				}
 				return PlacementResult.PLACED;
 			} else
@@ -627,7 +625,7 @@ public class LightLevelPlacement {
 		/* We're good to go */
 		if (!dry) {
 			level.set(center.x, center.y, altar);
-			Global.logIfDebug(SquidTags.GENERATION, "Placed altar: " + aapc, false);
+			Global.logIfDebug(Tags.GENERATION, "Placed altar: " + aapc, false);
 			level.altarAffectedPerlinCells.add(aapc);
 			level.perlinAffectedCells.addAll(aapc.getAffectedCells());
 		}
@@ -781,7 +779,7 @@ public class LightLevelPlacement {
 				level.exit = chosen;
 			level.mandatoryPath = Utils.toHashSet(path);
 			if (Global.DEBUG)
-				Global.infoLog(SquidTags.GENERATION,
+				Global.infoLog(Tags.GENERATION,
 						"Placing " + (upOrDown ? "up" : "down") + " stair at " + chosen);
 			assert !level.floors.contains(chosen);
 			level.set(chosen.x, chosen.y, new Stair(StairKind.of(upOrDown, level.depth)));
@@ -799,7 +797,7 @@ public class LightLevelPlacement {
 			roll++;
 		}
 
-		Global.log(SquidTags.GENERATION, "Could not place " + fk + " after " + roll + "trials.", false);
+		Global.log(Tags.GENERATION, "Could not place " + fk + " after " + roll + "trials.", false);
 		return false;
 	}
 
@@ -891,7 +889,7 @@ public class LightLevelPlacement {
 		if (!dry) {
 			final ItemOnRack itemOnRack = new ItemOnRack(x, y, item);
 			if (Global.DEBUG)
-				Global.infoLog(SquidTags.GENERATION, "Placing a rack at " + x + "," + y);
+				Global.infoLog(Tags.GENERATION, "Placing a rack at " + x + "," + y);
 			assert !level.floors.contains(c);
 			level.set(x, y, itemOnRack);
 		}
@@ -1141,7 +1139,7 @@ public class LightLevelPlacement {
 			final IMapCell.Wall novel = new Chest(x, y, item);
 			/* Floor may not be removed when it's a custom map. It's OK. */
 			level.set(x, y, novel);
-			Global.logIfDebug(SquidTags.GENERATION,
+			Global.logIfDebug(Tags.GENERATION,
 					"Placed a chest at " + x + "," + y + " containing " + (item == null ? "nothing" : item),
 					false);
 		}

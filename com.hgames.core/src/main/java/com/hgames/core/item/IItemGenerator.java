@@ -6,6 +6,7 @@ import java.util.EnumSet;
 import java.util.List;
 
 import com.hgames.core.Global;
+import com.hgames.core.Tags;
 import com.hgames.core.Utils;
 import com.hgames.core.color.UndeadDesolationGridColors;
 import com.hgames.core.item.IRunic.RunicKind;
@@ -20,16 +21,15 @@ import com.hgames.core.item.ring.Ring;
 import com.hgames.core.item.ring.RingImpl;
 import com.hgames.core.item.ring.RingKind;
 import com.hgames.core.item.shield.Shield;
-import com.hgames.core.item.shield.ShieldImpl;
 import com.hgames.core.item.shield.Shield.ShieldKind;
+import com.hgames.core.item.shield.ShieldImpl;
 import com.hgames.core.item.spell.Spell;
-import com.hgames.core.item.spell.SpellImpl;
 import com.hgames.core.item.spell.Spell.SpellKind;
+import com.hgames.core.item.spell.SpellImpl;
 import com.hgames.core.item.weapon.Weapon;
 import com.hgames.core.item.weapon.Weapons;
 import com.hgames.lib.collection.multiset.EnumMultiset;
 
-import squidpony.SquidTags;
 import squidpony.squidmath.RNG;
 
 /**
@@ -87,8 +87,7 @@ public interface IItemGenerator {
 			case 4:
 				return getRunic(stable);
 			}
-			Global.errLog(SquidTags.GENERATION,
-					"Unmatched index in IItemGenerator.Skeleton.getReward(RNG): " + i);
+			Global.errLog(Tags.GENERATION, "Unmatched index in IItemGenerator.Skeleton.getReward(RNG): " + i);
 			return null;
 		}
 
@@ -258,8 +257,7 @@ public interface IItemGenerator {
 				pk = Potion.STONE_HEART;
 				generatedStoneHearthPot = true;
 				if (Global.DEBUG)
-					Global.infoLog(SquidTags.GENERATION,
-							"Generated a " + pk + " potion. Won't do it anymore");
+					Global.infoLog(Tags.GENERATION, "Generated a " + pk + " potion. Won't do it anymore");
 			}
 			return pk;
 		}

@@ -1,6 +1,6 @@
 package com.hgames.core.level;
 
-import static squidpony.SquidTags.GENERATION;
+import static com.hgames.core.Tags.GENERATION;
 
 import java.io.Serializable;
 import java.util.ArrayList;
@@ -73,7 +73,6 @@ import com.hgames.lib.color.ImmutableIColor;
 import com.hgames.rhogue.generation.map.DungeonSymbol;
 import com.hgames.rhogue.level.ILevel;
 
-import squidpony.SquidTags;
 import squidpony.squidai.DijkstraMap;
 import squidpony.squidgrid.Direction;
 import squidpony.squidgrid.LOS;
@@ -404,13 +403,13 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 			final SpecialRoomCreatorResult created = srcreator.create(input);
 			if (created == null) {
 				if (Global.DEBUG)
-					Global.infoLog(SquidTags.GENERATION,
+					Global.infoLog(Tags.GENERATION,
 							srcreator.getSpecialRoomKind() + " could not find a matching zone");
 				continue;
 			}
 			final Zone zone = created.getZone();
 			if (Global.DEBUG)
-				Global.infoLog(SquidTags.GENERATION,
+				Global.infoLog(Tags.GENERATION,
 						"Creating a special room: " + srcreator.getSpecialRoomKind() + " (at " + zone + ")");
 			addRedCarpetZones(created.getRedCarpetZones(), detail);
 			if (created.hasEventHandler())
@@ -455,7 +454,7 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 				final char c = rawMap[i][j];
 				final DungeonSymbol rms = DungeonSymbols.ofSym(c);
 				if (rms == null) {
-					Global.errLog(SquidTags.GENERATION, "Unexpected state in " + getClass().getSimpleName()
+					Global.errLog(Tags.GENERATION, "Unexpected state in " + getClass().getSimpleName()
 							+ "::fillBackgroundColorsAndWalkables");
 					backgroundColors[i][j] = colorCenter.getBlack();
 					continue;
@@ -507,7 +506,7 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 								? stable.getRandomElement(closedDoorsBG) : colors.getOpenDoorsBG();
 						continue;
 					} else {
-						Global.errLog(SquidTags.GENERATION, "Expected a door at " + i + "," + j
+						Global.errLog(Tags.GENERATION, "Expected a door at " + i + "," + j
 								+ ", but there's none. Working around it, but it's a bug.");
 					}
 				} //$FALL-THROUGH$
@@ -568,7 +567,7 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 		if (start == null || exit == null) {
 			final String msg = "Stair " + (start == null ? "up" : "down") + " is missing";
 			if (Global.DEBUG)
-				Global.infoLog(SquidTags.GENERATION, "Discarding level (" + msg + "): " + grid.toString());
+				Global.infoLog(Tags.GENERATION, "Discarding level (" + msg + "): " + grid.toString());
 			throw new UnbuildableLevel(msg);
 		}
 	}
@@ -593,11 +592,11 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 
 		Queue<Coord> path = getMapService().getPathBetweenWalls(start.x, start.y, exit.x, exit.y, true);
 		if (path == null)
-			Global.errLog(SquidTags.GENERATION,
+			Global.errLog(Tags.GENERATION,
 					"Cannot recompute mandatory path. This is bad, but I should be able to keep going.");
 		else {
 			this.mandatoryPath = Utils.toHashSet(path);
-			Global.infoLog(SquidTags.GENERATION, "Recomputed mandatory path for level " + depth
+			Global.infoLog(Tags.GENERATION, "Recomputed mandatory path for level " + depth
 					+ ". It is of size " + mandatoryPath.size() + ".");
 		}
 
@@ -961,7 +960,7 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 						while (it.hasNext()) {
 							if (it.next().center.equals(target)) {
 								if (Global.DEBUG)
-									Global.infoLog(SquidTags.GENERATION, "Removed altar at " + target);
+									Global.infoLog(Tags.GENERATION, "Removed altar at " + target);
 								it.remove();
 								break;
 							}
@@ -1562,7 +1561,7 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 			for (int y = 0; y < height; y++) {
 				final DungeonSymbol rms = DungeonSymbols.ofSym(rawMap[x][y]);
 				if (rms == null) {
-					Global.log(SquidTags.GENERATION, "Unexpected state in " + getClass().getSimpleName()
+					Global.log(Tags.GENERATION, "Unexpected state in " + getClass().getSimpleName()
 							+ "::fillBackgroundColorsAndWalkables", true);
 					continue;
 				}
@@ -1702,7 +1701,7 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 				final Coord c = it.next();
 				assert grid.isInGrid(c);
 				if (!(map[c.x][c.y] instanceof IMapCell.Floor)) {
-					Global.log(SquidTags.GENERATION, "Unexpected state when generating corpses", true);
+					Global.log(Tags.GENERATION, "Unexpected state when generating corpses", true);
 					continue;
 				}
 				final IMapCell.Floor stack = (IMapCell.Floor) map[c.x][c.y];
@@ -1726,7 +1725,7 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 		}
 
 		if (0 < placeds)
-			Global.logIfDebug(SquidTags.GENERATION, "Placed " + placeds + " corpses", false);
+			Global.logIfDebug(Tags.GENERATION, "Placed " + placeds + " corpses", false);
 	}
 
 	private void closeDoors(RNG stable, RNG detail, LevelGenerator lg, Set<Coord> pathBetweenStairs,
@@ -1760,14 +1759,14 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 
 		final ILevelColors<T> levelColors = colorCenter.getLevelColors();
 		if (levelColors == null) {
-			Global.log(SquidTags.GENERATION,
+			Global.log(Tags.GENERATION,
 					"Cannot close doors, because level colors aren't available. Not closing doors.", false);
 			return;
 		}
 
 		final List<T> closedDoorsBG = levelColors.getClosedDoorsBG();
 		if (closedDoorsBG == null || closedDoorsBG.isEmpty()) {
-			Global.log(SquidTags.GENERATION,
+			Global.log(Tags.GENERATION,
 					"Cannot close doors, because there are no colors form them. Not closing doors.", false);
 			return;
 		}
@@ -1783,9 +1782,9 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 				stack.setDoorStatus(new IDoor.Impl(new IKey.Impl()));
 				backgroundColors[door.x][door.y] = detail.getRandomElement(closedDoorsBG);
 				if (Global.DEBUG)
-					Global.infoLog(SquidTags.GENERATION, "Closed a door at " + door.x + "," + door.y);
+					Global.infoLog(Tags.GENERATION, "Closed a door at " + door.x + "," + door.y);
 			} else {
-				Global.errLog(SquidTags.GENERATION, "Expected to find a door at " + door.x + "," + door.y);
+				Global.errLog(Tags.GENERATION, "Expected to find a door at " + door.x + "," + door.y);
 			}
 		}
 	}

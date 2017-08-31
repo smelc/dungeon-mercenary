@@ -18,13 +18,12 @@ import com.hgames.core.gridelement.wall.Chest;
 import com.hgames.core.gridelement.wall.Forge;
 import com.hgames.core.gridelement.wall.ItemOnRack;
 import com.hgames.core.gridelement.wall.Torch;
-import com.hgames.core.level.Level;
-import com.hgames.core.level.LightLevelPlacement;
 import com.hgames.core.level.AltarAffectedPerlinCells.PatternKind;
+import com.hgames.core.level.Level;
 import com.hgames.core.level.Level.DestroyKind;
+import com.hgames.core.level.LightLevelPlacement;
 import com.hgames.core.messages.IMessages;
 
-import squidpony.SquidTags;
 import squidpony.squidmath.Coord;
 
 /**
@@ -142,7 +141,7 @@ public class WallTeleporter extends ThingTeleporter<IMapCell.Wall> {
 				 */
 				destroyWall(srcCoord);
 				if (Global.DEBUG)
-					Global.infoLog(SquidTags.GENERATION, "Destroying stair at " + srcCoord);
+					Global.infoLog(Tags.GENERATION, "Destroying stair at " + srcCoord);
 			}
 			return works;
 		}
@@ -167,7 +166,8 @@ public class WallTeleporter extends ThingTeleporter<IMapCell.Wall> {
 				mandatoryPath = level.getMapService().getMandatoryPath();
 				if (mandatoryPath == null) {
 					// Then try harder
-					final Queue<Coord> path = level.getMapService().getPathBetweenWalls(level.start.x, level.start.y, level.exit.x, level.exit.y, true);
+					final Queue<Coord> path = level.getMapService().getPathBetweenWalls(level.start.x,
+							level.start.y, level.exit.x, level.exit.y, true);
 					if (path == null) {
 						assert false;
 						return false;

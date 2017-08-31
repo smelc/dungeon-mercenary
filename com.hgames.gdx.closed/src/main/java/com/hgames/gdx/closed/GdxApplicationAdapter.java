@@ -14,13 +14,12 @@ import com.hgames.core.persistent.HProperties;
 import com.hgames.core.persistent.HPropertiesKeys;
 import com.hgames.gdx.closed.color.ColorCenter;
 import com.hgames.gdx.closed.screen.AbstractScreen;
-import com.hgames.gdx.closed.screen.StartupScreen;
 import com.hgames.gdx.closed.screen.AbstractScreen.ScreenInput;
+import com.hgames.gdx.closed.screen.StartupScreen;
 import com.hgames.gdx.gamejolt.requests.AuthRequest;
 import com.hgames.gdx.gamejolt.requests.OpenSessionRequest;
 import com.hgames.gdx.gamejolt.requests.PingSessionRequest;
 
-import squidpony.SquidTags;
 import squidpony.squidgrid.gui.gdx.IPanelBuilder;
 import squidpony.squidmath.Coord;
 
@@ -91,7 +90,7 @@ public final class GdxApplicationAdapter extends ApplicationAdapter {
 	@Override
 	public void render() {
 		if (screen == null) {
-			Global.errLog(SquidTags.SCREEN, "Unexpected state in " + getClass().getSimpleName()
+			Global.errLog(Tags.SCREEN, "Unexpected state in " + getClass().getSimpleName()
 					+ ": no screen. Recovering by creating the startup screen.");
 			/* This will allocate #screen */
 			resize(Gdx.graphics.getWidth(), Gdx.graphics.getHeight());
@@ -153,7 +152,7 @@ public final class GdxApplicationAdapter extends ApplicationAdapter {
 						/* It's not fullscreen now, let's change that */
 						final DisplayMode dm = Gdx.graphics.getDisplayMode();
 						final boolean set = Gdx.graphics.setFullscreenMode(dm);
-						Global.infoLog(SquidTags.SCREEN, set
+						Global.infoLog(Tags.SCREEN, set
 								? ("Changed display mode to fullscreen: " + dm.width + "x" + dm.height
 										+ " to honor preferences")
 								: ("Could not switch to fullscreen (" + dm.width + "x" + dm.height + ")"));
@@ -176,7 +175,7 @@ public final class GdxApplicationAdapter extends ApplicationAdapter {
 									/* Can do it */
 									final boolean set = Gdx.graphics.setWindowedMode(preferredWidth,
 											preferredHeight);
-									Global.infoLog(SquidTags.SCREEN,
+									Global.infoLog(Tags.SCREEN,
 											(set ? ("Could not honor preferred window size (" + preferredWidth
 													+ "x" + preferredHeight + ")")
 													: ("Changed window size to honor preferences") + " "
@@ -197,7 +196,7 @@ public final class GdxApplicationAdapter extends ApplicationAdapter {
 
 			desiredCellSize = PlatformDependent.getDesiredCellSize(properties);
 			if (-1 != desiredCellSize)
-				Gdx.app.log(SquidTags.LAYOUT, "Loaded stored desired cell size: " + desiredCellSize);
+				Gdx.app.log(Tags.LAYOUT, "Loaded stored desired cell size: " + desiredCellSize);
 
 			/* Reload, in case it changed */
 			final int w = Gdx.graphics.getWidth();
@@ -211,11 +210,11 @@ public final class GdxApplicationAdapter extends ApplicationAdapter {
 			final long start = System.currentTimeMillis();
 			screen.resize(width, height);
 			final long end = System.currentTimeMillis();
-			Global.infoLog(SquidTags.SCREEN, "Handled resize in " + (end - start) + "ms");
+			Global.infoLog(Tags.SCREEN, "Handled resize in " + (end - start) + "ms");
 			if (!Gdx.graphics.isFullscreen()) {
 				/* Save preferred windowed size */
 				final HProperties prefs = ipd.getProperties();
-				Global.infoLog(SquidTags.SCREEN,
+				Global.infoLog(Tags.SCREEN,
 						"About to store preferred windowed size: " + width + "x" + height);
 				prefs.setProperty(HPropertiesKeys.PREFERRED_WINDOW_WIDTH, String.valueOf(width));
 				prefs.setProperty(HPropertiesKeys.PREFERRED_WINDOW_HEIGHT, String.valueOf(height));

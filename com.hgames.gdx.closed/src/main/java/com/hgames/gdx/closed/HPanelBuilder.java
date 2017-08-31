@@ -5,9 +5,9 @@ import com.badlogic.gdx.assets.AssetManager;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.hgames.core.Global;
+import com.hgames.core.Tags;
 
 import squidpony.IColorCenter;
-import squidpony.SquidTags;
 import squidpony.squidgrid.gui.gdx.SquidPanelBuilder;
 
 /**
@@ -41,7 +41,7 @@ public class HPanelBuilder extends SquidPanelBuilder {
 				BitmapFont.class);
 		assetManager.load(descriptor);
 		assetManager.finishLoading();
-		Global.infoLog(SquidTags.LAYOUT, "Using font: " + fontname);
+		Global.infoLog(Tags.LAYOUT, "Using font: " + fontname);
 		return assetManager.get(descriptor);
 	}
 

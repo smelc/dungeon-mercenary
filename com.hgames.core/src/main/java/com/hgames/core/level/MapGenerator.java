@@ -9,6 +9,7 @@ import java.util.Map;
 import java.util.Queue;
 
 import com.hgames.core.Global;
+import com.hgames.core.Tags;
 import com.hgames.core.Utils;
 import com.hgames.core.game.Game.UnbuildableLevel;
 import com.hgames.core.grid.DungeonSymbols;
@@ -17,7 +18,6 @@ import com.hgames.rhogue.generation.corridor.CorridorComputer;
 import com.hgames.rhogue.generation.corridor.Corridors;
 import com.hgames.rhogue.generation.map.DungeonSymbol;
 
-import squidpony.SquidTags;
 import squidpony.squidgrid.mapping.Rectangle;
 import squidpony.squidgrid.mapping.RectangleRoomFinder;
 import squidpony.squidgrid.mapping.styled.TilesetType;
@@ -60,8 +60,8 @@ public interface MapGenerator {
 
 		/**
 		 * The path between stairs, that should not be blocked. Only consists of
-		 * cardinal moves. Beware that Level<?> takes ownership of this
-		 * set upon its creation.
+		 * cardinal moves. Beware that Level<?> takes ownership of this set upon
+		 * its creation.
 		 */
 		private final HashSet<Coord> pathBetweenStairs;
 
@@ -141,19 +141,18 @@ public interface MapGenerator {
 
 		public void removeRectangleRoom(Rectangle rectangle) {
 			if (rectangleRooms == null) {
-				Global.errLog(SquidTags.GENERATION, "Cannot book a Rectangle room before computing them");
+				Global.errLog(Tags.GENERATION, "Cannot book a Rectangle room before computing them");
 				return;
 			}
 			final boolean rmed = rectangleRooms.remove(rectangle);
 			if (!rmed)
-				Global.errLog(SquidTags.GENERATION, "Rectangle room already booked. A bug is likely lurking");
+				Global.errLog(Tags.GENERATION, "Rectangle room already booked. A bug is likely lurking");
 		}
 
 		public int getIndex(Rectangle r) {
 			final Integer idx = roomToIndex.get(r);
 			if (idx == null) {
-				Global.errLog(SquidTags.GENERATION,
-						"No such rectangle room:" + r + ". A bug is likely lurking");
+				Global.errLog(Tags.GENERATION, "No such rectangle room:" + r + ". A bug is likely lurking");
 				return -1;
 			} else
 				return idx;

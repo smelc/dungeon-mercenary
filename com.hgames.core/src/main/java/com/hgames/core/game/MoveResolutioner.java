@@ -28,26 +28,25 @@ import com.hgames.core.gridelement.wall.Chest;
 import com.hgames.core.gridelement.wall.Forge;
 import com.hgames.core.gridelement.wall.ItemOnWall;
 import com.hgames.core.gridelement.wall.Stair;
-import com.hgames.core.gridelement.wall.VanillaWall;
 import com.hgames.core.gridelement.wall.Stair.StairKind;
+import com.hgames.core.gridelement.wall.VanillaWall;
 import com.hgames.core.item.Item;
-import com.hgames.core.item.ItemNCoord;
 import com.hgames.core.item.Item.ItemKind;
+import com.hgames.core.item.ItemNCoord;
 import com.hgames.core.item.inventory.Inventory;
 import com.hgames.core.item.inventory.InventoryAddResult;
 import com.hgames.core.level.BarrelNCoord;
 import com.hgames.core.level.ILevelAddService;
 import com.hgames.core.level.Level;
-import com.hgames.core.level.Movable;
-import com.hgames.core.level.PlacementFallbackStrategies;
 import com.hgames.core.level.Level.LevelInput;
+import com.hgames.core.level.Movable;
 import com.hgames.core.level.Movable.MovableKind;
+import com.hgames.core.level.PlacementFallbackStrategies;
 import com.hgames.core.messages.IMessages;
 import com.hgames.core.move.IMoveResolution;
 import com.hgames.core.persistent.Save;
 import com.hgames.core.player.IWinOrLose;
 
-import squidpony.SquidTags;
 import squidpony.squidgrid.Direction;
 import squidpony.squidgrid.mapping.DungeonUtility;
 import squidpony.squidmath.Coord;
@@ -376,8 +375,7 @@ public final class MoveResolutioner<T> {
 					if (extraWelcome != null)
 						game.getMessageService().write(extraWelcome);
 					game.putAllOnScreen();
-					final Achievement a = com.hgames.core.achievements.Achievement
-							.getDepthReach(novel.depth);
+					final Achievement a = com.hgames.core.achievements.Achievement.getDepthReach(novel.depth);
 					if (a != null)
 						game.ac.recordAchievement(a);
 				}
@@ -614,7 +612,7 @@ public final class MoveResolutioner<T> {
 			try {
 				return changeLevel0(down, player);
 			} catch (UnbuildableLevel e) {
-				Global.infoLog(SquidTags.GENERATION, "Skipping an invalid level: " + e.getLocalizedMessage());
+				Global.infoLog(Tags.GENERATION, "Skipping an invalid level: " + e.getLocalizedMessage());
 				frustration++;
 			}
 		}
@@ -835,7 +833,7 @@ public final class MoveResolutioner<T> {
 					new PlacementFallbackStrategies.Radius(3), false);
 			final int diff = bbuf.size() - nbplaceds;
 			if (0 < diff && Global.DEBUG) {
-				Global.infoLog(SquidTags.GENERATION,
+				Global.infoLog(Tags.GENERATION,
 						"Could not place " + diff + " (previously fallen) barrel" + (diff == 1 ? "" : "s")
 								+ " after generating the level. About to forget "
 								+ (diff == 1 ? "it" : "them") + " forever");
@@ -848,7 +846,7 @@ public final class MoveResolutioner<T> {
 					new PlacementFallbackStrategies.Radius(3), false);
 			final int diff = ibuf.size() - nbplaceds;
 			if (0 < diff && Global.DEBUG) {
-				Global.infoLog(SquidTags.GENERATION,
+				Global.infoLog(Tags.GENERATION,
 						"Could not place " + diff + " (previously fallen) item" + (diff == 1 ? "" : "s")
 								+ " after generating the level. About to forget "
 								+ (diff == 1 ? "it" : "them") + " forever");

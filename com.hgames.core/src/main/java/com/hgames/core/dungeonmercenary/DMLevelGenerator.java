@@ -20,17 +20,17 @@ import com.hgames.core.grid.TextMapParser;
 import com.hgames.core.grid.TextMapParser.TextMapBuildingInstructions;
 import com.hgames.core.gridelement.IAnimate;
 import com.hgames.core.gridelement.wall.Altar;
-import com.hgames.core.gridelement.wall.ForgeKind;
 import com.hgames.core.gridelement.wall.Altar.AltarKind;
+import com.hgames.core.gridelement.wall.ForgeKind;
 import com.hgames.core.item.IItemGenerator;
 import com.hgames.core.level.BarrelKind;
 import com.hgames.core.level.ILevelBuildingInstructions;
-import com.hgames.core.level.Level;
-import com.hgames.core.level.LevelGenerator;
-import com.hgames.core.level.MapOnlyLevelBuildingInstructions;
 import com.hgames.core.level.ILevelBuildingInstructions.LevelKind;
 import com.hgames.core.level.IQuest.QuestKind;
+import com.hgames.core.level.Level;
+import com.hgames.core.level.LevelGenerator;
 import com.hgames.core.level.MapGenerator.RawMap;
+import com.hgames.core.level.MapOnlyLevelBuildingInstructions;
 import com.hgames.core.level.specialroom.SpecialRoomCreator;
 import com.hgames.core.level.specialroom.SpecialRoomKind;
 import com.hgames.core.level.specialroom.assassincorridor.AssassinCorridorCreator;
@@ -45,7 +45,6 @@ import com.hgames.core.pool.HPool;
 import com.hgames.lib.Ints;
 import com.hgames.lib.collection.multiset.EnumMultiset;
 
-import squidpony.SquidTags;
 import squidpony.squidmath.RNG;
 
 /**
@@ -176,7 +175,7 @@ public class DMLevelGenerator implements LevelGenerator {
 		else if (Level.MAX_DEPTH == depth)
 			return new DarkEternalNightColors();
 		else {
-			Global.errLog(SquidTags.GENERATION, "Unexpected state in " + getClass().getSimpleName()
+			Global.errLog(Tags.GENERATION, "Unexpected state in " + getClass().getSimpleName()
 					+ "::getGridColors(depth=" + depth + "). Defaulting to start theme (depth 1).");
 			return getGridColors(1);
 		}
@@ -477,7 +476,7 @@ public class DMLevelGenerator implements LevelGenerator {
 					return 0;
 			}
 		case ABANDONED_THRONE_ROOM:
-			Global.errLog(SquidTags.GENERATION, "Probability of " + qk + " quest should not be requested");
+			Global.errLog(Tags.GENERATION, "Probability of " + qk + " quest should not be requested");
 			return 0;
 		}
 		throw Utils.newUnmatchedISE(qk);
@@ -615,7 +614,7 @@ public class DMLevelGenerator implements LevelGenerator {
 			LevelKind lkind) {
 		final String filename = toFilename(lkind);
 		if (filename == null) {
-			Global.infoLog(SquidTags.GENERATION, "Defaulting to a generated map.");
+			Global.infoLog(Tags.GENERATION, "Defaulting to a generated map.");
 			return null;
 		}
 
@@ -627,7 +626,7 @@ public class DMLevelGenerator implements LevelGenerator {
 			return result;
 		} catch (Throwable e) {
 			Global.log(Tags.CUSTOM_MAP, "Could not load custom map: " + filename + ".", e);
-			Global.infoLog(SquidTags.GENERATION, "Defaulting to a generated map.");
+			Global.infoLog(Tags.GENERATION, "Defaulting to a generated map.");
 			return null;
 		}
 	}

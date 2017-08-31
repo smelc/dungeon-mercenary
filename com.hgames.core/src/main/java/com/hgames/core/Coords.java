@@ -3,7 +3,6 @@ package com.hgames.core;
 import java.util.Collection;
 import java.util.Comparator;
 
-import squidpony.SquidTags;
 import squidpony.squidgrid.Direction;
 import squidpony.squidmath.Coord;
 
@@ -98,7 +97,7 @@ public class Coords {
 				case DOWN:
 					return 1;
 				}
-				Global.errLog(SquidTags.GENERATION, "Unexpected state in Coorsd::compareCardinals");
+				Global.errLog(Tags.GENERATION, "Unexpected state in Coorsd::compareCardinals");
 				return 0;
 			}
 
@@ -124,7 +123,7 @@ public class Coords {
 				case DOWN_LEFT:
 					return 1;
 				}
-				Global.errLog(SquidTags.GENERATION, "Unexpected state in Coorsd::compareCardinals");
+				Global.errLog(Tags.GENERATION, "Unexpected state in Coorsd::compareCardinals");
 				return 0;
 			}
 		};

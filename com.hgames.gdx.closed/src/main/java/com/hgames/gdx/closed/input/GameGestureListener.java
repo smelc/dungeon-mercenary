@@ -5,12 +5,12 @@ import java.util.List;
 import com.badlogic.gdx.input.GestureDetector.GestureAdapter;
 import com.hgames.core.Global;
 import com.hgames.core.SizeManager;
+import com.hgames.core.Tags;
 import com.hgames.core.grid.DrawOptions;
 import com.hgames.core.gridelement.IAnimate;
 import com.hgames.core.level.Level;
 import com.hgames.gdx.closed.GDXGame;
 
-import squidpony.SquidTags;
 import squidpony.squidgrid.Direction;
 import squidpony.squidmath.Coord;
 
@@ -53,7 +53,7 @@ public class GameGestureListener extends GestureAdapter {
 			return false;
 
 		if (Global.DEBUG)
-			Global.infoLog(SquidTags.LAYOUT, "Receiving ZOOM request: " + initialDistance + "," + distance);
+			Global.infoLog(Tags.LAYOUT, "Receiving ZOOM request: " + initialDistance + "," + distance);
 
 		zoomSession.init(initialDistance);
 
@@ -63,29 +63,27 @@ public class GameGestureListener extends GestureAdapter {
 		final int cellSizeInitially = zoomSession.cellSizeInitially;
 
 		if (Global.DEBUG)
-			Global.infoLog(SquidTags.LAYOUT, "Cell size before zoom: " + cellSizeInitially);
+			Global.infoLog(Tags.LAYOUT, "Cell size before zoom: " + cellSizeInitially);
 
 		final int cellSizeNow = game.getSizeManager().cellPixelsHeight;
 
 		if (Global.DEBUG)
-			Global.infoLog(SquidTags.LAYOUT, "Cell size now: " + cellSizeNow);
+			Global.infoLog(Tags.LAYOUT, "Cell size now: " + cellSizeNow);
 
 		final int cellSizeAccordingToCurrentZoom = cellSizeInitially
 				+ (chunks) * (distance < initialDistance ? -1 : 1);
 
 		if (Global.DEBUG)
-			Global.infoLog(SquidTags.LAYOUT,
+			Global.infoLog(Tags.LAYOUT,
 					"Cell size according to current zoom: " + cellSizeAccordingToCurrentZoom);
 
 		if (cellSizeNow != cellSizeAccordingToCurrentZoom) {
 			if (game.acceptsCellSize(cellSizeAccordingToCurrentZoom)) {
 				if (Global.DEBUG)
-					Global.infoLog(SquidTags.LAYOUT,
-							"Changing cell size to " + cellSizeAccordingToCurrentZoom);
+					Global.infoLog(Tags.LAYOUT, "Changing cell size to " + cellSizeAccordingToCurrentZoom);
 				game.handleCellSize(cellSizeAccordingToCurrentZoom);
 			} else if (Global.DEBUG)
-				Global.infoLog(SquidTags.LAYOUT,
-						"Cannot change cell size to " + cellSizeAccordingToCurrentZoom);
+				Global.infoLog(Tags.LAYOUT, "Cannot change cell size to " + cellSizeAccordingToCurrentZoom);
 		}
 
 		return true;
@@ -187,8 +185,8 @@ public class GameGestureListener extends GestureAdapter {
 			if (!living.isEmpty() && l != null) {
 				final IAnimate ae = living.get(0);
 				game.putMapsOnScreen(DrawOptions.create(game.getCurrentLevel(),
-						Coord.get(panSession.initx, panSession.inity), ae, false,
-						game.shouldShowBurieds(), game.getStatusPanelHighlight()));
+						Coord.get(panSession.initx, panSession.inity), ae, false, game.shouldShowBurieds(),
+						game.getStatusPanelHighlight()));
 			}
 		}
 

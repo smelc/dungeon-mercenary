@@ -73,7 +73,6 @@ import com.hgames.lib.collection.list.Lists;
 import com.hgames.lib.color.IColor;
 import com.hgames.rhogue.game.IMessageService;
 
-import squidpony.SquidTags;
 import squidpony.panel.IColoredString;
 import squidpony.panel.ISquidPanel;
 import squidpony.squidgrid.Direction;
@@ -718,7 +717,7 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 		final int h = layers.getNumberOfVerticalVisibleCells();
 
 		if (map.fg.gridWidth() != w || map.fg.gridHeight() != h) {
-			Global.infoLog(SquidTags.LAYOUT, "Map panels need reallocating, because size of level changed.");
+			Global.infoLog(Tags.LAYOUT, "Map panels need reallocating, because size of level changed.");
 			buildPanels(w, h, false);
 			buildGDXActors(false);
 		}

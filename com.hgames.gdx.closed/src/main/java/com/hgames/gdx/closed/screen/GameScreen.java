@@ -28,7 +28,6 @@ import com.hgames.gdx.closed.GDXGame;
 import com.hgames.gdx.closed.IPlatformDependent;
 import com.hgames.lib.color.IColor;
 
-import squidpony.SquidTags;
 import squidpony.panel.IColoredString;
 import squidpony.squidmath.RNG;
 
@@ -110,7 +109,7 @@ public class GameScreen extends AbstractScreen<Color> {
 				ipd.getAchievementsAndHighScoresCenter().setHandler(result.getMenusManager());
 				return result;
 			} catch (UnbuildableLevel e) {
-				Global.log(SquidTags.GENERATION, "Skipping an unbuildable level: " + e.getLocalizedMessage(),
+				Global.log(Tags.GENERATION, "Skipping an unbuildable level: " + e.getLocalizedMessage(),
 						false);
 				frustration++;
 			}

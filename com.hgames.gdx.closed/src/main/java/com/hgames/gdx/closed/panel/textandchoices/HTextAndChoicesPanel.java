@@ -34,7 +34,6 @@ import com.hgames.gdx.closed.panel.HPanel;
 import com.hgames.gdx.closed.panel.HTextPanel;
 import com.hgames.gdx.closed.panel.IPanelWithBorder;
 
-import squidpony.SquidTags;
 import squidpony.panel.IColoredString;
 import squidpony.panel.IMarkup;
 import squidpony.squidgrid.gui.gdx.TextPanel;
@@ -253,7 +252,7 @@ public abstract class HTextAndChoicesPanel<T extends Color> extends IPanelWithBo
 				buttonsGroup.padLeft(inBetweenButtons);
 				buttonsGroup.padRight(inBetweenButtons);
 			} else {
-				Global.errLog(SquidTags.LAYOUT,
+				Global.errLog(Tags.LAYOUT,
 						"Cannot layout instance of " + getClass().getSimpleName() + " well");
 				/* It'll look bad */
 				buttonsGroup.space(0);

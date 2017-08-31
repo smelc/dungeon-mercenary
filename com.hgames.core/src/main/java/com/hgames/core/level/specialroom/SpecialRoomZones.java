@@ -1,7 +1,5 @@
 package com.hgames.core.level.specialroom;
 
-import static squidpony.SquidTags.GENERATION;
-
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
@@ -10,9 +8,10 @@ import java.util.Iterator;
 import java.util.List;
 
 import com.hgames.core.Global;
+import com.hgames.core.Tags;
 import com.hgames.core.Utils;
-import com.hgames.core.level.ZOIComputer;
 import com.hgames.core.level.MapGenerator.RawMap;
+import com.hgames.core.level.ZOIComputer;
 import com.hgames.core.pool.HPool;
 import com.hgames.rhogue.generation.corridor.Corridors;
 import com.hgames.rhogue.zone.Zones;
@@ -108,7 +107,7 @@ public class SpecialRoomZones {
 			final Zone next = it.next();
 			if (Zones.isAdjacentTo(next, c)) {
 				if (Global.DEBUG)
-					Global.infoLog(GENERATION, "Removed zone (" + next
+					Global.infoLog(Tags.GENERATION, "Removed zone (" + next
 							+ ") from candidates because it is adjacent to start or exit (" + c + ")");
 				it.remove();
 			}

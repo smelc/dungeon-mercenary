@@ -6,6 +6,7 @@ import java.util.List;
 import java.util.Set;
 
 import com.hgames.core.Global;
+import com.hgames.core.Tags;
 import com.hgames.core.gridelement.IMapCell;
 import com.hgames.core.gridelement.IMapCell.Floor.FloorAttribute;
 import com.hgames.core.item.Item;
@@ -13,8 +14,8 @@ import com.hgames.core.item.bomb.Bomb;
 import com.hgames.core.item.bomb.Bomb.BombKind;
 import com.hgames.core.item.potion.Potion;
 import com.hgames.core.item.spell.Spell;
-import com.hgames.core.item.spell.SpellImpl;
 import com.hgames.core.item.spell.Spell.SpellKind;
+import com.hgames.core.item.spell.SpellImpl;
 import com.hgames.core.level.BarrelKind;
 import com.hgames.core.level.IEventHandler;
 import com.hgames.core.level.Level;
@@ -30,7 +31,6 @@ import com.hgames.lib.collection.Collections;
 import com.hgames.lib.collection.list.Lists;
 import com.hgames.rhogue.zone.Zones;
 
-import squidpony.SquidTags;
 import squidpony.squidgrid.Direction;
 import squidpony.squidgrid.zone.Zone;
 import squidpony.squidmath.Coord;
@@ -152,7 +152,7 @@ public class ClosingRoomTrapCreator extends AbstractSpecialRoomCreator {
 		} else {
 			/* A spell of teleportation */
 			if (roll < 0 || 3 < roll) {
-				Global.errLog(SquidTags.GENERATION,
+				Global.errLog(Tags.GENERATION,
 						"Expected a roll in between 0 (inclusive) and 3 (inclusive). Received: " + roll);
 				assert false;
 			}

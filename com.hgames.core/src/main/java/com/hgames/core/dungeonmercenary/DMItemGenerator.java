@@ -4,12 +4,13 @@ import java.util.ArrayList;
 import java.util.List;
 
 import com.hgames.core.Global;
+import com.hgames.core.Tags;
 import com.hgames.core.Utils;
 import com.hgames.core.item.IItemGenerator;
 import com.hgames.core.item.IRunic;
+import com.hgames.core.item.IRunic.RunicKind;
 import com.hgames.core.item.IRunics;
 import com.hgames.core.item.Item;
-import com.hgames.core.item.IRunic.RunicKind;
 import com.hgames.core.item.Item.ItemKind;
 import com.hgames.core.item.bomb.Bomb;
 import com.hgames.core.item.bomb.Bomb.BombKind;
@@ -19,7 +20,6 @@ import com.hgames.core.level.Level;
 import com.hgames.core.level.LevelGenerator;
 import com.hgames.core.level.specialroom.SpecialRoomCreator;
 
-import squidpony.SquidTags;
 import squidpony.squidmath.LightRNG;
 import squidpony.squidmath.RNG;
 
@@ -128,7 +128,7 @@ final class DMItemGenerator extends IItemGenerator.Skeleton {
 				additional = getShield(stable, depth);
 				break;
 			default:
-				Global.errLog(SquidTags.GENERATION,
+				Global.errLog(Tags.GENERATION,
 						"Unexpected state in " + getClass().getSimpleName() + "#getItemForRack");
 				continue;
 			}
@@ -160,7 +160,7 @@ final class DMItemGenerator extends IItemGenerator.Skeleton {
 				result.add(getRing(stable));
 				break;
 			default:
-				Global.errLog(SquidTags.GENERATION, "Unexpected index in " + getClass().getSimpleName()
+				Global.errLog(Tags.GENERATION, "Unexpected index in " + getClass().getSimpleName()
 						+ "::getBookshelfInGoblinThroneRoom: " + idx);
 			}
 		}
@@ -199,7 +199,7 @@ final class DMItemGenerator extends IItemGenerator.Skeleton {
 				print.append(distri[i].toString());
 			}
 			print.append("]");
-			Global.infoLog(SquidTags.GENERATION, print.toString());
+			Global.infoLog(Tags.GENERATION, print.toString());
 		}
 		return stable.getRandomElement(distri);
 	}

@@ -5,8 +5,15 @@ package com.hgames.core;
  * 
  * @author smelC
  */
-// FIXME Use com.hgames.lib's TAGS instead
+// FIXME Use com.hgames.rhogue's TAGS instead
 public class Tags {
+
+	// FIXME CH REMOVE ME
+	public static final String SCREEN = "screen";
+	// FIXME CH REMOVE ME
+	public static final String LAYOUT = "layout";
+	// FIXME CH REMOVE ME
+	public static final String GENERATION = "generation";
 
 	public static final String ACHIEVEMENTS = "achievements";
 

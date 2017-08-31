@@ -25,7 +25,6 @@ import com.hgames.core.pool.HPool;
 import com.hgames.core.team.Team;
 import com.hgames.lib.collection.Union;
 
-import squidpony.SquidTags;
 import squidpony.squidgrid.Direction;
 import squidpony.squidgrid.mapping.DungeonUtility;
 import squidpony.squidmath.Bresenham;
@@ -491,7 +490,7 @@ public class LevelUtils {
 			for (int y = 0; y < height; y++) {
 				final char c = rawMap[x][y];
 				if (!valids.contains(c)) {
-					Global.errLog(SquidTags.GENERATION,
+					Global.errLog(Tags.GENERATION,
 							"Raw map contains a non-raw symbol at " + x + "," + y + ": " + c);
 					assert false;
 					return false;

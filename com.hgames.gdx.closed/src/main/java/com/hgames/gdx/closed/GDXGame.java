@@ -81,7 +81,6 @@ import com.hgames.rhogue.game.IPlayerService;
 
 import squidpony.ColoredStringList;
 import squidpony.IFilter;
-import squidpony.SquidTags;
 import squidpony.panel.IColoredString;
 import squidpony.panel.ISquidPanel;
 import squidpony.squidgrid.Direction;
@@ -168,7 +167,7 @@ public final class GDXGame extends Game<Color> {
 	public void go(boolean save, boolean startup, boolean buildNonMapPanels) {
 		final Level<Color> current = getCurrentLevel();
 		if (current == null) {
-			Global.errLog(SquidTags.LAYOUT,
+			Global.errLog(Tags.LAYOUT,
 					"Cannot go, because current level isn't set. This is really really bad.");
 			return;
 		}
@@ -730,7 +729,7 @@ public final class GDXGame extends Game<Color> {
 
 		go(false, false, true);
 
-		Global.infoLog(SquidTags.LAYOUT, "New cell size: " + sizeManager.cellPixelsHeight);
+		Global.infoLog(Tags.LAYOUT, "New cell size: " + sizeManager.cellPixelsHeight);
 	}
 
 	/**
@@ -852,7 +851,7 @@ public final class GDXGame extends Game<Color> {
 			 * Should not happen, but harmless (it's just that we aren't using
 			 * the AssetManager).
 			 */
-			Global.errLog(SquidTags.LAYOUT, "Unexpected state in GDXGame#getPanelBuilder, recovering...");
+			Global.errLog(Tags.LAYOUT, "Unexpected state in GDXGame#getPanelBuilder, recovering...");
 			return new HPanelBuilder(colorCenter, null);
 		} else
 			return gameScreen.getPanelBuilder();
@@ -986,7 +985,7 @@ public final class GDXGame extends Game<Color> {
 					: sizeManager.getMapPixelsBottomLeft(currentLevel.getWidth(), currentLevel.getHeight());
 			final int mx, my;
 			if (mpl == null) {
-				Global.errLog(SquidTags.LAYOUT,
+				Global.errLog(Tags.LAYOUT,
 						"Using a default position for the map as I cannot determine it correctly.");
 				mx = sizeManager.leftMargin;
 				my = sizeManager.statusPanelVerticalCells * sizeManager.cellPixelsHeight;
@@ -995,7 +994,7 @@ public final class GDXGame extends Game<Color> {
 				my = mpl.y;
 			}
 			if (Global.DEBUG)
-				Global.infoLog(SquidTags.LAYOUT, "Setting mapGroup at " + mx + "," + my);
+				Global.infoLog(Tags.LAYOUT, "Setting mapGroup at " + mx + "," + my);
 			mapGroup.setPosition(mx, my);
 
 			mapGroup.addActorAt(0, mapBGPanel);

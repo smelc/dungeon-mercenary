@@ -10,12 +10,10 @@ import com.badlogic.gdx.scenes.scene2d.utils.SpriteDrawable;
 import com.hgames.core.Global;
 import com.hgames.core.Tags;
 import com.hgames.core.TextureNameProvider;
-import com.hgames.core.Utils;
 import com.hgames.core.TextureNameProvider.ScrollBarKind;
+import com.hgames.core.Utils;
 import com.hgames.gdx.Disposables;
 import com.hgames.gdx.GDXUtils;
-
-import squidpony.SquidTags;
 
 /**
  * @author smelC
@@ -128,7 +126,7 @@ public final class HAssetManager extends AssetManager {
 			result = getSerifFontUnsafely(cellHeight + (correction ? 1 : 0));
 		}
 		if (correction && shouldBeExact) {
-			Global.log(SquidTags.LAYOUT, "Font size shouldn't need any correction: " + cellHeight
+			Global.log(Tags.LAYOUT, "Font size shouldn't need any correction: " + cellHeight
 					+ ", but a correction was needed. This should be harmless.", true);
 		}
 		return result;

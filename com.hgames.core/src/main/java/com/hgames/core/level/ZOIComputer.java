@@ -8,11 +8,11 @@ import java.util.Map;
 import java.util.Set;
 
 import com.hgames.core.Global;
+import com.hgames.core.Tags;
 import com.hgames.core.level.MapGenerator.RawMap;
 import com.hgames.rhogue.generation.corridor.Corridors;
 import com.hgames.rhogue.generation.map.DungeonSymbol;
 
-import squidpony.SquidTags;
 import squidpony.squidai.ZOI;
 import squidpony.squidgrid.Radius;
 import squidpony.squidgrid.mapping.Rectangle;
@@ -45,7 +45,7 @@ public class ZOIComputer {
 
 		final short[] s = centerToRedCarpetZOI.get(roomCenter);
 		if (s == null) {
-			Global.infoLog(SquidTags.GENERATION, "Asking the ZOI of an unknown center: " + roomCenter);
+			Global.infoLog(Tags.GENERATION, "Asking the ZOI of an unknown center: " + roomCenter);
 			return new Coord[0];
 		}
 

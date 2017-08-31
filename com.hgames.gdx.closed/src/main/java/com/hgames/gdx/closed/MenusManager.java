@@ -49,9 +49,11 @@ import com.hgames.gdx.closed.panel.CastPanel;
 import com.hgames.gdx.closed.panel.ChooseBoostRunicDestinationPanel;
 import com.hgames.gdx.closed.panel.ConcreteHTextMenu;
 import com.hgames.gdx.closed.panel.ConcreteTextPanel;
+import com.hgames.gdx.closed.panel.DescriptionSolver.ExplorePanel;
 import com.hgames.gdx.closed.panel.DropPanel;
 import com.hgames.gdx.closed.panel.ForgePanel;
 import com.hgames.gdx.closed.panel.HPanel;
+import com.hgames.gdx.closed.panel.HPanel.PanelKind;
 import com.hgames.gdx.closed.panel.InGameMenu;
 import com.hgames.gdx.closed.panel.InventoryPanel;
 import com.hgames.gdx.closed.panel.QuaffPanel;
@@ -60,8 +62,6 @@ import com.hgames.gdx.closed.panel.SuggestionPanel;
 import com.hgames.gdx.closed.panel.ThrowPanel;
 import com.hgames.gdx.closed.panel.TightTextMenu;
 import com.hgames.gdx.closed.panel.UnequipPanel;
-import com.hgames.gdx.closed.panel.DescriptionSolver.ExplorePanel;
-import com.hgames.gdx.closed.panel.HPanel.PanelKind;
 import com.hgames.gdx.closed.panel.itempanel.ArmorItemPanel;
 import com.hgames.gdx.closed.panel.itempanel.BombItemPanel;
 import com.hgames.gdx.closed.panel.itempanel.IRunicItemPanel;
@@ -75,7 +75,6 @@ import com.hgames.gdx.closed.panel.textandchoices.DiveIntoTheDepthsQuestionPanel
 import com.hgames.gdx.closed.panel.textandchoices.YouCannotDiveIntoTheDepthsPanel;
 
 import squidpony.ColoredStringList;
-import squidpony.SquidTags;
 import squidpony.panel.IColoredString;
 import squidpony.squidgrid.Direction;
 import squidpony.squidgrid.gui.gdx.UIUtil;
@@ -512,7 +511,7 @@ public class MenusManager implements IGameMenusManager, AchievementsRecordingHan
 		panel = menu;
 
 		final ScrollPane scrollPane = menu.getScrollPane();
-		Global.infoLog(SquidTags.LAYOUT, "Adding actor: " + panel);
+		Global.infoLog(Tags.LAYOUT, "Adding actor: " + panel);
 		game.stage.addActor(scrollPane);
 
 		final SizeManager szm = game.getSizeManager();
@@ -539,7 +538,7 @@ public class MenusManager implements IGameMenusManager, AchievementsRecordingHan
 			Collection<? extends IColoredString<Color>> text, boolean takeFocus) {
 		panel = menu;
 		final ScrollPane scrollPane = menu.getScrollPane();
-		Global.infoLog(SquidTags.LAYOUT, "Adding actor: " + panel);
+		Global.infoLog(Tags.LAYOUT, "Adding actor: " + panel);
 		game.stage.addActor(scrollPane);
 
 		menu.init(game, text, true);
@@ -559,7 +558,7 @@ public class MenusManager implements IGameMenusManager, AchievementsRecordingHan
 	protected void layoutInGameMenuAtMapTopWhat(InGameMenu bp, boolean takeFocus, boolean left) {
 		panel = bp;
 		final ScrollPane scrollPane = bp.getScrollPane();
-		Global.infoLog(SquidTags.LAYOUT, "Adding actor: " + panel);
+		Global.infoLog(Tags.LAYOUT, "Adding actor: " + panel);
 		game.stage.addActor(scrollPane);
 
 		final SizeManager szm = game.getSizeManager();
@@ -596,7 +595,7 @@ public class MenusManager implements IGameMenusManager, AchievementsRecordingHan
 		assert 0 <= ypos;
 
 		if (Global.DEBUG)
-			Global.infoLog(SquidTags.LAYOUT,
+			Global.infoLog(Tags.LAYOUT,
 					"Adding actor for: " + tp + " at " + layout + " (" + xpos + "," + ypos + ")");
 		game.stage.addActor(a);
 

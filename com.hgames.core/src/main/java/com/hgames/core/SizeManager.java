@@ -2,7 +2,6 @@ package com.hgames.core;
 
 import com.hgames.core.game.IGame;
 
-import squidpony.SquidTags;
 import squidpony.squidmath.Coord;
 
 /**
@@ -251,7 +250,7 @@ public class SizeManager {
 	}
 
 	private void print(String s) {
-		Global.infoLog(SquidTags.LAYOUT, s);
+		Global.infoLog(Tags.LAYOUT, s);
 	}
 
 	private static int getMargin(int pixels, boolean bigOrSmall) {

@@ -6,12 +6,12 @@ import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.InputMultiplexer;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.scenes.scene2d.ui.ScrollPane;
+import com.hgames.core.Tags;
 import com.hgames.gdx.closed.AnywhereInputProcessor;
 import com.hgames.gdx.closed.HAssetManager;
 import com.hgames.gdx.closed.panel.ConcreteTextPanel;
 import com.hgames.gdx.closed.panel.HPanel.PanelKind;
 
-import squidpony.SquidTags;
 import squidpony.panel.IColoredString;
 import squidpony.squidgrid.gui.gdx.TextPanel;
 
@@ -45,7 +45,7 @@ public abstract class TextScreen extends AbstractTextScreen<Color> {
 					PanelKind.OTHER_NO_INNER_MARGIN);
 
 			if (text == null) {
-				Gdx.app.log(SquidTags.SCREEN,
+				Gdx.app.log(Tags.SCREEN,
 						"Cannot display null list of text in " + getClass().getSimpleName());
 				return;
 			}

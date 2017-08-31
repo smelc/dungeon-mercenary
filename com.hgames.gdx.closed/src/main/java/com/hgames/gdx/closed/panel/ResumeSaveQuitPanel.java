@@ -8,6 +8,7 @@ import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.g2d.Batch;
 import com.badlogic.gdx.scenes.scene2d.Actor;
 import com.badlogic.gdx.scenes.scene2d.ui.ScrollPane;
+import com.hgames.core.Tags;
 import com.hgames.core.achievements.AchievementsAndHighScoresCenter;
 import com.hgames.core.highscores.HighScore;
 import com.hgames.core.messages.IMessages;
@@ -15,7 +16,6 @@ import com.hgames.core.player.IWinOrLose;
 import com.hgames.gdx.closed.GDXGame;
 import com.hgames.gdx.closed.IPlatformDependent;
 
-import squidpony.SquidTags;
 import squidpony.panel.IColoredString;
 
 /**
@@ -120,7 +120,7 @@ public final class ResumeSaveQuitPanel extends ConcreteHTextMenu {
 			ipd.destroyCurrentSave();
 			game.gameScreen.goBackToStartupMenu();
 		} else
-			Gdx.app.log(SquidTags.SCREEN, "Unexpected button index in Resume/Save/Quit screen: " + idx);
+			Gdx.app.log(Tags.SCREEN, "Unexpected button index in Resume/Save/Quit screen: " + idx);
 	}
 
 	@Override

@@ -25,7 +25,6 @@ import com.hgames.core.Tags;
 import com.hgames.core.panel.SkeletalButtonsMenu;
 import com.hgames.gdx.closed.actor.HInMenuButton;
 
-import squidpony.SquidTags;
 import squidpony.panel.IColoredString;
 import squidpony.panel.IMarkup;
 import squidpony.squidgrid.gui.gdx.UIUtil;
@@ -441,7 +440,7 @@ public abstract class TextMenu<T extends Color> extends SkeletalButtonsMenu<T> {
 	private void addListener(int buttonIndex, EventListener listener) {
 		final SnapshotArray<Actor> children = this.group.getChildren();
 		if (children.size <= buttonIndex) {
-			Global.errLog(SquidTags.LAYOUT,
+			Global.errLog(Tags.LAYOUT,
 					getClass().getSimpleName() + ": no such button index: " + buttonIndex);
 			return;
 		}

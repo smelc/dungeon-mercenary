@@ -4,6 +4,7 @@ import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Graphics.DisplayMode;
 import com.badlogic.gdx.graphics.Color;
 import com.hgames.core.Global;
+import com.hgames.core.Tags;
 import com.hgames.core.Utils;
 import com.hgames.core.color.HColorCenter;
 import com.hgames.core.persistent.HProperties;
@@ -14,7 +15,6 @@ import com.hgames.gdx.closed.HPoolImpl;
 import com.hgames.gdx.closed.IPlatformDependent;
 import com.hgames.gdx.closed.PlatformDependent;
 
-import squidpony.SquidTags;
 import squidpony.squidgrid.gui.gdx.AbstractSquidScreen;
 import squidpony.squidgrid.gui.gdx.IPanelBuilder;
 import squidpony.squidgrid.gui.gdx.ScreenSizeManager;
@@ -80,7 +80,7 @@ public abstract class AbstractScreen<T extends Color> extends AbstractSquidScree
 	 * only on desktop.
 	 */
 	public void toggleFullScreen() {
-		Global.infoLog(SquidTags.SCREEN, "Receiving F11 request");
+		Global.infoLog(Tags.SCREEN, "Receiving F11 request");
 		switch (Gdx.app.getType()) {
 		case Android:
 		case Applet:
@@ -135,7 +135,7 @@ public abstract class AbstractScreen<T extends Color> extends AbstractSquidScree
 		prefs.setProperty(HPropertiesKeys.PREFER_FULLSCREEN, String.valueOf(true));
 		ipd_.writePreferences(prefs);
 		final boolean set = Gdx.graphics.setFullscreenMode(dm);
-		Global.infoLog(SquidTags.SCREEN, (set ? "Switched" : "Could not switch") + " display mode " + dm.width
+		Global.infoLog(Tags.SCREEN, (set ? "Switched" : "Could not switch") + " display mode " + dm.width
 				+ "x" + dm.height + " to fullscreen");
 	}
 
@@ -149,10 +149,10 @@ public abstract class AbstractScreen<T extends Color> extends AbstractSquidScree
 		final int finalh = height != -1 && height <= dm.height ? height : height / 2;
 		final boolean set = Gdx.graphics.setWindowedMode(finalw, finalh);
 		if (finalw == width && finalh == height)
-			Global.infoLog(SquidTags.SCREEN, (set ? "Switched" : "Could not switch")
+			Global.infoLog(Tags.SCREEN, (set ? "Switched" : "Could not switch")
 					+ " to stored windowed mode: " + width + "x" + height);
 		else
-			Global.infoLog(SquidTags.SCREEN, (set ? "Switched" : "Could not switch") + " to halfscreen mode: "
+			Global.infoLog(Tags.SCREEN, (set ? "Switched" : "Could not switch") + " to halfscreen mode: "
 					+ finalw + "x" + finalh);
 		if (set) {
 			assert prefs != null;

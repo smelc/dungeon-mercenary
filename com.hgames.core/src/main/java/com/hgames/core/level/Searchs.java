@@ -1,12 +1,12 @@
 package com.hgames.core.level;
 
 import com.hgames.core.Global;
+import com.hgames.core.Tags;
 import com.hgames.core.Utils;
 import com.hgames.core.grid.DungeonSymbols;
 import com.hgames.core.level.Level.SearchMapsKind;
 import com.hgames.rhogue.generation.map.DungeonSymbol;
 
-import squidpony.SquidTags;
 import squidpony.squidai.DijkstraMap;
 import squidpony.squidmath.AStarSearch;
 
@@ -24,7 +24,7 @@ public class Searchs {
 			for (int y = 0; y < height; y++) {
 				final DungeonSymbol rms = DungeonSymbols.ofSym(rawMap[x][y]);
 				if (rms == null) {
-					Global.errLog(SquidTags.GENERATION, "Unexpected state in Level::getAStarSearch");
+					Global.errLog(Tags.GENERATION, "Unexpected state in Level::getAStarSearch");
 					weights[x][y] = 0d;
 					continue;
 				}
@@ -61,7 +61,7 @@ public class Searchs {
 				for (int y = 0; y < height; y++) {
 					final DungeonSymbol rms = DungeonSymbols.ofSym(rawMap[x][y]);
 					if (rms == null) {
-						Global.errLog(SquidTags.GENERATION, "Unexpected state in Level::getAStarSearch");
+						Global.errLog(Tags.GENERATION, "Unexpected state in Level::getAStarSearch");
 						weights[x][y] = 0d;
 						continue;
 					}

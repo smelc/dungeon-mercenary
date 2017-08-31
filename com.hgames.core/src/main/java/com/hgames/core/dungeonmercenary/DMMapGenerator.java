@@ -17,6 +17,7 @@ import java.util.Set;
 
 import com.hgames.core.Coords;
 import com.hgames.core.Global;
+import com.hgames.core.Tags;
 import com.hgames.core.Utils;
 import com.hgames.core.color.ForestColors;
 import com.hgames.core.color.MudColors;
@@ -34,7 +35,6 @@ import com.hgames.rhogue.generation.corridor.CorridorComputer;
 import com.hgames.rhogue.generation.map.DungeonSymbol;
 import com.hgames.rhogue.zone.Zones;
 
-import squidpony.SquidTags;
 import squidpony.squidgrid.Direction;
 import squidpony.squidgrid.Splash;
 import squidpony.squidgrid.iterator.SquidIterators;
@@ -88,7 +88,7 @@ public class DMMapGenerator implements MapGenerator {
 		if (4 <= depth && depth <= 7) {
 			/* Undead desolation */
 			if (Global.DEBUG)
-				Global.infoLog(SquidTags.GENERATION, "Using map generator for 4 <= depth <= 7");
+				Global.infoLog(Tags.GENERATION, "Using map generator for 4 <= depth <= 7");
 			final MixedGenerator mg = new MixedGenerator(width, height, stable);
 			mg.putBoxRoomCarvers(getBoxRoomCarvers(depth));
 			mg.putCaveCarvers(getCaveCarvers(depth));
@@ -98,7 +98,7 @@ public class DMMapGenerator implements MapGenerator {
 			baseMap = mg.generate();
 		} else {
 			baseMap = null;
-			Global.infoLog(SquidTags.GENERATION, "Using map generator for depth < 4 && 8 <= depth");
+			Global.infoLog(Tags.GENERATION, "Using map generator for depth < 4 && 8 <= depth");
 		}
 		final char[][] result = baseMap == null ? dg.generate(getTilesetType(depth)) : dg.generate(baseMap);
 
@@ -160,7 +160,7 @@ public class DMMapGenerator implements MapGenerator {
 				stairUp = generateStair(result, validWallsForStairs, false);
 			assert stairUp != null;
 			if (Global.DEBUG)
-				Global.infoLog(SquidTags.GENERATION,
+				Global.infoLog(Tags.GENERATION,
 						"Generated " + (arch ? "arch" : "upward stair") + " at " + stairUp);
 			stairDown = generateStair(result, validWallsForStairs, true);
 			assert stairDown != null;
@@ -168,7 +168,7 @@ public class DMMapGenerator implements MapGenerator {
 				throw new UnbuildableLevel("Placed stair down and stair up at the same position: " + stairDown
 						+ ". This is invalid.");
 			if (Global.DEBUG)
-				Global.infoLog(SquidTags.GENERATION, "Generated "
+				Global.infoLog(Tags.GENERATION, "Generated "
 						+ (depth == Level.MAX_DEPTH ? "escape" : "downward stair") + " at " + stairDown);
 		}
 
@@ -185,7 +185,7 @@ public class DMMapGenerator implements MapGenerator {
 			final Queue<Coord> path = findCardinalPath(stairsMap, stairUp, stairDown);
 			if (path == null) {
 				if (Global.DEBUG)
-					Global.errLog(SquidTags.GENERATION, "Discarding level " + Grids.printc(result));
+					Global.errLog(Tags.GENERATION, "Discarding level " + Grids.printc(result));
 				throw new UnbuildableLevel("Cannot find path between stairs");
 			}
 			betweenStairs = Utils.toHashSet(path);
@@ -289,7 +289,7 @@ public class DMMapGenerator implements MapGenerator {
 			nbRemoveds += removeUselessDoors(gmap.rawMap, eastWestDoors, true);
 			nbRemoveds += removeUselessDoors(gmap.rawMap, southNorthDoors, false);
 			if (1 <= nbRemoveds)
-				Global.infoLog(SquidTags.GENERATION, "Removed " + nbRemoveds + " door"
+				Global.infoLog(Tags.GENERATION, "Removed " + nbRemoveds + " door"
 						+ (nbRemoveds == 1 ? "" : "s") + " during postprocessing.");
 		}
 
@@ -463,11 +463,11 @@ public class DMMapGenerator implements MapGenerator {
 			return;
 		if (Global.DEBUG) {
 			final int nb = zonesToFix.size();
-			Global.infoLog(SquidTags.GENERATION, "Chasm border has " + nb + " zone(s) to fix");
+			Global.infoLog(Tags.GENERATION, "Chasm border has " + nb + " zone(s) to fix");
 			final StringBuilder sizes = new StringBuilder();
 			for (Collection<?> zoneToFix : zonesToFix)
 				sizes.append((sizes.length() == 0 ? "" : ", ") + zoneToFix.size());
-			Global.infoLog(SquidTags.GENERATION,
+			Global.infoLog(Tags.GENERATION,
 					"Size of the zone" + (nb == 1 ? "" : "s") + ": " + sizes.toString());
 		}
 		final ArrayList<Zone> zToFix = new ArrayList<Zone>(zonesToFix.size());
@@ -480,12 +480,12 @@ public class DMMapGenerator implements MapGenerator {
 			/* Nothing more to do */
 			return;
 		if (possibleBridgesStarts.isEmpty()) {
-			Global.infoLog(SquidTags.GENERATION,
+			Global.infoLog(Tags.GENERATION,
 					"Cannot fix connectivity of zones disconnected by chasm, as there's no possible bridge starting point");
 			return;
 		}
 		if (Global.DEBUG)
-			Global.infoLog(SquidTags.GENERATION, "Still " + zToFix.size()
+			Global.infoLog(Tags.GENERATION, "Still " + zToFix.size()
 					+ " zone(s) to connect to the main dungeon, will be done with bridges");
 		doGoodBridges(gmap, zToFix, possibleBridgesStarts);
 		if (zToFix.isEmpty())
@@ -509,7 +509,7 @@ public class DMMapGenerator implements MapGenerator {
 			if (possibleEnds.isEmpty()) {
 				/* Zone cannot be connected, wallifying it */
 				if (Global.DEBUG)
-					Global.infoLog(SquidTags.GENERATION, "Turning zone of size " + z.size()
+					Global.infoLog(Tags.GENERATION, "Turning zone of size " + z.size()
 							+ " into walls, because it has no valid bridge endpoint");
 				changeSymbol(gmap, z, null, DungeonSymbol.WALL);
 				it.remove();
@@ -559,9 +559,9 @@ public class DMMapGenerator implements MapGenerator {
 				assert dir.isCardinal();
 				lastOrientation = dir == Direction.LEFT || dir == Direction.RIGHT;
 				if (Global.DEBUG) {
-					Global.infoLog(SquidTags.GENERATION,
+					Global.infoLog(Tags.GENERATION,
 							"Built a 'good' bridge to zone of size " + zToFix.get(i).size());
-					Global.infoLog(SquidTags.GENERATION,
+					Global.infoLog(Tags.GENERATION,
 							"Bridge goes from " + pair.fst + " to " + pair.snd + " and is of size " + bsz);
 				}
 				zToFix.remove(i);
@@ -589,13 +589,13 @@ public class DMMapGenerator implements MapGenerator {
 			if (pair == null) {
 				assert possibleBridgesStarts.isEmpty() || possibleBridgeEnd.isEmpty();
 				if (Global.DEBUG) {
-					Global.infoLog(SquidTags.GENERATION, "Zone of size " + zToFix.get(i).size()
+					Global.infoLog(Tags.GENERATION, "Zone of size " + zToFix.get(i).size()
 							+ " has no bridge endpoint. Cannot connect it");
 				}
 			} else {
 				final int len = bb.build(stable, pair.fst, pair.snd, null, false);
 				if (Global.DEBUG)
-					Global.infoLog(SquidTags.GENERATION, "Built crappy bridge of length " + len);
+					Global.infoLog(Tags.GENERATION, "Built crappy bridge of length " + len);
 				zToFix.remove(i);
 				i--;
 			}
@@ -652,7 +652,7 @@ public class DMMapGenerator implements MapGenerator {
 			zoneToMerge.put(dst, merge);
 			zonesToFix.add(merge);
 			if (Global.DEBUG && !zonesToFix.isEmpty())
-				Global.infoLog(SquidTags.GENERATION, "Still " + zonesToFix.size() + " zone(s) to fix");
+				Global.infoLog(Tags.GENERATION, "Still " + zonesToFix.size() + " zone(s) to fix");
 		}
 	}
 
@@ -660,7 +660,7 @@ public class DMMapGenerator implements MapGenerator {
 		assert src != dst;
 		final Pair<Coord, Coord> link = Zones.getAClosestPair(src, dst);
 		if (link == null) {
-			Global.errLog(SquidTags.GENERATION, "Unexpectedly found no connection between zones");
+			Global.errLog(Tags.GENERATION, "Unexpectedly found no connection between zones");
 			assert false;
 			return null;
 		}
@@ -668,12 +668,12 @@ public class DMMapGenerator implements MapGenerator {
 				? connectAdjacentCells(gmap, link.fst, link.snd)
 				: makeCorridor(gmap, link.fst, false, link.snd, false);
 		if (connection == null || connection.isEmpty()) {
-			Global.errLog(SquidTags.GENERATION, "Unexpectedly computed an empty connection between zones");
+			Global.errLog(Tags.GENERATION, "Unexpectedly computed an empty connection between zones");
 			return null;
 		}
 		final Zone merge = Zones.union(src, dst, new ListZone(connection));
 		if (Global.DEBUG)
-			Global.infoLog(SquidTags.GENERATION, "Connected zone of size " + src.size() + " and zone of size "
+			Global.infoLog(Tags.GENERATION, "Connected zone of size " + src.size() + " and zone of size "
 					+ dst.size() + " with a corridor of length " + connection.size());
 		return merge;
 	}
@@ -684,13 +684,13 @@ public class DMMapGenerator implements MapGenerator {
 			return Collections.emptyList();
 		}
 		if (!src.isAdjacent(dst)) {
-			Global.errLog(SquidTags.GENERATION,
+			Global.errLog(Tags.GENERATION,
 					"I was expecting adjacent cells here, but I'll recover; because I'm nice");
 			return makeCorridor(gmap, src, false, dst, false);
 		}
 		final Direction dir = src.toGoTo(dst);
 		if (dir.isCardinal()) {
-			Global.errLog(SquidTags.GENERATION,
+			Global.errLog(Tags.GENERATION,
 					"I should not need to connect cardinally adjacent cells (" + src + " and " + dst);
 			return Collections.emptyList();
 		} else {
@@ -834,7 +834,7 @@ public class DMMapGenerator implements MapGenerator {
 		if (depth <= 4)
 			return TilesetType.DEFAULT_DUNGEON;
 		else if (depth <= 6) {
-			Global.errLog(SquidTags.GENERATION,
+			Global.errLog(Tags.GENERATION,
 					"Unexpected state in " + getClass().getSimpleName() + "::getTilesetType");
 			return TilesetType.DEFAULT_DUNGEON;
 		} else
@@ -925,7 +925,7 @@ public class DMMapGenerator implements MapGenerator {
 		case 7:
 			return 1;
 		default:
-			Global.errLog(SquidTags.GENERATION, "Unexpected state in AMAMapGenerator#getBoxRoomCarvers");
+			Global.errLog(Tags.GENERATION, "Unexpected state in AMAMapGenerator#getBoxRoomCarvers");
 			return 0;
 		}
 	}
@@ -941,7 +941,7 @@ public class DMMapGenerator implements MapGenerator {
 		case 7:
 			return 4;
 		default:
-			Global.errLog(SquidTags.GENERATION, "Unexpected state in AMAMapGenerator#getCaveCarvers");
+			Global.errLog(Tags.GENERATION, "Unexpected state in AMAMapGenerator#getCaveCarvers");
 			return 0;
 		}
 	}
@@ -961,7 +961,7 @@ public class DMMapGenerator implements MapGenerator {
 		case 7:
 			return 1;
 		default:
-			Global.errLog(SquidTags.GENERATION,
+			Global.errLog(Tags.GENERATION,
 					"Unexpected state in AMAMapGenerator#getWalledBoxRoomCarvers");
 			return 0;
 		}
@@ -978,7 +978,7 @@ public class DMMapGenerator implements MapGenerator {
 		case 7:
 			return 4;
 		default:
-			Global.errLog(SquidTags.GENERATION,
+			Global.errLog(Tags.GENERATION,
 					"Unexpected state in AMAMapGenerator#getWalledRoundRoomCarvers");
 			return 0;
 		}
@@ -1013,7 +1013,7 @@ public class DMMapGenerator implements MapGenerator {
 		}
 
 		if (Global.DEBUG)
-			Global.errLog(SquidTags.GENERATION, "Discarding level " + Grids.printc(rawMap));
+			Global.errLog(Tags.GENERATION, "Discarding level " + Grids.printc(rawMap));
 		throw new UnbuildableLevel(
 				"Can't place starting arch. Either the dunjeon generator is weird or the map is too small.");
 	}
@@ -1023,7 +1023,7 @@ public class DMMapGenerator implements MapGenerator {
 		for (Coord wall : stable.getRandomStartIterable(wallsNextToWalkable))
 			return wall;
 		if (Global.DEBUG)
-			Global.errLog(SquidTags.GENERATION, "Discarding level " + Grids.printc(map));
+			Global.errLog(Tags.GENERATION, "Discarding level " + Grids.printc(map));
 		throw new UnbuildableLevel("Cannot place stair " + (downOrUp ? "down" : "up"));
 	}
 
@@ -1050,7 +1050,7 @@ public class DMMapGenerator implements MapGenerator {
 				final char novel = neighbor1 == neighbor2 ? neighbor1 : DungeonSymbols.getSym(DungeonSymbol.FLOOR);
 				rawMap[door.x][door.y] = novel;
 				if (Global.DEBUG)
-					Global.infoLog(SquidTags.GENERATION, "Removed door at " + door.x + "," + door.y);
+					Global.infoLog(Tags.GENERATION, "Removed door at " + door.x + "," + door.y);
 				result++;
 			}
 		}
@@ -1235,7 +1235,7 @@ public class DMMapGenerator implements MapGenerator {
 		nextCoord: while (it.hasNext()) {
 			final Coord next = it.next();
 			if (!DungeonUtility.inLevel(rawMap, next)) {
-				Global.errLog(SquidTags.GENERATION, next.x + "," + next.y + " is oob");
+				Global.errLog(Tags.GENERATION, next.x + "," + next.y + " is oob");
 				return false;
 			}
 			final char c = rawMap[next.x][next.y];
@@ -1244,7 +1244,7 @@ public class DMMapGenerator implements MapGenerator {
 					continue nextCoord;
 				}
 			}
-			Global.errLog(SquidTags.GENERATION, "Found '" + c + "' at " + next.x + "," + next.y
+			Global.errLog(Tags.GENERATION, "Found '" + c + "' at " + next.x + "," + next.y
 					+ ", but only members of '" + symbols + "' were expected.");
 			return false;
 		}

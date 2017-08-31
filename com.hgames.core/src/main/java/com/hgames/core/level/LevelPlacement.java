@@ -21,10 +21,10 @@ import com.hgames.core.gridelement.IMapCell;
 import com.hgames.core.gridelement.IMapCell.Floor.FloorAttribute;
 import com.hgames.core.gridelement.floor.FloorTerrain;
 import com.hgames.core.gridelement.floor.FloorTerrain.Kind;
+import com.hgames.core.gridelement.wall.Altar.AltarKind;
 import com.hgames.core.gridelement.wall.Bookshelf;
 import com.hgames.core.gridelement.wall.ForgeKind;
 import com.hgames.core.gridelement.wall.VanillaWall;
-import com.hgames.core.gridelement.wall.Altar.AltarKind;
 import com.hgames.core.group.IGroup;
 import com.hgames.core.group.IGroup.GroupKind;
 import com.hgames.core.item.IItemGenerator;
@@ -44,7 +44,6 @@ import com.hgames.lib.collection.list.Lists;
 import com.hgames.rhogue.zone.NineOrTenCellsZone;
 import com.hgames.rhogue.zone.Zones;
 
-import squidpony.SquidTags;
 import squidpony.squidgrid.Direction;
 import squidpony.squidgrid.iterator.SquidIterators;
 import squidpony.squidgrid.mapping.DungeonUtility;
@@ -123,7 +122,7 @@ public class LevelPlacement extends LightLevelPlacement {
 				}
 			}
 			if (0 < nb)
-				Global.log(SquidTags.GENERATION,
+				Global.log(Tags.GENERATION,
 						"Could not place " + nb + " altar" + (nb == 1 ? "" : "s") + " of " + ak.toString(),
 						false);
 		}
@@ -258,7 +257,7 @@ public class LevelPlacement extends LightLevelPlacement {
 				spotToPlace++;
 			} else {
 				if (Global.DEBUG) {
-					Global.log(SquidTags.GENERATION,
+					Global.log(Tags.GENERATION,
 							"Could not place barrels spot of size " + howManyBarrels + " in room: " + room,
 							false);
 				}
@@ -267,7 +266,7 @@ public class LevelPlacement extends LightLevelPlacement {
 
 		final int missing = (nbBarrelsSpots - spotToPlace);
 		if (0 < missing)
-			Global.log(SquidTags.GENERATION,
+			Global.log(Tags.GENERATION,
 					"Could not place " + missing + " barrel spot" + (missing == 1 ? "" : "s"), false);
 	}
 
@@ -345,8 +344,8 @@ public class LevelPlacement extends LightLevelPlacement {
 			prepareDirectionsBuffer(i);
 			if (placeBarrelsAround(gmap, corners[i], howMany, bk, dry)) {
 				if (!dry && Global.DEBUG)
-					Global.log(SquidTags.GENERATION, "Placed a barrel spot of size " + howMany
-							+ " in corner #" + i + " of " + room.toString().toLowerCase(), false);
+					Global.log(Tags.GENERATION, "Placed a barrel spot of size " + howMany + " in corner #" + i
+							+ " of " + room.toString().toLowerCase(), false);
 				return true;
 			}
 		}
@@ -377,7 +376,7 @@ public class LevelPlacement extends LightLevelPlacement {
 			BUFFER[1] = Direction.DOWN;
 			break;
 		default:
-			Global.log(SquidTags.GENERATION, "Unrecognized corner index: " + i, true);
+			Global.log(Tags.GENERATION, "Unrecognized corner index: " + i, true);
 			/* Do something nevertheless */
 			prepareDirectionsBuffer(0);
 		}
@@ -390,7 +389,7 @@ public class LevelPlacement extends LightLevelPlacement {
 		assert bk != null;
 		if (level.waterPerlinAffectedCells == null) {
 			if (Global.DEBUG)
-				Global.errLog(SquidTags.GENERATION, "Perlin cells must be set before calling 'placeBarrels'");
+				Global.errLog(Tags.GENERATION, "Perlin cells must be set before calling 'placeBarrels'");
 			return false;
 		} else {
 			if (level.waterPerlinAffectedCells.contains(walkable))
@@ -436,7 +435,7 @@ public class LevelPlacement extends LightLevelPlacement {
 			}
 		}
 		if (0 < requested && Global.DEBUG) {
-			Global.log(SquidTags.GENERATION, "Placed " + placed + " forge" + (placed == 1 ? "" : "s") + " ("
+			Global.log(Tags.GENERATION, "Placed " + placed + " forge" + (placed == 1 ? "" : "s") + " ("
 					+ requested + " requested)", false);
 		}
 	}
@@ -598,7 +597,7 @@ public class LevelPlacement extends LightLevelPlacement {
 			} else
 				return false;
 		}
-		Global.logIfDebug(SquidTags.GENERATION, "Could not place dangerous monster: " + dangerous + " ("
+		Global.logIfDebug(Tags.GENERATION, "Could not place dangerous monster: " + dangerous + " ("
 				+ inspected + " room" + (inspected == 1 ? " was" : "s were") + " inspected)", false);
 		return false;
 	}
@@ -671,7 +670,7 @@ public class LevelPlacement extends LightLevelPlacement {
 				/* Placed already */
 				continue;
 			if (result.contains(member)) {
-				Global.errLog(SquidTags.GENERATION, "Avoiding to place a monster twice in a group: " + member
+				Global.errLog(Tags.GENERATION, "Avoiding to place a monster twice in a group: " + member
 						+ ". This is a bug that should be corrected, despite that I can circumvent it.");
 				continue;
 			}
@@ -687,7 +686,7 @@ public class LevelPlacement extends LightLevelPlacement {
 		}
 		final boolean allPlaceds = placedsAround == nbToPlaceAround;
 		if (!allPlaceds) {
-			Global.errLog(SquidTags.GENERATION,
+			Global.errLog(Tags.GENERATION,
 					"Could place only " + placedsAround + " group member" + (placedsAround == 1 ? "" : "s")
 							+ " around center, whereas it seemed possible before to place " + nbToPlaceAround
 							+ " member" + (nbToPlaceAround == 1 ? "" : "s") + " around.");
@@ -730,7 +729,7 @@ public class LevelPlacement extends LightLevelPlacement {
 			placeFire(center, shuffle);
 			final boolean allPut = placeMonstersIn(initial, members, shuffle.iterator(), acc);
 			if (!allPut)
-				Global.infoLog(SquidTags.GENERATION,
+				Global.infoLog(Tags.GENERATION,
 						"Could not place all monsters of a Group into a Rectangle. This is a harmless bug.");
 			/* Half of the monsters of a camp are sleeping */
 			for (IAnimate member : members) {
@@ -739,12 +738,12 @@ public class LevelPlacement extends LightLevelPlacement {
 			}
 			/* Book the room */
 			gmap.removeRectangleRoom(rectangle);
-			Global.logIfDebug(SquidTags.GENERATION, "Placed a fire camp with " + members.size()
+			Global.logIfDebug(Tags.GENERATION, "Placed a fire camp with " + members.size()
 					+ " members around " + center.x + "," + center.y, false);
 			return true;
 		}
-		Global.logIfDebug(SquidTags.GENERATION,
-				"Could not honor request for " + QuestKind.FIRECAMP + " quest", false);
+		Global.logIfDebug(Tags.GENERATION, "Could not honor request for " + QuestKind.FIRECAMP + " quest",
+				false);
 		return false;
 	}
 
@@ -768,7 +767,7 @@ public class LevelPlacement extends LightLevelPlacement {
 
 		final List<Coord[]> grasses = gmap.getGrasses();
 		if (grasses.isEmpty()) {
-			Global.infoLog(SquidTags.GENERATION,
+			Global.infoLog(Tags.GENERATION,
 					"Could not honor request to place a " + QuestKind.CEMETERY + " quest");
 			return;
 		}
@@ -796,7 +795,7 @@ public class LevelPlacement extends LightLevelPlacement {
 			}
 		}
 
-		Global.infoLog(SquidTags.GENERATION, "Could not honor request to place a " + QuestKind.CEMETERY
+		Global.infoLog(Tags.GENERATION, "Could not honor request to place a " + QuestKind.CEMETERY
 				+ " quest, because patchs of grasses where too small");
 	}
 
@@ -901,7 +900,7 @@ public class LevelPlacement extends LightLevelPlacement {
 
 		if (Global.DEBUG) {
 			final int nbt = tombs.size();
-			Global.infoLog(SquidTags.GENERATION, "Placed a cemetary with " + nbm + " monster"
+			Global.infoLog(Tags.GENERATION, "Placed a cemetary with " + nbm + " monster"
 					+ (nbm == 1 ? "" : "s") + " and " + nbt + " tomb" + (nbt == 1 ? "" : "s"));
 		}
 
@@ -944,7 +943,7 @@ public class LevelPlacement extends LightLevelPlacement {
 			}
 		}
 		if (monsters.hasNext()) {
-			Global.infoLog(SquidTags.GENERATION,
+			Global.infoLog(Tags.GENERATION,
 					"Could not place all monsters into the given area. This is a harmless bug.");
 			return false;
 		} else
@@ -1041,8 +1040,7 @@ public class LevelPlacement extends LightLevelPlacement {
 				monsterGenerator.getMonsters(stable, lg.getNumberOfMonsters(level.depth)));
 		if (Global.DEBUG) {
 			final int sz = monstersToPut.size();
-			Global.infoLog(SquidTags.GENERATION,
-					sz + " monster" + (sz == 1 ? "has" : "s have") + " to be put");
+			Global.infoLog(Tags.GENERATION, sz + " monster" + (sz == 1 ? "has" : "s have") + " to be put");
 		}
 		monsterGenerator.groupify(stable, monstersToPut);
 		assert LevelPlacement.disjointGroups(monstersToPut);
@@ -1135,7 +1133,7 @@ public class LevelPlacement extends LightLevelPlacement {
 		}
 
 		if (result.size() < nbTodos) {
-			Global.logIfDebug(SquidTags.GENERATION,
+			Global.logIfDebug(Tags.GENERATION,
 					"I had " + nbTodos + " monsters to put, but only " + result.size() + " have been put",
 					false);
 		}
@@ -1388,7 +1386,7 @@ public class LevelPlacement extends LightLevelPlacement {
 				rmap.removeRectangleRoom(rectRoom);
 				final Zone redCarpet = redCarpetZone.get();
 				if (redCarpet == null)
-					Global.errLog(SquidTags.GENERATION, "Red carpet zone of gobling throne room is null.");
+					Global.errLog(Tags.GENERATION, "Red carpet zone of gobling throne room is null.");
 				else
 					level.addRedCarpetZone(redCarpet, detail);
 				return true;
@@ -1407,7 +1405,7 @@ public class LevelPlacement extends LightLevelPlacement {
 			Rectangle room, boolean queenOrKing, boolean mustBeAbandoned, ByRef<Zone> redCarpetZone,
 			Collection<IAnimate> acc) {
 		if (Global.DEBUG)
-			Global.infoLog(SquidTags.GENERATION, "Starting to generate a goblin throne room at " + room);
+			Global.infoLog(Tags.GENERATION, "Starting to generate a goblin throne room at " + room);
 		final List<Coord> throneFloor = new ArrayList<Coord>(room.getAll());
 		/* Place the pillars */
 		final Rectangle inside = Rectangle.Utils.shrink(room);
@@ -1557,7 +1555,7 @@ public class LevelPlacement extends LightLevelPlacement {
 			}
 
 			if (Global.DEBUG)
-				Global.infoLog(SquidTags.GENERATION,
+				Global.infoLog(Tags.GENERATION,
 						"Placed a" + (abandonedRoom ? "n abandoned" : "") + " goblin throne room in " + room);
 
 			return true;
