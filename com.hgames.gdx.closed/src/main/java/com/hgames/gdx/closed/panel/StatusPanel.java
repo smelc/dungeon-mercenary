@@ -58,7 +58,7 @@ import com.hgames.gdx.GDXUtils;
 import com.hgames.gdx.closed.GDXGame;
 import com.hgames.gdx.closed.GDXGame.UIElement;
 import com.hgames.gdx.closed.input.MapInputListener;
-import com.hgames.lib.Pair;
+import com.hgames.lib.collection.pair.Pair;
 import com.hgames.lib.color.IColor;
 import com.hgames.lib.color.ImmutableIColor;
 import com.hgames.rhogue.Tags;

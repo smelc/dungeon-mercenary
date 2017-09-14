@@ -29,7 +29,7 @@ import com.hgames.core.item.spell.Spell;
 import com.hgames.core.item.spell.Spell.SpellKind;
 import com.hgames.core.messages.IDescriptions;
 import com.hgames.core.monster.DragonColor;
-import com.hgames.lib.Pair;
+import com.hgames.lib.collection.pair.Pair;
 import com.hgames.lib.color.IColor;
 import com.hgames.lib.color.ImmutableIColor;
 import com.hgames.rhogue.Tags;

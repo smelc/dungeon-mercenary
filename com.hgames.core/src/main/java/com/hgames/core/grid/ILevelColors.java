@@ -5,7 +5,7 @@ import java.util.List;
 
 import com.hgames.core.Utils;
 import com.hgames.core.gridelement.floor.FloorTerrain;
-import com.hgames.lib.Pair;
+import com.hgames.lib.collection.pair.Pair;
 import com.hgames.lib.color.IColor;
 import com.hgames.lib.color.ImmutableIColor;
 

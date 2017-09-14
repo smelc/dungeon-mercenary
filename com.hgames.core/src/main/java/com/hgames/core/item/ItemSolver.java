@@ -14,7 +14,7 @@ import com.hgames.core.level.Level;
 import com.hgames.core.level.LightLevelPlacement;
 import com.hgames.core.level.LightLevelPlacement.PlacementResult;
 import com.hgames.core.messages.IMessages;
-import com.hgames.lib.Pair;
+import com.hgames.lib.collection.pair.Pair;
 import com.hgames.rhogue.Tags;
 import com.hgames.rhogue.game.IMessageService;
 

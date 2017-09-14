@@ -19,7 +19,7 @@ import com.hgames.core.item.spell.Spell;
 import com.hgames.core.item.spell.Spell.SpellKind;
 import com.hgames.core.monster.MKind;
 import com.hgames.core.mutprimitive.MutableInt;
-import com.hgames.lib.Pair;
+import com.hgames.lib.collection.pair.Pair;
 import com.hgames.rhogue.Tags;
 import com.hgames.rhogue.effect.IEffect;
 

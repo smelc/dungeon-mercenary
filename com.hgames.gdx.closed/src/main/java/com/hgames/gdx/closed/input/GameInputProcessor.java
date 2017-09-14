@@ -43,7 +43,7 @@ import com.hgames.gdx.closed.panel.PermanentInventoryPanel;
 import com.hgames.gdx.closed.panel.itempanel.SpellCastingSolver;
 import com.hgames.gdx.closed.panel.textandchoices.YesNoPanel;
 import com.hgames.lib.Arrays;
-import com.hgames.lib.Pair;
+import com.hgames.lib.collection.pair.Pair;
 import com.hgames.rhogue.Tags;
 import com.hgames.rhogue.game.IPlayerService;
 

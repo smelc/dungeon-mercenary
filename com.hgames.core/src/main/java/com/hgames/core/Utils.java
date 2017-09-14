@@ -12,7 +12,7 @@ import java.util.Queue;
 
 import com.hgames.core.color.HColorCenter;
 import com.hgames.core.gridelement.IMapCell;
-import com.hgames.lib.Pair;
+import com.hgames.lib.collection.pair.Pair;
 
 import squidpony.panel.IColoredString;
 import squidpony.panel.IMarkup;
