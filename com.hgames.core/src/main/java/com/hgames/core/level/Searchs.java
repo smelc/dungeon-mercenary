@@ -208,22 +208,15 @@ public class Searchs {
 		throw Utils.newUnmatchedISE(rms);
 	}
 
-	public static double[][] astarMapForStairsPath(char[][] rawMap) {
+	public static double[][] astarMapForStairsPath(DungeonSymbol[][] rawMap) {
 		final int w = rawMap.length;
 		final int h = w == 0 ? 0 : rawMap[0].length;
 		final double[][] map = new double[w][h];
 		for (int x = 0; x < w; x++) {
 			for (int y = 0; y < h; y++) {
 				// Don't inline me, handy to debug
-				final char c = rawMap[x][y];
-				final DungeonSymbol rms = DungeonSymbols.ofSym(c);
-				if (rms == null) {
-					assert false;
-					/* In doubt */
-					map[x][y] = -1;
-					continue;
-				} else
-					map[x][y] = astarMapWeightForStairsPath(rms);
+				final DungeonSymbol rms = rawMap[x][y];
+				map[x][y] = astarMapWeightForStairsPath(rms);
 
 			}
 		}

@@ -98,14 +98,13 @@ public interface ILevelBuildingInstructions {
 		@Override
 		public final int getWidth() {
 			final RawMap rawMap = getRawMap();
-			return rawMap.rawMap.length;
+			return rawMap.getDungeon().getWidth();
 		}
 
 		@Override
 		public final int getHeight() {
 			final RawMap rawMap = getRawMap();
-			final int width = rawMap.rawMap.length;
-			return width == 0 ? 0 : rawMap.rawMap[0].length;
+			return rawMap.getDungeon().getHeight();
 		}
 
 	}

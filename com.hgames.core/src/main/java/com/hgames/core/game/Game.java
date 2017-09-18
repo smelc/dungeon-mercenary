@@ -72,6 +72,7 @@ import com.hgames.lib.collection.list.Lists;
 import com.hgames.lib.color.IColor;
 import com.hgames.rhogue.Tags;
 import com.hgames.rhogue.game.IMessageService;
+import com.hgames.rhogue.generation.map.Dungeon;
 
 import squidpony.panel.IColoredString;
 import squidpony.panel.ISquidPanel;
@@ -1019,9 +1020,9 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 	/* If this method is changed, change buildReinitLevelInput too */
 	protected LevelInput<T> buildLevelInput(int depth) throws UnbuildableLevel {
 		final ILevelBuildingInstructions instructions = lg.getRawMap(global.pool, depth);
-		final char[][] rawMap = instructions.getRawMap().rawMap;
-		final int width = rawMap.length;
-		final int height = width == 0 ? 0 : rawMap[0].length;
+		final Dungeon dungeon = instructions.getRawMap().getDungeon();
+		final int width = dungeon.getWidth();
+		final int height = dungeon.getHeight();
 		return new Level.LevelInput<T>(global, colorCenter, buildFreshLayers(width, height),
 				buildFreshColorArray(width, height), instructions);
 	}

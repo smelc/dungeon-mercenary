@@ -3,20 +3,16 @@ package com.hgames.core.level.specialroom;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
-import java.util.HashSet;
 import java.util.Iterator;
 import java.util.List;
 
 import com.hgames.core.Global;
 import com.hgames.core.Utils;
-import com.hgames.core.level.MapGenerator.RawMap;
-import com.hgames.core.level.ZOIComputer;
 import com.hgames.core.pool.HPool;
 import com.hgames.rhogue.Tags;
-import com.hgames.rhogue.generation.corridor.Corridors;
+import com.hgames.rhogue.generation.map.Dungeon;
 import com.hgames.rhogue.zone.Zones;
 
-import squidpony.squidgrid.zone.ListZone;
 import squidpony.squidgrid.zone.Zone;
 import squidpony.squidmath.Coord;
 
@@ -27,34 +23,14 @@ public class SpecialRoomZones {
 
 	/* These lists must be mutable if non empty */
 
-	/** Zones computed by ZOI */
-	protected final List<ListZone> classicals;
+	protected final List<Zone> classicals;
 	protected final List<Zone> corridors;
 	protected final boolean needCorridors;
 
-	public SpecialRoomZones(HPool pool, ZOIComputer zoi, RawMap gmap, boolean needClassical,
-			boolean needCorridors) {
-		/* zoi.getSpecialRooms returns a frrsh list */
-		this.classicals = needClassical ? zoi.getSpecialRooms() : Collections.<ListZone> emptyList();
+	public SpecialRoomZones(Dungeon dungeon, boolean needClassical, boolean needCorridors) {
+		this.classicals = needClassical ? new ArrayList<Zone>(dungeon.getRooms()) : Collections.<Zone> emptyList();
+		this.corridors = needCorridors ? new ArrayList<Zone>(dungeon.getCorridors()) : Collections.<Zone> emptyList();
 		this.needCorridors = needCorridors;
-		if (needCorridors) {
-			this.corridors = pool.obtainALZ();
-			final Corridors gcorridors = gmap.getCorridors();
-			this.corridors.addAll(gcorridors.getAll());
-			/*
-			 * We remove corridors from classical rooms, as they may not be
-			 * disjoint.
-			 */
-			if (needClassical) {
-				final HashSet<Coord> fatSet = pool.obtainSC();
-				gcorridors.getFatSet(fatSet);
-				for (ListZone classical : classicals)
-					classical.getState().removeAll(fatSet);
-				pool.freeSC(fatSet);
-			}
-		} else {
-			this.corridors = Collections.emptyList();
-		}
 	}
 
 	public boolean contains(Zone z) {

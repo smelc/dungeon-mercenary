@@ -16,6 +16,7 @@ import com.hgames.core.grid.Grids;
 import com.hgames.rhogue.Tags;
 import com.hgames.rhogue.generation.corridor.CorridorComputer;
 import com.hgames.rhogue.generation.corridor.Corridors;
+import com.hgames.rhogue.generation.map.Dungeon;
 import com.hgames.rhogue.generation.map.DungeonSymbol;
 
 import squidpony.squidgrid.mapping.Rectangle;
@@ -56,7 +57,7 @@ public interface MapGenerator {
 	 */
 	public class RawMap {
 
-		public final char[][] rawMap;
+		protected final Dungeon dungeon;
 
 		/**
 		 * The path between stairs, that should not be blocked. Only consists of
@@ -77,8 +78,8 @@ public interface MapGenerator {
 		/** {@code null} if not yet computed */
 		private transient /* @Nullable */ Corridors corridors;
 
-		public RawMap(char[][] rawMap, HashSet<Coord> pathBetweenStairs) {
-			this.rawMap = rawMap;
+		public RawMap(Dungeon dungeon, HashSet<Coord> pathBetweenStairs) {
+			this.dungeon = dungeon;
 			this.pathBetweenStairs = pathBetweenStairs;
 		}
 
@@ -86,10 +87,10 @@ public interface MapGenerator {
 		 * @throws Exception
 		 *             If no (player-walkable) path between stairs can be found.
 		 */
-		public RawMap(char[][] rawMap, Coord stairUp, Coord stairDown) throws Exception {
-			this.rawMap = rawMap;
+		public RawMap(Dungeon dungeon, Coord stairUp, Coord stairDown) throws Exception {
+			this.dungeon = dungeon;
 
-			final double[][] aStarMap = Searchs.astarMapForStairsPath(rawMap);
+			final double[][] aStarMap = Searchs.astarMapForStairsPath(dungeon.getMap());
 			/*
 			 * Find a path in-between stairs, and make sure water don't spill on
 			 * that. If it does, turn it into shallow water.
@@ -99,6 +100,10 @@ public interface MapGenerator {
 			if (path == null)
 				throw new Exception("Cannot find path between stairs");
 			this.pathBetweenStairs = Utils.toHashSet(path);
+		}
+
+		public Dungeon getDungeon() {
+			return dungeon;
 		}
 
 		/* Should never return false */
