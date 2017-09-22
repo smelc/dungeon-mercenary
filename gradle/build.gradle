@@ -15,10 +15,9 @@ plugins {
   id "com.github.johnrengelman.shadow" version "1.2.4"
 }
 
-allprojects {
-    apply plugin: "eclipse"
-    apply plugin: "idea"
+def javaVersion = JavaVersion.VERSION_1_7;
 
+allprojects {
     version = '1.0'
     ext {
         appName = "Dungeon Mercenary"
@@ -28,6 +27,12 @@ allprojects {
         ashleyVersion = '1.7.0'
         aiVersion = '1.8.0'
     }
+
+    apply plugin: "java"
+
+    // Must be after apply plugin "java"
+    sourceCompatibility = javaVersion
+    targetCompatibility = javaVersion
 
     repositories {
         mavenLocal()
@@ -41,17 +46,13 @@ project(":com.hgames.gdx.closed") {
     apply plugin: "java"
 }
 
-def javaVersion = JavaVersion.VERSION_1_7;
-
 project(":com.hgames.gdx.desktop") {
-    apply plugin: "java"
     apply plugin: 'com.github.johnrengelman.shadow'
 
-    // Must be after apply plugin "java"
-    sourceCompatibility = javaVersion
-    targetCompatibility = javaVersion
-
     def foundVersion = JavaVersion.current();
+    // FIXME CH Check me again
+    // if (foundVersion != javaVersion)
+        // throw new IllegalStateException("Found java version: " + foundVersion + " but " + javaVersion + " was expected.")
 
     dependencies {
         compile project(":com.hgames.gdx.closed")
@@ -88,8 +89,4 @@ project(":com.hgames.gdx.html") {
         compile "com.badlogicgames.gdx:gdx:$gdxVersion:sources"
         compile "com.badlogicgames.gdx:gdx-backend-gwt:$gdxVersion:sources"
     }
-}
-
-tasks.eclipse.doLast {
-    delete ".project"
 }

@@ -1,6 +1,3 @@
-apply plugin: "java"
-apply plugin: "eclipse"
-
 project.ext.mainClassName = "com.hgames.gdx.desktop.DesktopLauncher"
 project.ext.assetsDir = new File("../com.hgames.gdx/assets");
 
@@ -33,21 +30,4 @@ shadowJar {
     manifest {
         attributes 'Main-Class': project.mainClassName
     }
-}
-
-eclipse {
-    project {
-        linkedResource name: 'assets', type: '2', location: 'PARENT-1-PROJECT_LOC/com.hgames.gdx/assets'
-    }
-}
-
-task afterEclipseImport(description: "Post processing after project generation", group: "IDE") {
-  doLast {
-    def classpath = new XmlParser().parse(file(".classpath"))
-    new Node(classpath, "classpathentry", [ kind: 'src', path: 'assets' ]);
-    def writer = new FileWriter(file(".classpath"))
-    def printer = new XmlNodePrinter(new PrintWriter(writer))
-    printer.setPreserveWhitespace(true)
-    printer.print(classpath)
-  }
 }

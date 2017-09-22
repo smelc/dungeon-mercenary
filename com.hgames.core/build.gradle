@@ -1,8 +1,3 @@
-apply plugin: 'java'
-apply plugin: "eclipse"
-
-[compileJava, compileTestJava]*.options*.encoding = 'UTF-8'
-
 dependencies {
         compile project(":SquidLib")
         compile project(":com.hgames.rhogue")

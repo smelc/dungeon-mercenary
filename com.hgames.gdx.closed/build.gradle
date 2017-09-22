@@ -1,11 +1,14 @@
-apply plugin: "java"
-apply plugin: "eclipse"
-
-[compileJava, compileTestJava]*.options*.encoding = 'UTF-8'
-
 dependencies {
 	compile "com.badlogicgames.gdx:gdx:$gdxVersion"
 	compile project(":com.hgames.gdx.gamejolt")
 	compile project(":com.hgames.gdx")
 	compile project(":com.hgames.core")
 }
+
+sourceSets {
+    main {
+        java {
+            srcDirs 'assets'
+        }
+    }
+ }
