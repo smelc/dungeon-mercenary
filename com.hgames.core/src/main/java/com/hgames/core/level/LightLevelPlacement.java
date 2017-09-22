@@ -40,11 +40,14 @@ import com.hgames.core.item.IItemGenerator;
 import com.hgames.core.item.Item;
 import com.hgames.core.level.MapGenerator.RawMap;
 import com.hgames.core.pool.HPool;
+import com.hgames.lib.collection.multiset.EnumMultiset;
 import com.hgames.lib.iterable.Iterables;
 import com.hgames.rhogue.Tags;
 import com.hgames.rhogue.generation.ForwardingBoundedIterator;
 import com.hgames.rhogue.generation.RandomStartMapIterator;
+import com.hgames.rhogue.generation.map.Dungeon;
 import com.hgames.rhogue.generation.map.DungeonSymbol;
+import com.hgames.rhogue.generation.map.Dungeons;
 import com.hgames.rhogue.grid.Positioned;
 
 import squidpony.squidgrid.Direction;
@@ -88,148 +91,6 @@ public class LightLevelPlacement {
 	}
 
 	/**
-	 * This method can remove torches.
-	 */
-	@Deprecated
-	boolean placeStartingRack(IItemGenerator iig) {
-		if (level.start == null)
-			/* Cannot place rack */
-			return false;
-
-		final EnumSet<DungeonSymbol> rmss = EnumSet.noneOf(DungeonSymbol.class);
-		for (DungeonSymbol rms : DungeonSymbol.values()) {
-			switch (rms) {
-			case FLOOR:
-			case GRASS:
-			case HIGH_GRASS:
-				rmss.add(rms);
-				continue;
-			case CHASM:
-			case DOOR:
-			case SHALLOW_WATER:
-			case STAIR_DOWN:
-			case STAIR_UP:
-			case WALL:
-			case DEEP_WATER:
-				continue;
-			}
-			throw Utils.newUnmatchedISE(rms);
-		}
-
-		final SquidIterator gi = new SquidIterators.VerticalUp(level.start, width, height);
-		int rackSize = 3;
-		while (0 < rackSize) {
-			if (placeStartingRack0(gi, iig, rmss, rackSize, true))
-				return true;
-			rackSize--;
-		}
-		return false;
-	}
-
-	@Deprecated
-	private boolean placeStartingRack0(Iterator<Coord> it, IItemGenerator iig, EnumSet<DungeonSymbol> rmss,
-			int rackSize, boolean tryRight) {
-		if (rackSize == 0)
-			return false;
-		final Coord[] candidates = new Coord[rackSize];
-
-		final IMapCell[][] map = level.grid.map;
-
-		outer: while (it.hasNext()) {
-			final Coord next = it.next();
-			final IMapCell mc = map[next.x][next.y];
-			switch (mc.getMapCellKind()) {
-			case CHASM:
-			case FLOOR:
-				continue;
-			case WALL:
-				/* We found the center of the (candidate) rack */
-				candidates[0] = next;
-				if (1 < rackSize)
-					candidates[1] = next.translate(Direction.RIGHT);
-				if (2 < rackSize)
-					candidates[2] = next.translate(Direction.LEFT);
-				for (int i = 0; i < rackSize; i++) {
-					if (!placeStartingRack1(candidates[i], true, rmss, iig)) {
-						if (tryRight) {
-							if (placeStartingRack0(
-									new SquidIterators.Right(candidates[1].x, candidates[1].y, width, height),
-									iig, rmss, rackSize, false)) {
-								return true;
-							}
-						}
-
-						continue outer;
-					}
-				}
-				/* Can place */
-				for (int i = 0; i < rackSize; i++) {
-					boolean placed = placeStartingRack1(candidates[i], false, rmss, iig);
-					assert placed;
-				}
-				return true;
-			}
-		}
-
-		return false;
-	}
-
-	@Deprecated
-	private boolean placeStartingRack1(Coord c, boolean dry, EnumSet<DungeonSymbol> adjacentMustTo,
-			IItemGenerator iig) {
-		if (!level.grid.isInGrid(c))
-			return false;
-
-		final IMapCell mc = level.grid.map[c.x][c.y];
-		switch (mc.getMapCellKind()) {
-		case CHASM:
-		case FLOOR:
-			return false;
-		case WALL:
-			final IMapCell.Wall w = (IMapCell.Wall) level.grid.map[c.x][c.y];
-			if (!isAdjacentTo(level.rawMap, c.x, c.y, adjacentMustTo))
-				return false;
-			if (!isReachableFromMove(true, c, true, false))
-				return false;
-			switch (w.getWallKind()) {
-			case ALTAR:
-			case BOOKSHELF:
-			case CHEST:
-			case FORGE:
-			case STAIR:
-			case ITEM_ON_RACK:
-				return false;
-			case VANILLA:
-			case TORCH:
-				/* Can do */
-				if (dry)
-					return true;
-				else {
-					final Collection<Item> weapons = iig.getItemsForRack(stable, level.depth, 1);
-					if (weapons.isEmpty())
-						return false;
-					else {
-						final Item first = Utils.getFirst(weapons);
-						if (first == null)
-							return false;
-						else {
-							if (Global.DEBUG)
-								Global.infoLog(Tags.GENERATION,
-										"Placed an item on rack: " + first + " (at " + c.x + "," + c.y + ")");
-							final IMapCell rack = new ItemOnRack(c.x, c.y, first);
-							assert !level.floors.contains(c);
-							level.set(c.x, c.y, rack);
-							return true;
-						}
-					}
-				}
-			}
-			throw Utils.newUnmatchedISE(w.getWallKind());
-		}
-		throw Utils.newUnmatchedMapCellKind(mc);
-	}
-
-	/**
 	 * @param c
 	 * @param dry
 	 * @return null if there's a chasm already at {@code c}.
@@ -256,8 +117,8 @@ public class LightLevelPlacement {
 	 * @return Whether the barrel could be placed. <b>It is the caller's
 	 *         responsibility to honor {@link PlacementResult#FALLEN}.</b>
 	 */
-	public PlacementResult placeBarrel(/* @Nullable */ Collection<Coord> mandatoryPath, Coord c,
-			BarrelKind bk, boolean allowFalling, boolean dry) {
+	public PlacementResult placeBarrel(/* @Nullable */ Collection<Coord> mandatoryPath, Coord c, BarrelKind bk,
+			boolean allowFalling, boolean dry) {
 		assert bk != null;
 		if (!DungeonUtility.inLevel(level.grid.map, c))
 			return PlacementResult.NOT_PLACED;
@@ -294,8 +155,7 @@ public class LightLevelPlacement {
 	}
 
 	/** Place a barrel, forbidding it to fall. */
-	public boolean placeBarrel(/* @Nullable */ Collection<Coord> mandatoryPath, Coord c, BarrelKind bk,
-			boolean dry) {
+	public boolean placeBarrel(/* @Nullable */ Collection<Coord> mandatoryPath, Coord c, BarrelKind bk, boolean dry) {
 		final PlacementResult res = placeBarrel(mandatoryPath, c, bk, false, dry);
 		switch (res) {
 		case FALLEN:
@@ -309,8 +169,8 @@ public class LightLevelPlacement {
 		throw Utils.newUnmatchedISE(res);
 	}
 
-	public int placeBarrels(/* @Nullable */ Collection<Coord> mandatoryPath, Coord center, BarrelKind bk,
-			int howMany, boolean dry) {
+	public int placeBarrels(/* @Nullable */ Collection<Coord> mandatoryPath, Coord center, BarrelKind bk, int howMany,
+			boolean dry) {
 		int placed = 0;
 		placed += placeBarrel(mandatoryPath, center, bk, dry) ? 1 : 0;
 		if (placed == 0)
@@ -434,11 +294,9 @@ public class LightLevelPlacement {
 	}
 
 	/** @return Whether the items could be placed. */
-	public boolean placeItems(/* @Nullable */ HPool pool, Zone zone, List<? extends Item> items,
-			boolean dry) {
+	public boolean placeItems(/* @Nullable */ HPool pool, Zone zone, List<? extends Item> items, boolean dry) {
 		/*
-		 * If 'dry' is false, no need to keep track of consumed spots, the Level
-		 * does it
+		 * If 'dry' is false, no need to keep track of consumed spots, the Level does it
 		 */
 		final HashSet<Coord> consumeds = dry ? (pool == null ? new HashSet<Coord>() : pool.obtainSC()) : null;
 		final int nbi = items.size();
@@ -534,8 +392,8 @@ public class LightLevelPlacement {
 			return false;
 		/*
 		 * It is important to place a living monster, because StepEffect and
-		 * RaiseEngravedMonsterEvent relies on that to avoid raising monsters
-		 * that aren't in cemeteries.
+		 * RaiseEngravedMonsterEvent relies on that to avoid raising monsters that
+		 * aren't in cemeteries.
 		 */
 		if (!dry) {
 			assert living != null;
@@ -545,29 +403,6 @@ public class LightLevelPlacement {
 			level.setWalkerOrEngraved(level.grid, c, living, true, false);
 		}
 		return true;
-	}
-
-	private boolean isReachableFromMove(boolean initial, Coord c, boolean cardinalOnly, boolean flying) {
-		for (Direction d : cardinalOnly ? Direction.CARDINALS : Direction.DIAGONALS) {
-			final Coord close = c.translate(d);
-			if (!level.grid.isInGrid(close))
-				continue;
-			final IMapCell mc = level.grid.map[close.x][close.y];
-			switch (mc.getMapCellKind()) {
-			case CHASM:
-				if (!flying)
-					return false;
-				//$FALL-THROUGH$
-			case FLOOR:
-				final IMapCell.ChasmOrFloor stack = (IMapCell.ChasmOrFloor) mc;
-				if (stack.canPutAnimate(initial, false, flying, false))
-					return true;
-				continue;
-			case WALL:
-				continue;
-			}
-		}
-		return false;
 	}
 
 	/** Don't go crazy on this method. */
@@ -597,11 +432,11 @@ public class LightLevelPlacement {
 			}
 		}
 
-		return result == null ? Collections.<Coord> emptyList() : result;
+		return result == null ? Collections.<Coord>emptyList() : result;
 	}
 
-	public boolean placeAltar(Coord center, AltarAffectedPerlinCells.PatternKind pk, AltarKind ak,
-			boolean active, boolean dry) {
+	public boolean placeAltar(Coord center, AltarAffectedPerlinCells.PatternKind pk, AltarKind ak, boolean active,
+			boolean dry) {
 		if (!isValidAltarCenterOrNeighbor(center, true))
 			return false;
 		for (Direction out : Direction.OUTWARDS) {
@@ -617,8 +452,7 @@ public class LightLevelPlacement {
 			for (Coord candidate : aapc.getAffectedCells())
 				if (cellsAffectedAlready.contains(candidate))
 					/*
-					 * Let's try another pattern. This cell is for another altar
-					 * already.
+					 * Let's try another pattern. This cell is for another altar already.
 					 */
 					return false;
 		}
@@ -686,13 +520,12 @@ public class LightLevelPlacement {
 
 		/* Chests are placed closed to walls */
 		/*
-		 * This double loop is a bit weird (how could I come up with that
-		 * seriously ?), but it works well. Do not change it carelessly.
+		 * This double loop is a bit weird (how could I come up with that seriously ?),
+		 * but it works well. Do not change it carelessly.
 		 */
 		for (Direction d : Direction.CARDINALS) {
 			final Coord c = walkable.translate(d);
-			if (level.grid.isInGrid(c)
-					&& level.grid.map[c.x][c.y].getMapCellKind() == IMapCell.MapCellKind.WALL) {
+			if (level.grid.isInGrid(c) && level.grid.map[c.x][c.y].getMapCellKind() == IMapCell.MapCellKind.WALL) {
 				for (Direction dir : Direction.values()) {
 					final Coord aroundChest = c.translate(dir);
 					if (!level.grid.isInGrid(aroundChest))
@@ -743,8 +576,7 @@ public class LightLevelPlacement {
 		return placeChest0(walkable.x, walkable.y, item, dry);
 	}
 
-	public Iterable<Coord> getStairPlacementIterable(@SuppressWarnings("unused") boolean upOrDown,
-			int bound) {
+	public Iterable<Coord> getStairPlacementIterable(@SuppressWarnings("unused") boolean upOrDown, int bound) {
 		return getRandomStartMapIterator(bound);
 	}
 
@@ -779,8 +611,7 @@ public class LightLevelPlacement {
 				level.exit = chosen;
 			level.mandatoryPath = Utils.toHashSet(path);
 			if (Global.DEBUG)
-				Global.infoLog(Tags.GENERATION,
-						"Placing " + (upOrDown ? "up" : "down") + " stair at " + chosen);
+				Global.infoLog(Tags.GENERATION, "Placing " + (upOrDown ? "up" : "down") + " stair at " + chosen);
 			assert !level.floors.contains(chosen);
 			level.set(chosen.x, chosen.y, new Stair(StairKind.of(upOrDown, level.depth)));
 		}
@@ -875,11 +706,9 @@ public class LightLevelPlacement {
 			return false;
 		if (center) {
 			final Boolean verticalOrHorizontal;
-			if (isValidItemOnRack(c.translate(Direction.UP))
-					&& isValidItemOnRack(c.translate(Direction.DOWN)))
+			if (isValidItemOnRack(c.translate(Direction.UP)) && isValidItemOnRack(c.translate(Direction.DOWN)))
 				verticalOrHorizontal = true;
-			else if (isValidItemOnRack(c.translate(Direction.RIGHT))
-					&& isValidItemOnRack(c.translate(Direction.LEFT)))
+			else if (isValidItemOnRack(c.translate(Direction.RIGHT)) && isValidItemOnRack(c.translate(Direction.LEFT)))
 				verticalOrHorizontal = false;
 			else
 				verticalOrHorizontal = null;
@@ -1084,8 +913,7 @@ public class LightLevelPlacement {
 		if (gmap.hasMandatoryPath() && gmap.getMandatoryPath().contains(center))
 			return false;
 
-		return placeAltar(center, pk, /* doesn't matter */ AltarKind.CHAOS,
-				/* doesn't matter */ false, true);
+		return placeAltar(center, pk, /* doesn't matter */ AltarKind.CHAOS, /* doesn't matter */ false, true);
 	}
 
 	protected boolean placeBookshelfAt(Coord c, /* @Nullable */ Item item, boolean dry) {
@@ -1140,15 +968,14 @@ public class LightLevelPlacement {
 			/* Floor may not be removed when it's a custom map. It's OK. */
 			level.set(x, y, novel);
 			Global.logIfDebug(Tags.GENERATION,
-					"Placed a chest at " + x + "," + y + " containing " + (item == null ? "nothing" : item),
-					false);
+					"Placed a chest at " + x + "," + y + " containing " + (item == null ? "nothing" : item), false);
 		}
 
 		return true;
 	}
 
 	private boolean isValidAltarCenterOrNeighbor(Coord c, boolean centerOrNeighbor) {
-		if (!DungeonUtility.inLevel(level.rawMap, c))
+		if (!level.dungeon.isValid(c))
 			return false;
 		final IMapCell mc = level.grid.map[c.x][c.y];
 		switch (mc.getMapCellKind()) {
@@ -1249,8 +1076,8 @@ public class LightLevelPlacement {
 	private Iterable<Coord> getRandomStartMapIterator(final int bound) {
 		final int xstart = stable.nextInt(width);
 		final int ystart = stable.nextInt(height);
-		return Iterables.ofIterator(new ForwardingBoundedIterator<Coord>(
-				new RandomStartMapIterator(xstart, ystart, width, height), bound));
+		return Iterables.ofIterator(
+				new ForwardingBoundedIterator<Coord>(new RandomStartMapIterator(xstart, ystart, width, height), bound));
 	}
 
 	public static boolean acceptTorch(IMapCell mc) {
@@ -1273,14 +1100,11 @@ public class LightLevelPlacement {
 	 * @return Whether {@code (x, y)} is adjacent to a cell whose type is in
 	 *         {@code rmss}.
 	 */
-	static final boolean isAdjacentTo(char[][] rawMap, int x, int y, EnumSet<DungeonSymbol> rmss) {
-		final int width = rawMap.length;
-		final int height = width == 0 ? 0 : rawMap[0].length;
-		for (Direction d : Direction.values()) {
-			final int adjacentx = x + d.deltaX;
-			final int adjacenty = y + d.deltaY;
-			if (0 <= adjacentx && adjacentx < width && 0 <= adjacenty && adjacenty < height
-					&& rmss.contains(DungeonSymbols.ofSym(rawMap[adjacentx][adjacenty])))
+	static final boolean adjacentToOneIn(Dungeon dungeon, int x, int y, EnumSet<DungeonSymbol> rmss) {
+		final EnumMultiset<DungeonSymbol> neighbors = Dungeons.getNeighbors(dungeon, x, y, true);
+		/* Coded like this to minimize allocations */
+		for (DungeonSymbol sym : DungeonSymbol.values()) {
+			if (neighbors.contains(sym) && rmss.contains(sym))
 				return true;
 		}
 		return false;

@@ -55,14 +55,15 @@ public interface MapGenerator {
 	/**
 	 * @author smelC
 	 */
+	// FIXME CH Rename me (DungeonContainer ?)
 	public class RawMap {
 
 		protected final Dungeon dungeon;
 
 		/**
 		 * The path between stairs, that should not be blocked. Only consists of
-		 * cardinal moves. Beware that Level<?> takes ownership of this set upon
-		 * its creation.
+		 * cardinal moves. Beware that Level<?> takes ownership of this set upon its
+		 * creation.
 		 */
 		private final HashSet<Coord> pathBetweenStairs;
 
@@ -74,9 +75,6 @@ public interface MapGenerator {
 		protected /* @Nullable */ List<Coord[]> grasses;
 
 		private /* @Nullable */ List<Zone> chasms;
-
-		/** {@code null} if not yet computed */
-		private transient /* @Nullable */ Corridors corridors;
 
 		public RawMap(Dungeon dungeon, HashSet<Coord> pathBetweenStairs) {
 			this.dungeon = dungeon;
@@ -92,11 +90,11 @@ public interface MapGenerator {
 
 			final double[][] aStarMap = Searchs.astarMapForStairsPath(dungeon.getMap());
 			/*
-			 * Find a path in-between stairs, and make sure water don't spill on
-			 * that. If it does, turn it into shallow water.
+			 * Find a path in-between stairs, and make sure water don't spill on that. If it
+			 * does, turn it into shallow water.
 			 */
-			final Queue<Coord> path = new AStarSearch(aStarMap, SearchType.MANHATTAN).path(stairUp.x,
-					stairUp.y, stairDown.x, stairDown.y);
+			final Queue<Coord> path = new AStarSearch(aStarMap, SearchType.MANHATTAN).path(stairUp.x, stairUp.y,
+					stairDown.x, stairDown.y);
 			if (path == null)
 				throw new Exception("Cannot find path between stairs");
 			this.pathBetweenStairs = Utils.toHashSet(path);
@@ -116,24 +114,16 @@ public interface MapGenerator {
 		}
 
 		/**
-		 * @param chasm
-		 *            Coordinates of a chasm pool in {@link #rawMap}.
-		 */
-		public void addChasm(Zone chasm) {
-			if (chasm == null || chasm.isEmpty())
-				return;
-			if (chasms == null)
-				chasms = new ArrayList<Zone>();
-			chasms.add(chasm);
-		}
-
-		/**
-		 * @return The rectangle rooms of this map. Generated on demand and then
-		 *         cached. A reference to this class' inner state is returned.
+		 * @return The rectangle rooms of this map. Generated on demand and then cached.
+		 *         A reference to this class' inner state is returned.
 		 */
 		public List<Rectangle> getRectangleRooms() {
 			if (rectangleRooms == null) {
-				rectangleRooms = findRooms(rawMap);
+				rectangleRooms = new ArrayList<Rectangle>();
+				for (Zone room : dungeon.getRooms()) {
+					if (room instanceof Rectangle)
+						rectangleRooms.add((Rectangle) room);
+				}
 				final int nbr = rectangleRooms.size();
 				roomToIndex = new HashMap<Rectangle, Integer>(nbr);
 				for (int i = 0; i < nbr; i++)
@@ -175,7 +165,7 @@ public interface MapGenerator {
 		}
 
 		public List<Zone> getChasms() {
-			return chasms == null ? Collections.<Zone> emptyList() : chasms;
+			return chasms == null ? Collections.<Zone>emptyList() : chasms;
 		}
 
 		public List<Coord[]> getGrasses() {
@@ -201,117 +191,20 @@ public interface MapGenerator {
 		}
 
 		public boolean hasStairs(Coord stairUp, Coord stairDown) {
-			if (rawMap[stairUp.x][stairUp.y] != DungeonSymbols.getSym(DungeonSymbol.STAIR_UP))
+			if (!stairUp.equals(dungeon.getStair(true)))
 				return false;
-			if (rawMap[stairDown.x][stairDown.y] != DungeonSymbols.getSym(DungeonSymbol.STAIR_DOWN))
+			if (!stairDown.equals(dungeon.getStair(false)))
 				return false;
 			return true;
 		}
 
-		public Corridors getCorridors() {
-			if (corridors == null) {
-				final CorridorComputer cc = buildCorridorComputer(rawMap);
-				corridors = cc.compute();
-			}
-			return corridors;
-		}
-
-		public static List<Rectangle> findRooms(char[][] rawMap) {
-			final RectangleRoomFinder rrf = buildRectangleRoomsFinder(rawMap);
-			final List<Rectangle> rooms = rrf.findRectangles();
-			Collections.sort(rooms, Rectangle.Utils.SIZE_COMPARATOR);
-			final List<Rectangle> result = new ArrayList<>(rooms.size());
-			final int nrr = rooms.size();
-			/* Because we want the largest rooms first */
-			for (int i = nrr - 1; 0 <= i; i--)
-				result.add(rooms.get(i));
-			return result;
-		}
-
-		public static CorridorComputer buildCorridorComputer(char[][] map) {
-			final CorridorComputer cc = new CorridorComputer(map) {
-				@Override
-				protected boolean isCorridor(char c) {
-					return RawMap.isCorridorCell(DungeonSymbols.ofSym(c));
-				}
-
-				@Override
-				protected boolean isCorridorNeighbor(char c) {
-					return RawMap.isCorridorNeighborCell(DungeonSymbols.ofSym(c));
-				}
-
-			};
-			return cc;
-		}
-
-		public static boolean isCorridorCell(DungeonSymbol rms) {
-			switch (rms) {
-			case CHASM:
-			case DEEP_WATER:
-			case DOOR:
-			case SHALLOW_WATER:
-			case STAIR_DOWN:
-			case STAIR_UP:
-				return false;
-			case WALL:
-				return false;
-			case FLOOR:
-			case GRASS:
-			case HIGH_GRASS:
-				return true;
-			}
-			throw Utils.newUnmatchedISE(rms);
-		}
-
-		private static RectangleRoomFinder buildRectangleRoomsFinder(char[][] rawMap) {
-			final RectangleRoomFinder rrf = new RectangleRoomFinder(rawMap);
-			for (DungeonSymbol rms : DungeonSymbol.values()) {
-				switch (rms) {
-				case FLOOR:
-					/*
-					 * Should be useless, because it is the default symbol ('.')
-					 */
-					rrf.addFloorCharacter(DungeonSymbols.getSym(rms));
-					continue;
-				case CHASM:
-				case DOOR:
-				case GRASS:
-				case HIGH_GRASS:
-				case SHALLOW_WATER:
-				case STAIR_DOWN:
-				case STAIR_UP:
-				case WALL:
-				case DEEP_WATER:
-					/* Consider as wall for placing altars */
-					rrf.removeFloorCharacter(DungeonSymbols.getSym(rms));
-					continue;
-				}
-				throw Utils.newUnmatchedISE(rms);
-			}
-			return rrf;
-		}
-
-		private static boolean isCorridorNeighborCell(DungeonSymbol rms) {
-			switch (rms) {
-			case WALL:
-			case STAIR_DOWN:
-			case STAIR_UP:
-			case DEEP_WATER:
-			case DOOR:
-				return true;
-			case CHASM:
-			case SHALLOW_WATER:
-			case FLOOR:
-			case GRASS:
-			case HIGH_GRASS:
-				return false;
-			}
-			throw Utils.newUnmatchedISE(rms);
+		public List<Zone> getCorridors() {
+			return dungeon.getCorridors();
 		}
 
 		@Override
 		public String toString() {
-			return Grids.printc(rawMap);
+			return dungeon.dirtyPrint();
 		}
 	}
 }

@@ -116,12 +116,6 @@ public interface LevelGenerator extends Serializable {
 	 */
 	public boolean isDangerous(int depth, MKind mk);
 
-	/**
-	 * @param depth
-	 * @return Whether to place a rack of items at the start.
-	 */
-	public boolean placeStartingRack(int depth);
-
 	public boolean forceOneQuest(int depth, QuestKind qk);
 
 	/**

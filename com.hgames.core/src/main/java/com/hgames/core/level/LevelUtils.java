@@ -482,24 +482,6 @@ public class LevelUtils {
 		}
 	}
 
-	static boolean containsOnlyRawSymbols(char[][] rawMap) {
-		final int width = rawMap.length;
-		final int height = width == 0 ? 0 : rawMap[0].length;
-		final Set<Character> valids = DungeonSymbols.toChars();
-		for (int x = 0; x < width; x++) {
-			for (int y = 0; y < height; y++) {
-				final char c = rawMap[x][y];
-				if (!valids.contains(c)) {
-					Global.errLog(Tags.GENERATION,
-							"Raw map contains a non-raw symbol at " + x + "," + y + ": " + c);
-					assert false;
-					return false;
-				}
-			}
-		}
-		return true;
-	}
-
 	/**
 	 * @param ae
 	 * @param d

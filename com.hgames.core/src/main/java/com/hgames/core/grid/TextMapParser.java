@@ -20,6 +20,8 @@ import com.hgames.core.mutprimitive.MutableInt;
 import com.hgames.core.pool.HPool;
 import com.hgames.rhogue.Tags;
 import com.hgames.rhogue.generation.map.DungeonSymbol;
+import com.hgames.rhogue.generation.map.draw.DungeonSymbolArrayDrawer;
+import com.hgames.rhogue.generation.map.draw.Generic2DArrayDrawer;
 
 import squidpony.squidgrid.Direction;
 import squidpony.squidmath.Coord;
@@ -54,8 +56,8 @@ public class TextMapParser {
 
 	/**
 	 * Here are the symbols corresponding to subtypes of
-	 * {@link com.hgames.core.gridelement.IMapCell.Wall}, {@link ItemOnWall}
-	 * being ignored for now.
+	 * {@link com.hgames.core.gridelement.IMapCell.Wall}, {@link ItemOnWall} being
+	 * ignored for now.
 	 */
 	/*
 	 * I avoid symbols for elements that could later be monsters (hene no 'F')
@@ -122,13 +124,12 @@ public class TextMapParser {
 	 * 
 	 * <p>
 	 * Do not forget to call
-	 * {@link TextMapBuildingInstructions#setLevelKind(LevelKind)} on the
-	 * result.
+	 * {@link TextMapBuildingInstructions#setLevelKind(LevelKind)} on the result.
 	 * </p>
 	 * 
 	 * @throws ParsingException
-	 *             If the underlying map is erroneous. The exception's message
-	 *             is informative.
+	 *             If the underlying map is erroneous. The exception's message is
+	 *             informative.
 	 */
 	public TextMapBuildingInstructions parse(String string) throws ParsingException {
 		if (string == null)
@@ -146,7 +147,7 @@ public class TextMapParser {
 		if (!isOnlyWall(y, firstLine))
 			throw new ParsingException(buildErrMsg("First line must only be walls"));
 		final int width = firstLine.length();
-		acc.cmap = new char[width][height];
+		acc.cmap = new DungeonSymbol[width][height];
 		/* The first line */
 		parseLine(y, width, firstLine);
 		y++;
@@ -170,16 +171,15 @@ public class TextMapParser {
 
 		if (acc.stairDown == null)
 			throw new ParsingException(buildErrMsg("There's no stair down (character: " + STAIR_DOWN + ")."));
-		assert acc.cmap[acc.stairDown.x][acc.stairDown.y] == STAIR_DOWN;
+		assert acc.cmap[acc.stairDown.x][acc.stairDown.y] == DungeonSymbol.STAIR_DOWN;
 		if (acc.stairUp == null)
 			throw new ParsingException(buildErrMsg("There's no stair up (character: " + STAIR_UP + ")."));
-		assert acc.cmap[acc.stairUp.x][acc.stairUp.y] == STAIR_UP;
+		assert acc.cmap[acc.stairUp.x][acc.stairUp.y] == DungeonSymbol.STAIR_UP;
 
 		try {
 			acc.computeWrapper();
 		} catch (Exception e) {
-			throw new ParsingException(buildErrMsg("No player-walkable path between stairs has been found"),
-					e);
+			throw new ParsingException(buildErrMsg("No player-walkable path between stairs has been found"), e);
 		}
 
 		return acc;
@@ -190,8 +190,8 @@ public class TextMapParser {
 		for (int x = 0; x < len; x++) {
 			final char c = line.charAt(x);
 			if (width <= x) {
-				Global.infoLog(Tags.CUSTOM_MAP, "Ignoring character beyond map width: " + c + " (line "
-						+ internalIndexToUserIndex(y) + ")");
+				Global.infoLog(Tags.CUSTOM_MAP,
+						"Ignoring character beyond map width: " + c + " (line " + internalIndexToUserIndex(y) + ")");
 				continue;
 			}
 			/* By order of likeliness */
@@ -206,22 +206,21 @@ public class TextMapParser {
 				continue;
 			else if (parseMKind(x, y, c, false)) {
 				/*
-				 * Maybe this cell will be turned into a chasm if the monster is
-				 * flying and this cell is surrounded by chasms or flying
-				 * monsters.
+				 * Maybe this cell will be turned into a chasm if the monster is flying and this
+				 * cell is surrounded by chasms or flying monsters.
 				 */
-				acc.cmap[x][y] = DungeonSymbols.getSym(DungeonSymbol.FLOOR);
+				acc.cmap[x][y] = DungeonSymbol.FLOOR;
 				continue;
 			} else {
-				throw new ParsingException("Unrecognized character: " + c + " at "
-						+ internalIndexToUserIndex(x) + "," + internalIndexToUserIndex(y));
+				throw new ParsingException("Unrecognized character: " + c + " at " + internalIndexToUserIndex(x) + ","
+						+ internalIndexToUserIndex(y));
 			}
 		}
 	}
 
 	/**
-	 * Turns cells below flying monsters into chasms, if the cell is surrounded
-	 * by chasms or other flying monsters.
+	 * Turns cells below flying monsters into chasms, if the cell is surrounded by
+	 * chasms or other flying monsters.
 	 */
 	private void setChasmBelowFlyingMonsters(int width, int height) {
 		if (acc.animates == null)
@@ -243,7 +242,7 @@ public class TextMapParser {
 					continue nextMonster;
 			}
 			/* Turn into chasm */
-			acc.cmap[c.x][c.y] = DungeonSymbols.getSym(DungeonSymbol.CHASM);
+			acc.cmap[c.x][c.y] = DungeonSymbol.CHASM;
 		}
 	}
 
@@ -259,7 +258,7 @@ public class TextMapParser {
 			final DungeonSymbol rms = getSurroundingTerrainSymbolIfUniform(width, height, c, false);
 			if (rms == null)
 				continue;
-			acc.cmap[c.x][c.y] = DungeonSymbols.getSym(rms);
+			acc.cmap[c.x][c.y] = rms;
 		}
 	}
 
@@ -275,7 +274,7 @@ public class TextMapParser {
 			if (d.x < 0 || width <= d.x || d.y < 0 || height <= d.y)
 				/* Ignore */
 				continue;
-			final DungeonSymbol rms = DungeonSymbols.ofSym(acc.cmap[d.x][d.y]);
+			final DungeonSymbol rms = acc.cmap[d.x][d.y];
 			switch (rms) {
 			case CHASM:
 			case DOOR:
@@ -310,7 +309,7 @@ public class TextMapParser {
 				return true;
 		}
 
-		return acc.cmap[x][y] == DungeonSymbols.getSym(DungeonSymbol.CHASM);
+		return acc.cmap[x][y] == DungeonSymbol.CHASM;
 	}
 
 	private boolean isOnlyWall(int y, String line) throws ParsingException {
@@ -330,8 +329,7 @@ public class TextMapParser {
 	 * @param dry
 	 *            true if state should not be mutated.
 	 * @return Whether {@code c} is recognized. In that case, if {@code dry} is
-	 *         false, {@link TextMapBuildingInstructions#cmap} has been
-	 *         assigned.
+	 *         false, {@link TextMapBuildingInstructions#cmap} has been assigned.
 	 * @throws ParsingException
 	 */
 	private boolean parseMapCellWall(int x, int y, char c, boolean dry) throws ParsingException {
@@ -369,36 +367,36 @@ public class TextMapParser {
 		case STAIR_DOWN:
 			if (!dry)
 				acc.setStairDown(x, y);
-			acc.cmap[x][y] = STAIR_DOWN;
+			acc.cmap[x][y] = DungeonSymbol.STAIR_DOWN;
 			return true;
 		case STAIR_UP:
 			if (!dry)
 				acc.setStairUp(x, y);
-			acc.cmap[x][y] = STAIR_UP;
+			acc.cmap[x][y] = DungeonSymbol.STAIR_UP;
 			return true;
 		case VANILLA_WALL:
 			recognized = true;
 			break;
 		}
 		if (recognized && !dry)
-			acc.cmap[x][y] = VANILLA_WALL;
+			acc.cmap[x][y] = DungeonSymbol.WALL;
 		return recognized;
 	}
 
 	/**
 	 * @return Whether {@code c} was recognized as a chasm. In that case, if
-	 *         {@code dry} is false, {@link TextMapBuildingInstructions#cmap}
-	 *         has been assigned.
+	 *         {@code dry} is false, {@link TextMapBuildingInstructions#cmap} has
+	 *         been assigned.
 	 * @throws ParsingException
 	 */
 	/*
-	 * In addition to this method, we turn cells that contain a flying monster
-	 * to a chasm.
+	 * In addition to this method, we turn cells that contain a flying monster to a
+	 * chasm.
 	 */
 	private boolean parseMapCellChasm(int x, int y, char c, boolean dry) throws ParsingException {
 		if (c == CHASM) {
 			if (!dry)
-				acc.cmap[x][y] = DungeonSymbols.getSym(DungeonSymbol.CHASM);
+				acc.cmap[x][y] = DungeonSymbol.CHASM;
 			return true;
 		} else
 			return false;
@@ -406,8 +404,8 @@ public class TextMapParser {
 
 	/**
 	 * @return Whether {@code c} was recognized as a floor. In that case, if
-	 *         {@code dry} is false, {@link TextMapBuildingInstructions#cmap}
-	 *         has been assigned.
+	 *         {@code dry} is false, {@link TextMapBuildingInstructions#cmap} has
+	 *         been assigned.
 	 * @throws ParsingException
 	 */
 	private boolean parseMapCellFloor(int x, int y, char c, boolean dry) throws ParsingException {
@@ -418,7 +416,7 @@ public class TextMapParser {
 		case VANILLA_BARREL:
 			if (!dry) {
 				acc.addBarrel(x, y, barrelKindOf(c));
-				acc.cmap[x][y] = DungeonSymbols.getSym(DungeonSymbol.FLOOR);
+				acc.cmap[x][y] = DungeonSymbol.FLOOR;
 			}
 			return true;
 		case BENCH:
@@ -438,19 +436,19 @@ public class TextMapParser {
 		case FLOOR1:
 		case FLOOR2:
 			if (!dry)
-				acc.cmap[x][y] = DungeonSymbols.getSym(DungeonSymbol.FLOOR);
+				acc.cmap[x][y] = DungeonSymbol.FLOOR;
 			return true;
 		case GRASS:
 			if (!dry)
-				acc.cmap[x][y] = DungeonSymbols.getSym(DungeonSymbol.GRASS);
+				acc.cmap[x][y] = DungeonSymbol.GRASS;
 			return true;
 		case SHALLOW_WATER:
 			if (!dry)
-				acc.cmap[x][y] = DungeonSymbols.getSym(DungeonSymbol.SHALLOW_WATER);
+				acc.cmap[x][y] = DungeonSymbol.SHALLOW_WATER;
 			return true;
 		case DEEP_WATER:
 			if (!dry)
-				acc.cmap[x][y] = DungeonSymbols.getSym(DungeonSymbol.DEEP_WATER);
+				acc.cmap[x][y] = DungeonSymbol.DEEP_WATER;
 			return true;
 		default:
 			return false;
@@ -483,8 +481,8 @@ public class TextMapParser {
 	 */
 	private static char ofMKind(MKind mkind) {
 		/*
-		 * This switch is ordered by the returned character (all variants of a
-		 * letter are consecutive)
+		 * This switch is ordered by the returned character (all variants of a letter
+		 * are consecutive)
 		 */
 		switch (mkind) {
 		case CHAOS_DANCER:
@@ -655,19 +653,19 @@ public class TextMapParser {
 	 */
 	public final class TextMapBuildingInstructions extends ILevelBuildingInstructions.Skeleton {
 
-		protected char[][] cmap;
+		// FIXME CH Rename me
+		protected DungeonSymbol[][] cmap;
 
 		protected RawMap wrapper;
 
 		/*
-		 * If you add a field initialized by querying the pool, don't forget to
-		 * update dispose()
+		 * If you add a field initialized by querying the pool, don't forget to update
+		 * dispose()
 		 */
 
 		protected ArrayList<Coord> gravas = null;
 		/*
-		 * Next ones aren't lazily allocated, as null encodes
-		 * "should be autogenerated"
+		 * Next ones aren't lazily allocated, as null encodes "should be autogenerated"
 		 */
 		protected final ArrayList<Coord> benchs;
 		protected final ArrayList<Coord> bookshelfs;
@@ -794,8 +792,7 @@ public class TextMapParser {
 
 		protected void addAltar(int x, int y, AltarKind ak) {
 			if (ak == null) {
-				Global.errLog(Tags.CUSTOM_MAP,
-						"Unexpected state: seeing a null " + AltarKind.class.getSimpleName());
+				Global.errLog(Tags.CUSTOM_MAP, "Unexpected state: seeing a null " + AltarKind.class.getSimpleName());
 				return;
 			}
 
@@ -804,8 +801,7 @@ public class TextMapParser {
 
 		protected void addBarrel(int x, int y, BarrelKind bk) {
 			if (bk == null) {
-				Global.errLog(Tags.CUSTOM_MAP,
-						"Unexpected state: seeing a null " + BarrelKind.class.getSimpleName());
+				Global.errLog(Tags.CUSTOM_MAP, "Unexpected state: seeing a null " + BarrelKind.class.getSimpleName());
 				return;
 			}
 
@@ -827,8 +823,7 @@ public class TextMapParser {
 
 		protected void addForge(int x, int y, ForgeKind fk) {
 			if (fk == null) {
-				Global.errLog(Tags.CUSTOM_MAP,
-						"Unexpected state: seeing a null " + ForgeKind.class.getSimpleName());
+				Global.errLog(Tags.CUSTOM_MAP, "Unexpected state: seeing a null " + ForgeKind.class.getSimpleName());
 				return;
 			}
 
@@ -841,8 +836,8 @@ public class TextMapParser {
 
 		protected void setStairDown(int x, int y) throws ParsingException {
 			if (stairDown != null)
-				throw new ParsingException("Stair down set twice: once at " + present(stairDown)
-						+ " and once at " + x + "," + y);
+				throw new ParsingException(
+						"Stair down set twice: once at " + present(stairDown) + " and once at " + x + "," + y);
 			stairDown = Coord.get(x, y);
 		}
 
@@ -857,8 +852,7 @@ public class TextMapParser {
 			final Coord c = Coord.get(x, y);
 			final MKind prev = animates.put(c, mkind);
 			if (prev != null)
-				throw new ParsingException(
-						"Setting a monster at " + present(c) + " twice (" + prev + " and " + mkind);
+				throw new ParsingException("Setting a monster at " + present(c) + " twice (" + prev + " and " + mkind);
 		}
 
 		protected void addGravas(int x, int y) {
@@ -885,7 +879,7 @@ public class TextMapParser {
 
 		@Override
 		public String toString() {
-			return Grids.printc(cmap);
+			return new DungeonSymbolArrayDrawer().draw(cmap);
 		}
 	}
 

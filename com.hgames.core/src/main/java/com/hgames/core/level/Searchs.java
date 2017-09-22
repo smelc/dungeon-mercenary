@@ -2,7 +2,6 @@ package com.hgames.core.level;
 
 import com.hgames.core.Global;
 import com.hgames.core.Utils;
-import com.hgames.core.grid.DungeonSymbols;
 import com.hgames.core.level.Level.SearchMapsKind;
 import com.hgames.rhogue.Tags;
 import com.hgames.rhogue.generation.map.DungeonSymbol;
@@ -15,14 +14,14 @@ import squidpony.squidmath.AStarSearch;
  */
 public class Searchs {
 
-	public static AStarSearch aStarSearch(char[][] rawMap, SearchMapsKind smk,
+	public static AStarSearch aStarSearch(DungeonSymbol[][] dungeon, SearchMapsKind smk,
 			AStarSearch.SearchType searchType) {
-		final int width = rawMap.length;
-		final int height = width == 0 ? 0 : rawMap[0].length;
+		final int width = dungeon.length;
+		final int height = width == 0 ? 0 : dungeon[0].length;
 		final double[][] weights = new double[width][height];
 		for (int x = 0; x < width; x++) {
 			for (int y = 0; y < height; y++) {
-				final DungeonSymbol rms = DungeonSymbols.ofSym(rawMap[x][y]);
+				final DungeonSymbol rms = dungeon[x][y];
 				if (rms == null) {
 					Global.errLog(Tags.GENERATION, "Unexpected state in Level::getAStarSearch");
 					weights[x][y] = 0d;
@@ -48,18 +47,18 @@ public class Searchs {
 		throw Utils.newUnmatchedISE(smk);
 	}
 
-	public static DijkstraMap dijkstraMap(char[][] rawMap, SearchMapsKind smk,
+	public static DijkstraMap dijkstraMap(DungeonSymbol[][] dungeon, SearchMapsKind smk,
 			DijkstraMap.Measurement measurement) {
 		switch (smk) {
 		case CLASSICAL:
 		case FLYING:
 		case WATERBORN:
-			final int width = rawMap.length;
-			final int height = width == 0 ? 0 : rawMap[0].length;
+			final int width = dungeon.length;
+			final int height = width == 0 ? 0 : dungeon[0].length;
 			final double[][] weights = new double[width][height];
 			for (int x = 0; x < width; x++) {
 				for (int y = 0; y < height; y++) {
-					final DungeonSymbol rms = DungeonSymbols.ofSym(rawMap[x][y]);
+					final DungeonSymbol rms = dungeon[x][y];
 					if (rms == null) {
 						Global.errLog(Tags.GENERATION, "Unexpected state in Level::getAStarSearch");
 						weights[x][y] = 0d;

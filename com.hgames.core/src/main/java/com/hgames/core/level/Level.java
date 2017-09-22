@@ -22,7 +22,6 @@ import com.hgames.core.color.HColorCenter;
 import com.hgames.core.game.Game;
 import com.hgames.core.game.Game.UnbuildableLevel;
 import com.hgames.core.grid.DrawOptions;
-import com.hgames.core.grid.DungeonSymbols;
 import com.hgames.core.grid.Grid;
 import com.hgames.core.grid.Grids;
 import com.hgames.core.grid.IGridConfiguration;
@@ -38,9 +37,9 @@ import com.hgames.core.gridelement.floor.IDoor;
 import com.hgames.core.gridelement.floor.IKey;
 import com.hgames.core.gridelement.wall.Altar;
 import com.hgames.core.gridelement.wall.Stair;
+import com.hgames.core.gridelement.wall.Stair.StairKind;
 import com.hgames.core.gridelement.wall.Torch;
 import com.hgames.core.gridelement.wall.VanillaWall;
-import com.hgames.core.gridelement.wall.Stair.StairKind;
 import com.hgames.core.item.IItemGenerator;
 import com.hgames.core.item.Item;
 import com.hgames.core.item.Item.ItemKind;
@@ -76,7 +75,6 @@ import com.hgames.rhogue.level.ILevel;
 
 import squidpony.squidai.DijkstraMap;
 import squidpony.squidgrid.Direction;
-import squidpony.squidgrid.LOS;
 import squidpony.squidgrid.mapping.DungeonUtility;
 import squidpony.squidgrid.mapping.Rectangle;
 import squidpony.squidgrid.zone.Zone;
@@ -124,11 +122,6 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 	 */
 	transient /* @Nullable */ HashSet<Coord> mandatoryPath;
 
-	/** The map's width. */
-	protected final int width;
-	/** The map's height. */
-	protected final int height;
-
 	/** How this level was generated */
 	public final LevelKind levelKind;
 
@@ -139,21 +132,21 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 	public Coord start;
 
 	/**
-	 * The downward stair. Can be null if this is the last level. If this field
-	 * is muted, {@link #mandatoryPath} should be updated accordingly.
+	 * The downward stair. Can be null if this is the last level. If this field is
+	 * muted, {@link #mandatoryPath} should be updated accordingly.
 	 */
 	public /* @Nullable */Coord exit;
 
 	/**
-	 * The index of the last bottom left cell that got drawn, map-wise. Indexes
-	 * may not be valid w.r.t to the map (view port too décalé). Indexes are in
-	 * SquidLib coordinates ((0,0) is the top left).
+	 * The index of the last bottom left cell that got drawn, map-wise. Indexes may
+	 * not be valid w.r.t to the map (view port too décalé). Indexes are in SquidLib
+	 * coordinates ((0,0) is the top left).
 	 */
 	protected/* @Nullable */Coord lastBotLeftMapCellDrawn;
 
 	/**
-	 * The value returned by
-	 * {@link #getLayersToDrawFor(Game, DrawOptions, double)}. Highly mutable.
+	 * The value returned by {@link #getLayersToDrawFor(Game, DrawOptions, double)}.
+	 * Highly mutable.
 	 */
 	protected transient Layers<T> layers;
 
@@ -162,8 +155,8 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 	private transient ILevelMapService mapService;
 
 	/**
-	 * Non-engraved monsters living in this level. Members of this set should
-	 * NOT be {@link IAnimate#isDead() dead}. Doesn't contain players.
+	 * Non-engraved monsters living in this level. Members of this set should NOT be
+	 * {@link IAnimate#isDead() dead}. Doesn't contain players.
 	 */
 	/* Please keep me private */
 	private final HashSet<IAnimate> monsters;
@@ -174,8 +167,8 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 	transient List<Coord> deepWaters;
 
 	/**
-	 * This map is complete, it neither misses a team, nor a monster; and is
-	 * always up-to-date. It does not contain dead elements.
+	 * This map is complete, it neither misses a team, nor a monster; and is always
+	 * up-to-date. It does not contain dead elements.
 	 * 
 	 * <p>
 	 * It concerns non-engraved monsters.
@@ -272,15 +265,15 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 		this.mandatoryPath = gmap.getMandatoryPath();
 
 		this.dungeon = gmap.getDungeon();
-		this.width = dungeon.getWidth();
-		this.height = dungeon.getHeight();
 
-		assert levelInput.layers.getNumberOfHorizontalVisibleCells() <= width;
-		assert levelInput.layers.getNumberOfVerticalVisibleCells() <= height;
+		assert levelInput.layers.getNumberOfHorizontalVisibleCells() <= getWidth();
+		assert levelInput.layers.getNumberOfVerticalVisibleCells() <= getHeight();
 
 		final Pair<Grid, List<Coord>> pair = createNewMonsterLessGrid(instructions, levelInput.global.pool, stable,
 				detail, config, gmap, lg.getTorchDistribution(depth));
 		this.grid = pair.getFst();
+		assert grid.getWidth() == getWidth();
+		assert grid.getHeight() == getHeight();
 		final List<Coord> doors = pair.getSnd();
 
 		this.stepEffects = new ArrayList<IEventHandler>();
@@ -297,9 +290,9 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 		}
 
 		/*
-		 * It's important to use the same generator all along below, because it
-		 * keeps track of items already generated, for those that aren't
-		 * entirely random (health/life).
+		 * It's important to use the same generator all along below, because it keeps
+		 * track of items already generated, for those that aren't entirely random
+		 * (health/life).
 		 */
 		final IItemGenerator iig = lg.getItemGenerator(depth);
 
@@ -342,7 +335,7 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 		createSpecialRooms(lg, stable, detail, gmap, iig, items, pool, forbiddenZonesForItems);
 
 		final List<Item> placedItems = placement.placeItems(items,
-				forbiddenZonesForItems == null ? Collections.<Zone> emptyList() : forbiddenZonesForItems, false);
+				forbiddenZonesForItems == null ? Collections.<Zone>emptyList() : forbiddenZonesForItems, false);
 
 		closeDoors(stable, detail, lg, mandatoryPath, doors, placedItems);
 
@@ -352,12 +345,11 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 
 		/* For DijkstraMap and LOS */
 		final char wall = config.getWall();
-		rawMap[start.x][start.y] = wall;
-		rawMap[exit.x][exit.y] = wall;
+		updateRawMap(start.x, start.y, DungeonSymbol.WALL);
+		updateRawMap(exit.x, exit.y, DungeonSymbol.WALL);
 
 		instructions.dispose();
 
-		assert LevelUtils.containsOnlyRawSymbols(rawMap);
 		assert invariant(levelInput.global);
 	}
 
@@ -418,8 +410,8 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 		final ILevelColors<T> colors = colorCenter.getLevelColors();
 
 		final IMapCell[][] map = grid.map;
-		assert width == map.length;
-		assert height == (width == 0 ? 0 : map[0].length);
+		assert getWidth() == map.length;
+		assert getHeight() == (map.length == 0 ? 0 : map[0].length);
 
 		final List<T> wallsBGColors = colors.getWalls(Layer.BG);
 		final List<T> emptyBGColors = colors.getFloorBG();
@@ -436,20 +428,15 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 		int x = 0;
 		/* The length of the current color streak (<= 5) */
 		int nextBound = stable.nextInt(6);
+		final DungeonSymbol[][] rawMap = dungeon.getMap();
+
+		final int width = getWidth();
+		final int height = getHeight();
 
 		for (int i = 0; i < width; ++i) {
 			for (int j = 0; j < height; j++) {
-				final char c = rawMap[i][j];
-				final DungeonSymbol rms = DungeonSymbols.ofSym(c);
-				if (rms == null) {
-					Global.errLog(Tags.GENERATION,
-							"Unexpected state in " + getClass().getSimpleName() + "::fillBackgroundColorsAndWalkables");
-					backgroundColors[i][j] = colorCenter.getBlack();
-					continue;
-				}
-
+				final DungeonSymbol rms = rawMap[i][j];
 				final Coord coord = Coord.get(i, j);
-
 				final IMapCell mc = map[i][j];
 				if (mc != null) {
 					switch (mc.getMapCellKind()) {
@@ -483,9 +470,8 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 				}
 				case DOOR: {
 					/*
-					 * Beware that the background of closed doors is changed
-					 * later on in 'closeDoors' (when called from the
-					 * constructor).
+					 * Beware that the background of closed doors is changed later on in
+					 * 'closeDoors' (when called from the constructor).
 					 */
 					final IMapCell.Floor stack = (IMapCell.Floor) mc;
 					if (stack.hasDoor()) {
@@ -565,9 +551,8 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 	}
 
 	/**
-	 * Method to initialize {@code this}. This is mostly used after
-	 * deserialization, but also after the RSQS screen (see {@link Game}'s
-	 * constructor about that).
+	 * Method to initialize {@code this}. This is mostly used after deserialization,
+	 * but also after the RSQS screen (see {@link Game}'s constructor about that).
 	 */
 	public void reinit(ReinitLevelInput<T> levelInput, /* @Nullable */List<? extends IAnimate> players, RNG stable,
 			RNG detail) {
@@ -632,16 +617,15 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 	}
 
 	/**
-	 * Moves {@code ge} to {@code cdest} (that may not be adjacent). The move
-	 * must be valid already. Beware that this call can change {@code ae}'s
-	 * inventory.
+	 * Moves {@code ge} to {@code cdest} (that may not be adjacent). The move must
+	 * be valid already. Beware that this call can change {@code ae}'s inventory.
 	 * 
 	 * @param game
 	 * @param ge
 	 * @param cdest
 	 *            The destination
-	 * @return Whether the move was done. It must be {@code true}, otherwise a
-	 *         crash was avoided.
+	 * @return Whether the move was done. It must be {@code true}, otherwise a crash
+	 *         was avoided.
 	 */
 	public boolean move(Game<?> game, IAnimate ge, Coord cdest) {
 		final Coord gec = ge.toCoord();
@@ -700,15 +684,14 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 	}
 
 	/**
-	 * Do things required to be done when a monster/player leaves the level or
-	 * dies.
+	 * Do things required to be done when a monster/player leaves the level or dies.
 	 * 
 	 * @param game
 	 *            The game. Can be null only if {@code kill} is false.
 	 * @param element
 	 * @param kill
-	 *            {@code true} if {@code monster} is being removed because it
-	 *            has been killed.
+	 *            {@code true} if {@code monster} is being removed because it has
+	 *            been killed.
 	 * @param c
 	 *            The location of {@code ae} to consider, or {@code null} to use
 	 *            {@link IAnimate#toCoord()}.
@@ -753,9 +736,9 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 		}
 		if (kill) {
 			/*
-			 * So that dead monsters aren't paralyzed, poisoned, etc. It would
-			 * affect the display of corpses otherwise (when debug is ON). And
-			 * it is anyway a good practice, in case the corpse is reused.
+			 * So that dead monsters aren't paralyzed, poisoned, etc. It would affect the
+			 * display of corpses otherwise (when debug is ON). And it is anyway a good
+			 * practice, in case the corpse is reused.
 			 */
 			element.getAttributes().removeAllEffects();
 		}
@@ -770,6 +753,8 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 
 	/** Remove {@code element}, without supposing its position */
 	void recoveryRemoveWalker(IAnimate element) {
+		final int width = getWidth();
+		final int height = getHeight();
 		for (int x = 0; x < width; x++) {
 			for (int y = 0; y < height; y++) {
 				final IMapCell mc = grid.map[x][y];
@@ -785,8 +770,7 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 						remove(null, walker, false, Coord.get(x, y), true);
 					}
 					/*
-					 * Do not quit, this is a recovery, maybe the element is at
-					 * multiple places
+					 * Do not quit, this is a recovery, maybe the element is at multiple places
 					 */
 					continue;
 				}
@@ -795,11 +779,9 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 		}
 	}
 
-	/**
-	 * Please avoid calling this method.
-	 */
-	public void updateRawMap(int x, int y, DungeonSymbol rms) {
-		this.rawMap[x][y] = DungeonSymbols.getSym(rms);
+	/** Please avoid calling this method. */
+	public void updateRawMap(int x, int y, DungeonSymbol sym) {
+		dungeon.getBuilder().setSymbol(x, y, sym);
 	}
 
 	public void set(int x, int y, IMapCell novel) {
@@ -833,7 +815,7 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 			return;
 
 		final DungeonSymbol rms = novel.toRawMapSymbol();
-		rawMap[x][y] = DungeonSymbols.getSym(rms);
+		updateRawMap(x, y, rms);
 		updateSearchMaps(x, y, rms);
 		assert floorBefore != null && chasmBefore != null;
 
@@ -881,12 +863,12 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 	}
 
 	/**
-	 * If you destroy a stair, it is YOUR responsibility to update
-	 * {@link #start} or {@link #exit}.
+	 * If you destroy a stair, it is YOUR responsibility to update {@link #start} or
+	 * {@link #exit}.
 	 * 
 	 * <p>
-	 * This method doesn't destroy a wall that is on the map's edge. It replaces
-	 * it with a vanilla wall.
+	 * This method doesn't destroy a wall that is on the map's edge. It replaces it
+	 * with a vanilla wall.
 	 * </p>
 	 * 
 	 * @param detail
@@ -962,7 +944,7 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 				final boolean onEdge = grid.isOnEdge(x, y);
 				final DungeonSymbol rms = onEdge ? DungeonSymbol.WALL : DungeonSymbol.FLOOR;
 				updateSearchMaps(x, y, rms);
-				rawMap[x][y] = DungeonSymbols.getSym(rms);
+				updateRawMap(x, y, rms);
 				if (!onEdge) {
 					final ILevelColors<T> levelColors = colorCenter.getLevelColors();
 					if (levelColors != null)
@@ -988,8 +970,8 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 	}
 
 	/**
-	 * This method only updates data concerning backgrounds. Foreground is done
-	 * in {@link #getLayersToDrawFor(Game, DrawOptions, double)}.
+	 * This method only updates data concerning backgrounds. Foreground is done in
+	 * {@link #getLayersToDrawFor(Game, DrawOptions, double)}.
 	 * 
 	 * @param perlinCounter
 	 * @return Whether something was updated.
@@ -1029,9 +1011,9 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 		for (int x = 0; x < lwidth; x++) {
 			for (int y = 0; y < lheight; y++) {
 				final int mapx = x + leftX;
-				assert mapx < this.width;
+				assert mapx < getWidth();
 				final int mapy = y + topY;
-				assert mapy < this.height;
+				assert mapy < getHeight();
 				final boolean visible = omniscient || 0.0 < playersFOV[mapx][mapy];
 				if (!visible)
 					continue;
@@ -1144,8 +1126,7 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 
 	/**
 	 * If you wanna call such a method for an animate without knowing if it's a
-	 * monster or player, call {@link LevelUtils#hasLOS(Level, IAnimate, Coord)}
-	 * .
+	 * monster or player, call {@link LevelUtils#hasLOS(Level, IAnimate, Coord)} .
 	 * 
 	 * @return {@code true} if {@code c} is visible by players (using the latest
 	 *         FOV), {@code false} if no; {@code null} if unknown.
@@ -1156,8 +1137,7 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 
 	/**
 	 * If you wanna call such a method for an animate without knowing if it's a
-	 * monster or player, call {@link LevelUtils#hasLOS(Level, IAnimate, Coord)}
-	 * .
+	 * monster or player, call {@link LevelUtils#hasLOS(Level, IAnimate, Coord)} .
 	 * 
 	 * @return {@code true} if {@code (x, y)} is visible by players (using the
 	 *         latest FOV), {@code false} if no; {@code null} if unknown.
@@ -1193,10 +1173,12 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 	 */
 	public double[][] fovOf(List<? extends IAnimate> animates) {
 		double[][] result = null;
+		final int width = getWidth();
+		final int height = getHeight();
 
 		/*
-		 * Because all members of a team see the same thing, we add the FOVs of
-		 * all members of 'player's.
+		 * Because all members of a team see the same thing, we add the FOVs of all
+		 * members of 'player's.
 		 */
 		final int nbe = animates.size();
 		for (int i = 0; i < nbe; i++) {
@@ -1250,7 +1232,7 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 	 */
 	public Set<Coord> getTeamCoords(Team team) {
 		final Set<Coord> res = teamToCoords.get(team);
-		return res == null ? Collections.<Coord> emptySet() : res;
+		return res == null ? Collections.<Coord>emptySet() : res;
 	}
 
 	/**
@@ -1293,7 +1275,7 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 					}
 				}
 			}
-			return sets == null ? Unions.<Coord> getEmpty() : Unions.ofLists(sets);
+			return sets == null ? Unions.<Coord>getEmpty() : Unions.ofLists(sets);
 		}
 		}
 	}
@@ -1309,16 +1291,16 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 	}
 
 	/**
-	 * The index of the last bottom left cell that got drawn, map-wise. Indexes
-	 * may not be valid w.r.t to the map (view port too décalé).
+	 * The index of the last bottom left cell that got drawn, map-wise. Indexes may
+	 * not be valid w.r.t to the map (view port too décalé).
 	 */
 	public/* @Nullable */Coord getLastBotLeftCellMapDrawn() {
 		return lastBotLeftMapCellDrawn;
 	}
 
 	/**
-	 * The index of the last top left cell that got drawn, map-wise. Indexes may
-	 * not be valid w.r.t to the map (view port too décalé).
+	 * The index of the last top left cell that got drawn, map-wise. Indexes may not
+	 * be valid w.r.t to the map (view port too décalé).
 	 */
 	public/* @Nullable */Coord getLastTopLeftCellMapDrawn() {
 		if (lastBotLeftMapCellDrawn == null || layers == null)
@@ -1348,10 +1330,9 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 
 	/**
 	 * @param c
-	 * @return The coordinate corresponding to {@code c}, according to the
-	 *         portion of the map being shown now; in SquidLib's coordinates
-	 *         ((0,0) is top left). It may be negative if it is not being shown
-	 *         now.
+	 * @return The coordinate corresponding to {@code c}, according to the portion
+	 *         of the map being shown now; in SquidLib's coordinates ((0,0) is top
+	 *         left). It may be negative if it is not being shown now.
 	 * 
 	 *         <p>
 	 *         Or {@code null} if unavailable.
@@ -1372,10 +1353,12 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 	 * @param c
 	 * @param clamp
 	 *            Whether the result must be clamped if outside the map.
-	 * @return {@code c} in libgdx-coordinates i.e. where the bottom left cell
-	 *         is (0,0).
+	 * @return {@code c} in libgdx-coordinates i.e. where the bottom left cell is
+	 *         (0,0).
 	 */
 	public/* @Nullable */Coord absoluteToAbsoluteGdx(Coord c, boolean clamp) {
+		final int width = getWidth();
+		final int height = getHeight();
 		int resultx = c.x;
 		if (resultx < 0 || width <= resultx) {
 			if (clamp)
@@ -1399,8 +1382,8 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 	 *            If (@code c} should be clamped if outside the map.
 	 * @return The PIXELS-coordinate corresponding to the SQUID CELL {@code c},
 	 *         according to the portion of the map being shown now; in libgdx's
-	 *         coordinates ((0,0) is bottom left). It may be negative if it is
-	 *         not being shown now.
+	 *         coordinates ((0,0) is bottom left). It may be negative if it is not
+	 *         being shown now.
 	 * 
 	 *         <p>
 	 *         Or {@code null} if unavailable.
@@ -1414,6 +1397,9 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 		if (gdxbl == null)
 			return null;
 
+		final int width = getWidth();
+		final int height = getHeight();
+
 		int resultx = gdxc.x - gdxbl.x;
 		if (resultx < 0 || width <= resultx) {
 			if (clamp)
@@ -1423,7 +1409,7 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 		}
 
 		int resulty = gdxc.y - gdxbl.y;
-		if (resulty < 0 || width <= resulty) {
+		if (resulty < 0 || height <= resulty) {
 			if (clamp)
 				resulty = clampYCoordinate(resulty);
 			else
@@ -1435,12 +1421,12 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 
 	@Override
 	public int getWidth() {
-		return width;
+		return dungeon.getWidth();
 	}
 
 	@Override
 	public int getHeight() {
-		return height;
+		return dungeon.getHeight();
 	}
 
 	public final IMapCell getMapCellAt(Coord c) {
@@ -1476,33 +1462,7 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 
 	@Override
 	public String toString() {
-		return grid == null ? Grids.printc(rawMap) : grid.toString();
-	}
-
-	Set<Coord> turnFoosIntoBlahsOrBackInRawMap(DungeonSymbol in, /* @Nullable */ Set<Coord> doors, DungeonSymbol out) {
-		if (doors == null) {
-			/* Turning doors into walls */
-			final int w = rawMap.length;
-			final int h = w == 0 ? 0 : rawMap[0].length;
-			final Set<Coord> result = new HashSet<>(32);
-			final char out_ = DungeonSymbols.getSym(out);
-			for (int x = 0; x < w; x++) {
-				for (int y = 0; y < h; y++) {
-					final DungeonSymbol rms = DungeonSymbols.ofSym(rawMap[x][y]);
-					if (rms == in) {
-						rawMap[x][y] = out_;
-						result.add(Coord.get(x, y));
-					}
-				}
-			}
-			return result;
-		} else {
-			/* Turning doors into walls */
-			final char char_ = DungeonSymbols.getSym(in);
-			for (Coord c : doors)
-				rawMap[c.x][c.y] = char_;
-			return null;
-		}
+		return dungeon == null ? "?" : dungeon.toString();
 	}
 
 	/**
@@ -1519,8 +1479,8 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 	 */
 	protected Pair<Grid, List<Coord>> createNewMonsterLessGrid(ILevelBuildingInstructions instructions, HPool pool,
 			RNG rng, RNG detail, IGridConfiguration config, RawMap gmap, double torchDistribution) {
-		assert width == rawMap.length;
-		assert height == (width == 0 ? 0 : rawMap[0].length);
+		final int width = getWidth();
+		final int height = getHeight();
 
 		final IMapCell[][] result = new IMapCell[width][height];
 		final List<Coord> doors = new ArrayList<Coord>();
@@ -1531,20 +1491,13 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 		/* Will only contain locations where the cell is a IMapCell.Wall */
 		final ArrayList<Coord> wallsEligibleForTorches = genProcTorches ? pool.obtainALC() : null;
 
-		final EnumSet<DungeonSymbol> rmss = EnumSet.noneOf(DungeonSymbol.class);
-		rmss.add(DungeonSymbol.FLOOR);
-		rmss.add(DungeonSymbol.GRASS);
+		final EnumSet<DungeonSymbol> torchesReqNeighbors = EnumSet.noneOf(DungeonSymbol.class);
+		torchesReqNeighbors.add(DungeonSymbol.FLOOR);
+		torchesReqNeighbors.add(DungeonSymbol.GRASS);
 
 		for (int x = 0; x < width; x++) {
 			for (int y = 0; y < height; y++) {
-				final DungeonSymbol rms = DungeonSymbols.ofSym(rawMap[x][y]);
-				if (rms == null) {
-					Global.log(Tags.GENERATION,
-							"Unexpected state in " + getClass().getSimpleName() + "::fillBackgroundColorsAndWalkables",
-							true);
-					continue;
-				}
-
+				final DungeonSymbol rms = dungeon.getSymbol(x, y);
 				switch (rms) {
 				case CHASM:
 					result[x][y] = new IMapCell.Chasm(null);
@@ -1573,7 +1526,7 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 						sk = null;
 					final IMapCell.Wall w = sk == null ? new VanillaWall(detail.nextInt(szwc)) : new Stair(sk);
 					result[x][y] = w;
-					if (wallsEligibleForTorches != null && LevelPlacement.isAdjacentTo(rawMap, x, y, rmss))
+					if (wallsEligibleForTorches != null && LevelPlacement.adjacentToOneIn(dungeon, x, y, torchesReqNeighbors))
 						wallsEligibleForTorches.add(Coord.get(x, y));
 					continue;
 				}
@@ -1779,8 +1732,8 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 			return false;
 
 		final IMapCell[][] map = grid.map;
-		assert width == map.length;
-		assert height == (width == 0 ? 0 : map[0].length);
+		final int width = getWidth();
+		final int height = getHeight();
 
 		if (width <= c.x || height <= c.y)
 			return false;
@@ -1845,7 +1798,7 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 	 * @param r
 	 * @return Whether the red carpet could be put.
 	 */
-	boolean putRedCarpet(ZOIComputer zoi, RNG detail, Rectangle r) {
+	boolean putRedCarpet(RNG detail, Rectangle r) {
 		final ILevelColors<T> ilc = colorCenter.getLevelColors();
 		if (ilc == null)
 			return false;
@@ -1853,7 +1806,7 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 		if (redCarpetBG == null || redCarpetBG.isEmpty())
 			/* Cannot do */
 			return false;
-		for (Coord c : zoi.getRedCarpetZOI(Rectangle.Utils.center(r)))
+		for (Coord c : r)
 			putRedCarpet(detail, c.x, c.y, redCarpetBG);
 		return true;
 	}
@@ -1883,8 +1836,8 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 	/**
 	 * @param z
 	 * @param putIt
-	 *            Non-null to put the red carpet at the same time as recording
-	 *            it. It must be the detail RNG.
+	 *            Non-null to put the red carpet at the same time as recording it.
+	 *            It must be the detail RNG.
 	 */
 	void addRedCarpetZone(Zone z, /* @Nullable */ RNG putIt) {
 		if (redCarpetZones == null)
@@ -1897,8 +1850,8 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 	/**
 	 * @param zones
 	 * @param putIt
-	 *            Non-null to put the red carpet at the same time as recording
-	 *            it. It must be the detail RNG.
+	 *            Non-null to put the red carpet at the same time as recording it.
+	 *            It must be the detail RNG.
 	 */
 	void addRedCarpetZones(List<Zone> zones, /* @Nullbale */ RNG putIt) {
 		if (zones == null || zones.isEmpty())
@@ -1914,7 +1867,7 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 
 	boolean hasInCache(IAnimate e) {
 		final HashSet<Coord> set = teamToCoords.get(e.getTeam());
-		return set == null ? false : set.contains(e);
+		return set == null ? false : set.contains(e.toCoord());
 	}
 
 	/**
@@ -1940,6 +1893,7 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 		if (r < 0)
 			return 0;
 		else {
+			final int width = getWidth();
 			if (width <= r + w)
 				return width - w;
 			else
@@ -1971,6 +1925,7 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 		if (r < 0)
 			return 0;
 		else {
+			final int height = getHeight();
 			if (height <= r + h) {
 				return height - h;
 			} else
@@ -1980,6 +1935,7 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 	}
 
 	protected int clampXCoordinate(int x) {
+		final int width = getWidth();
 		if (x < 0)
 			return 0;
 		else if (width <= x)
@@ -1989,6 +1945,7 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 	}
 
 	protected int clampYCoordinate(int y) {
+		final int height = getHeight();
 		if (y < 0)
 			return 0;
 		else if (height <= y)
@@ -2089,8 +2046,7 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 		 * @param depth
 		 * @return {@code true} at 66% probability if the depth is
 		 *         {@link WhatDepth#EARLY}, at 50% if the depth is
-		 *         {@link WhatDepth#MIDDLE}, at 33% if depth is
-		 *         {@link WhatDepth#LATE}.
+		 *         {@link WhatDepth#MIDDLE}, at 33% if depth is {@link WhatDepth#LATE}.
 		 */
 		public static boolean triggers(RNG stable, int depth) {
 			switch (of(depth)) {
@@ -2155,7 +2111,7 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 	}
 
 	/**
-	 * A dumb container;
+	 * A dumb container.
 	 * 
 	 * @author smelC
 	 */
@@ -2200,7 +2156,7 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 		}
 
 		void initStarSearch(Level<?> encloser) {
-			starSearch = Searchs.aStarSearch(encloser.rawMap, kind, searchType);
+			starSearch = Searchs.aStarSearch(encloser.dungeon.getMap(), kind, searchType);
 			if (Global.DEBUG) {
 				Global.infoLog(Tags.GAME, "Initialized A* map for " + kind);
 				// Global.infoLog(Tags.GAME, starSearch.toString());
@@ -2208,7 +2164,7 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 		}
 
 		void initDijkstraSearch(Level<?> encloser) {
-			dijsktraMap = Searchs.dijkstraMap(encloser.rawMap, kind, measurement);
+			dijsktraMap = Searchs.dijkstraMap(encloser.dungeon.getMap(), kind, measurement);
 			if (Global.DEBUG) {
 				Global.infoLog(Tags.GAME, "Initialized Dijkstra map for " + kind);
 				// Global.infoLog(Tags.GAME, dijsktraMap.toString());
