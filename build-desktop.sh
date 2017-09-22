@@ -15,7 +15,7 @@ then
 	run rm "$GRADLE_GEN_JAR"
 fi
 
-cd gradle.dm
+cd gradle || exit $?
 run gradle $GRADLE_ARGS shadowJar || { echo "gradle failed ($?). Exiting."; exit $?; }
 run cd -
 
