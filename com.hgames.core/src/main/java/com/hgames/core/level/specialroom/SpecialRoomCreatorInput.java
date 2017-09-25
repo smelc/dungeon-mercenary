@@ -13,7 +13,6 @@ import com.hgames.core.item.IItemGenerator;
 import com.hgames.core.item.Item;
 import com.hgames.core.level.Level;
 import com.hgames.core.level.LightLevelPlacement;
-import com.hgames.core.level.ZOIComputer;
 import com.hgames.core.monster.Monsters.MonstersFactory;
 import com.hgames.core.pool.HPool;
 import com.hgames.lib.collection.multiset.EnumMultiset;
@@ -39,7 +38,6 @@ public final class SpecialRoomCreatorInput {
 	protected final Level<?> level;
 	protected final SpecialRoomZones availables;
 	protected final Set<Coord> pathBetweenStairs;
-	protected final ZOIComputer zoic;
 	protected /* @Nullable */ LightLevelPlacement placement;
 	protected final List<Item> items;
 
@@ -59,7 +57,7 @@ public final class SpecialRoomCreatorInput {
 	 */
 	public SpecialRoomCreatorInput(HPool pool, IItemGenerator iig, RNG stable, RNG detail,
 			EnumMultiset<SpecialRoomKind> history, Level<?> level, Set<Coord> pathBetweenStairs,
-			ZOIComputer zoic, SpecialRoomZones availables, List<Item> items) {
+			SpecialRoomZones availables, List<Item> items) {
 		this.pool = pool;
 		this.iig = iig;
 		this.stable = stable;
@@ -67,7 +65,6 @@ public final class SpecialRoomCreatorInput {
 		this.history = history;
 		this.level = level;
 		this.pathBetweenStairs = pathBetweenStairs;
-		this.zoic = zoic;
 		this.availables = availables;
 		this.items = items;
 	}
@@ -100,10 +97,6 @@ public final class SpecialRoomCreatorInput {
 
 	public final Set<Coord> getPathBetweenStairs() {
 		return pathBetweenStairs;
-	}
-
-	public final ZOIComputer getZOIComputer() {
-		return zoic;
 	}
 
 	public LightLevelPlacement getPlacement() {

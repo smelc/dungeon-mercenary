@@ -8,6 +8,7 @@ import com.hgames.core.Utils;
 import com.hgames.core.level.Level.SearchMaps;
 import com.hgames.core.level.Level.SearchMapsKind;
 import com.hgames.core.monster.MKind;
+import com.hgames.rhogue.generation.map.Dungeon;
 
 import squidpony.squidai.DijkstraMap;
 import squidpony.squidmath.AStarSearch;
@@ -56,8 +57,8 @@ public class LevelMapService implements ILevelMapService {
 	}
 
 	@Override
-	public char[][] getRawMap() {
-		return level.rawMap;
+	public Dungeon getDungeon() {
+		return level.dungeon;
 	}
 
 	@Override

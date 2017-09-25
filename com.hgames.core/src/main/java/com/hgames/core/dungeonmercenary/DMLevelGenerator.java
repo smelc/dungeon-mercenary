@@ -352,11 +352,6 @@ public class DMLevelGenerator implements LevelGenerator {
 	}
 
 	@Override
-	public boolean placeStartingRack(int depth) {
-		return false;
-	}
-
-	@Override
 	public boolean isDangerous(int depth, MKind mk) {
 		switch (mk) {
 		case BLUE_BABY_DRAGON:

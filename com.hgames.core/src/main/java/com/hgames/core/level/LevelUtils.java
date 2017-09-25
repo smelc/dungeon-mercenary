@@ -14,7 +14,6 @@ import com.hgames.core.ItemOrTrap;
 import com.hgames.core.PathChoosingMode;
 import com.hgames.core.PathChoosingSolver;
 import com.hgames.core.Utils;
-import com.hgames.core.grid.DungeonSymbols;
 import com.hgames.core.gridelement.Animates;
 import com.hgames.core.gridelement.IAnimate;
 import com.hgames.core.gridelement.IMapCell;

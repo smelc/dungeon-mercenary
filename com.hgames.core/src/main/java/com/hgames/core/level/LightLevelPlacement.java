@@ -15,7 +15,6 @@ import com.hgames.core.ItemOrTrap;
 import com.hgames.core.Utils;
 import com.hgames.core.color.HColorCenter;
 import com.hgames.core.game.IGame;
-import com.hgames.core.grid.DungeonSymbols;
 import com.hgames.core.grid.ILevelColors;
 import com.hgames.core.grid.ILevelColors.Layer;
 import com.hgames.core.gridelement.IAnimate;

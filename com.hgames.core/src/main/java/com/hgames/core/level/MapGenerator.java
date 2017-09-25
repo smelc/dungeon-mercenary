@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 import java.util.Queue;
@@ -11,16 +12,13 @@ import java.util.Queue;
 import com.hgames.core.Global;
 import com.hgames.core.Utils;
 import com.hgames.core.game.Game.UnbuildableLevel;
-import com.hgames.core.grid.DungeonSymbols;
-import com.hgames.core.grid.Grids;
+import com.hgames.lib.Predicate;
+import com.hgames.lib.iterator.Iterators;
 import com.hgames.rhogue.Tags;
-import com.hgames.rhogue.generation.corridor.CorridorComputer;
-import com.hgames.rhogue.generation.corridor.Corridors;
 import com.hgames.rhogue.generation.map.Dungeon;
 import com.hgames.rhogue.generation.map.DungeonSymbol;
 
 import squidpony.squidgrid.mapping.Rectangle;
-import squidpony.squidgrid.mapping.RectangleRoomFinder;
 import squidpony.squidgrid.mapping.styled.TilesetType;
 import squidpony.squidgrid.zone.Zone;
 import squidpony.squidmath.AStarSearch;
@@ -68,9 +66,8 @@ public interface MapGenerator {
 		private final HashSet<Coord> pathBetweenStairs;
 
 		/** {@code null} if not yet computed */
-		protected /* @Nullable */ List<Rectangle> rectangleRooms;
-
-		protected /* @Nullable */ Map<Rectangle, Integer> roomToIndex;
+		protected /* @Nullable */ List<Zone> availableRooms;
+		protected /* @Nullable */ Map<Zone, Integer> roomToIndex;
 
 		protected /* @Nullable */ List<Coord[]> grasses;
 
@@ -114,34 +111,46 @@ public interface MapGenerator {
 		}
 
 		/**
-		 * @return The rectangle rooms of this map. Generated on demand and then cached.
-		 *         A reference to this class' inner state is returned.
+		 * @return The rooms of this map. Generated on demand and then cached. A
+		 *         reference to this class' inner state is returned.
 		 */
-		public List<Rectangle> getRectangleRooms() {
-			if (rectangleRooms == null) {
-				rectangleRooms = new ArrayList<Rectangle>();
-				for (Zone room : dungeon.getRooms()) {
-					if (room instanceof Rectangle)
-						rectangleRooms.add((Rectangle) room);
-				}
-				final int nbr = rectangleRooms.size();
-				roomToIndex = new HashMap<Rectangle, Integer>(nbr);
+		// FIXME CH Rename me to getAvailableRooms
+		public List<Zone> getAvailableRooms() {
+			if (availableRooms == null) {
+				availableRooms = new ArrayList<Zone>(dungeon.getRooms());
+				final int nbr = availableRooms.size();
+				roomToIndex = new HashMap<Zone, Integer>(nbr);
 				for (int i = 0; i < nbr; i++)
-					roomToIndex.put(rectangleRooms.get(i), i);
-			} /* end if(rectangleRooms == null) */
-			assert rectangleRooms != null;
+					roomToIndex.put(availableRooms.get(i), i);
+			}
+			assert availableRooms != null;
 			assert roomToIndex != null;
-			return rectangleRooms;
+			return availableRooms;
 		}
 
-		public void removeRectangleRoom(Rectangle rectangle) {
-			if (rectangleRooms == null) {
-				Global.errLog(Tags.GENERATION, "Cannot book a Rectangle room before computing them");
+		private static final Predicate<Zone> IS_RECTANGLE = new Predicate<Zone>() {
+			@Override
+			public boolean apply(Zone t) {
+				return t instanceof Rectangle;
+			}
+		};
+
+		/**
+		 * @return The subset of {@link #getAvailableRooms()} that are rectangles. It is
+		 *         safe to cast the returned values.
+		 */
+		public Iterator<Zone> getAvailableRectangles() {
+			return Iterators.filter(getAvailableRooms().iterator(), IS_RECTANGLE);
+		}
+
+		public void bookRoom(Zone room) {
+			if (availableRooms == null) {
+				Global.errLog(Tags.GENERATION, "Cannot book a room before computing them");
 				return;
 			}
-			final boolean rmed = rectangleRooms.remove(rectangle);
+			final boolean rmed = availableRooms.remove(room);
 			if (!rmed)
-				Global.errLog(Tags.GENERATION, "Rectangle room already booked. A bug is likely lurking");
+				Global.errLog(Tags.GENERATION, "Room (" + room + ") already booked. A bug is likely lurking.");
 		}
 
 		public int getIndex(Rectangle r) {
@@ -182,6 +191,7 @@ public interface MapGenerator {
 			return grasses;
 		}
 
+		// FIXME CH Replace by call on underlying Dungeon
 		public boolean contains(Zone z, char c) {
 			for (Coord coord : z) {
 				if (rawMap[coord.x][coord.y] != c)

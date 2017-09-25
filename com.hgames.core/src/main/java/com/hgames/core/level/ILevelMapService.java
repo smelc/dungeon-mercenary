@@ -4,6 +4,7 @@ import java.util.Queue;
 import java.util.Set;
 
 import com.hgames.core.monster.MKind;
+import com.hgames.rhogue.generation.map.Dungeon;
 
 import squidpony.squidai.DijkstraMap;
 import squidpony.squidmath.AStarSearch;
@@ -22,7 +23,7 @@ public interface ILevelMapService {
 
 	public Level.SearchMaps getSearchMaps(MKind mkind);
 
-	public char[][] getRawMap();
+	public Dungeon getDungeon();
 
 	/**
 	 * Please don't go crazy on this method, especially if {@code mandatory}

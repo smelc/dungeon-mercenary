@@ -245,7 +245,6 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 	 *            A depth greater than {@link #STARTING_DEPTH}.
 	 * @throws UnbuildableLevel
 	 */
-	@SuppressWarnings("deprecation")
 	public Level(LevelInput<T> levelInput, LevelGenerator lg, RNG stable, RNG detail, int depth)
 			throws UnbuildableLevel {
 		this.colorCenter = levelInput.icf;
@@ -325,9 +324,6 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 			pool.freeALA(acc);
 		}
 
-		if (lg.placeStartingRack(depth))
-			placement.placeStartingRack(iig);
-
 		placement.placeForges(lg);
 
 		List<Zone> forbiddenZonesForItems = pool.obtainALZ();
@@ -342,11 +338,6 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 		placement.placeGravas();
 		placement.placeBookshelfs();
 		placement.placeBenchs();
-
-		/* For DijkstraMap and LOS */
-		final char wall = config.getWall();
-		updateRawMap(start.x, start.y, DungeonSymbol.WALL);
-		updateRawMap(exit.x, exit.y, DungeonSymbol.WALL);
 
 		instructions.dispose();
 
@@ -374,13 +365,12 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 			Global.errLog(GENERATION, "Special room creators neither need classical zones nor corridors. Weird.");
 			return;
 		}
-		final ZOIComputer zoi = new ZOIComputer(this, gmap);
-		final SpecialRoomZones availables = new SpecialRoomZones(pool, zoi, gmap, needClassical, needCorridors);
+		final SpecialRoomZones availables = new SpecialRoomZones(dungeon, needClassical, needCorridors);
 		availables.removeZonesAdjacentTo(start);
 		availables.removeZonesAdjacentTo(exit);
 		final EnumMultiset<SpecialRoomKind> shistory = lg.getSpecialRoomHistory();
 		final SpecialRoomCreatorInput input = new SpecialRoomCreatorInput(pool, iig, stable, detail, shistory, this,
-				Collections.unmodifiableSet(mandatoryPath), zoi, availables, items);
+				Collections.unmodifiableSet(mandatoryPath), availables, items);
 		for (SpecialRoomCreator srcreator : srcreators) {
 			final SpecialRoomCreatorResult created = srcreator.create(input);
 			if (created == null) {

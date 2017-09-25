@@ -5,12 +5,11 @@ import java.util.Collections;
 import java.util.HashSet;
 import java.util.Set;
 
-import com.hgames.core.grid.DungeonSymbols;
 import com.hgames.core.gridelement.wall.Altar;
+import com.hgames.rhogue.generation.map.Dungeon;
 import com.hgames.rhogue.generation.map.DungeonSymbol;
 
 import squidpony.squidgrid.Direction;
-import squidpony.squidgrid.mapping.DungeonUtility;
 import squidpony.squidmath.Coord;
 
 /**
@@ -45,12 +44,9 @@ public class AltarAffectedPerlinCells implements Serializable {
 			return Collections.emptySet();
 	}
 
-	public boolean affectedsAreValidIn(char[][] rawMap) {
+	public boolean affectedsAreValidIn(Dungeon dungeon) {
 		for (Coord affected : getAffectedCells()) {
-			if (!DungeonUtility.inLevel(rawMap, affected))
-				return false;
-			final char c = rawMap[affected.x][affected.y];
-			if (!validForAltar(c))
+			if (!validForAltar(dungeon.getSymbol(affected)))
 				return false;
 		}
 		return true;
@@ -68,8 +64,8 @@ public class AltarAffectedPerlinCells implements Serializable {
 		CROSS, SQUARE, X,
 	}
 
-	public static boolean validForAltar(char rawMapSymbol) {
-		return DungeonSymbols.getSym(DungeonSymbol.FLOOR) == rawMapSymbol;
+	public static boolean validForAltar(/* @Nullable */ DungeonSymbol sym) {
+		return sym == DungeonSymbol.FLOOR;
 	}
 
 	private static Set<Coord> computeAffecteds(PatternKind pk, Coord center) {

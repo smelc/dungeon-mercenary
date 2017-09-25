@@ -16,13 +16,14 @@ import com.hgames.core.item.Item;
 import com.hgames.core.level.IEventHandler;
 import com.hgames.core.level.Level;
 import com.hgames.core.level.LightLevelPlacement;
-import com.hgames.core.level.ZOIComputer;
 import com.hgames.core.level.specialroom.AbstractSpecialRoomCreator;
 import com.hgames.core.level.specialroom.SpecialRoomCreatorInput;
 import com.hgames.core.level.specialroom.SpecialRoomCreatorResult;
 import com.hgames.core.level.specialroom.SpecialRoomKind;
 import com.hgames.core.level.specialroom.SpecialRoomZoneRequest;
 import com.hgames.core.pool.HPool;
+import com.hgames.rhogue.generation.map.Dungeon;
+import com.hgames.rhogue.generation.map.Dungeons;
 import com.hgames.rhogue.zone.DirectionsZone;
 import com.hgames.rhogue.zone.Zones;
 
@@ -79,8 +80,7 @@ public class TreasureChoiceRoomCreator extends AbstractSpecialRoomCreator {
 		addItems(level, candidate, itemsInTheRoomAlready);
 		{
 			ccenters = new HashSet<Coord>();
-			findItemsLocations(stable, input.getZOIComputer(), placement, level, candidate, ccenters,
-					itemsInTheRoomAlready.size());
+			findItemsLocations(stable, placement, level, candidate, ccenters, itemsInTheRoomAlready.size());
 			if (ccenters.size() <= 1)
 				/* Failure */
 				return null;
@@ -134,12 +134,12 @@ public class TreasureChoiceRoomCreator extends AbstractSpecialRoomCreator {
 	 * @param buffer
 	 *            Where to record position of items.
 	 */
-	private void findItemsLocations(RNG stable, ZOIComputer zoic, LightLevelPlacement placement,
-			Level<?> level, Zone candidate, Set<Coord> buffer, int itemsInTheRoomAlready) {
+	private void findItemsLocations(RNG stable, LightLevelPlacement placement, Level<?> level, Zone candidate,
+			Set<Coord> buffer, int itemsInTheRoomAlready) {
+		final Dungeon dungeon = level.getMapService().getDungeon();
 		final ArrayList<Coord> shuffle = new ArrayList<Coord>(candidate.size());
 		stable.shuffle(candidate.getAll(), shuffle);
-		for (Coord c : zoic.getCorridors().getCorridorsDoorway(true, true, null))
-			shuffle.remove(c);
+		shuffle.removeAll(Dungeons.getDoorways(dungeon, candidate, null, false));
 		final int sz = shuffle.size();
 		final int howManyItems = Math.max(itemsInTheRoomAlready, getHowManyItems(stable, candidate));
 		for (int i = 0; i < sz; i++) {

@@ -138,7 +138,7 @@ class CanGo {
 		loop: while (done < distance) {
 			final Coord next = dest.translate(d);
 			final IMapCell sge = level.grid.map[next.x][next.y];
-			if (!Grids.isInGrid(level.rawMap, next.x, next.y)) {
+			if (!Grids.isInGrid(level.dungeon.getMap(), next)) {
 				blocker = sge;
 				mblocker = MoveBlocker.OTHER;
 				return;

@@ -80,8 +80,8 @@ class LayersDrawer<T> {
 		final int leftX = level.computeLeftX(playerX);
 		final int topY = level.computeTopY(playerY);
 
-		assert 0 <= leftX && leftX + width <= level.width;
-		assert 0 <= topY && topY + height <= level.height;
+		assert 0 <= leftX && leftX + width <= level.getWidth();
+		assert 0 <= topY && topY + height <= level.getHeight();
 
 		final Coord lblSave = level.lastBotLeftMapCellDrawn;
 		level.lastBotLeftMapCellDrawn = Coord.get(leftX, (topY + height) - 1);
@@ -140,9 +140,9 @@ class LayersDrawer<T> {
 			for (int y = 0; y < height; y++) {
 				cellDrawingConfiguration.ignoreWalker = false;
 				final int mapx = x + leftX;
-				assert mapx < level.width;
+				assert mapx < level.getWidth();
 				final int mapy = y + topY;
-				assert mapy < level.height;
+				assert mapy < level.getHeight();
 				final boolean visible = 0 < level.playersFOV[mapx][mapy] || omniscient;
 				assert opts.team == Team.PLAYER;
 				final IMapCell mc = stackedElements[mapx][mapy];
