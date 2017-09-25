@@ -27,6 +27,7 @@ import com.hgames.core.move.ContentLessMoveResolution;
 import com.hgames.core.move.IMoveResolution;
 import com.hgames.core.move.MoveOption;
 import com.hgames.rhogue.Tags;
+import com.hgames.rhogue.generation.map.Dungeon;
 
 import squidpony.squidgrid.Direction;
 import squidpony.squidmath.Coord;
@@ -135,10 +136,11 @@ class CanGo {
 		final Coord src = e.toCoord();
 		int done = 0;
 		dest = src;
+		final Dungeon dungeon = level.getMapService().getDungeon();
 		loop: while (done < distance) {
 			final Coord next = dest.translate(d);
 			final IMapCell sge = level.grid.map[next.x][next.y];
-			if (!Grids.isInGrid(level.dungeon.getMap(), next)) {
+			if (!dungeon.isValid(next)) {
 				blocker = sge;
 				mblocker = MoveBlocker.OTHER;
 				return;

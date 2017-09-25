@@ -7,21 +7,21 @@ import java.util.Map;
 
 import com.hgames.core.Global;
 import com.hgames.core.Utils;
+import com.hgames.core.gridelement.wall.Altar.AltarKind;
 import com.hgames.core.gridelement.wall.ForgeKind;
 import com.hgames.core.gridelement.wall.ItemOnWall;
-import com.hgames.core.gridelement.wall.Altar.AltarKind;
 import com.hgames.core.level.BarrelKind;
 import com.hgames.core.level.ILevelBuildingInstructions;
-import com.hgames.core.level.Level;
 import com.hgames.core.level.ILevelBuildingInstructions.LevelKind;
+import com.hgames.core.level.Level;
 import com.hgames.core.level.MapGenerator.RawMap;
 import com.hgames.core.monster.MKind;
 import com.hgames.core.mutprimitive.MutableInt;
 import com.hgames.core.pool.HPool;
 import com.hgames.rhogue.Tags;
+import com.hgames.rhogue.generation.map.DungeonAdapter;
 import com.hgames.rhogue.generation.map.DungeonSymbol;
 import com.hgames.rhogue.generation.map.draw.DungeonSymbolArrayDrawer;
-import com.hgames.rhogue.generation.map.draw.Generic2DArrayDrawer;
 
 import squidpony.squidgrid.Direction;
 import squidpony.squidmath.Coord;
@@ -870,7 +870,8 @@ public class TextMapParser {
 				Global.errLog(Tags.CUSTOM_MAP, "Unexpected state");
 				return;
 			}
-			this.wrapper = new RawMap(cmap, stairUp, stairDown);
+			final DungeonAdapter adapter = new DungeonAdapter(cmap);
+			this.wrapper = new RawMap(adapter.build());
 		}
 
 		private String present(Coord c) {

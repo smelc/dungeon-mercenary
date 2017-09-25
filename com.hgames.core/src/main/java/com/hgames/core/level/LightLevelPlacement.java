@@ -35,7 +35,6 @@ import com.hgames.core.gridelement.wall.Stair;
 import com.hgames.core.gridelement.wall.Stair.StairKind;
 import com.hgames.core.gridelement.wall.Torch;
 import com.hgames.core.gridelement.wall.VanillaWall;
-import com.hgames.core.item.IItemGenerator;
 import com.hgames.core.item.Item;
 import com.hgames.core.level.MapGenerator.RawMap;
 import com.hgames.core.pool.HPool;
@@ -50,8 +49,6 @@ import com.hgames.rhogue.generation.map.Dungeons;
 import com.hgames.rhogue.grid.Positioned;
 
 import squidpony.squidgrid.Direction;
-import squidpony.squidgrid.iterator.SquidIterator;
-import squidpony.squidgrid.iterator.SquidIterators;
 import squidpony.squidgrid.mapping.DungeonUtility;
 import squidpony.squidgrid.mapping.Rectangle;
 import squidpony.squidgrid.zone.Zone;
@@ -412,13 +409,16 @@ public class LightLevelPlacement {
 			assert false;
 			return Collections.emptyList();
 		}
-		final RawMap gmap = new RawMap(level.rawMap, mandatoryPath);
+		final RawMap gmap = level.dungeonContainer;
 
 		List<Coord> result = null;
 
 		int i = 0;
 
-		for (Rectangle room : gmap.getRectangleRooms()) {
+		final Iterator<Zone> it = gmap.getAvailableRectangles();
+		while (it.hasNext()) {
+			// Safe castm by 'getAvailableRectangles'
+			final Rectangle room = (Rectangle) it.next();
 			if (bound <= i)
 				break;
 			i++;

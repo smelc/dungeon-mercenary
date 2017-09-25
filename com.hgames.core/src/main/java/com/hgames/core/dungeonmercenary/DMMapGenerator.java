@@ -13,10 +13,13 @@ import com.hgames.core.level.MapGenerator;
 import com.hgames.core.level.Searchs;
 import com.hgames.lib.choice.PriorityCell;
 import com.hgames.lib.collection.pair.Pair;
+import com.hgames.lib.log.ILogger;
 import com.hgames.rhogue.Tags;
 import com.hgames.rhogue.generation.map.Dungeon;
 import com.hgames.rhogue.generation.map.DungeonGenerator;
 import com.hgames.rhogue.generation.map.DungeonSymbol;
+import com.hgames.rhogue.generation.map.RectangleRoomGenerator;
+import com.hgames.rhogue.generation.map.lifetime.Eternity;
 
 import squidpony.squidgrid.mapping.styled.TilesetType;
 import squidpony.squidmath.AStarSearch;
@@ -33,7 +36,6 @@ public class DMMapGenerator implements MapGenerator {
 
 	protected final RNG stable;
 	protected static final PriorityCell<Pair<Coord, Coord>> PCELL2 = PriorityCell.createEmpty();
-	private static final Boolean SHOW_CORRIDORS = Boolean.FALSE;
 
 	// private static int seed = 513;
 
@@ -51,9 +53,15 @@ public class DMMapGenerator implements MapGenerator {
 		final int width = getSize(depth, true);
 		final int height = getSize(depth, false);
 		final DungeonGenerator dg = new DungeonGenerator(stable, width, height);
-		// final int wp = getWaterPercentage(depth);
-		/* nah SquidLib's generator for water sucks */
-		// dg.addWater(wp);
+		dg.setLogger(buildDGLogger());
+		// Install a default room generator.
+		dg.installRoomGenerator(new RectangleRoomGenerator(stable), 1, Eternity.INSTANCE);
+
+		// Now go on with custom configuration
+
+		final int wp = getWaterPercentage(depth);
+		dg.setWaterObjective(0 < wp, wp, 1, 0);
+
 		// dg.addGrass(getGrassPercentage(depth));
 		// dg.addDoors(getDoorsPercentage(depth), true);
 		final Dungeon dungeon = dg.generate();
@@ -85,8 +93,8 @@ public class DMMapGenerator implements MapGenerator {
 			final DungeonSymbol[][] map = dungeon.getMap();
 			final double[][] stairsMap = Searchs.astarMapForStairsPath(map);
 			/*
-			 * Find a path in-between stairs, and make sure water don't spill on
-			 * that. If it does, turn it into shallow water (done below).
+			 * Find a path in-between stairs, and make sure water don't spill on that. If it
+			 * does, turn it into shallow water (done below).
 			 */
 			final Queue<Coord> path = findCardinalPath(stairsMap, dungeon.getStair(true), dungeon.getStair(false));
 			if (path == null) {
@@ -117,8 +125,7 @@ public class DMMapGenerator implements MapGenerator {
 	public int getWaterPercentage(int depth) {
 		if (Level.STARTING_DEPTH == depth) {
 			/*
-			 * There's always water at depth 1 to show how the rendering is so
-			 * kewwwl
+			 * There's always water at depth 1 to show how the rendering is so kewwwl
 			 */
 			return 10;
 		} else if (MudColors.START_DEPTH == depth) {
@@ -183,8 +190,7 @@ public class DMMapGenerator implements MapGenerator {
 	}
 
 	/*
-	 * We want the map to look more and more cave-like when depth grows from 4
-	 * to 7
+	 * We want the map to look more and more cave-like when depth grows from 4 to 7
 	 */
 	public int getBoxRoomCarvers(int depth) {
 		switch (depth) {
@@ -252,6 +258,55 @@ public class DMMapGenerator implements MapGenerator {
 			Global.errLog(Tags.GENERATION, "Unexpected state in AMAMapGenerator#getWalledRoundRoomCarvers");
 			return 0;
 		}
+	}
+
+	private ILogger buildDGLogger() {
+		return new ILogger() {
+			@Override
+			public void debugLog(String tag, String s) {
+				Global.logIfDebug(tag, s, false);
+			}
+
+			@Override
+			public void infoLog(String tag, String s) {
+				Global.logIfDebug(tag, s, false);
+			}
+
+			@Override
+			public void warnLog(String tag, String s) {
+				Global.logIfDebug(tag, s, false);
+			}
+
+			@Override
+			public void errLog(String tag, String s) {
+				Global.errLog(tag, s);
+			}
+
+			@Override
+			public void errLog(String tag, String s, Throwable t) {
+				Global.log(tag, s, t);
+			}
+
+			@Override
+			public boolean isDebugEnabled() {
+				return Global.DEBUG;
+			}
+
+			@Override
+			public boolean isInfoEnabled() {
+				return Global.DEBUG;
+			}
+
+			@Override
+			public boolean isWarnEnabled() {
+				return Global.DEBUG;
+			}
+
+			@Override
+			public boolean isErrEnabled() {
+				return true;
+			}
+		};
 	}
 
 	static int getSize(int depth, boolean widthOrHeight) {

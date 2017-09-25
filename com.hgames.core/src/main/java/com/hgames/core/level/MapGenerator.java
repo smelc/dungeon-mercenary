@@ -1,5 +1,6 @@
 package com.hgames.core.level;
 
+import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
@@ -16,7 +17,6 @@ import com.hgames.lib.Predicate;
 import com.hgames.lib.iterator.Iterators;
 import com.hgames.rhogue.Tags;
 import com.hgames.rhogue.generation.map.Dungeon;
-import com.hgames.rhogue.generation.map.DungeonSymbol;
 
 import squidpony.squidgrid.mapping.Rectangle;
 import squidpony.squidgrid.mapping.styled.TilesetType;
@@ -24,7 +24,6 @@ import squidpony.squidgrid.zone.Zone;
 import squidpony.squidmath.AStarSearch;
 import squidpony.squidmath.AStarSearch.SearchType;
 import squidpony.squidmath.Coord;
-import squidpony.squidmath.CoordPacker;
 
 /**
  * @author smelC
@@ -54,7 +53,7 @@ public interface MapGenerator {
 	 * @author smelC
 	 */
 	// FIXME CH Rename me (DungeonContainer ?)
-	public class RawMap {
+	public class RawMap implements Serializable {
 
 		protected final Dungeon dungeon;
 
@@ -69,9 +68,7 @@ public interface MapGenerator {
 		protected /* @Nullable */ List<Zone> availableRooms;
 		protected /* @Nullable */ Map<Zone, Integer> roomToIndex;
 
-		protected /* @Nullable */ List<Coord[]> grasses;
-
-		private /* @Nullable */ List<Zone> chasms;
+		private static final long serialVersionUID = 2525254932069601265L;
 
 		public RawMap(Dungeon dungeon, HashSet<Coord> pathBetweenStairs) {
 			this.dungeon = dungeon;
@@ -82,7 +79,7 @@ public interface MapGenerator {
 		 * @throws Exception
 		 *             If no (player-walkable) path between stairs can be found.
 		 */
-		public RawMap(Dungeon dungeon, Coord stairUp, Coord stairDown) throws Exception {
+		public RawMap(Dungeon dungeon) throws Exception {
 			this.dungeon = dungeon;
 
 			final double[][] aStarMap = Searchs.astarMapForStairsPath(dungeon.getMap());
@@ -90,6 +87,12 @@ public interface MapGenerator {
 			 * Find a path in-between stairs, and make sure water don't spill on that. If it
 			 * does, turn it into shallow water.
 			 */
+			final Coord stairUp = dungeon.getStair(true);
+			if (stairUp == null)
+				throw new Exception("Stair up is missing");
+			final Coord stairDown = dungeon.getStair(false);
+			if (stairDown == null)
+				throw new Exception("Stair down is missing");
 			final Queue<Coord> path = new AStarSearch(aStarMap, SearchType.MANHATTAN).path(stairUp.x, stairUp.y,
 					stairDown.x, stairDown.y);
 			if (path == null)
@@ -163,49 +166,13 @@ public interface MapGenerator {
 		}
 
 		public boolean hasChasm() {
-			if (chasms == null)
-				return false;
-			final int nbc = chasms.size();
-			for (int i = 0; i < nbc; i++) {
-				if (!chasms.get(i).isEmpty())
-					return true;
-			}
+			// FIXME CH Implement me
 			return false;
 		}
 
 		public List<Zone> getChasms() {
-			return chasms == null ? Collections.<Zone>emptyList() : chasms;
-		}
-
-		public List<Coord[]> getGrasses() {
-			if (grasses == null) {
-				/* Need to compute it */
-				final ArrayList<short[]> islands = CoordPacker
-						.split(CoordPacker.pack(rawMap, DungeonSymbols.getSym(DungeonSymbol.GRASS)));
-				grasses = new ArrayList<>(islands.size());
-				/* Translate from short[] to Coord[] */
-				for (short[] island : islands)
-					grasses.add(CoordPacker.allPacked(island));
-			}
-			assert grasses != null;
-			return grasses;
-		}
-
-		// FIXME CH Replace by call on underlying Dungeon
-		public boolean contains(Zone z, char c) {
-			for (Coord coord : z) {
-				if (rawMap[coord.x][coord.y] != c)
-					return false;
-			}
-			return true;
-		}
-
-		public boolean hasStairs(Coord stairUp, Coord stairDown) {
-			if (!stairUp.equals(dungeon.getStair(true)))
-				return false;
-			if (!stairDown.equals(dungeon.getStair(false)))
-				return false;
-			return true;
+			// FIXME CH Implement me
+			return Collections.<Zone>emptyList();
 		}
 
 		public List<Zone> getCorridors() {

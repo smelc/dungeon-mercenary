@@ -767,7 +767,7 @@ public class LevelPlacement extends LightLevelPlacement {
 		if (!doIt)
 			return;
 
-		final List<Coord[]> grasses = gmap.getGrasses();
+		final List<? extends Zone> grasses = gmap.getDungeon().getGrassPools();
 		if (grasses.isEmpty()) {
 			Global.infoLog(Tags.GENERATION, "Could not honor request to place a " + QuestKind.CEMETERY + " quest");
 			return;
@@ -780,7 +780,7 @@ public class LevelPlacement extends LightLevelPlacement {
 		/* We want a monsterless cemetery at depth 1, just for the demo */
 		final int nbMonsters = level.depth == 1 ? 0 : stable.between(min, max + 1);
 
-		for (Coord[] grass : grasses) {
+		for (Zone grass : grasses) {
 			if (placeCemetery0(grass, nbMonsters, mf)) {
 				lg.generatedQuestCallback(QuestKind.CEMETERY);
 				return;
@@ -789,7 +789,7 @@ public class LevelPlacement extends LightLevelPlacement {
 
 		/* Retry with the minimum number of monsters */
 
-		for (Coord[] grass : grasses) {
+		for (Zone grass : grasses) {
 			if (placeCemetery0(grass, min, mf)) {
 				lg.generatedQuestCallback(QuestKind.CEMETERY);
 				return;
@@ -843,12 +843,12 @@ public class LevelPlacement extends LightLevelPlacement {
 
 	}
 
-	private boolean placeCemetery0(Coord[] grass, int nbMonsters, MonstersFactory mf) {
-		if (grass.length * 2 < nbMonsters)
+	private boolean placeCemetery0(Zone grass, int nbMonsters, MonstersFactory mf) {
+		if (grass.size() * 2 < nbMonsters)
 			/* Not large enough */
 			return false;
 
-		final List<Coord> availables = Lists.toArrayList(grass);
+		final List<Coord> availables = grass.getAll();
 		int nbm = 0;
 
 		int remaining = nbMonsters;

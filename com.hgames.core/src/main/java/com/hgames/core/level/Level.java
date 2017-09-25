@@ -97,11 +97,8 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 
 	public final int depth;
 
-	/**
-	 * After {@link Level}'s constructor, stairs are replaced by basic walls
-	 * (required for DijkstraMap and LOS).
-	 */
 	final Dungeon dungeon;
+	final RawMap dungeonContainer;
 
 	/** The background colors in the map */
 	protected transient T[][] backgroundColors;
@@ -261,6 +258,7 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 			throw new UnbuildableLevel("Instructions are null. This is an internal bug.");
 		this.levelKind = instructions.getLevelKind();
 		final RawMap gmap = instructions.getRawMap();
+		this.dungeonContainer = gmap;
 		this.mandatoryPath = gmap.getMandatoryPath();
 
 		this.dungeon = gmap.getDungeon();
@@ -1516,7 +1514,8 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 						sk = null;
 					final IMapCell.Wall w = sk == null ? new VanillaWall(detail.nextInt(szwc)) : new Stair(sk);
 					result[x][y] = w;
-					if (wallsEligibleForTorches != null && LevelPlacement.adjacentToOneIn(dungeon, x, y, torchesReqNeighbors))
+					if (wallsEligibleForTorches != null
+							&& LevelPlacement.adjacentToOneIn(dungeon, x, y, torchesReqNeighbors))
 						wallsEligibleForTorches.add(Coord.get(x, y));
 					continue;
 				}
