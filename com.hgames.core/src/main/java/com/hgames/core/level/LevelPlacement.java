@@ -39,7 +39,6 @@ import com.hgames.core.monster.MKind.FMKind;
 import com.hgames.core.monster.Monsters.MonstersFactory;
 import com.hgames.core.pool.HPool;
 import com.hgames.lib.ByRef;
-import com.hgames.lib.collection.list.Lists;
 import com.hgames.rhogue.Tags;
 import com.hgames.rhogue.generation.map.Dungeon;
 import com.hgames.rhogue.zone.NineOrTenCellsZone;

@@ -1,18 +1,17 @@
 package com.hgames.core.item.inventory;
 
 import com.hgames.core.Utils;
-import com.hgames.core.item.IRunic;
 import com.hgames.core.item.IRunic.RunicKind;
-import com.hgames.core.item.armor.ArmorImpl;
 import com.hgames.core.item.armor.Armor.ArmorKind;
+import com.hgames.core.item.armor.ArmorImpl;
 import com.hgames.core.item.potion.Potion;
 import com.hgames.core.item.ring.RingImpl;
 import com.hgames.core.item.ring.RingKind;
 import com.hgames.core.item.weapon.IWeaponDamage;
 import com.hgames.core.item.weapon.Weapon;
+import com.hgames.core.item.weapon.Weapon.WeaponKind;
 import com.hgames.core.item.weapon.WeaponImpl;
 import com.hgames.core.item.weapon.Weapons;
-import com.hgames.core.item.weapon.Weapon.WeaponKind;
 import com.hgames.core.monster.DragonColor;
 
 import squidpony.squidmath.RNG;

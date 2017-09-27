@@ -68,7 +68,6 @@ public class Effect implements IEffect, Serializable {
 			if (1 < next.fst)
 				it.add(Pair.of(next.fst - 1, next.snd));
 		}
-		assert !inProgress.contains(0);
 		return change;
 	}
 
