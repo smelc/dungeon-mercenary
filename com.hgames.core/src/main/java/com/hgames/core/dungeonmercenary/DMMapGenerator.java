@@ -62,11 +62,12 @@ public class DMMapGenerator implements MapGenerator {
 		final int wp = getWaterPercentage(depth);
 		dg.setWaterObjective(0 < wp, wp, 1, 0);
 
-		// dg.addGrass(getGrassPercentage(depth));
-		// dg.addDoors(getDoorsPercentage(depth), true);
+		dg.setGrassObjectives(getGrassPercentage(depth), -1);
+		dg.setDoorProbability(getDoorsPercentage(depth));
+
 		final Dungeon dungeon = dg.generate();
 		if (dungeon == null)
-			throw new UnbuildableLevel("com.hgames.rhogue's DungeonGenerator returned null");
+			throw new UnbuildableLevel(dg.getClass() + " returned null");
 		// final char[][] baseMap;
 		// if (4 <= depth && depth <= 7) {
 		/* Undead desolation */
@@ -264,7 +265,8 @@ public class DMMapGenerator implements MapGenerator {
 		return new ILogger() {
 			@Override
 			public void debugLog(String tag, String s) {
-				Global.logIfDebug(tag, s, false);
+				if (Global.EXTRA_DEBUG)
+					Global.log(tag, s, false);
 			}
 
 			@Override
@@ -294,7 +296,7 @@ public class DMMapGenerator implements MapGenerator {
 
 			@Override
 			public boolean isInfoEnabled() {
-				return Global.DEBUG;
+				return Global.EXTRA_DEBUG;
 			}
 
 			@Override
