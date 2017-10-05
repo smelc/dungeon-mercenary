@@ -13,6 +13,7 @@ import com.hgames.lib.color.IColor;
 import com.hgames.rhogue.Tags;
 
 import squidpony.IFilter;
+import squidpony.squidgrid.gui.gdx.GrayscaleFilter;
 import squidpony.squidmath.RNG;
 
 /**
@@ -104,7 +105,7 @@ public final class ColorCenter extends HColorCenter.Skeleton<Color> {
 				return false;
 			switch (cfk) {
 			case MONOCHROMATIC:
-				return filter instanceof squidpony.squidgrid.gui.gdx.Filters.GrayscaleFilter;
+				return filter instanceof squidpony.squidgrid.gui.gdx.GrayscaleFilter;
 			}
 			throw Utils.newUnmatchedISE(cfk);
 		}

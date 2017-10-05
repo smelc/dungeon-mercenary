@@ -274,7 +274,7 @@ public class DMMonsterGenerator extends IMonsterGenerator.AbstractRuleThemAll {
 		case TROLL:
 			return depth == 12 ? 1 : 0;
 		case CHAOS_FAIRY:
-			return depth == 2 ? 1 : 0;
+			return depth == 2 ? 1 : 0; // Will be sleeping in the center of a pit
 		case BLUE_BABY_DRAGON:
 		case GREEN_BABY_DRAGON:
 		case BLACK_DRAGON:

@@ -84,8 +84,8 @@ import squidpony.IFilter;
 import squidpony.panel.IColoredString;
 import squidpony.panel.ISquidPanel;
 import squidpony.squidgrid.Direction;
-import squidpony.squidgrid.gui.gdx.Filters;
 import squidpony.squidgrid.gui.gdx.GDXMarkup;
+import squidpony.squidgrid.gui.gdx.GrayscaleFilter;
 import squidpony.squidgrid.gui.gdx.SquidPanel;
 import squidpony.squidgrid.gui.gdx.TextCellFactory;
 import squidpony.squidmath.Bresenham;
@@ -761,7 +761,7 @@ public final class GDXGame extends Game<Color> {
 		if (cfk != null) {
 			switch (cfk) {
 			case MONOCHROMATIC:
-				filter = new Filters.GrayscaleFilter();
+				filter = new GrayscaleFilter();
 				break;
 			}
 			if (filter == null)

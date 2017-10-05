@@ -18,8 +18,8 @@ import com.hgames.rhogue.Tags;
 import com.hgames.rhogue.generation.map.Dungeon;
 import com.hgames.rhogue.generation.map.DungeonGenerator;
 import com.hgames.rhogue.generation.map.DungeonSymbol;
-import com.hgames.rhogue.generation.map.RectangleRoomGenerator;
 import com.hgames.rhogue.generation.map.lifetime.Eternity;
+import com.hgames.rhogue.generation.map.rgenerator.RectangleRoomGenerator;
 
 import squidpony.squidgrid.mapping.styled.TilesetType;
 import squidpony.squidmath.AStarSearch;
