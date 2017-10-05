@@ -36,7 +36,6 @@ import com.hgames.rhogue.Tags;
 
 import squidpony.panel.IColoredString;
 import squidpony.panel.IMarkup;
-import squidpony.squidgrid.gui.gdx.TextPanel;
 import squidpony.squidgrid.gui.gdx.UIUtil;
 
 /**
@@ -144,7 +143,7 @@ public abstract class HTextAndChoicesPanel<T extends Color> extends IPanelWithBo
 
 		if (font == null)
 			throw new NullPointerException(
-					"The font should be set before calling " + TextPanel.class.getSimpleName() + "::init");
+					"The font should be set before calling " + HTextAndChoicesPanel.class.getSimpleName() + "::init");
 
 		float totalHeight = 0;
 

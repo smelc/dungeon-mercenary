@@ -20,10 +20,9 @@ import com.hgames.gdx.closed.HAssetManager.TextureKind;
 
 import squidpony.panel.IColoredString;
 import squidpony.squidgrid.gui.gdx.GDXMarkup;
-import squidpony.squidgrid.gui.gdx.TextPanel;
 
 /**
- * The subtype of {@link TextPanel} that I should always use.
+ * The subtype of {@link HTextPanel} that I should always use.
  * 
  * @author smelC
  */

@@ -10,15 +10,15 @@ import com.hgames.gdx.closed.AnywhereInputProcessor;
 import com.hgames.gdx.closed.HAssetManager;
 import com.hgames.gdx.closed.panel.ConcreteTextPanel;
 import com.hgames.gdx.closed.panel.HPanel.PanelKind;
+import com.hgames.gdx.closed.panel.HTextPanel;
 import com.hgames.rhogue.Tags;
 
 import squidpony.panel.IColoredString;
-import squidpony.squidgrid.gui.gdx.TextPanel;
 
 /**
- * A screen that is backed up by a full screen {@link TextPanel}. Use this class
- * if you want to display some text and use the screen's entirety. This class
- * supports text wrapping and scrolling.
+ * A screen that is backed up by a full screen {@link HTextPanel}. Use this
+ * class if you want to display some text and use the screen's entirety. This
+ * class supports text wrapping and scrolling.
  * 
  * @author smelC
  */
@@ -40,13 +40,11 @@ public abstract class TextScreen extends AbstractTextScreen<Color> {
 	public void render(float delta) {
 		if (ctp == null) {
 			final HAssetManager assetManager = getAssetManager();
-			ctp = new ConcreteTextPanel(assetManager, sizeManager.cellWidth, sizeManager.cellHeight,
-					getColorCenter(), assetManager.getSerifFont(sizeManager.cellHeight, true), true,
-					PanelKind.OTHER_NO_INNER_MARGIN);
+			ctp = new ConcreteTextPanel(assetManager, sizeManager.cellWidth, sizeManager.cellHeight, getColorCenter(),
+					assetManager.getSerifFont(sizeManager.cellHeight, true), true, PanelKind.OTHER_NO_INNER_MARGIN);
 
 			if (text == null) {
-				Gdx.app.log(Tags.SCREEN,
-						"Cannot display null list of text in " + getClass().getSimpleName());
+				Gdx.app.log(Tags.SCREEN, "Cannot display null list of text in " + getClass().getSimpleName());
 				return;
 			}
 

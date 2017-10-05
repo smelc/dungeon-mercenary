@@ -24,7 +24,6 @@ import com.hgames.gdx.closed.input.ScrollPaneInputListener;
 import squidpony.panel.IColoredString;
 import squidpony.panel.IMarkup;
 import squidpony.squidgrid.gui.gdx.SquidPanel;
-import squidpony.squidgrid.gui.gdx.TextPanel;
 import squidpony.squidgrid.gui.gdx.UIUtil;
 
 /**
@@ -50,7 +49,7 @@ import squidpony.squidgrid.gui.gdx.UIUtil;
  * A typical usage of this class is as follows:
  * 
  * <pre>
- * final TextPanel<Color> tp = new TextPanel<>(new GDXMarkup(), font);
+ * final HTextPanel<Color> tp = new HTextPanel<>(new GDXMarkup(), font);
  * tp.init(screenWidth, screenHeight, text); <- first 2 params: for fullscreen
  * final ScrollPane sp = tp.getScrollPane();
  * sp.setScrollPaneStyle(new ScrollPaneStyle(...)); <- set textures
@@ -74,8 +73,8 @@ import squidpony.squidgrid.gui.gdx.UIUtil;
 public class HTextPanel<T extends Color> extends IPanelWithBorder.Skeleton<T> {
 
 	/**
-	 * Whether to use 'j' to scroll down, and 'k' to scroll up. Serious
-	 * roguelikes leave that to {@code true}.
+	 * Whether to use 'j' to scroll down, and 'k' to scroll up. Serious roguelikes
+	 * leave that to {@code true}.
 	 */
 	public boolean vimShortcuts = true;
 
@@ -89,8 +88,8 @@ public class HTextPanel<T extends Color> extends IPanelWithBorder.Skeleton<T> {
 	protected final ScrollPane scrollPane;
 
 	/**
-	 * The actor whose size is adjusted to the text. When scrolling is required,
-	 * it is bigger than {@link #scrollPane}.
+	 * The actor whose size is adjusted to the text. When scrolling is required, it
+	 * is bigger than {@link #scrollPane}.
 	 */
 	protected final Actor textActor;
 
@@ -141,8 +140,8 @@ public class HTextPanel<T extends Color> extends IPanelWithBorder.Skeleton<T> {
 	 * This method MUST be called before rendering.
 	 * 
 	 * @param maxHeight
-	 *            The maximum height that the scrollpane can take (equal or
-	 *            smaller than the height of the text actor).
+	 *            The maximum height that the scrollpane can take (equal or smaller
+	 *            than the height of the text actor).
 	 * @param width
 	 *            The width of the scrollpane and the text actor.
 	 * @param textToPut
@@ -152,13 +151,12 @@ public class HTextPanel<T extends Color> extends IPanelWithBorder.Skeleton<T> {
 		this.text = new ArrayList<IColoredString<T>>(textToPut);
 
 		scrollPane.setWidth(width);
-		final float taWidth = Math.max(0,
-				width - ConcreteTextPanel.getScrollbarSize(scrollPane, false, true));
+		final float taWidth = Math.max(0, width - ConcreteTextPanel.getScrollbarSize(scrollPane, false, true));
 		textActor.setWidth(taWidth);
 
 		if (font == null)
 			throw new NullPointerException(
-					"The font should be set before calling " + TextPanel.class.getSimpleName() + "::init");
+					"The font should be set before calling " + HTextPanel.class.getSimpleName() + "::init");
 
 		final BitmapFontCache cache = font.getCache();
 		final List<String> toDisplay = getTypesetText();
@@ -176,9 +174,8 @@ public class HTextPanel<T extends Color> extends IPanelWithBorder.Skeleton<T> {
 		final float textHeight;
 		if (totalTextHeight < maxHeight)
 			/*
-			 * If the text doesn't consume all height: if 'stretchVertically' is
-			 * set, make the text panel stretch; otherwise adjust it to the
-			 * text's height.
+			 * If the text doesn't consume all height: if 'stretchVertically' is set, make
+			 * the text panel stretch; otherwise adjust it to the text's height.
 			 */
 			textHeight = stretchVertically ? maxHeight : totalTextHeight;
 		else
@@ -191,9 +188,9 @@ public class HTextPanel<T extends Color> extends IPanelWithBorder.Skeleton<T> {
 	}
 
 	/**
-	 * Draws the border. You have to call this method manually, because the
-	 * border is outside the actor and hence should be drawn at the very end,
-	 * otherwise it can get overwritten by UI element.
+	 * Draws the border. You have to call this method manually, because the border
+	 * is outside the actor and hence should be drawn at the very end, otherwise it
+	 * can get overwritten by UI element.
 	 * 
 	 * @param batch
 	 */
