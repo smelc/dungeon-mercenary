@@ -56,7 +56,7 @@ public class Guarding {
 					/* off grid */
 					continue;
 				final IGuardable guardable = map[x][y].getGuardable();
-				if (guardable == null || !mKind.interestedInGuarding(guardable))
+				if (guardable == null || !mKind.isInterestedInGuarding(guardable))
 					continue;
 				final Coord xy = Coord.get(x, y);
 				if (level.hasGuardian(xy))

@@ -832,6 +832,9 @@ public abstract class AIForAll<T> extends SkeletalAI<IAnimate> {
 		case RAT_LEADER:
 		case RED_DRAGON:
 		case SKELETON:
+		case TOTEM_FURY:
+		case TOTEM_SPEED:
+		case TOTEM_TOUGHNESS:
 		case TROLL:
 		case URUK_HAI:
 		case WHITE_GHOST:
@@ -978,6 +981,9 @@ public abstract class AIForAll<T> extends SkeletalAI<IAnimate> {
 			case RAT_LEADER:
 			case RED_DRAGON:
 			case SKELETON:
+			case TOTEM_FURY:
+			case TOTEM_SPEED:
+			case TOTEM_TOUGHNESS:
 			case TROLL:
 			case URUK_HAI:
 			case WHITE_GHOST:

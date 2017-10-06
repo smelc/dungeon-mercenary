@@ -555,6 +555,10 @@ public class TextMapParser {
 			return 'r';
 		case RAT_LEADER:
 			return 'ŕ';
+		case TOTEM_FURY:
+		case TOTEM_SPEED:
+		case TOTEM_TOUGHNESS:
+			throw new IllegalStateException("Totems are unsupported in text maps");
 		case TROLL:
 			return 'T';
 		case MOUNTAIN_TROLL:

@@ -725,6 +725,12 @@ public class EnglishMessages extends MessagesSkeleton {
 			return "big rat";
 		case SKELETON:
 			return "skeleton";
+		case TOTEM_FURY:
+			return "totem of fury";
+		case TOTEM_SPEED:
+			return "totem of speed";
+		case TOTEM_TOUGHNESS:
+			return "totem of toughness";
 		case TROLL:
 			return "troll";
 		case MOUNTAIN_TROLL:
@@ -1945,6 +1951,11 @@ public class EnglishMessages extends MessagesSkeleton {
 			case MOUNTAIN_TROLL:
 			case URUK_HAI:
 				result.append("slams");
+				break;
+			case TOTEM_FURY:
+			case TOTEM_SPEED:
+			case TOTEM_TOUGHNESS:
+				result.append("touches"); // FIXME CH Change
 				break;
 			}
 			if (attacked.isPlayer())
@@ -3968,6 +3979,11 @@ public class EnglishMessages extends MessagesSkeleton {
 		switch (kind) {
 		case CHAOS_DANCER:
 		case CHAOS_DOG:
+		case GREEN_DRAGON:
+		case BLUE_DRAGON:
+		case BLACK_DRAGON:
+		case RED_DRAGON:
+		case GOLD_DRAGON:
 		case GOBLIN:
 		case GOBLIN_ASSASSIN:
 		case GOBLIN_KING:
@@ -3982,6 +3998,8 @@ public class EnglishMessages extends MessagesSkeleton {
 		case KOBOLD_WIZARD:
 		case ORC:
 		case ORC_SHAMAN:
+		case TROLL:
+		case MOUNTAIN_TROLL:
 		case URUK_HAI:
 		case YOUNG_VAMPIRE:
 		case PLAYER:
@@ -3995,14 +4013,10 @@ public class EnglishMessages extends MessagesSkeleton {
 		case PINK_SPIDER:
 		case WHITE_SPIDER:
 			return Gender.FEMALE;
-		case GREEN_DRAGON:
-		case BLUE_DRAGON:
-		case BLACK_DRAGON:
-		case RED_DRAGON:
-		case GOLD_DRAGON:
 		case SKELETON:
-		case TROLL:
-		case MOUNTAIN_TROLL:
+		case TOTEM_FURY:
+		case TOTEM_SPEED:
+		case TOTEM_TOUGHNESS:
 		case WHITE_GHOST:
 		case RAT:
 		case RAT_LEADER:

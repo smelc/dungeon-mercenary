@@ -29,6 +29,7 @@ import com.hgames.core.item.spell.Spell;
 import com.hgames.core.item.spell.Spell.SpellKind;
 import com.hgames.core.messages.IDescriptions;
 import com.hgames.core.monster.DragonColor;
+import com.hgames.core.monster.MKind;
 import com.hgames.lib.collection.pair.Pair;
 import com.hgames.lib.color.IColor;
 import com.hgames.lib.color.ImmutableIColor;
@@ -107,14 +108,14 @@ public interface HColorCenter<T> extends IColorCenter<T> {
 	public List<T> getTelepathyLights();
 
 	/**
-	 * @return The color to paint the inside of buttons in {@code ButtonsPanel}
-	 *         and friends.
+	 * @return The color to paint the inside of buttons in {@code ButtonsPanel} and
+	 *         friends.
 	 */
 	public T getButtonsInside();
 
 	/**
-	 * @return The color to paint the margin of buttons in {@code ButtonsPanel}
-	 *         and friends.
+	 * @return The color to paint the margin of buttons in {@code ButtonsPanel} and
+	 *         friends.
 	 */
 	public T getButtonsMargin();
 
@@ -160,8 +161,8 @@ public interface HColorCenter<T> extends IColorCenter<T> {
 	public T getShortcutColor();
 
 	/**
-	 * Method that should be called before the first usage, and to change the
-	 * theme later on.
+	 * Method that should be called before the first usage, and to change the theme
+	 * later on.
 	 * 
 	 * @param igcb
 	 */
@@ -180,8 +181,8 @@ public interface HColorCenter<T> extends IColorCenter<T> {
 	public String print(T t);
 
 	/**
-	 * A skeletal implementation of {@link IColorCenter}. That's the type we
-	 * depend on.
+	 * A skeletal implementation of {@link IColorCenter}. That's the type we depend
+	 * on.
 	 * 
 	 * @author smelC
 	 * 
@@ -359,8 +360,8 @@ public interface HColorCenter<T> extends IColorCenter<T> {
 				return levelColors.getChasm(Layer.FG);
 			case CHEST: {
 				final Chest chest = (Chest) icp.toFGColorProvider();
-				return chest.openedByPlayer()
-						? /* not interesting anymore */ levelColors.getWalls(Layer.FG).get(0) : item;
+				return chest.openedByPlayer() ? /* not interesting anymore */ levelColors.getWalls(Layer.FG).get(0)
+						: item;
 			}
 			case COMBINED: {
 				final IFGColorProvider.Combination c = (IFGColorProvider.Combination) icp.toFGColorProvider();
@@ -573,21 +574,19 @@ public interface HColorCenter<T> extends IColorCenter<T> {
 
 		@Override
 		public void setLevelColors(ILevelColors.Builder igc) {
-			setLevelColors(new ILevelColors.Impl<T>(copyOf(igc.wallsFG), copyOf(igc.wallsBG),
-					copyOf(igc.floorBG), copyOf(igc.grasses), copyOf(igc.healths), copyOf(igc.deepWatersBG),
-					copyOf(igc.deepWatersFG), copyOf(igc.getShallowWaters(Layer.BG)),
-					copyOf(igc.getShallowWaters(Layer.FG)), igc.doorsFG == null ? null : get(igc.doorsFG),
-					get(igc.getOpenDoorsBG()), copyOf(igc.closedDoorsBG), get(igc.tombs), get(igc.torches),
-					copyOf(igc.redCarpetBG), get(igc.chasmBG), get(igc.chasmFG),
+			setLevelColors(new ILevelColors.Impl<T>(copyOf(igc.wallsFG), copyOf(igc.wallsBG), copyOf(igc.floorBG),
+					copyOf(igc.grasses), copyOf(igc.healths), copyOf(igc.deepWatersBG), copyOf(igc.deepWatersFG),
+					copyOf(igc.getShallowWaters(Layer.BG)), copyOf(igc.getShallowWaters(Layer.FG)),
+					igc.doorsFG == null ? null : get(igc.doorsFG), get(igc.getOpenDoorsBG()), copyOf(igc.closedDoorsBG),
+					get(igc.tombs), get(igc.torches), copyOf(igc.redCarpetBG), get(igc.chasmBG), get(igc.chasmFG),
 					get(igc.getChasmNeighborBG())));
 		}
 
 		@Override
 		public T get(IColor c) {
 			if (c == null) {
-				Global.errLog(Tags.GAME,
-						getClass().getSimpleName() + ": receiving request to translate a null "
-								+ IColor.class.getSimpleName() + " to gdx's Color. Defaulting to white.");
+				Global.errLog(Tags.GAME, getClass().getSimpleName() + ": receiving request to translate a null "
+						+ IColor.class.getSimpleName() + " to gdx's Color. Defaulting to white.");
 				return getWhite();
 			} else
 				return get(c.getRed(), c.getGreen(), c.getBlue(), c.getAlpha());
@@ -597,8 +596,8 @@ public interface HColorCenter<T> extends IColorCenter<T> {
 		public IColoredString<T> translate(IColoredString<? extends IColor> cs) {
 			final IColoredString<T> result = new IColoredString.Impl<T>();
 			if (cs == null) {
-				Global.errLog(Tags.GAME, "Cannot translate null " + IColoredString.class.getSimpleName()
-						+ " in " + getClass().getSimpleName());
+				Global.errLog(Tags.GAME, "Cannot translate null " + IColoredString.class.getSimpleName() + " in "
+						+ getClass().getSimpleName());
 			} else {
 				for (IColoredString.Bucket<? extends IColor> fragment : cs) {
 					final IColor fcolor = fragment.getColor();
@@ -610,11 +609,10 @@ public interface HColorCenter<T> extends IColorCenter<T> {
 
 		@Override
 		public List<IColoredString<T>> translate(Collection<? extends IColoredString<? extends IColor>> css) {
-			final List<IColoredString<T>> result = new ArrayList<IColoredString<T>>(
-					css == null ? 0 : css.size());
+			final List<IColoredString<T>> result = new ArrayList<IColoredString<T>>(css == null ? 0 : css.size());
 			if (css == null) {
-				Global.errLog(Tags.GAME, "Cannot translate null collection of "
-						+ IColoredString.class.getSimpleName() + " in " + getClass().getSimpleName());
+				Global.errLog(Tags.GAME, "Cannot translate null collection of " + IColoredString.class.getSimpleName()
+						+ " in " + getClass().getSimpleName());
 			} else {
 				for (IColoredString<? extends IColor> cs : css)
 					result.add(translate(cs));
@@ -654,8 +652,8 @@ public interface HColorCenter<T> extends IColorCenter<T> {
 		/**
 		 * @param c
 		 * @param i
-		 * @return Add {@code i} to all components of {@code c}. The resulting
-		 *         color MUST be valid.
+		 * @return Add {@code i} to all components of {@code c}. The resulting color
+		 *         MUST be valid.
 		 * @throws IllegalArgumentException
 		 *             If a component of the result would exceed 255.
 		 */
@@ -715,14 +713,15 @@ public interface HColorCenter<T> extends IColorCenter<T> {
 			else if (manyColor < Colors.MANY_COLORS.length)
 				return get(Colors.MANY_COLORS[manyColor]);
 			else {
-				Global.errLog(Tags.GAME, "Invalid 'many color' index: " + manyColor
-						+ ". Valid indexes are [0, " + (Colors.MANY_COLORS.length - 1) + "]");
+				Global.errLog(Tags.GAME, "Invalid 'many color' index: " + manyColor + ". Valid indexes are [0, "
+						+ (Colors.MANY_COLORS.length - 1) + "]");
 				return getAEColor0(ae);
 			}
 		}
 
 		private T getAEColor0(IAnimate ae) {
-			switch (ae.getMonsterKind()) {
+			final MKind mk = ae.getMonsterKind();
+			switch (mk) {
 			case CHAOS_DANCER:
 				return chaosDancer;
 			case CHAOS_FAIRY:
@@ -780,6 +779,10 @@ public interface HColorCenter<T> extends IColorCenter<T> {
 				return ratLeader;
 			case SKELETON:
 				return skeleton;
+			case TOTEM_FURY:
+			case TOTEM_SPEED:
+			case TOTEM_TOUGHNESS:
+				return get(mk.toTotemKind().getIColor());
 			case TROLL:
 				return troll;
 			case MOUNTAIN_TROLL:
@@ -797,7 +800,7 @@ public interface HColorCenter<T> extends IColorCenter<T> {
 			case WHITE_GHOST:
 				return getWhite();
 			}
-			throw Utils.newUnmatchedISE(ae.getMonsterKind());
+			throw Utils.newUnmatchedISE(mk);
 		}
 
 		private List<T> copyOf(List<? extends IColor> list) {

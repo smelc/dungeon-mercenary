@@ -33,7 +33,6 @@ public class WeaponImpl extends Item.SkeletonWithRunics implements Weapon {
 		return new WeaponImpl(wk, iwd, 0, null, false);
 	}
 
-	@SuppressWarnings("deprecation")
 	@Override
 	public IWeaponDamage getDamage() {
 		return iwd;

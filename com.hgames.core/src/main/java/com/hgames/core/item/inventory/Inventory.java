@@ -61,15 +61,15 @@ public final class Inventory implements Serializable {
 	/* /!\ If a field is added, complete method 'present' /!\ */
 
 	/**
-	 * If non-{@code null}, it belongs to {@link #weapons}. This hand is
-	 * sometimes referred as the 'right' hand.
+	 * If non-{@code null}, it belongs to {@link #weapons}. This hand is sometimes
+	 * referred as the 'right' hand.
 	 */
 	protected/* @Nullable */Weapon firstHand;
 
 	/**
-	 * If non-{@code null}, and if a weapon, it belongs to {@link #weapons}. If
-	 * this a weapon, it is only non-{@code null} if {@link #firstHand} is. This
-	 * is the only hand that can contain a {@link Shield}.
+	 * If non-{@code null}, and if a weapon, it belongs to {@link #weapons}. If this
+	 * a weapon, it is only non-{@code null} if {@link #firstHand} is. This is the
+	 * only hand that can contain a {@link Shield}.
 	 * 
 	 * <p>
 	 * This hand is sometimes referred as the 'left' hand.
@@ -87,8 +87,8 @@ public final class Inventory implements Serializable {
 
 	/**
 	 * @param nbWeapons
-	 *            The maximum number of weapons that this inventory accepts.
-	 *            This number includes the weapons being wielded.
+	 *            The maximum number of weapons that this inventory accepts. This
+	 *            number includes the weapons being wielded.
 	 * @param nbArmors
 	 *            The maximum number of armors that this inventory accepts. This
 	 *            number includes the armor being worn.
@@ -107,11 +107,11 @@ public final class Inventory implements Serializable {
 	 *            The maximum number of runics that this inventory accepts or
 	 *            anything negative for being unbounded.
 	 */
-	public Inventory(int nbWeapons, int nbArmors, int nbShields, int nbSpells, int nbPotions, int nbBombs,
-			int nbRings, int nbFingers, int nbRunics) {
+	public Inventory(int nbWeapons, int nbArmors, int nbShields, int nbSpells, int nbPotions, int nbBombs, int nbRings,
+			int nbFingers, int nbRunics) {
 		/*
-		 * If a kind of item is added, SizeManager::getInventoryPanelWidth
-		 * should likely be updated.
+		 * If a kind of item is added, SizeManager::getInventoryPanelWidth should likely
+		 * be updated.
 		 */
 		this.weapons = nbWeapons == 0 ? IMMUT_EMPTY_WEAPONS : new BoundedList<Weapon>(nbWeapons);
 		this.armors = nbArmors == 0 ? IMMUT_EMPTY_ARMORS : new BoundedList<Armor>(nbArmors);
@@ -119,13 +119,14 @@ public final class Inventory implements Serializable {
 		this.nbFingers = nbFingers;
 		this.rings = nbRings == 0 ? IMMUT_EMPTY_RINGS : new BoundedList<Ring>(nbRings);
 		this.spells = nbSpells == 0 ? IMMUT_EMPTY_SPELLS : new BoundedList<Spell>(nbSpells);
-		this.bombs = nbBombs == 0 ? IMMUT_EMPTY_BOMBS
-				: new StackableInventoryPart<BombKind>(BombKind.class, nbBombs);
+		this.bombs = nbBombs == 0 ? IMMUT_EMPTY_BOMBS : new StackableInventoryPart<BombKind>(BombKind.class, nbBombs);
 		this.potions = nbPotions == 0 ? IMMUT_EMPTY_POTIONS
 				: new StackableInventoryPart<Potion>(Potion.class, nbPotions);
 		this.runics = nbRunics == 0 ? IMMUT_EMPTY_RUNICS
 				: new StackableInventoryPart<RunicKind>(RunicKind.class, nbRunics);
 	}
+
+	public static final Inventory EMPTY = new Inventory(0, 0, 0, 0, 0, 0, 0, 0, 0);
 
 	public/* @Nullable */Armor getWornArmor() {
 		return wornArmor;
@@ -549,12 +550,12 @@ public final class Inventory implements Serializable {
 	}
 
 	/**
-	 * Put an item already in {@code this} in hand (if a weapon) or wear it (if
-	 * an armor).
+	 * Put an item already in {@code this} in hand (if a weapon) or wear it (if an
+	 * armor).
 	 * 
 	 * @param i
-	 *            An item that {@code this} contains. Should not be a potion or
-	 *            a runic.
+	 *            An item that {@code this} contains. Should not be a potion or a
+	 *            runic.
 	 * @return Whether {@code i} could be equipped. This should always be
 	 *         {@code true}, otherwise you're screwing up.
 	 */
@@ -661,12 +662,11 @@ public final class Inventory implements Serializable {
 	}
 
 	/**
-	 * Removes an item in hand (if a weapon) or worn (if an armor), from the
-	 * hand
+	 * Removes an item in hand (if a weapon) or worn (if an armor), from the hand
 	 * 
 	 * @param equiped
-	 *            An item that {@code this} contains and that is wielded or
-	 *            worn. Should not be a potion or a runic.
+	 *            An item that {@code this} contains and that is wielded or worn.
+	 *            Should not be a potion or a runic.
 	 * @return Whether {@code i} could be unequipped. This should always be
 	 *         {@code true}, otherwise you're screwing up.
 	 */
@@ -722,8 +722,7 @@ public final class Inventory implements Serializable {
 	}
 
 	/**
-	 * Removes an occurrence of {@code k} from {@code this}, that must contain
-	 * it.
+	 * Removes an occurrence of {@code k} from {@code this}, that must contain it.
 	 * 
 	 * @param k
 	 * @return Whether it got removed
@@ -736,8 +735,7 @@ public final class Inventory implements Serializable {
 	}
 
 	/**
-	 * Removes an occurrence of {@code k} from {@code this}, that must contain
-	 * it.
+	 * Removes an occurrence of {@code k} from {@code this}, that must contain it.
 	 * 
 	 * @param k
 	 * @return Whether it got removed.
@@ -750,8 +748,7 @@ public final class Inventory implements Serializable {
 	}
 
 	/**
-	 * Removes an occurrence of {@code k} from {@code this}, that must contain
-	 * it.
+	 * Removes an occurrence of {@code k} from {@code this}, that must contain it.
 	 * 
 	 * @param k
 	 * @return Whether it got removed.
@@ -789,8 +786,7 @@ public final class Inventory implements Serializable {
 		case BOMB:
 		case RUNIC:
 		case POTION:
-			Global.errLog(Tags.INVENTORY,
-					"Inventory::removeNonPotionNonRunic(Item) should not be called on: " + item);
+			Global.errLog(Tags.INVENTORY, "Inventory::removeNonPotionNonRunic(Item) should not be called on: " + item);
 			return;
 		}
 
@@ -836,8 +832,7 @@ public final class Inventory implements Serializable {
 	 * @param manyColorsLevel
 	 *            0 if not of many colors.
 	 * @param manyColorsContribution
-	 *            Where to record cooldowns done thanks to manyColorsLevel being
-	 *            > 0
+	 *            Where to record cooldowns done thanks to manyColorsLevel being > 0
 	 * @return Whether something changed
 	 */
 	public boolean tickTurn(int manyColorsLevel, /* @Nullable */ MutableInt manyColorsContribution) {
@@ -939,15 +934,15 @@ public final class Inventory implements Serializable {
 		if (result.isEmpty()) {
 			final HColorCenter<T> cc = ip.getColorCenter();
 			/* Put a place holder */
-			result.add(new InventoryItemDisplay<IColor>(null, new IColoredString.Impl<IColor>(
-					msg.emptyInventory(), cc.toIColor(cc.getInGameMenusDefaultTextColor()))));
+			result.add(new InventoryItemDisplay<IColor>(null, new IColoredString.Impl<IColor>(msg.emptyInventory(),
+					cc.toIColor(cc.getInGameMenusDefaultTextColor()))));
 		}
 
 		return result;
 	}
 
-	private InventoryItemDisplay<IColor> present(ItemPresenter<?> ip, ItemWithRunics iwr, String extra,
-			IColor wielded, IColor cursed, int count) {
+	private InventoryItemDisplay<IColor> present(ItemPresenter<?> ip, ItemWithRunics iwr, String extra, IColor wielded,
+			IColor cursed, int count) {
 		InventoryItemDisplay<IColor> d = toDisplay(ip, iwr, count);
 		d = d.append(new IColoredString.Impl<IColor>(" (" + extra + ")", wielded));
 		if (iwr.isCursed())

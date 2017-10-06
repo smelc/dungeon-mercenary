@@ -63,11 +63,16 @@ public interface IQuest {
 					case GOBLIN_ASSASSIN:
 						return 0;
 					case BLACK_SPIDER:
-					case BLUE_BABY_DRAGON:
 					case CHAOS_DANCER:
 					case CHAOS_DOG:
 					case CHAOS_FAIRY:
 					case GREEN_BABY_DRAGON:
+					case BLUE_BABY_DRAGON:
+					case GREEN_DRAGON:
+					case BLUE_DRAGON:
+					case BLACK_DRAGON:
+					case RED_DRAGON:
+					case GOLD_DRAGON:
 					case KNIGHT:
 					case KOBOLD:
 					case KOBOLD_WIZARD:
@@ -85,11 +90,9 @@ public interface IQuest {
 					case URUK_HAI:
 					case WHITE_GHOST:
 					case WHITE_SPIDER:
-					case GREEN_DRAGON:
-					case BLUE_DRAGON:
-					case BLACK_DRAGON:
-					case RED_DRAGON:
-					case GOLD_DRAGON:
+					case TOTEM_FURY:
+					case TOTEM_SPEED:
+					case TOTEM_TOUGHNESS:
 					case TROLL:
 					case MOUNTAIN_TROLL:
 					case YOUNG_VAMPIRE:

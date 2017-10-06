@@ -232,6 +232,9 @@ public enum Achievement {
 		case RAT:
 		case RAT_LEADER:
 		case SKELETON:
+		case TOTEM_FURY:
+		case TOTEM_SPEED:
+		case TOTEM_TOUGHNESS:
 		case TROLL:
 		case MOUNTAIN_TROLL:
 		case YOUNG_VAMPIRE:

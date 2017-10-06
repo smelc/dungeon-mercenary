@@ -23,6 +23,7 @@ public class Colors {
 	public static final IColor TELEPATHY = new ImmutableIColor(25, 75, 215);
 	public static final IColor FURY = new ImmutableIColor(94, 0, 73);
 	public static final IColor NEGATION = new ImmutableIColor(25, 75, 215);
+	public static final IColor SPEED = new ImmutableIColor(255, 34, 34);
 	public static final IColor STONE_HEART = new ImmutableIColor(137, 137, 137);
 
 	public static final IColor STONE_HEART_DARKER = ImmutableIColor.newUniformOpaque(67);

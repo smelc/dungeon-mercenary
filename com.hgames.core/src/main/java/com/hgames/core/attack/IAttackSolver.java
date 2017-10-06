@@ -171,7 +171,6 @@ public interface IAttackSolver {
 			return game;
 		}
 
-		@SuppressWarnings("deprecation")
 		@Deprecated
 		@Override
 		public final /* @Nullable */ Level<?> getLevel() {

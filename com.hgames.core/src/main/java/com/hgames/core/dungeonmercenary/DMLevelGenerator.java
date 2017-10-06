@@ -390,6 +390,9 @@ public class DMLevelGenerator implements LevelGenerator {
 		case PLAYER:
 		case RAT:
 		case RAT_LEADER:
+		case TOTEM_FURY:
+		case TOTEM_SPEED:
+		case TOTEM_TOUGHNESS:
 		case SKELETON:
 		case URUK_HAI:
 		case YOUNG_VAMPIRE:

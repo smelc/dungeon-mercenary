@@ -38,6 +38,7 @@ public class Monsters {
 	private static final int RAT_HEALTH = 5;
 	private static final int RAT_LEADER_HEALTH = 7;
 	private static final int YOUNG_VAMPIRE_HEALTH = (ORC_HEALTH + OGRE_HEALTH) / 2;
+	private static final int TOTEM_HEALTH = GOBLIN_HEALTH;
 	private static final int TROLL_HEALTH = 65;
 
 	/**
@@ -149,6 +150,10 @@ public class Monsters {
 				return newRat(team, true, mas);
 			case SKELETON:
 				return newSkeleton(team, mas);
+			case TOTEM_FURY:
+			case TOTEM_SPEED:
+			case TOTEM_TOUGHNESS:
+				return newTotem(team, mas, mkind.toTotemKind());
 			case TROLL:
 				return newTroll(team, mas);
 			case MOUNTAIN_TROLL:
@@ -209,8 +214,7 @@ public class Monsters {
 
 		/** @return A chaos dog at (0, 0). */
 		private IAnimate newChaosDog(Team team, AI mas) {
-			return build(IRace.DOG, team, MKind.CHAOS_DOG, CHAOS_DOG_HEALTH, mas, null,
-					Inventories.KOBOLD_INVENTORY);
+			return build(IRace.DOG, team, MKind.CHAOS_DOG, CHAOS_DOG_HEALTH, mas, null, Inventories.KOBOLD_INVENTORY);
 		}
 
 		/** @return A chaos fairy at (0, 0). */
@@ -236,14 +240,13 @@ public class Monsters {
 		/** @return A goblin assassin at (0, 0). */
 		private IAnimate newGoblinAssassin(Team team, AI mas) {
 			final MKind mk = MKind.GOBLIN_ASSASSIN;
-			return build(IRace.GOBLIN, team, mk, GOBLIN_HEALTH, mas, null,
-					Inventories.GOBLIN_ASSASSIN_INVENTORY);
+			return build(IRace.GOBLIN, team, mk, GOBLIN_HEALTH, mas, null, Inventories.GOBLIN_ASSASSIN_INVENTORY);
 		}
 
 		private IAnimate newGoblinKingOrQueen(Team team, boolean kingOrQueen, AI mas) {
 			final MKind mk = kingOrQueen ? MKind.GOBLIN_KING : MKind.GOBLIN_QUEEN;
-			return build(IRace.GOBLIN, team, mk, kingOrQueen ? GOBLIN_KING_HEALTH : GOBLIN_QUEEN_HEALTH, mas,
-					null, Inventories.GOBLIN_INVENTORY);
+			return build(IRace.GOBLIN, team, mk, kingOrQueen ? GOBLIN_KING_HEALTH : GOBLIN_QUEEN_HEALTH, mas, null,
+					Inventories.GOBLIN_INVENTORY);
 		}
 
 		/** @return A goblin at (0, 0). */
@@ -280,8 +283,7 @@ public class Monsters {
 
 		/** @return A kobold at (0, 0). */
 		private IAnimate newKobold(Team team, AI mas) {
-			return build(IRace.KOBOLD, team, MKind.KOBOLD, KOBOLD_HEALTH, mas, null,
-					Inventories.KOBOLD_INVENTORY);
+			return build(IRace.KOBOLD, team, MKind.KOBOLD, KOBOLD_HEALTH, mas, null, Inventories.KOBOLD_INVENTORY);
 		}
 
 		/** @return A kobold wizard at (0, 0). */
@@ -328,10 +330,14 @@ public class Monsters {
 					Inventories.SKELETON_INVENTORY);
 		}
 
+		/** @return A totem at (0, 0). */
+		private IAnimate newTotem(Team team, AI mas, TotemKind tk) {
+			return build(IRace.VANILLA_MONSTER, team, tk.toMKind(), TOTEM_HEALTH, mas, null, Inventory.EMPTY);
+		}
+
 		/** @return A troll at (0, 0). */
 		private IAnimate newTroll(Team team, AI mas) {
-			return build(IRace.TROLL, team, MKind.TROLL, TROLL_HEALTH, mas, null,
-					Inventories.TROLL_INVENTORY);
+			return build(IRace.TROLL, team, MKind.TROLL, TROLL_HEALTH, mas, null, Inventories.TROLL_INVENTORY);
 		}
 
 		/** @return A mountain troll at (0, 0). */
@@ -350,18 +356,16 @@ public class Monsters {
 
 		/** @return A spider at (0, 0). */
 		private IAnimate newSpider(Team team, SpiderKind sk, AI mas) {
-			return build(IRace.SPIDER, team, sk.toMKind(), SPIDER_HEALTH, mas, null,
-					Inventories.SPIDER_INVENTORY);
+			return build(IRace.SPIDER, team, sk.toMKind(), SPIDER_HEALTH, mas, null, Inventories.SPIDER_INVENTORY);
 		}
 
 		/** @return An uruk hai at (0, 0). */
 		private IAnimate newUrukHai(Team team, AI mas) {
-			return build(IRace.ORC, team, MKind.URUK_HAI, ORC_HEALTH, mas, null,
-					Inventories.URUK_HAI_INVENTORY);
+			return build(IRace.ORC, team, MKind.URUK_HAI, ORC_HEALTH, mas, null, Inventories.URUK_HAI_INVENTORY);
 		}
 
-		private IAnimate build(IRace race, Team team, MKind mkind, int health, AI mas,
-				/* @Nullable */ Attributes attrs, Inventory inventory) {
+		private IAnimate build(IRace race, Team team, MKind mkind, int health, AI mas, /* @Nullable */ Attributes attrs,
+				Inventory inventory) {
 			final IAnimate ae = new Animate(race, null, mkind, health, team, mas, attrs);
 			assert inventory != null;
 			ae.setInventory(inventory);

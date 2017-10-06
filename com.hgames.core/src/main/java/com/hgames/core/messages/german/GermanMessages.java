@@ -202,6 +202,9 @@ public class GermanMessages extends EnglishMessages implements IMessages {
 			case KOBOLD_WIZARD:
 			case OGRE:
 			case OGRE_SHAMAN:
+			case TOTEM_FURY:
+			case TOTEM_SPEED:
+			case TOTEM_TOUGHNESS:
 			case YOUNG_VAMPIRE:
 				// TODO
 				return super.plural(monsterKind);
@@ -286,6 +289,9 @@ public class GermanMessages extends EnglishMessages implements IMessages {
 			case BLACK_DRAGON:
 			case RED_DRAGON:
 			case GOLD_DRAGON:
+			case TOTEM_FURY:
+			case TOTEM_SPEED:
+			case TOTEM_TOUGHNESS:
 			case TROLL:
 			case MOUNTAIN_TROLL:
 			case YOUNG_VAMPIRE:
@@ -865,6 +871,9 @@ public class GermanMessages extends EnglishMessages implements IMessages {
 				case BLACK_DRAGON:
 				case RED_DRAGON:
 				case GOLD_DRAGON:
+				case TOTEM_FURY:
+				case TOTEM_SPEED:
+				case TOTEM_TOUGHNESS:
 				case TROLL:
 				case MOUNTAIN_TROLL:
 					result.append("schlägt");
@@ -2055,11 +2064,14 @@ public class GermanMessages extends EnglishMessages implements IMessages {
 			case RAT_LEADER:
 				return Gender.FEMALE;
 			case SKELETON:
-				/* Those three added by smelC */
+				/* Those added by smelC */
 			case CHAOS_FAIRY:
 			case WHITE_GHOST:
 			case OGRE:
 			case OGRE_SHAMAN:
+			case TOTEM_FURY:
+			case TOTEM_SPEED:
+			case TOTEM_TOUGHNESS:
 				return Gender.NEUTRAL;
 			case BLACK_SPIDER:
 			case PINK_SPIDER:

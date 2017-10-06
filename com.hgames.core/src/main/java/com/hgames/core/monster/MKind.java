@@ -9,6 +9,7 @@ import com.hgames.core.gridelement.wall.Chest;
 import com.hgames.core.group.IGroup.GroupKind;
 import com.hgames.core.item.IRunic.RunicKind;
 import com.hgames.core.monster.IGuardable.GuardableKind;
+import com.hgames.lib.Exceptions;
 import com.hgames.lib.color.IColor;
 
 /**
@@ -21,7 +22,13 @@ public enum MKind {
 	 * When this enum is completed, think about completing
 	 * IAnimate::isMostlyContactFighter.
 	 */
-	CHAOS_DANCER, CHAOS_DOG, CHAOS_FAIRY, WHITE_GHOST, GOBLIN, GOBLIN_ASSASSIN, GOBLIN_KING, GOBLIN_LEADER, GOBLIN_NECROMANCER, GOBLIN_NINJA, GOBLIN_QUEEN, GREEN_BABY_DRAGON, BLUE_BABY_DRAGON, GREEN_DRAGON, BLUE_DRAGON, RED_DRAGON, BLACK_DRAGON, GOLD_DRAGON, KNIGHT, MUD_GOLEM, KOBOLD, KOBOLD_WIZARD, OGRE, OGRE_SHAMAN, ORC, ORC_SHAMAN, ORC_WITCH, PLAYER, RAT, RAT_LEADER, SKELETON, TROLL, MOUNTAIN_TROLL, BLACK_SPIDER, PINK_SPIDER, YOUNG_VAMPIRE, WHITE_SPIDER, URUK_HAI;
+	CHAOS_DANCER, CHAOS_DOG, CHAOS_FAIRY, WHITE_GHOST, GOBLIN, GOBLIN_ASSASSIN, GOBLIN_KING, GOBLIN_LEADER, GOBLIN_NECROMANCER, GOBLIN_NINJA, GOBLIN_QUEEN, GREEN_BABY_DRAGON, BLUE_BABY_DRAGON, GREEN_DRAGON, BLUE_DRAGON, RED_DRAGON, BLACK_DRAGON, GOLD_DRAGON, KNIGHT, MUD_GOLEM, KOBOLD, KOBOLD_WIZARD, OGRE, OGRE_SHAMAN, ORC, ORC_SHAMAN, ORC_WITCH, PLAYER, RAT, RAT_LEADER, SKELETON,
+	/** Totem that makes nearby monster as if they drank a fury potion */
+	TOTEM_FURY,
+	/** Totem that makes nearby monster 100% faster */
+	TOTEM_SPEED,
+	/** Totem that makes nearby monster as if they had a +5 toughness ring */
+	TOTEM_TOUGHNESS, TROLL, MOUNTAIN_TROLL, BLACK_SPIDER, PINK_SPIDER, YOUNG_VAMPIRE, WHITE_SPIDER, URUK_HAI;
 
 	public static final MKind[] BABY_DRAGON_KINDS;
 
@@ -82,6 +89,10 @@ public enum MKind {
 			return 'r';
 		case SKELETON:
 			return 's';
+		case TOTEM_FURY:
+		case TOTEM_SPEED:
+		case TOTEM_TOUGHNESS:
+			return '‡';
 		case TROLL:
 		case MOUNTAIN_TROLL:
 			return 'T';
@@ -95,7 +106,57 @@ public enum MKind {
 		throw Utils.newUnmatchedISE(this);
 	}
 
-	public boolean interestedInGuarding(/* @Nullable */IGuardable guardable) {
+	/** @return Whether this cannot move */
+	public boolean isImmobile() {
+		switch (this) {
+		case TOTEM_FURY:
+		case TOTEM_SPEED:
+		case TOTEM_TOUGHNESS:
+			return true;
+		case BLACK_DRAGON:
+		case BLACK_SPIDER:
+		case BLUE_BABY_DRAGON:
+		case BLUE_DRAGON:
+		case CHAOS_DANCER:
+		case CHAOS_DOG:
+		case CHAOS_FAIRY:
+		case GOBLIN:
+		case GOBLIN_ASSASSIN:
+		case GOBLIN_KING:
+		case GOBLIN_LEADER:
+		case GOBLIN_NECROMANCER:
+		case GOBLIN_NINJA:
+		case GOBLIN_QUEEN:
+		case GOLD_DRAGON:
+		case GREEN_BABY_DRAGON:
+		case GREEN_DRAGON:
+		case KNIGHT:
+		case KOBOLD:
+		case KOBOLD_WIZARD:
+		case MOUNTAIN_TROLL:
+		case MUD_GOLEM:
+		case OGRE:
+		case OGRE_SHAMAN:
+		case ORC:
+		case ORC_SHAMAN:
+		case ORC_WITCH:
+		case PINK_SPIDER:
+		case PLAYER:
+		case RAT:
+		case RAT_LEADER:
+		case RED_DRAGON:
+		case SKELETON:
+		case TROLL:
+		case URUK_HAI:
+		case WHITE_GHOST:
+		case WHITE_SPIDER:
+		case YOUNG_VAMPIRE:
+			return false;
+		}
+		throw Exceptions.newUnmatchedISE(this);
+	}
+
+	public boolean isInterestedInGuarding(/* @Nullable */IGuardable guardable) {
 		if (guardable == null)
 			return false;
 
@@ -142,6 +203,9 @@ public enum MKind {
 		case RAT:
 		case RAT_LEADER:
 		case SKELETON:
+		case TOTEM_FURY:
+		case TOTEM_SPEED:
+		case TOTEM_TOUGHNESS:
 		case TROLL:
 		case MOUNTAIN_TROLL:
 		case YOUNG_VAMPIRE:
@@ -191,6 +255,9 @@ public enum MKind {
 		case RAT:
 		case RAT_LEADER:
 		case SKELETON:
+		case TOTEM_FURY:
+		case TOTEM_SPEED:
+		case TOTEM_TOUGHNESS:
 		case TROLL:
 		case MOUNTAIN_TROLL:
 		case YOUNG_VAMPIRE:
@@ -240,6 +307,9 @@ public enum MKind {
 		case PLAYER:
 		case RAT:
 		case RAT_LEADER:
+		case TOTEM_FURY:
+		case TOTEM_SPEED:
+		case TOTEM_TOUGHNESS:
 		case RED_DRAGON:
 		case SKELETON:
 		case TROLL:
@@ -296,6 +366,9 @@ public enum MKind {
 		case CHAOS_FAIRY:
 		case MUD_GOLEM:
 		case SKELETON:
+		case TOTEM_FURY:
+		case TOTEM_SPEED:
+		case TOTEM_TOUGHNESS:
 		case WHITE_GHOST:
 			return false;
 		}
@@ -304,9 +377,12 @@ public enum MKind {
 
 	public boolean isAnimatedPurelyByMagic() {
 		switch (this) {
-		case WHITE_GHOST:
-		case SKELETON:
 		case MUD_GOLEM:
+		case SKELETON:
+		case TOTEM_FURY:
+		case TOTEM_SPEED:
+		case TOTEM_TOUGHNESS:
+		case WHITE_GHOST:
 			return true;
 		case BLACK_DRAGON:
 		case BLACK_SPIDER:
@@ -369,6 +445,9 @@ public enum MKind {
 		case PINK_SPIDER:
 		case PLAYER:
 		case SKELETON:
+		case TOTEM_FURY:
+		case TOTEM_SPEED:
+		case TOTEM_TOUGHNESS:
 		case TROLL:
 		case MOUNTAIN_TROLL:
 		case YOUNG_VAMPIRE:
@@ -438,6 +517,9 @@ public enum MKind {
 		case RAT:
 		case RAT_LEADER:
 		case SKELETON:
+		case TOTEM_FURY:
+		case TOTEM_SPEED:
+		case TOTEM_TOUGHNESS:
 		case TROLL:
 		case MOUNTAIN_TROLL:
 		case URUK_HAI:
@@ -448,6 +530,57 @@ public enum MKind {
 		throw Utils.newUnmatchedISE(this);
 	}
 
+	public /*@Nullable*/ TotemKind toTotemKind() {
+		switch (this) {
+		case TOTEM_FURY:
+			return TotemKind.FURY;
+		case TOTEM_SPEED:
+			return TotemKind.SPEED;
+		case TOTEM_TOUGHNESS:
+			return TotemKind.TOUGHNESS;
+		case BLACK_DRAGON:
+		case BLACK_SPIDER:
+		case BLUE_BABY_DRAGON:
+		case BLUE_DRAGON:
+		case CHAOS_DANCER:
+		case CHAOS_DOG:
+		case CHAOS_FAIRY:
+		case GOBLIN:
+		case GOBLIN_ASSASSIN:
+		case GOBLIN_KING:
+		case GOBLIN_LEADER:
+		case GOBLIN_NECROMANCER:
+		case GOBLIN_NINJA:
+		case GOBLIN_QUEEN:
+		case GOLD_DRAGON:
+		case GREEN_BABY_DRAGON:
+		case GREEN_DRAGON:
+		case KNIGHT:
+		case KOBOLD:
+		case KOBOLD_WIZARD:
+		case MOUNTAIN_TROLL:
+		case MUD_GOLEM:
+		case OGRE:
+		case OGRE_SHAMAN:
+		case ORC:
+		case ORC_SHAMAN:
+		case ORC_WITCH:
+		case PINK_SPIDER:
+		case PLAYER:
+		case RAT:
+		case RAT_LEADER:
+		case RED_DRAGON:
+		case SKELETON:
+		case TROLL:
+		case URUK_HAI:
+		case WHITE_GHOST:
+		case WHITE_SPIDER:
+		case YOUNG_VAMPIRE:
+			return null;
+		}
+		throw Exceptions.newUnmatchedISE(this);
+	}
+
 	public boolean hasThroat() {
 		switch (this) {
 		case WHITE_GHOST:
@@ -455,6 +588,9 @@ public enum MKind {
 		case PINK_SPIDER:
 		case RAT:
 		case RAT_LEADER:
+		case TOTEM_FURY:
+		case TOTEM_SPEED:
+		case TOTEM_TOUGHNESS:
 		case WHITE_SPIDER:
 			return false;
 		case BLUE_BABY_DRAGON:
@@ -532,6 +668,9 @@ public enum MKind {
 		case RAT_LEADER:
 		case RED_DRAGON:
 		case SKELETON:
+		case TOTEM_FURY:
+		case TOTEM_SPEED:
+		case TOTEM_TOUGHNESS:
 		case URUK_HAI:
 		case WHITE_GHOST:
 		case YOUNG_VAMPIRE:
@@ -569,6 +708,9 @@ public enum MKind {
 		case RAT:
 		case RAT_LEADER:
 		case SKELETON:
+		case TOTEM_FURY:
+		case TOTEM_SPEED:
+		case TOTEM_TOUGHNESS:
 		case TROLL:
 		case MOUNTAIN_TROLL:
 		case URUK_HAI:
@@ -592,8 +734,7 @@ public enum MKind {
 	public static final IColor ANIMATED_PURELY_BY_MAGIC_COLOR = RunicKind.LIGHTNING.getColor();
 
 	/**
-	 * @return A list without doublons (not a to have allocation-less
-	 *         iteration).
+	 * @return A list without doublons (not a to have allocation-less iteration).
 	 */
 	public static List<MKind> getAnimatedPurelyByMagic() {
 		final List<MKind> result = new ArrayList<MKind>();
