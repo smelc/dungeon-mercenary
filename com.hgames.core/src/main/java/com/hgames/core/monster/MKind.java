@@ -87,56 +87,6 @@ public enum MKind {
 		throw Utils.newUnmatchedISE(this);
 	}
 
-	public int getRegeneration() {
-		switch (this) {
-		case TROLL:
-			return 1;
-		case MOUNTAIN_TROLL:
-			return 2;
-		case BLACK_DRAGON:
-		case BLACK_SPIDER:
-		case BLUE_BABY_DRAGON:
-		case BLUE_DRAGON:
-		case CHAOS_DANCER:
-		case CHAOS_DOG:
-		case CHAOS_FAIRY:
-		case GOBLIN:
-		case GOBLIN_ASSASSIN:
-		case GOBLIN_KING:
-		case GOBLIN_LEADER:
-		case GOBLIN_NECROMANCER:
-		case GOBLIN_NINJA:
-		case GOBLIN_QUEEN:
-		case GOLD_DRAGON:
-		case GREEN_BABY_DRAGON:
-		case GREEN_DRAGON:
-		case KNIGHT:
-		case KOBOLD:
-		case KOBOLD_WIZARD:
-		case MUD_GOLEM:
-		case OGRE:
-		case OGRE_SHAMAN:
-		case ORC:
-		case ORC_SHAMAN:
-		case ORC_WITCH:
-		case PINK_SPIDER:
-		case PLAYER:
-		case RAT:
-		case RAT_LEADER:
-		case RED_DRAGON:
-		case SKELETON:
-		case TOTEM_FURY:
-		case TOTEM_SPEED:
-		case TOTEM_TOUGHNESS:
-		case URUK_HAI:
-		case WHITE_GHOST:
-		case YOUNG_VAMPIRE:
-		case WHITE_SPIDER:
-			return 0;
-		}
-		throw Utils.newUnmatchedISE(this);
-	}
-
 	public GroupKind getGroupKind() {
 		switch (this) {
 		case BLACK_SPIDER:
@@ -185,6 +135,56 @@ public enum MKind {
 		case RAT:
 		case RAT_LEADER:
 			return GroupKind.RAT_GROUP;
+		}
+		throw Utils.newUnmatchedISE(this);
+	}
+
+	public int getRegeneration() {
+		switch (this) {
+		case TROLL:
+			return 1;
+		case MOUNTAIN_TROLL:
+			return 2;
+		case BLACK_DRAGON:
+		case BLACK_SPIDER:
+		case BLUE_BABY_DRAGON:
+		case BLUE_DRAGON:
+		case CHAOS_DANCER:
+		case CHAOS_DOG:
+		case CHAOS_FAIRY:
+		case GOBLIN:
+		case GOBLIN_ASSASSIN:
+		case GOBLIN_KING:
+		case GOBLIN_LEADER:
+		case GOBLIN_NECROMANCER:
+		case GOBLIN_NINJA:
+		case GOBLIN_QUEEN:
+		case GOLD_DRAGON:
+		case GREEN_BABY_DRAGON:
+		case GREEN_DRAGON:
+		case KNIGHT:
+		case KOBOLD:
+		case KOBOLD_WIZARD:
+		case MUD_GOLEM:
+		case OGRE:
+		case OGRE_SHAMAN:
+		case ORC:
+		case ORC_SHAMAN:
+		case ORC_WITCH:
+		case PINK_SPIDER:
+		case PLAYER:
+		case RAT:
+		case RAT_LEADER:
+		case RED_DRAGON:
+		case SKELETON:
+		case TOTEM_FURY:
+		case TOTEM_SPEED:
+		case TOTEM_TOUGHNESS:
+		case URUK_HAI:
+		case WHITE_GHOST:
+		case YOUNG_VAMPIRE:
+		case WHITE_SPIDER:
+			return 0;
 		}
 		throw Utils.newUnmatchedISE(this);
 	}
@@ -306,6 +306,59 @@ public enum MKind {
 		throw Utils.newUnmatchedISE(this);
 	}
 
+	public boolean isAnimatedPurelyByMagic() {
+		switch (this) {
+		case MUD_GOLEM:
+		case SKELETON:
+		case TOTEM_FURY:
+		case TOTEM_SPEED:
+		case TOTEM_TOUGHNESS:
+		case WHITE_GHOST:
+			return true;
+		case BLACK_DRAGON:
+		case BLACK_SPIDER:
+		case BLUE_BABY_DRAGON:
+		case BLUE_DRAGON:
+		case CHAOS_DANCER:
+		case CHAOS_DOG:
+		case CHAOS_FAIRY:
+		case GOBLIN:
+		case GOBLIN_ASSASSIN:
+		case GOBLIN_KING:
+		case GOBLIN_LEADER:
+		case GOBLIN_NECROMANCER:
+		case GOBLIN_NINJA:
+		case GOBLIN_QUEEN:
+		case GOLD_DRAGON:
+		case GREEN_BABY_DRAGON:
+		case GREEN_DRAGON:
+		case KNIGHT:
+		case KOBOLD:
+		case KOBOLD_WIZARD:
+		case MOUNTAIN_TROLL:
+		case OGRE:
+		case OGRE_SHAMAN:
+		case ORC:
+		case ORC_SHAMAN:
+		case ORC_WITCH:
+		case PINK_SPIDER:
+		case PLAYER:
+		case RAT:
+		case RAT_LEADER:
+		case RED_DRAGON:
+		case TROLL:
+		case URUK_HAI:
+		case YOUNG_VAMPIRE:
+		case WHITE_SPIDER:
+			return false;
+		}
+		throw Utils.newUnmatchedISE(this);
+	}
+
+	public boolean isDragon() {
+		return toDragonColor() != null;
+	}
+
 	/** @return Whether this cannot move */
 	public boolean isImmobile() {
 		switch (this) {
@@ -421,58 +474,6 @@ public enum MKind {
 		return this == GOBLIN_NINJA;
 	}
 
-	public boolean isWaterborn() {
-		switch (this) {
-		case CHAOS_DANCER:
-		case CHAOS_DOG:
-		case CHAOS_FAIRY:
-		case WHITE_GHOST:
-		case GOBLIN:
-		case GOBLIN_ASSASSIN:
-		case GOBLIN_KING:
-		case GOBLIN_LEADER:
-		case GOBLIN_NECROMANCER:
-		case GOBLIN_NINJA:
-		case GOBLIN_QUEEN:
-		case GREEN_BABY_DRAGON:
-		case BLUE_BABY_DRAGON:
-		case BLUE_DRAGON:
-		case GREEN_DRAGON:
-		case BLACK_DRAGON:
-		case RED_DRAGON:
-		case GOLD_DRAGON:
-		case KNIGHT:
-		case MUD_GOLEM:
-		case KOBOLD:
-		case KOBOLD_WIZARD:
-		case OGRE:
-		case OGRE_SHAMAN:
-		case ORC:
-		case ORC_SHAMAN:
-		case ORC_WITCH:
-		case URUK_HAI:
-		case PLAYER:
-		case RAT:
-		case RAT_LEADER:
-		case SKELETON:
-		case TOTEM_FURY:
-		case TOTEM_SPEED:
-		case TOTEM_TOUGHNESS:
-		case TROLL:
-		case MOUNTAIN_TROLL:
-		case YOUNG_VAMPIRE:
-		case BLACK_SPIDER:
-		case PINK_SPIDER:
-		case WHITE_SPIDER:
-			return false;
-		}
-		throw Utils.newUnmatchedISE(this);
-	}
-
-	public boolean isDragon() {
-		return toDragonColor() != null;
-	}
-
 	public boolean isOgre() {
 		switch (this) {
 		case OGRE:
@@ -526,22 +527,12 @@ public enum MKind {
 		return toFlyingKind() != null;
 	}
 
-	public boolean isAnimatedPurelyByMagic() {
+	public boolean isWaterborn() {
 		switch (this) {
-		case MUD_GOLEM:
-		case SKELETON:
-		case TOTEM_FURY:
-		case TOTEM_SPEED:
-		case TOTEM_TOUGHNESS:
-		case WHITE_GHOST:
-			return true;
-		case BLACK_DRAGON:
-		case BLACK_SPIDER:
-		case BLUE_BABY_DRAGON:
-		case BLUE_DRAGON:
 		case CHAOS_DANCER:
 		case CHAOS_DOG:
 		case CHAOS_FAIRY:
+		case WHITE_GHOST:
 		case GOBLIN:
 		case GOBLIN_ASSASSIN:
 		case GOBLIN_KING:
@@ -549,26 +540,35 @@ public enum MKind {
 		case GOBLIN_NECROMANCER:
 		case GOBLIN_NINJA:
 		case GOBLIN_QUEEN:
-		case GOLD_DRAGON:
 		case GREEN_BABY_DRAGON:
+		case BLUE_BABY_DRAGON:
+		case BLUE_DRAGON:
 		case GREEN_DRAGON:
+		case BLACK_DRAGON:
+		case RED_DRAGON:
+		case GOLD_DRAGON:
 		case KNIGHT:
+		case MUD_GOLEM:
 		case KOBOLD:
 		case KOBOLD_WIZARD:
-		case MOUNTAIN_TROLL:
 		case OGRE:
 		case OGRE_SHAMAN:
 		case ORC:
 		case ORC_SHAMAN:
 		case ORC_WITCH:
-		case PINK_SPIDER:
+		case URUK_HAI:
 		case PLAYER:
 		case RAT:
 		case RAT_LEADER:
-		case RED_DRAGON:
+		case SKELETON:
+		case TOTEM_FURY:
+		case TOTEM_SPEED:
+		case TOTEM_TOUGHNESS:
 		case TROLL:
-		case URUK_HAI:
+		case MOUNTAIN_TROLL:
 		case YOUNG_VAMPIRE:
+		case BLACK_SPIDER:
+		case PINK_SPIDER:
 		case WHITE_SPIDER:
 			return false;
 		}
@@ -629,7 +629,7 @@ public enum MKind {
 		throw Utils.newUnmatchedISE(this);
 	}
 
-	public /*@Nullable*/ TotemKind toTotemKind() {
+	public /* @Nullable */ TotemKind toTotemKind() {
 		switch (this) {
 		case TOTEM_FURY:
 			return TotemKind.FURY;
