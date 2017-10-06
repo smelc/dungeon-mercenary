@@ -38,6 +38,157 @@ public enum MKind {
 		BABY_DRAGON_KINDS[1] = GREEN_BABY_DRAGON;
 	}
 
+	public boolean canBleed() {
+		switch (this) {
+		case BLACK_DRAGON:
+		case BLACK_SPIDER:
+		case BLUE_BABY_DRAGON:
+		case BLUE_DRAGON:
+		case CHAOS_DANCER:
+		case CHAOS_DOG:
+		case GOBLIN:
+		case GOBLIN_ASSASSIN:
+		case GOBLIN_KING:
+		case GOBLIN_LEADER:
+		case GOBLIN_NECROMANCER:
+		case GOBLIN_NINJA:
+		case GOBLIN_QUEEN:
+		case GOLD_DRAGON:
+		case GREEN_BABY_DRAGON:
+		case GREEN_DRAGON:
+		case KNIGHT:
+		case KOBOLD:
+		case KOBOLD_WIZARD:
+		case MOUNTAIN_TROLL:
+		case OGRE:
+		case OGRE_SHAMAN:
+		case ORC:
+		case ORC_SHAMAN:
+		case ORC_WITCH:
+		case PINK_SPIDER:
+		case PLAYER:
+		case RAT:
+		case RAT_LEADER:
+		case RED_DRAGON:
+		case TROLL:
+		case URUK_HAI:
+		case YOUNG_VAMPIRE:
+		case WHITE_SPIDER:
+			return true;
+		case CHAOS_FAIRY:
+		case MUD_GOLEM:
+		case SKELETON:
+		case TOTEM_FURY:
+		case TOTEM_SPEED:
+		case TOTEM_TOUGHNESS:
+		case WHITE_GHOST:
+			return false;
+		}
+		throw Utils.newUnmatchedISE(this);
+	}
+
+	public int getRegeneration() {
+		switch (this) {
+		case TROLL:
+			return 1;
+		case MOUNTAIN_TROLL:
+			return 2;
+		case BLACK_DRAGON:
+		case BLACK_SPIDER:
+		case BLUE_BABY_DRAGON:
+		case BLUE_DRAGON:
+		case CHAOS_DANCER:
+		case CHAOS_DOG:
+		case CHAOS_FAIRY:
+		case GOBLIN:
+		case GOBLIN_ASSASSIN:
+		case GOBLIN_KING:
+		case GOBLIN_LEADER:
+		case GOBLIN_NECROMANCER:
+		case GOBLIN_NINJA:
+		case GOBLIN_QUEEN:
+		case GOLD_DRAGON:
+		case GREEN_BABY_DRAGON:
+		case GREEN_DRAGON:
+		case KNIGHT:
+		case KOBOLD:
+		case KOBOLD_WIZARD:
+		case MUD_GOLEM:
+		case OGRE:
+		case OGRE_SHAMAN:
+		case ORC:
+		case ORC_SHAMAN:
+		case ORC_WITCH:
+		case PINK_SPIDER:
+		case PLAYER:
+		case RAT:
+		case RAT_LEADER:
+		case RED_DRAGON:
+		case SKELETON:
+		case TOTEM_FURY:
+		case TOTEM_SPEED:
+		case TOTEM_TOUGHNESS:
+		case URUK_HAI:
+		case WHITE_GHOST:
+		case YOUNG_VAMPIRE:
+		case WHITE_SPIDER:
+			return 0;
+		}
+		throw Utils.newUnmatchedISE(this);
+	}
+
+	public GroupKind getGroupKind() {
+		switch (this) {
+		case BLACK_SPIDER:
+		case CHAOS_DANCER:
+		case CHAOS_DOG:
+		case CHAOS_FAIRY:
+		case WHITE_GHOST:
+		case BLUE_BABY_DRAGON:
+		case GREEN_BABY_DRAGON:
+		case BLUE_DRAGON:
+		case GREEN_DRAGON:
+		case BLACK_DRAGON:
+		case RED_DRAGON:
+		case GOLD_DRAGON:
+		case KNIGHT:
+		case KOBOLD:
+		case KOBOLD_WIZARD:
+		case MUD_GOLEM:
+		case PINK_SPIDER:
+		case PLAYER:
+		case SKELETON:
+		case TOTEM_FURY:
+		case TOTEM_SPEED:
+		case TOTEM_TOUGHNESS:
+		case TROLL:
+		case MOUNTAIN_TROLL:
+		case YOUNG_VAMPIRE:
+		case WHITE_SPIDER:
+			return null;
+		case GOBLIN:
+		case GOBLIN_ASSASSIN:
+		case GOBLIN_KING:
+		case GOBLIN_LEADER:
+		case GOBLIN_NECROMANCER:
+		case GOBLIN_NINJA:
+		case GOBLIN_QUEEN:
+			return GroupKind.GOBLIN_GROUP;
+		case OGRE:
+		case OGRE_SHAMAN:
+			return GroupKind.OGRE_GROUP;
+		case ORC:
+		case ORC_SHAMAN:
+		case ORC_WITCH:
+		case URUK_HAI:
+			return GroupKind.ORC_GROUP;
+		case RAT:
+		case RAT_LEADER:
+			return GroupKind.RAT_GROUP;
+		}
+		throw Utils.newUnmatchedISE(this);
+	}
+
 	/**
 	 * @return The symbol to display for this kind.
 	 */
@@ -102,6 +253,55 @@ public enum MKind {
 		case PINK_SPIDER:
 		case WHITE_SPIDER:
 			return 'ş';
+		}
+		throw Utils.newUnmatchedISE(this);
+	}
+
+	public boolean hasThroat() {
+		switch (this) {
+		case WHITE_GHOST:
+		case BLACK_SPIDER:
+		case PINK_SPIDER:
+		case RAT:
+		case RAT_LEADER:
+		case TOTEM_FURY:
+		case TOTEM_SPEED:
+		case TOTEM_TOUGHNESS:
+		case WHITE_SPIDER:
+			return false;
+		case BLUE_BABY_DRAGON:
+		case GREEN_BABY_DRAGON:
+		case BLUE_DRAGON:
+		case GREEN_DRAGON:
+		case BLACK_DRAGON:
+		case RED_DRAGON:
+		case GOLD_DRAGON:
+		case CHAOS_DANCER:
+		case CHAOS_DOG:
+		case CHAOS_FAIRY:
+		case GOBLIN:
+		case GOBLIN_ASSASSIN:
+		case GOBLIN_KING:
+		case GOBLIN_LEADER:
+		case GOBLIN_NECROMANCER:
+		case GOBLIN_NINJA:
+		case GOBLIN_QUEEN:
+		case KNIGHT:
+		case KOBOLD:
+		case KOBOLD_WIZARD:
+		case MUD_GOLEM:
+		case OGRE:
+		case OGRE_SHAMAN:
+		case ORC:
+		case ORC_SHAMAN:
+		case ORC_WITCH:
+		case PLAYER:
+		case SKELETON:
+		case TROLL:
+		case MOUNTAIN_TROLL:
+		case YOUNG_VAMPIRE:
+		case URUK_HAI:
+			return true;
 		}
 		throw Utils.newUnmatchedISE(this);
 	}
@@ -326,55 +526,6 @@ public enum MKind {
 		return toFlyingKind() != null;
 	}
 
-	public boolean canBleed() {
-		switch (this) {
-		case BLACK_DRAGON:
-		case BLACK_SPIDER:
-		case BLUE_BABY_DRAGON:
-		case BLUE_DRAGON:
-		case CHAOS_DANCER:
-		case CHAOS_DOG:
-		case GOBLIN:
-		case GOBLIN_ASSASSIN:
-		case GOBLIN_KING:
-		case GOBLIN_LEADER:
-		case GOBLIN_NECROMANCER:
-		case GOBLIN_NINJA:
-		case GOBLIN_QUEEN:
-		case GOLD_DRAGON:
-		case GREEN_BABY_DRAGON:
-		case GREEN_DRAGON:
-		case KNIGHT:
-		case KOBOLD:
-		case KOBOLD_WIZARD:
-		case MOUNTAIN_TROLL:
-		case OGRE:
-		case OGRE_SHAMAN:
-		case ORC:
-		case ORC_SHAMAN:
-		case ORC_WITCH:
-		case PINK_SPIDER:
-		case PLAYER:
-		case RAT:
-		case RAT_LEADER:
-		case RED_DRAGON:
-		case TROLL:
-		case URUK_HAI:
-		case YOUNG_VAMPIRE:
-		case WHITE_SPIDER:
-			return true;
-		case CHAOS_FAIRY:
-		case MUD_GOLEM:
-		case SKELETON:
-		case TOTEM_FURY:
-		case TOTEM_SPEED:
-		case TOTEM_TOUGHNESS:
-		case WHITE_GHOST:
-			return false;
-		}
-		throw Utils.newUnmatchedISE(this);
-	}
-
 	public boolean isAnimatedPurelyByMagic() {
 		switch (this) {
 		case MUD_GOLEM:
@@ -420,58 +571,6 @@ public enum MKind {
 		case YOUNG_VAMPIRE:
 		case WHITE_SPIDER:
 			return false;
-		}
-		throw Utils.newUnmatchedISE(this);
-	}
-
-	public GroupKind getGroupKind() {
-		switch (this) {
-		case BLACK_SPIDER:
-		case CHAOS_DANCER:
-		case CHAOS_DOG:
-		case CHAOS_FAIRY:
-		case WHITE_GHOST:
-		case BLUE_BABY_DRAGON:
-		case GREEN_BABY_DRAGON:
-		case BLUE_DRAGON:
-		case GREEN_DRAGON:
-		case BLACK_DRAGON:
-		case RED_DRAGON:
-		case GOLD_DRAGON:
-		case KNIGHT:
-		case KOBOLD:
-		case KOBOLD_WIZARD:
-		case MUD_GOLEM:
-		case PINK_SPIDER:
-		case PLAYER:
-		case SKELETON:
-		case TOTEM_FURY:
-		case TOTEM_SPEED:
-		case TOTEM_TOUGHNESS:
-		case TROLL:
-		case MOUNTAIN_TROLL:
-		case YOUNG_VAMPIRE:
-		case WHITE_SPIDER:
-			return null;
-		case GOBLIN:
-		case GOBLIN_ASSASSIN:
-		case GOBLIN_KING:
-		case GOBLIN_LEADER:
-		case GOBLIN_NECROMANCER:
-		case GOBLIN_NINJA:
-		case GOBLIN_QUEEN:
-			return GroupKind.GOBLIN_GROUP;
-		case OGRE:
-		case OGRE_SHAMAN:
-			return GroupKind.OGRE_GROUP;
-		case ORC:
-		case ORC_SHAMAN:
-		case ORC_WITCH:
-		case URUK_HAI:
-			return GroupKind.ORC_GROUP;
-		case RAT:
-		case RAT_LEADER:
-			return GroupKind.RAT_GROUP;
 		}
 		throw Utils.newUnmatchedISE(this);
 	}
@@ -579,105 +678,6 @@ public enum MKind {
 			return null;
 		}
 		throw Exceptions.newUnmatchedISE(this);
-	}
-
-	public boolean hasThroat() {
-		switch (this) {
-		case WHITE_GHOST:
-		case BLACK_SPIDER:
-		case PINK_SPIDER:
-		case RAT:
-		case RAT_LEADER:
-		case TOTEM_FURY:
-		case TOTEM_SPEED:
-		case TOTEM_TOUGHNESS:
-		case WHITE_SPIDER:
-			return false;
-		case BLUE_BABY_DRAGON:
-		case GREEN_BABY_DRAGON:
-		case BLUE_DRAGON:
-		case GREEN_DRAGON:
-		case BLACK_DRAGON:
-		case RED_DRAGON:
-		case GOLD_DRAGON:
-		case CHAOS_DANCER:
-		case CHAOS_DOG:
-		case CHAOS_FAIRY:
-		case GOBLIN:
-		case GOBLIN_ASSASSIN:
-		case GOBLIN_KING:
-		case GOBLIN_LEADER:
-		case GOBLIN_NECROMANCER:
-		case GOBLIN_NINJA:
-		case GOBLIN_QUEEN:
-		case KNIGHT:
-		case KOBOLD:
-		case KOBOLD_WIZARD:
-		case MUD_GOLEM:
-		case OGRE:
-		case OGRE_SHAMAN:
-		case ORC:
-		case ORC_SHAMAN:
-		case ORC_WITCH:
-		case PLAYER:
-		case SKELETON:
-		case TROLL:
-		case MOUNTAIN_TROLL:
-		case YOUNG_VAMPIRE:
-		case URUK_HAI:
-			return true;
-		}
-		throw Utils.newUnmatchedISE(this);
-	}
-
-	public int getRegeneration() {
-		switch (this) {
-		case TROLL:
-			return 1;
-		case MOUNTAIN_TROLL:
-			return 2;
-		case BLACK_DRAGON:
-		case BLACK_SPIDER:
-		case BLUE_BABY_DRAGON:
-		case BLUE_DRAGON:
-		case CHAOS_DANCER:
-		case CHAOS_DOG:
-		case CHAOS_FAIRY:
-		case GOBLIN:
-		case GOBLIN_ASSASSIN:
-		case GOBLIN_KING:
-		case GOBLIN_LEADER:
-		case GOBLIN_NECROMANCER:
-		case GOBLIN_NINJA:
-		case GOBLIN_QUEEN:
-		case GOLD_DRAGON:
-		case GREEN_BABY_DRAGON:
-		case GREEN_DRAGON:
-		case KNIGHT:
-		case KOBOLD:
-		case KOBOLD_WIZARD:
-		case MUD_GOLEM:
-		case OGRE:
-		case OGRE_SHAMAN:
-		case ORC:
-		case ORC_SHAMAN:
-		case ORC_WITCH:
-		case PINK_SPIDER:
-		case PLAYER:
-		case RAT:
-		case RAT_LEADER:
-		case RED_DRAGON:
-		case SKELETON:
-		case TOTEM_FURY:
-		case TOTEM_SPEED:
-		case TOTEM_TOUGHNESS:
-		case URUK_HAI:
-		case WHITE_GHOST:
-		case YOUNG_VAMPIRE:
-		case WHITE_SPIDER:
-			return 0;
-		}
-		throw Utils.newUnmatchedISE(this);
 	}
 
 	public /* @Nullable */ FMKind toFlyingKind() {

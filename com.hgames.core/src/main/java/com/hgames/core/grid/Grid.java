@@ -18,6 +18,7 @@ import com.hgames.core.gridelement.floor.FloorTerrain;
 import com.hgames.core.gridelement.wall.VanillaWall;
 import com.hgames.core.level.Level;
 import com.hgames.core.level.Level.DestroyKind;
+import com.hgames.lib.color.IColor;
 import com.hgames.rhogue.Tags;
 import com.hgames.rhogue.grid.SkeletalGrid;
 
@@ -30,7 +31,7 @@ import squidpony.squidmath.Coord;
 import squidpony.squidmath.RNG;
 
 /**
- * A map, and all information to draw it.
+ * Holders of the various arrays needed to draw a map.
  * 
  * @author smelC
  */
@@ -39,10 +40,14 @@ public final class Grid extends SkeletalGrid {
 	/** The main data structure */
 	public final IMapCell[][] map;
 
-	/**
-	 * For every cell, by how many static torches (i.e. in walls), it is lit.
-	 */
+	/** For every cell, by how many static torches (i.e. in walls), it is lit. */
 	protected transient int[][] staticLighting;
+
+	/**
+	 * For every cell, the lighting at this cell. Contains a lot of nulls. It is
+	 * allocated lazily and shallow, i.e. inner arrays can be null.
+	 */
+	protected transient IColor[][] colorLighting;
 
 	/**
 	 * The map to give to {@link AStarSearch}. It only keeps track of walls,
@@ -51,17 +56,17 @@ public final class Grid extends SkeletalGrid {
 	protected transient double[][] aStarSearchMap;
 
 	/**
-	 * A resistance map where walls and doors have 1.0 and every other cell has
-	 * 0.0. Use for LOS of monsters, because monsters aren't affected by the
-	 * dungeon's dimming light.
+	 * A resistance map where walls and doors have 1.0 and every other cell has 0.0.
+	 * Use for LOS of monsters, because monsters aren't affected by the dungeon's
+	 * dimming light.
 	 */
 	/* FIXME CH WATERBORN */
 	protected transient double[][] binaryResistanceMap;
 
 	/**
 	 * The resistance to light map, to compute the FOV. This map MUST be updated
-	 * when {@link #map} is. It is very likely that you should update this map
-	 * using {@link #computeLightResistance(IGridConfiguration, IMapCell, int)}.
+	 * when {@link #map} is. It is very likely that you should update this map using
+	 * {@link #computeLightResistance(IGridConfiguration, IMapCell, int)}.
 	 * 
 	 * <p>
 	 * Blockers have 1.0, transparency is 0.0.
@@ -82,11 +87,9 @@ public final class Grid extends SkeletalGrid {
 	 * @param map
 	 * @param config
 	 * @param torchesRadius
-	 *            The distance to which torches light in the corresponding
-	 *            level.
+	 *            The distance to which torches light in the corresponding level.
 	 */
-	public Grid(HColorCenter<?> hcc, RNG detail, IMapCell[][] map, IGridConfiguration config,
-			double torchesRadius) {
+	public Grid(HColorCenter<?> hcc, RNG detail, IMapCell[][] map, IGridConfiguration config, double torchesRadius) {
 		this.map = map;
 		this.config = config;
 
@@ -96,8 +99,7 @@ public final class Grid extends SkeletalGrid {
 	}
 
 	/**
-	 * Method to call after creation, be it a normal creation or a
-	 * deserialization.
+	 * Method to call after creation, be it a normal creation or a deserialization.
 	 */
 	public void init(HColorCenter<?> hcc, RNG detail) {
 		final int width = map.length;
@@ -106,8 +108,8 @@ public final class Grid extends SkeletalGrid {
 		final int szwc = hcc.getLevelColors().getWalls(Layer.FG).size();
 
 		/*
-		 * We need to rebuild vanilla walls that were removed from the
-		 * serialized form to reduce its size.
+		 * We need to rebuild vanilla walls that were removed from the serialized form
+		 * to reduce its size.
 		 */
 		for (int x = 0; x < width; x++) {
 			for (int y = 0; y < height; y++) {
@@ -216,9 +218,9 @@ public final class Grid extends SkeletalGrid {
 	 * @param y
 	 *            The starting Y-coordinate.
 	 * @param d
-	 * @return Whether move {@code d} from {@code (x,y)} is possible. If
-	 *         {@code d} is {@link Direction#UP_LEFT}, this checks whether
-	 *         x+Direction.UP and x+Direction.RIGHT are walkables.
+	 * @return Whether move {@code d} from {@code (x,y)} is possible. If {@code d}
+	 *         is {@link Direction#UP_LEFT}, this checks whether x+Direction.UP and
+	 *         x+Direction.RIGHT are walkables.
 	 * 
 	 *         If {@code null} is returned, this means the move is possible.
 	 *         Otherwise the blocking direction is returned.
@@ -310,8 +312,7 @@ public final class Grid extends SkeletalGrid {
 			/*
 			 * FIXME TRY TO RECOVER WHEN HAPPENS (MOVE DURING A TELEPORTATION)
 			 */
-			Global.log(Tags.GAME,
-					ge + " is supposed to be at " + xsrc + "," + ysrc + ", but I cannot find it!", true);
+			Global.log(Tags.GAME, ge + " is supposed to be at " + xsrc + "," + ysrc + ", but I cannot find it!", true);
 			return false;
 		}
 
@@ -364,14 +365,13 @@ public final class Grid extends SkeletalGrid {
 
 	/**
 	 * Don't call this method directly, call
-	 * {@link Level#destroy(RNG, DestroyKind, int, int, FloorTerrain)} instead.
-	 * This method doesn't destroy a wall that is on the map's edge. It replaces
-	 * it with a vanilla wall.
+	 * {@link Level#destroy(RNG, DestroyKind, int, int, FloorTerrain)} instead. This
+	 * method doesn't destroy a wall that is on the map's edge. It replaces it with
+	 * a vanilla wall.
 	 * 
 	 * @param novelTerrain
 	 *            The terrain to put.
-	 * @return Whether it was done. It must be true, otherwise you're screwing
-	 *         up.
+	 * @return Whether it was done. It must be true, otherwise you're screwing up.
 	 */
 	public boolean destroy(DestroyKind what, int x, int y, /* @Nullable */ FloorTerrain novelTerrain) {
 		assert DungeonUtility.inLevel(map, x, y);
@@ -402,8 +402,8 @@ public final class Grid extends SkeletalGrid {
 			switch (now.getMapCellKind()) {
 			case CHASM:
 			case FLOOR:
-				Global.errLog(Tags.GAME, "Supposed to destroy a wall but found a non-wall cell: "
-						+ now.getMapCellKind() + ". Not doing it.");
+				Global.errLog(Tags.GAME, "Supposed to destroy a wall but found a non-wall cell: " + now.getMapCellKind()
+						+ ". Not doing it.");
 				return false;
 			case WALL:
 				/* Create a fresh cell */
@@ -458,10 +458,8 @@ public final class Grid extends SkeletalGrid {
 	public boolean calculateLOS(boolean monster, int startx, int starty, int targetx, int targety) {
 		final double[][] resistanceMap = monster ? binaryResistanceMap : lightResistanceMap;
 		if (resistanceMap == null) {
-			Global.log(Tags.GAME,
-					"Grid isn't initialized when requesting LOS for a " + (monster ? "monster" : "player")
-							+ ". This is a serious bug, but I'll circumvent it. Please correct me though.",
-					true);
+			Global.log(Tags.GAME, "Grid isn't initialized when requesting LOS for a " + (monster ? "monster" : "player")
+					+ ". This is a serious bug, but I'll circumvent it. Please correct me though.", true);
 			return monster ? false : true;
 		}
 		lastLOS = new LOS();
@@ -492,11 +490,19 @@ public final class Grid extends SkeletalGrid {
 	}
 
 	/**
-	 * @return For every cell, by how many static torches (i.e. in walls) this
-	 *         cell is lit.
+	 * @return For every cell, by how many static torches (i.e. in walls) this cell
+	 *         is lit.
 	 */
 	public int[][] getStaticLighting() {
 		return staticLighting;
+	}
+
+	/**
+	 * @return For every cell, the current coloring at this cell. Can be null and is
+	 *         shallow.
+	 */
+	public IColor[][] getColorLighting() {
+		return colorLighting;
 	}
 
 	public boolean isInGrid(Coord c) {
@@ -531,8 +537,7 @@ public final class Grid extends SkeletalGrid {
 	 *            The number of torches that lit {@code nbTorches}. 0 if
 	 *            unavailable.
 	 */
-	public static double computeLightResistance(/* @Nullable */ IGridConfiguration config, IMapCell mc,
-			int nbTorches) {
+	public static double computeLightResistance(/* @Nullable */ IGridConfiguration config, IMapCell mc, int nbTorches) {
 		/* This calculation is a key part of the vision of players. */
 		double base = (config == null ? 0 : config.getDefaultLightResistance()) - (nbTorches * 0.3);
 		switch (mc.getMapCellKind()) {

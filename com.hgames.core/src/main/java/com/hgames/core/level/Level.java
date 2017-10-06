@@ -541,6 +541,9 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 	/**
 	 * Method to initialize {@code this}. This is mostly used after deserialization,
 	 * but also after the RSQS screen (see {@link Game}'s constructor about that).
+	 * 
+	 * @param players
+	 *            The players (not the monsters in this level!)
 	 */
 	public void reinit(ReinitLevelInput<T> levelInput, /* @Nullable */List<? extends IAnimate> players, RNG stable,
 			RNG detail) {
