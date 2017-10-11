@@ -60,9 +60,11 @@ import com.hgames.core.move.IMoveResolution;
 import com.hgames.core.move.MoveOption;
 import com.hgames.core.pool.HPool;
 import com.hgames.core.team.Team;
+import com.hgames.lib.Exceptions;
 import com.hgames.lib.GwtIncompatible;
 import com.hgames.lib.collection.Union;
 import com.hgames.lib.collection.Unions;
+import com.hgames.lib.collection.array.ArrayBuilder;
 import com.hgames.lib.collection.list.Lists;
 import com.hgames.lib.collection.multiset.EnumMultiset;
 import com.hgames.lib.collection.pair.Pair;
@@ -107,7 +109,7 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 	 * This is the refined version of rawMap, where there are different types of
 	 * walls. This is the map to draw in the panel.
 	 */
-	public final Grid grid;
+	public final Grid<T> grid;
 
 	/** Rebuilt when reinitializing. Please don't use the package visiblity. */
 	/*
@@ -266,7 +268,7 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 		assert levelInput.layers.getNumberOfHorizontalVisibleCells() <= getWidth();
 		assert levelInput.layers.getNumberOfVerticalVisibleCells() <= getHeight();
 
-		final Pair<Grid, List<Coord>> pair = createNewMonsterLessGrid(instructions, levelInput.global.pool, stable,
+		final Pair<Grid<T>, List<Coord>> pair = createNewMonsterLessGrid(instructions, levelInput.global.pool, stable,
 				detail, config, gmap, lg.getTorchDistribution(depth));
 		this.grid = pair.getFst();
 		assert grid.getWidth() == getWidth();
@@ -1157,6 +1159,44 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 		playersFOV = fovOf(players);
 	}
 
+	public void updateLights(ArrayBuilder<T> ab, HPool pool) {
+		final ArrayList<IAnimate> sources = pool.obtainALA();
+		try {
+			if (teamToCoords != null) {
+				for (Team team : Team.values()) {
+					final Set<Coord> coords = teamToCoords.get(team);
+					if (coords == null)
+						continue;
+					for (Coord coord : coords) {
+						final IMapCell mc = getMapCellAt(coord);
+						if (mc == null) {
+							assert false;
+							continue;
+						}
+						switch (mc.getMapCellKind()) {
+						case CHASM:
+						case FLOOR:
+							final IMapCell.ChasmOrFloor cof = (IMapCell.ChasmOrFloor) mc;
+							final IAnimate animate = cof.getWalker();
+							if (animate != null && animate.getLightColor() != null)
+								sources.add(animate);
+							continue;
+						case WALL:
+							continue;
+						}
+						throw Exceptions.newUnmatchedISE(mc.getMapCellKind());
+					}
+				}
+			}
+			if (!sources.isEmpty()) {
+				grid.clearColorLighting();
+				grid.updateColorLighting(colorCenter, ab, sources);
+			}
+		} finally {
+			pool.freeALA(sources);
+		}
+	}
+
 	/**
 	 * @param animates
 	 *            Animates that must be of the team.
@@ -1468,7 +1508,7 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 	 * @return A {@link Grid} corresponding to {@link #rawMap} and the doors of
 	 *         {@code rawMap}.
 	 */
-	protected Pair<Grid, List<Coord>> createNewMonsterLessGrid(ILevelBuildingInstructions instructions, HPool pool,
+	protected Pair<Grid<T>, List<Coord>> createNewMonsterLessGrid(ILevelBuildingInstructions instructions, HPool pool,
 			RNG rng, RNG detail, IGridConfiguration config, RawMap gmap, double torchDistribution) {
 		final int width = getWidth();
 		final int height = getHeight();
@@ -1518,7 +1558,7 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 					final IMapCell.Wall w = sk == null ? new VanillaWall(detail.nextInt(szwc)) : new Stair(sk);
 					result[x][y] = w;
 					if (wallsEligibleForTorches != null
-							&& LevelPlacement.adjacentToOneIn(dungeon, x, y, torchesReqNeighbors))
+							&& LightLevelPlacement.adjacentToOneIn(dungeon, x, y, torchesReqNeighbors))
 						wallsEligibleForTorches.add(Coord.get(x, y));
 					continue;
 				}
@@ -1582,7 +1622,7 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 				nbTorchs--;
 
 				final Coord cw = rng.getRandomElement(wallsEligibleForTorches);
-				if (LevelPlacement.acceptTorch(result[cw.x][cw.y]))
+				if (LightLevelPlacement.acceptTorch(result[cw.x][cw.y]))
 					result[cw.x][cw.y] = new Torch(true);
 			}
 
@@ -1595,14 +1635,14 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 			final int nbTorchs = torches.size();
 			for (int i = 0; i < nbTorchs; i++) {
 				final Coord c = torches.get(i);
-				if (LevelPlacement.acceptTorch(result[c.x][c.y]))
+				if (LightLevelPlacement.acceptTorch(result[c.x][c.y]))
 					result[c.x][c.y] = new Torch(true);
 				else
 					Global.infoLog(Tags.CUSTOM_MAP, "Invalid torch position in text map. Skipping it.");
 			}
 		}
 
-		final Grid res = new Grid(colorCenter, detail, result, config, torchesRadius);
+		final Grid<T> res = new Grid<T>(colorCenter, detail, result, config, torchesRadius);
 		return Pair.of(res, doors);
 	}
 
@@ -1752,7 +1792,7 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 	 * @param engraved
 	 *            Whether the monster is engraved.
 	 */
-	boolean setWalkerOrEngraved(Grid g, Coord p, IAnimate e, boolean engraved, boolean dry) {
+	boolean setWalkerOrEngraved(Grid<?> g, Coord p, IAnimate e, boolean engraved, boolean dry) {
 		final IMapCell mc = g.map[p.x][p.y];
 		switch (mc.getMapCellKind()) {
 		case CHASM:

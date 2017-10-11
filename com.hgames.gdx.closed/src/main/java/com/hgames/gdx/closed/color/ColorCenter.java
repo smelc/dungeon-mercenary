@@ -13,7 +13,6 @@ import com.hgames.lib.color.IColor;
 import com.hgames.rhogue.Tags;
 
 import squidpony.IFilter;
-import squidpony.squidgrid.gui.gdx.GrayscaleFilter;
 import squidpony.squidmath.RNG;
 
 /**
@@ -37,8 +36,7 @@ public final class ColorCenter extends HColorCenter.Skeleton<Color> {
 
 	@Override
 	protected Color create(int red, int green, int blue, int opacity) {
-		return filter == null ? GDXUtils.newColor(red, green, blue, opacity)
-				: filter.alter(red, green, blue, opacity);
+		return filter == null ? GDXUtils.newColor(red, green, blue, opacity) : filter.alter(red, green, blue, opacity);
 	}
 
 	@Override
@@ -68,9 +66,8 @@ public final class ColorCenter extends HColorCenter.Skeleton<Color> {
 	@Override
 	public ColorCenter withFilter(final IFilter<Color> f) {
 		/*
-		 * We need to throw away 'this', because it contains precompiled
-		 * instances of T (see most final fields about items and monsters in the
-		 * super class).
+		 * We need to throw away 'this', because it contains precompiled instances of T
+		 * (see most final fields about items and monsters in the super class).
 		 */
 		if (f == null) {
 			final ColorCenter result = new ColorCenter(detail, f);
@@ -87,9 +84,8 @@ public final class ColorCenter extends HColorCenter.Skeleton<Color> {
 			};
 			/* We need to do that, because ILevelColors is precompiled to T */
 			/*
-			 * Here we take 'save', in case multiple filters are applied in a
-			 * row. We always want to apply the filter on the initial
-			 * ILevelColors.
+			 * Here we take 'save', in case multiple filters are applied in a row. We always
+			 * want to apply the filter on the initial ILevelColors.
 			 */
 			result.setLevelColors((initial == null ? levelColors : initial).applyFilter(endof));
 			return result;
@@ -118,9 +114,8 @@ public final class ColorCenter extends HColorCenter.Skeleton<Color> {
 		else if (o instanceof Color)
 			return toIColor((Color) o);
 		else {
-			Global.errLog(Tags.RENDER,
-					"Cannot convert instance of " + (o == null ? "null" : o.getClass().getSimpleName())
-							+ " to " + IColor.class.getSimpleName());
+			Global.errLog(Tags.RENDER, "Cannot convert instance of "
+					+ (o == null ? "null" : o.getClass().getSimpleName()) + " to " + IColor.class.getSimpleName());
 			return Colors.WHITE;
 		}
 	}

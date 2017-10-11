@@ -56,6 +56,13 @@ public interface HColorCenter<T> extends IColorCenter<T> {
 	public T get(IColor c);
 
 	/**
+	 * @param c
+	 * @param alpha
+	 * @return The color corresponding to {@code c}, with its alpha component overriden.
+	 */
+	public T get(IColor c, int alpha);
+
+	/**
 	 * @param t
 	 * @return The color corresponding to {@code t}.
 	 */
@@ -590,6 +597,16 @@ public interface HColorCenter<T> extends IColorCenter<T> {
 				return getWhite();
 			} else
 				return get(c.getRed(), c.getGreen(), c.getBlue(), c.getAlpha());
+		}
+
+		@Override
+		public T get(IColor c, int alpha) {
+			if (c == null) {
+				Global.errLog(Tags.GAME, getClass().getSimpleName() + ": receiving request to translate a null "
+						+ IColor.class.getSimpleName() + " to gdx's Color. Defaulting to white.");
+				return getWhite();
+			} else
+				return get(c.getRed(), c.getGreen(), c.getBlue(), alpha);
 		}
 
 		@Override

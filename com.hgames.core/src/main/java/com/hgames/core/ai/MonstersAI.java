@@ -54,6 +54,10 @@ public final class MonstersAI<T> extends AIForAll<T> {
 			break;
 		}
 
+		if (animate.getMonsterKind().isImmobile())
+			/* That was easy */
+			return;
+
 		switch (mas.getState()) {
 		case SLEEPING:
 			/* Nothing to do */

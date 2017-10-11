@@ -18,6 +18,7 @@ import com.hgames.core.monster.AI;
 import com.hgames.core.monster.IGuardable;
 import com.hgames.core.monster.MKind;
 import com.hgames.core.team.Team;
+import com.hgames.lib.color.IColor;
 import com.hgames.rhogue.Tags;
 
 import squidpony.squidmath.Coord;
@@ -44,8 +45,8 @@ public final class Animate implements IAnimate {
 	protected Team team;
 
 	/**
-	 * Used even for players. We record the (presumed) target of a player in
-	 * there, so that allies of players can use it.
+	 * Used even for players. We record the (presumed) target of a player in there,
+	 * so that allies of players can use it.
 	 */
 	protected final AI ai;
 	protected final /* @Nullable */Attributes attrs;
@@ -138,10 +139,9 @@ public final class Animate implements IAnimate {
 			return true;
 
 		/*
-		 * That was the point of this method: dragons have a spell but are
-		 * nonetheless mostly contact fighters. Note that testing if the
-		 * book has multiple spells doesn't work, because adult dragons have
-		 * other spells than the BREATH.
+		 * That was the point of this method: dragons have a spell but are nonetheless
+		 * mostly contact fighters. Note that testing if the book has multiple spells
+		 * doesn't work, because adult dragons have other spells than the BREATH.
 		 */
 		if (attrs.spellBook.hasSpell(SpellKind.DRAGON_BREATH))
 			return true;
@@ -232,6 +232,16 @@ public final class Animate implements IAnimate {
 	}
 
 	@Override
+	public IColor getLightColor() {
+		return getMonsterKind().getLighting();
+	}
+
+	@Override
+	public int getColorIntensity() {
+		return getLightColor() == null ? 0 : 3;
+	}
+
+	@Override
 	public final boolean isAt(Coord c) {
 		return x == c.x && y == c.y;
 	}
@@ -276,8 +286,8 @@ public final class Animate implements IAnimate {
 		if (h <= fullHealth)
 			this.health = h;
 		else {
-			Global.errLog(Tags.GAME, "Trying to set " + this + "'s health to " + h
-					+ ", but its full health is " + fullHealth + ", hence clamping it.");
+			Global.errLog(Tags.GAME, "Trying to set " + this + "'s health to " + h + ", but its full health is "
+					+ fullHealth + ", hence clamping it.");
 			this.health = fullHealth;
 		}
 	}
@@ -285,8 +295,7 @@ public final class Animate implements IAnimate {
 	@Override
 	public void dealDamage(int amount, boolean useProtectionIfAny) {
 		if (amount < 0)
-			Global.errLog(Tags.COMBAT,
-					"Dealing a negative amount of damages: " + amount + ". Weird, but doing it.");
+			Global.errLog(Tags.COMBAT, "Dealing a negative amount of damages: " + amount + ". Weird, but doing it.");
 		final ProtectionEffect pe = useProtectionIfAny ? attrs.getProtectionEffect() : null;
 		if (pe == null)
 			this.health -= amount;

@@ -151,8 +151,8 @@ public final class GDXGame extends Game<Color> {
 		this.inputService = new InputService(this);
 		final GestureListener gl = new GameGestureListener(this);
 
-		this.inputProcessor = new InputMultiplexer(new AnywhereInputProcessor(gameScreen),
-				new GestureDetector(gl), gameInputProcessor);
+		this.inputProcessor = new InputMultiplexer(new AnywhereInputProcessor(gameScreen), new GestureDetector(gl),
+				gameInputProcessor);
 
 		this.menus = new MenusManager(this);
 		this.messageService = new MessageService(this);
@@ -167,8 +167,7 @@ public final class GDXGame extends Game<Color> {
 	public void go(boolean save, boolean startup, boolean buildNonMapPanels) {
 		final Level<Color> current = getCurrentLevel();
 		if (current == null) {
-			Global.errLog(Tags.LAYOUT,
-					"Cannot go, because current level isn't set. This is really really bad.");
+			Global.errLog(Tags.LAYOUT, "Cannot go, because current level isn't set. This is really really bad.");
 			return;
 		}
 
@@ -203,13 +202,13 @@ public final class GDXGame extends Game<Color> {
 	private void putMapsForPlayers(boolean fieldOfView, boolean perlin) {
 		if (fieldOfView) {
 			/*
-			 * Include dead players, useful when player just got killed, and map
-			 * is updated after monster turn.
+			 * Include dead players, useful when player just got killed, and map is updated
+			 * after monster turn.
 			 */
+			final HPool pool = global.getPool();
 			for (IAnimate player : getPlayers(false)) {
 				final Level<?> level = player.getLevel();
 				if (level != null) {
-					final HPool pool = global.getPool();
 					final ArrayList<IAnimate> list = pool.obtainALA();
 					try {
 						list.add(player);
@@ -219,12 +218,15 @@ public final class GDXGame extends Game<Color> {
 					}
 				}
 			}
+			final Level<Color> level = getCurrentLevel();
+			if (level != null)
+				level.updateLights(ColorArrayBuilder.INSTANCE, pool);
 		}
 
 		if (!players.isEmpty()) {
 			final IAnimate fst = players.get(0);
-			putMapsOnScreen(DrawOptions.create(fst.getLevel(), fst.toCoord(), fst, perlin,
-					shouldShowBurieds(), getStatusPanelHighlight()));
+			putMapsOnScreen(DrawOptions.create(fst.getLevel(), fst.toCoord(), fst, perlin, shouldShowBurieds(),
+					getStatusPanelHighlight()));
 		}
 	}
 
@@ -248,17 +250,16 @@ public final class GDXGame extends Game<Color> {
 		animationsPerformer.perform();
 
 		/*
-		 * We need to check getStatusPanelHighlight, because StatusPanel listens
-		 * to exit events, which are triggered from Stage::act().
+		 * We need to check getStatusPanelHighlight, because StatusPanel listens to exit
+		 * events, which are triggered from Stage::act().
 		 */
 		if (hasActiveAnimations() || getStatusPanelHighlightRPE() != null) {
 			menus.act();
 			stage.act();
 			if (gameScreen.isDisposed())
 				/*
-				 * Because this can be disposed from the WinOrLose Fade action,
-				 * this can happen. We should not continue, since the
-				 * ShapeRenderer got disposed.
+				 * Because this can be disposed from the WinOrLose Fade action, this can happen.
+				 * We should not continue, since the ShapeRenderer got disposed.
 				 */
 				return;
 		}
@@ -282,8 +283,7 @@ public final class GDXGame extends Game<Color> {
 			/* Do stuff that needs to be done at each frame: render liquids */
 			if (current.hasPerlinAffectedCells() && !players.isEmpty()) {
 				increasePerlinCounter(delta);
-				final boolean upd = current.updatePerlinSensitiveBGData(global, perlinCounter,
-						players.get(0));
+				final boolean upd = current.updatePerlinSensitiveBGData(global, perlinCounter, players.get(0));
 				if (upd) {
 					// No need to recompute fov
 					putMapsForPlayers(false, /* in doubt */ true);
@@ -308,8 +308,8 @@ public final class GDXGame extends Game<Color> {
 	}
 
 	/**
-	 * Should only be called from {@link GameScreen}. If you're tempted to call
-	 * this method, you should call {@link GameScreen#goBackToStartupMenu()}.
+	 * Should only be called from {@link GameScreen}. If you're tempted to call this
+	 * method, you should call {@link GameScreen#goBackToStartupMenu()}.
 	 */
 	public void dispose() {
 		if (renderer == null)
@@ -397,9 +397,9 @@ public final class GDXGame extends Game<Color> {
 		if (player)
 			menus.closeAnyMenu();
 		/*
-		 * else, it is the monster turns; but the player's last move triggered
-		 * opening a menu that he'll have to dispatch in its next turn (for
-		 * example the 'add runics' menu).
+		 * else, it is the monster turns; but the player's last move triggered opening a
+		 * menu that he'll have to dispatch in its next turn (for example the 'add
+		 * runics' menu).
 		 */
 
 		TryMoveResult result;
@@ -428,8 +428,8 @@ public final class GDXGame extends Game<Color> {
 				/* Change the runnable above if changed */
 				rightAfterPlayerTurn(e);
 			/*
-			 * else if it's not a monster, the scheduler is affected differently
-			 * by the caller
+			 * else if it's not a monster, the scheduler is affected differently by the
+			 * caller
 			 */
 			break;
 		case NOT_CONSUMED:
@@ -492,8 +492,7 @@ public final class GDXGame extends Game<Color> {
 		final IPlayerService<IAnimate> ps = getPlayerService();
 
 		if (goOrReturn && !ps.isPlayerTurn()) {
-			Global.log(Tags.GAME,
-					"Requiring to go into 'throw' mode, but it isn't the turn of a player! Not doing it.",
+			Global.log(Tags.GAME, "Requiring to go into 'throw' mode, but it isn't the turn of a player! Not doing it.",
 					true);
 			return;
 		}
@@ -530,7 +529,7 @@ public final class GDXGame extends Game<Color> {
 			menus.closeAnyMenu();
 
 			final IColoredString<Color> text = IColoredString.Impl
-					.<Color> create(solver.getCancelMessage(getMessages()));
+					.<Color>create(solver.getCancelMessage(getMessages()));
 
 			final int cellSize = sizeManager.cellPixelsHeight;
 			final HButton<Color> master = new ConcreteHButton(colorCenter, text, null, cellSize) {
@@ -667,8 +666,7 @@ public final class GDXGame extends Game<Color> {
 		{
 			final IPlatformDependent ipd = gameScreen.getIPlatformDependent();
 			final HProperties preferences = ipd.getProperties();
-			preferences.setProperty(HPropertiesKeys.DESIRED_CELL_SIZE,
-					String.valueOf(sizeManager.cellPixelsHeight));
+			preferences.setProperty(HPropertiesKeys.DESIRED_CELL_SIZE, String.valueOf(sizeManager.cellPixelsHeight));
 			/* Write them */
 			ipd.writePreferences(preferences);
 		}
@@ -848,8 +846,8 @@ public final class GDXGame extends Game<Color> {
 	public HPanelBuilder getPanelBuilder() {
 		if (gameScreen == null) {
 			/*
-			 * Should not happen, but harmless (it's just that we aren't using
-			 * the AssetManager).
+			 * Should not happen, but harmless (it's just that we aren't using the
+			 * AssetManager).
 			 */
 			Global.errLog(Tags.LAYOUT, "Unexpected state in GDXGame#getPanelBuilder, recovering...");
 			return new HPanelBuilder(colorCenter, null);
@@ -875,8 +873,8 @@ public final class GDXGame extends Game<Color> {
 			return;
 
 		/*
-		 * We want the screen-relative position (since we add the Actor to the
-		 * Stage), so we need to add the position of the map group.
+		 * We want the screen-relative position (since we add the Actor to the Stage),
+		 * so we need to add the position of the map group.
 		 */
 		final float srcx = gdxSrc.x + getPosition(UIElement.MAP, true) + sizeManager.cellPixelsWidth / 4;
 		final float srcy = gdxSrc.y + getPosition(UIElement.MAP, false) + sizeManager.cellPixelsWidth / 4;
@@ -892,8 +890,7 @@ public final class GDXGame extends Game<Color> {
 				if (pcoord != null) {
 					destx = ix + (pcoord.x * sizeManager.cellPixelsWidth);
 					desty = iy + inventoryPanel.getHeight()
-							- ((pcoord.y + 1 + (inventoryPanel.showsTitle() ? 1 : 0))
-									* sizeManager.cellPixelsHeight);
+							- ((pcoord.y + 1 + (inventoryPanel.showsTitle() ? 1 : 0)) * sizeManager.cellPixelsHeight);
 				}
 			}
 			/* else should not happen */
@@ -909,8 +906,8 @@ public final class GDXGame extends Game<Color> {
 
 	/**
 	 * @param description
-	 *            The description for the high score, or {@code null} to let
-	 *            this method compute it.
+	 *            The description for the high score, or {@code null} to let this
+	 *            method compute it.
 	 */
 	public HighScore getHighScore(IWinOrLose winOrLose, /* @Nullable */ String description) {
 		final IPlatformDependent ipd = gameScreen.getIPlatformDependent();
@@ -922,8 +919,7 @@ public final class GDXGame extends Game<Color> {
 					: global.messages.killedBy(winOrLose.getKiller(), level == null ? -1 : level.depth);
 		else
 			desc = description;
-		return new HighScore.Impl(extras.getScore(), date[0] + "-" + date[1] + "-" + date[2], -1, -1, null,
-				desc);
+		return new HighScore.Impl(extras.getScore(), date[0] + "-" + date[1] + "-" + date[2], -1, -1, null, desc);
 	}
 
 	@Override
@@ -963,8 +959,7 @@ public final class GDXGame extends Game<Color> {
 		final InRightPartElement rpe = getStatusPanelHighlightRPE();
 		if (rpe instanceof IAnimate)
 			/*
-			 * So that it works for players, who do not get recorded into
-			 * 'rpeToCoord'
+			 * So that it works for players, who do not get recorded into 'rpeToCoord'
 			 */
 			return ((IAnimate) rpe).toCoord();
 		else
@@ -985,8 +980,7 @@ public final class GDXGame extends Game<Color> {
 					: sizeManager.getMapPixelsBottomLeft(currentLevel.getWidth(), currentLevel.getHeight());
 			final int mx, my;
 			if (mpl == null) {
-				Global.errLog(Tags.LAYOUT,
-						"Using a default position for the map as I cannot determine it correctly.");
+				Global.errLog(Tags.LAYOUT, "Using a default position for the map as I cannot determine it correctly.");
 				mx = sizeManager.leftMargin;
 				my = sizeManager.statusPanelVerticalCells * sizeManager.cellPixelsHeight;
 			} else {
@@ -1018,15 +1012,14 @@ public final class GDXGame extends Game<Color> {
 		statusPanel.setMapListener(mip);
 
 		if (nonMapPanels) {
-			inventoryPanel.setPosition(sizeManager.inventoryPanelBotLeftX,
-					sizeManager.inventoryPanelBotLeftY);
+			inventoryPanel.setPosition(sizeManager.inventoryPanelBotLeftX, sizeManager.inventoryPanelBotLeftY);
 			stage.addActor(inventoryPanel);
 		}
 
 		if (nonMapPanels) {
 			/*
-			 * Done last, to be consistent with toggleThrowMode; even if it
-			 * should not matter
+			 * Done last, to be consistent with toggleThrowMode; even if it should not
+			 * matter
 			 */
 			Coord infoPanelBottomLeft = sizeManager.getInfoPanelBottomLeft();
 			infoPanel.setPosition(infoPanelBottomLeft.x, infoPanelBottomLeft.y);
@@ -1066,8 +1059,8 @@ public final class GDXGame extends Game<Color> {
 	@Override
 	protected void buildInfoPanel() {
 		final int panelPixelHeight = sizeManager.infoPanelPixelsHeight;
-		infoPanel = new InfoPanel<Color>(this, new GDXMarkup(), colorCenter,
-				getSerifFont(SerifFontUser.INFO_PANEL), panelPixelHeight);
+		infoPanel = new InfoPanel<Color>(this, new GDXMarkup(), colorCenter, getSerifFont(SerifFontUser.INFO_PANEL),
+				panelPixelHeight);
 		infoPanel.setHeight(panelPixelHeight);
 		infoPanel.setWidth(sizeManager.infoPanelPixelsWidth);
 		final Coord bl = sizeManager.getInfoPanelBottomLeft();
@@ -1137,10 +1130,9 @@ public final class GDXGame extends Game<Color> {
 			return;
 
 		/*
-		 * Because we add the actor to mapFowPanel, we need to take into account
-		 * its position; as the actor will be drawn w.r.t. its position. But
-		 * mapBGPanel doesn't know its screen-position, its enclosing Group
-		 * does:
+		 * Because we add the actor to mapFowPanel, we need to take into account its
+		 * position; as the actor will be drawn w.r.t. its position. But mapBGPanel
+		 * doesn't know its screen-position, its enclosing Group does:
 		 */
 		float dstx = gdxDst.x + getPosition(UIElement.MAP, true) + sizeManager.cellPixelsWidth / 4;
 		float dsty = gdxDst.y + getPosition(UIElement.MAP, false) + sizeManager.cellPixelsHeight / 4;
@@ -1170,8 +1162,8 @@ public final class GDXGame extends Game<Color> {
 	 * @param color
 	 * @param duration
 	 */
-	public void addProjectileAnimation(float delay, Coord src, char sym, Coord dest, final Color color,
-			float duration, boolean destIsMapViewPortDependent, Runnable post, final /* @Nullable */
+	public void addProjectileAnimation(float delay, Coord src, char sym, Coord dest, final Color color, float duration,
+			boolean destIsMapViewPortDependent, Runnable post, final /* @Nullable */
 			IMapCellAffector affector) {
 		final Level<Color> current = getCurrentLevel();
 		if (current == null || mapBGPanel == null)
@@ -1198,8 +1190,7 @@ public final class GDXGame extends Game<Color> {
 		float dsty = gdxDst.y;
 
 		if (Global.DEBUG)
-			Global.infoLog(Tags.GAME,
-					"Projectile will fly from " + srcx + "," + srcy + " to " + dstx + "," + dsty);
+			Global.infoLog(Tags.GAME, "Projectile will fly from " + srcx + "," + srcy + " to " + dstx + "," + dsty);
 
 		final String str = String.valueOf(sym);
 		final Actor a = tcf.makeActor(str, color);
@@ -1219,14 +1210,12 @@ public final class GDXGame extends Game<Color> {
 				super.update(percent);
 
 				/* Those are pixels */
-				final Coord gdxCenter = Coord.get(MathUtils.round(target.getX()),
-						MathUtils.round(target.getY()));
+				final Coord gdxCenter = Coord.get(MathUtils.round(target.getX()), MathUtils.round(target.getY()));
 				if (!MapInputListener.canTranslateXorY(current))
 					return;
 
 				/* Translate to squid cells */
-				final Coord cellCenter = Coord.get(
-						MapInputListener.xToSquidMapCell(sizeManager, current, gdxCenter.x),
+				final Coord cellCenter = Coord.get(MapInputListener.xToSquidMapCell(sizeManager, current, gdxCenter.x),
 						MapInputListener.yToSquidMapCell(sizeManager, current, gdxCenter.y));
 
 				if (affector != null) {
@@ -1247,8 +1236,7 @@ public final class GDXGame extends Game<Color> {
 		};
 		moveTo.setPosition(dstx, dsty);
 		moveTo.setDuration(duration);
-		final Action recall = animationsPerformer.addGdxAnimatedActor(a,
-				destIsMapViewPortDependent ? moveTo : null);
+		final Action recall = animationsPerformer.addGdxAnimatedActor(a, destIsMapViewPortDependent ? moveTo : null);
 		final Action[] sequence = new Action[3 + (0 < delay ? 1 : 0) + (post == null ? 0 : 1)];
 		int i = 0;
 		if (0 < delay)
@@ -1272,8 +1260,7 @@ public final class GDXGame extends Game<Color> {
 
 	private void addInventoryPanelMoveAnimation(final /* @Nullable */ Stage toAddTo,
 			final /* @Nullable */ Group orToAddTo, Item item, float srcx, float srcy, final float dstx,
-			final float dsty, boolean destIsMapViewPortDependent,
-			/* @Nullable */ final Level<?> phantomHolder) {
+			final float dsty, boolean destIsMapViewPortDependent, /* @Nullable */ final Level<?> phantomHolder) {
 		final TextCellFactory tcf = getAlreadyAllocatedTCF();
 		if (tcf == null)
 			return;
@@ -1308,8 +1295,7 @@ public final class GDXGame extends Game<Color> {
 		};
 		moveTo.setPosition(dstx, dsty);
 		moveTo.setDuration(duration);
-		final Action recall = animationsPerformer.addGdxAnimatedActor(a,
-				destIsMapViewPortDependent ? moveTo : null);
+		final Action recall = animationsPerformer.addGdxAnimatedActor(a, destIsMapViewPortDependent ? moveTo : null);
 		a.addAction(Actions.sequence(moveTo, recall));
 	}
 
@@ -1321,8 +1307,8 @@ public final class GDXGame extends Game<Color> {
 			renderer.begin(ShapeType.Filled);
 		renderer.setColor(colorCenter.get(30, 30, 30));
 		if (0 < sizeManager.statusPanelMapMarginHeight)
-			renderer.rect(0,
-					sizeManager.botMargin + sizeManager.statusPanelPixelsHeight
+			renderer.rect(
+					0, sizeManager.botMargin + sizeManager.statusPanelPixelsHeight
 							+ sizeManager.statusPanelMapMarginHeight + 1,
 					sizeManager.screenPixelsWidth, sizeManager.statusPanelMapMarginHeight);
 		if (0 < sizeManager.mapInfoPanelMarginHeight) {
@@ -1381,11 +1367,11 @@ public final class GDXGame extends Game<Color> {
 	 * @param panelHeight
 	 *            The panel height, in number of cells.
 	 * @param cellWidth
-	 *            The cell width to use, or something negative to let this
-	 *            method choose.
+	 *            The cell width to use, or something negative to let this method
+	 *            choose.
 	 * @param cellHeight
-	 *            The cell height to use, or something negative to let this
-	 *            method choose.
+	 *            The cell height to use, or something negative to let this method
+	 *            choose.
 	 * @param tcf
 	 *            The {@link TextCellFactory} to use, or {@code null} if none.
 	 * @return A freshly brewed panel.

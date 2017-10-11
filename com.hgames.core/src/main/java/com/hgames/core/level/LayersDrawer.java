@@ -39,8 +39,8 @@ class LayersDrawer<T> {
 	protected transient /* @Nullable */ T allyAwareColor;
 
 	/*
-	 * A Set shared in-between calls to getLayersToDrawFor, as I suspect it's
-	 * the one causing performance problem on gwt with telepathy.
+	 * A Set shared in-between calls to getLayersToDrawFor, as I suspect it's the
+	 * one causing performance problem on gwt with telepathy.
 	 */
 	private transient Set<Coord> telepathyTriggers;
 	private transient CellDrawingConfiguration cellDrawingConfiguration;
@@ -59,8 +59,7 @@ class LayersDrawer<T> {
 			return null;
 
 		if (level.playersFOV == null) {
-			Global.infoLog(Tags.RENDER,
-					"Cannot put layers when FOV hasn't been computed yet. This is not a bug.");
+			Global.infoLog(Tags.RENDER, "Cannot put layers when FOV hasn't been computed yet. This is not a bug.");
 			/* Sorry cannot do */
 			return null;
 		}
@@ -148,7 +147,8 @@ class LayersDrawer<T> {
 				final IMapCell mc = stackedElements[mapx][mapy];
 				final boolean known = mc.seenByPlayer();
 				final /* @Nullable */ Adjacency adjacency = telepathic
-						? Utils.isAdjacent(telepathyTriggers, mapx, mapy, true) : null;
+						? Utils.isAdjacent(telepathyTriggers, mapx, mapy, true)
+						: null;
 				final boolean telepathyVisible = adjacency != null;
 				final boolean corpseVisible = opts.showBurieds && hasBuried(mc);
 				/* @Nullable */IFGColorProvider icp = mc.getFGColorProvider(cellDrawingConfiguration);
@@ -173,8 +173,8 @@ class LayersDrawer<T> {
 									: (isStair(mapx, mapy) ? fows.get(fows.size() / 2) : knownUnseenFow));
 					setLightsUnderFow(icp, global, x, y, visible, telepathyVisible, awareVisible, adjacency,
 							transparent, opts, awareEnemyOrAlly);
-					setForeground(cellDrawingConfiguration, mc, icp, x, y, visible, telepathyVisible,
-							awareVisible, perlinCounter);
+					setForeground(cellDrawingConfiguration, mc, icp, x, y, visible, telepathyVisible, awareVisible,
+							perlinCounter);
 					/* The background color */
 					layers.bgColors[x][y] = level.backgroundColors[mapx][mapy];
 					if (!omniscient && visible || known || telepathyVisible) {
@@ -187,8 +187,7 @@ class LayersDrawer<T> {
 					layers.bgColors[x][y] = black;
 					layers.symColors[x][y] = black;
 					layers.symbols[x][y] = ' ';
-					layers.lightsUnderFow[x][y] = awareVisible ? getAwarenessColor(awareEnemyOrAlly)
-							: transparent;
+					layers.lightsUnderFow[x][y] = awareVisible ? getAwarenessColor(awareEnemyOrAlly) : transparent;
 					layers.fow[x][y] = transparent;
 				}
 				layers.lights[x][y] = light;
@@ -199,13 +198,41 @@ class LayersDrawer<T> {
 	}
 
 	private void setLightsUnderFow(IFGColorProvider icp, Global global, int x, int y, boolean visible,
-			boolean telepathyVisible, boolean awareVisible, Adjacency adjacency, T transparent,
-			DrawOptions opts, boolean awareEnemyOrAlly) {
+			boolean telepathyVisible, boolean awareVisible, Adjacency adjacency, T transparent, DrawOptions opts,
+			boolean awareEnemyOrAlly) {
+		final T color = getLightsUnderFow(icp, global, visible, telepathyVisible, awareVisible, adjacency, transparent,
+				opts, awareEnemyOrAlly);
+		if (color == null)
+			/* Do not change it */
+			return;
+
+		final HColorCenter<T> hcc = level.colorCenter;
+		final T[][] colorLighting = level.grid.getColorLighting();
+		final T toSet;
+		if (colorLighting == null) {
+			toSet = color;
+		} else {
+			final T[] ys = colorLighting[x];
+			if (ys == null)
+				toSet = color;
+			else {
+				final T dyn = ys[y];
+				toSet = dyn == null ? color : hcc.mean(color, dyn);
+			}
+		}
+		final Level.Layers<T> layers = level.layers;
+		layers.lightsUnderFow[x][y] = toSet;
+	}
+
+	/** @return The light to use or null if it shouldn't be changed */
+	private /* @Nullable */ T getLightsUnderFow(IFGColorProvider icp, Global global, boolean visible,
+			boolean telepathyVisible, boolean awareVisible, Adjacency adjacency, T transparent, DrawOptions opts,
+			boolean awareEnemyOrAlly) {
 		if (!visible && (telepathyVisible || opts.showBurieds || awareVisible)) {
 			assert adjacency != null || opts.showBurieds || awareVisible;
 			if (!opts.perlin) {
 				if (!telepathyVisible && awareVisible) {
-					level.layers.lightsUnderFow[x][y] = getAwarenessColor(awareEnemyOrAlly);
+					return getAwarenessColor(awareEnemyOrAlly);
 				} else {
 					final List<T> tlights = level.colorCenter.getTelepathyLights();
 					final int tlightsIdx;
@@ -213,30 +240,30 @@ class LayersDrawer<T> {
 						tlightsIdx = 0;
 					else
 						tlightsIdx = 1 + global.detailRNG.nextInt(tlights.size() - 1);
-					level.layers.lightsUnderFow[x][y] = tlights.get(tlightsIdx);
+					return tlights.get(tlightsIdx);
 				}
 			}
 			/* else do not change it, otherwise it'd flicker */
+			return null;
 		} else {
 			if (icp instanceof IAnimate) {
 				final IColor luf = Animates.getLightUnderFow((IAnimate) icp);
-				level.layers.lightsUnderFow[x][y] = luf == null ? transparent : level.colorCenter.get(luf);
+				return luf == null ? transparent : level.colorCenter.get(luf);
 			} else
-				level.layers.lightsUnderFow[x][y] = transparent;
+				return transparent;
 		}
 	}
 
 	private void setForeground(CellDrawingConfiguration cdc, IMapCell mc, IFGColorProvider icp, int x, int y,
 			boolean visible, boolean telepathyVisible, boolean awareVisible, double perlinCounter) {
 		/*
-		 * That's the element to draw if the player is seeing it. If he doesn't,
-		 * we display if it is something that doesn't move, like a wall, a door
-		 * , a tomb; etc. Hence the rogue does not remember the position of
-		 * monsters under the fow, but he does for items, doors, tombs, etc.
+		 * That's the element to draw if the player is seeing it. If he doesn't, we
+		 * display if it is something that doesn't move, like a wall, a door , a tomb;
+		 * etc. Hence the rogue does not remember the position of monsters under the
+		 * fow, but he does for items, doors, tombs, etc.
 		 * 
-		 * We don't need to change the color accordingly, because if the element
-		 * isn't visible, we use ' ' as the character hence the color won't show
-		 * up.
+		 * We don't need to change the color accordingly, because if the element isn't
+		 * visible, we use ' ' as the character hence the color won't show up.
 		 */
 		final char fgSym;
 		if (visible || telepathyVisible || (mc.getMapCellKind() == MapCellKind.WALL && !awareVisible)) {

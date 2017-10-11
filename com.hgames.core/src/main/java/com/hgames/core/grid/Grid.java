@@ -2,8 +2,10 @@ package com.hgames.core.grid;
 
 import java.util.Collection;
 import java.util.LinkedList;
+import java.util.List;
 
 import com.hgames.core.Global;
+import com.hgames.core.Positioned;
 import com.hgames.core.Utils;
 import com.hgames.core.color.HColorCenter;
 import com.hgames.core.game.Game;
@@ -12,15 +14,17 @@ import com.hgames.core.gridelement.CellDrawingConfiguration;
 import com.hgames.core.gridelement.IAnimate;
 import com.hgames.core.gridelement.IMapCell;
 import com.hgames.core.gridelement.IMapCell.Floor;
-import com.hgames.core.gridelement.IMapCell.MapCellKind;
 import com.hgames.core.gridelement.IMapCell.Floor.FloorAttribute;
+import com.hgames.core.gridelement.IMapCell.MapCellKind;
 import com.hgames.core.gridelement.floor.FloorTerrain;
 import com.hgames.core.gridelement.wall.VanillaWall;
 import com.hgames.core.level.Level;
 import com.hgames.core.level.Level.DestroyKind;
-import com.hgames.lib.color.IColor;
+import com.hgames.lib.collection.array.ArrayBuilder;
 import com.hgames.rhogue.Tags;
+import com.hgames.rhogue.grid.DoerInACenteredRectangle;
 import com.hgames.rhogue.grid.SkeletalGrid;
+import com.hgames.rhogue.lighting.ILightSource;
 
 import squidpony.squidgrid.Direction;
 import squidpony.squidgrid.FOV;
@@ -34,20 +38,17 @@ import squidpony.squidmath.RNG;
  * Holders of the various arrays needed to draw a map.
  * 
  * @author smelC
+ * 
+ * @param T
+ *            The type of colors
  */
-public final class Grid extends SkeletalGrid {
+public final class Grid<T> extends SkeletalGrid {
 
 	/** The main data structure */
 	public final IMapCell[][] map;
 
 	/** For every cell, by how many static torches (i.e. in walls), it is lit. */
 	protected transient int[][] staticLighting;
-
-	/**
-	 * For every cell, the lighting at this cell. Contains a lot of nulls. It is
-	 * allocated lazily and shallow, i.e. inner arrays can be null.
-	 */
-	protected transient IColor[][] colorLighting;
 
 	/**
 	 * The map to give to {@link AStarSearch}. It only keeps track of walls,
@@ -80,6 +81,15 @@ public final class Grid extends SkeletalGrid {
 	 * The distance to which torches light in the corresponding level.
 	 */
 	protected final double torchesRadius;
+
+	protected transient T[][] colorLighting;
+
+	/** Lazily allocated */
+	private transient /* @Nullable */ DoerInACenteredRectangle lightClearer;
+	/** Lazily allocated */
+	private transient /* @Nullable */ LightingSetter lightSetter;
+
+	private static final int LIGHT_DISTANCE = 5;
 
 	private static final long serialVersionUID = -843833004208714234L;
 
@@ -489,24 +499,107 @@ public final class Grid extends SkeletalGrid {
 		}
 	}
 
+	/** Discard any color-lighting data. */
+	public void clearColorLighting() {
+		if (colorLighting == null)
+			return;
+		final int width = getWidth();
+		final int height = getHeight();
+		for (int x = 0; x < width; x++) {
+			final T[] inner = colorLighting[x];
+			if (inner == null)
+				continue;
+			assert inner.length == height;
+			for (int y = 0; y < height; y++) {
+				inner[y] = null;
+			}
+		}
+	}
+
+	/**
+	 * Resets the lighting around {@code source}. Typically, do that for moving
+	 * sources before updating the entire lighting with
+	 * {@link #updateColorLighting(List)}.
+	 * 
+	 * @param source
+	 */
+	public <U extends ILightSource & Positioned> void clearColorLightingFrom(U source) {
+		if (source == null || colorLighting == null)
+			return;
+		if (lightClearer == null) {
+			lightClearer = new DoerInACenteredRectangle() {
+				@Override
+				protected boolean doOnACell(int x, int y) {
+					if (isInGrid(x, y)) {
+						final /* @Nullable */ T[] ys = colorLighting[x];
+						if (ys != null)
+							ys[y] = null;
+					}
+					return false;
+				}
+			};
+		}
+		lightClearer.init(source.toCoord(), LIGHT_DISTANCE, LIGHT_DISTANCE);
+		lightClearer.doOnCells();
+	}
+
+	/**
+	 * @param sources
+	 *            The light sources.
+	 */
+	public <U extends ILightSource & Positioned> void updateColorLighting(final HColorCenter<T> hcc,
+			final ArrayBuilder<T> ab, List<U> sources) {
+		if (sources == null)
+			/* Cannot do */
+			return;
+		if (colorLighting == null)
+			colorLighting = ab.build(getWidth(), getHeight(), true);
+		if (lightSetter == null) {
+			/*
+			 * Note that this allocation retains the references to 'hcc' and 'ab'. It's
+			 * okay.
+			 */
+			lightSetter = new LightingSetter() {
+				@Override
+				protected boolean doOnACell(int x, int y) {
+					if (isInGrid(x, y)) {
+						/* @Nullable */ T[] ys = colorLighting[x];
+						if (ys == null) {
+							ys = ab.build(getHeight());
+							colorLighting[x] = ys;
+						}
+						assert ys != null;
+						ys[y] = hcc.get(source.getLightColor());
+					}
+					return false;
+				}
+			};
+		}
+		final int sz = sources.size();
+		for (int i = 0; i < sz; i++) {
+			final U source = sources.get(i);
+			assert source != null;
+			if (source == null)
+				continue;
+			lightSetter.init(source, LIGHT_DISTANCE, LIGHT_DISTANCE);
+			lightSetter.doOnCells();
+		}
+	}
+
+	/**
+	 * @return For every cell, the current coloring at this cell. Can be null and is
+	 *         shallow (i.e. inner arrays can be null).
+	 */
+	public /* @Nullable */ T[][] getColorLighting() {
+		return colorLighting;
+	}
+
 	/**
 	 * @return For every cell, by how many static torches (i.e. in walls) this cell
 	 *         is lit.
 	 */
 	public int[][] getStaticLighting() {
 		return staticLighting;
-	}
-
-	/**
-	 * @return For every cell, the current coloring at this cell. Can be null and is
-	 *         shallow.
-	 */
-	public IColor[][] getColorLighting() {
-		return colorLighting;
-	}
-
-	public boolean isInGrid(Coord c) {
-		return isInGrid(c.x, c.y);
 	}
 
 	public boolean isOnEdge(int x, int y) {

@@ -12,6 +12,7 @@ import com.hgames.core.gridelement.IAnimate;
 import com.hgames.core.gridelement.IMapCell.Floor.FloorAttribute;
 import com.hgames.core.scheduling.Scheduler;
 import com.hgames.core.team.Team;
+import com.hgames.rhogue.lighting.ILightSource;
 
 import squidpony.squidgrid.zone.Zone;
 import squidpony.squidmath.Coord;
@@ -28,6 +29,8 @@ public interface HPool {
 	public ArrayList<Zone> obtainALZ();
 
 	public ArrayList<IAnimate> obtainALA();
+
+	public ArrayList<ILightSource> obtainALLS();
 
 	public ArrayList<InRightPartElement> obtainALRPE();
 
@@ -52,6 +55,8 @@ public interface HPool {
 	public void freeALZ(ArrayList<Zone> o);
 
 	public void freeALA(ArrayList<IAnimate> o);
+
+	public void freeALLS(ArrayList<ILightSource> o);
 
 	public void freeALRPE(ArrayList<InRightPartElement> o);
 
