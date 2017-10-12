@@ -46,6 +46,8 @@ import com.hgames.core.item.weapon.IWeaponDamage;
 import com.hgames.core.item.weapon.Weapon;
 import com.hgames.core.item.weapon.Weapon.WeaponKind;
 import com.hgames.core.messages.IDescriptions;
+import com.hgames.core.messages.IMonstersPitch;
+import com.hgames.core.monster.AI.AIState;
 import com.hgames.core.monster.MKind;
 import com.hgames.core.move.MoveOption;
 import com.hgames.lib.color.IColor;
@@ -100,7 +102,7 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 		}
 
 		result.add(buf);
-		result.add(IColoredString.Impl.<IColor> create());
+		result.add(IColoredString.Impl.<IColor>create());
 		buf = IColoredString.Impl.create();
 
 		buf.append("Activating this altar would ", null);
@@ -112,9 +114,7 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 			buf.append("on an item of your choice", null);
 			buf.append(", but it would also ", null);
 			buf.append("permanently", NEGATIVE);
-			buf.append(
-					" bind this item to your hand or body. You would never be able to unequip it afterwards.",
-					null);
+			buf.append(" bind this item to your hand or body. You would never be able to unequip it afterwards.", null);
 			break;
 		// case PEACE:
 		// buf.append("allow you to ", null);
@@ -229,10 +229,18 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 	@Override
 	public List<IColoredString<IColor>> describe(IAnimate animate, IAnimate observer) {
 		final ColoredStringList<IColor> result = ColoredStringList.create();
+		final MKind mk = animate.getMonsterKind();
+		{
+			final String pitch = messages.getMonstersPitch().getPitch(mk);
+			if (pitch != null) {
+				result.addText(pitch);
+				result.addEmptyLine();
+			}
+		}
+
 		final Inventory inventory = animate.getInventory();
 		final /* @Nullable */ Weapon fweapon = inventory.getFirstHand();
 		final /* @Nullable */ Weapon sweapon = inventory.getSecondWieldedWeapon();
-		final MKind mk = animate.getMonsterKind();
 		if (fweapon != null || sweapon != null) {
 			final int hp1 = fweapon == null ? -1
 					: Math.round(ContactAttackSolver.getHitProbability(animate, fweapon, true, observer));
@@ -307,13 +315,45 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 					if (spellKind == null)
 						/* A blank spell */
 						continue;
-					if (0 < i)
-						result.addText(it.hasNext() ? ", " : ", and");
+					if (0 < i) {
+						if (it.hasNext())
+							result.addText(", ");
+						else if (i == 1)
+							// 2 spells
+							result.addText(" and ");
+						else
+							result.addText(", and ");
+					}
 					result.addColoredText(messages.en_presentSpellKind(spellKind), spellKind.getIColor());
+					i++;
 				}
 				result.addText(".");
 			}
 		}
+
+		final AIState state = animate.getAI().getState();
+		switch (state) {
+		case GUARDING:
+		case WANDERING:
+			break;
+		case HUNTING:
+			result.addEmptyLine();
+			result.addText("This ");
+			result.addText(messages.presentMonsterKind(mk));
+			result.addText(" is ");
+			result.addColoredText(" hunting", NEGATIVE);
+			result.addText(" you.");
+			break;
+		case SLEEPING:
+			result.addEmptyLine();
+			result.addText("This ");
+			result.addText(messages.presentMonsterKind(mk));
+			result.addText(" is ");
+			result.addColoredText(" sleeping", POSITIVE);
+			result.addText(".");
+			break;
+		}
+
 		return result;
 	}
 
@@ -375,10 +415,9 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 			if (vanillaLevel == 0) {
 				/* Tell runics probability */
 				/* Jump line */
-				result.add(IColoredString.Impl.<IColor> create());
-				buf = IColoredString.Impl.<IColor> create();
-				describeRunicsLikeliness(buf, ItemWithRunicKind.ARMOR,
-						a.getArmorKind().getRunicsLikeliness());
+				result.add(IColoredString.Impl.<IColor>create());
+				buf = IColoredString.Impl.<IColor>create();
+				describeRunicsLikeliness(buf, ItemWithRunicKind.ARMOR, a.getArmorKind().getRunicsLikeliness());
 				result.add(buf);
 
 			}
@@ -546,8 +585,7 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 			if (ae.getAttributes().hasEffect(EffectKind.STONE_HEART)) {
 				buf.addColoredText("do nothing", NEGATIVE);
 				buf.addText(", because you've drunk a ");
-				buf.addColoredText(messages.en_presentPotion(Potion.STONE_HEART),
-						Potion.STONE_HEART.getIColor());
+				buf.addColoredText(messages.en_presentPotion(Potion.STONE_HEART), Potion.STONE_HEART.getIColor());
 				buf.addText(" potion before. If you hadn't drank such a potion before, drinking this ");
 				buf.addColoredText(potionText, potionColor);
 				buf.addText(" potion would ");
@@ -599,15 +637,14 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 			buf.addText("Throwing it would ");
 			buf.addColoredText("remove all effects", POSITIVE);
 			buf.addText(" of creatures spilt on (all possible effects are: ");
-			addTemporaryEffectList(buf, EffectKind.getRemovedByNegationPotion(),
-					RunicKind.DRAGON_SLAYING.getColor(), false, false);
+			addTemporaryEffectList(buf, EffectKind.getRemovedByNegationPotion(), RunicKind.DRAGON_SLAYING.getColor(),
+					false, false);
 			buf.addText(") as well as ");
 			buf.addColoredText("stripping them of all their spells", POSITIVE);
 			buf.addText(" (if any). Finally, all affected monsters animated purely by magic would ");
 			buf.addColoredText("immediately die", POSITIVE);
 			buf.addText(" (such monsters are: ");
-			addMKindList(buf, MKind.getAnimatedPurelyByMagic(), MKind.ANIMATED_PURELY_BY_MAGIC_COLOR, false,
-					true);
+			addMKindList(buf, MKind.getAnimatedPurelyByMagic(), MKind.ANIMATED_PURELY_BY_MAGIC_COLOR, false, true);
 			buf.addText(").");
 			break;
 		}
@@ -644,10 +681,8 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 				buf.addText(" from ");
 				buf.addColoredText(String.valueOf(ae.getFullHealth()), PROTECTION);
 				buf.addText(" to ");
-				buf.addColoredText(String.valueOf(PotionSolver.getStoneHeartPotionFullHealth(ae)),
-						PROTECTION);
-				buf.addText(" (" + PotionSolver.getStoneHeartPotionPercentIncrease(ae)
-						+ "% increase) and would ");
+				buf.addColoredText(String.valueOf(PotionSolver.getStoneHeartPotionFullHealth(ae)), PROTECTION);
+				buf.addText(" (" + PotionSolver.getStoneHeartPotionPercentIncrease(ae) + "% increase) and would ");
 				buf.addColoredText("immediately restore your full health", POSITIVE);
 				buf.addText(".");
 				buf.addText("On the other hand, it would make you ");
@@ -682,7 +717,7 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 	protected List<IColoredString<IColor>> describeShield(IAnimate ae, Shield shield) {
 		final List<IColoredString<IColor>> result = new ArrayList<IColoredString<IColor>>(4);
 		final ShieldKind kind = shield.getShieldKind();
-		IColoredString<IColor> buf = IColoredString.Impl.<IColor> create();
+		IColoredString<IColor> buf = IColoredString.Impl.<IColor>create();
 		String desc = null;
 		switch (kind) {
 		case HEAVY_METAL_SHIELD:
@@ -729,8 +764,8 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 			final int likeliness = kind.getRunicsLikeliness();
 			if (0 < likeliness) {
 				/* Jump a line */
-				result.add(IColoredString.Impl.<IColor> create());
-				buf = IColoredString.Impl.<IColor> create();
+				result.add(IColoredString.Impl.<IColor>create());
+				buf = IColoredString.Impl.<IColor>create();
 				describeRunicsLikeliness(buf, ItemWithRunicKind.SHIELD, likeliness);
 				result.add(buf);
 			}
@@ -740,13 +775,11 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 		return result;
 	}
 
-	private void describeDashAndEvasionMalus(IColoredString<IColor> buf, ArmorOrShield aos,
-			boolean addLeadingSpace) {
+	private void describeDashAndEvasionMalus(IColoredString<IColor> buf, ArmorOrShield aos, boolean addLeadingSpace) {
 		final int dashMalusValue = MoveOption.dashMalus(aos);
 		final boolean dashMalus = 0 < dashMalusValue;
 		boolean some = false;
-		if (aos.getIWRKind() == ItemWithRunicKind.ARMOR
-				&& !ContactAttackSolver.ARMOR_DECREASES_HIT_PROBABILITY) {
+		if (aos.getIWRKind() == ItemWithRunicKind.ARMOR && !ContactAttackSolver.ARMOR_DECREASES_HIT_PROBABILITY) {
 			final Armor a = (Armor) aos;
 			final int evasionMalus = a.getArmorKind().getEvasionMalus();
 			if (0 < evasionMalus) {
@@ -802,8 +835,7 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 			buf.append(" is a curved sword, that is usually wielded by warriors of southern tribes.", null);
 			break;
 		case MONSTER_ONLY:
-			Global.errLog(Tags.DESCS,
-					"Unexpectedly seeing a monster weapon in describe(IAnimateElement,Item)");
+			Global.errLog(Tags.DESCS, "Unexpectedly seeing a monster weapon in describe(IAnimateElement,Item)");
 			break;
 		case SWORD:
 			buf.append(
@@ -845,8 +877,7 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 					if (0 != vanillaLevel)
 						buf.append(" and ");
 					final int nb = inventory.countWorn(RingKind.STRENGTH);
-					buf.append("ring" + (nb == 1 ? "" : "s") + " of strength contribute"
-							+ (nb == 1 ? "s" : "") + " ");
+					buf.append("ring" + (nb == 1 ? "" : "s") + " of strength contribute" + (nb == 1 ? "s" : "") + " ");
 					buf.append('+', DAMAGE);
 					buf.appendInt(strength, DAMAGE);
 				}
@@ -877,8 +908,7 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 					final int total = ContactAttackSolver.getSpecialLikeliness(inventory, w);
 					buf.append(total + "%", POSITIVE);
 					buf.append(" chance to succeed", null);
-					final int boostContribution = ContactAttackSolver
-							.getSpecialLikelinessBoostContribution(w);
+					final int boostContribution = ContactAttackSolver.getSpecialLikelinessBoostContribution(w);
 					if (0 < boostContribution) {
 						buf.append(" (boost contributes ", null);
 						buf.append(boostContribution + "%", POSITIVE);
@@ -953,8 +983,8 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 			final int likeliness = wk.getRunicsLikeliness();
 			if (0 < likeliness) {
 				/* Jump a line */
-				result.add(IColoredString.Impl.<IColor> create());
-				buf = IColoredString.Impl.<IColor> create();
+				result.add(IColoredString.Impl.<IColor>create());
+				buf = IColoredString.Impl.<IColor>create();
 				describeRunicsLikeliness(buf, ItemWithRunicKind.WEAPON, likeliness);
 				result.add(buf);
 			}
@@ -963,8 +993,8 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 			final String prefix;
 			if (1 < nbnv) {
 				/* Jump a line */
-				result.add(IColoredString.Impl.<IColor> create());
-				buf = IColoredString.Impl.<IColor> create();
+				result.add(IColoredString.Impl.<IColor>create());
+				buf = IColoredString.Impl.<IColor>create();
 				buf.append("This " + messages.en_presentWeaponKind(wk) + " has ", null);
 				buf.appendInt(orderedRunics.size(), POSITIVE);
 				buf.append(" different runics.", null);
@@ -977,8 +1007,8 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 				final RunicKind rk = runic.getRunicKind();
 				final int level = runic.getLevel();
 				/* Jump line */
-				result.add(IColoredString.Impl.<IColor> create());
-				buf = IColoredString.Impl.<IColor> create();
+				result.add(IColoredString.Impl.<IColor>create());
+				buf = IColoredString.Impl.<IColor>create();
 				buf.append(prefix, null);
 				describeRunicsProbability(buf, level, rk);
 
@@ -1053,12 +1083,10 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 		buf.append('%', PROTECTION);
 	}
 
-	void describeWeaponVanillaBoost(Inventory inventory, Weapon w, IColoredString<IColor> buf,
-			boolean thisOrIt) {
+	void describeWeaponVanillaBoost(Inventory inventory, Weapon w, IColoredString<IColor> buf, boolean thisOrIt) {
 		describeWeaponVanillaBoost(inventory,
-				"Boosting "
-						+ (thisOrIt ? ("this " + messages.en_presentWeaponKind(w.getWeaponKind())) : "it"),
-				w, "would", buf);
+				"Boosting " + (thisOrIt ? ("this " + messages.en_presentWeaponKind(w.getWeaponKind())) : "it"), w,
+				"would", buf);
 	}
 
 	void describeWeaponVanillaBoost(Inventory inventory, String prefix, Weapon w, String verb,
@@ -1126,8 +1154,8 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 		buf.append("!", null);
 	}
 
-	private void describeFancyRunicsOnArmorOrShield(final List<IColoredString<IColor>> result,
-			boolean armorOrShield, ItemWithRunics item) {
+	private void describeFancyRunicsOnArmorOrShield(final List<IColoredString<IColor>> result, boolean armorOrShield,
+			ItemWithRunics item) {
 		final List<IRunic> nonVanillas = item.getOrderedRunics(false);
 		IColoredString<IColor> buf;
 		/* Some runics, describe them */
@@ -1135,9 +1163,9 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 		final String prefix;
 		final String kind = armorOrShield ? "armor" : "shield";
 		if (1 < nbnv) {
-			buf = IColoredString.Impl.<IColor> create();
+			buf = IColoredString.Impl.<IColor>create();
 			/* Jump a line */
-			result.add(IColoredString.Impl.<IColor> create());
+			result.add(IColoredString.Impl.<IColor>create());
 			buf.append("This " + kind + " has ", null);
 			buf.appendInt(nbnv, POSITIVE);
 			buf.append(" different runics. Every runic can trigger when ", null);
@@ -1165,8 +1193,8 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 				/* Should not happen */
 				continue;
 			/* Jump a line */
-			result.add(IColoredString.Impl.<IColor> create());
-			buf = IColoredString.Impl.<IColor> create(prefix, null);
+			result.add(IColoredString.Impl.<IColor>create());
+			buf = IColoredString.Impl.<IColor>create(prefix, null);
 			final RunicKind rk = nonVanilla.getRunicKind();
 			describeRunicsProbability(buf, level, rk);
 			if (nbnv == 1) {
@@ -1225,8 +1253,8 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 			describeVampirism(buf, level, attack);
 			break;
 		case VANILLA:
-			Global.errLog(Tags.DESCS, "Unexpectedly seeing the vanilla runic in " + getClass().getSimpleName()
-					+ "::describeRunic");
+			Global.errLog(Tags.DESCS,
+					"Unexpectedly seeing the vanilla runic in " + getClass().getSimpleName() + "::describeRunic");
 			break;
 		}
 	}
@@ -1240,8 +1268,7 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 		buf.append(")", null);
 	}
 
-	private void describeRunicsLikeliness(IColoredString<IColor> buf, ItemWithRunicKind item,
-			int likeliness) {
+	private void describeRunicsLikeliness(IColoredString<IColor> buf, ItemWithRunicKind item, int likeliness) {
 		switch (item) {
 		case ARMOR:
 			buf.append("Armors", null);
@@ -1273,8 +1300,8 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 	 * @param item
 	 *            The item considered.
 	 */
-	private void describeSlaying(IColoredString<IColor> buf, RunicKind nonVanilla, ItemWithRunics item,
-			int level, String boostIntro) {
+	private void describeSlaying(IColoredString<IColor> buf, RunicKind nonVanilla, ItemWithRunics item, int level,
+			String boostIntro) {
 		buf.append("if the ", null);
 		final boolean attackOrDefense = item.getIWRKind().isAttack(nonVanilla);
 		buf.append(attackOrDefense ? "adversary" : "attacker", null);
@@ -1295,8 +1322,7 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 				break;
 			}
 		} else
-			Global.errLog(Tags.DESCS,
-					"Unexpected runic in EnglishDescriptions::describeSlaying: " + nonVanilla);
+			Global.errLog(Tags.DESCS, "Unexpected runic in EnglishDescriptions::describeSlaying: " + nonVanilla);
 		if (attackOrDefense) {
 			final Weapon w = (Weapon) item;
 			buf.append(", this weapon gets a ", null);
@@ -1320,8 +1346,7 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 				buf.append(" (", null);
 				buf.append(boostIntro, null);
 				buf.append(" would increase it to ", null);
-				buf.appendInt(Math.round((level + 1) * ContactAttackSolver.SLAYING_DEFENSE_MULTIPLIER * 100),
-						DAMAGE);
+				buf.appendInt(Math.round((level + 1) * ContactAttackSolver.SLAYING_DEFENSE_MULTIPLIER * 100), DAMAGE);
 				buf.append("%", DAMAGE);
 				buf.append(")", null);
 			}
@@ -1332,9 +1357,9 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 		buf.append("at most ", null);
 		final int sucked = ContactAttackSolver.getSuckedDamages(level, -1);
 		/*
-		 * Give -1, always considering this is a defensive move, because for an
-		 * attack; the sucked damages is capped by the level anyway (like for
-		 * defense), and it'll be the bound.
+		 * Give -1, always considering this is a defensive move, because for an attack;
+		 * the sucked damages is capped by the level anyway (like for defense), and
+		 * it'll be the bound.
 		 */
 		buf.appendInt(sucked, DAMAGE);
 		buf.append(" hit point" + (sucked == 1 ? " is" : "s are") + " ", null);
@@ -1344,8 +1369,7 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 		buf.append(")", null);
 	}
 
-	private void describeLightning(IColoredString<IColor> buf, final int level, boolean attack,
-			String boostIntro) {
+	private void describeLightning(IColoredString<IColor> buf, final int level, boolean attack, String boostIntro) {
 		buf.append("the " + (attack ? "adversary" : "attacker") + " is ", null);
 		buf.append("hit by a lightning", POSITIVE);
 		buf.append(" that deals ", null);
@@ -1367,8 +1391,7 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 		}
 	}
 
-	private void describePoison(IColoredString<IColor> buf, final int level, boolean attack,
-			String boostIntro) {
+	private void describePoison(IColoredString<IColor> buf, final int level, boolean attack, String boostIntro) {
 		buf.append("the " + (attack ? "adversary" : "attacker") + " gets ", null);
 		final IColor c = RunicKind.POISON.getColor();
 		buf.append("poisoned", c);
@@ -1400,8 +1423,7 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 		}
 	}
 
-	private void describeForce(IColoredString<IColor> buf, final int level, boolean attack,
-			String boostIntro) {
+	private void describeForce(IColoredString<IColor> buf, final int level, boolean attack, String boostIntro) {
 		buf.append("the " + (attack ? "adversary" : "attacker") + " is ", null);
 		buf.append("pushed back ", POSITIVE);
 		buf.append(" to at most ", null);
@@ -1424,8 +1446,7 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 		buf.append("instantly killed", RunicKind.QUIETUS.getColor());
 	}
 
-	private void describeParalysis(IColoredString<IColor> buf, final int level, boolean attack,
-			String boostIntro) {
+	private void describeParalysis(IColoredString<IColor> buf, final int level, boolean attack, String boostIntro) {
 		buf.append("the " + (attack ? "adversary" : "attacker") + " gets ", null);
 		buf.append("paralyzed", POSITIVE);
 		buf.append(" during ", null);
@@ -1465,14 +1486,11 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 		}
 	}
 
-	void describeArmorOrShieldVanillaBoost(String prefix, IColoredString<IColor> buf, ArmorOrShield aos,
-			String verb) {
+	void describeArmorOrShieldVanillaBoost(String prefix, IColoredString<IColor> buf, ArmorOrShield aos, String verb) {
 		if (ContactAttackSolver.ARMOR_DECREASES_HIT_PROBABILITY || aos.getItemKind() == ItemKind.SHIELD)
-			describeArmorOrShieldHitProbaFromDefenseBoost(prefix, buf, aos.getTotalDefense(),
-					nextDefense(aos), verb);
+			describeArmorOrShieldHitProbaFromDefenseBoost(prefix, buf, aos.getTotalDefense(), nextDefense(aos), verb);
 		else {
-			assert aos.getItemKind() == ItemKind.ARMOR
-					&& !ContactAttackSolver.ARMOR_DECREASES_HIT_PROBABILITY;
+			assert aos.getItemKind() == ItemKind.ARMOR && !ContactAttackSolver.ARMOR_DECREASES_HIT_PROBABILITY;
 			buf.append(prefix + " " + verb + " reduce ", null);
 			buf.append("the damage you suffer when hit ", null);
 			final Armor next = (Armor) ((Armor) aos).addToRunicKindLevel(RunicKind.VANILLA, 1);
@@ -1539,8 +1557,7 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 		final int min = iwd.getMin();
 		final int max = iwd.getMax();
 		if (max < min)
-			Global.errLog(Tags.COMBAT,
-					"Unexpected state: max damage is below min damage on " + iwd.toString());
+			Global.errLog(Tags.COMBAT, "Unexpected state: max damage is below min damage on " + iwd.toString());
 		addRange(buf, min, max);
 	}
 
@@ -1568,8 +1585,8 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 	 * @param color
 	 *            Overrides {@code useRandomColors} if non-null
 	 */
-	void addTemporaryEffectList(ColoredStringList<IColor> buf, List<EffectKind> mkinds,
-			/* @Nullable */ IColor color, boolean useRandomColors, boolean pastPerfect) {
+	void addTemporaryEffectList(ColoredStringList<IColor> buf, List<EffectKind> mkinds, /* @Nullable */ IColor color,
+			boolean useRandomColors, boolean pastPerfect) {
 		final int sz = mkinds.size();
 		switch (sz) {
 		case 0:
@@ -1642,8 +1659,8 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 	 * @param color
 	 *            Overrides {@code useRandomColors} if non-null
 	 */
-	void addMKind(ColoredStringList<IColor> buf, MKind mkind, /* @Nullable */ IColor color,
-			boolean useRandomColor, boolean plural) {
+	void addMKind(ColoredStringList<IColor> buf, MKind mkind, /* @Nullable */ IColor color, boolean useRandomColor,
+			boolean plural) {
 		buf.addColoredText(plural ? messages.plural(mkind) : messages.presentMonsterKind(mkind),
 				color != null ? color : (useRandomColor ? getNextDifferentColor() : null));
 	}

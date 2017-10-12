@@ -1,0 +1,104 @@
+package com.hgames.core.messages;
+
+import com.hgames.core.monster.MKind;
+import com.hgames.lib.Exceptions;
+
+/**
+ * Descriptions in this file are courtesy of Brendan Hayworth.
+ * 
+ * @author smelC
+ */
+public class EnglishMonstersPitch implements IMonstersPitch {
+
+	public EnglishMonstersPitch() {
+		/* Nothing to do */
+	}
+
+	@Override
+	public String getPitch(MKind mkind) {
+		switch (mkind) {
+		case BLACK_DRAGON:
+			return "This black dragon demands your fear. Its mighty obsidian scales shimmer, and its throat glows with eternal fire.";
+		case BLACK_SPIDER:
+			return "This black spider has eyes that shimmer like a rainbow. It yearns for your eyes.";
+		case BLUE_BABY_DRAGON:
+			return "This blue baby dragon has just finished a meal, playing with a goblin's bone like a toothpick. You consider that it could try your bones next.";
+		case BLUE_DRAGON:
+			return "The blue dragon causes all to tremble who see it. It spreads it's wings and roars; it sounds like an orchestra as it echoes through the caves.";
+		case CHAOS_DANCER:
+			return null;
+		case CHAOS_DOG:
+			return "You can feel this dog's anger. It's very fast, with sharp teeth. Watch out!";
+		case CHAOS_FAIRY:
+			return "This fairy likes to heal and teleport around. Its beautiful blue eyes betray its evil nature.";
+		case GOBLIN:
+			return "This goblin gnashes its teeth together, looking for victims like yourself. Its nose can smell you.";
+		case GOBLIN_ASSASSIN:
+			return "This goblin assassin has two deadly blades dripping with poison. Its eyes are smarter than average.";
+		case GOBLIN_KING:
+			return "The goblin King demands his minions attack you. He wants your head for dinner tonight, and maybe tomorrow.";
+		case GOBLIN_LEADER:
+			return "The goblin leader is covered in pieces of broken armor which he stole from fallen knights. Not scary, but not funny either.";
+		case GOBLIN_NECROMANCER:
+			return "This goblin necromancer wears the bodies of rats on himself. They are long dead, but their eyes glow.";
+		case GOBLIN_NINJA:
+			return null;
+		case GOBLIN_QUEEN:
+			return "The goblin queen proves that beauty is in the eye of the beholder. You better go find a beholder.";
+		case GOLD_DRAGON:
+			return "This dragon's gold scales are covered in gemstones. It dazzles, fabulously. You feel as if serving him for the rest of your life could be a wise decision.";
+		case GREEN_BABY_DRAGON:
+			return "The green baby dragon has lime-green scales with purple eyes. It coos, threateningly and its muscular body does nothing else than making you watch out.";
+		case GREEN_DRAGON:
+			return " This green dragon opens and closes its mouth, poison dripping from its jaws. It has an ancient will and scales shimmer with brilliance.";
+		case KNIGHT:
+			return null;
+		case KOBOLD:
+			return "This kobold is chewing on its tails. Its staring at you like you're the one with the problem.";
+		case KOBOLD_WIZARD:
+			return "The kobold wizard has spells written on bandages at its disposal. You see a mummified finger on one of them. Gross.";
+		case MOUNTAIN_TROLL:
+			return "This troll is darker than usual trolls, and also slightly taller and stronger. He seems a formidable opponent.";
+		case MUD_GOLEM:
+			return "The mud golem is formed from the earth around it. Its body is strong but contorted in a disturbing manner.";
+		case OGRE:
+			return "The ogre is still. Suddenly, it breaths. Almost forgot that time. On seeing you, it roars in anger.";
+		case OGRE_SHAMAN:
+			return "This ogre shaman has a book held together by human skin in one hand, and a staff made from a human leg bone in the other.";
+		case ORC:
+			return "This orc rips the meat off the bone he is is eating. Then he eats the bone with one crack of his jaw. You're next.";
+		case ORC_SHAMAN:
+			return "This orc shaman has painted its tusks to be the colors of the rainbow. It roars as it casts spells.";
+		case ORC_WITCH:
+			return "The orc witch is looking for new reagents for potions, and needs your eyes and ears. Also, your brain.";
+		case PINK_SPIDER:
+			return "This spider is covered in sticky eggs. Its pink carapace is covered in sores.";
+		case PLAYER:
+			return null;
+		case RAT:
+			return "This rat has a long tail and a cute nose. It wants to attack you with its teeth.";
+		case RAT_LEADER:
+			return "This huge rat has a tough time moving through the tunnels. Its fat covers its feet as it makes its way towards you.";
+		case RED_DRAGON:
+			return "This red dragon has claws that pierce the ground like it was soft sand. Its eyes shimmer with rage.";
+		case SKELETON:
+			return "This skeleton has a ring around its finger with a name on it. It was married, long ago.";
+		case TOTEM_FURY:
+		case TOTEM_SPEED:
+		case TOTEM_TOUGHNESS:
+			return null;
+		case TROLL:
+			return "This troll is lanky and lime-green, with big feet. It's covered in tattoos, and smiling at you.";
+		case URUK_HAI:
+			return "This orc glows from the various runes painted on its body. Its war-cry has many different pitches.";
+		case WHITE_GHOST:
+			return "This ghost is just floating in anguish. You can feel its sad aura as it drifts around.";
+		case WHITE_SPIDER:
+			return "This spider is as white as bone, and it hisses when it sees you.";
+		case YOUNG_VAMPIRE:
+			return "This young vampire has an attractive face, but its eyes are hollow.";
+		}
+		throw Exceptions.newUnmatchedISE(mkind);
+	}
+
+}

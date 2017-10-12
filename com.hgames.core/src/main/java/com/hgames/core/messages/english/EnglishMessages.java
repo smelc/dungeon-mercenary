@@ -19,19 +19,19 @@ import com.hgames.core.gridelement.IAnimate;
 import com.hgames.core.gridelement.IMapCell.Wall.WallKind;
 import com.hgames.core.gridelement.floor.BombOrBarrel;
 import com.hgames.core.gridelement.wall.Altar;
+import com.hgames.core.gridelement.wall.Altar.AltarKind;
 import com.hgames.core.gridelement.wall.Forge;
 import com.hgames.core.gridelement.wall.ForgeKind;
-import com.hgames.core.gridelement.wall.Altar.AltarKind;
 import com.hgames.core.item.IRunic;
-import com.hgames.core.item.Item;
-import com.hgames.core.item.ItemNCoord;
-import com.hgames.core.item.ItemWithRunics;
-import com.hgames.core.item.ThrowableOrSpellItem;
 import com.hgames.core.item.IRunic.RunicActionKind;
 import com.hgames.core.item.IRunic.RunicKind;
+import com.hgames.core.item.Item;
 import com.hgames.core.item.Item.ItemKind;
 import com.hgames.core.item.Item.WeaponOrShieldActionKind;
+import com.hgames.core.item.ItemNCoord;
+import com.hgames.core.item.ItemWithRunics;
 import com.hgames.core.item.ItemWithRunics.ItemWithRunicKind;
+import com.hgames.core.item.ThrowableOrSpellItem;
 import com.hgames.core.item.armor.Armor;
 import com.hgames.core.item.armor.Armor.ArmorActionKind;
 import com.hgames.core.item.bomb.Bomb;
@@ -52,14 +52,16 @@ import com.hgames.core.item.weapon.Weapon;
 import com.hgames.core.item.weapon.Weapon.WeaponKind;
 import com.hgames.core.level.BarrelKind;
 import com.hgames.core.level.BarrelNCoord;
-import com.hgames.core.level.Level;
-import com.hgames.core.level.Movable;
 import com.hgames.core.level.ILevelBuildingInstructions.LevelKind;
+import com.hgames.core.level.Level;
 import com.hgames.core.level.Level.DestroyKind;
+import com.hgames.core.level.Movable;
+import com.hgames.core.messages.EnglishMonstersPitch;
 import com.hgames.core.messages.IClassesDescriptions;
 import com.hgames.core.messages.IDescriptions;
 import com.hgames.core.messages.IHelp;
 import com.hgames.core.messages.IMessages;
+import com.hgames.core.messages.IMonstersPitch;
 import com.hgames.core.messages.ISuggestions;
 import com.hgames.core.messages.Language;
 import com.hgames.core.messages.MessagesSkeleton;
@@ -85,12 +87,14 @@ public class EnglishMessages extends MessagesSkeleton {
 	private final ISuggestions suggestions;
 	private final IHelp help;
 	private final IClassesDescriptions classesDescs;
+	private final IMonstersPitch mPitchs;
 
 	public EnglishMessages() {
 		this.descs = new EnglishDescriptions(this);
 		this.suggestions = new EnglishSuggestions(this);
 		this.help = new EnglishHelp(this);
 		this.classesDescs = new EnglishClassesDescriptions();
+		this.mPitchs = new EnglishMonstersPitch();
 	}
 
 	@Override
@@ -111,6 +115,11 @@ public class EnglishMessages extends MessagesSkeleton {
 	@Override
 	public IClassesDescriptions getClassesDescriptions() {
 		return classesDescs;
+	}
+
+	@Override
+	public IMonstersPitch getMonstersPitch() {
+		return mPitchs;
 	}
 
 	@Override
@@ -381,8 +390,8 @@ public class EnglishMessages extends MessagesSkeleton {
 	}
 
 	@Override
-	public IColoredString<IColor> toSaveKeyStrokesYouMayUse(IColor shortcutColor,
-			ShortcutSuggestionKind action, String[] shortcuts) {
+	public IColoredString<IColor> toSaveKeyStrokesYouMayUse(IColor shortcutColor, ShortcutSuggestionKind action,
+			String[] shortcuts) {
 		final IColoredString<IColor> result = IColoredString.Impl.create();
 		result.append("To save keystrokes, you can use ", null);
 		for (int i = 0; i < shortcuts.length; i++) {
@@ -562,8 +571,7 @@ public class EnglishMessages extends MessagesSkeleton {
 			result.append("Monsters will remember your name…", null);
 			break;
 		case 1:
-			result.append("Monsters will fear your kind for years to come, but the dungeon still beats you…",
-					null);
+			result.append("Monsters will fear your kind for years to come, but the dungeon still beats you…", null);
 			break;
 		default:
 			Global.errLog(Tags.GAME, "Unexpected value in EnglishMessages.getLooseText: " + howItWent);
@@ -837,8 +845,7 @@ public class EnglishMessages extends MessagesSkeleton {
 				if (many && i < tellDescribeShortcut.length - 1)
 					result.append(" or ");
 			}
-			result.append(
-					" to see the items' details (and Enter to select) or hover over them with the mouse.");
+			result.append(" to see the items' details (and Enter to select) or hover over them with the mouse.");
 		}
 		return result.toString();
 	}
@@ -1289,8 +1296,7 @@ public class EnglishMessages extends MessagesSkeleton {
 		case RUNIC:
 		case SPELL:
 			/*
-			 * Should not happen, because runics, potions, and bombs cannot be
-			 * equipped
+			 * Should not happen, because runics, potions, and bombs cannot be equipped
 			 */
 			Global.errLog(Tags.INFOS,
 					"Unexpected state. Seeing a " + item.getItemKind() + " in EnglishMessages::youEquip");
@@ -1378,8 +1384,8 @@ public class EnglishMessages extends MessagesSkeleton {
 		switch (item.getItemKind()) {
 		case RUNIC:
 			/*
-			 * Should not happen, as runics should not make it to the inventory.
-			 * Not crashing though, this is for display only
+			 * Should not happen, as runics should not make it to the inventory. Not
+			 * crashing though, this is for display only
 			 */
 			break;
 		case BOMB:
@@ -1434,8 +1440,8 @@ public class EnglishMessages extends MessagesSkeleton {
 		else {
 			runics = " (" + nbRunics + " runic" + (nbRunics == 1 ? "" : "s") + ")";
 		}
-		return (you ? "You" : name) + " pick" + (you ? "" : "s") + " up the " + getSimpleNounPhrase(item)
-				+ runics + " on the " + (rackOrBookshelf ? "rack" : "bookshelf") + ".";
+		return (you ? "You" : name) + " pick" + (you ? "" : "s") + " up the " + getSimpleNounPhrase(item) + runics
+				+ " on the " + (rackOrBookshelf ? "rack" : "bookshelf") + ".";
 	}
 
 	@Override
@@ -1505,8 +1511,8 @@ public class EnglishMessages extends MessagesSkeleton {
 
 	@Override
 	public String youPullOrPushTheBarrels(boolean pullOrPush, int nbBarrels) {
-		return "You " + (pullOrPush ? "pull" : "push") + " the " + (nbBarrels == 1 ? "" : (nbBarrels + " "))
-				+ "barrel" + (nbBarrels == 1 ? "" : "s") + ".";
+		return "You " + (pullOrPush ? "pull" : "push") + " the " + (nbBarrels == 1 ? "" : (nbBarrels + " ")) + "barrel"
+				+ (nbBarrels == 1 ? "" : "s") + ".";
 	}
 
 	@Override
@@ -1524,8 +1530,7 @@ public class EnglishMessages extends MessagesSkeleton {
 			return "You step on trampled grass.";
 		else {
 			/* Should not happen */
-			Global.errLog(Tags.INFOS,
-					"Unexpected state in " + getClass().getSimpleName() + ".someoneSteppedOnGrass");
+			Global.errLog(Tags.INFOS, "Unexpected state in " + getClass().getSimpleName() + ".someoneSteppedOnGrass");
 			return null;
 		}
 	}
@@ -1534,16 +1539,14 @@ public class EnglishMessages extends MessagesSkeleton {
 	public IColoredString<IColor> putRunicOfOn(IRunic.RunicKind runic) {
 		final IColoredString<IColor> result = IColoredString.Impl.create();
 		/*
-		 * This, for example, generates: "Put force runic on:" with "force"
-		 * being colored
+		 * This, for example, generates: "Put force runic on:" with "force" being
+		 * colored
 		 */
 		result.append("Put ", null); /* Use default color */
-		result.append(presentRunicKind(runic),
-				runic.getColor()); /* Use the runic's own color */
+		result.append(presentRunicKind(runic), runic.getColor()); /* Use the runic's own color */
 		if (!result.toString().endsWith("slaying"))
 			/*
-			 * To have a shorter sentence for 'dragon slaying'/'orc 'n gobs
-			 * slaying', etc.
+			 * To have a shorter sentence for 'dragon slaying'/'orc 'n gobs slaying', etc.
 			 */
 			result.append(" runic", null);
 		result.append(" on:", null); /* Use default color */
@@ -1622,8 +1625,7 @@ public class EnglishMessages extends MessagesSkeleton {
 	}
 
 	@Override
-	public String theFooSkinBurnsAsHesHitByFireboltOrSlayingProjectile(IAnimate hit, Boolean firebolt,
-			boolean dies) {
+	public String theFooSkinBurnsAsHesHitByFireboltOrSlayingProjectile(IAnimate hit, Boolean firebolt, boolean dies) {
 		final StringBuilder result = new StringBuilder();
 		if (dies) {
 			if (hit.isPlayer())
@@ -1852,8 +1854,7 @@ public class EnglishMessages extends MessagesSkeleton {
 	}
 
 	@Override
-	public String dealtDamageWithTo(IAnimate attacker, /* @Nullable */Weapon w, IAnimate attacked,
-			boolean kill) {
+	public String dealtDamageWithTo(IAnimate attacker, /* @Nullable */Weapon w, IAnimate attacked, boolean kill) {
 		final StringBuilder result = new StringBuilder();
 		if (attacker.isPlayer()) {
 			result.append("You ");
@@ -2213,8 +2214,7 @@ public class EnglishMessages extends MessagesSkeleton {
 	}
 
 	@Override
-	public String theFooGrimacesAsHeHitsTheDefenseOfBlah(IAnimate attacker, boolean armorOrShield,
-			IAnimate attacked) {
+	public String theFooGrimacesAsHeHitsTheDefenseOfBlah(IAnimate attacker, boolean armorOrShield, IAnimate attacked) {
 		final StringBuilder result = new StringBuilder();
 		if (attacker.isPlayer()) {
 			result.append("You wince in pain as you land a blow on ");
@@ -2282,8 +2282,7 @@ public class EnglishMessages extends MessagesSkeleton {
 	}
 
 	@Override
-	public String theFooHitsTheAmorPieceOfAndGetsParalysed(IAnimate ae, IAnimate defender,
-			boolean armorOrShield) {
+	public String theFooHitsTheAmorPieceOfAndGetsParalysed(IAnimate ae, IAnimate defender, boolean armorOrShield) {
 		final StringBuilder result = new StringBuilder();
 		if (ae.isPlayer()) {
 			result.append("You hit ");
@@ -2308,8 +2307,7 @@ public class EnglishMessages extends MessagesSkeleton {
 	}
 
 	@Override
-	public String theFooTeleportsInABlueHaze(IAnimate animate, boolean disappearance,
-			boolean disappearanceWasVisible) {
+	public String theFooTeleportsInABlueHaze(IAnimate animate, boolean disappearance, boolean disappearanceWasVisible) {
 		final StringBuilder result = new StringBuilder();
 		final boolean player = animate.isPlayer();
 		if (disappearance) {
@@ -2667,8 +2665,8 @@ public class EnglishMessages extends MessagesSkeleton {
 	}
 
 	@Override
-	public String crashesAgainstTheWhat(IAnimate dealer, IAnimate blownAway, ForceBlocker blocker,
-			boolean dies, ItemWithRunics trigger) {
+	public String crashesAgainstTheWhat(IAnimate dealer, IAnimate blownAway, ForceBlocker blocker, boolean dies,
+			ItemWithRunics trigger) {
 		switch (trigger.getIWRKind()) {
 		case RING: {
 			Global.errLog(Tags.GAME, "Unexpected force trigger: " + trigger);
@@ -2703,11 +2701,9 @@ public class EnglishMessages extends MessagesSkeleton {
 				return result.toString();
 			} else {
 				if (dealer.isPlayer()) {
-					return "The " + presentMonsterKind(blownAway.getMonsterKind())
-							+ " is blown away by your hit.";
+					return "The " + presentMonsterKind(blownAway.getMonsterKind()) + " is blown away by your hit.";
 				} else
-					return "You're blown away by the " + presentMonsterKind(blownAway.getMonsterKind())
-							+ "'s blow.";
+					return "You're blown away by the " + presentMonsterKind(blownAway.getMonsterKind()) + "'s blow.";
 			}
 		}
 		case ARMOR:
@@ -2759,8 +2755,7 @@ public class EnglishMessages extends MessagesSkeleton {
 			if (blownAway.isPlayer())
 				result.append("you're suddenly pushed back");
 			else
-				result.append(
-						toSubjectPronoun(getGender(blownAway.getMonsterKind())) + " is suddenly pushed back");
+				result.append(toSubjectPronoun(getGender(blownAway.getMonsterKind())) + " is suddenly pushed back");
 			if (blocker != null) {
 				if (dies)
 					result.append("; hereby ending as a bloody pulp against the ");
@@ -2895,8 +2890,7 @@ public class EnglishMessages extends MessagesSkeleton {
 			if (blownAway.isPlayer())
 				result.append("you're suddenly pushed back");
 			else
-				result.append(
-						toSubjectPronoun(getGender(blownAway.getMonsterKind())) + " is suddenly pushed back");
+				result.append(toSubjectPronoun(getGender(blownAway.getMonsterKind())) + " is suddenly pushed back");
 			result.append(", hereby crashing into ");
 			if (crashedInto.isPlayer())
 				result.append(blownAway.isPlayer() ? "the other player" : "you");
@@ -2909,8 +2903,7 @@ public class EnglishMessages extends MessagesSkeleton {
 
 		if (dies) {
 			result.append(" The impact kills ");
-			result.append(
-					blownAway.isPlayer() ? "you" : ("the " + presentMonsterKind(blownAway.getMonsterKind())));
+			result.append(blownAway.isPlayer() ? "you" : ("the " + presentMonsterKind(blownAway.getMonsterKind())));
 			if (crashedIntoDies) {
 				result.append(" and ");
 				result.append(crashedInto.isPlayer() ? (blownAway.isPlayer() ? "the other player" : "you")
@@ -3069,8 +3062,7 @@ public class EnglishMessages extends MessagesSkeleton {
 	}
 
 	@Override
-	public String wavesHisHandButProtectionFails(/* @Nullable */ IAnimate caster,
-			/* @Nullable */ IAnimate target) {
+	public String wavesHisHandButProtectionFails(/* @Nullable */ IAnimate caster, /* @Nullable */ IAnimate target) {
 		assert !(caster == null && target == null);
 		final StringBuilder result;
 		if (caster == null) {
