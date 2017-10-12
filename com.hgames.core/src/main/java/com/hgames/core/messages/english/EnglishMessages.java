@@ -56,7 +56,6 @@ import com.hgames.core.level.ILevelBuildingInstructions.LevelKind;
 import com.hgames.core.level.Level;
 import com.hgames.core.level.Level.DestroyKind;
 import com.hgames.core.level.Movable;
-import com.hgames.core.messages.EnglishMonstersPitch;
 import com.hgames.core.messages.IClassesDescriptions;
 import com.hgames.core.messages.IDescriptions;
 import com.hgames.core.messages.IHelp;

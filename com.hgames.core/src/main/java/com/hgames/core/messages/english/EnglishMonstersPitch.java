@@ -1,5 +1,6 @@
-package com.hgames.core.messages;
+package com.hgames.core.messages.english;
 
+import com.hgames.core.messages.IMonstersPitch;
 import com.hgames.core.monster.MKind;
 import com.hgames.lib.Exceptions;
 

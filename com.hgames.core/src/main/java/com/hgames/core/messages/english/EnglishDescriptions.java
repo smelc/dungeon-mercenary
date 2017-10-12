@@ -19,15 +19,15 @@ import com.hgames.core.color.HColorCenter;
 import com.hgames.core.effect.EffectKind;
 import com.hgames.core.gridelement.Attributes;
 import com.hgames.core.gridelement.IAnimate;
+import com.hgames.core.gridelement.wall.Altar.AltarKind;
 import com.hgames.core.gridelement.wall.Forge;
 import com.hgames.core.gridelement.wall.ForgeKind;
-import com.hgames.core.gridelement.wall.Altar.AltarKind;
 import com.hgames.core.item.ArmorOrShield;
 import com.hgames.core.item.IRunic;
-import com.hgames.core.item.IRunics;
-import com.hgames.core.item.ItemWithRunics;
 import com.hgames.core.item.IRunic.RunicKind;
+import com.hgames.core.item.IRunics;
 import com.hgames.core.item.Item.ItemKind;
+import com.hgames.core.item.ItemWithRunics;
 import com.hgames.core.item.ItemWithRunics.ItemWithRunicKind;
 import com.hgames.core.item.armor.Armor;
 import com.hgames.core.item.armor.Armor.ArmorKind;
@@ -46,7 +46,6 @@ import com.hgames.core.item.weapon.IWeaponDamage;
 import com.hgames.core.item.weapon.Weapon;
 import com.hgames.core.item.weapon.Weapon.WeaponKind;
 import com.hgames.core.messages.IDescriptions;
-import com.hgames.core.messages.IMonstersPitch;
 import com.hgames.core.monster.AI.AIState;
 import com.hgames.core.monster.MKind;
 import com.hgames.core.move.MoveOption;
@@ -779,7 +778,7 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 		final int dashMalusValue = MoveOption.dashMalus(aos);
 		final boolean dashMalus = 0 < dashMalusValue;
 		boolean some = false;
-		if (aos.getIWRKind() == ItemWithRunicKind.ARMOR && !ContactAttackSolver.ARMOR_DECREASES_HIT_PROBABILITY) {
+		if (aos.getIWRKind() == ItemWithRunicKind.ARMOR && !IAttackSolver.Skeleton.ARMOR_DECREASES_HIT_PROBABILITY) {
 			final Armor a = (Armor) aos;
 			final int evasionMalus = a.getArmorKind().getEvasionMalus();
 			if (0 < evasionMalus) {
@@ -1170,7 +1169,7 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 			buf.appendInt(nbnv, POSITIVE);
 			buf.append(" different runics. Every runic can trigger when ", null);
 			if (armorOrShield) {
-				if (ContactAttackSolver.ARMOR_DECREASES_HIT_PROBABILITY) {
+				if (IAttackSolver.Skeleton.ARMOR_DECREASES_HIT_PROBABILITY) {
 					buf.append("your armor");
 					buf.append(" blocks a hit", DAMAGE);
 				} else {
@@ -1199,7 +1198,7 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 			describeRunicsProbability(buf, level, rk);
 			if (nbnv == 1) {
 				if (armorOrShield) {
-					if (ContactAttackSolver.ARMOR_DECREASES_HIT_PROBABILITY) {
+					if (IAttackSolver.Skeleton.ARMOR_DECREASES_HIT_PROBABILITY) {
 						buf.append(" when your armor ", null);
 						buf.append("is hit", DAMAGE);
 					} else {
