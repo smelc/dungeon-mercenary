@@ -4,26 +4,27 @@ import java.util.ArrayList;
 import java.util.List;
 
 import com.hgames.core.item.IRunic;
+import com.hgames.core.item.IRunic.RunicKind;
 import com.hgames.core.item.IRunics;
 import com.hgames.core.item.Item;
 import com.hgames.core.item.ItemWithRunics;
-import com.hgames.core.item.IRunic.RunicKind;
-import com.hgames.core.item.armor.ArmorImpl;
 import com.hgames.core.item.armor.Armor.ArmorKind;
+import com.hgames.core.item.armor.ArmorImpl;
 import com.hgames.core.item.bomb.Bomb;
 import com.hgames.core.item.bomb.Bomb.BombKind;
 import com.hgames.core.item.potion.Potion;
 import com.hgames.core.item.ring.RingImpl;
 import com.hgames.core.item.ring.RingKind;
-import com.hgames.core.item.shield.ShieldImpl;
 import com.hgames.core.item.shield.Shield.ShieldKind;
-import com.hgames.core.item.spell.SpellImpl;
+import com.hgames.core.item.shield.ShieldImpl;
 import com.hgames.core.item.spell.Spell.SpellKind;
+import com.hgames.core.item.spell.SpellImpl;
 import com.hgames.core.item.weapon.Weapon;
-import com.hgames.core.item.weapon.Weapons;
 import com.hgames.core.item.weapon.Weapon.WeaponKind;
+import com.hgames.core.item.weapon.Weapons;
 import com.hgames.core.messages.english.EnglishMessages;
 import com.hgames.core.monster.MKind;
+import com.hgames.lib.choice.PriorityCell;
 import com.hgames.lib.sum.Sum;
 
 /**
@@ -51,8 +52,8 @@ public class CommandParser {
 
 		final EnglishMessages emsgs = new EnglishMessages();
 		{
-			final GenericBoostedItemParser<RingKind> parser = new GenericBoostedItemParser<RingKind>(
-					RingKind.values(), true) {
+			final GenericBoostedItemParser<RingKind> parser = new GenericBoostedItemParser<RingKind>(RingKind.values(),
+					true) {
 				@Override
 				protected String presentKind(RingKind k) {
 					return emsgs.en_presentRingKind(k);
@@ -99,8 +100,8 @@ public class CommandParser {
 		}
 
 		{
-			final GenericBoostedItemParser<Potion> parser = new GenericBoostedItemParser<Potion>(
-					Potion.values(), true) {
+			final GenericBoostedItemParser<Potion> parser = new GenericBoostedItemParser<Potion>(Potion.values(),
+					true) {
 				@Override
 				protected String presentKind(Potion k) {
 					return emsgs.en_presentPotion(k);
@@ -174,8 +175,8 @@ public class CommandParser {
 		}
 
 		{
-			final GenericBoostedItemParser<BombKind> parser = new GenericBoostedItemParser<BombKind>(
-					BombKind.values(), false) {
+			final GenericBoostedItemParser<BombKind> parser = new GenericBoostedItemParser<BombKind>(BombKind.values(),
+					false) {
 				@Override
 				protected String presentKind(BombKind k) {
 					return emsgs.en_presentBombKind(k);
@@ -192,29 +193,35 @@ public class CommandParser {
 		this.gimmeParser = new DisjunctiveParser(null, "gimme", itemParsers);
 
 		this.invokeParser = new Parser() {
+
+			private final PriorityCell<MKind> longestMatch = PriorityCell.createEmpty();
+
 			@Override
 			public Sum<Command, String> parseSuffix(String full, String tail) {
+				longestMatch.clear();
 				for (MKind mk : MKind.values()) {
-					if (mk == MKind.PLAYER)
-						continue;
-					final String presented = emsgs.presentMonsterKind(mk);
-					final boolean match = tail.startsWith(presented);
-					if (!match)
-						continue;
+					match(tail, mk);
+				}
+				final MKind match = longestMatch.get();
+				longestMatch.clear();
+				if (match == null) {
+					/* Failure */
+					final StringBuilder msg = new StringBuilder(MKind.values().length * 16);
+					msg.append("Unrecognized monster kind: " + tail + ". Recognized monster kinds are:");
+					for (MKind mk : MKind.values()) {
+						if (mk == MKind.PLAYER)
+							continue;
+						final String presented = emsgs.presentMonsterKind(mk);
+						/* (EOL) */
+						msg.append("\n  " + presented);
+					}
+					return explanation(msg.toString());
+				} else {
+					final String presented = emsgs.presentMonsterKind(match);
 					final boolean ally = tail.equals(presented + " ally");
-					return Sum.<Command, String> createLeft(
-							new InvokeCommand(CommandKind.INVOKE, true, full, mk, ally));
+					return Sum.<Command, String>createLeft(
+							new InvokeCommand(CommandKind.INVOKE, true, full, match, ally));
 				}
-				final StringBuilder msg = new StringBuilder(MKind.values().length * 16);
-				msg.append("Unrecognized monster kind: " + tail + ". Recognized monster kinds are:");
-				for (MKind mk : MKind.values()) {
-					if (mk == MKind.PLAYER)
-						continue;
-					final String presented = emsgs.presentMonsterKind(mk);
-					/* (EOL) */
-					msg.append("\n  " + presented);
-				}
-				return explanation(msg.toString());
 			}
 
 			@Override
@@ -226,6 +233,15 @@ public class CommandParser {
 			public boolean parsesSuffix() {
 				return true;
 			}
+
+			private void match(String txt, MKind mk) {
+				if (mk == MKind.PLAYER)
+					return;
+				final String presented = emsgs.presentMonsterKind(mk);
+				final boolean match = txt.startsWith(presented);
+				if (match)
+					longestMatch.union(mk, Integer.MAX_VALUE - presented.length());
+			}
 		};
 
 		this.rejuvenateParser = new Parser() {
@@ -236,7 +252,7 @@ public class CommandParser {
 
 			@Override
 			public Sum<Command, String> parseSuffix(String full, String tail) {
-				return Sum.<Command, String> createLeft(new RejuvenateCommand(full));
+				return Sum.<Command, String>createLeft(new RejuvenateCommand(full));
 			}
 
 			@Override
@@ -247,8 +263,8 @@ public class CommandParser {
 	}
 
 	/**
-	 * @return The built command or the explanation as to why {@link #text}
-	 *         could not be parsed.
+	 * @return The built command or the explanation as to why {@link #text} could
+	 *         not be parsed.
 	 */
 	public Sum<Command, String> parse() {
 		if (text == null)
@@ -279,7 +295,7 @@ public class CommandParser {
 		for (String inSplit : split) {
 			final Sum<IRunic, String> atom = parseRunic(inSplit);
 			if (atom.isRight())
-				return Sum.<IRunics, String> createRight(atom.getRight());
+				return Sum.<IRunics, String>createRight(atom.getRight());
 			else {
 				final IRunic left = atom.getLeft();
 				if (result == null)
@@ -288,28 +304,27 @@ public class CommandParser {
 					result = result.addToKind(left.getRunicKind(), left.getLevel());
 			}
 		}
-		return result == null ? null : Sum.<IRunics, String> createLeft(result);
+		return result == null ? null : Sum.<IRunics, String>createLeft(result);
 	}
 
 	static Sum<IRunic, String> parseRunic(String string) {
 		if (string.startsWith("+")) {
 			if (string.length() == 1)
-				return Sum.<IRunic, String> createRight("Expecting number after '+' in runic.");
+				return Sum.<IRunic, String>createRight("Expecting number after '+' in runic.");
 			final String tail = string.substring(1, string.length());
 			assert !tail.isEmpty();
 			try {
 				final int level = Integer.parseInt(tail);
-				return Sum.<IRunic, String> createLeft(new IRunic.Impl(level, RunicKind.VANILLA));
+				return Sum.<IRunic, String>createLeft(new IRunic.Impl(level, RunicKind.VANILLA));
 			} catch (Exception __) {
-				return Sum.<IRunic, String> createRight(
-						"Expecting number after '+' in runic. Received: " + tail);
+				return Sum.<IRunic, String>createRight("Expecting number after '+' in runic. Received: " + tail);
 			}
 		} else
-			return Sum.<IRunic, String> createRight("Expecting runic to begin with '+'. Received: " + string);
+			return Sum.<IRunic, String>createRight("Expecting runic to begin with '+'. Received: " + string);
 	}
 
 	static Sum<Command, String> explanation(String text) {
-		return Sum.<Command, String> createRight(text);
+		return Sum.<Command, String>createRight(text);
 	}
 
 	private static List<String> splitAccordingToSpaces(String text) {
