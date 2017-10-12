@@ -44,6 +44,8 @@ public class TextMapParser {
 
 	protected final Map<Character, MKind> char2Mk;
 
+	protected static final char UNSUPPORTED_MKINDS = '¤';
+
 	/**
 	 * The variants are obtained by adding those diacritics:
 	 * 
@@ -113,8 +115,12 @@ public class TextMapParser {
 		final MKind[] mks = MKind.values();
 
 		this.char2Mk = new HashMap<Character, MKind>(mks.length);
-		for (MKind mk : mks)
-			char2Mk.put(ofMKind(mk), mk);
+		for (MKind mk : mks) {
+			final char c = ofMKind(mk);
+			if (c != UNSUPPORTED_MKINDS)
+				char2Mk.put(c, mk);
+			/* else unsupported */
+		}
 
 		this.acc = new TextMapBuildingInstructions(pool);
 	}
@@ -456,6 +462,8 @@ public class TextMapParser {
 	}
 
 	private boolean parseMKind(int x, int y, char c, boolean dry) throws ParsingException {
+		if (c == UNSUPPORTED_MKINDS)
+			return false;
 		final MKind mk = char2Mk.get(c);
 		if (mk == null)
 			return false;
@@ -478,6 +486,8 @@ public class TextMapParser {
 	 * ,
 	 * .
 	 * </pre>
+	 * 
+	 * @return The symbol or '¤' if unsupported.
 	 */
 	private static char ofMKind(MKind mkind) {
 		/*
@@ -558,7 +568,8 @@ public class TextMapParser {
 		case TOTEM_FURY:
 		case TOTEM_SPEED:
 		case TOTEM_TOUGHNESS:
-			throw new IllegalStateException("Totems are unsupported in text maps");
+			// Totems are unsupported in text maps
+			return UNSUPPORTED_MKINDS;
 		case TROLL:
 			return 'T';
 		case MOUNTAIN_TROLL:
@@ -639,7 +650,7 @@ public class TextMapParser {
 		final Map<Character, MKind> char2Mk = new HashMap<Character, MKind>();
 		for (MKind mk : MKind.values()) {
 			final char c = ofMKind(mk);
-			if (char2Mk.containsKey(c)) {
+			if (c != UNSUPPORTED_MKINDS && char2Mk.containsKey(c)) {
 				throw new IllegalStateException("There's a bug in " + TextMapParser.class.getSimpleName()
 						+ ": character " + c + " serves both for " + char2Mk.get(c) + " and " + mk);
 			}
