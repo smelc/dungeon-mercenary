@@ -5,7 +5,6 @@ import java.util.LinkedList;
 import java.util.List;
 
 import com.hgames.core.Global;
-import com.hgames.core.Positioned;
 import com.hgames.core.Utils;
 import com.hgames.core.color.HColorCenter;
 import com.hgames.core.game.Game;
@@ -20,11 +19,10 @@ import com.hgames.core.gridelement.floor.FloorTerrain;
 import com.hgames.core.gridelement.wall.VanillaWall;
 import com.hgames.core.level.Level;
 import com.hgames.core.level.Level.DestroyKind;
+import com.hgames.core.lighting.HLightSource;
 import com.hgames.lib.collection.array.ArrayBuilder;
 import com.hgames.rhogue.Tags;
-import com.hgames.rhogue.grid.DoerInACenteredRectangle;
 import com.hgames.rhogue.grid.SkeletalGrid;
-import com.hgames.rhogue.lighting.ILightSource;
 
 import squidpony.squidgrid.Direction;
 import squidpony.squidgrid.FOV;
@@ -82,14 +80,8 @@ public final class Grid<T> extends SkeletalGrid {
 	 */
 	protected final double torchesRadius;
 
-	protected transient T[][] colorLighting;
-
-	/** Lazily allocated */
-	private transient /* @Nullable */ DoerInACenteredRectangle lightClearer;
-	/** Lazily allocated */
-	private transient /* @Nullable */ LightingSetter lightSetter;
-
-	private static final int LIGHT_DISTANCE = 5;
+	/* Should not be observed null */
+	protected transient /* @Nullable */ com.hgames.core.lighting.FOV<T> colorFOV;
 
 	private static final long serialVersionUID = -843833004208714234L;
 
@@ -99,19 +91,20 @@ public final class Grid<T> extends SkeletalGrid {
 	 * @param torchesRadius
 	 *            The distance to which torches light in the corresponding level.
 	 */
-	public Grid(HColorCenter<?> hcc, RNG detail, IMapCell[][] map, IGridConfiguration config, double torchesRadius) {
+	public Grid(ArrayBuilder<T> ab, HColorCenter<T> hcc, RNG detail, IMapCell[][] map, IGridConfiguration config,
+			double torchesRadius) {
 		this.map = map;
 		this.config = config;
 
 		this.torchesRadius = torchesRadius;
 
-		init(hcc, detail);
+		init(ab, hcc, detail);
 	}
 
 	/**
 	 * Method to call after creation, be it a normal creation or a deserialization.
 	 */
-	public void init(HColorCenter<?> hcc, RNG detail) {
+	public void init(ArrayBuilder<T> ab, HColorCenter<?> hcc, RNG detail) {
 		final int width = map.length;
 		final int height = width == 0 ? 0 : map[0].length;
 
@@ -155,6 +148,8 @@ public final class Grid<T> extends SkeletalGrid {
 				aStarSearchMap[x][y] = initAStarSearchCell(mc);
 			}
 		}
+
+		this.colorFOV = new com.hgames.core.lighting.FOV<>(ab, lightResistanceMap);
 	}
 
 	/**
@@ -501,89 +496,23 @@ public final class Grid<T> extends SkeletalGrid {
 
 	/** Discard any color-lighting data. */
 	public void clearColorLighting() {
-		if (colorLighting == null)
-			return;
-		final int width = getWidth();
-		final int height = getHeight();
-		for (int x = 0; x < width; x++) {
-			final T[] inner = colorLighting[x];
-			if (inner == null)
-				continue;
-			assert inner.length == height;
-			for (int y = 0; y < height; y++) {
-				inner[y] = null;
-			}
-		}
-	}
-
-	/**
-	 * Resets the lighting around {@code source}. Typically, do that for moving
-	 * sources before updating the entire lighting with
-	 * {@link #updateColorLighting(List)}.
-	 * 
-	 * @param source
-	 */
-	public <U extends ILightSource & Positioned> void clearColorLightingFrom(U source) {
-		if (source == null || colorLighting == null)
-			return;
-		if (lightClearer == null) {
-			lightClearer = new DoerInACenteredRectangle() {
-				@Override
-				protected boolean doOnACell(int x, int y) {
-					if (isInGrid(x, y)) {
-						final /* @Nullable */ T[] ys = colorLighting[x];
-						if (ys != null)
-							ys[y] = null;
-					}
-					return false;
-				}
-			};
-		}
-		lightClearer.init(source.toCoord(), LIGHT_DISTANCE, LIGHT_DISTANCE);
-		lightClearer.doOnCells();
+		colorFOV.clear();
 	}
 
 	/**
 	 * @param sources
 	 *            The light sources.
 	 */
-	public <U extends ILightSource & Positioned> void updateColorLighting(final HColorCenter<T> hcc,
-			final ArrayBuilder<T> ab, List<U> sources) {
+	public void updateColorLighting(final HColorCenter<T> hcc, List<HLightSource> sources) {
 		if (sources == null)
 			/* Cannot do */
 			return;
-		if (colorLighting == null)
-			colorLighting = ab.build(getWidth(), getHeight(), true);
-		if (lightSetter == null) {
-			/*
-			 * Note that this allocation retains the references to 'hcc' and 'ab'. It's
-			 * okay.
-			 */
-			lightSetter = new LightingSetter() {
-				@Override
-				protected boolean doOnACell(int x, int y) {
-					if (isInGrid(x, y)) {
-						/* @Nullable */ T[] ys = colorLighting[x];
-						if (ys == null) {
-							ys = ab.build(getHeight());
-							colorLighting[x] = ys;
-						}
-						assert ys != null;
-						ys[y] = hcc.get(source.getLightColor());
-					}
-					return false;
-				}
-			};
+		if (colorFOV == null) {
+			assert false;
+			/* Cannot do */
+			return;
 		}
-		final int sz = sources.size();
-		for (int i = 0; i < sz; i++) {
-			final U source = sources.get(i);
-			assert source != null;
-			if (source == null)
-				continue;
-			lightSetter.init(source, LIGHT_DISTANCE, LIGHT_DISTANCE);
-			lightSetter.doOnCells();
-		}
+		colorFOV.computeFOV(hcc, sources);
 	}
 
 	/**
@@ -591,7 +520,7 @@ public final class Grid<T> extends SkeletalGrid {
 	 *         shallow (i.e. inner arrays can be null).
 	 */
 	public /* @Nullable */ T[][] getColorLighting() {
-		return colorLighting;
+		return colorFOV == null ? null : colorFOV.getColorLighting();
 	}
 
 	/**

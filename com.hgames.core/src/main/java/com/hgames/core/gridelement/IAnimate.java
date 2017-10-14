@@ -9,6 +9,7 @@ import com.hgames.core.group.IGroup;
 import com.hgames.core.item.inventory.Inventory;
 import com.hgames.core.level.Level;
 import com.hgames.core.level.Movable;
+import com.hgames.core.lighting.HLightSource;
 import com.hgames.core.monster.AI;
 import com.hgames.core.monster.IGuardableProvider;
 import com.hgames.core.monster.MKind;
@@ -25,7 +26,7 @@ import squidpony.squidmath.Coord;
  * @see Inventory
  */
 public interface IAnimate extends InRightPartElement, IAttacker, AnimateOrItemOrTrap, IFGColorProvider,
-		IGuardableProvider, Movable, com.hgames.rhogue.animate.IAnimate {
+		IGuardableProvider, Movable, com.hgames.rhogue.animate.IAnimate, HLightSource {
 
 	/**
 	 * Sets {@code this}' coordinates.
@@ -43,8 +44,8 @@ public interface IAnimate extends InRightPartElement, IAttacker, AnimateOrItemOr
 	public IRace getRace();
 
 	/**
-	 * @return The delay with which to schedule this element. A small delay
-	 *         means a faster player.
+	 * @return The delay with which to schedule this element. A small delay means a
+	 *         faster player.
 	 */
 	public int getDelay();
 
@@ -61,8 +62,8 @@ public interface IAnimate extends InRightPartElement, IAttacker, AnimateOrItemOr
 	public int getHealth();
 
 	/**
-	 * @return The sum of this animate's health and the amount that its
-	 *         protection aura can absorb, if any.
+	 * @return The sum of this animate's health and the amount that its protection
+	 *         aura can absorb, if any.
 	 */
 	public int getHealthAndProtection();
 
@@ -122,8 +123,8 @@ public interface IAnimate extends InRightPartElement, IAttacker, AnimateOrItemOr
 	/**
 	 * Prefer using
 	 * {@link com.hgames.core.attack.IAttackSolver.Skeleton#doDamages(IAttacker, IAnimate, int, boolean)}
-	 * . This method does not log to the info panel the effect of protection
-	 * (which is intended, just note it).
+	 * . This method does not log to the info panel the effect of protection (which
+	 * is intended, just note it).
 	 * 
 	 * @param amount
 	 * @param useProtectionIfAny

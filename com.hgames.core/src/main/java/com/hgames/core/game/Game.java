@@ -23,9 +23,9 @@ import com.hgames.core.achievements.Achievement;
 import com.hgames.core.achievements.AchievementsAndHighScoresCenter;
 import com.hgames.core.attack.ContactAttackSolver;
 import com.hgames.core.attack.IAttackSolver;
+import com.hgames.core.attack.IAttackSolver.Spatter;
 import com.hgames.core.attack.IAttacker;
 import com.hgames.core.attack.SwordSpecialAttackSolver;
-import com.hgames.core.attack.IAttackSolver.Spatter;
 import com.hgames.core.color.HColorCenter;
 import com.hgames.core.dungeonmercenary.DMLevelGenerator;
 import com.hgames.core.effect.EffectKind;
@@ -43,12 +43,12 @@ import com.hgames.core.level.BarrelNCoord;
 import com.hgames.core.level.IEventHandler;
 import com.hgames.core.level.ILevelBuildingInstructions;
 import com.hgames.core.level.Level;
-import com.hgames.core.level.LevelGenerator;
-import com.hgames.core.level.LevelUtils;
-import com.hgames.core.level.PlacementFallbackStrategies;
 import com.hgames.core.level.Level.Layers;
 import com.hgames.core.level.Level.LevelInput;
 import com.hgames.core.level.Level.ReinitLevelInput;
+import com.hgames.core.level.LevelGenerator;
+import com.hgames.core.level.LevelUtils;
+import com.hgames.core.level.PlacementFallbackStrategies;
 import com.hgames.core.monster.AI;
 import com.hgames.core.monster.MKind;
 import com.hgames.core.move.BumpAnimateMoveResolution;
@@ -68,6 +68,7 @@ import com.hgames.core.scheduling.IEvent;
 import com.hgames.core.scheduling.MonsterTurnEvent;
 import com.hgames.core.scheduling.Scheduler;
 import com.hgames.core.team.Team;
+import com.hgames.lib.collection.array.ArrayBuilder;
 import com.hgames.lib.collection.list.Lists;
 import com.hgames.lib.color.IColor;
 import com.hgames.rhogue.Tags;
@@ -91,6 +92,7 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 
 	protected SizeManager sizeManager;
 
+	protected final ArrayBuilder<T> ab;
 	protected HColorCenter<T> colorCenter;
 
 	protected final Global global;
@@ -147,6 +149,7 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 		this.sizeManager = new SizeManager(gi.screenSize.x, gi.screenSize.y, gi.desiredMapCellSize);
 
 		this.global = gi.global;
+		this.ab = gi.ab;
 		this.colorCenter = gi.icf;
 		this.itemPresenter = new ItemPresenter<T>(this);
 		this.stable = gi.stable;
@@ -154,9 +157,8 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 		{
 			if (save == null) {
 				assert gi.clazz != null;
-				this.players.add(Players.createPlayer(this.stable, IRace.HUMAN, "tchoubitchou", 0, 0,
-						Team.PLAYER, Level.STARTING_DEPTH,
-						gi.clazz == null ? com.hgames.core.player.Class.OPTIMIST : gi.clazz));
+				this.players.add(Players.createPlayer(this.stable, IRace.HUMAN, "tchoubitchou", 0, 0, Team.PLAYER,
+						Level.STARTING_DEPTH, gi.clazz == null ? com.hgames.core.player.Class.OPTIMIST : gi.clazz));
 			} else
 				this.players.addAll(save.players);
 
@@ -184,13 +186,12 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 			final Level<T> first = new Level<T>(li, lg, stable, global.detailRNG, Level.STARTING_DEPTH);
 			todoAfterLevelCreation(first);
 			/*
-			 * Place the players next to the arch (first level)/upward stair
-			 * (next levels).
+			 * Place the players next to the arch (first level)/upward stair (next levels).
 			 */
 			for (IAnimate player : players) {
 				/* This call updates 'player''s position */
-				final boolean put = first.getAddService().addAnimateElementAtOrFallback(true, player,
-						first.start, stable, Direction.CARDINALS, false);
+				final boolean put = first.getAddService().addAnimateElementAtOrFallback(true, player, first.start,
+						stable, Direction.CARDINALS, false);
 				if (!put)
 					throw new UnbuildableLevel("Cannot place player: " + player);
 			}
@@ -199,16 +200,15 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 			final Level<T> current = getCurrentLevel();
 			colorCenter.setLevelColors(lg.getGridColors(current.depth));
 			/*
-			 * Reinitialize the current level. Note that the level may not
-			 * require initialization, in case we're coming from the RSQS
-			 * screen, without any pending resize. If there are pending resizes,
-			 * we MUST do this.
+			 * Reinitialize the current level. Note that the level may not require
+			 * initialization, in case we're coming from the RSQS screen, without any
+			 * pending resize. If there are pending resizes, we MUST do this.
 			 */
 			current.reinit(buildReinitLevelInput(current), players, stable, global.detailRNG);
 			toSchedule.add(current);
 			/*
-			 * I prefer to reinitialize adjacent levels here, to have the
-			 * invariant that levels to schedule are always initialized.
+			 * I prefer to reinitialize adjacent levels here, to have the invariant that
+			 * levels to schedule are always initialized.
 			 */
 			if (Level.STARTING_DEPTH < current.depth) {
 				/* Reinitialize previous level */
@@ -267,9 +267,8 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 				if (player && !dry)
 					getMessageService().write(global.messages.yourTeammateLikesThisCaress());
 				/*
-				 * Because monsters should not bump into team members (or
-				 * neutrals), tell caller it did nothing in case of monsters
-				 * too.
+				 * Because monsters should not bump into team members (or neutrals), tell caller
+				 * it did nothing in case of monsters too.
 				 */
 				return TryMoveResult.NOT_CONSUMED;
 			} else {
@@ -285,11 +284,10 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 				} else {
 					if (!dry) {
 						/*
-						 * This call may move 'bumpedInto' (if 'element' has a
-						 * weapon of force for example).
+						 * This call may move 'bumpedInto' (if 'element' has a weapon of force for
+						 * example).
 						 */
-						final IAttackSolver ias = new ContactAttackSolver<T>(this, element, bumpedInto,
-								moption);
+						final IAttackSolver ias = new ContactAttackSolver<T>(this, element, bumpedInto, moption);
 						ias.solve();
 						resolve(ias, false);
 					}
@@ -388,8 +386,8 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 			final boolean push = pullOrPush ? cgmr.pullOrPush.get(0).equals(dest) : false;
 			final boolean pull = pullOrPush ? !push : false;
 			if (!dry && pullOrPush)
-				getMessageService().write(
-						global.messages.youPullOrPushTheBarrels(pull ? true : false, cgmr.pullOrPush.size()));
+				getMessageService()
+						.write(global.messages.youPullOrPushTheBarrels(pull ? true : false, cgmr.pullOrPush.size()));
 			if (!dry) {
 				if (!pullOrPush || pull) {
 					/* Do the move first */
@@ -409,13 +407,11 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 			if (!dry && cgmr.iot == null && !cgmr.dash
 					&& ContactAttackSolver.specialAttackRequested(moption, element, WeaponKind.SWORD)) {
 				/*
-				 * Sword special attack requested. We handle it after
-				 * 'current.move(...)', so that if it indeed is a valid attack,
-				 * 'element' is now adjacent to its opponent (which
-				 * ContactAttackSolver needs).
+				 * Sword special attack requested. We handle it after 'current.move(...)', so
+				 * that if it indeed is a valid attack, 'element' is now adjacent to its
+				 * opponent (which ContactAttackSolver needs).
 				 */
-				final SwordSpecialAttackSolver<T> cac = SwordSpecialAttackSolver.build(this, element, d,
-						moption);
+				final SwordSpecialAttackSolver<T> cac = SwordSpecialAttackSolver.build(this, element, d, moption);
 				if (cac != null) {
 					cac.solve();
 					resolve(cac, false);
@@ -472,20 +468,19 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 	 * @param dir
 	 *            the direction to go from {@code src} to {@code dest}
 	 */
-	private void pullOrPushBarrels(Level<?> current, Coord src, List<Coord> barrels, Coord dest,
-			boolean pullOrPush, Direction dir) {
+	private void pullOrPushBarrels(Level<?> current, Coord src, List<Coord> barrels, Coord dest, boolean pullOrPush,
+			Direction dir) {
 		if (barrels == null || barrels.isEmpty())
 			return;
 
 		assert !pullOrPush || barrels.size() <= 1 : "At most one barrel can be pulled at a time";
 
 		/*
-		 * If it's a push, we start pushing the last barrel (the pusher will be
-		 * moved afterwards). It is possible that a barrel falls through a
-		 * chasm.
+		 * If it's a push, we start pushing the last barrel (the pusher will be moved
+		 * afterwards). It is possible that a barrel falls through a chasm.
 		 * 
-		 * If it's a pull, we start pulling the first barrel (the puller has
-		 * been moved already).
+		 * If it's a pull, we start pulling the first barrel (the puller has been moved
+		 * already).
 		 */
 
 		final int nbb = barrels.size();
@@ -500,21 +495,18 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 			case FLOOR:
 				final IMapCell.Floor stack = (IMapCell.Floor) sge;
 				if (!stack.hasBarrel()) {
-					Global.log(Tags.GAME, "Unexpectedly seeing a cell without barrel in a list of barrels",
-							true);
+					Global.log(Tags.GAME, "Unexpectedly seeing a cell without barrel in a list of barrels", true);
 					break loop;
 				} else {
 					final Coord barrelDest = barrelc.translate(dir);
 					if (!DungeonUtility.inLevel(current.grid.map, barrelDest)) {
-						Global.log(Tags.GAME,
-								"Barrel destination is invalid (1): " + barrelDest.x + "," + barrelDest.y,
+						Global.log(Tags.GAME, "Barrel destination is invalid (1): " + barrelDest.x + "," + barrelDest.y,
 								true);
 						break loop;
 					}
 					final IMapCell destSGE = current.grid.map[barrelDest.x][barrelDest.y];
 					if (!LevelUtils.acceptsBarrel(destSGE)) {
-						Global.log(Tags.GAME,
-								"Barrel destination is invalid (2): " + barrelDest.x + "," + barrelDest.y,
+						Global.log(Tags.GAME, "Barrel destination is invalid (2): " + barrelDest.x + "," + barrelDest.y,
 								true);
 						break loop;
 					}
@@ -527,8 +519,7 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 						final Level<?> existing = moveResolutioner.addToNewDepth(current.depth + 1, bnc);
 						if (existing != null) {
 							/*
-							 * Add the fallen barrels to the next level right
-							 * away
+							 * Add the fallen barrels to the next level right away
 							 */
 							final List<BarrelNCoord> bncs = Lists.newSingletonArrayList(bnc);
 							existing.getAddService().addBarrels(global.pool, stable, global.detailRNG, bncs,
@@ -547,8 +538,7 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 				}
 			case CHASM:
 			case WALL:
-				Global.log(Tags.GAME,
-						"Unexpectedly seeing a " + sge.getMapCellKind() + " in a list of barrels", true);
+				Global.log(Tags.GAME, "Unexpectedly seeing a " + sge.getMapCellKind() + " in a list of barrels", true);
 				break loop;
 			}
 			throw Utils.newUnmatchedISE(sge.getMapCellKind());
@@ -606,8 +596,8 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 			attackerIsPlayer = true;
 			break;
 		case POISON:
-			Global.errLog(Tags.GAME, "Unexpected state: seeing a " + attacker.getAttackerKind() + " "
-					+ IAttacker.class.getSimpleName());
+			Global.errLog(Tags.GAME,
+					"Unexpected state: seeing a " + attacker.getAttackerKind() + " " + IAttacker.class.getSimpleName());
 			attackerIsPlayer = false;
 			break;
 		}
@@ -678,13 +668,13 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 	/**
 	 * @param path
 	 * @param color
-	 *            The color with which to highlight or {@code null} to generate
-	 *            a random transparent color.
+	 *            The color with which to highlight or {@code null} to generate a
+	 *            random transparent color.
 	 */
 	@Override
 	public void highlight(final Coord[] path, T color) {
-		final T cl = color == null
-				? colorCenter.get(stable.nextInt(256), stable.nextInt(256), stable.nextInt(256), 150) : color;
+		final T cl = color == null ? colorCenter.get(stable.nextInt(256), stable.nextInt(256), stable.nextInt(256), 150)
+				: color;
 		if (path.length == 0)
 			return;
 
@@ -797,8 +787,8 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 	 * @param item
 	 *            The item being picked
 	 * @param writePickup
-	 *            Whether to write something if there's some pickup. If there's
-	 *            no pickup, something is written anyway.
+	 *            Whether to write something if there's some pickup. If there's no
+	 *            pickup, something is written anyway.
 	 * @return Whether the item was picked
 	 */
 	public boolean pickup(IAnimate element, Item item, boolean writePickup) {
@@ -863,8 +853,7 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 			}
 		} else {
 			/*
-			 * Do not allocate anything, this method is called at each call to
-			 * render().
+			 * Do not allocate anything, this method is called at each call to render().
 			 */
 			return players;
 		}
@@ -915,8 +904,8 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 
 	@Override
 	public Save<T> toSave() {
-		return new Save<T>(Global.VERSION, lg, stable, scheduler, players, killLists, depthToLevel,
-				extras.getScore(), extras.getKillers(), moveResolutioner.getToAddToNewDepth());
+		return new Save<T>(Global.VERSION, lg, stable, scheduler, players, killLists, depthToLevel, extras.getScore(),
+				extras.getKillers(), moveResolutioner.getToAddToNewDepth());
 	}
 
 	void todoAfterLevelCreation(Level<T> level) {
@@ -934,7 +923,7 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 		}
 	}
 
-			/* @Nullable */ Level<?> getLevelAtDepth(int depth) {
+	/* @Nullable */ Level<?> getLevelAtDepth(int depth) {
 		return depthToLevel.get(depth);
 	}
 
@@ -951,8 +940,8 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 		final List<InRightPartElement> list = extras.getStatusRightBuffer();
 
 		/*
-		 * Now collect non-monsters stuff in the player's vicinity.
-		 * getPlayers(false) <- to be safe.
+		 * Now collect non-monsters stuff in the player's vicinity. getPlayers(false) <-
+		 * to be safe.
 		 */
 		final Iterator<Coord> it = new SquidIterators.CenteredSquare(current.getWidth(), current.getHeight(),
 				player.toCoord(), (int) Math.floor(player.getSightDistance()));
@@ -1008,7 +997,7 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 	protected ReinitLevelInput<T> buildReinitLevelInput(Level<T> toReinit) {
 		final int width = toReinit.getWidth();
 		final int height = toReinit.getHeight();
-		return new Level.ReinitLevelInput<T>(global, colorCenter, buildFreshLayers(width, height),
+		return new Level.ReinitLevelInput<T>(global, ab, colorCenter, buildFreshLayers(width, height),
 				buildFreshColorArray(width, height));
 	}
 
@@ -1023,7 +1012,7 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 		final Dungeon dungeon = instructions.getRawMap().getDungeon();
 		final int width = dungeon.getWidth();
 		final int height = dungeon.getHeight();
-		return new Level.LevelInput<T>(global, colorCenter, buildFreshLayers(width, height),
+		return new Level.LevelInput<T>(global, ab, colorCenter, buildFreshLayers(width, height),
 				buildFreshColorArray(width, height), instructions);
 	}
 
@@ -1095,9 +1084,9 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 		final int maxHeight = sizeManager.getVisibleVerticalCellsOfMap(levelHeight);
 		final int width = Math.min(levelWidth, maxWidth);
 		final int height = Math.min(levelHeight, maxHeight);
-		return new Layers<T>(width, height, buildFreshColorArray(width, height),
+		return new Layers<T>(width, height, buildFreshColorArray(width, height), buildFreshColorArray(width, height),
 				buildFreshColorArray(width, height), buildFreshColorArray(width, height),
-				buildFreshColorArray(width, height), buildFreshColorArray(width, height));
+				buildFreshColorArray(width, height));
 	}
 
 	private ISquidPanel<T> buildMapPanel(int levelWidth, int levelHeight, MapPanels.Kind k) {
@@ -1130,6 +1119,7 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 		public final Coord screenSize;
 		/** The size of cells */
 		public final int desiredMapCellSize;
+		public final ArrayBuilder<T> ab;
 		public final HColorCenter<T> icf;
 		public final LevelGenerator lg;
 		public final ITextMapInAssetsLoader textMaploader;
@@ -1138,13 +1128,14 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 		/** Null when loading a saved game */
 		public /* @Nullable */ final com.hgames.core.player.Class clazz;
 
-		public GameInput(RNG stable, Global global, Coord screenSize, int desiredMapCellSize,
+		public GameInput(RNG stable, Global global, Coord screenSize, int desiredMapCellSize, ArrayBuilder<T> ab,
 				HColorCenter<T> icf, LevelGenerator lg, ITextMapInAssetsLoader textMaploader,
 				AchievementsAndHighScoresCenter ac, /* @Nullable */ com.hgames.core.player.Class clazz) {
 			this.stable = stable;
 			this.global = global;
 			this.screenSize = screenSize;
 			this.desiredMapCellSize = desiredMapCellSize;
+			this.ab = ab;
 			this.icf = icf;
 			this.lg = lg;
 			this.textMaploader = textMaploader;
@@ -1174,8 +1165,8 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 		/** Lighting panel */
 		protected final ISquidPanel<T> lights;
 
-		public MapPanels(ISquidPanel<T> bg, ISquidPanel<T> fg, ISquidPanel<T> lightsUnderFow,
-				ISquidPanel<T> fow, ISquidPanel<T> lights) {
+		public MapPanels(ISquidPanel<T> bg, ISquidPanel<T> fg, ISquidPanel<T> lightsUnderFow, ISquidPanel<T> fow,
+				ISquidPanel<T> lights) {
 			this.bg = bg;
 			this.fg = fg;
 			this.lightsUnderFow = lightsUnderFow;
@@ -1196,8 +1187,7 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 			/** The fog of war */
 			FOW,
 			/**
-			 * The global lighting, typically affects the whole map (such as
-			 * fury)
+			 * The global lighting, typically affects the whole map (such as fury)
 			 */
 			LIGHTS
 		}

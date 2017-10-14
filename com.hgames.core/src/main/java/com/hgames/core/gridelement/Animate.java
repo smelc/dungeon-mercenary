@@ -237,7 +237,7 @@ public final class Animate implements IAnimate {
 	}
 
 	@Override
-	public int getColorIntensity() {
+	public int getLightIntensity() {
 		return getLightColor() == null ? 0 : 3;
 	}
 

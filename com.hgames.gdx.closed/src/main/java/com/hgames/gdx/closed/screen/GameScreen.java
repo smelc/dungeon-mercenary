@@ -23,6 +23,7 @@ import com.hgames.core.persistent.Save;
 import com.hgames.core.player.IWinOrLose;
 import com.hgames.core.player.KillList;
 import com.hgames.gdx.closed.AnywhereInputProcessor;
+import com.hgames.gdx.closed.ColorArrayBuilder;
 import com.hgames.gdx.closed.GDXGame;
 import com.hgames.gdx.closed.IPlatformDependent;
 import com.hgames.lib.color.IColor;
@@ -43,8 +44,7 @@ public class GameScreen extends AbstractScreen<Color> {
 	protected final GDXGame game;
 
 	/**
-	 * The state to show after this screen, if any. Must be set before
-	 * disposing.
+	 * The state to show after this screen, if any. Must be set before disposing.
 	 */
 	public/* @Nullable */ScreenKind next;
 
@@ -89,8 +89,8 @@ public class GameScreen extends AbstractScreen<Color> {
 			lg.reinit(textMapInAssetsLoader, rng);
 		}
 		final GameInput<Color> gi = new GameInput<Color>(rng, global, si.screenSize, sizeManager.cellWidth,
-				getColorCenter(), lg, textMapInAssetsLoader, si.ipd.getAchievementsAndHighScoresCenter(),
-				clazz);
+				ColorArrayBuilder.INSTANCE, getColorCenter(), lg, textMapInAssetsLoader,
+				si.ipd.getAchievementsAndHighScoresCenter(), clazz);
 		this.game = generateGame(gi, save);
 
 		Global.logIfDebug(Tags.INPUT, "Setting the game as input processor", false);
@@ -109,8 +109,7 @@ public class GameScreen extends AbstractScreen<Color> {
 				ipd.getAchievementsAndHighScoresCenter().setHandler(result.getMenusManager());
 				return result;
 			} catch (UnbuildableLevel e) {
-				Global.log(Tags.GENERATION, "Skipping an unbuildable level: " + e.getLocalizedMessage(),
-						false);
+				Global.log(Tags.GENERATION, "Skipping an unbuildable level: " + e.getLocalizedMessage(), false);
 				frustration++;
 			}
 		}
@@ -163,15 +162,13 @@ public class GameScreen extends AbstractScreen<Color> {
 	@Override
 	protected AbstractScreen<Color> getNext0() {
 		if (next == null) {
-			Global.errLog(Tags.GAME,
-					"Unexpected but harmless state in " + getClass().getSimpleName() + ".getNext0()");
+			Global.errLog(Tags.GAME, "Unexpected but harmless state in " + getClass().getSimpleName() + ".getNext0()");
 			next = ScreenKind.STARTUP;
 		}
 		switch (next) {
 		case LOSS:
 		case WIN:
-			return newTextScreen(next == ScreenKind.LOSS, wol == null ? -1 : wol.getScore(),
-					game.getCurrentLevel());
+			return newTextScreen(next == ScreenKind.LOSS, wol == null ? -1 : wol.getScore(), game.getCurrentLevel());
 		case STARTUP:
 			return new StartupScreen(toScreenInput());
 		}
@@ -181,8 +178,8 @@ public class GameScreen extends AbstractScreen<Color> {
 	@Override
 	protected AbstractScreen<Color> getNextAfterResize() {
 		/*
-		 * Because it got handled. Without doing that, the resized flag stays
-		 * forever, possibly overriding dispose (see getNext())
+		 * Because it got handled. Without doing that, the resized flag stays forever,
+		 * possibly overriding dispose (see getNext())
 		 * 
 		 * March 18th: I believe this is unnecessary now.
 		 */
@@ -196,8 +193,8 @@ public class GameScreen extends AbstractScreen<Color> {
 	}
 
 	/*
-	 * Ideally I'd like to use a white background when winning, and writing in
-	 * black on it. But it looks bad.
+	 * Ideally I'd like to use a white background when winning, and writing in black
+	 * on it. But it looks bad.
 	 */
 	protected TextScreen newTextScreen(boolean lossOrWin, int score, /* @Nullable */Level<?> current) {
 		final List<IColoredString<Color>> text = new ArrayList<IColoredString<Color>>(16);
@@ -238,7 +235,7 @@ public class GameScreen extends AbstractScreen<Color> {
 		final Color numberColor = getColorCenter().getMostItemColor();
 		if (killList != null && !killList.isEmpty()) {
 			/* Empty line between header and kill list */
-			text.add(IColoredString.Impl.<Color> create());
+			text.add(IColoredString.Impl.<Color>create());
 
 			final Map<MKind, Integer> all = killList.getAll();
 			for (Map.Entry<MKind, Integer> entry : all.entrySet()) {
@@ -253,8 +250,7 @@ public class GameScreen extends AbstractScreen<Color> {
 				if (len < 3) {
 					for (int i = len; i <= 3; i++)
 						/*
-						 * Cheap way to align the names of monsters. It'll look
-						 * bad for > 999 kills.
+						 * Cheap way to align the names of monsters. It'll look bad for > 999 kills.
 						 */
 						buf.append(' ', null);
 				}
@@ -276,54 +272,52 @@ public class GameScreen extends AbstractScreen<Color> {
 				this.setProcessor = false;
 
 				Global.infoLog(Tags.INPUT, "Setting uniform input processor that disposes the result screen");
-				final InputProcessor ip = new InputMultiplexer(new AnywhereInputProcessor(this),
-						new InputProcessor() {
-							@Override
-							public boolean keyDown(int keycode) {
-								return false;
-							}
+				final InputProcessor ip = new InputMultiplexer(new AnywhereInputProcessor(this), new InputProcessor() {
+					@Override
+					public boolean keyDown(int keycode) {
+						return false;
+					}
 
-							@Override
-							public boolean keyUp(int keycode) {
-								if (keycode == Keys.BACKSLASH || keycode == Keys.SPACE
-										|| keycode == Keys.ENTER) {
-									dispose();
-									return true;
-								}
-								return false;
-							}
+					@Override
+					public boolean keyUp(int keycode) {
+						if (keycode == Keys.BACKSLASH || keycode == Keys.SPACE || keycode == Keys.ENTER) {
+							dispose();
+							return true;
+						}
+						return false;
+					}
 
-							@Override
-							public boolean keyTyped(char character) {
-								return false;
-							}
+					@Override
+					public boolean keyTyped(char character) {
+						return false;
+					}
 
-							@Override
-							public boolean touchDown(int screenX, int screenY, int pointer, int button) {
-								return false;
-							}
+					@Override
+					public boolean touchDown(int screenX, int screenY, int pointer, int button) {
+						return false;
+					}
 
-							@Override
-							public boolean touchUp(int screenX, int screenY, int pointer, int button) {
-								dispose();
-								return true;
-							}
+					@Override
+					public boolean touchUp(int screenX, int screenY, int pointer, int button) {
+						dispose();
+						return true;
+					}
 
-							@Override
-							public boolean touchDragged(int screenX, int screenY, int pointer) {
-								return false;
-							}
+					@Override
+					public boolean touchDragged(int screenX, int screenY, int pointer) {
+						return false;
+					}
 
-							@Override
-							public boolean mouseMoved(int screenX, int screenY) {
-								return false;
-							}
+					@Override
+					public boolean mouseMoved(int screenX, int screenY) {
+						return false;
+					}
 
-							@Override
-							public boolean scrolled(int amount) {
-								return false;
-							}
-						});
+					@Override
+					public boolean scrolled(int amount) {
+						return false;
+					}
+				});
 				Gdx.input.setInputProcessor(ip);
 			}
 

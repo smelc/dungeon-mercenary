@@ -13,11 +13,11 @@ import com.hgames.core.Utils.CoordAndDistance;
 import com.hgames.core.attack.MonsterSpellTargetChooser;
 import com.hgames.core.gridelement.IAnimate;
 import com.hgames.core.gridelement.IMapCell.Floor.FloorAttribute;
+import com.hgames.core.lighting.HLightSource;
 import com.hgames.core.pool.HPool;
 import com.hgames.core.scheduling.Scheduler;
 import com.hgames.core.team.Team;
 import com.hgames.rhogue.Tags;
-import com.hgames.rhogue.lighting.ILightSource;
 
 import squidpony.squidgrid.zone.Zone;
 import squidpony.squidmath.Coord;
@@ -39,7 +39,7 @@ public class HPoolImpl implements HPool {
 	private final ArrayListPool<Coord> alcPool = new ArrayListPool<Coord>(Coord.class);
 	private final ArrayListPool<Zone> alzPool = new ArrayListPool<Zone>(Zone.class);
 	private final ArrayListPool<IAnimate> alaPool = new ArrayListPool<IAnimate>(IAnimate.class);
-	private final ArrayListPool<ILightSource> alasPool = new ArrayListPool<ILightSource>(ILightSource.class);
+	private final ArrayListPool<HLightSource> allsPool = new ArrayListPool<HLightSource>(HLightSource.class);
 	private final ArrayListPool<InRightPartElement> alRpePool = new ArrayListPool<InRightPartElement>(IAnimate.class);
 	private final HashSetPool<Coord> scPool = new HashSetPool<Coord>(Coord.class);
 	private final HashSetPool<IAnimate> saePool = new HashSetPool<IAnimate>(IAnimate.class);
@@ -100,8 +100,8 @@ public class HPoolImpl implements HPool {
 	}
 
 	@Override
-	public ArrayList<ILightSource> obtainALLS() {
-		final ArrayList<ILightSource> result = alasPool.obtain();
+	public ArrayList<HLightSource> obtainALLS() {
+		final ArrayList<HLightSource> result = allsPool.obtain();
 		assert result.isEmpty();
 		return result;
 	}
@@ -183,8 +183,8 @@ public class HPoolImpl implements HPool {
 	}
 
 	@Override
-	public void freeALLS(ArrayList<ILightSource> o) {
-		alasPool.free(o);
+	public void freeALLS(ArrayList<HLightSource> o) {
+		allsPool.free(o);
 	}
 
 	@Override

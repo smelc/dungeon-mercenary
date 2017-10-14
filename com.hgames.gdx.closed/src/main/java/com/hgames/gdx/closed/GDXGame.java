@@ -220,7 +220,7 @@ public final class GDXGame extends Game<Color> {
 			}
 			final Level<Color> level = getCurrentLevel();
 			if (level != null)
-				level.updateLights(ColorArrayBuilder.INSTANCE, pool);
+				level.updateLights(pool);
 		}
 
 		if (!players.isEmpty()) {

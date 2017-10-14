@@ -53,6 +53,7 @@ import com.hgames.core.level.specialroom.SpecialRoomCreatorInput;
 import com.hgames.core.level.specialroom.SpecialRoomCreatorResult;
 import com.hgames.core.level.specialroom.SpecialRoomKind;
 import com.hgames.core.level.specialroom.SpecialRoomZones;
+import com.hgames.core.lighting.HLightSource;
 import com.hgames.core.monster.AI;
 import com.hgames.core.monster.IMonsterGenerator;
 import com.hgames.core.monster.MKind;
@@ -268,8 +269,8 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 		assert levelInput.layers.getNumberOfHorizontalVisibleCells() <= getWidth();
 		assert levelInput.layers.getNumberOfVerticalVisibleCells() <= getHeight();
 
-		final Pair<Grid<T>, List<Coord>> pair = createNewMonsterLessGrid(instructions, levelInput.global.pool, stable,
-				detail, config, gmap, lg.getTorchDistribution(depth));
+		final Pair<Grid<T>, List<Coord>> pair = createNewMonsterLessGrid(instructions, levelInput.ab,
+				levelInput.global.pool, stable, detail, config, gmap, lg.getTorchDistribution(depth));
 		this.grid = pair.getFst();
 		assert grid.getWidth() == getWidth();
 		assert grid.getHeight() == getHeight();
@@ -328,7 +329,7 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 
 		List<Zone> forbiddenZonesForItems = pool.obtainALZ();
 
-		createSpecialRooms(lg, stable, detail, gmap, iig, items, pool, forbiddenZonesForItems);
+		createSpecialRooms(lg, stable, detail, iig, items, pool, forbiddenZonesForItems);
 
 		final List<Item> placedItems = placement.placeItems(items,
 				forbiddenZonesForItems == null ? Collections.<Zone>emptyList() : forbiddenZonesForItems, false);
@@ -344,8 +345,8 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 		assert invariant(levelInput.global);
 	}
 
-	private void createSpecialRooms(LevelGenerator lg, RNG stable, RNG detail, final RawMap gmap,
-			final IItemGenerator iig, final List<Item> items, final HPool pool, List<Zone> forbiddenZonesForItems) {
+	private void createSpecialRooms(LevelGenerator lg, RNG stable, RNG detail, final IItemGenerator iig,
+			final List<Item> items, final HPool pool, List<Zone> forbiddenZonesForItems) {
 		final List<SpecialRoomCreator> srcreators = lg.getSpecialRoomCreators(depth);
 		if (srcreators.isEmpty())
 			return;
@@ -566,7 +567,7 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 					"Recomputed mandatory path for level " + depth + ". It is of size " + mandatoryPath.size() + ".");
 		}
 
-		grid.init(colorCenter, detail);
+		grid.init(levelInput.ab, colorCenter, detail);
 
 		this.backgroundColors = levelInput.array;
 		this.floors = new ArrayList<Coord>(128);
@@ -1159,8 +1160,8 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 		playersFOV = fovOf(players);
 	}
 
-	public void updateLights(ArrayBuilder<T> ab, HPool pool) {
-		final ArrayList<IAnimate> sources = pool.obtainALA();
+	public void updateLights(HPool pool) {
+		final ArrayList<HLightSource> sources = pool.obtainALLS();
 		try {
 			if (teamToCoords != null) {
 				for (Team team : Team.values()) {
@@ -1190,10 +1191,10 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 			}
 			if (!sources.isEmpty()) {
 				grid.clearColorLighting();
-				grid.updateColorLighting(colorCenter, ab, sources);
+				grid.updateColorLighting(colorCenter, sources);
 			}
 		} finally {
-			pool.freeALA(sources);
+			pool.freeALLS(sources);
 		}
 	}
 
@@ -1508,8 +1509,9 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 	 * @return A {@link Grid} corresponding to {@link #rawMap} and the doors of
 	 *         {@code rawMap}.
 	 */
-	protected Pair<Grid<T>, List<Coord>> createNewMonsterLessGrid(ILevelBuildingInstructions instructions, HPool pool,
-			RNG rng, RNG detail, IGridConfiguration config, RawMap gmap, double torchDistribution) {
+	protected Pair<Grid<T>, List<Coord>> createNewMonsterLessGrid(ILevelBuildingInstructions instructions,
+			ArrayBuilder<T> ab, HPool pool, RNG rng, RNG detail, IGridConfiguration config, RawMap gmap,
+			double torchDistribution) {
 		final int width = getWidth();
 		final int height = getHeight();
 
@@ -1642,7 +1644,7 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 			}
 		}
 
-		final Grid<T> res = new Grid<T>(colorCenter, detail, result, config, torchesRadius);
+		final Grid<T> res = new Grid<T>(ab, colorCenter, detail, result, config, torchesRadius);
 		return Pair.of(res, doors);
 	}
 
@@ -2101,6 +2103,7 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 	public static class ReinitLevelInput<T> {
 
 		public final Global global;
+		public final ArrayBuilder<T> ab;
 
 		public final HColorCenter<T> icf;
 
@@ -2112,8 +2115,9 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 		/** This array has the map's size */
 		public final T[][] array;
 
-		public ReinitLevelInput(Global global, HColorCenter<T> icf, Layers<T> layers, T[][] array) {
+		public ReinitLevelInput(Global global, ArrayBuilder<T> ab, HColorCenter<T> icf, Layers<T> layers, T[][] array) {
 			this.global = global;
+			this.ab = ab;
 			this.icf = icf;
 			this.layers = layers;
 			this.array = array;
@@ -2134,9 +2138,9 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 		 * @param instructions
 		 *            Can be null when reinitializing a level.
 		 */
-		public LevelInput(Global global, HColorCenter<T> icf, Layers<T> layers, T[][] array,
+		public LevelInput(Global global, ArrayBuilder<T> ab, HColorCenter<T> icf, Layers<T> layers, T[][] array,
 				/* @Nullable */ ILevelBuildingInstructions instructions) {
-			super(global, icf, layers, array);
+			super(global, ab, icf, layers, array);
 			this.instructions = instructions;
 		}
 

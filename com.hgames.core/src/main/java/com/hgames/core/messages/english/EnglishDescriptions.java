@@ -1486,10 +1486,10 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 	}
 
 	void describeArmorOrShieldVanillaBoost(String prefix, IColoredString<IColor> buf, ArmorOrShield aos, String verb) {
-		if (ContactAttackSolver.ARMOR_DECREASES_HIT_PROBABILITY || aos.getItemKind() == ItemKind.SHIELD)
+		if (IAttackSolver.Skeleton.ARMOR_DECREASES_HIT_PROBABILITY || aos.getItemKind() == ItemKind.SHIELD)
 			describeArmorOrShieldHitProbaFromDefenseBoost(prefix, buf, aos.getTotalDefense(), nextDefense(aos), verb);
 		else {
-			assert aos.getItemKind() == ItemKind.ARMOR && !ContactAttackSolver.ARMOR_DECREASES_HIT_PROBABILITY;
+			assert aos.getItemKind() == ItemKind.ARMOR && !IAttackSolver.Skeleton.ARMOR_DECREASES_HIT_PROBABILITY;
 			buf.append(prefix + " " + verb + " reduce ", null);
 			buf.append("the damage you suffer when hit ", null);
 			final Armor next = (Armor) ((Armor) aos).addToRunicKindLevel(RunicKind.VANILLA, 1);
