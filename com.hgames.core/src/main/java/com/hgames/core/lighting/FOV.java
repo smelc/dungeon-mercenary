@@ -5,6 +5,7 @@ import java.util.List;
 import com.hgames.core.Global;
 import com.hgames.core.color.HColorCenter;
 import com.hgames.lib.GwtIncompatible;
+import com.hgames.lib.Ints;
 import com.hgames.lib.collection.array.ArrayBuilder;
 import com.hgames.lib.color.IColor;
 import com.hgames.rhogue.Tags;
@@ -98,11 +99,13 @@ public class FOV<T> extends ShadowCastingObjectFOV<HLightSource, FOVCell> {
 			final double dist = sourceCoord.distance(x, y);
 			final IColor c = source.getLightColor();
 			final int fullOpacity = 255;
+			final int minOpacity = 0;
+			assert minOpacity <= fullOpacity;
 			final int intensity = source.getLightIntensity();
 			assert dist <= intensity;
-			final int opacityChunk = fullOpacity / intensity;
-			final int opacity_ = fullOpacity - ((intensity - (int) Math.floor(dist)) * opacityChunk);
-			assert 0 <= opacity_;
+			final int opacityChunk = (fullOpacity - minOpacity) / intensity;
+			final int opacity_ = minOpacity + opacityChunk * (intensity - (int) Math.ceil(dist));
+			assert Ints.inInterval(0, opacity_, 255);
 			final int opacity = Math.max(0, opacity_); // Math.max: defense
 			ys[y] = hcc.get(c.getRed(), c.getGreen(), c.getBlue(), opacity);
 		}

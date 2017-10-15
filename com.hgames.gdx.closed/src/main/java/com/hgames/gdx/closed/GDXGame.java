@@ -111,10 +111,10 @@ public final class GDXGame extends Game<Color> {
 
 	protected/* @Nullable */SquidPanel mapLightsPanelUnderFow;
 
-	protected/* @Nullable */SquidPanel mapLightsPanel;
-
 	/* @Nullable */
 	SquidPanel mapFowPanel;
+
+	protected/* @Nullable */SquidPanel mapLightsPanel;
 
 	Group mapGroup;
 
@@ -776,10 +776,10 @@ public final class GDXGame extends Game<Color> {
 			mapFGPanel.setColorCenter(novel);
 		if (mapLightsPanelUnderFow != null)
 			mapLightsPanelUnderFow.setColorCenter(novel);
-		if (mapLightsPanel != null)
-			mapLightsPanel.setColorCenter(novel);
 		if (mapFowPanel != null)
 			mapFowPanel.setColorCenter(novel);
+		if (mapLightsPanel != null)
+			mapLightsPanel.setColorCenter(novel);
 		if (infoPanel != null)
 			infoPanel.setColorCenter(novel);
 		if (inventoryPanel != null)
