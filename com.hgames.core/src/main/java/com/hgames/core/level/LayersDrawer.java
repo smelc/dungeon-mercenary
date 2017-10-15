@@ -171,7 +171,7 @@ class LayersDrawer<T> {
 					layers.fow[x][y] = visible ? chooseFOW(opts, mapx, mapy, level.playersFOV[mapx][mapy])
 							: ((telepathyVisible || corpseVisible || awareVisible) ? transparent
 									: (isStair(mapx, mapy) ? fows.get(fows.size() / 2) : knownUnseenFow));
-					setLightsUnderFow(icp, global, x, y, visible, telepathyVisible, awareVisible, adjacency,
+					setLightsUnderFow(icp, global, mapx, mapy, x, y, visible, telepathyVisible, awareVisible, adjacency,
 							transparent, opts, awareEnemyOrAlly);
 					setForeground(cellDrawingConfiguration, mc, icp, x, y, visible, telepathyVisible, awareVisible,
 							perlinCounter);
@@ -197,9 +197,28 @@ class LayersDrawer<T> {
 		return layers;
 	}
 
-	private void setLightsUnderFow(IFGColorProvider icp, Global global, int x, int y, boolean visible,
-			boolean telepathyVisible, boolean awareVisible, Adjacency adjacency, T transparent, DrawOptions opts,
-			boolean awareEnemyOrAlly) {
+	/**
+	 * @param icp
+	 * @param global
+	 * @param mapx
+	 *            The absolute coordinate
+	 * @param mapy
+	 *            The absolute coordinate
+	 * @param x
+	 *            The viewport relative coordinate
+	 * @param y
+	 *            The viewport relative coordinate
+	 * @param visible
+	 * @param telepathyVisible
+	 * @param awareVisible
+	 * @param adjacency
+	 * @param transparent
+	 * @param opts
+	 * @param awareEnemyOrAlly
+	 */
+	private void setLightsUnderFow(IFGColorProvider icp, Global global, int mapx, int mapy, int x, int y,
+			boolean visible, boolean telepathyVisible, boolean awareVisible, Adjacency adjacency, T transparent,
+			DrawOptions opts, boolean awareEnemyOrAlly) {
 		final T color = getLightsUnderFow(icp, global, visible, telepathyVisible, awareVisible, adjacency, transparent,
 				opts, awareEnemyOrAlly);
 		if (color == null)
@@ -212,11 +231,13 @@ class LayersDrawer<T> {
 		if (colorLighting == null) {
 			toSet = color;
 		} else {
-			final T[] ys = colorLighting[x];
+			final T[] ys = colorLighting[mapx];
 			if (ys == null)
 				toSet = color;
 			else {
-				final T dyn = ys[y];
+				final T dyn = ys[mapy];
+				if (dyn != null)
+					System.out.println("Seeing a dynamic light at " + x + "," + y + ": " + hcc.toIColor(dyn));
 				toSet = dyn == null ? color : hcc.mean(color, dyn);
 			}
 		}

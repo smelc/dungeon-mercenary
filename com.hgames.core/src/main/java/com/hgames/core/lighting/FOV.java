@@ -4,9 +4,13 @@ import java.util.List;
 
 import com.hgames.core.Global;
 import com.hgames.core.color.HColorCenter;
+import com.hgames.lib.GwtIncompatible;
 import com.hgames.lib.collection.array.ArrayBuilder;
+import com.hgames.lib.color.IColor;
 import com.hgames.rhogue.Tags;
 import com.hgames.rhogue.fov.ShadowCastingObjectFOV;
+
+import squidpony.squidmath.Coord;
 
 /**
  * Do not call {@link #computeFOV(List)} directly, go through
@@ -21,7 +25,7 @@ public class FOV<T> extends ShadowCastingObjectFOV<HLightSource, FOVCell> {
 
 	// FIXME CH Forward me to the methods that use me, instead of storing
 	// me in a field
-	private final ArrayBuilder<T> ab;
+	private final ArrayBuilder<T> colorAB;
 	/* Lazily allocated */
 	protected /* @Nullable */ T[][] colorLighting;
 
@@ -29,7 +33,7 @@ public class FOV<T> extends ShadowCastingObjectFOV<HLightSource, FOVCell> {
 
 	public FOV(ArrayBuilder<T> ab, double[][] resistanceMap) {
 		super(FOVCellsArrayBuilder.INSTANCE, resistanceMap);
-		this.ab = ab;
+		this.colorAB = ab;
 		this.colorLighting = null;
 	}
 
@@ -77,7 +81,48 @@ public class FOV<T> extends ShadowCastingObjectFOV<HLightSource, FOVCell> {
 
 	/* This is the point of this whole class */
 	@Override
-	protected void unionLight(HLightSource source, FOVCell cell, double v) {
-		super.unionLight(source, cell, v);
+	protected boolean unionLight(HLightSource source, FOVCell cell, double v, int x, int y) {
+		final boolean chosen = super.unionLight(source, cell, v, x, y);
+		if (chosen) {
+			if (colorLighting == null)
+				colorLighting = colorAB.build(width, height, true);
+			T[] ys = colorLighting[x];
+			if (ys == null) {
+				ys = colorAB.build(height);
+				colorLighting[x] = ys;
+			}
+			// FIXME CH use an unfiltered color
+			final int sx = source.getX();
+			final int sy = source.getY();
+			final Coord sourceCoord = Coord.get(sx, sy);
+			final double dist = sourceCoord.distance(x, y);
+			final IColor c = source.getLightColor();
+			final int fullOpacity = 255;
+			final int intensity = source.getLightIntensity();
+			assert dist <= intensity;
+			final int opacityChunk = fullOpacity / intensity;
+			final int opacity_ = fullOpacity - ((intensity - (int) Math.floor(dist)) * opacityChunk);
+			assert 0 <= opacity_;
+			final int opacity = Math.max(0, opacity_); // Math.max: defense
+			ys[y] = hcc.get(c.getRed(), c.getGreen(), c.getBlue(), opacity);
+		}
+		return chosen;
+	}
+
+	@Override
+	@GwtIncompatible
+	public String toString() {
+		final StringBuilder builder = new StringBuilder();
+		final String EOL = System.getProperty("line.separator");
+		for (int x = 0; x < width; x++) {
+			final T[] ys = colorLighting == null ? null : colorLighting[x];
+			for (int y = 0; y < height; y++) {
+				final T t = ys == null ? null : ys[y];
+				builder.append(t == null ? "." : "L");
+			}
+			if (x < width - 1)
+				builder.append(EOL);
+		}
+		return builder.toString();
 	}
 }

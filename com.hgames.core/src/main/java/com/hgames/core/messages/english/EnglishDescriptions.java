@@ -279,7 +279,8 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 		{
 			boolean some = false;
 			if (mk.isAnimatedPurelyByMagic()) {
-				result.addEmptyLine();
+				if (!result.isEmpty())
+					result.addEmptyLine();
 				result.addText("This monster is ");
 				result.addColoredText("animated purely by magic", MKind.ANIMATED_PURELY_BY_MAGIC_COLOR);
 				result.addText(".");
@@ -331,25 +332,41 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 		}
 
 		final AIState state = animate.getAI().getState();
+		final boolean immobile = mk.isImmobile();
+		if (immobile) {
+			result.addEmptyLine();
+			result.addText("This ");
+			result.addText(messages.presentMonsterKind(mk));
+			result.addText(" is ");
+			result.addColoredText("motionless", POSITIVE);
+			result.addText(".");
+		}
+
 		switch (state) {
 		case GUARDING:
 		case WANDERING:
 			break;
 		case HUNTING:
-			result.addEmptyLine();
-			result.addText("This ");
-			result.addText(messages.presentMonsterKind(mk));
-			result.addText(" is ");
-			result.addColoredText(" hunting", NEGATIVE);
-			result.addText(" you.");
+			if (!immobile) {
+				if (!result.isEmpty())
+					result.addEmptyLine();
+				result.addText("This ");
+				result.addText(messages.presentMonsterKind(mk));
+				result.addText(" is ");
+				result.addColoredText(" hunting", NEGATIVE);
+				result.addText(" you.");
+			}
 			break;
 		case SLEEPING:
-			result.addEmptyLine();
-			result.addText("This ");
-			result.addText(messages.presentMonsterKind(mk));
-			result.addText(" is ");
-			result.addColoredText(" sleeping", POSITIVE);
-			result.addText(".");
+			if (!immobile) {
+				if (!result.isEmpty())
+					result.addEmptyLine();
+				result.addText("This ");
+				result.addText(messages.presentMonsterKind(mk));
+				result.addText(" is ");
+				result.addColoredText(" sleeping", POSITIVE);
+				result.addText(".");
+			}
 			break;
 		}
 
