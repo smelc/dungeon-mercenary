@@ -513,7 +513,7 @@ public final class Grid<T> extends SkeletalGrid {
 			return;
 		}
 		colorFOV.computeFOV(hcc, sources);
-		System.out.println(colorFOV.toString());
+		// System.out.println(colorFOV.toString());
 	}
 
 	/**

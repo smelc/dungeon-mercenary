@@ -226,21 +226,8 @@ class LayersDrawer<T> {
 			return;
 
 		final HColorCenter<T> hcc = level.colorCenter;
-		final T[][] colorLighting = level.grid.getColorLighting();
-		final T toSet;
-		if (colorLighting == null) {
-			toSet = color;
-		} else {
-			final T[] ys = colorLighting[mapx];
-			if (ys == null)
-				toSet = color;
-			else {
-				final T dyn = ys[mapy];
-				if (dyn != null)
-					System.out.println("Seeing a dynamic light at " + x + "," + y + ": " + hcc.toIColor(dyn));
-				toSet = dyn == null ? color : hcc.mean(color, dyn);
-			}
-		}
+		final T dyn = getColorLighting(mapx, mapy);
+		final T toSet = dyn == null ? color : hcc.mean(color, dyn);
 		final Level.Layers<T> layers = level.layers;
 		layers.lightsUnderFow[x][y] = toSet;
 	}
@@ -351,6 +338,22 @@ class LayersDrawer<T> {
 		if (level.start.x == x && level.start.y == y)
 			return true;
 		return false;
+	}
+
+	/** @return The color lighting at {@code (x, y)}, or null. */
+	private /* @Nullable */ T getColorLighting(int mapx, int mapy) {
+		final /* @Nullable */ T[][] colorLighting = level.grid.getColorLighting();
+		if (colorLighting == null) {
+			return null;
+		} else {
+			final T[] ys = colorLighting[mapx];
+			if (ys == null)
+				return null;
+			else {
+				final T dyn = ys[mapy];
+				return dyn;
+			}
+		}
 	}
 
 	private static <T> List<T> computeFows(HColorCenter<T> hcc) {
