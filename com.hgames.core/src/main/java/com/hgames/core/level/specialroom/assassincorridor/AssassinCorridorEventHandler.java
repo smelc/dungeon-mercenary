@@ -12,8 +12,8 @@ import com.hgames.core.gridelement.IAnimate;
 import com.hgames.core.gridelement.IMapCell;
 import com.hgames.core.gridelement.IMapCell.Floor.FloorAttribute;
 import com.hgames.core.gridelement.wall.VanillaWall;
-import com.hgames.core.item.Item;
 import com.hgames.core.item.IRunic.RunicKind;
+import com.hgames.core.item.Item;
 import com.hgames.core.level.IEventHandler;
 import com.hgames.core.level.Level;
 import com.hgames.core.messages.IMessages;
@@ -68,12 +68,12 @@ public class AssassinCorridorEventHandler implements IEventHandler {
 	}
 
 	@Override
-	public void kill(final Game<?> game, IAnimate killed) {
+	public void removeAnimate(final Game<?> game, IAnimate killed, boolean kill) {
 		if (shouldBeRemoved) {
 			assert false;
 			return;
 		}
-		if (killed != assassin)
+		if (!kill || (killed != assassin))
 			return;
 		final Level<?> level = killed.getLevel();
 		if (level == null) {
@@ -89,8 +89,7 @@ public class AssassinCorridorEventHandler implements IEventHandler {
 				level.set(closedPoint.x, closedPoint.y, new IMapCell.Floor());
 				final boolean visible = Boolean.TRUE.equals(level.visibleByPlayersFOV(closedPoint));
 				final IMessages msgs = game.getMessages();
-				game.getMessageService()
-						.write(msgs.youHearAGrindingSoundAndSeeTheWallsBehindYou(visible, false));
+				game.getMessageService().write(msgs.youHearAGrindingSoundAndSeeTheWallsBehindYou(visible, false));
 				game.putMapsForPlayersOnScreen();
 				game.putStatusPanelOfAllPlayers(false, true);
 				game.requestRendering();
@@ -139,8 +138,7 @@ public class AssassinCorridorEventHandler implements IEventHandler {
 					@Override
 					protected void run0() {
 						final IMessages msgs = game.getMessages();
-						game.getMessageService()
-								.write(msgs.youHearAGrindingSoundAndSeeTheWallsBehindYou(true, true));
+						game.getMessageService().write(msgs.youHearAGrindingSoundAndSeeTheWallsBehindYou(true, true));
 						level.set(closest.x, closest.y, new VanillaWall(0));
 					}
 

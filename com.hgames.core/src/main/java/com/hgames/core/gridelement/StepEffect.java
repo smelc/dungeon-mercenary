@@ -292,13 +292,11 @@ public final class StepEffect implements Serializable, IEventHandler {
 	}
 
 	@Override
-	public void kill(Game<?> game, IAnimate killed) {
-		/* Nothing to do */
+	public void removeAnimate(Game<?> game, IAnimate ae, boolean kill) {
 		/*
 		 * If you're tempted to do something here, look at Game::solveKill before
 		 */
-		/* FIXME CH DO ME IN A REMOVE CALLBACK INSTEAD OF KILL (MORE GENERAL) */
-		requestColorLightsUpdate(killed);
+		requestColorLightsUpdate(ae);
 	}
 
 	@Override

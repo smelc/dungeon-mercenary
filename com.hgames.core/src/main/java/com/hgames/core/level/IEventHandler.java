@@ -25,8 +25,8 @@ public interface IEventHandler extends Serializable {
 	public void preMove(IGame<?> game, IAnimate ae, Coord cdest);
 
 	/**
-	 * Callback done right after {@code ae} move. Beware that this call can
-	 * change {@code ae}'s inventory.
+	 * Callback done right after {@code ae} move. Beware that this call can change
+	 * {@code ae}'s inventory.
 	 * 
 	 * @param game
 	 * @param ae
@@ -42,7 +42,15 @@ public interface IEventHandler extends Serializable {
 	 */
 	public void pickup(Game<?> game, Level<?> pickupLevel, IAnimate animate, Item pickedUp, Coord where);
 
-	public void kill(Game<?> game, IAnimate killed);
+	/**
+	 * Callback done when {@code ae} is removed.
+	 * 
+	 * @param game
+	 * @param ae
+	 * @param kill
+	 *            Whether {@code ae} is removed because it is being killed.
+	 */
+	public void removeAnimate(Game<?> game, IAnimate ae, boolean kill);
 
 	/**
 	 * This method is called after {@link #postMove(Game, IAnimate, Coord)}.

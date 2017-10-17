@@ -693,28 +693,26 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 	 */
 	public void remove(/* @Nullable */ Game<?> game, IAnimate element, boolean kill, /* @Nullable */ Coord c,
 			boolean recovery) {
-		if (kill) {
-			assert element.getHealth() <= 0;
+		assert !kill || element.getHealth() <= 0;
 
-			if (stepEffects != null) {
-				// FIXME CH use BitSet when upgrading GWT version
-				Set<Integer> toRemove = null;
-				final int nbeh = stepEffects.size();
-				for (int i = 0; i < nbeh; i++) {
-					final IEventHandler eh = stepEffects.get(i);
-					eh.kill(game, element);
-					if (eh.shouldBeRemoved()) {
-						if (toRemove == null)
-							toRemove = new HashSet<Integer>();
-						toRemove.add(i);
-						if (Global.DEBUG)
-							Global.infoLog(Tags.GAME,
-									"Scheduling an instance of " + eh.getClass().getSimpleName() + " for removal");
-					}
+		if (stepEffects != null) {
+			// FIXME CH use BitSet when upgrading GWT version
+			Set<Integer> toRemove = null;
+			final int nbeh = stepEffects.size();
+			for (int i = 0; i < nbeh; i++) {
+				final IEventHandler eh = stepEffects.get(i);
+				eh.removeAnimate(game, element, kill);
+				if (eh.shouldBeRemoved()) {
+					if (toRemove == null)
+						toRemove = new HashSet<Integer>();
+					toRemove.add(i);
+					if (Global.DEBUG)
+						Global.infoLog(Tags.GAME,
+								"Scheduling an instance of " + eh.getClass().getSimpleName() + " for removal");
 				}
-				if (toRemove != null)
-					Lists.removeByIndexes(stepEffects, toRemove);
 			}
+			if (toRemove != null)
+				Lists.removeByIndexes(stepEffects, toRemove);
 		}
 
 		final Coord c_ = c == null ? element.toCoord() : c;

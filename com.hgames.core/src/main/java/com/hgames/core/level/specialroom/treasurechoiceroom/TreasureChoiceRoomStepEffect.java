@@ -11,8 +11,8 @@ import com.hgames.core.animations.IAnimation;
 import com.hgames.core.animations.IAnimationsPerformer;
 import com.hgames.core.game.Game;
 import com.hgames.core.game.GameExtras;
-import com.hgames.core.game.IGame;
 import com.hgames.core.game.GameExtras.ShortcutSuggestionKind;
+import com.hgames.core.game.IGame;
 import com.hgames.core.gridelement.IAnimate;
 import com.hgames.core.gridelement.IMapCell;
 import com.hgames.core.gridelement.IMapCell.Floor.FloorAttribute;
@@ -74,8 +74,7 @@ final class TreasureChoiceRoomStepEffect implements IEventHandler {
 	}
 
 	@Override
-	public void pickup(final Game<?> game, final Level<?> pickupLevel, IAnimate animate, Item pickedUp,
-			Coord where) {
+	public void pickup(final Game<?> game, final Level<?> pickupLevel, IAnimate animate, Item pickedUp, Coord where) {
 		if (toRemove) {
 			assert false;
 			return;
@@ -107,8 +106,8 @@ final class TreasureChoiceRoomStepEffect implements IEventHandler {
 						if (floor.hasAttribute(FloorAttribute.ITEM)) {
 							floor.remove(false, true, false);
 							/*
-							 * We could do it once and for all, but this covers
-							 * both the 1 tint and n tints cases and is KISS.
+							 * We could do it once and for all, but this covers both the 1 tint and n tints
+							 * cases and is KISS.
 							 */
 							game.putMapsForPlayersOnScreen();
 							game.putStatusPanelOfAllPlayers(false, true);
@@ -137,7 +136,7 @@ final class TreasureChoiceRoomStepEffect implements IEventHandler {
 	}
 
 	@Override
-	public void kill(Game<?> game, IAnimate killed) {
+	public void removeAnimate(Game<?> game, IAnimate ae, boolean kill) {
 		/* Nothing to do */
 	}
 
