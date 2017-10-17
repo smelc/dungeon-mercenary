@@ -496,7 +496,8 @@ public final class Grid<T> extends SkeletalGrid {
 
 	/** Discard any color-lighting data. */
 	public void clearColorLighting() {
-		colorFOV.clear();
+		if (colorFOV != null)
+			colorFOV.clear();
 	}
 
 	/**

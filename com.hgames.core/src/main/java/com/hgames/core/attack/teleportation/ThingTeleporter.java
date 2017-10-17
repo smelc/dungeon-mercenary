@@ -6,6 +6,7 @@ import com.hgames.core.Global;
 import com.hgames.core.Utils;
 import com.hgames.core.attack.IAttackSolver;
 import com.hgames.core.attack.IAttacker;
+import com.hgames.core.attack.SpellSolver;
 import com.hgames.core.game.Game;
 import com.hgames.core.gridelement.IAnimate;
 import com.hgames.core.gridelement.IMapCell;
@@ -18,6 +19,8 @@ import com.hgames.rhogue.game.IMessageService;
 import squidpony.squidmath.Coord;
 
 /**
+ * For teleportation of monsters/players, see {@link SpellSolver}.
+ * 
  * @author smelC
  */
 // XXX Maybe Movable could be used instead of T, or T extends Movable
@@ -81,8 +84,8 @@ public abstract class ThingTeleporter<T> {
 	protected abstract Iterable<Coord> getCandidateDestinations(Coord src, T atSrc);
 
 	/**
-	 * Method called when {@code t} (at {@code src}) is successfully teleported
-	 * to {@code dest}.
+	 * Method called when {@code t} (at {@code src}) is successfully teleported to
+	 * {@code dest}.
 	 */
 	protected abstract void addTeleportationInfo(Coord src, T t, Coord dest);
 

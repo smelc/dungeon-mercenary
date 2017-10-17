@@ -39,8 +39,8 @@ class LevelAddService implements ILevelAddService {
 	}
 
 	@Override
-	public boolean addAnimateElementAtOrFallback(boolean initial, IAnimate ae, Coord c, RNG detail,
-			Direction[] alts, boolean dry) {
+	public boolean addAnimateElementAtOrFallback(boolean initial, IAnimate ae, Coord c, RNG detail, Direction[] alts,
+			boolean dry) {
 		boolean put = addAnimateElementAt(initial, ae, c, alts, dry);
 		if (!put)
 			put |= addAnimateElementAtRandomLocation(initial, ae, detail, dry);
@@ -48,17 +48,21 @@ class LevelAddService implements ILevelAddService {
 	}
 
 	@Override
-	public boolean addAnimateElementAt(boolean initial, IAnimate ae, Coord c,
-			/* @Nullable */ Direction[] alts, boolean dry) {
+	public boolean addAnimateElementAt(boolean initial, IAnimate ae, Coord c, /* @Nullable */ Direction[] alts,
+			boolean dry) {
 		/* Try 'c' exactly */
-		if (level.addWalkerAt(initial, ae, c, dry))
+		if (level.addWalkerAt(initial, ae, c, dry)) {
+			requestColorUpdateLights(ae);
 			return true;
+		}
 
 		/* Try a cell close to 'c' */
 		if (alts != null) {
 			for (Direction alt : alts) {
-				if (alt != null && level.addWalkerAt(initial, ae, c.translate(alt), dry))
+				if (alt != null && level.addWalkerAt(initial, ae, c.translate(alt), dry)) {
+					requestColorUpdateLights(ae);
 					return true;
+				}
 			}
 		}
 
@@ -76,9 +80,8 @@ class LevelAddService implements ILevelAddService {
 	}
 
 	@Override
-	public int addBarrels(/* @Nullable */ HPool pool, RNG stable, RNG detail,
-			List<? extends BarrelNCoord> barrels, /* @Nullable */ PlacementFallbackStrategy strategy,
-			boolean dry) {
+	public int addBarrels(/* @Nullable */ HPool pool, RNG stable, RNG detail, List<? extends BarrelNCoord> barrels,
+			/* @Nullable */ PlacementFallbackStrategy strategy, boolean dry) {
 		final int bound = barrels.size();
 		if (bound == 0)
 			return 0;
@@ -86,8 +89,7 @@ class LevelAddService implements ILevelAddService {
 		final LevelPlacement placement = new LevelPlacement(level, null, stable, detail);
 		for (int i = 0; i < bound; ++i) {
 			final BarrelNCoord bnc = barrels.get(i);
-			final boolean placed = placement.placeBarrel(pool, level.mandatoryPath, bnc.bk, bnc.c, strategy,
-					dry);
+			final boolean placed = placement.placeBarrel(pool, level.mandatoryPath, bnc.bk, bnc.c, strategy, dry);
 			result += (placed ? 1 : 0);
 		}
 		return result;
@@ -109,4 +111,8 @@ class LevelAddService implements ILevelAddService {
 		return result;
 	}
 
+	private void requestColorUpdateLights(IAnimate ae) {
+		if (ae != null && ae.getLightColor() != null)
+			level.extras.colorLightingUpToDate &= false;
+	}
 }

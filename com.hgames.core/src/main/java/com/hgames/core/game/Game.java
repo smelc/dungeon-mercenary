@@ -576,7 +576,10 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 	public void solveKill(IAttacker attacker, IAnimate killed) {
 		{
 			final Level<?> kl = killed.getLevel();
-			kl.remove(this, killed, true, null, false);
+			if (kl == null)
+				Global.errLog(Tags.GAME, "Killed animate: " + killed + " has no level. This isn't good.");
+			else
+				kl.remove(this, killed, true, null, false);
 		}
 
 		if (killed.isPlayer())

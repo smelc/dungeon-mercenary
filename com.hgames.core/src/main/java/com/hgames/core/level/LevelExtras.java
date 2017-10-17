@@ -28,6 +28,12 @@ public class LevelExtras<T> implements Serializable {
 	protected final Level<T> level;
 
 	public boolean seenWhiteGhost = false;
+	/**
+	 * Whether color lighting is up-to-date. In this polarity, so that it's false
+	 * upon creating and deserialization. Updated when a light source moves, is
+	 * added, or is killed.
+	 */
+	public transient boolean colorLightingUpToDate = false;
 
 	private static final long serialVersionUID = 5955601992175305193L;
 
@@ -39,8 +45,8 @@ public class LevelExtras<T> implements Serializable {
 	 * @return The number of members of {@code team} around {@code center}, in a
 	 *         radius of {@code radius}.
 	 */
-	public boolean hasWalkableMemberOfIn(/* @Nullable */ HPool pool, Team team, Coord center,
-			boolean includeCenter, int radius) {
+	public boolean hasWalkableMemberOfIn(/* @Nullable */ HPool pool, Team team, Coord center, boolean includeCenter,
+			int radius) {
 		final int width = level.grid.map.length;
 		final int height = width == 0 ? 0 : level.grid.map[0].length;
 
@@ -62,8 +68,8 @@ public class LevelExtras<T> implements Serializable {
 			return false;
 		} else {
 			assert 1 < radius;
-			final ArrayList<Coord> circle = (ArrayList<Coord>) DungeonUtility.circle(center.x, center.y,
-					radius, pool == null ? null : pool.obtainALC());
+			final ArrayList<Coord> circle = (ArrayList<Coord>) DungeonUtility.circle(center.x, center.y, radius,
+					pool == null ? null : pool.obtainALC());
 			try {
 				final int bound = circle.size();
 				for (int i = 0; i < bound; i++) {
@@ -116,9 +122,9 @@ public class LevelExtras<T> implements Serializable {
 	/**
 	 * @return Whether {@code animate} got added
 	 */
-	public boolean addAnimateCloseToOrAtRandomLocation(boolean initial, RNG detail, IAnimate animate,
-			Coord where) {
-		boolean added = level.getAddService().addAnimateElementAtOrFallback(initial, animate, where, detail, Direction.OUTWARDS, false);
+	public boolean addAnimateCloseToOrAtRandomLocation(boolean initial, RNG detail, IAnimate animate, Coord where) {
+		boolean added = level.getAddService().addAnimateElementAtOrFallback(initial, animate, where, detail,
+				Direction.OUTWARDS, false);
 		if (!added)
 			added |= level.getAddService().addAnimateElementAtRandomLocation(initial, animate, detail, false);
 		return added;

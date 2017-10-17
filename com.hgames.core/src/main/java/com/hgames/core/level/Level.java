@@ -1161,6 +1161,9 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 	}
 
 	public void updateLights(HPool pool) {
+		assert !extras.colorLightingUpToDate : "Useless update of color lighting";
+		Global.logIfDebug(Tags.GAME, "Updating color lights", false);
+
 		final ArrayList<HLightSource> sources = pool.obtainALLS();
 		try {
 			if (teamToCoords != null) {
@@ -1189,10 +1192,9 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 					}
 				}
 			}
-			if (!sources.isEmpty()) {
-				grid.clearColorLighting();
-				grid.updateColorLighting(colorCenter, sources);
-			}
+			grid.clearColorLighting();
+			grid.updateColorLighting(colorCenter, sources);
+			extras.colorLightingUpToDate = true;
 		} finally {
 			pool.freeALLS(sources);
 		}

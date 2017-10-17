@@ -11,10 +11,10 @@ import com.hgames.core.game.Game;
 import com.hgames.core.game.IGame;
 import com.hgames.core.gridelement.floor.FloorTerrain;
 import com.hgames.core.gridelement.floor.FloorTerrain.Kind;
+import com.hgames.core.item.IRunic.RunicKind;
 import com.hgames.core.item.IRunics;
 import com.hgames.core.item.Item;
 import com.hgames.core.item.ItemWithRunics;
-import com.hgames.core.item.IRunic.RunicKind;
 import com.hgames.core.item.inventory.Inventory;
 import com.hgames.core.level.IEventHandler;
 import com.hgames.core.level.IQuest;
@@ -54,6 +54,7 @@ public final class StepEffect implements Serializable, IEventHandler {
 	@Override
 	public void preMove(IGame<?> game, IAnimate ae, Coord cdest) {
 		final boolean player = ae.isPlayer();
+		requestColorLightsUpdate(ae);
 		if (!player)
 			return;
 
@@ -208,8 +209,8 @@ public final class StepEffect implements Serializable, IEventHandler {
 
 			/* See if you can't wake up monsters engraved in cemetery */
 			/*
-			 * Monsters that can wake up are monsters close to you, if you're
-			 * close to a tomb.
+			 * Monsters that can wake up are monsters close to you, if you're close to a
+			 * tomb.
 			 */
 			if (adjacentToTomb(aec)) {
 				for (Direction d : Direction.values()) {
@@ -223,8 +224,7 @@ public final class StepEffect implements Serializable, IEventHandler {
 
 		if (lop == null) {
 			if (player && !onRedCarpetBefore && level.isRedCarpet(cdest.x, cdest.y))
-				game.getMessageService()
-						.write(game.getGlobal().messages.theFloorIsCoveredWithLuxuousCarpets());
+				game.getMessageService().write(game.getGlobal().messages.theFloorIsCoveredWithLuxuousCarpets());
 		} else {
 			switch (lop.kind) {
 			case BENCH:
@@ -236,8 +236,7 @@ public final class StepEffect implements Serializable, IEventHandler {
 			case MUD:
 			case TOMB:
 				/*
-				 * Waking up engraved monsters when walking close to a tomb is
-				 * done above
+				 * Waking up engraved monsters when walking close to a tomb is done above
 				 */
 				break;
 			case SHALLOW_WATER:
@@ -260,19 +259,16 @@ public final class StepEffect implements Serializable, IEventHandler {
 						assert item.isMetallic();
 						/* 1/15 chance to get rusty */
 						final IRunics runics = item.getRunics();
-						if (runics != null && 0 < runics.getLevel(RunicKind.VANILLA)
-								&& stable.nextInt(15) == 0) {
+						if (runics != null && 0 < runics.getLevel(RunicKind.VANILLA) && stable.nextInt(15) == 0) {
 							/*
-							 * Correct cast, because the item has a vanilla
-							 * runic.
+							 * Correct cast, because the item has a vanilla runic.
 							 */
 							final ItemWithRunics iwr = (ItemWithRunics) item;
 							final ItemWithRunics novel = iwr.addToRunicKindLevel(RunicKind.VANILLA, -1);
 							inventory.replace(iwr, novel);
 							rust |= true;
 							if (player) {
-								game.getMessageService().write(msgs.yourItemRusts(item),
-										Colors.MESSAGES_REDISH);
+								game.getMessageService().write(msgs.yourItemRusts(item), Colors.MESSAGES_REDISH);
 							}
 						}
 					}
@@ -280,8 +276,7 @@ public final class StepEffect implements Serializable, IEventHandler {
 					if (!onWaterBefore) {
 						/* Not on water before and on water now */
 						/*
-						 * If 'rust' is set, an item rusted already; no need to
-						 * tell the warning
+						 * If 'rust' is set, an item rusted already; no need to tell the warning
 						 */
 						game.getMessageService().write(msgs.youStartSwimming(hasMetallic && !rust));
 					}
@@ -300,9 +295,10 @@ public final class StepEffect implements Serializable, IEventHandler {
 	public void kill(Game<?> game, IAnimate killed) {
 		/* Nothing to do */
 		/*
-		 * If you're tempted to do something here, look at Game::solveKill
-		 * before
+		 * If you're tempted to do something here, look at Game::solveKill before
 		 */
+		/* FIXME CH DO ME IN A REMOVE CALLBACK INSTEAD OF KILL (MORE GENERAL) */
+		requestColorLightsUpdate(killed);
 	}
 
 	@Override
@@ -380,6 +376,11 @@ public final class StepEffect implements Serializable, IEventHandler {
 		return false;
 	}
 
+	private void requestColorLightsUpdate(IAnimate ae) {
+		if (ae != null && ae.getLightColor() != null)
+			level.extras.colorLightingUpToDate &= false;
+	}
+
 	/**
 	 * @param game
 	 * @param level
@@ -388,8 +389,7 @@ public final class StepEffect implements Serializable, IEventHandler {
 	 * @return Whether it was done, or if it can be done if {@code dryRun} is
 	 *         {@code true}
 	 */
-	public static <T> boolean wakeUpMonsterEngravedInCemetery(IGame<T> game, Level<?> level, Coord c,
-			boolean dryRun) {
+	public static <T> boolean wakeUpMonsterEngravedInCemetery(IGame<T> game, Level<?> level, Coord c, boolean dryRun) {
 		final IMapCell sge = level.grid.map[c.x][c.y];
 		switch (sge.getMapCellKind()) {
 		case FLOOR:
@@ -401,8 +401,7 @@ public final class StepEffect implements Serializable, IEventHandler {
 				return false;
 			if (!dryRun) {
 				if (Global.EXTRA_DEBUG)
-					Global.infoLog(Tags.GAME,
-							"Enqueueing raise engraved monster event at " + c.x + "," + c.y);
+					Global.infoLog(Tags.GAME, "Enqueueing raise engraved monster event at " + c.x + "," + c.y);
 				game.getScheduler().schedule(new RaiseEngravedMonsterEvent<T>((Game<T>) game, level, c));
 			}
 			return true;
