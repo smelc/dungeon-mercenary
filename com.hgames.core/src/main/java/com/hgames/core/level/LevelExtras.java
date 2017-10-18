@@ -122,14 +122,17 @@ public class LevelExtras<T> implements Serializable {
 	/**
 	 * @return Whether {@code animate} got added
 	 */
-	public boolean addAnimateCloseToOrAtRandomLocation(boolean initial, RNG detail, IAnimate animate, Coord where) {
-		boolean added = level.getAddService().addAnimateElementAtOrFallback(initial, animate, where, detail,
+	// FIXME CH Move me to ILevelAddService
+	public boolean addAnimateCloseToOrAtRandomLocation(Game<?> game, boolean initial, RNG detail, IAnimate animate,
+			Coord where) {
+		boolean added = level.getAddService().addAnimateElementAtOrFallback(game, initial, animate, where, detail,
 				Direction.OUTWARDS, false);
 		if (!added)
-			added |= level.getAddService().addAnimateElementAtRandomLocation(initial, animate, detail, false);
+			added |= level.getAddService().addAnimateElementAtRandomLocation(game, initial, animate, detail, false);
 		return added;
 	}
 
+	// FIXME CH Move me to ILevelAddService
 	public boolean addBarrelCloseTo(RNG stable, RNG detail, BarrelKind bk, Coord where, boolean dry) {
 		final LightLevelPlacement placement = new LightLevelPlacement(level, stable, detail);
 		boolean placed = placement.placeBarrel(null, where, bk, dry);
@@ -143,6 +146,7 @@ public class LevelExtras<T> implements Serializable {
 		return placed;
 	}
 
+	// FIXME CH Move me to ILevelAddService
 	public boolean addItemCloseTo(RNG stable, RNG detail, Item item, Coord destination, boolean dry) {
 		final LightLevelPlacement placement = new LightLevelPlacement(level, stable, detail);
 		boolean placed = placement.placeItem(destination, item, dry);

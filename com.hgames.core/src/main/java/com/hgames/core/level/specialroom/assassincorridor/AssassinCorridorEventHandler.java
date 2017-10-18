@@ -51,7 +51,12 @@ public class AssassinCorridorEventHandler implements IEventHandler {
 	}
 
 	@Override
-	public void postMove(Game<?> game, IAnimate ae, Coord cdest) {
+	public void postPlacement(Game<?> game, IAnimate ae, Coord cdest, boolean placementOrMove) {
+		if (placementOrMove) {
+			/* Don't activate on arrival, it'd be weird */
+			return;
+		}
+
 		assert (closedPoint == null) == (assassin == null);
 		if (isActivated())
 			return;

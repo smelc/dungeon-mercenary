@@ -65,7 +65,7 @@ public class ApparitionAnimation {
 
 		@Override
 		protected void run0() {
-			final boolean added = level.getAddService().addAnimateElementAt(false, animate, animate.toCoord(),
+			final boolean added = level.getAddService().addAnimateElementAt(game, false, animate, animate.toCoord(),
 					Direction.OUTWARDS, false);
 			final boolean visible;
 			if (added) {

@@ -25,7 +25,7 @@ public interface ILevelAddService {
 	 * @param dry
 	 *            {@code true} if this call should just check conditions.
 	 */
-	public boolean addAnimateElementAtOrFallback(boolean initial, IAnimate ae, Coord c, RNG detail,
+	public boolean addAnimateElementAtOrFallback(Game<?> game, boolean initial, IAnimate ae, Coord c, RNG detail,
 			/* @Nullable */ Collection<? extends Coord> alts, boolean dry);
 
 	/**
@@ -35,8 +35,8 @@ public interface ILevelAddService {
 	 * @param dry
 	 *            {@code true} if this call should just check conditions.
 	 */
-	public boolean addAnimateElementAtOrFallback(boolean initial, IAnimate ae, Coord c, RNG detail, Direction[] alts,
-			boolean dry);
+	public boolean addAnimateElementAtOrFallback(Game<?> game, boolean initial, IAnimate ae, Coord c, RNG detail,
+			Direction[] alts, boolean dry);
 
 	/**
 	 * This method places {@code ae} at {@code c}, or a cell adjacent to {@code c}
@@ -57,8 +57,8 @@ public interface ILevelAddService {
 	 * @param dry
 	 *            {@code true} if this call should just check conditions.
 	 */
-	public boolean addAnimateElementAt(boolean initial, IAnimate ae, Coord c, /* @Nullable */ Direction[] alts,
-			boolean dry);
+	public boolean addAnimateElementAt(Game<?> game, boolean initial, IAnimate ae, Coord c,
+			/* @Nullable */ Direction[] alts, boolean dry);
 
 	/**
 	 * This method places {@code ae} at a random cell in {@code this}. This method
@@ -67,7 +67,8 @@ public interface ILevelAddService {
 	 * @param ae
 	 * @return Whether {@code ae} could be added.
 	 */
-	public boolean addAnimateElementAtRandomLocation(boolean initial, IAnimate ae, RNG detail, boolean dry);
+	public boolean addAnimateElementAtRandomLocation(Game<?> game, boolean initial, IAnimate ae, RNG detail,
+			boolean dry);
 
 	/** @return The number of barrel(s) placed */
 	public int addBarrels(/* @Nullable */ HPool pool, RNG stable, RNG detail, List<? extends BarrelNCoord> barrels,

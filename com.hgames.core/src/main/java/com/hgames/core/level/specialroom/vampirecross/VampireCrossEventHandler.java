@@ -49,8 +49,8 @@ public class VampireCrossEventHandler implements IEventHandler {
 	}
 
 	@Override
-	public void postMove(Game<?> game, IAnimate ae, Coord cdest) {
-		if (!ae.isPlayer())
+	public void postPlacement(Game<?> game, IAnimate ae, Coord cdest, boolean placementOrMove) {
+		if (!ae.isPlayer() || placementOrMove)
 			return;
 		if (!cross.contains(cdest))
 			return;

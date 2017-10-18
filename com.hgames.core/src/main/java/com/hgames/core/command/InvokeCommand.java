@@ -33,7 +33,7 @@ public class InvokeCommand extends AbstractCommand {
 	}
 
 	@Override
-	protected void execute0(Game<?> game, IAnimate player) {
+	protected void execute0(final Game<?> game, IAnimate player) {
 		if (mkind == MKind.PLAYER) {
 			Global.errLog(Tags.GAME, "Cannot invoke a player");
 			return;
@@ -48,8 +48,7 @@ public class InvokeCommand extends AbstractCommand {
 			@Override
 			protected boolean doOnACell(int x, int y) {
 				final Coord c = Coord.get(x, y);
-				final boolean placed = level.getAddService().addAnimateElementAt(false, monster, c, null,
-						true);
+				final boolean placed = level.getAddService().addAnimateElementAt(game, false, monster, c, null, true);
 				if (placed)
 					destRef.set(c);
 				return placed;
@@ -64,8 +63,8 @@ public class InvokeCommand extends AbstractCommand {
 		if (ally)
 			monster.setTeam(Team.PLAYER_ALLIES);
 		monster.setCoord(dest);
-		final IAnimation apparition = ApparitionAnimation.create(game, level,
-				Lists.newSingletonArrayList(monster), Colors.WHITE, Colors.WHITE);
+		final IAnimation apparition = ApparitionAnimation.create(game, level, Lists.newSingletonArrayList(monster),
+				Colors.WHITE, Colors.WHITE);
 		game.getAnimationsPerformer().enqueueAnimation(apparition);
 	}
 

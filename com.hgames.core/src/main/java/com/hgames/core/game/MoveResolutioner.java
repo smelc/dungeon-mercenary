@@ -113,8 +113,8 @@ public final class MoveResolutioner<T> {
 					game.getMessageService().write(messages.theWhatFallsIntoTheChasm(animate));
 			} else {
 				final Coord start = animate.toCoord();
-				final boolean added = levelAtDepth.getAddService().addAnimateElementAtOrFallback(true, animate, start,
-						global.detailRNG, Direction.OUTWARDS, false);
+				final boolean added = levelAtDepth.getAddService().addAnimateElementAtOrFallback(game, true, animate,
+						start, global.detailRNG, Direction.OUTWARDS, false);
 				final Coord end = animate.toCoord();
 				if (added) {
 					Global.infoLog(Tags.GAME, "Added " + animate + " to level " + targetDepth);
@@ -263,29 +263,29 @@ public final class MoveResolutioner<T> {
 		/* Make the place for a2 */
 		level.remove(game, a1, false, null, false);
 
-		final boolean added2 = level.getAddService().addAnimateElementAt(false, a2, c1, null, true);
+		final boolean added2 = level.getAddService().addAnimateElementAt(game, false, a2, c1, null, true);
 		if (!added2) {
 			/* Rollback */
-			level.getAddService().addAnimateElementAt(false, a1, c1, null, false);
+			level.getAddService().addAnimateElementAt(game, false, a1, c1, null, false);
 			return false;
 		}
 		final boolean done = level.move(game, a2, c1);
 		if (!done) {
 			/* Rollback */
-			level.getAddService().addAnimateElementAt(false, a1, c1, null, false);
+			level.getAddService().addAnimateElementAt(game, false, a1, c1, null, false);
 			return false;
 		}
 
 		// TODO CH This doesn't make 'a1' trigger StepEffec
 
-		final boolean added1 = level.getAddService().addAnimateElementAt(false, a1, c2, null, true);
+		final boolean added1 = level.getAddService().addAnimateElementAt(game, false, a1, c2, null, true);
 		if (!added1) {
 			/* Rollback */
-			level.getAddService().addAnimateElementAt(false, a1, c1, null, false);
-			level.getAddService().addAnimateElementAt(false, a2, c2, null, false);
+			level.getAddService().addAnimateElementAt(game, false, a1, c1, null, false);
+			level.getAddService().addAnimateElementAt(game, false, a2, c2, null, false);
 			return false;
 		}
-		final boolean added1_ = level.getAddService().addAnimateElementAt(false, a1, c2, null, false);
+		final boolean added1_ = level.getAddService().addAnimateElementAt(game, false, a1, c2, null, false);
 		assert added1_;
 
 		return true;
@@ -302,7 +302,7 @@ public final class MoveResolutioner<T> {
 				Global.errLog(Tags.GAME, "A player should not be added to a new depth. The current depth must change.");
 				return false;
 			}
-			return toAddTo.extras.addAnimateCloseToOrAtRandomLocation(initial, detail, animate, destination);
+			return toAddTo.extras.addAnimateCloseToOrAtRandomLocation(game, initial, detail, animate, destination);
 		case BARREL:
 			final BarrelNCoord bnc = (BarrelNCoord) toAdd;
 			return toAddTo.extras.addBarrelCloseTo(game.getStableRNG(), detail, bnc.bk, destination, false);
@@ -348,7 +348,7 @@ public final class MoveResolutioner<T> {
 				@Override
 				public void run() {
 					final List<Coord> alts = alternativePlacementCells(element, novel, where, radiusFallback, down);
-					final boolean put = novel.getAddService().addAnimateElementAtOrFallback(true, element,
+					final boolean put = novel.getAddService().addAnimateElementAtOrFallback(game, true, element,
 							down ? novel.start : novel.exit, global.detailRNG, alts, false);
 					if (!put)
 						/* Should not happen, coz checked in changeLevel0 */
@@ -384,7 +384,7 @@ public final class MoveResolutioner<T> {
 				return TryMoveResult.NOT_CONSUMED;
 			}
 			final List<Coord> alts = alternativePlacementCells(element, dest, where, radiusFallback, down);
-			final boolean put = dest.getAddService().addAnimateElementAtOrFallback(true, element,
+			final boolean put = dest.getAddService().addAnimateElementAtOrFallback(game, true, element,
 					down ? dest.start : dest.exit, global.detailRNG, alts, dry);
 			if (put) {
 				final boolean destIsScheduled = game.isBeingScheduled(dest);
@@ -652,7 +652,7 @@ public final class MoveResolutioner<T> {
 				toAddToNewDepth.remove(d);
 			}
 			/* dry call */
-			if (!next.getAddService().addAnimateElementAtOrFallback(true, trigger, down ? next.start : next.exit,
+			if (!next.getAddService().addAnimateElementAtOrFallback(game, true, trigger, down ? next.start : next.exit,
 					game.global.detailRNG, Direction.CARDINALS, true))
 				throw new UnbuildableLevel("Player cannot be placed");
 			toReschedule = null;
@@ -784,7 +784,7 @@ public final class MoveResolutioner<T> {
 			switch (addable.getMovableKind()) {
 			case ANIMATE: {
 				final IAnimate animate = (IAnimate) addable;
-				final boolean placed = next.getAddService().addAnimateElementAtOrFallback(true, animate,
+				final boolean placed = next.getAddService().addAnimateElementAtOrFallback(game, true, animate,
 						animate.toCoord(), detail, Direction.OUTWARDS, false);
 				if (!placed && Global.DEBUG)
 					Global.infoLog(Tags.GAME, "Could not place monster that fell to depth " + next.depth + ": "

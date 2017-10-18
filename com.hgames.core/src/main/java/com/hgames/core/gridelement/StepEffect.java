@@ -147,7 +147,11 @@ public final class StepEffect implements Serializable, IEventHandler {
 	}
 
 	@Override
-	public void postMove(Game<?> game, IAnimate ae, Coord cdest) {
+	public void postPlacement(Game<?> game, IAnimate ae, Coord cdest, boolean placementOrMove) {
+		requestColorLightsUpdate(ae);
+
+		// FIXME CH Introduce methods
+
 		final IMapCell[][] map = level.grid.map;
 		final IMapCell sge = map[cdest.x][cdest.y];
 		final boolean player = ae.isPlayer();
@@ -408,5 +412,10 @@ public final class StepEffect implements Serializable, IEventHandler {
 			return false;
 		}
 		throw Utils.newUnmatchedISE(sge.getMapCellKind());
+	}
+
+	private void requestColorUpdateLights(IAnimate ae) {
+		if (ae != null && ae.getLightColor() != null)
+			level.extras.colorLightingUpToDate &= false;
 	}
 }

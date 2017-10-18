@@ -614,7 +614,8 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 
 	/**
 	 * Moves {@code ge} to {@code cdest} (that may not be adjacent). The move must
-	 * be valid already. Beware that this call can change {@code ae}'s inventory.
+	 * be valid already. Beware that this call can do quite a lot of stuff (for
+	 * example change {@code ae}'s inventory, or add/remove walls).
 	 * 
 	 * @param game
 	 * @param ge
@@ -661,8 +662,8 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 			BitSet toRemove = null;
 			for (int i = 0; i < nbse; i++) {
 				final IEventHandler stepEffect = stepEffects.get(i);
-				/* Can mute the inventory */
-				stepEffect.postMove(game, ge, cdest);
+				/* Can do a lot of stuff */
+				stepEffect.postPlacement(game, ge, cdest, false);
 				if (stepEffect.shouldBeRemoved()) {
 					if (toRemove == null)
 						toRemove = new BitSet();
@@ -1656,6 +1657,8 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 	 * 
 	 * @return Whether {@code ae} could be added.
 	 */
+	// FIXME FIXME FIXME Check if callers need to notify StepEffect and at the very
+	// least show it in this API.
 	boolean addWalkerAt(boolean initial, IAnimate ae, Coord c, boolean dry) {
 		if (c.x < 0 || c.y < 0)
 			return false;
@@ -1689,6 +1692,8 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 	 * @param engraved
 	 *            Whether the monster is engraved.
 	 */
+	// FIXME FIXME FIXME Check if callers need to notify StepEffect and at the very
+	// least show it in this API.
 	boolean setWalkerOrEngraved(Grid<?> g, Coord p, IAnimate e, boolean engraved, boolean dry) {
 		final IMapCell mc = g.map[p.x][p.y];
 		switch (mc.getMapCellKind()) {

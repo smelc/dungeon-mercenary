@@ -191,7 +191,7 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 			 */
 			for (IAnimate player : players) {
 				/* This call updates 'player''s position */
-				final boolean put = first.getAddService().addAnimateElementAtOrFallback(true, player, first.start,
+				final boolean put = first.getAddService().addAnimateElementAtOrFallback(this, true, player, first.start,
 						stable, Direction.CARDINALS, false);
 				if (!put)
 					throw new UnbuildableLevel("Cannot place player: " + player);

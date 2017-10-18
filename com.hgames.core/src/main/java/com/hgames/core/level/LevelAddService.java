@@ -1,11 +1,16 @@
 package com.hgames.core.level;
 
+import java.util.BitSet;
 import java.util.Collection;
 import java.util.List;
 
+import com.hgames.core.Global;
+import com.hgames.core.game.Game;
 import com.hgames.core.gridelement.IAnimate;
 import com.hgames.core.item.ItemNCoord;
 import com.hgames.core.pool.HPool;
+import com.hgames.lib.collection.list.Lists;
+import com.hgames.rhogue.Tags;
 
 import squidpony.squidgrid.Direction;
 import squidpony.squidmath.Coord;
@@ -23,36 +28,37 @@ class LevelAddService implements ILevelAddService {
 	}
 
 	@Override
-	public boolean addAnimateElementAtOrFallback(boolean initial, IAnimate ae, Coord c, RNG detail,
+	public boolean addAnimateElementAtOrFallback(Game<?> game, boolean initial, IAnimate ae, Coord c, RNG detail,
 			/* @Nullable */ Collection<? extends Coord> alts, boolean dry) {
-		boolean put = addAnimateElementAt(initial, ae, c, null, dry);
+		boolean put = addAnimateElementAt(game, initial, ae, c, null, dry);
 		if (!put && alts != null) {
 			for (Coord alt : alts) {
-				put |= addAnimateElementAt(initial, ae, alt, null, dry);
+				put |= addAnimateElementAt(game, initial, ae, alt, null, dry);
 				if (put)
 					break;
 			}
 		}
 		if (!put)
-			put |= addAnimateElementAtRandomLocation(initial, ae, detail, dry);
+			put |= addAnimateElementAtRandomLocation(game, initial, ae, detail, dry);
 		return put;
 	}
 
 	@Override
-	public boolean addAnimateElementAtOrFallback(boolean initial, IAnimate ae, Coord c, RNG detail, Direction[] alts,
-			boolean dry) {
-		boolean put = addAnimateElementAt(initial, ae, c, alts, dry);
+	public boolean addAnimateElementAtOrFallback(Game<?> game, boolean initial, IAnimate ae, Coord c, RNG detail,
+			Direction[] alts, boolean dry) {
+		boolean put = addAnimateElementAt(game, initial, ae, c, alts, dry);
 		if (!put)
-			put |= addAnimateElementAtRandomLocation(initial, ae, detail, dry);
+			put |= addAnimateElementAtRandomLocation(game, initial, ae, detail, dry);
 		return put;
 	}
 
 	@Override
-	public boolean addAnimateElementAt(boolean initial, IAnimate ae, Coord c, /* @Nullable */ Direction[] alts,
-			boolean dry) {
+	public boolean addAnimateElementAt(Game<?> game, boolean initial, IAnimate ae, Coord c,
+			/* @Nullable */ Direction[] alts, boolean dry) {
 		/* Try 'c' exactly */
 		if (level.addWalkerAt(initial, ae, c, dry)) {
-			requestColorUpdateLights(ae);
+			if (!dry)
+				notifyPlacement(game, ae);
 			return true;
 		}
 
@@ -60,7 +66,7 @@ class LevelAddService implements ILevelAddService {
 		if (alts != null) {
 			for (Direction alt : alts) {
 				if (alt != null && level.addWalkerAt(initial, ae, c.translate(alt), dry)) {
-					requestColorUpdateLights(ae);
+					notifyPlacement(game, ae);
 					return true;
 				}
 			}
@@ -70,10 +76,11 @@ class LevelAddService implements ILevelAddService {
 	}
 
 	@Override
-	public boolean addAnimateElementAtRandomLocation(boolean initial, IAnimate ae, RNG detail, boolean dry) {
+	public boolean addAnimateElementAtRandomLocation(Game<?> game, boolean initial, IAnimate ae, RNG detail,
+			boolean dry) {
 		final boolean waterborn = ae.getMonsterKind().isWaterborn();
 		for (Coord c : detail.getRandomStartIterable(waterborn ? level.deepWaters : level.floors)) {
-			if (addAnimateElementAt(initial, ae, c, Direction.OUTWARDS, dry))
+			if (addAnimateElementAt(game, initial, ae, c, Direction.OUTWARDS, dry))
 				return true;
 		}
 		return false;
@@ -111,8 +118,30 @@ class LevelAddService implements ILevelAddService {
 		return result;
 	}
 
-	private void requestColorUpdateLights(IAnimate ae) {
-		if (ae != null && ae.getLightColor() != null)
-			level.extras.colorLightingUpToDate &= false;
+	private void notifyPlacement(Game<?> game, IAnimate ae) {
+		final List<IEventHandler> stepEffects = level.stepEffects;
+		if (stepEffects == null)
+			return;
+
+		final int nbse = stepEffects.size();
+
+		{
+			BitSet toRemove = null;
+			for (int i = 0; i < nbse; i++) {
+				final IEventHandler stepEffect = stepEffects.get(i);
+				/* Can do a lot of stuff */
+				stepEffect.postPlacement(game, ae, ae.toCoord(), true);
+				if (stepEffect.shouldBeRemoved()) {
+					if (toRemove == null)
+						toRemove = new BitSet();
+					toRemove.set(i);
+					if (Global.DEBUG)
+						Global.infoLog(Tags.GAME,
+								"Scheduling an instance of " + stepEffect.getClass().getSimpleName() + " for removal");
+				}
+			}
+			if (toRemove != null)
+				Lists.removeByIndexes(stepEffects, toRemove);
+		}
 	}
 }
