@@ -21,8 +21,8 @@ import com.hgames.core.command.UnreadyCommand;
 import com.hgames.core.gridelement.Animates;
 import com.hgames.core.gridelement.IAnimate;
 import com.hgames.core.gridelement.IMapCell;
-import com.hgames.core.gridelement.IMapCell.MapCellKind;
 import com.hgames.core.gridelement.IMapCell.Floor.FloorAttribute;
+import com.hgames.core.gridelement.IMapCell.MapCellKind;
 import com.hgames.core.item.Item;
 import com.hgames.core.item.spell.Spell;
 import com.hgames.core.level.Level;
@@ -56,8 +56,8 @@ public final class GameExtras<T> {
 
 	/**
 	 * When a value of this map hits the number in
-	 * {@link #shortcutToNextSuggestion}, a message is shown, suggesting the use
-	 * of the shortcut. Value sin this map are always lower than in
+	 * {@link #shortcutToNextSuggestion}, a message is shown, suggesting the use of
+	 * the shortcut. Value sin this map are always lower than in
 	 * {@link #shortcutToNextSuggestion}.
 	 */
 	private final EnumMap<ShortcutSuggestionKind, Integer> shortcutToActionCount;
@@ -69,10 +69,8 @@ public final class GameExtras<T> {
 		this.game = game;
 		this.score = score;
 		this.killers = killers;
-		this.shortcutToActionCount = new EnumMap<ShortcutSuggestionKind, Integer>(
-				ShortcutSuggestionKind.class);
-		this.shortcutToNextSuggestion = new EnumMap<ShortcutSuggestionKind, Integer>(
-				ShortcutSuggestionKind.class);
+		this.shortcutToActionCount = new EnumMap<ShortcutSuggestionKind, Integer>(ShortcutSuggestionKind.class);
+		this.shortcutToNextSuggestion = new EnumMap<ShortcutSuggestionKind, Integer>(ShortcutSuggestionKind.class);
 		for (ShortcutSuggestionKind ssk : ShortcutSuggestionKind.values())
 			shortcutToNextSuggestion.put(ssk, 1);
 		this.highlights = new ArrayList<InRightPartElement>();
@@ -80,10 +78,9 @@ public final class GameExtras<T> {
 
 	/**
 	 * @param c
-	 * @return The coordinate corresponding to {@code c}, according to the
-	 *         portion of the map being shown now; in SquidLib's coordinates
-	 *         ((0,0) is top left). It may be negative if it is not being shown
-	 *         now.
+	 * @return The coordinate corresponding to {@code c}, according to the portion
+	 *         of the map being shown now; in SquidLib's coordinates ((0,0) is top
+	 *         left). It may be negative if it is not being shown now.
 	 * 
 	 *         <p>
 	 *         Or {@code null} if unavailable.
@@ -104,7 +101,7 @@ public final class GameExtras<T> {
 			final Level<?> current = livingPlayer.getLevel();
 			if (current != where || current == null)
 				continue;
-			if (Boolean.TRUE.equals(current.visibleByPlayersFOV(wherec)))
+			if (Boolean.TRUE.equals(current.getFovService().visibleByPlayersFOV(wherec)))
 				return true;
 		}
 		return false;
@@ -394,8 +391,8 @@ public final class GameExtras<T> {
 	 * @param c
 	 *            Where {@code sge} is.
 	 */
-	public static <T> /* @Nullable */ InRightPartElement rightPartElementOf(HColorCenter<T> hcc,
-			Level<T> current, /* @Nullable */ IMapCell sge, Coord c, boolean includePlayer) {
+	public static <T> /* @Nullable */ InRightPartElement rightPartElementOf(HColorCenter<T> hcc, Level<T> current,
+			/* @Nullable */ IMapCell sge, Coord c, boolean includePlayer) {
 		if (sge == null)
 			return null;
 		switch (sge.getMapCellKind()) {

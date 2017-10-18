@@ -24,7 +24,7 @@ public abstract class BinaryAttackSolverSkeleton<T> extends IAttackSolver.Skelet
 		if (isAttackedVisible == null) {
 			/* Need to compute it */
 			isAttackedVisible = attacked.isPlayer() || (attacked.hasLevel() && Boolean.TRUE
-					.equals(attacked.getLevel().visibleByPlayersFOV(attacked.getX(), attacked.getY())));
+					.equals(attacked.getLevel().getFovService().visibleByPlayersFOV(attacked.getX(), attacked.getY())));
 			if (isAttackedVisible == null)
 				isAttackedVisible = false;
 			assert isAttackedVisible != null;

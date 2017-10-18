@@ -18,6 +18,7 @@ import com.hgames.core.gridelement.wall.Forge;
 import com.hgames.core.gridelement.wall.ItemOnRack;
 import com.hgames.core.gridelement.wall.Torch;
 import com.hgames.core.level.AltarAffectedPerlinCells.PatternKind;
+import com.hgames.core.level.ILevelFovService;
 import com.hgames.core.level.Level;
 import com.hgames.core.level.Level.DestroyKind;
 import com.hgames.core.level.LightLevelPlacement;
@@ -46,8 +47,8 @@ public class WallTeleporter extends ThingTeleporter<IMapCell.Wall> {
 			if (wall.getWallKind() != WallKind.VANILLA)
 				return wall;
 			/*
-			 * We don't allow to teleport vanilla walls on edges of the map. It
-			 * would allow to duplicate walls.
+			 * We don't allow to teleport vanilla walls on edges of the map. It would allow
+			 * to duplicate walls.
 			 */
 			return level.grid.isOnEdge(src.x, src.y) ? null : wall;
 		}
@@ -72,9 +73,8 @@ public class WallTeleporter extends ThingTeleporter<IMapCell.Wall> {
 			final Boolean upOrDown = level.isStartOrExit(srcCoord);
 			if (upOrDown == null) {
 				Global.errLog(Tags.GAME,
-						getClass().getSimpleName()
-								+ "::getCandidateDestinations for case STAIR. Received coord (" + srcCoord
-								+ ") is neither entry nor exit of the level");
+						getClass().getSimpleName() + "::getCandidateDestinations for case STAIR. Received coord ("
+								+ srcCoord + ") is neither entry nor exit of the level");
 				return Collections.emptyList();
 			}
 			return llp.getStairPlacementIterable(upOrDown, 256);
@@ -93,8 +93,7 @@ public class WallTeleporter extends ThingTeleporter<IMapCell.Wall> {
 		switch (src.getWallKind()) {
 		case ALTAR: {
 			final Altar a = (Altar) src;
-			final boolean placed = placement.placeAltar(destCoord, PatternKind.SQUARE, a.ak, a.isActive(),
-					false);
+			final boolean placed = placement.placeAltar(destCoord, PatternKind.SQUARE, a.ak, a.isActive(), false);
 			if (placed)
 				destroyWall(srcCoord);
 			return placed;
@@ -115,16 +114,15 @@ public class WallTeleporter extends ThingTeleporter<IMapCell.Wall> {
 		}
 		case FORGE: {
 			final Forge forge = (Forge) src;
-			final boolean placed = placement.placeForge(forge.getForgeKind(), forge.getMeltingCharges(),
-					false);
+			final boolean placed = placement.placeForge(forge.getForgeKind(), forge.getMeltingCharges(), false);
 			if (placed)
 				destroyWall(srcCoord);
 			return placed;
 		}
 		case ITEM_ON_RACK: {
 			final ItemOnRack itemOnRack = (ItemOnRack) src;
-			final boolean placed = placement.placeItemOnRack(destCoord.x, destCoord.y, itemOnRack.getItem(),
-					false, false);
+			final boolean placed = placement.placeItemOnRack(destCoord.x, destCoord.y, itemOnRack.getItem(), false,
+					false);
 			if (placed)
 				destroyWall(srcCoord);
 			return placed;
@@ -136,8 +134,8 @@ public class WallTeleporter extends ThingTeleporter<IMapCell.Wall> {
 				/* Update level#{start,exit} */
 				placement.placeStair(destCoord.x, destCoord.y, upOrDown, false);
 				/*
-				 * Stair was moved already, but let's place rubble where the old
-				 * stair was. Doesn't affect level#{start,exit}
+				 * Stair was moved already, but let's place rubble where the old stair was.
+				 * Doesn't affect level#{start,exit}
 				 */
 				destroyWall(srcCoord);
 				if (Global.DEBUG)
@@ -150,10 +148,9 @@ public class WallTeleporter extends ThingTeleporter<IMapCell.Wall> {
 			final boolean placed = placement.placeTorch(destCoord.x, destCoord.y, torch.isLit(), false);
 			if (placed)
 				/*
-				 * As this call doesn't destroy the wall if on the map's edge,
-				 * we created a wall. But it's harmless, since the torch was
-				 * moved so you cannot create an infinite number of walls
-				 * easily.
+				 * As this call doesn't destroy the wall if on the map's edge, we created a
+				 * wall. But it's harmless, since the torch was moved so you cannot create an
+				 * infinite number of walls easily.
 				 */
 				destroyWall(srcCoord);
 			return placed;
@@ -166,8 +163,8 @@ public class WallTeleporter extends ThingTeleporter<IMapCell.Wall> {
 				mandatoryPath = level.getMapService().getMandatoryPath();
 				if (mandatoryPath == null) {
 					// Then try harder
-					final Queue<Coord> path = level.getMapService().getPathBetweenWalls(level.start.x,
-							level.start.y, level.exit.x, level.exit.y, true);
+					final Queue<Coord> path = level.getMapService().getPathBetweenWalls(level.start.x, level.start.y,
+							level.exit.x, level.exit.y, true);
 					if (path == null) {
 						assert false;
 						return false;
@@ -187,9 +184,10 @@ public class WallTeleporter extends ThingTeleporter<IMapCell.Wall> {
 	@Override
 	protected void addTeleportationInfo(Coord src, IMapCell.Wall t, Coord dest) {
 		final IMessages messages = game.getMessages();
-		if (Boolean.TRUE.equals(level.visibleByPlayersFOV(src)))
+		final ILevelFovService fov = level.getFovService();
+		if (Boolean.TRUE.equals(fov.visibleByPlayersFOV(src)))
 			toPourInto.addInfo(messages.theWallTeleportsInABlueHaze(true, t.getWallKind()));
-		if (Boolean.TRUE.equals(level.visibleByPlayersFOV(dest)))
+		if (Boolean.TRUE.equals(fov.visibleByPlayersFOV(dest)))
 			toPourInto.addInfo(messages.theWallTeleportsInABlueHaze(false, t.getWallKind()));
 	}
 

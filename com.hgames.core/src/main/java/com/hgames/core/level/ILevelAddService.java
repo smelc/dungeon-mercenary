@@ -13,14 +13,15 @@ import squidpony.squidmath.Coord;
 import squidpony.squidmath.RNG;
 
 /**
+ * Methods to add stuff to instances of {@link Level}.
+ * 
  * @author smelC
  */
 public interface ILevelAddService {
 
 	/**
 	 * @param alts
-	 *            The allowed coords besides {@code c}, before using the
-	 *            fallback.
+	 *            The allowed coords besides {@code c}, before using the fallback.
 	 * @param dry
 	 *            {@code true} if this call should just check conditions.
 	 */
@@ -34,13 +35,13 @@ public interface ILevelAddService {
 	 * @param dry
 	 *            {@code true} if this call should just check conditions.
 	 */
-	public boolean addAnimateElementAtOrFallback(boolean initial, IAnimate ae, Coord c, RNG detail,
-			Direction[] alts, boolean dry);
+	public boolean addAnimateElementAtOrFallback(boolean initial, IAnimate ae, Coord c, RNG detail, Direction[] alts,
+			boolean dry);
 
 	/**
-	 * This method places {@code ae} at {@code c}, or a cell adjacent to
-	 * {@code c} (if alts is non-null). {@code ae} can be a player or a monster.
-	 * This method mutes {@code ae}'s location if it returns {@code true}.
+	 * This method places {@code ae} at {@code c}, or a cell adjacent to {@code c}
+	 * (if alts is non-null). {@code ae} can be a player or a monster. This method
+	 * mutes {@code ae}'s location if it returns {@code true}.
 	 * 
 	 * <p>
 	 * If you're moving an element, prefer calling
@@ -50,18 +51,18 @@ public interface ILevelAddService {
 	 * @param ae
 	 * @param c
 	 * @param alts
-	 *            The alternative to use from {@code c} if can't place at
-	 *            {@code c}. {@code null} for none.
+	 *            The alternative to use from {@code c} if can't place at {@code c}.
+	 *            {@code null} for none.
 	 * @return Whether {@code ae} could be added.
 	 * @param dry
 	 *            {@code true} if this call should just check conditions.
 	 */
-	public boolean addAnimateElementAt(boolean initial, IAnimate ae, Coord c,
-			/* @Nullable */ Direction[] alts, boolean dry);
+	public boolean addAnimateElementAt(boolean initial, IAnimate ae, Coord c, /* @Nullable */ Direction[] alts,
+			boolean dry);
 
 	/**
-	 * This method places {@code ae} at a random cell in {@code this}. This
-	 * method mutes {@code ae}'s location if it returns {@code true}.
+	 * This method places {@code ae} at a random cell in {@code this}. This method
+	 * mutes {@code ae}'s location if it returns {@code true}.
 	 * 
 	 * @param ae
 	 * @return Whether {@code ae} could be added.
@@ -69,9 +70,8 @@ public interface ILevelAddService {
 	public boolean addAnimateElementAtRandomLocation(boolean initial, IAnimate ae, RNG detail, boolean dry);
 
 	/** @return The number of barrel(s) placed */
-	public int addBarrels(/* @Nullable */ HPool pool, RNG stable, RNG detail,
-			List<? extends BarrelNCoord> barrels, /* @Nullable */ PlacementFallbackStrategy strategy,
-			boolean dry);
+	public int addBarrels(/* @Nullable */ HPool pool, RNG stable, RNG detail, List<? extends BarrelNCoord> barrels,
+			/* @Nullable */ PlacementFallbackStrategy strategy, boolean dry);
 
 	/** @return The number of item(s) placed */
 	public int addItems(/* @Nullable */ HPool pool, RNG stable, RNG detail, List<? extends ItemNCoord> items,

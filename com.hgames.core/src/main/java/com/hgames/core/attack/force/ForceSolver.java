@@ -11,10 +11,10 @@ import com.hgames.core.gridelement.IAnimate;
 import com.hgames.core.gridelement.IMapCell;
 import com.hgames.core.gridelement.IMapCell.Floor.FloorAttribute;
 import com.hgames.core.item.IRunic;
+import com.hgames.core.item.IRunic.RunicKind;
 import com.hgames.core.item.Item;
 import com.hgames.core.item.ItemNCoord;
 import com.hgames.core.item.ItemWithRunics;
-import com.hgames.core.item.IRunic.RunicKind;
 import com.hgames.core.item.spell.Spell;
 import com.hgames.core.item.spell.Spell.SpellKind;
 import com.hgames.core.item.weapon.Weapon;
@@ -22,8 +22,8 @@ import com.hgames.core.level.BarrelKind;
 import com.hgames.core.level.BarrelNCoord;
 import com.hgames.core.level.Level;
 import com.hgames.core.level.LightLevelPlacement;
-import com.hgames.core.level.Movable;
 import com.hgames.core.level.LightLevelPlacement.PlacementResult;
+import com.hgames.core.level.Movable;
 import com.hgames.core.level.Movable.MovableKind;
 import com.hgames.core.messages.IMessages;
 import com.hgames.lib.color.IColor;
@@ -248,9 +248,9 @@ public abstract class ForceSolver<T> extends IAttackSolver.Skeleton<T, IAnimate>
 		final IColor forceColor = RunicKind.FORCE.getColor();
 
 		/*
-		 * Note: a 0 force animate push doesn't explode the blocking barrel if
-		 * any. It'd be weird. We only do it for item and barrel pushing,
-		 * because only the player can do it; and it is fun.
+		 * Note: a 0 force animate push doesn't explode the blocking barrel if any. It'd
+		 * be weird. We only do it for item and barrel pushing, because only the player
+		 * can do it; and it is fun.
 		 */
 
 		if (blocker != null && 0 < effectiveFlyingDistance) {
@@ -266,8 +266,8 @@ public abstract class ForceSolver<T> extends IAttackSolver.Skeleton<T, IAnimate>
 				doDamages(flyer, crashedInto, flightDamages, true);
 				final boolean crashedIntoDies = crashedInto.isDead();
 				if (visibleByPlayersFOV(flyer))
-					addInfo(msgs.crashesAgainstThe(dealer, flyer, crashedInto, dies, crashedIntoDies,
-							trigger), forceColor);
+					addInfo(msgs.crashesAgainstThe(dealer, flyer, crashedInto, dies, crashedIntoDies, trigger),
+							forceColor);
 				break;
 			case BARREL:
 				final BarrelKind bk = (BarrelKind) blocker.get();
@@ -315,8 +315,7 @@ public abstract class ForceSolver<T> extends IAttackSolver.Skeleton<T, IAnimate>
 					try {
 						game.moveResolutioner.makeFallToNextLevel(flevel, flyer, dest, flyer.toCoord());
 					} catch (PlayerChangeLevelException e) {
-						game.getMessageService().write(game.getMessages().theWhatFallsIntoTheChasm(flyer),
-								forceColor);
+						game.getMessageService().write(game.getMessages().theWhatFallsIntoTheChasm(flyer), forceColor);
 						game.enqueueChangeLevelRunnable(e.addPlayer);
 					}
 					return;
@@ -356,8 +355,7 @@ public abstract class ForceSolver<T> extends IAttackSolver.Skeleton<T, IAnimate>
 		switch (flyer.getKind()) {
 		case ANIMATE:
 			assert 0 < effectiveFlyingDistance;
-			Global.errLog(Tags.GAME,
-					AffectedKind.ANIMATE + " should have been handled in solveAnimateFlight");
+			Global.errLog(Tags.GAME, AffectedKind.ANIMATE + " should have been handled in solveAnimateFlight");
 			return;
 		case BARREL:
 			final BarrelKind bk = (BarrelKind) flyer.get();
@@ -386,8 +384,7 @@ public abstract class ForceSolver<T> extends IAttackSolver.Skeleton<T, IAnimate>
 		switch (mc.getMapCellKind()) {
 		case CHASM:
 			/*
-			 * Having a barrel or item on a chasm is impossible: it falls to the
-			 * next Level.
+			 * Having a barrel or item on a chasm is impossible: it falls to the next Level.
 			 */
 			makeItemOrBarrelFallToNextLevel(level, toAdd, dest, src);
 			/* Blocker doesn't count in this case */
@@ -451,8 +448,7 @@ public abstract class ForceSolver<T> extends IAttackSolver.Skeleton<T, IAnimate>
 		}
 	}
 
-	private boolean makeItemOrBarrelFallToNextLevel(Level<?> level, Movable m, Coord dst,
-			Coord toRemoveFrom) {
+	private boolean makeItemOrBarrelFallToNextLevel(Level<?> level, Movable m, Coord dst, Coord toRemoveFrom) {
 		switch (m.getMovableKind()) {
 		case ANIMATE:
 			assert false;
@@ -463,7 +459,7 @@ public abstract class ForceSolver<T> extends IAttackSolver.Skeleton<T, IAnimate>
 				if (Global.DEBUG)
 					Global.infoLog(Tags.GAME, m + " falls from the level at " + dst);
 				game.moveResolutioner.makeFallToNextLevel(level, m, dst, toRemoveFrom);
-				if (Boolean.TRUE.equals(level.visibleByPlayersFOV(toRemoveFrom)))
+				if (Boolean.TRUE.equals(level.getFovService().visibleByPlayersFOV(toRemoveFrom)))
 					addInfo(game.getMessages().theWhatFallsIntoTheChasm(m));
 				return true;
 			} catch (PlayerChangeLevelException e) {

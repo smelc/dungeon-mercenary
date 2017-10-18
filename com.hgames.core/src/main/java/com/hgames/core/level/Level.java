@@ -53,7 +53,6 @@ import com.hgames.core.level.specialroom.SpecialRoomCreatorInput;
 import com.hgames.core.level.specialroom.SpecialRoomCreatorResult;
 import com.hgames.core.level.specialroom.SpecialRoomKind;
 import com.hgames.core.level.specialroom.SpecialRoomZones;
-import com.hgames.core.lighting.HLightSource;
 import com.hgames.core.monster.AI;
 import com.hgames.core.monster.IMonsterGenerator;
 import com.hgames.core.monster.MKind;
@@ -61,7 +60,6 @@ import com.hgames.core.move.IMoveResolution;
 import com.hgames.core.move.MoveOption;
 import com.hgames.core.pool.HPool;
 import com.hgames.core.team.Team;
-import com.hgames.lib.Exceptions;
 import com.hgames.lib.GwtIncompatible;
 import com.hgames.lib.collection.Union;
 import com.hgames.lib.collection.Unions;
@@ -152,6 +150,7 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 
 	protected final double torchesRadius;
 	private transient ILevelAddService addService;
+	private transient ILevelFovService fovService;
 	private transient ILevelMapService mapService;
 
 	/**
@@ -184,9 +183,6 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 
 	/** Maps for non waterborn, flying monsters. Lazily initialized. */
 	transient SearchMaps flyersMap;
-
-	/** The last result of the computation of the player's fov */
-	protected transient/* @Nullable */double[][] playersFOV;
 
 	/**
 	 * Computed by
@@ -252,6 +248,7 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 		this.layers = levelInput.layers;
 		this.torchesRadius = lg.getTorchesRadius();
 		this.addService = new LevelAddService(this);
+		this.fovService = new LevelFovService<T>(this);
 		this.mapService = new LevelMapService(this);
 
 		final IGridConfiguration config = lg.getGridConfig(depth);
@@ -555,6 +552,7 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 		this.canGo = new CanGo(this);
 
 		this.addService = new LevelAddService(this);
+		this.fovService = new LevelFovService<T>(this);
 		this.mapService = new LevelMapService(this);
 
 		Queue<Coord> path = getMapService().getPathBetweenWalls(start.x, start.y, exit.x, exit.y, true);
@@ -591,19 +589,23 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 			}
 		}
 
-		if (players != null)
-			playersFOV = fovOf(players);
+		fovService.reinit(players);
 	}
 
 	/** Inverse of {@code reinit()}, to free some memory */
 	public void tini() {
 		/* Fields freed here must be transient */
-		this.layers = null;
-		this.playersFOV = null;
+		layers = null;
+		if (fovService != null)
+			fovService.free();
 	}
 
 	public ILevelAddService getAddService() {
 		return addService;
+	}
+
+	public ILevelFovService getFovService() {
+		return fovService;
 	}
 
 	public ILevelMapService getMapService() {
@@ -969,6 +971,7 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 	 * @return Whether something was updated.
 	 */
 	public boolean updatePerlinSensitiveBGData(Global global, double perlinCounter, IAnimate player) {
+		final double[][] playersFOV = fovService == null ? null : fovService.getPlayersFOV();
 		if (layers == null || playersFOV == null)
 			/* Nothing to do or cannot do */
 			return false;
@@ -1117,28 +1120,6 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 	}
 
 	/**
-	 * If you wanna call such a method for an animate without knowing if it's a
-	 * monster or player, call {@link LevelUtils#hasLOS(Level, IAnimate, Coord)} .
-	 * 
-	 * @return {@code true} if {@code c} is visible by players (using the latest
-	 *         FOV), {@code false} if no; {@code null} if unknown.
-	 */
-	public Boolean visibleByPlayersFOV(Coord c) {
-		return visibleByPlayersFOV(c.x, c.y);
-	}
-
-	/**
-	 * If you wanna call such a method for an animate without knowing if it's a
-	 * monster or player, call {@link LevelUtils#hasLOS(Level, IAnimate, Coord)} .
-	 * 
-	 * @return {@code true} if {@code (x, y)} is visible by players (using the
-	 *         latest FOV), {@code false} if no; {@code null} if unknown.
-	 */
-	public Boolean visibleByPlayersFOV(int x, int y) {
-		return playersFOV == null ? null : (DungeonUtility.inLevel(playersFOV, x, y) ? 0 < playersFOV[x][y] : false);
-	}
-
-	/**
 	 * @param c
 	 * @return Whether a monster is guarding {@code c} already.
 	 */
@@ -1152,92 +1133,6 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 				return true;
 		}
 		return false;
-	}
-
-	public void computePlayersFOV(List<? extends IAnimate> players) {
-		playersFOV = fovOf(players);
-	}
-
-	public void updateLights(HPool pool) {
-		assert !extras.colorLightingUpToDate : "Useless update of color lighting";
-		Global.logIfDebug(Tags.GAME, "Updating color lights", false);
-
-		final ArrayList<HLightSource> sources = pool.obtainALLS();
-		try {
-			if (teamToCoords != null) {
-				for (Team team : Team.values()) {
-					final Set<Coord> coords = teamToCoords.get(team);
-					if (coords == null)
-						continue;
-					for (Coord coord : coords) {
-						final IMapCell mc = getMapCellAt(coord);
-						if (mc == null) {
-							assert false;
-							continue;
-						}
-						switch (mc.getMapCellKind()) {
-						case CHASM:
-						case FLOOR:
-							final IMapCell.ChasmOrFloor cof = (IMapCell.ChasmOrFloor) mc;
-							final IAnimate animate = cof.getWalker();
-							if (animate != null && animate.getLightColor() != null)
-								sources.add(animate);
-							continue;
-						case WALL:
-							continue;
-						}
-						throw Exceptions.newUnmatchedISE(mc.getMapCellKind());
-					}
-				}
-			}
-			grid.clearColorLighting();
-			grid.updateColorLighting(colorCenter, sources);
-			extras.colorLightingUpToDate = true;
-		} finally {
-			pool.freeALLS(sources);
-		}
-	}
-
-	/**
-	 * @param animates
-	 *            Animates that must be of the team.
-	 * @return The FOV of the union of members of {@code animates}.
-	 */
-	public double[][] fovOf(List<? extends IAnimate> animates) {
-		double[][] result = null;
-		final int width = getWidth();
-		final int height = getHeight();
-
-		/*
-		 * Because all members of a team see the same thing, we add the FOVs of all
-		 * members of 'player's.
-		 */
-		final int nbe = animates.size();
-		for (int i = 0; i < nbe; i++) {
-			final IAnimate player = animates.get(i);
-			if (player.getLevel() != this)
-				/* Not in this level */
-				continue;
-			final int px = player.getX();
-			final int py = player.getY();
-			final double sightDistance = player.getSightDistance();
-			final boolean monster = !player.isPlayer();
-			if (result == null)
-				/* First player */
-				result = grid.calculateFOV(monster, px, py, sightDistance, false);
-			else {
-				final double[][] nextFOV = grid.calculateFOV(monster, px, py, sightDistance, true);
-				for (int x = 0; x < width; x++) {
-					for (int y = 0; y < height; y++) {
-						final double sum = result[x][y] + nextFOV[x][y];
-						if (0.0 < sum)
-							result[x][y] = Math.min(1.0, sum);
-					}
-				}
-			}
-		}
-
-		return result;
 	}
 
 	/**

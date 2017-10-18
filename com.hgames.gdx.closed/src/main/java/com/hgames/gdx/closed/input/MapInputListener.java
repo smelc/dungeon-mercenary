@@ -12,8 +12,8 @@ import com.hgames.core.CurrentlyMoving;
 import com.hgames.core.Global;
 import com.hgames.core.InRightPartElement;
 import com.hgames.core.PathChoosingMode;
-import com.hgames.core.SizeManager;
 import com.hgames.core.PathChoosingSolver.PathChoosingSolverKind;
+import com.hgames.core.SizeManager;
 import com.hgames.core.game.GameExtras;
 import com.hgames.core.gridelement.IAnimate;
 import com.hgames.core.gridelement.IMapCell;
@@ -100,8 +100,8 @@ public class MapInputListener extends InputListener {
 		final int x = xToSquidMapCell(szm, current, fx);
 		final int y = yToSquidMapCell(szm, current, fy);
 		/*
-		 * Both x and y can be negative when this is called from the info or
-		 * status panel.
+		 * Both x and y can be negative when this is called from the info or status
+		 * panel.
 		 */
 
 		if (Global.DEBUG && DungeonUtility.inLevel(current.grid.map, x, y)) {
@@ -119,8 +119,8 @@ public class MapInputListener extends InputListener {
 		}
 
 		/*
-		 * Normal handler now: look where is the click w.r.t to the player, and
-		 * do the appropriate move
+		 * Normal handler now: look where is the click w.r.t to the player, and do the
+		 * appropriate move
 		 */
 
 		final IPlayerService<IAnimate> ps = game.getPlayerService();
@@ -186,8 +186,8 @@ public class MapInputListener extends InputListener {
 			return false;
 		final IAnimate player = ps.getPlayerWhoseTurnItIs();
 
-		if (gextras.isInPathChoosingMode() && game.getThrowMode().getSolver()
-				.getPathChoosingSolverKind() != PathChoosingSolverKind.DESCRIPTION) {
+		if (gextras.isInPathChoosingMode()
+				&& game.getThrowMode().getSolver().getPathChoosingSolverKind() != PathChoosingSolverKind.DESCRIPTION) {
 			final PathChoosingMode throwMode = game.getThrowMode();
 			assert throwMode != null;
 			if (throwMode == null)
@@ -221,8 +221,8 @@ public class MapInputListener extends InputListener {
 				// Highlight
 				final Level<Color> level = game.getCurrentLevel();
 				if (level != null) {
-					final InRightPartElement rpe = GameExtras.rightPartElementOf(game.getColorCenter(), level,
-							mc, mcCoord, true);
+					final InRightPartElement rpe = GameExtras.rightPartElementOf(game.getColorCenter(), level, mc,
+							mcCoord, true);
 					if (rpe != null)
 						gextras.addHighLight(rpe);
 				}
@@ -235,11 +235,11 @@ public class MapInputListener extends InputListener {
 			else {
 				final Level<?> level = player.getLevel();
 				visible = level == null ? false
-						: (game.getGlobal().omniscient || level.visibleByPlayersFOV(x, y));
+						: (game.getGlobal().omniscient
+								|| Boolean.TRUE.equals(level.getFovService().visibleByPlayersFOV(x, y)));
 			}
 			if (visible) {
-				final ExplorePanel xpanel = DescriptionSolver.createExplorePanel(game, player, mc, mcCoord,
-						false);
+				final ExplorePanel xpanel = DescriptionSolver.createExplorePanel(game, player, mc, mcCoord, false);
 				if (xpanel == null)
 					return false;
 				else {
@@ -252,16 +252,16 @@ public class MapInputListener extends InputListener {
 	}
 
 	/**
-	 * Simulates a touch down/up, whereas the event comes from another UI
-	 * element than the map
+	 * Simulates a touch down/up, whereas the event comes from another UI element
+	 * than the map
 	 * 
 	 * @param screenXPos
 	 *            The position of the caller, screen-wise.
 	 * @param screenYPos
 	 *            The position of the caller, screen-wise.
 	 */
-	public void touchFromTheOutside(boolean downOrUp, float screenXPos, float screenYPos, InputEvent event,
-			float fx, float fy, int pointer, int button) {
+	public void touchFromTheOutside(boolean downOrUp, float screenXPos, float screenYPos, InputEvent event, float fx,
+			float fy, int pointer, int button) {
 		final float mx = game.getPosition(GDXGame.UIElement.MAP, true);
 		if (mx < 0)
 			return;
@@ -299,8 +299,8 @@ public class MapInputListener extends InputListener {
 		final int vvcm = szm.getVisibleVerticalCellsOfMap(current.getHeight());
 		final int up = MathUtils.floor(gdxy);
 		/*
-		 * libgdx's position is bottom-left relative. But in SquidLib, cells
-		 * coordinates are top-left relative. Hence:
+		 * libgdx's position is bottom-left relative. But in SquidLib, cells coordinates
+		 * are top-left relative. Hence:
 		 */
 		final int intermediate = vvcm - up;
 		final Coord lbt = current.getLastTopLeftCellMapDrawn();

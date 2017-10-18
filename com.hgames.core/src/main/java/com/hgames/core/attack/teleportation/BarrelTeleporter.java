@@ -5,6 +5,7 @@ import com.hgames.core.game.Game;
 import com.hgames.core.gridelement.IMapCell;
 import com.hgames.core.level.BarrelKind;
 import com.hgames.core.level.BarrelNCoord;
+import com.hgames.core.level.ILevelFovService;
 import com.hgames.core.level.Level;
 import com.hgames.core.messages.IMessages;
 
@@ -36,9 +37,10 @@ public final class BarrelTeleporter extends ThingTeleporter.FloorTeleporter<Barr
 	@Override
 	protected void addTeleportationInfo(Coord src, BarrelKind bk, Coord dest) {
 		final IMessages messages = game.getMessages();
-		if (Boolean.TRUE.equals(level.visibleByPlayersFOV(src)))
+		final ILevelFovService fov = level.getFovService();
+		if (Boolean.TRUE.equals(fov.visibleByPlayersFOV(src)))
 			toPourInto.addInfo(messages.theThingTeleportsInABlueHaze(true, new BarrelNCoord(bk, src)));
-		if (Boolean.TRUE.equals(level.visibleByPlayersFOV(dest)))
+		if (Boolean.TRUE.equals(fov.visibleByPlayersFOV(dest)))
 			toPourInto.addInfo(messages.theThingTeleportsInABlueHaze(false, new BarrelNCoord(bk, dest)));
 	}
 

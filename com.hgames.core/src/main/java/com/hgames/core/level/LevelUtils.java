@@ -42,19 +42,17 @@ public class LevelUtils {
 	 * @param element
 	 * @param distance
 	 * @param visible
-	 *            Whether the returned element must be visible from
-	 *            {@code element}.
-	 * @return The closest interesting thing w.r.t {@code element}, that is
-	 *         within {@code distance} and is {@code visible} (if set). Or
-	 *         {@code null} if not found.
+	 *            Whether the returned element must be visible from {@code element}.
+	 * @return The closest interesting thing w.r.t {@code element}, that is within
+	 *         {@code distance} and is {@code visible} (if set). Or {@code null} if
+	 *         not found.
 	 */
 	public static Coord findClosest(HPool pool, IAnimate element, int distance, PathChoosingSolver solver,
 			boolean visible) {
 		final Level<?> level = element.getLevel();
 		final PathChoosingSolver.ThrowableOrSpellTarget what = solver.getTargetKind();
 		if (level == null) {
-			Global.errLog(Tags.GAME,
-					"Requesting closest " + what + " of " + element + ", but the latter has no Level");
+			Global.errLog(Tags.GAME, "Requesting closest " + what + " of " + element + ", but the latter has no Level");
 			return null;
 		}
 		final boolean unstoppableBeam = solver.rayIsOnlyStoppedByWalls();
@@ -74,8 +72,8 @@ public class LevelUtils {
 			Coord atMinDistance = null;
 			for (Coord target : targets) {
 				double local = target.distance(ecoord);
-				if (visible && (!hasLOS(level, element, target)
-						|| (what == PathChoosingSolver.ThrowableOrSpellTarget.ENEMY
+				if (visible
+						&& (!hasLOS(level, element, target) || (what == PathChoosingSolver.ThrowableOrSpellTarget.ENEMY
 								&& animateElementIsHidden(level, target))))
 					continue;
 				if (!unstoppableBeam) {
@@ -204,7 +202,7 @@ public class LevelUtils {
 
 		if (viewer.isPlayer()) {
 			/* Try to use cached data */
-			final Boolean b = level.visibleByPlayersFOV(target);
+			final Boolean b = level.getFovService().visibleByPlayersFOV(target);
 			if (b != null)
 				return b;
 			/* Fallback */
@@ -344,8 +342,7 @@ public class LevelUtils {
 			assert push || pull;
 			assert !(push && pull);
 			final int howMany = result.size();
-			Global.log(Tags.GAME,
-					(push ? "Pushing" : "Pulling") + " " + howMany + " barrel" + Utils.plural(howMany),
+			Global.log(Tags.GAME, (push ? "Pushing" : "Pulling") + " " + howMany + " barrel" + Utils.plural(howMany),
 					false);
 		}
 		return result;
@@ -355,16 +352,14 @@ public class LevelUtils {
 		for (IAnimate monster : monsters) {
 			final Level<?> mlevel = monster.getLevel();
 			if (mlevel != level) {
-				Global.errLog(Tags.GAME,
-						monster + " is found in level " + (level == null ? "null" : level.depth)
-								+ ", but it believes being in level "
-								+ (mlevel == null ? "null" : mlevel.depth));
+				Global.errLog(Tags.GAME, monster + " is found in level " + (level == null ? "null" : level.depth)
+						+ ", but it believes being in level " + (mlevel == null ? "null" : mlevel.depth));
 				return false;
 			}
 			final Coord c = monster.toCoord();
 			if (!DungeonUtility.inLevel(level.grid.map, c)) {
-				Global.errLog(Tags.GAME, monster + " is at an invalid coordinate in level " + level.depth
-						+ ": " + c.x + "," + c.y);
+				Global.errLog(Tags.GAME,
+						monster + " is at an invalid coordinate in level " + level.depth + ": " + c.x + "," + c.y);
 				return false;
 			}
 			final IMapCell mc = level.grid.map[c.x][c.y];
@@ -433,15 +428,14 @@ public class LevelUtils {
 				Set<Coord> expected = teamToCoords.get(t);
 				// for null and empty set to equivalent
 				if (expected == null)
-					expected = Collections.<Coord> emptySet();
+					expected = Collections.<Coord>emptySet();
 				/* The set coming from Level#teamToCoords */
 				Set<Coord> actual = actual1.get(t);
 				if (actual == null)
-					actual = Collections.<Coord> emptySet();
+					actual = Collections.<Coord>emptySet();
 				if (expected.containsAll(actual)) {
 					if (!actual.containsAll(expected)) {
-						Global.errLog(Tags.GAME,
-								"Level#teamToCoords' image misses some elements for team " + t);
+						Global.errLog(Tags.GAME, "Level#teamToCoords' image misses some elements for team " + t);
 						return false;
 					}
 				} else {
@@ -454,8 +448,7 @@ public class LevelUtils {
 							case FLOOR:
 								final IMapCell.ChasmOrFloor cof = (IMapCell.ChasmOrFloor) ic;
 								/*
-								 * Handle that 'cachesAreCorrect0' only put
-								 * monsters, not players.
+								 * Handle that 'cachesAreCorrect0' only put monsters, not players.
 								 */
 								if (cof.getWalker() == null || !cof.getWalker().isPlayer())
 									realProblem = true;
@@ -466,8 +459,8 @@ public class LevelUtils {
 						}
 						if (realProblem) {
 							Global.errLog(Tags.GAME, "Level#teamToCoords' image is too large for team " + t);
-							Global.errLog(Tags.GAME, "Level#teamToCoords contains " + inActual.x + ","
-									+ inActual.y + " but there's no monster there");
+							Global.errLog(Tags.GAME, "Level#teamToCoords contains " + inActual.x + "," + inActual.y
+									+ " but there's no monster there");
 							return false;
 						}
 					}
@@ -493,8 +486,7 @@ public class LevelUtils {
 		List<Coord> result = barrelsToPullOrPush(level, d, aec, false);
 		if (result != null && !result.isEmpty()) {
 			/*
-			 * It's a push, the cell behind the barrels must allow to push the
-			 * barrels
+			 * It's a push, the cell behind the barrels must allow to push the barrels
 			 */
 			final Coord last = result.get(result.size() - 1);
 			final Coord afterLast = last.translate(d);
@@ -517,8 +509,7 @@ public class LevelUtils {
 	 * @param c
 	 * @param pullOrPush
 	 *            Whether it's a pull or push.
-	 * @return The barrels to the {@code dir} of {@code c} or {@code null} if
-	 *         none.
+	 * @return The barrels to the {@code dir} of {@code c} or {@code null} if none.
 	 */
 	private static /* @Nullable */ List<Coord> barrelsToPullOrPush(Level<?> level, Direction dir, Coord c,
 			boolean pullOrPush) {

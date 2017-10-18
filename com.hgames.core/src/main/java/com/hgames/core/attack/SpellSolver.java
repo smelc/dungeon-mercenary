@@ -73,14 +73,14 @@ import squidpony.squidmath.Coord;
 public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implements ISpellSolver<T> {
 
 	/**
-	 * The monster at {@link #target}, if any. When a monster casts a spell,
-	 * this is always non-null.
+	 * The monster at {@link #target}, if any. When a monster casts a spell, this is
+	 * always non-null.
 	 */
 	// FIXME CH Ideally this field should disappear
 	protected final /* @Nullable */ IAnimate attacked;
 	/**
-	 * The cell chosen by the player or the coordinate of {@link #attacked} if
-	 * it was given at construction time. Never null.
+	 * The cell chosen by the player or the coordinate of {@link #attacked} if it
+	 * was given at construction time. Never null.
 	 */
 	protected final Coord target;
 
@@ -103,8 +103,7 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 		assert FloorAttributeTeleportOrder.length == FloorAttribute.values().length;
 	}
 
-	public SpellSolver(Game<T> game, IAnimate attacker, Coord target, Spell spell,
-			/* @Nullable */ Coord[] beam) {
+	public SpellSolver(Game<T> game, IAnimate attacker, Coord target, Spell spell, /* @Nullable */ Coord[] beam) {
 		super(game, attacker);
 		assert target != null;
 		this.attacked = attacker.getLevel().extras.getWalkerAt(target);
@@ -113,15 +112,14 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 		this.spell = spell;
 	}
 
-	public SpellSolver(Game<T> game, IAnimate attacker, IAnimate attacked, Spell spell,
-			/* @Nullable */ Coord[] beam) {
+	public SpellSolver(Game<T> game, IAnimate attacker, IAnimate attacked, Spell spell, /* @Nullable */ Coord[] beam) {
 		super(game, attacker);
 		assert attacked != null;
 		assert attacker.getLevel() == attacked.getLevel();
 		this.attacked = attacked;
 		if (attacked == null)
-			Global.errLog(Tags.GAME, "This constructor of " + getClass().getSimpleName()
-					+ " doesn't expect 'attacked' to be null");
+			Global.errLog(Tags.GAME,
+					"This constructor of " + getClass().getSimpleName() + " doesn't expect 'attacked' to be null");
 		this.target = attacked == null ? null : attacked.toCoord();
 		this.beam = beam;
 		this.spell = spell;
@@ -161,8 +159,7 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 
 	protected boolean solve0() {
 		if (target == null) {
-			Global.errLog(Tags.GAME,
-					getClass().getSimpleName() + "::solve0 Seeing a null #target. Cannot do");
+			Global.errLog(Tags.GAME, getClass().getSimpleName() + "::solve0 Seeing a null #target. Cannot do");
 			return false;
 		}
 
@@ -212,16 +209,15 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 	 * @return Whether the spell was cast.
 	 */
 	protected boolean solveBloodLust() {
-		final IAnimate chosen = genericSolveDefensiveSpell(new ImmutableIColor(255, 0, 0),
-				EffectKind.BLOOD_LUST, attacker.getMonsterKind().getGroupKind(), true);
+		final IAnimate chosen = genericSolveDefensiveSpell(new ImmutableIColor(255, 0, 0), EffectKind.BLOOD_LUST,
+				attacker.getMonsterKind().getGroupKind(), true);
 		if (chosen == null)
 			return attacker.isPlayer();
 
 		final IAnimate filteredAttacker = filterByPlayersVisibility(attacker);
 		final IAnimate filteredChosen = filterByPlayersVisibility(chosen);
 		if (filteredAttacker != null || filteredChosen != null)
-			addInfo(global.messages.wavesHisHandAndAFooBloodLustGetsDecupled(filteredAttacker,
-					filteredChosen), null);
+			addInfo(global.messages.wavesHisHandAndAFooBloodLustGetsDecupled(filteredAttacker, filteredChosen), null);
 		return true;
 	}
 
@@ -257,8 +253,8 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 		final Set<CoordNDouble> area = AOEs.breath(attackerc, target);
 
 		/*
-		 * Let's check if another dragon is covered. If yes, the dragon doesn't
-		 * breath. Otherwise he doesn't care.
+		 * Let's check if another dragon is covered. If yes, the dragon doesn't breath.
+		 * Otherwise he doesn't care.
 		 */
 		if (attacker.getMonsterKind().isDragon()) {
 			for (CoordNDouble covered : area) {
@@ -271,14 +267,13 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 
 		final /* @Nullable */ DragonColor dragonColor = mkind.toDragonColor();
 		/*
-		 * The affector deals with all cells. It'll delegate to the solver for
-		 * IAnimate hits.
+		 * The affector deals with all cells. It'll delegate to the solver for IAnimate
+		 * hits.
 		 */
 		final DragonBreathCellAffector<T> affector = new DragonBreathCellAffector<T>(this, dragonColor);
 
 		/*
-		 * We try do the effect synchronously, so that battling dragons is
-		 * smoother.
+		 * We try do the effect synchronously, so that battling dragons is smoother.
 		 */
 		boolean asap = true;
 
@@ -322,8 +317,7 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 
 	protected boolean solveFireboltOrSlaying() {
 		final boolean player = attacker.isPlayer();
-		final Coord targetCoord = player ? target
-				: getTargetChooser().chooseTargetForOffensiveSpell(spell.getRadius());
+		final Coord targetCoord = player ? target : getTargetChooser().chooseTargetForOffensiveSpell(spell.getRadius());
 		if (targetCoord == null && !player)
 			return false;
 		final Level<?> attackerLevel = attacker.getLevel();
@@ -339,17 +333,16 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 			final char sym = Constants.SHIELD;
 			final boolean createLight = true;
 			final float duration = -1f;
-			a = new IAnimation.Slide(attackerLevel, start, sym, offensiveColor, targetCoord, createLight,
-					duration);
+			a = new IAnimation.Slide(attackerLevel, start, sym, offensiveColor, targetCoord, createLight, duration);
 		}
 
 		/*
 		 * We only need to do the hit on the target (i.e. we don't need to call
-		 * FireboltCellAffector in the affector), because the caller already
-		 * took care of cutting the beam so that it stops at the target if any.
+		 * FireboltCellAffector in the affector), because the caller already took care
+		 * of cutting the beam so that it stops at the target if any.
 		 * 
-		 * The affector hence deals with cells flown over while the
-		 * postcondition will handle the hit (if any) with the sub solver.
+		 * The affector hence deals with cells flown over while the postcondition will
+		 * handle the hit (if any) with the sub solver.
 		 */
 
 		a.affector = new FireboltCellAffector(this);
@@ -358,8 +351,8 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 			a.setPost(new MustRunnable() {
 				@Override
 				protected void run0() {
-					final IAttackSolver solver = new FireboltOrSlayingAnimateHitSpellSolver<>(game, attacker,
-							spell, spellTarget, offensiveColor, firebolt);
+					final IAttackSolver solver = new FireboltOrSlayingAnimateHitSpellSolver<>(game, attacker, spell,
+							spellTarget, offensiveColor, firebolt);
 					solver.solve();
 					game.resolve(solver, true);
 				}
@@ -371,8 +364,8 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 
 	protected boolean solveHealth() {
 		final IColor icolor = Potion.HEALTH.getIColor();
-		final IAnimate spellTarget = genericSolveDefensiveSpell(icolor, null,
-				attacker.getMonsterKind().getGroupKind(), false);
+		final IAnimate spellTarget = genericSolveDefensiveSpell(icolor, null, attacker.getMonsterKind().getGroupKind(),
+				false);
 		if (spellTarget == null)
 			return attacker.isPlayer();
 		final int currentHealth = spellTarget.getHealth();
@@ -385,22 +378,21 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 			return false;
 		}
 		/*
-		 * Holds because 'genericSolveDefensiveSpell' takes care of selecting a
-		 * wounded target (for monsters).
+		 * Holds because 'genericSolveDefensiveSpell' takes care of selecting a wounded
+		 * target (for monsters).
 		 */
 		assert currentHealth < fullHealth;
-		spellTarget.setHealth(
-				Math.min(currentHealth + SpellKind.getHealthAmount(spell.getEffectiveLevel()), fullHealth));
+		spellTarget
+				.setHealth(Math.min(currentHealth + SpellKind.getHealthAmount(spell.getEffectiveLevel()), fullHealth));
 		final int healthAfter = spellTarget.getHealth();
 		assert healthAfter <= fullHealth;
-		final IAnimation pre = visibleByPlayersFOV(attacker) ? new IAnimation.Tint(attacker, icolor, false)
-				: null;
+		final IAnimation pre = visibleByPlayersFOV(attacker) ? new IAnimation.Tint(attacker, icolor, false) : null;
 		final IAnimation post;
 		final IAnimationsPerformer animationsPerformer = game.getAnimationsPerformer();
 		if (visibleByPlayersFOV(spellTarget)) {
 			addInfo(game.getMessages().theFooLooksHealthier(spellTarget, false, true), icolor);
-			animationsPerformer.enqueueStatusPanelAnimation(
-					new HealthPotionAnimation(spellTarget, currentHealth, healthAfter));
+			animationsPerformer
+					.enqueueStatusPanelAnimation(new HealthPotionAnimation(spellTarget, currentHealth, healthAfter));
 			post = IAnimation.Sequence.createNineCircle(spellTarget, icolor);
 			if (!spellTarget.isPlayer())
 				/* So that which monsters is being healthed is clear */
@@ -438,8 +430,7 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 		else {
 			boolean effect = false;
 			/*
-			 * Start by the end, because that maximizes the chances to push
-			 * things
+			 * Start by the end, because that maximizes the chances to push things
 			 */
 			for (int i = beam.length - 1; 0 <= i; i--) {
 				final Coord c = beam[i];
@@ -447,8 +438,7 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 			}
 			if (!effect && player) {
 				/*
-				 * Nothing is done. Let's put an animation to show that spell
-				 * was cast.
+				 * Nothing is done. Let's put an animation to show that spell was cast.
 				 */
 				addTintOrBeamAnimation(attacker.toCoord(), RunicKind.FORCE.getColor(), targetCoord);
 				/* So that the spell is considered cast */
@@ -514,8 +504,7 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 		final boolean immune = walker.getRace().isImmuneTo(RunicKind.FORCE);
 		if (immune) {
 			if (visibleByPlayersFOV(walker))
-				addInfo(game.getMessages().theFooIsUnaffectedByTheBeamFiredBy(walker, BeamSpellKind.FORCE,
-						attacker));
+				addInfo(game.getMessages().theFooIsUnaffectedByTheBeamFiredBy(walker, BeamSpellKind.FORCE, attacker));
 			return false;
 		}
 
@@ -606,15 +595,15 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 		if (animate.getRace().isImmuneTo(RunicKind.LIGHTNING)) {
 			if (visibleByPlayersFOV(animate))
 				// XXX Could filter visibility
-				addInfo(game.getMessages().theFooIsUnaffectedByTheBeamFiredBy(animate,
-						BeamSpellKind.LIGHTNING, attacker));
+				addInfo(game.getMessages().theFooIsUnaffectedByTheBeamFiredBy(animate, BeamSpellKind.LIGHTNING,
+						attacker));
 			return false;
 		}
 		final /* @Nullable */ Level<?> level = animate.getLevel();
 		final IWeaponDamage dmg = LightningSolver.getLightningDamages(spell.getEffectiveLevel());
 		doDamages(attacker, animate, dmg.deal(global.detailRNG), false);
 		final boolean dies = animate.isDead();
-		if (level != null && Boolean.TRUE.equals(level.visibleByPlayersFOV(animate.toCoord())))
+		if (level != null && Boolean.TRUE.equals(level.getFovService().visibleByPlayersFOV(animate.toCoord())))
 			addInfo(global.messages.isHitByALightning(animate, dies));
 		if (dies)
 			addDoNotTellKill(animate);
@@ -625,8 +614,7 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 	protected boolean solveProtection() {
 		final EffectKind tek = EffectKind.PROTECTION;
 		final IColor ic = tek.toColor(spellLevelToColorLevel());
-		final IAnimate chosen = genericSolveDefensiveSpell(ic, null, attacker.getMonsterKind().getGroupKind(),
-				false);
+		final IAnimate chosen = genericSolveDefensiveSpell(ic, null, attacker.getMonsterKind().getGroupKind(), false);
 		if (chosen == null)
 			return attacker.isPlayer();
 		final IMessages msgs = game.getMessages();
@@ -637,11 +625,9 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 			if (msg)
 				addInfo(msgs.wavesHisHandButProtectionFails(filteredAttacker, filteredChosen));
 		} else {
-			chosen.getAttributes()
-					.addToProtectionEffect(SpellKind.getProtectionAmount(spell.getEffectiveLevel()));
+			chosen.getAttributes().addToProtectionEffect(SpellKind.getProtectionAmount(spell.getEffectiveLevel()));
 			if (msg)
-				addInfo(msgs.wavesHisHandAndAProtectiveHazeCoalesesAround(filteredAttacker, filteredChosen),
-						ic);
+				addInfo(msgs.wavesHisHandAndAProtectiveHazeCoalesesAround(filteredAttacker, filteredChosen), ic);
 			if (filteredChosen != null && attacker.hasLevel())
 				addNineSparksAnimation(attacker.getLevel(), chosen.toCoord(), ic);
 		}
@@ -703,12 +689,12 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 			final int width = level.getWidth();
 			final int height = level.getHeight();
 			final DoublePriorityCell<CorpseAndPopLocation> cell = DoublePriorityCell
-					.<CorpseAndPopLocation> createEmpty();
+					.<CorpseAndPopLocation>createEmpty();
 			final Coord target_c = attacked.toCoord();
 			/*
-			 * Choose square around the caster, because we need to honor the
-			 * casting distance. Below we'll choose the corpse that is closer to
-			 * the target, in the square around the caster.
+			 * Choose square around the caster, because we need to honor the casting
+			 * distance. Below we'll choose the corpse that is closer to the target, in the
+			 * square around the caster.
 			 */
 			final Iterator<Coord> it = new SquidIterators.CenteredSquare(width, height, attacker_c,
 					spell.getCastDistance(attacker));
@@ -730,16 +716,14 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 					} else {
 						for (Direction d : Direction.values()) {
 							final Coord adjacent_c = c.translate(d);
-							if (level.grid.isInGrid(adjacent_c) && level.getMapCellAt(adjacent_c)
-									.canPutAnimate(false, false, false, false)) {
+							if (level.grid.isInGrid(adjacent_c)
+									&& level.getMapCellAt(adjacent_c).canPutAnimate(false, false, false, false)) {
 								/* Found an adjacent cell */
 								/*
-								 * We record the distance w.r.t adjacent_c,
-								 * because that's where the skeleton will
-								 * appear.
+								 * We record the distance w.r.t adjacent_c, because that's where the skeleton
+								 * will appear.
 								 */
-								cell.union(new CorpseAndPopLocation(c, adjacent_c),
-										adjacent_c.distance(target_c));
+								cell.union(new CorpseAndPopLocation(c, adjacent_c), adjacent_c.distance(target_c));
 								break;
 							}
 						}
@@ -767,8 +751,8 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 		final Team t = attacker.isPlayer() ? Team.PLAYER_ALLIES : attacker.getTeam();
 		final IAnimate skeleton = mf.create(t, MKind.SKELETON, new AI(AI.AIState.WANDERING));
 		/* Add the skeleton */
-		final boolean added = level.getAddService().addAnimateElementAt(true, skeleton, appears,
-				Direction.OUTWARDS, false);
+		final boolean added = level.getAddService().addAnimateElementAt(true, skeleton, appears, Direction.OUTWARDS,
+				false);
 		if (!added) {
 			Global.infoLog(Tags.GAME, "Could not place monster when casting " + SpellKind.RAISE_SKELETON);
 			return false;
@@ -781,7 +765,7 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 		final IAnimate filteredAttacker = filterByPlayersVisibility(attacker);
 		/* And record an animation, if raised monster visible */
 		final Coord skeleton_c = skeleton.toCoord();
-		final boolean skeletonVisible = Boolean.TRUE.equals(level.visibleByPlayersFOV(skeleton_c));
+		final boolean skeletonVisible = Boolean.TRUE.equals(level.getFovService().visibleByPlayersFOV(skeleton_c));
 		if (filteredAttacker != null || skeletonVisible)
 			addInfo(global.messages.wavesHisHandAndAFooAppear(filteredAttacker,
 					skeletonVisible ? skeleton.getMonsterKind() : null), null);
@@ -789,8 +773,8 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 			final HColorCenter<T> hcc = game.getColorCenter();
 			final T color = hcc.getFGColor(skeleton);
 			if (color != null)
-				addAnimation(IAnimation.Sequence.createNineSparks(level, skeleton_c, hcc.toIColor(color),
-						global.detailRNG));
+				addAnimation(
+						IAnimation.Sequence.createNineSparks(level, skeleton_c, hcc.toIColor(color), global.detailRNG));
 		}
 		return true;
 	}
@@ -876,8 +860,7 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 
 	private boolean solvePlayerCastedTeleportation() {
 		if (target == null) {
-			Global.errLog(Tags.GAME,
-					"ISpellSolver.Impl::target should not be null when a player casts teleportation");
+			Global.errLog(Tags.GAME, "ISpellSolver.Impl::target should not be null when a player casts teleportation");
 			return false;
 		}
 		final Level<?> level = attacker.getLevel();
@@ -1000,8 +983,7 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 		else {
 			affected = !spellTarget.getRace().isImmuneTo(rk);
 			if (visibleByPlayersFOV(spellTarget))
-				addInfo(global.messages.theFooIsAffectedOrNotByTheBeamFiredBy(spellTarget, bsk, attacker,
-						affected));
+				addInfo(global.messages.theFooIsAffectedOrNotByTheBeamFiredBy(spellTarget, bsk, attacker, affected));
 		}
 		if (affected) {
 			spellTarget.kill();
@@ -1056,10 +1038,10 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 	}
 
 	/**
-	 * We post the following: a teleport-disappear animation than runs and make
-	 * the teleported disappears at its end. This animation will also post the
-	 * reappearing part: an animation (at the destination) that make the
-	 * teleported reappears when it terminates.
+	 * We post the following: a teleport-disappear animation than runs and make the
+	 * teleported disappears at its end. This animation will also post the
+	 * reappearing part: an animation (at the destination) that make the teleported
+	 * reappears when it terminates.
 	 */
 	private boolean teleport(final IAnimate teleported, final Coord dest) {
 		final IColor white = Colors.WHITE;
@@ -1084,12 +1066,10 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 				}
 				final IMessages messages = global.messages;
 				if (disappearanceVisible)
-					game.getMessageService()
-							.write(messages.theFooTeleportsInABlueHaze(teleported, true, true), icolor);
+					game.getMessageService().write(messages.theFooTeleportsInABlueHaze(teleported, true, true), icolor);
 				/*
-				 * Recall that MonsterTurnEvent will take care of unscheduling
-				 * me if teleportation is being casted by a monster. Else see
-				 * (Z).
+				 * Recall that MonsterTurnEvent will take care of unscheduling me if
+				 * teleportation is being casted by a monster. Else see (Z).
 				 */
 				levelAtStart.remove(game, teleported, false, null, false);
 				game.putMapsForPlayersOnScreen();
@@ -1098,16 +1078,16 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 				final MustRunnable reappearition = new MustRunnable() {
 					@Override
 					protected void run0() {
-						if (teleported.getLevel() != levelAtStart
-								|| levelAtStart.extras.getWalkerAt(dest) != null)
+						if (teleported.getLevel() != levelAtStart || levelAtStart.extras.getWalkerAt(dest) != null)
 							/* Something changed */
 							return;
-						final boolean added = levelAtStart.getAddService().addAnimateElementAt(true,
-								teleported, dest, Direction.OUTWARDS, false);
+						final boolean added = levelAtStart.getAddService().addAnimateElementAt(true, teleported, dest,
+								Direction.OUTWARDS, false);
 						if (added) {
 							if (game.getExtras().visibleFromAPlayer(levelAtStart, dest))
-								game.getMessageService().write(messages.theFooTeleportsInABlueHaze(teleported,
-										false, disappearanceVisible), icolor);
+								game.getMessageService().write(
+										messages.theFooTeleportsInABlueHaze(teleported, false, disappearanceVisible),
+										icolor);
 							/* Reschedule */
 							if (!teleported.isPlayer())
 								game.getScheduler().schedule(new MonsterTurnEvent<T>(game, teleported));
@@ -1117,20 +1097,17 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 								/* Really place him */
 								/* first 'false': maximize chances */
 								final boolean added2 = levelAtStart.getAddService()
-										.addAnimateElementAtRandomLocation(false, teleported,
-												global.detailRNG, false);
+										.addAnimateElementAtRandomLocation(false, teleported, global.detailRNG, false);
 								if (!added2) {
 									/* This is really bad */
 									game.getMessageService().write(
-											"You so badly miss your spell of teleportation that you die",
-											icolor);
+											"You so badly miss your spell of teleportation that you die", icolor);
 									teleported.kill();
 								}
 							} else
 								Global.infoLog(Tags.GAME,
-										"Cannot put " + teleported + " at its teleportation's destination ("
-												+ dest.x + "," + dest.y
-												+ "). It can happen but it should be rare.");
+										"Cannot put " + teleported + " at its teleportation's destination (" + dest.x
+												+ "," + dest.y + "). It can happen but it should be rare.");
 						}
 					}
 				};
@@ -1139,8 +1116,8 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 					reappearition.run();
 				} else {
 					if (reappearitionVisibleFromPlayer) {
-						final IAnimation reappear = reappearitionVisibleFromPlayer ? IAnimation.Sequence
-								.createNineCircleGradient(levelAtStart, dest, icolor, white, false)
+						final IAnimation reappear = reappearitionVisibleFromPlayer
+								? IAnimation.Sequence.createNineCircleGradient(levelAtStart, dest, icolor, white, false)
 								: new IAnimation.Nop(0f);
 						reappear.setPost(reappearition);
 						final boolean set = reappear.setLockInputAndIgnoreScheduling();
@@ -1161,8 +1138,8 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 			game.getAnimationsPerformer().enqueueAnimation(disappear);
 		} else
 			/*
-			 * Execute synchronously. Possible as input/scheduling doesn't have
-			 * to be locked.
+			 * Execute synchronously. Possible as input/scheduling doesn't have to be
+			 * locked.
 			 */
 			disparition.run();
 		return true;
@@ -1179,8 +1156,7 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 		final boolean affected = !spellTarget.getRace().isImmuneTo(rk);
 		if (visibleByPlayersFOV(spellTarget)) {
 			// XXX Could filter attacker and target visibility
-			addInfo(game.getMessages().theFooIsAffectedOrNotByTheBeamFiredBy(spellTarget, bsk, attacker,
-					affected));
+			addInfo(game.getMessages().theFooIsAffectedOrNotByTheBeamFiredBy(spellTarget, bsk, attacker, affected));
 			if (affected)
 				wakeUp(spellTarget);
 		}
@@ -1192,9 +1168,8 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 	 *            The effect to put on the target, if non-{@code null}.
 	 * @return The enemy on which the spell was cast, if any.
 	 */
-	protected/* @Nullable */IAnimate genericSolveDefensiveBeamSpell(
-			@SuppressWarnings("unused") BeamSpellKind bek, IColor ic, /* @Nullable */ EffectKind tek,
-			/* @Nullable */ GroupKind gk) {
+	protected/* @Nullable */IAnimate genericSolveDefensiveBeamSpell(@SuppressWarnings("unused") BeamSpellKind bek,
+			IColor ic, /* @Nullable */ EffectKind tek, /* @Nullable */ GroupKind gk) {
 		final boolean player = attacker.isPlayer();
 		final Coord tcoord = player ? target : getTargetChooser().chooseTargetForDefensiveSpell(tek, gk);
 		final IAnimate walker = attacker.getLevel().extras.getWalkerAt(tcoord);
@@ -1212,12 +1187,12 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 	/**
 	 * @param tek
 	 *            The effect to put on the target, if non-{@code null}.
-	 * @return The enemy on which the spell was cast, if any. Note that, the
-	 *         spell is being cast by a player, the spell is cast even if the
-	 *         enemy is null.
+	 * @return The enemy on which the spell was cast, if any. Note that, the spell
+	 *         is being cast by a player, the spell is cast even if the enemy is
+	 *         null.
 	 */
-	protected/* @Nullable */IAnimate genericSolveOffensiveBeamSpell(IColor color,
-			/* @Nullable */ EffectKind tek, boolean addAnimation) {
+	protected/* @Nullable */IAnimate genericSolveOffensiveBeamSpell(IColor color, /* @Nullable */ EffectKind tek,
+			boolean addAnimation) {
 		final boolean player = attacker.isPlayer();
 		final Coord tcoord = player ? target : getTargetChooser().chooseTargetForOffensiveSpell(-1);
 		if (tcoord == null && !attacker.isPlayer())
@@ -1261,8 +1236,7 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 			final Attributes attrs = walker.getAttributes();
 			switch (tek.getCategory()) {
 			case LASTING:
-				Global.errLog(Tags.COMBAT,
-						"Cannot add a lasting effect (" + tek + ") via genericSolveDefensiveSpell");
+				Global.errLog(Tags.COMBAT, "Cannot add a lasting effect (" + tek + ") via genericSolveDefensiveSpell");
 				break;
 			case TEMPORARY:
 				attrs.addTemporaryEffect(tek, spell.getDuration());

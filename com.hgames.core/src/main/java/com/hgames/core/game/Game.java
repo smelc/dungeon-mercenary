@@ -42,6 +42,7 @@ import com.hgames.core.item.weapon.Weapon.WeaponKind;
 import com.hgames.core.level.BarrelNCoord;
 import com.hgames.core.level.IEventHandler;
 import com.hgames.core.level.ILevelBuildingInstructions;
+import com.hgames.core.level.ILevelFovService;
 import com.hgames.core.level.Level;
 import com.hgames.core.level.Level.Layers;
 import com.hgames.core.level.Level.LevelInput;
@@ -949,9 +950,10 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 		final Iterator<Coord> it = new SquidIterators.CenteredSquare(current.getWidth(), current.getHeight(),
 				player.toCoord(), (int) Math.floor(player.getSightDistance()));
 		boolean bs = false;
+		final ILevelFovService fov = current.getFovService();
 		while (it.hasNext()) {
 			final Coord c = it.next();
-			if (current.visibleByPlayersFOV(c) != Boolean.TRUE)
+			if (fov.visibleByPlayersFOV(c) != Boolean.TRUE)
 				/* Not in the FOV, or fov unavailable */
 				continue;
 			assert current.grid.isInGrid(c);

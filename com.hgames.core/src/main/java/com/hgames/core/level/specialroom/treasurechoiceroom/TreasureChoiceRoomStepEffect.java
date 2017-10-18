@@ -18,6 +18,7 @@ import com.hgames.core.gridelement.IMapCell;
 import com.hgames.core.gridelement.IMapCell.Floor.FloorAttribute;
 import com.hgames.core.item.Item;
 import com.hgames.core.level.IEventHandler;
+import com.hgames.core.level.ILevelFovService;
 import com.hgames.core.level.Level;
 import com.hgames.core.messages.IMessages;
 import com.hgames.lib.color.Colors;
@@ -86,11 +87,12 @@ final class TreasureChoiceRoomStepEffect implements IEventHandler {
 		int howMany = 0;
 		int howManyVisible = 0;
 		final List<IAnimation> subs = new ArrayList<IAnimation>(whereItemsAre.size());
+		final ILevelFovService fov = pickupLevel.getFovService();
 		for (final Coord whereAnItemIs : whereItemsAre) {
 			if (whereAnItemIs.equals(where))
 				continue;
 			howMany++;
-			if (Boolean.TRUE.equals(pickupLevel.visibleByPlayersFOV(whereAnItemIs)))
+			if (Boolean.TRUE.equals(fov.visibleByPlayersFOV(whereAnItemIs)))
 				howManyVisible++;
 			final IAnimation.Tint tint = new IAnimation.Tint(pickupLevel, whereAnItemIs, Colors.WHITE, true);
 			tint.setPost(new MustRunnable() {

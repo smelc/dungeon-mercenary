@@ -25,8 +25,8 @@ public class ApparitionAnimation {
 	/**
 	 * @param level
 	 * @param animates
-	 *            The elements that should appear. {@link IAnimate#toCoord()}
-	 *            gives the position where to appear.
+	 *            The elements that should appear. {@link IAnimate#toCoord()} gives
+	 *            the position where to appear.
 	 * @param start
 	 *            The starting color of the animation.
 	 * @param end
@@ -38,8 +38,8 @@ public class ApparitionAnimation {
 		final List<IAnimation> subs = new ArrayList<IAnimation>(sz);
 		for (int i = 0; i < sz; i++) {
 			final IAnimate animate = animates.get(i);
-			final IAnimation sub = IAnimation.Sequence.createNineCircleGradient(level, animate.toCoord(),
-					start, end, false);
+			final IAnimation sub = IAnimation.Sequence.createNineCircleGradient(level, animate.toCoord(), start, end,
+					false);
 			sub.setPost(new ApparitionRunnable(game, level, animate));
 			subs.add(sub);
 		}
@@ -65,7 +65,8 @@ public class ApparitionAnimation {
 
 		@Override
 		protected void run0() {
-			final boolean added = level.getAddService().addAnimateElementAt(false, animate, animate.toCoord(), Direction.OUTWARDS, false);
+			final boolean added = level.getAddService().addAnimateElementAt(false, animate, animate.toCoord(),
+					Direction.OUTWARDS, false);
 			final boolean visible;
 			if (added) {
 				final Scheduler scheduler = game.getScheduler();
@@ -73,7 +74,7 @@ public class ApparitionAnimation {
 				scheduler.schedule(new MonsterTurnEvent<>(game, animate));
 				// Requerying the Coord, in case it got changed by placement
 				// (fallback)
-				visible = Boolean.TRUE.equals(level.visibleByPlayersFOV(animate.toCoord()));
+				visible = Boolean.TRUE.equals(level.getFovService().visibleByPlayersFOV(animate.toCoord()));
 				if (visible)
 					game.getMessageService().write(game.getMessages().aFooAppears(animate));
 			} else {

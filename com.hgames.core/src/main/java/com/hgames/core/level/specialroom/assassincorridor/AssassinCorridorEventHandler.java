@@ -87,7 +87,7 @@ public class AssassinCorridorEventHandler implements IEventHandler {
 			@Override
 			protected void run0() {
 				level.set(closedPoint.x, closedPoint.y, new IMapCell.Floor());
-				final boolean visible = Boolean.TRUE.equals(level.visibleByPlayersFOV(closedPoint));
+				final boolean visible = Boolean.TRUE.equals(level.getFovService().visibleByPlayersFOV(closedPoint));
 				final IMessages msgs = game.getMessages();
 				game.getMessageService().write(msgs.youHearAGrindingSoundAndSeeTheWallsBehindYou(visible, false));
 				game.putMapsForPlayersOnScreen();

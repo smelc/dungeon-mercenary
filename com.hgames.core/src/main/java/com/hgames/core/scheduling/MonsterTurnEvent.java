@@ -59,8 +59,8 @@ public class MonsterTurnEvent<T> extends TurnEvent<T> {
 		final long start = debug ? System.currentTimeMillis() : 0;
 
 		/*
-		 * Can happen if monster was put on a chasm by something else (for
-		 * example by being pushed by a weapon of force)
+		 * Can happen if monster was put on a chasm by something else (for example by
+		 * being pushed by a weapon of force)
 		 */
 		if (handlePossibleFall())
 			return;
@@ -100,7 +100,7 @@ public class MonsterTurnEvent<T> extends TurnEvent<T> {
 				level.remove(game, animate, true, null, false);
 				/* Required to make the monster disappear */
 				game.putMapsForPlayersOnScreen();
-				if (Boolean.TRUE.equals(level.visibleByPlayersFOV(animate.toCoord())))
+				if (Boolean.TRUE.equals(level.getFovService().visibleByPlayersFOV(animate.toCoord())))
 					game.getMessageService().write(game.getGlobal().messages.theFooDiesOfPoisoning(animate));
 				return;
 			}

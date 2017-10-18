@@ -212,7 +212,7 @@ public final class GDXGame extends Game<Color> {
 					final ArrayList<IAnimate> list = pool.obtainALA();
 					try {
 						list.add(player);
-						level.computePlayersFOV(list);
+						level.getFovService().computePlayersFOV(list);
 					} finally {
 						pool.freeALA(list);
 					}
@@ -220,7 +220,7 @@ public final class GDXGame extends Game<Color> {
 			}
 			final Level<Color> level = getCurrentLevel();
 			if (level != null && !level.extras.colorLightingUpToDate)
-				level.updateLights(pool);
+				level.getFovService().updateLights(pool);
 		}
 
 		if (!players.isEmpty()) {

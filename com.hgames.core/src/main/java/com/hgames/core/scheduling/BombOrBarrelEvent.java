@@ -16,15 +16,16 @@ import com.hgames.core.gridelement.BarrelAboutToBlow;
 import com.hgames.core.gridelement.IAnimate;
 import com.hgames.core.gridelement.IMapCell;
 import com.hgames.core.gridelement.IMapCell.Floor;
-import com.hgames.core.gridelement.IMapCell.MapCellKind;
 import com.hgames.core.gridelement.IMapCell.Floor.FloorAttribute;
+import com.hgames.core.gridelement.IMapCell.MapCellKind;
 import com.hgames.core.gridelement.floor.BombOrBarrel;
 import com.hgames.core.gridelement.floor.FloorTerrain;
 import com.hgames.core.item.IRunic.RunicKind;
+import com.hgames.core.item.bomb.Bomb.BombKind;
 import com.hgames.core.item.bomb.BombSolver;
 import com.hgames.core.item.bomb.Bombs;
-import com.hgames.core.item.bomb.Bomb.BombKind;
 import com.hgames.core.level.BarrelKind;
+import com.hgames.core.level.ILevelFovService;
 import com.hgames.core.level.Level;
 import com.hgames.core.level.Level.DestroyKind;
 import com.hgames.core.messages.IMessages;
@@ -82,8 +83,8 @@ public final class BombOrBarrelEvent<T> extends IEvent.Skeleton<T> {
 	 * @param level
 	 *            The level where {@code bomb} is.
 	 * @param bomb
-	 *            Give an instance of {@link BarrelAboutToBlow} if you're
-	 *            blowing a barrel out of thin air.
+	 *            Give an instance of {@link BarrelAboutToBlow} if you're blowing a
+	 *            barrel out of thin air.
 	 */
 	public BombOrBarrelEvent(Game<T> game, Level<?> level, BombOrBarrel bomb) {
 		super(game);
@@ -120,8 +121,8 @@ public final class BombOrBarrelEvent<T> extends IEvent.Skeleton<T> {
 				return;
 			} else {
 				/*
-				 * A barrel, it could have exploded before, because of multiple
-				 * barrels' explosion
+				 * A barrel, it could have exploded before, because of multiple barrels'
+				 * explosion
 				 */
 				final Coord c = bombOrBarrel.getPlantPosition();
 				final IMapCell sge = level.grid.map[c.x][c.y];
@@ -158,8 +159,8 @@ public final class BombOrBarrelEvent<T> extends IEvent.Skeleton<T> {
 
 	@Override
 	public IEvent duplicate() {
-		Global.errLog(Tags.SCHEDULING, getClass().getSimpleName()
-				+ " isn't a permanent event. duplicate() shouldn't be called on it");
+		Global.errLog(Tags.SCHEDULING,
+				getClass().getSimpleName() + " isn't a permanent event. duplicate() shouldn't be called on it");
 		return null;
 	}
 
@@ -234,8 +235,7 @@ public final class BombOrBarrelEvent<T> extends IEvent.Skeleton<T> {
 						if (bombOrBarrel.isBombOrIsBarrel())
 							/* Remove the bomb */
 							/*
-							 * It's okay for the bomb not be there when it's a
-							 * throw
+							 * It's okay for the bomb not be there when it's a throw
 							 */
 							floor.remove(false, true, false);
 						else {
@@ -249,8 +249,7 @@ public final class BombOrBarrelEvent<T> extends IEvent.Skeleton<T> {
 						/* Happens when throwing a bomb */
 						if (!bombOrBarrel.isBombOrIsBarrel())
 							Global.errLog(Tags.GAME,
-									"I've been requested to remove an exploding barrel from a "
-											+ mc.getMapCellKind());
+									"I've been requested to remove an exploding barrel from a " + mc.getMapCellKind());
 						break;
 					}
 				}
@@ -260,8 +259,8 @@ public final class BombOrBarrelEvent<T> extends IEvent.Skeleton<T> {
 
 				final BombKind bk = bombOrBarrel.getBombKind();
 
-				final IAnimation animation = IAnimation.Sequence.createTenSparks(level, source,
-						global.detailRNG, false, kindToTinters(bk));
+				final IAnimation animation = IAnimation.Sequence.createTenSparks(level, source, global.detailRNG, false,
+						kindToTinters(bk));
 
 				/* Record animation */
 				game.getAnimationsPerformer().enqueueAnimation(animation);
@@ -287,8 +286,8 @@ public final class BombOrBarrelEvent<T> extends IEvent.Skeleton<T> {
 							if (stack.hasAttribute(FloorAttribute.DOOR)) {
 								level.destroy(global.detailRNG, DestroyKind.DOOR, close.x, close.y,
 										FloorTerrain.GRAVAS);
-								game.getMessageService().write(global.messages.theDynamiteBlowsUp(
-										bombOrBarrel.isBombOrIsBarrel(), DestroyKind.DOOR));
+								game.getMessageService().write(global.messages
+										.theDynamiteBlowsUp(bombOrBarrel.isBombOrIsBarrel(), DestroyKind.DOOR));
 								game.getAchievementsCenter().recordAchievement(Achievement.DWARF_DOOR_KNOCK);
 							}
 							handleBarrelInBlow(close, stack, nexts);
@@ -306,14 +305,13 @@ public final class BombOrBarrelEvent<T> extends IEvent.Skeleton<T> {
 							case ITEM_ON_RACK:
 							case TORCH:
 							case VANILLA:
-								if (0 == close.x || 0 == close.y || width - 1 <= close.x
-										|| height - 1 <= close.y)
+								if (0 == close.x || 0 == close.y || width - 1 <= close.x || height - 1 <= close.y)
 									/* On the edge of the map */
 									continue;
 								level.destroy(global.detailRNG, DestroyKind.WALL, close.x, close.y,
 										FloorTerrain.GRAVAS);
-								game.getMessageService().write(global.messages.theDynamiteBlowsUp(
-										bombOrBarrel.isBombOrIsBarrel(), DestroyKind.WALL));
+								game.getMessageService().write(global.messages
+										.theDynamiteBlowsUp(bombOrBarrel.isBombOrIsBarrel(), DestroyKind.WALL));
 								continue;
 							}
 							throw Utils.newUnmatchedISE(wall.getWallKind());
@@ -351,10 +349,11 @@ public final class BombOrBarrelEvent<T> extends IEvent.Skeleton<T> {
 						throw Utils.newUnmatchedISE(k);
 					}
 
+					final ILevelFovService fov = level.getFovService();
 					for (IAnimate affected : affecteds) {
 						assert rk == null || !affected.getRace().isImmuneTo(rk);
 						affected.getAttributes().addTemporaryEffect(tek, duration);
-						if (!Boolean.TRUE.equals(level.visibleByPlayersFOV(affected.toCoord())))
+						if (!Boolean.TRUE.equals(fov.visibleByPlayersFOV(affected.toCoord())))
 							/* Don't rat */
 							continue;
 						if (affected.getAI().getState() == AIState.SLEEPING) {
@@ -431,8 +430,7 @@ public final class BombOrBarrelEvent<T> extends IEvent.Skeleton<T> {
 			return;
 		case VANILLA:
 			/*
-			 * The barrel is blown up, but doesn't trigger an explosion of its
-			 * own
+			 * The barrel is blown up, but doesn't trigger an explosion of its own
 			 */
 			stack.removeBarrel();
 			return;

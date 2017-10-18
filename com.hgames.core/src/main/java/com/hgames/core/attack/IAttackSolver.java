@@ -7,8 +7,8 @@ import java.util.List;
 import java.util.Set;
 
 import com.hgames.core.Global;
-import com.hgames.core.Utils;
 import com.hgames.core.IRace.Intelligence;
+import com.hgames.core.Utils;
 import com.hgames.core.animations.IAnimation;
 import com.hgames.core.attack.IAttacker.AttackerKind;
 import com.hgames.core.effect.EffectKind;
@@ -27,6 +27,7 @@ import com.hgames.core.item.inventory.Inventory;
 import com.hgames.core.item.ring.RingKind;
 import com.hgames.core.item.weapon.Weapon;
 import com.hgames.core.level.BarrelKind;
+import com.hgames.core.level.ILevelFovService;
 import com.hgames.core.level.Level;
 import com.hgames.core.monster.AI;
 import com.hgames.core.scheduling.BombOrBarrelEvent;
@@ -215,10 +216,9 @@ public interface IAttackSolver {
 		private boolean armorReducedDamage = false;
 
 		/**
-		 * This method handles the effects of {@code wounded} that diminishes
-		 * the damages. Such effects are always valid. It does not handle the
-		 * effects of {@code attacker} that increases the damages. The caller
-		 * must do it.
+		 * This method handles the effects of {@code wounded} that diminishes the
+		 * damages. Such effects are always valid. It does not handle the effects of
+		 * {@code attacker} that increases the damages. The caller must do it.
 		 * 
 		 * @return The damage dealt.
 		 */
@@ -239,7 +239,8 @@ public interface IAttackSolver {
 			}
 			if (Global.DEBUG) {
 				final String dealer = attacker_.getAttackerKind() == AttackerKind.ANIMATE_ELEMENT
-						? ((IAnimate) attacker_).getMonsterKind().toString() : attacker_.toString();
+						? ((IAnimate) attacker_).getMonsterKind().toString()
+						: attacker_.toString();
 				final StringBuilder desc = new StringBuilder();
 				desc.append(dealer + " deals " + damage_ + " damage" + (damage_ == 1 ? "" : "s"));
 				if (afterProtectionDamage < damage_)
@@ -279,18 +280,18 @@ public interface IAttackSolver {
 			if (sleeping && visibleByPlayersFOV(wounded))
 				addInfo(game.getMessages().wakesUp(wounded));
 			/*
-			 * Hitting a guarding monster can make him non-guarding (if non
-			 * SMART). In any case, it'll hunt the attacker (see below).
+			 * Hitting a guarding monster can make him non-guarding (if non SMART). In any
+			 * case, it'll hunt the attacker (see below).
 			 */
 
 			switch (attacker.getAttackerKind()) {
 			case ANIMATE_ELEMENT:
 				final IAnimate attackerAE = (IAnimate) attacker;
 				/*
-				 * We need this conditional, because sometimes monsters of the
-				 * same team hit each other (bounce of Force runic).
+				 * We need this conditional, because sometimes monsters of the same team hit
+				 * each other (bounce of Force runic).
 				 */
-				if (!attackerAE.getTeam().equals(wounded.getRace()) && attackerAE.getTeam() != Team.NEUTRAL)
+				if (!attackerAE.getTeam().equals(wounded.getTeam()) && attackerAE.getTeam() != Team.NEUTRAL)
 					woundedAI.startHunting(attackerAE,
 							/* change state? */
 							sleeping || wounded.getRace().getIntelligence() != Intelligence.SMART);
@@ -304,8 +305,8 @@ public interface IAttackSolver {
 			case BARREL:
 			case POISON:
 				/*
-				 * Cannot make 'wounded' attack the bomb/barrel/poison.. but
-				 * wake it up nonetheless
+				 * Cannot make 'wounded' attack the bomb/barrel/poison.. but wake it up
+				 * nonetheless
 				 */
 				if (sleeping)
 					woundedAI.setWandering(null);
@@ -357,8 +358,7 @@ public interface IAttackSolver {
 			if (infos == null)
 				infos = new ArrayList<IColoredString<IColor>>();
 			if (info == null)
-				Global.errLog(Tags.INFOS,
-						"Trying to add a null info to an instance of " + getClass().getSimpleName());
+				Global.errLog(Tags.INFOS, "Trying to add a null info to an instance of " + getClass().getSimpleName());
 			else
 				infos.add(info);
 		}
@@ -405,8 +405,8 @@ public interface IAttackSolver {
 			if (bk.isExplosive())
 				/* May explode nearby barrels */
 				/* Cannot honor 'writeAsap' */
-				game.getScheduler().execute(
-						new BombOrBarrelEvent<T>(game, barrelLevel, new BarrelAboutToBlow(where, bk)));
+				game.getScheduler()
+						.execute(new BombOrBarrelEvent<T>(game, barrelLevel, new BarrelAboutToBlow(where, bk)));
 			else {
 				final IMapCell mc = barrelLevel.grid.getCellAt(where);
 				switch (mc.getMapCellKind()) {
@@ -418,11 +418,12 @@ public interface IAttackSolver {
 					final Floor floor = (Floor) mc;
 					if (floor.hasBarrel()) {
 						floor.removeBarrel();
-						if (Boolean.TRUE.equals(barrelLevel.visibleByPlayersFOV(where)))
+						final ILevelFovService fov = barrelLevel.getFovService();
+						if (Boolean.TRUE.equals(fov.visibleByPlayersFOV(where)))
 							writeOrAddInfo(game.getMessages().theBarrelBlowsUp(), writeAsap);
 					} else
-						Global.infoLog(Tags.GAME, "I thought I would find a barrel at " + where.x + ","
-								+ where.y + ", but maybe it got blown up in a massive explosion ?");
+						Global.infoLog(Tags.GAME, "I thought I would find a barrel at " + where.x + "," + where.y
+								+ ", but maybe it got blown up in a massive explosion ?");
 					return;
 				}
 				throw Utils.newUnmatchedMapCellKind(mc);
@@ -450,8 +451,9 @@ public interface IAttackSolver {
 							isAttackerVisible = true;
 						else {
 							final Level<?> l = a.getLevel();
+							final ILevelFovService fov = l.getFovService();
 							isAttackerVisible = l != null
-									&& Boolean.TRUE.equals(l.visibleByPlayersFOV(a.getX(), a.getY()));
+									&& Boolean.TRUE.equals(fov.visibleByPlayersFOV(a.getX(), a.getY()));
 						}
 						break;
 					case BARREL:
@@ -472,7 +474,8 @@ public interface IAttackSolver {
 				return true;
 			final Coord c = a.toCoord();
 			final Level<?> l = a.getLevel();
-			return c != null && l != null && Boolean.TRUE.equals(l.visibleByPlayersFOV(c));
+			final ILevelFovService fov = l.getFovService();
+			return c != null && l != null && Boolean.TRUE.equals(fov.visibleByPlayersFOV(c));
 		}
 
 		public /* @Nullable */ IAnimate filterByPlayersVisibility(IAnimate a) {
@@ -493,7 +496,8 @@ public interface IAttackSolver {
 				final IMapCell.Floor floor = (IMapCell.Floor) mc;
 				if (floor.hasDoor()) {
 					floor.removeDoor();
-					if (Boolean.TRUE.equals(doorLevel.visibleByPlayersFOV(c)))
+					final ILevelFovService fov = doorLevel.getFovService();
+					if (Boolean.TRUE.equals(fov.visibleByPlayersFOV(c)))
 						writeOrAddInfo(game.getMessages().theDoorBurnsDown(), writeAsap);
 					return true;
 				} else
@@ -577,8 +581,7 @@ public interface IAttackSolver {
 					assert 0 < pe.getAbsorb();
 				}
 				if (visibleByPlayersFOV(wounded))
-					game.getMessageService()
-							.write(game.getMessages().protectionProtects(wounded, absorb, vanishes));
+					game.getMessageService().write(game.getMessages().protectionProtects(wounded, absorb, vanishes));
 				return damage - absorb;
 			}
 		}
@@ -599,8 +602,7 @@ public interface IAttackSolver {
 				reduction = damage - 1;
 			if (0 < reduction) {
 				final int howMany = inventory.countWorn(RingKind.TOUGHNESS);
-				game.getMessageService()
-						.write(game.getMessages().yourRingOfToughnessProtectsYou(reduction, howMany));
+				game.getMessageService().write(game.getMessages().yourRingOfToughnessProtectsYou(reduction, howMany));
 				final int result = damage - reduction;
 				assert 1 <= result;
 				return result;

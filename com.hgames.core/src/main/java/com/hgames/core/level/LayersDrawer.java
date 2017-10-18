@@ -58,7 +58,9 @@ class LayersDrawer<T> {
 		if (layers == null)
 			return null;
 
-		if (level.playersFOV == null) {
+		final double[][] playersFOV = level.getFovService() == null ? null : level.getFovService().getPlayersFOV();
+
+		if (playersFOV == null) {
 			Global.infoLog(Tags.RENDER, "Cannot put layers when FOV hasn't been computed yet. This is not a bug.");
 			/* Sorry cannot do */
 			return null;
@@ -142,7 +144,7 @@ class LayersDrawer<T> {
 				assert mapx < level.getWidth();
 				final int mapy = y + topY;
 				assert mapy < level.getHeight();
-				final boolean visible = 0 < level.playersFOV[mapx][mapy] || omniscient;
+				final boolean visible = 0 < playersFOV[mapx][mapy] || omniscient;
 				assert opts.team == Team.PLAYER;
 				final IMapCell mc = stackedElements[mapx][mapy];
 				final boolean known = mc.seenByPlayer();
@@ -168,7 +170,7 @@ class LayersDrawer<T> {
 				if (visible || known || telepathyVisible || awareVisible || corpseVisible) {
 					cellDrawingConfiguration.ignoreWalker = !(visible || telepathyVisible);
 					icp = mc.getFGColorProvider(cellDrawingConfiguration);
-					layers.fow[x][y] = visible ? chooseFOW(opts, mapx, mapy, level.playersFOV[mapx][mapy])
+					layers.fow[x][y] = visible ? chooseFOW(opts, mapx, mapy, playersFOV[mapx][mapy])
 							: ((telepathyVisible || corpseVisible || awareVisible) ? transparent
 									: (isStair(mapx, mapy) ? fows.get(fows.size() / 2) : knownUnseenFow));
 					setLightsUnderFow(icp, global, mapx, mapy, x, y, visible, telepathyVisible, awareVisible, adjacency,

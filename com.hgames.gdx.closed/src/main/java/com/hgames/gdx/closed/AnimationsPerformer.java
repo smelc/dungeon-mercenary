@@ -20,14 +20,15 @@ import com.hgames.core.Utils;
 import com.hgames.core.animations.AOEs;
 import com.hgames.core.animations.CoordNDouble;
 import com.hgames.core.animations.IAnimation;
-import com.hgames.core.animations.IAnimationsPerformer;
 import com.hgames.core.animations.IAnimation.AnimationKind;
+import com.hgames.core.animations.IAnimationsPerformer;
 import com.hgames.core.animations.statuspanel.StatusPanelAnimation;
 import com.hgames.core.color.HColorCenter;
 import com.hgames.core.game.GameExtras;
 import com.hgames.core.game.InputService;
 import com.hgames.core.gridelement.IMapCell;
 import com.hgames.core.gridelement.IMapCellAffector;
+import com.hgames.core.level.ILevelFovService;
 import com.hgames.core.level.Level;
 import com.hgames.gdx.closed.panel.StatusPanel;
 import com.hgames.rhogue.Tags;
@@ -79,8 +80,8 @@ public class AnimationsPerformer implements IAnimationsPerformer {
 		if (lockInput || lockScheduling) {
 			final InputService is = game.getInputService();
 			/*
-			 * We wanna lock as soon as this call is done, not when the
-			 * animation begins: That's the trick to chaint the scheduler
+			 * We wanna lock as soon as this call is done, not when the animation begins:
+			 * That's the trick to chaint the scheduler
 			 */
 			if (lockInput) {
 				if (Global.DEBUG)
@@ -110,13 +111,11 @@ public class AnimationsPerformer implements IAnimationsPerformer {
 						assert put;
 						if (!put) {
 							/*
-							 * Users of IAnimation and friends should not rely
-							 * on that to consider that the game has been
-							 * appropriately redrawn. Indeed, it may not be the
-							 * case if the action was to an Actor of SquidPanel
-							 * (tint), because this Runnable is added to
-							 * SquidPanel itself, and a parent's action run
-							 * before its children action (see Group::act).
+							 * Users of IAnimation and friends should not rely on that to consider that the
+							 * game has been appropriately redrawn. Indeed, it may not be the case if the
+							 * action was to an Actor of SquidPanel (tint), because this Runnable is added
+							 * to SquidPanel itself, and a parent's action run before its children action
+							 * (see Group::act).
 							 */
 							game.putAllOnScreen();
 						}
@@ -180,8 +179,7 @@ public class AnimationsPerformer implements IAnimationsPerformer {
 			final Iterator<MustRunnable> it = mustRun.iterator();
 			while (it.hasNext()) {
 				if (it.next().ranAlready()) {
-					Global.infoLog(Tags.ANIMATIONS,
-							"Removing a " + getClass().getSimpleName() + " that ran already");
+					Global.infoLog(Tags.ANIMATIONS, "Removing a " + getClass().getSimpleName() + " that ran already");
 					it.remove();
 				}
 			}
@@ -247,8 +245,7 @@ public class AnimationsPerformer implements IAnimationsPerformer {
 				registerMustRunnableIfAny(sequence);
 				assert delay - baseDelay == sequence.getDuration();
 				if (DEBUG)
-					Global.infoLog(Tags.ANIMATIONS,
-							"Posting runnable: " + post.toString() + " with delay: " + delay);
+					Global.infoLog(Tags.ANIMATIONS, "Posting runnable: " + post.toString() + " with delay: " + delay);
 				game.mapBGPanel.addAction(delayAction(delay, Actions.run(post)));
 			}
 			return;
@@ -324,7 +321,13 @@ public class AnimationsPerformer implements IAnimationsPerformer {
 			/* Recurse */
 			perform(todo, delay);
 			return;
-		default:
+		case BEAM:
+		case BREATH:
+		case NINE:
+		case NOP:
+		case PATH:
+		case SLIDE:
+		case TINT:
 			break;
 		}
 
@@ -378,12 +381,11 @@ public class AnimationsPerformer implements IAnimationsPerformer {
 			if (f.filterPlayersFOV)
 				filterPlayersFOV(application);
 			/*
-			 * I made a tentative to move the monster's symbol when force
-			 * triggers. This is not satisfying, because if the symbol is slided
-			 * to a FOW-covered area, the FOW isn't shown. Plus there's an
-			 * offset in the destination (is SquidPanel missing borders here ?)
-			 * plus the monster at the destination receives the grass' color (if
-			 * any).
+			 * I made a tentative to move the monster's symbol when force triggers. This is
+			 * not satisfying, because if the symbol is slided to a FOW-covered area, the
+			 * FOW isn't shown. Plus there's an offset in the destination (is SquidPanel
+			 * missing borders here ?) plus the monster at the destination receives the
+			 * grass' color (if any).
 			 */
 			break;
 		case NINE:
@@ -412,16 +414,16 @@ public class AnimationsPerformer implements IAnimationsPerformer {
 			final char sym = slide.sym;
 			final Coord end = slide.end;
 			if (slide.createLight) {
-				game.addProjectileAnimation(delay, slide.start, sym, end, color, duration, true,
-						todo.getPost(), slide.affector);
+				game.addProjectileAnimation(delay, slide.start, sym, end, color, duration, true, todo.getPost(),
+						slide.affector);
 			} else {
 				final GameExtras<Color> gextras = game.getExtras();
 				final Coord vpStart = vpClamp(gextras.absoluteToSquidMapViewPort(slide.start));
 				final Coord vpEnd = vpClamp(gextras.absoluteToSquidMapViewPort(end));
 				// affector is not supported in this handler
 				assert slide.affector == null;
-				game.mapFGPanel.slide(vpStart.x, vpStart.y, String.valueOf(sym), color, vpEnd.x, vpEnd.y,
-						duration, todo.getPost());
+				game.mapFGPanel.slide(vpStart.x, vpStart.y, String.valueOf(sym), color, vpEnd.x, vpEnd.y, duration,
+						todo.getPost());
 			}
 			return;
 		}
@@ -436,8 +438,7 @@ public class AnimationsPerformer implements IAnimationsPerformer {
 		if (application == null)
 			/* Can't do */
 			/*
-			 * Do not leave on application.isEmpty(), as it is used by the NOP
-			 * animation
+			 * Do not leave on application.isEmpty(), as it is used by the NOP animation
 			 */
 			return;
 
@@ -469,8 +470,7 @@ public class AnimationsPerformer implements IAnimationsPerformer {
 					extraDelay = 0f;
 				else
 					/*
-					 * Using 'abs' here, because 'customDelay' is in terms of
-					 * 'applications' *keys*
+					 * Using 'abs' here, because 'customDelay' is in terms of 'applications' *keys*
 					 */
 					extraDelay = customDelay.containsKey(abs.c) ? customDelay.get(abs.c) : 0f;
 				final float endingTime = delay + extraDelay + duration;
@@ -505,8 +505,7 @@ public class AnimationsPerformer implements IAnimationsPerformer {
 					extraDelay = 0f;
 				else
 					/*
-					 * Using 'abs' here, because 'customDelay' is in terms of
-					 * 'applications' *keys*
+					 * Using 'abs' here, because 'customDelay' is in terms of 'applications' *keys*
 					 */
 					extraDelay = customDelay.containsKey(abs.c) ? customDelay.get(abs.c) : 0f;
 				put(level, abs.c, x, y, tinter, delay + extraDelay, duration, affector,
@@ -583,9 +582,10 @@ public class AnimationsPerformer implements IAnimationsPerformer {
 			/* Cannot do */
 			return;
 		final Iterator<CoordNDouble> it = application.iterator();
+		final ILevelFovService fov = level.getFovService();
 		while (it.hasNext()) {
 			final CoordNDouble cnd = it.next();
-			final Boolean b = level.visibleByPlayersFOV(cnd.c);
+			final Boolean b = fov.visibleByPlayersFOV(cnd.c);
 			if (b != null && !b)
 				it.remove();
 		}
@@ -594,13 +594,12 @@ public class AnimationsPerformer implements IAnimationsPerformer {
 	/**
 	 * @param viewPortHeight
 	 * @param viewPortWidth
-	 * @return {@code application} translated into the game's actual viewport.
-	 *         May be smaller than {@code application}.
+	 * @return {@code application} translated into the game's actual viewport. May
+	 *         be smaller than {@code application}.
 	 */
 	private Map<CoordNDouble, CoordNDouble> toViewPort(Collection<? extends CoordNDouble> application,
 			int viewPortWidth, int viewPortHeight) {
-		final Map<CoordNDouble, CoordNDouble> result = new HashMap<CoordNDouble, CoordNDouble>(
-				application.size());
+		final Map<CoordNDouble, CoordNDouble> result = new HashMap<CoordNDouble, CoordNDouble>(application.size());
 
 		final GameExtras<Color> gextras = game.getExtras();
 		for (CoordNDouble entry : application) {

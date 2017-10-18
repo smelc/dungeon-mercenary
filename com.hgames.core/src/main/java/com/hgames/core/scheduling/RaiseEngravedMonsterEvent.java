@@ -9,6 +9,7 @@ import com.hgames.core.game.Game;
 import com.hgames.core.gridelement.IAnimate;
 import com.hgames.core.gridelement.IMapCell;
 import com.hgames.core.gridelement.StepEffect;
+import com.hgames.core.level.ILevelFovService;
 import com.hgames.core.level.Level;
 import com.hgames.core.scheduling.IEvent.Skeleton;
 
@@ -106,8 +107,8 @@ public class RaiseEngravedMonsterEvent<T> extends Skeleton<T> {
 				return;
 			final Coord done = below.toCoord();
 			/*
-			 * 'done' may not be 'engravedLocation', if 'addAnimateElementAt'
-			 * used a fallback
+			 * 'done' may not be 'engravedLocation', if 'addAnimateElementAt' used a
+			 * fallback
 			 */
 			assert below.toCoord().equals(done);
 			/* Remove element from underground */
@@ -117,17 +118,18 @@ public class RaiseEngravedMonsterEvent<T> extends Skeleton<T> {
 			/* Let's tell the player the raise of the monster, if he saws it */
 			final List<IAnimate> players = game.getPlayers(true);
 			final int nbp = players.size();
+			final ILevelFovService fov = level.getFovService();
 			for (int i = 0; i < nbp; i++) {
 				final IAnimate player = players.get(i);
 				if (player.getLevel() != level)
 					continue;
-				if (Boolean.TRUE.equals(level.visibleByPlayersFOV(done))) {
+				if (Boolean.TRUE.equals(fov.visibleByPlayersFOV(done))) {
 					final HColorCenter<T> hcc = game.getColorCenter();
 					final T color = hcc.getFGColor(below);
 					if (color != null)
 						/* Record animation */
-						game.getAnimationsPerformer().enqueueAnimation(
-								new IAnimation.Tint(level, done, hcc.toIColor(color), false));
+						game.getAnimationsPerformer()
+								.enqueueAnimation(new IAnimation.Tint(level, done, hcc.toIColor(color), false));
 					game.getMessageService().write(game.getGlobal().messages.aFooArisesFromTheGround(below));
 					break;
 				}
@@ -146,8 +148,7 @@ public class RaiseEngravedMonsterEvent<T> extends Skeleton<T> {
 		case CHASM:
 		case WALL:
 			/*
-			 * Sorry can't do, this cell must have been created since this
-			 * event's start.
+			 * Sorry can't do, this cell must have been created since this event's start.
 			 */
 			return;
 		}

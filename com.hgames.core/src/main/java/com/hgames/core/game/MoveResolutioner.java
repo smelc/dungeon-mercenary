@@ -60,9 +60,9 @@ public final class MoveResolutioner<T> {
 	protected final Game<T> game;
 
 	/**
-	 * A map from uncreated depths, to the monsters that should be added to
-	 * these depths, when created. Used to handle monsters that fall from an
-	 * earlier level.
+	 * A map from uncreated depths, to the monsters that should be added to these
+	 * depths, when created. Used to handle monsters that fall from an earlier
+	 * level.
 	 */
 	private final Map<Integer, List<Movable>> toAddToNewDepth;
 
@@ -71,8 +71,7 @@ public final class MoveResolutioner<T> {
 	MoveResolutioner(Game<T> game, /* @Nullable */ Save<T> save) {
 		this.game = game;
 		/*
-		 * It should not be null when there's a Save, but this helps
-		 * transitioning
+		 * It should not be null when there's a Save, but this helps transitioning
 		 */
 		final Map<Integer, List<Movable>> available = save == null ? null : save.toAddToNewDepth;
 		this.toAddToNewDepth = available == null ? new HashMap<Integer, List<Movable>>() : available;
@@ -87,8 +86,7 @@ public final class MoveResolutioner<T> {
 	public void makeMonsterFallToNextLevel(IAnimate animate) {
 		final Level<?> current = animate.getLevel();
 		if (current == null) {
-			Global.errLog(Tags.GAME,
-					"Element is levelless: " + animate + ". Cannot make it fall to next level");
+			Global.errLog(Tags.GAME, "Element is levelless: " + animate + ". Cannot make it fall to next level");
 			return;
 		}
 		if (animate.isPlayer()) {
@@ -115,8 +113,8 @@ public final class MoveResolutioner<T> {
 					game.getMessageService().write(messages.theWhatFallsIntoTheChasm(animate));
 			} else {
 				final Coord start = animate.toCoord();
-				final boolean added = levelAtDepth.getAddService().addAnimateElementAtOrFallback(true,
-						animate, start, global.detailRNG, Direction.OUTWARDS, false);
+				final boolean added = levelAtDepth.getAddService().addAnimateElementAtOrFallback(true, animate, start,
+						global.detailRNG, Direction.OUTWARDS, false);
 				final Coord end = animate.toCoord();
 				if (added) {
 					Global.infoLog(Tags.GAME, "Added " + animate + " to level " + targetDepth);
@@ -135,8 +133,8 @@ public final class MoveResolutioner<T> {
 					}
 				} else {
 					if (Global.DEBUG)
-						Global.errLog(Tags.GAME, "Could not add falling monster to next level (" + targetDepth
-								+ "): " + animate + ". Just removed it.");
+						Global.errLog(Tags.GAME, "Could not add falling monster to next level (" + targetDepth + "): "
+								+ animate + ". Just removed it.");
 				}
 			}
 		} else {
@@ -200,8 +198,8 @@ public final class MoveResolutioner<T> {
 					addToLevelApproximatelyAt(true, dest, toAddTo, toAdd);
 				}
 				/*
-				 * else the next level doesn't exist yet, the call to
-				 * 'addToNewDepth' recorded 'toAdd' for later addition.
+				 * else the next level doesn't exist yet, the call to 'addToNewDepth' recorded
+				 * 'toAdd' for later addition.
 				 */
 			}
 			/* else falling from the last level, nothing to add */
@@ -221,8 +219,7 @@ public final class MoveResolutioner<T> {
 	public boolean swap(IAnimate a1, IAnimate a2, boolean dry) {
 		final Level<?> level = a1.getLevel();
 		if (level != a2.getLevel()) {
-			Global.errLog(Tags.GAME,
-					"Cannot swap animates that aren't in the same level (" + a1 + " and " + a2 + ")");
+			Global.errLog(Tags.GAME, "Cannot swap animates that aren't in the same level (" + a1 + " and " + a2 + ")");
 			return false;
 		}
 
@@ -230,8 +227,8 @@ public final class MoveResolutioner<T> {
 		final Coord c2 = a2.toCoord();
 
 		if (!level.grid.isInGrid(c1) || !level.grid.isInGrid(c2)) {
-			Global.errLog(Tags.GAME, "Seeing OOB coords in " + getClass().getSimpleName() + "::swap. Either "
-					+ c1 + " or " + c2);
+			Global.errLog(Tags.GAME,
+					"Seeing OOB coords in " + getClass().getSimpleName() + "::swap. Either " + c1 + " or " + c2);
 			return false;
 		}
 
@@ -241,24 +238,20 @@ public final class MoveResolutioner<T> {
 			if (d.isDiagonal() && level.grid.isDiagonalMoveStaticallyPossible(c1.x, c1.y, d) != null) {
 				if (!dry) {
 					final RNG detail = game.getDetailRNG();
-					game.getMessageService()
-							.write(detail.getRandomElement(game.getMessages().bumpIntoWall()));
+					game.getMessageService().write(detail.getRandomElement(game.getMessages().bumpIntoWall()));
 				}
 				return false;
 			}
 		}
 
 		/* Whether 'a1' would fall */
-		final boolean fall1 = !a1.isFlying()
-				&& level.extras.getMapCellKindAt(c2.x, c2.y) == MapCellKind.CHASM;
+		final boolean fall1 = !a1.isFlying() && level.extras.getMapCellKindAt(c2.x, c2.y) == MapCellKind.CHASM;
 		/* Whether 'a2' would fall */
-		final boolean fall2 = !a2.isFlying()
-				&& level.extras.getMapCellKindAt(c1.x, c1.y) == MapCellKind.CHASM;
+		final boolean fall2 = !a2.isFlying() && level.extras.getMapCellKindAt(c1.x, c1.y) == MapCellKind.CHASM;
 
 		if ((fall1 && a1.isPlayer()) || (fall2 && a2.isPlayer())) {
 			/*
-			 * A player would fall, we have to check that the whole team can
-			 * fall
+			 * A player would fall, we have to check that the whole team can fall
 			 */
 			if (!allPlayersCanJump())
 				return false;
@@ -299,16 +292,14 @@ public final class MoveResolutioner<T> {
 	}
 
 	/** @return Whether {@code toAdd} got added */
-	private boolean addToLevelApproximatelyAt(boolean initial, Coord destination, Level<?> toAddTo,
-			Movable toAdd) {
+	private boolean addToLevelApproximatelyAt(boolean initial, Coord destination, Level<?> toAddTo, Movable toAdd) {
 		final RNG detail = game.getGlobal().detailRNG;
 		switch (toAdd.getMovableKind()) {
 		case ANIMATE:
 			final IAnimate animate = (IAnimate) toAdd;
 			assert !animate.isPlayer();
 			if (animate.isPlayer()) {
-				Global.errLog(Tags.GAME,
-						"A player should not be added to a new depth. The current depth must change.");
+				Global.errLog(Tags.GAME, "A player should not be added to a new depth. The current depth must change.");
 				return false;
 			}
 			return toAddTo.extras.addAnimateCloseToOrAtRandomLocation(initial, detail, animate, destination);
@@ -324,8 +315,8 @@ public final class MoveResolutioner<T> {
 
 	/**
 	 * @param where
-	 *            Where to (try to) set {@code element} in the new level or null
-	 *            to use the destination level's stair
+	 *            Where to (try to) set {@code element} in the new level or null to
+	 *            use the destination level's stair
 	 * @param crash
 	 *            Whether it's falling from the previous level.
 	 * @param radiusFallback
@@ -348,8 +339,7 @@ public final class MoveResolutioner<T> {
 				novel = changeLevel(down, element);
 			} catch (DeathByBeyondLastLevelException e) {
 				element.kill();
-				game.getMessageService().write(global.messages.youDieByFallingIntoTheAbyss(),
-						Colors.MESSAGES_REDISH);
+				game.getMessageService().write(global.messages.youDieByFallingIntoTheAbyss(), Colors.MESSAGES_REDISH);
 				return TryMoveResult.CONSUMED;
 			}
 			/* This call updates element's position */
@@ -357,8 +347,7 @@ public final class MoveResolutioner<T> {
 			final Runnable r = new Runnable() {
 				@Override
 				public void run() {
-					final List<Coord> alts = alternativePlacementCells(element, novel, where, radiusFallback,
-							down);
+					final List<Coord> alts = alternativePlacementCells(element, novel, where, radiusFallback, down);
 					final boolean put = novel.getAddService().addAnimateElementAtOrFallback(true, element,
 							down ? novel.start : novel.exit, global.detailRNG, alts, false);
 					if (!put)
@@ -385,14 +374,13 @@ public final class MoveResolutioner<T> {
 			final Level<?> now = element.getLevel();
 			final int destDepth = now.depth + (down ? 1 : -1);
 			if (destDepth < Level.STARTING_DEPTH || Level.MAX_DEPTH < destDepth) {
-				Global.errLog(Tags.GAME, "Unexpected state in " + getClass().getSimpleName()
-						+ "::tryMove when about to change level");
+				Global.errLog(Tags.GAME,
+						"Unexpected state in " + getClass().getSimpleName() + "::tryMove when about to change level");
 				return TryMoveResult.NOT_CONSUMED;
 			}
 			final Level<T> dest = game.depthToLevel.get(destDepth);
 			if (dest == null) {
-				Global.logIfDebug(Tags.GAME,
-						"monster " + element + " is trying to get to an uncreated level!", false);
+				Global.logIfDebug(Tags.GAME, "monster " + element + " is trying to get to an uncreated level!", false);
 				return TryMoveResult.NOT_CONSUMED;
 			}
 			final List<Coord> alts = alternativePlacementCells(element, dest, where, radiusFallback, down);
@@ -408,11 +396,12 @@ public final class MoveResolutioner<T> {
 					 * 'addAnimateElementAtOrFallback'.
 					 */
 					now.remove(game, element, false, c, false);
-					if (destIsScheduled && Boolean.TRUE.equals(dest.visibleByPlayersFOV(element.toCoord())))
+					if (destIsScheduled
+							&& Boolean.TRUE.equals(dest.getFovService().visibleByPlayersFOV(element.toCoord())))
 						game.getMessageService().write(game.getMessages().comesFromTheStair(element, down));
 					if (Global.DEBUG)
-						Global.infoLog(Tags.GAME, element + " took a stair " + (down ? "down" : "up")
-								+ " (depth " + now.depth + "->" + dest.depth + ")");
+						Global.infoLog(Tags.GAME, element + " took a stair " + (down ? "down" : "up") + " (depth "
+								+ now.depth + "->" + dest.depth + ")");
 				}
 				if (!destIsScheduled)
 					return TryMoveResult.UNSCHEDULE_ME;
@@ -438,8 +427,7 @@ public final class MoveResolutioner<T> {
 				}
 			}
 			/*
-			 * else monster bumping into an altar, can happen as fallback of
-			 * pathfinding
+			 * else monster bumping into an altar, can happen as fallback of pathfinding
 			 */
 			return TryMoveResult.NOT_CONSUMED;
 		}
@@ -456,8 +444,7 @@ public final class MoveResolutioner<T> {
 			if (!dry) {
 				if (item != null) {
 					final Coord chestc = Coord.get(chestState.x, chestState.y);
-					final boolean pickedUp = game.pickup(element, item,
-							/* don't write pickup, done here */false);
+					final boolean pickedUp = game.pickup(element, item, /* don't write pickup, done here */false);
 					if (!wasOpenedBefore) {
 						game.getMessageService().write(global.messages.slowlyOpenTheChestAndFind(item));
 						/* Opening a chest contributes to the score */
@@ -478,8 +465,7 @@ public final class MoveResolutioner<T> {
 
 			if (!dry)
 				chestState.addOpenedBy(element.getTeam());
-			final boolean change = (!wasOpenedBefore && chestState.openedByPlayer())
-					|| (item != chestState.getItem());
+			final boolean change = (!wasOpenedBefore && chestState.openedByPlayer()) || (item != chestState.getItem());
 			return change ? TryMoveResult.CONSUMED : TryMoveResult.NOT_CONSUMED;
 		}
 		case FORGE: {
@@ -489,8 +475,7 @@ public final class MoveResolutioner<T> {
 				mm.openForgeMenu(element, forge);
 			}
 			/*
-			 * else monster bumping into a forge, can happen as fallback of
-			 * pathfinding
+			 * else monster bumping into a forge, can happen as fallback of pathfinding
 			 */
 			return TryMoveResult.NOT_CONSUMED;
 		}
@@ -518,8 +503,7 @@ public final class MoveResolutioner<T> {
 						}
 						if (element.isPlayer()) {
 							if (iar.equipped())
-								game.getMessageService()
-										.write(global.messages.youEquip(item, iar.rightHand()));
+								game.getMessageService().write(global.messages.youEquip(item, iar.rightHand()));
 							else {
 								game.getMessageService().write(global.messages.pickUpOnRackOrBookshelf(
 										game.players.size() == 1, element.getName(), item, bookshelf));
@@ -577,8 +561,8 @@ public final class MoveResolutioner<T> {
 
 	/**
 	 * @return null if level at {@code depth} doesn't exist (in which case the
-	 *         caller has nothing to do). Otherwise the existing level, to which
-	 *         you should add {@code addable} yourself.
+	 *         caller has nothing to do). Otherwise the existing level, to which you
+	 *         should add {@code addable} yourself.
 	 */
 	Level<?> addToNewDepth(int depth, Movable addable) {
 		if (Level.MAX_DEPTH < depth)
@@ -668,8 +652,8 @@ public final class MoveResolutioner<T> {
 				toAddToNewDepth.remove(d);
 			}
 			/* dry call */
-			if (!next.getAddService().addAnimateElementAtOrFallback(true, trigger,
-					down ? next.start : next.exit, game.global.detailRNG, Direction.CARDINALS, true))
+			if (!next.getAddService().addAnimateElementAtOrFallback(true, trigger, down ? next.start : next.exit,
+					game.global.detailRNG, Direction.CARDINALS, true))
 				throw new UnbuildableLevel("Player cannot be placed");
 			toReschedule = null;
 		} else {
@@ -680,8 +664,7 @@ public final class MoveResolutioner<T> {
 
 			if (down && nextDepth + 1 <= Level.MAX_DEPTH && game.depthToLevel.containsKey(nextDepth + 1))
 				toReschedule = game.depthToLevel.get(nextDepth + 1);
-			else if (!down && Level.STARTING_DEPTH <= depthNow - 2
-					&& game.depthToLevel.containsKey(depthNow - 2))
+			else if (!down && Level.STARTING_DEPTH <= depthNow - 2 && game.depthToLevel.containsKey(depthNow - 2))
 				toReschedule = game.depthToLevel.get(depthNow - 2);
 			else
 				toReschedule = null;
@@ -694,8 +677,8 @@ public final class MoveResolutioner<T> {
 					game.global.detailRNG);
 
 		/*
-		 * So that, if the players change the zoom level, then goes back to this
-		 * level; the layers get rebuilt.
+		 * So that, if the players change the zoom level, then goes back to this level;
+		 * the layers get rebuilt.
 		 */
 		current.tini();
 
@@ -717,14 +700,13 @@ public final class MoveResolutioner<T> {
 				toUnschedule = null;
 		}
 
-		current.remove(game, trigger, false,
-				/* valid coz 'trigger's position hasn't been changed yet */ null, false);
+		current.remove(game, trigger, false, /* valid coz 'trigger's position hasn't been changed yet */ null, false);
 
 		if (toUnschedule != null) {
 			game.toSchedule.remove(toUnschedule);
 			/*
-			 * One level away from the current level, so two levels away from
-			 * the next level.
+			 * One level away from the current level, so two levels away from the next
+			 * level.
 			 */
 			game.getScheduler().strip(toUnschedule.getMonsters(), nextDepth);
 			/* Free some memory */
@@ -768,8 +750,7 @@ public final class MoveResolutioner<T> {
 				case DIVE_INTO_DEPTHS_QUESTION:
 					continue nextPlayer;
 				case CAN_GO:
-					if (level.extras.getMapCellKindAt(c.x + outward.deltaX,
-							c.y + outward.deltaY) == MapCellKind.CHASM)
+					if (level.extras.getMapCellKindAt(c.x + outward.deltaX, c.y + outward.deltaY) == MapCellKind.CHASM)
 						continue nextPlayer;
 					return false;
 				}
@@ -795,8 +776,8 @@ public final class MoveResolutioner<T> {
 		for (int i = 0; i < bound; i++) {
 			final Movable addable = list.get(i);
 			if (addable == null) {
-				Global.errLog(Tags.GAME, "Skipping a null element in "
-						+ MoveResolutioner.class.getSimpleName() + "::addAddables");
+				Global.errLog(Tags.GAME,
+						"Skipping a null element in " + MoveResolutioner.class.getSimpleName() + "::addAddables");
 				continue;
 			}
 
@@ -806,8 +787,8 @@ public final class MoveResolutioner<T> {
 				final boolean placed = next.getAddService().addAnimateElementAtOrFallback(true, animate,
 						animate.toCoord(), detail, Direction.OUTWARDS, false);
 				if (!placed && Global.DEBUG)
-					Global.infoLog(Tags.GAME, "Could not place monster that fell to depth " + next.depth
-							+ ": " + animate + ". About to forget him forever.");
+					Global.infoLog(Tags.GAME, "Could not place monster that fell to depth " + next.depth + ": "
+							+ animate + ". About to forget him forever.");
 				continue;
 			}
 			case BARREL: {
@@ -835,8 +816,8 @@ public final class MoveResolutioner<T> {
 			if (0 < diff && Global.DEBUG) {
 				Global.infoLog(Tags.GENERATION,
 						"Could not place " + diff + " (previously fallen) barrel" + (diff == 1 ? "" : "s")
-								+ " after generating the level. About to forget "
-								+ (diff == 1 ? "it" : "them") + " forever");
+								+ " after generating the level. About to forget " + (diff == 1 ? "it" : "them")
+								+ " forever");
 			}
 		}
 
@@ -848,8 +829,8 @@ public final class MoveResolutioner<T> {
 			if (0 < diff && Global.DEBUG) {
 				Global.infoLog(Tags.GENERATION,
 						"Could not place " + diff + " (previously fallen) item" + (diff == 1 ? "" : "s")
-								+ " after generating the level. About to forget "
-								+ (diff == 1 ? "it" : "them") + " forever");
+								+ " after generating the level. About to forget " + (diff == 1 ? "it" : "them")
+								+ " forever");
 			}
 		}
 	}
@@ -871,8 +852,7 @@ public final class MoveResolutioner<T> {
 		final Coord center = where == null ? (downOrUp ? destination.start : destination.exit) : where;
 		assert center != null;
 		if (radiusFallback <= 0)
-			return Directions.neighbors(center, animate.isPlayer() ? Direction.CARDINALS : Direction.OUTWARDS,
-					null);
+			return Directions.neighbors(center, animate.isPlayer() ? Direction.CARDINALS : Direction.OUTWARDS, null);
 		else {
 			final List<Coord> circle = DungeonUtility.circle(center.x, center.y, radiusFallback, null);
 			Collections.sort(circle, Coords.comparatorForDistanceFrom(center, true));
