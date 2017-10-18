@@ -396,6 +396,7 @@ public class LightLevelPlacement {
 			if (living == null)
 				return false;
 			assert !living.isDead();
+			/* No IEventHandler notification. Intended. */
 			level.setWalkerOrEngraved(level.grid, c, living, true, false);
 		}
 		return true;

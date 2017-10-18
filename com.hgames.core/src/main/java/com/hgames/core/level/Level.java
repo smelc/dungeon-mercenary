@@ -1655,10 +1655,16 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 	 * {@link ILevelAddService#addAnimateElementAt(boolean, IAnimate, Coord, Direction[], boolean)}
 	 * .
 	 * 
+	 * <p>
+	 * This method doesn't ping
+	 * {@link IEventHandler#postPlacement(Game, IAnimate, Coord, boolean)}. This is
+	 * intended as {@link #addWalkerAt} is a low-level method.
+	 * </p>
+	 * 
+	 * <b>It is likely WRONG to add new callers.</b>
+	 * 
 	 * @return Whether {@code ae} could be added.
 	 */
-	// FIXME FIXME FIXME Check if callers need to notify StepEffect and at the very
-	// least show it in this API.
 	boolean addWalkerAt(boolean initial, IAnimate ae, Coord c, boolean dry) {
 		if (c.x < 0 || c.y < 0)
 			return false;
@@ -1689,11 +1695,16 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 	 * It is the caller's responsibility to fill {@link #monsters}.
 	 * </p>
 	 * 
+	 * <p>
+	 * This method doesn't ping
+	 * {@link IEventHandler#postPlacement(Game, IAnimate, Coord, boolean)}. This is
+	 * intended as {@link #setWalkerOrEngraved} should only be used when
+	 * initializing the level (at this moment we don't want notifications).
+	 * </p>
+	 * 
 	 * @param engraved
 	 *            Whether the monster is engraved.
 	 */
-	// FIXME FIXME FIXME Check if callers need to notify StepEffect and at the very
-	// least show it in this API.
 	boolean setWalkerOrEngraved(Grid<?> g, Coord p, IAnimate e, boolean engraved, boolean dry) {
 		final IMapCell mc = g.map[p.x][p.y];
 		switch (mc.getMapCellKind()) {

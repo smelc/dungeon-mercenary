@@ -607,6 +607,10 @@ public class LevelPlacement extends LightLevelPlacement {
 	}
 
 	/**
+	 * This method doesn't ping {@link IEventHandler#postPlacement}. This is
+	 * intended, as {@link #placeMonstersGroup} should only be called when building
+	 * a level (when we don't want such notifications).
+	 * 
 	 * @param lg
 	 * @param gmap
 	 * @param monster
@@ -1007,6 +1011,12 @@ public class LevelPlacement extends LightLevelPlacement {
 	/**
 	 * When this method is called, players haven't been placed yet, but the starting
 	 * arch/incoming stairs have been. This method books rooms in {@code gmap}.
+	 * 
+	 * <p>
+	 * This method doesn't ping {@link IEventHandler#postPlacement}. This is
+	 * intended, as {@link #placeMonsters} should only be called when building a
+	 * level (when we don't want such notifications).
+	 * </p>
 	 * 
 	 * @param lg
 	 * @param iig
