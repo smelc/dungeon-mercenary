@@ -10,6 +10,7 @@ import com.hgames.core.item.inventory.Inventories;
 import com.hgames.core.item.inventory.Inventory;
 import com.hgames.core.monster.AI.AIState;
 import com.hgames.core.team.Team;
+import com.hgames.lib.Exceptions;
 
 import squidpony.squidmath.RNG;
 
@@ -74,9 +75,47 @@ public class Monsters {
 				return SpiderKind.PINK;
 			case WHITE_SPIDER:
 				return SpiderKind.WHITE;
-			default:
-				throw new IllegalStateException(mkind + " doesn't correspond to a spider kind");
+			case BLACK_DRAGON:
+			case BLUE_BABY_DRAGON:
+			case BLUE_DRAGON:
+			case CHAOS_DANCER:
+			case CHAOS_DOG:
+			case CHAOS_FAIRY:
+			case GOBLIN:
+			case GOBLIN_ASSASSIN:
+			case GOBLIN_KING:
+			case GOBLIN_LEADER:
+			case GOBLIN_NECROMANCER:
+			case GOBLIN_NINJA:
+			case GOBLIN_QUEEN:
+			case GOLD_DRAGON:
+			case GREEN_BABY_DRAGON:
+			case GREEN_DRAGON:
+			case KNIGHT:
+			case KOBOLD:
+			case KOBOLD_WIZARD:
+			case MOUNTAIN_TROLL:
+			case MUD_GOLEM:
+			case OGRE:
+			case OGRE_SHAMAN:
+			case ORC:
+			case ORC_SHAMAN:
+			case ORC_WITCH:
+			case PLAYER:
+			case RAT:
+			case RAT_LEADER:
+			case RED_DRAGON:
+			case SKELETON:
+			case TOTEM_FURY:
+			case TOTEM_SPEED:
+			case TOTEM_TOUGHNESS:
+			case TROLL:
+			case URUK_HAI:
+			case WHITE_GHOST:
+			case YOUNG_VAMPIRE:
+				return null;
 			}
+			throw Exceptions.newUnmatchedISE(mkind);
 		}
 	}
 

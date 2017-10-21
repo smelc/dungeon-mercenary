@@ -7,14 +7,14 @@ import java.util.List;
 
 import com.hgames.core.Global;
 import com.hgames.core.Utils;
-import com.hgames.core.attack.ContactAttackSolver;
+import com.hgames.core.attack.IAttackSolver;
 import com.hgames.core.gridelement.IAnimate;
 import com.hgames.core.item.ArmorOrShield;
 import com.hgames.core.item.IRunic;
-import com.hgames.core.item.Item;
-import com.hgames.core.item.ItemWithRunics;
 import com.hgames.core.item.IRunic.RunicKind;
+import com.hgames.core.item.Item;
 import com.hgames.core.item.Item.ItemKind;
+import com.hgames.core.item.ItemWithRunics;
 import com.hgames.core.item.ItemWithRunics.ItemWithRunicKind;
 import com.hgames.core.item.inventory.Inventory;
 import com.hgames.core.item.ring.Ring;
@@ -203,7 +203,7 @@ public class EnglishRunicsDescription {
 			final ArmorOrShield aos = (ArmorOrShield) iwr;
 			encloser.describeArmorOrShieldVanillaBoost(prefix, buf, aos, "will");
 			final int defense = aos.getDefense();
-			if (ContactAttackSolver.ARMOR_DECREASES_HIT_PROBABILITY
+			if (IAttackSolver.Skeleton.ARMOR_DECREASES_HIT_PROBABILITY
 					|| iwr.getIWRKind() == ItemWithRunicKind.SHIELD) {
 				final int next = EnglishDescriptions.nextDefense(aos);
 				if (defense < next) {
@@ -220,18 +220,16 @@ public class EnglishRunicsDescription {
 			return;
 		case RING:
 		case SPELL:
-			Global.errLog(Tags.GAME,
-					getClass().getSimpleName()
-							+ "::describeVanillaBoostOnItemThatHasIt: I shouldn't be there (case "
-							+ iwr.getIWRKind() + ")");
+			Global.errLog(Tags.GAME, getClass().getSimpleName()
+					+ "::describeVanillaBoostOnItemThatHasIt: I shouldn't be there (case " + iwr.getIWRKind() + ")");
 			assert false;
 			return;
 		}
 		throw Utils.newUnmatchedISE(iwr.getIWRKind());
 	}
 
-	private ColoredStringList<IColor> putOnItemWithoutIt(Inventory inventory, ItemWithRunics iwr,
-			RunicKind rk, boolean singleParagraph) {
+	private ColoredStringList<IColor> putOnItemWithoutIt(Inventory inventory, ItemWithRunics iwr, RunicKind rk,
+			boolean singleParagraph) {
 		assert iwr.eligibleToReceiveRune(rk);
 
 		final ColoredStringList<IColor> result = new ColoredStringList<IColor>();
@@ -240,13 +238,11 @@ public class EnglishRunicsDescription {
 			result.addText("If you put this runic of ");
 			result.addColoredText(encloser.messages.presentRunicKind(rk), rk.getColor());
 			result.addText(" on your ");
-			result.addColoredText(encloser.messages.en_presentItemUsingType(iwr),
-					encloser.getNextDifferentColor());
+			result.addColoredText(encloser.messages.en_presentItemUsingType(iwr), encloser.getNextDifferentColor());
 			if (inventory.isEquipped(iwr))
 				result.addColoredText(" (equipped)", getEquippedColor());
 			result.addText(", it'll have ");
-			result.addColoredText(String.valueOf(IRunic.Util.probability(rk, 1)),
-					IDescriptions.Skeleton.POSITIVE);
+			result.addColoredText(String.valueOf(IRunic.Util.probability(rk, 1)), IDescriptions.Skeleton.POSITIVE);
 			result.addColoredText("%", IDescriptions.Skeleton.POSITIVE);
 			result.addText(" chance to trigger.");
 			if (!singleParagraph)
@@ -270,8 +266,7 @@ public class EnglishRunicsDescription {
 					encloser.describeProtection(buf, aos, false);
 					buf.append(". ", null);
 				}
-				final String prefix = "Boosting this "
-						+ (aos.getItemKind() == ItemKind.ARMOR ? "armor" : "shield");
+				final String prefix = "Boosting this " + (aos.getItemKind() == ItemKind.ARMOR ? "armor" : "shield");
 				encloser.describeArmorOrShieldVanillaBoost(prefix, buf, aos, "would");
 				buf.append(".", null);
 				break;
@@ -294,10 +289,8 @@ public class EnglishRunicsDescription {
 				break;
 			case RING:
 			case SPELL:
-				Global.errLog(Tags.GAME,
-						getClass().getSimpleName()
-								+ "::describeVanillaBoostOnItemThatHasIt: I shouldn't be called on a "
-								+ iwr.getIWRKind());
+				Global.errLog(Tags.GAME, getClass().getSimpleName()
+						+ "::describeVanillaBoostOnItemThatHasIt: I shouldn't be called on a " + iwr.getIWRKind());
 				assert false;
 				break;
 			}

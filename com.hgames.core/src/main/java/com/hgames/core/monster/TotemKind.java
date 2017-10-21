@@ -9,6 +9,7 @@ import com.hgames.lib.color.IColor;
 /**
  * @author smelC
  */
+// FIXME Move me to Monsters
 public enum TotemKind {
 	FURY, SPEED, TOUGHNESS;
 

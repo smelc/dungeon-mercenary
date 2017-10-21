@@ -10,4 +10,7 @@ import com.hgames.rhogue.lighting.ILightSource;
  */
 public interface HLightSource extends ILightSource, Positioned {
 
+	/** @return The kind of {@code this}. */
+	public LightSourceKind getLightSourceKind();
+
 }

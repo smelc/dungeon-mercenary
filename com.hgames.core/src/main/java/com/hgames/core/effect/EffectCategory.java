@@ -23,13 +23,20 @@ import squidpony.squidmath.RNG;
  */
 public enum EffectCategory {
 	/**
+	 * Effect whose duration is controlled externally and that do not stack.
+	 * {@link ProtectionEffect} could likely be in there, but it's not for
+	 * historical reasons. Attribute of this category should be added via
+	 * {@link Attributes#addContextualEffect(ContextualEffect)}.
+	 */
+	CONTEXTUAL,
+	/**
 	 * Can either be an instance of {@link ProtectionEffect} or of
 	 * {@link LastingEffect}.
 	 */
 	LASTING,
 	/**
-	 * Guarantees that associated effect is an instance of {@link Effect} (can
-	 * be a subtype).
+	 * Guarantees that associated effect is an instance of {@link Effect} (can be a
+	 * subtype).
 	 */
 	TEMPORARY,
 }

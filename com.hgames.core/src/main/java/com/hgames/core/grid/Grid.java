@@ -525,6 +525,10 @@ public final class Grid<T> extends SkeletalGrid {
 		return colorFOV == null ? null : colorFOV.getColorLighting();
 	}
 
+	public /* @Nullable */ com.hgames.core.lighting.FOV<T> getColorFOV() {
+		return colorFOV;
+	}
+
 	/**
 	 * @return For every cell, by how many static torches (i.e. in walls) this cell
 	 *         is lit.

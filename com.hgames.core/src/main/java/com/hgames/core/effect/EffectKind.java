@@ -7,14 +7,53 @@ import com.hgames.core.Colors;
 import com.hgames.core.Utils;
 import com.hgames.core.item.IRunic.RunicKind;
 import com.hgames.core.item.potion.Potion;
+import com.hgames.lib.Exceptions;
 import com.hgames.lib.color.IColor;
 import com.hgames.lib.color.ImmutableIColor;
 
 /**
+ * All possible effects.
+ * 
  * @author smelC
+ * @see com.hgameS.core.gridelement.Attributes
  */
 public enum EffectKind {
-	BLOOD_LUST, DASH_COOLDOWN, FURY, MANY_COLORS, MONOCHROMATISM, ON_FIRE, PARALYSIS, PERMANENTLY_TELEPATHIC, PROTECTION, POISON, SPECIAL_ATTACK_COOLDOWN, STONE_HEART, SLOWNESS, TELEPATHY;
+	/** Blodd lust (orc witches)(sucks) */
+	BLOOD_LUST,
+	/** Cooldown of dash move */
+	DASH_COOLDOWN,
+	/** Fury effect (stacks) */
+	FURY,
+	/** Potion of many colors */
+	MANY_COLORS,
+	/** Spider bite */
+	MONOCHROMATISM,
+	/** Unimplemented */
+	ON_FIRE,
+	/** Paralyzed */
+	PARALYSIS,
+	/** Telepathic forever */
+	PERMANENTLY_TELEPATHIC,
+	/** Some protection */
+	PROTECTION,
+	/** Poisoned */
+	POISON,
+	/** Fury effect from a totem (doesn't stack) */
+	TOTEM_FURY,
+	/** Special attack cooldown */
+	SPECIAL_ATTACK_COOLDOWN,
+	/** Drank stone heart pot */
+	STONE_HEART,
+	/** Slowed down */
+	SLOWNESS,
+	/** Telepathy */
+	TELEPATHY;
+
+	public static final EffectKind[] TOTEM_EFFECTS;
+
+	static {
+		TOTEM_EFFECTS = new EffectKind[1];
+	}
 
 	public EffectCategory getCategory() {
 		switch (this) {
@@ -30,6 +69,7 @@ public enum EffectKind {
 		case ON_FIRE:
 		case PARALYSIS:
 		case POISON:
+		case TOTEM_FURY:
 		case SLOWNESS:
 		case SPECIAL_ATTACK_COOLDOWN:
 		case TELEPATHY:
@@ -55,6 +95,7 @@ public enum EffectKind {
 		case PROTECTION:
 		case PARALYSIS:
 		case PERMANENTLY_TELEPATHIC:
+		case TOTEM_FURY:
 		case POISON:
 		case SLOWNESS:
 		case STONE_HEART:
@@ -81,6 +122,7 @@ public enum EffectKind {
 		case PROTECTION:
 		case STONE_HEART:
 		case TELEPATHY:
+		case TOTEM_FURY:
 			return false;
 		}
 		throw Utils.newUnmatchedISE(this);
@@ -91,6 +133,7 @@ public enum EffectKind {
 		case DASH_COOLDOWN:
 		case PERMANENTLY_TELEPATHIC:
 		case STONE_HEART:
+		case TOTEM_FURY:
 			return false;
 		case BLOOD_LUST:
 		case FURY:
@@ -106,6 +149,32 @@ public enum EffectKind {
 			return true;
 		}
 		throw Utils.newUnmatchedISE(this);
+	}
+
+	public boolean isTotemEffect() {
+		/*
+		 * If you update me to add a => true case, you should update TOTEM_EFFECTS.
+		 */
+		switch (this) {
+		case BLOOD_LUST:
+		case DASH_COOLDOWN:
+		case FURY:
+		case MANY_COLORS:
+		case MONOCHROMATISM:
+		case ON_FIRE:
+		case PARALYSIS:
+		case PERMANENTLY_TELEPATHIC:
+		case POISON:
+		case PROTECTION:
+		case SLOWNESS:
+		case SPECIAL_ATTACK_COOLDOWN:
+		case STONE_HEART:
+		case TELEPATHY:
+			return false;
+		case TOTEM_FURY:
+			return true;
+		}
+		throw Exceptions.newUnmatchedISE(this);
 	}
 
 	public boolean addingResetsDuration() {
@@ -129,6 +198,7 @@ public enum EffectKind {
 		case FURY:
 		case MANY_COLORS:
 		case TELEPATHY:
+		case TOTEM_FURY:
 			return true;
 		}
 		throw Utils.newUnmatchedISE(this);
@@ -152,6 +222,7 @@ public enum EffectKind {
 		case SPECIAL_ATTACK_COOLDOWN:
 		case STONE_HEART:
 		case TELEPATHY:
+		case TOTEM_FURY:
 			return null;
 		}
 		throw Utils.newUnmatchedISE(this);
@@ -175,6 +246,7 @@ public enum EffectKind {
 		case PROTECTION:
 			return PROTECTION_COLOR;
 		case FURY:
+		case TOTEM_FURY:
 			base = Potion.FURY.getIColor();
 			break;
 		case MANY_COLORS:
@@ -213,7 +285,7 @@ public enum EffectKind {
 	}
 
 	/**
-	 * @return A list without doublons (not a to have allocation-less
+	 * @return A list without doublons (not a set to have allocation-less
 	 *         iteration).
 	 */
 	public static List<EffectKind> getRemovedByNegationPotion() {

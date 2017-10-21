@@ -10,6 +10,7 @@ import java.util.List;
 import com.hgames.core.Global;
 import com.hgames.core.Utils;
 import com.hgames.core.attack.SpellBook;
+import com.hgames.core.effect.ContextualEffect;
 import com.hgames.core.effect.Effect;
 import com.hgames.core.effect.EffectKind;
 import com.hgames.core.effect.LastingEffect;
@@ -56,12 +57,30 @@ public final class Attributes implements Serializable {
 
 	/**
 	 * @param k
-	 *            The effect to add. Can be a lasting or a temporary effect. If
-	 *            a temporary effect is used, its duration will be taken from
+	 *            The effect to add. Can be a lasting or a temporary effect. If a
+	 *            temporary effect is used, its duration will be taken from
 	 *            {@link EffectKind#getDuration()}.
 	 */
 	public final void addEffect(EffectKind k) {
 		addEffect0(k, -1);
+	}
+
+	/**
+	 * @param effect
+	 * @return The effect previously attached to {@code effect.getKind()}.
+	 */
+	public final ContextualEffect addContextualEffect(ContextualEffect effect) {
+		if (effects == null)
+			effects = new EnumMap<EffectKind, IEffect>(EffectKind.class);
+		final IEffect inThere = effects.put(effect.getKind(), effect);
+		if (inThere == null)
+			return null;
+		if (inThere instanceof ContextualEffect)
+			return (ContextualEffect) inThere;
+		else {
+			Utils.logUnexpectedType(Tags.GAME, inThere, ContextualEffect.class);
+			return null;
+		}
 	}
 
 	/**
@@ -73,17 +92,18 @@ public final class Attributes implements Serializable {
 
 	/**
 	 * @param k
-	 *            The effect to add. Must be a temporary effect, otherwise
-	 *            nothing will be done.
+	 *            The effect to add. Must be a temporary effect, otherwise nothing
+	 *            will be done.
 	 * @param duration
 	 *            The duration to use, or something negative if
 	 *            {@link EffectKind#getDuration()} must be used.
 	 */
 	public void addTemporaryEffect(EffectKind k, int duration) {
 		switch (k.getCategory()) {
+		case CONTEXTUAL:
 		case LASTING:
-			Global.errLog(Tags.GAME, "Not adding a lasting effect via " + Attributes.class.getSimpleName()
-					+ "::addTemporaryEffect");
+			Global.errLog(Tags.GAME, "Not adding a " + k.getCategory() + " effect via "
+					+ Attributes.class.getSimpleName() + "::addTemporaryEffect");
 			return;
 		case TEMPORARY:
 			addEffect0(k, duration);
@@ -120,8 +140,8 @@ public final class Attributes implements Serializable {
 		}
 
 		if (absorb < 0) {
-			Global.errLog(Tags.GAME, "Receiving a request to diminish protection effect (by " + absorb
-					+ ", but there's no such effect");
+			Global.errLog(Tags.GAME,
+					"Receiving a request to diminish protection effect (by " + absorb + ", but there's no such effect");
 			return;
 		}
 		final ProtectionEffect fresh = new ProtectionEffect(absorb);
@@ -141,10 +161,10 @@ public final class Attributes implements Serializable {
 
 	public /* @Nullable */ Effect getTemporaryEffect(EffectKind tek) {
 		switch (tek.getCategory()) {
+		case CONTEXTUAL:
 		case LASTING:
-			Global.errLog(Tags.GAME,
-					"Instances of " + Effect.class + " should not be retrieved via getTemporaryEffect("
-							+ EffectKind.class.getSimpleName() + ")");
+			Global.errLog(Tags.GAME, tek.getCategory() + " effect should not be retrieved via "
+					+ getClass().getSimpleName() + "::getTemporaryEffect");
 			return null;
 		case TEMPORARY:
 			if (effects == null)
@@ -175,6 +195,7 @@ public final class Attributes implements Serializable {
 				return 0;
 			else {
 				switch (tek.getCategory()) {
+				case CONTEXTUAL:
 				case LASTING:
 					return e.shouldBeRemoved() ? 0 : 1;
 				case TEMPORARY:
@@ -197,8 +218,7 @@ public final class Attributes implements Serializable {
 				return 0;
 			else {
 				if (1 < sz)
-					Global.errLog(Tags.GAME,
-							"Seeing " + sz + " simultaneous poisonings. But poison shouldn't stack!");
+					Global.errLog(Tags.GAME, "Seeing " + sz + " simultaneous poisonings. But poison shouldn't stack!");
 				return poisonings.get(0).fst;
 			}
 		}
@@ -281,6 +301,7 @@ public final class Attributes implements Serializable {
 					/* Should not happen */
 					continue;
 				switch (k.getCategory()) {
+				case CONTEXTUAL:
 				case LASTING:
 					continue;
 				case TEMPORARY:
@@ -293,7 +314,7 @@ public final class Attributes implements Serializable {
 				}
 				throw Utils.newUnmatchedISE(k.getCategory());
 			}
-			return result == null ? Collections.<TemporaryEffect> emptyList() : result;
+			return result == null ? Collections.<TemporaryEffect>emptyList() : result;
 		}
 	}
 
@@ -325,6 +346,9 @@ public final class Attributes implements Serializable {
 
 	private void addEffect0(EffectKind k, int duration) {
 		switch (k.getCategory()) {
+		case CONTEXTUAL:
+			assert false;
+			return;
 		case LASTING:
 			if (effects == null)
 				effects = new EnumMap<EffectKind, IEffect>(EffectKind.class);
@@ -352,17 +376,22 @@ public final class Attributes implements Serializable {
 	 */
 	private static Effect buildTemporaryEffect(EffectKind k, int duration) {
 		switch (k.getCategory()) {
+		case CONTEXTUAL:
 		case LASTING:
 			assert false;
-			Global.errLog(Tags.GAME, "EffectKind " + k + " is lasting. Cannot create a temporary instance");
+			Global.errLog(Tags.GAME, "EffectKind " + k + " is " + k.getCategory() + ". Cannot create it with "
+					+ Attributes.class.getSimpleName() + "::buildTemporaryEffect");
 			return new Effect(k, 0);
 		case TEMPORARY:
 			switch (k) {
+			/* CONTEXTUAL and LASTING effects */
 			case STONE_HEART:
 			case PERMANENTLY_TELEPATHIC:
-			case PROTECTION:
+			case PROTECTION: // <- Shows that it should be CONTEXTUAL effect */
+			case TOTEM_FURY:
 				assert false;
 				return new Effect(k, 0);
+			/* Temporary effects */
 			case BLOOD_LUST:
 			case DASH_COOLDOWN:
 			case FURY:

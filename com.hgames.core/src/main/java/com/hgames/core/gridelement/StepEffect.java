@@ -7,6 +7,7 @@ import com.hgames.core.Colors;
 import com.hgames.core.Global;
 import com.hgames.core.Utils;
 import com.hgames.core.achievements.Achievement;
+import com.hgames.core.effect.EffectKind;
 import com.hgames.core.game.Game;
 import com.hgames.core.game.IGame;
 import com.hgames.core.gridelement.floor.FloorTerrain;
@@ -54,7 +55,7 @@ public final class StepEffect implements Serializable, IEventHandler {
 	@Override
 	public void preMove(IGame<?> game, IAnimate ae, Coord cdest) {
 		final boolean player = ae.isPlayer();
-		requestColorLightsUpdate(ae);
+		requestPossibleColorLightsUpdate(ae);
 		if (!player)
 			return;
 
@@ -148,7 +149,8 @@ public final class StepEffect implements Serializable, IEventHandler {
 
 	@Override
 	public void postPlacement(Game<?> game, IAnimate ae, Coord cdest, boolean placementOrMove) {
-		requestColorLightsUpdate(ae);
+		requestPossibleColorLightsUpdate(ae);
+		clearTotemConsequences(ae);
 
 		// FIXME CH Introduce methods
 
@@ -298,9 +300,10 @@ public final class StepEffect implements Serializable, IEventHandler {
 	@Override
 	public void removeAnimate(Game<?> game, IAnimate ae, boolean kill) {
 		/*
-		 * If you're tempted to do something here, look at Game::solveKill before
+		 * If you're tempted to do something here, look at Game::solveKill too.
 		 */
-		requestColorLightsUpdate(ae);
+		requestPossibleColorLightsUpdate(ae);
+		clearTotemConsequences(ae);
 	}
 
 	@Override
@@ -378,9 +381,18 @@ public final class StepEffect implements Serializable, IEventHandler {
 		return false;
 	}
 
-	private void requestColorLightsUpdate(IAnimate ae) {
+	private void requestPossibleColorLightsUpdate(IAnimate ae) {
 		if (ae != null && ae.getLightColor() != null)
 			level.extras.colorLightingUpToDate &= false;
+	}
+
+	private void clearTotemConsequences(IAnimate ae) {
+		final Attributes attrs = ae.getAttributes();
+		if (attrs == null)
+			/* Nothing to do */
+			return;
+		for (EffectKind kind : EffectKind.TOTEM_EFFECTS)
+			attrs.removeEffect(kind);
 	}
 
 	/**
@@ -412,10 +424,5 @@ public final class StepEffect implements Serializable, IEventHandler {
 			return false;
 		}
 		throw Utils.newUnmatchedISE(sge.getMapCellKind());
-	}
-
-	private void requestColorUpdateLights(IAnimate ae) {
-		if (ae != null && ae.getLightColor() != null)
-			level.extras.colorLightingUpToDate &= false;
 	}
 }

@@ -20,16 +20,16 @@ import com.badlogic.gdx.utils.Pools;
 import com.hgames.core.Colors;
 import com.hgames.core.Global;
 import com.hgames.core.InRightPartElement;
-import com.hgames.core.SizeManager;
-import com.hgames.core.Utils;
 import com.hgames.core.InRightPartElement.BarrelRPE;
 import com.hgames.core.InRightPartElement.DoorRPE;
 import com.hgames.core.InRightPartElement.RightPartKind;
+import com.hgames.core.SizeManager;
+import com.hgames.core.Utils;
 import com.hgames.core.animations.statuspanel.HealthPotionAnimation;
 import com.hgames.core.animations.statuspanel.LifeOrStoneHeartPotionAnimation;
 import com.hgames.core.animations.statuspanel.StatusPanelAnimation;
-import com.hgames.core.animations.statuspanel.VampirismAnimation;
 import com.hgames.core.animations.statuspanel.StatusPanelAnimation.StatusPanelAnimationKind;
+import com.hgames.core.animations.statuspanel.VampirismAnimation;
 import com.hgames.core.color.BarrelColorProvider;
 import com.hgames.core.color.HColorCenter;
 import com.hgames.core.effect.EffectKind;
@@ -40,12 +40,12 @@ import com.hgames.core.gridelement.Animates;
 import com.hgames.core.gridelement.Attributes;
 import com.hgames.core.gridelement.IAnimate;
 import com.hgames.core.gridelement.wall.Altar;
+import com.hgames.core.gridelement.wall.Altar.AltarKind;
 import com.hgames.core.gridelement.wall.Bookshelf;
 import com.hgames.core.gridelement.wall.Chest;
 import com.hgames.core.gridelement.wall.Forge;
 import com.hgames.core.gridelement.wall.ItemOnWall;
 import com.hgames.core.gridelement.wall.Stair;
-import com.hgames.core.gridelement.wall.Altar.AltarKind;
 import com.hgames.core.item.Item;
 import com.hgames.core.item.potion.Potion;
 import com.hgames.core.level.Level;
@@ -89,9 +89,9 @@ public class StatusPanel extends Actor implements IStatusPanel {
 	protected /* @Nullable */ List<? extends InRightPartElement> rightPart;
 
 	/**
-	 * The element drawn, from left to right, and from top to bottom. Include
-	 * the player part (first inner list) and the monsters/world part (next
-	 * inner lists). Members of inner lists may be null.
+	 * The element drawn, from left to right, and from top to bottom. Include the
+	 * player part (first inner list) and the monsters/world part (next inner
+	 * lists). Members of inner lists may be null.
 	 * 
 	 * Inner lists are pooled.
 	 */
@@ -224,8 +224,7 @@ public class StatusPanel extends Actor implements IStatusPanel {
 				currentNumberOfColums--;
 			}
 			final int margin = getMarginBetweenColumns();
-			columnWidth = (rightPartWidth
-					- (1 < currentNumberOfColums ? ((currentNumberOfColums - 1) * margin) : 0))
+			columnWidth = (rightPartWidth - (1 < currentNumberOfColums ? ((currentNumberOfColums - 1) * margin) : 0))
 					/ currentNumberOfColums;
 		}
 
@@ -272,12 +271,10 @@ public class StatusPanel extends Actor implements IStatusPanel {
 				touch(false, event, gdxx, gdxy, pointer, button);
 			}
 
-			private void touch(boolean downOrUp, InputEvent event, float gdxx, float gdxy, int pointer,
-					int button) {
+			private void touch(boolean downOrUp, InputEvent event, float gdxx, float gdxy, int pointer, int button) {
 				/*
-				 * We wanna forward to the map input listener, exactly as if it
-				 * was larger and the player clicked in its low area. Except for
-				 * the ON/OFF button.
+				 * We wanna forward to the map input listener, exactly as if it was larger and
+				 * the player clicked in its low area. Except for the ON/OFF button.
 				 */
 				if (!downOrUp && game.getMenusManager().closeAnyMenu())
 					/* Like unrecognized stuff in GameInputProcessor */
@@ -405,9 +402,8 @@ public class StatusPanel extends Actor implements IStatusPanel {
 	 *            The ending index in {@code monsters} (exclusive)
 	 * @param tracker
 	 */
-	private void putElementsVertically(Batch batch, float x, float width,
-			List<? extends InRightPartElement> monsters, int start, int end,
-			List<InRightPartElement> tracker) {
+	private void putElementsVertically(Batch batch, float x, float width, List<? extends InRightPartElement> monsters,
+			int start, int end, List<InRightPartElement> tracker) {
 		assert start <= end;
 		assert tracker.isEmpty();
 		final SizeManager szm = game.getSizeManager();
@@ -477,9 +473,8 @@ public class StatusPanel extends Actor implements IStatusPanel {
 	 * @param y
 	 *            In pixels
 	 */
-	private boolean putPlayerEffect(Batch batch, Attributes.TemporaryEffect effect, float x, float y,
-			float width) {
-		if (!shouldPutTextForEffect(effect.tek, true))
+	private boolean putPlayerEffect(Batch batch, Attributes.TemporaryEffect effect, float x, float y, float width) {
+		if (!shouldShowEffect(effect.tek, true))
 			return false;
 		final IColor light = ImmutableIColor.setAlpha(effect.tek.toColor(1), 255);
 		final IColor heavy = ImmutableIColor.blackify(light, 50);
@@ -494,8 +489,7 @@ public class StatusPanel extends Actor implements IStatusPanel {
 		return true;
 	}
 
-	private void putElement(Batch batch, InRightPartElement e, float x, float y, float width,
-			boolean highlight) {
+	private void putElement(Batch batch, InRightPartElement e, float x, float y, float width, boolean highlight) {
 		if (width <= 0 || e == null) {
 			Global.errLog(Tags.STATUS, "Unexpected width when putting status panel: " + width);
 			return;
@@ -507,13 +501,13 @@ public class StatusPanel extends Actor implements IStatusPanel {
 		case ALTAR:
 			final Altar altar = (Altar) e;
 			final AltarKind ak = altar.ak;
-			putSymAndText(batch, Constants.ALTAR, hcc.get(ak.toColor()), game.getMessages().anAltar(ak),
-					hcc.getWhite(), x, y, width, highlight);
+			putSymAndText(batch, Constants.ALTAR, hcc.get(ak.toColor()), game.getMessages().anAltar(ak), hcc.getWhite(),
+					x, y, width, highlight);
 			return;
 		case CHEST:
 			final Chest cs = (Chest) e;
-			putSymAndText(batch, cs.getSymbol(), hcc.getFGColor(cs),
-					game.getMessages().aChest(cs.openedByPlayer()), hcc.getWhite(), x, y, width, highlight);
+			putSymAndText(batch, cs.getSymbol(), hcc.getFGColor(cs), game.getMessages().aChest(cs.openedByPlayer()),
+					hcc.getWhite(), x, y, width, highlight);
 			return;
 		case FORGE:
 			final Forge forge = (Forge) e;
@@ -594,8 +588,8 @@ public class StatusPanel extends Actor implements IStatusPanel {
 		throw Utils.newUnmatchedISE(e.getRightPartKind());
 	}
 
-	private void putSymAndText(Batch batch, char sym, Color symColor, String text, Color textColor, float x,
-			float y, float width, boolean highlight) {
+	private void putSymAndText(Batch batch, char sym, Color symColor, String text, Color textColor, float x, float y,
+			float width, boolean highlight) {
 		toDisplay.clear();
 		toDisplay.append(sym, symColor);
 		toDisplay.append(' ', null);
@@ -627,8 +621,8 @@ public class StatusPanel extends Actor implements IStatusPanel {
 			return;
 
 		/* Paint the background */
-		GDXUtils.drawRectangle(batch, texture, bg == null ? game.getColorCenter().getBlack() : bg, x, y,
-				width, game.getSizeManager().cellPixelsHeight);
+		GDXUtils.drawRectangle(batch, texture, bg == null ? game.getColorCenter().getBlack() : bg, x, y, width,
+				game.getSizeManager().cellPixelsHeight);
 
 		drawText(batch, x, y, width, display, Align.left);
 		if (highlight)
@@ -661,9 +655,8 @@ public class StatusPanel extends Actor implements IStatusPanel {
 				case HEALTH_POTION:
 					final HealthPotionAnimation hpa = (HealthPotionAnimation) anim.animation;
 					/* Sanity checks */
-					if (hpa.healthBefore <= aefh && hpa.healthAfter <= aefh
-							&& hpa.healthBefore < hpa.healthAfter && 0 <= percent && percent <= 1
-							&& 0 < hpa.healthAfter) {
+					if (hpa.healthBefore <= aefh && hpa.healthAfter <= aefh && hpa.healthBefore < hpa.healthAfter
+							&& 0 <= percent && percent <= 1 && 0 < hpa.healthAfter) {
 						/* Sounds good */
 						animateHealthOrLifePotion(batch, ae, x, y, width, fg, bg, percent, hpa.healthBefore,
 								hpa.healthAfter, Boolean.TRUE);
@@ -680,8 +673,8 @@ public class StatusPanel extends Actor implements IStatusPanel {
 					final LifeOrStoneHeartPotionAnimation lpa = (LifeOrStoneHeartPotionAnimation) anim.animation;
 					if (lpa.fullHealthBefore < lpa.fullHealthAfter) {
 						/* Sounds good */
-						animateHealthOrLifePotion(batch, ae, x, y, width, fg, bg, percent,
-								lpa.fullHealthBefore, lpa.fullHealthAfter, healthOrLifeOrStoneHeart);
+						animateHealthOrLifePotion(batch, ae, x, y, width, fg, bg, percent, lpa.fullHealthBefore,
+								lpa.fullHealthAfter, healthOrLifeOrStoneHeart);
 						return;
 					} else
 						Global.errLog(Tags.ANIMATIONS, "Unexpected state when handling "
@@ -698,8 +691,8 @@ public class StatusPanel extends Actor implements IStatusPanel {
 						animateVampirism(batch, ae, x, y, width, fg, bg, percent, lowHP, highHP, fhp);
 						return;
 					} else
-						Global.errLog(Tags.ANIMATIONS, "Unexpected state when handling "
-								+ va.getClass().getSimpleName() + va + " for " + ae);
+						Global.errLog(Tags.ANIMATIONS,
+								"Unexpected state when handling " + va.getClass().getSimpleName() + va + " for " + ae);
 					/* Fallback to default */
 					break;
 				}
@@ -824,10 +817,9 @@ public class StatusPanel extends Actor implements IStatusPanel {
 			for (EffectKind tek : EffectKind.values()) {
 				final int level = attrs.getLevel(tek);
 				/*
-				 * 'false', coz we're sure it's a monster (see return from
-				 * switch above)
+				 * 'false', coz we're sure it's a monster (see return from switch above)
 				 */
-				if (0 < level && shouldPutTextForEffect(tek, false))
+				if (0 < level && shouldShowEffect(tek, false))
 					addEffect(msgs.presentEffectKind(tek, true), hcc.get(tek.toColor(level)));
 			}
 		}
@@ -849,8 +841,8 @@ public class StatusPanel extends Actor implements IStatusPanel {
 	 * @param healthOrLifeOrStoneHeart
 	 *            true for health, false for life, null for stone heart
 	 */
-	private void animateHealthOrLifePotion(Batch batch, IAnimate ae, float x, float y, float width_, Color fg,
-			Color bg, float percent, int lowHP, int highHP, Boolean healthOrLifeOrStoneHeart) {
+	private void animateHealthOrLifePotion(Batch batch, IAnimate ae, float x, float y, float width_, Color fg, Color bg,
+			float percent, int lowHP, int highHP, Boolean healthOrLifeOrStoneHeart) {
 		final float protectionWidth = drawProtection(batch, ae, x, y, width_, highHP);
 		assert protectionWidth <= width_;
 		final float width = width_ - protectionWidth;
@@ -884,15 +876,14 @@ public class StatusPanel extends Actor implements IStatusPanel {
 			else
 				rectColor = game.getColorCenter().get(Potion.LIFE.getIColor());
 			/* Right part (shrinking one) */
-			GDXUtils.drawRectangle(batch, texture, rectColor, x + leftWidth, y, width - leftWidth,
-					barRectangleHeight);
+			GDXUtils.drawRectangle(batch, texture, rectColor, x + leftWidth, y, width - leftWidth, barRectangleHeight);
 		}
 		prepareDisplayOfAnimateText(ae);
 		drawText(batch, x, y, width, toDisplay, Align.center);
 	}
 
-	private void animateVampirism(Batch batch, IAnimate ae, float x, float y, float width_, Color fg,
-			Color bg, float percent, int lowHP, int highHP, int fullHP) {
+	private void animateVampirism(Batch batch, IAnimate ae, float x, float y, float width_, Color fg, Color bg,
+			float percent, int lowHP, int highHP, int fullHP) {
 		final float protectionWidth = drawProtection(batch, ae, x, y, width_, highHP);
 		assert protectionWidth <= width_;
 		final float width = width_ - protectionWidth;
@@ -932,8 +923,7 @@ public class StatusPanel extends Actor implements IStatusPanel {
 	 * @param width
 	 *            The number of pixels that the bar should span.
 	 */
-	private void putBarBG(Batch batch, float x, float y, Color fg, Color bg, float current, float full,
-			float width) {
+	private void putBarBG(Batch batch, float x, float y, Color fg, Color bg, float current, float full, float width) {
 		final float barHeight = getBarRectangleHeight();
 
 		/* foreground color (left) */
@@ -963,8 +953,7 @@ public class StatusPanel extends Actor implements IStatusPanel {
 	 * @param string
 	 *            What to draw
 	 */
-	private void drawText(Batch batch, float x, float y, float width, IColoredString<Color> string,
-			int align) {
+	private void drawText(Batch batch, float x, float y, float width, IColoredString<Color> string, int align) {
 		final int cellHeight = game.getSizeManager().cellPixelsHeight;
 		final GlyphLayout glyph = Pools.obtain(GlyphLayout.class);
 		final String sent = string.presentWithMarkup(markup);
@@ -979,9 +968,9 @@ public class StatusPanel extends Actor implements IStatusPanel {
 
 	/**
 	 * @param animate
-	 * @return The first action concerning {@code animate} that concerns its
-	 *         health bar. Returning only the first one is correct, because
-	 *         there should never be more than 1 such action.
+	 * @return The first action concerning {@code animate} that concerns its health
+	 *         bar. Returning only the first one is correct, because there should
+	 *         never be more than 1 such action.
 	 */
 	private /* @Nullable */ SPBarAction getHealtBarAnimation(IAnimate animate) {
 		if (animate == null) {
@@ -1091,12 +1080,19 @@ public class StatusPanel extends Actor implements IStatusPanel {
 		case SPECIAL_ATTACK_COOLDOWN:
 		case STONE_HEART:
 		case TELEPATHY:
+		case TOTEM_FURY:
 			return com.hgames.lib.color.Colors.WHITE;
 		}
 		throw Utils.newUnmatchedISE(kind);
 	}
 
-	private static boolean shouldPutTextForEffect(EffectKind kind, boolean playerOrMonster) {
+	/**
+	 * @param kind
+	 * @param playerOrMonster
+	 * @return Whether to show a bar for the player/text for monsters, for effect
+	 *         {@code kind}.
+	 */
+	private static boolean shouldShowEffect(EffectKind kind, boolean playerOrMonster) {
 		switch (kind) {
 		case PROTECTION:
 			/* Protection is drawn with {@link #drawProtection} */
@@ -1110,7 +1106,7 @@ public class StatusPanel extends Actor implements IStatusPanel {
 		case BLOOD_LUST:
 		case DASH_COOLDOWN:
 			return playerOrMonster;
-		case FURY:
+		case FURY: // Shown with overlay, but bar shows duration
 		case MANY_COLORS:
 		case MONOCHROMATISM:
 		case ON_FIRE:
@@ -1119,6 +1115,7 @@ public class StatusPanel extends Actor implements IStatusPanel {
 		case SLOWNESS:
 		case SPECIAL_ATTACK_COOLDOWN:
 		case TELEPATHY:
+		case TOTEM_FURY:
 			return true;
 		}
 		throw Utils.newUnmatchedISE(kind);

@@ -14,6 +14,7 @@ import com.hgames.core.item.ring.RingKind;
 import com.hgames.core.item.spell.Spell;
 import com.hgames.core.item.spell.Spell.SpellKind;
 import com.hgames.core.level.Level;
+import com.hgames.core.lighting.LightSourceKind;
 import com.hgames.core.monster.AI;
 import com.hgames.core.monster.IGuardable;
 import com.hgames.core.monster.MKind;
@@ -239,6 +240,11 @@ public final class Animate implements IAnimate {
 	@Override
 	public int getLightIntensity() {
 		return getLightColor() == null ? 0 : 7;
+	}
+
+	@Override
+	public LightSourceKind getLightSourceKind() {
+		return LightSourceKind.ANIMATE;
 	}
 
 	@Override

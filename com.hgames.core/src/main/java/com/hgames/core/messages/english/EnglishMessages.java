@@ -3488,7 +3488,8 @@ public class EnglishMessages extends MessagesSkeleton {
 		case DASH_COOLDOWN:
 			return "dash";
 		case FURY:
-			return "fury";
+		case TOTEM_FURY:
+			return "infuriated";
 		case MANY_COLORS:
 			return "of many colors";
 		case MONOCHROMATISM:

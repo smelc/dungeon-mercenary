@@ -12,24 +12,25 @@ import com.hgames.core.grid.ILevelColors;
 import com.hgames.core.grid.ILevelColors.Layer;
 import com.hgames.core.gridelement.floor.BarrelOnFloor;
 import com.hgames.core.gridelement.wall.Altar;
+import com.hgames.core.gridelement.wall.Altar.AltarKind;
 import com.hgames.core.gridelement.wall.Bookshelf;
 import com.hgames.core.gridelement.wall.Chest;
 import com.hgames.core.gridelement.wall.Forge;
 import com.hgames.core.gridelement.wall.ForgeKind;
-import com.hgames.core.gridelement.wall.Altar.AltarKind;
 import com.hgames.core.item.IRunic;
-import com.hgames.core.item.Item;
 import com.hgames.core.item.IRunic.RunicKind;
+import com.hgames.core.item.Item;
 import com.hgames.core.item.bomb.Bomb;
 import com.hgames.core.item.bomb.Bomb.BombKind;
 import com.hgames.core.item.potion.Potion;
 import com.hgames.core.item.ring.RingImpl;
 import com.hgames.core.item.ring.RingKind;
-import com.hgames.core.item.spell.SpellImpl;
 import com.hgames.core.item.spell.Spell.SpellKind;
+import com.hgames.core.item.spell.SpellImpl;
 import com.hgames.core.level.BarrelKind;
 import com.hgames.core.level.Level;
 import com.hgames.core.messages.HelpSkeleton;
+import com.hgames.core.messages.IDescriptions;
 import com.hgames.core.messages.IHelp;
 import com.hgames.core.messages.IMessages;
 import com.hgames.core.team.Team;
@@ -54,7 +55,7 @@ public class EnglishHelp extends HelpSkeleton implements IHelp {
 	@Override
 	public <T> List<IColoredString<IColor>> getHelp(IKeysInterpretation kinterp, HColorCenter<T> hcc) {
 		final ColoredStringList<IColor> result = ColoredStringList.create();
-		final Iterator<IColor> colorIt = Lists.newCyclingIterator(EnglishDescriptions.DIFFERENT_COLORS);
+		final Iterator<IColor> colorIt = Lists.newCyclingIterator(IDescriptions.Skeleton.DIFFERENT_COLORS);
 		assert colorIt.hasNext();
 		addBasics(result, colorIt);
 		result.addEmptyLine();
@@ -92,8 +93,7 @@ public class EnglishHelp extends HelpSkeleton implements IHelp {
 		result.addText("Your goal is to reach the dungeon's exit located in depth " + Level.MAX_DEPTH + ".");
 	}
 
-	private void addMenus(IKeysInterpretation kinterp, ColoredStringList<IColor> result,
-			Iterator<IColor> colorIt) {
+	private void addMenus(IKeysInterpretation kinterp, ColoredStringList<IColor> result, Iterator<IColor> colorIt) {
 		result.addColoredText("Menus", ITEMS_COLOR);
 		result.addText(": ");
 		result.addTextOnNewLine("  ");
@@ -109,13 +109,11 @@ public class EnglishHelp extends HelpSkeleton implements IHelp {
 		result.addColoredText("Escape", KEY_COLOR);
 		result.addText(", or by scrolling down or up.");
 		final ToggableMenu[] tms = ToggableMenu.values();
-		result.addTextOnNewLine(
-				"  There are " + String.valueOf(tms.length - 1) + " menus to bypass the inventory:");
+		result.addTextOnNewLine("  There are " + String.valueOf(tms.length - 1) + " menus to bypass the inventory:");
 		for (ToggableMenu tm : tms) {
 			if (tm == ToggableMenu.INVENTORY)
 				continue;
-			result.addTextOnNewLine(
-					"    The " + msgs.getMenuName(tm, false) + " menu is toggled by pressing ");
+			result.addTextOnNewLine("    The " + msgs.getMenuName(tm, false) + " menu is toggled by pressing ");
 			result.addText(presentShortcuts(kinterp.getShortcuts(tm.toAction())));
 			result.addText(".");
 		}
@@ -132,8 +130,7 @@ public class EnglishHelp extends HelpSkeleton implements IHelp {
 		result.addText(presentShortcuts(kinterp.getShortcuts(Action.GO_IN_DESCRIPTION_MODE)));
 		result.addText(". In this mode, pressing ");
 		result.addColoredText("Enter", KEY_COLOR);
-		result.addText(
-				" opens a description of the element under the cursor (works for all items and some walls).");
+		result.addText(" opens a description of the element under the cursor (works for all items and some walls).");
 		result.addText(" You can also ");
 		result.addColoredText("hover", colorIt.next());
 		result.addText(" over elements ");
@@ -167,8 +164,7 @@ public class EnglishHelp extends HelpSkeleton implements IHelp {
 		{
 			startNewListItem(result);
 			final IColor stairColor = hcc.toIColor(hcc.getArchOrEscapeOrStairColor());
-			addExplanationDisplay(result, "A stair down", null, false, Constants.STAIR_DOWN, stairColor,
-					false);
+			addExplanationDisplay(result, "A stair down", null, false, Constants.STAIR_DOWN, stairColor, false);
 			addExplanationDisplay(result, "A stair up", null, false, Constants.STAIR_UP, stairColor, false);
 		}
 		{
@@ -179,8 +175,8 @@ public class EnglishHelp extends HelpSkeleton implements IHelp {
 						hcc.toIColor(hcc.getFGColor(chest)), false);
 				startNewListItem(result);
 				chest.addOpenedBy(Team.PLAYER);
-				addExplanationDisplay(result, "An open chest containing an item", null, false,
-						chest.getSymbol(), hcc.toIColor(hcc.getFGColor(chest)), false);
+				addExplanationDisplay(result, "An open chest containing an item", null, false, chest.getSymbol(),
+						hcc.toIColor(hcc.getFGColor(chest)), false);
 				chest.removeItemFromChest();
 				result.addText("An empty open chest is depicted by ");
 				result.addColoredText(String.valueOf(chest.getSymbol()), hcc.toIColor(hcc.getFGColor(chest)));
@@ -234,8 +230,7 @@ public class EnglishHelp extends HelpSkeleton implements IHelp {
 		}
 		{
 			startNewListItem(result);
-			new ConstantSymPresenter<T, BarrelKind, BarrelOnFloor>(hcc, BarrelKind.values(),
-					Constants.BARREL) {
+			new ConstantSymPresenter<T, BarrelKind, BarrelOnFloor>(hcc, BarrelKind.values(), Constants.BARREL) {
 				@Override
 				protected BarrelOnFloor ofKind(BarrelKind kind) {
 					return new BarrelOnFloor(kind);
@@ -250,8 +245,7 @@ public class EnglishHelp extends HelpSkeleton implements IHelp {
 		result.addText("To interact with a stair, a chest, a bookshelf, an altar, or a forge; bump into it.");
 	}
 
-	private <T> void addItems(HColorCenter<T> hcc, ColoredStringList<IColor> result,
-			Iterator<IColor> colorIt) {
+	private <T> void addItems(HColorCenter<T> hcc, ColoredStringList<IColor> result, Iterator<IColor> colorIt) {
 		result.addColoredText("Items", ITEMS_COLOR);
 		result.addText(": ");
 		result.addTextOnNewLine("  ");
@@ -365,9 +359,8 @@ public class EnglishHelp extends HelpSkeleton implements IHelp {
 		result.addText(".");
 	}
 
-	private void addExplanationDisplay(ColoredStringList<IColor> result, String what,
-			/* @Nullable */ IColor whatColor, boolean plural, char c, /* @Nullable */ IColor charColor,
-			boolean last) {
+	private void addExplanationDisplay(ColoredStringList<IColor> result, String what, /* @Nullable */ IColor whatColor,
+			boolean plural, char c, /* @Nullable */ IColor charColor, boolean last) {
 		result.addColoredText(what, whatColor);
 		result.addText(" " + (plural ? "are" : "is") + " depicted by ");
 		result.addColoredText(String.valueOf(c), charColor);
@@ -376,8 +369,8 @@ public class EnglishHelp extends HelpSkeleton implements IHelp {
 			result.addText(" ");
 	}
 
-	private void addDisplayExplanation(ColoredStringList<IColor> result, char c,
-			/* @Nullable */ IColor charColor, String what, /* @Nullable */ IColor whatColor, boolean last) {
+	private void addDisplayExplanation(ColoredStringList<IColor> result, char c, /* @Nullable */ IColor charColor,
+			String what, /* @Nullable */ IColor whatColor, boolean last) {
 		result.addColoredText(String.valueOf(c), charColor);
 		result.addText(" represents ");
 		result.addColoredText(what, whatColor);

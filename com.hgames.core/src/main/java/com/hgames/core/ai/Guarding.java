@@ -39,7 +39,7 @@ public class Guarding {
 			/* Dumb monsters never guard anything */
 			return null;
 
-		final Grid grid = level.grid;
+		final Grid<?> grid = level.grid;
 		final IMapCell[][] map = grid.map;
 		final int width = map.length;
 		final int height = width == 0 ? 0 : map[0].length;
@@ -88,8 +88,7 @@ public class Guarding {
 		final double guardedToHunted = guarded.distance(target);
 		if (guardedToMe < guardedToHunted) {
 			/*
-			 * I'm closer to the guarded thing than my target, the guarded thing
-			 * is safe.
+			 * I'm closer to the guarded thing than my target, the guarded thing is safe.
 			 */
 			if (mte.attackAtDistance(mte.getGame().getStableRNG(), hunted))
 				/* I'm a spell caster, or range attacker; and I could attack */

@@ -1235,8 +1235,10 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 		if (walker != null && tek != null) {
 			final Attributes attrs = walker.getAttributes();
 			switch (tek.getCategory()) {
+			case CONTEXTUAL:
 			case LASTING:
-				Global.errLog(Tags.COMBAT, "Cannot add a lasting effect (" + tek + ") via genericSolveDefensiveSpell");
+				Global.errLog(Tags.COMBAT, "Cannot add a " + tek.getCategory() + " effect (" + tek
+						+ ") via SpellSolver::genericSolveDefensiveSpell");
 				break;
 			case TEMPORARY:
 				attrs.addTemporaryEffect(tek, spell.getDuration());

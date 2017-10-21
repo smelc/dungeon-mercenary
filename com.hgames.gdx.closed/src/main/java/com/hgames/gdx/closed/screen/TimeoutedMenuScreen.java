@@ -21,7 +21,7 @@ public abstract class TimeoutedMenuScreen extends AbstractMenuScreen {
 	TimeoutedMenuScreen(com.hgames.gdx.closed.screen.AbstractScreen.ScreenInput<Color> si) {
 		super(si);
 		/* The default */
-		this.timeout = AchievementsLoadingScreen.INITIAL_TIMEOUT;
+		this.timeout = AbstractLoadingScreen.INITIAL_TIMEOUT;
 	}
 
 	@Override

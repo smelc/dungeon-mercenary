@@ -4,7 +4,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 import com.hgames.core.Utils;
-import com.hgames.core.attack.ContactAttackSolver;
+import com.hgames.core.attack.IAttackSolver;
 import com.hgames.core.item.ArmorOrShield;
 import com.hgames.core.item.CurseAffectedAction;
 import com.hgames.core.item.Item;
@@ -39,8 +39,8 @@ public interface Armor extends Item, ItemWithRunics, ArmorOrShield {
 		 * @return The defense that this kind of armor provides.
 		 */
 		/*
-		 * If this method is changed, beware that other methods in this class
-		 * depend on it.
+		 * If this method is changed, beware that other methods in this class depend on
+		 * it.
 		 */
 		public int getDefense() {
 			switch (this) {
@@ -131,7 +131,7 @@ public interface Armor extends Item, ItemWithRunics, ArmorOrShield {
 		}
 
 		public int getEvasionMalus() {
-			if (ContactAttackSolver.ARMOR_DECREASES_HIT_PROBABILITY) {
+			if (IAttackSolver.Skeleton.ARMOR_DECREASES_HIT_PROBABILITY) {
 				return 0;
 			} else {
 				switch (this) {

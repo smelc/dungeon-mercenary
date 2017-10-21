@@ -1,10 +1,10 @@
 package com.hgames.core.item.armor;
 
-import com.hgames.core.attack.ContactAttackSolver;
+import com.hgames.core.attack.IAttackSolver;
 import com.hgames.core.grid.Constants;
+import com.hgames.core.item.IRunic.RunicKind;
 import com.hgames.core.item.IRunics;
 import com.hgames.core.item.Item;
-import com.hgames.core.item.IRunic.RunicKind;
 
 /**
  * The default implementation of {@link Armor}.
@@ -45,16 +45,14 @@ public final class ArmorImpl extends Item.SkeletonWithRunics implements Armor {
 
 	@Override
 	public int getMinDamageReduction(boolean includeVanilla) {
-		assert !ContactAttackSolver.ARMOR_DECREASES_HIT_PROBABILITY;
-		return Math.max(1,
-				ak.getMinDamageReduction() + (includeVanilla ? getVanillaBoostDamagaReductionContrib() : 0));
+		assert !IAttackSolver.Skeleton.ARMOR_DECREASES_HIT_PROBABILITY;
+		return Math.max(1, ak.getMinDamageReduction() + (includeVanilla ? getVanillaBoostDamagaReductionContrib() : 0));
 	}
 
 	@Override
 	public int getMaxDamageReduction(boolean includeVanilla) {
-		assert !ContactAttackSolver.ARMOR_DECREASES_HIT_PROBABILITY;
-		return Math.max(1,
-				ak.getMaxDamageReduction() + (includeVanilla ? getVanillaBoostDamagaReductionContrib() : 0));
+		assert !IAttackSolver.Skeleton.ARMOR_DECREASES_HIT_PROBABILITY;
+		return Math.max(1, ak.getMaxDamageReduction() + (includeVanilla ? getVanillaBoostDamagaReductionContrib() : 0));
 	}
 
 	@Override
@@ -72,8 +70,7 @@ public final class ArmorImpl extends Item.SkeletonWithRunics implements Armor {
 		if (variation == 0)
 			return this;
 		else
-			return new ArmorImpl(ak,
-					runics == null ? IRunics.Impl.of(rk, variation) : runics.addToKind(rk, variation),
+			return new ArmorImpl(ak, runics == null ? IRunics.Impl.of(rk, variation) : runics.addToKind(rk, variation),
 					isCursed);
 	}
 

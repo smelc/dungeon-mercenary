@@ -43,8 +43,8 @@ public class PotionSolver<U> extends ThrowableItemSolver<U, Potion> {
 	protected final boolean solveSpill;
 
 	/**
-	 * This constructor should only be called directly when solving a spill
-	 * event (i.e. with solveSpill true).
+	 * This constructor should only be called directly when solving a spill event
+	 * (i.e. with solveSpill true).
 	 * 
 	 * @param game
 	 * @param actor
@@ -72,8 +72,8 @@ public class PotionSolver<U> extends ThrowableItemSolver<U, Potion> {
 			break;
 		case THROW:
 			/*
-			 * We'll build a ThrowSolver that will handle
-			 * 'shouldSuggestPanelShortcut' on its own.
+			 * We'll build a ThrowSolver that will handle 'shouldSuggestPanelShortcut' on
+			 * its own.
 			 */
 			break;
 		}
@@ -172,8 +172,8 @@ public class PotionSolver<U> extends ThrowableItemSolver<U, Potion> {
 
 	/**
 	 * @param ae
-	 * @return The full health that {@code ae} would have if he drinks a heart
-	 *         of stone potion.
+	 * @return The full health that {@code ae} would have if he drinks a heart of
+	 *         stone potion.
 	 */
 	public static int getStoneHeartPotionFullHealth(IAnimate ae) {
 		return ae.getFullHealth() + STONE_HEART_POTION_LIFE_INCREASE;
@@ -184,8 +184,7 @@ public class PotionSolver<U> extends ThrowableItemSolver<U, Potion> {
 
 	/**
 	 * @param ae
-	 * @return The life increase, in percents, if {@code ae} drinks a life
-	 *         potion.
+	 * @return The life increase, in percents, if {@code ae} drinks a life potion.
 	 */
 	public static int getLifePotionPercentIncrease(IAnimate ae) {
 		final int nowFH = ae.getFullHealth();
@@ -196,8 +195,8 @@ public class PotionSolver<U> extends ThrowableItemSolver<U, Potion> {
 
 	/**
 	 * @param ae
-	 * @return The life increase, in percents, if {@code ae} drinks a stone
-	 *         heart potion.
+	 * @return The life increase, in percents, if {@code ae} drinks a stone heart
+	 *         potion.
 	 */
 	public static int getStoneHeartPotionPercentIncrease(IAnimate ae) {
 		final int nowFH = ae.getFullHealth();
@@ -247,8 +246,7 @@ public class PotionSolver<U> extends ThrowableItemSolver<U, Potion> {
 			final Attributes attrs = ae.getAttributes();
 			if (visibleByPlayers(ae))
 				game.getMessageService().write(messages.forgettingAllHisWoundsTheFooEntersARagingFury(ae));
-			attrs.addTemporaryEffect(EffectKind.FURY,
-					/* FURY.getDuration() will be used */-1);
+			attrs.addTemporaryEffect(EffectKind.FURY, /* FURY.getDuration() will be used */-1);
 			return;
 		}
 		case HEALTH: {
@@ -259,8 +257,8 @@ public class PotionSolver<U> extends ThrowableItemSolver<U, Potion> {
 			if (visibleByPlayers(ae)) {
 				game.getMessageService().write(messages.theFooLooksHealthier(ae, false, hasEffect));
 				if (hasEffect)
-					game.getAnimationsPerformer().enqueueStatusPanelAnimation(
-							new HealthPotionAnimation(ae, currentHealth, fullHealth));
+					game.getAnimationsPerformer()
+							.enqueueStatusPanelAnimation(new HealthPotionAnimation(ae, currentHealth, fullHealth));
 			}
 			return;
 		}
@@ -295,21 +293,20 @@ public class PotionSolver<U> extends ThrowableItemSolver<U, Potion> {
 				anim = false;
 
 			if (anim)
-				game.getAnimationsPerformer().enqueueStatusPanelAnimation(
-						new LifeOrStoneHeartPotionAnimation(ae, currentFH, nfh, true));
+				game.getAnimationsPerformer()
+						.enqueueStatusPanelAnimation(new LifeOrStoneHeartPotionAnimation(ae, currentFH, nfh, true));
 			return;
 		}
 		case MANY_COLORS: {
 			final boolean hasAlready = Animates.isOfManyColors(ae);
-			ae.getAttributes().addTemporaryEffect(EffectKind.MANY_COLORS,
-					/* Rely on EffectKind::getDuration() */ -1);
+			ae.getAttributes().addTemporaryEffect(EffectKind.MANY_COLORS, /* Rely on EffectKind::getDuration() */ -1);
 			final boolean visible = visibleByPlayers(ae);
 			if (visible) {
 				final Level<?> level = ae.getLevel();
 				assert level != null;
 				if (level != null) {
-					final IAnimation anim = IAnimation.Sequence.createNineCircleGradient(ae.getLevel(),
-							ae.toCoord(), Colors.BLACK, Colors.WHITE, false);
+					final IAnimation anim = IAnimation.Sequence.createNineCircleGradient(ae.getLevel(), ae.toCoord(),
+							Colors.BLACK, Colors.WHITE, false);
 					game.getAnimationsPerformer().enqueueAnimation(anim);
 				}
 				final IMessageService ms = game.getMessageService();
@@ -326,8 +323,7 @@ public class PotionSolver<U> extends ThrowableItemSolver<U, Potion> {
 				else
 					level.remove(game, ae, true, null, false);
 				if (visibleByPlayers(ae))
-					game.getMessageService().write(
-							messages.theFooIsKilledByTheNegationPotion(ae, !solveSpill),
+					game.getMessageService().write(messages.theFooIsKilledByTheNegationPotion(ae, !solveSpill),
 							Potion.NEGATION.getIColor());
 			} else {
 				final Attributes attrs = ae.getAttributes();
@@ -361,8 +357,7 @@ public class PotionSolver<U> extends ThrowableItemSolver<U, Potion> {
 		}
 		case TELEPATHY: {
 			final Attributes attrs = ae.getAttributes();
-			attrs.addTemporaryEffect(EffectKind.TELEPATHY,
-					/* Use Telepathy.getDuration() */-1);
+			attrs.addTemporaryEffect(EffectKind.TELEPATHY, /* Use Telepathy.getDuration() */-1);
 			final boolean player = ae.isPlayer();
 			if (player)
 				game.getMessageService().write(messages.youFeelNearbyCreaturesAndMagic());
@@ -410,8 +405,8 @@ public class PotionSolver<U> extends ThrowableItemSolver<U, Potion> {
 				anim = false;
 
 			if (anim)
-				game.getAnimationsPerformer().enqueueStatusPanelAnimation(
-						new LifeOrStoneHeartPotionAnimation(ae, currentFH, nfh, false));
+				game.getAnimationsPerformer()
+						.enqueueStatusPanelAnimation(new LifeOrStoneHeartPotionAnimation(ae, currentFH, nfh, false));
 			return;
 		}
 		}
@@ -437,6 +432,8 @@ public class PotionSolver<U> extends ThrowableItemSolver<U, Potion> {
 		case STONE_HEART:
 		case PERMANENTLY_TELEPATHIC:
 		case TELEPATHY:
+		case TOTEM_FURY:
+			/* Nothing extra to do */
 			return;
 		case MONOCHROMATISM:
 			/* Extra stuff to do */
