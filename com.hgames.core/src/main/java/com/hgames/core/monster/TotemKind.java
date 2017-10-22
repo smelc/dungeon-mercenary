@@ -1,7 +1,6 @@
 package com.hgames.core.monster;
 
 import com.hgames.core.Colors;
-import com.hgames.core.item.potion.Potion;
 import com.hgames.core.item.ring.RingKind;
 import com.hgames.lib.Exceptions;
 import com.hgames.lib.color.IColor;
@@ -16,7 +15,7 @@ public enum TotemKind {
 	public IColor getIColor() {
 		switch (this) {
 		case FURY:
-			return Potion.FURY.getIColor();
+			return Colors.TOTEM_FURY;
 		case SPEED:
 			return Colors.SPEED;
 		case TOUGHNESS:

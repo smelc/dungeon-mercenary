@@ -1,13 +1,9 @@
 package com.hgames.core.lighting;
 
-import java.util.HashSet;
 import java.util.List;
-import java.util.Set;
 
 import com.hgames.core.Global;
 import com.hgames.core.color.HColorCenter;
-import com.hgames.core.gridelement.IAnimate;
-import com.hgames.core.monster.TotemKind;
 import com.hgames.lib.GwtIncompatible;
 import com.hgames.lib.Ints;
 import com.hgames.lib.collection.array.ArrayBuilder;
@@ -33,8 +29,6 @@ public class FOV<T> extends ShadowCastingObjectFOV<HLightSource, FOVCell> {
 
 	private /* @Nullable */ HColorCenter<T> hcc;
 
-	private Set<Coord> totemAffectedCells;
-
 	public FOV(ArrayBuilder<T> ab, double[][] resistanceMap) {
 		super(FOVCellsArrayBuilder.INSTANCE, resistanceMap);
 		this.colorAB = ab;
@@ -54,8 +48,6 @@ public class FOV<T> extends ShadowCastingObjectFOV<HLightSource, FOVCell> {
 					ys[y] = null;
 			}
 		}
-		if (totemAffectedCells != null)
-			totemAffectedCells.clear();
 		/* Clear inner state */
 		super.clearLightMap();
 	}
@@ -70,8 +62,6 @@ public class FOV<T> extends ShadowCastingObjectFOV<HLightSource, FOVCell> {
 		/* This pattern to avoid having to update the colorCenter */
 		this.hcc = colorCenter;
 		super.computeFOV(sources);
-		if (Global.DEBUG)
-			System.out.println(toString());
 		this.hcc = null;
 	}
 
@@ -80,10 +70,6 @@ public class FOV<T> extends ShadowCastingObjectFOV<HLightSource, FOVCell> {
 	 */
 	public /* @Nullable */ T[][] getColorLighting() {
 		return colorLighting;
-	}
-
-	public /* @Nullable */ Set<Coord> getTotemAffectedCells() {
-		return totemAffectedCells;
 	}
 
 	@Override
@@ -96,19 +82,6 @@ public class FOV<T> extends ShadowCastingObjectFOV<HLightSource, FOVCell> {
 	protected boolean unionLight(HLightSource source, FOVCell cell, double v, int x, int y) {
 		final boolean chosen = super.unionLight(source, cell, v, x, y);
 		if (chosen) {
-			/* Update #totemAffectedCells */
-			switch (source.getLightSourceKind()) {
-			case ANIMATE:
-				final IAnimate animate = (IAnimate) source;
-				final TotemKind tk = animate.getMonsterKind().toTotemKind();
-				if (tk != null) {
-					if (totemAffectedCells == null)
-						totemAffectedCells = new HashSet<Coord>();
-					totemAffectedCells.add(Coord.get(x, y));
-				}
-				break;
-			}
-
 			/* Update #colorLighting */
 			if (colorLighting == null)
 				colorLighting = colorAB.build(width, height, true);

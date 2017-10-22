@@ -53,10 +53,13 @@ public enum EffectKind {
 
 	static {
 		TOTEM_EFFECTS = new EffectKind[1];
+		TOTEM_EFFECTS[0] = EffectKind.TOTEM_FURY;
 	}
 
 	public EffectCategory getCategory() {
 		switch (this) {
+		case TOTEM_FURY:
+			return EffectCategory.CONTEXTUAL;
 		case STONE_HEART:
 		case PERMANENTLY_TELEPATHIC:
 		case PROTECTION:
@@ -69,7 +72,6 @@ public enum EffectKind {
 		case ON_FIRE:
 		case PARALYSIS:
 		case POISON:
-		case TOTEM_FURY:
 		case SLOWNESS:
 		case SPECIAL_ATTACK_COOLDOWN:
 		case TELEPATHY:

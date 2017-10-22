@@ -56,17 +56,6 @@ public interface ILevelFovService {
 	public void updateLights(HPool pool);
 
 	/**
-	 * Updates the data that is the consequence of being in a totem area in players
-	 * and monsters. This method does NOT update the color lighting.
-	 * 
-	 * @param players
-	 *            The players to update, or null.
-	 * @param monsters
-	 *            Whether to update the monsters.
-	 */
-	public void updateTotemSensitiveData(/* @Nullable */ List<IAnimate> players, boolean monsters);
-
-	/**
 	 * Dispose what can be disposed.
 	 */
 	public void free();

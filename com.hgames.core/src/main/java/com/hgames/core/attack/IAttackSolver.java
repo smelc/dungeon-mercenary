@@ -234,7 +234,7 @@ public interface IAttackSolver {
 				armorReducedDamage = true;
 			final int damage;
 			{
-				final int woundedFury = Animates.getFuryLevel(wounded);
+				final int woundedFury = Animates.getFuryLevel(wounded, true, true);
 				damage = afterArmorDamage / (1 + woundedFury);
 			}
 			if (Global.DEBUG) {

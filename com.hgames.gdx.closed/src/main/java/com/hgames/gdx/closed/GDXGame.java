@@ -1323,9 +1323,6 @@ public final class GDXGame extends Game<Color> {
 
 	@Override
 	public void putStatusPanel(IAnimate player, boolean playerPart, boolean monstersPart) {
-		final Level<?> level = getCurrentLevel();
-		if (level != null)
-			level.getFovService().updateTotemSensitiveData(getPlayers(true), monstersPart);
 		if (playerPart)
 			statusPanel.putPlayerPart();
 		if (monstersPart)

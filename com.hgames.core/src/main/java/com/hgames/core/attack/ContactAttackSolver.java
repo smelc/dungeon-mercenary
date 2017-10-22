@@ -16,10 +16,10 @@ import com.hgames.core.gridelement.Attributes;
 import com.hgames.core.gridelement.IAnimate;
 import com.hgames.core.gridelement.IMapCell;
 import com.hgames.core.item.IRunic;
+import com.hgames.core.item.IRunic.RunicKind;
 import com.hgames.core.item.IRunics;
 import com.hgames.core.item.Item;
 import com.hgames.core.item.ItemWithRunics;
-import com.hgames.core.item.IRunic.RunicKind;
 import com.hgames.core.item.armor.Armor;
 import com.hgames.core.item.inventory.Inventory;
 import com.hgames.core.item.ring.Ring;
@@ -57,8 +57,8 @@ public class ContactAttackSolver<T> extends BinaryAttackSolverSkeleton<T> {
 	private final ContactSpecialAttackSolver<T> special;
 
 	/**
-	 * Whether this is the root solver of not. The root solver is responsible
-	 * for handling attacks that have a 1 to n correspondences (axes).
+	 * Whether this is the root solver of not. The root solver is responsible for
+	 * handling attacks that have a 1 to n correspondences (axes).
 	 */
 	protected final boolean root;
 
@@ -71,8 +71,7 @@ public class ContactAttackSolver<T> extends BinaryAttackSolverSkeleton<T> {
 	 * @param attacker
 	 * @param attacked
 	 */
-	public ContactAttackSolver(Game<T> game, IAnimate attacker, IAnimate attacked,
-			/* @Nullable */ MoveOption moption) {
+	public ContactAttackSolver(Game<T> game, IAnimate attacker, IAnimate attacked, /* @Nullable */ MoveOption moption) {
 		this(game, attacker, attacked, true, moption, true, true);
 	}
 
@@ -90,8 +89,8 @@ public class ContactAttackSolver<T> extends BinaryAttackSolverSkeleton<T> {
 	/**
 	 * @param level
 	 * @param damageDealt
-	 *            The damages dealt if this is an attack or -1 if {@code item}
-	 *            is a defense one.
+	 *            The damages dealt if this is an attack or -1 if {@code item} is a
+	 *            defense one.
 	 * @return The damages sucked by vampirism
 	 */
 	public static int getSuckedDamages(int level, int damageDealt) {
@@ -161,8 +160,8 @@ public class ContactAttackSolver<T> extends BinaryAttackSolverSkeleton<T> {
 	 * @param detail
 	 * @param first
 	 *            Whether it's the right hand weapon
-	 *            {@link Inventory#getFirstWieldedWeapon()} or the left hand
-	 *            weapon {@link Inventory#getSecondWieldedWeapon()}.
+	 *            {@link Inventory#getFirstWieldedWeapon()} or the left hand weapon
+	 *            {@link Inventory#getSecondWieldedWeapon()}.
 	 * @return Whether the attack hits.
 	 */
 	protected boolean hits(RNG detail, boolean first) {
@@ -219,10 +218,8 @@ public class ContactAttackSolver<T> extends BinaryAttackSolverSkeleton<T> {
 							"Probability of the " + messages.presentMonsterKind(attacker.getMonsterKind())
 									+ " to hit you: " + finalHitProbability);
 				else if (attacker.isPlayer())
-					Global.infoLog(Tags.GAME,
-							"Probability of you hitting the "
-									+ messages.presentMonsterKind(attacked.getMonsterKind()) + ": "
-									+ finalHitProbability);
+					Global.infoLog(Tags.GAME, "Probability of you hitting the "
+							+ messages.presentMonsterKind(attacked.getMonsterKind()) + ": " + finalHitProbability);
 			}
 			final int roll = detail.nextInt(101);
 			hits = roll <= finalHitProbability;
@@ -230,12 +227,12 @@ public class ContactAttackSolver<T> extends BinaryAttackSolverSkeleton<T> {
 				/* Attack doesn't hit, did parry or shield or armor helped ? */
 				if (oneParryHitP < accuracy && oneParryHitP <= roll) {
 					if (isAttackedVisible())
-						addInfo(messages.parry(attacked, attacker,
-								attacked.getInventory().getFirstWieldedWeapon()), null);
+						addInfo(messages.parry(attacked, attacker, attacked.getInventory().getFirstWieldedWeapon()),
+								null);
 				} else if (twoParryHitP < oneParryHitP && twoParryHitP <= roll) {
 					if (isAttackedVisible())
-						addInfo(messages.parry(attacked, attacker,
-								attacked.getInventory().getSecondWieldedWeapon()), null);
+						addInfo(messages.parry(attacked, attacker, attacked.getInventory().getSecondWieldedWeapon()),
+								null);
 				} else if (twoParryNShieldHitP < twoParryHitP && twoParryNShieldHitP <= roll) {
 					/* Shield helped */
 					if (isAnyVisible())
@@ -252,21 +249,18 @@ public class ContactAttackSolver<T> extends BinaryAttackSolverSkeleton<T> {
 		return hits;
 	}
 
-	public static float getHitProbability(IAnimate attacker, Weapon dealer, boolean first,
-			IAnimate attacked) {
+	public static float getHitProbability(IAnimate attacker, Weapon dealer, boolean first, IAnimate attacked) {
 		final float accuracy = getAccuracy(attacker, dealer, first, attacked) + getEvasionMalus(attacked);
 		HIT_BUF[0] = accuracy;
 		final float fstParrydMod = getHitModifier(getParryBonus(attacked, true));
 		final float sndParrydMod = getHitModifier(getParryBonus(attacked, false));
 		final float shielddMod = getHitModifier(getShieldDefense(attacked));
-		final float armordMod = ARMOR_DECREASES_HIT_PROBABILITY ? getHitModifier(getArmorDefense(attacked))
-				: 0;
+		final float armordMod = ARMOR_DECREASES_HIT_PROBABILITY ? getHitModifier(getArmorDefense(attacked)) : 0;
 		final float oneParryHitP = accuracy * (Math.max(0, 1 + fstParrydMod));
 		HIT_BUF[1] = oneParryHitP;
 		final float twoParryHitP = accuracy * (Math.max(0, 1 + (fstParrydMod + sndParrydMod)));
 		HIT_BUF[2] = twoParryHitP;
-		final float twoParryNShieldHitP = accuracy
-				* (Math.max(0, 1 + (fstParrydMod + sndParrydMod + shielddMod)));
+		final float twoParryNShieldHitP = accuracy * (Math.max(0, 1 + (fstParrydMod + sndParrydMod + shielddMod)));
 		HIT_BUF[3] = twoParryNShieldHitP;
 		final float finalHitProbability = accuracy
 				* (Math.max(0, 1 + (fstParrydMod + sndParrydMod + shielddMod + armordMod)));
@@ -317,7 +311,7 @@ public class ContactAttackSolver<T> extends BinaryAttackSolverSkeleton<T> {
 
 		/* fury bonus */
 		/* If this is changed, so should fury's description */
-		final int fbonus = attacker.getAttributes().getLevel(EffectKind.FURY);
+		final int fbonus = attacker.getAttributes().getFuryLevel(true, true);
 		/* blood lust multiplier */
 		final int blbonus = 0 < attacked.getAttributes().getLevel(EffectKind.BLOOD_LUST) ? 1 : 0;
 		/* paralysis multiplier: paralyzed enemies takes triple damages */
@@ -338,20 +332,18 @@ public class ContactAttackSolver<T> extends BinaryAttackSolverSkeleton<T> {
 					addInfo(msgs.dealtDamageWithTo(attacker, w, attacked, kill));
 			} else {
 				/*
-				 * Not showing the "You slice the foo" message, because
-				 * 'getSlayingDamageBonus' showed a message already
+				 * Not showing the "You slice the foo" message, because 'getSlayingDamageBonus'
+				 * showed a message already
 				 */
 				/* Do not honor 'tellDamages': intended */
 				if (attacked.isDead() && isAnyVisible())
 					addInfo(msgs.kills(attacker, attacked.getMonsterKind()));
 			}
 			/*
-			 * Handle black spider business, after the
-			 * "The spider stings you message"; so that "You become colorblind"
-			 * is written after.
+			 * Handle black spider business, after the "The spider stings you message"; so
+			 * that "You become colorblind" is written after.
 			 */
-			if (0 < damageDealt && attacked.isPlayer()
-					&& attacker.getAttackerKind() == AttackerKind.ANIMATE_ELEMENT) {
+			if (0 < damageDealt && attacked.isPlayer() && attacker.getAttackerKind() == AttackerKind.ANIMATE_ELEMENT) {
 				if (attacker.getMonsterKind() == MKind.BLACK_SPIDER) {
 					attacked.getAttributes().addTemporaryEffect(EffectKind.MONOCHROMATISM, -1);
 					game.setColorFilter(ColorFilterKind.MONOCHROMATIC);
@@ -366,16 +358,16 @@ public class ContactAttackSolver<T> extends BinaryAttackSolverSkeleton<T> {
 		handleLightning(Item.Util.getLevel(w, RunicKind.LIGHTNING), trigger);
 
 		/*
-		 * Paralysis gets resolved after its multiplying modifier. Yep,
-		 * otherwise it would be overkill.
+		 * Paralysis gets resolved after its multiplying modifier. Yep, otherwise it
+		 * would be overkill.
 		 */
 		handleParalysis(Item.Util.getLevel(w, RunicKind.PARALYSIS), detail, trigger);
 
 		handlePoison(Item.Util.getLevel(w, RunicKind.POISON), detail, trigger);
 
 		/*
-		 * Because force is resolved after paralysis, it can send flying a
-		 * paralyzed monster. Kickass!
+		 * Because force is resolved after paralysis, it can send flying a paralyzed
+		 * monster. Kickass!
 		 */
 		handleForce(Item.Util.getLevel(w, RunicKind.FORCE), trigger, w);
 	}
@@ -391,8 +383,8 @@ public class ContactAttackSolver<T> extends BinaryAttackSolverSkeleton<T> {
 		final ItemWithRunics blocker = inventory == null ? null
 				: (armorOrShield ? inventory.getWornArmor() : inventory.getSecondHand());
 		if (blocker == null) {
-			Global.errLog(Tags.GAME, "Unexpected state in " + ContactAttackSolver.class.getSimpleName()
-					+ "handleShieldOrArmorRunics");
+			Global.errLog(Tags.GAME,
+					"Unexpected state in " + ContactAttackSolver.class.getSimpleName() + "handleShieldOrArmorRunics");
 			return;
 		}
 		final Trigger trigger = armorOrShield ? Trigger.ARMOR : Trigger.SHIELD;
@@ -418,9 +410,8 @@ public class ContactAttackSolver<T> extends BinaryAttackSolverSkeleton<T> {
 				final RunicKind weakness = attacker.getRace().getWeakness();
 				if (weakness == now) {
 					/*
-					 * A monster with a weakness hits a shield or armor with the
-					 * corresponding runics, he takes 33% damages per slaying
-					 * level.
+					 * A monster with a weakness hits a shield or armor with the corresponding
+					 * runics, he takes 33% damages per slaying level.
 					 */
 					final float multiplier = Item.Util.getLevel(blocker, now) * SLAYING_DEFENSE_MULTIPLIER;
 					final int base = getDamage(detail, w);
@@ -428,8 +419,8 @@ public class ContactAttackSolver<T> extends BinaryAttackSolverSkeleton<T> {
 					if (0 < damages) {
 						doDamages(attacked, attacker, damages, true);
 						if (isAttackedVisible())
-							addInfo(game.getMessages().theFooGrimacesAsHeHitsTheDefenseOfBlah(attacker,
-									armorOrShield, attacked), null);
+							addInfo(game.getMessages().theFooGrimacesAsHeHitsTheDefenseOfBlah(attacker, armorOrShield,
+									attacked), null);
 					}
 				}
 				continue;
@@ -440,12 +431,10 @@ public class ContactAttackSolver<T> extends BinaryAttackSolverSkeleton<T> {
 				handlePoison(Item.Util.getLevel(blocker, RunicKind.POISON), detail, trigger);
 				continue;
 			case VAMPIRISM:
-				handleVampirism(Item.Util.getLevel(blocker, RunicKind.VAMPIRISM), detail, trigger, -1,
-						blocker);
+				handleVampirism(Item.Util.getLevel(blocker, RunicKind.VAMPIRISM), detail, trigger, -1, blocker);
 				continue;
 			case VANILLA:
-				Global.errLog(Tags.GAME,
-						getClass().getSimpleName() + ": Vanilla runic should have been filtered out");
+				Global.errLog(Tags.GAME, getClass().getSimpleName() + ": Vanilla runic should have been filtered out");
 				continue;
 			}
 		}
@@ -549,8 +538,7 @@ public class ContactAttackSolver<T> extends BinaryAttackSolverSkeleton<T> {
 			final Weapon first = inventory.getFirstWieldedWeapon();
 			final Weapon snd = inventory.getSecondWieldedWeapon();
 			if (first == null && snd != null)
-				Global.log(Tags.GAME,
-						"Weird state: first weapon is null, but second weapon is not. Proceeding anyway.",
+				Global.log(Tags.GAME, "Weird state: first weapon is null, but second weapon is not. Proceeding anyway.",
 						true);
 			return snd;
 		}
@@ -624,8 +612,7 @@ public class ContactAttackSolver<T> extends BinaryAttackSolverSkeleton<T> {
 		if (weakness == null)
 			return 0;
 		final IRunic r = w.getRunicOfKind(weakness);
-		return r == null ? 0
-				: /* Each slaying level counts as 3 vanilla levels */ (r.getLevel() * 3);
+		return r == null ? 0 : /* Each slaying level counts as 3 vanilla levels */ (r.getLevel() * 3);
 	}
 
 	private int getSlayingDamageBonus(IAnimate dealer, Weapon w, IAnimate hit) {
@@ -674,12 +661,12 @@ public class ContactAttackSolver<T> extends BinaryAttackSolverSkeleton<T> {
 				IColoredString<IColor> msg = null;
 				switch (trigger) {
 				case ARMOR:
-					msg = IColoredString.Impl
-							.create(msgs.landsABlowOnAndDisappearsIntoTheVoid(hit, true, dealer), color);
+					msg = IColoredString.Impl.create(msgs.landsABlowOnAndDisappearsIntoTheVoid(hit, true, dealer),
+							color);
 					break;
 				case SHIELD:
-					msg = IColoredString.Impl
-							.create(msgs.landsABlowOnAndDisappearsIntoTheVoid(hit, false, dealer), color);
+					msg = IColoredString.Impl.create(msgs.landsABlowOnAndDisappearsIntoTheVoid(hit, false, dealer),
+							color);
 					break;
 				case WEAPON:
 					msg = IColoredString.Impl.create(msgs.disappearsIntoTheVoid(attacked), color);
@@ -696,8 +683,8 @@ public class ContactAttackSolver<T> extends BinaryAttackSolverSkeleton<T> {
 
 	/**
 	 * @param damageDealt
-	 *            The damages dealt if this is an attack or -1 if {@code item}
-	 *            is a defense one.
+	 *            The damages dealt if this is an attack or -1 if {@code item} is a
+	 *            defense one.
 	 * @param item
 	 *            The item causing vampirism.
 	 */
@@ -748,8 +735,7 @@ public class ContactAttackSolver<T> extends BinaryAttackSolverSkeleton<T> {
 		final IColor vcolor = RunicKind.VAMPIRISM.getColor();
 		if (visibleByPlayersFOV(suckingAE)) {
 			if (attack)
-				addInfo(msgs.feelHealthierAsFooWeaponSucksUpTheBlahLife(suckingAE, (Weapon) item, suckedAE),
-						vcolor);
+				addInfo(msgs.feelHealthierAsFooWeaponSucksUpTheBlahLife(suckingAE, (Weapon) item, suckedAE), vcolor);
 			else
 				addInfo(msgs.feelHealthierAsFooDefenseBlocksABlow(suckingAE, item, suckedAE), vcolor);
 			final Level<?> level = suckingAE.getLevel();
@@ -774,8 +760,8 @@ public class ContactAttackSolver<T> extends BinaryAttackSolverSkeleton<T> {
 	}
 
 	/**
-	 * Beware that this method can mute the inventory (=> land in water => rust)
-	 * of a pushed back element.
+	 * Beware that this method can mute the inventory (=> land in water => rust) of
+	 * a pushed back element.
 	 * 
 	 * @param trigger
 	 *            {@code item}'s kind
@@ -829,8 +815,7 @@ public class ContactAttackSolver<T> extends BinaryAttackSolverSkeleton<T> {
 						break;
 					}
 					if (armorOrShield != null)
-						addInfo(msgs.theFooHitsTheAmorPieceOfAndGetsParalysed(hit, dealer, armorOrShield),
-								null);
+						addInfo(msgs.theFooHitsTheAmorPieceOfAndGetsParalysed(hit, dealer, armorOrShield), null);
 				}
 			}
 		}
@@ -855,10 +840,8 @@ public class ContactAttackSolver<T> extends BinaryAttackSolverSkeleton<T> {
 	 * @param detail
 	 * @param hit
 	 * @param probability
-	 *            Give {@code -1} to use {@code level} to compute the
-	 *            probability.
-	 * @return Whether the effect triggered. It is up to you to display a
-	 *         message.
+	 *            Give {@code -1} to use {@code level} to compute the probability.
+	 * @return Whether the effect triggered. It is up to you to display a message.
 	 */
 	public static boolean handlePoison(int level, RNG detail, IAnimate hit, int probability) {
 		if (level <= 0)
@@ -895,8 +878,8 @@ public class ContactAttackSolver<T> extends BinaryAttackSolverSkeleton<T> {
 		for (Direction d : Direction.OUTWARDS) {
 			assert d != Direction.NONE;
 			final Coord adjacent = c.translate(d);
-			if (!attackerLevel.grid.isInGrid(adjacent) || (d.isDiagonal()
-					&& attackerLevel.grid.isDiagonalMoveStaticallyPossible(c.x, c.y, d) != null))
+			if (!attackerLevel.grid.isInGrid(adjacent)
+					|| (d.isDiagonal() && attackerLevel.grid.isDiagonalMoveStaticallyPossible(c.x, c.y, d) != null))
 				continue;
 			final IMapCell sge = map[adjacent.x][adjacent.y];
 			switch (sge.getMapCellKind()) {
@@ -945,11 +928,10 @@ public class ContactAttackSolver<T> extends BinaryAttackSolverSkeleton<T> {
 	 * @param moption
 	 * @param attacker
 	 * @param wk
-	 * @return Whether a special attack with a weapon of kind {@code wk} is
-	 *         being requested.
+	 * @return Whether a special attack with a weapon of kind {@code wk} is being
+	 *         requested.
 	 */
-	public static boolean specialAttackRequested(/* @Nullable */ MoveOption moption, IAnimate attacker,
-			WeaponKind wk) {
+	public static boolean specialAttackRequested(/* @Nullable */ MoveOption moption, IAnimate attacker, WeaponKind wk) {
 		if (moption == null || (!moption.lspecial && !moption.rspecial))
 			/* Quick dispatch */
 			return false;

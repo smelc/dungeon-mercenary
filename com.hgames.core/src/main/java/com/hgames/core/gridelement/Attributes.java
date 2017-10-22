@@ -207,6 +207,13 @@ public final class Attributes implements Serializable {
 		}
 	}
 
+	public int getFuryLevel(boolean countFury, boolean countTotem) {
+		if (effects == null)
+			return 0;
+		else
+			return (countFury ? getLevel(EffectKind.FURY) : 0) + (countTotem ? getLevel(EffectKind.TOTEM_FURY) : 0);
+	}
+
 	public int getPoisoningDuration() {
 		final Effect te = getTemporaryEffect(EffectKind.POISON);
 		if (te == null)

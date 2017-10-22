@@ -534,7 +534,7 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 		final ColoredStringList<IColor> buf = ColoredStringList.create();
 		switch (p) {
 		case FURY: {
-			final int furyLevel = ae.getAttributes().getLevel(EffectKind.FURY);
+			final int furyLevel = ae.getAttributes().getFuryLevel(true, true);
 			buf.addText("This potion of ");
 			buf.addColoredText(messages.en_presentPotion(p), p.getIColor());
 			buf.addText(

@@ -698,26 +698,6 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 			boolean recovery) {
 		assert !kill || element.getHealth() <= 0;
 
-		if (stepEffects != null) {
-			// FIXME CH use BitSet when upgrading GWT version
-			Set<Integer> toRemove = null;
-			final int nbeh = stepEffects.size();
-			for (int i = 0; i < nbeh; i++) {
-				final IEventHandler eh = stepEffects.get(i);
-				eh.removeAnimate(game, element, kill);
-				if (eh.shouldBeRemoved()) {
-					if (toRemove == null)
-						toRemove = new HashSet<Integer>();
-					toRemove.add(i);
-					if (Global.DEBUG)
-						Global.infoLog(Tags.GAME,
-								"Scheduling an instance of " + eh.getClass().getSimpleName() + " for removal");
-				}
-			}
-			if (toRemove != null)
-				Lists.removeByIndexes(stepEffects, toRemove);
-		}
-
 		final Coord c_ = c == null ? element.toCoord() : c;
 		final boolean rmed1 = teamToCoords.get(element.getTeam()).remove(c_);
 		if (!rmed1 && !recovery)
@@ -739,6 +719,25 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 		}
 
 		grid.remove(element, kill, c_);
+
+		if (stepEffects != null) {
+			BitSet toRemove = null;
+			final int nbeh = stepEffects.size();
+			for (int i = 0; i < nbeh; i++) {
+				final IEventHandler eh = stepEffects.get(i);
+				eh.removeAnimate(game, element, kill);
+				if (eh.shouldBeRemoved()) {
+					if (toRemove == null)
+						toRemove = new BitSet();
+					toRemove.set(i);
+					if (Global.DEBUG)
+						Global.infoLog(Tags.GAME,
+								"Scheduling an instance of " + eh.getClass().getSimpleName() + " for removal");
+				}
+			}
+			if (toRemove != null)
+				Lists.removeByIndexes(stepEffects, toRemove);
+		}
 	}
 
 	public IMoveResolution canGo(Game<?> game, IAnimate e, Direction d, /* @Nullable */ MoveOption moption,

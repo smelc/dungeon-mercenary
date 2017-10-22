@@ -22,6 +22,7 @@ public class Colors {
 	public static final IColor HEALTH = new ImmutableIColor(255, 0, 0);
 	public static final IColor TELEPATHY = new ImmutableIColor(25, 75, 215);
 	public static final IColor FURY = new ImmutableIColor(94, 0, 73);
+	public static final IColor TOTEM_FURY = new ImmutableIColor(163, 0, 127);
 	public static final IColor NEGATION = new ImmutableIColor(25, 75, 215);
 	public static final IColor SPEED = new ImmutableIColor(255, 34, 34);
 	public static final IColor STONE_HEART = new ImmutableIColor(137, 137, 137);
@@ -32,8 +33,8 @@ public class Colors {
 
 	static {
 		/*
-		 * The number of colors must be bounded (instead of generating a fresh
-		 * totally random one on demand), to avoid filling IColorCenter's cache.
+		 * The number of colors must be bounded (instead of generating a fresh totally
+		 * random one on demand), to avoid filling IColorCenter's cache.
 		 */
 		final List<IColor> manyColors = new ArrayList<IColor>();
 		manyColors.add(com.hgames.lib.color.Colors.WHITE);

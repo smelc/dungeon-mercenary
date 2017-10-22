@@ -78,8 +78,8 @@ public class DrawOptions {
 
 	@SuppressWarnings("hiding")
 	private void update(Level<?> level, Coord pov, Team team, boolean perlin, int infuriation, int paralysis,
-			int poisoning, int awareness, boolean telepathic, boolean inWater, boolean onFire,
-			boolean showBurieds, /* @Nullable */ Coord highlight) {
+			int poisoning, int awareness, boolean telepathic, boolean inWater, boolean onFire, boolean showBurieds,
+			/* @Nullable */ Coord highlight) {
 		this.level = level;
 		this.pov = pov;
 		this.team = team;
@@ -138,8 +138,8 @@ public class DrawOptions {
 		}
 	}
 
-	public static DrawOptions create(Level<?> level, Coord c, IAnimate ae, boolean perlin,
-			boolean showBurieds, /* @ Nullable */ Coord highlight) {
+	public static DrawOptions create(Level<?> level, Coord c, IAnimate ae, boolean perlin, boolean showBurieds,
+			/* @ Nullable */ Coord highlight) {
 		final Attributes attrs = ae.getAttributes();
 		final IMapCell mc = level.grid.map[c.x][c.y];
 		final boolean inWater = isDeepWater(mc);
@@ -148,9 +148,9 @@ public class DrawOptions {
 		final int awareness = inventory.getAwareness();
 		final int aware = awareness == 0 ? 0
 				: (awareness * RingKind.AWARENESS_MULTIPLIER) + (int) Math.floor(ae.getSightDistance());
-		INSTANCE.update(level, c, ae.getTeam(), perlin, attrs.getLevel(EffectKind.FURY), attrs.getLevel(EffectKind.PARALYSIS),
-				attrs.getLevel(EffectKind.POISON), aware, telepathic, inWater, attrs.hasEffect(EffectKind.ON_FIRE), showBurieds,
-				highlight);
+		INSTANCE.update(level, c, ae.getTeam(), perlin, attrs.getFuryLevel(true, true),
+				attrs.getLevel(EffectKind.PARALYSIS), attrs.getLevel(EffectKind.POISON), aware, telepathic, inWater,
+				attrs.hasEffect(EffectKind.ON_FIRE), showBurieds, highlight);
 		return INSTANCE;
 	}
 

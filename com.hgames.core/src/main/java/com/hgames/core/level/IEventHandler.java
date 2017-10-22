@@ -47,7 +47,8 @@ public interface IEventHandler extends Serializable {
 	public void pickup(Game<?> game, Level<?> pickupLevel, IAnimate animate, Item pickedUp, Coord where);
 
 	/**
-	 * Callback done when {@code ae} is removed.
+	 * Callback done when {@code ae} is removed, after it has been effectively
+	 * removed (from {@link Level}).
 	 * 
 	 * @param game
 	 * @param ae

@@ -1,6 +1,7 @@
 package com.hgames.core.gridelement;
 
 import java.io.Serializable;
+import java.util.Collection;
 import java.util.Iterator;
 
 import com.hgames.core.Colors;
@@ -8,6 +9,7 @@ import com.hgames.core.Global;
 import com.hgames.core.Utils;
 import com.hgames.core.achievements.Achievement;
 import com.hgames.core.effect.EffectKind;
+import com.hgames.core.effect.Effects;
 import com.hgames.core.game.Game;
 import com.hgames.core.game.IGame;
 import com.hgames.core.gridelement.floor.FloorTerrain;
@@ -20,10 +22,15 @@ import com.hgames.core.item.inventory.Inventory;
 import com.hgames.core.level.IEventHandler;
 import com.hgames.core.level.IQuest;
 import com.hgames.core.level.Level;
+import com.hgames.core.lighting.FOV;
+import com.hgames.core.lighting.FOVCell;
+import com.hgames.core.lighting.HLightSource;
 import com.hgames.core.messages.IMessages;
 import com.hgames.core.monster.AI;
+import com.hgames.core.monster.MKind;
 import com.hgames.core.scheduling.RaiseEngravedMonsterEvent;
 import com.hgames.core.team.Team;
+import com.hgames.lib.Exceptions;
 import com.hgames.rhogue.Tags;
 import com.hgames.rhogue.generation.map.DungeonSymbol;
 
@@ -55,7 +62,7 @@ public final class StepEffect implements Serializable, IEventHandler {
 	@Override
 	public void preMove(IGame<?> game, IAnimate ae, Coord cdest) {
 		final boolean player = ae.isPlayer();
-		requestPossibleColorLightsUpdate(ae);
+		requestPossibleColorLightsUpdate(game, ae);
 		if (!player)
 			return;
 
@@ -149,8 +156,9 @@ public final class StepEffect implements Serializable, IEventHandler {
 
 	@Override
 	public void postPlacement(Game<?> game, IAnimate ae, Coord cdest, boolean placementOrMove) {
-		requestPossibleColorLightsUpdate(ae);
+		requestPossibleColorLightsUpdate(game, ae);
 		clearTotemConsequences(ae);
+		updateTotemConsequences(cdest, ae);
 
 		// FIXME CH Introduce methods
 
@@ -302,7 +310,7 @@ public final class StepEffect implements Serializable, IEventHandler {
 		/*
 		 * If you're tempted to do something here, look at Game::solveKill too.
 		 */
-		requestPossibleColorLightsUpdate(ae);
+		requestPossibleColorLightsUpdate(game, ae);
 		clearTotemConsequences(ae);
 	}
 
@@ -381,9 +389,26 @@ public final class StepEffect implements Serializable, IEventHandler {
 		return false;
 	}
 
-	private void requestPossibleColorLightsUpdate(IAnimate ae) {
-		if (ae != null && ae.getLightColor() != null)
+	private void requestPossibleColorLightsUpdate(IGame<?> game, IAnimate ae) {
+		if (ae != null && ae.getLightColor() != null) {
 			level.extras.colorLightingUpToDate &= false;
+			/* Update color lighting */
+			level.getFovService().updateLights(game.getGlobal().getPool());
+
+			/* Update consequences of color lighting */
+			clearAndUpdateTotemConsequences(game.getPlayers(true));
+			clearAndUpdateTotemConsequences(level.getMonsters());
+		}
+	}
+
+	private void clearAndUpdateTotemConsequences(Collection<? extends IAnimate> aes) {
+		if (aes.isEmpty())
+			/* Avoid allocating the iterator */
+			return;
+		for (IAnimate ae : aes) {
+			clearTotemConsequences(ae);
+			updateTotemConsequences(ae.toCoord(), ae);
+		}
 	}
 
 	private void clearTotemConsequences(IAnimate ae) {
@@ -393,6 +418,107 @@ public final class StepEffect implements Serializable, IEventHandler {
 			return;
 		for (EffectKind kind : EffectKind.TOTEM_EFFECTS)
 			attrs.removeEffect(kind);
+	}
+
+	/**
+	 * Updates the effect of totems on {@code dest}, where {@code walker} goes.
+	 * 
+	 * @param dest
+	 *            The cell where {@code walker} is going.
+	 * @param walker
+	 */
+	private void updateTotemConsequences(Coord dest, IAnimate walker) {
+		assert walker != null : "Useless call to updateTotemConsequences";
+
+		final FOV<?> colorFOV = level.grid.getColorFOV();
+		if (colorFOV == null) {
+			assert false;
+			return;
+		}
+		final FOVCell[][] fov = colorFOV.getFOV();
+		if (fov == null)
+			return;
+		if (fov.length <= dest.x) {
+			assert false;
+			return;
+		}
+		final FOVCell[] ys = fov[dest.x];
+		if (ys == null)
+			return;
+		if (ys.length <= dest.y) {
+			assert false;
+			return;
+		}
+		final FOVCell cell = ys[dest.y];
+		if (cell == null)
+			return;
+
+		/* Source lighting up the cell where {@code walker} is going. */
+		final HLightSource hsource = cell.getSource();
+		if (hsource == null)
+			return;
+
+		switch (hsource.getLightSourceKind()) {
+		case ANIMATE:
+			final IAnimate source = (IAnimate) hsource;
+			if (!source.getTeam().allies(walker.getTeam(), true))
+				/* To be affected by a totem, you need to be in its team */
+				return;
+			final MKind smk = source.getMonsterKind();
+			switch (smk) {
+			case TOTEM_FURY:
+				if (walker.getMonsterKind().toTotemKind() != null)
+					/* Totems are unaffected by totems */
+					return;
+				walker.getAttributes().addContextualEffect(Effects.TOTEM_FURY_EFFECT);
+				return;
+			case TOTEM_SPEED:
+			case TOTEM_TOUGHNESS:
+				return;
+			case BLACK_DRAGON:
+			case BLACK_SPIDER:
+			case BLUE_BABY_DRAGON:
+			case BLUE_DRAGON:
+			case CHAOS_DANCER:
+			case CHAOS_DOG:
+			case CHAOS_FAIRY:
+			case GOBLIN:
+			case GOBLIN_ASSASSIN:
+			case GOBLIN_KING:
+			case GOBLIN_LEADER:
+			case GOBLIN_NECROMANCER:
+			case GOBLIN_NINJA:
+			case GOBLIN_QUEEN:
+			case GOLD_DRAGON:
+			case GREEN_BABY_DRAGON:
+			case GREEN_DRAGON:
+			case KNIGHT:
+			case KOBOLD:
+			case KOBOLD_WIZARD:
+			case MOUNTAIN_TROLL:
+			case MUD_GOLEM:
+			case OGRE:
+			case OGRE_SHAMAN:
+			case ORC:
+			case ORC_SHAMAN:
+			case ORC_WITCH:
+			case PINK_SPIDER:
+			case PLAYER:
+			case RAT:
+			case RAT_LEADER:
+			case RED_DRAGON:
+			case SKELETON:
+			case TROLL:
+			case URUK_HAI:
+			case WHITE_GHOST:
+			case WHITE_SPIDER:
+			case YOUNG_VAMPIRE:
+				assert false : "Source of light on a totem-affecte cell isn't a totem: " + smk;
+				return;
+			}
+			throw Exceptions.newUnmatchedISE(smk);
+		}
+		throw Exceptions.newUnmatchedISE(hsource.getLightSourceKind());
 	}
 
 	/**

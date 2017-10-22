@@ -39,8 +39,8 @@ public class Animates {
 	/**
 	 * @param animate
 	 * @return The index of the color of {@code animate} if it has
-	 *         {@link EffectKind#MANY_COLORS} (valid in
-	 *         {@link Colors#MANY_COLORS}). Otherwise something negative.
+	 *         {@link EffectKind#MANY_COLORS} (valid in {@link Colors#MANY_COLORS}).
+	 *         Otherwise something negative.
 	 */
 	public static int getManyColor(IAnimate animate) {
 		final Attributes attrs = animate.getAttributes();
@@ -57,9 +57,9 @@ public class Animates {
 		return ((ManyColorsEffect) effect).getCurrentColor();
 	}
 
-	public static int getFuryLevel(IAnimate ae) {
+	public static int getFuryLevel(IAnimate ae, boolean base, boolean totem) {
 		final Attributes attrs = ae.getAttributes();
-		return attrs == null ? 0 : attrs.getLevel(EffectKind.FURY);
+		return attrs == null ? 0 : attrs.getFuryLevel(base, totem);
 	}
 
 	public static boolean isHidden(IAnimate ae) {
@@ -118,10 +118,10 @@ public class Animates {
 	public static boolean tickTurn(IMessageService ms, IMessages msgs, IAnimate ae, RNG detail) {
 		boolean change = false;
 		/*
-		 * Despite the apparences, MANY_COLORS_CONTRIB is used only once,
-		 * because first call can only do something in players (whose spells are
-		 * in the inventory) and the second call can only do something in
-		 * monsters (whose spells are in Attributes).
+		 * Despite the apparences, MANY_COLORS_CONTRIB is used only once, because first
+		 * call can only do something in players (whose spells are in the inventory) and
+		 * the second call can only do something in monsters (whose spells are in
+		 * Attributes).
 		 */
 		Animates.MANY_COLORS_CONTRIB.i = 0;
 		change |= ae.getInventory().tickTurn(Animates.getManyColor(ae),
@@ -132,14 +132,13 @@ public class Animates {
 			final boolean wounded;
 			if (0 < damages) {
 				/*
-				 * true: protection protects against poisoning. Why ? Because
-				 * it's good for the gameplay (it'll save your life if you think
-				 * about it).
+				 * true: protection protects against poisoning. Why ? Because it's good for the
+				 * gameplay (it'll save your life if you think about it).
 				 */
 				ae.dealDamage(damages, true);
 				if (Global.DEBUG) {
-					Global.infoLog(Tags.COMBAT, (ae.isPlayer() ? "You" : "The " + ae.getMonsterKind())
-							+ " suffers " + String.valueOf(damages) + " poison damage");
+					Global.infoLog(Tags.COMBAT, (ae.isPlayer() ? "You" : "The " + ae.getMonsterKind()) + " suffers "
+							+ String.valueOf(damages) + " poison damage");
 				}
 
 				wounded = true;
