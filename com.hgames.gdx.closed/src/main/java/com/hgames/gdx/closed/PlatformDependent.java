@@ -6,9 +6,9 @@ import com.badlogic.gdx.files.FileHandle;
 import com.badlogic.gdx.utils.Disposable;
 import com.badlogic.gdx.utils.GdxRuntimeException;
 import com.hgames.core.Global;
+import com.hgames.core.Global.ILogger;
 import com.hgames.core.Platform;
 import com.hgames.core.Utils;
-import com.hgames.core.Global.ILogger;
 import com.hgames.core.achievements.AchievementsAndHighScoresCenter;
 import com.hgames.core.achievements.IKongregateAPI;
 import com.hgames.core.highscores.HighScore;
@@ -204,8 +204,7 @@ public abstract class PlatformDependent implements IPlatformDependent {
 			fh.writeString(content, append);
 			return true;
 		} catch (GdxRuntimeException exc) {
-			Global.log(Tags.STORAGE, "Could not " + (append ? "append" : "write") + " to " + sf.getFilename(),
-					true);
+			Global.log(Tags.STORAGE, "Could not " + (append ? "append" : "write") + " to " + sf.getFilename(), true);
 			return false;
 		}
 	}
@@ -276,22 +275,20 @@ public abstract class PlatformDependent implements IPlatformDependent {
 							false);
 					return new RuntimeOnlyAchievementsAndHighScoresCenter();
 				} else {
-					Global.log(Tags.ACHIEVEMENTS,
-							"I'm running on Kongregate (hence HTML), hence using its API", false);
+					Global.log(Tags.ACHIEVEMENTS, "I'm running on Kongregate (hence HTML), hence using its API", false);
 					return new KongregateAchievementsAndHighScoresCenter(kapi);
 				}
 			case DESKTOP:
 			case DESKTOP_IOS:
 				/* Use the local files */
 				Global.log(Tags.ACHIEVEMENTS,
-						"I'm running on non-GameJolt desktop, hence reading/writing achievements from/on disk",
-						false);
+						"I'm running on non-GameJolt desktop, hence reading/writing achievements from/on disk", false);
 				return new DesktopAchievementsAndHighScoresCenter(this);
 			}
 			throw Utils.newUnmatchedISE(getPlatform());
 		} else {
-			Global.log(Tags.ACHIEVEMENTS,
-					"I'm running on GameJolt, hence reading/writing achievements on GameJolt", false);
+			Global.log(Tags.ACHIEVEMENTS, "I'm running on GameJolt, hence reading/writing achievements on GameJolt",
+					false);
 			return new GameJoltAchievementsAndHighScoresCenter(gamejoltAPI);
 		}
 	}
@@ -313,8 +310,8 @@ public abstract class PlatformDependent implements IPlatformDependent {
 
 	/**
 	 * @param p
-	 * @return {@code true} if the user prefers to be in fullscreen,
-	 *         {@code false} otherwise or if unknown.
+	 * @return {@code true} if the user prefers to be in fullscreen, {@code false}
+	 *         otherwise or if unknown.
 	 */
 	public static boolean getPreferFullscreen(/* @Nullable */HProperties p) {
 		return getBooleanProperty(p, HPropertiesKeys.PREFER_FULLSCREEN);
@@ -328,10 +325,15 @@ public abstract class PlatformDependent implements IPlatformDependent {
 			return Language.ENGLISH;
 		final String lc = property.toLowerCase();
 		for (Language l : Language.values()) {
-			if (l.name().toLowerCase().equals(lc))
+			if (languageForStorage(l).equals(lc))
 				return l;
 		}
+		Global.infoLog(Tags.INFOS, "Unrecognized language: " + property + ". Defaulting to English.");
 		return Language.ENGLISH;
+	}
+
+	public static String languageForStorage(Language l) {
+		return l.name().toLowerCase();
 	}
 
 	private static int getIntProperty(/* @Nullable */HProperties p, String prop) {

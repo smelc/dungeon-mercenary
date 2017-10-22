@@ -146,8 +146,8 @@ public class EnglishMessages extends MessagesSkeleton {
 		switch (l) {
 		case ENGLISH:
 			return "English";
-		case GERMAN:
-			return "German";
+		// case GERMAN:
+		// return "German";
 		}
 		/* Not using a 'default', to have a warning when enum is extended */
 		return "English";

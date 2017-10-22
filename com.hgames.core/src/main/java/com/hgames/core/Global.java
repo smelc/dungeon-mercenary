@@ -3,7 +3,6 @@ package com.hgames.core;
 import com.hgames.core.messages.IMessages;
 import com.hgames.core.messages.Language;
 import com.hgames.core.messages.english.EnglishMessages;
-import com.hgames.core.messages.german.GermanMessages;
 import com.hgames.core.pool.HPool;
 import com.hgames.rhogue.Tags;
 
@@ -28,8 +27,8 @@ public class Global {
 	public IMessages messages;
 
 	/**
-	 * The RNG that doesn't matter for stability. It is nevertheless used to
-	 * resolve attacks.
+	 * The RNG that doesn't matter for stability. It is nevertheless used to resolve
+	 * attacks.
 	 */
 	public final RNG detailRNG;
 
@@ -39,8 +38,8 @@ public class Global {
 	public static final String VERSION = "17-07-13";
 
 	/**
-	 * This is usually a design faux pas to have a public non-final static
-	 * field, but this is the less-worst method.
+	 * This is usually a design faux pas to have a public non-final static field,
+	 * but this is the less-worst method.
 	 */
 	public static ILogger logger;
 
@@ -79,8 +78,8 @@ public class Global {
 	}
 
 	/**
-	 * If you're calling this method, you should also likely store the
-	 * corresponding preference.
+	 * If you're calling this method, you should also likely store the corresponding
+	 * preference.
 	 * 
 	 * @param l
 	 */
@@ -90,9 +89,9 @@ public class Global {
 		case ENGLISH:
 			this.messages = new EnglishMessages();
 			break;
-		case GERMAN:
-			this.messages = new GermanMessages();
-			break;
+		// case GERMAN:
+		// this.messages = new GermanMessages();
+		// break;
 		}
 
 		log(Tags.INFOS, "Set language to " + l.name(), false);

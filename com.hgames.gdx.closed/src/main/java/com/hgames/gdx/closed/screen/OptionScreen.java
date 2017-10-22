@@ -30,7 +30,7 @@ public class OptionScreen extends AbstractMenuScreen {
 		final Language[] languages = Language.values();
 		final List<IColoredString<Color>> result = new ArrayList<>(languages.length);
 		for (Language l : languages)
-			result.add(IColoredString.Impl.<Color> create(global.messages.language(l), null));
+			result.add(IColoredString.Impl.<Color>create(global.messages.language(l), null));
 		return result;
 	}
 
@@ -42,7 +42,7 @@ public class OptionScreen extends AbstractMenuScreen {
 		final IPlatformDependent ipd = getIPlatformDependent();
 		HProperties prefs = ipd.getProperties();
 		assert prefs != null;
-		prefs.setProperty(HPropertiesKeys.PREFERRED_LANGUAGE, l.name().toLowerCase());
+		prefs.setProperty(HPropertiesKeys.PREFERRED_LANGUAGE, PlatformDependent.languageForStorage(l));
 		ipd.writePreferences(prefs);
 		/* Will go back to startup screen */
 		OptionScreen.this.dispose();
@@ -84,5 +84,9 @@ public class OptionScreen extends AbstractMenuScreen {
 	@Override
 	protected boolean showCancelInTip() {
 		return true;
+	}
+
+	public static boolean shouldShowOptionScreen() {
+		return 1 < Language.values().length;
 	}
 }

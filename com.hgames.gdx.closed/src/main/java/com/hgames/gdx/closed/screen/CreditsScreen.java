@@ -41,10 +41,9 @@ public class CreditsScreen extends TextScreen {
 			@Override
 			public boolean touchDown(InputEvent event, float x, float y, int pointer, int button) {
 				/*
-				 * We need to override, because the super implementation checks
-				 * the event's handleness, but it is always handled; because of
-				 * the ActorGestureListener in ScrollPane whose handle method
-				 * always handles().
+				 * We need to override, because the super implementation checks the event's
+				 * handleness, but it is always handled; because of the ActorGestureListener in
+				 * ScrollPane whose handle method always handles().
 				 */
 				doIt();
 				return true;
@@ -59,9 +58,8 @@ public class CreditsScreen extends TextScreen {
 			public boolean keyUp(InputEvent event, int keycode) {
 				if (first) {
 					/*
-					 * I don't get why, but this is received right after opening
-					 * the panel. We need to skip it to avoid closing it right
-					 * away.
+					 * I don't get why, but this is received right after opening the panel. We need
+					 * to skip it to avoid closing it right away.
 					 */
 					first = false;
 					return true;
@@ -91,8 +89,9 @@ public class CreditsScreen extends TextScreen {
 		final ColoredStringList<Color> list = new ColoredStringList<Color>();
 		list.addTextOnNewLine("Dungeon Mercenary is mostly a solo project, by me, that is: ");
 		list.addColoredText("smelC", me);
-		list.addText(". I did receive some help though: the German translation was kindly provided by ");
-		list.addColoredText("David Becker", people);
+		list.addText(
+				". I did receive some help though: the colorful descriptions of monsters have been kindly written by ");
+		list.addColoredText("Brendan Hayworth (@Haywritealot)", people);
 		list.addText(" and ");
 		list.addColoredText("Roni Saari", people);
 		list.addText(
@@ -110,8 +109,7 @@ public class CreditsScreen extends TextScreen {
 		list.addEmptyLine();
 		list.addText("Visit ");
 		list.addColoredText("/hgames", link);
-		list.addText(
-				" for the latest news about Dungeon Mercenary. Thanks for playing and supporting an indie game!");
+		list.addText(" for the latest news about Dungeon Mercenary. Thanks for playing and supporting an indie game!");
 		return list;
 	}
 

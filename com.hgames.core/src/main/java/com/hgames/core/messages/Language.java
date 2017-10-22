@@ -5,5 +5,6 @@ package com.hgames.core.messages;
  */
 public enum Language {
 	/** Should be sorted by lexicographical order */
-	ENGLISH, GERMAN
+	ENGLISH
+	// GERMAN <- Too much out of date
 }

@@ -24,8 +24,9 @@ import squidpony.panel.IColoredString;
 public class StartupScreen extends AbstractMenuScreen {
 
 	protected boolean loadSave;
-	protected boolean showAchievements;
-	protected boolean showHighScores;
+	protected final boolean showOptions;
+	protected final boolean showAchievements;
+	protected final boolean showHighScores;
 	protected/* @Nullable */Save<Color> save = null;
 
 	/** Whether there was an error when loading the save */
@@ -49,6 +50,7 @@ public class StartupScreen extends AbstractMenuScreen {
 
 		final AchievementsAndHighScoresCenter ahsCenter = si.ipd.getAchievementsAndHighScoresCenter();
 
+		this.showOptions = OptionScreen.shouldShowOptionScreen();
 		this.showAchievements = ahsCenter.supportsGetAchievedAchievements();
 		this.showHighScores = ahsCenter.supportGetsHighScores();
 	}
@@ -85,7 +87,8 @@ public class StartupScreen extends AbstractMenuScreen {
 		final HColorCenter<Color> hcc = getColorCenter();
 		final Color color = hcc.getInGameMenusDefaultTextColor();
 		result.add(new IColoredString.Impl<Color>(loadSave ? msgs.continue_() : msgs.newGame(), color));
-		result.add(new IColoredString.Impl<Color>(msgs.language(), color));
+		if (showOptions)
+			result.add(new IColoredString.Impl<Color>(msgs.language(), color));
 		if (showAchievements)
 			result.add(new IColoredString.Impl<Color>(msgs.achievements(), color));
 		if (showHighScores)
@@ -109,37 +112,37 @@ public class StartupScreen extends AbstractMenuScreen {
 
 	@Override
 	protected void selectedButton(int i) {
+		final int showOptionsOffset = showOptions ? 1 : 0;
 		final int showAchievementsOffset = showAchievements ? 1 : 0;
 		final int showHighScoresOffset = showHighScores ? 1 : 0;
 		if (i == 0) {
 			if (loadSave)
 				loadGame();
 			/*
-			 * This'll trigger the creation of a GameScreen if a Save is
-			 * available, otherwise ClassChoosingScreen.
+			 * This'll trigger the creation of a GameScreen if a Save is available,
+			 * otherwise ClassChoosingScreen.
 			 */
 			dispose();
-		} else if (i == 1) {
+		} else if (i == 1 && showOptions) {
 			options = true;
 			/* This'll trigger the creation of the OptionScreen */
 			dispose();
-		} else if (i == 2 && showAchievements) {
+		} else if (i == 1 + showOptionsOffset && showAchievements) {
 			achievements = true;
 			/* This'll trigger the creation of the AchievementsScreen */
 			dispose();
-		} else if (i == 2 + showAchievementsOffset && showHighScores) {
+		} else if (i == 1 + showOptionsOffset + showAchievementsOffset && showHighScores) {
 			highScores = true;
 			/* This'll trigger the creation of the HighScoresScreen */
 			dispose();
-		} else if (i == 2 + showAchievementsOffset + showHighScoresOffset) {
+		} else if (i == 1 + showOptionsOffset + showAchievementsOffset + showHighScoresOffset) {
 			credits = true;
 			/* This'll trigger the creation of the CreditsScreen */
 			dispose();
-		} else if (i == 3 + showAchievementsOffset + showHighScoresOffset) {
+		} else if (i == 2 + showAchievementsOffset + showHighScoresOffset) {
 			quit();
 		} else
-			Global.log(Tags.SCREEN, "Unknown button index: " + i + " in %s" + getClass().getSimpleName(),
-					true);
+			Global.log(Tags.SCREEN, "Unknown button index: " + i + " in %s" + getClass().getSimpleName(), true);
 	}
 
 	@Override
@@ -157,8 +160,7 @@ public class StartupScreen extends AbstractMenuScreen {
 			// IColoredString.Impl.<Color> create("Ooops I could not load the
 			// save file", null));
 			/*
-			 * Not very nice, but hey you need to be able to create a new game
-			 * again
+			 * Not very nice, but hey you need to be able to create a new game again
 			 */
 			ipd.destroyCurrentSave();
 			error = true;
