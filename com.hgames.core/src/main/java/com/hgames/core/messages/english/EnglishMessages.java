@@ -734,6 +734,10 @@ public class EnglishMessages extends MessagesSkeleton {
 			return "skeleton";
 		case TOTEM_FURY:
 			return "totem of fury";
+		case TOTEM_REGENERATION:
+			return "totem of regeneration";
+		case TOTEM_SLOWNESS:
+			return "totem of slowness";
 		case TOTEM_SPEED:
 			return "totem of speed";
 		case TOTEM_TOUGHNESS:
@@ -1953,6 +1957,8 @@ public class EnglishMessages extends MessagesSkeleton {
 				result.append("slams");
 				break;
 			case TOTEM_FURY:
+			case TOTEM_REGENERATION:
+			case TOTEM_SLOWNESS:
 			case TOTEM_SPEED:
 			case TOTEM_TOUGHNESS:
 				result.append("touches"); // FIXME CH Change
@@ -4007,6 +4013,8 @@ public class EnglishMessages extends MessagesSkeleton {
 			return Gender.FEMALE;
 		case SKELETON:
 		case TOTEM_FURY:
+		case TOTEM_REGENERATION:
+		case TOTEM_SLOWNESS:
 		case TOTEM_SPEED:
 		case TOTEM_TOUGHNESS:
 		case WHITE_GHOST:

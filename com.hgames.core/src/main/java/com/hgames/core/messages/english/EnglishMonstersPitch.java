@@ -85,8 +85,11 @@ public class EnglishMonstersPitch implements IMonstersPitch {
 		case SKELETON:
 			return "This skeleton has a ring around its finger with a name on it. It was married, long ago.";
 		case TOTEM_FURY:
+		case TOTEM_REGENERATION:
+		case TOTEM_SLOWNESS:
 		case TOTEM_SPEED:
 		case TOTEM_TOUGHNESS:
+			/* FIXME CH TOTEM PITCHES */
 			return null;
 		case TROLL:
 			return "This troll is lanky and lime-green, with big feet. It's covered in tattoos, and smiling at you.";

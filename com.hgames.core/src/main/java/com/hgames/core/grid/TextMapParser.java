@@ -566,6 +566,8 @@ public class TextMapParser {
 		case RAT_LEADER:
 			return 'ŕ';
 		case TOTEM_FURY:
+		case TOTEM_REGENERATION:
+		case TOTEM_SLOWNESS:
 		case TOTEM_SPEED:
 		case TOTEM_TOUGHNESS:
 			// Totems are unsupported in text maps

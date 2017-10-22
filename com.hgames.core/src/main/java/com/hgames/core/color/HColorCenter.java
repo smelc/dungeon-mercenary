@@ -58,7 +58,8 @@ public interface HColorCenter<T> extends IColorCenter<T> {
 	/**
 	 * @param c
 	 * @param alpha
-	 * @return The color corresponding to {@code c}, with its alpha component overriden.
+	 * @return The color corresponding to {@code c}, with its alpha component
+	 *         overriden.
 	 */
 	public T get(IColor c, int alpha);
 
@@ -797,6 +798,8 @@ public interface HColorCenter<T> extends IColorCenter<T> {
 			case SKELETON:
 				return skeleton;
 			case TOTEM_FURY:
+			case TOTEM_REGENERATION:
+			case TOTEM_SLOWNESS:
 			case TOTEM_SPEED:
 			case TOTEM_TOUGHNESS:
 				return get(mk.toTotemKind().getIColor());

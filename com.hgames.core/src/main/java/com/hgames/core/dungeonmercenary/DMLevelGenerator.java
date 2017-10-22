@@ -64,8 +64,7 @@ public class DMLevelGenerator implements LevelGenerator {
 	protected boolean goblinBridgeAtDepth5;
 	protected boolean dragonsDenAtPenUltimateDepth = true;
 
-	protected final EnumMultiset<SpecialRoomKind> specialRoomHistory = EnumMultiset
-			.noneOf(SpecialRoomKind.class);
+	protected final EnumMultiset<SpecialRoomKind> specialRoomHistory = EnumMultiset.noneOf(SpecialRoomKind.class);
 
 	protected transient ILevelBuildingInstructions masterOfficeMap;
 	protected transient ILevelBuildingInstructions solidBridgeMap;
@@ -156,11 +155,9 @@ public class DMLevelGenerator implements LevelGenerator {
 		 * If you change below, change constants in UndeadDesolationGridColors
 		 */
 		else if (depth == 5)
-			return ILevelColors.Builder.mean(new UndeadDesolationGridColors(), 1, new GreyCastleGridColors(),
-					1);
+			return ILevelColors.Builder.mean(new UndeadDesolationGridColors(), 1, new GreyCastleGridColors(), 1);
 		else if (depth == 6)
-			return ILevelColors.Builder.mean(new UndeadDesolationGridColors(), 3, new GreyCastleGridColors(),
-					1);
+			return ILevelColors.Builder.mean(new UndeadDesolationGridColors(), 3, new GreyCastleGridColors(), 1);
 		else if (depth == 7)
 			return new UndeadDesolationGridColors();
 		else if (MudColors.START_DEPTH <= depth && depth <= MudColors.END_DEPTH)
@@ -231,10 +228,9 @@ public class DMLevelGenerator implements LevelGenerator {
 				protected IAnimate getMonster(RNG stableRNG) {
 					final MKind mkind = stableRNG.getRandomElement(MKind.BABY_DRAGON_KINDS);
 					/*
-					 * This baby dragon is always sleeping, because it is a
-					 * difficult monster at this level. In addition, Level takes
-					 * care of placing dragons on optional paths (i.e. not on
-					 * the path between the stairs).
+					 * This baby dragon is always sleeping, because it is a difficult monster at
+					 * this level. In addition, Level takes care of placing dragons on optional
+					 * paths (i.e. not on the path between the stairs).
 					 */
 					return mf.createMonster(mkind, true);
 				}
@@ -288,8 +284,7 @@ public class DMLevelGenerator implements LevelGenerator {
 
 	@Override
 	public int getNumberOfClosedDoors(int depth) {
-		return depth == Level.STARTING_DEPTH ? 1
-				: (stable.nextBoolean() ? (stable.nextBoolean() ? 2 : 1) : 0);
+		return depth == Level.STARTING_DEPTH ? 1 : (stable.nextBoolean() ? (stable.nextBoolean() ? 2 : 1) : 0);
 	}
 
 	@Override
@@ -391,6 +386,8 @@ public class DMLevelGenerator implements LevelGenerator {
 		case RAT:
 		case RAT_LEADER:
 		case TOTEM_FURY:
+		case TOTEM_REGENERATION:
+		case TOTEM_SLOWNESS:
 		case TOTEM_SPEED:
 		case TOTEM_TOUGHNESS:
 		case SKELETON:
@@ -423,8 +420,8 @@ public class DMLevelGenerator implements LevelGenerator {
 		switch (qk) {
 		case FIRECAMP:
 			/*
-			 * Recall that this probability is already conditioned by the
-			 * probability of groups.
+			 * Recall that this probability is already conditioned by the probability of
+			 * groups.
 			 */
 			return 0;
 		case CEMETERY:
@@ -604,8 +601,7 @@ public class DMLevelGenerator implements LevelGenerator {
 	}
 
 	private static void logWitnessingDisposedCustomMap() {
-		Global.infoLog(Tags.CUSTOM_MAP,
-				"Requesting the same custom map twice. This should work, but is unexpected.");
+		Global.infoLog(Tags.CUSTOM_MAP, "Requesting the same custom map twice. This should work, but is unexpected.");
 	}
 
 	private static ILevelBuildingInstructions loadCustomMap(ITextMapInAssetsLoader assetLoader, HPool pool,

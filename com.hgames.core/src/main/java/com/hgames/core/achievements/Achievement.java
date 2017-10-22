@@ -18,10 +18,9 @@ public enum Achievement {
 	/** Kill a spider */
 	FRODO,
 	/** Kill a uruk hai */
-	GIMLI, 
+	GIMLI,
 	/** Walk on grass */
-	PEASANT,
-	PERMANENTLY_TELEPATHIC,
+	PEASANT, PERMANENTLY_TELEPATHIC,
 	/** Kill a monster */
 	ROOKIE,
 	/** Blast a door with a bomb */
@@ -153,8 +152,8 @@ public enum Achievement {
 	}
 
 	/**
-	 * @return Whether an achievement's description is shown to players that do
-	 *         not have it.
+	 * @return Whether an achievement's description is shown to players that do not
+	 *         have it.
 	 */
 	/* This method's implementation must be consistent with data on GameJolt */
 	public boolean secret() {
@@ -233,6 +232,8 @@ public enum Achievement {
 		case RAT_LEADER:
 		case SKELETON:
 		case TOTEM_FURY:
+		case TOTEM_REGENERATION:
+		case TOTEM_SLOWNESS:
 		case TOTEM_SPEED:
 		case TOTEM_TOUGHNESS:
 		case TROLL:

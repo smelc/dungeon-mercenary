@@ -23,20 +23,20 @@ import com.hgames.core.game.Game.PlayerChangeLevelException;
 import com.hgames.core.gridelement.Attributes;
 import com.hgames.core.gridelement.IAnimate;
 import com.hgames.core.gridelement.IMapCell;
-import com.hgames.core.gridelement.UnsafeMapCell;
 import com.hgames.core.gridelement.IMapCell.MapCellKind;
+import com.hgames.core.gridelement.UnsafeMapCell;
 import com.hgames.core.gridelement.floor.FloorTerrain;
 import com.hgames.core.item.inventory.Inventory;
 import com.hgames.core.item.potion.Potion;
-import com.hgames.core.item.potion.PotionSolver;
 import com.hgames.core.item.potion.Potion.PotionActionKind;
+import com.hgames.core.item.potion.PotionSolver;
 import com.hgames.core.item.spell.Spell;
 import com.hgames.core.item.spell.Spell.SpellKind;
 import com.hgames.core.level.Level;
 import com.hgames.core.level.LevelUtils;
 import com.hgames.core.monster.AI;
-import com.hgames.core.monster.MKind;
 import com.hgames.core.monster.AI.AIState;
+import com.hgames.core.monster.MKind;
 import com.hgames.core.pool.HPool;
 import com.hgames.core.team.Team;
 import com.hgames.lib.GwtIncompatible;
@@ -88,8 +88,8 @@ public abstract class AIForAll<T> extends SkeletalAI<IAnimate> {
 
 	/**
 	 * @param length
-	 *            The bound on the returned path's size, or anything negative to
-	 *            use a default value.
+	 *            The bound on the returned path's size, or anything negative to use
+	 *            a default value.
 	 * @param measurement
 	 *            The measurement to use, or null to default to chebyshev.
 	 */
@@ -110,21 +110,20 @@ public abstract class AIForAll<T> extends SkeletalAI<IAnimate> {
 			if (!DungeonUtility.inLevel(dijkstraMap.physicalMap, target.x, target.y)) {
 				// FIXME CH Should be an assert. Breaks when monsters take
 				// stairs.
-				Global.errLog(Tags.AI,
-						"Invalid target: " + target.x + "," + target.y + " in physicalMap of size "
-								+ dijkstraMap.physicalMap.length + "," + dijkstraMap.physicalMap[0].length);
-				return Collections.<Coord> emptyList();
+				Global.errLog(Tags.AI, "Invalid target: " + target.x + "," + target.y + " in physicalMap of size "
+						+ dijkstraMap.physicalMap.length + "," + dijkstraMap.physicalMap[0].length);
+				return Collections.<Coord>emptyList();
 			}
 			long begin = 0;
 			if (debug)
 				begin = System.currentTimeMillis();
-			final List<Coord> path = dijkstraMap.findPathLarge(1, length < 0 ? 16 : length, impassable,
-					onlyPassable, animate.toCoord(), target);
+			final List<Coord> path = dijkstraMap.findPathLarge(1, length < 0 ? 16 : length, impassable, onlyPassable,
+					animate.toCoord(), target);
 			if (debug) {
 				long duration = System.currentTimeMillis() - begin;
 				if (10 < duration)
-					Global.infoLog(Tags.AI, "Found large path in " + duration + "ms (from "
-							+ animate.toCoord() + " to " + target + ")");
+					Global.infoLog(Tags.AI, "Found large path in " + duration + "ms (from " + animate.toCoord() + " to "
+							+ target + ")");
 			}
 			/* Restore */
 			dijkstraMap.measurement = save;
@@ -146,8 +145,7 @@ public abstract class AIForAll<T> extends SkeletalAI<IAnimate> {
 		final LinkedList<Coord> path = mas.getPath();
 		final Attributes attrs = animate.getAttributes();
 
-		if (0 < nbSpecialPaths && path != null && 1 < path.size()
-				&& !attrs.hasEffect(EffectKind.DASH_COOLDOWN)) {
+		if (0 < nbSpecialPaths && path != null && 1 < path.size() && !attrs.hasEffect(EffectKind.DASH_COOLDOWN)) {
 			final int lengthOfSpecialPaths = getLengthOfSpecialMovePaths(animate);
 			final int maxPathIndex = Math.min(path.size() - 1, lengthOfSpecialPaths * 2);
 			assert 0 <= maxPathIndex && maxPathIndex < path.size();
@@ -174,12 +172,10 @@ public abstract class AIForAll<T> extends SkeletalAI<IAnimate> {
 					continue;
 				assert SPECIAL_MOVE_PATH.size() == lengthOfSpecialPaths;
 				final Coord smDest = SPECIAL_MOVE_PATH.get(lengthOfSpecialPaths - 1);
-				if (!inPath.contains(smDest)
-						&& (!spk.ignorePathIfCanGetAdjacentToEnemy() || !animate.isMostlyContactFighter()
-								|| hunted == null || !smDest.isAdjacent(hunted.toCoord())))
+				if (!inPath.contains(smDest) && (!spk.ignorePathIfCanGetAdjacentToEnemy()
+						|| !animate.isMostlyContactFighter() || hunted == null || !smDest.isAdjacent(hunted.toCoord())))
 					/*
-					 * Not interested to go there and not interested to close
-					 * the distance
+					 * Not interested to go there and not interested to close the distance
 					 */
 					continue;
 				if (!canBeOn(smDest.x, smDest.y, true, false))
@@ -215,13 +211,12 @@ public abstract class AIForAll<T> extends SkeletalAI<IAnimate> {
 						game.getMessageService().write(game.getMessages().theFooUsesChessKnightMove(animate));
 						break;
 					case JUMP:
-						game.getMessageService()
-								.write(game.getMessages().theFooUsesJump(animate, jumpedAbove));
+						game.getMessageService().write(game.getMessages().theFooUsesJump(animate, jumpedAbove));
 						break;
 					}
 					final List<Coord> copy = new ArrayList<Coord>(SPECIAL_MOVE_PATH);
-					game.getAnimationsPerformer().enqueueAnimation(new IAnimation.Path(level, false, copy,
-							true, EffectKind.DASH_COOLDOWN.toColor(1)));
+					game.getAnimationsPerformer().enqueueAnimation(
+							new IAnimation.Path(level, false, copy, true, EffectKind.DASH_COOLDOWN.toColor(1)));
 					attrs.addTemporaryEffect(EffectKind.DASH_COOLDOWN, -1);
 					somePathUsed = true;
 					break;
@@ -236,9 +231,8 @@ public abstract class AIForAll<T> extends SkeletalAI<IAnimate> {
 		}
 
 		/*
-		 * We do not need to check whether diagonal movements are possible,
-		 * because if a diagonal move isn't possible, 'getDirection' returns the
-		 * alternatives.
+		 * We do not need to check whether diagonal movements are possible, because if a
+		 * diagonal move isn't possible, 'getDirection' returns the alternatives.
 		 */
 		for (Direction d : getDirection(animate, next)) {
 			if (tryMove(d)) {
@@ -315,17 +309,16 @@ public abstract class AIForAll<T> extends SkeletalAI<IAnimate> {
 
 		final Direction[] ds = getDirection(animate, next);
 		/*
-		 * We do not need to check whether diagonal movements are possible,
-		 * because if a diagonal move isn't possible, 'ds' contains the
-		 * alternatives.
+		 * We do not need to check whether diagonal movements are possible, because if a
+		 * diagonal move isn't possible, 'ds' contains the alternatives.
 		 */
 		for (Direction d : ds) {
 			final boolean success = tryMove(d);
 			if (success) {
 				/*
-				 * Maybe we did not reach 'next' (0 < roll), but we progressed
-				 * anyway; so let's record it to avoid a loop. Anyway, if
-				 * there's a hole in the path, we'll fill it in the next turn.
+				 * Maybe we did not reach 'next' (0 < roll), but we progressed anyway; so let's
+				 * record it to avoid a loop. Anyway, if there's a hole in the path, we'll fill
+				 * it in the next turn.
 				 */
 				mas.pollPath();
 				return false;
@@ -373,16 +366,16 @@ public abstract class AIForAll<T> extends SkeletalAI<IAnimate> {
 		}
 	}
 
-			/**
-			 * @param level
-			 *            The level to which {@code c} belongs.
-			 * @param c
-			 *            Some coordinate, that may be unwalkable (stair).
-			 * @return A coordinate adjacent to {@code c}, that can be walked
-			 *         on, and from which it is possible to move to {@code c}.
-			 *         The closest to the monster is being returned.
-			 */
-			/* @Nullable */ Coord findClosestWalkableToMoveTo(Level<?> level, Coord c, boolean checkWalker) {
+	/**
+	 * @param level
+	 *            The level to which {@code c} belongs.
+	 * @param c
+	 *            Some coordinate, that may be unwalkable (stair).
+	 * @return A coordinate adjacent to {@code c}, that can be walked on, and from
+	 *         which it is possible to move to {@code c}. The closest to the monster
+	 *         is being returned.
+	 */
+	/* @Nullable */ Coord findClosestWalkableToMoveTo(Level<?> level, Coord c, boolean checkWalker) {
 		final Coord ac = animate.toCoord();
 		DPCELL.clear();
 		for (Direction d : Direction.OUTWARDS) {
@@ -409,8 +402,8 @@ public abstract class AIForAll<T> extends SkeletalAI<IAnimate> {
 			long begin = 0;
 			if (debug)
 				begin = System.currentTimeMillis();
-			final List<Coord> path = dMap.findAttackPath((int) Math.round(animate.getSightDistance()),
-					preferredRange, (LOS) null, impassable, onlyPassable, animate.toCoord(), target);
+			final List<Coord> path = dMap.findAttackPath((int) Math.round(animate.getSightDistance()), preferredRange,
+					(LOS) null, impassable, onlyPassable, animate.toCoord(), target);
 			if (debug) {
 				long duration = System.currentTimeMillis() - begin;
 				Global.infoLog(Tags.AI, "Found attack path in " + duration + "ms");
@@ -432,7 +425,7 @@ public abstract class AIForAll<T> extends SkeletalAI<IAnimate> {
 			return Direction.toGoTo(fledFrom.toCoord(), animate.toCoord());
 	}
 
-			/* @Nullable */ List<Coord> findPathToStair(Level<?> level, Coord stairToTake) {
+	/* @Nullable */ List<Coord> findPathToStair(Level<?> level, Coord stairToTake) {
 		/* Not using A*, because stairs aren't walkable. */
 		final Coord dest = findClosestWalkableToMoveTo(level, stairToTake, false);
 		if (dest == null)
@@ -599,8 +592,7 @@ public abstract class AIForAll<T> extends SkeletalAI<IAnimate> {
 		final Potion chosen = DRINK_CHOICE.get();
 		if (chosen == null)
 			return false;
-		final PotionSolver<T> solver = new PotionSolver<>(game, animate, chosen, PotionActionKind.DRINK,
-				false, false);
+		final PotionSolver<T> solver = new PotionSolver<>(game, animate, chosen, PotionActionKind.DRINK, false, false);
 		solver.solve();
 		return true;
 	}
@@ -619,8 +611,7 @@ public abstract class AIForAll<T> extends SkeletalAI<IAnimate> {
 			final SpellBook spellBook = animate.getAttributes().getSpellBook();
 			for (SpellKind sk : SpellKind.values()) {
 				final Spell spell = spellBook.getSpell(sk);
-				if (spell != null && !spell.isBlank()
-						&& (spell.getFormalCooldown() / 2) < spell.getActualCooldown()) {
+				if (spell != null && !spell.isBlank() && (spell.getFormalCooldown() / 2) < spell.getActualCooldown()) {
 					/* A spell far from being ready */
 					assert !spell.isReady();
 					return true;
@@ -723,9 +714,9 @@ public abstract class AIForAll<T> extends SkeletalAI<IAnimate> {
 			return Direction.OUTWARDS.length;
 		case CHESS_KNIGHT:
 			/*
-			 * For every direction, there are four paths: 2 paths that start
-			 * with a long line and end with a short turn, and 2 paths that
-			 * start with a shor turn and end with a long line.
+			 * For every direction, there are four paths: 2 paths that start with a long
+			 * line and end with a short turn, and 2 paths that start with a shor turn and
+			 * end with a long line.
 			 */
 			return Direction.OUTWARDS.length * 4;
 		}
@@ -781,11 +772,11 @@ public abstract class AIForAll<T> extends SkeletalAI<IAnimate> {
 				c1 = src.translate(dir);
 				c2 = c1.translate(dir);
 				c3 = c2.translate(dir);
-				c4 = c3.translate(rest % 2 == 0 ? dir.clockwise().clockwise()
-						: dir.counterClockwise().counterClockwise());
+				c4 = c3.translate(
+						rest % 2 == 0 ? dir.clockwise().clockwise() : dir.counterClockwise().counterClockwise());
 			} else {
-				c1 = src.translate(rest % 2 == 0 ? dir.clockwise().clockwise()
-						: dir.counterClockwise().counterClockwise());
+				c1 = src.translate(
+						rest % 2 == 0 ? dir.clockwise().clockwise() : dir.counterClockwise().counterClockwise());
 				c2 = c1.translate(dir);
 				c3 = c2.translate(dir);
 				c4 = c3.translate(dir);
@@ -833,6 +824,8 @@ public abstract class AIForAll<T> extends SkeletalAI<IAnimate> {
 		case RED_DRAGON:
 		case SKELETON:
 		case TOTEM_FURY:
+		case TOTEM_REGENERATION:
+		case TOTEM_SLOWNESS:
 		case TOTEM_SPEED:
 		case TOTEM_TOUGHNESS:
 		case TROLL:
@@ -930,9 +923,9 @@ public abstract class AIForAll<T> extends SkeletalAI<IAnimate> {
 		JUMP, CHESS_KNIGHT;
 
 		/**
-		 * @return Whether this special move should be done if it allows
-		 *         becoming adjacent to an enemy, even if the special move's
-		 *         destination isn't in the hunting path.
+		 * @return Whether this special move should be done if it allows becoming
+		 *         adjacent to an enemy, even if the special move's destination isn't in
+		 *         the hunting path.
 		 */
 		private boolean ignorePathIfCanGetAdjacentToEnemy() {
 			switch (this) {
@@ -982,6 +975,8 @@ public abstract class AIForAll<T> extends SkeletalAI<IAnimate> {
 			case RED_DRAGON:
 			case SKELETON:
 			case TOTEM_FURY:
+			case TOTEM_REGENERATION:
+			case TOTEM_SLOWNESS:
 			case TOTEM_SPEED:
 			case TOTEM_TOUGHNESS:
 			case TROLL:

@@ -14,8 +14,8 @@ public interface IQuest {
 	public static enum QuestKind {
 		FIRECAMP, CEMETERY, GOBLIN_KING, GOBLIN_QUEEN,
 		/**
-		 * There's actually nothing to do in this, but we keep track of it; to
-		 * do it at most once
+		 * There's actually nothing to do in this, but we keep track of it; to do it at
+		 * most once
 		 */
 		ABANDONED_THRONE_ROOM
 	}
@@ -91,6 +91,8 @@ public interface IQuest {
 					case WHITE_GHOST:
 					case WHITE_SPIDER:
 					case TOTEM_FURY:
+					case TOTEM_REGENERATION:
+					case TOTEM_SLOWNESS:
 					case TOTEM_SPEED:
 					case TOTEM_TOUGHNESS:
 					case TROLL:

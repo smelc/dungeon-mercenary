@@ -25,8 +25,10 @@ public enum MKind {
 	CHAOS_DANCER, CHAOS_DOG, CHAOS_FAIRY, WHITE_GHOST, GOBLIN, GOBLIN_ASSASSIN, GOBLIN_KING, GOBLIN_LEADER, GOBLIN_NECROMANCER, GOBLIN_NINJA, GOBLIN_QUEEN, GREEN_BABY_DRAGON, BLUE_BABY_DRAGON, GREEN_DRAGON, BLUE_DRAGON, RED_DRAGON, BLACK_DRAGON, GOLD_DRAGON, KNIGHT, MUD_GOLEM, KOBOLD, KOBOLD_WIZARD, OGRE, OGRE_SHAMAN, ORC, ORC_SHAMAN, ORC_WITCH, PLAYER, RAT, RAT_LEADER, SKELETON,
 	/** Totem that makes nearby monster as if they drank a fury potion */
 	TOTEM_FURY,
+	/** Totems that makes nearby monsters regenerate */
+	TOTEM_REGENERATION,
 	/** Totem that makes you slower */
-	// TOTEM_SLOWNESS, FIXME CH Add me
+	TOTEM_SLOWNESS,
 	/** Totem that makes nearby monster 100% faster */
 	TOTEM_SPEED,
 	/** Totem that makes nearby monster as if they had a +5 toughness ring */
@@ -83,6 +85,8 @@ public enum MKind {
 		case MUD_GOLEM:
 		case SKELETON:
 		case TOTEM_FURY:
+		case TOTEM_REGENERATION:
+		case TOTEM_SLOWNESS:
 		case TOTEM_SPEED:
 		case TOTEM_TOUGHNESS:
 		case WHITE_GHOST:
@@ -113,6 +117,8 @@ public enum MKind {
 		case PLAYER:
 		case SKELETON:
 		case TOTEM_FURY:
+		case TOTEM_REGENERATION:
+		case TOTEM_SLOWNESS:
 		case TOTEM_SPEED:
 		case TOTEM_TOUGHNESS:
 		case TROLL:
@@ -147,6 +153,8 @@ public enum MKind {
 	public /* @Nullable */ IColor getLighting() {
 		switch (this) {
 		case TOTEM_FURY:
+		case TOTEM_REGENERATION:
+		case TOTEM_SLOWNESS:
 		case TOTEM_SPEED:
 		case TOTEM_TOUGHNESS:
 			return toTotemKind().getIColor();
@@ -198,6 +206,7 @@ public enum MKind {
 		case TROLL:
 			return 1;
 		case MOUNTAIN_TROLL:
+		case TOTEM_REGENERATION:
 			return 2;
 		case BLACK_DRAGON:
 		case BLACK_SPIDER:
@@ -232,6 +241,7 @@ public enum MKind {
 		case RED_DRAGON:
 		case SKELETON:
 		case TOTEM_FURY:
+		case TOTEM_SLOWNESS:
 		case TOTEM_SPEED:
 		case TOTEM_TOUGHNESS:
 		case URUK_HAI:
@@ -295,6 +305,8 @@ public enum MKind {
 		case SKELETON:
 			return 's';
 		case TOTEM_FURY:
+		case TOTEM_REGENERATION:
+		case TOTEM_SLOWNESS:
 		case TOTEM_SPEED:
 		case TOTEM_TOUGHNESS:
 			return '‡';
@@ -319,6 +331,8 @@ public enum MKind {
 		case RAT:
 		case RAT_LEADER:
 		case TOTEM_FURY:
+		case TOTEM_REGENERATION:
+		case TOTEM_SLOWNESS:
 		case TOTEM_SPEED:
 		case TOTEM_TOUGHNESS:
 		case WHITE_SPIDER:
@@ -365,6 +379,8 @@ public enum MKind {
 		case MUD_GOLEM:
 		case SKELETON:
 		case TOTEM_FURY:
+		case TOTEM_REGENERATION:
+		case TOTEM_SLOWNESS:
 		case TOTEM_SPEED:
 		case TOTEM_TOUGHNESS:
 		case WHITE_GHOST:
@@ -417,6 +433,8 @@ public enum MKind {
 	public boolean isImmobile() {
 		switch (this) {
 		case TOTEM_FURY:
+		case TOTEM_REGENERATION:
+		case TOTEM_SLOWNESS:
 		case TOTEM_SPEED:
 		case TOTEM_TOUGHNESS:
 			return true;
@@ -511,6 +529,8 @@ public enum MKind {
 		case RAT_LEADER:
 		case SKELETON:
 		case TOTEM_FURY:
+		case TOTEM_REGENERATION:
+		case TOTEM_SLOWNESS:
 		case TOTEM_SPEED:
 		case TOTEM_TOUGHNESS:
 		case TROLL:
@@ -563,6 +583,8 @@ public enum MKind {
 		case RAT:
 		case RAT_LEADER:
 		case TOTEM_FURY:
+		case TOTEM_REGENERATION:
+		case TOTEM_SLOWNESS:
 		case TOTEM_SPEED:
 		case TOTEM_TOUGHNESS:
 		case RED_DRAGON:
@@ -616,6 +638,8 @@ public enum MKind {
 		case RAT_LEADER:
 		case SKELETON:
 		case TOTEM_FURY:
+		case TOTEM_REGENERATION:
+		case TOTEM_SLOWNESS:
 		case TOTEM_SPEED:
 		case TOTEM_TOUGHNESS:
 		case TROLL:
@@ -671,6 +695,8 @@ public enum MKind {
 		case RAT_LEADER:
 		case SKELETON:
 		case TOTEM_FURY:
+		case TOTEM_REGENERATION:
+		case TOTEM_SLOWNESS:
 		case TOTEM_SPEED:
 		case TOTEM_TOUGHNESS:
 		case TROLL:
@@ -687,6 +713,10 @@ public enum MKind {
 		switch (this) {
 		case TOTEM_FURY:
 			return TotemKind.FURY;
+		case TOTEM_REGENERATION:
+			return TotemKind.REGENERATION;
+		case TOTEM_SLOWNESS:
+			return TotemKind.SLOWNESS;
 		case TOTEM_SPEED:
 			return TotemKind.SPEED;
 		case TOTEM_TOUGHNESS:
@@ -763,6 +793,8 @@ public enum MKind {
 		case RAT_LEADER:
 		case SKELETON:
 		case TOTEM_FURY:
+		case TOTEM_REGENERATION:
+		case TOTEM_SLOWNESS:
 		case TOTEM_SPEED:
 		case TOTEM_TOUGHNESS:
 		case TROLL:

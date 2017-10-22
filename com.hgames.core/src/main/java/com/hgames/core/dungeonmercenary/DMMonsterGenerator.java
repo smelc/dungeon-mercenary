@@ -306,8 +306,10 @@ public class DMMonsterGenerator extends IMonsterGenerator.AbstractRuleThemAll {
 		case RAT_LEADER:
 		case RED_DRAGON:
 		case SKELETON:
-		case TOTEM_FURY: // FIXME CH When a disjunction becomes possible, add those 3
+		case TOTEM_FURY: // FIXME CH When a disjunction becomes possible, add those 5
 			// at depth 3
+		case TOTEM_REGENERATION:
+		case TOTEM_SLOWNESS:
 		case TOTEM_SPEED:
 		case TOTEM_TOUGHNESS:
 		case MOUNTAIN_TROLL:

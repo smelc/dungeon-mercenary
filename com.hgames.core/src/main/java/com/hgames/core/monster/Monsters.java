@@ -107,6 +107,8 @@ public class Monsters {
 			case RED_DRAGON:
 			case SKELETON:
 			case TOTEM_FURY:
+			case TOTEM_REGENERATION:
+			case TOTEM_SLOWNESS:
 			case TOTEM_SPEED:
 			case TOTEM_TOUGHNESS:
 			case TROLL:
@@ -190,6 +192,8 @@ public class Monsters {
 			case SKELETON:
 				return newSkeleton(team, mas);
 			case TOTEM_FURY:
+			case TOTEM_REGENERATION:
+			case TOTEM_SLOWNESS:
 			case TOTEM_SPEED:
 			case TOTEM_TOUGHNESS:
 				return newTotem(team, mas, mkind.toTotemKind());
