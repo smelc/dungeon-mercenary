@@ -139,7 +139,7 @@ public class StartupScreen extends AbstractMenuScreen {
 			credits = true;
 			/* This'll trigger the creation of the CreditsScreen */
 			dispose();
-		} else if (i == 2 + showAchievementsOffset + showHighScoresOffset) {
+		} else if (i == 2 + showOptionsOffset + showAchievementsOffset + showHighScoresOffset) {
 			quit();
 		} else
 			Global.log(Tags.SCREEN, "Unknown button index: " + i + " in %s" + getClass().getSimpleName(), true);
