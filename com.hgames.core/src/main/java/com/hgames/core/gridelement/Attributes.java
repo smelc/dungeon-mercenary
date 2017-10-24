@@ -13,6 +13,7 @@ import com.hgames.core.attack.SpellBook;
 import com.hgames.core.effect.ContextualEffect;
 import com.hgames.core.effect.Effect;
 import com.hgames.core.effect.EffectKind;
+import com.hgames.core.effect.HEffect;
 import com.hgames.core.effect.LastingEffect;
 import com.hgames.core.effect.ManyColorsEffect;
 import com.hgames.core.effect.ProtectionEffect;
@@ -41,7 +42,7 @@ public final class Attributes implements Serializable {
 	/** A flag that is initially {@code false} for ninjas. */
 	public boolean discovered;
 
-	private /* @Nullable */EnumMap<EffectKind, IEffect> effects;
+	private /* @Nullable */EnumMap<EffectKind, HEffect> effects;
 
 	private static final long serialVersionUID = 8695496608895037935L;
 
@@ -71,8 +72,8 @@ public final class Attributes implements Serializable {
 	 */
 	public final ContextualEffect addContextualEffect(ContextualEffect effect) {
 		if (effects == null)
-			effects = new EnumMap<EffectKind, IEffect>(EffectKind.class);
-		final IEffect inThere = effects.put(effect.getKind(), effect);
+			effects = new EnumMap<EffectKind, HEffect>(EffectKind.class);
+		final IEffect inThere = effects.put(effect.getEffectKind(), effect);
 		if (inThere == null)
 			return null;
 		if (inThere instanceof ContextualEffect)
@@ -146,7 +147,7 @@ public final class Attributes implements Serializable {
 		}
 		final ProtectionEffect fresh = new ProtectionEffect(absorb);
 		if (effects == null)
-			effects = new EnumMap<EffectKind, IEffect>(EffectKind.class);
+			effects = new EnumMap<EffectKind, HEffect>(EffectKind.class);
 		effects.put(key, fresh);
 	}
 
@@ -182,7 +183,7 @@ public final class Attributes implements Serializable {
 		throw Utils.newUnmatchedISE(tek.getCategory());
 	}
 
-	public IEffect getEffect(EffectKind k) {
+	public HEffect getEffect(EffectKind k) {
 		return effects == null ? null : effects.get(k);
 	}
 
@@ -358,12 +359,12 @@ public final class Attributes implements Serializable {
 			return;
 		case LASTING:
 			if (effects == null)
-				effects = new EnumMap<EffectKind, IEffect>(EffectKind.class);
-			effects.put(k, new LastingEffect());
+				effects = new EnumMap<EffectKind, HEffect>(EffectKind.class);
+			effects.put(k, new LastingEffect(k));
 			return;
 		case TEMPORARY:
 			if (effects == null)
-				effects = new EnumMap<EffectKind, IEffect>(EffectKind.class);
+				effects = new EnumMap<EffectKind, HEffect>(EffectKind.class);
 			Effect te = (Effect) effects.get(k);
 			if (te == null) {
 				te = buildTemporaryEffect(k, duration);
@@ -398,7 +399,7 @@ public final class Attributes implements Serializable {
 			case TOTEM_FURY:
 			case TOTEM_REGENERATION:
 			case TOTEM_SLOWNESS:
-			case TOTEM_SPEED:
+			case TOTEM_HASTE:
 			case TOTEM_TOUGHNESS:
 				assert false;
 				return new Effect(k, 0);

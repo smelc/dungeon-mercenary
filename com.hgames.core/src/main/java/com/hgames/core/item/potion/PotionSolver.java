@@ -435,7 +435,7 @@ public class PotionSolver<U> extends ThrowableItemSolver<U, Potion> {
 		case TOTEM_FURY:
 		case TOTEM_REGENERATION:
 		case TOTEM_SLOWNESS:
-		case TOTEM_SPEED:
+		case TOTEM_HASTE:
 		case TOTEM_TOUGHNESS:
 			/* Nothing extra to do */
 			return;

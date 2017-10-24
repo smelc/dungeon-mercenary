@@ -10,7 +10,7 @@ import com.hgames.lib.color.IColor;
  */
 // FIXME Move me to Monsters
 public enum TotemKind {
-	FURY, REGENERATION, SLOWNESS, SPEED, TOUGHNESS;
+	FURY, REGENERATION, SLOWNESS, HASTE, TOUGHNESS;
 
 	public IColor getIColor() {
 		switch (this) {
@@ -20,8 +20,8 @@ public enum TotemKind {
 			return Colors.LIFE;
 		case SLOWNESS:
 			return SpellKind.SLOWNESS.getIColor();
-		case SPEED:
-			return Colors.SPEED;
+		case HASTE:
+			return Colors.HASTE;
 		case TOUGHNESS:
 			return Colors.TOTEM_TOUGHNESS;
 		}
@@ -36,7 +36,7 @@ public enum TotemKind {
 			return MKind.TOTEM_REGENERATION;
 		case SLOWNESS:
 			return MKind.TOTEM_SLOWNESS;
-		case SPEED:
+		case HASTE:
 			return MKind.TOTEM_SPEED;
 		case TOUGHNESS:
 			return MKind.TOTEM_TOUGHNESS;
@@ -47,11 +47,11 @@ public enum TotemKind {
 	public boolean isPositive() {
 		switch (this) {
 		case FURY:
+		case HASTE:
 		case REGENERATION:
-		case SLOWNESS:
 		case TOUGHNESS:
 			return true;
-		case SPEED:
+		case SLOWNESS:
 			return false;
 		}
 		throw Exceptions.newUnmatchedISE(this);

@@ -45,7 +45,7 @@ public enum EffectKind {
 	/** Slowness effect from a totem */
 	TOTEM_SLOWNESS,
 	/** Speed effect from a totem */
-	TOTEM_SPEED,
+	TOTEM_HASTE,
 	/** Toughness effect from a totem */
 	TOTEM_TOUGHNESS,
 	/** Special attack cooldown */
@@ -64,7 +64,7 @@ public enum EffectKind {
 		TOTEM_EFFECTS[0] = EffectKind.TOTEM_FURY;
 		TOTEM_EFFECTS[1] = EffectKind.TOTEM_REGENERATION;
 		TOTEM_EFFECTS[2] = EffectKind.TOTEM_SLOWNESS;
-		TOTEM_EFFECTS[3] = EffectKind.TOTEM_SPEED;
+		TOTEM_EFFECTS[3] = EffectKind.TOTEM_HASTE;
 		TOTEM_EFFECTS[4] = EffectKind.TOTEM_TOUGHNESS;
 	}
 
@@ -72,7 +72,7 @@ public enum EffectKind {
 		switch (this) {
 		case TOTEM_FURY:
 		case TOTEM_REGENERATION:
-		case TOTEM_SPEED:
+		case TOTEM_HASTE:
 		case TOTEM_SLOWNESS:
 		case TOTEM_TOUGHNESS:
 			return EffectCategory.CONTEXTUAL;
@@ -115,7 +115,7 @@ public enum EffectKind {
 		case PERMANENTLY_TELEPATHIC:
 		case TOTEM_FURY:
 		case TOTEM_REGENERATION:
-		case TOTEM_SPEED:
+		case TOTEM_HASTE:
 		case TOTEM_SLOWNESS:
 		case TOTEM_TOUGHNESS:
 		case POISON:
@@ -146,7 +146,7 @@ public enum EffectKind {
 		case TELEPATHY:
 		case TOTEM_FURY:
 		case TOTEM_REGENERATION:
-		case TOTEM_SPEED:
+		case TOTEM_HASTE:
 		case TOTEM_SLOWNESS:
 		case TOTEM_TOUGHNESS:
 			return false;
@@ -161,7 +161,7 @@ public enum EffectKind {
 		case STONE_HEART:
 		case TOTEM_FURY:
 		case TOTEM_REGENERATION:
-		case TOTEM_SPEED:
+		case TOTEM_HASTE:
 		case TOTEM_SLOWNESS:
 		case TOTEM_TOUGHNESS:
 			return false;
@@ -203,7 +203,7 @@ public enum EffectKind {
 			return false;
 		case TOTEM_FURY:
 		case TOTEM_REGENERATION:
-		case TOTEM_SPEED:
+		case TOTEM_HASTE:
 		case TOTEM_SLOWNESS:
 		case TOTEM_TOUGHNESS:
 			return true;
@@ -230,7 +230,7 @@ public enum EffectKind {
 		case STONE_HEART:
 		case TOTEM_FURY:
 		case TOTEM_REGENERATION:
-		case TOTEM_SPEED:
+		case TOTEM_HASTE:
 		case TOTEM_SLOWNESS:
 		case TOTEM_TOUGHNESS:
 			return false;
@@ -262,7 +262,7 @@ public enum EffectKind {
 		case TELEPATHY:
 		case TOTEM_FURY:
 		case TOTEM_REGENERATION:
-		case TOTEM_SPEED:
+		case TOTEM_HASTE:
 		case TOTEM_SLOWNESS:
 		case TOTEM_TOUGHNESS:
 			return null;
@@ -321,8 +321,8 @@ public enum EffectKind {
 		case TOTEM_REGENERATION:
 			base = Colors.REGENERATION;
 			break;
-		case TOTEM_SPEED:
-			base = Colors.SPEED;
+		case TOTEM_HASTE:
+			base = Colors.HASTE;
 			break;
 		case TOTEM_TOUGHNESS:
 			base = Colors.TOTEM_TOUGHNESS;

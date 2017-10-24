@@ -2,14 +2,13 @@ package com.hgames.core.effect;
 
 import com.hgames.core.Global;
 import com.hgames.rhogue.Tags;
-import com.hgames.rhogue.effect.IEffect;
 
 import squidpony.squidmath.RNG;
 
 /**
  * @author smelC
  */
-public final class ProtectionEffect implements IEffect {
+public final class ProtectionEffect implements HEffect {
 
 	/** The damages that this effect can absorb */
 	protected int absorb;
@@ -18,8 +17,8 @@ public final class ProtectionEffect implements IEffect {
 
 	public ProtectionEffect(int absorb) {
 		if (absorb <= 0)
-			Global.errLog(Tags.GAME, "Building a useless instance of " + getClass().getSimpleName()
-					+ " (absorb is " + absorb + ")");
+			Global.errLog(Tags.GAME,
+					"Building a useless instance of " + getClass().getSimpleName() + " (absorb is " + absorb + ")");
 		this.absorb = absorb;
 	}
 
@@ -40,6 +39,11 @@ public final class ProtectionEffect implements IEffect {
 	@Override
 	public boolean shouldBeRemoved() {
 		return absorb <= 0;
+	}
+
+	@Override
+	public EffectKind getEffectKind() {
+		return EffectKind.PROTECTION;
 	}
 
 	@Override

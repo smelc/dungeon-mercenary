@@ -32,7 +32,9 @@ import com.hgames.core.animations.statuspanel.StatusPanelAnimation.StatusPanelAn
 import com.hgames.core.animations.statuspanel.VampirismAnimation;
 import com.hgames.core.color.BarrelColorProvider;
 import com.hgames.core.color.HColorCenter;
+import com.hgames.core.effect.Effect;
 import com.hgames.core.effect.EffectKind;
+import com.hgames.core.effect.HEffect;
 import com.hgames.core.effect.ProtectionEffect;
 import com.hgames.core.grid.Constants;
 import com.hgames.core.grid.ILevelColors;
@@ -58,6 +60,7 @@ import com.hgames.gdx.GDXUtils;
 import com.hgames.gdx.closed.GDXGame;
 import com.hgames.gdx.closed.GDXGame.UIElement;
 import com.hgames.gdx.closed.input.MapInputListener;
+import com.hgames.lib.Exceptions;
 import com.hgames.lib.collection.pair.Pair;
 import com.hgames.lib.color.IColor;
 import com.hgames.lib.color.ImmutableIColor;
@@ -184,15 +187,48 @@ public class StatusPanel extends Actor implements IStatusPanel {
 		if (cellsHeight == 1)
 			return;
 
-		final List<Attributes.TemporaryEffect> playerEffects = player.getAttributes().toTemporaryEffects();
-		final int bound = playerEffects.size();
+		final Attributes attrs = player.getAttributes();
 
-		for (int i = 0; i < bound && i + 1 < cellsHeight && 0 <= y; i++) {
-			final boolean put = putPlayerEffect(batch, playerEffects.get(i), x, y, width);
-			if (put) {
-				y -= cellHeight;
-				column.add(player);
+		int put = 0;
+		outer: for (EffectKind tek : EffectKind.values()) {
+			if (cellsHeight <= put + 1 || y < 0) // Checked below too
+				break;
+			final HEffect heffect = attrs.getEffect(tek);
+			if (heffect == null)
+				continue;
+
+			switch (tek.getCategory()) {
+			case CONTEXTUAL: {
+				final boolean done = putPlayerEffect(batch, tek, x, y, 1f, 1f, width);
+				if (done) {
+					y -= cellHeight;
+					column.add(player);
+					put++;
+				}
+				continue;
 			}
+			case TEMPORARY:
+				if (!(heffect instanceof Effect)) {
+					Utils.logUnexpectedType(Tags.STATUS, heffect, Effect.class);
+					continue;
+				}
+				final Effect effect = (Effect) heffect;
+				for (Pair<Integer, Integer> pair : effect.getInProgress()) {
+					final boolean done = putPlayerEffect(batch, tek, x, y, pair.fst, pair.snd, width);
+					if (done) {
+						y -= cellHeight;
+						column.add(player);
+						put++;
+						if (cellsHeight <= put + 1 || y < 0) // Checked above too
+							break outer;
+					}
+				}
+				continue;
+			case LASTING:
+				/* Not shown in this manner */
+				continue;
+			}
+			throw Exceptions.newUnmatchedISE(tek.getCategory());
 		}
 	}
 
@@ -473,19 +509,20 @@ public class StatusPanel extends Actor implements IStatusPanel {
 	 * @param y
 	 *            In pixels
 	 */
-	private boolean putPlayerEffect(Batch batch, Attributes.TemporaryEffect effect, float x, float y, float width) {
-		if (!shouldShowEffect(effect.tek, true))
+	private boolean putPlayerEffect(Batch batch, EffectKind tek, float x, float y, float remaining, float duration,
+			float width) {
+		if (!shouldShowEffect(tek, true))
 			return false;
-		final IColor light = ImmutableIColor.setAlpha(effect.tek.toColor(1), 255);
+		final IColor light = ImmutableIColor.setAlpha(tek.toColor(1), 255);
 		final IColor heavy = ImmutableIColor.blackify(light, 50);
 		final HColorCenter<Color> hcc = game.getColorCenter();
 		final Color fg = hcc.get(light);
 		final Color bg = hcc.get(heavy);
 		toDisplay.clear();
-		final IColor textColor = getPlayerEffectTextColor(effect.tek);
-		toDisplay.append(game.getMessages().presentEffectKind(effect.tek, false),
+		final IColor textColor = getPlayerEffectTextColor(tek);
+		toDisplay.append(game.getMessages().presentEffectKind(tek, false),
 				textColor == null ? null : hcc.get(textColor));
-		putBar(batch, x, y, fg, bg, effect.remaining, effect.duration, toDisplay, width);
+		putBar(batch, x, y, fg, bg, remaining, duration, toDisplay, width);
 		return true;
 	}
 
@@ -1083,7 +1120,7 @@ public class StatusPanel extends Actor implements IStatusPanel {
 		case TOTEM_FURY:
 		case TOTEM_REGENERATION:
 		case TOTEM_SLOWNESS:
-		case TOTEM_SPEED:
+		case TOTEM_HASTE:
 		case TOTEM_TOUGHNESS:
 			return com.hgames.lib.color.Colors.WHITE;
 		}
@@ -1123,7 +1160,7 @@ public class StatusPanel extends Actor implements IStatusPanel {
 		case TOTEM_FURY:
 		case TOTEM_REGENERATION:
 		case TOTEM_SLOWNESS:
-		case TOTEM_SPEED:
+		case TOTEM_HASTE:
 		case TOTEM_TOUGHNESS:
 			return true;
 		}

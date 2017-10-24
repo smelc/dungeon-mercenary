@@ -718,7 +718,7 @@ public enum MKind {
 		case TOTEM_SLOWNESS:
 			return TotemKind.SLOWNESS;
 		case TOTEM_SPEED:
-			return TotemKind.SPEED;
+			return TotemKind.HASTE;
 		case TOTEM_TOUGHNESS:
 			return TotemKind.TOUGHNESS;
 		case BLACK_DRAGON:

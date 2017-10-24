@@ -1,13 +1,11 @@
 package com.hgames.core.effect;
 
-import com.hgames.rhogue.effect.IEffect;
-
 /**
  * The superclass of {@link EffectCategory#CONTEXTUAL} effects.
  * 
  * @author smelC
  */
-public abstract class ContextualEffect implements IEffect {
+public abstract class ContextualEffect implements HEffect {
 
 	protected final EffectKind kind;
 
@@ -20,7 +18,8 @@ public abstract class ContextualEffect implements IEffect {
 	/**
 	 * @return The kind of this effect.
 	 */
-	public EffectKind getKind() {
+	@Override
+	public EffectKind getEffectKind() {
 		return kind;
 	}
 }

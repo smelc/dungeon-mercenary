@@ -3537,7 +3537,7 @@ public class EnglishMessages extends MessagesSkeleton {
 			return "regenerates";
 		case TOTEM_SLOWNESS:
 			return "slowed down";
-		case TOTEM_SPEED:
+		case TOTEM_HASTE:
 			return "hasted";
 		case TOTEM_TOUGHNESS:
 			return "tough";

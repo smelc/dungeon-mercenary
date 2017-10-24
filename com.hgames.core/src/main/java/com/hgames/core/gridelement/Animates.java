@@ -105,7 +105,7 @@ public class Animates {
 		final Attributes attrs = ae.getAttributes();
 		if (attrs == null)
 			return false;
-		return attrs.hasEffect(EffectKind.TOTEM_SPEED);
+		return attrs.hasEffect(EffectKind.TOTEM_HASTE);
 	}
 
 	public static boolean isHidden(IAnimate ae) {

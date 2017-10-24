@@ -28,6 +28,7 @@ import com.hgames.core.lighting.HLightSource;
 import com.hgames.core.messages.IMessages;
 import com.hgames.core.monster.AI;
 import com.hgames.core.monster.MKind;
+import com.hgames.core.monster.TotemKind;
 import com.hgames.core.scheduling.RaiseEngravedMonsterEvent;
 import com.hgames.core.team.Team;
 import com.hgames.lib.Exceptions;
@@ -461,9 +462,6 @@ public final class StepEffect implements Serializable, IEventHandler {
 		switch (hsource.getLightSourceKind()) {
 		case ANIMATE:
 			final IAnimate source = (IAnimate) hsource;
-			if (!source.getTeam().allies(walker.getTeam(), true))
-				/* To be affected by a totem, you need to be in its team */
-				return;
 			final MKind smk = source.getMonsterKind();
 			switch (smk) {
 			case TOTEM_FURY:
@@ -471,6 +469,14 @@ public final class StepEffect implements Serializable, IEventHandler {
 			case TOTEM_SLOWNESS:
 			case TOTEM_SPEED:
 			case TOTEM_TOUGHNESS:
+				final TotemKind tk = smk.toTotemKind();
+				final boolean positive = tk.isPositive();
+				if (positive && source.getTeam().adversaries(walker.getTeam()))
+					/* To be affected by a positive totem, you need to be in its team */
+					return;
+				if (!positive && source.getTeam().allies(walker.getTeam(), true))
+					/* To be affected by a negative totem, you need to be its enemy */
+					return;
 				if (walker.getMonsterKind().toTotemKind() == smk.toTotemKind())
 					/* A totem is unaffected by its own effect */
 					return;
@@ -484,8 +490,8 @@ public final class StepEffect implements Serializable, IEventHandler {
 				case SLOWNESS:
 					walker.getAttributes().addContextualEffect(Effects.TOTEM_SLOWNESS_EFFECT);
 					return;
-				case SPEED:
-					walker.getAttributes().addContextualEffect(Effects.TOTEM_SPEED_EFFECT);
+				case HASTE:
+					walker.getAttributes().addContextualEffect(Effects.TOTEM_HASTE_EFFECT);
 					return;
 				case TOUGHNESS:
 					walker.getAttributes().addContextualEffect(Effects.TOTEM_TOUGHNESS_EFFECT);

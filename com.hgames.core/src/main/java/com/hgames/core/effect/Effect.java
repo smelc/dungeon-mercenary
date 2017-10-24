@@ -8,7 +8,6 @@ import java.util.ListIterator;
 import com.hgames.core.Global;
 import com.hgames.lib.collection.pair.Pair;
 import com.hgames.rhogue.Tags;
-import com.hgames.rhogue.effect.IEffect;
 
 import squidpony.squidmath.RNG;
 
@@ -18,7 +17,7 @@ import squidpony.squidmath.RNG;
  * 
  * @author smelC
  */
-public class Effect implements IEffect, Serializable {
+public class Effect implements HEffect, Serializable {
 
 	/* Do not expose me, clients shouldn't need me */
 	private final EffectKind kind;
@@ -27,8 +26,7 @@ public class Effect implements IEffect, Serializable {
 	 * First int is the remaining turns, second int is the initial duration
 	 * 
 	 * <p>
-	 * Only effects that {@link EffectKind#stacks()} can have a list of size >
-	 * 1.
+	 * Only effects that {@link EffectKind#stacks()} can have a list of size > 1.
 	 * </p>
 	 */
 	protected final List<Pair<Integer, Integer>> inProgress;
@@ -71,6 +69,11 @@ public class Effect implements IEffect, Serializable {
 		return change;
 	}
 
+	@Override
+	public EffectKind getEffectKind() {
+		return kind;
+	}
+
 	/**
 	 * @param duration
 	 *            The duration to use, or something negative if
@@ -87,8 +90,8 @@ public class Effect implements IEffect, Serializable {
 			} else {
 				final Pair<Integer, Integer> pair = inProgress.get(0);
 				if (1 < sz) {
-					Global.errLog(Tags.GAME, "Effect " + kind + " stacked " + sz
-							+ " times, whereas it isn't supposed to stack");
+					Global.errLog(Tags.GAME,
+							"Effect " + kind + " stacked " + sz + " times, whereas it isn't supposed to stack");
 				}
 				inProgress.clear();
 				final int oldDuration = pair.snd;

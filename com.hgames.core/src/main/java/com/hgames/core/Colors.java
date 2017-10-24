@@ -26,7 +26,7 @@ public class Colors {
 	public static final IColor NEGATION = new ImmutableIColor(25, 75, 215);
 	public static final IColor PROTECTION = new ImmutableIColor(255, 168, 0);
 	public static final IColor REGENERATION = LIFE;
-	public static final IColor SPEED = new ImmutableIColor(255, 34, 34);
+	public static final IColor HASTE = new ImmutableIColor(255, 34, 34);
 	public static final IColor STONE_HEART = new ImmutableIColor(137, 137, 137);
 	public static final IColor TOUGHNESS = new ImmutableIColor(255, 93, 0);
 	public static final IColor TOTEM_TOUGHNESS = TOUGHNESS;

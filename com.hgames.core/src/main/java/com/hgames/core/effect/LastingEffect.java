@@ -1,18 +1,21 @@
 package com.hgames.core.effect;
 
-import com.hgames.rhogue.effect.IEffect;
-
 import squidpony.squidmath.RNG;
 
 /**
  * @author smelC
  */
-public class LastingEffect implements IEffect {
+public class LastingEffect implements HEffect {
+
+	private final EffectKind kind;
 
 	private static final long serialVersionUID = -5160379748542995365L;
 
-	public LastingEffect() {
-		/* Nothing to do */
+	/**
+	 * @param kind
+	 */
+	public LastingEffect(EffectKind kind) {
+		this.kind = kind;
 	}
 
 	@Override
@@ -26,4 +29,8 @@ public class LastingEffect implements IEffect {
 		return false;
 	}
 
+	@Override
+	public EffectKind getEffectKind() {
+		return kind;
+	}
 }
