@@ -433,6 +433,10 @@ public class PotionSolver<U> extends ThrowableItemSolver<U, Potion> {
 		case PERMANENTLY_TELEPATHIC:
 		case TELEPATHY:
 		case TOTEM_FURY:
+		case TOTEM_REGENERATION:
+		case TOTEM_SLOWNESS:
+		case TOTEM_SPEED:
+		case TOTEM_TOUGHNESS:
 			/* Nothing extra to do */
 			return;
 		case MONOCHROMATISM:

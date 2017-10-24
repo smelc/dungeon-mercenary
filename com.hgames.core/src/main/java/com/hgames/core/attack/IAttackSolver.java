@@ -596,13 +596,17 @@ public interface IAttackSolver {
 			final Inventory inventory = wounded.getInventory();
 			if (inventory == null)
 				return damage;
-			int reduction = inventory.getToughness() * RingKind.TOUGHNESS_MULTIPLIER;
+			final int inventoryLevel = inventory.getToughness();
+			final int totemLevel = wounded.getAttributes().hasEffect(EffectKind.TOTEM_TOUGHNESS) ? 3 : 0;
+			int reduction = (inventoryLevel + totemLevel) * RingKind.TOUGHNESS_MULTIPLIER;
 			if (damage <= reduction)
 				/* One HP always goes through */
 				reduction = damage - 1;
 			if (0 < reduction) {
 				final int howMany = inventory.countWorn(RingKind.TOUGHNESS);
-				game.getMessageService().write(game.getMessages().yourRingOfToughnessProtectsYou(reduction, howMany));
+				if (wounded.isPlayer())
+					game.getMessageService()
+							.write(game.getMessages().toughnessProtectsYou(reduction, howMany, 0 < totemLevel));
 				final int result = damage - reduction;
 				assert 1 <= result;
 				return result;

@@ -15,13 +15,13 @@ import com.hgames.core.gridelement.wall.Altar;
 import com.hgames.core.gridelement.wall.Forge;
 import com.hgames.core.gridelement.wall.ForgeKind;
 import com.hgames.core.item.IRunic;
-import com.hgames.core.item.Item;
-import com.hgames.core.item.ItemWithRunics;
-import com.hgames.core.item.ThrowableOrSpellItem;
 import com.hgames.core.item.IRunic.RunicActionKind;
 import com.hgames.core.item.IRunic.RunicKind;
+import com.hgames.core.item.Item;
 import com.hgames.core.item.Item.WeaponOrShieldActionKind;
+import com.hgames.core.item.ItemWithRunics;
 import com.hgames.core.item.ItemWithRunics.ItemWithRunicKind;
+import com.hgames.core.item.ThrowableOrSpellItem;
 import com.hgames.core.item.armor.Armor;
 import com.hgames.core.item.armor.Armor.ArmorActionKind;
 import com.hgames.core.item.bomb.Bomb.BombActionKind;
@@ -39,9 +39,9 @@ import com.hgames.core.item.spell.Spell.SpellKind;
 import com.hgames.core.item.weapon.Weapon;
 import com.hgames.core.item.weapon.Weapon.WeaponKind;
 import com.hgames.core.level.BarrelKind;
-import com.hgames.core.level.Movable;
 import com.hgames.core.level.ILevelBuildingInstructions.LevelKind;
 import com.hgames.core.level.Level.DestroyKind;
+import com.hgames.core.level.Movable;
 import com.hgames.core.messages.english.EnglishMessages;
 import com.hgames.core.monster.DragonColor;
 import com.hgames.core.monster.MKind;
@@ -141,8 +141,8 @@ public interface IMessages extends com.hgames.rhogue.messages.IMessages {
 
 	public String getMenuName(ToggableMenu tm, boolean firstWord);
 
-	public IColoredString<IColor> toSaveKeyStrokesYouMayUse(IColor shortcutColor,
-			ShortcutSuggestionKind action, String[] shortcuts);
+	public IColoredString<IColor> toSaveKeyStrokesYouMayUse(IColor shortcutColor, ShortcutSuggestionKind action,
+			String[] shortcuts);
 
 	public String melt();
 
@@ -190,8 +190,8 @@ public interface IMessages extends com.hgames.rhogue.messages.IMessages {
 	public String defense();
 
 	/**
-	 * @return The string put on the right of an item (a weapon or shield) when
-	 *         it is held by a hand.
+	 * @return The string put on the right of an item (a weapon or shield) when it
+	 *         is held by a hand.
 	 */
 	public String hand(boolean rightOrLeft);
 
@@ -201,8 +201,7 @@ public interface IMessages extends com.hgames.rhogue.messages.IMessages {
 	public String worn();
 
 	/**
-	 * @return The string put on the right of a worn item when it is being
-	 *         cursed.
+	 * @return The string put on the right of a worn item when it is being cursed.
 	 */
 	public String cursed();
 
@@ -218,8 +217,8 @@ public interface IMessages extends com.hgames.rhogue.messages.IMessages {
 
 	/**
 	 * @param howItWent
-	 *            {@code -1} if the player did not get far, {@code 0} if he went
-	 *            to the middle depths, {@code 1} if he went really far.
+	 *            {@code -1} if the player did not get far, {@code 0} if he went to
+	 *            the middle depths, {@code 1} if he went really far.
 	 * @param score
 	 * @return The text displayed before the kill list after loosing.
 	 */
@@ -359,8 +358,8 @@ public interface IMessages extends com.hgames.rhogue.messages.IMessages {
 	/**
 	 * @param ak
 	 * @return The message explaining that {@code ak} cannot be activated, not
-	 *         because it is inative, but because the player's inventory or
-	 *         status doesn't allow it.
+	 *         because it is inative, but because the player's inventory or status
+	 *         doesn't allow it.
 	 */
 	public String cannotActivateAltar(Altar.AltarKind ak);
 
@@ -373,12 +372,12 @@ public interface IMessages extends com.hgames.rhogue.messages.IMessages {
 	 *            Whether to say {@code You pick up blah...} or
 	 *            {@code name pick up blah..}.
 	 * @param name
-	 *            The name of the player picking up. To use only if {@code you}
-	 *            is {@code false}.
+	 *            The name of the player picking up. To use only if {@code you} is
+	 *            {@code false}.
 	 * @param item
 	 * @param rackOrBookshelf
-	 * @return The message telling that {@code you/name} picks up {@code item}
-	 *         on a rack/bookshelf.
+	 * @return The message telling that {@code you/name} picks up {@code item} on a
+	 *         rack/bookshelf.
 	 */
 	public String pickUpOnRackOrBookshelf(boolean you, String name, Item item, boolean rackOrBookshelf);
 
@@ -442,7 +441,7 @@ public interface IMessages extends com.hgames.rhogue.messages.IMessages {
 
 	public String yourItemRusts(Item item);
 
-	public String yourRingOfToughnessProtectsYou(int reduction, int howManyRings);
+	public String toughnessProtectsYou(int reduction, int howManyRings, boolean totem);
 
 	public IColoredString<IColor> yourSpellIsReady(SpellKind sk);
 
@@ -457,8 +456,7 @@ public interface IMessages extends com.hgames.rhogue.messages.IMessages {
 	 * @param dies
 	 *            Whether {@code hit} dies in the process.
 	 */
-	public String theFooSkinBurnsAsHesHitByFireboltOrSlayingProjectile(IAnimate hit, Boolean firebolt,
-			boolean dies);
+	public String theFooSkinBurnsAsHesHitByFireboltOrSlayingProjectile(IAnimate hit, Boolean firebolt, boolean dies);
 
 	public String theFooIsAffectedOrNotByTheBeamFiredBy(IAnimate hit, BeamSpellKind bsk, IAnimate caster,
 			boolean affected);
@@ -531,11 +529,10 @@ public interface IMessages extends com.hgames.rhogue.messages.IMessages {
 	 * @param w
 	 * @param attacked
 	 * @param kill
-	 * @return A message of the form {@code attacker slices/cuts/hits attacked}
-	 *         and optionally {@code and kills him}.
+	 * @return A message of the form {@code attacker slices/cuts/hits attacked} and
+	 *         optionally {@code and kills him}.
 	 */
-	public String dealtDamageWithTo(IAnimate attacker, /* @Nullable */Weapon w, IAnimate attacked,
-			boolean kill);
+	public String dealtDamageWithTo(IAnimate attacker, /* @Nullable */Weapon w, IAnimate attacked, boolean kill);
 
 	public String disappearsIntoTheVoid(IAnimate ae);
 
@@ -543,8 +540,7 @@ public interface IMessages extends com.hgames.rhogue.messages.IMessages {
 	 * @param hit
 	 *            The element dealing the blow.
 	 * @param armorOrShield
-	 *            Whether {@code hit} is hitting {@code dealer}'s armor or
-	 *            shield.
+	 *            Whether {@code hit} is hitting {@code dealer}'s armor or shield.
 	 * @param dealer
 	 *            The defender with an armor or shield of quietus.
 	 */
@@ -585,11 +581,10 @@ public interface IMessages extends com.hgames.rhogue.messages.IMessages {
 	 * @param attacker
 	 * @param attacked
 	 * @return The message displayed when {@code attacker} (that has a runic
-	 *         weakness) hits {@code attacked}'s shield/armor, that is equipped
-	 *         with this runic.
+	 *         weakness) hits {@code attacked}'s shield/armor, that is equipped with
+	 *         this runic.
 	 */
-	public String theFooGrimacesAsHeHitsTheDefenseOfBlah(IAnimate attacker, boolean shieldOrArmor,
-			IAnimate attacked);
+	public String theFooGrimacesAsHeHitsTheDefenseOfBlah(IAnimate attacker, boolean shieldOrArmor, IAnimate attacked);
 
 	public String thePotionSpillsOnTheFoo(IAnimate animate, Potion pk);
 
@@ -604,32 +599,29 @@ public interface IMessages extends com.hgames.rhogue.messages.IMessages {
 	/**
 	 * @param ae
 	 * @param defender
-	 * @return The string telling that {@code ae} gets paralyzed because he
-	 *         lands a blow on {@code defender}'s shield, that has a runic of
-	 *         paralysis.
+	 * @return The string telling that {@code ae} gets paralyzed because he lands a
+	 *         blow on {@code defender}'s shield, that has a runic of paralysis.
 	 */
-	public String theFooHitsTheAmorPieceOfAndGetsParalysed(IAnimate ae, IAnimate defender,
-			boolean armorOrShield);
+	public String theFooHitsTheAmorPieceOfAndGetsParalysed(IAnimate ae, IAnimate defender, boolean armorOrShield);
 
 	/**
 	 * @param disappearance
-	 *            Whether this is the message for {@code animate} disappearing
-	 *            from its teleportation source, or for {@code animate}
-	 *            appearing at its teleporation destination.
+	 *            Whether this is the message for {@code animate} disappearing from
+	 *            its teleportation source, or for {@code animate} appearing at its
+	 *            teleporation destination.
 	 * @param disappearanceWasVisible
-	 *            Makes only sense if {@code disappearance} is false. It
-	 *            indicates if the disappearance was visible.
+	 *            Makes only sense if {@code disappearance} is false. It indicates
+	 *            if the disappearance was visible.
 	 */
-	public String theFooTeleportsInABlueHaze(IAnimate animate, boolean disappearance,
-			boolean disappearanceWasVisible);
+	public String theFooTeleportsInABlueHaze(IAnimate animate, boolean disappearance, boolean disappearanceWasVisible);
 
 	/**
 	 * Method called when an item or a barrel is teleported away by the player.
 	 * 
 	 * @param disappearance
-	 *            Whether this is the message for {@code item/bk} disappearing
-	 *            from its teleportation source, or for {@code item/bk}
-	 *            appearing at its teleporation destination.
+	 *            Whether this is the message for {@code item/bk} disappearing from
+	 *            its teleportation source, or for {@code item/bk} appearing at its
+	 *            teleporation destination.
 	 * @param movable
 	 *            A <b>non-animate</b> instance of {@link Movable}.
 	 */
@@ -641,8 +633,8 @@ public interface IMessages extends com.hgames.rhogue.messages.IMessages {
 	 * Method called when a wall is teleported away by the player.
 	 * 
 	 * @param disappearance
-	 *            Whether this is the message for {@code k} disappearing from
-	 *            its teleportation source, or for {@code k} appearing at its
+	 *            Whether this is the message for {@code k} disappearing from its
+	 *            teleportation source, or for {@code k} appearing at its
 	 *            teleporation destination.
 	 */
 	public String theWallTeleportsInABlueHaze(boolean disappearance, WallKind k);
@@ -697,14 +689,14 @@ public interface IMessages extends com.hgames.rhogue.messages.IMessages {
 	 * @param dies
 	 *            Whether {@code blownAway} dies.
 	 * @param trigger
-	 *            The item causing {@code blownAway} to be pushed back. If it's
-	 *            a weapon, {@code blownAway} is receiving a blow; if it's an
-	 *            armor or shield, {@code blownAway} just dealt a blow on such
-	 *            an item equipped with force, or {@code blownAway} got hit by a
-	 *            force spell.
+	 *            The item causing {@code blownAway} to be pushed back. If it's a
+	 *            weapon, {@code blownAway} is receiving a blow; if it's an armor or
+	 *            shield, {@code blownAway} just dealt a blow on such an item
+	 *            equipped with force, or {@code blownAway} got hit by a force
+	 *            spell.
 	 */
-	public String crashesAgainstTheWhat(IAnimate dealer, IAnimate blownAway, ForceBlocker blocker,
-			boolean dies, ItemWithRunics trigger);
+	public String crashesAgainstTheWhat(IAnimate dealer, IAnimate blownAway, ForceBlocker blocker, boolean dies,
+			ItemWithRunics trigger);
 
 	/**
 	 * @param dealer
@@ -716,11 +708,11 @@ public interface IMessages extends com.hgames.rhogue.messages.IMessages {
 	 * @param crashedIntoDies
 	 *            Whether {@code crashedInto} dies.
 	 * @param trigger
-	 *            The item causing {@code blownAway} to be pushed back. If it's
-	 *            a weapon, {@code blownAway} is receiving a blow; if it's an
-	 *            armor or shield, {@code blownAway} just dealt a blow on such
-	 *            an item equipped with force, or {@code blownAway} got hit by a
-	 *            force spell.
+	 *            The item causing {@code blownAway} to be pushed back. If it's a
+	 *            weapon, {@code blownAway} is receiving a blow; if it's an armor or
+	 *            shield, {@code blownAway} just dealt a blow on such an item
+	 *            equipped with force, or {@code blownAway} got hit by a force
+	 *            spell.
 	 */
 	public String crashesAgainstThe(IAnimate dealer, IAnimate blownAway, IAnimate crashedInto, boolean dies,
 			boolean crashedIntoDies, ItemWithRunics trigger);
@@ -729,8 +721,8 @@ public interface IMessages extends com.hgames.rhogue.messages.IMessages {
 	 * @param parrier
 	 * @param attacker
 	 * @param w
-	 * @return The message telling that {@code parrier} parried {@code attacker}
-	 *         's blow using its weapon {@code w}.
+	 * @return The message telling that {@code parrier} parried {@code attacker} 's
+	 *         blow using its weapon {@code w}.
 	 */
 	public String parry(IAnimate parrier, IAnimate attacker, /* @Nullable */Weapon w);
 
@@ -760,8 +752,8 @@ public interface IMessages extends com.hgames.rhogue.messages.IMessages {
 	/**
 	 * @param caster
 	 * @param target
-	 * @return A message telling "the {@code caster} waves his hands and a
-	 *         shield coalesces around {@code target}".
+	 * @return A message telling "the {@code caster} waves his hands and a shield
+	 *         coalesces around {@code target}".
 	 */
 	public String wavesHisHandAndAProtectiveHazeCoalesesAround(/* @Nullable */ IAnimate caster,
 			/* @Nullable */ IAnimate target);
@@ -772,8 +764,7 @@ public interface IMessages extends com.hgames.rhogue.messages.IMessages {
 	 * @param target
 	 *            Visible if non null.
 	 */
-	public String wavesHisHandButProtectionFails(/* @Nullable */ IAnimate caster,
-			/* @Nullable */ IAnimate target);
+	public String wavesHisHandButProtectionFails(/* @Nullable */ IAnimate caster, /* @Nullable */ IAnimate target);
 
 	/**
 	 * @param wounded
@@ -790,17 +781,17 @@ public interface IMessages extends com.hgames.rhogue.messages.IMessages {
 	public String inventoryIsFull();
 
 	/**
-	 * @return If {@code q} is -1: "You cannot pickup blah". If {@code q} is 0
-	 *         or 1: "You cannot pickup any blah". If {@code q} is 2 or more:
-	 *         "You cannot pickup an additional blah".
+	 * @return If {@code q} is -1: "You cannot pickup blah". If {@code q} is 0 or 1:
+	 *         "You cannot pickup any blah". If {@code q} is 2 or more: "You cannot
+	 *         pickup an additional blah".
 	 */
 	public String cannotPickup(Item.ItemKind ik, int q);
 
 	/**
 	 * @param ik
 	 * @param rightHere
-	 * @return A message of the form "You cannot drop {@code ik}", plus
-	 *         "right here" if {@code right here} is {@code true}.
+	 * @return A message of the form "You cannot drop {@code ik}", plus "right here"
+	 *         if {@code right here} is {@code true}.
 	 */
 	public String cannotDrop(Item.ItemKind ik, boolean rightHere);
 
@@ -872,8 +863,8 @@ public interface IMessages extends com.hgames.rhogue.messages.IMessages {
 	 * @param level
 	 *            A boost level (can be 0).
 	 * @param sKind
-	 * @return A string of the form "A +x buckler" or "A buckler" if
-	 *         {@code level} is {@code 0}.
+	 * @return A string of the form "A +x buckler" or "A buckler" if {@code level}
+	 *         is {@code 0}.
 	 */
 	public String someShieldKind(int level, ShieldKind sKind);
 
@@ -892,15 +883,15 @@ public interface IMessages extends com.hgames.rhogue.messages.IMessages {
 	 * @param level
 	 *            The spell's level
 	 * @param colorSpell
-	 * @return A string of the form "A +x protection spell" or
-	 *         "A protection spell" if {@code level} is {@code 0}.
+	 * @return A string of the form "A +x protection spell" or "A protection spell"
+	 *         if {@code level} is {@code 0}.
 	 */
 	public IColoredString<IColor> someSpellKind(/* @Nullabl */ SpellKind sk, int level, boolean colorSpell);
 
 	/**
 	 * @param kind
-	 * @return A string of the form "howMany foo runic(s)" where "foo"
-	 *         corresponds to {@code kind}.
+	 * @return A string of the form "howMany foo runic(s)" where "foo" corresponds
+	 *         to {@code kind}.
 	 */
 	public String someRunic(int howMany, IRunic.RunicKind kind);
 
@@ -923,8 +914,8 @@ public interface IMessages extends com.hgames.rhogue.messages.IMessages {
 
 	/**
 	 * @param mkind
-	 * @return The name of a monster, as a noun phrase. Examples include:
-	 *         "goblin", "kobold", and "goblin necromancer".
+	 * @return The name of a monster, as a noun phrase. Examples include: "goblin",
+	 *         "kobold", and "goblin necromancer".
 	 */
 	public String presentMonsterKind(MKind mkind);
 

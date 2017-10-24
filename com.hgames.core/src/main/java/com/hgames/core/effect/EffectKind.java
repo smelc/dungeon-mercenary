@@ -40,6 +40,14 @@ public enum EffectKind {
 	POISON,
 	/** Fury effect from a totem (doesn't stack) */
 	TOTEM_FURY,
+	/** Regeneration effect from a totem */
+	TOTEM_REGENERATION,
+	/** Slowness effect from a totem */
+	TOTEM_SLOWNESS,
+	/** Speed effect from a totem */
+	TOTEM_SPEED,
+	/** Toughness effect from a totem */
+	TOTEM_TOUGHNESS,
 	/** Special attack cooldown */
 	SPECIAL_ATTACK_COOLDOWN,
 	/** Drank stone heart pot */
@@ -52,13 +60,21 @@ public enum EffectKind {
 	public static final EffectKind[] TOTEM_EFFECTS;
 
 	static {
-		TOTEM_EFFECTS = new EffectKind[1];
+		TOTEM_EFFECTS = new EffectKind[5];
 		TOTEM_EFFECTS[0] = EffectKind.TOTEM_FURY;
+		TOTEM_EFFECTS[1] = EffectKind.TOTEM_REGENERATION;
+		TOTEM_EFFECTS[2] = EffectKind.TOTEM_SLOWNESS;
+		TOTEM_EFFECTS[3] = EffectKind.TOTEM_SPEED;
+		TOTEM_EFFECTS[4] = EffectKind.TOTEM_TOUGHNESS;
 	}
 
 	public EffectCategory getCategory() {
 		switch (this) {
 		case TOTEM_FURY:
+		case TOTEM_REGENERATION:
+		case TOTEM_SPEED:
+		case TOTEM_SLOWNESS:
+		case TOTEM_TOUGHNESS:
 			return EffectCategory.CONTEXTUAL;
 		case STONE_HEART:
 		case PERMANENTLY_TELEPATHIC:
@@ -98,6 +114,10 @@ public enum EffectKind {
 		case PARALYSIS:
 		case PERMANENTLY_TELEPATHIC:
 		case TOTEM_FURY:
+		case TOTEM_REGENERATION:
+		case TOTEM_SPEED:
+		case TOTEM_SLOWNESS:
+		case TOTEM_TOUGHNESS:
 		case POISON:
 		case SLOWNESS:
 		case STONE_HEART:
@@ -125,6 +145,10 @@ public enum EffectKind {
 		case STONE_HEART:
 		case TELEPATHY:
 		case TOTEM_FURY:
+		case TOTEM_REGENERATION:
+		case TOTEM_SPEED:
+		case TOTEM_SLOWNESS:
+		case TOTEM_TOUGHNESS:
 			return false;
 		}
 		throw Utils.newUnmatchedISE(this);
@@ -136,6 +160,10 @@ public enum EffectKind {
 		case PERMANENTLY_TELEPATHIC:
 		case STONE_HEART:
 		case TOTEM_FURY:
+		case TOTEM_REGENERATION:
+		case TOTEM_SPEED:
+		case TOTEM_SLOWNESS:
+		case TOTEM_TOUGHNESS:
 			return false;
 		case BLOOD_LUST:
 		case FURY:
@@ -174,6 +202,10 @@ public enum EffectKind {
 		case TELEPATHY:
 			return false;
 		case TOTEM_FURY:
+		case TOTEM_REGENERATION:
+		case TOTEM_SPEED:
+		case TOTEM_SLOWNESS:
+		case TOTEM_TOUGHNESS:
 			return true;
 		}
 		throw Exceptions.newUnmatchedISE(this);
@@ -196,11 +228,15 @@ public enum EffectKind {
 		case SLOWNESS:
 		case SPECIAL_ATTACK_COOLDOWN:
 		case STONE_HEART:
+		case TOTEM_FURY:
+		case TOTEM_REGENERATION:
+		case TOTEM_SPEED:
+		case TOTEM_SLOWNESS:
+		case TOTEM_TOUGHNESS:
 			return false;
 		case FURY:
 		case MANY_COLORS:
 		case TELEPATHY:
-		case TOTEM_FURY:
 			return true;
 		}
 		throw Utils.newUnmatchedISE(this);
@@ -225,6 +261,10 @@ public enum EffectKind {
 		case STONE_HEART:
 		case TELEPATHY:
 		case TOTEM_FURY:
+		case TOTEM_REGENERATION:
+		case TOTEM_SPEED:
+		case TOTEM_SLOWNESS:
+		case TOTEM_TOUGHNESS:
 			return null;
 		}
 		throw Utils.newUnmatchedISE(this);
@@ -246,7 +286,7 @@ public enum EffectKind {
 			base = RunicKind.FORCE.getColor();
 			break;
 		case PROTECTION:
-			return PROTECTION_COLOR;
+			return Colors.PROTECTION;
 		case FURY:
 		case TOTEM_FURY:
 			base = Potion.FURY.getIColor();
@@ -269,6 +309,7 @@ public enum EffectKind {
 			base = Potion.TELEPATHY.getIColor();
 			break;
 		case SLOWNESS:
+		case TOTEM_SLOWNESS:
 			base = SLOWNESS_COLOR;
 			break;
 		case SPECIAL_ATTACK_COOLDOWN:
@@ -276,6 +317,15 @@ public enum EffectKind {
 			break;
 		case STONE_HEART:
 			base = Colors.STONE_HEART;
+			break;
+		case TOTEM_REGENERATION:
+			base = Colors.REGENERATION;
+			break;
+		case TOTEM_SPEED:
+			base = Colors.SPEED;
+			break;
+		case TOTEM_TOUGHNESS:
+			base = Colors.TOTEM_TOUGHNESS;
 			break;
 		}
 
@@ -300,7 +350,6 @@ public enum EffectKind {
 
 	public static final IColor FIRE_COLOR = new ImmutableIColor(255, 63, 0, 125);
 
-	private static final IColor PROTECTION_COLOR = new ImmutableIColor(255, 168, 0);
 	private static final IColor MONOCHROMATISM_COLOR = new ImmutableIColor(43, 43, 43);
 	private static final IColor SLOWNESS_COLOR = new ImmutableIColor(255, 153, 200);
 

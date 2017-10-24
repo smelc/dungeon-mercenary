@@ -467,14 +467,31 @@ public final class StepEffect implements Serializable, IEventHandler {
 			final MKind smk = source.getMonsterKind();
 			switch (smk) {
 			case TOTEM_FURY:
-				if (walker.getMonsterKind().toTotemKind() != null)
-					/* Totems are unaffected by totems */
-					return;
-				walker.getAttributes().addContextualEffect(Effects.TOTEM_FURY_EFFECT);
-				return;
+			case TOTEM_REGENERATION:
+			case TOTEM_SLOWNESS:
 			case TOTEM_SPEED:
 			case TOTEM_TOUGHNESS:
-				return;
+				if (walker.getMonsterKind().toTotemKind() == smk.toTotemKind())
+					/* A totem is unaffected by its own effect */
+					return;
+				switch (smk.toTotemKind()) {
+				case FURY:
+					walker.getAttributes().addContextualEffect(Effects.TOTEM_FURY_EFFECT);
+					return;
+				case REGENERATION:
+					walker.getAttributes().addContextualEffect(Effects.TOTEM_REGENERATION_EFFECT);
+					return;
+				case SLOWNESS:
+					walker.getAttributes().addContextualEffect(Effects.TOTEM_SLOWNESS_EFFECT);
+					return;
+				case SPEED:
+					walker.getAttributes().addContextualEffect(Effects.TOTEM_SPEED_EFFECT);
+					return;
+				case TOUGHNESS:
+					walker.getAttributes().addContextualEffect(Effects.TOTEM_TOUGHNESS_EFFECT);
+					return;
+				}
+				throw Exceptions.newUnmatchedISE(smk.toTotemKind());
 			case BLACK_DRAGON:
 			case BLACK_SPIDER:
 			case BLUE_BABY_DRAGON:

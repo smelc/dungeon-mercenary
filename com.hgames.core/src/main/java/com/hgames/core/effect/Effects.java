@@ -11,4 +11,10 @@ public class Effects {
 	 */
 	public static final ContextualEffect TOTEM_FURY_EFFECT = new NOPContextualEffect(EffectKind.TOTEM_FURY);
 
+	public static final ContextualEffect TOTEM_REGENERATION_EFFECT = new NOPContextualEffect(
+			EffectKind.TOTEM_REGENERATION);
+	public static final ContextualEffect TOTEM_SLOWNESS_EFFECT = new NOPContextualEffect(EffectKind.TOTEM_SLOWNESS);
+	public static final ContextualEffect TOTEM_SPEED_EFFECT = new NOPContextualEffect(EffectKind.TOTEM_SPEED);
+	public static final ContextualEffect TOTEM_TOUGHNESS_EFFECT = new NOPContextualEffect(EffectKind.TOTEM_TOUGHNESS);
+
 }

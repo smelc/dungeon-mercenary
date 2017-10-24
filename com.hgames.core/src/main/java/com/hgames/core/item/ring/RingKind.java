@@ -36,7 +36,7 @@ public enum RingKind {
 		case STRENGTH:
 			return Colors.MESSAGES_REDISH;
 		case TOUGHNESS:
-			return Colors.MUD_GOLEM;
+			return Colors.TOUGHNESS;
 		case SIGHT:
 			return Potion.TELEPATHY.getIColor();
 		// case WISDOM:

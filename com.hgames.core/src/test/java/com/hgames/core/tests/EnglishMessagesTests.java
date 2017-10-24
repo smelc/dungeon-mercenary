@@ -1,4 +1,4 @@
-package com.hgames.gdx.desktop.tests;
+package com.hgames.core.tests;
 
 import com.hgames.core.IRace;
 import com.hgames.core.gridelement.Animate;
@@ -6,8 +6,8 @@ import com.hgames.core.gridelement.IAnimate;
 import com.hgames.core.item.spell.Spell.BeamSpellKind;
 import com.hgames.core.messages.english.EnglishMessages;
 import com.hgames.core.monster.AI;
-import com.hgames.core.monster.MKind;
 import com.hgames.core.monster.AI.AIState;
+import com.hgames.core.monster.MKind;
 import com.hgames.core.monster.Monsters.MonstersFactory;
 import com.hgames.core.team.Team;
 
@@ -82,6 +82,15 @@ public class EnglishMessagesTests {
 		System.out.println(msgs.theFooUsesJump(p1, null));
 		System.out.println(msgs.theFooUsesJump(sk, p1));
 		System.out.println(msgs.theFooUsesJump(sk, null));
+		System.out.println("---");
+		System.out.println(msgs.toughnessProtectsYou(1, 1, false));
+		System.out.println(msgs.toughnessProtectsYou(2, 1, false));
+		System.out.println(msgs.toughnessProtectsYou(2, 2, false));
+		System.out.println(msgs.toughnessProtectsYou(1, 0, true));
+		System.out.println(msgs.toughnessProtectsYou(2, 0, true));
+		System.out.println(msgs.toughnessProtectsYou(1, 1, true));
+		System.out.println(msgs.toughnessProtectsYou(1, 2, true));
+		System.out.println(msgs.toughnessProtectsYou(2, 2, true));
 	}
 
 }

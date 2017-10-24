@@ -1,6 +1,12 @@
 #!/bin/bash
 
-VERSION=`grep VERSION ./com.hgames.core.dm/src/main/java/com/hgames/core/dm/Global.java | sed 's/.* = \"\(.*\)\";/\1/'`
+declare -r GLOBAL_SOURCE="com.hgames.core/src/main/java/com/hgames/core/Global.java"
+if [[ ! -e "$GLOBAL_SOURCE" ]]
+then
+        echo "$GLOBAL_SOURCE should exist. Exiting."
+        exit 1
+fi
+VERSION=`grep VERSION $GLOBAL_SOURCE | sed 's/.* = \"\(.*\)\";/\1/'`
 if [[ "$?" != "0" ]]
 then
 	echo "Could not find VERSION ($?). Exiting."
@@ -32,7 +38,7 @@ then
 fi
 
 function check_starting_depth() {
-	local -r LEVEL="com.hgames.core.dm/src/main/java/com/hgames/core/dm/level/Level.java"
+	local -r LEVEL="com.hgames.core/src/main/java/com/hgames/core/level/Level.java"
 	if [[ ! -e "$LEVEL" ]]; then echo "Expecting $LEVEL to exist. Exiting."; return 1; fi
 	local -r STARTING_DEPTH=`grep 'STARTING_DEPTH =' $LEVEL | sed 's/.*STARTING_DEPTH = //g' | tr -d ';'`
 	if [[ "$STARTING_DEPTH" != "1" ]]
@@ -43,7 +49,7 @@ function check_starting_depth() {
 }
 
 function check_gip() {
-	local -r GIP="com.hgames.gdx.dm/src/main/java/com/hgames/gdx/dm/input/GameInputProcessor.java"
+	local -r GIP="com.hgames.gdx.closed/src/main/java/com/hgames/gdx/closed/input/GameInputProcessor.java"
 	if [[ ! -e "$GIP" ]]; then echo "Expecting $GIP to exist. Exiting."; return 1; fi
 	local -r COMMAND_MODE=`grep ALLOW_COMMAND_MODE "$GIP" | grep = | sed 's/.*= Boolean.\(.*\);/\1/'`
 	if [[ "$COMMAND_MODE" != "FALSE" ]]

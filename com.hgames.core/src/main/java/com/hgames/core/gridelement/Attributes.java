@@ -396,6 +396,10 @@ public final class Attributes implements Serializable {
 			case PERMANENTLY_TELEPATHIC:
 			case PROTECTION: // <- Shows that it should be CONTEXTUAL effect */
 			case TOTEM_FURY:
+			case TOTEM_REGENERATION:
+			case TOTEM_SLOWNESS:
+			case TOTEM_SPEED:
+			case TOTEM_TOUGHNESS:
 				assert false;
 				return new Effect(k, 0);
 			/* Temporary effects */

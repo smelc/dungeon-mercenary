@@ -1572,14 +1572,29 @@ public class EnglishMessages extends MessagesSkeleton {
 	}
 
 	@Override
-	public String yourRingOfToughnessProtectsYou(int reduction, int howManyRings) {
-		assert 0 < reduction && 1 <= howManyRings;
+	public String toughnessProtectsYou(int reduction, int howManyRings, boolean totem) {
+		assert 0 < reduction && (1 <= howManyRings || totem);
 		final StringBuilder result = new StringBuilder();
-		result.append("Your ring");
-		if (reduction == 1 || howManyRings == 1) {
-			result.append(" of toughness absorbs");
+		if (1 <= howManyRings && totem) {
+			/* Both a ring and a totem protecting */
+			result.append("You feel that your ring");
+			if (1 < howManyRings)
+				result.append("s");
+			result.append(" of toughness and the nearby totem of toughness absorb");
 		} else {
-			result.append("s of toughness absorb");
+			if (1 <= howManyRings) {
+				/* Rings */
+				assert !totem;
+				result.append("Your ring");
+				if (reduction == 1 || howManyRings == 1) {
+					result.append(" of toughness absorbs");
+				} else {
+					result.append("s of toughness absorb");
+				}
+			} else {
+				assert totem;
+				result.append("You feel that the nearby totem of toughness absorbs");
+			}
 		}
 		result.append(" some of the damage.");
 		return result.toString();
@@ -3518,6 +3533,14 @@ public class EnglishMessages extends MessagesSkeleton {
 			return pastPerfect ? "permanently telepathic" : "permanent telepathy";
 		case TELEPATHY:
 			return pastPerfect ? "telepathic" : "telepathy";
+		case TOTEM_REGENERATION:
+			return "regenerates";
+		case TOTEM_SLOWNESS:
+			return "slowed down";
+		case TOTEM_SPEED:
+			return "hasted";
+		case TOTEM_TOUGHNESS:
+			return "tough";
 		}
 		throw Utils.newUnmatchedISE(k);
 	}

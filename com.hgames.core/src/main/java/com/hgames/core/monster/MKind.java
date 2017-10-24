@@ -30,7 +30,7 @@ public enum MKind {
 	/** Totem that makes you slower */
 	TOTEM_SLOWNESS,
 	/** Totem that makes nearby monster 100% faster */
-	TOTEM_SPEED,
+	TOTEM_SPEED, // FIXME CH Rename me to HASTE
 	/** Totem that makes nearby monster as if they had a +5 toughness ring */
 	TOTEM_TOUGHNESS,
 	/** Vanilla troll */
@@ -206,7 +206,6 @@ public enum MKind {
 		case TROLL:
 			return 1;
 		case MOUNTAIN_TROLL:
-		case TOTEM_REGENERATION:
 			return 2;
 		case BLACK_DRAGON:
 		case BLACK_SPIDER:
@@ -241,6 +240,7 @@ public enum MKind {
 		case RED_DRAGON:
 		case SKELETON:
 		case TOTEM_FURY:
+		case TOTEM_REGENERATION:
 		case TOTEM_SLOWNESS:
 		case TOTEM_SPEED:
 		case TOTEM_TOUGHNESS:

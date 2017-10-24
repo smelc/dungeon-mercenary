@@ -1081,6 +1081,10 @@ public class StatusPanel extends Actor implements IStatusPanel {
 		case STONE_HEART:
 		case TELEPATHY:
 		case TOTEM_FURY:
+		case TOTEM_REGENERATION:
+		case TOTEM_SLOWNESS:
+		case TOTEM_SPEED:
+		case TOTEM_TOUGHNESS:
 			return com.hgames.lib.color.Colors.WHITE;
 		}
 		throw Utils.newUnmatchedISE(kind);
@@ -1105,6 +1109,7 @@ public class StatusPanel extends Actor implements IStatusPanel {
 			return false;
 		case BLOOD_LUST:
 		case DASH_COOLDOWN:
+			// Show only for players
 			return playerOrMonster;
 		case FURY: // Shown with overlay, but bar shows duration
 		case MANY_COLORS:
@@ -1116,6 +1121,10 @@ public class StatusPanel extends Actor implements IStatusPanel {
 		case SPECIAL_ATTACK_COOLDOWN:
 		case TELEPATHY:
 		case TOTEM_FURY:
+		case TOTEM_REGENERATION:
+		case TOTEM_SLOWNESS:
+		case TOTEM_SPEED:
+		case TOTEM_TOUGHNESS:
 			return true;
 		}
 		throw Utils.newUnmatchedISE(kind);

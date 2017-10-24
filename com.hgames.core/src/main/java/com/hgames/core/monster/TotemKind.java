@@ -1,7 +1,6 @@
 package com.hgames.core.monster;
 
 import com.hgames.core.Colors;
-import com.hgames.core.item.ring.RingKind;
 import com.hgames.core.item.spell.Spell.SpellKind;
 import com.hgames.lib.Exceptions;
 import com.hgames.lib.color.IColor;
@@ -24,7 +23,7 @@ public enum TotemKind {
 		case SPEED:
 			return Colors.SPEED;
 		case TOUGHNESS:
-			return RingKind.TOUGHNESS.getColor();
+			return Colors.TOTEM_TOUGHNESS;
 		}
 		throw Exceptions.newUnmatchedISE(this);
 	}

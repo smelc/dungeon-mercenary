@@ -8,6 +8,7 @@ import com.hgames.core.Utils;
 import com.hgames.core.effect.EffectKind;
 import com.hgames.core.effect.ManyColorsEffect;
 import com.hgames.core.messages.IMessages;
+import com.hgames.core.monster.MKind;
 import com.hgames.core.mutprimitive.MutableInt;
 import com.hgames.lib.color.IColor;
 import com.hgames.lib.color.ImmutableIColor;
@@ -23,6 +24,35 @@ import squidpony.squidmath.RNG;
  * @author smelC
  */
 public class Animates {
+
+	public static boolean allLiving(Collection<? extends IAnimate> aes) {
+		for (IAnimate ae : aes) {
+			if (ae.isDead()) {
+				Global.errLog(Tags.GAME, ae + " is unexpectedly dead");
+				return false;
+			}
+		}
+		return true;
+	}
+
+	/**
+	 * @param ms
+	 * @param animate
+	 * @param manyColorsContribution
+	 */
+	public static void applyManyColorsDrain(IMessageService ms, IMessages msgs, IAnimate animate,
+			int manyColorsContribution) {
+		if (manyColorsContribution <= 0)
+			return;
+		final int health = animate.getHealth();
+		if (health <= 1)
+			/* Cannot drain */
+			return;
+		final int lifeDrained = Math.min(health - 1, manyColorsContribution);
+		final int resultingHealth = health - lifeDrained;
+		animate.setHealth(resultingHealth);
+		ms.write(msgs.youFeelThatTheMagnificientColorAuraAroundYouDrainSomeOfYourLife());
+	}
 
 	public static/* @Nullable */IColor getLightUnderFow(IAnimate ae) {
 		if (ae.isPlayer())
@@ -62,6 +92,22 @@ public class Animates {
 		return attrs == null ? 0 : attrs.getFuryLevel(base, totem);
 	}
 
+	public static int getRegeneration(IAnimate ae) {
+		int result = 0;
+		result += ae.getMonsterKind().getRegeneration();
+		final Attributes attrs = ae.getAttributes();
+		if (attrs != null && attrs.hasEffect(EffectKind.TOTEM_REGENERATION))
+			result += MKind.MOUNTAIN_TROLL.getRegeneration();
+		return result;
+	}
+
+	public static boolean isHasted(IAnimate ae) {
+		final Attributes attrs = ae.getAttributes();
+		if (attrs == null)
+			return false;
+		return attrs.hasEffect(EffectKind.TOTEM_SPEED);
+	}
+
 	public static boolean isHidden(IAnimate ae) {
 		return !ae.getAttributes().discovered;
 	}
@@ -80,33 +126,17 @@ public class Animates {
 		return attrs != null && attrs.hasEffect(EffectKind.PARALYSIS);
 	}
 
-	public static boolean allLiving(Collection<? extends IAnimate> aes) {
-		for (IAnimate ae : aes) {
-			if (ae.isDead()) {
-				Global.errLog(Tags.GAME, ae + " is unexpectedly dead");
-				return false;
-			}
-		}
-		return true;
-	}
-
-	/**
-	 * @param ms
-	 * @param animate
-	 * @param manyColorsContribution
-	 */
-	public static void applyManyColorsDrain(IMessageService ms, IMessages msgs, IAnimate animate,
-			int manyColorsContribution) {
-		if (manyColorsContribution <= 0)
-			return;
-		final int health = animate.getHealth();
-		if (health <= 1)
-			/* Cannot drain */
-			return;
-		final int lifeDrained = Math.min(health - 1, manyColorsContribution);
-		final int resultingHealth = health - lifeDrained;
-		animate.setHealth(resultingHealth);
-		ms.write(msgs.youFeelThatTheMagnificientColorAuraAroundYouDrainSomeOfYourLife());
+	public static boolean isSlowedDown(IAnimate ae) {
+		final Attributes attrs = ae.getAttributes();
+		if (attrs == null)
+			return false;
+		if (attrs.hasEffect(EffectKind.TOTEM_SLOWNESS))
+			return true;
+		final int level = attrs.getLevel(EffectKind.SLOWNESS);
+		if (1 < level)
+			Global.errLog(Tags.GAME,
+					EffectKind.SLOWNESS + " should not stack, but I'm seeing it " + level + " on " + ae + ".");
+		return 1 <= level;
 	}
 
 	private static final MutableInt MANY_COLORS_CONTRIB = MutableInt.create(0);
@@ -150,7 +180,7 @@ public class Animates {
 		Animates.applyManyColorsDrain(ms, msgs, ae, Animates.MANY_COLORS_CONTRIB.i);
 		assert Animates.MANY_COLORS_CONTRIB.i == 0 || change;
 		Animates.MANY_COLORS_CONTRIB.i = 0;
-		final int regen = ae.getMonsterKind().getRegeneration();
+		final int regen = Animates.getRegeneration(ae);
 		if (0 < regen) {
 			final int fh = ae.getFullHealth();
 			final int h = ae.getHealth();
