@@ -17,6 +17,7 @@ import com.hgames.core.gridelement.IAnimate;
 import com.hgames.core.level.Level;
 import com.hgames.core.pool.HPool;
 import com.hgames.core.scheduling.IEvent.EventKind;
+import com.hgames.lib.GwtIncompatible;
 import com.hgames.rhogue.Tags;
 
 /**
@@ -122,8 +123,8 @@ public class Scheduler implements Iterable<Scheduler.Bucket>, Serializable {
 
 			if (0 < i) {
 				/*
-				 * Increase time to timestamp of bucket, because one member of
-				 * that bucket was executed (else nothing was done).
+				 * Increase time to timestamp of bucket, because one member of that bucket was
+				 * executed (else nothing was done).
 				 */
 				time = b.timestamp;
 				assert 0 <= time;
@@ -134,16 +135,16 @@ public class Scheduler implements Iterable<Scheduler.Bucket>, Serializable {
 			if (interrupted) {
 				int x = i;
 				/*
-				 * Put in new bucket the player's turn on which we stopped, and
-				 * events after it that were in the same bucket.
+				 * Put in new bucket the player's turn on which we stopped, and events after it
+				 * that were in the same bucket.
 				 */
 				/* The player's turn */
 				final Bucket newFirst = getFreshBucket(time, b.events.get(x));
 				assert b.events.get(x).getEventKind() == EventKind.PLAYER_TURN;
 				x++;
 				/*
-				 * Add events after the player's turn, that were in the same
-				 * bucket, and that got chainted too.
+				 * Add events after the player's turn, that were in the same bucket, and that
+				 * got chainted too.
 				 */
 				while (x < bound) {
 					newFirst.add(b.events.get(x));
@@ -196,8 +197,8 @@ public class Scheduler implements Iterable<Scheduler.Bucket>, Serializable {
 	}
 
 	/**
-	 * Executes a single event, before the currently enqueued events, no matter
-	 * the event's delay.
+	 * Executes a single event, before the currently enqueued events, no matter the
+	 * event's delay.
 	 * 
 	 * @param e
 	 */
@@ -253,8 +254,8 @@ public class Scheduler implements Iterable<Scheduler.Bucket>, Serializable {
 	}
 
 	/**
-	 * Removes the first event, that must be a player turn event, and
-	 * reschedules it.
+	 * Removes the first event, that must be a player turn event, and reschedules
+	 * it.
 	 */
 	public void popAndReschedulePlayerTurn() {
 		if (toSchedule.isEmpty()) {
@@ -283,6 +284,8 @@ public class Scheduler implements Iterable<Scheduler.Bucket>, Serializable {
 			/* Remove the player turn event */
 			final IEvent rmed = first.events.remove(0);
 			assert !first.events.isEmpty();
+			/* Update time to this bucket's time */
+			time = first.timestamp;
 			/* And reschedule it */
 			toReschedule = rmed;
 		}
@@ -315,8 +318,8 @@ public class Scheduler implements Iterable<Scheduler.Bucket>, Serializable {
 	 * Removes the {@link MonsterTurnEvent} of {@code animate}, if any.
 	 * 
 	 * <p>
-	 * Contrary to {@link #strip(Set, int)}, this method is safe for being
-	 * called during an event.
+	 * Contrary to {@link #strip(Set, int)}, this method is safe for being called
+	 * during an event.
 	 * </p>
 	 * 
 	 * @param monster
@@ -343,9 +346,8 @@ public class Scheduler implements Iterable<Scheduler.Bucket>, Serializable {
 		{
 			final int d = e.getDelay();
 			if (d == 0)
-				Global.errLog(Tags.GAME,
-						"Delay with which to schedule an event should be strictly positive (received: " + d
-								+ "). Ignoring fault, but this is a bug.");
+				Global.errLog(Tags.GAME, "Delay with which to schedule an event should be strictly positive (received: "
+						+ d + "). Ignoring fault, but this is a bug.");
 			delay = d == 0 ? /* Ignoring wrong data */ IRace.BASE_DELAY : d;
 		}
 		final int timestamp = time + delay;
@@ -450,9 +452,17 @@ public class Scheduler implements Iterable<Scheduler.Bucket>, Serializable {
 		return bucket;
 	}
 
+	@GwtIncompatible
 	@Override
 	public String toString() {
-		return "time:" + time + ", events:" + toSchedule.toString();
+		final StringBuilder builder = new StringBuilder();
+		builder.append("timestamp: " + time + ", buckets:");
+		final String EOL = System.getProperty("line.separator");
+		for (Bucket bucket : toSchedule) {
+			builder.append(EOL);
+			builder.append(bucket.toString());
+		}
+		return builder.toString();
 	}
 
 	/**
@@ -508,16 +518,15 @@ public class Scheduler implements Iterable<Scheduler.Bucket>, Serializable {
 						if (level != null) {
 							final int d = level.depth;
 							if (d < newDepth - 1 || newDepth + 1 < d) {
-								Global.errLog(Tags.GAME, "Removing " + mt
-										+ " from scheduling, because it is at depth " + d
-										+ " and the new level is at depth " + newDepth
-										+ ", but this is a failsafe behavior; you should avoid relying on me");
+								Global.errLog(Tags.GAME,
+										"Removing " + mt + " from scheduling, because it is at depth " + d
+												+ " and the new level is at depth " + newDepth
+												+ ", but this is a failsafe behavior; you should avoid relying on me");
 								it.remove();
 							}
 						} else
-							Global.errLog(Tags.GAME,
-									"Seeing a Level-less monster when stripping the Scheduler: " + monster
-											+ ". This is a harmless bug.");
+							Global.errLog(Tags.GAME, "Seeing a Level-less monster when stripping the Scheduler: "
+									+ monster + ". This is a harmless bug.");
 					}
 					continue;
 				}
@@ -589,10 +598,18 @@ public class Scheduler implements Iterable<Scheduler.Bucket>, Serializable {
 				event.setGame(game);
 		}
 
+		@GwtIncompatible
 		@Override
 		public String toString() {
-			final int sz = events.size();
-			return sz + " event" + (sz == 1 ? "" : "s") + " at " + timestamp;
+			final StringBuilder result = new StringBuilder();
+			result.append(events.size() + " event" + (1 == events.size() ? "" : "s"));
+			final String EOL = System.getProperty("line.separator");
+			for (IEvent event : events) {
+				result.append(EOL);
+				result.append("  " + timestamp + ": ");
+				result.append(event.toString());
+			}
+			return result.toString();
 		}
 
 	}

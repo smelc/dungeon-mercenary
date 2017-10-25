@@ -1,9 +1,11 @@
 package com.hgames.core.scheduling;
 
+import com.hgames.core.Global;
 import com.hgames.core.game.Game;
 import com.hgames.core.gridelement.Animates;
 import com.hgames.core.gridelement.IAnimate;
 import com.hgames.core.scheduling.IEvent.Skeleton;
+import com.hgames.rhogue.Tags;
 
 /**
  * @author smelC
@@ -27,11 +29,17 @@ abstract class TurnEvent<T> extends Skeleton<T> {
 		final boolean haste = Animates.isHasted(animate);
 		if (haste && slow)
 			return result;
-		if (haste)
-			return result / 2;
-		else if (slow)
-			return result * 2;
-		else
+		if (haste) {
+			final int finally_ = result / 2;
+			if (Global.DEBUG)
+				Global.infoLog(Tags.SCHEDULING, animate + " is hasted, delay is " + finally_);
+			return finally_;
+		} else if (slow) {
+			final int finally_ = result * 2;
+			if (Global.DEBUG)
+				Global.infoLog(Tags.SCHEDULING, animate + " is slowed down, delay is " + finally_);
+			return finally_;
+		} else
 			return result;
 	}
 

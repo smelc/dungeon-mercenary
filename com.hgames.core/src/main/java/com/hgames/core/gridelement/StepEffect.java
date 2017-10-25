@@ -467,7 +467,7 @@ public final class StepEffect implements Serializable, IEventHandler {
 			case TOTEM_FURY:
 			case TOTEM_REGENERATION:
 			case TOTEM_SLOWNESS:
-			case TOTEM_SPEED:
+			case TOTEM_HASTE:
 			case TOTEM_TOUGHNESS:
 				final TotemKind tk = smk.toTotemKind();
 				final boolean positive = tk.isPositive();

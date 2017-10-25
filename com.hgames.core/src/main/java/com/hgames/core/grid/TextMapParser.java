@@ -568,7 +568,7 @@ public class TextMapParser {
 		case TOTEM_FURY:
 		case TOTEM_REGENERATION:
 		case TOTEM_SLOWNESS:
-		case TOTEM_SPEED:
+		case TOTEM_HASTE:
 		case TOTEM_TOUGHNESS:
 			// Totems are unsupported in text maps
 			return UNSUPPORTED_MKINDS;

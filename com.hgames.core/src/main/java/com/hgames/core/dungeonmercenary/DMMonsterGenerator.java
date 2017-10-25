@@ -310,7 +310,7 @@ public class DMMonsterGenerator extends IMonsterGenerator.AbstractRuleThemAll {
 			// at depth 3
 		case TOTEM_REGENERATION:
 		case TOTEM_SLOWNESS:
-		case TOTEM_SPEED:
+		case TOTEM_HASTE:
 		case TOTEM_TOUGHNESS:
 		case MOUNTAIN_TROLL:
 		case URUK_HAI:

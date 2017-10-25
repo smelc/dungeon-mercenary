@@ -388,7 +388,7 @@ public class DMLevelGenerator implements LevelGenerator {
 		case TOTEM_FURY:
 		case TOTEM_REGENERATION:
 		case TOTEM_SLOWNESS:
-		case TOTEM_SPEED:
+		case TOTEM_HASTE:
 		case TOTEM_TOUGHNESS:
 		case SKELETON:
 		case URUK_HAI:

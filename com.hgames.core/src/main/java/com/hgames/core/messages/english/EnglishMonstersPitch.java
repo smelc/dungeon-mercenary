@@ -87,7 +87,7 @@ public class EnglishMonstersPitch implements IMonstersPitch {
 		case TOTEM_FURY:
 		case TOTEM_REGENERATION:
 		case TOTEM_SLOWNESS:
-		case TOTEM_SPEED:
+		case TOTEM_HASTE:
 		case TOTEM_TOUGHNESS:
 			/* FIXME CH TOTEM PITCHES */
 			return null;

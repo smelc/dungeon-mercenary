@@ -734,12 +734,12 @@ public class EnglishMessages extends MessagesSkeleton {
 			return "skeleton";
 		case TOTEM_FURY:
 			return "totem of fury";
+		case TOTEM_HASTE:
+			return "totem of haste";
 		case TOTEM_REGENERATION:
 			return "totem of regeneration";
 		case TOTEM_SLOWNESS:
 			return "totem of slowness";
-		case TOTEM_SPEED:
-			return "totem of speed";
 		case TOTEM_TOUGHNESS:
 			return "totem of toughness";
 		case TROLL:
@@ -1974,7 +1974,7 @@ public class EnglishMessages extends MessagesSkeleton {
 			case TOTEM_FURY:
 			case TOTEM_REGENERATION:
 			case TOTEM_SLOWNESS:
-			case TOTEM_SPEED:
+			case TOTEM_HASTE:
 			case TOTEM_TOUGHNESS:
 				result.append("touches"); // FIXME CH Change
 				break;
@@ -4038,7 +4038,7 @@ public class EnglishMessages extends MessagesSkeleton {
 		case TOTEM_FURY:
 		case TOTEM_REGENERATION:
 		case TOTEM_SLOWNESS:
-		case TOTEM_SPEED:
+		case TOTEM_HASTE:
 		case TOTEM_TOUGHNESS:
 		case WHITE_GHOST:
 		case RAT:
