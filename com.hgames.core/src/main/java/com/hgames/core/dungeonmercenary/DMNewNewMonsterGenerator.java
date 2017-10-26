@@ -4,11 +4,18 @@ import static com.hgames.core.monster.MKind.CHAOS_DOG;
 import static com.hgames.core.monster.MKind.CHAOS_FAIRY;
 import static com.hgames.core.monster.MKind.GOBLIN;
 import static com.hgames.core.monster.MKind.GOBLIN_LEADER;
+import static com.hgames.core.monster.MKind.GOBLIN_NECROMANCER;
 import static com.hgames.core.monster.MKind.GOBLIN_NINJA;
 import static com.hgames.core.monster.MKind.KOBOLD;
+import static com.hgames.core.monster.MKind.OGRE;
 import static com.hgames.core.monster.MKind.ORC;
 import static com.hgames.core.monster.MKind.ORC_SHAMAN;
+import static com.hgames.core.monster.MKind.ORC_WITCH;
 import static com.hgames.core.monster.MKind.RAT;
+import static com.hgames.core.monster.MKind.URUK_HAI;
+import static com.hgames.core.monster.MKind.WHITE_SPIDER;
+import static com.hgames.rhogue.generation.monsters.group.MGGBuilder.or;
+import static com.hgames.rhogue.generation.monsters.group.MGGBuilder.roulette;
 
 import java.util.Collection;
 import java.util.List;
@@ -36,17 +43,16 @@ public class DMNewNewMonsterGenerator implements IMonstersGenerator<MKind, IAnim
 
 	private static final IMonstersGroupGenerator<MKind, IAnimate> BABY_DRAGONS;
 
-	private static final MonsterFaction GOBLINS = new MonsterFaction(
-			MGGBuilder.<MKind, IAnimate>list(MKind.GOBLIN, 2, 3), MGGBuilder.<MKind, IAnimate>list(MKind.GOBLIN, 3, 5),
-			MGGBuilder.or(MKind.GOBLIN_LEADER, MKind.GOBLIN_NINJA, MKind.GOBLIN_NECROMANCER));
+	private static final IMonstersGroupGenerator<MKind, IAnimate> GOBLINS_SPICING = or(GOBLIN_LEADER, GOBLIN_NINJA,
+			GOBLIN_NECROMANCER);
 
 	private static final MonsterFaction KOBOLDS = new MonsterFaction(
 			MGGBuilder.<MKind, IAnimate>list(MKind.KOBOLD, 2, 3), MGGBuilder.<MKind, IAnimate>list(MKind.KOBOLD, 3, 5),
 			MKind.KOBOLD_WIZARD);
 
-	private static final MonsterFaction ORCS = new MonsterFaction(MGGBuilder.<MKind, IAnimate>list(MKind.ORC, 2, 3),
-			MGGBuilder.<MKind, IAnimate>list(MKind.ORC, 3, 5),
-			MGGBuilder.or(MKind.ORC_SHAMAN, MKind.ORC_WITCH, MKind.OGRE));
+	private static final IMonstersGroupGenerator<MKind, IAnimate> ORCS_SPICING = or(ORC_SHAMAN, ORC_WITCH);
+	private static final IMonstersGroupGenerator<MKind, IAnimate> ORCS_HOT_SPICING = or(ORC_SHAMAN, ORC_WITCH, OGRE,
+			URUK_HAI);
 
 	private static final MonsterFaction RATS = new MonsterFaction(MGGBuilder.<MKind, IAnimate>list(MKind.RAT, 3, 5),
 			MGGBuilder.<MKind, IAnimate>list(MKind.RAT, 4, 7), MKind.RAT_LEADER);
@@ -103,37 +109,54 @@ public class DMNewNewMonsterGenerator implements IMonstersGenerator<MKind, IAnim
 			final ProbabilityTable<IMonstersGroupGenerator<MKind, IAnimate>> table = ProbabilityTable.create(5);
 			table.add(CHAOS_DOG, 1);
 			table.add(KOBOLD, 3);
-			table.add(MGGBuilder.roulette(GOBLIN, GOBLIN_LEADER), 3);
+			table.add(roulette(GOBLIN, GOBLIN_LEADER), 3);
 			table.add(RAT, 6);
 			// FIXME CH. Should be made sleeping
 			final IMonstersGroupGenerator<MKind, IAnimate> must = CHAOS_FAIRY;
-			return MonstersGenerator.create(must, MGGBuilder.or(table));
+			return MonstersGenerator.create(must, or(table));
 		} else if (depth == 3) {
 			final ProbabilityTable<IMonstersGroupGenerator<MKind, IAnimate>> table = ProbabilityTable.create(5);
 			table.add(CHAOS_DOG, 2);
 			table.add(KOBOLD, 3);
-			table.add(MGGBuilder.roulette(GOBLIN, MGGBuilder.or(GOBLIN_LEADER, GOBLIN_NINJA)), 3);
+			table.add(roulette(GOBLIN, or(GOBLIN_LEADER, GOBLIN_NINJA)), 3);
 			table.add(RAT, 4);
 			final IMonstersGroupGenerator<MKind, IAnimate> must = MGGBuilder.and(BABY_DRAGONS, TOTEMS);
-			return MonstersGenerator.create(must, MGGBuilder.or(table));
+			return MonstersGenerator.create(must, or(table));
 		} else if (depth == 4) {
 			final ProbabilityTable<IMonstersGroupGenerator<MKind, IAnimate>> table = ProbabilityTable.create(5);
 			table.add(KOBOLD, 2);
 			table.add(CHAOS_DOG, 3);
 			table.add(CHAOS_FAIRY, 1);
-			table.add(MGGBuilder.roulette(GOBLIN, GOBLINS.getSpicing()), 4);
+			table.add(roulette(GOBLIN, GOBLINS_SPICING), 4);
 			table.add(ORC, 2);
-			return MonstersGenerator.create(null, MGGBuilder.or(table));
+			return MonstersGenerator.create(or(table));
 		} else if (depth == 5) {
 			final ProbabilityTable<IMonstersGroupGenerator<MKind, IAnimate>> table = ProbabilityTable.create(5);
 			table.add(KOBOLD, 1);
 			table.add(CHAOS_DOG, 2);
 			table.add(CHAOS_FAIRY, 1);
-			table.add(MGGBuilder.roulette(GOBLIN, GOBLINS.getSpicing()), 3);
-			table.add(MGGBuilder.roulette(ORC, ORC_SHAMAN), 4);
-			return MonstersGenerator.create(null, MGGBuilder.or(table));
-		}
-		return null;
+			table.add(roulette(GOBLIN, GOBLINS_SPICING), 3);
+			table.add(roulette(ORC, ORC_SHAMAN), 4);
+			return MonstersGenerator.create(or(table));
+		} else if (depth == 6) {
+			final ProbabilityTable<IMonstersGroupGenerator<MKind, IAnimate>> table = ProbabilityTable.create(5);
+			table.add(CHAOS_DOG, 1);
+			table.add(CHAOS_FAIRY, 1);
+			table.add(roulette(GOBLIN, GOBLINS_SPICING), 1);
+			table.add(roulette(ORC, ORCS_SPICING), 4);
+			/* Baby dragons are still dangerous as this level, hence optional */
+			table.add(or(BABY_DRAGONS, WHITE_SPIDER), 1);
+			return MonstersGenerator.create(or(table));
+		} else if (depth == 7) {
+			final ProbabilityTable<IMonstersGroupGenerator<MKind, IAnimate>> table = ProbabilityTable.create(5);
+			table.add(CHAOS_DOG, 1);
+			table.add(CHAOS_FAIRY, 1);
+			table.add(roulette(GOBLIN, GOBLINS_SPICING), 1);
+			table.add(roulette(ORC, ORCS_HOT_SPICING), 4);
+			table.add(WHITE_SPIDER, 1);
+			return MonstersGenerator.create(or(table));
+		} else
+			return null;
 	}
 
 }
