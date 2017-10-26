@@ -7,6 +7,7 @@ import static com.hgames.core.monster.MKind.GOBLIN_LEADER;
 import static com.hgames.core.monster.MKind.GOBLIN_NINJA;
 import static com.hgames.core.monster.MKind.KOBOLD;
 import static com.hgames.core.monster.MKind.ORC;
+import static com.hgames.core.monster.MKind.ORC_SHAMAN;
 import static com.hgames.core.monster.MKind.RAT;
 
 import java.util.Collection;
@@ -117,13 +118,22 @@ public class DMNewNewMonsterGenerator implements IMonstersGenerator<MKind, IAnim
 			return MonstersGenerator.create(must, MGGBuilder.or(table));
 		} else if (depth == 4) {
 			final ProbabilityTable<IMonstersGroupGenerator<MKind, IAnimate>> table = ProbabilityTable.create(5);
-			table.add(MGGBuilder.and(MKind.CHAOS_DOG, MKind.CHAOS_DOG), 3);
-			table.add(MKind.CHAOS_FAIRY, 1);
+			table.add(KOBOLD, 2);
+			table.add(CHAOS_DOG, 3);
+			table.add(CHAOS_FAIRY, 1);
 			table.add(MGGBuilder.roulette(GOBLIN, GOBLINS.getSpicing()), 4);
 			table.add(ORC, 2);
 			return MonstersGenerator.create(null, MGGBuilder.or(table));
-		} else
-			return null;
+		} else if (depth == 5) {
+			final ProbabilityTable<IMonstersGroupGenerator<MKind, IAnimate>> table = ProbabilityTable.create(5);
+			table.add(KOBOLD, 1);
+			table.add(CHAOS_DOG, 2);
+			table.add(CHAOS_FAIRY, 1);
+			table.add(MGGBuilder.roulette(GOBLIN, GOBLINS.getSpicing()), 3);
+			table.add(MGGBuilder.roulette(ORC, ORC_SHAMAN), 4);
+			return MonstersGenerator.create(null, MGGBuilder.or(table));
+		}
+		return null;
 	}
 
 }
