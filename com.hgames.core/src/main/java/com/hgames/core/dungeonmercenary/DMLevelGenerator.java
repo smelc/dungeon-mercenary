@@ -44,6 +44,7 @@ import com.hgames.core.pool.HPool;
 import com.hgames.lib.Ints;
 import com.hgames.lib.collection.multiset.EnumMultiset;
 import com.hgames.rhogue.Tags;
+import com.hgames.rhogue.generation.monsters.generator.IMonstersGenerator;
 
 import squidpony.squidmath.RNG;
 
@@ -191,7 +192,7 @@ public class DMLevelGenerator implements LevelGenerator {
 
 	@Override
 	// Do not use Level.STARTING_DEPTH: handier when changing it for testing
-	public IMonsterGenerator getMonsterGenerator(int depth) {
+	public IMonstersGenerator<MKind, IAnimate> getMonsterGenerator(int depth) {
 		if (1 == depth)
 			return new IMonsterGenerator.Skeleton(mf) {
 				@Override
@@ -234,6 +235,7 @@ public class DMLevelGenerator implements LevelGenerator {
 					 */
 					return mf.createMonster(mkind, true);
 				}
+
 			};
 			return new IMonsterGenerator.Union(base, snd);
 		}

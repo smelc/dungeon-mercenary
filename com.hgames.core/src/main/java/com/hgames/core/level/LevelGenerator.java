@@ -7,17 +7,18 @@ import java.util.List;
 import com.hgames.core.game.Game.UnbuildableLevel;
 import com.hgames.core.grid.IGridConfiguration;
 import com.hgames.core.grid.ILevelColors;
+import com.hgames.core.gridelement.IAnimate;
 import com.hgames.core.gridelement.wall.Altar;
 import com.hgames.core.gridelement.wall.ForgeKind;
 import com.hgames.core.item.IItemGenerator;
 import com.hgames.core.level.IQuest.QuestKind;
 import com.hgames.core.level.specialroom.SpecialRoomCreator;
 import com.hgames.core.level.specialroom.SpecialRoomKind;
-import com.hgames.core.monster.IMonsterGenerator;
 import com.hgames.core.monster.MKind;
 import com.hgames.core.persistent.ITextMapInAssetsLoader;
 import com.hgames.core.pool.HPool;
 import com.hgames.lib.collection.multiset.EnumMultiset;
+import com.hgames.rhogue.generation.monsters.generator.IMonstersGenerator;
 
 import squidpony.squidmath.RNG;
 
@@ -52,20 +53,19 @@ public interface LevelGenerator extends Serializable {
 	 * @param depth
 	 * @return How to generate monsters in a level at {@code depth}.
 	 */
-	public IMonsterGenerator getMonsterGenerator(int depth);
+	public IMonstersGenerator<MKind, IAnimate> getMonsterGenerator(int depth);
 
 	/**
 	 * @param depth
-	 * @return How to generate items in a level at {@code depth}. {@code depth}
-	 *         may be ignored (global generator).
+	 * @return How to generate items in a level at {@code depth}. {@code depth} may
+	 *         be ignored (global generator).
 	 */
 	public IItemGenerator getItemGenerator(int depth);
 
 	/**
 	 * @return A number between {@code 0} (inclusive) and {@code 1} (inclusive),
-	 *         indicating the ratio of torches to put. The number of torches
-	 *         will be the number of walls adjacent to a walkable cell, times
-	 *         this number.
+	 *         indicating the ratio of torches to put. The number of torches will be
+	 *         the number of walls adjacent to a walkable cell, times this number.
 	 */
 	public double getTorchDistribution(int depth);
 
@@ -100,8 +100,8 @@ public interface LevelGenerator extends Serializable {
 	public BarrelKind getBarrelKind();
 
 	/**
-	 * @return For every altar kind, the number of altars of this kind that must
-	 *         be generated.
+	 * @return For every altar kind, the number of altars of this kind that must be
+	 *         generated.
 	 */
 	public EnumMap<Altar.AltarKind, Integer> getAltars();
 
@@ -111,8 +111,8 @@ public interface LevelGenerator extends Serializable {
 	 * @param depth
 	 * @param mk
 	 * @return {@code true} if {@code mk} is considered dangerous at depth
-	 *         {@code depth}. In this case, it is placed on an optional path,
-	 *         with a reward.
+	 *         {@code depth}. In this case, it is placed on an optional path, with a
+	 *         reward.
 	 */
 	public boolean isDangerous(int depth, MKind mk);
 

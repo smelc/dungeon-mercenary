@@ -124,12 +124,20 @@ public class Monsters {
 	/**
 	 * @author smelC
 	 */
-	public static class MonstersFactory {
+	// FIXME CH Extract me to my own file
+	public static class MonstersFactory
+			implements com.hgames.rhogue.generation.monsters.group.IMonstersFactory<MKind, IAnimate> {
 
 		private final /* @Nullable */ RNG stable;
 
 		public MonstersFactory(RNG stable) {
 			this.stable = stable;
+		}
+
+		@Override
+		public IAnimate create(MKind identifier) {
+			return createMonster(identifier);
+			// FIXME CH Handle that some monsters are always sleeping initially.
 		}
 
 		public IAnimate create(Team team, MKind mkind, AI mas) {

@@ -36,11 +36,14 @@ import com.hgames.core.monster.AI;
 import com.hgames.core.monster.IMonsterGenerator;
 import com.hgames.core.monster.MKind;
 import com.hgames.core.monster.MKind.FMKind;
+import com.hgames.core.monster.Monsters;
 import com.hgames.core.monster.Monsters.MonstersFactory;
 import com.hgames.core.pool.HPool;
 import com.hgames.lib.ByRef;
 import com.hgames.rhogue.Tags;
 import com.hgames.rhogue.generation.map.Dungeon;
+import com.hgames.rhogue.generation.monsters.generator.IMonstersGenerator;
+import com.hgames.rhogue.generation.monsters.group.IMonstersFactory;
 import com.hgames.rhogue.zone.NineOrTenCellsZone;
 import com.hgames.rhogue.zone.Zones;
 
@@ -1039,9 +1042,12 @@ public class LevelPlacement extends LightLevelPlacement {
 		final double sightDistance = IRace.ELF.getSightDistance();
 		final boolean initial = true;
 
-		final IMonsterGenerator monsterGenerator = lg.getMonsterGenerator(level.depth);
-		final Set<IAnimate> monstersToPut = new HashSet<>(
-				monsterGenerator.getMonsters(stable, lg.getNumberOfMonsters(level.depth)));
+		// To transition:
+		final IMonstersFactory<MKind, IAnimate> mf = new Monsters.MonstersFactory(stable);
+		final IMonstersGenerator<MKind, IAnimate> monsterGenerator = lg.getMonsterGenerator(level.depth);
+		final int mnum = lg.getNumberOfMonsters(level.depth);
+		final Set<IAnimate> monstersToPut = new HashSet<>(mnum);
+		monsterGenerator.generate(mf, stable, monstersToPut, mnum);
 		if (Global.DEBUG) {
 			final int sz = monstersToPut.size();
 			Global.infoLog(Tags.GENERATION, sz + " monster" + (sz == 1 ? "has" : "s have") + " to be put");

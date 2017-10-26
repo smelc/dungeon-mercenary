@@ -16,6 +16,8 @@ import com.hgames.core.group.IGroup.GroupKind;
 import com.hgames.core.monster.Monsters.MonstersFactory;
 import com.hgames.core.team.Team;
 import com.hgames.rhogue.Tags;
+import com.hgames.rhogue.generation.monsters.generator.IMonstersGenerator;
+import com.hgames.rhogue.generation.monsters.group.IMonstersFactory;
 
 import squidpony.squidmath.RNG;
 
@@ -24,7 +26,8 @@ import squidpony.squidmath.RNG;
  * 
  * @author smelC
  */
-public interface IMonsterGenerator {
+@Deprecated
+public interface IMonsterGenerator extends IMonstersGenerator<MKind, IAnimate> {
 
 	/**
 	 * @param stable
@@ -48,6 +51,13 @@ public interface IMonsterGenerator {
 			this.mf = mf;
 		}
 
+		// Ensure compatibility between deprecated API and new API
+		@Override
+		public final void generate(IMonstersFactory<MKind, IAnimate> factory, RNG rng, Collection<IAnimate> acc,
+				int size) {
+			acc.addAll(getMonsters(rng, size));
+		}
+
 		@Override
 		public void groupify(RNG stable, Collection<IAnimate> monsters) {
 			defaultGroupify(stable, monsters);
@@ -62,8 +72,7 @@ public interface IMonsterGenerator {
 			for (IAnimate ae : monsters) {
 				if (ae.getGroup() != null)
 					/*
-					 * In a group already. This can happen when mixing
-					 * IMonsterGenerators.
+					 * In a group already. This can happen when mixing IMonsterGenerators.
 					 */
 					continue;
 				final MKind mkind = ae.getMonsterKind();
@@ -119,12 +128,11 @@ public interface IMonsterGenerator {
 	public static abstract class AbstractRuleThemAll extends Skeleton {
 
 		/**
-		 * For every MKind, there are as many repeats of this kind as its
-		 * weight.
+		 * For every MKind, there are as many repeats of this kind as its weight.
 		 */
 		/*
-		 * Not final, because subclassers need to be initialized for
-		 * 'likeliness' to be called, hence cannot do that in Constructor.
+		 * Not final, because subclassers need to be initialized for 'likeliness' to be
+		 * called, hence cannot do that in Constructor.
 		 */
 		private MKind[] distribution;
 
@@ -162,8 +170,7 @@ public interface IMonsterGenerator {
 			for (int i = 0; i < nb; i++) {
 				final int n = stable.nextInt(distribution.length);
 				final MKind mkind = distribution[n];
-				final IAnimate ae = mf.create(Team.MONSTERS, mkind,
-						createMAS(/* not sleeping */ false));
+				final IAnimate ae = mf.create(Team.MONSTERS, mkind, createMAS(/* not sleeping */ false));
 				result.add(ae);
 			}
 
@@ -183,8 +190,7 @@ public interface IMonsterGenerator {
 		}
 
 		/**
-		 * This method should be state less, because it is called from the
-		 * constructor.
+		 * This method should be state less, because it is called from the constructor.
 		 * 
 		 * @param mkind
 		 * @return The likeliness of generating a monster of this kind.
@@ -192,13 +198,12 @@ public interface IMonsterGenerator {
 		protected abstract int likeliness(MKind mkind);
 
 		/**
-		 * The number of monsters of kind {@code mkind} that is ALWAYS added to
-		 * the result of {@link #getMonsters(RNG, int)}, independently of all
-		 * other things.
+		 * The number of monsters of kind {@code mkind} that is ALWAYS added to the
+		 * result of {@link #getMonsters(RNG, int)}, independently of all other things.
 		 * 
 		 * @param mkind
-		 * @return {@code 0} if no monster {@code mkind} must be put. Otherwise
-		 *         the number, if negative they'll be created asleep.
+		 * @return {@code 0} if no monster {@code mkind} must be put. Otherwise the
+		 *         number, if negative they'll be created asleep.
 		 */
 		protected abstract int mustHave(MKind mkind);
 
@@ -247,6 +252,13 @@ public interface IMonsterGenerator {
 			return result;
 		}
 
+		// Ensure compatibility between deprecated API and new API
+		@Override
+		public final void generate(IMonstersFactory<MKind, IAnimate> factory, RNG rng, Collection<IAnimate> acc,
+				int size) {
+			acc.addAll(getMonsters(rng, size));
+		}
+
 		@Override
 		public void groupify(RNG stable, Collection<IAnimate> monsters) {
 			/* Nothing to do: cannot groupify a single monster */
@@ -279,6 +291,13 @@ public interface IMonsterGenerator {
 			return result;
 		}
 
+		// Ensure compatibility between deprecated API and new API
+		@Override
+		public final void generate(IMonstersFactory<MKind, IAnimate> factory, RNG rng, Collection<IAnimate> acc,
+				int size) {
+			acc.addAll(getMonsters(rng, size));
+		}
+
 		@Override
 		public void groupify(RNG stable, Collection<IAnimate> monsters) {
 			IMonsterGenerator.Skeleton.defaultGroupify(stable, monsters);
@@ -287,9 +306,9 @@ public interface IMonsterGenerator {
 	}
 
 	/**
-	 * A generator that doesn't assign probabilities to monster kinds, but
-	 * generated groups of monsters, using a specified size for each monster
-	 * kind. This generator hence ignores the second argument of
+	 * A generator that doesn't assign probabilities to monster kinds, but generated
+	 * groups of monsters, using a specified size for each monster kind. This
+	 * generator hence ignores the second argument of
 	 * {@link #getMonsters(RNG, int)}.
 	 * 
 	 * @author smelC
@@ -324,8 +343,7 @@ public interface IMonsterGenerator {
 		/**
 		 * @param min
 		 *            Whether the minimum (inclusive) number of monsters of
-		 *            {@code mkind} is requested, or the maximum (inclusive)
-		 *            number.
+		 *            {@code mkind} is requested, or the maximum (inclusive) number.
 		 * @return The number of monster of {@code mkind}.
 		 */
 		protected abstract int getSize(MKind mkind, boolean min);

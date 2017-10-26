@@ -54,8 +54,8 @@ import com.hgames.core.level.specialroom.SpecialRoomCreatorResult;
 import com.hgames.core.level.specialroom.SpecialRoomKind;
 import com.hgames.core.level.specialroom.SpecialRoomZones;
 import com.hgames.core.monster.AI;
-import com.hgames.core.monster.IMonsterGenerator;
 import com.hgames.core.monster.MKind;
+import com.hgames.core.monster.Monsters;
 import com.hgames.core.move.IMoveResolution;
 import com.hgames.core.move.MoveOption;
 import com.hgames.core.pool.HPool;
@@ -72,6 +72,8 @@ import com.hgames.lib.color.ImmutableIColor;
 import com.hgames.rhogue.Tags;
 import com.hgames.rhogue.generation.map.Dungeon;
 import com.hgames.rhogue.generation.map.DungeonSymbol;
+import com.hgames.rhogue.generation.monsters.generator.IMonstersGenerator;
+import com.hgames.rhogue.generation.monsters.group.IMonstersFactory;
 import com.hgames.rhogue.level.ILevel;
 
 import squidpony.squidai.DijkstraMap;
@@ -1546,7 +1548,9 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 	private void placeCorpses(LevelGenerator lg, RNG stable) {
 		final int nbCorpses = lg.getNumberOfCorpses(depth);
 
-		final IMonsterGenerator img = lg.getMonsterGenerator(depth);
+		// To transition:
+		final IMonstersFactory<MKind, IAnimate> mf = new Monsters.MonstersFactory(stable);
+		final IMonstersGenerator<MKind, IAnimate> img = lg.getMonsterGenerator(depth);
 
 		int i = 0;
 		int placeds = 0;
@@ -1567,7 +1571,8 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 				final IMapCell.Floor stack = (IMapCell.Floor) map[c.x][c.y];
 				if (stack.getBuried() != null)
 					continue;
-				final Collection<IAnimate> ms = img.getMonsters(stable, 1);
+				final List<IAnimate> ms = new ArrayList<IAnimate>(1);
+				img.generate(mf, stable, ms, 1);
 				if (ms.isEmpty())
 					continue;
 				final IAnimate m = ms.iterator().next();

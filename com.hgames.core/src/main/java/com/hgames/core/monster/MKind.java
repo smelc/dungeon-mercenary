@@ -1,23 +1,33 @@
 package com.hgames.core.monster;
 
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.List;
 
 import com.hgames.core.Utils;
 import com.hgames.core.grid.Constants;
+import com.hgames.core.gridelement.IAnimate;
 import com.hgames.core.gridelement.wall.Chest;
 import com.hgames.core.group.IGroup.GroupKind;
 import com.hgames.core.item.IRunic.RunicKind;
 import com.hgames.core.monster.IGuardable.GuardableKind;
 import com.hgames.lib.Exceptions;
 import com.hgames.lib.color.IColor;
+import com.hgames.rhogue.generation.monsters.generator.IMonstersGenerator;
+import com.hgames.rhogue.generation.monsters.group.IMonstersFactory;
+import com.hgames.rhogue.generation.monsters.group.IMonstersGroupGenerator;
+
+import squidpony.squidmath.RNG;
 
 /**
- * The kind of monsters/players.
+ * The kind of monsters/players. Implementations of {@link IMonstersGenerator}
+ * and {@link IMonstersGroupGenerator} is a convenience to use {@link MKind}s as
+ * generators directly.
  * 
  * @author smelC
  */
-public enum MKind {
+public enum MKind implements IMonstersGenerator<MKind, IAnimate>, IMonstersGroupGenerator<MKind, IAnimate> {
+
 	/*
 	 * When this enum is completed, think about completing
 	 * IAnimate::isMostlyContactFighter.
@@ -863,5 +873,24 @@ public enum MKind {
 			}
 			throw Utils.newUnmatchedISE(this);
 		}
+	}
+
+	// Implementation of IMonstersGenerator
+
+	@Override
+	public void generate(IMonstersFactory<MKind, IAnimate> factory, RNG rng, Collection<IAnimate> acc, int size) {
+		acc.add(factory.create(this));
+	}
+
+	// Implementation of MonstersGroupGenerator
+
+	@Override
+	public void generate(IMonstersFactory<MKind, IAnimate> factory, RNG rng, Collection<IAnimate> acc) {
+		acc.add(factory.create(this));
+	}
+
+	@Override
+	public int size(boolean minOrMax) {
+		return 1;
 	}
 }
