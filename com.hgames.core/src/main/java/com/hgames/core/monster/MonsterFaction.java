@@ -16,6 +16,7 @@ public class MonsterFaction {
 	private final IMonstersGroupGenerator<MKind, IAnimate> band;
 	private final IMonstersGroupGenerator<MKind, IAnimate> army;
 	private /* @Nullable */ final IMonstersGroupGenerator<MKind, IAnimate> spicing;
+	private /* @Nullable */ final IMonstersGroupGenerator<MKind, IAnimate> roulette;
 
 	/**
 	 * @param band
@@ -30,6 +31,7 @@ public class MonsterFaction {
 		this.band = band;
 		this.army = army;
 		this.spicing = spicing;
+		this.roulette = spicing == null ? null : MGGBuilder.roulette(band, spicing);
 	}
 
 	public IMonstersGroupGenerator<MKind, IAnimate> getArmy() {
@@ -38,6 +40,14 @@ public class MonsterFaction {
 
 	public IMonstersGroupGenerator<MKind, IAnimate> getBand() {
 		return band;
+	}
+
+	public /* @Nullable */ IMonstersGroupGenerator<MKind, IAnimate> getSpicing() {
+		return spicing;
+	}
+
+	public /* @Nullable */ IMonstersGroupGenerator<MKind, IAnimate> getRoulette() {
+		return roulette;
 	}
 
 	public IMonstersGroupGenerator<MKind, IAnimate> getSpicedArmy() {

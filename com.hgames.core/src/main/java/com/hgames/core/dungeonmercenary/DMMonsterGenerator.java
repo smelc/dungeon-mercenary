@@ -1,5 +1,28 @@
 package com.hgames.core.dungeonmercenary;
 
+import static com.hgames.core.monster.MKind.BLACK_SPIDER;
+import static com.hgames.core.monster.MKind.BLUE_BABY_DRAGON;
+import static com.hgames.core.monster.MKind.CHAOS_DOG;
+import static com.hgames.core.monster.MKind.CHAOS_FAIRY;
+import static com.hgames.core.monster.MKind.GOBLIN;
+import static com.hgames.core.monster.MKind.GOBLIN_LEADER;
+import static com.hgames.core.monster.MKind.GOBLIN_NECROMANCER;
+import static com.hgames.core.monster.MKind.GOBLIN_NINJA;
+import static com.hgames.core.monster.MKind.GREEN_BABY_DRAGON;
+import static com.hgames.core.monster.MKind.KOBOLD;
+import static com.hgames.core.monster.MKind.KOBOLD_WIZARD;
+import static com.hgames.core.monster.MKind.MOUNTAIN_TROLL;
+import static com.hgames.core.monster.MKind.MUD_GOLEM;
+import static com.hgames.core.monster.MKind.OGRE;
+import static com.hgames.core.monster.MKind.OGRE_SHAMAN;
+import static com.hgames.core.monster.MKind.ORC;
+import static com.hgames.core.monster.MKind.ORC_SHAMAN;
+import static com.hgames.core.monster.MKind.ORC_WITCH;
+import static com.hgames.core.monster.MKind.RAT;
+import static com.hgames.core.monster.MKind.TROLL;
+import static com.hgames.core.monster.MKind.URUK_HAI;
+import static com.hgames.core.monster.MKind.WHITE_SPIDER;
+
 import com.hgames.core.Utils;
 import com.hgames.core.monster.IMonsterGenerator;
 import com.hgames.core.monster.MKind;
@@ -29,240 +52,241 @@ public class DMMonsterGenerator extends IMonsterGenerator.AbstractRuleThemAll {
 		switch (depth) {
 		case 2:
 			/* See 'mustHave' also */
-			if (mkind == MKind.KOBOLD)
+			if (mkind == KOBOLD)
 				return 3;
-			else if (mkind == MKind.GOBLIN)
+			else if (mkind == GOBLIN)
 				return 3;
-			else if (mkind == MKind.GOBLIN_LEADER)
+			else if (mkind == GOBLIN_LEADER)
 				return 1;
-			else if (mkind == MKind.RAT)
+			else if (mkind == RAT)
 				return 6;
-			else if (mkind == MKind.CHAOS_DOG)
+			else if (mkind == CHAOS_DOG)
 				return 1;
 			else
 				return 0;
 		case 3:
 			/* See 'mustHave' also */
-			if (mkind == MKind.KOBOLD)
+			if (mkind == KOBOLD)
 				return 3;
-			else if (mkind == MKind.GOBLIN)
+			else if (mkind == GOBLIN)
 				return 3;
-			else if (mkind == MKind.GOBLIN_LEADER)
+			else if (mkind == GOBLIN_LEADER)
 				return 1;
-			else if (mkind == MKind.RAT)
+			else if (mkind == RAT)
 				return 4;
-			else if (mkind == MKind.CHAOS_DOG)
+			else if (mkind == CHAOS_DOG)
 				return 2;
 			else
 				return 0;
+			// + random baby dragon added by caller (using Union generator)
 		case 4:
-			if (mkind == MKind.KOBOLD)
+			if (mkind == KOBOLD)
 				return 2;
-			else if (mkind == MKind.CHAOS_DOG)
+			else if (mkind == CHAOS_DOG)
 				return 3;
-			else if (mkind == MKind.CHAOS_FAIRY)
+			else if (mkind == CHAOS_FAIRY)
 				return 1;
-			else if (mkind == MKind.GOBLIN)
+			else if (mkind == GOBLIN)
 				return 4;
-			else if (mkind == MKind.GOBLIN_NECROMANCER)
+			else if (mkind == GOBLIN_NECROMANCER)
 				return 1;
-			else if (mkind == MKind.GOBLIN_NINJA)
+			else if (mkind == GOBLIN_NINJA)
 				return 1;
-			else if (mkind == MKind.ORC)
+			else if (mkind == ORC)
 				return 2;
 			else
 				return 0;
 		case 5:
-			if (mkind == MKind.KOBOLD)
+			if (mkind == KOBOLD)
 				return 1;
-			else if (mkind == MKind.CHAOS_DOG)
+			else if (mkind == CHAOS_DOG)
 				return 2;
-			else if (mkind == MKind.CHAOS_FAIRY)
+			else if (mkind == CHAOS_FAIRY)
 				return 1;
-			else if (mkind == MKind.GOBLIN)
+			else if (mkind == GOBLIN)
 				return 3;
-			else if (mkind == MKind.GOBLIN_NECROMANCER)
+			else if (mkind == GOBLIN_NECROMANCER)
 				return 2;
-			else if (mkind == MKind.GOBLIN_NINJA)
+			else if (mkind == GOBLIN_NINJA)
 				return 1;
-			else if (mkind == MKind.ORC)
+			else if (mkind == ORC)
 				return 4;
-			else if (mkind == MKind.ORC_SHAMAN)
+			else if (mkind == ORC_SHAMAN)
 				return 1;
 			else
 				return 0;
 		case 6:
-			if (mkind == MKind.CHAOS_DOG)
+			if (mkind == CHAOS_DOG)
 				return 1;
-			else if (mkind == MKind.CHAOS_FAIRY)
+			else if (mkind == CHAOS_FAIRY)
 				return 1;
-			else if (mkind == MKind.GOBLIN)
+			else if (mkind == GOBLIN)
 				return 1;
-			else if (mkind == MKind.GOBLIN_NECROMANCER)
+			else if (mkind == GOBLIN_NECROMANCER)
 				return 1;
-			else if (mkind == MKind.GOBLIN_NINJA)
+			else if (mkind == GOBLIN_NINJA)
 				return 1;
-			else if (mkind == MKind.ORC)
+			else if (mkind == ORC)
 				return 4;
-			else if (mkind == MKind.ORC_SHAMAN)
+			else if (mkind == ORC_SHAMAN)
 				return 1;
-			else if (mkind == MKind.ORC_WITCH)
+			else if (mkind == ORC_WITCH)
 				return 1;
-			else if (mkind == MKind.BLUE_BABY_DRAGON || mkind == MKind.GREEN_BABY_DRAGON)
+			else if (mkind == BLUE_BABY_DRAGON || mkind == GREEN_BABY_DRAGON)
 				/* It's still dangerous as this level, hence optional */
 				return 1;
 			else
 				return 0;
 		case 7:
-			if (mkind == MKind.CHAOS_DOG)
+			if (mkind == CHAOS_DOG)
 				return 1;
-			else if (mkind == MKind.CHAOS_FAIRY)
+			else if (mkind == CHAOS_FAIRY)
 				return 1;
-			else if (mkind == MKind.GOBLIN)
+			else if (mkind == GOBLIN)
 				return 1;
-			else if (mkind == MKind.GOBLIN_NECROMANCER)
+			else if (mkind == GOBLIN_NECROMANCER)
 				return 1;
-			else if (mkind == MKind.ORC)
+			else if (mkind == ORC)
 				return 4;
-			else if (mkind == MKind.ORC_SHAMAN)
+			else if (mkind == ORC_SHAMAN)
 				return 1;
-			else if (mkind == MKind.ORC_WITCH)
+			else if (mkind == ORC_WITCH)
 				return 1;
-			else if (mkind == MKind.URUK_HAI)
+			else if (mkind == URUK_HAI)
 				return 1;
-			else if (mkind == MKind.WHITE_SPIDER)
+			else if (mkind == WHITE_SPIDER)
 				return 1;
 			else
 				return 0;
 		case 8:
-			if (mkind == MKind.CHAOS_DOG)
+			if (mkind == CHAOS_DOG)
 				return 1;
-			else if (mkind == MKind.CHAOS_FAIRY)
+			else if (mkind == CHAOS_FAIRY)
 				return 1;
-			else if (mkind == MKind.GOBLIN)
+			else if (mkind == GOBLIN)
 				return 1;
-			else if (mkind == MKind.GOBLIN_NINJA)
+			else if (mkind == GOBLIN_NINJA)
 				return 1;
-			else if (mkind == MKind.MUD_GOLEM)
+			else if (mkind == MUD_GOLEM)
 				return 2;
-			else if (mkind == MKind.ORC)
+			else if (mkind == ORC)
 				return 4;
-			else if (mkind == MKind.URUK_HAI)
+			else if (mkind == URUK_HAI)
 				return 2;
-			else if (mkind == MKind.BLACK_SPIDER || mkind == MKind.WHITE_SPIDER)
+			else if (mkind == BLACK_SPIDER || mkind == WHITE_SPIDER)
 				return 1;
-			else if (mkind == MKind.BLUE_BABY_DRAGON || mkind == MKind.GREEN_BABY_DRAGON)
+			else if (mkind == BLUE_BABY_DRAGON || mkind == GREEN_BABY_DRAGON)
 				return 1;
 			else
 				return 0;
 		case 9:
-			if (mkind == MKind.GOBLIN)
+			if (mkind == GOBLIN)
 				return 1;
-			else if (mkind == MKind.GOBLIN_NINJA)
+			else if (mkind == GOBLIN_NINJA)
 				return 1;
-			else if (mkind == MKind.MUD_GOLEM)
+			else if (mkind == MUD_GOLEM)
 				return 2;
-			else if (mkind == MKind.ORC)
+			else if (mkind == ORC)
 				return 4;
-			else if (mkind == MKind.URUK_HAI)
+			else if (mkind == URUK_HAI)
 				return 2;
-			else if (mkind == MKind.BLACK_SPIDER)
+			else if (mkind == BLACK_SPIDER)
 				return 1;
-			else if (mkind == MKind.BLUE_BABY_DRAGON || mkind == MKind.GREEN_BABY_DRAGON)
+			else if (mkind == BLUE_BABY_DRAGON || mkind == GREEN_BABY_DRAGON)
 				return 1;
 			else
 				return 0;
 		case 10:
-			if (mkind == MKind.MUD_GOLEM)
+			if (mkind == MUD_GOLEM)
 				return 2;
-			else if (mkind == MKind.ORC)
+			else if (mkind == ORC)
 				return 2;
-			else if (mkind == MKind.URUK_HAI)
+			else if (mkind == URUK_HAI)
 				return 2;
-			else if (mkind == MKind.BLACK_SPIDER)
+			else if (mkind == BLACK_SPIDER)
 				return 1;
-			else if (mkind == MKind.OGRE)
+			else if (mkind == OGRE)
 				return 2;
 			/* First depth with this monster, used in DMItemGenerator */
-			else if (mkind == MKind.OGRE_SHAMAN)
+			else if (mkind == OGRE_SHAMAN)
 				return 1;
-			else if (mkind == MKind.BLUE_BABY_DRAGON || mkind == MKind.GREEN_BABY_DRAGON)
+			else if (mkind == BLUE_BABY_DRAGON || mkind == GREEN_BABY_DRAGON)
 				return 1;
 			else
 				return 0;
 		case 11:
-			if (mkind == MKind.MUD_GOLEM)
+			if (mkind == MUD_GOLEM)
 				return 1;
-			else if (mkind == MKind.ORC)
+			else if (mkind == ORC)
 				return 2;
-			else if (mkind == MKind.URUK_HAI)
+			else if (mkind == URUK_HAI)
 				return 2;
-			else if (mkind == MKind.BLACK_SPIDER)
+			else if (mkind == BLACK_SPIDER)
 				return 1;
-			else if (mkind == MKind.OGRE)
+			else if (mkind == OGRE)
 				return 4;
-			else if (mkind == MKind.OGRE_SHAMAN)
+			else if (mkind == OGRE_SHAMAN)
 				return 1;
-			else if (mkind == MKind.BLUE_BABY_DRAGON || mkind == MKind.GREEN_BABY_DRAGON)
+			else if (mkind == BLUE_BABY_DRAGON || mkind == GREEN_BABY_DRAGON)
 				return 1;
-			else if (mkind == MKind.TROLL)
+			else if (mkind == TROLL)
 				/* Dangerous at this level */
 				return 1;
 			else
 				return 0;
 		case 12:
-			if (mkind == MKind.MUD_GOLEM)
+			if (mkind == MUD_GOLEM)
 				return 1;
-			else if (mkind == MKind.KOBOLD_WIZARD)
+			else if (mkind == KOBOLD_WIZARD)
 				return 1;
-			else if (mkind == MKind.ORC)
+			else if (mkind == ORC)
 				return 1;
-			else if (mkind == MKind.URUK_HAI)
+			else if (mkind == URUK_HAI)
 				return 1;
-			else if (mkind == MKind.BLACK_SPIDER)
+			else if (mkind == BLACK_SPIDER)
 				return 1;
-			else if (mkind == MKind.OGRE)
+			else if (mkind == OGRE)
 				return 4;
-			else if (mkind == MKind.OGRE_SHAMAN)
+			else if (mkind == OGRE_SHAMAN)
 				return 1;
 			/* See 'mustHave' also */
 			else
 				return 0;
 		case 13:
-			if (mkind == MKind.MUD_GOLEM)
+			if (mkind == MUD_GOLEM)
 				return 1;
-			else if (mkind == MKind.KOBOLD_WIZARD)
+			else if (mkind == KOBOLD_WIZARD)
 				return 1;
-			else if (mkind == MKind.URUK_HAI)
+			else if (mkind == URUK_HAI)
 				return 1;
-			else if (mkind == MKind.BLACK_SPIDER)
+			else if (mkind == BLACK_SPIDER)
 				return 1;
-			else if (mkind == MKind.OGRE)
+			else if (mkind == OGRE)
 				return 2;
-			else if (mkind == MKind.OGRE_SHAMAN)
+			else if (mkind == OGRE_SHAMAN)
 				return 1;
-			else if (mkind == MKind.TROLL)
+			else if (mkind == TROLL)
 				return 2;
-			else if (mkind == MKind.MOUNTAIN_TROLL)
+			else if (mkind == MOUNTAIN_TROLL)
 				return 2;
 			else
 				return 0;
 		default:
-			if (mkind == MKind.KOBOLD_WIZARD)
+			if (mkind == KOBOLD_WIZARD)
 				return 1;
-			else if (mkind == MKind.ORC)
+			else if (mkind == ORC)
 				return 2;
-			else if (mkind == MKind.URUK_HAI)
+			else if (mkind == URUK_HAI)
 				return 2;
-			else if (mkind == MKind.BLACK_SPIDER)
+			else if (mkind == BLACK_SPIDER)
 				return 1;
-			else if (mkind == MKind.OGRE)
+			else if (mkind == OGRE)
 				return 4;
-			else if (mkind == MKind.OGRE_SHAMAN)
+			else if (mkind == OGRE_SHAMAN)
 				return 2;
-			else if (mkind == MKind.TROLL)
+			else if (mkind == TROLL)
 				return 2;
-			else if (mkind == MKind.MOUNTAIN_TROLL)
+			else if (mkind == MOUNTAIN_TROLL)
 				return 3;
 			else
 				return 0;
