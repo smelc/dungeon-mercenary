@@ -1548,9 +1548,8 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 	private void placeCorpses(LevelGenerator lg, RNG stable) {
 		final int nbCorpses = lg.getNumberOfCorpses(depth);
 
-		// To transition:
 		final IMonstersFactory<MKind, IAnimate> mf = new Monsters.MonstersFactory(stable);
-		final IMonstersGenerator<MKind, IAnimate> img = lg.getMonsterGenerator(depth);
+		final IMonstersGenerator<MKind, IAnimate> img = lg.getMonsterGenerator().getDepthSpecificGenerator(depth);
 
 		int i = 0;
 		int placeds = 0;

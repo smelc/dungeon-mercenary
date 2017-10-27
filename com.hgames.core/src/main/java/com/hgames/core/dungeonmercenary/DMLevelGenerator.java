@@ -1,7 +1,6 @@
 package com.hgames.core.dungeonmercenary;
 
 import java.util.ArrayList;
-import java.util.Collection;
 import java.util.EnumMap;
 import java.util.List;
 
@@ -36,7 +35,6 @@ import com.hgames.core.level.specialroom.assassincorridor.AssassinCorridorCreato
 import com.hgames.core.level.specialroom.closingroomtrap.ClosingRoomTrapCreator;
 import com.hgames.core.level.specialroom.treasurechoiceroom.TreasureChoiceRoomCreator;
 import com.hgames.core.level.specialroom.vampirecross.VampireCrossRoomCreator;
-import com.hgames.core.monster.IMonsterGenerator;
 import com.hgames.core.monster.MKind;
 import com.hgames.core.monster.Monsters.MonstersFactory;
 import com.hgames.core.persistent.ITextMapInAssetsLoader;
@@ -72,6 +70,9 @@ public class DMLevelGenerator implements LevelGenerator {
 	protected transient ILevelBuildingInstructions dragonsDenMap;
 
 	protected /* @Nullable */ EnumMap<QuestKind, Integer> numberDoneAlready;
+
+	private DMNewNewMonsterGenerator img;
+	private IItemGenerator iig;
 
 	private static final long serialVersionUID = -4368549907880766437L;
 
@@ -191,59 +192,11 @@ public class DMLevelGenerator implements LevelGenerator {
 	}
 
 	@Override
-	// Do not use Level.STARTING_DEPTH: handier when changing it for testing
 	public IMonstersGenerator<MKind, IAnimate> getMonsterGenerator(int depth) {
-		if (1 == depth)
-			return new IMonsterGenerator.Skeleton(mf) {
-				@Override
-				public Collection<IAnimate> getMonsters(RNG __, int nb) {
-					/* We don't want any surprise for the first level */
-					final List<IAnimate> result = new ArrayList<IAnimate>(8);
-
-					/* Three non sleeping rats and a sleeping rat */
-					for (int i = 0; i < 4; i++) {
-						result.add(mf.createMonster(MKind.RAT, createMAS(i == 3)));
-					}
-
-					/* A non-sleeping leader */
-					result.add(mf.createMonster(MKind.RAT_LEADER, createMAS(false)));
-
-					/* Two kobolds */
-					result.add(mf.createMonster(MKind.KOBOLD));
-					result.add(mf.createMonster(MKind.KOBOLD));
-
-					/* A non-leader sleeping goblin */
-					result.add(mf.createMonster(MKind.GOBLIN, true));
-
-					/* A ghost */
-					result.add(mf.createMonster(MKind.WHITE_GHOST));
-
-					return result;
-				}
-			};
-
-		final IMonsterGenerator base = new DMMonsterGenerator(mf, depth);
-		if (depth == 3) {
-			final IMonsterGenerator snd = new IMonsterGenerator.SingleMonsterGenerator() {
-				@Override
-				protected IAnimate getMonster(RNG stableRNG) {
-					final MKind mkind = stableRNG.getRandomElement(MKind.BABY_DRAGON_KINDS);
-					/*
-					 * This baby dragon is always sleeping, because it is a difficult monster at
-					 * this level. In addition, Level takes care of placing dragons on optional
-					 * paths (i.e. not on the path between the stairs).
-					 */
-					return mf.createMonster(mkind, true);
-				}
-
-			};
-			return new IMonsterGenerator.Union(base, snd);
-		}
-
-		return base;
+		if (img == null)
+			img = new DMNewNewMonsterGenerator();
+		return img;
 	}
-
-	private IItemGenerator iig;
 
 	@Override
 	public IItemGenerator getItemGenerator(int depth) {

@@ -9,6 +9,8 @@ import static com.hgames.core.monster.MKind.GOBLIN_LEADER;
 import static com.hgames.core.monster.MKind.GOBLIN_NECROMANCER;
 import static com.hgames.core.monster.MKind.GOBLIN_NINJA;
 import static com.hgames.core.monster.MKind.KOBOLD;
+import static com.hgames.core.monster.MKind.KOBOLD_WIZARD;
+import static com.hgames.core.monster.MKind.MOUNTAIN_TROLL;
 import static com.hgames.core.monster.MKind.MUD_GOLEM;
 import static com.hgames.core.monster.MKind.OGRE;
 import static com.hgames.core.monster.MKind.OGRE_SHAMAN;
@@ -17,6 +19,7 @@ import static com.hgames.core.monster.MKind.ORC_SHAMAN;
 import static com.hgames.core.monster.MKind.ORC_WITCH;
 import static com.hgames.core.monster.MKind.RAT;
 import static com.hgames.core.monster.MKind.RAT_LEADER;
+import static com.hgames.core.monster.MKind.TROLL;
 import static com.hgames.core.monster.MKind.URUK_HAI;
 import static com.hgames.core.monster.MKind.WHITE_GHOST;
 import static com.hgames.core.monster.MKind.WHITE_SPIDER;
@@ -24,31 +27,33 @@ import static com.hgames.rhogue.generation.monsters.group.MGGBuilder.or;
 import static com.hgames.rhogue.generation.monsters.group.MGGBuilder.roulette;
 import static com.hgames.rhogue.generation.monsters.group.MGGBuilder.roulette3;
 
-import java.util.Collection;
+import java.io.Serializable;
 import java.util.List;
 
 import com.hgames.core.Global;
+import com.hgames.core.gridelement.Animates;
 import com.hgames.core.gridelement.IAnimate;
 import com.hgames.core.level.Level;
 import com.hgames.core.monster.DragonColor;
+import com.hgames.core.monster.HMonstersGenerator;
 import com.hgames.core.monster.MKind;
 import com.hgames.core.monster.TotemKind;
 import com.hgames.lib.collection.list.Lists;
 import com.hgames.lib.collection.multiset.EnumMultiset;
 import com.hgames.rhogue.Tags;
+import com.hgames.rhogue.generation.monsters.generator.DelegatingMG;
 import com.hgames.rhogue.generation.monsters.generator.IMonstersGenerator;
 import com.hgames.rhogue.generation.monsters.generator.MonstersGenerator;
-import com.hgames.rhogue.generation.monsters.group.IMonstersFactory;
 import com.hgames.rhogue.generation.monsters.group.IMonstersGroupGenerator;
 import com.hgames.rhogue.generation.monsters.group.MGGBuilder;
 import com.hgames.rhogue.rng.ProbabilityTable;
 
-import squidpony.squidmath.RNG;
-
 /**
+ * The mosnter generator used in Dungeon Mercenary.
+ * 
  * @author smelC
  */
-public class DMNewNewMonsterGenerator implements IMonstersGenerator<MKind, IAnimate> {
+public class DMNewNewMonsterGenerator implements HMonstersGenerator, Serializable {
 
 	private static final IMonstersGroupGenerator<MKind, IAnimate> BABY_DRAGONS;
 	private static final IMonstersGroupGenerator<MKind, IAnimate> GOBLINS_SPICING = or(GOBLIN_LEADER, GOBLIN_NINJA,
@@ -76,35 +81,66 @@ public class DMNewNewMonsterGenerator implements IMonstersGenerator<MKind, IAnim
 		TOTEMS = MGGBuilder.or(individualTotems);
 	}
 
-	protected final int depth;
+	protected final EnumMultiset<MKind> generateds;
+	/**
+	 * A set used by {@link Interceptor} to set monster sleeping. Reset before every
+	 * call to {@link #generate(int)}.
+	 */
+	protected transient EnumMultiset<MKind> sleepers;
+
+	private static final long serialVersionUID = -2192333840171035791L;
 
 	// FIXME Add CHAOS_DANCER, KNIGHT, and PINK_SPIDER
 
-	public DMNewNewMonsterGenerator(int depth) {
-		this.depth = depth;
+	public DMNewNewMonsterGenerator() {
+		this.generateds = EnumMultiset.noneOf(MKind.class);
+		this.sleepers = EnumMultiset.noneOf(MKind.class);
 	}
 
 	@Override
-	public void generate(IMonstersFactory<MKind, IAnimate> factory, RNG rng, Collection<IAnimate> acc, int size) {
-		final IMonstersGenerator<MKind, IAnimate> generator = getGenerator();
+	public IMonstersGenerator<MKind, IAnimate> getDepthSpecificGenerator(int depth) {
+		if (sleepers == null) {
+			/* this has been deserialized */
+			sleepers = EnumMultiset.noneOf(MKind.class);
+		} else
+			sleepers.clear();
+
+		final IMonstersGenerator<MKind, IAnimate> base = generate(depth);
+		assert base != null;
+		return new Interceptor(base);
+	}
+
+	/**
+	 * Call to do when a monster was generated externally (special room/quest).
+	 * 
+	 * @param mkind
+	 */
+	public void markGenerated(MKind mkind) {
+		generateds.add(mkind);
+	}
+
+	private IMonstersGenerator<MKind, IAnimate> generate(int depth) {
+		assert sleepers.isEmpty();
+		final IMonstersGenerator<MKind, IAnimate> generator = getGenerator(depth);
 		if (generator == null) {
 			Global.errLog(Tags.GENERATION, "No monster generator for depth " + depth);
 			final int correction = depth < 1 ? 1 : Level.MAX_DEPTH;
 			Global.errLog(Tags.GENERATION, "Instead using generator for depth " + correction);
-			new DMNewNewMonsterGenerator(correction).generate(factory, rng, acc, size);
+			return getGenerator(correction);
 		} else {
-			generator.generate(factory, rng, acc, size);
+			return generator;
 		}
 	}
 
 	/** @return The generator, or null if the depth is unrecognized. */
-	private /* @Nullable */ IMonstersGenerator<MKind, IAnimate> getGenerator() {
-		if (depth == 1) {
+	private /* @Nullable */ IMonstersGenerator<MKind, IAnimate> getGenerator(int depth) {
+		if (depth == 1) { // Do not use Level.STARTING_DEPTH: handier when changing it for testing
 			final EnumMultiset<MKind> mset = EnumMultiset.noneOf(MKind.class);
 			mset.multiAdd(RAT, 4);
 			mset.add(RAT_LEADER);
 			mset.multiAdd(KOBOLD, 2);
-			mset.add(GOBLIN); // FIXME Make me sleepy
+			mset.add(GOBLIN);
+			sleepers.add(GOBLIN);
 			mset.add(WHITE_GHOST);
 			return MGGBuilder.list(mset);
 		} else if (depth == 2) {
@@ -113,8 +149,8 @@ public class DMNewNewMonsterGenerator implements IMonstersGenerator<MKind, IAnim
 			table.add(KOBOLD, 3);
 			table.add(roulette(GOBLIN, GOBLIN_LEADER), 3);
 			table.add(RAT, 6);
-			// FIXME CH. Should be made sleeping
 			final IMonstersGroupGenerator<MKind, IAnimate> must = CHAOS_FAIRY;
+			sleepers.add(CHAOS_FAIRY);
 			return MonstersGenerator.create(must, or(table));
 		} else if (depth == 3) {
 			final ProbabilityTable<IMonstersGroupGenerator<MKind, IAnimate>> table = ProbabilityTable.create(5);
@@ -183,13 +219,69 @@ public class DMNewNewMonsterGenerator implements IMonstersGenerator<MKind, IAnim
 			table.add(MUD_GOLEM, 2);
 			table.add(ORC, 2);
 			/* First depth with OGRE_SHAMAN, used in DMItemGenerator */
-			table.add(roulette3(OGRE, OGRE_SHAMAN), 4);
+			table.add(roulette3(OGRE, OGRE_SHAMAN), 3);
 			table.add(BLACK_SPIDER, 1);
 			table.add(TOTEMS, 1);
 			table.add(URUK_HAI, 2);
 			return MonstersGenerator.create(or(table));
+		} else if (depth == 11) {
+			final ProbabilityTable<IMonstersGroupGenerator<MKind, IAnimate>> table = ProbabilityTable.create(5);
+			table.add(BABY_DRAGONS, 1);
+			table.add(MUD_GOLEM, 1);
+			table.add(ORC, 2);
+			table.add(roulette3(OGRE, OGRE_SHAMAN), 4);
+			table.add(BLACK_SPIDER, 1);
+			table.add(TOTEMS, 1);
+			table.add(TROLL, 1);
+			table.add(URUK_HAI, 2);
+			return MonstersGenerator.create(or(table));
+		} else if (depth == 12) {
+			final ProbabilityTable<IMonstersGroupGenerator<MKind, IAnimate>> table = ProbabilityTable.create(5);
+			table.add(MUD_GOLEM, 1);
+			table.add(ORC, 1);
+			table.add(roulette3(OGRE, OGRE_SHAMAN), 3);
+			table.add(BLACK_SPIDER, 1);
+			table.add(TROLL, 1);
+			table.add(URUK_HAI, 1);
+			return MonstersGenerator.create(or(KOBOLD_WIZARD, TROLL), or(table));
+		} else if (depth == 13 || depth == Level.MAX_DEPTH) {
+			final ProbabilityTable<IMonstersGroupGenerator<MKind, IAnimate>> table = ProbabilityTable.create(5);
+			table.add(MUD_GOLEM, 1);
+			table.add(roulette3(OGRE, OGRE_SHAMAN), 2);
+			table.add(BLACK_SPIDER, 1);
+			table.add(TROLL, 2);
+			table.add(MOUNTAIN_TROLL, 2);
+			table.add(URUK_HAI, 1);
+			return MonstersGenerator.create(or(KOBOLD_WIZARD, TROLL), or(table));
 		} else
 			return null;
 	}
 
+	/**
+	 * @author smelC
+	 */
+	private class Interceptor extends DelegatingMG<MKind, IAnimate> {
+
+		protected Interceptor(IMonstersGenerator<MKind, IAnimate> delegate) {
+			super(delegate);
+		}
+
+		@Override
+		protected void intercept(List<IAnimate> generateds_) {
+			final int sz = generateds_.size();
+			final EnumMultiset<MKind> sleeperz = DMNewNewMonsterGenerator.this.sleepers;
+			assert sleeperz != null;
+			for (int i = 0; i < sz; i++) {
+				final IAnimate generated = generateds_.get(i);
+				final MKind mkind = generated.getMonsterKind();
+				if (1 <= sleepers.count(mkind)) {
+					Animates.setSleeping(generated);
+					final boolean rmed = sleepers.remove(mkind);
+					assert rmed;
+				}
+				DMNewNewMonsterGenerator.this.generateds.add(mkind);
+			}
+		}
+
+	}
 }

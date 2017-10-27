@@ -7,18 +7,17 @@ import java.util.List;
 import com.hgames.core.game.Game.UnbuildableLevel;
 import com.hgames.core.grid.IGridConfiguration;
 import com.hgames.core.grid.ILevelColors;
-import com.hgames.core.gridelement.IAnimate;
 import com.hgames.core.gridelement.wall.Altar;
 import com.hgames.core.gridelement.wall.ForgeKind;
 import com.hgames.core.item.IItemGenerator;
 import com.hgames.core.level.IQuest.QuestKind;
 import com.hgames.core.level.specialroom.SpecialRoomCreator;
 import com.hgames.core.level.specialroom.SpecialRoomKind;
+import com.hgames.core.monster.HMonstersGenerator;
 import com.hgames.core.monster.MKind;
 import com.hgames.core.persistent.ITextMapInAssetsLoader;
 import com.hgames.core.pool.HPool;
 import com.hgames.lib.collection.multiset.EnumMultiset;
-import com.hgames.rhogue.generation.monsters.generator.IMonstersGenerator;
 
 import squidpony.squidmath.RNG;
 
@@ -51,9 +50,9 @@ public interface LevelGenerator extends Serializable {
 
 	/**
 	 * @param depth
-	 * @return How to generate monsters in a level at {@code depth}.
+	 * @return How to generate monsters
 	 */
-	public IMonstersGenerator<MKind, IAnimate> getMonsterGenerator(int depth);
+	public HMonstersGenerator getMonsterGenerator();
 
 	/**
 	 * @param depth

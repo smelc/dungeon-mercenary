@@ -37,11 +37,12 @@ import com.hgames.core.monster.Monsters.MonstersFactory;
  * @see DMLevelGenerator
  * @see DMNewMonsterGenerator The new implementation
  */
+@Deprecated
 public class DMMonsterGenerator extends IMonsterGenerator.AbstractRuleThemAll {
 
 	protected final int depth;
 
-	public DMMonsterGenerator(MonstersFactory mf, int depth) {
+	public DMMonsterGenerator(@SuppressWarnings("unused") MonstersFactory mf, int depth) {
 		super(mf);
 		this.depth = depth;
 	}
@@ -331,8 +332,7 @@ public class DMMonsterGenerator extends IMonsterGenerator.AbstractRuleThemAll {
 		case RAT_LEADER:
 		case RED_DRAGON:
 		case SKELETON:
-		case TOTEM_FURY: // FIXME CH When a disjunction becomes possible, add those 5
-			// at depth 3
+		case TOTEM_FURY:
 		case TOTEM_REGENERATION:
 		case TOTEM_SLOWNESS:
 		case TOTEM_HASTE:

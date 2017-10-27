@@ -14,6 +14,7 @@ import com.hgames.core.messages.english.EnglishMessages;
 import com.hgames.core.monster.MKind;
 import com.hgames.core.monster.Monsters.MonstersFactory;
 import com.hgames.lib.collection.multiset.EnumMultiset;
+import com.hgames.rhogue.generation.monsters.generator.IMonstersGenerator;
 
 import squidpony.squidmath.RNG;
 
@@ -43,7 +44,8 @@ public class MonsterGeneratorTest {
 		final DMMonsterGenerator gen = new DMMonsterGenerator(mf, depth);
 		print(indent, gen.getClass(), msgs, gen.getMonsters(rng, NB_MONSTERS), depth);
 
-		final DMNewNewMonsterGenerator newGen = new DMNewNewMonsterGenerator(depth);
+		final IMonstersGenerator<MKind, IAnimate> newGen = new DMNewNewMonsterGenerator()
+				.getDepthSpecificGenerator(depth);
 		final List<IAnimate> acc = new ArrayList<IAnimate>(NB_MONSTERS);
 		newGen.generate(mf, rng, acc, NB_MONSTERS);
 		print(indent, newGen.getClass(), msgs, acc, depth);

@@ -888,9 +888,4 @@ public enum MKind implements IMonstersGenerator<MKind, IAnimate>, IMonstersGroup
 	public void generate(IMonstersFactory<MKind, IAnimate> factory, RNG rng, Collection<IAnimate> acc) {
 		acc.add(factory.create(this));
 	}
-
-	@Override
-	public int size(boolean minOrMax) {
-		return 1;
-	}
 }

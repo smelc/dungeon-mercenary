@@ -33,7 +33,6 @@ import com.hgames.core.level.IQuest.QuestKind;
 import com.hgames.core.level.MapGenerator.RawMap;
 import com.hgames.core.level.PlacementFallbackStrategy.FallbackStrategyKind;
 import com.hgames.core.monster.AI;
-import com.hgames.core.monster.IMonsterGenerator;
 import com.hgames.core.monster.MKind;
 import com.hgames.core.monster.MKind.FMKind;
 import com.hgames.core.monster.Monsters;
@@ -44,6 +43,7 @@ import com.hgames.rhogue.Tags;
 import com.hgames.rhogue.generation.map.Dungeon;
 import com.hgames.rhogue.generation.monsters.generator.IMonstersGenerator;
 import com.hgames.rhogue.generation.monsters.group.IMonstersFactory;
+import com.hgames.rhogue.generation.monsters.group.IMonstersGroupGenerator;
 import com.hgames.rhogue.zone.NineOrTenCellsZone;
 import com.hgames.rhogue.zone.Zones;
 
@@ -1029,7 +1029,7 @@ public class LevelPlacement extends LightLevelPlacement {
 	 *            null.
 	 * @return Monsters that have been placed.
 	 */
-	HashSet<IAnimate> placeMonsters(LevelGenerator lg, IItemGenerator iig, RawMap gmap,
+	HashSet<IAnimate> placeMonsters(HPool pool, LevelGenerator lg, IItemGenerator iig, RawMap gmap,
 			/* @Nullable */ Collection<IAnimate> inamovible) {
 		if (instructions != null && instructions.getAnimates() != null) {
 			return placeMonstersAsInstructed();
@@ -1044,18 +1044,19 @@ public class LevelPlacement extends LightLevelPlacement {
 
 		// To transition:
 		final IMonstersFactory<MKind, IAnimate> mf = new Monsters.MonstersFactory(stable);
-		final IMonstersGenerator<MKind, IAnimate> monsterGenerator = lg.getMonsterGenerator(level.depth);
+		final IMonstersGenerator<MKind, IAnimate> monsterGenerator = lg.getMonsterGenerator()
+				.getDepthSpecificGenerator(level.depth);
 		final int mnum = lg.getNumberOfMonsters(level.depth);
-		final Set<IAnimate> monstersToPut = new HashSet<>(mnum);
+		final ArrayList<IAnimate> monstersToPut = pool.obtainALA();
 		monsterGenerator.generate(mf, stable, monstersToPut, mnum);
 		if (Global.DEBUG) {
 			final int sz = monstersToPut.size();
 			Global.infoLog(Tags.GENERATION, sz + " monster" + (sz == 1 ? "has" : "s have") + " to be put");
 		}
-		monsterGenerator.groupify(stable, monstersToPut);
+		Monsters.groupify(stable, monstersToPut);
 		assert LevelPlacement.disjointGroups(monstersToPut);
-		final HashSet<IAnimate> result = new HashSet<>(monstersToPut.size());
 		final int nbTodos = monstersToPut.size();
+		final HashSet<IAnimate> result = new HashSet<IAnimate>(nbTodos);
 		/*
 		 * I don't cache the grid's map, because it is muted within the loop. Even if it
 		 * should work, it would be brittle.
@@ -1140,6 +1141,8 @@ public class LevelPlacement extends LightLevelPlacement {
 			}
 			/* Loop on next monster */
 		}
+
+		pool.freeALA(monstersToPut);
 
 		if (result.size() < nbTodos) {
 			Global.logIfDebug(Tags.GENERATION,
@@ -1493,9 +1496,11 @@ public class LevelPlacement extends LightLevelPlacement {
 				lg.generatedQuestCallback(QuestKind.ABANDONED_THRONE_ROOM);
 			} else {
 				final MonstersFactory mf = getMonstersFactory();
-				final IMonsterGenerator.ByNumber img = IQuest.QuestUtil.monsterGeneratorForGoblinQuest(mf, queenOrKing);
-				final List<IAnimate> monsters = img.getMonsters(stable, /* doesn't matter */ 0);
-				img.groupify(stable, monsters);
+				final IMonstersGroupGenerator<MKind, IAnimate> imgg = IQuest.QuestUtil
+						.monsterGeneratorForGoblinQuest(queenOrKing);
+				final ArrayList<IAnimate> monsters = pool.obtainALA();
+				imgg.generate(mf, stable, monsters);
+				Monsters.groupify(stable, monsters);
 				/*
 				 * We want the king/queen to be first, because the first monster has more chance
 				 * to be put.
@@ -1528,6 +1533,7 @@ public class LevelPlacement extends LightLevelPlacement {
 						forbiddenChestLocations.add(monster.toCoord());
 					}
 				}
+				pool.freeALA(monsters);
 			}
 
 			final Collection<Coord> mandatoryPath = rmap.getMandatoryPath();
@@ -1754,7 +1760,7 @@ public class LevelPlacement extends LightLevelPlacement {
 		throw Utils.newUnmatchedMapCellKind(mc);
 	}
 
-	static boolean disjointGroups(Set<IAnimate> monsters) {
+	static boolean disjointGroups(Iterable<IAnimate> monsters) {
 		final Set<IGroup> groups = new HashSet<>();
 		for (IAnimate monster : monsters) {
 			final IGroup group = monster.getGroup();

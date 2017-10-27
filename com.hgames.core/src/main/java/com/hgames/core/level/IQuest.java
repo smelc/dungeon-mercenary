@@ -1,10 +1,11 @@
 package com.hgames.core.level;
 
 import com.hgames.core.Utils;
+import com.hgames.core.gridelement.IAnimate;
 import com.hgames.core.group.IGroup.GroupKind;
-import com.hgames.core.monster.IMonsterGenerator;
 import com.hgames.core.monster.MKind;
-import com.hgames.core.monster.Monsters.MonstersFactory;
+import com.hgames.rhogue.generation.monsters.group.IMonstersGroupGenerator;
+import com.hgames.rhogue.generation.monsters.group.MGGBuilder;
 
 /**
  * @author smelC
@@ -44,65 +45,16 @@ public interface IQuest {
 			return mkind == MKind.SKELETON;
 		}
 
-		public static IMonsterGenerator.ByNumber monsterGeneratorForGoblinQuest(MonstersFactory mf,
-				final boolean queenOrKing) {
-			return new IMonsterGenerator.ByNumber(mf) {
-				@Override
-				protected int getSize(MKind mkind, boolean min) {
-					switch (mkind) {
-					case GOBLIN:
-						return (min ? 3 : 5) + (queenOrKing ? 0 : 1);
-					case GOBLIN_KING:
-						return queenOrKing ? 0 : 1;
-					case GOBLIN_LEADER:
-					case GOBLIN_NECROMANCER:
-					case GOBLIN_NINJA:
-						return min ? 1 : (queenOrKing ? 1 : 2);
-					case GOBLIN_QUEEN:
-						return queenOrKing ? 1 : 0;
-					case GOBLIN_ASSASSIN:
-						return 0;
-					case BLACK_SPIDER:
-					case CHAOS_DANCER:
-					case CHAOS_DOG:
-					case CHAOS_FAIRY:
-					case GREEN_BABY_DRAGON:
-					case BLUE_BABY_DRAGON:
-					case GREEN_DRAGON:
-					case BLUE_DRAGON:
-					case BLACK_DRAGON:
-					case RED_DRAGON:
-					case GOLD_DRAGON:
-					case KNIGHT:
-					case KOBOLD:
-					case KOBOLD_WIZARD:
-					case MUD_GOLEM:
-					case OGRE:
-					case OGRE_SHAMAN:
-					case ORC:
-					case ORC_SHAMAN:
-					case ORC_WITCH:
-					case PINK_SPIDER:
-					case PLAYER:
-					case RAT:
-					case RAT_LEADER:
-					case SKELETON:
-					case URUK_HAI:
-					case WHITE_GHOST:
-					case WHITE_SPIDER:
-					case TOTEM_FURY:
-					case TOTEM_REGENERATION:
-					case TOTEM_SLOWNESS:
-					case TOTEM_HASTE:
-					case TOTEM_TOUGHNESS:
-					case TROLL:
-					case MOUNTAIN_TROLL:
-					case YOUNG_VAMPIRE:
-						return 0;
-					}
-					throw Utils.newUnmatchedISE(mkind);
-				}
-			};
+		public static IMonstersGroupGenerator<MKind, IAnimate> monsterGeneratorForGoblinQuest(boolean queenOrKing) {
+			final IMonstersGroupGenerator<MKind, IAnimate> goblins = MGGBuilder.list(MKind.GOBLIN, 3,
+					5 + (queenOrKing ? 0 : 1));
+			final MKind ruler = queenOrKing ? MKind.GOBLIN_QUEEN : MKind.GOBLIN_KING;
+			final int spiceMax = 1 + (queenOrKing ? 0 : 1);
+			final IMonstersGroupGenerator<MKind, IAnimate> spices = MGGBuilder.and(
+					MGGBuilder.<MKind, IAnimate>list(MKind.GOBLIN_LEADER, 1, spiceMax),
+					MGGBuilder.<MKind, IAnimate>list(MKind.GOBLIN_NECROMANCER, 1, spiceMax),
+					MGGBuilder.<MKind, IAnimate>list(MKind.GOBLIN_NINJA, 1, spiceMax));
+			return MGGBuilder.and(goblins, ruler, spices);
 		}
 	}
 }

@@ -25,6 +25,8 @@ import squidpony.squidmath.RNG;
  */
 public class Animates {
 
+	private static final MutableInt MANY_COLORS_CONTRIB = MutableInt.create(0);
+
 	public static boolean allLiving(Collection<? extends IAnimate> aes) {
 		for (IAnimate ae : aes) {
 			if (ae.isDead()) {
@@ -139,7 +141,13 @@ public class Animates {
 		return 1 <= level;
 	}
 
-	private static final MutableInt MANY_COLORS_CONTRIB = MutableInt.create(0);
+	public static void setSleeping(IAnimate animate) {
+		if (animate.isPlayer()) {
+			Global.errLog(Tags.GAME, "A player should not be set sleeping. Not doing it.");
+			return;
+		}
+		animate.getAI().setSleeping();
+	}
 
 	/**
 	 * @param ae
