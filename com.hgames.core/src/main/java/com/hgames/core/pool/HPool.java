@@ -13,8 +13,8 @@ import com.hgames.core.gridelement.IMapCell.Floor.FloorAttribute;
 import com.hgames.core.lighting.HLightSource;
 import com.hgames.core.scheduling.Scheduler;
 import com.hgames.core.team.Team;
+import com.hgames.rhogue.zone.Zone;
 
-import squidpony.squidgrid.zone.Zone;
 import squidpony.squidmath.Coord;
 
 /**

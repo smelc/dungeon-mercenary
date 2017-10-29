@@ -23,8 +23,8 @@ import com.hgames.core.monster.Monsters.MonstersFactory;
 import com.hgames.lib.color.Colors;
 import com.hgames.rhogue.Tags;
 import com.hgames.rhogue.generation.corridor.Corridors;
+import com.hgames.rhogue.zone.Rectangle;
 
-import squidpony.squidgrid.mapping.Rectangle;
 import squidpony.squidmath.Coord;
 
 /**

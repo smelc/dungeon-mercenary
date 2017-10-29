@@ -16,7 +16,6 @@ import com.hgames.core.grid.IGridConfiguration;
 import com.hgames.core.grid.ILevelColors;
 import com.hgames.core.grid.TextMapParser;
 import com.hgames.core.grid.TextMapParser.TextMapBuildingInstructions;
-import com.hgames.core.gridelement.IAnimate;
 import com.hgames.core.gridelement.wall.Altar;
 import com.hgames.core.gridelement.wall.Altar.AltarKind;
 import com.hgames.core.gridelement.wall.ForgeKind;
@@ -35,6 +34,7 @@ import com.hgames.core.level.specialroom.assassincorridor.AssassinCorridorCreato
 import com.hgames.core.level.specialroom.closingroomtrap.ClosingRoomTrapCreator;
 import com.hgames.core.level.specialroom.treasurechoiceroom.TreasureChoiceRoomCreator;
 import com.hgames.core.level.specialroom.vampirecross.VampireCrossRoomCreator;
+import com.hgames.core.monster.HMonstersGenerator;
 import com.hgames.core.monster.MKind;
 import com.hgames.core.monster.Monsters.MonstersFactory;
 import com.hgames.core.persistent.ITextMapInAssetsLoader;
@@ -42,7 +42,6 @@ import com.hgames.core.pool.HPool;
 import com.hgames.lib.Ints;
 import com.hgames.lib.collection.multiset.EnumMultiset;
 import com.hgames.rhogue.Tags;
-import com.hgames.rhogue.generation.monsters.generator.IMonstersGenerator;
 
 import squidpony.squidmath.RNG;
 
@@ -192,7 +191,7 @@ public class DMLevelGenerator implements LevelGenerator {
 	}
 
 	@Override
-	public IMonstersGenerator<MKind, IAnimate> getMonsterGenerator(int depth) {
+	public HMonstersGenerator getMonsterGenerator() {
 		if (img == null)
 			img = new DMNewNewMonsterGenerator();
 		return img;

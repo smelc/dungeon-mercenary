@@ -29,9 +29,9 @@ import com.hgames.lib.color.Colors;
 import com.hgames.lib.color.IColor;
 import com.hgames.rhogue.Tags;
 import com.hgames.rhogue.game.IMessageService;
+import com.hgames.rhogue.zone.Zone;
 import com.hgames.rhogue.zone.Zones;
 
-import squidpony.squidgrid.zone.Zone;
 import squidpony.squidmath.Coord;
 
 /**

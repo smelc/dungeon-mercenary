@@ -11,10 +11,10 @@ import com.hgames.core.level.specialroom.SpecialRoomCreatorInput;
 import com.hgames.core.level.specialroom.SpecialRoomCreatorResult;
 import com.hgames.core.level.specialroom.SpecialRoomKind;
 import com.hgames.core.level.specialroom.SpecialRoomZoneRequest;
+import com.hgames.rhogue.zone.Rectangle;
+import com.hgames.rhogue.zone.Zone;
 import com.hgames.rhogue.zone.Zones;
 
-import squidpony.squidgrid.mapping.Rectangle;
-import squidpony.squidgrid.zone.Zone;
 import squidpony.squidmath.Coord;
 
 /**

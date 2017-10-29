@@ -11,9 +11,9 @@ import com.hgames.core.Utils;
 import com.hgames.core.pool.HPool;
 import com.hgames.rhogue.Tags;
 import com.hgames.rhogue.generation.map.Dungeon;
+import com.hgames.rhogue.zone.Zone;
 import com.hgames.rhogue.zone.Zones;
 
-import squidpony.squidgrid.zone.Zone;
 import squidpony.squidmath.Coord;
 
 /**

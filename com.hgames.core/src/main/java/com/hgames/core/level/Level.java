@@ -75,12 +75,12 @@ import com.hgames.rhogue.generation.map.DungeonSymbol;
 import com.hgames.rhogue.generation.monsters.generator.IMonstersGenerator;
 import com.hgames.rhogue.generation.monsters.group.IMonstersFactory;
 import com.hgames.rhogue.level.ILevel;
+import com.hgames.rhogue.zone.Rectangle;
+import com.hgames.rhogue.zone.Zone;
 
 import squidpony.squidai.DijkstraMap;
 import squidpony.squidgrid.Direction;
 import squidpony.squidgrid.mapping.DungeonUtility;
-import squidpony.squidgrid.mapping.Rectangle;
-import squidpony.squidgrid.zone.Zone;
 import squidpony.squidmath.AStarSearch;
 import squidpony.squidmath.Coord;
 import squidpony.squidmath.RNG;
@@ -312,7 +312,7 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 		final HPool pool = levelInput.global.getPool();
 
 		// 'iig' is used to place rewards close to dangerous monsters
-		this.monsters = placement.placeMonsters(lg, iig, gmap, null);
+		this.monsters = placement.placeMonsters(pool, lg, iig, gmap, null);
 
 		if (levelKind.accepts(QuestKind.CEMETERY))
 			placement.placeCemetery(lg, gmap);

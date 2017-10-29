@@ -44,15 +44,15 @@ import com.hgames.rhogue.generation.map.Dungeon;
 import com.hgames.rhogue.generation.monsters.generator.IMonstersGenerator;
 import com.hgames.rhogue.generation.monsters.group.IMonstersFactory;
 import com.hgames.rhogue.generation.monsters.group.IMonstersGroupGenerator;
+import com.hgames.rhogue.zone.ListZone;
 import com.hgames.rhogue.zone.NineOrTenCellsZone;
+import com.hgames.rhogue.zone.Rectangle;
+import com.hgames.rhogue.zone.Zone;
 import com.hgames.rhogue.zone.Zones;
 
 import squidpony.squidgrid.Direction;
 import squidpony.squidgrid.iterator.SquidIterators;
 import squidpony.squidgrid.mapping.DungeonUtility;
-import squidpony.squidgrid.mapping.Rectangle;
-import squidpony.squidgrid.zone.ListZone;
-import squidpony.squidgrid.zone.Zone;
 import squidpony.squidmath.Coord;
 import squidpony.squidmath.RNG;
 

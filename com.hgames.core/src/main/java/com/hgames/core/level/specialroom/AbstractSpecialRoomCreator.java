@@ -2,7 +2,7 @@ package com.hgames.core.level.specialroom;
 
 import java.util.List;
 
-import squidpony.squidgrid.zone.Zone;
+import com.hgames.rhogue.zone.Zone;
 
 /**
  * The common supertype of implementations of {@link SpecialRoomCreator}.

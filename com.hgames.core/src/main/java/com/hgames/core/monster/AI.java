@@ -9,9 +9,9 @@ import com.hgames.core.Global;
 import com.hgames.core.gridelement.IAnimate;
 import com.hgames.core.team.Team;
 import com.hgames.rhogue.Tags;
+import com.hgames.rhogue.zone.Zone;
 
 import squidpony.squidgrid.Direction;
-import squidpony.squidgrid.zone.Zone;
 import squidpony.squidmath.Coord;
 
 /**

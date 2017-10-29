@@ -5,8 +5,7 @@ import java.util.Collections;
 import java.util.List;
 
 import com.hgames.core.level.IEventHandler;
-
-import squidpony.squidgrid.zone.Zone;
+import com.hgames.rhogue.zone.Zone;
 
 /**
  * @author smelC

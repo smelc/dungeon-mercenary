@@ -1,6 +1,6 @@
 package com.hgames.core.level.specialroom;
 
-import squidpony.squidgrid.zone.Zone;
+import com.hgames.rhogue.zone.Zone;
 
 /**
  * @author smelC
