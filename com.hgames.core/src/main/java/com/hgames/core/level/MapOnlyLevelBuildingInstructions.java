@@ -6,7 +6,6 @@ import java.util.Map;
 
 import com.hgames.core.gridelement.wall.ForgeKind;
 import com.hgames.core.gridelement.wall.Altar.AltarKind;
-import com.hgames.core.level.MapGenerator.RawMap;
 import com.hgames.core.monster.MKind;
 
 import squidpony.squidmath.Coord;
@@ -16,14 +15,14 @@ import squidpony.squidmath.Coord;
  */
 public final class MapOnlyLevelBuildingInstructions extends ILevelBuildingInstructions.Skeleton {
 
-	protected final RawMap rawMap;
+	protected final DungeonContainer rawMap;
 
-	public MapOnlyLevelBuildingInstructions(RawMap rawMap) {
+	public MapOnlyLevelBuildingInstructions(DungeonContainer rawMap) {
 		this.rawMap = rawMap;
 	}
 
 	@Override
-	public RawMap getRawMap() {
+	public DungeonContainer getRawMap() {
 		return rawMap;
 	}
 

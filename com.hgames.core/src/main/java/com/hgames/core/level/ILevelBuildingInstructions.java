@@ -7,7 +7,6 @@ import com.hgames.core.Utils;
 import com.hgames.core.gridelement.wall.ForgeKind;
 import com.hgames.core.gridelement.wall.Altar.AltarKind;
 import com.hgames.core.level.IQuest.QuestKind;
-import com.hgames.core.level.MapGenerator.RawMap;
 import com.hgames.core.monster.MKind;
 
 import squidpony.squidmath.Coord;
@@ -17,7 +16,7 @@ import squidpony.squidmath.Coord;
  */
 public interface ILevelBuildingInstructions {
 
-	public RawMap getRawMap();
+	public DungeonContainer getRawMap();
 
 	public int getWidth();
 
@@ -97,13 +96,13 @@ public interface ILevelBuildingInstructions {
 
 		@Override
 		public final int getWidth() {
-			final RawMap rawMap = getRawMap();
+			final DungeonContainer rawMap = getRawMap();
 			return rawMap.getDungeon().getWidth();
 		}
 
 		@Override
 		public final int getHeight() {
-			final RawMap rawMap = getRawMap();
+			final DungeonContainer rawMap = getRawMap();
 			return rawMap.getDungeon().getHeight();
 		}
 

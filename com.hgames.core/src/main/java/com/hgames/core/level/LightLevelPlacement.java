@@ -36,7 +36,6 @@ import com.hgames.core.gridelement.wall.Stair.StairKind;
 import com.hgames.core.gridelement.wall.Torch;
 import com.hgames.core.gridelement.wall.VanillaWall;
 import com.hgames.core.item.Item;
-import com.hgames.core.level.MapGenerator.RawMap;
 import com.hgames.core.pool.HPool;
 import com.hgames.lib.collection.multiset.EnumMultiset;
 import com.hgames.lib.iterable.Iterables;
@@ -410,7 +409,7 @@ public class LightLevelPlacement {
 			assert false;
 			return Collections.emptyList();
 		}
-		final RawMap gmap = level.dungeonContainer;
+		final DungeonContainer gmap = level.dungeonContainer;
 
 		List<Coord> result = null;
 
@@ -904,7 +903,7 @@ public class LightLevelPlacement {
 		throw Utils.newUnmatchedMapCellKind(mc);
 	}
 
-	protected boolean isValidAltarCenter(RawMap gmap, AltarAffectedPerlinCells.PatternKind pk, Coord center) {
+	protected boolean isValidAltarCenter(DungeonContainer gmap, AltarAffectedPerlinCells.PatternKind pk, Coord center) {
 		if (!level.grid.isInGrid(center)) {
 			assert false;
 			return false;

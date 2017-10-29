@@ -47,7 +47,6 @@ import com.hgames.core.item.bomb.Bomb;
 import com.hgames.core.item.bomb.Bomb.BombKind;
 import com.hgames.core.level.ILevelBuildingInstructions.LevelKind;
 import com.hgames.core.level.IQuest.QuestKind;
-import com.hgames.core.level.MapGenerator.RawMap;
 import com.hgames.core.level.specialroom.SpecialRoomCreator;
 import com.hgames.core.level.specialroom.SpecialRoomCreatorInput;
 import com.hgames.core.level.specialroom.SpecialRoomCreatorResult;
@@ -101,7 +100,7 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 	public final int depth;
 
 	final Dungeon dungeon;
-	final RawMap dungeonContainer;
+	final DungeonContainer dungeonContainer;
 
 	/** The background colors in the map */
 	protected transient T[][] backgroundColors;
@@ -188,13 +187,13 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 
 	/**
 	 * Computed by
-	 * {@link #createNewMonsterLessGrid(ILevelBuildingInstructions, HPool, RNG, RNG, IGridConfiguration, RawMap, double)}
+	 * {@link #createNewMonsterLessGrid(ILevelBuildingInstructions, HPool, RNG, RNG, IGridConfiguration, DungeonContainer, double)}
 	 */
 	protected transient Set<Coord> waterPerlinAffectedCells = new HashSet<Coord>(32);
 
 	/**
 	 * Computed by
-	 * {@link LevelPlacement#placeMonsters(LevelGenerator, IItemGenerator, RawMap, Collection)}
+	 * {@link LevelPlacement#placeMonsters(LevelGenerator, IItemGenerator, DungeonContainer, Collection)}
 	 * .
 	 */
 	protected transient Set<Coord> firePerlinAffectedCells = new HashSet<Coord>(4);
@@ -259,7 +258,7 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 		if (instructions == null)
 			throw new UnbuildableLevel("Instructions are null. This is an internal bug.");
 		this.levelKind = instructions.getLevelKind();
-		final RawMap gmap = instructions.getRawMap();
+		final DungeonContainer gmap = instructions.getRawMap();
 		this.dungeonContainer = gmap;
 		this.mandatoryPath = gmap.getMandatoryPath();
 
@@ -1407,7 +1406,7 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 	 *         {@code rawMap}.
 	 */
 	protected Pair<Grid<T>, List<Coord>> createNewMonsterLessGrid(ILevelBuildingInstructions instructions,
-			ArrayBuilder<T> ab, HPool pool, RNG rng, RNG detail, IGridConfiguration config, RawMap gmap,
+			ArrayBuilder<T> ab, HPool pool, RNG rng, RNG detail, IGridConfiguration config, DungeonContainer gmap,
 			double torchDistribution) {
 		final int width = getWidth();
 		final int height = getHeight();

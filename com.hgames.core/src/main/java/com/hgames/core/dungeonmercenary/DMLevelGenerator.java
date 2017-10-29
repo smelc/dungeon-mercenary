@@ -21,12 +21,12 @@ import com.hgames.core.gridelement.wall.Altar.AltarKind;
 import com.hgames.core.gridelement.wall.ForgeKind;
 import com.hgames.core.item.IItemGenerator;
 import com.hgames.core.level.BarrelKind;
+import com.hgames.core.level.DungeonContainer;
 import com.hgames.core.level.ILevelBuildingInstructions;
 import com.hgames.core.level.ILevelBuildingInstructions.LevelKind;
 import com.hgames.core.level.IQuest.QuestKind;
 import com.hgames.core.level.Level;
 import com.hgames.core.level.LevelGenerator;
-import com.hgames.core.level.MapGenerator.RawMap;
 import com.hgames.core.level.MapOnlyLevelBuildingInstructions;
 import com.hgames.core.level.specialroom.SpecialRoomCreator;
 import com.hgames.core.level.specialroom.SpecialRoomKind;
@@ -130,7 +130,7 @@ public class DMLevelGenerator implements LevelGenerator {
 			} else
 				return dragonsDenMap;
 		} else {
-			final RawMap rawMap = new DMMapGenerator(stable).getRawMap(depth);
+			final DungeonContainer rawMap = new DMMapGenerator(stable).getRawMap(depth);
 			return new MapOnlyLevelBuildingInstructions(rawMap);
 		}
 	}

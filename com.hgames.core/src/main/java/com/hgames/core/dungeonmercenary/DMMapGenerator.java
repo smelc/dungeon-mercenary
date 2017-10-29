@@ -8,6 +8,7 @@ import com.hgames.core.Utils;
 import com.hgames.core.color.ForestColors;
 import com.hgames.core.color.MudColors;
 import com.hgames.core.game.Game.UnbuildableLevel;
+import com.hgames.core.level.DungeonContainer;
 import com.hgames.core.level.Level;
 import com.hgames.core.level.MapGenerator;
 import com.hgames.core.level.Searchs;
@@ -49,7 +50,7 @@ public class DMMapGenerator implements MapGenerator {
 	}
 
 	@Override
-	public RawMap getRawMap(int depth) throws UnbuildableLevel {
+	public DungeonContainer getRawMap(int depth) throws UnbuildableLevel {
 		final int width = getSize(depth, true);
 		final int height = getSize(depth, false);
 		final DungeonGenerator dg = new DungeonGenerator(stable, width, height);
@@ -106,7 +107,7 @@ public class DMMapGenerator implements MapGenerator {
 			betweenStairs = Utils.toHashSet(path);
 		}
 
-		final RawMap gmap = new RawMap(dungeon, betweenStairs);
+		final DungeonContainer gmap = new DungeonContainer(dungeon, betweenStairs);
 
 		return gmap;
 	}

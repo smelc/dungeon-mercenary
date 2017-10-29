@@ -11,10 +11,10 @@ import com.hgames.core.gridelement.wall.Altar.AltarKind;
 import com.hgames.core.gridelement.wall.ForgeKind;
 import com.hgames.core.gridelement.wall.ItemOnWall;
 import com.hgames.core.level.BarrelKind;
+import com.hgames.core.level.DungeonContainer;
 import com.hgames.core.level.ILevelBuildingInstructions;
 import com.hgames.core.level.ILevelBuildingInstructions.LevelKind;
 import com.hgames.core.level.Level;
-import com.hgames.core.level.MapGenerator.RawMap;
 import com.hgames.core.monster.MKind;
 import com.hgames.core.mutprimitive.MutableInt;
 import com.hgames.core.pool.HPool;
@@ -673,7 +673,7 @@ public class TextMapParser {
 		// FIXME CH Rename me
 		protected DungeonSymbol[][] cmap;
 
-		protected RawMap wrapper;
+		protected DungeonContainer wrapper;
 
 		/*
 		 * If you add a field initialized by querying the pool, don't forget to update
@@ -719,7 +719,7 @@ public class TextMapParser {
 		}
 
 		@Override
-		public RawMap getRawMap() {
+		public DungeonContainer getRawMap() {
 			return wrapper;
 		}
 
@@ -888,7 +888,7 @@ public class TextMapParser {
 				return;
 			}
 			final DungeonAdapter adapter = new DungeonAdapter(cmap);
-			this.wrapper = new RawMap(adapter.build());
+			this.wrapper = new DungeonContainer(adapter.build());
 		}
 
 		private String present(Coord c) {

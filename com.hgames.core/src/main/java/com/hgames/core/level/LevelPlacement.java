@@ -30,7 +30,6 @@ import com.hgames.core.item.IItemGenerator;
 import com.hgames.core.item.Item;
 import com.hgames.core.level.AltarAffectedPerlinCells.PatternKind;
 import com.hgames.core.level.IQuest.QuestKind;
-import com.hgames.core.level.MapGenerator.RawMap;
 import com.hgames.core.level.PlacementFallbackStrategy.FallbackStrategyKind;
 import com.hgames.core.monster.AI;
 import com.hgames.core.monster.MKind;
@@ -79,7 +78,7 @@ public class LevelPlacement extends LightLevelPlacement {
 	 * This method mutes {@link Level#floors} and
 	 * {@link Level#altarAffectedPerlinCells}.
 	 */
-	void placeAltars(EnumMap<AltarKind, Integer> map, RawMap gmap) {
+	void placeAltars(EnumMap<AltarKind, Integer> map, DungeonContainer gmap) {
 		if (instructions != null && instructions.getAltars() != null) {
 			placeAltarsAsInstructed();
 			return;
@@ -215,7 +214,7 @@ public class LevelPlacement extends LightLevelPlacement {
 		}
 	}
 
-	void placeBarrels(LevelGenerator lg, RawMap gmap) {
+	void placeBarrels(LevelGenerator lg, DungeonContainer gmap) {
 		final Map<Coord, BarrelKind> barrels = instructions.getBarrels();
 		if (barrels != null) {
 			placeBarrelsAsInstructed(barrels);
@@ -342,7 +341,7 @@ public class LevelPlacement extends LightLevelPlacement {
 	 *            A shared buffer of size 4.
 	 * @return {@code true} if the barrel spot could be placed
 	 */
-	private boolean placeBarrelsIn(RawMap gmap, Rectangle room, int howMany, BarrelKind bk, boolean dry,
+	private boolean placeBarrelsIn(DungeonContainer gmap, Rectangle room, int howMany, BarrelKind bk, boolean dry,
 			Coord[] corners_) {
 		assert bk != null;
 		final Coord[] corners = Rectangle.Utils.getAll4Corners(room, corners_);
@@ -391,7 +390,7 @@ public class LevelPlacement extends LightLevelPlacement {
 			BUFFER[j] = BUFFER[j - 1].counterClockwise();
 	}
 
-	private boolean placeBarrelsAround(RawMap gmap, Coord walkable, int howMany, BarrelKind bk, boolean dry) {
+	private boolean placeBarrelsAround(DungeonContainer gmap, Coord walkable, int howMany, BarrelKind bk, boolean dry) {
 		assert bk != null;
 		if (level.waterPerlinAffectedCells == null) {
 			if (Global.DEBUG)
@@ -568,7 +567,7 @@ public class LevelPlacement extends LightLevelPlacement {
 	 *            Where to record the monster if placed.
 	 * @return Whether the monster could be placed
 	 */
-	boolean placeDangerousMonster(IItemGenerator iig, RawMap gmap, IAnimate dangerous, Collection<IAnimate> acc) {
+	boolean placeDangerousMonster(IItemGenerator iig, DungeonContainer gmap, IAnimate dangerous, Collection<IAnimate> acc) {
 		final MKind mkind = dangerous.getMonsterKind();
 		final boolean initial = true;
 		final boolean waterborn = mkind.isWaterborn();
@@ -624,7 +623,7 @@ public class LevelPlacement extends LightLevelPlacement {
 	 *            Where to add monsters that have been placed
 	 * @return Whether 'monster' could be placed.
 	 */
-	boolean placeMonstersGroup(LevelGenerator lg, RawMap gmap, IAnimate monster, IGroup group_, Coord candidate,
+	boolean placeMonstersGroup(LevelGenerator lg, DungeonContainer gmap, IAnimate monster, IGroup group_, Coord candidate,
 			Collection<IAnimate> result) {
 		final Set<IAnimate> members = group_.getMembers();
 		final MKind mkind = monster.getMonsterKind();
@@ -711,7 +710,7 @@ public class LevelPlacement extends LightLevelPlacement {
 	 * @param acc
 	 *            Where to record placed monsters.
 	 */
-	private boolean placeFireCamp(IGroup group_, RawMap gmap, Collection<IAnimate> acc) {
+	private boolean placeFireCamp(IGroup group_, DungeonContainer gmap, Collection<IAnimate> acc) {
 		final Set<IAnimate> members = group_.getMembers();
 		final int nbMonsters = members.size();
 		if (nbMonsters == 0)
@@ -756,7 +755,7 @@ public class LevelPlacement extends LightLevelPlacement {
 	}
 
 	/* We don't need to record monsters, because they are engraved */
-	void placeCemetery(LevelGenerator lg, RawMap gmap) {
+	void placeCemetery(LevelGenerator lg, DungeonContainer gmap) {
 		if (instructions != null && instructions.getTombs() != null) {
 			placeTombsAsInstructed();
 			return;
@@ -1029,7 +1028,7 @@ public class LevelPlacement extends LightLevelPlacement {
 	 *            null.
 	 * @return Monsters that have been placed.
 	 */
-	HashSet<IAnimate> placeMonsters(HPool pool, LevelGenerator lg, IItemGenerator iig, RawMap gmap,
+	HashSet<IAnimate> placeMonsters(HPool pool, LevelGenerator lg, IItemGenerator iig, DungeonContainer gmap,
 			/* @Nullable */ Collection<IAnimate> inamovible) {
 		if (instructions != null && instructions.getAnimates() != null) {
 			return placeMonstersAsInstructed();
@@ -1357,7 +1356,7 @@ public class LevelPlacement extends LightLevelPlacement {
 	 * @param acc
 	 *            Where to record created monsters.
 	 */
-	boolean placeGoblinThroneRoom(HPool pool, LevelGenerator lg, IItemGenerator ig, RawMap rmap,
+	boolean placeGoblinThroneRoom(HPool pool, LevelGenerator lg, IItemGenerator ig, DungeonContainer rmap,
 			Collection<IAnimate> acc) {
 		final int d = level.depth;
 		final int queenProba = lg.questProbability(d, QuestKind.GOBLIN_QUEEN);
@@ -1408,7 +1407,7 @@ public class LevelPlacement extends LightLevelPlacement {
 	 * @param acc
 	 *            Where to add created monsters.
 	 */
-	private boolean buildGoblinThroneRoom(HPool pool, LevelGenerator lg, IItemGenerator iig, RawMap rmap,
+	private boolean buildGoblinThroneRoom(HPool pool, LevelGenerator lg, IItemGenerator iig, DungeonContainer rmap,
 			Rectangle room, boolean queenOrKing, boolean mustBeAbandoned, ByRef<Zone> redCarpetZone,
 			Collection<IAnimate> acc) {
 		if (Global.DEBUG)
@@ -1572,7 +1571,7 @@ public class LevelPlacement extends LightLevelPlacement {
 		}
 	}
 
-	private boolean putChestInThroneRoomAt(RawMap rmap, Coord c, /* @Nullable */ Item item) {
+	private boolean putChestInThroneRoomAt(DungeonContainer rmap, Coord c, /* @Nullable */ Item item) {
 		if (!DungeonUtility.inLevel(level.grid.map, c))
 			return false;
 		final Collection<Coord> mandatoryPath = rmap.getMandatoryPath();
