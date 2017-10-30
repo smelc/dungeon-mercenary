@@ -65,7 +65,7 @@ public class MonsterTurnEvent<T> extends TurnEvent<T> {
 		if (handlePossibleFall())
 			return;
 
-		System.out.println(animate + " is playing");
+		// System.out.println(animate + " is playing");
 
 		run0();
 

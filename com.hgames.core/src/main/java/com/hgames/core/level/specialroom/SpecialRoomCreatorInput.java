@@ -12,10 +12,10 @@ import com.hgames.core.gridelement.IMapCell.Floor.FloorAttribute;
 import com.hgames.core.item.IItemGenerator;
 import com.hgames.core.item.Item;
 import com.hgames.core.level.Level;
+import com.hgames.core.level.LevelGenerator;
 import com.hgames.core.level.LightLevelPlacement;
 import com.hgames.core.monster.Monsters.MonstersFactory;
 import com.hgames.core.pool.HPool;
-import com.hgames.lib.collection.multiset.EnumMultiset;
 import com.hgames.rhogue.zone.Zone;
 import com.hgames.rhogue.zone.Zones;
 
@@ -29,11 +29,11 @@ public final class SpecialRoomCreatorInput {
 
 	private final HPool pool;
 
+	private final LevelGenerator lg;
 	/** The item generator for the level */
 	private final IItemGenerator iig;
 	private final RNG stable;
 	private final RNG detail;
-	protected final EnumMultiset<SpecialRoomKind> history;
 	protected /* @Nullable */ MonstersFactory mf;
 	protected final Level<?> level;
 	protected final SpecialRoomZones availables;
@@ -52,17 +52,16 @@ public final class SpecialRoomCreatorInput {
 	 *            A mutable list.
 	 * @param items
 	 *            Items to put in the level. Most important items are first, so
-	 *            implementors should likely hit this list from the end. This
-	 *            list should be muted when an item is consumed.
+	 *            implementors should likely hit this list from the end. This list
+	 *            should be muted when an item is consumed.
 	 */
-	public SpecialRoomCreatorInput(HPool pool, IItemGenerator iig, RNG stable, RNG detail,
-			EnumMultiset<SpecialRoomKind> history, Level<?> level, Set<Coord> pathBetweenStairs,
-			SpecialRoomZones availables, List<Item> items) {
+	public SpecialRoomCreatorInput(HPool pool, LevelGenerator lg, IItemGenerator iig, RNG stable, RNG detail,
+			Level<?> level, Set<Coord> pathBetweenStairs, SpecialRoomZones availables, List<Item> items) {
 		this.pool = pool;
+		this.lg = lg;
 		this.iig = iig;
 		this.stable = stable;
 		this.detail = detail;
-		this.history = history;
 		this.level = level;
 		this.pathBetweenStairs = pathBetweenStairs;
 		this.availables = availables;
@@ -85,8 +84,8 @@ public final class SpecialRoomCreatorInput {
 		return pool;
 	}
 
-	public EnumMultiset<SpecialRoomKind> getHistory() {
-		return history;
+	public int getCount(SpecialRoomKind srk) {
+		return lg.getCount(srk);
 	}
 
 	public MonstersFactory getMonstersFactory() {

@@ -50,7 +50,6 @@ import com.hgames.core.level.IQuest.QuestKind;
 import com.hgames.core.level.specialroom.SpecialRoomCreator;
 import com.hgames.core.level.specialroom.SpecialRoomCreatorInput;
 import com.hgames.core.level.specialroom.SpecialRoomCreatorResult;
-import com.hgames.core.level.specialroom.SpecialRoomKind;
 import com.hgames.core.level.specialroom.SpecialRoomZones;
 import com.hgames.core.monster.AI;
 import com.hgames.core.monster.MKind;
@@ -64,7 +63,6 @@ import com.hgames.lib.collection.Union;
 import com.hgames.lib.collection.Unions;
 import com.hgames.lib.collection.array.ArrayBuilder;
 import com.hgames.lib.collection.list.Lists;
-import com.hgames.lib.collection.multiset.EnumMultiset;
 import com.hgames.lib.collection.pair.Pair;
 import com.hgames.lib.color.IColor;
 import com.hgames.lib.color.ImmutableIColor;
@@ -239,7 +237,7 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 	 * @param detail
 	 *            The rng that doesn't matter for stability, seed-wise.
 	 * @param depth
-	 *            A depth greater than {@link #STARTING_DEPTH}.
+	 *            A depth greater in {@link #STARTING_DEPTH}-{@link #MAX_DEPTH}.
 	 * @throws UnbuildableLevel
 	 */
 	public Level(LevelInput<T> levelInput, LevelGenerator lg, RNG stable, RNG detail, int depth)
@@ -367,8 +365,7 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 		final SpecialRoomZones availables = new SpecialRoomZones(dungeon, needClassical, needCorridors);
 		availables.removeZonesAdjacentTo(start);
 		availables.removeZonesAdjacentTo(exit);
-		final EnumMultiset<SpecialRoomKind> shistory = lg.getSpecialRoomHistory();
-		final SpecialRoomCreatorInput input = new SpecialRoomCreatorInput(pool, iig, stable, detail, shistory, this,
+		final SpecialRoomCreatorInput input = new SpecialRoomCreatorInput(pool, lg, iig, stable, detail, this,
 				Collections.unmodifiableSet(mandatoryPath), availables, items);
 		for (SpecialRoomCreator srcreator : srcreators) {
 			final SpecialRoomCreatorResult created = srcreator.create(input);
@@ -387,6 +384,10 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 			if (!created.acceptsRandomItems())
 				forbiddenZonesForItems.add(zone);
 			availables.removeZone(zone);
+
+			/* Record creation */
+			lg.increaseCount(srcreator.getSpecialRoomKind());
+
 			if (availables.isEmpty())
 				/* Cannot add additional rooms */
 				break;

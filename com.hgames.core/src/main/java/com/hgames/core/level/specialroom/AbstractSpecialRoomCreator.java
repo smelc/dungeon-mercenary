@@ -32,7 +32,7 @@ public abstract class AbstractSpecialRoomCreator implements SpecialRoomCreator {
 
 	@Override
 	public /* @Nullable */ SpecialRoomCreatorResult create(SpecialRoomCreatorInput input) {
-		if (getOccurencesBound() <= input.getHistory().count(getSpecialRoomKind()))
+		if (getOccurencesBound() <= input.getCount(getSpecialRoomKind()))
 			return null;
 
 		final SpecialRoomZones zones = input.getAvailables();

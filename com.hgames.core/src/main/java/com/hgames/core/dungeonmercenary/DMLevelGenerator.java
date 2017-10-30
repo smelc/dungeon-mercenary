@@ -70,7 +70,7 @@ public class DMLevelGenerator implements LevelGenerator {
 
 	protected /* @Nullable */ EnumMap<QuestKind, Integer> numberDoneAlready;
 
-	private DMNewNewMonsterGenerator img;
+	private final DMNewNewMonsterGenerator img;
 	private IItemGenerator iig;
 
 	private static final long serialVersionUID = -4368549907880766437L;
@@ -81,6 +81,10 @@ public class DMLevelGenerator implements LevelGenerator {
 		this.mastersOfficeAtDepth3 = stable.nextInt(8) == 0;
 		/* 1/8 chance */
 		this.goblinBridgeAtDepth5 = stable.nextInt(8) == 0;
+
+		this.img = new DMNewNewMonsterGenerator();
+		if (mastersOfficeAtDepth3)
+			img.markGenerated(MKind.KOBOLD_WIZARD);
 	}
 
 	/**
@@ -192,8 +196,6 @@ public class DMLevelGenerator implements LevelGenerator {
 
 	@Override
 	public HMonstersGenerator getMonsterGenerator() {
-		if (img == null)
-			img = new DMNewNewMonsterGenerator();
 		return img;
 	}
 
@@ -446,8 +448,26 @@ public class DMLevelGenerator implements LevelGenerator {
 	}
 
 	@Override
-	public EnumMultiset<SpecialRoomKind> getSpecialRoomHistory() {
-		return specialRoomHistory;
+	public int getCount(SpecialRoomKind srk) {
+		return specialRoomHistory.count(srk);
+	}
+
+	@Override
+	public void increaseCount(SpecialRoomKind srk) {
+		specialRoomHistory.add(srk);
+
+		/* Extra stuff */
+		switch (srk) {
+		case ASSASSIN_CORRIDOR:
+			// FIXME CH Do that once and for all
+			img.markGenerated(MKind.GOBLIN_ASSASSIN);
+			break;
+		case CLOSING_ROOM_TRAP:
+		case PRISONER_ROOM:
+		case TREASURE_CHOICE_ROOM:
+		case VAMPIRE_CROSS:
+			break;
+		}
 	}
 
 	@Override

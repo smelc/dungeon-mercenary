@@ -17,7 +17,6 @@ import com.hgames.core.monster.HMonstersGenerator;
 import com.hgames.core.monster.MKind;
 import com.hgames.core.persistent.ITextMapInAssetsLoader;
 import com.hgames.core.pool.HPool;
-import com.hgames.lib.collection.multiset.EnumMultiset;
 
 import squidpony.squidmath.RNG;
 
@@ -133,7 +132,9 @@ public interface LevelGenerator extends Serializable {
 	 */
 	public void generatedQuestCallback(QuestKind qk);
 
-	public EnumMultiset<SpecialRoomKind> getSpecialRoomHistory();
+	public int getCount(SpecialRoomKind srk);
+
+	public void increaseCount(SpecialRoomKind srk);
 
 	public List<SpecialRoomCreator> getSpecialRoomCreators(int depth);
 
