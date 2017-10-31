@@ -6,6 +6,7 @@ import com.badlogic.gdx.backends.lwjgl.LwjglApplicationConfiguration;
 import com.hgames.core.ai.AIForAll;
 import com.hgames.gdx.closed.AndroidOrDesktopPlatformDependent;
 import com.hgames.gdx.closed.GdxApplicationAdapter;
+import com.hgames.gdx.closed.LevelGeneratorTest;
 import com.hgames.gdx.closed.PlatformDependent;
 import com.hgames.rhogue.tests.grid.GridIteratorsTest;
 
@@ -51,6 +52,7 @@ public class DesktopLauncher {
 	private static boolean staticChecks() {
 		assert AIForAll.staticCheck();
 		GridIteratorsTest.main(null);
+		LevelGeneratorTest.main(false);
 		return true;
 	}
 

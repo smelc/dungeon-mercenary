@@ -6,8 +6,8 @@ dependencies {
 
 sourceSets {
 	test {
-	    java {
-        	srcDir 'src/main/java'
-    	}
+	     java {
+        	srcDir 'src/test/java'
+    	     }
 	}
 }

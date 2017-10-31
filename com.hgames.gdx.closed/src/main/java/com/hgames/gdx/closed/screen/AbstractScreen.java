@@ -8,11 +8,11 @@ import com.hgames.core.Utils;
 import com.hgames.core.color.HColorCenter;
 import com.hgames.core.persistent.HProperties;
 import com.hgames.core.persistent.HPropertiesKeys;
-import com.hgames.gdx.closed.HAssetManager;
 import com.hgames.gdx.closed.HPanelBuilder;
 import com.hgames.gdx.closed.HPoolImpl;
 import com.hgames.gdx.closed.IPlatformDependent;
 import com.hgames.gdx.closed.PlatformDependent;
+import com.hgames.gdx.closed.assets.HAssetManager;
 import com.hgames.rhogue.Tags;
 
 import squidpony.squidgrid.gui.gdx.AbstractSquidScreen;

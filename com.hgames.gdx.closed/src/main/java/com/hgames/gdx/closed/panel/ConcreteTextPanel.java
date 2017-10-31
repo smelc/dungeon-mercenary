@@ -15,8 +15,8 @@ import com.hgames.core.SizeManager;
 import com.hgames.core.color.HColorCenter;
 import com.hgames.core.color.HColorCenter.Component;
 import com.hgames.gdx.closed.GDXGame;
-import com.hgames.gdx.closed.HAssetManager;
-import com.hgames.gdx.closed.HAssetManager.TextureKind;
+import com.hgames.gdx.closed.assets.HAssetManager;
+import com.hgames.gdx.closed.assets.HAssetManager.TextureKind;
 
 import squidpony.panel.IColoredString;
 import squidpony.squidgrid.gui.gdx.GDXMarkup;

@@ -4,13 +4,13 @@ import com.badlogic.gdx.Application.ApplicationType;
 import com.badlogic.gdx.ApplicationAdapter;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Graphics.DisplayMode;
-import com.badlogic.gdx.assets.loaders.resolvers.InternalFileHandleResolver;
 import com.badlogic.gdx.graphics.Color;
 import com.hgames.core.Global;
 import com.hgames.core.Utils;
 import com.hgames.core.color.HColorCenter;
 import com.hgames.core.persistent.HProperties;
 import com.hgames.core.persistent.HPropertiesKeys;
+import com.hgames.gdx.closed.assets.HAssetManager;
 import com.hgames.gdx.closed.color.ColorCenter;
 import com.hgames.gdx.closed.screen.AbstractScreen;
 import com.hgames.gdx.closed.screen.AbstractScreen.ScreenInput;
@@ -48,12 +48,6 @@ public final class GdxApplicationAdapter extends ApplicationAdapter {
 	public GdxApplicationAdapter(PlatformDependent ipd, String[] commandLine) {
 		this.ipd = ipd;
 		this.assetManager = new HAssetManager();
-		this.assetManager.setLoader(String.class, new TextFileAssetLoader(
-				/*
-				 * the default, see https://github.com/libgdx/libgdx/wiki
-				 * /Managing-your-assets#loading-assets
-				 */ new InternalFileHandleResolver()));
-
 		this.colorCenter = new ColorCenter(ipd.newRNG(), null);
 		this.desiredCellSize = -1;
 
@@ -81,9 +75,9 @@ public final class GdxApplicationAdapter extends ApplicationAdapter {
 
 		Global.infoLog(Tags.LIFE_CYCLE, "Receiving a CREATE event");
 		/*
-		 * #screen's creation is done in resize(), as a call to create() is
-		 * always followed by a call to resize(). This avoids creating a
-		 * StartupScreen that gets disposed right away.
+		 * #screen's creation is done in resize(), as a call to create() is always
+		 * followed by a call to resize(). This avoids creating a StartupScreen that
+		 * gets disposed right away.
 		 */
 	}
 
@@ -152,15 +146,14 @@ public final class GdxApplicationAdapter extends ApplicationAdapter {
 						/* It's not fullscreen now, let's change that */
 						final DisplayMode dm = Gdx.graphics.getDisplayMode();
 						final boolean set = Gdx.graphics.setFullscreenMode(dm);
-						Global.infoLog(Tags.SCREEN, set
-								? ("Changed display mode to fullscreen: " + dm.width + "x" + dm.height
+						Global.infoLog(Tags.SCREEN,
+								set ? ("Changed display mode to fullscreen: " + dm.width + "x" + dm.height
 										+ " to honor preferences")
-								: ("Could not switch to fullscreen (" + dm.width + "x" + dm.height + ")"));
+										: ("Could not switch to fullscreen (" + dm.width + "x" + dm.height + ")"));
 					}
 				} else {
 					/*
-					 * User does not want full screen. Is the current size the
-					 * one he prefers ?
+					 * User does not want full screen. Is the current size the one he prefers ?
 					 */
 					if (properties.containsKey(HPropertiesKeys.PREFERRED_WINDOW_WIDTH)
 							&& properties.containsKey(HPropertiesKeys.PREFERRED_WINDOW_HEIGHT)) {
@@ -173,21 +166,19 @@ public final class GdxApplicationAdapter extends ApplicationAdapter {
 								final DisplayMode dm = Gdx.graphics.getDisplayMode();
 								if (preferredWidth <= dm.width && preferredHeight <= dm.height) {
 									/* Can do it */
-									final boolean set = Gdx.graphics.setWindowedMode(preferredWidth,
-											preferredHeight);
+									final boolean set = Gdx.graphics.setWindowedMode(preferredWidth, preferredHeight);
 									Global.infoLog(Tags.SCREEN,
-											(set ? ("Could not honor preferred window size (" + preferredWidth
-													+ "x" + preferredHeight + ")")
-													: ("Changed window size to honor preferences") + " "
-															+ width + "x" + height));
+											(set ? ("Could not honor preferred window size (" + preferredWidth + "x"
+													+ preferredHeight + ")")
+													: ("Changed window size to honor preferences") + " " + width + "x"
+															+ height));
 								}
 							}
 						} catch (NumberFormatException __) {
 							/* Remove erroneous data */
 							properties.remove(HPropertiesKeys.PREFERRED_WINDOW_WIDTH);
 							properties.remove(HPropertiesKeys.PREFERRED_WINDOW_HEIGHT);
-							Global.infoLog(Tags.STORAGE,
-									"Cannot parse stored width and height. Erasing them.");
+							Global.infoLog(Tags.STORAGE, "Cannot parse stored width and height. Erasing them.");
 							ipd.writePreferences(properties);
 						}
 					}
@@ -214,8 +205,7 @@ public final class GdxApplicationAdapter extends ApplicationAdapter {
 			if (!Gdx.graphics.isFullscreen()) {
 				/* Save preferred windowed size */
 				final HProperties prefs = ipd.getProperties();
-				Global.infoLog(Tags.SCREEN,
-						"About to store preferred windowed size: " + width + "x" + height);
+				Global.infoLog(Tags.SCREEN, "About to store preferred windowed size: " + width + "x" + height);
 				prefs.setProperty(HPropertiesKeys.PREFERRED_WINDOW_WIDTH, String.valueOf(width));
 				prefs.setProperty(HPropertiesKeys.PREFERRED_WINDOW_HEIGHT, String.valueOf(height));
 				prefs.setProperty(HPropertiesKeys.PREFER_FULLSCREEN, String.valueOf(false));
@@ -233,8 +223,7 @@ public final class GdxApplicationAdapter extends ApplicationAdapter {
 
 	/**
 	 * @param desiredCellSize_
-	 *            The cell size to use, or {@code -1} to let this algorithm
-	 *            choose.
+	 *            The cell size to use, or {@code -1} to let this algorithm choose.
 	 * @return The cell size to use, trying to honor {@code desiredCellSize}.
 	 */
 	private int chooseCellSize(int desiredCellSize_, int screenWidth, int screenHeight) {

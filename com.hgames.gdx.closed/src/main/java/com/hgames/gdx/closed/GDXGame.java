@@ -66,6 +66,7 @@ import com.hgames.gdx.Disposables;
 import com.hgames.gdx.closed.actor.ConcreteHButton;
 import com.hgames.gdx.closed.actor.HButton;
 import com.hgames.gdx.closed.actor.UniformActor;
+import com.hgames.gdx.closed.assets.HAssetManager;
 import com.hgames.gdx.closed.game.MessageService;
 import com.hgames.gdx.closed.input.GameGestureListener;
 import com.hgames.gdx.closed.input.GameInputProcessor;
@@ -1080,11 +1081,6 @@ public final class GDXGame extends Game<Color> {
 	@Override
 	protected IEvent buildPlayerTurnEvent(IAnimate player) {
 		return new GDXPlayerTurnEvent(this, player);
-	}
-
-	@Override
-	protected Color[][] buildFreshColorArray(int width, int height) {
-		return new Color[width][height];
 	}
 
 	@Override

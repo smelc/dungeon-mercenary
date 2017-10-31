@@ -2051,10 +2051,14 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 		/**
 		 * @param instructions
 		 *            Can be null when reinitializing a level.
+		 * @param dwidth
+		 *            The dungeon's width (not the viewport's one)
+		 * @param dheight
+		 *            The dungeon's height (not the viewport's one)
 		 */
-		public LevelInput(Global global, ArrayBuilder<T> ab, HColorCenter<T> icf, Layers<T> layers, T[][] array,
-				/* @Nullable */ ILevelBuildingInstructions instructions) {
-			super(global, ab, icf, layers, array);
+		public LevelInput(Global global, ArrayBuilder<T> ab, HColorCenter<T> icf, Layers<T> layers, int dwidth,
+				int dheight, /* @Nullable */ ILevelBuildingInstructions instructions) {
+			super(global, ab, icf, layers, ab.build(dwidth, dheight, false));
 			this.instructions = instructions;
 		}
 
@@ -2198,7 +2202,9 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 		 * An empty instance.
 		 * 
 		 * @param width
+		 *            The minimum of the dungeon's width and the viewport's width.
 		 * @param height
+		 *            The minimum of the dungeon's height and the viewport's height.
 		 * @param c1
 		 *            An array forgotten by the caller.
 		 * @param c2
@@ -2210,6 +2216,7 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 		 * @param c5
 		 *            An array forgotten by the caller.
 		 */
+		@Deprecated
 		public Layers(int width, int height, T[][] c1, T[][] c2, T[][] c3, T[][] c4, T[][] c5) {
 			this.bgColors = c1;
 			this.symColors = c2;
@@ -2217,6 +2224,21 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 			this.lightsUnderFow = c3;
 			this.fow = c4;
 			this.lights = c5;
+		}
+
+		/**
+		 * An empty instance.
+		 * 
+		 * @param width
+		 * @param height
+		 */
+		public Layers(ArrayBuilder<T> ab, int width, int height) {
+			this.bgColors = ab.build(width, height, false);
+			this.symColors = ab.build(width, height, false);
+			this.symbols = new char[width][height];
+			this.lightsUnderFow = ab.build(width, height, false);
+			this.fow = ab.build(width, height, false);
+			this.lights = ab.build(width, height, false);
 		}
 
 		/**

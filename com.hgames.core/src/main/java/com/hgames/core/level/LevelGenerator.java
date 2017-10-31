@@ -15,7 +15,7 @@ import com.hgames.core.level.specialroom.SpecialRoomCreator;
 import com.hgames.core.level.specialroom.SpecialRoomKind;
 import com.hgames.core.monster.HMonstersGenerator;
 import com.hgames.core.monster.MKind;
-import com.hgames.core.persistent.ITextMapInAssetsLoader;
+import com.hgames.core.persistent.ITextMapsInAssetsLoader;
 import com.hgames.core.pool.HPool;
 
 import squidpony.squidmath.RNG;
@@ -28,7 +28,7 @@ import squidpony.squidmath.RNG;
  */
 public interface LevelGenerator extends Serializable {
 
-	public void reinit(ITextMapInAssetsLoader textMaploader, RNG stable);
+	public void reinit(ITextMapsInAssetsLoader textMaploader, RNG stable);
 
 	/** A debug-only method */
 	public boolean isInitialized();

@@ -37,7 +37,7 @@ import com.hgames.core.level.specialroom.vampirecross.VampireCrossRoomCreator;
 import com.hgames.core.monster.HMonstersGenerator;
 import com.hgames.core.monster.MKind;
 import com.hgames.core.monster.Monsters.MonstersFactory;
-import com.hgames.core.persistent.ITextMapInAssetsLoader;
+import com.hgames.core.persistent.ITextMapsInAssetsLoader;
 import com.hgames.core.pool.HPool;
 import com.hgames.lib.Ints;
 import com.hgames.lib.collection.multiset.EnumMultiset;
@@ -54,7 +54,7 @@ import squidpony.squidmath.RNG;
  */
 public class DMLevelGenerator implements LevelGenerator {
 
-	protected transient ITextMapInAssetsLoader assetLoader;
+	protected transient ITextMapsInAssetsLoader assetLoader;
 	protected transient RNG stable;
 	protected transient MonstersFactory mf;
 
@@ -75,12 +75,19 @@ public class DMLevelGenerator implements LevelGenerator {
 
 	private static final long serialVersionUID = -4368549907880766437L;
 
-	public DMLevelGenerator(ITextMapInAssetsLoader assetLoader, RNG stable) {
+	/**
+	 * @param assetLoader
+	 * @param stable
+	 * @param headless
+	 *            Give {@code false} to avoid requiring a working AssetLoader.
+	 */
+	public DMLevelGenerator(ITextMapsInAssetsLoader assetLoader, RNG stable, boolean headless) {
 		reinit(assetLoader, stable);
 		/* 1/8 chance */
-		this.mastersOfficeAtDepth3 = stable.nextInt(8) == 0;
+		this.mastersOfficeAtDepth3 = !headless && stable.nextInt(8) == 0;
 		/* 1/8 chance */
-		this.goblinBridgeAtDepth5 = stable.nextInt(8) == 0;
+		this.goblinBridgeAtDepth5 = !headless && stable.nextInt(8) == 0;
+		this.dragonsDenAtPenUltimateDepth = !headless;
 
 		this.img = new DMNewNewMonsterGenerator();
 		if (mastersOfficeAtDepth3)
@@ -93,7 +100,7 @@ public class DMLevelGenerator implements LevelGenerator {
 	 * @param assetLoaderToUse
 	 */
 	@Override
-	public void reinit(ITextMapInAssetsLoader assetLoaderToUse, RNG stableToUse) {
+	public void reinit(ITextMapsInAssetsLoader assetLoaderToUse, RNG stableToUse) {
 		this.assetLoader = assetLoaderToUse;
 		this.stable = stableToUse;
 		this.mf = new MonstersFactory(stableToUse);
@@ -578,7 +585,7 @@ public class DMLevelGenerator implements LevelGenerator {
 		Global.infoLog(Tags.CUSTOM_MAP, "Requesting the same custom map twice. This should work, but is unexpected.");
 	}
 
-	private static ILevelBuildingInstructions loadCustomMap(ITextMapInAssetsLoader assetLoader, HPool pool,
+	private static ILevelBuildingInstructions loadCustomMap(ITextMapsInAssetsLoader assetLoader, HPool pool,
 			LevelKind lkind) {
 		final String filename = toFilename(lkind);
 		if (filename == null) {

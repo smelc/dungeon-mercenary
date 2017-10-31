@@ -18,7 +18,7 @@ import com.hgames.core.level.Level;
 import com.hgames.core.level.LevelGenerator;
 import com.hgames.core.messages.IMessages;
 import com.hgames.core.monster.MKind;
-import com.hgames.core.persistent.ITextMapInAssetsLoader;
+import com.hgames.core.persistent.ITextMapsInAssetsLoader;
 import com.hgames.core.persistent.Save;
 import com.hgames.core.player.IWinOrLose;
 import com.hgames.core.player.KillList;
@@ -26,6 +26,7 @@ import com.hgames.gdx.closed.AnywhereInputProcessor;
 import com.hgames.gdx.closed.ColorArrayBuilder;
 import com.hgames.gdx.closed.GDXGame;
 import com.hgames.gdx.closed.IPlatformDependent;
+import com.hgames.gdx.closed.assets.TextMapsInAssetsLoader;
 import com.hgames.lib.color.IColor;
 import com.hgames.rhogue.Tags;
 
@@ -75,22 +76,18 @@ public class GameScreen extends AbstractScreen<Color> {
 		assert (save == null) != (clazz == null);
 
 		final RNG rng = save == null ? getIPlatformDependent().newRNG() : save.stable;
-		final ITextMapInAssetsLoader textMapInAssetsLoader = new ITextMapInAssetsLoader() {
-			@Override
-			public String getTextMapFromAssets(String filename) {
-				return getAssetManager().getTextMapFromAssets(filename);
-			}
-		};
+		final ITextMapsInAssetsLoader textMapInAssetsLoader = new TextMapsInAssetsLoader(getAssetManager());
 		final LevelGenerator lg;
+		final boolean headless = false;
 		if (save == null)
-			lg = new DMLevelGenerator(textMapInAssetsLoader, rng);
+			lg = new DMLevelGenerator(textMapInAssetsLoader, rng, headless);
 		else {
 			lg = save.lg;
 			lg.reinit(textMapInAssetsLoader, rng);
 		}
 		final GameInput<Color> gi = new GameInput<Color>(rng, global, si.screenSize, sizeManager.cellWidth,
 				ColorArrayBuilder.INSTANCE, getColorCenter(), lg, textMapInAssetsLoader,
-				si.ipd.getAchievementsAndHighScoresCenter(), clazz);
+				si.ipd.getAchievementsAndHighScoresCenter(), clazz, headless);
 		this.game = generateGame(gi, save);
 
 		Global.logIfDebug(Tags.INPUT, "Setting the game as input processor", false);

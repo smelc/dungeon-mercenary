@@ -59,7 +59,7 @@ import com.hgames.core.move.BumpInanimateMoveResolution;
 import com.hgames.core.move.CanGoMoveResolution;
 import com.hgames.core.move.IMoveResolution;
 import com.hgames.core.move.MoveOption;
-import com.hgames.core.persistent.ITextMapInAssetsLoader;
+import com.hgames.core.persistent.ITextMapsInAssetsLoader;
 import com.hgames.core.persistent.Save;
 import com.hgames.core.player.IWinOrLose;
 import com.hgames.core.player.KillList;
@@ -174,7 +174,7 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 			scheduler.reinit(this);
 
 		if (save == null)
-			this.lg = new DMLevelGenerator(gi.textMaploader, stable);
+			this.lg = new DMLevelGenerator(gi.textMaploader, stable, gi.headless);
 		else {
 			this.lg = save.lg;
 			assert this.lg.isInitialized();
@@ -1003,7 +1003,7 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 		final int width = toReinit.getWidth();
 		final int height = toReinit.getHeight();
 		return new Level.ReinitLevelInput<T>(global, ab, colorCenter, buildFreshLayers(width, height),
-				buildFreshColorArray(width, height));
+				buildFreshColorArray(width, height, false));
 	}
 
 	/**
@@ -1017,8 +1017,8 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 		final Dungeon dungeon = instructions.getRawMap().getDungeon();
 		final int width = dungeon.getWidth();
 		final int height = dungeon.getHeight();
-		return new Level.LevelInput<T>(global, ab, colorCenter, buildFreshLayers(width, height),
-				buildFreshColorArray(width, height), instructions);
+		return new Level.LevelInput<T>(global, ab, colorCenter, buildFreshLayers(width, height), width, height,
+				instructions);
 	}
 
 	/**
@@ -1069,7 +1069,9 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 
 	protected abstract IEvent buildPlayerTurnEvent(IAnimate player);
 
-	protected abstract T[][] buildFreshColorArray(int width, int height);
+	protected final T[][] buildFreshColorArray(int width, int height, boolean shallow) {
+		return ab.build(width, height, shallow);
+	}
 
 	protected void buildPanels(int levelWidth, int levelHeight, boolean nonMapPanels) {
 		this.map = new Game.MapPanels<T>(buildMapPanel(levelWidth, levelHeight, MapPanels.Kind.BG),
@@ -1084,14 +1086,15 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 		}
 	}
 
+	@SuppressWarnings("deprecation") // FIXME CH Use the other constructor of Layers
 	protected Layers<T> buildFreshLayers(int levelWidth, int levelHeight) {
 		final int maxWidth = sizeManager.getVisibleHorizontalCellsOfMap(levelWidth);
 		final int maxHeight = sizeManager.getVisibleVerticalCellsOfMap(levelHeight);
 		final int width = Math.min(levelWidth, maxWidth);
 		final int height = Math.min(levelHeight, maxHeight);
-		return new Layers<T>(width, height, buildFreshColorArray(width, height), buildFreshColorArray(width, height),
-				buildFreshColorArray(width, height), buildFreshColorArray(width, height),
-				buildFreshColorArray(width, height));
+		return new Layers<T>(width, height, buildFreshColorArray(width, height, false),
+				buildFreshColorArray(width, height, false), buildFreshColorArray(width, height, false),
+				buildFreshColorArray(width, height, false), buildFreshColorArray(width, height, false));
 	}
 
 	private ISquidPanel<T> buildMapPanel(int levelWidth, int levelHeight, MapPanels.Kind k) {
@@ -1127,15 +1130,17 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 		public final ArrayBuilder<T> ab;
 		public final HColorCenter<T> icf;
 		public final LevelGenerator lg;
-		public final ITextMapInAssetsLoader textMaploader;
+		public final ITextMapsInAssetsLoader textMaploader;
 
 		public final AchievementsAndHighScoresCenter ac;
 		/** Null when loading a saved game */
 		public /* @Nullable */ final com.hgames.core.player.Class clazz;
+		public final boolean headless;
 
 		public GameInput(RNG stable, Global global, Coord screenSize, int desiredMapCellSize, ArrayBuilder<T> ab,
-				HColorCenter<T> icf, LevelGenerator lg, ITextMapInAssetsLoader textMaploader,
-				AchievementsAndHighScoresCenter ac, /* @Nullable */ com.hgames.core.player.Class clazz) {
+				HColorCenter<T> icf, LevelGenerator lg, ITextMapsInAssetsLoader textMaploader,
+				AchievementsAndHighScoresCenter ac, /* @Nullable */ com.hgames.core.player.Class clazz,
+				boolean headless) {
 			this.stable = stable;
 			this.global = global;
 			this.screenSize = screenSize;
@@ -1146,6 +1151,7 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 			this.textMaploader = textMaploader;
 			this.ac = ac;
 			this.clazz = clazz;
+			this.headless = headless;
 		}
 
 	}

@@ -1,7 +1,8 @@
-package com.hgames.gdx.closed;
+package com.hgames.gdx.closed.assets;
 
 import com.badlogic.gdx.assets.AssetDescriptor;
 import com.badlogic.gdx.assets.AssetManager;
+import com.badlogic.gdx.assets.loaders.resolvers.InternalFileHandleResolver;
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.graphics.g2d.Sprite;
@@ -13,6 +14,7 @@ import com.hgames.core.TextureNameProvider.ScrollBarKind;
 import com.hgames.core.Utils;
 import com.hgames.gdx.Disposables;
 import com.hgames.gdx.GDXUtils;
+import com.hgames.gdx.closed.HPanelBuilder;
 import com.hgames.rhogue.Tags;
 
 /**
@@ -35,8 +37,8 @@ public final class HAssetManager extends AssetManager {
 	private int lastCellHeight = -1;
 
 	/*
-	 * Textures that follow are null as long as {@link #lastCellWidth} and
-	 * {@link #lastCellHeight} are negative.
+	 * Textures that follow are null as long as {@link #lastCellWidth} and {@link
+	 * #lastCellHeight} are negative.
 	 */
 
 	private /* @Nullable */ Texture warbanner;
@@ -44,6 +46,14 @@ public final class HAssetManager extends AssetManager {
 
 	public HAssetManager() {
 		super();
+
+		// FIXME CH Use something else than type String to identify text maps
+
+		/*
+		 * the default, see https://github.com/libgdx/libgdx/wiki
+		 * /Managing-your-assets#loading-assets
+		 */
+		setLoader(String.class, new TextFileAssetLoader(new InternalFileHandleResolver()));
 	}
 
 	/**
@@ -108,8 +118,7 @@ public final class HAssetManager extends AssetManager {
 	 * @param cellHeight
 	 *            A possibly invalid font size.
 	 * @param shouldBeExact
-	 *            {@code true} if {@code cellHeight} shouldn't need any
-	 *            correction.
+	 *            {@code true} if {@code cellHeight} shouldn't need any correction.
 	 * @return The serif font that closely matches {@code cellHeight}
 	 */
 	public BitmapFont getSerifFont(int cellHeight, boolean shouldBeExact) {
@@ -164,8 +173,7 @@ public final class HAssetManager extends AssetManager {
 	 */
 	private BitmapFont getSerifFontUnsafely(int cellHeight) {
 		final String fontname = "libertinage-" + cellHeight + ".fnt";
-		final AssetDescriptor<BitmapFont> descriptor = new AssetDescriptor<BitmapFont>(fontname,
-				BitmapFont.class);
+		final AssetDescriptor<BitmapFont> descriptor = new AssetDescriptor<BitmapFont>(fontname, BitmapFont.class);
 		load(descriptor);
 		finishLoading();
 		return get(descriptor);

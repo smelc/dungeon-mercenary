@@ -6,9 +6,10 @@ dependencies {
 }
 
 sourceSets {
-    main {
-        java {
-            srcDirs 'assets'
+        test {
+	     java { srcDir 'src/test/java' }
+	}
+        main {
+             java { srcDirs 'assets' }
         }
-    }
  }

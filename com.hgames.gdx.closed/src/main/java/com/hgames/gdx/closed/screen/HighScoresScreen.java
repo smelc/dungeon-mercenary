@@ -17,7 +17,7 @@ import com.hgames.core.color.HColorCenter;
 import com.hgames.core.highscores.HighScore;
 import com.hgames.core.highscores.HighScores;
 import com.hgames.gdx.actor.FixedWidthTextActor;
-import com.hgames.gdx.closed.HAssetManager;
+import com.hgames.gdx.closed.assets.HAssetManager;
 import com.hgames.rhogue.Tags;
 
 import squidpony.panel.IColoredString;

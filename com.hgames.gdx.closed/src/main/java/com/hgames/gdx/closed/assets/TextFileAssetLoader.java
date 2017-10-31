@@ -1,4 +1,4 @@
-package com.hgames.gdx.closed;
+package com.hgames.gdx.closed.assets;
 
 import com.badlogic.gdx.assets.AssetDescriptor;
 import com.badlogic.gdx.assets.AssetLoaderParameters;

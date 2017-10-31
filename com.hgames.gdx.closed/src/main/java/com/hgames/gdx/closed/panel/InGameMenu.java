@@ -15,7 +15,7 @@ import com.hgames.core.Utils;
 import com.hgames.core.color.HColorCenter;
 import com.hgames.core.messages.IMessages;
 import com.hgames.gdx.closed.GDXGame;
-import com.hgames.gdx.closed.HAssetManager;
+import com.hgames.gdx.closed.assets.HAssetManager;
 import com.hgames.lib.collection.list.Lists;
 import com.hgames.rhogue.Tags;
 

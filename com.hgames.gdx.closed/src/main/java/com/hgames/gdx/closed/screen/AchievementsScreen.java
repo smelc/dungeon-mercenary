@@ -18,7 +18,7 @@ import com.hgames.core.achievements.Achievement.AchievementDifficulty;
 import com.hgames.gdx.Disposables;
 import com.hgames.gdx.actor.ActorLiner;
 import com.hgames.gdx.actor.FixedWidthTextActor;
-import com.hgames.gdx.closed.HAssetManager;
+import com.hgames.gdx.closed.assets.HAssetManager;
 
 import squidpony.ColoredStringList;
 import squidpony.IColorCenter;

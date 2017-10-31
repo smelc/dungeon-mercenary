@@ -3,7 +3,7 @@ package com.hgames.core.persistent;
 /**
  * @author smelC
  */
-public interface ITextMapInAssetsLoader {
+public interface ITextMapsInAssetsLoader {
 
 	public /*@Nullable*/ String getTextMapFromAssets(String filename);
 

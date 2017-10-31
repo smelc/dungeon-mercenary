@@ -30,8 +30,7 @@ final class DMItemGenerator extends IItemGenerator.Skeleton {
 
 	protected final EnumFloatMap<ItemKind> counts = EnumFloatMap.noneOf(ItemKind.class);
 	/**
-	 * Counts runics that are flexible (on the ground, on things that are
-	 * meltable)
+	 * Counts runics that are flexible (on the ground, on things that are meltable)
 	 */
 	protected final EnumFloatMap<RunicKind> rcounts = EnumFloatMap.noneOf(RunicKind.class);
 
@@ -48,8 +47,8 @@ final class DMItemGenerator extends IItemGenerator.Skeleton {
 		final List<Item> result = new ArrayList<Item>(16);
 
 		/*
-		 * There's always a potion of life at level 1, 33% chance at level 2,
-		 * then 25% chance
+		 * There's always a potion of life at level 1, 33% chance at level 2, then 25%
+		 * chance
 		 */
 		if (depth == Level.STARTING_DEPTH || (depth == Level.STARTING_DEPTH + 1 && stable.nextInt(3) == 0)
 				|| stable.nextInt(4) == 0) {
@@ -61,8 +60,7 @@ final class DMItemGenerator extends IItemGenerator.Skeleton {
 
 		if (depth == Level.STARTING_DEPTH) {
 			/*
-			 * There'a always a dynamite bomb at level 1, because bombs are so
-			 * kewwwwlll
+			 * There'a always a dynamite bomb at level 1, because bombs are so kewwwwlll
 			 */
 			result.add(Bomb.Impl.unplantedBomb(BombKind.DYNAMITE));
 
@@ -82,8 +80,8 @@ final class DMItemGenerator extends IItemGenerator.Skeleton {
 
 		if (depth == 9) {
 			/*
-			 * The first depth before ogre shamans. Give a potion of negation.
-			 * Otherwise it's quite difficult to handle them.
+			 * The first depth before ogre shamans. Give a potion of negation. Otherwise
+			 * it's quite difficult to handle them.
 			 */
 			result.add(Potion.NEGATION);
 		}
@@ -128,8 +126,7 @@ final class DMItemGenerator extends IItemGenerator.Skeleton {
 				additional = getShield(stable, depth);
 				break;
 			default:
-				Global.errLog(Tags.GENERATION,
-						"Unexpected state in " + getClass().getSimpleName() + "#getItemForRack");
+				Global.errLog(Tags.GENERATION, "Unexpected state in " + getClass().getSimpleName() + "#getItemForRack");
 				continue;
 			}
 			if (additional != null)
@@ -283,8 +280,7 @@ final class DMItemGenerator extends IItemGenerator.Skeleton {
 		final float toAdd = 1f / divisor;
 		counts.add(item.getItemKind(), toAdd);
 		/*
-		 * We do not count unmeltable objects' runics, as they cannot be used
-		 * freely
+		 * We do not count unmeltable objects' runics, as they cannot be used freely
 		 */
 		if (item.isMeltable() || item.getItemKind() == ItemKind.RUNIC) {
 			final IRunics runics = item.getRunics();
@@ -302,7 +298,7 @@ final class DMItemGenerator extends IItemGenerator.Skeleton {
 		System.out.println("About to generate items until depth " + Level.MAX_DEPTH);
 		final DMItemGenerator igen = new DMItemGenerator();
 		final RNG stable = new RNG(new LightRNG());
-		final LevelGenerator lgen = new DMLevelGenerator(null, stable);
+		final LevelGenerator lgen = new DMLevelGenerator(null, stable, true);
 		for (int i = 1; i <= Level.MAX_DEPTH; i++) {
 			System.out.println("At depth " + i + ":");
 			for (Item item : igen.getItems(stable, i))

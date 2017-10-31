@@ -221,6 +221,10 @@ public class LightLevelPlacement {
 	public PlacementResult placeItem(Coord c, /* @Nullable */ Item item, boolean allowFalling, boolean dry) {
 		assert item != null || dry;
 		final IMapCell[][] map = level.grid.map;
+		if (!level.grid.isInGrid(c)) {
+			Global.errLog(Tags.GENERATION, "Cannot place item in oob location: " + c);
+			return PlacementResult.NOT_PLACED;
+		}
 		final IMapCell mc = map[c.x][c.y];
 		switch (mc.getMapCellKind()) {
 		case CHASM:
