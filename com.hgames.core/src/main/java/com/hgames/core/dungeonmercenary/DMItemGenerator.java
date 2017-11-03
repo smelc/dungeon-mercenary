@@ -303,19 +303,22 @@ final class DMItemGenerator extends IItemGenerator.Skeleton {
 			System.out.println("At depth " + i + ":");
 			for (Item item : igen.getItems(stable, i))
 				System.out.println("  " + item.toString());
-			for (SpecialRoomCreator creator : lgen.getSpecialRoomCreators(i)) {
-				switch (creator.getSpecialRoomKind()) {
-				case ASSASSIN_CORRIDOR:
-				case CLOSING_ROOM_TRAP:
-				case PRISONER_ROOM:
-				case VAMPIRE_CROSS:
-					continue;
-				case TREASURE_CHOICE_ROOM:
-					for (Item item : igen.getTreasureRooms(stable, 2 + stable.nextInt(2), i))
-						System.out.println("  (" + item.toString() + ")");
-					continue;
+			final List<SpecialRoomCreator> creators = lgen.getSpecialRoomCreators(i);
+			if (creators != null) {
+				for (SpecialRoomCreator creator : creators) {
+					switch (creator.getSpecialRoomKind()) {
+					case ASSASSIN_CORRIDOR:
+					case CLOSING_ROOM_TRAP:
+					case PRISONER_ROOM:
+					case VAMPIRE_CROSS:
+						continue;
+					case TREASURE_CHOICE_ROOM:
+						for (Item item : igen.getTreasureRooms(stable, 2 + stable.nextInt(2), i))
+							System.out.println("  (" + item.toString() + ")");
+						continue;
+					}
+					throw Utils.newUnmatchedISE(creator.getSpecialRoomKind());
 				}
-				throw Utils.newUnmatchedISE(creator.getSpecialRoomKind());
 			}
 			float rtotal = 0;
 			for (RunicKind rk : RunicKind.values()) {

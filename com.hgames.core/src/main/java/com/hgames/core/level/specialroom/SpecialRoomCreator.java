@@ -3,6 +3,7 @@ package com.hgames.core.level.specialroom;
 /**
  * @author smelC
  */
+// FIXME CH Rename me (SpecialAreaCreator?)
 public interface SpecialRoomCreator {
 
 	/**

@@ -15,6 +15,7 @@ import java.util.Set;
 import com.hgames.core.Global;
 import com.hgames.core.IRace;
 import com.hgames.core.Utils;
+import com.hgames.core.game.IQuestGenerator;
 import com.hgames.core.gridelement.IAnimate;
 import com.hgames.core.gridelement.IMapCell;
 import com.hgames.core.gridelement.IMapCell.Floor.FloorAttribute;
@@ -38,6 +39,7 @@ import com.hgames.core.monster.Monsters;
 import com.hgames.core.monster.Monsters.MonstersFactory;
 import com.hgames.core.pool.HPool;
 import com.hgames.lib.ByRef;
+import com.hgames.lib.collection.multiset.EnumMultiset;
 import com.hgames.rhogue.Tags;
 import com.hgames.rhogue.generation.map.Dungeon;
 import com.hgames.rhogue.generation.monsters.generator.IMonstersGenerator;
@@ -491,6 +493,7 @@ public class LevelPlacement extends LightLevelPlacement {
 		return remains == 0;
 	}
 
+	@SuppressWarnings("unused")
 	private boolean canPutFire(List<Coord> cs) {
 		final int sz = cs.size();
 		for (int i = 0; i < sz; i++) {
@@ -540,6 +543,7 @@ public class LevelPlacement extends LightLevelPlacement {
 		throw Utils.newUnmatchedISE(sge.getMapCellKind());
 	}
 
+	@SuppressWarnings("unused")
 	private boolean placeFire(Coord desired, List<Coord> fallback) {
 		if (placeFire(desired.x, desired.y))
 			return true;
@@ -567,7 +571,8 @@ public class LevelPlacement extends LightLevelPlacement {
 	 *            Where to record the monster if placed.
 	 * @return Whether the monster could be placed
 	 */
-	boolean placeDangerousMonster(IItemGenerator iig, DungeonContainer gmap, IAnimate dangerous, Collection<IAnimate> acc) {
+	boolean placeDangerousMonster(IItemGenerator iig, DungeonContainer gmap, IAnimate dangerous,
+			Collection<IAnimate> acc) {
 		final MKind mkind = dangerous.getMonsterKind();
 		final boolean initial = true;
 		final boolean waterborn = mkind.isWaterborn();
@@ -623,34 +628,12 @@ public class LevelPlacement extends LightLevelPlacement {
 	 *            Where to add monsters that have been placed
 	 * @return Whether 'monster' could be placed.
 	 */
-	boolean placeMonstersGroup(LevelGenerator lg, DungeonContainer gmap, IAnimate monster, IGroup group_, Coord candidate,
-			Collection<IAnimate> result) {
+	boolean placeMonstersGroup(LevelGenerator lg, DungeonContainer gmap, IAnimate monster, IGroup group_,
+			Coord candidate, Collection<IAnimate> result) {
 		final Set<IAnimate> members = group_.getMembers();
 		final MKind mkind = monster.getMonsterKind();
 		final boolean waterborn = mkind.isWaterborn();
 		final boolean flying = monster.isFlying();
-
-		final boolean bustCampQuest = false;
-		/* FIXME CH Until fire is ready */
-		// if
-		// (QuestUtil.acceptedGroupKindForBustCampQuest(mkind.getGroupKind())) {
-		// if (lg.forceOneQuest(level.depth, QuestKind.FIRECAMP))
-		// bustCampQuest = true;
-		// else {
-		// final int probaBound = lg.questProbability(level.depth,
-		// QuestKind.FIRECAMP);
-		// bustCampQuest = 0 < probaBound && (stable.nextInt(probaBound) == 0);
-		// }
-		// } else
-		// bustCampQuest = false;
-		// }
-
-		if (bustCampQuest) {
-			/* Let's do a camp */
-			final boolean done = placeFireCamp(group_, gmap, result);
-			if (done)
-				return true;
-		}
 
 		final boolean initial = true;
 
@@ -705,77 +688,28 @@ public class LevelPlacement extends LightLevelPlacement {
 	}
 
 	/**
-	 * @param group_
+	 * @param lg
 	 * @param gmap
-	 * @param acc
-	 *            Where to record placed monsters.
+	 * @param questsDone
+	 * @return Whether a cemetary was placed.
 	 */
-	private boolean placeFireCamp(IGroup group_, DungeonContainer gmap, Collection<IAnimate> acc) {
-		final Set<IAnimate> members = group_.getMembers();
-		final int nbMonsters = members.size();
-		if (nbMonsters == 0)
-			return false;
-		final boolean initial = true;
-		final boolean waterborn;
-		final boolean flying;
-		{
-			final IAnimate fst = members.iterator().next();
-			waterborn = fst.getMonsterKind().isWaterborn();
-			flying = fst.isFlying();
-		}
-		/* Let's do a camp */
-		for (Zone zone : stable.getRandomStartIterable(gmap.getAvailableRooms())) {
-			/* *2 to be able to place monsters not packed */
-			final int rsz = zone.size();
-			if (rsz < nbMonsters * 2)
-				/* Too small */
-				continue;
-			final List<Coord> cells = zone.getAll();
-			if (!canPlaceWalkersIn(initial, nbMonsters, cells, waterborn, flying) || !canPutFire(cells))
-				continue;
-			final Coord center = zone.getCenter();
-			placeFire(center, new NineOrTenCellsZone(center, false).getAll());
-			final boolean allPut = placeMonstersIn(initial, members, cells.iterator(), acc);
-			if (!allPut)
-				Global.infoLog(Tags.GENERATION,
-						"Could not place all monsters of a Group into a Zone. This is a harmless bug.");
-			/* Half of the monsters of a camp are sleeping */
-			for (IAnimate member : members) {
-				if (stable.nextBoolean())
-					member.getAI().setSleeping();
-			}
-			gmap.bookRoom(zone);
-			Global.logIfDebug(Tags.GENERATION,
-					"Placed a fire camp with " + members.size() + " members around " + center.x + "," + center.y,
-					false);
-			return true;
-		}
-		Global.logIfDebug(Tags.GENERATION, "Could not honor request for " + QuestKind.FIRECAMP + " quest", false);
-		return false;
-	}
-
 	/* We don't need to record monsters, because they are engraved */
-	void placeCemetery(LevelGenerator lg, DungeonContainer gmap) {
+	boolean placeCemetery(LevelGenerator lg, DungeonContainer gmap) {
 		if (instructions != null && instructions.getTombs() != null) {
 			placeTombsAsInstructed();
-			return;
+			return false;
 		}
 
-		final boolean doIt;
-		if (lg.forceOneQuest(level.depth, QuestKind.CEMETERY))
-			doIt = true;
-		else {
-			final int proba = lg.questProbability(level.depth, QuestKind.CEMETERY);
-			doIt = 0 < proba && stable.nextInt(proba) == 0;
-		}
+		final IQuestGenerator qg = lg.getQuestGenerator();
+		final boolean doIt = qg.getQuests(level.depth).contains(QuestKind.CEMETERY);
 
 		if (!doIt)
-			return;
+			return false;
 
 		final List<? extends Zone> grasses = gmap.getDungeon().getGrassPools();
 		if (grasses.isEmpty()) {
 			Global.infoLog(Tags.GENERATION, "Could not honor request to place a " + QuestKind.CEMETERY + " quest");
-			return;
+			return false;
 		}
 
 		final MonstersFactory mf = getMonstersFactory();
@@ -785,24 +719,25 @@ public class LevelPlacement extends LightLevelPlacement {
 		/* We want a monsterless cemetery at depth 1, just for the demo */
 		final int nbMonsters = level.depth == 1 ? 0 : stable.between(min, max + 1);
 
-		for (Zone grass : grasses) {
-			if (placeCemetery0(grass, nbMonsters, mf)) {
-				lg.generatedQuestCallback(QuestKind.CEMETERY);
-				return;
-			}
+		final int nbg = grasses.size();
+
+		for (int i = 0; i < nbg; i++) {
+			final Zone grass = grasses.get(i);
+			if (placeCemetery0(grass, nbMonsters, mf))
+				return true;
 		}
 
 		/* Retry with the minimum number of monsters */
 
-		for (Zone grass : grasses) {
-			if (placeCemetery0(grass, min, mf)) {
-				lg.generatedQuestCallback(QuestKind.CEMETERY);
-				return;
-			}
+		for (int i = 0; i < nbg; i++) {
+			final Zone grass = grasses.get(i);
+			if (placeCemetery0(grass, min, mf))
+				return true;
 		}
 
 		Global.infoLog(Tags.GENERATION, "Could not honor request to place a " + QuestKind.CEMETERY
 				+ " quest, because patchs of grasses where too small");
+		return false;
 	}
 
 	private void placeTombsAsInstructed() {
@@ -1357,20 +1292,15 @@ public class LevelPlacement extends LightLevelPlacement {
 	 *            Where to record created monsters.
 	 */
 	boolean placeGoblinThroneRoom(HPool pool, LevelGenerator lg, IItemGenerator ig, DungeonContainer rmap,
-			Collection<IAnimate> acc) {
+			Collection<IAnimate> acc, EnumMultiset<QuestKind> questsDone) {
 		final int d = level.depth;
-		final int queenProba = lg.questProbability(d, QuestKind.GOBLIN_QUEEN);
-		final int kingProba = lg.questProbability(d, QuestKind.GOBLIN_KING);
-		final boolean queen = lg.forceOneQuest(d, QuestKind.GOBLIN_QUEEN)
-				|| (0 < queenProba && stable.nextInt(queenProba) == 0);
-		final boolean king = queen ? false
-				: lg.forceOneQuest(d, QuestKind.GOBLIN_KING) || (0 < kingProba && stable.nextInt(kingProba) == 0);
+		final IQuestGenerator qg = lg.getQuestGenerator();
+		final EnumMultiset<QuestKind> quests = qg.getQuests(d);
+		final boolean queen = quests.contains(QuestKind.GOBLIN_QUEEN);
+		final boolean king = queen ? false : quests.contains(QuestKind.GOBLIN_KING);
 		final boolean mustBeAbandoned;
 		if (!queen && !king) {
-			if (0 < lg.numberDoneAlready(QuestKind.ABANDONED_THRONE_ROOM))
-				/* Done already */
-				return false;
-			mustBeAbandoned = lg.forceOneQuest(level.depth, QuestKind.ABANDONED_THRONE_ROOM) || stable.nextBoolean();
+			mustBeAbandoned = quests.contains(QuestKind.ABANDONED_THRONE_ROOM);
 			if (!mustBeAbandoned)
 				return false;
 		} else
@@ -1387,7 +1317,7 @@ public class LevelPlacement extends LightLevelPlacement {
 				continue;
 			/* The default */
 			redCarpetZone.set(rectRoom);
-			if (buildGoblinThroneRoom(pool, lg, ig, rmap, rectRoom, queen, mustBeAbandoned, redCarpetZone, acc)) {
+			if (buildGoblinThroneRoom(pool, ig, rmap, rectRoom, queen, mustBeAbandoned, redCarpetZone, acc)) {
 				/* Book the room */
 				rmap.bookRoom(rectRoom);
 				final Zone redCarpet = redCarpetZone.get();
@@ -1395,6 +1325,8 @@ public class LevelPlacement extends LightLevelPlacement {
 					Global.errLog(Tags.GENERATION, "Red carpet zone of gobling throne room is null.");
 				else
 					level.addRedCarpetZone(redCarpet, detail);
+				questsDone.add(mustBeAbandoned ? QuestKind.ABANDONED_THRONE_ROOM
+						: (queen ? QuestKind.GOBLIN_QUEEN : QuestKind.GOBLIN_KING));
 				return true;
 			}
 		}
@@ -1407,9 +1339,8 @@ public class LevelPlacement extends LightLevelPlacement {
 	 * @param acc
 	 *            Where to add created monsters.
 	 */
-	private boolean buildGoblinThroneRoom(HPool pool, LevelGenerator lg, IItemGenerator iig, DungeonContainer rmap,
-			Rectangle room, boolean queenOrKing, boolean mustBeAbandoned, ByRef<Zone> redCarpetZone,
-			Collection<IAnimate> acc) {
+	private boolean buildGoblinThroneRoom(HPool pool, IItemGenerator iig, DungeonContainer rmap, Rectangle room,
+			boolean queenOrKing, boolean mustBeAbandoned, ByRef<Zone> redCarpetZone, Collection<IAnimate> acc) {
 		if (Global.DEBUG)
 			Global.infoLog(Tags.GENERATION, "Starting to generate a goblin throne room at " + room);
 		final List<Coord> throneFloor = new ArrayList<Coord>(room.getAll());
@@ -1492,7 +1423,6 @@ public class LevelPlacement extends LightLevelPlacement {
 				} finally {
 					pool.freeALC(shuffle);
 				}
-				lg.generatedQuestCallback(QuestKind.ABANDONED_THRONE_ROOM);
 			} else {
 				final MonstersFactory mf = getMonstersFactory();
 				final IMonstersGroupGenerator<MKind, IAnimate> imgg = IQuest.QuestUtil
@@ -1522,7 +1452,6 @@ public class LevelPlacement extends LightLevelPlacement {
 				for (int i = 0; i < nbb; i++)
 					monsters.get(i).getAI().setZone(throneFloorZone);
 				placeMonstersIn(true, monsters, stable.shuffle(throneFloor).iterator(), acc);
-				lg.generatedQuestCallback(queenOrKing ? QuestKind.GOBLIN_QUEEN : QuestKind.GOBLIN_KING);
 
 				forbiddenChestLocations = pool.obtainSC();
 				for (int i = 0; i < nbb; i++) {

@@ -84,10 +84,6 @@ public final class SpecialRoomCreatorInput {
 		return pool;
 	}
 
-	public int getCount(SpecialRoomKind srk) {
-		return lg.getCount(srk);
-	}
-
 	public MonstersFactory getMonstersFactory() {
 		if (mf == null)
 			mf = new MonstersFactory(stable);

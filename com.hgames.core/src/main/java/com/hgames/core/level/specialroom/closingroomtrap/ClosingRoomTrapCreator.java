@@ -64,11 +64,6 @@ public class ClosingRoomTrapCreator extends AbstractSpecialRoomCreator {
 	}
 
 	@Override
-	protected int getOccurencesBound() {
-		return 1;
-	}
-
-	@Override
 	protected boolean redCarpetifyZone() {
 		return true;
 	}
@@ -99,8 +94,7 @@ public class ClosingRoomTrapCreator extends AbstractSpecialRoomCreator {
 		final RNG stable = input.getStableRNG();
 		final int nbDoors = encirclingDoors.size();
 		final int roll = stable.nextInt(4);
-		if (roll == 0 && nbDoors <= 2
-				&& !Collections.containsAny(input.getPathBetweenStairs(), encirclingDoors)) {
+		if (roll == 0 && nbDoors <= 2 && !Collections.containsAny(input.getPathBetweenStairs(), encirclingDoors)) {
 			/* Enough bombs to blow up all doors */
 			final List<Item> result = new ArrayList<Item>(nbDoors);
 			for (int i = 0; i < nbDoors; i++)
@@ -108,13 +102,12 @@ public class ClosingRoomTrapCreator extends AbstractSpecialRoomCreator {
 			return result;
 		} else if (roll == 1) {
 			/*
-			 * A dynamite barrel to explode the door and a spell to make the
-			 * barrel explode
+			 * A dynamite barrel to explode the door and a spell to make the barrel explode
 			 */
 			final Level<?> level = input.getLevel();
 			final LightLevelPlacement placement = input.getPlacement();
-			final Spell spell = SpellImpl.newSpellForItemPlacement(
-					stable.nextBoolean() ? SpellKind.FIREBOLT : SpellKind.LIGHTNING);
+			final Spell spell = SpellImpl
+					.newSpellForItemPlacement(stable.nextBoolean() ? SpellKind.FIREBOLT : SpellKind.LIGHTNING);
 			final Set<Coord> mandatoryPath = input.getPathBetweenStairs();
 			final int zsz = candidate.size();
 			final HPool pool = input.getPool();
@@ -127,8 +120,8 @@ public class ClosingRoomTrapCreator extends AbstractSpecialRoomCreator {
 					final Coord center = corners.iterator().next();
 					if (adjacentToDoor(level, center))
 						continue;
-					final int placeds = placement.placeBarrels(mandatoryPath, center, BarrelKind.DYNAMITE,
-							nbBarrels, false);
+					final int placeds = placement.placeBarrels(mandatoryPath, center, BarrelKind.DYNAMITE, nbBarrels,
+							false);
 					if (1 <= placeds) {
 						success = true;
 						break;
@@ -161,8 +154,7 @@ public class ClosingRoomTrapCreator extends AbstractSpecialRoomCreator {
 	}
 
 	private List<Item> getUnconditionalEscapeItem() {
-		return Lists
-				.<Item> newSingletonArrayList(SpellImpl.newSpellForItemPlacement(SpellKind.TELEPORTATION));
+		return Lists.<Item>newSingletonArrayList(SpellImpl.newSpellForItemPlacement(SpellKind.TELEPORTATION));
 	}
 
 	private static boolean adjacentToDoor(Level<?> level, Coord inCorner) {

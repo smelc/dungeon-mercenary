@@ -3,7 +3,10 @@ package com.hgames.core.level;
 import com.hgames.core.Utils;
 import com.hgames.core.gridelement.IAnimate;
 import com.hgames.core.group.IGroup.GroupKind;
+import com.hgames.core.level.specialroom.SpecialRoomCreator;
+import com.hgames.core.level.specialroom.SpecialRoomKind;
 import com.hgames.core.monster.MKind;
+import com.hgames.lib.Exceptions;
 import com.hgames.rhogue.generation.monsters.group.IMonstersGroupGenerator;
 import com.hgames.rhogue.generation.monsters.group.MGGBuilder;
 
@@ -13,12 +16,48 @@ import com.hgames.rhogue.generation.monsters.group.MGGBuilder;
 public interface IQuest {
 
 	public static enum QuestKind {
-		FIRECAMP, CEMETERY, GOBLIN_KING, GOBLIN_QUEEN,
+		/** Empty throne room */
+		ABANDONED_THRONE_ROOM,
+		/** Closing corridor in which a {@link MKind#GOBLIN_ASSASSIN} is created. */
+		ASSASSIN_CORRIDOR,
+		/** Rooms whose walls close when you enter it */
+		CLOSING_ROOM_TRAP, CEMETERY,
+		/** Throne room with goblin king */
+		GOBLIN_KING,
+		/** Throne room with goblin queen */
+		GOBLIN_QUEEN,
+		/** Room in which an ally can be obtained */
+		PRISONER_ROOM,
+		/** Treasure room */
+		TREASURE_CHOICE_ROOM,
+		/** Treasure room */
+		VAMPIRE_CROSS;
+
 		/**
-		 * There's actually nothing to do in this, but we keep track of it; to do it at
-		 * most once
+		 * @return Something non-null if this quest kind is associated to an
+		 *         implementation of {@link SpecialRoomCreator}.
 		 */
-		ABANDONED_THRONE_ROOM
+		public /* @Nullable */ SpecialRoomKind toSpecialRoomKind() {
+			switch (this) {
+			case ABANDONED_THRONE_ROOM:
+			case CEMETERY:
+			case GOBLIN_KING:
+			case GOBLIN_QUEEN:
+				return null;
+			case PRISONER_ROOM:
+				return SpecialRoomKind.PRISONER_ROOM;
+			case ASSASSIN_CORRIDOR:
+				return SpecialRoomKind.ASSASSIN_CORRIDOR;
+			case CLOSING_ROOM_TRAP:
+				return SpecialRoomKind.CLOSING_ROOM_TRAP;
+			case TREASURE_CHOICE_ROOM:
+				return SpecialRoomKind.TREASURE_CHOICE_ROOM;
+			case VAMPIRE_CROSS:
+				return SpecialRoomKind.VAMPIRE_CROSS;
+			}
+			throw Exceptions.newUnmatchedISE(this);
+		}
+
 	}
 
 	/**

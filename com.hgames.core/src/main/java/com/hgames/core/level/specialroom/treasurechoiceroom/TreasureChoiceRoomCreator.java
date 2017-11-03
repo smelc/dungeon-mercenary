@@ -59,11 +59,6 @@ public class TreasureChoiceRoomCreator extends AbstractSpecialRoomCreator {
 	}
 
 	@Override
-	protected int getOccurencesBound() {
-		return Level.MAX_DEPTH / 2;
-	}
-
-	@Override
 	protected boolean redCarpetifyZone() {
 		return false;
 	}

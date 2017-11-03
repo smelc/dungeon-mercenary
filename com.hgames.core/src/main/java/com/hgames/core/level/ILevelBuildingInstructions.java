@@ -4,8 +4,8 @@ import java.util.List;
 import java.util.Map;
 
 import com.hgames.core.Utils;
-import com.hgames.core.gridelement.wall.ForgeKind;
 import com.hgames.core.gridelement.wall.Altar.AltarKind;
+import com.hgames.core.gridelement.wall.ForgeKind;
 import com.hgames.core.level.IQuest.QuestKind;
 import com.hgames.core.monster.MKind;
 
@@ -69,18 +69,24 @@ public interface ILevelBuildingInstructions {
 
 		public boolean accepts(QuestKind qk) {
 			switch (qk) {
+			case ASSASSIN_CORRIDOR:
 			case ABANDONED_THRONE_ROOM:
 			case CEMETERY:
-			case FIRECAMP:
+			case CLOSING_ROOM_TRAP:
 			case GOBLIN_KING:
 			case GOBLIN_QUEEN:
+			case PRISONER_ROOM:
+			case TREASURE_CHOICE_ROOM:
+			case VAMPIRE_CROSS:
 				switch (this) {
 				case DRAGONS_DEN:
 				case GOBLIN_BRIDGE:
 				case MASTER_OFFICE:
 				case UNKNOWN_HANDWRITTEN:
+					/* Don't put quests in manual levels */
 					return false;
 				case GENERATED:
+					/* Put quests in generated levels */
 					return true;
 				}
 				throw Utils.newUnmatchedISE(this);

@@ -1,6 +1,5 @@
 package com.hgames.core.dungeonmercenary;
 
-import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.List;
 
@@ -12,6 +11,7 @@ import com.hgames.core.color.GreyCastleGridColors;
 import com.hgames.core.color.MudColors;
 import com.hgames.core.color.UndeadDesolationGridColors;
 import com.hgames.core.game.Game.UnbuildableLevel;
+import com.hgames.core.game.IQuestGenerator;
 import com.hgames.core.grid.IGridConfiguration;
 import com.hgames.core.grid.ILevelColors;
 import com.hgames.core.grid.TextMapParser;
@@ -39,7 +39,9 @@ import com.hgames.core.monster.MKind;
 import com.hgames.core.monster.Monsters.MonstersFactory;
 import com.hgames.core.persistent.ITextMapsInAssetsLoader;
 import com.hgames.core.pool.HPool;
+import com.hgames.lib.Exceptions;
 import com.hgames.lib.Ints;
+import com.hgames.lib.collection.list.Lists;
 import com.hgames.lib.collection.multiset.EnumMultiset;
 import com.hgames.rhogue.Tags;
 
@@ -71,6 +73,7 @@ public class DMLevelGenerator implements LevelGenerator {
 	protected /* @Nullable */ EnumMap<QuestKind, Integer> numberDoneAlready;
 
 	private final DMNewNewMonsterGenerator img;
+	private final IQuestGenerator quests;
 	private IItemGenerator iig;
 
 	private static final long serialVersionUID = -4368549907880766437L;
@@ -92,6 +95,7 @@ public class DMLevelGenerator implements LevelGenerator {
 		this.img = new DMNewNewMonsterGenerator();
 		if (mastersOfficeAtDepth3)
 			img.markGenerated(MKind.KOBOLD_WIZARD);
+		this.quests = new DMQuestGenerator(stable);
 	}
 
 	/**
@@ -363,127 +367,21 @@ public class DMLevelGenerator implements LevelGenerator {
 	}
 
 	@Override
-	public boolean forceOneQuest(int depth, QuestKind qk) {
-		switch (qk) {
-		case FIRECAMP:
-			return depth == 3;
-		case CEMETERY:
-			return depth == 4;
-		case GOBLIN_KING:
-		case GOBLIN_QUEEN:
-			return false;
-		case ABANDONED_THRONE_ROOM:
-			return depth == 1;
-		}
-		throw Utils.newUnmatchedISE(qk);
-	}
-
-	@Override
-	public int questProbability(int depth, QuestKind qk) {
-		switch (qk) {
-		case FIRECAMP:
-			/*
-			 * Recall that this probability is already conditioned by the probability of
-			 * groups.
-			 */
-			return 0;
-		case CEMETERY:
-			if (depth == 1)
-				/* 100%, but there'll be no monsters */
-				return 1;
-			else if (depth == 4)
-				/* 50% */
-				return 2;
-			else if (depth <= UndeadDesolationGridColors.END_DEPTH)
-				/* 12% */
-				return 8;
-			else
-				return 0;
-		case GOBLIN_KING:
-			if (0 < numberDoneAlready(QuestKind.GOBLIN_KING))
-				/* No more */
-				return 0;
-			else {
-				if (depth == 4)
-					/* 25% */
-					return 4;
-				else if (depth == 5)
-					/* 33% */
-					return 3;
-				else if (depth == 6)
-					/* 50% */
-					return 2;
-				else
-					return 0;
-			}
-		case GOBLIN_QUEEN:
-			if (0 < numberDoneAlready(QuestKind.GOBLIN_QUEEN))
-				/* No more */
-				return 0;
-			else {
-				if (depth == 3)
-					/* 25% */
-					return 4;
-				else if (depth == 4)
-					/* 33% */
-					return 3;
-				else if (depth == 5)
-					/* 50% */
-					return 2;
-				else
-					return 0;
-			}
-		case ABANDONED_THRONE_ROOM:
-			Global.errLog(Tags.GENERATION, "Probability of " + qk + " quest should not be requested");
-			return 0;
-		}
-		throw Utils.newUnmatchedISE(qk);
-	}
-
-	@Override
-	public void generatedQuestCallback(QuestKind qk) {
-		if (numberDoneAlready == null)
-			numberDoneAlready = new EnumMap<QuestKind, Integer>(QuestKind.class);
-		final Integer i = numberDoneAlready.get(qk);
-		numberDoneAlready.put(qk, i == null ? 1 : (i + 1));
-	}
-
-	@Override
-	public int numberDoneAlready(QuestKind qk) {
-		final Integer i = numberDoneAlready == null ? null : numberDoneAlready.get(qk);
-		return i == null ? 0 : i;
-	}
-
-	@Override
-	public int getCount(SpecialRoomKind srk) {
-		return specialRoomHistory.count(srk);
-	}
-
-	@Override
-	public void increaseCount(SpecialRoomKind srk) {
-		specialRoomHistory.add(srk);
-
-		/* Extra stuff */
-		switch (srk) {
-		case ASSASSIN_CORRIDOR:
-			// FIXME CH Do that once and for all
-			img.markGenerated(MKind.GOBLIN_ASSASSIN);
-			break;
-		case CLOSING_ROOM_TRAP:
-		case PRISONER_ROOM:
-		case TREASURE_CHOICE_ROOM:
-		case VAMPIRE_CROSS:
-			break;
-		}
+	public IQuestGenerator getQuestGenerator() {
+		return quests;
 	}
 
 	@Override
 	public List<SpecialRoomCreator> getSpecialRoomCreators(int depth) {
-		final List<SpecialRoomCreator> result = new ArrayList<SpecialRoomCreator>();
-		for (SpecialRoomKind kind : SpecialRoomKind.values()) {
-			if (!shouldCreateSpecialRoom(kind, depth))
+		final EnumMultiset<QuestKind> dquests = getQuestGenerator().getQuests(depth);
+		List<SpecialRoomCreator> result = null;
+		for (QuestKind quest : dquests.keySet()) {
+			final SpecialRoomKind srk = quest.toSpecialRoomKind();
+			if (srk == null)
 				continue;
-			switch (kind) {
+			if (result == null)
+				result = Lists.newArrayList();
+			switch (srk) {
 			case ASSASSIN_CORRIDOR:
 				result.add(new AssassinCorridorCreator());
 				continue;
@@ -491,6 +389,7 @@ public class DMLevelGenerator implements LevelGenerator {
 				result.add(new ClosingRoomTrapCreator());
 				continue;
 			case PRISONER_ROOM:
+				Global.errLog(Tags.QUESTS, "Special room creator for " + quest + " isn't implemented yet");
 				continue;
 			case TREASURE_CHOICE_ROOM:
 				result.add(new TreasureChoiceRoomCreator());
@@ -499,38 +398,9 @@ public class DMLevelGenerator implements LevelGenerator {
 				result.add(new VampireCrossRoomCreator());
 				continue;
 			}
+			throw Exceptions.newUnmatchedISE(srk);
 		}
 		return result;
-	}
-
-	private boolean shouldCreateSpecialRoom(SpecialRoomKind kind, int depth) {
-		switch (kind) {
-		case ASSASSIN_CORRIDOR:
-			if (specialRoomHistory.contains(SpecialRoomKind.ASSASSIN_CORRIDOR))
-				return false;
-			if (depth < UndeadDesolationGridColors.STARTING_DEPTH - 2)
-				return false;
-			if (UndeadDesolationGridColors.STARTING_DEPTH <= depth)
-				return false;
-			return stable.nextInt(8) == 0;
-		case CLOSING_ROOM_TRAP:
-			if (specialRoomHistory.contains(SpecialRoomKind.CLOSING_ROOM_TRAP))
-				return false;
-			return stable.nextInt(8) == 0;
-		case PRISONER_ROOM:
-			return false;
-		case TREASURE_CHOICE_ROOM:
-			return depth == Level.STARTING_DEPTH || stable.nextBoolean();
-		case VAMPIRE_CROSS:
-			if (specialRoomHistory.contains(SpecialRoomKind.VAMPIRE_CROSS))
-				return false;
-			if (depth < UndeadDesolationGridColors.STARTING_DEPTH)
-				return false;
-			if (UndeadDesolationGridColors.END_DEPTH < depth)
-				return false;
-			return stable.nextInt(8) == 0;
-		}
-		throw Utils.newUnmatchedISE(kind);
 	}
 
 	private void loadMasterOfficeMap(HPool pool) {

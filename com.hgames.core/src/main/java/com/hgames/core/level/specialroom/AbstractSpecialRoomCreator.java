@@ -21,20 +21,11 @@ public abstract class AbstractSpecialRoomCreator implements SpecialRoomCreator {
 	 */
 	protected abstract int maxRoomSize();
 
-	/**
-	 * @return The maximum number of times that the special room created by
-	 *         {@code this} may be returned, game-wise.
-	 */
-	protected abstract int getOccurencesBound();
-
 	/** @return true if the room's entirety should be redcarpetified */
 	protected abstract boolean redCarpetifyZone();
 
 	@Override
 	public /* @Nullable */ SpecialRoomCreatorResult create(SpecialRoomCreatorInput input) {
-		if (getOccurencesBound() <= input.getCount(getSpecialRoomKind()))
-			return null;
-
 		final SpecialRoomZones zones = input.getAvailables();
 		final SpecialRoomZoneRequest request = getSpecialZoneKind();
 		final List<? extends Zone> availables = zones.getZones(request);

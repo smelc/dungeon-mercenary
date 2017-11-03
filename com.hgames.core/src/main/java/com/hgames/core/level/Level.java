@@ -63,6 +63,7 @@ import com.hgames.lib.collection.Union;
 import com.hgames.lib.collection.Unions;
 import com.hgames.lib.collection.array.ArrayBuilder;
 import com.hgames.lib.collection.list.Lists;
+import com.hgames.lib.collection.multiset.EnumMultiset;
 import com.hgames.lib.collection.pair.Pair;
 import com.hgames.lib.color.IColor;
 import com.hgames.lib.color.ImmutableIColor;
@@ -311,11 +312,13 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 		// 'iig' is used to place rewards close to dangerous monsters
 		this.monsters = placement.placeMonsters(pool, lg, iig, gmap, null);
 
+		final EnumMultiset<QuestKind> questsDone = EnumMultiset.noneOf(QuestKind.class);
+
 		if (levelKind.accepts(QuestKind.CEMETERY))
 			placement.placeCemetery(lg, gmap);
 		if (levelKind.accepts(QuestKind.GOBLIN_KING) && levelKind.accepts(QuestKind.GOBLIN_QUEEN)) {
 			final ArrayList<IAnimate> acc = pool.obtainALA();
-			placement.placeGoblinThroneRoom(pool, lg, iig, gmap, acc);
+			placement.placeGoblinThroneRoom(pool, lg, iig, gmap, acc, questsDone);
 			// inamovible.addAll(acc);
 			monsters.addAll(acc);
 			pool.freeALA(acc);
@@ -325,7 +328,7 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 
 		List<Zone> forbiddenZonesForItems = pool.obtainALZ();
 
-		createSpecialRooms(lg, stable, detail, iig, items, pool, forbiddenZonesForItems);
+		createSpecialRooms(lg, stable, detail, iig, items, pool, forbiddenZonesForItems, questsDone);
 
 		final List<Item> placedItems = placement.placeItems(items,
 				forbiddenZonesForItems == null ? Collections.<Zone>emptyList() : forbiddenZonesForItems, false);
@@ -336,15 +339,19 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 		placement.placeBookshelfs();
 		placement.placeBenchs();
 
+		/* Callback to notify the quests generator */
+		lg.getQuestGenerator().questsDone(depth, questsDone);
+
 		instructions.dispose();
 
 		assert invariant(levelInput.global);
 	}
 
 	private void createSpecialRooms(LevelGenerator lg, RNG stable, RNG detail, final IItemGenerator iig,
-			final List<Item> items, final HPool pool, List<Zone> forbiddenZonesForItems) {
+			final List<Item> items, final HPool pool, List<Zone> forbiddenZonesForItems,
+			EnumMultiset<QuestKind> questsDone) {
 		final List<SpecialRoomCreator> srcreators = lg.getSpecialRoomCreators(depth);
-		if (srcreators.isEmpty())
+		if (srcreators == null || srcreators.isEmpty())
 			return;
 		boolean needClassical = false;
 		boolean needCorridors = false;
@@ -386,7 +393,7 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 			availables.removeZone(zone);
 
 			/* Record creation */
-			lg.increaseCount(srcreator.getSpecialRoomKind());
+			questsDone.add(srcreator.getSpecialRoomKind().toQuestKind());
 
 			if (availables.isEmpty())
 				/* Cannot add additional rooms */

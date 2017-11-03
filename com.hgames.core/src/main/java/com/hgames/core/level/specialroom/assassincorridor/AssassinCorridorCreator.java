@@ -43,11 +43,6 @@ public class AssassinCorridorCreator extends AbstractSpecialRoomCreator {
 	}
 
 	@Override
-	protected int getOccurencesBound() {
-		return 1;
-	}
-
-	@Override
 	protected boolean redCarpetifyZone() {
 		return false;
 	}

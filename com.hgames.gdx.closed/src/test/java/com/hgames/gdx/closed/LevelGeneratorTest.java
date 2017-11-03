@@ -28,14 +28,17 @@ import squidpony.squidmath.RNG;
 public class LevelGeneratorTest {
 
 	public static void main(String[] args) {
-		main(true);
+		main(32, true);
 	}
 
 	/**
+	 * @param nbGames
+	 *            The number of games to generate (generates level from
+	 *            {@link Level#STARTING_DEPTH} to {@link Level#MAX_DEPTH}).
 	 * @param headless
 	 */
-	public static void main(boolean headless) {
-		for (int i = 0; i < 32; i++) {
+	public static void main(int nbGames, boolean headless) {
+		for (int i = 0; i < nbGames; i++) {
 			try {
 				main0(true);
 			} catch (Exception e) {
@@ -69,12 +72,12 @@ public class LevelGeneratorTest {
 					System.out.println("Built level " + depth);
 					continue nextDepth;
 				} catch (UnbuildableLevel e) {
-					e.printStackTrace();
+					// It's okay it happens
 					System.out.println("Skipping unbuildable level");
 				}
 				frustration++;
 			}
-			throw new UnbuildableLevel("unknown");
+			throw new UnbuildableLevel("frustration reached " + frustration + " when building level at depth " + depth);
 		}
 	}
 

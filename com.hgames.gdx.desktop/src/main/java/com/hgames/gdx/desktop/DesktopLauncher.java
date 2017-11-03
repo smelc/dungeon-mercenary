@@ -52,7 +52,7 @@ public class DesktopLauncher {
 	private static boolean staticChecks() {
 		assert AIForAll.staticCheck();
 		GridIteratorsTest.main(null);
-		LevelGeneratorTest.main(false);
+		LevelGeneratorTest.main(1, false);
 		return true;
 	}
 

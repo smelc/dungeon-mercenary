@@ -5,14 +5,13 @@ import java.util.EnumMap;
 import java.util.List;
 
 import com.hgames.core.game.Game.UnbuildableLevel;
+import com.hgames.core.game.IQuestGenerator;
 import com.hgames.core.grid.IGridConfiguration;
 import com.hgames.core.grid.ILevelColors;
 import com.hgames.core.gridelement.wall.Altar;
 import com.hgames.core.gridelement.wall.ForgeKind;
 import com.hgames.core.item.IItemGenerator;
-import com.hgames.core.level.IQuest.QuestKind;
 import com.hgames.core.level.specialroom.SpecialRoomCreator;
-import com.hgames.core.level.specialroom.SpecialRoomKind;
 import com.hgames.core.monster.HMonstersGenerator;
 import com.hgames.core.monster.MKind;
 import com.hgames.core.persistent.ITextMapsInAssetsLoader;
@@ -114,28 +113,8 @@ public interface LevelGenerator extends Serializable {
 	 */
 	public boolean isDangerous(int depth, MKind mk);
 
-	public boolean forceOneQuest(int depth, QuestKind qk);
+	public IQuestGenerator getQuestGenerator();
 
-	/**
-	 * @param qk
-	 * @return The probability of this quest (w.r.t. obtaining 0 on
-	 *         {@link RNG#nextInt(int)}. Anything negative for "never".
-	 */
-	public int questProbability(int depth, QuestKind qk);
-
-	public int numberDoneAlready(QuestKind qk);
-
-	/**
-	 * Callback done when {@code qk} was effectively generated.
-	 * 
-	 * @param qk
-	 */
-	public void generatedQuestCallback(QuestKind qk);
-
-	public int getCount(SpecialRoomKind srk);
-
-	public void increaseCount(SpecialRoomKind srk);
-
-	public List<SpecialRoomCreator> getSpecialRoomCreators(int depth);
+	public /* @Nullable */ List<SpecialRoomCreator> getSpecialRoomCreators(int depth);
 
 }
