@@ -16,7 +16,7 @@ import com.hgames.core.item.Item;
 import com.hgames.core.item.Item.ItemKind;
 import com.hgames.core.item.ItemWithRunics;
 import com.hgames.core.item.ItemWithRunics.ItemWithRunicKind;
-import com.hgames.core.item.inventory.Inventory;
+import com.hgames.core.item.inventory.IInventory;
 import com.hgames.core.item.ring.Ring;
 import com.hgames.core.item.spell.Spell;
 import com.hgames.core.item.weapon.Weapon;
@@ -45,7 +45,7 @@ public class EnglishRunicsDescription {
 		result.addColoredText(encloser.messages.presentRunicKind(rk), rk.getColor());
 		result.addText(" ");
 		result.addText(intro(rk));
-		final Inventory inventory = ae.getInventory();
+		final IInventory inventory = ae.getInventory();
 		/* Let's merge similar items: HashSet */
 		final List<ItemWithRunics> eligibles = new ArrayList<ItemWithRunics>(
 				new HashSet<>(inventory.getItemsEligibleToRune(rk)));
@@ -190,7 +190,7 @@ public class EnglishRunicsDescription {
 		}
 	}
 
-	private void describeVanillaBoostOnItemThatHasIt(Inventory inventory, IColoredString<IColor> buf,
+	private void describeVanillaBoostOnItemThatHasIt(IInventory inventory, IColoredString<IColor> buf,
 			ItemWithRunics iwr) {
 		buf.append("If you put this boost runic on your ", RunicKind.VANILLA.getColor());
 		buf.append(encloser.messages.en_presentItemUsingType(iwr), encloser.getNextDifferentColor());
@@ -228,7 +228,7 @@ public class EnglishRunicsDescription {
 		throw Utils.newUnmatchedISE(iwr.getIWRKind());
 	}
 
-	private ColoredStringList<IColor> putOnItemWithoutIt(Inventory inventory, ItemWithRunics iwr, RunicKind rk,
+	private ColoredStringList<IColor> putOnItemWithoutIt(IInventory inventory, ItemWithRunics iwr, RunicKind rk,
 			boolean singleParagraph) {
 		assert iwr.eligibleToReceiveRune(rk);
 

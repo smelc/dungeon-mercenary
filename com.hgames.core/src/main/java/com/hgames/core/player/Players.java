@@ -8,27 +8,28 @@ import com.hgames.core.IRace;
 import com.hgames.core.gridelement.Animate;
 import com.hgames.core.gridelement.IAnimate;
 import com.hgames.core.item.IRunic;
-import com.hgames.core.item.Item;
 import com.hgames.core.item.IRunic.RunicKind;
+import com.hgames.core.item.Item;
 import com.hgames.core.item.Item.ItemCategory;
-import com.hgames.core.item.armor.ArmorImpl;
 import com.hgames.core.item.armor.Armor.ArmorKind;
+import com.hgames.core.item.armor.ArmorImpl;
 import com.hgames.core.item.bomb.Bomb;
-import com.hgames.core.item.bomb.Bombs;
 import com.hgames.core.item.bomb.Bomb.BombKind;
+import com.hgames.core.item.bomb.Bombs;
+import com.hgames.core.item.inventory.IInventory;
 import com.hgames.core.item.inventory.Inventory;
 import com.hgames.core.item.potion.Potion;
 import com.hgames.core.item.ring.RingImpl;
 import com.hgames.core.item.ring.RingKind;
-import com.hgames.core.item.shield.ShieldImpl;
 import com.hgames.core.item.shield.Shield.ShieldKind;
-import com.hgames.core.item.spell.SpellImpl;
+import com.hgames.core.item.shield.ShieldImpl;
 import com.hgames.core.item.spell.Spell.SpellKind;
+import com.hgames.core.item.spell.SpellImpl;
 import com.hgames.core.item.weapon.Weapons;
 import com.hgames.core.level.Level;
 import com.hgames.core.monster.AI;
-import com.hgames.core.monster.MKind;
 import com.hgames.core.monster.AI.AIState;
+import com.hgames.core.monster.MKind;
 import com.hgames.core.team.Team;
 
 import squidpony.squidmath.RNG;
@@ -47,8 +48,8 @@ public class Players {
 	 *            The player's initial location.
 	 * @return A player at (x,y) whose starting health is {@code health}.
 	 */
-	public static IAnimate createPlayer(RNG stable, IRace race, String name, int x, int y, Team team,
-			int depth, Class clazz) {
+	public static IAnimate createPlayer(RNG stable, IRace race, String name, int x, int y, Team team, int depth,
+			Class clazz) {
 		final IAnimate result = new Animate(race, name, MKind.PLAYER, INITIAL_PLAYER_HEALTH, team,
 				new AI(AIState.WANDERING), null);
 		result.setXY(x, y);
@@ -56,7 +57,7 @@ public class Players {
 		 * Being created at depth > 1 and debug is ON. I'.e. I'm testing stuff.
 		 */
 		final boolean hack = 1 < depth && Global.DEBUG;
-		final Inventory inventory = Players.createInitialPlayerInventory(stable, hack, clazz, depth);
+		final IInventory inventory = Players.createInitialPlayerInventory(stable, hack, clazz, depth);
 		result.setInventory(inventory);
 		if (Boolean.FALSE) {
 			inventory.add(Weapons.GREAT_AXE.deepClone());
@@ -83,11 +84,10 @@ public class Players {
 		return result;
 	}
 
-	protected static Inventory createInitialPlayerInventory(RNG stable, boolean hack, Class clazz,
-			int depth) {
+	protected static IInventory createInitialPlayerInventory(RNG stable, boolean hack, Class clazz, int depth) {
 		final int nbSpells = 6;
 		final int nbBombs = 6;
-		final Inventory inventory = new Inventory(/* Weapons */ 4, /* Armors */ 2, /* Shields */ 2, nbSpells,
+		final IInventory inventory = new Inventory(/* Weapons */ 4, /* Armors */ 2, /* Shields */ 2, nbSpells,
 				/* Potions */ 8, nbBombs, /* Rings */ 16, /* Fingers */ 2, /* Runics */ -1);
 		final List<Item> acc = new ArrayList<Item>(2);
 		clazz.addItems(acc);

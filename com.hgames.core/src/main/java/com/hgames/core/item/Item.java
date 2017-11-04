@@ -12,7 +12,7 @@ import com.hgames.core.color.IFGColorProvider;
 import com.hgames.core.item.IRunic.RunicKind;
 import com.hgames.core.item.armor.Armor;
 import com.hgames.core.item.bomb.Bomb;
-import com.hgames.core.item.inventory.Inventory;
+import com.hgames.core.item.inventory.IInventory;
 import com.hgames.core.item.shield.Shield;
 import com.hgames.core.item.weapon.Weapon;
 import com.hgames.lib.collection.multiset.EnumMultiset;
@@ -33,8 +33,8 @@ public interface Item extends IFGColorProvider, ItemOrTrap, InRightPartElement, 
 	 * If this method returns {@code false}, so should
 	 * {@link #eligibleToReceiveRune(RunicKind)}.
 	 * 
-	 * @return Whether this item can receive runics. If yes, it MUST be an
-	 *         instance of {@link ItemWithRunics}.
+	 * @return Whether this item can receive runics. If yes, it MUST be an instance
+	 *         of {@link ItemWithRunics}.
 	 */
 	public boolean eligibleToReceiveRunics();
 
@@ -189,8 +189,8 @@ public interface Item extends IFGColorProvider, ItemOrTrap, InRightPartElement, 
 	}
 
 	/**
-	 * Skeletal implementation of {@link ItemWithRunics} for items that can
-	 * always receive all runics.
+	 * Skeletal implementation of {@link ItemWithRunics} for items that can always
+	 * receive all runics.
 	 * 
 	 * @author smelC
 	 */
@@ -427,8 +427,8 @@ public interface Item extends IFGColorProvider, ItemOrTrap, InRightPartElement, 
 
 		/**
 		 * @param i
-		 * @return The number of runics within {@code i} or {@code 0} if none or
-		 *         if it makes no sense for {@code i}.
+		 * @return The number of runics within {@code i} or {@code 0} if none or if it
+		 *         makes no sense for {@code i}.
 		 */
 		public static int nbBrandedRunics(Item i) {
 			switch (i.getItemKind()) {
@@ -492,7 +492,7 @@ public interface Item extends IFGColorProvider, ItemOrTrap, InRightPartElement, 
 			assert !Utils.hasNull(ITEM_KIND_ORDER);
 		}
 
-		public static Comparator<Item> getComparator(final Inventory inventory) {
+		public static Comparator<Item> getComparator(final IInventory inventory) {
 			return new Comparator<Item>() {
 				@Override
 				public int compare(Item o1, Item o2) {

@@ -6,7 +6,7 @@ import com.hgames.core.attack.IAttacker;
 import com.hgames.core.color.IFGColorProvider;
 import com.hgames.core.gridelement.floor.AnimateOrItemOrTrap;
 import com.hgames.core.group.IGroup;
-import com.hgames.core.item.inventory.Inventory;
+import com.hgames.core.item.inventory.IInventory;
 import com.hgames.core.level.Level;
 import com.hgames.core.level.Movable;
 import com.hgames.core.lighting.HLightSource;
@@ -146,9 +146,9 @@ public interface IAnimate extends InRightPartElement, IAttacker, AnimateOrItemOr
 	/**
 	 * @return The inventory of this creature if none.
 	 */
-	public Inventory getInventory();
+	public IInventory getInventory();
 
-	public void setInventory(Inventory i);
+	public void setInventory(IInventory i);
 
 	public void setLevel(Level<?> level);
 

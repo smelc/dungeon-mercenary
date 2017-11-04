@@ -4,9 +4,9 @@ import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.Color;
 import com.hgames.core.IGameMenusManager;
 import com.hgames.core.item.AbstractWeaponOrShieldSolver;
-import com.hgames.core.item.ItemWithRunics;
 import com.hgames.core.item.Item.WeaponOrShieldActionKind;
-import com.hgames.core.item.inventory.Inventory;
+import com.hgames.core.item.ItemWithRunics;
+import com.hgames.core.item.inventory.IInventory;
 import com.hgames.core.item.shield.Shield;
 import com.hgames.core.item.weapon.Weapon;
 import com.hgames.core.messages.IMessages;
@@ -33,7 +33,7 @@ public final class GdxWeaponOrShieldSolver extends AbstractWeaponOrShieldSolver<
 		 * If the rogue has no hand free, we open a menu to propose to unequip
 		 * something.
 		 */
-		final Inventory inventory = ae.getInventory();
+		final IInventory inventory = ae.getInventory();
 		if (inventory == null) {
 			Gdx.app.log(Tags.GAME, "Unexpected state: player has no inventory, yet inventory is being shown");
 			/* In doubt */
@@ -53,14 +53,13 @@ public final class GdxWeaponOrShieldSolver extends AbstractWeaponOrShieldSolver<
 			equip(inventory, forWeapon() ? rightHandFree : false);
 			setConsumeTurn();
 			/*
-			 * Close the wield/description/cancel menu that triggered {@code
-			 * this}.
+			 * Close the wield/description/cancel menu that triggered {@code this}.
 			 */
 			game.getMenusManager().closeAnyMenu();
 		} else {
 			/*
-			 * Need to unequip something. We need to propose whether to unequip
-			 * the right hand or the left hand.
+			 * Need to unequip something. We need to propose whether to unequip the right
+			 * hand or the left hand.
 			 */
 			final IGameMenusManager mm = game.getMenusManager();
 			mm.closeAnyMenu();
@@ -72,7 +71,7 @@ public final class GdxWeaponOrShieldSolver extends AbstractWeaponOrShieldSolver<
 		return item instanceof Weapon;
 	}
 
-	private void equip(Inventory inventory, boolean rightHand) {
+	private void equip(IInventory inventory, boolean rightHand) {
 		final IMessages msgs = game.getMessages();
 		final String msg = forWeapon() ? msgs.youWield((Weapon) item, rightHand)
 				: msgs.youStrapOnYourArm((Shield) item, rightHand);

@@ -26,7 +26,7 @@ import com.hgames.core.gridelement.IMapCell;
 import com.hgames.core.gridelement.IMapCell.MapCellKind;
 import com.hgames.core.gridelement.UnsafeMapCell;
 import com.hgames.core.gridelement.floor.FloorTerrain;
-import com.hgames.core.item.inventory.Inventory;
+import com.hgames.core.item.inventory.IInventory;
 import com.hgames.core.item.potion.Potion;
 import com.hgames.core.item.potion.Potion.PotionActionKind;
 import com.hgames.core.item.potion.PotionSolver;
@@ -581,7 +581,7 @@ public abstract class AIForAll<T> extends SkeletalAI<IAnimate> {
 
 	/** Whether a potion was drunk */
 	boolean tryDrinkPotion() {
-		final Inventory inventory = animate.getInventory();
+		final IInventory inventory = animate.getInventory();
 		if (inventory == null)
 			return false;
 		DRINK_CHOICE.clear();

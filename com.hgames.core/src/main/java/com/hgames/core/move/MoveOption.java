@@ -2,10 +2,10 @@ package com.hgames.core.move;
 
 import com.hgames.core.Utils;
 import com.hgames.core.gridelement.IAnimate;
-import com.hgames.core.item.ItemWithRunics;
 import com.hgames.core.item.Item.ItemCategory;
+import com.hgames.core.item.ItemWithRunics;
 import com.hgames.core.item.armor.Armor;
-import com.hgames.core.item.inventory.Inventory;
+import com.hgames.core.item.inventory.IInventory;
 import com.hgames.core.item.shield.Shield;
 
 /**
@@ -33,14 +33,13 @@ public class MoveOption {
 		return lspecial || rspecial;
 	}
 
-	public static /* @Nullable */ MoveOption of(boolean dash, boolean lspecial, boolean rspecial,
-			boolean pull) {
+	public static /* @Nullable */ MoveOption of(boolean dash, boolean lspecial, boolean rspecial, boolean pull) {
 		return dash || lspecial || rspecial || pull ? new MoveOption(dash, lspecial, rspecial, pull) : null;
 	}
 
 	public static int dashMalus(IAnimate ae) {
 		int result = 0;
-		final Inventory inventory = ae.getInventory();
+		final IInventory inventory = ae.getInventory();
 		if (inventory != null) {
 			result += dashMalus(inventory.getFirstHand());
 			result += dashMalus(inventory.getSecondHand());

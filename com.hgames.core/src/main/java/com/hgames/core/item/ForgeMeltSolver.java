@@ -8,7 +8,7 @@ import com.hgames.core.game.Game;
 import com.hgames.core.gridelement.IAnimate;
 import com.hgames.core.gridelement.wall.Forge;
 import com.hgames.core.item.IRunic.RunicKind;
-import com.hgames.core.item.inventory.Inventory;
+import com.hgames.core.item.inventory.IInventory;
 import com.hgames.lib.color.IColor;
 import com.hgames.rhogue.Tags;
 
@@ -29,7 +29,7 @@ public final class ForgeMeltSolver<U> extends StuffSolver<U, Forge> {
 
 	@Override
 	public void solve() {
-		final Inventory inventory = ae.getInventory();
+		final IInventory inventory = ae.getInventory();
 		if (!inventory.containsNonRunic(affected)) {
 			Global.log(Tags.GAME, "Unexpected state in ForgeSolver::solveMelt", true);
 			return;
@@ -48,8 +48,7 @@ public final class ForgeMeltSolver<U> extends StuffSolver<U, Forge> {
 			inventory.removeNonPotionNonBombNonRunic(affected);
 			final Global global = game.getGlobal();
 			game.getMessageService().write(global.messages.youBatterYourOnTheForgeAndExtract(affected, nb));
-			IAnimation.Sequence.createTenSparks(ae.getLevel(), ae.toCoord(), global.detailRNG, false,
-					getTinters());
+			IAnimation.Sequence.createTenSparks(ae.getLevel(), ae.toCoord(), global.detailRNG, false, getTinters());
 			item.consumeOneMeltingCharge();
 		}
 	}

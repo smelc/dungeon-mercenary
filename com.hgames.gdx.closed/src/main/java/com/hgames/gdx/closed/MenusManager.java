@@ -31,7 +31,7 @@ import com.hgames.core.item.Item;
 import com.hgames.core.item.ItemWithRunics;
 import com.hgames.core.item.armor.Armor;
 import com.hgames.core.item.bomb.Bomb;
-import com.hgames.core.item.inventory.Inventory;
+import com.hgames.core.item.inventory.IInventory;
 import com.hgames.core.item.inventory.InventoryItemDisplay;
 import com.hgames.core.item.potion.Potion;
 import com.hgames.core.item.ring.Ring;
@@ -120,8 +120,7 @@ public class MenusManager implements IGameMenusManager, AchievementsRecordingHan
 		ctp.borderSize = 0;
 		final HColorCenter<Color> hcc = game.getColorCenter();
 		layoutFullScreenTextPanel(ctp,
-				hcc.translate(game.getGlobal().messages.getHelp().getHelp(game.getKeysInterpretation(), hcc)),
-				true);
+				hcc.translate(game.getGlobal().messages.getHelp().getHelp(game.getKeysInterpretation(), hcc)), true);
 		final Actor actor = ctp.getActor();
 		actor.addListener(new InputListener() {
 
@@ -189,7 +188,7 @@ public class MenusManager implements IGameMenusManager, AchievementsRecordingHan
 			layoutInGameMenuAtMapTopWhat(new ThrowPanel(game, player), true, true);
 			return;
 		case INVENTORY:
-			final Inventory inventory = player.getInventory();
+			final IInventory inventory = player.getInventory();
 			if (inventory == null)
 				/* Nothing to do */
 				return;
@@ -208,9 +207,9 @@ public class MenusManager implements IGameMenusManager, AchievementsRecordingHan
 			final InventoryPanel inventoryPanel = new InventoryPanel(game, player, content);
 
 			/*
-			 * We want the inventory to be aligned in the map's top left corner
-			 * (margins included) We do not check the y coordinate, as we scroll
-			 * if the inventory is too high.
+			 * We want the inventory to be aligned in the map's top left corner (margins
+			 * included) We do not check the y coordinate, as we scroll if the inventory is
+			 * too high.
 			 */
 			layoutInGameMenuAtMapTopWhat(inventoryPanel, true, true);
 			return;
@@ -233,21 +232,19 @@ public class MenusManager implements IGameMenusManager, AchievementsRecordingHan
 	}
 
 	@Override
-	public void openSecondRunicsMenu(IAnimate player, ItemWithRunics item, IRunic toPut,
-			boolean inventoryPanelRoot) {
+	public void openSecondRunicsMenu(IAnimate player, ItemWithRunics item, IRunic toPut, boolean inventoryPanelRoot) {
 		clearPanel(true);
 
 		layoutInGameMenuAtMapTopWhat(
-				new ChooseBoostRunicDestinationPanel(game, player, item, toPut, inventoryPanelRoot), true,
-				true);
+				new ChooseBoostRunicDestinationPanel(game, player, item, toPut, inventoryPanelRoot), true, true);
 	}
 
 	@Override
 	public void openResumeSaveQuitMenu(final Direction d) {
 		if (panel != null) {
 			/*
-			 * Happens, because we receive many time the scrolled event and also
-			 * because this event can be received from the help panel
+			 * Happens, because we receive many time the scrolled event and also because
+			 * this event can be received from the help panel
 			 */
 			return;
 		}
@@ -284,24 +281,22 @@ public class MenusManager implements IGameMenusManager, AchievementsRecordingHan
 	@Override
 	public void openDiveIntoDepthsQuestion(IAnimate animate, Direction jumpingDir) {
 		clearPanel(true);
-		final HPanel yesOrNo = new DiveIntoTheDepthsQuestionPanel(game,
-				game.getSerifFont(SerifFontUser.TEXT_PANEL), animate, jumpingDir);
+		final HPanel yesOrNo = new DiveIntoTheDepthsQuestionPanel(game, game.getSerifFont(SerifFontUser.TEXT_PANEL),
+				animate, jumpingDir);
 		layoutTextPanel(yesOrNo, true, Direction.NONE);
 	}
 
 	@Override
 	public void openYouCannotDiveIntoDepthsNotification() {
 		clearPanel(true);
-		final HPanel yesOrNo = new YouCannotDiveIntoTheDepthsPanel(game,
-				game.getSerifFont(SerifFontUser.TEXT_PANEL));
+		final HPanel yesOrNo = new YouCannotDiveIntoTheDepthsPanel(game, game.getSerifFont(SerifFontUser.TEXT_PANEL));
 		layoutTextPanel(yesOrNo, true, Direction.NONE);
 	}
 
 	public void showSuggestion(ColoredStringList<Color> text) {
 		if (game.getExtras().isLost()) {
 			Global.log(Tags.MENUS,
-					"Unexpected but harmless state in " + getClass().getSimpleName() + "::showSuggestion",
-					true);
+					"Unexpected but harmless state in " + getClass().getSimpleName() + "::showSuggestion", true);
 			/* Should not happen */
 			return;
 		}
@@ -455,8 +450,8 @@ public class MenusManager implements IGameMenusManager, AchievementsRecordingHan
 			return false;
 		if (!force && !panel.isInputCapturing()) {
 			/*
-			 * The only way for these panels to disappears is that they dispose
-			 * themselves, or are replaced. Hence:
+			 * The only way for these panels to disappears is that they dispose themselves,
+			 * or are replaced. Hence:
 			 */
 			return false;
 		}
@@ -464,8 +459,8 @@ public class MenusManager implements IGameMenusManager, AchievementsRecordingHan
 		Global.infoLog(Tags.MENUS, "Closing " + panel);
 		clearHPanel(panel);
 
-		Global.logIfDebug(Tags.INPUT,
-				"[" + getClass().getSimpleName() + "] Setting stage keyboard focus to null", false);
+		Global.logIfDebug(Tags.INPUT, "[" + getClass().getSimpleName() + "] Setting stage keyboard focus to null",
+				false);
 		game.stage.setKeyboardFocus(null);
 		game.stage.setScrollFocus(null);
 
@@ -495,8 +490,7 @@ public class MenusManager implements IGameMenusManager, AchievementsRecordingHan
 					MenusManager.this.clearPanel(true);
 				else
 					/*
-					 * I've been replaced in MenusManager, but I should be
-					 * disposed nevertheless
+					 * I've been replaced in MenusManager, but I should be disposed nevertheless
 					 */
 					MenusManager.this.clearHPanel(ctp);
 			}
@@ -523,8 +517,8 @@ public class MenusManager implements IGameMenusManager, AchievementsRecordingHan
 		menu.prepare();
 
 		if (takeFocus) {
-			Global.logIfDebug(Tags.INPUT, "[" + getClass().getSimpleName()
-					+ "] Giving stage keyboard/scroll focus to " + scrollPane, false);
+			Global.logIfDebug(Tags.INPUT,
+					"[" + getClass().getSimpleName() + "] Giving stage keyboard/scroll focus to " + scrollPane, false);
 			game.stage.setKeyboardFocus(scrollPane);
 			game.stage.setScrollFocus(scrollPane);
 		}
@@ -534,8 +528,8 @@ public class MenusManager implements IGameMenusManager, AchievementsRecordingHan
 		game.requestRendering();
 	}
 
-	protected void layoutFullScreenTextPanel(ConcreteTextPanel menu,
-			Collection<? extends IColoredString<Color>> text, boolean takeFocus) {
+	protected void layoutFullScreenTextPanel(ConcreteTextPanel menu, Collection<? extends IColoredString<Color>> text,
+			boolean takeFocus) {
 		panel = menu;
 		final ScrollPane scrollPane = menu.getScrollPane();
 		Global.infoLog(Tags.LAYOUT, "Adding actor: " + panel);
@@ -544,8 +538,8 @@ public class MenusManager implements IGameMenusManager, AchievementsRecordingHan
 		menu.init(game, text, true);
 
 		if (takeFocus) {
-			Global.logIfDebug(Tags.INPUT, "[" + getClass().getSimpleName()
-					+ "] Giving stage keyboard/scroll focus to " + scrollPane, false);
+			Global.logIfDebug(Tags.INPUT,
+					"[" + getClass().getSimpleName() + "] Giving stage keyboard/scroll focus to " + scrollPane, false);
 			game.stage.setKeyboardFocus(scrollPane);
 			game.stage.setScrollFocus(scrollPane);
 		}
@@ -568,8 +562,8 @@ public class MenusManager implements IGameMenusManager, AchievementsRecordingHan
 		bp.layout(maxWidth, maxHeight, false);
 
 		if (takeFocus) {
-			Global.logIfDebug(Tags.INPUT, "[" + getClass().getSimpleName()
-					+ "] Giving stage keyboard/scroll focus to " + scrollPane, false);
+			Global.logIfDebug(Tags.INPUT,
+					"[" + getClass().getSimpleName() + "] Giving stage keyboard/scroll focus to " + scrollPane, false);
 			game.stage.setKeyboardFocus(scrollPane);
 			game.stage.setScrollFocus(scrollPane);
 		}
@@ -595,14 +589,12 @@ public class MenusManager implements IGameMenusManager, AchievementsRecordingHan
 		assert 0 <= ypos;
 
 		if (Global.DEBUG)
-			Global.infoLog(Tags.LAYOUT,
-					"Adding actor for: " + tp + " at " + layout + " (" + xpos + "," + ypos + ")");
+			Global.infoLog(Tags.LAYOUT, "Adding actor for: " + tp + " at " + layout + " (" + xpos + "," + ypos + ")");
 		game.stage.addActor(a);
 
 		if (takeFocus) {
 			Global.logIfDebug(Tags.INPUT,
-					"[" + getClass().getSimpleName() + "] Giving stage keyboard/scroll focus to " + tp,
-					false);
+					"[" + getClass().getSimpleName() + "] Giving stage keyboard/scroll focus to " + tp, false);
 			game.stage.setKeyboardFocus(a);
 			game.stage.setScrollFocus(tp.getScrollPane());
 		}
@@ -632,9 +624,9 @@ public class MenusManager implements IGameMenusManager, AchievementsRecordingHan
 			final int maxPixelHeight = (vvcm - 1) * szm.cellPixelsHeight;
 
 			/*
-			 * We want the inventory to be aligned in the map's top left corner
-			 * (margins included) We do not check the y coordinate, as we scroll
-			 * if the inventory is too high.
+			 * We want the inventory to be aligned in the map's top left corner (margins
+			 * included) We do not check the y coordinate, as we scroll if the inventory is
+			 * too high.
 			 */
 			float ydiff = maxPixelHeight - pixelHeight;
 			if (ydiff < 0)
@@ -643,8 +635,7 @@ public class MenusManager implements IGameMenusManager, AchievementsRecordingHan
 			xpos = mapBottomLeft.x + szm.cellPixelsWidth;
 			ypos = mapBottomLeft.y + yup;
 		} else {
-			final int x = mapBottomLeft.x
-					+ ((szm.mapMaximumVisibleHorizontalCells - 1) * szm.cellPixelsWidth);
+			final int x = mapBottomLeft.x + ((szm.mapMaximumVisibleHorizontalCells - 1) * szm.cellPixelsWidth);
 			final int y = mapBottomLeft.y + ((vvcm - 1) * szm.cellPixelsHeight);
 			xpos = x - pixelWidth;
 			/* the same */

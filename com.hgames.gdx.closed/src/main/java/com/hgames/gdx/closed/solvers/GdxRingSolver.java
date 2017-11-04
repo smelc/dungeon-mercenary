@@ -4,7 +4,7 @@ import com.badlogic.gdx.graphics.Color;
 import com.hgames.core.IGameMenusManager;
 import com.hgames.core.game.Game;
 import com.hgames.core.gridelement.IAnimate;
-import com.hgames.core.item.inventory.Inventory;
+import com.hgames.core.item.inventory.IInventory;
 import com.hgames.core.item.inventory.InventoryEquipResult;
 import com.hgames.core.item.ring.Ring;
 import com.hgames.core.item.ring.RingActionKind;
@@ -24,7 +24,7 @@ public class GdxRingSolver extends RingSolver<Color> {
 
 	@Override
 	protected void equip() {
-		final Inventory inventory = ae.getInventory();
+		final IInventory inventory = ae.getInventory();
 		final IMessageService ms = game.getMessageService();
 		final IMessages msgs = game.getMessages();
 		if (inventory.canEquipRing()) {

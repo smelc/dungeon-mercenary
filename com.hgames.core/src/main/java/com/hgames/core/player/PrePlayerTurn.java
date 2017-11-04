@@ -16,7 +16,7 @@ import com.hgames.core.gridelement.Animates;
 import com.hgames.core.gridelement.IAnimate;
 import com.hgames.core.gridelement.IMapCell;
 import com.hgames.core.item.IRunic.RunicKind;
-import com.hgames.core.item.inventory.Inventory;
+import com.hgames.core.item.inventory.IInventory;
 import com.hgames.core.item.potion.Potion;
 import com.hgames.core.item.spell.Spell;
 import com.hgames.core.item.weapon.Weapon;
@@ -87,8 +87,7 @@ public class PrePlayerTurn<T> {
 					assert spell != null;
 					if (spell.isReady()) {
 						assert !spell.isBlank();
-						game.getMessageService()
-								.write(global.messages.yourSpellIsReady(spell.getSpellKind()));
+						game.getMessageService().write(global.messages.yourSpellIsReady(spell.getSpellKind()));
 						final IPermanentInventoryPanel pip = game.getPermanentInventoryPanel();
 						if (pip != null)
 							pip.addSpellCooldownEndAnimation(spell);
@@ -137,8 +136,7 @@ public class PrePlayerTurn<T> {
 				Global.log(Tags.GAME, "Unexpected state when suggesting a dash", true);
 			} else {
 				final Platform platform = game.getPlatformHandler().getPlatform();
-				text.add(suggestions.getDashSuggestion(dashDir, hcc.get(RunicKind.FORCE.getColor()),
-						platform));
+				text.add(suggestions.getDashSuggestion(dashDir, hcc.get(RunicKind.FORCE.getColor()), platform));
 			}
 			break;
 		}
@@ -166,8 +164,8 @@ public class PrePlayerTurn<T> {
 					&& !properties.containsKey(Suggestion.DO_A_DASH_MOVE.toPropertyKey())
 					&& recommendedDashDirection(player, true) != null) {
 				/*
-				 * We only recommend cardinal dashs, because we can explain them
-				 * with the keyboard's arrows.
+				 * We only recommend cardinal dashs, because we can explain them with the
+				 * keyboard's arrows.
 				 */
 				result = Suggestion.DO_A_DASH_MOVE;
 			} else
@@ -234,7 +232,9 @@ public class PrePlayerTurn<T> {
 		if (!player.getTeam().adversaries(other.getTeam()))
 			/* Looks like we're friends after all! */
 			return false;
-		final Inventory oinventory = other.getInventory();
+		final IInventory oinventory = other.getInventory();
+		if (oinventory == null)
+			return false;
 		final int ostrength = oinventory.getStrength();
 		int min = 0;
 		final Weapon fst = oinventory.getFirstWieldedWeapon();
@@ -245,7 +245,7 @@ public class PrePlayerTurn<T> {
 	}
 
 	private static boolean wields(IAnimate ae, WeaponKind wk) {
-		final Inventory inventory = ae.getInventory();
+		final IInventory inventory = ae.getInventory();
 		if (inventory == null)
 			return false;
 		{
@@ -266,7 +266,7 @@ public class PrePlayerTurn<T> {
 	 *         {@code false} for health.
 	 */
 	private static Boolean hasLifeOrHealthPotion(IAnimate ae) {
-		final Inventory inventory = ae.getInventory();
+		final IInventory inventory = ae.getInventory();
 		if (inventory == null)
 			return null;
 		/* Prefer suggesting health over life, hence health first */
@@ -278,11 +278,11 @@ public class PrePlayerTurn<T> {
 	}
 
 	/**
-	 * @return {@code null} if any alt works, {@code true} for right,
-	 *         {@code false} for left.
+	 * @return {@code null} if any alt works, {@code true} for right, {@code false}
+	 *         for left.
 	 */
 	private static Boolean getDaggerSpecialModifier(IAnimate player) {
-		final Inventory inventory = player.getInventory();
+		final IInventory inventory = player.getInventory();
 		if (inventory == null)
 			/* Unexpected */
 			return null;
@@ -308,8 +308,8 @@ public class PrePlayerTurn<T> {
 
 	private static /* @Nullable */ Direction recommendedDashDirection(IAnimate player, boolean cardinalOnly) {
 		/*
-		 * To propose a good dash, we only propose it if there's only one
-		 * adjacent enemy. Then it's easy to propose the opposite move.
+		 * To propose a good dash, we only propose it if there's only one adjacent
+		 * enemy. Then it's easy to propose the opposite move.
 		 */
 		final Level<?> level = player.getLevel();
 		if (level == null)
@@ -351,8 +351,8 @@ public class PrePlayerTurn<T> {
 		if (cardinalOnly && dashDir.isDiagonal())
 			return null;
 		/*
-		 * We need at least two empty cells from 'center' when applying
-		 * 'dashDir', for a dash to be possible.
+		 * We need at least two empty cells from 'center' when applying 'dashDir', for a
+		 * dash to be possible.
 		 */
 		int roll = 0;
 		Coord toCheck = center;

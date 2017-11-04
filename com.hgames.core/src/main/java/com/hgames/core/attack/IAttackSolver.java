@@ -23,7 +23,7 @@ import com.hgames.core.gridelement.IMapCell;
 import com.hgames.core.gridelement.IMapCell.Floor;
 import com.hgames.core.item.ItemWithRunics;
 import com.hgames.core.item.armor.Armor;
-import com.hgames.core.item.inventory.Inventory;
+import com.hgames.core.item.inventory.IInventory;
 import com.hgames.core.item.ring.RingKind;
 import com.hgames.core.item.weapon.Weapon;
 import com.hgames.core.level.BarrelKind;
@@ -542,7 +542,7 @@ public interface IAttackSolver {
 				final IAnimate hunted = ai.getHunted();
 				if (hunted == null)
 					return false;
-				final Inventory inventory = hunted.getInventory();
+				final IInventory inventory = hunted.getInventory();
 				if (inventory == null)
 					return false;
 				if (canDoAtLeast(inventory, inventory.getFirstWieldedWeapon(), health))
@@ -593,7 +593,7 @@ public interface IAttackSolver {
 			if (quietus)
 				/* Toughness doesn't protect from quietus */
 				return damage;
-			final Inventory inventory = wounded.getInventory();
+			final IInventory inventory = wounded.getInventory();
 			if (inventory == null)
 				return damage;
 			final int inventoryLevel = inventory.getToughness();
@@ -618,7 +618,7 @@ public interface IAttackSolver {
 		private int handleArmor(IAnimate wounded, int damage, boolean quietus) {
 			if (quietus || damage == 0)
 				return damage;
-			final Inventory inventory = wounded.getInventory();
+			final IInventory inventory = wounded.getInventory();
 			final Armor armor = inventory == null ? null : inventory.getWornArmor();
 			if (armor == null)
 				return damage;
@@ -640,7 +640,7 @@ public interface IAttackSolver {
 			}
 		}
 
-		private boolean canDoAtLeast(Inventory wielder, /* @Nullable */ ItemWithRunics iwr, int health) {
+		private boolean canDoAtLeast(IInventory wielder, /* @Nullable */ ItemWithRunics iwr, int health) {
 			if (iwr == null)
 				return false;
 			switch (iwr.getIWRKind()) {

@@ -9,7 +9,7 @@ import com.hgames.core.gridelement.IAnimate;
 import com.hgames.core.item.DropSolver;
 import com.hgames.core.item.Item;
 import com.hgames.core.item.ItemPresenter;
-import com.hgames.core.item.inventory.Inventory;
+import com.hgames.core.item.inventory.IInventory;
 import com.hgames.core.item.inventory.InventoryEquipResult;
 import com.hgames.core.item.ring.Ring;
 import com.hgames.core.messages.IMessages;
@@ -47,9 +47,9 @@ public class UnequipPanel extends InGameMenu {
 
 		final List<IColoredString<Color>> text = new ArrayList<IColoredString<Color>>(3);
 
-		final Inventory inventory = ae.getInventory();
+		final IInventory inventory = ae.getInventory();
 		final IMessages msgs = game.getGlobal().messages;
-		text.add(IColoredString.Impl.<Color> create(msgs.unequip(), null));
+		text.add(IColoredString.Impl.<Color>create(msgs.unequip(), null));
 		switch (toEquip.getItemKind()) {
 		case ARMOR:
 		case BOMB:
@@ -88,7 +88,7 @@ public class UnequipPanel extends InGameMenu {
 		}
 		}
 
-		text.add(IColoredString.Impl.<Color> create(game.getMessages().cancel()));
+		text.add(IColoredString.Impl.<Color>create(game.getMessages().cancel()));
 
 		InventoryPanel.addUnbindables(this, toUnequip);
 		/* Do not bind header */
@@ -135,8 +135,8 @@ public class UnequipPanel extends InGameMenu {
 			unequip0(i);
 		} finally {
 			/*
-			 * try..finally just to be robust and not to leave the game in a
-			 * state with an uncloseable menu.
+			 * try..finally just to be robust and not to leave the game in a state with an
+			 * uncloseable menu.
 			 */
 
 			/* Bye bye */
@@ -148,7 +148,7 @@ public class UnequipPanel extends InGameMenu {
 	}
 
 	private void unequip0(Item i) {
-		final Inventory inventory = ae.getInventory();
+		final IInventory inventory = ae.getInventory();
 		if (i == null || inventory == null) {
 			/* Weird */
 			Global.errLog(Tags.MENUS, "Unexpected state in unequip menu");
@@ -157,11 +157,11 @@ public class UnequipPanel extends InGameMenu {
 
 		final boolean unequiped = inventory.unequip(i);
 		/*
-		 * If equipping a Shield, no need to switch the equipped weapon from
-		 * left to right hand if the right hand was unequipped; Inventory does
-		 * it on its own in two ways: when unequipping the Weapon (switching
-		 * left hand to right hand if possible) and when equipping the shield
-		 * (putting left hand weapon into right hand).
+		 * If equipping a Shield, no need to switch the equipped weapon from left to
+		 * right hand if the right hand was unequipped; Inventory does it on its own in
+		 * two ways: when unequipping the Weapon (switching left hand to right hand if
+		 * possible) and when equipping the shield (putting left hand weapon into right
+		 * hand).
 		 */
 		final boolean canEquip;
 

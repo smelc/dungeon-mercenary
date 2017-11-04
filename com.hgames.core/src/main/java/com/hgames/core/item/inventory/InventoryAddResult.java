@@ -3,7 +3,7 @@ package com.hgames.core.item.inventory;
 import com.hgames.core.item.Item;
 
 /**
- * The return type of {@link Inventory#add(Item)}.
+ * The return type of {@link IInventory#add(Item)}.
  * 
  * @author smelC
  */

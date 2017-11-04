@@ -6,7 +6,7 @@ import com.hgames.core.game.Game;
 import com.hgames.core.gridelement.IAnimate;
 import com.hgames.core.item.ItemSolver;
 import com.hgames.core.item.armor.Armor.ArmorActionKind;
-import com.hgames.core.item.inventory.Inventory;
+import com.hgames.core.item.inventory.IInventory;
 import com.hgames.core.item.inventory.InventoryEquipResult;
 import com.hgames.core.messages.IMessages;
 import com.hgames.rhogue.Tags;
@@ -18,8 +18,7 @@ public class ArmorSolver<U> extends ItemSolver<U, Armor> {
 
 	protected final ArmorActionKind aak;
 
-	public ArmorSolver(Game<U> game, IAnimate ae, Armor item, ArmorActionKind aak,
-			boolean shouldSuggestPanelShortcut) {
+	public ArmorSolver(Game<U> game, IAnimate ae, Armor item, ArmorActionKind aak, boolean shouldSuggestPanelShortcut) {
 		super(game, ae, item, shouldSuggestPanelShortcut);
 		this.aak = aak;
 	}
@@ -54,7 +53,7 @@ public class ArmorSolver<U> extends ItemSolver<U, Armor> {
 		/* What happens when 'equip' is chosen on an armor */
 		final IMessages msgs = game.getGlobal().messages;
 
-		final Inventory inventory = ae.getInventory();
+		final IInventory inventory = ae.getInventory();
 		if (inventory == null) {
 			/* Should not happen */
 			game.getMessageService().write(msgs.youCannotEquip(item));

@@ -8,7 +8,7 @@ import com.hgames.core.game.GameExtras.ShortcutSuggestionKind;
 import com.hgames.core.gridelement.IAnimate;
 import com.hgames.core.gridelement.IMapCell;
 import com.hgames.core.item.bomb.Bomb;
-import com.hgames.core.item.inventory.Inventory;
+import com.hgames.core.item.inventory.IInventory;
 import com.hgames.core.item.potion.Potion;
 import com.hgames.core.level.Level;
 import com.hgames.core.level.LightLevelPlacement;
@@ -39,9 +39,8 @@ public abstract class ItemSolver<U, T extends Item> extends StuffSolver<U, T> {
 	private boolean consumeTurn = false;
 	protected boolean shouldSuggestPanelShortcut;
 
-	private static final Direction[] DROP_ORDER = { Direction.NONE, Direction.RIGHT, Direction.UP,
-			Direction.LEFT, Direction.DOWN, Direction.UP_RIGHT, Direction.UP_LEFT, Direction.DOWN_LEFT,
-			Direction.DOWN_RIGHT };
+	private static final Direction[] DROP_ORDER = { Direction.NONE, Direction.RIGHT, Direction.UP, Direction.LEFT,
+			Direction.DOWN, Direction.UP_RIGHT, Direction.UP_LEFT, Direction.DOWN_LEFT, Direction.DOWN_RIGHT };
 
 	static {
 		assert DROP_ORDER.length == Direction.values().length;
@@ -108,8 +107,7 @@ public abstract class ItemSolver<U, T extends Item> extends StuffSolver<U, T> {
 			dropped |= true;
 			if (!where.equals(aec)) {
 				/*
-				 * It is required to redraw the symbol when item isn't dropped
-				 * below the player
+				 * It is required to redraw the symbol when item isn't dropped below the player
 				 */
 				game.putMapsForPlayersOnScreen();
 				/* Because a new item is visible if not put under the player */
@@ -119,8 +117,7 @@ public abstract class ItemSolver<U, T extends Item> extends StuffSolver<U, T> {
 			case FALLEN:
 				ms.write(msgs.youDrop(item, true));
 				try {
-					game.moveResolutioner.makeFallToNextLevel(level, new ItemNCoord(toPutOnFloor, aec), aec,
-							null);
+					game.moveResolutioner.makeFallToNextLevel(level, new ItemNCoord(toPutOnFloor, aec), aec, null);
 				} catch (PlayerChangeLevelException e) {
 					assert false;
 					Global.errLog(Tags.GAME, "A player should not change level when dropping an item");
@@ -146,8 +143,8 @@ public abstract class ItemSolver<U, T extends Item> extends StuffSolver<U, T> {
 	 * @param allowFalling
 	 * @return Where the item got placed. Or null.
 	 */
-	private Pair<Coord, PlacementResult> drop1(LightLevelPlacement placement, Coord c,
-			/* @Nullable */ Item itemToDrop, boolean allowFalling) {
+	private Pair<Coord, PlacementResult> drop1(LightLevelPlacement placement, Coord c, /* @Nullable */ Item itemToDrop,
+			boolean allowFalling) {
 		PlacementResult result = placement.placeItem(c, itemToDrop, allowFalling, false);
 		switch (result) {
 		case FALLEN:
@@ -192,10 +189,10 @@ public abstract class ItemSolver<U, T extends Item> extends StuffSolver<U, T> {
 	 */
 	protected void unequip() {
 		final IMessages msgs = game.getGlobal().messages;
-		final Inventory inventory = ae.getInventory();
+		final IInventory inventory = ae.getInventory();
 		/*
-		 * In both cases, we need to redraw the map, because it is behind the
-		 * inventory that is getting closed
+		 * In both cases, we need to redraw the map, because it is behind the inventory
+		 * that is getting closed
 		 */
 		if (inventory == null) {
 			game.getMessageService().write(msgs.youCannotUnequip(item));
@@ -218,7 +215,7 @@ public abstract class ItemSolver<U, T extends Item> extends StuffSolver<U, T> {
 	 * Removes {@link #item} from {@code ae}'s inventory.
 	 */
 	protected final void removeFromInventory() {
-		final Inventory inventory = ae.getInventory();
+		final IInventory inventory = ae.getInventory();
 		switch (item.getItemKind()) {
 		case ARMOR:
 		case RING:

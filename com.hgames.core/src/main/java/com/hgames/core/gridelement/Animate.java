@@ -9,7 +9,7 @@ import com.hgames.core.effect.EffectKind;
 import com.hgames.core.effect.ProtectionEffect;
 import com.hgames.core.grid.Constants;
 import com.hgames.core.group.IGroup;
-import com.hgames.core.item.inventory.Inventory;
+import com.hgames.core.item.inventory.IInventory;
 import com.hgames.core.item.ring.RingKind;
 import com.hgames.core.item.spell.Spell;
 import com.hgames.core.item.spell.Spell.SpellKind;
@@ -54,7 +54,7 @@ public final class Animate implements IAnimate {
 
 	protected/* @Nullable */IGroup group;
 
-	protected Inventory inventory;
+	protected IInventory inventory;
 
 	protected Level<?> level;
 
@@ -341,12 +341,12 @@ public final class Animate implements IAnimate {
 	}
 
 	@Override
-	public Inventory getInventory() {
+	public IInventory getInventory() {
 		return inventory;
 	}
 
 	@Override
-	public void setInventory(Inventory i) {
+	public void setInventory(IInventory i) {
 		assert i != null;
 		this.inventory = i;
 	}

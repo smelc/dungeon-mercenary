@@ -15,6 +15,7 @@ import com.hgames.core.gridelement.Attributes;
 import com.hgames.core.gridelement.IAnimate;
 import com.hgames.core.group.IGroup;
 import com.hgames.core.group.IGroup.GroupKind;
+import com.hgames.core.item.inventory.IInventory;
 import com.hgames.core.item.inventory.Inventories;
 import com.hgames.core.item.inventory.Inventory;
 import com.hgames.core.monster.AI.AIState;
@@ -480,7 +481,7 @@ public class Monsters {
 		}
 
 		private IAnimate build(IRace race, Team team, MKind mkind, int health, AI mas, /* @Nullable */ Attributes attrs,
-				Inventory inventory) {
+				IInventory inventory) {
 			final IAnimate ae = new Animate(race, null, mkind, health, team, mas, attrs);
 			assert inventory != null;
 			ae.setInventory(inventory);

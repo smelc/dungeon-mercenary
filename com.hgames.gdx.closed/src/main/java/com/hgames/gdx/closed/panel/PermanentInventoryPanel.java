@@ -31,15 +31,15 @@ import com.hgames.core.Utils;
 import com.hgames.core.color.HColorCenter;
 import com.hgames.core.gridelement.IAnimate;
 import com.hgames.core.item.IRunic;
-import com.hgames.core.item.Item;
-import com.hgames.core.item.ItemWithRunics;
 import com.hgames.core.item.IRunic.RunicKind;
+import com.hgames.core.item.Item;
 import com.hgames.core.item.Item.ItemKind;
+import com.hgames.core.item.ItemWithRunics;
 import com.hgames.core.item.ItemWithRunics.ItemWithRunicKind;
 import com.hgames.core.item.bomb.Bomb;
-import com.hgames.core.item.bomb.Bombs;
 import com.hgames.core.item.bomb.Bomb.BombKind;
-import com.hgames.core.item.inventory.Inventory;
+import com.hgames.core.item.bomb.Bombs;
+import com.hgames.core.item.inventory.IInventory;
 import com.hgames.core.item.potion.Potion;
 import com.hgames.core.item.ring.Ring;
 import com.hgames.core.item.spell.Spell;
@@ -96,9 +96,8 @@ public class PermanentInventoryPanel extends Actor implements IPermanentInventor
 	private /* @Nullable */EnumMap<RunicKind, Integer> runicsPopup;
 
 	/**
-	 * The phantom's position, computed during
-	 * {@link #draw(Batch, float, boolean)}. It is in terms of
-	 * {@code columns[x][y]}.
+	 * The phantom's position, computed during {@link #draw(Batch, float, boolean)}.
+	 * It is in terms of {@code columns[x][y]}.
 	 */
 	private /* @Nullable */ Coord phantomPosition;
 
@@ -274,8 +273,7 @@ public class PermanentInventoryPanel extends Actor implements IPermanentInventor
 	 * @param batch
 	 *            Can be null if {@code dry} holds.
 	 */
-	private void draw(/* @Nullable */ Batch batch, @SuppressWarnings("unused") float parentAlpha,
-			boolean dry) {
+	private void draw(/* @Nullable */ Batch batch, @SuppressWarnings("unused") float parentAlpha, boolean dry) {
 		if (cellsWidth == 0)
 			return;
 
@@ -305,8 +303,7 @@ public class PermanentInventoryPanel extends Actor implements IPermanentInventor
 			addToColumn(y, ItemKind.BOMB);
 		} else if (cellsWidth == 2) {
 			/*
-			 * column #1: equipped stuff, then weapons, then armors, then
-			 * shield, then rings
+			 * column #1: equipped stuff, then weapons, then armors, then shield, then rings
 			 */
 			/* column #2: blank spells, runics, potions, bombs */
 			addEquippedToColumn(y);
@@ -379,8 +376,8 @@ public class PermanentInventoryPanel extends Actor implements IPermanentInventor
 			drawSpells(batch);
 
 		/*
-		 * It is important not to free #columns now, because it is used by
-		 * listeners to know the panel's state.
+		 * It is important not to free #columns now, because it is used by listeners to
+		 * know the panel's state.
 		 */
 
 		phantom = psave;
@@ -478,8 +475,8 @@ public class PermanentInventoryPanel extends Actor implements IPermanentInventor
 
 	/**
 	 * @param i
-	 *            x if spell must be bound by x + 1 (recall that bindings start
-	 *            at 1).
+	 *            x if spell must be bound by x + 1 (recall that bindings start at
+	 *            1).
 	 * @param spell
 	 */
 	private void setSpellBinding(int i, Spell spell) {
@@ -525,8 +522,7 @@ public class PermanentInventoryPanel extends Actor implements IPermanentInventor
 
 	/**
 	 * @param item
-	 * @return The phantom's position, in terms of {@code columns[x][y]}; if
-	 *         found.
+	 * @return The phantom's position, in terms of {@code columns[x][y]}; if found.
 	 */
 	public /* @Nullable */ Coord setPhantom(Item item) {
 		phantom = item;
@@ -606,8 +602,8 @@ public class PermanentInventoryPanel extends Actor implements IPermanentInventor
 	}
 
 	/**
-	 * Callback done when the y-th spell has been selected. 0 means that the
-	 * highest spell (display wise) has been selected.
+	 * Callback done when the y-th spell has been selected. 0 means that the highest
+	 * spell (display wise) has been selected.
 	 */
 	protected void clickedSpell(int y) {
 		if (y < 0) {
@@ -623,15 +619,14 @@ public class PermanentInventoryPanel extends Actor implements IPermanentInventor
 	 * @return Whether the column can still accept something.
 	 */
 	private boolean addToColumn(int idx, ItemKind kind) {
-		final Inventory inventory = element.getInventory();
+		final IInventory inventory = element.getInventory();
 		switch (kind) {
 		case ARMOR:
 		case SHIELD:
 		case WEAPON:
 		case SPELL:
 		case RING: {
-			final List<? extends ItemWithRunics> items = inventory
-					.getItemOfKind(ItemWithRunicKind.ofItemKind(kind));
+			final List<? extends ItemWithRunics> items = inventory.getItemOfKind(ItemWithRunicKind.ofItemKind(kind));
 			final int nb = items.size();
 			for (int i = 0; i < nb; i++) {
 				final Item item = items.get(i);
@@ -706,11 +701,10 @@ public class PermanentInventoryPanel extends Actor implements IPermanentInventor
 	}
 
 	/**
-	 * @return Whether the column can still accept something, if something was
-	 *         put.
+	 * @return Whether the column can still accept something, if something was put.
 	 */
 	private boolean addEquippedToColumn(int idx) {
-		final Inventory inventory = element.getInventory();
+		final IInventory inventory = element.getInventory();
 		if (!addToColumn(idx, inventory.getFirstHand(), true))
 			return false;
 		if (!addToColumn(idx, inventory.getSecondHand(), true))
@@ -732,8 +726,7 @@ public class PermanentInventoryPanel extends Actor implements IPermanentInventor
 	 * @param i
 	 * @param equipped
 	 *            Whether {@code i} is equipped.
-	 * @return Whether the column can still accept something, if something was
-	 *         put.
+	 * @return Whether the column can still accept something, if something was put.
 	 */
 	private boolean addToColumn(int idx, /* @Nullable */ Item i, boolean equipped) {
 		if (i == null)
@@ -782,14 +775,14 @@ public class PermanentInventoryPanel extends Actor implements IPermanentInventor
 		for (int i = 0; i < nbi; i++) {
 			final ToDraw toDraw = column.get(i);
 			if (toDraw == null) {
-				Global.log(Tags.INVENTORY, "Seeing a null " + ToDraw.class.getSimpleName() + " instance: "
-						+ toDraw + ", skipping it.", true);
+				Global.log(Tags.INVENTORY,
+						"Seeing a null " + ToDraw.class.getSimpleName() + " instance: " + toDraw + ", skipping it.",
+						true);
 				continue;
 			}
 			if (toDraw.item == null || toDraw.equipped == null) {
 				Global.log(Tags.INVENTORY,
-						"Seeing a badly formed " + ToDraw.class.getSimpleName() + " instance, skipping it.",
-						true);
+						"Seeing a badly formed " + ToDraw.class.getSimpleName() + " instance, skipping it.", true);
 				continue;
 			}
 			if (isPhantom(toDraw.item)) {
@@ -952,8 +945,7 @@ public class PermanentInventoryPanel extends Actor implements IPermanentInventor
 							shrinkingTodos = new ArrayList<float[]>();
 						target = shrinkingTodos;
 					}
-					final float curx = xpos + (x * szm.cellPixelsWidth)
-							- (data.getGlyph(td.item.toDraw()).width / 2);
+					final float curx = xpos + (x * szm.cellPixelsWidth) - (data.getGlyph(td.item.toDraw()).width / 2);
 					final float cury = ypos - (y * szm.cellPixelsHeight);
 					final float[] pos = { curx, cury };
 					target.add(pos);
@@ -1017,8 +1009,7 @@ public class PermanentInventoryPanel extends Actor implements IPermanentInventor
 		}
 
 		/*
-		 * This method must match points commented with 'Must match
-		 * ToDraw::itemMatches'
+		 * This method must match points commented with 'Must match ToDraw::itemMatches'
 		 */
 		boolean itemMatches(Item other) {
 			return Item.Util.fuzzyMatch(item, other);
@@ -1088,8 +1079,7 @@ public class PermanentInventoryPanel extends Actor implements IPermanentInventor
 			this.percent = p;
 
 			/*
-			 * Hence drawing is done during act(), as this method is called
-			 * during act().
+			 * Hence drawing is done during act(), as this method is called during act().
 			 */
 			draw(null);
 		}
@@ -1132,8 +1122,8 @@ public class PermanentInventoryPanel extends Actor implements IPermanentInventor
 	private final class SpellCoolupAction extends PipAction {
 
 		/*
-		 * When the animation ends, the rectangle width is initialWidth * 1.5
-		 * and its height is initialHeight * 2.
+		 * When the animation ends, the rectangle width is initialWidth * 1.5 and its
+		 * height is initialHeight * 2.
 		 */
 
 		private final float x;
@@ -1170,8 +1160,7 @@ public class PermanentInventoryPanel extends Actor implements IPermanentInventor
 			final float xNow = Math.max(1, x - (extraWidth / 2));
 			final float yNow = Math.max(1, y - (extraHeight / 2));
 			GDXUtils.drawRectangleFrame(batch, texture, baseColor, xNow, yNow, width, height);
-			GDXUtils.drawRectangleFrame(batch, texture, whiterColor, xNow - 1, yNow - 1, width + 2,
-					height + 2);
+			GDXUtils.drawRectangleFrame(batch, texture, whiterColor, xNow - 1, yNow - 1, width + 2, height + 2);
 		}
 	}
 

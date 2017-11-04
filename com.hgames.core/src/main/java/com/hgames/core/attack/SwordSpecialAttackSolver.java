@@ -5,7 +5,7 @@ import com.hgames.core.Utils;
 import com.hgames.core.game.Game;
 import com.hgames.core.gridelement.IAnimate;
 import com.hgames.core.gridelement.IMapCell;
-import com.hgames.core.item.inventory.Inventory;
+import com.hgames.core.item.inventory.IInventory;
 import com.hgames.core.item.weapon.Weapon;
 import com.hgames.core.item.weapon.Weapon.WeaponKind;
 import com.hgames.core.level.Level;
@@ -72,8 +72,7 @@ public class SwordSpecialAttackSolver<T> extends ContactAttackSolver<T> {
 		if (w.getWeaponKind() == WeaponKind.SWORD) {
 			extra = getExtraSwordDamage(w);
 			if (0 < extra && Global.DEBUG)
-				Global.log(Tags.COMBAT, "Sword special attack is receiving an extra " + extra + " damage",
-						false);
+				Global.log(Tags.COMBAT, "Sword special attack is receiving an extra " + extra + " damage", false);
 		} else {
 			Global.log(Tags.COMBAT, "Unexpected state in " + getClass() + "::getBaseDamage", true);
 			extra = 0;
@@ -82,7 +81,7 @@ public class SwordSpecialAttackSolver<T> extends ContactAttackSolver<T> {
 	}
 
 	private static boolean doHand(IAnimate attacker, MoveOption moption, boolean rightHand) {
-		final Inventory inventory = attacker.getInventory();
+		final IInventory inventory = attacker.getInventory();
 		if (inventory == null)
 			return false;
 		final Weapon w = rightHand ? inventory.getFirstWieldedWeapon() : inventory.getSecondWieldedWeapon();

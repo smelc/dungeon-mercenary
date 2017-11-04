@@ -32,7 +32,7 @@ import com.hgames.core.gridelement.wall.VanillaWall;
 import com.hgames.core.item.Item;
 import com.hgames.core.item.Item.ItemKind;
 import com.hgames.core.item.ItemNCoord;
-import com.hgames.core.item.inventory.Inventory;
+import com.hgames.core.item.inventory.IInventory;
 import com.hgames.core.item.inventory.InventoryAddResult;
 import com.hgames.core.level.BarrelNCoord;
 import com.hgames.core.level.ILevelAddService;
@@ -483,7 +483,7 @@ public final class MoveResolutioner<T> {
 		case ITEM_ON_RACK: {
 			final ItemOnWall ior = (ItemOnWall) wall;
 			final Item item = ior.getItem();
-			final Inventory inventory = element.getInventory();
+			final IInventory inventory = element.getInventory();
 			final boolean bookshelf = ik == WallKind.BOOKSHELF;
 			assert inventory != null;
 			if (item != null && item.shouldAutoPick()) {

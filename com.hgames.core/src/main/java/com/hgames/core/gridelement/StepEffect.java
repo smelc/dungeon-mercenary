@@ -18,7 +18,7 @@ import com.hgames.core.item.IRunic.RunicKind;
 import com.hgames.core.item.IRunics;
 import com.hgames.core.item.Item;
 import com.hgames.core.item.ItemWithRunics;
-import com.hgames.core.item.inventory.Inventory;
+import com.hgames.core.item.inventory.IInventory;
 import com.hgames.core.level.IEventHandler;
 import com.hgames.core.level.IQuest;
 import com.hgames.core.level.Level;
@@ -267,7 +267,7 @@ public final class StepEffect implements Serializable, IEventHandler {
 					final RNG stable = game.getStableRNG();
 					boolean rust = false;
 					final IMessages msgs = game.getGlobal().messages;
-					final Inventory inventory = ae.getInventory();
+					final IInventory inventory = ae.getInventory();
 					for (Item item : inventory.getAll(false)) {
 						if (!item.canRust())
 							continue;

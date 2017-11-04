@@ -1,6 +1,5 @@
 package com.hgames.core.item.inventory;
 
-import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -43,7 +42,7 @@ import squidpony.panel.IColoredString;
  * 
  * @see Inventories
  */
-public final class Inventory implements Serializable {
+public final class Inventory implements IInventory {
 
 	/** Weapons. The wielded ones (if any) are in there. */
 	protected final BoundedList<Weapon> weapons;
@@ -128,6 +127,7 @@ public final class Inventory implements Serializable {
 
 	public static final Inventory EMPTY = new Inventory(0, 0, 0, 0, 0, 0, 0, 0, 0);
 
+	@Override
 	public/* @Nullable */Armor getWornArmor() {
 		return wornArmor;
 	}
@@ -135,6 +135,7 @@ public final class Inventory implements Serializable {
 	/**
 	 * @return The stuff in the right hand.
 	 */
+	@Override
 	public/* @Nullable */Weapon getFirstHand() {
 		return firstHand;
 	}
@@ -142,18 +143,22 @@ public final class Inventory implements Serializable {
 	/**
 	 * @return The stuff in the left hand.
 	 */
+	@Override
 	public/* @Nullable */ItemWithRunics getSecondHand() {
 		return secondHand;
 	}
 
+	@Override
 	public/* @Nullable */Weapon getFirstWieldedWeapon() {
 		return firstHand;
 	}
 
+	@Override
 	public/* @Nullable */Weapon getSecondWieldedWeapon() {
 		return secondHand instanceof Weapon ? (Weapon) secondHand : null;
 	}
 
+	@Override
 	public /* @Nullable */ Ring[] getWornRings() {
 		return wornRings;
 	}
@@ -161,38 +166,47 @@ public final class Inventory implements Serializable {
 	/**
 	 * @return All weapons in {@code this}. Can contain null.
 	 */
+	@Override
 	public BoundedList<Weapon> getWeapons() {
 		return weapons;
 	}
 
+	@Override
 	public BoundedList<Armor> getArmors() {
 		return armors;
 	}
 
+	@Override
 	public BoundedList<Shield> getShields() {
 		return shields;
 	}
 
+	@Override
 	public BoundedList<Ring> getRings() {
 		return rings;
 	}
 
+	@Override
 	public /* @Nullable */ EnumMultiset<BombKind> getBombs() {
 		return bombs;
 	}
 
+	@Override
 	public /* @Nullable */ EnumMultiset<Potion> getPotions() {
 		return potions;
 	}
 
+	@Override
 	public /* @Nullable */ EnumMultiset<RunicKind> getRunics() {
 		return runics;
 	}
 
+	@Override
 	public /* @Nullable */ BoundedList<Spell> getSpells() {
 		return spells;
 	}
 
+	@Override
 	public List<ItemWithRunics> getEquippedItems() {
 		final List<ItemWithRunics> result = new ArrayList<>(3);
 		if (firstHand != null)
@@ -212,14 +226,17 @@ public final class Inventory implements Serializable {
 		return result;
 	}
 
+	@Override
 	public boolean isFirstHandFree() {
 		return getFirstHand() == null;
 	}
 
+	@Override
 	public boolean isSecondHandFree() {
 		return getSecondHand() == null;
 	}
 
+	@Override
 	public boolean canEquipRing() {
 		if (wornRings == null)
 			return 0 < nbFingers;
@@ -227,18 +244,22 @@ public final class Inventory implements Serializable {
 			return contains(wornRings, null);
 	}
 
+	@Override
 	public boolean isEquipped(Item i) {
 		return firstHand == i || secondHand == i || wornArmor == i || contains(wornRings, i);
 	}
 
+	@Override
 	public boolean isWielded(Weapon i) {
 		return firstHand == i || secondHand == i;
 	}
 
+	@Override
 	public boolean isWorn(Armor a) {
 		return wornArmor == a;
 	}
 
+	@Override
 	public boolean isOnFinger(Ring r) {
 		return wornRings != null && contains(wornRings, r);
 	}
@@ -247,6 +268,7 @@ public final class Inventory implements Serializable {
 	 * @param r
 	 * @return null if not on hand, true for first hand, false for second hand.
 	 */
+	@Override
 	public Boolean onHand(Ring r) {
 		if (wornRings == null)
 			return null;
@@ -260,6 +282,7 @@ public final class Inventory implements Serializable {
 		}
 	}
 
+	@Override
 	public int size() {
 		int result = 0;
 		for (ItemKind ik : ItemKind.values()) {
@@ -297,6 +320,7 @@ public final class Inventory implements Serializable {
 	/**
 	 * @return A freshly brewed list.
 	 */
+	@Override
 	public List<ItemWithRunics> getEligibleToRunicsItems() {
 		final List<ItemWithRunics> result = new ArrayList<ItemWithRunics>(4);
 
@@ -308,6 +332,7 @@ public final class Inventory implements Serializable {
 		return result;
 	}
 
+	@Override
 	public List<? extends ItemWithRunics> getItemOfKind(ItemWithRunicKind iwr) {
 		switch (iwr) {
 		case ARMOR:
@@ -327,6 +352,7 @@ public final class Inventory implements Serializable {
 	/**
 	 * @return A freshly brewed list.
 	 */
+	@Override
 	public List<ItemWithRunics> getItemsEligibleToRune(RunicKind rk) {
 		final List<ItemWithRunics> result = new ArrayList<ItemWithRunics>(4);
 
@@ -338,10 +364,12 @@ public final class Inventory implements Serializable {
 		return result;
 	}
 
+	@Override
 	public boolean acceptAdditional(Item.ItemKind itemKind) {
 		return !getPart(itemKind).atMax();
 	}
 
+	@Override
 	public boolean atMax(Item.ItemKind itemKind) {
 		return getPart(itemKind).atMax();
 	}
@@ -352,6 +380,7 @@ public final class Inventory implements Serializable {
 	 * @param item
 	 * @result What was done.
 	 */
+	@Override
 	public InventoryAddResult add(Item item) {
 		final ItemKind ik = item.getItemKind();
 		if (getPart(ik).atMax())
@@ -449,6 +478,7 @@ public final class Inventory implements Serializable {
 		throw Utils.newUnmatchedISE(item.getItemKind());
 	}
 
+	@Override
 	public int addAll(/* @Nullable */ List<Item> list) {
 		if (list == null)
 			return 0;
@@ -466,6 +496,7 @@ public final class Inventory implements Serializable {
 	}
 
 	/** @return The number of bombs added */
+	@Override
 	public int addBombs(BombKind k, int count) {
 		int result = 0;
 		while (0 < count) {
@@ -480,6 +511,7 @@ public final class Inventory implements Serializable {
 	}
 
 	/** @return The number of potions added */
+	@Override
 	public int addPotions(Potion k, int count) {
 		int result = 0;
 		while (0 < count) {
@@ -494,6 +526,7 @@ public final class Inventory implements Serializable {
 	}
 
 	/** @return The number of potions added */
+	@Override
 	public int addRunics(RunicKind k, int count) {
 		int result = 0;
 		while (0 < count) {
@@ -513,6 +546,7 @@ public final class Inventory implements Serializable {
 	 * @param inThere
 	 * @param novel
 	 */
+	@Override
 	public void replace(ItemWithRunics inThere, ItemWithRunics novel) {
 		final ItemKind ik = inThere.getItemKind();
 		if (ik != novel.getItemKind()) {
@@ -559,6 +593,7 @@ public final class Inventory implements Serializable {
 	 * @return Whether {@code i} could be equipped. This should always be
 	 *         {@code true}, otherwise you're screwing up.
 	 */
+	@Override
 	public InventoryEquipResult equip(Item i) {
 		switch (i.getItemKind()) {
 		case ARMOR: {
@@ -670,6 +705,7 @@ public final class Inventory implements Serializable {
 	 * @return Whether {@code i} could be unequipped. This should always be
 	 *         {@code true}, otherwise you're screwing up.
 	 */
+	@Override
 	public boolean unequip(Item equiped) {
 		switch (equiped.getItemKind()) {
 		case ARMOR:
@@ -727,6 +763,7 @@ public final class Inventory implements Serializable {
 	 * @param k
 	 * @return Whether it got removed
 	 */
+	@Override
 	public boolean removeOne(Potion k) {
 		final boolean done = potions != null && potions.remove(k);
 		if (!done)
@@ -740,6 +777,7 @@ public final class Inventory implements Serializable {
 	 * @param k
 	 * @return Whether it got removed.
 	 */
+	@Override
 	public boolean removeOne(BombKind k) {
 		final boolean done = bombs != null && bombs.remove(k);
 		if (!done)
@@ -753,6 +791,7 @@ public final class Inventory implements Serializable {
 	 * @param k
 	 * @return Whether it got removed.
 	 */
+	@Override
 	public boolean removeOne(RunicKind k) {
 		final boolean done = runics != null && runics.remove(k);
 		if (!done)
@@ -765,6 +804,7 @@ public final class Inventory implements Serializable {
 	 * 
 	 * @param item
 	 */
+	@Override
 	public void removeNonPotionNonBombNonRunic(Item item) {
 		final ItemKind ik = item.getItemKind();
 		switch (ik) {
@@ -817,6 +857,7 @@ public final class Inventory implements Serializable {
 		}
 	}
 
+	@Override
 	public void addPositiveRunic(RunicKind rk, int level) {
 		if (level < 0) {
 			Global.errLog(Tags.INVENTORY, "Unexpected state in Inventory::addPositiveRunic");
@@ -835,6 +876,7 @@ public final class Inventory implements Serializable {
 	 *            Where to record cooldowns done thanks to manyColorsLevel being > 0
 	 * @return Whether something changed
 	 */
+	@Override
 	public boolean tickTurn(int manyColorsLevel, /* @Nullable */ MutableInt manyColorsContribution) {
 		assert manyColorsContribution == null || manyColorsContribution.i == 0;
 		boolean change = false;
@@ -849,6 +891,7 @@ public final class Inventory implements Serializable {
 		return change;
 	}
 
+	@Override
 	public <T> List<InventoryItemDisplay<IColor>> present(ItemPresenter<T> ip) {
 		final List<InventoryItemDisplay<IColor>> result = new ArrayList<InventoryItemDisplay<IColor>>(16);
 
@@ -950,6 +993,7 @@ public final class Inventory implements Serializable {
 		return d;
 	}
 
+	@Override
 	public List<Item> getAll(boolean onlyEligibleToRunics) {
 		final List<Item> result = new ArrayList<>();
 		/* This implementation, because we want 'worn' items first */
@@ -1014,6 +1058,7 @@ public final class Inventory implements Serializable {
 		return result;
 	}
 
+	@Override
 	public boolean containsNonRunic(Item i) {
 		if (i == null)
 			return false;
@@ -1039,18 +1084,22 @@ public final class Inventory implements Serializable {
 		throw Utils.newUnmatchedISE(i.getItemKind());
 	}
 
+	@Override
 	public boolean containsRunic(RunicKind k, int level) {
 		return runics != null && level <= runics.count(k);
 	}
 
+	@Override
 	public boolean hasAtLeastOne(Potion k) {
 		return 1 <= count(k);
 	}
 
+	@Override
 	public boolean hasAtLeastOne(BombKind k) {
 		return 1 <= count(k);
 	}
 
+	@Override
 	public int count(Potion k) {
 		return potions == null ? 0 : potions.count(k);
 	}
@@ -1059,15 +1108,18 @@ public final class Inventory implements Serializable {
 		return bombs == null ? 0 : bombs.count(k);
 	}
 
+	@Override
 	public int count(RunicKind k) {
 		return runics == null ? 0 : runics.count(k);
 	}
 
-	public int count(StackableItem si) {
+	@Override
+	public int count(IInventory.StackableItem si) {
 		final EnumMultiset<?> multiset = getMultiset(si);
 		return multiset == null ? 0 : multiset.size();
 	}
 
+	@Override
 	public int countWorn(RingKind rk) {
 		if (wornRings == null)
 			return 0;
@@ -1081,22 +1133,27 @@ public final class Inventory implements Serializable {
 		}
 	}
 
+	@Override
 	public int getStrength() {
 		return getSum(RingKind.STRENGTH);
 	}
 
+	@Override
 	public int getAwareness() {
 		return getSum(RingKind.AWARENESS);
 	}
 
+	@Override
 	public int getSight() {
 		return getSum(RingKind.SIGHT);
 	}
 
+	@Override
 	public int getToughness() {
 		return getSum(RingKind.TOUGHNESS);
 	}
 
+	@Override
 	public Inventory deepClone() {
 		final Inventory result = new Inventory(weapons.getBound(), armors.getBound(), shields.getBound(),
 				spells.getBound(), potions.getBound(), bombs.getBound(), rings.getBound(), nbFingers,
@@ -1240,7 +1297,7 @@ public final class Inventory implements Serializable {
 		return false;
 	}
 
-	private /* @Nullable */ EnumMultiset<?> getMultiset(StackableItem si) {
+	private /* @Nullable */ EnumMultiset<?> getMultiset(IInventory.StackableItem si) {
 		switch (si) {
 		case BOMB:
 			return bombs;
@@ -1286,10 +1343,6 @@ public final class Inventory implements Serializable {
 				buf.append(System.getProperty("line.separator"));
 		}
 		return buf.toString();
-	}
-
-	private static enum StackableItem {
-		BOMB, POTION, RUNIC;
 	}
 
 	private static final BoundedList<Weapon> IMMUT_EMPTY_WEAPONS = new BoundedList<Weapon>(0);

@@ -4,7 +4,7 @@ import com.hgames.core.effect.EffectKind;
 import com.hgames.core.game.Game;
 import com.hgames.core.gridelement.Attributes;
 import com.hgames.core.gridelement.IAnimate;
-import com.hgames.core.item.inventory.Inventory;
+import com.hgames.core.item.inventory.IInventory;
 import com.hgames.core.item.spell.Spell;
 import com.hgames.core.messages.IMessages;
 import com.hgames.core.panel.IPermanentInventoryPanel;
@@ -22,7 +22,7 @@ public class RejuvenateCommand extends AbstractCommand {
 
 	@Override
 	protected void execute0(Game<?> game, IAnimate animate) {
-		final Inventory inventory = animate.getInventory();
+		final IInventory inventory = animate.getInventory();
 		if (inventory == null)
 			return;
 		final BoundedList<Spell> spells = inventory.getSpells();

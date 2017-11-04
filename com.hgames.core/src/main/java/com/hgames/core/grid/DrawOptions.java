@@ -11,7 +11,7 @@ import com.hgames.core.gridelement.Attributes;
 import com.hgames.core.gridelement.IAnimate;
 import com.hgames.core.gridelement.IMapCell;
 import com.hgames.core.gridelement.floor.FloorTerrain;
-import com.hgames.core.item.inventory.Inventory;
+import com.hgames.core.item.inventory.IInventory;
 import com.hgames.core.item.ring.RingKind;
 import com.hgames.core.level.Level;
 import com.hgames.core.team.Team;
@@ -143,7 +143,7 @@ public class DrawOptions {
 		final Attributes attrs = ae.getAttributes();
 		final IMapCell mc = level.grid.map[c.x][c.y];
 		final boolean inWater = isDeepWater(mc);
-		final Inventory inventory = ae.getInventory();
+		final IInventory inventory = ae.getInventory();
 		final boolean telepathic = ae.getAttributes().isTelepathic();
 		final int awareness = inventory.getAwareness();
 		final int aware = awareness == 0 ? 0

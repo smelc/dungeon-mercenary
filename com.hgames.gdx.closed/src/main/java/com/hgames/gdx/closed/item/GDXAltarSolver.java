@@ -15,12 +15,12 @@ import com.hgames.core.gridelement.IAnimate;
 import com.hgames.core.gridelement.wall.Altar;
 import com.hgames.core.item.AltarSolver;
 import com.hgames.core.item.IRunic;
+import com.hgames.core.item.IRunic.RunicKind;
 import com.hgames.core.item.ItemPresenter;
 import com.hgames.core.item.ItemWithRunics;
-import com.hgames.core.item.StuffSolver;
-import com.hgames.core.item.IRunic.RunicKind;
 import com.hgames.core.item.ItemWithRunics.ItemWithRunicKind;
-import com.hgames.core.item.inventory.Inventory;
+import com.hgames.core.item.StuffSolver;
+import com.hgames.core.item.inventory.IInventory;
 import com.hgames.core.item.weapon.Weapon;
 import com.hgames.core.messages.IMessages;
 import com.hgames.gdx.closed.GDXGame;
@@ -120,15 +120,15 @@ public class GDXAltarSolver extends StuffSolver<Color, Altar> {
 		protected void handleUnapplicable() {
 			final IMessages msgs = gdxGame.getGlobal().messages;
 			final List<IColoredString<IColor>> text = new ArrayList<>(1);
-			text.add(IColoredString.Impl.<IColor> create(msgs.cannotActivateAltar(altar.ak), null));
+			text.add(IColoredString.Impl.<IColor>create(msgs.cannotActivateAltar(altar.ak), null));
 			DescriptionPanel.openWarning(gdxGame,
 					new DescriptionPanel.CloseAllMenusAtDisposalDescriptionPanel(text, gdxGame));
 		}
 
 		/**
 		 * @param weaponToCandidate
-		 *            A map from items to runics they contain and that are
-		 *            applicable for the war/chaos altars.
+		 *            A map from items to runics they contain and that are applicable
+		 *            for the war/chaos altars.
 		 */
 		private void solve0(final Map<T, List<RunicKind>> weaponToCandidate) {
 			final int sz = weaponToCandidate.size();
@@ -144,7 +144,7 @@ public class GDXAltarSolver extends StuffSolver<Color, Altar> {
 			default: {
 				final List<IColoredString<IColor>> text = new ArrayList<>();
 				final IMessages msgs = gdxGame.getGlobal().messages;
-				text.add(IColoredString.Impl.<IColor> create(msgs.addPlusThreeToRunicOf(true) + ':', null));
+				text.add(IColoredString.Impl.<IColor>create(msgs.addPlusThreeToRunicOf(true) + ':', null));
 
 				final Set<T> keys = weaponToCandidate.keySet();
 				final List<T> keysl = new ArrayList<>(keys.size());
@@ -157,7 +157,7 @@ public class GDXAltarSolver extends StuffSolver<Color, Altar> {
 					unbindable.add(iwr.toDraw());
 				}
 
-				text.add(IColoredString.Impl.<IColor> create(msgs.cancel(), null));
+				text.add(IColoredString.Impl.<IColor>create(msgs.cancel(), null));
 
 				/* Display the list of weapons */
 				final InGameMenu cbp = new StuffPanel(text, gdxGame, unbindable) {
@@ -212,8 +212,7 @@ public class GDXAltarSolver extends StuffSolver<Color, Altar> {
 		 * @param iwr
 		 *            The weapon to boost for a war altar.
 		 * @param candidates
-		 *            The runics of {@code weapon} that are applicable for a war
-		 *            altar.
+		 *            The runics of {@code weapon} that are applicable for a war altar.
 		 */
 		private void solve1(final T iwr, final List<RunicKind> candidates) {
 			final List<IColoredString<IColor>> text = new ArrayList<>();
@@ -235,7 +234,7 @@ public class GDXAltarSolver extends StuffSolver<Color, Altar> {
 				text.add(IColoredString.Impl.create(Utils.capitalizeFirst(runicName), candidate.getColor()));
 			}
 
-			text.add(IColoredString.Impl.<IColor> create(msgs.cancel(), null));
+			text.add(IColoredString.Impl.<IColor>create(msgs.cancel(), null));
 
 			final int csz = candidates.size();
 
@@ -249,8 +248,8 @@ public class GDXAltarSolver extends StuffSolver<Color, Altar> {
 						/* The cancel button */
 						cancel();
 					} else {
-						Global.errLog(Tags.GAME, "Unexpected runic index: " + j + ". List of runic has size "
-								+ candidates.size());
+						Global.errLog(Tags.GAME,
+								"Unexpected runic index: " + j + ". List of runic has size " + candidates.size());
 					}
 				}
 
@@ -311,7 +310,7 @@ public class GDXAltarSolver extends StuffSolver<Color, Altar> {
 		@Override
 		protected List<Weapon> eligible() {
 			final List<Weapon> eligibles = new ArrayList<>();
-			final Inventory inventory = ae.getInventory();
+			final IInventory inventory = ae.getInventory();
 			if (inventory != null) {
 				for (Weapon w : inventory.getWeapons()) {
 					if (w == null || !w.eligibleToReceiveRunics())
@@ -341,7 +340,7 @@ public class GDXAltarSolver extends StuffSolver<Color, Altar> {
 		@Override
 		protected List<ItemWithRunics> eligible() {
 			final List<ItemWithRunics> eligibles = new ArrayList<>();
-			final Inventory inventory = ae.getInventory();
+			final IInventory inventory = ae.getInventory();
 			for (ItemWithRunics w : inventory.getEquippedItems()) {
 				if (w.isCursed() || !w.eligibleToReceiveRunics())
 					continue;

@@ -11,10 +11,10 @@ import com.hgames.core.gridelement.IAnimate;
 import com.hgames.core.item.ItemPresenter;
 import com.hgames.core.item.ThrowableOrSpellItem;
 import com.hgames.core.item.bomb.Bomb;
-import com.hgames.core.item.bomb.Bombs;
 import com.hgames.core.item.bomb.Bomb.BombActionKind;
 import com.hgames.core.item.bomb.Bomb.BombKind;
-import com.hgames.core.item.inventory.Inventory;
+import com.hgames.core.item.bomb.Bombs;
+import com.hgames.core.item.inventory.IInventory;
 import com.hgames.core.item.potion.Potion;
 import com.hgames.core.item.potion.Potion.PotionActionKind;
 import com.hgames.core.messages.IMessages;
@@ -54,8 +54,8 @@ public final class ThrowPanel extends StuffPanel {
 		buttonsText.addTextOnNewLine(msgs.cancel());
 
 		/*
-		 * Calls to 'addUnbindable' must be done before 'addButtons', as the
-		 * latter does bindings.
+		 * Calls to 'addUnbindable' must be done before 'addButtons', as the latter does
+		 * bindings.
 		 */
 		/* So that panel can be toggled */
 		addUnbindable(game.getKeysInterpretation().getShortcuts(Action.TOGGLE_THROW_PANEL));
@@ -66,14 +66,14 @@ public final class ThrowPanel extends StuffPanel {
 
 	/* Implemented in this manner, to display in a stable order */
 	private void addBombs(ColoredStringList<Color> buttonsText) {
-		final Inventory inventory = player.getInventory();
+		final IInventory inventory = player.getInventory();
 		if (inventory == null)
 			return;
 		final ItemPresenter<Color> ip = game.getItemPresenter();
 		final HColorCenter<Color> hcc = game.getColorCenter();
 		/*
-		 * Should be useless, since this panel cannot be opened when dead; but
-		 * being safe
+		 * Should be useless, since this panel cannot be opened when dead; but being
+		 * safe
 		 */
 		final boolean dead = player.isDead();
 		for (BombKind k : BombKind.values()) {
@@ -93,14 +93,14 @@ public final class ThrowPanel extends StuffPanel {
 
 	/* Implemented in this manner, to display in a stable order */
 	private void addPotions(ColoredStringList<Color> buttonsText) {
-		final Inventory inventory = player.getInventory();
+		final IInventory inventory = player.getInventory();
 		if (inventory == null)
 			return;
 		final ItemPresenter<Color> ip = game.getItemPresenter();
 		final HColorCenter<Color> hcc = game.getColorCenter();
 		/*
-		 * Should be useless, since this panel cannot be opened when dead; but
-		 * being safe
+		 * Should be useless, since this panel cannot be opened when dead; but being
+		 * safe
 		 */
 		final boolean dead = player.isDead();
 		for (Potion k : Potion.values()) {
@@ -179,8 +179,7 @@ public final class ThrowPanel extends StuffPanel {
 	}
 
 	private void goIntoCastingMode(Potion k) {
-		game.togglePathChoosingMode(
-				new GdxPotionSolver<Color>(game, player, k, PotionActionKind.THROW, false));
+		game.togglePathChoosingMode(new GdxPotionSolver<Color>(game, player, k, PotionActionKind.THROW, false));
 	}
 
 }

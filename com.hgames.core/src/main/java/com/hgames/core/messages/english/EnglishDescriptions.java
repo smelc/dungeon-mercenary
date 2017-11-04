@@ -33,7 +33,7 @@ import com.hgames.core.item.armor.Armor;
 import com.hgames.core.item.armor.Armor.ArmorKind;
 import com.hgames.core.item.bomb.Bomb;
 import com.hgames.core.item.bomb.Bomb.BombKind;
-import com.hgames.core.item.inventory.Inventory;
+import com.hgames.core.item.inventory.IInventory;
 import com.hgames.core.item.potion.Potion;
 import com.hgames.core.item.potion.PotionSolver;
 import com.hgames.core.item.ring.Ring;
@@ -237,7 +237,7 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 			}
 		}
 
-		final Inventory inventory = animate.getInventory();
+		final IInventory inventory = animate.getInventory();
 		final /* @Nullable */ Weapon fweapon = inventory.getFirstHand();
 		final /* @Nullable */ Weapon sweapon = inventory.getSecondWieldedWeapon();
 		if (fweapon != null || sweapon != null) {
@@ -873,7 +873,7 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 		{
 			final int bonus = w.getVanillaLevel();
 			buf.append(" It deals ", null);
-			final Inventory inventory = ae.getInventory();
+			final IInventory inventory = ae.getInventory();
 			final int strength = inventory.getStrength();
 			final int min = w.getMinDamage(strength);
 			describeDamage(buf, min, w.getMaxDamage(strength));
@@ -1099,13 +1099,13 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 		buf.append('%', PROTECTION);
 	}
 
-	void describeWeaponVanillaBoost(Inventory inventory, Weapon w, IColoredString<IColor> buf, boolean thisOrIt) {
+	void describeWeaponVanillaBoost(IInventory inventory, Weapon w, IColoredString<IColor> buf, boolean thisOrIt) {
 		describeWeaponVanillaBoost(inventory,
 				"Boosting " + (thisOrIt ? ("this " + messages.en_presentWeaponKind(w.getWeaponKind())) : "it"), w,
 				"would", buf);
 	}
 
-	void describeWeaponVanillaBoost(Inventory inventory, String prefix, Weapon w, String verb,
+	void describeWeaponVanillaBoost(IInventory inventory, String prefix, Weapon w, String verb,
 			IColoredString<IColor> buf) {
 		final int totalDefense = w.getTotalDefense();
 		final int strength = inventory.getStrength();

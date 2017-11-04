@@ -6,7 +6,7 @@ import com.hgames.core.game.Game;
 import com.hgames.core.gridelement.IAnimate;
 import com.hgames.core.gridelement.wall.Altar;
 import com.hgames.core.item.IRunic.RunicKind;
-import com.hgames.core.item.inventory.Inventory;
+import com.hgames.core.item.inventory.IInventory;
 import com.hgames.core.item.weapon.Weapon;
 import com.hgames.core.level.Level;
 import com.hgames.rhogue.Tags;
@@ -51,7 +51,7 @@ public abstract class AltarSolver<U> extends StuffSolver<U, Altar> {
 
 			if (novel != iwr) {
 				Global.infoLog(Tags.GAME, "Altar war solving: change weapon from " + iwr + " to " + novel);
-				final Inventory inventory = ae.getInventory();
+				final IInventory inventory = ae.getInventory();
 				inventory.replace(iwr, novel);
 				if (warOrChaos) {
 					/* Cut life by 33% */
@@ -64,24 +64,23 @@ public abstract class AltarSolver<U> extends StuffSolver<U, Altar> {
 								"Altar war solving: reduced health from " + currentHealth + " to " + newFH);
 					}
 					ae.setFullHealth(newFH);
-					Global.infoLog(Tags.GAME,
-							"Altar war solving: reduced full health from " + fh + " to " + newFH);
+					Global.infoLog(Tags.GAME, "Altar war solving: reduced full health from " + fh + " to " + newFH);
 				} else {
 					/* Curse item */
 					final ItemWithRunics novelnovel = novel.curse();
 					inventory.replace(novel, novelnovel);
 				}
 				final Level<?> level = ae.getLevel();
-				game.getAnimationsPerformer().enqueueAnimation(
-						new IAnimation.Nine(level, 1f, ae.toCoord(), runic.getColor(), false));
+				game.getAnimationsPerformer()
+						.enqueueAnimation(new IAnimation.Nine(level, 1f, ae.toCoord(), runic.getColor(), false));
 
 				final Global global = game.getGlobal();
 
 				level.deactivateAltar(global.detailRNG, item);
 
 				if (warOrChaos)
-					game.getMessageService().write(global.messages.youFeelThatYourWeaponAbsorbsYourVitalEnergy(
-					((Weapon) iwr).getWeaponKind()));
+					game.getMessageService().write(global.messages
+							.youFeelThatYourWeaponAbsorbsYourVitalEnergy(((Weapon) iwr).getWeaponKind()));
 				else
 					game.getMessageService().write(global.messages.yourFooMergesWithYourBody(novel));
 

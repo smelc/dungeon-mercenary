@@ -21,7 +21,7 @@ import com.hgames.core.item.IRunics;
 import com.hgames.core.item.Item;
 import com.hgames.core.item.ItemWithRunics;
 import com.hgames.core.item.armor.Armor;
-import com.hgames.core.item.inventory.Inventory;
+import com.hgames.core.item.inventory.IInventory;
 import com.hgames.core.item.ring.Ring;
 import com.hgames.core.item.ring.RingKind;
 import com.hgames.core.item.shield.Shield;
@@ -379,7 +379,7 @@ public class ContactAttackSolver<T> extends BinaryAttackSolverSkeleton<T> {
 	 *            shield or armor.
 	 */
 	protected void handleArmorOrShieldRunics(RNG detail, /* @Nullable */Weapon w, boolean armorOrShield) {
-		final Inventory inventory = attacked.getInventory();
+		final IInventory inventory = attacked.getInventory();
 		final ItemWithRunics blocker = inventory == null ? null
 				: (armorOrShield ? inventory.getWornArmor() : inventory.getSecondHand());
 		if (blocker == null) {
@@ -481,7 +481,7 @@ public class ContactAttackSolver<T> extends BinaryAttackSolverSkeleton<T> {
 		return diff - 1;
 	}
 
-	public static int getSpecialLikeliness(Inventory dealer, /* @Nullable */ Weapon w) {
+	public static int getSpecialLikeliness(IInventory dealer, /* @Nullable */ Weapon w) {
 		if (w == null)
 			/* Fists */
 			return 0;
@@ -498,7 +498,7 @@ public class ContactAttackSolver<T> extends BinaryAttackSolverSkeleton<T> {
 		return w == null ? 0 : w.getVanillaLevel() * w.getWeaponKind().getSpecialIncreasePerVanillaLevel();
 	}
 
-	public static int getSpecialLikelinessDexterityContribution(Inventory dealer) {
+	public static int getSpecialLikelinessDexterityContribution(IInventory dealer) {
 		int result = 0;
 		final Ring[] rings = dealer.getWornRings();
 		if (rings != null) {
@@ -512,7 +512,7 @@ public class ContactAttackSolver<T> extends BinaryAttackSolverSkeleton<T> {
 
 	protected int getDamage(RNG detail, /* @Nullable */ Weapon w) {
 		final int base = getRingLessDamage(detail, w);
-		final Inventory inventory = attacker.getInventory();
+		final IInventory inventory = attacker.getInventory();
 		return base + (inventory == null ? 0 : inventory.getStrength());
 	}
 
@@ -526,12 +526,12 @@ public class ContactAttackSolver<T> extends BinaryAttackSolverSkeleton<T> {
 	}
 
 	protected/* @Nullable */Weapon getFirstWeapon(IAnimate e) {
-		final Inventory inventory = e.getInventory();
+		final IInventory inventory = e.getInventory();
 		return inventory == null ? null : inventory.getFirstWieldedWeapon();
 	}
 
 	protected/* @Nullable */Weapon getSecondWeapon(IAnimate e) {
-		final Inventory inventory = e.getInventory();
+		final IInventory inventory = e.getInventory();
 		if (inventory == null)
 			return null;
 		else {
@@ -545,7 +545,7 @@ public class ContactAttackSolver<T> extends BinaryAttackSolverSkeleton<T> {
 	}
 
 	protected static int getShieldDefense(IAnimate e) {
-		final Inventory inventory = e.getInventory();
+		final IInventory inventory = e.getInventory();
 		if (inventory == null)
 			return 0;
 		else {
@@ -568,7 +568,7 @@ public class ContactAttackSolver<T> extends BinaryAttackSolverSkeleton<T> {
 	}
 
 	protected static int getArmorDefense(IAnimate e) {
-		final Inventory inventory = e.getInventory();
+		final IInventory inventory = e.getInventory();
 		final Armor armor = inventory == null ? null : inventory.getWornArmor();
 		if (armor == null)
 			return 0;
@@ -578,7 +578,7 @@ public class ContactAttackSolver<T> extends BinaryAttackSolverSkeleton<T> {
 	}
 
 	protected static int getParryBonus(IAnimate e, boolean first) {
-		final Inventory inventory = e.getInventory();
+		final IInventory inventory = e.getInventory();
 		if (inventory == null)
 			return 0;
 		else {
@@ -598,7 +598,7 @@ public class ContactAttackSolver<T> extends BinaryAttackSolverSkeleton<T> {
 	}
 
 	private static int getEvasionMalus(IAnimate hit) {
-		final Inventory inventory = hit.getInventory();
+		final IInventory inventory = hit.getInventory();
 		if (inventory == null)
 			return 0;
 		final Armor armor = inventory.getWornArmor();
@@ -935,7 +935,7 @@ public class ContactAttackSolver<T> extends BinaryAttackSolverSkeleton<T> {
 		if (moption == null || (!moption.lspecial && !moption.rspecial))
 			/* Quick dispatch */
 			return false;
-		final Inventory inventory = attacker.getInventory();
+		final IInventory inventory = attacker.getInventory();
 		if (inventory == null)
 			return false;
 		final Weapon first = inventory.getFirstWieldedWeapon();

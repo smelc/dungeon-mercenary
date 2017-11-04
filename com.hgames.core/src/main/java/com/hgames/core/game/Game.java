@@ -35,7 +35,7 @@ import com.hgames.core.gridelement.IMapCell;
 import com.hgames.core.gridelement.IMapCell.Wall;
 import com.hgames.core.item.Item;
 import com.hgames.core.item.ItemPresenter;
-import com.hgames.core.item.inventory.Inventory;
+import com.hgames.core.item.inventory.IInventory;
 import com.hgames.core.item.inventory.InventoryAddResult;
 import com.hgames.core.item.spell.Spell;
 import com.hgames.core.item.weapon.Weapon.WeaponKind;
@@ -800,7 +800,7 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 		if (!player)
 			return false;
 		/* Try to pick up */
-		final Inventory inventory = element.getInventory();
+		final IInventory inventory = element.getInventory();
 		final Item.ItemKind ik = item.getItemKind();
 		if (inventory.acceptAdditional(ik)) {
 			/* Effectively pick up */

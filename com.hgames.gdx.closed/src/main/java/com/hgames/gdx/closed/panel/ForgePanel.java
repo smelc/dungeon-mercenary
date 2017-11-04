@@ -12,11 +12,11 @@ import com.hgames.core.grid.Constants;
 import com.hgames.core.gridelement.IAnimate;
 import com.hgames.core.gridelement.wall.Forge;
 import com.hgames.core.item.ForgeMeltSolver;
+import com.hgames.core.item.IRunic.RunicKind;
 import com.hgames.core.item.IRunics;
 import com.hgames.core.item.ItemPresenter;
 import com.hgames.core.item.ItemWithRunics;
-import com.hgames.core.item.IRunic.RunicKind;
-import com.hgames.core.item.inventory.Inventory;
+import com.hgames.core.item.inventory.IInventory;
 import com.hgames.core.messages.IMessages;
 import com.hgames.gdx.closed.GDXGame;
 import com.hgames.gdx.closed.MenusManager;
@@ -54,8 +54,8 @@ public final class ForgePanel extends StuffPanel {
 		text.addText(messages.aForge(forge.getForgeKind()));
 		final int charges = forge.getMeltingCharges();
 		/*
-		 * Normally this is useless because this panel cannot be opened when
-		 * dead, but being safe.
+		 * Normally this is useless because this panel cannot be opened when dead, but
+		 * being safe.
 		 */
 		final boolean dead = player.isDead();
 		final Color defaultc = dead ? disabled : c;
@@ -189,8 +189,8 @@ public final class ForgePanel extends StuffPanel {
 			/* Close me */
 			mm.closeForgeMenu();
 			/*
-			 * Open new panel, on the right (to be close to inventory, to see
-			 * the runic popup animation better)
+			 * Open new panel, on the right (to be close to inventory, to see the runic
+			 * popup animation better)
 			 */
 			mm.openMenuAtMapTopWhat(sp, true, false);
 		}
@@ -219,8 +219,8 @@ public final class ForgePanel extends StuffPanel {
 			/* Close me */
 			mm.closeForgeMenu();
 			/*
-			 * Open new panel, on the right (to be close to inventory, to see
-			 * the runic popup animation better)
+			 * Open new panel, on the right (to be close to inventory, to see the runic
+			 * popup animation better)
 			 */
 			mm.openMenuAtMapTopWhat(sp, true, false);
 		}
@@ -241,7 +241,7 @@ public final class ForgePanel extends StuffPanel {
 	}
 
 	private List<ItemWithRunics> getMeltableObjects() {
-		final Inventory inventory = player.getInventory();
+		final IInventory inventory = player.getInventory();
 		/* A fresh list */
 		final List<ItemWithRunics> iwrs = inventory.getEligibleToRunicsItems();
 		final Iterator<ItemWithRunics> it = iwrs.listIterator();
@@ -264,7 +264,7 @@ public final class ForgePanel extends StuffPanel {
 
 	public static /* @Nullable */ EnumMultiset<RunicKind> getTransmutableRunics(IAnimate player) {
 		EnumMultiset<RunicKind> result = null;
-		final Inventory inventory = player.getInventory();
+		final IInventory inventory = player.getInventory();
 		final EnumMultiset<RunicKind> runics = inventory.getRunics();
 		if (runics != null) {
 			for (RunicKind key : runics.keySet()) {
