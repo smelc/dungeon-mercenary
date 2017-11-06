@@ -1,5 +1,7 @@
 package com.hgames.core.attack;
 
+import java.util.List;
+
 import com.hgames.core.Colors;
 import com.hgames.core.Global;
 import com.hgames.core.Utils;
@@ -22,6 +24,7 @@ import com.hgames.core.item.Item;
 import com.hgames.core.item.ItemWithRunics;
 import com.hgames.core.item.armor.Armor;
 import com.hgames.core.item.inventory.IInventory;
+import com.hgames.core.item.inventory.InventoryWithParts;
 import com.hgames.core.item.ring.Ring;
 import com.hgames.core.item.ring.RingKind;
 import com.hgames.core.item.shield.Shield;
@@ -160,8 +163,8 @@ public class ContactAttackSolver<T> extends BinaryAttackSolverSkeleton<T> {
 	 * @param detail
 	 * @param first
 	 *            Whether it's the right hand weapon
-	 *            {@link Inventory#getFirstWieldedWeapon()} or the left hand weapon
-	 *            {@link Inventory#getSecondWieldedWeapon()}.
+	 *            {@link InventoryWithParts#getFirstWieldedWeapon()} or the left
+	 *            hand weapon {@link InventoryWithParts#getSecondWieldedWeapon()}.
 	 * @return Whether the attack hits.
 	 */
 	protected boolean hits(RNG detail, boolean first) {
@@ -500,9 +503,11 @@ public class ContactAttackSolver<T> extends BinaryAttackSolverSkeleton<T> {
 
 	public static int getSpecialLikelinessDexterityContribution(IInventory dealer) {
 		int result = 0;
-		final Ring[] rings = dealer.getWornRings();
+		final List<Ring> rings = dealer.getWornRings();
 		if (rings != null) {
-			for (Ring ring : rings) {
+			final int nbr = rings.size();
+			for (int i = 0; i < nbr; i++) {
+				final Ring ring = rings.get(i);
 				if (ring != null && ring.getRingKind() == RingKind.DEXTERITY)
 					result += ring.getSpecialAttackSuccessBonus();
 			}

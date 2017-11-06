@@ -17,7 +17,7 @@ import com.hgames.core.group.IGroup;
 import com.hgames.core.group.IGroup.GroupKind;
 import com.hgames.core.item.inventory.IInventory;
 import com.hgames.core.item.inventory.Inventories;
-import com.hgames.core.item.inventory.Inventory;
+import com.hgames.core.item.inventory.InventoryWithParts;
 import com.hgames.core.monster.AI.AIState;
 import com.hgames.core.team.Team;
 import com.hgames.lib.Exceptions;
@@ -448,7 +448,7 @@ public class Monsters {
 
 		/** @return A totem at (0, 0). */
 		private IAnimate newTotem(Team team, AI mas, TotemKind tk) {
-			return build(IRace.VANILLA_MONSTER, team, tk.toMKind(), TOTEM_HEALTH, mas, null, Inventory.EMPTY);
+			return build(IRace.VANILLA_MONSTER, team, tk.toMKind(), TOTEM_HEALTH, mas, null, InventoryWithParts.EMPTY);
 		}
 
 		/** @return A troll at (0, 0). */

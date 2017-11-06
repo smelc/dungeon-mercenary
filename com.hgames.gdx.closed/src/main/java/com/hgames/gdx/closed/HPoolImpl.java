@@ -13,6 +13,8 @@ import com.hgames.core.Utils.CoordAndDistance;
 import com.hgames.core.attack.MonsterSpellTargetChooser;
 import com.hgames.core.gridelement.IAnimate;
 import com.hgames.core.gridelement.IMapCell.Floor.FloorAttribute;
+import com.hgames.core.item.spell.Spell;
+import com.hgames.core.item.weapon.Weapon;
 import com.hgames.core.lighting.HLightSource;
 import com.hgames.core.pool.HPool;
 import com.hgames.core.scheduling.Scheduler;
@@ -25,6 +27,7 @@ import squidpony.squidmath.Coord;
 /**
  * @author smelC
  */
+// FIXME Rename into 'Pool'
 public class HPoolImpl implements HPool {
 
 	private final Pool<CoordAndDistance> cadPool = new Pool<CoordAndDistance>() {
@@ -41,6 +44,8 @@ public class HPoolImpl implements HPool {
 	private final ArrayListPool<IAnimate> alaPool = new ArrayListPool<IAnimate>(IAnimate.class);
 	private final ArrayListPool<HLightSource> allsPool = new ArrayListPool<HLightSource>(HLightSource.class);
 	private final ArrayListPool<InRightPartElement> alRpePool = new ArrayListPool<InRightPartElement>(IAnimate.class);
+	private ArrayListPool<Spell> alspPool;
+	private ArrayListPool<Weapon> alwpPool;
 	private final HashSetPool<Coord> scPool = new HashSetPool<Coord>(Coord.class);
 	private final HashSetPool<IAnimate> saePool = new HashSetPool<IAnimate>(IAnimate.class);
 	private final EnumSetPool<FloorAttribute> sfaPool = new EnumSetPool<FloorAttribute>(FloorAttribute.class);
@@ -109,6 +114,24 @@ public class HPoolImpl implements HPool {
 	@Override
 	public ArrayList<InRightPartElement> obtainALRPE() {
 		final ArrayList<InRightPartElement> result = alRpePool.obtain();
+		assert result.isEmpty();
+		return result;
+	}
+
+	@Override
+	public ArrayList<Spell> obtainALSP() {
+		if (alspPool == null)
+			alspPool = new ArrayListPool<Spell>(Spell.class);
+		final ArrayList<Spell> result = alspPool.obtain();
+		assert result.isEmpty();
+		return result;
+	}
+
+	@Override
+	public ArrayList<Weapon> obtainALWP() {
+		if (alwpPool == null)
+			alwpPool = new ArrayListPool<Weapon>(Weapon.class);
+		final ArrayList<Weapon> result = alwpPool.obtain();
 		assert result.isEmpty();
 		return result;
 	}
@@ -190,6 +213,24 @@ public class HPoolImpl implements HPool {
 	@Override
 	public void freeALRPE(ArrayList<InRightPartElement> o) {
 		alRpePool.free(o);
+	}
+
+	@Override
+	public void freeALSP(ArrayList<Spell> o) {
+		if (alspPool == null) {
+			assert false;
+			return;
+		}
+		alspPool.free(o);
+	}
+
+	@Override
+	public void freeALWP(ArrayList<Weapon> o) {
+		if (alwpPool == null) {
+			assert false;
+			return;
+		}
+		alwpPool.free(o);
 	}
 
 	@Override

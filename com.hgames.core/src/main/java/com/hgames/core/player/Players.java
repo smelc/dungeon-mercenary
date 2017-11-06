@@ -17,7 +17,7 @@ import com.hgames.core.item.bomb.Bomb;
 import com.hgames.core.item.bomb.Bomb.BombKind;
 import com.hgames.core.item.bomb.Bombs;
 import com.hgames.core.item.inventory.IInventory;
-import com.hgames.core.item.inventory.Inventory;
+import com.hgames.core.item.inventory.InventoryWithParts;
 import com.hgames.core.item.potion.Potion;
 import com.hgames.core.item.ring.RingImpl;
 import com.hgames.core.item.ring.RingKind;
@@ -87,7 +87,7 @@ public class Players {
 	protected static IInventory createInitialPlayerInventory(RNG stable, boolean hack, Class clazz, int depth) {
 		final int nbSpells = 6;
 		final int nbBombs = 6;
-		final IInventory inventory = new Inventory(/* Weapons */ 4, /* Armors */ 2, /* Shields */ 2, nbSpells,
+		final IInventory inventory = new InventoryWithParts(/* Weapons */ 4, /* Armors */ 2, /* Shields */ 2, nbSpells,
 				/* Potions */ 8, nbBombs, /* Rings */ 16, /* Fingers */ 2, /* Runics */ -1);
 		final List<Item> acc = new ArrayList<Item>(2);
 		clazz.addItems(acc);

@@ -28,6 +28,8 @@ import com.hgames.core.panel.IPermanentInventoryPanel;
 import com.hgames.core.persistent.HProperties;
 import com.hgames.core.persistent.HPropertiesKeys;
 import com.hgames.core.persistent.IPlatformHandler;
+import com.hgames.core.pool.HPool;
+import com.hgames.lib.collection.list.Lists;
 import com.hgames.rhogue.Tags;
 import com.hgames.rhogue.game.IMessageService;
 
@@ -182,18 +184,23 @@ public class PrePlayerTurn<T> {
 	}
 
 	private void fillCooldowning(IAnimate player) {
-		final List<Spell> spells = player.getInventory().getSpells();
-		if (spells == null)
-			return;
-		if (cooldowning == null)
-			cooldowning = new ArrayList<Spell>();
-		else
-			cooldowning.clear();
-		assert cooldowning != null;
-		for (Spell spell : spells) {
-			if (spell != null && !spell.isReady())
-				cooldowning.add(spell);
+		final HPool pool = game.getGlobal().getPool();
+		final ArrayList<Spell> spells = pool.obtainALSP();
+		player.getInventory().getSpells(spells);
+		if (spells != null) {
+			if (cooldowning == null)
+				cooldowning = Lists.newArrayList();
+			else
+				cooldowning.clear();
+			assert cooldowning != null;
+			final int nbs = spells.size();
+			for (int i = 0; i < nbs; i++) {
+				final Spell spell = spells.get(i);
+				if (spell != null && !spell.isReady())
+					cooldowning.add(spell);
+			}
 		}
+		pool.freeALSP(spells);
 	}
 
 	private static Boolean inDangerOfNearbyMonsters(IAnimate player) {

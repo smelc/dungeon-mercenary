@@ -13,13 +13,11 @@ import com.hgames.core.item.bomb.Bomb.BombKind;
 import com.hgames.core.item.potion.Potion;
 import com.hgames.core.item.ring.Ring;
 import com.hgames.core.item.ring.RingKind;
-import com.hgames.core.item.shield.Shield;
 import com.hgames.core.item.spell.Spell;
 import com.hgames.core.item.weapon.Weapon;
 import com.hgames.core.mutprimitive.MutableInt;
 import com.hgames.lib.collection.multiset.EnumMultiset;
 import com.hgames.lib.color.IColor;
-import com.hgames.rhogue.inventory.BoundedList;
 
 /**
  * Inventories.
@@ -28,9 +26,23 @@ import com.hgames.rhogue.inventory.BoundedList;
  */
 public interface IInventory extends Serializable {
 
-	enum StackableItem {
+	public enum NonStackableItem {
+		ARMOR, RING, SHIELD, SPELL, WEAPON,
+	}
+
+	public enum StackableItem {
 		BOMB, POTION, RUNIC;
 	}
+
+	public int count(BombKind k);
+
+	public int count(Potion k);
+
+	public int count(RunicKind k);
+
+	public int count(IInventory.StackableItem si);
+
+	public int countWorn(RingKind rk);
 
 	public/* @Nullable */Armor getWornArmor();
 
@@ -48,18 +60,21 @@ public interface IInventory extends Serializable {
 
 	public/* @Nullable */Weapon getSecondWieldedWeapon();
 
-	public /* @Nullable */ Ring[] getWornRings();
+	public /* @Nullable */ List<Ring> getWornRings();
 
 	/**
-	 * @return All weapons in {@code this}. Can contain null.
+	 * @param acc
+	 *            Where to store the spells.
 	 */
-	public BoundedList<Weapon> getWeapons();
+	public void getSpells(List<Spell> acc);
 
-	public BoundedList<Armor> getArmors();
-
-	public BoundedList<Shield> getShields();
-
-	public BoundedList<Ring> getRings();
+	/**
+	 * @param acc
+	 *            Where to store the weapons.
+	 * @return All weapons in {@code this}. Can contain null. This may be a
+	 *         reference to internal state, don't mutate it.
+	 */
+	public void getWeapons(List<Weapon> acc);
 
 	public /* @Nullable */ EnumMultiset<BombKind> getBombs();
 
@@ -67,9 +82,19 @@ public interface IInventory extends Serializable {
 
 	public /* @Nullable */ EnumMultiset<RunicKind> getRunics();
 
-	public /* @Nullable */ BoundedList<Spell> getSpells();
-
 	public List<ItemWithRunics> getEquippedItems();
+
+	/** @return The sum of the levels of worn {@link RingKind#AWARENESS} rings */
+	public int getAwareness();
+
+	/** @return The sum of the levels of worn {@link RingKind#SIGHT} rings */
+	public int getSight();
+
+	/** @return The sum of the levels of worn {@link RingKind#STRENGTH} rings */
+	public int getStrength();
+
+	/** @return The sum of the levels of worn {@link RingKind#TOUGHNESS} rings */
+	public int getToughness();
 
 	public boolean isFirstHandFree();
 
@@ -89,7 +114,7 @@ public interface IInventory extends Serializable {
 	 * @param r
 	 * @return null if not on hand, true for first hand, false for second hand.
 	 */
-	public Boolean onHand(Ring r);
+	public Boolean onWhichHand(Ring r);
 
 	public int size();
 
@@ -98,7 +123,7 @@ public interface IInventory extends Serializable {
 	 */
 	public List<ItemWithRunics> getEligibleToRunicsItems();
 
-	public List<? extends ItemWithRunics> getItemOfKind(ItemWithRunicKind iwr);
+	public List<? extends ItemWithRunics> getItemsOfKind(ItemWithRunicKind iwr);
 
 	/**
 	 * @return A freshly brewed list.
@@ -209,25 +234,14 @@ public interface IInventory extends Serializable {
 
 	public boolean containsRunic(RunicKind k, int level);
 
-	public boolean hasAtLeastOne(Potion k);
+	/** @return The number of non blank spells */
+	public int getNbNonBlankSpells();
 
 	public boolean hasAtLeastOne(BombKind k);
 
-	public int count(Potion k);
+	public boolean hasAtLeastOne(Potion k);
 
-	public int count(RunicKind k);
-
-	public int count(IInventory.StackableItem si);
-
-	public int countWorn(RingKind rk);
-
-	public int getStrength();
-
-	public int getAwareness();
-
-	public int getSight();
-
-	public int getToughness();
+	public boolean hasAtLeastOne(RunicKind k);
 
 	/** @return A clone of {@code this}, with the same type */
 	public IInventory deepClone();

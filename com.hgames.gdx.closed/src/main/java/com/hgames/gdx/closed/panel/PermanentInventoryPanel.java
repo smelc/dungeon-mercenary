@@ -45,6 +45,7 @@ import com.hgames.core.item.ring.Ring;
 import com.hgames.core.item.spell.Spell;
 import com.hgames.core.item.spell.Spell.SpellKind;
 import com.hgames.core.panel.IPermanentInventoryPanel;
+import com.hgames.core.pool.HPool;
 import com.hgames.core.ui.ToggableMenu;
 import com.hgames.gdx.Disposables;
 import com.hgames.gdx.GDXUtils;
@@ -385,11 +386,15 @@ public class PermanentInventoryPanel extends Actor implements IPermanentInventor
 
 	private void drawSpells(Batch batch) {
 		spellToY.clear();
-		final List<Spell> spells = element.getInventory().getSpells();
-		final int nbs = getNbSpells();
-		if (nbs == 0)
+		final HPool hpool = game.getGlobal().getPool();
+		final IInventory inventory = element.getInventory();
+		final int nbs = inventory.getNbNonBlankSpells();
+		if (nbs == 0) {
 			/* Nothing to do */
 			return;
+		}
+		final ArrayList<Spell> spells = hpool.obtainALSP();
+		element.getInventory().getSpells(spells);
 		assert spells != null;
 		final int maxSpellsShown = getMaxSpellsShown();
 		int nbSpellsShown = Math.min(nbs, maxSpellsShown);
@@ -429,6 +434,7 @@ public class PermanentInventoryPanel extends Actor implements IPermanentInventor
 			y -= szm.cellPixelsHeight;
 			j++;
 		}
+		hpool.freeALSP(spells);
 	}
 
 	private IColoredString<Color> buf;
@@ -626,7 +632,7 @@ public class PermanentInventoryPanel extends Actor implements IPermanentInventor
 		case WEAPON:
 		case SPELL:
 		case RING: {
-			final List<? extends ItemWithRunics> items = inventory.getItemOfKind(ItemWithRunicKind.ofItemKind(kind));
+			final List<? extends ItemWithRunics> items = inventory.getItemsOfKind(ItemWithRunicKind.ofItemKind(kind));
 			final int nb = items.size();
 			for (int i = 0; i < nb; i++) {
 				final Item item = items.get(i);
@@ -711,12 +717,15 @@ public class PermanentInventoryPanel extends Actor implements IPermanentInventor
 			return false;
 		if (!addToColumn(idx, inventory.getWornArmor(), true))
 			return false;
-		final Ring[] wornRings = inventory.getWornRings();
+		final List<Ring> wornRings = inventory.getWornRings();
 		if (wornRings != null) {
-			for (Ring wornRing : wornRings) {
-				if (wornRing != null)
+			final int sz = wornRings.size();
+			for (int i = 0; i < sz; i++) {
+				final Ring wornRing = wornRings.get(i);
+				if (wornRing != null) {
 					if (!addToColumn(idx, wornRing, true))
 						return false;
+				}
 			}
 		}
 		return true;
@@ -808,7 +817,8 @@ public class PermanentInventoryPanel extends Actor implements IPermanentInventor
 		if (showTitle)
 			result--;
 		if (!ignoreSpells) {
-			final int nbs = getNbSpells();
+			final IInventory inventory = element.getInventory();
+			final int nbs = inventory == null ? 0 : inventory.getNbNonBlankSpells();
 			if (0 < nbs)
 				result -= Math.min(getMaxSpellsShown(), nbs);
 		}
@@ -817,19 +827,6 @@ public class PermanentInventoryPanel extends Actor implements IPermanentInventor
 
 	private int getMaxSpellsShown() {
 		return getColumnHeight(true) / 3;
-	}
-
-	private int getNbSpells() {
-		int result = 0;
-		final List<Spell> spells = element.getInventory().getSpells();
-		final int nb = spells.size();
-		for (int i = 0; i < nb; i++) {
-			final Spell spell = spells.get(i);
-			assert spell != null;
-			if (spell != null && !spell.isBlank())
-				result++;
-		}
-		return result;
 	}
 
 	private boolean isPhantom(Item i) {

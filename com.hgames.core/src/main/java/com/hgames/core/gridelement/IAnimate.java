@@ -22,8 +22,6 @@ import squidpony.squidmath.Coord;
  * mutable: their positions, health, inventories, etc. can vary.
  * 
  * @author smelC
- * 
- * @see Inventory
  */
 public interface IAnimate extends InRightPartElement, IAttacker, AnimateOrItemOrTrap, IFGColorProvider,
 		IGuardableProvider, Movable, com.hgames.rhogue.animate.IAnimate, HLightSource {

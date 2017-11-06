@@ -59,10 +59,12 @@ public class UnequipPanel extends InGameMenu {
 			Global.errLog(Tags.MENUS, "Unexpected item triggering unequip menu: " + toEquip);
 			break;
 		case RING:
-			final Ring[] wornRings = inventory.getWornRings();
+			final List<Ring> wornRings = inventory.getWornRings();
 			if (wornRings != null) {
 				final ItemPresenter<Color> ip = game.getItemPresenter();
-				for (Ring wornRing : wornRings) {
+				final int nbr = wornRings.size();
+				for (int i = 0; i < nbr; i++) {
+					final Ring wornRing = wornRings.get(i);
 					if (wornRing != null) {
 						text.add(ip.present(wornRing, 1));
 						toUnequip.add(wornRing);

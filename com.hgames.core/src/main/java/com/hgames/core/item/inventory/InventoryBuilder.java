@@ -78,8 +78,8 @@ public class InventoryBuilder {
 		weapons.add(i);
 	}
 
-	public Inventory build() {
-		final Inventory result = new Inventory(size(weapons), size(armors), size(shields), size(spells),
+	public InventoryWithParts build() {
+		final InventoryWithParts result = new InventoryWithParts(size(weapons), size(armors), size(shields), size(spells),
 				size(potions), size(bombs), size(rings), 2, size(runics));
 		if (weapons != null) {
 			for (Weapon i : weapons) {

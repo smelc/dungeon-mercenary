@@ -10,6 +10,8 @@ import com.hgames.core.Utils.CoordAndDistance;
 import com.hgames.core.attack.MonsterSpellTargetChooser;
 import com.hgames.core.gridelement.IAnimate;
 import com.hgames.core.gridelement.IMapCell.Floor.FloorAttribute;
+import com.hgames.core.item.spell.Spell;
+import com.hgames.core.item.weapon.Weapon;
 import com.hgames.core.lighting.HLightSource;
 import com.hgames.core.scheduling.Scheduler;
 import com.hgames.core.team.Team;
@@ -31,6 +33,10 @@ public interface HPool {
 	public ArrayList<IAnimate> obtainALA();
 
 	public ArrayList<HLightSource> obtainALLS();
+
+	public ArrayList<Spell> obtainALSP();
+
+	public ArrayList<Weapon> obtainALWP();
 
 	public ArrayList<InRightPartElement> obtainALRPE();
 
@@ -59,6 +65,10 @@ public interface HPool {
 	public void freeALLS(ArrayList<HLightSource> o);
 
 	public void freeALRPE(ArrayList<InRightPartElement> o);
+
+	public void freeALSP(ArrayList<Spell> o);
+
+	public void freeALWP(ArrayList<Weapon> o);
 
 	public void freeSC(HashSet<Coord> o);
 

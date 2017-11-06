@@ -38,11 +38,13 @@ import com.hgames.rhogue.inventory.StackableInventoryPart;
 import squidpony.panel.IColoredString;
 
 /**
+ * An inventory where the size of each item is bounded.
+ * 
  * @author smelC
  * 
  * @see Inventories
  */
-public final class Inventory implements IInventory {
+public final class InventoryWithParts extends SkeletalInventory {
 
 	/** Weapons. The wielded ones (if any) are in there. */
 	protected final BoundedList<Weapon> weapons;
@@ -58,29 +60,6 @@ public final class Inventory implements IInventory {
 	protected final StackableInventoryPart<RunicKind> runics;
 
 	/* /!\ If a field is added, complete method 'present' /!\ */
-
-	/**
-	 * If non-{@code null}, it belongs to {@link #weapons}. This hand is sometimes
-	 * referred as the 'right' hand.
-	 */
-	protected/* @Nullable */Weapon firstHand;
-
-	/**
-	 * If non-{@code null}, and if a weapon, it belongs to {@link #weapons}. If this
-	 * a weapon, it is only non-{@code null} if {@link #firstHand} is. This is the
-	 * only hand that can contain a {@link Shield}.
-	 * 
-	 * <p>
-	 * This hand is sometimes referred as the 'left' hand.
-	 * </p>
-	 */
-	protected/* @Nullable */ItemWithRunics secondHand;
-
-	protected/* @Nullable */Armor wornArmor;
-
-	/** Invariant wornRings != null ==> wornRings.length == nbFingers */
-	protected/* @Nullable */Ring[] wornRings;
-	protected final int nbFingers;
 
 	private static final long serialVersionUID = 8481599471328715125L;
 
@@ -106,8 +85,9 @@ public final class Inventory implements IInventory {
 	 *            The maximum number of runics that this inventory accepts or
 	 *            anything negative for being unbounded.
 	 */
-	public Inventory(int nbWeapons, int nbArmors, int nbShields, int nbSpells, int nbPotions, int nbBombs, int nbRings,
-			int nbFingers, int nbRunics) {
+	public InventoryWithParts(int nbWeapons, int nbArmors, int nbShields, int nbSpells, int nbPotions, int nbBombs,
+			int nbRings, int nbFingers, int nbRunics) {
+		super(nbFingers);
 		/*
 		 * If a kind of item is added, SizeManager::getInventoryPanelWidth should likely
 		 * be updated.
@@ -115,7 +95,6 @@ public final class Inventory implements IInventory {
 		this.weapons = nbWeapons == 0 ? IMMUT_EMPTY_WEAPONS : new BoundedList<Weapon>(nbWeapons);
 		this.armors = nbArmors == 0 ? IMMUT_EMPTY_ARMORS : new BoundedList<Armor>(nbArmors);
 		this.shields = nbShields == 0 ? IMMUT_EMPTY_SHIELDS : new BoundedList<Shield>(nbShields);
-		this.nbFingers = nbFingers;
 		this.rings = nbRings == 0 ? IMMUT_EMPTY_RINGS : new BoundedList<Ring>(nbRings);
 		this.spells = nbSpells == 0 ? IMMUT_EMPTY_SPELLS : new BoundedList<Spell>(nbSpells);
 		this.bombs = nbBombs == 0 ? IMMUT_EMPTY_BOMBS : new StackableInventoryPart<BombKind>(BombKind.class, nbBombs);
@@ -125,65 +104,27 @@ public final class Inventory implements IInventory {
 				: new StackableInventoryPart<RunicKind>(RunicKind.class, nbRunics);
 	}
 
-	public static final Inventory EMPTY = new Inventory(0, 0, 0, 0, 0, 0, 0, 0, 0);
+	public static final InventoryWithParts EMPTY = new InventoryWithParts(0, 0, 0, 0, 0, 0, 0, 0, 0);
 
 	@Override
-	public/* @Nullable */Armor getWornArmor() {
-		return wornArmor;
-	}
-
-	/**
-	 * @return The stuff in the right hand.
-	 */
-	@Override
-	public/* @Nullable */Weapon getFirstHand() {
-		return firstHand;
-	}
-
-	/**
-	 * @return The stuff in the left hand.
-	 */
-	@Override
-	public/* @Nullable */ItemWithRunics getSecondHand() {
-		return secondHand;
+	public /* @Nullable */ List<Ring> getWornRings() {
+		if (wornRings == null)
+			return null;
+		List<Ring> result = null;
+		for (Ring r : wornRings) {
+			if (r != null) {
+				if (result == null)
+					result = new ArrayList<Ring>();
+				result.add(r);
+			}
+		}
+		return result;
 	}
 
 	@Override
-	public/* @Nullable */Weapon getFirstWieldedWeapon() {
-		return firstHand;
-	}
-
-	@Override
-	public/* @Nullable */Weapon getSecondWieldedWeapon() {
-		return secondHand instanceof Weapon ? (Weapon) secondHand : null;
-	}
-
-	@Override
-	public /* @Nullable */ Ring[] getWornRings() {
-		return wornRings;
-	}
-
-	/**
-	 * @return All weapons in {@code this}. Can contain null.
-	 */
-	@Override
-	public BoundedList<Weapon> getWeapons() {
-		return weapons;
-	}
-
-	@Override
-	public BoundedList<Armor> getArmors() {
-		return armors;
-	}
-
-	@Override
-	public BoundedList<Shield> getShields() {
-		return shields;
-	}
-
-	@Override
-	public BoundedList<Ring> getRings() {
-		return rings;
+	public void getWeapons(List<Weapon> acc) {
+		if (weapons != null)
+			acc.addAll(weapons);
 	}
 
 	@Override
@@ -202,84 +143,9 @@ public final class Inventory implements IInventory {
 	}
 
 	@Override
-	public /* @Nullable */ BoundedList<Spell> getSpells() {
-		return spells;
-	}
-
-	@Override
-	public List<ItemWithRunics> getEquippedItems() {
-		final List<ItemWithRunics> result = new ArrayList<>(3);
-		if (firstHand != null)
-			result.add(firstHand);
-		if (secondHand != null)
-			/* Correct, because IWeapon and Shield are ItemWithRunics */
-			result.add(secondHand);
-		if (wornArmor != null)
-			result.add(wornArmor);
-		if (wornRings != null) {
-			for (int i = 0; i < wornRings.length; i++) {
-				final Ring r = wornRings[i];
-				if (r != null)
-					result.add(r);
-			}
-		}
-		return result;
-	}
-
-	@Override
-	public boolean isFirstHandFree() {
-		return getFirstHand() == null;
-	}
-
-	@Override
-	public boolean isSecondHandFree() {
-		return getSecondHand() == null;
-	}
-
-	@Override
-	public boolean canEquipRing() {
-		if (wornRings == null)
-			return 0 < nbFingers;
-		else
-			return contains(wornRings, null);
-	}
-
-	@Override
-	public boolean isEquipped(Item i) {
-		return firstHand == i || secondHand == i || wornArmor == i || contains(wornRings, i);
-	}
-
-	@Override
-	public boolean isWielded(Weapon i) {
-		return firstHand == i || secondHand == i;
-	}
-
-	@Override
-	public boolean isWorn(Armor a) {
-		return wornArmor == a;
-	}
-
-	@Override
-	public boolean isOnFinger(Ring r) {
-		return wornRings != null && contains(wornRings, r);
-	}
-
-	/**
-	 * @param r
-	 * @return null if not on hand, true for first hand, false for second hand.
-	 */
-	@Override
-	public Boolean onHand(Ring r) {
-		if (wornRings == null)
-			return null;
-		else {
-			for (int i = 0; i < wornRings.length; i++) {
-				final Ring worn = wornRings[i];
-				if (r == worn)
-					return isRightHandRingIndex(i);
-			}
-			return null;
-		}
+	public void getSpells(List<Spell> acc) {
+		if (spells != null)
+			acc.addAll(spells);
 	}
 
 	@Override
@@ -317,23 +183,8 @@ public final class Inventory implements IInventory {
 		return result;
 	}
 
-	/**
-	 * @return A freshly brewed list.
-	 */
 	@Override
-	public List<ItemWithRunics> getEligibleToRunicsItems() {
-		final List<ItemWithRunics> result = new ArrayList<ItemWithRunics>(4);
-
-		for (Item item : getAll(true)) {
-			if (item.eligibleToReceiveRunics())
-				result.add((ItemWithRunics) item);
-		}
-
-		return result;
-	}
-
-	@Override
-	public List<? extends ItemWithRunics> getItemOfKind(ItemWithRunicKind iwr) {
+	public List<? extends ItemWithRunics> getItemsOfKind(ItemWithRunicKind iwr) {
 		switch (iwr) {
 		case ARMOR:
 			return armors;
@@ -757,12 +608,6 @@ public final class Inventory implements IInventory {
 		throw Utils.newUnmatchedISE(equiped.getItemKind());
 	}
 
-	/**
-	 * Removes an occurrence of {@code k} from {@code this}, that must contain it.
-	 * 
-	 * @param k
-	 * @return Whether it got removed
-	 */
 	@Override
 	public boolean removeOne(Potion k) {
 		final boolean done = potions != null && potions.remove(k);
@@ -771,12 +616,6 @@ public final class Inventory implements IInventory {
 		return done;
 	}
 
-	/**
-	 * Removes an occurrence of {@code k} from {@code this}, that must contain it.
-	 * 
-	 * @param k
-	 * @return Whether it got removed.
-	 */
 	@Override
 	public boolean removeOne(BombKind k) {
 		final boolean done = bombs != null && bombs.remove(k);
@@ -785,12 +624,6 @@ public final class Inventory implements IInventory {
 		return done;
 	}
 
-	/**
-	 * Removes an occurrence of {@code k} from {@code this}, that must contain it.
-	 * 
-	 * @param k
-	 * @return Whether it got removed.
-	 */
 	@Override
 	public boolean removeOne(RunicKind k) {
 		final boolean done = runics != null && runics.remove(k);
@@ -799,11 +632,6 @@ public final class Inventory implements IInventory {
 		return done;
 	}
 
-	/**
-	 * Removes {@code item} from {@code this}.
-	 * 
-	 * @param item
-	 */
 	@Override
 	public void removeNonPotionNonBombNonRunic(Item item) {
 		final ItemKind ik = item.getItemKind();
@@ -1090,30 +918,6 @@ public final class Inventory implements IInventory {
 	}
 
 	@Override
-	public boolean hasAtLeastOne(Potion k) {
-		return 1 <= count(k);
-	}
-
-	@Override
-	public boolean hasAtLeastOne(BombKind k) {
-		return 1 <= count(k);
-	}
-
-	@Override
-	public int count(Potion k) {
-		return potions == null ? 0 : potions.count(k);
-	}
-
-	protected int count(BombKind k) {
-		return bombs == null ? 0 : bombs.count(k);
-	}
-
-	@Override
-	public int count(RunicKind k) {
-		return runics == null ? 0 : runics.count(k);
-	}
-
-	@Override
 	public int count(IInventory.StackableItem si) {
 		final EnumMultiset<?> multiset = getMultiset(si);
 		return multiset == null ? 0 : multiset.size();
@@ -1134,30 +938,44 @@ public final class Inventory implements IInventory {
 	}
 
 	@Override
+	public int getNbNonBlankSpells() {
+		if (spells == null)
+			return 0;
+		int result = 0;
+		final int sz = spells.size();
+		for (int i = 0; i < sz; i++) {
+			final Spell spell = spells.get(i);
+			if (spell != null && !spell.isBlank())
+				result++;
+		}
+		return result;
+	}
+
+	@Override
 	public int getStrength() {
-		return getSum(RingKind.STRENGTH);
+		return getSumOfWornRings(RingKind.STRENGTH);
 	}
 
 	@Override
 	public int getAwareness() {
-		return getSum(RingKind.AWARENESS);
+		return getSumOfWornRings(RingKind.AWARENESS);
 	}
 
 	@Override
 	public int getSight() {
-		return getSum(RingKind.SIGHT);
+		return getSumOfWornRings(RingKind.SIGHT);
 	}
 
 	@Override
 	public int getToughness() {
-		return getSum(RingKind.TOUGHNESS);
+		return getSumOfWornRings(RingKind.TOUGHNESS);
 	}
 
 	@Override
-	public Inventory deepClone() {
-		final Inventory result = new Inventory(weapons.getBound(), armors.getBound(), shields.getBound(),
-				spells.getBound(), potions.getBound(), bombs.getBound(), rings.getBound(), nbFingers,
-				runics.getBound());
+	public InventoryWithParts deepClone() {
+		final InventoryWithParts result = new InventoryWithParts(weapons.getBound(), armors.getBound(),
+				shields.getBound(), spells.getBound(), potions.getBound(), bombs.getBound(), rings.getBound(),
+				nbFingers, runics.getBound());
 		{
 			final int sz = weapons.size();
 			for (int j = 0; j < sz; j++) {
@@ -1261,7 +1079,7 @@ public final class Inventory implements IInventory {
 		return new InventoryItemDisplay<IColor>(i, ip.presentIColor(i, count));
 	}
 
-	private int getSum(RingKind k) {
+	private int getSumOfWornRings(RingKind k) {
 		if (wornRings == null)
 			return 0;
 		else {
@@ -1281,10 +1099,6 @@ public final class Inventory implements IInventory {
 			if (os[i] == inThere)
 				os[i] = novel;
 		}
-	}
-
-	private boolean isRightHandRingIndex(int i) {
-		return i % 2 == 0;
 	}
 
 	protected static <E> boolean contains(E[] objs, E e) {

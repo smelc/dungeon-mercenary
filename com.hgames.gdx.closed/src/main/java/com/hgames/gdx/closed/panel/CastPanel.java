@@ -11,6 +11,7 @@ import com.hgames.core.gridelement.IAnimate;
 import com.hgames.core.item.ItemPresenter;
 import com.hgames.core.item.spell.Spell;
 import com.hgames.core.messages.IMessages;
+import com.hgames.core.pool.HPool;
 import com.hgames.core.ui.ToggableMenu;
 import com.hgames.gdx.closed.GDXGame;
 import com.hgames.gdx.closed.panel.itempanel.SpellCastingSolver;
@@ -35,11 +36,13 @@ public final class CastPanel extends StuffPanel {
 
 		final IMessages msgs = game.getGlobal().messages;
 		final HColorCenter<Color> hcc = game.getColorCenter();
+		final HPool pool = game.getGlobal().getPool();
 
 		final ColoredStringList<Color> buttonsText = ColoredStringList.create();
 
 		buttonsText.addText(msgs.getMenuName(ToggableMenu.CAST, true) + ":");
-		final List<Spell> spellsInInventory = player.getInventory().getSpells();
+		final ArrayList<Spell> spellsInInventory = pool.obtainALSP();
+		player.getInventory().getSpells(spellsInInventory);
 		final int nbp = spellsInInventory.size();
 		this.spells = new ArrayList<Spell>(nbp);
 		final ItemPresenter<Color> ip = game.getItemPresenter();
@@ -73,12 +76,13 @@ public final class CastPanel extends StuffPanel {
 				j++;
 			}
 		}
+		pool.freeALSP(spellsInInventory);
 
 		buttonsText.addTextOnNewLine(msgs.cancel());
 
 		/*
-		 * Calls to 'addUnbindable' must be done before 'addButtons', as the
-		 * latter does bindings.
+		 * Calls to 'addUnbindable' must be done before 'addButtons', as the latter does
+		 * bindings.
 		 */
 		/* So that panel can be toggled */
 		addUnbindable(game.getKeysInterpretation().getShortcuts(Action.TOGGLE_CAST_PANEL));
