@@ -35,17 +35,16 @@ import com.hgames.core.item.IRunic.RunicKind;
 import com.hgames.core.item.Item;
 import com.hgames.core.item.Item.ItemKind;
 import com.hgames.core.item.ItemWithRunics;
-import com.hgames.core.item.ItemWithRunics.ItemWithRunicKind;
 import com.hgames.core.item.bomb.Bomb;
 import com.hgames.core.item.bomb.Bomb.BombKind;
 import com.hgames.core.item.bomb.Bombs;
 import com.hgames.core.item.inventory.IInventory;
+import com.hgames.core.item.inventory.IInventory.NonStackableItem;
 import com.hgames.core.item.potion.Potion;
 import com.hgames.core.item.ring.Ring;
 import com.hgames.core.item.spell.Spell;
 import com.hgames.core.item.spell.Spell.SpellKind;
 import com.hgames.core.panel.IPermanentInventoryPanel;
-import com.hgames.core.pool.HPool;
 import com.hgames.core.ui.ToggableMenu;
 import com.hgames.gdx.Disposables;
 import com.hgames.gdx.GDXUtils;
@@ -386,16 +385,13 @@ public class PermanentInventoryPanel extends Actor implements IPermanentInventor
 
 	private void drawSpells(Batch batch) {
 		spellToY.clear();
-		final HPool hpool = game.getGlobal().getPool();
 		final IInventory inventory = element.getInventory();
 		final int nbs = inventory.getNbNonBlankSpells();
 		if (nbs == 0) {
 			/* Nothing to do */
 			return;
 		}
-		final ArrayList<Spell> spells = hpool.obtainALSP();
-		element.getInventory().getSpells(spells);
-		assert spells != null;
+		final List<Spell> spells = element.getInventory().getSpells();
 		final int maxSpellsShown = getMaxSpellsShown();
 		int nbSpellsShown = Math.min(nbs, maxSpellsShown);
 		final boolean lastIsDot = maxSpellsShown < nbs;
@@ -434,7 +430,6 @@ public class PermanentInventoryPanel extends Actor implements IPermanentInventor
 			y -= szm.cellPixelsHeight;
 			j++;
 		}
-		hpool.freeALSP(spells);
 	}
 
 	private IColoredString<Color> buf;
@@ -632,7 +627,7 @@ public class PermanentInventoryPanel extends Actor implements IPermanentInventor
 		case WEAPON:
 		case SPELL:
 		case RING: {
-			final List<? extends ItemWithRunics> items = inventory.getItemsOfKind(ItemWithRunicKind.ofItemKind(kind));
+			final List<? extends ItemWithRunics> items = inventory.getItemsOfKind(NonStackableItem.ofItemKind(kind));
 			final int nb = items.size();
 			for (int i = 0; i < nb; i++) {
 				final Item item = items.get(i);

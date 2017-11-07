@@ -1,6 +1,5 @@
 package com.hgames.core.player;
 
-import java.util.ArrayList;
 import java.util.List;
 
 import com.hgames.core.Colors;
@@ -28,7 +27,6 @@ import com.hgames.core.panel.IPermanentInventoryPanel;
 import com.hgames.core.persistent.HProperties;
 import com.hgames.core.persistent.HPropertiesKeys;
 import com.hgames.core.persistent.IPlatformHandler;
-import com.hgames.core.pool.HPool;
 import com.hgames.lib.collection.list.Lists;
 import com.hgames.rhogue.Tags;
 import com.hgames.rhogue.game.IMessageService;
@@ -184,9 +182,7 @@ public class PrePlayerTurn<T> {
 	}
 
 	private void fillCooldowning(IAnimate player) {
-		final HPool pool = game.getGlobal().getPool();
-		final ArrayList<Spell> spells = pool.obtainALSP();
-		player.getInventory().getSpells(spells);
+		final List<Spell> spells = player.getInventory().getSpells();
 		if (spells != null) {
 			if (cooldowning == null)
 				cooldowning = Lists.newArrayList();
@@ -200,7 +196,6 @@ public class PrePlayerTurn<T> {
 					cooldowning.add(spell);
 			}
 		}
-		pool.freeALSP(spells);
 	}
 
 	private static Boolean inDangerOfNearbyMonsters(IAnimate player) {

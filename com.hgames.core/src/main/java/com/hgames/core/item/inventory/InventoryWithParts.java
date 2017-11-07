@@ -12,14 +12,12 @@ import com.hgames.core.item.Item;
 import com.hgames.core.item.Item.ItemKind;
 import com.hgames.core.item.ItemPresenter;
 import com.hgames.core.item.ItemWithRunics;
-import com.hgames.core.item.ItemWithRunics.ItemWithRunicKind;
 import com.hgames.core.item.armor.Armor;
 import com.hgames.core.item.bomb.Bomb;
 import com.hgames.core.item.bomb.Bomb.BombKind;
 import com.hgames.core.item.bomb.Bombs;
 import com.hgames.core.item.potion.Potion;
 import com.hgames.core.item.ring.Ring;
-import com.hgames.core.item.ring.RingKind;
 import com.hgames.core.item.shield.Shield;
 import com.hgames.core.item.spell.Spell;
 import com.hgames.core.item.weapon.Weapon;
@@ -122,12 +120,6 @@ public final class InventoryWithParts extends SkeletalInventory {
 	}
 
 	@Override
-	public void getWeapons(List<Weapon> acc) {
-		if (weapons != null)
-			acc.addAll(weapons);
-	}
-
-	@Override
 	public /* @Nullable */ EnumMultiset<BombKind> getBombs() {
 		return bombs;
 	}
@@ -143,9 +135,13 @@ public final class InventoryWithParts extends SkeletalInventory {
 	}
 
 	@Override
-	public void getSpells(List<Spell> acc) {
-		if (spells != null)
-			acc.addAll(spells);
+	public List<Spell> getSpells() {
+		return spells;
+	}
+
+	@Override
+	public List<Weapon> getWeapons() {
+		return weapons;
 	}
 
 	@Override
@@ -184,8 +180,8 @@ public final class InventoryWithParts extends SkeletalInventory {
 	}
 
 	@Override
-	public List<? extends ItemWithRunics> getItemsOfKind(ItemWithRunicKind iwr) {
-		switch (iwr) {
+	public List<? extends ItemWithRunics> getItemsOfKind(NonStackableItem nsi) {
+		switch (nsi) {
 		case ARMOR:
 			return armors;
 		case RING:
@@ -197,7 +193,7 @@ public final class InventoryWithParts extends SkeletalInventory {
 		case WEAPON:
 			return weapons;
 		}
-		throw Utils.newUnmatchedISE(iwr);
+		throw Utils.newUnmatchedISE(nsi);
 	}
 
 	/**
@@ -327,23 +323,6 @@ public final class InventoryWithParts extends SkeletalInventory {
 		}
 		}
 		throw Utils.newUnmatchedISE(item.getItemKind());
-	}
-
-	@Override
-	public int addAll(/* @Nullable */ List<Item> list) {
-		if (list == null)
-			return 0;
-		int result = 0;
-		final int sz = list.size();
-		for (int i = 0; i < sz; i++) {
-			final Item item = list.get(i);
-			if (item != null) {
-				final InventoryAddResult add = add(item);
-				if (add.added())
-					result++;
-			}
-		}
-		return result;
 	}
 
 	/** @return The number of bombs added */
@@ -913,31 +892,6 @@ public final class InventoryWithParts extends SkeletalInventory {
 	}
 
 	@Override
-	public boolean containsRunic(RunicKind k, int level) {
-		return runics != null && level <= runics.count(k);
-	}
-
-	@Override
-	public int count(IInventory.StackableItem si) {
-		final EnumMultiset<?> multiset = getMultiset(si);
-		return multiset == null ? 0 : multiset.size();
-	}
-
-	@Override
-	public int countWorn(RingKind rk) {
-		if (wornRings == null)
-			return 0;
-		else {
-			int result = 0;
-			for (Ring r : wornRings) {
-				if (r != null && r.getRingKind() == rk)
-					result++;
-			}
-			return result;
-		}
-	}
-
-	@Override
 	public int getNbNonBlankSpells() {
 		if (spells == null)
 			return 0;
@@ -949,26 +903,6 @@ public final class InventoryWithParts extends SkeletalInventory {
 				result++;
 		}
 		return result;
-	}
-
-	@Override
-	public int getStrength() {
-		return getSumOfWornRings(RingKind.STRENGTH);
-	}
-
-	@Override
-	public int getAwareness() {
-		return getSumOfWornRings(RingKind.AWARENESS);
-	}
-
-	@Override
-	public int getSight() {
-		return getSumOfWornRings(RingKind.SIGHT);
-	}
-
-	@Override
-	public int getToughness() {
-		return getSumOfWornRings(RingKind.TOUGHNESS);
 	}
 
 	@Override
@@ -1079,19 +1013,6 @@ public final class InventoryWithParts extends SkeletalInventory {
 		return new InventoryItemDisplay<IColor>(i, ip.presentIColor(i, count));
 	}
 
-	private int getSumOfWornRings(RingKind k) {
-		if (wornRings == null)
-			return 0;
-		else {
-			int result = 0;
-			for (Ring ring : wornRings) {
-				if (ring != null && ring.getRingKind() == k)
-					result += ring.getVanillaLevel();
-			}
-			return result;
-		}
-	}
-
 	private void substAll(/* @Nullable */ Object[] os, Item inThere, Item novel) {
 		if (os == null)
 			return;
@@ -1111,7 +1032,8 @@ public final class InventoryWithParts extends SkeletalInventory {
 		return false;
 	}
 
-	private /* @Nullable */ EnumMultiset<?> getMultiset(IInventory.StackableItem si) {
+	@Override
+	protected /* @Nullable */ EnumMultiset<?> getMultiset(IInventory.StackableItem si) {
 		switch (si) {
 		case BOMB:
 			return bombs;

@@ -10,6 +10,7 @@ import com.hgames.core.Utils.CoordAndDistance;
 import com.hgames.core.attack.MonsterSpellTargetChooser;
 import com.hgames.core.gridelement.IAnimate;
 import com.hgames.core.gridelement.IMapCell.Floor.FloorAttribute;
+import com.hgames.core.item.Item;
 import com.hgames.core.item.spell.Spell;
 import com.hgames.core.item.weapon.Weapon;
 import com.hgames.core.lighting.HLightSource;
@@ -20,25 +21,31 @@ import com.hgames.rhogue.zone.Zone;
 import squidpony.squidmath.Coord;
 
 /**
+ * The main (and so far only) pool.
+ * 
  * @author smelC
  */
 public interface HPool {
 
 	public CoordAndDistance obtainCnD();
 
+	public ArrayList<IAnimate> obtainALA();
+
 	public ArrayList<Coord> obtainALC();
 
-	public ArrayList<Zone> obtainALZ();
-
-	public ArrayList<IAnimate> obtainALA();
+	@Deprecated
+	public ArrayList<Item> obtainALI();
 
 	public ArrayList<HLightSource> obtainALLS();
 
+	@Deprecated
 	public ArrayList<Spell> obtainALSP();
 
 	public ArrayList<Weapon> obtainALWP();
 
 	public ArrayList<InRightPartElement> obtainALRPE();
+
+	public ArrayList<Zone> obtainALZ();
 
 	public HashSet<Coord> obtainSC();
 
@@ -56,19 +63,23 @@ public interface HPool {
 
 	public void freeCnD(CoordAndDistance o);
 
+	public void freeALA(ArrayList<IAnimate> o);
+
 	public void freeALC(ArrayList<Coord> o);
 
-	public void freeALZ(ArrayList<Zone> o);
-
-	public void freeALA(ArrayList<IAnimate> o);
+	@Deprecated
+	public void freeALI(ArrayList<Item> o);
 
 	public void freeALLS(ArrayList<HLightSource> o);
 
 	public void freeALRPE(ArrayList<InRightPartElement> o);
 
+	@Deprecated
 	public void freeALSP(ArrayList<Spell> o);
 
 	public void freeALWP(ArrayList<Weapon> o);
+
+	public void freeALZ(ArrayList<Zone> o);
 
 	public void freeSC(HashSet<Coord> o);
 

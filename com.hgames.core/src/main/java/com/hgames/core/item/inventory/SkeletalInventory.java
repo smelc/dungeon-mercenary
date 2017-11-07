@@ -10,6 +10,7 @@ import com.hgames.core.item.armor.Armor;
 import com.hgames.core.item.bomb.Bomb.BombKind;
 import com.hgames.core.item.potion.Potion;
 import com.hgames.core.item.ring.Ring;
+import com.hgames.core.item.ring.RingKind;
 import com.hgames.core.item.shield.Shield;
 import com.hgames.core.item.weapon.Weapon;
 import com.hgames.lib.Arrays;
@@ -61,6 +62,12 @@ public abstract class SkeletalInventory implements IInventory {
 	}
 
 	@Override
+	public final boolean containsRunic(RunicKind k, int level) {
+		final EnumMultiset<RunicKind> runics = getRunics();
+		return runics != null && level <= runics.count(k);
+	}
+
+	@Override
 	public final int count(BombKind k) {
 		final EnumMultiset<BombKind> bombs = getBombs();
 		return bombs == null ? 0 : bombs.count(k);
@@ -76,6 +83,26 @@ public abstract class SkeletalInventory implements IInventory {
 	public final int count(RunicKind k) {
 		final EnumMultiset<RunicKind> runics = getRunics();
 		return runics == null ? 0 : runics.count(k);
+	}
+
+	@Override
+	public final int count(IInventory.StackableItem si) {
+		final EnumMultiset<?> multiset = getMultiset(si);
+		return multiset == null ? 0 : multiset.size();
+	}
+
+	@Override
+	public final int countWorn(RingKind rk) {
+		if (wornRings == null)
+			return 0;
+		else {
+			int result = 0;
+			for (Ring r : wornRings) {
+				if (r != null && r.getRingKind() == rk)
+					result++;
+			}
+			return result;
+		}
 	}
 
 	@Override
@@ -119,6 +146,26 @@ public abstract class SkeletalInventory implements IInventory {
 	@Override
 	public final /* @Nullable */Weapon getSecondWieldedWeapon() {
 		return secondHand instanceof Weapon ? (Weapon) secondHand : null;
+	}
+
+	@Override
+	public final int getAwareness() {
+		return getSumOfWornRings(RingKind.AWARENESS);
+	}
+
+	@Override
+	public final int getStrength() {
+		return getSumOfWornRings(RingKind.STRENGTH);
+	}
+
+	@Override
+	public final int getSight() {
+		return getSumOfWornRings(RingKind.SIGHT);
+	}
+
+	@Override
+	public final int getToughness() {
+		return getSumOfWornRings(RingKind.TOUGHNESS);
 	}
 
 	@Override
@@ -203,6 +250,21 @@ public abstract class SkeletalInventory implements IInventory {
 			return null;
 		}
 	}
+
+	protected final int getSumOfWornRings(RingKind k) {
+		if (wornRings == null)
+			return 0;
+		else {
+			int result = 0;
+			for (Ring ring : wornRings) {
+				if (ring != null && ring.getRingKind() == k)
+					result += ring.getVanillaLevel();
+			}
+			return result;
+		}
+	}
+
+	protected abstract /* @Nullable */ EnumMultiset<?> getMultiset(IInventory.StackableItem si);
 
 	protected static boolean isRightHandRingIndex(int i) {
 		return i % 2 == 0;

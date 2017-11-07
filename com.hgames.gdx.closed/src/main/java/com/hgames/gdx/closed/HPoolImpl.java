@@ -13,6 +13,7 @@ import com.hgames.core.Utils.CoordAndDistance;
 import com.hgames.core.attack.MonsterSpellTargetChooser;
 import com.hgames.core.gridelement.IAnimate;
 import com.hgames.core.gridelement.IMapCell.Floor.FloorAttribute;
+import com.hgames.core.item.Item;
 import com.hgames.core.item.spell.Spell;
 import com.hgames.core.item.weapon.Weapon;
 import com.hgames.core.lighting.HLightSource;
@@ -39,11 +40,12 @@ public class HPoolImpl implements HPool {
 		}
 	};
 
-	private final ArrayListPool<Coord> alcPool = new ArrayListPool<Coord>(Coord.class);
-	private final ArrayListPool<Zone> alzPool = new ArrayListPool<Zone>(Zone.class);
 	private final ArrayListPool<IAnimate> alaPool = new ArrayListPool<IAnimate>(IAnimate.class);
+	private final ArrayListPool<Coord> alcPool = new ArrayListPool<Coord>(Coord.class);
+	private ArrayListPool<Item> aliPool = new ArrayListPool<Item>(Item.class);
 	private final ArrayListPool<HLightSource> allsPool = new ArrayListPool<HLightSource>(HLightSource.class);
 	private final ArrayListPool<InRightPartElement> alRpePool = new ArrayListPool<InRightPartElement>(IAnimate.class);
+	private final ArrayListPool<Zone> alzPool = new ArrayListPool<Zone>(Zone.class);
 	private ArrayListPool<Spell> alspPool;
 	private ArrayListPool<Weapon> alwpPool;
 	private final HashSetPool<Coord> scPool = new HashSetPool<Coord>(Coord.class);
@@ -84,6 +86,13 @@ public class HPoolImpl implements HPool {
 	}
 
 	@Override
+	public ArrayList<IAnimate> obtainALA() {
+		final ArrayList<IAnimate> result = alaPool.obtain();
+		assert result.isEmpty();
+		return result;
+	}
+
+	@Override
 	public ArrayList<Coord> obtainALC() {
 		final ArrayList<Coord> result = alcPool.obtain();
 		assert result.isEmpty();
@@ -91,15 +100,10 @@ public class HPoolImpl implements HPool {
 	}
 
 	@Override
-	public ArrayList<Zone> obtainALZ() {
-		final ArrayList<Zone> result = alzPool.obtain();
-		assert result.isEmpty();
-		return result;
-	}
-
-	@Override
-	public ArrayList<IAnimate> obtainALA() {
-		final ArrayList<IAnimate> result = alaPool.obtain();
+	public ArrayList<Item> obtainALI() {
+		if (aliPool == null)
+			aliPool = new ArrayListPool<Item>(Item.class);
+		final ArrayList<Item> result = aliPool.obtain();
 		assert result.isEmpty();
 		return result;
 	}
@@ -165,6 +169,13 @@ public class HPoolImpl implements HPool {
 	}
 
 	@Override
+	public ArrayList<Zone> obtainALZ() {
+		final ArrayList<Zone> result = alzPool.obtain();
+		assert result.isEmpty();
+		return result;
+	}
+
+	@Override
 	public PriorityQueue<CoordAndDistance> obtainPQCAD() {
 		final PriorityQueue<CoordAndDistance> result = pqcadPool.obtain();
 		assert result.isEmpty();
@@ -191,18 +202,22 @@ public class HPoolImpl implements HPool {
 	}
 
 	@Override
+	public void freeALA(ArrayList<IAnimate> o) {
+		alaPool.free(o);
+	}
+
+	@Override
 	public void freeALC(ArrayList<Coord> o) {
 		alcPool.free(o);
 	}
 
 	@Override
-	public void freeALZ(ArrayList<Zone> o) {
-		alzPool.free(o);
-	}
-
-	@Override
-	public void freeALA(ArrayList<IAnimate> o) {
-		alaPool.free(o);
+	public void freeALI(ArrayList<Item> o) {
+		if (aliPool == null) {
+			assert false;
+			return;
+		}
+		aliPool.free(o);
 	}
 
 	@Override
@@ -231,6 +246,11 @@ public class HPoolImpl implements HPool {
 			return;
 		}
 		alwpPool.free(o);
+	}
+
+	@Override
+	public void freeALZ(ArrayList<Zone> o) {
+		alzPool.free(o);
 	}
 
 	@Override

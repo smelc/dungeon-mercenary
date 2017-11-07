@@ -5,9 +5,9 @@ import java.util.List;
 
 import com.hgames.core.item.IRunic.RunicKind;
 import com.hgames.core.item.Item;
+import com.hgames.core.item.Item.ItemKind;
 import com.hgames.core.item.ItemPresenter;
 import com.hgames.core.item.ItemWithRunics;
-import com.hgames.core.item.ItemWithRunics.ItemWithRunicKind;
 import com.hgames.core.item.armor.Armor;
 import com.hgames.core.item.bomb.Bomb.BombKind;
 import com.hgames.core.item.potion.Potion;
@@ -16,6 +16,7 @@ import com.hgames.core.item.ring.RingKind;
 import com.hgames.core.item.spell.Spell;
 import com.hgames.core.item.weapon.Weapon;
 import com.hgames.core.mutprimitive.MutableInt;
+import com.hgames.lib.Exceptions;
 import com.hgames.lib.collection.multiset.EnumMultiset;
 import com.hgames.lib.color.IColor;
 
@@ -26,10 +27,36 @@ import com.hgames.lib.color.IColor;
  */
 public interface IInventory extends Serializable {
 
+	/**
+	 * @author smelC
+	 */
 	public enum NonStackableItem {
-		ARMOR, RING, SHIELD, SPELL, WEAPON,
+		ARMOR, RING, SHIELD, SPELL, WEAPON;
+
+		public static /* @Nullable */ NonStackableItem ofItemKind(ItemKind ik) {
+			switch (ik) {
+			case BOMB:
+			case POTION:
+			case RUNIC:
+				return null;
+			case ARMOR:
+				return NonStackableItem.ARMOR;
+			case RING:
+				return NonStackableItem.RING;
+			case SHIELD:
+				return NonStackableItem.SHIELD;
+			case SPELL:
+				return NonStackableItem.SPELL;
+			case WEAPON:
+				return NonStackableItem.WEAPON;
+			}
+			throw Exceptions.newUnmatchedISE(ik);
+		}
 	}
 
+	/**
+	 * @author smelC
+	 */
 	public enum StackableItem {
 		BOMB, POTION, RUNIC;
 	}
@@ -62,25 +89,19 @@ public interface IInventory extends Serializable {
 
 	public /* @Nullable */ List<Ring> getWornRings();
 
-	/**
-	 * @param acc
-	 *            Where to store the spells.
-	 */
-	public void getSpells(List<Spell> acc);
-
-	/**
-	 * @param acc
-	 *            Where to store the weapons.
-	 * @return All weapons in {@code this}. Can contain null. This may be a
-	 *         reference to internal state, don't mutate it.
-	 */
-	public void getWeapons(List<Weapon> acc);
-
 	public /* @Nullable */ EnumMultiset<BombKind> getBombs();
 
 	public /* @Nullable */ EnumMultiset<Potion> getPotions();
 
 	public /* @Nullable */ EnumMultiset<RunicKind> getRunics();
+
+	/**
+	 * @return All weapons in {@code this}. Can contain null. This may be a
+	 *         reference to internal state, don't mutate it.
+	 */
+	public /* @Nullable */ List<Weapon> getWeapons();
+
+	public /* @Nullable */ List<Spell> getSpells();
 
 	public List<ItemWithRunics> getEquippedItems();
 
@@ -123,13 +144,17 @@ public interface IInventory extends Serializable {
 	 */
 	public List<ItemWithRunics> getEligibleToRunicsItems();
 
-	public List<? extends ItemWithRunics> getItemsOfKind(ItemWithRunicKind iwr);
+	/**
+	 * @param nsik
+	 */
+	public List<? extends ItemWithRunics> getItemsOfKind(NonStackableItem nsik);
 
 	/**
 	 * @return A freshly brewed list.
 	 */
 	public List<ItemWithRunics> getItemsEligibleToRune(RunicKind rk);
 
+	// FIXME CH Rename me into acceptsAdditional
 	public boolean acceptAdditional(Item.ItemKind itemKind);
 
 	public boolean atMax(Item.ItemKind itemKind);
@@ -141,8 +166,6 @@ public interface IInventory extends Serializable {
 	 * @result What was done.
 	 */
 	public InventoryAddResult add(Item item);
-
-	public int addAll(/* @Nullable */ List<Item> list);
 
 	/** @return The number of bombs added */
 	public int addBombs(BombKind k, int count);

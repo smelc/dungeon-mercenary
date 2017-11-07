@@ -23,7 +23,6 @@ import com.hgames.core.item.StuffSolver;
 import com.hgames.core.item.inventory.IInventory;
 import com.hgames.core.item.weapon.Weapon;
 import com.hgames.core.messages.IMessages;
-import com.hgames.core.pool.HPool;
 import com.hgames.gdx.closed.GDXGame;
 import com.hgames.gdx.closed.MenusManager;
 import com.hgames.gdx.closed.panel.DescriptionPanel;
@@ -312,19 +311,12 @@ public class GDXAltarSolver extends StuffSolver<Color, Altar> {
 		protected List<Weapon> eligible() {
 			final List<Weapon> eligibles = new ArrayList<>();
 			final IInventory inventory = ae.getInventory();
-			final HPool pool = gdxGame.getGlobal().getPool();
-			final ArrayList<Weapon> acc = pool.obtainALWP();
 			if (inventory != null) {
-				assert acc.isEmpty();
-				inventory.getWeapons(acc);
-				for (Weapon w : acc) {
-					if (w == null || !w.eligibleToReceiveRunics())
-						continue;
-					eligibles.add(w);
+				for (Weapon w : inventory.getWeapons()) {
+					if (w != null && w.eligibleToReceiveRunics())
+						eligibles.add(w);
 				}
-				acc.clear();
 			}
-			pool.freeALWP(acc);
 			return eligibles;
 		}
 
