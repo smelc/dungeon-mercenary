@@ -32,8 +32,8 @@ public class Colors {
 	public static final IColor TOTEM_TOUGHNESS = TOUGHNESS;
 
 	public static final IColor STONE_HEART_DARKER = ImmutableIColor.newUniformOpaque(67);
-
 	public static final IColor[] MANY_COLORS;
+	public static final IColor WIELDED = new ImmutableIColor(30, 30, 30);
 
 	static {
 		/*

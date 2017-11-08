@@ -5,7 +5,6 @@ import java.util.List;
 
 import com.hgames.core.Global;
 import com.hgames.core.Utils;
-import com.hgames.core.color.HColorCenter;
 import com.hgames.core.item.IRunic;
 import com.hgames.core.item.IRunic.RunicKind;
 import com.hgames.core.item.Item;
@@ -21,19 +20,15 @@ import com.hgames.core.item.ring.Ring;
 import com.hgames.core.item.shield.Shield;
 import com.hgames.core.item.spell.Spell;
 import com.hgames.core.item.weapon.Weapon;
-import com.hgames.core.messages.IMessages;
-import com.hgames.core.mutprimitive.MutableInt;
+import com.hgames.lib.Arrays;
 import com.hgames.lib.GwtIncompatible;
+import com.hgames.lib.collection.list.Lists;
 import com.hgames.lib.collection.multiset.EnumMultiset;
-import com.hgames.lib.color.Colors;
 import com.hgames.lib.color.IColor;
-import com.hgames.lib.color.ImmutableIColor;
 import com.hgames.rhogue.Tags;
 import com.hgames.rhogue.inventory.BoundedList;
 import com.hgames.rhogue.inventory.InventoryPart;
 import com.hgames.rhogue.inventory.StackableInventoryPart;
-
-import squidpony.panel.IColoredString;
 
 /**
  * An inventory where the size of each item is bounded.
@@ -105,21 +100,6 @@ public final class InventoryWithParts extends SkeletalInventory {
 	public static final InventoryWithParts EMPTY = new InventoryWithParts(0, 0, 0, 0, 0, 0, 0, 0, 0);
 
 	@Override
-	public /* @Nullable */ List<Ring> getWornRings() {
-		if (wornRings == null)
-			return null;
-		List<Ring> result = null;
-		for (Ring r : wornRings) {
-			if (r != null) {
-				if (result == null)
-					result = new ArrayList<Ring>();
-				result.add(r);
-			}
-		}
-		return result;
-	}
-
-	@Override
 	public /* @Nullable */ EnumMultiset<BombKind> getBombs() {
 		return bombs;
 	}
@@ -132,6 +112,21 @@ public final class InventoryWithParts extends SkeletalInventory {
 	@Override
 	public /* @Nullable */ EnumMultiset<RunicKind> getRunics() {
 		return runics;
+	}
+
+	@Override
+	public List<Armor> getArmors() {
+		return armors;
+	}
+
+	@Override
+	public List<Ring> getRings() {
+		return rings;
+	}
+
+	@Override
+	public List<Shield> getShields() {
+		return shields;
 	}
 
 	@Override
@@ -194,21 +189,6 @@ public final class InventoryWithParts extends SkeletalInventory {
 			return weapons;
 		}
 		throw Utils.newUnmatchedISE(nsi);
-	}
-
-	/**
-	 * @return A freshly brewed list.
-	 */
-	@Override
-	public List<ItemWithRunics> getItemsEligibleToRune(RunicKind rk) {
-		final List<ItemWithRunics> result = new ArrayList<ItemWithRunics>(4);
-
-		for (Item item : getAll(true)) {
-			if (item.eligibleToReceiveRune(rk))
-				result.add((ItemWithRunics) item);
-		}
-
-		return result;
 	}
 
 	@Override
@@ -392,7 +372,7 @@ public final class InventoryWithParts extends SkeletalInventory {
 			return;
 		case RING:
 			rings.replace((Ring) inThere, (Ring) novel);
-			substAll(wornRings, inThere, novel);
+			Arrays.replaceAll(wornRings, inThere, novel, false);
 			return;
 		case SHIELD:
 			shields.replace((Shield) inThere, (Shield) novel);
@@ -413,257 +393,6 @@ public final class InventoryWithParts extends SkeletalInventory {
 		throw Utils.newUnmatchedISE(inThere.getIWRKind());
 	}
 
-	/**
-	 * Put an item already in {@code this} in hand (if a weapon) or wear it (if an
-	 * armor).
-	 * 
-	 * @param i
-	 *            An item that {@code this} contains. Should not be a potion or a
-	 *            runic.
-	 * @return Whether {@code i} could be equipped. This should always be
-	 *         {@code true}, otherwise you're screwing up.
-	 */
-	@Override
-	public InventoryEquipResult equip(Item i) {
-		switch (i.getItemKind()) {
-		case ARMOR: {
-			final Armor a = (Armor) i;
-			if (!armors.has(a)) {
-				Global.errLog(Tags.GAME, "Cannot equip an armor you don't have!");
-				return new InventoryEquipResult(false, false, false);
-			}
-
-			if (wornArmor == a) {
-				Global.errLog(Tags.GAME, "Trying to equip an armor you wear already");
-				return new InventoryEquipResult(false, false, false);
-			}
-
-			if (wornArmor == null) {
-				wornArmor = a;
-				return new InventoryEquipResult(true, false, false);
-			}
-
-			Global.errLog(Tags.GAME, "Cannot equip an armor while wearing one");
-			return new InventoryEquipResult(false, false, false);
-		}
-		case RING: {
-			final Ring r = (Ring) i;
-			if (!rings.has(r)) {
-				Global.errLog(Tags.GAME, "Cannot equip a ring you don't have!");
-				return new InventoryEquipResult(false, false, false);
-			}
-			if (wornRings == null)
-				wornRings = new Ring[nbFingers];
-			for (int j = 0; j < wornRings.length; j++) {
-				if (wornRings[j] == null) {
-					wornRings[j] = r;
-					final boolean right = isRightHandRingIndex(j);
-					return new InventoryEquipResult(true, right, !right);
-				}
-			}
-			return new InventoryEquipResult(false, false, false);
-		}
-		case BOMB:
-		case POTION:
-		case RUNIC:
-		case SPELL:
-			Global.errLog(Tags.GAME, "Cannot equip a " + i.getItemKind());
-			return new InventoryEquipResult(false, false, false);
-		case SHIELD: {
-			final Shield s = (Shield) i;
-			if (!shields.has(s)) {
-				Global.errLog(Tags.GAME, "Cannot equip a shield you don't have!");
-				return new InventoryEquipResult(false, false, false);
-			}
-
-			if (firstHand == i || secondHand == i) {
-				/* You have it already */
-				Global.errLog(Tags.GAME, "Trying to equip a shield you wield already");
-				return new InventoryEquipResult(false, false, false);
-			}
-
-			if (firstHand == null && secondHand instanceof Weapon) {
-				/* Switch weapon from left hand to right hand if possible */
-				firstHand = (Weapon) secondHand;
-				secondHand = null;
-			}
-
-			if (secondHand == null) {
-				secondHand = s;
-				return new InventoryEquipResult(true, false, true);
-			} else {
-				Global.errLog(Tags.GAME, "Cannot equip a shield while left hand holds something");
-				return new InventoryEquipResult(false, false, false);
-			}
-		}
-		case WEAPON: {
-			final Weapon w = (Weapon) i;
-			if (!weapons.has(w)) {
-				Global.errLog(Tags.GAME, "Cannot equip a weapon you don't have!");
-				return new InventoryEquipResult(false, false, false);
-			}
-
-			if (firstHand == w || secondHand == w) {
-				/* You have it already */
-				Global.errLog(Tags.GAME, "Trying to wield a weapon you wield already");
-				return new InventoryEquipResult(false, false, false);
-			}
-
-			if (firstHand == null) {
-				firstHand = w;
-				return new InventoryEquipResult(true, true, false);
-			}
-
-			if (secondHand == null) {
-				secondHand = w;
-				return new InventoryEquipResult(true, false, true);
-			}
-
-			Global.errLog(Tags.GAME, "Cannot equip a weapon with the hands full");
-			return new InventoryEquipResult(false, false, false);
-		}
-		}
-		throw Utils.newUnmatchedISE(i.getItemKind());
-	}
-
-	/**
-	 * Removes an item in hand (if a weapon) or worn (if an armor), from the hand
-	 * 
-	 * @param equiped
-	 *            An item that {@code this} contains and that is wielded or worn.
-	 *            Should not be a potion or a runic.
-	 * @return Whether {@code i} could be unequipped. This should always be
-	 *         {@code true}, otherwise you're screwing up.
-	 */
-	@Override
-	public boolean unequip(Item equiped) {
-		switch (equiped.getItemKind()) {
-		case ARMOR:
-			if (wornArmor == equiped) {
-				wornArmor = null;
-				return true;
-			} else
-				return false;
-		case RING: {
-			if (wornRings == null)
-				return false;
-			for (int i = 0; i < wornRings.length; i++) {
-				if (wornRings[i] == equiped) {
-					wornRings[i] = null;
-					return true;
-				}
-			}
-			return false;
-		}
-		case SHIELD: {
-			if (secondHand == equiped) {
-				secondHand = null;
-				return true;
-			} else
-				return false;
-		}
-		case WEAPON:
-			if (firstHand == equiped) {
-				firstHand = null;
-				if (secondHand != null && secondHand.getItemKind() == Item.ItemKind.WEAPON) {
-					/* Take second hand weapon in first hand */
-					firstHand = (Weapon) secondHand;
-					secondHand = null;
-				}
-				return true;
-			}
-			if (secondHand == equiped) {
-				secondHand = null;
-				return true;
-			}
-			return false;
-		case BOMB:
-		case POTION:
-		case RUNIC:
-		case SPELL:
-			Global.errLog(Tags.GAME, "Cannot unequip a " + equiped.getItemKind());
-			return false;
-		}
-		throw Utils.newUnmatchedISE(equiped.getItemKind());
-	}
-
-	@Override
-	public boolean removeOne(Potion k) {
-		final boolean done = potions != null && potions.remove(k);
-		if (!done)
-			Global.errLog(Tags.INVENTORY, "Unexpected state in Inventory::removeOne(PotionKind)");
-		return done;
-	}
-
-	@Override
-	public boolean removeOne(BombKind k) {
-		final boolean done = bombs != null && bombs.remove(k);
-		if (!done)
-			Global.errLog(Tags.INVENTORY, "Unexpected state in Inventory::removeOne(BombKind)");
-		return done;
-	}
-
-	@Override
-	public boolean removeOne(RunicKind k) {
-		final boolean done = runics != null && runics.remove(k);
-		if (!done)
-			Global.errLog(Tags.INVENTORY, "Unexpected state in Inventory::removeOne(RunicKind)");
-		return done;
-	}
-
-	@Override
-	public void removeNonPotionNonBombNonRunic(Item item) {
-		final ItemKind ik = item.getItemKind();
-		switch (ik) {
-		case RING:
-			rings.delete((Ring) item);
-			break;
-		case SHIELD:
-			shields.delete((Shield) item);
-			break;
-		case ARMOR:
-			armors.delete((Armor) item);
-			break;
-		case SPELL:
-			spells.delete((Spell) item);
-			break;
-		case WEAPON:
-			weapons.delete((Weapon) item);
-			break;
-		case BOMB:
-		case RUNIC:
-		case POTION:
-			Global.errLog(Tags.INVENTORY, "Inventory::removeNonPotionNonRunic(Item) should not be called on: " + item);
-			return;
-		}
-
-		if (firstHand == item) {
-			/* unwield */
-			firstHand = null;
-			if (secondHand != null && secondHand.getItemKind() == Item.ItemKind.WEAPON) {
-				/* Switch left-hand weapon to right hand */
-				firstHand = (Weapon) secondHand;
-				secondHand = null;
-			}
-		} else if (secondHand == item) {
-			/* Unwield */
-			secondHand = null;
-		}
-		if (wornArmor == item)
-			wornArmor = null;
-		if (wornRings != null) {
-			int rmed = 0;
-			for (int i = 0; i < wornRings.length; i++) {
-				if (wornRings[i] == item) {
-					wornRings[i] = null;
-					rmed++;
-					if (1 < rmed)
-						Global.errLog(Tags.GAME, item + " was duplicated in this inventory");
-				}
-			}
-		}
-	}
-
 	@Override
 	public void addPositiveRunic(RunicKind rk, int level) {
 		if (level < 0) {
@@ -672,137 +401,14 @@ public final class InventoryWithParts extends SkeletalInventory {
 		} else if (level == 0) {
 			/* Nothing to do */
 			return;
-		} else
+		} else {
 			runics.multiAdd(rk, level);
-	}
-
-	/**
-	 * @param manyColorsLevel
-	 *            0 if not of many colors.
-	 * @param manyColorsContribution
-	 *            Where to record cooldowns done thanks to manyColorsLevel being > 0
-	 * @return Whether something changed
-	 */
-	@Override
-	public boolean tickTurn(int manyColorsLevel, /* @Nullable */ MutableInt manyColorsContribution) {
-		assert manyColorsContribution == null || manyColorsContribution.i == 0;
-		boolean change = false;
-		if (spells != null) {
-			for (Spell spell : spells) {
-				if (spell != null) {
-					change |= spell.tickTurn(manyColorsLevel, manyColorsContribution);
-					assert manyColorsContribution == null || manyColorsContribution.i == 0 || change;
-				}
-			}
 		}
-		return change;
-	}
-
-	@Override
-	public <T> List<InventoryItemDisplay<IColor>> present(ItemPresenter<T> ip) {
-		final List<InventoryItemDisplay<IColor>> result = new ArrayList<InventoryItemDisplay<IColor>>(16);
-
-		/* Put worn items first */
-
-		final IColor wielded = new ImmutableIColor(30, 30, 30);
-		final IColor cursed = Colors.RED;
-
-		final IMessages msg = ip.getMessages();
-
-		if (firstHand != null)
-			result.add(present(ip, firstHand, msg.hand(true), wielded, cursed, 1));
-		if (secondHand != null)
-			result.add(present(ip, secondHand, msg.hand(false), wielded, cursed, 1));
-		if (wornArmor != null)
-			result.add(present(ip, wornArmor, msg.worn(), wielded, cursed, 1));
-		if (wornRings != null) {
-			for (int i = 0; i < wornRings.length; i++) {
-				final Ring r = wornRings[i];
-				if (r != null)
-					result.add(present(ip, r, msg.hand(isRightHandRingIndex(i)), wielded, cursed, 1));
-			}
-		}
-
-		for (Item i : weapons) {
-			if (i != null && i != firstHand && i != secondHand)
-				result.add(toDisplay(ip, i, 1));
-		}
-
-		for (Item i : armors) {
-			if (i != null && i != wornArmor)
-				result.add(toDisplay(ip, i, 1));
-		}
-
-		for (Item a : shields) {
-			if (a != null && a != secondHand)
-				result.add(toDisplay(ip, a, 1));
-		}
-
-		for (Item i : rings) {
-			if (i != null && !contains(wornRings, i))
-				result.add(toDisplay(ip, i, 1));
-		}
-
-		if (spells != null) {
-			for (Spell s : spells) {
-				if (s != null)
-					result.add(toDisplay(ip, s, 1));
-			}
-		}
-
-		if (runics != null) {
-			/* Done in this manner for stability of presentation */
-			for (RunicKind k : RunicKind.values()) {
-				final int q = runics == null ? 0 : runics.count(k);
-				if (0 < q) {
-					final Item i = q == 1 ? IRunic.Util.getReadOnlyLevel1(k) : new IRunic.Impl(q, k);
-					result.add(toDisplay(ip, i, q));
-				}
-			}
-		}
-
-		/* Bombs before potions, like in the throw panel */
-
-		if (bombs != null) {
-			/* Done in this manner for stability of presentation */
-			for (BombKind k : BombKind.values()) {
-				final int c = count(k);
-				if (0 < c)
-					result.add(toDisplay(ip, Bombs.getReadOnly(k), c));
-			}
-		}
-
-		if (potions != null) {
-			/* Done in this manner for stability of presentation */
-			for (Potion k : Potion.values()) {
-				final int c = count(k);
-				if (0 < c)
-					result.add(toDisplay(ip, k, c));
-			}
-		}
-
-		if (result.isEmpty()) {
-			final HColorCenter<T> cc = ip.getColorCenter();
-			/* Put a place holder */
-			result.add(new InventoryItemDisplay<IColor>(null, new IColoredString.Impl<IColor>(msg.emptyInventory(),
-					cc.toIColor(cc.getInGameMenusDefaultTextColor()))));
-		}
-
-		return result;
-	}
-
-	private InventoryItemDisplay<IColor> present(ItemPresenter<?> ip, ItemWithRunics iwr, String extra, IColor wielded,
-			IColor cursed, int count) {
-		InventoryItemDisplay<IColor> d = toDisplay(ip, iwr, count);
-		d = d.append(new IColoredString.Impl<IColor>(" (" + extra + ")", wielded));
-		if (iwr.isCursed())
-			d = d.append(IColoredString.Impl.create(" (" + ip.getMessages().cursed() + ")", cursed));
-		return d;
 	}
 
 	@Override
 	public List<Item> getAll(boolean onlyEligibleToRunics) {
-		final List<Item> result = new ArrayList<>();
+		final List<Item> result = Lists.newArrayList();
 		/* This implementation, because we want 'worn' items first */
 		if (firstHand != null)
 			result.add(firstHand);
@@ -832,63 +438,23 @@ public final class InventoryWithParts extends SkeletalInventory {
 		if (runics != null) {
 			for (RunicKind k : runics.keySet()) {
 				final int count = runics.count(k);
-				if (count <= 0)
-					continue;
-				final IRunic i = IRunic.Util.getReadOnlyLevel1(k);
-				for (int j = 0; j < count; j++)
-					result.add(i);
+				Lists.multiAdd(result, IRunic.Util.getReadOnlyLevel1(k), count);
 			}
 		}
 		if (!onlyEligibleToRunics) {
 			for (BombKind k : bombs.keySet()) {
-				int count = bombs.count(k);
-				if (count <= 0)
-					continue;
-				final Bomb i = Bombs.getReadOnly(k);
-				while (0 < count) {
-					result.add(i);
-					count--;
-				}
+				final int count = bombs.count(k);
+				Lists.multiAdd(result, Bombs.getReadOnly(k), count);
 			}
 		}
 		if (!onlyEligibleToRunics) {
 			for (Potion k : potions.keySet()) {
-				int count = potions.count(k);
-				if (count <= 0)
-					continue;
-				while (0 < count) {
-					result.add(k);
-					count--;
-				}
+				final int count = potions.count(k);
+				Lists.multiAdd(result, k, count);
 			}
 		}
+		assert Lists.noNull(result);
 		return result;
-	}
-
-	@Override
-	public boolean containsNonRunic(Item i) {
-		if (i == null)
-			return false;
-		switch (i.getItemKind()) {
-		case ARMOR:
-			return armors.has((Armor) i);
-		case BOMB:
-			return hasAtLeastOne(((Bomb) i).getBombKind());
-		case POTION:
-			return hasAtLeastOne(((Potion) i));
-		case RING:
-			return rings.has((Ring) i);
-		case RUNIC:
-			Global.log(Tags.GAME, "Inventory::containsNonRunic should not be called on a runic", true);
-			return false;
-		case SHIELD:
-			return shields.has((Shield) i);
-		case SPELL:
-			return spells.has((Spell) i);
-		case WEAPON:
-			return weapons.has((Weapon) i);
-		}
-		throw Utils.newUnmatchedISE(i.getItemKind());
 	}
 
 	@Override
@@ -1011,15 +577,6 @@ public final class InventoryWithParts extends SkeletalInventory {
 
 	protected InventoryItemDisplay<IColor> toDisplay(ItemPresenter<?> ip, Item i, int count) {
 		return new InventoryItemDisplay<IColor>(i, ip.presentIColor(i, count));
-	}
-
-	private void substAll(/* @Nullable */ Object[] os, Item inThere, Item novel) {
-		if (os == null)
-			return;
-		for (int i = 0; i < os.length; i++) {
-			if (os[i] == inThere)
-				os[i] = novel;
-		}
 	}
 
 	protected static <E> boolean contains(E[] objs, E e) {

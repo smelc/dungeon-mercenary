@@ -13,6 +13,7 @@ import com.hgames.core.item.bomb.Bomb.BombKind;
 import com.hgames.core.item.potion.Potion;
 import com.hgames.core.item.ring.Ring;
 import com.hgames.core.item.ring.RingKind;
+import com.hgames.core.item.shield.Shield;
 import com.hgames.core.item.spell.Spell;
 import com.hgames.core.item.weapon.Weapon;
 import com.hgames.core.mutprimitive.MutableInt;
@@ -95,13 +96,19 @@ public interface IInventory extends Serializable {
 
 	public /* @Nullable */ EnumMultiset<RunicKind> getRunics();
 
+	public /* @Nullable */ List<Armor> getArmors();
+
+	public /* @Nullable */ List<Ring> getRings();
+
+	public /* @Nullable */ List<Shield> getShields();
+
+	public /* @Nullable */ List<Spell> getSpells();
+
 	/**
 	 * @return All weapons in {@code this}. Can contain null. This may be a
 	 *         reference to internal state, don't mutate it.
 	 */
 	public /* @Nullable */ List<Weapon> getWeapons();
-
-	public /* @Nullable */ List<Spell> getSpells();
 
 	public List<ItemWithRunics> getEquippedItems();
 
@@ -140,23 +147,28 @@ public interface IInventory extends Serializable {
 	public int size();
 
 	/**
+	 * Don't go crazy on this method, it's inefficient.
+	 * 
 	 * @return A freshly brewed list.
 	 */
-	public List<ItemWithRunics> getEligibleToRunicsItems();
+	public List<ItemWithRunics> getItemsEligibleToRunes();
+
+	/**
+	 * Don't go crazy on this method, it's inefficient.
+	 * 
+	 * @return A freshly brewed list.
+	 */
+	public List<ItemWithRunics> getItemsEligibleToRune(RunicKind rk);
 
 	/**
 	 * @param nsik
 	 */
 	public List<? extends ItemWithRunics> getItemsOfKind(NonStackableItem nsik);
 
-	/**
-	 * @return A freshly brewed list.
-	 */
-	public List<ItemWithRunics> getItemsEligibleToRune(RunicKind rk);
-
 	// FIXME CH Rename me into acceptsAdditional
 	public boolean acceptAdditional(Item.ItemKind itemKind);
 
+	@Deprecated
 	public boolean atMax(Item.ItemKind itemKind);
 
 	/**
@@ -251,6 +263,7 @@ public interface IInventory extends Serializable {
 
 	public <T> List<InventoryItemDisplay<IColor>> present(ItemPresenter<T> ip);
 
+	/** Please don't go crazy on this method, it's inefficient */
 	public List<Item> getAll(boolean onlyEligibleToRunics);
 
 	public boolean containsNonRunic(Item i);

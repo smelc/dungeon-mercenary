@@ -1,5 +1,7 @@
 package com.hgames.core.item.inventory;
 
+import java.util.Collection;
+import java.util.Collections;
 import java.util.List;
 
 import com.hgames.core.Global;
@@ -7,21 +9,20 @@ import com.hgames.core.item.IRunic;
 import com.hgames.core.item.IRunic.RunicKind;
 import com.hgames.core.item.Item;
 import com.hgames.core.item.Item.ItemKind;
-import com.hgames.core.item.ItemPresenter;
 import com.hgames.core.item.ItemWithRunics;
 import com.hgames.core.item.armor.Armor;
 import com.hgames.core.item.bomb.Bomb;
 import com.hgames.core.item.bomb.Bomb.BombKind;
+import com.hgames.core.item.bomb.Bombs;
 import com.hgames.core.item.potion.Potion;
 import com.hgames.core.item.ring.Ring;
 import com.hgames.core.item.shield.Shield;
 import com.hgames.core.item.spell.Spell;
 import com.hgames.core.item.weapon.Weapon;
-import com.hgames.core.mutprimitive.MutableInt;
+import com.hgames.lib.Arrays;
 import com.hgames.lib.Exceptions;
 import com.hgames.lib.collection.list.Lists;
 import com.hgames.lib.collection.multiset.EnumMultiset;
-import com.hgames.lib.color.IColor;
 import com.hgames.rhogue.Tags;
 
 /**
@@ -83,13 +84,28 @@ public final class SimpleInventory extends SkeletalInventory {
 	}
 
 	@Override
-	public List<Weapon> getWeapons() {
-		return weapons;
+	public /* @Nullable */ List<Armor> getArmors() {
+		return armors;
 	}
 
 	@Override
-	public List<Spell> getSpells() {
+	public /* @Nullable */ List<Ring> getRings() {
+		return rings;
+	}
+
+	@Override
+	public /* @Nullable */ List<Shield> getShields() {
+		return shields;
+	}
+
+	@Override
+	public /* @Nullable */ List<Spell> getSpells() {
 		return spells;
+	}
+
+	@Override
+	public /* @Nullable */ List<Weapon> getWeapons() {
+		return weapons;
 	}
 
 	@Override
@@ -99,14 +115,19 @@ public final class SimpleInventory extends SkeletalInventory {
 
 	@Override
 	public List<? extends ItemWithRunics> getItemsOfKind(NonStackableItem nsi) {
-		// TODO Auto-generated method stub
-		return null;
-	}
-
-	@Override
-	public List<ItemWithRunics> getItemsEligibleToRune(RunicKind rk) {
-		// TODO Auto-generated method stub
-		return null;
+		switch (nsi) {
+		case ARMOR:
+			return armors == null ? Collections.<ItemWithRunics>emptyList() : armors;
+		case RING:
+			return rings == null ? Collections.<ItemWithRunics>emptyList() : rings;
+		case SHIELD:
+			return shields == null ? Collections.<ItemWithRunics>emptyList() : shields;
+		case SPELL:
+			return spells == null ? Collections.<ItemWithRunics>emptyList() : spells;
+		case WEAPON:
+			return weapons == null ? Collections.<ItemWithRunics>emptyList() : weapons;
+		}
+		throw Exceptions.newUnmatchedISE(nsi);
 	}
 
 	@Override
@@ -125,6 +146,8 @@ public final class SimpleInventory extends SkeletalInventory {
 		final ItemKind ik = item.getItemKind();
 		if (atMax(ik))
 			return new InventoryAddResult.Impl(false, false, false, false);
+
+		ensureCollection(ik);
 
 		switch (item.getItemKind()) {
 		case BOMB: {
@@ -226,92 +249,133 @@ public final class SimpleInventory extends SkeletalInventory {
 
 	@Override
 	public int addBombs(BombKind k, int count) {
-		// TODO Auto-generated method stub
-		return 0;
+		assert invariant();
+		final int possible = Math.max((maxNbItems - size), count);
+		ensureCollection(ItemKind.BOMB);
+		bombs.multiAdd(k, possible);
+		size += possible;
+		assert invariant();
+		return possible;
 	}
 
 	@Override
 	public int addPotions(Potion k, int count) {
-		// TODO Auto-generated method stub
-		return 0;
+		assert invariant();
+		final int possible = Math.max((maxNbItems - size), count);
+		ensureCollection(ItemKind.POTION);
+		potions.multiAdd(k, possible);
+		size += possible;
+		assert invariant();
+		return possible;
 	}
 
 	@Override
 	public int addRunics(RunicKind k, int count) {
-		// TODO Auto-generated method stub
-		return 0;
+		final int possible = Math.max((maxNbItems - size), count);
+		assert invariant();
+		ensureCollection(ItemKind.RUNIC);
+		runics.multiAdd(k, possible);
+		size += possible;
+		assert invariant();
+		return possible;
 	}
 
 	@Override
 	public void replace(ItemWithRunics inThere, ItemWithRunics novel) {
-		// TODO Auto-generated method stub
+		final ItemKind ik = inThere.getItemKind();
+		if (ik != novel.getItemKind()) {
+			Global.errLog(Tags.INVENTORY, "Cannot replace a " + ik + " by " + novel.getItemKind());
+			return;
+		}
 
-	}
-
-	@Override
-	public InventoryEquipResult equip(Item i) {
-		// TODO Auto-generated method stub
-		return null;
-	}
-
-	@Override
-	public boolean unequip(Item equiped) {
-		// TODO Auto-generated method stub
-		return false;
-	}
-
-	@Override
-	public boolean removeOne(Potion k) {
-		// TODO Auto-generated method stub
-		return false;
-	}
-
-	@Override
-	public boolean removeOne(BombKind k) {
-		// TODO Auto-generated method stub
-		return false;
-	}
-
-	@Override
-	public boolean removeOne(RunicKind k) {
-		// TODO Auto-generated method stub
-		return false;
-	}
-
-	@Override
-	public void removeNonPotionNonBombNonRunic(Item item) {
-		// TODO Auto-generated method stub
-
+		switch (inThere.getIWRKind()) {
+		case ARMOR:
+			replace(armors, (Armor) inThere, (Armor) novel);
+			if (wornArmor == inThere)
+				wornArmor = (Armor) novel;
+			return;
+		case RING:
+			replace(rings, (Ring) inThere, (Ring) novel);
+			Arrays.replaceAll(wornRings, inThere, novel, false);
+			return;
+		case SHIELD:
+			replace(shields, (Shield) inThere, (Shield) novel);
+			if (secondHand == inThere)
+				secondHand = novel;
+			return;
+		case SPELL:
+			replace(spells, (Spell) inThere, (Spell) novel);
+			return;
+		case WEAPON:
+			replace(weapons, (Weapon) inThere, (Weapon) novel);
+			if (firstHand == inThere)
+				firstHand = (Weapon) novel;
+			if (secondHand == inThere)
+				secondHand = novel;
+			return;
+		}
+		throw Exceptions.newUnmatchedISE(inThere.getIWRKind());
 	}
 
 	@Override
 	public void addPositiveRunic(RunicKind rk, int level) {
-		// TODO Auto-generated method stub
-
-	}
-
-	@Override
-	public boolean tickTurn(int manyColorsLevel, MutableInt manyColorsContribution) {
-		// TODO Auto-generated method stub
-		return false;
-	}
-
-	@Override
-	public <T> List<InventoryItemDisplay<IColor>> present(ItemPresenter<T> ip) {
-		// TODO Auto-generated method stub
-		return null;
+		if (level < 0) {
+			Global.errLog(Tags.INVENTORY, "Unexpected state in " + getClass().getSimpleName() + "::addPositiveRunic");
+			return;
+		} else if (level == 0) {
+			/* Nothing to do */
+			return;
+		} else {
+			ensureCollection(ItemKind.RUNIC);
+			runics.multiAdd(rk, level);
+		}
 	}
 
 	@Override
 	public List<Item> getAll(boolean onlyEligibleToRunics) {
-		// TODO Auto-generated method stub
-		return null;
-	}
+		final List<Item> result = Lists.newArrayListWithExpectedSize(size());
+		/* This implementation, because we want 'worn' items first */
+		if (firstHand != null)
+			result.add(firstHand);
+		if (secondHand != null)
+			result.add(secondHand);
+		if (wornArmor != null)
+			result.add(wornArmor);
+		if (wornRings != null) {
+			for (int i = 0; i < wornRings.length; i++) {
+				final Ring r = wornRings[i];
+				if (r != null)
+					result.add(r);
+			}
+		}
 
-	@Override
-	public boolean containsNonRunic(Item i) {
-		// TODO Auto-generated method stub
-		return false;
+		/* Go on with unequipped stuff */
+		pourUnequipped(weapons, result);
+		pourUnequipped(armors, result);
+		pourUnequipped(shields, result);
+		pourUnequipped(spells, result);
+		pourUnequipped(rings, result);
+
+		if (runics != null) {
+			for (RunicKind k : runics.keySet()) {
+				final int count = runics.count(k);
+				Lists.multiAdd(result, IRunic.Util.getReadOnlyLevel1(k), count);
+			}
+		}
+		if (!onlyEligibleToRunics) {
+			for (BombKind k : bombs.keySet()) {
+				final int count = bombs.count(k);
+				Lists.multiAdd(result, Bombs.getReadOnly(k), count);
+			}
+		}
+		if (!onlyEligibleToRunics) {
+			for (Potion k : potions.keySet()) {
+				final int count = potions.count(k);
+				Lists.multiAdd(result, k, count);
+			}
+		}
+		assert Lists.noNull(result);
+		return result;
 	}
 
 	@Override
@@ -354,6 +418,64 @@ public final class SimpleInventory extends SkeletalInventory {
 		throw Exceptions.newUnmatchedISE(si);
 	}
 
+	protected boolean invariant() {
+		return size <= maxNbItems;
+	}
+
+	/**
+	 * Allocates the collection containing instances of {@code ik}, if necessary.
+	 * 
+	 * @param ik
+	 */
+	private void ensureCollection(ItemKind ik) {
+		switch (ik) {
+		case ARMOR:
+			if (armors == null)
+				armors = Lists.newArrayList();
+			return;
+		case BOMB:
+			if (bombs == null)
+				bombs = EnumMultiset.noneOf(BombKind.class);
+			return;
+		case POTION:
+			if (potions == null)
+				potions = EnumMultiset.noneOf(Potion.class);
+			return;
+		case RING:
+			if (rings == null)
+				rings = Lists.newArrayList();
+			return;
+		case RUNIC:
+			if (runics == null)
+				runics = EnumMultiset.noneOf(RunicKind.class);
+			return;
+		case SHIELD:
+			if (shields == null)
+				shields = Lists.newArrayList();
+			return;
+		case SPELL:
+			if (spells == null)
+				spells = Lists.newArrayList();
+			return;
+		case WEAPON:
+			if (weapons == null)
+				weapons = Lists.newArrayList();
+			return;
+		}
+		throw Exceptions.newUnmatchedISE(ik);
+	}
+
+	private void pourUnequipped(/* @Nullable */ List<? extends Item> items, Collection<Item> pouredInto) {
+		if (items == null)
+			return;
+		final int sz = items.size();
+		for (int i = 0; i < sz; i++) {
+			final Item item = items.get(i);
+			if (item != null && !isEquipped(item))
+				pouredInto.add(item);
+		}
+	}
+
 	private static <T> /* @Nullable */ List<T> clone(/* @Nullable */ List<T> in) {
 		if (in == null)
 			return null;
@@ -363,4 +485,17 @@ public final class SimpleInventory extends SkeletalInventory {
 			result.add(in.get(i));
 		return result;
 	}
+
+	private static <T> boolean replace(List<T> list, T inThere, T novel) {
+		if (list == null)
+			return false;
+		final int idx = list.indexOf(inThere);
+		if (idx < 0)
+			return false;
+		else {
+			list.set(idx, novel);
+			return true;
+		}
+	}
+
 }

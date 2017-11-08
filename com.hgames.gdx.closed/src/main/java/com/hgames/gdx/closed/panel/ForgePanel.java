@@ -243,7 +243,7 @@ public final class ForgePanel extends StuffPanel {
 	private List<ItemWithRunics> getMeltableObjects() {
 		final IInventory inventory = player.getInventory();
 		/* A fresh list */
-		final List<ItemWithRunics> iwrs = inventory.getEligibleToRunicsItems();
+		final List<ItemWithRunics> iwrs = inventory.getItemsEligibleToRunes();
 		final Iterator<ItemWithRunics> it = iwrs.listIterator();
 		while (it.hasNext()) {
 			final ItemWithRunics iwr = it.next();

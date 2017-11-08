@@ -32,15 +32,17 @@ public class RejuvenateCommand extends AbstractCommand {
 		final IPermanentInventoryPanel pip = game.getPermanentInventoryPanel();
 
 		final List<Spell> spells = inventory.getSpells();
-		for (Spell spell : spells) {
-			if (spell == null || spell.isBlank() || spell.isReady())
-				continue;
-			while (!spell.isReady())
-				/* many colors not needed and we don't want the drain */
-				spell.tickTurn(0, null);
-			ms.write(msgs.yourSpellIsReady(spell.getSpellKind()));
-			if (pip != null)
-				pip.addSpellCooldownEndAnimation(spell);
+		if (spells != null) {
+			for (Spell spell : spells) {
+				if (spell == null || spell.isBlank() || spell.isReady())
+					continue;
+				while (!spell.isReady())
+					/* many colors not needed and we don't want the drain */
+					spell.tickTurn(0, null);
+				ms.write(msgs.yourSpellIsReady(spell.getSpellKind()));
+				if (pip != null)
+					pip.addSpellCooldownEndAnimation(spell);
+			}
 		}
 		final Attributes attrs = animate.getAttributes();
 		if (attrs != null)

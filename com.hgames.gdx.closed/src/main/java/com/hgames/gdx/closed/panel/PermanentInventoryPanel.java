@@ -404,7 +404,7 @@ public class PermanentInventoryPanel extends Actor implements IPermanentInventor
 		while (j < nbSpellsShown) {
 			Spell spell = null;
 			/* Find spell to draw */
-			final int nb = spells.size();
+			final int nb = spells == null ? 0 : spells.size();
 			for (int i = si; i < nb; i++) {
 				spell = spells.get(i);
 				if (spell != null && !spell.isBlank()) {
@@ -712,6 +712,7 @@ public class PermanentInventoryPanel extends Actor implements IPermanentInventor
 			return false;
 		if (!addToColumn(idx, inventory.getWornArmor(), true))
 			return false;
+		// FIXME CH This is burning allocation-wise
 		final List<Ring> wornRings = inventory.getWornRings();
 		if (wornRings != null) {
 			final int sz = wornRings.size();

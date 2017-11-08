@@ -40,7 +40,7 @@ public final class CastPanel extends StuffPanel {
 
 		buttonsText.addText(msgs.getMenuName(ToggableMenu.CAST, true) + ":");
 		final List<Spell> spellsInInventory = player.getInventory().getSpells();
-		final int nbp = spellsInInventory.size();
+		final int nbp = spellsInInventory == null ? 0 : spellsInInventory.size();
 		this.spells = new ArrayList<Spell>(nbp);
 		final ItemPresenter<Color> ip = game.getItemPresenter();
 		if (spellsInInventory != null) {
