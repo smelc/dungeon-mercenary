@@ -78,6 +78,7 @@ import com.hgames.lib.color.IColor;
 import com.hgames.lib.color.ImmutableIColor;
 import com.hgames.rhogue.Tags;
 import com.hgames.rhogue.game.ILevelService;
+import com.hgames.rhogue.game.IMessageService;
 import com.hgames.rhogue.game.IPlayerService;
 
 import squidpony.ColoredStringList;
@@ -939,8 +940,16 @@ public final class GDXGame extends Game<Color> {
 	}
 
 	@Override
-	public MessageService getMessageService() {
-		return messageService;
+	public IMessageService getMessageService() {
+		if (messageService == null) {
+			/*
+			 * I'm being called while 'this' initializing (place player on red carpet when
+			 * creating level for example). The message will be lost because there's no GUI
+			 * yet, but there's nothing we can really do about it.
+			 */
+			return LoggingMessageService.INSTANCE;
+		} else
+			return messageService;
 	}
 
 	/** No caller to this method should be added */

@@ -13,11 +13,11 @@ import com.badlogic.gdx.scenes.scene2d.utils.UIUtils;
 import com.hgames.core.CurrentlyMoving;
 import com.hgames.core.Global;
 import com.hgames.core.IKeysInterpretation;
+import com.hgames.core.IKeysInterpretation.Action;
 import com.hgames.core.PathChoosingMode;
 import com.hgames.core.PathChoosingSolver;
 import com.hgames.core.SerifFontUser;
 import com.hgames.core.Utils;
-import com.hgames.core.IKeysInterpretation.Action;
 import com.hgames.core.attack.IAttacker;
 import com.hgames.core.command.Command;
 import com.hgames.core.effect.Effect;
@@ -37,7 +37,6 @@ import com.hgames.core.scheduling.Scheduler;
 import com.hgames.core.ui.ToggableMenu;
 import com.hgames.gdx.closed.GDXGame;
 import com.hgames.gdx.closed.MenusManager;
-import com.hgames.gdx.closed.game.MessageService;
 import com.hgames.gdx.closed.panel.DescriptionSolver;
 import com.hgames.gdx.closed.panel.PermanentInventoryPanel;
 import com.hgames.gdx.closed.panel.itempanel.SpellCastingSolver;
@@ -45,6 +44,7 @@ import com.hgames.gdx.closed.panel.textandchoices.YesNoPanel;
 import com.hgames.lib.Arrays;
 import com.hgames.lib.collection.pair.Pair;
 import com.hgames.rhogue.Tags;
+import com.hgames.rhogue.game.IMessageService;
 import com.hgames.rhogue.game.IPlayerService;
 
 import squidpony.ColoredStringList;
@@ -149,8 +149,7 @@ public class GameInputProcessor implements InputProcessor {
 				final PathChoosingMode tw = game.getThrowMode();
 
 				if (tw != null && Keys.ENTER == keycode) {
-					if (tw.impactPoint != null
-							& tw.impactPoint.equals(ps.getPlayerWhoseTurnItIs().toCoord())) {
+					if (tw.impactPoint != null & tw.impactPoint.equals(ps.getPlayerWhoseTurnItIs().toCoord())) {
 						return resolveThrowModeOnCaster(game);
 					} else {
 						game.getExtras().resolvePathChoosingMode();
@@ -256,9 +255,8 @@ public class GameInputProcessor implements InputProcessor {
 		if (ki.isHelp(character) && (!someCapturingMenu || mm.isHelpMenuOpen())) {
 			if (mm.isHelpMenuOpen()) {
 				/*
-				 * This code isn't used, because GameInputProcessor is chainted
-				 * when this panel is shown. But neverthless leaving it, in
-				 * case.
+				 * This code isn't used, because GameInputProcessor is chainted when this panel
+				 * is shown. But neverthless leaving it, in case.
 				 */
 				assert false;
 				/* Close it */
@@ -288,8 +286,8 @@ public class GameInputProcessor implements InputProcessor {
 
 		if (lost) {
 			/*
-			 * The user typed something unrecognized after loosing, going to the
-			 * loose screen
+			 * The user typed something unrecognized after loosing, going to the loose
+			 * screen
 			 */
 			handleLoosing();
 			return true;
@@ -353,8 +351,7 @@ public class GameInputProcessor implements InputProcessor {
 			break;
 		default:
 			/*
-			 * Because for those two, no unicode char is generated for "ctrl+the
-			 * character"
+			 * Because for those two, no unicode char is generated for "ctrl+the character"
 			 */
 			if (Gdx.input.isKeyPressed(Keys.J))
 				d = Direction.DOWN;
@@ -421,8 +418,7 @@ public class GameInputProcessor implements InputProcessor {
 	private boolean toggleMenu(ToggableMenu tp, char character, boolean lost, boolean openOnlyWhenNotLost) {
 		final MenusManager mm = game.getMenusManager();
 		final boolean someMenu = mm.isSomeMenuOpen();
-		if (Arrays.contains(ki.getShortcuts(tp.toAction()), character)
-				&& (!someMenu || mm.isToggableMenuOpen(tp))) {
+		if (Arrays.contains(ki.getShortcuts(tp.toAction()), character) && (!someMenu || mm.isToggableMenuOpen(tp))) {
 			if (mm.isToggableMenuOpen(tp)) {
 				/* Close it */
 				mm.closeToggableMenu(tp);
@@ -618,8 +614,7 @@ public class GameInputProcessor implements InputProcessor {
 	}
 
 	private void warnNullStage() {
-		Global.log(Tags.INPUT, "Unexpected state in " + getClass().getSimpleName() + ". There's no Stage.",
-				true);
+		Global.log(Tags.INPUT, "Unexpected state in " + getClass().getSimpleName() + ". There's no Stage.", true);
 	}
 
 	private boolean isLocked() {
@@ -667,10 +662,8 @@ public class GameInputProcessor implements InputProcessor {
 	}
 
 	public static /* @Nullable */ MoveOption getMoveOption(IGame<?> game, IAnimate animate) {
-		final boolean dash = Gdx.input.isKeyPressed(Keys.SHIFT_LEFT)
-				|| Gdx.input.isKeyPressed(Keys.SHIFT_RIGHT);
-		final boolean pull = Gdx.input.isKeyPressed(Keys.CONTROL_LEFT)
-				|| Gdx.input.isKeyPressed(Keys.CONTROL_RIGHT)
+		final boolean dash = Gdx.input.isKeyPressed(Keys.SHIFT_LEFT) || Gdx.input.isKeyPressed(Keys.SHIFT_RIGHT);
+		final boolean pull = Gdx.input.isKeyPressed(Keys.CONTROL_LEFT) || Gdx.input.isKeyPressed(Keys.CONTROL_RIGHT)
 				|| (UIUtils.isMac && Gdx.input.isKeyPressed(Keys.SYM));
 		final boolean leftSpecial = getSpecial(game, animate, true);
 		final boolean rightSpecial = getSpecial(game, animate, false);
@@ -692,8 +685,7 @@ public class GameInputProcessor implements InputProcessor {
 					if (0 < max) {
 						result = false;
 						if (animate.isPlayer())
-							game.getMessageService()
-									.write(game.getMessages().youCannotUseASpecialAttackYet(max));
+							game.getMessageService().write(game.getMessages().youCannotUseASpecialAttackYet(max));
 					}
 				}
 			}
@@ -750,13 +742,12 @@ public class GameInputProcessor implements InputProcessor {
 
 		if (!spell.isReady()) {
 			if (!inThrowMode) {
-				final MessageService ms = game.getMessageService();
+				final IMessageService ms = game.getMessageService();
 				final IMessages msgs = game.getMessages();
 				ms.write(msgs.youCannotCastThisSpellYet(spell.getSpellKind(), spell.getActualCooldown()));
 			}
 			/*
-			 * else the info panel isn't there (there's the "cancel throw"
-			 * button instead)
+			 * else the info panel isn't there (there's the "cancel throw" button instead)
 			 */
 			return true;
 		}
@@ -789,8 +780,8 @@ public class GameInputProcessor implements InputProcessor {
 		final PathChoosingMode throwMode = game.getThrowMode();
 		final PathChoosingSolver solver = throwMode == null ? null : throwMode.getSolver();
 		if (throwMode == null || solver == null) {
-			Global.errLog(Tags.GAME, "Unexpected state in " + GameInputProcessor.class.getSimpleName()
-					+ "::resolveThrowModeOnCaster");
+			Global.errLog(Tags.GAME,
+					"Unexpected state in " + GameInputProcessor.class.getSimpleName() + "::resolveThrowModeOnCaster");
 			return false;
 		}
 		final Object source = solver.getSource();
@@ -816,8 +807,8 @@ public class GameInputProcessor implements InputProcessor {
 				}
 			};
 			final ColoredStringList<Color> text = ColoredStringList.create();
-			text.addText(game.getGlobal().messages
-					.areYouSureYouWantToThrowCastOnYourself((ThrowableOrSpellItem) source));
+			text.addText(
+					game.getGlobal().messages.areYouSureYouWantToThrowCastOnYourself((ThrowableOrSpellItem) source));
 			panel.init(false, text);
 			game.getMenusManager().openMenuAtMapTopWhat(panel, true, Direction.NONE);
 		} else {

@@ -15,6 +15,9 @@ import com.hgames.core.item.weapon.Weapon;
 import com.hgames.lib.collection.multiset.EnumMultiset;
 
 /**
+ * A builder for instances of {@link IIventory}. Doesn't support multiple calls
+ * to {@link #build(int)}.
+ * 
  * @author smelC
  */
 public class InventoryBuilder {
@@ -27,6 +30,10 @@ public class InventoryBuilder {
 	private /* @Nullable */ List<Ring> rings;
 	private /* @Nullable */ EnumMultiset<BombKind> bombs;
 	private /* @Nullable */ EnumMultiset<RunicKind> runics;
+
+	private boolean consumed = false;
+
+	public static final int NB_FINGERS = 2;
 
 	public InventoryBuilder() {
 
@@ -78,9 +85,53 @@ public class InventoryBuilder {
 		weapons.add(i);
 	}
 
-	public InventoryWithParts build() {
-		final InventoryWithParts result = new InventoryWithParts(size(weapons), size(armors), size(shields), size(spells),
-				size(potions), size(bombs), size(rings), 2, size(runics));
+	/**
+	 * This method should not be called multiple times when it returns instances of
+	 * {@link SimpleInventory}.
+	 * 
+	 * @param size
+	 *            Anything negative to use {@code InventoryWithParts} and auto
+	 *            sizing. Otherwise use {@link SimpleInventory}. Use
+	 *            {@link Integer.MAX_VALUE} to specify that the initial size should
+	 *            be the maximum size.
+	 * @return A freshly baked inventory.
+	 */
+	public IInventory build(int size) {
+		if (size < 0)
+			return buildInventoryWithParts();
+		else {
+			if (consumed)
+				throw new IllegalStateException("This inventory builder should not be reused");
+			consumed = true;
+			final int sz = size == Integer.MAX_VALUE ? size() : size;
+			return new SimpleInventory(sz, NB_FINGERS, armors, rings, shields, spells, weapons, bombs, potions, runics);
+		}
+	}
+
+	public IInventory buildSimpleTight() {
+		return build(Integer.MAX_VALUE);
+	}
+
+	protected int size() {
+		int result = 0;
+
+		result += size(weapons);
+		result += size(armors);
+		result += size(shields);
+		result += size(spells);
+		result += size(potions);
+		result += size(rings);
+
+		result += size(bombs);
+		result += size(potions);
+		result += size(runics);
+
+		return result;
+	}
+
+	private IInventory buildInventoryWithParts() {
+		final InventoryWithParts result = new InventoryWithParts(size(weapons), size(armors), size(shields),
+				size(spells), size(potions), size(bombs), size(rings), NB_FINGERS, size(runics));
 		if (weapons != null) {
 			for (Weapon i : weapons) {
 				final InventoryAddResult add = result.add(i);

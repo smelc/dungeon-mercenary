@@ -68,6 +68,21 @@ public final class SimpleInventory extends SkeletalInventory {
 		this.size = 0;
 	}
 
+	/** All arguments are nullable. */
+	public SimpleInventory(int nbItems, int nbFingers, List<Armor> armors, List<Ring> rings, List<Shield> shields,
+			List<Spell> spells, List<Weapon> weapons, EnumMultiset<BombKind> bombs, EnumMultiset<Potion> potions,
+			EnumMultiset<RunicKind> runics) {
+		this(nbItems, nbFingers);
+		this.armors = armors;
+		this.rings = rings;
+		this.shields = shields;
+		this.spells = spells;
+		this.weapons = weapons;
+		this.bombs = bombs;
+		this.potions = potions;
+		this.runics = runics;
+	}
+
 	@Override
 	public /* @Nullable */ EnumMultiset<BombKind> getBombs() {
 		return bombs;
