@@ -1,0 +1,42 @@
+package com.hgames.gdx.closed;
+
+import java.util.List;
+
+import com.hgames.core.Global;
+import com.hgames.lib.color.IColor;
+import com.hgames.rhogue.Tags;
+import com.hgames.rhogue.game.IMessageService;
+
+import squidpony.panel.IColoredString;
+
+/**
+ * @author smelC
+ */
+class LoggingMessageService implements IMessageService {
+
+	static final IMessageService INSTANCE = new LoggingMessageService();
+
+	@Override
+	public void write(String text) {
+		Global.log(Tags.INFOS, text, false);
+	}
+
+	@Override
+	public void write(String text, IColor color) {
+		write(text);
+	}
+
+	@Override
+	public void write(IColoredString<IColor> text) {
+		write(text.toString());
+	}
+
+	@Override
+	public void write(List<IColoredString<IColor>> text) {
+		final int sz = text.size();
+		for (int i = 0; i < sz; i++) {
+			write(text.get(i));
+		}
+	}
+
+}

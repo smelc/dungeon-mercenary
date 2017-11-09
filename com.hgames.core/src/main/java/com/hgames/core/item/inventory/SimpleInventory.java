@@ -146,7 +146,7 @@ public final class SimpleInventory extends SkeletalInventory {
 	}
 
 	@Override
-	public final boolean acceptAdditional(ItemKind itemKind) {
+	public final boolean acceptsAdditional(ItemKind itemKind) {
 		return !atMax(itemKind);
 	}
 

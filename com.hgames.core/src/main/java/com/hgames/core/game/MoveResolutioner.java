@@ -488,7 +488,7 @@ public final class MoveResolutioner<T> {
 			assert inventory != null;
 			if (item != null && item.shouldAutoPick()) {
 				final ItemKind itemKind = item.getItemKind();
-				if (inventory.acceptAdditional(itemKind)) {
+				if (inventory.acceptsAdditional(itemKind)) {
 					if (!dry) {
 						final InventoryAddResult iar = inventory.add(item);
 						final Level<?> current = element.getLevel();

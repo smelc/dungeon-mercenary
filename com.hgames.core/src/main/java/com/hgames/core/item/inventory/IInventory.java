@@ -165,10 +165,21 @@ public interface IInventory extends Serializable {
 	 */
 	public List<? extends ItemWithRunics> getItemsOfKind(NonStackableItem nsik);
 
-	// FIXME CH Rename me into acceptsAdditional
-	public boolean acceptAdditional(Item.ItemKind itemKind);
+	/**
+	 * @param itemKind
+	 * @return Whether {@code this} accepts an additional item of the specified
+	 *         kind.
+	 */
+	public boolean acceptsAdditional(Item.ItemKind itemKind);
 
-	@Deprecated
+	/**
+	 * We could deprecate this method, and use a parameterless version instead; but
+	 * it would be cumbersome to implement in {@link InventoryWithParts}; hence we
+	 * keeps this one and anyway don't show the player that we rely on this method.
+	 * 
+	 * @param itemKind
+	 * @return Whether this accepts refuse any new instance of {@code itemKind}.
+	 */
 	public boolean atMax(Item.ItemKind itemKind);
 
 	/**

@@ -192,7 +192,7 @@ public final class InventoryWithParts extends SkeletalInventory {
 	}
 
 	@Override
-	public boolean acceptAdditional(Item.ItemKind itemKind) {
+	public boolean acceptsAdditional(Item.ItemKind itemKind) {
 		return !getPart(itemKind).atMax();
 	}
 

@@ -802,7 +802,7 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 		/* Try to pick up */
 		final IInventory inventory = element.getInventory();
 		final Item.ItemKind ik = item.getItemKind();
-		if (inventory.acceptAdditional(ik)) {
+		if (inventory.acceptsAdditional(ik)) {
 			/* Effectively pick up */
 			final InventoryAddResult iar = inventory.add(item);
 			if (writePickup)
