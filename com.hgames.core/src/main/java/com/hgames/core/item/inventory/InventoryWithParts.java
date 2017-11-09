@@ -472,6 +472,60 @@ public final class InventoryWithParts extends SkeletalInventory {
 	}
 
 	@Override
+	public void removeNonPotionNonBombNonRunic(Item item) {
+		final ItemKind ik = item.getItemKind();
+		switch (ik) {
+		case RING:
+			rings.remove(item);
+			break;
+		case SHIELD:
+			shields.remove(item);
+			break;
+		case ARMOR:
+			armors.remove(item);
+			break;
+		case SPELL:
+			spells.remove(item);
+			break;
+		case WEAPON:
+			weapons.remove(item);
+			break;
+		case BOMB:
+		case RUNIC:
+		case POTION:
+			Global.errLog(Tags.INVENTORY,
+					"Inventory::removeNonPotionNonBombNonRunic(Item) should not be called on: " + item);
+			return;
+		}
+
+		unequip(item);
+	}
+
+	@Override
+	public final boolean removeOne(Potion k) {
+		final boolean done = potions.remove(k);
+		if (!done)
+			Global.errLog(Tags.INVENTORY, "Unexpected state in InventoryWithParts::removeOne(PotionKind)");
+		return done;
+	}
+
+	@Override
+	public final boolean removeOne(BombKind k) {
+		final boolean done = bombs.remove(k);
+		if (!done)
+			Global.errLog(Tags.INVENTORY, "Unexpected state in InventoryWithParts::removeOne(BombKind)");
+		return done;
+	}
+
+	@Override
+	public final boolean removeOne(RunicKind k) {
+		final boolean done = runics.remove(k);
+		if (!done)
+			Global.errLog(Tags.INVENTORY, "Unexpected state in InventoryWithParts::removeOne(RunicKind)");
+		return done;
+	}
+
+	@Override
 	public InventoryWithParts deepClone() {
 		final InventoryWithParts result = new InventoryWithParts(weapons.getBound(), armors.getBound(),
 				shields.getBound(), spells.getBound(), potions.getBound(), bombs.getBound(), rings.getBound(),

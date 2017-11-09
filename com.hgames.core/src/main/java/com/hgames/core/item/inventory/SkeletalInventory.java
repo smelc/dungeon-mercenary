@@ -12,7 +12,6 @@ import com.hgames.core.color.HColorCenter;
 import com.hgames.core.item.IRunic;
 import com.hgames.core.item.IRunic.RunicKind;
 import com.hgames.core.item.Item;
-import com.hgames.core.item.Item.ItemKind;
 import com.hgames.core.item.ItemPresenter;
 import com.hgames.core.item.ItemWithRunics;
 import com.hgames.core.item.armor.Armor;
@@ -550,87 +549,6 @@ public abstract class SkeletalInventory implements IInventory {
 		}
 
 		return result;
-	}
-
-	@Override
-	public final void removeNonPotionNonBombNonRunic(Item item) {
-		final ItemKind ik = item.getItemKind();
-		switch (ik) {
-		case RING:
-			com.hgames.lib.collection.Collections.remove(getRings(), (Ring) item);
-			break;
-		case SHIELD:
-			com.hgames.lib.collection.Collections.remove(getShields(), (Shield) item);
-			break;
-		case ARMOR:
-			com.hgames.lib.collection.Collections.remove(getArmors(), (Armor) item);
-			break;
-		case SPELL:
-			com.hgames.lib.collection.Collections.remove(getSpells(), (Spell) item);
-			break;
-		case WEAPON:
-			com.hgames.lib.collection.Collections.remove(getWeapons(), (Weapon) item);
-			break;
-		case BOMB:
-		case RUNIC:
-		case POTION:
-			Global.errLog(Tags.INVENTORY,
-					"Inventory::removeNonPotionNonBombNonRunic(Item) should not be called on: " + item);
-			return;
-		}
-
-		if (firstHand == item) {
-			/* unwield */
-			firstHand = null;
-			if (secondHand != null && secondHand.getItemKind() == Item.ItemKind.WEAPON) {
-				/* Switch left-hand weapon to right hand */
-				firstHand = (Weapon) secondHand;
-				secondHand = null;
-			}
-		} else if (secondHand == item) {
-			/* Unwield */
-			secondHand = null;
-		}
-		if (wornArmor == item)
-			wornArmor = null;
-		if (wornRings != null) {
-			int rmed = 0;
-			for (int i = 0; i < wornRings.length; i++) {
-				if (wornRings[i] == item) {
-					wornRings[i] = null;
-					rmed++;
-					if (1 < rmed)
-						Global.errLog(Tags.GAME, item + " was duplicated in this inventory");
-				}
-			}
-		}
-	}
-
-	@Override
-	public final boolean removeOne(Potion k) {
-		final EnumMultiset<Potion> potions = getPotions();
-		final boolean done = potions != null && potions.remove(k);
-		if (!done)
-			Global.errLog(Tags.INVENTORY, "Unexpected state in Inventory::removeOne(PotionKind)");
-		return done;
-	}
-
-	@Override
-	public final boolean removeOne(BombKind k) {
-		final EnumMultiset<BombKind> bombs = getBombs();
-		final boolean done = bombs != null && bombs.remove(k);
-		if (!done)
-			Global.errLog(Tags.INVENTORY, "Unexpected state in Inventory::removeOne(BombKind)");
-		return done;
-	}
-
-	@Override
-	public final boolean removeOne(RunicKind k) {
-		final EnumMultiset<RunicKind> runics = getRunics();
-		final boolean done = runics != null && runics.remove(k);
-		if (!done)
-			Global.errLog(Tags.INVENTORY, "Unexpected state in Inventory::removeOne(RunicKind)");
-		return done;
 	}
 
 	/**

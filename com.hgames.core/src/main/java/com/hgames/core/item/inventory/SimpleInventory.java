@@ -406,6 +406,60 @@ public final class SimpleInventory extends SkeletalInventory {
 	}
 
 	@Override
+	public void removeNonPotionNonBombNonRunic(Item item) {
+		final ItemKind ik = item.getItemKind();
+		switch (ik) {
+		case RING:
+			com.hgames.lib.collection.Collections.remove(rings, (Ring) item);
+			break;
+		case SHIELD:
+			com.hgames.lib.collection.Collections.remove(shields, (Shield) item);
+			break;
+		case ARMOR:
+			com.hgames.lib.collection.Collections.remove(armors, (Armor) item);
+			break;
+		case SPELL:
+			com.hgames.lib.collection.Collections.remove(spells, (Spell) item);
+			break;
+		case WEAPON:
+			com.hgames.lib.collection.Collections.remove(weapons, (Weapon) item);
+			break;
+		case BOMB:
+		case RUNIC:
+		case POTION:
+			Global.errLog(Tags.INVENTORY,
+					"Inventory::removeNonPotionNonBombNonRunic(Item) should not be called on: " + item);
+			return;
+		}
+
+		unequip(item);
+	}
+
+	@Override
+	public boolean removeOne(Potion k) {
+		final boolean done = potions != null && potions.remove(k);
+		if (!done)
+			Global.errLog(Tags.INVENTORY, "Unexpected state in SimpleInventory::removeOne(PotionKind)");
+		return done;
+	}
+
+	@Override
+	public boolean removeOne(BombKind k) {
+		final boolean done = bombs != null && bombs.remove(k);
+		if (!done)
+			Global.errLog(Tags.INVENTORY, "Unexpected state in SimpleInventory::removeOne(BombKind)");
+		return done;
+	}
+
+	@Override
+	public boolean removeOne(RunicKind k) {
+		final boolean done = runics != null && runics.remove(k);
+		if (!done)
+			Global.errLog(Tags.INVENTORY, "Unexpected state in SimpleInventory::removeOne(RunicKind)");
+		return done;
+	}
+
+	@Override
 	protected EnumMultiset<?> getMultiset(StackableItem si) {
 		switch (si) {
 		case BOMB:
