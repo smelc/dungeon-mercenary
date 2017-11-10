@@ -4,10 +4,12 @@ import java.util.List;
 import java.util.Map;
 
 import com.hgames.core.Utils;
+import com.hgames.core.gridelement.IAnimate;
 import com.hgames.core.gridelement.wall.Altar.AltarKind;
 import com.hgames.core.gridelement.wall.ForgeKind;
 import com.hgames.core.level.IQuest.QuestKind;
 import com.hgames.core.monster.MKind;
+import com.hgames.rhogue.zone.Zone;
 
 import squidpony.squidmath.Coord;
 
@@ -15,6 +17,16 @@ import squidpony.squidmath.Coord;
  * @author smelC
  */
 public interface ILevelBuildingInstructions {
+
+	/** @return The monsters to put or null if determined differently. */
+	public /* @Nullable */ List<IAnimate> getMonsters();
+
+	/**
+	 * @param animate
+	 * @return The zone where to put {@code animate} (returned by
+	 *         {@link #getMonsters()}) or null if can be placed freely.
+	 */
+	public /* @Nullable */ Zone getPlacingZone(IAnimate animate);
 
 	public DungeonContainer getRawMap();
 
@@ -25,7 +37,7 @@ public interface ILevelBuildingInstructions {
 	/** @return null if altars must be auto generated */
 	public Map<Coord, AltarKind> getAltars();
 
-	/** @return null if monsters must be auto generated */
+	/** @return null if monsters must be generated in another manner. */
 	public Map<Coord, MKind> getAnimates();
 
 	/** @return null if benchs must be auto generated */

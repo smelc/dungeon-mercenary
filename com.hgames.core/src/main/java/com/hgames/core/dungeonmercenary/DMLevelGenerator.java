@@ -1,7 +1,10 @@
 package com.hgames.core.dungeonmercenary;
 
 import java.util.EnumMap;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
 
 import com.hgames.core.Global;
 import com.hgames.core.Utils;
@@ -16,9 +19,11 @@ import com.hgames.core.grid.IGridConfiguration;
 import com.hgames.core.grid.ILevelColors;
 import com.hgames.core.grid.TextMapParser;
 import com.hgames.core.grid.TextMapParser.TextMapBuildingInstructions;
+import com.hgames.core.gridelement.IAnimate;
 import com.hgames.core.gridelement.wall.Altar;
 import com.hgames.core.gridelement.wall.Altar.AltarKind;
 import com.hgames.core.gridelement.wall.ForgeKind;
+import com.hgames.core.group.IGroup;
 import com.hgames.core.item.IItemGenerator;
 import com.hgames.core.level.BarrelKind;
 import com.hgames.core.level.DungeonContainer;
@@ -36,6 +41,7 @@ import com.hgames.core.level.specialroom.treasurechoiceroom.TreasureChoiceRoomCr
 import com.hgames.core.level.specialroom.vampirecross.VampireCrossRoomCreator;
 import com.hgames.core.monster.HMonstersGenerator;
 import com.hgames.core.monster.MKind;
+import com.hgames.core.monster.Monsters;
 import com.hgames.core.monster.Monsters.MonstersFactory;
 import com.hgames.core.persistent.ITextMapsInAssetsLoader;
 import com.hgames.core.pool.HPool;
@@ -44,6 +50,9 @@ import com.hgames.lib.Ints;
 import com.hgames.lib.collection.list.Lists;
 import com.hgames.lib.collection.multiset.EnumMultiset;
 import com.hgames.rhogue.Tags;
+import com.hgames.rhogue.generation.map.DungeonGenerator;
+import com.hgames.rhogue.generation.monsters.generator.IMonstersGenerator;
+import com.hgames.rhogue.zone.Zone;
 
 import squidpony.squidmath.RNG;
 
@@ -145,8 +154,37 @@ public class DMLevelGenerator implements LevelGenerator {
 			} else
 				return dragonsDenMap;
 		} else {
-			final DungeonContainer rawMap = new DMMapGenerator(stable).getRawMap(depth);
-			return new MapOnlyLevelBuildingInstructions(rawMap);
+			/* 1/ generate monsters */
+			final HMonstersGenerator hmg = getMonsterGenerator();
+			final List<IAnimate> monsters;
+			{
+				final IMonstersGenerator<MKind, IAnimate> mgen = hmg.getDepthSpecificGenerator(depth);
+				final int mnum = getNumberOfMonsters(depth);
+				monsters = Lists.newArrayListWithExpectedSize(mnum);
+				mgen.generate(mf, stable, monsters, mnum);
+				Monsters.groupify(stable, monsters);
+				assert disjointGroups(monsters);
+				if (Global.DEBUG) {
+					final int sz = monsters.size();
+					Global.infoLog(Tags.GENERATION, sz + " monster" + (sz == 1 ? "has" : "s have") + " to be put");
+				}
+			}
+			/* 2/ generate the map */
+			final DMMapGenerator dmg = new DMMapGenerator(stable);
+			final DungeonGenerator dgen = dmg.getDungeonGenerator(depth);
+			/* Let monster generator configure the dungeon generator */
+			hmg.configure(monsters, depth, dgen);
+			/* This calls 'dgen.generate()' */
+			final DungeonContainer rawMap = dmg.getRawMap(dgen);
+			final MapOnlyLevelBuildingInstructions result = new MapOnlyLevelBuildingInstructions(monsters);
+			result.setDungeon(rawMap);
+			/*
+			 * Give back generated dungeon to monster generator, to further build
+			 * instructions
+			 */
+			final Map<IAnimate, Zone> placement = hmg.configure(monsters, depth, rawMap.getDungeon());
+			result.addPlacementInstruction(placement);
+			return result;
 		}
 	}
 
@@ -401,6 +439,24 @@ public class DMLevelGenerator implements LevelGenerator {
 			throw Exceptions.newUnmatchedISE(srk);
 		}
 		return result;
+	}
+
+	static boolean disjointGroups(Iterable<IAnimate> monsters) {
+		final Set<IGroup> groups = new HashSet<>();
+		for (IAnimate monster : monsters) {
+			final IGroup group = monster.getGroup();
+			if (group != null)
+				groups.add(group);
+		}
+		final Set<IAnimate> inGroup = new HashSet<>();
+		for (IGroup g : groups) {
+			for (IAnimate ing : g.getMembers()) {
+				if (inGroup.contains(ing))
+					return false;
+				inGroup.add(ing);
+			}
+		}
+		return true;
 	}
 
 	private void loadMasterOfficeMap(HPool pool) {

@@ -1,6 +1,7 @@
 package com.hgames.core.level;
 
 import com.hgames.core.game.Game.UnbuildableLevel;
+import com.hgames.rhogue.generation.map.DungeonGenerator;
 
 import squidpony.squidgrid.mapping.styled.TilesetType;
 
@@ -9,7 +10,15 @@ import squidpony.squidgrid.mapping.styled.TilesetType;
  */
 public interface MapGenerator {
 
-	public DungeonContainer getRawMap(int depth) throws UnbuildableLevel;
+	public DungeonGenerator getDungeonGenerator(int depth);
+
+	/**
+	 * @param dgen
+	 *            A generator returned by {@link #getDungeonGenerator(int)}.
+	 * @return The dungeon built.
+	 * @throws UnbuildableLevel
+	 */
+	public DungeonContainer getRawMap(DungeonGenerator dgen) throws UnbuildableLevel;
 
 	public /* @Nullable */ TilesetType getTilesetType(int depth);
 

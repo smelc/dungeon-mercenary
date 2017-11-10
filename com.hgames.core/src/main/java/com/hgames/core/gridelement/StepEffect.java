@@ -157,6 +157,11 @@ public final class StepEffect implements Serializable, IEventHandler {
 
 	@Override
 	public void postPlacement(Game<?> game, IAnimate ae, Coord cdest, boolean placementOrMove) {
+		/*
+		 * Beware that this is called when initializing, when placing monsters (FIXME CH
+		 * Do we want that?)
+		 */
+
 		requestPossibleColorLightsUpdate(game, ae);
 		clearTotemConsequences(ae);
 		updateTotemConsequences(cdest, ae);

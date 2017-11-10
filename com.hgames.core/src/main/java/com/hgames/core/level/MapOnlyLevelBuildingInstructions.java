@@ -4,9 +4,13 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 
-import com.hgames.core.gridelement.wall.ForgeKind;
+import com.hgames.core.Global;
+import com.hgames.core.gridelement.IAnimate;
 import com.hgames.core.gridelement.wall.Altar.AltarKind;
+import com.hgames.core.gridelement.wall.ForgeKind;
 import com.hgames.core.monster.MKind;
+import com.hgames.rhogue.Tags;
+import com.hgames.rhogue.zone.Zone;
 
 import squidpony.squidmath.Coord;
 
@@ -15,15 +19,39 @@ import squidpony.squidmath.Coord;
  */
 public final class MapOnlyLevelBuildingInstructions extends ILevelBuildingInstructions.Skeleton {
 
-	protected final DungeonContainer rawMap;
+	protected List<IAnimate> monsters;
+	protected DungeonContainer rawMap;
+	protected Map<IAnimate, Zone> placement;
 
-	public MapOnlyLevelBuildingInstructions(DungeonContainer rawMap) {
-		this.rawMap = rawMap;
+	public MapOnlyLevelBuildingInstructions(List<IAnimate> monsters) {
+		this.monsters = monsters;
+	}
+
+	public void setDungeon(DungeonContainer dc) {
+		if (rawMap != null)
+			Global.errLog(Tags.GENERATION, DungeonContainer.class.getSimpleName() + " was set already");
+		this.rawMap = dc;
+	}
+
+	public void addPlacementInstruction(Map<IAnimate, Zone> map) {
+		if (this.placement != null)
+			Global.errLog(Tags.GENERATION, "Instructions for placing monsters are specified twice");
+		this.placement = map;
 	}
 
 	@Override
 	public DungeonContainer getRawMap() {
 		return rawMap;
+	}
+
+	@Override
+	public List<IAnimate> getMonsters() {
+		return monsters;
+	}
+
+	@Override
+	public /* @Nullable */ Zone getPlacingZone(IAnimate animate) {
+		return placement == null ? null : placement.get(animate);
 	}
 
 	@Override
@@ -85,11 +113,13 @@ public final class MapOnlyLevelBuildingInstructions extends ILevelBuildingInstru
 
 	@Override
 	public void dispose() {
-		/* Nothing to do */
+		monsters = null;
+		rawMap = null;
+		placement = null;
 	}
 
 	@Override
 	public boolean isDisposed() {
-		return false;
+		return monsters == null;
 	}
 }

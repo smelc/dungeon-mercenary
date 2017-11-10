@@ -7,6 +7,7 @@ import java.util.Map;
 
 import com.hgames.core.Global;
 import com.hgames.core.Utils;
+import com.hgames.core.gridelement.IAnimate;
 import com.hgames.core.gridelement.wall.Altar.AltarKind;
 import com.hgames.core.gridelement.wall.ForgeKind;
 import com.hgames.core.gridelement.wall.ItemOnWall;
@@ -22,6 +23,7 @@ import com.hgames.rhogue.Tags;
 import com.hgames.rhogue.generation.map.DungeonAdapter;
 import com.hgames.rhogue.generation.map.DungeonSymbol;
 import com.hgames.rhogue.generation.map.draw.DungeonSymbolArrayDrawer;
+import com.hgames.rhogue.zone.Zone;
 
 import squidpony.squidgrid.Direction;
 import squidpony.squidmath.Coord;
@@ -716,6 +718,18 @@ public class TextMapParser {
 			this.altars = new HashMap<Coord, AltarKind>();
 			this.barrels = new HashMap<Coord, BarrelKind>();
 			this.forges = new HashMap<Coord, ForgeKind>();
+		}
+
+		@Override
+		public /* @Nullable */ List<IAnimate> getMonsters() {
+			/* getAnimates() is used instead */
+			return null;
+		}
+
+		@Override
+		public /* @Nullable */ Zone getPlacingZone(IAnimate animate) {
+			/* getAnimates() is used instead */
+			return null;
 		}
 
 		@Override

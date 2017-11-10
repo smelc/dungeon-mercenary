@@ -41,16 +41,11 @@ public class DMMapGenerator implements MapGenerator {
 	// private static int seed = 513;
 
 	public DMMapGenerator(RNG stable) {
-		// Funky seeds for bridges: 134, 136, 150 (fix this last one)
-		// TODO Correct problem with seed 132 and 513 (deep water makes
-		// part of the dungeon unreachable)
-		// FIXME Correct connectivity of seed 512 and 513 at depth 1
-		// See seed 258 for useless chasm-neighbor door
 		this.stable = stable; // new RNG(seed++);
 	}
 
 	@Override
-	public DungeonContainer getRawMap(int depth) throws UnbuildableLevel {
+	public DungeonGenerator getDungeonGenerator(int depth) {
 		final int width = getSize(depth, true);
 		final int height = getSize(depth, false);
 		final DungeonGenerator dg = new DungeonGenerator(stable, width, height);
@@ -66,6 +61,11 @@ public class DMMapGenerator implements MapGenerator {
 		dg.setGrassObjectives(getGrassPercentage(depth), -1);
 		dg.setDoorProbability(getDoorsPercentage(depth));
 
+		return dg;
+	}
+
+	@Override
+	public DungeonContainer getRawMap(DungeonGenerator dg) throws UnbuildableLevel {
 		final Dungeon dungeon = dg.generate();
 		if (dungeon == null)
 			throw new UnbuildableLevel(dg.getClass() + " returned null");
@@ -94,10 +94,6 @@ public class DMMapGenerator implements MapGenerator {
 		{
 			final DungeonSymbol[][] map = dungeon.getMap();
 			final double[][] stairsMap = Searchs.astarMapForStairsPath(map);
-			/*
-			 * Find a path in-between stairs, and make sure water don't spill on that. If it
-			 * does, turn it into shallow water (done below).
-			 */
 			final Queue<Coord> path = findCardinalPath(stairsMap, dungeon.getStair(true), dungeon.getStair(false));
 			if (path == null) {
 				if (Global.DEBUG)

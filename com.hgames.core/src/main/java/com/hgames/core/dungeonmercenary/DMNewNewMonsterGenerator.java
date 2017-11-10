@@ -28,7 +28,10 @@ import static com.hgames.rhogue.generation.monsters.group.MGGBuilder.roulette;
 import static com.hgames.rhogue.generation.monsters.group.MGGBuilder.roulette3;
 
 import java.io.Serializable;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
 
 import com.hgames.core.Global;
 import com.hgames.core.gridelement.Animates;
@@ -41,12 +44,23 @@ import com.hgames.core.monster.TotemKind;
 import com.hgames.lib.collection.list.Lists;
 import com.hgames.lib.collection.multiset.EnumMultiset;
 import com.hgames.rhogue.Tags;
+import com.hgames.rhogue.generation.map.Dungeon;
+import com.hgames.rhogue.generation.map.DungeonGenerator;
+import com.hgames.rhogue.generation.map.lifetime.OneShot;
+import com.hgames.rhogue.generation.map.rgenerator.CircularRoomGenerator;
+import com.hgames.rhogue.generation.map.rgenerator.DelegatingRoomGenerator;
+import com.hgames.rhogue.generation.map.rgenerator.IRoomGenerator;
 import com.hgames.rhogue.generation.monsters.generator.DelegatingMG;
 import com.hgames.rhogue.generation.monsters.generator.IMonstersGenerator;
 import com.hgames.rhogue.generation.monsters.generator.MonstersGenerator;
 import com.hgames.rhogue.generation.monsters.group.IMonstersGroupGenerator;
 import com.hgames.rhogue.generation.monsters.group.MGGBuilder;
 import com.hgames.rhogue.rng.ProbabilityTable;
+import com.hgames.rhogue.zone.SingleCellZone;
+import com.hgames.rhogue.zone.Zone;
+
+import squidpony.squidmath.Coord;
+import squidpony.squidmath.RNG;
 
 /**
  * The mosnter generator used in Dungeon Mercenary.
@@ -110,6 +124,58 @@ public class DMNewNewMonsterGenerator implements HMonstersGenerator, Serializabl
 		return new Interceptor(base);
 	}
 
+	private static final int CHAOS_FAIRY_ROOM = 0;
+
+	@Override
+	public void configure(List<IAnimate> monsters, int depth, DungeonGenerator dgen) {
+		if (depth == 2 && contains(monsters, MKind.CHAOS_FAIRY, 1)) {
+			// See other #configure method too
+			final IRoomGenerator croom = new CircularRoomGenerator(new RNG());
+			dgen.installRoomGenerator(new DelegatingRoomGenerator(croom, CHAOS_FAIRY_ROOM), 100, new OneShot());
+		}
+	}
+
+	@Override
+	public Map<IAnimate, Zone> configure(List<IAnimate> monsters, int depth, DungeonGenerator dgen, Dungeon dungeon) {
+		Map<IAnimate, Zone> result = null;
+		if (depth == 2) {
+			// See other #configure method too
+			final List<Zone> rooms = dungeon.getRooms();
+			final int nbr = rooms.size();
+			for (int i = 0; i < nbr; i++) {
+				final Zone room = rooms.get(i);
+				final IRoomGenerator rg = dgen.getRoomGenerator(room);
+				if (rg == null) {
+					Global.errLog(Tags.GENERATION, "No room generator for room: " + room);
+					continue;
+				}
+				if (!(rg instanceof DelegatingRoomGenerator))
+					continue;
+				final DelegatingRoomGenerator drg = (DelegatingRoomGenerator) rg;
+				if (drg.getIdentifier() != CHAOS_FAIRY_ROOM)
+					continue;
+				/* We have our guy */
+				final Coord center = room.getCenter();
+				if (center == null) {
+					assert false;
+					continue;
+				}
+				final IAnimate fairy = findUnbooked(monsters, MKind.CHAOS_FAIRY,
+						result == null ? null : result.keySet());
+				if (fairy == null) {
+					assert false;
+					continue;
+				}
+				if (result == null)
+					result = new HashMap<IAnimate, Zone>();
+				/* Record that the fairy should be put in the zone's center */
+				result.put(fairy, new SingleCellZone(center));
+			}
+		}
+
+		return result;
+	}
+
 	/**
 	 * Call to do when a monster was generated externally (special room/quest).
 	 * 
@@ -150,7 +216,7 @@ public class DMNewNewMonsterGenerator implements HMonstersGenerator, Serializabl
 			table.add(roulette(GOBLIN, GOBLIN_LEADER), 3);
 			table.add(RAT, 6);
 			final IMonstersGroupGenerator<MKind, IAnimate> must = CHAOS_FAIRY;
-			sleepers.add(CHAOS_FAIRY);
+			sleepers.add(CHAOS_FAIRY); // see #configure methods too
 			return MonstersGenerator.create(must, or(table));
 		} else if (depth == 3) {
 			final ProbabilityTable<IMonstersGroupGenerator<MKind, IAnimate>> table = ProbabilityTable.create(5);
@@ -255,6 +321,44 @@ public class DMNewNewMonsterGenerator implements HMonstersGenerator, Serializabl
 			return MonstersGenerator.create(or(KOBOLD_WIZARD, TROLL), or(table));
 		} else
 			return null;
+	}
+
+	/**
+	 * @param monsters
+	 * @param searched
+	 * @param bookeds
+	 * @return The irst member of {@code monsters} that isn't in {@code bookeds} and
+	 *         whose kind is {@code searched}.
+	 */
+	private static IAnimate findUnbooked(List<IAnimate> monsters, MKind searched,
+			/* @Nullable */ Set<IAnimate> bookeds) {
+		final int sz = monsters.size();
+		for (int i = 0; i < sz; i++) {
+			final IAnimate monster = monsters.get(i);
+			if (monster.getMonsterKind() == searched && (bookeds == null || !bookeds.contains(monster)))
+				return monster;
+		}
+		return null;
+	}
+
+	/**
+	 * @param monsters
+	 * @param mk
+	 * @param count
+	 * @return whether {@code monsters} contains {@code mk} at least {@code count}
+	 *         times.
+	 */
+	private static boolean contains(List<IAnimate> monsters, MKind mk, int count) {
+		int objective = count;
+		final int sz = monsters.size();
+		for (int i = 0; i < sz; i++) {
+			if (monsters.get(i).getMonsterKind() == mk) {
+				objective--;
+				if (objective == 0)
+					return true;
+			}
+		}
+		return false;
 	}
 
 	/**

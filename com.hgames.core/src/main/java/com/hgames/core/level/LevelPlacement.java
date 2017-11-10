@@ -40,10 +40,9 @@ import com.hgames.core.monster.Monsters.MonstersFactory;
 import com.hgames.core.pool.HPool;
 import com.hgames.lib.ByRef;
 import com.hgames.lib.collection.multiset.EnumMultiset;
+import com.hgames.lib.collection.set.Sets;
 import com.hgames.rhogue.Tags;
 import com.hgames.rhogue.generation.map.Dungeon;
-import com.hgames.rhogue.generation.monsters.generator.IMonstersGenerator;
-import com.hgames.rhogue.generation.monsters.group.IMonstersFactory;
 import com.hgames.rhogue.generation.monsters.group.IMonstersGroupGenerator;
 import com.hgames.rhogue.zone.ListZone;
 import com.hgames.rhogue.zone.NineOrTenCellsZone;
@@ -951,8 +950,8 @@ public class LevelPlacement extends LightLevelPlacement {
 	 * 
 	 * <p>
 	 * This method doesn't ping {@link IEventHandler#postPlacement}. This is
-	 * intended, as {@link #placeMonsters} should only be called when building a
-	 * level (when we don't want such notifications).
+	 * intended, as this method is (and should) only be called when building a level
+	 * (when we don't want such notifications).
 	 * </p>
 	 * 
 	 * @param lg
@@ -966,7 +965,15 @@ public class LevelPlacement extends LightLevelPlacement {
 	HashSet<IAnimate> placeMonsters(HPool pool, LevelGenerator lg, IItemGenerator iig, DungeonContainer gmap,
 			/* @Nullable */ Collection<IAnimate> inamovible) {
 		if (instructions != null && instructions.getAnimates() != null) {
+			Global.infoLog(Tags.GENERATION, "Placing monsters as instructed");
 			return placeMonstersAsInstructed();
+		}
+
+		final List<IAnimate> monstersToPut = instructions.getMonsters();
+		if (monstersToPut == null) {
+			/* Not checking empty, it may not be a bug */
+			Global.errLog(Tags.GENERATION, "No instructions to place monsters and no generated monsters. Weird.");
+			return Sets.newHashSet();
 		}
 
 		/*
@@ -976,19 +983,6 @@ public class LevelPlacement extends LightLevelPlacement {
 		final double sightDistance = IRace.ELF.getSightDistance();
 		final boolean initial = true;
 
-		// To transition:
-		final IMonstersFactory<MKind, IAnimate> mf = new Monsters.MonstersFactory(stable);
-		final IMonstersGenerator<MKind, IAnimate> monsterGenerator = lg.getMonsterGenerator()
-				.getDepthSpecificGenerator(level.depth);
-		final int mnum = lg.getNumberOfMonsters(level.depth);
-		final ArrayList<IAnimate> monstersToPut = pool.obtainALA();
-		monsterGenerator.generate(mf, stable, monstersToPut, mnum);
-		if (Global.DEBUG) {
-			final int sz = monstersToPut.size();
-			Global.infoLog(Tags.GENERATION, sz + " monster" + (sz == 1 ? "has" : "s have") + " to be put");
-		}
-		Monsters.groupify(stable, monstersToPut);
-		assert LevelPlacement.disjointGroups(monstersToPut);
 		final int nbTodos = monstersToPut.size();
 		final HashSet<IAnimate> result = new HashSet<IAnimate>(nbTodos);
 		/*
@@ -1075,8 +1069,6 @@ public class LevelPlacement extends LightLevelPlacement {
 			}
 			/* Loop on next monster */
 		}
-
-		pool.freeALA(monstersToPut);
 
 		if (result.size() < nbTodos) {
 			Global.logIfDebug(Tags.GENERATION,
@@ -1686,24 +1678,6 @@ public class LevelPlacement extends LightLevelPlacement {
 			throw Utils.newUnmatchedISE(wall.getWallKind());
 		}
 		throw Utils.newUnmatchedMapCellKind(mc);
-	}
-
-	static boolean disjointGroups(Iterable<IAnimate> monsters) {
-		final Set<IGroup> groups = new HashSet<>();
-		for (IAnimate monster : monsters) {
-			final IGroup group = monster.getGroup();
-			if (group != null)
-				groups.add(group);
-		}
-		final Set<IAnimate> inGroup = new HashSet<>();
-		for (IGroup g : groups) {
-			for (IAnimate ing : g.getMembers()) {
-				if (inGroup.contains(ing))
-					return false;
-				inGroup.add(ing);
-			}
-		}
-		return true;
 	}
 
 	private static final <T> void takeHalf(List<T> l, boolean firstHalf, List<T> buf) {
