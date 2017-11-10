@@ -32,6 +32,7 @@ import com.hgames.lib.collection.list.Lists;
 import com.hgames.lib.collection.multiset.EnumMultiset;
 import com.hgames.lib.color.Colors;
 import com.hgames.lib.color.IColor;
+import com.hgames.lib.color.ImmutableIColor;
 import com.hgames.rhogue.Tags;
 
 import squidpony.panel.IColoredString;
@@ -427,12 +428,35 @@ public abstract class SkeletalInventory implements IInventory {
 		}
 	}
 
+	private static final IColor ORANGE = ImmutableIColor.newOpaque(255, 162, 0);
+
 	@Override
 	public final <T> List<InventoryItemDisplay<IColor>> present(ItemPresenter<T> ip) {
 		final List<InventoryItemDisplay<IColor>> result = Lists.newArrayListWithExpectedSize(size());
 
 		final IColor cursed = Colors.RED;
 		final IMessages msg = ip.getMessages();
+		final HColorCenter<T> hcc = ip.getColorCenter();
+
+		{
+			final IColoredString<IColor> header = IColoredString.Impl.create();
+			header.append(msg.inventory());
+			header.append(" ");
+			final int capacity = capacity();
+			final int sz = size();
+			final IColor color;
+			if (sz == capacity)
+				color = Colors.RED;
+			else if ((capacity / 4) * 3 <= sz)
+				color = ORANGE;
+			else
+				color = null;
+			header.appendInt(sz, color);
+			header.append('/');
+			header.appendInt(capacity, null);
+			header.append(":");
+			result.add(new InventoryItemDisplay<IColor>(null, header));
+		}
 
 		/* Put worn items first */
 		if (firstHand != null)
@@ -542,10 +566,9 @@ public abstract class SkeletalInventory implements IInventory {
 		}
 
 		if (result.isEmpty()) {
-			final HColorCenter<T> cc = ip.getColorCenter();
 			/* Put a placeholder */
-			result.add(new InventoryItemDisplay<IColor>(null, new IColoredString.Impl<IColor>(msg.emptyInventory(),
-					cc.toIColor(cc.getInGameMenusDefaultTextColor()))));
+			result.add(new InventoryItemDisplay<IColor>(new IColoredString.Impl<IColor>(msg.emptyInventory(),
+					hcc.toIColor(hcc.getInGameMenusDefaultTextColor()))));
 		}
 
 		return result;
@@ -627,6 +650,11 @@ public abstract class SkeletalInventory implements IInventory {
 		}
 		throw Utils.newUnmatchedISE(equiped.getItemKind());
 	}
+
+	/**
+	 * @return The maximum number of items that {@code this} accepts.
+	 */
+	protected abstract int capacity();
 
 	protected final int getSumOfWornRings(RingKind k) {
 		if (wornRings == null)

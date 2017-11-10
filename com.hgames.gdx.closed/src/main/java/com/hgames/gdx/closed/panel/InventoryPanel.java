@@ -1,6 +1,5 @@
 package com.hgames.gdx.closed.panel;
 
-import java.util.ArrayList;
 import java.util.List;
 
 import com.badlogic.gdx.graphics.Color;
@@ -15,6 +14,7 @@ import com.hgames.core.item.inventory.InventoryItemDisplay;
 import com.hgames.core.ui.ToggableMenu;
 import com.hgames.gdx.closed.GDXGame;
 import com.hgames.gdx.closed.MenusManager;
+import com.hgames.lib.collection.list.Lists;
 import com.hgames.rhogue.Tags;
 
 import squidpony.panel.IColoredString;
@@ -31,37 +31,59 @@ public class InventoryPanel extends InGameMenu {
 
 	protected final List<InventoryItemDisplay<Color>> content;
 
+	protected final boolean skipFirstEntry;
+
 	/**
-	 * Non-{@code null} if a submenu for a weapon or shield is opened (i.e. it
-	 * only makes sense when an item has been selected already). Then
-	 * {@code true} if the menu proposes to wield a weapon or shield,
-	 * {@code false} if it proposes to unequip it.
+	 * Non-{@code null} if a submenu for a weapon or shield is opened (i.e. it only
+	 * makes sense when an item has been selected already). Then {@code true} if the
+	 * menu proposes to wield a weapon or shield, {@code false} if it proposes to
+	 * unequip it.
 	 */
 	protected Boolean weaponOrShieldWieldProposal;
 
 	/**
 	 * Non-{@code null} if a submenu for an armor is opened (i.e. it only makes
-	 * sense when an item has been selected already). Then {@code true} if the
-	 * menu proposes to equip an armor, {@code false} if it proposes to unequip
-	 * it.
+	 * sense when an item has been selected already). Then {@code true} if the menu
+	 * proposes to equip an armor, {@code false} if it proposes to unequip it.
 	 */
 	protected Boolean armorEquipProposal;
 
+	/**
+	 * @param game
+	 * @param player
+	 * @param content
+	 *            A list forgotten by the caller.
+	 */
 	public InventoryPanel(GDXGame game, IAnimate player, List<InventoryItemDisplay<Color>> content) {
 		super(game);
 
-		this.content = new ArrayList<InventoryItemDisplay<Color>>(content);
+		this.content = content;
 		this.player = player;
 
-		final List<IColoredString<Color>> buttonTexts = new ArrayList<IColoredString<Color>>(content.size());
-		for (InventoryItemDisplay<Color> c : this.content)
-			buttonTexts.add(c.toColoredString());
+		boolean sfe = false;
 
-		buttonTexts.add(IColoredString.Impl.<Color> create(game.getMessages().cancel()));
+		final int csz = content.size();
+		final List<IColoredString<Color>> buttonTexts = Lists.newArrayListWithExpectedSize(csz);
+		for (int i = 0; i < csz; i++) {
+			final InventoryItemDisplay<Color> c = content.get(i);
+			if (c.item == null) {
+				/* A placeholder. Should be the first or the last item. */
+				assert i == 0 || i == csz - 1;
+				if (i == 0)
+					sfe = true;
+			}
+			buttonTexts.add(c.toColoredString());
+		}
+
+		buttonTexts.add(IColoredString.Impl.<Color>create(game.getMessages().cancel()));
+
+		this.skipFirstEntry = sfe;
+		if (sfe)
+			addDoNotBind(0);
 
 		/*
-		 * Calls to 'addUnbindable' must be done before 'addButtons', as the
-		 * latter does bindings
+		 * Calls to 'addUnbindable' must be done before 'addButtons', as the latter does
+		 * bindings
 		 */
 		addUnbindables_(this, content);
 		/*
@@ -87,19 +109,23 @@ public class InventoryPanel extends InGameMenu {
 		}
 	}
 
-	public static void addUnbindables_(TightTextMenu<?> menu,
-			List<? extends InventoryItemDisplay<?>> displayed) {
+	public static void addUnbindables_(TightTextMenu<?> menu, List<? extends InventoryItemDisplay<?>> displayed) {
 		if (displayed == null)
 			return;
 		final int nb = displayed.size();
 		for (int i = 0; i < nb; i++) {
 			final InventoryItemDisplay<?> item = displayed.get(i);
-			if (item != null)
+			if (item != null && item.item != null)
 				menu.addUnbindable(item.item.toDraw());
 		}
 	}
 
-	void selectedButton(Item item, boolean closeMe) {
+	@Override
+	public PanelKind getPanelKind() {
+		return PanelKind.INVENTORY;
+	}
+
+	protected void selectedButton(Item item, boolean closeMe) {
 		final MenusManager mm = game.getMenusManager();
 		if (closeMe)
 			mm.closeToggableMenu(ToggableMenu.INVENTORY);
@@ -133,19 +159,14 @@ public class InventoryPanel extends InGameMenu {
 	}
 
 	@Override
-	public PanelKind getPanelKind() {
-		return PanelKind.INVENTORY;
-	}
-
-	@Override
 	protected void selectedButton(int i) {
 		final int csz = content.size();
 		if (csz == i) {
 			cancel();
 			return;
 		} else if (csz < i) {
-			Global.errLog(Tags.MENUS, getClass().getSimpleName() + ": ignoring out of bounds button index: "
-					+ i + " to avoid crashing. Maximum index is " + (content.size() - 1));
+			Global.errLog(Tags.MENUS, getClass().getSimpleName() + ": ignoring out of bounds button index: " + i
+					+ " to avoid crashing. Maximum index is " + (content.size() - 1));
 			return;
 		}
 
@@ -168,6 +189,13 @@ public class InventoryPanel extends InGameMenu {
 
 	@Override
 	protected int getDefaultFocusIndex(List<IColoredString<Color>> text) {
-		return text.isEmpty() ? -1 : 0;
+		switch (text.size()) {
+		case 0:
+			return -1;
+		case 1:
+			return skipFirstEntry ? -1 : 0;
+		default:
+			return skipFirstEntry ? 1 : 0;
+		}
 	}
 }

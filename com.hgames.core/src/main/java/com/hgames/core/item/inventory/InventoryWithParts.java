@@ -633,6 +633,12 @@ public final class InventoryWithParts extends SkeletalInventory {
 		return new InventoryItemDisplay<IColor>(i, ip.presentIColor(i, count));
 	}
 
+	@Override
+	protected int capacity() {
+		return weapons.getBound() + armors.getBound() + shields.getBound() + rings.getBound() + spells.getBound()
+				+ bombs.getBound() + potions.getBound() + runics.getBound();
+	}
+
 	protected static <E> boolean contains(E[] objs, E e) {
 		if (objs == null)
 			return false;

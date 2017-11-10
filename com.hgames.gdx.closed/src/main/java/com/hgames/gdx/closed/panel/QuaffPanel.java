@@ -10,8 +10,8 @@ import com.hgames.core.color.HColorCenter;
 import com.hgames.core.gridelement.IAnimate;
 import com.hgames.core.item.ItemPresenter;
 import com.hgames.core.item.potion.Potion;
-import com.hgames.core.item.potion.PotionSolver;
 import com.hgames.core.item.potion.Potion.PotionActionKind;
+import com.hgames.core.item.potion.PotionSolver;
 import com.hgames.core.messages.IMessages;
 import com.hgames.core.ui.ToggableMenu;
 import com.hgames.gdx.closed.GDXGame;
@@ -46,7 +46,10 @@ public final class QuaffPanel extends StuffPanel {
 		final boolean dead = player.isDead();
 		final HColorCenter<Color> hcc = game.getColorCenter();
 		for (Potion pk : Potion.values()) {
-			final int count = potionsInInventory == null ? null : potionsInInventory.count(pk);
+			final Integer count_ = potionsInInventory == null ? null : potionsInInventory.count(pk);
+			if (count_ == null)
+				continue;
+			final int count = count_;
 			if (count <= 0)
 				continue;
 			this.potions.add(pk);
@@ -54,8 +57,8 @@ public final class QuaffPanel extends StuffPanel {
 			final IColoredString<Color> text = ip.present(pk, 1);
 			if (dead) {
 				/*
-				 * Normally this is useless because this panel cannot be opened
-				 * when dead, but being safe.
+				 * Normally this is useless because this panel cannot be opened when dead, but
+				 * being safe.
 				 */
 				addDoNotBind(buttonsText.size());
 				text.setColor(hcc.getDisabledButtonColor());
@@ -67,8 +70,8 @@ public final class QuaffPanel extends StuffPanel {
 		buttonsText.addTextOnNewLine(msgs.cancel());
 
 		/*
-		 * Calls to 'addUnbindable' must be done before 'addButtons', as the
-		 * latter does bindings.
+		 * Calls to 'addUnbindable' must be done before 'addButtons', as the latter does
+		 * bindings.
 		 */
 		/* So that panel can be toggled */
 		addUnbindable(game.getKeysInterpretation().getShortcuts(Action.TOGGLE_QUAFF_PANEL));
@@ -118,8 +121,7 @@ public final class QuaffPanel extends StuffPanel {
 		assert jdx < tsz;
 
 		final Potion pk = potions.get(jdx);
-		final PotionSolver<Color> solver = new GdxPotionSolver<Color>(game, player, pk,
-				PotionActionKind.DRINK, false);
+		final PotionSolver<Color> solver = new GdxPotionSolver<Color>(game, player, pk, PotionActionKind.DRINK, false);
 		solver.solve();
 		if (solver.isTurnConsumed())
 			game.rightAfterPlayerTurn(player);

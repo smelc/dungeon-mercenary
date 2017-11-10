@@ -164,12 +164,15 @@ public final class SimpleInventory extends SkeletalInventory {
 
 		ensureCollection(ik);
 
+		InventoryAddResult result = null;
+
 		switch (item.getItemKind()) {
 		case BOMB: {
 			final BombKind k = ((Bomb) item).getBombKind();
 			final boolean added = bombs.add(k);
 			assert added;
-			return new InventoryAddResult.Impl(true, false, false, false);
+			result = new InventoryAddResult.Impl(true, false, false, false);
+			break;
 		}
 		case RING: {
 			final Ring ring = (Ring) item;
@@ -187,15 +190,17 @@ public final class SimpleInventory extends SkeletalInventory {
 			}
 			if (0 < equipped) {
 				final boolean right = isRightHandRingIndex(equipped);
-				return new InventoryAddResult.Impl(true, true, right, !right);
+				result = new InventoryAddResult.Impl(true, true, right, !right);
 			} else
-				return new InventoryAddResult.Impl(true, false, false, false);
+				result = new InventoryAddResult.Impl(true, false, false, false);
+			break;
 		}
 		case RUNIC: {
 			final RunicKind k = ((IRunic) item).getRunicKind();
 			final boolean added = runics.add(k);
 			assert added;
-			return new InventoryAddResult.Impl(true, false, false, false);
+			result = new InventoryAddResult.Impl(true, false, false, false);
+			break;
 		}
 		case WEAPON: {
 			final Weapon w = (Weapon) item;
@@ -205,36 +210,39 @@ public final class SimpleInventory extends SkeletalInventory {
 				/* Automatically equip it */
 				if (firstHand == item) {
 					Global.errLog(Tags.GAME, "Item got duplicated: " + item + ".");
-					return new InventoryAddResult.Impl(true, false, false, false);
+					result = new InventoryAddResult.Impl(true, false, false, false);
 				} else {
 					firstHand = w;
 					/* Added and equipped on right hand */
-					return new InventoryAddResult.Impl(true, true, true, false);
+					result = new InventoryAddResult.Impl(true, true, true, false);
 				}
 			} else if (secondHand == null) {
 				if (secondHand == item) {
 					Global.errLog(Tags.GAME, "Item got duplicated: " + item + ".");
-					return new InventoryAddResult.Impl(true, false, false, false);
+					result = new InventoryAddResult.Impl(true, false, false, false);
 				} else {
 					secondHand = w;
 					/* Added and equipped on left hand */
-					return new InventoryAddResult.Impl(true, true, false, true);
+					result = new InventoryAddResult.Impl(true, true, false, true);
 				}
 			} else
 				/* Added, but not equipped */
-				return new InventoryAddResult.Impl(true, false, false, false);
+				result = new InventoryAddResult.Impl(true, false, false, false);
+			break;
 		}
 		case POTION: {
 			final Potion k = (Potion) item;
 			final boolean added = potions.add(k);
 			assert added;
-			return new InventoryAddResult.Impl(true, false, false, false);
+			result = new InventoryAddResult.Impl(true, false, false, false);
+			break;
 		}
 		case SPELL: {
 			final Spell s = (Spell) item;
 			final boolean added = spells.add(s);
 			assert added;
-			return new InventoryAddResult.Impl(true, false, false, false);
+			result = new InventoryAddResult.Impl(true, false, false, false);
+			break;
 		}
 		case ARMOR: {
 			final Armor a = (Armor) item;
@@ -245,7 +253,8 @@ public final class SimpleInventory extends SkeletalInventory {
 				/* Automatically equip it */
 				wornArmor = a;
 			}
-			return new InventoryAddResult.Impl(true, equip, false, false);
+			result = new InventoryAddResult.Impl(true, equip, false, false);
+			break;
 		}
 		case SHIELD: {
 			final Shield s = (Shield) item;
@@ -256,10 +265,17 @@ public final class SimpleInventory extends SkeletalInventory {
 				/* Equip automatically */
 				secondHand = (ItemWithRunics) item;
 			}
-			return new InventoryAddResult.Impl(true, equip, false, false);
+			result = new InventoryAddResult.Impl(true, equip, false, false);
+			break;
 		}
 		}
-		throw Exceptions.newUnmatchedISE(item.getItemKind());
+		if (result == null)
+			throw Exceptions.newUnmatchedISE(item.getItemKind());
+
+		if (result.added())
+			size += 1;
+
+		return result;
 	}
 
 	@Override
@@ -485,6 +501,11 @@ public final class SimpleInventory extends SkeletalInventory {
 			return runics;
 		}
 		throw Exceptions.newUnmatchedISE(si);
+	}
+
+	@Override
+	protected int capacity() {
+		return maxNbItems;
 	}
 
 	protected boolean invariant() {

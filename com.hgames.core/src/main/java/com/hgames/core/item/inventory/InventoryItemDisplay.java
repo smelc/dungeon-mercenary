@@ -2,10 +2,12 @@ package com.hgames.core.item.inventory;
 
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.List;
 
 import com.hgames.core.IColoredStringProvider;
 import com.hgames.core.color.HColorCenter;
 import com.hgames.core.item.Item;
+import com.hgames.lib.collection.list.Lists;
 import com.hgames.lib.color.IColor;
 
 import squidpony.panel.IColoredString;
@@ -24,9 +26,13 @@ public class InventoryItemDisplay<T> implements IColoredStringProvider<T> {
 	/** The text to display */
 	public final IColoredString<T> display;
 
-	public InventoryItemDisplay(/*@Nullable*/Item item, IColoredString<T> display) {
+	public InventoryItemDisplay(/* @Nullable */Item item, IColoredString<T> display) {
 		this.display = display;
 		this.item = item;
+	}
+
+	public InventoryItemDisplay(IColoredString<T> display) {
+		this(null, display);
 	}
 
 	/**
@@ -34,7 +40,7 @@ public class InventoryItemDisplay<T> implements IColoredStringProvider<T> {
 	 * @return A variant of {@code this} where {@code s} has been appended.
 	 */
 	public InventoryItemDisplay<T> append(IColoredString<T> s) {
-		if (s.length() == 0)
+		if (s.isEmpty())
 			return this;
 		else {
 			final IColoredString.Impl<T> buf = new IColoredString.Impl<T>();
@@ -54,9 +60,9 @@ public class InventoryItemDisplay<T> implements IColoredStringProvider<T> {
 	 * @param in
 	 * @return {@code in} transformed into {@code cc}'s color.
 	 */
-	public static <T> ArrayList<InventoryItemDisplay<T>> transform(HColorCenter<T> cc,
+	public static <T> List<InventoryItemDisplay<T>> transform(HColorCenter<T> cc,
 			Collection<? extends InventoryItemDisplay<? extends IColor>> in) {
-		final ArrayList<InventoryItemDisplay<T>> result = new ArrayList<InventoryItemDisplay<T>>(in.size());
+		final ArrayList<InventoryItemDisplay<T>> result = Lists.newArrayListWithExpectedSize(in.size());
 		for (InventoryItemDisplay<? extends IColor> i : in)
 			result.add(new InventoryItemDisplay<T>(i.item, cc.translate(i.display)));
 		return result;
