@@ -26,7 +26,7 @@ import com.hgames.core.gridelement.wall.ForgeKind;
 import com.hgames.core.group.IGroup;
 import com.hgames.core.item.IItemGenerator;
 import com.hgames.core.level.BarrelKind;
-import com.hgames.core.level.DungeonContainer;
+import com.hgames.core.level.DungeonPrepper;
 import com.hgames.core.level.ILevelBuildingInstructions;
 import com.hgames.core.level.ILevelBuildingInstructions.LevelKind;
 import com.hgames.core.level.IQuest.QuestKind;
@@ -125,14 +125,14 @@ public class DMLevelGenerator implements LevelGenerator {
 	}
 
 	@Override
-	public ILevelBuildingInstructions getRawMap(HPool pool, int depth) throws UnbuildableLevel {
+	public ILevelBuildingInstructions getBuildingInstructions(HPool pool, int depth) throws UnbuildableLevel {
 		if (shouldLoadMastersOffice(depth)) {
 			/* Load */
 			loadMasterOfficeMap(pool);
 			if (masterOfficeMap == null || masterOfficeMap.isDisposed()) {
 				/* Fallback, coz loading failed */
 				assert !mastersOfficeAtDepth3;
-				return getRawMap(pool, depth);
+				return getBuildingInstructions(pool, depth);
 			} else
 				return masterOfficeMap;
 		} else if (shouldLoadSolidbridge(depth)) {
@@ -141,7 +141,7 @@ public class DMLevelGenerator implements LevelGenerator {
 			if (solidBridgeMap == null || solidBridgeMap.isDisposed()) {
 				/* Fallback, coz loading failed */
 				assert !goblinBridgeAtDepth5;
-				return getRawMap(pool, depth);
+				return getBuildingInstructions(pool, depth);
 			} else
 				return solidBridgeMap;
 		} else if (depth == Level.MAX_DEPTH - 1 && dragonsDenAtPenUltimateDepth) {
@@ -150,7 +150,7 @@ public class DMLevelGenerator implements LevelGenerator {
 			if (dragonsDenMap == null || dragonsDenMap.isDisposed()) {
 				/* Fallback, coz loading failed */
 				dragonsDenAtPenUltimateDepth = false;
-				return getRawMap(pool, depth);
+				return getBuildingInstructions(pool, depth);
 			} else
 				return dragonsDenMap;
 		} else {
@@ -175,16 +175,16 @@ public class DMLevelGenerator implements LevelGenerator {
 			/* Let monster generator configure the dungeon generator */
 			hmg.configure(monsters, depth, dgen);
 			/* This calls 'dgen.generate()' */
-			final DungeonContainer rawMap = dmg.getRawMap(dgen);
-			final MapOnlyLevelBuildingInstructions result = new MapOnlyLevelBuildingInstructions(monsters);
-			result.setDungeon(rawMap);
+			final DungeonPrepper prepper = dmg.getDungeonPrepper(dgen);
+			final MapOnlyLevelBuildingInstructions instructions = new MapOnlyLevelBuildingInstructions(monsters);
+			instructions.setDungeonPrepper(prepper);
 			/*
 			 * Give back generated dungeon to monster generator, to further build
-			 * instructions
+			 * instructions.
 			 */
-			final Map<IAnimate, Zone> placement = hmg.configure(monsters, depth, rawMap.getDungeon());
-			result.addPlacementInstruction(placement);
-			return result;
+			final Map<IAnimate, Zone> placement = hmg.configure(monsters, depth, dgen, prepper.getDungeon());
+			prepper.addPlacementInstruction(placement);
+			return instructions;
 		}
 	}
 

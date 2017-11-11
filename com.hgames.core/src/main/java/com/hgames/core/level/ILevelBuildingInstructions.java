@@ -9,7 +9,6 @@ import com.hgames.core.gridelement.wall.Altar.AltarKind;
 import com.hgames.core.gridelement.wall.ForgeKind;
 import com.hgames.core.level.IQuest.QuestKind;
 import com.hgames.core.monster.MKind;
-import com.hgames.rhogue.zone.Zone;
 
 import squidpony.squidmath.Coord;
 
@@ -21,14 +20,7 @@ public interface ILevelBuildingInstructions {
 	/** @return The monsters to put or null if determined differently. */
 	public /* @Nullable */ List<IAnimate> getMonsters();
 
-	/**
-	 * @param animate
-	 * @return The zone where to put {@code animate} (returned by
-	 *         {@link #getMonsters()}) or null if can be placed freely.
-	 */
-	public /* @Nullable */ Zone getPlacingZone(IAnimate animate);
-
-	public DungeonContainer getRawMap();
+	public DungeonPrepper getDungeonPrepper();
 
 	public int getWidth();
 
@@ -114,13 +106,13 @@ public interface ILevelBuildingInstructions {
 
 		@Override
 		public final int getWidth() {
-			final DungeonContainer rawMap = getRawMap();
+			final DungeonPrepper rawMap = getDungeonPrepper();
 			return rawMap.getDungeon().getWidth();
 		}
 
 		@Override
 		public final int getHeight() {
-			final DungeonContainer rawMap = getRawMap();
+			final DungeonPrepper rawMap = getDungeonPrepper();
 			return rawMap.getDungeon().getHeight();
 		}
 

@@ -191,6 +191,7 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 			 */
 			for (IAnimate player : players) {
 				/* This call updates 'player''s position */
+				/* initial==true: IEventHandler isn't notified, intended */
 				final boolean put = first.getAddService().addAnimateElementAtOrFallback(this, true, player, first.start,
 						stable, Direction.CARDINALS, false);
 				if (!put)
@@ -1013,8 +1014,8 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 	 */
 	/* If this method is changed, change buildReinitLevelInput too */
 	protected LevelInput<T> buildLevelInput(int depth) throws UnbuildableLevel {
-		final ILevelBuildingInstructions instructions = lg.getRawMap(global.pool, depth);
-		final Dungeon dungeon = instructions.getRawMap().getDungeon();
+		final ILevelBuildingInstructions instructions = lg.getBuildingInstructions(global.pool, depth);
+		final Dungeon dungeon = instructions.getDungeonPrepper().getDungeon();
 		final int width = dungeon.getWidth();
 		final int height = dungeon.getHeight();
 		return new Level.LevelInput<T>(global, ab, colorCenter, buildFreshLayers(width, height), width, height,

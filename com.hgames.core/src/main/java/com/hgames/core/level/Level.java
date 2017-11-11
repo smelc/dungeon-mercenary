@@ -99,7 +99,7 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 	public final int depth;
 
 	final Dungeon dungeon;
-	final DungeonContainer dungeonContainer;
+	final DungeonPrepper dprepper;
 
 	/** The background colors in the map */
 	protected transient T[][] backgroundColors;
@@ -186,13 +186,13 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 
 	/**
 	 * Computed by
-	 * {@link #createNewMonsterLessGrid(ILevelBuildingInstructions, HPool, RNG, RNG, IGridConfiguration, DungeonContainer, double)}
+	 * {@link #createNewMonsterLessGrid(ILevelBuildingInstructions, HPool, RNG, RNG, IGridConfiguration, DungeonPrepper, double)}
 	 */
 	protected transient Set<Coord> waterPerlinAffectedCells = new HashSet<Coord>(32);
 
 	/**
 	 * Computed by
-	 * {@link LevelPlacement#placeMonsters(LevelGenerator, IItemGenerator, DungeonContainer, Collection)}
+	 * {@link LevelPlacement#placeMonsters(LevelGenerator, IItemGenerator, DungeonPrepper, Collection)}
 	 * .
 	 */
 	protected transient Set<Coord> firePerlinAffectedCells = new HashSet<Coord>(4);
@@ -219,7 +219,7 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 	public final LevelExtras<T> extras = new LevelExtras<T>(this);
 	private transient CanGo canGo = new CanGo(this);
 
-	public static final int STARTING_DEPTH = 1;
+	public static final int STARTING_DEPTH = 2;
 
 	public static final int MAX_DEPTH = 14;
 
@@ -257,17 +257,16 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 		if (instructions == null)
 			throw new UnbuildableLevel("Instructions are null. This is an internal bug.");
 		this.levelKind = instructions.getLevelKind();
-		final DungeonContainer gmap = instructions.getRawMap();
-		this.dungeonContainer = gmap;
-		this.mandatoryPath = gmap.getMandatoryPath();
+		this.dprepper = instructions.getDungeonPrepper();
+		this.mandatoryPath = dprepper.getMandatoryPath();
 
-		this.dungeon = gmap.getDungeon();
+		this.dungeon = dprepper.getDungeon();
 
 		assert levelInput.layers.getNumberOfHorizontalVisibleCells() <= getWidth();
 		assert levelInput.layers.getNumberOfVerticalVisibleCells() <= getHeight();
 
 		final Pair<Grid<T>, List<Coord>> pair = createNewMonsterLessGrid(instructions, levelInput.ab,
-				levelInput.global.pool, stable, detail, config, gmap, lg.getTorchDistribution(depth));
+				levelInput.global.pool, stable, detail, config, dprepper, lg.getTorchDistribution(depth));
 		this.grid = pair.getFst();
 		assert grid.getWidth() == getWidth();
 		assert grid.getHeight() == getHeight();
@@ -303,22 +302,22 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 		placement.placeChests(lg.getNumberOfChests(depth), items, mandatoryPath);
 
 		/* This method requires 'perlinAffectedCells' to be set. */
-		placement.placeBarrels(lg, gmap);
+		placement.placeBarrels(lg, dprepper);
 
-		placement.placeAltars(lg.getAltars(), gmap);
+		placement.placeAltars(lg.getAltars(), dprepper);
 
 		final HPool pool = levelInput.global.getPool();
 
 		// 'iig' is used to place rewards close to dangerous monsters
-		this.monsters = placement.placeMonsters(pool, lg, iig, gmap, null);
+		this.monsters = placement.placeMonsters(lg, iig, dprepper, null);
 
 		final EnumMultiset<QuestKind> questsDone = EnumMultiset.noneOf(QuestKind.class);
 
 		if (levelKind.accepts(QuestKind.CEMETERY))
-			placement.placeCemetery(lg, gmap);
+			placement.placeCemetery(lg, dprepper);
 		if (levelKind.accepts(QuestKind.GOBLIN_KING) && levelKind.accepts(QuestKind.GOBLIN_QUEEN)) {
 			final ArrayList<IAnimate> acc = pool.obtainALA();
-			placement.placeGoblinThroneRoom(pool, lg, iig, gmap, acc, questsDone);
+			placement.placeGoblinThroneRoom(pool, lg, iig, dprepper, acc, questsDone);
 			// inamovible.addAll(acc);
 			monsters.addAll(acc);
 			pool.freeALA(acc);
@@ -1414,7 +1413,7 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 	 *         {@code rawMap}.
 	 */
 	protected Pair<Grid<T>, List<Coord>> createNewMonsterLessGrid(ILevelBuildingInstructions instructions,
-			ArrayBuilder<T> ab, HPool pool, RNG rng, RNG detail, IGridConfiguration config, DungeonContainer gmap,
+			ArrayBuilder<T> ab, HPool pool, RNG rng, RNG detail, IGridConfiguration config, DungeonPrepper gmap,
 			double torchDistribution) {
 		final int width = getWidth();
 		final int height = getHeight();

@@ -57,7 +57,7 @@ class LevelAddService implements ILevelAddService {
 			/* @Nullable */ Direction[] alts, boolean dry) {
 		/* Try 'c' exactly */
 		if (level.addWalkerAt(initial, ae, c, dry)) {
-			if (!dry)
+			if (!dry && !initial)
 				notifyPlacement(game, ae);
 			return true;
 		}
@@ -66,7 +66,8 @@ class LevelAddService implements ILevelAddService {
 		if (alts != null) {
 			for (Direction alt : alts) {
 				if (alt != null && level.addWalkerAt(initial, ae, c.translate(alt), dry)) {
-					notifyPlacement(game, ae);
+					if (!dry && !initial)
+						notifyPlacement(game, ae);
 					return true;
 				}
 			}

@@ -83,9 +83,9 @@ public class LevelGeneratorTest {
 
 	private static <T> void buildLevel(Global global, RNG stable, RNG detail, ArrayBuilder<T> ab, HColorCenter<T> hcc,
 			LevelGenerator lg, int depth) throws UnbuildableLevel {
-		final ILevelBuildingInstructions instructions = lg.getRawMap(global.pool, depth);
+		final ILevelBuildingInstructions instructions = lg.getBuildingInstructions(global.pool, depth);
 		hcc.setLevelColors(lg.getGridColors(depth));
-		final Dungeon dungeon = instructions.getRawMap().getDungeon();
+		final Dungeon dungeon = instructions.getDungeonPrepper().getDungeon();
 		final int width = dungeon.getWidth();
 		final int height = dungeon.getHeight();
 		final Layers<T> layers = new Layers<T>(ab, width, height);

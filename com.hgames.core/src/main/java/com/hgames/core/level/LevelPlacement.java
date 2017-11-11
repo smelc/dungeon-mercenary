@@ -69,6 +69,7 @@ public class LevelPlacement extends LightLevelPlacement {
 	private /* @Nullable */ MonstersFactory monstersFactory;
 
 	protected static final Direction[] BUFFER = new Direction[9];
+	protected static final Coord[] FOUR_CORNERS = new Coord[4];
 
 	LevelPlacement(Level<?> level, /* @Nullable */ ILevelBuildingInstructions instructions, RNG stable, RNG detail) {
 		super(level, stable, detail);
@@ -79,7 +80,7 @@ public class LevelPlacement extends LightLevelPlacement {
 	 * This method mutes {@link Level#floors} and
 	 * {@link Level#altarAffectedPerlinCells}.
 	 */
-	void placeAltars(EnumMap<AltarKind, Integer> map, DungeonContainer gmap) {
+	void placeAltars(EnumMap<AltarKind, Integer> map, DungeonPrepper gmap) {
 		if (instructions != null && instructions.getAltars() != null) {
 			placeAltarsAsInstructed();
 			return;
@@ -110,7 +111,8 @@ public class LevelPlacement extends LightLevelPlacement {
 				continue;
 			final AltarKind ak = entry.getKey();
 			nextAltar: while (0 < nb && !availables.isEmpty()) {
-				for (Zone z : availables) {
+				for (Zone z_ : availables) {
+					final Zone z = z_.getDelegate();
 					if (!(z instanceof Rectangle))
 						continue;
 					final Rectangle room = (Rectangle) z;
@@ -120,7 +122,7 @@ public class LevelPlacement extends LightLevelPlacement {
 						final boolean placed = placeAltar(center, pk, ak, true, false);
 						assert placed;
 						/* does 'availables'.remove(room): */
-						gmap.bookRoom(room);
+						gmap.bookAvailableRoom(z_);
 						nb -= 1;
 						continue nextAltar;
 					}
@@ -215,67 +217,54 @@ public class LevelPlacement extends LightLevelPlacement {
 		}
 	}
 
-	void placeBarrels(LevelGenerator lg, DungeonContainer gmap) {
+	void placeBarrels(LevelGenerator lg, DungeonPrepper gmap) {
 		final Map<Coord, BarrelKind> barrels = instructions.getBarrels();
 		if (barrels != null) {
 			placeBarrelsAsInstructed(barrels);
 			return;
 		}
 
-		/* Auto generate barrels */
+		/* Generate barrels randomly */
 
-		final int nbBarrelsSpots = lg.getNumberOfBarrelsSpots(level.depth);
-		if (nbBarrelsSpots == 0)
-			/* Nothing to do */
-			return;
-
-		List<Rectangle> rectangles = new ArrayList<Rectangle>(16);
-		for (Zone z : gmap.getAvailableRooms()) {
-			if (z instanceof Rectangle)
-				rectangles.add((Rectangle) z);
-		}
-		stable.shuffleInPlace(rectangles);
-		final int nbr = rectangles.size();
-
-		int spotsPlaced = 0;
-
-		final int[] nbBarrelsInSpot = new int[nbBarrelsSpots];
-		for (int i = 0; i < nbBarrelsSpots; i++)
-			nbBarrelsInSpot[i] = 1 + stable.nextInt(4);
-
-		final BarrelKind[] barrelKind = new BarrelKind[nbBarrelsSpots];
-		final Coord[] corners = new Coord[4];
-
-		for (int roomIndex = 0; roomIndex < nbr && spotsPlaced < nbBarrelsSpots; roomIndex++) {
-			final Rectangle room = rectangles.get(roomIndex);
-			final int howManyBarrels = nbBarrelsInSpot[spotsPlaced];
-			BarrelKind bk = barrelKind[spotsPlaced];
-			if (bk == null) {
-				/* Initialize it */
-				bk = lg.getBarrelKind();
-				barrelKind[spotsPlaced] = bk;
-			}
-			assert bk != null;
-			/* Dry trial */
-			if (placeBarrelsIn(gmap, room, howManyBarrels, bk, true, corners)) {
-				/* Place */
-				final boolean success = placeBarrelsIn(gmap, room, howManyBarrels, bk, false, corners);
-				assert success;
-				spotsPlaced++;
-				// Book the room to avoid interferences with other features
-				gmap.bookRoom(room);
-			} else {
-				if (Global.DEBUG) {
-					Global.log(Tags.GENERATION,
-							"Could not place barrels spot of size " + howManyBarrels + " in room: " + room, false);
-				}
-			}
+		int nbSpots = lg.getNumberOfBarrelsSpots(level.depth);
+		while (0 < nbSpots) {
+			final int howManyBarrels = 1 + stable.nextInt(4);
+			final boolean placed = placeBarrel(gmap, howManyBarrels, lg.getBarrelKind());
+			if (placed)
+				nbSpots--;
+			else
+				break;
 		}
 
-		final int missing = (nbBarrelsSpots - spotsPlaced);
-		if (0 < missing)
-			Global.log(Tags.GENERATION, "Could not place " + missing + " barrel spot" + (missing == 1 ? "" : "s"),
+		if (0 < nbSpots)
+			Global.log(Tags.GENERATION, "Could not place " + nbSpots + " barrel spot" + (nbSpots == 1 ? "" : "s"),
 					false);
+	}
+
+	/** @return Whether the placement was successful. */
+	private boolean placeBarrel(DungeonPrepper prepper, int howManyBarrels, BarrelKind bk) {
+		assert bk != null;
+		final List<Zone> rooms = prepper.getAvailableRooms();
+		final int nbr = rooms.size();
+
+		for (int i = 0; i < nbr; i++) {
+			final Zone z = rooms.get(i);
+			final Zone room_ = z.getDelegate();
+			if (!(room_ instanceof Rectangle))
+				continue;
+			final Rectangle room = (Rectangle) room_;
+			/* Dry trial */
+			if (placeBarrelsIn(prepper, room, howManyBarrels, bk, true)) {
+				/* Place */
+				final boolean success = placeBarrelsIn(prepper, room, howManyBarrels, bk, false);
+				assert success;
+				// Book the room to avoid interferences with other features
+				prepper.bookAvailableRoom(z);
+				return true;
+			}
+		}
+
+		return false;
 	}
 
 	private void placeBarrelsAsInstructed(Map<Coord, BarrelKind> barrels) {
@@ -342,14 +331,13 @@ public class LevelPlacement extends LightLevelPlacement {
 	 *            A shared buffer of size 4.
 	 * @return {@code true} if the barrel spot could be placed
 	 */
-	private boolean placeBarrelsIn(DungeonContainer gmap, Rectangle room, int howMany, BarrelKind bk, boolean dry,
-			Coord[] corners_) {
+	private boolean placeBarrelsIn(DungeonPrepper gmap, Rectangle room, int howMany, BarrelKind bk, boolean dry) {
 		assert bk != null;
-		final Coord[] corners = Rectangle.Utils.getAll4Corners(room, corners_);
-		assert 4 <= corners.length;
+		Rectangle.Utils.getAll4Corners(room, FOUR_CORNERS);
+		assert 4 == FOUR_CORNERS.length;
 		for (int i = 0; i < 4; i++) {
 			prepareDirectionsBuffer(i);
-			if (placeBarrelsAround(gmap, corners[i], howMany, bk, dry)) {
+			if (placeBarrelsAround(gmap, FOUR_CORNERS[i], howMany, bk, dry)) {
 				if (!dry && Global.DEBUG)
 					Global.log(Tags.GENERATION, "Placed a barrel spot of size " + howMany + " in corner #" + i + " of "
 							+ room.toString().toLowerCase(), false);
@@ -391,7 +379,7 @@ public class LevelPlacement extends LightLevelPlacement {
 			BUFFER[j] = BUFFER[j - 1].counterClockwise();
 	}
 
-	private boolean placeBarrelsAround(DungeonContainer gmap, Coord walkable, int howMany, BarrelKind bk, boolean dry) {
+	private boolean placeBarrelsAround(DungeonPrepper gmap, Coord walkable, int howMany, BarrelKind bk, boolean dry) {
 		assert bk != null;
 		if (level.waterPerlinAffectedCells == null) {
 			if (Global.DEBUG)
@@ -570,7 +558,7 @@ public class LevelPlacement extends LightLevelPlacement {
 	 *            Where to record the monster if placed.
 	 * @return Whether the monster could be placed
 	 */
-	boolean placeDangerousMonster(IItemGenerator iig, DungeonContainer gmap, IAnimate dangerous,
+	boolean placeDangerousMonster(IItemGenerator iig, DungeonPrepper gmap, IAnimate dangerous,
 			Collection<IAnimate> acc) {
 		final MKind mkind = dangerous.getMonsterKind();
 		final boolean initial = true;
@@ -599,7 +587,7 @@ public class LevelPlacement extends LightLevelPlacement {
 			if (put) {
 				level.putRedCarpet(detail, zone);
 				level.addRedCarpetZone(zone, null);
-				gmap.bookRoom(zone);
+				gmap.bookAvailableRoom(zone);
 				/* Put a reward next to the dangerous monster */
 				placeItem(new NineOrTenCellsZone(dangerous.toCoord(), false), iig.getReward(stable, level.depth),
 						false);
@@ -627,8 +615,8 @@ public class LevelPlacement extends LightLevelPlacement {
 	 *            Where to add monsters that have been placed
 	 * @return Whether 'monster' could be placed.
 	 */
-	boolean placeMonstersGroup(LevelGenerator lg, DungeonContainer gmap, IAnimate monster, IGroup group_,
-			Coord candidate, Collection<IAnimate> result) {
+	boolean placeMonstersGroup(LevelGenerator lg, DungeonPrepper gmap, IAnimate monster, IGroup group_, Coord candidate,
+			Collection<IAnimate> result) {
 		final Set<IAnimate> members = group_.getMembers();
 		final MKind mkind = monster.getMonsterKind();
 		final boolean waterborn = mkind.isWaterborn();
@@ -693,7 +681,7 @@ public class LevelPlacement extends LightLevelPlacement {
 	 * @return Whether a cemetary was placed.
 	 */
 	/* We don't need to record monsters, because they are engraved */
-	boolean placeCemetery(LevelGenerator lg, DungeonContainer gmap) {
+	boolean placeCemetery(LevelGenerator lg, DungeonPrepper gmap) {
 		if (instructions != null && instructions.getTombs() != null) {
 			placeTombsAsInstructed();
 			return false;
@@ -960,9 +948,10 @@ public class LevelPlacement extends LightLevelPlacement {
 	 * @param inamovible
 	 *            Where to record monsters that should not be moved afterwards, or
 	 *            null.
+	 * 
 	 * @return Monsters that have been placed.
 	 */
-	HashSet<IAnimate> placeMonsters(HPool pool, LevelGenerator lg, IItemGenerator iig, DungeonContainer gmap,
+	HashSet<IAnimate> placeMonsters(LevelGenerator lg, IItemGenerator iig, DungeonPrepper gmap,
 			/* @Nullable */ Collection<IAnimate> inamovible) {
 		if (instructions != null && instructions.getAnimates() != null) {
 			Global.infoLog(Tags.GENERATION, "Placing monsters as instructed");
@@ -996,29 +985,14 @@ public class LevelPlacement extends LightLevelPlacement {
 				/* Done already, happens if 'monster' is part of a group */
 				continue;
 
+			/* Possible zones where to put the monster, or null if none */
 			possibleZones.clear();
 
-			final MKind monsterKind = monster.getMonsterKind();
-			final boolean waterborn = monsterKind.isWaterborn();
+			final MKind mk = monster.getMonsterKind();
+			final boolean waterborn = mk.isWaterborn();
 			final boolean flying = monster.isFlying();
-			final boolean recordZone;
-			/* Possible zones where to put the monster, or null if none */
-			if (waterborn) {
-				possibleZones.add(new ListZone(level.deepWaters));
-				recordZone = false;
-			} else if (monsterKind.isFlying()) {
-				final FMKind fkind = monsterKind.toFlyingKind();
-				if (fkind != null && fkind.mustBeOnChasmInitially()) {
-					possibleZones.addAll(gmap.getChasms());
-					recordZone = !fkind.canLeaveInitialChasm();
-				} else {
-					possibleZones.add(new ListZone(stable.nextBoolean() ? level.chasms : level.floors));
-					recordZone = false;
-				}
-			} else {
-				possibleZones.add(new ListZone(level.floors));
-				recordZone = false;
-			}
+			final boolean recordZone = fillPlacingZone(gmap, monster, possibleZones);
+			assert !possibleZones.isEmpty() : "No zone to place " + monster;
 
 			final boolean dangerous = lg.isDangerous(level.depth, monster.getMonsterKind());
 			if (dangerous) {
@@ -1076,6 +1050,42 @@ public class LevelPlacement extends LightLevelPlacement {
 		}
 
 		return result;
+	}
+
+	/**
+	 * Fills {@code possibleZones} with the possible zones where to place
+	 * {@code monster}.
+	 * 
+	 * @return Whether the placing zone of {@code monster} should be set within
+	 *         {@code monster}.
+	 */
+	private boolean fillPlacingZone(DungeonPrepper gmap, IAnimate monster, Collection<Zone> possibleZones) {
+		assert possibleZones.isEmpty();
+		final Zone placingZone = gmap.getPlacingZone(monster);
+		final MKind mk = monster.getMonsterKind();
+		final boolean waterborn = mk.isWaterborn();
+		if (placingZone != null) {
+			possibleZones.add(placingZone);
+			return false;
+		} else {
+			/* No zone specified by the prepper */
+			if (waterborn) {
+				possibleZones.add(new ListZone(level.deepWaters));
+				return false;
+			} else if (mk.isFlying()) {
+				final FMKind fkind = mk.toFlyingKind();
+				if (fkind != null && fkind.mustBeOnChasmInitially() && gmap.hasChasm()) {
+					possibleZones.addAll(gmap.getChasms());
+					return !fkind.canLeaveInitialChasm();
+				} else {
+					possibleZones.add(new ListZone(stable.nextBoolean() ? level.chasms : level.floors));
+					return false;
+				}
+			} else {
+				possibleZones.add(new ListZone(level.floors));
+				return false;
+			}
+		}
 	}
 
 	private HashSet<IAnimate> placeMonstersAsInstructed() {
@@ -1283,7 +1293,7 @@ public class LevelPlacement extends LightLevelPlacement {
 	 * @param acc
 	 *            Where to record created monsters.
 	 */
-	boolean placeGoblinThroneRoom(HPool pool, LevelGenerator lg, IItemGenerator ig, DungeonContainer rmap,
+	boolean placeGoblinThroneRoom(HPool pool, LevelGenerator lg, IItemGenerator ig, DungeonPrepper rmap,
 			Collection<IAnimate> acc, EnumMultiset<QuestKind> questsDone) {
 		final int d = level.depth;
 		final IQuestGenerator qg = lg.getQuestGenerator();
@@ -1298,20 +1308,24 @@ public class LevelPlacement extends LightLevelPlacement {
 		} else
 			mustBeAbandoned = false;
 		assert !(queen && king);
-		final Iterator<Zone> it = rmap.getAvailableRectangles();
+		final List<Zone> rooms = rmap.getAvailableRooms();
 		final ByRef<Zone> redCarpetZone = ByRef.make(null);
-		while (it.hasNext()) {
-			// Safe cast, by 'getAvailableRectangles'
-			final Rectangle rectRoom = (Rectangle) it.next();
-			if (rectRoom.getWidth() < 5)
+		final int nbr = rooms.size();
+		for (int i = 0; i < nbr; i++) {
+			final Zone z = rooms.get(i);
+			final Zone room_ = rooms.get(i);
+			if (!(room_ instanceof Rectangle))
 				continue;
-			if (rectRoom.getHeight() < 5)
+			final Rectangle room = (Rectangle) room_;
+			if (room.getWidth() < 5)
+				continue;
+			if (room.getHeight() < 5)
 				continue;
 			/* The default */
-			redCarpetZone.set(rectRoom);
-			if (buildGoblinThroneRoom(pool, ig, rmap, rectRoom, queen, mustBeAbandoned, redCarpetZone, acc)) {
+			redCarpetZone.set(room);
+			if (buildGoblinThroneRoom(pool, ig, rmap, room, queen, mustBeAbandoned, redCarpetZone, acc)) {
 				/* Book the room */
-				rmap.bookRoom(rectRoom);
+				rmap.bookAvailableRoom(z);
 				final Zone redCarpet = redCarpetZone.get();
 				if (redCarpet == null)
 					Global.errLog(Tags.GENERATION, "Red carpet zone of gobling throne room is null.");
@@ -1331,7 +1345,7 @@ public class LevelPlacement extends LightLevelPlacement {
 	 * @param acc
 	 *            Where to add created monsters.
 	 */
-	private boolean buildGoblinThroneRoom(HPool pool, IItemGenerator iig, DungeonContainer rmap, Rectangle room,
+	private boolean buildGoblinThroneRoom(HPool pool, IItemGenerator iig, DungeonPrepper rmap, Rectangle room,
 			boolean queenOrKing, boolean mustBeAbandoned, ByRef<Zone> redCarpetZone, Collection<IAnimate> acc) {
 		if (Global.DEBUG)
 			Global.infoLog(Tags.GENERATION, "Starting to generate a goblin throne room at " + room);
@@ -1492,7 +1506,7 @@ public class LevelPlacement extends LightLevelPlacement {
 		}
 	}
 
-	private boolean putChestInThroneRoomAt(DungeonContainer rmap, Coord c, /* @Nullable */ Item item) {
+	private boolean putChestInThroneRoomAt(DungeonPrepper rmap, Coord c, /* @Nullable */ Item item) {
 		if (!DungeonUtility.inLevel(level.grid.map, c))
 			return false;
 		final Collection<Coord> mandatoryPath = rmap.getMandatoryPath();

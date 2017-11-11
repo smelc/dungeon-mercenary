@@ -1,11 +1,9 @@
 package com.hgames.core.level;
 
-import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.EnumSet;
 import java.util.HashSet;
-import java.util.Iterator;
 import java.util.List;
 import java.util.Queue;
 import java.util.Set;
@@ -37,6 +35,7 @@ import com.hgames.core.gridelement.wall.Torch;
 import com.hgames.core.gridelement.wall.VanillaWall;
 import com.hgames.core.item.Item;
 import com.hgames.core.pool.HPool;
+import com.hgames.lib.collection.list.Lists;
 import com.hgames.lib.collection.multiset.EnumMultiset;
 import com.hgames.lib.iterable.Iterables;
 import com.hgames.rhogue.Tags;
@@ -413,24 +412,27 @@ public class LightLevelPlacement {
 			assert false;
 			return Collections.emptyList();
 		}
-		final DungeonContainer gmap = level.dungeonContainer;
+		final DungeonPrepper gmap = level.dprepper;
 
 		List<Coord> result = null;
 
 		int i = 0;
 
-		final Iterator<Zone> it = gmap.getAvailableRectangles();
-		while (it.hasNext()) {
-			// Safe castm by 'getAvailableRectangles'
-			final Rectangle room = (Rectangle) it.next();
+		final List<Zone> rooms = gmap.getAvailableRooms();
+		final int nbr = rooms.size();
+		for (int j = 0; j < nbr; j++) {
+			final Zone room_ = rooms.get(j).getDelegate();
+			if (!(room_ instanceof Rectangle))
+				continue;
+			final Rectangle room = (Rectangle) room_;
 			if (bound <= i)
 				break;
 			i++;
 
-			final Coord center = Rectangle.Utils.center(room);
+			final Coord center = room.getCenter();
 			if (isValidAltarCenter(gmap, pk, center)) {
 				if (result == null)
-					result = new ArrayList<Coord>();
+					result = Lists.newArrayList();
 				result.add(center);
 			}
 		}
@@ -907,7 +909,7 @@ public class LightLevelPlacement {
 		throw Utils.newUnmatchedMapCellKind(mc);
 	}
 
-	protected boolean isValidAltarCenter(DungeonContainer gmap, AltarAffectedPerlinCells.PatternKind pk, Coord center) {
+	protected boolean isValidAltarCenter(DungeonPrepper gmap, AltarAffectedPerlinCells.PatternKind pk, Coord center) {
 		if (!level.grid.isInGrid(center)) {
 			assert false;
 			return false;

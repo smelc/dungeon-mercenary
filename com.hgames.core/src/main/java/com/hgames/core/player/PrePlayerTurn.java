@@ -81,7 +81,7 @@ public class PrePlayerTurn<T> {
 					/* Monochromatism went OFF */
 					game.setColorFilter(null);
 				}
-				final int nbc = cooldowning.size();
+				final int nbc = cooldowning == null ? 0 : cooldowning.size();
 				for (int i = 0; i < nbc; i++) {
 					final Spell spell = cooldowning.get(i);
 					assert spell != null;

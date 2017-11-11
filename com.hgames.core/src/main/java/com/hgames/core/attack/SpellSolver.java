@@ -1081,7 +1081,7 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 						if (teleported.getLevel() != levelAtStart || levelAtStart.extras.getWalkerAt(dest) != null)
 							/* Something changed */
 							return;
-						final boolean added = levelAtStart.getAddService().addAnimateElementAt(game, true, teleported,
+						final boolean added = levelAtStart.getAddService().addAnimateElementAt(game, false, teleported,
 								dest, Direction.OUTWARDS, false);
 						if (added) {
 							if (game.getExtras().visibleFromAPlayer(levelAtStart, dest))

@@ -5,18 +5,15 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.HashSet;
-import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 import java.util.Queue;
 
 import com.hgames.core.Global;
 import com.hgames.core.Utils;
-import com.hgames.lib.Predicate;
-import com.hgames.lib.iterator.Iterators;
+import com.hgames.core.gridelement.IAnimate;
 import com.hgames.rhogue.Tags;
 import com.hgames.rhogue.generation.map.Dungeon;
-import com.hgames.rhogue.zone.Rectangle;
 import com.hgames.rhogue.zone.Zone;
 
 import squidpony.squidmath.AStarSearch;
@@ -29,9 +26,10 @@ import squidpony.squidmath.Coord;
  * 
  * @author smelC
  */
-public class DungeonContainer implements Serializable {
+public class DungeonPrepper implements Serializable {
 
 	protected final Dungeon dungeon;
+	protected Map<IAnimate, Zone> placement;
 
 	/**
 	 * The path between stairs, that should not be blocked. Only consists of
@@ -46,7 +44,7 @@ public class DungeonContainer implements Serializable {
 
 	private static final long serialVersionUID = 2525254932069601265L;
 
-	public DungeonContainer(Dungeon dungeon, HashSet<Coord> pathBetweenStairs) {
+	public DungeonPrepper(Dungeon dungeon, HashSet<Coord> pathBetweenStairs) {
 		this.dungeon = dungeon;
 		this.pathBetweenStairs = pathBetweenStairs;
 	}
@@ -55,7 +53,7 @@ public class DungeonContainer implements Serializable {
 	 * @throws Exception
 	 *             If no (player-walkable) path between stairs can be found.
 	 */
-	public DungeonContainer(Dungeon dungeon) throws Exception {
+	public DungeonPrepper(Dungeon dungeon) throws Exception {
 		this.dungeon = dungeon;
 
 		final double[][] aStarMap = Searchs.astarMapForStairsPath(dungeon.getMap());
@@ -76,6 +74,12 @@ public class DungeonContainer implements Serializable {
 		this.pathBetweenStairs = Utils.toHashSet(path);
 	}
 
+	public void addPlacementInstruction(Map<IAnimate, Zone> map) {
+		if (this.placement != null)
+			Global.errLog(Tags.GENERATION, "Instructions for placing monsters are specified twice");
+		this.placement = map;
+	}
+
 	public Dungeon getDungeon() {
 		return dungeon;
 	}
@@ -93,7 +97,6 @@ public class DungeonContainer implements Serializable {
 	 * @return The rooms of this map. Generated on demand and then cached. A
 	 *         reference to this class' inner state is returned.
 	 */
-	// FIXME CH Rename me to getAvailableRooms
 	public List<Zone> getAvailableRooms() {
 		if (availableRooms == null) {
 			availableRooms = new ArrayList<Zone>(dungeon.getRooms());
@@ -107,38 +110,33 @@ public class DungeonContainer implements Serializable {
 		return availableRooms;
 	}
 
-	private static final Predicate<Zone> IS_RECTANGLE = new Predicate<Zone>() {
-		@Override
-		public boolean apply(Zone t) {
-			return t instanceof Rectangle;
-		}
-	};
-
 	/**
-	 * @return The subset of {@link #getAvailableRooms()} that are rectangles. It is
-	 *         safe to cast the returned values.
+	 * @param room
+	 *            The room to book, NOT its delegate.
 	 */
-	public Iterator<Zone> getAvailableRectangles() {
-		return Iterators.filter(getAvailableRooms().iterator(), IS_RECTANGLE);
-	}
-
-	public void bookRoom(Zone room) {
+	public void bookAvailableRoom(Zone room) {
 		if (availableRooms == null) {
 			Global.errLog(Tags.GENERATION, "Cannot book a room before computing them");
 			return;
 		}
-		final boolean rmed = availableRooms.remove(room);
-		if (!rmed)
-			Global.errLog(Tags.GENERATION, "Room (" + room + ") already booked. A bug is likely lurking.");
+		boolean rmed = availableRooms.remove(room);
+		if (!rmed) {
+			Global.errLog(Tags.GENERATION, "Room (" + room + ") could not be booked. A bug is likely lurking.");
+			rmed = availableRooms.remove(room.getDelegate());
+			if (rmed)
+				Global.errLog(Tags.GENERATION, "But its delegate room could be booked.");
+			else
+				Global.errLog(Tags.GENERATION, "And its delegate room could not be booked either.");
+		}
 	}
 
-	public int getIndex(Rectangle r) {
-		final Integer idx = roomToIndex.get(r);
-		if (idx == null) {
-			Global.errLog(Tags.GENERATION, "No such rectangle room:" + r + ". A bug is likely lurking");
-			return -1;
-		} else
-			return idx;
+	/**
+	 * @param animate
+	 * @return The zone where to put {@code animate} (returned by
+	 *         {@link #getMonsters()}) or null if can be placed freely.
+	 */
+	public /* @Nullable */ Zone getPlacingZone(IAnimate animate) {
+		return placement == null ? null : placement.get(animate);
 	}
 
 	public boolean hasChasm() {

@@ -18,7 +18,7 @@ public interface MapGenerator {
 	 * @return The dungeon built.
 	 * @throws UnbuildableLevel
 	 */
-	public DungeonContainer getRawMap(DungeonGenerator dgen) throws UnbuildableLevel;
+	public DungeonPrepper getDungeonPrepper(DungeonGenerator dgen) throws UnbuildableLevel;
 
 	public /* @Nullable */ TilesetType getTilesetType(int depth);
 

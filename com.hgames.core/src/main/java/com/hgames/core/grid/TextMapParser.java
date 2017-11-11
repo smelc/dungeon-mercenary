@@ -12,7 +12,7 @@ import com.hgames.core.gridelement.wall.Altar.AltarKind;
 import com.hgames.core.gridelement.wall.ForgeKind;
 import com.hgames.core.gridelement.wall.ItemOnWall;
 import com.hgames.core.level.BarrelKind;
-import com.hgames.core.level.DungeonContainer;
+import com.hgames.core.level.DungeonPrepper;
 import com.hgames.core.level.ILevelBuildingInstructions;
 import com.hgames.core.level.ILevelBuildingInstructions.LevelKind;
 import com.hgames.core.level.Level;
@@ -23,7 +23,6 @@ import com.hgames.rhogue.Tags;
 import com.hgames.rhogue.generation.map.DungeonAdapter;
 import com.hgames.rhogue.generation.map.DungeonSymbol;
 import com.hgames.rhogue.generation.map.draw.DungeonSymbolArrayDrawer;
-import com.hgames.rhogue.zone.Zone;
 
 import squidpony.squidgrid.Direction;
 import squidpony.squidmath.Coord;
@@ -675,7 +674,7 @@ public class TextMapParser {
 		// FIXME CH Rename me
 		protected DungeonSymbol[][] cmap;
 
-		protected DungeonContainer wrapper;
+		protected DungeonPrepper wrapper;
 
 		/*
 		 * If you add a field initialized by querying the pool, don't forget to update
@@ -727,13 +726,7 @@ public class TextMapParser {
 		}
 
 		@Override
-		public /* @Nullable */ Zone getPlacingZone(IAnimate animate) {
-			/* getAnimates() is used instead */
-			return null;
-		}
-
-		@Override
-		public DungeonContainer getRawMap() {
+		public DungeonPrepper getDungeonPrepper() {
 			return wrapper;
 		}
 
@@ -902,7 +895,7 @@ public class TextMapParser {
 				return;
 			}
 			final DungeonAdapter adapter = new DungeonAdapter(cmap);
-			this.wrapper = new DungeonContainer(adapter.build());
+			this.wrapper = new DungeonPrepper(adapter.build());
 		}
 
 		private String present(Coord c) {

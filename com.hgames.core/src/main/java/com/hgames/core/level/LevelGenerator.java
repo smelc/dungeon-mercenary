@@ -32,7 +32,7 @@ public interface LevelGenerator extends Serializable {
 	/** A debug-only method */
 	public boolean isInitialized();
 
-	public ILevelBuildingInstructions getRawMap(HPool pool, int depth) throws UnbuildableLevel;
+	public ILevelBuildingInstructions getBuildingInstructions(HPool pool, int depth) throws UnbuildableLevel;
 
 	/**
 	 * @param depth
