@@ -47,9 +47,9 @@ import com.hgames.rhogue.Tags;
 import com.hgames.rhogue.generation.map.Dungeon;
 import com.hgames.rhogue.generation.map.DungeonGenerator;
 import com.hgames.rhogue.generation.map.lifetime.OneShot;
-import com.hgames.rhogue.generation.map.rgenerator.CircularRoomGenerator;
 import com.hgames.rhogue.generation.map.rgenerator.DelegatingRoomGenerator;
 import com.hgames.rhogue.generation.map.rgenerator.IRoomGenerator;
+import com.hgames.rhogue.generation.map.rgenerator.ShallowCircularRoomGenerator;
 import com.hgames.rhogue.generation.monsters.generator.DelegatingMG;
 import com.hgames.rhogue.generation.monsters.generator.IMonstersGenerator;
 import com.hgames.rhogue.generation.monsters.generator.MonstersGenerator;
@@ -130,7 +130,7 @@ public class DMNewNewMonsterGenerator implements HMonstersGenerator, Serializabl
 	public void configure(List<IAnimate> monsters, int depth, DungeonGenerator dgen) {
 		if (depth == 2 && contains(monsters, MKind.CHAOS_FAIRY, 1)) {
 			// See other #configure method too
-			final IRoomGenerator croom = new CircularRoomGenerator(new RNG());
+			final IRoomGenerator croom = new ShallowCircularRoomGenerator(new RNG());
 			dgen.installRoomGenerator(new DelegatingRoomGenerator(croom, CHAOS_FAIRY_ROOM), 100, new OneShot());
 		}
 	}

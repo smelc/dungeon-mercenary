@@ -2,7 +2,6 @@ package com.hgames.core.level;
 
 import java.io.Serializable;
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
@@ -140,13 +139,11 @@ public class DungeonPrepper implements Serializable {
 	}
 
 	public boolean hasChasm() {
-		// FIXME CH Implement me
-		return false;
+		return !getChasms().isEmpty();
 	}
 
 	public List<Zone> getChasms() {
-		// FIXME CH Implement me
-		return Collections.<Zone>emptyList();
+		return dungeon.getChasms();
 	}
 
 	public List<Zone> getCorridors() {

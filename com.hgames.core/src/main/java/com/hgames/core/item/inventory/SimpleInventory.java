@@ -393,13 +393,13 @@ public final class SimpleInventory extends SkeletalInventory {
 				Lists.multiAdd(result, IRunic.Util.getReadOnlyLevel1(k), count);
 			}
 		}
-		if (!onlyEligibleToRunics) {
+		if (!onlyEligibleToRunics && bombs != null) {
 			for (BombKind k : bombs.keySet()) {
 				final int count = bombs.count(k);
 				Lists.multiAdd(result, Bombs.getReadOnly(k), count);
 			}
 		}
-		if (!onlyEligibleToRunics) {
+		if (!onlyEligibleToRunics && potions != null) {
 			for (Potion k : potions.keySet()) {
 				final int count = potions.count(k);
 				Lists.multiAdd(result, k, count);
