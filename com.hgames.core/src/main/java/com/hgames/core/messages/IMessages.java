@@ -14,6 +14,7 @@ import com.hgames.core.gridelement.floor.BombOrBarrel;
 import com.hgames.core.gridelement.wall.Altar;
 import com.hgames.core.gridelement.wall.Forge;
 import com.hgames.core.gridelement.wall.ForgeKind;
+import com.hgames.core.gridelement.wall.Statue;
 import com.hgames.core.item.IRunic;
 import com.hgames.core.item.IRunic.RunicActionKind;
 import com.hgames.core.item.IRunic.RunicKind;
@@ -352,6 +353,8 @@ public interface IMessages extends com.hgames.rhogue.messages.IMessages {
 	public String anAltar(Altar.AltarKind ak);
 
 	public String aForge(ForgeKind fk);
+
+	public String aStatue(Statue statue);
 
 	public String addPlusThreeToRunicOf(boolean a);
 

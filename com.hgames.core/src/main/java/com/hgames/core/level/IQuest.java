@@ -22,6 +22,8 @@ public interface IQuest {
 		ASSASSIN_CORRIDOR,
 		/** Rooms whose walls close when you enter it */
 		CLOSING_ROOM_TRAP, CEMETERY,
+		/** Statue that cracks when you walk nearby */
+		CRACKING_STATUE,
 		/** Throne room with goblin king */
 		GOBLIN_KING,
 		/** Throne room with goblin queen */
@@ -41,6 +43,7 @@ public interface IQuest {
 			switch (this) {
 			case ABANDONED_THRONE_ROOM:
 			case CEMETERY:
+			case CRACKING_STATUE:
 			case GOBLIN_KING:
 			case GOBLIN_QUEEN:
 				return null;

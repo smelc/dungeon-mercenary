@@ -1,7 +1,9 @@
 package com.hgames.core.dungeonmercenary;
 
+import java.util.Collections;
 import java.util.EnumMap;
 import java.util.HashSet;
+import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -23,6 +25,7 @@ import com.hgames.core.gridelement.IAnimate;
 import com.hgames.core.gridelement.wall.Altar;
 import com.hgames.core.gridelement.wall.Altar.AltarKind;
 import com.hgames.core.gridelement.wall.ForgeKind;
+import com.hgames.core.gridelement.wall.Statue;
 import com.hgames.core.group.IGroup;
 import com.hgames.core.item.IItemGenerator;
 import com.hgames.core.level.BarrelKind;
@@ -158,7 +161,7 @@ public class DMLevelGenerator implements LevelGenerator {
 			final HMonstersGenerator hmg = getMonsterGenerator();
 			final List<IAnimate> monsters;
 			{
-				final IMonstersGenerator<MKind, IAnimate> mgen = hmg.getDepthSpecificGenerator(depth);
+				final IMonstersGenerator<MKind, IAnimate> mgen = hmg.getDepthSpecificGenerator(depth, false);
 				final int mnum = getNumberOfMonsters(depth);
 				monsters = Lists.newArrayListWithExpectedSize(mnum);
 				mgen.generate(mf, stable, monsters, mnum);
@@ -348,6 +351,45 @@ public class DMLevelGenerator implements LevelGenerator {
 				result.put(stable.getRandomElement(ForgeKind.values()), 1);
 			}
 		}
+		return result;
+	}
+
+	@Override
+	public List<Statue> getNonCrackingStatues(int depth) {
+		int nb = 0;
+		if (depth == 1)
+			nb++;
+		else {
+			while (stable.nextInt(101) <= 8 && nb <= 8)
+				/* 8% chance */
+				nb++;
+		}
+		if (nb == 0)
+			return Collections.emptyList();
+
+		final IMonstersGenerator<MKind, IAnimate> mg = getMonsterGenerator().getDepthSpecificGenerator(depth, true);
+		final List<IAnimate> acc = Lists.newArrayListWithExpectedSize(nb);
+		mg.generate(mf, stable, acc, nb);
+		final int nbm = acc.size();
+		if (nbm == 0) {
+			// required for the cycling iterator to work in the else
+			Global.errLog(Tags.GENERATION, "Cannot generate statues");
+			return Collections.emptyList();
+		}
+
+		final List<Statue> result = Lists.newArrayListWithExpectedSize(nb);
+		final Iterator<IAnimate> cyclingIt = Lists.newCyclingIterator(acc);
+		while (0 < nb) {
+			assert cyclingIt.hasNext();
+			final IAnimate animate = cyclingIt.next();
+			result.add(Statue.createNonCrackingStatue(animate.getMonsterKind()));
+			nb--;
+		}
+
+		if (Global.DEBUG)
+			Global.infoLog(Tags.GENERATION,
+					"Requesting placement of " + result.size() + " statue" + (result.size() == 1 ? "" : "s"));
+
 		return result;
 	}
 

@@ -60,7 +60,6 @@ import com.hgames.rhogue.zone.SingleCellZone;
 import com.hgames.rhogue.zone.Zone;
 
 import squidpony.squidmath.Coord;
-import squidpony.squidmath.RNG;
 
 /**
  * The mosnter generator used in Dungeon Mercenary.
@@ -112,7 +111,7 @@ public class DMNewNewMonsterGenerator implements HMonstersGenerator, Serializabl
 	}
 
 	@Override
-	public IMonstersGenerator<MKind, IAnimate> getDepthSpecificGenerator(int depth) {
+	public IMonstersGenerator<MKind, IAnimate> getDepthSpecificGenerator(int depth, boolean exotic) {
 		if (sleepers == null) {
 			/* this has been deserialized */
 			sleepers = EnumMultiset.noneOf(MKind.class);
@@ -121,7 +120,7 @@ public class DMNewNewMonsterGenerator implements HMonstersGenerator, Serializabl
 
 		final IMonstersGenerator<MKind, IAnimate> base = generate(depth);
 		assert base != null;
-		return new Interceptor(base);
+		return exotic ? base : new Interceptor(base);
 	}
 
 	private static final int CHAOS_FAIRY_ROOM = 0;
@@ -130,7 +129,7 @@ public class DMNewNewMonsterGenerator implements HMonstersGenerator, Serializabl
 	public void configure(List<IAnimate> monsters, int depth, DungeonGenerator dgen) {
 		if (depth == 2 && contains(monsters, MKind.CHAOS_FAIRY, 1)) {
 			// See other #configure method too
-			final IRoomGenerator croom = new ShallowCircularRoomGenerator(new RNG());
+			final IRoomGenerator croom = new ShallowCircularRoomGenerator();
 			dgen.installRoomGenerator(new DelegatingRoomGenerator(croom, CHAOS_FAIRY_ROOM), 100, new OneShot());
 		}
 	}
@@ -362,6 +361,9 @@ public class DMNewNewMonsterGenerator implements HMonstersGenerator, Serializabl
 	}
 
 	/**
+	 * The filler of {@link DMNewNewMonsterGenerator#generateds} and
+	 * {@link DMNewNewMonsterGenerator#sleepers}.
+	 * 
 	 * @author smelC
 	 */
 	private class Interceptor extends DelegatingMG<MKind, IAnimate> {

@@ -17,7 +17,15 @@ import com.hgames.rhogue.zone.Zone;
  */
 public interface HMonstersGenerator extends Serializable {
 
-	public IMonstersGenerator<MKind, IAnimate> getDepthSpecificGenerator(int depth);
+	/**
+	 * @param depth
+	 * @param exotic
+	 *            Whether the generator will be used for something exotic (like
+	 *            generating statues, corpses). In this case, some internal
+	 *            functionalities are disabled.
+	 * @return The generator to use.
+	 */
+	public IMonstersGenerator<MKind, IAnimate> getDepthSpecificGenerator(int depth, boolean exotic);
 
 	/**
 	 * @param monsters

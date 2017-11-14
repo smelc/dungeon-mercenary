@@ -26,15 +26,13 @@ public interface ILevelMapService {
 	public Dungeon getDungeon();
 
 	/**
-	 * Please don't go crazy on this method, especially if {@code mandatory}
-	 * holds.
+	 * Please don't go crazy on this method, especially if {@code mandatory} holds.
 	 * 
 	 * @param mandatory
-	 *            Whether it's for the mandatory path. In this case only
-	 *            cardinal movements are allowed.
+	 *            Whether it's for the mandatory path. In this case only cardinal
+	 *            movements are allowed.
 	 * @return The path between (xstart, ystart) and (xend, yend), that can be
-	 *         walls; if any. This method handles that these cells aren't
-	 *         walkable.
+	 *         walls; if any. This method handles that these cells aren't walkable.
 	 */
 	public /* @Nullable */ Queue<Coord> getPathBetweenWalls(int xstart, int ystart, int xend, int yend,
 			boolean mandatory);

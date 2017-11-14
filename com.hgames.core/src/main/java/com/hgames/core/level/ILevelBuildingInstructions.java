@@ -77,6 +77,7 @@ public interface ILevelBuildingInstructions {
 			case ABANDONED_THRONE_ROOM:
 			case CEMETERY:
 			case CLOSING_ROOM_TRAP:
+			case CRACKING_STATUE:
 			case GOBLIN_KING:
 			case GOBLIN_QUEEN:
 			case PRISONER_ROOM:

@@ -539,6 +539,7 @@ public abstract class AIForAll<T> extends SkeletalAI<IAnimate> {
 				case CHEST:
 				case FORGE:
 				case ITEM_ON_RACK:
+				case STATUE:
 				case TORCH:
 				case VANILLA:
 					return false;

@@ -44,7 +44,7 @@ public interface IBloodSpatterColorProvider extends IFGColorProvider {
 
 		}
 
-		public static IBloodSpatterColorProvider[] LEVELS = new IBloodSpatterColorProvider[11];
+		public static final IBloodSpatterColorProvider[] LEVELS = new IBloodSpatterColorProvider[11];
 
 		static {
 			for (int i = 0; i < 11; i++)

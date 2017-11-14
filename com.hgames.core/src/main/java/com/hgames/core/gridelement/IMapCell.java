@@ -14,12 +14,12 @@ import com.hgames.core.color.IBloodSpatterColorProvider;
 import com.hgames.core.color.IFGColorProvider;
 import com.hgames.core.grid.Constants;
 import com.hgames.core.gridelement.floor.AnimateOrItemOrTrap;
+import com.hgames.core.gridelement.floor.AnimateOrItemOrTrap.AITKind;
 import com.hgames.core.gridelement.floor.BarrelOnFloor;
 import com.hgames.core.gridelement.floor.FireStatus;
 import com.hgames.core.gridelement.floor.FloorTerrain;
 import com.hgames.core.gridelement.floor.IDoor;
 import com.hgames.core.gridelement.floor.IFloorFeature;
-import com.hgames.core.gridelement.floor.AnimateOrItemOrTrap.AITKind;
 import com.hgames.core.gridelement.floor.IFloorFeature.FloorFeatureKind;
 import com.hgames.core.item.IRunics;
 import com.hgames.core.item.Item;
@@ -42,7 +42,8 @@ public interface IMapCell extends com.hgames.rhogue.grid.IMapCell, Serializable 
 	public char toDraw(CellDrawingConfiguration cdc);
 
 	/**
-	 * @return The element from which the foreground color must be drawn
+	 * @return The element from which the foreground color must be drawn. Changes
+	 *         for cells that can host something (floor and chasms).
 	 */
 	public/* @Nullable */IFGColorProvider getFGColorProvider(CellDrawingConfiguration cdc);
 
@@ -56,8 +57,8 @@ public interface IMapCell extends com.hgames.rhogue.grid.IMapCell, Serializable 
 	 * @param flying
 	 *            Whether the animate is flying now
 	 * @return Whether this cell is eligible to receive an {@link IAnimate}. If
-	 *         {@code true}, guarantees this isn't a wall (among other things,
-	 *         see implem).
+	 *         {@code true}, guarantees this isn't a wall (among other things, see
+	 *         implem).
 	 */
 	public boolean canPutAnimate(boolean initial, boolean waterborn, boolean flying, boolean engraved);
 
@@ -78,8 +79,8 @@ public interface IMapCell extends com.hgames.rhogue.grid.IMapCell, Serializable 
 	public FloorTerrain getLiquidOrPlant();
 
 	/**
-	 * @return Why this element triggers telepathy, if it does. This method
-	 *         returns BELOW in priority, if there are multiple causes.
+	 * @return Why this element triggers telepathy, if it does. This method returns
+	 *         BELOW in priority, if there are multiple causes.
 	 */
 	public /* @Nullable */ TelepathyTrigger telepathyTrigger();
 
@@ -202,8 +203,8 @@ public interface IMapCell extends com.hgames.rhogue.grid.IMapCell, Serializable 
 		public abstract void addWalker(IAnimate srcWalker);
 
 		/**
-		 * @return The element on the floor, if any. For example traps and walls
-		 *         are there.
+		 * @return The element on the floor, if any. For example traps and walls are
+		 *         there.
 		 */
 		public abstract /* @Nullable */ItemOrTrap getOnFloor();
 
@@ -225,13 +226,11 @@ public interface IMapCell extends com.hgames.rhogue.grid.IMapCell, Serializable 
 		protected int bloodSpatter = 0;
 
 		/*
-		 * If this enum is extended, all callers of 'hasAnyAttribute' should be
-		 * checked.
+		 * If this enum is extended, all callers of 'hasAnyAttribute' should be checked.
 		 */
 		public static enum FloorAttribute {
 			/*
-			 * Don't change the order, we rely on Barrel being before Item (see
-			 * FA-ORDER).
+			 * Don't change the order, we rely on Barrel being before Item (see FA-ORDER).
 			 */
 			DOOR, ON_FIRE, BARREL, ITEM, TRAP
 		}
@@ -250,8 +249,8 @@ public interface IMapCell extends com.hgames.rhogue.grid.IMapCell, Serializable 
 		}
 
 		/**
-		 * An instance with some liquid, that hasn't been seen by any team, and
-		 * isn't a door.
+		 * An instance with some liquid, that hasn't been seen by any team, and isn't a
+		 * door.
 		 */
 		public Floor(FloorTerrain lop) {
 			this(null, null, null, lop, null, null);
@@ -267,8 +266,8 @@ public interface IMapCell extends com.hgames.rhogue.grid.IMapCell, Serializable 
 		 *            The liquid/plant filling this cell.
 		 */
 		private Floor(/* @Nullable */IAnimate walking, /* @Nullable */ ItemOrTrap onFloor,
-				/* @Nullable */IAnimate below, /* @Nullable */FloorTerrain lop,
-				/* @Nullable */ IFloorFeature feature, /* @Nullable */ FireStatus fs) {
+				/* @Nullable */IAnimate below, /* @Nullable */FloorTerrain lop, /* @Nullable */ IFloorFeature feature,
+				/* @Nullable */ FireStatus fs) {
 			super(walking);
 			this.feature = feature;
 			this.fireStatus = fs;
@@ -283,8 +282,8 @@ public interface IMapCell extends com.hgames.rhogue.grid.IMapCell, Serializable 
 		 * If you want to check everything that's on the floor, better call
 		 * {@link #hasAttribute(FloorAttribute)}.
 		 * 
-		 * @return The element on the floor, if any. For example traps and walls
-		 *         are there.
+		 * @return The element on the floor, if any. For example traps and walls are
+		 *         there.
 		 */
 		@Override
 		public/* @Nullable */ItemOrTrap getOnFloor() {
@@ -292,9 +291,8 @@ public interface IMapCell extends com.hgames.rhogue.grid.IMapCell, Serializable 
 		}
 
 		/**
-		 * @return The element below the floor, if any. For example if a
-		 *         creature is buried on this cell, this method returns
-		 *         something.
+		 * @return The element below the floor, if any. For example if a creature is
+		 *         buried on this cell, this method returns something.
 		 */
 		public/* @Nullable */IAnimate getBuried() {
 			return buried;
@@ -400,16 +398,14 @@ public interface IMapCell extends com.hgames.rhogue.grid.IMapCell, Serializable 
 				if (this.walker == null)
 					this.walker = walkerToAdd;
 				else
-					Global.errLog(Tags.GAME,
-							"Cannot place two walkers on a single location. Ignoring new one");
+					Global.errLog(Tags.GAME, "Cannot place two walkers on a single location. Ignoring new one");
 			}
 
 			if (onFloorToAdd != null) {
 				if (this.onFloor == null)
 					this.onFloor = onFloorToAdd;
 				else
-					Global.errLog(Tags.GAME,
-							"Cannot place two item/traps on a single location. Ignoring new one");
+					Global.errLog(Tags.GAME, "Cannot place two item/traps on a single location. Ignoring new one");
 			}
 
 			if (below != null) {
@@ -557,8 +553,7 @@ public interface IMapCell extends com.hgames.rhogue.grid.IMapCell, Serializable 
 		}
 
 		/**
-		 * @return Whether {@link #getBarrelKind()} returns something non-
-		 *         {@code null}.
+		 * @return Whether {@link #getBarrelKind()} returns something non- {@code null}.
 		 */
 		public boolean hasBarrel() {
 			return feature != null && feature.getFloorFeatureKind() == FloorFeatureKind.BARREL;
@@ -737,8 +732,7 @@ public interface IMapCell extends com.hgames.rhogue.grid.IMapCell, Serializable 
 		 * @param color
 		 *            Whether the result is used for the color.
 		 */
-		private AnimateOrItemOrTrap getAnimateOrItemOrTrapToDraw(CellDrawingConfiguration cdc,
-				boolean color) {
+		private AnimateOrItemOrTrap getAnimateOrItemOrTrapToDraw(CellDrawingConfiguration cdc, boolean color) {
 			if (walker != null && !cdc.ignoreWalker && (!Animates.isHidden(walker) || color))
 				return walker;
 			else if (onFloor != null && onFloor != cdc.phantom)
@@ -770,8 +764,7 @@ public interface IMapCell extends com.hgames.rhogue.grid.IMapCell, Serializable 
 		private static final long serialVersionUID = 2734028008770593149L;
 
 		@Override
-		public final boolean canPutAnimate(boolean initial, boolean waterborn, boolean flying,
-				boolean engraved) {
+		public final boolean canPutAnimate(boolean initial, boolean waterborn, boolean flying, boolean engraved) {
 			return false;
 		}
 
@@ -808,7 +801,7 @@ public interface IMapCell extends com.hgames.rhogue.grid.IMapCell, Serializable 
 		 * @author smelC
 		 */
 		public static enum WallKind {
-			ALTAR, BOOKSHELF, CHEST, FORGE, ITEM_ON_RACK, STAIR, TORCH, VANILLA;
+			ALTAR, BOOKSHELF, CHEST, FORGE, ITEM_ON_RACK, STAIR, STATUE, TORCH, VANILLA;
 		}
 
 	}

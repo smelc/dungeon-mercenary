@@ -48,6 +48,7 @@ import com.hgames.core.gridelement.wall.Chest;
 import com.hgames.core.gridelement.wall.Forge;
 import com.hgames.core.gridelement.wall.ItemOnWall;
 import com.hgames.core.gridelement.wall.Stair;
+import com.hgames.core.gridelement.wall.Statue;
 import com.hgames.core.item.Item;
 import com.hgames.core.item.potion.Potion;
 import com.hgames.core.level.Level;
@@ -621,6 +622,12 @@ public class StatusPanel extends Actor implements IStatusPanel {
 			genericPut(batch, null, x, y, width, toDisplay, highlight);
 			return;
 		}
+		case STATUE: {
+			final Statue statue = (Statue) e;
+			putSymAndText(batch, statue.getSymbol(), hcc.getFGColor(statue), game.getMessages().aStatue(statue),
+					hcc.getWhite(), x, y, width, highlight);
+			return;
+		}
 		}
 		throw Utils.newUnmatchedISE(e.getRightPartKind());
 	}
@@ -1090,6 +1097,10 @@ public class StatusPanel extends Actor implements IStatusPanel {
 		case STAIR: {
 			final Stair stair = (Stair) elem;
 			return externalHighlights.contains(stair);
+		}
+		case STATUE: {
+			final Statue statue = (Statue) elem;
+			return externalHighlights.contains(statue);
 		}
 		}
 		throw Utils.newUnmatchedISE(elem.getRightPartKind());

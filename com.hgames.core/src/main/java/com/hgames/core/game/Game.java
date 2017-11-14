@@ -974,6 +974,7 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 			case ITEM:
 			case ITEM_ON_RACK:
 			case STAIR:
+			case STATUE:
 				add |= true;
 				break;
 			case BOOKSHELF:

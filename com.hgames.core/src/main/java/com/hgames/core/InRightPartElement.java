@@ -9,6 +9,7 @@ import com.hgames.core.gridelement.wall.Chest;
 import com.hgames.core.gridelement.wall.Forge;
 import com.hgames.core.gridelement.wall.ItemOnRack;
 import com.hgames.core.gridelement.wall.Stair;
+import com.hgames.core.gridelement.wall.Statue;
 import com.hgames.core.item.Item;
 import com.hgames.core.level.BarrelKind;
 import com.hgames.lib.color.IColor;
@@ -50,7 +51,9 @@ public interface InRightPartElement {
 		/** The kind identifying {@link Item} */
 		ITEM,
 		/** The kind identifying {@link Stair} */
-		STAIR;
+		STAIR,
+		/** The kind identifying {@link Statue} */
+		STATUE;
 	}
 
 	/**

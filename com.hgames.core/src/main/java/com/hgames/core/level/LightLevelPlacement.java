@@ -4,7 +4,9 @@ import java.util.Collection;
 import java.util.Collections;
 import java.util.EnumSet;
 import java.util.HashSet;
+import java.util.Iterator;
 import java.util.List;
+import java.util.NoSuchElementException;
 import java.util.Queue;
 import java.util.Set;
 
@@ -31,6 +33,7 @@ import com.hgames.core.gridelement.wall.ForgeKind;
 import com.hgames.core.gridelement.wall.ItemOnRack;
 import com.hgames.core.gridelement.wall.Stair;
 import com.hgames.core.gridelement.wall.Stair.StairKind;
+import com.hgames.core.gridelement.wall.Statue;
 import com.hgames.core.gridelement.wall.Torch;
 import com.hgames.core.gridelement.wall.VanillaWall;
 import com.hgames.core.item.Item;
@@ -558,6 +561,7 @@ public class LightLevelPlacement {
 						case FORGE:
 						case ITEM_ON_RACK:
 						case STAIR:
+						case STATUE:
 						case TORCH:
 							/* Do not place chest next to those */
 							return false;
@@ -659,6 +663,7 @@ public class LightLevelPlacement {
 			case CHEST:
 			case FORGE:
 			case STAIR:
+			case STATUE:
 			case ITEM_ON_RACK:
 			case TORCH:
 				return false;
@@ -727,6 +732,155 @@ public class LightLevelPlacement {
 			assert !level.floors.contains(c);
 			level.set(x, y, itemOnRack);
 		}
+		return true;
+	}
+
+	/**
+	 * @param zshuffle
+	 *            Whether to shuffle zones. Useful if placing multiple statues in a
+	 *            row.
+	 */
+	/* This method must be consistent with LevelPlacement::placeStatues */
+	public Iterable<Coord> getStatuePlacementIterable(boolean zshuffle) {
+		final Dungeon dungeon = level.dungeon;
+		final Iterator<Zone> it;
+		if (zshuffle) {
+			final List<Zone> rooms = Lists.newArrayList(dungeon.getRooms());
+			stable.shuffleInPlace(rooms);
+			it = rooms.iterator();
+		} else
+			it = dungeon.getRooms().iterator();
+		return new Iterable<Coord>() {
+			@Override
+			public Iterator<Coord> iterator() {
+				return new Iterator<Coord>() {
+
+					Iterator<Coord> current = null;
+
+					@Override
+					public boolean hasNext() {
+						while (current == null || !current.hasNext()) {
+							if (!it.hasNext())
+								return false;
+							/* Statues are on the internal border */
+							current = it.next().getInternalBorder().iterator();
+						}
+						assert current != null && current.hasNext();
+						return true;
+					}
+
+					@Override
+					public Coord next() {
+						if (hasNext())
+							return current.next();
+						else
+							throw new NoSuchElementException();
+					}
+
+					@Override
+					public void remove() {
+						throw new UnsupportedOperationException();
+					}
+				};
+			}
+		};
+	}
+
+	public boolean placeStatue(Coord c, Statue statue, boolean dry) {
+		final IMapCell mc = level.getMapCellAt(c);
+		if (mc == null)
+			return false;
+		for (Direction dir : Direction.OUTWARDS) {
+			final Coord next = c.translate(dir);
+			final IMapCell neighbor = level.getMapCellAt(next);
+			if (neighbor == null)
+				/* On the map's edge, it's okay */
+				continue;
+			switch (neighbor.getMapCellKind()) {
+			case CHASM:
+			case FLOOR:
+				continue;
+			case WALL:
+				final IMapCell.Wall wall = (IMapCell.Wall) neighbor;
+				switch (wall.getWallKind()) {
+				case ALTAR:
+				case CHEST:
+				case FORGE:
+				case ITEM_ON_RACK:
+				case STAIR:
+				case STATUE:
+					/* Do not place statue next to those */
+					return false;
+				case BOOKSHELF:
+				case TORCH:
+				case VANILLA:
+					continue;
+				}
+			}
+			throw Utils.newUnmatchedMapCellKind(neighbor);
+		}
+
+		switch (mc.getMapCellKind()) {
+		case CHASM:
+			return false;
+		case FLOOR:
+			final IMapCell.Floor floor = (IMapCell.Floor) mc;
+			if (floor.hasAnyAttribute() || floor.hasWalker())
+				return false;
+			final FloorTerrain ft = floor.getLiquidOrPlant();
+			if (ft != null) {
+				switch (ft.kind) {
+				case BENCH:
+				case CHASM_NEIGHBOR:
+				case DEEP_WATER:
+				case LAVA:
+				case MUD:
+				case SHALLOW_WATER:
+				case TOMB:
+					/* Don't want to replace those with a statue */
+					return false;
+				case GRASS:
+				case GRAVAS:
+				case HIGH_GRASS:
+					break;
+				}
+			}
+			break;
+		case WALL:
+			final IMapCell.Wall wall = (IMapCell.Wall) mc;
+			switch (wall.getWallKind()) {
+			case ALTAR:
+			case BOOKSHELF:
+			case CHEST:
+			case FORGE:
+			case ITEM_ON_RACK:
+			case STAIR:
+			case STATUE:
+				/* Do not replace those by a statue */
+				return false;
+			case TORCH:
+			case VANILLA:
+				break;
+			}
+			break;
+		}
+
+		final Zone zone = level.dungeon.findZoneContaining(c);
+		if (zone == null) {
+			assert false;
+			return false;
+		}
+
+		for (Direction dir : Direction.OUTWARDS) {
+			final Zone neighbor = level.dungeon.findZoneContaining(c.translate(dir));
+			if (neighbor != null && neighbor != zone)
+				/* We don't a statue to be at the border of two zones */
+				return false;
+		}
+
+		if (!dry)
+			level.set(c.x, c.y, statue);
+
 		return true;
 	}
 

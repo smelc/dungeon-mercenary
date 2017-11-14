@@ -16,6 +16,7 @@ import com.hgames.core.gridelement.wall.Bookshelf;
 import com.hgames.core.gridelement.wall.Chest;
 import com.hgames.core.gridelement.wall.Forge;
 import com.hgames.core.gridelement.wall.ItemOnRack;
+import com.hgames.core.gridelement.wall.Statue;
 import com.hgames.core.gridelement.wall.Torch;
 import com.hgames.core.level.AltarAffectedPerlinCells.PatternKind;
 import com.hgames.core.level.ILevelFovService;
@@ -78,6 +79,8 @@ public class WallTeleporter extends ThingTeleporter<IMapCell.Wall> {
 				return Collections.emptyList();
 			}
 			return llp.getStairPlacementIterable(upOrDown, 256);
+		case STATUE:
+			return llp.getStatuePlacementIterable(false);
 		case TORCH:
 			return llp.getTorchPlacementIterable(128);
 		case VANILLA:
@@ -142,6 +145,13 @@ public class WallTeleporter extends ThingTeleporter<IMapCell.Wall> {
 					Global.infoLog(Tags.GENERATION, "Destroying stair at " + srcCoord);
 			}
 			return works;
+		}
+		case STATUE: {
+			final Statue statue = (Statue) src;
+			final boolean placed = placement.placeStatue(destCoord, statue, false);
+			if (placed)
+				destroyWall(srcCoord);
+			return placed;
 		}
 		case TORCH: {
 			final Torch torch = (Torch) src;

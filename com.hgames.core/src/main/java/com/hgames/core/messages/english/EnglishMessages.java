@@ -22,6 +22,7 @@ import com.hgames.core.gridelement.wall.Altar;
 import com.hgames.core.gridelement.wall.Altar.AltarKind;
 import com.hgames.core.gridelement.wall.Forge;
 import com.hgames.core.gridelement.wall.ForgeKind;
+import com.hgames.core.gridelement.wall.Statue;
 import com.hgames.core.item.IRunic;
 import com.hgames.core.item.IRunic.RunicActionKind;
 import com.hgames.core.item.IRunic.RunicKind;
@@ -1130,6 +1131,19 @@ public class EnglishMessages extends MessagesSkeleton {
 			return "A human forge";
 		}
 		throw Utils.newUnmatchedISE(fk);
+	}
+
+	@Override
+	public String aStatue(Statue statue) {
+		final MKind mk = statue.getMKind();
+		final String mks = presentMonsterKind(mk);
+		final StringBuilder result = new StringBuilder();
+		result.append("A statue of a");
+		if (startsWithVowel(mks))
+			result.append("n");
+		result.append(" ");
+		result.append(mks);
+		return result.toString();
 	}
 
 	@Override
@@ -2416,6 +2430,9 @@ public class EnglishMessages extends MessagesSkeleton {
 			break;
 		case STAIR:
 			toAdd = "stair";
+			break;
+		case STATUE:
+			toAdd = "statue";
 			break;
 		case TORCH:
 			toAdd = "torch";

@@ -24,6 +24,7 @@ import com.hgames.core.gridelement.floor.FloorTerrain.Kind;
 import com.hgames.core.gridelement.wall.Altar.AltarKind;
 import com.hgames.core.gridelement.wall.Bookshelf;
 import com.hgames.core.gridelement.wall.ForgeKind;
+import com.hgames.core.gridelement.wall.Statue;
 import com.hgames.core.gridelement.wall.VanillaWall;
 import com.hgames.core.group.IGroup;
 import com.hgames.core.group.IGroup.GroupKind;
@@ -1211,6 +1212,7 @@ public class LevelPlacement extends LightLevelPlacement {
 				case FORGE:
 				case ITEM_ON_RACK:
 				case STAIR:
+				case STATUE:
 				case TORCH:
 					Global.errLog(Tags.CUSTOM_MAP, "Skipping bookshelf on " + wall.getWallKind());
 					continue;
@@ -1685,6 +1687,7 @@ public class LevelPlacement extends LightLevelPlacement {
 			case FORGE:
 			case ITEM_ON_RACK:
 			case STAIR:
+			case STATUE:
 			case TORCH:
 			case VANILLA:
 				return false;
@@ -1692,6 +1695,55 @@ public class LevelPlacement extends LightLevelPlacement {
 			throw Utils.newUnmatchedISE(wall.getWallKind());
 		}
 		throw Utils.newUnmatchedMapCellKind(mc);
+	}
+
+	/**
+	 * @param nb
+	 *            The number of statues to put.
+	 * @param cracking
+	 *            Whether the statues are cracking.
+	 * @return The number of statues placed
+	 */
+	/*
+	 * This method must be consistent with
+	 * LightLevelPlacement::getStatuePlacementIterable
+	 */
+	int placeStatues(HPool pool, List<Statue> statues, boolean dry) {
+		final int nbs = statues.size();
+		int result = 0;
+		if (nbs == 0)
+			return result;
+		final ArrayList<Zone> rooms = pool.obtainALZ();
+		rooms.addAll(level.dungeon.getRooms());
+		final int nbr = rooms.size();
+		int sidx = 0;
+		nextStatue: while (result < nbs && sidx < nbs) {
+			assert 0 <= sidx && sidx < nbs;
+			stable.shuffle(rooms);
+			final Statue statue = statues.get(sidx);
+			for (int i = 0; i < nbr; i++) {
+				final Zone room = rooms.get(i);
+				final List<Coord> coords = room.getInternalBorder();
+				final int nbc = coords.size();
+				for (int j = 0; j < nbc; j++) {
+					final Coord c = coords.get(j);
+					if (placeStatue(c, statue, dry)) {
+						result++;
+						sidx++;
+						continue nextStatue;
+					}
+				}
+			}
+			/* Could not place some statue, do not try anymore */
+			break;
+		}
+		pool.freeALZ(rooms);
+		if (!dry) {
+			if (Global.DEBUG)
+				Global.infoLog(Tags.GENERATION,
+						result + " statue" + (result == 1 ? "" : "s") + " placed (" + nbs + " requested)");
+		}
+		return result;
 	}
 
 	private static final <T> void takeHalf(List<T> l, boolean firstHalf, List<T> buf) {

@@ -38,6 +38,7 @@ import com.hgames.core.gridelement.floor.IKey;
 import com.hgames.core.gridelement.wall.Altar;
 import com.hgames.core.gridelement.wall.Stair;
 import com.hgames.core.gridelement.wall.Stair.StairKind;
+import com.hgames.core.gridelement.wall.Statue;
 import com.hgames.core.gridelement.wall.Torch;
 import com.hgames.core.gridelement.wall.VanillaWall;
 import com.hgames.core.item.IItemGenerator;
@@ -160,6 +161,8 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 	/* Please keep me private */
 	private final HashSet<IAnimate> monsters;
 
+	// FIXME CH It'd better not to have these fields and maintain #dungeon
+
 	/** Contains shallow waters */
 	transient List<Coord> floors;
 	protected transient List<Coord> chasms;
@@ -219,7 +222,7 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 	public final LevelExtras<T> extras = new LevelExtras<T>(this);
 	private transient CanGo canGo = new CanGo(this);
 
-	public static final int STARTING_DEPTH = 2;
+	public static final int STARTING_DEPTH = 1;
 
 	public static final int MAX_DEPTH = 14;
 
@@ -295,23 +298,24 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 		placeCorpses(lg, stable);
 
 		final List<Item> items = iig.getItems(stable, depth);
-
 		final LevelPlacement placement = new LevelPlacement(this, instructions, stable, detail);
+		final HPool pool = levelInput.global.getPool();
 
 		/* This method mutes 'items' and #floors */
 		placement.placeChests(lg.getNumberOfChests(depth), items, mandatoryPath);
-
 		/* This method requires 'perlinAffectedCells' to be set. */
 		placement.placeBarrels(lg, dprepper);
-
 		placement.placeAltars(lg.getAltars(), dprepper);
 
-		final HPool pool = levelInput.global.getPool();
+		final EnumMultiset<QuestKind> questsDone = EnumMultiset.noneOf(QuestKind.class);
+
+		/* Place statues before monsters, as statues consume floors */
+		final List<Statue> ncs = lg.getNonCrackingStatues(depth);
+		/* This method mutes #floors */
+		placement.placeStatues(pool, ncs, false);
 
 		// 'iig' is used to place rewards close to dangerous monsters
 		this.monsters = placement.placeMonsters(lg, iig, dprepper, null);
-
-		final EnumMultiset<QuestKind> questsDone = EnumMultiset.noneOf(QuestKind.class);
 
 		if (levelKind.accepts(QuestKind.CEMETERY))
 			placement.placeCemetery(lg, dprepper);
@@ -793,22 +797,22 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 			return;
 		}
 
-		Boolean chasmBefore = null;
-		Boolean floorBefore = null;
+		Boolean chasmBefore_ = null;
+		Boolean floorBefore_ = null;
 		boolean doorBefore = false;
 		switch (before.getMapCellKind()) {
 		case CHASM:
-			chasmBefore = true;
-			floorBefore = false;
+			chasmBefore_ = true;
+			floorBefore_ = false;
 			break;
 		case FLOOR:
-			chasmBefore = false;
-			floorBefore = true;
+			chasmBefore_ = false;
+			floorBefore_ = true;
 			doorBefore = ((IMapCell.Floor) before).hasDoor();
 			break;
 		case WALL:
-			chasmBefore = false;
-			floorBefore = false;
+			chasmBefore_ = false;
+			floorBefore_ = false;
 			break;
 		}
 
@@ -816,10 +820,12 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 		if (!done)
 			return;
 
+		final boolean chasmBefore = chasmBefore_;
+		final boolean floorBefore = floorBefore_;
+
 		final DungeonSymbol rms = novel.toRawMapSymbol();
 		updateRawMap(x, y, rms);
 		updateSearchMaps(x, y, rms);
-		assert floorBefore != null && chasmBefore != null;
 
 		final Coord c = Coord.get(x, y);
 		switch (novel.getMapCellKind()) {
@@ -834,7 +840,7 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 				backgroundColors[x][y] = colorCenter.getLevelColors().getFloorBG().get(0);
 				floors.add(c);
 			}
-			break;
+			return;
 		case CHASM:
 			if (!chasmBefore) {
 				if (floorBefore)
@@ -843,10 +849,19 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 				backgroundColors[x][y] = colorCenter.getLevelColors().getChasm(Layer.BG);
 				chasms.add(c);
 			}
-			break;
+			return;
 		case WALL:
-			break;
+			if (floorBefore || chasmBefore) {
+				backgroundColors[x][y] = colorCenter.getLevelColors().getWalls(Layer.BG).get(0);
+				if (floorBefore)
+					floors.remove(c);
+				if (chasmBefore)
+					chasms.remove(c);
+			} else
+				assert before.getMapCellKind() == IMapCell.MapCellKind.WALL;
+			return;
 		}
+		throw Utils.newUnmatchedMapCellKind(novel);
 	}
 
 	public void setLayers(Level.Layers<T> layers) {
@@ -921,6 +936,7 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 				final IMapCell.Wall wall = (IMapCell.Wall) before;
 				switch (wall.getWallKind()) {
 				case ALTAR:
+					/* Need to update #altarAffectedPerlinCells */
 					if (altarAffectedPerlinCells != null) {
 						final Iterator<AltarAffectedPerlinCells> it = altarAffectedPerlinCells.iterator();
 						Coord target = Coord.get(x, y);
@@ -939,8 +955,10 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 				case FORGE:
 				case ITEM_ON_RACK:
 				case STAIR:
+				case STATUE:
 				case TORCH:
 				case VANILLA:
+					/* Nothing special to do */
 					break;
 				}
 				final boolean onEdge = grid.isOnEdge(x, y);
@@ -1555,7 +1573,7 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 		final int nbCorpses = lg.getNumberOfCorpses(depth);
 
 		final IMonstersFactory<MKind, IAnimate> mf = new Monsters.MonstersFactory(stable);
-		final IMonstersGenerator<MKind, IAnimate> img = lg.getMonsterGenerator().getDepthSpecificGenerator(depth);
+		final IMonstersGenerator<MKind, IAnimate> img = lg.getMonsterGenerator().getDepthSpecificGenerator(depth, true);
 
 		int i = 0;
 		int placeds = 0;

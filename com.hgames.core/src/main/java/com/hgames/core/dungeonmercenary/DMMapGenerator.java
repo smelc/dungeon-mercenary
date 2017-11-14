@@ -51,7 +51,7 @@ public class DMMapGenerator implements MapGenerator {
 		final DungeonGenerator dg = new DungeonGenerator(stable, width, height);
 		dg.setLogger(buildDGLogger());
 		// Install a default room generator.
-		dg.installRoomGenerator(new RectangleRoomGenerator(stable), 1, Eternity.INSTANCE);
+		dg.installRoomGenerator(new RectangleRoomGenerator(), 1, Eternity.INSTANCE);
 
 		// Now go on with custom configuration
 

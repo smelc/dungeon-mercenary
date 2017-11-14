@@ -12,6 +12,7 @@ import java.util.Calendar;
 import java.util.Collections;
 import java.util.InvalidPropertiesFormatException;
 import java.util.List;
+import java.util.Random;
 
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.files.FileHandle;
@@ -43,7 +44,9 @@ public class AndroidOrDesktopPlatformDependent extends PlatformDependent {
 
 	@Override
 	public RNG newRNG() {
-		return new RNG();
+		final long seed = new Random().nextLong();
+		Global.infoLog(Tags.INFOS, "Using seed: " + seed);
+		return new RNG(seed);
 	}
 
 	@Override
@@ -64,8 +67,9 @@ public class AndroidOrDesktopPlatformDependent extends PlatformDependent {
 		}
 
 		if (gjUserName != null && !gjUserName.isEmpty() && gjToken != null && !gjToken.isEmpty()) {
-			Global.log(Tags.GAMEJOLT, "Recognizing GameJolt's credentials: gjapi_username=" + gjUserName
-					+ " gjapi_token=" + gjToken, false);
+			Global.log(Tags.GAMEJOLT,
+					"Recognizing GameJolt's credentials: gjapi_username=" + gjUserName + " gjapi_token=" + gjToken,
+					false);
 			return new NonGwtGdxGameJolt(getGameGameJoltID(), getGameJoltKey(), gjUserName, gjToken, null);
 		}
 
@@ -77,14 +81,14 @@ public class AndroidOrDesktopPlatformDependent extends PlatformDependent {
 	public HighScores getHighScores() {
 		final FileHandle fh = getStoredFileHandle(StoredFile.HIGHSCORES);
 		if (fh == null || !fh.exists())
-			return new HighScores.Impl(Collections.<HighScore> emptyList());
+			return new HighScores.Impl(Collections.<HighScore>emptyList());
 
 		final InputStream is;
 		try {
 			is = fh.read();
 		} catch (GdxRuntimeException e) {
 			Global.log(Tags.STORAGE, "Cannot read " + StoredFile.HIGHSCORES.name(), e);
-			return new HighScores.Impl(Collections.<HighScore> emptyList());
+			return new HighScores.Impl(Collections.<HighScore>emptyList());
 		}
 
 		final StringBuilder sbuf = new StringBuilder();
@@ -103,8 +107,7 @@ public class AndroidOrDesktopPlatformDependent extends PlatformDependent {
 			try {
 				is.close();
 			} catch (IOException e) {
-				Global.log(Tags.STORAGE,
-						"Exception while closing stream to read " + StoredFile.HIGHSCORES.name(), e);
+				Global.log(Tags.STORAGE, "Exception while closing stream to read " + StoredFile.HIGHSCORES.name(), e);
 			}
 		}
 		return HighScores.Impl.parse(sbuf.toString());
@@ -129,8 +132,8 @@ public class AndroidOrDesktopPlatformDependent extends PlatformDependent {
 		}
 
 		final boolean success = writeToDisk(toWrite.toString(), StoredFile.HIGHSCORES, false);
-		Global.log(Tags.HIGHSCORES,
-				success ? "Written highscores to disk" : "Could not write highscores to disk", !success);
+		Global.log(Tags.HIGHSCORES, success ? "Written highscores to disk" : "Could not write highscores to disk",
+				!success);
 	}
 
 	@SuppressWarnings("resource")
@@ -259,8 +262,8 @@ public class AndroidOrDesktopPlatformDependent extends PlatformDependent {
 					Gdx.app.log(Tags.STORAGE, "An error happened while saving to " + fh.path(), e);
 				}
 			} catch (IOException e) {
-				Gdx.app.log(Tags.STORAGE, String.format(
-						"Cannot build ObjectOutputStream to save file at %s. Not saving.", fh.path()));
+				Gdx.app.log(Tags.STORAGE,
+						String.format("Cannot build ObjectOutputStream to save file at %s. Not saving.", fh.path()));
 			}
 		} finally {
 			if (os != null && out != null) {
@@ -304,15 +307,14 @@ public class AndroidOrDesktopPlatformDependent extends PlatformDependent {
 				if (obj instanceof Save)
 					return (Save<Color>) obj;
 				else {
-					Gdx.app.log(Tags.STORAGE,
-							"Expected a save file, but found something else: " + obj.getClass());
+					Gdx.app.log(Tags.STORAGE, "Expected a save file, but found something else: " + obj.getClass());
 					return null;
 				}
 			} catch (Throwable e) {
 				/* Exception got thrown at readObject */
 				/*
-				 * It is important to use Throwable here, as deserialization can
-				 * fail in any manner, when the format changes.
+				 * It is important to use Throwable here, as deserialization can fail in any
+				 * manner, when the format changes.
 				 */
 				Gdx.app.log(Tags.STORAGE, "Cannot load save file at " + fh.path(), e);
 				return null;
@@ -349,8 +351,7 @@ public class AndroidOrDesktopPlatformDependent extends PlatformDependent {
 				if (err) {
 					if (Gdx.app == null)
 						/*
-						 * Happens on Windows, on packr-generated .exe, during
-						 * initialization
+						 * Happens on Windows, on packr-generated .exe, during initialization
 						 */
 						System.err.println("[" + tag + "] " + message);
 					else
@@ -358,8 +359,7 @@ public class AndroidOrDesktopPlatformDependent extends PlatformDependent {
 				} else {
 					if (Gdx.app == null)
 						/*
-						 * Happens on Windows, on packr-generated .exe, during
-						 * initialization
+						 * Happens on Windows, on packr-generated .exe, during initialization
 						 */
 						System.out.println(message);
 					else
@@ -371,8 +371,7 @@ public class AndroidOrDesktopPlatformDependent extends PlatformDependent {
 			public void log(String tag, String message, Throwable t) {
 				if (Gdx.app == null) {
 					/*
-					 * Happens on Windows, on packr-generated .exe, during
-					 * initialization
+					 * Happens on Windows, on packr-generated .exe, during initialization
 					 */
 					System.err.println("[" + tag + "] " + message);
 					t.printStackTrace();

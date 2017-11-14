@@ -10,6 +10,7 @@ import com.hgames.core.grid.IGridConfiguration;
 import com.hgames.core.grid.ILevelColors;
 import com.hgames.core.gridelement.wall.Altar;
 import com.hgames.core.gridelement.wall.ForgeKind;
+import com.hgames.core.gridelement.wall.Statue;
 import com.hgames.core.item.IItemGenerator;
 import com.hgames.core.level.specialroom.SpecialRoomCreator;
 import com.hgames.core.monster.HMonstersGenerator;
@@ -103,6 +104,8 @@ public interface LevelGenerator extends Serializable {
 	public EnumMap<Altar.AltarKind, Integer> getAltars();
 
 	public EnumMap<ForgeKind, Integer> getForges(int depth);
+
+	public List<Statue> getNonCrackingStatues(int depth);
 
 	/**
 	 * @param depth

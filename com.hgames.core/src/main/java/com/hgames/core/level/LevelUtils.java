@@ -313,6 +313,7 @@ public class LevelUtils {
 			switch (wall.getWallKind()) {
 			case ALTAR:
 			case FORGE:
+			case STATUE:
 				return wall;
 			case BOOKSHELF:
 			case CHEST:

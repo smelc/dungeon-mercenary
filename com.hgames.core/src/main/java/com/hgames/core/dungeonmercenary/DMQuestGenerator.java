@@ -136,6 +136,14 @@ class DMQuestGenerator implements IQuestGenerator {
 				return 0;
 			/* 8% */
 			return 12;
+		case CRACKING_STATUE:
+			if (grandMix.contains(QuestKind.CRACKING_STATUE))
+				/* 3% */
+				return 33;
+			if (4 <= depth)
+				/* 8 % */
+				return 12;
+			return 0;
 		case GOBLIN_KING:
 			if (grandMix.contains(QuestKind.GOBLIN_KING) || grandMix.contains(QuestKind.GOBLIN_QUEEN))
 				/* No more */
@@ -225,6 +233,7 @@ class DMQuestGenerator implements IQuestGenerator {
 		case CEMETERY:
 			return false;
 		case CLOSING_ROOM_TRAP:
+		case CRACKING_STATUE:
 			return true;
 		case GOBLIN_KING:
 			return downwardDepth <= GK_MAX_DEPTH;
