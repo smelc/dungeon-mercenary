@@ -3,6 +3,7 @@ package com.hgames.core.level.colors;
 import java.util.ArrayList;
 import java.util.List;
 
+import com.hgames.core.Colors;
 import com.hgames.core.Utils;
 import com.hgames.core.color.HColorCenter;
 import com.hgames.core.level.colors.ILevelColors.Layer;
@@ -20,8 +21,8 @@ public class LevelColorsBuilder {
 
 	/* /!\ If a field is added, don't forget to update 'mean' /!\ */
 
-	private IColor chasmFG = ImmutableIColor.newUniformOpaque(51);
-	private IColor chasmBG = ImmutableIColor.newUniformOpaque(14);
+	private IColor chasmFG = Colors.CHASM_FG;
+	private IColor chasmBG = Colors.CHASM_BG;
 	private List<IColor> closedDoorsBG;
 	protected final List<IColor> deepWatersBG;
 	protected final List<IColor> deepWatersFG;
@@ -32,17 +33,16 @@ public class LevelColorsBuilder {
 	protected final List<IColor> grasses;
 	private final Pair<IColor, IColor> healths;
 	private IColor openDoorsBG = null;
+	private final IColor pedestalBG = Colors.PEDESTAL;
 	private List<IColor> redCarpetBG;
-	protected IColor tombs = ImmutableIColor.newUniformOpaque(65);
-	protected IColor torches = new ImmutableIColor(255, 0, 0);
+	protected IColor tombs = Colors.TOMBS;
+	protected IColor torches = Colors.TORCHES;
 	private List<IColor> wallsFG;
 	private List<IColor> wallsBG;
 
 	/* /!\ If a field is added, don't forget to update 'mean' /!\ */
 
-	/**
-	 * A fresh empty builder.
-	 */
+	/** A fresh empty builder */
 	public LevelColorsBuilder() {
 		grasses = new ArrayList<IColor>(8);
 		grasses.add(new ImmutableIColor(90, 227, 0));
@@ -140,7 +140,7 @@ public class LevelColorsBuilder {
 				hcc.copyOf(getShallowWaters(Layer.BG)), hcc.copyOf(getShallowWaters(Layer.FG)),
 				doorsFG == null ? null : hcc.get(doorsFG), hcc.get(getOpenDoorsBG()), hcc.copyOf(closedDoorsBG),
 				hcc.get(tombs), hcc.get(torches), hcc.copyOf(redCarpetBG), hcc.get(chasmBG), hcc.get(chasmFG),
-				hcc.get(getChasmNeighborBG()));
+				hcc.get(getChasmNeighborBG()), hcc.get(pedestalBG));
 	}
 
 	protected int getShallowWaterLighter() {

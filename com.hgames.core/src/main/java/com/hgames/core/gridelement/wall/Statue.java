@@ -2,7 +2,6 @@ package com.hgames.core.gridelement.wall;
 
 import com.hgames.core.InRightPartElement;
 import com.hgames.core.color.IFGColorProvider;
-import com.hgames.core.grid.Constants;
 import com.hgames.core.gridelement.CellDrawingConfiguration;
 import com.hgames.core.gridelement.IAnimate;
 import com.hgames.core.gridelement.IMapCell;
@@ -107,7 +106,7 @@ public class Statue extends IMapCell.Wall {
 
 	@Override
 	public char getSymbol() {
-		return Constants.STATUE;
+		return getMKind().getSymbol(); // Constants.STATUE;
 	}
 
 	/**

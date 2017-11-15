@@ -7,6 +7,7 @@ import java.util.EnumMap;
 import java.util.HashSet;
 import java.util.LinkedList;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 
 import com.hgames.core.Global;
@@ -386,7 +387,7 @@ public class LevelUtils {
 	 *            {@code Level.teamToCoords}
 	 */
 	static <T> boolean cachesAreCorrect(Level<T> level, /* Nullable */ HPool pool, Set<IAnimate> actual0,
-			EnumMap<Team, HashSet<Coord>> actual1) {
+			Map<Team, ? extends Set<Coord>> actual1) {
 		final int width = level.grid.map.length;
 		final int height = width == 0 ? 0 : level.grid.map[0].length;
 
@@ -413,6 +414,11 @@ public class LevelUtils {
 			if (monsters.containsAll(actual0)) {
 				if (!actual0.containsAll(monsters)) {
 					Global.errLog(Tags.GAME, "Level#monsters (actual0) misses some elements");
+					for (IAnimate monster : monsters) {
+						if (!actual0.contains(monster)) {
+							Global.errLog(Tags.GAME, "It doesn't contain " + monster + ", whereas it should.");
+						}
+					}
 					return false;
 				}
 			} else {
@@ -437,6 +443,14 @@ public class LevelUtils {
 				if (expected.containsAll(actual)) {
 					if (!actual.containsAll(expected)) {
 						Global.errLog(Tags.GAME, "Level#teamToCoords' image misses some elements for team " + t);
+						for (Coord e : expected) {
+							if (!actual.contains(e)) {
+								Global.errLog(Tags.GAME,
+										"Stored set (teamToCoords) doesn't contain " + e + " whereas it should");
+								final IMapCell.ChasmOrFloor stack = (IMapCell.ChasmOrFloor) level.getMapCellAt(e);
+								Global.errLog(Tags.GAME, "This cell (" + stack + ") contains: " + stack.getWalker());
+							}
+						}
 						return false;
 					}
 				} else {

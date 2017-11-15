@@ -13,27 +13,31 @@ import squidpony.squidmath.RNG;
  */
 public class Colors {
 
-	public static final IColor MESSAGES_REDISH = new ImmutableIColor(207, 56, 56);
-	public static final IColor MUD_GOLEM = new ImmutableIColor(101, 56, 56);
-	public static final IColor YOUNG_VAMPIRE = new ImmutableIColor(94, 155, 255);
-
-	/* Potions */
-	public static final IColor LIFE = new ImmutableIColor(22, 205, 0);
+	public static final IColor CHASM_FG = ImmutableIColor.newUniformOpaque(51);
+	public static final IColor CHASM_BG = ImmutableIColor.newUniformOpaque(14);
 	public static final IColor HEALTH = new ImmutableIColor(255, 0, 0);
-	public static final IColor TELEPATHY = new ImmutableIColor(25, 75, 215);
 	public static final IColor FURY = new ImmutableIColor(94, 0, 73);
 	public static final IColor TOTEM_FURY = new ImmutableIColor(163, 0, 127);
+	public static final IColor HASTE = new ImmutableIColor(255, 34, 34);
+	public static final IColor LIFE = new ImmutableIColor(22, 205, 0);
+	public static final IColor[] MANY_COLORS;
+	public static final IColor MESSAGES_REDISH = new ImmutableIColor(207, 56, 56);
+	public static final IColor MUD_GOLEM = new ImmutableIColor(101, 56, 56);
 	public static final IColor NEGATION = new ImmutableIColor(25, 75, 215);
+	// public static final IColor PEDESTAL = new ImmutableIColor(219, 0, 126);
+	// public static final IColor PEDESTAL = new ImmutableIColor(221, 96, 168);
+	public static final IColor PEDESTAL = new ImmutableIColor(148, 18, 93);
 	public static final IColor PROTECTION = new ImmutableIColor(255, 168, 0);
 	public static final IColor REGENERATION = LIFE;
-	public static final IColor HASTE = new ImmutableIColor(255, 34, 34);
 	public static final IColor STONE_HEART = new ImmutableIColor(137, 137, 137);
+	public static final IColor STONE_HEART_DARKER = ImmutableIColor.newUniformOpaque(67);
+	public static final IColor TELEPATHY = new ImmutableIColor(25, 75, 215);
+	public static final IColor TOMBS = ImmutableIColor.newUniformOpaque(65);
+	public static final IColor TORCHES = new ImmutableIColor(255, 0, 0);
 	public static final IColor TOUGHNESS = new ImmutableIColor(255, 93, 0);
 	public static final IColor TOTEM_TOUGHNESS = TOUGHNESS;
-
-	public static final IColor STONE_HEART_DARKER = ImmutableIColor.newUniformOpaque(67);
-	public static final IColor[] MANY_COLORS;
 	public static final IColor WIELDED = new ImmutableIColor(30, 30, 30);
+	public static final IColor YOUNG_VAMPIRE = new ImmutableIColor(94, 155, 255);
 
 	static {
 		/*

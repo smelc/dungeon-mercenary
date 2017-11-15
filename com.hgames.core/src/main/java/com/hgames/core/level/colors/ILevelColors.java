@@ -39,6 +39,8 @@ public interface ILevelColors<C> {
 
 	public C getOpenDoorsBG();
 
+	public C getPedestalBG();
+
 	/**
 	 * @return The possible background colors of red carpet cells
 	 *         (treasure/dangerous rooms).

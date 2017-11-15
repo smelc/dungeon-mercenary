@@ -878,8 +878,12 @@ public class LightLevelPlacement {
 				return false;
 		}
 
-		if (!dry)
+		if (!dry) {
+			/* This call sets the cell's background to the pedestal color */
 			level.set(c.x, c.y, statue);
+			if (Global.DEBUG)
+				Global.infoLog(Tags.GENERATION, "Placing statue at " + c);
+		}
 
 		return true;
 	}

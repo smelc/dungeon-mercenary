@@ -311,7 +311,7 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 
 		/* Place statues before monsters, as statues consume floors */
 		final List<Statue> ncs = lg.getNonCrackingStatues(depth);
-		/* This method mutes #floors */
+		/* This method mutes #floors and #backgroundColors */
 		placement.placeStatues(pool, ncs, false);
 
 		// 'iig' is used to place rewards close to dangerous monsters
@@ -438,27 +438,23 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 				final DungeonSymbol rms = rawMap[i][j];
 				final Coord coord = Coord.get(i, j);
 				final IMapCell mc = map[i][j];
-				if (mc != null) {
-					switch (mc.getMapCellKind()) {
-					case CHASM:
-					case FLOOR:
-						final IMapCell.ChasmOrFloor cof = (IMapCell.ChasmOrFloor) mc;
-						final IAnimate walker = cof.getWalker();
-						if (walker != null && !walker.isDead()) {
-							final Team team = walker.getTeam();
-							HashSet<Coord> coords = teamToCoords.get(team);
-							if (coords == null) {
-								coords = new HashSet<Coord>(team.toLevelSize());
-								teamToCoords.put(team, coords);
-							}
-							coords.add(coord);
-						}
-						break;
-					case WALL:
-						break;
-					}
-				} else
+				if (mc == null) {
 					assert false;
+					Global.errLog(Tags.GENERATION, "Oops no cell at " + i + "," + j + ". Continuing but this is bad.");
+					continue;
+				}
+
+				switch (mc.getMapCellKind()) {
+				case CHASM:
+				case FLOOR:
+					final IMapCell.ChasmOrFloor cof = (IMapCell.ChasmOrFloor) mc;
+					final IAnimate walker = cof.getWalker();
+					if (walker != null && !walker.isDead())
+						contributeToTeamToCoords(walker);
+					break;
+				case WALL:
+					break;
+				}
 
 				// This code must be consistent with IMapCell::toRawMapSymbol
 
@@ -500,14 +496,29 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 				case STAIR_DOWN:
 				case STAIR_UP:
 				case WALL: {
-					if (x == nextBound) {
-						x = 0;
-						currentColor = wallsBGColors.get(stable.nextInt(nbColors));
-						assert currentColor != null;
-						nextBound = stable.nextInt(6);
-					} else
-						x++;
-					backgroundColors[i][j] = currentColor;
+					final IMapCell.Wall wall = (IMapCell.Wall) mc;
+					switch (wall.getWallKind()) {
+					case STATUE:
+						backgroundColors[i][j] = colors.getPedestalBG();
+						break;
+					case ALTAR:
+					case BOOKSHELF:
+					case CHEST:
+					case FORGE:
+					case ITEM_ON_RACK:
+					case STAIR:
+					case TORCH:
+					case VANILLA:
+						if (x == nextBound) {
+							x = 0;
+							currentColor = wallsBGColors.get(stable.nextInt(nbColors));
+							assert currentColor != null;
+							nextBound = stable.nextInt(6);
+						} else
+							x++;
+						backgroundColors[i][j] = currentColor;
+						break;
+					}
 
 					if (rms == DungeonSymbol.STAIR_UP)
 						start = coord;
@@ -851,15 +862,31 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 			}
 			return;
 		case WALL:
-			if (floorBefore || chasmBefore) {
-				backgroundColors[x][y] = colorCenter.getLevelColors().getWalls(Layer.BG).get(0);
-				if (floorBefore)
-					floors.remove(c);
-				if (chasmBefore)
-					chasms.remove(c);
-			} else
+			if (floorBefore)
+				floors.remove(c);
+			else if (chasmBefore)
+				chasms.remove(c);
+			else
 				assert before.getMapCellKind() == IMapCell.MapCellKind.WALL;
-			return;
+
+			final IMapCell.Wall novelWall = (IMapCell.Wall) novel;
+			switch (novelWall.getWallKind()) {
+			case STATUE:
+				backgroundColors[x][y] = colorCenter.getLevelColors().getPedestalBG();
+				return;
+			case ALTAR:
+			case BOOKSHELF:
+			case CHEST:
+			case FORGE:
+			case ITEM_ON_RACK:
+			case STAIR:
+			case TORCH:
+			case VANILLA:
+				if (floorBefore || chasmBefore)
+					backgroundColors[x][y] = colorCenter.getLevelColors().getWalls(Layer.BG).get(0);
+				return;
+			}
+			throw Utils.newUnmatchedISE(novelWall.getWallKind());
 		}
 		throw Utils.newUnmatchedMapCellKind(novel);
 	}
@@ -1975,7 +2002,7 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 		final Team team = e.getTeam();
 		HashSet<Coord> coords = teamToCoords.get(team);
 		if (coords == null) {
-			coords = new HashSet<>(team.toLevelSize());
+			coords = new HashSet<Coord>(team.toLevelSize());
 			teamToCoords.put(team, coords);
 		}
 		if (Global.EXTRA_DEBUG)
