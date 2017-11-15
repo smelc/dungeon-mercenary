@@ -10,9 +10,12 @@ import com.hgames.core.monster.IGuardable;
 import com.hgames.core.monster.MKind;
 import com.hgames.rhogue.generation.map.DungeonSymbol;
 
+import squidpony.squidmath.RNG;
+
 /**
  * @author smelC
  */
+// FIXME CH Check EnglishDescriptions when adding the craking state
 public class Statue extends IMapCell.Wall {
 
 	/**
@@ -26,20 +29,23 @@ public class Statue extends IMapCell.Wall {
 	 */
 	private IAnimate cracker;
 
+	private final StatueDescription desc;
+
 	private static final long serialVersionUID = -6495322573598539784L;
 
-	private Statue(/* @Nullable */ MKind mk, /* @Nullable */ IAnimate cracker) {
+	private Statue(RNG stable, /* @Nullable */ MKind mk, /* @Nullable */ IAnimate cracker) {
+		this.desc = stable.getRandomElement(StatueDescription.values());
 		assert !(mk == null && cracker == null);
 		this.mk = mk;
 		this.cracker = cracker;
 	}
 
-	public static Statue createNonCrackingStatue(MKind mk) {
-		return new Statue(mk, null);
+	public static Statue createNonCrackingStatue(RNG stable, MKind mk) {
+		return new Statue(stable, mk, null);
 	}
 
-	public static Statue createCrackingStatue(IAnimate cracker) {
-		return new Statue(null, cracker);
+	public static Statue createCrackingStatue(RNG stable, IAnimate cracker) {
+		return new Statue(stable, null, cracker);
 	}
 
 	public MKind getMKind() {
@@ -102,5 +108,21 @@ public class Statue extends IMapCell.Wall {
 	@Override
 	public char getSymbol() {
 		return Constants.STATUE;
+	}
+
+	/**
+	 * @return The description of this statue.
+	 */
+	public StatueDescription getDescription() {
+		return desc;
+	}
+
+	/**
+	 * The various descriptions of statues.
+	 * 
+	 * @author smelC
+	 */
+	public static enum StatueDescription {
+		DESC1, DESC2, DESC3;
 	}
 }

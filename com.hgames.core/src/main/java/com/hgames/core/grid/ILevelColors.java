@@ -13,25 +13,43 @@ import com.hgames.lib.color.ImmutableIColor;
  * The colors within a level.
  * 
  * @author smelC
- * 
  * @param <C>
- *            The type of colors. Should very likely be a subtype {@link IColor}
- *            , but this class does not need to know it.
+ *            The type of colors. You could use {@link IColor} for example.
  */
 public interface ILevelColors<C> {
+
+	public ILevelColors<C> applyFilter(EndoFilter<C> f);
 
 	public C getChasm(Layer layer);
 
 	public C getChasmNeighborBG();
 
+	/** @return The colors for closed doors. */
+	public List<C> getClosedDoorsBG();
+
 	public C getDoorFG();
 
 	/**
-	 * @return The colors for closed doors.
+	 * @return The possible background colors of empty (walkable) cells.
 	 */
-	public List<C> getClosedDoorsBG();
+	public List<C> getFloorBG();
+
+	public C getGrass(int i);
+
+	/** @return Lighter color first */
+	public Pair<C, C> getHealths();
 
 	public C getOpenDoorsBG();
+
+	/**
+	 * @return The possible background colors of red carpet cells
+	 *         (treasure/dangerous rooms).
+	 */
+	public List<C> getRedCarpetBG();
+
+	public C getTombs();
+
+	public C getTorches();
 
 	/**
 	 * @param l
@@ -40,33 +58,9 @@ public interface ILevelColors<C> {
 	 */
 	public List<C> getWalls(Layer l);
 
-	/**
-	 * @return The possible background colors of empty (walkable) cells.
-	 */
-	public List<C> getFloorBG();
-
-	/**
-	 * @return The possible background colors of red carpet cells
-	 *         (treasure/dangerous rooms).
-	 */
-	public List<C> getRedCarpetBG();
-
-	public C getGrass(int i);
-
-	/**
-	 * @return Lighter color first
-	 */
-	public Pair<C, C> getHealths();
-
-	public List<C> getWaters(boolean shallow, Layer layer);
-
 	public C getWater(boolean shallow, Layer layer, int i);
 
-	public C getTombs();
-
-	public C getTorches();
-
-	public ILevelColors<C> applyFilter(EndoFilter<C> f);
+	public List<C> getWaters(boolean shallow, Layer layer);
 
 	/**
 	 * The layer of the color, either the background or the foreground.
@@ -141,8 +135,8 @@ public interface ILevelColors<C> {
 		 */
 		public Impl(List<C> wallsFG, List<C> wallsBG, List<C> floorsBG, List<C> grasses, Pair<C, C> healths,
 				List<C> deepWatersBG, List<C> deepWatersFG, List<C> shallowWatersBG, List<C> shallowWatersFG,
-				/* @Nullable */ C doorsFG, /* @Nullable */ C openDoorsBG, List<C> closedDoorsBG, C tomb,
-				C torch, List<C> redCarpetBG, C chasmBG, C chasmFG, C chasmNeighborBG) {
+				/* @Nullable */ C doorsFG, /* @Nullable */ C openDoorsBG, List<C> closedDoorsBG, C tomb, C torch,
+				List<C> redCarpetBG, C chasmBG, C chasmFG, C chasmNeighborBG) {
 			this.wallsFG = wallsFG;
 			this.wallsBG = wallsBG;
 			this.floorsBG = floorsBG;
@@ -261,10 +255,10 @@ public interface ILevelColors<C> {
 		public ILevelColors<C> applyFilter(EndoFilter<C> f) {
 			return new Impl<C>(applyFilter(f, wallsFG), applyFilter(f, wallsBG), applyFilter(f, floorsBG),
 					applyFilter(f, grasses), applyFilter(f, healths), applyFilter(f, deepWatersBG),
-					applyFilter(f, deepWatersFG), applyFilter(f, shallowWatersBG),
-					applyFilter(f, shallowWatersFG), f.alter(doorsFG), f.alter(openDoorsBG),
-					applyFilter(f, closedDoorsBG), f.alter(tomb), f.alter(torch), applyFilter(f, redCarpetBG),
-					f.alter(chasmBG), f.alter(chasmFG), f.alter(chasmNeighborBG));
+					applyFilter(f, deepWatersFG), applyFilter(f, shallowWatersBG), applyFilter(f, shallowWatersFG),
+					f.alter(doorsFG), f.alter(openDoorsBG), applyFilter(f, closedDoorsBG), f.alter(tomb),
+					f.alter(torch), applyFilter(f, redCarpetBG), f.alter(chasmBG), f.alter(chasmFG),
+					f.alter(chasmNeighborBG));
 		}
 
 		private List<C> applyFilter(EndoFilter<C> f, List<C> l) {
@@ -379,8 +373,7 @@ public interface ILevelColors<C> {
 			return result;
 		}
 
-		private static void clearAndMean(List<IColor> acc, List<IColor> l, int lweight, List<IColor> r,
-				int rweight) {
+		private static void clearAndMean(List<IColor> acc, List<IColor> l, int lweight, List<IColor> r, int rweight) {
 			acc.clear();
 			acc.addAll(mean(l, lweight, r, rweight));
 		}

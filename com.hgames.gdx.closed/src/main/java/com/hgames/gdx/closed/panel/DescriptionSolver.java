@@ -10,6 +10,7 @@ import com.hgames.core.gridelement.IAnimate;
 import com.hgames.core.gridelement.IMapCell;
 import com.hgames.core.gridelement.wall.Altar;
 import com.hgames.core.gridelement.wall.Forge;
+import com.hgames.core.gridelement.wall.Statue;
 import com.hgames.core.item.Item;
 import com.hgames.core.level.Level;
 import com.hgames.core.level.LevelUtils;
@@ -59,6 +60,9 @@ public final class DescriptionSolver implements PathChoosingSolver {
 			final IPlayerService<IAnimate> ps = game.getPlayerService();
 			text = hcc.translate(descs.describe(animate,
 					ps.isPlayerTurn() ? ps.getPlayerWhoseTurnItIs() : game.getPlayers(true).get(0)));
+		} else if (affected instanceof Statue) {
+			final Statue statue = (Statue) affected;
+			text = hcc.translate(descs.describe(statue));
 		} else {
 			Global.infoLog(Tags.GAME, "Unhandled stuff in " + DescriptionSolver.class.getSimpleName()
 					+ "::createExplorePanel:" + affected.getClass().getSimpleName());

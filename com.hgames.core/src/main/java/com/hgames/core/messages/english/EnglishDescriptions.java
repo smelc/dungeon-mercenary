@@ -22,6 +22,7 @@ import com.hgames.core.gridelement.IAnimate;
 import com.hgames.core.gridelement.wall.Altar.AltarKind;
 import com.hgames.core.gridelement.wall.Forge;
 import com.hgames.core.gridelement.wall.ForgeKind;
+import com.hgames.core.gridelement.wall.Statue;
 import com.hgames.core.item.ArmorOrShield;
 import com.hgames.core.item.IRunic;
 import com.hgames.core.item.IRunic.RunicKind;
@@ -370,6 +371,29 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 			break;
 		}
 
+		return result;
+	}
+
+	@Override
+	public List<IColoredString<IColor>> describe(Statue statue) {
+		final ColoredStringList<IColor> result = ColoredStringList.create();
+		switch (statue.getDescription()) {
+		case DESC1:
+			result.addText(
+					"This stainless statue is remarkably detailed. You have a weird feeling as, at first sight, you sought the statue was staring at you.");
+			break;
+		case DESC2:
+			result.addText(
+					"This statue was crafted in the long past. There's moss there and there on its pedestal, but it travelled through the ages without losing its classy style. A noteworthy creation from a long dead artist.");
+			break;
+		case DESC3:
+			result.addText("This statue is a masterpiece! It is vividly capturing this ");
+			final String mk = messages.presentMonsterKind(statue.getMKind());
+			result.addText(mk);
+			result.addText("'s most delicate details. You wonder who put such a rarity in this place.");
+			break;
+		}
+		// FIXME CH isCracking
 		return result;
 	}
 

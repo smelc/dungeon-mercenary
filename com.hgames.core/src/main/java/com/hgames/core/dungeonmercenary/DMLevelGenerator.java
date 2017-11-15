@@ -382,7 +382,7 @@ public class DMLevelGenerator implements LevelGenerator {
 		while (0 < nb) {
 			assert cyclingIt.hasNext();
 			final IAnimate animate = cyclingIt.next();
-			result.add(Statue.createNonCrackingStatue(animate.getMonsterKind()));
+			result.add(Statue.createNonCrackingStatue(stable, animate.getMonsterKind()));
 			nb--;
 		}
 

@@ -6,11 +6,12 @@ import java.util.List;
 import com.hgames.core.Utils;
 import com.hgames.core.color.HColorCenter;
 import com.hgames.core.gridelement.IAnimate;
-import com.hgames.core.gridelement.wall.Forge;
 import com.hgames.core.gridelement.wall.Altar.AltarKind;
+import com.hgames.core.gridelement.wall.Forge;
+import com.hgames.core.gridelement.wall.Statue;
 import com.hgames.core.item.IRunic;
-import com.hgames.core.item.Item;
 import com.hgames.core.item.IRunic.RunicKind;
+import com.hgames.core.item.Item;
 import com.hgames.core.item.armor.Armor;
 import com.hgames.core.item.bomb.Bomb;
 import com.hgames.core.item.potion.Potion;
@@ -60,10 +61,16 @@ public interface IDescriptions {
 	 * @param animate
 	 * @param observer
 	 *            The animate observing {@code animate} (a player)
-	 * @return The description of {@code animate}, which is guaranteed not to be
-	 *         a player.
+	 * @return The description of {@code animate}, which is guaranteed not to be a
+	 *         player.
 	 */
 	public List<IColoredString<IColor>> describe(IAnimate animate, IAnimate observer);
+
+	/**
+	 * @param statue
+	 * @return The description of {@code statue}.
+	 */
+	public List<IColoredString<IColor>> describe(Statue statue);
 
 	/**
 	 * @author smelC
@@ -73,8 +80,8 @@ public interface IDescriptions {
 		private int nextDifferentColorIndex = 0;
 
 		/**
-		 * A redish color. It is used, among other things for all +X runics
-		 * levels and foo% (percents).
+		 * A redish color. It is used, among other things for all +X runics levels and
+		 * foo% (percents).
 		 */
 		public static final IColor DAMAGE = new ImmutableIColor(252, 38, 35);
 
