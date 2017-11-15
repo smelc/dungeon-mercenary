@@ -18,7 +18,6 @@ import com.hgames.core.color.UndeadDesolationGridColors;
 import com.hgames.core.game.Game.UnbuildableLevel;
 import com.hgames.core.game.IQuestGenerator;
 import com.hgames.core.grid.IGridConfiguration;
-import com.hgames.core.grid.ILevelColors;
 import com.hgames.core.grid.TextMapParser;
 import com.hgames.core.grid.TextMapParser.TextMapBuildingInstructions;
 import com.hgames.core.gridelement.IAnimate;
@@ -36,6 +35,7 @@ import com.hgames.core.level.IQuest.QuestKind;
 import com.hgames.core.level.Level;
 import com.hgames.core.level.LevelGenerator;
 import com.hgames.core.level.MapOnlyLevelBuildingInstructions;
+import com.hgames.core.level.colors.LevelColorsBuilder;
 import com.hgames.core.level.specialroom.SpecialRoomCreator;
 import com.hgames.core.level.specialroom.SpecialRoomKind;
 import com.hgames.core.level.specialroom.assassincorridor.AssassinCorridorCreator;
@@ -205,23 +205,23 @@ public class DMLevelGenerator implements LevelGenerator {
 	}
 
 	@Override
-	public ILevelColors.Builder getGridColors(int depth) {
+	public LevelColorsBuilder getGridColors(int depth) {
 		if (depth <= 4)
 			return new GreyCastleGridColors();
 		/*
 		 * If you change below, change constants in UndeadDesolationGridColors
 		 */
 		else if (depth == 5)
-			return ILevelColors.Builder.mean(new UndeadDesolationGridColors(), 1, new GreyCastleGridColors(), 1);
+			return LevelColorsBuilder.mean(new UndeadDesolationGridColors(), 1, new GreyCastleGridColors(), 1);
 		else if (depth == 6)
-			return ILevelColors.Builder.mean(new UndeadDesolationGridColors(), 3, new GreyCastleGridColors(), 1);
+			return LevelColorsBuilder.mean(new UndeadDesolationGridColors(), 3, new GreyCastleGridColors(), 1);
 		else if (depth == 7)
 			return new UndeadDesolationGridColors();
 		else if (MudColors.START_DEPTH <= depth && depth <= MudColors.END_DEPTH)
 			return new MudColors();
 		else if (depth == MudColors.END_DEPTH + 1) {
 			assert depth == ForestColors.STARTING_DEPTH;
-			return ILevelColors.Builder.mean(new MudColors(), 1, new ForestColors(), 1);
+			return LevelColorsBuilder.mean(new MudColors(), 1, new ForestColors(), 1);
 		} else if (depth <= ForestColors.END_DEPTH)
 			return new ForestColors();
 		else if (depth == Level.MAX_DEPTH - 1)

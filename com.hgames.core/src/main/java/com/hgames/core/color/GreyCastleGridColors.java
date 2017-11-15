@@ -1,6 +1,6 @@
 package com.hgames.core.color;
 
-import com.hgames.core.grid.ILevelColors;
+import com.hgames.core.level.colors.LevelColorsBuilder;
 
 /**
  * A theme of colors. It is pretty standard: greyish walls and floors and light
@@ -8,7 +8,7 @@ import com.hgames.core.grid.ILevelColors;
  * 
  * @author smelC
  */
-public class GreyCastleGridColors extends ILevelColors.Builder {
+public class GreyCastleGridColors extends LevelColorsBuilder {
 
 	public GreyCastleGridColors() {
 		/* Walls foreground */

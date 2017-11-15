@@ -6,7 +6,7 @@ import com.hgames.core.Global;
 import com.hgames.core.Utils;
 import com.hgames.core.color.HColorCenter;
 import com.hgames.core.game.IGame.ColorFilterKind;
-import com.hgames.core.grid.ILevelColors;
+import com.hgames.core.level.colors.ILevelColors;
 import com.hgames.gdx.GDXUtils;
 import com.hgames.lib.color.Colors;
 import com.hgames.lib.color.IColor;

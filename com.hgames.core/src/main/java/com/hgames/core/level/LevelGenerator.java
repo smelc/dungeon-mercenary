@@ -7,11 +7,11 @@ import java.util.List;
 import com.hgames.core.game.Game.UnbuildableLevel;
 import com.hgames.core.game.IQuestGenerator;
 import com.hgames.core.grid.IGridConfiguration;
-import com.hgames.core.grid.ILevelColors;
 import com.hgames.core.gridelement.wall.Altar;
 import com.hgames.core.gridelement.wall.ForgeKind;
 import com.hgames.core.gridelement.wall.Statue;
 import com.hgames.core.item.IItemGenerator;
+import com.hgames.core.level.colors.LevelColorsBuilder;
 import com.hgames.core.level.specialroom.SpecialRoomCreator;
 import com.hgames.core.monster.HMonstersGenerator;
 import com.hgames.core.monster.MKind;
@@ -45,7 +45,7 @@ public interface LevelGenerator extends Serializable {
 	 * @param depth
 	 * @return The colors for a level at {@code depth}.
 	 */
-	public ILevelColors.Builder getGridColors(int depth);
+	public LevelColorsBuilder getGridColors(int depth);
 
 	/**
 	 * @param depth

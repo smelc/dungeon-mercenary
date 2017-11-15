@@ -1,11 +1,11 @@
 package com.hgames.core.color;
 
-import com.hgames.core.grid.ILevelColors;
+import com.hgames.core.level.colors.LevelColorsBuilder;
 
 /**
  * @author smelC
  */
-public class CelestialNightColors extends ILevelColors.Builder {
+public class CelestialNightColors extends LevelColorsBuilder {
 
 	public CelestialNightColors() {
 		/* Walls foreground */

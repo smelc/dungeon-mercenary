@@ -10,8 +10,6 @@ import com.hgames.core.Global;
 import com.hgames.core.Utils;
 import com.hgames.core.effect.EffectKind;
 import com.hgames.core.game.IGame.ColorFilterKind;
-import com.hgames.core.grid.ILevelColors;
-import com.hgames.core.grid.ILevelColors.Layer;
 import com.hgames.core.gridelement.Animates;
 import com.hgames.core.gridelement.IAnimate;
 import com.hgames.core.gridelement.floor.FloorTerrain;
@@ -27,10 +25,12 @@ import com.hgames.core.item.potion.Potion;
 import com.hgames.core.item.ring.Ring;
 import com.hgames.core.item.spell.Spell;
 import com.hgames.core.item.spell.Spell.SpellKind;
+import com.hgames.core.level.colors.ILevelColors;
+import com.hgames.core.level.colors.ILevelColors.Layer;
+import com.hgames.core.level.colors.LevelColorsBuilder;
 import com.hgames.core.messages.IDescriptions;
 import com.hgames.core.monster.DragonColor;
 import com.hgames.core.monster.MKind;
-import com.hgames.lib.collection.pair.Pair;
 import com.hgames.lib.color.IColor;
 import com.hgames.lib.color.ImmutableIColor;
 import com.hgames.rhogue.Tags;
@@ -106,6 +106,8 @@ public interface HColorCenter<T> extends IColorCenter<T> {
 	 */
 	public List<IColoredString<T>> translate(Collection<? extends IColoredString<? extends IColor>> css);
 
+	List<T> copyOf(/* @Nullable */ List<? extends IColor> list);
+
 	public T getFGColor(/* @Nullable */IFGColorProvider icp);
 
 	/**
@@ -174,7 +176,7 @@ public interface HColorCenter<T> extends IColorCenter<T> {
 	 * 
 	 * @param igcb
 	 */
-	public void setLevelColors(ILevelColors.Builder igcb);
+	public void setLevelColors(LevelColorsBuilder igcb);
 
 	/**
 	 * @param f
@@ -581,13 +583,8 @@ public interface HColorCenter<T> extends IColorCenter<T> {
 		}
 
 		@Override
-		public void setLevelColors(ILevelColors.Builder igc) {
-			setLevelColors(new ILevelColors.Impl<T>(copyOf(igc.wallsFG), copyOf(igc.wallsBG), copyOf(igc.floorBG),
-					copyOf(igc.grasses), copyOf(igc.healths), copyOf(igc.deepWatersBG), copyOf(igc.deepWatersFG),
-					copyOf(igc.getShallowWaters(Layer.BG)), copyOf(igc.getShallowWaters(Layer.FG)),
-					igc.doorsFG == null ? null : get(igc.doorsFG), get(igc.getOpenDoorsBG()), copyOf(igc.closedDoorsBG),
-					get(igc.tombs), get(igc.torches), copyOf(igc.redCarpetBG), get(igc.chasmBG), get(igc.chasmFG),
-					get(igc.getChasmNeighborBG())));
+		public void setLevelColors(LevelColorsBuilder igc) {
+			setLevelColors(igc.build(this));
 		}
 
 		@Override
@@ -636,6 +633,22 @@ public interface HColorCenter<T> extends IColorCenter<T> {
 					result.add(translate(cs));
 			}
 			return result;
+		}
+
+		@Override
+		public final List<T> copyOf(List<? extends IColor> list) {
+			if (list == null) {
+				/* This happens */
+				return Collections.emptyList();
+			} else {
+				final int bound = list.size();
+				final List<T> l = new ArrayList<T>(bound);
+				for (int i = 0; i < bound; ++i) {
+					final IColor c = list.get(i);
+					l.add(create(c.getRed(), c.getGreen(), c.getBlue(), c.getAlpha()));
+				}
+				return l;
+			}
 		}
 
 		@Override
@@ -821,33 +834,6 @@ public interface HColorCenter<T> extends IColorCenter<T> {
 				return getWhite();
 			}
 			throw Utils.newUnmatchedISE(mk);
-		}
-
-		private List<T> copyOf(List<? extends IColor> list) {
-			if (list == null) {
-				/* This happens */
-				return Collections.emptyList();
-			} else {
-				final int bound = list.size();
-				final List<T> l = new ArrayList<>(bound);
-				for (int i = 0; i < bound; ++i) {
-					final IColor c = list.get(i);
-					l.add(create(c.getRed(), c.getGreen(), c.getBlue(), c.getAlpha()));
-				}
-				return l;
-			}
-		}
-
-		private Pair<T, T> copyOf(Pair<? extends IColor, ? extends IColor> p) {
-			return Pair.of(get(p.fst), get(p.snd));
-		}
-
-		@SuppressWarnings("unused")
-		private List<List<T>> copyOf2(List<List<IColor>> l) {
-			final List<List<T>> result = new ArrayList<List<T>>(l.size());
-			for (List<IColor> inl : l)
-				result.add(copyOf(inl));
-			return Collections.unmodifiableList(result);
 		}
 
 	}

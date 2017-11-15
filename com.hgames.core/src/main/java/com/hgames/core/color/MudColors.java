@@ -1,11 +1,11 @@
 package com.hgames.core.color;
 
-import com.hgames.core.grid.ILevelColors;
+import com.hgames.core.level.colors.LevelColorsBuilder;
 
 /**
  * @author smelC
  */
-public class MudColors extends ILevelColors.Builder {
+public class MudColors extends LevelColorsBuilder {
 
 	public static final int START_DEPTH = 8;
 	public static final int END_DEPTH = 9;

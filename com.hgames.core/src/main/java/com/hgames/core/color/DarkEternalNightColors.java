@@ -1,6 +1,6 @@
 package com.hgames.core.color;
 
-import com.hgames.core.grid.ILevelColors;
+import com.hgames.core.level.colors.LevelColorsBuilder;
 import com.hgames.lib.color.Colors;
 import com.hgames.lib.color.IColor;
 
@@ -10,7 +10,7 @@ import com.hgames.lib.color.IColor;
  * 
  * @author smelC
  */
-public class DarkEternalNightColors extends ILevelColors.Builder {
+public class DarkEternalNightColors extends LevelColorsBuilder {
 
 	public DarkEternalNightColors() {
 		final IColor black = buildOpaque(0, 0, 0);

@@ -1,6 +1,6 @@
 package com.hgames.core.color;
 
-import com.hgames.core.grid.ILevelColors;
+import com.hgames.core.level.colors.LevelColorsBuilder;
 
 /**
  * A theme of colors. It is "ice"-like i.e. walls backgrounds and floors are
@@ -10,7 +10,7 @@ import com.hgames.core.grid.ILevelColors;
  * 
  * @see GreyCastleGridColors
  */
-public class UndeadDesolationGridColors extends ILevelColors.Builder {
+public class UndeadDesolationGridColors extends LevelColorsBuilder {
 
 	public static final int STARTING_DEPTH = 5;
 	public static final int END_DEPTH = 7;

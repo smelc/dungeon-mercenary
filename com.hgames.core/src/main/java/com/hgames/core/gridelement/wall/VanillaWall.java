@@ -2,9 +2,9 @@ package com.hgames.core.gridelement.wall;
 
 import com.hgames.core.color.IFGColorProvider;
 import com.hgames.core.grid.Constants;
-import com.hgames.core.grid.ILevelColors;
 import com.hgames.core.gridelement.CellDrawingConfiguration;
 import com.hgames.core.gridelement.IMapCell;
+import com.hgames.core.level.colors.ILevelColors;
 import com.hgames.core.monster.IGuardable;
 import com.hgames.rhogue.generation.map.DungeonSymbol;
 
@@ -21,7 +21,7 @@ public final class VanillaWall extends IMapCell.Wall {
 	/**
 	 * @param foregroundColor
 	 *            An index valid with
-	 *            {@link ILevelColors#getWalls(com.hgames.core.grid.ILevelColors.Layer)}
+	 *            {@link ILevelColors#getWalls(com.hgames.core.level.colors.ILevelColors.Layer)}
 	 *            when given FG. 0 is always valid.
 	 */
 	public VanillaWall(int foregroundColor) {

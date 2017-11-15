@@ -1,12 +1,12 @@
 package com.hgames.core.color;
 
-import com.hgames.core.grid.ILevelColors;
+import com.hgames.core.level.colors.LevelColorsBuilder;
 import com.hgames.lib.color.ImmutableIColor;
 
 /**
  * @author smelC
  */
-public class ForestColors extends ILevelColors.Builder {
+public class ForestColors extends LevelColorsBuilder {
 
 	public static final int STARTING_DEPTH = 10;
 	public static final int END_DEPTH = 12;
