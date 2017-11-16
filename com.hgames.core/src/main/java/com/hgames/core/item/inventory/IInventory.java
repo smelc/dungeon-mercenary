@@ -34,7 +34,7 @@ public interface IInventory extends Serializable {
 	public enum NonStackableItem {
 		ARMOR, RING, SHIELD, SPELL, WEAPON;
 
-		public static /* @Nullable */ NonStackableItem ofItemKind(ItemKind ik) {
+		public static /* @Nullable */ NonStackableItem of(ItemKind ik) {
 			switch (ik) {
 			case BOMB:
 			case POTION:
@@ -60,6 +60,25 @@ public interface IInventory extends Serializable {
 	 */
 	public enum StackableItem {
 		BOMB, POTION, RUNIC;
+
+		public static /* @Nullable */ StackableItem of(ItemKind ik) {
+			switch (ik) {
+			case ARMOR:
+			case RING:
+			case SHIELD:
+			case SPELL:
+			case WEAPON:
+				return null;
+			case BOMB:
+				return StackableItem.BOMB;
+			case RUNIC:
+				return StackableItem.RUNIC;
+			case POTION:
+				return StackableItem.POTION;
+
+			}
+			throw Exceptions.newUnmatchedISE(ik);
+		}
 	}
 
 	public int count(BombKind k);
@@ -68,7 +87,11 @@ public interface IInventory extends Serializable {
 
 	public int count(RunicKind k);
 
-	public int count(IInventory.StackableItem si);
+	/**
+	 * @param ik
+	 * @return The number of items of type {@code ik}.
+	 */
+	public int count(ItemKind ik);
 
 	public int countWorn(RingKind rk);
 

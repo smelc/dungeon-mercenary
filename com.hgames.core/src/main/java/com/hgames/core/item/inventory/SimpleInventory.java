@@ -50,8 +50,6 @@ public final class SimpleInventory extends SkeletalInventory {
 	protected /* @Nullable */ EnumMultiset<Potion> potions;
 	protected /* @Nullable */ EnumMultiset<RunicKind> runics;
 
-	/** The sum of sizes of the fields above */
-	protected int size;
 	/** The maximum allowed value of {@code size} (inclusive) */
 	protected int maxNbItems;
 
@@ -65,7 +63,6 @@ public final class SimpleInventory extends SkeletalInventory {
 	public SimpleInventory(int nbItems, int nbFingers) {
 		super(nbFingers);
 		this.maxNbItems = nbItems;
-		this.size = 0;
 	}
 
 	/** All arguments are nullable. */
@@ -124,11 +121,6 @@ public final class SimpleInventory extends SkeletalInventory {
 	}
 
 	@Override
-	public final int size() {
-		return size;
-	}
-
-	@Override
 	public List<? extends ItemWithRunics> getItemsOfKind(NonStackableItem nsi) {
 		switch (nsi) {
 		case ARMOR:
@@ -153,7 +145,8 @@ public final class SimpleInventory extends SkeletalInventory {
 	@Override
 	public final boolean atMax(ItemKind itemKind) {
 		/* We don't distinguish items */
-		return maxNbItems <= size;
+		assert invariant();
+		return size() == maxNbItems;
 	}
 
 	@Override
@@ -272,19 +265,15 @@ public final class SimpleInventory extends SkeletalInventory {
 		if (result == null)
 			throw Exceptions.newUnmatchedISE(item.getItemKind());
 
-		if (result.added())
-			size += 1;
-
 		return result;
 	}
 
 	@Override
 	public int addBombs(BombKind k, int count) {
 		assert invariant();
-		final int possible = Math.max((maxNbItems - size), count);
+		final int possible = Math.max((maxNbItems - size()), count);
 		ensureCollection(ItemKind.BOMB);
 		bombs.multiAdd(k, possible);
-		size += possible;
 		assert invariant();
 		return possible;
 	}
@@ -292,21 +281,19 @@ public final class SimpleInventory extends SkeletalInventory {
 	@Override
 	public int addPotions(Potion k, int count) {
 		assert invariant();
-		final int possible = Math.max((maxNbItems - size), count);
+		final int possible = Math.max((maxNbItems - size()), count);
 		ensureCollection(ItemKind.POTION);
 		potions.multiAdd(k, possible);
-		size += possible;
 		assert invariant();
 		return possible;
 	}
 
 	@Override
 	public int addRunics(RunicKind k, int count) {
-		final int possible = Math.max((maxNbItems - size), count);
+		final int possible = Math.max((maxNbItems - size()), count);
 		assert invariant();
 		ensureCollection(ItemKind.RUNIC);
 		runics.multiAdd(k, possible);
-		size += possible;
 		assert invariant();
 		return possible;
 	}
@@ -509,7 +496,7 @@ public final class SimpleInventory extends SkeletalInventory {
 	}
 
 	protected boolean invariant() {
-		return size <= maxNbItems;
+		return size() <= maxNbItems;
 	}
 
 	/**

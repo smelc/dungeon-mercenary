@@ -140,41 +140,6 @@ public final class InventoryWithParts extends SkeletalInventory {
 	}
 
 	@Override
-	public int size() {
-		int result = 0;
-		for (ItemKind ik : ItemKind.values()) {
-			switch (ik) {
-			case ARMOR:
-				result += armors.size();
-				continue;
-			case BOMB:
-				result += bombs.size();
-				continue;
-			case POTION:
-				result += potions.size();
-				continue;
-			case RING:
-				result += rings.size();
-				continue;
-			case RUNIC:
-				result += runics.size();
-				continue;
-			case SHIELD:
-				result += shields.size();
-				continue;
-			case SPELL:
-				result += spells.size();
-				continue;
-			case WEAPON:
-				result += weapons.size();
-				continue;
-			}
-			throw Utils.newUnmatchedISE(ik);
-		}
-		return result;
-	}
-
-	@Override
 	public List<? extends ItemWithRunics> getItemsOfKind(NonStackableItem nsi) {
 		switch (nsi) {
 		case ARMOR:

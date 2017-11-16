@@ -12,6 +12,7 @@ import com.hgames.core.color.HColorCenter;
 import com.hgames.core.item.IRunic;
 import com.hgames.core.item.IRunic.RunicKind;
 import com.hgames.core.item.Item;
+import com.hgames.core.item.Item.ItemKind;
 import com.hgames.core.item.ItemPresenter;
 import com.hgames.core.item.ItemWithRunics;
 import com.hgames.core.item.armor.Armor;
@@ -114,6 +115,28 @@ public abstract class SkeletalInventory implements IInventory {
 		return runics != null && level <= runics.count(k);
 	}
 
+	/**
+	 * @param ik
+	 * @return The number of items of type {@code ik}.
+	 */
+	@Override
+	public final int count(ItemKind ik) {
+		switch (ik) {
+		case ARMOR:
+		case RING:
+		case SHIELD:
+		case SPELL:
+		case WEAPON:
+			return com.hgames.lib.collection.Collections.size(getItemsOfKind(NonStackableItem.of(ik)));
+		case BOMB:
+		case POTION:
+		case RUNIC:
+			final EnumMultiset<?> multiset = getMultiset(StackableItem.of(ik));
+			return multiset == null ? 0 : multiset.size();
+		}
+		throw Utils.newUnmatchedISE(ik);
+	}
+
 	@Override
 	public final int count(BombKind k) {
 		final EnumMultiset<BombKind> bombs = getBombs();
@@ -130,12 +153,6 @@ public abstract class SkeletalInventory implements IInventory {
 	public final int count(RunicKind k) {
 		final EnumMultiset<RunicKind> runics = getRunics();
 		return runics == null ? 0 : runics.count(k);
-	}
-
-	@Override
-	public final int count(IInventory.StackableItem si) {
-		final EnumMultiset<?> multiset = getMultiset(si);
-		return multiset == null ? 0 : multiset.size();
 	}
 
 	@Override
@@ -408,6 +425,14 @@ public abstract class SkeletalInventory implements IInventory {
 	@Override
 	public final boolean isOnFinger(Ring r) {
 		return Arrays.contains(wornRings, r, true);
+	}
+
+	@Override
+	public final int size() {
+		int result = 0;
+		for (ItemKind ik : ItemKind.values())
+			result += count(ik);
+		return result;
 	}
 
 	/**
