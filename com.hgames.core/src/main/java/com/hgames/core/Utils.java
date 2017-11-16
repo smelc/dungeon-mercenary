@@ -76,8 +76,8 @@ public class Utils {
 	}
 
 	/**
-	 * Removes elements from {@code l}, starting at its last index, until
-	 * reaching {@code stopper}.
+	 * Removes elements from {@code l}, starting at its last index, until reaching
+	 * {@code stopper}.
 	 * 
 	 * @param l
 	 * @param stopper
@@ -112,8 +112,8 @@ public class Utils {
 	}
 
 	/**
-	 * @return The first index of {@code l} that doesn't contain {@code t}, or
-	 *         -1 if none.
+	 * @return The first index of {@code l} that doesn't contain {@code t}, or -1 if
+	 *         none.
 	 */
 	public static int firstIndexNot(ArrayList<?> l, Object t) {
 		final int sz = l.size();
@@ -144,8 +144,8 @@ public class Utils {
 	}
 
 	public static void logUnexpectedType(String tag, Object o, Class<?> expected) {
-		Global.errLog(tag, "Received an instance of " + o.getClass().getSimpleName()
-				+ ", whereas an instance of " + expected.getSimpleName() + " was expected");
+		Global.errLog(tag, "Received an instance of " + o.getClass().getSimpleName() + ", whereas an instance of "
+				+ expected.getSimpleName() + " was expected");
 	}
 
 	public static <T> HashSet<T> toHashSet(Queue<T> q) {
@@ -212,6 +212,7 @@ public class Utils {
 		return -1;
 	}
 
+	// FIXME CH Move me to IColoredString
 	public static <T> IColoredString<T> setColorAt(IColoredString<T> ics, int idx, T color) {
 		final IColoredString<T> result = IColoredString.Impl.create();
 
@@ -248,8 +249,7 @@ public class Utils {
 		return result;
 	}
 
-	public static <T> /* @Nullable */ List<String> applyMarkup(List<IColoredString<T>> text,
-			IMarkup<T> markup) {
+	public static <T> /* @Nullable */ List<String> applyMarkup(List<IColoredString<T>> text, IMarkup<T> markup) {
 		if (text == null)
 			return null;
 
@@ -281,8 +281,8 @@ public class Utils {
 	}
 
 	/**
-	 * Split {@code string} according to {@code sep}, and fills {@code acc} with
-	 * the chunks.
+	 * Split {@code string} according to {@code sep}, and fills {@code acc} with the
+	 * chunks.
 	 * 
 	 * @param string
 	 * @param sep
@@ -331,8 +331,8 @@ public class Utils {
 	 * @param considerExactAsAdjacent
 	 * @return Whether {@code (x, y)} is adjacent to a member of {@code coords}.
 	 */
-	public static /* @Nullable */ Adjacency isAdjacent(/* @Nullable */ Collection<? extends Coord> coords,
-			int x, int y, boolean considerExactAsAdjacent) {
+	public static /* @Nullable */ Adjacency isAdjacent(/* @Nullable */ Collection<? extends Coord> coords, int x, int y,
+			boolean considerExactAsAdjacent) {
 		if (coords == null)
 			return null;
 		final Coord xy = Coord.get(x, y);
@@ -369,8 +369,7 @@ public class Utils {
 				}
 			}
 		}
-		return result == null ? null
-				: Pair.of(Coord.get(result[0], result[1]), Coord.get(result[2], result[3]));
+		return result == null ? null : Pair.of(Coord.get(result[0], result[1]), Coord.get(result[2], result[3]));
 	}
 
 	/**

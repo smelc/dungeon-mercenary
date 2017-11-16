@@ -193,6 +193,7 @@ public class Monsters {
 	public static class MonstersFactory
 			implements com.hgames.rhogue.generation.monsters.group.IMonstersFactory<MKind, IAnimate> {
 
+		// FIXME CH This is bad practice to store the RNG
 		private final /* @Nullable */ RNG stable;
 
 		public MonstersFactory(RNG stable) {
@@ -201,8 +202,8 @@ public class Monsters {
 
 		@Override
 		public IAnimate create(MKind identifier) {
-			return createMonster(identifier);
 			// FIXME CH Handle that some monsters are always sleeping initially.
+			return createMonster(identifier);
 		}
 
 		public IAnimate create(Team team, MKind mkind, AI mas) {
@@ -288,7 +289,7 @@ public class Monsters {
 
 		/**
 		 * @param mkind
-		 * @return A non-sleeping monster.
+		 * @return A non-sleeping monster whose team if {@link Team#MONSTERS}.
 		 */
 		public IAnimate createMonster(MKind mkind) {
 			return createMonster(mkind, false);
@@ -297,7 +298,7 @@ public class Monsters {
 		/**
 		 * @param mkind
 		 * @param mas
-		 * @return A monster
+		 * @return A monster. Maybe sleeping, maybe not.
 		 */
 		public IAnimate createMonster(MKind mkind, AI mas) {
 			return create(Team.MONSTERS, mkind, mas);
@@ -310,6 +311,13 @@ public class Monsters {
 		 */
 		public IAnimate createMonster(MKind mkind, boolean sleeping) {
 			return create(Team.MONSTERS, mkind, new AI(sleeping ? AIState.SLEEPING : AIState.WANDERING));
+		}
+
+		/**
+		 * @return A non-player non-sleeping monster in team {@link Team#MONSTERS}.
+		 */
+		public IAnimate createRandomMonster() {
+			return createMonster(MKind.getRandomMonster(stable));
 		}
 
 		/** @return A dragon at {@code (0,0)}. */

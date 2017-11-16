@@ -840,6 +840,14 @@ public enum MKind implements IMonstersGenerator<MKind, IAnimate>, IMonstersGroup
 		return result;
 	}
 
+	public static MKind getRandomMonster(RNG rng) {
+		while (true) {
+			final MKind mk = rng.getRandomElement(MKind.values());
+			if (mk != MKind.PLAYER)
+				return mk;
+		}
+	}
+
 	/**
 	 * The enum of flying monsters.
 	 * 

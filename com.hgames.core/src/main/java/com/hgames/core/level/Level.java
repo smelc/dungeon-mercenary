@@ -310,7 +310,7 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 		final EnumMultiset<QuestKind> questsDone = EnumMultiset.noneOf(QuestKind.class);
 
 		/* Place statues before monsters, as statues consume floors */
-		final List<Statue> ncs = lg.getNonCrackingStatues(depth);
+		final List<Statue> ncs = lg.getStableStatues(depth);
 		/* This method mutes #floors and #backgroundColors */
 		placement.placeStatues(pool, ncs, false);
 

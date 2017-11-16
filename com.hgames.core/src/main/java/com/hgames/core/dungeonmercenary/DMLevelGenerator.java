@@ -3,7 +3,6 @@ package com.hgames.core.dungeonmercenary;
 import java.util.Collections;
 import java.util.EnumMap;
 import java.util.HashSet;
-import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -48,6 +47,7 @@ import com.hgames.core.monster.Monsters;
 import com.hgames.core.monster.Monsters.MonstersFactory;
 import com.hgames.core.persistent.ITextMapsInAssetsLoader;
 import com.hgames.core.pool.HPool;
+import com.hgames.core.team.Team;
 import com.hgames.lib.Exceptions;
 import com.hgames.lib.Ints;
 import com.hgames.lib.collection.list.Lists;
@@ -355,7 +355,7 @@ public class DMLevelGenerator implements LevelGenerator {
 	}
 
 	@Override
-	public List<Statue> getNonCrackingStatues(int depth) {
+	public List<Statue> getStableStatues(int depth) {
 		int nb = 0;
 		if (depth == 1)
 			nb++;
@@ -367,28 +367,18 @@ public class DMLevelGenerator implements LevelGenerator {
 		if (nb == 0)
 			return Collections.emptyList();
 
-		final IMonstersGenerator<MKind, IAnimate> mg = getMonsterGenerator().getDepthSpecificGenerator(depth, true);
-		final List<IAnimate> acc = Lists.newArrayListWithExpectedSize(nb);
-		mg.generate(mf, stable, acc, nb);
-		final int nbm = acc.size();
-		if (nbm == 0) {
-			// required for the cycling iterator to work in the else
-			Global.errLog(Tags.GENERATION, "Cannot generate statues");
-			return Collections.emptyList();
-		}
-
 		final List<Statue> result = Lists.newArrayListWithExpectedSize(nb);
-		final Iterator<IAnimate> cyclingIt = Lists.newCyclingIterator(acc);
 		while (0 < nb) {
-			assert cyclingIt.hasNext();
-			final IAnimate animate = cyclingIt.next();
-			result.add(Statue.createNonCrackingStatue(stable, animate.getMonsterKind()));
+			final MKind mk = MKind.getRandomMonster(stable);
+			final IAnimate animate = mf.createMonster(mk);
+			assert animate.getTeam() == Team.MONSTERS;
+			result.add(Statue.createStableStatue(stable, animate));
 			nb--;
 		}
 
 		if (Global.DEBUG)
 			Global.infoLog(Tags.GENERATION,
-					"Requesting placement of " + result.size() + " statue" + (result.size() == 1 ? "" : "s"));
+					"Requesting placement of " + result.size() + " stable statue" + (result.size() == 1 ? "" : "s"));
 
 		return result;
 	}

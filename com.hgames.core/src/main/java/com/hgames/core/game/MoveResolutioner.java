@@ -28,6 +28,7 @@ import com.hgames.core.gridelement.wall.Forge;
 import com.hgames.core.gridelement.wall.ItemOnWall;
 import com.hgames.core.gridelement.wall.Stair;
 import com.hgames.core.gridelement.wall.Stair.StairKind;
+import com.hgames.core.gridelement.wall.Statue;
 import com.hgames.core.gridelement.wall.VanillaWall;
 import com.hgames.core.item.Item;
 import com.hgames.core.item.Item.ItemKind;
@@ -525,13 +526,13 @@ public final class MoveResolutioner<T> {
 				return TryMoveResult.NOT_CONSUMED;
 			}
 		}
-		case STAIR:
+		case STAIR: {
 			final Stair stair = (Stair) wall;
 			final StairKind stairKind = stair.getStairKind();
 			switch (stairKind) {
 			case ARCH:
 				if (player && !dry)
-					game.getMessageService().write(global.messages.bumpIntoArch());
+					game.getMessageService().write(game.getMessages().bumpIntoArch());
 				return TryMoveResult.NOT_CONSUMED;
 			case ESCAPE: {
 				if (player) {
@@ -548,6 +549,12 @@ public final class MoveResolutioner<T> {
 				return changeLevel_(element, stairKind == StairKind.DOWN, null, false, 3, dry);
 			}
 			throw Utils.newUnmatchedISE(stair.getStairKind());
+		}
+		case STATUE:
+			final Statue statue = (Statue) wall;
+			if (player && !dry)
+				game.getMessageService().write(game.getMessages().bumpIntoStatue(statue));
+			return TryMoveResult.NOT_CONSUMED;
 		case TORCH:
 		case VANILLA:
 			return TryMoveResult.NOT_CONSUMED;

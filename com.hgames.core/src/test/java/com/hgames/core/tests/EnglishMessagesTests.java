@@ -91,6 +91,11 @@ public class EnglishMessagesTests {
 		System.out.println(msgs.toughnessProtectsYou(1, 1, true));
 		System.out.println(msgs.toughnessProtectsYou(1, 2, true));
 		System.out.println(msgs.toughnessProtectsYou(2, 2, true));
+		System.out.println("---");
+		System.out.println(msgs.comesFromTheStair(p1, true));
+		System.out.println(msgs.comesFromTheStair(p2, false));
+		System.out.println(msgs.comesFromTheStair(sk, true));
+		System.out.println(msgs.comesFromTheStair(sk, false));
 	}
 
 }

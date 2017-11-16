@@ -105,7 +105,7 @@ public interface LevelGenerator extends Serializable {
 
 	public EnumMap<ForgeKind, Integer> getForges(int depth);
 
-	public List<Statue> getNonCrackingStatues(int depth);
+	public List<Statue> getStableStatues(int depth);
 
 	/**
 	 * @param depth

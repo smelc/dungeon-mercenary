@@ -1,5 +1,6 @@
 package com.hgames.core.gridelement.wall;
 
+import com.hgames.core.Global;
 import com.hgames.core.InRightPartElement;
 import com.hgames.core.color.IFGColorProvider;
 import com.hgames.core.gridelement.CellDrawingConfiguration;
@@ -7,6 +8,7 @@ import com.hgames.core.gridelement.IAnimate;
 import com.hgames.core.gridelement.IMapCell;
 import com.hgames.core.monster.IGuardable;
 import com.hgames.core.monster.MKind;
+import com.hgames.rhogue.Tags;
 import com.hgames.rhogue.generation.map.DungeonSymbol;
 
 import squidpony.squidmath.RNG;
@@ -18,37 +20,42 @@ import squidpony.squidmath.RNG;
 public class Statue extends IMapCell.Wall {
 
 	/**
-	 * The statue's monster kind if not cracking statue, otherwise take it from
-	 * {@link #cracker}.
-	 */
-	private final MKind mk;
-	/**
 	 * The element that spawns when the statue crasks, or null if not a cracking
 	 * statue; or null if cracked already.
 	 */
-	private IAnimate cracker;
+	private IAnimate animate;
+
+	/**
+	 * Whether this statue can crack when a player/ally steps close to it. All
+	 * statues can crack nevertheless (negation potion).
+	 */
+	private final boolean canCrackEasily;
 
 	private final StatueDescription desc;
 
 	private static final long serialVersionUID = -6495322573598539784L;
 
-	private Statue(RNG stable, /* @Nullable */ MKind mk, /* @Nullable */ IAnimate cracker) {
+	private Statue(RNG stable, IAnimate cracker, boolean canCraskEasily) {
 		this.desc = stable.getRandomElement(StatueDescription.values());
-		assert !(mk == null && cracker == null);
-		this.mk = mk;
-		this.cracker = cracker;
+		if (cracker.isPlayer()) {
+			assert false;
+			Global.errLog(Tags.GENERATION,
+					"Trying to create the statue of a player, this is forbidden. Pray for the best...");
+		}
+		this.animate = cracker;
+		this.canCrackEasily = canCraskEasily;
 	}
 
-	public static Statue createNonCrackingStatue(RNG stable, MKind mk) {
-		return new Statue(stable, mk, null);
+	public static Statue createStableStatue(RNG stable, IAnimate animate) {
+		return new Statue(stable, animate, false);
 	}
 
-	public static Statue createCrackingStatue(RNG stable, IAnimate cracker) {
-		return new Statue(stable, null, cracker);
+	public static Statue createCrackingStatue(RNG stable, IAnimate animate) {
+		return new Statue(stable, animate, true);
 	}
 
 	public MKind getMKind() {
-		return mk == null ? cracker.getMonsterKind() : mk;
+		return animate.getMonsterKind();
 	}
 
 	@Override
@@ -71,7 +78,7 @@ public class Statue extends IMapCell.Wall {
 
 	@Override
 	public TelepathyTrigger telepathyTrigger() {
-		return cracker == null ? null : TelepathyTrigger.WALKER;
+		return animate == null ? null : TelepathyTrigger.WALKER;
 	}
 
 	@Override
@@ -81,6 +88,7 @@ public class Statue extends IMapCell.Wall {
 
 	@Override
 	public FGColorProviderKind getFGColorProviderKind() {
+		// Makes the statue look white
 		return FGColorProviderKind.VANILLA_WALL;
 	}
 
@@ -114,6 +122,10 @@ public class Statue extends IMapCell.Wall {
 	 */
 	public StatueDescription getDescription() {
 		return desc;
+	}
+
+	public boolean canCrackEasily() {
+		return canCrackEasily;
 	}
 
 	/**

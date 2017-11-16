@@ -241,7 +241,7 @@ public interface IMessages extends com.hgames.rhogue.messages.IMessages {
 	 * @param depth
 	 *            negative if unknown
 	 */
-	public String killedBy(IAttacker killer, int depth);
+	public String killedBy(/* @Nullable */ IAttacker killer, int depth);
 
 	public String heresYourKillList(boolean plural);
 
@@ -251,19 +251,17 @@ public interface IMessages extends com.hgames.rhogue.messages.IMessages {
 	 */
 	public String plural(MKind monsterKind);
 
-	/**
-	 * @return A message telling that the player can't go to this location.
-	 */
+	/** @return A message telling that the player can't go to this location. */
 	public String cannotGoGeneric();
-
-	/**
-	 * @return Messages telling the user bumped into a wall.
-	 */
-	public String[] bumpIntoWall();
 
 	public String bumpIntoArch();
 
 	public String bumpIntoAltar(Altar altar);
+
+	public String bumpIntoStatue(Statue statue);
+
+	/** @return Messages telling the user bumped into a wall. */
+	public String[] bumpIntoWall();
 
 	public String youreInWaterUntilTheKnees();
 

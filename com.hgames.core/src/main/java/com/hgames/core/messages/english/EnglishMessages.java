@@ -68,6 +68,7 @@ import com.hgames.core.messages.MessagesSkeleton;
 import com.hgames.core.monster.DragonColor;
 import com.hgames.core.monster.MKind;
 import com.hgames.core.ui.ToggableMenu;
+import com.hgames.lib.Exceptions;
 import com.hgames.lib.color.Colors;
 import com.hgames.lib.color.IColor;
 import com.hgames.rhogue.Tags;
@@ -673,100 +674,12 @@ public class EnglishMessages extends MessagesSkeleton {
 
 	@Override
 	public String presentMonsterKind(MKind mkind) {
-		switch (mkind) {
-		case CHAOS_DANCER:
-			return "chaos dancer";
-		case CHAOS_DOG:
-			return "chaos dog";
-		case CHAOS_FAIRY:
-			return "chaos fairy";
-		case WHITE_GHOST:
-			return "ghost";
-		case GOBLIN:
-			return "goblin";
-		case GOBLIN_ASSASSIN:
-			return "goblin assassin";
-		case GOBLIN_KING:
-			return "goblin king";
-		case GOBLIN_LEADER:
-			return "goblin leader";
-		case GOBLIN_NECROMANCER:
-			return "goblin necromancer";
-		case GOBLIN_NINJA:
-			return "goblin ninja";
-		case GOBLIN_QUEEN:
-			return "goblin queen";
-		case GREEN_BABY_DRAGON:
-		case BLUE_BABY_DRAGON:
-			return colorOf(mkind.toDragonColor(), false) + " baby dragon";
-		case GREEN_DRAGON:
-		case BLUE_DRAGON:
-		case BLACK_DRAGON:
-		case RED_DRAGON:
-		case GOLD_DRAGON:
-			return colorOf(mkind.toDragonColor(), false) + " dragon";
-		case KNIGHT:
-			return "knight";
-		case MUD_GOLEM:
-			return "mud golem";
-		case KOBOLD:
-			return "kobold";
-		case KOBOLD_WIZARD:
-			return "kobold wizard";
-		case OGRE:
-			return "ogre";
-		case OGRE_SHAMAN:
-			return "ogre shaman";
-		case ORC:
-			return "orc";
-		case ORC_SHAMAN:
-			return "orc shaman";
-		case ORC_WITCH:
-			return "orc witch";
-		case URUK_HAI:
-			return "uruk hai";
-		case PLAYER:
-			return "him";
-		case RAT:
-			return "rat";
-		case RAT_LEADER:
-			return "big rat";
-		case SKELETON:
-			return "skeleton";
-		case TOTEM_FURY:
-			return "totem of fury";
-		case TOTEM_HASTE:
-			return "totem of haste";
-		case TOTEM_REGENERATION:
-			return "totem of regeneration";
-		case TOTEM_SLOWNESS:
-			return "totem of slowness";
-		case TOTEM_TOUGHNESS:
-			return "totem of toughness";
-		case TROLL:
-			return "troll";
-		case MOUNTAIN_TROLL:
-			return "black troll";
-		case YOUNG_VAMPIRE:
-			return "young vampire";
-		case BLACK_SPIDER:
-			return "black spider";
-		case PINK_SPIDER:
-			return "pink spider";
-		case WHITE_SPIDER:
-			return "white spider";
-		}
-		throw Utils.newUnmatchedISE(mkind);
+		return staticPresentMonsterKind(mkind);
 	}
 
 	@Override
 	public String cannotGoGeneric() {
 		return "You cannot go to this location.";
-	}
-
-	@Override
-	public String[] bumpIntoWall() {
-		return bumpedIntoWall;
 	}
 
 	@Override
@@ -780,6 +693,19 @@ public class EnglishMessages extends MessagesSkeleton {
 	@Override
 	public String bumpIntoArch() {
 		return "You have a bad feeling as you realize that the dungeon's door is firmly shut…";
+	}
+
+	@Override
+	public String bumpIntoStatue(Statue statue) {
+		if (statue.canCrackEasily())
+			return "The statue is weirdly warm under the palm of your hand.";
+		else
+			return "You feel the statue's intricate details under the palm of your hand. It is cold.";
+	}
+
+	@Override
+	public String[] bumpIntoWall() {
+		return bumpedIntoWall;
 	}
 
 	@Override
@@ -1078,11 +1004,8 @@ public class EnglishMessages extends MessagesSkeleton {
 		if (ae.isPlayer()) {
 			return ae.getName() + " comes " + (down ? "down" : "up") + " the stairs.";
 		} else {
-			final String monster = presentMonsterKind(ae.getMonsterKind());
-			String prefix = "A";
-			if (!monster.isEmpty() && isVowel(monster.charAt(0)))
-				prefix += "n";
-			return prefix + " " + monster + " comes " + (down ? "down" : "up") + " the stairs.";
+			final String prefix = aMonsterKind(true, ae.getMonsterKind());
+			return prefix + " comes " + (down ? "down" : "up") + " the stairs.";
 		}
 	}
 
@@ -1136,13 +1059,9 @@ public class EnglishMessages extends MessagesSkeleton {
 	@Override
 	public String aStatue(Statue statue) {
 		final MKind mk = statue.getMKind();
-		final String mks = presentMonsterKind(mk);
 		final StringBuilder result = new StringBuilder();
-		result.append("A statue of a");
-		if (startsWithVowel(mks))
-			result.append("n");
-		result.append(" ");
-		result.append(mks);
+		result.append("A statue of ");
+		result.append(aMonsterKind(false, mk));
 		return result.toString();
 	}
 
@@ -3921,7 +3840,7 @@ public class EnglishMessages extends MessagesSkeleton {
 		throw Utils.newUnmatchedISE(ik);
 	}
 
-	private String colorOf(IRunic.RunicKind rKind, boolean adjective) {
+	private static String colorOf(IRunic.RunicKind rKind, boolean adjective) {
 		switch (rKind) {
 		case DRAGON_SLAYING:
 			return adjective ? "golden" : "gold";
@@ -3946,10 +3865,10 @@ public class EnglishMessages extends MessagesSkeleton {
 		// case TROLL_SLAYING:
 		// return "dark green";
 		}
-		throw Utils.newUnmatchedISE(rKind);
+		throw Exceptions.newUnmatchedISE(rKind);
 	}
 
-	private String colorOf(DragonColor dragonColor, boolean adjective) {
+	private static String colorOf(DragonColor dragonColor, boolean adjective) {
 		switch (dragonColor) {
 		case BLACK:
 			return "black";
@@ -3961,7 +3880,99 @@ public class EnglishMessages extends MessagesSkeleton {
 		case RED:
 			return "red";
 		}
-		throw Utils.newUnmatchedISE(dragonColor);
+		throw Exceptions.newUnmatchedISE(dragonColor);
+	}
+
+	static String staticPresentMonsterKind(MKind mkind) {
+		switch (mkind) {
+		case CHAOS_DANCER:
+			return "chaos dancer";
+		case CHAOS_DOG:
+			return "chaos dog";
+		case CHAOS_FAIRY:
+			return "chaos fairy";
+		case WHITE_GHOST:
+			return "ghost";
+		case GOBLIN:
+			return "goblin";
+		case GOBLIN_ASSASSIN:
+			return "goblin assassin";
+		case GOBLIN_KING:
+			return "goblin king";
+		case GOBLIN_LEADER:
+			return "goblin leader";
+		case GOBLIN_NECROMANCER:
+			return "goblin necromancer";
+		case GOBLIN_NINJA:
+			return "goblin ninja";
+		case GOBLIN_QUEEN:
+			return "goblin queen";
+		case GREEN_BABY_DRAGON:
+		case BLUE_BABY_DRAGON:
+			return colorOf(mkind.toDragonColor(), false) + " baby dragon";
+		case GREEN_DRAGON:
+		case BLUE_DRAGON:
+		case BLACK_DRAGON:
+		case RED_DRAGON:
+		case GOLD_DRAGON:
+			return colorOf(mkind.toDragonColor(), false) + " dragon";
+		case KNIGHT:
+			return "knight";
+		case MUD_GOLEM:
+			return "mud golem";
+		case KOBOLD:
+			return "kobold";
+		case KOBOLD_WIZARD:
+			return "kobold wizard";
+		case OGRE:
+			return "ogre";
+		case OGRE_SHAMAN:
+			return "ogre shaman";
+		case ORC:
+			return "orc";
+		case ORC_SHAMAN:
+			return "orc shaman";
+		case ORC_WITCH:
+			return "orc witch";
+		case URUK_HAI:
+			return "uruk hai";
+		case PLAYER:
+			return "him";
+		case RAT:
+			return "rat";
+		case RAT_LEADER:
+			return "big rat";
+		case SKELETON:
+			return "skeleton";
+		case TOTEM_FURY:
+			return "totem of fury";
+		case TOTEM_HASTE:
+			return "totem of haste";
+		case TOTEM_REGENERATION:
+			return "totem of regeneration";
+		case TOTEM_SLOWNESS:
+			return "totem of slowness";
+		case TOTEM_TOUGHNESS:
+			return "totem of toughness";
+		case TROLL:
+			return "troll";
+		case MOUNTAIN_TROLL:
+			return "black troll";
+		case YOUNG_VAMPIRE:
+			return "young vampire";
+		case BLACK_SPIDER:
+			return "black spider";
+		case PINK_SPIDER:
+			return "pink spider";
+		case WHITE_SPIDER:
+			return "white spider";
+		}
+		throw Exceptions.newUnmatchedISE(mkind);
+	}
+
+	static String aMonsterKind(boolean capitalizeFirst, MKind mk) {
+		final String base = staticPresentMonsterKind(mk);
+		return (capitalizeFirst ? "A" : "a") + (needN(base) ? "n" : "") + " " + base;
 	}
 
 	static boolean needN(String s) {
