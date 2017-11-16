@@ -53,6 +53,12 @@ public final class BarrelNCoord implements Movable {
 	}
 
 	@Override
+	public boolean ensureCoord(int ensuredX, int ensuredY) {
+		/* Because #c cannot be set */
+		return getX() == ensuredX && getY() == ensuredY;
+	}
+
+	@Override
 	public final String toString() {
 		return bk + " at " + c.x + "," + c.y;
 	}

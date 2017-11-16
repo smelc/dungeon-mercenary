@@ -7,11 +7,11 @@ import com.hgames.core.color.IFGColorProvider;
 import com.hgames.core.effect.EffectKind;
 import com.hgames.core.grid.Constants;
 import com.hgames.core.gridelement.floor.BombOrBarrel;
+import com.hgames.core.item.IRunic.RunicKind;
 import com.hgames.core.item.IRunics;
 import com.hgames.core.item.Item;
 import com.hgames.core.item.ItemAction;
 import com.hgames.core.item.ThrowableOrSpellItem;
-import com.hgames.core.item.IRunic.RunicKind;
 import com.hgames.core.level.BarrelKind;
 import com.hgames.core.team.Team;
 import com.hgames.rhogue.Tags;
@@ -67,8 +67,7 @@ public interface Bomb extends Item, ThrowableOrSpellItem, BombOrBarrel, IAttacke
 		/**
 		 * @return The temporary effect kind corresponding to {@code this}.
 		 * @throws IllegalStateException
-		 *             If {@code this} has no corresponding temporary effect
-		 *             kind.
+		 *             If {@code this} has no corresponding temporary effect kind.
 		 */
 		public EffectKind getTemporaryEffectKind() {
 			switch (this) {
@@ -188,12 +187,20 @@ public interface Bomb extends Item, ThrowableOrSpellItem, BombOrBarrel, IAttacke
 
 		@Override
 		public final int getX() {
-			return getPlantPosition().x;
+			if (plantPosition == null) {
+				Global.errLog(Tags.GAME, "Requesting the x-position of an unplanted bomb");
+				return 0;
+			} else
+				return getPlantPosition().x;
 		}
 
 		@Override
 		public final int getY() {
-			return getPlantPosition().y;
+			if (plantPosition == null) {
+				Global.errLog(Tags.GAME, "Requesting the y-position of an unplanted bomb");
+				return 0;
+			} else
+				return getPlantPosition().y;
 		}
 
 		@Override
@@ -231,6 +238,18 @@ public interface Bomb extends Item, ThrowableOrSpellItem, BombOrBarrel, IAttacke
 				Global.infoLog(Tags.GAME, "Changing the position of a planted bomb");
 				plantPosition = c;
 				return true;
+			}
+		}
+
+		@Override
+		public boolean ensureCoord(int ensuredX, int ensuredY) {
+			if (plantPosition == null)
+				return false;
+			else {
+				final boolean result = getX() == ensuredX && getY() == ensuredY;
+				setX(ensuredX);
+				setY(ensuredY);
+				return result;
 			}
 		}
 

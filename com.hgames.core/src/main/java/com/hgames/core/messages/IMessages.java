@@ -576,6 +576,8 @@ public interface IMessages extends com.hgames.rhogue.messages.IMessages {
 
 	public String aFooAppears(IAnimate animate);
 
+	public String aFooEmergesFromTheBombsSmoke(IAnimate animate);
+
 	public String theWhatFallsIntoTheChasm(Movable addable);
 
 	/**

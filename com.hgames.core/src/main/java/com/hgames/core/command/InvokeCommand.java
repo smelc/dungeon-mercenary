@@ -63,8 +63,8 @@ public class InvokeCommand extends AbstractCommand {
 		if (ally)
 			monster.setTeam(Team.PLAYER_ALLIES);
 		monster.setCoord(dest);
-		final IAnimation apparition = ApparitionAnimation.create(game, level, Lists.newSingletonArrayList(monster),
-				Colors.WHITE, Colors.WHITE);
+		final IAnimation apparition = ApparitionAnimation.createNineCircle(game, level,
+				Lists.newSingletonArrayList(monster), Colors.WHITE, Colors.WHITE, null);
 		game.getAnimationsPerformer().enqueueAnimation(apparition);
 	}
 

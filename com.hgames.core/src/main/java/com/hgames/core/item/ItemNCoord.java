@@ -51,6 +51,12 @@ public final class ItemNCoord implements Movable {
 	}
 
 	@Override
+	public boolean ensureCoord(int ensuredX, int ensuredY) {
+		/* Because #coord cannot be set */
+		return getX() == ensuredX && getY() == ensuredY;
+	}
+
+	@Override
 	public MovableKind getMovableKind() {
 		return MovableKind.ITEM;
 	}

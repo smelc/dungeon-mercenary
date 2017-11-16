@@ -79,6 +79,12 @@ public interface IAttacker extends Positioned, Serializable {
 		}
 
 		@Override
+		public boolean ensureCoord(int ensuredX, int ensuredY) {
+			/* Because the coord cannot be set */
+			return getX() == ensuredX && getY() == ensuredY;
+		}
+
+		@Override
 		public Team getTeam() {
 			return t;
 		}

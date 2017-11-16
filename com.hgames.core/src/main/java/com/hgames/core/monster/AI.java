@@ -31,9 +31,9 @@ public class AI implements PathHolder, Serializable {
 	protected /* @Nullable */ Zone zone;
 
 	/**
-	 * The path to follow, it can be holy, meaning that two {@link Coord}s may
-	 * not be adjacent, because an alternative path was needed at some point,
-	 * and it was impossible to close the gap.
+	 * The path to follow, it can be holy, meaning that two {@link Coord}s may not
+	 * be adjacent, because an alternative path was needed at some point, and it was
+	 * impossible to close the gap.
 	 */
 	protected/* @Nullable */LinkedList<Coord> path;
 
@@ -151,8 +151,8 @@ public class AI implements PathHolder, Serializable {
 	}
 
 	/**
-	 * This method is called when there's a hole with the current path and it
-	 * must be prepended.
+	 * This method is called when there's a hole with the current path and it must
+	 * be prepended.
 	 * 
 	 * @param prefix
 	 * @return Whether the prefix was useful.
@@ -235,8 +235,8 @@ public class AI implements PathHolder, Serializable {
 	 * </p>
 	 * 
 	 * @param path
-	 *            The path to use, or {@code null} if wandering should start in
-	 *            the next turn.
+	 *            The path to use, or {@code null} if wandering should start in the
+	 *            next turn.
 	 */
 	public void setWandering(Collection<Coord> path) {
 		this.hunted = null;
@@ -302,8 +302,14 @@ public class AI implements PathHolder, Serializable {
 		this.zone = zone;
 	}
 
-	public void ensureStateIs(AIState other_) {
+	/**
+	 * @param other_
+	 * @return Whether the state was {@code other_} already;
+	 */
+	public boolean ensureStateIs(AIState other_) {
+		final boolean result = this.state == other_;
 		this.state = other_;
+		return result;
 	}
 
 	/**
@@ -364,8 +370,8 @@ public class AI implements PathHolder, Serializable {
 	 */
 	public static enum AIState {
 		/**
-		 * When in this state, {@link AI#guarding} should not be null. There can
-		 * be a path to wander, as well a target.
+		 * When in this state, {@link AI#guarding} should not be null. There can be a
+		 * path to wander, as well a target.
 		 */
 		GUARDING, HUNTING, SLEEPING, WANDERING;
 	}

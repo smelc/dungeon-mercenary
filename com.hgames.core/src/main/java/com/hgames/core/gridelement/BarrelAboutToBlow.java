@@ -102,6 +102,12 @@ public final class BarrelAboutToBlow implements BombOrBarrel {
 	}
 
 	@Override
+	public boolean ensureCoord(int ensuredX, int ensuredY) {
+		/* Because #position cannot be set */
+		return getX() == ensuredX && getY() == ensuredY;
+	}
+
+	@Override
 	public boolean isBombOrIsBarrel() {
 		return false;
 	}

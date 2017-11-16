@@ -880,7 +880,9 @@ public class LightLevelPlacement {
 
 		if (!dry) {
 			/* This call sets the cell's background to the pedestal color */
+			/* It also sets the statue's coordinate */
 			level.set(c.x, c.y, statue);
+			assert statue.getX() == c.x && statue.getY() == c.y;
 			if (Global.DEBUG)
 				Global.infoLog(Tags.GENERATION, "Placing statue at " + c);
 		}

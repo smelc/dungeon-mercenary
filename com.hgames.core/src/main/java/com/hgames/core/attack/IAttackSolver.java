@@ -222,6 +222,10 @@ public interface IAttackSolver {
 		 * 
 		 * @return The damage dealt.
 		 */
+		/*
+		 * This method can be called on animates that aren't in the Level (statues blown
+		 * up by dynamite bomb).
+		 */
 		public int doDamages(IAttacker attacker_, IAnimate wounded, int damage_, boolean quietus) {
 			armorReducedDamage = false;
 			if (wounded.isDead())
@@ -474,6 +478,10 @@ public interface IAttackSolver {
 				return true;
 			final Coord c = a.toCoord();
 			final Level<?> l = a.getLevel();
+			if (l == null) {
+				// assert false;
+				return false;
+			}
 			final ILevelFovService fov = l.getFovService();
 			return c != null && l != null && Boolean.TRUE.equals(fov.visibleByPlayersFOV(c));
 		}

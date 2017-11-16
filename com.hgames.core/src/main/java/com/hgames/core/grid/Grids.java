@@ -9,11 +9,95 @@ import squidpony.squidgrid.FOV;
 import squidpony.squidmath.Coord;
 
 /**
- * Class containing utilities for instances of {@code char[][]}.
+ * Class containing utilities for 2D arrays and {@link Grid}-related stuff.
  * 
  * @author smelC
  */
 public class Grids {
+
+	/**
+	 * @return The closest variant of {@code c} that is within a map with the given
+	 *         sizes.
+	 */
+	public static Coord clamp(Coord c, int width, int height) {
+		final int x = c.x < 0 ? 0 : (width <= c.x ? width - 1 : c.x);
+		final int y = c.y < 0 ? 0 : (height <= c.y ? height - 1 : c.y);
+		if (x == c.x && y == c.y)
+			/* Do not ask the cache */
+			return c;
+		else
+			return Coord.get(x, y);
+	}
+
+	/**
+	 * @param cc
+	 * @return A fresh clone of {@code cc}.
+	 */
+	public static char[][] clone(char[][] cc) {
+		final char[][] result = new char[cc.length][];
+		for (int i = 0; i < cc.length; i++) {
+			final char[] todo = cc[i];
+			final char[] sub = new char[todo.length];
+			result[i] = sub;
+			for (int j = 0; j < todo.length; j++)
+				sub[j] = todo[j];
+		}
+		return result;
+	}
+
+	/**
+	 * Beware that this method is costly.
+	 * 
+	 * @param map
+	 * @param torchesRadius
+	 *            How far the light of torches go.
+	 * @return For every cell, by how many static torches (i.e. in walls) this cell
+	 *         is lit.
+	 */
+	public static int[][] computeStaticLighting(IGridConfiguration config, IMapCell[][] map, double torchesRadius) {
+		final int width = map.length;
+		final int height = width == 0 ? 0 : map[0].length;
+
+		final double[][] resistanceMap = resistanceMap(config, map);
+
+		final int[][] result = new int[width][height];
+
+		for (int x = 0; x < width; x++) {
+			for (int y = 0; y < height; y++) {
+				final IMapCell mc = map[x][y];
+				switch (mc.getMapCellKind()) {
+				case CHASM:
+				case FLOOR:
+					continue;
+				case WALL:
+					final IMapCell.Wall w = (IMapCell.Wall) mc;
+					if (w.getWallKind() != Wall.WallKind.TORCH || !((Torch) w).isLit())
+						continue;
+
+					final double[][] fovMap = new FOV().calculateFOV(resistanceMap, x, y, torchesRadius);
+					/* 'fovMap' indicates how much 'w' lits the level */
+
+					/* Make 'fovMap' contribute to the result */
+
+					for (int i = 0; i < width; i++) {
+						for (int j = 0; j < height; j++) {
+							if (0.0 < fovMap[i][j])
+								/* Cell is lit by 'w' */
+								result[i][j]++;
+						}
+					}
+					continue;
+				}
+				throw Utils.newUnmatchedMapCellKind(mc);
+			}
+		}
+
+		return result;
+	}
+
+	public static double distance(int x1, int y1, int x2, int y2) {
+		return Math.sqrt((x1 - x2) * (x1 - x2) + (y1 - y2) * (y1 - y2));
+	}
 
 	/**
 	 * @param grid
@@ -48,8 +132,7 @@ public class Grids {
 	}
 
 	/**
-	 * @return Whether {@code c} is in a grid of {@code width} and
-	 *         {@code height}.
+	 * @return Whether {@code c} is in a grid of {@code width} and {@code height}.
 	 */
 	public static boolean isInGrid(Coord c, int width, int height) {
 		if (c.x < 0 || c.y < 0)
@@ -76,33 +159,17 @@ public class Grids {
 	}
 
 	/**
-	 * @return The closest variant of {@code c} that is within a map with the
-	 *         given sizes.
+	 * @return Whether {@code x, y} is on the edge of a grid of {@code width} and
+	 *         {@code height}.
 	 */
-	public static Coord clamp(Coord c, int width, int height) {
-		final int x = c.x < 0 ? 0 : (width <= c.x ? width - 1 : c.x);
-		final int y = c.y < 0 ? 0 : (height <= c.y ? height - 1 : c.y);
-		if (x == c.x && y == c.y)
-			/* Do not ask the cache */
-			return c;
-		else
-			return Coord.get(x, y);
-	}
-
-	/**
-	 * @param cc
-	 * @return A fresh clone of {@code cc}.
-	 */
-	public static char[][] clone(char[][] cc) {
-		final char[][] result = new char[cc.length][];
-		for (int i = 0; i < cc.length; i++) {
-			final char[] todo = cc[i];
-			final char[] sub = new char[todo.length];
-			result[i] = sub;
-			for (int j = 0; j < todo.length; j++)
-				sub[j] = todo[j];
-		}
-		return result;
+	public static boolean isOnEdge(int x, int y, int width, int height) {
+		if (x == 0 || y == 0)
+			return true;
+		if (x == (width - 1))
+			return true;
+		if (y == (height - 1))
+			return true;
+		return false;
 	}
 
 	/**
@@ -181,61 +248,6 @@ public class Grids {
 			result.append("\n");
 		}
 		return result.toString();
-	}
-
-	public static double distance(int x1, int y1, int x2, int y2) {
-		return Math.sqrt((x1 - x2) * (x1 - x2) + (y1 - y2) * (y1 - y2));
-	}
-
-	/**
-	 * Beware that this method is costly.
-	 * 
-	 * @param map
-	 * @param torchesRadius
-	 *            How far the light of torches go.
-	 * @return For every cell, by how many static torches (i.e. in walls) this
-	 *         cell is lit.
-	 */
-	public static int[][] computeStaticLighting(IGridConfiguration config, IMapCell[][] map,
-			double torchesRadius) {
-		final int width = map.length;
-		final int height = width == 0 ? 0 : map[0].length;
-
-		final double[][] resistanceMap = resistanceMap(config, map);
-
-		final int[][] result = new int[width][height];
-
-		for (int x = 0; x < width; x++) {
-			for (int y = 0; y < height; y++) {
-				final IMapCell mc = map[x][y];
-				switch (mc.getMapCellKind()) {
-				case CHASM:
-				case FLOOR:
-					continue;
-				case WALL:
-					final IMapCell.Wall w = (IMapCell.Wall) mc;
-					if (w.getWallKind() != Wall.WallKind.TORCH || !((Torch) w).isLit())
-						continue;
-
-					final double[][] fovMap = new FOV().calculateFOV(resistanceMap, x, y, torchesRadius);
-					/* 'fovMap' indicates how much 'w' lits the level */
-
-					/* Make 'fovMap' contribute to the result */
-
-					for (int i = 0; i < width; i++) {
-						for (int j = 0; j < height; j++) {
-							if (0.0 < fovMap[i][j])
-								/* Cell is lit by 'w' */
-								result[i][j]++;
-						}
-					}
-					continue;
-				}
-				throw Utils.newUnmatchedMapCellKind(mc);
-			}
-		}
-
-		return result;
 	}
 
 	/**

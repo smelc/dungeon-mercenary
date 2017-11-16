@@ -206,6 +206,14 @@ public final class Animate implements IAnimate {
 	}
 
 	@Override
+	public boolean ensureCoord(int ensuredX, int ensuredY) {
+		final boolean result = this.x == ensuredX && this.y == ensuredY;
+		setX(ensuredX);
+		setY(ensuredY);
+		return result;
+	}
+
+	@Override
 	public void setLevel(Level<?> level) {
 		this.level = level;
 	}

@@ -7,10 +7,12 @@ import com.hgames.core.Global;
 import com.hgames.core.IRace;
 import com.hgames.core.Utils;
 import com.hgames.core.achievements.Achievement;
+import com.hgames.core.animations.ApparitionAnimation;
 import com.hgames.core.animations.IAnimation;
 import com.hgames.core.attack.IAttackSolver;
 import com.hgames.core.effect.EffectKind;
 import com.hgames.core.game.Game;
+import com.hgames.core.grid.Grids;
 import com.hgames.core.gridelement.Animates;
 import com.hgames.core.gridelement.BarrelAboutToBlow;
 import com.hgames.core.gridelement.IAnimate;
@@ -18,8 +20,10 @@ import com.hgames.core.gridelement.IMapCell;
 import com.hgames.core.gridelement.IMapCell.Floor;
 import com.hgames.core.gridelement.IMapCell.Floor.FloorAttribute;
 import com.hgames.core.gridelement.IMapCell.MapCellKind;
+import com.hgames.core.gridelement.IMapCell.Wall.WallKind;
 import com.hgames.core.gridelement.floor.BombOrBarrel;
 import com.hgames.core.gridelement.floor.FloorTerrain;
+import com.hgames.core.gridelement.wall.Statue;
 import com.hgames.core.item.IRunic.RunicKind;
 import com.hgames.core.item.bomb.Bomb.BombKind;
 import com.hgames.core.item.bomb.BombSolver;
@@ -30,9 +34,11 @@ import com.hgames.core.level.Level;
 import com.hgames.core.level.Level.DestroyKind;
 import com.hgames.core.messages.IMessages;
 import com.hgames.core.monster.AI.AIState;
+import com.hgames.lib.color.Colors;
 import com.hgames.lib.color.IColor;
 import com.hgames.lib.color.ImmutableIColor;
 import com.hgames.rhogue.Tags;
+import com.hgames.rhogue.game.IMessageService;
 
 import squidpony.squidgrid.Direction;
 import squidpony.squidgrid.mapping.DungeonUtility;
@@ -294,6 +300,9 @@ public final class BombOrBarrelEvent<T> extends IEvent.Skeleton<T> {
 							continue;
 						case WALL:
 							final IMapCell.Wall wall = (IMapCell.Wall) map[close.x][close.y];
+							if (Grids.isOnEdge(close.x, close.y, width, height))
+								/* On the edge of the map, do not touch */
+								continue;
 							switch (wall.getWallKind()) {
 							case ALTAR:
 							case FORGE:
@@ -303,15 +312,36 @@ public final class BombOrBarrelEvent<T> extends IEvent.Skeleton<T> {
 							case BOOKSHELF:
 							case CHEST:
 							case ITEM_ON_RACK:
+							case STATUE:
 							case TORCH:
 							case VANILLA:
-								if (0 == close.x || 0 == close.y || width - 1 <= close.x || height - 1 <= close.y)
-									/* On the edge of the map */
-									continue;
+								assert !Grids.isOnEdge(close.x, close.y, width, height);
+								/*
+								 * Blow up the wall. If it's a statue, do the damages to the animate; and make
+								 * it spawn if it survives.
+								 */
+								final boolean statue = wall.getWallKind() == WallKind.STATUE;
+								final /* @Nullable */ IAnimate animate = statue ? ((Statue) wall).getAnimate() : null;
+								if (animate != null) {
+									final boolean good = animate.ensureCoord(close.x, close.y);
+									assert good : "Position of animate in statue was incorrect (expected: " + close
+											+ ")";
+									doDynamiteDamages(animate, damages);
+								}
 								level.destroy(global.detailRNG, DestroyKind.WALL, close.x, close.y,
 										FloorTerrain.GRAVAS);
-								game.getMessageService().write(global.messages
-										.theDynamiteBlowsUp(bombOrBarrel.isBombOrIsBarrel(), DestroyKind.WALL));
+								final IMessages msgs = game.getMessages();
+								final IMessageService mservice = game.getMessageService();
+								mservice.write(
+										msgs.theDynamiteBlowsUp(bombOrBarrel.isBombOrIsBarrel(), DestroyKind.WALL));
+								if (animate != null && !animate.isDead()) {
+									/* Spawn the monster that was in the statue */
+									((Statue) wall).crack(close);
+									final String msg = msgs.aFooEmergesFromTheBombsSmoke(animate);
+									final IAnimation apparition = ApparitionAnimation.createTint(game, level, animate,
+											Colors.WHITE, msg);
+									game.getAnimationsPerformer().enqueueAnimation(apparition);
+								}
 								continue;
 							}
 							throw Utils.newUnmatchedISE(wall.getWallKind());
@@ -381,9 +411,8 @@ public final class BombOrBarrelEvent<T> extends IEvent.Skeleton<T> {
 			}
 
 			private void doDynamiteDamages(/* @Nullable */ IAnimate element, int damages) {
-				if (element == null || element.isDead())
-					return;
-				doDamages(bombOrBarrel, element, damages, false);
+				if (element != null && !element.isDead())
+					doDamages(bombOrBarrel, element, damages, false);
 			}
 		};
 

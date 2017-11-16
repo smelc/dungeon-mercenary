@@ -2104,15 +2104,12 @@ public class EnglishMessages extends MessagesSkeleton {
 	@Override
 	public String aFooFallsFromTheRoof(IAnimate animate, boolean dies) {
 		final StringBuilder result = new StringBuilder();
-		final String mkind = presentMonsterKind(animate.getMonsterKind());
-		result.append("A");
-		if (needN(mkind))
-			result.append("n");
-		result.append(" " + mkind + " falls from the roof");
-		result.append(dies ? "," : "and");
+		result.append(aFoo(true, animate));
+		result.append(" falls from the roof");
+		result.append(dies ? "," : " and");
 		result.append(" crashes on the ground");
 		if (dies)
-			result.append(", ending in a bloody pulp");
+			result.append(", hereby ending in a bloody pulp");
 		result.append("!");
 		return result.toString();
 	}
@@ -2125,6 +2122,14 @@ public class EnglishMessages extends MessagesSkeleton {
 		if (needN(mkind))
 			result.append("n");
 		result.append(" " + mkind + " appears!");
+		return result.toString();
+	}
+
+	@Override
+	public String aFooEmergesFromTheBombsSmoke(IAnimate animate) {
+		final StringBuilder result = new StringBuilder();
+		result.append(aMonsterKind(true, animate.getMonsterKind()));
+		result.append(" emerges from the bomb's smoke.");
 		return result.toString();
 	}
 
@@ -3968,6 +3973,13 @@ public class EnglishMessages extends MessagesSkeleton {
 			return "white spider";
 		}
 		throw Exceptions.newUnmatchedISE(mkind);
+	}
+
+	static String aFoo(boolean capitalizeFirst, IAnimate animate) {
+		if (animate.isPlayer())
+			return animate.getName();
+		else
+			return aMonsterKind(capitalizeFirst, animate.getMonsterKind());
 	}
 
 	static String aMonsterKind(boolean capitalizeFirst, MKind mk) {

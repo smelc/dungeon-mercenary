@@ -96,6 +96,11 @@ public class EnglishMessagesTests {
 		System.out.println(msgs.comesFromTheStair(p2, false));
 		System.out.println(msgs.comesFromTheStair(sk, true));
 		System.out.println(msgs.comesFromTheStair(sk, false));
+		System.out.println("---");
+		System.out.println(msgs.aFooFallsFromTheRoof(p1, true));
+		System.out.println(msgs.aFooFallsFromTheRoof(p1, false));
+		System.out.println(msgs.aFooFallsFromTheRoof(sk, true));
+		System.out.println(msgs.aFooFallsFromTheRoof(sk, false));
 	}
 
 }

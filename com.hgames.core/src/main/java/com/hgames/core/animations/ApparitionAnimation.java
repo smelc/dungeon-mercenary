@@ -24,6 +24,25 @@ public class ApparitionAnimation {
 
 	/**
 	 * @param level
+	 * @param animate
+	 *            The element that should appear. {@link IAnimate#toCoord()} gives
+	 *            the position where to appear.
+	 * @param tint
+	 *            The tinting color of the animation.
+	 * @param apparitionText
+	 *            The text to display, or null to use a default one.
+	 */
+	public static IAnimation createTint(final Game<?> game, Level<?> level, IAnimate animate, IColor tint,
+			/* @Nullable */ String apparitionText) {
+		assert level.getMapCellAt(animate.toCoord()) != null : "Invalid animate position: " + animate.toCoord();
+		final IAnimation main = IAnimation.Tint.create(level, animate.toCoord(), tint, false);
+		main.setPost(new ApparitionRunnable(game, level, animate, apparitionText));
+		main.setLockInputAndIgnoreScheduling();
+		return main;
+	}
+
+	/**
+	 * @param level
 	 * @param animates
 	 *            The elements that should appear. {@link IAnimate#toCoord()} gives
 	 *            the position where to appear.
@@ -31,16 +50,18 @@ public class ApparitionAnimation {
 	 *            The starting color of the animation.
 	 * @param end
 	 *            The ending color of the animation.
+	 * @param apparitionText
+	 *            The text to display, or null to use a default one.
 	 */
-	public static IAnimation create(final Game<?> game, Level<?> level, List<IAnimate> animates, IColor start,
-			IColor end) {
+	public static IAnimation createNineCircle(final Game<?> game, Level<?> level, List<IAnimate> animates, IColor start,
+			IColor end, /* @Nullable */ String apparitionText) {
 		final int sz = animates.size();
 		final List<IAnimation> subs = new ArrayList<IAnimation>(sz);
 		for (int i = 0; i < sz; i++) {
 			final IAnimate animate = animates.get(i);
 			final IAnimation sub = IAnimation.Sequence.createNineCircleGradient(level, animate.toCoord(), start, end,
 					false);
-			sub.setPost(new ApparitionRunnable(game, level, animate));
+			sub.setPost(new ApparitionRunnable(game, level, animate, apparitionText));
 			subs.add(sub);
 		}
 		final IAnimation main = IAnimation.Parallel.create(subs);
@@ -56,11 +77,25 @@ public class ApparitionAnimation {
 		protected final Game<?> game;
 		protected final Level<?> level;
 		protected final IAnimate animate;
+		protected /* @Nullable */ String apparitionText;
 
 		public ApparitionRunnable(Game<?> game, Level<?> level, IAnimate animate) {
+			this(game, level, animate, null);
+		}
+
+		/**
+		 * @param game
+		 * @param level
+		 * @param animate
+		 * @param apparitionText
+		 *            The text to write, or null to use a default one (a foo appears!)
+		 */
+		public ApparitionRunnable(Game<?> game, Level<?> level, IAnimate animate,
+				/* @Nullable */ String apparitionText) {
 			this.game = game;
 			this.level = level;
 			this.animate = animate;
+			this.apparitionText = apparitionText;
 		}
 
 		@Override
@@ -69,14 +104,17 @@ public class ApparitionAnimation {
 					Direction.OUTWARDS, false);
 			final boolean visible;
 			if (added) {
+				assert animate.getLevel() == level;
 				final Scheduler scheduler = game.getScheduler();
 				assert !scheduler.isBeingScheduled(animate);
 				scheduler.schedule(new MonsterTurnEvent<>(game, animate));
 				// Requerying the Coord, in case it got changed by placement
 				// (fallback)
 				visible = Boolean.TRUE.equals(level.getFovService().visibleByPlayersFOV(animate.toCoord()));
-				if (visible)
-					game.getMessageService().write(game.getMessages().aFooAppears(animate));
+				if (visible) {
+					game.getMessageService()
+							.write(apparitionText == null ? game.getMessages().aFooAppears(animate) : apparitionText);
+				}
 			} else {
 				Global.errLog(Tags.ANIMATIONS, "Could not add " + animate + " to " + animate.toCoord());
 				visible = false;

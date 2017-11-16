@@ -2,22 +2,30 @@ package com.hgames.core.gridelement.wall;
 
 import com.hgames.core.Global;
 import com.hgames.core.InRightPartElement;
+import com.hgames.core.Positioned;
 import com.hgames.core.color.IFGColorProvider;
 import com.hgames.core.gridelement.CellDrawingConfiguration;
 import com.hgames.core.gridelement.IAnimate;
 import com.hgames.core.gridelement.IMapCell;
+import com.hgames.core.monster.AI.AIState;
 import com.hgames.core.monster.IGuardable;
 import com.hgames.core.monster.MKind;
+import com.hgames.core.team.Team;
 import com.hgames.rhogue.Tags;
 import com.hgames.rhogue.generation.map.DungeonSymbol;
 
+import squidpony.squidmath.Coord;
 import squidpony.squidmath.RNG;
 
 /**
+ * The implementation of {@link Positioned} isn't totally necessary, but it's
+ * good practice to maintain {@code animate}'s {@link Coord} so that spawners of
+ * the animate don't have to do it.
+ * 
  * @author smelC
  */
 // FIXME CH Check EnglishDescriptions when adding the craking state
-public class Statue extends IMapCell.Wall {
+public final class Statue extends IMapCell.Wall implements Positioned {
 
 	/**
 	 * The element that spawns when the statue crasks, or null if not a cracking
@@ -46,10 +54,24 @@ public class Statue extends IMapCell.Wall {
 		this.canCrackEasily = canCraskEasily;
 	}
 
+	/**
+	 * Please set this statue's coordinate asap.
+	 * 
+	 * @param stable
+	 * @param animate
+	 * @return A fresh statue.
+	 */
 	public static Statue createStableStatue(RNG stable, IAnimate animate) {
 		return new Statue(stable, animate, false);
 	}
 
+	/**
+	 * Please set this statue's coordinate asap.
+	 * 
+	 * @param stable
+	 * @param animate
+	 * @return A fresh statue.
+	 */
 	public static Statue createCrackingStatue(RNG stable, IAnimate animate) {
 		return new Statue(stable, animate, true);
 	}
@@ -117,6 +139,46 @@ public class Statue extends IMapCell.Wall {
 		return getMKind().getSymbol(); // Constants.STATUE;
 	}
 
+	@Override
+	public int getX() {
+		return animate.getX();
+	}
+
+	@Override
+	public int getY() {
+		return animate.getY();
+	}
+
+	@Override
+	public boolean setX(int x) {
+		return animate.setX(x);
+	}
+
+	@Override
+	public boolean setY(int y) {
+		return animate.setY(y);
+	}
+
+	@Override
+	public Coord toCoord() {
+		return animate.toCoord();
+	}
+
+	@Override
+	public boolean setCoord(Coord c) {
+		return animate.setCoord(c);
+	}
+
+	@Override
+	public boolean ensureCoord(int x, int y) {
+		return animate.ensureCoord(x, y);
+	}
+
+	/** @return The underlying animate. */
+	public IAnimate getAnimate() {
+		return animate;
+	}
+
 	/**
 	 * @return The description of this statue.
 	 */
@@ -126,6 +188,29 @@ public class Statue extends IMapCell.Wall {
 
 	public boolean canCrackEasily() {
 		return canCrackEasily;
+	}
+
+	/**
+	 * Prepares {@link IAnimate} for going out.
+	 * 
+	 * @param coord
+	 */
+	public void crack(Coord coord) {
+		assert animate.getTeam() == Team.MONSTERS;
+		{
+			final boolean good = animate.getAI().ensureStateIs(AIState.WANDERING);
+			if (!good) {
+				assert false;
+				Global.errLog(Tags.GAME, "Corrected that AI must be " + AIState.WANDERING + " when cracking a statue");
+			}
+		}
+		{
+			final boolean good = animate.ensureCoord(coord.x, coord.y);
+			if (!good) {
+				assert false;
+				Global.errLog(Tags.GAME, "Corrected that position of animate in statue must be " + coord);
+			}
+		}
 	}
 
 	/**

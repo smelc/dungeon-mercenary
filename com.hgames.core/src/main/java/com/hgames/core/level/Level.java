@@ -872,6 +872,7 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 			final IMapCell.Wall novelWall = (IMapCell.Wall) novel;
 			switch (novelWall.getWallKind()) {
 			case STATUE:
+				((Statue) novelWall).setCoord(c);
 				backgroundColors[x][y] = colorCenter.getLevelColors().getPedestalBG();
 				return;
 			case ALTAR:

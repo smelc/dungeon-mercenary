@@ -149,8 +149,10 @@ public class WallTeleporter extends ThingTeleporter<IMapCell.Wall> {
 		case STATUE: {
 			final Statue statue = (Statue) src;
 			final boolean placed = placement.placeStatue(destCoord, statue, false);
-			if (placed)
+			if (placed) {
+				assert destCoord.equals(statue.toCoord());
 				destroyWall(srcCoord);
+			}
 			return placed;
 		}
 		case TORCH: {

@@ -101,7 +101,8 @@ public class VampireCrossEventHandler implements IEventHandler {
 		shouldBeRemoved = true;
 		final HColorCenter<?> hcc = game.getColorCenter();
 		final IColor end = hcc == null ? Colors.WHITE : com.hgames.core.Colors.YOUNG_VAMPIRE;
-		final IAnimation apparition = ApparitionAnimation.create(game, level, apparitions, Colors.WHITE, end);
+		final IAnimation apparition = ApparitionAnimation.createNineCircle(game, level, apparitions, Colors.WHITE, end,
+				null);
 		final IMessages msgs = game.getMessages();
 		game.getMessageService().write(msgs.asYouStepOnTheCarpetYouFeelAMalevolentForceIsWatchingYou());
 		game.getAnimationsPerformer().enqueueAnimation(apparition);
