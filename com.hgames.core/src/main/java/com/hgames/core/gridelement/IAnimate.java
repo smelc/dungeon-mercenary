@@ -150,6 +150,14 @@ public interface IAnimate extends InRightPartElement, IAttacker, AnimateOrItemOr
 
 	public void setLevel(Level<?> level);
 
+	/**
+	 * Sets the level to {@code level}
+	 * 
+	 * @param level
+	 * @return Whether {@code this}' level was {@code level} already.
+	 */
+	public boolean ensureLevel(Level<?> level);
+
 	public boolean triggersTelepathy();
 
 	/**

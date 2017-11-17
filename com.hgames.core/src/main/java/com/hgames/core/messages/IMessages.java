@@ -1,5 +1,7 @@
 package com.hgames.core.messages;
 
+import java.util.EnumSet;
+
 import com.hgames.core.achievements.Achievement;
 import com.hgames.core.achievements.Achievement.AchievementDifficulty;
 import com.hgames.core.attack.IAttacker;
@@ -9,6 +11,7 @@ import com.hgames.core.color.HColorCenter;
 import com.hgames.core.effect.EffectKind;
 import com.hgames.core.game.GameExtras.ShortcutSuggestionKind;
 import com.hgames.core.gridelement.IAnimate;
+import com.hgames.core.gridelement.IMapCell;
 import com.hgames.core.gridelement.IMapCell.Wall.WallKind;
 import com.hgames.core.gridelement.floor.BombOrBarrel;
 import com.hgames.core.gridelement.wall.Altar;
@@ -591,7 +594,9 @@ public interface IMessages extends com.hgames.rhogue.messages.IMessages {
 
 	public String thePotionSpillsOnTheFoo(IAnimate animate, Potion pk);
 
-	public String thePotionsFlaskUselessBreaksOnTheFloor(Potion pk);
+	public String thePotionsFlaskUselessBreaksOn(Potion pk, EnumSet<IMapCell.MapCellKind> spiltOn);
+
+	public String theNegationPotionLiquidSplahesTheStatue(Statue statue, boolean splashOrDrip);
 
 	/**
 	 * @param ae

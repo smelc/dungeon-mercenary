@@ -16,7 +16,13 @@ public interface PathChoosingSolver {
 
 	public abstract void doThrow(Coord[] beam, Coord where);
 
-	public abstract boolean mayAffect(IMapCell mc);
+	/**
+	 * @param mc
+	 * @param coord
+	 *            {@code mc}'s position
+	 * @return Whether this solver may affect {@code mc}
+	 */
+	public abstract boolean mayAffect(IMapCell mc, Coord coord);
 
 	public IAnimate getDoer();
 
@@ -37,9 +43,9 @@ public interface PathChoosingSolver {
 	public abstract String getCancelMessage(IMessages msgs);
 
 	/**
-	 * @return The source thing that allows this solver to run. For example, it
-	 *         is the spell to cast when this is a spell casting solver. Or null
-	 *         if unapplicable.
+	 * @return The source thing that allows this solver to run. For example, it is
+	 *         the spell to cast when this is a spell casting solver. Or null if
+	 *         unapplicable.
 	 */
 	public /* @Nullable */ Object getSource();
 

@@ -19,9 +19,12 @@ import com.hgames.core.gridelement.Animates;
 import com.hgames.core.gridelement.IAnimate;
 import com.hgames.core.gridelement.IMapCell;
 import com.hgames.core.gridelement.IMapCell.Floor.FloorAttribute;
+import com.hgames.core.gridelement.IMapCell.Wall;
 import com.hgames.core.gridelement.floor.FloorTerrain;
+import com.hgames.core.gridelement.wall.Statue;
 import com.hgames.core.pool.HPool;
 import com.hgames.core.team.Team;
+import com.hgames.lib.Exceptions;
 import com.hgames.lib.collection.Union;
 import com.hgames.rhogue.Tags;
 
@@ -487,6 +490,57 @@ public class LevelUtils {
 			if (pool != null)
 				pool.freeSAE(monsters);
 		}
+	}
+
+	static <T> boolean statuesAreCorrect(Level<T> level) {
+		final int width = level.getWidth();
+		final int height = level.getHeight();
+		boolean result = true;
+		for (int x = 0; x < width; x++) {
+			for (int y = 0; y < height; y++) {
+				final Coord coord = Coord.get(x, y);
+				final IMapCell mc = level.getMapCellAt(coord);
+				if (mc == null) {
+					result = false;
+					continue;
+				}
+				switch (mc.getMapCellKind()) {
+				case CHASM:
+				case FLOOR:
+					continue;
+				case WALL:
+					final Wall wall = (Wall) mc;
+					switch (wall.getWallKind()) {
+					case STATUE:
+						final Statue statue = (Statue) wall;
+						final Coord sc = statue.toCoord();
+						if (!coord.equals(sc)) {
+							Global.errLog(Tags.GAME, "Statue at " + coord + " has an invalid position: " + sc);
+							result = false;
+						}
+						final Level<?> sl = statue.getAnimate().getLevel();
+						if (sl != level) {
+							Global.errLog(Tags.GAME,
+									"Statue at " + coord + " has an invalid level: " + sl + ". Expected: " + level);
+							result = false;
+						}
+						continue;
+					case ALTAR:
+					case BOOKSHELF:
+					case CHEST:
+					case FORGE:
+					case ITEM_ON_RACK:
+					case STAIR:
+					case TORCH:
+					case VANILLA:
+						continue;
+					}
+					throw Exceptions.newUnmatchedISE(wall.getWallKind());
+				}
+				throw Utils.newUnmatchedMapCellKind(mc);
+			}
+		}
+		return result;
 	}
 
 	/**

@@ -5,7 +5,9 @@ import java.io.Serializable;
 import com.hgames.core.game.Game;
 
 /**
- * An event, scheduled by {@link Scheduler}.
+ * An event, scheduled by {@link Scheduler}. Some events may occur in levels
+ * that aren't being scheduled. It's okay, they can use
+ * {@link Game#isBeingScheduled(com.hgames.core.level.Level)} to find out.
  * 
  * @author smelC
  */
@@ -14,8 +16,7 @@ public interface IEvent extends Serializable {
 	public EventKind getEventKind();
 
 	/**
-	 * @return {@code true} if this event must be rescheduled after being
-	 *         executed.
+	 * @return {@code true} if this event must be rescheduled after being executed.
 	 */
 	public boolean permanent();
 
@@ -33,8 +34,8 @@ public interface IEvent extends Serializable {
 	/**
 	 * @return The delay with which this event should be executed, w.r.t to the
 	 *         current time. A smaller number means the event will be scheduled
-	 *         earlier on. It is also used to rescheduled
-	 *         {@link IEvent#permanent() repeteable} events.
+	 *         earlier on. It is also used to rescheduled {@link IEvent#permanent()
+	 *         repeteable} events.
 	 * 
 	 *         <p>
 	 *         MUST be greater than 0.
@@ -48,8 +49,8 @@ public interface IEvent extends Serializable {
 	public void run();
 
 	/**
-	 * @return A clone of this event, ready to be scheduled. Used to schedule
-	 *         the successor of a {@link #permanent()} event.
+	 * @return A clone of this event, ready to be scheduled. Used to schedule the
+	 *         successor of a {@link #permanent()} event.
 	 */
 	public/* @Nullable */IEvent duplicate();
 
@@ -64,6 +65,8 @@ public interface IEvent extends Serializable {
 	 * @author smelC
 	 */
 	public static enum EventKind {
+		/** The kind corresponding to {@link NegateStatueEvent}. */
+		NEGATE_STATUE,
 		/** The kind corresponding to {@link MonsterTurnEvent}. */
 		MONSTER_TURN,
 		/** The kind corresponding to {@link PlayerTurnEvent}. */
@@ -94,6 +97,29 @@ public interface IEvent extends Serializable {
 		@Override
 		public final void setGame(Game<?> game) {
 			this.game = (Game<T>) game;
+		}
+
+	}
+
+	/**
+	 * @author smelC
+	 */
+	public static abstract class NonPermanentEvent<T> extends Skeleton<T> {
+
+		private static final long serialVersionUID = -6439159410998526108L;
+
+		protected NonPermanentEvent(Game<T> game) {
+			super(game);
+		}
+
+		@Override
+		public final boolean permanent() {
+			return false;
+		}
+
+		@Override
+		public final IEvent duplicate() {
+			return null;
 		}
 
 	}

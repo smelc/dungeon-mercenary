@@ -59,9 +59,8 @@ public abstract class BombSolver<U> extends ThrowableItemSolver<U, Bomb> {
 				super.drop();
 			} else {
 				/*
-				 * Cannot drop where the player stands, hence not dropping. We
-				 * don't want to drop some undefined place around him (as we do
-				 * for classical dropping).
+				 * Cannot drop where the player stands, hence not dropping. We don't want to
+				 * drop some undefined place around him (as we do for classical dropping).
 				 */
 				game.getMessageService().write(game.getMessages().cannotDrop(item.getItemKind(), true));
 			}
@@ -93,7 +92,7 @@ public abstract class BombSolver<U> extends ThrowableItemSolver<U, Bomb> {
 	}
 
 	@Override
-	public boolean mayAffect(IMapCell mc) {
+	public boolean mayAffect(IMapCell mc, Coord c) {
 		return BombOrBarrelEvent.mayAffect(item, mc);
 	}
 

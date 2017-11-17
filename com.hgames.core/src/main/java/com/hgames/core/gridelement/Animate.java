@@ -219,6 +219,13 @@ public final class Animate implements IAnimate {
 	}
 
 	@Override
+	public boolean ensureLevel(Level<?> l) {
+		final boolean result = this.level == l;
+		this.level = l;
+		return result;
+	}
+
+	@Override
 	public boolean isPlayer() {
 		return mkind == MKind.PLAYER;
 	}

@@ -17,6 +17,7 @@ import com.hgames.core.gridelement.IAnimate;
 import com.hgames.core.level.Level;
 import com.hgames.core.pool.HPool;
 import com.hgames.core.scheduling.IEvent.EventKind;
+import com.hgames.lib.Exceptions;
 import com.hgames.lib.GwtIncompatible;
 import com.hgames.rhogue.Tags;
 
@@ -104,6 +105,7 @@ public class Scheduler implements Iterable<Scheduler.Bucket>, Serializable {
 				switch (e.getEventKind()) {
 				case NOP:
 				case BOMB_OR_BARREL_TICK:
+				case NEGATE_STATUE:
 				case MONSTER_TURN:
 				case RAISE_ENGRAVED_MONSTER:
 				case POTION_SPILL:
@@ -221,6 +223,7 @@ public class Scheduler implements Iterable<Scheduler.Bucket>, Serializable {
 			case PLAYER_TURN:
 				return true;
 			case BOMB_OR_BARREL_TICK:
+			case NEGATE_STATUE:
 			case NOP:
 			case MONSTER_TURN:
 			case RAISE_ENGRAVED_MONSTER:
@@ -303,23 +306,24 @@ public class Scheduler implements Iterable<Scheduler.Bucket>, Serializable {
 	}
 
 	/**
-	 * Do not call during an event.
+	 * Do not call during an event. This method only strip turn events of monsters.
+	 * Other events are fine running in not being scheduled levels.
 	 * 
 	 * @param aes
 	 * @param newDepth
 	 */
-	public void strip(Set<IAnimate> aes, int newDepth) {
-		final ListIterator<Bucket> it = toSchedule.listIterator();
+	public void stripAtLevelChange(Set<IAnimate> aes, int newDepth) {
+		final Iterator<Bucket> it = toSchedule.listIterator();
 		while (it.hasNext())
-			it.next().strip(aes, newDepth);
+			it.next().stripMonsters(aes, newDepth);
 	}
 
 	/**
 	 * Removes the {@link MonsterTurnEvent} of {@code animate}, if any.
 	 * 
 	 * <p>
-	 * Contrary to {@link #strip(Set, int)}, this method is safe for being called
-	 * during an event.
+	 * Contrary to {@link #stripAtLevelChange(Set, int)}, this method is safe for
+	 * being called during an event.
 	 * </p>
 	 * 
 	 * @param monster
@@ -497,12 +501,13 @@ public class Scheduler implements Iterable<Scheduler.Bucket>, Serializable {
 			events.add(e);
 		}
 
-		void strip(Set<IAnimate> monsters, int newDepth) {
+		void stripMonsters(Set<IAnimate> monsters, int newDepth) {
 			Iterator<IEvent> it = events.iterator();
 			while (it.hasNext()) {
 				final IEvent e = it.next();
 				switch (e.getEventKind()) {
 				case BOMB_OR_BARREL_TICK:
+				case NEGATE_STATUE:
 				case NOP:
 				case PLAYER_TURN:
 				case RAISE_ENGRAVED_MONSTER:
@@ -534,12 +539,14 @@ public class Scheduler implements Iterable<Scheduler.Bucket>, Serializable {
 			}
 		}
 
-		public void stripMonster(IAnimate monster) {
+		/** Remove {@code monster}'s turn */
+		void stripMonster(IAnimate monster) {
 			ListIterator<IEvent> it = events.listIterator();
 			while (it.hasNext()) {
 				final IEvent e = it.next();
 				switch (e.getEventKind()) {
 				case BOMB_OR_BARREL_TICK:
+				case NEGATE_STATUE:
 				case NOP:
 				case PLAYER_TURN:
 				case RAISE_ENGRAVED_MONSTER:
@@ -557,18 +564,21 @@ public class Scheduler implements Iterable<Scheduler.Bucket>, Serializable {
 		}
 
 		protected boolean hasPlayerTurnEvent() {
-			for (IEvent e : events) {
+			final int sz = events.size();
+			for (int i = 0; i < sz; i++) {
+				final IEvent e = events.get(i);
 				switch (e.getEventKind()) {
 				case PLAYER_TURN:
 					return true;
 				case BOMB_OR_BARREL_TICK:
+				case NEGATE_STATUE:
 				case NOP:
 				case MONSTER_TURN:
 				case RAISE_ENGRAVED_MONSTER:
 				case POTION_SPILL:
 					continue;
 				}
-				throw Utils.newUnmatchedISE(e.getEventKind());
+				throw Exceptions.newUnmatchedISE(e.getEventKind());
 			}
 			return false;
 		}
@@ -583,6 +593,7 @@ public class Scheduler implements Iterable<Scheduler.Bucket>, Serializable {
 						return true;
 					continue;
 				case BOMB_OR_BARREL_TICK:
+				case NEGATE_STATUE:
 				case NOP:
 				case RAISE_ENGRAVED_MONSTER:
 				case POTION_SPILL:

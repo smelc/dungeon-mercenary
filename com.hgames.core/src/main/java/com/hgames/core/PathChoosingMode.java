@@ -42,8 +42,8 @@ public final class PathChoosingMode {
 	/* /!\ If you add a field, complete 'clear()' /!\ */
 
 	/**
-	 * The last member of {@link #orangePath} that is reachable. It is the
-	 * center of the throwing point. It can be equals to {@link #userCursor}.
+	 * The last member of {@link #orangePath} that is reachable. It is the center of
+	 * the throwing point. It can be equals to {@link #userCursor}.
 	 */
 	public /* @Nullable */ Coord impactPoint;
 
@@ -73,26 +73,25 @@ public final class PathChoosingMode {
 		}
 		for (Coord c : orangePath) {
 			if (!buf.contains(c))
-				gextras.addHighLight(
-						GameExtras.rightPartElementOf(hcc, level, level.getMapCellAt(c), c, true));
+				gextras.addHighLight(GameExtras.rightPartElementOf(hcc, level, level.getMapCellAt(c), c, true));
 		}
 		final boolean addUserCursor = userCursor != null && !buf.contains(userCursor);
 		if (addUserCursor)
-			gextras.addHighLight(GameExtras.rightPartElementOf(hcc, level, level.getMapCellAt(userCursor),
-					userCursor, true));
+			gextras.addHighLight(
+					GameExtras.rightPartElementOf(hcc, level, level.getMapCellAt(userCursor), userCursor, true));
 		final boolean addImpactPoint = impactPoint != null && !buf.contains(impactPoint)
 				&& (userCursor == null || !userCursor.equals(impactPoint));
 		if (addImpactPoint)
-			gextras.addHighLight(GameExtras.rightPartElementOf(hcc, level, level.getMapCellAt(impactPoint),
-					impactPoint, true));
+			gextras.addHighLight(
+					GameExtras.rightPartElementOf(hcc, level, level.getMapCellAt(impactPoint), impactPoint, true));
 		pool.freeALC(buf);
 	}
 
 	/**
 	 * @param thrower
 	 * @param fullPath
-	 *            The path, starting from the player. It is unfiltered (walls
-	 *            are in there).
+	 *            The path, starting from the player. It is unfiltered (walls are in
+	 *            there).
 	 */
 	private void set(IAnimate thrower, Queue<Coord> fullPath) {
 		clear();
@@ -122,8 +121,8 @@ public final class PathChoosingMode {
 			for (int i = 0; i < orangePath.length; i++)
 				orangePath[i] = completePath[i];
 			/*
-			 * Now delete the end of the path that is blocked by an impassable
-			 * element (if any).
+			 * Now delete the end of the path that is blocked by an impassable element (if
+			 * any).
 			 */
 			final boolean unstoppableBeam = solver.rayIsOnlyStoppedByWalls();
 			final Level<?> level = thrower.getLevel();
@@ -148,13 +147,15 @@ public final class PathChoosingMode {
 				assert !Arrays.contains(orangePath, userCursor, false);
 				assert !Arrays.contains(orangePath, impactPoint, false);
 			} else {
-				/* No blocker, yet orangePath can be shorter than completePath if throwDistance was limiting */
+				/*
+				 * No blocker, yet orangePath can be shorter than completePath if throwDistance
+				 * was limiting
+				 */
 				impactPoint = orangePath.length == 0 ? null : orangePath[orangePath.length - 1];
 				if (orangePath.length == completePath.length) {
 					assert orangePath[orangePath.length - 1].equals(userCursor);
 					/*
-					 * To maintain the invariant that orangePath doesn't contain
-					 * userCursor.
+					 * To maintain the invariant that orangePath doesn't contain userCursor.
 					 */
 					orangePath = java.util.Arrays.copyOfRange(orangePath, 0, orangePath.length - 1);
 				}
@@ -176,8 +177,7 @@ public final class PathChoosingMode {
 
 	public void pourCoveredArea(Level<?> level, List<Coord> acc) {
 		if (level == null) {
-			Global.errLog(Tags.GAME,
-					"Receiving a null level in " + getClass().getSimpleName() + "::getCoveredArea");
+			Global.errLog(Tags.GAME, "Receiving a null level in " + getClass().getSimpleName() + "::getCoveredArea");
 			return;
 		}
 		if (impactPoint == null)
@@ -216,9 +216,10 @@ public final class PathChoosingMode {
 			List<Coord> acc) {
 		if (c.equals(userCursor))
 			return;
-		if (!DungeonUtility.inLevel(level.grid.map, c))
+		final IMapCell mc = level.getMapCellAt(c);
+		if (mc == null)
 			return;
-		if (checkAffect && !solver.mayAffect(level.grid.map[c.x][c.y]))
+		if (checkAffect && !solver.mayAffect(mc, c))
 			return;
 		if (!LevelUtils.hasLOS(level, thrower, c))
 			return;

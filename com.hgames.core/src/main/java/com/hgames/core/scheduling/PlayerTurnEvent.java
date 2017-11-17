@@ -4,7 +4,8 @@ import com.hgames.core.game.Game;
 import com.hgames.core.gridelement.IAnimate;
 
 /**
- * The event corresponding to a player's turn.
+ * The event corresponding to a player's turn. It shouldn't occur if the monster
+ * is in an unscheduled level.
  * 
  * @author smelC
  */
@@ -27,8 +28,7 @@ public abstract class PlayerTurnEvent<T> extends TurnEvent<T> {
 	@Override
 	public boolean permanent() {
 		/*
-		 * In case a player could resuscitate another player, this would be
-		 * useful
+		 * In case a player could resuscitate another player, this would be useful
 		 */
 		return true;
 	}

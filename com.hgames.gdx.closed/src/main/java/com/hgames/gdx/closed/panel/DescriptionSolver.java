@@ -85,7 +85,7 @@ public final class DescriptionSolver implements PathChoosingSolver {
 	}
 
 	@Override
-	public boolean mayAffect(IMapCell mc) {
+	public boolean mayAffect(IMapCell mc, Coord c) {
 		return LevelUtils.getToDescribe(mc) != null;
 	}
 

@@ -1,6 +1,7 @@
 package com.hgames.core.scheduling;
 
 import java.util.EnumMap;
+import java.util.EnumSet;
 
 import com.hgames.core.Colors;
 import com.hgames.core.Global;
@@ -10,21 +11,24 @@ import com.hgames.core.game.Game;
 import com.hgames.core.gridelement.Animates;
 import com.hgames.core.gridelement.IAnimate;
 import com.hgames.core.gridelement.IMapCell;
+import com.hgames.core.gridelement.wall.Statue;
 import com.hgames.core.item.potion.Potion;
-import com.hgames.core.item.potion.PotionSolver;
 import com.hgames.core.item.potion.Potion.PotionActionKind;
+import com.hgames.core.item.potion.PotionSolver;
+import com.hgames.core.level.ILevelFovService;
 import com.hgames.core.level.Level;
+import com.hgames.lib.Exceptions;
 import com.hgames.lib.color.IColor;
 import com.hgames.lib.color.ImmutableIColor;
 import com.hgames.rhogue.Tags;
 
 import squidpony.squidgrid.Direction;
-import squidpony.squidgrid.mapping.DungeonUtility;
 import squidpony.squidmath.Coord;
 import squidpony.squidmath.RNG;
 
 /**
- * Event when a potion is thrown.
+ * Event when a potion is thrown. It should only happen on a level that is being
+ * scheduled.
  * 
  * @author smelC
  * @param <T>
@@ -85,43 +89,63 @@ public final class PotionSpillEvent<T> extends IEvent.Skeleton<T> {
 
 		boolean someEffect = false;
 
-		someEffect |= affect(where.x, where.y, false);
-		for (Direction dir : Direction.OUTWARDS)
-			someEffect |= affect(where.x + dir.deltaX, where.y + dir.deltaY, false);
+		final EnumSet<IMapCell.MapCellKind> spiltOn = EnumSet.noneOf(IMapCell.MapCellKind.class);
+		final ILevelFovService fov = level.getFovService();
+		boolean playerVisible = Boolean.TRUE.equals(fov.visibleByPlayersFOV(where));
 
-		if (!someEffect)
-			game.getMessageService().write(global.messages.thePotionsFlaskUselessBreaksOnTheFloor(potion));
+		someEffect |= affect(where.x, where.y, false);
+		for (Direction dir : Direction.OUTWARDS) {
+			final Coord close = where.translate(dir);
+			someEffect |= affect(close.x, close.y, false);
+			playerVisible |= Boolean.TRUE.equals(fov.visibleByPlayersFOV(close));
+
+			// Fill 'spiltOn'
+			final IMapCell mc = level.getMapCellAt(close);
+			if (mc != null)
+				spiltOn.add(mc.getMapCellKind());
+		}
+
+		if (!someEffect && playerVisible) {
+			assert !spiltOn.isEmpty();
+			game.getMessageService().write(global.messages.thePotionsFlaskUselessBreaksOn(potion, spiltOn));
+		}
 
 		game.putAllOnScreen();
 	}
 
 	@Override
 	public IEvent duplicate() {
-		Global.errLog(Tags.SCHEDULING, getClass().getSimpleName()
-				+ " isn't a permanent event. duplicate() shouldn't be called on it");
+		Global.errLog(Tags.SCHEDULING,
+				getClass().getSimpleName() + " isn't a permanent event. duplicate() shouldn't be called on it");
 		return null;
 	}
 
-	/** @return true if {@code potion} may affect {@code mc} */
-	public static <T> boolean mayAffect(Game<T> game, Potion potion, IMapCell mc) {
-		return affect(game, potion, mc, true);
+	/**
+	 * @param coord
+	 *            Where {@code mc} is.
+	 * @return true if {@code potion} may affect {@code mc}
+	 */
+	public static <T> boolean mayAffect(Game<T> game, Level<T> level, Potion potion, IMapCell mc, Coord coord) {
+		return affect(game, level, potion, mc, coord, true);
 	}
 
 	/** @return Whether something was affected */
-	private boolean affect(int x, int y, boolean may) {
+	private boolean affect(int x, int y, boolean dry) {
 		if (level == null) {
-			Global.errLog(Tags.GAME,
-					"Seeing a null Level in " + getClass().getSimpleName() + "::affect(int, int)");
+			Global.errLog(Tags.GAME, "Seeing a null Level in " + getClass().getSimpleName() + "::affect(int, int)");
 			return false;
 		}
-		final IMapCell[][] map = level.grid.map;
-		if (!DungeonUtility.inLevel(map, x, y))
-			return false;
-		return affect(game, potion, map[x][y], may);
+		final IMapCell mc = level.getMapCellAt(x, y);
+		return mc == null ? false : affect(game, level, potion, mc, Coord.get(x, y), dry);
 	}
 
-	/** @return Whether something was done */
-	private static <T> boolean affect(Game<T> game, Potion potion, IMapCell cell, boolean may) {
+	/**
+	 * @param coord
+	 *            Where {@code cell} is.
+	 * @return Whether something was done
+	 */
+	private static <T> boolean affect(Game<T> game, Level<T> level, Potion potion, IMapCell cell, Coord coord,
+			boolean dry) {
 		switch (cell.getMapCellKind()) {
 		case CHASM:
 		case FLOOR:
@@ -130,24 +154,50 @@ public final class PotionSpillEvent<T> extends IEvent.Skeleton<T> {
 			if (walker == null)
 				return false;
 			else {
-				if (may) {
+				if (dry) {
+					/* Approximation */
 					return !Animates.isHidden(walker);
-				} else {
-					doEffect(game, potion, walker);
-					return true;
 				}
+
+				/* Do it */
+				new PotionSolver<T>(game, walker, potion, PotionActionKind.DRINK, true, false).solve();
+				return true;
 			}
 		case WALL:
-			/* Walls are unaffected by potions */
-			return false;
+			final IMapCell.Wall wall = (IMapCell.Wall) cell;
+			switch (wall.getWallKind()) {
+			case STATUE:
+				switch (potion) {
+				case NEGATION:
+					if (!dry) {
+						final Statue statue = (Statue) wall;
+						final Scheduler scheduler = game.getScheduler();
+						scheduler.schedule(new NegateStatueEvent<T>(game, level, statue, coord));
+					}
+					return true;
+				case FURY:
+				case HEALTH:
+				case LIFE:
+				case MANY_COLORS:
+				case STONE_HEART:
+				case TELEPATHY:
+					return false;
+				}
+				throw Exceptions.newUnmatchedISE(potion);
+			case ALTAR:
+			case BOOKSHELF:
+			case CHEST:
+			case FORGE:
+			case ITEM_ON_RACK:
+			case STAIR:
+			case TORCH:
+			case VANILLA:
+				/* Unaffected */
+				return false;
+			}
+			throw Utils.newUnmatchedISE(wall.getWallKind());
 		}
 		throw Utils.newUnmatchedMapCellKind(cell);
-	}
-
-	private static <T> void doEffect(Game<T> game, Potion potion, IAnimate walker) {
-		if (walker != null) {
-			new PotionSolver<T>(game, walker, potion, PotionActionKind.DRINK, true, false).solve();
-		}
 	}
 
 	private static transient EnumMap<Potion, IColor[]> pk2Tinters;

@@ -1,8 +1,16 @@
 package com.hgames.core.tests;
 
+import static com.hgames.core.gridelement.IMapCell.MapCellKind.CHASM;
+import static com.hgames.core.gridelement.IMapCell.MapCellKind.FLOOR;
+import static com.hgames.core.gridelement.IMapCell.MapCellKind.WALL;
+
+import java.util.EnumSet;
+
 import com.hgames.core.IRace;
 import com.hgames.core.gridelement.Animate;
 import com.hgames.core.gridelement.IAnimate;
+import com.hgames.core.gridelement.wall.Statue;
+import com.hgames.core.item.potion.Potion;
 import com.hgames.core.item.spell.Spell.BeamSpellKind;
 import com.hgames.core.messages.english.EnglishMessages;
 import com.hgames.core.monster.AI;
@@ -19,7 +27,8 @@ import squidpony.squidmath.RNG;
 public class EnglishMessagesTests {
 
 	public static void main(String[] args) {
-		final MonstersFactory mf = new MonstersFactory(new RNG());
+		final RNG rng = new RNG();
+		final MonstersFactory mf = new MonstersFactory(rng);
 		final IAnimate sk = mf.createMonster(MKind.SKELETON);
 		final IAnimate rd = mf.createMonster(MKind.RED_DRAGON);
 		final IRace race = IRace.DWARF;
@@ -101,6 +110,17 @@ public class EnglishMessagesTests {
 		System.out.println(msgs.aFooFallsFromTheRoof(p1, false));
 		System.out.println(msgs.aFooFallsFromTheRoof(sk, true));
 		System.out.println(msgs.aFooFallsFromTheRoof(sk, false));
+		System.out.println("---");
+		System.out.println(msgs.thePotionsFlaskUselessBreaksOn(Potion.NEGATION, EnumSet.of(CHASM)));
+		System.out.println(msgs.thePotionsFlaskUselessBreaksOn(Potion.LIFE, EnumSet.of(CHASM, FLOOR)));
+		System.out.println(msgs.thePotionsFlaskUselessBreaksOn(Potion.STONE_HEART, EnumSet.of(CHASM, FLOOR, WALL)));
+		System.out.println("---");
+		final Statue statue1 = Statue.createCrackingStatue(rng, sk);
+		final Statue statue2 = Statue.createCrackingStatue(rng, rd);
+		System.out.println(msgs.theNegationPotionLiquidSplahesTheStatue(statue1, true));
+		System.out.println(msgs.theNegationPotionLiquidSplahesTheStatue(statue1, false));
+		System.out.println(msgs.theNegationPotionLiquidSplahesTheStatue(statue2, true));
+		System.out.println(msgs.theNegationPotionLiquidSplahesTheStatue(statue2, false));
 	}
 
 }

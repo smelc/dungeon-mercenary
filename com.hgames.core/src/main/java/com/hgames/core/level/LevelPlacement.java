@@ -1728,6 +1728,8 @@ public class LevelPlacement extends LightLevelPlacement {
 				for (int j = 0; j < nbc; j++) {
 					final Coord c = coords.get(j);
 					if (placeStatue(c, statue, dry)) {
+						assert dry || statue.toCoord().equals(c);
+						assert dry || statue.getAnimate().getLevel() == level;
 						result++;
 						sidx++;
 						continue nextStatue;

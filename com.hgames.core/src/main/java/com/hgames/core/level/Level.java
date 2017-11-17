@@ -872,7 +872,10 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 			final IMapCell.Wall novelWall = (IMapCell.Wall) novel;
 			switch (novelWall.getWallKind()) {
 			case STATUE:
-				((Statue) novelWall).setCoord(c);
+				final Statue statue = (Statue) novelWall;
+				statue.setCoord(c);
+				/* Does something when initially placing a Statue: */
+				statue.getAnimate().setLevel(this);
 				backgroundColors[x][y] = colorCenter.getLevelColors().getPedestalBG();
 				return;
 			case ALTAR:
@@ -1443,7 +1446,7 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 
 	@Override
 	public String toString() {
-		return dungeon == null ? "?" : dungeon.toString();
+		return "level " + depth;
 	}
 
 	/**
@@ -2015,6 +2018,7 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 		assert Animates.allLiving(monsters);
 		assert LevelUtils.allMonstersOnFloorsOrChasms(this, monsters);
 		assert LevelUtils.cachesAreCorrect(this, global == null ? null : global.pool, monsters, teamToCoords);
+		assert LevelUtils.statuesAreCorrect(this);
 		return true;
 	}
 

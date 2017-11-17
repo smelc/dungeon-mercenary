@@ -30,7 +30,12 @@ import squidpony.squidgrid.Direction;
 import squidpony.squidmath.Coord;
 
 /**
- * What happens when something is done with a potion.
+ * What happens when something is done with a potion. This class provides both
+ * the implementation for what happens when drinking a potion and a potion spill
+ * (throw). For spilling, it delegates to a gdx-dependant subclass, that in
+ * turns delegate to {@link PotionSpillEvent}, that in turns delegates to this
+ * class with {@link #solveSpill} being {@code true} ({@link #pak} being
+ * {@link PotionActionKind#DRINK}).
  * 
  * @author smelC
  * 
@@ -98,9 +103,12 @@ public class PotionSolver<U> extends ThrowableItemSolver<U, Potion> {
 		Global.errLog(Tags.GAME, "I should not be called, because I'm a non-throw potion solver");
 	}
 
+	@SuppressWarnings("unchecked")
 	@Override
-	public final boolean mayAffect(IMapCell mc) {
-		return PotionSpillEvent.mayAffect(game, item, mc);
+	public final boolean mayAffect(IMapCell mc, Coord coord) {
+		final Level<U> level = (Level<U>) ae.getLevel();
+		assert level != null;
+		return level == null ? false : PotionSpillEvent.mayAffect(game, level, item, mc, coord);
 	}
 
 	@Override
@@ -208,7 +216,7 @@ public class PotionSolver<U> extends ThrowableItemSolver<U, Potion> {
 	private final void solve0() {
 		switch (pak) {
 		case DRINK: {
-			drink();
+			drinkOrSpill();
 			if (!solveSpill) {
 				game.putStatusPanel(ae, true, true);
 				game.putMapsForPlayersOnScreen();
@@ -230,9 +238,9 @@ public class PotionSolver<U> extends ThrowableItemSolver<U, Potion> {
 		throw Utils.newUnmatchedISE(pak);
 	}
 
-	private void drink() {
+	private void drinkOrSpill() {
 		if (Global.DEBUG)
-			Global.infoLog(Tags.GAME, "Solving drink of " + item + " on " + ae);
+			Global.infoLog(Tags.GAME, "Solving " + (solveSpill ? "spill" : "drink") + " of " + item + " on " + ae);
 		final IMessages messages = game.getMessages();
 		if (solveSpill)
 			game.getMessageService().write(messages.thePotionSpillsOnTheFoo(ae, item));
@@ -329,7 +337,7 @@ public class PotionSolver<U> extends ThrowableItemSolver<U, Potion> {
 				final Attributes attrs = ae.getAttributes();
 				boolean tekEffect = false;
 				for (EffectKind tek : EffectKind.values()) {
-					if (tek.isRemovedByNegationPotion() && attrs.hasEffect(tek)) {
+					if (tek.isRemovedByNegationPotion(false) && attrs.hasEffect(tek)) {
 						removeEffectAndExtraIfAny(attrs, tek);
 						tekEffect |= true;
 					}

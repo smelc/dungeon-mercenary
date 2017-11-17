@@ -16,7 +16,8 @@ import com.hgames.rhogue.Tags;
 import squidpony.squidmath.Coord;
 
 /**
- * The event that makes a monster take its turn.
+ * The event that makes a monster take its turn. It shouldn't occur if the
+ * monster is in an unscheduled level.
  * 
  * @author smelC
  * 

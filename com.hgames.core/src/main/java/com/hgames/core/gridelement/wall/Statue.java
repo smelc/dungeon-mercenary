@@ -3,14 +3,19 @@ package com.hgames.core.gridelement.wall;
 import com.hgames.core.Global;
 import com.hgames.core.InRightPartElement;
 import com.hgames.core.Positioned;
+import com.hgames.core.animations.ApparitionAnimation;
+import com.hgames.core.animations.IAnimation;
 import com.hgames.core.color.IFGColorProvider;
+import com.hgames.core.game.Game;
 import com.hgames.core.gridelement.CellDrawingConfiguration;
 import com.hgames.core.gridelement.IAnimate;
 import com.hgames.core.gridelement.IMapCell;
+import com.hgames.core.level.Level;
 import com.hgames.core.monster.AI.AIState;
 import com.hgames.core.monster.IGuardable;
 import com.hgames.core.monster.MKind;
 import com.hgames.core.team.Team;
+import com.hgames.lib.color.Colors;
 import com.hgames.rhogue.Tags;
 import com.hgames.rhogue.generation.map.DungeonSymbol;
 
@@ -220,5 +225,39 @@ public final class Statue extends IMapCell.Wall implements Positioned {
 	 */
 	public static enum StatueDescription {
 		DESC1, DESC2, DESC3;
+	}
+
+	/**
+	 * Makes the animate of a statue spawn. <b>The statue should be removed by the
+	 * caller.</b>
+	 * 
+	 * @param game
+	 * @param level
+	 *            The level where the statue should be.
+	 * @param statue
+	 * @param where
+	 *            Where the statue should be.
+	 * @param apparitionMsg
+	 *            The message to use, or {@code null} to use
+	 *            {@link ApparitionAnimation}'s default.
+	 */
+	public static void crackStatue(Game<?> game, Level<?> level, Statue statue, Coord where,
+			/* @Nullable */ String apparitionMsg) {
+		final IAnimate animate = statue.getAnimate();
+		if (animate == null || animate.isDead()) {
+			assert animate != null : "Animate in statue shouldn't be null";
+			/* Nothing to do */
+			return;
+		}
+		{
+			final boolean good = animate.ensureCoord(where.x, where.y);
+			assert good : "Position of animate in statue was incorrect (expected: " + where + ")";
+		}
+		{
+			final boolean good = animate.ensureLevel(level);
+			assert good : "Level of animate in statue was incorrect (expected: " + level + ")";
+		}
+		final IAnimation apparition = ApparitionAnimation.createTint(game, level, animate, Colors.WHITE, apparitionMsg);
+		game.getAnimationsPerformer().enqueueAnimation(apparition);
 	}
 }

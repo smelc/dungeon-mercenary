@@ -1,6 +1,8 @@
 package com.hgames.core.messages.english;
 
 import java.util.ArrayList;
+import java.util.EnumSet;
+import java.util.Iterator;
 import java.util.List;
 
 import com.hgames.core.Global;
@@ -16,6 +18,8 @@ import com.hgames.core.effect.EffectKind;
 import com.hgames.core.game.GameExtras.ShortcutSuggestionKind;
 import com.hgames.core.grid.Constants;
 import com.hgames.core.gridelement.IAnimate;
+import com.hgames.core.gridelement.IMapCell;
+import com.hgames.core.gridelement.IMapCell.MapCellKind;
 import com.hgames.core.gridelement.IMapCell.Wall.WallKind;
 import com.hgames.core.gridelement.floor.BombOrBarrel;
 import com.hgames.core.gridelement.wall.Altar;
@@ -67,6 +71,7 @@ import com.hgames.core.messages.Language;
 import com.hgames.core.messages.MessagesSkeleton;
 import com.hgames.core.monster.DragonColor;
 import com.hgames.core.monster.MKind;
+import com.hgames.core.monster.TotemKind;
 import com.hgames.core.ui.ToggableMenu;
 import com.hgames.lib.Exceptions;
 import com.hgames.lib.color.Colors;
@@ -638,8 +643,57 @@ public class EnglishMessages extends MessagesSkeleton {
 	}
 
 	@Override
-	public String plural(MKind monsterKind) {
-		return presentMonsterKind(monsterKind) + "s";
+	public String plural(MKind mk) {
+		switch (mk) {
+		case TOTEM_FURY:
+		case TOTEM_HASTE:
+		case TOTEM_REGENERATION:
+		case TOTEM_SLOWNESS:
+		case TOTEM_TOUGHNESS:
+			final StringBuilder result = new StringBuilder();
+			result.append("totems of " + presentTotemKind(mk.toTotemKind()));
+			return result.toString();
+		case BLACK_DRAGON:
+		case BLACK_SPIDER:
+		case BLUE_BABY_DRAGON:
+		case BLUE_DRAGON:
+		case CHAOS_DANCER:
+		case CHAOS_DOG:
+		case CHAOS_FAIRY:
+		case GOBLIN:
+		case GOBLIN_ASSASSIN:
+		case GOBLIN_KING:
+		case GOBLIN_LEADER:
+		case GOBLIN_NECROMANCER:
+		case GOBLIN_NINJA:
+		case GOBLIN_QUEEN:
+		case GOLD_DRAGON:
+		case GREEN_BABY_DRAGON:
+		case GREEN_DRAGON:
+		case KNIGHT:
+		case KOBOLD:
+		case KOBOLD_WIZARD:
+		case MOUNTAIN_TROLL:
+		case MUD_GOLEM:
+		case OGRE:
+		case OGRE_SHAMAN:
+		case ORC:
+		case ORC_SHAMAN:
+		case ORC_WITCH:
+		case PINK_SPIDER:
+		case PLAYER:
+		case RAT:
+		case RAT_LEADER:
+		case RED_DRAGON:
+		case SKELETON:
+		case TROLL:
+		case URUK_HAI:
+		case WHITE_GHOST:
+		case WHITE_SPIDER:
+		case YOUNG_VAMPIRE:
+			return presentMonsterKind(mk) + "s";
+		}
+		throw Exceptions.newUnmatchedISE(mk);
 	}
 
 	@Override
@@ -2201,11 +2255,49 @@ public class EnglishMessages extends MessagesSkeleton {
 	}
 
 	@Override
-	public String thePotionsFlaskUselessBreaksOnTheFloor(Potion pk) {
+	public String thePotionsFlaskUselessBreaksOn(Potion pk, EnumSet<IMapCell.MapCellKind> spiltOn) {
 		final StringBuilder result = new StringBuilder();
 		result.append("The ");
 		result.append(en_presentPotion(pk));
-		result.append(" potion's content uselessly spills on the floor.");
+		result.append(" potion's content uselessly spills on ");
+		int dones = 0;
+		final Iterator<MapCellKind> it = spiltOn.iterator();
+		while (it.hasNext()) {
+			final MapCellKind mck = it.next();
+			if (0 < dones) {
+				result.append(", ");
+				if (!it.hasNext() && 2 < spiltOn.size())
+					result.append("and ");
+			}
+			dones++;
+			switch (mck) {
+			case CHASM:
+				result.append("the pit");
+				continue;
+			case FLOOR:
+				result.append("the floor");
+				continue;
+			case WALL:
+				result.append("walls");
+				continue;
+			}
+			throw Exceptions.newUnmatchedISE(mck);
+		}
+		return result.toString();
+	}
+
+	@Override
+	public String theNegationPotionLiquidSplahesTheStatue(Statue statue, boolean splashOrDrip) {
+		final StringBuilder result = new StringBuilder();
+		result.append("The ");
+		result.append(en_presentPotion(Potion.NEGATION));
+		result.append(" ");
+		result.append(splashOrDrip ? "potion's content" : "liquid");
+		result.append(" ");
+		result.append(splashOrDrip ? "splashes" : "slowly drips on");
+		result.append(" the ");
+		result.append(presentMonsterKind(statue.getMKind()));
+		result.append("'s statue.");
 		return result.toString();
 	}
 
@@ -3950,15 +4042,11 @@ public class EnglishMessages extends MessagesSkeleton {
 		case SKELETON:
 			return "skeleton";
 		case TOTEM_FURY:
-			return "totem of fury";
 		case TOTEM_HASTE:
-			return "totem of haste";
 		case TOTEM_REGENERATION:
-			return "totem of regeneration";
 		case TOTEM_SLOWNESS:
-			return "totem of slowness";
 		case TOTEM_TOUGHNESS:
-			return "totem of toughness";
+			return "totem of " + presentTotemKind(mkind.toTotemKind());
 		case TROLL:
 			return "troll";
 		case MOUNTAIN_TROLL:
@@ -3973,6 +4061,22 @@ public class EnglishMessages extends MessagesSkeleton {
 			return "white spider";
 		}
 		throw Exceptions.newUnmatchedISE(mkind);
+	}
+
+	static String presentTotemKind(TotemKind tk) {
+		switch (tk) {
+		case FURY:
+			return "fury";
+		case HASTE:
+			return "haste";
+		case REGENERATION:
+			return "regeneration";
+		case SLOWNESS:
+			return "slowness";
+		case TOUGHNESS:
+			return "toughness";
+		}
+		throw Exceptions.newUnmatchedISE(tk);
 	}
 
 	static String aFoo(boolean capitalizeFirst, IAnimate animate) {

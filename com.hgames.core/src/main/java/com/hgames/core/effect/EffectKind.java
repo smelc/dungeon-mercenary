@@ -154,10 +154,15 @@ public enum EffectKind {
 		throw Utils.newUnmatchedISE(this);
 	}
 
-	public boolean isRemovedByNegationPotion() {
+	/**
+	 * @param description
+	 *            Whether the result is used to describe the potion's effect.
+	 */
+	public boolean isRemovedByNegationPotion(boolean description) {
 		switch (this) {
 		case DASH_COOLDOWN:
 		case PERMANENTLY_TELEPATHIC:
+		case SPECIAL_ATTACK_COOLDOWN:
 		case STONE_HEART:
 		case TOTEM_FURY:
 		case TOTEM_REGENERATION:
@@ -174,7 +179,6 @@ public enum EffectKind {
 		case POISON:
 		case PROTECTION:
 		case SLOWNESS:
-		case SPECIAL_ATTACK_COOLDOWN:
 		case TELEPATHY:
 			return true;
 		}
@@ -337,14 +341,17 @@ public enum EffectKind {
 	}
 
 	/**
+	 * @param description
+	 *            Whether the result is used to describe the potion's effect.
 	 * @return A list without doublons (not a set to have allocation-less
 	 *         iteration).
 	 */
-	public static List<EffectKind> getRemovedByNegationPotion() {
+	public static List<EffectKind> getRemovedByNegationPotion(boolean description) {
 		final List<EffectKind> result = new ArrayList<EffectKind>();
-		for (EffectKind mk : EffectKind.values())
-			if (mk.isRemovedByNegationPotion())
+		for (EffectKind mk : EffectKind.values()) {
+			if (mk.isRemovedByNegationPotion(description))
 				result.add(mk);
+		}
 		return result;
 	}
 

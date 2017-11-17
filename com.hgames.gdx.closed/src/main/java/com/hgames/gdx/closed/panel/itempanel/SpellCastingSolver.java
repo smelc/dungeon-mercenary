@@ -62,7 +62,7 @@ public final class SpellCastingSolver<U> extends ThrowableItemSolver<U, Spell> {
 	}
 
 	@Override
-	public final boolean mayAffect(IMapCell mc) {
+	public final boolean mayAffect(IMapCell mc, Coord c) {
 		return SpellPreview.mayAffect(item, ae, mc);
 	}
 

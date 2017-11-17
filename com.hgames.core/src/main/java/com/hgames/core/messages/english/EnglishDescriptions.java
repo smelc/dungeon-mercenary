@@ -668,18 +668,19 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 			buf.addText("This potion of ");
 			final IColor c = p.getIColor();
 			buf.addColoredText(messages.en_presentPotion(p), c);
-			buf.addText(" has first been brewed by dwarf tribes, when fighting chaos legions.");
+			buf.addText(
+					" has first been brewed by dwarf tribes, when fighting chaos legions (daemons were particularly weakened).");
 			buf.addEmptyLine();
 			buf.addText("Drinking it would");
 			buf.addColoredText(" remove all effects affecting you", c);
 			buf.addText(".");
 			buf.addEmptyLine();
 			buf.addText("Throwing it would ");
-			buf.addColoredText("remove all effects", POSITIVE);
-			buf.addText(" of creatures spilt on (all possible effects are: ");
-			addTemporaryEffectList(buf, EffectKind.getRemovedByNegationPotion(), RunicKind.DRAGON_SLAYING.getColor(),
-					false, false);
-			buf.addText(") as well as ");
+			buf.addColoredText("remove the following effects", POSITIVE);
+			buf.addText(" of creatures spilt on: ");
+			addTemporaryEffectList(buf, EffectKind.getRemovedByNegationPotion(true),
+					RunicKind.DRAGON_SLAYING.getColor(), false, false);
+			buf.addText("; as well as ");
 			buf.addColoredText("stripping them of all their spells", POSITIVE);
 			buf.addText(" (if any). Finally, all affected monsters animated purely by magic would ");
 			buf.addColoredText("immediately die", POSITIVE);

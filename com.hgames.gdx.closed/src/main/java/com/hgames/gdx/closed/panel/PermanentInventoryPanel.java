@@ -627,7 +627,7 @@ public class PermanentInventoryPanel extends Actor implements IPermanentInventor
 		case WEAPON:
 		case SPELL:
 		case RING: {
-			final List<? extends ItemWithRunics> items = inventory.getItemsOfKind(NonStackableItem.ofItemKind(kind));
+			final List<? extends ItemWithRunics> items = inventory.getItemsOfKind(NonStackableItem.of(kind));
 			final int nb = items.size();
 			for (int i = 0; i < nb; i++) {
 				final Item item = items.get(i);
@@ -667,7 +667,6 @@ public class PermanentInventoryPanel extends Actor implements IPermanentInventor
 			final EnumMultiset<Potion> potions = inventory.getPotions();
 			if (potions == null)
 				return true;
-			/* Can iterate on the EnumMap, it has a constant key ordering */
 			for (Potion k : Potion.values()) {
 				final int nb = potions.count(k);
 				if (nb <= 0)

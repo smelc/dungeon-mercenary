@@ -11,17 +11,19 @@ import com.hgames.core.gridelement.IMapCell;
 import com.hgames.core.gridelement.StepEffect;
 import com.hgames.core.level.ILevelFovService;
 import com.hgames.core.level.Level;
-import com.hgames.core.scheduling.IEvent.Skeleton;
 
 import squidpony.squidgrid.Direction;
 import squidpony.squidmath.Coord;
 import squidpony.squidmath.RNG;
 
 /**
+ * Event to raise a buried monster. Can happen in levels that aren't being
+ * scheduled.
+ * 
  * @author smelC
  * @param <T>
  */
-public class RaiseEngravedMonsterEvent<T> extends Skeleton<T> {
+public class RaiseEngravedMonsterEvent<T> extends IEvent.NonPermanentEvent<T> {
 
 	protected final Coord engravedLocation;
 	protected final Level<?> level;
@@ -47,11 +49,6 @@ public class RaiseEngravedMonsterEvent<T> extends Skeleton<T> {
 	@Override
 	public EventKind getEventKind() {
 		return EventKind.RAISE_ENGRAVED_MONSTER;
-	}
-
-	@Override
-	public boolean permanent() {
-		return false;
 	}
 
 	@Override
@@ -81,7 +78,7 @@ public class RaiseEngravedMonsterEvent<T> extends Skeleton<T> {
 					final IAnimate player = players.get(i);
 					if (player.getLevel() != level)
 						continue;
-					if (player.toCoord().equals(c)) {
+					if (c.equals(player.toCoord())) {
 						game.getMessageService()
 								.write(game.getGlobal().messages.youFeelThatSomethingIsMovingUnderground());
 						return;
@@ -153,11 +150,6 @@ public class RaiseEngravedMonsterEvent<T> extends Skeleton<T> {
 			 */
 			return;
 		}
-	}
-
-	@Override
-	public IEvent duplicate() {
-		return null;
 	}
 
 }

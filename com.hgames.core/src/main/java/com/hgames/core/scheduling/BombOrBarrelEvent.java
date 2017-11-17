@@ -7,7 +7,6 @@ import com.hgames.core.Global;
 import com.hgames.core.IRace;
 import com.hgames.core.Utils;
 import com.hgames.core.achievements.Achievement;
-import com.hgames.core.animations.ApparitionAnimation;
 import com.hgames.core.animations.IAnimation;
 import com.hgames.core.attack.IAttackSolver;
 import com.hgames.core.effect.EffectKind;
@@ -34,7 +33,6 @@ import com.hgames.core.level.Level;
 import com.hgames.core.level.Level.DestroyKind;
 import com.hgames.core.messages.IMessages;
 import com.hgames.core.monster.AI.AIState;
-import com.hgames.lib.color.Colors;
 import com.hgames.lib.color.IColor;
 import com.hgames.lib.color.ImmutableIColor;
 import com.hgames.rhogue.Tags;
@@ -45,6 +43,9 @@ import squidpony.squidgrid.mapping.DungeonUtility;
 import squidpony.squidmath.Coord;
 
 /**
+ * The event of a bomb/barrel blowup. It can happen in a level that isn't being
+ * scheduled.
+ * 
  * @author smelC
  * 
  * @see BombSolver
@@ -323,12 +324,13 @@ public final class BombOrBarrelEvent<T> extends IEvent.Skeleton<T> {
 								final boolean statue = wall.getWallKind() == WallKind.STATUE;
 								final /* @Nullable */ IAnimate animate = statue ? ((Statue) wall).getAnimate() : null;
 								if (animate != null) {
+									/* Should be useless, but good practice before 'doDynamiteDamages' */
 									final boolean good = animate.ensureCoord(close.x, close.y);
 									assert good : "Position of animate in statue was incorrect (expected: " + close
 											+ ")";
 									doDynamiteDamages(animate, damages);
 								}
-								level.destroy(global.detailRNG, DestroyKind.WALL, close.x, close.y,
+								level.destroy(game.getDetailRNG(), DestroyKind.WALL, close.x, close.y,
 										FloorTerrain.GRAVAS);
 								final IMessages msgs = game.getMessages();
 								final IMessageService mservice = game.getMessageService();
@@ -336,11 +338,8 @@ public final class BombOrBarrelEvent<T> extends IEvent.Skeleton<T> {
 										msgs.theDynamiteBlowsUp(bombOrBarrel.isBombOrIsBarrel(), DestroyKind.WALL));
 								if (animate != null && !animate.isDead()) {
 									/* Spawn the monster that was in the statue */
-									((Statue) wall).crack(close);
-									final String msg = msgs.aFooEmergesFromTheBombsSmoke(animate);
-									final IAnimation apparition = ApparitionAnimation.createTint(game, level, animate,
-											Colors.WHITE, msg);
-									game.getAnimationsPerformer().enqueueAnimation(apparition);
+									Statue.crackStatue(game, level, (Statue) wall, close,
+											msgs.aFooEmergesFromTheBombsSmoke(animate));
 								}
 								continue;
 							}
