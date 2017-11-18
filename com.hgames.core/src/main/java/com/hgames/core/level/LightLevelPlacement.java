@@ -38,6 +38,7 @@ import com.hgames.core.item.Item;
 import com.hgames.core.level.colors.ILevelColors;
 import com.hgames.core.level.colors.ILevelColors.Layer;
 import com.hgames.core.pool.HPool;
+import com.hgames.lib.Exceptions;
 import com.hgames.lib.collection.list.Lists;
 import com.hgames.lib.collection.multiset.EnumMultiset;
 import com.hgames.lib.iterable.Iterables;
@@ -117,14 +118,14 @@ public class LightLevelPlacement {
 	public PlacementResult placeBarrel(/* @Nullable */ Collection<Coord> mandatoryPath, Coord c, BarrelKind bk,
 			boolean allowFalling, boolean dry) {
 		assert bk != null;
-		if (!DungeonUtility.inLevel(level.grid.map, c))
+		final IMapCell mc = level.getMapCellAt(c);
+		if (mc == null)
 			return PlacementResult.NOT_PLACED;
 		if (mandatoryPath != null && mandatoryPath.contains(c))
 			return PlacementResult.NOT_PLACED;
-		final IMapCell sge = level.grid.map[c.x][c.y];
-		switch (sge.getMapCellKind()) {
+		switch (mc.getMapCellKind()) {
 		case FLOOR:
-			final IMapCell.Floor stack = (IMapCell.Floor) sge;
+			final IMapCell.Floor stack = (IMapCell.Floor) mc;
 			if (stack.getOnFloor() != null)
 				return PlacementResult.NOT_PLACED;
 			assert stack.getWalker() == null;
@@ -148,7 +149,7 @@ public class LightLevelPlacement {
 		case WALL:
 			return PlacementResult.NOT_PLACED;
 		}
-		throw Utils.newUnmatchedISE(sge.getMapCellKind());
+		throw Utils.newUnmatchedMapCellKind(mc);
 	}
 
 	/** Place a barrel, forbidding it to fall. */
@@ -163,7 +164,7 @@ public class LightLevelPlacement {
 		case PLACED:
 			return true;
 		}
-		throw Utils.newUnmatchedISE(res);
+		throw Exceptions.newUnmatchedISE(res);
 	}
 
 	public int placeBarrels(/* @Nullable */ Collection<Coord> mandatoryPath, Coord center, BarrelKind bk, int howMany,
@@ -184,7 +185,7 @@ public class LightLevelPlacement {
 				assert !f.hasBarrel();
 				f.setBarrelKind(bk);
 				if (Global.DEBUG)
-					Global.log(Tags.GENERATION, "Placed a " + bk + " barrel at " + c.x + "," + c.y, false);
+					Global.log(Tags.GENERATION, "Placed a " + bk + " barrel at " + c, false);
 			}
 			return true;
 		} else

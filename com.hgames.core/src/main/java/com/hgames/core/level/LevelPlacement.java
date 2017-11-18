@@ -371,7 +371,7 @@ public class LevelPlacement extends LightLevelPlacement {
 			BUFFER[1] = Direction.DOWN;
 			break;
 		default:
-			Global.log(Tags.GENERATION, "Unrecognized corner index: " + i, true);
+			Global.errLog(Tags.GENERATION, "Unrecognized corner index: " + i);
 			/* Do something nevertheless */
 			prepareDirectionsBuffer(0);
 		}
@@ -380,23 +380,11 @@ public class LevelPlacement extends LightLevelPlacement {
 			BUFFER[j] = BUFFER[j - 1].counterClockwise();
 	}
 
+	/**
+	 * @return Whether {@code howMany} barrels could be put around {@code walkable}.
+	 */
 	private boolean placeBarrelsAround(DungeonPrepper gmap, Coord walkable, int howMany, BarrelKind bk, boolean dry) {
 		assert bk != null;
-		if (level.waterPerlinAffectedCells == null) {
-			if (Global.DEBUG)
-				Global.errLog(Tags.GENERATION, "Perlin cells must be set before calling 'placeBarrels'");
-			return false;
-		} else {
-			if (level.waterPerlinAffectedCells.contains(walkable))
-				/*
-				 * This rules out shallow water, that is perlin affected; but also
-				 * monsters-walkable. This is also required for the creation of Walls to be
-				 * correct; because shallow water is walkable meaning we cast cells to Stackable
-				 * when we see it.
-				 */
-				return false;
-		}
-
 		int placeds = 0;
 		int dir = 0;
 		final /* @Nullable */ Collection<Coord> mandatoryPath = gmap.getMandatoryPath();
