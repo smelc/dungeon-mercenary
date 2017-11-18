@@ -66,7 +66,7 @@ public final class NegateStatueEvent<T> extends IEvent.NonPermanentEvent<T> {
 
 	@Override
 	public int getDelay() {
-		return delay * IRace.BASE_DELAY;
+		return IRace.BASE_DELAY;
 	}
 
 	@Override
