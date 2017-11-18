@@ -81,57 +81,52 @@ public class LevelPlacement extends LightLevelPlacement {
 	 * This method mutes {@link Level#floors} and
 	 * {@link Level#altarAffectedPerlinCells}.
 	 */
-	void placeAltars(EnumMap<AltarKind, Integer> map, DungeonPrepper gmap) {
+	void placeAltars(/* Nullable */ EnumMultiset<AltarKind> altars, DungeonPrepper gmap) {
 		if (instructions != null && instructions.getAltars() != null) {
 			placeAltarsAsInstructed();
 			return;
 		}
 
-		{
-			int nb = 0;
-			for (Integer i : map.values()) {
-				if (i != null)
-					nb += i;
-			}
+		if (altars == null || altars.isEmpty())
+			return;
 
-			if (nb == 0)
-				/* Nothing to do */
-				return;
-		}
-
-		final List<Zone> availables = gmap.getAvailableRooms();
+		final List<Zone> availables = gmap.getAvailableRooms(stable);
 
 		/* Using only PatternKind.SQUARE. Others look bad */
 		// final PatternKind[] pks = PatternKind.values();
 		// final PatternKind[] shuffle = new PatternKind[pks.length];
 		final PatternKind pk = PatternKind.SQUARE;
 
-		for (Map.Entry<AltarKind, Integer> entry : map.entrySet()) {
-			Integer nb = entry.getValue();
-			if (nb == null || nb == 0)
-				continue;
-			final AltarKind ak = entry.getKey();
-			nextAltar: while (0 < nb && !availables.isEmpty()) {
-				for (Zone z_ : availables) {
-					final Zone z = z_.getDelegate();
-					if (!(z instanceof Rectangle))
-						continue;
-					final Rectangle room = (Rectangle) z;
-					final Coord center = room.getCenter();
-
-					if (isValidAltarCenter(gmap, pk, center)) {
-						final boolean placed = placeAltar(center, pk, ak, true, false);
-						assert placed;
-						/* does 'availables'.remove(room): */
-						gmap.bookAvailableRoom(z_);
-						nb -= 1;
-						continue nextAltar;
-					}
+		for (AltarKind ak : AltarKind.values()) {
+			int todos = altars.count(ak);
+			int nba = availables.size();
+			for (int i = 0; 0 < todos && i < nba; i++) {
+				final Zone z_ = availables.get(i);
+				final Zone z = z_.getDelegate();
+				if (!(z instanceof Rectangle))
+					continue;
+				final Rectangle room = (Rectangle) z;
+				final Coord center = room.getCenter();
+				if (isValidAltarCenter(gmap, pk, center)) {
+					final boolean placed = placeAltar(center, pk, ak, true, false);
+					assert placed;
+					/* make 'availables' shrink: */
+					gmap.bookAvailableRoom(z_);
+					assert availables.size() == nba - 1;
+					/* Hence */
+					nba--;
+					/* To avoid skipping a remove */
+					i--;
+					/* Lower goal */
+					todos--;
 				}
 			}
-			if (0 < nb)
-				Global.log(Tags.GENERATION,
-						"Could not place " + nb + " altar" + (nb == 1 ? "" : "s") + " of " + ak.toString(), false);
+			if (0 < todos && Global.DEBUG) {
+				Global.infoLog(Tags.GENERATION,
+						"Could not place " + todos + " " + ak + " altar" + (todos == 1 ? "" : "s"));
+				/* No point continuing, other altars would fail too */
+				break;
+			}
 		}
 	}
 
@@ -245,7 +240,7 @@ public class LevelPlacement extends LightLevelPlacement {
 	/** @return Whether the placement was successful. */
 	private boolean placeBarrel(DungeonPrepper prepper, int howManyBarrels, BarrelKind bk) {
 		assert bk != null;
-		final List<Zone> rooms = prepper.getAvailableRooms();
+		final List<Zone> rooms = prepper.getAvailableRooms(stable);
 		final int nbr = rooms.size();
 
 		for (int i = 0; i < nbr; i++) {
@@ -556,7 +551,10 @@ public class LevelPlacement extends LightLevelPlacement {
 		/* Place in a room that isn't on the mandatory path */
 		int inspected = 0;
 		final Collection<Coord> mandatoryPath = gmap.getMandatoryPath();
-		for (Zone zone : stable.getRandomStartIterable(gmap.getAvailableRooms())) {
+		final List<Zone> availableRooms = gmap.getAvailableRooms(stable);
+		final int nbr = availableRooms.size();
+		for (int i = 0; i < nbr; i++) {
+			final Zone zone = availableRooms.get(i);
 			inspected++;
 			// FIXME Use Dungeon.findZoneContaining to speed this up
 			if (mandatoryPath != null && Zones.containsAny(zone, mandatoryPath))
@@ -566,7 +564,7 @@ public class LevelPlacement extends LightLevelPlacement {
 			if (!canPlaceWalkersIn(initial, 1, all, waterborn, flying))
 				continue;
 			/* Let's do it */
-			final Collection<IAnimate> monsters = new ArrayList<>(1);
+			final Collection<IAnimate> monsters = new ArrayList<IAnimate>(1);
 			monsters.add(dangerous);
 			final AI mas = dangerous.getAI();
 			/* Dangerous monsters are always sleeping */
@@ -576,6 +574,7 @@ public class LevelPlacement extends LightLevelPlacement {
 			if (put) {
 				level.putRedCarpet(detail, zone);
 				level.addRedCarpetZone(zone, null);
+				/* Mutes the list being iterated on in the loop, hence important to return */
 				gmap.bookAvailableRoom(zone);
 				/* Put a reward next to the dangerous monster */
 				placeItem(new NineOrTenCellsZone(dangerous.toCoord(), false), iig.getReward(stable, level.depth),
@@ -1298,7 +1297,7 @@ public class LevelPlacement extends LightLevelPlacement {
 		} else
 			mustBeAbandoned = false;
 		assert !(queen && king);
-		final List<Zone> rooms = rmap.getAvailableRooms();
+		final List<Zone> rooms = rmap.getAvailableRooms(stable);
 		final ByRef<Zone> redCarpetZone = ByRef.make(null);
 		final int nbr = rooms.size();
 		for (int i = 0; i < nbr; i++) {

@@ -313,8 +313,7 @@ public class DMLevelGenerator implements LevelGenerator {
 	}
 
 	@Override
-	public EnumMap<Altar.AltarKind, Integer> getAltars() {
-		final EnumMap<Altar.AltarKind, Integer> result = new EnumMap<>(Altar.AltarKind.class);
+	public /* @Nullable */ EnumMultiset<Altar.AltarKind> getAltars() {
 		int nb = 0;
 		/* 1/8 chance to have 1 altar */
 		if (stable.nextInt(8) == 0) {
@@ -327,17 +326,15 @@ public class DMLevelGenerator implements LevelGenerator {
 					nb++;
 			}
 		}
-		final AltarKind[] aks = AltarKind.values();
-		while (0 < nb) {
-			nb--;
-			final AltarKind ak = stable.getRandomElement(aks);
-			Integer i = result.get(ak);
-			if (i == null)
-				i = 0;
-			i++;
-			result.put(ak, i);
+		if (nb == 0)
+			return null;
+		else {
+			final EnumMultiset<Altar.AltarKind> result = EnumMultiset.noneOf(Altar.AltarKind.class);
+			final AltarKind[] aks = AltarKind.values();
+			for (int i = 0; i < nb; i++)
+				result.add(stable.getRandomElement(aks));
+			return result;
 		}
-		return result;
 	}
 
 	@Override

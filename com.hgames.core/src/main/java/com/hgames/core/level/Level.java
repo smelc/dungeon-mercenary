@@ -303,7 +303,6 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 
 		/* This method mutes 'items' and #floors */
 		placement.placeChests(lg.getNumberOfChests(depth), items, mandatoryPath);
-		/* This method requires 'perlinAffectedCells' to be set. */
 		placement.placeBarrels(lg, dprepper);
 		placement.placeAltars(lg.getAltars(), dprepper);
 

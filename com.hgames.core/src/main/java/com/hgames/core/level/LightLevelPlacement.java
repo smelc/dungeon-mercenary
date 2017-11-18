@@ -422,7 +422,7 @@ public class LightLevelPlacement {
 
 		int i = 0;
 
-		final List<Zone> rooms = gmap.getAvailableRooms();
+		final List<Zone> rooms = gmap.getAvailableRooms(stable);
 		final int nbr = rooms.size();
 		for (int j = 0; j < nbr; j++) {
 			final Zone room_ = rooms.get(j).getDelegate();

@@ -17,6 +17,7 @@ import com.hgames.core.monster.HMonstersGenerator;
 import com.hgames.core.monster.MKind;
 import com.hgames.core.persistent.ITextMapsInAssetsLoader;
 import com.hgames.core.pool.HPool;
+import com.hgames.lib.collection.multiset.EnumMultiset;
 
 import squidpony.squidmath.RNG;
 
@@ -99,9 +100,9 @@ public interface LevelGenerator extends Serializable {
 
 	/**
 	 * @return For every altar kind, the number of altars of this kind that must be
-	 *         generated.
+	 *         generated. Or null.
 	 */
-	public EnumMap<Altar.AltarKind, Integer> getAltars();
+	public /* @Nullable */ EnumMultiset<Altar.AltarKind> getAltars();
 
 	public EnumMap<ForgeKind, Integer> getForges(int depth);
 

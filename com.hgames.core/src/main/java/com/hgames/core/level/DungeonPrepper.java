@@ -2,7 +2,6 @@ package com.hgames.core.level;
 
 import java.io.Serializable;
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
@@ -18,6 +17,7 @@ import com.hgames.rhogue.zone.Zone;
 import squidpony.squidmath.AStarSearch;
 import squidpony.squidmath.AStarSearch.SearchType;
 import squidpony.squidmath.Coord;
+import squidpony.squidmath.RNG;
 
 /**
  * A wrapper around {@link Dungeon}, mostly for historical reasons; before I was
@@ -39,7 +39,6 @@ public class DungeonPrepper implements Serializable {
 
 	/** {@code null} if not yet computed */
 	protected /* @Nullable */ List<Zone> availableRooms;
-	protected /* @Nullable */ Map<Zone, Integer> roomToIndex;
 
 	private static final long serialVersionUID = 2525254932069601265L;
 
@@ -93,19 +92,17 @@ public class DungeonPrepper implements Serializable {
 	}
 
 	/**
+	 * @param stable
+	 *            Give something non null to shuffle the result.
 	 * @return The rooms of this map. Generated on demand and then cached. A
 	 *         reference to this class' inner state is returned.
 	 */
-	public List<Zone> getAvailableRooms() {
-		if (availableRooms == null) {
+	public List<Zone> getAvailableRooms(RNG stable) {
+		if (availableRooms == null)
 			availableRooms = new ArrayList<Zone>(dungeon.getRooms());
-			final int nbr = availableRooms.size();
-			roomToIndex = new HashMap<Zone, Integer>(nbr);
-			for (int i = 0; i < nbr; i++)
-				roomToIndex.put(availableRooms.get(i), i);
-		}
 		assert availableRooms != null;
-		assert roomToIndex != null;
+		if (stable != null)
+			stable.shuffleInPlace(availableRooms);
 		return availableRooms;
 	}
 
