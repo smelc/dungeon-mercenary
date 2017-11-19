@@ -33,6 +33,7 @@ import com.hgames.core.item.Item;
 import com.hgames.core.level.AltarAffectedPerlinCells.PatternKind;
 import com.hgames.core.level.IQuest.QuestKind;
 import com.hgames.core.level.PlacementFallbackStrategy.FallbackStrategyKind;
+import com.hgames.core.level.placement.BarrelsPlacement;
 import com.hgames.core.monster.AI;
 import com.hgames.core.monster.MKind;
 import com.hgames.core.monster.MKind.FMKind;
@@ -71,7 +72,8 @@ public class LevelPlacement extends LightLevelPlacement {
 
 	private BarrelsPlacement barrelsPlacement;
 
-	LevelPlacement(Level<?> level, /* @Nullable */ ILevelBuildingInstructions instructions, RNG stable, RNG detail) {
+	protected LevelPlacement(Level<?> level, /* @Nullable */ ILevelBuildingInstructions instructions, RNG stable,
+			RNG detail) {
 		super(level, stable, detail);
 		this.instructions = instructions;
 	}
@@ -212,36 +214,10 @@ public class LevelPlacement extends LightLevelPlacement {
 		}
 	}
 
-	void barrels(LevelGenerator lg, DungeonPrepper gmap) {
+	BarrelsPlacement getBarrels() {
 		if (barrelsPlacement == null)
 			barrelsPlacement = new BarrelsPlacement(level, instructions, stable, detail);
-		barrelsPlacement.placeBarrels(lg, gmap);
-	}
-
-	boolean placeBarrel(/* @Nullable */ HPool pool, /* @Nullable */ Collection<Coord> mandatoryPath, BarrelKind bk,
-			Coord c, /* @Nullable */ PlacementFallbackStrategy strategy, boolean dry) {
-		boolean placed = placeBarrel(mandatoryPath, c, bk, dry);
-		if (placed || strategy == null)
-			return placed;
-		final FallbackStrategyKind fsk = strategy.getFSKind();
-		switch (fsk) {
-		case CARDINALS:
-		case OUTWARDS:
-			final Direction[] alts = fsk == FallbackStrategyKind.CARDINALS ? Direction.CARDINALS : Direction.OUTWARDS;
-			for (int i = 0; i < alts.length && !placed; i++)
-				placed |= placeBarrel(mandatoryPath, c.translate(alts[i]), bk, dry);
-			return placed;
-		case RADIUS:
-			final ArrayList<Coord> circle = (ArrayList<Coord>) DungeonUtility.circle(c.x, c.y, 3,
-					pool == null ? null : pool.obtainALC());
-			final int bound = circle.size();
-			for (int i = 0; i < bound && !placed; i++)
-				placed |= placeBarrel(mandatoryPath, circle.get(i), bk, dry);
-			if (pool != null)
-				pool.freeALC(circle);
-			return placed;
-		}
-		throw Utils.newUnmatchedISE(fsk);
+		return barrelsPlacement;
 	}
 
 	void placeForges(LevelGenerator lg) {

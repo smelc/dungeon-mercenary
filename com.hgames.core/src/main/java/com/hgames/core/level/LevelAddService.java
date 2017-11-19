@@ -97,7 +97,8 @@ class LevelAddService implements ILevelAddService {
 		final LevelPlacement placement = new LevelPlacement(level, null, stable, detail);
 		for (int i = 0; i < bound; ++i) {
 			final BarrelNCoord bnc = barrels.get(i);
-			final boolean placed = placement.placeBarrel(pool, level.mandatoryPath, bnc.bk, bnc.c, strategy, dry);
+			final boolean placed = placement.getBarrels().placeBarrel(pool, level.mandatoryPath, bnc.bk, bnc.c,
+					strategy, dry);
 			result += (placed ? 1 : 0);
 		}
 		return result;

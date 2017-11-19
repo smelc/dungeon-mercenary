@@ -1,5 +1,6 @@
-package com.hgames.core.level;
+package com.hgames.core.level.placement;
 
+import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
 import java.util.Map;
@@ -7,27 +8,37 @@ import java.util.Map;
 import com.hgames.core.Global;
 import com.hgames.core.Utils;
 import com.hgames.core.gridelement.IMapCell;
+import com.hgames.core.level.BarrelKind;
+import com.hgames.core.level.DungeonPrepper;
+import com.hgames.core.level.ILevelBuildingInstructions;
+import com.hgames.core.level.Level;
+import com.hgames.core.level.LevelGenerator;
+import com.hgames.core.level.LevelPlacement;
+import com.hgames.core.level.PlacementFallbackStrategy;
+import com.hgames.core.level.PlacementFallbackStrategy.FallbackStrategyKind;
+import com.hgames.core.pool.HPool;
 import com.hgames.rhogue.Tags;
 import com.hgames.rhogue.zone.Rectangle;
 import com.hgames.rhogue.zone.Zone;
 
 import squidpony.squidgrid.Direction;
+import squidpony.squidgrid.mapping.DungeonUtility;
 import squidpony.squidmath.Coord;
 import squidpony.squidmath.RNG;
 
 /**
  * @author smelC
  */
-class BarrelsPlacement extends LevelPlacement {
+public class BarrelsPlacement extends LevelPlacement {
 
 	private static final Direction[] BUFFER = new Direction[9];
 	private static final Coord[] FOUR_CORNERS = new Coord[4];
 
-	BarrelsPlacement(Level<?> level, ILevelBuildingInstructions instructions, RNG stable, RNG detail) {
+	public BarrelsPlacement(Level<?> level, ILevelBuildingInstructions instructions, RNG stable, RNG detail) {
 		super(level, instructions, stable, detail);
 	}
 
-	void placeBarrels(LevelGenerator lg, DungeonPrepper gmap) {
+	public void placeBarrels(LevelGenerator lg, DungeonPrepper gmap) {
 		final Map<Coord, BarrelKind> barrels = instructions.getBarrels();
 		if (barrels != null) {
 			placeBarrelsAsInstructed(barrels);
@@ -49,6 +60,32 @@ class BarrelsPlacement extends LevelPlacement {
 		if (0 < nbSpots)
 			Global.log(Tags.GENERATION, "Could not place " + nbSpots + " barrel spot" + (nbSpots == 1 ? "" : "s"),
 					false);
+	}
+
+	public boolean placeBarrel(/* @Nullable */ HPool pool, /* @Nullable */ Collection<Coord> mandatoryPath,
+			BarrelKind bk, Coord c, /* @Nullable */ PlacementFallbackStrategy strategy, boolean dry) {
+		boolean placed = placeBarrel(mandatoryPath, c, bk, dry);
+		if (placed || strategy == null)
+			return placed;
+		final FallbackStrategyKind fsk = strategy.getFSKind();
+		switch (fsk) {
+		case CARDINALS:
+		case OUTWARDS:
+			final Direction[] alts = fsk == FallbackStrategyKind.CARDINALS ? Direction.CARDINALS : Direction.OUTWARDS;
+			for (int i = 0; i < alts.length && !placed; i++)
+				placed |= placeBarrel(mandatoryPath, c.translate(alts[i]), bk, dry);
+			return placed;
+		case RADIUS:
+			final ArrayList<Coord> circle = (ArrayList<Coord>) DungeonUtility.circle(c.x, c.y, 3,
+					pool == null ? null : pool.obtainALC());
+			final int bound = circle.size();
+			for (int i = 0; i < bound && !placed; i++)
+				placed |= placeBarrel(mandatoryPath, circle.get(i), bk, dry);
+			if (pool != null)
+				pool.freeALC(circle);
+			return placed;
+		}
+		throw Utils.newUnmatchedISE(fsk);
 	}
 
 	/** @return Whether the placement was successful. */
