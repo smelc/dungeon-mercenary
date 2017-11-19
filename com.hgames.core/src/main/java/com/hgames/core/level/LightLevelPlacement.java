@@ -180,13 +180,11 @@ public class LightLevelPlacement {
 		return placed;
 	}
 
-	protected boolean placeBarrelAt(IMapCell.Floor f, Coord c, BarrelKind bk, boolean dry) {
+	protected boolean placeBarrelAt(IMapCell.Floor f, @SuppressWarnings("unused") Coord c, BarrelKind bk, boolean dry) {
 		if (isAcceptableForBarrelPlacement(f.getLiquidOrPlant())) {
 			if (!dry) {
 				assert !f.hasBarrel();
 				f.setBarrelKind(bk);
-				if (Global.DEBUG)
-					Global.log(Tags.GENERATION, "Placed a " + bk + " barrel at " + c, false);
 			}
 			return true;
 		} else
@@ -197,13 +195,13 @@ public class LightLevelPlacement {
 		if (lop == null)
 			return true;
 		switch (lop.kind) {
-		case BENCH:
 		case CHASM_NEIGHBOR:
 		case GRASS:
 		case HIGH_GRASS:
 		case GRAVAS:
 		case MUD:
 			return true;
+		case BENCH:
 		case LAVA:
 		case SHALLOW_WATER:
 		case TOMB:

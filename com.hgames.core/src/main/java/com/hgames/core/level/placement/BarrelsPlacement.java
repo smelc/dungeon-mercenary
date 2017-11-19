@@ -31,13 +31,16 @@ import squidpony.squidmath.RNG;
  */
 public class BarrelsPlacement extends LevelPlacement {
 
-	private static final Direction[] BUFFER = new Direction[9];
+	private static final Direction[] BUFFER = new Direction[Direction.values().length];
+	private static final Direction[] OUTWARDS_BUFFER = new Direction[Direction.OUTWARDS.length];
 	private static final Coord[] FOUR_CORNERS = new Coord[4];
+	private static final List<Direction> GOOD_DIRS = new ArrayList<Direction>();
 
 	public BarrelsPlacement(Level<?> level, ILevelBuildingInstructions instructions, RNG stable, RNG detail) {
 		super(level, instructions, stable, detail);
 	}
 
+	/** Method called when building a level */
 	public void placeBarrels(LevelGenerator lg, DungeonPrepper gmap) {
 		final Map<Coord, BarrelKind> barrels = instructions.getBarrels();
 		if (barrels != null) {
@@ -62,6 +65,7 @@ public class BarrelsPlacement extends LevelPlacement {
 					false);
 	}
 
+	/** Method called whenever */
 	public boolean placeBarrel(/* @Nullable */ HPool pool, /* @Nullable */ Collection<Coord> mandatoryPath,
 			BarrelKind bk, Coord c, /* @Nullable */ PlacementFallbackStrategy strategy, boolean dry) {
 		boolean placed = placeBarrel(mandatoryPath, c, bk, dry);
@@ -97,17 +101,20 @@ public class BarrelsPlacement extends LevelPlacement {
 		for (int i = 0; i < nbr; i++) {
 			final Zone z = rooms.get(i);
 			final Zone room_ = z.getDelegate();
-			if (!(room_ instanceof Rectangle))
-				continue;
-			final Rectangle room = (Rectangle) room_;
 			/* Limit the number of barrels according to the room's size */
-			final int hmb = Math.min(room.size() / 4, howManyBarrels);
+			final int hmb = Math.min(room_.size() / 4, howManyBarrels);
 			/* Dry trial */
-			if (placeBarrelsIn(prepper, room, hmb, bk, true)) {
-				/* Place */
-				final boolean success = placeBarrelsIn(prepper, room, hmb, bk, false);
-				assert success;
-				// Book the room to avoid interferences with other features
+			final boolean corner = stable.nextBoolean();
+			boolean success = false;
+			if (corner && room_ instanceof Rectangle)
+				success |= placeBarrelsInCorner(prepper, (Rectangle) room_, hmb, bk, false);
+			if (!success)
+				/*
+				 * Do not give the delegate zone, as the initial zone is more efficient
+				 * (CachingZone).
+				 */
+				success |= placeBarrelsInTheMiddle(prepper, z, hmb, bk, false);
+			if (success) {
 				prepper.bookAvailableRoom(z);
 				return true;
 			}
@@ -154,7 +161,7 @@ public class BarrelsPlacement extends LevelPlacement {
 	 *            A shared buffer of size 4.
 	 * @return {@code true} if the barrel spot could be placed
 	 */
-	private boolean placeBarrelsIn(DungeonPrepper gmap, Rectangle room, int howMany, BarrelKind bk, boolean dry) {
+	private boolean placeBarrelsInCorner(DungeonPrepper gmap, Rectangle room, int howMany, BarrelKind bk, boolean dry) {
 		assert bk != null;
 		Rectangle.Utils.getAll4Corners(room, FOUR_CORNERS);
 		assert 4 == FOUR_CORNERS.length;
@@ -167,7 +174,76 @@ public class BarrelsPlacement extends LevelPlacement {
 				return true;
 			}
 		}
-		return true;
+		return false;
+	}
+
+	/**
+	 * @param gmap
+	 * @param room
+	 * @param internalBorder
+	 *            room's internal border
+	 * @param howMany
+	 *            How many barrels to place
+	 * @param bk
+	 * @param dry
+	 *            Whether this is a dry run.
+	 * @param corners_
+	 *            A shared buffer of size 4.
+	 * @return {@code true} if the barrel spot could be placed
+	 */
+	private boolean placeBarrelsInTheMiddle(DungeonPrepper gmap, Zone room, int howMany, BarrelKind bk, boolean dry) {
+		final Collection<Coord> mandatoryPath = gmap.getMandatoryPath();
+		final Collection<Coord> internalBorder = room.getInternalBorder();
+		final Coord rcenter = room.getCenter();
+		final Direction shift = stable.getRandomElement(Direction.OUTWARDS);
+		final int distance = stable.between(0, 3);
+		final Coord bcenter = rcenter.translate(shift, distance);
+		assert Direction.OUTWARDS.length == OUTWARDS_BUFFER.length;
+		stable.shuffle(Direction.OUTWARDS, OUTWARDS_BUFFER);
+		int placeds = 0;
+		/* Dry trial */
+		GOOD_DIRS.clear();
+		for (int i = 0; i < howMany && placeds < howMany; i++) {
+			final Direction dir = getDirectionForPlacementInMiddle(i);
+			final Coord coord = bcenter.translate(dir);
+			if (internalBorder.contains(coord) || !room.contains(coord))
+				continue;
+			assert room.contains(coord);
+			if (placeBarrel(mandatoryPath, coord, bk, true)) {
+				GOOD_DIRS.add(dir);
+				placeds++;
+			}
+		}
+		if (placeds < howMany)
+			/* Cannot place enough barrels */
+			return false;
+		final int gdsz = GOOD_DIRS.size();
+		assert gdsz == howMany;
+		/* It's doable, let's do it */
+		placeds = 0;
+		for (int i = 0; i < gdsz; i++) {
+			final Direction dir = GOOD_DIRS.get(i);
+			final Coord coord = bcenter.translate(dir);
+			assert !internalBorder.contains(coord) && room.contains(coord);
+			final boolean done = placeBarrel(mandatoryPath, coord, bk, false);
+			assert done;
+			placeds++;
+		}
+		assert howMany == placeds;
+		if (Global.DEBUG)
+			Global.infoLog(Tags.GENERATION,
+					"Placed a " + bk + " barrel spot of size " + placeds + " in middle of room");
+		return howMany <= placeds;
+	}
+
+	private /* @Nullable */ Direction getDirectionForPlacementInMiddle(int barrelIdx) {
+		if (OUTWARDS_BUFFER.length <= barrelIdx)
+			return null;
+		if (barrelIdx == 0)
+			/* Start by the center */
+			return Direction.NONE;
+		else
+			return OUTWARDS_BUFFER[barrelIdx];
 	}
 
 	private void prepareDirectionsBuffer(int i) {
@@ -213,6 +289,7 @@ public class BarrelsPlacement extends LevelPlacement {
 		while (placeds < howMany && dir < BUFFER.length) {
 			final Direction d = BUFFER[dir];
 			final Coord where = walkable.translate(d); // FIXME CH
+			/* place individual barrel, forbidding it to fall */
 			placeds += placeBarrel(mandatoryPath, where, bk, dry) ? 1 : 0;
 			dir++;
 		}
