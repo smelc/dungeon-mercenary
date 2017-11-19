@@ -105,6 +105,20 @@ class LevelAddService implements ILevelAddService {
 	}
 
 	@Override
+	public boolean addBarrelCloseTo(RNG stable, RNG detail, BarrelKind bk, Coord where, boolean dry) {
+		final LightLevelPlacement placement = new LightLevelPlacement(level, stable, detail);
+		boolean placed = placement.placeBarrel(null, where, bk, dry);
+		if (placed)
+			return true;
+		for (Direction d : Direction.OUTWARDS) {
+			placed |= placement.placeBarrel(null, where.translate(d), bk, dry);
+			if (placed)
+				break;
+		}
+		return placed;
+	}
+
+	@Override
 	public int addItems(/* @Nullable */ HPool pool, RNG stable, RNG detail, List<? extends ItemNCoord> items,
 			/* @Nullable */ PlacementFallbackStrategy strategy, boolean dry) {
 		final int bound = items.size();

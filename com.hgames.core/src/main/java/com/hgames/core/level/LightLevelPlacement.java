@@ -174,8 +174,9 @@ public class LightLevelPlacement {
 		if (placed == 0)
 			/* Cannot place center, do not try to place the rest */
 			return placed;
+		final ILevelAddService addService = level.getAddService();
 		for (int i = 1; i < howMany; i++)
-			placed += level.extras.addBarrelCloseTo(stable, detail, bk, center, dry) ? 1 : 0;
+			placed += addService.addBarrelCloseTo(stable, detail, bk, center, dry) ? 1 : 0;
 		return placed;
 	}
 

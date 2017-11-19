@@ -306,7 +306,7 @@ public final class MoveResolutioner<T> {
 			return toAddTo.extras.addAnimateCloseToOrAtRandomLocation(game, initial, detail, animate, destination);
 		case BARREL:
 			final BarrelNCoord bnc = (BarrelNCoord) toAdd;
-			return toAddTo.extras.addBarrelCloseTo(game.getStableRNG(), detail, bnc.bk, destination, false);
+			return toAddTo.getAddService().addBarrelCloseTo(game.getStableRNG(), detail, bnc.bk, destination, false);
 		case ITEM:
 			final ItemNCoord inc = (ItemNCoord) toAdd;
 			return toAddTo.extras.addItemCloseTo(game.getStableRNG(), detail, inc.item, destination, false);

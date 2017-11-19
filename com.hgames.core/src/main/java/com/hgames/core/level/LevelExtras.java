@@ -133,20 +133,6 @@ public class LevelExtras<T> implements Serializable {
 	}
 
 	// FIXME CH Move me to ILevelAddService
-	public boolean addBarrelCloseTo(RNG stable, RNG detail, BarrelKind bk, Coord where, boolean dry) {
-		final LightLevelPlacement placement = new LightLevelPlacement(level, stable, detail);
-		boolean placed = placement.placeBarrel(null, where, bk, dry);
-		if (placed)
-			return true;
-		for (Direction d : Direction.OUTWARDS) {
-			placed |= placement.placeBarrel(null, where.translate(d), bk, dry);
-			if (placed)
-				break;
-		}
-		return placed;
-	}
-
-	// FIXME CH Move me to ILevelAddService
 	public boolean addItemCloseTo(RNG stable, RNG detail, Item item, Coord destination, boolean dry) {
 		final LightLevelPlacement placement = new LightLevelPlacement(level, stable, detail);
 		boolean placed = placement.placeItem(destination, item, dry);

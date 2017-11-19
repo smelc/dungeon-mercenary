@@ -74,6 +74,8 @@ public interface ILevelAddService {
 	public int addBarrels(/* @Nullable */ HPool pool, RNG stable, RNG detail, List<? extends BarrelNCoord> barrels,
 			/* @Nullable */ PlacementFallbackStrategy strategy, boolean dry);
 
+	public boolean addBarrelCloseTo(RNG stable, RNG detail, BarrelKind bk, Coord where, boolean dry);
+
 	/** @return The number of item(s) placed */
 	public int addItems(/* @Nullable */ HPool pool, RNG stable, RNG detail, List<? extends ItemNCoord> items,
 			/* @Nullable */ PlacementFallbackStrategy strategy, boolean dry);
