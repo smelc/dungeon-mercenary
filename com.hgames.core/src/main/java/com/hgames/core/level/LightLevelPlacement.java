@@ -865,14 +865,14 @@ public class LightLevelPlacement {
 			break;
 		}
 
-		final Zone zone = level.dungeon.findZoneContaining(c);
+		final Zone zone = level.dungeon.findRoomOrCorridorContaining(c);
 		if (zone == null) {
 			assert false;
 			return false;
 		}
 
 		for (Direction dir : Direction.OUTWARDS) {
-			final Zone neighbor = level.dungeon.findZoneContaining(c.translate(dir));
+			final Zone neighbor = level.dungeon.findRoomOrCorridorContaining(c.translate(dir));
 			if (neighbor != null && neighbor != zone)
 				/* We don't a statue to be at the border of two zones */
 				return false;

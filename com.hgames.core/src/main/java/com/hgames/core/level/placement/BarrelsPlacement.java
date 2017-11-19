@@ -18,6 +18,7 @@ import com.hgames.core.level.PlacementFallbackStrategy;
 import com.hgames.core.level.PlacementFallbackStrategy.FallbackStrategyKind;
 import com.hgames.core.pool.HPool;
 import com.hgames.rhogue.Tags;
+import com.hgames.rhogue.generation.map.Dungeon;
 import com.hgames.rhogue.zone.Rectangle;
 import com.hgames.rhogue.zone.Zone;
 
@@ -53,7 +54,7 @@ public class BarrelsPlacement extends LevelPlacement {
 		int nbSpots = lg.getNumberOfBarrelsSpots(level.depth);
 		while (0 < nbSpots) {
 			final int howManyBarrels = 1 + stable.nextInt(4);
-			final boolean placed = placeBarrel(gmap, howManyBarrels, lg.getBarrelKind());
+			final boolean placed = placeBarrelsSpot(gmap, howManyBarrels, lg.getBarrelKind());
 			if (placed)
 				nbSpots--;
 			else
@@ -93,7 +94,7 @@ public class BarrelsPlacement extends LevelPlacement {
 	}
 
 	/** @return Whether the placement was successful. */
-	private boolean placeBarrel(DungeonPrepper prepper, int howManyBarrels, BarrelKind bk) {
+	private boolean placeBarrelsSpot(DungeonPrepper prepper, int howManyBarrels, BarrelKind bk) {
 		assert bk != null;
 		final List<Zone> rooms = prepper.getAvailableRooms(stable);
 		final int nbr = rooms.size();
@@ -167,7 +168,7 @@ public class BarrelsPlacement extends LevelPlacement {
 		assert 4 == FOUR_CORNERS.length;
 		for (int i = 0; i < 4; i++) {
 			prepareDirectionsBuffer(i);
-			if (placeBarrelsAround(gmap, FOUR_CORNERS[i], howMany, bk, dry)) {
+			if (placeBarrelsAround(gmap, room, FOUR_CORNERS[i], howMany, bk, dry)) {
 				if (!dry && Global.DEBUG)
 					Global.log(Tags.GENERATION, "Placed a barrel spot of size " + howMany + " in corner #" + i + " of "
 							+ room.toString().toLowerCase(), false);
@@ -279,16 +280,27 @@ public class BarrelsPlacement extends LevelPlacement {
 	}
 
 	/**
+	 * @param room
+	 *            The room where the barrels are being placed.
 	 * @return Whether {@code howMany} barrels could be put around {@code walkable}.
 	 */
-	private boolean placeBarrelsAround(DungeonPrepper gmap, Coord walkable, int howMany, BarrelKind bk, boolean dry) {
+	private boolean placeBarrelsAround(DungeonPrepper gmap, Zone room, Coord coord, int howMany, BarrelKind bk,
+			boolean dry) {
 		assert bk != null;
+		assert room.contains(coord);
 		int placeds = 0;
 		int dir = 0;
 		final /* @Nullable */ Collection<Coord> mandatoryPath = gmap.getMandatoryPath();
+		final Dungeon dungeon = gmap.getDungeon();
 		while (placeds < howMany && dir < BUFFER.length) {
 			final Direction d = BUFFER[dir];
-			final Coord where = walkable.translate(d); // FIXME CH
+			final Coord where = coord.translate(d);
+			if (adjacentToAnotherRoom(dungeon, room, where, Direction.CARDINALS))
+				/*
+				 * Cell is cardinally adjacent to another room, i.e. it's on a doorway. It's
+				 * inadequate for a barrel.
+				 */
+				return false;
 			/* place individual barrel, forbidding it to fall */
 			placeds += placeBarrel(mandatoryPath, where, bk, dry) ? 1 : 0;
 			dir++;
@@ -297,4 +309,27 @@ public class BarrelsPlacement extends LevelPlacement {
 		return result;
 	}
 
+	/**
+	 * @param room
+	 * @param coord
+	 * @return true if {@code coord} is adjacent (via {@code dirs}= to a room that
+	 *         is NOT {@code room}.
+	 */
+	private boolean adjacentToAnotherRoom(Dungeon dungeon, Zone room, Coord coord, Direction[] dirs) {
+		final Zone delegate = room.getDelegate();
+		for (Direction dir : dirs) {
+			final Coord close = coord.translate(dir);
+			if (level.getMapCellAt(close) == null)
+				/* Out of bound, it's fine */
+				continue;
+			final Zone zclose = dungeon.findRoomOrCorridorContaining(close);
+			/*
+			 * If 'zclose' is null, it's fine; it means 'close' is not in a room/corridor.
+			 * It can be a wall, deep water, etc.
+			 */
+			if (zclose != null && zclose.getDelegate() != delegate)
+				return true;
+		}
+		return false;
+	}
 }
