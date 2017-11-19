@@ -303,7 +303,7 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 
 		/* This method mutes 'items' and #floors */
 		placement.placeChests(lg.getNumberOfChests(depth), items, mandatoryPath);
-		placement.placeBarrels(lg, dprepper);
+		placement.barrels(lg, dprepper);
 		placement.placeAltars(lg.getAltars(), dprepper);
 
 		final EnumMultiset<QuestKind> questsDone = EnumMultiset.noneOf(QuestKind.class);

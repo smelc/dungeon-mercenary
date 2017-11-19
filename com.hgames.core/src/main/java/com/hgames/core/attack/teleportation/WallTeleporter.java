@@ -21,8 +21,8 @@ import com.hgames.core.gridelement.wall.Torch;
 import com.hgames.core.level.AltarAffectedPerlinCells.PatternKind;
 import com.hgames.core.level.ILevelFovService;
 import com.hgames.core.level.Level;
-import com.hgames.core.level.Level.DestroyKind;
 import com.hgames.core.level.LightLevelPlacement;
+import com.hgames.core.level.Level.DestroyKind;
 import com.hgames.core.messages.IMessages;
 import com.hgames.rhogue.Tags;
 

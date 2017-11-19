@@ -652,9 +652,9 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 			final IColor potionColor = p.getIColor();
 			buf.addColoredText(potionText, potionColor);
 			buf.addText(
-					" is an artifact used by wizards in time of needs. As it stands, it is neither good nor evil; but some users became too accustomed to its power…");
+					" is an artifact used by wizards in time of needs. As it stands, it is neither good nor evil; but some wizards became addicted to its power…");
 			buf.addEmptyLine();
-			buf.addText("Drinking it would make your spell's restoration");
+			buf.addText("Drinking it would make your spell's restoration ");
 			buf.addColoredText("twice as fast as usual", POSITIVE);
 			buf.addText(". However, every time the potion's effect fires, you ");
 			buf.addColoredText("lose one hit point", NEGATIVE);
