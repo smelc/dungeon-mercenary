@@ -20,14 +20,12 @@ import com.hgames.core.gridelement.IAnimate;
 import com.hgames.core.gridelement.IMapCell;
 import com.hgames.core.gridelement.IMapCell.Floor.FloorAttribute;
 import com.hgames.core.gridelement.floor.FloorTerrain;
-import com.hgames.core.gridelement.floor.FloorTerrain.Kind;
 import com.hgames.core.gridelement.wall.Altar.AltarKind;
 import com.hgames.core.gridelement.wall.Bookshelf;
 import com.hgames.core.gridelement.wall.ForgeKind;
 import com.hgames.core.gridelement.wall.Statue;
 import com.hgames.core.gridelement.wall.VanillaWall;
 import com.hgames.core.group.IGroup;
-import com.hgames.core.group.IGroup.GroupKind;
 import com.hgames.core.item.IItemGenerator;
 import com.hgames.core.item.Item;
 import com.hgames.core.level.AltarAffectedPerlinCells.PatternKind;
@@ -490,67 +488,16 @@ public class LevelPlacement extends LightLevelPlacement {
 		return true;
 	}
 
-	/**
-	 * @param lg
-	 * @param gmap
-	 * @param questsDone
-	 * @return Whether a cemetary was placed.
-	 */
-	/* We don't need to record monsters, because they are engraved */
-	boolean placeCemetery(LevelGenerator lg, DungeonPrepper gmap) {
-		if (instructions != null && instructions.getTombs() != null) {
-			placeTombsAsInstructed();
-			return false;
-		}
-
-		final IQuestGenerator qg = lg.getQuestGenerator();
-		final boolean doIt = qg.getQuests(level.depth).contains(QuestKind.CEMETERY);
-
-		if (!doIt)
-			return false;
-
-		final List<? extends Zone> grasses = gmap.getDungeon().getGrassPools();
-		if (grasses.isEmpty()) {
-			Global.infoLog(Tags.GENERATION, "Could not honor request to place a " + QuestKind.CEMETERY + " quest");
-			return false;
-		}
-
-		final MonstersFactory mf = getMonstersFactory();
-
-		final int min = GroupKind.SKELETON_GROUP.getMinSize();
-		final int max = GroupKind.SKELETON_GROUP.getMaxSize();
-		/* We want a monsterless cemetery at depth 1, just for the demo */
-		final int nbMonsters = level.depth == 1 ? 0 : stable.between(min, max + 1);
-
-		final int nbg = grasses.size();
-
-		for (int i = 0; i < nbg; i++) {
-			final Zone grass = grasses.get(i);
-			if (placeCemetery0(grass, nbMonsters, mf))
-				return true;
-		}
-
-		/* Retry with the minimum number of monsters */
-
-		for (int i = 0; i < nbg; i++) {
-			final Zone grass = grasses.get(i);
-			if (placeCemetery0(grass, min, mf))
-				return true;
-		}
-
-		Global.infoLog(Tags.GENERATION, "Could not honor request to place a " + QuestKind.CEMETERY
-				+ " quest, because patchs of grasses where too small");
-		return false;
-	}
-
-	private void placeTombsAsInstructed() {
+	/** @return Whether something was done. */
+	boolean placeTombsAsInstructed() {
 		if (instructions == null)
-			return;
+			return false;
 		final List<Coord> tombs = instructions.getTombs();
 		if (tombs == null || tombs.isEmpty())
-			return;
+			return false;
 		final int bound = tombs.size();
 		final Dungeon dungeon = level.getMapService().getDungeon();
+		boolean result = false;
 		for (int i = 0; i < bound; i++) {
 			final Coord c = tombs.get(i);
 			if (!dungeon.isValid(c)) {
@@ -579,76 +526,12 @@ public class LevelPlacement extends LightLevelPlacement {
 					continue;
 				}
 				f.setStackTerrain(FloorTerrain.TOMB);
+				result |= true;
 				continue;
 			}
 			throw Utils.newUnmatchedMapCellKind(mc);
 		}
-
-	}
-
-	private boolean placeCemetery0(Zone grass, int nbMonsters, MonstersFactory mf) {
-		if (grass.size() * 2 < nbMonsters)
-			/* Not large enough */
-			return false;
-
-		final List<Coord> availables = grass.getAll();
-		int nbm = 0;
-
-		int remaining = nbMonsters;
-		/* Place monsters */
-		nextMonster: while (0 < remaining) {
-			for (Coord c : stable.getRandomStartIterable(availables)) {
-				if (placeCorpse(null, c, true)) {
-					placeCorpse(mf.createMonster(MKind.SKELETON), c, false);
-					/*
-					 * No need to fill level#monsters, coz it's an engraved monster.
-					 */
-					remaining--;
-					nbm++;
-					continue nextMonster;
-				}
-			}
-			/*
-			 * Could not place the monster, there's no point trying the next ones
-			 */
-			break;
-		}
-
-		/*
-		 * Now place tomb symbols. They are placed randomly, but we make sure that there
-		 * are no two tombs adjacent.
-		 */
-
-		/* As many tombs as monsters */
-		int nbTombs = nbMonsters == 0 ? /* We're at depth 1 */ 3 : (nbMonsters - remaining);
-
-		final Set<Coord> tombs = new HashSet<>(nbTombs);
-
-		nextTomb: while (0 < nbTombs) {
-			for (Coord c : stable.getRandomStartIterable(availables)) {
-				final IMapCell.Floor s = (IMapCell.Floor) level.grid.map[c.x][c.y];
-				assert s.getLiquidOrPlant() != null && s.getLiquidOrPlant().kind == Kind.GRASS;
-				/* 'true' or 'false' should not matter */
-				if (Utils.isAdjacent(tombs, c.x, c.y, true) == null) {
-					s.setStackTerrain(FloorTerrain.TOMB);
-					tombs.add(c);
-					nbTombs--;
-					availables.remove(c);
-					continue nextTomb;
-				}
-			}
-			/* Could not place the requested number of tombs */
-			break;
-		}
-
-		if (Global.DEBUG) {
-			final int nbt = tombs.size();
-			Global.infoLog(Tags.GENERATION, "Placed a cemetary with " + nbm + " monster" + (nbm == 1 ? "" : "s")
-					+ " and " + nbt + " tomb" + (nbt == 1 ? "" : "s"));
-		}
-
-		/* No monsters were required, or monsters were placed */
-		return nbMonsters == 0 || 0 < nbm;
+		return result;
 	}
 
 	private boolean canPlaceWalkersIn(boolean initial, int nb, List<Coord> cells, boolean waterborn, boolean flying) {
@@ -931,7 +814,7 @@ public class LevelPlacement extends LightLevelPlacement {
 		return result;
 	}
 
-	private MonstersFactory getMonstersFactory() {
+	protected MonstersFactory getMonstersFactory() {
 		if (monstersFactory == null)
 			monstersFactory = new MonstersFactory(stable);
 		return monstersFactory;
@@ -1110,6 +993,7 @@ public class LevelPlacement extends LightLevelPlacement {
 	 * @param acc
 	 *            Where to record created monsters.
 	 */
+	// TODO Move me to QuestsInstaller
 	boolean placeGoblinThroneRoom(HPool pool, LevelGenerator lg, IItemGenerator ig, DungeonPrepper rmap,
 			Collection<IAnimate> acc, EnumMultiset<QuestKind> questsDone) {
 		final int d = level.depth;

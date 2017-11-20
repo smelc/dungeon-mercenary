@@ -48,6 +48,7 @@ import com.hgames.core.level.ILevelBuildingInstructions.LevelKind;
 import com.hgames.core.level.IQuest.QuestKind;
 import com.hgames.core.level.colors.ILevelColors;
 import com.hgames.core.level.colors.ILevelColors.Layer;
+import com.hgames.core.level.placement.QuestsInstaller;
 import com.hgames.core.level.specialroom.SpecialRoomCreator;
 import com.hgames.core.level.specialroom.SpecialRoomCreatorInput;
 import com.hgames.core.level.specialroom.SpecialRoomCreatorResult;
@@ -307,6 +308,7 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 		placement.placeAltars(lg.getAltars(), dprepper);
 
 		final EnumMultiset<QuestKind> questsDone = EnumMultiset.noneOf(QuestKind.class);
+		final QuestsInstaller questsInstall = new QuestsInstaller(this, instructions, stable, detail, questsDone);
 
 		/* Place statues before monsters, as statues consume floors */
 		final List<Statue> ncs = lg.getStableStatues(depth);
@@ -316,8 +318,8 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 		// 'iig' is used to place rewards close to dangerous monsters
 		this.monsters = placement.placeMonsters(lg, iig, dprepper, null);
 
-		if (levelKind.accepts(QuestKind.CEMETERY))
-			placement.placeCemetery(lg, dprepper);
+		if (!placement.placeTombsAsInstructed())
+			questsInstall.placeCemetery(lg, dprepper);
 		if (levelKind.accepts(QuestKind.GOBLIN_KING) && levelKind.accepts(QuestKind.GOBLIN_QUEEN)) {
 			final ArrayList<IAnimate> acc = pool.obtainALA();
 			placement.placeGoblinThroneRoom(pool, lg, iig, dprepper, acc, questsDone);
