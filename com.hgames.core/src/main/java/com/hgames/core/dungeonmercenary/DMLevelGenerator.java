@@ -39,6 +39,7 @@ import com.hgames.core.level.specialroom.SpecialRoomCreator;
 import com.hgames.core.level.specialroom.SpecialRoomKind;
 import com.hgames.core.level.specialroom.assassincorridor.AssassinCorridorCreator;
 import com.hgames.core.level.specialroom.closingroomtrap.ClosingRoomTrapCreator;
+import com.hgames.core.level.specialroom.statues.CrackingStatueRoomCreator;
 import com.hgames.core.level.specialroom.treasurechoiceroom.TreasureChoiceRoomCreator;
 import com.hgames.core.level.specialroom.vampirecross.VampireCrossRoomCreator;
 import com.hgames.core.monster.HMonstersGenerator;
@@ -451,6 +452,9 @@ public class DMLevelGenerator implements LevelGenerator {
 			switch (srk) {
 			case ASSASSIN_CORRIDOR:
 				result.add(new AssassinCorridorCreator());
+				continue;
+			case CRACKING_STATUE:
+				result.add(new CrackingStatueRoomCreator());
 				continue;
 			case CLOSING_ROOM_TRAP:
 				result.add(new ClosingRoomTrapCreator());

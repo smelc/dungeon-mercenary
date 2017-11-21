@@ -786,6 +786,13 @@ public class LightLevelPlacement {
 		};
 	}
 
+	/**
+	 * @param c
+	 * @param statue
+	 * @param dry
+	 * @return Whether the statue could be placed. If {@code !dry}, the statue's
+	 *         level and coordinate have been set.
+	 */
 	public boolean placeStatue(Coord c, Statue statue, boolean dry) {
 		final IMapCell mc = level.getMapCellAt(c);
 		if (mc == null)
@@ -874,13 +881,13 @@ public class LightLevelPlacement {
 		for (Direction dir : Direction.OUTWARDS) {
 			final Zone neighbor = level.dungeon.findRoomOrCorridorContaining(c.translate(dir));
 			if (neighbor != null && neighbor != zone)
-				/* We don't a statue to be at the border of two zones */
+				/* We don't want a statue to be at the border of two zones */
 				return false;
 		}
 
 		if (!dry) {
 			/* This call sets the cell's background to the pedestal color */
-			/* It also sets the statue's coordinate */
+			/* It also sets the statue's coordinate and the underlying animate's level */
 			level.set(c.x, c.y, statue);
 			if (Global.DEBUG)
 				Global.infoLog(Tags.GENERATION, "Placing statue at " + c);

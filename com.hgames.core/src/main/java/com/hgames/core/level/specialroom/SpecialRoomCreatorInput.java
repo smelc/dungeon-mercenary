@@ -14,6 +14,7 @@ import com.hgames.core.item.Item;
 import com.hgames.core.level.Level;
 import com.hgames.core.level.LevelGenerator;
 import com.hgames.core.level.LightLevelPlacement;
+import com.hgames.core.monster.HMonstersGenerator;
 import com.hgames.core.monster.Monsters.MonstersFactory;
 import com.hgames.core.pool.HPool;
 import com.hgames.rhogue.zone.Zone;
@@ -39,7 +40,7 @@ public final class SpecialRoomCreatorInput {
 	protected final SpecialRoomZones availables;
 	protected final Set<Coord> pathBetweenStairs;
 	protected /* @Nullable */ LightLevelPlacement placement;
-	protected final List<Item> items;
+	protected final List<Item> itemsToPutInLevel;
 
 	private Map<Zone, Boolean> isWallDoorEncircled;
 	private Map<Zone, Set<Coord>> zoneToEncirclingDoors;
@@ -65,7 +66,7 @@ public final class SpecialRoomCreatorInput {
 		this.level = level;
 		this.pathBetweenStairs = pathBetweenStairs;
 		this.availables = availables;
-		this.items = items;
+		this.itemsToPutInLevel = items;
 	}
 
 	public final SpecialRoomZones getAvailables() {
@@ -80,14 +81,14 @@ public final class SpecialRoomCreatorInput {
 		return level;
 	}
 
-	public HPool getPool() {
-		return pool;
-	}
-
 	public MonstersFactory getMonstersFactory() {
 		if (mf == null)
 			mf = new MonstersFactory(stable);
 		return mf;
+	}
+
+	public HMonstersGenerator getMonstersGenerator() {
+		return lg.getMonsterGenerator();
 	}
 
 	public final Set<Coord> getPathBetweenStairs() {
@@ -100,6 +101,10 @@ public final class SpecialRoomCreatorInput {
 		return placement;
 	}
 
+	public HPool getPool() {
+		return pool;
+	}
+
 	public RNG getStableRNG() {
 		return stable;
 	}
@@ -108,13 +113,13 @@ public final class SpecialRoomCreatorInput {
 		return detail;
 	}
 
-	public /* @Nullable */ Item getItem(boolean fstOrLast, boolean dry) {
-		if (items.isEmpty())
+	public /* @Nullable */ Item getItemToPutInLevel(boolean fstOrLast, boolean dry) {
+		if (itemsToPutInLevel.isEmpty())
 			return null;
-		final int idx = fstOrLast ? 0 : items.size() - 1;
-		final Item item = items.get(idx);
+		final int idx = fstOrLast ? 0 : itemsToPutInLevel.size() - 1;
+		final Item item = itemsToPutInLevel.get(idx);
 		if (!dry)
-			items.remove(idx);
+			itemsToPutInLevel.remove(idx);
 		return item;
 	}
 

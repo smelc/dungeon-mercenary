@@ -8,7 +8,6 @@ import java.util.List;
 
 import com.hgames.core.Global;
 import com.hgames.core.Utils;
-import com.hgames.core.pool.HPool;
 import com.hgames.rhogue.Tags;
 import com.hgames.rhogue.generation.map.Dungeon;
 import com.hgames.rhogue.zone.Zone;
@@ -23,13 +22,15 @@ public class SpecialRoomZones {
 
 	/* These lists must be mutable if non empty */
 
+	/** Rooms that come straight from {@link Dungeon#getRooms()}. */
 	protected final List<Zone> classicals;
+	/** Corridors that come straight from {@link Dungeon#getCorridors()}. */
 	protected final List<Zone> corridors;
 	protected final boolean needCorridors;
 
 	public SpecialRoomZones(Dungeon dungeon, boolean needClassical, boolean needCorridors) {
-		this.classicals = needClassical ? new ArrayList<Zone>(dungeon.getRooms()) : Collections.<Zone> emptyList();
-		this.corridors = needCorridors ? new ArrayList<Zone>(dungeon.getCorridors()) : Collections.<Zone> emptyList();
+		this.classicals = needClassical ? new ArrayList<Zone>(dungeon.getRooms()) : Collections.<Zone>emptyList();
+		this.corridors = needCorridors ? new ArrayList<Zone>(dungeon.getCorridors()) : Collections.<Zone>emptyList();
 		this.needCorridors = needCorridors;
 	}
 
@@ -72,9 +73,9 @@ public class SpecialRoomZones {
 		removeAdjacentTo(corridors, c);
 	}
 
-	public void dispose(HPool pool) {
-		if (needCorridors)
-			pool.freeALZ((ArrayList<Zone>) corridors);
+	public void dispose() {
+		classicals.clear();
+		corridors.clear();
 	}
 
 	private void removeAdjacentTo(Collection<? extends Zone> zones, Coord c) {

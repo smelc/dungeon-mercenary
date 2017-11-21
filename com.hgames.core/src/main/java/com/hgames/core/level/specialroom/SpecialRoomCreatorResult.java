@@ -23,8 +23,7 @@ public class SpecialRoomCreatorResult {
 	 * @param stepEffect
 	 *            The step effect to install in the Level, or null if none.
 	 */
-	public SpecialRoomCreatorResult(Zone zone, boolean acceptsRandomItems,
-			/* @Nullable */ IEventHandler stepEffect) {
+	public SpecialRoomCreatorResult(Zone zone, boolean acceptsRandomItems, /* @Nullable */ IEventHandler stepEffect) {
 		this.zone = zone;
 		this.acceptsRandomItems = acceptsRandomItems;
 		this.stepEffect = stepEffect;
@@ -35,19 +34,29 @@ public class SpecialRoomCreatorResult {
 	}
 
 	/**
-	 * @return Whether the generic item placing mechanism can place items in
-	 *         this room afterwards.
+	 * @return Whether the generic item placing mechanism can place items in this
+	 *         room afterwards.
 	 */
 	public boolean acceptsRandomItems() {
 		return acceptsRandomItems;
 	}
 
+	/**
+	 * Record that this result features red carpet.
+	 * 
+	 * @param redCarpet
+	 */
 	public void addRedCarpetZone(Zone redCarpet) {
 		if (redCarpetZones == null)
 			redCarpetZones = new ArrayList<Zone>();
 		redCarpetZones.add(redCarpet);
 	}
 
+	/**
+	 * Record that this result features red carpet.
+	 * 
+	 * @param redCarpet
+	 */
 	public void addRedCarpetZones(List<? extends Zone> redCarpets) {
 		if (redCarpets.isEmpty())
 			return;
@@ -57,7 +66,7 @@ public class SpecialRoomCreatorResult {
 	}
 
 	public List<Zone> getRedCarpetZones() {
-		return redCarpetZones == null ? Collections.<Zone> emptyList() : redCarpetZones;
+		return redCarpetZones == null ? Collections.<Zone>emptyList() : redCarpetZones;
 	}
 
 	public boolean hasEventHandler() {

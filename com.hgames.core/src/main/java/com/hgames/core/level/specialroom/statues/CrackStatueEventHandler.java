@@ -1,0 +1,146 @@
+package com.hgames.core.level.specialroom.statues;
+
+import java.util.Collections;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
+
+import com.hgames.core.Utils;
+import com.hgames.core.game.Game;
+import com.hgames.core.game.IGame;
+import com.hgames.core.gridelement.IAnimate;
+import com.hgames.core.gridelement.IMapCell;
+import com.hgames.core.gridelement.wall.Statue;
+import com.hgames.core.item.Item;
+import com.hgames.core.level.IEventHandler;
+import com.hgames.core.level.Level;
+import com.hgames.core.scheduling.IEvent;
+import com.hgames.core.scheduling.NegateStatueEvent;
+import com.hgames.lib.Exceptions;
+
+import squidpony.squidmath.Coord;
+
+/**
+ * Handler that triggers the cracking of a statue.
+ * 
+ * @author smelC
+ */
+class CrackStatueEventHandler implements IEventHandler {
+
+	private final Coord statue;
+	private final /* @Nullable */ Set<Coord> dist1;
+	private final /* @Nullable */ Set<Coord> dist2;
+
+	private boolean shouldBeRemoved = false;
+
+	private static final long serialVersionUID = -1260922830063612377L;
+
+	/**
+	 * @param statue
+	 *            The statue's coordinate.
+	 * @param dist1
+	 *            Triggers at distance 1 from {@code statue}.
+	 * @param dist2
+	 *            Triggers at distance 2 from {@code statue}.
+	 */
+	CrackStatueEventHandler(Coord statue, List<Coord> dist1, List<Coord> dist2) {
+		this.statue = statue;
+		assert !(dist1 == null && dist2 == null);
+		assert (dist1 != null && !dist1.isEmpty()) || (dist2 != null && !dist2.isEmpty());
+		assert (dist1 == null || dist2 == null) || Collections.disjoint(dist1, dist2);
+		this.dist1 = dist1 == null ? null : new HashSet<Coord>(dist1);
+		this.dist2 = dist2 == null ? null : new HashSet<Coord>(dist2);
+	}
+
+	@Override
+	public void preMove(IGame<?> game, IAnimate ae, Coord cdest) {
+		/* Nothing to do */
+	}
+
+	@Override
+	public void postPlacement(Game<?> game, IAnimate ae, Coord cdest, boolean placementOrMove) {
+		if (placementOrMove)
+			return;
+		if (shouldBeRemoved) {
+			assert false;
+			return;
+		}
+		final Level<?> level = ae.getLevel();
+		if (level == null)
+			return;
+		final int proba = triggerProbability(cdest);
+		if (proba == 0)
+			return;
+		if (isInvalid(level)) {
+			shouldBeRemoved = true;
+			return;
+		}
+		final boolean crackIt = game.getStableRNG().nextInt(101) <= proba;
+		if (!crackIt)
+			return;
+		final IEvent event = new NegateStatueEvent<T>(game, level, statue, (Statue) level.getMapCellAt(statue));
+		game.getScheduler().schedule(event);
+		shouldBeRemoved |= true;
+	}
+
+	@Override
+	public void pickup(Game<?> game, Level<?> pickupLevel, IAnimate animate, Item pickedUp, Coord where) {
+		/* Nothing to do */
+	}
+
+	@Override
+	public void removeAnimate(Game<?> game, IAnimate ae, boolean kill) {
+		/* Nothing to do */
+	}
+
+	@Override
+	public boolean shouldBeRemoved() {
+		return shouldBeRemoved;
+	}
+
+	/**
+	 * @param c
+	 * @return 0 if {@code c} isn't a trigger, otherwise the probability that
+	 *         walking on {@code c} triggers cracking the statue.
+	 */
+	private int triggerProbability(Coord c) {
+		if (dist1 != null && dist1.contains(c))
+			return 50;
+		if (dist2 != null && dist2.contains(c))
+			return 33;
+		return 0;
+	}
+
+	/**
+	 * @param level
+	 * @return true if there's no statue at {@link #statue} (happens if the player
+	 *         teleports it, destroys it, etc.)
+	 */
+	private boolean isInvalid(Level<?> level) {
+		final IMapCell mc = level.getMapCellAt(statue);
+		if (mc == null)
+			return true;
+		switch (mc.getMapCellKind()) {
+		case CHASM:
+		case FLOOR:
+			return true;
+		case WALL:
+			final IMapCell.Wall wall = (IMapCell.Wall) mc;
+			switch (wall.getWallKind()) {
+			case STATUE:
+				return false;
+			case ALTAR:
+			case BOOKSHELF:
+			case CHEST:
+			case FORGE:
+			case ITEM_ON_RACK:
+			case STAIR:
+			case TORCH:
+			case VANILLA:
+				return true;
+			}
+			throw Exceptions.newUnmatchedISE(wall.getWallKind());
+		}
+		throw Utils.newUnmatchedMapCellKind(mc);
+	}
+}

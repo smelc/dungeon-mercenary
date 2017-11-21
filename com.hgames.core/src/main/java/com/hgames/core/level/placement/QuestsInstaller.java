@@ -16,6 +16,7 @@ import com.hgames.core.level.IQuest.QuestKind;
 import com.hgames.core.level.Level;
 import com.hgames.core.level.LevelGenerator;
 import com.hgames.core.level.LevelPlacement;
+import com.hgames.core.level.specialroom.SpecialRoomCreator;
 import com.hgames.core.monster.MKind;
 import com.hgames.core.monster.Monsters.MonstersFactory;
 import com.hgames.lib.collection.multiset.EnumMultiset;
@@ -26,6 +27,10 @@ import squidpony.squidmath.Coord;
 import squidpony.squidmath.RNG;
 
 /**
+ * If possible, prefer using the {@link SpecialRoomCreator} interface and its
+ * friends; instead of this installer. This one's good for quests that span
+ * multiple rooms. It's there for historical reasons.
+ * 
  * @author smelC
  */
 public class QuestsInstaller extends LevelPlacement {

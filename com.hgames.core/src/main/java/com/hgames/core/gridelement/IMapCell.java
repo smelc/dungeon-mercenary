@@ -71,11 +71,10 @@ public interface IMapCell extends com.hgames.rhogue.grid.IMapCell, Serializable 
 	 */
 	public boolean recordSeenByPlayer();
 
-	/**
-	 * A blood spatter is in-between 0 (inclusive) and 10 (inclusive).
-	 */
+	/** A blood spatter is in-between 0 (inclusive) and 10 (inclusive). */
 	public void increaseBloodSpatter();
 
+	// FIXME CH. Rename me to getTerrain and move me to Floor
 	public FloorTerrain getLiquidOrPlant();
 
 	/**

@@ -9,7 +9,7 @@ import com.hgames.lib.Exceptions;
  * @author smelC
  */
 public enum SpecialRoomKind {
-	ASSASSIN_CORRIDOR, CLOSING_ROOM_TRAP, TREASURE_CHOICE_ROOM, PRISONER_ROOM, VAMPIRE_CROSS;
+	ASSASSIN_CORRIDOR, CRACKING_STATUE, CLOSING_ROOM_TRAP, TREASURE_CHOICE_ROOM, PRISONER_ROOM, VAMPIRE_CROSS;
 
 	/**
 	 * @return The {@link QuestKind} corresponding to {@code this}.
@@ -18,6 +18,8 @@ public enum SpecialRoomKind {
 		switch (this) {
 		case ASSASSIN_CORRIDOR:
 			return QuestKind.ASSASSIN_CORRIDOR;
+		case CRACKING_STATUE:
+			return QuestKind.CRACKING_STATUE;
 		case CLOSING_ROOM_TRAP:
 			return QuestKind.CLOSING_ROOM_TRAP;
 		case PRISONER_ROOM:

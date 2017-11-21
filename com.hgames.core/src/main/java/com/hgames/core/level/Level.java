@@ -403,7 +403,7 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 				/* Cannot add additional rooms */
 				break;
 		}
-		availables.dispose(pool);
+		availables.dispose();
 	}
 
 	/** This method sets {@link #exit} and {@link #start}. */

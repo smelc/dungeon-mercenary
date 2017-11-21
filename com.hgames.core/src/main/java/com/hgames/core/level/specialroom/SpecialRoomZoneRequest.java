@@ -7,5 +7,7 @@ package com.hgames.core.level.specialroom;
  */
 public enum SpecialRoomZoneRequest {
 	/** Zones returned by {@code ZOIComputer.getSpecialRooms()} */
-	CLASSICAL, CORRIDOR;
+	CLASSICAL,
+	/** Corridors */
+	CORRIDOR;
 }

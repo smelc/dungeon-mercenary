@@ -48,6 +48,15 @@ public abstract class AbstractSpecialRoomCreator implements SpecialRoomCreator {
 		return null;
 	}
 
+	/**
+	 * This method is iteratively called, on all rooms provided by {@code input},
+	 * that fits {@code this}'s constraints
+	 * 
+	 * @param input
+	 * @param candidate
+	 *            A room that fits {@code this}' constraints
+	 * @return The created room, or null to continue.
+	 */
 	protected abstract SpecialRoomCreatorResult create(SpecialRoomCreatorInput input, Zone candidate);
 
 }
