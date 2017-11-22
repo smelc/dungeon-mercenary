@@ -4,8 +4,8 @@ import com.hgames.core.color.HColorCenter;
 import com.hgames.core.game.Game;
 import com.hgames.core.gridelement.IAnimate;
 import com.hgames.core.item.potion.Potion;
-import com.hgames.core.item.potion.PotionSolver;
 import com.hgames.core.item.potion.Potion.PotionActionKind;
+import com.hgames.core.item.potion.PotionSolver;
 import com.hgames.core.level.Level;
 import com.hgames.core.scheduling.IEvent;
 import com.hgames.core.scheduling.PotionSpillEvent;
@@ -15,10 +15,10 @@ import squidpony.squidmath.Coord;
 /**
  * @author smelC
  * 
- * @param <U>
+ * @param <T>
  *            The type of color
  */
-public final class GdxPotionSolver<U> extends PotionSolver<U> {
+public final class GdxPotionSolver<T> extends PotionSolver<T> {
 
 	/**
 	 * @param game
@@ -31,7 +31,7 @@ public final class GdxPotionSolver<U> extends PotionSolver<U> {
 	 *            Whether the shortcut toggling the throw/quaff panel may be
 	 *            suggested (i.e. give true if this panel is NOT used).
 	 */
-	public GdxPotionSolver(Game<U> game, IAnimate actor, Potion potion, PotionActionKind pak,
+	public GdxPotionSolver(Game<T> game, IAnimate actor, Potion potion, PotionActionKind pak,
 			boolean shouldSuggestPanelShortcut) {
 		super(game, actor, potion, pak, false, shouldSuggestPanelShortcut);
 	}
@@ -43,14 +43,13 @@ public final class GdxPotionSolver<U> extends PotionSolver<U> {
 			game.getExtras().maybeSuggestPossibleUseOfShortcut(pak.toShortcutSuggestionKind(), item);
 		}
 		removeFromInventory();
-		final ThrowSolver<U> subSolver = new ThrowSolver<U>(game) {
-			@SuppressWarnings("unchecked")
+		final ThrowSolver<T> subSolver = new ThrowSolver<T>(game) {
 			@Override
-			protected IEvent buildEvent(Level<?> level) {
-				return new PotionSpillEvent<U>(game, (Level<U>) level, item, where);
+			protected IEvent buildEvent(Level<T> level) {
+				return new PotionSpillEvent<T>(game, level, item, where);
 			}
 		};
-		final HColorCenter<U> hcc = game.getColorCenter();
+		final HColorCenter<T> hcc = game.getColorCenter();
 		subSolver.solve(ae, ae.toCoord(), item.toDraw(), hcc.toIColor(hcc.getFGColor(item)), where);
 		// Nope: subSolver does it
 		// setConsumeTurn();

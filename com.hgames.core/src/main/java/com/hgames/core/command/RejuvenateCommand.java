@@ -22,7 +22,7 @@ public class RejuvenateCommand extends AbstractCommand {
 	}
 
 	@Override
-	protected void execute0(Game<?> game, IAnimate animate) {
+	protected <T> void execute0(Game<T> game, IAnimate animate) {
 		final IInventory inventory = animate.getInventory();
 		if (inventory == null)
 			return;

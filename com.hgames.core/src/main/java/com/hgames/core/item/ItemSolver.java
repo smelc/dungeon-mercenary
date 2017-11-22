@@ -78,7 +78,8 @@ public abstract class ItemSolver<U, T extends Item> extends StuffSolver<U, T> {
 	}
 
 	private void drop0() {
-		final Level<?> level = ae.getLevel();
+		@SuppressWarnings("unchecked")
+		final Level<U> level = (Level<U>) ae.getLevel();
 		if (level == null)
 			/* Weird */
 			return;

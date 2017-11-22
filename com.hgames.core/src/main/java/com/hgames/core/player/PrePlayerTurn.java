@@ -53,7 +53,8 @@ public class PrePlayerTurn<T> {
 	 * @return Whether the screen was redrawn
 	 */
 	public boolean doIt(IAnimate player) {
-		final Level<?> current = player.getLevel();
+		@SuppressWarnings("unchecked")
+		final Level<T> current = (Level<T>) player.getLevel();
 
 		final boolean monochromatic = player.getAttributes().hasEffect(EffectKind.MONOCHROMATISM);
 

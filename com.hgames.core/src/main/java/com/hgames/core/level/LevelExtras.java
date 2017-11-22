@@ -123,7 +123,7 @@ public class LevelExtras<T> implements Serializable {
 	 * @return Whether {@code animate} got added
 	 */
 	// FIXME CH Move me to ILevelAddService
-	public boolean addAnimateCloseToOrAtRandomLocation(Game<?> game, boolean initial, RNG detail, IAnimate animate,
+	public boolean addAnimateCloseToOrAtRandomLocation(Game<T> game, boolean initial, RNG detail, IAnimate animate,
 			Coord where) {
 		boolean added = level.getAddService().addAnimateElementAtOrFallback(game, initial, animate, where, detail,
 				Direction.OUTWARDS, false);
@@ -155,7 +155,7 @@ public class LevelExtras<T> implements Serializable {
 	 *            because it is being killed. {@code false} otherwise.
 	 * @return Whether the removal was done.
 	 */
-	public boolean removeMovable(Game<?> game, Coord c, Movable rmed, boolean kill) {
+	public boolean removeMovable(Game<T> game, Coord c, Movable rmed, boolean kill) {
 		switch (rmed.getMovableKind()) {
 		case ANIMATE:
 			final IAnimate animate = (IAnimate) rmed;

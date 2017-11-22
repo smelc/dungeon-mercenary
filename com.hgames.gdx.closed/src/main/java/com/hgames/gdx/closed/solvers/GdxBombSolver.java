@@ -6,8 +6,8 @@ import com.hgames.core.game.GameExtras.ShortcutSuggestionKind;
 import com.hgames.core.grid.Constants;
 import com.hgames.core.gridelement.IAnimate;
 import com.hgames.core.item.bomb.Bomb;
-import com.hgames.core.item.bomb.BombSolver;
 import com.hgames.core.item.bomb.Bomb.BombActionKind;
+import com.hgames.core.item.bomb.BombSolver;
 import com.hgames.core.level.Level;
 import com.hgames.core.scheduling.BombOrBarrelEvent;
 import com.hgames.core.scheduling.IEvent;
@@ -17,12 +17,12 @@ import squidpony.squidmath.Coord;
 /**
  * @author smelC
  * 
- * @param <U>
+ * @param <T>
  *            The type of color
  */
-public final class GdxBombSolver<U> extends BombSolver<U> {
+public final class GdxBombSolver<T> extends BombSolver<T> {
 
-	public GdxBombSolver(Game<U> game, IAnimate planter, Bomb item, BombActionKind bak,
+	public GdxBombSolver(Game<T> game, IAnimate planter, Bomb item, BombActionKind bak,
 			boolean shouldSuggestPanelShortcut) {
 		super(game, planter, item, bak, shouldSuggestPanelShortcut);
 	}
@@ -34,15 +34,14 @@ public final class GdxBombSolver<U> extends BombSolver<U> {
 		final Bomb clone = item.deepClone();
 		clone.activate(where, true);
 		removeFromInventory();
-		final ThrowSolver<U> subSolver = new ThrowSolver<U>(game) {
+		final ThrowSolver<T> subSolver = new ThrowSolver<T>(game) {
 			@Override
-			protected IEvent buildEvent(Level<?> level) {
-				return new BombOrBarrelEvent<U>(game, level, clone);
+			protected IEvent buildEvent(Level<T> level) {
+				return new BombOrBarrelEvent<T>(game, level, clone);
 			}
 		};
-		final HColorCenter<U> hcc = game.getColorCenter();
-		subSolver.solve(planter, planter.toCoord(), Constants.BOMB, hcc.toIColor(hcc.getFGColor(clone)),
-				where);
+		final HColorCenter<T> hcc = game.getColorCenter();
+		subSolver.solve(planter, planter.toCoord(), Constants.BOMB, hcc.toIColor(hcc.getFGColor(clone)), where);
 		// Nope: subSolver does it.
 		// setConsumeTurn();
 	}

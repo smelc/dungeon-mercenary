@@ -6,8 +6,8 @@ import com.hgames.core.attack.SpellSolver;
 import com.hgames.core.game.Game;
 import com.hgames.core.gridelement.IAnimate;
 import com.hgames.core.gridelement.IMapCell;
-import com.hgames.core.gridelement.IMapCellAffector;
 import com.hgames.core.gridelement.IMapCell.Floor.FloorAttribute;
+import com.hgames.core.gridelement.IMapCellAffector;
 import com.hgames.core.gridelement.floor.FloorTerrain;
 import com.hgames.core.level.BarrelKind;
 import com.hgames.core.level.Level;
@@ -15,23 +15,29 @@ import com.hgames.core.monster.DragonColor;
 
 import squidpony.squidmath.Coord;
 
+/**
+ * @author smelC
+ * @param <T>
+ *            The type of colors
+ */
 public class DragonBreathCellAffector<T> implements IMapCellAffector {
 
 	/**
-	 * <b>Nothing should be poured into this solver</b> (because this affector
-	 * is asynchronous, the solver was resolved already).
+	 * <b>Nothing should be poured into this solver</b> (because this affector is
+	 * asynchronous, the solver was resolved already).
 	 * 
 	 * See (SYNC).
 	 */
 	private final SpellSolver<T> solver;
 	private /* @Nullable */ final DragonColor color;
-	private Level<?> level;
+	private Level<T> level;
 
+	@SuppressWarnings("unchecked")
 	public DragonBreathCellAffector(SpellSolver<T> solver, DragonColor color) {
 		this.solver = solver;
 		this.color = color;
 		/* Correct, because synchronous at this point: */
-		this.level = solver.getAttacker().getLevel();
+		this.level = (Level<T>) solver.getAttacker().getLevel();
 	}
 
 	@Override
@@ -40,8 +46,8 @@ public class DragonBreathCellAffector<T> implements IMapCellAffector {
 	}
 
 	/**
-	 * @return true if this can be done asap, i.e. it it only affects a player
-	 *         or harmless stuff
+	 * @return true if this can be done asap, i.e. it it only affects a player or
+	 *         harmless stuff
 	 */
 	public boolean affect(Coord c, IMapCell mc, boolean dry) {
 		IAnimate walker = null;
@@ -63,8 +69,8 @@ public class DragonBreathCellAffector<T> implements IMapCellAffector {
 						if (!dry) {
 							/* 'true': (SYNC) */
 							/*
-							 * Not querying the Level<?> from
-							 * solver.getAttacker(), in case its Level changed.
+							 * Not querying the Level<?> from solver.getAttacker(), in case its Level
+							 * changed.
 							 */
 							solver.explodeBarrelAt(level, c, bk, true);
 						}
@@ -89,8 +95,7 @@ public class DragonBreathCellAffector<T> implements IMapCellAffector {
 			if (!dry) {
 				floor.removeStackTerrain(FloorTerrain.GRASSES_KINDS);
 				/*
-				 * Do not touch 'result', this doesn't forbid to do the effect
-				 * asap
+				 * Do not touch 'result', this doesn't forbid to do the effect asap
 				 */
 			}
 			break;
@@ -107,8 +112,8 @@ public class DragonBreathCellAffector<T> implements IMapCellAffector {
 		if (!dry) {
 			/* Deal with the animate (walker) hit */
 			final Game<T> game = solver.getGame();
-			final DragonBreathSolver<T> sub = new DragonBreathSolver<T>(solver.getGame(),
-					solver.getAttacker(), solver.getSpell(), color, walker);
+			final DragonBreathSolver<T> sub = new DragonBreathSolver<T>(solver.getGame(), solver.getAttacker(),
+					solver.getSpell(), color, walker);
 			sub.solve();
 			game.resolve(sub, false);
 		}

@@ -39,10 +39,10 @@ import squidpony.squidmath.Coord;
  * 
  * @author smelC
  * 
- * @param <U>
+ * @param <T>
  *            The type of color
  */
-public class PotionSolver<U> extends ThrowableItemSolver<U, Potion> {
+public class PotionSolver<T> extends ThrowableItemSolver<T, Potion> {
 
 	protected final PotionActionKind pak;
 	protected final boolean solveSpill;
@@ -60,7 +60,7 @@ public class PotionSolver<U> extends ThrowableItemSolver<U, Potion> {
 	 * @param solveSpill
 	 *            true if potion is being thrown.
 	 */
-	public PotionSolver(Game<U> game, IAnimate actor, Potion potion, PotionActionKind pak, boolean solveSpill,
+	public PotionSolver(Game<T> game, IAnimate actor, Potion potion, PotionActionKind pak, boolean solveSpill,
 			boolean shouldSuggestPanelShortcut) {
 		super(game, actor, potion, shouldSuggestPanelShortcut);
 		this.pak = pak;
@@ -106,7 +106,7 @@ public class PotionSolver<U> extends ThrowableItemSolver<U, Potion> {
 	@SuppressWarnings("unchecked")
 	@Override
 	public final boolean mayAffect(IMapCell mc, Coord coord) {
-		final Level<U> level = (Level<U>) ae.getLevel();
+		final Level<T> level = (Level<T>) ae.getLevel();
 		assert level != null;
 		return level == null ? false : PotionSpillEvent.mayAffect(game, level, item, mc, coord);
 	}
@@ -324,7 +324,8 @@ public class PotionSolver<U> extends ThrowableItemSolver<U, Potion> {
 		}
 		case NEGATION: {
 			if (ae.getMonsterKind().isAnimatedPurelyByMagic()) {
-				final Level<?> level = ae.getLevel();
+				@SuppressWarnings("unchecked")
+				final Level<T> level = (Level<T>) ae.getLevel();
 				ae.kill();
 				if (level == null)
 					Global.errLog(Tags.GAME, "Killing a level-less monster with a negation potion: " + ae);

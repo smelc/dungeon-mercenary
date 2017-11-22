@@ -25,7 +25,7 @@ import squidpony.squidmath.Coord;
  * 
  * @author smelC
  */
-class CrackStatueEventHandler implements IEventHandler {
+class CrackStatueEventHandler<T> implements IEventHandler<T> {
 
 	private final Coord statue;
 	private final /* @Nullable */ Set<Coord> dist1;
@@ -53,12 +53,12 @@ class CrackStatueEventHandler implements IEventHandler {
 	}
 
 	@Override
-	public void preMove(IGame<?> game, IAnimate ae, Coord cdest) {
+	public void preMove(IGame<T> game, IAnimate ae, Coord cdest) {
 		/* Nothing to do */
 	}
 
 	@Override
-	public void postPlacement(Game<?> game, IAnimate ae, Coord cdest, boolean placementOrMove) {
+	public void postPlacement(Game<T> game, IAnimate ae, Coord cdest, boolean placementOrMove) {
 		if (placementOrMove)
 			return;
 		if (shouldBeRemoved) {
@@ -78,18 +78,20 @@ class CrackStatueEventHandler implements IEventHandler {
 		final boolean crackIt = game.getStableRNG().nextInt(101) <= proba;
 		if (!crackIt)
 			return;
-		final IEvent event = new NegateStatueEvent<T>(game, level, statue, (Statue) level.getMapCellAt(statue));
+		@SuppressWarnings("unchecked")
+		final IEvent event = new NegateStatueEvent<T>(game, (Level<T>) level, (Statue) level.getMapCellAt(statue),
+				statue);
 		game.getScheduler().schedule(event);
 		shouldBeRemoved |= true;
 	}
 
 	@Override
-	public void pickup(Game<?> game, Level<?> pickupLevel, IAnimate animate, Item pickedUp, Coord where) {
+	public void pickup(Game<T> game, Level<T> pickupLevel, IAnimate animate, Item pickedUp, Coord where) {
 		/* Nothing to do */
 	}
 
 	@Override
-	public void removeAnimate(Game<?> game, IAnimate ae, boolean kill) {
+	public void removeAnimate(Game<T> game, IAnimate ae, boolean kill) {
 		/* Nothing to do */
 	}
 

@@ -20,7 +20,7 @@ import squidpony.squidmath.Coord;
 /**
  * @author smelC
  */
-public class AssassinCorridorCreator extends AbstractSpecialRoomCreator {
+public class AssassinCorridorCreator<T> extends AbstractSpecialRoomCreator<T> {
 
 	@Override
 	public SpecialRoomKind getSpecialRoomKind() {
@@ -48,7 +48,7 @@ public class AssassinCorridorCreator extends AbstractSpecialRoomCreator {
 	}
 
 	@Override
-	protected /* @Nullable */ SpecialRoomCreatorResult create(SpecialRoomCreatorInput input, Zone candidate) {
+	protected /* @Nullable */ SpecialRoomCreatorResult<T> create(SpecialRoomCreatorInput input, Zone candidate) {
 		if (!(candidate instanceof Rectangle))
 			return null;
 		final Rectangle r = (Rectangle) candidate;
@@ -63,8 +63,8 @@ public class AssassinCorridorCreator extends AbstractSpecialRoomCreator {
 				return null;
 		}
 
-		final AssassinCorridorEventHandler handler = new AssassinCorridorEventHandler(r);
-		final SpecialRoomCreatorResult result = new SpecialRoomCreatorResult(candidate, false, handler);
+		final AssassinCorridorEventHandler<T> handler = new AssassinCorridorEventHandler<T>(r);
+		final SpecialRoomCreatorResult<T> result = new SpecialRoomCreatorResult<T>(candidate, false, handler);
 		return result;
 	}
 

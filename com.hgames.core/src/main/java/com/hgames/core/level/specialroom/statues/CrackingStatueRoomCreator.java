@@ -35,7 +35,7 @@ import squidpony.squidmath.RNG;
  * 
  * @author smelC
  */
-public class CrackingStatueRoomCreator extends AbstractSpecialRoomCreator {
+public class CrackingStatueRoomCreator<T> extends AbstractSpecialRoomCreator<T> {
 
 	/** The animate to put in the statue. Do not access me directly. */
 	private /* @Nullable */ IAnimate animate;
@@ -66,7 +66,7 @@ public class CrackingStatueRoomCreator extends AbstractSpecialRoomCreator {
 	}
 
 	@Override
-	protected /* @Nullable */ SpecialRoomCreatorResult create(SpecialRoomCreatorInput input, Zone candidate) {
+	protected /* @Nullable */ SpecialRoomCreatorResult<T> create(SpecialRoomCreatorInput input, Zone candidate) {
 		final IAnimate petrified = getStatueAnimate(input);
 		if (petrified == null)
 			/* Cannot do */
@@ -85,8 +85,8 @@ public class CrackingStatueRoomCreator extends AbstractSpecialRoomCreator {
 				final Coord coord = internalBorder.get(i);
 				final boolean done = placement.placeStatue(coord, statue, false);
 				if (done) {
-					final IEventHandler eventHandler = createEventHandler(input, candidate, coord, statue);
-					return new SpecialRoomCreatorResult(candidate, true, eventHandler);
+					final IEventHandler<T> eventHandler = createEventHandler(input, candidate, coord, statue);
+					return new SpecialRoomCreatorResult<T>(candidate, true, eventHandler);
 				}
 			}
 			/* Couldn't find an adequate spot */
@@ -101,7 +101,8 @@ public class CrackingStatueRoomCreator extends AbstractSpecialRoomCreator {
 	 * @param statue
 	 * @return The event handler to make {@code statue} crack when walking nearby.
 	 */
-	private IEventHandler createEventHandler(SpecialRoomCreatorInput input, Zone chosen, Coord coord, Statue statue) {
+	private IEventHandler<T> createEventHandler(SpecialRoomCreatorInput input, Zone chosen, Coord coord,
+			Statue statue) {
 		final Level<?> level = input.getLevel();
 		final Iterator<Coord> square = new SquidIterators.CenteredSquare(level.getWidth(), level.getHeight(), coord, 2);
 		List<Coord> dist1 = null;
@@ -127,7 +128,7 @@ public class CrackingStatueRoomCreator extends AbstractSpecialRoomCreator {
 		if (dist1 == null && dist2 == null)
 			return null;
 		assert !dist1.isEmpty() || !dist2.isEmpty() : "Lazy allocation failed";
-		return new CrackStatueEventHandler(coord, dist1, dist2);
+		return new CrackStatueEventHandler<T>(coord, dist1, dist2);
 	}
 
 	private boolean acceptableCrackTrigger(Zone chosen, Level<?> level, Coord c) {

@@ -35,8 +35,10 @@ import squidpony.squidmath.RNG;
 
 /**
  * @author smelC
+ * @param <T>
+ *            The type of colors
  */
-public class TreasureChoiceRoomCreator extends AbstractSpecialRoomCreator {
+public class TreasureChoiceRoomCreator<T> extends AbstractSpecialRoomCreator<T> {
 
 	@Override
 	public int minRoomSize() {
@@ -64,7 +66,7 @@ public class TreasureChoiceRoomCreator extends AbstractSpecialRoomCreator {
 	}
 
 	@Override
-	protected /* @Nullable */ SpecialRoomCreatorResult create(SpecialRoomCreatorInput input, Zone candidate) {
+	protected /* @Nullable */ SpecialRoomCreatorResult<T> create(SpecialRoomCreatorInput input, Zone candidate) {
 		if (!input.isWallDoorEncircled(candidate))
 			return null;
 		final RNG stable = input.getStableRNG();
@@ -103,8 +105,8 @@ public class TreasureChoiceRoomCreator extends AbstractSpecialRoomCreator {
 			assert placed;
 		}
 		final Zone redCarpet = buildRedCarpetZone(candidate, ccenters);
-		final IEventHandler handler = new TreasureChoiceRoomStepEffect(redCarpet, ccenters);
-		final SpecialRoomCreatorResult result = new SpecialRoomCreatorResult(candidate, false, handler);
+		final IEventHandler<T> handler = new TreasureChoiceRoomStepEffect<T>(redCarpet, ccenters);
+		final SpecialRoomCreatorResult<T> result = new SpecialRoomCreatorResult<T>(candidate, false, handler);
 		result.addRedCarpetZone(redCarpet);
 		return result;
 	}

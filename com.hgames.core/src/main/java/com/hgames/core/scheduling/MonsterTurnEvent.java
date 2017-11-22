@@ -86,7 +86,8 @@ public class MonsterTurnEvent<T> extends TurnEvent<T> {
 			/* Monster was killed since its last turn */
 			return;
 
-		final Level<?> level = animate.getLevel();
+		@SuppressWarnings("unchecked")
+		final Level<T> level = (Level<T>) animate.getLevel();
 		if (level == null)
 			return;
 

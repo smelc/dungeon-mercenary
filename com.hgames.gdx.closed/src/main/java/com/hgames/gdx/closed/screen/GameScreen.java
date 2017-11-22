@@ -77,10 +77,10 @@ public class GameScreen extends AbstractScreen<Color> {
 
 		final RNG rng = save == null ? getIPlatformDependent().newRNG() : save.stable;
 		final ITextMapsInAssetsLoader textMapInAssetsLoader = new TextMapsInAssetsLoader(getAssetManager());
-		final LevelGenerator lg;
+		final LevelGenerator<Color> lg;
 		final boolean headless = false;
 		if (save == null)
-			lg = new DMLevelGenerator(textMapInAssetsLoader, rng, headless);
+			lg = new DMLevelGenerator<Color>(textMapInAssetsLoader, rng, headless);
 		else {
 			lg = save.lg;
 			lg.reinit(textMapInAssetsLoader, rng);

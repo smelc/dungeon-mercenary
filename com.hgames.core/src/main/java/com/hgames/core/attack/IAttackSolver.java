@@ -405,7 +405,7 @@ public interface IAttackSolver {
 			infos.addAll(others);
 		}
 
-		public void explodeBarrelAt(Level<?> barrelLevel, Coord where, BarrelKind bk, boolean writeAsap) {
+		public void explodeBarrelAt(Level<T> barrelLevel, Coord where, BarrelKind bk, boolean writeAsap) {
 			if (bk.isExplosive())
 				/* May explode nearby barrels */
 				/* Cannot honor 'writeAsap' */

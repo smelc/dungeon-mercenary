@@ -14,14 +14,14 @@ import squidpony.squidmath.Coord;
 /**
  * @author smelC
  * 
- * @param <U>
+ * @param <T>
  *            The type of color
  */
-abstract class ThrowSolver<U> {
+abstract class ThrowSolver<T> {
 
-	private final Game<U> game;
+	private final Game<T> game;
 
-	ThrowSolver(Game<U> game) {
+	ThrowSolver(Game<T> game) {
 		this.game = game;
 	}
 
@@ -33,19 +33,18 @@ abstract class ThrowSolver<U> {
 			if (level == null)
 				/* Should not happen */
 				return;
-			animation = new IAnimation.Slide(level, src, thrownChar, thrownStuffColor, dst, false,
-					slideDuration);
+			animation = new IAnimation.Slide(level, src, thrownChar, thrownStuffColor, dst, false, slideDuration);
 		}
 		final Runnable r = new MustRunnable() {
 			@Override
 			public void run0() {
-				final Level<?> level = thrower.getLevel();
+				@SuppressWarnings("unchecked")
+				final Level<T> level = (Level<T>) thrower.getLevel();
 				if (level != null) {
 					final Scheduler scheduler = game.getScheduler();
 					/*
-					 * Required, because doThrow's caller doesn't do that, but
-					 * we need to do it before giving control back to the
-					 * player.
+					 * Required, because doThrow's caller doesn't do that, but we need to do it
+					 * before giving control back to the player.
 					 */
 					scheduler.popAndReschedulePlayerTurn();
 					final IEvent event = buildEvent(level);
@@ -61,6 +60,6 @@ abstract class ThrowSolver<U> {
 		game.getAnimationsPerformer().enqueueAnimation(animation);
 	}
 
-	protected abstract IEvent buildEvent(Level<?> level);
+	protected abstract IEvent buildEvent(Level<T> level);
 
 }

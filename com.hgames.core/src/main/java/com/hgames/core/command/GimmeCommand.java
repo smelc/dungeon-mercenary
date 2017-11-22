@@ -17,7 +17,7 @@ public class GimmeCommand extends AbstractCommand {
 	}
 
 	@Override
-	public void execute0(Game<?> game, IAnimate player) {
+	public <T> void execute0(Game<T> game, IAnimate player) {
 		/* By super.execute */
 		assert item != null;
 		game.pickup(player, item, true);

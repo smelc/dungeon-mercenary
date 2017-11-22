@@ -30,7 +30,7 @@ import squidpony.squidmath.Coord;
 /**
  * @author smelC
  */
-public class VampireCrossEventHandler implements IEventHandler {
+public class VampireCrossEventHandler<T> implements IEventHandler<T> {
 
 	private final Set<Coord> cross;
 	private final Set<Coord> apparitionsSpots;
@@ -44,12 +44,12 @@ public class VampireCrossEventHandler implements IEventHandler {
 	}
 
 	@Override
-	public void preMove(IGame<?> game, IAnimate ae, Coord cdest) {
+	public void preMove(IGame<T> game, IAnimate ae, Coord cdest) {
 		return;
 	}
 
 	@Override
-	public void postPlacement(Game<?> game, IAnimate ae, Coord cdest, boolean placementOrMove) {
+	public void postPlacement(Game<T> game, IAnimate ae, Coord cdest, boolean placementOrMove) {
 		if (!ae.isPlayer() || placementOrMove)
 			return;
 		if (!cross.contains(cdest))
@@ -60,7 +60,8 @@ public class VampireCrossEventHandler implements IEventHandler {
 					"Observing an instance of " + getClass().getName() + " that should have been removed");
 			return;
 		}
-		final Level<?> level = ae.getLevel();
+		@SuppressWarnings("unchecked")
+		final Level<T> level = (Level<T>) ae.getLevel();
 		if (level == null)
 			/* Cannot do */
 			return;
@@ -99,7 +100,7 @@ public class VampireCrossEventHandler implements IEventHandler {
 		}
 		assert vampire != null;
 		shouldBeRemoved = true;
-		final HColorCenter<?> hcc = game.getColorCenter();
+		final HColorCenter<T> hcc = game.getColorCenter();
 		final IColor end = hcc == null ? Colors.WHITE : com.hgames.core.Colors.YOUNG_VAMPIRE;
 		final IAnimation apparition = ApparitionAnimation.createNineCircle(game, level, apparitions, Colors.WHITE, end,
 				null);
@@ -109,12 +110,12 @@ public class VampireCrossEventHandler implements IEventHandler {
 	}
 
 	@Override
-	public void pickup(Game<?> game, Level<?> level, IAnimate animate, Item pickedUp, Coord where) {
+	public void pickup(Game<T> game, Level<T> level, IAnimate animate, Item pickedUp, Coord where) {
 		/* Nothing to do */
 	}
 
 	@Override
-	public void removeAnimate(Game<?> game, IAnimate ae, boolean kill) {
+	public void removeAnimate(Game<T> game, IAnimate ae, boolean kill) {
 		/* Nothing to do */
 	}
 

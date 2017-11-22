@@ -41,7 +41,7 @@ import squidpony.squidmath.RNG;
  * 
  * @see TreasureChoiceRoomCreator
  */
-public class ClosingRoomTrapCreator extends AbstractSpecialRoomCreator {
+public class ClosingRoomTrapCreator<T> extends AbstractSpecialRoomCreator<T> {
 
 	@Override
 	public int minRoomSize() {
@@ -69,7 +69,7 @@ public class ClosingRoomTrapCreator extends AbstractSpecialRoomCreator {
 	}
 
 	@Override
-	protected SpecialRoomCreatorResult create(SpecialRoomCreatorInput input, Zone candidate) {
+	protected SpecialRoomCreatorResult<T> create(SpecialRoomCreatorInput input, Zone candidate) {
 		if (!input.isWallDoorEncircled(candidate))
 			return null;
 		final LightLevelPlacement placement = input.getPlacement();
@@ -79,8 +79,8 @@ public class ClosingRoomTrapCreator extends AbstractSpecialRoomCreator {
 		if (!placed)
 			/* Could not place escape items */
 			return null;
-		final IEventHandler stepEffect = new ClosingRoomTrapStepEffect(candidate);
-		return new SpecialRoomCreatorResult(candidate, true, stepEffect);
+		final IEventHandler<T> stepEffect = new ClosingRoomTrapStepEffect<T>(candidate);
+		return new SpecialRoomCreatorResult<T>(candidate, true, stepEffect);
 	}
 
 	private List<? extends Item> getEscapeItem(SpecialRoomCreatorInput input, Zone candidate,

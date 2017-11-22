@@ -218,7 +218,7 @@ public class LevelPlacement extends LightLevelPlacement {
 		return barrelsPlacement;
 	}
 
-	void placeForges(LevelGenerator lg) {
+	void placeForges(LevelGenerator<?> lg) {
 		if (instructions != null && instructions.getForges() != null) {
 			placeForgesAsInstructed();
 			return;
@@ -429,8 +429,8 @@ public class LevelPlacement extends LightLevelPlacement {
 	 *            Where to add monsters that have been placed
 	 * @return Whether 'monster' could be placed.
 	 */
-	boolean placeMonstersGroup(LevelGenerator lg, DungeonPrepper gmap, IAnimate monster, IGroup group_, Coord candidate,
-			Collection<IAnimate> result) {
+	boolean placeMonstersGroup(LevelGenerator<?> lg, DungeonPrepper gmap, IAnimate monster, IGroup group_,
+			Coord candidate, Collection<IAnimate> result) {
 		final Set<IAnimate> members = group_.getMembers();
 		final MKind mkind = monster.getMonsterKind();
 		final boolean waterborn = mkind.isWaterborn();
@@ -650,7 +650,7 @@ public class LevelPlacement extends LightLevelPlacement {
 	 * 
 	 * @return Monsters that have been placed.
 	 */
-	HashSet<IAnimate> placeMonsters(LevelGenerator lg, IItemGenerator iig, DungeonPrepper gmap,
+	HashSet<IAnimate> placeMonsters(LevelGenerator<?> lg, IItemGenerator iig, DungeonPrepper gmap,
 			/* @Nullable */ Collection<IAnimate> inamovible) {
 		if (instructions != null && instructions.getAnimates() != null) {
 			Global.infoLog(Tags.GENERATION, "Placing monsters as instructed");
@@ -994,7 +994,7 @@ public class LevelPlacement extends LightLevelPlacement {
 	 *            Where to record created monsters.
 	 */
 	// TODO Move me to QuestsInstaller
-	boolean placeGoblinThroneRoom(HPool pool, LevelGenerator lg, IItemGenerator ig, DungeonPrepper rmap,
+	boolean placeGoblinThroneRoom(HPool pool, LevelGenerator<?> lg, IItemGenerator ig, DungeonPrepper rmap,
 			Collection<IAnimate> acc, EnumMultiset<QuestKind> questsDone) {
 		final int d = level.depth;
 		final IQuestGenerator qg = lg.getQuestGenerator();

@@ -345,7 +345,7 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 		 * handle the hit (if any) with the sub solver.
 		 */
 
-		a.affector = new FireboltCellAffector(this);
+		a.affector = new FireboltCellAffector<T>(this);
 
 		if (spellTarget != null) {
 			a.setPost(new MustRunnable() {
@@ -530,7 +530,8 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 	protected boolean solveLightning() {
 		boolean result = false;
 		boolean doTarget = true;
-		final Level<?> level = attacker.getLevel();
+		@SuppressWarnings("unchecked")
+		final Level<T> level = (Level<T>) attacker.getLevel();
 		if (level == null) {
 			assert false;
 			return false;
@@ -562,7 +563,7 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 	 *            Where {@code mc} is.
 	 * @param mc
 	 */
-	private boolean handleLightningBeamHit(Level<?> level, Coord c, IMapCell mc) {
+	private boolean handleLightningBeamHit(Level<T> level, Coord c, IMapCell mc) {
 		if (mc == null)
 			return false;
 		switch (mc.getMapCellKind()) {
@@ -660,7 +661,8 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 		 */
 		final Coord appears;
 
-		final Level<?> level = attacker.getLevel();
+		@SuppressWarnings("unchecked")
+		final Level<T> level = (Level<T>) attacker.getLevel();
 		if (level == null) {
 			assert false;
 			return false;
@@ -1046,7 +1048,8 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 	private boolean teleport(final IAnimate teleported, final Coord dest) {
 		final IColor white = Colors.WHITE;
 		final IColor icolor = SpellKind.TELEPORTATION.getIColor();
-		final Level<?> levelAtStart = teleported.getLevel();
+		@SuppressWarnings("unchecked")
+		final Level<T> levelAtStart = (Level<T>) teleported.getLevel();
 		if (levelAtStart == null) {
 			assert false;
 			return false;

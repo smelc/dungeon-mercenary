@@ -241,7 +241,7 @@ public final class Statue extends IMapCell.Wall implements Positioned {
 	 *            The message to use, or {@code null} to use
 	 *            {@link ApparitionAnimation}'s default.
 	 */
-	public static void crackStatue(Game<?> game, Level<?> level, Statue statue, Coord where,
+	public static <T> void crackStatue(Game<T> game, Level<T> level, Statue statue, Coord where,
 			/* @Nullable */ String apparitionMsg) {
 		final IAnimate animate = statue.getAnimate();
 		if (animate == null || animate.isDead()) {

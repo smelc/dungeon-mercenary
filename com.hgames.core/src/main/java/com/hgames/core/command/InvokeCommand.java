@@ -33,14 +33,15 @@ public class InvokeCommand extends AbstractCommand {
 	}
 
 	@Override
-	protected void execute0(final Game<?> game, IAnimate player) {
+	protected <T> void execute0(final Game<T> game, IAnimate player) {
 		if (mkind == MKind.PLAYER) {
 			Global.errLog(Tags.GAME, "Cannot invoke a player");
 			return;
 		}
 		final MonstersFactory mf = new MonstersFactory(game.getStableRNG());
 		final IAnimate monster = mf.createMonster(mkind);
-		final Level<?> level = player.getLevel();
+		@SuppressWarnings("unchecked")
+		final Level<T> level = (Level<T>) player.getLevel();
 		if (level == null)
 			return;
 		final ByRef<Coord> destRef = ByRef.make(null);

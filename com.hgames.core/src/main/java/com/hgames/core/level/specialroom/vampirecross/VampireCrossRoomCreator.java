@@ -28,8 +28,10 @@ import squidpony.squidmath.RNG;
 
 /**
  * @author smelC
+ * @param <T>
+ *            The type of colors
  */
-public class VampireCrossRoomCreator extends AbstractSpecialRoomCreator {
+public class VampireCrossRoomCreator<T> extends AbstractSpecialRoomCreator<T> {
 
 	@Override
 	public int minRoomSize() {
@@ -57,7 +59,7 @@ public class VampireCrossRoomCreator extends AbstractSpecialRoomCreator {
 	}
 
 	@Override
-	protected /* @Nullable */ SpecialRoomCreatorResult create(SpecialRoomCreatorInput input, Zone candidate) {
+	protected /* @Nullable */ SpecialRoomCreatorResult<T> create(SpecialRoomCreatorInput input, Zone candidate) {
 		final Level<?> level = input.getLevel();
 		final Coord center = candidate.getCenter();
 		final Zone cross = getCross(level, input.getPathBetweenStairs(), candidate, center);
@@ -66,8 +68,8 @@ public class VampireCrossRoomCreator extends AbstractSpecialRoomCreator {
 		putCorpses(input.getStableRNG(), input.getPlacement(), input.getMonstersFactory(), center);
 		final List<Coord> crossExtremities = getCrossAt(center, true);
 		assert new HashSet<Coord>(crossExtremities).size() == crossExtremities.size();
-		final SpecialRoomCreatorResult result = new SpecialRoomCreatorResult(candidate, false,
-				new VampireCrossEventHandler(new HashSet<Coord>(cross.getAll()), crossExtremities));
+		final SpecialRoomCreatorResult<T> result = new SpecialRoomCreatorResult<T>(candidate, false,
+				new VampireCrossEventHandler<T>(new HashSet<Coord>(cross.getAll()), crossExtremities));
 		result.addRedCarpetZone(cross);
 		return result;
 	}

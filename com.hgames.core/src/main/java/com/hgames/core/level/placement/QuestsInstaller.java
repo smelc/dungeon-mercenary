@@ -52,7 +52,7 @@ public class QuestsInstaller extends LevelPlacement {
 	 * @return Whether a cemetary was placed.
 	 */
 	/* We don't need to record monsters, because they are engraved */
-	public boolean placeCemetery(LevelGenerator lg, DungeonPrepper gmap) {
+	public boolean placeCemetery(LevelGenerator<?> lg, DungeonPrepper gmap) {
 		if (!level.levelKind.accepts(QuestKind.CEMETERY))
 			return false;
 

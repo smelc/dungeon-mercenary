@@ -46,9 +46,9 @@ import squidpony.squidmath.RNG;
  * 
  * @author smelC
  */
-public final class StepEffect implements Serializable, IEventHandler {
+public final class StepEffect<T> implements Serializable, IEventHandler<T> {
 
-	protected final Level<?> level;
+	protected final Level<T> level;
 
 	protected boolean onWaterBefore;
 	protected boolean onShallowWaterBefore;
@@ -56,12 +56,12 @@ public final class StepEffect implements Serializable, IEventHandler {
 
 	private static final long serialVersionUID = 2004741343557672601L;
 
-	public StepEffect(Level<?> level) {
+	public StepEffect(Level<T> level) {
 		this.level = level;
 	}
 
 	@Override
-	public void preMove(IGame<?> game, IAnimate ae, Coord cdest) {
+	public void preMove(IGame<T> game, IAnimate ae, Coord cdest) {
 		final boolean player = ae.isPlayer();
 		requestPossibleColorLightsUpdate(game, ae);
 		if (!player)
@@ -156,7 +156,7 @@ public final class StepEffect implements Serializable, IEventHandler {
 	}
 
 	@Override
-	public void postPlacement(Game<?> game, IAnimate ae, Coord cdest, boolean placementOrMove) {
+	public void postPlacement(Game<T> game, IAnimate ae, Coord cdest, boolean placementOrMove) {
 		/* Recall that this isn't called when initially placing a monster in a level */
 
 		requestPossibleColorLightsUpdate(game, ae);
@@ -304,12 +304,12 @@ public final class StepEffect implements Serializable, IEventHandler {
 	}
 
 	@Override
-	public void pickup(Game<?> game, Level<?> pickupLevel, IAnimate animate, Item pickedUp, Coord where) {
+	public void pickup(Game<T> game, Level<T> pickupLevel, IAnimate animate, Item pickedUp, Coord where) {
 		/* Nothing done */
 	}
 
 	@Override
-	public void removeAnimate(Game<?> game, IAnimate ae, boolean kill) {
+	public void removeAnimate(Game<T> game, IAnimate ae, boolean kill) {
 		/*
 		 * If you're tempted to do something here, look at Game::solveKill too.
 		 */
@@ -554,7 +554,7 @@ public final class StepEffect implements Serializable, IEventHandler {
 	 * @return Whether it was done, or if it can be done if {@code dryRun} is
 	 *         {@code true}
 	 */
-	public static <T> boolean wakeUpMonsterEngravedInCemetery(IGame<T> game, Level<?> level, Coord c, boolean dryRun) {
+	public static <T> boolean wakeUpMonsterEngravedInCemetery(Game<T> game, Level<T> level, Coord c, boolean dryRun) {
 		final IMapCell sge = level.grid.map[c.x][c.y];
 		switch (sge.getMapCellKind()) {
 		case FLOOR:
@@ -567,7 +567,7 @@ public final class StepEffect implements Serializable, IEventHandler {
 			if (!dryRun) {
 				if (Global.EXTRA_DEBUG)
 					Global.infoLog(Tags.GAME, "Enqueueing raise engraved monster event at " + c.x + "," + c.y);
-				game.getScheduler().schedule(new RaiseEngravedMonsterEvent<T>((Game<T>) game, level, c));
+				game.getScheduler().schedule(new RaiseEngravedMonsterEvent<T>(game, level, c));
 			}
 			return true;
 		case CHASM:

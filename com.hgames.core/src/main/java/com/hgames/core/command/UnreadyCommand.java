@@ -34,7 +34,7 @@ public final class UnreadyCommand implements Command {
 	}
 
 	@Override
-	public void execute(Game<?> game, IAnimate player) {
+	public <T> void execute(Game<T> game, IAnimate player) {
 		Global.errLog(Tags.INPUT, "Unready command should not be executed");
 	}
 

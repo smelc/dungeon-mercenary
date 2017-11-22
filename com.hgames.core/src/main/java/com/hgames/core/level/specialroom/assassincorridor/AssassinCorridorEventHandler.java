@@ -30,7 +30,7 @@ import squidpony.squidmath.Coord;
 /**
  * @author smelC
  */
-public class AssassinCorridorEventHandler implements IEventHandler {
+public class AssassinCorridorEventHandler<T> implements IEventHandler<T> {
 
 	private final Rectangle corridor;
 
@@ -46,12 +46,12 @@ public class AssassinCorridorEventHandler implements IEventHandler {
 	}
 
 	@Override
-	public void preMove(IGame<?> game, IAnimate ae, Coord cdest) {
+	public void preMove(IGame<T> game, IAnimate ae, Coord cdest) {
 		/* Nothing to do */
 	}
 
 	@Override
-	public void postPlacement(Game<?> game, IAnimate ae, Coord cdest, boolean placementOrMove) {
+	public void postPlacement(Game<T> game, IAnimate ae, Coord cdest, boolean placementOrMove) {
 		if (placementOrMove) {
 			/* Don't activate on arrival, it'd be weird */
 			return;
@@ -68,12 +68,12 @@ public class AssassinCorridorEventHandler implements IEventHandler {
 	}
 
 	@Override
-	public void pickup(Game<?> game, Level<?> level, IAnimate animate, Item pickedUp, Coord where) {
+	public void pickup(Game<T> game, Level<T> level, IAnimate animate, Item pickedUp, Coord where) {
 		/* Nothing to do */
 	}
 
 	@Override
-	public void removeAnimate(final Game<?> game, IAnimate killed, boolean kill) {
+	public void removeAnimate(final Game<T> game, IAnimate killed, boolean kill) {
 		if (shouldBeRemoved) {
 			assert false;
 			return;
@@ -113,7 +113,7 @@ public class AssassinCorridorEventHandler implements IEventHandler {
 	}
 
 	/** @return Whether activation could be done */
-	private boolean activate(final Game<?> game, final IAnimate player, boolean dry) {
+	private boolean activate(final Game<T> game, final IAnimate player, boolean dry) {
 		final Coord pc = player.toCoord();
 		if (!corridor.contains(pc))
 			return false;
@@ -124,7 +124,8 @@ public class AssassinCorridorEventHandler implements IEventHandler {
 		final Coord farthest = closest == fste ? snde : fste;
 		if (pc.equals(closest))
 			return false;
-		final Level<?> level = player.getLevel();
+		@SuppressWarnings("unchecked")
+		final Level<T> level = (Level<T>) player.getLevel();
 		if (level == null)
 			return false;
 		if (!canClose(level, closest))
@@ -159,7 +160,7 @@ public class AssassinCorridorEventHandler implements IEventHandler {
 				final MonstersFactory mf = new MonstersFactory(game.getStableRNG());
 				assassin = mf.createMonster(MKind.GOBLIN_ASSASSIN);
 				assassin.setCoord(farthest);
-				final Runnable r = new ApparitionAnimation.ApparitionRunnable(game, level, assassin) {
+				final Runnable r = new ApparitionAnimation.ApparitionRunnable<T>(game, level, assassin) {
 					@Override
 					protected void post(boolean added, boolean visible) {
 						if (!added)

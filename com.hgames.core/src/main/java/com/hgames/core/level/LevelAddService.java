@@ -19,16 +19,16 @@ import squidpony.squidmath.RNG;
 /**
  * @author smelC
  */
-class LevelAddService implements ILevelAddService {
+class LevelAddService<T> implements ILevelAddService<T> {
 
-	private final Level<?> level;
+	private final Level<T> level;
 
-	LevelAddService(Level<?> level) {
+	LevelAddService(Level<T> level) {
 		this.level = level;
 	}
 
 	@Override
-	public boolean addAnimateElementAtOrFallback(Game<?> game, boolean initial, IAnimate ae, Coord c, RNG detail,
+	public boolean addAnimateElementAtOrFallback(Game<T> game, boolean initial, IAnimate ae, Coord c, RNG detail,
 			/* @Nullable */ Collection<? extends Coord> alts, boolean dry) {
 		boolean put = addAnimateElementAt(game, initial, ae, c, null, dry);
 		if (!put && alts != null) {
@@ -44,7 +44,7 @@ class LevelAddService implements ILevelAddService {
 	}
 
 	@Override
-	public boolean addAnimateElementAtOrFallback(Game<?> game, boolean initial, IAnimate ae, Coord c, RNG detail,
+	public boolean addAnimateElementAtOrFallback(Game<T> game, boolean initial, IAnimate ae, Coord c, RNG detail,
 			Direction[] alts, boolean dry) {
 		boolean put = addAnimateElementAt(game, initial, ae, c, alts, dry);
 		if (!put)
@@ -53,7 +53,7 @@ class LevelAddService implements ILevelAddService {
 	}
 
 	@Override
-	public boolean addAnimateElementAt(Game<?> game, boolean initial, IAnimate ae, Coord c,
+	public boolean addAnimateElementAt(Game<T> game, boolean initial, IAnimate ae, Coord c,
 			/* @Nullable */ Direction[] alts, boolean dry) {
 		/* Try 'c' exactly */
 		if (level.addWalkerAt(initial, ae, c, dry)) {
@@ -77,7 +77,7 @@ class LevelAddService implements ILevelAddService {
 	}
 
 	@Override
-	public boolean addAnimateElementAtRandomLocation(Game<?> game, boolean initial, IAnimate ae, RNG detail,
+	public boolean addAnimateElementAtRandomLocation(Game<T> game, boolean initial, IAnimate ae, RNG detail,
 			boolean dry) {
 		final boolean waterborn = ae.getMonsterKind().isWaterborn();
 		for (Coord c : detail.getRandomStartIterable(waterborn ? level.deepWaters : level.floors)) {
@@ -134,8 +134,8 @@ class LevelAddService implements ILevelAddService {
 		return result;
 	}
 
-	private void notifyPlacement(Game<?> game, IAnimate ae) {
-		final List<IEventHandler> stepEffects = level.stepEffects;
+	private void notifyPlacement(Game<T> game, IAnimate ae) {
+		final List<IEventHandler<T>> stepEffects = level.stepEffects;
 		if (stepEffects == null)
 			return;
 
@@ -144,7 +144,7 @@ class LevelAddService implements ILevelAddService {
 		{
 			BitSet toRemove = null;
 			for (int i = 0; i < nbse; i++) {
-				final IEventHandler stepEffect = stepEffects.get(i);
+				final IEventHandler<T> stepEffect = stepEffects.get(i);
 				/* Can do a lot of stuff */
 				stepEffect.postPlacement(game, ae, ae.toCoord(), true);
 				if (stepEffect.shouldBeRemoved()) {

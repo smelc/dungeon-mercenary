@@ -26,8 +26,10 @@ import squidpony.squidmath.RNG;
  * {@link Level#STARTING_DEPTH}.
  * 
  * @author smelC
+ * @param <T>
+ *            The type of colors
  */
-public interface LevelGenerator extends Serializable {
+public interface LevelGenerator<T> extends Serializable {
 
 	public void reinit(ITextMapsInAssetsLoader textMaploader, RNG stable);
 
@@ -119,6 +121,6 @@ public interface LevelGenerator extends Serializable {
 
 	public IQuestGenerator getQuestGenerator();
 
-	public /* @Nullable */ List<SpecialRoomCreator> getSpecialRoomCreators(int depth);
+	public /* @Nullable */ List<SpecialRoomCreator<T>> getSpecialRoomCreators(int depth);
 
 }

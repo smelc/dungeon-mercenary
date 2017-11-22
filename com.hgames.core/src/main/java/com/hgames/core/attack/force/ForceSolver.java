@@ -22,8 +22,8 @@ import com.hgames.core.level.BarrelKind;
 import com.hgames.core.level.BarrelNCoord;
 import com.hgames.core.level.Level;
 import com.hgames.core.level.LightLevelPlacement;
-import com.hgames.core.level.Movable;
 import com.hgames.core.level.LightLevelPlacement.PlacementResult;
+import com.hgames.core.level.Movable;
 import com.hgames.core.level.Movable.MovableKind;
 import com.hgames.core.messages.IMessages;
 import com.hgames.lib.color.IColor;
@@ -275,8 +275,11 @@ public abstract class ForceSolver<T> extends IAttackSolver.Skeleton<T, IAnimate>
 					/* An explosive barrel */
 					final Coord location = blocker.getLocation();
 					assert location != null;
-					if (location != null)
-						explodeBarrelAt(attacker.getLevel(), location, bk, true);
+					if (location != null) {
+						@SuppressWarnings("unchecked")
+						final Level<T> level = (Level<T>) attacker.getLevel();
+						explodeBarrelAt(level, location, bk, true);
+					}
 				}
 				//$FALL-THROUGH$
 			case WALL:
@@ -306,7 +309,8 @@ public abstract class ForceSolver<T> extends IAttackSolver.Skeleton<T, IAnimate>
 		}
 
 		if (!flyer.isDead()) {
-			final Level<?> flevel = flyer.getLevel();
+			@SuppressWarnings("unchecked")
+			final Level<T> flevel = (Level<T>) flyer.getLevel();
 			final IMapCell dmc = flevel.grid.getCellAt(dest);
 			switch (dmc.getMapCellKind()) {
 			case CHASM:
@@ -322,7 +326,9 @@ public abstract class ForceSolver<T> extends IAttackSolver.Skeleton<T, IAnimate>
 				}
 				//$FALL-THROUGH$
 			case FLOOR:
-				attacker.getLevel().move(game, flyer, dest);
+				@SuppressWarnings("unchecked")
+				final Level<T> level = (Level<T>) attacker.getLevel();
+				level.move(game, flyer, dest);
 				break;
 			case WALL:
 				Global.errLog(Tags.GAME, "Invalid animate destination : " + dmc);
@@ -339,7 +345,8 @@ public abstract class ForceSolver<T> extends IAttackSolver.Skeleton<T, IAnimate>
 	 */
 	private void solveBarrelOrItemFlight(Coord src, int effectiveFlyingDistance, Affected flyer,
 			/* @Nullable */ ForceBlocker blocker_, Coord dest, Direction flyingDirection) {
-		final Level<?> level = attacker.getLevel();
+		@SuppressWarnings("unchecked")
+		final Level<T> level = (Level<T>) attacker.getLevel();
 		if (level == null) {
 			assert false;
 			return;
@@ -448,7 +455,7 @@ public abstract class ForceSolver<T> extends IAttackSolver.Skeleton<T, IAnimate>
 		}
 	}
 
-	private boolean makeItemOrBarrelFallToNextLevel(Level<?> level, Movable m, Coord dst, Coord toRemoveFrom) {
+	private boolean makeItemOrBarrelFallToNextLevel(Level<T> level, Movable m, Coord dst, Coord toRemoveFrom) {
 		switch (m.getMovableKind()) {
 		case ANIMATE:
 			assert false;

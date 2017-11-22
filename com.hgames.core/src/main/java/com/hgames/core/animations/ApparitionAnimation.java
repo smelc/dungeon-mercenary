@@ -32,11 +32,11 @@ public class ApparitionAnimation {
 	 * @param apparitionText
 	 *            The text to display, or null to use a default one.
 	 */
-	public static IAnimation createTint(final Game<?> game, Level<?> level, IAnimate animate, IColor tint,
+	public static <T> IAnimation createTint(final Game<T> game, Level<T> level, IAnimate animate, IColor tint,
 			/* @Nullable */ String apparitionText) {
 		assert level.getMapCellAt(animate.toCoord()) != null : "Invalid animate position: " + animate.toCoord();
 		final IAnimation main = IAnimation.Tint.create(level, animate.toCoord(), tint, false);
-		main.setPost(new ApparitionRunnable(game, level, animate, apparitionText));
+		main.setPost(new ApparitionRunnable<T>(game, level, animate, apparitionText));
 		main.setLockInputAndIgnoreScheduling();
 		return main;
 	}
@@ -53,15 +53,15 @@ public class ApparitionAnimation {
 	 * @param apparitionText
 	 *            The text to display, or null to use a default one.
 	 */
-	public static IAnimation createNineCircle(final Game<?> game, Level<?> level, List<IAnimate> animates, IColor start,
-			IColor end, /* @Nullable */ String apparitionText) {
+	public static <T> IAnimation createNineCircle(final Game<T> game, Level<T> level, List<IAnimate> animates,
+			IColor start, IColor end, /* @Nullable */ String apparitionText) {
 		final int sz = animates.size();
 		final List<IAnimation> subs = new ArrayList<IAnimation>(sz);
 		for (int i = 0; i < sz; i++) {
 			final IAnimate animate = animates.get(i);
 			final IAnimation sub = IAnimation.Sequence.createNineCircleGradient(level, animate.toCoord(), start, end,
 					false);
-			sub.setPost(new ApparitionRunnable(game, level, animate, apparitionText));
+			sub.setPost(new ApparitionRunnable<T>(game, level, animate, apparitionText));
 			subs.add(sub);
 		}
 		final IAnimation main = IAnimation.Parallel.create(subs);
@@ -71,15 +71,17 @@ public class ApparitionAnimation {
 
 	/**
 	 * @author smelC
+	 * @param <T>
+	 *            The type of colors
 	 */
-	public static class ApparitionRunnable extends MustRunnable {
+	public static class ApparitionRunnable<T> extends MustRunnable {
 
-		protected final Game<?> game;
-		protected final Level<?> level;
+		protected final Game<T> game;
+		protected final Level<T> level;
 		protected final IAnimate animate;
 		protected /* @Nullable */ String apparitionText;
 
-		public ApparitionRunnable(Game<?> game, Level<?> level, IAnimate animate) {
+		public ApparitionRunnable(Game<T> game, Level<T> level, IAnimate animate) {
 			this(game, level, animate, null);
 		}
 
@@ -90,7 +92,7 @@ public class ApparitionAnimation {
 		 * @param apparitionText
 		 *            The text to write, or null to use a default one (a foo appears!)
 		 */
-		public ApparitionRunnable(Game<?> game, Level<?> level, IAnimate animate,
+		public ApparitionRunnable(Game<T> game, Level<T> level, IAnimate animate,
 				/* @Nullable */ String apparitionText) {
 			this.game = game;
 			this.level = level;

@@ -23,6 +23,6 @@ public interface Command {
 	 * @param player
 	 *            The player executing the command
 	 */
-	public void execute(Game<?> game, IAnimate player);
+	public <T> void execute(Game<T> game, IAnimate player);
 
 }

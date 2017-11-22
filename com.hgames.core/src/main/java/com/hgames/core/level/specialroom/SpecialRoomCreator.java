@@ -2,15 +2,16 @@ package com.hgames.core.level.specialroom;
 
 /**
  * @author smelC
+ * @param <T>
+ *            The type of colors.
  */
-// FIXME CH Rename me (SpecialAreaCreator?)
-public interface SpecialRoomCreator {
+public interface SpecialRoomCreator<T> {
 
 	/**
 	 * @param input
 	 * @return The special room created, or null.
 	 */
-	public /* @Nullable */ SpecialRoomCreatorResult create(SpecialRoomCreatorInput input);
+	public /* @Nullable */ SpecialRoomCreatorResult<T> create(SpecialRoomCreatorInput input);
 
 	/**
 	 * @return The kind of room that {@code this} creates.

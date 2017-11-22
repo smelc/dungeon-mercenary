@@ -11,8 +11,10 @@ import squidpony.squidmath.Coord;
 
 /**
  * @author smelC
+ * @param <T>
+ *            The type of colors.
  */
-public interface IEventHandler extends Serializable {
+public interface IEventHandler<T> extends Serializable {
 
 	/**
 	 * Callback done right before {@code ae} moves to {@code cdest}.
@@ -22,7 +24,7 @@ public interface IEventHandler extends Serializable {
 	 * @param cdest
 	 *            A valid move for {@code ae}.
 	 */
-	public void preMove(IGame<?> game, IAnimate ae, Coord cdest);
+	public void preMove(IGame<T> game, IAnimate ae, Coord cdest);
 
 	/**
 	 * Callback done right after {@code ae} move or placement. Beware that this call
@@ -37,14 +39,14 @@ public interface IEventHandler extends Serializable {
 	 *            move (in which case {@link #preMove(IGame, IAnimate, Coord)} was
 	 *            called before).
 	 */
-	public void postPlacement(Game<?> game, IAnimate ae, Coord cdest, boolean placementOrMove);
+	public void postPlacement(Game<T> game, IAnimate ae, Coord cdest, boolean placementOrMove);
 
 	/**
 	 * @param animate
 	 * @param pickedUp
 	 * @param where
 	 */
-	public void pickup(Game<?> game, Level<?> pickupLevel, IAnimate animate, Item pickedUp, Coord where);
+	public void pickup(Game<T> game, Level<T> pickupLevel, IAnimate animate, Item pickedUp, Coord where);
 
 	/**
 	 * Callback done when {@code ae} is removed, after it has been effectively
@@ -55,7 +57,7 @@ public interface IEventHandler extends Serializable {
 	 * @param kill
 	 *            Whether {@code ae} is removed because it is being killed.
 	 */
-	public void removeAnimate(Game<?> game, IAnimate ae, boolean kill);
+	public void removeAnimate(Game<T> game, IAnimate ae, boolean kill);
 
 	/**
 	 * This method is called after {@link #postPlacement(Game, IAnimate, Coord)}.

@@ -181,7 +181,8 @@ public abstract class AIForAll<T> extends SkeletalAI<IAnimate> {
 				if (!canBeOn(smDest.x, smDest.y, true, false))
 					/* Cannot go to special path destination */
 					continue;
-				final Level<?> level = animate.getLevel();
+				@SuppressWarnings("unchecked")
+				final Level<T> level = (Level<T>) animate.getLevel();
 				assert level != null;
 				/* -1: no need to check final dest, it is smDest */
 				/* One IAnimate suffices since length of jump is 2 */

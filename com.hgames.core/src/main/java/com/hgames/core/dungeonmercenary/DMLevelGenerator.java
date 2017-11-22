@@ -66,8 +66,10 @@ import squidpony.squidmath.RNG;
  * @author smelC
  * 
  * @see DMMapGenerator
+ * @param <T>
+ *            The type of colors
  */
-public class DMLevelGenerator implements LevelGenerator {
+public class DMLevelGenerator<T> implements LevelGenerator<T> {
 
 	protected transient ITextMapsInAssetsLoader assetLoader;
 	protected transient RNG stable;
@@ -440,9 +442,9 @@ public class DMLevelGenerator implements LevelGenerator {
 	}
 
 	@Override
-	public List<SpecialRoomCreator> getSpecialRoomCreators(int depth) {
+	public List<SpecialRoomCreator<T>> getSpecialRoomCreators(int depth) {
 		final EnumMultiset<QuestKind> dquests = getQuestGenerator().getQuests(depth);
-		List<SpecialRoomCreator> result = null;
+		List<SpecialRoomCreator<T>> result = null;
 		for (QuestKind quest : dquests.keySet()) {
 			final SpecialRoomKind srk = quest.toSpecialRoomKind();
 			if (srk == null)
@@ -451,22 +453,22 @@ public class DMLevelGenerator implements LevelGenerator {
 				result = Lists.newArrayList();
 			switch (srk) {
 			case ASSASSIN_CORRIDOR:
-				result.add(new AssassinCorridorCreator());
+				result.add(new AssassinCorridorCreator<T>());
 				continue;
 			case CRACKING_STATUE:
-				result.add(new CrackingStatueRoomCreator());
+				result.add(new CrackingStatueRoomCreator<T>());
 				continue;
 			case CLOSING_ROOM_TRAP:
-				result.add(new ClosingRoomTrapCreator());
+				result.add(new ClosingRoomTrapCreator<T>());
 				continue;
 			case PRISONER_ROOM:
 				Global.errLog(Tags.QUESTS, "Special room creator for " + quest + " isn't implemented yet");
 				continue;
 			case TREASURE_CHOICE_ROOM:
-				result.add(new TreasureChoiceRoomCreator());
+				result.add(new TreasureChoiceRoomCreator<T>());
 				continue;
 			case VAMPIRE_CROSS:
-				result.add(new VampireCrossRoomCreator());
+				result.add(new VampireCrossRoomCreator<T>());
 				continue;
 			}
 			throw Exceptions.newUnmatchedISE(srk);

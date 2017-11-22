@@ -8,8 +8,10 @@ import com.hgames.rhogue.zone.Zone;
  * The common supertype of implementations of {@link SpecialRoomCreator}.
  * 
  * @author smelC
+ * @param <T>
+ *            The type of colors.
  */
-public abstract class AbstractSpecialRoomCreator implements SpecialRoomCreator {
+public abstract class AbstractSpecialRoomCreator<T> implements SpecialRoomCreator<T> {
 
 	/**
 	 * @return The minimum room size that this creator requests.
@@ -25,7 +27,7 @@ public abstract class AbstractSpecialRoomCreator implements SpecialRoomCreator {
 	protected abstract boolean redCarpetifyZone();
 
 	@Override
-	public /* @Nullable */ SpecialRoomCreatorResult create(SpecialRoomCreatorInput input) {
+	public /* @Nullable */ SpecialRoomCreatorResult<T> create(SpecialRoomCreatorInput input) {
 		final SpecialRoomZones zones = input.getAvailables();
 		final SpecialRoomZoneRequest request = getSpecialZoneKind();
 		final List<? extends Zone> availables = zones.getZones(request);
@@ -37,7 +39,7 @@ public abstract class AbstractSpecialRoomCreator implements SpecialRoomCreator {
 			final int zsz = z.size();
 			if (zsz < min || max < zsz)
 				continue;
-			final SpecialRoomCreatorResult result = create(input, z);
+			final SpecialRoomCreatorResult<T> result = create(input, z);
 			if (result != null) {
 				if (redCarpetifyZone())
 					result.addRedCarpetZone(z);
@@ -57,6 +59,6 @@ public abstract class AbstractSpecialRoomCreator implements SpecialRoomCreator {
 	 *            A room that fits {@code this}' constraints
 	 * @return The created room, or null to continue.
 	 */
-	protected abstract SpecialRoomCreatorResult create(SpecialRoomCreatorInput input, Zone candidate);
+	protected abstract SpecialRoomCreatorResult<T> create(SpecialRoomCreatorInput input, Zone candidate);
 
 }

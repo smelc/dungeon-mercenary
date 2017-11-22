@@ -5,8 +5,8 @@ import com.hgames.core.attack.FireboltOrSlayingAnimateHitSpellSolver;
 import com.hgames.core.attack.SpellSolver;
 import com.hgames.core.gridelement.IAnimate;
 import com.hgames.core.gridelement.IMapCell;
-import com.hgames.core.gridelement.IMapCellAffector;
 import com.hgames.core.gridelement.IMapCell.Floor;
+import com.hgames.core.gridelement.IMapCellAffector;
 import com.hgames.core.gridelement.floor.FloorTerrain;
 import com.hgames.core.level.Level;
 
@@ -17,16 +17,19 @@ import squidpony.squidmath.Coord;
  * done by {@link FireboltOrSlayingAnimateHitSpellSolver}.
  * 
  * @author smelC
+ * @param <T>
+ *            The type of colors
  */
-public class FireboltCellAffector implements IMapCellAffector {
+public class FireboltCellAffector<T> implements IMapCellAffector {
 
-	private final SpellSolver<?> solver;
-	private final Level<?> level;
+	private final SpellSolver<T> solver;
+	private final Level<T> level;
 
-	public FireboltCellAffector(SpellSolver<?> solver) {
+	@SuppressWarnings("unchecked")
+	public FireboltCellAffector(SpellSolver<T> solver) {
 		this.solver = solver;
 		/* Correct, because synchronous at this point: */
-		this.level = solver.getAttacker().getLevel();
+		this.level = (Level<T>) solver.getAttacker().getLevel();
 	}
 
 	@Override

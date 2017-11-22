@@ -88,6 +88,8 @@ import squidpony.squidmath.RNG;
  * The part of the game that doesn't depend on the UI.
  * 
  * @author smelC
+ * @param <T>
+ *            The type of colors.
  */
 public abstract class Game<T> extends IGame.SkeletalGame<T> {
 
@@ -106,7 +108,7 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 	 */
 	protected final RNG stable;
 
-	protected final LevelGenerator lg;
+	protected final LevelGenerator<T> lg;
 
 	protected final AchievementsAndHighScoresCenter ac;
 
@@ -174,7 +176,7 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 			scheduler.reinit(this);
 
 		if (save == null)
-			this.lg = new DMLevelGenerator(gi.textMaploader, stable, gi.headless);
+			this.lg = new DMLevelGenerator<T>(gi.textMaploader, stable, gi.headless);
 		else {
 			this.lg = save.lg;
 			assert this.lg.isInitialized();
@@ -319,7 +321,8 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 					getMessageService().write(bimr.message);
 				if (move && !dry) {
 					/* Happens when a dash bumps into a wall */
-					final Level<?> current = element.getLevel();
+					@SuppressWarnings("unchecked")
+					final Level<T> current = (Level<T>) element.getLevel();
 					if (current == null)
 						Global.log(Tags.GAME, "Seeing a null Level during a move", true);
 					else
@@ -349,7 +352,8 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 				ai.setLastMoveDirection(d);
 			final CanGoMoveResolution cgmr = (CanGoMoveResolution) imr;
 			final Coord dest = cgmr.dest;
-			final Level<?> current = element.getLevel();
+			@SuppressWarnings("unchecked")
+			final Level<T> current = (Level<T>) element.getLevel();
 			if (!dry && cgmr.iot != null) {
 				if (cgmr.iot.isItem()) {
 					final Item item = (Item) cgmr.iot;
@@ -370,7 +374,7 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 								flyToInventory(current, dest, item);
 							}
 							{
-								final List<IEventHandler> ehs = current.getEventHandlers();
+								final List<IEventHandler<T>> ehs = current.getEventHandlers();
 								final int sz = ehs.size();
 								for (int i = 0; i < sz; i++)
 									ehs.get(i).pickup(this, current, element, item, dest);
@@ -577,7 +581,8 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 
 	public void solveKill(IAttacker attacker, IAnimate killed) {
 		{
-			final Level<?> kl = killed.getLevel();
+			@SuppressWarnings("unchecked")
+			final Level<T> kl = (Level<T>) killed.getLevel();
 			if (kl == null)
 				Global.errLog(Tags.GAME, "Killed animate: " + killed + " has no level. This isn't good.");
 			else
@@ -928,7 +933,7 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 		}
 	}
 
-	/* @Nullable */ Level<?> getLevelAtDepth(int depth) {
+	/* @Nullable */ Level<T> getLevelAtDepth(int depth) {
 		return depthToLevel.get(depth);
 	}
 
@@ -1131,7 +1136,7 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 		public final int desiredMapCellSize;
 		public final ArrayBuilder<T> ab;
 		public final HColorCenter<T> icf;
-		public final LevelGenerator lg;
+		public final LevelGenerator<T> lg;
 		public final ITextMapsInAssetsLoader textMaploader;
 
 		public final AchievementsAndHighScoresCenter ac;
@@ -1140,7 +1145,7 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 		public final boolean headless;
 
 		public GameInput(RNG stable, Global global, Coord screenSize, int desiredMapCellSize, ArrayBuilder<T> ab,
-				HColorCenter<T> icf, LevelGenerator lg, ITextMapsInAssetsLoader textMaploader,
+				HColorCenter<T> icf, LevelGenerator<T> lg, ITextMapsInAssetsLoader textMaploader,
 				AchievementsAndHighScoresCenter ac, /* @Nullable */ com.hgames.core.player.Class clazz,
 				boolean headless) {
 			this.stable = stable;

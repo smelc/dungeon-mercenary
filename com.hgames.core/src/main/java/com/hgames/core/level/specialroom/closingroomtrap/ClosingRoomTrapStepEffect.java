@@ -37,7 +37,7 @@ import squidpony.squidmath.Coord;
 /**
  * @author smelC
  */
-final class ClosingRoomTrapStepEffect implements IEventHandler {
+final class ClosingRoomTrapStepEffect<T> implements IEventHandler<T> {
 
 	private static final long serialVersionUID = 8737343558602569460L;
 
@@ -58,12 +58,12 @@ final class ClosingRoomTrapStepEffect implements IEventHandler {
 	}
 
 	@Override
-	public void preMove(IGame<?> game, IAnimate ae, Coord cdest) {
+	public void preMove(IGame<T> game, IAnimate ae, Coord cdest) {
 		/* Nothing to do */
 	}
 
 	@Override
-	public void postPlacement(Game<?> game, IAnimate ae, Coord cdest, boolean placementOrMove) {
+	public void postPlacement(Game<T> game, IAnimate ae, Coord cdest, boolean placementOrMove) {
 		if (!ae.isPlayer() || placementOrMove)
 			return;
 		final Level<?> level = ae.getLevel();
@@ -84,12 +84,12 @@ final class ClosingRoomTrapStepEffect implements IEventHandler {
 	}
 
 	@Override
-	public void pickup(Game<?> game, Level<?> level, IAnimate animate, Item pickedUp, Coord where) {
+	public void pickup(Game<T> game, Level<T> level, IAnimate animate, Item pickedUp, Coord where) {
 		/* Nothing done */
 	}
 
 	@Override
-	public void removeAnimate(Game<?> game, IAnimate ae, boolean kill) {
+	public void removeAnimate(Game<T> game, IAnimate ae, boolean kill) {
 		/* Nothing to do */
 	}
 

@@ -58,7 +58,7 @@ public class LevelGeneratorTest {
 
 		final HAssetManager assetManager = new HAssetManager();
 		final ITextMapsInAssetsLoader assetLoader = new TextMapsInAssetsLoader(assetManager);
-		final LevelGenerator lg = new DMLevelGenerator(assetLoader, stable, headless);
+		final LevelGenerator<Color> lg = new DMLevelGenerator<Color>(assetLoader, stable, headless);
 		final HPool pool = new HPoolImpl();
 		final Global global = new Global(pool, Language.ENGLISH, detail);
 		final ArrayBuilder<Color> ab = ColorArrayBuilder.INSTANCE;
@@ -82,7 +82,7 @@ public class LevelGeneratorTest {
 	}
 
 	private static <T> void buildLevel(Global global, RNG stable, RNG detail, ArrayBuilder<T> ab, HColorCenter<T> hcc,
-			LevelGenerator lg, int depth) throws UnbuildableLevel {
+			LevelGenerator<T> lg, int depth) throws UnbuildableLevel {
 		final ILevelBuildingInstructions instructions = lg.getBuildingInstructions(global.pool, depth);
 		hcc.setLevelColors(lg.getGridColors(depth));
 		final Dungeon dungeon = instructions.getDungeonPrepper().getDungeon();
@@ -91,7 +91,7 @@ public class LevelGeneratorTest {
 		final Layers<T> layers = new Layers<T>(ab, width, height);
 		final LevelInput<T> levelInput = new LevelInput<T>(global, ab, hcc, layers, width, height, instructions);
 		@SuppressWarnings("unused")
-		final Level<T> level = new Level<>(levelInput, lg, stable, detail, depth);
+		final Level<T> level = new Level<T>(levelInput, lg, stable, detail, depth);
 	}
 
 }

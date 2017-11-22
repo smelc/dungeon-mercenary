@@ -9,11 +9,13 @@ import com.hgames.rhogue.zone.Zone;
 
 /**
  * @author smelC
+ * @param <T>
+ *            The type of colors
  */
-public class SpecialRoomCreatorResult {
+public class SpecialRoomCreatorResult<T> {
 
 	protected final Zone zone;
-	protected final /* @Nullable */ IEventHandler stepEffect;
+	protected final /* @Nullable */ IEventHandler<T> stepEffect;
 	private List<Zone> redCarpetZones;
 	private final boolean acceptsRandomItems;
 
@@ -23,7 +25,8 @@ public class SpecialRoomCreatorResult {
 	 * @param stepEffect
 	 *            The step effect to install in the Level, or null if none.
 	 */
-	public SpecialRoomCreatorResult(Zone zone, boolean acceptsRandomItems, /* @Nullable */ IEventHandler stepEffect) {
+	public SpecialRoomCreatorResult(Zone zone, boolean acceptsRandomItems,
+			/* @Nullable */ IEventHandler<T> stepEffect) {
 		this.zone = zone;
 		this.acceptsRandomItems = acceptsRandomItems;
 		this.stepEffect = stepEffect;
@@ -73,7 +76,7 @@ public class SpecialRoomCreatorResult {
 		return stepEffect != null;
 	}
 
-	public /* @Nullable */ IEventHandler getEventHandler() {
+	public /* @Nullable */ IEventHandler<T> getEventHandler() {
 		return stepEffect;
 	}
 

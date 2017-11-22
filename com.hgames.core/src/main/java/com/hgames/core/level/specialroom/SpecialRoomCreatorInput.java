@@ -30,7 +30,7 @@ public final class SpecialRoomCreatorInput {
 
 	private final HPool pool;
 
-	private final LevelGenerator lg;
+	private final LevelGenerator<?> lg;
 	/** The item generator for the level */
 	private final IItemGenerator iig;
 	private final RNG stable;
@@ -56,7 +56,7 @@ public final class SpecialRoomCreatorInput {
 	 *            implementors should likely hit this list from the end. This list
 	 *            should be muted when an item is consumed.
 	 */
-	public SpecialRoomCreatorInput(HPool pool, LevelGenerator lg, IItemGenerator iig, RNG stable, RNG detail,
+	public SpecialRoomCreatorInput(HPool pool, LevelGenerator<?> lg, IItemGenerator iig, RNG stable, RNG detail,
 			Level<?> level, Set<Coord> pathBetweenStairs, SpecialRoomZones availables, List<Item> items) {
 		this.pool = pool;
 		this.lg = lg;

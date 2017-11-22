@@ -151,7 +151,7 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 	protected transient Layers<T> layers;
 
 	protected final double torchesRadius;
-	private transient ILevelAddService addService;
+	private transient ILevelAddService<T> addService;
 	private transient ILevelFovService fovService;
 	private transient ILevelMapService mapService;
 
@@ -216,7 +216,7 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 	 */
 	List<Zone> redCarpetZones = null;
 
-	protected final List<IEventHandler> stepEffects;
+	protected final List<IEventHandler<T>> stepEffects;
 
 	public transient Item phantom;
 
@@ -245,13 +245,13 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 	 *            A depth greater in {@link #STARTING_DEPTH}-{@link #MAX_DEPTH}.
 	 * @throws UnbuildableLevel
 	 */
-	public Level(LevelInput<T> levelInput, LevelGenerator lg, RNG stable, RNG detail, int depth)
+	public Level(LevelInput<T> levelInput, LevelGenerator<T> lg, RNG stable, RNG detail, int depth)
 			throws UnbuildableLevel {
 		this.colorCenter = levelInput.icf;
 		this.depth = depth;
 		this.layers = levelInput.layers;
 		this.torchesRadius = lg.getTorchesRadius();
-		this.addService = new LevelAddService(this);
+		this.addService = new LevelAddService<T>(this);
 		this.fovService = new LevelFovService<T>(this);
 		this.mapService = new LevelMapService(this);
 
@@ -276,9 +276,9 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 		assert grid.getHeight() == getHeight();
 		final List<Coord> doors = pair.getSnd();
 
-		this.stepEffects = new ArrayList<IEventHandler>();
+		this.stepEffects = new ArrayList<IEventHandler<T>>();
 
-		stepEffects.add(new StepEffect(this));
+		stepEffects.add(new StepEffect<T>(this));
 
 		{
 			this.backgroundColors = levelInput.array;
@@ -351,15 +351,15 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 		assert invariant(levelInput.global);
 	}
 
-	private void createSpecialRooms(LevelGenerator lg, RNG stable, RNG detail, final IItemGenerator iig,
+	private void createSpecialRooms(LevelGenerator<T> lg, RNG stable, RNG detail, final IItemGenerator iig,
 			final List<Item> items, final HPool pool, List<Zone> forbiddenZonesForItems,
 			EnumMultiset<QuestKind> questsDone) {
-		final List<SpecialRoomCreator> srcreators = lg.getSpecialRoomCreators(depth);
+		final List<SpecialRoomCreator<T>> srcreators = lg.getSpecialRoomCreators(depth);
 		if (srcreators == null || srcreators.isEmpty())
 			return;
 		boolean needClassical = false;
 		boolean needCorridors = false;
-		for (SpecialRoomCreator creator : srcreators) {
+		for (SpecialRoomCreator<T> creator : srcreators) {
 			switch (creator.getSpecialZoneKind()) {
 			case CLASSICAL:
 				needClassical |= true;
@@ -378,8 +378,8 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 		availables.removeZonesAdjacentTo(exit);
 		final SpecialRoomCreatorInput input = new SpecialRoomCreatorInput(pool, lg, iig, stable, detail, this,
 				Collections.unmodifiableSet(mandatoryPath), availables, items);
-		for (SpecialRoomCreator srcreator : srcreators) {
-			final SpecialRoomCreatorResult created = srcreator.create(input);
+		for (SpecialRoomCreator<T> srcreator : srcreators) {
+			final SpecialRoomCreatorResult<T> created = srcreator.create(input);
 			if (created == null) {
 				if (Global.DEBUG)
 					Global.infoLog(Tags.GENERATION, srcreator.getSpecialRoomKind() + " could not find a matching zone");
@@ -575,7 +575,7 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 		this.layers = levelInput.layers;
 		this.canGo = new CanGo(this);
 
-		this.addService = new LevelAddService(this);
+		this.addService = new LevelAddService<T>(this);
 		this.fovService = new LevelFovService<T>(this);
 		this.mapService = new LevelMapService(this);
 
@@ -624,7 +624,7 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 			fovService.free();
 	}
 
-	public ILevelAddService getAddService() {
+	public ILevelAddService<T> getAddService() {
 		return addService;
 	}
 
@@ -648,7 +648,7 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 	 * @return Whether the move was done. It must be {@code true}, otherwise a crash
 	 *         was avoided.
 	 */
-	public boolean move(Game<?> game, IAnimate ge, Coord cdest) {
+	public boolean move(Game<T> game, IAnimate ge, Coord cdest) {
 		final Coord gec = ge.toCoord();
 
 		final int nbse = stepEffects.size();
@@ -685,7 +685,7 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 		{
 			BitSet toRemove = null;
 			for (int i = 0; i < nbse; i++) {
-				final IEventHandler stepEffect = stepEffects.get(i);
+				final IEventHandler<T> stepEffect = stepEffects.get(i);
 				/* Can do a lot of stuff */
 				stepEffect.postPlacement(game, ge, cdest, false);
 				if (stepEffect.shouldBeRemoved()) {
@@ -718,7 +718,7 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 	 *            {@link IAnimate#toCoord()}.
 	 * @param recovery
 	 */
-	public void remove(/* @Nullable */ Game<?> game, IAnimate element, boolean kill, /* @Nullable */ Coord c,
+	public void remove(/* @Nullable */ Game<T> game, IAnimate element, boolean kill, /* @Nullable */ Coord c,
 			boolean recovery) {
 		assert !kill || element.getHealth() <= 0;
 
@@ -748,7 +748,7 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 			BitSet toRemove = null;
 			final int nbeh = stepEffects.size();
 			for (int i = 0; i < nbeh; i++) {
-				final IEventHandler eh = stepEffects.get(i);
+				final IEventHandler<T> eh = stepEffects.get(i);
 				eh.removeAnimate(game, element, kill);
 				if (eh.shouldBeRemoved()) {
 					if (toRemove == null)
@@ -1299,7 +1299,7 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 		return backgroundColors[x][y];
 	}
 
-	public List<IEventHandler> getEventHandlers() {
+	public List<IEventHandler<T>> getEventHandlers() {
 		return stepEffects;
 	}
 
@@ -1601,7 +1601,7 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 		return Pair.of(res, doors);
 	}
 
-	private void placeCorpses(LevelGenerator lg, RNG stable) {
+	private void placeCorpses(LevelGenerator<T> lg, RNG stable) {
 		final int nbCorpses = lg.getNumberOfCorpses(depth);
 
 		final IMonstersFactory<MKind, IAnimate> mf = new Monsters.MonstersFactory(stable);
@@ -1648,8 +1648,8 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 			Global.logIfDebug(Tags.GENERATION, "Placed " + placeds + " corpses", false);
 	}
 
-	private void closeDoors(RNG stable, RNG detail, LevelGenerator lg, Set<Coord> pathBetweenStairs, List<Coord> doors_,
-			List<Item> placedItems) {
+	private void closeDoors(RNG stable, RNG detail, LevelGenerator<T> lg, Set<Coord> pathBetweenStairs,
+			List<Coord> doors_, List<Item> placedItems) {
 		int nb = lg.getNumberOfClosedDoors(depth);
 		if (nb <= 0)
 			/* Nothing to do */

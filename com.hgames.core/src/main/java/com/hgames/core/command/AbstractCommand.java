@@ -36,16 +36,16 @@ public abstract class AbstractCommand implements Command {
 	}
 
 	@Override
-	public final void execute(Game<?> game, IAnimate player) {
+	public final <T> void execute(Game<T> game, IAnimate player) {
 		if (!isReady()) {
 			Global.errLog(Tags.INPUT, "Trying to execute non-ready command: " + this);
 			return;
 		}
 		execute0(game, player);
 		game.putAllOnScreen();
-    }
+	}
 
-	protected abstract void execute0(Game<?> game, IAnimate player);
+	protected abstract <T> void execute0(Game<T> game, IAnimate player);
 
 	@Override
 	public final String toString() {

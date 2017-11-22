@@ -56,7 +56,7 @@ import squidpony.squidmath.Coord;
  */
 public final class BombOrBarrelEvent<T> extends IEvent.Skeleton<T> {
 
-	protected final Level<?> level;
+	protected final Level<T> level;
 	protected final BombOrBarrel bombOrBarrel;
 	protected final int delay;
 
@@ -93,7 +93,7 @@ public final class BombOrBarrelEvent<T> extends IEvent.Skeleton<T> {
 	 *            Give an instance of {@link BarrelAboutToBlow} if you're blowing a
 	 *            barrel out of thin air.
 	 */
-	public BombOrBarrelEvent(Game<T> game, Level<?> level, BombOrBarrel bomb) {
+	public BombOrBarrelEvent(Game<T> game, Level<T> level, BombOrBarrel bomb) {
 		super(game);
 		this.level = level;
 		this.bombOrBarrel = bomb;

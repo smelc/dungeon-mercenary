@@ -16,8 +16,10 @@ import squidpony.squidmath.RNG;
  * Methods to add stuff to instances of {@link Level}.
  * 
  * @author smelC
+ * @param <T>
+ *            The type of colors
  */
-public interface ILevelAddService {
+public interface ILevelAddService<T> {
 
 	/**
 	 * @param alts
@@ -25,7 +27,7 @@ public interface ILevelAddService {
 	 * @param dry
 	 *            {@code true} if this call should just check conditions.
 	 */
-	public boolean addAnimateElementAtOrFallback(Game<?> game, boolean initial, IAnimate ae, Coord c, RNG detail,
+	public boolean addAnimateElementAtOrFallback(Game<T> game, boolean initial, IAnimate ae, Coord c, RNG detail,
 			/* @Nullable */ Collection<? extends Coord> alts, boolean dry);
 
 	/**
@@ -35,7 +37,7 @@ public interface ILevelAddService {
 	 * @param dry
 	 *            {@code true} if this call should just check conditions.
 	 */
-	public boolean addAnimateElementAtOrFallback(Game<?> game, boolean initial, IAnimate ae, Coord c, RNG detail,
+	public boolean addAnimateElementAtOrFallback(Game<T> game, boolean initial, IAnimate ae, Coord c, RNG detail,
 			Direction[] alts, boolean dry);
 
 	/**
@@ -57,7 +59,7 @@ public interface ILevelAddService {
 	 * @param dry
 	 *            {@code true} if this call should just check conditions.
 	 */
-	public boolean addAnimateElementAt(Game<?> game, boolean initial, IAnimate ae, Coord c,
+	public boolean addAnimateElementAt(Game<T> game, boolean initial, IAnimate ae, Coord c,
 			/* @Nullable */ Direction[] alts, boolean dry);
 
 	/**
@@ -67,7 +69,7 @@ public interface ILevelAddService {
 	 * @param ae
 	 * @return Whether {@code ae} could be added.
 	 */
-	public boolean addAnimateElementAtRandomLocation(Game<?> game, boolean initial, IAnimate ae, RNG detail,
+	public boolean addAnimateElementAtRandomLocation(Game<T> game, boolean initial, IAnimate ae, RNG detail,
 			boolean dry);
 
 	/** @return The number of barrel(s) placed */

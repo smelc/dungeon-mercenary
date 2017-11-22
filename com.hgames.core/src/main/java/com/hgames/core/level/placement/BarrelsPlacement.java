@@ -42,7 +42,7 @@ public class BarrelsPlacement extends LevelPlacement {
 	}
 
 	/** Method called when building a level */
-	public void placeBarrels(LevelGenerator lg, DungeonPrepper gmap) {
+	public void placeBarrels(LevelGenerator<?> lg, DungeonPrepper gmap) {
 		final Map<Coord, BarrelKind> barrels = instructions.getBarrels();
 		if (barrels != null) {
 			placeBarrelsAsInstructed(barrels);

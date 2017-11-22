@@ -30,7 +30,7 @@ import squidpony.squidmath.Coord;
 /**
  * @author smelC
  */
-final class TreasureChoiceRoomStepEffect implements IEventHandler {
+final class TreasureChoiceRoomStepEffect<T> implements IEventHandler<T> {
 
 	private final Zone redCarpet;
 	private final Set<Coord> whereItemsAre;
@@ -46,18 +46,18 @@ final class TreasureChoiceRoomStepEffect implements IEventHandler {
 	}
 
 	@Override
-	public void preMove(IGame<?> game, IAnimate ae, Coord cdest) {
+	public void preMove(IGame<T> game, IAnimate ae, Coord cdest) {
 		/* Nothing to do */
 	}
 
 	@Override
-	public void postPlacement(Game<?> game, IAnimate ae, Coord cdest, boolean placementOrMove) {
+	public void postPlacement(Game<T> game, IAnimate ae, Coord cdest, boolean placementOrMove) {
 		if (!ae.isPlayer() || placementOrMove)
 			return;
 		if (!entered && redCarpet.contains(cdest)) {
 			final IMessageService ms = game.getMessageService();
 			final IMessages msgs = game.getMessages();
-			final GameExtras<?> extras = game.getExtras();
+			final GameExtras<T> extras = game.getExtras();
 			final ShortcutSuggestionKind ssk = ShortcutSuggestionKind.DESCRIBE;
 			final boolean shouldSuggestShortcut = extras.wasNeverSuggestedSoFar(ssk);
 			final char[] shortcuts;
@@ -75,7 +75,7 @@ final class TreasureChoiceRoomStepEffect implements IEventHandler {
 	}
 
 	@Override
-	public void pickup(final Game<?> game, final Level<?> pickupLevel, IAnimate animate, Item pickedUp, Coord where) {
+	public void pickup(final Game<T> game, final Level<T> pickupLevel, IAnimate animate, Item pickedUp, Coord where) {
 		if (toRemove) {
 			assert false;
 			return;
@@ -138,7 +138,7 @@ final class TreasureChoiceRoomStepEffect implements IEventHandler {
 	}
 
 	@Override
-	public void removeAnimate(Game<?> game, IAnimate ae, boolean kill) {
+	public void removeAnimate(Game<T> game, IAnimate ae, boolean kill) {
 		/* Nothing to do */
 	}
 

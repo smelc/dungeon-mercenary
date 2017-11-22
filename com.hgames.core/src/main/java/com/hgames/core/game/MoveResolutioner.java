@@ -85,7 +85,8 @@ public final class MoveResolutioner<T> {
 	 * @param animate
 	 */
 	public void makeMonsterFallToNextLevel(IAnimate animate) {
-		final Level<?> current = animate.getLevel();
+		@SuppressWarnings("unchecked")
+		final Level<T> current = (Level<T>) animate.getLevel();
 		if (current == null) {
 			Global.errLog(Tags.GAME, "Element is levelless: " + animate + ". Cannot make it fall to next level");
 			return;
@@ -101,7 +102,7 @@ public final class MoveResolutioner<T> {
 			final IMessages messages = global.messages;
 			current.remove(game, animate, false, null, false);
 			final int targetDepth = current.depth + 1;
-			final Level<?> levelAtDepth = game.getLevelAtDepth(targetDepth);
+			final Level<T> levelAtDepth = game.getLevelAtDepth(targetDepth);
 			if (levelAtDepth == null) {
 				Global.infoLog(Tags.GAME,
 						"As level " + targetDepth + " doesn't exist, recording it for the level's creation");
@@ -144,7 +145,7 @@ public final class MoveResolutioner<T> {
 		}
 	}
 
-	public void safeMakeFallToNextLevel(Level<?> fallingFrom, Movable toAdd, Coord dest,
+	public void safeMakeFallToNextLevel(Level<T> fallingFrom, Movable toAdd, Coord dest,
 			/* @Nullable */ Coord locationToRemoveFrom) {
 		try {
 			makeFallToNextLevel(fallingFrom, toAdd, dest, locationToRemoveFrom);
@@ -165,7 +166,7 @@ public final class MoveResolutioner<T> {
 	 *            {@code fallingFrom}, or null.
 	 * @throws PlayerChangeLevelException
 	 */
-	public void makeFallToNextLevel(Level<?> fallingFrom, Movable toAdd, Coord dest,
+	public void makeFallToNextLevel(Level<T> fallingFrom, Movable toAdd, Coord dest,
 			/* @Nullable */ Coord locationToRemoveFrom) throws PlayerChangeLevelException {
 		final boolean intoTheAbyss = fallingFrom.depth == Level.MAX_DEPTH;
 		switch (toAdd.getMovableKind()) {
@@ -193,7 +194,7 @@ public final class MoveResolutioner<T> {
 		case ITEM:
 			if (!intoTheAbyss) {
 				final int destinationDepth = fallingFrom.depth + 1;
-				final Level<?> toAddTo = addToNewDepth(destinationDepth, toAdd);
+				final Level<T> toAddTo = addToNewDepth(destinationDepth, toAdd);
 				if (toAddTo != null) {
 					assert toAdd.getMovableKind() != MovableKind.ANIMATE || !((IAnimate) toAdd).isPlayer();
 					addToLevelApproximatelyAt(true, dest, toAddTo, toAdd);
@@ -218,7 +219,8 @@ public final class MoveResolutioner<T> {
 	 * @return Whether the swap could be done.
 	 */
 	public boolean swap(IAnimate a1, IAnimate a2, boolean dry) {
-		final Level<?> level = a1.getLevel();
+		@SuppressWarnings("unchecked")
+		final Level<T> level = (Level<T>) a1.getLevel();
 		if (level != a2.getLevel()) {
 			Global.errLog(Tags.GAME, "Cannot swap animates that aren't in the same level (" + a1 + " and " + a2 + ")");
 			return false;
@@ -293,7 +295,7 @@ public final class MoveResolutioner<T> {
 	}
 
 	/** @return Whether {@code toAdd} got added */
-	private boolean addToLevelApproximatelyAt(boolean initial, Coord destination, Level<?> toAddTo, Movable toAdd) {
+	private boolean addToLevelApproximatelyAt(boolean initial, Coord destination, Level<T> toAddTo, Movable toAdd) {
 		final RNG detail = game.getGlobal().detailRNG;
 		switch (toAdd.getMovableKind()) {
 		case ANIMATE:
@@ -335,7 +337,7 @@ public final class MoveResolutioner<T> {
 			if (dry)
 				return TryMoveResult.CONSUMED;
 
-			final Level<?> novel;
+			final Level<T> novel;
 			try {
 				novel = changeLevel(down, element);
 			} catch (DeathByBeyondLastLevelException e) {
@@ -372,7 +374,8 @@ public final class MoveResolutioner<T> {
 			};
 			throw new Game.PlayerChangeLevelException(r);
 		} else {
-			final Level<?> now = element.getLevel();
+			@SuppressWarnings("unchecked")
+			final Level<T> now = (Level<T>) element.getLevel();
 			final int destDepth = now.depth + (down ? 1 : -1);
 			if (destDepth < Level.STARTING_DEPTH || Level.MAX_DEPTH < destDepth) {
 				Global.errLog(Tags.GAME,
@@ -571,12 +574,12 @@ public final class MoveResolutioner<T> {
 	 *         caller has nothing to do). Otherwise the existing level, to which you
 	 *         should add {@code addable} yourself.
 	 */
-	Level<?> addToNewDepth(int depth, Movable addable) {
+	Level<T> addToNewDepth(int depth, Movable addable) {
 		if (Level.MAX_DEPTH < depth)
 			/* Nothing to do, fall beyond last level */
 			return null;
 
-		final Level<?> existing = game.getLevelAtDepth(depth);
+		final Level<T> existing = game.getLevelAtDepth(depth);
 		if (existing == null) {
 			List<Movable> list = toAddToNewDepth.get(depth);
 			if (list == null) {
@@ -596,7 +599,7 @@ public final class MoveResolutioner<T> {
 	 * @return The new level
 	 * @throws DeathByBeyondLastLevelException
 	 */
-	private Level<?> changeLevel(boolean down, IAnimate player) throws DeathByBeyondLastLevelException {
+	private Level<T> changeLevel(boolean down, IAnimate player) throws DeathByBeyondLastLevelException {
 		int frustration = 0;
 		final int bound = 32;
 		while (frustration < bound) {
@@ -769,7 +772,7 @@ public final class MoveResolutioner<T> {
 		return true;
 	}
 
-	private void addAddables(Level<?> next, List<Movable> list) {
+	private void addAddables(Level<T> next, List<Movable> list) {
 		if (list == null)
 			return;
 		assert !list.isEmpty() : "Useless call";

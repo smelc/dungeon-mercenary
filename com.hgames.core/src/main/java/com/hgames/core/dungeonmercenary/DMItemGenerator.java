@@ -18,6 +18,7 @@ import com.hgames.core.item.spell.SpellImpl;
 import com.hgames.core.level.Level;
 import com.hgames.core.level.LevelGenerator;
 import com.hgames.core.level.specialroom.SpecialRoomCreator;
+import com.hgames.lib.color.IColor;
 import com.hgames.rhogue.Tags;
 
 import squidpony.squidmath.LightRNG;
@@ -298,14 +299,14 @@ final class DMItemGenerator extends IItemGenerator.Skeleton {
 		System.out.println("About to generate items until depth " + Level.MAX_DEPTH);
 		final DMItemGenerator igen = new DMItemGenerator();
 		final RNG stable = new RNG(new LightRNG());
-		final LevelGenerator lgen = new DMLevelGenerator(null, stable, true);
+		final LevelGenerator<IColor> lgen = new DMLevelGenerator<IColor>(null, stable, true);
 		for (int i = 1; i <= Level.MAX_DEPTH; i++) {
 			System.out.println("At depth " + i + ":");
 			for (Item item : igen.getItems(stable, i))
 				System.out.println("  " + item.toString());
-			final List<SpecialRoomCreator> creators = lgen.getSpecialRoomCreators(i);
+			final List<? extends SpecialRoomCreator<?>> creators = lgen.getSpecialRoomCreators(i);
 			if (creators != null) {
-				for (SpecialRoomCreator creator : creators) {
+				for (SpecialRoomCreator<?> creator : creators) {
 					switch (creator.getSpecialRoomKind()) {
 					case ASSASSIN_CORRIDOR:
 					case CLOSING_ROOM_TRAP:
