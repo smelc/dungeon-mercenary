@@ -17,6 +17,7 @@ import com.hgames.core.item.potion.Potion.PotionActionKind;
 import com.hgames.core.item.potion.PotionSolver;
 import com.hgames.core.level.ILevelFovService;
 import com.hgames.core.level.Level;
+import com.hgames.core.level.specialroom.statues.CrackStatueTrigger;
 import com.hgames.lib.Exceptions;
 import com.hgames.lib.color.IColor;
 import com.hgames.lib.color.ImmutableIColor;
@@ -172,7 +173,8 @@ public final class PotionSpillEvent<T> extends IEvent.Skeleton<T> {
 					if (!dry) {
 						final Statue statue = (Statue) wall;
 						final Scheduler scheduler = game.getScheduler();
-						scheduler.schedule(new NegateStatueEvent<T>(game, level, statue, coord));
+						scheduler.schedule(
+								new CrackStatueEvent<T>(game, level, statue, coord, CrackStatueTrigger.NEGATION));
 					}
 					return true;
 				case FURY:

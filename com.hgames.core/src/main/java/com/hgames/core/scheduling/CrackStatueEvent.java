@@ -8,7 +8,10 @@ import com.hgames.core.gridelement.floor.FloorTerrain;
 import com.hgames.core.gridelement.wall.Statue;
 import com.hgames.core.level.Level;
 import com.hgames.core.level.Level.DestroyKind;
+import com.hgames.core.level.specialroom.statues.CrackStatueTrigger;
+import com.hgames.core.messages.IMessages;
 import com.hgames.lib.Exceptions;
+import com.hgames.rhogue.game.IMessageService;
 
 import squidpony.squidmath.Coord;
 
@@ -20,38 +23,51 @@ import squidpony.squidmath.Coord;
  * @param <T>
  *            The parameter of {@link Game}, i.e. the type of colors.
  */
-public final class NegateStatueEvent<T> extends IEvent.NonPermanentEvent<T> {
+public final class CrackStatueEvent<T> extends IEvent.NonPermanentEvent<T> {
 
 	/** 4, 3, 2, 1; or 3, 2, 1; or 2, 1. */
 	private final int delay;
 
 	private final Level<T> level;
 	private final Statue statue;
+	private final CrackStatueTrigger trigger;
 	private final Coord coord;
 
 	private static final int MIN_DELAY = 1;
 
 	private static final long serialVersionUID = 5341123223076996593L;
 
-	public NegateStatueEvent(Game<T> game, Level<T> level, Statue statue, Coord coord) {
-		this(game, level, statue, coord, game.getStableRNG().between(2, 5));
+	public CrackStatueEvent(Game<T> game, Level<T> level, Statue statue, Coord coord, CrackStatueTrigger trigger) {
+		this(game, level, statue, coord, game.getStableRNG().between(2, 5), trigger);
 
 		if (Boolean.TRUE.equals(level.getFovService().visibleByPlayersFOV(coord))) {
-			/*
-			 * So that message appears right when potion is thrown, not after one run of the
-			 * delay.
-			 */
-			game.getMessageService().write(game.getMessages().theNegationPotionLiquidSplahesTheStatue(statue, true));
+			final IMessageService ms = game.getMessageService();
+			final IMessages msgs = game.getMessages();
+			switch (trigger) {
+			case CELL_TRIGGER:
+				/* Nothing done */
+				ms.write(msgs.cracksAppearOnTheStatue(statue, true));
+				break;
+			case NEGATION:
+				/*
+				 * So that message appears right when potion is thrown, not after one run of the
+				 * delay.
+				 */
+				ms.write(msgs.theNegationPotionLiquidSplahesTheStatue(statue, true));
+				break;
+			}
 		}
 	}
 
-	private NegateStatueEvent(Game<T> game, Level<T> level, Statue statue, Coord coord, int delay) {
+	private CrackStatueEvent(Game<T> game, Level<T> level, Statue statue, Coord coord, int delay,
+			CrackStatueTrigger trigger) {
 		super(game);
 		assert MIN_DELAY <= delay;
 		this.delay = Math.max(MIN_DELAY, delay); // Math.max is a defense
 		this.level = level;
 		this.statue = statue;
 		this.coord = coord;
+		this.trigger = trigger;
 	}
 
 	@Override
@@ -61,7 +77,8 @@ public final class NegateStatueEvent<T> extends IEvent.NonPermanentEvent<T> {
 
 	@Override
 	public /* @Nullable */ IEvent next() {
-		return (!isValid() || doItNow()) ? null : new NegateStatueEvent<T>(game, level, statue, coord, delay - 1);
+		return (!isValid() || doItNow()) ? null
+				: new CrackStatueEvent<T>(game, level, statue, coord, delay - 1, trigger);
 	}
 
 	@Override
@@ -81,7 +98,17 @@ public final class NegateStatueEvent<T> extends IEvent.NonPermanentEvent<T> {
 			level.destroy(game.getDetailRNG(), DestroyKind.WALL, coord.x, coord.y, FloorTerrain.GRAVAS);
 			Statue.crackStatue(game, level, statue, coord, null);
 		} else if (Boolean.TRUE.equals(level.getFovService().visibleByPlayersFOV(coord))) {
-			game.getMessageService().write(game.getMessages().theNegationPotionLiquidSplahesTheStatue(statue, false));
+			final IMessageService ms = game.getMessageService();
+			final IMessages msgs = game.getMessages();
+			switch (trigger) {
+			case CELL_TRIGGER:
+				ms.write(msgs.cracksAppearOnTheStatue(statue, false));
+				return;
+			case NEGATION:
+				ms.write(msgs.theNegationPotionLiquidSplahesTheStatue(statue, false));
+				return;
+			}
+			throw Exceptions.newUnmatchedISE(trigger);
 		}
 	}
 

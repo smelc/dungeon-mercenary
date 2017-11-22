@@ -14,8 +14,8 @@ import com.hgames.core.gridelement.wall.Statue;
 import com.hgames.core.item.Item;
 import com.hgames.core.level.IEventHandler;
 import com.hgames.core.level.Level;
+import com.hgames.core.scheduling.CrackStatueEvent;
 import com.hgames.core.scheduling.IEvent;
-import com.hgames.core.scheduling.NegateStatueEvent;
 import com.hgames.lib.Exceptions;
 
 import squidpony.squidmath.Coord;
@@ -65,7 +65,8 @@ class CrackStatueEventHandler<T> implements IEventHandler<T> {
 			assert false;
 			return;
 		}
-		final Level<?> level = ae.getLevel();
+		@SuppressWarnings("unchecked")
+		final Level<T> level = (Level<T>) ae.getLevel();
 		if (level == null)
 			return;
 		final int proba = triggerProbability(cdest);
@@ -78,9 +79,8 @@ class CrackStatueEventHandler<T> implements IEventHandler<T> {
 		final boolean crackIt = game.getStableRNG().nextInt(101) <= proba;
 		if (!crackIt)
 			return;
-		@SuppressWarnings("unchecked")
-		final IEvent event = new NegateStatueEvent<T>(game, (Level<T>) level, (Statue) level.getMapCellAt(statue),
-				statue);
+		final IEvent event = new CrackStatueEvent<T>(game, level, (Statue) level.getMapCellAt(statue), statue,
+				CrackStatueTrigger.CELL_TRIGGER);
 		game.getScheduler().schedule(event);
 		shouldBeRemoved |= true;
 	}

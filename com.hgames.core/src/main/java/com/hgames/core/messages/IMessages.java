@@ -526,6 +526,13 @@ public interface IMessages extends com.hgames.rhogue.messages.IMessages {
 	 */
 	public String firstKill();
 
+	/**
+	 * @param statue
+	 * @param initial
+	 *            Whether it's first turn where the statue is cracking.
+	 */
+	public String cracksAppearOnTheStatue(Statue statue, boolean initial);
+
 	public String theDoorBurnsDown();
 
 	/**

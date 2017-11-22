@@ -121,6 +121,11 @@ public class EnglishMessagesTests {
 		System.out.println(msgs.theNegationPotionLiquidSplahesTheStatue(statue1, false));
 		System.out.println(msgs.theNegationPotionLiquidSplahesTheStatue(statue2, true));
 		System.out.println(msgs.theNegationPotionLiquidSplahesTheStatue(statue2, false));
+		System.out.println("---");
+		System.out.println(msgs.cracksAppearOnTheStatue(statue1, true));
+		System.out.println(msgs.cracksAppearOnTheStatue(statue1, false));
+		System.out.println(msgs.cracksAppearOnTheStatue(statue2, true));
+		System.out.println(msgs.cracksAppearOnTheStatue(statue2, false));
 	}
 
 }

@@ -1417,6 +1417,21 @@ public class EnglishMessages extends MessagesSkeleton {
 	}
 
 	@Override
+	public String cracksAppearOnTheStatue(Statue statue, boolean initial) {
+		final StringBuilder result = new StringBuilder();
+		if (initial) {
+			result.append("A tiny fissure appears on the ");
+			result.append(presentMonsterKind(statue.getMKind()));
+			result.append("'s statue.");
+		} else {
+			result.append("Fissures on the ");
+			result.append(presentMonsterKind(statue.getMKind()));
+			result.append("'s statue keep expanding.");
+		}
+		return result.toString();
+	}
+
+	@Override
 	public String theDoorBurnsDown() {
 		return "The door burns down.";
 	}
