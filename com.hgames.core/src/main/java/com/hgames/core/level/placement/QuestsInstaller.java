@@ -19,6 +19,7 @@ import com.hgames.core.level.LevelPlacement;
 import com.hgames.core.level.specialroom.SpecialRoomCreator;
 import com.hgames.core.monster.MKind;
 import com.hgames.core.monster.Monsters.MonstersFactory;
+import com.hgames.core.team.Team;
 import com.hgames.lib.collection.multiset.EnumMultiset;
 import com.hgames.rhogue.Tags;
 import com.hgames.rhogue.zone.Zone;
@@ -113,7 +114,7 @@ public class QuestsInstaller extends LevelPlacement {
 		nextMonster: while (0 < remaining) {
 			for (Coord c : stable.getRandomStartIterable(availables)) {
 				if (placeCorpse(null, c, true)) {
-					placeCorpse(mf.createMonster(MKind.SKELETON), c, false);
+					placeCorpse(mf.createWandering(Team.MONSTERS, MKind.SKELETON), c, false);
 					/*
 					 * No need to fill level#monsters, coz it's an engraved monster.
 					 */

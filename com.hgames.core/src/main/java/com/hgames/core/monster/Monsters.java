@@ -200,10 +200,15 @@ public class Monsters {
 			this.stable = stable;
 		}
 
+		/**
+		 * Deprecated, because it is bad practice to call this too general method,
+		 * prefer calling a method that takes the team/AI state in parameter.
+		 */
 		@Override
+		@Deprecated
 		public IAnimate create(MKind identifier) {
 			// FIXME CH Handle that some monsters are always sleeping initially.
-			return createMonster(identifier);
+			return createWandering(identifier);
 		}
 
 		public IAnimate create(Team team, MKind mkind, AI mas) {
@@ -224,7 +229,7 @@ public class Monsters {
 			case CHAOS_FAIRY:
 				return newChaosFairy(team, mas);
 			case WHITE_GHOST:
-				return newWhiteGhost(mas);
+				return newWhiteGhost(team, mas);
 			case GOBLIN:
 				return newGoblin(team, false, mas);
 			case GOBLIN_ASSASSIN:
@@ -289,19 +294,14 @@ public class Monsters {
 
 		/**
 		 * @param mkind
-		 * @return A non-sleeping monster whose team if {@link Team#MONSTERS}.
-		 */
-		public IAnimate createMonster(MKind mkind) {
-			return createMonster(mkind, false);
-		}
-
-		/**
-		 * @param mkind
 		 * @param mas
 		 * @return A monster. Maybe sleeping, maybe not.
 		 */
 		public IAnimate createMonster(MKind mkind, AI mas) {
-			return create(Team.MONSTERS, mkind, mas);
+			assert mkind.getDefaultTeam() == Team.MONSTERS;
+			final IAnimate result = create(mkind.getDefaultTeam(), mkind, mas);
+			assert result.getTeam() == Team.MONSTERS;
+			return result;
 		}
 
 		/**
@@ -310,15 +310,37 @@ public class Monsters {
 		 * @return An element in the monster's team.
 		 */
 		public IAnimate createMonster(MKind mkind, boolean sleeping) {
-			return create(Team.MONSTERS, mkind, new AI(sleeping ? AIState.SLEEPING : AIState.WANDERING));
+			assert mkind.getDefaultTeam() == Team.MONSTERS;
+			final IAnimate result = create(Team.MONSTERS, mkind,
+					new AI(sleeping ? AIState.SLEEPING : AIState.WANDERING));
+			assert result.getTeam() == Team.MONSTERS;
+			return result;
 		}
 
 		/**
-		 * @return A non-player non-sleeping monster in team {@link Team#MONSTERS}.
+		 * @return A non-player awake monster in team {@link Team#MONSTERS}.
 		 */
 		public IAnimate createRandomMonster() {
-			return createMonster(MKind.getRandomMonster(stable));
+			final IAnimate result = createWandering(MKind.getRandomMonster(stable));
+			assert result.getTeam() == Team.MONSTERS;
+			return result;
 		}
+
+		// FIXME CH Deprecate me, take AIState in parameter
+		public IAnimate createWandering(Team team, MKind mkind) {
+			return create(team, mkind, new AI(AIState.WANDERING));
+		}
+
+		/**
+		 * @param mkind
+		 * @return Some non-sleeping animate. FIXME CH Is that true for dragons ?
+		 */
+		// FIXME CH Deprecate me, take AIState in parameter
+		public IAnimate createWandering(MKind mkind) {
+			return create(mkind.getDefaultTeam(), mkind, new AI(AIState.WANDERING));
+		}
+
+		// Method below should NOT ignore the Team
 
 		/** @return A dragon at {@code (0,0)}. */
 		private IAnimate newDragon(Team team, AI mas, DragonColor color, boolean baby) {
@@ -350,9 +372,8 @@ public class Monsters {
 		}
 
 		/** @return A ghost at (0, 0). */
-		private IAnimate newWhiteGhost(AI mas) {
-			return build(IRace.VANILLA_MONSTER, Team.NEUTRAL, MKind.WHITE_GHOST, 1, mas, null,
-					Inventories.KOBOLD_INVENTORY);
+		private IAnimate newWhiteGhost(Team team, AI mas) {
+			return build(IRace.VANILLA_MONSTER, team, MKind.WHITE_GHOST, 1, mas, null, Inventories.KOBOLD_INVENTORY);
 		}
 
 		/** @return A goblin at (0, 0). */

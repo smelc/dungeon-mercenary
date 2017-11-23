@@ -39,7 +39,7 @@ public class InvokeCommand extends AbstractCommand {
 			return;
 		}
 		final MonstersFactory mf = new MonstersFactory(game.getStableRNG());
-		final IAnimate monster = mf.createMonster(mkind);
+		final IAnimate monster = mf.createWandering(ally ? Team.PLAYER_ALLIES : Team.MONSTERS, mkind);
 		@SuppressWarnings("unchecked")
 		final Level<T> level = (Level<T>) player.getLevel();
 		if (level == null)
@@ -61,8 +61,6 @@ public class InvokeCommand extends AbstractCommand {
 			Global.infoLog(Tags.GAME, "Cannot find a destination for the invokation");
 			return;
 		}
-		if (ally)
-			monster.setTeam(Team.PLAYER_ALLIES);
 		monster.setCoord(dest);
 		final IAnimation apparition = ApparitionAnimation.createNineCircle(game, level,
 				Lists.newSingletonArrayList(monster), Colors.WHITE, Colors.WHITE, null);

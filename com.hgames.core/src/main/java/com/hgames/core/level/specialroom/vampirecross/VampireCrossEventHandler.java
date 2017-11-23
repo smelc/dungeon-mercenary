@@ -21,6 +21,7 @@ import com.hgames.core.level.Level;
 import com.hgames.core.messages.IMessages;
 import com.hgames.core.monster.MKind;
 import com.hgames.core.monster.Monsters.MonstersFactory;
+import com.hgames.core.team.Team;
 import com.hgames.lib.color.Colors;
 import com.hgames.lib.color.IColor;
 import com.hgames.rhogue.Tags;
@@ -80,7 +81,8 @@ public class VampireCrossEventHandler<T> implements IEventHandler<T> {
 		IAnimate vampire = null;
 		for (Coord spot : apparitionsSpots) {
 			if (!isCoordBusy(level, spot)) {
-				final IAnimate monster = mf.createMonster(i == 0 ? MKind.YOUNG_VAMPIRE : MKind.SKELETON);
+				final IAnimate monster = mf.createWandering(Team.MONSTERS,
+						i == 0 ? MKind.YOUNG_VAMPIRE : MKind.SKELETON);
 				if (vampire == null)
 					vampire = monster;
 				monster.setCoord(spot);

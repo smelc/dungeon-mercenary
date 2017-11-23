@@ -370,7 +370,7 @@ public class DMLevelGenerator<T> implements LevelGenerator<T> {
 		final List<Statue> result = Lists.newArrayListWithExpectedSize(nb);
 		while (0 < nb) {
 			final MKind mk = MKind.getRandomMonster(stable);
-			final IAnimate animate = mf.createMonster(mk);
+			final IAnimate animate = mf.createWandering(Team.MONSTERS, mk);
 			assert animate.getTeam() == Team.MONSTERS;
 			result.add(Statue.createStableStatue(stable, animate));
 			nb--;

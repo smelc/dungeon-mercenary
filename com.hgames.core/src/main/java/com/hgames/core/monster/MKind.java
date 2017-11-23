@@ -11,6 +11,7 @@ import com.hgames.core.gridelement.wall.Chest;
 import com.hgames.core.group.IGroup.GroupKind;
 import com.hgames.core.item.IRunic.RunicKind;
 import com.hgames.core.monster.IGuardable.GuardableKind;
+import com.hgames.core.team.Team;
 import com.hgames.lib.Exceptions;
 import com.hgames.lib.color.IColor;
 import com.hgames.rhogue.generation.monsters.generator.IMonstersGenerator;
@@ -103,6 +104,58 @@ public enum MKind implements IMonstersGenerator<MKind, IAnimate>, IMonstersGroup
 			return false;
 		}
 		throw Utils.newUnmatchedISE(this);
+	}
+
+	public Team getDefaultTeam() {
+		switch (this) {
+		case PLAYER:
+			return Team.PLAYER;
+		case WHITE_GHOST:
+			return Team.NEUTRAL;
+		case BLACK_DRAGON:
+		case BLACK_SPIDER:
+		case BLUE_BABY_DRAGON:
+		case BLUE_DRAGON:
+		case CHAOS_DANCER:
+		case CHAOS_DOG:
+		case CHAOS_FAIRY:
+		case GOBLIN:
+		case GOBLIN_ASSASSIN:
+		case GOBLIN_KING:
+		case GOBLIN_LEADER:
+		case GOBLIN_NECROMANCER:
+		case GOBLIN_NINJA:
+		case GOBLIN_QUEEN:
+		case GOLD_DRAGON:
+		case GREEN_BABY_DRAGON:
+		case GREEN_DRAGON:
+		case KNIGHT:
+		case KOBOLD:
+		case KOBOLD_WIZARD:
+		case MOUNTAIN_TROLL:
+		case MUD_GOLEM:
+		case OGRE:
+		case OGRE_SHAMAN:
+		case ORC:
+		case ORC_SHAMAN:
+		case ORC_WITCH:
+		case PINK_SPIDER:
+		case RAT:
+		case RAT_LEADER:
+		case RED_DRAGON:
+		case SKELETON:
+		case TOTEM_FURY:
+		case TOTEM_HASTE:
+		case TOTEM_REGENERATION:
+		case TOTEM_SLOWNESS:
+		case TOTEM_TOUGHNESS:
+		case TROLL:
+		case URUK_HAI:
+		case WHITE_SPIDER:
+		case YOUNG_VAMPIRE:
+			return Team.MONSTERS;
+		}
+		throw Exceptions.newUnmatchedISE(this);
 	}
 
 	public GroupKind getGroupKind() {
@@ -843,7 +896,7 @@ public enum MKind implements IMonstersGenerator<MKind, IAnimate>, IMonstersGroup
 	public static MKind getRandomMonster(RNG rng) {
 		while (true) {
 			final MKind mk = rng.getRandomElement(MKind.values());
-			if (mk != MKind.PLAYER)
+			if (mk.getDefaultTeam() == Team.MONSTERS)
 				return mk;
 		}
 	}

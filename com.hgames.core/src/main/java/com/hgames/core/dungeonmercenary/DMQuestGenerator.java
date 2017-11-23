@@ -137,13 +137,14 @@ class DMQuestGenerator implements IQuestGenerator {
 			/* 8% */
 			return 12;
 		case CRACKING_STATUE:
-			if (grandMix.contains(QuestKind.CRACKING_STATUE))
-				/* 3% */
-				return 33;
-			if (4 <= depth)
-				/* 8 % */
-				return 12;
-			return 0;
+			return 100;
+		// if (grandMix.contains(QuestKind.CRACKING_STATUE))
+		// /* 3% */
+		// return 33;
+		// if (4 <= depth)
+		// /* 8 % */
+		// return 12;
+		// return 0;
 		case GOBLIN_KING:
 			if (grandMix.contains(QuestKind.GOBLIN_KING) || grandMix.contains(QuestKind.GOBLIN_QUEEN))
 				/* No more */

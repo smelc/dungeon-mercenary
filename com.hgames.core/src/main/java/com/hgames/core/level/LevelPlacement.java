@@ -38,6 +38,7 @@ import com.hgames.core.monster.MKind.FMKind;
 import com.hgames.core.monster.Monsters;
 import com.hgames.core.monster.Monsters.MonstersFactory;
 import com.hgames.core.pool.HPool;
+import com.hgames.core.team.Team;
 import com.hgames.lib.ByRef;
 import com.hgames.lib.collection.multiset.EnumMultiset;
 import com.hgames.lib.collection.set.Sets;
@@ -805,7 +806,7 @@ public class LevelPlacement extends LightLevelPlacement {
 			}
 			final IMapCell mc = level.grid.map[c.x][c.y];
 			if (mc.canPutAnimate(true, mk.isWaterborn(), mk.isFlying(), false)) {
-				final IAnimate animate = mf.createMonster(mk);
+				final IAnimate animate = mf.createWandering(Team.MONSTERS, mk);
 				final boolean added = level.setWalkerOrEngraved(level.grid, c, animate, false, false);
 				if (added)
 					result.add(animate);

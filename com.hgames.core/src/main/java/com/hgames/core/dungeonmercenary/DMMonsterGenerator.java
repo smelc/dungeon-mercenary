@@ -35,7 +35,6 @@ import com.hgames.core.monster.Monsters.MonstersFactory;
  * @author smelC
  * 
  * @see DMLevelGenerator
- * @see DMNewMonsterGenerator The new implementation
  */
 @Deprecated
 public class DMMonsterGenerator extends IMonsterGenerator.AbstractRuleThemAll {

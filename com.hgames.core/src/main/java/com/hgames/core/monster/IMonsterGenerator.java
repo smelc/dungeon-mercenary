@@ -335,7 +335,7 @@ public interface IMonsterGenerator extends IMonstersGenerator<MKind, IAnimate> {
 					continue;
 				final int nb = stable.between(min, max + 1);
 				for (int i = 1; i <= nb; i++)
-					result.add(mf.createMonster(mk));
+					result.add(mf.create(mk));
 			}
 			return result;
 		}

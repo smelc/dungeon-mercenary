@@ -28,6 +28,7 @@ import static com.hgames.rhogue.generation.monsters.group.MGGBuilder.roulette;
 import static com.hgames.rhogue.generation.monsters.group.MGGBuilder.roulette3;
 
 import java.io.Serializable;
+import java.util.EnumMap;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -41,6 +42,7 @@ import com.hgames.core.monster.DragonColor;
 import com.hgames.core.monster.HMonstersGenerator;
 import com.hgames.core.monster.MKind;
 import com.hgames.core.monster.TotemKind;
+import com.hgames.core.team.Team;
 import com.hgames.lib.collection.list.Lists;
 import com.hgames.lib.collection.multiset.EnumMultiset;
 import com.hgames.rhogue.Tags;
@@ -100,6 +102,11 @@ public class DMNewNewMonsterGenerator implements HMonstersGenerator, Serializabl
 	 * call to {@link #generate(int)}.
 	 */
 	protected transient EnumMultiset<MKind> sleepers;
+	/**
+	 * A set used by {@link Interceptor} to set the team. Reset before every call to
+	 * {@link #generate(int)}.
+	 */
+	protected transient EnumMap<MKind, Team> teams;
 
 	private static final long serialVersionUID = -2192333840171035791L;
 
@@ -108,6 +115,7 @@ public class DMNewNewMonsterGenerator implements HMonstersGenerator, Serializabl
 	public DMNewNewMonsterGenerator() {
 		this.generateds = EnumMultiset.noneOf(MKind.class);
 		this.sleepers = EnumMultiset.noneOf(MKind.class);
+		this.teams = new EnumMap<MKind, Team>(MKind.class);
 	}
 
 	@Override
@@ -117,6 +125,11 @@ public class DMNewNewMonsterGenerator implements HMonstersGenerator, Serializabl
 			sleepers = EnumMultiset.noneOf(MKind.class);
 		} else
 			sleepers.clear();
+		if (teams == null) {
+			/* this has been deserialized */
+			teams = new EnumMap<MKind, Team>(MKind.class);
+		} else
+			teams.clear();
 
 		final IMonstersGenerator<MKind, IAnimate> base = generate(depth);
 		assert base != null;
@@ -186,6 +199,7 @@ public class DMNewNewMonsterGenerator implements HMonstersGenerator, Serializabl
 
 	private IMonstersGenerator<MKind, IAnimate> generate(int depth) {
 		assert sleepers.isEmpty();
+		assert teams.isEmpty();
 		final IMonstersGenerator<MKind, IAnimate> generator = getGenerator(depth);
 		if (generator == null) {
 			Global.errLog(Tags.GENERATION, "No monster generator for depth " + depth);
@@ -207,6 +221,7 @@ public class DMNewNewMonsterGenerator implements HMonstersGenerator, Serializabl
 			mset.add(GOBLIN);
 			sleepers.add(GOBLIN);
 			mset.add(WHITE_GHOST);
+			teams.put(WHITE_GHOST, Team.NEUTRAL);
 			return MGGBuilder.list(mset);
 		} else if (depth == 2) {
 			final ProbabilityTable<IMonstersGroupGenerator<MKind, IAnimate>> table = ProbabilityTable.create(5);
@@ -376,14 +391,18 @@ public class DMNewNewMonsterGenerator implements HMonstersGenerator, Serializabl
 		protected void intercept(List<IAnimate> generateds_) {
 			final int sz = generateds_.size();
 			final EnumMultiset<MKind> sleeperz = DMNewNewMonsterGenerator.this.sleepers;
+			final EnumMap<MKind, Team> teamz = DMNewNewMonsterGenerator.this.teams;
 			assert sleeperz != null;
 			for (int i = 0; i < sz; i++) {
 				final IAnimate generated = generateds_.get(i);
 				final MKind mkind = generated.getMonsterKind();
 				if (1 <= sleepers.count(mkind)) {
 					Animates.setSleeping(generated);
-					final boolean rmed = sleepers.remove(mkind);
+					final boolean rmed = sleepers.removeOne(mkind);
 					assert rmed;
+				}
+				if (teamz.containsKey(mkind)) {
+					generated.setTeam(teams.get(mkind));
 				}
 				DMNewNewMonsterGenerator.this.generateds.add(mkind);
 			}

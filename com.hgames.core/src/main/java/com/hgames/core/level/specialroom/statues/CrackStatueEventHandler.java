@@ -5,6 +5,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
+import com.hgames.core.Global;
 import com.hgames.core.Utils;
 import com.hgames.core.game.Game;
 import com.hgames.core.game.IGame;
@@ -17,6 +18,7 @@ import com.hgames.core.level.Level;
 import com.hgames.core.scheduling.CrackStatueEvent;
 import com.hgames.core.scheduling.IEvent;
 import com.hgames.lib.Exceptions;
+import com.hgames.rhogue.Tags;
 
 import squidpony.squidmath.Coord;
 
@@ -32,6 +34,9 @@ class CrackStatueEventHandler<T> implements IEventHandler<T> {
 	private final /* @Nullable */ Set<Coord> dist2;
 
 	private boolean shouldBeRemoved = false;
+
+	private static final int DIST1_PROBA = 33;
+	private static final int DIST2_PROBA = 50;
 
 	private static final long serialVersionUID = -1260922830063612377L;
 
@@ -50,6 +55,15 @@ class CrackStatueEventHandler<T> implements IEventHandler<T> {
 		assert (dist1 == null || dist2 == null) || Collections.disjoint(dist1, dist2);
 		this.dist1 = dist1 == null ? null : new HashSet<Coord>(dist1);
 		this.dist2 = dist2 == null ? null : new HashSet<Coord>(dist2);
+
+		if (Global.DEBUG) {
+			Global.infoLog(Tags.GENERATION,
+					"Creating a " + this.getClass().getSimpleName() + " instance for statue at " + statue);
+			if (dist1 != null)
+				Global.infoLog(Tags.GENERATION, "Triggers with " + DIST1_PROBA + "% probability: " + dist1);
+			if (dist2 != null)
+				Global.infoLog(Tags.GENERATION, "Triggers with " + DIST2_PROBA + "% probability: " + dist2);
+		}
 	}
 
 	@Override
@@ -107,9 +121,9 @@ class CrackStatueEventHandler<T> implements IEventHandler<T> {
 	 */
 	private int triggerProbability(Coord c) {
 		if (dist1 != null && dist1.contains(c))
-			return 50;
+			return DIST2_PROBA;
 		if (dist2 != null && dist2.contains(c))
-			return 33;
+			return DIST1_PROBA;
 		return 0;
 	}
 
