@@ -26,6 +26,7 @@ import squidpony.squidmath.Coord;
  * Handler that triggers the cracking of a statue.
  * 
  * @author smelC
+ * @see CrackStatueEvent
  */
 class CrackStatueEventHandler<T> implements IEventHandler<T> {
 
@@ -83,6 +84,16 @@ class CrackStatueEventHandler<T> implements IEventHandler<T> {
 		final Level<T> level = (Level<T>) ae.getLevel();
 		if (level == null)
 			return;
+		switch (ae.getTeam()) {
+		case MONSTERS:
+		case NEUTRAL:
+			/* Those don't trigger cracking */
+			return;
+		case PLAYER:
+		case PLAYER_ALLIES:
+			break;
+
+		}
 		final int proba = triggerProbability(cdest);
 		if (proba == 0)
 			return;
@@ -90,7 +101,10 @@ class CrackStatueEventHandler<T> implements IEventHandler<T> {
 			shouldBeRemoved = true;
 			return;
 		}
-		final boolean crackIt = game.getStableRNG().nextInt(101) <= proba;
+		final int roll = game.getStableRNG().nextInt(101);
+		if (Global.DEBUG)
+			Global.infoLog(Tags.QUESTS, "Rolled " + roll + " against probability " + proba + "% to crack statue");
+		final boolean crackIt = roll <= proba;
 		if (!crackIt)
 			return;
 		final IEvent event = new CrackStatueEvent<T>(game, level, (Statue) level.getMapCellAt(statue), statue,

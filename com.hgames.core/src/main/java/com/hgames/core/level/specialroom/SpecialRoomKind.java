@@ -9,6 +9,10 @@ import com.hgames.lib.Exceptions;
  * @author smelC
  */
 public enum SpecialRoomKind {
+	/*
+	 * If you add a kind corresponding to a quest, update
+	 * QuestKind.toSpecialRoomKind
+	 */
 	ASSASSIN_CORRIDOR, CRACKING_STATUE, CLOSING_ROOM_TRAP, TREASURE_CHOICE_ROOM, PRISONER_ROOM, VAMPIRE_CROSS;
 
 	/**

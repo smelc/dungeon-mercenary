@@ -113,13 +113,11 @@ public class CrackingStatueRoomCreator<T> extends AbstractSpecialRoomCreator<T> 
 				continue;
 			if (!acceptableCrackTrigger(chosen, level, next))
 				continue;
-			final double dist = coord.distance(next);
-			if (dist <= 1) {
+			if (coord.isAdjacent(next)) {
 				if (dist1 == null)
 					dist1 = new ArrayList<Coord>(4);
 				dist1.add(next);
 			} else {
-				assert dist <= 2;
 				if (dist2 == null)
 					dist2 = new ArrayList<Coord>(16);
 				dist2.add(next);

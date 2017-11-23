@@ -43,10 +43,11 @@ public interface IQuest {
 			switch (this) {
 			case ABANDONED_THRONE_ROOM:
 			case CEMETERY:
-			case CRACKING_STATUE:
 			case GOBLIN_KING:
 			case GOBLIN_QUEEN:
 				return null;
+			case CRACKING_STATUE:
+				return SpecialRoomKind.CRACKING_STATUE;
 			case PRISONER_ROOM:
 				return SpecialRoomKind.PRISONER_ROOM;
 			case ASSASSIN_CORRIDOR:
