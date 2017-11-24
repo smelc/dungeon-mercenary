@@ -26,7 +26,7 @@ import static com.hgames.core.monster.MKind.WHITE_SPIDER;
 import com.hgames.core.Utils;
 import com.hgames.core.monster.IMonsterGenerator;
 import com.hgames.core.monster.MKind;
-import com.hgames.core.monster.Monsters.MonstersFactory;
+import com.hgames.core.monster.MonstersFactory;
 
 /**
  * The generator for depths starting at 2. The generator for depth 1 is

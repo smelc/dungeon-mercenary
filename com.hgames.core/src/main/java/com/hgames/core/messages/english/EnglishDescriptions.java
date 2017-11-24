@@ -393,7 +393,6 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 			result.addText("'s most delicate details. You wonder who put such a rarity in this place.");
 			break;
 		}
-		// FIXME CH isCracking
 		return result;
 	}
 

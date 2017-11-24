@@ -17,7 +17,7 @@ import com.hgames.core.level.specialroom.SpecialRoomCreatorResult;
 import com.hgames.core.level.specialroom.SpecialRoomKind;
 import com.hgames.core.level.specialroom.SpecialRoomZoneRequest;
 import com.hgames.core.monster.MKind;
-import com.hgames.core.monster.Monsters.MonstersFactory;
+import com.hgames.core.monster.MonstersFactory;
 import com.hgames.core.team.Team;
 import com.hgames.rhogue.grid.DoerInACircle;
 import com.hgames.rhogue.zone.ListZone;

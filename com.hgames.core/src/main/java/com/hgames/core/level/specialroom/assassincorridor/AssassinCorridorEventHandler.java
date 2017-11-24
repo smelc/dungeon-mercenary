@@ -19,7 +19,7 @@ import com.hgames.core.level.Level;
 import com.hgames.core.messages.IMessages;
 import com.hgames.core.monster.AI;
 import com.hgames.core.monster.MKind;
-import com.hgames.core.monster.Monsters.MonstersFactory;
+import com.hgames.core.monster.MonstersFactory;
 import com.hgames.core.team.Team;
 import com.hgames.lib.color.Colors;
 import com.hgames.rhogue.Tags;
@@ -158,7 +158,7 @@ public class AssassinCorridorEventHandler<T> implements IEventHandler<T> {
 			final IAnimation apparition;
 			{
 				apparition = IAnimation.Tint.create(level, farthest, RunicKind.POISON.getColor(), true);
-				final MonstersFactory mf = new MonstersFactory(game.getStableRNG());
+				final MonstersFactory mf = MonstersFactory.get();
 				assassin = mf.createWandering(Team.MONSTERS, MKind.GOBLIN_ASSASSIN);
 				assassin.setCoord(farthest);
 				final Runnable r = new ApparitionAnimation.ApparitionRunnable<T>(game, level, assassin) {

@@ -18,7 +18,6 @@ import com.hgames.core.level.LevelGenerator;
 import com.hgames.core.level.LevelPlacement;
 import com.hgames.core.level.specialroom.SpecialRoomCreator;
 import com.hgames.core.monster.MKind;
-import com.hgames.core.monster.Monsters.MonstersFactory;
 import com.hgames.core.team.Team;
 import com.hgames.lib.collection.multiset.EnumMultiset;
 import com.hgames.rhogue.Tags;
@@ -69,8 +68,6 @@ public class QuestsInstaller extends LevelPlacement {
 			return false;
 		}
 
-		final MonstersFactory mf = getMonstersFactory();
-
 		final int min = GroupKind.SKELETON_GROUP.getMinSize();
 		final int max = GroupKind.SKELETON_GROUP.getMaxSize();
 		/* We want a monsterless cemetery at depth 1, just for the demo */
@@ -80,7 +77,7 @@ public class QuestsInstaller extends LevelPlacement {
 
 		for (int i = 0; i < nbg; i++) {
 			final Zone grass = grasses.get(i);
-			if (placeCemetery0(grass, nbMonsters, mf)) {
+			if (placeCemetery0(grass, nbMonsters)) {
 				questsDone.add(QuestKind.CEMETERY);
 				return true;
 			}
@@ -90,7 +87,7 @@ public class QuestsInstaller extends LevelPlacement {
 
 		for (int i = 0; i < nbg; i++) {
 			final Zone grass = grasses.get(i);
-			if (placeCemetery0(grass, min, mf)) {
+			if (placeCemetery0(grass, min)) {
 				questsDone.add(QuestKind.CEMETERY);
 				return true;
 			}
@@ -101,7 +98,7 @@ public class QuestsInstaller extends LevelPlacement {
 		return false;
 	}
 
-	private boolean placeCemetery0(Zone grass, int nbMonsters, MonstersFactory mf) {
+	private boolean placeCemetery0(Zone grass, int nbMonsters) {
 		if (grass.size() * 2 < nbMonsters)
 			/* Not large enough */
 			return false;
@@ -114,7 +111,7 @@ public class QuestsInstaller extends LevelPlacement {
 		nextMonster: while (0 < remaining) {
 			for (Coord c : stable.getRandomStartIterable(availables)) {
 				if (placeCorpse(null, c, true)) {
-					placeCorpse(mf.createWandering(Team.MONSTERS, MKind.SKELETON), c, false);
+					placeCorpse(monstersFactory.createWandering(Team.MONSTERS, MKind.SKELETON), c, false);
 					/*
 					 * No need to fill level#monsters, coz it's an engraved monster.
 					 */

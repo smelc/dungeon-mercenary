@@ -148,13 +148,13 @@ public class Inventories {
 		throw Utils.newUnmatchedISE(color);
 	}
 
-	public static IInventory getKnightInventory(RNG stable) {
+	public static IInventory getKnightInventory(/* @Nullable */ RNG stable) {
 		final InventoryBuilder inventory = InventoryBuilder.create();
 		inventory.addWeapon(WeaponImpl.create(WeaponKind.MONSTER_ONLY, Inventories.ORC_IWD));
 		// As in Class.{*_KNIGHT}
 		inventory.addArmor(ArmorImpl.create(ArmorKind.BANDED_MAIL));
 		inventory.addRing(new RingImpl(RingKind.TOUGHNESS, 1, false));
-		if (stable != null && stable.nextBoolean())
+		if (stable == null || stable.nextBoolean())
 			inventory.addPotion(Potion.HEALTH);
 		return inventory.buildSimpleTight();
 	}

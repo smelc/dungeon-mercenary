@@ -3,7 +3,7 @@ package com.hgames.core.tests;
 import com.hgames.core.gridelement.wall.Statue;
 import com.hgames.core.messages.english.EnglishDescriptions;
 import com.hgames.core.messages.english.EnglishMessages;
-import com.hgames.core.monster.Monsters.MonstersFactory;
+import com.hgames.core.monster.MonstersFactory;
 
 import squidpony.squidmath.RNG;
 
@@ -19,12 +19,12 @@ public class EnglishDescriptionsTest {
 		final EnglishMessages msgs = new EnglishMessages();
 		final EnglishDescriptions descs = new EnglishDescriptions(msgs);
 		final RNG stable = new RNG();
-		final MonstersFactory mf = new MonstersFactory(stable);
+		final MonstersFactory mf = MonstersFactory.get();
 		System.out.println("---");
-		final Statue s1 = Statue.createCrackingStatue(stable, mf.createRandomMonster());
+		final Statue s1 = Statue.createCrackingStatue(stable, mf.createRandomMonster(stable));
 		System.out.println(descs.describe(s1));
 		System.out.println("---");
-		final Statue s2 = Statue.createStableStatue(stable, mf.createRandomMonster());
+		final Statue s2 = Statue.createStableStatue(stable, mf.createRandomMonster(stable));
 		System.out.println(descs.describe(s2));
 	}
 

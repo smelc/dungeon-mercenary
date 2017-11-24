@@ -7,7 +7,7 @@ import com.hgames.core.game.Game;
 import com.hgames.core.gridelement.IAnimate;
 import com.hgames.core.level.Level;
 import com.hgames.core.monster.MKind;
-import com.hgames.core.monster.Monsters.MonstersFactory;
+import com.hgames.core.monster.MonstersFactory;
 import com.hgames.core.team.Team;
 import com.hgames.lib.ByRef;
 import com.hgames.lib.collection.list.Lists;
@@ -38,7 +38,7 @@ public class InvokeCommand extends AbstractCommand {
 			Global.errLog(Tags.GAME, "Cannot invoke a player");
 			return;
 		}
-		final MonstersFactory mf = new MonstersFactory(game.getStableRNG());
+		final MonstersFactory mf = MonstersFactory.get();
 		final IAnimate monster = mf.createWandering(ally ? Team.PLAYER_ALLIES : Team.MONSTERS, mkind);
 		@SuppressWarnings("unchecked")
 		final Level<T> level = (Level<T>) player.getLevel();

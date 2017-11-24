@@ -11,10 +11,8 @@ import com.hgames.core.gridelement.CellDrawingConfiguration;
 import com.hgames.core.gridelement.IAnimate;
 import com.hgames.core.gridelement.IMapCell;
 import com.hgames.core.level.Level;
-import com.hgames.core.monster.AI.AIState;
 import com.hgames.core.monster.IGuardable;
 import com.hgames.core.monster.MKind;
-import com.hgames.core.team.Team;
 import com.hgames.lib.color.Colors;
 import com.hgames.rhogue.Tags;
 import com.hgames.rhogue.generation.map.DungeonSymbol;
@@ -29,7 +27,6 @@ import squidpony.squidmath.RNG;
  * 
  * @author smelC
  */
-// FIXME CH Check EnglishDescriptions when adding the craking state
 public final class Statue extends IMapCell.Wall implements Positioned {
 
 	/**
@@ -193,29 +190,6 @@ public final class Statue extends IMapCell.Wall implements Positioned {
 
 	public boolean canCrackEasily() {
 		return canCrackEasily;
-	}
-
-	/**
-	 * Prepares {@link IAnimate} for going out.
-	 * 
-	 * @param coord
-	 */
-	public void crack(Coord coord) {
-		assert animate.getTeam() == Team.MONSTERS;
-		{
-			final boolean good = animate.getAI().ensureStateIs(AIState.WANDERING);
-			if (!good) {
-				assert false;
-				Global.errLog(Tags.GAME, "Corrected that AI must be " + AIState.WANDERING + " when cracking a statue");
-			}
-		}
-		{
-			final boolean good = animate.ensureCoord(coord.x, coord.y);
-			if (!good) {
-				assert false;
-				Global.errLog(Tags.GAME, "Corrected that position of animate in statue must be " + coord);
-			}
-		}
 	}
 
 	/**

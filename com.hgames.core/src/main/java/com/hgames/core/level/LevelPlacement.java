@@ -36,7 +36,7 @@ import com.hgames.core.monster.AI;
 import com.hgames.core.monster.MKind;
 import com.hgames.core.monster.MKind.FMKind;
 import com.hgames.core.monster.Monsters;
-import com.hgames.core.monster.Monsters.MonstersFactory;
+import com.hgames.core.monster.MonstersFactory;
 import com.hgames.core.pool.HPool;
 import com.hgames.core.team.Team;
 import com.hgames.lib.ByRef;
@@ -66,8 +66,7 @@ public class LevelPlacement extends LightLevelPlacement {
 
 	protected final /* @Nullable */ ILevelBuildingInstructions instructions;
 
-	/** Do not access directly */
-	private /* @Nullable */ MonstersFactory monstersFactory;
+	protected final MonstersFactory monstersFactory;
 
 	private BarrelsPlacement barrelsPlacement;
 
@@ -75,6 +74,7 @@ public class LevelPlacement extends LightLevelPlacement {
 			RNG detail) {
 		super(level, stable, detail);
 		this.instructions = instructions;
+		this.monstersFactory = MonstersFactory.get();
 	}
 
 	/**
@@ -795,7 +795,6 @@ public class LevelPlacement extends LightLevelPlacement {
 		if (animates == null)
 			return new HashSet<IAnimate>();
 		final HashSet<IAnimate> result = new HashSet<IAnimate>(animates.size());
-		final MonstersFactory mf = getMonstersFactory();
 		final Dungeon dungeon = level.getMapService().getDungeon();
 		for (Map.Entry<Coord, MKind> entry : animates.entrySet()) {
 			final Coord c = entry.getKey();
@@ -806,19 +805,13 @@ public class LevelPlacement extends LightLevelPlacement {
 			}
 			final IMapCell mc = level.grid.map[c.x][c.y];
 			if (mc.canPutAnimate(true, mk.isWaterborn(), mk.isFlying(), false)) {
-				final IAnimate animate = mf.createWandering(Team.MONSTERS, mk);
+				final IAnimate animate = monstersFactory.createWandering(Team.MONSTERS, mk);
 				final boolean added = level.setWalkerOrEngraved(level.grid, c, animate, false, false);
 				if (added)
 					result.add(animate);
 			}
 		}
 		return result;
-	}
-
-	protected MonstersFactory getMonstersFactory() {
-		if (monstersFactory == null)
-			monstersFactory = new MonstersFactory(stable);
-		return monstersFactory;
 	}
 
 	void placeGravas() {
@@ -1132,11 +1125,10 @@ public class LevelPlacement extends LightLevelPlacement {
 					pool.freeALC(shuffle);
 				}
 			} else {
-				final MonstersFactory mf = getMonstersFactory();
 				final IMonstersGroupGenerator<MKind, IAnimate> imgg = IQuest.QuestUtil
 						.monsterGeneratorForGoblinQuest(queenOrKing);
 				final ArrayList<IAnimate> monsters = pool.obtainALA();
-				imgg.generate(mf, stable, monsters);
+				imgg.generate(monstersFactory, stable, monsters);
 				Monsters.groupify(stable, monsters);
 				/*
 				 * We want the king/queen to be first, because the first monster has more chance

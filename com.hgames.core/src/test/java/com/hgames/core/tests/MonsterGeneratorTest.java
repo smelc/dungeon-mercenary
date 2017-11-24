@@ -12,7 +12,7 @@ import com.hgames.core.gridelement.IAnimate;
 import com.hgames.core.messages.IMessages;
 import com.hgames.core.messages.english.EnglishMessages;
 import com.hgames.core.monster.MKind;
-import com.hgames.core.monster.Monsters.MonstersFactory;
+import com.hgames.core.monster.MonstersFactory;
 import com.hgames.lib.collection.multiset.EnumMultiset;
 import com.hgames.rhogue.generation.monsters.generator.IMonstersGenerator;
 
@@ -39,7 +39,7 @@ public class MonsterGeneratorTest {
 	@SuppressWarnings("deprecation")
 	private static void generateMonsters(String indent, IMessages msgs, int seed, int depth) {
 		final RNG rng = new RNG(seed);
-		final MonstersFactory mf = new MonstersFactory(rng);
+		final MonstersFactory mf = MonstersFactory.get();
 
 		final DMMonsterGenerator gen = new DMMonsterGenerator(mf, depth);
 		print(indent, gen.getClass(), msgs, gen.getMonsters(rng, NB_MONSTERS), depth);

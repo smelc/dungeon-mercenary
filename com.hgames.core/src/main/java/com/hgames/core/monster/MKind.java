@@ -893,6 +893,10 @@ public enum MKind implements IMonstersGenerator<MKind, IAnimate>, IMonstersGroup
 		return result;
 	}
 
+	/**
+	 * @param rng
+	 * @return A monster whose default team is {@link Team#MONSTERS}.
+	 */
 	public static MKind getRandomMonster(RNG rng) {
 		while (true) {
 			final MKind mk = rng.getRandomElement(MKind.values());

@@ -45,7 +45,7 @@ import com.hgames.core.level.specialroom.vampirecross.VampireCrossRoomCreator;
 import com.hgames.core.monster.HMonstersGenerator;
 import com.hgames.core.monster.MKind;
 import com.hgames.core.monster.Monsters;
-import com.hgames.core.monster.Monsters.MonstersFactory;
+import com.hgames.core.monster.MonstersFactory;
 import com.hgames.core.persistent.ITextMapsInAssetsLoader;
 import com.hgames.core.pool.HPool;
 import com.hgames.core.team.Team;
@@ -122,7 +122,7 @@ public class DMLevelGenerator<T> implements LevelGenerator<T> {
 	public void reinit(ITextMapsInAssetsLoader assetLoaderToUse, RNG stableToUse) {
 		this.assetLoader = assetLoaderToUse;
 		this.stable = stableToUse;
-		this.mf = new MonstersFactory(stableToUse);
+		this.mf = MonstersFactory.get();
 	}
 
 	@Override

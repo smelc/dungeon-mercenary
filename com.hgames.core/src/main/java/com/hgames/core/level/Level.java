@@ -55,7 +55,7 @@ import com.hgames.core.level.specialroom.SpecialRoomCreatorResult;
 import com.hgames.core.level.specialroom.SpecialRoomZones;
 import com.hgames.core.monster.AI;
 import com.hgames.core.monster.MKind;
-import com.hgames.core.monster.Monsters;
+import com.hgames.core.monster.MonstersFactory;
 import com.hgames.core.move.IMoveResolution;
 import com.hgames.core.move.MoveOption;
 import com.hgames.core.pool.HPool;
@@ -1604,7 +1604,7 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 	private void placeCorpses(LevelGenerator<T> lg, RNG stable) {
 		final int nbCorpses = lg.getNumberOfCorpses(depth);
 
-		final IMonstersFactory<MKind, IAnimate> mf = new Monsters.MonstersFactory(stable);
+		final IMonstersFactory<MKind, IAnimate> mf = MonstersFactory.get();
 		final IMonstersGenerator<MKind, IAnimate> img = lg.getMonsterGenerator().getDepthSpecificGenerator(depth, true);
 
 		int i = 0;

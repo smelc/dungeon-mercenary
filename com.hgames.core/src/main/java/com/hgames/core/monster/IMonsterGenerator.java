@@ -13,7 +13,6 @@ import com.hgames.core.Utils;
 import com.hgames.core.gridelement.IAnimate;
 import com.hgames.core.group.IGroup;
 import com.hgames.core.group.IGroup.GroupKind;
-import com.hgames.core.monster.Monsters.MonstersFactory;
 import com.hgames.core.team.Team;
 import com.hgames.rhogue.Tags;
 import com.hgames.rhogue.generation.monsters.generator.IMonstersGenerator;
