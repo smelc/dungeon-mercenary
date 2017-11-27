@@ -30,14 +30,14 @@ import squidpony.squidmath.RNG;
 /**
  * @author smelC
  */
-public class BarrelsPlacement extends LevelPlacement {
+public final class BarrelPlacement extends LevelPlacement {
 
 	private static final Direction[] BUFFER = new Direction[Direction.values().length];
 	private static final Direction[] OUTWARDS_BUFFER = new Direction[Direction.OUTWARDS.length];
 	private static final Coord[] FOUR_CORNERS = new Coord[4];
 	private static final List<Direction> GOOD_DIRS = new ArrayList<Direction>();
 
-	public BarrelsPlacement(Level<?> level, ILevelBuildingInstructions instructions, RNG stable, RNG detail) {
+	public BarrelPlacement(Level<?> level, ILevelBuildingInstructions instructions, RNG stable, RNG detail) {
 		super(level, instructions, stable, detail);
 	}
 

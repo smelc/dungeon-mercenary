@@ -406,6 +406,7 @@ public final class GameExtras<T> {
 			case ITEM_ON_RACK:
 			case STAIR:
 			case STATUE:
+			case TEXT_NOTE:
 				return w;
 			case VANILLA:
 			case TORCH:

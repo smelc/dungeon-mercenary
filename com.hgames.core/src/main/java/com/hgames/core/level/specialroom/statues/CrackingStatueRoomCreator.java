@@ -83,7 +83,7 @@ public class CrackingStatueRoomCreator<T> extends AbstractSpecialRoomCreator<T> 
 			final int sz = internalBorder.size();
 			for (int i = 0; i < sz; i++) {
 				final Coord coord = internalBorder.get(i);
-				final boolean done = placement.placeStatue(coord, statue, false);
+				final boolean done = placement.getStatues().place(coord, statue, false);
 				if (done) {
 					final IEventHandler<T> eventHandler = createEventHandler(input, candidate, coord, statue);
 					return new SpecialRoomCreatorResult<T>(candidate, true, eventHandler);

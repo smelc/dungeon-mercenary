@@ -21,8 +21,8 @@ import com.hgames.core.gridelement.wall.Torch;
 import com.hgames.core.level.AltarAffectedPerlinCells.PatternKind;
 import com.hgames.core.level.ILevelFovService;
 import com.hgames.core.level.Level;
-import com.hgames.core.level.LightLevelPlacement;
 import com.hgames.core.level.Level.DestroyKind;
+import com.hgames.core.level.LightLevelPlacement;
 import com.hgames.core.messages.IMessages;
 import com.hgames.rhogue.Tags;
 
@@ -80,7 +80,13 @@ public class WallTeleporter extends ThingTeleporter<IMapCell.Wall> {
 			}
 			return llp.getStairPlacementIterable(upOrDown, 256);
 		case STATUE:
-			return llp.getStatuePlacementIterable(false);
+			// Shuffle even if placing a single Statue, to avoid all statues to teleport in
+			// the same room.
+			return llp.getStatues().getPlacementIterable(true);
+		case TEXT_NOTE:
+			// Shuffle even if placing a single TextNote, to avoid all notes to teleport in
+			// the same room.
+			return llp.getTextNotePlacementIterable(true);
 		case TORCH:
 			return llp.getTorchPlacementIterable(128);
 		case VANILLA:
@@ -148,7 +154,7 @@ public class WallTeleporter extends ThingTeleporter<IMapCell.Wall> {
 		}
 		case STATUE: {
 			final Statue statue = (Statue) src;
-			final boolean placed = placement.placeStatue(destCoord, statue, false);
+			final boolean placed = placement.getStatues().place(destCoord, statue, false);
 			if (placed) {
 				assert destCoord.equals(statue.toCoord());
 				destroyWall(srcCoord);

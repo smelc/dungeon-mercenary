@@ -141,6 +141,7 @@ public final class CrackStatueEvent<T> extends IEvent.NonPermanentEvent<T> {
 			case FORGE:
 			case ITEM_ON_RACK:
 			case STAIR:
+			case TEXT_NOTE:
 			case TORCH:
 			case VANILLA:
 				/* The map changed, it's okay */

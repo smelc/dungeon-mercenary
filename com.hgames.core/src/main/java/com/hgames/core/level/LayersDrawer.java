@@ -264,8 +264,8 @@ class LayersDrawer<T> {
 		}
 	}
 
-	private void setForeground(CellDrawingConfiguration cdc, IMapCell mc, IFGColorProvider icp, int x, int y,
-			boolean visible, boolean telepathyVisible, boolean awareVisible, double perlinCounter) {
+	private void setForeground(CellDrawingConfiguration cdc, IMapCell mc, /* @Nullable */ IFGColorProvider icp, int x,
+			int y, boolean visible, boolean telepathyVisible, boolean awareVisible, double perlinCounter) {
 		/*
 		 * That's the element to draw if the player is seeing it. If he doesn't, we
 		 * display if it is something that doesn't move, like a wall, a door , a tomb;

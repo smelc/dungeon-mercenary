@@ -317,6 +317,7 @@ public class LevelUtils {
 			switch (wall.getWallKind()) {
 			case ALTAR:
 			case FORGE:
+			case TEXT_NOTE:
 			case STATUE:
 				return wall;
 			case BOOKSHELF:
@@ -531,6 +532,7 @@ public class LevelUtils {
 					case FORGE:
 					case ITEM_ON_RACK:
 					case STAIR:
+					case TEXT_NOTE:
 					case TORCH:
 					case VANILLA:
 						continue;

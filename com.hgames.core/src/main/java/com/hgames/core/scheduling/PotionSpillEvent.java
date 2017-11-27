@@ -186,6 +186,9 @@ public final class PotionSpillEvent<T> extends IEvent.Skeleton<T> {
 					return false;
 				}
 				throw Exceptions.newUnmatchedISE(potion);
+			case TEXT_NOTE:
+				/* Makes it wet, i.e. unreadable */
+				return true;
 			case ALTAR:
 			case BOOKSHELF:
 			case CHEST:

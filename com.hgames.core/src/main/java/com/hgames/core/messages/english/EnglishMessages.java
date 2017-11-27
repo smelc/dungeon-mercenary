@@ -2465,6 +2465,9 @@ public class EnglishMessages extends MessagesSkeleton {
 		case STATUE:
 			toAdd = "statue";
 			break;
+		case TEXT_NOTE:
+			toAdd = "parchment";
+			break;
 		case TORCH:
 			toAdd = "torch";
 			break;

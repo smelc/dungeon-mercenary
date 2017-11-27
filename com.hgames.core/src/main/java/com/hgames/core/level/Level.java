@@ -313,7 +313,7 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 		/* Place statues before monsters, as statues consume floors */
 		final List<Statue> ncs = lg.getStableStatues(depth);
 		/* This method mutes #floors and #backgroundColors */
-		placement.placeStatues(pool, ncs, false);
+		placement.getStatues().placeAll(pool, ncs, false);
 
 		// 'iig' is used to place rewards close to dangerous monsters
 		this.monsters = placement.placeMonsters(lg, iig, dprepper, null);
@@ -508,6 +508,7 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 					case FORGE:
 					case ITEM_ON_RACK:
 					case STAIR:
+					case TEXT_NOTE:
 					case TORCH:
 					case VANILLA:
 						if (x == nextBound) {
@@ -885,6 +886,7 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 			case FORGE:
 			case ITEM_ON_RACK:
 			case STAIR:
+			case TEXT_NOTE:
 			case TORCH:
 			case VANILLA:
 				if (floorBefore || chasmBefore)
@@ -988,6 +990,7 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 				case ITEM_ON_RACK:
 				case STAIR:
 				case STATUE:
+				case TEXT_NOTE:
 				case TORCH:
 				case VANILLA:
 					/* Nothing special to do */

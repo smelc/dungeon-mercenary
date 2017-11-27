@@ -16,6 +16,7 @@ import com.hgames.core.gridelement.floor.FloorTerrain;
 import com.hgames.core.gridelement.wall.Altar;
 import com.hgames.core.gridelement.wall.Chest;
 import com.hgames.core.gridelement.wall.Forge;
+import com.hgames.core.gridelement.wall.TextNote;
 import com.hgames.core.gridelement.wall.VanillaWall;
 import com.hgames.core.item.IRunic;
 import com.hgames.core.item.IRunic.RunicKind;
@@ -453,6 +454,11 @@ public interface HColorCenter<T> extends IColorCenter<T> {
 					final RunicKind rk = RunicKind.ofSpellKind(sk);
 					return rk == null ? item : get(rk.getColor());
 				}
+			case TEXT_NOTE: {
+				final TextNote textNote = (TextNote) icp.toFGColorProvider();
+				return textNote.isReadable() ? item
+						: /* not interesting anymore */ levelColors.getWalls(Layer.FG).get(0);
+			}
 			case TORCH:
 				if (levelColors == null)
 					/* Should not happen */

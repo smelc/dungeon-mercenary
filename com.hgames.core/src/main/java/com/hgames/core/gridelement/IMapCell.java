@@ -800,7 +800,11 @@ public interface IMapCell extends com.hgames.rhogue.grid.IMapCell, Serializable 
 		 * @author smelC
 		 */
 		public static enum WallKind {
-			ALTAR, BOOKSHELF, CHEST, FORGE, ITEM_ON_RACK, STAIR, STATUE, TORCH, VANILLA;
+			ALTAR, BOOKSHELF, CHEST, FORGE, ITEM_ON_RACK, STAIR, STATUE,
+			/** A wall where something is written */
+			TEXT_NOTE, TORCH,
+			/** A classical wall */
+			VANILLA;
 		}
 
 	}

@@ -21,8 +21,8 @@ import squidpony.IColorCenter;
 public interface IFGColorProvider {
 
 	/**
-	 * @return The kind of {@code this} when interpreted as a color provider. It
-	 *         is NOT always related to the type returned by
+	 * @return The kind of {@code this} when interpreted as a color provider. It is
+	 *         NOT always related to the type returned by
 	 *         {@link #toFGColorProvider()} (it is related to when
 	 *         {@link #toFGColorProvider()} returns {@code this}).
 	 */
@@ -66,8 +66,8 @@ public interface IFGColorProvider {
 		/** The kind identifying {@code FireColorProvider}. */
 		FIRE,
 		/**
-		 * A kind that doesn't identify a single class, but tells that colors
-		 * must the one of {@code Item}s.
+		 * A kind that doesn't identify a single class, but tells that colors must be
+		 * the one of {@code Item}s.
 		 */
 		ITEM,
 		/**
@@ -80,6 +80,8 @@ public interface IFGColorProvider {
 		RUNIC,
 		/** The kind identifying {@code ISpell}. */
 		SPELL,
+		/** The kind identifying {@link com.hgames.core.gridelement.wall.TextNode}. */
+		TEXT_NOTE,
 		/** The kind identifying {@code Torch}. */
 		TORCH,
 		/**

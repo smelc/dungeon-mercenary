@@ -314,6 +314,7 @@ public final class BombOrBarrelEvent<T> extends IEvent.Skeleton<T> {
 							case CHEST:
 							case ITEM_ON_RACK:
 							case STATUE:
+							case TEXT_NOTE:
 							case TORCH:
 							case VANILLA:
 								assert !Grids.isOnEdge(close.x, close.y, width, height);

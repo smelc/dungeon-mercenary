@@ -87,7 +87,7 @@ public class Constants {
 
 	public static final char STAIR_DOWN = '>';
 
-	public static final char STATUE = 'β'; // as in brogue
+	// public static final char STATUE = 'β'; // as in brogue
 
 	public static final char TOMB = '†';
 

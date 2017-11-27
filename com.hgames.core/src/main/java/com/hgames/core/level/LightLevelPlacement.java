@@ -31,12 +31,13 @@ import com.hgames.core.gridelement.wall.ForgeKind;
 import com.hgames.core.gridelement.wall.ItemOnRack;
 import com.hgames.core.gridelement.wall.Stair;
 import com.hgames.core.gridelement.wall.Stair.StairKind;
-import com.hgames.core.gridelement.wall.Statue;
 import com.hgames.core.gridelement.wall.Torch;
 import com.hgames.core.gridelement.wall.VanillaWall;
 import com.hgames.core.item.Item;
 import com.hgames.core.level.colors.ILevelColors;
 import com.hgames.core.level.colors.ILevelColors.Layer;
+import com.hgames.core.level.placement.BarrelPlacement;
+import com.hgames.core.level.placement.StatuePlacement;
 import com.hgames.core.pool.HPool;
 import com.hgames.lib.Exceptions;
 import com.hgames.lib.collection.list.Lists;
@@ -73,6 +74,12 @@ public class LightLevelPlacement {
 
 	protected final int width;
 	protected final int height;
+
+	/** Do not access directly */
+	private /* @Nullable */ BarrelPlacement barrelPlacement;
+
+	/** Do not access directly */
+	private /* @Nullable */ StatuePlacement statuesPlacement;
 
 	public LightLevelPlacement(IGame<?> game, Level<?> level) {
 		this(level, game.getStableRNG(), game.getGlobal().detailRNG);
@@ -474,6 +481,12 @@ public class LightLevelPlacement {
 		return true;
 	}
 
+	public BarrelPlacement getBarrels() {
+		if (barrelPlacement == null)
+			barrelPlacement = new BarrelPlacement(level, getInstructions(), stable, detail);
+		return barrelPlacement;
+	}
+
 	public Iterable<Coord> getBookshelfPlacementIterable(final int bound) {
 		return getRandomStartMapIterator(bound);
 	}
@@ -562,6 +575,7 @@ public class LightLevelPlacement {
 						case ITEM_ON_RACK:
 						case STAIR:
 						case STATUE:
+						case TEXT_NOTE:
 						case TORCH:
 							/* Do not place chest next to those */
 							return false;
@@ -662,9 +676,10 @@ public class LightLevelPlacement {
 			case BOOKSHELF:
 			case CHEST:
 			case FORGE:
+			case ITEM_ON_RACK:
 			case STAIR:
 			case STATUE:
-			case ITEM_ON_RACK:
+			case TEXT_NOTE:
 			case TORCH:
 				return false;
 			case VANILLA:
@@ -735,13 +750,17 @@ public class LightLevelPlacement {
 		return true;
 	}
 
-	/**
-	 * @param zshuffle
-	 *            Whether to shuffle zones. Useful if placing multiple statues in a
-	 *            row.
+	public StatuePlacement getStatues() {
+		if (statuesPlacement == null)
+			statuesPlacement = new StatuePlacement(level, getInstructions(), stable, detail);
+		return statuesPlacement;
+	}
+
+	/*
+	 * This method must be consistent with LevelPlacement::placeStatues and
+	 * LevelPlacement::placeTextNote.
 	 */
-	/* This method must be consistent with LevelPlacement::placeStatues */
-	public Iterable<Coord> getStatuePlacementIterable(boolean zshuffle) {
+	private Iterable<Coord> getStatueOrTextNotePlacementIterable(boolean zshuffle, final boolean statueOrTextNote) {
 		final Dungeon dungeon = level.dungeon;
 		final Iterator<Zone> it;
 		if (zshuffle) {
@@ -762,8 +781,13 @@ public class LightLevelPlacement {
 						while (current == null || !current.hasNext()) {
 							if (!it.hasNext())
 								return false;
-							/* Statues are on the internal border */
-							current = it.next().getInternalBorder().iterator();
+							final Zone next = it.next();
+							if (statueOrTextNote)
+								/* Statues are on the internal border */
+								current = next.getInternalBorder().iterator();
+							else
+								/* Notes are on the external border */
+								current = next.getExternalBorder().iterator();
 						}
 						assert current != null && current.hasNext();
 						return true;
@@ -787,116 +811,12 @@ public class LightLevelPlacement {
 	}
 
 	/**
-	 * @param c
-	 * @param statue
-	 * @param dry
-	 * @return Whether the statue could be placed. If {@code !dry}, the statue's
-	 *         level and coordinate have been set.
+	 * @param zshuffle
+	 *            Whether to shuffle zones. Useful if placing multiple statues in a
+	 *            row.
 	 */
-	public boolean placeStatue(Coord c, Statue statue, boolean dry) {
-		final IMapCell mc = level.getMapCellAt(c);
-		if (mc == null)
-			return false;
-		for (Direction dir : Direction.OUTWARDS) {
-			final Coord next = c.translate(dir);
-			final IMapCell neighbor = level.getMapCellAt(next);
-			if (neighbor == null)
-				/* On the map's edge, it's okay */
-				continue;
-			switch (neighbor.getMapCellKind()) {
-			case CHASM:
-			case FLOOR:
-				continue;
-			case WALL:
-				final IMapCell.Wall wall = (IMapCell.Wall) neighbor;
-				switch (wall.getWallKind()) {
-				case ALTAR:
-				case CHEST:
-				case FORGE:
-				case ITEM_ON_RACK:
-				case STAIR:
-				case STATUE:
-					/* Do not place statue next to those */
-					return false;
-				case BOOKSHELF:
-				case TORCH:
-				case VANILLA:
-					continue;
-				}
-			}
-			throw Utils.newUnmatchedMapCellKind(neighbor);
-		}
-
-		switch (mc.getMapCellKind()) {
-		case CHASM:
-			return false;
-		case FLOOR:
-			final IMapCell.Floor floor = (IMapCell.Floor) mc;
-			if (floor.hasAnyAttribute() || floor.hasWalker())
-				return false;
-			final FloorTerrain ft = floor.getLiquidOrPlant();
-			if (ft != null) {
-				switch (ft.kind) {
-				case BENCH:
-				case CHASM_NEIGHBOR:
-				case DEEP_WATER:
-				case LAVA:
-				case MUD:
-				case SHALLOW_WATER:
-				case TOMB:
-					/* Don't want to replace those with a statue */
-					return false;
-				case GRASS:
-				case GRAVAS:
-				case HIGH_GRASS:
-					break;
-				}
-			}
-			break;
-		case WALL:
-			final IMapCell.Wall wall = (IMapCell.Wall) mc;
-			switch (wall.getWallKind()) {
-			case ALTAR:
-			case BOOKSHELF:
-			case CHEST:
-			case FORGE:
-			case ITEM_ON_RACK:
-			case STAIR:
-			case STATUE:
-				/* Do not replace those by a statue */
-				return false;
-			case TORCH:
-			case VANILLA:
-				break;
-			}
-			break;
-		}
-
-		final Zone zone = level.dungeon.findRoomOrCorridorContaining(c);
-		if (zone == null) {
-			assert false;
-			return false;
-		}
-
-		for (Direction dir : Direction.OUTWARDS) {
-			final Zone neighbor = level.dungeon.findRoomOrCorridorContaining(c.translate(dir));
-			if (neighbor != null && neighbor != zone)
-				/* We don't want a statue to be at the border of two zones */
-				return false;
-		}
-
-		if (!dry) {
-			/* This call sets the cell's background to the pedestal color */
-			/* It also sets the statue's coordinate and the underlying animate's level */
-			level.set(c.x, c.y, statue);
-			if (Global.DEBUG)
-				Global.infoLog(Tags.GENERATION, "Placing statue at " + c);
-		}
-
-		assert dry || statue.toCoord().equals(c);
-		assert dry || statue.getAnimate().getLevel() == level;
-
-		return true;
+	public Iterable<Coord> getTextNotePlacementIterable(boolean zshuffle) {
+		return getStatueOrTextNotePlacementIterable(zshuffle, false);
 	}
 
 	public Iterable<Coord> getTorchPlacementIterable(final int bound) {
@@ -1146,6 +1066,10 @@ public class LightLevelPlacement {
 		}
 
 		return true;
+	}
+
+	protected /* @Nullable */ ILevelBuildingInstructions getInstructions() {
+		return null;
 	}
 
 	private boolean isValidAltarCenterOrNeighbor(Coord c, boolean centerOrNeighbor) {

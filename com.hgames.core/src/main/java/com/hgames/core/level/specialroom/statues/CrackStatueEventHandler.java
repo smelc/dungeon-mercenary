@@ -125,6 +125,11 @@ class CrackStatueEventHandler<T> implements IEventHandler<T> {
 
 	@Override
 	public boolean shouldBeRemoved() {
+		/*
+		 * No need to test isInvalid(Level) here. It's tested when this handler would do
+		 * something. This means it'll get removed right before it would do something
+		 * erroneous. It's too smart but it works.
+		 */
 		return shouldBeRemoved;
 	}
 
@@ -165,6 +170,7 @@ class CrackStatueEventHandler<T> implements IEventHandler<T> {
 			case FORGE:
 			case ITEM_ON_RACK:
 			case STAIR:
+			case TEXT_NOTE:
 			case TORCH:
 			case VANILLA:
 				return true;

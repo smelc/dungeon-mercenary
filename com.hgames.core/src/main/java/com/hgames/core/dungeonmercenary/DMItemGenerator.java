@@ -310,6 +310,7 @@ final class DMItemGenerator extends IItemGenerator.Skeleton {
 					switch (creator.getSpecialRoomKind()) {
 					case ASSASSIN_CORRIDOR:
 					case CLOSING_ROOM_TRAP:
+					case CRACKING_STATUE:
 					case PRISONER_ROOM:
 					case VAMPIRE_CROSS:
 						continue;

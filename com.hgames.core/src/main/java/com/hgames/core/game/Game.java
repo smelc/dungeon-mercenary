@@ -978,6 +978,7 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 			case FORGE:
 			case ITEM:
 			case ITEM_ON_RACK:
+			case TEXT_NOTE:
 			case STAIR:
 			case STATUE:
 				add |= true;

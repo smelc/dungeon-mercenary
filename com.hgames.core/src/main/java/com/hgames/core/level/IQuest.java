@@ -28,6 +28,11 @@ public interface IQuest {
 		GOBLIN_KING,
 		/** Throne room with goblin queen */
 		GOBLIN_QUEEN,
+		/**
+		 * Room in which an ally is in a statue, there's a negation potion in the level;
+		 * and possibly a note to give hints.
+		 */
+		PETRIFIED_ALLY,
 		/** Room in which an ally can be obtained */
 		PRISONER_ROOM,
 		/** Treasure room */
