@@ -21,6 +21,7 @@ import squidpony.squidmath.RNG;
 /**
  * @author smelC
  */
+@SuppressWarnings("deprecation")
 public class MonsterGeneratorTest {
 
 	private static final int NB_MONSTERS = 16;
@@ -36,7 +37,6 @@ public class MonsterGeneratorTest {
 		}
 	}
 
-	@SuppressWarnings("deprecation")
 	private static void generateMonsters(String indent, IMessages msgs, int seed, int depth) {
 		final RNG rng = new RNG(seed);
 		final MonstersFactory mf = MonstersFactory.get();

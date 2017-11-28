@@ -208,6 +208,7 @@ public enum Achievement {
 			return Achievement.DRAGON_SLAYER;
 		case CHAOS_DANCER:
 		case CHAOS_FAIRY:
+		case FAIRY:
 		case WHITE_GHOST:
 		case CHAOS_DOG:
 		case BLUE_BABY_DRAGON:
@@ -238,6 +239,7 @@ public enum Achievement {
 		case TOTEM_TOUGHNESS:
 		case TROLL:
 		case MOUNTAIN_TROLL:
+		case UNICORN:
 		case YOUNG_VAMPIRE:
 			return null;
 		}

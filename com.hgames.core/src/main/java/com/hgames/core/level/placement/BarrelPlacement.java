@@ -13,7 +13,7 @@ import com.hgames.core.level.DungeonPrepper;
 import com.hgames.core.level.ILevelBuildingInstructions;
 import com.hgames.core.level.Level;
 import com.hgames.core.level.LevelGenerator;
-import com.hgames.core.level.LevelPlacement;
+import com.hgames.core.level.LightLevelPlacement;
 import com.hgames.core.level.PlacementFallbackStrategy;
 import com.hgames.core.level.PlacementFallbackStrategy.FallbackStrategyKind;
 import com.hgames.core.pool.HPool;
@@ -30,19 +30,20 @@ import squidpony.squidmath.RNG;
 /**
  * @author smelC
  */
-public final class BarrelPlacement extends LevelPlacement {
+// TODO CH Could be made a subtype of SkeletalPlacement instead.
+public final class BarrelPlacement extends LightLevelPlacement {
 
 	private static final Direction[] BUFFER = new Direction[Direction.values().length];
 	private static final Direction[] OUTWARDS_BUFFER = new Direction[Direction.OUTWARDS.length];
 	private static final Coord[] FOUR_CORNERS = new Coord[4];
 	private static final List<Direction> GOOD_DIRS = new ArrayList<Direction>();
 
-	public BarrelPlacement(Level<?> level, ILevelBuildingInstructions instructions, RNG stable, RNG detail) {
-		super(level, instructions, stable, detail);
+	public BarrelPlacement(Level<?> level, RNG stable, RNG detail) {
+		super(level, stable, detail);
 	}
 
 	/** Method called when building a level */
-	public void placeBarrels(LevelGenerator<?> lg, DungeonPrepper gmap) {
+	public void placeBarrels(LevelGenerator<?> lg, ILevelBuildingInstructions instructions, DungeonPrepper gmap) {
 		final Map<Coord, BarrelKind> barrels = instructions.getBarrels();
 		if (barrels != null) {
 			placeBarrelsAsInstructed(barrels);

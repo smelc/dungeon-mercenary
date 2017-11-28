@@ -304,7 +304,7 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 
 		/* This method mutes 'items' and #floors */
 		placement.placeChests(lg.getNumberOfChests(depth), items, mandatoryPath);
-		placement.getBarrels().placeBarrels(lg, dprepper);
+		placement.getBarrels().placeBarrels(lg, instructions, dprepper);
 		placement.placeAltars(lg.getAltars(), dprepper);
 
 		final EnumMultiset<QuestKind> questsDone = EnumMultiset.noneOf(QuestKind.class);
@@ -803,6 +803,14 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 		dungeon.getBuilder().setSymbol(x, y, sym);
 	}
 
+	/**
+	 * Sets a new cell, updating internal data accordinly.
+	 * 
+	 * @param x
+	 * @param y
+	 * @param novel
+	 *            The new cell to set at {@code (x, y)}.
+	 */
 	public void set(int x, int y, IMapCell novel) {
 		final IMapCell before = getMapCellAt(x, y);
 		if (before == null) {

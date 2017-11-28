@@ -24,7 +24,7 @@ import squidpony.squidmath.RNG;
 public class Monsters {
 
 	static final int CHAOS_DOG_HEALTH = 7;
-	static final int CHAOS_FAIRY_HEALTH = 2;
+	static final int FAIRIES_HEALTH = 2;
 	static final int GOBLIN_HEALTH = 15;
 	static final int GOBLIN_KING_HEALTH = GOBLIN_HEALTH * 2;
 	static final int GOBLIN_QUEEN_HEALTH = (GOBLIN_HEALTH + GOBLIN_KING_HEALTH) / 2;
@@ -34,6 +34,7 @@ public class Monsters {
 	static final int CHAOS_DANCER_HEALTH = (GOBLIN_HEALTH + ORC_HEALTH) / 2;
 	static final int KNIGHT_HEALTH = ORC_HEALTH;
 	static final int GOLEM_HEALTH = ORC_HEALTH * 4;
+	static final int HORSE_HEALTH = (ORC_HEALTH + OGRE_HEALTH) / 2;
 	static final int BABY_DRAGON_HEALTH = ORC_HEALTH;
 	static final int DRAGON_HEALTH = 150;
 	static final int SKELETON_HEALTH = GOBLIN_HEALTH;
@@ -101,13 +102,6 @@ public class Monsters {
 	/**
 	 * @author smelC
 	 */
-	public static enum GolemKind {
-		MUD;
-	}
-
-	/**
-	 * @author smelC
-	 */
 	public static enum SpiderKind {
 		BLACK, PINK, WHITE;
 
@@ -137,6 +131,7 @@ public class Monsters {
 			case CHAOS_DANCER:
 			case CHAOS_DOG:
 			case CHAOS_FAIRY:
+			case FAIRY:
 			case GOBLIN:
 			case GOBLIN_ASSASSIN:
 			case GOBLIN_KING:
@@ -168,6 +163,7 @@ public class Monsters {
 			case TOTEM_HASTE:
 			case TOTEM_TOUGHNESS:
 			case TROLL:
+			case UNICORN:
 			case URUK_HAI:
 			case WHITE_GHOST:
 			case YOUNG_VAMPIRE:

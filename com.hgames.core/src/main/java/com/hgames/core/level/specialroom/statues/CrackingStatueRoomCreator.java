@@ -10,7 +10,9 @@ import com.hgames.core.gridelement.IMapCell;
 import com.hgames.core.gridelement.IMapCell.Floor.FloorAttribute;
 import com.hgames.core.gridelement.floor.FloorTerrain;
 import com.hgames.core.gridelement.wall.Statue;
+import com.hgames.core.gridelement.wall.TextNote;
 import com.hgames.core.level.IEventHandler;
+import com.hgames.core.level.IQuest.QuestKind;
 import com.hgames.core.level.Level;
 import com.hgames.core.level.LightLevelPlacement;
 import com.hgames.core.level.specialroom.AbstractSpecialRoomCreator;
@@ -19,9 +21,14 @@ import com.hgames.core.level.specialroom.SpecialRoomCreatorInput;
 import com.hgames.core.level.specialroom.SpecialRoomCreatorResult;
 import com.hgames.core.level.specialroom.SpecialRoomKind;
 import com.hgames.core.level.specialroom.SpecialRoomZoneRequest;
+import com.hgames.core.monster.AI;
+import com.hgames.core.monster.AI.AIState;
 import com.hgames.core.monster.HMonstersGenerator;
 import com.hgames.core.monster.MKind;
+import com.hgames.core.monster.MonstersFactory;
 import com.hgames.core.pool.HPool;
+import com.hgames.core.team.Team;
+import com.hgames.lib.Exceptions;
 import com.hgames.rhogue.generation.monsters.generator.IMonstersGenerator;
 import com.hgames.rhogue.zone.Zone;
 
@@ -37,8 +44,43 @@ import squidpony.squidmath.RNG;
  */
 public class CrackingStatueRoomCreator<T> extends AbstractSpecialRoomCreator<T> {
 
+	private final CrackingRoomKind crk;
+
 	/** The animate to put in the statue. Do not access me directly. */
 	private /* @Nullable */ IAnimate animate;
+
+	/**
+	 * @param crk
+	 *            The kind of room to generate.
+	 */
+	private CrackingStatueRoomCreator(CrackingRoomKind crk) {
+		this.crk = crk;
+	}
+
+	/**
+	 * @param qk
+	 *            The quest to honor
+	 */
+	public static <T> CrackingStatueRoomCreator<T> create(QuestKind qk) {
+		switch (qk) {
+		case CRACKING_STATUE:
+			return new CrackingStatueRoomCreator<T>(CrackingRoomKind.CRACKING_MONSTER);
+		case PETRIFIED_ALLY:
+			return new CrackingStatueRoomCreator<T>(CrackingRoomKind.PETRIFIED_ALLY);
+		case ABANDONED_THRONE_ROOM:
+		case ASSASSIN_CORRIDOR:
+		case CEMETERY:
+		case CLOSING_ROOM_TRAP:
+		case GOBLIN_KING:
+		case GOBLIN_QUEEN:
+		case PRISONER_ROOM:
+		case TREASURE_CHOICE_ROOM:
+		case VAMPIRE_CROSS:
+			/* Should not happen */
+			return null;
+		}
+		throw Exceptions.newUnmatchedISE(qk);
+	}
 
 	@Override
 	public SpecialRoomKind getSpecialRoomKind() {
@@ -178,23 +220,37 @@ public class CrackingStatueRoomCreator<T> extends AbstractSpecialRoomCreator<T> 
 		throw Utils.newUnmatchedMapCellKind(mc);
 	}
 
-	private IAnimate getStatueAnimate(SpecialRoomCreatorInput input) {
+	private /* @Nullable */ IAnimate getStatueAnimate(SpecialRoomCreatorInput input) {
 		if (animate == null) {
-			final HMonstersGenerator hmg = input.getMonstersGenerator();
-			final Level<?> level = input.getLevel();
-			final int depth = getDepthToPickMonsterFrom(input.getStableRNG(), level.depth);
-			final IMonstersGenerator<MKind, IAnimate> mgen = hmg.getDepthSpecificGenerator(depth, true);
-			final int nbm = 12; // To have some variance, and avoid the "must" monsters at the beginning
-			final HPool pool = input.getPool();
+			final MonstersFactory mf = input.getMonstersFactory();
 			final RNG stable = input.getStableRNG();
-			final ArrayList<IAnimate> monsters = pool.obtainALA();
-			try {
-				mgen.generate(input.getMonstersFactory(), stable, monsters, nbm);
-				if (!monsters.isEmpty())
-					animate = stable.getRandomElement(monsters);
-			} finally {
-				pool.freeALA(monsters);
+			switch (crk) {
+			case CRACKING_MONSTER:
+				final HMonstersGenerator hmg = input.getMonstersGenerator();
+				final Level<?> level = input.getLevel();
+				final int depth = getDepthToPickMonsterFrom(input.getStableRNG(), level.depth);
+				final IMonstersGenerator<MKind, IAnimate> mgen = hmg.getDepthSpecificGenerator(depth, true);
+				final int nbm = 12; // To have some variance, and avoid the "must" monsters at the beginning
+				final HPool pool = input.getPool();
+				final ArrayList<IAnimate> monsters = pool.obtainALA();
+				try {
+					mgen.generate(mf, stable, monsters, nbm);
+					if (!monsters.isEmpty())
+						animate = stable.getRandomElement(monsters);
+				} finally {
+					pool.freeALA(monsters);
+				}
+				break;
+			case PETRIFIED_ALLY:
+				final MKind mk = MKind.getRandomAlly(stable);
+				if (mk == null)
+					return null;
+				assert mk.getDefaultTeam() == Team.PLAYER_ALLIES;
+				animate = mf.create(Team.PLAYER_ALLIES, mk, new AI(AIState.WANDERING));
+				assert animate.getTeam() == Team.PLAYER_ALLIES;
+				break;
 			}
+			assert animate != null;
 		}
 		return animate;
 	}
@@ -204,4 +260,16 @@ public class CrackingStatueRoomCreator<T> extends AbstractSpecialRoomCreator<T> 
 		return stable.between(depth, Math.min(depth + 4, Level.MAX_DEPTH + 1));
 	}
 
+	/**
+	 * @author smelC
+	 */
+	private static enum CrackingRoomKind {
+		/** Kind for when a monster is petrified in a statue */
+		CRACKING_MONSTER,
+		/**
+		 * Kind for when an ally is petrified in a statue, possibly with a
+		 * {@link TextNote} giving a hint.
+		 */
+		PETRIFIED_ALLY;
+	}
 }

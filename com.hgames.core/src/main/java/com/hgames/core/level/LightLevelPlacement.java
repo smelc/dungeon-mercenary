@@ -4,9 +4,7 @@ import java.util.Collection;
 import java.util.Collections;
 import java.util.EnumSet;
 import java.util.HashSet;
-import java.util.Iterator;
 import java.util.List;
-import java.util.NoSuchElementException;
 import java.util.Queue;
 import java.util.Set;
 
@@ -38,6 +36,7 @@ import com.hgames.core.level.colors.ILevelColors;
 import com.hgames.core.level.colors.ILevelColors.Layer;
 import com.hgames.core.level.placement.BarrelPlacement;
 import com.hgames.core.level.placement.StatuePlacement;
+import com.hgames.core.level.placement.TextNotePlacement;
 import com.hgames.core.pool.HPool;
 import com.hgames.lib.Exceptions;
 import com.hgames.lib.collection.list.Lists;
@@ -65,6 +64,10 @@ import squidpony.squidmath.RNG;
  * 
  * @author smelC
  */
+/*
+ * Prefer adding new code in other files, on the model of StatuePlacement or
+ * TextNotePlacement.
+ */
 public class LightLevelPlacement {
 
 	protected final Level<?> level;
@@ -79,7 +82,10 @@ public class LightLevelPlacement {
 	private /* @Nullable */ BarrelPlacement barrelPlacement;
 
 	/** Do not access directly */
-	private /* @Nullable */ StatuePlacement statuesPlacement;
+	private /* @Nullable */ StatuePlacement statuePlacement;
+
+	/** Do not access directly */
+	private /* @Nullable */ TextNotePlacement textNotePlacement;
 
 	public LightLevelPlacement(IGame<?> game, Level<?> level) {
 		this(level, game.getStableRNG(), game.getGlobal().detailRNG);
@@ -483,7 +489,7 @@ public class LightLevelPlacement {
 
 	public BarrelPlacement getBarrels() {
 		if (barrelPlacement == null)
-			barrelPlacement = new BarrelPlacement(level, getInstructions(), stable, detail);
+			barrelPlacement = new BarrelPlacement(level, stable, detail);
 		return barrelPlacement;
 	}
 
@@ -751,72 +757,15 @@ public class LightLevelPlacement {
 	}
 
 	public StatuePlacement getStatues() {
-		if (statuesPlacement == null)
-			statuesPlacement = new StatuePlacement(level, getInstructions(), stable, detail);
-		return statuesPlacement;
+		if (statuePlacement == null)
+			statuePlacement = new StatuePlacement(level, getInstructions(), stable, detail);
+		return statuePlacement;
 	}
 
-	/*
-	 * This method must be consistent with LevelPlacement::placeStatues and
-	 * LevelPlacement::placeTextNote.
-	 */
-	private Iterable<Coord> getStatueOrTextNotePlacementIterable(boolean zshuffle, final boolean statueOrTextNote) {
-		final Dungeon dungeon = level.dungeon;
-		final Iterator<Zone> it;
-		if (zshuffle) {
-			final List<Zone> rooms = Lists.newArrayList(dungeon.getRooms());
-			stable.shuffleInPlace(rooms);
-			it = rooms.iterator();
-		} else
-			it = dungeon.getRooms().iterator();
-		return new Iterable<Coord>() {
-			@Override
-			public Iterator<Coord> iterator() {
-				return new Iterator<Coord>() {
-
-					Iterator<Coord> current = null;
-
-					@Override
-					public boolean hasNext() {
-						while (current == null || !current.hasNext()) {
-							if (!it.hasNext())
-								return false;
-							final Zone next = it.next();
-							if (statueOrTextNote)
-								/* Statues are on the internal border */
-								current = next.getInternalBorder().iterator();
-							else
-								/* Notes are on the external border */
-								current = next.getExternalBorder().iterator();
-						}
-						assert current != null && current.hasNext();
-						return true;
-					}
-
-					@Override
-					public Coord next() {
-						if (hasNext())
-							return current.next();
-						else
-							throw new NoSuchElementException();
-					}
-
-					@Override
-					public void remove() {
-						throw new UnsupportedOperationException();
-					}
-				};
-			}
-		};
-	}
-
-	/**
-	 * @param zshuffle
-	 *            Whether to shuffle zones. Useful if placing multiple statues in a
-	 *            row.
-	 */
-	public Iterable<Coord> getTextNotePlacementIterable(boolean zshuffle) {
-		return getStatueOrTextNotePlacementIterable(zshuffle, false);
+	public TextNotePlacement getTextNotes() {
+		if (textNotePlacement == null)
+			textNotePlacement = new TextNotePlacement(level, getInstructions(), stable, detail);
+		return textNotePlacement;
 	}
 
 	public Iterable<Coord> getTorchPlacementIterable(final int bound) {

@@ -39,6 +39,7 @@ import com.hgames.core.monster.AI.AIState;
 import com.hgames.core.monster.MKind;
 import com.hgames.core.pool.HPool;
 import com.hgames.core.team.Team;
+import com.hgames.lib.Exceptions;
 import com.hgames.lib.GwtIncompatible;
 import com.hgames.lib.choice.DoublePriorityCell;
 import com.hgames.lib.choice.PriorityCell;
@@ -749,8 +750,12 @@ public abstract class AIForAll<T> extends SkeletalAI<IAnimate> {
 
 		assert pathNumber < getNumberOfSpecialMovePaths(animate);
 
-		switch (animate.getMonsterKind()) {
-		case CHAOS_DANCER: {
+		final SpecialPathKind spk = SpecialPathKind.of(animate.getMonsterKind());
+		if (spk == null)
+			return;
+
+		switch (spk) {
+		case JUMP: {
 			final Coord src = animate.toCoord();
 			assert level.grid.isInGrid(src);
 			final Direction dir = Direction.OUTWARDS[pathNumber];
@@ -762,7 +767,7 @@ public abstract class AIForAll<T> extends SkeletalAI<IAnimate> {
 			SPECIAL_MOVE_PATH.add(c2);
 			return;
 		}
-		case KNIGHT: {
+		case CHESS_KNIGHT: {
 			final Coord src = animate.toCoord();
 			assert level.grid.isInGrid(src);
 			final Direction dir = Direction.OUTWARDS[pathNumber / 4];
@@ -794,51 +799,8 @@ public abstract class AIForAll<T> extends SkeletalAI<IAnimate> {
 			SPECIAL_MOVE_PATH.add(c4);
 			return;
 		}
-		/* Next monsters have no special move */
-		case BLACK_DRAGON:
-		case BLACK_SPIDER:
-		case BLUE_BABY_DRAGON:
-		case BLUE_DRAGON:
-		case CHAOS_DOG:
-		case CHAOS_FAIRY:
-		case GOBLIN:
-		case GOBLIN_ASSASSIN:
-		case GOBLIN_KING:
-		case GOBLIN_LEADER:
-		case GOBLIN_NECROMANCER:
-		case GOBLIN_NINJA:
-		case GOBLIN_QUEEN:
-		case GOLD_DRAGON:
-		case GREEN_BABY_DRAGON:
-		case GREEN_DRAGON:
-		case KOBOLD:
-		case KOBOLD_WIZARD:
-		case MOUNTAIN_TROLL:
-		case MUD_GOLEM:
-		case OGRE:
-		case OGRE_SHAMAN:
-		case ORC:
-		case ORC_SHAMAN:
-		case ORC_WITCH:
-		case PINK_SPIDER:
-		case PLAYER:
-		case RAT:
-		case RAT_LEADER:
-		case RED_DRAGON:
-		case SKELETON:
-		case TOTEM_FURY:
-		case TOTEM_REGENERATION:
-		case TOTEM_SLOWNESS:
-		case TOTEM_HASTE:
-		case TOTEM_TOUGHNESS:
-		case TROLL:
-		case URUK_HAI:
-		case WHITE_GHOST:
-		case WHITE_SPIDER:
-		case YOUNG_VAMPIRE:
-			return;
 		}
-		throw Utils.newUnmatchedISE(animate.getMonsterKind());
+		throw Exceptions.newUnmatchedISE(spk);
 	}
 
 	private static boolean isAdjacentToEnemy(IAnimate animate) {
@@ -952,6 +914,7 @@ public abstract class AIForAll<T> extends SkeletalAI<IAnimate> {
 			case BLUE_DRAGON:
 			case CHAOS_DOG:
 			case CHAOS_FAIRY:
+			case FAIRY:
 			case GOBLIN:
 			case GOBLIN_ASSASSIN:
 			case GOBLIN_KING:
@@ -983,6 +946,7 @@ public abstract class AIForAll<T> extends SkeletalAI<IAnimate> {
 			case TOTEM_HASTE:
 			case TOTEM_TOUGHNESS:
 			case TROLL:
+			case UNICORN:
 			case URUK_HAI:
 			case WHITE_GHOST:
 			case WHITE_SPIDER:

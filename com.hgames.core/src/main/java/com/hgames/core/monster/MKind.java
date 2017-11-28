@@ -2,6 +2,7 @@ package com.hgames.core.monster;
 
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.EnumSet;
 import java.util.List;
 
 import com.hgames.core.Utils;
@@ -33,7 +34,9 @@ public enum MKind implements IMonstersGenerator<MKind, IAnimate>, IMonstersGroup
 	 * When this enum is completed, think about completing
 	 * IAnimate::isMostlyContactFighter.
 	 */
-	CHAOS_DANCER, CHAOS_DOG, CHAOS_FAIRY, WHITE_GHOST, GOBLIN, GOBLIN_ASSASSIN, GOBLIN_KING, GOBLIN_LEADER, GOBLIN_NECROMANCER, GOBLIN_NINJA, GOBLIN_QUEEN, GREEN_BABY_DRAGON, BLUE_BABY_DRAGON, GREEN_DRAGON, BLUE_DRAGON, RED_DRAGON, BLACK_DRAGON, GOLD_DRAGON, KNIGHT, MUD_GOLEM, KOBOLD, KOBOLD_WIZARD, OGRE, OGRE_SHAMAN, ORC, ORC_SHAMAN, ORC_WITCH, PLAYER, RAT, RAT_LEADER, SKELETON,
+	CHAOS_DANCER, CHAOS_DOG, CHAOS_FAIRY,
+	/** Usually an ally */
+	FAIRY, WHITE_GHOST, GOBLIN, GOBLIN_ASSASSIN, GOBLIN_KING, GOBLIN_LEADER, GOBLIN_NECROMANCER, GOBLIN_NINJA, GOBLIN_QUEEN, GREEN_BABY_DRAGON, BLUE_BABY_DRAGON, GREEN_DRAGON, BLUE_DRAGON, RED_DRAGON, BLACK_DRAGON, GOLD_DRAGON, KNIGHT, MUD_GOLEM, KOBOLD, KOBOLD_WIZARD, OGRE, OGRE_SHAMAN, ORC, ORC_SHAMAN, ORC_WITCH, PLAYER, RAT, RAT_LEADER, SKELETON,
 	/** Totem that makes nearby monster as if they drank a fury potion */
 	TOTEM_FURY,
 	/** Totems that makes nearby monsters regenerate */
@@ -45,7 +48,9 @@ public enum MKind implements IMonstersGenerator<MKind, IAnimate>, IMonstersGroup
 	/** Totem that makes nearby monster as if they had a +5 toughness ring */
 	TOTEM_TOUGHNESS,
 	/** Vanilla troll */
-	TROLL, MOUNTAIN_TROLL, BLACK_SPIDER, PINK_SPIDER, YOUNG_VAMPIRE, WHITE_SPIDER, URUK_HAI;
+	TROLL,
+	/** Usually an ally */
+	UNICORN, MOUNTAIN_TROLL, BLACK_SPIDER, PINK_SPIDER, YOUNG_VAMPIRE, WHITE_SPIDER, URUK_HAI;
 
 	public static final MKind[] BABY_DRAGON_KINDS;
 
@@ -88,11 +93,13 @@ public enum MKind implements IMonstersGenerator<MKind, IAnimate>, IMonstersGroup
 		case RAT_LEADER:
 		case RED_DRAGON:
 		case TROLL:
+		case UNICORN:
 		case URUK_HAI:
 		case YOUNG_VAMPIRE:
 		case WHITE_SPIDER:
 			return true;
 		case CHAOS_FAIRY:
+		case FAIRY:
 		case MUD_GOLEM:
 		case SKELETON:
 		case TOTEM_FURY:
@@ -112,6 +119,9 @@ public enum MKind implements IMonstersGenerator<MKind, IAnimate>, IMonstersGroup
 			return Team.PLAYER;
 		case WHITE_GHOST:
 			return Team.NEUTRAL;
+		case FAIRY:
+		case UNICORN:
+			return Team.PLAYER_ALLIES;
 		case BLACK_DRAGON:
 		case BLACK_SPIDER:
 		case BLUE_BABY_DRAGON:
@@ -164,6 +174,7 @@ public enum MKind implements IMonstersGenerator<MKind, IAnimate>, IMonstersGroup
 		case CHAOS_DANCER:
 		case CHAOS_DOG:
 		case CHAOS_FAIRY:
+		case FAIRY:
 		case WHITE_GHOST:
 		case BLUE_BABY_DRAGON:
 		case GREEN_BABY_DRAGON:
@@ -186,6 +197,7 @@ public enum MKind implements IMonstersGenerator<MKind, IAnimate>, IMonstersGroup
 		case TOTEM_TOUGHNESS:
 		case TROLL:
 		case MOUNTAIN_TROLL:
+		case UNICORN:
 		case YOUNG_VAMPIRE:
 		case WHITE_SPIDER:
 			return null;
@@ -228,6 +240,7 @@ public enum MKind implements IMonstersGenerator<MKind, IAnimate>, IMonstersGroup
 		case CHAOS_DANCER:
 		case CHAOS_DOG:
 		case CHAOS_FAIRY:
+		case FAIRY:
 		case GOBLIN:
 		case GOBLIN_ASSASSIN:
 		case GOBLIN_KING:
@@ -255,6 +268,7 @@ public enum MKind implements IMonstersGenerator<MKind, IAnimate>, IMonstersGroup
 		case RED_DRAGON:
 		case SKELETON:
 		case TROLL:
+		case UNICORN:
 		case URUK_HAI:
 		case WHITE_GHOST:
 		case WHITE_SPIDER:
@@ -277,6 +291,7 @@ public enum MKind implements IMonstersGenerator<MKind, IAnimate>, IMonstersGroup
 		case CHAOS_DANCER:
 		case CHAOS_DOG:
 		case CHAOS_FAIRY:
+		case FAIRY:
 		case GOBLIN:
 		case GOBLIN_ASSASSIN:
 		case GOBLIN_KING:
@@ -307,6 +322,7 @@ public enum MKind implements IMonstersGenerator<MKind, IAnimate>, IMonstersGroup
 		case TOTEM_SLOWNESS:
 		case TOTEM_HASTE:
 		case TOTEM_TOUGHNESS:
+		case UNICORN:
 		case URUK_HAI:
 		case WHITE_GHOST:
 		case YOUNG_VAMPIRE:
@@ -336,6 +352,7 @@ public enum MKind implements IMonstersGenerator<MKind, IAnimate>, IMonstersGroup
 		case CHAOS_DOG:
 			return 'd';
 		case CHAOS_FAIRY:
+		case FAIRY:
 			return 'f';
 		case WHITE_GHOST:
 		case GOBLIN:
@@ -376,6 +393,8 @@ public enum MKind implements IMonstersGenerator<MKind, IAnimate>, IMonstersGroup
 		case TROLL:
 		case MOUNTAIN_TROLL:
 			return 'T';
+		case UNICORN:
+			return 'Ú';
 		case YOUNG_VAMPIRE:
 			return 'V';
 		case BLACK_SPIDER:
@@ -410,6 +429,7 @@ public enum MKind implements IMonstersGenerator<MKind, IAnimate>, IMonstersGroup
 		case CHAOS_DANCER:
 		case CHAOS_DOG:
 		case CHAOS_FAIRY:
+		case FAIRY:
 		case GOBLIN:
 		case GOBLIN_ASSASSIN:
 		case GOBLIN_KING:
@@ -429,6 +449,7 @@ public enum MKind implements IMonstersGenerator<MKind, IAnimate>, IMonstersGroup
 		case PLAYER:
 		case SKELETON:
 		case TROLL:
+		case UNICORN:
 		case MOUNTAIN_TROLL:
 		case YOUNG_VAMPIRE:
 		case URUK_HAI:
@@ -455,6 +476,7 @@ public enum MKind implements IMonstersGenerator<MKind, IAnimate>, IMonstersGroup
 		case CHAOS_DANCER:
 		case CHAOS_DOG:
 		case CHAOS_FAIRY:
+		case FAIRY:
 		case GOBLIN:
 		case GOBLIN_ASSASSIN:
 		case GOBLIN_KING:
@@ -480,6 +502,7 @@ public enum MKind implements IMonstersGenerator<MKind, IAnimate>, IMonstersGroup
 		case RAT_LEADER:
 		case RED_DRAGON:
 		case TROLL:
+		case UNICORN:
 		case URUK_HAI:
 		case YOUNG_VAMPIRE:
 		case WHITE_SPIDER:
@@ -508,6 +531,7 @@ public enum MKind implements IMonstersGenerator<MKind, IAnimate>, IMonstersGroup
 		case CHAOS_DANCER:
 		case CHAOS_DOG:
 		case CHAOS_FAIRY:
+		case FAIRY:
 		case GOBLIN:
 		case GOBLIN_ASSASSIN:
 		case GOBLIN_KING:
@@ -535,6 +559,7 @@ public enum MKind implements IMonstersGenerator<MKind, IAnimate>, IMonstersGroup
 		case RED_DRAGON:
 		case SKELETON:
 		case TROLL:
+		case UNICORN:
 		case URUK_HAI:
 		case WHITE_GHOST:
 		case WHITE_SPIDER:
@@ -573,6 +598,7 @@ public enum MKind implements IMonstersGenerator<MKind, IAnimate>, IMonstersGroup
 			return gk == GuardableKind.CORPSE;
 		case CHAOS_DANCER:
 		case CHAOS_FAIRY:
+		case FAIRY:
 		case WHITE_GHOST:
 		case GREEN_BABY_DRAGON:
 		case BLUE_BABY_DRAGON:
@@ -598,6 +624,7 @@ public enum MKind implements IMonstersGenerator<MKind, IAnimate>, IMonstersGroup
 		case TOTEM_TOUGHNESS:
 		case TROLL:
 		case MOUNTAIN_TROLL:
+		case UNICORN:
 		case YOUNG_VAMPIRE:
 		case BLACK_SPIDER:
 		case PINK_SPIDER:
@@ -623,6 +650,7 @@ public enum MKind implements IMonstersGenerator<MKind, IAnimate>, IMonstersGroup
 		case CHAOS_DANCER:
 		case CHAOS_DOG:
 		case CHAOS_FAIRY:
+		case FAIRY:
 		case GOBLIN:
 		case GOBLIN_ASSASSIN:
 		case GOBLIN_KING:
@@ -653,6 +681,7 @@ public enum MKind implements IMonstersGenerator<MKind, IAnimate>, IMonstersGroup
 		case RED_DRAGON:
 		case SKELETON:
 		case TROLL:
+		case UNICORN:
 		case URUK_HAI:
 		case WHITE_GHOST:
 		case WHITE_SPIDER:
@@ -672,6 +701,7 @@ public enum MKind implements IMonstersGenerator<MKind, IAnimate>, IMonstersGroup
 		case CHAOS_DOG:
 		case CHAOS_FAIRY:
 		case WHITE_GHOST:
+		case FAIRY:
 		case GOBLIN:
 		case GOBLIN_ASSASSIN:
 		case GOBLIN_KING:
@@ -707,6 +737,7 @@ public enum MKind implements IMonstersGenerator<MKind, IAnimate>, IMonstersGroup
 		case TOTEM_TOUGHNESS:
 		case TROLL:
 		case MOUNTAIN_TROLL:
+		case UNICORN:
 		case YOUNG_VAMPIRE:
 		case BLACK_SPIDER:
 		case PINK_SPIDER:
@@ -735,6 +766,7 @@ public enum MKind implements IMonstersGenerator<MKind, IAnimate>, IMonstersGroup
 		case CHAOS_DANCER:
 		case CHAOS_DOG:
 		case CHAOS_FAIRY:
+		case FAIRY:
 		case WHITE_GHOST:
 		case GOBLIN:
 		case GOBLIN_ASSASSIN:
@@ -764,6 +796,7 @@ public enum MKind implements IMonstersGenerator<MKind, IAnimate>, IMonstersGroup
 		case TOTEM_TOUGHNESS:
 		case TROLL:
 		case MOUNTAIN_TROLL:
+		case UNICORN:
 		case URUK_HAI:
 		case YOUNG_VAMPIRE:
 		case WHITE_SPIDER:
@@ -791,6 +824,7 @@ public enum MKind implements IMonstersGenerator<MKind, IAnimate>, IMonstersGroup
 		case CHAOS_DANCER:
 		case CHAOS_DOG:
 		case CHAOS_FAIRY:
+		case FAIRY:
 		case GOBLIN:
 		case GOBLIN_ASSASSIN:
 		case GOBLIN_KING:
@@ -818,6 +852,7 @@ public enum MKind implements IMonstersGenerator<MKind, IAnimate>, IMonstersGroup
 		case RED_DRAGON:
 		case SKELETON:
 		case TROLL:
+		case UNICORN:
 		case URUK_HAI:
 		case WHITE_GHOST:
 		case WHITE_SPIDER:
@@ -862,6 +897,7 @@ public enum MKind implements IMonstersGenerator<MKind, IAnimate>, IMonstersGroup
 		case TOTEM_TOUGHNESS:
 		case TROLL:
 		case MOUNTAIN_TROLL:
+		case UNICORN:
 		case URUK_HAI:
 		case YOUNG_VAMPIRE:
 		case WHITE_SPIDER:
@@ -870,6 +906,8 @@ public enum MKind implements IMonstersGenerator<MKind, IAnimate>, IMonstersGroup
 			return FMKind.WHITE_GHOST;
 		case CHAOS_FAIRY:
 			return FMKind.CHAOS_FAIRY;
+		case FAIRY:
+			return FMKind.FAIRY;
 		case BLUE_DRAGON:
 		case GREEN_DRAGON:
 		case BLACK_DRAGON:
@@ -895,6 +933,22 @@ public enum MKind implements IMonstersGenerator<MKind, IAnimate>, IMonstersGroup
 
 	/**
 	 * @param rng
+	 * @return A monster whose default team is {@link Team#PLAYER_ALLIES}.
+	 */
+	public static /* @Nullable */ MKind getRandomAlly(RNG rng) {
+		final EnumSet<MKind> possibles = EnumSet.noneOf(MKind.class);
+		for (MKind mk : MKind.values()) {
+			if (mk.getDefaultTeam() == Team.PLAYER_ALLIES)
+				possibles.add(mk);
+		}
+		if (possibles.isEmpty())
+			return null;
+		final MKind[] array = possibles.toArray(new MKind[possibles.size()]);
+		return rng.getRandomElement(array);
+	}
+
+	/**
+	 * @param rng
 	 * @return A monster whose default team is {@link Team#MONSTERS}.
 	 */
 	public static MKind getRandomMonster(RNG rng) {
@@ -912,13 +966,14 @@ public enum MKind implements IMonstersGenerator<MKind, IAnimate>, IMonstersGroup
 	 */
 	@SuppressWarnings("hiding")
 	public static enum FMKind {
-		WHITE_GHOST, CHAOS_FAIRY, DRAGON;
+		WHITE_GHOST, CHAOS_FAIRY, FAIRY, DRAGON;
 
 		public boolean mustBeOnChasmInitially() {
 			switch (this) {
 			case WHITE_GHOST:
 			case CHAOS_FAIRY:
 				return true;
+			case FAIRY:
 			case DRAGON:
 				return false;
 			}
@@ -929,12 +984,11 @@ public enum MKind implements IMonstersGenerator<MKind, IAnimate>, IMonstersGroup
 		public boolean canLeaveInitialChasm() {
 			switch (this) {
 			case CHAOS_FAIRY:
+			case DRAGON:
+			case FAIRY:
 				return true;
 			case WHITE_GHOST:
 				return false;
-			case DRAGON:
-				/* Irrelevant */
-				return true;
 			}
 			throw Utils.newUnmatchedISE(this);
 		}

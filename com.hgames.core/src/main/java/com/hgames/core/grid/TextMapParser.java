@@ -516,6 +516,8 @@ public class TextMapParser {
 			return 'Đ';
 		case CHAOS_FAIRY:
 			return 'f';
+		case FAIRY:
+			return 'ḟ';
 		case GOBLIN:
 			return 'g';
 		case GOBLIN_LEADER:
@@ -563,7 +565,7 @@ public class TextMapParser {
 		case PLAYER:
 			return Constants.AT;
 		case RAT:
-			return 'r';
+			return MKind.RAT.getSymbol(); // 'r'
 		case RAT_LEADER:
 			return 'ŕ';
 		case TOTEM_FURY:
@@ -577,6 +579,8 @@ public class TextMapParser {
 			return 'T';
 		case MOUNTAIN_TROLL:
 			return 'Ţ';
+		case UNICORN:
+			return MKind.UNICORN.getSymbol(); // 'Ú';
 		case YOUNG_VAMPIRE:
 			return 'V';
 		}

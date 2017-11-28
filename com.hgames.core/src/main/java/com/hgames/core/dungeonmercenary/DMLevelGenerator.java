@@ -400,6 +400,7 @@ public class DMLevelGenerator<T> implements LevelGenerator<T> {
 		case CHAOS_DANCER:
 		case CHAOS_DOG:
 		case CHAOS_FAIRY:
+		case FAIRY:
 		case GOBLIN:
 		case GOBLIN_ASSASSIN:
 		case GOBLIN_KING:
@@ -428,6 +429,7 @@ public class DMLevelGenerator<T> implements LevelGenerator<T> {
 		case TOTEM_HASTE:
 		case TOTEM_TOUGHNESS:
 		case SKELETON:
+		case UNICORN:
 		case URUK_HAI:
 		case YOUNG_VAMPIRE:
 		case WHITE_SPIDER:
@@ -448,6 +450,7 @@ public class DMLevelGenerator<T> implements LevelGenerator<T> {
 		for (QuestKind quest : dquests.keySet()) {
 			final SpecialRoomKind srk = quest.toSpecialRoomKind();
 			if (srk == null)
+				/* Not associated to an instance of {@link SpecialRoomCreator}. It's fine. */
 				continue;
 			if (result == null)
 				result = Lists.newArrayList();
@@ -456,7 +459,7 @@ public class DMLevelGenerator<T> implements LevelGenerator<T> {
 				result.add(new AssassinCorridorCreator<T>());
 				continue;
 			case CRACKING_STATUE:
-				result.add(new CrackingStatueRoomCreator<T>());
+				result.add(CrackingStatueRoomCreator.<T>create(quest));
 				continue;
 			case CLOSING_ROOM_TRAP:
 				result.add(new ClosingRoomTrapCreator<T>());

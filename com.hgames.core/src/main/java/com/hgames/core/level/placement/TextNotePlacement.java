@@ -2,6 +2,8 @@ package com.hgames.core.level.placement;
 
 import java.util.List;
 
+import com.hgames.core.Utils;
+import com.hgames.core.gridelement.IMapCell;
 import com.hgames.core.gridelement.wall.TextNote;
 import com.hgames.core.level.ILevelBuildingInstructions;
 import com.hgames.core.level.Level;
@@ -25,15 +27,29 @@ public class TextNotePlacement extends InRoomPlacement<TextNote> {
 	}
 
 	@Override
-	protected boolean place(Coord coord, TextNote t, boolean dry) {
-		// TODO Auto-generated method stub
-		return false;
+	public boolean place(Coord coord, TextNote tn, boolean dry) {
+		final IMapCell mc = level.getMapCellAt(coord);
+		switch (mc.getMapCellKind()) {
+		case CHASM:
+		case FLOOR:
+			return false;
+		case WALL:
+			final IMapCell.Wall wall = (IMapCell.Wall) mc;
+			if (!wall.isVanilla())
+				/* Don't replace another non standard walls */
+				return false;
+			if (!dry) {
+				level.set(coord.x, coord.y, tn);
+			}
+			return true;
+		}
+		throw Utils.newUnmatchedMapCellKind(mc);
 	}
 
 	@Override
 	protected boolean placeAllCanReuseRoom() {
-		// TODO Auto-generated method stub
-		return false;
+		/* Not dangerous */
+		return true;
 	}
 
 }

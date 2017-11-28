@@ -251,6 +251,7 @@ public interface HColorCenter<T> extends IColorCenter<T> {
 		protected final T moutainTroll;
 		protected final T youngVampire;
 		protected final T pinkSpider;
+		protected final T unicorn;
 		protected final T urukHai;
 
 		protected Skeleton(RNG detail, IFilter<T> filter) {
@@ -313,6 +314,7 @@ public interface HColorCenter<T> extends IColorCenter<T> {
 			this.youngVampire = get(Colors.YOUNG_VAMPIRE);
 			this.pinkSpider = get(255, 144, 218);
 			this.ratLeader = getUniformNoAlpha(150);
+			this.unicorn = get(81, 95, 255);
 			this.urukHai = get(82, 109, 0);
 		}
 
@@ -791,6 +793,8 @@ public interface HColorCenter<T> extends IColorCenter<T> {
 				return blackDragon;
 			case GOLD_DRAGON:
 				return goldDragon;
+			case FAIRY:
+				return get(Potion.LIFE.getIColor());
 			case KNIGHT:
 				return knight;
 			case MUD_GOLEM:
@@ -816,6 +820,12 @@ public interface HColorCenter<T> extends IColorCenter<T> {
 				return ratLeader;
 			case SKELETON:
 				return skeleton;
+			case BLACK_SPIDER:
+				return getBlack();
+			case PINK_SPIDER:
+				return pinkSpider;
+			case WHITE_SPIDER:
+				return getWhite();
 			case TOTEM_FURY:
 			case TOTEM_REGENERATION:
 			case TOTEM_SLOWNESS:
@@ -828,12 +838,8 @@ public interface HColorCenter<T> extends IColorCenter<T> {
 				return moutainTroll;
 			case YOUNG_VAMPIRE:
 				return youngVampire;
-			case BLACK_SPIDER:
-				return getBlack();
-			case PINK_SPIDER:
-				return pinkSpider;
-			case WHITE_SPIDER:
-				return getWhite();
+			case UNICORN:
+				return unicorn;
 			case URUK_HAI:
 				return urukHai;
 			case WHITE_GHOST:

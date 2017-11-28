@@ -93,7 +93,7 @@ public final class VanillaWall extends IMapCell.Wall {
 	}
 
 	@Override
-	protected boolean isVanilla() {
+	protected boolean canBeOmittedFromSave() {
 		return bloodSpatter == 0;
 	}
 }

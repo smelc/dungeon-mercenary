@@ -27,6 +27,9 @@ import com.hgames.core.gridelement.wall.Altar.AltarKind;
 import com.hgames.core.gridelement.wall.Forge;
 import com.hgames.core.gridelement.wall.ForgeKind;
 import com.hgames.core.gridelement.wall.Statue;
+import com.hgames.core.gridelement.wall.TextNote;
+import com.hgames.core.gridelement.wall.TextNote.TextNoteKind;
+import com.hgames.core.gridelement.wall.TextNote.UnreadableExplanation;
 import com.hgames.core.item.IRunic;
 import com.hgames.core.item.IRunic.RunicActionKind;
 import com.hgames.core.item.IRunic.RunicKind;
@@ -67,6 +70,7 @@ import com.hgames.core.messages.IHelp;
 import com.hgames.core.messages.IMessages;
 import com.hgames.core.messages.IMonstersPitch;
 import com.hgames.core.messages.ISuggestions;
+import com.hgames.core.messages.ITextNotesDescriptions;
 import com.hgames.core.messages.Language;
 import com.hgames.core.messages.MessagesSkeleton;
 import com.hgames.core.monster.DragonColor;
@@ -78,6 +82,7 @@ import com.hgames.lib.color.Colors;
 import com.hgames.lib.color.IColor;
 import com.hgames.rhogue.Tags;
 
+import squidpony.ColoredStringList;
 import squidpony.panel.IColoredString;
 
 /**
@@ -94,6 +99,7 @@ public class EnglishMessages extends MessagesSkeleton {
 	private final IHelp help;
 	private final IClassesDescriptions classesDescs;
 	private final IMonstersPitch mPitchs;
+	private final ITextNotesDescriptions tnDescs;
 
 	public EnglishMessages() {
 		this.descs = new EnglishDescriptions(this);
@@ -101,6 +107,7 @@ public class EnglishMessages extends MessagesSkeleton {
 		this.help = new EnglishHelp(this);
 		this.classesDescs = new EnglishClassesDescriptions();
 		this.mPitchs = new EnglishMonstersPitch();
+		this.tnDescs = new EnglishTextNotesDescriptions();
 	}
 
 	@Override
@@ -660,6 +667,7 @@ public class EnglishMessages extends MessagesSkeleton {
 		case CHAOS_DANCER:
 		case CHAOS_DOG:
 		case CHAOS_FAIRY:
+		case FAIRY:
 		case GOBLIN:
 		case GOBLIN_ASSASSIN:
 		case GOBLIN_KING:
@@ -687,6 +695,7 @@ public class EnglishMessages extends MessagesSkeleton {
 		case RED_DRAGON:
 		case SKELETON:
 		case TROLL:
+		case UNICORN:
 		case URUK_HAI:
 		case WHITE_GHOST:
 		case WHITE_SPIDER:
@@ -755,6 +764,27 @@ public class EnglishMessages extends MessagesSkeleton {
 			return "The statue is weirdly warm under the palm of your hand.";
 		else
 			return "You feel the statue's intricate details under the palm of your hand. It is cold.";
+	}
+
+	@Override
+	public List<IColoredString<IColor>> bumpIntoTextNote(TextNoteKind textNoteKind, UnreadableExplanation uexpl) {
+		if (uexpl == null) {
+			/* Readable */
+			return tnDescs.describe(textNoteKind);
+		} else {
+			/* Unreadable */
+			final ColoredStringList<IColor> result = ColoredStringList.<IColor>create();
+			switch (uexpl) {
+			case BURNT:
+				result.addText("So much liquid dripped on this piece of parchment that it is unreadable.");
+				break;
+			case WET:
+				result.addText(
+						"This piece of parchment is so badly burnt that you can't read it. Only a few letters are visible.");
+				break;
+			}
+			return result;
+		}
 	}
 
 	@Override
@@ -1117,6 +1147,11 @@ public class EnglishMessages extends MessagesSkeleton {
 		result.append("A statue of ");
 		result.append(aMonsterKind(false, mk));
 		return result.toString();
+	}
+
+	@Override
+	public String aTextNote(TextNote tn) {
+		return "A parchment";
 	}
 
 	@Override
@@ -1944,6 +1979,7 @@ public class EnglishMessages extends MessagesSkeleton {
 				result.append("hits");
 				break;
 			case CHAOS_FAIRY:
+			case FAIRY:
 				result.append("slaps");
 				break;
 			case CHAOS_DOG:
@@ -1972,6 +2008,9 @@ public class EnglishMessages extends MessagesSkeleton {
 			case MOUNTAIN_TROLL:
 			case URUK_HAI:
 				result.append("slams");
+				break;
+			case UNICORN:
+				result.append("stomps on");
 				break;
 			case TOTEM_FURY:
 			case TOTEM_REGENERATION:
@@ -4006,6 +4045,8 @@ public class EnglishMessages extends MessagesSkeleton {
 			return "chaos dog";
 		case CHAOS_FAIRY:
 			return "chaos fairy";
+		case FAIRY:
+			return "fairy";
 		case WHITE_GHOST:
 			return "ghost";
 		case GOBLIN:
@@ -4059,6 +4100,12 @@ public class EnglishMessages extends MessagesSkeleton {
 			return "big rat";
 		case SKELETON:
 			return "skeleton";
+		case BLACK_SPIDER:
+			return "black spider";
+		case PINK_SPIDER:
+			return "pink spider";
+		case WHITE_SPIDER:
+			return "white spider";
 		case TOTEM_FURY:
 		case TOTEM_HASTE:
 		case TOTEM_REGENERATION:
@@ -4069,14 +4116,10 @@ public class EnglishMessages extends MessagesSkeleton {
 			return "troll";
 		case MOUNTAIN_TROLL:
 			return "black troll";
+		case UNICORN:
+			return "unicorn";
 		case YOUNG_VAMPIRE:
 			return "young vampire";
-		case BLACK_SPIDER:
-			return "black spider";
-		case PINK_SPIDER:
-			return "pink spider";
-		case WHITE_SPIDER:
-			return "white spider";
 		}
 		throw Exceptions.newUnmatchedISE(mkind);
 	}
@@ -4188,6 +4231,7 @@ public class EnglishMessages extends MessagesSkeleton {
 		case PLAYER:
 			return Gender.MALE;
 		case CHAOS_FAIRY:
+		case FAIRY:
 		case GOBLIN_QUEEN:
 		case OGRE:
 		case OGRE_SHAMAN:
@@ -4195,6 +4239,7 @@ public class EnglishMessages extends MessagesSkeleton {
 		case BLACK_SPIDER:
 		case PINK_SPIDER:
 		case WHITE_SPIDER:
+		case UNICORN:
 			return Gender.FEMALE;
 		case SKELETON:
 		case TOTEM_FURY:

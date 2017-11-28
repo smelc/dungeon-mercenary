@@ -14,8 +14,8 @@ import com.hgames.core.item.IRunic.RunicKind;
 public interface IRace extends Serializable {
 
 	/**
-	 * @return This race's name. Starts with a lower case, but may have upper
-	 *         case characters afterwards.
+	 * @return This race's name. Starts with a lower case, but may have upper case
+	 *         characters afterwards.
 	 */
 	public String getName();
 
@@ -51,41 +51,44 @@ public interface IRace extends Serializable {
 
 	public boolean isUndead();
 
+	public static final int BASE_ACCURACY = 100;
+
 	public static final int BASE_DELAY = 100;
 
 	public static final double BASE_SIGHT_DISTANCE = 8;
 
 	public static final int BASE_DASH_DISTANCE = 2;
 
-	public static final IRace DOG = new RaceBuilder("dog").setDelay(BASE_DELAY / 2)
-			.setIntelligence(Intelligence.DUMB).build();
+	public static final IRace DOG = new RaceBuilder("dog").setDelay(BASE_DELAY / 2).setIntelligence(Intelligence.DUMB)
+			.build();
 	public static final IRace DRAGON = new RaceBuilder("dragon").setIntelligence(Intelligence.SMART)
 			.setDelay((BASE_DELAY / 3) * 2).setAccuracy(250).setWeakness(RunicKind.DRAGON_SLAYING).build();
 	public static final IRace DUMB_UNDEAD = new RaceBuilder("dumb undead").setIntelligence(Intelligence.DUMB)
 			.setUndead().setWeakness(RunicKind.UNDEAD_SLAYING).build();
-	public static final IRace SMART_UNDEAD = new RaceBuilder("dumb undead")
-			.setIntelligence(Intelligence.SMART).setUndead().setWeakness(RunicKind.UNDEAD_SLAYING).build();
-	public static final IRace DWARF = new RaceBuilder("dwarf").setDashDistance(BASE_DASH_DISTANCE - 1)
-			.build();
+	public static final IRace SMART_UNDEAD = new RaceBuilder("dumb undead").setIntelligence(Intelligence.SMART)
+			.setUndead().setWeakness(RunicKind.UNDEAD_SLAYING).build();
+	public static final IRace DWARF = new RaceBuilder("dwarf").setDashDistance(BASE_DASH_DISTANCE - 1).build();
 	public static final IRace ELF = new RaceBuilder("elf").setDelay(BASE_DELAY - 10)
 			.setSightDistance(BASE_SIGHT_DISTANCE + 2).setDashDistance(BASE_DASH_DISTANCE + 1)
 			.setIntelligence(Intelligence.SMART).build();
-	public static final IRace GOBLIN = new RaceBuilder("goblin")
-			.setWeakness(RunicKind.ORC_N_GOBS_N_TROLLS_SLAYING).setAccuracy(70).build();
-	public static final IRace ORC = new RaceBuilder("orc").setWeakness(RunicKind.ORC_N_GOBS_N_TROLLS_SLAYING)
-			.build();
-	public static final IRace KOBOLD = new RaceBuilder("kobold").setAccuracy(80).build();
+	public static final IRace GOBLIN = new RaceBuilder("goblin").setWeakness(RunicKind.ORC_N_GOBS_N_TROLLS_SLAYING)
+			.setAccuracy(70).build();
+	public static final IRace ORC = new RaceBuilder("orc").setWeakness(RunicKind.ORC_N_GOBS_N_TROLLS_SLAYING).build();
+	public static final IRace KOBOLD = new RaceBuilder("kobold").setAccuracy(BASE_ACCURACY - 20).build();
 	public static final IRace GOLEM = new RaceBuilder("golem").setDelay(BASE_DELAY * 2)
-			.setSightDistance(BASE_SIGHT_DISTANCE - 2).setAccuracy(225).build();
+			.setSightDistance(BASE_SIGHT_DISTANCE - 2).setAccuracy((BASE_ACCURACY * 2) + (BASE_ACCURACY / 4)).build();
+	public static final IRace HORSE = new RaceBuilder("horse").setDelay((BASE_DELAY * 2) / (BASE_DELAY * 3))
+			.setSightDistance(BASE_SIGHT_DISTANCE / 2).setAccuracy(BASE_ACCURACY / 2).build();
 	public static final IRace HUMAN = new RaceBuilder("human").build();
 	public static final IRace HUMAN_KNIGHT = new RaceBuilder("human").setAccuracy(125).build();
 	public static final IRace OGRE = new RaceBuilder("ogre").setAccuracy(125).setDelay(BASE_DELAY).build();
 	public static final IRace PLAYER = new RaceBuilder("player").build();
-	public static final IRace RAT = new RaceBuilder("rat").setIntelligence(Intelligence.DUMB).setAccuracy(80)
-			.build();
+	public static final IRace RAT = new RaceBuilder("rat").setIntelligence(Intelligence.DUMB).setAccuracy(80).build();
 	public static final IRace SPIDER = new RaceBuilder("spider").setAccuracy(90).build();
 	public static final IRace TROLL = new RaceBuilder("troll").setIntelligence(Intelligence.DUMB)
 			.setWeakness(RunicKind.ORC_N_GOBS_N_TROLLS_SLAYING).setAccuracy(125).build();
+	public static final IRace UNICORN = new RaceBuilder("unicorn", HORSE).setIntelligence(Intelligence.SMART)
+			.setSightDistance(BASE_SIGHT_DISTANCE).build();
 
 	// Please don't realy on this one too much
 	public static final IRace VANILLA_MONSTER = new RaceBuilder("vanilla monster").build();
@@ -108,8 +111,8 @@ public interface IRace extends Serializable {
 		private static final long serialVersionUID = 1946018543836478089L;
 
 		Impl(String name, int delay, double sightDistance, int dashDistance, Intelligence intelligence,
-				/* @Nullable */ RunicKind weakness, /* @Nullable */EnumSet<RunicKind> immunities,
-				boolean undead, int accuracy) {
+				/* @Nullable */ RunicKind weakness, /* @Nullable */EnumSet<RunicKind> immunities, boolean undead,
+				int accuracy) {
 			this.delay = delay;
 			this.name = name;
 			this.sightDistance = sightDistance;
@@ -180,6 +183,7 @@ public interface IRace extends Serializable {
 
 		protected final String name;
 
+		/* If a field is added, don't forget to update the copy constructor */
 		protected int delay = BASE_DELAY;
 		protected double sightDistance = BASE_SIGHT_DISTANCE;
 		protected int dashDistance = BASE_DASH_DISTANCE;
@@ -187,10 +191,28 @@ public interface IRace extends Serializable {
 		protected Intelligence intelligence = Intelligence.NORMAL;
 		protected/* @Nullable */EnumSet<RunicKind> immunities = null;
 		protected boolean undead = false;
-		protected int accuracy = 100;
+		protected int accuracy = BASE_ACCURACY;
 
 		RaceBuilder(String name) {
 			this.name = name;
+		}
+
+		RaceBuilder(String name, IRace base) {
+			this.name = name;
+			this.delay = base.getDelay();
+			this.sightDistance = base.getSightDistance();
+			this.dashDistance = base.getDashDistance();
+			this.weakness = base.getWeakness();
+			this.intelligence = base.getIntelligence();
+			for (RunicKind rk : RunicKind.values()) {
+				if (base.isImmuneTo(rk)) {
+					if (immunities == null)
+						immunities = EnumSet.noneOf(RunicKind.class);
+					immunities.add(rk);
+				}
+			}
+			this.undead = base.isUndead();
+			this.accuracy = base.getAccuracy();
 		}
 
 		RaceBuilder setDelay(int delay) {
@@ -238,8 +260,8 @@ public interface IRace extends Serializable {
 		}
 
 		IRace build() {
-			return new IRace.Impl(name, delay, sightDistance, dashDistance, intelligence, weakness,
-					immunities, undead, accuracy);
+			return new IRace.Impl(name, delay, sightDistance, dashDistance, intelligence, weakness, immunities, undead,
+					accuracy);
 		}
 
 	}
@@ -254,8 +276,8 @@ public interface IRace extends Serializable {
 		DUMB, NORMAL, SMART;
 
 		/**
-		 * @return The number of turns that a monster of this intelligence can
-		 *         keep hunting a target that it does not see.
+		 * @return The number of turns that a monster of this intelligence can keep
+		 *         hunting a target that it does not see.
 		 */
 		public int getMemory() {
 			switch (this) {
@@ -287,8 +309,8 @@ public interface IRace extends Serializable {
 
 		/**
 		 * @param other
-		 * @return {@code true} if {@code this} is the same or strictly greater
-		 *         than {@code other}.
+		 * @return {@code true} if {@code this} is the same or strictly greater than
+		 *         {@code other}.
 		 */
 		public boolean ge(Intelligence other) {
 			return this == other || this.gt(other);

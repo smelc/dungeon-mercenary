@@ -98,6 +98,7 @@ class DMQuestGenerator implements IQuestGenerator {
 	private static final int AC_MAX_DEPTH = UndeadDesolationGridColors.STARTING_DEPTH - 1;
 	private static final int GK_MAX_DEPTH = 6;
 	private static final int GQ_MAX_DEPTH = 5;
+	private static final int PA_MAX_DEPTH = Level.MAX_DEPTH - 2;
 	private static final int VC_MAX_DEPTH = UndeadDesolationGridColors.END_DEPTH;
 
 	/**
@@ -174,6 +175,18 @@ class DMQuestGenerator implements IQuestGenerator {
 				return 4;
 			else
 				return 0;
+		case PETRIFIED_ALLY: {
+			final int dones = grandMix.count(QuestKind.PETRIFIED_ALLY);
+			if (2 <= dones)
+				/**
+				 * No more, since we don't have a lot of different allies ({@link MKind} whose
+				 * {@link MKind#getDefaultTeam() default team} is {@link Team#PLAYER_ALLIES})
+				 */
+				return 0;
+			if (6 <= depth && depth <= PA_MAX_DEPTH)
+				return grandMix.contains(QuestKind.PETRIFIED_ALLY) ? /* 2% */ 66 : /* 3% */ 33;
+			return 0;
+		}
 		case PRISONER_ROOM:
 			if (depth <= 2 || Level.MAX_DEPTH - 1 <= depth)
 				/* No allies at the beginning || No allies at the very end */
@@ -239,6 +252,8 @@ class DMQuestGenerator implements IQuestGenerator {
 			return downwardDepth <= GK_MAX_DEPTH;
 		case GOBLIN_QUEEN:
 			return downwardDepth <= GQ_MAX_DEPTH;
+		case PETRIFIED_ALLY:
+			return downwardDepth <= PA_MAX_DEPTH;
 		case PRISONER_ROOM:
 			return true;
 		case TREASURE_CHOICE_ROOM:

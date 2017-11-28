@@ -29,6 +29,7 @@ import com.hgames.core.gridelement.wall.ItemOnWall;
 import com.hgames.core.gridelement.wall.Stair;
 import com.hgames.core.gridelement.wall.Stair.StairKind;
 import com.hgames.core.gridelement.wall.Statue;
+import com.hgames.core.gridelement.wall.TextNote;
 import com.hgames.core.gridelement.wall.VanillaWall;
 import com.hgames.core.item.Item;
 import com.hgames.core.item.Item.ItemKind;
@@ -47,6 +48,7 @@ import com.hgames.core.move.IMoveResolution;
 import com.hgames.core.persistent.Save;
 import com.hgames.core.player.IWinOrLose;
 import com.hgames.rhogue.Tags;
+import com.hgames.rhogue.game.IMessageService;
 
 import squidpony.squidgrid.Direction;
 import squidpony.squidgrid.mapping.DungeonUtility;
@@ -417,7 +419,8 @@ public final class MoveResolutioner<T> {
 	TryMoveResult bumpIntoWall(IAnimate element, Wall wall, boolean dry) throws PlayerChangeLevelException {
 		final Wall.WallKind ik = wall.getWallKind();
 		final boolean player = element.isPlayer();
-		final Global global = game.getGlobal();
+		final IMessageService ms = game.getMessageService();
+		final IMessages msgs = game.getMessages();
 		switch (ik) {
 		case ALTAR: {
 			if (player && !dry) {
@@ -426,7 +429,7 @@ public final class MoveResolutioner<T> {
 					final IGameMenusManager mm = game.getMenusManager();
 					mm.openAltarMenu(element, altar);
 				} else {
-					game.getMessageService().write(global.messages.bumpIntoAltar(altar));
+					ms.write(msgs.bumpIntoAltar(altar));
 					return TryMoveResult.NOT_CONSUMED;
 				}
 			}
@@ -450,7 +453,7 @@ public final class MoveResolutioner<T> {
 					final Coord chestc = Coord.get(chestState.x, chestState.y);
 					final boolean pickedUp = game.pickup(element, item, /* don't write pickup, done here */false);
 					if (!wasOpenedBefore) {
-						game.getMessageService().write(global.messages.slowlyOpenTheChestAndFind(item));
+						ms.write(msgs.slowlyOpenTheChestAndFind(item));
 						/* Opening a chest contributes to the score */
 						game.extras.incrementScore(32);
 					}
@@ -458,12 +461,11 @@ public final class MoveResolutioner<T> {
 						game.flyToInventory(current, chestc, item);
 						chestState.removeItemFromChest();
 						if (wasOpenedBefore)
-							game.getMessageService().write(global.messages.youPickup(item));
+							ms.write(msgs.youPickup(item));
 					} else
-						game.getMessageService().write(global.messages.cannotPickup(item.getItemKind(), -1));
+						ms.write(msgs.cannotPickup(item.getItemKind(), -1));
 				} else {
-					game.getMessageService().write(wasOpenedBefore ? global.messages.theChestIsEmpty()
-							: global.messages.slowlyOpenTheChestAndFind(item));
+					ms.write(wasOpenedBefore ? msgs.theChestIsEmpty() : msgs.slowlyOpenTheChestAndFind(item));
 				}
 			}
 
@@ -507,10 +509,10 @@ public final class MoveResolutioner<T> {
 						}
 						if (element.isPlayer()) {
 							if (iar.equipped())
-								game.getMessageService().write(global.messages.youEquip(item, iar.rightHand()));
+								ms.write(msgs.youEquip(item, iar.rightHand()));
 							else {
-								game.getMessageService().write(global.messages.pickUpOnRackOrBookshelf(
-										game.players.size() == 1, element.getName(), item, bookshelf));
+								ms.write(msgs.pickUpOnRackOrBookshelf(game.players.size() == 1, element.getName(), item,
+										bookshelf));
 							}
 							if (iar.added())
 								/* Record animation */
@@ -520,12 +522,12 @@ public final class MoveResolutioner<T> {
 					return TryMoveResult.CONSUMED;
 				} else {
 					if (!dry && element.isPlayer())
-						game.getMessageService().write(global.messages.cannotPickup(itemKind, 2));
+						ms.write(msgs.cannotPickup(itemKind, 2));
 					return TryMoveResult.NOT_CONSUMED;
 				}
 			} else {
 				if (bookshelf && player && !dry)
-					game.getMessageService().write(global.messages.theBookshelfIsEmpty());
+					ms.write(msgs.theBookshelfIsEmpty());
 				return TryMoveResult.NOT_CONSUMED;
 			}
 		}
@@ -535,7 +537,7 @@ public final class MoveResolutioner<T> {
 			switch (stairKind) {
 			case ARCH:
 				if (player && !dry)
-					game.getMessageService().write(game.getMessages().bumpIntoArch());
+					ms.write(game.getMessages().bumpIntoArch());
 				return TryMoveResult.NOT_CONSUMED;
 			case ESCAPE: {
 				if (player) {
@@ -556,8 +558,16 @@ public final class MoveResolutioner<T> {
 		case STATUE:
 			final Statue statue = (Statue) wall;
 			if (player && !dry)
-				game.getMessageService().write(game.getMessages().bumpIntoStatue(statue));
+				ms.write(msgs.bumpIntoStatue(statue));
 			return TryMoveResult.NOT_CONSUMED;
+		case TEXT_NOTE:
+			final TextNote textNote = (TextNote) wall;
+			if (player && !dry) {
+				if (!dry)
+					ms.write(msgs.bumpIntoTextNote(textNote.getTextNodeKind(), textNote.getUnreadable()));
+				return TryMoveResult.CONSUMED;
+			} else
+				return TryMoveResult.NOT_CONSUMED;
 		case TORCH:
 		case VANILLA:
 			return TryMoveResult.NOT_CONSUMED;

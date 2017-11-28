@@ -784,8 +784,17 @@ public interface IMapCell extends com.hgames.rhogue.grid.IMapCell, Serializable 
 		 */
 		public abstract char getSymbol();
 
+		/**
+		 * Please do not call this method too much. Prefer dispatching on
+		 * {@link #getWallKind()} if you think this decision is deciding something that
+		 * may change in the future.
+		 */
+		public final boolean isVanilla() {
+			return getWallKind() == WallKind.VANILLA;
+		}
+
 		/* Convenience implementation */
-		protected boolean isVanilla() {
+		protected boolean canBeOmittedFromSave() {
 			return false;
 		}
 
@@ -793,7 +802,7 @@ public interface IMapCell extends com.hgames.rhogue.grid.IMapCell, Serializable 
 		@SuppressWarnings("unused")
 		@GwtIncompatible
 		private Object readResolve() throws ObjectStreamException {
-			return isVanilla() ? null : this;
+			return canBeOmittedFromSave() ? null : this;
 		}
 
 		/**

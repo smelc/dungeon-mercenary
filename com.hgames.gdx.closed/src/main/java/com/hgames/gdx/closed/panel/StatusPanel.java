@@ -48,6 +48,7 @@ import com.hgames.core.gridelement.wall.Forge;
 import com.hgames.core.gridelement.wall.ItemOnWall;
 import com.hgames.core.gridelement.wall.Stair;
 import com.hgames.core.gridelement.wall.Statue;
+import com.hgames.core.gridelement.wall.TextNote;
 import com.hgames.core.item.Item;
 import com.hgames.core.item.potion.Potion;
 import com.hgames.core.level.Level;
@@ -628,6 +629,12 @@ public class StatusPanel extends Actor implements IStatusPanel {
 					hcc.getWhite(), x, y, width, highlight);
 			return;
 		}
+		case TEXT_NOTE: {
+			final TextNote tn = (TextNote) e;
+			putSymAndText(batch, tn.getSymbol(), hcc.getFGColor(tn), game.getMessages().aTextNote(tn), hcc.getWhite(),
+					x, y, width, highlight);
+			return;
+		}
 		}
 		throw Utils.newUnmatchedISE(e.getRightPartKind());
 	}
@@ -1042,17 +1049,14 @@ public class StatusPanel extends Actor implements IStatusPanel {
 			return false;
 		switch (elem.getRightPartKind()) {
 		case ALTAR:
-			final Altar altar = (Altar) elem;
-			return externalHighlights.contains(altar);
 		case CHEST:
-			final Chest cs = (Chest) elem;
-			return externalHighlights.contains(cs);
 		case FORGE:
-			final Forge forge = (Forge) elem;
-			return externalHighlights.contains(forge);
 		case ANIMATE_ELEMENT:
-			final IAnimate ae = (IAnimate) elem;
-			return externalHighlights.contains(ae);
+		case ITEM:
+		case STAIR:
+		case STATUE:
+		case TEXT_NOTE:
+			return externalHighlights.contains(elem);
 		case BARREL: {
 			final BarrelRPE brpe = (BarrelRPE) elem;
 			final int sz = externalHighlights.size();
@@ -1079,10 +1083,6 @@ public class StatusPanel extends Actor implements IStatusPanel {
 			}
 			return false;
 		}
-		case ITEM: {
-			final Item item = (Item) elem;
-			return externalHighlights.contains(item);
-		}
 		case BOOKSHELF:
 		case ITEM_ON_RACK:
 			final Item item = ((ItemOnWall) elem).getItem();
@@ -1094,14 +1094,6 @@ public class StatusPanel extends Actor implements IStatusPanel {
 			}
 			/* else do nothing */
 			return false;
-		case STAIR: {
-			final Stair stair = (Stair) elem;
-			return externalHighlights.contains(stair);
-		}
-		case STATUE: {
-			final Statue statue = (Statue) elem;
-			return externalHighlights.contains(statue);
-		}
 		}
 		throw Utils.newUnmatchedISE(elem.getRightPartKind());
 	}

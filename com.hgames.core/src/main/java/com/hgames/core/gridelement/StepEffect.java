@@ -507,6 +507,7 @@ public final class StepEffect<T> implements Serializable, IEventHandler<T> {
 			case CHAOS_DANCER:
 			case CHAOS_DOG:
 			case CHAOS_FAIRY:
+			case FAIRY:
 			case GOBLIN:
 			case GOBLIN_ASSASSIN:
 			case GOBLIN_KING:
@@ -534,6 +535,7 @@ public final class StepEffect<T> implements Serializable, IEventHandler<T> {
 			case RED_DRAGON:
 			case SKELETON:
 			case TROLL:
+			case UNICORN:
 			case URUK_HAI:
 			case WHITE_GHOST:
 			case WHITE_SPIDER:

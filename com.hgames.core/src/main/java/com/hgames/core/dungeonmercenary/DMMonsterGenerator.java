@@ -307,6 +307,7 @@ public class DMMonsterGenerator extends IMonsterGenerator.AbstractRuleThemAll {
 		case BLUE_DRAGON:
 		case CHAOS_DANCER:
 		case CHAOS_DOG:
+		case FAIRY:
 		case GOBLIN:
 		case GOBLIN_ASSASSIN:
 		case GOBLIN_KING:
@@ -337,6 +338,7 @@ public class DMMonsterGenerator extends IMonsterGenerator.AbstractRuleThemAll {
 		case TOTEM_HASTE:
 		case TOTEM_TOUGHNESS:
 		case MOUNTAIN_TROLL:
+		case UNICORN:
 		case URUK_HAI:
 		case YOUNG_VAMPIRE:
 		case WHITE_GHOST:

@@ -6,6 +6,7 @@ import com.hgames.core.group.IGroup.GroupKind;
 import com.hgames.core.level.specialroom.SpecialRoomCreator;
 import com.hgames.core.level.specialroom.SpecialRoomKind;
 import com.hgames.core.monster.MKind;
+import com.hgames.core.team.Team;
 import com.hgames.lib.Exceptions;
 import com.hgames.rhogue.generation.monsters.group.IMonstersGroupGenerator;
 import com.hgames.rhogue.generation.monsters.group.MGGBuilder;
@@ -29,8 +30,9 @@ public interface IQuest {
 		/** Throne room with goblin queen */
 		GOBLIN_QUEEN,
 		/**
-		 * Room in which an ally is in a statue, there's a negation potion in the level;
-		 * and possibly a note to give hints.
+		 * Room in which an ally is in a statue (any {@link MKind} whose default team is
+		 * {@link Team#PLAYER_ALLIES}), there's a negation potion in the level; and
+		 * possibly a note to give hints.
 		 */
 		PETRIFIED_ALLY,
 		/** Room in which an ally can be obtained */
@@ -52,6 +54,7 @@ public interface IQuest {
 			case GOBLIN_QUEEN:
 				return null;
 			case CRACKING_STATUE:
+			case PETRIFIED_ALLY:
 				return SpecialRoomKind.CRACKING_STATUE;
 			case PRISONER_ROOM:
 				return SpecialRoomKind.PRISONER_ROOM;

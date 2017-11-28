@@ -49,21 +49,9 @@ public final class StatuePlacement extends InRoomPlacement<Statue> {
 				continue;
 			case WALL:
 				final IMapCell.Wall wall = (IMapCell.Wall) neighbor;
-				switch (wall.getWallKind()) {
-				case ALTAR:
-				case BOOKSHELF:
-				case CHEST:
-				case FORGE:
-				case ITEM_ON_RACK:
-				case STAIR:
-				case STATUE:
-				case TEXT_NOTE:
-					/* Do not place statue next to those */
+				if (!wall.isVanilla())
+					/* Do not place statue next to non standard wall */
 					return false;
-				case TORCH:
-				case VANILLA:
-					continue;
-				}
 			}
 			throw Utils.newUnmatchedMapCellKind(neighbor);
 		}
@@ -96,22 +84,9 @@ public final class StatuePlacement extends InRoomPlacement<Statue> {
 			break;
 		case WALL:
 			final IMapCell.Wall wall = (IMapCell.Wall) mc;
-			switch (wall.getWallKind()) {
-			case ALTAR:
-			case BOOKSHELF:
-			case CHEST:
-			case FORGE:
-			case ITEM_ON_RACK:
-			case STAIR:
-			case STATUE:
-			case TEXT_NOTE:
-				/* Do not replace those by a statue */
+			if (!wall.isVanilla())
+				/* Do not replace a non standard wall */
 				return false;
-			case TORCH:
-			case VANILLA:
-				break;
-			}
-			break;
 		}
 
 		final Zone zone = dungeon.findRoomOrCorridorContaining(coord);

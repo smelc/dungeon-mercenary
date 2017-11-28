@@ -32,6 +32,8 @@ public class EnglishMonstersPitch implements IMonstersPitch {
 			return "You can feel this dog's anger. It's very fast, with sharp teeth. Watch out!";
 		case CHAOS_FAIRY:
 			return "This fairy likes to heal and teleport around. Its beautiful blue eyes betray its evil nature.";
+		case FAIRY:
+			return "This fairy looks juvenile, but its wit eyes say it has seen a lot more years than you.";
 		case GOBLIN:
 			return "This goblin gnashes its teeth together, looking for victims like yourself. Its nose can smell you.";
 		case GOBLIN_ASSASSIN:
@@ -93,6 +95,8 @@ public class EnglishMonstersPitch implements IMonstersPitch {
 			return null;
 		case TROLL:
 			return "This troll is lanky and lime-green, with big feet. It's covered in tattoos, and smiling at you.";
+		case UNICORN:
+			return "This unicorn moves so gracefully, you wonder what brought her in this slummy dungeon. Or maybe it's bringing a fragment of its inner light to combat darkness?";
 		case URUK_HAI:
 			return "This orc glows from the various runes painted on its body. Its war-cry has many different pitches.";
 		case WHITE_GHOST:

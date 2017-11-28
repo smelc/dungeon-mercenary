@@ -33,6 +33,16 @@ public abstract class InRoomPlacement<T> extends SkeletalPlacement {
 		super(level, instructions, stable, detail);
 	}
 
+	/**
+	 * Method to place {@code t} at a random collection, using
+	 * {@link #withinZone(Zone)} to iterate over the dungeon's rooms and
+	 * {@link #place(Coord, Object, boolean)} to place on a given location.
+	 * 
+	 * @param pool
+	 * @param t
+	 * @param dry
+	 * @return Whether {@code t} could be placed.
+	 */
 	public boolean place(HPool pool, T t, boolean dry) {
 		final ArrayList<Zone> rooms = pool.obtainALZ();
 		try {
@@ -63,6 +73,16 @@ public abstract class InRoomPlacement<T> extends SkeletalPlacement {
 	}
 
 	/**
+	 * @param coord
+	 * @param t
+	 * @param dry
+	 * @return Whether {@code t} could be placed at {@code coord}.
+	 */
+	public abstract boolean place(Coord coord, T t, boolean dry);
+
+	/**
+	 * Like {@link #place(HPool, Object, boolean)} but works for a list of objects.
+	 * 
 	 * @param ts
 	 *            The elements to place
 	 * @param dry
@@ -174,14 +194,6 @@ public abstract class InRoomPlacement<T> extends SkeletalPlacement {
 	 * @return The cells to iterate within a room.
 	 */
 	protected abstract List<Coord> withinZone(Zone room);
-
-	/**
-	 * @param coord
-	 * @param t
-	 * @param dry
-	 * @return Whether {@code t} could be placed at {@code coord}.
-	 */
-	protected abstract boolean place(Coord coord, T t, boolean dry);
 
 	/**
 	 * Method called after {@link #place(Coord, Object, boolean)} returned

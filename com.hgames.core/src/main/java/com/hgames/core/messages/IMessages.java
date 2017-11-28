@@ -1,6 +1,7 @@
 package com.hgames.core.messages;
 
 import java.util.EnumSet;
+import java.util.List;
 
 import com.hgames.core.achievements.Achievement;
 import com.hgames.core.achievements.Achievement.AchievementDifficulty;
@@ -18,6 +19,9 @@ import com.hgames.core.gridelement.wall.Altar;
 import com.hgames.core.gridelement.wall.Forge;
 import com.hgames.core.gridelement.wall.ForgeKind;
 import com.hgames.core.gridelement.wall.Statue;
+import com.hgames.core.gridelement.wall.TextNote;
+import com.hgames.core.gridelement.wall.TextNote.TextNoteKind;
+import com.hgames.core.gridelement.wall.TextNote.UnreadableExplanation;
 import com.hgames.core.item.IRunic;
 import com.hgames.core.item.IRunic.RunicActionKind;
 import com.hgames.core.item.IRunic.RunicKind;
@@ -263,6 +267,9 @@ public interface IMessages extends com.hgames.rhogue.messages.IMessages {
 
 	public String bumpIntoStatue(Statue statue);
 
+	public List<IColoredString<IColor>> bumpIntoTextNote(TextNoteKind textNoteKind,
+			/* @Nullable */ UnreadableExplanation uexpl);
+
 	/** @return Messages telling the user bumped into a wall. */
 	public String[] bumpIntoWall();
 
@@ -356,6 +363,8 @@ public interface IMessages extends com.hgames.rhogue.messages.IMessages {
 	public String aForge(ForgeKind fk);
 
 	public String aStatue(Statue statue);
+
+	public String aTextNote(TextNote tn);
 
 	public String addPlusThreeToRunicOf(boolean a);
 

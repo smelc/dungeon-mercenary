@@ -45,7 +45,7 @@ public class Inventories {
 			Weapons.newRunicsLessMonsterNoParryWeapon(new IWeaponDamage.Dices(0, 4, 1), false));
 
 	/* 1 -> 2 damage */
-	public static final IInventory CHAOS_FAIRY_INVENTORY = newSingleWieldedWeaponInventory(
+	public static final IInventory FAIRIES_INVENTORY = newSingleWieldedWeaponInventory(
 			Weapons.newRunicsLessMonsterNoParryWeapon(new IWeaponDamage.Dices(0, 2, 1), false));
 
 	/* 9 -> 13 */
@@ -89,6 +89,8 @@ public class Inventories {
 	/* 10 -> 15 */
 	public static final IInventory MOUNTAIN_TROLL_INVENTORY = newSingleWieldedWeaponInventory(
 			Weapons.newSingleRunicMonsterNoParryWeapon(TROLL_IWD, RunicKind.FORCE, 4, false));
+
+	public static final IInventory UNICORN_INVENTORY = OGRE_INVENTORY;
 
 	public static final IInventory MUD_GOLEM_INVENTORY = ORC_INVENTORY;
 

@@ -6,8 +6,8 @@ import java.util.EnumMap;
 
 import com.hgames.core.Utils;
 import com.hgames.core.item.spell.Spell;
-import com.hgames.core.item.spell.SpellImpl;
 import com.hgames.core.item.spell.Spell.SpellKind;
+import com.hgames.core.item.spell.SpellImpl;
 import com.hgames.core.monster.DragonColor;
 import com.hgames.core.mutprimitive.MutableInt;
 
@@ -39,6 +39,15 @@ public class SpellBook implements Serializable {
 		final SpellBook result = new SpellBook();
 		result.addSpell(SpellImpl.createMonsterSpell(BASE, SpellKind.HEALTH));
 		result.addSpell(SpellImpl.createMonsterSpell(BASE, SpellKind.PROTECTION));
+		result.addSpell(SpellImpl.createMonsterSpell(BASE, SpellKind.SLOWNESS));
+		result.addSpell(SpellImpl.createMonsterSpell(BASE, SpellKind.TELEPORTATION));
+		return result;
+	}
+
+	public static SpellBook createFairySpellBook() {
+		final SpellBook result = new SpellBook();
+		result.addSpell(SpellImpl.createMonsterSpell(BASE, SpellKind.HEALTH));
+		result.addSpell(SpellImpl.createMonsterSpell(BASE, SpellKind.PARALYSIS));
 		result.addSpell(SpellImpl.createMonsterSpell(BASE, SpellKind.SLOWNESS));
 		result.addSpell(SpellImpl.createMonsterSpell(BASE, SpellKind.TELEPORTATION));
 		return result;
@@ -97,6 +106,14 @@ public class SpellBook implements Serializable {
 		return result;
 	}
 
+	public static SpellBook createUnicornSpellBook() {
+		final SpellBook result = new SpellBook();
+		result.addSpell(SpellImpl.createMonsterSpell(RARE, SpellKind.HEALTH));
+		result.addSpell(SpellImpl.createMonsterSpell(RARE, SpellKind.PROTECTION));
+		result.addSpell(SpellImpl.createMonsterSpell(BASE, SpellKind.SLOWNESS));
+		return result;
+	}
+
 	public static SpellBook createVampireSpellBook(@SuppressWarnings("unused") boolean young) {
 		final SpellBook result = new SpellBook();
 		final int level = RARE;
@@ -123,8 +140,7 @@ public class SpellBook implements Serializable {
 	}
 
 	/**
-	 * Adds {@code s} to {@code this} if this spell's kind isn't in there
-	 * already.
+	 * Adds {@code s} to {@code this} if this spell's kind isn't in there already.
 	 * 
 	 * @param s
 	 * @return {@code this}.
@@ -158,8 +174,7 @@ public class SpellBook implements Serializable {
 
 	/**
 	 * @param manyColorsContribution
-	 *            Where to record cooldowns done thanks to manyColorsLevel being
-	 *            > 0
+	 *            Where to record cooldowns done thanks to manyColorsLevel being > 0
 	 * @return Whether something changed.
 	 */
 	public boolean tickTurn(int manyColorsLevel, /* @Nullable */ MutableInt manyColorsContribution) {

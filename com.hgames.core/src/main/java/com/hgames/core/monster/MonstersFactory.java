@@ -10,7 +10,6 @@ import com.hgames.core.item.inventory.IInventory;
 import com.hgames.core.item.inventory.Inventories;
 import com.hgames.core.item.inventory.InventoryWithParts;
 import com.hgames.core.monster.AI.AIState;
-import com.hgames.core.monster.Monsters.GolemKind;
 import com.hgames.core.monster.Monsters.SpiderKind;
 import com.hgames.core.team.Team;
 
@@ -62,6 +61,8 @@ public class MonstersFactory implements com.hgames.rhogue.generation.monsters.gr
 			return newChaosDog(team, mas);
 		case CHAOS_FAIRY:
 			return newChaosFairy(team, mas);
+		case FAIRY:
+			return newFairy(team, mas);
 		case WHITE_GHOST:
 			return newWhiteGhost(team, mas);
 		case GOBLIN:
@@ -81,7 +82,7 @@ public class MonstersFactory implements com.hgames.rhogue.generation.monsters.gr
 		case KNIGHT:
 			return newKnight(team, mas);
 		case MUD_GOLEM:
-			return newGolem(team, GolemKind.MUD, mas);
+			return newMudGolem(team, mas);
 		case KOBOLD:
 			return newKobold(team, mas);
 		case KOBOLD_WIZARD:
@@ -104,6 +105,10 @@ public class MonstersFactory implements com.hgames.rhogue.generation.monsters.gr
 			return newRat(team, true, mas);
 		case SKELETON:
 			return newSkeleton(team, mas);
+		case BLACK_SPIDER:
+		case PINK_SPIDER:
+		case WHITE_SPIDER:
+			return newSpider(team, SpiderKind.of(mkind), mas);
 		case TOTEM_FURY:
 		case TOTEM_REGENERATION:
 		case TOTEM_SLOWNESS:
@@ -114,14 +119,12 @@ public class MonstersFactory implements com.hgames.rhogue.generation.monsters.gr
 			return newTroll(team, mas);
 		case MOUNTAIN_TROLL:
 			return newMoutainTroll(team, mas);
-		case YOUNG_VAMPIRE:
-			return newYoungVampire(team, mas);
-		case BLACK_SPIDER:
-		case PINK_SPIDER:
-		case WHITE_SPIDER:
-			return newSpider(team, SpiderKind.of(mkind), mas);
+		case UNICORN:
+			return newUnicorn(team, mas);
 		case URUK_HAI:
 			return newUrukHai(team, mas);
+		case YOUNG_VAMPIRE:
+			return newYoungVampire(team, mas);
 		}
 		throw Utils.newUnmatchedISE(mkind);
 	}
@@ -201,8 +204,16 @@ public class MonstersFactory implements com.hgames.rhogue.generation.monsters.gr
 	private IAnimate newChaosFairy(Team team, AI mas) {
 		final MKind mkind = MKind.CHAOS_FAIRY;
 		final Attributes attrs = new Attributes(mkind, SpellBook.createChaosFairySpellBook());
-		return build(IRace.VANILLA_MONSTER, team, mkind, Monsters.CHAOS_FAIRY_HEALTH, mas, attrs,
-				Inventories.CHAOS_FAIRY_INVENTORY);
+		return build(IRace.VANILLA_MONSTER, team, mkind, Monsters.FAIRIES_HEALTH, mas, attrs,
+				Inventories.FAIRIES_INVENTORY);
+	}
+
+	/** @return A fairy at (0, 0). */
+	private IAnimate newFairy(Team team, AI mas) {
+		final MKind mkind = MKind.FAIRY;
+		final Attributes attrs = new Attributes(mkind, SpellBook.createFairySpellBook());
+		return build(IRace.VANILLA_MONSTER, team, mkind, Monsters.FAIRIES_HEALTH, mas, attrs,
+				Inventories.FAIRIES_INVENTORY);
 	}
 
 	/** @return A ghost at (0, 0). */
@@ -241,17 +252,10 @@ public class MonstersFactory implements com.hgames.rhogue.generation.monsters.gr
 		return build(IRace.GOBLIN, team, mkind, Monsters.GOBLIN_HEALTH, mas, attrs, Inventories.GOBLIN_INVENTORY);
 	}
 
-	/** @return A golem at (0, 0). */
-	private IAnimate newGolem(Team team, GolemKind gk, AI mas) {
-		MKind mk = null;
-		switch (gk) {
-		case MUD:
-			mk = MKind.MUD_GOLEM;
-			break;
-		}
-		if (mk == null)
-			throw Utils.newUnmatchedISE(gk);
-		return build(IRace.GOLEM, team, mk, Monsters.GOLEM_HEALTH, mas, null, Inventories.MUD_GOLEM_INVENTORY);
+	/** @return A mud golem at (0, 0). */
+	private IAnimate newMudGolem(Team team, AI mas) {
+		return build(IRace.GOLEM, team, MKind.MUD_GOLEM, Monsters.GOLEM_HEALTH, mas, null,
+				Inventories.MUD_GOLEM_INVENTORY);
 	}
 
 	/** @return A knight at (0, 0). */
@@ -324,6 +328,12 @@ public class MonstersFactory implements com.hgames.rhogue.generation.monsters.gr
 	private IAnimate newMoutainTroll(Team team, AI mas) {
 		return build(IRace.TROLL, team, MKind.MOUNTAIN_TROLL, Monsters.TROLL_HEALTH, mas, null,
 				Inventories.MOUNTAIN_TROLL_INVENTORY);
+	}
+
+	/** @return A unicorn at (0, 0). */
+	private IAnimate newUnicorn(Team team, AI mas) {
+		return build(IRace.UNICORN, team, MKind.UNICORN, Monsters.HORSE_HEALTH, mas, null,
+				Inventories.UNICORN_INVENTORY);
 	}
 
 	/** @return A young vampire at (0, 0). */
