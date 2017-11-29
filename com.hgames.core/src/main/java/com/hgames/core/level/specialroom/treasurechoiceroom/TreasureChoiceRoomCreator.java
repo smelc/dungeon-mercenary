@@ -103,7 +103,7 @@ public class TreasureChoiceRoomCreator<T> extends AbstractSpecialRoomCreator<T> 
 		}
 		final Zone redCarpet = buildRedCarpetZone(candidate, ccenters);
 		final IEventHandler<T> handler = new TreasureChoiceRoomStepEffect<T>(redCarpet, ccenters);
-		final SpecialRoomCreatorResult<T> result = new SpecialRoomCreatorResult<T>(candidate, false, false, handler,
+		final SpecialRoomCreatorResult<T> result = new SpecialRoomCreatorResult<T>(candidate, true, false, handler,
 				false);
 		result.addRedCarpetZone(redCarpet);
 		return result;

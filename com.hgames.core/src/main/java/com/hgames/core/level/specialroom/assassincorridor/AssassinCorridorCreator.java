@@ -61,7 +61,7 @@ public class AssassinCorridorCreator<T> extends AbstractSpecialRoomCreator<T> {
 		}
 
 		final AssassinCorridorEventHandler<T> handler = new AssassinCorridorEventHandler<T>(r);
-		final SpecialRoomCreatorResult<T> result = new SpecialRoomCreatorResult<T>(candidate, true, false, handler,
+		final SpecialRoomCreatorResult<T> result = new SpecialRoomCreatorResult<T>(candidate, true, true, handler,
 				false);
 		return result;
 	}

@@ -33,7 +33,6 @@ public interface HPool {
 
 	public ArrayList<Coord> obtainALC();
 
-	@Deprecated
 	public ArrayList<Item> obtainALI();
 
 	public ArrayList<HLightSource> obtainALLS();
@@ -67,7 +66,6 @@ public interface HPool {
 
 	public void freeALC(ArrayList<Coord> o);
 
-	@Deprecated
 	public void freeALI(ArrayList<Item> o);
 
 	public void freeALLS(ArrayList<HLightSource> o);

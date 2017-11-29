@@ -38,6 +38,7 @@ import com.hgames.core.monster.MonstersFactory;
 import com.hgames.core.pool.HPool;
 import com.hgames.core.team.Team;
 import com.hgames.lib.ByRef;
+import com.hgames.lib.collection.list.Lists;
 import com.hgames.lib.collection.multiset.EnumMultiset;
 import com.hgames.lib.collection.set.Sets;
 import com.hgames.rhogue.Tags;
@@ -570,10 +571,10 @@ public class LevelPlacement extends LightLevelPlacement {
 	/**
 	 * @param items
 	 * @param forbiddenZonesForItems
-	 * @return The items that have been placed
+	 * @return The items that have been placed (a fresh list).
 	 */
 	List<Item> placeItems(Collection<? extends Item> items, List<Zone> forbiddenZonesForItems, boolean dry) {
-		final List<Item> result = new ArrayList<>(items.size());
+		final List<Item> result = Lists.newArrayListWithExpectedSize(items.size());
 
 		final Iterator<? extends Item> it = items.iterator();
 		nextItem: while (it.hasNext()) {

@@ -11,6 +11,7 @@ import com.hgames.core.gridelement.IMapCell.Floor.FloorAttribute;
 import com.hgames.core.gridelement.floor.FloorTerrain;
 import com.hgames.core.gridelement.wall.Statue;
 import com.hgames.core.gridelement.wall.TextNote;
+import com.hgames.core.item.potion.Potion;
 import com.hgames.core.level.IEventHandler;
 import com.hgames.core.level.IQuest.QuestKind;
 import com.hgames.core.level.Level;
@@ -113,8 +114,7 @@ public class CrackingStatueRoomCreator<T> extends AbstractSpecialRoomCreator<T> 
 		case PETRIFIED_ALLY:
 			assert Ints.inInterval(0, callIdx, 1);
 			if (callIdx == 1)
-				/* FIXME CH Temporary */
-				return null;
+				return petrifiedAllySecondResult();
 			break;
 		}
 
@@ -145,7 +145,7 @@ public class CrackingStatueRoomCreator<T> extends AbstractSpecialRoomCreator<T> 
 						needAnotherRoom = stable.nextBoolean();
 						break;
 					}
-					return new SpecialRoomCreatorResult<T>(candidate, false, true, eventHandler, needAnotherRoom);
+					return new SpecialRoomCreatorResult<T>(candidate, true, true, eventHandler, needAnotherRoom);
 				}
 			}
 			/* Couldn't find an adequate spot */
@@ -153,6 +153,14 @@ public class CrackingStatueRoomCreator<T> extends AbstractSpecialRoomCreator<T> 
 		} finally {
 			pool.freeALC(internalBorder);
 		}
+	}
+
+	private SpecialRoomCreatorResult<T> petrifiedAllySecondResult() {
+		assert crk == CrackingRoomKind.PETRIFIED_ALLY;
+		final SpecialRoomCreatorResult<T> result = new SpecialRoomCreatorResult<T>(null, false, /* whatever */ false,
+				null, false);
+		result.addItemToPutRandomlyInLevel(Potion.NEGATION);
+		return result;
 	}
 
 	/**

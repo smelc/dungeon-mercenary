@@ -302,7 +302,7 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 		final LevelPlacement placement = new LevelPlacement(this, instructions, stable, detail);
 		final HPool pool = levelInput.global.getPool();
 
-		/* This method mutes 'items' and #floors */
+		/* This method consumes 'items' and mutes #floors */
 		placement.placeChests(lg.getNumberOfChests(depth), items, mandatoryPath);
 		placement.getBarrels().placeBarrels(lg, instructions, dprepper);
 		placement.placeAltars(lg.getAltars(), dprepper);
@@ -330,12 +330,19 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 
 		placement.placeForges(lg);
 
-		List<Zone> forbiddenZonesForItems = pool.obtainALZ();
+		final ArrayList<Zone> forbiddenZonesForItems = pool.obtainALZ();
+		final ArrayList<Item> additionalItems = pool.obtainALI();
+		createSpecialRooms(lg, stable, detail, iig, items, pool, forbiddenZonesForItems, questsDone, additionalItems);
+		final ArrayList<Item> itemsToPlace = pool.obtainALI();
+		/* So that items from rooms are first, because they are important */
+		itemsToPlace.addAll(additionalItems);
+		itemsToPlace.addAll(items); /* 'items' shouldn't be used anymore */
+		pool.freeALI(additionalItems);
 
-		createSpecialRooms(lg, stable, detail, iig, items, pool, forbiddenZonesForItems, questsDone);
-
-		final List<Item> placedItems = placement.placeItems(items,
+		final List<Item> placedItems = placement.placeItems(itemsToPlace,
 				forbiddenZonesForItems == null ? Collections.<Zone>emptyList() : forbiddenZonesForItems, false);
+		pool.freeALI(itemsToPlace);
+		pool.freeALZ(forbiddenZonesForItems);
 
 		closeDoors(stable, detail, lg, mandatoryPath, doors, placedItems);
 
@@ -351,9 +358,21 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 		assert invariant(levelInput.global);
 	}
 
+	/**
+	 * @param lg
+	 * @param stable
+	 * @param detail
+	 * @param iig
+	 * @param items
+	 * @param pool
+	 * @param forbiddenZonesForItems
+	 * @param questsDone
+	 * @param extraItemsToPlaceRandomly
+	 *            Where to record extra items.
+	 */
 	private void createSpecialRooms(LevelGenerator<T> lg, RNG stable, RNG detail, final IItemGenerator iig,
 			final List<Item> items, final HPool pool, List<Zone> forbiddenZonesForItems,
-			EnumMultiset<QuestKind> questsDone) {
+			EnumMultiset<QuestKind> questsDone, List<Item> extraItemsToPlaceRandomly) {
 		final List<SpecialRoomCreator<T>> srcreators = lg.getSpecialRoomCreators(depth);
 		if (srcreators == null || srcreators.isEmpty())
 			return;
@@ -392,17 +411,22 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 				continue;
 			}
 			if (Global.DEBUG)
-				Global.infoLog(Tags.GENERATION, "Creating " + nbc + " special room" + (nbc == 1 ? "" : "s") + " for "
-						+ srcreator.getSpecialRoomKind());
+				Global.infoLog(Tags.GENERATION, "Handling " + nbc + " " + SpecialRoomCreator.class.getSimpleName()
+						+ " for " + srcreator.getSpecialRoomKind());
 			for (int i = 0; i < nbc; i++) {
 				final SpecialRoomCreatorResult<T> created = createds.get(i);
-				final Zone zone = created.getZone();
 				addRedCarpetZones(created.getRedCarpetZones(), detail);
 				if (created.hasEventHandler())
 					stepEffects.add(created.getEventHandler());
-				if (!created.acceptsRandomItems())
-					forbiddenZonesForItems.add(zone);
-				availables.bookZone(zone);
+				final Zone zone = created.getZone();
+				if (zone != null) {
+					if (!created.acceptsRandomItems())
+						forbiddenZonesForItems.add(zone);
+					if (created.isBooking())
+						availables.bookZone(zone);
+				}
+				final List<Item> additionalItems = created.getItemsToPlaceRandomlyInLevel();
+				extraItemsToPlaceRandomly.addAll(additionalItems);
 			}
 
 			/* Record creation */
