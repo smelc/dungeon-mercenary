@@ -15,21 +15,32 @@ import com.hgames.rhogue.zone.Zone;
 public class SpecialRoomCreatorResult<T> {
 
 	protected final Zone zone;
+	protected final boolean book;
 	protected final /* @Nullable */ IEventHandler<T> stepEffect;
 	private List<Zone> redCarpetZones;
 	private final boolean acceptsRandomItems;
+	private final boolean requiresAnotherRoom;
 
 	/**
 	 * @param zone
 	 *            The zone used (the one given by the API).
+	 * @param book
+	 *            Whether {@code zone} must be booked, i.e. made available for other
+	 *            special room creators.
 	 * @param stepEffect
 	 *            The step effect to install in the Level, or null if none.
+	 * @param requiresAnotherRoom
+	 *            Whether the creator wants the room distributor to call it again,
+	 *            because it needs multiple rooms. If a call fails (the creator
+	 *            returns {@code null}), the whole chain will be cancelled.
 	 */
-	public SpecialRoomCreatorResult(Zone zone, boolean acceptsRandomItems,
-			/* @Nullable */ IEventHandler<T> stepEffect) {
+	public SpecialRoomCreatorResult(Zone zone, boolean book, boolean acceptsRandomItems,
+			/* @Nullable */ IEventHandler<T> stepEffect, boolean requiresAnotherRoom) {
 		this.zone = zone;
+		this.book = book;
 		this.acceptsRandomItems = acceptsRandomItems;
 		this.stepEffect = stepEffect;
+		this.requiresAnotherRoom = requiresAnotherRoom;
 	}
 
 	public Zone getZone() {
@@ -80,4 +91,10 @@ public class SpecialRoomCreatorResult<T> {
 		return stepEffect;
 	}
 
+	/**
+	 * @return Whether this creator wants to do something on another room.
+	 */
+	boolean requiresAnotherRoom() {
+		return requiresAnotherRoom;
+	}
 }

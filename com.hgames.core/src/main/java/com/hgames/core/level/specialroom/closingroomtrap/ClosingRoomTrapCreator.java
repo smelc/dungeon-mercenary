@@ -64,12 +64,8 @@ public class ClosingRoomTrapCreator<T> extends AbstractSpecialRoomCreator<T> {
 	}
 
 	@Override
-	protected boolean redCarpetifyZone() {
-		return true;
-	}
-
-	@Override
-	protected SpecialRoomCreatorResult<T> create(SpecialRoomCreatorInput input, Zone candidate) {
+	protected SpecialRoomCreatorResult<T> create(SpecialRoomCreatorInput input, Zone candidate, int callIdx) {
+		assert callIdx == 0;
 		if (!input.isWallDoorEncircled(candidate))
 			return null;
 		final LightLevelPlacement placement = input.getPlacement();
@@ -80,7 +76,10 @@ public class ClosingRoomTrapCreator<T> extends AbstractSpecialRoomCreator<T> {
 			/* Could not place escape items */
 			return null;
 		final IEventHandler<T> stepEffect = new ClosingRoomTrapStepEffect<T>(candidate);
-		return new SpecialRoomCreatorResult<T>(candidate, true, stepEffect);
+		final SpecialRoomCreatorResult<T> srcr = new SpecialRoomCreatorResult<T>(candidate, true, true, stepEffect,
+				false);
+		srcr.addRedCarpetZone(candidate);
+		return srcr;
 	}
 
 	private List<? extends Item> getEscapeItem(SpecialRoomCreatorInput input, Zone candidate,

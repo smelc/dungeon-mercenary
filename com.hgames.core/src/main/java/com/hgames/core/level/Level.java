@@ -379,22 +379,31 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 		final SpecialRoomCreatorInput input = new SpecialRoomCreatorInput(pool, lg, iig, stable, detail, this,
 				Collections.unmodifiableSet(mandatoryPath), availables, items);
 		for (SpecialRoomCreator<T> srcreator : srcreators) {
-			final SpecialRoomCreatorResult<T> created = srcreator.create(input);
-			if (created == null) {
+			final List<SpecialRoomCreatorResult<T>> createds = srcreator.create(input);
+			if (createds == null) {
 				if (Global.DEBUG)
-					Global.infoLog(Tags.GENERATION, srcreator.getSpecialRoomKind() + " could not find a matching zone");
+					Global.infoLog(Tags.GENERATION, srcreator.getSpecialRoomKind()
+							+ " could not honor special room(s): " + srcreator.getSpecialRoomKind());
 				continue;
 			}
-			final Zone zone = created.getZone();
+			final int nbc = createds.size();
+			if (nbc == 0) {
+				assert false : "Lazy allocation failed";
+				continue;
+			}
 			if (Global.DEBUG)
-				Global.infoLog(Tags.GENERATION,
-						"Creating a special room: " + srcreator.getSpecialRoomKind() + " (at " + zone + ")");
-			addRedCarpetZones(created.getRedCarpetZones(), detail);
-			if (created.hasEventHandler())
-				stepEffects.add(created.getEventHandler());
-			if (!created.acceptsRandomItems())
-				forbiddenZonesForItems.add(zone);
-			availables.removeZone(zone);
+				Global.infoLog(Tags.GENERATION, "Creating " + nbc + " special room" + (nbc == 1 ? "" : "s") + " for "
+						+ srcreator.getSpecialRoomKind());
+			for (int i = 0; i < nbc; i++) {
+				final SpecialRoomCreatorResult<T> created = createds.get(i);
+				final Zone zone = created.getZone();
+				addRedCarpetZones(created.getRedCarpetZones(), detail);
+				if (created.hasEventHandler())
+					stepEffects.add(created.getEventHandler());
+				if (!created.acceptsRandomItems())
+					forbiddenZonesForItems.add(zone);
+				availables.bookZone(zone);
+			}
 
 			/* Record creation */
 			questsDone.add(srcreator.getSpecialRoomKind().toQuestKind());

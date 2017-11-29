@@ -52,6 +52,7 @@ public final class StatuePlacement extends InRoomPlacement<Statue> {
 				if (!wall.isVanilla())
 					/* Do not place statue next to non standard wall */
 					return false;
+				continue;
 			}
 			throw Utils.newUnmatchedMapCellKind(neighbor);
 		}

@@ -43,12 +43,9 @@ public class AssassinCorridorCreator<T> extends AbstractSpecialRoomCreator<T> {
 	}
 
 	@Override
-	protected boolean redCarpetifyZone() {
-		return false;
-	}
-
-	@Override
-	protected /* @Nullable */ SpecialRoomCreatorResult<T> create(SpecialRoomCreatorInput input, Zone candidate) {
+	protected /* @Nullable */ SpecialRoomCreatorResult<T> create(SpecialRoomCreatorInput input, Zone candidate,
+			int callIdx) {
+		assert callIdx == 0;
 		if (!(candidate instanceof Rectangle))
 			return null;
 		final Rectangle r = (Rectangle) candidate;
@@ -64,7 +61,8 @@ public class AssassinCorridorCreator<T> extends AbstractSpecialRoomCreator<T> {
 		}
 
 		final AssassinCorridorEventHandler<T> handler = new AssassinCorridorEventHandler<T>(r);
-		final SpecialRoomCreatorResult<T> result = new SpecialRoomCreatorResult<T>(candidate, false, handler);
+		final SpecialRoomCreatorResult<T> result = new SpecialRoomCreatorResult<T>(candidate, true, false, handler,
+				false);
 		return result;
 	}
 

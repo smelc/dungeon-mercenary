@@ -55,12 +55,9 @@ public class VampireCrossRoomCreator<T> extends AbstractSpecialRoomCreator<T> {
 	}
 
 	@Override
-	protected boolean redCarpetifyZone() {
-		return false;
-	}
-
-	@Override
-	protected /* @Nullable */ SpecialRoomCreatorResult<T> create(SpecialRoomCreatorInput input, Zone candidate) {
+	protected /* @Nullable */ SpecialRoomCreatorResult<T> create(SpecialRoomCreatorInput input, Zone candidate,
+			int callIdx) {
+		assert callIdx == 0;
 		final Level<?> level = input.getLevel();
 		final Coord center = candidate.getCenter();
 		final Zone cross = getCross(level, input.getPathBetweenStairs(), candidate, center);
@@ -69,8 +66,8 @@ public class VampireCrossRoomCreator<T> extends AbstractSpecialRoomCreator<T> {
 		putCorpses(input.getStableRNG(), input.getPlacement(), input.getMonstersFactory(), center);
 		final List<Coord> crossExtremities = getCrossAt(center, true);
 		assert new HashSet<Coord>(crossExtremities).size() == crossExtremities.size();
-		final SpecialRoomCreatorResult<T> result = new SpecialRoomCreatorResult<T>(candidate, false,
-				new VampireCrossEventHandler<T>(new HashSet<Coord>(cross.getAll()), crossExtremities));
+		final SpecialRoomCreatorResult<T> result = new SpecialRoomCreatorResult<T>(candidate, false, false,
+				new VampireCrossEventHandler<T>(new HashSet<Coord>(cross.getAll()), crossExtremities), false);
 		result.addRedCarpetZone(cross);
 		return result;
 	}

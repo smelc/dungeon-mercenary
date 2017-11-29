@@ -52,6 +52,7 @@ public class SpecialRoomZones {
 		throw Utils.newUnmatchedISE(request);
 	}
 
+	@Deprecated
 	public boolean bookZone(SpecialRoomZoneRequest request, Zone chosen) {
 		switch (request) {
 		case CLASSICAL:
@@ -62,10 +63,11 @@ public class SpecialRoomZones {
 		throw Utils.newUnmatchedISE(request);
 	}
 
-	public void removeZone(Zone zone) {
-		final boolean rmed = classicals.remove(zone);
+	public boolean bookZone(Zone zone) {
+		boolean rmed = classicals.remove(zone);
 		if (needCorridors && !rmed)
-			corridors.remove(zone);
+			rmed |= corridors.remove(zone);
+		return rmed;
 	}
 
 	public void removeZonesAdjacentTo(Coord c) {

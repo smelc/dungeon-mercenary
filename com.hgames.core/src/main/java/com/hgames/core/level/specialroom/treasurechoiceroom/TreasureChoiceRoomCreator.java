@@ -61,12 +61,9 @@ public class TreasureChoiceRoomCreator<T> extends AbstractSpecialRoomCreator<T> 
 	}
 
 	@Override
-	protected boolean redCarpetifyZone() {
-		return false;
-	}
-
-	@Override
-	protected /* @Nullable */ SpecialRoomCreatorResult<T> create(SpecialRoomCreatorInput input, Zone candidate) {
+	protected /* @Nullable */ SpecialRoomCreatorResult<T> create(SpecialRoomCreatorInput input, Zone candidate,
+			int callIdx) {
+		assert callIdx == 0;
 		if (!input.isWallDoorEncircled(candidate))
 			return null;
 		final RNG stable = input.getStableRNG();
@@ -106,7 +103,8 @@ public class TreasureChoiceRoomCreator<T> extends AbstractSpecialRoomCreator<T> 
 		}
 		final Zone redCarpet = buildRedCarpetZone(candidate, ccenters);
 		final IEventHandler<T> handler = new TreasureChoiceRoomStepEffect<T>(redCarpet, ccenters);
-		final SpecialRoomCreatorResult<T> result = new SpecialRoomCreatorResult<T>(candidate, false, handler);
+		final SpecialRoomCreatorResult<T> result = new SpecialRoomCreatorResult<T>(candidate, false, false, handler,
+				false);
 		result.addRedCarpetZone(redCarpet);
 		return result;
 	}

@@ -29,6 +29,7 @@ import com.hgames.core.monster.MonstersFactory;
 import com.hgames.core.pool.HPool;
 import com.hgames.core.team.Team;
 import com.hgames.lib.Exceptions;
+import com.hgames.lib.Ints;
 import com.hgames.rhogue.generation.monsters.generator.IMonstersGenerator;
 import com.hgames.rhogue.zone.Zone;
 
@@ -103,12 +104,20 @@ public class CrackingStatueRoomCreator<T> extends AbstractSpecialRoomCreator<T> 
 	}
 
 	@Override
-	protected boolean redCarpetifyZone() {
-		return false;
-	}
+	protected /* @Nullable */ SpecialRoomCreatorResult<T> create(SpecialRoomCreatorInput input, Zone candidate,
+			int callIdx) {
+		switch (crk) {
+		case CRACKING_MONSTER:
+			assert callIdx == 0;
+			break;
+		case PETRIFIED_ALLY:
+			assert Ints.inInterval(0, callIdx, 1);
+			if (callIdx == 1)
+				/* FIXME CH Temporary */
+				return null;
+			break;
+		}
 
-	@Override
-	protected /* @Nullable */ SpecialRoomCreatorResult<T> create(SpecialRoomCreatorInput input, Zone candidate) {
 		final IAnimate petrified = getStatueAnimate(input);
 		if (petrified == null)
 			/* Cannot do */
@@ -128,7 +137,15 @@ public class CrackingStatueRoomCreator<T> extends AbstractSpecialRoomCreator<T> 
 				final boolean done = placement.getStatues().place(coord, statue, false);
 				if (done) {
 					final IEventHandler<T> eventHandler = createEventHandler(input, candidate, coord, statue);
-					return new SpecialRoomCreatorResult<T>(candidate, true, eventHandler);
+					boolean needAnotherRoom = false;
+					switch (crk) {
+					case CRACKING_MONSTER:
+						break;
+					case PETRIFIED_ALLY:
+						needAnotherRoom = stable.nextBoolean();
+						break;
+					}
+					return new SpecialRoomCreatorResult<T>(candidate, false, true, eventHandler, needAnotherRoom);
 				}
 			}
 			/* Couldn't find an adequate spot */
