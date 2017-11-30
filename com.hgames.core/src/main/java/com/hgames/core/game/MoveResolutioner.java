@@ -47,9 +47,11 @@ import com.hgames.core.messages.IMessages;
 import com.hgames.core.move.IMoveResolution;
 import com.hgames.core.persistent.Save;
 import com.hgames.core.player.IWinOrLose;
+import com.hgames.lib.color.IColor;
 import com.hgames.rhogue.Tags;
 import com.hgames.rhogue.game.IMessageService;
 
+import squidpony.panel.IColoredString;
 import squidpony.squidgrid.Direction;
 import squidpony.squidgrid.mapping.DungeonUtility;
 import squidpony.squidmath.Coord;
@@ -563,8 +565,12 @@ public final class MoveResolutioner<T> {
 		case TEXT_NOTE:
 			final TextNote textNote = (TextNote) wall;
 			if (player && !dry) {
-				if (!dry)
-					ms.write(msgs.bumpIntoTextNote(textNote.getTextNodeType(), textNote.getUnreadable()));
+				if (!dry) {
+					final List<IColoredString<IColor>> text = msgs.bumpIntoTextNote(textNote.getTextNodeType(),
+							textNote.getUnreadable());
+					final IGameMenusManager mm = game.getMenusManager();
+					mm.openOKPanel(text);
+				}
 				return TryMoveResult.CONSUMED;
 			} else
 				return TryMoveResult.NOT_CONSUMED;

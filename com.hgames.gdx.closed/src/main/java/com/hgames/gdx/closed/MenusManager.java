@@ -71,7 +71,9 @@ import com.hgames.gdx.closed.panel.itempanel.ShieldItemPanel;
 import com.hgames.gdx.closed.panel.itempanel.SpellItemPanel;
 import com.hgames.gdx.closed.panel.itempanel.WeaponItemPanel;
 import com.hgames.gdx.closed.panel.textandchoices.DiveIntoTheDepthsQuestionPanel;
+import com.hgames.gdx.closed.panel.textandchoices.OKPanel;
 import com.hgames.gdx.closed.panel.textandchoices.YouCannotDiveIntoTheDepthsPanel;
+import com.hgames.lib.color.IColor;
 import com.hgames.rhogue.Tags;
 
 import squidpony.ColoredStringList;
@@ -271,6 +273,13 @@ public class MenusManager implements IGameMenusManager, AchievementsRecordingHan
 	public void openMenuAtMapTopWhat(HPanel tp, boolean takeFocus, Direction layoutDir) {
 		clearPanel(true);
 		layoutTextPanel(tp, takeFocus, layoutDir);
+	}
+
+	@Override
+	public void openOKPanel(List<IColoredString<IColor>> text) {
+		clearPanel(true);
+		final HPanel ok = new OKPanel(game, text);
+		layoutTextPanel(ok, true, Direction.NONE);
 	}
 
 	public void openTextPanel(ConcreteTextPanel tp, boolean takeFocus) {

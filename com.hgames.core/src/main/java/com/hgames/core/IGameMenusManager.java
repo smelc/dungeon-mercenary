@@ -1,5 +1,7 @@
 package com.hgames.core;
 
+import java.util.List;
+
 import com.hgames.core.game.IGame;
 import com.hgames.core.gridelement.IAnimate;
 import com.hgames.core.gridelement.wall.Altar;
@@ -8,7 +10,9 @@ import com.hgames.core.item.IRunic;
 import com.hgames.core.item.Item;
 import com.hgames.core.item.ItemWithRunics;
 import com.hgames.core.ui.ToggableMenu;
+import com.hgames.lib.color.IColor;
 
+import squidpony.panel.IColoredString;
 import squidpony.squidgrid.Direction;
 
 /**
@@ -42,6 +46,14 @@ public interface IGameMenusManager {
 	public void openFirstRunicsMenu(IAnimate player, IRunic toPut, boolean inventoryPanelRoot);
 
 	/**
+	 * Opens a menu with the given text and a single OK button that will close this
+	 * menu upon being pressed.
+	 * 
+	 * @param text
+	 */
+	public void openOKPanel(List<IColoredString<IColor>> text);
+
+	/**
 	 * @param player
 	 *            The playing that took {@code toPut}.
 	 * @param item
@@ -49,8 +61,7 @@ public interface IGameMenusManager {
 	 * @param toPut
 	 *            The runic to put.
 	 */
-	public void openSecondRunicsMenu(IAnimate player, ItemWithRunics item, IRunic toPut,
-			boolean inventoryPanelRoot);
+	public void openSecondRunicsMenu(IAnimate player, ItemWithRunics item, IRunic toPut, boolean inventoryPanelRoot);
 
 	/**
 	 * @param d
@@ -77,8 +88,7 @@ public interface IGameMenusManager {
 	public boolean isSomeMenuOpen();
 
 	/**
-	 * @return If {@link #isSomeMenuOpen()} holds and the open menu captures
-	 *         input
+	 * @return If {@link #isSomeMenuOpen()} holds and the open menu captures input
 	 */
 	public boolean isSomeCapturingMenuOpen();
 
