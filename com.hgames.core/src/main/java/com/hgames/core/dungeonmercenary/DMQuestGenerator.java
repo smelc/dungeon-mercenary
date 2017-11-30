@@ -176,16 +176,18 @@ class DMQuestGenerator implements IQuestGenerator {
 			else
 				return 0;
 		case PETRIFIED_ALLY: {
-			final int dones = grandMix.count(QuestKind.PETRIFIED_ALLY);
-			if (2 <= dones)
-				/**
-				 * No more, since we don't have a lot of different allies ({@link MKind} whose
-				 * {@link MKind#getDefaultTeam() default team} is {@link Team#PLAYER_ALLIES})
-				 */
-				return 0;
-			if (6 <= depth && depth <= PA_MAX_DEPTH)
-				return grandMix.contains(QuestKind.PETRIFIED_ALLY) ? /* 2% */ 66 : /* 3% */ 33;
-			return 0;
+			return 1;
+			// final int dones = grandMix.count(QuestKind.PETRIFIED_ALLY);
+			// if (2 <= dones)
+			// /**
+			// * No more, since we don't have a lot of different allies ({@link MKind} whose
+			// * {@link MKind#getDefaultTeam() default team} is {@link Team#PLAYER_ALLIES})
+			// */
+			// return 0;
+			// if (6 <= depth && depth <= PA_MAX_DEPTH)
+			// return grandMix.contains(QuestKind.PETRIFIED_ALLY) ? /* 2% */ 66 : /* 3% */
+			// 33;
+			// return 0;
 		}
 		case PRISONER_ROOM:
 			if (depth <= 2 || Level.MAX_DEPTH - 1 <= depth)

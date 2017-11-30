@@ -10,6 +10,7 @@ import com.hgames.core.game.Game;
 import com.hgames.core.gridelement.CellDrawingConfiguration;
 import com.hgames.core.gridelement.IAnimate;
 import com.hgames.core.gridelement.IMapCell;
+import com.hgames.core.level.IEventHandler;
 import com.hgames.core.level.Level;
 import com.hgames.core.monster.IGuardable;
 import com.hgames.core.monster.MKind;
@@ -57,6 +58,16 @@ public final class Statue extends IMapCell.Wall implements Positioned {
 	}
 
 	/**
+	 * @param crackEasily
+	 *            If true, this means that this statue that is associated to a
+	 *            {@link IEventHandler} that makes this statue crack when walking
+	 *            nearby.
+	 */
+	public static Statue createStatue(RNG stable, IAnimate animate, boolean crackEasily) {
+		return new Statue(stable, animate, crackEasily);
+	}
+
+	/**
 	 * Please set this statue's coordinate asap.
 	 * 
 	 * @param stable
@@ -68,7 +79,9 @@ public final class Statue extends IMapCell.Wall implements Positioned {
 	}
 
 	/**
-	 * Please set this statue's coordinate asap.
+	 * Please set this statue's coordinate asap. Builder for a statue that is
+	 * associated to a {@link IEventHandler} that makes this statue crack when
+	 * walking nearby.
 	 * 
 	 * @param stable
 	 * @param animate

@@ -108,7 +108,8 @@ public final class StatuePlacement extends InRoomPlacement<Statue> {
 			/* It also sets the statue's coordinate and the underlying animate's level */
 			level.set(coord.x, coord.y, statue);
 			if (Global.DEBUG)
-				Global.infoLog(Tags.GENERATION, "Placing statue at " + coord);
+				Global.infoLog(Tags.GENERATION,
+						"Placing " + (statue.canCrackEasily() ? "unstable" : "stable") + " statue at " + coord);
 		}
 
 		assert dry || statue.toCoord().equals(coord);

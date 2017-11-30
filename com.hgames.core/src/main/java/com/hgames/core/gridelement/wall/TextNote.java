@@ -161,6 +161,11 @@ public final class TextNote extends IMapCell.Wall {
 			return mkind;
 		}
 
+		@Override
+		public String toString() {
+			return getClass().getSimpleName() + "[" + mkind + "]";
+		}
+
 	}
 
 	/**

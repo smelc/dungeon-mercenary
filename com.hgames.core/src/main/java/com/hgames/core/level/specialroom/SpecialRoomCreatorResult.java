@@ -4,9 +4,11 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
+import com.hgames.core.Global;
 import com.hgames.core.item.Item;
 import com.hgames.core.level.IEventHandler;
 import com.hgames.lib.collection.list.Lists;
+import com.hgames.rhogue.Tags;
 import com.hgames.rhogue.zone.Zone;
 
 /**
@@ -78,6 +80,8 @@ public final class SpecialRoomCreatorResult<T> {
 	public void addItemToPutRandomlyInLevel(Item item) {
 		if (itemsToPlaceRandomlyInLevel == null)
 			itemsToPlaceRandomlyInLevel = Lists.newArrayList();
+		if (Global.DEBUG)
+			Global.infoLog(Tags.GENERATION, "Requesting to put " + item + " randomly");
 		itemsToPlaceRandomlyInLevel.add(item);
 	}
 

@@ -47,6 +47,7 @@ import squidpony.squidmath.RNG;
  * a room, and triggers to make it crack.
  * 
  * @author smelC
+ * @see CrackStatueEventHandler
  */
 public class CrackingStatueRoomCreator<T> extends AbstractSpecialRoomCreator<T> {
 
@@ -114,16 +115,21 @@ public class CrackingStatueRoomCreator<T> extends AbstractSpecialRoomCreator<T> 
 	@Override
 	protected /* @Nullable */ SpecialRoomCreatorResult<T> create(SpecialRoomCreatorInput input, Zone candidate,
 			int callIdx) {
+		Boolean crackEasily = null;
 		switch (crk) {
 		case CRACKING_MONSTER:
 			assert callIdx == 0;
+			crackEasily = true;
 			break;
 		case PETRIFIED_ALLY:
 			assert Ints.inInterval(0, callIdx, 1);
 			if (callIdx == 1)
 				return petrifiedAllySecondResult(input, candidate);
+			crackEasily = false;
 			break;
 		}
+		if (crackEasily == null)
+			throw Exceptions.newUnmatchedISE(crk);
 
 		final IAnimate petrified = getStatueAnimate(input);
 		if (petrified == null)
@@ -132,7 +138,7 @@ public class CrackingStatueRoomCreator<T> extends AbstractSpecialRoomCreator<T> 
 		final HPool pool = input.getPool();
 		final LightLevelPlacement placement = input.getPlacement();
 		final RNG stable = input.getStableRNG();
-		final Statue statue = Statue.createCrackingStatue(stable, petrified);
+		final Statue statue = Statue.createStatue(stable, petrified, crackEasily);
 		final ArrayList<Coord> internalBorder = pool.obtainALC();
 		try {
 			/* Statues are placed on the border of a Zone */
@@ -143,13 +149,15 @@ public class CrackingStatueRoomCreator<T> extends AbstractSpecialRoomCreator<T> 
 				final Coord coord = internalBorder.get(i);
 				final boolean done = placement.getStatues().place(coord, statue, false);
 				if (done) {
-					final IEventHandler<T> eventHandler = createEventHandler(input, candidate, coord, statue);
+					IEventHandler<T> eventHandler = null;
 					boolean needAnotherRoom = false;
 					switch (crk) {
 					case CRACKING_MONSTER:
+						/* Handler to make the statue crack when nearby */
+						eventHandler = createEventHandler(input, candidate, coord, statue);
 						break;
 					case PETRIFIED_ALLY:
-						needAnotherRoom = stable.nextBoolean();
+						needAnotherRoom = true;
 						break;
 					}
 					return new SpecialRoomCreatorResult<T>(candidate, true, true, eventHandler, needAnotherRoom);
