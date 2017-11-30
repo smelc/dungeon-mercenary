@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
 
+import com.hgames.core.Global;
 import com.hgames.core.Utils;
 import com.hgames.core.gridelement.IAnimate;
 import com.hgames.core.gridelement.IMapCell;
@@ -11,11 +12,13 @@ import com.hgames.core.gridelement.IMapCell.Floor.FloorAttribute;
 import com.hgames.core.gridelement.floor.FloorTerrain;
 import com.hgames.core.gridelement.wall.Statue;
 import com.hgames.core.gridelement.wall.TextNote;
+import com.hgames.core.gridelement.wall.TextNote.PetrifiedAllyTextNote;
 import com.hgames.core.item.potion.Potion;
 import com.hgames.core.level.IEventHandler;
 import com.hgames.core.level.IQuest.QuestKind;
 import com.hgames.core.level.Level;
 import com.hgames.core.level.LightLevelPlacement;
+import com.hgames.core.level.placement.TextNotePlacement;
 import com.hgames.core.level.specialroom.AbstractSpecialRoomCreator;
 import com.hgames.core.level.specialroom.SpecialRoomCreator;
 import com.hgames.core.level.specialroom.SpecialRoomCreatorInput;
@@ -31,6 +34,7 @@ import com.hgames.core.pool.HPool;
 import com.hgames.core.team.Team;
 import com.hgames.lib.Exceptions;
 import com.hgames.lib.Ints;
+import com.hgames.rhogue.Tags;
 import com.hgames.rhogue.generation.monsters.generator.IMonstersGenerator;
 import com.hgames.rhogue.zone.Zone;
 
@@ -47,6 +51,9 @@ import squidpony.squidmath.RNG;
 public class CrackingStatueRoomCreator<T> extends AbstractSpecialRoomCreator<T> {
 
 	private final CrackingRoomKind crk;
+
+	/** The {@link TextNote} to put, if any */
+	private /* @Nullable */ TextNote textNote;
 
 	/** The animate to put in the statue. Do not access me directly. */
 	private /* @Nullable */ IAnimate animate;
@@ -114,7 +121,7 @@ public class CrackingStatueRoomCreator<T> extends AbstractSpecialRoomCreator<T> 
 		case PETRIFIED_ALLY:
 			assert Ints.inInterval(0, callIdx, 1);
 			if (callIdx == 1)
-				return petrifiedAllySecondResult();
+				return petrifiedAllySecondResult(input, candidate);
 			break;
 		}
 
@@ -155,10 +162,28 @@ public class CrackingStatueRoomCreator<T> extends AbstractSpecialRoomCreator<T> 
 		}
 	}
 
-	private SpecialRoomCreatorResult<T> petrifiedAllySecondResult() {
+	private /* @Nullable */ SpecialRoomCreatorResult<T> petrifiedAllySecondResult(SpecialRoomCreatorInput input,
+			Zone candidate) {
 		assert crk == CrackingRoomKind.PETRIFIED_ALLY;
-		final SpecialRoomCreatorResult<T> result = new SpecialRoomCreatorResult<T>(null, false, /* whatever */ false,
-				null, false);
+		assert animate != null;
+		if (animate == null)
+			return null;
+
+		final TextNotePlacement placement = input.getPlacement().getTextNotes();
+		final RNG stable = input.getStableRNG();
+		if (textNote == null)
+			textNote = TextNote.create(stable, new PetrifiedAllyTextNote(animate.getMonsterKind()), null);
+		/* Dry trial */
+		boolean placed = placement.placeInZone(candidate, textNote, true);
+		if (!placed)
+			return null;
+		/* Do it. We should be able to finish successfully now. */
+		placed = placement.placeInZone(candidate, textNote, false);
+		if (Global.DEBUG)
+			Global.infoLog(Tags.GENERATION, "Placed text note: " + textNote + " in zone: " + candidate);
+		assert placed;
+		final SpecialRoomCreatorResult<T> result = new SpecialRoomCreatorResult<T>(candidate, false,
+				/* whatever */ false, null, false);
 		result.addItemToPutRandomlyInLevel(Potion.NEGATION);
 		return result;
 	}

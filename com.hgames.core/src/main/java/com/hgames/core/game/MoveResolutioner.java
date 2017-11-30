@@ -564,7 +564,7 @@ public final class MoveResolutioner<T> {
 			final TextNote textNote = (TextNote) wall;
 			if (player && !dry) {
 				if (!dry)
-					ms.write(msgs.bumpIntoTextNote(textNote.getTextNodeKind(), textNote.getUnreadable()));
+					ms.write(msgs.bumpIntoTextNote(textNote.getTextNodeType(), textNote.getUnreadable()));
 				return TryMoveResult.CONSUMED;
 			} else
 				return TryMoveResult.NOT_CONSUMED;

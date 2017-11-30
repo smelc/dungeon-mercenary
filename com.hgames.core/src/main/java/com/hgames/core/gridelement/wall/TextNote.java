@@ -1,13 +1,17 @@
 package com.hgames.core.gridelement.wall;
 
+import java.io.Serializable;
+
 import com.hgames.core.color.IFGColorProvider;
 import com.hgames.core.grid.Constants;
 import com.hgames.core.gridelement.CellDrawingConfiguration;
 import com.hgames.core.gridelement.IMapCell;
-import com.hgames.core.level.IQuest.QuestKind;
 import com.hgames.core.monster.IGuardable;
+import com.hgames.core.monster.MKind;
 import com.hgames.lib.Exceptions;
 import com.hgames.rhogue.generation.map.DungeonSymbol;
+
+import squidpony.squidmath.RNG;
 
 /**
  * @author smelC
@@ -15,15 +19,19 @@ import com.hgames.rhogue.generation.map.DungeonSymbol;
 public final class TextNote extends IMapCell.Wall {
 
 	private final TextNoteAppearance appearance;
-	private final TextNoteKind tnk;
+	private final TextNoteType tnp;
 	private /* @Nullable */ UnreadableExplanation uexpl;
 
 	private static final long serialVersionUID = 1278833474596343017L;
 
-	public TextNote(TextNoteAppearance appearance, TextNoteKind tnk, UnreadableExplanation uexpl) {
+	private TextNote(TextNoteAppearance appearance, TextNoteType tnp, UnreadableExplanation uexpl) {
 		this.appearance = appearance;
-		this.tnk = tnk;
+		this.tnp = tnp;
 		this.uexpl = uexpl;
+	}
+
+	public static TextNote create(RNG stable, TextNoteType tnp, UnreadableExplanation uexpl) {
+		return new TextNote(stable.getRandomElement(TextNoteAppearance.values()), tnp, uexpl);
 	}
 
 	@Override
@@ -88,8 +96,8 @@ public final class TextNote extends IMapCell.Wall {
 		throw Exceptions.newUnmatchedISE(appearance);
 	}
 
-	public TextNoteKind getTextNodeKind() {
-		return tnk;
+	public TextNoteType getTextNodeType() {
+		return tnp;
 	}
 
 	public /* @Nullable */ UnreadableExplanation getUnreadable() {
@@ -104,17 +112,55 @@ public final class TextNote extends IMapCell.Wall {
 		this.uexpl = uexpl;
 	}
 
+	@Override
+	public String toString() {
+		return tnp + "[" + appearance + "]" + (uexpl == null ? "" : "(" + uexpl + ")");
+	}
+
 	/** @author smelC */
 	public static enum TextNoteAppearance {
 		APPEARANCE1, APPEARANCE2,
 	}
 
+	/**
+	 * @author smelC
+	 */
+	public static interface TextNoteType {
+
+		public TextNoteKind getTNKind();
+
+	}
+
 	/** @author smelC */
 	public static enum TextNoteKind {
-		/** Kind for {@link QuestKind#PETRIFIED_ALLY} */
-		PETRIFIED_UNICORN_ALLY,
-		/** Another kind for {@link QuestKind#PETRIFIED_ALLY} */
-		PETRIFIED_FAIRY_ALLY,
+		/** Kind identifying {@link PetrifiedAllyTextNote} */
+		PETRIFIED_ALLY,
+	}
+
+	/**
+	 * @author smelC
+	 */
+	public static final class PetrifiedAllyTextNote implements TextNoteType, Serializable {
+
+		/** The kind of the petrified ally */
+		private final MKind mkind;
+
+		private static final long serialVersionUID = 6948871290634952349L;
+
+		public PetrifiedAllyTextNote(MKind mkind) {
+			this.mkind = mkind;
+		}
+
+		@Override
+		public final TextNoteKind getTNKind() {
+			return TextNoteKind.PETRIFIED_ALLY;
+		}
+
+		/** @return The kind of petrified ally */
+		public MKind getMKind() {
+			return mkind;
+		}
+
 	}
 
 	/**

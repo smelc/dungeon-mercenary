@@ -20,7 +20,7 @@ import com.hgames.core.gridelement.wall.Forge;
 import com.hgames.core.gridelement.wall.ForgeKind;
 import com.hgames.core.gridelement.wall.Statue;
 import com.hgames.core.gridelement.wall.TextNote;
-import com.hgames.core.gridelement.wall.TextNote.TextNoteKind;
+import com.hgames.core.gridelement.wall.TextNote.TextNoteType;
 import com.hgames.core.gridelement.wall.TextNote.UnreadableExplanation;
 import com.hgames.core.item.IRunic;
 import com.hgames.core.item.IRunic.RunicActionKind;
@@ -267,8 +267,7 @@ public interface IMessages extends com.hgames.rhogue.messages.IMessages {
 
 	public String bumpIntoStatue(Statue statue);
 
-	public List<IColoredString<IColor>> bumpIntoTextNote(TextNoteKind textNoteKind,
-			/* @Nullable */ UnreadableExplanation uexpl);
+	public List<IColoredString<IColor>> bumpIntoTextNote(TextNoteType tnp, /* @Nullable */ UnreadableExplanation uexpl);
 
 	/** @return Messages telling the user bumped into a wall. */
 	public String[] bumpIntoWall();

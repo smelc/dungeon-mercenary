@@ -28,7 +28,7 @@ import com.hgames.core.gridelement.wall.Forge;
 import com.hgames.core.gridelement.wall.ForgeKind;
 import com.hgames.core.gridelement.wall.Statue;
 import com.hgames.core.gridelement.wall.TextNote;
-import com.hgames.core.gridelement.wall.TextNote.TextNoteKind;
+import com.hgames.core.gridelement.wall.TextNote.TextNoteType;
 import com.hgames.core.gridelement.wall.TextNote.UnreadableExplanation;
 import com.hgames.core.item.IRunic;
 import com.hgames.core.item.IRunic.RunicActionKind;
@@ -90,7 +90,7 @@ import squidpony.panel.IColoredString;
  * 
  * @author smelC
  */
-public class EnglishMessages extends MessagesSkeleton {
+public final class EnglishMessages extends MessagesSkeleton {
 
 	private static final String[] bumpedIntoWall = { "The stone is cold.", "This wall looks thick." };
 
@@ -767,10 +767,10 @@ public class EnglishMessages extends MessagesSkeleton {
 	}
 
 	@Override
-	public List<IColoredString<IColor>> bumpIntoTextNote(TextNoteKind textNoteKind, UnreadableExplanation uexpl) {
+	public List<IColoredString<IColor>> bumpIntoTextNote(TextNoteType tnp, UnreadableExplanation uexpl) {
 		if (uexpl == null) {
 			/* Readable */
-			return tnDescs.describe(textNoteKind);
+			return tnDescs.describe(tnp);
 		} else {
 			/* Unreadable */
 			final ColoredStringList<IColor> result = ColoredStringList.<IColor>create();

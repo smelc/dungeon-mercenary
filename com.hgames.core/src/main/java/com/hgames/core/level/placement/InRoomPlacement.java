@@ -76,9 +76,28 @@ public abstract class InRoomPlacement<T> extends SkeletalPlacement {
 	 * @param coord
 	 * @param t
 	 * @param dry
-	 * @return Whether {@code t} could be placed at {@code coord}.
+	 * @return Whether {@code t} can be placed/was placed (according to {@code dry})
+	 *         at {@code coord}.
 	 */
 	public abstract boolean place(Coord coord, T t, boolean dry);
+
+	/**
+	 * @param coord
+	 * @param t
+	 * @param dry
+	 * @return Whether {@code t} can be placed/was placed (according to {@code dry})
+	 *         at {@code coord}.
+	 */
+	public boolean placeInZone(Zone zone, T t, boolean dry) {
+		final List<Coord> coords = withinZone(zone);
+		final int sz = coords.size();
+		for (int i = 0; i < sz; i++) {
+			final Coord coord = coords.get(i);
+			if (place(coord, t, dry))
+				return true;
+		}
+		return false;
+	}
 
 	/**
 	 * Like {@link #place(HPool, Object, boolean)} but works for a list of objects.
