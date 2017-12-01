@@ -350,8 +350,10 @@ public class Scheduler implements Iterable<Scheduler.Bucket>, Serializable {
 		{
 			final int d = e.getDelay();
 			if (d == 0)
-				Global.errLog(Tags.GAME, "Delay with which to schedule an event should be strictly positive (received: "
-						+ d + "). Ignoring fault, but this is a bug.");
+				Global.errLog(Tags.GAME,
+						"Delay with which to schedule " + e.getClass().getSimpleName()
+								+ " event should be strictly positive (received: " + d + "). Ignoring fault by using "
+								+ IRace.BASE_DELAY + " instead, but this is a bug.");
 			delay = d == 0 ? /* Ignoring wrong data */ IRace.BASE_DELAY : d;
 		}
 		final int timestamp = time + delay;

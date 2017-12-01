@@ -119,12 +119,15 @@ public class CrackingStatueRoomCreator<T> extends AbstractSpecialRoomCreator<T> 
 		switch (crk) {
 		case CRACKING_MONSTER:
 			assert callIdx == 0;
+			/* Statue may crack when walking nearby */
 			crackEasily = true;
 			break;
 		case PETRIFIED_ALLY:
 			assert Ints.inInterval(0, callIdx, 1);
 			if (callIdx == 1)
+				/* Generate negation potion and parchment */
 				return petrifiedAllySecondResult(input, candidate);
+			/* Ally should be freed by throwing a negation potion on it */
 			crackEasily = false;
 			break;
 		}

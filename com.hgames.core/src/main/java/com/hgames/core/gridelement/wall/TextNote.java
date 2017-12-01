@@ -18,6 +18,8 @@ import squidpony.squidmath.RNG;
  */
 public final class TextNote extends IMapCell.Wall {
 
+	private int bloodSpatter;
+
 	private final TextNoteAppearance appearance;
 	private final TextNoteType tnp;
 	private /* @Nullable */ UnreadableExplanation uexpl;
@@ -53,6 +55,7 @@ public final class TextNote extends IMapCell.Wall {
 	public void increaseBloodSpatter() {
 		if (uexpl == null)
 			uexpl = UnreadableExplanation.COVERED_WITH_BLOOD;
+		bloodSpatter = increaseBloodSpatter0(bloodSpatter);
 	}
 
 	@Override
@@ -91,7 +94,9 @@ public final class TextNote extends IMapCell.Wall {
 		case APPEARANCE1:
 			return Constants.NOTE1;
 		case APPEARANCE2:
-			return Constants.NOTE2;
+			return Constants.NOTE1;
+		// Doesn't work :-(
+		// return Constants.NOTE2;
 		}
 		throw Exceptions.newUnmatchedISE(appearance);
 	}

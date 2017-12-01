@@ -83,8 +83,7 @@ public final class VanillaWall extends IMapCell.Wall {
 
 	@Override
 	public void increaseBloodSpatter() {
-		if (bloodSpatter < 10)
-			bloodSpatter++;
+		bloodSpatter = increaseBloodSpatter0(bloodSpatter);
 	}
 
 	@Override

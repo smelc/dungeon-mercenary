@@ -358,6 +358,7 @@ public class DMLevelGenerator<T> implements LevelGenerator<T> {
 	public List<Statue> getStableStatues(int depth) {
 		int nb = 0;
 		if (depth == 1)
+			/* There's always a stable statue at depth 1 */
 			nb++;
 		else {
 			while (stable.nextInt(101) <= 8 && nb <= 8)
@@ -372,6 +373,7 @@ public class DMLevelGenerator<T> implements LevelGenerator<T> {
 			final MKind mk = MKind.getRandomMonster(stable);
 			final IAnimate animate = mf.createWandering(Team.MONSTERS, mk);
 			assert animate.getTeam() == Team.MONSTERS;
+			/* Stable statue: no event handler to make it crack */
 			result.add(Statue.createStableStatue(stable, animate));
 			nb--;
 		}

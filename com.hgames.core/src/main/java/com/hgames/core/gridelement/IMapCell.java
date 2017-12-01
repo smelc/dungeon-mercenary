@@ -160,6 +160,9 @@ public interface IMapCell extends com.hgames.rhogue.grid.IMapCell, Serializable 
 			return result;
 		}
 
+		protected final int increaseBloodSpatter0(int spatter) {
+			return spatter < 10 ? spatter + 1 : spatter;
+		}
 	}
 
 	/**
@@ -666,6 +669,7 @@ public interface IMapCell extends com.hgames.rhogue.grid.IMapCell, Serializable 
 					normal = lop;
 				if (0 < bloodSpatter)
 					blood = IBloodSpatterColorProvider.Members.LEVELS[bloodSpatter];
+				// Ohoh this isn't very good allocation wise
 				return IFGColorProvider.Combination.of(normal, blood);
 			} else {
 				switch (o.getAITKind()) {
@@ -680,9 +684,8 @@ public interface IMapCell extends com.hgames.rhogue.grid.IMapCell, Serializable 
 		}
 
 		@Override
-		public void increaseBloodSpatter() {
-			if (bloodSpatter < 10)
-				bloodSpatter++;
+		public final void increaseBloodSpatter() {
+			bloodSpatter = increaseBloodSpatter0(bloodSpatter);
 		}
 
 		@Override
