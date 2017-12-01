@@ -9,6 +9,7 @@ import com.hgames.core.gridelement.wall.Chest;
 import com.hgames.core.gridelement.wall.Forge;
 import com.hgames.core.gridelement.wall.VanillaWall;
 import com.hgames.core.item.bomb.Bomb;
+import com.hgames.core.level.BarrelKind;
 
 import squidpony.IColorCenter;
 
@@ -43,7 +44,7 @@ public interface IFGColorProvider {
 		ALTAR,
 		/** The kind identifying {@link IAnimate}. */
 		ANIMATE,
-		/** The kind identifying {@link BarrelColorProvider}. */
+		/** The kind identifying {@link BarrelKind}. */
 		BARREL,
 		/** The kind identifying {@link IBloodSpatterColorProvider}. */
 		BLOOD_SPATTER,

@@ -1,5 +1,6 @@
 package com.hgames.core;
 
+import com.hgames.core.color.IFGColorProvider;
 import com.hgames.core.gridelement.IAnimate;
 import com.hgames.core.gridelement.IMapCell.Wall;
 import com.hgames.core.gridelement.floor.IDoor;
@@ -109,7 +110,7 @@ public interface InRightPartElement {
 	/**
 	 * @author smelC
 	 */
-	public static final class BarrelRPE extends TAndCoord<BarrelKind> implements InRightPartElement {
+	public static final class BarrelRPE extends TAndCoord<BarrelKind> implements InRightPartElement, IFGColorProvider {
 
 		public BarrelRPE(BarrelKind t, Coord coord) {
 			super(t, coord);
@@ -118,6 +119,16 @@ public interface InRightPartElement {
 		@Override
 		public final RightPartKind getRightPartKind() {
 			return RightPartKind.BARREL;
+		}
+
+		@Override
+		public FGColorProviderKind getFGColorProviderKind() {
+			return FGColorProviderKind.BARREL;
+		}
+
+		@Override
+		public Object toFGColorProvider() {
+			return t;
 		}
 
 		@Override

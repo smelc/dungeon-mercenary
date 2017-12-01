@@ -2,7 +2,6 @@ package com.hgames.core.gridelement.floor;
 
 import java.io.Serializable;
 
-import com.hgames.core.color.BarrelColorProvider;
 import com.hgames.core.level.BarrelKind;
 
 /**
@@ -30,7 +29,7 @@ public final class BarrelOnFloor implements IFloorFeature, Serializable {
 
 	@Override
 	public Object toFGColorProvider() {
-		return BarrelColorProvider.of(bk);
+		return bk;
 	}
 
 	@Override

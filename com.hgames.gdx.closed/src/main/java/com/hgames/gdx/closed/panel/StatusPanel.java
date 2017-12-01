@@ -30,7 +30,6 @@ import com.hgames.core.animations.statuspanel.LifeOrStoneHeartPotionAnimation;
 import com.hgames.core.animations.statuspanel.StatusPanelAnimation;
 import com.hgames.core.animations.statuspanel.StatusPanelAnimation.StatusPanelAnimationKind;
 import com.hgames.core.animations.statuspanel.VampirismAnimation;
-import com.hgames.core.color.BarrelColorProvider;
 import com.hgames.core.color.HColorCenter;
 import com.hgames.core.effect.Effect;
 import com.hgames.core.effect.EffectKind;
@@ -564,7 +563,7 @@ public class StatusPanel extends Actor implements IStatusPanel {
 			toDisplay.clear();
 			final BarrelRPE brpe = (BarrelRPE) e;
 			/* The barrels's symbol */
-			toDisplay.append(Constants.BARREL, hcc.getFGColor(BarrelColorProvider.of(brpe.t)));
+			toDisplay.append(Constants.BARREL, hcc.getFGColor(brpe));
 			toDisplay.append(' ', null);
 			/* Some text */
 			toDisplay.append(game.getMessages().aBarrel(brpe.t), hcc.getWhite());

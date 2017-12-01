@@ -26,6 +26,7 @@ import com.hgames.core.item.potion.Potion;
 import com.hgames.core.item.ring.Ring;
 import com.hgames.core.item.spell.Spell;
 import com.hgames.core.item.spell.Spell.SpellKind;
+import com.hgames.core.level.BarrelKind;
 import com.hgames.core.level.colors.ILevelColors;
 import com.hgames.core.level.colors.ILevelColors.Layer;
 import com.hgames.core.level.colors.LevelColorsBuilder;
@@ -343,16 +344,16 @@ public interface HColorCenter<T> extends IColorCenter<T> {
 				final IColor base = altar.ak.toColor();
 				return get(altar.isActive() ? base : ImmutableIColor.blackify(base, 50));
 			case BARREL:
-				final BarrelColorProvider barrelcp = (BarrelColorProvider) icp.toFGColorProvider();
-				switch (barrelcp.barrelKind) {
+				final BarrelKind bk = (BarrelKind) icp.toFGColorProvider();
+				switch (bk) {
 				case DYNAMITE:
 				case PARALYSIS:
 				case POISON:
-					return get(barrelcp.barrelKind.toBombKind());
+					return get(bk.toBombKind());
 				case VANILLA:
 					return vanillaBarrel;
 				}
-				throw Utils.newUnmatchedISE(barrelcp.barrelKind);
+				throw Utils.newUnmatchedISE(bk);
 			case BLOOD_SPATTER:
 				final IBloodSpatterColorProvider bscp = (IBloodSpatterColorProvider) icp.toFGColorProvider();
 				int level = bscp.getBloodSpatterLevel();
