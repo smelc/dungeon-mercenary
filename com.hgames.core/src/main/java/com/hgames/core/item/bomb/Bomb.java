@@ -259,6 +259,7 @@ public interface Bomb extends Item, ThrowableOrSpellItem, BombOrBarrel, IAttacke
 		}
 
 		@Override
+		// (FGCK)
 		public IFGColorProvider.FGColorProviderKind getFGColorProviderKind() {
 			return IFGColorProvider.FGColorProviderKind.BOMB;
 		}

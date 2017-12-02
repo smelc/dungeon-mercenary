@@ -8,6 +8,7 @@ import com.hgames.core.gridelement.wall.Bookshelf;
 import com.hgames.core.gridelement.wall.Chest;
 import com.hgames.core.gridelement.wall.Forge;
 import com.hgames.core.gridelement.wall.VanillaWall;
+import com.hgames.core.item.Item;
 import com.hgames.core.item.bomb.Bomb;
 import com.hgames.core.level.BarrelKind;
 
@@ -22,6 +23,11 @@ import squidpony.IColorCenter;
 public interface IFGColorProvider {
 
 	/**
+	 * This method is useful for big hierarchies of classes, when a subtype
+	 * shouldn't be interpreted the same as its parent class color-wise. That's the
+	 * case for example of {@link Bomb} that doesn't want to b interpreted as an
+	 * {@link Item}. A subset of such required implementations is marked (FGCP).
+	 * 
 	 * @return The kind of {@code this} when interpreted as a color provider. It is
 	 *         NOT always related to the type returned by
 	 *         {@link #toFGColorProvider()} (it is related to when
@@ -56,8 +62,6 @@ public interface IFGColorProvider {
 		CHASM,
 		/** The kind identifying {@link Chest}. */
 		CHEST,
-		/** The kind identifying {@link Combination}. */
-		COMBINED,
 		/** The kind identifying {@link IDoor}. */
 		DOOR,
 		/** The kind identifying {@link Forge}. */
@@ -90,39 +94,5 @@ public interface IFGColorProvider {
 		 * {@link VanillaWall#getForegroundColor()} must be defaulted to 0.
 		 */
 		VANILLA_WALL
-	}
-
-	/**
-	 * @author smelC
-	 */
-	public static class Combination implements IFGColorProvider {
-
-		public final IFGColorProvider[] members;
-
-		private Combination(IFGColorProvider icp1, IFGColorProvider icp2) {
-			assert icp1 != null && icp2 != null;
-			this.members = new IFGColorProvider[2];
-			members[0] = icp1;
-			members[1] = icp2;
-		}
-
-		public static IFGColorProvider of(IFGColorProvider lhs, IFGColorProvider rhs) {
-			if (lhs == null)
-				return rhs;
-			if (rhs == null)
-				return lhs;
-			return new Combination(lhs, rhs);
-		}
-
-		@Override
-		public IFGColorProvider.FGColorProviderKind getFGColorProviderKind() {
-			return IFGColorProvider.FGColorProviderKind.COMBINED;
-		}
-
-		@Override
-		public Object toFGColorProvider() {
-			return this;
-		}
-
 	}
 }

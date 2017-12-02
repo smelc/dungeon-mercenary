@@ -664,13 +664,17 @@ public interface IMapCell extends com.hgames.rhogue.grid.IMapCell, Serializable 
 				if (feature != null)
 					return feature;
 				IFGColorProvider normal = null;
-				IFGColorProvider blood = null;
+				IBloodSpatterColorProvider blood = null;
 				if (lop != null)
 					normal = lop;
 				if (0 < bloodSpatter)
 					blood = IBloodSpatterColorProvider.Members.LEVELS[bloodSpatter];
-				// Ohoh this isn't very good allocation wise
-				return IFGColorProvider.Combination.of(normal, blood);
+				if (blood == null)
+					return normal;
+				else {
+					blood.setSource(normal);
+					return blood;
+				}
 			} else {
 				switch (o.getAITKind()) {
 				case ANIMATE:

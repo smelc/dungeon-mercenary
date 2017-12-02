@@ -357,13 +357,18 @@ public interface HColorCenter<T> extends IColorCenter<T> {
 			case BLOOD_SPATTER:
 				final IBloodSpatterColorProvider bscp = (IBloodSpatterColorProvider) icp.toFGColorProvider();
 				int level = bscp.getBloodSpatterLevel();
+				final IFGColorProvider bloodied = bscp.getSource();
+				/* Reset after consuming it */
+				bscp.setSource(null);
+				final T source = bloodied == null ? null : getFGColor(bloodied);
 				if (level == 0)
-					return getWhite();
+					return bloodied == null ? getWhite() : source;
 				else {
 					assert level <= 10 : "blood spatter should be in [0,10]";
 					if (10 < level)
 						level = 10;
-					return get(255, 0, 0, 100 + level * 15);
+					final T blood = get(255, 0, 0, 100 + level * 15);
+					return source == null ? blood : mean(source, blood);
 				}
 			case BOMB:
 				final Bomb bomb = (Bomb) icp.toFGColorProvider();
@@ -376,26 +381,6 @@ public interface HColorCenter<T> extends IColorCenter<T> {
 				final Chest chest = (Chest) icp.toFGColorProvider();
 				return chest.openedByPlayer() ? /* not interesting anymore */ levelColors.getWalls(Layer.FG).get(0)
 						: item;
-			}
-			case COMBINED: {
-				final IFGColorProvider.Combination c = (IFGColorProvider.Combination) icp.toFGColorProvider();
-				float rmean = 0;
-				float gmean = 0;
-				float bmean = 0;
-				float amean = 0;
-				final int nb = c.members.length;
-				for (int i = 0; i < nb; i++) {
-					final T sub = getFGColor(c.members[i]);
-					rmean += getRed(sub);
-					gmean += getGreen(sub);
-					bmean += getBlue(sub);
-					amean += getAlpha(sub);
-				}
-				rmean = rmean / nb;
-				gmean = gmean / nb;
-				bmean = bmean / nb;
-				amean = amean / nb;
-				return get(Math.round(rmean), Math.round(gmean), Math.round(bmean), Math.round(amean));
 			}
 			case DOOR:
 				/* Lhs should not happen */
