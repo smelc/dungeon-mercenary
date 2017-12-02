@@ -672,7 +672,7 @@ public interface IMapCell extends com.hgames.rhogue.grid.IMapCell, Serializable 
 				if (blood == null)
 					return normal;
 				else {
-					blood.setSource(normal);
+					blood.setSource(normal == null ? null : normal.getFGColorProviderKind(), normal);
 					return blood;
 				}
 			} else {

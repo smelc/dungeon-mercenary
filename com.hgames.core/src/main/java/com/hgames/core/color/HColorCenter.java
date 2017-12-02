@@ -8,6 +8,7 @@ import java.util.List;
 import com.hgames.core.Colors;
 import com.hgames.core.Global;
 import com.hgames.core.Utils;
+import com.hgames.core.color.IFGColorProvider.FGColorProviderKind;
 import com.hgames.core.effect.EffectKind;
 import com.hgames.core.game.IGame.ColorFilterKind;
 import com.hgames.core.gridelement.Animates;
@@ -327,16 +328,22 @@ public interface HColorCenter<T> extends IColorCenter<T> {
 
 		@Override
 		public T mean(T t1, T t2) {
-			return get((getRed(t1) + getRed(t2) / 2), (getGreen(t1) + getGreen(t2) / 2),
-					(getBlue(t1) + getBlue(t2) / 2), (getAlpha(t1) + getAlpha(t2) / 2));
+			return get(((getRed(t1) + getRed(t2)) / 2), ((getGreen(t1) + getGreen(t2)) / 2),
+					((getBlue(t1) + getBlue(t2)) / 2), ((getAlpha(t1) + getAlpha(t2)) / 2));
 		}
 
 		@Override
 		public T getFGColor(/* @Nullable */IFGColorProvider icp) {
+			return getFGColor0(null, icp);
+		}
+
+		private T getFGColor0(/* @Nullable */ FGColorProviderKind kind_, /* @Nullable */IFGColorProvider icp) {
 			if (icp == null)
 				return getWhite();
 
-			switch (icp.getFGColorProviderKind()) {
+			final FGColorProviderKind kind = kind_ == null ? icp.getFGColorProviderKind() : kind_;
+
+			switch (kind) {
 			case ANIMATE:
 				final IAnimate ae = (IAnimate) icp.toFGColorProvider();
 				return getAEColor(ae);
@@ -359,9 +366,10 @@ public interface HColorCenter<T> extends IColorCenter<T> {
 				final IBloodSpatterColorProvider bscp = (IBloodSpatterColorProvider) icp.toFGColorProvider();
 				int level = bscp.getBloodSpatterLevel();
 				final IFGColorProvider bloodied = bscp.getSource();
+				final FGColorProviderKind bloodiedKind = bscp.getSourceKind();
 				/* Reset after consuming it */
-				bscp.setSource(null);
-				final T source = bloodied == null ? null : getFGColor(bloodied);
+				bscp.setSource(null, null);
+				final T source = bloodied == null ? null : getFGColor0(bloodiedKind, bloodied);
 				if (level == 0)
 					return bloodied == null ? getWhite() : source;
 				else {
@@ -483,7 +491,7 @@ public interface HColorCenter<T> extends IColorCenter<T> {
 					}
 				}
 			}
-			throw Utils.newUnmatchedISE(icp.getFGColorProviderKind());
+			throw Utils.newUnmatchedISE(kind);
 		}
 
 		@Override

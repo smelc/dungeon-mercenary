@@ -12,12 +12,15 @@ public interface IBloodSpatterColorProvider extends IFGColorProvider {
 	public int getBloodSpatterLevel();
 
 	/**
+	 * @param sourceKind
 	 * @param source
 	 *            The element that is bloodied.
 	 */
-	public void setSource(/* @Nullable */ IFGColorProvider source);
+	public void setSource(IFGColorProvider.FGColorProviderKind sourceKind, /* @Nullable */ IFGColorProvider source);
 
 	public /* @Nullable */ IFGColorProvider getSource();
+
+	public /* @Nullable */ FGColorProviderKind getSourceKind();
 
 	/**
 	 * @author smelC
@@ -30,6 +33,8 @@ public interface IBloodSpatterColorProvider extends IFGColorProvider {
 		private static final class Impl implements IBloodSpatterColorProvider {
 
 			protected final int level;
+
+			protected /* @Nullable */ FGColorProviderKind sourceKind;
 			protected /* @Nullable */ IFGColorProvider source;
 
 			public Impl(int level) {
@@ -52,8 +57,14 @@ public interface IBloodSpatterColorProvider extends IFGColorProvider {
 			}
 
 			@Override
-			public void setSource(IFGColorProvider source) {
+			public void setSource(IFGColorProvider.FGColorProviderKind sourceKind, IFGColorProvider source) {
+				this.sourceKind = sourceKind;
 				this.source = source;
+			}
+
+			@Override
+			public FGColorProviderKind getSourceKind() {
+				return sourceKind;
 			}
 
 			@Override

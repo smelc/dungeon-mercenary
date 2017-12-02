@@ -1,5 +1,6 @@
 package com.hgames.core.gridelement.wall;
 
+import com.hgames.core.color.IBloodSpatterColorProvider;
 import com.hgames.core.color.IFGColorProvider;
 import com.hgames.core.grid.Constants;
 import com.hgames.core.gridelement.CellDrawingConfiguration;
@@ -37,16 +38,6 @@ public final class VanillaWall extends IMapCell.Wall {
 	}
 
 	@Override
-	public IFGColorProvider.FGColorProviderKind getFGColorProviderKind() {
-		return IFGColorProvider.FGColorProviderKind.VANILLA_WALL;
-	}
-
-	@Override
-	public Object toFGColorProvider() {
-		return this;
-	}
-
-	@Override
 	public RightPartKind getRightPartKind() {
 		return null;
 	}
@@ -57,8 +48,24 @@ public final class VanillaWall extends IMapCell.Wall {
 	}
 
 	@Override
+	public FGColorProviderKind getFGColorProviderKind() {
+		return bloodSpatter == 0 ? FGColorProviderKind.VANILLA_WALL : FGColorProviderKind.BLOOD_SPATTER;
+	}
+
+	@Override
+	public IFGColorProvider toFGColorProvider() {
+		if (bloodSpatter == 0) {
+			return this;
+		} else {
+			IBloodSpatterColorProvider bscp = IBloodSpatterColorProvider.Members.LEVELS[bloodSpatter];
+			bscp.setSource(FGColorProviderKind.VANILLA_WALL, this);
+			return bscp;
+		}
+	}
+
+	@Override
 	public IFGColorProvider getFGColorProvider(CellDrawingConfiguration cdc) {
-		return this;
+		return toFGColorProvider();
 	}
 
 	@Override
