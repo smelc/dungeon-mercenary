@@ -57,7 +57,7 @@ public final class VanillaWall extends IMapCell.Wall {
 		if (bloodSpatter == 0) {
 			return this;
 		} else {
-			IBloodSpatterColorProvider bscp = IBloodSpatterColorProvider.Members.LEVELS[bloodSpatter];
+			final IBloodSpatterColorProvider bscp = IBloodSpatterColorProvider.Members.LEVELS[bloodSpatter];
 			bscp.setSource(FGColorProviderKind.VANILLA_WALL, this);
 			return bscp;
 		}

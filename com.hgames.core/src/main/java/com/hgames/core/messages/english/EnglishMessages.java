@@ -782,6 +782,9 @@ public final class EnglishMessages extends MessagesSkeleton {
 				result.addText(
 						"This piece of parchment is so badly burnt that you can't read it. Only a few letters are visible.");
 				break;
+			case COVERED_WITH_BLOOD:
+				result.addText("This parchment is covered with blood and gore. You cannot decipher a single line.");
+				break;
 			}
 			return result;
 		}

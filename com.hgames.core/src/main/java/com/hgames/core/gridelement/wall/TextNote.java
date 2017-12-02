@@ -2,6 +2,7 @@ package com.hgames.core.gridelement.wall;
 
 import java.io.Serializable;
 
+import com.hgames.core.color.IBloodSpatterColorProvider;
 import com.hgames.core.color.IFGColorProvider;
 import com.hgames.core.grid.Constants;
 import com.hgames.core.gridelement.CellDrawingConfiguration;
@@ -42,11 +43,6 @@ public final class TextNote extends IMapCell.Wall {
 	}
 
 	@Override
-	public IFGColorProvider getFGColorProvider(CellDrawingConfiguration cdc) {
-		return this;
-	}
-
-	@Override
 	public /* @Nullable */ IGuardable getGuardable() {
 		return null;
 	}
@@ -69,13 +65,46 @@ public final class TextNote extends IMapCell.Wall {
 	}
 
 	@Override
-	public IFGColorProvider.FGColorProviderKind getFGColorProviderKind() {
-		return IFGColorProvider.FGColorProviderKind.TEXT_NOTE;
+	public FGColorProviderKind getFGColorProviderKind() {
+		if (uexpl == null)
+			return FGColorProviderKind.TEXT_NOTE;
+		else {
+			switch (uexpl) {
+			case BURNT:
+				break;
+			case COVERED_WITH_BLOOD:
+				assert 0 < bloodSpatter;
+				return FGColorProviderKind.BLOOD_SPATTER;
+			case WET:
+				break;
+			}
+			throw Exceptions.newUnmatchedISE(uexpl);
+		}
 	}
 
 	@Override
-	public Object toFGColorProvider() {
-		return this;
+	public IFGColorProvider getFGColorProvider(CellDrawingConfiguration cdc) {
+		return toFGColorProvider();
+	}
+
+	@Override
+	public IFGColorProvider toFGColorProvider() {
+		if (uexpl == null)
+			return this;
+		else {
+			switch (uexpl) {
+			case BURNT:
+				break;
+			case COVERED_WITH_BLOOD:
+				assert 0 < bloodSpatter;
+				final IBloodSpatterColorProvider bscp = IBloodSpatterColorProvider.Members.LEVELS[bloodSpatter];
+				bscp.setSource(FGColorProviderKind.TEXT_NOTE, this);
+				return bscp;
+			case WET:
+				break;
+			}
+			throw Exceptions.newUnmatchedISE(uexpl);
+		}
 	}
 
 	@Override

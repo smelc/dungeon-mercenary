@@ -342,17 +342,18 @@ public interface HColorCenter<T> extends IColorCenter<T> {
 				return getWhite();
 
 			final FGColorProviderKind kind = kind_ == null ? icp.getFGColorProviderKind() : kind_;
+			final Object target = kind_ == null ? icp.toFGColorProvider() : icp;
 
 			switch (kind) {
 			case ANIMATE:
-				final IAnimate ae = (IAnimate) icp.toFGColorProvider();
+				final IAnimate ae = (IAnimate) target;
 				return getAEColor(ae);
 			case ALTAR:
-				final Altar altar = (Altar) icp.toFGColorProvider();
+				final Altar altar = (Altar) target;
 				final IColor base = altar.ak.toColor();
 				return get(altar.isActive() ? base : ImmutableIColor.blackify(base, 50));
 			case BARREL:
-				final BarrelKind bk = (BarrelKind) icp.toFGColorProvider();
+				final BarrelKind bk = (BarrelKind) target;
 				switch (bk) {
 				case DYNAMITE:
 				case PARALYSIS:
@@ -363,7 +364,7 @@ public interface HColorCenter<T> extends IColorCenter<T> {
 				}
 				throw Utils.newUnmatchedISE(bk);
 			case BLOOD_SPATTER:
-				final IBloodSpatterColorProvider bscp = (IBloodSpatterColorProvider) icp.toFGColorProvider();
+				final IBloodSpatterColorProvider bscp = (IBloodSpatterColorProvider) target;
 				int level = bscp.getBloodSpatterLevel();
 				final IFGColorProvider bloodied = bscp.getSource();
 				final FGColorProviderKind bloodiedKind = bscp.getSourceKind();
@@ -380,14 +381,14 @@ public interface HColorCenter<T> extends IColorCenter<T> {
 					return source == null ? blood : mean(source, blood);
 				}
 			case BOMB:
-				final Bomb bomb = (Bomb) icp.toFGColorProvider();
+				final Bomb bomb = (Bomb) target;
 				return get(bomb.getBombKind());
 			case BOOKSHELF:
 				return bookshelf;
 			case CHASM:
 				return levelColors.getChasm(Layer.FG);
 			case CHEST: {
-				final Chest chest = (Chest) icp.toFGColorProvider();
+				final Chest chest = (Chest) target;
 				return chest.openedByPlayer() ? /* not interesting anymore */ levelColors.getWalls(Layer.FG).get(0)
 						: item;
 			}
@@ -397,7 +398,7 @@ public interface HColorCenter<T> extends IColorCenter<T> {
 			case FIRE:
 				return get(EffectKind.FIRE_COLOR);
 			case FORGE: {
-				final ForgeKind fk = (ForgeKind) icp.toFGColorProvider();
+				final ForgeKind fk = (ForgeKind) target;
 				switch (fk) {
 				case DWARF_FORGE:
 					return get(RunicKind.FORCE.getColor());
@@ -409,7 +410,7 @@ public interface HColorCenter<T> extends IColorCenter<T> {
 				throw Exceptions.newUnmatchedISE(fk);
 			}
 			case LIQUID_OR_PLANT: {
-				final FloorTerrain lop = (FloorTerrain) icp.toFGColorProvider();
+				final FloorTerrain lop = (FloorTerrain) target;
 				switch (lop.kind) {
 				case BENCH:
 					return bookshelf;
@@ -442,16 +443,16 @@ public interface HColorCenter<T> extends IColorCenter<T> {
 			case ITEM:
 				return item;
 			case POTION:
-				final Potion p = (Potion) icp.toFGColorProvider();
+				final Potion p = (Potion) target;
 				return this.get(p.getIColor());
 			case RING:
-				final Ring ring = (Ring) icp.toFGColorProvider();
+				final Ring ring = (Ring) target;
 				return get(ring.getRingKind().getColor());
 			case RUNIC:
-				final IRunic r = (IRunic) icp.toFGColorProvider();
+				final IRunic r = (IRunic) target;
 				return get(r.getRunicKind().getColor());
 			case SPELL:
-				final Spell s = (Spell) icp.toFGColorProvider();
+				final Spell s = (Spell) target;
 				final SpellKind sk = s.getSpellKind();
 				if (sk == null)
 					/* Blank spell */
@@ -461,7 +462,7 @@ public interface HColorCenter<T> extends IColorCenter<T> {
 					return rk == null ? item : get(rk.getColor());
 				}
 			case TEXT_NOTE: {
-				final TextNote textNote = (TextNote) icp.toFGColorProvider();
+				final TextNote textNote = (TextNote) target;
 				return textNote.isReadable() ? item
 						: /* not interesting anymore */ levelColors.getWalls(Layer.FG).get(0);
 			}
@@ -472,7 +473,7 @@ public interface HColorCenter<T> extends IColorCenter<T> {
 				else
 					return levelColors.getTorches();
 			case VANILLA_WALL:
-				final Object cp = icp.toFGColorProvider();
+				final Object cp = target;
 				final int idx;
 				if (cp instanceof VanillaWall) {
 					idx = ((VanillaWall) cp).getForegroundColor();
