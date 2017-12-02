@@ -64,7 +64,7 @@ public final class Forge extends IMapCell.Wall {
 
 	@Override
 	public IFGColorProvider getFGColorProvider(CellDrawingConfiguration cdc) {
-		return this;
+		return fk;
 	}
 
 	@Override

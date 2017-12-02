@@ -15,7 +15,7 @@ import com.hgames.core.gridelement.IAnimate;
 import com.hgames.core.gridelement.floor.FloorTerrain;
 import com.hgames.core.gridelement.wall.Altar;
 import com.hgames.core.gridelement.wall.Chest;
-import com.hgames.core.gridelement.wall.Forge;
+import com.hgames.core.gridelement.wall.ForgeKind;
 import com.hgames.core.gridelement.wall.TextNote;
 import com.hgames.core.gridelement.wall.VanillaWall;
 import com.hgames.core.item.IRunic;
@@ -33,6 +33,7 @@ import com.hgames.core.level.colors.LevelColorsBuilder;
 import com.hgames.core.messages.IDescriptions;
 import com.hgames.core.monster.DragonColor;
 import com.hgames.core.monster.MKind;
+import com.hgames.lib.Exceptions;
 import com.hgames.lib.color.IColor;
 import com.hgames.lib.color.ImmutableIColor;
 import com.hgames.rhogue.Tags;
@@ -388,7 +389,16 @@ public interface HColorCenter<T> extends IColorCenter<T> {
 			case FIRE:
 				return get(EffectKind.FIRE_COLOR);
 			case FORGE: {
-				return getForgeFG((Forge) icp.toFGColorProvider());
+				final ForgeKind fk = (ForgeKind) icp.toFGColorProvider();
+				switch (fk) {
+				case DWARF_FORGE:
+					return get(RunicKind.FORCE.getColor());
+				case ELF_FORGE:
+					return get(RunicKind.ORC_N_GOBS_N_TROLLS_SLAYING.getColor());
+				case HUMAN_FORGE:
+					return item;
+				}
+				throw Exceptions.newUnmatchedISE(fk);
 			}
 			case LIQUID_OR_PLANT: {
 				final FloorTerrain lop = (FloorTerrain) icp.toFGColorProvider();
@@ -706,18 +716,6 @@ public interface HColorCenter<T> extends IColorCenter<T> {
 		protected void setLevelColors(ILevelColors<T> ilc) {
 			assert ilc != null;
 			this.levelColors = ilc;
-		}
-
-		private T getForgeFG(Forge forge) {
-			switch (forge.getForgeKind()) {
-			case DWARF_FORGE:
-				return get(RunicKind.FORCE.getColor());
-			case ELF_FORGE:
-				return get(RunicKind.ORC_N_GOBS_N_TROLLS_SLAYING.getColor());
-			case HUMAN_FORGE:
-				return item;
-			}
-			throw Utils.newUnmatchedISE(forge.getForgeKind());
 		}
 
 		private T get(BombKind bk) {

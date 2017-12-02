@@ -6,7 +6,7 @@ import com.hgames.core.gridelement.floor.IDoor;
 import com.hgames.core.gridelement.wall.Altar;
 import com.hgames.core.gridelement.wall.Bookshelf;
 import com.hgames.core.gridelement.wall.Chest;
-import com.hgames.core.gridelement.wall.Forge;
+import com.hgames.core.gridelement.wall.ForgeKind;
 import com.hgames.core.gridelement.wall.VanillaWall;
 import com.hgames.core.item.Item;
 import com.hgames.core.item.bomb.Bomb;
@@ -64,7 +64,7 @@ public interface IFGColorProvider {
 		CHEST,
 		/** The kind identifying {@link IDoor}. */
 		DOOR,
-		/** The kind identifying {@link Forge}. */
+		/** The kind identifying {@link ForgeKind}. */
 		FORGE,
 		/** The kind identifying {@link FloorTerrain}. */
 		LIQUID_OR_PLANT,

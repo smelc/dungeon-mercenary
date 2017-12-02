@@ -3,12 +3,13 @@ package com.hgames.core.gridelement.wall;
 import java.util.EnumSet;
 
 import com.hgames.core.Utils;
+import com.hgames.core.color.IFGColorProvider;
 import com.hgames.core.item.IRunic.RunicKind;
 
 /**
  * @author smelC
  */
-public enum ForgeKind {
+public enum ForgeKind implements IFGColorProvider {
 	HUMAN_FORGE, ELF_FORGE, DWARF_FORGE;
 
 	private static final EnumSet<RunicKind> HUMAN_FORGE_DOMAIN;
@@ -45,6 +46,16 @@ public enum ForgeKind {
 			return 1;
 		}
 		throw Utils.newUnmatchedISE(this);
+	}
+
+	@Override
+	public FGColorProviderKind getFGColorProviderKind() {
+		return FGColorProviderKind.FORGE;
+	}
+
+	@Override
+	public Object toFGColorProvider() {
+		return this;
 	}
 
 	public static EnumSet<RunicKind> getDomain(ForgeKind fk) {
