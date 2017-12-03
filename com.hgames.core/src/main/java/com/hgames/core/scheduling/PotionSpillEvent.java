@@ -85,7 +85,8 @@ public final class PotionSpillEvent<T> extends IEvent.Skeleton<T> {
 		final Global global = game.getGlobal();
 		final RNG detail = global.detailRNG;
 		final IColor[] tinters = getTinters(potion);
-		final IAnimation animation = IAnimation.Sequence.createTenSparks(level, where, detail, true, tinters);
+		/* 'false': potions may affects walls (parchment) */
+		final IAnimation animation = IAnimation.Sequence.createTenSparks(level, where, detail, false, tinters);
 		game.getAnimationsPerformer().enqueueAnimation(animation);
 
 		boolean someEffect = false;
