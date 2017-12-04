@@ -12,6 +12,8 @@ import com.hgames.core.gridelement.Animates;
 import com.hgames.core.gridelement.IAnimate;
 import com.hgames.core.gridelement.IMapCell;
 import com.hgames.core.gridelement.wall.Statue;
+import com.hgames.core.gridelement.wall.TextNote;
+import com.hgames.core.gridelement.wall.TextNote.UnreadableExplanation;
 import com.hgames.core.item.potion.Potion;
 import com.hgames.core.item.potion.Potion.PotionActionKind;
 import com.hgames.core.item.potion.PotionSolver;
@@ -188,8 +190,9 @@ public final class PotionSpillEvent<T> extends IEvent.Skeleton<T> {
 				}
 				throw Exceptions.newUnmatchedISE(potion);
 			case TEXT_NOTE:
+				final TextNote tn = (TextNote) wall;
 				/* Makes it wet, i.e. unreadable */
-				return true;
+				return tn.setUnreadable(UnreadableExplanation.WET, dry);
 			case ALTAR:
 			case BOOKSHELF:
 			case CHEST:

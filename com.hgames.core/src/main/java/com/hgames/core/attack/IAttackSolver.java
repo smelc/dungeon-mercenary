@@ -467,7 +467,7 @@ public interface IAttackSolver {
 				switch (wall.getWallKind()) {
 				case TEXT_NOTE:
 					final TextNote tn = (TextNote) wall;
-					final boolean done = tn.setUnreadable(UnreadableExplanation.BURNT);
+					final boolean done = tn.setUnreadable(UnreadableExplanation.BURNT, false);
 					if (done && Boolean.TRUE.equals(parchmentLevel.getFovService().visibleByPlayersFOV(c))) {
 						writeOrAddInfo(game.getMessages().theWhatBurns(false), writeAsap);
 					}

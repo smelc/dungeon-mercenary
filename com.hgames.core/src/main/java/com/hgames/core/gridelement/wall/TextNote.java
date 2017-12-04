@@ -144,10 +144,17 @@ public final class TextNote extends IMapCell.Wall {
 		return uexpl == null;
 	}
 
-	/** @return Whether something changed. */
-	public boolean setUnreadable(UnreadableExplanation uexpl) {
+	/**
+	 * @param uexpl
+	 *            The explanation to set.
+	 * @param dry
+	 * @return Whether something changed.
+	 */
+	public boolean setUnreadable(UnreadableExplanation uexpl, boolean dry) {
+		assert uexpl != null;
 		if (this.uexpl == null) {
-			this.uexpl = uexpl;
+			if (!dry)
+				this.uexpl = uexpl;
 			return true;
 		} else
 			return false;
