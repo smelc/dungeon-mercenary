@@ -13,8 +13,11 @@ public interface IBloodSpatterColorProvider extends IFGColorProvider {
 
 	/**
 	 * @param sourceKind
+	 *            How to interpret {@code source} in {@link HColorCenter}, as
+	 *            {@link IFGColorProvider#getFGColorProviderKind()} won't be called.
 	 * @param source
-	 *            The element that is bloodied.
+	 *            The element that is bloodied. It's the element on which
+	 *            {@link HColorCenter} will operate.
 	 */
 	public void setSource(IFGColorProvider.FGColorProviderKind sourceKind, /* @Nullable */ IFGColorProvider source);
 

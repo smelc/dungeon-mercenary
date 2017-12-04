@@ -7,6 +7,7 @@ import com.hgames.core.item.IRunic.RunicKind;
 import com.hgames.core.item.spell.Spell;
 import com.hgames.core.item.spell.Spell.SpellKind;
 import com.hgames.core.level.Level;
+import com.hgames.lib.Exceptions;
 
 /**
  * @author smelC
@@ -29,18 +30,18 @@ public class SpellPreview {
 		case HEALTH:
 		case PROTECTION:
 		case SLOWNESS:
-			/* walker, !door, !barrel, !item */
-			return mayAffect(level, mc, true, false, false, false);
+			/* walker, !door, !barrel, !item, !parchment */
+			return mayAffect(level, mc, true, false, false, false, false);
 		case TELEPORTATION:
-			/* walker, !door, item, item */
-			return mayAffect(level, mc, true, false, true, true);
+			/* walker, !door, barrel, item, parchment */
+			return mayAffect(level, mc, true, /* FIXME CH correct? */ false, true, true, true);
 		case DRAGON_BREATH:
 		case FIREBOLT:
-			/* walker, door, barrel, !item */
-			return mayAffect(level, mc, true, true, true, false);
+			/* walker, door, barrel, !item, parchment */
+			return mayAffect(level, mc, true, true, true, false, true);
 		case LIGHTNING:
-			/* walker, !door, barrel, !item */
-			return mayAffect(level, mc, true, false, true, false);
+			/* walker, !door, barrel, !item, !parchment */
+			return mayAffect(level, mc, true, false, true, false, false);
 		case RAISE_SKELETON: {
 			switch (mc.getMapCellKind()) {
 			case CHASM:
@@ -107,17 +108,19 @@ public class SpellPreview {
 	 *            If having a walker at {@code mc} means the spell affects
 	 *            {@code mc}.
 	 * @param door
-	 *            If having a door at {@code mc} means the spell affects
-	 *            {@code c}.
+	 *            If having a door at {@code mc} means the spell affects {@code c}.
 	 * @param barrel
 	 *            If having a barrel at {@code mc} means the spell affects
 	 *            {@code mc}.
 	 * @param item
 	 *            If having an item at {@code mc} means the spell affects
 	 *            {@code mc}.
+	 * @param parchment
+	 *            If having a parchment at {@code mc} means the spell affects
+	 *            {@code mc}.
 	 */
-	private static boolean mayAffect(Level<?> level, IMapCell mc, boolean walker, boolean door,
-			boolean barrel, boolean item) {
+	private static boolean mayAffect(Level<?> level, IMapCell mc, boolean walker, boolean door, boolean barrel,
+			boolean item, boolean parchment) {
 		switch (mc.getMapCellKind()) {
 		case CHASM: {
 			final IMapCell.Chasm chasm = (IMapCell.Chasm) mc;
@@ -138,7 +141,22 @@ public class SpellPreview {
 			return false;
 		}
 		case WALL:
-			return false;
+			final IMapCell.Wall wall = (IMapCell.Wall) mc;
+			switch (wall.getWallKind()) {
+			case TEXT_NOTE:
+				return parchment;
+			case ALTAR:
+			case BOOKSHELF:
+			case CHEST:
+			case FORGE:
+			case ITEM_ON_RACK:
+			case STAIR:
+			case STATUE:
+			case TORCH:
+			case VANILLA:
+				return false;
+			}
+			throw Exceptions.newUnmatchedISE(wall.getWallKind());
 		}
 		throw Utils.newUnmatchedMapCellKind(mc);
 	}

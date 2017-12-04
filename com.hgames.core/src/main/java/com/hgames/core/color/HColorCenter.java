@@ -385,6 +385,8 @@ public interface HColorCenter<T> extends IColorCenter<T> {
 				return get(bomb.getBombKind());
 			case BOOKSHELF:
 				return bookshelf;
+			case BURNT:
+				return get(Colors.BURNT);
 			case CHASM:
 				return levelColors.getChasm(Layer.FG);
 			case CHEST: {
@@ -491,6 +493,8 @@ public interface HColorCenter<T> extends IColorCenter<T> {
 						return walls.get(0);
 					}
 				}
+			case WET:
+				return get(Colors.WET);
 			}
 			throw Utils.newUnmatchedISE(kind);
 		}

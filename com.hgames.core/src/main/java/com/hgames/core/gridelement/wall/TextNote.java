@@ -2,8 +2,10 @@ package com.hgames.core.gridelement.wall;
 
 import java.io.Serializable;
 
+import com.hgames.core.color.BurntColorProvider;
 import com.hgames.core.color.IBloodSpatterColorProvider;
 import com.hgames.core.color.IFGColorProvider;
+import com.hgames.core.color.WetColorProvider;
 import com.hgames.core.grid.Constants;
 import com.hgames.core.gridelement.CellDrawingConfiguration;
 import com.hgames.core.gridelement.IMapCell;
@@ -71,12 +73,12 @@ public final class TextNote extends IMapCell.Wall {
 		else {
 			switch (uexpl) {
 			case BURNT:
-				break;
+				return FGColorProviderKind.BURNT;
 			case COVERED_WITH_BLOOD:
 				assert 0 < bloodSpatter;
 				return FGColorProviderKind.BLOOD_SPATTER;
 			case WET:
-				break;
+				return FGColorProviderKind.WET;
 			}
 			throw Exceptions.newUnmatchedISE(uexpl);
 		}
@@ -94,14 +96,14 @@ public final class TextNote extends IMapCell.Wall {
 		else {
 			switch (uexpl) {
 			case BURNT:
-				break;
+				return BurntColorProvider.INSTANCE;
 			case COVERED_WITH_BLOOD:
 				assert 0 < bloodSpatter;
 				final IBloodSpatterColorProvider bscp = IBloodSpatterColorProvider.Members.LEVELS[bloodSpatter];
 				bscp.setSource(FGColorProviderKind.TEXT_NOTE, this);
 				return bscp;
 			case WET:
-				break;
+				return WetColorProvider.INSTANCE;
 			}
 			throw Exceptions.newUnmatchedISE(uexpl);
 		}
@@ -142,8 +144,13 @@ public final class TextNote extends IMapCell.Wall {
 		return uexpl == null;
 	}
 
-	public void setUnreadable(UnreadableExplanation uexpl) {
-		this.uexpl = uexpl;
+	/** @return Whether something changed. */
+	public boolean setUnreadable(UnreadableExplanation uexpl) {
+		if (this.uexpl == null) {
+			this.uexpl = uexpl;
+			return true;
+		} else
+			return false;
 	}
 
 	@Override

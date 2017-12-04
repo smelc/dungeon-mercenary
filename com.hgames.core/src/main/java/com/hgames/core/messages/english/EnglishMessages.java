@@ -776,11 +776,11 @@ public final class EnglishMessages extends MessagesSkeleton {
 			final ColoredStringList<IColor> result = ColoredStringList.<IColor>create();
 			switch (uexpl) {
 			case BURNT:
-				result.addText("So much liquid dripped on this piece of parchment that it is unreadable.");
-				break;
-			case WET:
 				result.addText(
 						"This piece of parchment is so badly burnt that you can't read it. Only a few letters are visible.");
+				break;
+			case WET:
+				result.addText("So much liquid dripped on this piece of parchment that it is unreadable.");
 				break;
 			case COVERED_WITH_BLOOD:
 				result.addText("This parchment is covered with blood and gore. You cannot decipher a single line.");
@@ -1470,8 +1470,8 @@ public final class EnglishMessages extends MessagesSkeleton {
 	}
 
 	@Override
-	public String theDoorBurnsDown() {
-		return "The door burns down.";
+	public String theWhatBurns(boolean doorOrParchment) {
+		return doorOrParchment ? "The door burns down." : "The parchment burns.";
 	}
 
 	@Override

@@ -9,6 +9,7 @@ import com.hgames.core.gridelement.IMapCell.Floor;
 import com.hgames.core.gridelement.IMapCellAffector;
 import com.hgames.core.gridelement.floor.FloorTerrain;
 import com.hgames.core.level.Level;
+import com.hgames.lib.Exceptions;
 
 import squidpony.squidmath.Coord;
 
@@ -19,6 +20,7 @@ import squidpony.squidmath.Coord;
  * @author smelC
  * @param <T>
  *            The type of colors
+ * @see FireboltOrSlayingAnimateHitSpellSolver<
  */
 public class FireboltCellAffector<T> implements IMapCellAffector {
 
@@ -34,15 +36,32 @@ public class FireboltCellAffector<T> implements IMapCellAffector {
 
 	@Override
 	public void affect(Coord targetCoord, IMapCell mc) {
+		final boolean writeAsap = true;
 		switch (mc.getMapCellKind()) {
 		case CHASM:
-		case WALL:
 			return;
+		case WALL:
+			final IMapCell.Wall wall = (IMapCell.Wall) mc;
+			switch (wall.getWallKind()) {
+			case TEXT_NOTE:
+				solver.burnParchmentDown(level, targetCoord, writeAsap);
+				return;
+			case ALTAR:
+			case BOOKSHELF:
+			case CHEST:
+			case FORGE:
+			case ITEM_ON_RACK:
+			case STAIR:
+			case STATUE:
+			case TORCH:
+			case VANILLA:
+				return;
+			}
+			throw Exceptions.newUnmatchedISE(wall.getWallKind());
 		case FLOOR:
 			final Floor floor = (Floor) mc;
 			/* Remove grass if any */
 			floor.removeStackTerrain(FloorTerrain.GRASSES_KINDS);
-			final boolean writeAsap = true;
 			if (floor.hasBarrel())
 				solver.explodeBarrelAt(level, targetCoord, floor.getBarrelKind(), writeAsap);
 			if (floor.hasDoor())

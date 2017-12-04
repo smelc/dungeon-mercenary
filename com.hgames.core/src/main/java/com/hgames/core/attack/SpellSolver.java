@@ -296,7 +296,7 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 				asap &= affector.affect(c, mc, true);
 		}
 
-		final IAnimation.Breath anim = new IAnimation.Breath(level, distance2Cells, color, true);
+		final IAnimation.Breath anim = new IAnimation.Breath(level, distance2Cells, color, false);
 		if (asap) {
 			/* Avoid locking the game: do effect asap */
 			for (CoordNDouble cnd : area) {

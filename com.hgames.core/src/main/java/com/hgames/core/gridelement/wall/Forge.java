@@ -64,6 +64,11 @@ public final class Forge extends IMapCell.Wall {
 
 	@Override
 	public IFGColorProvider getFGColorProvider(CellDrawingConfiguration cdc) {
+		return toFGColorProvider();
+	}
+
+	@Override
+	public IFGColorProvider toFGColorProvider() {
 		return fk;
 	}
 
@@ -80,11 +85,6 @@ public final class Forge extends IMapCell.Wall {
 	@Override
 	public /* @Nullable */ TelepathyTrigger telepathyTrigger() {
 		return null;
-	}
-
-	@Override
-	public Object toFGColorProvider() {
-		return this;
 	}
 
 	@Override

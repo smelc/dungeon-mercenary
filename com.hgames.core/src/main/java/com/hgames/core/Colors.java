@@ -13,6 +13,7 @@ import squidpony.squidmath.RNG;
  */
 public class Colors {
 
+	public static final IColor BURNT = ImmutableIColor.newUniformOpaque(96);
 	public static final IColor CHASM_FG = ImmutableIColor.newUniformOpaque(51);
 	public static final IColor CHASM_BG = ImmutableIColor.newUniformOpaque(14);
 	public static final IColor HEALTH = new ImmutableIColor(255, 0, 0);
@@ -36,6 +37,7 @@ public class Colors {
 	public static final IColor TORCHES = new ImmutableIColor(255, 0, 0);
 	public static final IColor TOUGHNESS = new ImmutableIColor(255, 93, 0);
 	public static final IColor TOTEM_TOUGHNESS = TOUGHNESS;
+	public static final IColor WET = new ImmutableIColor(0, 0, 255);
 	public static final IColor WIELDED = new ImmutableIColor(30, 30, 30);
 	public static final IColor YOUNG_VAMPIRE = new ImmutableIColor(94, 155, 255);
 

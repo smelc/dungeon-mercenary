@@ -541,7 +541,7 @@ public interface IMessages extends com.hgames.rhogue.messages.IMessages {
 	 */
 	public String cracksAppearOnTheStatue(Statue statue, boolean initial);
 
-	public String theDoorBurnsDown();
+	public String theWhatBurns(boolean doorOrParchment);
 
 	/**
 	 * @param attacker

@@ -1,5 +1,6 @@
 package com.hgames.core.attack;
 
+import com.hgames.core.attack.affector.FireboltCellAffector;
 import com.hgames.core.game.Game;
 import com.hgames.core.gridelement.IAnimate;
 import com.hgames.core.item.spell.Spell;
@@ -9,6 +10,7 @@ import com.hgames.lib.color.IColor;
 /**
  * @author smelC
  * @param <T>
+ * @see FireboltCellAffector
  */
 public final class FireboltOrSlayingAnimateHitSpellSolver<T> extends BinaryAttackSolverSkeleton<T> {
 
@@ -35,10 +37,8 @@ public final class FireboltOrSlayingAnimateHitSpellSolver<T> extends BinaryAttac
 			/* Nothing to do */
 			return;
 		final int effectiveLevel = spell.getEffectiveLevel();
-		final int damages = SpellKind.getDamages(
-				fireboltOrSlayingOrBreath == null ? SpellKind.DRAGON_BREATH
-						: (fireboltOrSlayingOrBreath ? SpellKind.FIREBOLT : SpellKind.DRAGON_SLAYING),
-				effectiveLevel);
+		final int damages = SpellKind.getDamages(fireboltOrSlayingOrBreath == null ? SpellKind.DRAGON_BREATH
+				: (fireboltOrSlayingOrBreath ? SpellKind.FIREBOLT : SpellKind.DRAGON_SLAYING), effectiveLevel);
 		doDamages(attacker, attacked, damages, false);
 		final boolean died = attacked.isDead();
 		if (isAttackedVisible())

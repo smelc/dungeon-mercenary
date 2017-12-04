@@ -58,6 +58,8 @@ public interface IFGColorProvider {
 		BOMB,
 		/** The kind identifying {@link Bookshelf}. */
 		BOOKSHELF,
+		/** The kind identifying {@link BurntColorProvider}. */
+		BURNT,
 		/** The kind identifying {@link ChasmColorProvider} */
 		CHASM,
 		/** The kind identifying {@link Chest}. */
@@ -93,6 +95,8 @@ public interface IFGColorProvider {
 		 * The kind identifying {@code Vanilla} AND OTHER CLASSES (to which
 		 * {@link VanillaWall#getForegroundColor()} must be defaulted to 0.
 		 */
-		VANILLA_WALL
+		VANILLA_WALL,
+		/** The kind identifying {@link WetColorProvider}. */
+		WET,
 	}
 }

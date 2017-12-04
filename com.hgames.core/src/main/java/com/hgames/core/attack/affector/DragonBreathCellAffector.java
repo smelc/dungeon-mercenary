@@ -16,6 +16,9 @@ import com.hgames.core.monster.DragonColor;
 import squidpony.squidmath.Coord;
 
 /**
+ * Recall that the hit of an {@link IAnimate} is delegated by this class to
+ * {@link DragonBreathSolver}.
+ * 
  * @author smelC
  * @param <T>
  *            The type of colors
@@ -23,8 +26,9 @@ import squidpony.squidmath.Coord;
 public class DragonBreathCellAffector<T> implements IMapCellAffector {
 
 	/**
-	 * <b>Nothing should be poured into this solver</b> (because this affector is
-	 * asynchronous, the solver was resolved already).
+	 * <b>Nothing should be poured into this solver</b>. Because this affector is
+	 * asynchronous, {@link #solver} was resolved already. Hence messages should be
+	 * written asap, not poured into the solver.
 	 * 
 	 * See (SYNC).
 	 */
@@ -100,7 +104,26 @@ public class DragonBreathCellAffector<T> implements IMapCellAffector {
 			}
 			break;
 		case WALL:
-			return result;
+			final IMapCell.Wall wall = (IMapCell.Wall) mc;
+			switch (wall.getWallKind()) {
+			case TEXT_NOTE:
+				if (!dry) {
+					/* 'true': (SYNC) */
+					solver.burnParchmentDown(level, c, true);
+				}
+				result &= false;
+				return result;
+			case ALTAR:
+			case BOOKSHELF:
+			case CHEST:
+			case FORGE:
+			case ITEM_ON_RACK:
+			case STAIR:
+			case STATUE:
+			case TORCH:
+			case VANILLA:
+				return result;
+			}
 		}
 
 		if (walker == null)
