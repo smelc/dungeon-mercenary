@@ -53,6 +53,7 @@ import com.hgames.core.level.Movable;
 import com.hgames.core.messages.english.EnglishMessages;
 import com.hgames.core.monster.DragonColor;
 import com.hgames.core.monster.MKind;
+import com.hgames.core.status.BurntKind;
 import com.hgames.core.ui.ToggableMenu;
 import com.hgames.lib.color.IColor;
 
@@ -541,7 +542,7 @@ public interface IMessages extends com.hgames.rhogue.messages.IMessages {
 	 */
 	public String cracksAppearOnTheStatue(Statue statue, boolean initial);
 
-	public String theWhatBurns(boolean doorOrParchment);
+	public String theWhatBurns(BurntKind bk);
 
 	/**
 	 * @param attacker

@@ -33,6 +33,7 @@ import com.hgames.core.level.ILevelFovService;
 import com.hgames.core.level.Level;
 import com.hgames.core.monster.AI;
 import com.hgames.core.scheduling.BombOrBarrelEvent;
+import com.hgames.core.status.BurntKind;
 import com.hgames.core.team.Team;
 import com.hgames.lib.Exceptions;
 import com.hgames.lib.color.IColor;
@@ -437,59 +438,16 @@ public interface IAttackSolver {
 			}
 		}
 
-		public void burnDoorDown(Level<?> doorLevel, Coord c, boolean writeAsap) {
-			final boolean done = burnDoorDown0(doorLevel, c, writeAsap);
-			if (!done) {
-				Global.infoLog(Tags.GAME, "I though there would be a door to burn down at " + c
-						+ ", but it may have changed asynchonously");
-			}
-		}
-
-		public void burnParchmentDown(Level<?> parchmentLevel, Coord c, boolean writeAsap) {
-			if (parchmentLevel == null) {
-				assert false;
+		public void burnStuffDown(Level<?> doorLevel, Coord c, BurntKind bk, boolean writeAsap) {
+			switch (bk) {
+			case DOOR:
+				burnDoorDown(doorLevel, c, writeAsap);
+				return;
+			case TEXT_NOTE:
+				burnParchmentDown(doorLevel, c, writeAsap);
 				return;
 			}
-			final IMapCell mc = parchmentLevel.getMapCellAt(c);
-			if (mc == null) {
-				assert false;
-				return;
-			}
-			switch (mc.getMapCellKind()) {
-			case CHASM:
-			case FLOOR:
-				Global.infoLog(Tags.GAME,
-						"I was supposed to burn a parchment down at " + c + " in level " + parchmentLevel.depth
-								+ ", but there isn't a wall here. It's likely okay if the level changed recently.");
-				return;
-			case WALL:
-				final IMapCell.Wall wall = (IMapCell.Wall) mc;
-				switch (wall.getWallKind()) {
-				case TEXT_NOTE:
-					final TextNote tn = (TextNote) wall;
-					final boolean done = tn.setUnreadable(UnreadableExplanation.BURNT, false);
-					if (done && Boolean.TRUE.equals(parchmentLevel.getFovService().visibleByPlayersFOV(c))) {
-						writeOrAddInfo(game.getMessages().theWhatBurns(false), writeAsap);
-					}
-					return;
-				case ALTAR:
-				case BOOKSHELF:
-				case CHEST:
-				case FORGE:
-				case ITEM_ON_RACK:
-				case STAIR:
-				case STATUE:
-				case TORCH:
-				case VANILLA:
-					Global.infoLog(Tags.GAME,
-							"I was supposed to burn a parchment down at " + c + " in level " + parchmentLevel.depth
-									+ ", but there's this wall: " + wall.getWallKind()
-									+ " here. It's likely okay if the level changed recently.");
-					return;
-				}
-				throw Exceptions.newUnmatchedISE(wall.getWallKind());
-			}
-			throw Utils.newUnmatchedMapCellKind(mc);
+			throw Exceptions.newUnmatchedISE(bk);
 		}
 
 		private Boolean isAttackerVisible;
@@ -540,6 +498,14 @@ public interface IAttackSolver {
 			return visibleByPlayersFOV(a) ? a : null;
 		}
 
+		private void burnDoorDown(Level<?> doorLevel, Coord c, boolean writeAsap) {
+			final boolean done = burnDoorDown0(doorLevel, c, writeAsap);
+			if (!done) {
+				Global.infoLog(Tags.GAME, "I though there would be a door to burn down at " + c
+						+ ", but it may have changed asynchonously");
+			}
+		}
+
 		private boolean burnDoorDown0(Level<?> doorLevel, Coord c, boolean writeAsap) {
 			if (doorLevel == null)
 				return false;
@@ -556,10 +522,57 @@ public interface IAttackSolver {
 					floor.removeDoor();
 					final ILevelFovService fov = doorLevel.getFovService();
 					if (Boolean.TRUE.equals(fov.visibleByPlayersFOV(c)))
-						writeOrAddInfo(game.getMessages().theWhatBurns(true), writeAsap);
+						writeOrAddInfo(game.getMessages().theWhatBurns(BurntKind.DOOR), writeAsap);
 					return true;
 				} else
 					return false;
+			}
+			throw Utils.newUnmatchedMapCellKind(mc);
+		}
+
+		private void burnParchmentDown(Level<?> parchmentLevel, Coord c, boolean writeAsap) {
+			if (parchmentLevel == null) {
+				assert false;
+				return;
+			}
+			final IMapCell mc = parchmentLevel.getMapCellAt(c);
+			if (mc == null) {
+				assert false;
+				return;
+			}
+			switch (mc.getMapCellKind()) {
+			case CHASM:
+			case FLOOR:
+				Global.infoLog(Tags.GAME,
+						"I was supposed to burn a parchment down at " + c + " in level " + parchmentLevel.depth
+								+ ", but there isn't a wall here. It's likely okay if the level changed recently.");
+				return;
+			case WALL:
+				final IMapCell.Wall wall = (IMapCell.Wall) mc;
+				switch (wall.getWallKind()) {
+				case TEXT_NOTE:
+					final TextNote tn = (TextNote) wall;
+					final boolean done = tn.setUnreadable(UnreadableExplanation.BURNT, false);
+					if (done && Boolean.TRUE.equals(parchmentLevel.getFovService().visibleByPlayersFOV(c))) {
+						writeOrAddInfo(game.getMessages().theWhatBurns(BurntKind.TEXT_NOTE), writeAsap);
+					}
+					return;
+				case ALTAR:
+				case BOOKSHELF:
+				case CHEST:
+				case FORGE:
+				case ITEM_ON_RACK:
+				case STAIR:
+				case STATUE:
+				case TORCH:
+				case VANILLA:
+					Global.infoLog(Tags.GAME,
+							"I was supposed to burn a parchment down at " + c + " in level " + parchmentLevel.depth
+									+ ", but there's this wall: " + wall.getWallKind()
+									+ " here. It's likely okay if the level changed recently.");
+					return;
+				}
+				throw Exceptions.newUnmatchedISE(wall.getWallKind());
 			}
 			throw Utils.newUnmatchedMapCellKind(mc);
 		}

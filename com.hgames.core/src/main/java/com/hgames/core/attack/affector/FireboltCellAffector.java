@@ -9,6 +9,7 @@ import com.hgames.core.gridelement.IMapCell.Floor;
 import com.hgames.core.gridelement.IMapCellAffector;
 import com.hgames.core.gridelement.floor.FloorTerrain;
 import com.hgames.core.level.Level;
+import com.hgames.core.status.BurntKind;
 import com.hgames.lib.Exceptions;
 
 import squidpony.squidmath.Coord;
@@ -44,7 +45,7 @@ public class FireboltCellAffector<T> implements IMapCellAffector {
 			final IMapCell.Wall wall = (IMapCell.Wall) mc;
 			switch (wall.getWallKind()) {
 			case TEXT_NOTE:
-				solver.burnParchmentDown(level, targetCoord, writeAsap);
+				solver.burnStuffDown(level, targetCoord, BurntKind.TEXT_NOTE, writeAsap);
 				return;
 			case ALTAR:
 			case BOOKSHELF:
@@ -65,7 +66,7 @@ public class FireboltCellAffector<T> implements IMapCellAffector {
 			if (floor.hasBarrel())
 				solver.explodeBarrelAt(level, targetCoord, floor.getBarrelKind(), writeAsap);
 			if (floor.hasDoor())
-				solver.burnDoorDown(level, targetCoord, writeAsap);
+				solver.burnStuffDown(level, targetCoord, BurntKind.DOOR, writeAsap);
 			return;
 		}
 		throw Utils.newUnmatchedMapCellKind(mc);

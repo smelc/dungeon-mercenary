@@ -12,6 +12,7 @@ import com.hgames.core.gridelement.floor.FloorTerrain;
 import com.hgames.core.level.BarrelKind;
 import com.hgames.core.level.Level;
 import com.hgames.core.monster.DragonColor;
+import com.hgames.core.status.BurntKind;
 
 import squidpony.squidmath.Coord;
 
@@ -84,7 +85,7 @@ public class DragonBreathCellAffector<T> implements IMapCellAffector {
 				case DOOR:
 					if (!dry) {
 						/* 'true': (SYNC) */
-						solver.burnDoorDown(level, c, true);
+						solver.burnStuffDown(level, c, BurntKind.DOOR, true);
 					}
 					result &= false;
 					continue;
@@ -109,7 +110,7 @@ public class DragonBreathCellAffector<T> implements IMapCellAffector {
 			case TEXT_NOTE:
 				if (!dry) {
 					/* 'true': (SYNC) */
-					solver.burnParchmentDown(level, c, true);
+					solver.burnStuffDown(level, c, BurntKind.TEXT_NOTE, true);
 				}
 				result &= false;
 				return result;

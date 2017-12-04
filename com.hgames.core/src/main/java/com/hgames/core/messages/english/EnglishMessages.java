@@ -76,6 +76,7 @@ import com.hgames.core.messages.MessagesSkeleton;
 import com.hgames.core.monster.DragonColor;
 import com.hgames.core.monster.MKind;
 import com.hgames.core.monster.TotemKind;
+import com.hgames.core.status.BurntKind;
 import com.hgames.core.ui.ToggableMenu;
 import com.hgames.lib.Exceptions;
 import com.hgames.lib.color.Colors;
@@ -1470,8 +1471,14 @@ public final class EnglishMessages extends MessagesSkeleton {
 	}
 
 	@Override
-	public String theWhatBurns(boolean doorOrParchment) {
-		return doorOrParchment ? "The door burns down." : "The parchment burns.";
+	public String theWhatBurns(BurntKind bk) {
+		switch (bk) {
+		case DOOR:
+			return "The door burns down.";
+		case TEXT_NOTE:
+			return "The parchment burns.";
+		}
+		throw Exceptions.newUnmatchedISE(bk);
 	}
 
 	@Override
