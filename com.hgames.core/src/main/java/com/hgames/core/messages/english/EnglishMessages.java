@@ -77,6 +77,7 @@ import com.hgames.core.monster.DragonColor;
 import com.hgames.core.monster.MKind;
 import com.hgames.core.monster.TotemKind;
 import com.hgames.core.status.BurntKind;
+import com.hgames.core.status.WetKind;
 import com.hgames.core.ui.ToggableMenu;
 import com.hgames.lib.Exceptions;
 import com.hgames.lib.color.Colors;
@@ -2351,17 +2352,27 @@ public final class EnglishMessages extends MessagesSkeleton {
 	}
 
 	@Override
-	public String theNegationPotionLiquidSplahesTheStatue(Statue statue, boolean splashOrDrip) {
+	public String thePotionLiquidSplahesTheWhat(Potion potion, WetKind wk, Object object, boolean splashOrDrip) {
 		final StringBuilder result = new StringBuilder();
 		result.append("The ");
-		result.append(en_presentPotion(Potion.NEGATION));
+		result.append(en_presentPotion(potion));
 		result.append(" ");
-		result.append(splashOrDrip ? "potion's content" : "liquid");
+		result.append("potion's ");
+		result.append(splashOrDrip ? "content" : "liquid");
 		result.append(" ");
 		result.append(splashOrDrip ? "splashes" : "slowly drips on");
-		result.append(" the ");
-		result.append(presentMonsterKind(statue.getMKind()));
-		result.append("'s statue.");
+		switch (wk) {
+		case STATUE:
+			final Statue statue = (Statue) object;
+			result.append(" the ");
+			result.append(presentMonsterKind(statue.getMKind()));
+			result.append("'s statue");
+			break;
+		case TEXT_NOTE:
+			result.append(" the parchment");
+			break;
+		}
+		result.append(".");
 		return result.toString();
 	}
 

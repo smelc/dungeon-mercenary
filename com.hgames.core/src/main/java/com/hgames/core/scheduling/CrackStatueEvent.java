@@ -6,10 +6,12 @@ import com.hgames.core.game.Game;
 import com.hgames.core.gridelement.IMapCell;
 import com.hgames.core.gridelement.floor.FloorTerrain;
 import com.hgames.core.gridelement.wall.Statue;
+import com.hgames.core.item.potion.Potion;
 import com.hgames.core.level.Level;
 import com.hgames.core.level.Level.DestroyKind;
 import com.hgames.core.level.specialroom.statues.CrackStatueTrigger;
 import com.hgames.core.messages.IMessages;
+import com.hgames.core.status.WetKind;
 import com.hgames.lib.Exceptions;
 import com.hgames.rhogue.game.IMessageService;
 
@@ -53,7 +55,7 @@ public final class CrackStatueEvent<T> extends IEvent.NonPermanentEvent<T> {
 				 * So that message appears right when potion is thrown, not after one run of the
 				 * delay.
 				 */
-				ms.write(msgs.theNegationPotionLiquidSplahesTheStatue(statue, true));
+				ms.write(msgs.thePotionLiquidSplahesTheWhat(Potion.NEGATION, WetKind.STATUE, statue, true));
 				break;
 			}
 		}
@@ -105,7 +107,7 @@ public final class CrackStatueEvent<T> extends IEvent.NonPermanentEvent<T> {
 				ms.write(msgs.cracksAppearOnTheStatue(statue, false));
 				return;
 			case NEGATION:
-				ms.write(msgs.theNegationPotionLiquidSplahesTheStatue(statue, false));
+				ms.write(msgs.thePotionLiquidSplahesTheWhat(Potion.NEGATION, WetKind.STATUE, statue, false));
 				return;
 			}
 			throw Exceptions.newUnmatchedISE(trigger);
