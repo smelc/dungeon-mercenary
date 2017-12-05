@@ -19,7 +19,6 @@ import com.hgames.core.monster.AI;
 import com.hgames.core.monster.AI.AIState;
 import com.hgames.core.monster.MKind;
 import com.hgames.core.monster.MonstersFactory;
-import com.hgames.core.status.WetKind;
 import com.hgames.core.team.Team;
 
 import squidpony.squidmath.RNG;
@@ -120,14 +119,14 @@ public class EnglishMessagesTests {
 		System.out.println("---");
 		final Statue statue1 = Statue.createCrackingStatue(rng, sk);
 		final Statue statue2 = Statue.createCrackingStatue(rng, rd);
-		System.out.println(msgs.thePotionLiquidSplahesTheWhat(Potion.NEGATION, WetKind.STATUE, statue1, true));
-		System.out.println(msgs.thePotionLiquidSplahesTheWhat(Potion.FURY, WetKind.STATUE, statue1, false));
-		System.out.println(msgs.thePotionLiquidSplahesTheWhat(Potion.LIFE, WetKind.STATUE, statue2, true));
-		System.out.println(msgs.thePotionLiquidSplahesTheWhat(Potion.MANY_COLORS, WetKind.STATUE, statue2, false));
+		System.out.println(msgs.thePotionLiquidSplahesTheWhat(Potion.NEGATION, statue1, true));
+		System.out.println(msgs.thePotionLiquidSplahesTheWhat(Potion.FURY, statue1, false));
+		System.out.println(msgs.thePotionLiquidSplahesTheWhat(Potion.LIFE, statue2, true));
+		System.out.println(msgs.thePotionLiquidSplahesTheWhat(Potion.MANY_COLORS, statue2, false));
 		System.out.println("---");
 		final TextNote tn = TextNote.create(rng, new PetrifiedAllyTextNote(MKind.getRandomAlly(rng)), null);
-		System.out.println(msgs.thePotionLiquidSplahesTheWhat(Potion.TELEPATHY, WetKind.TEXT_NOTE, tn, true));
-		System.out.println(msgs.thePotionLiquidSplahesTheWhat(Potion.HEALTH, WetKind.TEXT_NOTE, tn, false));
+		System.out.println(msgs.thePotionLiquidSplahesTheWhat(Potion.TELEPATHY, tn, true));
+		System.out.println(msgs.thePotionLiquidSplahesTheWhat(Potion.HEALTH, tn, false));
 		System.out.println("---");
 		System.out.println(msgs.cracksAppearOnTheStatue(statue1, true));
 		System.out.println(msgs.cracksAppearOnTheStatue(statue1, false));

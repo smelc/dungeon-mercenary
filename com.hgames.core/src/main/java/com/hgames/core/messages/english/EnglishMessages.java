@@ -77,7 +77,7 @@ import com.hgames.core.monster.DragonColor;
 import com.hgames.core.monster.MKind;
 import com.hgames.core.monster.TotemKind;
 import com.hgames.core.status.BurntKind;
-import com.hgames.core.status.WetKind;
+import com.hgames.core.status.Wetable;
 import com.hgames.core.ui.ToggableMenu;
 import com.hgames.lib.Exceptions;
 import com.hgames.lib.color.Colors;
@@ -2352,7 +2352,7 @@ public final class EnglishMessages extends MessagesSkeleton {
 	}
 
 	@Override
-	public String thePotionLiquidSplahesTheWhat(Potion potion, WetKind wk, Object object, boolean splashOrDrip) {
+	public String thePotionLiquidSplahesTheWhat(Potion potion, Wetable wet, boolean splashOrDrip) {
 		final StringBuilder result = new StringBuilder();
 		result.append("The ");
 		result.append(en_presentPotion(potion));
@@ -2361,9 +2361,9 @@ public final class EnglishMessages extends MessagesSkeleton {
 		result.append(splashOrDrip ? "content" : "liquid");
 		result.append(" ");
 		result.append(splashOrDrip ? "splashes" : "slowly drips on");
-		switch (wk) {
+		switch (wet.getWetKind()) {
 		case STATUE:
-			final Statue statue = (Statue) object;
+			final Statue statue = (Statue) wet;
 			result.append(" the ");
 			result.append(presentMonsterKind(statue.getMKind()));
 			result.append("'s statue");

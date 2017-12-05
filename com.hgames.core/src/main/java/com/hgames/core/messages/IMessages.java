@@ -54,7 +54,7 @@ import com.hgames.core.messages.english.EnglishMessages;
 import com.hgames.core.monster.DragonColor;
 import com.hgames.core.monster.MKind;
 import com.hgames.core.status.BurntKind;
-import com.hgames.core.status.WetKind;
+import com.hgames.core.status.Wetable;
 import com.hgames.core.ui.ToggableMenu;
 import com.hgames.lib.color.IColor;
 
@@ -616,14 +616,13 @@ public interface IMessages extends com.hgames.rhogue.messages.IMessages {
 	/**
 	 * @param potion
 	 *            The potion being thrown
-	 * @param wk
-	 *            The kind to which {@code object} can be cast accordingly.
-	 * @param object
+	 * @param wet
+	 *            The thing being covered with {@code potion}'s liquid
 	 * @param splashOrDrip
 	 *            Whether it's the initial splash or if the liquid continues
 	 *            dripping.
 	 */
-	public String thePotionLiquidSplahesTheWhat(Potion potion, WetKind wk, Object object, boolean splashOrDrip);
+	public String thePotionLiquidSplahesTheWhat(Potion potion, Wetable wet, boolean splashOrDrip);
 
 	/**
 	 * @param ae

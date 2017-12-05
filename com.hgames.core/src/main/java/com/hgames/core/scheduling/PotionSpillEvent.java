@@ -20,7 +20,6 @@ import com.hgames.core.item.potion.PotionSolver;
 import com.hgames.core.level.ILevelFovService;
 import com.hgames.core.level.Level;
 import com.hgames.core.level.specialroom.statues.CrackStatueTrigger;
-import com.hgames.core.status.WetKind;
 import com.hgames.lib.Exceptions;
 import com.hgames.lib.color.IColor;
 import com.hgames.lib.color.ImmutableIColor;
@@ -195,8 +194,7 @@ public final class PotionSpillEvent<T> extends IEvent.Skeleton<T> {
 				/* Makes it wet, i.e. unreadable */
 				final boolean effect = tn.setUnreadable(UnreadableExplanation.WET, dry);
 				if (effect && !dry && Boolean.TRUE.equals(level.getFovService().visibleByPlayersFOV(coord))) {
-					game.getMessageService().write(
-							game.getMessages().thePotionLiquidSplahesTheWhat(potion, WetKind.TEXT_NOTE, tn, true));
+					game.getMessageService().write(game.getMessages().thePotionLiquidSplahesTheWhat(potion, tn, true));
 				}
 				return effect;
 			case ALTAR:

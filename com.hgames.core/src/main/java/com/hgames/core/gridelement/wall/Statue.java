@@ -14,6 +14,8 @@ import com.hgames.core.level.IEventHandler;
 import com.hgames.core.level.Level;
 import com.hgames.core.monster.IGuardable;
 import com.hgames.core.monster.MKind;
+import com.hgames.core.status.WetKind;
+import com.hgames.core.status.Wetable;
 import com.hgames.lib.color.Colors;
 import com.hgames.rhogue.Tags;
 import com.hgames.rhogue.generation.map.DungeonSymbol;
@@ -28,7 +30,7 @@ import squidpony.squidmath.RNG;
  * 
  * @author smelC
  */
-public final class Statue extends IMapCell.Wall implements Positioned {
+public final class Statue extends IMapCell.Wall implements Positioned, Wetable {
 
 	/**
 	 * The element that spawns when the statue crasks, or null if not a cracking
@@ -137,6 +139,11 @@ public final class Statue extends IMapCell.Wall implements Positioned {
 	@Override
 	public Object toFGColorProvider() {
 		return this;
+	}
+
+	@Override
+	public WetKind getWetKind() {
+		return WetKind.STATUE;
 	}
 
 	@Override

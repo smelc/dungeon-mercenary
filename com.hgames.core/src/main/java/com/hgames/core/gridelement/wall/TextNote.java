@@ -11,6 +11,8 @@ import com.hgames.core.gridelement.CellDrawingConfiguration;
 import com.hgames.core.gridelement.IMapCell;
 import com.hgames.core.monster.IGuardable;
 import com.hgames.core.monster.MKind;
+import com.hgames.core.status.WetKind;
+import com.hgames.core.status.Wetable;
 import com.hgames.lib.Exceptions;
 import com.hgames.rhogue.generation.map.DungeonSymbol;
 
@@ -19,7 +21,7 @@ import squidpony.squidmath.RNG;
 /**
  * @author smelC
  */
-public final class TextNote extends IMapCell.Wall {
+public final class TextNote extends IMapCell.Wall implements Wetable {
 
 	private int bloodSpatter;
 
@@ -117,6 +119,11 @@ public final class TextNote extends IMapCell.Wall {
 	@Override
 	public WallKind getWallKind() {
 		return WallKind.TEXT_NOTE;
+	}
+
+	@Override
+	public WetKind getWetKind() {
+		return WetKind.TEXT_NOTE;
 	}
 
 	@Override
