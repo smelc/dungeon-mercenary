@@ -740,8 +740,10 @@ public class MenusManager implements IGameMenusManager, AchievementsRecordingHan
 		int center = 0;
 		int down = 0;
 
-		final List<IAnimate> players = game.getPlayers(false);
-		for (IAnimate player : players) {
+		final List<IAnimate> players = game.getPlayerService().getPlayers(false);
+		final int nbp = players.size();
+		for (int i = 0; i < nbp; i++) {
+			final IAnimate player = players.get(i);
 			final Level<?> level = player.getLevel();
 			if (level == null)
 				continue;

@@ -3,18 +3,18 @@ package com.hgames.core.player;
 import java.util.List;
 
 import com.hgames.core.Utils;
-import com.hgames.core.item.Item;
 import com.hgames.core.item.IRunic.RunicKind;
 import com.hgames.core.item.IRunic.SlayingKind;
-import com.hgames.core.item.armor.ArmorImpl;
+import com.hgames.core.item.Item;
 import com.hgames.core.item.armor.Armor.ArmorKind;
+import com.hgames.core.item.armor.ArmorImpl;
 import com.hgames.core.item.ring.RingImpl;
 import com.hgames.core.item.ring.RingKind;
 import com.hgames.core.item.shield.Shield;
-import com.hgames.core.item.shield.ShieldImpl;
 import com.hgames.core.item.shield.Shield.ShieldKind;
-import com.hgames.core.item.spell.SpellImpl;
+import com.hgames.core.item.shield.ShieldImpl;
 import com.hgames.core.item.spell.Spell.SpellKind;
+import com.hgames.core.item.spell.SpellImpl;
 import com.hgames.core.item.weapon.Weapon;
 import com.hgames.core.item.weapon.Weapons;
 
@@ -133,4 +133,8 @@ public enum Class {
 		throw Utils.newUnmatchedISE(this);
 	}
 
+	/** @return The class used if none has been specified. */
+	public static Class getDefaultClass() {
+		return Class.OPTIMIST;
+	}
 }

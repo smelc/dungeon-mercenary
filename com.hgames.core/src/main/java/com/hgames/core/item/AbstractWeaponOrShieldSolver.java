@@ -27,7 +27,7 @@ public abstract class AbstractWeaponOrShieldSolver<U> extends ItemSolver<U, Item
 	 */
 	protected AbstractWeaponOrShieldSolver(Game<U> game, ItemWithRunics item, WeaponOrShieldActionKind wak,
 			boolean shouldSuggestPanelShortcut) {
-		super(game, game.getPlayers(true).get(0), item, shouldSuggestPanelShortcut);
+		super(game, game.getPlayerService().getPlayers(true).get(0), item, shouldSuggestPanelShortcut);
 		this.wak = wak;
 	}
 

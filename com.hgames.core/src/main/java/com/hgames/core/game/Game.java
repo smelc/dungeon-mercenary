@@ -12,7 +12,6 @@ import java.util.Set;
 import com.hgames.core.Colors;
 import com.hgames.core.Global;
 import com.hgames.core.IGameMenusManager;
-import com.hgames.core.IRace;
 import com.hgames.core.InRightPartElement;
 import com.hgames.core.MustRunnable;
 import com.hgames.core.PathChoosingMode;
@@ -62,8 +61,8 @@ import com.hgames.core.move.MoveOption;
 import com.hgames.core.persistent.ITextMapsInAssetsLoader;
 import com.hgames.core.persistent.Save;
 import com.hgames.core.player.IWinOrLose;
-import com.hgames.core.player.KillList;
-import com.hgames.core.player.Players;
+import com.hgames.core.player.PlayerInput;
+import com.hgames.core.player.PlayerState;
 import com.hgames.core.player.PrePlayerTurn;
 import com.hgames.core.scheduling.IEvent;
 import com.hgames.core.scheduling.MonsterTurnEvent;
@@ -114,9 +113,6 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 
 	protected MapPanels<T> map;
 
-	/** Members of this list can be {@link IAnimate#isDead() dead}. */
-	protected final List<IAnimate> players = new ArrayList<IAnimate>();
-
 	protected final Map<Integer, Level<T>> depthToLevel = new HashMap<Integer, Level<T>>();
 
 	/** The level of the players, and the levels before and after them */
@@ -136,12 +132,12 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 	 * @throws UnbuildableLevel
 	 */
 	protected Game(GameInput<T> gi, /* @Nullable */Save<T> save) throws UnbuildableLevel {
-		super(save == null ? new Scheduler() : save.scheduler, save == null ? null : save.killLists);
+		super(save == null ? new Scheduler() : save.scheduler, gi.stable, gi.players,
+				save == null ? null : save.pstates);
 
 		this.ac = gi.ac;
 		this.ppt = new PrePlayerTurn<T>(this);
-		this.extras = new GameExtras<T>(this, save == null ? 0 : save.score,
-				save == null || save.killers == null ? new HashMap<IAnimate, IAttacker>() : save.killers);
+		this.extras = new GameExtras<T>(this, save == null ? 0 : save.score);
 		this.moveResolutioner = new MoveResolutioner<T>(this, save);
 
 		if (gi.global == null || gi.icf == null || gi.lg == null)
@@ -157,21 +153,14 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 		this.itemPresenter = new ItemPresenter<T>(this);
 		this.stable = gi.stable;
 
-		{
-			if (save == null) {
-				assert gi.clazz != null;
-				this.players.add(Players.createPlayer(this.stable, IRace.HUMAN, "tchoubitchou", 0, 0, Team.PLAYER,
-						Level.STARTING_DEPTH, gi.clazz == null ? com.hgames.core.player.Class.OPTIMIST : gi.clazz));
-			} else
-				this.players.addAll(save.players);
-
-			if (this.players.isEmpty())
-				throw new IllegalStateException("There must be at least one player");
-		}
-
+		final List<IAnimate> players = getPlayerService().getPlayers(false);
 		if (save == null) {
-			for (IAnimate player : players)
-				scheduler.schedule(buildPlayerTurnEvent(player));
+			final int nbp = players.size();
+			for (int i = 0; i < nbp; i++) {
+				final IAnimate player = players.get(i);
+				if (!player.isDead())
+					scheduler.schedule(buildPlayerTurnEvent(player));
+			}
 		} else
 			scheduler.reinit(this);
 
@@ -188,10 +177,10 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 			final LevelInput<T> li = buildLevelInput(Level.STARTING_DEPTH);
 			final Level<T> first = new Level<T>(li, lg, stable, global.detailRNG, Level.STARTING_DEPTH);
 			todoAfterLevelCreation(first);
-			/*
-			 * Place the players next to the arch (first level)/upward stair (next levels).
-			 */
-			for (IAnimate player : players) {
+			final int nbp = players.size();
+			/* Place players next to the arch/upward stair */
+			for (int i = 0; i < nbp; i++) {
+				final IAnimate player = players.get(i);
 				/* This call updates 'player''s position */
 				/* initial==true: IEventHandler isn't notified, intended */
 				final boolean put = first.getAddService().addAnimateElementAtOrFallback(this, true, player, first.start,
@@ -589,8 +578,13 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 				kl.remove(this, killed, true, null, false);
 		}
 
-		if (killed.isPlayer())
-			extras.setKiller(killed, attacker);
+		if (killed.isPlayer()) {
+			final PlayerState pst = getPlayerService().getPlayerState(killed);
+			if (pst == null)
+				assert false;
+			else
+				pst.setKiller(attacker);
+		}
 
 		Boolean attackerIsPlayer = null;
 
@@ -604,6 +598,7 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 		case BOMB:
 			/* Because only the player can plant bombs for now */
 			attackerIsPlayer = true;
+			assert attacker instanceof IAnimate;
 			break;
 		case POISON:
 			Global.errLog(Tags.GAME,
@@ -615,28 +610,30 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 		assert attackerIsPlayer != null;
 
 		if (attackerIsPlayer) {
-			/* Contribute to kill list */
-			/* Giving 'false': what if you just died ? */
-			final IAnimate player = getPlayers(false).get(0);
-			KillList kl = killLists.get(player);
-			if (kl == null) {
-				kl = new KillList();
-				killLists.put(player, kl);
-				/* The first kill */
-				getMessageService().write(global.messages.firstKill(), Colors.MESSAGES_REDISH);
+			assert attacker instanceof IAnimate;
+			if (attacker instanceof IAnimate) {
+				/* Contribute to kill list */
+				/* Giving 'false': what if you just died ? */
+				final IAnimate player = (IAnimate) attacker;
+				final PlayerState pst = getPlayerService().getPlayerState(player);
+				final MKind killedKind = killed.getMonsterKind();
+				final boolean fstKill = pst.hasEmptyKillList();
+				if (pst != null) {
+					pst.addToKillList(killedKind);
+					/* The first kill */
+					if (fstKill)
+						getMessageService().write(global.messages.firstKill(), Colors.MESSAGES_REDISH);
+				}
+
+				/* Killing a monster contributes a point */
+				extras.incrementScore(1);
+
+				final AchievementsAndHighScoresCenter acenter = getAchievementsCenter();
+				acenter.recordAchievement(Achievement.ROOKIE);
+				final Achievement achievement = Achievement.ofKill(killedKind);
+				if (achievement != null)
+					acenter.recordAchievement(achievement);
 			}
-			final MKind killedKind = killed.getMonsterKind();
-
-			kl.add(killedKind);
-
-			/* Killing a monster contributes a point */
-			extras.incrementScore(1);
-
-			final AchievementsAndHighScoresCenter acenter = getAchievementsCenter();
-			acenter.recordAchievement(Achievement.ROOKIE);
-			final Achievement achievement = Achievement.ofKill(killedKind);
-			if (achievement != null)
-				acenter.recordAchievement(achievement);
 		}
 	}
 
@@ -833,46 +830,10 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 		return itemPresenter;
 	}
 
-	/**
-	 * @param liveOnly
-	 *            Whether to filter away dead players.
-	 * @return The current players.
-	 */
-	@Override
-	public List<IAnimate> getPlayers(boolean liveOnly) {
-		if (liveOnly) {
-			final int bound = players.size();
-			int nbDead = 0;
-			for (int i = 0; i < bound; i++) {
-				if (players.get(i).isDead()) {
-					nbDead++;
-					break;
-				}
-			}
-
-			if (nbDead == 0)
-				/* No allocation, yay */
-				return players;
-			else {
-				final List<IAnimate> result = new ArrayList<IAnimate>(bound - nbDead);
-				for (IAnimate player : players) {
-					if (!player.isDead())
-						result.add(player);
-				}
-				return result;
-			}
-		} else {
-			/*
-			 * Do not allocate anything, this method is called at each call to render().
-			 */
-			return players;
-		}
-	}
-
 	@SuppressWarnings("unchecked")
 	@Override
 	public final/* @Nullable */Level<T> getCurrentLevel() {
-		return (Level<T>) getPlayers(false).get(0).getLevel();
+		return (Level<T>) getPlayerService().getPlayers(false).get(0).getLevel();
 	}
 
 	@Override
@@ -914,8 +875,8 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 
 	@Override
 	public Save<T> toSave() {
-		return new Save<T>(Global.VERSION, lg, stable, scheduler, players, killLists, depthToLevel, extras.getScore(),
-				extras.getKillers(), moveResolutioner.getToAddToNewDepth());
+		return new Save<T>(Global.VERSION, lg, stable, scheduler, getPlayerService().getStates(), depthToLevel,
+				extras.getScore(), moveResolutioner.getToAddToNewDepth());
 	}
 
 	void todoAfterLevelCreation(Level<T> level) {
@@ -1042,10 +1003,12 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 	public abstract void flyFromInventory(Level<?> current, Item item, Coord dst);
 
 	public void putStatusPanelOfAllPlayers(boolean playerPart, boolean monstersPart) {
+		final List<IAnimate> players = getPlayerService().getPlayers(false);
 		final int nbp = players.size();
 		for (int i = 0; i < nbp; i++) {
-			final IAnimate animate = players.get(i);
-			putStatusPanel(animate, playerPart, monstersPart);
+			final IAnimate player = players.get(i);
+			if (!player.isDead())
+				putStatusPanel(player, playerPart, monstersPart);
 		}
 	}
 
@@ -1142,13 +1105,12 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 
 		public final AchievementsAndHighScoresCenter ac;
 		/** Null when loading a saved game */
-		public /* @Nullable */ final com.hgames.core.player.Class clazz;
+		public /* @Nullable */ final List<PlayerInput> players;
 		public final boolean headless;
 
 		public GameInput(RNG stable, Global global, Coord screenSize, int desiredMapCellSize, ArrayBuilder<T> ab,
 				HColorCenter<T> icf, LevelGenerator<T> lg, ITextMapsInAssetsLoader textMaploader,
-				AchievementsAndHighScoresCenter ac, /* @Nullable */ com.hgames.core.player.Class clazz,
-				boolean headless) {
+				AchievementsAndHighScoresCenter ac, /* @Nullable */ List<PlayerInput> players, boolean headless) {
 			this.stable = stable;
 			this.global = global;
 			this.screenSize = screenSize;
@@ -1158,7 +1120,7 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 			this.lg = lg;
 			this.textMaploader = textMaploader;
 			this.ac = ac;
-			this.clazz = clazz;
+			this.players = players;
 			this.headless = headless;
 		}
 

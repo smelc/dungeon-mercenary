@@ -30,6 +30,7 @@ import com.hgames.core.item.ItemPresenter;
 import com.hgames.core.messages.IClassesDescriptions;
 import com.hgames.core.messages.IMessages;
 import com.hgames.core.player.Class;
+import com.hgames.core.player.PlayerInput;
 import com.hgames.gdx.Disposables;
 import com.hgames.gdx.actor.ActorBorderer;
 import com.hgames.gdx.actor.ActorLiner;
@@ -152,14 +153,13 @@ public final class ClassChoosingScreen extends ScrollPaneScreen<Color, VerticalG
 		final float w = parent.getWidth();
 		{
 			final Color gold = AchievementsScreen.toColor(colorCenter, AchievementDifficulty.GOLD);
-			final Widget title = new FixedWidthTextActor<Color>(titleFont, cDescs.introductionTitle(), gold,
-					markup);
+			final Widget title = new FixedWidthTextActor<Color>(titleFont, cDescs.introductionTitle(), gold, markup);
 			title.setWidth(w);
 			parent.addActor(title);
 		}
 		{
-			final Widget then = new FixedWidthTextActor<Color>(textFont, cDescs.introductionText(),
-					Color.WHITE, markup);
+			final Widget then = new FixedWidthTextActor<Color>(textFont, cDescs.introductionText(), Color.WHITE,
+					markup);
 			then.setWidth(w);
 			parent.addActor(then);
 		}
@@ -179,8 +179,8 @@ public final class ClassChoosingScreen extends ScrollPaneScreen<Color, VerticalG
 		}
 	}
 
-	private ActorLiner<?> buildClassActorWrapper(final WidgetGroup parent, final Class clazz,
-			Actor classActor, boolean greify, final float width) {
+	private ActorLiner<?> buildClassActorWrapper(final WidgetGroup parent, final Class clazz, Actor classActor,
+			boolean greify, final float width) {
 		final ActorLiner<?> wrapper = new ActorLiner<Actor>(renderer, classActor, Align.top | Align.bottom, 1,
 				greify ? grey : borderColor);
 		wrapper.addListener(new InputListener() {
@@ -218,12 +218,10 @@ public final class ClassChoosingScreen extends ScrollPaneScreen<Color, VerticalG
 				} else {
 					final boolean enable = now != clazz;
 					/*
-					 * Toggling: either make this one active, or reactive
-					 * everyone;
+					 * Toggling: either make this one active, or reactive everyone;
 					 */
 					for (Class some : Class.values()) {
-						setActorForClass(some, some == clazz ? false : enable,
-								some == clazz ? enable : false);
+						setActorForClass(some, some == clazz ? false : enable, some == clazz ? enable : false);
 					}
 					ClassChoosingScreen.this.chosen = enable ? clazz : null;
 				}
@@ -231,8 +229,8 @@ public final class ClassChoosingScreen extends ScrollPaneScreen<Color, VerticalG
 
 			private void setActorForClass(Class c, boolean greify_, boolean go_) {
 				final Actor toRemove = classToActor.get(c);
-				final ActorLiner<?> novel = buildClassActorWrapper(parent, c,
-						buildClassActor(c, greify_, go_, width), greify_, width);
+				final ActorLiner<?> novel = buildClassActorWrapper(parent, c, buildClassActor(c, greify_, go_, width),
+						greify_, width);
 				if (toRemove == null)
 					parent.addActor(novel);
 				else {
@@ -250,8 +248,8 @@ public final class ClassChoosingScreen extends ScrollPaneScreen<Color, VerticalG
 			Global.infoLog(Tags.MENUS, "Building Actor for " + clazz + ", grey:" + grey_ + ", go:" + go);
 		if (go) {
 			final Actor button = new Label("Go!", new Label.LabelStyle(titleFont, borderColor));
-			final ActorBorderer<?> goWrapper = new ActorBorderer<Actor>(renderer, button, CornerStyle.ROUNDED,
-					padSize, getColorCenter().getActionPanelBorderColor());
+			final ActorBorderer<?> goWrapper = new ActorBorderer<Actor>(renderer, button, CornerStyle.ROUNDED, padSize,
+					getColorCenter().getActionPanelBorderColor());
 			goWrapper.addListener(new InputListener() {
 				@Override
 				public boolean touchDown(InputEvent event, float x, float y, int pointer, int __) {
@@ -343,8 +341,11 @@ public final class ClassChoosingScreen extends ScrollPaneScreen<Color, VerticalG
 	protected AbstractScreen<Color> getNext0() {
 		if (back)
 			return new StartupScreen(toScreenInput());
-		else
-			return new GameScreen(toScreenInput(), null, chosen == null ? Class.OPTIMIST : chosen);
+		else {
+			final List<PlayerInput> players = new ArrayList<PlayerInput>(1);
+			players.add(new PlayerInput(chosen == null ? Class.getDefaultClass() : chosen));
+			return new GameScreen(toScreenInput(), /* no save */ null, players);
+		}
 	}
 
 	@Override

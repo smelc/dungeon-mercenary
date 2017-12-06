@@ -40,8 +40,7 @@ public class AlliesAI<T> extends AIForAll<T> {
 		case MONSTERS:
 		case NEUTRAL:
 		case PLAYER:
-			Global.errLog(Tags.AI,
-					"Expecting a " + Team.PLAYER_ALLIES + " animate. Received: " + animate.getTeam());
+			Global.errLog(Tags.AI, "Expecting a " + Team.PLAYER_ALLIES + " animate. Received: " + animate.getTeam());
 			return;
 		case PLAYER_ALLIES:
 			break;
@@ -49,8 +48,8 @@ public class AlliesAI<T> extends AIForAll<T> {
 
 		final AI ai = animate.getAI();
 		if (ai == null) {
-			Global.errLog(Tags.AI, "Seeing a null " + AI.class.getSimpleName() + " in "
-					+ AlliesAI.class.getSimpleName() + "::run");
+			Global.errLog(Tags.AI,
+					"Seeing a null " + AI.class.getSimpleName() + " in " + AlliesAI.class.getSimpleName() + "::run");
 			return;
 		}
 
@@ -143,8 +142,7 @@ public class AlliesAI<T> extends AIForAll<T> {
 			} else {
 				ai.setPath(path);
 				if (DEBUG)
-					Global.infoLog(Tags.AI,
-							animate.toString() + " obtained a new path and is about to wander");
+					Global.infoLog(Tags.AI, animate.toString() + " obtained a new path and is about to wander");
 				Wandering.tryWander(this, level, false);
 			}
 		}
@@ -152,8 +150,8 @@ public class AlliesAI<T> extends AIForAll<T> {
 
 	/**
 	 * @boolean alwaysChangeState To change the AI's state to hunting no matter
-	 *          what. Give false if you wanna keep the AI's existing path in
-	 *          case this method fails.
+	 *          what. Give false if you wanna keep the AI's existing path in case
+	 *          this method fails.
 	 * @return What was done
 	 */
 	private HuntResult hunt(boolean alwaysChangeState) {
@@ -166,15 +164,13 @@ public class AlliesAI<T> extends AIForAll<T> {
 			hunted = chooseHuntingTarget(level);
 			if (hunted == null) {
 				/*
-				 * I was supposed to hunt, but could not do it; and no new
-				 * target is available.
+				 * I was supposed to hunt, but could not do it; and no new target is available.
 				 */
 				ai.setWandering(null);
 				wander();
 				/*
-				 * We don't check if wandering was possible, since we have no
-				 * fallback anyway. The caller should think something was done
-				 * in all cases.
+				 * We don't check if wandering was possible, since we have no fallback anyway.
+				 * The caller should think something was done in all cases.
 				 */
 				return HuntResult.WANDERED;
 			}
@@ -195,12 +191,11 @@ public class AlliesAI<T> extends AIForAll<T> {
 	/**
 	 * @param level
 	 * @return An {@link IAnimate} who is valid w.r.t
-	 *         {@link #isInvalidHuntingTarget(com.hgames.rhogue.animate.IAnimate)}
-	 *         .
+	 *         {@link #isInvalidHuntingTarget(com.hgames.rhogue.animate.IAnimate)} .
 	 */
 	private /* @Nullable */ IAnimate chooseHuntingTarget(Level<?> level) {
 		final Team myTeam = animate.getTeam();
-		final List<IAnimate> players = game.getPlayers(true);
+		final List<IAnimate> players = game.getPlayerService().getPlayers(true);
 		final int nbp = players.size();
 		PCELL.clear();
 		/* Consider the target of players */
@@ -246,8 +241,7 @@ public class AlliesAI<T> extends AIForAll<T> {
 	}
 
 	/**
-	 * @return The path to get close to a player, or null if there was a
-	 *         problem.
+	 * @return The path to get close to a player, or null if there was a problem.
 	 */
 	private /* @Nullable */ List<Coord> pathToGetCloseToPlayer() {
 		final Level<?> level = animate.getLevel();
@@ -257,7 +251,7 @@ public class AlliesAI<T> extends AIForAll<T> {
 		final Coord me = animate.toCoord();
 		PCELL.clear();
 		{
-			final List<IAnimate> players = game.getPlayers(false);
+			final List<IAnimate> players = game.getPlayerService().getPlayers(false);
 			final int nbp = players.size();
 			for (int i = 0; i < nbp; i++) {
 				final IAnimate player = players.get(i);
@@ -313,8 +307,8 @@ public class AlliesAI<T> extends AIForAll<T> {
 	 *            The candidate enemy
 	 * @param isTargetOfPlayer
 	 *            Whether {@code enemy} is targeted by a player.
-	 * @return The priority of hunting enemy. The smaller the better, but >= 0.
-	 *         Or -1 if should be ruled out.
+	 * @return The priority of hunting enemy. The smaller the better, but >= 0. Or
+	 *         -1 if should be ruled out.
 	 */
 	private double huntingPriority(IAnimate enemy, boolean isTargetOfPlayer) {
 		final double result = animate.toCoord().distance(enemy.toCoord());

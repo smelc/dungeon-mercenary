@@ -513,8 +513,8 @@ public final class MoveResolutioner<T> {
 							if (iar.equipped())
 								ms.write(msgs.youEquip(item, iar.rightHand()));
 							else {
-								ms.write(msgs.pickUpOnRackOrBookshelf(game.players.size() == 1, element.getName(), item,
-										bookshelf));
+								ms.write(msgs.pickUpOnRackOrBookshelf(game.getPlayerService().players.size() == 1,
+										element.getName(), item, bookshelf));
 							}
 							if (iar.added())
 								/* Record animation */
@@ -697,10 +697,11 @@ public final class MoveResolutioner<T> {
 		}
 
 		if (next.needReinit())
-			next.reinit(game.buildReinitLevelInput(next), game.players, game.stable, game.global.detailRNG);
-		if (toReschedule != null && toReschedule.needReinit())
-			toReschedule.reinit(game.buildReinitLevelInput(toReschedule), game.players, game.stable,
+			next.reinit(game.buildReinitLevelInput(next), game.getPlayerService().getPlayers(false), game.stable,
 					game.global.detailRNG);
+		if (toReschedule != null && toReschedule.needReinit())
+			toReschedule.reinit(game.buildReinitLevelInput(toReschedule), game.getPlayerService().getPlayers(false),
+					game.stable, game.global.detailRNG);
 
 		/*
 		 * So that, if the players change the zoom level, then goes back to this level;
@@ -752,7 +753,7 @@ public final class MoveResolutioner<T> {
 	 * @return {@code true} if all living players are on or adjacent to a chasm.
 	 */
 	private boolean allPlayersCanJump() {
-		final List<IAnimate> players = game.getPlayers(true);
+		final List<IAnimate> players = game.getPlayerService().getPlayers(true);
 		final int nbp = players.size();
 		nextPlayer: for (int i = 0; i < nbp; i++) {
 			final IAnimate player = players.get(i);

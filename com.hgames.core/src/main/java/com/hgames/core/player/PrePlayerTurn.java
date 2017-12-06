@@ -75,7 +75,11 @@ public class PrePlayerTurn<T> {
 				ms.write(msgs.theFooDiesOfPoisoning(player), Colors.MESSAGES_REDISH);
 				if (current != null)
 					current.remove(game, player, true, null, false);
-				game.getExtras().setKiller(player, new IAttacker.Impl(null, null, AttackerKind.POISON));
+				final PlayerState pst = game.getPlayerService().getPlayerState(player);
+				if (pst == null)
+					assert false;
+				else
+					pst.setKiller(new IAttacker.Impl(null, null, AttackerKind.POISON));
 			}
 			if (!dead) {
 				if (monochromatic && !player.getAttributes().hasEffect(EffectKind.MONOCHROMATISM)) {

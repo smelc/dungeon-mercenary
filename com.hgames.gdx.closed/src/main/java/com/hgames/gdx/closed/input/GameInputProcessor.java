@@ -33,6 +33,7 @@ import com.hgames.core.item.spell.Spell;
 import com.hgames.core.messages.IMessages;
 import com.hgames.core.move.MoveOption;
 import com.hgames.core.player.IWinOrLose;
+import com.hgames.core.player.PlayerState;
 import com.hgames.core.scheduling.Scheduler;
 import com.hgames.core.ui.ToggableMenu;
 import com.hgames.gdx.closed.GDXGame;
@@ -159,7 +160,7 @@ public class GameInputProcessor implements InputProcessor {
 
 				if (Keys.NUMPAD_5 == keycode) {
 					/* Disallowed when 'lost' */
-					game.rightAfterPlayerTurn(game.getPlayers(false).get(0));
+					game.rightAfterPlayerTurn(game.getPlayerService().getPlayers(false).get(0));
 					return true;
 				}
 			}
@@ -247,7 +248,7 @@ public class GameInputProcessor implements InputProcessor {
 		if (ki.isExplore(character) && !someCapturingMenu) {
 			/* Toggle throw mode */
 			final PathChoosingSolver pcs = throwMode ? null
-					: new DescriptionSolver(game, game.getPlayers(false).get(0));
+					: new DescriptionSolver(game, game.getPlayerService().getPlayers(false).get(0));
 			game.togglePathChoosingMode(pcs);
 			return true;
 		}
@@ -319,7 +320,7 @@ public class GameInputProcessor implements InputProcessor {
 
 	private void playerWait() {
 		game.getMessageService().write(game.getMessages().youWait());
-		game.rightAfterPlayerTurn(game.getPlayers(false).get(0));
+		game.rightAfterPlayerTurn(game.getPlayerService().getPlayers(false).get(0));
 	}
 
 	private boolean handleAlternativeKeyTypedDirection(char character) {
@@ -426,7 +427,7 @@ public class GameInputProcessor implements InputProcessor {
 				return true;
 			} else {
 				if (!openOnlyWhenNotLost || !lost) {
-					mm.openToggableMenu(tp, game.getPlayers(false).get(0));
+					mm.openToggableMenu(tp, game.getPlayerService().getPlayers(false).get(0));
 					return true;
 				}
 			}
@@ -600,14 +601,15 @@ public class GameInputProcessor implements InputProcessor {
 	 * @return Whether the command was handled
 	 */
 	private boolean handleLoosing() {
-		final List<IAnimate> players = game.getPlayers(false);
+		final List<IAnimate> players = game.getPlayerService().getPlayers(false);
 		final IAttacker killer;
 		if (players.isEmpty()) {
 			Global.log(Tags.GAME, "Unexpected state: no player", true);
 			killer = null;
 		} else {
 			final IAnimate player = players.get(0);
-			killer = game.getExtras().getKillers().get(player);
+			final PlayerState pst = game.getPlayerService().getPlayerState(player);
+			killer = pst == null ? null : pst.getKiller();
 		}
 		game.handleWinOrLose(new IWinOrLose.Lost(killer, game.getExtras().getScore()));
 		return true;

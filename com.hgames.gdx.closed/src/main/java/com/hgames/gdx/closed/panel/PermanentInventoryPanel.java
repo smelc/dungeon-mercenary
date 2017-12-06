@@ -599,7 +599,7 @@ public class PermanentInventoryPanel extends Actor implements IPermanentInventor
 		final MenusManager mm = game.getMenusManager();
 		mm.closeAnyMenu();
 
-		mm.openItemActionPanel(game.getPlayers(false).get(0), selected.item, false);
+		mm.openItemActionPanel(game.getPlayerService().getPlayers(false).get(0), selected.item, false);
 	}
 
 	/**

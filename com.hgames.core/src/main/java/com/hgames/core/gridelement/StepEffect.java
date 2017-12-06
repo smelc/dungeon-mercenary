@@ -399,7 +399,7 @@ public final class StepEffect<T> implements Serializable, IEventHandler<T> {
 			level.getFovService().updateLights(game.getGlobal().getPool());
 
 			/* Update consequences of color lighting */
-			clearAndUpdateTotemConsequences(game.getPlayers(true));
+			clearAndUpdateTotemConsequences(game.getPlayerService().getPlayers(true));
 			clearAndUpdateTotemConsequences(level.getMonsters());
 		}
 	}

@@ -40,9 +40,8 @@ public class GameGestureListener extends GestureAdapter {
 	@Override
 	public boolean fling(float velocityX, float velocityY, int button) {
 		/*
-		 * At some point in the past, we were opening the Resume/Save/Quit menu.
-		 * But it was messing up with pan detection, hence the ON/OFF button was
-		 * added.
+		 * At some point in the past, we were opening the Resume/Save/Quit menu. But it
+		 * was messing up with pan detection, hence the ON/OFF button was added.
 		 */
 		return false;
 	}
@@ -70,12 +69,10 @@ public class GameGestureListener extends GestureAdapter {
 		if (Global.DEBUG)
 			Global.infoLog(Tags.LAYOUT, "Cell size now: " + cellSizeNow);
 
-		final int cellSizeAccordingToCurrentZoom = cellSizeInitially
-				+ (chunks) * (distance < initialDistance ? -1 : 1);
+		final int cellSizeAccordingToCurrentZoom = cellSizeInitially + (chunks) * (distance < initialDistance ? -1 : 1);
 
 		if (Global.DEBUG)
-			Global.infoLog(Tags.LAYOUT,
-					"Cell size according to current zoom: " + cellSizeAccordingToCurrentZoom);
+			Global.infoLog(Tags.LAYOUT, "Cell size according to current zoom: " + cellSizeAccordingToCurrentZoom);
 
 		if (cellSizeNow != cellSizeAccordingToCurrentZoom) {
 			if (game.acceptsCellSize(cellSizeAccordingToCurrentZoom)) {
@@ -94,7 +91,7 @@ public class GameGestureListener extends GestureAdapter {
 		if (game.getInputService().isInputIgnored())
 			return false;
 
-		final List<IAnimate> living = game.getPlayers(true);
+		final List<IAnimate> living = game.getPlayerService().getPlayers(true);
 		if (living.isEmpty())
 			return false;
 
@@ -146,8 +143,8 @@ public class GameGestureListener extends GestureAdapter {
 				yoffset = 0;
 			else {
 				/*
-				 * Multiplier is inverted w.r.t 'x', to handle difference
-				 * in-between libgdx coordinates and squid coordinates.
+				 * Multiplier is inverted w.r.t 'x', to handle difference in-between libgdx
+				 * coordinates and squid coordinates.
 				 */
 				yoffset = (panSession.deltay < 0 ? 1 : -1) * (absdy / cellSize);
 			}
@@ -180,13 +177,13 @@ public class GameGestureListener extends GestureAdapter {
 			panSession.lastPanMsTime = 0;
 			panSession.lastPanStop = System.currentTimeMillis();
 
-			final List<IAnimate> living = game.getPlayers(true);
+			final List<IAnimate> living = game.getPlayerService().getPlayers(true);
 			final Level<?> l = game.getCurrentLevel();
 			if (!living.isEmpty() && l != null) {
 				final IAnimate ae = living.get(0);
-				game.putMapsOnScreen(DrawOptions.create(game.getCurrentLevel(),
-						Coord.get(panSession.initx, panSession.inity), ae, false, game.shouldShowBurieds(),
-						game.getStatusPanelHighlight()));
+				game.putMapsOnScreen(
+						DrawOptions.create(game.getCurrentLevel(), Coord.get(panSession.initx, panSession.inity), ae,
+								false, game.shouldShowBurieds(), game.getStatusPanelHighlight()));
 			}
 		}
 

@@ -10,8 +10,8 @@ import java.util.List;
 import java.util.Set;
 
 import com.hgames.core.Global;
-import com.hgames.core.Utils;
 import com.hgames.core.IRace.Intelligence;
+import com.hgames.core.Utils;
 import com.hgames.core.attack.ISpellSolver;
 import com.hgames.core.attack.SpellSolver;
 import com.hgames.core.game.Game;
@@ -22,8 +22,8 @@ import com.hgames.core.item.spell.Spell;
 import com.hgames.core.item.spell.Spell.SpellKind;
 import com.hgames.core.level.Level;
 import com.hgames.core.monster.AI;
-import com.hgames.core.monster.PathHolder;
 import com.hgames.core.monster.AI.AIState;
+import com.hgames.core.monster.PathHolder;
 import com.hgames.core.pool.HPool;
 import com.hgames.core.team.Team;
 import com.hgames.lib.choice.DoublePriorityCell;
@@ -62,8 +62,8 @@ public class Hunting {
 				if (mine == other && !mine.grid.calculateLOS(monster, hunted))
 					increaseFrustration = true;
 				/*
-				 * else if mine!=other, monster can be en route to the stair.
-				 * Don't interfere with that.
+				 * else if mine!=other, monster can be en route to the stair. Don't interfere
+				 * with that.
 				 */
 			} else
 				assert false;
@@ -90,16 +90,15 @@ public class Hunting {
 		final IAnimate monster = mte.getAnimate();
 		final Level<?> level = monster.getLevel();
 		if (level == null) {
-			Global.errLog(Tags.AI, "Unexpecteds state in " + Hunting.class.getSimpleName()
-					+ "::tryHunting0: monster has no Level");
+			Global.errLog(Tags.AI,
+					"Unexpecteds state in " + Hunting.class.getSimpleName() + "::tryHunting0: monster has no Level");
 			return false;
 		}
 
 		final Coord mpos = monster.toCoord();
 		if (hunted == null) {
 			/* Should not happen */
-			Global.errLog(Tags.AI,
-					"Unexpected but harmless state in " + Hunting.class.getSimpleName() + ".tryHunting");
+			Global.errLog(Tags.AI, "Unexpected but harmless state in " + Hunting.class.getSimpleName() + ".tryHunting");
 			return true;
 		}
 
@@ -107,8 +106,8 @@ public class Hunting {
 			/* Handle that target might have left the level */
 			final Level<?> hlevel = hunted.getLevel();
 			if (hlevel == null) {
-				Global.errLog(Tags.AI, "Unexpecteds state in " + Hunting.class.getSimpleName()
-						+ "::tryHunting0: target has no Level");
+				Global.errLog(Tags.AI,
+						"Unexpecteds state in " + Hunting.class.getSimpleName() + "::tryHunting0: target has no Level");
 				return false;
 			}
 			if (level != hlevel) {
@@ -117,8 +116,7 @@ public class Hunting {
 					return true;
 
 				final /* @Nullable */ Coord pathEnd = mas.getPathEnd();
-				final Coord stairToTake = level.depth < hlevel.depth
-						? /* target when down */ level.exit : level.start;
+				final Coord stairToTake = level.depth < hlevel.depth ? /* target when down */ level.exit : level.start;
 				if (!stairToTake.equals(pathEnd)) {
 					final List<Coord> path = mte.findPathToStair(level, stairToTake);
 					if (path == null)
@@ -140,8 +138,7 @@ public class Hunting {
 					return mte.goToOrHit(path.get(0), true);
 				else {
 					/*
-					 * Damn, my target is trying to flee from me by going over a
-					 * chasm
+					 * Damn, my target is trying to flee from me by going over a chasm
 					 */
 					final List<Coord> road = handleFlyingHuntedTargetWhileImNot(mte, hunted);
 					if (road != null && !road.isEmpty()) {
@@ -162,8 +159,7 @@ public class Hunting {
 		if (mpos.isAdjacent(target)) {
 			if (preferredDistance <= 1 || monster.isMostlyContactFighter()) {
 				/*
-				 * Let's hit 'target' or do the last move if blocked by a
-				 * diagonal obstacle
+				 * Let's hit 'target' or do the last move if blocked by a diagonal obstacle
 				 */
 				return mte.goToOrHit(target, false);
 			} else {
@@ -187,8 +183,8 @@ public class Hunting {
 					}
 				} else if (tentative.get(0).isAdjacent(target)) {
 					/*
-					 * The flee path leaves me adjacent to the target after the
-					 * first step. Let's hit the target instead of following it.
+					 * The flee path leaves me adjacent to the target after the first step. Let's
+					 * hit the target instead of following it.
 					 */
 					return mte.goToOrHit(target, false);
 				} else
@@ -207,8 +203,7 @@ public class Hunting {
 
 			if (!mostlyContactFighter && atOrBelowPreferredDistance) {
 				/*
-				 * Too close, could not attack, and not a contact fighter. Let's
-				 * flee.
+				 * Too close, could not attack, and not a contact fighter. Let's flee.
 				 */
 
 				if (teleport(mte, hunted))
@@ -217,19 +212,17 @@ public class Hunting {
 				path = AIForAll.findFleePath(pool, monster, target);
 			} else {
 				/*
-				 * Too far or at distance but could not attack, or a contact
-				 * fighter, let's find an attack path. We do not use a previous
-				 * result, since the target can move.
+				 * Too far or at distance but could not attack, or a contact fighter, let's find
+				 * an attack path. We do not use a previous result, since the target can move.
 				 */
 				// final Coord hc = hunted.toCoord();
 				// if (LevelUtils.hasLOS(level, monster, hc))
 				/* Allowed to compute a new path */
 				/*
-				 * The conditional above makes the monster forget their target
-				 * too easily when they do not see it.
+				 * The conditional above makes the monster forget their target too easily when
+				 * they do not see it.
 				 */
-				path = mte.findAttackPath(level, hunted.toCoord(),
-						mostlyContactFighter ? 1 : preferredDistance, null);
+				path = mte.findAttackPath(level, hunted.toCoord(), mostlyContactFighter ? 1 : preferredDistance, null);
 				// else
 				// /* Reuse my current path */
 				// path = mas.getPath();
@@ -261,8 +254,8 @@ public class Hunting {
 
 	private static <T> List<Coord> handleFlyingHuntedTargetWhileImNot(AIForAll<T> mte, IAnimate hunted) {
 		/*
-		 * Let's try to find a walkable cell, that is the closest to the target;
-		 * and go there
+		 * Let's try to find a walkable cell, that is the closest to the target; and go
+		 * there
 		 */
 		final Coord target = hunted.toCoord();
 		final Global global = mte.game.getGlobal();
@@ -325,7 +318,7 @@ public class Hunting {
 			return gtarget;
 		final Intelligence intel = monster.getRace().getIntelligence();
 		final Game<?> game = mte.getGame();
-		final List<IAnimate> players = game.getPlayers(true);
+		final List<IAnimate> players = game.getPlayerService().getPlayers(true);
 		switch (intel) {
 		case DUMB: {
 			final IAnimate some = game.getGlobal().detailRNG.getRandomElement(players);

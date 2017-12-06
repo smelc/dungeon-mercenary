@@ -58,8 +58,8 @@ public final class DescriptionSolver implements PathChoosingSolver {
 		} else if (affected instanceof IAnimate && !((IAnimate) affected).isPlayer()) {
 			final IAnimate animate = (IAnimate) affected;
 			final IPlayerService<IAnimate> ps = game.getPlayerService();
-			text = hcc.translate(descs.describe(animate,
-					ps.isPlayerTurn() ? ps.getPlayerWhoseTurnItIs() : game.getPlayers(true).get(0)));
+			text = hcc.translate(descs.describe(animate, ps.isPlayerTurn() ? ps.getPlayerWhoseTurnItIs()
+					: game.getPlayerService().getPlayers(true).get(0)));
 		} else if (affected instanceof Statue) {
 			final Statue statue = (Statue) affected;
 			text = hcc.translate(descs.describe(statue));

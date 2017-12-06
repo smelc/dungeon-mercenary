@@ -2,7 +2,6 @@ package com.hgames.gdx.closed.screen;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
 
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Input.Keys;
@@ -14,6 +13,7 @@ import com.hgames.core.Utils;
 import com.hgames.core.dungeonmercenary.DMLevelGenerator;
 import com.hgames.core.game.Game.GameInput;
 import com.hgames.core.game.Game.UnbuildableLevel;
+import com.hgames.core.gridelement.IAnimate;
 import com.hgames.core.level.Level;
 import com.hgames.core.level.LevelGenerator;
 import com.hgames.core.messages.IMessages;
@@ -21,12 +21,14 @@ import com.hgames.core.monster.MKind;
 import com.hgames.core.persistent.ITextMapsInAssetsLoader;
 import com.hgames.core.persistent.Save;
 import com.hgames.core.player.IWinOrLose;
-import com.hgames.core.player.KillList;
+import com.hgames.core.player.PlayerInput;
+import com.hgames.core.player.PlayerState;
 import com.hgames.gdx.closed.AnywhereInputProcessor;
 import com.hgames.gdx.closed.ColorArrayBuilder;
 import com.hgames.gdx.closed.GDXGame;
 import com.hgames.gdx.closed.IPlatformDependent;
 import com.hgames.gdx.closed.assets.TextMapsInAssetsLoader;
+import com.hgames.lib.collection.multiset.EnumMultiset;
 import com.hgames.lib.color.IColor;
 import com.hgames.rhogue.Tags;
 
@@ -70,10 +72,10 @@ public class GameScreen extends AbstractScreen<Color> {
 	 *            The class to use. Only null when {@code save} is not null.
 	 */
 	public GameScreen(ScreenInput<Color> si, /* @Nullable */Save<Color> save,
-			/* @Nullable */ com.hgames.core.player.Class clazz) {
+			/* @Nullable */ List<PlayerInput> players) {
 		super(si);
 
-		assert (save == null) != (clazz == null);
+		assert (save == null) != (players == null);
 
 		final RNG rng = save == null ? getIPlatformDependent().newRNG() : save.stable;
 		final ITextMapsInAssetsLoader textMapInAssetsLoader = new TextMapsInAssetsLoader(getAssetManager());
@@ -87,7 +89,7 @@ public class GameScreen extends AbstractScreen<Color> {
 		}
 		final GameInput<Color> gi = new GameInput<Color>(rng, global, si.screenSize, sizeManager.cellWidth,
 				ColorArrayBuilder.INSTANCE, getColorCenter(), lg, textMapInAssetsLoader,
-				si.ipd.getAchievementsAndHighScoresCenter(), clazz, headless);
+				si.ipd.getAchievementsAndHighScoresCenter(), players, headless);
 		this.game = generateGame(gi, save);
 
 		Global.logIfDebug(Tags.INPUT, "Setting the game as input processor", false);
@@ -195,68 +197,11 @@ public class GameScreen extends AbstractScreen<Color> {
 	 */
 	protected TextScreen newTextScreen(boolean lossOrWin, int score, /* @Nullable */Level<?> current) {
 		final List<IColoredString<Color>> text = new ArrayList<IColoredString<Color>>(16);
-		final IMessages messages = game.getGlobal().messages;
 
-		final KillList killList = game.getKillList();
-
-		{
-			final IColoredString<IColor> start;
-			if (lossOrWin) {
-				final int level;
-				if (current == null)
-					/* Should not happen */
-					level = -1;
-				else {
-					final int depth = current.depth;
-					final int third = Level.MAX_DEPTH / 2;
-					if (depth <= third)
-						level = -1;
-					else if (depth <= 2 * third)
-						level = 0;
-					else
-						/* Baby you got it going on */
-						level = 1;
-				}
-				start = messages.getLooseText(level, score);
-			} else
-				start = messages.getWinText(score);
-
-			if (killList != null && !killList.isEmpty()) {
-				start.append(" " + messages.heresYourKillList(1 < killList.size()) + ":", null);
-			}
-
-			text.add(getColorCenter().translate(start));
-			/* Align left */
-		}
-
-		final Color numberColor = getColorCenter().getMostItemColor();
-		if (killList != null && !killList.isEmpty()) {
-			/* Empty line between header and kill list */
-			text.add(IColoredString.Impl.<Color>create());
-
-			final Map<MKind, Integer> all = killList.getAll();
-			for (Map.Entry<MKind, Integer> entry : all.entrySet()) {
-				final Integer value = entry.getValue();
-				if (value <= 0)
-					continue;
-				final IColoredString<Color> buf = IColoredString.Impl.create();
-				/* Cannot indent, as IColoredString's wrapping eats spaces */
-				final String number = String.valueOf(value);
-				buf.append(number, numberColor);
-				final int len = number.length();
-				if (len < 3) {
-					for (int i = len; i <= 3; i++)
-						/*
-						 * Cheap way to align the names of monsters. It'll look bad for > 999 kills.
-						 */
-						buf.append(' ', null);
-				}
-				/* Space between number and monster kind */
-				buf.append(' ', null);
-				final MKind mkind = entry.getKey();
-				buf.append(1 == value ? messages.presentMonsterKind(mkind) : messages.plural(mkind), null);
-				text.add(buf);
-			}
+		final List<IAnimate> players = game.getPlayerService().getPlayers(false);
+		final int psz = players.size();
+		for (int i = 0; i < psz; i++) {
+			contributeKillList(score, text, current, players.get(i), lossOrWin);
 		}
 
 		/* Trick to handle recursion in this class in getNextAfterResize */
@@ -331,5 +276,79 @@ public class GameScreen extends AbstractScreen<Color> {
 		}
 
 		return new ResultClass(toScreenInput(), text);
+	}
+
+	/**
+	 * @param score
+	 *            The score of {@code player}.
+	 * @param text
+	 * @param current
+	 * @param player
+	 * @param lossOrWin
+	 */
+	private void contributeKillList(int score, List<IColoredString<Color>> text, /* @Nullable */ Level<?> current,
+			IAnimate player, boolean lossOrWin) {
+		final IMessages messages = game.getGlobal().messages;
+		final PlayerState pstate = game.getPlayerService().getPlayerState(player);
+		assert pstate != null;
+		final /* @Nullable */ EnumMultiset<MKind> killList = pstate == null ? null : pstate.getKillList();
+
+		{
+			final IColoredString<IColor> start;
+			if (lossOrWin) {
+				final int level;
+				if (current == null)
+					/* Should not happen */
+					level = -1;
+				else {
+					final int depth = current.depth;
+					final int third = Level.MAX_DEPTH / 2;
+					if (depth <= third)
+						level = -1;
+					else if (depth <= 2 * third)
+						level = 0;
+					else
+						/* Baby you got it going on */
+						level = 1;
+				}
+				start = messages.getLooseText(level, score);
+			} else
+				start = messages.getWinText(score);
+
+			if (killList != null && !killList.isEmpty()) {
+				start.append(" " + messages.heresYourKillList(1 < killList.size()) + ":", null);
+			}
+
+			text.add(getColorCenter().translate(start));
+			/* Align left */
+		}
+
+		final Color numberColor = getColorCenter().getMostItemColor();
+		if (killList != null && !killList.isEmpty()) {
+			/* Empty line between header and kill list */
+			text.add(IColoredString.Impl.<Color>create());
+
+			for (MKind mk : MKind.values()) {
+				final Integer value = killList == null ? 0 : killList.count(mk);
+				if (value == null || value <= 0)
+					continue;
+				final IColoredString<Color> buf = IColoredString.Impl.create();
+				/* Cannot indent, as IColoredString's wrapping eats spaces */
+				final String number = String.valueOf(value);
+				buf.append(number, numberColor);
+				final int len = number.length();
+				if (len < 3) {
+					for (int i = len; i <= 3; i++)
+						/*
+						 * Cheap way to align the names of monsters. It'll look bad for > 999 kills.
+						 */
+						buf.append(' ', null);
+				}
+				/* Space between number and monster kind */
+				buf.append(' ', null);
+				buf.append(1 == value ? messages.presentMonsterKind(mk) : messages.plural(mk), null);
+				text.add(buf);
+			}
+		}
 	}
 }

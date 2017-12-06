@@ -3,7 +3,6 @@ package com.hgames.core.game;
 import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.List;
-import java.util.Map;
 
 import com.hgames.core.Global;
 import com.hgames.core.IKeysInterpretation;
@@ -13,7 +12,6 @@ import com.hgames.core.PathChoosingMode;
 import com.hgames.core.PathChoosingSolver;
 import com.hgames.core.Platform;
 import com.hgames.core.Utils;
-import com.hgames.core.attack.IAttacker;
 import com.hgames.core.color.HColorCenter;
 import com.hgames.core.command.Command;
 import com.hgames.core.command.CommandParser;
@@ -50,7 +48,6 @@ public final class GameExtras<T> {
 
 	/** A map keeping track of the manners in which the players were killed */
 
-	private Map<IAnimate, IAttacker> killers;
 	private /* @Nullable */ List<InRightPartElement> statusRightBuffer;
 	private final List<InRightPartElement> highlights;
 
@@ -65,10 +62,9 @@ public final class GameExtras<T> {
 
 	private /* @Nullable */ Command command;
 
-	GameExtras(Game<T> game, int score, Map<IAnimate, IAttacker> killers) {
+	GameExtras(Game<T> game, int score) {
 		this.game = game;
 		this.score = score;
-		this.killers = killers;
 		this.shortcutToActionCount = new EnumMap<ShortcutSuggestionKind, Integer>(ShortcutSuggestionKind.class);
 		this.shortcutToNextSuggestion = new EnumMap<ShortcutSuggestionKind, Integer>(ShortcutSuggestionKind.class);
 		for (ShortcutSuggestionKind ssk : ShortcutSuggestionKind.values())
@@ -97,7 +93,10 @@ public final class GameExtras<T> {
 	 * @return true if {@code wherec} is visible in {@code where}, by a player
 	 */
 	public boolean visibleFromAPlayer(/* @Nullable */ Level<?> where, Coord wherec) {
-		for (IAnimate livingPlayer : game.getPlayers(true)) {
+		final List<IAnimate> players = game.getPlayerService().getPlayers(true);
+		final int nbp = players.size();
+		for (int i = 0; i < nbp; i++) {
+			final IAnimate livingPlayer = players.get(i);
 			final Level<?> current = livingPlayer.getLevel();
 			if (current != where || current == null)
 				continue;
@@ -108,12 +107,10 @@ public final class GameExtras<T> {
 	}
 
 	public boolean isLost() {
-		/*
-		 * We avoid allocating an Iterator. This method is called quite often.
-		 */
-		final int bound = game.players.size();
-		for (int i = 0; i < bound; ++i) {
-			final IAnimate player = game.players.get(i);
+		final List<IAnimate> players = game.getPlayerService().getPlayers(false);
+		final int nbp = players.size();
+		for (int i = 0; i < nbp; ++i) {
+			final IAnimate player = players.get(i);
 			if (!player.isDead())
 				return false;
 		}
@@ -247,17 +244,6 @@ public final class GameExtras<T> {
 
 	public void incrementScore(int i) {
 		this.score += i;
-	}
-
-	public void setKiller(IAnimate ae, IAttacker killer) {
-		if (ae.isPlayer())
-			this.killers.put(ae, killer);
-		else
-			Global.log(Tags.COMBAT, "Not recording killer of non-monster. This is a harmless bug.", false);
-	}
-
-	public Map<IAnimate, IAttacker> getKillers() {
-		return killers;
 	}
 
 	/**

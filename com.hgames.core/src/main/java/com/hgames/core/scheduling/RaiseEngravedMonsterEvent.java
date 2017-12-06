@@ -70,7 +70,7 @@ public class RaiseEngravedMonsterEvent<T> extends IEvent.NonPermanentEvent<T> {
 	public void run() {
 		if (!doItNow) {
 			/* If player is close, write a message */
-			final List<IAnimate> players = game.getPlayers(true);
+			final List<IAnimate> players = game.getPlayerService().getPlayers(true);
 			final int nbp = players.size();
 			for (Direction d : Direction.values()) {
 				final Coord c = engravedLocation.translate(d);
@@ -114,7 +114,7 @@ public class RaiseEngravedMonsterEvent<T> extends IEvent.NonPermanentEvent<T> {
 			/* Schedule the monster */
 			game.getScheduler().schedule(new MonsterTurnEvent<T>(game, below));
 			/* Let's tell the player the raise of the monster, if he saws it */
-			final List<IAnimate> players = game.getPlayers(true);
+			final List<IAnimate> players = game.getPlayerService().getPlayers(true);
 			final int nbp = players.size();
 			final ILevelFovService fov = level.getFovService();
 			for (int i = 0; i < nbp; i++) {

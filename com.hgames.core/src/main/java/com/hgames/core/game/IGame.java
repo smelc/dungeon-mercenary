@@ -1,7 +1,6 @@
 package com.hgames.core.game;
 
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -27,9 +26,10 @@ import com.hgames.core.messages.IMessages;
 import com.hgames.core.move.MoveOption;
 import com.hgames.core.panel.IPermanentInventoryPanel;
 import com.hgames.core.persistent.IPlatformHandler;
-import com.hgames.core.player.KillList;
+import com.hgames.core.player.PlayerInput;
+import com.hgames.core.player.PlayerState;
 import com.hgames.core.scheduling.Scheduler;
-import com.hgames.rhogue.game.IPlayerService;
+import com.hgames.rhogue.Tags;
 
 import squidpony.ColoredStringList;
 import squidpony.squidgrid.Direction;
@@ -60,21 +60,12 @@ public interface IGame<T> extends com.hgames.rhogue.game.IGame<Level<T>, IAnimat
 	public/* @Nullable */Level<?> getCurrentLevel();
 
 	/**
-	 * @return The RNG for things whose stability matter. It includes level and
-	 *         item generation, but not resolving of attacks and spells.
+	 * @return The RNG for things whose stability matter. It includes level and item
+	 *         generation, but not resolving of attacks and spells.
 	 */
 	public RNG getStableRNG();
 
 	public RNG getDetailRNG();
-
-	/**
-	 * This method is called at every gdx call to render(). It should be fast.
-	 * 
-	 * @param liveOnly
-	 *            Whether to filter away dead players.
-	 * @return The current players.
-	 */
-	public List<IAnimate> getPlayers(boolean liveOnly);
 
 	public Scheduler getScheduler();
 
@@ -100,8 +91,8 @@ public interface IGame<T> extends com.hgames.rhogue.game.IGame<Level<T>, IAnimat
 	public boolean isBeingScheduled(Level<?> level);
 
 	/**
-	 * Callback to do after a player's turn. This method takes care of checking
-	 * if {@code player} is still alive.
+	 * Callback to do after a player's turn. This method takes care of checking if
+	 * {@code player} is still alive.
 	 * 
 	 * @param player
 	 */
@@ -139,8 +130,8 @@ public interface IGame<T> extends com.hgames.rhogue.game.IGame<Level<T>, IAnimat
 
 	/**
 	 * Do stuff that should be done after calling {@link IAttackSolver#solve()}
-	 * (animations + info panel + blood spatter + kill list + score). This
-	 * method is stand alone, it is always valid to call it.
+	 * (animations + info panel + blood spatter + kill list + score). This method is
+	 * stand alone, it is always valid to call it.
 	 * 
 	 * @param ias
 	 * @param putMaps
@@ -177,15 +168,14 @@ public interface IGame<T> extends com.hgames.rhogue.game.IGame<Level<T>, IAnimat
 	public void putMapsForPlayersOnScreen(boolean perlin);
 
 	/**
-	 * A convenience method that calls
-	 * {@link #putMapsForPlayersOnScreen(boolean)} with {@code perlin=false}.
+	 * A convenience method that calls {@link #putMapsForPlayersOnScreen(boolean)}
+	 * with {@code perlin=false}.
 	 */
 	public void putMapsForPlayersOnScreen();
 
 	/**
 	 * @param sz
-	 * @return {@code true} if this game has a font for cells of size {@code sz}
-	 *         .
+	 * @return {@code true} if this game has a font for cells of size {@code sz} .
 	 */
 	public boolean hasFontForCellOfSize(int sz);
 
@@ -193,8 +183,8 @@ public interface IGame<T> extends com.hgames.rhogue.game.IGame<Level<T>, IAnimat
 
 	/**
 	 * @param solver
-	 *            The solver to call when the destination is chosen, if toggling
-	 *            the throw mode ON. Otherwise {@code null}.
+	 *            The solver to call when the destination is chosen, if toggling the
+	 *            throw mode ON. Otherwise {@code null}.
 	 */
 	public void togglePathChoosingMode(/* @Nullable */ PathChoosingSolver solver);
 
@@ -222,21 +212,26 @@ public interface IGame<T> extends com.hgames.rhogue.game.IGame<Level<T>, IAnimat
 	public static abstract class SkeletalGame<T> implements IGame<T> {
 
 		protected final Scheduler scheduler;
-
-		/** Values in this map can be dead */
-		protected final Map<IAnimate, KillList> killLists = new HashMap<>();
-
 		protected List<Runnable> enqueuedChangeLevelRunnable;
 
-		private final transient IPlayerService<IAnimate> playerService;
+		private final transient PlayerService playerService;
 
-		public SkeletalGame(Scheduler scheduler, /* @Nullable */ Map<IAnimate, KillList> saved) {
+		/**
+		 * @param scheduler
+		 * @param stable
+		 * @param players
+		 *            Null when restoring a saved game.
+		 * @param save
+		 *            Null when creating a fresh game.
+		 */
+		protected SkeletalGame(Scheduler scheduler, RNG stable, /* @Nullable */ List<PlayerInput> players,
+				/* @Nullable */ Map<IAnimate, PlayerState> save) {
+			assert (players == null) != (save == null);
 			this.scheduler = scheduler;
-
-			if (saved != null)
-				killLists.putAll(saved);
-
-			this.playerService = new PlayerService(this);
+			this.playerService = players == null ? new PlayerService(this, save)
+					: new PlayerService(this, stable, players);
+			if (playerService.getPlayers(false).isEmpty())
+				Global.errLog(Tags.GAME, "There are no players!");
 		}
 
 		@Override
@@ -292,14 +287,10 @@ public interface IGame<T> extends com.hgames.rhogue.game.IGame<Level<T>, IAnimat
 		}
 
 		@Override
-		public final IPlayerService<IAnimate> getPlayerService() {
+		public final PlayerService getPlayerService() {
 			return playerService;
 		}
 
 		public abstract /* @Nullable */ Coord getStatusPanelHighlight();
-
-		public/* @Nullable */KillList getKillList() {
-			return killLists.isEmpty() ? null : killLists.values().iterator().next();
-		}
 	}
 }

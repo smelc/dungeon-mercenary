@@ -3,6 +3,7 @@ package com.hgames.gdx.closed;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.LinkedList;
+import java.util.List;
 import java.util.Queue;
 import java.util.Set;
 
@@ -180,6 +181,7 @@ public final class GDXGame extends Game<Color> {
 		buildGDXActors(buildNonMapPanels);
 
 		/* This call requires the players to be created */
+		final List<IAnimate> players = getPlayerService().getPlayers(false);
 		final int nbp = players.size();
 		for (int i = 0; i < nbp; i++) {
 			final IAnimate player = players.get(i);
@@ -202,13 +204,16 @@ public final class GDXGame extends Game<Color> {
 	}
 
 	private void putMapsForPlayers(boolean fieldOfView, boolean perlin) {
+		final List<IAnimate> players = getPlayerService().getPlayers(false);
 		if (fieldOfView) {
 			/*
 			 * Include dead players, useful when player just got killed, and map is updated
 			 * after monster turn.
 			 */
 			final HPool pool = global.getPool();
-			for (IAnimate player : getPlayers(false)) {
+			final int nbp = players.size();
+			for (int i = 0; i < nbp; i++) {
+				final IAnimate player = players.get(i);
 				final Level<?> level = player.getLevel();
 				if (level != null) {
 					final ArrayList<IAnimate> list = pool.obtainALA();
@@ -283,6 +288,7 @@ public final class GDXGame extends Game<Color> {
 		final Level<Color> current = getCurrentLevel();
 		if (current != null) {
 			/* Do stuff that needs to be done at each frame: render liquids */
+			final List<IAnimate> players = getPlayerService().getPlayers(false);
 			if (current.hasPerlinAffectedCells() && !players.isEmpty()) {
 				increasePerlinCounter(delta);
 				final boolean upd = current.updatePerlinSensitiveBGData(global, perlinCounter, players.get(0));
@@ -1079,12 +1085,12 @@ public final class GDXGame extends Game<Color> {
 
 	@Override
 	protected void buildPermanentInventoryPanel() {
-		inventoryPanel = new PermanentInventoryPanel(this, getPlayers(false).get(0));
+		inventoryPanel = new PermanentInventoryPanel(this, getPlayerService().getPlayers(false).get(0));
 	}
 
 	@Override
 	protected void buildStatusPanel(int width, int height) {
-		statusPanel = new StatusPanel(this, getPlayers(false).get(0), extras.getHighlights());
+		statusPanel = new StatusPanel(this, getPlayerService().getPlayers(false).get(0), extras.getHighlights());
 	}
 
 	@Override
@@ -1350,7 +1356,10 @@ public final class GDXGame extends Game<Color> {
 	}
 
 	private void postProcessSquidPanels() {
-		for (IAnimate player : getPlayers(true)) {
+		final List<IAnimate> players = getPlayerService().getPlayers(true);
+		final int nbp = players.size();
+		for (int i = 0; i < nbp; i++) {
+			final IAnimate player = players.get(i);
 			if (player.getAttributes().hasEffect(EffectKind.MONOCHROMATISM)) {
 				setColorFilter(ColorFilterKind.MONOCHROMATIC);
 				return;
