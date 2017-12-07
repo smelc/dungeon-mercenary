@@ -1007,4 +1007,9 @@ public enum MKind implements IMonstersGenerator<MKind, IAnimate>, IMonstersGroup
 	public void generate(IMonstersFactory<MKind, IAnimate> factory, RNG rng, Collection<IAnimate> acc) {
 		acc.add(factory.create(this));
 	}
+
+	@Override
+	public boolean may(MKind u) {
+		return this == u;
+	}
 }

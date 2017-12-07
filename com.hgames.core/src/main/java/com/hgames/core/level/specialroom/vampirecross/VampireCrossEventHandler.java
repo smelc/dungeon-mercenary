@@ -31,7 +31,7 @@ import squidpony.squidmath.Coord;
 /**
  * @author smelC
  */
-public class VampireCrossEventHandler<T> implements IEventHandler<T> {
+final class VampireCrossEventHandler<T> implements IEventHandler<T> {
 
 	private final Set<Coord> cross;
 	private final Set<Coord> apparitionsSpots;
@@ -39,7 +39,7 @@ public class VampireCrossEventHandler<T> implements IEventHandler<T> {
 
 	private static final long serialVersionUID = -6407397690214314540L;
 
-	public VampireCrossEventHandler(Set<Coord> cross, List<Coord> crossExtremities) {
+	VampireCrossEventHandler(Set<Coord> cross, List<Coord> crossExtremities) {
 		this.cross = cross;
 		this.apparitionsSpots = new LinkedHashSet<Coord>(crossExtremities);
 	}

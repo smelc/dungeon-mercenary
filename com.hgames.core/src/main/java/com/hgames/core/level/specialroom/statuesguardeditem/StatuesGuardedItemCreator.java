@@ -1,0 +1,447 @@
+package com.hgames.core.level.specialroom.statuesguardeditem;
+
+import java.util.ArrayList;
+import java.util.EnumSet;
+import java.util.List;
+
+import com.hgames.core.Global;
+import com.hgames.core.Utils;
+import com.hgames.core.gridelement.IAnimate;
+import com.hgames.core.gridelement.IMapCell;
+import com.hgames.core.gridelement.IMapCell.Floor.FloorAttribute;
+import com.hgames.core.gridelement.floor.FloorTerrain;
+import com.hgames.core.gridelement.wall.Statue;
+import com.hgames.core.item.IRunic.RunicKind;
+import com.hgames.core.item.IRunic.SlayingKind;
+import com.hgames.core.item.Item;
+import com.hgames.core.item.Item.ItemCategory;
+import com.hgames.core.item.weapon.Weapon;
+import com.hgames.core.item.weapon.Weapons;
+import com.hgames.core.level.IEventHandler;
+import com.hgames.core.level.IQuest.QuestKind;
+import com.hgames.core.level.Level;
+import com.hgames.core.level.LightLevelPlacement;
+import com.hgames.core.level.placement.StatuePlacement;
+import com.hgames.core.level.specialroom.AbstractSpecialRoomCreator;
+import com.hgames.core.level.specialroom.SpecialRoomCreatorInput;
+import com.hgames.core.level.specialroom.SpecialRoomCreatorResult;
+import com.hgames.core.level.specialroom.SpecialRoomKind;
+import com.hgames.core.level.specialroom.SpecialRoomZoneRequest;
+import com.hgames.core.monster.AI.AIState;
+import com.hgames.core.monster.HMonstersGenerator;
+import com.hgames.core.monster.MKind;
+import com.hgames.core.monster.MonstersFactory;
+import com.hgames.core.team.Team;
+import com.hgames.lib.Arrays;
+import com.hgames.lib.Exceptions;
+import com.hgames.lib.collection.list.Lists;
+import com.hgames.rhogue.Tags;
+import com.hgames.rhogue.generation.monsters.generator.IMonstersGenerator;
+import com.hgames.rhogue.zone.Rectangle;
+import com.hgames.rhogue.zone.SingleCellZone;
+import com.hgames.rhogue.zone.Zone;
+
+import squidpony.squidgrid.Direction;
+import squidpony.squidmath.Coord;
+import squidpony.squidmath.RNG;
+
+/**
+ * @author smelC
+ */
+public final class StatuesGuardedItemCreator<T> extends AbstractSpecialRoomCreator<T> {
+
+	private final StatuesGuardedItemKind sgik;
+	private /* @Nullable */ Statue[] statues;
+	private /* @Nullable */ Item reward;
+
+	/**
+	 * Monsters whose kind can be used by
+	 * {@link StatuesGuardedItemKind#SLAYER_WEAPON}
+	 */
+	private static final MKind[] MONSTERS_TO_SLAY;
+
+	static {
+		final EnumSet<MKind> mts = EnumSet.noneOf(MKind.class);
+		for (MKind mk : MKind.values()) {
+			if (acceptableForSlayerWeapon(mk))
+				mts.add(mk);
+		}
+		MONSTERS_TO_SLAY = mts.toArray(new MKind[mts.size()]);
+		assert 0 < MONSTERS_TO_SLAY.length;
+		assert !Arrays.anyNull(MONSTERS_TO_SLAY);
+	}
+
+	private StatuesGuardedItemCreator(StatuesGuardedItemKind sgik) {
+		this.sgik = sgik;
+	}
+
+	/**
+	 * @param qk
+	 *            The quest to honor
+	 */
+	public static <T> /* @Nullable */ StatuesGuardedItemCreator<T> create(QuestKind qk) {
+		for (StatuesGuardedItemKind sgik : StatuesGuardedItemKind.values()) {
+			if (sgik.toQuestKind() == qk)
+				return new StatuesGuardedItemCreator<T>(sgik);
+		}
+		/* Should not happen */
+		return null;
+	}
+
+	@Override
+	public QuestKind getQuestKind() {
+		return sgik.toQuestKind();
+	}
+
+	@Override
+	public SpecialRoomKind getSpecialRoomKind() {
+		return SpecialRoomKind.STATUES_GUARDED_WEAPON;
+	}
+
+	@Override
+	public SpecialRoomZoneRequest getSpecialZoneKind() {
+		return SpecialRoomZoneRequest.CLASSICAL;
+	}
+
+	@Override
+	protected int minRoomSize() {
+		/**
+		 * (WIDE)
+		 * 
+		 * <pre>
+		 * B...B
+		 * ..→..
+		 * B...B
+		 * </pre>
+		 *
+		 * or (TALL)
+		 * 
+		 * <pre>
+		 * B.B
+		 * ...
+		 * .→.
+		 * ...
+		 * B.B
+		 * </pre>
+		 */
+		return 5 * 3;
+	}
+
+	@Override
+	protected int maxRoomSize() {
+		return Integer.MAX_VALUE;
+	}
+
+	@Override
+	protected /* @Nullable */ SpecialRoomCreatorResult<T> create(SpecialRoomCreatorInput input, Zone candidate,
+			int callIdx) {
+		final Coord center = candidate.getCenter();
+		if (!acceptableCenter(input, center))
+			return null;
+		final int width = candidate.getWidth();
+		final int height = candidate.getHeight();
+		final int zw, zh;
+		final Coord bl;
+		if (width <= height) {
+			/* Try a vertical room. See (TALL) above. */
+			zw = 3;
+			zh = 5;
+			bl = center.translate(Direction.DOWN).translate(Direction.DOWN_LEFT);
+		} else {
+			assert height < width;
+			/* Try an horizontal room. See (WIDE) above. */
+			zw = 5;
+			zh = 3;
+			bl = center.translate(Direction.DOWN_LEFT).translate(Direction.LEFT);
+		}
+		if (width < zw || height < zh)
+			return null;
+		/*
+		 * The zone whose corners will contain the statues, and the center will contains
+		 * the item
+		 */
+		final Rectangle zone = new Rectangle.Impl(bl, zw, zh);
+		assert zone.contains(center);
+		if (!candidate.contains(zone))
+			return null;
+		final boolean sdone = createStatues(input, zone);
+		if (!sdone)
+			return null;
+		if (!placeStatues(input, null, true))
+			/* Cannot place all statues */
+			return null;
+
+		final LightLevelPlacement placement = input.getPlacement();
+
+		final Item item = getReward(input);
+		if (item == null)
+			return null;
+		if (!placement.placeItem(center, item, true))
+			/* Cannot place reward */
+			return null;
+
+		/* Nothing can stop us now */
+		/* Place statues */
+		final boolean pdone = placeStatues(input, null, false);
+		assert pdone;
+		if (!pdone)
+			return null;
+		/* Place reward */
+		final boolean idone = placement.placeItem(center, item, false);
+		assert idone;
+		if (!idone)
+			return null;
+
+		final List<Statue> slist = new ArrayList<Statue>(statues.length);
+		for (int i = 0; i < statues.length; i++)
+			slist.add(statues[i]);
+
+		final IEventHandler<T> handler = new StatuesGuardedItemEventHandler<T>(slist, item);
+		final SpecialRoomCreatorResult<T> result = new SpecialRoomCreatorResult<T>(candidate, true, false, handler,
+				false);
+		result.addRedCarpetZone(new SingleCellZone(center));
+		return result;
+	}
+
+	private boolean acceptableCenter(SpecialRoomCreatorInput input, Coord center) {
+		final Level<?> level = input.getLevel();
+		final IMapCell mc = level.getMapCellAt(center);
+		if (mc == null)
+			return false;
+		switch (mc.getMapCellKind()) {
+		case FLOOR:
+			final IMapCell.Floor floor = (IMapCell.Floor) mc;
+			for (FloorAttribute fa : FloorAttribute.values()) {
+				if (floor.hasAttribute(fa)) {
+					switch (fa) {
+					case BARREL:
+					case DOOR:
+					case ITEM:
+					case ON_FIRE:
+					case TRAP:
+						/* Not a valid center */
+						return false;
+					}
+				}
+			}
+			final FloorTerrain terrain = floor.getLiquidOrPlant();
+			if (terrain != null) {
+				switch (terrain.kind) {
+				case CHASM_NEIGHBOR:
+				case GRASS:
+				case GRAVAS:
+				case HIGH_GRASS:
+					/* Those are okay */
+					break;
+				case BENCH:
+				case DEEP_WATER:
+				case LAVA:
+				case MUD:
+				case SHALLOW_WATER:
+				case TOMB:
+					/* Not a valid center */
+					return false;
+				}
+			}
+			return true;
+		case CHASM:
+		case WALL:
+			return false;
+		}
+		throw Utils.newUnmatchedMapCellKind(mc);
+	}
+
+	private boolean createStatues(SpecialRoomCreatorInput input, Rectangle zone) {
+		if (statues == null) {
+			statues = new Statue[4];
+			final MonstersFactory mf = input.getMonstersFactory();
+			final RNG stable = input.getStableRNG();
+			switch (sgik) {
+			case SLAYER_WEAPON:
+				final boolean done = buildStatuesForSlaying(input);
+				if (!done) {
+					if (Global.DEBUG)
+						Global.infoLog(Tags.QUESTS, "Cannot honor " + getQuestKind()
+								+ " quest, because monsters to slay cannot be obtained. This may not be a bug.");
+					/*
+					 * Useless, but to ensure that statues is either null, or doesn't contain any
+					 * null.
+					 */
+					statues = null;
+					shouldBeRemoved = true;
+					return false;
+				}
+				break;
+			case VAMPIRE_WEAPON:
+				for (int i = 0; i < statues.length; i++) {
+					final IAnimate animate = mf.create(Team.MONSTERS, MKind.YOUNG_VAMPIRE, AIState.WANDERING);
+					statues[i] = Statue.createStableStatue(stable, animate);
+				}
+				break;
+			}
+			assert !Arrays.anyNull(statues);
+		}
+		assert statues != null;
+		/*
+		 * We should not set the statues' locations, no matter if we created them now or
+		 * before. If it was before, it was for a different zone.
+		 */
+		int i = 0;
+		for (Direction dir : Direction.DIAGONALS) {
+			final Coord corner = Rectangle.Utils.getCorner(zone, dir);
+			assert i < statues.length;
+			statues[i++].getAnimate().setCoord(corner);
+		}
+		assert statues != null && !Arrays.anyNull(statues);
+		return true;
+	}
+
+	/**
+	 * @param input
+	 * @param scoords
+	 *            Where to add the statues' coordinates
+	 * @param dry
+	 * @return Whether the statues could be placed.
+	 */
+	private boolean placeStatues(SpecialRoomCreatorInput input, /* @Nullable */ List<Coord> scoords, boolean dry) {
+		final StatuePlacement splacement = input.getPlacement().getStatues();
+		for (int i = 0; i < statues.length; i++) {
+			final Statue statue = statues[i];
+			final Coord coord = statues[i].toCoord();
+			final boolean placed = splacement.place(coord, statue, dry);
+			if (!placed)
+				/* Statue cannot be placed */
+				return false;
+			if (scoords != null)
+				scoords.add(coord);
+		}
+		return true;
+	}
+
+	private boolean buildStatuesForSlaying(SpecialRoomCreatorInput input) {
+		assert statues != null;
+		assert Arrays.allNull(statues);
+		final RNG stable = input.getStableRNG();
+		final List<IMonstersGenerator<MKind, IAnimate>> generators;
+		{
+			final int levelDepth = input.getLevel().depth;
+			/* Monsters are picked from depth+2..depth+4; if possible */
+			final int minDepth = Math.min(levelDepth + 2, Level.MAX_DEPTH);
+			final int maxDepth = Math.min(levelDepth + 4, Level.MAX_DEPTH);
+			assert minDepth <= maxDepth;
+			final HMonstersGenerator hmg = input.getMonstersGenerator();
+			generators = Lists.newArrayListWithExpectedSize((maxDepth - minDepth) + 1);
+			for (int depth = minDepth; depth <= maxDepth; depth++) {
+				generators.add(hmg.getDepthSpecificGenerator(depth, true));
+			}
+		}
+		stable.shuffleInPlace(MONSTERS_TO_SLAY);
+		int sidx = 0;
+		final MonstersFactory mf = input.getMonstersFactory();
+		final int nbg = generators.size();
+		outer: for (MKind mk : MONSTERS_TO_SLAY) {
+			for (int i = 0; i < nbg; i++) {
+				final IMonstersGenerator<MKind, IAnimate> img = generators.get(i);
+				if (!img.may(mk))
+					continue;
+				final IAnimate animate = mf.create(Team.MONSTERS, mk, AIState.WANDERING);
+				statues[sidx] = Statue.createStableStatue(stable, animate);
+				sidx++;
+				assert sidx <= statues.length;
+				if (statues.length == sidx)
+					break outer;
+				continue outer;
+			}
+		}
+		return sidx == statues.length;
+	}
+
+	private /* @Nullable */ Item getReward(SpecialRoomCreatorInput input) {
+		if (reward == null) {
+			final RNG stable = input.getStableRNG();
+			final ItemCategory category = stable.nextBoolean() ? ItemCategory.LIGHT : ItemCategory.MIDDLE;
+			Weapon result = Weapons.getRandom(stable, category);
+			switch (sgik) {
+			case SLAYER_WEAPON:
+				for (SlayingKind sk : SlayingKind.values())
+					result = result.addToRunicKindLevel(sk.toRunicKind(), 1);
+				break;
+			case VAMPIRE_WEAPON:
+				result = result.addToRunicKindLevel(RunicKind.VAMPIRISM, 3);
+				break;
+			}
+			reward = result;
+		}
+		return reward;
+	}
+
+	private static boolean acceptableForSlayerWeapon(MKind mk) {
+		switch (mk) {
+		case BLACK_DRAGON:
+		case BLUE_BABY_DRAGON:
+		case BLUE_DRAGON:
+		case GOBLIN_ASSASSIN:
+		case GOLD_DRAGON:
+		case GREEN_BABY_DRAGON:
+		case GREEN_DRAGON:
+		case KNIGHT:
+		case KOBOLD_WIZARD:
+		case MOUNTAIN_TROLL:
+		case MUD_GOLEM:
+		case OGRE:
+		case OGRE_SHAMAN:
+		case ORC_SHAMAN:
+		case ORC_WITCH:
+		case PINK_SPIDER:
+		case RED_DRAGON:
+		case TROLL:
+		case URUK_HAI:
+		case YOUNG_VAMPIRE:
+			return true;
+		case BLACK_SPIDER:
+		case CHAOS_DANCER:
+		case CHAOS_DOG:
+		case CHAOS_FAIRY:
+		case FAIRY:
+		case GOBLIN:
+		case GOBLIN_KING:
+		case GOBLIN_LEADER:
+		case GOBLIN_NECROMANCER:
+		case GOBLIN_NINJA:
+		case GOBLIN_QUEEN:
+		case KOBOLD:
+		case ORC:
+		case PLAYER:
+		case RAT:
+		case RAT_LEADER:
+		case TOTEM_FURY:
+		case TOTEM_HASTE:
+		case TOTEM_REGENERATION:
+		case TOTEM_SLOWNESS:
+		case TOTEM_TOUGHNESS:
+		case SKELETON:
+		case UNICORN:
+		case WHITE_GHOST:
+		case WHITE_SPIDER:
+			return false;
+		}
+		throw Exceptions.newUnmatchedISE(mk);
+	}
+
+	/**
+	 * @author smelC
+	 */
+	private static enum StatuesGuardedItemKind {
+		SLAYER_WEAPON, VAMPIRE_WEAPON;
+
+		protected QuestKind toQuestKind() {
+			switch (this) {
+			case SLAYER_WEAPON:
+				return QuestKind.SLAYER_WEAPON;
+			case VAMPIRE_WEAPON:
+				return QuestKind.VAMPIRE_WEAPON;
+			}
+			throw Exceptions.newUnmatchedISE(this);
+		}
+	}
+}

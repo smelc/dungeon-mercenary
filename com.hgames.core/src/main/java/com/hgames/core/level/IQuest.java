@@ -37,10 +37,14 @@ public interface IQuest {
 		PETRIFIED_ALLY,
 		/** Room in which an ally can be obtained */
 		PRISONER_ROOM,
+		/** Slayer weapon that makes 4 monsters statues crack when picking it up */
+		SLAYER_WEAPON,
 		/** Treasure room */
 		TREASURE_CHOICE_ROOM,
-		/** Treasure room */
-		VAMPIRE_CROSS;
+		/** Cross triggering a vampire to appear when stepping on it */
+		VAMPIRE_CROSS,
+		/** Vampire weapon that makes 4 vampire statues crack when picking it up */
+		VAMPIRE_WEAPON;
 
 		/**
 		 * @return Something non-null if this quest kind is associated to an
@@ -62,6 +66,9 @@ public interface IQuest {
 				return SpecialRoomKind.ASSASSIN_CORRIDOR;
 			case CLOSING_ROOM_TRAP:
 				return SpecialRoomKind.CLOSING_ROOM_TRAP;
+			case SLAYER_WEAPON:
+			case VAMPIRE_WEAPON:
+				return SpecialRoomKind.STATUES_GUARDED_WEAPON;
 			case TREASURE_CHOICE_ROOM:
 				return SpecialRoomKind.TREASURE_CHOICE_ROOM;
 			case VAMPIRE_CROSS:

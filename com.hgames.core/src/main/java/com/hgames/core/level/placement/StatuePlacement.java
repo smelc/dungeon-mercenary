@@ -93,6 +93,7 @@ public final class StatuePlacement extends InRoomPlacement<Statue> {
 		final Zone zone = dungeon.findRoomOrCorridorContaining(coord);
 		if (zone == null) {
 			assert false;
+			Global.errLog(Tags.GENERATION, "Cannot find room in which statue should be placed: " + statue);
 			return false;
 		}
 

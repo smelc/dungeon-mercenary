@@ -9,6 +9,7 @@ import com.hgames.core.Utils;
 import com.hgames.core.gridelement.IMapCell;
 import com.hgames.core.gridelement.IMapCell.Floor.FloorAttribute;
 import com.hgames.core.gridelement.floor.FloorTerrain;
+import com.hgames.core.level.IQuest.QuestKind;
 import com.hgames.core.level.Level;
 import com.hgames.core.level.LightLevelPlacement;
 import com.hgames.core.level.specialroom.AbstractSpecialRoomCreator;
@@ -35,13 +36,8 @@ import squidpony.squidmath.RNG;
 public class VampireCrossRoomCreator<T> extends AbstractSpecialRoomCreator<T> {
 
 	@Override
-	public int minRoomSize() {
-		return 7; // see getCrossAt
-	}
-
-	@Override
-	public int maxRoomSize() {
-		return 128;
+	public QuestKind getQuestKind() {
+		return QuestKind.VAMPIRE_CROSS;
 	}
 
 	@Override
@@ -52,6 +48,16 @@ public class VampireCrossRoomCreator<T> extends AbstractSpecialRoomCreator<T> {
 	@Override
 	public SpecialRoomZoneRequest getSpecialZoneKind() {
 		return SpecialRoomZoneRequest.CLASSICAL;
+	}
+
+	@Override
+	public int minRoomSize() {
+		return 7; // see getCrossAt
+	}
+
+	@Override
+	public int maxRoomSize() {
+		return 128;
 	}
 
 	@Override

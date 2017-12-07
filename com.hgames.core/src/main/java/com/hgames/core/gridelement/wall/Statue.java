@@ -212,6 +212,11 @@ public final class Statue extends IMapCell.Wall implements Positioned, Wetable {
 		return canCrackEasily;
 	}
 
+	@Override
+	public String toString() {
+		return animate.getMonsterKind() + " statue at " + animate.toCoord();
+	}
+
 	/**
 	 * The various descriptions of statues.
 	 * 

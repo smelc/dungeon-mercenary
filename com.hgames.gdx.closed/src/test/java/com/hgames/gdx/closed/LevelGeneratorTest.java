@@ -17,6 +17,7 @@ import com.hgames.gdx.closed.assets.HAssetManager;
 import com.hgames.gdx.closed.assets.TextMapsInAssetsLoader;
 import com.hgames.gdx.closed.color.ColorCenter;
 import com.hgames.lib.collection.array.ArrayBuilder;
+import com.hgames.lib.collection.multiset.EnumMultiset;
 import com.hgames.rhogue.generation.map.Dungeon;
 
 import squidpony.squidmath.LightRNG;
@@ -56,9 +57,13 @@ public class LevelGeneratorTest {
 		final RNG stable = new RNG(new LightRNG((long) sSeed * Long.MAX_VALUE));
 		final RNG detail = new RNG(new LightRNG((long) dSeed * Long.MAX_VALUE));
 
+		final EnumMultiset<com.hgames.core.player.Class> classes = EnumMultiset
+				.noneOf(com.hgames.core.player.Class.class);
+		classes.add(com.hgames.core.player.Class.ASSASSIN);
+		classes.add(com.hgames.core.player.Class.BARBARIAN);
 		final HAssetManager assetManager = new HAssetManager();
 		final ITextMapsInAssetsLoader assetLoader = new TextMapsInAssetsLoader(assetManager);
-		final LevelGenerator<Color> lg = new DMLevelGenerator<Color>(assetLoader, stable, headless);
+		final LevelGenerator<Color> lg = new DMLevelGenerator<Color>(assetLoader, stable, classes, headless);
 		final HPool pool = new HPoolImpl();
 		final Global global = new Global(pool, Language.ENGLISH, detail);
 		final ArrayBuilder<Color> ab = ColorArrayBuilder.INSTANCE;

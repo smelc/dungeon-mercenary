@@ -44,6 +44,11 @@ public class MonstersFactory implements com.hgames.rhogue.generation.monsters.gr
 		return createWandering(identifier);
 	}
 
+	/** This is the preferred method for building monsters. */
+	public IAnimate create(Team team, MKind mkind, AIState ais) {
+		return create(team, mkind, new AI(ais));
+	}
+
 	public IAnimate create(Team team, MKind mkind, AI mas) {
 		switch (mkind) {
 		case GREEN_BABY_DRAGON:
@@ -164,7 +169,7 @@ public class MonstersFactory implements com.hgames.rhogue.generation.monsters.gr
 
 	// FIXME CH Deprecate me, take AIState in parameter
 	public IAnimate createWandering(Team team, MKind mkind) {
-		return create(team, mkind, new AI(AIState.WANDERING));
+		return create(team, mkind, AIState.WANDERING);
 	}
 
 	/**
@@ -173,7 +178,7 @@ public class MonstersFactory implements com.hgames.rhogue.generation.monsters.gr
 	 */
 	// FIXME CH Deprecate me, take AIState in parameter
 	public IAnimate createWandering(MKind mkind) {
-		return create(mkind.getDefaultTeam(), mkind, new AI(AIState.WANDERING));
+		return create(mkind.getDefaultTeam(), mkind, AIState.WANDERING);
 	}
 
 	// Method below should NOT ignore the Team

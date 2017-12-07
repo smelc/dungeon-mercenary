@@ -14,6 +14,7 @@ import com.hgames.core.gridelement.IMapCell.Floor.FloorAttribute;
 import com.hgames.core.item.IItemGenerator;
 import com.hgames.core.item.Item;
 import com.hgames.core.level.IEventHandler;
+import com.hgames.core.level.IQuest.QuestKind;
 import com.hgames.core.level.Level;
 import com.hgames.core.level.LightLevelPlacement;
 import com.hgames.core.level.specialroom.AbstractSpecialRoomCreator;
@@ -41,13 +42,8 @@ import squidpony.squidmath.RNG;
 public class TreasureChoiceRoomCreator<T> extends AbstractSpecialRoomCreator<T> {
 
 	@Override
-	public int minRoomSize() {
-		return 6;
-	}
-
-	@Override
-	public int maxRoomSize() {
-		return 24;
+	public QuestKind getQuestKind() {
+		return QuestKind.TREASURE_CHOICE_ROOM;
 	}
 
 	@Override
@@ -58,6 +54,16 @@ public class TreasureChoiceRoomCreator<T> extends AbstractSpecialRoomCreator<T> 
 	@Override
 	public SpecialRoomZoneRequest getSpecialZoneKind() {
 		return SpecialRoomZoneRequest.CLASSICAL;
+	}
+
+	@Override
+	public int minRoomSize() {
+		return 6;
+	}
+
+	@Override
+	public int maxRoomSize() {
+		return 24;
 	}
 
 	@Override

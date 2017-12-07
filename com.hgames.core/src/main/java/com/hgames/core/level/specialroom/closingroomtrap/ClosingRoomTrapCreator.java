@@ -17,6 +17,7 @@ import com.hgames.core.item.spell.Spell.SpellKind;
 import com.hgames.core.item.spell.SpellImpl;
 import com.hgames.core.level.BarrelKind;
 import com.hgames.core.level.IEventHandler;
+import com.hgames.core.level.IQuest.QuestKind;
 import com.hgames.core.level.Level;
 import com.hgames.core.level.LightLevelPlacement;
 import com.hgames.core.level.specialroom.AbstractSpecialRoomCreator;
@@ -51,6 +52,11 @@ public class ClosingRoomTrapCreator<T> extends AbstractSpecialRoomCreator<T> {
 	@Override
 	public int maxRoomSize() {
 		return 20;
+	}
+
+	@Override
+	public QuestKind getQuestKind() {
+		return QuestKind.CLOSING_ROOM_TRAP;
 	}
 
 	@Override

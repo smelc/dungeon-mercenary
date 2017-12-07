@@ -348,4 +348,8 @@ public class DMMonsterGenerator extends IMonsterGenerator.AbstractRuleThemAll {
 		throw Utils.newUnmatchedISE(mkind);
 	}
 
+	@Override
+	public boolean may(MKind u) {
+		return 0 < likeliness(u);
+	}
 }

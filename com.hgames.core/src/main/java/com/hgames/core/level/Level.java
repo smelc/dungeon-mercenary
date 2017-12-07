@@ -223,7 +223,7 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 	public final LevelExtras<T> extras = new LevelExtras<T>(this);
 	private transient CanGo canGo = new CanGo(this);
 
-	public static final int STARTING_DEPTH = 1;
+	public static final int STARTING_DEPTH = 9;
 
 	public static final int MAX_DEPTH = 14;
 
@@ -430,7 +430,7 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 			}
 
 			/* Record creation */
-			questsDone.add(srcreator.getSpecialRoomKind().toQuestKind());
+			questsDone.add(srcreator.getQuestKind());
 
 			if (availables.isEmpty())
 				/* Cannot add additional rooms */

@@ -5,6 +5,7 @@ import java.util.Set;
 import com.hgames.core.Utils;
 import com.hgames.core.gridelement.IMapCell;
 import com.hgames.core.gridelement.IMapCell.Floor.FloorAttribute;
+import com.hgames.core.level.IQuest.QuestKind;
 import com.hgames.core.level.Level;
 import com.hgames.core.level.specialroom.AbstractSpecialRoomCreator;
 import com.hgames.core.level.specialroom.SpecialRoomCreatorInput;
@@ -18,9 +19,11 @@ import com.hgames.rhogue.zone.Zones;
 import squidpony.squidmath.Coord;
 
 /**
+ * Implememtation of the {@link QuestKind#ASSASSIN_CORRIDOR} quest.
+ * 
  * @author smelC
  */
-public class AssassinCorridorCreator<T> extends AbstractSpecialRoomCreator<T> {
+public final class AssassinCorridorCreator<T> extends AbstractSpecialRoomCreator<T> {
 
 	@Override
 	public SpecialRoomKind getSpecialRoomKind() {
@@ -30,6 +33,11 @@ public class AssassinCorridorCreator<T> extends AbstractSpecialRoomCreator<T> {
 	@Override
 	public SpecialRoomZoneRequest getSpecialZoneKind() {
 		return SpecialRoomZoneRequest.CORRIDOR;
+	}
+
+	@Override
+	public final QuestKind getQuestKind() {
+		return QuestKind.ASSASSIN_CORRIDOR;
 	}
 
 	@Override

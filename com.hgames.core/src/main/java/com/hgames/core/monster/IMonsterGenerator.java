@@ -302,6 +302,10 @@ public interface IMonsterGenerator extends IMonstersGenerator<MKind, IAnimate> {
 			IMonsterGenerator.Skeleton.defaultGroupify(stable, monsters);
 		}
 
+		@Override
+		public boolean may(MKind u) {
+			return first.may(u) || second.may(u);
+		}
 	}
 
 	/**

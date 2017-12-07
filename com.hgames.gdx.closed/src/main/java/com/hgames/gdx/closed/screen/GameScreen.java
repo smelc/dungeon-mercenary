@@ -81,9 +81,15 @@ public class GameScreen extends AbstractScreen<Color> {
 		final ITextMapsInAssetsLoader textMapInAssetsLoader = new TextMapsInAssetsLoader(getAssetManager());
 		final LevelGenerator<Color> lg;
 		final boolean headless = false;
-		if (save == null)
-			lg = new DMLevelGenerator<Color>(textMapInAssetsLoader, rng, headless);
-		else {
+		if (save == null) {
+			assert players != null;
+			final EnumMultiset<com.hgames.core.player.Class> classes = EnumMultiset
+					.noneOf(com.hgames.core.player.Class.class);
+			final int nbp = players.size();
+			for (int i = 0; i < nbp; i++)
+				classes.add(players.get(i).getClazz());
+			lg = new DMLevelGenerator<Color>(textMapInAssetsLoader, rng, classes, headless);
+		} else {
 			lg = save.lg;
 			lg.reinit(textMapInAssetsLoader, rng);
 		}

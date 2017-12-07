@@ -50,7 +50,7 @@ public class AndroidOrDesktopPlatformDependent extends PlatformDependent {
 	}
 
 	@Override
-	public GdxGameJolt buildGdxGameJolt(String[] commandLine) {
+	public /* @Nullable */ GdxGameJolt buildGdxGameJolt(String[] commandLine) {
 		if (commandLine.length < 2)
 			return null;
 

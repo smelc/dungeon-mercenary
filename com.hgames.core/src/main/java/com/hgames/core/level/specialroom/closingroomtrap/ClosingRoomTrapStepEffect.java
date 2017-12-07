@@ -36,6 +36,8 @@ import squidpony.squidmath.Coord;
 
 /**
  * @author smelC
+ * @param <T>
+ *            The type of colors.
  */
 final class ClosingRoomTrapStepEffect<T> implements IEventHandler<T> {
 

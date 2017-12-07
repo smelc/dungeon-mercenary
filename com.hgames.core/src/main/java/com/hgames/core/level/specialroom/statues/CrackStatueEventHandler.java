@@ -27,8 +27,10 @@ import squidpony.squidmath.Coord;
  * 
  * @author smelC
  * @see CrackStatueEvent
+ * @param <T>
+ *            The type of colors.
  */
-class CrackStatueEventHandler<T> implements IEventHandler<T> {
+final class CrackStatueEventHandler<T> implements IEventHandler<T> {
 
 	private final Coord statue;
 	private final /* @Nullable */ Set<Coord> dist1;

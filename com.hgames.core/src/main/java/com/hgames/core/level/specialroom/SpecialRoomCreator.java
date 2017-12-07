@@ -2,6 +2,8 @@ package com.hgames.core.level.specialroom;
 
 import java.util.List;
 
+import com.hgames.core.level.IQuest.QuestKind;
+
 /**
  * @author smelC
  * @param <T>
@@ -15,10 +17,14 @@ public interface SpecialRoomCreator<T> {
 	 */
 	public /* @Nullable */ List<SpecialRoomCreatorResult<T>> create(SpecialRoomCreatorInput input);
 
+	/** @return The quest for which this creator applies */
+	public QuestKind getQuestKind();
+
 	/**
 	 * @return The kind of room that {@code this} creates.
 	 */
 	public SpecialRoomKind getSpecialRoomKind();
 
 	public SpecialRoomZoneRequest getSpecialZoneKind();
+
 }

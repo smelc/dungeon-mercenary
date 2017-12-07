@@ -34,8 +34,8 @@ public final class SpecialRoomCreatorResult<T> {
 	 * @param zone
 	 *            The zone used (the one given by the API) or null.
 	 * @param book
-	 *            Whether {@code zone} must be booked, i.e. made available for other
-	 *            special room creators.
+	 *            Whether {@code zone} must be booked, i.e. made unavailable for
+	 *            other special room creators.
 	 * @param stepEffect
 	 *            The step effect to install in the Level, or null if none.
 	 * @param requiresAnotherRoom

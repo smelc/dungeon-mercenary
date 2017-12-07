@@ -18,6 +18,7 @@ import com.hgames.core.item.spell.SpellImpl;
 import com.hgames.core.level.Level;
 import com.hgames.core.level.LevelGenerator;
 import com.hgames.core.level.specialroom.SpecialRoomCreator;
+import com.hgames.lib.collection.multiset.EnumMultiset;
 import com.hgames.lib.color.IColor;
 import com.hgames.rhogue.Tags;
 
@@ -299,7 +300,11 @@ final class DMItemGenerator extends IItemGenerator.Skeleton {
 		System.out.println("About to generate items until depth " + Level.MAX_DEPTH);
 		final DMItemGenerator igen = new DMItemGenerator();
 		final RNG stable = new RNG(new LightRNG());
-		final LevelGenerator<IColor> lgen = new DMLevelGenerator<IColor>(null, stable, true);
+		final EnumMultiset<com.hgames.core.player.Class> classes = EnumMultiset
+				.noneOf(com.hgames.core.player.Class.class);
+		classes.add(com.hgames.core.player.Class.MAGE_WANNABE);
+		classes.add(com.hgames.core.player.Class.ELEMENTS_CONJUROR);
+		final LevelGenerator<IColor> lgen = new DMLevelGenerator<IColor>(null, stable, classes, true);
 		for (int i = 1; i <= Level.MAX_DEPTH; i++) {
 			System.out.println("At depth " + i + ":");
 			for (Item item : igen.getItems(stable, i))
@@ -312,6 +317,7 @@ final class DMItemGenerator extends IItemGenerator.Skeleton {
 					case CLOSING_ROOM_TRAP:
 					case CRACKING_STATUE:
 					case PRISONER_ROOM:
+					case STATUES_GUARDED_WEAPON:
 					case VAMPIRE_CROSS:
 						continue;
 					case TREASURE_CHOICE_ROOM:

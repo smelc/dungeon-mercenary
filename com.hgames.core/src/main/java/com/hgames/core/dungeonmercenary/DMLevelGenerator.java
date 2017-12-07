@@ -40,6 +40,7 @@ import com.hgames.core.level.specialroom.SpecialRoomKind;
 import com.hgames.core.level.specialroom.assassincorridor.AssassinCorridorCreator;
 import com.hgames.core.level.specialroom.closingroomtrap.ClosingRoomTrapCreator;
 import com.hgames.core.level.specialroom.statues.CrackingStatueRoomCreator;
+import com.hgames.core.level.specialroom.statuesguardeditem.StatuesGuardedItemCreator;
 import com.hgames.core.level.specialroom.treasurechoiceroom.TreasureChoiceRoomCreator;
 import com.hgames.core.level.specialroom.vampirecross.VampireCrossRoomCreator;
 import com.hgames.core.monster.HMonstersGenerator;
@@ -96,10 +97,13 @@ public class DMLevelGenerator<T> implements LevelGenerator<T> {
 	/**
 	 * @param assetLoader
 	 * @param stable
+	 * @param players
+	 *            The classes of players.
 	 * @param headless
 	 *            Give {@code false} to avoid requiring a working AssetLoader.
 	 */
-	public DMLevelGenerator(ITextMapsInAssetsLoader assetLoader, RNG stable, boolean headless) {
+	public DMLevelGenerator(ITextMapsInAssetsLoader assetLoader, RNG stable,
+			EnumMultiset<com.hgames.core.player.Class> players, boolean headless) {
 		reinit(assetLoader, stable);
 		/* 1/8 chance */
 		this.mastersOfficeAtDepth3 = !headless && stable.nextInt(8) == 0;
@@ -110,7 +114,7 @@ public class DMLevelGenerator<T> implements LevelGenerator<T> {
 		this.img = new DMNewNewMonsterGenerator();
 		if (mastersOfficeAtDepth3)
 			img.markGenerated(MKind.KOBOLD_WIZARD);
-		this.quests = new DMQuestGenerator(stable);
+		this.quests = new DMQuestGenerator(stable, players);
 	}
 
 	/**
@@ -468,6 +472,9 @@ public class DMLevelGenerator<T> implements LevelGenerator<T> {
 				continue;
 			case PRISONER_ROOM:
 				Global.errLog(Tags.QUESTS, "Special room creator for " + quest + " isn't implemented yet");
+				continue;
+			case STATUES_GUARDED_WEAPON:
+				result.add(StatuesGuardedItemCreator.<T>create(quest));
 				continue;
 			case TREASURE_CHOICE_ROOM:
 				result.add(new TreasureChoiceRoomCreator<T>());

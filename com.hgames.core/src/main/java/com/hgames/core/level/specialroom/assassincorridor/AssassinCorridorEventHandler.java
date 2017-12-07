@@ -30,8 +30,10 @@ import squidpony.squidmath.Coord;
 
 /**
  * @author smelC
+ * @param <T>
+ *            The type of colors.
  */
-public class AssassinCorridorEventHandler<T> implements IEventHandler<T> {
+final class AssassinCorridorEventHandler<T> implements IEventHandler<T> {
 
 	private final Rectangle corridor;
 
@@ -42,7 +44,7 @@ public class AssassinCorridorEventHandler<T> implements IEventHandler<T> {
 
 	private static final long serialVersionUID = 8989785949074976704L;
 
-	public AssassinCorridorEventHandler(Rectangle corridor) {
+	AssassinCorridorEventHandler(Rectangle corridor) {
 		this.corridor = corridor;
 	}
 

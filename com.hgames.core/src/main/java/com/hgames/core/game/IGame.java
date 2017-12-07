@@ -282,7 +282,7 @@ public interface IGame<T> extends com.hgames.rhogue.game.IGame<Level<T>, IAnimat
 		}
 
 		@Override
-		public IMessages getMessages() {
+		public final IMessages getMessages() {
 			return getGlobal().messages;
 		}
 

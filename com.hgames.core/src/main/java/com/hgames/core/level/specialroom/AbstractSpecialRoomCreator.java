@@ -3,7 +3,9 @@ package com.hgames.core.level.specialroom;
 import java.util.BitSet;
 import java.util.List;
 
+import com.hgames.core.Global;
 import com.hgames.lib.collection.list.Lists;
+import com.hgames.rhogue.Tags;
 import com.hgames.rhogue.zone.Zone;
 
 /**
@@ -14,6 +16,8 @@ import com.hgames.rhogue.zone.Zone;
  *            The type of colors.
  */
 public abstract class AbstractSpecialRoomCreator<T> implements SpecialRoomCreator<T> {
+
+	protected boolean shouldBeRemoved = false;
 
 	/**
 	 * @return The minimum room size that this creator requests.
@@ -80,6 +84,12 @@ public abstract class AbstractSpecialRoomCreator<T> implements SpecialRoomCreato
 				booked.set(i);
 				return result;
 			}
+			if (shouldBeRemoved()) {
+				if (Global.DEBUG)
+					Global.infoLog(Tags.GENERATION, getClass().getSimpleName() + " gives up early on.");
+				/* No point continuing */
+				return null;
+			}
 		}
 		return null;
 	}
@@ -99,4 +109,12 @@ public abstract class AbstractSpecialRoomCreator<T> implements SpecialRoomCreato
 	 */
 	protected abstract SpecialRoomCreatorResult<T> create(SpecialRoomCreatorInput input, Zone candidate, int callIdx);
 
+	/**
+	 * @return Whether this creator should be removed. Some creators remark early on
+	 *         that they aren't fitted for the current level and use this to avoid
+	 *         useless search.
+	 */
+	protected boolean shouldBeRemoved() {
+		return shouldBeRemoved;
+	}
 }

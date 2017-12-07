@@ -5,6 +5,7 @@ import java.util.Map;
 
 import com.hgames.core.Global;
 import com.hgames.core.Utils;
+import com.hgames.core.color.MudColors;
 import com.hgames.core.color.UndeadDesolationGridColors;
 import com.hgames.core.game.IQuestGenerator;
 import com.hgames.core.level.IQuest.QuestKind;
@@ -21,6 +22,9 @@ import squidpony.squidmath.RNG;
  */
 class DMQuestGenerator implements IQuestGenerator {
 
+	/** The classes of players */
+	protected final EnumMultiset<com.hgames.core.player.Class> players;
+
 	/** It is complete for {@link #getFirstDepth()}-{@link #getLastDepth()} */
 	private final Map<Integer, EnumMultiset<QuestKind>> todos;
 
@@ -32,7 +36,8 @@ class DMQuestGenerator implements IQuestGenerator {
 	/**
 	 * @param rng
 	 */
-	public DMQuestGenerator(RNG rng) {
+	public DMQuestGenerator(RNG rng, EnumMultiset<com.hgames.core.player.Class> players) {
+		this.players = players;
 		this.todos = new HashMap<Integer, EnumMultiset<QuestKind>>();
 
 		final int firstDepth = getFirstDepth();
@@ -99,6 +104,7 @@ class DMQuestGenerator implements IQuestGenerator {
 	private static final int GK_MAX_DEPTH = 6;
 	private static final int GQ_MAX_DEPTH = 5;
 	private static final int PA_MAX_DEPTH = Level.MAX_DEPTH - 2;
+	private static final int SW_MAX_DEPTH = MudColors.END_DEPTH;
 	private static final int VC_MAX_DEPTH = UndeadDesolationGridColors.END_DEPTH;
 
 	/**
@@ -176,18 +182,17 @@ class DMQuestGenerator implements IQuestGenerator {
 			else
 				return 0;
 		case PETRIFIED_ALLY: {
-			return 1;
-			// final int dones = grandMix.count(QuestKind.PETRIFIED_ALLY);
-			// if (2 <= dones)
-			// /**
-			// * No more, since we don't have a lot of different allies ({@link MKind} whose
-			// * {@link MKind#getDefaultTeam() default team} is {@link Team#PLAYER_ALLIES})
-			// */
-			// return 0;
-			// if (6 <= depth && depth <= PA_MAX_DEPTH)
-			// return grandMix.contains(QuestKind.PETRIFIED_ALLY) ? /* 2% */ 66 : /* 3% */
-			// 33;
-			// return 0;
+			final int dones = grandMix.count(QuestKind.PETRIFIED_ALLY);
+			if (2 <= dones)
+				/**
+				 * No more, since we don't have a lot of different allies ({@link MKind} whose
+				 * {@link MKind#getDefaultTeam() default team} is {@link Team#PLAYER_ALLIES})
+				 */
+				return 0;
+			if (6 <= depth && depth <= PA_MAX_DEPTH)
+				return grandMix.contains(QuestKind.PETRIFIED_ALLY) ? /* 2% */ 66 : /* 3% */
+						33;
+			return 0;
 		}
 		case PRISONER_ROOM:
 			if (depth <= 2 || Level.MAX_DEPTH - 1 <= depth)
@@ -195,6 +200,15 @@ class DMQuestGenerator implements IQuestGenerator {
 				return 0;
 			/* 16% */
 			return 6 + (grandMix.count(QuestKind.PRISONER_ROOM) * 2);
+		case SLAYER_WEAPON:
+			return 1;
+		// if (depth <= UndeadDesolationGridColors.END_DEPTH ||
+		// grandMix.contains(QuestKind.SLAYER_WEAPON))
+		// return 0;
+		// if (SW_MAX_DEPTH < depth)
+		// return 0;
+		// /* 5% */
+		// return 20;
 		case TREASURE_CHOICE_ROOM:
 			/* We aim for a room every 4 depths */
 			final int dones = grandMix.count(QuestKind.TREASURE_CHOICE_ROOM);
@@ -218,6 +232,13 @@ class DMQuestGenerator implements IQuestGenerator {
 				return 8;
 			else
 				return 0;
+		case VAMPIRE_WEAPON:
+			return 1;
+		// if (depth < UndeadDesolationGridColors.END_DEPTH ||
+		// grandMix.contains(QuestKind.VAMPIRE_WEAPON))
+		// return 0;
+		// /* 5% */
+		// return 20;
 		}
 		throw Utils.newUnmatchedISE(qk);
 	}
@@ -258,10 +279,14 @@ class DMQuestGenerator implements IQuestGenerator {
 			return downwardDepth <= PA_MAX_DEPTH;
 		case PRISONER_ROOM:
 			return true;
+		case SLAYER_WEAPON:
+			return downwardDepth <= SW_MAX_DEPTH;
 		case TREASURE_CHOICE_ROOM:
 			return false;
 		case VAMPIRE_CROSS:
 			return downwardDepth <= VC_MAX_DEPTH;
+		case VAMPIRE_WEAPON:
+			return true;
 		}
 		throw Exceptions.newUnmatchedISE(qk);
 	}

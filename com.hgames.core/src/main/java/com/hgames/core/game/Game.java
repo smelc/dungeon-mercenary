@@ -26,7 +26,6 @@ import com.hgames.core.attack.IAttackSolver.Spatter;
 import com.hgames.core.attack.IAttacker;
 import com.hgames.core.attack.SwordSpecialAttackSolver;
 import com.hgames.core.color.HColorCenter;
-import com.hgames.core.dungeonmercenary.DMLevelGenerator;
 import com.hgames.core.effect.EffectKind;
 import com.hgames.core.grid.DrawOptions;
 import com.hgames.core.gridelement.IAnimate;
@@ -164,12 +163,8 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 		} else
 			scheduler.reinit(this);
 
-		if (save == null)
-			this.lg = new DMLevelGenerator<T>(gi.textMaploader, stable, gi.headless);
-		else {
-			this.lg = save.lg;
-			assert this.lg.isInitialized();
-		}
+		this.lg = save == null ? gi.lg : save.lg;
+		assert this.lg.isInitialized();
 
 		if (save == null) {
 			/* Create the first level */

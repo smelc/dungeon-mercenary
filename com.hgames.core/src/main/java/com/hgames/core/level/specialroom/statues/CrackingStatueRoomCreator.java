@@ -71,25 +71,18 @@ public class CrackingStatueRoomCreator<T> extends AbstractSpecialRoomCreator<T> 
 	 * @param qk
 	 *            The quest to honor
 	 */
-	public static <T> CrackingStatueRoomCreator<T> create(QuestKind qk) {
-		switch (qk) {
-		case CRACKING_STATUE:
-			return new CrackingStatueRoomCreator<T>(CrackingRoomKind.CRACKING_MONSTER);
-		case PETRIFIED_ALLY:
-			return new CrackingStatueRoomCreator<T>(CrackingRoomKind.PETRIFIED_ALLY);
-		case ABANDONED_THRONE_ROOM:
-		case ASSASSIN_CORRIDOR:
-		case CEMETERY:
-		case CLOSING_ROOM_TRAP:
-		case GOBLIN_KING:
-		case GOBLIN_QUEEN:
-		case PRISONER_ROOM:
-		case TREASURE_CHOICE_ROOM:
-		case VAMPIRE_CROSS:
-			/* Should not happen */
-			return null;
+	public static <T> /* @Nullable */ CrackingStatueRoomCreator<T> create(QuestKind qk) {
+		for (CrackingRoomKind crk : CrackingRoomKind.values()) {
+			if (crk.toQuestKind() == qk)
+				return new CrackingStatueRoomCreator<T>(crk);
 		}
-		throw Exceptions.newUnmatchedISE(qk);
+		/* Should not happen */
+		return null;
+	}
+
+	@Override
+	public QuestKind getQuestKind() {
+		return crk.toQuestKind();
 	}
 
 	@Override
@@ -332,5 +325,15 @@ public class CrackingStatueRoomCreator<T> extends AbstractSpecialRoomCreator<T> 
 		 * {@link TextNote} giving a hint.
 		 */
 		PETRIFIED_ALLY;
+
+		protected QuestKind toQuestKind() {
+			switch (this) {
+			case CRACKING_MONSTER:
+				return QuestKind.CRACKING_STATUE;
+			case PETRIFIED_ALLY:
+				return QuestKind.PETRIFIED_ALLY;
+			}
+			throw Exceptions.newUnmatchedISE(this);
+		}
 	}
 }
