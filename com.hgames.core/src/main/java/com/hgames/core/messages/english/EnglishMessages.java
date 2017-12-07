@@ -785,7 +785,7 @@ public final class EnglishMessages extends MessagesSkeleton {
 				result.addText("So much liquid dripped on this piece of parchment that it is unreadable.");
 				break;
 			case COVERED_WITH_BLOOD:
-				result.addText("This parchment is covered with blood and gore. You cannot decipher a single line.");
+				result.addText("This parchment is covered in blood and gore. You cannot decipher a single line.");
 				break;
 			}
 			return result;
@@ -809,7 +809,7 @@ public final class EnglishMessages extends MessagesSkeleton {
 
 	@Override
 	public String theFloorIsCoveredWithLuxuousCarpets() {
-		return "The floor is covered with luxurious carpets.";
+		return "The floor is covered in luxurious carpets.";
 	}
 
 	@Override
@@ -2324,7 +2324,7 @@ public final class EnglishMessages extends MessagesSkeleton {
 		final StringBuilder result = new StringBuilder();
 		result.append("The ");
 		result.append(en_presentPotion(pk));
-		result.append(" potion's content uselessly spills on ");
+		result.append(" potion liquid uselessly spills on ");
 		int dones = 0;
 		final Iterator<MapCellKind> it = spiltOn.iterator();
 		while (it.hasNext()) {
@@ -2357,8 +2357,8 @@ public final class EnglishMessages extends MessagesSkeleton {
 		result.append("The ");
 		result.append(en_presentPotion(potion));
 		result.append(" ");
-		result.append("potion's ");
-		result.append(splashOrDrip ? "content" : "liquid");
+		result.append("potion ");
+		result.append(splashOrDrip ? "contents" : "liquid");
 		result.append(" ");
 		result.append(splashOrDrip ? "splashes" : "slowly drips on");
 		switch (wet.getWetKind()) {
@@ -2381,7 +2381,7 @@ public final class EnglishMessages extends MessagesSkeleton {
 		final StringBuilder result = new StringBuilder();
 		result.append("As the ");
 		result.append(en_presentPotion(pk));
-		result.append("'s flask breaks, ");
+		result.append(" flask breaks, ");
 		if (animate.isPlayer())
 			result.append("you are");
 		else {
@@ -2389,7 +2389,7 @@ public final class EnglishMessages extends MessagesSkeleton {
 			result.append(presentMonsterKind(animate.getMonsterKind()));
 			result.append(" is");
 		}
-		result.append(" covered with its content!");
+		result.append(" covered in liquid!");
 		return result.toString();
 	}
 
@@ -2611,7 +2611,7 @@ public final class EnglishMessages extends MessagesSkeleton {
 			if (drinkOrSpill)
 				return "You drink the negation potion and dies…";
 			else
-				return "As the negation's potion flask explodes, you are covered with its content; and dies…";
+				return "As the negation potion flask explodes, you are covered in its liquid; and dies…";
 		} else {
 			final StringBuilder result = new StringBuilder();
 			final MKind mk = animate.getMonsterKind();
@@ -2620,9 +2620,9 @@ public final class EnglishMessages extends MessagesSkeleton {
 				result.append(presentMonsterKind(mk));
 				result.append(" drinks a negation potion and dies.");
 			} else {
-				result.append("As the negation's potion flask explodes, the ");
+				result.append("As the negation potion flask explodes, the ");
 				result.append(presentMonsterKind(mk));
-				result.append(" is covered with its content and vanishes.");
+				result.append(" is covered in its liquid and vanishes.");
 			}
 			return result.toString();
 		}

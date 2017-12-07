@@ -242,9 +242,12 @@ public class PotionSolver<T> extends ThrowableItemSolver<T, Potion> {
 		if (Global.DEBUG)
 			Global.infoLog(Tags.GAME, "Solving " + (solveSpill ? "spill" : "drink") + " of " + item + " on " + ae);
 		final IMessages messages = game.getMessages();
-		if (solveSpill)
-			game.getMessageService().write(messages.thePotionSpillsOnTheFoo(ae, item));
-		else {
+		final boolean killedByNegation = item == Potion.NEGATION && ae.getMonsterKind().isAnimatedPurelyByMagic();
+		if (solveSpill) {
+			if (!killedByNegation)
+				game.getMessageService().write(messages.thePotionSpillsOnTheFoo(ae, item));
+			/* else another message written below */
+		} else {
 			if (ae.isPlayer())
 				game.getAchievementsCenter().recordAchievement(Achievement.BARFLY);
 			ae.getInventory().removeOne(item);
@@ -323,7 +326,7 @@ public class PotionSolver<T> extends ThrowableItemSolver<T, Potion> {
 			return;
 		}
 		case NEGATION: {
-			if (ae.getMonsterKind().isAnimatedPurelyByMagic()) {
+			if (killedByNegation) {
 				@SuppressWarnings("unchecked")
 				final Level<T> level = (Level<T>) ae.getLevel();
 				ae.kill();
