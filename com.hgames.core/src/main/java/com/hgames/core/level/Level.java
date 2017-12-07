@@ -223,7 +223,7 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 	public final LevelExtras<T> extras = new LevelExtras<T>(this);
 	private transient CanGo canGo = new CanGo(this);
 
-	public static final int STARTING_DEPTH = 9;
+	public static final int STARTING_DEPTH = 1;
 
 	public static final int MAX_DEPTH = 14;
 
@@ -304,7 +304,7 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 
 		/* This method consumes 'items' and mutes #floors */
 		placement.placeChests(lg.getNumberOfChests(depth), items, mandatoryPath);
-		placement.getBarrels().placeBarrels(lg, instructions, dprepper);
+		placement.getBarrels().placeBarrels(lg, dprepper);
 		placement.placeAltars(lg.getAltars(), dprepper);
 
 		final EnumMultiset<QuestKind> questsDone = EnumMultiset.noneOf(QuestKind.class);

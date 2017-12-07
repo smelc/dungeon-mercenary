@@ -352,9 +352,10 @@ public interface IMapCell extends com.hgames.rhogue.grid.IMapCell, Serializable 
 		}
 
 		public boolean hasAnyAttribute() {
-			for (FloorAttribute fa : FloorAttribute.values())
+			for (FloorAttribute fa : FloorAttribute.values()) {
 				if (hasAttribute(fa))
 					return true;
+			}
 			return false;
 		}
 

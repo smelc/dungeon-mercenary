@@ -63,14 +63,11 @@ import squidpony.squidmath.RNG;
  */
 public class LevelPlacement extends LightLevelPlacement {
 
-	protected final /* @Nullable */ ILevelBuildingInstructions instructions;
-
 	protected final MonstersFactory monstersFactory;
 
 	protected LevelPlacement(Level<?> level, /* @Nullable */ ILevelBuildingInstructions instructions, RNG stable,
 			RNG detail) {
-		super(level, stable, detail);
-		this.instructions = instructions;
+		super(level, instructions, stable, detail);
 		this.monstersFactory = MonstersFactory.get();
 	}
 

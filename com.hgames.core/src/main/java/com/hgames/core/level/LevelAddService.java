@@ -106,7 +106,7 @@ class LevelAddService<T> implements ILevelAddService<T> {
 
 	@Override
 	public boolean addBarrelCloseTo(RNG stable, RNG detail, BarrelKind bk, Coord where, boolean dry) {
-		final LightLevelPlacement placement = new LightLevelPlacement(level, stable, detail);
+		final LightLevelPlacement placement = new LightLevelPlacement(level, null, stable, detail);
 		boolean placed = placement.placeBarrel(null, where, bk, dry);
 		if (placed)
 			return true;

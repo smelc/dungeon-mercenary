@@ -38,12 +38,17 @@ public final class BarrelPlacement extends LightLevelPlacement {
 	private static final Coord[] FOUR_CORNERS = new Coord[4];
 	private static final List<Direction> GOOD_DIRS = new ArrayList<Direction>();
 
-	public BarrelPlacement(Level<?> level, RNG stable, RNG detail) {
-		super(level, stable, detail);
+	public BarrelPlacement(Level<?> level, ILevelBuildingInstructions instructions, RNG stable, RNG detail) {
+		super(level, instructions, stable, detail);
 	}
 
 	/** Method called when building a level */
-	public void placeBarrels(LevelGenerator<?> lg, ILevelBuildingInstructions instructions, DungeonPrepper gmap) {
+	public void placeBarrels(LevelGenerator<?> lg, DungeonPrepper gmap) {
+		if (instructions == null) {
+			assert false;
+			return;
+		}
+
 		final Map<Coord, BarrelKind> barrels = instructions.getBarrels();
 		if (barrels != null) {
 			placeBarrelsAsInstructed(barrels);

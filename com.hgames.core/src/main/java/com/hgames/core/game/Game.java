@@ -593,7 +593,6 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 		case BOMB:
 			/* Because only the player can plant bombs for now */
 			attackerIsPlayer = true;
-			assert attacker instanceof IAnimate;
 			break;
 		case POISON:
 			Global.errLog(Tags.GAME,
@@ -605,7 +604,7 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 		assert attackerIsPlayer != null;
 
 		if (attackerIsPlayer) {
-			assert attacker instanceof IAnimate;
+			// assert attacker instanceof IAnimate; <- nope, case BOMB
 			if (attacker instanceof IAnimate) {
 				/* Contribute to kill list */
 				/* Giving 'false': what if you just died ? */

@@ -1,6 +1,7 @@
 package com.hgames.core.level.placement;
 
 import java.util.ArrayList;
+import java.util.BitSet;
 import java.util.Iterator;
 import java.util.List;
 import java.util.NoSuchElementException;
@@ -43,7 +44,7 @@ public abstract class InRoomPlacement<T> extends SkeletalPlacement {
 	 * @param dry
 	 * @return Whether {@code t} could be placed.
 	 */
-	public boolean place(HPool pool, T t, boolean dry) {
+	public final boolean place(HPool pool, T t, boolean dry) {
 		final ArrayList<Zone> rooms = pool.obtainALZ();
 		try {
 			final Dungeon dungeon = level.getMapService().getDungeon();
@@ -82,21 +83,36 @@ public abstract class InRoomPlacement<T> extends SkeletalPlacement {
 	public abstract boolean place(Coord coord, T t, boolean dry);
 
 	/**
-	 * @param coord
+	 * @param coords
+	 * @param filter
+	 *            an optional filter on indexes of {@code coords} that are
+	 *            acceptable
 	 * @param t
 	 * @param dry
 	 * @return Whether {@code t} can be placed/was placed (according to {@code dry})
-	 *         at {@code coord}.
+	 *         in {@code coords}.
 	 */
-	public boolean placeInZone(Zone zone, T t, boolean dry) {
-		final List<Coord> coords = withinZone(zone);
+	public final boolean placeInList(List<Coord> coords, /* @Nullable */ BitSet filter, T t, boolean dry) {
 		final int sz = coords.size();
 		for (int i = 0; i < sz; i++) {
+			if (filter != null && !filter.get(i))
+				continue;
 			final Coord coord = coords.get(i);
 			if (place(coord, t, dry))
 				return true;
 		}
 		return false;
+	}
+
+	/**
+	 * @param zone
+	 * @param t
+	 * @param dry
+	 * @return Whether {@code t} can be placed/was placed (according to {@code dry})
+	 *         in {@code zone} (according to {@link #withinZone(Zone)}).
+	 */
+	public final boolean placeInZone(Zone zone, T t, boolean dry) {
+		return placeInList(withinZone(zone), null, t, dry);
 	}
 
 	/**
@@ -107,7 +123,7 @@ public abstract class InRoomPlacement<T> extends SkeletalPlacement {
 	 * @param dry
 	 * @return The number of elements placed.
 	 */
-	public int placeAll(HPool pool, List<T> ts, boolean dry) {
+	public final int placeAll(HPool pool, List<T> ts, boolean dry) {
 		final int nbt = ts.size();
 		int result = 0;
 		if (nbt == 0)
@@ -163,7 +179,7 @@ public abstract class InRoomPlacement<T> extends SkeletalPlacement {
 	 * @return An {@link Iterable} that is consistent with {@link #place} and
 	 *         {@link #placeAll}.
 	 */
-	public Iterable<Coord> getPlacementIterable(boolean zshuffle) {
+	public final Iterable<Coord> getPlacementIterable(boolean zshuffle) {
 		final Dungeon dungeon = level.getMapService().getDungeon();
 		final Iterator<Zone> it;
 		if (zshuffle) {

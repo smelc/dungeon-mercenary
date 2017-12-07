@@ -9,6 +9,7 @@ import com.hgames.core.color.WetColorProvider;
 import com.hgames.core.grid.Constants;
 import com.hgames.core.gridelement.CellDrawingConfiguration;
 import com.hgames.core.gridelement.IMapCell;
+import com.hgames.core.gridelement.npc.NPCKind;
 import com.hgames.core.monster.IGuardable;
 import com.hgames.core.monster.MKind;
 import com.hgames.core.status.WetKind;
@@ -188,8 +189,35 @@ public final class TextNote extends IMapCell.Wall implements Wetable {
 
 	/** @author smelC */
 	public static enum TextNoteKind {
+		/** Kind identifying {@link EntombedNPCTextNote} */
+		ENTOMBED_NPC,
 		/** Kind identifying {@link PetrifiedAllyTextNote} */
 		PETRIFIED_ALLY,
+	}
+
+	/**
+	 * @author smelC
+	 */
+	public static final class EntombedNPCTextNote implements TextNoteType, Serializable {
+
+		/** The kind of the petrified NPC */
+		private final NPCKind npck;
+
+		private static final long serialVersionUID = -5970043189157285930L;
+
+		public EntombedNPCTextNote(NPCKind npck) {
+			this.npck = npck;
+		}
+
+		@Override
+		public TextNoteKind getTNKind() {
+			return TextNoteKind.ENTOMBED_NPC;
+		}
+
+		public NPCKind getNPCKind() {
+			return npck;
+		}
+
 	}
 
 	/**

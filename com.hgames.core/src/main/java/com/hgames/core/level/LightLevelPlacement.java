@@ -35,6 +35,7 @@ import com.hgames.core.item.Item;
 import com.hgames.core.level.colors.ILevelColors;
 import com.hgames.core.level.colors.ILevelColors.Layer;
 import com.hgames.core.level.placement.BarrelPlacement;
+import com.hgames.core.level.placement.SkeletalPlacement;
 import com.hgames.core.level.placement.StatuePlacement;
 import com.hgames.core.level.placement.TextNotePlacement;
 import com.hgames.core.pool.HPool;
@@ -63,17 +64,16 @@ import squidpony.squidmath.RNG;
  * {@link LevelPlacement}.
  * 
  * @author smelC
+ * 
+ * @see BarrelPlacement
+ * @see StatuePlacement
+ * @see TextNotePlacement
  */
 /*
  * Prefer adding new code in other files, on the model of StatuePlacement or
  * TextNotePlacement.
  */
-public class LightLevelPlacement {
-
-	protected final Level<?> level;
-
-	protected final RNG stable;
-	protected final RNG detail;
+public class LightLevelPlacement extends SkeletalPlacement {
 
 	protected final int width;
 	protected final int height;
@@ -88,15 +88,11 @@ public class LightLevelPlacement {
 	private /* @Nullable */ TextNotePlacement textNotePlacement;
 
 	public LightLevelPlacement(IGame<?> game, Level<?> level) {
-		this(level, game.getStableRNG(), game.getGlobal().detailRNG);
+		this(level, null, game.getStableRNG(), game.getGlobal().detailRNG);
 	}
 
-	public LightLevelPlacement(Level<?> level, RNG stable, RNG detail) {
-		this.level = level;
-
-		this.stable = stable;
-		this.detail = detail;
-
+	public LightLevelPlacement(Level<?> level, ILevelBuildingInstructions instructions, RNG stable, RNG detail) {
+		super(level, instructions, stable, detail);
 		this.width = level.grid.map.length;
 		this.height = width == 0 ? 0 : level.grid.map[0].length;
 	}
@@ -489,7 +485,7 @@ public class LightLevelPlacement {
 
 	public BarrelPlacement getBarrels() {
 		if (barrelPlacement == null)
-			barrelPlacement = new BarrelPlacement(level, stable, detail);
+			barrelPlacement = new BarrelPlacement(level, instructions, stable, detail);
 		return barrelPlacement;
 	}
 
@@ -754,6 +750,55 @@ public class LightLevelPlacement {
 			level.set(x, y, itemOnRack);
 		}
 		return true;
+	}
+
+	/**
+	 * @param c
+	 * @param requiresGrass
+	 *            Whether the caller requires that the tomb replaces grass.
+	 * @param dry
+	 * @return Whether the tomb could be placed.
+	 */
+	public boolean placeTomb(Coord c, boolean requiresGrass, boolean dry) {
+		final IMapCell mc = level.getMapCellAt(c);
+		if (mc == null)
+			return false;
+		switch (mc.getMapCellKind()) {
+		case CHASM:
+		case WALL:
+			return false;
+		case FLOOR:
+			final IMapCell.Floor floor = (IMapCell.Floor) mc;
+			if (floor.hasAnyAttribute())
+				return false;
+			final FloorTerrain terrain = floor.getLiquidOrPlant();
+			if (terrain == null) {
+				if (requiresGrass)
+					return false;
+			} else {
+				switch (terrain.kind) {
+				case BENCH:
+				case DEEP_WATER:
+				case LAVA:
+				case MUD:
+				case SHALLOW_WATER:
+				case TOMB:
+					return false;
+				case GRASS:
+				case HIGH_GRASS:
+					break;
+				case CHASM_NEIGHBOR:
+				case GRAVAS:
+					if (requiresGrass)
+						return false;
+					break;
+				}
+			}
+			if (!dry)
+				floor.setStackTerrain(FloorTerrain.TOMB);
+			return true;
+		}
+		throw Utils.newUnmatchedMapCellKind(mc);
 	}
 
 	public StatuePlacement getStatues() {

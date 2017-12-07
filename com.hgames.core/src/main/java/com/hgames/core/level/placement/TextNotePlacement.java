@@ -22,7 +22,7 @@ public class TextNotePlacement extends InRoomPlacement<TextNote> {
 	}
 
 	@Override
-	protected List<Coord> withinZone(Zone room) {
+	public List<Coord> withinZone(Zone room) {
 		return room.getExternalBorder();
 	}
 

@@ -7,8 +7,6 @@ import java.util.Set;
 import com.hgames.core.Global;
 import com.hgames.core.Utils;
 import com.hgames.core.game.IQuestGenerator;
-import com.hgames.core.gridelement.IMapCell;
-import com.hgames.core.gridelement.floor.FloorTerrain;
 import com.hgames.core.group.IGroup.GroupKind;
 import com.hgames.core.level.DungeonPrepper;
 import com.hgames.core.level.ILevelBuildingInstructions;
@@ -138,11 +136,10 @@ public class QuestsInstaller extends LevelPlacement {
 
 		nextTomb: while (0 < nbTombs) {
 			for (Coord c : stable.getRandomStartIterable(availables)) {
-				final IMapCell.Floor s = (IMapCell.Floor) level.grid.map[c.x][c.y];
-				assert s.getLiquidOrPlant() != null && s.getLiquidOrPlant().kind == FloorTerrain.Kind.GRASS;
 				/* 'true' or 'false' should not matter */
-				if (Utils.isAdjacent(tombs, c.x, c.y, true) == null) {
-					s.setStackTerrain(FloorTerrain.TOMB);
+				if (Utils.isAdjacent(tombs, c.x, c.y, true) == null && placeTomb(c, true, true)) {
+					final boolean done = placeTomb(c, true, false);
+					assert done;
 					tombs.add(c);
 					nbTombs--;
 					availables.remove(c);

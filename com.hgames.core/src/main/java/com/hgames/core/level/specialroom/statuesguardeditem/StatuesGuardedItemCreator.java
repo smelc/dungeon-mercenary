@@ -1,6 +1,7 @@
 package com.hgames.core.level.specialroom.statuesguardeditem;
 
 import java.util.ArrayList;
+import java.util.BitSet;
 import java.util.EnumSet;
 import java.util.List;
 
@@ -10,7 +11,9 @@ import com.hgames.core.gridelement.IAnimate;
 import com.hgames.core.gridelement.IMapCell;
 import com.hgames.core.gridelement.IMapCell.Floor.FloorAttribute;
 import com.hgames.core.gridelement.floor.FloorTerrain;
+import com.hgames.core.gridelement.npc.NPCKind;
 import com.hgames.core.gridelement.wall.Statue;
+import com.hgames.core.gridelement.wall.TextNote;
 import com.hgames.core.item.IRunic.RunicKind;
 import com.hgames.core.item.IRunic.SlayingKind;
 import com.hgames.core.item.Item;
@@ -22,6 +25,7 @@ import com.hgames.core.level.IQuest.QuestKind;
 import com.hgames.core.level.Level;
 import com.hgames.core.level.LightLevelPlacement;
 import com.hgames.core.level.placement.StatuePlacement;
+import com.hgames.core.level.placement.TextNotePlacement;
 import com.hgames.core.level.specialroom.AbstractSpecialRoomCreator;
 import com.hgames.core.level.specialroom.SpecialRoomCreatorInput;
 import com.hgames.core.level.specialroom.SpecialRoomCreatorResult;
@@ -53,6 +57,7 @@ public final class StatuesGuardedItemCreator<T> extends AbstractSpecialRoomCreat
 	private final StatuesGuardedItemKind sgik;
 	private /* @Nullable */ Statue[] statues;
 	private /* @Nullable */ Item reward;
+	private /* @Nullable */ BitSet filter;
 
 	/**
 	 * Monsters whose kind can be used by
@@ -109,19 +114,21 @@ public final class StatuesGuardedItemCreator<T> extends AbstractSpecialRoomCreat
 		 * (WIDE)
 		 * 
 		 * <pre>
+		 * ..†.. <- optional, 1 of the 2 anyway
 		 * B...B
 		 * ..→..
 		 * B...B
+		 * ..†.. <- optional, 1 of the 2 anyway
 		 * </pre>
 		 *
 		 * or (TALL)
 		 * 
 		 * <pre>
-		 * B.B
-		 * ...
-		 * .→.
-		 * ...
-		 * B.B
+		 * .B.B.
+		 * .....
+		 * †.→.† (tomb is optional)
+		 * .....
+		 * .B.B.
 		 * </pre>
 		 */
 		return 5 * 3;
@@ -142,17 +149,20 @@ public final class StatuesGuardedItemCreator<T> extends AbstractSpecialRoomCreat
 		final int height = candidate.getHeight();
 		final int zw, zh;
 		final Coord bl;
+		final Direction tombDir;
 		if (width <= height) {
 			/* Try a vertical room. See (TALL) above. */
 			zw = 3;
 			zh = 5;
 			bl = center.translate(Direction.DOWN).translate(Direction.DOWN_LEFT);
+			tombDir = Direction.RIGHT;
 		} else {
 			assert height < width;
 			/* Try an horizontal room. See (WIDE) above. */
 			zw = 5;
 			zh = 3;
 			bl = center.translate(Direction.DOWN_LEFT).translate(Direction.LEFT);
+			tombDir = Direction.UP;
 		}
 		if (width < zw || height < zh)
 			return null;
@@ -192,6 +202,8 @@ public final class StatuesGuardedItemCreator<T> extends AbstractSpecialRoomCreat
 		if (!idone)
 			return null;
 
+		placeTombAndCo(input, candidate, center, tombDir);
+
 		final List<Statue> slist = new ArrayList<Statue>(statues.length);
 		for (int i = 0; i < statues.length; i++)
 			slist.add(statues[i]);
@@ -201,6 +213,62 @@ public final class StatuesGuardedItemCreator<T> extends AbstractSpecialRoomCreat
 				false);
 		result.addRedCarpetZone(new SingleCellZone(center));
 		return result;
+	}
+
+	/**
+	 * Place a tomb, if possible; and a parchment explaining it.
+	 * 
+	 * @param input
+	 * @param zone
+	 *            The zone being used.
+	 * @param center
+	 * @param tombDir
+	 */
+	private void placeTombAndCo(SpecialRoomCreatorInput input, Zone zone, Coord center, Direction tombDir) {
+		final LightLevelPlacement placement = input.getPlacement();
+		Coord tomb = center.translate(tombDir).translate(tombDir);
+		boolean placeTomb = zone.contains(tomb) && placement.placeTomb(tomb, false, false);
+		if (!placeTomb) {
+			tomb = center.translate(tombDir.opposite()).translate(tombDir.opposite());
+			placeTomb = zone.contains(tomb) && placement.placeTomb(tomb, false, false);
+		}
+		if (!placeTomb)
+			/* Do not place corpse and parchment */
+			return;
+		final boolean corpse = placement.placeCorpse(null, tomb, true);
+		if (!corpse)
+			/* Do not place parchment either */
+			return;
+		final MonstersFactory mf = input.getMonstersFactory();
+		final IAnimate skeleton = mf.create(Team.MONSTERS, MKind.SKELETON, AIState.WANDERING);
+		final boolean done = placement.placeCorpse(skeleton, tomb, false);
+		assert done;
+
+		/* Place parchment now */
+		final TextNote tn = TextNote.create(input.getStableRNG(), new TextNote.EntombedNPCTextNote(sgik.toNPCKind()),
+				null);
+		final TextNotePlacement textNotes = placement.getTextNotes();
+		final List<Coord> candidates = textNotes.withinZone(zone);
+		/*
+		 * First, try cells that are adjacent to other zones; i.e. that are on doorways.
+		 */
+		{
+			if (filter == null)
+				filter = new BitSet();
+			else
+				filter.clear();
+			final int nbc = candidates.size();
+			for (int i = 0; i < nbc; i++) {
+				final Coord candidate = candidates.get(i);
+				if (!placement.adjacentToAnotherZone(zone, candidate, Direction.CARDINALS))
+					filter.set(i);
+			}
+			final boolean tnp = textNotes.placeInList(candidates, filter, tn, false);
+			if (tnp)
+				return;
+		}
+		/* Retry all coordinates */
+		textNotes.placeInList(candidates, null, tn, false);
 	}
 
 	private boolean acceptableCenter(SpecialRoomCreatorInput input, Coord center) {
@@ -440,6 +508,16 @@ public final class StatuesGuardedItemCreator<T> extends AbstractSpecialRoomCreat
 				return QuestKind.SLAYER_WEAPON;
 			case VAMPIRE_WEAPON:
 				return QuestKind.VAMPIRE_WEAPON;
+			}
+			throw Exceptions.newUnmatchedISE(this);
+		}
+
+		protected NPCKind toNPCKind() {
+			switch (this) {
+			case SLAYER_WEAPON:
+				return NPCKind.DRUMRIL;
+			case VAMPIRE_WEAPON:
+				return NPCKind.KOROF;
 			}
 			throw Exceptions.newUnmatchedISE(this);
 		}

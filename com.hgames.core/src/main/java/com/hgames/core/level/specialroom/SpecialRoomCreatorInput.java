@@ -96,7 +96,7 @@ public final class SpecialRoomCreatorInput {
 
 	public LightLevelPlacement getPlacement() {
 		if (placement == null)
-			placement = new LightLevelPlacement(level, stable, detail);
+			placement = new LightLevelPlacement(level, null, stable, detail);
 		return placement;
 	}
 

@@ -97,12 +97,9 @@ public final class StatuePlacement extends InRoomPlacement<Statue> {
 			return false;
 		}
 
-		for (Direction dir : Direction.OUTWARDS) {
-			final Zone neighbor = dungeon.findRoomOrCorridorContaining(coord.translate(dir));
-			if (neighbor != null && neighbor != zone)
-				/* We don't want a statue to be at the border of two zones */
-				return false;
-		}
+		if (adjacentToAnotherZone(zone, coord, Direction.OUTWARDS))
+			/* We don't want a statue to be at the border of two zones */
+			return false;
 
 		if (!dry) {
 			/* This call sets the cell's background to the pedestal color */
