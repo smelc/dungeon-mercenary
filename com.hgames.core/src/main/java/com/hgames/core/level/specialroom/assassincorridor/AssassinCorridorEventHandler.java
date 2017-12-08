@@ -11,6 +11,7 @@ import com.hgames.core.game.IGame;
 import com.hgames.core.gridelement.IAnimate;
 import com.hgames.core.gridelement.IMapCell;
 import com.hgames.core.gridelement.IMapCell.Floor.FloorAttribute;
+import com.hgames.core.gridelement.fiddle.Fiddled;
 import com.hgames.core.gridelement.wall.VanillaWall;
 import com.hgames.core.item.IRunic.RunicKind;
 import com.hgames.core.item.Item;
@@ -46,6 +47,11 @@ final class AssassinCorridorEventHandler<T> implements IEventHandler<T> {
 
 	AssassinCorridorEventHandler(Rectangle corridor) {
 		this.corridor = corridor;
+	}
+
+	@Override
+	public void fiddle(Coord src, Fiddled fiddled, Coord dest) {
+		/* Nothing to do */
 	}
 
 	@Override

@@ -13,6 +13,8 @@ import com.hgames.core.color.FireColorProvider;
 import com.hgames.core.color.IBloodSpatterColorProvider;
 import com.hgames.core.color.IFGColorProvider;
 import com.hgames.core.grid.Constants;
+import com.hgames.core.gridelement.fiddle.Fiddled;
+import com.hgames.core.gridelement.fiddle.FiddledKind;
 import com.hgames.core.gridelement.floor.AnimateOrItemOrTrap;
 import com.hgames.core.gridelement.floor.AnimateOrItemOrTrap.AITKind;
 import com.hgames.core.gridelement.floor.BarrelOnFloor;
@@ -766,7 +768,7 @@ public interface IMapCell extends com.hgames.rhogue.grid.IMapCell, Serializable 
 	 * @author smelC
 	 */
 	public static abstract class Wall extends Skeleton
-			implements IMapCell, IFGColorProvider, Serializable, InRightPartElement {
+			implements IMapCell, Fiddled, IFGColorProvider, Serializable, InRightPartElement {
 
 		private static final long serialVersionUID = 2734028008770593149L;
 
@@ -799,6 +801,11 @@ public interface IMapCell extends com.hgames.rhogue.grid.IMapCell, Serializable 
 		 */
 		public final boolean isVanilla() {
 			return getWallKind() == WallKind.VANILLA;
+		}
+
+		@Override
+		public final FiddledKind getFiddledKind() {
+			return FiddledKind.WALL;
 		}
 
 		/* Convenience implementation */

@@ -2,17 +2,19 @@ package com.hgames.core.gridelement.floor;
 
 import java.io.Serializable;
 
+import com.hgames.core.gridelement.fiddle.Fiddled;
+import com.hgames.core.gridelement.fiddle.FiddledKind;
+
 /**
  * Instances of this interface are immutable.
  * 
  * @author smelC
  */
-public interface IDoor extends IFloorFeature, Serializable {
+public interface IDoor extends IFloorFeature, Fiddled, Serializable {
 
 	/**
-	 * @return Whether the door requires a key to be opened. Even for a closed
-	 *         door, this becomes {@code false} once the door has been opened by
-	 *         a player.
+	 * @return Whether the door requires a key to be opened. Even for a closed door,
+	 *         this becomes {@code false} once the door has been opened by a player.
 	 */
 	public boolean requiresKey();
 
@@ -58,6 +60,11 @@ public interface IDoor extends IFloorFeature, Serializable {
 		public Object toFGColorProvider() {
 			/* Doesn't matter, as specified kind is VANILLA_WALL */
 			return this;
+		}
+
+		@Override
+		public FiddledKind getFiddledKind() {
+			return FiddledKind.DOOR;
 		}
 
 		@Override

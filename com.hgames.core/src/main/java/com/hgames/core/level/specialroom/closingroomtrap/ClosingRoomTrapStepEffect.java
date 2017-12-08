@@ -16,6 +16,7 @@ import com.hgames.core.game.IGame;
 import com.hgames.core.gridelement.IAnimate;
 import com.hgames.core.gridelement.IMapCell;
 import com.hgames.core.gridelement.IMapCell.Floor.FloorAttribute;
+import com.hgames.core.gridelement.fiddle.Fiddled;
 import com.hgames.core.gridelement.wall.VanillaWall;
 import com.hgames.core.item.Item;
 import com.hgames.core.level.IEventHandler;
@@ -57,6 +58,11 @@ final class ClosingRoomTrapStepEffect<T> implements IEventHandler<T> {
 		this.activated = false;
 		this.left = false;
 		this.zone = zone;
+	}
+
+	@Override
+	public void fiddle(Coord src, Fiddled fiddled, Coord dest) {
+		/* Nothing to do */
 	}
 
 	@Override

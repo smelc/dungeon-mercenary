@@ -4,7 +4,6 @@ import static com.hgames.rhogue.Tags.GENERATION;
 
 import java.io.Serializable;
 import java.util.ArrayList;
-import java.util.BitSet;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.EnumMap;
@@ -28,7 +27,6 @@ import com.hgames.core.grid.IGridConfiguration;
 import com.hgames.core.gridelement.Animates;
 import com.hgames.core.gridelement.IAnimate;
 import com.hgames.core.gridelement.IMapCell;
-import com.hgames.core.gridelement.StepEffect;
 import com.hgames.core.gridelement.UnsafeMapCell;
 import com.hgames.core.gridelement.floor.FloorTerrain;
 import com.hgames.core.gridelement.floor.IDoor;
@@ -64,7 +62,6 @@ import com.hgames.lib.GwtIncompatible;
 import com.hgames.lib.collection.Union;
 import com.hgames.lib.collection.Unions;
 import com.hgames.lib.collection.array.ArrayBuilder;
-import com.hgames.lib.collection.list.Lists;
 import com.hgames.lib.collection.multiset.EnumMultiset;
 import com.hgames.lib.collection.pair.Pair;
 import com.hgames.lib.color.IColor;
@@ -152,6 +149,11 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 
 	protected final double torchesRadius;
 	private transient ILevelAddService<T> addService;
+	/**
+	 * The view of this as an {@link IEventHandler} that delegates all calls to
+	 * actual handlers.
+	 */
+	private final LevelEventHandler<T> eventHandler;
 	private transient ILevelFovService fovService;
 	private transient ILevelMapService mapService;
 
@@ -216,8 +218,6 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 	 */
 	List<Zone> redCarpetZones = null;
 
-	protected final List<IEventHandler<T>> stepEffects;
-
 	public transient Item phantom;
 
 	public final LevelExtras<T> extras = new LevelExtras<T>(this);
@@ -252,6 +252,7 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 		this.layers = levelInput.layers;
 		this.torchesRadius = lg.getTorchesRadius();
 		this.addService = new LevelAddService<T>(this);
+		this.eventHandler = new LevelEventHandler<T>(this);
 		this.fovService = new LevelFovService<T>(this);
 		this.mapService = new LevelMapService(this);
 
@@ -275,10 +276,6 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 		assert grid.getWidth() == getWidth();
 		assert grid.getHeight() == getHeight();
 		final List<Coord> doors = pair.getSnd();
-
-		this.stepEffects = new ArrayList<IEventHandler<T>>();
-
-		stepEffects.add(new StepEffect<T>(this));
 
 		{
 			this.backgroundColors = levelInput.array;
@@ -417,7 +414,7 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 				final SpecialRoomCreatorResult<T> created = createds.get(i);
 				addRedCarpetZones(created.getRedCarpetZones(), detail);
 				if (created.hasEventHandler())
-					stepEffects.add(created.getEventHandler());
+					eventHandler.add(created.getEventHandler());
 				final Zone zone = created.getZone();
 				if (zone != null) {
 					if (!created.acceptsRandomItems())
@@ -666,6 +663,10 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 		return fovService;
 	}
 
+	public IEventHandler<T> getEventHandler() {
+		return eventHandler;
+	}
+
 	public ILevelMapService getMapService() {
 		return mapService;
 	}
@@ -685,9 +686,7 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 	public boolean move(Game<T> game, IAnimate ge, Coord cdest) {
 		final Coord gec = ge.toCoord();
 
-		final int nbse = stepEffects.size();
-		for (int i = 0; i < nbse; i++)
-			stepEffects.get(i).preMove(game, ge, cdest);
+		eventHandler.preMove(game, ge, cdest);
 
 		final int oldx = gec.x;
 		final int oldy = gec.y;
@@ -716,24 +715,7 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 		if (Global.EXTRA_DEBUG)
 			Global.infoLog(Tags.GAME, "Moved " + ge + " from " + oldx + "," + oldy + " to " + newx + "," + newy);
 
-		{
-			BitSet toRemove = null;
-			for (int i = 0; i < nbse; i++) {
-				final IEventHandler<T> stepEffect = stepEffects.get(i);
-				/* Can do a lot of stuff */
-				stepEffect.postPlacement(game, ge, cdest, false);
-				if (stepEffect.shouldBeRemoved()) {
-					if (toRemove == null)
-						toRemove = new BitSet();
-					toRemove.set(i);
-					if (Global.DEBUG)
-						Global.infoLog(Tags.GAME,
-								"Scheduling an instance of " + stepEffect.getClass().getSimpleName() + " for removal");
-				}
-			}
-			if (toRemove != null)
-				Lists.removeByIndexes(stepEffects, toRemove);
-		}
+		eventHandler.postPlacement(game, ge, cdest, false);
 
 		return true;
 	}
@@ -778,24 +760,7 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 
 		grid.remove(element, kill, c_);
 
-		if (stepEffects != null) {
-			BitSet toRemove = null;
-			final int nbeh = stepEffects.size();
-			for (int i = 0; i < nbeh; i++) {
-				final IEventHandler<T> eh = stepEffects.get(i);
-				eh.removeAnimate(game, element, kill);
-				if (eh.shouldBeRemoved()) {
-					if (toRemove == null)
-						toRemove = new BitSet();
-					toRemove.set(i);
-					if (Global.DEBUG)
-						Global.infoLog(Tags.GAME,
-								"Scheduling an instance of " + eh.getClass().getSimpleName() + " for removal");
-				}
-			}
-			if (toRemove != null)
-				Lists.removeByIndexes(stepEffects, toRemove);
-		}
+		eventHandler.removeAnimate(game, element, kill);
 	}
 
 	public IMoveResolution canGo(Game<?> game, IAnimate e, Direction d, /* @Nullable */ MoveOption moption,
@@ -1341,10 +1306,6 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 
 	public T getBackgroundColor(int x, int y) {
 		return backgroundColors[x][y];
-	}
-
-	public List<IEventHandler<T>> getEventHandlers() {
-		return stepEffects;
 	}
 
 	public boolean isRedCarpet(int x, int y) {

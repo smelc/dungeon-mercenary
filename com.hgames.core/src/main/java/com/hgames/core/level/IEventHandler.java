@@ -5,6 +5,7 @@ import java.io.Serializable;
 import com.hgames.core.game.Game;
 import com.hgames.core.game.IGame;
 import com.hgames.core.gridelement.IAnimate;
+import com.hgames.core.gridelement.fiddle.Fiddled;
 import com.hgames.core.item.Item;
 
 import squidpony.squidmath.Coord;
@@ -17,7 +18,23 @@ import squidpony.squidmath.Coord;
 public interface IEventHandler<T> extends Serializable {
 
 	/**
-	 * Callback done right before {@code ae} moves to {@code cdest}.
+	 * An object is fiddled with when it's teleported, or pushed with a force runic,
+	 * or pushed by the player (barrel). Callers of this method do not specify if
+	 * the move was done already.
+	 * 
+	 * @param src
+	 *            Where {@code fiddled was initially}
+	 * @param fiddled
+	 *            The thing being fiddled
+	 * @param dest
+	 *            The destination or {@code null} if falling to the next level.
+	 */
+	public void fiddle(Coord src, Fiddled fiddled, /* @Nullable */ Coord dest);
+
+	/**
+	 * Callback done right before {@code ae} moves to {@code cdest}. Followed soon
+	 * by a call to {@link #postPlacement(Game, IAnimate, Coord, boolean)} with the
+	 * Boolean being false.
 	 * 
 	 * @param game
 	 * @param ae
@@ -60,7 +77,7 @@ public interface IEventHandler<T> extends Serializable {
 	public void removeAnimate(Game<T> game, IAnimate ae, boolean kill);
 
 	/**
-	 * This method is called after {@link #postPlacement(Game, IAnimate, Coord)}.
+	 * This method is caller after every other method.
 	 * 
 	 * @return true if this should be removed, because it became obsolete.
 	 */

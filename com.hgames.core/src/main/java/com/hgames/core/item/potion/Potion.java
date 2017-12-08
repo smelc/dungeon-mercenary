@@ -3,17 +3,19 @@ package com.hgames.core.item.potion;
 import com.hgames.core.Colors;
 import com.hgames.core.Utils;
 import com.hgames.core.game.GameExtras.ShortcutSuggestionKind;
+import com.hgames.core.gridelement.fiddle.Fiddled;
+import com.hgames.core.gridelement.fiddle.FiddledKind;
+import com.hgames.core.item.IRunic.RunicKind;
 import com.hgames.core.item.IRunics;
 import com.hgames.core.item.Item;
 import com.hgames.core.item.ItemAction;
 import com.hgames.core.item.ThrowableOrSpellItem;
-import com.hgames.core.item.IRunic.RunicKind;
 import com.hgames.lib.color.IColor;
 
 /**
  * @author smelC
  */
-public enum Potion implements Item, ThrowableOrSpellItem {
+public enum Potion implements Fiddled, Item, ThrowableOrSpellItem {
 	/* If you add a kind, consider extending getRandomOnes() below */
 	/* Order is the one of presentation in the permanent inventory */
 	// WHen adding Protection, make it possible for the Knight's inventory
@@ -59,6 +61,11 @@ public enum Potion implements Item, ThrowableOrSpellItem {
 	@Override
 	public AITKind getAITKind() {
 		return AITKind.ITEM;
+	}
+
+	@Override
+	public FiddledKind getFiddledKind() {
+		return FiddledKind.ITEM;
 	}
 
 	@Override

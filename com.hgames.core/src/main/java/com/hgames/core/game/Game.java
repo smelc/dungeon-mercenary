@@ -37,6 +37,7 @@ import com.hgames.core.item.inventory.IInventory;
 import com.hgames.core.item.inventory.InventoryAddResult;
 import com.hgames.core.item.spell.Spell;
 import com.hgames.core.item.weapon.Weapon.WeaponKind;
+import com.hgames.core.level.BarrelKind;
 import com.hgames.core.level.BarrelNCoord;
 import com.hgames.core.level.IEventHandler;
 import com.hgames.core.level.ILevelBuildingInstructions;
@@ -357,12 +358,8 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 								current.grid.update(dest.x, dest.y);
 								flyToInventory(current, dest, item);
 							}
-							{
-								final List<IEventHandler<T>> ehs = current.getEventHandlers();
-								final int sz = ehs.size();
-								for (int i = 0; i < sz; i++)
-									ehs.get(i).pickup(this, current, element, item, dest);
-							}
+							/* Notify event handlers */
+							current.getEventHandler().pickup(this, current, element, item, dest);
 						}
 					}
 				} else {
@@ -445,94 +442,6 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 			}
 		} else
 			moveResolutioner.makeMonsterFallToNextLevel(animate);
-	}
-
-	/**
-	 * @param current
-	 * @param src
-	 *            The starting coord of the puller/pusher
-	 * @param barrels
-	 *            The barrels being pushed/pulled
-	 * @param dest
-	 *            The destination coord of the puller/pusher
-	 * @param dir
-	 *            the direction to go from {@code src} to {@code dest}
-	 */
-	private void pullOrPushBarrels(Level<?> current, Coord src, List<Coord> barrels, Coord dest, boolean pullOrPush,
-			Direction dir) {
-		if (barrels == null || barrels.isEmpty())
-			return;
-
-		assert !pullOrPush || barrels.size() <= 1 : "At most one barrel can be pulled at a time";
-
-		/*
-		 * If it's a push, we start pushing the last barrel (the pusher will be moved
-		 * afterwards). It is possible that a barrel falls through a chasm.
-		 * 
-		 * If it's a pull, we start pulling the first barrel (the puller has been moved
-		 * already).
-		 */
-
-		final int nbb = barrels.size();
-		loop: for (int i = pullOrPush ? 0 : nbb - 1; pullOrPush ? i < nbb : 0 <= i;) {
-			final Coord barrelc = barrels.get(i);
-			if (!DungeonUtility.inLevel(current.grid.map, barrelc)) {
-				Global.log(Tags.GAME, "Receiving an oob barrel coord: " + barrelc.x + "," + barrelc.y, true);
-				break;
-			}
-			final IMapCell sge = current.grid.map[barrelc.x][barrelc.y];
-			switch (sge.getMapCellKind()) {
-			case FLOOR:
-				final IMapCell.Floor stack = (IMapCell.Floor) sge;
-				if (!stack.hasBarrel()) {
-					Global.log(Tags.GAME, "Unexpectedly seeing a cell without barrel in a list of barrels", true);
-					break loop;
-				} else {
-					final Coord barrelDest = barrelc.translate(dir);
-					if (!DungeonUtility.inLevel(current.grid.map, barrelDest)) {
-						Global.log(Tags.GAME, "Barrel destination is invalid (1): " + barrelDest.x + "," + barrelDest.y,
-								true);
-						break loop;
-					}
-					final IMapCell destSGE = current.grid.map[barrelDest.x][barrelDest.y];
-					if (!LevelUtils.acceptsBarrel(destSGE)) {
-						Global.log(Tags.GAME, "Barrel destination is invalid (2): " + barrelDest.x + "," + barrelDest.y,
-								true);
-						break loop;
-					}
-					switch (destSGE.getMapCellKind()) {
-					case WALL:
-						Global.errLog(Tags.GAME, "Unexpectedly seeing a wall as a barrel's destination");
-						break loop;
-					case CHASM:
-						final BarrelNCoord bnc = new BarrelNCoord(stack.getBarrelKind(), barrelDest);
-						final Level<?> existing = moveResolutioner.addToNewDepth(current.depth + 1, bnc);
-						if (existing != null) {
-							/*
-							 * Add the fallen barrels to the next level right away
-							 */
-							final List<BarrelNCoord> bncs = Lists.newSingletonArrayList(bnc);
-							existing.getAddService().addBarrels(global.pool, stable, global.detailRNG, bncs,
-									new PlacementFallbackStrategies.Radius(3), false);
-						}
-						stack.setBarrelKind(null);
-						getMessageService().write(global.messages.theWhatFallsIntoTheChasm(bnc));
-						break;
-					case FLOOR:
-						((IMapCell.Floor) destSGE).setBarrelKind(stack.getBarrelKind());
-						stack.setBarrelKind(null);
-						break;
-					}
-					i += pullOrPush ? 1 : -1;
-					continue loop;
-				}
-			case CHASM:
-			case WALL:
-				Global.log(Tags.GAME, "Unexpectedly seeing a " + sge.getMapCellKind() + " in a list of barrels", true);
-				break loop;
-			}
-			throw Utils.newUnmatchedISE(sge.getMapCellKind());
-		}
 	}
 
 	@Override
@@ -1060,6 +969,99 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 		return new Layers<T>(width, height, buildFreshColorArray(width, height, false),
 				buildFreshColorArray(width, height, false), buildFreshColorArray(width, height, false),
 				buildFreshColorArray(width, height, false), buildFreshColorArray(width, height, false));
+	}
+
+	/**
+	 * @param current
+	 * @param src
+	 *            The starting coord of the puller/pusher
+	 * @param barrels
+	 *            The barrels being pushed/pulled
+	 * @param dest
+	 *            The destination coord of the puller/pusher
+	 * @param dir
+	 *            the direction to go from {@code src} to {@code dest}
+	 */
+	private void pullOrPushBarrels(Level<?> current, Coord src, List<Coord> barrels, Coord dest, boolean pullOrPush,
+			Direction dir) {
+		if (barrels == null || barrels.isEmpty())
+			return;
+
+		assert !pullOrPush || barrels.size() <= 1 : "At most one barrel can be pulled at a time";
+
+		/*
+		 * If it's a push, we start pushing the last barrel (the pusher will be moved
+		 * afterwards). It is possible that a barrel falls through a chasm.
+		 * 
+		 * If it's a pull, we start pulling the first barrel (the puller has been moved
+		 * already).
+		 */
+
+		final IEventHandler<?> eventHandler = current.getEventHandler();
+
+		final int nbb = barrels.size();
+		loop: for (int i = pullOrPush ? 0 : nbb - 1; pullOrPush ? i < nbb : 0 <= i;) {
+			final Coord barrelc = barrels.get(i);
+			if (!DungeonUtility.inLevel(current.grid.map, barrelc)) {
+				Global.log(Tags.GAME, "Receiving an oob barrel coord: " + barrelc.x + "," + barrelc.y, true);
+				break;
+			}
+			final IMapCell sge = current.grid.map[barrelc.x][barrelc.y];
+			switch (sge.getMapCellKind()) {
+			case FLOOR:
+				final IMapCell.Floor stack = (IMapCell.Floor) sge;
+				if (!stack.hasBarrel()) {
+					Global.log(Tags.GAME, "Unexpectedly seeing a cell without barrel in a list of barrels", true);
+					break loop;
+				} else {
+					final Coord barrelDest = barrelc.translate(dir);
+					if (!DungeonUtility.inLevel(current.grid.map, barrelDest)) {
+						Global.log(Tags.GAME, "Barrel destination is invalid (1): " + barrelDest.x + "," + barrelDest.y,
+								true);
+						break loop;
+					}
+					final IMapCell destSGE = current.grid.map[barrelDest.x][barrelDest.y];
+					if (!LevelUtils.acceptsBarrel(destSGE)) {
+						Global.log(Tags.GAME, "Barrel destination is invalid (2): " + barrelDest.x + "," + barrelDest.y,
+								true);
+						break loop;
+					}
+					final BarrelKind sbk = stack.getBarrelKind();
+					switch (destSGE.getMapCellKind()) {
+					case WALL:
+						Global.errLog(Tags.GAME, "Unexpectedly seeing a wall as a barrel's destination");
+						break loop;
+					case CHASM:
+						final BarrelNCoord bnc = new BarrelNCoord(sbk, barrelDest);
+						final Level<?> existing = moveResolutioner.addToNewDepth(current.depth + 1, bnc);
+						if (existing != null) {
+							/*
+							 * Add the fallen barrels to the next level right away
+							 */
+							final List<BarrelNCoord> bncs = Lists.newSingletonArrayList(bnc);
+							existing.getAddService().addBarrels(global.pool, stable, global.detailRNG, bncs,
+									new PlacementFallbackStrategies.Radius(3), false);
+						}
+						stack.setBarrelKind(null);
+						eventHandler.fiddle(barrelc, bnc.bk, null);
+						getMessageService().write(global.messages.theWhatFallsIntoTheChasm(bnc));
+						break;
+					case FLOOR:
+						((IMapCell.Floor) destSGE).setBarrelKind(sbk);
+						stack.setBarrelKind(null);
+						eventHandler.fiddle(barrelc, sbk, barrelDest);
+						break;
+					}
+					i += pullOrPush ? 1 : -1;
+					continue loop;
+				}
+			case CHASM:
+			case WALL:
+				Global.log(Tags.GAME, "Unexpectedly seeing a " + sge.getMapCellKind() + " in a list of barrels", true);
+				break loop;
+			}
+			throw Utils.newUnmatchedMapCellKind(sge);
+		}
 	}
 
 	private ISquidPanel<T> buildMapPanel(int levelWidth, int levelHeight, MapPanels.Kind k) {

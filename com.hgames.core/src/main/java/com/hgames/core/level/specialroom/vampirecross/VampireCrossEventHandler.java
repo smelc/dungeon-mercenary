@@ -14,6 +14,7 @@ import com.hgames.core.game.Game;
 import com.hgames.core.game.IGame;
 import com.hgames.core.gridelement.IAnimate;
 import com.hgames.core.gridelement.IMapCell;
+import com.hgames.core.gridelement.fiddle.Fiddled;
 import com.hgames.core.group.IGroup;
 import com.hgames.core.item.Item;
 import com.hgames.core.level.IEventHandler;
@@ -42,6 +43,11 @@ final class VampireCrossEventHandler<T> implements IEventHandler<T> {
 	VampireCrossEventHandler(Set<Coord> cross, List<Coord> crossExtremities) {
 		this.cross = cross;
 		this.apparitionsSpots = new LinkedHashSet<Coord>(crossExtremities);
+	}
+
+	@Override
+	public void fiddle(Coord src, Fiddled fiddled, Coord dest) {
+		/* Nothing to do */
 	}
 
 	@Override

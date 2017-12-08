@@ -9,20 +9,24 @@ import com.hgames.core.InRightPartElement;
 import com.hgames.core.ItemOrTrap;
 import com.hgames.core.Utils;
 import com.hgames.core.color.IFGColorProvider;
+import com.hgames.core.gridelement.fiddle.Fiddled;
+import com.hgames.core.gridelement.fiddle.FiddledKind;
 import com.hgames.core.item.IRunic.RunicKind;
 import com.hgames.core.item.armor.Armor;
 import com.hgames.core.item.bomb.Bomb;
 import com.hgames.core.item.inventory.IInventory;
+import com.hgames.core.item.potion.Potion;
 import com.hgames.core.item.shield.Shield;
 import com.hgames.core.item.weapon.Weapon;
 import com.hgames.lib.collection.multiset.EnumMultiset;
 
 /**
- * The interface of items.
+ * The interface of items. Beware that {@link Skeleton} isn't a supertype of all
+ * implementations. There's {@link Potion} lying in a corner.
  * 
  * @author smelC
  */
-public interface Item extends IFGColorProvider, ItemOrTrap, InRightPartElement, com.hgames.rhogue.item.Item {
+public interface Item extends Fiddled, IFGColorProvider, ItemOrTrap, InRightPartElement, com.hgames.rhogue.item.Item {
 
 	/**
 	 * @return The character representing this item.
@@ -156,6 +160,11 @@ public interface Item extends IFGColorProvider, ItemOrTrap, InRightPartElement, 
 		@Override
 		public final Object toFGColorProvider() {
 			return this;
+		}
+
+		@Override
+		public FiddledKind getFiddledKind() {
+			return FiddledKind.ITEM;
 		}
 
 		@Override

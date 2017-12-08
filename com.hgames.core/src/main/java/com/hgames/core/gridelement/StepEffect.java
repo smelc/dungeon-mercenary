@@ -12,6 +12,7 @@ import com.hgames.core.effect.EffectKind;
 import com.hgames.core.effect.Effects;
 import com.hgames.core.game.Game;
 import com.hgames.core.game.IGame;
+import com.hgames.core.gridelement.fiddle.Fiddled;
 import com.hgames.core.gridelement.floor.FloorTerrain;
 import com.hgames.core.gridelement.floor.FloorTerrain.Kind;
 import com.hgames.core.item.IRunic.RunicKind;
@@ -58,6 +59,11 @@ public final class StepEffect<T> implements Serializable, IEventHandler<T> {
 
 	public StepEffect(Level<T> level) {
 		this.level = level;
+	}
+
+	@Override
+	public void fiddle(Coord src, Fiddled fiddled, Coord dest) {
+		/* Nothing to do */
 	}
 
 	@Override

@@ -10,6 +10,7 @@ import com.hgames.core.attack.SpellSolver;
 import com.hgames.core.game.Game;
 import com.hgames.core.gridelement.IAnimate;
 import com.hgames.core.gridelement.IMapCell;
+import com.hgames.core.gridelement.fiddle.Fiddled;
 import com.hgames.core.item.spell.Spell.SpellKind;
 import com.hgames.core.level.Level;
 import com.hgames.core.level.LightLevelPlacement;
@@ -25,7 +26,7 @@ import squidpony.squidmath.Coord;
  */
 // XXX Maybe Movable could be used instead of T, or T extends Movable
 // to benefit of methods in LevelExtras.
-public abstract class ThingTeleporter<T> {
+public abstract class ThingTeleporter<T extends Fiddled> {
 
 	protected final Game<?> game;
 	protected final Level<?> level;
@@ -79,6 +80,14 @@ public abstract class ThingTeleporter<T> {
 	 */
 	protected abstract /* @Nullable */ T extractFromTeleportationSource(Coord src, IMapCell atSrc);
 
+	/**
+	 * @param src
+	 * @param atSrc
+	 * @param srcCoord
+	 * @param destCoord
+	 * @param dest
+	 * @return Whether teleportation could be done.
+	 */
 	protected abstract boolean solve(IMapCell src, T atSrc, Coord srcCoord, Coord destCoord, IMapCell dest);
 
 	protected abstract Iterable<Coord> getCandidateDestinations(Coord src, T atSrc);
@@ -111,7 +120,7 @@ public abstract class ThingTeleporter<T> {
 	 * @author smelC
 	 * @param <T>
 	 */
-	public static abstract class FloorTeleporter<T> extends ThingTeleporter<T> {
+	public static abstract class FloorTeleporter<T extends Fiddled> extends ThingTeleporter<T> {
 
 		protected FloorTeleporter(Game<?> game, Level<?> level, IAttackSolver toPourInto) {
 			super(game, level, toPourInto);

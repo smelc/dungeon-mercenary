@@ -10,6 +10,7 @@ import com.hgames.core.game.Game.PlayerChangeLevelException;
 import com.hgames.core.gridelement.IAnimate;
 import com.hgames.core.gridelement.IMapCell;
 import com.hgames.core.gridelement.IMapCell.Floor.FloorAttribute;
+import com.hgames.core.gridelement.fiddle.Fiddled;
 import com.hgames.core.item.IRunic;
 import com.hgames.core.item.IRunic.RunicKind;
 import com.hgames.core.item.Item;
@@ -359,6 +360,8 @@ public abstract class ForceSolver<T> extends IAttackSolver.Skeleton<T, IAnimate>
 		}
 
 		Movable toAdd = null;
+		Fiddled fiddled = null;
+
 		switch (flyer.getKind()) {
 		case ANIMATE:
 			assert 0 < effectiveFlyingDistance;
@@ -378,10 +381,13 @@ public abstract class ForceSolver<T> extends IAttackSolver.Skeleton<T, IAnimate>
 				}
 			}
 			toAdd = new BarrelNCoord(bk, src);
+			fiddled = bk;
 			break;
 		case ITEM:
 			assert 0 < effectiveFlyingDistance;
-			toAdd = new ItemNCoord((Item) flyer.get(), src);
+			final Item item = (Item) flyer.get();
+			toAdd = new ItemNCoord(item, src);
+			fiddled = item;
 			break;
 		}
 
@@ -393,7 +399,7 @@ public abstract class ForceSolver<T> extends IAttackSolver.Skeleton<T, IAnimate>
 			/*
 			 * Having a barrel or item on a chasm is impossible: it falls to the next Level.
 			 */
-			makeItemOrBarrelFallToNextLevel(level, toAdd, dest, src);
+			makeItemOrBarrelFallToNextLevel(level, src, toAdd, fiddled, dest);
 			/* Blocker doesn't count in this case */
 			blocker = null;
 			break;
@@ -404,7 +410,7 @@ public abstract class ForceSolver<T> extends IAttackSolver.Skeleton<T, IAnimate>
 				final PlacementResult placed = placeBarrelOrItemAt(placement, finally_, toAdd);
 				switch (placed) {
 				case FALLEN: {
-					makeItemOrBarrelFallToNextLevel(level, toAdd, finally_, src);
+					makeItemOrBarrelFallToNextLevel(level, src, toAdd, fiddled, finally_);
 					/* Blocker doesn't count in this case */
 					assert blocker == null;
 					blocker = null;
@@ -414,6 +420,7 @@ public abstract class ForceSolver<T> extends IAttackSolver.Skeleton<T, IAnimate>
 					if (Global.DEBUG)
 						Global.infoLog(Tags.GAME, "Moved " + toAdd + " from " + src + " to " + finally_);
 					final boolean rmed = level.extras.removeMovable(game, src, toAdd, false);
+					level.getEventHandler().fiddle(src, fiddled, finally_);
 					assert rmed;
 					if (blocker != null) {
 						switch (flyer.getKind()) {
@@ -455,7 +462,18 @@ public abstract class ForceSolver<T> extends IAttackSolver.Skeleton<T, IAnimate>
 		}
 	}
 
-	private boolean makeItemOrBarrelFallToNextLevel(Level<T> level, Movable m, Coord dst, Coord toRemoveFrom) {
+	/**
+	 * @param level
+	 * @param src
+	 * @param src
+	 * @param m
+	 * @param fiddled
+	 *            The view of {@code m} as an instance of {@link Fiddled}.
+	 * @param dst
+	 * @return
+	 */
+	private boolean makeItemOrBarrelFallToNextLevel(Level<T> level, Coord src, Movable m, Fiddled fiddled,
+			Coord dst) {
 		switch (m.getMovableKind()) {
 		case ANIMATE:
 			assert false;
@@ -465,8 +483,9 @@ public abstract class ForceSolver<T> extends IAttackSolver.Skeleton<T, IAnimate>
 			try {
 				if (Global.DEBUG)
 					Global.infoLog(Tags.GAME, m + " falls from the level at " + dst);
-				game.moveResolutioner.makeFallToNextLevel(level, m, dst, toRemoveFrom);
-				if (Boolean.TRUE.equals(level.getFovService().visibleByPlayersFOV(toRemoveFrom)))
+				game.moveResolutioner.makeFallToNextLevel(level, m, dst, src);
+				level.getEventHandler().fiddle(src, fiddled, null);
+				if (Boolean.TRUE.equals(level.getFovService().visibleByPlayersFOV(src)))
 					addInfo(game.getMessages().theWhatFallsIntoTheChasm(m));
 				return true;
 			} catch (PlayerChangeLevelException e) {

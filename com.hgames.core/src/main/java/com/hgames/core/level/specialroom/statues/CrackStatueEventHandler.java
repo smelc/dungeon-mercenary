@@ -11,6 +11,7 @@ import com.hgames.core.game.Game;
 import com.hgames.core.game.IGame;
 import com.hgames.core.gridelement.IAnimate;
 import com.hgames.core.gridelement.IMapCell;
+import com.hgames.core.gridelement.fiddle.Fiddled;
 import com.hgames.core.gridelement.wall.Statue;
 import com.hgames.core.item.Item;
 import com.hgames.core.level.IEventHandler;
@@ -67,6 +68,11 @@ final class CrackStatueEventHandler<T> implements IEventHandler<T> {
 			if (dist2 != null)
 				Global.infoLog(Tags.GENERATION, "Triggers with " + DIST2_PROBA + "% probability: " + dist2);
 		}
+	}
+
+	@Override
+	public void fiddle(Coord src, Fiddled fiddled, Coord dest) {
+		/* Nothing to do */
 	}
 
 	@Override

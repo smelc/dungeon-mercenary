@@ -1,16 +1,12 @@
 package com.hgames.core.level;
 
-import java.util.BitSet;
 import java.util.Collection;
 import java.util.List;
 
-import com.hgames.core.Global;
 import com.hgames.core.game.Game;
 import com.hgames.core.gridelement.IAnimate;
 import com.hgames.core.item.ItemNCoord;
 import com.hgames.core.pool.HPool;
-import com.hgames.lib.collection.list.Lists;
-import com.hgames.rhogue.Tags;
 
 import squidpony.squidgrid.Direction;
 import squidpony.squidmath.Coord;
@@ -135,29 +131,6 @@ class LevelAddService<T> implements ILevelAddService<T> {
 	}
 
 	private void notifyPlacement(Game<T> game, IAnimate ae) {
-		final List<IEventHandler<T>> stepEffects = level.stepEffects;
-		if (stepEffects == null)
-			return;
-
-		final int nbse = stepEffects.size();
-
-		{
-			BitSet toRemove = null;
-			for (int i = 0; i < nbse; i++) {
-				final IEventHandler<T> stepEffect = stepEffects.get(i);
-				/* Can do a lot of stuff */
-				stepEffect.postPlacement(game, ae, ae.toCoord(), true);
-				if (stepEffect.shouldBeRemoved()) {
-					if (toRemove == null)
-						toRemove = new BitSet();
-					toRemove.set(i);
-					if (Global.DEBUG)
-						Global.infoLog(Tags.GAME,
-								"Scheduling an instance of " + stepEffect.getClass().getSimpleName() + " for removal");
-				}
-			}
-			if (toRemove != null)
-				Lists.removeByIndexes(stepEffects, toRemove);
-		}
+		level.getEventHandler().postPlacement(game, ae, ae.toCoord(), true);
 	}
 }
