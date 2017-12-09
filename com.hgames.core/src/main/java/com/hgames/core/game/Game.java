@@ -982,7 +982,7 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 	 * @param dir
 	 *            the direction to go from {@code src} to {@code dest}
 	 */
-	private void pullOrPushBarrels(Level<?> current, Coord src, List<Coord> barrels, Coord dest, boolean pullOrPush,
+	private void pullOrPushBarrels(Level<T> current, Coord src, List<Coord> barrels, Coord dest, boolean pullOrPush,
 			Direction dir) {
 		if (barrels == null || barrels.isEmpty())
 			return;
@@ -997,7 +997,7 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 		 * already).
 		 */
 
-		final IEventHandler<?> eventHandler = current.getEventHandler();
+		final IEventHandler<T> eventHandler = current.getEventHandler();
 
 		final int nbb = barrels.size();
 		loop: for (int i = pullOrPush ? 0 : nbb - 1; pullOrPush ? i < nbb : 0 <= i;) {
@@ -1043,13 +1043,13 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 									new PlacementFallbackStrategies.Radius(3), false);
 						}
 						stack.setBarrelKind(null);
-						eventHandler.fiddle(barrelc, bnc.bk, null);
+						eventHandler.fiddle(this, current, barrelc, bnc.bk, null);
 						getMessageService().write(global.messages.theWhatFallsIntoTheChasm(bnc));
 						break;
 					case FLOOR:
 						((IMapCell.Floor) destSGE).setBarrelKind(sbk);
 						stack.setBarrelKind(null);
-						eventHandler.fiddle(barrelc, sbk, barrelDest);
+						eventHandler.fiddle(this, current, barrelc, sbk, barrelDest);
 						break;
 					}
 					i += pullOrPush ? 1 : -1;

@@ -46,7 +46,7 @@ final class VampireCrossEventHandler<T> implements IEventHandler<T> {
 	}
 
 	@Override
-	public void fiddle(Coord src, Fiddled fiddled, Coord dest) {
+	public void fiddle(Game<T> game, Level<T> level, Coord src, Fiddled fiddled, Coord dest) {
 		/* Nothing to do */
 	}
 

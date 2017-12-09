@@ -305,7 +305,12 @@ public interface IMessages extends com.hgames.rhogue.messages.IMessages {
 
 	public String asYouStepInsideTheRoomTheDoorsTurnIntoWalls(int doorsTurned);
 
-	public String asYouPickupTheTheOtherItemsVanish(Item pickedUp, int howManyVanish);
+	/**
+	 * @param pickedUp
+	 *            null if no item is being picked up.
+	 * @param howManyVanish
+	 */
+	public String asYouPickupTheTheOtherItemsVanish(/* @Nullable */ Item pickedUp, int howManyVanish);
 
 	public String asYouStepOnTheCarpetYouFeelAMalevolentForceIsWatchingYou();
 

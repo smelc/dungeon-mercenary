@@ -40,14 +40,14 @@ final class LevelEventHandler<T> implements IEventHandler<T> {
 	}
 
 	@Override
-	public void fiddle(Coord src, Fiddled fiddled, Coord dest) {
+	public void fiddle(Game<T> game, Level<T> level, Coord src, Fiddled fiddled, Coord dest) {
 		final List<IEventHandler<T>> handlers = delegates;
 		final int nbh = handlers.size();
 		if (toRemove != null)
 			toRemove.clear();
 		for (int i = 0; i < nbh; i++) {
 			final IEventHandler<T> handler = handlers.get(i);
-			handler.fiddle(src, fiddled, dest);
+			handler.fiddle(game, level, src, fiddled, dest);
 			if (handler.shouldBeRemoved()) {
 				if (toRemove == null)
 					toRemove = new BitSet();

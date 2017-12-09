@@ -208,7 +208,7 @@ public final class StatuesGuardedItemCreator<T> extends AbstractSpecialRoomCreat
 		for (int i = 0; i < statues.length; i++)
 			slist.add(statues[i]);
 
-		final IEventHandler<T> handler = new StatuesGuardedItemEventHandler<T>(slist, item);
+		final IEventHandler<T> handler = new StatuesGuardedItemEventHandler<T>(slist, center, item);
 		final SpecialRoomCreatorResult<T> result = new SpecialRoomCreatorResult<T>(candidate, true, false, handler,
 				false);
 		result.addRedCarpetZone(new SingleCellZone(center));

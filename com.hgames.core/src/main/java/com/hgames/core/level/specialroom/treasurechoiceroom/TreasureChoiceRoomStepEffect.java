@@ -16,6 +16,7 @@ import com.hgames.core.game.IGame;
 import com.hgames.core.gridelement.IAnimate;
 import com.hgames.core.gridelement.IMapCell;
 import com.hgames.core.gridelement.IMapCell.Floor.FloorAttribute;
+import com.hgames.core.gridelement.fiddle.Fiddled;
 import com.hgames.core.item.Item;
 import com.hgames.core.level.IEventHandler;
 import com.hgames.core.level.ILevelFovService;
@@ -43,6 +44,19 @@ final class TreasureChoiceRoomStepEffect<T> implements IEventHandler<T> {
 		this.redCarpet = redCarpet;
 		this.whereItemsAre = centers;
 		this.toRemove = false;
+	}
+
+	@Override
+	public void fiddle(Game<T> game, Level<T> level, Coord src, Fiddled fiddled, Coord dest) {
+		if (toRemove) {
+			assert false;
+			return;
+		}
+
+		if (whereItemsAre.contains(src)) {
+			solve(game, level, null, src);
+			assert toRemove;
+		}
 	}
 
 	@Override
@@ -83,6 +97,29 @@ final class TreasureChoiceRoomStepEffect<T> implements IEventHandler<T> {
 		if (!whereItemsAre.contains(where))
 			return;
 
+		solve(game, pickupLevel, pickedUp, where);
+		assert toRemove;
+	}
+
+	@Override
+	public void removeAnimate(Game<T> game, IAnimate ae, boolean kill) {
+		/* Nothing to do */
+	}
+
+	@Override
+	public boolean shouldBeRemoved() {
+		return toRemove;
+	}
+
+	/**
+	 * @param game
+	 * @param pickupLevel
+	 * @param pickedUp
+	 *            null if an item is being fiddled with.
+	 * @param where
+	 *            Where the item being picked up/fiddled with is.
+	 */
+	private void solve(final Game<T> game, final Level<T> pickupLevel, /* @Nullable */ Item pickedUp, Coord where) {
 		final IAnimationsPerformer ap = game.getAnimationsPerformer();
 		int howMany = 0;
 		int howManyVisible = 0;
@@ -135,16 +172,6 @@ final class TreasureChoiceRoomStepEffect<T> implements IEventHandler<T> {
 			ms.write(msgs.asYouPickupTheTheOtherItemsVanish(pickedUp, howManyVisible));
 		}
 		toRemove = true;
-	}
-
-	@Override
-	public void removeAnimate(Game<T> game, IAnimate ae, boolean kill) {
-		/* Nothing to do */
-	}
-
-	@Override
-	public boolean shouldBeRemoved() {
-		return toRemove;
 	}
 
 }

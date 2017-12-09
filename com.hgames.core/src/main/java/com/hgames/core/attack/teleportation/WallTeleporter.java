@@ -31,10 +31,12 @@ import squidpony.squidmath.Coord;
 
 /**
  * @author smelC
+ * @param <T>
+ *            The type of colors
  */
-public class WallTeleporter extends ThingTeleporter<IMapCell.Wall> {
+public class WallTeleporter<T> extends ThingTeleporter<T, IMapCell.Wall> {
 
-	public WallTeleporter(Game<?> game, Level<?> level, IAttackSolver toPourInto) {
+	public WallTeleporter(Game<T> game, Level<T> level, IAttackSolver toPourInto) {
 		super(game, level, toPourInto);
 	}
 

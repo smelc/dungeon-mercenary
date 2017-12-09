@@ -420,7 +420,7 @@ public abstract class ForceSolver<T> extends IAttackSolver.Skeleton<T, IAnimate>
 					if (Global.DEBUG)
 						Global.infoLog(Tags.GAME, "Moved " + toAdd + " from " + src + " to " + finally_);
 					final boolean rmed = level.extras.removeMovable(game, src, toAdd, false);
-					level.getEventHandler().fiddle(src, fiddled, finally_);
+					level.getEventHandler().fiddle(game, level, src, fiddled, finally_);
 					assert rmed;
 					if (blocker != null) {
 						switch (flyer.getKind()) {
@@ -472,8 +472,7 @@ public abstract class ForceSolver<T> extends IAttackSolver.Skeleton<T, IAnimate>
 	 * @param dst
 	 * @return
 	 */
-	private boolean makeItemOrBarrelFallToNextLevel(Level<T> level, Coord src, Movable m, Fiddled fiddled,
-			Coord dst) {
+	private boolean makeItemOrBarrelFallToNextLevel(Level<T> level, Coord src, Movable m, Fiddled fiddled, Coord dst) {
 		switch (m.getMovableKind()) {
 		case ANIMATE:
 			assert false;
@@ -484,7 +483,7 @@ public abstract class ForceSolver<T> extends IAttackSolver.Skeleton<T, IAnimate>
 				if (Global.DEBUG)
 					Global.infoLog(Tags.GAME, m + " falls from the level at " + dst);
 				game.moveResolutioner.makeFallToNextLevel(level, m, dst, src);
-				level.getEventHandler().fiddle(src, fiddled, null);
+				level.getEventHandler().fiddle(game, level, src, fiddled, null);
 				if (Boolean.TRUE.equals(level.getFovService().visibleByPlayersFOV(src)))
 					addInfo(game.getMessages().theWhatFallsIntoTheChasm(m));
 				return true;

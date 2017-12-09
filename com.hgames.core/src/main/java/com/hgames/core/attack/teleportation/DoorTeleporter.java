@@ -15,9 +15,9 @@ import squidpony.squidmath.Coord;
  * 
  * @author smelC
  */
-public class DoorTeleporter extends ThingTeleporter.FloorTeleporter<IDoor> {
+public class DoorTeleporter<T> extends ThingTeleporter.FloorTeleporter<T, IDoor> {
 
-	public DoorTeleporter(Game<?> game, Level<?> level, IAttackSolver toPourInto) {
+	public DoorTeleporter(Game<T> game, Level<T> level, IAttackSolver toPourInto) {
 		super(game, level, toPourInto);
 	}
 

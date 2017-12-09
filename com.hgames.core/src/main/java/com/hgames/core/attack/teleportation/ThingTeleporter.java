@@ -23,17 +23,19 @@ import squidpony.squidmath.Coord;
  * For teleportation of monsters/players, see {@link SpellSolver}.
  * 
  * @author smelC
+ * @param <T>
+ *            The type of colors
  */
 // XXX Maybe Movable could be used instead of T, or T extends Movable
 // to benefit of methods in LevelExtras.
-public abstract class ThingTeleporter<T extends Fiddled> {
+public abstract class ThingTeleporter<T, U extends Fiddled> {
 
-	protected final Game<?> game;
-	protected final Level<?> level;
+	protected final Game<T> game;
+	protected final Level<T> level;
 	protected final IAttackSolver toPourInto;
 	protected final LightLevelPlacement placement;
 
-	protected ThingTeleporter(Game<?> game, Level<?> level, IAttackSolver toPourInto) {
+	protected ThingTeleporter(Game<T> game, Level<T> level, IAttackSolver toPourInto) {
 		this.game = game;
 		this.level = level;
 		this.toPourInto = toPourInto;
@@ -48,7 +50,7 @@ public abstract class ThingTeleporter<T extends Fiddled> {
 		if (!level.grid.isInGrid(c))
 			return null;
 		final IMapCell from = level.grid.getCellAt(c);
-		final T t = extractFromTeleportationSource(c, from);
+		final U t = extractFromTeleportationSource(c, from);
 		if (t == null)
 			return null;
 		final Iterator<Coord> candidates = getCandidateDestinations(c, t).iterator();
@@ -62,6 +64,7 @@ public abstract class ThingTeleporter<T extends Fiddled> {
 			}
 			final IMapCell dest = level.grid.getCellAt(next);
 			if (solve(from, t, c, next, dest)) {
+				level.getEventHandler().fiddle(game, level, c, t, next);
 				addTeleportationInfo(c, t, next);
 				return next;
 			}
@@ -78,7 +81,7 @@ public abstract class ThingTeleporter<T extends Fiddled> {
 	 *            The source cell.
 	 * @return What to teleport if possible, null otherwise.
 	 */
-	protected abstract /* @Nullable */ T extractFromTeleportationSource(Coord src, IMapCell atSrc);
+	protected abstract /* @Nullable */ U extractFromTeleportationSource(Coord src, IMapCell atSrc);
 
 	/**
 	 * @param src
@@ -88,15 +91,15 @@ public abstract class ThingTeleporter<T extends Fiddled> {
 	 * @param dest
 	 * @return Whether teleportation could be done.
 	 */
-	protected abstract boolean solve(IMapCell src, T atSrc, Coord srcCoord, Coord destCoord, IMapCell dest);
+	protected abstract boolean solve(IMapCell src, U atSrc, Coord srcCoord, Coord destCoord, IMapCell dest);
 
-	protected abstract Iterable<Coord> getCandidateDestinations(Coord src, T atSrc);
+	protected abstract Iterable<Coord> getCandidateDestinations(Coord src, U atSrc);
 
 	/**
 	 * Method called when {@code t} (at {@code src}) is successfully teleported to
 	 * {@code dest}.
 	 */
-	protected abstract void addTeleportationInfo(Coord src, T t, Coord dest);
+	protected abstract void addTeleportationInfo(Coord src, U t, Coord dest);
 
 	/**
 	 * Method called when the thing at {@code src} could not be teleported.
@@ -119,15 +122,17 @@ public abstract class ThingTeleporter<T extends Fiddled> {
 	/**
 	 * @author smelC
 	 * @param <T>
+	 *            The type of colors
+	 * @param <U>
 	 */
-	public static abstract class FloorTeleporter<T extends Fiddled> extends ThingTeleporter<T> {
+	public static abstract class FloorTeleporter<T, U extends Fiddled> extends ThingTeleporter<T, U> {
 
-		protected FloorTeleporter(Game<?> game, Level<?> level, IAttackSolver toPourInto) {
+		protected FloorTeleporter(Game<T> game, Level<T> level, IAttackSolver toPourInto) {
 			super(game, level, toPourInto);
 		}
 
 		@Override
-		protected final T extractFromTeleportationSource(Coord __, IMapCell from) {
+		protected final U extractFromTeleportationSource(Coord __, IMapCell from) {
 			switch (from.getMapCellKind()) {
 			case CHASM:
 			case WALL:
@@ -138,10 +143,10 @@ public abstract class ThingTeleporter<T extends Fiddled> {
 			throw Utils.newUnmatchedMapCellKind(from);
 		}
 
-		protected abstract T extractFromSourceFloor(IMapCell.Floor floor);
+		protected abstract U extractFromSourceFloor(IMapCell.Floor floor);
 
 		@Override
-		protected final boolean solve(IMapCell src, T t, Coord srcCoord, Coord destCoord, IMapCell dst) {
+		protected final boolean solve(IMapCell src, U t, Coord srcCoord, Coord destCoord, IMapCell dst) {
 			switch (dst.getMapCellKind()) {
 			case CHASM:
 			case WALL:
@@ -160,10 +165,10 @@ public abstract class ThingTeleporter<T extends Fiddled> {
 		 * @param destCoord
 		 * @return Whether teleportation could be done.
 		 */
-		protected abstract boolean solve0(Coord srcCoord, IMapCell.Floor src, T t, Coord destCoord);
+		protected abstract boolean solve0(Coord srcCoord, IMapCell.Floor src, U t, Coord destCoord);
 
 		@Override
-		protected final Iterable<Coord> getCandidateDestinations(Coord __, T t) {
+		protected final Iterable<Coord> getCandidateDestinations(Coord __, U t) {
 			return game.getGlobal().detailRNG.getRandomStartIterable(level.getWalkables(false));
 		}
 

@@ -865,7 +865,8 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 			Global.errLog(Tags.GAME, "ISpellSolver.Impl::target should not be null when a player casts teleportation");
 			return false;
 		}
-		final Level<?> level = attacker.getLevel();
+		@SuppressWarnings("unchecked")
+		final Level<T> level = (Level<T>) attacker.getLevel();
 		if (level == null) {
 			assert false;
 			return false;
@@ -881,7 +882,7 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 			case CHASM:
 				return false;
 			case WALL: {
-				final WallTeleporter wallTeleporter = new WallTeleporter(game, level, this);
+				final WallTeleporter<T> wallTeleporter = new WallTeleporter<T>(game, level, this);
 				final boolean done = wallTeleporter.teleport(target) != null;
 				if (done)
 					addTeleportationAnimation(target);
@@ -892,16 +893,16 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 				for (FloorAttribute fa : FloorAttributeTeleportOrder) {
 					if (!src.hasAttribute(fa))
 						continue;
-					ThingTeleporter.FloorTeleporter<?> teleporter = null;
+					ThingTeleporter.FloorTeleporter<T, ?> teleporter = null;
 					switch (fa) {
 					case BARREL:
-						teleporter = new BarrelTeleporter(game, level, this);
+						teleporter = new BarrelTeleporter<T>(game, level, this);
 						break;
 					case DOOR:
-						teleporter = new DoorTeleporter(game, level, this);
+						teleporter = new DoorTeleporter<T>(game, level, this);
 						break;
 					case ITEM:
-						teleporter = new ItemTeleporter(game, level, this);
+						teleporter = new ItemTeleporter<T>(game, level, this);
 						break;
 					case ON_FIRE:
 					case TRAP:

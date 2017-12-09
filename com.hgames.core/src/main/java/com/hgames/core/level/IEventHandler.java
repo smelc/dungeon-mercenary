@@ -22,14 +22,16 @@ public interface IEventHandler<T> extends Serializable {
 	 * or pushed by the player (barrel). Callers of this method do not specify if
 	 * the move was done already.
 	 * 
+	 * @param game
+	 * @param level
 	 * @param src
-	 *            Where {@code fiddled was initially}
+	 *            Where {@code fiddled} was initially
 	 * @param fiddled
 	 *            The thing being fiddled
 	 * @param dest
 	 *            The destination or {@code null} if falling to the next level.
 	 */
-	public void fiddle(Coord src, Fiddled fiddled, /* @Nullable */ Coord dest);
+	public void fiddle(Game<T> game, Level<T> level, Coord src, Fiddled fiddled, /* @Nullable */ Coord dest);
 
 	/**
 	 * Callback done right before {@code ae} moves to {@code cdest}. Followed soon

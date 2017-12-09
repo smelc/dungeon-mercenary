@@ -201,14 +201,12 @@ class DMQuestGenerator implements IQuestGenerator {
 			/* 16% */
 			return 6 + (grandMix.count(QuestKind.PRISONER_ROOM) * 2);
 		case SLAYER_WEAPON:
-			return 1;
-		// if (depth <= UndeadDesolationGridColors.END_DEPTH ||
-		// grandMix.contains(QuestKind.SLAYER_WEAPON))
-		// return 0;
-		// if (SW_MAX_DEPTH < depth)
-		// return 0;
-		// /* 5% */
-		// return 20;
+			if (depth <= UndeadDesolationGridColors.END_DEPTH || grandMix.contains(QuestKind.SLAYER_WEAPON))
+				return 0;
+			if (SW_MAX_DEPTH < depth)
+				return 0;
+			/* 5% */
+			return 20;
 		case TREASURE_CHOICE_ROOM:
 			/* We aim for a room every 4 depths */
 			final int dones = grandMix.count(QuestKind.TREASURE_CHOICE_ROOM);
@@ -233,12 +231,10 @@ class DMQuestGenerator implements IQuestGenerator {
 			else
 				return 0;
 		case VAMPIRE_WEAPON:
-			return 1;
-		// if (depth < UndeadDesolationGridColors.END_DEPTH ||
-		// grandMix.contains(QuestKind.VAMPIRE_WEAPON))
-		// return 0;
-		// /* 5% */
-		// return 20;
+			if (depth < UndeadDesolationGridColors.END_DEPTH || grandMix.contains(QuestKind.VAMPIRE_WEAPON))
+				return 0;
+			/* 5% */
+			return 20;
 		}
 		throw Utils.newUnmatchedISE(qk);
 	}
