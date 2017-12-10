@@ -751,7 +751,7 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 		final MonstersFactory mf = MonstersFactory.get();
 		/* The invoked skeleton receives the caster's team */
 		final Team t = attacker.isPlayer() ? Team.PLAYER_ALLIES : attacker.getTeam();
-		final IAnimate skeleton = mf.create(t, MKind.SKELETON, new AI(AI.AIState.WANDERING));
+		final IAnimate skeleton = mf.create(t, MKind.SKELETON, AI.AIState.WANDERING);
 		/* Add the skeleton */
 		final boolean added = level.getAddService().addAnimateElementAt(game, true, skeleton, appears,
 				Direction.OUTWARDS, false);

@@ -43,6 +43,7 @@ import com.hgames.core.level.specialroom.statues.CrackingStatueRoomCreator;
 import com.hgames.core.level.specialroom.statuesguardeditem.StatuesGuardedItemCreator;
 import com.hgames.core.level.specialroom.treasurechoiceroom.TreasureChoiceRoomCreator;
 import com.hgames.core.level.specialroom.vampirecross.VampireCrossRoomCreator;
+import com.hgames.core.monster.AI.AIState;
 import com.hgames.core.monster.HMonstersGenerator;
 import com.hgames.core.monster.MKind;
 import com.hgames.core.monster.Monsters;
@@ -375,7 +376,7 @@ public class DMLevelGenerator<T> implements LevelGenerator<T> {
 		final List<Statue> result = Lists.newArrayListWithExpectedSize(nb);
 		while (0 < nb) {
 			final MKind mk = MKind.getRandomMonster(stable);
-			final IAnimate animate = mf.createWandering(Team.MONSTERS, mk);
+			final IAnimate animate = mf.create(Team.MONSTERS, mk, AIState.WANDERING);
 			assert animate.getTeam() == Team.MONSTERS;
 			/* Stable statue: no event handler to make it crack */
 			result.add(Statue.createStableStatue(stable, animate));

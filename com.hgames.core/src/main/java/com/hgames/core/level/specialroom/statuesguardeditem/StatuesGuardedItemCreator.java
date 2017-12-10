@@ -413,6 +413,7 @@ public final class StatuesGuardedItemCreator<T> extends AbstractSpecialRoomCreat
 				if (!img.may(mk))
 					continue;
 				final IAnimate animate = mf.create(Team.MONSTERS, mk, AIState.WANDERING);
+				assert animate.getAI().getState() == AIState.WANDERING;
 				statues[sidx] = Statue.createStableStatue(stable, animate);
 				sidx++;
 				assert sidx <= statues.length;

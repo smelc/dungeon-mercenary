@@ -12,6 +12,7 @@ import com.hgames.core.gridelement.IAnimate;
 import com.hgames.core.gridelement.IMapCell;
 import com.hgames.core.level.IEventHandler;
 import com.hgames.core.level.Level;
+import com.hgames.core.monster.AI.AIState;
 import com.hgames.core.monster.IGuardable;
 import com.hgames.core.monster.MKind;
 import com.hgames.core.status.WetKind;
@@ -50,6 +51,7 @@ public final class Statue extends IMapCell.Wall implements Positioned, Wetable {
 
 	private Statue(RNG stable, IAnimate cracker, boolean canCraskEasily) {
 		this.desc = stable.getRandomElement(StatueDescription.values());
+		assert cracker.getAI().getState() == AIState.WANDERING;
 		if (cracker.isPlayer()) {
 			assert false;
 			Global.errLog(Tags.GENERATION,

@@ -41,7 +41,7 @@ public class MonstersFactory implements com.hgames.rhogue.generation.monsters.gr
 	@Deprecated
 	public IAnimate create(MKind identifier) {
 		// FIXME CH Handle that some monsters are always sleeping initially.
-		return createWandering(identifier);
+		return create(identifier.getDefaultTeam(), identifier, AIState.WANDERING);
 	}
 
 	/** This is the preferred method for building monsters. */
@@ -49,7 +49,15 @@ public class MonstersFactory implements com.hgames.rhogue.generation.monsters.gr
 		return create(team, mkind, new AI(ais));
 	}
 
-	public IAnimate create(Team team, MKind mkind, AI mas) {
+	/** @return A monster in team {@link Team#MONSTERS}. */
+	public IAnimate createRandomMonster(RNG stable, AIState state) {
+		final MKind mkind = MKind.getRandomMonster(stable);
+		final IAnimate result = create(mkind.getDefaultTeam(), mkind, state);
+		assert result.getTeam() == Team.MONSTERS;
+		return result;
+	}
+
+	private IAnimate create(Team team, MKind mkind, AI mas) {
 		switch (mkind) {
 		case GREEN_BABY_DRAGON:
 		case BLUE_BABY_DRAGON:
@@ -132,53 +140,6 @@ public class MonstersFactory implements com.hgames.rhogue.generation.monsters.gr
 			return newYoungVampire(team, mas);
 		}
 		throw Utils.newUnmatchedISE(mkind);
-	}
-
-	/**
-	 * @param mkind
-	 * @param mas
-	 * @return A monster. Maybe sleeping, maybe not.
-	 */
-	public IAnimate createMonster(MKind mkind, AI mas) {
-		assert mkind.getDefaultTeam() == Team.MONSTERS;
-		final IAnimate result = create(mkind.getDefaultTeam(), mkind, mas);
-		assert result.getTeam() == Team.MONSTERS;
-		return result;
-	}
-
-	/**
-	 * @param mkind
-	 * @param sleeping
-	 * @return An element in the monster's team.
-	 */
-	public IAnimate createMonster(MKind mkind, boolean sleeping) {
-		assert mkind.getDefaultTeam() == Team.MONSTERS;
-		final IAnimate result = create(Team.MONSTERS, mkind, new AI(sleeping ? AIState.SLEEPING : AIState.WANDERING));
-		assert result.getTeam() == Team.MONSTERS;
-		return result;
-	}
-
-	/**
-	 * @return A non-player awake monster in team {@link Team#MONSTERS}.
-	 */
-	public IAnimate createRandomMonster(RNG stable) {
-		final IAnimate result = createWandering(MKind.getRandomMonster(stable));
-		assert result.getTeam() == Team.MONSTERS;
-		return result;
-	}
-
-	// FIXME CH Deprecate me, take AIState in parameter
-	public IAnimate createWandering(Team team, MKind mkind) {
-		return create(team, mkind, AIState.WANDERING);
-	}
-
-	/**
-	 * @param mkind
-	 * @return Some non-sleeping animate. FIXME CH Is that true for dragons ?
-	 */
-	// FIXME CH Deprecate me, take AIState in parameter
-	public IAnimate createWandering(MKind mkind) {
-		return create(mkind.getDefaultTeam(), mkind, AIState.WANDERING);
 	}
 
 	// Method below should NOT ignore the Team

@@ -25,7 +25,6 @@ import com.hgames.core.level.specialroom.SpecialRoomCreatorInput;
 import com.hgames.core.level.specialroom.SpecialRoomCreatorResult;
 import com.hgames.core.level.specialroom.SpecialRoomKind;
 import com.hgames.core.level.specialroom.SpecialRoomZoneRequest;
-import com.hgames.core.monster.AI;
 import com.hgames.core.monster.AI.AIState;
 import com.hgames.core.monster.HMonstersGenerator;
 import com.hgames.core.monster.MKind;
@@ -300,7 +299,7 @@ public class CrackingStatueRoomCreator<T> extends AbstractSpecialRoomCreator<T> 
 				if (mk == null)
 					return null;
 				assert mk.getDefaultTeam() == Team.PLAYER_ALLIES;
-				animate = mf.create(Team.PLAYER_ALLIES, mk, new AI(AIState.WANDERING));
+				animate = mf.create(Team.PLAYER_ALLIES, mk, AIState.WANDERING);
 				assert animate.getTeam() == Team.PLAYER_ALLIES;
 				break;
 			}

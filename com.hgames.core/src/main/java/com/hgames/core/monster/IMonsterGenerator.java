@@ -13,6 +13,7 @@ import com.hgames.core.Utils;
 import com.hgames.core.gridelement.IAnimate;
 import com.hgames.core.group.IGroup;
 import com.hgames.core.group.IGroup.GroupKind;
+import com.hgames.core.monster.AI.AIState;
 import com.hgames.core.team.Team;
 import com.hgames.rhogue.Tags;
 import com.hgames.rhogue.generation.monsters.generator.IMonstersGenerator;
@@ -169,7 +170,7 @@ public interface IMonsterGenerator extends IMonstersGenerator<MKind, IAnimate> {
 			for (int i = 0; i < nb; i++) {
 				final int n = stable.nextInt(distribution.length);
 				final MKind mkind = distribution[n];
-				final IAnimate ae = mf.create(Team.MONSTERS, mkind, createMAS(/* not sleeping */ false));
+				final IAnimate ae = mf.create(Team.MONSTERS, mkind, AIState.WANDERING);
 				result.add(ae);
 			}
 
@@ -179,10 +180,9 @@ public interface IMonsterGenerator extends IMonstersGenerator<MKind, IAnimate> {
 				final int n = mustHave(mk);
 				if (n == 0)
 					continue;
-				final boolean sleeping = n < 0;
 				final int m = Math.abs(n);
 				for (int i = 0; i < m; i++)
-					result.add(mf.create(Team.MONSTERS, mk, createMAS(sleeping)));
+					result.add(mf.create(Team.MONSTERS, mk, AIState.WANDERING));
 			}
 
 			return result;
@@ -202,7 +202,7 @@ public interface IMonsterGenerator extends IMonstersGenerator<MKind, IAnimate> {
 		 * 
 		 * @param mkind
 		 * @return {@code 0} if no monster {@code mkind} must be put. Otherwise the
-		 *         number, if negative they'll be created asleep.
+		 *         number.
 		 */
 		protected abstract int mustHave(MKind mkind);
 

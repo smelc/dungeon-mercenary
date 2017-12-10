@@ -17,6 +17,7 @@ import com.hgames.core.level.specialroom.SpecialRoomCreatorInput;
 import com.hgames.core.level.specialroom.SpecialRoomCreatorResult;
 import com.hgames.core.level.specialroom.SpecialRoomKind;
 import com.hgames.core.level.specialroom.SpecialRoomZoneRequest;
+import com.hgames.core.monster.AI.AIState;
 import com.hgames.core.monster.MKind;
 import com.hgames.core.monster.MonstersFactory;
 import com.hgames.core.team.Team;
@@ -86,7 +87,7 @@ public class VampireCrossRoomCreator<T> extends AbstractSpecialRoomCreator<T> {
 				if (stable.nextBoolean()) {
 					final Coord c = Coord.get(x, y);
 					if (placement.placeCorpse(null, c, true))
-						placement.placeCorpse(mf.createWandering(Team.MONSTERS, MKind.SKELETON), c, false);
+						placement.placeCorpse(mf.create(Team.MONSTERS, MKind.SKELETON, AIState.WANDERING), c, false);
 				}
 				return false;
 			}

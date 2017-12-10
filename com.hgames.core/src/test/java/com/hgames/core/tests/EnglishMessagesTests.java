@@ -31,8 +31,8 @@ public class EnglishMessagesTests {
 	public static void main(String[] args) {
 		final RNG rng = new RNG();
 		final MonstersFactory mf = MonstersFactory.get();
-		final IAnimate sk = mf.createWandering(Team.MONSTERS, MKind.SKELETON);
-		final IAnimate rd = mf.createWandering(Team.MONSTERS, MKind.RED_DRAGON);
+		final IAnimate sk = mf.create(Team.MONSTERS, MKind.SKELETON, AIState.WANDERING);
+		final IAnimate rd = mf.create(Team.MONSTERS, MKind.RED_DRAGON, AIState.WANDERING);
 		final IRace race = IRace.DWARF;
 		final Team pteam = Team.PLAYER;
 		final AI ai = new AI(AIState.WANDERING);

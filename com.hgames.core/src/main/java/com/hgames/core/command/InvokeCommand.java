@@ -6,6 +6,7 @@ import com.hgames.core.animations.IAnimation;
 import com.hgames.core.game.Game;
 import com.hgames.core.gridelement.IAnimate;
 import com.hgames.core.level.Level;
+import com.hgames.core.monster.AI.AIState;
 import com.hgames.core.monster.MKind;
 import com.hgames.core.monster.MonstersFactory;
 import com.hgames.core.team.Team;
@@ -39,7 +40,7 @@ public class InvokeCommand extends AbstractCommand {
 			return;
 		}
 		final MonstersFactory mf = MonstersFactory.get();
-		final IAnimate monster = mf.createWandering(ally ? Team.PLAYER_ALLIES : Team.MONSTERS, mkind);
+		final IAnimate monster = mf.create(ally ? Team.PLAYER_ALLIES : Team.MONSTERS, mkind, AIState.WANDERING);
 		@SuppressWarnings("unchecked")
 		final Level<T> level = (Level<T>) player.getLevel();
 		if (level == null)

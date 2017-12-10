@@ -31,6 +31,7 @@ import com.hgames.core.level.AltarAffectedPerlinCells.PatternKind;
 import com.hgames.core.level.IQuest.QuestKind;
 import com.hgames.core.level.PlacementFallbackStrategy.FallbackStrategyKind;
 import com.hgames.core.monster.AI;
+import com.hgames.core.monster.AI.AIState;
 import com.hgames.core.monster.MKind;
 import com.hgames.core.monster.MKind.FMKind;
 import com.hgames.core.monster.Monsters;
@@ -793,7 +794,7 @@ public class LevelPlacement extends LightLevelPlacement {
 			}
 			final IMapCell mc = level.grid.map[c.x][c.y];
 			if (mc.canPutAnimate(true, mk.isWaterborn(), mk.isFlying(), false)) {
-				final IAnimate animate = monstersFactory.createWandering(Team.MONSTERS, mk);
+				final IAnimate animate = monstersFactory.create(Team.MONSTERS, mk, AIState.WANDERING);
 				final boolean added = level.setWalkerOrEngraved(level.grid, c, animate, false, false);
 				if (added)
 					result.add(animate);
