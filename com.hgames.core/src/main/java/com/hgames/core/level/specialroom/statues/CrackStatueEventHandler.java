@@ -116,7 +116,7 @@ final class CrackStatueEventHandler<T> implements IEventHandler<T> {
 		if (!crackIt)
 			return;
 		final IEvent event = new CrackStatueEvent<T>(game, level, (Statue) level.getMapCellAt(statue), statue,
-				CrackStatueTrigger.CELL_TRIGGER);
+				CrackStatueTrigger.CELL_TRIGGER, true);
 		game.getScheduler().schedule(event);
 		shouldBeRemoved |= true;
 	}

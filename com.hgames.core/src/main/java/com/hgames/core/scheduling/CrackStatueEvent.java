@@ -34,34 +34,23 @@ public final class CrackStatueEvent<T> extends IEvent.NonPermanentEvent<T> {
 	private final CrackStatueTrigger trigger;
 	private final Coord coord;
 
+	/** The number of crack messages written so far */
+	private int crackMessagesSoFar;
+
 	private static final int MIN_DELAY = 1;
 
 	private static final long serialVersionUID = 5341123223076996593L;
 
-	public CrackStatueEvent(Game<T> game, Level<T> level, Statue statue, Coord coord, CrackStatueTrigger trigger) {
-		this(game, level, statue, coord, game.getStableRNG().between(2, 5), trigger);
+	public CrackStatueEvent(Game<T> game, Level<T> level, Statue statue, Coord coord, CrackStatueTrigger trigger,
+			boolean msgRightAway) {
+		this(game, level, statue, coord, game.getStableRNG().between(2, 5), trigger, 0);
 
-		if (Boolean.TRUE.equals(level.getFovService().visibleByPlayersFOV(coord))) {
-			final IMessageService ms = game.getMessageService();
-			final IMessages msgs = game.getMessages();
-			switch (trigger) {
-			case CELL_TRIGGER:
-				/* Nothing done */
-				ms.write(msgs.cracksAppearOnTheStatue(statue, true));
-				break;
-			case NEGATION:
-				/*
-				 * So that message appears right when potion is thrown, not after one run of the
-				 * delay.
-				 */
-				ms.write(msgs.thePotionLiquidSplahesTheWhat(Potion.NEGATION, statue, true));
-				break;
-			}
-		}
+		if (msgRightAway && Boolean.TRUE.equals(level.getFovService().visibleByPlayersFOV(coord)))
+			writeMessage();
 	}
 
 	private CrackStatueEvent(Game<T> game, Level<T> level, Statue statue, Coord coord, int delay,
-			CrackStatueTrigger trigger) {
+			CrackStatueTrigger trigger, int crackMessagesSoFar) {
 		super(game);
 		assert MIN_DELAY <= delay;
 		this.delay = Math.max(MIN_DELAY, delay); // Math.max is a defense
@@ -69,6 +58,7 @@ public final class CrackStatueEvent<T> extends IEvent.NonPermanentEvent<T> {
 		this.statue = statue;
 		this.coord = coord;
 		this.trigger = trigger;
+		this.crackMessagesSoFar = crackMessagesSoFar;
 	}
 
 	@Override
@@ -79,7 +69,7 @@ public final class CrackStatueEvent<T> extends IEvent.NonPermanentEvent<T> {
 	@Override
 	public /* @Nullable */ IEvent next() {
 		return (!isValid() || doItNow()) ? null
-				: new CrackStatueEvent<T>(game, level, statue, coord, delay - 1, trigger);
+				: new CrackStatueEvent<T>(game, level, statue, coord, delay - 1, trigger, crackMessagesSoFar);
 	}
 
 	@Override
@@ -99,17 +89,7 @@ public final class CrackStatueEvent<T> extends IEvent.NonPermanentEvent<T> {
 			level.destroy(game.getDetailRNG(), DestroyKind.WALL, coord.x, coord.y, FloorTerrain.GRAVAS);
 			Statue.crackStatue(game, level, statue, coord, null);
 		} else if (Boolean.TRUE.equals(level.getFovService().visibleByPlayersFOV(coord))) {
-			final IMessageService ms = game.getMessageService();
-			final IMessages msgs = game.getMessages();
-			switch (trigger) {
-			case CELL_TRIGGER:
-				ms.write(msgs.cracksAppearOnTheStatue(statue, false));
-				return;
-			case NEGATION:
-				ms.write(msgs.thePotionLiquidSplahesTheWhat(Potion.NEGATION, statue, false));
-				return;
-			}
-			throw Exceptions.newUnmatchedISE(trigger);
+			writeMessage();
 		}
 	}
 
@@ -151,5 +131,21 @@ public final class CrackStatueEvent<T> extends IEvent.NonPermanentEvent<T> {
 			throw Exceptions.newUnmatchedISE(wall.getWallKind());
 		}
 		throw Utils.newUnmatchedMapCellKind(mc);
+	}
+
+	private void writeMessage() {
+		final IMessageService ms = game.getMessageService();
+		final IMessages msgs = game.getMessages();
+		final boolean initial = crackMessagesSoFar == 0;
+		switch (trigger) {
+		case CELL_TRIGGER:
+			/* Nothing done */
+			ms.write(msgs.cracksAppearOnTheStatue(statue, initial));
+			break;
+		case NEGATION:
+			ms.write(msgs.thePotionLiquidSplahesTheWhat(Potion.NEGATION, statue, initial));
+			break;
+		}
+		crackMessagesSoFar++;
 	}
 }

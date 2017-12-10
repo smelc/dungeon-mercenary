@@ -177,7 +177,7 @@ public final class PotionSpillEvent<T> extends IEvent.Skeleton<T> {
 						final Statue statue = (Statue) wall;
 						final Scheduler scheduler = game.getScheduler();
 						scheduler.schedule(
-								new CrackStatueEvent<T>(game, level, statue, coord, CrackStatueTrigger.NEGATION));
+								new CrackStatueEvent<T>(game, level, statue, coord, CrackStatueTrigger.NEGATION, true));
 					}
 					return true;
 				case FURY:

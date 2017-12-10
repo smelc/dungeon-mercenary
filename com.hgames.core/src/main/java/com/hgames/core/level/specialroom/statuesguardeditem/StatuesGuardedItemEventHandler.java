@@ -125,8 +125,8 @@ final class StatuesGuardedItemEventHandler<T> implements IEventHandler<T> {
 				assert false;
 				continue;
 			}
-			final IEvent event = new CrackStatueEvent<>(game, level, statue, statue.toCoord(),
-					CrackStatueTrigger.CELL_TRIGGER);
+			final IEvent event = new CrackStatueEvent<T>(game, level, statue, statue.toCoord(),
+					CrackStatueTrigger.CELL_TRIGGER, false);
 			scheduler.schedule(event);
 		}
 	}
