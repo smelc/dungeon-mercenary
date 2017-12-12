@@ -239,6 +239,12 @@ public class DMNewNewMonsterGenerator implements HMonstersGenerator, Serializabl
 			table.add(roulette(GOBLIN, or(GOBLIN_LEADER, GOBLIN_NINJA)), 3);
 			table.add(RAT, 4);
 			final IMonstersGroupGenerator<MKind, IAnimate> must = MGGBuilder.and(BABY_DRAGONS, TOTEMS);
+			// Baby dragon is sleeping
+			for (DragonColor dcolor : DragonColor.values()) {
+				final MKind mk = dcolor.toMKind(true);
+				if (mk != null)
+					sleepers.add(mk);
+			}
 			return MonstersGenerator.create(must, or(table));
 		} else if (depth == 4) {
 			final ProbabilityTable<IMonstersGroupGenerator<MKind, IAnimate>> table = ProbabilityTable.create(5);

@@ -20,7 +20,8 @@ import squidpony.squidmath.RNG;
  * 
  * @author smelC
  */
-public class MonstersFactory implements com.hgames.rhogue.generation.monsters.group.IMonstersFactory<MKind, IAnimate> {
+public final class MonstersFactory
+		implements com.hgames.rhogue.generation.monsters.group.IMonstersFactory<MKind, IAnimate> {
 
 	private static final MonstersFactory INSTANCE = new MonstersFactory();
 
@@ -46,18 +47,26 @@ public class MonstersFactory implements com.hgames.rhogue.generation.monsters.gr
 
 	/** This is the preferred method for building monsters. */
 	public IAnimate create(Team team, MKind mkind, AIState ais) {
-		return create(team, mkind, new AI(ais));
+		return create0(team, mkind, ais);
 	}
 
 	/** @return A monster in team {@link Team#MONSTERS}. */
 	public IAnimate createRandomMonster(RNG stable, AIState state) {
 		final MKind mkind = MKind.getRandomMonster(stable);
-		final IAnimate result = create(mkind.getDefaultTeam(), mkind, state);
+		final IAnimate result = create0(mkind.getDefaultTeam(), mkind, state);
 		assert result.getTeam() == Team.MONSTERS;
 		return result;
 	}
 
-	private IAnimate create(Team team, MKind mkind, AI mas) {
+	private IAnimate create0(Team team, MKind mkind, AIState ais) {
+		final IAnimate result = create1(team, mkind, new AI(ais));
+		assert result.getTeam().equals(team);
+		assert result.getMonsterKind().equals(mkind);
+		assert result.getAI().getState().equals(ais);
+		return result;
+	}
+
+	private IAnimate create1(Team team, MKind mkind, AI mas) {
 		switch (mkind) {
 		case GREEN_BABY_DRAGON:
 		case BLUE_BABY_DRAGON:
@@ -142,12 +151,10 @@ public class MonstersFactory implements com.hgames.rhogue.generation.monsters.gr
 		throw Utils.newUnmatchedISE(mkind);
 	}
 
-	// Method below should NOT ignore the Team
+	// Method below should NOT ignore the Team, nor the AI
 
 	/** @return A dragon at {@code (0,0)}. */
 	private IAnimate newDragon(Team team, AI mas, DragonColor color, boolean baby) {
-		/* Adult dragons are always sleeping */
-		mas.setSleeping();
 		final MKind mk = color.toMKind(baby);
 		final Attributes attrs = new Attributes(mk, SpellBook.createDragonSpellBook(color, baby));
 		return build(IRace.DRAGON, team, mk, baby ? Monsters.BABY_DRAGON_HEALTH : Monsters.DRAGON_HEALTH, mas, attrs,
