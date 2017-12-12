@@ -270,7 +270,7 @@ public class ContactAttackSolver<T> extends BinaryAttackSolverSkeleton<T> {
 		assert finalHitProbability <= twoParryNShieldHitP;
 		assert twoParryNShieldHitP <= twoParryHitP;
 		assert twoParryHitP <= oneParryHitP;
-		return finalHitProbability;
+		return Math.min(100, finalHitProbability);
 	}
 
 	/**

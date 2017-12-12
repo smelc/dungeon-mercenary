@@ -244,7 +244,7 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 		if (fweapon != null || sweapon != null) {
 			final int hp1 = fweapon == null ? -1
 					: Math.round(ContactAttackSolver.getHitProbability(animate, fweapon, true, observer));
-			final int hp2 = sweapon == null ? -2
+			final int hp2 = sweapon == null ? -1
 					: Math.round(ContactAttackSolver.getHitProbability(animate, sweapon, false, observer));
 			final int hp = ((hp1 == -1 ? 0 : hp1) + (hp2 == -1 ? 0 : hp2))
 					/ ((hp1 == -1 ? 0 : 1) + (hp2 == -1 ? 0 : 1));
@@ -354,7 +354,7 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 				result.addText("This ");
 				result.addText(messages.presentMonsterKind(mk));
 				result.addText(" is ");
-				result.addColoredText(" hunting", NEGATIVE);
+				result.addColoredText("hunting", NEGATIVE);
 				result.addText(" you.");
 			}
 			break;
@@ -365,7 +365,7 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 				result.addText("This ");
 				result.addText(messages.presentMonsterKind(mk));
 				result.addText(" is ");
-				result.addColoredText(" sleeping", POSITIVE);
+				result.addColoredText("sleeping", POSITIVE);
 				result.addText(".");
 			}
 			break;
