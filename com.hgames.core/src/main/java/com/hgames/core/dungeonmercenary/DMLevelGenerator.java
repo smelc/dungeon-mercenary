@@ -110,7 +110,8 @@ public class DMLevelGenerator<T> implements LevelGenerator<T> {
 		this.mastersOfficeAtDepth3 = !headless && stable.nextInt(8) == 0;
 		/* 1/8 chance */
 		this.goblinBridgeAtDepth5 = !headless && stable.nextInt(8) == 0;
-		this.dragonsDenAtPenUltimateDepth = !headless;
+		// FIXME CH Make these dragons sleepy
+		this.dragonsDenAtPenUltimateDepth = Boolean.FALSE && !headless;
 
 		this.img = new DMNewNewMonsterGenerator();
 		if (mastersOfficeAtDepth3)

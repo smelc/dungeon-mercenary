@@ -40,6 +40,7 @@ import com.hgames.core.item.IRunic.RunicKind;
 import com.hgames.core.item.potion.Potion;
 import com.hgames.core.item.spell.Spell;
 import com.hgames.core.item.spell.Spell.BeamSpellKind;
+import com.hgames.core.item.spell.Spell.ProjectileSpellKind;
 import com.hgames.core.item.spell.Spell.SpellKind;
 import com.hgames.core.item.weapon.IWeaponDamage;
 import com.hgames.core.level.BarrelKind;
@@ -324,7 +325,8 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 		if (attackerLevel == null)
 			return false;
 		final /* @Nullable */ IAnimate spellTarget = attackerLevel.extras.getWalkerAt(targetCoord);
-		final /* @Nullable */ RunicKind slayingKind = RunicKind.ofSpellKind(spell.getSpellKind());
+		final SpellKind spellKind = spell.getSpellKind();
+		final /* @Nullable */ RunicKind slayingKind = RunicKind.ofSpellKind(spellKind);
 		final boolean firebolt = slayingKind == null;
 		final IColor offensiveColor = firebolt ? spell.toOffensiveColor() : slayingKind.getColor();
 		final IAnimation.Slide a;
@@ -332,8 +334,7 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 			final Coord start = attacker.toCoord();
 			final char sym = Constants.SHIELD;
 			final boolean createLight = true;
-			final float duration = -1f;
-			a = new IAnimation.Slide(attackerLevel, start, sym, offensiveColor, targetCoord, createLight, duration);
+			a = new IAnimation.Slide(attackerLevel, start, sym, offensiveColor, targetCoord, createLight);
 		}
 
 		/*
@@ -351,8 +352,10 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 			a.setPost(new MustRunnable() {
 				@Override
 				protected void run0() {
+					final ProjectileSpellKind projectile = spellKind.toProjectileSpellKind();
+					assert projectile != null;
 					final IAttackSolver solver = new FireboltOrSlayingAnimateHitSpellSolver<>(game, attacker, spell,
-							spellTarget, offensiveColor, firebolt);
+							spellTarget, offensiveColor, projectile);
 					solver.solve();
 					game.resolve(solver, true);
 				}

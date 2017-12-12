@@ -42,6 +42,7 @@ import com.hgames.core.item.ring.RingKind;
 import com.hgames.core.item.shield.Shield;
 import com.hgames.core.item.shield.Shield.ShieldKind;
 import com.hgames.core.item.spell.Spell.BeamSpellKind;
+import com.hgames.core.item.spell.Spell.ProjectileSpellKind;
 import com.hgames.core.item.spell.Spell.SpellActionKind;
 import com.hgames.core.item.spell.Spell.SpellKind;
 import com.hgames.core.item.weapon.Weapon;
@@ -469,13 +470,21 @@ public interface IMessages extends com.hgames.rhogue.messages.IMessages {
 	public String theFooMissesItsSpecialAttack(IAnimate attacker, Weapon w);
 
 	/**
-	 * @param firebolt
-	 *            true for firebolt, false for a slaying projectile, null for a
-	 *            breath.
+	 * @param psk
+	 *            The projectile kind or null for {@link SpellKind#DRAGON_BREATH}.
 	 * @param dies
 	 *            Whether {@code hit} dies in the process.
 	 */
-	public String theFooSkinBurnsAsHesHitByFireboltOrSlayingProjectile(IAnimate hit, Boolean firebolt, boolean dies);
+	public String theFooIsUnaffectedByTheProjectile(IAnimate hit, ProjectileSpellKind psk);
+
+	/**
+	 * @param psk
+	 *            The projectile kind or null for {@link SpellKind#DRAGON_BREATH}.
+	 * @param dies
+	 *            Whether {@code hit} dies in the process.
+	 */
+	public String theFooSkinBurnsAsHesHitByFireboltOrSlayingProjectile(IAnimate hit, ProjectileSpellKind psk,
+			boolean dies);
 
 	public String theFooIsAffectedOrNotByTheBeamFiredBy(IAnimate hit, BeamSpellKind bsk, IAnimate caster,
 			boolean affected);

@@ -54,6 +54,7 @@ import com.hgames.core.item.shield.Shield;
 import com.hgames.core.item.shield.Shield.ShieldKind;
 import com.hgames.core.item.spell.Spell;
 import com.hgames.core.item.spell.Spell.BeamSpellKind;
+import com.hgames.core.item.spell.Spell.ProjectileSpellKind;
 import com.hgames.core.item.spell.Spell.SpellActionKind;
 import com.hgames.core.item.spell.Spell.SpellKind;
 import com.hgames.core.item.weapon.Weapon;
@@ -1702,7 +1703,38 @@ public final class EnglishMessages extends MessagesSkeleton {
 	}
 
 	@Override
-	public String theFooSkinBurnsAsHesHitByFireboltOrSlayingProjectile(IAnimate hit, Boolean firebolt, boolean dies) {
+	public String theFooIsUnaffectedByTheProjectile(IAnimate hit, ProjectileSpellKind psk) {
+		final StringBuilder result = new StringBuilder();
+		if (hit.isPlayer())
+			result.append("You are");
+		else
+			result.append("The " + presentMonsterKind(hit.getMonsterKind()) + " is");
+		result.append(" unaffected by ");
+		if (psk == null) {
+			result.append("the dragon's breath");
+		} else {
+			switch (psk) {
+			case DRAGON_SLAYING:
+				result.append("the " + presentRunicKind(RunicKind.DRAGON_SLAYING) + " projectile");
+				break;
+			case FIREBOLT:
+				result.append("the firebolt");
+				break;
+			case ORC_N_GOBS_N_TROLLS_SLAYING:
+				result.append("the " + presentRunicKind(RunicKind.ORC_N_GOBS_N_TROLLS_SLAYING) + " projectile");
+				break;
+			case UNDEAD_SLAYING:
+				result.append("the " + presentRunicKind(RunicKind.UNDEAD_SLAYING) + " projectile");
+				break;
+			}
+		}
+		result.append(".");
+		return result.toString();
+	}
+
+	@Override
+	public String theFooSkinBurnsAsHesHitByFireboltOrSlayingProjectile(IAnimate hit, ProjectileSpellKind psk,
+			boolean dies) {
 		final StringBuilder result = new StringBuilder();
 		if (dies) {
 			if (hit.isPlayer())
@@ -1730,12 +1762,21 @@ public final class EnglishMessages extends MessagesSkeleton {
 				result.append(" is");
 			}
 			result.append(" ");
-			if (firebolt == null)
+			if (psk == null) {
+				/* Dragon breath */
 				result.append("engulfed in a cone of burning fire");
-			else if (firebolt)
-				result.append("hit by the firebolt");
-			else
-				result.append("hit by the magic projectile");
+			} else {
+				switch (psk) {
+				case FIREBOLT:
+					result.append("hit by the firebolt");
+					break;
+				case DRAGON_SLAYING:
+				case ORC_N_GOBS_N_TROLLS_SLAYING:
+				case UNDEAD_SLAYING:
+					result.append("hit by the magic projectile");
+					break;
+				}
+			}
 		} else {
 			if (hit.isPlayer())
 				result.append("Your skin");
@@ -1762,12 +1803,21 @@ public final class EnglishMessages extends MessagesSkeleton {
 				result.append(" is hit");
 			}
 			result.append(" by ");
-			if (firebolt == null)
+			if (psk == null)
+				/* Dragon breath */
 				result.append("a cone of burning fire");
-			else if (firebolt)
-				result.append("the firebolt");
-			else
-				result.append("the magic projectile");
+			else {
+				switch (psk) {
+				case FIREBOLT:
+					result.append("the firebolt");
+					break;
+				case DRAGON_SLAYING:
+				case ORC_N_GOBS_N_TROLLS_SLAYING:
+				case UNDEAD_SLAYING:
+					result.append("the magic projectile");
+					break;
+				}
+			}
 		}
 		result.append(".");
 		return result.toString();

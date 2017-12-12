@@ -24,8 +24,8 @@ public interface IAnimation {
 	public AnimationKind getAnimationKind();
 
 	/**
-	 * @return The duration of this animation. Use 0 or a negative value to
-	 *         request the default duration.
+	 * @return The duration of this animation. Use 0 or a negative value to request
+	 *         the default duration.
 	 */
 	public float getDuration();
 
@@ -48,20 +48,17 @@ public interface IAnimation {
 	public boolean isIgnoringScheduling();
 
 	/**
-	 * @return Whether it could be honored. Only false for empty nary
-	 *         animations.
+	 * @return Whether it could be honored. Only false for empty nary animations.
 	 */
 	public boolean setLockInput();
 
 	/**
-	 * @return Whether it could be honored. Only false for empty nary
-	 *         animations.
+	 * @return Whether it could be honored. Only false for empty nary animations.
 	 */
 	public boolean setIgnoreScheduling();
 
 	/**
-	 * @return Whether it could be honored. Only false for empty nary
-	 *         animations.
+	 * @return Whether it could be honored. Only false for empty nary animations.
 	 */
 	public boolean setLockInputAndIgnoreScheduling();
 
@@ -102,8 +99,7 @@ public interface IAnimation {
 		/**
 		 * @param kind
 		 * @param filterWalls
-		 *            If true, filter walls; if false not; if null only consider
-		 *            walls
+		 *            If true, filter walls; if false not; if null only consider walls
 		 */
 		public Skeleton(AnimationKind kind, Boolean filterWalls) {
 			this.kind = kind;
@@ -155,8 +151,8 @@ public interface IAnimation {
 	 * @author smelC
 	 */
 	/*
-	 * If a new subtype is added, consider extending the switch at the beginning
-	 * of AnimationsPerformer::perform0.
+	 * If a new subtype is added, consider extending the switch at the beginning of
+	 * AnimationsPerformer::perform0.
 	 */
 	class NAryAnimation extends Skeleton {
 
@@ -250,8 +246,7 @@ public interface IAnimation {
 		/**
 		 * @param kind
 		 * @param duration
-		 *            Can be negative to indicate that a default value must be
-		 *            used.
+		 *            Can be negative to indicate that a default value must be used.
 		 * @param filterWalls
 		 */
 		public AtomicAnimation(Level<?> level, AnimationKind kind, float duration, Boolean filterWalls) {
@@ -264,8 +259,8 @@ public interface IAnimation {
 		}
 
 		/**
-		 * The level on which the animation takes place. Can only be null for
-		 * the Nop animation.
+		 * The level on which the animation takes place. Can only be null for the Nop
+		 * animation.
 		 */
 		public /* @Nullable */ final Level<?> getLevel() {
 			return level;
@@ -326,9 +321,9 @@ public interface IAnimation {
 	public static final class Sequence extends NAryAnimation {
 
 		/**
-		 * Use this constructor when you want to attach a postcondition to the
-		 * sequence and don't want to erase the only animation's postcondition
-		 * if the sequence would be of size 1.
+		 * Use this constructor when you want to attach a postcondition to the sequence
+		 * and don't want to erase the only animation's postcondition if the sequence
+		 * would be of size 1.
 		 * 
 		 * @param subs
 		 */
@@ -374,7 +369,7 @@ public interface IAnimation {
 		public static IAnimation create(List<? extends IAnimation> animations) {
 			switch (animations.size()) {
 			case 0:
-				return new Sequence(Collections.<IAnimation> emptyList());
+				return new Sequence(Collections.<IAnimation>emptyList());
 			case 1:
 				return animations.iterator().next();
 			default:
@@ -386,8 +381,8 @@ public interface IAnimation {
 
 		/**
 		 * @param duration
-		 * @return An animation that tints the center of nine cells, and
-		 *         randomly tint members of the nine cells around this center.
+		 * @return An animation that tints the center of nine cells, and randomly tint
+		 *         members of the nine cells around this center.
 		 */
 		public static IAnimation createNineSparks(Level<?> level, float duration, Coord center, IColor tinter,
 				RNG detail) {
@@ -403,8 +398,8 @@ public interface IAnimation {
 				final boolean neg = detail.nextBoolean();
 				final int off = detail.nextInt(26);
 				final int noise = (neg ? -1 : 1) * off;
-				subs.add(new Tint(level, duration, center.translate(d),
-						ImmutableIColor.whiteify(tinter, 50 + noise), false));
+				subs.add(new Tint(level, duration, center.translate(d), ImmutableIColor.whiteify(tinter, 50 + noise),
+						false));
 			}
 			assert subs.size() <= 10;
 			return create(subs);
@@ -419,8 +414,7 @@ public interface IAnimation {
 		 *            Likely use {@link #DEFAULT_NINE_CIRCLE_ATOM_DURATION}.
 		 * @return An animation that tints nine cells in circle-like sequence.
 		 */
-		private static IAnimation createNineCircle(Level<?> level, float atomDuration, Coord center,
-				IColor tinter) {
+		private static IAnimation createNineCircle(Level<?> level, float atomDuration, Coord center, IColor tinter) {
 			final List<Tint> subs = new ArrayList<Tint>(10);
 
 			Direction dir = null;
@@ -442,16 +436,15 @@ public interface IAnimation {
 		}
 
 		public static IAnimation createNineCircle(IAnimate target, IColor tinter) {
-			return createNineCircle(target.getLevel(), DEFAULT_NINE_CIRCLE_ATOM_DURATION, target.toCoord(),
-					tinter);
+			return createNineCircle(target.getLevel(), DEFAULT_NINE_CIRCLE_ATOM_DURATION, target.toCoord(), tinter);
 		}
 
 		/**
-		 * @return An animation that tints nine cells in a circle-like sequence,
-		 *         with the color moving from {@code start} to {@code end}.
+		 * @return An animation that tints nine cells in a circle-like sequence, with
+		 *         the color moving from {@code start} to {@code end}.
 		 */
-		public static IAnimation createNineCircleGradient(Level<?> level, Coord center, IColor start,
-				IColor end, boolean filterWalls) {
+		public static IAnimation createNineCircleGradient(Level<?> level, Coord center, IColor start, IColor end,
+				boolean filterWalls) {
 			if (level == null) {
 				assert false;
 				return new IAnimation.Nop();
@@ -485,8 +478,8 @@ public interface IAnimation {
 		 * @param center
 		 * @param detail
 		 * @param tinters
-		 * @return An animation that color all ten cells at {@code center},
-		 *         using the given tinters.
+		 * @return An animation that color all ten cells at {@code center}, using the
+		 *         given tinters.
 		 */
 		public static IAnimation createTenSparks(Level<?> level, float duration, Coord center, RNG detail,
 				boolean filterWalls, IColor... tinters) {
@@ -497,16 +490,14 @@ public interface IAnimation {
 			final Direction[] dirs = Direction.values();
 			final Direction[] shuffle = new Direction[dirs.length];
 			for (Direction d : detail.shuffle(dirs, shuffle))
-				subs.add(new Tint(level, duration, center.translate(d), detail.getRandomElement(tinters),
-						filterWalls));
+				subs.add(new Tint(level, duration, center.translate(d), detail.getRandomElement(tinters), filterWalls));
 			assert subs.size() <= 10;
 			return create(subs);
 		}
 
-		public static IAnimation createTenSparks(Level<?> level, Coord center, RNG detail,
-				boolean filterWalls, IColor... tinters) {
-			return createTenSparks(level, DEFAULT_NINE_SPARKS_ATOM_DURATION, center, detail, filterWalls,
-					tinters);
+		public static IAnimation createTenSparks(Level<?> level, Coord center, RNG detail, boolean filterWalls,
+				IColor... tinters) {
+			return createTenSparks(level, DEFAULT_NINE_SPARKS_ATOM_DURATION, center, detail, filterWalls, tinters);
 		}
 	}
 
@@ -555,7 +546,7 @@ public interface IAnimation {
 		public static IAnimation create(List<? extends IAnimation> animations) {
 			switch (animations.size()) {
 			case 0:
-				return new Parallel(Collections.<IAnimation> emptyList());
+				return new Parallel(Collections.<IAnimation>emptyList());
 			case 1:
 				return animations.iterator().next();
 			default:
@@ -574,11 +565,9 @@ public interface IAnimation {
 
 		/**
 		 * @param duration
-		 *            Can be negative to indicate that a default value must be
-		 *            used.
+		 *            Can be negative to indicate that a default value must be used.
 		 * @param filterWalls
-		 *            If true, filter walls; if false not; if null only consider
-		 *            walls
+		 *            If true, filter walls; if false not; if null only consider walls
 		 */
 		public Tint(Level<?> level, float duration, Coord target, IColor tint, Boolean filterWalls) {
 			super(level, AnimationKind.TINT, duration, filterWalls);
@@ -635,8 +624,7 @@ public interface IAnimation {
 
 		/**
 		 * @param duration
-		 *            Can be negative to indicate that a default value must be
-		 *            used.
+		 *            Can be negative to indicate that a default value must be used.
 		 */
 		public Beam(Level<?> level, float duration, Coord start, Coord end, boolean filterFOV, IColor tinter,
 				boolean filterWalls) {
@@ -669,24 +657,22 @@ public interface IAnimation {
 		 * @param filterPlayersFOV
 		 * @param tinter
 		 */
-		public Path(Level<?> level, float duration, Boolean filterWalls, List<Coord> path,
-				boolean filterPlayersFOV, IColor tinter) {
+		public Path(Level<?> level, float duration, Boolean filterWalls, List<Coord> path, boolean filterPlayersFOV,
+				IColor tinter) {
 			super(level, AnimationKind.PATH, duration, filterWalls);
 			this.path = path;
 			this.filterPlayersFOV = filterPlayersFOV;
 			this.tinter = tinter;
 		}
 
-		public Path(Level<?> level, Boolean filterWalls, List<Coord> path, boolean filterPlayersFOV,
-				IColor tinter) {
+		public Path(Level<?> level, Boolean filterWalls, List<Coord> path, boolean filterPlayersFOV, IColor tinter) {
 			super(level, AnimationKind.PATH, -1, filterWalls);
 			this.path = path;
 			this.filterPlayersFOV = filterPlayersFOV;
 			this.tinter = tinter;
 		}
 
-		public Path(IAnimate animate, Boolean filterWalls, List<Coord> path, boolean filterPlayersFOV,
-				IColor tinter) {
+		public Path(IAnimate animate, Boolean filterWalls, List<Coord> path, boolean filterPlayersFOV, IColor tinter) {
 			super(animate.getLevel(), AnimationKind.PATH, -1, filterWalls);
 			this.path = path;
 			this.filterPlayersFOV = filterPlayersFOV;
@@ -710,8 +696,7 @@ public interface IAnimation {
 		 * @param level
 		 *            The level where the animation takes place.
 		 * @param duration
-		 *            Can be negative to indicate that a default value must be
-		 *            used.
+		 *            Can be negative to indicate that a default value must be used.
 		 * @param center
 		 * @param tinter
 		 */
@@ -724,8 +709,8 @@ public interface IAnimation {
 	}
 
 	/**
-	 * An animation that does nothing, useful to carry a
-	 * {@link #setPost(Runnable) runnable}.
+	 * An animation that does nothing, useful to carry a {@link #setPost(Runnable)
+	 * runnable}.
 	 * 
 	 * @author smelC
 	 */
@@ -737,8 +722,7 @@ public interface IAnimation {
 
 		/**
 		 * @param duration
-		 *            Can be negative to indicate that a default value must be
-		 *            used.
+		 *            Can be negative to indicate that a default value must be used.
 		 */
 		public Nop(float duration) {
 			super(null, AnimationKind.NOP, duration, true);
@@ -760,12 +744,11 @@ public interface IAnimation {
 		/**
 		 * @param level
 		 * @param distance2Cells
-		 *            A map from the distance of the caster, to the cells
-		 *            affected by the breath, at this distance. The caller
-		 *            should forget its reference.
+		 *            A map from the distance of the caster, to the cells affected by
+		 *            the breath, at this distance. The caller should forget its
+		 *            reference.
 		 */
-		public Breath(Level<?> level, Map<Integer, List<Coord>> distance2Cells, IColor color,
-				boolean filterWalls) {
+		public Breath(Level<?> level, Map<Integer, List<Coord>> distance2Cells, IColor color, boolean filterWalls) {
 			super(level, AnimationKind.BREATH, -1, filterWalls);
 			this.distance2Cells = distance2Cells;
 			this.color = color;
@@ -795,8 +778,7 @@ public interface IAnimation {
 		 * @param createLight
 		 *            Whether the symbol creates light while moving
 		 * @param duration
-		 *            Can be negative to indicate that a default value must be
-		 *            used.
+		 *            Can be negative to indicate that a default value must be used.
 		 */
 		public Slide(Level<?> level, Coord start, char sym, IColor color, Coord end, boolean createLight,
 				float duration) {
@@ -807,6 +789,16 @@ public interface IAnimation {
 			this.end = end;
 			this.createLight = createLight;
 			setLockInputAndIgnoreScheduling(true);
+		}
+
+		/**
+		 * @param level
+		 *            The level where the animation takes place.
+		 * @param createLight
+		 *            Whether the symbol creates light while moving
+		 */
+		public Slide(Level<?> level, Coord start, char sym, IColor color, Coord end, boolean createLight) {
+			this(level, start, sym, color, end, createLight, -1);
 		}
 
 	}

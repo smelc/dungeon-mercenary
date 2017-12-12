@@ -14,6 +14,7 @@ import com.hgames.core.gridelement.wall.TextNote;
 import com.hgames.core.gridelement.wall.TextNote.PetrifiedAllyTextNote;
 import com.hgames.core.item.potion.Potion;
 import com.hgames.core.item.spell.Spell.BeamSpellKind;
+import com.hgames.core.item.spell.Spell.ProjectileSpellKind;
 import com.hgames.core.messages.english.EnglishMessages;
 import com.hgames.core.monster.AI;
 import com.hgames.core.monster.AI.AIState;
@@ -136,6 +137,13 @@ public class EnglishMessagesTests {
 		System.out.println(msgs.asYouPickupTheTheOtherItemsVanish(null, 0));
 		System.out.println(msgs.asYouPickupTheTheOtherItemsVanish(null, 1));
 		System.out.println(msgs.asYouPickupTheTheOtherItemsVanish(null, 2));
+		System.out.println("---");
+		for (ProjectileSpellKind psk : ProjectileSpellKind.values()) {
+			System.out.println(msgs.theFooIsUnaffectedByTheProjectile(p1, psk));
+			System.out.println(msgs.theFooIsUnaffectedByTheProjectile(sk, psk));
+		}
+		System.out.println(msgs.theFooIsUnaffectedByTheProjectile(p1, null));
+		System.out.println(msgs.theFooIsUnaffectedByTheProjectile(sk, null));
 	}
 
 }

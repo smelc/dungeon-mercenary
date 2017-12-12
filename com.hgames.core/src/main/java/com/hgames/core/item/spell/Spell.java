@@ -8,14 +8,15 @@ import com.hgames.core.Utils;
 import com.hgames.core.effect.EffectKind;
 import com.hgames.core.gridelement.IAnimate;
 import com.hgames.core.item.CurseAffectedAction;
+import com.hgames.core.item.IRunic.RunicKind;
+import com.hgames.core.item.IRunic.SlayingKind;
 import com.hgames.core.item.Item;
 import com.hgames.core.item.ItemAction;
 import com.hgames.core.item.ItemWithRunics;
 import com.hgames.core.item.ThrowableOrSpellItem;
-import com.hgames.core.item.IRunic.RunicKind;
-import com.hgames.core.item.IRunic.SlayingKind;
 import com.hgames.core.item.potion.Potion;
 import com.hgames.core.mutprimitive.MutableInt;
+import com.hgames.lib.Exceptions;
 import com.hgames.lib.color.Colors;
 import com.hgames.lib.color.IColor;
 import com.hgames.lib.color.ImmutableIColor;
@@ -67,11 +68,10 @@ public interface Spell extends Item, ItemWithRunics, ThrowableOrSpellItem, Seria
 	 * @param manyColorsLevel
 	 *            0 if not of many colors.
 	 * @param manyColorsContribution
-	 *            Where to record cooldowns done thanks to manyColorsLevel being
-	 *            > 0
+	 *            Where to record cooldowns done thanks to manyColorsLevel being > 0
 	 * @return Whether something changed
 	 */
-	public boolean tickTurn(int manyColorsLevel, /*@Nullable*/ MutableInt manyColorsContribution);
+	public boolean tickTurn(int manyColorsLevel, /* @Nullable */ MutableInt manyColorsContribution);
 
 	public IColor toOffensiveColor();
 
@@ -95,8 +95,7 @@ public interface Spell extends Item, ItemWithRunics, ThrowableOrSpellItem, Seria
 				if (sk.durationVaries())
 					nbVariation++;
 				if (nbVariation != 1)
-					Global.errLog(Tags.GAME,
-							"Unexpected number of boost variation for " + sk + ": " + nbVariation);
+					Global.errLog(Tags.GAME, "Unexpected number of boost variation for " + sk + ": " + nbVariation);
 			}
 		}
 
@@ -121,8 +120,8 @@ public interface Spell extends Item, ItemWithRunics, ThrowableOrSpellItem, Seria
 				return 5 + 4;
 			case TELEPORTATION:
 				/*
-				 * Because it's quite a powerful spell (it is very versatile).
-				 * Boosting it reduces cooldown by 2.
+				 * Because it's quite a powerful spell (it is very versatile). Boosting it
+				 * reduces cooldown by 2.
 				 */
 				return (PROTECTION.getCooldown() + PARALYSIS.getCooldown()) / 2;
 			case PARALYSIS:
@@ -307,8 +306,7 @@ public interface Spell extends Item, ItemWithRunics, ThrowableOrSpellItem, Seria
 			switch (this) {
 			case DRAGON_BREATH:
 				/*
-				 * Because it is implemented as a spell for monsters, but it
-				 * isn't one
+				 * Because it is implemented as a spell for monsters, but it isn't one
 				 */
 				return ownerIsPlayer;
 			case BLOOD_LUST:
@@ -631,6 +629,34 @@ public interface Spell extends Item, ItemWithRunics, ThrowableOrSpellItem, Seria
 				return SlayingKind.UNDEAD;
 			}
 			throw Utils.newUnmatchedISE(this);
+		}
+
+		public static /* @Nullable */ ProjectileSpellKind ofSpellKind(SpellKind sk) {
+			switch (sk) {
+			case FIREBOLT:
+				return ProjectileSpellKind.FIREBOLT;
+			case DRAGON_SLAYING:
+				return ProjectileSpellKind.DRAGON_SLAYING;
+			case ORC_N_GOBS_N_TROLLS_SLAYING:
+				return ProjectileSpellKind.ORC_N_GOBS_N_TROLLS_SLAYING;
+			case UNDEAD_SLAYING:
+				return ProjectileSpellKind.UNDEAD_SLAYING;
+			case BLOOD_LUST:
+			case DRAGON_BREATH:
+			case FORCE:
+			case HEALTH:
+			case LIGHTNING:
+			case PARALYSIS:
+			case POISON:
+			case PROTECTION:
+			case QUIETUS:
+			case RAISE_SKELETON:
+			case SLOWNESS:
+			case TELEPORTATION:
+			case VAMPIRISM:
+				return null;
+			}
+			throw Exceptions.newUnmatchedISE(sk);
 		}
 	}
 
