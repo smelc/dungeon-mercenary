@@ -200,6 +200,15 @@ class LayersDrawer<T> {
 	}
 
 	/**
+	 * Method to call to erase colors computed before, that become erroneous when a
+	 * filter becomes applied globally.
+	 */
+	void handleColorCenterChange() {
+		this.enemyAwareColor = null;
+		this.allyAwareColor = null;
+	}
+
+	/**
 	 * @param icp
 	 * @param global
 	 * @param mapx

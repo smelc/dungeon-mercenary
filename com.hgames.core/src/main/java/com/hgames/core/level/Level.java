@@ -910,6 +910,8 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 
 	public void setColorCenter(HColorCenter<T> hcc) {
 		this.colorCenter = hcc;
+		if (ldrawer != null)
+			ldrawer.handleColorCenterChange();
 	}
 
 	/**
