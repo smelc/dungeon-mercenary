@@ -36,7 +36,8 @@ public final class ColorCenter extends HColorCenter.Skeleton<Color> {
 
 	@Override
 	protected Color create(int red, int green, int blue, int opacity) {
-		return filter == null ? GDXUtils.newColor(red, green, blue, opacity) : filter.alter(red, green, blue, opacity);
+		return filter == null ? GDXUtils.newColor(red, green, blue, opacity)
+				: /* to gdx's floats */ filter.alter(red / 255f, green / 255f, blue / 255f, opacity / 255f);
 	}
 
 	@Override
