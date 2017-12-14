@@ -283,7 +283,8 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 			this.chasms = new ArrayList<Coord>(64);
 			this.deepWaters = new ArrayList<Coord>(64);
 
-			fillBGColorsAndWalkablesAndStairsAndPerlinAndTeamToCoords(stable);
+			fillBGColors(stable);
+			fillWalkablesAndStairsAndPerlinAndTeamToCoords();
 		}
 
 		/*
@@ -436,8 +437,7 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 		availables.dispose();
 	}
 
-	/** This method sets {@link #exit} and {@link #start}. */
-	private void fillBGColorsAndWalkablesAndStairsAndPerlinAndTeamToCoords(RNG stable) throws UnbuildableLevel {
+	private void fillBGColors(RNG stable) {
 		final ILevelColors<T> colors = colorCenter.getLevelColors();
 
 		final IMapCell[][] map = grid.map;
@@ -467,7 +467,6 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 		for (int i = 0; i < width; ++i) {
 			for (int j = 0; j < height; j++) {
 				final DungeonSymbol rms = rawMap[i][j];
-				final Coord coord = Coord.get(i, j);
 				final IMapCell mc = map[i][j];
 				if (mc == null) {
 					assert false;
@@ -475,24 +474,11 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 					continue;
 				}
 
-				switch (mc.getMapCellKind()) {
-				case CHASM:
-				case FLOOR:
-					final IMapCell.ChasmOrFloor cof = (IMapCell.ChasmOrFloor) mc;
-					final IAnimate walker = cof.getWalker();
-					if (walker != null && !walker.isDead())
-						contributeToTeamToCoords(walker);
-					break;
-				case WALL:
-					break;
-				}
-
 				// This code must be consistent with IMapCell::toRawMapSymbol
 
 				switch (rms) {
 				case CHASM: {
 					backgroundColors[i][j] = chasmBG;
-					chasms.add(coord);
 					continue;
 				}
 				case DOOR: {
@@ -502,7 +488,6 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 					 */
 					final IMapCell.Floor stack = (IMapCell.Floor) mc;
 					if (stack.hasDoor()) {
-						floors.add(coord);
 						backgroundColors[i][j] = stack.getDoor().requiresKey() ? stable.getRandomElement(closedDoorsBG)
 								: colors.getOpenDoorsBG();
 						continue;
@@ -514,10 +499,7 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 				case FLOOR:
 				case GRASS:
 				case HIGH_GRASS:
-					floors.add(coord);
 					final IMapCell.Floor floor = (IMapCell.Floor) mc;
-					if (floor.getFireStatus() != null)
-						firePerlinAffectedCells.add(coord);
 					final FloorTerrain lop = floor.getLiquidOrPlant();
 					if (lop != null && lop.kind == FloorTerrain.Kind.CHASM_NEIGHBOR)
 						backgroundColors[i][j] = chasmNeighborBG;
@@ -551,20 +533,97 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 						backgroundColors[i][j] = currentColor;
 						break;
 					}
+					continue;
+				}
+				case SHALLOW_WATER:
+				case DEEP_WATER: {
+					final boolean shallow = rms == DungeonSymbol.SHALLOW_WATER;
+					backgroundColors[i][j] = colors.getWater(shallow, Layer.BG,
+							((IMapCell.Floor) mc).getLiquidOrPlant().i);
+					continue;
+				}
+				}
+				throw Utils.newUnmatchedISE(rms);
+			}
+		}
+	}
 
+	/** This method sets {@link #exit} and {@link #start}. */
+	private void fillWalkablesAndStairsAndPerlinAndTeamToCoords() throws UnbuildableLevel {
+		final IMapCell[][] map = grid.map;
+		assert getWidth() == map.length;
+		assert getHeight() == (map.length == 0 ? 0 : map[0].length);
+
+		final DungeonSymbol[][] rawMap = dungeon.getMap();
+
+		final int width = getWidth();
+		final int height = getHeight();
+
+		for (int i = 0; i < width; ++i) {
+			for (int j = 0; j < height; j++) {
+				final DungeonSymbol rms = rawMap[i][j];
+				final Coord coord = Coord.get(i, j);
+				final IMapCell mc = map[i][j];
+				if (mc == null) {
+					assert false;
+					Global.errLog(Tags.GENERATION, "Oops no cell at " + i + "," + j + ". Continuing but this is bad.");
+					continue;
+				}
+
+				switch (mc.getMapCellKind()) {
+				case CHASM:
+				case FLOOR:
+					final IMapCell.ChasmOrFloor cof = (IMapCell.ChasmOrFloor) mc;
+					final IAnimate walker = cof.getWalker();
+					if (walker != null && !walker.isDead())
+						contributeToTeamToCoords(walker);
+					break;
+				case WALL:
+					break;
+				}
+
+				// This code must be consistent with IMapCell::toRawMapSymbol
+
+				switch (rms) {
+				case CHASM: {
+					chasms.add(coord);
+					continue;
+				}
+				case DOOR: {
+					/*
+					 * Beware that the background of closed doors is changed later on in
+					 * 'closeDoors' (when called from the constructor).
+					 */
+					final IMapCell.Floor stack = (IMapCell.Floor) mc;
+					if (stack.hasDoor()) {
+						floors.add(coord);
+						continue;
+					} else {
+						Global.errLog(Tags.GENERATION, "Expected a door at " + i + "," + j
+								+ ", but there's none. Working around it, but it's a bug.");
+					}
+				} //$FALL-THROUGH$
+				case FLOOR:
+				case GRASS:
+				case HIGH_GRASS:
+					floors.add(coord);
+					final IMapCell.Floor floor = (IMapCell.Floor) mc;
+					if (floor.getFireStatus() != null)
+						firePerlinAffectedCells.add(coord);
+					continue;
+				case STAIR_DOWN:
+				case STAIR_UP:
+				case WALL: {
 					if (rms == DungeonSymbol.STAIR_UP)
 						start = coord;
 					else if (rms == DungeonSymbol.STAIR_DOWN)
 						exit = coord;
-
 					continue;
 				}
 				case SHALLOW_WATER:
 				case DEEP_WATER: {
 					final boolean shallow = rms == DungeonSymbol.SHALLOW_WATER;
 					(shallow ? floors : deepWaters).add(coord);
-					backgroundColors[i][j] = colors.getWater(shallow, Layer.BG,
-							((IMapCell.Floor) mc).getLiquidOrPlant().i);
 					waterPerlinAffectedCells.add(coord);
 					continue;
 				}
@@ -631,7 +690,8 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 		this.perlinAffectedCells = new HashSet<>(48);
 		this.teamToCoords = new EnumMap<Team, HashSet<Coord>>(Team.class);
 		try {
-			fillBGColorsAndWalkablesAndStairsAndPerlinAndTeamToCoords(stable);
+			fillBGColors(stable);
+			fillWalkablesAndStairsAndPerlinAndTeamToCoords();
 		} catch (UnbuildableLevel e) {
 			throw new IllegalStateException("Unbuildable saved level. This should not happen!", e);
 		}
@@ -908,10 +968,15 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 		this.layers = layers;
 	}
 
-	public void setColorCenter(HColorCenter<T> hcc) {
+	public void setColorCenter(HColorCenter<T> hcc, RNG stable) {
 		this.colorCenter = hcc;
 		if (ldrawer != null)
 			ldrawer.handleColorCenterChange();
+		/*
+		 * Recompute background colors, which are computed once and for all (i.e. not at
+		 * each drawing, contrary to other layers)
+		 */
+		fillBGColors(stable);
 	}
 
 	/**

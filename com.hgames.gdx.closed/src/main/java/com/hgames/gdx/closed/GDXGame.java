@@ -777,7 +777,7 @@ public final class GDXGame extends Game<Color> {
 
 		this.colorCenter = novel;
 		for (Level<Color> lvl : toSchedule)
-			lvl.setColorCenter(novel);
+			lvl.setColorCenter(novel, stable);
 		if (infoPanel != null)
 			infoPanel.setColorCenter(novel);
 		if (inventoryPanel != null)
