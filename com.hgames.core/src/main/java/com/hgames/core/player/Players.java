@@ -50,8 +50,8 @@ public class Players {
 	 *            The player's initial location.
 	 * @return A player at (x,y) whose starting health is {@code health}.
 	 */
-	public static IAnimate createPlayer(RNG stable, IRace race, String name, int x, int y, Team team, int depth,
-			Class clazz) {
+	public static IAnimate createPlayer(RNG stable, IRace race, String name, int x, int y, int depth, Class clazz) {
+		final Team team = Team.PLAYER;
 		final IAnimate result = new Animate(race, name, MKind.PLAYER, INITIAL_PLAYER_HEALTH, team,
 				new AI(AIState.WANDERING), null);
 		result.setXY(x, y);

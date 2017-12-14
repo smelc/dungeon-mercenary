@@ -1030,11 +1030,9 @@ public final class EnglishMessages extends MessagesSkeleton {
 	public String asYouPickupTheTheOtherItemsVanish(/* @Nullable */ Item pickedUp, int howManyVanish) {
 		final StringBuilder result = new StringBuilder();
 		if (pickedUp == null) {
-			assert 0 < howManyVanish;
 			result.append(String.valueOf(howManyVanish));
 			result.append(" item");
-			if (1 < howManyVanish)
-				result.append("s");
+			result.append(howManyVanish == 1 ? "" : "s");
 			result.append(" ");
 			result.append(1 == howManyVanish ? "vanishes" : "vanish");
 			result.append("!");

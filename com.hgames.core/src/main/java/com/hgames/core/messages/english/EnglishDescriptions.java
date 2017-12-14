@@ -74,6 +74,11 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 		this.esd = new EnglishSpellsDescription(this);
 	}
 
+	/*
+	 * If a method is added to this API, think about extending
+	 * EnglishDescriptionsTests
+	 */
+
 	@Override
 	public List<IColoredString<IColor>> describe(AltarKind ak) {
 		final List<IColoredString<IColor>> result = new ArrayList<IColoredString<IColor>>(4);

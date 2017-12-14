@@ -94,8 +94,7 @@ public class EnglishSpellsDescription {
 		return buf;
 	}
 
-	ColoredStringList<IColor> describeBoost(@SuppressWarnings("unused") IAnimate ae, Spell spell,
-			RunicKind rk) {
+	ColoredStringList<IColor> describeBoost(@SuppressWarnings("unused") IAnimate ae, Spell spell, RunicKind rk) {
 		final ColoredStringList<IColor> buf = ColoredStringList.create();
 		if (spell.isBlank()) {
 			buf.addText("Putting this ");
@@ -127,8 +126,8 @@ public class EnglishSpellsDescription {
 			final int effectiveLevel = spell.getEffectiveLevel();
 			switch (sk) {
 			case BLOOD_LUST:
-				Global.errLog(Tags.GAME, "Description of boost of " + sk
-						+ " should not be requested, as it shouldn't be player-usable");
+				Global.errLog(Tags.GAME,
+						"Description of boost of " + sk + " should not be requested, as it shouldn't be player-usable");
 				break;
 			case DRAGON_BREATH:
 			case FIREBOLT:
@@ -192,8 +191,24 @@ public class EnglishSpellsDescription {
 			case POISON:
 				describePoisonBoost(buf, spell);
 				break;
+			case PROTECTION: {
+				addBoostPrelude(buf, rk, spell, thisOrYour);
+				buf.addText("increase the damage absorption from ");
+				final int amount = SpellKind.getProtectionAmount(effectiveLevel);
+				buf.addColoredText(String.valueOf(amount), DURATION);
+				buf.addText(" hit point");
+				if (1 < amount)
+					buf.addText("s");
+				buf.addText(" to ");
+				final int nextAmount = SpellKind.getProtectionAmount(effectiveLevel + 1);
+				buf.addColoredText(String.valueOf(nextAmount), DURATION);
+				buf.addText(" hit point");
+				if (1 < nextAmount)
+					buf.addText("s");
+				buf.addText(".");
+				break;
+			}
 			case PARALYSIS:
-			case PROTECTION:
 			case SLOWNESS:
 				describeDurationAndDurationBoost(buf, rk, spell, thisOrYour);
 				break;
@@ -235,8 +250,6 @@ public class EnglishSpellsDescription {
 		final int damage = SpellKind.getDamages(SpellKind.DRAGON_BREATH, effectiveLevel);
 		buf.addColoredText(String.valueOf(damage), DAMAGE);
 		buf.addText(" damage");
-		if (1 < damage)
-			buf.addText("s");
 		buf.addText(".");
 		buf.addEmptyLine();
 		final int nextDamage = SpellKind.getDamages(SpellKind.DRAGON_BREATH, effectiveLevel + 1);
@@ -250,8 +263,7 @@ public class EnglishSpellsDescription {
 		addSpellLevel(buf, spell);
 		buf.addText("spell of ");
 		buf.addColoredText("force", sk.getIColor());
-		buf.addText(
-				" is one of the most common elementary spells. Elvish mages were well known for mastering it.");
+		buf.addText(" is one of the most common elementary spells. Elvish mages were well known for mastering it.");
 		buf.addText(" When cast, the target is pushed back by ");
 		final int effectiveLevel = spell.getEffectiveLevel();
 		final int flyingDistance = ForceSolver.getForceFlyingDistance(effectiveLevel);
@@ -327,13 +339,10 @@ public class EnglishSpellsDescription {
 		buf.addText(" to ");
 		buf.addColoredText(String.valueOf(nextDamage.getMax()), DAMAGE);
 		buf.addText(" damage");
-		if (1 < nextDamage.getMax())
-			buf.addText("s");
 		buf.addText(".");
 	}
 
-	private void describeParalysis(ColoredStringList<IColor> buf, RunicKind booster, Spell spell,
-			boolean thisOrYour) {
+	private void describeParalysis(ColoredStringList<IColor> buf, RunicKind booster, Spell spell, boolean thisOrYour) {
 		final SpellKind sk = spell.getSpellKind();
 		assert sk == SpellKind.PARALYSIS;
 		buf.addText("This ");
@@ -350,7 +359,7 @@ public class EnglishSpellsDescription {
 		buf.addText(" (during those turns, enemies are ");
 		buf.addColoredText("automatically hit", POSITIVE);
 		buf.addText(" and ");
-		buf.addColoredText("suffer thrice damages).", POSITIVE);
+		buf.addColoredText("suffer thrice damage).", POSITIVE);
 		buf.addEmptyLine();
 		describeDurationBoost(buf, booster, spell, thisOrYour);
 	}
@@ -420,12 +429,10 @@ public class EnglishSpellsDescription {
 		if (1 < effectiveLevel)
 			buf.addText("s");
 		buf.addText(
-				". Each turn, the target will suffer as many damages as the poison's remaining duration; for a total of ");
+				". Each turn, the target will suffer as many damage as the poison's remaining duration; for a total of ");
 		final int damage = Spell.SpellKind.getDamages(sk, effectiveLevel);
 		buf.addColoredText(String.valueOf(damage), DAMAGE);
 		buf.addText(" damage");
-		if (1 < damage)
-			buf.addText("s");
 		buf.addEmptyLine();
 		assert sk.durationVaries();
 		describePoisonBoost(buf, spell);
@@ -462,22 +469,15 @@ public class EnglishSpellsDescription {
 		final int effectiveLevel = spell.getEffectiveLevel();
 		final int amount = SpellKind.getProtectionAmount(effectiveLevel);
 		buf.addColoredText(String.valueOf(amount), PROTECTION);
-		buf.addText(" damage");
-		if (1 < amount)
-			buf.addText("s");
-		buf.addText(".");
+		buf.addText(" damage.");
 		buf.addEmptyLine();
 		buf.addText("Boosting this spell would increase damage absorption to ");
 		final int nextAmount = SpellKind.getProtectionAmount(effectiveLevel + 1);
 		buf.addColoredText(String.valueOf(nextAmount), PROTECTION);
-		buf.addText(" damage");
-		if (1 < nextAmount)
-			buf.addText("s");
-		buf.addText(".");
+		buf.addText(" damage.");
 	}
 
-	private void describeQuietus(ColoredStringList<IColor> buf, RunicKind booster, Spell spell,
-			boolean thisOrYour) {
+	private void describeQuietus(ColoredStringList<IColor> buf, RunicKind booster, Spell spell, boolean thisOrYour) {
 		final SpellKind sk = spell.getSpellKind();
 		buf.addText("This ");
 		addSpellLevel(buf, spell);
@@ -500,8 +500,7 @@ public class EnglishSpellsDescription {
 		addSpellLevel(buf, spell);
 		buf.addText("spell of ");
 		buf.addColoredText("skeleton raising", sk.getIColor());
-		buf.addText(
-				" is one of the first accomplishment in the never ending quest of power of necromancers.");
+		buf.addText(" is one of the first accomplishment in the never ending quest of power of necromancers.");
 		buf.addText(" When cast on a cell on which a corpse is buried (visible in the preview), ");
 		buf.addColoredText("an ally skeleton", POSITIVE);
 		buf.addText(" will raise and be under your command!");
@@ -509,8 +508,7 @@ public class EnglishSpellsDescription {
 		describeCooldownAndCooldownBoost(buf, booster, spell, thisOrYour);
 	}
 
-	private void describeSlowness(ColoredStringList<IColor> buf, RunicKind booster, Spell spell,
-			boolean thisOrYour) {
+	private void describeSlowness(ColoredStringList<IColor> buf, RunicKind booster, Spell spell, boolean thisOrYour) {
 		final SpellKind sk = spell.getSpellKind();
 		assert sk == SpellKind.SLOWNESS;
 		buf.addText("This ");
@@ -547,8 +545,7 @@ public class EnglishSpellsDescription {
 		describeCooldownAndCooldownBoost(buf, booster, spell, thisOrYour);
 	}
 
-	private void describeVampirism(ColoredStringList<IColor> buf, RunicKind booster, Spell spell,
-			boolean thisOrYour) {
+	private void describeVampirism(ColoredStringList<IColor> buf, RunicKind booster, Spell spell, boolean thisOrYour) {
 		final SpellKind sk = spell.getSpellKind();
 		assert sk == SpellKind.VAMPIRISM;
 		buf.addText("This ");
@@ -586,13 +583,13 @@ public class EnglishSpellsDescription {
 		buf.addText(".");
 	}
 
-	private void describeDurationAndDurationBoost(ColoredStringList<IColor> buf, RunicKind booster,
-			Spell spell, boolean thisOrYour) {
+	private void describeDurationAndDurationBoost(ColoredStringList<IColor> buf, RunicKind booster, Spell spell,
+			boolean thisOrYour) {
 		final SpellKind sk = spell.getSpellKind();
 		assert sk != null && sk.durationVaries();
 		addBoostPrelude(buf, booster, spell, thisOrYour);
 		buf.addText("increase its duration from ");
-		final int duration = spell.boost().getDuration();
+		final int duration = spell.getDuration();
 		buf.addColoredText(String.valueOf(duration), DURATION);
 		buf.addText(" turn");
 		if (1 < duration)
@@ -606,8 +603,8 @@ public class EnglishSpellsDescription {
 		buf.addText(".");
 	}
 
-	private void describeCooldownAndCooldownBoost(ColoredStringList<IColor> buf, RunicKind booster,
-			Spell spell, boolean thisOrYour) {
+	private void describeCooldownAndCooldownBoost(ColoredStringList<IColor> buf, RunicKind booster, Spell spell,
+			boolean thisOrYour) {
 		final SpellKind sk = spell.getSpellKind();
 		assert sk != null && sk.cooldownVaries();
 		addBoostPrelude(buf, booster, spell, thisOrYour);
@@ -627,22 +624,20 @@ public class EnglishSpellsDescription {
 		buf.addText(".");
 	}
 
-	private void describeDamageAndDamageBoost(ColoredStringList<IColor> buf, RunicKind booster, Spell spell,
-			int damage, int nextDamage, boolean thisOrYour) {
+	private void describeDamageAndDamageBoost(ColoredStringList<IColor> buf, RunicKind booster, Spell spell, int damage,
+			int nextDamage, boolean thisOrYour) {
 		buf.addText("This ");
 		addSpellLevel(buf, spell);
 		buf.addText("spell deals ");
 		buf.addColoredText(String.valueOf(damage), DAMAGE);
 		buf.addText(" damage");
-		if (1 < damage)
-			buf.addText("s");
 		buf.addText(".");
 		buf.addEmptyLine();
 		describeDamageBoost(buf, booster, spell, nextDamage, thisOrYour);
 	}
 
-	private void describeDamageAndDamageBoostShort(ColoredStringList<IColor> buf, RunicKind booster,
-			Spell spell, int damage, int nextDamage, boolean thisOrYour) {
+	private void describeDamageAndDamageBoostShort(ColoredStringList<IColor> buf, RunicKind booster, Spell spell,
+			int damage, int nextDamage, boolean thisOrYour) {
 		final SpellKind sk = spell.getSpellKind();
 		assert sk != null && sk.damageVaries();
 		addBoostPrelude(buf, booster, spell, thisOrYour);
@@ -681,8 +676,7 @@ public class EnglishSpellsDescription {
 		buf.addText(".");
 	}
 
-	private void addBoostPrelude(ColoredStringList<IColor> buf, RunicKind booster, Spell spell,
-			boolean thisOrYour) {
+	private void addBoostPrelude(ColoredStringList<IColor> buf, RunicKind booster, Spell spell, boolean thisOrYour) {
 		final /* @Nullable */ SpellKind sk = spell.getSpellKind();
 		buf.addText("Boosting ");
 		buf.addText(thisOrYour ? "this" : "your");

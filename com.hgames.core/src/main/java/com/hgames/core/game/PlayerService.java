@@ -13,7 +13,6 @@ import com.hgames.core.player.PlayerInput;
 import com.hgames.core.player.PlayerState;
 import com.hgames.core.player.Players;
 import com.hgames.core.scheduling.Scheduler;
-import com.hgames.core.team.Team;
 import com.hgames.rhogue.Tags;
 import com.hgames.rhogue.game.IPlayerService;
 
@@ -44,7 +43,7 @@ public final class PlayerService implements IPlayerService<IAnimate> {
 		for (int i = 0; i < nbp; i++) {
 			final PlayerInput pi = players.get(i);
 			final com.hgames.core.player.Class clazz = pi.getClazz();
-			final IAnimate player = Players.createPlayer(stable, IRace.HUMAN, "tchoubitchou", 0, 0, Team.PLAYER,
+			final IAnimate player = Players.createPlayer(stable, IRace.HUMAN, "tchoubitchou", 0, 0,
 					Level.STARTING_DEPTH, clazz == null ? com.hgames.core.player.Class.getDefaultClass() : clazz);
 			this.players.add(player);
 			this.playersStates.put(player, new PlayerState(clazz));
