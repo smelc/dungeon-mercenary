@@ -17,6 +17,7 @@ import squidpony.squidmath.Coord;
 
 /**
  * @author smelC
+ * @see AlliesAI
  */
 public final class MonstersAI<T> extends AIForAll<T> {
 

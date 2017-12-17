@@ -23,6 +23,7 @@ import squidpony.squidmath.Coord;
  * The AI of monsters whose {@link Team} is {@link Team#PLAYER_ALLIES}.
  * 
  * @author smelC
+ * @see MonstersAI
  */
 public class AlliesAI<T> extends AIForAll<T> {
 

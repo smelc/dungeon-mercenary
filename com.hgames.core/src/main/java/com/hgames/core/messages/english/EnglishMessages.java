@@ -2605,17 +2605,23 @@ public final class EnglishMessages extends MessagesSkeleton {
 	}
 
 	@Override
-	public String theFooLooksHealthier(IAnimate animate, boolean lifeOrHealth, boolean woundsClose) {
+	public String theFooLooksHealthier(IAnimate animate, Boolean lifeOrHealth, boolean woundsClose) {
 		if (animate.isPlayer())
 			return "You feel better" + (woundsClose ? " as your wounds heal" : "") + ".";
 		else {
 			final StringBuilder result = new StringBuilder();
 			result.append("The ");
 			result.append(presentMonsterKind(animate.getMonsterKind()));
-			result.append(" drinks a potion and suddenly looks ");
-			if (lifeOrHealth)
-				result.append("much ");
-			result.append("healthier");
+			if (lifeOrHealth == null)
+				/* Health spell */
+				result.append(" looks");
+			else {
+				/* Life or health option */
+				result.append(" drinks a potion and suddenly looks ");
+				if (lifeOrHealth)
+					result.append("much");
+			}
+			result.append(" healthier");
 			result.append(".");
 			return result.toString();
 		}

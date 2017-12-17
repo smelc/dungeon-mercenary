@@ -689,9 +689,10 @@ public interface IMessages extends com.hgames.rhogue.messages.IMessages {
 
 	/**
 	 * @param lifeOrHealth
-	 *            True when a life potion is being drank
+	 *            True when a life potion is being drank, false for a health potion;
+	 *            null for a health spell
 	 */
-	public String theFooLooksHealthier(IAnimate animate, boolean lifeOrHealth, boolean woundsClose);
+	public String theFooLooksHealthier(IAnimate animate, Boolean lifeOrHealth, boolean hasEffect);
 
 	public String theFooIsSlowedDownAsAPurpleHaze(IAnimate affected);
 

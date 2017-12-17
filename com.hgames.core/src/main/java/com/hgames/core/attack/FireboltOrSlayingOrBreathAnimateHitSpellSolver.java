@@ -16,11 +16,12 @@ import com.hgames.lib.color.IColor;
  * @param <T>
  * @see FireboltCellAffector
  */
-public final class FireboltOrSlayingAnimateHitSpellSolver<T> extends BinaryAttackSolverSkeleton<T> {
+public final class FireboltOrSlayingOrBreathAnimateHitSpellSolver<T> extends BinaryAttackSolverSkeleton<T> {
 
 	private final Spell spell;
 	private final IColor textColor;
-	private final ProjectileSpellKind projectile;
+	/* Null for a dragon breath */
+	private final /* @NUllable */ ProjectileSpellKind projectile;
 
 	/**
 	 * @param game
@@ -32,7 +33,7 @@ public final class FireboltOrSlayingAnimateHitSpellSolver<T> extends BinaryAttac
 	 *            The spell kind or {@code null} for
 	 *            {@link SpellKind#DRAGON_BREATH}.
 	 */
-	public FireboltOrSlayingAnimateHitSpellSolver(Game<T> game, IAnimate attacker, Spell spell, IAnimate hit,
+	public FireboltOrSlayingOrBreathAnimateHitSpellSolver(Game<T> game, IAnimate attacker, Spell spell, IAnimate hit,
 			IColor textColor, /* @Nullable */ ProjectileSpellKind projectile) {
 		super(game, attacker, hit);
 		this.spell = spell;
@@ -47,24 +48,27 @@ public final class FireboltOrSlayingAnimateHitSpellSolver<T> extends BinaryAttac
 			return;
 		final int effectiveLevel = spell.getEffectiveLevel();
 		int damages = SpellKind.getDamages(spell.getSpellKind(), effectiveLevel);
-		switch (projectile) {
-		case FIREBOLT:
-			break;
-		case DRAGON_SLAYING:
-		case ORC_N_GOBS_N_TROLLS_SLAYING:
-		case UNDEAD_SLAYING:
-			final SlayingKind sk = projectile.toSlayingKind();
-			assert sk != null;
-			final RunicKind rk = sk == null ? null : sk.toRunicKind();
-			assert rk != null;
-			if (rk != null) {
-				final RunicKind weakness = attacked.getRace().getWeakness();
-				if (weakness == null || !weakness.equals(rk))
-					/* A slaying spell not on a slain monster */
-					damages = 0;
+		if (projectile != null) {
+			switch (projectile) {
+			case FIREBOLT:
+				break;
+			case DRAGON_SLAYING:
+			case ORC_N_GOBS_N_TROLLS_SLAYING:
+			case UNDEAD_SLAYING:
+				final SlayingKind sk = projectile.toSlayingKind();
+				assert sk != null;
+				final RunicKind rk = sk == null ? null : sk.toRunicKind();
+				assert rk != null;
+				if (rk != null) {
+					final RunicKind weakness = attacked.getRace().getWeakness();
+					if (weakness == null || !weakness.equals(rk))
+						/* A slaying spell not on a slain monster */
+						damages = 0;
+				}
+				break;
 			}
-			break;
 		}
+		/* else a dragon breath */
 
 		final boolean visible = isAttackedVisible();
 		final IMessages msgs = game.getMessages();

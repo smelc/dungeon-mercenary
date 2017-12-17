@@ -305,8 +305,9 @@ public final class MonstersFactory
 
 	/** @return A unicorn at (0, 0). */
 	private IAnimate newUnicorn(Team team, AI mas) {
-		return build(IRace.UNICORN, team, MKind.UNICORN, Monsters.HORSE_HEALTH, mas, null,
-				Inventories.UNICORN_INVENTORY);
+		final MKind mk = MKind.UNICORN;
+		final Attributes attrs = new Attributes(mk, SpellBook.createUnicornSpellBook());
+		return build(IRace.UNICORN, team, mk, Monsters.HORSE_HEALTH, mas, attrs, Inventories.UNICORN_INVENTORY);
 	}
 
 	/** @return A young vampire at (0, 0). */

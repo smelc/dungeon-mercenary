@@ -62,7 +62,7 @@ public final class DragonBreathSolver<T> extends BinaryAttackSolverSkeleton<T> {
 	}
 
 	private void delegateToFirebolt(IColor textColor) {
-		final FireboltOrSlayingAnimateHitSpellSolver<T> delegate = new FireboltOrSlayingAnimateHitSpellSolver<>(
+		final FireboltOrSlayingOrBreathAnimateHitSpellSolver<T> delegate = new FireboltOrSlayingOrBreathAnimateHitSpellSolver<>(
 				game, attacker, spell, attacked, textColor, null);
 		delegate.solve();
 		delegate.pourInto(this);

@@ -1,7 +1,7 @@
 package com.hgames.core.attack.affector;
 
 import com.hgames.core.Utils;
-import com.hgames.core.attack.FireboltOrSlayingAnimateHitSpellSolver;
+import com.hgames.core.attack.FireboltOrSlayingOrBreathAnimateHitSpellSolver;
 import com.hgames.core.attack.SpellSolver;
 import com.hgames.core.gridelement.IAnimate;
 import com.hgames.core.gridelement.IMapCell;
@@ -16,7 +16,7 @@ import squidpony.squidmath.Coord;
 
 /**
  * Note that the affector doesn't take care of an {@link IAnimate} hit. It is
- * done by {@link FireboltOrSlayingAnimateHitSpellSolver}.
+ * done by {@link FireboltOrSlayingOrBreathAnimateHitSpellSolver}.
  * 
  * @author smelC
  * @param <T>

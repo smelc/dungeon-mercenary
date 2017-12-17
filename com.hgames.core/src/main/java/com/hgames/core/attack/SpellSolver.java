@@ -75,13 +75,14 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 
 	/**
 	 * The monster at {@link #target}, if any. When a monster casts a spell, this is
-	 * always non-null.
+	 * always non-null. This can be {@link #getAttacker()} (self healing).
 	 */
 	// FIXME CH Ideally this field should disappear
 	protected final /* @Nullable */ IAnimate attacked;
 	/**
 	 * The cell chosen by the player or the coordinate of {@link #attacked} if it
-	 * was given at construction time. Never null.
+	 * was given at construction time. Never null. This can be
+	 * {@link #getAttacker()} (self healing).
 	 */
 	protected final Coord target;
 
@@ -104,19 +105,19 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 		assert FloorAttributeTeleportOrder.length == FloorAttribute.values().length;
 	}
 
-	public SpellSolver(Game<T> game, IAnimate attacker, Coord target, Spell spell, /* @Nullable */ Coord[] beam) {
-		super(game, attacker);
+	public SpellSolver(Game<T> game, IAnimate caster, Coord target, Spell spell, /* @Nullable */ Coord[] beam) {
+		super(game, caster);
 		assert target != null;
-		this.attacked = attacker.getLevel().extras.getWalkerAt(target);
+		this.attacked = caster.getLevel().extras.getWalkerAt(target);
 		this.target = target;
 		this.beam = beam;
 		this.spell = spell;
 	}
 
-	public SpellSolver(Game<T> game, IAnimate attacker, IAnimate attacked, Spell spell, /* @Nullable */ Coord[] beam) {
-		super(game, attacker);
+	public SpellSolver(Game<T> game, IAnimate caster, IAnimate attacked, Spell spell, /* @Nullable */ Coord[] beam) {
+		super(game, caster);
 		assert attacked != null;
-		assert attacker.getLevel() == attacked.getLevel();
+		assert caster.getLevel() == attacked.getLevel();
 		this.attacked = attacked;
 		if (attacked == null)
 			Global.errLog(Tags.GAME,
@@ -354,7 +355,7 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 				protected void run0() {
 					final ProjectileSpellKind projectile = spellKind.toProjectileSpellKind();
 					assert projectile != null;
-					final IAttackSolver solver = new FireboltOrSlayingAnimateHitSpellSolver<>(game, attacker, spell,
+					final IAttackSolver solver = new FireboltOrSlayingOrBreathAnimateHitSpellSolver<>(game, attacker, spell,
 							spellTarget, offensiveColor, projectile);
 					solver.solve();
 					game.resolve(solver, true);
@@ -393,7 +394,7 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 		final IAnimation post;
 		final IAnimationsPerformer animationsPerformer = game.getAnimationsPerformer();
 		if (visibleByPlayersFOV(spellTarget)) {
-			addInfo(game.getMessages().theFooLooksHealthier(spellTarget, false, true), icolor);
+			addInfo(game.getMessages().theFooLooksHealthier(spellTarget, null, true), icolor);
 			animationsPerformer
 					.enqueueStatusPanelAnimation(new HealthPotionAnimation(spellTarget, currentHealth, healthAfter));
 			post = IAnimation.Sequence.createNineCircle(spellTarget, icolor);

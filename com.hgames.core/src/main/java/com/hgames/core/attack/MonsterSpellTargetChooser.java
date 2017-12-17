@@ -105,7 +105,7 @@ public final class MonsterSpellTargetChooser {
 				final IAnimate walker = stack.getWalker();
 				if (walker == null)
 					continue;
-				if (!walker.getTeam().equals(mine))
+				if (!walker.getTeam().allies(mine, true))
 					continue;
 				if (gk != null) {
 					final GroupKind gk_ = walker.getMonsterKind().getGroupKind();

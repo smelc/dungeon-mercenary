@@ -5,6 +5,7 @@ import java.util.EnumSet;
 
 import com.hgames.core.gridelement.IAnimate;
 import com.hgames.core.item.IRunic.RunicKind;
+import com.hgames.rhogue.Tags;
 
 /**
  * The race of an {@link IAnimate}.
@@ -77,7 +78,7 @@ public interface IRace extends Serializable {
 	public static final IRace KOBOLD = new RaceBuilder("kobold").setAccuracy(BASE_ACCURACY - 20).build();
 	public static final IRace GOLEM = new RaceBuilder("golem").setDelay(BASE_DELAY * 2)
 			.setSightDistance(BASE_SIGHT_DISTANCE - 2).setAccuracy((BASE_ACCURACY * 2) + (BASE_ACCURACY / 4)).build();
-	public static final IRace HORSE = new RaceBuilder("horse").setDelay((BASE_DELAY * 2) / (BASE_DELAY * 3))
+	public static final IRace HORSE = new RaceBuilder("horse").setDelay((BASE_DELAY * 2) / 3)
 			.setSightDistance(BASE_SIGHT_DISTANCE / 2).setAccuracy(BASE_ACCURACY / 2).build();
 	public static final IRace HUMAN = new RaceBuilder("human").build();
 	public static final IRace HUMAN_KNIGHT = new RaceBuilder("human").setAccuracy(125).build();
@@ -200,6 +201,8 @@ public interface IRace extends Serializable {
 		RaceBuilder(String name, IRace base) {
 			this.name = name;
 			this.delay = base.getDelay();
+			if (delay <= 0)
+				Global.errLog(Tags.GAME, "Invalid delay for race \"" + name + "\": " + delay);
 			this.sightDistance = base.getSightDistance();
 			this.dashDistance = base.getDashDistance();
 			this.weakness = base.getWeakness();

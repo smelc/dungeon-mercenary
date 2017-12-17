@@ -7,12 +7,19 @@ import java.util.Set;
 
 import com.hgames.core.Global;
 import com.hgames.core.Utils;
+import com.hgames.core.attack.SpellBook;
+import com.hgames.core.attack.SpellSolver;
+import com.hgames.core.game.Game;
+import com.hgames.core.gridelement.Attributes;
 import com.hgames.core.gridelement.IAnimate;
 import com.hgames.core.group.IGroup;
+import com.hgames.core.item.spell.Spell;
+import com.hgames.core.item.spell.Spell.SpellKind;
 import com.hgames.core.level.Level;
 import com.hgames.core.monster.AI;
 import com.hgames.core.monster.AI.AIState;
 import com.hgames.core.team.Team;
+import com.hgames.lib.Exceptions;
 import com.hgames.rhogue.zone.Zone;
 
 import squidpony.squidmath.Coord;
@@ -36,8 +43,7 @@ public final class Wandering {
 		if (target == null)
 			return;
 		final IAnimate monster = mte.getAnimate();
-		final Queue<Coord> path = mte.getAStarSearch(level).path(monster.getX(), monster.getY(), target.x,
-				target.y);
+		final Queue<Coord> path = mte.getAStarSearch(level).path(monster.getX(), monster.getY(), target.x, target.y);
 		if (Global.DEBUG && path != null && !monster.isFlying())
 			mte.checkPathIsOnFloorsOnly(true, new ArrayList<Coord>(path));
 		// assert pathAvoidWalls(level, path.toArray());
@@ -55,6 +61,8 @@ public final class Wandering {
 	static <T> boolean tryWander(AIForAll<T> ai, Level<?> level, boolean wanderAnywhereIfTooMuchFrustrated) {
 		final AI mas = ai.getAnimate().getAI();
 		assert mas.getState() == AIState.WANDERING;
+		if (castSpell(ai))
+			return false;
 		final boolean increaseFrustation = ai.followPath(level, mas, false);
 		if (increaseFrustation) {
 			mas.incFrustation(false);
@@ -72,6 +80,57 @@ public final class Wandering {
 			mas.resetFrustration(false);
 			return false;
 		}
+	}
+
+	/**
+	 * Yes spells can be cast when wandering.
+	 * 
+	 * @return Whether a spell was cast.
+	 */
+	private static <T> boolean castSpell(AIForAll<T> ai) {
+		final IAnimate animate = ai.getAnimate();
+		final Attributes attrs = animate.getAttributes();
+		if (attrs == null)
+			return false;
+		final SpellBook spellBook = attrs.getSpellBook();
+		if (spellBook == null)
+			return false;
+		for (SpellKind sk : SpellKind.values()) {
+			final Spell spell = spellBook.getSpell(sk);
+			if (spell == null)
+				continue;
+			switch (sk) {
+			case HEALTH:
+				if (spell.isReady()) {
+					final Game<T> game = ai.getGame();
+					final SpellSolver<T> solver = new SpellSolver<T>(game, animate, animate.toCoord(), spell, null);
+					solver.solve();
+					game.resolve(solver, true);
+					if (solver.wasCast())
+						return true;
+				}
+				continue;
+			case BLOOD_LUST:
+			case DRAGON_BREATH:
+			case DRAGON_SLAYING:
+			case FIREBOLT:
+			case FORCE:
+			case LIGHTNING:
+			case ORC_N_GOBS_N_TROLLS_SLAYING:
+			case PARALYSIS:
+			case POISON:
+			case PROTECTION:
+			case QUIETUS:
+			case RAISE_SKELETON:
+			case SLOWNESS:
+			case TELEPORTATION:
+			case UNDEAD_SLAYING:
+			case VAMPIRISM:
+				continue;
+			}
+			throw Exceptions.newUnmatchedISE(sk);
+		}
+		return false;
 	}
 
 	protected static /* @Nullable */Coord chooseWanderingTarget(AIForAll<?> mte) {

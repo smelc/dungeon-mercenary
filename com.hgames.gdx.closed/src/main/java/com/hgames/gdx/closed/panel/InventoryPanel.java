@@ -62,6 +62,8 @@ public class InventoryPanel extends InGameMenu {
 
 		boolean sfe = false;
 
+		/* Header is written in SkeletalInventory::present */
+
 		final int csz = content.size();
 		final List<IColoredString<Color>> buttonTexts = Lists.newArrayListWithExpectedSize(csz);
 		for (int i = 0; i < csz; i++) {
