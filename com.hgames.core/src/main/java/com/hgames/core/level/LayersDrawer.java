@@ -196,6 +196,8 @@ class LayersDrawer<T> {
 			}
 		}
 
+		showPathDebug(game, opts);
+
 		return layers;
 	}
 
@@ -324,6 +326,35 @@ class LayersDrawer<T> {
 			else {
 				return fows.get(Math.min(fows.size() - 1, 2));
 			}
+		}
+	}
+
+	private void showPathDebug(Game<T> game, DrawOptions opts) {
+		if (opts.highlight == null)
+			return;
+		if (!Global.DEBUG)
+			return;
+		final IMapCell mc = level.getMapCellAt(opts.highlight);
+		if (mc == null)
+			return;
+		final Object x = LevelUtils.getToDescribe(mc);
+		if (!(x instanceof IAnimate))
+			return;
+		final IAnimate animate = (IAnimate) x;
+		final Coord[] path = animate.getAI().getPathCopy();
+		if (path == null)
+			return;
+		final Layers<T> layers = level.layers;
+		final HColorCenter<T> hcc = game.getColorCenter();
+		if (layers == null || hcc == null)
+			return;
+		for (Coord c : path) {
+			final Coord abs = level.absoluteToSquidMapViewPort(c);
+			if (abs == null)
+				continue;
+			final T t = layers.lightsUnderFow[abs.x][abs.y];
+			final T mean = hcc.mean(t, hcc.get(0, 255, 0, 200));
+			layers.lightsUnderFow[abs.x][abs.y] = mean;
 		}
 	}
 

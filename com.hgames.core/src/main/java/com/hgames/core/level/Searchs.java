@@ -49,29 +49,23 @@ public class Searchs {
 
 	public static DijkstraMap dijkstraMap(DungeonSymbol[][] dungeon, SearchMapsKind smk,
 			DijkstraMap.Measurement measurement) {
-		switch (smk) {
-		case CLASSICAL:
-		case FLYING:
-		case WATERBORN:
-			final int width = dungeon.length;
-			final int height = width == 0 ? 0 : dungeon[0].length;
-			final double[][] weights = new double[width][height];
-			for (int x = 0; x < width; x++) {
-				for (int y = 0; y < height; y++) {
-					final DungeonSymbol rms = dungeon[x][y];
-					if (rms == null) {
-						Global.errLog(Tags.GENERATION, "Unexpected state in Level::getAStarSearch");
-						weights[x][y] = 0d;
-						continue;
-					}
-
-					weights[x][y] = dijsktraWeight(rms, smk);
+		final int width = dungeon.length;
+		final int height = width == 0 ? 0 : dungeon[0].length;
+		final double[][] weights = new double[width][height];
+		for (int x = 0; x < width; x++) {
+			for (int y = 0; y < height; y++) {
+				final DungeonSymbol rms = dungeon[x][y];
+				if (rms == null) {
+					Global.errLog(Tags.GENERATION, "Unexpected state in Level::getAStarSearch");
+					weights[x][y] = 0d;
+					continue;
 				}
-			}
 
-			return new DijkstraMap(weights, measurement);
+				weights[x][y] = dijsktraWeight(rms, smk);
+			}
 		}
-		throw Utils.newUnmatchedISE(smk);
+
+		return new DijkstraMap(weights, measurement);
 	}
 
 	static double dijsktraWeight(DungeonSymbol rms, SearchMapsKind smk) {
@@ -233,8 +227,8 @@ public class Searchs {
 		case STAIR_DOWN:
 		case STAIR_UP:
 			/*
-			 * Yeah it's impassable for the player, but for path finding to work
-			 * below, we need this.
+			 * Yeah it's impassable for the player, but for path finding to work below, we
+			 * need this.
 			 */
 			return 0.0;
 		case CHASM:
