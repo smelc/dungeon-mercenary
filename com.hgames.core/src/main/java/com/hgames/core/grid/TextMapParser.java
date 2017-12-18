@@ -566,15 +566,6 @@ public class TextMapParser {
 			return Constants.AT;
 		case RAT:
 			return MKind.RAT.getSymbol(); // 'r'
-		case RAT_LEADER:
-			return 'ŕ';
-		case TOTEM_FURY:
-		case TOTEM_REGENERATION:
-		case TOTEM_SLOWNESS:
-		case TOTEM_HASTE:
-		case TOTEM_TOUGHNESS:
-			// Totems are unsupported in text maps
-			return UNSUPPORTED_MKINDS;
 		case TROLL:
 			return 'T';
 		case MOUNTAIN_TROLL:
@@ -583,6 +574,20 @@ public class TextMapParser {
 			return MKind.UNICORN.getSymbol(); // 'Ú';
 		case YOUNG_VAMPIRE:
 			return 'V';
+		case DEATH_MAGE:
+		case GOBLIN_ARCHER:
+		case MOTHER_OF_SPIDERS:
+		case SPIDER_EGG:
+		case MASTER_OF_RATS:
+		case TOTEM_FURY:
+		case TOTEM_REGENERATION:
+		case TOTEM_SLOWNESS:
+		case TOTEM_HASTE:
+		case TOTEM_TOUGHNESS:
+		case WOLF:
+		case POISON_WORM:
+			// Unsupported in text maps
+			return UNSUPPORTED_MKINDS;
 		}
 		throw Utils.newUnmatchedISE(mkind);
 	}

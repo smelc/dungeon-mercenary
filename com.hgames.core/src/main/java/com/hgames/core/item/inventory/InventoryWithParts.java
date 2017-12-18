@@ -272,45 +272,48 @@ public final class InventoryWithParts extends SkeletalInventory {
 
 	/** @return The number of bombs added */
 	@Override
-	public int addBombs(BombKind k, int count) {
+	public int addBombs(BombKind k, final int count) {
 		int result = 0;
-		while (0 < count) {
+		int c = count;
+		while (0 < c) {
 			final boolean added = bombs.add(k);
 			if (added)
 				result++;
 			else
 				break;
-			count--;
+			c--;
 		}
 		return result;
 	}
 
 	/** @return The number of potions added */
 	@Override
-	public int addPotions(Potion k, int count) {
+	public int addPotions(Potion k, final int count) {
 		int result = 0;
-		while (0 < count) {
+		int c = count;
+		while (0 < c) {
 			final boolean added = potions.add(k);
 			if (added)
 				result++;
 			else
 				break;
-			count--;
+			c--;
 		}
 		return result;
 	}
 
 	/** @return The number of potions added */
 	@Override
-	public int addRunics(RunicKind k, int count) {
+	public int addRunics(RunicKind k, final int count) {
 		int result = 0;
-		while (0 < count) {
+		int c = count;
+		while (0 < c) {
 			final boolean added = runics.add(k);
 			if (added)
 				result++;
 			else
 				break;
-			count--;
+			c--;
 		}
 		return result;
 	}

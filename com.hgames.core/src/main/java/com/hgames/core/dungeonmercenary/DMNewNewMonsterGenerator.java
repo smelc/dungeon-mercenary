@@ -18,7 +18,6 @@ import static com.hgames.core.monster.MKind.ORC;
 import static com.hgames.core.monster.MKind.ORC_SHAMAN;
 import static com.hgames.core.monster.MKind.ORC_WITCH;
 import static com.hgames.core.monster.MKind.RAT;
-import static com.hgames.core.monster.MKind.RAT_LEADER;
 import static com.hgames.core.monster.MKind.TROLL;
 import static com.hgames.core.monster.MKind.URUK_HAI;
 import static com.hgames.core.monster.MKind.WHITE_GHOST;
@@ -215,8 +214,7 @@ public class DMNewNewMonsterGenerator implements HMonstersGenerator, Serializabl
 	private /* @Nullable */ IMonstersGenerator<MKind, IAnimate> getGenerator(int depth) {
 		if (depth == 1) { // Do not use Level.STARTING_DEPTH: handier when changing it for testing
 			final EnumMultiset<MKind> mset = EnumMultiset.noneOf(MKind.class);
-			mset.multiAdd(RAT, 4);
-			mset.add(RAT_LEADER);
+			mset.multiAdd(RAT, 5);
 			mset.multiAdd(KOBOLD, 2);
 			mset.add(GOBLIN);
 			sleepers.add(GOBLIN);

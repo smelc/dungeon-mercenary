@@ -306,7 +306,7 @@ public interface IItemGenerator {
 		}
 
 		private Weapon getWeaponInCategory(RNG stable, ItemCategory category) {
-			final Weapon result = Weapons.getRandom(stable, category);
+			final Weapon result = Weapons.getRandomForPlayer(stable, category);
 			final EnumMultiset<RunicKind> runics = getRunics0(stable,
 					result.getWeaponKind().getRunicsLikeliness());
 			return (Weapon) Item.Util.addRunics(result, runics);

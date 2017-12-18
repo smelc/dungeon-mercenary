@@ -1,5 +1,6 @@
 package com.hgames.core.monster;
 
+import com.hgames.core.Global;
 import com.hgames.core.IRace;
 import com.hgames.core.Utils;
 import com.hgames.core.attack.SpellBook;
@@ -11,7 +12,10 @@ import com.hgames.core.item.inventory.Inventories;
 import com.hgames.core.item.inventory.InventoryWithParts;
 import com.hgames.core.monster.AI.AIState;
 import com.hgames.core.monster.Monsters.SpiderKind;
+import com.hgames.core.player.Players;
 import com.hgames.core.team.Team;
+import com.hgames.lib.Exceptions;
+import com.hgames.rhogue.Tags;
 
 import squidpony.squidmath.RNG;
 
@@ -83,12 +87,16 @@ public final class MonstersFactory
 			return newChaosDog(team, mas);
 		case CHAOS_FAIRY:
 			return newChaosFairy(team, mas);
+		case DEATH_MAGE:
+			return newDeathMage(team, mas);
 		case FAIRY:
 			return newFairy(team, mas);
 		case WHITE_GHOST:
 			return newWhiteGhost(team, mas);
 		case GOBLIN:
 			return newGoblin(team, false, mas);
+		case GOBLIN_ARCHER:
+			return newGoblinArcher(team, mas);
 		case GOBLIN_ASSASSIN:
 			return newGoblinAssassin(team, mas);
 		case GOBLIN_KING:
@@ -120,14 +128,17 @@ public final class MonstersFactory
 		case ORC_WITCH:
 			return newOrcCaster(team, mas, false);
 		case PLAYER:
-			throw new IllegalStateException("A player cannot be created via the monsters factory");
+			Global.errLog(Tags.GENERATION, "A player cannot be created via the monsters factory");
+			return null;
+		case MASTER_OF_RATS:
+			return newMasterOfRats(team, mas);
 		case RAT:
-			return newRat(team, false, mas);
-		case RAT_LEADER:
-			return newRat(team, true, mas);
+			return newRat(team, mas);
 		case SKELETON:
 			return newSkeleton(team, mas);
 		case BLACK_SPIDER:
+		case SPIDER_EGG:
+		case MOTHER_OF_SPIDERS:
 		case PINK_SPIDER:
 		case WHITE_SPIDER:
 			return newSpider(team, SpiderKind.of(mkind), mas);
@@ -147,6 +158,10 @@ public final class MonstersFactory
 			return newUrukHai(team, mas);
 		case YOUNG_VAMPIRE:
 			return newYoungVampire(team, mas);
+		case WOLF:
+			return newWolf(team, mas);
+		case POISON_WORM:
+			return newPoisonWorm(team, mas);
 		}
 		throw Utils.newUnmatchedISE(mkind);
 	}
@@ -181,6 +196,15 @@ public final class MonstersFactory
 				Inventories.FAIRIES_INVENTORY);
 	}
 
+	/** @return A death mage at (0, 0). */
+	private IAnimate newDeathMage(Team team, AI mas) {
+		final MKind mkind = MKind.DEATH_MAGE;
+		// FIXME CH Create DEATH MAGE spell book
+		final Attributes attrs = new Attributes(mkind, null);
+		return build(IRace.VANILLA_MONSTER, team, mkind, Players.INITIAL_PLAYER_HEALTH, mas, attrs,
+				Inventories.getDeathMageInventory());
+	}
+
 	/** @return A fairy at (0, 0). */
 	private IAnimate newFairy(Team team, AI mas) {
 		final MKind mkind = MKind.FAIRY;
@@ -198,6 +222,12 @@ public final class MonstersFactory
 	private IAnimate newGoblin(Team team, boolean leader, AI mas) {
 		final MKind mk = leader ? MKind.GOBLIN_LEADER : MKind.GOBLIN;
 		return build(IRace.GOBLIN, team, mk, Monsters.GOBLIN_HEALTH, mas, null, Inventories.GOBLIN_INVENTORY);
+	}
+
+	/** @return A goblin archer at (0, 0). */
+	private IAnimate newGoblinArcher(Team team, AI mas) {
+		final MKind mk = MKind.GOBLIN_ARCHER;
+		return build(IRace.GOBLIN, team, mk, Monsters.GOBLIN_HEALTH, mas, null, Inventories.GOBLIN_ARCHER_INVENTORY);
 	}
 
 	/** @return A goblin assassin at (0, 0). */
@@ -274,10 +304,17 @@ public final class MonstersFactory
 	}
 
 	/** @return A rat at (0, 0). */
-	private IAnimate newRat(Team team, boolean leader, AI mas) {
-		final MKind mk = leader ? MKind.RAT_LEADER : MKind.RAT;
-		return build(IRace.RAT, team, mk, leader ? Monsters.RAT_LEADER_HEALTH : Monsters.RAT_HEALTH, mas, null,
-				Inventories.RAT_INVENTORY);
+	private IAnimate newRat(Team team, AI mas) {
+		final MKind mk = MKind.RAT;
+		return build(IRace.RAT, team, mk, Monsters.RAT_HEALTH, mas, null, Inventories.RAT_INVENTORY);
+	}
+
+	/** @return A master of rats at (0, 0). */
+	private IAnimate newMasterOfRats(Team team, AI mas) {
+		final MKind mk = MKind.MASTER_OF_RATS;
+		// FIXME Add spells of master of rats
+		return build(IRace.HUMAN, team, mk, Players.INITIAL_PLAYER_HEALTH, mas, null,
+				Inventories.MASTER_OF_RATS_INVENTORY);
 	}
 
 	/** @return A skeleton at (0, 0). */
@@ -318,9 +355,35 @@ public final class MonstersFactory
 				Inventories.YOUNG_VAMPIRE_INVENTORY);
 	}
 
+	/** @return A wolf at (0, 0). */
+	private IAnimate newWolf(Team team, AI mas) {
+		final MKind mkind = MKind.WOLF;
+		// FIXME CH Create wolf spell book
+		final Attributes attrs = new Attributes(mkind, null);
+		return build(IRace.WOLF, team, mkind, Monsters.GOBLIN_HEALTH, mas, attrs, Inventories.YOUNG_VAMPIRE_INVENTORY);
+	}
+
+	private IAnimate newPoisonWorm(Team team, AI mas) {
+		final MKind mkind = MKind.POISON_WORM;
+		return build(IRace.WORM, team, mkind, Monsters.WORM_HEALTH, mas, null, Inventories.POISON_WORM_INVENTORY);
+	}
+
 	/** @return A spider at (0, 0). */
 	private IAnimate newSpider(Team team, SpiderKind sk, AI mas) {
-		return build(IRace.SPIDER, team, sk.toMKind(), Monsters.SPIDER_HEALTH, mas, null, Inventories.SPIDER_INVENTORY);
+		switch (sk) {
+		case EGG:
+			return build(IRace.SPIDER, team, sk.toMKind(), Monsters.SPIDER_HEALTH / 3, mas, null,
+					Inventories.SPIDER_EGG_INVENTORY);
+		case MOTHER:
+			return build(IRace.SPIDER, team, sk.toMKind(), Monsters.SPIDER_HEALTH * 3, mas, null,
+					Inventories.MOTHER_OF_SPIDERS_INVENTORY);
+		case PINK:
+		case BLACK:
+		case WHITE:
+			return build(IRace.SPIDER, team, sk.toMKind(), Monsters.SPIDER_HEALTH, mas, null,
+					Inventories.SPIDER_INVENTORY);
+		}
+		throw Exceptions.newUnmatchedISE(sk);
 	}
 
 	/** @return An uruk hai at (0, 0). */

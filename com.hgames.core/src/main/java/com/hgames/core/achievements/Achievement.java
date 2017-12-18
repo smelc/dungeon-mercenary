@@ -208,12 +208,14 @@ public enum Achievement {
 			return Achievement.DRAGON_SLAYER;
 		case CHAOS_DANCER:
 		case CHAOS_FAIRY:
+		case DEATH_MAGE:
 		case FAIRY:
 		case WHITE_GHOST:
 		case CHAOS_DOG:
 		case BLUE_BABY_DRAGON:
 		case GREEN_BABY_DRAGON:
 		case GOBLIN:
+		case GOBLIN_ARCHER:
 		case GOBLIN_ASSASSIN:
 		case GOBLIN_LEADER:
 		case GOBLIN_NECROMANCER:
@@ -230,8 +232,10 @@ public enum Achievement {
 		case PINK_SPIDER:
 		case PLAYER:
 		case RAT:
-		case RAT_LEADER:
+		case MASTER_OF_RATS:
 		case SKELETON:
+		case MOTHER_OF_SPIDERS:
+		case SPIDER_EGG:
 		case TOTEM_FURY:
 		case TOTEM_REGENERATION:
 		case TOTEM_SLOWNESS:
@@ -241,6 +245,8 @@ public enum Achievement {
 		case MOUNTAIN_TROLL:
 		case UNICORN:
 		case YOUNG_VAMPIRE:
+		case WOLF:
+		case POISON_WORM:
 			return null;
 		}
 		throw Utils.newUnmatchedISE(mk);

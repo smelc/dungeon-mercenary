@@ -131,7 +131,7 @@ public class Players {
 			if (ak != null)
 				inventory.add(new ArmorImpl(ak, null, false));
 			if (ic != null)
-				inventory.add(Weapons.getRandom(stable, ic).deepClone());
+				inventory.add(Weapons.getRandomForPlayer(stable, ic).deepClone());
 		}
 		return inventory;
 	}

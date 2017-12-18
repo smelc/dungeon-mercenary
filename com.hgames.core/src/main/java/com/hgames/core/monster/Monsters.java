@@ -40,10 +40,10 @@ public class Monsters {
 	static final int SKELETON_HEALTH = GOBLIN_HEALTH;
 	static final int SPIDER_HEALTH = (GOBLIN_HEALTH + ORC_HEALTH) / 2;
 	static final int RAT_HEALTH = 5;
-	static final int RAT_LEADER_HEALTH = 7;
 	static final int YOUNG_VAMPIRE_HEALTH = (ORC_HEALTH + OGRE_HEALTH) / 2;
 	static final int TOTEM_HEALTH = GOBLIN_HEALTH;
 	static final int TROLL_HEALTH = 65;
+	static final int WORM_HEALTH = KOBOLD_HEALTH;
 
 	public static void groupify(RNG stable, Collection<IAnimate> monsters) {
 		final EnumMap<GroupKind, Set<IAnimate>> kind2Candidates = new EnumMap<>(GroupKind.class);
@@ -103,12 +103,16 @@ public class Monsters {
 	 * @author smelC
 	 */
 	public static enum SpiderKind {
-		BLACK, PINK, WHITE;
+		BLACK, EGG, MOTHER, PINK, WHITE;
 
 		public MKind toMKind() {
 			switch (this) {
 			case BLACK:
 				return MKind.BLACK_SPIDER;
+			case EGG:
+				return MKind.SPIDER_EGG;
+			case MOTHER:
+				return MKind.MOTHER_OF_SPIDERS;
 			case PINK:
 				return MKind.PINK_SPIDER;
 			case WHITE:
@@ -121,6 +125,10 @@ public class Monsters {
 			switch (mkind) {
 			case BLACK_SPIDER:
 				return SpiderKind.BLACK;
+			case SPIDER_EGG:
+				return SpiderKind.EGG;
+			case MOTHER_OF_SPIDERS:
+				return SpiderKind.MOTHER;
 			case PINK_SPIDER:
 				return SpiderKind.PINK;
 			case WHITE_SPIDER:
@@ -131,8 +139,10 @@ public class Monsters {
 			case CHAOS_DANCER:
 			case CHAOS_DOG:
 			case CHAOS_FAIRY:
+			case DEATH_MAGE:
 			case FAIRY:
 			case GOBLIN:
+			case GOBLIN_ARCHER:
 			case GOBLIN_ASSASSIN:
 			case GOBLIN_KING:
 			case GOBLIN_LEADER:
@@ -154,7 +164,7 @@ public class Monsters {
 			case ORC_WITCH:
 			case PLAYER:
 			case RAT:
-			case RAT_LEADER:
+			case MASTER_OF_RATS:
 			case RED_DRAGON:
 			case SKELETON:
 			case TOTEM_FURY:
@@ -167,6 +177,8 @@ public class Monsters {
 			case URUK_HAI:
 			case WHITE_GHOST:
 			case YOUNG_VAMPIRE:
+			case POISON_WORM:
+			case WOLF:
 				return null;
 			}
 			throw Exceptions.newUnmatchedISE(mkind);

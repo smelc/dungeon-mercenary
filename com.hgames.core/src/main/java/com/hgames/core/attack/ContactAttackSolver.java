@@ -872,8 +872,23 @@ public class ContactAttackSolver<T> extends BinaryAttackSolverSkeleton<T> {
 			return;
 
 		final Weapon w = firstHand ? getFirstWeapon(attacker) : getSecondWeapon(attacker);
-		if (w == null || !w.getWeaponKind().isAxe())
+		if (w == null)
 			return;
+
+		switch (w.getWeaponKind()) {
+		case AXE:
+		case GREAT_AXE:
+			break;
+		case BOW:
+		case DAGGER:
+		case FALCHION:
+		case HAMMER:
+		case MONSTER_ONLY:
+		case SWORD:
+		case WARHAMMER:
+			/* Not an axe */
+			return;
+		}
 
 		final Level<?> attackerLevel = attacker.getLevel();
 

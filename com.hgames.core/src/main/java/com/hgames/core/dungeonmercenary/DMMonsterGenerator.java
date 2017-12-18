@@ -329,7 +329,6 @@ public class DMMonsterGenerator extends IMonsterGenerator.AbstractRuleThemAll {
 		case PINK_SPIDER:
 		case PLAYER:
 		case RAT:
-		case RAT_LEADER:
 		case RED_DRAGON:
 		case SKELETON:
 		case TOTEM_FURY:
@@ -343,6 +342,13 @@ public class DMMonsterGenerator extends IMonsterGenerator.AbstractRuleThemAll {
 		case YOUNG_VAMPIRE:
 		case WHITE_GHOST:
 		case WHITE_SPIDER:
+		case DEATH_MAGE:
+		case GOBLIN_ARCHER:
+		case MASTER_OF_RATS:
+		case MOTHER_OF_SPIDERS:
+		case POISON_WORM:
+		case SPIDER_EGG:
+		case WOLF:
 			return 0;
 		}
 		throw Utils.newUnmatchedISE(mkind);

@@ -62,7 +62,7 @@ public final class StepEffect<T> implements Serializable, IEventHandler<T> {
 	}
 
 	@Override
-	public void fiddle(Game<T> game, Level<T> level, Coord src, Fiddled fiddled, Coord dest) {
+	public void fiddle(Game<T> game, Level<T> __, Coord src, Fiddled fiddled, Coord dest) {
 		/* Nothing to do */
 	}
 
@@ -513,8 +513,10 @@ public final class StepEffect<T> implements Serializable, IEventHandler<T> {
 			case CHAOS_DANCER:
 			case CHAOS_DOG:
 			case CHAOS_FAIRY:
+			case DEATH_MAGE:
 			case FAIRY:
 			case GOBLIN:
+			case GOBLIN_ARCHER:
 			case GOBLIN_ASSASSIN:
 			case GOBLIN_KING:
 			case GOBLIN_LEADER:
@@ -537,15 +539,18 @@ public final class StepEffect<T> implements Serializable, IEventHandler<T> {
 			case PINK_SPIDER:
 			case PLAYER:
 			case RAT:
-			case RAT_LEADER:
 			case RED_DRAGON:
 			case SKELETON:
+			case MOTHER_OF_SPIDERS:
+			case SPIDER_EGG:
 			case TROLL:
 			case UNICORN:
 			case URUK_HAI:
 			case WHITE_GHOST:
 			case WHITE_SPIDER:
 			case YOUNG_VAMPIRE:
+			case WOLF:
+			case POISON_WORM:
 				assert false : "Source of light on a totem-affecte cell isn't a totem: " + smk;
 				return;
 			}

@@ -663,6 +663,12 @@ public final class EnglishMessages extends MessagesSkeleton {
 			final StringBuilder result = new StringBuilder();
 			result.append("totems of " + presentTotemKind(mk.toTotemKind()));
 			return result.toString();
+		case MASTER_OF_RATS:
+			return "masters of rats";
+		case MOTHER_OF_SPIDERS:
+			return "mothers of spiders";
+		case SPIDER_EGG:
+			return "spiders eggs";
 		case BLACK_DRAGON:
 		case BLACK_SPIDER:
 		case BLUE_BABY_DRAGON:
@@ -670,8 +676,10 @@ public final class EnglishMessages extends MessagesSkeleton {
 		case CHAOS_DANCER:
 		case CHAOS_DOG:
 		case CHAOS_FAIRY:
+		case DEATH_MAGE:
 		case FAIRY:
 		case GOBLIN:
+		case GOBLIN_ARCHER:
 		case GOBLIN_ASSASSIN:
 		case GOBLIN_KING:
 		case GOBLIN_LEADER:
@@ -694,7 +702,6 @@ public final class EnglishMessages extends MessagesSkeleton {
 		case PINK_SPIDER:
 		case PLAYER:
 		case RAT:
-		case RAT_LEADER:
 		case RED_DRAGON:
 		case SKELETON:
 		case TROLL:
@@ -703,6 +710,8 @@ public final class EnglishMessages extends MessagesSkeleton {
 		case WHITE_GHOST:
 		case WHITE_SPIDER:
 		case YOUNG_VAMPIRE:
+		case WOLF:
+		case POISON_WORM:
 			return presentMonsterKind(mk) + "s";
 		}
 		throw Exceptions.newUnmatchedISE(mk);
@@ -1377,6 +1386,7 @@ public final class EnglishMessages extends MessagesSkeleton {
 			case HAMMER:
 			case WARHAMMER:
 				return "You strap your " + en_presentItemUsingType(w) + " to your side.";
+			case BOW:
 			case MONSTER_ONLY:
 				/* Should not happen */
 				return "You cut your claws.";
@@ -1988,6 +1998,9 @@ public final class EnglishMessages extends MessagesSkeleton {
 				result.append("punch");
 			else {
 				switch (w.getWeaponKind()) {
+				case BOW:
+					result.append("hit");
+					break;
 				case AXE:
 				case GREAT_AXE:
 					result.append("slice");
@@ -2020,6 +2033,9 @@ public final class EnglishMessages extends MessagesSkeleton {
 			result.append(presentMonsterKind(attacker.getMonsterKind()));
 			result.append(" ");
 			switch (mkind) {
+			case DEATH_MAGE:
+				result.append("caresses");
+			case SPIDER_EGG:
 			case WHITE_GHOST:
 				Global.errLog(Tags.COMBAT, "A " + mkind + " shouldn't attack");
 				//$FALL-THROUGH$
@@ -2039,8 +2055,10 @@ public final class EnglishMessages extends MessagesSkeleton {
 			case MUD_GOLEM:
 				result.append("punches");
 				break;
+			case GOBLIN_ARCHER:
 			case KOBOLD:
 			case KOBOLD_WIZARD:
+			case MASTER_OF_RATS:
 			case ORC:
 			case ORC_SHAMAN:
 			case ORC_WITCH:
@@ -2061,10 +2079,12 @@ public final class EnglishMessages extends MessagesSkeleton {
 			case RED_DRAGON:
 			case GOLD_DRAGON:
 			case RAT:
-			case RAT_LEADER:
+			case WOLF:
+			case POISON_WORM:
 				result.append("bites");
 				break;
 			case BLACK_SPIDER:
+			case MOTHER_OF_SPIDERS:
 			case PINK_SPIDER:
 			case WHITE_SPIDER:
 				result.append("stings");
@@ -3764,6 +3784,8 @@ public final class EnglishMessages extends MessagesSkeleton {
 		switch (wkind) {
 		case AXE:
 			return "small axe";
+		case BOW:
+			return "bow";
 		case DAGGER:
 			return "dagger";
 		case FALCHION:
@@ -4131,12 +4153,16 @@ public final class EnglishMessages extends MessagesSkeleton {
 			return "chaos dog";
 		case CHAOS_FAIRY:
 			return "chaos fairy";
+		case DEATH_MAGE:
+			return "death mage";
 		case FAIRY:
 			return "fairy";
 		case WHITE_GHOST:
 			return "ghost";
 		case GOBLIN:
 			return "goblin";
+		case GOBLIN_ARCHER:
+			return "goblin archer";
 		case GOBLIN_ASSASSIN:
 			return "goblin assassin";
 		case GOBLIN_KING:
@@ -4182,12 +4208,16 @@ public final class EnglishMessages extends MessagesSkeleton {
 			return "him";
 		case RAT:
 			return "rat";
-		case RAT_LEADER:
-			return "big rat";
+		case MASTER_OF_RATS:
+			return "master of rats";
 		case SKELETON:
 			return "skeleton";
 		case BLACK_SPIDER:
 			return "black spider";
+		case MOTHER_OF_SPIDERS:
+			return "mother of spiders";
+		case SPIDER_EGG:
+			return "spider egg";
 		case PINK_SPIDER:
 			return "pink spider";
 		case WHITE_SPIDER:
@@ -4206,6 +4236,10 @@ public final class EnglishMessages extends MessagesSkeleton {
 			return "unicorn";
 		case YOUNG_VAMPIRE:
 			return "young vampire";
+		case WOLF:
+			return "wolf";
+		case POISON_WORM:
+			return "poisonous worm";
 		}
 		throw Exceptions.newUnmatchedISE(mkind);
 	}
@@ -4291,12 +4325,14 @@ public final class EnglishMessages extends MessagesSkeleton {
 		switch (kind) {
 		case CHAOS_DANCER:
 		case CHAOS_DOG:
+		case DEATH_MAGE:
 		case GREEN_DRAGON:
 		case BLUE_DRAGON:
 		case BLACK_DRAGON:
 		case RED_DRAGON:
 		case GOLD_DRAGON:
 		case GOBLIN:
+		case GOBLIN_ARCHER:
 		case GOBLIN_ASSASSIN:
 		case GOBLIN_KING:
 		case GOBLIN_LEADER:
@@ -4310,11 +4346,13 @@ public final class EnglishMessages extends MessagesSkeleton {
 		case KOBOLD_WIZARD:
 		case ORC:
 		case ORC_SHAMAN:
+		case MASTER_OF_RATS:
 		case TROLL:
 		case MOUNTAIN_TROLL:
 		case URUK_HAI:
 		case YOUNG_VAMPIRE:
 		case PLAYER:
+		case WOLF:
 			return Gender.MALE;
 		case CHAOS_FAIRY:
 		case FAIRY:
@@ -4323,11 +4361,13 @@ public final class EnglishMessages extends MessagesSkeleton {
 		case OGRE_SHAMAN:
 		case ORC_WITCH:
 		case BLACK_SPIDER:
+		case MOTHER_OF_SPIDERS:
 		case PINK_SPIDER:
 		case WHITE_SPIDER:
 		case UNICORN:
 			return Gender.FEMALE;
 		case SKELETON:
+		case SPIDER_EGG:
 		case TOTEM_FURY:
 		case TOTEM_REGENERATION:
 		case TOTEM_SLOWNESS:
@@ -4335,7 +4375,7 @@ public final class EnglishMessages extends MessagesSkeleton {
 		case TOTEM_TOUGHNESS:
 		case WHITE_GHOST:
 		case RAT:
-		case RAT_LEADER:
+		case POISON_WORM:
 			return Gender.NEUTRAL;
 		}
 		throw Utils.newUnmatchedISE(kind);

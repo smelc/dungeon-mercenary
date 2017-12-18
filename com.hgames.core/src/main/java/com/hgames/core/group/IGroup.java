@@ -27,7 +27,7 @@ public interface IGroup extends Serializable {
 	 * @author smelC
 	 */
 	public static enum GroupKind {
-		GOBLIN_GROUP, OGRE_GROUP, ORC_GROUP, RAT_GROUP, SKELETON_GROUP;
+		GOBLIN_GROUP, OGRE_GROUP, ORC_GROUP, RAT_GROUP, SKELETON_GROUP, SPIDER_GROUP;
 
 		/**
 		 * @return The minimum size of a group of this kind (inclusive)
@@ -38,6 +38,7 @@ public interface IGroup extends Serializable {
 			case RAT_GROUP:
 			case ORC_GROUP:
 			case OGRE_GROUP:
+			case SPIDER_GROUP:
 				return 3;
 			case SKELETON_GROUP:
 				return 6;
@@ -55,6 +56,7 @@ public interface IGroup extends Serializable {
 				return 9;
 			case OGRE_GROUP:
 			case ORC_GROUP:
+			case SPIDER_GROUP:
 				return 6;
 			case SKELETON_GROUP:
 				return 16;
@@ -79,6 +81,9 @@ public interface IGroup extends Serializable {
 			case ORC_GROUP:
 				/* 1/4 chance */
 				return 4;
+			case SPIDER_GROUP:
+				/* 1/8 chance */
+				return 8;
 			}
 			throw Utils.newUnmatchedISE(this);
 		}

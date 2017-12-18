@@ -429,7 +429,7 @@ public final class StatuesGuardedItemCreator<T> extends AbstractSpecialRoomCreat
 		if (reward == null) {
 			final RNG stable = input.getStableRNG();
 			final ItemCategory category = stable.nextBoolean() ? ItemCategory.LIGHT : ItemCategory.MIDDLE;
-			Weapon result = Weapons.getRandom(stable, category);
+			Weapon result = Weapons.getRandomForPlayer(stable, category);
 			switch (sgik) {
 			case SLAYER_WEAPON:
 				for (SlayingKind sk : SlayingKind.values())
@@ -471,27 +471,33 @@ public final class StatuesGuardedItemCreator<T> extends AbstractSpecialRoomCreat
 		case CHAOS_DANCER:
 		case CHAOS_DOG:
 		case CHAOS_FAIRY:
+		case DEATH_MAGE:
 		case FAIRY:
 		case GOBLIN:
+		case GOBLIN_ARCHER:
 		case GOBLIN_KING:
 		case GOBLIN_LEADER:
 		case GOBLIN_NECROMANCER:
 		case GOBLIN_NINJA:
 		case GOBLIN_QUEEN:
 		case KOBOLD:
+		case MASTER_OF_RATS:
 		case ORC:
 		case PLAYER:
 		case RAT:
-		case RAT_LEADER:
 		case TOTEM_FURY:
 		case TOTEM_HASTE:
 		case TOTEM_REGENERATION:
 		case TOTEM_SLOWNESS:
 		case TOTEM_TOUGHNESS:
 		case SKELETON:
+		case SPIDER_EGG:
+		case MOTHER_OF_SPIDERS:
+		case WHITE_SPIDER:
 		case UNICORN:
 		case WHITE_GHOST:
-		case WHITE_SPIDER:
+		case WOLF:
+		case POISON_WORM:
 			return false;
 		}
 		throw Exceptions.newUnmatchedISE(mk);

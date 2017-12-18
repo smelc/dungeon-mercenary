@@ -90,8 +90,10 @@ public interface IRace extends Serializable {
 			.setWeakness(RunicKind.ORC_N_GOBS_N_TROLLS_SLAYING).setAccuracy(125).build();
 	public static final IRace UNICORN = new RaceBuilder("unicorn", HORSE).setIntelligence(Intelligence.SMART)
 			.setSightDistance(BASE_SIGHT_DISTANCE).build();
+	public static final IRace WOLF = new RaceBuilder("wolf").setDelay((BASE_DELAY * 3) / 2).build();
+	public static final IRace WORM = new RaceBuilder("worm").setDelay((BASE_DELAY * 3) / 4).build();
 
-	// Please don't realy on this one too much
+	// Please don't rely on this one too much
 	public static final IRace VANILLA_MONSTER = new RaceBuilder("vanilla monster").build();
 
 	/**

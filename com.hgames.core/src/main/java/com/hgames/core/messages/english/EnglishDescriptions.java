@@ -879,8 +879,9 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 		case FALCHION:
 			buf.append(" is a curved sword, that is usually wielded by warriors of southern tribes.", null);
 			break;
+		case BOW:
 		case MONSTER_ONLY:
-			Global.errLog(Tags.DESCS, "Unexpectedly seeing a monster weapon in describe(IAnimateElement,Item)");
+			Global.errLog(Tags.DESCS, "Unexpectedly seeing a " + wk + " weapon in describe(IAnimateElement, Item)");
 			break;
 		case SWORD:
 			buf.append(
@@ -1005,10 +1006,12 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 						buf.append("!", null);
 					}
 					break;
+				case BOW:
 				case GREAT_AXE:
 				case HAMMER:
 				case MONSTER_ONLY:
 				case WARHAMMER:
+					/* No special */
 					break;
 				}
 				buf.append(" ", null);

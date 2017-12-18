@@ -5,6 +5,7 @@ import static com.hgames.core.item.inventory.InventoryBuilder.NB_FINGERS;
 import com.hgames.core.Utils;
 import com.hgames.core.item.IRunic.RunicKind;
 import com.hgames.core.item.armor.Armor.ArmorKind;
+import com.hgames.core.item.bomb.Bomb.BombKind;
 import com.hgames.core.item.armor.ArmorImpl;
 import com.hgames.core.item.potion.Potion;
 import com.hgames.core.item.ring.RingImpl;
@@ -25,6 +26,7 @@ import squidpony.squidmath.RNG;
  */
 public class Inventories {
 
+	/* 1D4+1: 2->5 */
 	private static final IWeaponDamage GOBLIN_IWD = new IWeaponDamage.Dices(1, 4, 1);
 	/* 7 -> 10 */
 	private static final IWeaponDamage ORC_IWD = new IWeaponDamage.Dices(6, 4, 1);
@@ -35,6 +37,9 @@ public class Inventories {
 	/* 2 -> 5 damage. Serves as input to SPIDER_INVENTORY. */
 	public static final IInventory GOBLIN_INVENTORY = newSingleWieldedWeaponInventory(
 			Weapons.newRunicsLessMonsterNoParryWeapon(GOBLIN_IWD, false));
+
+	public static final IInventory GOBLIN_ARCHER_INVENTORY = newSingleWieldedWeaponInventory(
+			Weapons.BOW.deepClone());
 
 	public static final IInventory GOBLIN_ASSASSIN_INVENTORY = newTwoWieldedWeaponsInventory(
 			Weapons.newSingleRunicMonsterNoParryWeapon(GOBLIN_IWD, RunicKind.POISON, 5, false),
@@ -47,6 +52,9 @@ public class Inventories {
 	/* 1 -> 2 damage */
 	public static final IInventory FAIRIES_INVENTORY = newSingleWieldedWeaponInventory(
 			Weapons.newRunicsLessMonsterNoParryWeapon(new IWeaponDamage.Dices(0, 2, 1), false));
+
+	public static final IInventory MASTER_OF_RATS_INVENTORY = newSingleWieldedWeaponInventory(
+			Weapons.BOW.deepClone());
 
 	/* 9 -> 13 */
 	private static final IWeaponDamage OGRE_IWD = new IWeaponDamage.Dices(8, 5, 1);
@@ -68,13 +76,28 @@ public class Inventories {
 
 	public static final IInventory SKELETON_INVENTORY = GOBLIN_INVENTORY;
 
+	public static final IInventory SPIDER_EGG_INVENTORY = newEmptyInventory();
+
 	/* 4 -> 7. Mean of goblin and orc */
 	public static final IInventory SPIDER_INVENTORY = newSingleWieldedWeaponInventory(
 			Weapons.newRunicsLessMonsterNoParryWeapon(new IWeaponDamage.Dices(3, 4, 1), false));
 
+	/* 7 -> 10 and poison + 7 -> 10 and paralysis */
+	public static final IInventory MOTHER_OF_SPIDERS_INVENTORY = newTwoWieldedWeaponsInventory(
+			Weapons.newSingleRunicMonsterNoParryWeapon(ORC_IWD, RunicKind.POISON, 4, false),
+			Weapons.newSingleRunicMonsterNoParryWeapon(ORC_IWD, RunicKind.PARALYSIS, 3, false));
+
 	/* 7 -> 10 damage + force */
 	public static final IInventory URUK_HAI_INVENTORY = newSingleWieldedWeaponInventory(
 			Weapons.newSingleRunicMonsterNoParryWeapon(ORC_IWD, RunicKind.FORCE, 2, false));
+
+	/* 3+1D2: 3->5 */
+	private static final IWeaponDamage WOLF_IWD = new IWeaponDamage.Dices(3, 2, 1);
+
+	/* 3+1D2: 3->5 + 3+1D2: 3->5 */
+	public static final IInventory WOLF_INVENTORY = newTwoWieldedWeaponsInventory(
+			Weapons.newRunicsLessMonsterNoParryWeapon(WOLF_IWD, false),
+			Weapons.newRunicsLessMonsterNoParryWeapon(WOLF_IWD, false));
 
 	/* 10 -> 15 */
 	private static final IWeaponDamage TROLL_IWD = new IWeaponDamage.Dices(9, 6, 1);
@@ -91,8 +114,13 @@ public class Inventories {
 			Weapons.newSingleRunicMonsterNoParryWeapon(TROLL_IWD, RunicKind.FORCE, 4, false));
 
 	public static final IInventory UNICORN_INVENTORY = OGRE_INVENTORY;
-
 	public static final IInventory MUD_GOLEM_INVENTORY = ORC_INVENTORY;
+
+	/* 4->4 */
+	private static final IWeaponDamage WORM_IWD = new IWeaponDamage.Dices(4, 0, 0);
+	/* 4->4 */
+	public static final IInventory POISON_WORM_INVENTORY = newSingleWieldedWeaponInventory(
+			Weapons.newRunicsLessMonsterNoParryWeapon(WORM_IWD, false));
 
 	public static final IInventory GREEN_BABY_DRAGON_INVENTORY = buildDragonInventory(DragonColor.GREEN, true);
 	public static final IInventory BLUE_BABY_DRAGON_INVENTORY = buildDragonInventory(DragonColor.BLUE, true);
@@ -101,6 +129,11 @@ public class Inventories {
 	public static final IInventory BLACK_DRAGON_INVENTORY = buildDragonInventory(DragonColor.BLACK, false);
 	public static final IInventory RED_DRAGON_INVENTORY = buildDragonInventory(DragonColor.RED, false);
 	public static final IInventory GOLD_DRAGON_INVENTORY = buildDragonInventory(DragonColor.GOLD, false);
+
+	private static IInventory newEmptyInventory() {
+		final IInventory inventory = new SimpleInventory(0, NB_FINGERS);
+		return inventory;
+	}
 
 	private static IInventory newSingleWieldedWeaponInventory(Weapon weapon) {
 		final IInventory inventory = new SimpleInventory(1, NB_FINGERS);
@@ -148,6 +181,15 @@ public class Inventories {
 			return baby ? null : GOLD_DRAGON_INVENTORY;
 		}
 		throw Utils.newUnmatchedISE(color);
+	}
+
+	public static IInventory getDeathMageInventory() {
+		final InventoryBuilder inventory = InventoryBuilder.create();
+		inventory.addWeapon(WeaponImpl.create(WeaponKind.MONSTER_ONLY, Inventories.GOBLIN_IWD));
+		inventory.addBomb(BombKind.POISON);
+		inventory.addPotion(Potion.MANY_COLORS);
+		inventory.addPotion(Potion.NEGATION);
+		return inventory.buildSimpleTight();
 	}
 
 	public static IInventory getKnightInventory(/* @Nullable */ RNG stable) {

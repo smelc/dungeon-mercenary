@@ -2,6 +2,7 @@ package com.hgames.core.messages.english;
 
 import com.hgames.core.messages.IMonstersPitch;
 import com.hgames.core.monster.MKind;
+import com.hgames.core.monster.TotemKind;
 import com.hgames.lib.Exceptions;
 
 /**
@@ -27,7 +28,8 @@ public class EnglishMonstersPitch implements IMonstersPitch {
 		case BLUE_DRAGON:
 			return "The blue dragon causes all to tremble who see it. It spreads it's wings and roars; it sounds like an orchestra as it echoes through the caves.";
 		case CHAOS_DANCER:
-			return null;
+			// FIXME CHECK TRADUCTION à la cour
+			return "This chaos dancer is amazingly fast. His moves are fascinating. He would do well as a perverted king's amuser.";
 		case CHAOS_DOG:
 			return "You can feel this dog's anger. It's very fast, with sharp teeth. Watch out!";
 		case CHAOS_FAIRY:
@@ -45,7 +47,7 @@ public class EnglishMonstersPitch implements IMonstersPitch {
 		case GOBLIN_NECROMANCER:
 			return "This goblin necromancer wears the bodies of rats on himself. They are long dead, but their eyes glow.";
 		case GOBLIN_NINJA:
-			return null;
+			return "This goblin ninja is hard to spot. He's always hiding in the darkest corners of rooms.";
 		case GOBLIN_QUEEN:
 			return "The goblin queen proves that beauty is in the eye of the beholder. You better go find a beholder.";
 		case GOLD_DRAGON:
@@ -53,9 +55,9 @@ public class EnglishMonstersPitch implements IMonstersPitch {
 		case GREEN_BABY_DRAGON:
 			return "The green baby dragon has lime-green scales with purple eyes. It coos, threateningly and its muscular body does nothing else than making you watch out.";
 		case GREEN_DRAGON:
-			return " This green dragon opens and closes its mouth, poison dripping from its jaws. It has an ancient will and scales shimmer with brilliance.";
+			return "This green dragon opens and closes its mouth, poison dripping from its jaws. It has an ancient will and scales shimmer with brilliance.";
 		case KNIGHT:
-			return null;
+			return "This heavily armored knight is no more encumbered than you with a leather armor. He blinks from place to place.";
 		case KOBOLD:
 			return "This kobold is chewing on its tails. Its staring at you like you're the one with the problem.";
 		case KOBOLD_WIZARD:
@@ -80,8 +82,6 @@ public class EnglishMonstersPitch implements IMonstersPitch {
 			return null;
 		case RAT:
 			return "This rat has a long tail and a cute nose. It wants to attack you with its teeth.";
-		case RAT_LEADER:
-			return "This huge rat has a tough time moving through the tunnels. Its fat covers its feet as it makes its way towards you.";
 		case RED_DRAGON:
 			return "This red dragon has claws that pierce the ground like it was soft sand. Its eyes shimmer with rage.";
 		case SKELETON:
@@ -91,8 +91,7 @@ public class EnglishMonstersPitch implements IMonstersPitch {
 		case TOTEM_SLOWNESS:
 		case TOTEM_HASTE:
 		case TOTEM_TOUGHNESS:
-			/* FIXME CH TOTEM PITCHES */
-			return null;
+			return getTotemPitch(mkind.toTotemKind());
 		case TROLL:
 			return "This troll is lanky and lime-green, with big feet. It's covered in tattoos, and smiling at you.";
 		case UNICORN:
@@ -107,6 +106,45 @@ public class EnglishMonstersPitch implements IMonstersPitch {
 			return "This young vampire has an attractive face, but its eyes are hollow.";
 		}
 		throw Exceptions.newUnmatchedISE(mkind);
+	}
+
+	private String getTotemPitch(TotemKind tkind) {
+		final StringBuilder result = new StringBuilder();
+		result.append("This ");
+		switch (tkind) {
+		case FURY:
+		case HASTE:
+			result.append("purple");
+			break;
+		case REGENERATION:
+			result.append("dark green");
+			break;
+		case SLOWNESS:
+			result.append("light pink");
+			break;
+		case TOUGHNESS:
+			result.append("orange");
+			break;
+		}
+		result.append(" totem ");
+		switch (tkind) {
+		case FURY:
+			result.append("has purple drips of liquid on it.");
+			break;
+		case HASTE:
+			result.append("sparkles");
+			break;
+		case REGENERATION:
+		case SLOWNESS:
+			result.append("is slowly pulsating");
+			break;
+		case TOUGHNESS:
+			result.append("seems as hard as a rock. Its surface has been polished by the passing of years.");
+			break;
+		}
+		// FIXME 
+		result.append(".");
+		return result.toString();
 	}
 
 }

@@ -138,6 +138,7 @@ class ContactSpecialAttackSolver<T> {
 			}
 			return true;
 		}
+		case BOW:
 		case GREAT_AXE:
 		case HAMMER:
 		case MONSTER_ONLY:
@@ -184,10 +185,12 @@ class ContactSpecialAttackSolver<T> {
 				 * monster.
 				 */
 				return cac instanceof SwordSpecialAttackSolver ? true : false;
+			case BOW:
 			case GREAT_AXE:
 			case HAMMER:
 			case MONSTER_ONLY:
 			case WARHAMMER:
+				/* No special */
 				return false;
 			}
 			throw Utils.newUnmatchedISE(w.getWeaponKind());

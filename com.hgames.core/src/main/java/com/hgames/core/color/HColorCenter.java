@@ -248,7 +248,6 @@ public interface HColorCenter<T> extends IColorCenter<T> {
 		protected final T ogre;
 		protected final T orc;
 		protected final T rat;
-		protected final T ratLeader;
 		protected final T skeleton;
 		protected final T troll;
 		protected final T moutainTroll;
@@ -316,7 +315,6 @@ public interface HColorCenter<T> extends IColorCenter<T> {
 			this.moutainTroll = get(16, 118, 0);
 			this.youngVampire = get(Colors.YOUNG_VAMPIRE);
 			this.pinkSpider = get(255, 144, 218);
-			this.ratLeader = getUniformNoAlpha(150);
 			this.unicorn = get(81, 95, 255);
 			this.urukHai = get(82, 109, 0);
 		}
@@ -766,6 +764,8 @@ public interface HColorCenter<T> extends IColorCenter<T> {
 				return chaosDog;
 			case GOBLIN:
 				return goblin;
+			case GOBLIN_ARCHER:
+				return get(Colors.PROTECTION);
 			case GOBLIN_ASSASSIN:
 				return goblinAssassin;
 			case GOBLIN_KING:
@@ -811,10 +811,13 @@ public interface HColorCenter<T> extends IColorCenter<T> {
 				return necromancer;
 			case PLAYER:
 				return getWhite();
+			case MASTER_OF_RATS:
+			case POISON_WORM:
+				return get(RunicKind.POISON.getColor());
+			case DEATH_MAGE:
 			case RAT:
+			case WOLF:
 				return rat;
-			case RAT_LEADER:
-				return ratLeader;
 			case SKELETON:
 				return skeleton;
 			case BLACK_SPIDER:
@@ -822,6 +825,8 @@ public interface HColorCenter<T> extends IColorCenter<T> {
 			case PINK_SPIDER:
 				return pinkSpider;
 			case WHITE_SPIDER:
+			case SPIDER_EGG:
+			case MOTHER_OF_SPIDERS:
 				return getWhite();
 			case TOTEM_FURY:
 			case TOTEM_REGENERATION:

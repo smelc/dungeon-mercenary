@@ -14,16 +14,15 @@ import com.hgames.lib.collection.multiset.EnumMultiset;
 public interface Weapon extends Item, ItemWithRunics {
 
 	/**
-	 * @return The parry value of this weapon. Does not include the vanilla
-	 *         boost.
+	 * @return The parry value of this weapon. Does not include the vanilla boost.
 	 */
 	public int getParry();
 
 	/**
 	 * For this method to return something > 0, {@link #getParry()} must be > 0.
 	 * 
-	 * @return The defense that this weapon provides, including the vanilla
-	 *         runic. At least 0 (despite negative enchantments).
+	 * @return The defense that this weapon provides, including the vanilla runic.
+	 *         At least 0 (despite negative enchantments).
 	 */
 	public int getTotalDefense();
 
@@ -50,8 +49,7 @@ public interface Weapon extends Item, ItemWithRunics {
 
 	/**
 	 * @param rk
-	 * @return The runic of kind {@code rk} in {@code this} or {@code null} if
-	 *         none.
+	 * @return The runic of kind {@code rk} in {@code this} or {@code null} if none.
 	 */
 	public/* @Nullable */IRunic getRunicOfKind(IRunic.RunicKind rk);
 
@@ -69,10 +67,20 @@ public interface Weapon extends Item, ItemWithRunics {
 	 * @author smelC
 	 */
 	public static enum WeaponKind {
-		AXE, DAGGER, FALCHION, GREAT_AXE, HAMMER, MONSTER_ONLY, WARHAMMER, SWORD;
+		/** A one handed axe */
+		AXE, BOW, DAGGER, FALCHION,
+		/** A two-handed axe */
+		GREAT_AXE,
+		/** A one-handed axe */
+		HAMMER,
+		/** The weapon of most monsters */
+		MONSTER_ONLY,
+		/** A two-handed hammer */
+		WARHAMMER, SWORD;
 
 		public ItemCategory getCategory() {
 			switch (this) {
+			case BOW:
 			case DAGGER:
 			case SWORD:
 			case FALCHION:
@@ -91,6 +99,7 @@ public interface Weapon extends Item, ItemWithRunics {
 		public int getRunicsLikeliness() {
 			switch (this) {
 			case AXE:
+			case BOW:
 			case HAMMER:
 				return 30;
 			case DAGGER:
@@ -109,6 +118,7 @@ public interface Weapon extends Item, ItemWithRunics {
 
 		public int getSpecialLikeness() {
 			switch (this) {
+			case BOW:
 			case GREAT_AXE:
 			case HAMMER:
 			case WARHAMMER:
@@ -133,6 +143,7 @@ public interface Weapon extends Item, ItemWithRunics {
 				return 10;
 			case SWORD:
 				return 0;
+			case BOW:
 			case GREAT_AXE:
 			case HAMMER:
 			case MONSTER_ONLY:
@@ -140,22 +151,6 @@ public interface Weapon extends Item, ItemWithRunics {
 				return 0;
 			case DAGGER:
 				return 4;
-			}
-			throw Utils.newUnmatchedISE(this);
-		}
-
-		public boolean isAxe() {
-			switch (this) {
-			case AXE:
-			case GREAT_AXE:
-				return true;
-			case DAGGER:
-			case FALCHION:
-			case HAMMER:
-			case MONSTER_ONLY:
-			case SWORD:
-			case WARHAMMER:
-				return false;
 			}
 			throw Utils.newUnmatchedISE(this);
 		}
@@ -170,7 +165,25 @@ public interface Weapon extends Item, ItemWithRunics {
 			case SWORD:
 			case WARHAMMER:
 				return true;
+			case BOW:
 			case MONSTER_ONLY:
+				return false;
+			}
+			throw Utils.newUnmatchedISE(this);
+		}
+
+		public boolean isTwoHanded() {
+			switch (this) {
+			case BOW:
+			case GREAT_AXE:
+			case WARHAMMER:
+				return true;
+			case AXE:
+			case DAGGER:
+			case FALCHION:
+			case HAMMER:
+			case MONSTER_ONLY:
+			case SWORD:
 				return false;
 			}
 			throw Utils.newUnmatchedISE(this);
@@ -202,8 +215,7 @@ public interface Weapon extends Item, ItemWithRunics {
 			this.wk = wk;
 		}
 
-		protected Skeleton(Weapon.WeaponKind wk, boolean isCursed,
-				/* @Nullable */ EnumMultiset<RunicKind> runics) {
+		protected Skeleton(Weapon.WeaponKind wk, boolean isCursed, /* @Nullable */ EnumMultiset<RunicKind> runics) {
 			super(runics, isCursed);
 			if (wk == null)
 				throw new NullPointerException();

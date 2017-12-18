@@ -28,6 +28,9 @@ public class Weapons {
 	/** Damages: 6 + 1D3 = 7-9, parry: -1 */
 	public static final Weapon AXE = new WeaponImpl(Weapon.WeaponKind.AXE, new IWeaponDamage.Dices(6, 3, 1), -1, null,
 			false);
+	/** Damages: 1 + 1D4 = 2-5, parry: -3 */
+	public static final Weapon BOW = new WeaponImpl(Weapon.WeaponKind.BOW, new IWeaponDamage.Dices(4, 1, 1), -3, null,
+			false);
 	/** Damages: 2 + 1D2 = 3-4, parry: 0 */
 	public static final Weapon DAGGER = new WeaponImpl(Weapon.WeaponKind.DAGGER, new IWeaponDamage.Dices(2, 2, 1), 0,
 			null, false);
@@ -50,11 +53,11 @@ public class Weapons {
 	/**
 	 * Weapons that characters can wield.
 	 */
-	public static final List<Weapon> ALL_WIELDABLE_WEAPONS;
+	public static final List<Weapon> ALL_PLAYER_WIELDABLE_WEAPONS;
 
-	private static final List<Weapon> ALL_LIGHT_WEAPONS;
-	private static final List<Weapon> ALL_MIDDLE_WEAPONS;
-	private static final List<Weapon> ALL_HEAVY_WEAPONS;
+	private static final List<Weapon> ALL_PLAYER_LIGHT_WEAPONS;
+	private static final List<Weapon> ALL_PLAYER_MIDDLE_WEAPONS;
+	private static final List<Weapon> ALL_PLAYER_HEAVY_WEAPONS;
 
 	static {
 		{
@@ -66,14 +69,14 @@ public class Weapons {
 			b.add(GREAT_AXE);
 			b.add(WARHAMMER);
 			b.add(SWORD);
-			ALL_WIELDABLE_WEAPONS = Collections.unmodifiableList(b);
+			ALL_PLAYER_WIELDABLE_WEAPONS = Collections.unmodifiableList(b);
 		}
 
 		{
 			final List<Weapon> l = new ArrayList<Weapon>(16);
 			final List<Weapon> m = new ArrayList<Weapon>(16);
 			final List<Weapon> h = new ArrayList<Weapon>(16);
-			for (Weapon w : ALL_WIELDABLE_WEAPONS) {
+			for (Weapon w : ALL_PLAYER_WIELDABLE_WEAPONS) {
 				switch (w.getWeaponKind().getCategory()) {
 				case HEAVY:
 					h.add(w);
@@ -87,19 +90,19 @@ public class Weapons {
 				}
 				throw Utils.newUnmatchedISE(w.getWeaponKind().getCategory());
 			}
-			ALL_LIGHT_WEAPONS = Collections.unmodifiableList(l);
-			ALL_MIDDLE_WEAPONS = Collections.unmodifiableList(m);
-			ALL_HEAVY_WEAPONS = Collections.unmodifiableList(h);
+			ALL_PLAYER_LIGHT_WEAPONS = Collections.unmodifiableList(l);
+			ALL_PLAYER_MIDDLE_WEAPONS = Collections.unmodifiableList(m);
+			ALL_PLAYER_HEAVY_WEAPONS = Collections.unmodifiableList(h);
 		}
 	}
 
 	/**
 	 * @param rng
-	 * @return A random member of {@link #ALL_WIELDABLE_WEAPONS}, appropriately
+	 * @return A random member of {@link #ALL_PLAYER_WIELDABLE_WEAPONS}, appropriately
 	 *         initialized.
 	 */
 	public static Weapon getRandom(RNG rng) {
-		return rng.getRandomElement(ALL_WIELDABLE_WEAPONS).deepClone();
+		return rng.getRandomElement(ALL_PLAYER_WIELDABLE_WEAPONS).deepClone();
 	}
 
 	/**
@@ -107,14 +110,14 @@ public class Weapons {
 	 * @param c
 	 * @return A random member whose category is {@code c}, correctly initialized.
 	 */
-	public static Weapon getRandom(RNG rng, ItemCategory c) {
+	public static Weapon getRandomForPlayer(RNG rng, ItemCategory c) {
 		switch (c) {
 		case HEAVY:
-			return rng.getRandomElement(ALL_HEAVY_WEAPONS).deepClone();
+			return rng.getRandomElement(ALL_PLAYER_HEAVY_WEAPONS).deepClone();
 		case LIGHT:
-			return rng.getRandomElement(ALL_LIGHT_WEAPONS).deepClone();
+			return rng.getRandomElement(ALL_PLAYER_LIGHT_WEAPONS).deepClone();
 		case MIDDLE:
-			return rng.getRandomElement(ALL_MIDDLE_WEAPONS).deepClone();
+			return rng.getRandomElement(ALL_PLAYER_MIDDLE_WEAPONS).deepClone();
 		}
 		throw Utils.newUnmatchedISE(c);
 	}
@@ -123,6 +126,8 @@ public class Weapons {
 		switch (k) {
 		case AXE:
 			return AXE.deepClone();
+		case BOW:
+			return BOW.deepClone();
 		case DAGGER:
 			return DAGGER.deepClone();
 		case FALCHION:

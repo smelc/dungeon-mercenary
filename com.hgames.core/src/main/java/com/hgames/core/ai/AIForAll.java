@@ -917,8 +917,10 @@ public abstract class AIForAll<T> extends SkeletalAI<IAnimate> {
 			case BLUE_DRAGON:
 			case CHAOS_DOG:
 			case CHAOS_FAIRY:
+			case DEATH_MAGE:
 			case FAIRY:
 			case GOBLIN:
+			case GOBLIN_ARCHER:
 			case GOBLIN_ASSASSIN:
 			case GOBLIN_KING:
 			case GOBLIN_LEADER:
@@ -940,9 +942,12 @@ public abstract class AIForAll<T> extends SkeletalAI<IAnimate> {
 			case PINK_SPIDER:
 			case PLAYER:
 			case RAT:
-			case RAT_LEADER:
+			case MASTER_OF_RATS:
 			case RED_DRAGON:
 			case SKELETON:
+			case MOTHER_OF_SPIDERS:
+			case SPIDER_EGG:
+			case WHITE_SPIDER:
 			case TOTEM_FURY:
 			case TOTEM_REGENERATION:
 			case TOTEM_SLOWNESS:
@@ -952,8 +957,9 @@ public abstract class AIForAll<T> extends SkeletalAI<IAnimate> {
 			case UNICORN:
 			case URUK_HAI:
 			case WHITE_GHOST:
-			case WHITE_SPIDER:
 			case YOUNG_VAMPIRE:
+			case WOLF:
+			case POISON_WORM:
 				return null;
 			}
 			throw Utils.newUnmatchedISE(mk);
