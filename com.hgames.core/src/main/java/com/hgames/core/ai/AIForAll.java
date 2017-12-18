@@ -499,9 +499,10 @@ public abstract class AIForAll<T> extends SkeletalAI<IAnimate> {
 		final IMapCell mc = level.getMapCellAt(x, y);
 		if (mc == null)
 			return false;
+		final boolean flying = animate.isFlying();
 		switch (mc.getMapCellKind()) {
 		case CHASM:
-			if (!animate.isFlying())
+			if (!flying)
 				return false;
 			//$FALL-THROUGH$
 		case FLOOR:
@@ -514,9 +515,11 @@ public abstract class AIForAll<T> extends SkeletalAI<IAnimate> {
 				if (terrain != null) {
 					switch (terrain.kind) {
 					case LAVA:
-						return false;
+						if (!flying)
+							return false;
+						//$FALL-THROUGH$
 					case DEEP_WATER:
-						if (!animate.getMonsterKind().isWaterborn())
+						if (!(flying || animate.getMonsterKind().isWaterborn()))
 							return false;
 						//$FALL-THROUGH$
 					case BENCH:
