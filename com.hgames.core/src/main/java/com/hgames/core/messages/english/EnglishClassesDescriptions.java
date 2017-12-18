@@ -118,7 +118,7 @@ public class EnglishClassesDescriptions implements IClassesDescriptions {
 			break;
 		case ELEMENTS_CONJUROR:
 			result.append(
-					"are versed in two elements: fire and lighting. Their strategy is straightforward: burn everything down.",
+					"are versed in two elements: fire and lightning. Their strategy is straightforward: burn everything down.",
 					null);
 			break;
 		case FILTH_ASSASSIN:

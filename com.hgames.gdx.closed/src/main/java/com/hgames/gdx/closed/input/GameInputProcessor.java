@@ -28,7 +28,7 @@ import com.hgames.core.game.IGame;
 import com.hgames.core.game.InputService;
 import com.hgames.core.gridelement.Attributes;
 import com.hgames.core.gridelement.IAnimate;
-import com.hgames.core.item.ThrowableOrSpellItem;
+import com.hgames.core.item.DistanceItem;
 import com.hgames.core.item.spell.Spell;
 import com.hgames.core.messages.IMessages;
 import com.hgames.core.move.MoveOption;
@@ -787,7 +787,7 @@ public class GameInputProcessor implements InputProcessor {
 			return false;
 		}
 		final Object source = solver.getSource();
-		if (solver.requiresConfirmationWhenAppliedAtItself() && source instanceof ThrowableOrSpellItem) {
+		if (solver.requiresConfirmationWhenAppliedAtItself() && source instanceof DistanceItem) {
 			/* Ask confirmation */
 			final YesNoPanel panel = new YesNoPanel(game, game.getSerifFont(SerifFontUser.IN_GAME_MENU)) {
 				@Override
@@ -810,7 +810,7 @@ public class GameInputProcessor implements InputProcessor {
 			};
 			final ColoredStringList<Color> text = ColoredStringList.create();
 			text.addText(
-					game.getGlobal().messages.areYouSureYouWantToThrowCastOnYourself((ThrowableOrSpellItem) source));
+					game.getGlobal().messages.areYouSureYouWantToThrowCastOnYourself((DistanceItem) source));
 			panel.init(false, text);
 			game.getMenusManager().openMenuAtMapTopWhat(panel, true, Direction.NONE);
 		} else {

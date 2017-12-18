@@ -13,7 +13,7 @@ import com.hgames.core.item.IRunic.SlayingKind;
 import com.hgames.core.item.Item;
 import com.hgames.core.item.ItemAction;
 import com.hgames.core.item.ItemWithRunics;
-import com.hgames.core.item.ThrowableOrSpellItem;
+import com.hgames.core.item.DistanceItem;
 import com.hgames.core.item.potion.Potion;
 import com.hgames.core.mutprimitive.MutableInt;
 import com.hgames.lib.Exceptions;
@@ -25,7 +25,7 @@ import com.hgames.rhogue.Tags;
 /**
  * @author smelC
  */
-public interface Spell extends Item, ItemWithRunics, ThrowableOrSpellItem, Serializable {
+public interface Spell extends Item, ItemWithRunics, DistanceItem, Serializable {
 
 	/**
 	 * @return The spell's kind or null for a blank spell.

@@ -9,7 +9,7 @@ import com.hgames.core.IKeysInterpretation.Action;
 import com.hgames.core.color.HColorCenter;
 import com.hgames.core.gridelement.IAnimate;
 import com.hgames.core.item.ItemPresenter;
-import com.hgames.core.item.ThrowableOrSpellItem;
+import com.hgames.core.item.DistanceItem;
 import com.hgames.core.item.bomb.Bomb;
 import com.hgames.core.item.bomb.Bomb.BombActionKind;
 import com.hgames.core.item.bomb.Bomb.BombKind;
@@ -34,7 +34,7 @@ public final class ThrowPanel extends StuffPanel {
 
 	private final IAnimate player;
 	/** Either {@link Potion} or {@link Bomb} */
-	private final List<ThrowableOrSpellItem> items;
+	private final List<DistanceItem> items;
 
 	public ThrowPanel(GDXGame game, IAnimate player) {
 		super(game, null);
@@ -46,7 +46,7 @@ public final class ThrowPanel extends StuffPanel {
 		final ColoredStringList<Color> buttonsText = ColoredStringList.create();
 
 		buttonsText.addText(msgs.getMenuName(ToggableMenu.THROW, true) + ":");
-		this.items = new ArrayList<ThrowableOrSpellItem>(8);
+		this.items = new ArrayList<DistanceItem>(8);
 
 		addBombs(buttonsText);
 		addPotions(buttonsText);
@@ -156,8 +156,8 @@ public final class ThrowPanel extends StuffPanel {
 			return;
 
 		assert jdx < tsz;
-		final ThrowableOrSpellItem item = items.get(jdx);
-		switch (item.getThrowableItemKind()) {
+		final DistanceItem item = items.get(jdx);
+		switch (item.getDistanceItemKind()) {
 		case BOMB:
 			goIntoCastingMode(((Bomb) item).getBombKind());
 			break;

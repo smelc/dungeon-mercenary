@@ -29,7 +29,7 @@ import com.hgames.core.item.Item;
 import com.hgames.core.item.Item.WeaponOrShieldActionKind;
 import com.hgames.core.item.ItemWithRunics;
 import com.hgames.core.item.ItemWithRunics.ItemWithRunicKind;
-import com.hgames.core.item.ThrowableOrSpellItem;
+import com.hgames.core.item.DistanceItem;
 import com.hgames.core.item.armor.Armor;
 import com.hgames.core.item.armor.Armor.ArmorActionKind;
 import com.hgames.core.item.bomb.Bomb.BombActionKind;
@@ -136,7 +136,7 @@ public interface IMessages extends com.hgames.rhogue.messages.IMessages {
 
 	public String cancelThrow();
 
-	public String areYouSureYouWantToThrowCastOnYourself(ThrowableOrSpellItem tosi);
+	public String areYouSureYouWantToThrowCastOnYourself(DistanceItem tosi);
 
 	public String cancelCast(SpellKind sk);
 

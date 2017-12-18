@@ -226,8 +226,8 @@ public final class SpellImpl extends Item.SkeletonWithBoostRunics implements Spe
 	}
 
 	@Override
-	public ToSIKind getThrowableItemKind() {
-		return ToSIKind.SPELL;
+	public ToDistanceItemKind getDistanceItemKind() {
+		return ToDistanceItemKind.SPELL;
 	}
 
 	private int getCooldownModifier() {

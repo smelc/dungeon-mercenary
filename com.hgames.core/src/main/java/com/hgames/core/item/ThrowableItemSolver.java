@@ -18,7 +18,7 @@ import squidpony.squidmath.Coord;
  * @param <T>
  *            The type of item
  */
-public abstract class ThrowableItemSolver<U, T extends ThrowableOrSpellItem> extends ItemSolver<U, T>
+public abstract class ThrowableItemSolver<U, T extends DistanceItem> extends ItemSolver<U, T>
 		implements com.hgames.core.PathChoosingSolver {
 
 	protected ThrowableItemSolver(Game<U> game, IAnimate ae, T item, boolean shouldSuggestPanelShortcut) {

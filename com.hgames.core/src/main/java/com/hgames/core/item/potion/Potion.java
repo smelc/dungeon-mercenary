@@ -9,13 +9,13 @@ import com.hgames.core.item.IRunic.RunicKind;
 import com.hgames.core.item.IRunics;
 import com.hgames.core.item.Item;
 import com.hgames.core.item.ItemAction;
-import com.hgames.core.item.ThrowableOrSpellItem;
+import com.hgames.core.item.DistanceItem;
 import com.hgames.lib.color.IColor;
 
 /**
  * @author smelC
  */
-public enum Potion implements Fiddled, Item, ThrowableOrSpellItem {
+public enum Potion implements Fiddled, Item, DistanceItem {
 	/* If you add a kind, consider extending getRandomOnes() below */
 	/* Order is the one of presentation in the permanent inventory */
 	// WHen adding Protection, make it possible for the Knight's inventory
@@ -74,8 +74,8 @@ public enum Potion implements Fiddled, Item, ThrowableOrSpellItem {
 	}
 
 	@Override
-	public ToSIKind getThrowableItemKind() {
-		return ToSIKind.POTION;
+	public ToDistanceItemKind getDistanceItemKind() {
+		return ToDistanceItemKind.POTION;
 	}
 
 	@Override

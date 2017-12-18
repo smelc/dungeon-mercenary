@@ -39,7 +39,7 @@ import com.hgames.core.item.Item.WeaponOrShieldActionKind;
 import com.hgames.core.item.ItemNCoord;
 import com.hgames.core.item.ItemWithRunics;
 import com.hgames.core.item.ItemWithRunics.ItemWithRunicKind;
-import com.hgames.core.item.ThrowableOrSpellItem;
+import com.hgames.core.item.DistanceItem;
 import com.hgames.core.item.armor.Armor;
 import com.hgames.core.item.armor.Armor.ArmorActionKind;
 import com.hgames.core.item.bomb.Bomb;
@@ -452,10 +452,10 @@ public final class EnglishMessages extends MessagesSkeleton {
 	}
 
 	@Override
-	public String areYouSureYouWantToThrowCastOnYourself(ThrowableOrSpellItem tosi) {
+	public String areYouSureYouWantToThrowCastOnYourself(DistanceItem tosi) {
 		final StringBuilder result = new StringBuilder();
 		result.append("Are you sure you want to ");
-		switch (tosi.getThrowableItemKind()) {
+		switch (tosi.getDistanceItemKind()) {
 		case BOMB:
 			final Bomb bomb = (Bomb) tosi;
 			result.append("throw this " + en_presentBombKind(bomb.getBombKind()) + " bomb");

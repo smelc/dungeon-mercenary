@@ -11,7 +11,7 @@ import com.hgames.core.item.IRunic.RunicKind;
 import com.hgames.core.item.IRunics;
 import com.hgames.core.item.Item;
 import com.hgames.core.item.ItemAction;
-import com.hgames.core.item.ThrowableOrSpellItem;
+import com.hgames.core.item.DistanceItem;
 import com.hgames.core.level.BarrelKind;
 import com.hgames.core.team.Team;
 import com.hgames.rhogue.Tags;
@@ -21,7 +21,7 @@ import squidpony.squidmath.Coord;
 /**
  * @author smelC
  */
-public interface Bomb extends Item, ThrowableOrSpellItem, BombOrBarrel, IAttacker {
+public interface Bomb extends Item, DistanceItem, BombOrBarrel, IAttacker {
 
 	/**
 	 * <b>Should only be called on freshly {@link #deepClone() deepcloned}
@@ -285,8 +285,8 @@ public interface Bomb extends Item, ThrowableOrSpellItem, BombOrBarrel, IAttacke
 		}
 
 		@Override
-		public final ToSIKind getThrowableItemKind() {
-			return ToSIKind.BOMB;
+		public final ToDistanceItemKind getDistanceItemKind() {
+			return ToDistanceItemKind.BOMB;
 		}
 
 		@Override
