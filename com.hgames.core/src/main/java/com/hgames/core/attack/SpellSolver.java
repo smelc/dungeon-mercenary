@@ -35,6 +35,7 @@ import com.hgames.core.gridelement.IAnimate;
 import com.hgames.core.gridelement.IMapCell;
 import com.hgames.core.gridelement.IMapCell.Floor;
 import com.hgames.core.gridelement.IMapCell.Floor.FloorAttribute;
+import com.hgames.core.gridelement.floor.FloorTerrain;
 import com.hgames.core.group.IGroup.GroupKind;
 import com.hgames.core.item.IRunic.RunicKind;
 import com.hgames.core.item.potion.Potion;
@@ -45,8 +46,10 @@ import com.hgames.core.item.spell.Spell.SpellKind;
 import com.hgames.core.item.weapon.IWeaponDamage;
 import com.hgames.core.level.BarrelKind;
 import com.hgames.core.level.Level;
+import com.hgames.core.level.Level.DestroyKind;
 import com.hgames.core.messages.IMessages;
 import com.hgames.core.monster.AI;
+import com.hgames.core.monster.AI.AIState;
 import com.hgames.core.monster.DragonColor;
 import com.hgames.core.monster.MKind;
 import com.hgames.core.monster.MonstersFactory;
@@ -172,10 +175,12 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 		}
 
 		switch (sk) {
-		case DRAGON_BREATH:
-			return solveDragonBreath();
 		case BLOOD_LUST:
 			return solveBloodLust();
+		case CRUMBLE_WALL:
+			return solveCrumbleWall();
+		case DRAGON_BREATH:
+			return solveDragonBreath();
 		case PROTECTION:
 			return solveProtection();
 		case RAISE_SKELETON:
@@ -207,9 +212,7 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 		throw Utils.newUnmatchedISE(sk);
 	}
 
-	/**
-	 * @return Whether the spell was cast.
-	 */
+	/** @return Whether the spell was cast. */
 	protected boolean solveBloodLust() {
 		final IAnimate chosen = genericSolveDefensiveSpell(new ImmutableIColor(255, 0, 0), EffectKind.BLOOD_LUST,
 				attacker.getMonsterKind().getGroupKind(), true);
@@ -221,6 +224,67 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 		if (filteredAttacker != null || filteredChosen != null)
 			addInfo(global.messages.wavesHisHandAndAFooBloodLustGetsDecupled(filteredAttacker, filteredChosen), null);
 		return true;
+	}
+
+	/** @return Whether the spell was cast. */
+	protected boolean solveCrumbleWall() {
+		final IAnimate created;
+		if (attacker.getMonsterKind() == MKind.MASTER_OF_RATS)
+			created = MonstersFactory.get().create(attacker.getTeam(), MKind.RAT, AIState.WANDERING);
+		else {
+			Global.errLog(Tags.GAME, "Unexpected caster of " + spell.getSpellKind() + ": " + attacker.getMonsterKind()
+					+ ". Not doing it.");
+			return false;
+		}
+		// chooseTargetForCrumbleWall needs the level to be set:
+		created.setLevel(attacker.getLevel());
+
+		final MonsterSpellTargetChooser tChooser = getTargetChooser();
+		final Coord coord = tChooser.chooseTargetForCrumbleWall(created);
+		if (coord == null)
+			return false;
+		@SuppressWarnings("unchecked")
+		final Level<T> level = (Level<T>) attacker.getLevel();
+		if (level == null) {
+			assert false;
+			return false;
+		}
+		final boolean destroyed = level.destroy(game.getDetailRNG(), DestroyKind.WALL, coord.x, coord.y,
+				FloorTerrain.GRAVAS);
+		if (!destroyed) {
+			assert false;
+			return false;
+		}
+		final IMapCell mc = level.getMapCellAt(coord);
+		if (mc == null) {
+			assert false;
+			/* Because the spell had an effect already */
+			return true;
+		}
+		switch (mc.getMapCellKind()) {
+		case CHASM:
+		case WALL:
+			/* Because the spell had an effect already */
+			assert false;
+			return true;
+		case FLOOR:
+			final boolean added = level.getAddService().addAnimateElementAt(game, false, created, coord, null, false);
+			if (added) {
+				FOO MAKE IT A MEMBER OF THE CASTER'S GROUP
+				game.getScheduler().schedule(new MonsterTurnEvent<T>(game, created));
+				if (level.getFovService().visibleByPlayersFOV(coord)) {
+					final IMessages msgs = game.getMessages();
+					addInfo(msgs.theWallCrumblesToDustAndAFooAppears(created));
+					game.getAnimationsPerformer()
+							.enqueueAnimation(IAnimation.Tint.create(level, target, Colors.WHITE, false));
+				}
+			} else {
+				assert false;
+				Global.errLog(Tags.GAME, "Cannot place " + created + " when solving " + spell.getSpellKind());
+			}
+			return true;
+		}
+		throw Utils.newUnmatchedMapCellKind(mc);
 	}
 
 	/**
@@ -355,8 +419,8 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 				protected void run0() {
 					final ProjectileSpellKind projectile = spellKind.toProjectileSpellKind();
 					assert projectile != null;
-					final IAttackSolver solver = new FireboltOrSlayingOrBreathAnimateHitSpellSolver<>(game, attacker, spell,
-							spellTarget, offensiveColor, projectile);
+					final IAttackSolver solver = new FireboltOrSlayingOrBreathAnimateHitSpellSolver<>(game, attacker,
+							spell, spellTarget, offensiveColor, projectile);
 					solver.solve();
 					game.resolve(solver, true);
 				}
@@ -957,7 +1021,7 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 	/** @return Whether the spell was cast. */
 	protected boolean solvePoison() {
 		final RunicKind rk = RunicKind.POISON;
-		final IAnimate spellTarget = genericSolveOffensiveBeamSpell(rk.getColor(), EffectKind.POISON, true);
+		final IAnimate spellTarget = genericSolveOffensiveBeamSpell(rk.getColor(), EffectKind.POISONED, true);
 		if (spellTarget == null)
 			/* Because a player can cast a spell on a useless cell */
 			return attacker.isPlayer();

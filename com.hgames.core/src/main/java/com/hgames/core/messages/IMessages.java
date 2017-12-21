@@ -22,6 +22,7 @@ import com.hgames.core.gridelement.wall.Statue;
 import com.hgames.core.gridelement.wall.TextNote;
 import com.hgames.core.gridelement.wall.TextNote.TextNoteType;
 import com.hgames.core.gridelement.wall.TextNote.UnreadableExplanation;
+import com.hgames.core.item.DistanceItem;
 import com.hgames.core.item.IRunic;
 import com.hgames.core.item.IRunic.RunicActionKind;
 import com.hgames.core.item.IRunic.RunicKind;
@@ -29,7 +30,6 @@ import com.hgames.core.item.Item;
 import com.hgames.core.item.Item.WeaponOrShieldActionKind;
 import com.hgames.core.item.ItemWithRunics;
 import com.hgames.core.item.ItemWithRunics.ItemWithRunicKind;
-import com.hgames.core.item.DistanceItem;
 import com.hgames.core.item.armor.Armor;
 import com.hgames.core.item.armor.Armor.ArmorActionKind;
 import com.hgames.core.item.bomb.Bomb.BombActionKind;
@@ -686,6 +686,8 @@ public interface IMessages extends com.hgames.rhogue.messages.IMessages {
 	 *            teleporation destination.
 	 */
 	public String theWallTeleportsInABlueHaze(boolean disappearance, WallKind k);
+
+	public String theWallCrumblesToDustAndAFooAppears(IAnimate appears);
 
 	/**
 	 * @param lifeOrHealth

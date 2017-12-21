@@ -1113,7 +1113,8 @@ public class StatusPanel extends Actor implements IStatusPanel {
 		case ON_FIRE:
 		case PARALYSIS:
 		case PERMANENTLY_TELEPATHIC:
-		case POISON:
+		case POISONED:
+		case MASTER_OF_RATS_POISONOUS:
 		case PROTECTION:
 		case SLOWNESS:
 		case SPECIAL_ATTACK_COOLDOWN:
@@ -1155,7 +1156,8 @@ public class StatusPanel extends Actor implements IStatusPanel {
 		case MONOCHROMATISM:
 		case ON_FIRE:
 		case PARALYSIS:
-		case POISON:
+		case POISONED:
+		case MASTER_OF_RATS_POISONOUS:
 		case SLOWNESS:
 		case SPECIAL_ATTACK_COOLDOWN:
 		case TELEPATHY:

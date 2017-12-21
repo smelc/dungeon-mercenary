@@ -10,6 +10,9 @@ import com.hgames.core.level.colors.LevelColorsBuilder;
  */
 public class GreyCastleGridColors extends LevelColorsBuilder {
 
+	public static final int GREY_CASTLE_START_DEPTH = 1;
+	public static final int GREY_CASTLE_END_DEPTH = UndeadDesolationGridColors.STARTING_DEPTH - 1;
+
 	public GreyCastleGridColors() {
 		/* Walls foreground */
 		addWallFG(buildOpaque(255, 255, 255));

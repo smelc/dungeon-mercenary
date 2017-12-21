@@ -312,8 +312,8 @@ public final class MonstersFactory
 	/** @return A master of rats at (0, 0). */
 	private IAnimate newMasterOfRats(Team team, AI mas) {
 		final MKind mk = MKind.MASTER_OF_RATS;
-		// FIXME Add spells of master of rats
-		return build(IRace.HUMAN, team, mk, Players.INITIAL_PLAYER_HEALTH, mas, null,
+		final Attributes attrs = new Attributes(mk, SpellBook.createMasterOfRatsSpellBook());
+		return build(IRace.HUMAN, team, mk, Players.INITIAL_PLAYER_HEALTH, mas, attrs,
 				Inventories.MASTER_OF_RATS_INVENTORY);
 	}
 

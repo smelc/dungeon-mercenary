@@ -77,7 +77,7 @@ public interface Bomb extends Item, DistanceItem, BombOrBarrel, IAttacker {
 			case PARALYSIS:
 				return EffectKind.PARALYSIS;
 			case POISON:
-				return EffectKind.POISON;
+				return EffectKind.POISONED;
 			}
 			throw Utils.newUnmatchedISE(this);
 		}

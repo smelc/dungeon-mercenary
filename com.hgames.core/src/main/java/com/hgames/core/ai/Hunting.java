@@ -133,7 +133,8 @@ public class Hunting {
 		{
 			if (!monster.isFlying() && onMapCellKind(hunted, IMapCell.MapCellKind.CHASM)) {
 				final LinkedList<Coord> path = mas.getPath();
-				if (path != null && !path.isEmpty() && !neighborTo(monster, IMapCell.MapCellKind.CHASM))
+				if (path != null && !path.isEmpty()
+						&& !neighborTo(monster, Direction.OUTWARDS, IMapCell.MapCellKind.CHASM, null))
 					/* I'm not on the chasm's edge; let's finish my path */
 					return mte.goToOrHit(path.get(0), true);
 				else {
@@ -173,7 +174,7 @@ public class Hunting {
 					/* Try to recover */
 					final Direction dir = mte.findFleeDirection(hunted);
 					final Coord dest = mpos.translate(dir);
-					if (dir == Direction.NONE || !mte.canBeOn(dest.x, dest.y, true, true)) {
+					if (dir == Direction.NONE || !AIForAll.canBeOn(monster, dest.x, dest.y, true, true)) {
 						/* Fail nevertheless */
 						path = tentative;
 					} else {
@@ -268,7 +269,7 @@ public class Hunting {
 			final int bound = disc.size();
 			for (int i = 0; i < bound; i++) {
 				final Coord inDisc = disc.get(i);
-				if (!mte.canBeOn(inDisc.x, inDisc.y, true, mte.isHuntingTargetOnAnotherLevel()))
+				if (!AIForAll.canBeOn(monster, inDisc.x, inDisc.y, true, mte.isHuntingTargetOnAnotherLevel()))
 					continue;
 				PCELL.union(inDisc, inDisc.distance(target));
 			}

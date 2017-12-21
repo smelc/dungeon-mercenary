@@ -5,6 +5,7 @@ import java.util.LinkedList;
 
 import com.hgames.core.Global;
 import com.hgames.core.Utils;
+import com.hgames.core.ai.AIForAll;
 import com.hgames.core.effect.EffectKind;
 import com.hgames.core.effect.ProtectionEffect;
 import com.hgames.core.game.Game;
@@ -23,6 +24,7 @@ import com.hgames.lib.choice.PriorityCell;
 import com.hgames.lib.collection.Union;
 import com.hgames.rhogue.Tags;
 
+import squidpony.squidgrid.Direction;
 import squidpony.squidgrid.iterator.SquidIterators;
 import squidpony.squidmath.Coord;
 
@@ -40,17 +42,17 @@ public final class MonsterSpellTargetChooser {
 	protected Game<?> game;
 	protected IAnimate attacker;
 	/**
-	 * The animate being chased by {@link #attacker}, if the latter is a
-	 * monster; otherwise the animate chosen by the player (can be an allied,
-	 * name 'target' is misleading).
+	 * The animate being chased by {@link #attacker}, if the latter is a monster;
+	 * otherwise the animate chosen by the player (can be an allied, name 'target'
+	 * is misleading).
 	 */
 	protected IAnimate target;
 	protected Spell spell;
 
 	/** Some cell */
-	private static final PriorityCell<Coord> PCELL = PriorityCell.<Coord> createEmpty();
+	private static final PriorityCell<Coord> PCELL = PriorityCell.<Coord>createEmpty();
 	/** Some cell */
-	private static final DoublePriorityCell<Coord> DPCELL = DoublePriorityCell.<Coord> createEmpty();
+	private static final DoublePriorityCell<Coord> DPCELL = DoublePriorityCell.<Coord>createEmpty();
 
 	public MonsterSpellTargetChooser() {
 		/* Nothing to do */
@@ -62,17 +64,16 @@ public final class MonsterSpellTargetChooser {
 		spell = null;
 	}
 
-			/**
-			 * @param tek
-			 *            The effect to put on the target, if non-{@code null}.
-			 * @param gk
-			 *            The group kind which the result should belong to, or
-			 *            null if irrelevant.
-			 * @return The friend that is closest to {@link #target} and within
-			 *         cast distance.
-			 */
-			/* @Nullable */Coord chooseTargetForDefensiveSpell(/* @Nullable */EffectKind tek,
-					/* @Nullable */ GroupKind gk) {
+	/**
+	 * @param tek
+	 *            The effect to put on the target, if non-{@code null}.
+	 * @param gk
+	 *            The group kind which the result should belong to, or null if
+	 *            irrelevant.
+	 * @return The friend that is closest to {@link #target} and within cast
+	 *         distance.
+	 */
+	/* @Nullable */Coord chooseTargetForDefensiveSpell(/* @Nullable */EffectKind tek, /* @Nullable */ GroupKind gk) {
 		if (!checkAttackerIsntPlayer())
 			/* A player, fallback */
 			return target == null ? null : target.toCoord();
@@ -112,8 +113,7 @@ public final class MonsterSpellTargetChooser {
 					if (!gk.equals(gk_))
 						continue;
 				}
-				if (needLos && !l.grid.calculateLOS(!attacker.isPlayer(), caster.x, caster.y, target_c.x,
-						target_c.y))
+				if (needLos && !l.grid.calculateLOS(!attacker.isPlayer(), caster.x, caster.y, target_c.x, target_c.y))
 					continue;
 				if (tek != null && 0 < walker.getAttributes().getLevel(tek))
 					/* Target has this effect already. Not doing it twice. */
@@ -121,6 +121,7 @@ public final class MonsterSpellTargetChooser {
 				if (sk.toBeamSpellKind() != null && !canFireBeam(next))
 					continue;
 				switch (spell.getSpellKind()) {
+				case CRUMBLE_WALL:
 				case DRAGON_BREATH:
 				case FIREBOLT:
 				case RAISE_SKELETON:
@@ -163,12 +164,12 @@ public final class MonsterSpellTargetChooser {
 		return best;
 	}
 
-			/**
-			 * @param radius
-			 *            The radius of {@code spell} or anything negative if
-			 *            irrelevant.
-			 */
-			/* @Nullable */ Coord chooseTargetForOffensiveSpell(int radius) {
+	/**
+	 * @param radius
+	 *            The radius of {@code spell} or anything negative if irrelevant.
+	 * @return The coordinate of the target, or null if none.
+	 */
+	Coord chooseTargetForOffensiveSpell(int radius) {
 		final RunicKind rk = RunicKind.ofSpellKind(spell.getSpellKind());
 		if (!checkAttackerIsntPlayer())
 			/* A player, fallback */
@@ -184,24 +185,114 @@ public final class MonsterSpellTargetChooser {
 			/* Cannot do */
 			return null;
 
-		if (target != null && 0 <= priorityAsTargetForOffensiveSpell(target)
+		if (target != null && 0 <= priorityAsTargetForOffensiveSpell(target.getLevel(), target.toCoord())
 				&& !ruledOutByRadiusOrImmunity(rk, radius, target))
 			return target.toCoord();
 
 		/* Try to find another target */
 
 		final Union<Coord> enemies = level.getEnemiesOf(atteam);
+		/* This Iterator can be big */
 		final Iterator<Coord> it = enemies.iterator();
 		PCELL.clear();
 		while (it.hasNext()) {
 			final Coord next = it.next();
 			final IAnimate a = level.extras.getWalkerAt(next);
+			assert next.equals(a.toCoord());
 			/* Checks LOS and beamibility if required */
-			final int locprio = priorityAsTargetForOffensiveSpell(a);
+			final int locprio = priorityAsTargetForOffensiveSpell(a.getLevel(), next);
 			if (0 <= locprio && !ruledOutByRadiusOrImmunity(rk, radius, a))
 				PCELL.union(next, locprio);
 		}
 		return PCELL.get();
+	}
+
+	/**
+	 * @param toAdd
+	 *            The monster that's going to be added in place of the wall.
+	 * @return The coordinate of the target, or null if none.
+	 */
+	Coord chooseTargetForCrumbleWall(IAnimate toAdd) {
+		if (!checkAttackerIsntPlayer())
+			/* A player, fallback */
+			return target == null ? null : target.toCoord();
+		if (spell.isBlank())
+			/* Defense */
+			return null;
+
+		final Team atteam = attacker.getTeam();
+
+		final Level<?> level = attacker.getLevel();
+		if (level == null)
+			/* Cannot do */
+			return null;
+
+		final Union<Coord> enemies = level.getEnemiesOf(atteam);
+		/* This Iterator can be big */
+		final Iterator<Coord> it = enemies.iterator();
+		boolean first = true;
+		DPCELL.clear();
+		final int radius = 2;
+		final double sight = attacker.getSightDistance();
+		while (first || it.hasNext()) {
+			/* 'next' is the coordinate of an enemy */
+			final Coord enemy;
+			if (first) {
+				first = false;
+				if (target == null)
+					continue;
+				enemy = target.toCoord();
+			} else {
+				enemy = it.next();
+				assert enemy != null;
+			}
+			if (enemy == null)
+				continue;
+			if (tooFarAway(sight, enemy))
+				/* Quick dispatch */
+				continue;
+			for (int xvar = -radius; xvar <= radius; xvar++) {
+				nextPosition: for (int yvar = -radius; yvar <= radius; yvar++) {
+					final Coord wall = enemy.translate(xvar, yvar);
+					final IMapCell mc = level.getMapCellAt(wall);
+					if (mc == null || level.grid.isOnEdge(wall))
+						continue;
+					if (!adequateForCrumbling(level, mc, wall, toAdd))
+						continue;
+					/* wall to crumble must be close to enemy */
+					DPCELL.union(wall, wall.distance(enemy));
+				}
+			}
+		}
+		return DPCELL.get();
+	}
+
+	/**
+	 * @param level
+	 *            Where {@code mc} is.
+	 * @param c
+	 *            Where {@code mc} is.
+	 * @param toAdd
+	 *            The animate to put at {@code c} after destroying it.
+	 */
+	private boolean adequateForCrumbling(Level<?> level, IMapCell mc, Coord c, IAnimate toAdd) {
+		switch (mc.getMapCellKind()) {
+		case CHASM:
+		case FLOOR:
+			return false;
+		case WALL:
+			final IMapCell.Wall wall = (IMapCell.Wall) mc;
+			if (!wall.isVanilla())
+				return false;
+			/* Find a cell cardinally adjacent to the wall, that is walkable */
+			for (Direction dir : Direction.CARDINALS) {
+				final Coord nextToWall = c.translate(dir);
+				if (AIForAll.canBeOn(toAdd, nextToWall.x, nextToWall.y, true, false))
+					return true;
+			}
+			return false;
+		}
+		throw Utils.newUnmatchedMapCellKind(mc);
 	}
 
 	private boolean ruledOutByRadiusOrImmunity(RunicKind rk, int radius, IAnimate animate) {
@@ -211,8 +302,7 @@ public final class MonsterSpellTargetChooser {
 			if (level != null) {
 				/* Can check */
 				final Team team = attacker.getTeam();
-				if (level.extras.hasWalkableMemberOfIn(game.getGlobal().pool, team, target.toCoord(), false,
-						radius))
+				if (level.extras.hasWalkableMemberOfIn(game.getGlobal().pool, team, target.toCoord(), false, radius))
 					/* Do not hit ally */
 					return true;
 			}
@@ -224,25 +314,32 @@ public final class MonsterSpellTargetChooser {
 	}
 
 	/**
-	 * This method checks that there's a free beam path to {@code candidate} if
-	 * the spell needs LOS.
+	 * This method checks that there's a free beam path to {@code candidate} if the
+	 * spell needs LOS.
+	 * 
+	 * @param cl
+	 *            The level of {@code cc}
+	 * @param cc
+	 *            The candidate target
 	 */
-	private int priorityAsTargetForOffensiveSpell(IAnimate candidate) {
+	private int priorityAsTargetForOffensiveSpell(Level<?> cl, Coord cc) {
 		final SpellKind kind = spell.getSpellKind();
 		if (kind == null) {
 			assert false;
 			return -1;
 		}
 		final Coord ac = attacker.toCoord();
-		final Coord cc = candidate.toCoord();
-		if (spell.getCastDistance(attacker) < (int) Math.ceil(ac.distance(cc)))
+		final double distance = ac.distance(cc);
+		if (attacker.getSightDistance() < distance)
+			return -1;
+		if (spell.getCastDistance(attacker) < (int) Math.ceil(distance))
 			/* Too far */
 			return -1;
 		final Level<?> level = attacker.getLevel();
-		assert level == candidate.getLevel();
+		assert level == cl;
 		if (kind.needLOS() && !canFireBeam(cc))
 			return -1;
-		return (int) Math.floor(ac.distance(cc));
+		return (int) Math.floor(distance);
 	}
 
 	private boolean canFireBeam(Coord beamTarget) {
@@ -310,6 +407,11 @@ public final class MonsterSpellTargetChooser {
 			return false;
 		} else
 			return true;
+	}
+
+	/** Use me for quick dispatch */
+	private boolean tooFarAway(double sight, Coord target_) {
+		return sight < attacker.toCoord().distance(target_);
 	}
 
 	static boolean protectionWouldBeUseless(IAnimate animate) {

@@ -61,6 +61,13 @@ public class SpellBook implements Serializable {
 		return result;
 	}
 
+	public static SpellBook createMasterOfRatsSpellBook() {
+		final SpellBook result = new SpellBook();
+		result.addSpell(SpellImpl.createMonsterSpell(RARE, SpellKind.CRUMBLE_WALL));
+		result.addSpell(SpellImpl.createMonsterSpell(BASE, SpellKind.POISON));
+		return result;
+	}
+
 	public static SpellBook createOgreShamanSpellBook() {
 		final SpellBook result = new SpellBook();
 		result.addSpell(SpellImpl.createMonsterSpell(BASE, SpellKind.SLOWNESS));

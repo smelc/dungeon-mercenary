@@ -7,6 +7,7 @@ import java.util.List;
 
 import com.hgames.core.Utils;
 import com.hgames.core.grid.Constants;
+import com.hgames.core.gridelement.AnimateLightSourceKind;
 import com.hgames.core.gridelement.IAnimate;
 import com.hgames.core.gridelement.wall.Chest;
 import com.hgames.core.group.IGroup.GroupKind;
@@ -36,8 +37,7 @@ public enum MKind implements IMonstersGenerator<MKind, IAnimate>, IMonstersGroup
 	 */
 	CHAOS_DANCER, CHAOS_DOG, CHAOS_FAIRY, DEATH_MAGE,
 	/** Usually an ally */
-	FAIRY, WHITE_GHOST, GOBLIN, GOBLIN_ARCHER, GOBLIN_ASSASSIN, GOBLIN_KING, GOBLIN_LEADER, GOBLIN_NECROMANCER, GOBLIN_NINJA, GOBLIN_QUEEN, GREEN_BABY_DRAGON, BLUE_BABY_DRAGON, GREEN_DRAGON, BLUE_DRAGON, RED_DRAGON, BLACK_DRAGON, GOLD_DRAGON, KNIGHT, MUD_GOLEM, KOBOLD, KOBOLD_WIZARD, OGRE, OGRE_SHAMAN, ORC, ORC_SHAMAN, ORC_WITCH, PLAYER, RAT,
-	MASTER_OF_RATS, SKELETON,
+	FAIRY, WHITE_GHOST, GOBLIN, GOBLIN_ARCHER, GOBLIN_ASSASSIN, GOBLIN_KING, GOBLIN_LEADER, GOBLIN_NECROMANCER, GOBLIN_NINJA, GOBLIN_QUEEN, GREEN_BABY_DRAGON, BLUE_BABY_DRAGON, GREEN_DRAGON, BLUE_DRAGON, RED_DRAGON, BLACK_DRAGON, GOLD_DRAGON, KNIGHT, MUD_GOLEM, KOBOLD, KOBOLD_WIZARD, OGRE, OGRE_SHAMAN, ORC, ORC_SHAMAN, ORC_WITCH, PLAYER, RAT, MASTER_OF_RATS, SKELETON,
 	/** Totem that makes nearby monster as if they drank a fury potion */
 	TOTEM_FURY,
 	/** Totems that makes nearby monsters regenerate */
@@ -244,17 +244,20 @@ public enum MKind implements IMonstersGenerator<MKind, IAnimate>, IMonstersGroup
 		throw Utils.newUnmatchedISE(this);
 	}
 
-	/** @return The lighting that this monster creates or null if none */
-	public /* @Nullable */ IColor getLighting() {
+	public /* @Nullable */ AnimateLightSourceKind getLightSourceKind() {
 		switch (this) {
-		case TOTEM_FURY:
-		case TOTEM_REGENERATION:
-		case TOTEM_SLOWNESS:
-		case TOTEM_HASTE:
-		case TOTEM_TOUGHNESS:
-			return toTotemKind().getIColor();
 		case MASTER_OF_RATS:
-			return RunicKind.POISON.getColor();
+			return AnimateLightSourceKind.MASTER_OF_RATS;
+		case TOTEM_FURY:
+			return AnimateLightSourceKind.TOTEM_FURY;
+		case TOTEM_REGENERATION:
+			return AnimateLightSourceKind.TOTEM_REGENERATION;
+		case TOTEM_SLOWNESS:
+			return AnimateLightSourceKind.TOTEM_SLOWNESS;
+		case TOTEM_HASTE:
+			return AnimateLightSourceKind.TOTEM_HASTE;
+		case TOTEM_TOUGHNESS:
+			return AnimateLightSourceKind.TOTEM_TOUGHNESS;
 		case BLACK_DRAGON:
 		case BLACK_SPIDER:
 		case BLUE_BABY_DRAGON:
@@ -278,6 +281,7 @@ public enum MKind implements IMonstersGenerator<MKind, IAnimate>, IMonstersGroup
 		case KNIGHT:
 		case KOBOLD:
 		case KOBOLD_WIZARD:
+		case MOTHER_OF_SPIDERS:
 		case MOUNTAIN_TROLL:
 		case MUD_GOLEM:
 		case OGRE:
@@ -286,20 +290,19 @@ public enum MKind implements IMonstersGenerator<MKind, IAnimate>, IMonstersGroup
 		case ORC_SHAMAN:
 		case ORC_WITCH:
 		case PINK_SPIDER:
-		case MOTHER_OF_SPIDERS:
-		case SPIDER_EGG:
 		case PLAYER:
+		case POISON_WORM:
 		case RAT:
 		case RED_DRAGON:
 		case SKELETON:
+		case SPIDER_EGG:
 		case TROLL:
 		case UNICORN:
 		case URUK_HAI:
 		case WHITE_GHOST:
-		case YOUNG_VAMPIRE:
-		case POISON_WORM:
 		case WHITE_SPIDER:
 		case WOLF:
+		case YOUNG_VAMPIRE:
 			return null;
 		}
 		throw Exceptions.newUnmatchedISE(this);
@@ -416,6 +419,7 @@ public enum MKind implements IMonstersGenerator<MKind, IAnimate>, IMonstersGroup
 		case PLAYER:
 			return Constants.AT;
 		case RAT:
+			return 'r';
 		case SKELETON:
 			return 's';
 		case TOTEM_FURY:

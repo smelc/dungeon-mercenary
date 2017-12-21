@@ -270,24 +270,27 @@ public class LevelUtils {
 		return level.grid.map[animate.getX()][animate.getY()].getMapCellKind() == mck;
 	}
 
-	public static boolean neighborTo(IAnimate animate, IMapCell.MapCellKind mck) {
+	public static boolean neighborTo(IAnimate animate, Direction[] dirs, /* @Nullable */ IMapCell.MapCellKind mck1,
+			/* @Nullable */ IMapCell.MapCellKind mck2) {
+		assert mck1 != null || mck2 != null : "useless call";
 		final Level<?> level = animate.getLevel();
 		if (level == null) {
 			Global.errLog(Tags.GAME, "Witnessing a Level less monster: " + animate);
 			return false;
 		}
 
-		final int width = level.grid.map.length;
-		final int height = width == 0 ? 0 : level.grid.map[0].length;
-
 		final int x = animate.getX();
 		final int y = animate.getY();
-		for (Direction d : Direction.OUTWARDS) {
+		for (Direction d : dirs) {
 			final int dx = x + d.deltaX;
 			final int dy = y + d.deltaY;
-			if (dx < 0 || dy < 0 || width <= dx || height <= dy)
+			final IMapCell neighbor = level.getMapCellAt(dx, dy);
+			if (neighbor == null)
 				continue;
-			if (level.grid.map[dx][dy].getMapCellKind() == mck)
+			final IMapCell.MapCellKind mc = neighbor.getMapCellKind();
+			if (mck1 != null && mck1.equals(mc))
+				return true;
+			if (mck2 != null && mck2.equals(mc))
 				return true;
 		}
 		return false;

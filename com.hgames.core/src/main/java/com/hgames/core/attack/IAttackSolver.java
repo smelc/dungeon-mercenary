@@ -494,6 +494,7 @@ public interface IAttackSolver {
 			return c != null && l != null && Boolean.TRUE.equals(fov.visibleByPlayersFOV(c));
 		}
 
+		/** @return {@code a} if visible from the players, else null. */
 		public /* @Nullable */ IAnimate filterByPlayersVisibility(IAnimate a) {
 			return visibleByPlayersFOV(a) ? a : null;
 		}

@@ -111,6 +111,7 @@ public final class Wandering {
 				}
 				continue;
 			case BLOOD_LUST:
+			case CRUMBLE_WALL:
 			case DRAGON_BREATH:
 			case DRAGON_SLAYING:
 			case FIREBOLT:

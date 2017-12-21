@@ -63,7 +63,7 @@ public class Animates {
 		else {
 			final Attributes attrs = ae.getAttributes();
 			final IColor paralysisLight = EffectKind.PARALYSIS.toColor(attrs.getLevel(EffectKind.PARALYSIS));
-			final IColor poisonLight = EffectKind.POISON.toColor(attrs.getLevel(EffectKind.POISON));
+			final IColor poisonLight = EffectKind.POISONED.toColor(attrs.getLevel(EffectKind.POISONED));
 			return ImmutableIColor.mean(paralysisLight, poisonLight);
 		}
 	}

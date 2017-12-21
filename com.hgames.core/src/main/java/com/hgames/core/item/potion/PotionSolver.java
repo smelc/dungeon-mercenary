@@ -437,12 +437,13 @@ public class PotionSolver<T> extends ThrowableItemSolver<T, Potion> {
 		case FURY:
 		case MANY_COLORS:
 		case PARALYSIS:
-		case POISON:
+		case POISONED:
 		case PROTECTION:
 		case SLOWNESS:
 		case SPECIAL_ATTACK_COOLDOWN:
 		case STONE_HEART:
 		case PERMANENTLY_TELEPATHIC:
+		case MASTER_OF_RATS_POISONOUS:
 		case TELEPATHY:
 		case TOTEM_FURY:
 		case TOTEM_REGENERATION:

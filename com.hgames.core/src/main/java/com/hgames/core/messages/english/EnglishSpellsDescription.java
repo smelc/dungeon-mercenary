@@ -45,6 +45,7 @@ public class EnglishSpellsDescription {
 		final ColoredStringList<IColor> buf = ColoredStringList.create();
 		switch (sk) {
 		case BLOOD_LUST:
+		case CRUMBLE_WALL:
 			Global.errLog(Tags.GAME,
 					"Description of " + sk + " should not be requested, as it shouldn't be player-usable");
 			break;
@@ -126,6 +127,7 @@ public class EnglishSpellsDescription {
 			final int effectiveLevel = spell.getEffectiveLevel();
 			switch (sk) {
 			case BLOOD_LUST:
+			case CRUMBLE_WALL:
 				Global.errLog(Tags.GAME,
 						"Description of boost of " + sk + " should not be requested, as it shouldn't be player-usable");
 				break;

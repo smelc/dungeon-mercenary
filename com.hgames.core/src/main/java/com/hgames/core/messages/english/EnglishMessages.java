@@ -30,6 +30,7 @@ import com.hgames.core.gridelement.wall.Statue;
 import com.hgames.core.gridelement.wall.TextNote;
 import com.hgames.core.gridelement.wall.TextNote.TextNoteType;
 import com.hgames.core.gridelement.wall.TextNote.UnreadableExplanation;
+import com.hgames.core.item.DistanceItem;
 import com.hgames.core.item.IRunic;
 import com.hgames.core.item.IRunic.RunicActionKind;
 import com.hgames.core.item.IRunic.RunicKind;
@@ -39,7 +40,6 @@ import com.hgames.core.item.Item.WeaponOrShieldActionKind;
 import com.hgames.core.item.ItemNCoord;
 import com.hgames.core.item.ItemWithRunics;
 import com.hgames.core.item.ItemWithRunics.ItemWithRunicKind;
-import com.hgames.core.item.DistanceItem;
 import com.hgames.core.item.armor.Armor;
 import com.hgames.core.item.armor.Armor.ArmorActionKind;
 import com.hgames.core.item.bomb.Bomb;
@@ -2625,6 +2625,15 @@ public final class EnglishMessages extends MessagesSkeleton {
 	}
 
 	@Override
+	public String theWallCrumblesToDustAndAFooAppears(IAnimate appears) {
+		final StringBuilder result = new StringBuilder();
+		result.append("A wall crumbles and ");
+		result.append(aMonsterKind(false, appears.getMonsterKind()));
+		result.append(" surfaces from the dust.");
+		return result.toString();
+	}
+
+	@Override
 	public String theFooLooksHealthier(IAnimate animate, Boolean lifeOrHealth, boolean woundsClose) {
 		if (animate.isPlayer())
 			return "You feel better" + (woundsClose ? " as your wounds heal" : "") + ".";
@@ -3715,8 +3724,12 @@ public final class EnglishMessages extends MessagesSkeleton {
 			return pastPerfect ? "paralysed" : "paralysis";
 		case ON_FIRE:
 			return "burning";
-		case POISON:
+		case PERMANENTLY_TELEPATHIC:
+			return pastPerfect ? "permanently telepathic" : "permanent telepathy";
+		case POISONED:
 			return pastPerfect ? "poisoned" : "poison";
+		case MASTER_OF_RATS_POISONOUS:
+			return pastPerfect ? "poisonous" : "poison";
 		case PROTECTION:
 			return "protected";
 		case SPECIAL_ATTACK_COOLDOWN:
@@ -3725,8 +3738,6 @@ public final class EnglishMessages extends MessagesSkeleton {
 			return pastPerfect ? "slowed" : "slowness";
 		case STONE_HEART:
 			return "heart of stone";
-		case PERMANENTLY_TELEPATHIC:
-			return pastPerfect ? "permanently telepathic" : "permanent telepathy";
 		case TELEPATHY:
 			return pastPerfect ? "telepathic" : "telepathy";
 		case TOTEM_REGENERATION:
@@ -3829,6 +3840,8 @@ public final class EnglishMessages extends MessagesSkeleton {
 		switch (wkind) {
 		case BLOOD_LUST:
 			return "blood lust";
+		case CRUMBLE_WALL:
+			return "crumble walls";
 		case DRAGON_BREATH:
 			return "dragon breath";
 		case FIREBOLT:

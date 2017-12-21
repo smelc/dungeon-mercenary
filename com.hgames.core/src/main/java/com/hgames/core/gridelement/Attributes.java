@@ -215,8 +215,9 @@ public final class Attributes implements Serializable {
 			return (countFury ? getLevel(EffectKind.FURY) : 0) + (countTotem ? getLevel(EffectKind.TOTEM_FURY) : 0);
 	}
 
+	/** @return The remaining duration of poisoning, or 0 if not poisoned. */
 	public int getPoisoningDuration() {
-		final Effect te = getTemporaryEffect(EffectKind.POISON);
+		final Effect te = getTemporaryEffect(EffectKind.POISONED);
 		if (te == null)
 			return 0;
 		else {
@@ -395,6 +396,7 @@ public final class Attributes implements Serializable {
 			/* CONTEXTUAL and LASTING effects */
 			case STONE_HEART:
 			case PERMANENTLY_TELEPATHIC:
+			case MASTER_OF_RATS_POISONOUS:
 			case PROTECTION: // <- Shows that it should be CONTEXTUAL effect */
 			case TOTEM_FURY:
 			case TOTEM_REGENERATION:
@@ -410,7 +412,7 @@ public final class Attributes implements Serializable {
 			case MONOCHROMATISM:
 			case ON_FIRE:
 			case PARALYSIS:
-			case POISON:
+			case POISONED:
 			case SLOWNESS:
 			case SPECIAL_ATTACK_COOLDOWN:
 			case TELEPATHY:

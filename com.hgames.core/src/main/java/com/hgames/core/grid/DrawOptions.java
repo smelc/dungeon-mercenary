@@ -109,7 +109,7 @@ public class DrawOptions {
 		if (paralysis != 0)
 			BUF.add(EffectKind.PARALYSIS.toColor(paralysis));
 		if (poisoning != 0)
-			BUF.add(EffectKind.POISON.toColor(poisoning));
+			BUF.add(EffectKind.POISONED.toColor(poisoning));
 		if (inWater && hcc != null) {
 			final ILevelColors<T> lcolors = hcc.getLevelColors();
 			if (lcolors != null) {
@@ -150,7 +150,7 @@ public class DrawOptions {
 		final int aware = awareness == 0 ? 0
 				: (awareness * RingKind.AWARENESS_MULTIPLIER) + (int) Math.floor(ae.getSightDistance());
 		INSTANCE.update(level, c, ae.getTeam(), perlin, attrs.getFuryLevel(true, true),
-				attrs.getLevel(EffectKind.PARALYSIS), attrs.getLevel(EffectKind.POISON), aware, telepathic, inWater,
+				attrs.getLevel(EffectKind.PARALYSIS), attrs.getLevel(EffectKind.POISONED), aware, telepathic, inWater,
 				attrs.hasEffect(EffectKind.ON_FIRE), showBurieds, highlight);
 		return INSTANCE;
 	}

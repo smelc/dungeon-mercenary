@@ -1000,20 +1000,21 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 	 * @param x
 	 * @param y
 	 * @param novelTerrain
-	 *            The terrain to put.
+	 *            The terrain to put or null for none.
+	 * @return Whether it could be done
 	 */
-	public void destroy(RNG detail, DestroyKind what, int x, int y, /* @Nullable */ FloorTerrain novelTerrain) {
+	public boolean destroy(RNG detail, DestroyKind what, int x, int y, /* @Nullable */ FloorTerrain novelTerrain) {
 		/* Must be retrieved before the call to 'grid.destroy' */
 		final IMapCell before = getMapCellAt(x, y);
 		if (before == null) {
 			assert false;
-			return;
+			return false;
 		}
 		final boolean doorBefore = UnsafeMapCell.hasDoor(before);
 		final boolean done = grid.destroy(what, x, y, novelTerrain);
 		if (!done)
 			/* Bad */
-			return;
+			return false;
 
 		switch (what) {
 		case DOOR:
@@ -1022,14 +1023,14 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 			case WALL:
 				Global.infoLog(Tags.GAME, "Level::destroy was expecting a door at " + x + "," + y + ", but it's a "
 						+ before.getMapCellKind() + ". Not destroying it.");
-				return;
+				return true;
 			case FLOOR:
 				if (doorBefore) {
 					final ILevelColors<T> levelColors = colorCenter.getLevelColors();
 					if (levelColors != null)
 						backgroundColors[x][y] = detail.getRandomElement(levelColors.getFloorBG());
 				}
-				return;
+				return true;
 			}
 			throw Utils.newUnmatchedMapCellKind(before);
 		case WALL:
@@ -1038,7 +1039,7 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 			case FLOOR:
 				Global.infoLog(Tags.GAME, "Level::destroy was expecting a wall at " + x + "," + y + ", but it's a "
 						+ before.getMapCellKind() + ". Not destroying it.");
-				return;
+				return false;
 			case WALL:
 				final IMapCell.Wall wall = (IMapCell.Wall) before;
 				switch (wall.getWallKind()) {
@@ -1079,7 +1080,7 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 						backgroundColors[x][y] = detail.getRandomElement(levelColors.getFloorBG());
 					floors.add(Coord.get(x, y));
 				}
-				return;
+				return true;
 			}
 			throw Utils.newUnmatchedMapCellKind(before);
 		}

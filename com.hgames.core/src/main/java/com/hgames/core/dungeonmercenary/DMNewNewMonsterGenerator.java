@@ -34,6 +34,7 @@ import java.util.Map;
 import java.util.Set;
 
 import com.hgames.core.Global;
+import com.hgames.core.color.GreyCastleGridColors;
 import com.hgames.core.gridelement.Animates;
 import com.hgames.core.gridelement.IAnimate;
 import com.hgames.core.level.Level;
@@ -130,7 +131,7 @@ public class DMNewNewMonsterGenerator implements HMonstersGenerator, Serializabl
 		} else
 			teams.clear();
 
-		final IMonstersGenerator<MKind, IAnimate> base = generate(depth);
+		final IMonstersGenerator<MKind, IAnimate> base = generate(depth, exotic);
 		assert base != null;
 		return exotic ? base : new Interceptor(base);
 	}
@@ -196,22 +197,22 @@ public class DMNewNewMonsterGenerator implements HMonstersGenerator, Serializabl
 		generateds.add(mkind);
 	}
 
-	private IMonstersGenerator<MKind, IAnimate> generate(int depth) {
+	private IMonstersGenerator<MKind, IAnimate> generate(int depth, boolean exotic) {
 		assert sleepers.isEmpty();
 		assert teams.isEmpty();
-		final IMonstersGenerator<MKind, IAnimate> generator = getGenerator(depth);
+		final IMonstersGenerator<MKind, IAnimate> generator = getGenerator(depth, exotic);
 		if (generator == null) {
 			Global.errLog(Tags.GENERATION, "No monster generator for depth " + depth);
 			final int correction = depth < 1 ? 1 : Level.MAX_DEPTH;
 			Global.errLog(Tags.GENERATION, "Instead using generator for depth " + correction);
-			return getGenerator(correction);
+			return getGenerator(correction, exotic);
 		} else {
 			return generator;
 		}
 	}
 
 	/** @return The generator, or null if the depth is unrecognized. */
-	private /* @Nullable */ IMonstersGenerator<MKind, IAnimate> getGenerator(int depth) {
+	private /* @Nullable */ IMonstersGenerator<MKind, IAnimate> getGenerator(int depth, boolean exotic) {
 		if (depth == 1) { // Do not use Level.STARTING_DEPTH: handier when changing it for testing
 			final EnumMultiset<MKind> mset = EnumMultiset.noneOf(MKind.class);
 			mset.multiAdd(RAT, 5);
@@ -251,7 +252,19 @@ public class DMNewNewMonsterGenerator implements HMonstersGenerator, Serializabl
 			table.add(CHAOS_FAIRY, 1);
 			table.add(roulette(GOBLIN, GOBLINS_SPICING), 4);
 			table.add(ORC, 2);
-			return MonstersGenerator.create(or(table));
+			final IMonstersGroupGenerator<MKind, IAnimate> base = or(table);
+			if (generateds.contains(MKind.MASTER_OF_RATS)) {
+				assert exotic;
+				return base;
+			}
+			final IMonstersGroupGenerator<MKind, IAnimate> maybe;
+			assert depth == GreyCastleGridColors.GREY_CASTLE_END_DEPTH;
+			final EnumMultiset<MKind> ratsNFriend = EnumMultiset.noneOf(MKind.class);
+			ratsNFriend.add(MKind.MASTER_OF_RATS);
+			ratsNFriend.multiAdd(MKind.RAT, 6);
+			maybe = MGGBuilder.list(ratsNFriend);
+			/* 1/4 chance to have a master of rats */
+			return MonstersGenerator.create(IMonstersGroupGenerator.AndMaybe.create(base, maybe, 4));
 		} else if (depth == 5) {
 			final ProbabilityTable<IMonstersGroupGenerator<MKind, IAnimate>> table = ProbabilityTable.create(5);
 			table.add(KOBOLD, 1);

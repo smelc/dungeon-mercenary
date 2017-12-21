@@ -166,8 +166,8 @@ public final class StepEffect<T> implements Serializable, IEventHandler<T> {
 		/* Recall that this isn't called when initially placing a monster in a level */
 
 		requestPossibleColorLightsUpdate(game, ae);
-		clearTotemConsequences(ae);
-		updateTotemConsequences(cdest, ae);
+		clearLightConsequences(ae);
+		updateLightConsequences(cdest, ae);
 
 		// FIXME CH Introduce methods
 
@@ -320,7 +320,7 @@ public final class StepEffect<T> implements Serializable, IEventHandler<T> {
 		 * If you're tempted to do something here, look at Game::solveKill too.
 		 */
 		requestPossibleColorLightsUpdate(game, ae);
-		clearTotemConsequences(ae);
+		clearLightConsequences(ae);
 	}
 
 	@Override
@@ -405,27 +405,27 @@ public final class StepEffect<T> implements Serializable, IEventHandler<T> {
 			level.getFovService().updateLights(game.getGlobal().getPool());
 
 			/* Update consequences of color lighting */
-			clearAndUpdateTotemConsequences(game.getPlayerService().getPlayers(true));
-			clearAndUpdateTotemConsequences(level.getMonsters());
+			clearAndUpdateLightConsequences(game.getPlayerService().getPlayers(true));
+			clearAndUpdateLightConsequences(level.getMonsters());
 		}
 	}
 
-	private void clearAndUpdateTotemConsequences(Collection<? extends IAnimate> aes) {
+	private void clearAndUpdateLightConsequences(Collection<? extends IAnimate> aes) {
 		if (aes.isEmpty())
 			/* Avoid allocating the iterator */
 			return;
 		for (IAnimate ae : aes) {
-			clearTotemConsequences(ae);
-			updateTotemConsequences(ae.toCoord(), ae);
+			clearLightConsequences(ae);
+			updateLightConsequences(ae.toCoord(), ae);
 		}
 	}
 
-	private void clearTotemConsequences(IAnimate ae) {
+	private void clearLightConsequences(IAnimate ae) {
 		final Attributes attrs = ae.getAttributes();
 		if (attrs == null)
 			/* Nothing to do */
 			return;
-		for (EffectKind kind : EffectKind.TOTEM_EFFECTS)
+		for (EffectKind kind : EffectKind.LIGHT_INDUCED_EFFECTS)
 			attrs.removeEffect(kind);
 	}
 
@@ -436,7 +436,7 @@ public final class StepEffect<T> implements Serializable, IEventHandler<T> {
 	 *            The cell where {@code walker} is going.
 	 * @param walker
 	 */
-	private void updateTotemConsequences(Coord dest, IAnimate walker) {
+	private void updateLightConsequences(Coord dest, IAnimate walker) {
 		assert walker != null : "Useless call to updateTotemConsequences";
 
 		final FOV<?> colorFOV = level.grid.getColorFOV();
@@ -471,7 +471,13 @@ public final class StepEffect<T> implements Serializable, IEventHandler<T> {
 		case ANIMATE:
 			final IAnimate source = (IAnimate) hsource;
 			final MKind smk = source.getMonsterKind();
-			switch (smk) {
+			final AnimateLightSourceKind alsk = smk.getLightSourceKind();
+			if (alsk == null) {
+				Global.errLog(Tags.GAME,
+						"Expected " + smk + " to have an associated " + AnimateLightSourceKind.class.getSimpleName());
+				return;
+			}
+			switch (alsk) {
 			case TOTEM_FURY:
 			case TOTEM_REGENERATION:
 			case TOTEM_SLOWNESS:
@@ -506,52 +512,9 @@ public final class StepEffect<T> implements Serializable, IEventHandler<T> {
 					return;
 				}
 				throw Exceptions.newUnmatchedISE(smk.toTotemKind());
-			case BLACK_DRAGON:
-			case BLACK_SPIDER:
-			case BLUE_BABY_DRAGON:
-			case BLUE_DRAGON:
-			case CHAOS_DANCER:
-			case CHAOS_DOG:
-			case CHAOS_FAIRY:
-			case DEATH_MAGE:
-			case FAIRY:
-			case GOBLIN:
-			case GOBLIN_ARCHER:
-			case GOBLIN_ASSASSIN:
-			case GOBLIN_KING:
-			case GOBLIN_LEADER:
-			case GOBLIN_NECROMANCER:
-			case GOBLIN_NINJA:
-			case GOBLIN_QUEEN:
-			case GOLD_DRAGON:
-			case GREEN_BABY_DRAGON:
-			case GREEN_DRAGON:
-			case KNIGHT:
-			case KOBOLD:
-			case KOBOLD_WIZARD:
-			case MOUNTAIN_TROLL:
-			case MUD_GOLEM:
-			case OGRE:
-			case OGRE_SHAMAN:
-			case ORC:
-			case ORC_SHAMAN:
-			case ORC_WITCH:
-			case PINK_SPIDER:
-			case PLAYER:
-			case RAT:
-			case RED_DRAGON:
-			case SKELETON:
-			case MOTHER_OF_SPIDERS:
-			case SPIDER_EGG:
-			case TROLL:
-			case UNICORN:
-			case URUK_HAI:
-			case WHITE_GHOST:
-			case WHITE_SPIDER:
-			case YOUNG_VAMPIRE:
-			case WOLF:
-			case POISON_WORM:
-				assert false : "Source of light on a totem-affecte cell isn't a totem: " + smk;
+			case MASTER_OF_RATS:
+				if (source.getTeam().allies(walker.getTeam(), true))
+					walker.getAttributes().addContextualEffect(Effects.MASTER_OF_RATS_POISONOUS_EFFECT);
 				return;
 			}
 			throw Exceptions.newUnmatchedISE(smk);

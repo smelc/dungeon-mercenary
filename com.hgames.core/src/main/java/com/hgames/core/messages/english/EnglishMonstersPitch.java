@@ -82,6 +82,8 @@ public class EnglishMonstersPitch implements IMonstersPitch {
 			return null;
 		case RAT:
 			return "This rat has a long tail and a cute nose. It wants to attack you with its teeth.";
+		case MASTER_OF_RATS:
+			return "This old man is wearing a cloak made of rat pelt. His perfume clearly suggests he spent too much time with in this filthy dungeon.";
 		case RED_DRAGON:
 			return "This red dragon has claws that pierce the ground like it was soft sand. Its eyes shimmer with rage.";
 		case SKELETON:
@@ -104,6 +106,8 @@ public class EnglishMonstersPitch implements IMonstersPitch {
 			return "This spider is as white as bone, and it hisses when it sees you.";
 		case YOUNG_VAMPIRE:
 			return "This young vampire has an attractive face, but its eyes are hollow.";
+		case POISON_WORM:
+			return "This gigantic worm's maw clearly indicates it is carnivorous. Its abdomen suppurates from greenish liquid.";
 		}
 		throw Exceptions.newUnmatchedISE(mkind);
 	}

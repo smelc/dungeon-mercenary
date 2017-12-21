@@ -7,7 +7,6 @@ import com.hgames.core.Colors;
 import com.hgames.core.Utils;
 import com.hgames.core.item.IRunic.RunicKind;
 import com.hgames.core.item.potion.Potion;
-import com.hgames.lib.Exceptions;
 import com.hgames.lib.color.IColor;
 import com.hgames.lib.color.ImmutableIColor;
 
@@ -37,7 +36,9 @@ public enum EffectKind {
 	/** Some protection */
 	PROTECTION,
 	/** Poisoned */
-	POISON,
+	POISONED,
+	/** Poisonous */
+	MASTER_OF_RATS_POISONOUS,
 	/** Fury effect from a totem (doesn't stack) */
 	TOTEM_FURY,
 	/** Regeneration effect from a totem */
@@ -57,19 +58,21 @@ public enum EffectKind {
 	/** Telepathy */
 	TELEPATHY;
 
-	public static final EffectKind[] TOTEM_EFFECTS;
+	public static final EffectKind[] LIGHT_INDUCED_EFFECTS;
 
 	static {
-		TOTEM_EFFECTS = new EffectKind[5];
-		TOTEM_EFFECTS[0] = EffectKind.TOTEM_FURY;
-		TOTEM_EFFECTS[1] = EffectKind.TOTEM_REGENERATION;
-		TOTEM_EFFECTS[2] = EffectKind.TOTEM_SLOWNESS;
-		TOTEM_EFFECTS[3] = EffectKind.TOTEM_HASTE;
-		TOTEM_EFFECTS[4] = EffectKind.TOTEM_TOUGHNESS;
+		LIGHT_INDUCED_EFFECTS = new EffectKind[6];
+		LIGHT_INDUCED_EFFECTS[0] = EffectKind.TOTEM_FURY;
+		LIGHT_INDUCED_EFFECTS[1] = EffectKind.TOTEM_REGENERATION;
+		LIGHT_INDUCED_EFFECTS[2] = EffectKind.TOTEM_SLOWNESS;
+		LIGHT_INDUCED_EFFECTS[3] = EffectKind.TOTEM_HASTE;
+		LIGHT_INDUCED_EFFECTS[4] = EffectKind.TOTEM_TOUGHNESS;
+		LIGHT_INDUCED_EFFECTS[5] = EffectKind.MASTER_OF_RATS_POISONOUS;
 	}
 
 	public EffectCategory getCategory() {
 		switch (this) {
+		case MASTER_OF_RATS_POISONOUS:
 		case TOTEM_FURY:
 		case TOTEM_REGENERATION:
 		case TOTEM_HASTE:
@@ -87,7 +90,7 @@ public enum EffectKind {
 		case MONOCHROMATISM:
 		case ON_FIRE:
 		case PARALYSIS:
-		case POISON:
+		case POISONED:
 		case SLOWNESS:
 		case SPECIAL_ATTACK_COOLDOWN:
 		case TELEPATHY:
@@ -113,12 +116,13 @@ public enum EffectKind {
 		case PROTECTION:
 		case PARALYSIS:
 		case PERMANENTLY_TELEPATHIC:
+		case MASTER_OF_RATS_POISONOUS:
 		case TOTEM_FURY:
 		case TOTEM_REGENERATION:
 		case TOTEM_HASTE:
 		case TOTEM_SLOWNESS:
 		case TOTEM_TOUGHNESS:
-		case POISON:
+		case POISONED:
 		case SLOWNESS:
 		case STONE_HEART:
 			// For the last three, duration must come from the spell's level
@@ -132,7 +136,7 @@ public enum EffectKind {
 		case DASH_COOLDOWN:
 		case MONOCHROMATISM:
 		case PARALYSIS:
-		case POISON:
+		case POISONED:
 		case SLOWNESS:
 		case SPECIAL_ATTACK_COOLDOWN:
 			return true;
@@ -141,6 +145,7 @@ public enum EffectKind {
 		case MANY_COLORS:
 		case ON_FIRE:
 		case PERMANENTLY_TELEPATHIC:
+		case MASTER_OF_RATS_POISONOUS:
 		case PROTECTION:
 		case STONE_HEART:
 		case TELEPATHY:
@@ -164,6 +169,7 @@ public enum EffectKind {
 		case PERMANENTLY_TELEPATHIC:
 		case SPECIAL_ATTACK_COOLDOWN:
 		case STONE_HEART:
+		case MASTER_OF_RATS_POISONOUS:
 		case TOTEM_FURY:
 		case TOTEM_REGENERATION:
 		case TOTEM_HASTE:
@@ -176,43 +182,13 @@ public enum EffectKind {
 		case MONOCHROMATISM:
 		case ON_FIRE:
 		case PARALYSIS:
-		case POISON:
+		case POISONED:
 		case PROTECTION:
 		case SLOWNESS:
 		case TELEPATHY:
 			return true;
 		}
 		throw Utils.newUnmatchedISE(this);
-	}
-
-	public boolean isTotemEffect() {
-		/*
-		 * If you update me to add a => true case, you should update TOTEM_EFFECTS.
-		 */
-		switch (this) {
-		case BLOOD_LUST:
-		case DASH_COOLDOWN:
-		case FURY:
-		case MANY_COLORS:
-		case MONOCHROMATISM:
-		case ON_FIRE:
-		case PARALYSIS:
-		case PERMANENTLY_TELEPATHIC:
-		case POISON:
-		case PROTECTION:
-		case SLOWNESS:
-		case SPECIAL_ATTACK_COOLDOWN:
-		case STONE_HEART:
-		case TELEPATHY:
-			return false;
-		case TOTEM_FURY:
-		case TOTEM_REGENERATION:
-		case TOTEM_HASTE:
-		case TOTEM_SLOWNESS:
-		case TOTEM_TOUGHNESS:
-			return true;
-		}
-		throw Exceptions.newUnmatchedISE(this);
 	}
 
 	public boolean addingResetsDuration() {
@@ -227,7 +203,8 @@ public enum EffectKind {
 		case ON_FIRE:
 		case PARALYSIS:
 		case PERMANENTLY_TELEPATHIC:
-		case POISON:
+		case POISONED:
+		case MASTER_OF_RATS_POISONOUS:
 		case PROTECTION:
 		case SLOWNESS:
 		case SPECIAL_ATTACK_COOLDOWN:
@@ -250,7 +227,8 @@ public enum EffectKind {
 		switch (this) {
 		case PARALYSIS:
 			return RunicKind.PARALYSIS;
-		case POISON:
+		case POISONED:
+		case MASTER_OF_RATS_POISONOUS:
 			return RunicKind.POISON;
 		case BLOOD_LUST:
 		case DASH_COOLDOWN:
@@ -305,7 +283,8 @@ public enum EffectKind {
 		case PARALYSIS:
 			base = RunicKind.PARALYSIS.getColor();
 			break;
-		case POISON:
+		case POISONED:
+		case MASTER_OF_RATS_POISONOUS:
 			base = RunicKind.POISON.getColor();
 			break;
 		case PERMANENTLY_TELEPATHIC:

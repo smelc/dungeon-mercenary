@@ -159,6 +159,7 @@ public interface IRunic extends Item {
 			case VAMPIRISM:
 				return RunicKind.VAMPIRISM;
 			case BLOOD_LUST:
+			case CRUMBLE_WALL:
 			case DRAGON_BREATH:
 			case FIREBOLT:
 			case HEALTH:

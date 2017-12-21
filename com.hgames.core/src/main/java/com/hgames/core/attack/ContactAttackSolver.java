@@ -859,7 +859,7 @@ public class ContactAttackSolver<T> extends BinaryAttackSolverSkeleton<T> {
 		final int proba = 0 <= probability ? probability : IRunic.Util.probability(RunicKind.POISON, level);
 		final int roll = proba == 100 ? 100 : detail.nextInt(101);
 		if (roll <= proba) {
-			hit.getAttributes().addTemporaryEffect(EffectKind.POISON, level);
+			hit.getAttributes().addTemporaryEffect(EffectKind.POISONED, level);
 			// It'd be better to wake up 'hit' here than in callers
 			return true;
 		} else

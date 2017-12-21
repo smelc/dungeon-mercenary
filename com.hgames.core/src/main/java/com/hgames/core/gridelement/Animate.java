@@ -249,12 +249,14 @@ public final class Animate implements IAnimate {
 
 	@Override
 	public IColor getLightColor() {
-		return getMonsterKind().getLighting();
+		final AnimateLightSourceKind alsk = getMonsterKind().getLightSourceKind();
+		return alsk == null ? null : alsk.getColor();
 	}
 
 	@Override
 	public int getLightIntensity() {
-		return getLightColor() == null ? 0 : 7;
+		final AnimateLightSourceKind alsk = getMonsterKind().getLightSourceKind();
+		return alsk == null ? 0 : alsk.getIntensity();
 	}
 
 	@Override

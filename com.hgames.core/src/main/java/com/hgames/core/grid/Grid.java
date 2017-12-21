@@ -375,7 +375,7 @@ public final class Grid<T> extends SkeletalGrid {
 	 * a vanilla wall.
 	 * 
 	 * @param novelTerrain
-	 *            The terrain to put.
+	 *            The terrain to put or null for none.
 	 * @return Whether it was done. It must be true, otherwise you're screwing up.
 	 */
 	public boolean destroy(DestroyKind what, int x, int y, /* @Nullable */ FloorTerrain novelTerrain) {
@@ -535,10 +535,6 @@ public final class Grid<T> extends SkeletalGrid {
 	 */
 	public int[][] getStaticLighting() {
 		return staticLighting;
-	}
-
-	public boolean isOnEdge(int x, int y) {
-		return x == 0 || x == getWidth() - 1 || y == 0 || y == getHeight() - 1;
 	}
 
 	public IMapCell getCellAt(Coord c) {

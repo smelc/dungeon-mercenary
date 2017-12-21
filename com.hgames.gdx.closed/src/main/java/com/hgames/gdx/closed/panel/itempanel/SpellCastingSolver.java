@@ -114,6 +114,7 @@ public final class SpellCastingSolver<U> extends ThrowableItemSolver<U, Spell> {
 			return result;
 		}
 		case BLOOD_LUST:
+		case CRUMBLE_WALL:
 		case DRAGON_SLAYING:
 		case FIREBOLT:
 		case FORCE:
@@ -145,6 +146,7 @@ public final class SpellCastingSolver<U> extends ThrowableItemSolver<U, Spell> {
 		case DRAGON_BREATH:
 			return item.getCastDistance(ae);
 		case BLOOD_LUST:
+		case CRUMBLE_WALL:
 		case DRAGON_SLAYING:
 		case FIREBOLT:
 		case FORCE:
@@ -192,6 +194,7 @@ public final class SpellCastingSolver<U> extends ThrowableItemSolver<U, Spell> {
 			return true;
 		case FORCE:
 		case BLOOD_LUST:
+		case CRUMBLE_WALL:
 		case HEALTH:
 		case PROTECTION:
 		case RAISE_SKELETON:

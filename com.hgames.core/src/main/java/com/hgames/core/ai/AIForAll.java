@@ -179,7 +179,7 @@ public abstract class AIForAll<T> extends SkeletalAI<IAnimate> {
 					 * Not interested to go there and not interested to close the distance
 					 */
 					continue;
-				if (!canBeOn(smDest.x, smDest.y, true, false))
+				if (!canBeOn(animate, smDest.x, smDest.y, true, false))
 					/* Cannot go to special path destination */
 					continue;
 				@SuppressWarnings("unchecked")
@@ -192,11 +192,11 @@ public abstract class AIForAll<T> extends SkeletalAI<IAnimate> {
 					final Coord intermediate = SPECIAL_MOVE_PATH.get(j);
 					switch (spk) {
 					case CHESS_KNIGHT:
-						if (!canBeOn(intermediate.x, intermediate.y, true, false))
+						if (!canBeOn(animate, intermediate.x, intermediate.y, true, false))
 							continue nextPath;
 						continue;
 					case JUMP:
-						if (!canBeOn(intermediate.x, intermediate.y, false, false))
+						if (!canBeOn(animate, intermediate.x, intermediate.y, false, false))
 							continue nextPath;
 						assert j == 0;
 						jumpedAbove = UnsafeMapCell.getWalker(level.getMapCellAt(intermediate));
@@ -345,7 +345,7 @@ public abstract class AIForAll<T> extends SkeletalAI<IAnimate> {
 	 * @return Whether the move was a success.
 	 */
 	boolean tryMove(Direction d) {
-		if (!canBeOn(animate.getX() + d.deltaX, animate.getY() + d.deltaY, false,
+		if (!canBeOn(animate, animate.getX() + d.deltaX, animate.getY() + d.deltaY, false,
 				isHuntingTargetOnAnotherLevel() || isFollowingPlayerToAnotherLevel()))
 			/* Do not fall into a chasm if not flying */
 			return false;
@@ -383,7 +383,7 @@ public abstract class AIForAll<T> extends SkeletalAI<IAnimate> {
 		for (Direction d : Direction.OUTWARDS) {
 			final Coord neighbor = c.translate(d);
 			final IMapCell mc = level.getMapCellAt(neighbor);
-			if (mc == null || !canBeOn(neighbor.x, neighbor.y, checkWalker, true))
+			if (mc == null || !canBeOn(animate, neighbor.x, neighbor.y, checkWalker, true))
 				continue;
 			DPCELL.union(neighbor, neighbor.distance(ac));
 		}
@@ -486,77 +486,6 @@ public abstract class AIForAll<T> extends SkeletalAI<IAnimate> {
 
 	void castTeleportation() {
 		unschedule = true;
-	}
-
-	/**
-	 * @param allowLevelChange
-	 *            Useful when hunting a target that moved to the next level
-	 */
-	boolean canBeOn(int x, int y, boolean checkWalker, boolean allowLevelChange) {
-		final ILevel<IMapCell> level = animate.getLevel();
-		if (level == null)
-			return false;
-		final IMapCell mc = level.getMapCellAt(x, y);
-		if (mc == null)
-			return false;
-		final boolean flying = animate.isFlying();
-		switch (mc.getMapCellKind()) {
-		case CHASM:
-			if (!flying)
-				return false;
-			//$FALL-THROUGH$
-		case FLOOR:
-			final IMapCell.ChasmOrFloor cof = (IMapCell.ChasmOrFloor) mc;
-			if (checkWalker && cof.getWalker() != null)
-				return false;
-			if (cof.getMapCellKind() == MapCellKind.FLOOR) {
-				final IMapCell.Floor floor = (IMapCell.Floor) mc;
-				final FloorTerrain terrain = floor.getLiquidOrPlant();
-				if (terrain != null) {
-					switch (terrain.kind) {
-					case LAVA:
-						if (!flying)
-							return false;
-						//$FALL-THROUGH$
-					case DEEP_WATER:
-						if (!(flying || animate.getMonsterKind().isWaterborn()))
-							return false;
-						//$FALL-THROUGH$
-					case BENCH:
-					case CHASM_NEIGHBOR:
-					case GRASS:
-					case GRAVAS:
-					case HIGH_GRASS:
-					case MUD:
-					case SHALLOW_WATER:
-					case TOMB:
-						break;
-					}
-				}
-			}
-			return true;
-		case WALL:
-			if (allowLevelChange) {
-				final IMapCell.Wall wall = (IMapCell.Wall) mc;
-				switch (wall.getWallKind()) {
-				case ALTAR:
-				case BOOKSHELF:
-				case CHEST:
-				case FORGE:
-				case ITEM_ON_RACK:
-				case STATUE:
-				case TEXT_NOTE:
-				case TORCH:
-				case VANILLA:
-					return false;
-				case STAIR:
-					return true;
-				}
-				throw Utils.newUnmatchedISE(wall.getWallKind());
-			} else
-				return false;
-		}
-		throw Utils.newUnmatchedMapCellKind(mc);
 	}
 
 	void checkPathIsOnFloorsOnly(boolean wanderingOrHunting, List<Coord> path) {
@@ -703,6 +632,80 @@ public abstract class AIForAll<T> extends SkeletalAI<IAnimate> {
 			pool.freeSC(impassable);
 			pool.freeSC(onlyPassable);
 		}
+	}
+
+	/**
+	 * @param checkWalker
+	 *            Whether to return false if there's a walker on (x, y).
+	 * @param allowLevelChange
+	 *            Useful when hunting a target that moved to the next level, to
+	 *            allow an animate to go on the stair.
+	 */
+	public static boolean canBeOn(IAnimate animate, int x, int y, boolean checkWalker, boolean allowLevelChange) {
+		final ILevel<IMapCell> level = animate.getLevel();
+		if (level == null)
+			return false;
+		final IMapCell mc = level.getMapCellAt(x, y);
+		if (mc == null)
+			return false;
+		final boolean flying = animate.isFlying();
+		switch (mc.getMapCellKind()) {
+		case CHASM:
+			if (!flying)
+				return false;
+			//$FALL-THROUGH$
+		case FLOOR:
+			final IMapCell.ChasmOrFloor cof = (IMapCell.ChasmOrFloor) mc;
+			if (checkWalker && cof.getWalker() != null)
+				return false;
+			if (cof.getMapCellKind() == MapCellKind.FLOOR) {
+				final IMapCell.Floor floor = (IMapCell.Floor) mc;
+				final FloorTerrain terrain = floor.getLiquidOrPlant();
+				if (terrain != null) {
+					switch (terrain.kind) {
+					case LAVA:
+						if (!flying)
+							return false;
+						//$FALL-THROUGH$
+					case DEEP_WATER:
+						if (!(flying || animate.getMonsterKind().isWaterborn()))
+							return false;
+						//$FALL-THROUGH$
+					case BENCH:
+					case CHASM_NEIGHBOR:
+					case GRASS:
+					case GRAVAS:
+					case HIGH_GRASS:
+					case MUD:
+					case SHALLOW_WATER:
+					case TOMB:
+						break;
+					}
+				}
+			}
+			return true;
+		case WALL:
+			if (allowLevelChange) {
+				final IMapCell.Wall wall = (IMapCell.Wall) mc;
+				switch (wall.getWallKind()) {
+				case ALTAR:
+				case BOOKSHELF:
+				case CHEST:
+				case FORGE:
+				case ITEM_ON_RACK:
+				case STATUE:
+				case TEXT_NOTE:
+				case TORCH:
+				case VANILLA:
+					return false;
+				case STAIR:
+					return true;
+				}
+				throw Utils.newUnmatchedISE(wall.getWallKind());
+			} else
+				return false;
+		}
+		throw Utils.newUnmatchedMapCellKind(mc);
 	}
 
 	static DijkstraMap getDijkstraMap(IAnimate animate, Level<?> level) {

@@ -26,6 +26,15 @@ public class SpellPreview {
 			return false;
 		}
 		switch (sk) {
+		case CRUMBLE_WALL:
+			switch (mc.getMapCellKind()) {
+			case CHASM:
+			case FLOOR:
+			case WALL:
+				final IMapCell.Wall wall = (IMapCell.Wall) mc;
+				return wall.isVanilla();
+			}
+			throw Utils.newUnmatchedMapCellKind(mc);
 		case BLOOD_LUST:
 		case HEALTH:
 		case PROTECTION:

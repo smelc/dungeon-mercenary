@@ -8,12 +8,12 @@ import com.hgames.core.Utils;
 import com.hgames.core.effect.EffectKind;
 import com.hgames.core.gridelement.IAnimate;
 import com.hgames.core.item.CurseAffectedAction;
+import com.hgames.core.item.DistanceItem;
 import com.hgames.core.item.IRunic.RunicKind;
 import com.hgames.core.item.IRunic.SlayingKind;
 import com.hgames.core.item.Item;
 import com.hgames.core.item.ItemAction;
 import com.hgames.core.item.ItemWithRunics;
-import com.hgames.core.item.DistanceItem;
 import com.hgames.core.item.potion.Potion;
 import com.hgames.core.mutprimitive.MutableInt;
 import com.hgames.lib.Exceptions;
@@ -83,7 +83,7 @@ public interface Spell extends Item, ItemWithRunics, DistanceItem, Serializable 
 	 */
 	public enum SpellKind {
 		/** Fury without the decrease of damages taken */
-		BLOOD_LUST, DRAGON_BREATH, DRAGON_SLAYING, FIREBOLT, FORCE, HEALTH, LIGHTNING, PARALYSIS, POISON, PROTECTION, ORC_N_GOBS_N_TROLLS_SLAYING, QUIETUS, RAISE_SKELETON, SLOWNESS, UNDEAD_SLAYING, TELEPORTATION, VAMPIRISM;
+		BLOOD_LUST, CRUMBLE_WALL, DRAGON_BREATH, DRAGON_SLAYING, FIREBOLT, FORCE, HEALTH, LIGHTNING, PARALYSIS, POISON, PROTECTION, ORC_N_GOBS_N_TROLLS_SLAYING, QUIETUS, RAISE_SKELETON, SLOWNESS, UNDEAD_SLAYING, TELEPORTATION, VAMPIRISM;
 
 		static {
 			for (SpellKind sk : SpellKind.values()) {
@@ -102,6 +102,7 @@ public interface Spell extends Item, ItemWithRunics, DistanceItem, Serializable 
 		public int getCooldown() {
 			switch (this) {
 			case BLOOD_LUST:
+			case CRUMBLE_WALL:
 			case DRAGON_BREATH:
 			case FIREBOLT:
 			case SLOWNESS:
@@ -142,6 +143,7 @@ public interface Spell extends Item, ItemWithRunics, DistanceItem, Serializable 
 			case TELEPORTATION:
 			case QUIETUS:
 				return 2;
+			case CRUMBLE_WALL:
 			case BLOOD_LUST:
 			case DRAGON_BREATH:
 			case DRAGON_SLAYING:
@@ -171,6 +173,7 @@ public interface Spell extends Item, ItemWithRunics, DistanceItem, Serializable 
 			case DRAGON_BREATH:
 				return 4;
 			case BLOOD_LUST:
+			case CRUMBLE_WALL:
 			case RAISE_SKELETON:
 				return 5 + 4;
 			case FIREBOLT:
@@ -210,6 +213,7 @@ public interface Spell extends Item, ItemWithRunics, DistanceItem, Serializable 
 			case UNDEAD_SLAYING:
 			case VAMPIRISM:
 				return false;
+			case CRUMBLE_WALL:
 			case TELEPORTATION:
 			case RAISE_SKELETON:
 			case QUIETUS:
@@ -225,6 +229,7 @@ public interface Spell extends Item, ItemWithRunics, DistanceItem, Serializable 
 			case POISON:
 			case SLOWNESS:
 				return true;
+			case CRUMBLE_WALL:
 			case DRAGON_BREATH:
 			case DRAGON_SLAYING:
 			case FIREBOLT:
@@ -246,6 +251,7 @@ public interface Spell extends Item, ItemWithRunics, DistanceItem, Serializable 
 		public boolean damageVaries() {
 			switch (this) {
 			case BLOOD_LUST:
+			case CRUMBLE_WALL:
 			case PARALYSIS:
 			case POISON:
 			case QUIETUS:
@@ -273,6 +279,7 @@ public interface Spell extends Item, ItemWithRunics, DistanceItem, Serializable 
 		public int getRadius() {
 			switch (this) {
 			case BLOOD_LUST:
+			case CRUMBLE_WALL:
 			case DRAGON_BREATH:
 			case HEALTH:
 			case PROTECTION:
@@ -310,6 +317,7 @@ public interface Spell extends Item, ItemWithRunics, DistanceItem, Serializable 
 				 */
 				return ownerIsPlayer;
 			case BLOOD_LUST:
+			case CRUMBLE_WALL:
 			case FIREBOLT:
 			case HEALTH:
 			case PROTECTION:
@@ -332,6 +340,7 @@ public interface Spell extends Item, ItemWithRunics, DistanceItem, Serializable 
 
 		public BeamSpellKind toBeamSpellKind() {
 			switch (this) {
+			case CRUMBLE_WALL:
 			case DRAGON_BREATH:
 			case BLOOD_LUST:
 			case FIREBOLT:
@@ -363,6 +372,7 @@ public interface Spell extends Item, ItemWithRunics, DistanceItem, Serializable 
 
 		public ProjectileSpellKind toProjectileSpellKind() {
 			switch (this) {
+			case CRUMBLE_WALL:
 			case DRAGON_BREATH:
 			case BLOOD_LUST:
 			case HEALTH:
@@ -394,6 +404,7 @@ public interface Spell extends Item, ItemWithRunics, DistanceItem, Serializable 
 		public IColor getIColor() {
 			switch (this) {
 			case BLOOD_LUST:
+			case CRUMBLE_WALL:
 				return Colors.WHITE;
 			case DRAGON_BREATH:
 			case FIREBOLT:
@@ -425,6 +436,7 @@ public interface Spell extends Item, ItemWithRunics, DistanceItem, Serializable 
 		public boolean canBeGenerated() {
 			switch (this) {
 			case BLOOD_LUST:
+			case CRUMBLE_WALL:
 				return false;
 			case DRAGON_BREATH:
 			case DRAGON_SLAYING:
@@ -458,6 +470,7 @@ public interface Spell extends Item, ItemWithRunics, DistanceItem, Serializable 
 		public static int getDamages(SpellKind sk, int level) {
 			switch (sk) {
 			case BLOOD_LUST:
+			case CRUMBLE_WALL:
 			case FORCE:
 			case PARALYSIS:
 			case QUIETUS:
@@ -512,6 +525,8 @@ public interface Spell extends Item, ItemWithRunics, DistanceItem, Serializable 
 
 		public PathChoosingSolver.ThrowableOrSpellTarget getTargetKind() {
 			switch (this) {
+			case CRUMBLE_WALL:
+				return PathChoosingSolver.ThrowableOrSpellTarget.WALL;
 			case BLOOD_LUST:
 			case HEALTH:
 			case PROTECTION:
@@ -539,6 +554,7 @@ public interface Spell extends Item, ItemWithRunics, DistanceItem, Serializable 
 		public int getBoostProbability() {
 			switch (this) {
 			case BLOOD_LUST:
+			case CRUMBLE_WALL:
 			case DRAGON_BREATH:
 			case DRAGON_SLAYING:
 			case FIREBOLT:
@@ -573,6 +589,7 @@ public interface Spell extends Item, ItemWithRunics, DistanceItem, Serializable 
 			case SLOWNESS:
 			case VAMPIRISM:
 			case BLOOD_LUST:
+			case CRUMBLE_WALL:
 			case DRAGON_SLAYING:
 			case FIREBOLT:
 			case HEALTH:
@@ -642,6 +659,7 @@ public interface Spell extends Item, ItemWithRunics, DistanceItem, Serializable 
 			case UNDEAD_SLAYING:
 				return ProjectileSpellKind.UNDEAD_SLAYING;
 			case BLOOD_LUST:
+			case CRUMBLE_WALL:
 			case DRAGON_BREATH:
 			case FORCE:
 			case HEALTH:
