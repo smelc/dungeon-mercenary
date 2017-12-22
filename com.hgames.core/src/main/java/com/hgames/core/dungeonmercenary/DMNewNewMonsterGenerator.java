@@ -29,6 +29,7 @@ import static com.hgames.rhogue.generation.monsters.group.MGGBuilder.roulette3;
 import java.io.Serializable;
 import java.util.EnumMap;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -37,6 +38,7 @@ import com.hgames.core.Global;
 import com.hgames.core.color.GreyCastleGridColors;
 import com.hgames.core.gridelement.Animates;
 import com.hgames.core.gridelement.IAnimate;
+import com.hgames.core.group.IGroup;
 import com.hgames.core.level.Level;
 import com.hgames.core.monster.DragonColor;
 import com.hgames.core.monster.HMonstersGenerator;
@@ -55,6 +57,7 @@ import com.hgames.rhogue.generation.map.rgenerator.ShallowCircularRoomGenerator;
 import com.hgames.rhogue.generation.monsters.generator.DelegatingMG;
 import com.hgames.rhogue.generation.monsters.generator.IMonstersGenerator;
 import com.hgames.rhogue.generation.monsters.generator.MonstersGenerator;
+import com.hgames.rhogue.generation.monsters.group.DelegatingMGG;
 import com.hgames.rhogue.generation.monsters.group.IMonstersGroupGenerator;
 import com.hgames.rhogue.generation.monsters.group.MGGBuilder;
 import com.hgames.rhogue.rng.ProbabilityTable;
@@ -264,7 +267,7 @@ public class DMNewNewMonsterGenerator implements HMonstersGenerator, Serializabl
 			ratsNFriend.multiAdd(MKind.RAT, 6);
 			maybe = MGGBuilder.list(ratsNFriend);
 			/* 1/4 chance to have a master of rats */
-			return MonstersGenerator.create(IMonstersGroupGenerator.AndMaybe.create(base, maybe, 4));
+			return MonstersGenerator.create(IMonstersGroupGenerator.AndMaybe.create(base, new Grouper(maybe), 4));
 		} else if (depth == 5) {
 			final ProbabilityTable<IMonstersGroupGenerator<MKind, IAnimate>> table = ProbabilityTable.create(5);
 			table.add(KOBOLD, 1);
@@ -398,7 +401,7 @@ public class DMNewNewMonsterGenerator implements HMonstersGenerator, Serializabl
 	 * 
 	 * @author smelC
 	 */
-	private class Interceptor extends DelegatingMG<MKind, IAnimate> {
+	private final class Interceptor extends DelegatingMG<MKind, IAnimate> {
 
 		protected Interceptor(IMonstersGenerator<MKind, IAnimate> delegate) {
 			super(delegate);
@@ -422,6 +425,33 @@ public class DMNewNewMonsterGenerator implements HMonstersGenerator, Serializabl
 					generated.setTeam(teams.get(mkind));
 				}
 				DMNewNewMonsterGenerator.this.generateds.add(mkind);
+			}
+		}
+
+	}
+
+	/**
+	 * @author smelC
+	 */
+	private final class Grouper extends DelegatingMGG<MKind, IAnimate> {
+
+		protected Grouper(IMonstersGroupGenerator<MKind, IAnimate> delegate) {
+			super(delegate);
+		}
+
+		@Override
+		protected void intercept(List<IAnimate> animates) {
+			final int sz = animates.size();
+			HashSet<IAnimate> set = new HashSet<IAnimate>(animates);
+			final IGroup group = new IGroup.Impl(set);
+			for (int i = 0; i < sz; i++) {
+				final IAnimate animate = animates.get(i);
+				final IGroup gr = animate.getGroup();
+				if (gr == null) {
+					set.add(animate);
+					animate.setGroup(group);
+				} else
+					Global.errLog(Tags.GAME, "Not changing group of " + animate);
 			}
 		}
 

@@ -36,6 +36,7 @@ import com.hgames.core.gridelement.IMapCell;
 import com.hgames.core.gridelement.IMapCell.Floor;
 import com.hgames.core.gridelement.IMapCell.Floor.FloorAttribute;
 import com.hgames.core.gridelement.floor.FloorTerrain;
+import com.hgames.core.group.IGroup;
 import com.hgames.core.group.IGroup.GroupKind;
 import com.hgames.core.item.IRunic.RunicKind;
 import com.hgames.core.item.potion.Potion;
@@ -270,7 +271,7 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 		case FLOOR:
 			final boolean added = level.getAddService().addAnimateElementAt(game, false, created, coord, null, false);
 			if (added) {
-				FOO MAKE IT A MEMBER OF THE CASTER'S GROUP
+				addToCasterGroup(created);
 				game.getScheduler().schedule(new MonsterTurnEvent<T>(game, created));
 				if (level.getFovService().visibleByPlayersFOV(coord)) {
 					final IMessages msgs = game.getMessages();
@@ -1318,6 +1319,22 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 			}
 		}
 		return walker;
+	}
+
+	private void addToCasterGroup(IAnimate animate) {
+		final IGroup cgroup = animate.getGroup();
+		if (cgroup != null) {
+			Global.errLog(Tags.GAME, "Not changing group of " + animate);
+			/* Do not touch it */
+			return;
+		}
+		IGroup group = attacker.getGroup();
+		if (group == null) {
+			group = new IGroup.Impl(attacker);
+			attacker.setGroup(group);
+		}
+		group.getMembers().add(animate);
+		animate.setGroup(group);
 	}
 
 	private void addNineSparksAnimation(Level<?> level_, Coord coord, IColor color) {

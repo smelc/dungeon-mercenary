@@ -1,6 +1,7 @@
 package com.hgames.core.level.specialroom.vampirecross;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
@@ -84,16 +85,19 @@ final class VampireCrossEventHandler<T> implements IEventHandler<T> {
 		/* Nothing should stop us now */
 		final MonstersFactory mf = MonstersFactory.get();
 		final List<IAnimate> apparitions = new ArrayList<IAnimate>(nba);
-		int i = 0;
 		IAnimate vampire = null;
-		for (Coord spot : apparitionsSpots) {
-			if (!isCoordBusy(level, spot)) {
-				final IAnimate monster = mf.create(Team.MONSTERS, i == 0 ? MKind.YOUNG_VAMPIRE : MKind.SKELETON, AIState.WANDERING);
-				if (vampire == null)
-					vampire = monster;
-				monster.setCoord(spot);
-				apparitions.add(monster);
-				i++;
+		{
+			int i = 0;
+			for (Coord spot : apparitionsSpots) {
+				if (!isCoordBusy(level, spot)) {
+					final IAnimate monster = mf.create(Team.MONSTERS, i == 0 ? MKind.YOUNG_VAMPIRE : MKind.SKELETON,
+							AIState.WANDERING);
+					if (vampire == null)
+						vampire = monster;
+					monster.setCoord(spot);
+					apparitions.add(monster);
+					i++;
+				}
 			}
 		}
 		if (apparitions.isEmpty()) {
@@ -101,10 +105,10 @@ final class VampireCrossEventHandler<T> implements IEventHandler<T> {
 			return;
 		}
 		{
-			// Copies 'apparitions'
-			final IGroup group = new IGroup.Impl(apparitions);
-			for (IAnimate a : apparitions)
-				a.setGroup(group);
+			final IGroup group = new IGroup.Impl(new HashSet<IAnimate>(apparitions));
+			final int nba_ = apparitions.size();
+			for (int i = 0; i < nba_; i++)
+				apparitions.get(i).setGroup(group);
 		}
 		assert vampire != null;
 		shouldBeRemoved = true;

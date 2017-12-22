@@ -104,7 +104,7 @@ public interface IMonsterGenerator extends IMonstersGenerator<MKind, IAnimate> {
 					assert gsz <= sz;
 					assert min <= gsz;
 					assert gsz <= max;
-					final Set<IAnimate> sub = new HashSet<>(gsz);
+					final HashSet<IAnimate> sub = new HashSet<>(gsz);
 					final Iterator<IAnimate> it = set.iterator();
 					int nb = 0;
 					while (it.hasNext() && nb < gsz) {

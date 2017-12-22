@@ -1,11 +1,8 @@
 package com.hgames.core.group;
 
 import java.io.Serializable;
-import java.util.Collection;
-import java.util.Collections;
 import java.util.HashSet;
 import java.util.Iterator;
-import java.util.Set;
 
 import com.hgames.core.Utils;
 import com.hgames.core.gridelement.IAnimate;
@@ -21,7 +18,7 @@ public interface IGroup extends Serializable {
 	/**
 	 * @return The group's members. They can be {@link IAnimate#isDead() dead}.
 	 */
-	public Set<IAnimate> getMembers();
+	public HashSet<IAnimate> getMembers();
 
 	/**
 	 * @author smelC
@@ -65,8 +62,7 @@ public interface IGroup extends Serializable {
 		}
 
 		/**
-		 * @return On how many to roll (excluded), and have a group at {@code 0}
-		 *         .
+		 * @return On how many to roll (excluded), and have a group at {@code 0} .
 		 */
 		/* FIXME CH This should likely be depth-dependent */
 		public int getProbability() {
@@ -94,19 +90,23 @@ public interface IGroup extends Serializable {
 	 */
 	public static class Impl implements IGroup {
 
-		/** An immutable set */
-		protected final Set<IAnimate> members;
+		protected final HashSet<IAnimate> members;
 
 		private static final long serialVersionUID = 8715329029870372196L;
 
-		public Impl(Collection<? extends IAnimate> members) {
-			final Set<IAnimate> builder = new HashSet<>(members.size());
-			builder.addAll(members);
-			this.members = Collections.unmodifiableSet(builder);
+		/** A group with some content */
+		public Impl(HashSet<IAnimate> members) {
+			this.members = members;
+		}
+
+		/** A group with a single animate */
+		public Impl(IAnimate animate) {
+			this.members = new HashSet<IAnimate>();
+			this.members.add(animate);
 		}
 
 		@Override
-		public Set<IAnimate> getMembers() {
+		public HashSet<IAnimate> getMembers() {
 			return members;
 		}
 
