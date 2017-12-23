@@ -44,7 +44,7 @@ public class MonsterGeneratorTest {
 		final DMMonsterGenerator gen = new DMMonsterGenerator(mf, depth);
 		print(indent, gen.getClass(), msgs, gen.getMonsters(rng, NB_MONSTERS), depth);
 
-		final IMonstersGenerator<MKind, IAnimate> newGen = new DMNewNewMonsterGenerator()
+		final IMonstersGenerator<MKind, IAnimate> newGen = new DMNewNewMonsterGenerator(rng)
 				.getDepthSpecificGenerator(depth, false);
 		final List<IAnimate> acc = new ArrayList<IAnimate>(NB_MONSTERS);
 		newGen.generate(mf, rng, acc, NB_MONSTERS);

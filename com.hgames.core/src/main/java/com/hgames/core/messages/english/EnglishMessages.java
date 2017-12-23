@@ -1832,7 +1832,8 @@ public final class EnglishMessages extends MessagesSkeleton {
 	}
 
 	@Override
-	public String theFooIsUnaffectedByTheBeamFiredBy(IAnimate hit, BeamSpellKind bsk, IAnimate caster) {
+	protected String theFooIsUnaffectedByTheBeamFiredBy(IAnimate hit, BeamSpellKind bsk,
+			/* @Nullable */ IAnimate caster) {
 		final StringBuilder result = new StringBuilder();
 		final boolean hitIsPlayer = hit.isPlayer();
 		if (hitIsPlayer)
@@ -1862,7 +1863,12 @@ public final class EnglishMessages extends MessagesSkeleton {
 		case VAMPIRISM:
 			break;
 		}
-		result.append("beam ");
+		result.append("beam");
+		if (caster == null) {
+			result.append(".");
+			return result.toString();
+		}
+		result.append(" ");
 		if (caster.isPlayer()) {
 			if (hitIsPlayer && caster != hit)
 				result.append("fired by the other player");
@@ -1875,7 +1881,7 @@ public final class EnglishMessages extends MessagesSkeleton {
 	}
 
 	@Override
-	public String theFooIsAffectedByTheBeamFiredBy(IAnimate hit, BeamSpellKind bsk, IAnimate caster) {
+	protected String theFooIsAffectedByTheBeamFiredBy(IAnimate hit, BeamSpellKind bsk, IAnimate caster) {
 		final StringBuilder result = new StringBuilder();
 		final boolean hitIsPlayer = hit.isPlayer();
 		if (hitIsPlayer)
@@ -1907,6 +1913,10 @@ public final class EnglishMessages extends MessagesSkeleton {
 			else
 				result.append("'s life is sucked out");
 			break;
+		}
+		if (caster == null) {
+			result.append(".");
+			return result.toString();
 		}
 		result.append(" as ");
 		if (hitIsPlayer)

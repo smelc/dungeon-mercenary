@@ -486,12 +486,15 @@ public interface IMessages extends com.hgames.rhogue.messages.IMessages {
 	public String theFooSkinBurnsAsHesHitByFireboltOrSlayingProjectile(IAnimate hit, ProjectileSpellKind psk,
 			boolean dies);
 
-	public String theFooIsAffectedOrNotByTheBeamFiredBy(IAnimate hit, BeamSpellKind bsk, IAnimate caster,
-			boolean affected);
-
-	public String theFooIsUnaffectedByTheBeamFiredBy(IAnimate hit, BeamSpellKind bsk, IAnimate caster);
-
-	public String theFooIsAffectedByTheBeamFiredBy(IAnimate hit, BeamSpellKind bsk, IAnimate caster);
+	/**
+	 * @param hit
+	 * @param bsk
+	 * @param caster
+	 *            null if not visible.
+	 * @param affected
+	 */
+	public String theFooIsAffectedOrNotByTheBeamFiredBy(IAnimate hit, BeamSpellKind bsk,
+			/* @Nullable */ IAnimate caster, boolean affected);
 
 	public String theFooUsesJump(IAnimate jumper, /* @Nullable */ IAnimate jumpedAbove);
 

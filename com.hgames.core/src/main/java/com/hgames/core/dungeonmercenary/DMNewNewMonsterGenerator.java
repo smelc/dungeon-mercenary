@@ -65,6 +65,7 @@ import com.hgames.rhogue.zone.SingleCellZone;
 import com.hgames.rhogue.zone.Zone;
 
 import squidpony.squidmath.Coord;
+import squidpony.squidmath.RNG;
 
 /**
  * The mosnter generator used in Dungeon Mercenary.
@@ -111,14 +112,18 @@ public class DMNewNewMonsterGenerator implements HMonstersGenerator, Serializabl
 	 */
 	protected transient EnumMap<MKind, Team> teams;
 
+	private final boolean masterOfRats;
+
 	private static final long serialVersionUID = -2192333840171035791L;
 
 	// FIXME Add CHAOS_DANCER, KNIGHT, and PINK_SPIDER
 
-	public DMNewNewMonsterGenerator() {
+	public DMNewNewMonsterGenerator(RNG stable) {
 		this.generateds = EnumMultiset.noneOf(MKind.class);
 		this.sleepers = EnumMultiset.noneOf(MKind.class);
 		this.teams = new EnumMap<MKind, Team>(MKind.class);
+		/* 1/4 chance to have a master of rats */
+		this.masterOfRats = true; // stable.nextInt(4) == 0;
 	}
 
 	@Override
@@ -226,6 +231,7 @@ public class DMNewNewMonsterGenerator implements HMonstersGenerator, Serializabl
 			teams.put(WHITE_GHOST, Team.NEUTRAL);
 			return MGGBuilder.list(mset);
 		} else if (depth == 2) {
+			// FIXME CH Add rat group if masterOfRats holds
 			final ProbabilityTable<IMonstersGroupGenerator<MKind, IAnimate>> table = ProbabilityTable.create(5);
 			table.add(CHAOS_DOG, 1);
 			table.add(KOBOLD, 3);
@@ -235,6 +241,7 @@ public class DMNewNewMonsterGenerator implements HMonstersGenerator, Serializabl
 			sleepers.add(CHAOS_FAIRY); // see #configure methods too
 			return MonstersGenerator.create(must, or(table));
 		} else if (depth == 3) {
+			// FIXME CH Add rat group if masterOfRats holds
 			final ProbabilityTable<IMonstersGroupGenerator<MKind, IAnimate>> table = ProbabilityTable.create(5);
 			table.add(CHAOS_DOG, 2);
 			table.add(KOBOLD, 3);
@@ -255,19 +262,16 @@ public class DMNewNewMonsterGenerator implements HMonstersGenerator, Serializabl
 			table.add(CHAOS_FAIRY, 1);
 			table.add(roulette(GOBLIN, GOBLINS_SPICING), 4);
 			table.add(ORC, 2);
-			final IMonstersGroupGenerator<MKind, IAnimate> base = or(table);
-			if (generateds.contains(MKind.MASTER_OF_RATS)) {
-				assert exotic;
-				return base;
-			}
-			final IMonstersGroupGenerator<MKind, IAnimate> maybe;
-			assert depth == GreyCastleGridColors.GREY_CASTLE_END_DEPTH;
-			final EnumMultiset<MKind> ratsNFriend = EnumMultiset.noneOf(MKind.class);
-			ratsNFriend.add(MKind.MASTER_OF_RATS);
-			ratsNFriend.multiAdd(MKind.RAT, 6);
-			maybe = MGGBuilder.list(ratsNFriend);
-			/* 1/4 chance to have a master of rats */
-			return MonstersGenerator.create(IMonstersGroupGenerator.AndMaybe.create(base, new Grouper(maybe), 4));
+			final IMonstersGroupGenerator<MKind, IAnimate> rmaster;
+			if (masterOfRats && !exotic) {
+				assert depth == GreyCastleGridColors.GREY_CASTLE_END_DEPTH;
+				final EnumMultiset<MKind> ratsNFriend = EnumMultiset.noneOf(MKind.class);
+				ratsNFriend.add(MKind.MASTER_OF_RATS);
+				ratsNFriend.multiAdd(MKind.RAT, 6);
+				rmaster = MGGBuilder.list(ratsNFriend);
+			} else
+				rmaster = null;
+			return MonstersGenerator.create(rmaster, or(table));
 		} else if (depth == 5) {
 			final ProbabilityTable<IMonstersGroupGenerator<MKind, IAnimate>> table = ProbabilityTable.create(5);
 			table.add(KOBOLD, 1);

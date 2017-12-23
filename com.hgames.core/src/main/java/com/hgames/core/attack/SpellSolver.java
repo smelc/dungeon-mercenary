@@ -563,9 +563,7 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 		throw Utils.newUnmatchedMapCellKind(mc);
 	}
 
-	/**
-	 * The player can change level during this call.
-	 */
+	/** The player can change level during this call. */
 	private boolean applyForceOn(/* @Nullable */ IAnimate walker) {
 		if (walker == null)
 			return false;
@@ -573,7 +571,8 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 		final boolean immune = walker.getRace().isImmuneTo(RunicKind.FORCE);
 		if (immune) {
 			if (visibleByPlayersFOV(walker))
-				addInfo(game.getMessages().theFooIsUnaffectedByTheBeamFiredBy(walker, BeamSpellKind.FORCE, attacker));
+				addInfo(game.getMessages().theFooIsAffectedOrNotByTheBeamFiredBy(walker, BeamSpellKind.FORCE, attacker,
+						false));
 			return false;
 		}
 
@@ -665,8 +664,8 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 		if (animate.getRace().isImmuneTo(RunicKind.LIGHTNING)) {
 			if (visibleByPlayersFOV(animate))
 				// XXX Could filter visibility
-				addInfo(game.getMessages().theFooIsUnaffectedByTheBeamFiredBy(animate, BeamSpellKind.LIGHTNING,
-						attacker));
+				addInfo(game.getMessages().theFooIsAffectedOrNotByTheBeamFiredBy(animate, BeamSpellKind.LIGHTNING,
+						attacker, false));
 			return false;
 		}
 		final /* @Nullable */ Level<?> level = animate.getLevel();
@@ -1028,11 +1027,11 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 			return attacker.isPlayer();
 		final boolean affected = !spellTarget.getRace().isImmuneTo(rk);
 		if (visibleByPlayersFOV(spellTarget)) {
-			// XXX Could filter attacker and target visibility
 			final IMessages msgs = game.getMessages();
 			final BeamSpellKind bsk = BeamSpellKind.POISON;
-			addInfo(affected ? msgs.theFooLooksSick(spellTarget)
-					: msgs.theFooIsAffectedOrNotByTheBeamFiredBy(spellTarget, bsk, attacker, affected));
+			final boolean attackerVisible = visibleByPlayersFOV(attacker);
+			addInfo(msgs.theFooIsAffectedOrNotByTheBeamFiredBy(spellTarget, bsk, attackerVisible ? attacker : null,
+					affected));
 			if (affected)
 				wakeUp(spellTarget);
 		}

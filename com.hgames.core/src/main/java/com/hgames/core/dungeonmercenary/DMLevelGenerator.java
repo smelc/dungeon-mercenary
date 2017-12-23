@@ -113,7 +113,7 @@ public class DMLevelGenerator<T> implements LevelGenerator<T> {
 		// FIXME CH Make these dragons sleepy
 		this.dragonsDenAtPenUltimateDepth = Boolean.FALSE && !headless;
 
-		this.img = new DMNewNewMonsterGenerator();
+		this.img = new DMNewNewMonsterGenerator(stable);
 		if (mastersOfficeAtDepth3)
 			img.markGenerated(MKind.KOBOLD_WIZARD);
 		this.quests = new DMQuestGenerator(stable, players);
