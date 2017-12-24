@@ -123,7 +123,7 @@ public class DMNewNewMonsterGenerator implements HMonstersGenerator, Serializabl
 		this.sleepers = EnumMultiset.noneOf(MKind.class);
 		this.teams = new EnumMap<MKind, Team>(MKind.class);
 		/* 1/4 chance to have a master of rats */
-		this.masterOfRats = true; // stable.nextInt(4) == 0;
+		this.masterOfRats = stable.nextInt(4) == 0;
 	}
 
 	@Override
@@ -231,14 +231,15 @@ public class DMNewNewMonsterGenerator implements HMonstersGenerator, Serializabl
 			teams.put(WHITE_GHOST, Team.NEUTRAL);
 			return MGGBuilder.list(mset);
 		} else if (depth == 2) {
-			// FIXME CH Add rat group if masterOfRats holds
 			final ProbabilityTable<IMonstersGroupGenerator<MKind, IAnimate>> table = ProbabilityTable.create(5);
 			table.add(CHAOS_DOG, 1);
 			table.add(KOBOLD, 3);
 			table.add(roulette(GOBLIN, GOBLIN_LEADER), 3);
 			table.add(RAT, 6);
-			final IMonstersGroupGenerator<MKind, IAnimate> must = CHAOS_FAIRY;
+			IMonstersGroupGenerator<MKind, IAnimate> must = CHAOS_FAIRY;
 			sleepers.add(CHAOS_FAIRY); // see #configure methods too
+			if (masterOfRats)
+				must = MGGBuilder.and(must, new Grouper(MGGBuilder.<MKind, IAnimate>list(RAT, 4, 4)));
 			return MonstersGenerator.create(must, or(table));
 		} else if (depth == 3) {
 			// FIXME CH Add rat group if masterOfRats holds
@@ -247,13 +248,15 @@ public class DMNewNewMonsterGenerator implements HMonstersGenerator, Serializabl
 			table.add(KOBOLD, 3);
 			table.add(roulette(GOBLIN, or(GOBLIN_LEADER, GOBLIN_NINJA)), 3);
 			table.add(RAT, 4);
-			final IMonstersGroupGenerator<MKind, IAnimate> must = MGGBuilder.and(BABY_DRAGONS, TOTEMS);
+			IMonstersGroupGenerator<MKind, IAnimate> must = MGGBuilder.and(BABY_DRAGONS, TOTEMS);
 			// Baby dragon is sleeping
 			for (DragonColor dcolor : DragonColor.values()) {
 				final MKind mk = dcolor.toMKind(true);
 				if (mk != null)
 					sleepers.add(mk);
 			}
+			if (masterOfRats)
+				must = MGGBuilder.and(must, new Grouper(MGGBuilder.<MKind, IAnimate>list(RAT, 5, 5)));
 			return MonstersGenerator.create(must, or(table));
 		} else if (depth == 4) {
 			final ProbabilityTable<IMonstersGroupGenerator<MKind, IAnimate>> table = ProbabilityTable.create(5);

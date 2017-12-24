@@ -11,6 +11,7 @@ import com.hgames.core.attack.IAttacker.AttackerKind;
 import com.hgames.core.attack.LightningSolver.LightningTrigger;
 import com.hgames.core.attack.force.ForceSolver;
 import com.hgames.core.effect.EffectKind;
+import com.hgames.core.effect.HEffect;
 import com.hgames.core.game.Game;
 import com.hgames.core.game.IGame.ColorFilterKind;
 import com.hgames.core.gridelement.Animates;
@@ -367,6 +368,8 @@ public class ContactAttackSolver<T> extends BinaryAttackSolverSkeleton<T> {
 		handleParalysis(Item.Util.getLevel(w, RunicKind.PARALYSIS), detail, trigger);
 
 		handlePoison(Item.Util.getLevel(w, RunicKind.POISON), detail, trigger);
+
+		handlePoisonous(detail, trigger);
 
 		/*
 		 * Because force is resolved after paralysis, it can send flying a paralyzed
@@ -836,6 +839,22 @@ public class ContactAttackSolver<T> extends BinaryAttackSolverSkeleton<T> {
 			}
 			wakeUp(hit);
 		}
+	}
+
+	/**
+	 * The runic level to which {@link EffectKind#MASTER_OF_RATS_POISONOUS} is
+	 * equivalent to.
+	 */
+	public static final int POISONOUS_LEVEL = 3;
+
+	private void handlePoisonous(RNG detail, Trigger trigger) {
+		final Attributes attrs = attacker.getAttributes();
+		if (attrs == null)
+			return;
+		final HEffect effect = attrs.getEffect(EffectKind.MASTER_OF_RATS_POISONOUS);
+		if (effect == null)
+			return;
+		handlePoison(POISONOUS_LEVEL, detail, trigger);
 	}
 
 	/**

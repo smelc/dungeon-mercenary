@@ -83,7 +83,7 @@ public class EnglishMonstersPitch implements IMonstersPitch {
 		case RAT:
 			return "This rat has a long tail and a cute nose. It wants to attack you with its teeth.";
 		case MASTER_OF_RATS:
-			return "This old man is wearing a cloak made of rat pelt. His perfume clearly suggests he spent too much time with in this filthy dungeon.";
+			return "This old man is wearing a cloak made of rat pelt. His perfume clearly suggests he spent too much time in this filthy dungeon, surrounded by its disgusting friends.";
 		case RED_DRAGON:
 			return "This red dragon has claws that pierce the ground like it was soft sand. Its eyes shimmer with rage.";
 		case SKELETON:
@@ -146,7 +146,7 @@ public class EnglishMonstersPitch implements IMonstersPitch {
 			result.append("seems as hard as a rock. Its surface has been polished by the passing of years.");
 			break;
 		}
-		// FIXME 
+		// FIXME
 		result.append(".");
 		return result.toString();
 	}

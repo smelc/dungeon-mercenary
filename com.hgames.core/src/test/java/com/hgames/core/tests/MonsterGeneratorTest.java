@@ -28,7 +28,7 @@ public class MonsterGeneratorTest {
 
 	public static void main(String[] args) {
 		final IMessages msgs = new EnglishMessages();
-		for (int depth = 2; depth < 4; depth++) {
+		for (int depth = 2; depth <= 4; depth++) {
 			System.out.println("=== Depth " + depth + " ===");
 			for (int seed = 32; seed < 38; seed++) {
 				System.out.println(" --- Seed " + seed + "---");

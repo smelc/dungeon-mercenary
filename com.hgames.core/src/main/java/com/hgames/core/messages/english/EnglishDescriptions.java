@@ -282,8 +282,9 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 				result.addText("s");
 			result.addText(".");
 		}
+		boolean some = false;
+		final Attributes attrs = animate.getAttributes();
 		{
-			boolean some = false;
 			if (mk.isAnimatedPurelyByMagic()) {
 				if (!result.isEmpty())
 					result.addEmptyLine();
@@ -302,9 +303,22 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 				result.addText(" hit point" + (regen == 1 ? "" : "s") + " per turn.");
 				some |= true;
 			}
+			if (attrs != null && attrs.getEffect(EffectKind.MASTER_OF_RATS_POISONOUS) != null) {
+				if (!some)
+					result.addEmptyLine();
+				result.addText("This monster is ");
+				result.addColoredText("poisonous", RunicKind.POISON.getColor());
+				result.addText(": on every hit, ");
+				final IColoredString<IColor> buf = IColoredString.Impl.create();
+				describePoison(buf, ContactAttackSolver.POISONOUS_LEVEL, true, null);
+				buf.append('.');
+				result.addText(buf);
+				some |= true;
+			}
 		}
-		final Attributes attrs = animate.getAttributes();
 		if (attrs != null && attrs.hasSpellBook()) {
+			if (some)
+				result.addEmptyLine();
 			final SpellBook spellBook = animate.getAttributes().getSpellBook();
 			assert spellBook != null; // By attrs.hasSpellBook
 			final Collection<Spell> spells = spellBook.getSpells();
@@ -1439,20 +1453,20 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 		}
 	}
 
-	private void describePoison(IColoredString<IColor> buf, final int level, boolean attack, String boostIntro) {
+	private void describePoison(IColoredString<IColor> buf, final int level, boolean attack,
+			/* @Nullable */ String boostIntro) {
 		buf.append("the " + (attack ? "adversary" : "attacker") + " gets ", null);
 		final IColor c = RunicKind.POISON.getColor();
 		buf.append("poisoned", c);
-		buf.append(" during ", null);
+		buf.append(" during ");
 		buf.appendInt(level, DAMAGE);
-		buf.append(" turn", null);
+		buf.append(" turn");
 		if (1 < level)
-			buf.append('s', null);
-		buf.append(". When ", null);
+			buf.append('s');
+		buf.append(". When ");
 		buf.append("poisoned", c);
 		buf.append(
-				" the adversay suffers, every turn, as many damages as the remaining duration of the poison, i.e. with this runic it'll suffer a total of ",
-				null);
+				", the adversay suffers every turn as many damages as the remaining duration of the poison, i.e. it'll suffer a total of ");
 		final int damage = Spell.SpellKind.getDamages(SpellKind.POISON, level);
 		buf.appendInt(damage, DAMAGE);
 		buf.append(" damage", null);
