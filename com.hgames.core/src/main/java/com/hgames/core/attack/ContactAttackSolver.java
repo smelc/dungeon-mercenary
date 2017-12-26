@@ -647,7 +647,7 @@ public class ContactAttackSolver<T> extends BinaryAttackSolverSkeleton<T> {
 
 		final boolean attack = trigger.isAttack();
 		final IAnimate hit = attack ? attacked : attacker;
-		if (hit.isDead() || hit.getRace().isImmuneTo(RunicKind.QUIETUS))
+		if (hit.isDead() || hit.isImmuneTo(RunicKind.QUIETUS, true))
 			/* Nothing to do */
 			return;
 
@@ -730,7 +730,7 @@ public class ContactAttackSolver<T> extends BinaryAttackSolverSkeleton<T> {
 			return;
 
 		final IMessages msgs = game.getMessages();
-		if (suckedAE.getRace().isImmuneTo(RunicKind.VAMPIRISM)) {
+		if (suckedAE.isImmuneTo(RunicKind.VAMPIRISM, true)) {
 			if (attack && visibleByPlayersFOV(suckedAE))
 				addInfo(msgs.fooIsUnaffectedByBlah(suckedAE, RunicKind.VAMPIRISM, item, suckingAE));
 			return;
@@ -794,7 +794,7 @@ public class ContactAttackSolver<T> extends BinaryAttackSolverSkeleton<T> {
 			return;
 		final boolean attack = trigger.isAttack();
 		final IAnimate hit = attack ? attacked : attacker;
-		if (hit.isDead() || hit.getRace().isImmuneTo(RunicKind.PARALYSIS))
+		if (hit.isDead() || hit.isImmuneTo(RunicKind.PARALYSIS, true))
 			/* Nothing to do */
 			return;
 		final IAnimate dealer = attack ? attacker : attacked;
@@ -871,7 +871,7 @@ public class ContactAttackSolver<T> extends BinaryAttackSolverSkeleton<T> {
 		if (level <= 0)
 			return false;
 
-		if (hit.isDead() || hit.getRace().isImmuneTo(RunicKind.POISON))
+		if (hit.isDead() || hit.isImmuneTo(RunicKind.POISON, true))
 			/* Nothing to do */
 			return false;
 

@@ -3469,6 +3469,48 @@ public final class EnglishMessages extends MessagesSkeleton {
 	}
 
 	@Override
+	public String theFooDrinksThePoisonImmunityPotion(IAnimate drinker, boolean drinkOrSpill, boolean poisonWearsOut) {
+		final StringBuilder result = new StringBuilder();
+		final MKind mk = drinker.getMonsterKind();
+		if (drinker.isPlayer()) {
+			if (drinkOrSpill) {
+				result.append("You drink the ");
+				result.append(en_presentPotion(Potion.POISON_IMMUNITY));
+				result.append(" potion and");
+			} else {
+				result.append("As the ");
+				result.append(en_presentPotion(Potion.POISON_IMMUNITY));
+				result.append(" potion pour over you, you");
+			}
+			result.append(" feel ");
+			if (poisonWearsOut)
+				result.append("that the poison in your veins wears out.");
+			else
+				result.append("immune to poisoning.");
+		} else {
+			if (drinkOrSpill) {
+				result.append("The ");
+				result.append(presentMonsterKind(mk));
+				result.append(" drinks the ");
+				result.append(en_presentPotion(Potion.POISON_IMMUNITY));
+				result.append(" potion");
+			} else {
+				result.append("The ");
+				result.append(en_presentPotion(Potion.POISON_IMMUNITY));
+				result.append(" potion pours over the ");
+				result.append(presentMonsterKind(mk));
+			}
+			if (poisonWearsOut) {
+				result.append(" and ");
+				result.append(toSubjectPronoun(getGender(mk)));
+				result.append(" starts looking better");
+			}
+			result.append(".");
+		}
+		return result.toString();
+	}
+
+	@Override
 	public String theFooDrinksTheStoneHeartPotion(IAnimate ae, boolean drinkOrSpill) {
 		final StringBuilder result = new StringBuilder();
 		if (ae.isPlayer()) {
@@ -3736,6 +3778,8 @@ public final class EnglishMessages extends MessagesSkeleton {
 			return "burning";
 		case PERMANENTLY_TELEPATHIC:
 			return pastPerfect ? "permanently telepathic" : "permanent telepathy";
+		case POISON_IMMUNE:
+			return pastPerfect ? "poison immuned" : "poison immunity";
 		case POISONED:
 			return pastPerfect ? "poisoned" : "poison";
 		case MASTER_OF_RATS_POISONOUS:
@@ -3892,6 +3936,8 @@ public final class EnglishMessages extends MessagesSkeleton {
 			return "many colors";
 		case NEGATION:
 			return "negation";
+		case POISON_IMMUNITY:
+			return "poison immunity";
 		case STONE_HEART:
 			return "stone heart";
 		case TELEPATHY:

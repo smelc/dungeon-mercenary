@@ -82,7 +82,10 @@ public class Hunting {
 		return huntTarget(mte, mas, mas.getHunted());
 	}
 
-	/** @return Whether frustration must be increased. */
+	/**
+	 * @return Whether frustration must be increased. Something may have been done
+	 *         nevertheless.
+	 */
 	static <T> boolean huntTarget(AIForAll<T> mte, PathHolder mas, IAnimate hunted) {
 		if (mte.tryDrinkPotion())
 			return false;
@@ -157,7 +160,8 @@ public class Hunting {
 		final List<Coord> path;
 
 		final Coord target = hunted.toCoord();
-		if (mpos.isAdjacent(target)) {
+		final boolean adjacentToTarget = mpos.isAdjacent(target);
+		if (adjacentToTarget) {
 			if (preferredDistance <= 1 || monster.isMostlyContactFighter()) {
 				/*
 				 * Let's hit 'target' or do the last move if blocked by a diagonal obstacle
@@ -230,9 +234,15 @@ public class Hunting {
 			}
 		}
 
-		if (path == null || path.isEmpty())
+		if (path == null || path.isEmpty()) {
 			/* Frustration must be increased */
+			if (adjacentToTarget) {
+				assert 1 < preferredDistance || !monster.isMostlyContactFighter() : "Monster should have hit before";
+				mte.goToOrHit(target, true);
+			}
+
 			return true;
+		}
 
 		/* Give path's ownership to 'mas' */
 		mas.setPath(path);

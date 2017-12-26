@@ -306,11 +306,14 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 			if (attrs != null && attrs.getEffect(EffectKind.MASTER_OF_RATS_POISONOUS) != null) {
 				if (!some)
 					result.addEmptyLine();
+				final int level = ContactAttackSolver.POISONOUS_LEVEL;
 				result.addText("This monster is ");
 				result.addColoredText("poisonous", RunicKind.POISON.getColor());
-				result.addText(": on every hit, ");
+				result.addText(": with ");
+				result.addText(String.valueOf(IRunic.Util.probability(RunicKind.POISON, level)));
+				result.addText("% probability, ");
 				final IColoredString<IColor> buf = IColoredString.Impl.create();
-				describePoison(buf, ContactAttackSolver.POISONOUS_LEVEL, true, null);
+				describePoison(buf, level, true, null);
 				buf.append('.');
 				result.addText(buf);
 				some |= true;
@@ -705,6 +708,30 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 			buf.addText(" (such monsters are: ");
 			addMKindList(buf, MKind.getAnimatedPurelyByMagic(), MKind.ANIMATED_PURELY_BY_MAGIC_COLOR, false, true);
 			buf.addText(").");
+			break;
+		}
+		case POISON_IMMUNITY: {
+			buf.addText("This potion of ");
+			final IColor c = p.getIColor();
+			buf.addColoredText(messages.en_presentPotion(p), c);
+			buf.addText(
+					" was independently discovered by many tribes and races, in particular those that were often fighting evil imbued rats in the deepest dungeons.");
+			buf.addEmptyLine();
+			buf.addText("Drinking it would ");
+			final Attributes attrs = ae.getAttributes();
+			if (attrs != null && 0 < attrs.getPoisoningDuration()) {
+				buf.addColoredText("clear your current poisoning", POSITIVE);
+				buf.addText(" and ");
+			}
+			buf.addColoredText("make you immune to poison", POSITIVE);
+			buf.addText(" for ");
+			buf.addText(String.valueOf(PotionSolver.POISON_IMMUNITY_DURATION));
+			buf.addText(" turn");
+			if (0 < PotionSolver.POISON_IMMUNITY_DURATION)
+				buf.addText("s");
+			buf.addText(".");
+			buf.addEmptyLine();
+			buf.addText("Throwing it would have the same effect on creatures spilt on.");
 			break;
 		}
 		case TELEPATHY: {

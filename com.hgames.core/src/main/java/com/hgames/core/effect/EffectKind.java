@@ -7,6 +7,7 @@ import com.hgames.core.Colors;
 import com.hgames.core.Utils;
 import com.hgames.core.item.IRunic.RunicKind;
 import com.hgames.core.item.potion.Potion;
+import com.hgames.core.item.potion.PotionSolver;
 import com.hgames.lib.color.IColor;
 import com.hgames.lib.color.ImmutableIColor;
 
@@ -35,6 +36,8 @@ public enum EffectKind {
 	PERMANENTLY_TELEPATHIC,
 	/** Some protection */
 	PROTECTION,
+	/** Immune to poison */
+	POISON_IMMUNE,
 	/** Poisoned */
 	POISONED,
 	/** Poisonous */
@@ -90,6 +93,7 @@ public enum EffectKind {
 		case MONOCHROMATISM:
 		case ON_FIRE:
 		case PARALYSIS:
+		case POISON_IMMUNE:
 		case POISONED:
 		case SLOWNESS:
 		case SPECIAL_ATTACK_COOLDOWN:
@@ -111,6 +115,8 @@ public enum EffectKind {
 		case MANY_COLORS:
 		case TELEPATHY:
 			return 50;
+		case POISON_IMMUNE:
+			return PotionSolver.POISON_IMMUNITY_DURATION;
 		case BLOOD_LUST:
 		case ON_FIRE:
 		case PROTECTION:
@@ -146,6 +152,7 @@ public enum EffectKind {
 		case ON_FIRE:
 		case PERMANENTLY_TELEPATHIC:
 		case MASTER_OF_RATS_POISONOUS:
+		case POISON_IMMUNE:
 		case PROTECTION:
 		case STONE_HEART:
 		case TELEPATHY:
@@ -167,6 +174,7 @@ public enum EffectKind {
 		switch (this) {
 		case DASH_COOLDOWN:
 		case PERMANENTLY_TELEPATHIC:
+		case POISON_IMMUNE:
 		case SPECIAL_ATTACK_COOLDOWN:
 		case STONE_HEART:
 		case MASTER_OF_RATS_POISONOUS:
@@ -206,6 +214,7 @@ public enum EffectKind {
 		case POISONED:
 		case MASTER_OF_RATS_POISONOUS:
 		case PROTECTION:
+		case POISON_IMMUNE:
 		case SLOWNESS:
 		case SPECIAL_ATTACK_COOLDOWN:
 		case STONE_HEART:
@@ -227,6 +236,7 @@ public enum EffectKind {
 		switch (this) {
 		case PARALYSIS:
 			return RunicKind.PARALYSIS;
+		case POISON_IMMUNE:
 		case POISONED:
 		case MASTER_OF_RATS_POISONOUS:
 			return RunicKind.POISON;
@@ -283,6 +293,7 @@ public enum EffectKind {
 		case PARALYSIS:
 			base = RunicKind.PARALYSIS.getColor();
 			break;
+		case POISON_IMMUNE:
 		case POISONED:
 		case MASTER_OF_RATS_POISONOUS:
 			base = RunicKind.POISON.getColor();

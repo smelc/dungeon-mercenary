@@ -79,7 +79,7 @@ public class SpellPreview {
 				final IAnimate walker = cof.getWalker();
 				final RunicKind rk = RunicKind.ofSpellKind(sk);
 				assert rk != null;
-				return walker != null && walker.getRace().isImmuneTo(rk);
+				return walker != null && walker.isImmuneTo(rk, true);
 			case WALL:
 				return false;
 			}

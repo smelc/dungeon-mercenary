@@ -568,7 +568,7 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 		if (walker == null)
 			return false;
 
-		final boolean immune = walker.getRace().isImmuneTo(RunicKind.FORCE);
+		final boolean immune = walker.isImmuneTo(RunicKind.FORCE, true);
 		if (immune) {
 			if (visibleByPlayersFOV(walker))
 				addInfo(game.getMessages().theFooIsAffectedOrNotByTheBeamFiredBy(walker, BeamSpellKind.FORCE, attacker,
@@ -661,7 +661,7 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 		if (animate.isDead())
 			/* Nothing to do */
 			return false;
-		if (animate.getRace().isImmuneTo(RunicKind.LIGHTNING)) {
+		if (animate.isImmuneTo(RunicKind.LIGHTNING, true)) {
 			if (visibleByPlayersFOV(animate))
 				// XXX Could filter visibility
 				addInfo(game.getMessages().theFooIsAffectedOrNotByTheBeamFiredBy(animate, BeamSpellKind.LIGHTNING,
@@ -1025,7 +1025,10 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 		if (spellTarget == null)
 			/* Because a player can cast a spell on a useless cell */
 			return attacker.isPlayer();
-		final boolean affected = !spellTarget.getRace().isImmuneTo(rk);
+		/*
+		 * Consider dynamic immunities, because hey it's for the description, real stuff
+		 */
+		final boolean affected = !spellTarget.isImmuneTo(rk, true);
 		if (visibleByPlayersFOV(spellTarget)) {
 			final IMessages msgs = game.getMessages();
 			final BeamSpellKind bsk = BeamSpellKind.POISON;
@@ -1052,7 +1055,7 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 		if (spellTarget == null)
 			affected = false;
 		else {
-			affected = !spellTarget.getRace().isImmuneTo(rk);
+			affected = !spellTarget.isImmuneTo(rk, true);
 			if (visibleByPlayersFOV(spellTarget))
 				addInfo(global.messages.theFooIsAffectedOrNotByTheBeamFiredBy(spellTarget, bsk, attacker, affected));
 		}
@@ -1071,7 +1074,7 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 		final IAnimate spellTarget = genericSolveOffensiveBeamSpell(color, null, false);
 		if (spellTarget == null)
 			return false;
-		final boolean affected = !spellTarget.getRace().isImmuneTo(rk);
+		final boolean affected = !spellTarget.isImmuneTo(rk, true);
 		if (affected) {
 			final int maxSuckedOut = SpellKind.getDamages(SpellKind.VAMPIRISM, spell.getEffectiveLevel());
 			int actuallySuckedOut = spellTarget.getHealth();
@@ -1225,7 +1228,7 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 		if (spellTarget == null)
 			/* Because a player can cast a spell on a useless cell */
 			return attacker.isPlayer();
-		final boolean affected = !spellTarget.getRace().isImmuneTo(rk);
+		final boolean affected = !spellTarget.isImmuneTo(rk, true);
 		if (visibleByPlayersFOV(spellTarget)) {
 			// XXX Could filter attacker and target visibility
 			addInfo(game.getMessages().theFooIsAffectedOrNotByTheBeamFiredBy(spellTarget, bsk, attacker, affected));
@@ -1275,16 +1278,14 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 		if (addAnimation)
 			addTintOrBeamAnimation(acoord, color, tcoord);
 		final IAnimate walker = attacker.getLevel().extras.getWalkerAt(tcoord);
-		if (walker != null && tek != null && !immuneTo(walker, tek))
+		if (walker != null && tek != null && !immuneTo(walker, tek, true))
 			walker.getAttributes().addTemporaryEffect(tek, spell.getDuration());
 		return walker;
 	}
 
-	private boolean immuneTo(IAnimate animate, EffectKind tek) {
+	private boolean immuneTo(IAnimate animate, EffectKind tek, boolean considerDynamics) {
 		final RunicKind rk = tek.toRunicKind();
-		if (rk == null)
-			return false;
-		return animate.getRace().isImmuneTo(rk);
+		return rk != null && animate.isImmuneTo(rk, considerDynamics);
 	}
 
 	/**

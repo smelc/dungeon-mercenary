@@ -5,11 +5,12 @@ import com.hgames.core.Utils;
 import com.hgames.core.game.GameExtras.ShortcutSuggestionKind;
 import com.hgames.core.gridelement.fiddle.Fiddled;
 import com.hgames.core.gridelement.fiddle.FiddledKind;
+import com.hgames.core.item.DistanceItem;
 import com.hgames.core.item.IRunic.RunicKind;
 import com.hgames.core.item.IRunics;
 import com.hgames.core.item.Item;
 import com.hgames.core.item.ItemAction;
-import com.hgames.core.item.DistanceItem;
+import com.hgames.lib.Arrays;
 import com.hgames.lib.color.IColor;
 
 /**
@@ -19,7 +20,7 @@ public enum Potion implements Fiddled, Item, DistanceItem {
 	/* If you add a kind, consider extending getRandomOnes() below */
 	/* Order is the one of presentation in the permanent inventory */
 	// WHen adding Protection, make it possible for the Knight's inventory
-	LIFE, HEALTH, FURY, TELEPATHY, MANY_COLORS, STONE_HEART, NEGATION;
+	LIFE, HEALTH, FURY, TELEPATHY, MANY_COLORS, STONE_HEART, NEGATION, POISON_IMMUNITY;
 
 	@Override
 	public char toDraw() {
@@ -33,6 +34,7 @@ public enum Potion implements Fiddled, Item, DistanceItem {
 		case TELEPATHY:
 			return '♠';
 		case NEGATION:
+		case POISON_IMMUNITY:
 			return '♦';
 		}
 		throw Utils.newUnmatchedISE(this);
@@ -135,6 +137,8 @@ public enum Potion implements Fiddled, Item, DistanceItem {
 			return com.hgames.lib.color.Colors.WHITE;
 		case NEGATION:
 			return Colors.NEGATION;
+		case POISON_IMMUNITY:
+			return RunicKind.POISON.getColor();
 		case STONE_HEART:
 			return Colors.STONE_HEART;
 		case TELEPATHY:
@@ -144,13 +148,15 @@ public enum Potion implements Fiddled, Item, DistanceItem {
 	}
 
 	/** The potions that are generated really randomly. */
-	public static final Potion[] RANDOM_ONES = new Potion[4];
+	public static final Potion[] RANDOM_ONES = new Potion[5];
 
 	static {
 		RANDOM_ONES[0] = FURY;
 		RANDOM_ONES[1] = TELEPATHY;
 		RANDOM_ONES[2] = NEGATION;
 		RANDOM_ONES[3] = MANY_COLORS;
+		RANDOM_ONES[4] = POISON_IMMUNITY;
+		assert !Arrays.anyNull(RANDOM_ONES);
 	}
 
 	/**

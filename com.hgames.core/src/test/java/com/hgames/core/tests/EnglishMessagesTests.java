@@ -144,6 +144,15 @@ public class EnglishMessagesTests {
 		}
 		System.out.println(msgs.theFooIsUnaffectedByTheProjectile(p1, null));
 		System.out.println(msgs.theFooIsUnaffectedByTheProjectile(sk, null));
+		System.out.println("---");
+		System.out.println(msgs.theFooDrinksThePoisonImmunityPotion(p1, true, true));
+		System.out.println(msgs.theFooDrinksThePoisonImmunityPotion(p1, false, true));
+		System.out.println(msgs.theFooDrinksThePoisonImmunityPotion(p1, true, false));
+		System.out.println(msgs.theFooDrinksThePoisonImmunityPotion(p1, false, false));
+		System.out.println(msgs.theFooDrinksThePoisonImmunityPotion(sk, true, true));
+		System.out.println(msgs.theFooDrinksThePoisonImmunityPotion(sk, false, true));
+		System.out.println(msgs.theFooDrinksThePoisonImmunityPotion(sk, true, false));
+		System.out.println(msgs.theFooDrinksThePoisonImmunityPotion(sk, false, false));
 	}
 
 }

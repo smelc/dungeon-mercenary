@@ -6,7 +6,9 @@ import com.hgames.core.attack.IAttacker;
 import com.hgames.core.color.IFGColorProvider;
 import com.hgames.core.gridelement.floor.AnimateOrItemOrTrap;
 import com.hgames.core.group.IGroup;
+import com.hgames.core.item.IRunic.RunicKind;
 import com.hgames.core.item.inventory.IInventory;
+import com.hgames.core.item.potion.Potion;
 import com.hgames.core.level.Level;
 import com.hgames.core.level.Movable;
 import com.hgames.core.lighting.HLightSource;
@@ -73,6 +75,15 @@ public interface IAnimate extends InRightPartElement, IAttacker, AnimateOrItemOr
 	public boolean isAt(Coord c);
 
 	public boolean isFlying();
+
+	/**
+	 * @param rk
+	 * @param considerDynamics
+	 *            Whether to consider dynamic immunities (such as
+	 *            {@link Potion#POISON_IMMUNITY}). Don't do it if you the querier
+	 *            doesn't have full knowledge of the target.
+	 */
+	public boolean isImmuneTo(RunicKind rk, boolean considerDynamics);
 
 	/**
 	 * @return The symbol with which this element is drawn.

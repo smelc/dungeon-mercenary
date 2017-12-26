@@ -28,8 +28,7 @@ public class EnglishMonstersPitch implements IMonstersPitch {
 		case BLUE_DRAGON:
 			return "The blue dragon causes all to tremble who see it. It spreads it's wings and roars; it sounds like an orchestra as it echoes through the caves.";
 		case CHAOS_DANCER:
-			// FIXME CHECK TRADUCTION à la cour
-			return "This chaos dancer is amazingly fast. His moves are fascinating. He would do well as a perverted king's amuser.";
+			return "This chaos dancer is amazingly fast. His moves are fascinating. He would do well as a perverted king's entertainer.";
 		case CHAOS_DOG:
 			return "You can feel this dog's anger. It's very fast, with sharp teeth. Watch out!";
 		case CHAOS_FAIRY:
@@ -136,18 +135,16 @@ public class EnglishMonstersPitch implements IMonstersPitch {
 			result.append("has purple drips of liquid on it.");
 			break;
 		case HASTE:
-			result.append("sparkles");
+			result.append("sparkles.");
 			break;
 		case REGENERATION:
 		case SLOWNESS:
-			result.append("is slowly pulsating");
+			result.append("is slowly pulsating.");
 			break;
 		case TOUGHNESS:
 			result.append("seems as hard as a rock. Its surface has been polished by the passing of years.");
 			break;
 		}
-		// FIXME
-		result.append(".");
 		return result.toString();
 	}
 

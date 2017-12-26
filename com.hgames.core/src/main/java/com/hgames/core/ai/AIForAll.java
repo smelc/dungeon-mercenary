@@ -554,6 +554,10 @@ public abstract class AIForAll<T> extends SkeletalAI<IAnimate> {
 				}
 			}
 			return false;
+		case POISON_IMMUNITY: {
+			final Attributes attrs = animate.getAttributes();
+			return attrs != null && 0 < attrs.getPoisoningDuration();
+		}
 		case NEGATION:
 		case TELEPATHY:
 			return false;
@@ -857,20 +861,22 @@ public abstract class AIForAll<T> extends SkeletalAI<IAnimate> {
 
 	private static int drinkPriority(Potion pk) {
 		switch (pk) {
-		case FURY:
-			return 3;
-		case HEALTH:
-			return 1;
 		case LIFE:
 			return 0;
-		case MANY_COLORS:
-			return 5;
-		case NEGATION:
-			return 4;
+		case HEALTH:
+			return 1;
 		case STONE_HEART:
 			return 2;
-		case TELEPATHY:
+		case POISON_IMMUNITY:
+			return 3;
+		case FURY:
+			return 4;
+		case NEGATION:
+			return 5;
+		case MANY_COLORS:
 			return 6;
+		case TELEPATHY:
+			return 7;
 		}
 		throw Utils.newUnmatchedISE(pk);
 	}

@@ -48,6 +48,10 @@ public interface IRace extends Serializable {
 
 	public/* @Nullable */RunicKind getWeakness();
 
+	/**
+	 * Shouldn't you be calling {@link IAnimate#isImmuneTo(RunicKind, boolean)}
+	 * instead ? To consider dynamic immunities ?
+	 */
 	public boolean isImmuneTo(RunicKind kind);
 
 	public boolean isUndead();

@@ -1,6 +1,7 @@
 package com.hgames.core.scheduling;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 
 import com.hgames.core.Global;
@@ -356,7 +357,7 @@ public final class BombOrBarrelEvent<T> extends IEvent.Skeleton<T> {
 					final EffectKind tek = bk.getTemporaryEffectKind();
 					final /* @Nullable */ RunicKind rk = tek.toRunicKind();
 
-					final List<IAnimate> affecteds = new ArrayList<IAnimate>();
+					List<IAnimate> affecteds = null;
 
 					for (Direction d : Direction.values()) {
 						final Coord close = source.translate(d);
@@ -368,8 +369,11 @@ public final class BombOrBarrelEvent<T> extends IEvent.Skeleton<T> {
 						case FLOOR:
 							final IMapCell.ChasmOrFloor stack = (IMapCell.ChasmOrFloor) map[close.x][close.y];
 							final IAnimate walker = stack.getWalker();
-							if (walker != null && (rk == null || !walker.getRace().isImmuneTo(rk)))
+							if (walker != null && (rk == null || !walker.isImmuneTo(rk, true))) {
+								if (affecteds == null)
+									affecteds = new ArrayList<IAnimate>();
 								affecteds.add(walker);
+							}
 							if (k == IMapCell.MapCellKind.FLOOR)
 								handleBarrelInBlow(close, (IMapCell.Floor) stack, nexts);
 							continue;
@@ -379,9 +383,12 @@ public final class BombOrBarrelEvent<T> extends IEvent.Skeleton<T> {
 						throw Utils.newUnmatchedISE(k);
 					}
 
+					if (affecteds == null)
+						affecteds = Collections.emptyList();
+
 					final ILevelFovService fov = level.getFovService();
 					for (IAnimate affected : affecteds) {
-						assert rk == null || !affected.getRace().isImmuneTo(rk);
+						assert rk == null || !affected.isImmuneTo(rk, true);
 						affected.getAttributes().addTemporaryEffect(tek, duration);
 						if (!Boolean.TRUE.equals(fov.visibleByPlayersFOV(affected.toCoord())))
 							/* Don't rat */

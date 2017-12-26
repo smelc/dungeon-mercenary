@@ -307,7 +307,12 @@ public final class MonsterSpellTargetChooser {
 					return true;
 			}
 		}
-		if (rk != null && animate.getRace().isImmuneTo(rk))
+		/*
+		 * Not considering dynamics, because a monster shouldn't consider them when
+		 * choosing a target (otherwise a monster would never cast poison on a poison
+		 * immune player!).
+		 */
+		if (rk != null && animate.isImmuneTo(rk, false))
 			return true;
 
 		return false;

@@ -184,6 +184,7 @@ public final class PotionSpillEvent<T> extends IEvent.Skeleton<T> {
 				case HEALTH:
 				case LIFE:
 				case MANY_COLORS:
+				case POISON_IMMUNITY:
 				case STONE_HEART:
 				case TELEPATHY:
 					return false;

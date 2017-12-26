@@ -9,6 +9,7 @@ import com.hgames.core.effect.EffectKind;
 import com.hgames.core.effect.ProtectionEffect;
 import com.hgames.core.grid.Constants;
 import com.hgames.core.group.IGroup;
+import com.hgames.core.item.IRunic.RunicKind;
 import com.hgames.core.item.inventory.IInventory;
 import com.hgames.core.item.ring.RingKind;
 import com.hgames.core.item.spell.Spell;
@@ -277,6 +278,27 @@ public final class Animate implements IAnimate {
 	@Override
 	public boolean isFlying() {
 		return mkind.isFlying();
+	}
+
+	@Override
+	public boolean isImmuneTo(RunicKind rk, boolean considerDynamics) {
+		switch (rk) {
+		case POISON:
+			if (considerDynamics && attrs != null && attrs.hasEffect(EffectKind.POISON_IMMUNE))
+				return true;
+			break;
+		case DRAGON_SLAYING:
+		case FORCE:
+		case LIGHTNING:
+		case ORC_N_GOBS_N_TROLLS_SLAYING:
+		case PARALYSIS:
+		case QUIETUS:
+		case UNDEAD_SLAYING:
+		case VAMPIRISM:
+		case VANILLA:
+			break;
+		}
+		return getRace().isImmuneTo(rk);
 	}
 
 	@Override

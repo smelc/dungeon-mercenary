@@ -118,8 +118,9 @@ public class PotionSolver<T> extends ThrowableItemSolver<T, Potion> {
 		case HEALTH:
 		case LIFE:
 		case MANY_COLORS:
-		case TELEPATHY:
+		case POISON_IMMUNITY:
 		case STONE_HEART:
+		case TELEPATHY:
 			return PathChoosingSolver.ThrowableOrSpellTarget.ALLY_OR_ITSELF;
 		case NEGATION:
 			return PathChoosingSolver.ThrowableOrSpellTarget.ENEMY;
@@ -151,14 +152,17 @@ public class PotionSolver<T> extends ThrowableItemSolver<T, Potion> {
 	@Override
 	public boolean requiresConfirmationWhenAppliedAtItself() {
 		switch (item) {
-		// FIXME CH Test that
 		case FURY:
 		case HEALTH:
 		case LIFE:
 		case MANY_COLORS:
-		case NEGATION:
+		case POISON_IMMUNITY:
 		case TELEPATHY:
 		case STONE_HEART:
+			// Because it'd be more standard to drink it
+			return true;
+		case NEGATION:
+			// Because it's negative
 			return true;
 		}
 		throw Utils.newUnmatchedISE(item);
@@ -187,6 +191,7 @@ public class PotionSolver<T> extends ThrowableItemSolver<T, Potion> {
 		return ae.getFullHealth() + STONE_HEART_POTION_LIFE_INCREASE;
 	}
 
+	public static final int POISON_IMMUNITY_DURATION = 16;
 	private static final int LIFE_POTION_LIFE_INCREASE = 10;
 	private static final int STONE_HEART_POTION_LIFE_INCREASE = 25;
 
@@ -242,6 +247,8 @@ public class PotionSolver<T> extends ThrowableItemSolver<T, Potion> {
 		if (Global.DEBUG)
 			Global.infoLog(Tags.GAME, "Solving " + (solveSpill ? "spill" : "drink") + " of " + item + " on " + ae);
 		final IMessages messages = game.getMessages();
+		final IMessageService ms = game.getMessageService();
+		final boolean drinkOrSpill = !solveSpill;
 		final boolean killedByNegation = item == Potion.NEGATION && ae.getMonsterKind().isAnimatedPurelyByMagic();
 		if (solveSpill) {
 			if (!killedByNegation)
@@ -275,7 +282,6 @@ public class PotionSolver<T> extends ThrowableItemSolver<T, Potion> {
 		}
 		case LIFE: {
 			final Attributes attrs = ae.getAttributes();
-			final IMessageService ms = game.getMessageService();
 			if (attrs != null && attrs.hasEffect(EffectKind.STONE_HEART)) {
 				ms.write(messages.thePotionHasNoEffect(item, ae));
 				return;
@@ -320,7 +326,6 @@ public class PotionSolver<T> extends ThrowableItemSolver<T, Potion> {
 							Colors.BLACK, Colors.WHITE, false);
 					game.getAnimationsPerformer().enqueueAnimation(anim);
 				}
-				final IMessageService ms = game.getMessageService();
 				ms.write(messages.theFooBecomesOfManyColors(ae, hasAlready, !solveSpill));
 			}
 			return;
@@ -367,6 +372,15 @@ public class PotionSolver<T> extends ThrowableItemSolver<T, Potion> {
 			}
 			return;
 		}
+		case POISON_IMMUNITY: {
+			final Attributes attrs = ae.getAttributes();
+			boolean effect = attrs.removeEffect(EffectKind.MASTER_OF_RATS_POISONOUS);
+			effect |= attrs.removeEffect(EffectKind.POISONED);
+			if (visibleByPlayers(ae))
+				ms.write(messages.theFooDrinksThePoisonImmunityPotion(ae, drinkOrSpill, effect));
+			attrs.addTemporaryEffect(EffectKind.POISON_IMMUNE, POISON_IMMUNITY_DURATION);
+			return;
+		}
 		case TELEPATHY: {
 			final Attributes attrs = ae.getAttributes();
 			attrs.addTemporaryEffect(EffectKind.TELEPATHY, /* Use Telepathy.getDuration() */-1);
@@ -388,7 +402,6 @@ public class PotionSolver<T> extends ThrowableItemSolver<T, Potion> {
 		}
 		case STONE_HEART: {
 			final Attributes attrs = ae.getAttributes();
-			final IMessageService ms = game.getMessageService();
 			if (attrs != null && attrs.hasEffect(EffectKind.STONE_HEART)) {
 				ms.write(messages.thePotionHasNoEffect(item, ae));
 				return;
@@ -404,7 +417,6 @@ public class PotionSolver<T> extends ThrowableItemSolver<T, Potion> {
 			attrs.addLastingEffect(EffectKind.STONE_HEART);
 
 			final boolean anim;
-			final boolean drinkOrSpill = !solveSpill;
 			if (ae.isPlayer()) {
 				ms.write(messages.theFooDrinksTheStoneHeartPotion(ae, drinkOrSpill));
 				ms.write(messages.yourHealthIncreasesFooPourcent(pourcent));
@@ -443,6 +455,7 @@ public class PotionSolver<T> extends ThrowableItemSolver<T, Potion> {
 		case SPECIAL_ATTACK_COOLDOWN:
 		case STONE_HEART:
 		case PERMANENTLY_TELEPATHIC:
+		case POISON_IMMUNE:
 		case MASTER_OF_RATS_POISONOUS:
 		case TELEPATHY:
 		case TOTEM_FURY:

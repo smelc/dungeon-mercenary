@@ -861,6 +861,15 @@ public interface IMessages extends com.hgames.rhogue.messages.IMessages {
 
 	public String yourHealthIncreasesFooPourcent(int pourcent);
 
+	/**
+	 * @param drinker
+	 * @param drinkOrSpill
+	 *            Whether the potion is drank or spilt
+	 * @param poisonWearsOut
+	 *            Whether some poison effect is removed when drinking the potion.
+	 */
+	public String theFooDrinksThePoisonImmunityPotion(IAnimate drinker, boolean drinkOrSpill, boolean poisonWearsOut);
+
 	public String theFooDrinksTheStoneHeartPotion(IAnimate ae, boolean drinkOrSpill);
 
 	public String theFooBecomesOfManyColors(IAnimate ae, boolean hadAlready, boolean drinkOrSpill);

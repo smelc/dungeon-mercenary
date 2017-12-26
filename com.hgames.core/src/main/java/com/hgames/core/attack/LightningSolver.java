@@ -49,7 +49,7 @@ public final class LightningSolver<T> extends BinaryAttackSolverSkeleton<T> {
 		final boolean attack = trigger.isAttack();
 		final IAnimate aeHit = attack ? attacked : attacker;
 
-		if (aeHit.isDead() || aeHit.getRace().isImmuneTo(RunicKind.LIGHTNING))
+		if (aeHit.isDead() || aeHit.isImmuneTo(RunicKind.LIGHTNING, true))
 			return;
 
 		final IAnimate dealer = attack ? attacker : attacked;

@@ -155,9 +155,12 @@ public final class Attributes implements Serializable {
 		this.effects = null;
 	}
 
-	public void removeEffect(EffectKind tek) {
-		if (effects != null)
-			effects.remove(tek);
+	/**  @return Whether something was removed */
+	public boolean removeEffect(EffectKind tek) {
+		if (effects == null)
+			return false;
+		final HEffect effect = effects.remove(tek);
+		return effect != null;
 	}
 
 	public /* @Nullable */ Effect getTemporaryEffect(EffectKind tek) {
@@ -412,6 +415,7 @@ public final class Attributes implements Serializable {
 			case MONOCHROMATISM:
 			case ON_FIRE:
 			case PARALYSIS:
+			case POISON_IMMUNE:
 			case POISONED:
 			case SLOWNESS:
 			case SPECIAL_ATTACK_COOLDOWN:
