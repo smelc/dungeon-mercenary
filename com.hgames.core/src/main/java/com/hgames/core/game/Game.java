@@ -31,6 +31,7 @@ import com.hgames.core.grid.DrawOptions;
 import com.hgames.core.gridelement.IAnimate;
 import com.hgames.core.gridelement.IMapCell;
 import com.hgames.core.gridelement.IMapCell.Wall;
+import com.hgames.core.gridelement.IMapCellAffector;
 import com.hgames.core.item.Item;
 import com.hgames.core.item.ItemPresenter;
 import com.hgames.core.item.inventory.IInventory;
@@ -904,6 +905,19 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 	protected abstract void increasePerlinCounter(float delta);
 
 	public abstract void flyFromInventory(Level<?> current, Item item, Coord dst);
+
+	/**
+	 * @param src
+	 *            A level-wise coordinate
+	 * @param sym
+	 * @param dest
+	 *            A level-wise coordinate
+	 * @param color
+	 * @param duration
+	 */
+	public abstract void addProjectileAnimation(float delay, Coord src, char sym, Coord dest, final T t, float duration,
+			boolean destIsMapViewPortDependent, Runnable post, final /* @Nullable */
+			/* @Nullable */ IMapCellAffector affector);
 
 	public void putStatusPanelOfAllPlayers(boolean playerPart, boolean monstersPart) {
 		final List<IAnimate> players = getPlayerService().getPlayers(false);

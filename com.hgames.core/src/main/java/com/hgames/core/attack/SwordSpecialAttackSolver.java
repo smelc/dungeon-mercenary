@@ -15,13 +15,14 @@ import com.hgames.rhogue.Tags;
 
 import squidpony.squidgrid.Direction;
 import squidpony.squidmath.Coord;
-import squidpony.squidmath.RNG;
 
 /**
  * @author smelC
  * @param <T>
  */
 public class SwordSpecialAttackSolver<T> extends ContactAttackSolver<T> {
+
+	public static final int SWORD_SPECIAL_DAMAGE_PER_LEVEL = 2;
 
 	private SwordSpecialAttackSolver(Game<T> game, IAnimate attacker, IAnimate attacked,
 			/* @Nullable */ MoveOption moption) {
@@ -62,12 +63,12 @@ public class SwordSpecialAttackSolver<T> extends ContactAttackSolver<T> {
 		final int vanillaLevel = w.getVanillaLevel();
 		final int totalLevel = 1 + (vanillaLevel < 0 ? /* sum==0 */ -1 : vanillaLevel);
 		assert 0 <= totalLevel;
-		return ContactAttackSolver.SWORD_SPECIAL_DAMAGE_PER_LEVEL * totalLevel;
+		return SwordSpecialAttackSolver.SWORD_SPECIAL_DAMAGE_PER_LEVEL * totalLevel;
 	}
 
 	@Override
-	protected int getDamage(RNG detail, Weapon w) {
-		final int base = super.getDamage(detail, w);
+	protected int getWeaponDamage(Weapon w) {
+		final int base = super.getWeaponDamage(w);
 		final int extra;
 		if (w.getWeaponKind() == WeaponKind.SWORD) {
 			extra = getExtraSwordDamage(w);

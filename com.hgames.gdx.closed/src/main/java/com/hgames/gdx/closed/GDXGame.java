@@ -340,9 +340,10 @@ public final class GDXGame extends Game<Color> {
 
 	@Override
 	protected void increasePerlinCounter(float delta) {
-		if (delta < 0)
-			delta = Gdx.graphics.getDeltaTime();
-		perlinCounter += delta * 15;
+		float d = delta;
+		if (d < 0)
+			d = Gdx.graphics.getDeltaTime();
+		perlinCounter += d * 15;
 	}
 
 	@Override
@@ -1154,18 +1155,10 @@ public final class GDXGame extends Game<Color> {
 		addInventoryPanelMoveAnimation(stage, null, item, gdxSrc.x, gdxSrc.y, dstx, dsty, true, current);
 	}
 
-	/**
-	 * @param src
-	 *            A level-wise coordinate
-	 * @param sym
-	 * @param dest
-	 *            A level-wise coordinate
-	 * @param color
-	 * @param duration
-	 */
+	@Override
 	public void addProjectileAnimation(float delay, Coord src, char sym, Coord dest, final Color color, float duration,
 			boolean destIsMapViewPortDependent, Runnable post, final /* @Nullable */
-			IMapCellAffector affector) {
+			/* @Nullable */ IMapCellAffector affector) {
 		final Level<Color> current = getCurrentLevel();
 		if (current == null || mapBGPanel == null)
 			/* Should not happen */

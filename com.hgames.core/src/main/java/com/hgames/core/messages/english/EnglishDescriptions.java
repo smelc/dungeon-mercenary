@@ -1,7 +1,5 @@
 package com.hgames.core.messages.english;
 
-import static com.hgames.core.attack.ContactAttackSolver.SWORD_SPECIAL_DAMAGE_PER_LEVEL;
-
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Iterator;
@@ -9,7 +7,7 @@ import java.util.List;
 
 import com.hgames.core.Global;
 import com.hgames.core.Utils;
-import com.hgames.core.attack.ContactAttackSolver;
+import com.hgames.core.attack.BinaryAttackSolver;
 import com.hgames.core.attack.IAttackSolver;
 import com.hgames.core.attack.LightningSolver;
 import com.hgames.core.attack.SpellBook;
@@ -248,9 +246,9 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 		final /* @Nullable */ Weapon sweapon = inventory.getSecondWieldedWeapon();
 		if (fweapon != null || sweapon != null) {
 			final int hp1 = fweapon == null ? -1
-					: Math.round(ContactAttackSolver.getHitProbability(animate, fweapon, true, observer));
+					: Math.round(BinaryAttackSolver.getHitProbability(animate, fweapon, true, observer));
 			final int hp2 = sweapon == null ? -1
-					: Math.round(ContactAttackSolver.getHitProbability(animate, sweapon, false, observer));
+					: Math.round(BinaryAttackSolver.getHitProbability(animate, sweapon, false, observer));
 			final int hp = ((hp1 == -1 ? 0 : hp1) + (hp2 == -1 ? 0 : hp2))
 					/ ((hp1 == -1 ? 0 : 1) + (hp2 == -1 ? 0 : 1));
 			result.addText("This ");
@@ -306,7 +304,7 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 			if (attrs != null && attrs.getEffect(EffectKind.MASTER_OF_RATS_POISONOUS) != null) {
 				if (!some)
 					result.addEmptyLine();
-				final int level = ContactAttackSolver.POISONOUS_LEVEL;
+				final int level = BinaryAttackSolver.POISONOUS_LEVEL;
 				result.addText("This monster is ");
 				result.addColoredText("poisonous", RunicKind.POISON.getColor());
 				result.addText(": with ");
@@ -984,7 +982,7 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 				buf.append(".", null);
 			}
 			buf.append(" ", null);
-			if (0 < ContactAttackSolver.getSpecialLikeliness(inventory, w)) {
+			if (0 < BinaryAttackSolver.getSpecialLikeliness(inventory, w)) {
 				if (w.getWeaponKind() == WeaponKind.SWORD) {
 					buf.append(
 							"When you perform its special attack, it always succeeds. To perform it, there must be one empty cell between you and your an opponent.",
@@ -992,16 +990,16 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 					buf.append("When you do, ", null);
 				} else {
 					buf.append("When you perform its special attack, it has ", null);
-					final int total = ContactAttackSolver.getSpecialLikeliness(inventory, w);
+					final int total = BinaryAttackSolver.getSpecialLikeliness(inventory, w);
 					buf.append(total + "%", POSITIVE);
 					buf.append(" chance to succeed", null);
-					final int boostContribution = ContactAttackSolver.getSpecialLikelinessBoostContribution(w);
+					final int boostContribution = BinaryAttackSolver.getSpecialLikelinessBoostContribution(w);
 					if (0 < boostContribution) {
 						buf.append(" (boost contributes ", null);
 						buf.append(boostContribution + "%", POSITIVE);
 						buf.append(")", null);
 					}
-					final int dexterityContribution = ContactAttackSolver
+					final int dexterityContribution = BinaryAttackSolver
 							.getSpecialLikelinessDexterityContribution(inventory);
 					if (0 < dexterityContribution) {
 						final int dexCount = inventory.countWorn(RingKind.DEXTERITY);
@@ -1225,7 +1223,7 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 			} else {
 				assert 0 <= vanillaLevel /* else too damaged, display nothing */;
 				buf.append("it " + verb + " add ", null);
-				buf.append("+" + SWORD_SPECIAL_DAMAGE_PER_LEVEL, DAMAGE);
+				buf.append("+" + SwordSpecialAttackSolver.SWORD_SPECIAL_DAMAGE_PER_LEVEL, DAMAGE);
 				buf.append(" to the special attack's damage", null);
 			}
 		}
@@ -1416,26 +1414,26 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 			final Weapon w = (Weapon) item;
 			buf.append(", this weapon gets a ", null);
 			buf.append("+", DAMAGE);
-			buf.appendInt(Math.round(ContactAttackSolver.getSlayingDamageIncrease(w, level)), DAMAGE);
+			buf.appendInt(Math.round(BinaryAttackSolver.getSlayingDamageIncrease(w, level)), DAMAGE);
 			buf.append(" damage bonus", null);
 			if (boostIntro != null) {
 				buf.append(" (", null);
 				buf.append(boostIntro, null);
 				buf.append(" would increase the bonus to ", null);
 				buf.append("+", DAMAGE);
-				buf.appendInt(Math.round(ContactAttackSolver.getSlayingDamageIncrease(w, level + 1)), DAMAGE);
+				buf.appendInt(Math.round(BinaryAttackSolver.getSlayingDamageIncrease(w, level + 1)), DAMAGE);
 				buf.append(")", null);
 			}
 		} else {
 			buf.append(", he suffers ", null);
-			buf.appendInt(Math.round(level * ContactAttackSolver.SLAYING_DEFENSE_MULTIPLIER * 100), DAMAGE);
+			buf.appendInt(Math.round(level * BinaryAttackSolver.SLAYING_DEFENSE_MULTIPLIER * 100), DAMAGE);
 			buf.append("%", DAMAGE);
 			buf.append(" of the damage he deals", null);
 			if (boostIntro != null) {
 				buf.append(" (", null);
 				buf.append(boostIntro, null);
 				buf.append(" would increase it to ", null);
-				buf.appendInt(Math.round((level + 1) * ContactAttackSolver.SLAYING_DEFENSE_MULTIPLIER * 100), DAMAGE);
+				buf.appendInt(Math.round((level + 1) * BinaryAttackSolver.SLAYING_DEFENSE_MULTIPLIER * 100), DAMAGE);
 				buf.append("%", DAMAGE);
 				buf.append(")", null);
 			}
@@ -1444,7 +1442,7 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 
 	private void describeVampirism(IColoredString<IColor> buf, final int level, boolean attack) {
 		buf.append("at most ", null);
-		final int sucked = ContactAttackSolver.getSuckedDamages(level, -1);
+		final int sucked = BinaryAttackSolver.getSuckedDamages(level, -1);
 		/*
 		 * Give -1, always considering this is a defensive move, because for an attack;
 		 * the sucked damages is capped by the level anyway (like for defense), and
@@ -1454,7 +1452,7 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 		buf.append(" hit point" + (sucked == 1 ? " is" : "s are") + " ", null);
 		buf.append(" transferred from the " + (attack ? "adversary" : "attacker") + " to you", POSITIVE);
 		buf.append(" (boosting it would increase it to ", null);
-		buf.appendInt(ContactAttackSolver.getSuckedDamages(level + 1, -1), DAMAGE);
+		buf.appendInt(BinaryAttackSolver.getSuckedDamages(level + 1, -1), DAMAGE);
 		buf.append(")", null);
 	}
 
@@ -1661,7 +1659,7 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 	}
 
 	private int getHitProbaReduction(int totalDefense) {
-		float hm = ContactAttackSolver
+		float hm = BinaryAttackSolver
 				.getHitModifier(totalDefense * IAttackSolver.Skeleton.SHIELD_ARMOR_PARRY_MULTIPLIER);
 		if (0 != hm) {
 			hm = hm * 100;

@@ -2,10 +2,11 @@ package com.hgames.core.item.weapon;
 
 import com.hgames.core.Utils;
 import com.hgames.core.item.IRunic;
+import com.hgames.core.item.IRunic.RunicKind;
 import com.hgames.core.item.IRunics;
 import com.hgames.core.item.Item;
 import com.hgames.core.item.ItemWithRunics;
-import com.hgames.core.item.IRunic.RunicKind;
+import com.hgames.lib.Exceptions;
 import com.hgames.lib.collection.multiset.EnumMultiset;
 
 /**
@@ -27,12 +28,13 @@ public interface Weapon extends Item, ItemWithRunics {
 	public int getTotalDefense();
 
 	/**
-	 * Deprecated: use {@link #getMinDamage(int)} and {@link #getMaxDamage(int)}
-	 * instead.
+	 * Please do not add callers to this method. Prefer using
+	 * {@link #getMinDamage(int)} and {@link #getMaxDamage(int)} instead, to avoid
+	 * depending on {@link IWeaponDamage} and to have the vanilla boost dealt with
+	 * internally.
 	 * 
 	 * @return The damage that this weapon deals, runics excluded.
 	 */
-	@Deprecated
 	public IWeaponDamage getDamage();
 
 	/**
@@ -96,6 +98,12 @@ public interface Weapon extends Item, ItemWithRunics {
 			throw Utils.newUnmatchedISE(this);
 		}
 
+		/** @return The preferred distance to use this weapon. */
+		public int getPreferredDistance() {
+			final RangedWeaponKind rwk = toRangedWeaponKind();
+			return rwk == null ? 1 : rwk.getMaxDistance();
+		}
+
 		public int getRunicsLikeliness() {
 			switch (this) {
 			case AXE:
@@ -152,7 +160,7 @@ public interface Weapon extends Item, ItemWithRunics {
 			case DAGGER:
 				return 4;
 			}
-			throw Utils.newUnmatchedISE(this);
+			throw Exceptions.newUnmatchedISE(this);
 		}
 
 		public boolean isMetallic() {
@@ -169,7 +177,12 @@ public interface Weapon extends Item, ItemWithRunics {
 			case MONSTER_ONLY:
 				return false;
 			}
-			throw Utils.newUnmatchedISE(this);
+			throw Exceptions.newUnmatchedISE(this);
+		}
+
+		/** @return Whether this weapon attacks from a distance */
+		public boolean isRangedWeapon() {
+			return toRangedWeaponKind() != null;
 		}
 
 		public boolean isTwoHanded() {
@@ -186,7 +199,43 @@ public interface Weapon extends Item, ItemWithRunics {
 			case SWORD:
 				return false;
 			}
-			throw Utils.newUnmatchedISE(this);
+			throw Exceptions.newUnmatchedISE(this);
+		}
+
+		/** @return The corresponding {@link RangedWeaponKind} or null */
+		public /* @Nullable */ RangedWeaponKind toRangedWeaponKind() {
+			switch (this) {
+			case BOW:
+				return RangedWeaponKind.BOW;
+			case AXE:
+			case DAGGER:
+			case FALCHION:
+			case GREAT_AXE:
+			case HAMMER:
+			case MONSTER_ONLY:
+			case SWORD:
+			case WARHAMMER:
+				return null;
+			}
+			throw Exceptions.newUnmatchedISE(this);
+		}
+	}
+
+	/**
+	 * The kind of ranged weapons.
+	 * 
+	 * @author smelC
+	 */
+	public static enum RangedWeaponKind {
+		BOW;
+
+		/** @return The maximum firing distance */
+		public int getMaxDistance() {
+			switch (this) {
+			case BOW:
+				return 6;
+			}
+			throw Exceptions.newUnmatchedISE(this);
 		}
 	}
 

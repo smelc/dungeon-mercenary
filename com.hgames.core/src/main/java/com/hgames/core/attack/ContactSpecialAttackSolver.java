@@ -9,12 +9,13 @@ import com.hgames.core.Colors;
 import com.hgames.core.Global;
 import com.hgames.core.Utils;
 import com.hgames.core.animations.IAnimation;
-import com.hgames.core.attack.ContactAttackSolver.Trigger;
+import com.hgames.core.attack.BinaryAttackSolver.Trigger;
 import com.hgames.core.effect.EffectKind;
 import com.hgames.core.gridelement.Attributes;
 import com.hgames.core.gridelement.IAnimate;
 import com.hgames.core.gridelement.IMapCell;
 import com.hgames.core.item.IRunic.RunicKind;
+import com.hgames.core.item.ItemWithRunics;
 import com.hgames.core.item.potion.Potion;
 import com.hgames.core.item.weapon.Weapon;
 import com.hgames.core.level.Level;
@@ -22,6 +23,7 @@ import com.hgames.core.messages.IDescriptions;
 import com.hgames.core.messages.IMessages;
 import com.hgames.core.monster.MKind;
 import com.hgames.core.move.MoveOption;
+import com.hgames.lib.Exceptions;
 import com.hgames.lib.color.IColor;
 import com.hgames.rhogue.Tags;
 
@@ -35,9 +37,9 @@ import squidpony.squidmath.Coord;
  */
 class ContactSpecialAttackSolver<T> {
 
-	final ContactAttackSolver<T> cac;
+	final BinaryAttackSolver<T> cac;
 
-	ContactSpecialAttackSolver(ContactAttackSolver<T> cac) {
+	ContactSpecialAttackSolver(BinaryAttackSolver<T> cac) {
 		this.cac = cac;
 	}
 
@@ -45,7 +47,7 @@ class ContactSpecialAttackSolver<T> {
 	 * @param w
 	 * @return Whether {@code w}'s special attack was done.
 	 */
-	boolean applySpecial(Weapon w, boolean rightHand) {
+	boolean applySpecial(Weapon w) {
 		if (!specialApplies(w, false))
 			return false;
 
@@ -69,7 +71,7 @@ class ContactSpecialAttackSolver<T> {
 				cac.addInfo(messages.slitThroatOf(cac.attacker, cac.attacked), redish);
 			final int vampLevel = w.getLevel(RunicKind.VAMPIRISM);
 			if (0 < vampLevel)
-				cac.handleVampirism(vampLevel, global.detailRNG, Trigger.WEAPON, damages, w);
+				cac.handleVampirism(vampLevel, Trigger.WEAPON, damages, w);
 			if (attrs.hasEffect(EffectKind.DASH_COOLDOWN)) {
 				attrs.removeEffect(EffectKind.DASH_COOLDOWN);
 				if (cac.attacker.isPlayer())
@@ -131,7 +133,7 @@ class ContactSpecialAttackSolver<T> {
 			/*
 			 * Do not write 'You cut the foo' message, since the next message will tell it.
 			 */
-			cac.dealDamage(cac.global.detailRNG, w, rightHand, false);
+			cac.dealDamage(w, false);
 			if (cac.isAnyVisible()) {
 				cac.addInfo(cac.global.messages.youRushOnTheFooAndDealADevastatingBlow(cac.attacked));
 				cac.addAnimation(new IAnimation.Tint(cac.attacker, Potion.TELEPATHY.getIColor(), false));
@@ -149,7 +151,7 @@ class ContactSpecialAttackSolver<T> {
 		throw Utils.newUnmatchedISE(w.getWeaponKind());
 	}
 
-	/* Must be coherent with 'ContactAttackSolver::hasSpecial' */
+	/* Must be coherent with 'hasSpecial' */
 	boolean specialApplies(/* @Nullable */Weapon w, boolean log) {
 		if (w == null)
 			return false;
@@ -283,7 +285,7 @@ class ContactSpecialAttackSolver<T> {
 	 * @param right
 	 *            Whether this is for the right hand.
 	 */
-	static boolean specialRequested(MoveOption moption, IAnimate attacker, boolean right) {
+	static boolean specialRequested(/* @Nullable */ MoveOption moption, IAnimate attacker, boolean right) {
 		if (moption == null)
 			return false;
 
@@ -295,7 +297,7 @@ class ContactSpecialAttackSolver<T> {
 			if (moption.rspecial)
 				return true;
 			else
-				return moption.lspecial && !ContactAttackSolver.hasSpecial(attacker.getInventory().getSecondHand());
+				return moption.lspecial && !hasSpecial(attacker.getInventory().getSecondHand());
 		} else {
 			/*
 			 * Left-hand weapon. Special is requested if left-Alt is pushed or right-Alt but
@@ -304,7 +306,26 @@ class ContactSpecialAttackSolver<T> {
 			if (moption.lspecial)
 				return true;
 			else
-				return moption.rspecial && !ContactAttackSolver.hasSpecial(attacker.getInventory().getFirstHand());
+				return moption.rspecial && !hasSpecial(attacker.getInventory().getFirstHand());
 		}
 	}
+
+	/* Must be coherent with 'specialApplies' */
+	private static boolean hasSpecial(ItemWithRunics iwr) {
+		if (iwr == null)
+			return false;
+
+		switch (iwr.getIWRKind()) {
+		case ARMOR:
+		case RING:
+		case SHIELD:
+		case SPELL:
+			return false;
+		case WEAPON:
+			final Weapon w = (Weapon) iwr;
+			return 0 < w.getWeaponKind().getSpecialLikeness();
+		}
+		throw Exceptions.newUnmatchedISE(iwr.getIWRKind());
+	}
+
 }

@@ -33,6 +33,18 @@ public interface Shield extends Item, ItemWithRunics, ArmorOrShield {
 			throw Utils.newUnmatchedISE(this);
 		}
 
+		public float getRangedDefense() {
+			switch (this) {
+			case MIDDLE_WOOD_SHIELD:
+				return 0.3f;
+			case LIGHT_WOOD_SHIELD:
+				return 0.5f;
+			case HEAVY_METAL_SHIELD:
+				return 0.7f;
+			}
+			throw Utils.newUnmatchedISE(this);
+		}
+
 		public int getRunicsLikeliness() {
 			switch (this) {
 			case HEAVY_METAL_SHIELD:

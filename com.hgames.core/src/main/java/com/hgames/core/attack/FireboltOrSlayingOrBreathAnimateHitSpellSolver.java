@@ -16,7 +16,7 @@ import com.hgames.lib.color.IColor;
  * @param <T>
  * @see FireboltCellAffector
  */
-public final class FireboltOrSlayingOrBreathAnimateHitSpellSolver<T> extends BinaryAttackSolverSkeleton<T> {
+public final class FireboltOrSlayingOrBreathAnimateHitSpellSolver<T> extends BinaryAttackSolver<T> {
 
 	private final Spell spell;
 	private final IColor textColor;
@@ -85,4 +85,8 @@ public final class FireboltOrSlayingOrBreathAnimateHitSpellSolver<T> extends Bin
 		}
 	}
 
+	@Override
+	protected /* @Nullable */ ContactSpecialAttackSolver<T> getSpecialSolver() {
+		return null;
+	}
 }

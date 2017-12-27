@@ -13,7 +13,7 @@ import com.hgames.lib.color.IColor;
  * @author smelC
  * @param <T>
  */
-public final class DragonBreathSolver<T> extends BinaryAttackSolverSkeleton<T> {
+public final class DragonBreathSolver<T> extends BinaryAttackSolver<T> {
 
 	protected final Spell spell;
 	protected final /* @Nullable */ DragonColor color;
@@ -36,8 +36,7 @@ public final class DragonBreathSolver<T> extends BinaryAttackSolverSkeleton<T> {
 			final int spellLevel = spell.getEffectiveLevel();
 			switch (color) {
 			case GREEN:
-				final boolean affected = ContactAttackSolver.handlePoison(spellLevel, global.detailRNG,
-						attacked, /* hit proba */ 100);
+				final boolean affected = handlePoison(spellLevel, global.detailRNG, attacked, /* hit proba */ 100);
 				if (affected) {
 					if (isAttackedVisible())
 						addInfo(game.getMessages().hitByDragonBreath(attacked, attacker, color));
@@ -59,6 +58,11 @@ public final class DragonBreathSolver<T> extends BinaryAttackSolverSkeleton<T> {
 			throw Utils.newUnmatchedISE(color);
 		}
 		// assert false;
+	}
+
+	@Override
+	protected ContactSpecialAttackSolver<T> getSpecialSolver() {
+		return null;
 	}
 
 	private void delegateToFirebolt(IColor textColor) {

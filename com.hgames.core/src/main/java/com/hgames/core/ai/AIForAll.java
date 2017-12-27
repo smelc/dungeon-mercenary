@@ -14,9 +14,11 @@ import com.hgames.core.Global;
 import com.hgames.core.TryMoveResult;
 import com.hgames.core.Utils;
 import com.hgames.core.animations.IAnimation;
+import com.hgames.core.attack.RangedAttackSolver;
 import com.hgames.core.attack.ISpellSolver;
 import com.hgames.core.attack.SpellBook;
 import com.hgames.core.attack.SpellSolver;
+import com.hgames.core.color.HColorCenter;
 import com.hgames.core.effect.EffectKind;
 import com.hgames.core.game.Game;
 import com.hgames.core.game.Game.PlayerChangeLevelException;
@@ -32,6 +34,8 @@ import com.hgames.core.item.potion.Potion.PotionActionKind;
 import com.hgames.core.item.potion.PotionSolver;
 import com.hgames.core.item.spell.Spell;
 import com.hgames.core.item.spell.Spell.SpellKind;
+import com.hgames.core.item.weapon.Weapon;
+import com.hgames.core.item.weapon.Weapon.RangedWeaponKind;
 import com.hgames.core.level.Level;
 import com.hgames.core.level.LevelUtils;
 import com.hgames.core.monster.AI;
@@ -39,6 +43,7 @@ import com.hgames.core.monster.AI.AIState;
 import com.hgames.core.monster.MKind;
 import com.hgames.core.pool.HPool;
 import com.hgames.core.team.Team;
+import com.hgames.lib.Arrays;
 import com.hgames.lib.Exceptions;
 import com.hgames.lib.GwtIncompatible;
 import com.hgames.lib.choice.DoublePriorityCell;
@@ -69,6 +74,15 @@ public abstract class AIForAll<T> extends SkeletalAI<IAnimate> {
 	private boolean unschedule = false;
 
 	private static final DoublePriorityCell<Coord> DPCELL = DoublePriorityCell.createEmpty();
+	private static final SpellKind[] SPELL_KINDS;
+
+	static {
+		final SpellKind[] sks = SpellKind.values();
+		SPELL_KINDS = new SpellKind[sks.length];
+		for (int i = 0; i < sks.length; i++)
+			SPELL_KINDS[i] = sks[i];
+		assert !Arrays.anyNull(SPELL_KINDS);
+	}
 
 	protected static boolean debug = false;
 
@@ -264,20 +278,37 @@ public abstract class AIForAll<T> extends SkeletalAI<IAnimate> {
 		if (animate.getLevel() != target.getLevel())
 			return false;
 
-		final Attributes attrs = animate.getAttributes();
-		if (attrs == null || attrs.spellBook == null)
-			return false;
-		for (Spell spell : stable.getRandomStartIterable(new ArrayList<Spell>(attrs.spellBook.getSpells()))) {
-			final ISpellSolver<T> isa = new SpellSolver<T>(game, animate, target, spell, null);
-			isa.solve();
-			if (isa.wasCast()) {
-				final SpellKind sk = spell.getSpellKind();
-				if (sk == SpellKind.TELEPORTATION)
-					castTeleportation();
-				game.resolve(isa, true);
+		/* Try to attack with a ranged weapon */
+		{
+			final IInventory inventory = animate.getInventory();
+			final Weapon w1 = inventory.getFirstWieldedWeapon();
+			final Weapon w2 = inventory.getSecondWieldedWeapon();
+			if (rangedAttack(w1, target))
 				return true;
+			if (rangedAttack(w2, target))
+				return true;
+		}
+
+		/* Try to cast a spell */
+		final Attributes attrs = animate.getAttributes();
+		final /* @Nullable */ SpellBook spellBook = attrs == null ? null : attrs.spellBook;
+		if (spellBook != null) {
+			stable.shuffleInPlace(SPELL_KINDS);
+			for (SpellKind sk : SPELL_KINDS) {
+				final Spell spell = spellBook.getSpell(sk);
+				if (spell == null)
+					continue;
+				final ISpellSolver<T> isa = new SpellSolver<T>(game, animate, target, spell, null);
+				isa.solve();
+				if (isa.wasCast()) {
+					if (sk == SpellKind.TELEPORTATION)
+						castTeleportation();
+					game.resolve(isa, true);
+					return true;
+				}
 			}
 		}
+
 		return false;
 	}
 
@@ -608,6 +639,31 @@ public abstract class AIForAll<T> extends SkeletalAI<IAnimate> {
 			return false;
 		}
 		throw Utils.newUnmatchedISE(animate.getTeam());
+	}
+
+	/** @return Whether the attack could be done */
+	private boolean rangedAttack(Weapon weapon, IAnimate target) {
+		if (weapon == null)
+			return false;
+		final RangedWeaponKind rwk = weapon.getWeaponKind().toRangedWeaponKind();
+		if (rwk == null)
+			return false;
+		final Coord acoord = animate.toCoord();
+		final Coord tcoord = target.toCoord();
+		final int dist = (int) Math.floor(acoord.distance(tcoord));
+		if (rwk.getMaxDistance() < dist)
+			/* Too far away */
+			return false;
+		final Level<?> level = animate.getLevel();
+		if (level == null || level != target.getLevel())
+			return false;
+		if (!LevelUtils.hasLOS(level, animate, tcoord))
+			return false;
+		final HColorCenter<T> hcc = game.getColorCenter();
+		final T color = hcc.getWhite();
+		final Runnable post = new RangedAttackSolver<T>(game, animate, target, weapon);
+		game.addProjectileAnimation(0, acoord, weapon.toDraw(), tcoord, color, 0.2f, true, post, null);
+		return true;
 	}
 
 	@Override

@@ -1,0 +1,62 @@
+package com.hgames.core.attack;
+
+import com.hgames.core.Global;
+import com.hgames.core.game.Game;
+import com.hgames.core.gridelement.IAnimate;
+import com.hgames.core.item.weapon.Weapon;
+import com.hgames.core.item.weapon.Weapon.WeaponKind;
+import com.hgames.rhogue.Tags;
+
+/**
+ * Attacks with bows, crossbows, etc. This class only deals with the final hit.
+ * 
+ * @author smelC
+ * @param <T>
+ *            The type of colors.
+ */
+public class RangedAttackSolver<T> extends BinaryAttackSolver<T> implements Runnable {
+
+	protected final Weapon weapon;
+
+	/**
+	 * A fresh instance.
+	 * 
+	 * @param game
+	 * @param attacker
+	 * @param attacked
+	 * @param weapon
+	 *            The weapon used, must be a ranged weapon.
+	 */
+	public RangedAttackSolver(Game<T> game, IAnimate attacker, IAnimate attacked, Weapon weapon) {
+		super(game, attacker, attacked);
+		this.weapon = weapon;
+	}
+
+	@Override
+	public void solve() {
+		final WeaponKind wk = weapon == null ? null : weapon.getWeaponKind();
+		if (wk == null || wk.toRangedWeaponKind() == null) {
+			Global.errLog(Tags.COMBAT,
+					"Expected a ranged weapon in " + getClass().getSimpleName() + ", but got " + weapon);
+			return;
+		}
+
+		final boolean hits = hits(weapon, true);
+		if (hits)
+			dealDamage(weapon, true);
+
+		addPlayerDeathInfoIfAny();
+	}
+
+	@Override
+	protected /* @Nullable */ ContactSpecialAttackSolver<T> getSpecialSolver() {
+		return null;
+	}
+
+	@Override
+	public final void run() {
+		solve();
+		game.resolve(this, false);
+	}
+
+}

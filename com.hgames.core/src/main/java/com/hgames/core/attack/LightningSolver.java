@@ -17,6 +17,7 @@ import com.hgames.core.item.spell.Spell.SpellKind;
 import com.hgames.core.item.weapon.IWeaponDamage;
 import com.hgames.core.level.Level;
 import com.hgames.core.messages.IMessages;
+import com.hgames.lib.Exceptions;
 import com.hgames.lib.color.IColor;
 
 import squidpony.panel.IColoredString;
@@ -26,7 +27,7 @@ import squidpony.squidmath.Coord;
 /**
  * @author smelC
  */
-public final class LightningSolver<T> extends BinaryAttackSolverSkeleton<T> {
+public final class LightningSolver<T> extends BinaryAttackSolver<T> {
 
 	/** The level of lightning */
 	protected final int lightningLevel;
@@ -118,12 +119,16 @@ public final class LightningSolver<T> extends BinaryAttackSolverSkeleton<T> {
 					addInfo(messages.hitByDragonBreath(additional, attacker,
 							attacker.getMonsterKind().toDragonColor()));
 				else
-					addInfo(IColoredString.Impl
-							.create(messages.isHitByALightning(additional, additional.isDead()), c));
+					addInfo(IColoredString.Impl.create(messages.isHitByALightning(additional, additional.isDead()), c));
 			}
 		}
 
 		addAnimation(IAnimation.Sequence.create(animations));
+	}
+
+	@Override
+	protected /* @Nullable */ ContactSpecialAttackSolver<T> getSpecialSolver() {
+		return null;
 	}
 
 	protected int getHitProbability() {
@@ -135,7 +140,7 @@ public final class LightningSolver<T> extends BinaryAttackSolverSkeleton<T> {
 		case DRAGON_BREATH:
 			return 100;
 		}
-		throw Utils.newUnmatchedISE(trigger);
+		throw Exceptions.newUnmatchedISE(trigger);
 	}
 
 	/**

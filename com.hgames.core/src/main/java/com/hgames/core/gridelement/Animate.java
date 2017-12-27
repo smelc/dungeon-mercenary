@@ -4,6 +4,7 @@ import java.util.List;
 
 import com.hgames.core.Global;
 import com.hgames.core.IRace;
+import com.hgames.core.Utils;
 import com.hgames.core.color.IFGColorProvider;
 import com.hgames.core.effect.EffectKind;
 import com.hgames.core.effect.ProtectionEffect;
@@ -13,7 +14,8 @@ import com.hgames.core.item.IRunic.RunicKind;
 import com.hgames.core.item.inventory.IInventory;
 import com.hgames.core.item.ring.RingKind;
 import com.hgames.core.item.spell.Spell;
-import com.hgames.core.item.spell.Spell.SpellKind;
+import com.hgames.core.item.weapon.Weapon;
+import com.hgames.core.item.weapon.Weapon.RangedWeaponKind;
 import com.hgames.core.level.Level;
 import com.hgames.core.lighting.LightSourceKind;
 import com.hgames.core.monster.AI;
@@ -109,23 +111,42 @@ public final class Animate implements IAnimate {
 			return 1;
 		}
 
-		if (attrs == null || attrs.spellBook == null)
-			/* Not a spellcaster */
+		if (attrs != null && attrs.hasBloodLust())
+			/* Blood lusted monsters go to contact! */
 			return 1;
 
-		if (attrs.hasBloodLust())
-			/* Blood lusted spell casters go to contact! */
-			return 1;
+		final Weapon w1 = inventory == null ? null : inventory.getFirstWieldedWeapon();
+		final Weapon w2 = inventory == null ? null : inventory.getSecondWieldedWeapon();
+		final RangedWeaponKind rwk1 = w1 == null ? null : w1.getWeaponKind().toRangedWeaponKind();
+		final RangedWeaponKind rwk2 = w2 == null ? null : w2.getWeaponKind().toRangedWeaponKind();
+		final int rd1 = rwk1 == null ? -1 : rwk1.getMaxDistance();
+		final int rd2 = rwk2 == null ? -1 : rwk2.getMaxDistance();
 
-		int sum = 0;
-		int nb = 0;
+		int rangedAttacksDistanceSum = 0;
+		int rangedAttacksArity = 0;
 
-		for (Spell spell : attrs.spellBook.getSpells()) {
-			sum += (spell.getCastDistance(this) / 2);
-			nb++;
+		if (0 <= rd1) {
+			rangedAttacksDistanceSum += rd1;
+			rangedAttacksArity += 1;
+		}
+		if (0 <= rd2) {
+			rangedAttacksDistanceSum += rd2;
+			rangedAttacksArity += 1;
 		}
 
-		return nb == 0 ? 1 : Math.max(1, sum / nb);
+		if (0 < rangedAttacksArity) {
+			/* This animate has 1 or 2 ranged weapons. Using them for preferred distance */
+			return rangedAttacksDistanceSum / rangedAttacksArity;
+		}
+
+		if (attrs != null && attrs.hasSpellBook()) {
+			for (Spell spell : attrs.spellBook.getSpells()) {
+				rangedAttacksDistanceSum += (spell.getCastDistance(this) / 2);
+				rangedAttacksArity++;
+			}
+		}
+
+		return rangedAttacksArity == 0 ? 1 : Math.max(1, rangedAttacksDistanceSum / rangedAttacksArity);
 	}
 
 	@Override
@@ -140,15 +161,76 @@ public final class Animate implements IAnimate {
 			/* Not a spellcaster */
 			return true;
 
-		/*
-		 * That was the point of this method: dragons have a spell but are nonetheless
-		 * mostly contact fighters. Note that testing if the book has multiple spells
-		 * doesn't work, because adult dragons have other spells than the BREATH.
-		 */
-		if (attrs.spellBook.hasSpell(SpellKind.DRAGON_BREATH))
-			return true;
+		if (inventory != null) {
+			final /* @Nullable */ Weapon w1 = inventory.getFirstWieldedWeapon();
+			if (w1 != null && w1.getWeaponKind().isRangedWeapon())
+				return false;
+			final /* @Nullable */ Weapon w2 = inventory.getSecondWieldedWeapon();
+			if (w2 != null && w2.getWeaponKind().isRangedWeapon())
+				return false;
+		}
 
-		return mkind == MKind.YOUNG_VAMPIRE;
+		switch (mkind) {
+		case BLACK_DRAGON:
+		case BLUE_BABY_DRAGON:
+		case BLUE_DRAGON:
+		case GOLD_DRAGON:
+		case GREEN_BABY_DRAGON:
+		case GREEN_DRAGON:
+		case RED_DRAGON:
+		case YOUNG_VAMPIRE:
+			/* Those have a spellbook, but are nonetheless contact fighters */
+			return true;
+		case BLACK_SPIDER:
+		case CHAOS_DANCER:
+		case CHAOS_DOG:
+		case CHAOS_FAIRY:
+		case DEATH_MAGE:
+		case FAIRY:
+		case GOBLIN:
+		case GOBLIN_ARCHER:
+		case GOBLIN_ASSASSIN:
+		case GOBLIN_KING:
+		case GOBLIN_LEADER:
+		case GOBLIN_NECROMANCER:
+		case GOBLIN_NINJA:
+		case GOBLIN_QUEEN:
+		case KNIGHT:
+		case KOBOLD:
+		case KOBOLD_WIZARD:
+		case MASTER_OF_RATS:
+		case MOTHER_OF_SPIDERS:
+		case MOUNTAIN_TROLL:
+		case MUD_GOLEM:
+		case OGRE:
+		case OGRE_SHAMAN:
+		case ORC:
+		case ORC_SHAMAN:
+		case ORC_WITCH:
+		case PINK_SPIDER:
+		case PLAYER:
+		case POISON_WORM:
+		case RAT:
+		case SKELETON:
+		case SPIDER_EGG:
+		case TOTEM_FURY:
+		case TOTEM_HASTE:
+		case TOTEM_REGENERATION:
+		case TOTEM_SLOWNESS:
+		case TOTEM_TOUGHNESS:
+		case TROLL:
+		case UNICORN:
+		case URUK_HAI:
+		case WHITE_GHOST:
+		case WHITE_SPIDER:
+		case WOLF:
+			/*
+			 * The default, if 'true' should be returned; it should have been handled
+			 * before.
+			 */
+			return false;
+		}
+		throw Utils.newUnmatchedISE(mkind);
 	}
 
 	@Override
