@@ -162,7 +162,7 @@ public class MonsterTurnEvent<T> extends TurnEvent<T> {
 				final MKind mk = animate.getMonsterKind();
 				if (!mk.isFlying()) {
 					/* Make him fall */
-					game.moveResolutioner.makeMonsterFallToNextLevel(animate);
+					game.getMoveService().makeMonsterFallToNextLevel(animate);
 					return true;
 				}
 				return false;

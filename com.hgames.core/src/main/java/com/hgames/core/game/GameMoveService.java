@@ -11,6 +11,7 @@ import com.hgames.core.Coords;
 import com.hgames.core.Directions;
 import com.hgames.core.Global;
 import com.hgames.core.IGameMenusManager;
+import com.hgames.core.MustRunnable;
 import com.hgames.core.TryMoveResult;
 import com.hgames.core.Utils;
 import com.hgames.core.achievements.Achievement;
@@ -60,7 +61,7 @@ import squidpony.squidmath.RNG;
 /**
  * @author smelC
  */
-public final class MoveResolutioner<T> {
+public final class GameMoveService<T> implements IGameMoveService<T> {
 
 	protected final Game<T> game;
 
@@ -73,7 +74,7 @@ public final class MoveResolutioner<T> {
 
 	public static final int FALL_DAMAGES = 10;
 
-	MoveResolutioner(Game<T> game, /* @Nullable */ Save<T> save) {
+	GameMoveService(Game<T> game, /* @Nullable */ Save<T> save) {
 		this.game = game;
 		/*
 		 * It should not be null when there's a Save, but this helps transitioning
@@ -82,12 +83,25 @@ public final class MoveResolutioner<T> {
 		this.toAddToNewDepth = available == null ? new HashMap<Integer, List<Movable>>() : available;
 	}
 
-	/**
-	 * To make an element fall to the next level, use
-	 * {@link #makeFallToNextLevel(Level, Movable, Coord, Coord)} .
-	 * 
-	 * @param animate
-	 */
+	@Override
+	public void jumpToNextLevel(final IAnimate animate, Coord where) {
+		if (animate.isPlayer()) {
+			try {
+				changeLevel_(animate, true, where, true, 3, false);
+			} catch (final PlayerChangeLevelException e) {
+				game.fadeChangeLevel(new MustRunnable() {
+					@Override
+					public void run0() {
+						e.addPlayer.run();
+						game.rightAfterPlayerTurn(animate);
+					}
+				});
+			}
+		} else
+			makeMonsterFallToNextLevel(animate);
+	}
+
+	@Override
 	public void makeMonsterFallToNextLevel(IAnimate animate) {
 		@SuppressWarnings("unchecked")
 		final Level<T> current = (Level<T>) animate.getLevel();
@@ -161,6 +175,7 @@ public final class MoveResolutioner<T> {
 	 *            {@code fallingFrom}, or null.
 	 * @throws PlayerChangeLevelException
 	 */
+	@Override
 	public void makeFallToNextLevel(Level<T> fallingFrom, Movable toAdd, Coord dest,
 			/* @Nullable */ Coord locationToRemoveFrom) throws PlayerChangeLevelException {
 		final boolean intoTheAbyss = fallingFrom.depth == Level.MAX_DEPTH;
@@ -206,13 +221,7 @@ public final class MoveResolutioner<T> {
 		}
 	}
 
-	/**
-	 * Swaps the positions of {@code a1} and {@code a2}.
-	 * 
-	 * @param a1
-	 * @param a2
-	 * @return Whether the swap could be done.
-	 */
+	@Override
 	public boolean swap(IAnimate a1, IAnimate a2, boolean dry) {
 		@SuppressWarnings("unchecked")
 		final Level<T> level = (Level<T>) a1.getLevel();
@@ -795,7 +804,7 @@ public final class MoveResolutioner<T> {
 			final Movable addable = list.get(i);
 			if (addable == null) {
 				Global.errLog(Tags.GAME,
-						"Skipping a null element in " + MoveResolutioner.class.getSimpleName() + "::addAddables");
+						"Skipping a null element in " + GameMoveService.class.getSimpleName() + "::addAddables");
 				continue;
 			}
 

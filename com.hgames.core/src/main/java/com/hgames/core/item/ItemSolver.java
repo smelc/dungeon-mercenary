@@ -118,7 +118,7 @@ public abstract class ItemSolver<U, T extends Item> extends StuffSolver<U, T> {
 			case FALLEN:
 				ms.write(msgs.youDrop(item, true));
 				try {
-					game.moveResolutioner.makeFallToNextLevel(level, new ItemNCoord(toPutOnFloor, aec), aec, null);
+					game.getMoveService().makeFallToNextLevel(level, new ItemNCoord(toPutOnFloor, aec), aec, null);
 				} catch (PlayerChangeLevelException e) {
 					assert false;
 					Global.errLog(Tags.GAME, "A player should not change level when dropping an item");

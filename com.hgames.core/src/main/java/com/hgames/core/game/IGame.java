@@ -72,6 +72,8 @@ public interface IGame<T> extends com.hgames.rhogue.game.IGame<Level<T>, IAnimat
 	@Override
 	public InputService getInputService();
 
+	public IGameMoveService<T> getMoveService();
+
 	public CurrentlyMoving getCurrentlyMoving();
 
 	public SizeManager getSizeManager();

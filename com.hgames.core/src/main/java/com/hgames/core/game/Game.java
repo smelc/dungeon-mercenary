@@ -124,7 +124,7 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 	public final PrePlayerTurn<T> ppt;
 
 	protected transient /* @Nullable */ PathChoosingMode throwMode;
-	public final transient /* @Nullable */ MoveResolutioner<T> moveResolutioner;
+	protected final transient /* @Nullable */ GameMoveService<T> moveService;
 
 	/**
 	 * @param gi
@@ -139,7 +139,7 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 		this.ac = gi.ac;
 		this.ppt = new PrePlayerTurn<T>(this);
 		this.extras = new GameExtras<T>(this, save == null ? 0 : save.score);
-		this.moveResolutioner = new MoveResolutioner<T>(this, save);
+		this.moveService = new GameMoveService<T>(this, save);
 
 		if (gi.global == null || gi.icf == null || gi.lg == null)
 			throw new NullPointerException();
@@ -267,7 +267,7 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 					/* Two allies bump into each other */
 					if (player) {
 						/* Swap positions */
-						final boolean done = moveResolutioner.swap(element, bumpedInto, dry);
+						final boolean done = moveService.swap(element, bumpedInto, dry);
 						tmr = done ? TryMoveResult.CONSUMED : TryMoveResult.NOT_CONSUMED;
 					} else
 						tmr = TryMoveResult.NOT_CONSUMED;
@@ -318,7 +318,7 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 				return TryMoveResult.NOT_CONSUMED;
 			} else {
 				// 'move' can be true when Happens when dashing
-				final TryMoveResult result = moveResolutioner.bumpIntoWall(element, bimr.w, dry);
+				final TryMoveResult result = moveService.bumpIntoWall(element, bimr.w, dry);
 				switch (result) {
 				case CONSUMED:
 				case UNSCHEDULE_ME:
@@ -331,7 +331,7 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 		}
 		case BUMP_INANIMATE_FILLED_RACK: {
 			final BumpInanimateFilledRackMoveResolution bifrmr = (BumpInanimateFilledRackMoveResolution) imr;
-			return moveResolutioner.bumpIntoWall(element, bifrmr.wall, dry);
+			return moveService.bumpIntoWall(element, bifrmr.wall, dry);
 		}
 		case CAN_GO:
 			if (!dry)
@@ -417,7 +417,7 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 		case DIVE_INTO_DEPTHS_QUESTION: {
 			if (player && !dry) {
 				final IGameMenusManager menusManager = getMenusManager();
-				if (element.getHealthAndProtection() <= MoveResolutioner.FALL_DAMAGES)
+				if (element.getHealthAndProtection() <= GameMoveService.FALL_DAMAGES)
 					menusManager.openYouCannotDiveIntoDepthsNotification();
 				else
 					menusManager.openDiveIntoDepthsQuestion(element, d);
@@ -426,23 +426,6 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 		}
 		}
 		throw Utils.newUnmatchedISE(imr.getKind());
-	}
-
-	public void jumpToNextLevel(final IAnimate animate, Coord where) {
-		if (animate.isPlayer()) {
-			try {
-				moveResolutioner.changeLevel_(animate, true, where, true, 3, false);
-			} catch (final PlayerChangeLevelException e) {
-				fadeChangeLevel(new MustRunnable() {
-					@Override
-					public void run0() {
-						e.addPlayer.run();
-						rightAfterPlayerTurn(animate);
-					}
-				});
-			}
-		} else
-			moveResolutioner.makeMonsterFallToNextLevel(animate);
 	}
 
 	@Override
@@ -729,15 +712,20 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 		return colorCenter;
 	}
 
+	@SuppressWarnings("unchecked")
+	@Override
+	public final/* @Nullable */Level<T> getCurrentLevel() {
+		return (Level<T>) getPlayerService().getPlayers(false).get(0).getLevel();
+	}
+
 	@Override
 	public final ItemPresenter<T> getItemPresenter() {
 		return itemPresenter;
 	}
 
-	@SuppressWarnings("unchecked")
 	@Override
-	public final/* @Nullable */Level<T> getCurrentLevel() {
-		return (Level<T>) getPlayerService().getPlayers(false).get(0).getLevel();
+	public IGameMoveService<T> getMoveService() {
+		return moveService;
 	}
 
 	@Override
@@ -780,7 +768,7 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 	@Override
 	public Save<T> toSave() {
 		return new Save<T>(Global.VERSION, lg, stable, scheduler, getPlayerService().getStates(), depthToLevel,
-				extras.getScore(), moveResolutioner.getToAddToNewDepth());
+				extras.getScore(), moveService.getToAddToNewDepth());
 	}
 
 	void todoAfterLevelCreation(Level<T> level) {
@@ -1047,7 +1035,7 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 						break loop;
 					case CHASM:
 						final BarrelNCoord bnc = new BarrelNCoord(sbk, barrelDest);
-						final Level<?> existing = moveResolutioner.addToNewDepth(current.depth + 1, bnc);
+						final Level<?> existing = moveService.addToNewDepth(current.depth + 1, bnc);
 						if (existing != null) {
 							/*
 							 * Add the fallen barrels to the next level right away

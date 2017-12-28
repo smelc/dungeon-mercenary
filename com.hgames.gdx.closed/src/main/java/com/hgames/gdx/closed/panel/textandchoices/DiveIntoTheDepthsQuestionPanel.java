@@ -18,8 +18,7 @@ public class DiveIntoTheDepthsQuestionPanel extends YesNoPanel {
 	protected final IAnimate jumper;
 	protected final Direction jumpingDir;
 
-	public DiveIntoTheDepthsQuestionPanel(GDXGame game, BitmapFont font, IAnimate animate,
-			Direction dir) {
+	public DiveIntoTheDepthsQuestionPanel(GDXGame game, BitmapFont font, IAnimate animate, Direction dir) {
 		super(game, font);
 
 		this.jumper = animate;
@@ -35,7 +34,7 @@ public class DiveIntoTheDepthsQuestionPanel extends YesNoPanel {
 	protected void yes() {
 		Global.infoLog(Tags.MENUS, "Received YES to 'Jump through chasm' question");
 		game.getMenusManager().closeAnyMenu();
-		game.jumpToNextLevel(jumper, jumper.toCoord().translate(jumpingDir));
+		game.getMoveService().jumpToNextLevel(jumper, jumper.toCoord().translate(jumpingDir));
 	}
 
 	@Override
