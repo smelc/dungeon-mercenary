@@ -104,9 +104,7 @@ public interface IAnimate extends InRightPartElement, IAttacker, AnimateOrItemOr
 	 */
 	public/* @Nullable */IGroup getGroup();
 
-	/**
-	 * @return The AI state of {@code this}.
-	 */
+	/** @return The AI state of {@code this}. */
 	public AI getAI();
 
 	public MKind getMonsterKind();

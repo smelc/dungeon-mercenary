@@ -109,6 +109,10 @@ public class AI implements PathHolder, Serializable {
 		throw com.hgames.core.Utils.newUnmatchedISE(state);
 	}
 
+	public boolean isPathStart(Coord c) {
+		return path != null && path.get(0).equals(c);
+	}
+
 	/**
 	 * This is a <b>debug</b> method.
 	 * 
@@ -324,7 +328,7 @@ public class AI implements PathHolder, Serializable {
 	 */
 	public void pollPath() {
 		if (path == null || path.isEmpty()) {
-			System.err.println("Unexpected state in MonsterAIState#pollPath()");
+			Global.errLog(Tags.AI, "Unexpected state in " + getClass().getSimpleName() + "::pollPath()");
 			return;
 		}
 		path.poll();

@@ -6,7 +6,7 @@ import java.util.List;
 
 import com.hgames.core.Global;
 import com.hgames.core.Utils;
-import com.hgames.core.effect.EffectKind;
+import com.hgames.core.gridelement.Animates;
 import com.hgames.core.gridelement.IAnimate;
 import com.hgames.core.level.Level;
 import com.hgames.core.monster.AI;
@@ -54,13 +54,15 @@ public class AlliesAI<T> extends AIForAll<T> {
 			return;
 		}
 
+		if (!Animates.canMove(animate)) {
+			/* Should have been handled in MonsterTurnEvent */
+			assert false;
+			return;
+		}
+
 		final Level<?> level = animate.getLevel();
 		if (level == null)
 			/* Cannot do */
-			return;
-
-		if (animate.getAttributes().hasEffect(EffectKind.PARALYSIS))
-			/* Easy */
 			return;
 
 		switch (ai.getState()) {

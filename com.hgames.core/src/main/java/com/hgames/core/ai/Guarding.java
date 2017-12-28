@@ -114,9 +114,7 @@ public class Guarding {
 		}
 	}
 
-	/**
-	 * @return Whether frustration should be increased
-	 */
+	/** @return Whether frustration should be increased */
 	private static <T> boolean tryGuarding0(AIForAll<T> mte, AI mas) {
 		assert mas.getGuarded() != null;
 		Coord peek = mas.peekPath();

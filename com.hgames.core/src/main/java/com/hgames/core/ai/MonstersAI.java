@@ -4,11 +4,12 @@ import java.util.List;
 
 import com.hgames.core.Global;
 import com.hgames.core.Utils;
+import com.hgames.core.gridelement.Animates;
 import com.hgames.core.gridelement.IAnimate;
 import com.hgames.core.level.Level;
 import com.hgames.core.monster.AI;
-import com.hgames.core.monster.IGuardable;
 import com.hgames.core.monster.AI.AIState;
+import com.hgames.core.monster.IGuardable;
 import com.hgames.core.scheduling.MonsterTurnEvent;
 import com.hgames.core.team.Team;
 import com.hgames.rhogue.Tags;
@@ -35,8 +36,7 @@ public final class MonstersAI<T> extends AIForAll<T> {
 			assert false;
 			break;
 		case PLAYER_ALLIES:
-			Global.errLog(Tags.AI,
-					animate.getTeam() + " should not execute via class " + getClass().getSimpleName());
+			Global.errLog(Tags.AI, animate.getTeam() + " should not execute via class " + getClass().getSimpleName());
 			return;
 		case MONSTERS:
 			break;
@@ -55,18 +55,21 @@ public final class MonstersAI<T> extends AIForAll<T> {
 			break;
 		}
 
-		if (animate.getMonsterKind().isImmobile())
-			/* That was easy */
+		if (!Animates.canMove(animate)) {
+			/* Should have been handled in MonsterTurnEvent */
+			assert false;
 			return;
+		}
 
-		switch (mas.getState()) {
+		switch (mas.getState())
+
+		{
 		case SLEEPING:
 			/* Nothing to do */
 			return;
 		case GUARDING: {
 			final Coord guarded = mas.getGuarded();
-			final IGuardable ig = guarded == null ? null
-					: level.grid.map[guarded.x][guarded.y].getGuardable();
+			final IGuardable ig = guarded == null ? null : level.grid.map[guarded.x][guarded.y].getGuardable();
 			if (ig == null) {
 				/* Happens if guarding becomes uninteresting */
 				Wandering.startWander(this, level);
@@ -109,8 +112,7 @@ public final class MonstersAI<T> extends AIForAll<T> {
 					final Coord target = mas.getPathEnd();
 					if (target == null || animate.isAt(target))
 						/*
-						 * Monster has no target, or reached its existing
-						 * target. Choose a new one.
+						 * Monster has no target, or reached its existing target. Choose a new one.
 						 */
 						Wandering.startWander(this, level);
 					else

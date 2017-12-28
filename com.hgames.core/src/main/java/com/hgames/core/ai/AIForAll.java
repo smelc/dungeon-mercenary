@@ -14,8 +14,8 @@ import com.hgames.core.Global;
 import com.hgames.core.TryMoveResult;
 import com.hgames.core.Utils;
 import com.hgames.core.animations.IAnimation;
-import com.hgames.core.attack.RangedAttackSolver;
 import com.hgames.core.attack.ISpellSolver;
+import com.hgames.core.attack.RangedAttackSolver;
 import com.hgames.core.attack.SpellBook;
 import com.hgames.core.attack.SpellSolver;
 import com.hgames.core.color.HColorCenter;
@@ -313,9 +313,11 @@ public abstract class AIForAll<T> extends SkeletalAI<IAnimate> {
 	}
 
 	/**
+	 * @param recursive
+	 *            Whether this is a recursive call.
 	 * @return Whether frustration must be increased.
 	 */
-	boolean followPath(Level<?> level, AI mas, boolean rec) {
+	boolean followPath(Level<?> level, AI mas, boolean recursive) {
 		final Coord start = animate.toCoord();
 		Coord next = mas.peekPath();
 		if (next == null) // ||
@@ -358,7 +360,16 @@ public abstract class AIForAll<T> extends SkeletalAI<IAnimate> {
 			}
 		}
 
-		if (rec)
+		for (Direction d : ds) {
+			final IAnimate swapped = trySwap(d, false);
+			if (swapped != null) {
+				mas.pollPath();
+				swapped.getAI().pollPath();
+				return false;
+			}
+		}
+
+		if (recursive)
 			/* Do not loop forever */
 			return true;
 
@@ -562,6 +573,44 @@ public abstract class AIForAll<T> extends SkeletalAI<IAnimate> {
 		final PotionSolver<T> solver = new PotionSolver<>(game, animate, chosen, PotionActionKind.DRINK, false, false);
 		solver.solve();
 		return true;
+	}
+
+	/**
+	 * @param d
+	 * @return The animate swapped with.
+	 */
+	private IAnimate trySwap(Direction d, boolean dry) {
+		final Level<?> level = animate.getLevel();
+		if (level == null)
+			return null;
+		final Coord coord = animate.toCoord();
+		final Coord desired = coord.translate(d);
+		final IMapCell mc = level.getMapCellAt(desired);
+		if (mc == null)
+			return null;
+		if (!canBeOn(animate, desired.x, desired.y, false, false))
+			return null;
+		switch (mc.getMapCellKind()) {
+		case CHASM:
+		case FLOOR:
+			final IMapCell.ChasmOrFloor cof = (IMapCell.ChasmOrFloor) mc;
+			final IAnimate swapper = cof.getWalker();
+			if (swapper == null)
+				return null;
+			final Team team = swapper.getTeam();
+			if (team == Team.PLAYER || !animate.getTeam().allies(team, true))
+				/* Do not swap with a player */
+				return null;
+			if (!canBeOn(swapper, coord.x, coord.y, false, false))
+				return null;
+			if (!swapper.getAI().isPathStart(coord))
+				return null;
+			final boolean done = game.getM
+			return swapper;
+		case WALL:
+			return null;
+		}
+		throw Utils.newUnmatchedMapCellKind(mc);
 	}
 
 	private boolean applicableToDrink(Potion pk) {

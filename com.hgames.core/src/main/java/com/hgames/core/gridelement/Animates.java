@@ -56,6 +56,14 @@ public class Animates {
 		ms.write(msgs.youFeelThatTheMagnificientColorAuraAroundYouDrainSomeOfYourLife());
 	}
 
+	public static boolean canMove(IAnimate animate) {
+		if (isParalyzed(animate))
+			return false;
+		if (animate.getMonsterKind().isImmobile())
+			return false;
+		return true;
+	}
+
 	public static/* @Nullable */IColor getLightUnderFow(IAnimate ae) {
 		if (ae.isPlayer())
 			/* For the player, such lights are displayed above the fow */

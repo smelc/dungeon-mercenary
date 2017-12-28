@@ -110,7 +110,7 @@ public class MonsterTurnEvent<T> extends TurnEvent<T> {
 			}
 		}
 
-		if (Animates.isParalyzed(animate))
+		if (!Animates.canMove(animate))
 			/* Easy */
 			return;
 

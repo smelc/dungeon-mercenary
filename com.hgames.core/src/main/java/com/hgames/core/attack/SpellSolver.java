@@ -831,6 +831,7 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 		((IMapCell.Floor) level.grid.map[taken.x][taken.y]).remove(false, false, true);
 		/* Enqueue the skeleton's turn */
 		game.getScheduler().schedule(new MonsterTurnEvent<T>(game, skeleton));
+		addToCasterGroup(skeleton);
 		/* Then tell something, if incantation if visible */
 		final IAnimate filteredAttacker = filterByPlayersVisibility(attacker);
 		/* And record an animation, if raised monster visible */

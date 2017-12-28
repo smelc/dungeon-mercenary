@@ -20,6 +20,7 @@ import com.hgames.core.monster.AI;
 import com.hgames.core.monster.AI.AIState;
 import com.hgames.core.team.Team;
 import com.hgames.lib.Exceptions;
+import com.hgames.rhogue.Tags;
 import com.hgames.rhogue.zone.Zone;
 
 import squidpony.squidmath.Coord;
@@ -31,7 +32,7 @@ public final class Wandering {
 
 	public static <T> void startWander(AIForAll<T> mte, Level<?> level) {
 		/* Take target from group, if any */
-		Coord target = getWanderingTarget(mte.getAnimate().getGroup());
+		Coord target = getWanderingTarget(mte);
 		if (target == null)
 			target = chooseWanderingTarget(mte);
 		if (target == null)
@@ -140,7 +141,7 @@ public final class Wandering {
 		if (current == null)
 			/* Weird */
 			return null;
-		final Coord gtarget = getWanderingTarget(monster.getGroup());
+		final Coord gtarget = getWanderingTarget(mte);
 		if (gtarget != null)
 			/* Take target from group */
 			return gtarget;
@@ -170,28 +171,44 @@ public final class Wandering {
 		return null;
 	}
 
-	private static /* @Nullable */ Coord getWanderingTarget(/* @Nullable */ IGroup g) {
-		if (g == null)
+	private static <T> /* @Nullable */ Coord getWanderingTarget(AIForAll<T> ai) {
+		final IAnimate querier = ai.getAnimate();
+		final /* @Nullable */ IGroup group = querier.getGroup();
+		if (group == null)
 			return null;
-		final Set<IAnimate> members = g.getMembers();
+		final Set<IAnimate> members = group.getMembers();
+		if (members == null) {
+			assert false;
+			Global.errLog(Tags.GAME, "Group has a null set of members");
+			return null;
+		}
 		for (IAnimate member : members) {
-			if (member.isDead())
+			if (member == null) {
+				assert false;
+				Global.errLog(Tags.GAME, "Group has a null member");
 				continue;
-			final AI ai = member.getAI();
-			final AI.AIState ais = ai.getState();
+			}
+			if (member.isDead() || member.equals(querier))
+				continue;
+			final AI memberAI = member.getAI();
+			final AI.AIState ais = memberAI.getState();
 			assert ais != null;
 			if (ais == null)
 				continue;
 			switch (ais) {
-			case GUARDING:
 			case HUNTING:
 			case SLEEPING:
 				continue;
+			case GUARDING:
 			case WANDERING:
-				final Coord end = ai.getPathEnd();
+				final Coord end = memberAI.getPathEnd();
 				/* 'rhs': avoid getting stuck in packs */
-				if (end != null && !oneOfThemIsAt(members, end)) {
+				if (end != null && !oneOfThemIsAt(members, end))
 					return end;
+				if (ais == AIState.GUARDING) {
+					final Coord guarded = memberAI.getGuarded();
+					if (guarded != null)
+						return guarded;
 				}
 				continue;
 			}
