@@ -149,15 +149,6 @@ public final class MoveResolutioner<T> {
 		}
 	}
 
-	public void safeMakeFallToNextLevel(Level<T> fallingFrom, Movable toAdd, Coord dest,
-			/* @Nullable */ Coord locationToRemoveFrom) {
-		try {
-			makeFallToNextLevel(fallingFrom, toAdd, dest, locationToRemoveFrom);
-		} catch (PlayerChangeLevelException e) {
-			game.enqueueChangeLevelRunnable(e.addPlayer);
-		}
-	}
-
 	/**
 	 * Note: the player can die during this method call.
 	 * 

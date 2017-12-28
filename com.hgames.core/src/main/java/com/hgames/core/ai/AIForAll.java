@@ -605,8 +605,8 @@ public abstract class AIForAll<T> extends SkeletalAI<IAnimate> {
 				return null;
 			if (!swapper.getAI().isPathStart(coord))
 				return null;
-			final boolean done = game.getM
-			return swapper;
+			final boolean done = game.moveResolutioner.swap(animate, swapper, dry);
+			return done ? swapper : null;
 		case WALL:
 			return null;
 		}
