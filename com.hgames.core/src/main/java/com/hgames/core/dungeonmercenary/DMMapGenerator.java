@@ -18,6 +18,7 @@ import com.hgames.lib.log.ILogger;
 import com.hgames.rhogue.Tags;
 import com.hgames.rhogue.generation.map.Dungeon;
 import com.hgames.rhogue.generation.map.DungeonGenerator;
+import com.hgames.rhogue.generation.map.DungeonGenerator.Complexity;
 import com.hgames.rhogue.generation.map.DungeonSymbol;
 import com.hgames.rhogue.generation.map.lifetime.Eternity;
 import com.hgames.rhogue.generation.map.rgenerator.RectangleRoomGenerator;
@@ -46,9 +47,13 @@ public class DMMapGenerator implements MapGenerator {
 
 	@Override
 	public DungeonGenerator getDungeonGenerator(int depth) {
-		final int width = getSize(depth, true);
-		final int height = getSize(depth, false);
+		final int width = getLevelSize(depth, true);
+		final int height = getLevelSize(depth, false);
 		final DungeonGenerator dg = new DungeonGenerator(stable, width, height);
+		if (depth == 1)
+			dg.setComplexity(Complexity.BABY);
+		else if (depth == 2)
+			dg.setComplexity(Complexity.KID);
 		dg.setLogger(buildDGLogger());
 		// Install a default room generator.
 		dg.installRoomGenerator(new RectangleRoomGenerator(), 1, Eternity.INSTANCE);
@@ -308,11 +313,15 @@ public class DMMapGenerator implements MapGenerator {
 		};
 	}
 
-	static int getSize(int depth, boolean widthOrHeight) {
+	static int getLevelSize(int depth, boolean widthOrHeight) {
 		if (ForestColors.STARTING_DEPTH + 1 <= depth && depth <= ForestColors.END_DEPTH)
 			return 40;
+		else if (depth == 1)
+			return widthOrHeight ? 40 : 25;
+		else if (depth == 2)
+			return widthOrHeight ? 45 : 25;
 		else
-			return widthOrHeight ? 60 : 30;
+			return widthOrHeight ? 50 : 25;
 	}
 
 	private static Queue<Coord> findCardinalPath(double[][] map, Coord src, Coord dst) {
