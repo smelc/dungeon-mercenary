@@ -20,6 +20,7 @@ import com.hgames.core.monster.AI;
 import com.hgames.core.monster.AI.AIState;
 import com.hgames.core.team.Team;
 import com.hgames.lib.Exceptions;
+import com.hgames.lib.Objects;
 import com.hgames.rhogue.Tags;
 import com.hgames.rhogue.zone.Zone;
 
@@ -70,7 +71,7 @@ public final class Wandering {
 			final boolean tooMuchFrustrated = ai.tooMuchFrustrated();
 			if (tooMuchFrustrated) {
 				if (wanderAnywhereIfTooMuchFrustrated) {
-					mas.setWandering(null);
+					resetGroupWandering(ai);
 					/* Because solution was resolved */
 					return false;
 				} else
@@ -80,6 +81,73 @@ public final class Wandering {
 		} else {
 			mas.resetFrustration(false);
 			return false;
+		}
+	}
+
+	protected static /* @Nullable */Coord chooseWanderingTarget(AIForAll<?> mte) {
+		final IAnimate monster = mte.getAnimate();
+		final Level<?> current = monster.getLevel();
+		if (current == null)
+			/* Weird */
+			return null;
+		final Coord gtarget = getWanderingTarget(mte);
+		if (gtarget != null)
+			/* Take target from group */
+			return gtarget;
+
+		final AI ai = monster.getAI();
+		final Zone zone = ai.getZone();
+		final Team team = monster.getTeam();
+		int frustration = 0;
+		final Global global = mte.getGame().getGlobal();
+		final boolean waterborn = monster.getMonsterKind().isWaterborn();
+		final List<Coord> possibleCells;
+		if (zone == null) {
+			possibleCells = current.getWalkables(waterborn);
+		} else {
+			/* Honor the zone */
+			possibleCells = zone.getAll();
+		}
+
+		while (frustration < 32) {
+			final Coord candidate = global.detailRNG.getRandomElement(possibleCells);
+			if (!current.extras.hasWalkerOfTeamAt(team, candidate.x, candidate.y))
+				return candidate;
+			frustration++;
+		}
+
+		/* Not found */
+		return null;
+	}
+
+	/**
+	 * This method's purpose is to avoid that a monster stay stuck because its
+	 * target cannot be reached and needs to be removed from its group (if any),
+	 * because otherwise it would get repicked from the groups' other members.
+	 * 
+	 * @param aif
+	 */
+	private static void resetGroupWandering(AIForAll<?> aif) {
+		final IAnimate animate = aif.getAnimate();
+		final AI ai = animate.getAI();
+		assert ai.getState() == AIState.WANDERING;
+		final Coord end = ai.getPathEnd();
+		if (end == null) {
+			assert false;
+			return;
+		}
+		ai.setWandering(null);
+		final IGroup group = animate.getGroup();
+		if (group == null)
+			return;
+		for (IAnimate member : group.getMembers()) {
+			final AI mai = member.getAI();
+			if (mai == null || mai.getState() != AIState.WANDERING)
+				/* This member was doing something else, do not disturb it */
+				continue;
+			if (Objects.equals(end, mai.getPathEnd(), true))
+				/* Member was wandering to the same coordinate, invalidate it too. */
+				mai.setWandering(null);
 		}
 	}
 
@@ -133,42 +201,6 @@ public final class Wandering {
 			throw Exceptions.newUnmatchedISE(sk);
 		}
 		return false;
-	}
-
-	protected static /* @Nullable */Coord chooseWanderingTarget(AIForAll<?> mte) {
-		final IAnimate monster = mte.getAnimate();
-		final Level<?> current = monster.getLevel();
-		if (current == null)
-			/* Weird */
-			return null;
-		final Coord gtarget = getWanderingTarget(mte);
-		if (gtarget != null)
-			/* Take target from group */
-			return gtarget;
-
-		final AI ai = monster.getAI();
-		final Zone zone = ai.getZone();
-		final Team team = monster.getTeam();
-		int frustration = 0;
-		final Global global = mte.getGame().getGlobal();
-		final boolean waterborn = monster.getMonsterKind().isWaterborn();
-		final List<Coord> possibleCells;
-		if (zone == null) {
-			possibleCells = current.getWalkables(waterborn);
-		} else {
-			/* Honor the zone */
-			possibleCells = zone.getAll();
-		}
-
-		while (frustration < 32) {
-			final Coord candidate = global.detailRNG.getRandomElement(possibleCells);
-			if (!current.extras.hasWalkerOfTeamAt(team, candidate.x, candidate.y))
-				return candidate;
-			frustration++;
-		}
-
-		/* Not found */
-		return null;
 	}
 
 	private static <T> /* @Nullable */ Coord getWanderingTarget(AIForAll<T> ai) {

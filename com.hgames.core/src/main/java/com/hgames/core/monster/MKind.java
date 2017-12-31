@@ -384,7 +384,7 @@ public enum MKind implements IMonstersGenerator<MKind, IAnimate>, IMonstersGroup
 		case GOLD_DRAGON:
 			return 'Đ';
 		case CHAOS_DANCER:
-			return 'ḋ';
+			return 'ù';
 		case CHAOS_DOG:
 			return 'd';
 		case CHAOS_FAIRY:
