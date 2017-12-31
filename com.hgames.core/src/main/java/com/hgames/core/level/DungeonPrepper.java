@@ -10,6 +10,7 @@ import java.util.Queue;
 import com.hgames.core.Global;
 import com.hgames.core.Utils;
 import com.hgames.core.gridelement.IAnimate;
+import com.hgames.lib.Ints;
 import com.hgames.rhogue.Tags;
 import com.hgames.rhogue.generation.map.Dungeon;
 import com.hgames.rhogue.zone.Zone;
@@ -78,34 +79,6 @@ public class DungeonPrepper implements Serializable {
 		this.placement = map;
 	}
 
-	public Dungeon getDungeon() {
-		return dungeon;
-	}
-
-	/* Should never return false */
-	public boolean hasMandatoryPath() {
-		return pathBetweenStairs != null;
-	}
-
-	public HashSet<Coord> getMandatoryPath() {
-		return pathBetweenStairs;
-	}
-
-	/**
-	 * @param stable
-	 *            Give something non null to shuffle the result.
-	 * @return The rooms of this map. Generated on demand and then cached. A
-	 *         reference to this class' inner state is returned.
-	 */
-	public List<Zone> getAvailableRooms(RNG stable) {
-		if (availableRooms == null)
-			availableRooms = new ArrayList<Zone>(dungeon.getRooms());
-		assert availableRooms != null;
-		if (stable != null)
-			stable.shuffleInPlace(availableRooms);
-		return availableRooms;
-	}
-
 	/**
 	 * @param room
 	 *            The room to book, NOT its delegate.
@@ -127,6 +100,55 @@ public class DungeonPrepper implements Serializable {
 	}
 
 	/**
+	 * @param stable
+	 * @param min
+	 * @param max
+	 * @return A room in {@link #getAvailableRooms(RNG)}, whose size is in [min,
+	 *         max]; or null.
+	 */
+	public Zone findAvailableRoomBySize(RNG stable, int min, int max) {
+		final List<Zone> candidates = getAvailableRooms(stable);
+		final int nbr = candidates.size();
+		for (int i = 0; i < nbr; i++) {
+			final Zone candidate = candidates.get(i);
+			if (Ints.inInterval(min, candidate.size(), max))
+				return candidate;
+		}
+		return null;
+	}
+
+	/**
+	 * @param stable
+	 *            Give something non null to shuffle the result.
+	 * @return The rooms of this map. Generated on demand and then cached. A
+	 *         reference to this class' inner state is returned.
+	 */
+	public List<Zone> getAvailableRooms(RNG stable) {
+		if (availableRooms == null)
+			availableRooms = new ArrayList<Zone>(dungeon.getRooms());
+		assert availableRooms != null;
+		if (stable != null)
+			stable.shuffleInPlace(availableRooms);
+		return availableRooms;
+	}
+
+	public List<Zone> getCorridors() {
+		return dungeon.getCorridors();
+	}
+
+	public Dungeon getDungeon() {
+		return dungeon;
+	}
+
+	public List<Zone> getChasms() {
+		return dungeon.getChasms();
+	}
+
+	public HashSet<Coord> getMandatoryPath() {
+		return pathBetweenStairs;
+	}
+
+	/**
 	 * @param animate
 	 * @return The zone where to put {@code animate} (returned by
 	 *         {@link #getMonsters()}) or null if can be placed freely.
@@ -139,12 +161,9 @@ public class DungeonPrepper implements Serializable {
 		return !getChasms().isEmpty();
 	}
 
-	public List<Zone> getChasms() {
-		return dungeon.getChasms();
-	}
-
-	public List<Zone> getCorridors() {
-		return dungeon.getCorridors();
+	/* Should never return false */
+	public boolean hasMandatoryPath() {
+		return pathBetweenStairs != null;
 	}
 
 	@Override

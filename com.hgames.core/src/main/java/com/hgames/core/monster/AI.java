@@ -110,7 +110,7 @@ public class AI implements PathHolder, Serializable {
 	}
 
 	public boolean isPathStart(Coord c) {
-		return path != null && path.get(0).equals(c);
+		return path != null && !path.isEmpty() && path.get(0).equals(c);
 	}
 
 	/**

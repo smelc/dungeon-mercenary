@@ -90,6 +90,11 @@ public final class Animate implements IAnimate {
 	}
 
 	@Override
+	public boolean hasGroup() {
+		return group != null;
+	}
+
+	@Override
 	public final boolean hasLevel() {
 		return level != null;
 	}

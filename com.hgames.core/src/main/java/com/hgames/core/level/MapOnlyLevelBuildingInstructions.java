@@ -21,6 +21,10 @@ public final class MapOnlyLevelBuildingInstructions extends ILevelBuildingInstru
 	protected List<IAnimate> monsters;
 	protected DungeonPrepper rawMap;
 
+	/**
+	 * @param monsters
+	 *            The list of monsters. Not copied.
+	 */
 	public MapOnlyLevelBuildingInstructions(List<IAnimate> monsters) {
 		this.monsters = monsters;
 	}

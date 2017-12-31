@@ -1,5 +1,6 @@
 package com.hgames.core.dungeonmercenary;
 
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.EnumMap;
 import java.util.HashSet;
@@ -168,7 +169,7 @@ public class DMLevelGenerator<T> implements LevelGenerator<T> {
 		} else {
 			/* 1/ generate monsters */
 			final HMonstersGenerator hmg = getMonsterGenerator();
-			final List<IAnimate> monsters;
+			final ArrayList<IAnimate> monsters;
 			{
 				final IMonstersGenerator<MKind, IAnimate> mgen = hmg.getDepthSpecificGenerator(depth, false);
 				final int mnum = getNumberOfMonsters(depth);
@@ -192,9 +193,9 @@ public class DMLevelGenerator<T> implements LevelGenerator<T> {
 			instructions.setDungeonPrepper(prepper);
 			/*
 			 * Give back generated dungeon to monster generator, to further build
-			 * instructions.
+			 * instructions. 'monsters' may be muted by this method.
 			 */
-			final Map<IAnimate, Zone> placement = hmg.configure(monsters, depth, dgen, prepper.getDungeon());
+			final Map<IAnimate, Zone> placement = hmg.configure(stable, monsters, depth, dgen, prepper);
 			prepper.addPlacementInstruction(placement);
 			return instructions;
 		}

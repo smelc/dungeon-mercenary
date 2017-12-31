@@ -4,6 +4,7 @@ import static com.hgames.core.monster.MKind.BLACK_SPIDER;
 import static com.hgames.core.monster.MKind.CHAOS_DOG;
 import static com.hgames.core.monster.MKind.CHAOS_FAIRY;
 import static com.hgames.core.monster.MKind.GOBLIN;
+import static com.hgames.core.monster.MKind.GOBLIN_ARCHER;
 import static com.hgames.core.monster.MKind.GOBLIN_ASSASSIN;
 import static com.hgames.core.monster.MKind.GOBLIN_LEADER;
 import static com.hgames.core.monster.MKind.GOBLIN_NECROMANCER;
@@ -22,11 +23,14 @@ import static com.hgames.core.monster.MKind.TROLL;
 import static com.hgames.core.monster.MKind.URUK_HAI;
 import static com.hgames.core.monster.MKind.WHITE_GHOST;
 import static com.hgames.core.monster.MKind.WHITE_SPIDER;
+import static com.hgames.rhogue.generation.monsters.group.MGGBuilder.and;
+import static com.hgames.rhogue.generation.monsters.group.MGGBuilder.maybe;
 import static com.hgames.rhogue.generation.monsters.group.MGGBuilder.or;
 import static com.hgames.rhogue.generation.monsters.group.MGGBuilder.roulette;
 import static com.hgames.rhogue.generation.monsters.group.MGGBuilder.roulette3;
 
 import java.io.Serializable;
+import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -39,12 +43,14 @@ import com.hgames.core.color.GreyCastleGridColors;
 import com.hgames.core.gridelement.Animates;
 import com.hgames.core.gridelement.IAnimate;
 import com.hgames.core.group.IGroup;
+import com.hgames.core.level.DungeonPrepper;
 import com.hgames.core.level.Level;
 import com.hgames.core.monster.DragonColor;
 import com.hgames.core.monster.HMonstersGenerator;
 import com.hgames.core.monster.MKind;
 import com.hgames.core.monster.TotemKind;
 import com.hgames.core.team.Team;
+import com.hgames.lib.Exceptions;
 import com.hgames.lib.collection.list.Lists;
 import com.hgames.lib.collection.multiset.EnumMultiset;
 import com.hgames.rhogue.Tags;
@@ -75,8 +81,8 @@ import squidpony.squidmath.RNG;
 public class DMNewNewMonsterGenerator implements HMonstersGenerator, Serializable {
 
 	private static final IMonstersGroupGenerator<MKind, IAnimate> BABY_DRAGONS;
-	private static final IMonstersGroupGenerator<MKind, IAnimate> GOBLINS_SPICING = or(GOBLIN_LEADER, GOBLIN_NINJA,
-			GOBLIN_NECROMANCER);
+	private static final IMonstersGroupGenerator<MKind, IAnimate> GOBLINS_SPICING = or(GOBLIN_ARCHER, GOBLIN_LEADER,
+			GOBLIN_NINJA, GOBLIN_NECROMANCER);
 	private static final IMonstersGroupGenerator<MKind, IAnimate> ORCS_SPICING = or(ORC_SHAMAN, ORC_WITCH);
 	private static final IMonstersGroupGenerator<MKind, IAnimate> ORCS_HOT_SPICING = or(ORC_SHAMAN, ORC_WITCH, OGRE,
 			URUK_HAI);
@@ -156,8 +162,10 @@ public class DMNewNewMonsterGenerator implements HMonstersGenerator, Serializabl
 	}
 
 	@Override
-	public Map<IAnimate, Zone> configure(List<IAnimate> monsters, int depth, DungeonGenerator dgen, Dungeon dungeon) {
+	public /* @Nullable */ Map<IAnimate, Zone> configure(RNG stable, ArrayList<IAnimate> monsters, int depth,
+			DungeonGenerator dgen, DungeonPrepper prepper) {
 		Map<IAnimate, Zone> result = null;
+		final Dungeon dungeon = prepper.getDungeon();
 		if (depth == 2) {
 			// See other #configure method too
 			final List<Zone> rooms = dungeon.getRooms();
@@ -192,6 +200,8 @@ public class DMNewNewMonsterGenerator implements HMonstersGenerator, Serializabl
 				result.put(fairy, new SingleCellZone(center));
 			}
 		}
+
+		result = specifyTotemGroupPlacement(stable, monsters, prepper, result);
 
 		return result;
 	}
@@ -239,16 +249,15 @@ public class DMNewNewMonsterGenerator implements HMonstersGenerator, Serializabl
 			IMonstersGroupGenerator<MKind, IAnimate> must = CHAOS_FAIRY;
 			sleepers.add(CHAOS_FAIRY); // see #configure methods too
 			if (masterOfRats)
-				must = MGGBuilder.and(must, new Grouper(MGGBuilder.<MKind, IAnimate>list(RAT, 4, 4)));
+				must = and(must, new Grouper(MGGBuilder.<MKind, IAnimate>list(RAT, 4, 4)));
 			return MonstersGenerator.create(must, or(table));
 		} else if (depth == 3) {
-			// FIXME CH Add rat group if masterOfRats holds
 			final ProbabilityTable<IMonstersGroupGenerator<MKind, IAnimate>> table = ProbabilityTable.create(5);
 			table.add(CHAOS_DOG, 2);
 			table.add(KOBOLD, 3);
 			table.add(roulette(GOBLIN, or(GOBLIN_LEADER, GOBLIN_NINJA)), 3);
 			table.add(RAT, 4);
-			IMonstersGroupGenerator<MKind, IAnimate> must = MGGBuilder.and(BABY_DRAGONS, TOTEMS);
+			IMonstersGroupGenerator<MKind, IAnimate> must = and(BABY_DRAGONS, TOTEMS);
 			// Baby dragon is sleeping
 			for (DragonColor dcolor : DragonColor.values()) {
 				final MKind mk = dcolor.toMKind(true);
@@ -256,7 +265,7 @@ public class DMNewNewMonsterGenerator implements HMonstersGenerator, Serializabl
 					sleepers.add(mk);
 			}
 			if (masterOfRats)
-				must = MGGBuilder.and(must, new Grouper(MGGBuilder.<MKind, IAnimate>list(RAT, 5, 5)));
+				must = and(must, new Grouper(MGGBuilder.<MKind, IAnimate>list(RAT, 5, 5)));
 			return MonstersGenerator.create(must, or(table));
 		} else if (depth == 4) {
 			final ProbabilityTable<IMonstersGroupGenerator<MKind, IAnimate>> table = ProbabilityTable.create(5);
@@ -265,16 +274,18 @@ public class DMNewNewMonsterGenerator implements HMonstersGenerator, Serializabl
 			table.add(CHAOS_FAIRY, 1);
 			table.add(roulette(GOBLIN, GOBLINS_SPICING), 4);
 			table.add(ORC, 2);
-			final IMonstersGroupGenerator<MKind, IAnimate> rmaster;
+			final IMonstersGroupGenerator<MKind, IAnimate> must;
+			final IMonstersGroupGenerator<MKind, IAnimate> totemg = or(getTotemGroup(TotemAdorators.KOBOLDS),
+					getTotemGroup(TotemAdorators.GOBLINS));
 			if (masterOfRats && !exotic) {
 				assert depth == GreyCastleGridColors.GREY_CASTLE_END_DEPTH;
 				final EnumMultiset<MKind> ratsNFriend = EnumMultiset.noneOf(MKind.class);
 				ratsNFriend.add(MKind.MASTER_OF_RATS);
 				ratsNFriend.multiAdd(MKind.RAT, 6);
-				rmaster = MGGBuilder.list(ratsNFriend);
+				must = MGGBuilder.or(totemg, MGGBuilder.<MKind, IAnimate>list(ratsNFriend));
 			} else
-				rmaster = null;
-			return MonstersGenerator.create(rmaster, or(table));
+				must = totemg;
+			return MonstersGenerator.create(must, or(table));
 		} else if (depth == 5) {
 			final ProbabilityTable<IMonstersGroupGenerator<MKind, IAnimate>> table = ProbabilityTable.create(5);
 			table.add(KOBOLD, 1);
@@ -282,7 +293,9 @@ public class DMNewNewMonsterGenerator implements HMonstersGenerator, Serializabl
 			table.add(CHAOS_FAIRY, 1);
 			table.add(roulette(GOBLIN, GOBLINS_SPICING), 3);
 			table.add(roulette(ORC, ORC_SHAMAN), 4);
-			return MonstersGenerator.create(or(table));
+			final IMonstersGroupGenerator<MKind, IAnimate> totemg = or(getTotemGroup(TotemAdorators.KOBOLDS),
+					getTotemGroup(TotemAdorators.GOBLINS));
+			return MonstersGenerator.create(maybe(totemg, 3), or(table));
 		} else if (depth == 6) {
 			final ProbabilityTable<IMonstersGroupGenerator<MKind, IAnimate>> table = ProbabilityTable.create(5);
 			table.add(CHAOS_DOG, 1);
@@ -310,7 +323,8 @@ public class DMNewNewMonsterGenerator implements HMonstersGenerator, Serializabl
 			table.add(roulette(ORC, URUK_HAI), 4);
 			table.add(or(BLACK_SPIDER, WHITE_SPIDER), 1);
 			table.add(BABY_DRAGONS, 1);
-			return MonstersGenerator.create(TOTEMS, or(table));
+			final IMonstersGroupGenerator<MKind, IAnimate> totemg = getTotemGroup(TotemAdorators.ORCS);
+			return MonstersGenerator.create(maybe(totemg, 3), or(table));
 		} else if (depth == 9) {
 			final ProbabilityTable<IMonstersGroupGenerator<MKind, IAnimate>> table = ProbabilityTable.create(5);
 			table.add(BABY_DRAGONS, 1);
@@ -319,7 +333,8 @@ public class DMNewNewMonsterGenerator implements HMonstersGenerator, Serializabl
 			table.add(roulette(ORC, or(OGRE, URUK_HAI)), 4);
 			table.add(BLACK_SPIDER, 1);
 			table.add(TOTEMS, 1);
-			return MonstersGenerator.create(or(table));
+			final IMonstersGroupGenerator<MKind, IAnimate> totemg = getTotemGroup(TotemAdorators.ORCS);
+			return MonstersGenerator.create(maybe(totemg, 3), or(table));
 		} else if (depth == 10) {
 			final ProbabilityTable<IMonstersGroupGenerator<MKind, IAnimate>> table = ProbabilityTable.create(5);
 			table.add(BABY_DRAGONS, 1);
@@ -365,11 +380,105 @@ public class DMNewNewMonsterGenerator implements HMonstersGenerator, Serializabl
 	}
 
 	/**
+	 * @param stable
+	 * @param monsters
+	 *            Monsters generated by {@code this}.
+	 * @param dgen
+	 *            The dungeon generator
+	 * @param result_
+	 *            The base result
+	 * @return result_ augmented, or null
+	 */
+	private /* @Nullable */ Map<IAnimate, Zone> specifyTotemGroupPlacement(RNG stable, ArrayList<IAnimate> monsters,
+			DungeonPrepper prepper, /* @Nullable */ Map<IAnimate, Zone> result_) {
+		Map<IAnimate, Zone> result = result_;
+		final int nbm = monsters.size();
+		for (int i = 0; i < nbm; i++) {
+			final IAnimate totem = monsters.get(i);
+			final MKind mk = totem.getMonsterKind();
+			if (mk.toTotemKind() == null || !totem.hasGroup())
+				continue;
+			final IGroup group = totem.getGroup();
+			final Set<IAnimate> members = group.getMembers();
+			/* Now find a room in which to put the group */
+			final int gsz = members.size();
+			final Zone room = prepper.findAvailableRoomBySize(stable, gsz * 3, Integer.MAX_VALUE);
+			if (room == null) {
+				if (Global.DEBUG)
+					Global.infoLog(Tags.GENERATION, "Cannot find large enough room to place totem group: " + members);
+				monsters.removeAll(members);
+				continue;
+			}
+			final Coord center = room.getCenter();
+			if (center == null) {
+				assert false;
+				continue;
+			}
+			/*
+			 * We found a room. Let's put the totem in the center, and assign the room to
+			 * the members.
+			 */
+			if (result == null)
+				result = new HashMap<IAnimate, Zone>();
+			for (int j = 0; j < nbm; j++) {
+				final IAnimate monster = monsters.get(j);
+				if (!members.contains(monster))
+					continue;
+				if (monster == totem)
+					result.put(monster, new SingleCellZone(center));
+				else {
+					/* So that monster starts in this room */
+					result.put(monster, room);
+					/* So that monster stays in this room */
+					monster.getAI().setZone(room);
+				}
+			}
+			if (Global.DEBUG)
+				Global.infoLog(Tags.GENERATION, "Placed totem group in room: " + room + ": " + group);
+		}
+		return result;
+	}
+
+	/**
+	 * @author smelC
+	 */
+	private static enum TotemAdorators {
+		GOBLINS, KOBOLDS, ORCS
+	}
+
+	/**
+	 * @param ta
+	 * @return A generator that generates a group containing a single totem.
+	 */
+	private static IMonstersGroupGenerator<MKind, IAnimate> getTotemGroup(TotemAdorators ta) {
+		IMonstersGroupGenerator<MKind, IAnimate> adorators = null;
+		switch (ta) {
+		case GOBLINS: {
+			final IMonstersGroupGenerator<MKind, IAnimate> roulette = MGGBuilder.roulette(MKind.GOBLIN,
+					GOBLINS_SPICING);
+			adorators = MGGBuilder.repeater(roulette, 4, 6);
+			break;
+		}
+		case KOBOLDS:
+			adorators = MGGBuilder.list(MKind.KOBOLD, 4, 7);
+			break;
+		case ORCS: {
+			final IMonstersGroupGenerator<MKind, IAnimate> roulette = MGGBuilder.roulette(MKind.ORC, ORCS_SPICING);
+			adorators = MGGBuilder.repeater(roulette, 4, 6);
+			break;
+		}
+		}
+		if (adorators == null)
+			throw Exceptions.newUnmatchedISE(ta);
+		return new Grouper(and(TOTEMS, adorators));
+	}
+
+	/**
 	 * @param monsters
 	 * @param searched
 	 * @param bookeds
-	 * @return The irst member of {@code monsters} that isn't in {@code bookeds} and
-	 *         whose kind is {@code searched}.
+	 * @return The first member of {@code monsters} that isn't in {@code bookeds}
+	 *         and whose kind is {@code searched}.
 	 */
 	private static IAnimate findUnbooked(List<IAnimate> monsters, MKind searched,
 			/* @Nullable */ Set<IAnimate> bookeds) {
@@ -440,7 +549,7 @@ public class DMNewNewMonsterGenerator implements HMonstersGenerator, Serializabl
 	/**
 	 * @author smelC
 	 */
-	private final class Grouper extends DelegatingMGG<MKind, IAnimate> {
+	private static final class Grouper extends DelegatingMGG<MKind, IAnimate> {
 
 		protected Grouper(IMonstersGroupGenerator<MKind, IAnimate> delegate) {
 			super(delegate);

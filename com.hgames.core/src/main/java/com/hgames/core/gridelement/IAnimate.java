@@ -90,6 +90,9 @@ public interface IAnimate extends InRightPartElement, IAttacker, AnimateOrItemOr
 	 */
 	public char getSymbol();
 
+	/** @return Whether {@link #getGroup()} is non null */
+	public boolean hasGroup();
+
 	public boolean hasLevel();
 
 	/**
