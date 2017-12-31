@@ -235,7 +235,7 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 		final MKind mk = animate.getMonsterKind();
 		{
 			final String pitch = messages.getMonstersPitch().getPitch(mk);
-			if (pitch != null) {
+			if (pitch != null && !pitch.isEmpty()) {
 				result.addText(pitch);
 				result.addEmptyLine();
 			}

@@ -1,6 +1,7 @@
 package com.hgames.core.dungeonmercenary;
 
 import static com.hgames.core.monster.MKind.BLACK_SPIDER;
+import static com.hgames.core.monster.MKind.CHAOS_DANCER;
 import static com.hgames.core.monster.MKind.CHAOS_DOG;
 import static com.hgames.core.monster.MKind.CHAOS_FAIRY;
 import static com.hgames.core.monster.MKind.GOBLIN;
@@ -9,6 +10,7 @@ import static com.hgames.core.monster.MKind.GOBLIN_ASSASSIN;
 import static com.hgames.core.monster.MKind.GOBLIN_LEADER;
 import static com.hgames.core.monster.MKind.GOBLIN_NECROMANCER;
 import static com.hgames.core.monster.MKind.GOBLIN_NINJA;
+import static com.hgames.core.monster.MKind.KNIGHT;
 import static com.hgames.core.monster.MKind.KOBOLD;
 import static com.hgames.core.monster.MKind.KOBOLD_WIZARD;
 import static com.hgames.core.monster.MKind.MOUNTAIN_TROLL;
@@ -122,14 +124,14 @@ public class DMNewNewMonsterGenerator implements HMonstersGenerator, Serializabl
 
 	private static final long serialVersionUID = -2192333840171035791L;
 
-	// FIXME Add CHAOS_DANCER, KNIGHT, and PINK_SPIDER
+	// FIXME Add PINK_SPIDER
 
 	public DMNewNewMonsterGenerator(RNG stable) {
 		this.generateds = EnumMultiset.noneOf(MKind.class);
 		this.sleepers = EnumMultiset.noneOf(MKind.class);
 		this.teams = new EnumMap<MKind, Team>(MKind.class);
 		/* 1/4 chance to have a master of rats */
-		this.masterOfRats = stable.nextInt(4) == 0;
+		this.masterOfRats = true; // stable.nextInt(4) == 0;
 	}
 
 	@Override
@@ -249,7 +251,7 @@ public class DMNewNewMonsterGenerator implements HMonstersGenerator, Serializabl
 			IMonstersGroupGenerator<MKind, IAnimate> must = CHAOS_FAIRY;
 			sleepers.add(CHAOS_FAIRY); // see #configure methods too
 			if (masterOfRats)
-				must = and(must, new Grouper(MGGBuilder.<MKind, IAnimate>list(RAT, 4, 4)));
+				must = and(must, Grouper.create(MGGBuilder.<MKind, IAnimate>list(RAT, 4, 4)));
 			return MonstersGenerator.create(must, or(table));
 		} else if (depth == 3) {
 			final ProbabilityTable<IMonstersGroupGenerator<MKind, IAnimate>> table = ProbabilityTable.create(5);
@@ -265,14 +267,15 @@ public class DMNewNewMonsterGenerator implements HMonstersGenerator, Serializabl
 					sleepers.add(mk);
 			}
 			if (masterOfRats)
-				must = and(must, new Grouper(MGGBuilder.<MKind, IAnimate>list(RAT, 5, 5)));
+				must = and(must, Grouper.create(MGGBuilder.<MKind, IAnimate>list(RAT, 5, 5)));
 			return MonstersGenerator.create(must, or(table));
 		} else if (depth == 4) {
 			final ProbabilityTable<IMonstersGroupGenerator<MKind, IAnimate>> table = ProbabilityTable.create(5);
-			table.add(KOBOLD, 2);
+			table.add(CHAOS_DANCER, 1);
 			table.add(CHAOS_DOG, 3);
 			table.add(CHAOS_FAIRY, 1);
 			table.add(roulette(GOBLIN, GOBLINS_SPICING), 4);
+			table.add(KOBOLD, 2);
 			table.add(ORC, 2);
 			final IMonstersGroupGenerator<MKind, IAnimate> must;
 			final IMonstersGroupGenerator<MKind, IAnimate> totemg = or(getTotemGroup(TotemAdorators.KOBOLDS),
@@ -282,25 +285,29 @@ public class DMNewNewMonsterGenerator implements HMonstersGenerator, Serializabl
 				final EnumMultiset<MKind> ratsNFriend = EnumMultiset.noneOf(MKind.class);
 				ratsNFriend.add(MKind.MASTER_OF_RATS);
 				ratsNFriend.multiAdd(MKind.RAT, 6);
-				must = MGGBuilder.or(totemg, MGGBuilder.<MKind, IAnimate>list(ratsNFriend));
+				must = MGGBuilder.and(totemg, Grouper.create(MGGBuilder.<MKind, IAnimate>list(ratsNFriend)));
 			} else
 				must = totemg;
 			return MonstersGenerator.create(must, or(table));
 		} else if (depth == 5) {
 			final ProbabilityTable<IMonstersGroupGenerator<MKind, IAnimate>> table = ProbabilityTable.create(5);
-			table.add(KOBOLD, 1);
+			table.add(CHAOS_DANCER, 1);
 			table.add(CHAOS_DOG, 2);
 			table.add(CHAOS_FAIRY, 1);
 			table.add(roulette(GOBLIN, GOBLINS_SPICING), 3);
+			table.add(KNIGHT, 1);
+			table.add(KOBOLD, 1);
 			table.add(roulette(ORC, ORC_SHAMAN), 4);
 			final IMonstersGroupGenerator<MKind, IAnimate> totemg = or(getTotemGroup(TotemAdorators.KOBOLDS),
 					getTotemGroup(TotemAdorators.GOBLINS));
 			return MonstersGenerator.create(maybe(totemg, 3), or(table));
 		} else if (depth == 6) {
 			final ProbabilityTable<IMonstersGroupGenerator<MKind, IAnimate>> table = ProbabilityTable.create(5);
+			table.add(CHAOS_DANCER, 1);
 			table.add(CHAOS_DOG, 1);
 			table.add(CHAOS_FAIRY, 1);
 			table.add(roulette(GOBLIN, GOBLINS_SPICING), 1);
+			table.add(KNIGHT, 1);
 			table.add(roulette(ORC, ORCS_SPICING), 4);
 			/* Baby dragons are still dangerous as this level, hence optional */
 			table.add(or(BABY_DRAGONS, WHITE_SPIDER), 1);
@@ -310,6 +317,7 @@ public class DMNewNewMonsterGenerator implements HMonstersGenerator, Serializabl
 			table.add(CHAOS_DOG, 1);
 			table.add(CHAOS_FAIRY, 1);
 			table.add(roulette(GOBLIN, GOBLINS_SPICING), 1);
+			table.add(KNIGHT, 1);
 			table.add(roulette(ORC, ORCS_HOT_SPICING), 4);
 			table.add(TOTEMS, 1);
 			table.add(WHITE_SPIDER, 1);
@@ -470,7 +478,7 @@ public class DMNewNewMonsterGenerator implements HMonstersGenerator, Serializabl
 		}
 		if (adorators == null)
 			throw Exceptions.newUnmatchedISE(ta);
-		return new Grouper(and(TOTEMS, adorators));
+		return Grouper.create(and(TOTEMS, adorators));
 	}
 
 	/**
@@ -553,6 +561,10 @@ public class DMNewNewMonsterGenerator implements HMonstersGenerator, Serializabl
 
 		protected Grouper(IMonstersGroupGenerator<MKind, IAnimate> delegate) {
 			super(delegate);
+		}
+
+		protected static Grouper create(IMonstersGroupGenerator<MKind, IAnimate> delegate) {
+			return new Grouper(delegate);
 		}
 
 		@Override

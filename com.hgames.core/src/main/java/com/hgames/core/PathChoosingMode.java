@@ -22,6 +22,7 @@ import com.hgames.rhogue.Tags;
 
 import squidpony.squidgrid.Direction;
 import squidpony.squidgrid.mapping.DungeonUtility;
+import squidpony.squidmath.Bresenham;
 import squidpony.squidmath.Coord;
 
 /**
@@ -134,7 +135,7 @@ public final class PathChoosingMode {
 			for (int i = 0; i < orangePath.length; i++) {
 				final Coord c = orangePath[i];
 				assert DungeonUtility.inLevel(level.grid.map, c);
-				if (!unstoppableBeam && isBeamBlocker(throwerTeam, level.getMapCellAt(c))) {
+				if (!unstoppableBeam && isBeamBlocker(throwerTeam, level.getMapCellAt(c), true)) {
 					blocker = i;
 					break;
 				}
@@ -233,11 +234,19 @@ public final class PathChoosingMode {
 		impactPoint = null;
 	}
 
-	public static boolean isBeamBlocker(Team throwerTeam, IMapCell sge) {
+	/**
+	 * @param throwerTeam
+	 * @param sge
+	 * @param forPreview
+	 *            Whether this call is for computing a preview. If for a preview,
+	 *            hidden animates are not considered blocking.
+	 * @return
+	 */
+	public static boolean isBeamBlocker(Team throwerTeam, IMapCell sge, boolean forPreview) {
 		switch (sge.getMapCellKind()) {
 		case CHASM:
 			final IMapCell.ChasmOrFloor chasm = (IMapCell.ChasmOrFloor) sge;
-			if (isBeamBlocker(throwerTeam, chasm.getWalker()))
+			if (isBeamBlocker(throwerTeam, chasm.getWalker(), forPreview))
 				return true;
 			return false;
 		case FLOOR:
@@ -256,7 +265,7 @@ public final class PathChoosingMode {
 					throw Utils.newUnmatchedISE(fa);
 				}
 			}
-			if (isBeamBlocker(throwerTeam, stack.getWalker()))
+			if (isBeamBlocker(throwerTeam, stack.getWalker(), forPreview))
 				return true;
 			return false;
 		case WALL:
@@ -265,13 +274,44 @@ public final class PathChoosingMode {
 		throw Utils.newUnmatchedMapCellKind(sge);
 	}
 
-	private static boolean isBeamBlocker(Team throwerTeam, /* @Nullable */ IAnimate ae) {
+	/**
+	 * @param firer
+	 * @param src
+	 * @param includeSrc
+	 * @param target
+	 * @param includeTarget
+	 * @return null if the computation could not be done.
+	 */
+	public static Boolean isProjectileBlocked(IAnimate firer, Coord target, boolean forPreview) {
+		final Level<?> level = firer.getLevel();
+		if (level == null)
+			return null;
+		final Coord src = firer.toCoord();
+		if (src == null)
+			return null;
+		final Team throwerTeam = firer.getTeam();
+		final Coord[] line = Bresenham.line2D_(src, target);
+		for (int i = 0; i < line.length; i++) {
+			if (i == 0 || i == line.length - 1)
+				/* Do not consider firer and target */
+				continue;
+			final Coord c = line[i];
+			final IMapCell mc = level.getMapCellAt(c);
+			if (mc == null)
+				return null;
+			if (isBeamBlocker(throwerTeam, mc, forPreview))
+				return true;
+		}
+		return false;
+	}
+
+	private static boolean isBeamBlocker(Team throwerTeam, /* @Nullable */ IAnimate ae, boolean forPreview) {
 		if (ae == null)
 			return false;
 		if (throwerTeam.allies(ae.getTeam(), true))
 			return true;
 		else
-			return !Animates.isHidden(ae);
+			return !forPreview || !Animates.isHidden(ae);
 	}
 
 	private static final Coord[] EMPTY = new Coord[0];

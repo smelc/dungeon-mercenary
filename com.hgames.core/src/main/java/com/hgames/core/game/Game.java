@@ -902,10 +902,12 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 	 *            A level-wise coordinate
 	 * @param color
 	 * @param duration
+	 * @param light
+	 *            Whether to light nearby cells.
 	 */
 	public abstract void addProjectileAnimation(float delay, Coord src, char sym, Coord dest, final T t, float duration,
 			boolean destIsMapViewPortDependent, Runnable post, final /* @Nullable */
-			/* @Nullable */ IMapCellAffector affector);
+			/* @Nullable */ IMapCellAffector affector, boolean light);
 
 	public void putStatusPanelOfAllPlayers(boolean playerPart, boolean monstersPart) {
 		final List<IAnimate> players = getPlayerService().getPlayers(false);

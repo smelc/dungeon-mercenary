@@ -52,7 +52,7 @@ public class LevelUtils {
 	 *         not found.
 	 */
 	public static Coord findClosest(HPool pool, IAnimate element, int distance, PathChoosingSolver solver,
-			boolean visible) {
+			boolean visible, boolean forPreview) {
 		final Level<?> level = element.getLevel();
 		final PathChoosingSolver.ThrowableOrSpellTarget what = solver.getTargetKind();
 		if (level == null) {
@@ -83,7 +83,7 @@ public class LevelUtils {
 				if (!unstoppableBeam) {
 					/* Prefer unobstructed beams */
 					for (Coord inPath : Bresenham.line2D_(ecoord, target)) {
-						if (PathChoosingMode.isBeamBlocker(eTeam, level.getMapCellAt(inPath)))
+						if (PathChoosingMode.isBeamBlocker(eTeam, level.getMapCellAt(inPath), forPreview))
 							local += 128;
 					}
 				}
@@ -147,7 +147,7 @@ public class LevelUtils {
 							if (!unstoppableBeam) {
 								/* Prefer unobstructed beams */
 								for (Coord inLine : Bresenham.line2D_(ecoord, c)) {
-									if (PathChoosingMode.isBeamBlocker(eTeam, level.getMapCellAt(inLine)))
+									if (PathChoosingMode.isBeamBlocker(eTeam, level.getMapCellAt(inLine), forPreview))
 										local += 128;
 								}
 							}

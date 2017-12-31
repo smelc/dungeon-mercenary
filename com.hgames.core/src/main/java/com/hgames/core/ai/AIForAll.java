@@ -11,6 +11,7 @@ import java.util.Set;
 import com.hgames.core.Coords;
 import com.hgames.core.Directions;
 import com.hgames.core.Global;
+import com.hgames.core.PathChoosingMode;
 import com.hgames.core.TryMoveResult;
 import com.hgames.core.Utils;
 import com.hgames.core.animations.IAnimation;
@@ -708,10 +709,15 @@ public abstract class AIForAll<T> extends SkeletalAI<IAnimate> {
 			return false;
 		if (!LevelUtils.hasLOS(level, animate, tcoord))
 			return false;
+		if (PathChoosingMode.isProjectileBlocked(animate, tcoord, false))
+			return false;
 		final HColorCenter<T> hcc = game.getColorCenter();
 		final T color = hcc.getWhite();
 		final Runnable post = new RangedAttackSolver<T>(game, animate, target, weapon);
-		game.addProjectileAnimation(0, acoord, weapon.toDraw(), tcoord, color, 0.2f, true, post, null);
+		float duration = 0.15f;
+		for (int i = 0; i < dist && duration < 0.3f; i++)
+			duration += 0.025f;
+		game.addProjectileAnimation(0, acoord, weapon.toDraw(), tcoord, color, duration, true, post, null, false);
 		return true;
 	}
 

@@ -415,7 +415,7 @@ public class AnimationsPerformer implements IAnimationsPerformer {
 			final Coord end = slide.end;
 			if (slide.createLight) {
 				game.addProjectileAnimation(delay, slide.start, sym, end, color, duration, true, todo.getPost(),
-						slide.affector);
+						slide.affector, slide.createLight);
 			} else {
 				final GameExtras<Color> gextras = game.getExtras();
 				final Coord vpStart = vpClamp(gextras.absoluteToSquidMapViewPort(slide.start));
@@ -638,10 +638,11 @@ public class AnimationsPerformer implements IAnimationsPerformer {
 	}
 
 	private static Action delayAction(float delay, Action a) {
-		if (delay < 0) {
-			Global.errLog(Tags.ANIMATIONS, "Seeing a negative delay: " + delay);
-			delay = 0;
+		float d = delay;
+		if (d < 0) {
+			Global.errLog(Tags.ANIMATIONS, "Seeing a negative delay: " + delay + ". Using 0 instead.");
+			d = 0;
 		}
-		return delay == 0 ? a : Actions.delay(delay, a);
+		return d == 0 ? a : Actions.delay(d, a);
 	}
 }

@@ -519,7 +519,7 @@ public final class GDXGame extends Game<Color> {
 			assert ps.isPlayerTurn();
 			final IAnimate player = ps.getPlayerWhoseTurnItIs();
 			final Coord closestTarget = LevelUtils.findClosest(getGlobal().pool, player,
-					(int) Math.round(player.getSightDistance()), solver, true);
+					(int) Math.round(player.getSightDistance()), solver, true, true);
 
 			final Queue<Coord> line;
 			if (closestTarget == null) {
@@ -1158,7 +1158,7 @@ public final class GDXGame extends Game<Color> {
 	@Override
 	public void addProjectileAnimation(float delay, Coord src, char sym, Coord dest, final Color color, float duration,
 			boolean destIsMapViewPortDependent, Runnable post, final /* @Nullable */
-			/* @Nullable */ IMapCellAffector affector) {
+			/* @Nullable */ IMapCellAffector affector, final boolean light) {
 		final Level<Color> current = getCurrentLevel();
 		if (current == null || mapBGPanel == null)
 			/* Should not happen */
@@ -1217,6 +1217,9 @@ public final class GDXGame extends Game<Color> {
 					if (added && current.grid.isInGrid(cellCenter))
 						affector.affect(cellCenter, current.grid.getCellAt(cellCenter));
 				}
+
+				if (!light)
+					return;
 
 				final IAnimationsPerformer aperformer = getAnimationsPerformer();
 				for (Direction dir : Direction.OUTWARDS) {
