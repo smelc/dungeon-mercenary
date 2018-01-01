@@ -27,15 +27,17 @@ public class SkeletalPlacement {
 	}
 
 	/**
-	 * @param zone
-	 *            The zone containing {@code coord}.
+	 * @param zone_
+	 *            The zone containing {@code coord} or null if to be determined
+	 *            (please avoid it).
 	 * @param coord
 	 * @param dirs
 	 * @return Whether {@code coord} is adjacent to a coord that is not in
 	 *         {@code zone}, via {@code dirs}.
 	 */
-	public boolean adjacentToAnotherZone(Zone zone, Coord coord, Direction[] dirs) {
+	public boolean adjacentToAnotherZone(/* @Nullable */ Zone zone_, Coord coord, Direction[] dirs) {
 		final Dungeon dungeon = level.getMapService().getDungeon();
+		final Zone zone = zone_ == null ? dungeon.findRoomOrCorridorContaining(coord) : zone_;
 		for (Direction dir : dirs) {
 			final Zone neighbor = dungeon.findRoomOrCorridorContaining(coord.translate(dir));
 			if (neighbor != null && neighbor != zone)

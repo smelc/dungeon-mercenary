@@ -175,13 +175,12 @@ public class LevelPlacement extends LightLevelPlacement {
 				}
 			}
 		} else {
-			placeChests0(ochests, true, iit);
-			placeChests0(ochests, false, iit);
+			placeChests0(ochests, iit);
+			placeChests0(ochests, iit);
 		}
 	}
 
-	private void placeChests0(/* @Nullable */ List<Coord> coords, @SuppressWarnings("unused") boolean openedOrCloseds,
-			ListIterator<Item> items) {
+	private void placeChests0(/* @Nullable */ List<Coord> coords, ListIterator<Item> items) {
 		if (coords == null)
 			/* Nothing to do */
 			return;
@@ -1202,9 +1201,9 @@ public class LevelPlacement extends LightLevelPlacement {
 		final Collection<Coord> mandatoryPath = rmap.getMandatoryPath();
 		for (Direction dir : Direction.OUTWARDS) {
 			final Coord d = c.translate(dir);
-			if (!DungeonUtility.inLevel(level.grid.map, d))
+			final IMapCell mc = level.getMapCellAt(d);
+			if (mc == null)
 				continue;
-			final IMapCell mc = level.grid.map[d.x][d.y];
 			switch (mc.getMapCellKind()) {
 			case CHASM:
 			case WALL:

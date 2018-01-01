@@ -508,7 +508,9 @@ public class LightLevelPlacement extends SkeletalPlacement {
 	 * {@code dry} isn't set.
 	 */
 	public boolean placeChest(Coord walkable, /* @Nullable */ Item item, boolean dry) {
-		final IMapCell mc = level.grid.map[walkable.x][walkable.y];
+		final IMapCell mc = level.getMapCellAt(walkable);
+		if (mc == null)
+			return false;
 		switch (mc.getMapCellKind()) {
 		case CHASM:
 			return false;
@@ -1033,23 +1035,28 @@ public class LightLevelPlacement extends SkeletalPlacement {
 	}
 
 	protected boolean placeChest0(int x, int y, /* @Nullable */ Item item, boolean dry) {
-		{
-			final IMapCell mc = level.grid.map[x][y];
-			switch (mc.getMapCellKind()) {
-			case CHASM:
+		final IMapCell mc = level.getMapCellAt(x, y);
+		if (mc == null)
+			return false;
+		switch (mc.getMapCellKind()) {
+		case CHASM:
+			return false;
+		case FLOOR:
+			final IMapCell.Floor floor = (IMapCell.Floor) mc;
+			if (floor.hasAnyAttribute() || floor.getWalker() != null)
 				return false;
-			case FLOOR:
-				final IMapCell.Floor floor = (IMapCell.Floor) mc;
-				if (floor.hasAnyAttribute() || floor.getWalker() != null)
-					return false;
-				break;
-			case WALL:
-				final IMapCell.Wall wall = (IMapCell.Wall) mc;
-				if (wall.getWallKind() != IMapCell.Wall.WallKind.VANILLA)
-					return false;
-				break;
-			}
+			break;
+		case WALL:
+			final IMapCell.Wall wall = (IMapCell.Wall) mc;
+			if (wall.getWallKind() != IMapCell.Wall.WallKind.VANILLA)
+				return false;
+			break;
 		}
+
+		final Coord coord = Coord.get(x, y);
+		// TODO Do not give 'null' here
+		if (adjacentToAnotherZone(null, coord, Direction.CARDINALS))
+			return false;
 
 		if (!dry) {
 			final IMapCell.Wall novel = new Chest(x, y, item);
