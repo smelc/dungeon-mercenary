@@ -10,7 +10,6 @@ import java.util.Queue;
 import com.hgames.core.Global;
 import com.hgames.core.Utils;
 import com.hgames.core.gridelement.IAnimate;
-import com.hgames.lib.Ints;
 import com.hgames.rhogue.Tags;
 import com.hgames.rhogue.generation.map.Dungeon;
 import com.hgames.rhogue.zone.Zone;
@@ -101,18 +100,30 @@ public class DungeonPrepper implements Serializable {
 
 	/**
 	 * @param stable
-	 * @param min
-	 * @param max
+	 * @param minSize
+	 *            The minimum size, or something negative not to check the minimum
+	 *            size.
+	 * @param minWidth
+	 *            The minimum width, or something negative not to check the minimum
+	 *            width.
+	 * @param minHeight
+	 *            The minimum height , or something negative not to check the
+	 *            minimum height.
 	 * @return A room in {@link #getAvailableRooms(RNG)}, whose size is in [min,
 	 *         max]; or null.
 	 */
-	public Zone findAvailableRoomBySize(RNG stable, int min, int max) {
+	public Zone findAvailableRoomBySize(RNG stable, int minSize, int minWidth, int minHeight) {
 		final List<Zone> candidates = getAvailableRooms(stable);
 		final int nbr = candidates.size();
 		for (int i = 0; i < nbr; i++) {
 			final Zone candidate = candidates.get(i);
-			if (Ints.inInterval(min, candidate.size(), max))
-				return candidate;
+			if (0 <= minSize && candidate.size() <= minSize)
+				continue;
+			if (0 <= minWidth && candidate.getWidth() <= minWidth)
+				continue;
+			if (0 <= minHeight && candidate.getHeight() <= minHeight)
+				continue;
+			return candidate;
 		}
 		return null;
 	}
@@ -164,6 +175,14 @@ public class DungeonPrepper implements Serializable {
 	/* Should never return false */
 	public boolean hasMandatoryPath() {
 		return pathBetweenStairs != null;
+	}
+
+	/**
+	 * @param animate
+	 * @return Whether {@link #getPlacingZone(IAnimate)} is non null.
+	 */
+	public boolean hasPlacingZone(IAnimate animate) {
+		return getPlacingZone(animate) != null;
 	}
 
 	@Override

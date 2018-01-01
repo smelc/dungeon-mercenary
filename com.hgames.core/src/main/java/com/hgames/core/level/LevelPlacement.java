@@ -633,14 +633,14 @@ public class LevelPlacement extends LightLevelPlacement {
 	 * 
 	 * @param lg
 	 * @param iig
-	 * @param gmap
+	 * @param prepper
 	 * @param inamovible
 	 *            Where to record monsters that should not be moved afterwards, or
 	 *            null.
 	 * 
 	 * @return Monsters that have been placed.
 	 */
-	HashSet<IAnimate> placeMonsters(LevelGenerator<?> lg, IItemGenerator iig, DungeonPrepper gmap,
+	HashSet<IAnimate> placeMonsters(LevelGenerator<?> lg, IItemGenerator iig, DungeonPrepper prepper,
 			/* @Nullable */ Collection<IAnimate> inamovible) {
 		if (instructions != null && instructions.getAnimates() != null) {
 			Global.infoLog(Tags.GENERATION, "Placing monsters as instructed");
@@ -680,17 +680,22 @@ public class LevelPlacement extends LightLevelPlacement {
 			final MKind mk = monster.getMonsterKind();
 			final boolean waterborn = mk.isWaterborn();
 			final boolean flying = monster.isFlying();
-			final boolean recordZone = fillPlacingZone(gmap, monster, possibleZones);
-			assert !possibleZones.isEmpty() : "No zone to place " + monster;
+			final boolean recordZone = fillPlacingZone(prepper, monster, possibleZones);
+			if (possibleZones.isEmpty()) {
+				assert false : "No zone to place " + monster;
+				continue;
+			}
 
 			final boolean dangerous = lg.isDangerous(level.depth, monster.getMonsterKind());
 			if (dangerous) {
 				/* Zones not yet supported for dangerous monsters */
-				final boolean dplaced = placeDangerousMonster(iig, gmap, monster, result);
+				final boolean dplaced = placeDangerousMonster(iig, prepper, monster, result);
 				if (dplaced && inamovible != null)
 					inamovible.add(monster);
 				continue nextMonster;
 			}
+
+			final boolean skipGroupPlacement = prepper.hasPlacingZone(monster);
 
 			final int nbz = possibleZones.size();
 			for (int z = 0; z < nbz; z++) {
@@ -710,15 +715,18 @@ public class LevelPlacement extends LightLevelPlacement {
 
 					final IGroup group_ = monster.getGroup();
 					final boolean placed;
-					if (group_ == null) {
-						/* Single monster placement */
+					if (group_ == null || skipGroupPlacement) {
+						/*
+						 * Single monster placement or zone specified by prepper, do not use group
+						 * placement
+						 */
 						level.setWalkerOrEngraved(level.grid, p, monster, false, false);
 						if (recordZone)
 							monster.getAI().setZone(zone);
 						result.add(monster);
 						placed = true;
 					} else {
-						placed = placeMonstersGroup(lg, gmap, monster, group_, p, result);
+						placed = placeMonstersGroup(lg, prepper, monster, group_, p, result);
 						if (placed && recordZone) {
 							for (IAnimate member : group_.getMembers())
 								member.getAI().setZone(zone);
@@ -753,14 +761,11 @@ public class LevelPlacement extends LightLevelPlacement {
 		final Zone placingZone = gmap.getPlacingZone(monster);
 		final MKind mk = monster.getMonsterKind();
 		final boolean waterborn = mk.isWaterborn();
-		if (placingZone != null) {
-			possibleZones.add(placingZone);
-			return false;
-		} else {
+		if (placingZone == null) {
 			/* No zone specified by the prepper */
 			if (waterborn) {
 				possibleZones.add(new ListZone(level.deepWaters));
-				return false;
+				return true;
 			} else if (mk.isFlying()) {
 				final FMKind fkind = mk.toFlyingKind();
 				if (fkind != null && fkind.mustBeOnChasmInitially() && gmap.hasChasm()) {
@@ -774,6 +779,10 @@ public class LevelPlacement extends LightLevelPlacement {
 				possibleZones.add(new ListZone(level.floors));
 				return false;
 			}
+		} else {
+			/* A zone specified by the prepper */
+			possibleZones.add(placingZone);
+			return false;
 		}
 	}
 

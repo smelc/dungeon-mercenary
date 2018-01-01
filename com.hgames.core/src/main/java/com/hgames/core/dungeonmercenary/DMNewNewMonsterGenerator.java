@@ -131,7 +131,7 @@ public class DMNewNewMonsterGenerator implements HMonstersGenerator, Serializabl
 		this.sleepers = EnumMultiset.noneOf(MKind.class);
 		this.teams = new EnumMap<MKind, Team>(MKind.class);
 		/* 1/4 chance to have a master of rats */
-		this.masterOfRats = true; // stable.nextInt(4) == 0;
+		this.masterOfRats = stable.nextInt(4) == 0;
 	}
 
 	@Override
@@ -203,7 +203,7 @@ public class DMNewNewMonsterGenerator implements HMonstersGenerator, Serializabl
 			}
 		}
 
-		result = specifyTotemGroupPlacement(stable, monsters, prepper, result);
+		result = specifyTotemPlacement(stable, monsters, prepper, result);
 
 		return result;
 	}
@@ -397,25 +397,28 @@ public class DMNewNewMonsterGenerator implements HMonstersGenerator, Serializabl
 	 *            The base result
 	 * @return result_ augmented, or null
 	 */
-	private /* @Nullable */ Map<IAnimate, Zone> specifyTotemGroupPlacement(RNG stable, ArrayList<IAnimate> monsters,
+	private /* @Nullable */ Map<IAnimate, Zone> specifyTotemPlacement(RNG stable, ArrayList<IAnimate> monsters,
 			DungeonPrepper prepper, /* @Nullable */ Map<IAnimate, Zone> result_) {
 		Map<IAnimate, Zone> result = result_;
 		final int nbm = monsters.size();
 		for (int i = 0; i < nbm; i++) {
 			final IAnimate totem = monsters.get(i);
 			final MKind mk = totem.getMonsterKind();
-			if (mk.toTotemKind() == null || !totem.hasGroup())
+			if (mk.toTotemKind() == null)
 				continue;
-			final IGroup group = totem.getGroup();
-			final Set<IAnimate> members = group.getMembers();
-			/* Now find a room in which to put the group */
-			final int gsz = members.size();
-			final Zone room = prepper.findAvailableRoomBySize(stable, gsz * 3, Integer.MAX_VALUE);
+			final /* @Nullable */ IGroup group = totem.getGroup();
+			final /* @Nullable */ Set<IAnimate> members = group == null ? null : group.getMembers();
+			final int minsz = members == null ? 1 : (members.size() * 3);
+			final Zone room = prepper.findAvailableRoomBySize(stable, minsz, 3, 3);
 			if (room == null) {
 				if (Global.DEBUG)
 					Global.infoLog(Tags.GENERATION, "Cannot find large enough room to place totem group: " + members);
-				monsters.removeAll(members);
-				continue;
+				if (members == null)
+					monsters.remove(totem);
+				else
+					monsters.removeAll(members);
+				/* Cannot continue loop, because it content was muted, 'i' is invalid */
+				return specifyTotemPlacement(stable, monsters, prepper, result);
 			}
 			final Coord center = room.getCenter();
 			if (center == null) {
@@ -430,17 +433,17 @@ public class DMNewNewMonsterGenerator implements HMonstersGenerator, Serializabl
 				result = new HashMap<IAnimate, Zone>();
 			for (int j = 0; j < nbm; j++) {
 				final IAnimate monster = monsters.get(j);
-				if (!members.contains(monster))
-					continue;
 				if (monster == totem)
+					/* Put totem in center of room, be it in a group or not */
 					result.put(monster, new SingleCellZone(center));
-				else {
+				else if (members != null && members.contains(monster)) {
 					/* So that monster starts in this room */
 					result.put(monster, room);
 					/* So that monster stays in this room */
 					monster.getAI().setZone(room);
 				}
 			}
+			prepper.bookAvailableRoom(room);
 			if (Global.DEBUG)
 				Global.infoLog(Tags.GENERATION, "Placed totem group in room: " + room + ": " + group);
 		}
