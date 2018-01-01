@@ -409,7 +409,7 @@ public class DMNewNewMonsterGenerator implements HMonstersGenerator, Serializabl
 			final /* @Nullable */ IGroup group = totem.getGroup();
 			final /* @Nullable */ Set<IAnimate> members = group == null ? null : group.getMembers();
 			final int minsz = members == null ? 1 : (members.size() * 3);
-			final Zone room = prepper.findAvailableRoomBySize(stable, minsz, 3, 3);
+			final Zone room = prepper.findAvailableRoomBySize(stable, minsz, 3, 3, true);
 			if (room == null) {
 				if (Global.DEBUG)
 					Global.infoLog(Tags.GENERATION, "Cannot find large enough room to place totem group: " + members);

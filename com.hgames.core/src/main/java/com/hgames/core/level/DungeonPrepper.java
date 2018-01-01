@@ -8,6 +8,7 @@ import java.util.Map;
 import java.util.Queue;
 
 import com.hgames.core.Global;
+import com.hgames.core.IRace;
 import com.hgames.core.Utils;
 import com.hgames.core.gridelement.IAnimate;
 import com.hgames.rhogue.Tags;
@@ -109,10 +110,13 @@ public class DungeonPrepper implements Serializable {
 	 * @param minHeight
 	 *            The minimum height , or something negative not to check the
 	 *            minimum height.
+	 * @param filterBySafetyDistance
+	 *            Whether rooms close to the starting stair should be filtered out.
 	 * @return A room in {@link #getAvailableRooms(RNG)}, whose size is in [min,
 	 *         max]; or null.
 	 */
-	public Zone findAvailableRoomBySize(RNG stable, int minSize, int minWidth, int minHeight) {
+	public Zone findAvailableRoomBySize(RNG stable, int minSize, int minWidth, int minHeight,
+			boolean filterBySafetyDistance) {
 		final List<Zone> candidates = getAvailableRooms(stable);
 		final int nbr = candidates.size();
 		for (int i = 0; i < nbr; i++) {
@@ -122,6 +126,8 @@ public class DungeonPrepper implements Serializable {
 			if (0 <= minWidth && candidate.getWidth() <= minWidth)
 				continue;
 			if (0 <= minHeight && candidate.getHeight() <= minHeight)
+				continue;
+			if (filterBySafetyDistance && isCloseToStart(candidate))
 				continue;
 			return candidate;
 		}
@@ -185,8 +191,29 @@ public class DungeonPrepper implements Serializable {
 		return getPlacingZone(animate) != null;
 	}
 
+	/**
+	 * @param zone
+	 * @return {@code true} if this zone shouldn't received dangerous stuff, because
+	 *         it's too close to the incoming stair.
+	 */
+	public boolean isCloseToStart(Zone zone) {
+		final double sightDistance = getSafetySightDistance();
+		final Coord center = zone.getCenter();
+		final double safetyDistance = sightDistance + ((zone.getHeight() + zone.getWidth()) / 2);
+		final boolean result = dungeon.getStair(true).distance(center) <= safetyDistance;
+		return result;
+	}
+
 	@Override
 	public String toString() {
 		return dungeon.dirtyPrint();
+	}
+
+	public static double getSafetySightDistance() {
+		/*
+		 * The longest sight distance, to be safe for all players (sight rings being
+		 * ignored)
+		 */
+		return IRace.ELF.getSightDistance();
 	}
 }

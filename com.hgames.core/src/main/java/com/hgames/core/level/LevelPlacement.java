@@ -13,7 +13,6 @@ import java.util.Map;
 import java.util.Set;
 
 import com.hgames.core.Global;
-import com.hgames.core.IRace;
 import com.hgames.core.Utils;
 import com.hgames.core.game.IQuestGenerator;
 import com.hgames.core.gridelement.IAnimate;
@@ -372,6 +371,8 @@ public class LevelPlacement extends LightLevelPlacement {
 		for (int i = 0; i < nbr; i++) {
 			final Zone zone = availableRooms.get(i);
 			inspected++;
+			if (gmap.isCloseToStart(zone))
+				continue;
 			// FIXME Use Dungeon.findZoneContaining to speed this up
 			if (mandatoryPath != null && Zones.containsAny(zone, mandatoryPath))
 				/* Room is on mandatory path. Skip it. */
@@ -654,11 +655,7 @@ public class LevelPlacement extends LightLevelPlacement {
 			return Sets.newHashSet();
 		}
 
-		/*
-		 * The longest sight distance, to be safe for all players (sight rings being
-		 * ignored)
-		 */
-		final double sightDistance = IRace.ELF.getSightDistance();
+		final double sightDistance = DungeonPrepper.getSafetySightDistance();
 		final boolean initial = true;
 
 		final int nbTodos = monstersToPut.size();
