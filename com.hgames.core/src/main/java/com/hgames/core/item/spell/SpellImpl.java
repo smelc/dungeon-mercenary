@@ -50,6 +50,7 @@ public final class SpellImpl extends Item.SkeletonWithBoostRunics implements Spe
 			switch (spellKind) {
 			case BLOOD_LUST:
 			case CRUMBLE_WALL:
+			case FINGER_OF_DEATH:
 				return Constants.NON_GENERATED_SPELL;
 			case DRAGON_BREATH:
 			case RAISE_SKELETON:

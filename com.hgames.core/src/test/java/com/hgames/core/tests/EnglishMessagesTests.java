@@ -153,6 +153,12 @@ public class EnglishMessagesTests {
 		System.out.println(msgs.theFooDrinksThePoisonImmunityPotion(sk, false, true));
 		System.out.println(msgs.theFooDrinksThePoisonImmunityPotion(sk, true, false));
 		System.out.println(msgs.theFooDrinksThePoisonImmunityPotion(sk, false, false));
+		System.out.println("---");
+		System.out.println(msgs.fingerOfDeath(null, p1));
+		System.out.println(msgs.fingerOfDeath(null, sk));
+		System.out.println(msgs.fingerOfDeath(p1, p2));
+		System.out.println(msgs.fingerOfDeath(p1, sk));
+		System.out.println(msgs.fingerOfDeath(rd, p2));
 	}
 
 }

@@ -36,6 +36,7 @@ public class SpellPreview {
 			}
 			throw Utils.newUnmatchedMapCellKind(mc);
 		case BLOOD_LUST:
+		case FINGER_OF_DEATH:
 		case HEALTH:
 		case PROTECTION:
 		case SLOWNESS:

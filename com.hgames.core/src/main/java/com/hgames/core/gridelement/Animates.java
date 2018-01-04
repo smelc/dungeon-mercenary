@@ -53,7 +53,8 @@ public class Animates {
 		final int lifeDrained = Math.min(health - 1, manyColorsContribution);
 		final int resultingHealth = health - lifeDrained;
 		animate.setHealth(resultingHealth);
-		ms.write(msgs.youFeelThatTheMagnificientColorAuraAroundYouDrainSomeOfYourLife());
+		if (animate.isPlayer())
+			ms.write(msgs.youFeelThatTheMagnificientColorAuraAroundYouDrainSomeOfYourLife());
 	}
 
 	public static boolean canMove(IAnimate animate) {

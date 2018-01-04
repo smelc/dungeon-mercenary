@@ -183,6 +183,7 @@ public final class Wandering {
 			case CRUMBLE_WALL:
 			case DRAGON_BREATH:
 			case DRAGON_SLAYING:
+			case FINGER_OF_DEATH:
 			case FIREBOLT:
 			case FORCE:
 			case LIGHTNING:

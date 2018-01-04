@@ -83,7 +83,7 @@ public interface Spell extends Item, ItemWithRunics, DistanceItem, Serializable 
 	 */
 	public enum SpellKind {
 		/** Fury without the decrease of damages taken */
-		BLOOD_LUST, CRUMBLE_WALL, DRAGON_BREATH, DRAGON_SLAYING, FIREBOLT, FORCE, HEALTH, LIGHTNING, PARALYSIS, POISON, PROTECTION, ORC_N_GOBS_N_TROLLS_SLAYING, QUIETUS, RAISE_SKELETON, SLOWNESS, UNDEAD_SLAYING, TELEPORTATION, VAMPIRISM;
+		BLOOD_LUST, CRUMBLE_WALL, DRAGON_BREATH, DRAGON_SLAYING, FINGER_OF_DEATH, FIREBOLT, FORCE, HEALTH, LIGHTNING, PARALYSIS, POISON, PROTECTION, ORC_N_GOBS_N_TROLLS_SLAYING, QUIETUS, RAISE_SKELETON, SLOWNESS, UNDEAD_SLAYING, TELEPORTATION, VAMPIRISM;
 
 		static {
 			for (SpellKind sk : SpellKind.values()) {
@@ -107,6 +107,7 @@ public interface Spell extends Item, ItemWithRunics, DistanceItem, Serializable 
 			case FIREBOLT:
 			case SLOWNESS:
 				return 5 + 4;
+			case FINGER_OF_DEATH:
 			case RAISE_SKELETON:
 				// 16
 				return FIREBOLT.getCooldown() + 7;
@@ -147,6 +148,7 @@ public interface Spell extends Item, ItemWithRunics, DistanceItem, Serializable 
 			case BLOOD_LUST:
 			case DRAGON_BREATH:
 			case DRAGON_SLAYING:
+			case FINGER_OF_DEATH:
 			case FIREBOLT:
 			case FORCE:
 			case HEALTH:
@@ -170,6 +172,8 @@ public interface Spell extends Item, ItemWithRunics, DistanceItem, Serializable 
 				return 4;
 
 			switch (this) {
+			case FINGER_OF_DEATH:
+				return 1;
 			case DRAGON_BREATH:
 				return 4;
 			case BLOOD_LUST:
@@ -214,6 +218,7 @@ public interface Spell extends Item, ItemWithRunics, DistanceItem, Serializable 
 			case VAMPIRISM:
 				return false;
 			case CRUMBLE_WALL:
+			case FINGER_OF_DEATH:
 			case TELEPORTATION:
 			case RAISE_SKELETON:
 			case QUIETUS:
@@ -232,6 +237,7 @@ public interface Spell extends Item, ItemWithRunics, DistanceItem, Serializable 
 			case CRUMBLE_WALL:
 			case DRAGON_BREATH:
 			case DRAGON_SLAYING:
+			case FINGER_OF_DEATH:
 			case FIREBOLT:
 			case FORCE:
 			case HEALTH:
@@ -252,6 +258,7 @@ public interface Spell extends Item, ItemWithRunics, DistanceItem, Serializable 
 			switch (this) {
 			case BLOOD_LUST:
 			case CRUMBLE_WALL:
+			case FINGER_OF_DEATH:
 			case PARALYSIS:
 			case POISON:
 			case QUIETUS:
@@ -281,6 +288,7 @@ public interface Spell extends Item, ItemWithRunics, DistanceItem, Serializable 
 			case BLOOD_LUST:
 			case CRUMBLE_WALL:
 			case DRAGON_BREATH:
+			case FINGER_OF_DEATH:
 			case HEALTH:
 			case PROTECTION:
 			case RAISE_SKELETON:
@@ -318,6 +326,7 @@ public interface Spell extends Item, ItemWithRunics, DistanceItem, Serializable 
 				return ownerIsPlayer;
 			case BLOOD_LUST:
 			case CRUMBLE_WALL:
+			case FINGER_OF_DEATH:
 			case FIREBOLT:
 			case HEALTH:
 			case PROTECTION:
@@ -343,6 +352,7 @@ public interface Spell extends Item, ItemWithRunics, DistanceItem, Serializable 
 			case CRUMBLE_WALL:
 			case DRAGON_BREATH:
 			case BLOOD_LUST:
+			case FINGER_OF_DEATH:
 			case FIREBOLT:
 			case HEALTH:
 			case PROTECTION:
@@ -375,6 +385,7 @@ public interface Spell extends Item, ItemWithRunics, DistanceItem, Serializable 
 			case CRUMBLE_WALL:
 			case DRAGON_BREATH:
 			case BLOOD_LUST:
+			case FINGER_OF_DEATH:
 			case HEALTH:
 			case PROTECTION:
 			case RAISE_SKELETON:
@@ -409,6 +420,8 @@ public interface Spell extends Item, ItemWithRunics, DistanceItem, Serializable 
 			case DRAGON_BREATH:
 			case FIREBOLT:
 				return Colors.RED;
+			case FINGER_OF_DEATH:
+				return Colors.BLACK;
 			case HEALTH:
 				return Potion.HEALTH.getIColor();
 			case PROTECTION:
@@ -437,6 +450,7 @@ public interface Spell extends Item, ItemWithRunics, DistanceItem, Serializable 
 			switch (this) {
 			case BLOOD_LUST:
 			case CRUMBLE_WALL:
+			case FINGER_OF_DEATH:
 				return false;
 			case DRAGON_BREATH:
 			case DRAGON_SLAYING:
@@ -471,12 +485,15 @@ public interface Spell extends Item, ItemWithRunics, DistanceItem, Serializable 
 			switch (sk) {
 			case BLOOD_LUST:
 			case CRUMBLE_WALL:
+			case FINGER_OF_DEATH:
 			case FORCE:
 			case PARALYSIS:
 			case QUIETUS:
 			case RAISE_SKELETON:
 			case SLOWNESS:
 			case TELEPORTATION:
+				// Irrelevant
+				Global.errLog(Tags.GAME, "Requesting damages of " + sk);
 				return 0;
 			case LIGHTNING:
 				return 0;
@@ -533,6 +550,7 @@ public interface Spell extends Item, ItemWithRunics, DistanceItem, Serializable 
 				return PathChoosingSolver.ThrowableOrSpellTarget.ALLY_OR_ITSELF;
 			case DRAGON_BREATH:
 			case DRAGON_SLAYING:
+			case FINGER_OF_DEATH:
 			case FIREBOLT:
 			case FORCE:
 			case LIGHTNING:
@@ -551,12 +569,14 @@ public interface Spell extends Item, ItemWithRunics, DistanceItem, Serializable 
 			throw Utils.newUnmatchedISE(this);
 		}
 
+		/** @return The probability used when generating it, to obtain its level */
 		public int getBoostProbability() {
 			switch (this) {
 			case BLOOD_LUST:
 			case CRUMBLE_WALL:
 			case DRAGON_BREATH:
 			case DRAGON_SLAYING:
+			case FINGER_OF_DEATH:
 			case FIREBOLT:
 			case FORCE:
 			case HEALTH:
@@ -582,6 +602,7 @@ public interface Spell extends Item, ItemWithRunics, DistanceItem, Serializable 
 			case LIGHTNING:
 			case DRAGON_BREATH:
 				return true;
+			case FINGER_OF_DEATH:
 			case FORCE:
 			case PARALYSIS:
 			case POISON:
@@ -661,6 +682,7 @@ public interface Spell extends Item, ItemWithRunics, DistanceItem, Serializable 
 			case BLOOD_LUST:
 			case CRUMBLE_WALL:
 			case DRAGON_BREATH:
+			case FINGER_OF_DEATH:
 			case FORCE:
 			case HEALTH:
 			case LIGHTNING:

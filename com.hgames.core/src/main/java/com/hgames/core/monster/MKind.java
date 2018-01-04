@@ -374,6 +374,8 @@ public enum MKind implements IMonstersGenerator<MKind, IAnimate>, IMonstersGroup
 	public char getSymbol() {
 		// Monsters are classified by the symbol
 		switch (this) {
+		case CHAOS_DANCER:
+			return 'ç';
 		case GREEN_BABY_DRAGON:
 		case BLUE_BABY_DRAGON:
 			return 'đ';
@@ -383,8 +385,6 @@ public enum MKind implements IMonstersGenerator<MKind, IAnimate>, IMonstersGroup
 		case RED_DRAGON:
 		case GOLD_DRAGON:
 			return 'Đ';
-		case CHAOS_DANCER:
-			return 'ù';
 		case CHAOS_DOG:
 			return 'd';
 		case CHAOS_FAIRY:

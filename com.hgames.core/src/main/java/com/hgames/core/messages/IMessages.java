@@ -575,6 +575,13 @@ public interface IMessages extends com.hgames.rhogue.messages.IMessages {
 	public String disappearsIntoTheVoid(IAnimate ae);
 
 	/**
+	 * @param caster
+	 *            The caster if visible, otherwise null.
+	 * @param dier
+	 */
+	public String fingerOfDeath(/* @Nullable */ IAnimate caster, IAnimate dier);
+
+	/**
 	 * @param hit
 	 *            The element dealing the blow.
 	 * @param armorOrShield

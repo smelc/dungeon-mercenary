@@ -33,10 +33,14 @@ public class EnglishMonstersPitch implements IMonstersPitch {
 			return "You can feel this dog's anger. It's very fast, with sharp teeth. Watch out!";
 		case CHAOS_FAIRY:
 			return "This fairy likes to heal and teleport around. Its beautiful blue eyes betray its evil nature.";
+		case DEATH_MAGE:
+			return "This creature wraps itself so tightly in a black cloack that you can't distinguish its face.";
 		case FAIRY:
 			return "This fairy looks juvenile, but its wit eyes say it has seen a lot more years than you.";
 		case GOBLIN:
 			return "This goblin gnashes its teeth together, looking for victims like yourself. Its nose can smell you.";
+		case GOBLIN_ARCHER:
+			return "This skinny goblin holds a short bow in its hands. Surely he's some kind of hunter hunts for his tribe.";
 		case GOBLIN_ASSASSIN:
 			return "This goblin assassin has two deadly blades dripping with poison. Its eyes are smarter than average.";
 		case GOBLIN_KING:

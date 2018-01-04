@@ -762,6 +762,8 @@ public interface HColorCenter<T> extends IColorCenter<T> {
 				return wizard;
 			case CHAOS_DOG:
 				return chaosDog;
+			case DEATH_MAGE:
+				return get(RunicKind.QUIETUS.getColor());
 			case GOBLIN:
 				return goblin;
 			case GOBLIN_ARCHER:
@@ -814,7 +816,6 @@ public interface HColorCenter<T> extends IColorCenter<T> {
 			case MASTER_OF_RATS:
 			case POISON_WORM:
 				return get(RunicKind.POISON.getColor());
-			case DEATH_MAGE:
 			case RAT:
 			case WOLF:
 				return rat;

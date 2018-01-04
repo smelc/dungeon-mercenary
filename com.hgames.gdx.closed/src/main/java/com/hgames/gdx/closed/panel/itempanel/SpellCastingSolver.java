@@ -116,6 +116,7 @@ public final class SpellCastingSolver<U> extends ThrowableItemSolver<U, Spell> {
 		case BLOOD_LUST:
 		case CRUMBLE_WALL:
 		case DRAGON_SLAYING:
+		case FINGER_OF_DEATH:
 		case FIREBOLT:
 		case FORCE:
 		case HEALTH:
@@ -144,6 +145,7 @@ public final class SpellCastingSolver<U> extends ThrowableItemSolver<U, Spell> {
 
 		switch (item.getSpellKind()) {
 		case DRAGON_BREATH:
+		case FINGER_OF_DEATH:
 			return item.getCastDistance(ae);
 		case BLOOD_LUST:
 		case CRUMBLE_WALL:
@@ -181,6 +183,7 @@ public final class SpellCastingSolver<U> extends ThrowableItemSolver<U, Spell> {
 	public boolean requiresConfirmationWhenAppliedAtItself() {
 		switch (item.getSpellKind()) {
 		case DRAGON_BREATH:
+		case FINGER_OF_DEATH:
 		case FIREBOLT:
 		case DRAGON_SLAYING:
 		case LIGHTNING:

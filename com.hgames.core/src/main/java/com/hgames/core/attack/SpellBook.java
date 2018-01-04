@@ -44,6 +44,13 @@ public class SpellBook implements Serializable {
 		return result;
 	}
 
+	public static SpellBook createDeathMageSpellBook() {
+		final SpellBook result = new SpellBook();
+		result.addSpell(SpellImpl.createMonsterSpell(BASE, SpellKind.FINGER_OF_DEATH));
+		result.addSpell(SpellImpl.createMonsterSpell(BASE, SpellKind.SLOWNESS));
+		return result;
+	}
+
 	public static SpellBook createFairySpellBook() {
 		final SpellBook result = new SpellBook();
 		result.addSpell(SpellImpl.createMonsterSpell(BASE, SpellKind.HEALTH));

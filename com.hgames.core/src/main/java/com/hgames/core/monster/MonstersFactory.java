@@ -199,8 +199,7 @@ public final class MonstersFactory
 	/** @return A death mage at (0, 0). */
 	private IAnimate newDeathMage(Team team, AI mas) {
 		final MKind mkind = MKind.DEATH_MAGE;
-		// FIXME CH Create DEATH MAGE spell book
-		final Attributes attrs = new Attributes(mkind, null);
+		final Attributes attrs = new Attributes(mkind, SpellBook.createDeathMageSpellBook());
 		return build(IRace.VANILLA_MONSTER, team, mkind, Players.INITIAL_PLAYER_HEALTH, mas, attrs,
 				Inventories.getDeathMageInventory());
 	}

@@ -182,6 +182,8 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 			return solveCrumbleWall();
 		case DRAGON_BREATH:
 			return solveDragonBreath();
+		case FINGER_OF_DEATH:
+			return solveFingerOfDeath();
 		case PROTECTION:
 			return solveProtection();
 		case RAISE_SKELETON:
@@ -288,9 +290,7 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 		throw Utils.newUnmatchedMapCellKind(mc);
 	}
 
-	/**
-	 * @return Whether the breath was done.
-	 */
+	/** @return Whether the breath was done. */
 	protected boolean solveDragonBreath() {
 		final Coord attackerc = attacker.toCoord();
 
@@ -379,6 +379,31 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 			anim.setLockInputAndIgnoreScheduling();
 		}
 		addAnimation(anim);
+		return true;
+	}
+
+	/** @return Whether the spell was cast */
+	protected boolean solveFingerOfDeath() {
+		final boolean player = attacker.isPlayer();
+		final Coord targetCoord = player ? target : getTargetChooser().chooseTargetForOffensiveAdjacentSpell();
+		if (targetCoord == null && !player)
+			return false;
+		final Level<?> level = attacker.getLevel();
+		if (level == null) {
+			assert false;
+			return false;
+		}
+		final IAnimate mustDie = level.extras.getWalkerAt(targetCoord);
+		if (mustDie == null || mustDie.isDead()) {
+			assert false;
+			return false;
+		}
+		if (visibleByPlayersFOV(mustDie)) {
+			final IMessages msgs = game.getMessages();
+			game.getMessageService().write(msgs.fingerOfDeath(filterByPlayersVisibility(attacker), mustDie));
+		}
+		mustDie.kill();
+		addKill(mustDie);
 		return true;
 	}
 

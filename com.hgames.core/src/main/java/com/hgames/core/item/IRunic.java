@@ -161,6 +161,7 @@ public interface IRunic extends Item {
 			case BLOOD_LUST:
 			case CRUMBLE_WALL:
 			case DRAGON_BREATH:
+			case FINGER_OF_DEATH:
 			case FIREBOLT:
 			case HEALTH:
 			case PROTECTION:
@@ -173,21 +174,7 @@ public interface IRunic extends Item {
 		}
 
 		public boolean isSlaying() {
-			switch (this) {
-			case DRAGON_SLAYING:
-			case ORC_N_GOBS_N_TROLLS_SLAYING:
-			case UNDEAD_SLAYING:
-				return true;
-			case FORCE:
-			case LIGHTNING:
-			case PARALYSIS:
-			case POISON:
-			case QUIETUS:
-			case VAMPIRISM:
-			case VANILLA:
-				return false;
-			}
-			throw Utils.newUnmatchedISE(this);
+			return toSlayingKind() != null;
 		}
 	}
 

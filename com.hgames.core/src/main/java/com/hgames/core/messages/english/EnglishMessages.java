@@ -2045,6 +2045,7 @@ public final class EnglishMessages extends MessagesSkeleton {
 			switch (mkind) {
 			case DEATH_MAGE:
 				result.append("caresses");
+				break;
 			case SPIDER_EGG:
 			case WHITE_GHOST:
 				Global.errLog(Tags.COMBAT, "A " + mkind + " shouldn't attack");
@@ -2139,6 +2140,45 @@ public final class EnglishMessages extends MessagesSkeleton {
 			return "You disappear into the void!";
 		else
 			return "The " + presentMonsterKind(ae.getMonsterKind()) + " disappears into the void!";
+	}
+
+	@Override
+	public String fingerOfDeath(/* @Nullable */ IAnimate caster, IAnimate dier) {
+		final StringBuilder result = new StringBuilder();
+		if (caster == null) {
+			result.append("With a violent crack, ");
+			if (dier.isPlayer())
+				result.append("you");
+			else
+				result.append("the " + presentMonsterKind(dier.getMonsterKind()));
+			result.append(" disappear");
+			result.append(dier.isPlayer() ? "" : "s");
+		} else {
+			if (caster.isPlayer())
+				result.append("You brush");
+			else {
+				result.append("The " + presentMonsterKind(caster.getMonsterKind()));
+				result.append(" brushes");
+			}
+			result.append(" ");
+			if (dier.isPlayer()) {
+				if (caster.isPlayer())
+					result.append("player");
+				else
+					result.append("you");
+			} else
+				result.append("the " + presentMonsterKind(dier.getMonsterKind()));
+
+			result.append(" with the tip of ");
+			result.append(caster.isPlayer() ? "your" : "its");
+			result.append(" finger, and with a violent crack ");
+			if (dier.isPlayer())
+				result.append(caster.isPlayer() ? "he disappears" : "you disappear");
+			else
+				result.append(toSubjectPronoun(getGender(dier.getMonsterKind())) + " disappears");
+		}
+		result.append(" into the void!");
+		return result.toString();
 	}
 
 	@Override
@@ -3898,6 +3938,8 @@ public final class EnglishMessages extends MessagesSkeleton {
 			return "crumble walls";
 		case DRAGON_BREATH:
 			return "dragon breath";
+		case FINGER_OF_DEATH:
+			return "finger of death";
 		case FIREBOLT:
 			return "firebolt";
 		case HEALTH:

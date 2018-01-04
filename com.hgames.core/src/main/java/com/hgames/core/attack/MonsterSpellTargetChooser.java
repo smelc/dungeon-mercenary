@@ -54,6 +54,15 @@ public final class MonsterSpellTargetChooser {
 	/** Some cell */
 	private static final DoublePriorityCell<Coord> DPCELL = DoublePriorityCell.<Coord>createEmpty();
 
+	private static final Direction[] OUTWARDS;
+
+	static {
+		OUTWARDS = new Direction[Direction.OUTWARDS.length];
+		int i = 0;
+		for (Direction dir : Direction.OUTWARDS)
+			OUTWARDS[i++] = dir;
+	}
+
 	public MonsterSpellTargetChooser() {
 		/* Nothing to do */
 	}
@@ -123,6 +132,7 @@ public final class MonsterSpellTargetChooser {
 				switch (spell.getSpellKind()) {
 				case CRUMBLE_WALL:
 				case DRAGON_BREATH:
+				case FINGER_OF_DEATH:
 				case FIREBOLT:
 				case RAISE_SKELETON:
 				case SLOWNESS:
@@ -205,6 +215,62 @@ public final class MonsterSpellTargetChooser {
 				PCELL.union(next, locprio);
 		}
 		return PCELL.get();
+	}
+
+	/**
+	 * @return The coordinate of the target, or null if none.
+	 */
+	/* @Nullable */ Coord chooseTargetForOffensiveAdjacentSpell() {
+		final Coord result = chooseTargetForOffensiveAdjacentSpell0();
+		if (result == null)
+			return null;
+		final Coord acoord = attacker.toCoord();
+		if (acoord == null) {
+			assert false;
+			return null;
+		}
+		if (acoord.equals(result) || acoord.isAdjacent(result))
+			return result;
+		Global.errLog(Tags.GAME, "Target for adjacency spell (" + result + ") should be adjacent to caster (" + acoord
+				+ "). Discarding it.");
+		return null;
+	}
+
+	private Coord chooseTargetForOffensiveAdjacentSpell0() {
+		final RunicKind rk = RunicKind.ofSpellKind(spell.getSpellKind());
+		if (!checkAttackerIsntPlayer())
+			/* A player, fallback */
+			return target == null ? null : target.toCoord();
+		if (spell.isBlank())
+			/* Defense */
+			return null;
+
+		final Team casterTeam = attacker.getTeam();
+
+		final Level<?> level = attacker.getLevel();
+		if (level == null)
+			/* Cannot do */
+			return null;
+
+		if (target != null && 0 <= priorityAsTargetForOffensiveSpell(target.getLevel(), target.toCoord())
+				&& !ruledOutByRadiusOrImmunity(rk, 1, target))
+			return target.toCoord();
+
+		/* Try to find another target */
+		game.getStableRNG().shuffleInPlace(OUTWARDS);
+
+		final Coord caster = attacker.toCoord();
+		if (caster == null)
+			return null;
+
+		for (Direction dir : OUTWARDS) {
+			final Coord next = caster.translate(dir);
+			final /* @Nullable */ IAnimate a = level.extras.getWalkerAt(next);
+			if (a == null || a.isDead() || !a.getTeam().adversaries(casterTeam))
+				continue;
+			return a.toCoord();
+		}
+		return null;
 	}
 
 	/**

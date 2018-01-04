@@ -13,6 +13,7 @@ import com.hgames.core.Global;
 import com.hgames.core.IRace.Intelligence;
 import com.hgames.core.Utils;
 import com.hgames.core.attack.ISpellSolver;
+import com.hgames.core.attack.SpellBook;
 import com.hgames.core.attack.SpellSolver;
 import com.hgames.core.game.Game;
 import com.hgames.core.gridelement.IAnimate;
@@ -43,38 +44,23 @@ public class Hunting {
 	private static final DoublePriorityCell<Coord> PCELL = DoublePriorityCell.createEmpty();
 	private static final DoublePriorityCell<IAnimate> DPCELL = DoublePriorityCell.createEmpty();
 
+	public static <T> /* @Nullable */IAnimate chooseFreshHuntingTarget(AIForAll<T> mte) {
+		final IAnimate chosen = chooseFreshHuntingTarget0(mte);
+		if (chosen == null)
+			return null;
+		else {
+			final IAnimate monster = mte.getAnimate();
+			if (monster.getAttributes().isTelepathic())
+				return chosen;
+			if (mte.hasLOS(monster, chosen))
+				return chosen;
+			return null;
+		}
+	}
+
 	public static <T> void startHunting(AIForAll<T> mte, AI mas, IAnimate target) {
 		mas.startHunting(target, true);
 		tryHunting(mte, mas);
-	}
-
-	static <T> void tryHunting(AIForAll<T> aif, AI ai) {
-		assert ai.getState() == AIState.HUNTING;
-		boolean increaseFrustration = huntTarget(aif, ai);
-		if (!increaseFrustration) {
-			/* Is there another reason to increase the frustration ? */
-
-			final IAnimate hunted = ai.getHunted();
-			if (hunted != null) {
-				final IAnimate monster = aif.getAnimate();
-				final Level<?> mine = monster.getLevel();
-				final Level<?> other = hunted.getLevel();
-				if (mine == other && !mine.grid.calculateLOS(monster, hunted))
-					increaseFrustration = true;
-				/*
-				 * else if mine!=other, monster can be en route to the stair. Don't interfere
-				 * with that.
-				 */
-			} else
-				assert false;
-		}
-
-		if (increaseFrustration) {
-			ai.incFrustation(true);
-			if (aif.tooMuchFrustrated())
-				ai.setWandering(null);
-		} else
-			ai.resetFrustration(true);
 	}
 
 	/** @return Whether frustration must be increased. */
@@ -168,11 +154,17 @@ public class Hunting {
 				 */
 				return mte.goToOrHit(target, false);
 			} else {
-				/* a ranged attacker close to its target: try to flee */
+				/* a ranged attacker/spellcaster close to its target */
 
-				if (teleport(mte, hunted))
+				/* Do I have an offensive spell that works only on adjacent cells? */
+				if (castAdjacencySpell(mte, hunted))
 					return false;
 
+				/* try to flee */
+				if (castTeleportation(mte, hunted))
+					return false;
+
+				/* try to flee */
 				final List<Coord> tentative = AIForAll.findFleePath(pool, monster, target);
 				if (tentative == null || tentative.isEmpty()) {
 					/* Try to recover */
@@ -211,7 +203,7 @@ public class Hunting {
 				 * Too close, could not attack, and not a contact fighter. Let's flee.
 				 */
 
-				if (teleport(mte, hunted))
+				if (castTeleportation(mte, hunted))
 					return false;
 
 				path = AIForAll.findFleePath(pool, monster, target);
@@ -237,6 +229,7 @@ public class Hunting {
 		if (path == null || path.isEmpty()) {
 			/* Frustration must be increased */
 			if (adjacentToTarget) {
+				/* Try to do something anyway */
 				assert 1 < preferredDistance || !monster.isMostlyContactFighter() : "Monster should have hit before";
 				mte.goToOrHit(target, true);
 			}
@@ -249,54 +242,88 @@ public class Hunting {
 		return mte.goToOrHit(path.get(0), true);
 	}
 
-	public static <T> /* @Nullable */IAnimate chooseFreshHuntingTarget(AIForAll<T> mte) {
-		final IAnimate chosen = chooseFreshHuntingTarget0(mte);
-		if (chosen == null)
-			return null;
-		else {
-			final IAnimate monster = mte.getAnimate();
-			if (monster.getAttributes().isTelepathic())
-				return chosen;
-			if (mte.hasLOS(monster, chosen))
-				return chosen;
-			return null;
-		}
+	static boolean isValidTarget(IAnimate attacker, IAnimate target) {
+		if (target == null || target.isDead())
+			return false;
+		final boolean iFly = attacker.getMonsterKind().isFlying();
+		if (!iFly && onMapCellKind(target, IMapCell.MapCellKind.CHASM))
+			/* Do not start hunting a flying target, as I don't fly */
+			return false;
+		return true;
 	}
 
-	private static <T> List<Coord> handleFlyingHuntedTargetWhileImNot(AIForAll<T> mte, IAnimate hunted) {
-		/*
-		 * Let's try to find a walkable cell, that is the closest to the target; and go
-		 * there
-		 */
-		final Coord target = hunted.toCoord();
-		final Global global = mte.game.getGlobal();
-		final HPool pool = global.pool;
-		final ArrayList<Coord> disc = pool.obtainALC();
-		PCELL.clear();
-		try {
-			final IAnimate monster = mte.getAnimate();
-			DungeonUtility.circle(monster.getX(), monster.getY(), 4, disc);
-			final int bound = disc.size();
-			for (int i = 0; i < bound; i++) {
-				final Coord inDisc = disc.get(i);
-				if (!AIForAll.canBeOn(monster, inDisc.x, inDisc.y, true, mte.isHuntingTargetOnAnotherLevel()))
-					continue;
-				PCELL.union(inDisc, inDisc.distance(target));
+	static <T> void tryHunting(AIForAll<T> aif, AI ai) {
+		assert ai.getState() == AIState.HUNTING;
+		boolean increaseFrustration = huntTarget(aif, ai);
+		if (!increaseFrustration) {
+			/* Is there another reason to increase the frustration ? */
+
+			final IAnimate hunted = ai.getHunted();
+			if (hunted != null) {
+				final IAnimate monster = aif.getAnimate();
+				final Level<?> mine = monster.getLevel();
+				final Level<?> other = hunted.getLevel();
+				if (mine == other && !mine.grid.calculateLOS(monster, hunted))
+					increaseFrustration = true;
+				/*
+				 * else if mine!=other, monster can be en route to the stair. Don't interfere
+				 * with that.
+				 */
+			} else
+				assert false;
+		}
+
+		if (increaseFrustration) {
+			ai.incFrustation(true);
+			if (aif.tooMuchFrustrated())
+				ai.setWandering(null);
+		} else
+			ai.resetFrustration(true);
+	}
+
+	/**
+	 * @param mte
+	 * @param target
+	 * @return
+	 */
+	private static <T> boolean castAdjacencySpell(AIForAll<T> mte, /* @Nullable */ IAnimate target) {
+		if (target == null)
+			return false;
+		final Coord tcoord = target.toCoord();
+		if (tcoord == null)
+			return false;
+		final IAnimate caster = mte.getAnimate();
+		if (!caster.toCoord().isAdjacent(tcoord)) {
+			assert false;
+			return false;
+		}
+		final boolean player = caster.isPlayer();
+		assert !player;
+		final SpellBook spells = caster.getAttributes().getSpellBook();
+		if (spells == null)
+			return false;
+		for (SpellKind sk : SpellKind.values()) {
+			if (1 < sk.getCastDistance(player))
+				/* Not an adjacency spell */
+				continue;
+			final Spell spell = spells.getSpell(sk);
+			if (spell == null)
+				continue;
+			if (spell.isBlank()) {
+				assert false;
+				continue;
 			}
-			final Coord whereToGo = PCELL.get();
-			if (whereToGo == null)
-				return null;
-			else if (whereToGo.equals(monster.toCoord()))
-				/* Ideal position already */
-				return Collections.emptyList();
-			else
-				return mte.findPathLarge(monster.getLevel(), whereToGo, -1, null);
-		} finally {
-			pool.freeALC(disc);
+			final ISpellSolver<T> iss = new SpellSolver<T>(mte.game, caster, target, spell, null);
+			iss.solve();
+			if (iss.wasCast()) {
+				mte.game.resolve(iss, true);
+				return true;
+			}
 		}
+		return false;
 	}
 
-	private static <T> boolean teleport(AIForAll<T> mte, IAnimate hunted) {
+	private static <T> boolean castTeleportation(AIForAll<T> mte, IAnimate hunted) {
 		if (hunted == null)
 			return false;
 		final IAnimate monster = mte.getAnimate();
@@ -350,16 +377,6 @@ public class Hunting {
 		throw Utils.newUnmatchedISE(intel);
 	}
 
-	static boolean isValidTarget(IAnimate attacker, IAnimate target) {
-		if (target == null || target.isDead())
-			return false;
-		final boolean iFly = attacker.getMonsterKind().isFlying();
-		if (!iFly && onMapCellKind(target, IMapCell.MapCellKind.CHASM))
-			/* Do not start hunting a flying target, as I don't fly */
-			return false;
-		return true;
-	}
-
 	private static /* @Nullable */ IAnimate getHuntingTargetFromGroup(/* @Nullable */ IGroup g) {
 		if (g == null)
 			return null;
@@ -385,6 +402,39 @@ public class Hunting {
 			}
 		}
 		return null;
+	}
+
+	private static <T> List<Coord> handleFlyingHuntedTargetWhileImNot(AIForAll<T> mte, IAnimate hunted) {
+		/*
+		 * Let's try to find a walkable cell, that is the closest to the target; and go
+		 * there
+		 */
+		final Coord target = hunted.toCoord();
+		final Global global = mte.game.getGlobal();
+		final HPool pool = global.pool;
+		final ArrayList<Coord> disc = pool.obtainALC();
+		PCELL.clear();
+		try {
+			final IAnimate monster = mte.getAnimate();
+			DungeonUtility.circle(monster.getX(), monster.getY(), 4, disc);
+			final int bound = disc.size();
+			for (int i = 0; i < bound; i++) {
+				final Coord inDisc = disc.get(i);
+				if (!AIForAll.canBeOn(monster, inDisc.x, inDisc.y, true, mte.isHuntingTargetOnAnotherLevel()))
+					continue;
+				PCELL.union(inDisc, inDisc.distance(target));
+			}
+			final Coord whereToGo = PCELL.get();
+			if (whereToGo == null)
+				return null;
+			else if (whereToGo.equals(monster.toCoord()))
+				/* Ideal position already */
+				return Collections.emptyList();
+			else
+				return mte.findPathLarge(monster.getLevel(), whereToGo, -1, null);
+		} finally {
+			pool.freeALC(disc);
+		}
 	}
 
 }
