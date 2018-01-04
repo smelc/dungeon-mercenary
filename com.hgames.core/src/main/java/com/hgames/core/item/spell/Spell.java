@@ -99,6 +99,37 @@ public interface Spell extends Item, ItemWithRunics, DistanceItem, Serializable 
 			}
 		}
 
+		/**
+		 * @return Whether this spell must be cast as soon as possible (no matter the
+		 *         preferred distance, etc.)
+		 */
+		public boolean castAsap() {
+			switch (this) {
+			case DRAGON_BREATH:
+				return true;
+			case BLOOD_LUST:
+			case CRUMBLE_WALL:
+			case DRAGON_SLAYING:
+			case FINGER_OF_DEATH:
+			case FIREBOLT:
+			case FORCE:
+			case HEALTH:
+			case LIGHTNING:
+			case ORC_N_GOBS_N_TROLLS_SLAYING:
+			case PARALYSIS:
+			case POISON:
+			case PROTECTION:
+			case QUIETUS:
+			case RAISE_SKELETON:
+			case SLOWNESS:
+			case TELEPORTATION:
+			case UNDEAD_SLAYING:
+			case VAMPIRISM:
+				return false;
+			}
+			throw Exceptions.newUnmatchedISE(this);
+		}
+
 		public int getCooldown() {
 			switch (this) {
 			case BLOOD_LUST:

@@ -274,7 +274,7 @@ public abstract class AIForAll<T> extends SkeletalAI<IAnimate> {
 	/**
 	 * @return Whether an attack could be done.
 	 */
-	boolean attackAtDistance(RNG stable, IAnimate target) {
+	boolean attackAtDistance(IAnimate target) {
 		/* Callers do this check, but we're defensive for future callers */
 		if (animate.getLevel() != target.getLevel())
 			return false;
@@ -290,10 +290,18 @@ public abstract class AIForAll<T> extends SkeletalAI<IAnimate> {
 				return true;
 		}
 
-		/* Try to cast a spell */
+		final RNG stable = game.getStableRNG();
+
+		/*
+		 * Try to cast a spell. A spell is cast if the animate is a spell caster, or has
+		 * an asap spell, or some roll succeeds.
+		 */
 		final Attributes attrs = animate.getAttributes();
 		final /* @Nullable */ SpellBook spellBook = attrs == null ? null : attrs.spellBook;
-		if (spellBook != null) {
+		final boolean shouldCast = !animate.isMostlyContactFighter()
+				|| (spellBook != null && (spellBook.hasAsapReadySpell() || stable.nextInt(3) == 0));
+
+		if (spellBook != null && shouldCast) {
 			stable.shuffleInPlace(SPELL_KINDS);
 			for (SpellKind sk : SPELL_KINDS) {
 				final Spell spell = spellBook.getSpell(sk);

@@ -87,10 +87,8 @@ public class Guarding {
 		final double guardedToMe = guarded.distance(me);
 		final double guardedToHunted = guarded.distance(target);
 		if (guardedToMe < guardedToHunted) {
-			/*
-			 * I'm closer to the guarded thing than my target, the guarded thing is safe.
-			 */
-			if (mte.attackAtDistance(mte.getGame().getStableRNG(), hunted))
+			/* I'm closer to the guarded thing than my target, the guarded thing is safe. */
+			if (mte.attackAtDistance(hunted))
 				/* I'm a spell caster, or range attacker; and I could attack */
 				return true;
 			else {

@@ -57,7 +57,7 @@ public class AOEs {
 	public static Set<CoordNDouble> breath(Coord start, Coord end) {
 		final Direction direction = Direction.toGoTo(start, end);
 		final Set<CoordNDouble> result = new HashSet<CoordNDouble>();
-		result.addAll(AOEs.beam(start, end));
+		result.addAll(AOEs.beam(start.translate(direction), end));
 		result.addAll(AOEs.around(end, direction));
 		return result;
 	}
@@ -84,8 +84,7 @@ public class AOEs {
 			result.add(new CoordNDouble(source, 1.0));
 			if (direction != Direction.NONE) {
 				/*
-				 * Tetris-like piece for RIGHT, UP, LEFT, and DOWN; and
-				 * otherwise a 2x2 square
+				 * Tetris-like piece for RIGHT, UP, LEFT, and DOWN; and otherwise a 2x2 square
 				 */
 				result.add(new CoordNDouble(source.translate(direction.counterClockwise()), 1.0));
 				result.add(new CoordNDouble(source.translate(direction), 1.0));

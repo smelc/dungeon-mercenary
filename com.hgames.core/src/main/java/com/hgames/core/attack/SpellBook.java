@@ -153,6 +153,23 @@ public class SpellBook implements Serializable {
 		return spells.containsKey(sk);
 	}
 
+	public boolean hasAsapReadySpell() {
+		for (SpellKind sk : SpellKind.values()) {
+			if (!sk.castAsap())
+				continue;
+			final Spell spell = spells.get(sk);
+			if (spell == null)
+				continue;
+			if (!spell.isBlank() && spell.isReady())
+				return true;
+		}
+		return false;
+	}
+
+	public boolean isEmpty() {
+		return spells.isEmpty();
+	}
+
 	/**
 	 * Adds {@code s} to {@code this} if this spell's kind isn't in there already.
 	 * 

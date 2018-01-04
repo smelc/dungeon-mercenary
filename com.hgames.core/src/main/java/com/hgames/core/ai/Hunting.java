@@ -150,7 +150,7 @@ public class Hunting {
 		if (adjacentToTarget) {
 			/*
 			 * Do I have an offensive spell that works only on adjacent cells? It doesn't
-			 * matter whether I'm a contact figher or not (death mage).
+			 * matter whether I'm a contact fighter or not (death mage).
 			 */
 			if (castAdjacencySpell(mte, hunted))
 				return false;
@@ -190,19 +190,17 @@ public class Hunting {
 			}
 		} else {
 			/* not adjacent to the target */
+			if (mte.attackAtDistance(hunted))
+				/* Performed a range attack/spell */
+				return false;
+
 			final double distance = mpos.distance(target);
 			final boolean mostlyContactFighter = monster.isMostlyContactFighter();
 			final int actualDistance = (int) Math.ceil(distance);
 			final boolean atOrBelowPreferredDistance = actualDistance <= preferredDistance;
-			if (atOrBelowPreferredDistance && mte.attackAtDistance(mte.game.getStableRNG(), hunted)) {
-				/* At a correct distance and could attack */
-				return false;
-			}
 
 			if (!mostlyContactFighter && atOrBelowPreferredDistance) {
-				/*
-				 * Too close, could not attack, and not a contact fighter. Let's flee.
-				 */
+				/* Too close, could not attack, and not a contact fighter. Let's flee. */
 
 				if (castTeleportation(mte, hunted))
 					return false;
