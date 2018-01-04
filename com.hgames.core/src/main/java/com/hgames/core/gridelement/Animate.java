@@ -186,11 +186,13 @@ public final class Animate implements IAnimate {
 		case YOUNG_VAMPIRE:
 			/* Those have a spellbook, but are nonetheless contact fighters */
 			return true;
+		case DEATH_MAGE:
+			/* This one's main spell is an adjacency one */
+			return true;
 		case BLACK_SPIDER:
 		case CHAOS_DANCER:
 		case CHAOS_DOG:
 		case CHAOS_FAIRY:
-		case DEATH_MAGE:
 		case FAIRY:
 		case GOBLIN:
 		case GOBLIN_ARCHER:

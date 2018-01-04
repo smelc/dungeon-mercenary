@@ -401,6 +401,8 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 		if (visibleByPlayersFOV(mustDie)) {
 			final IMessages msgs = game.getMessages();
 			game.getMessageService().write(msgs.fingerOfDeath(filterByPlayersVisibility(attacker), mustDie));
+			final IAnimation tint = IAnimation.Tint.create(level, targetCoord, Colors.BLACK, true);
+			game.getAnimationsPerformer().enqueueAnimation(tint);
 		}
 		mustDie.kill();
 		addKill(mustDie);

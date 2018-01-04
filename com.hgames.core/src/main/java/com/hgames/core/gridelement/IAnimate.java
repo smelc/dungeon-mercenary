@@ -114,6 +114,12 @@ public interface IAnimate extends InRightPartElement, IAttacker, AnimateOrItemOr
 
 	public int getPreferredAttackDistance();
 
+	/**
+	 * @return Whether this monster is a contact fighter. This means that it'll try
+	 *         to close the distance to its target and do a contact attack when
+	 *         adjacent to its target (after having exhausted its adjacency spells,
+	 *         if any)
+	 */
 	public boolean isMostlyContactFighter();
 
 	/**

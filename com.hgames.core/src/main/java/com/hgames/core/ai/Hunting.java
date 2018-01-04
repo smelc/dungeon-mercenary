@@ -148,23 +148,24 @@ public class Hunting {
 		final Coord target = hunted.toCoord();
 		final boolean adjacentToTarget = mpos.isAdjacent(target);
 		if (adjacentToTarget) {
+			/*
+			 * Do I have an offensive spell that works only on adjacent cells? It doesn't
+			 * matter whether I'm a contact figher or not (death mage).
+			 */
+			if (castAdjacencySpell(mte, hunted))
+				return false;
+
 			if (preferredDistance <= 1 || monster.isMostlyContactFighter()) {
-				/*
-				 * Let's hit 'target' or do the last move if blocked by a diagonal obstacle
-				 */
+				/* Let's hit or do the last move if blocked by a diagonal obstacle */
 				return mte.goToOrHit(target, false);
 			} else {
 				/* a ranged attacker/spellcaster close to its target */
 
-				/* Do I have an offensive spell that works only on adjacent cells? */
-				if (castAdjacencySpell(mte, hunted))
-					return false;
-
-				/* try to flee */
+				/* try to flee by teleporting */
 				if (castTeleportation(mte, hunted))
 					return false;
 
-				/* try to flee */
+				/* try to flee by foot */
 				final List<Coord> tentative = AIForAll.findFleePath(pool, monster, target);
 				if (tentative == null || tentative.isEmpty()) {
 					/* Try to recover */
