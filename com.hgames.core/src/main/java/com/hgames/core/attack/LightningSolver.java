@@ -112,7 +112,7 @@ public final class LightningSolver<T> extends BinaryAttackSolver<T> {
 
 			final int damages = getLightningDamages(lightningLevel).deal(global.detailRNG);
 			assert 0 < damages;
-			doDamages(dealer, aeHit, damages, true);
+			doDamages(dealer, aeHit, damages, false);
 			animations.add(new IAnimation.Tint(lvl, additional.toCoord(), c, false));
 			if (visibleByPlayersFOV(additional)) {
 				if (trigger == LightningTrigger.DRAGON_BREATH)

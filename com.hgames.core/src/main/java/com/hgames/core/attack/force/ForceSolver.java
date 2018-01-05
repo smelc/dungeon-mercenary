@@ -257,7 +257,7 @@ public abstract class ForceSolver<T> extends IAttackSolver.Skeleton<T, IAnimate>
 		if (blocker != null && 0 < effectiveFlyingDistance) {
 			final int flightDamages = IRunic.Util.forceFlyingDamages(effectiveFlyingDistance);
 
-			doDamages(dealer, flyer, flightDamages, true);
+			doDamages(dealer, flyer, flightDamages, false);
 			final boolean dies = flyer.isDead();
 
 			switch (blocker.getKind()) {

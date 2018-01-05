@@ -54,6 +54,8 @@ public abstract class BinaryAttackSolver<T> extends IAttackSolver.Skeleton<T, IA
 
 	protected /* @Nullable */ MoveOption moption;
 
+	private boolean lastWeaponDamageUsedSlaying = false;
+
 	public static final float SLAYING_DEFENSE_MULTIPLIER = 0.33f;
 	/**
 	 * The runic level to which {@link EffectKind#MASTER_OF_RATS_POISONOUS} is
@@ -87,7 +89,7 @@ public abstract class BinaryAttackSolver<T> extends IAttackSolver.Skeleton<T, IA
 	protected abstract /* @Nullable */ ContactSpecialAttackSolver<T> getSpecialSolver();
 
 	protected int getWeaponDamage(/* @Nullable */ Weapon w) {
-		final int base = getWeaponBaseDamage(w, true, true);
+		final int base = getWeaponSSDamage(w, true, true);
 
 		/* fury bonus */
 		/* If this is changed, so should fury's description */
@@ -101,7 +103,8 @@ public abstract class BinaryAttackSolver<T> extends IAttackSolver.Skeleton<T, IA
 		return result;
 	}
 
-	protected int getWeaponBaseDamage(/* @Nullable */ Weapon w, boolean slaying, boolean strength) {
+	/** @return The damage with slaying and strenght counted (if requested) */
+	protected int getWeaponSSDamage(/* @Nullable */ Weapon w, boolean slaying, boolean strength) {
 		final int base = getWeaponRootDamage(w);
 		/* slaying bonus */
 		final int slayingBonus = (w == null || !slaying) ? 0 : getSlayingDamageBonus(w, attacked);
@@ -113,6 +116,7 @@ public abstract class BinaryAttackSolver<T> extends IAttackSolver.Skeleton<T, IA
 	}
 
 	protected int getSlayingDamageBonus(/* @Nullable */ Weapon w, IAnimate hit) {
+		lastWeaponDamageUsedSlaying = false;
 		if (w == null)
 			return 0;
 		final RunicKind weakness = hit.getRace().getWeakness();
@@ -120,7 +124,15 @@ public abstract class BinaryAttackSolver<T> extends IAttackSolver.Skeleton<T, IA
 			return 0;
 		final IRunic r = w.getRunicOfKind(weakness);
 		final int runicLevel = r == null ? 0 : r.getLevel();
-		return 0 < runicLevel ? getSlayingDamageIncrease(w, runicLevel) : 0;
+		if (runicLevel == 0)
+			return 0;
+		final RNG stable = game.getStableRNG();
+		final int proba = IRunic.Util.probability(weakness, runicLevel);
+		if (proba == 100 || stable.nextInt(101) <= proba) {
+			lastWeaponDamageUsedSlaying = true;
+			return getSlayingDamageIncrease(w, runicLevel);
+		} else
+			return 0;
 	}
 
 	/**
@@ -267,10 +279,10 @@ public abstract class BinaryAttackSolver<T> extends IAttackSolver.Skeleton<T, IA
 					 * runics, he takes 33% damages per slaying level.
 					 */
 					final float multiplier = (blocker == null ? 0 : blocker.getLevel(now)) * SLAYING_DEFENSE_MULTIPLIER;
-					final int base = getWeaponBaseDamage(dealer, false, false);
+					final int base = getWeaponSSDamage(dealer, false, false);
 					final int damages = Math.round(multiplier * base);
 					if (0 < damages) {
-						doDamages(attacked, attacker, damages, true);
+						doDamages(attacked, attacker, damages, false);
 						if (isAttackedVisible())
 							addInfo(game.getMessages().theFooGrimacesAsHeHitsTheDefenseOfBlah(attacker, armorOrShield,
 									attacked), null);
@@ -348,11 +360,12 @@ public abstract class BinaryAttackSolver<T> extends IAttackSolver.Skeleton<T, IA
 			if (kill && w == null && attacker.isPlayer())
 				game.getAchievementsCenter().recordAchievement(Achievement.CHUCK_NORRIS);
 			if (isAnyVisible() && tellDamages) {
-				final boolean slaying = 0 < getSlayingDamageBonus(w, attacked);
-				final String msg = slaying
-						? msgs.yourFooGlowsAsYouHitTheBlah(attacker, w, attacked.getRace().getWeakness(), attacked)
-						: msgs.dealtDamageWithTo(attacker, w, attacked, kill);
-				addInfo(msg);
+				final boolean slaying = lastWeaponDamageUsedSlaying;
+				if (slaying)
+					addInfo(msgs.yourFooGlowsAsYouHitTheBlah(attacker, w, attacked.getRace().getWeakness(), attacked),
+							attacked.getRace().getWeakness().getColor());
+				else
+					addInfo(msgs.dealtDamageWithTo(attacker, w, attacked, kill));
 				if (slaying && kill)
 					addInfo(msgs.kills(attacker, attacked.getMonsterKind()));
 			}
@@ -438,8 +451,7 @@ public abstract class BinaryAttackSolver<T> extends IAttackSolver.Skeleton<T, IA
 				addInfo(msg);
 			}
 
-			/* 'false': no blood spatter */
-			doDamages(dealer, hit, hit.getHealth(), false);
+			doDamages(dealer, hit, hit.getHealth(), true);
 		}
 	}
 
