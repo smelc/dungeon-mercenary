@@ -237,7 +237,6 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 			final String pitch = messages.getMonstersPitch().getPitch(mk);
 			if (pitch != null && !pitch.isEmpty()) {
 				result.addText(pitch);
-				result.addEmptyLine();
 			}
 		}
 
@@ -245,6 +244,8 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 		final /* @Nullable */ Weapon fweapon = inventory.getFirstHand();
 		final /* @Nullable */ Weapon sweapon = inventory.getSecondWieldedWeapon();
 		if (fweapon != null || sweapon != null) {
+			if (!result.isEmpty())
+				result.addEmptyLine();
 			final int hp1 = fweapon == null ? -1
 					: Math.round(BinaryAttackSolver.getHitProbability(animate, fweapon, true, observer));
 			final int hp2 = sweapon == null ? -1
@@ -279,8 +280,12 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 			if (1 != minTurns)
 				result.addText("s");
 			result.addText(".");
+			if (animate.getTeam().allies(observer.getTeam(), true)) {
+				result.addText(" Fortunately, it is your ");
+				result.addColoredText("ally", POSITIVE);
+				result.addText(".");
+			}
 		}
-		boolean some = false;
 		final Attributes attrs = animate.getAttributes();
 		{
 			if (mk.isAnimatedPurelyByMagic()) {
@@ -289,20 +294,18 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 				result.addText("This monster is ");
 				result.addColoredText("animated purely by magic", MKind.ANIMATED_PURELY_BY_MAGIC_COLOR);
 				result.addText(".");
-				some |= true;
 			}
 			if (0 < mk.getRegeneration()) {
-				if (!some)
+				if (!result.isEmpty())
 					result.addEmptyLine();
 				final int regen = mk.getRegeneration();
 				assert 0 < regen;
 				result.addText("This monster ");
 				result.addColoredText("regenerates " + String.valueOf(regen), POSITIVE);
 				result.addText(" hit point" + (regen == 1 ? "" : "s") + " per turn.");
-				some |= true;
 			}
 			if (attrs != null && attrs.getEffect(EffectKind.MASTER_OF_RATS_POISONOUS) != null) {
-				if (!some)
+				if (!result.isEmpty())
 					result.addEmptyLine();
 				final int level = BinaryAttackSolver.POISONOUS_LEVEL;
 				result.addText("This monster is ");
@@ -314,11 +317,10 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 				describePoison(buf, level, true, null);
 				buf.append('.');
 				result.addText(buf);
-				some |= true;
 			}
 		}
 		if (attrs != null && attrs.hasSpellBook()) {
-			if (some)
+			if (!result.isEmpty())
 				result.addEmptyLine();
 			final SpellBook spellBook = animate.getAttributes().getSpellBook();
 			assert spellBook != null; // By attrs.hasSpellBook
@@ -355,7 +357,8 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 		final AIState state = animate.getAI().getState();
 		final boolean immobile = mk.isImmobile();
 		if (immobile) {
-			result.addEmptyLine();
+			if (!result.isEmpty())
+				result.addEmptyLine();
 			result.addText("This ");
 			result.addText(messages.presentMonsterKind(mk));
 			result.addText(" is ");
