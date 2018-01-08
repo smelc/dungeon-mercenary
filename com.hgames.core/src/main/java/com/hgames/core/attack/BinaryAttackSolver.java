@@ -817,7 +817,7 @@ public abstract class BinaryAttackSolver<T> extends IAttackSolver.Skeleton<T, IA
 			switch (secondHand.getIWRKind()) {
 			case SHIELD: {
 				final Shield s = (Shield) secondHand;
-				return s.getShieldKind().getRangedDefense();
+				return s.getTotalRangedDefense();
 			}
 			case ARMOR:
 			case RING:

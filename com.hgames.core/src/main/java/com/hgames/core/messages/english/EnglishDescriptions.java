@@ -458,7 +458,7 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 		final Armor next = ((Armor) a.addToRunicKindLevel(RunicKind.VANILLA, 1));
 		if (IAttackSolver.Skeleton.ARMOR_DECREASES_HIT_PROBABILITY) {
 			buf.append(" ", null);
-			describeArmorOrShieldHitProbaFromDefenseBoost(buf, totalDefense, next.getTotalDefense(), a, true);
+			describeArmorOrShieldHitProbaFromDefenseBoost(buf, totalDefense, next, a, true, false);
 		} else {
 			buf.append(" Boosting this armor ", null);
 			buf.append("would reduce the damage you suffer when hit ", null);
@@ -536,13 +536,10 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 				break;
 			case POISON:
 				result.addText(
-						" Each turn, the target will suffer as many damages as the poison's remaining duration; for a total of ");
+						" Each turn, the target will suffer as many damage as the poison's remaining duration; for a total of ");
 				final int damage = Spell.SpellKind.getDamages(SpellKind.POISON, duration);
 				result.addColoredText(String.valueOf(damage), DAMAGE);
-				result.addText(" damage");
-				if (1 < damage)
-					result.addText("s");
-				result.addText(".");
+				result.addText(" damage.");
 				break;
 			}
 			break;
@@ -836,7 +833,7 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 			describeProtection(buf, shield, true);
 			buf.append(". ", null);
 		}
-		describeArmorOrShieldVanillaBoost("Boosting this shield", buf, shield, "would");
+		describeArmorOrShieldVanillaBoost("Boosting it", buf, shield, "would", false);
 		buf.append(".", null);
 		describeDashAndEvasionMalus(buf, shield, true);
 		if (shield.isCursed()) {
@@ -1111,26 +1108,51 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 		return result;
 	}
 
-	void describeProtection(IColoredString<IColor> buf, final ArmorOrShield aos, boolean describeBoost) {
+	void describeProtection(IColoredString<IColor> buf, final ArmorOrShield aos, boolean describeBoostContribution) {
 		final int totalDefense = aos.getTotalDefense();
 		final int boost = aos.getVanillaLevel();
-		buf.append("offers an armor amount of ", null);
-		buf.appendInt(totalDefense, PROTECTION);
-		if (describeBoost && 0 < boost) {
-			buf.append(" (boost contributes ", null);
-			buf.append('+', DAMAGE);
-			buf.appendInt(boost, DAMAGE);
-			buf.append(")", null);
-		}
-		if (IAttackSolver.Skeleton.ARMOR_DECREASES_HIT_PROBABILITY || aos.getItemKind() == ItemKind.SHIELD) {
+		final ArmorOrShield vanillaLess = (ArmorOrShield) aos.addToRunicKindLevel(RunicKind.VANILLA, -boost);
+		final boolean shield = aos.getItemKind() == ItemKind.SHIELD;
+		if (IAttackSolver.Skeleton.ARMOR_DECREASES_HIT_PROBABILITY || shield) {
 			final int hm = getHitProbaReduction(totalDefense);
 			if (0 < hm) {
-				buf.append(" i.e. it reduces hit probability by ", null);
+				buf.append(" reduces ");
+				if (shield)
+					buf.append("contact ");
+				buf.append("hit probability by ");
 				buf.appendInt(hm, PROTECTION);
 				buf.append('%', PROTECTION);
+				if (describeBoostContribution && 0 < boost) {
+					final int prevHm = getHitProbaReduction(vanillaLess.getTotalDefense());
+					final int diff = hm - prevHm;
+					assert 0 < diff;
+					if (0 < diff) {
+						buf.append(" (boost contributes ");
+						buf.appendInt(diff, PROTECTION);
+						buf.append('%', PROTECTION);
+						buf.append(")");
+					}
+				}
+			}
+			if (shield) {
+				buf.append(" and ranged hit probability by ");
+				final Shield shield_ = (Shield) aos;
+				buf.appendInt(shield_.getTotalRangedDefensePercent(), PROTECTION);
+				buf.append('%', PROTECTION);
+				if (describeBoostContribution && 0 < boost) {
+					final int diff = shield_.getTotalRangedDefensePercent()
+							- ((Shield) vanillaLess).getTotalRangedDefensePercent();
+					assert 0 < diff;
+					if (0 < diff) {
+						buf.append(" (boost contributes ");
+						buf.appendInt(diff, PROTECTION);
+						buf.append('%', PROTECTION);
+						buf.append(")");
+					}
+				}
 			}
 		} else {
-			buf.append(" i.e. it reduces the damage you suffer when hit ", null);
+			buf.append(" reduces the damage you suffer when hit ", null);
 			final Armor a = (Armor) aos;
 			final int min = a.getMinDamageReduction(true);
 			final int max = a.getMaxDamageReduction(true);
@@ -1146,7 +1168,7 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 				buf.append(" hit point" + (max == 1 ? "" : "s"));
 			}
 			final int boostContrib = a.getVanillaBoostDamagaReductionContrib();
-			if (0 < boostContrib) {
+			if (describeBoostContribution && 0 < boostContrib) {
 				buf.append(" (boost contributes ", null);
 				buf.appendInt(boostContrib, PROTECTION);
 				buf.append(" hit point" + (boostContrib == 1 ? "" : "s"), PROTECTION);
@@ -1161,14 +1183,14 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 		final int parry = w.getParry();
 		buf.append('+', PROTECTION);
 		buf.appendInt(parry + vanillaLevel, PROTECTION);
-		buf.append(" armor bonus", null);
+		buf.append(" parry bonus", null);
 		if (describeBoost && 0 < vanillaLevel) {
 			buf.append(" (boost contributes ", null);
 			buf.append('+', PROTECTION);
 			buf.appendInt(vanillaLevel, PROTECTION);
 			buf.append(")", null);
 		}
-		buf.append(" reduces hit probability by ", null);
+		buf.append(" reduces contact hit probability by ", null);
 		buf.appendInt(getHitProbaReduction(td), PROTECTION);
 		buf.append('%', PROTECTION);
 	}
@@ -1494,19 +1516,17 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 		buf.append(". When ");
 		buf.append("poisoned", c);
 		buf.append(
-				", the adversay suffers every turn as many damages as the remaining duration of the poison, i.e. it'll suffer a total of ");
+				", the adversay suffers every turn as many damage as the remaining duration of the poison, i.e. it'll suffer a total of ");
 		final int damage = Spell.SpellKind.getDamages(SpellKind.POISON, level);
 		buf.appendInt(damage, DAMAGE);
 		buf.append(" damage", null);
-		if (1 < damage)
-			buf.append("s", null);
 
 		if (boostIntro != null) {
 			buf.append(" (", null);
 			buf.append(boostIntro, null);
 			buf.append(" would increase the duration to ", null);
 			buf.appendInt(level + 1, DAMAGE);
-			buf.append(" turns and damages to ", null);
+			buf.append(" turns and damage to ", null);
 			final int nextDamage = Spell.SpellKind.getDamages(SpellKind.POISON, level + 1);
 			buf.appendInt(nextDamage, DAMAGE);
 			buf.append(")", null);
@@ -1548,7 +1568,7 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 		buf.append(" (during those turns, enemies are ", null);
 		buf.append("automatically hit", POSITIVE);
 		buf.append(" and ", null);
-		buf.append("suffer thrice damages)", POSITIVE);
+		buf.append("suffer thrice damage)", POSITIVE);
 		if (boostIntro != null) {
 			buf.append("(", null);
 			buf.append(boostIntro, null);
@@ -1576,9 +1596,11 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 		}
 	}
 
-	void describeArmorOrShieldVanillaBoost(String prefix, IColoredString<IColor> buf, ArmorOrShield aos, String verb) {
+	void describeArmorOrShieldVanillaBoost(String prefix, IColoredString<IColor> buf, ArmorOrShield aos, String verb,
+			boolean showBoostDiff) {
 		if (IAttackSolver.Skeleton.ARMOR_DECREASES_HIT_PROBABILITY || aos.getItemKind() == ItemKind.SHIELD)
-			describeArmorOrShieldHitProbaFromDefenseBoost(prefix, buf, aos.getTotalDefense(), nextDefense(aos), verb);
+			describeArmorOrShieldHitProbaFromDefenseBoost(prefix, buf, aos.getTotalDefense(),
+					(ArmorOrShield) aos.addToRunicKindLevel(RunicKind.VANILLA, 1), verb, aos, showBoostDiff);
 		else {
 			assert aos.getItemKind() == ItemKind.ARMOR && !IAttackSolver.Skeleton.ARMOR_DECREASES_HIT_PROBABILITY;
 			buf.append(prefix + " " + verb + " reduce ", null);
@@ -1588,24 +1610,49 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 		}
 	}
 
-	static int nextDefense(ArmorOrShield aos) {
-		return ((ArmorOrShield) aos.addToRunicKindLevel(RunicKind.VANILLA, 1)).getTotalDefense();
-	}
-
-	void describeArmorOrShieldHitProbaFromDefenseBoost(IColoredString<IColor> buf, int totalDefense, int next,
-			ArmorOrShield aos, boolean thisOrIt) {
+	void describeArmorOrShieldHitProbaFromDefenseBoost(IColoredString<IColor> buf, int totalDefense, ArmorOrShield next,
+			ArmorOrShield aos, boolean thisOrIt, boolean showBoostDiff) {
 		final String prefix = "Boosting "
 				+ (thisOrIt ? ("this " + (aos.getItemKind() == ItemKind.ARMOR ? "armor" : "shield")) : "it");
-		describeArmorOrShieldHitProbaFromDefenseBoost(prefix, buf, totalDefense, next, "would");
+		describeArmorOrShieldHitProbaFromDefenseBoost(prefix, buf, totalDefense, next, "would", aos, showBoostDiff);
 	}
 
 	private void describeArmorOrShieldHitProbaFromDefenseBoost(String prefix, IColoredString<IColor> buf,
-			int totalDefense, int next, String verb) {
-		if (totalDefense < next) {
+			int totalDefense, ArmorOrShield next, String verb, ArmorOrShield aos, boolean showBoostDiff) {
+		final boolean shield = aos.getItemKind() == ItemKind.SHIELD;
+		final int nextTotalDefense = next.getTotalDefense();
+		if (totalDefense < nextTotalDefense) {
 			buf.append(prefix + " " + verb + " reduce ", null);
+			if (shield)
+				buf.append("contact ");
 			buf.append("hit probability by ", null);
-			buf.appendInt(getHitProbaReduction(totalDefense + 1), PROTECTION);
+			final int hp = getHitProbaReduction(nextTotalDefense);
+			buf.appendInt(hp, PROTECTION);
 			buf.append('%', PROTECTION);
+			final int diff1 = hp - getHitProbaReduction(aos.getTotalDefense());
+			if (showBoostDiff && 0 < diff1) {
+				buf.append(" (");
+				buf.append('+', PROTECTION);
+				buf.appendInt(diff1, PROTECTION);
+				buf.append('%', PROTECTION);
+				buf.append(")");
+			}
+			if (shield) {
+				buf.append(" and ranged hit probability by ", null);
+				final Shield shield_ = (Shield) aos;
+				final Shield next_ = (Shield) next;
+				final int rp = next_.getTotalRangedDefensePercent();
+				buf.appendInt(rp, PROTECTION);
+				buf.append('%', PROTECTION);
+				final int diff2 = rp - shield_.getTotalRangedDefensePercent();
+				if (showBoostDiff && 0 < diff2) {
+					buf.append(" (");
+					buf.append('+', PROTECTION);
+					buf.appendInt(diff1, PROTECTION);
+					buf.append('%', PROTECTION);
+					buf.append(")");
+				}
+			}
 		} else {
 			buf.append(prefix + " " + verb + " not change ", NEGATIVE);
 			buf.append("hit probability", null);

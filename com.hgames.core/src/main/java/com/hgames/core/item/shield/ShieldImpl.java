@@ -2,10 +2,10 @@ package com.hgames.core.item.shield;
 
 import com.hgames.core.color.IFGColorProvider;
 import com.hgames.core.grid.Constants;
+import com.hgames.core.item.IRunic.RunicKind;
 import com.hgames.core.item.IRunics;
 import com.hgames.core.item.Item;
 import com.hgames.core.item.ItemWithRunics;
-import com.hgames.core.item.IRunic.RunicKind;
 
 /**
  * @author smelC
@@ -32,8 +32,7 @@ public class ShieldImpl extends Item.SkeletonWithRunics implements Shield {
 			return this;
 		else
 			return new ShieldImpl(shieldKind,
-					runics == null ? IRunics.Impl.of(rk, variation) : runics.addToKind(rk, variation),
-					isCursed);
+					runics == null ? IRunics.Impl.of(rk, variation) : runics.addToKind(rk, variation), isCursed);
 	}
 
 	@Override
@@ -59,6 +58,28 @@ public class ShieldImpl extends Item.SkeletonWithRunics implements Shield {
 	@Override
 	public int getTotalDefense() {
 		return Math.max(0, getVanillaLevel() + shieldKind.getDefense());
+	}
+
+	@Override
+	public float getRangedDefense() {
+		return shieldKind.getRangedDefense();
+	}
+
+	@Override
+	public int getRangedDefensePercent() {
+		return (int) Math.floor(getRangedDefense() * 100);
+	}
+
+	@Override
+	public float getTotalRangedDefense() {
+		final float base = getRangedDefense();
+		final float bonus = 0.05f * getVanillaLevel();
+		return base + bonus;
+	}
+
+	@Override
+	public int getTotalRangedDefensePercent() {
+		return (int) Math.floor(getTotalRangedDefense() * 100);
 	}
 
 	@Override

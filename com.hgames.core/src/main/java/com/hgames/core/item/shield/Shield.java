@@ -12,6 +12,22 @@ public interface Shield extends Item, ItemWithRunics, ArmorOrShield {
 
 	public ShieldKind getShieldKind();
 
+	public float getRangedDefense();
+
+	/** @return {@link #getRangedDefense()} as an integer in base 100. */
+	public int getRangedDefensePercent();
+
+	/**
+	 * @return {@link #getRangedDefense()} + the part coming from the vanilla boost.
+	 */
+	public float getTotalRangedDefense();
+
+	/**
+	 * @return {@link #getRangedDefense()} + the part coming from the vanilla boost,
+	 *         as an integer in base 100.
+	 */
+	public int getTotalRangedDefensePercent();
+
 	@Override
 	public Shield deepClone();
 
@@ -33,14 +49,14 @@ public interface Shield extends Item, ItemWithRunics, ArmorOrShield {
 			throw Utils.newUnmatchedISE(this);
 		}
 
-		public float getRangedDefense() {
+		float getRangedDefense() {
 			switch (this) {
 			case MIDDLE_WOOD_SHIELD:
 				return 0.3f;
 			case LIGHT_WOOD_SHIELD:
-				return 0.5f;
+				return 0.45f;
 			case HEAVY_METAL_SHIELD:
-				return 0.7f;
+				return 0.6f;
 			}
 			throw Utils.newUnmatchedISE(this);
 		}

@@ -1,8 +1,8 @@
 package com.hgames.core.command;
 
+import com.hgames.core.item.IRunic.RunicKind;
 import com.hgames.core.item.IRunics;
 import com.hgames.core.item.Item;
-import com.hgames.core.item.IRunic.RunicKind;
 import com.hgames.lib.sum.Sum;
 
 /**
@@ -46,7 +46,7 @@ abstract class GenericBoostedItemParser<K> {
 			final String rest = next == -1 || tail.length() <= next ? "" : tail.substring(next);
 			final Sum<IRunics, String> runics = CommandParser.parseRunics(rest.trim());
 			if (runics == null)
-				boost = 1;
+				boost = 0;
 			else if (runics.isLeft())
 				boost = runics.getLeft().getLevel(RunicKind.VANILLA);
 			else

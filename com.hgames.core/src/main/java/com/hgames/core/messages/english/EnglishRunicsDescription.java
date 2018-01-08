@@ -7,7 +7,6 @@ import java.util.List;
 
 import com.hgames.core.Global;
 import com.hgames.core.Utils;
-import com.hgames.core.attack.IAttackSolver;
 import com.hgames.core.gridelement.IAnimate;
 import com.hgames.core.item.ArmorOrShield;
 import com.hgames.core.item.IRunic;
@@ -15,7 +14,6 @@ import com.hgames.core.item.IRunic.RunicKind;
 import com.hgames.core.item.Item;
 import com.hgames.core.item.Item.ItemKind;
 import com.hgames.core.item.ItemWithRunics;
-import com.hgames.core.item.ItemWithRunics.ItemWithRunicKind;
 import com.hgames.core.item.inventory.IInventory;
 import com.hgames.core.item.ring.Ring;
 import com.hgames.core.item.spell.Spell;
@@ -169,7 +167,7 @@ public class EnglishRunicsDescription {
 					result.append("n undead");
 					break;
 				}
-				result.append("may cause him extra damages.");
+				result.append("may cause him extra damage.");
 				break;
 			case PARALYSIS:
 				result.append("may paralyze the opponent.");
@@ -201,19 +199,7 @@ public class EnglishRunicsDescription {
 		case ARMOR:
 		case SHIELD:
 			final ArmorOrShield aos = (ArmorOrShield) iwr;
-			encloser.describeArmorOrShieldVanillaBoost(prefix, buf, aos, "will");
-			final int defense = aos.getDefense();
-			if (IAttackSolver.Skeleton.ARMOR_DECREASES_HIT_PROBABILITY
-					|| iwr.getIWRKind() == ItemWithRunicKind.SHIELD) {
-				final int next = EnglishDescriptions.nextDefense(aos);
-				if (defense < next) {
-					buf.append(" (", null);
-					buf.append("+", IDescriptions.Skeleton.DAMAGE);
-					buf.appendInt(next - defense, IDescriptions.Skeleton.DAMAGE);
-					buf.append("%", IDescriptions.Skeleton.DAMAGE);
-					buf.append(")", null);
-				}
-			}
+			encloser.describeArmorOrShieldVanillaBoost(prefix, buf, aos, "will", true);
 			return;
 		case WEAPON:
 			encloser.describeWeaponVanillaBoost(inventory, prefix, (Weapon) iwr, "will", buf);
@@ -253,7 +239,7 @@ public class EnglishRunicsDescription {
 		final IColoredString<IColor> buf = IColoredString.Impl.create();
 		if (rk == RunicKind.VANILLA) {
 			buf.append("Your ", null);
-			buf.append(encloser.messages.en_presentItemUsingType(iwr), null);
+			buf.append(encloser.messages.en_presentItemUsingType(iwr), encloser.getNextDifferentColor());
 			if (inventory.isEquipped(iwr))
 				buf.append(" (equipped)", getEquippedColor());
 			buf.append(" ", null);
@@ -267,7 +253,7 @@ public class EnglishRunicsDescription {
 					buf.append(". ", null);
 				}
 				final String prefix = "Boosting this " + (aos.getItemKind() == ItemKind.ARMOR ? "armor" : "shield");
-				encloser.describeArmorOrShieldVanillaBoost(prefix, buf, aos, "would");
+				encloser.describeArmorOrShieldVanillaBoost(prefix, buf, aos, "would", true);
 				buf.append(".", null);
 				break;
 			case WEAPON:
@@ -277,7 +263,7 @@ public class EnglishRunicsDescription {
 				final int min = w.getMinDamage(strength);
 				final int max = w.getMaxDamage(strength);
 				encloser.addRange(buf, min, max);
-				buf.append(" damage" + (1 < max ? "s" : "s"), null);
+				buf.append(" damage");
 				final int td = w.getTotalDefense();
 				if (0 < td) {
 					buf.append(" and  its ", null);
