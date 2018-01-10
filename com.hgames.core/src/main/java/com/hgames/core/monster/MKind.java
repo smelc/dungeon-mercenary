@@ -51,7 +51,7 @@ public enum MKind implements IMonstersGenerator<MKind, IAnimate>, IMonstersGroup
 	/** Vanilla troll */
 	TROLL,
 	/** Usually an ally */
-	UNICORN, MOUNTAIN_TROLL, BLACK_SPIDER, SPIDER_EGG, MOTHER_OF_SPIDERS, PINK_SPIDER, WHITE_SPIDER, URUK_HAI, YOUNG_VAMPIRE, WOLF, POISON_WORM;
+	UNICORN, MOUNTAIN_TROLL, BLACK_SPIDER, SPIDER_EGG, MOTHER_OF_SPIDERS, WHITE_SPIDER, URUK_HAI, YOUNG_VAMPIRE, WOLF, POISON_WORM;
 
 	public static final MKind[] BABY_DRAGON_KINDS;
 
@@ -90,7 +90,6 @@ public enum MKind implements IMonstersGenerator<MKind, IAnimate>, IMonstersGroup
 		case ORC_SHAMAN:
 		case ORC_WITCH:
 		case BLACK_SPIDER:
-		case PINK_SPIDER:
 		case MOTHER_OF_SPIDERS:
 		case SPIDER_EGG:
 		case WHITE_SPIDER:
@@ -161,7 +160,6 @@ public enum MKind implements IMonstersGenerator<MKind, IAnimate>, IMonstersGroup
 		case ORC:
 		case ORC_SHAMAN:
 		case ORC_WITCH:
-		case PINK_SPIDER:
 		case RAT:
 		case RED_DRAGON:
 		case SKELETON:
@@ -217,7 +215,6 @@ public enum MKind implements IMonstersGenerator<MKind, IAnimate>, IMonstersGroup
 		case WHITE_SPIDER:
 		case BLACK_SPIDER:
 		case MOTHER_OF_SPIDERS:
-		case PINK_SPIDER:
 		case SPIDER_EGG:
 			return GroupKind.SPIDER_GROUP;
 		case GOBLIN:
@@ -289,7 +286,6 @@ public enum MKind implements IMonstersGenerator<MKind, IAnimate>, IMonstersGroup
 		case ORC:
 		case ORC_SHAMAN:
 		case ORC_WITCH:
-		case PINK_SPIDER:
 		case PLAYER:
 		case POISON_WORM:
 		case RAT:
@@ -349,7 +345,6 @@ public enum MKind implements IMonstersGenerator<MKind, IAnimate>, IMonstersGroup
 		case MASTER_OF_RATS:
 		case RED_DRAGON:
 		case SKELETON:
-		case PINK_SPIDER:
 		case MOTHER_OF_SPIDERS:
 		case SPIDER_EGG:
 		case WHITE_SPIDER:
@@ -436,13 +431,12 @@ public enum MKind implements IMonstersGenerator<MKind, IAnimate>, IMonstersGroup
 		case YOUNG_VAMPIRE:
 			return 'V';
 		case BLACK_SPIDER:
-		case PINK_SPIDER:
 		case WHITE_SPIDER:
 			return 'ş';
 		case MOTHER_OF_SPIDERS:
-			return 'S'; // FIXME CH Change me
+			return 'Ş';
 		case SPIDER_EGG:
-			return 'ç'; // FIXME CH change me
+			return '•'; // doesn't render :-( 'ѳ';
 		case WOLF:
 		case POISON_WORM:
 			return 'w';
@@ -454,7 +448,6 @@ public enum MKind implements IMonstersGenerator<MKind, IAnimate>, IMonstersGroup
 		switch (this) {
 		case WHITE_GHOST:
 		case BLACK_SPIDER:
-		case PINK_SPIDER:
 		case RAT:
 		case TOTEM_FURY:
 		case TOTEM_REGENERATION:
@@ -550,7 +543,6 @@ public enum MKind implements IMonstersGenerator<MKind, IAnimate>, IMonstersGroup
 		case ORC:
 		case ORC_SHAMAN:
 		case ORC_WITCH:
-		case PINK_SPIDER:
 		case PLAYER:
 		case RAT:
 		case RED_DRAGON:
@@ -612,7 +604,6 @@ public enum MKind implements IMonstersGenerator<MKind, IAnimate>, IMonstersGroup
 		case ORC:
 		case ORC_SHAMAN:
 		case ORC_WITCH:
-		case PINK_SPIDER:
 		case PLAYER:
 		case RAT:
 		case MASTER_OF_RATS:
@@ -693,7 +684,6 @@ public enum MKind implements IMonstersGenerator<MKind, IAnimate>, IMonstersGroup
 		case UNICORN:
 		case YOUNG_VAMPIRE:
 		case BLACK_SPIDER:
-		case PINK_SPIDER:
 		case SPIDER_EGG:
 		case WHITE_SPIDER:
 		case WOLF:
@@ -740,7 +730,6 @@ public enum MKind implements IMonstersGenerator<MKind, IAnimate>, IMonstersGroup
 		case ORC:
 		case ORC_SHAMAN:
 		case ORC_WITCH:
-		case PINK_SPIDER:
 		case PLAYER:
 		case RAT:
 		case MASTER_OF_RATS:
@@ -819,7 +808,6 @@ public enum MKind implements IMonstersGenerator<MKind, IAnimate>, IMonstersGroup
 		case BLACK_SPIDER:
 		case MOTHER_OF_SPIDERS:
 		case SPIDER_EGG:
-		case PINK_SPIDER:
 		case WHITE_SPIDER:
 		case WOLF:
 		case POISON_WORM:
@@ -867,7 +855,6 @@ public enum MKind implements IMonstersGenerator<MKind, IAnimate>, IMonstersGroup
 		case ORC:
 		case ORC_SHAMAN:
 		case ORC_WITCH:
-		case PINK_SPIDER:
 		case MOTHER_OF_SPIDERS:
 		case SPIDER_EGG:
 		case PLAYER:
@@ -934,7 +921,6 @@ public enum MKind implements IMonstersGenerator<MKind, IAnimate>, IMonstersGroup
 		case ORC:
 		case ORC_SHAMAN:
 		case ORC_WITCH:
-		case PINK_SPIDER:
 		case PLAYER:
 		case RAT:
 		case MASTER_OF_RATS:
@@ -980,7 +966,6 @@ public enum MKind implements IMonstersGenerator<MKind, IAnimate>, IMonstersGroup
 		case ORC:
 		case ORC_SHAMAN:
 		case ORC_WITCH:
-		case PINK_SPIDER:
 		case PLAYER:
 		case RAT:
 		case MASTER_OF_RATS:

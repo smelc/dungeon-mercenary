@@ -8,6 +8,7 @@ import java.util.Map;
 import java.util.PriorityQueue;
 import java.util.Set;
 
+import com.hgames.core.Directions;
 import com.hgames.core.Global;
 import com.hgames.core.MustRunnable;
 import com.hgames.core.Utils;
@@ -58,6 +59,7 @@ import com.hgames.core.pool.HPool;
 import com.hgames.core.scheduling.MonsterTurnEvent;
 import com.hgames.core.team.Team;
 import com.hgames.lib.choice.DoublePriorityCell;
+import com.hgames.lib.collection.Union;
 import com.hgames.lib.collection.pair.Pair;
 import com.hgames.lib.color.Colors;
 import com.hgames.lib.color.IColor;
@@ -68,6 +70,7 @@ import squidpony.squidgrid.Direction;
 import squidpony.squidgrid.iterator.SquidIterators;
 import squidpony.squidgrid.mapping.DungeonUtility;
 import squidpony.squidmath.Coord;
+import squidpony.squidmath.RNG;
 
 /**
  * @author smelC
@@ -184,6 +187,8 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 			return solveDragonBreath();
 		case FINGER_OF_DEATH:
 			return solveFingerOfDeath();
+		case LAY_EGG:
+			return solveLayEgg();
 		case PROTECTION:
 			return solveProtection();
 		case RAISE_SKELETON:
@@ -406,6 +411,64 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 		}
 		mustDie.kill();
 		addKill(mustDie);
+		return true;
+	}
+
+	/** @return Whether the spell was cast */
+	protected boolean solveLayEgg() {
+		final boolean player = attacker.isPlayer();
+		if (player) {
+			assert false;
+			return false;
+		}
+		final Level<?> level = attacker.getLevel();
+		if (level == null) {
+			assert false;
+			return false;
+		}
+		Coord targetCoord = target;
+		final Coord casterCoord = attacker.toCoord();
+		if (targetCoord == null || !SpellPreview.mayAffect(spell, attacker, level.getMapCellAt(targetCoord))) {
+			final RNG stable = game.getStableRNG();
+			stable.shuffleInPlace(Directions.OUTWARDS);
+			for (Direction dir : Directions.OUTWARDS) {
+				final Coord neighbor = casterCoord.translate(dir);
+				final IMapCell mc = level.getMapCellAt(neighbor);
+				if (SpellPreview.mayAffect(spell, attacker, mc)) {
+					/* A free cell next to the caster */
+					targetCoord = neighbor;
+					break;
+				}
+			}
+		}
+		if (targetCoord == null)
+			/* No free cell around the caster */
+			return false;
+		final IMapCell mc = level.getMapCellAt(targetCoord);
+		if (!SpellPreview.mayAffect(spell, attacker, mc)) {
+			assert false;
+			return false;
+		}
+		final Attributes attrs = attacker.getAttributes();
+		final EffectKind ekind = EffectKind.LAYING_EGG;
+		if (attrs.hasEffect(ekind))
+			return false;
+
+		// Check that neariest enemy is farther away than hatching time
+		final int hatchTime = ekind.getDuration();
+		final Union<Coord> enemies = level.getEnemiesOf(attacker.getTeam());
+		final Iterator<Coord> it = enemies.iterator();
+		int i = 0;
+		while (it.hasNext() && i < 32) {
+			i++;
+			final Coord enemyc = it.next();
+			if (enemyc.distance(casterCoord) <= hatchTime)
+				/* Enemy is too close */
+				return false;
+		}
+
+		// All good, do it
+		attrs.addTemporaryEffect(ekind, /* use default */ -1);
 		return true;
 	}
 

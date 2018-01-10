@@ -556,8 +556,8 @@ public class TextMapParser {
 			return 'ö';
 		case SKELETON:
 			return 's';
-		case PINK_SPIDER:
-			return 'ś';
+		case MOTHER_OF_SPIDERS:
+			return 'Ş';
 		case BLACK_SPIDER:
 			return 'ş';
 		case WHITE_SPIDER:
@@ -576,7 +576,6 @@ public class TextMapParser {
 			return 'V';
 		case DEATH_MAGE:
 		case GOBLIN_ARCHER:
-		case MOTHER_OF_SPIDERS:
 		case SPIDER_EGG:
 		case MASTER_OF_RATS:
 		case TOTEM_FURY:

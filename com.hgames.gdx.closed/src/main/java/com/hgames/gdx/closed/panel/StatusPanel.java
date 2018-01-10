@@ -521,7 +521,7 @@ public class StatusPanel extends Actor implements IStatusPanel {
 		final Color bg = hcc.get(heavy);
 		toDisplay.clear();
 		final IColor textColor = getPlayerEffectTextColor(tek);
-		toDisplay.append(game.getMessages().presentEffectKind(tek, false),
+		toDisplay.append(game.getMessages().presentEffectKind(tek, true),
 				textColor == null ? null : hcc.get(textColor));
 		putBar(batch, x, y, fg, bg, remaining, duration, toDisplay, width);
 		return true;
@@ -1109,7 +1109,9 @@ public class StatusPanel extends Actor implements IStatusPanel {
 		case BLOOD_LUST:
 		case DASH_COOLDOWN:
 		case FURY:
+		case HATCHING:
 		case MONOCHROMATISM:
+		case LAYING_EGG:
 		case ON_FIRE:
 		case PARALYSIS:
 		case PERMANENTLY_TELEPATHIC:
@@ -1153,6 +1155,8 @@ public class StatusPanel extends Actor implements IStatusPanel {
 			// Show only for players
 			return playerOrMonster;
 		case FURY: // Shown with overlay, but bar shows duration
+		case HATCHING:
+		case LAYING_EGG:
 		case MANY_COLORS:
 		case MONOCHROMATISM:
 		case ON_FIRE:

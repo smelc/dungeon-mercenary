@@ -1,5 +1,7 @@
 package com.hgames.core.effect;
 
+import com.hgames.core.gridelement.IAnimate;
+
 /**
  * The superclass of {@link EffectCategory#CONTEXTUAL} effects.
  * 
@@ -13,6 +15,11 @@ public abstract class ContextualEffect implements HEffect {
 
 	protected ContextualEffect(EffectKind kind) {
 		this.kind = kind;
+	}
+
+	@Override
+	public final boolean shouldTickTurn(IAnimate holder) {
+		return true;
 	}
 
 	/**

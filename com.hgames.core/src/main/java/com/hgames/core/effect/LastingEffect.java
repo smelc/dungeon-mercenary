@@ -1,5 +1,7 @@
 package com.hgames.core.effect;
 
+import com.hgames.core.gridelement.IAnimate;
+
 import squidpony.squidmath.RNG;
 
 /**
@@ -16,6 +18,11 @@ public class LastingEffect implements HEffect {
 	 */
 	public LastingEffect(EffectKind kind) {
 		this.kind = kind;
+	}
+
+	@Override
+	public final boolean shouldTickTurn(IAnimate holder) {
+		return true;
 	}
 
 	@Override

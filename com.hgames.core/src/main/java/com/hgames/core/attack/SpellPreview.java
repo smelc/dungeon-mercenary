@@ -14,7 +14,9 @@ import com.hgames.lib.Exceptions;
  */
 public class SpellPreview {
 
-	public static boolean mayAffect(Spell spell, IAnimate caster, IMapCell mc) {
+	public static boolean mayAffect(Spell spell, IAnimate caster, /* @Nullable */ IMapCell mc) {
+		if (mc == null)
+			return false;
 		final SpellKind sk = spell.getSpellKind();
 		if (sk == null)
 			/* A blank spell, should not happen but why not */
@@ -33,6 +35,15 @@ public class SpellPreview {
 			case WALL:
 				final IMapCell.Wall wall = (IMapCell.Wall) mc;
 				return wall.isVanilla();
+			}
+			throw Utils.newUnmatchedMapCellKind(mc);
+		case LAY_EGG:
+			switch (mc.getMapCellKind()) {
+			case CHASM:
+			case WALL:
+				return false;
+			case FLOOR:
+				return ((IMapCell.Floor) mc).getWalker() == null;
 			}
 			throw Utils.newUnmatchedMapCellKind(mc);
 		case BLOOD_LUST:

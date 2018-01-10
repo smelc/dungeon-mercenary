@@ -189,6 +189,8 @@ public final class Animate implements IAnimate {
 		case DEATH_MAGE:
 			/* This one's main spell is an adjacency one */
 			return true;
+		case MOTHER_OF_SPIDERS:
+			return true;
 		case BLACK_SPIDER:
 		case CHAOS_DANCER:
 		case CHAOS_DOG:
@@ -206,7 +208,6 @@ public final class Animate implements IAnimate {
 		case KOBOLD:
 		case KOBOLD_WIZARD:
 		case MASTER_OF_RATS:
-		case MOTHER_OF_SPIDERS:
 		case MOUNTAIN_TROLL:
 		case MUD_GOLEM:
 		case OGRE:
@@ -214,7 +215,6 @@ public final class Animate implements IAnimate {
 		case ORC:
 		case ORC_SHAMAN:
 		case ORC_WITCH:
-		case PINK_SPIDER:
 		case PLAYER:
 		case POISON_WORM:
 		case RAT:

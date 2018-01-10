@@ -266,10 +266,12 @@ public interface IGame<T> extends com.hgames.rhogue.game.IGame<Level<T>, IAnimat
 				return false;
 			else {
 				switch (solver.getTargetKind()) {
-				case DESCRIPTIBLE:
 				case ALLY:
 				case ALLY_OR_ITSELF:
+				case DESCRIPTIBLE:
 				case ENEMY:
+				case NONE:
+				case WALL:
 					return false;
 				case BURIED:
 					return true;

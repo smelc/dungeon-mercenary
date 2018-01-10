@@ -51,11 +51,11 @@ public final class SpellImpl extends Item.SkeletonWithBoostRunics implements Spe
 			case BLOOD_LUST:
 			case CRUMBLE_WALL:
 			case FINGER_OF_DEATH:
+			case LAY_EGG:
 				return Constants.NON_GENERATED_SPELL;
 			case DRAGON_BREATH:
 			case RAISE_SKELETON:
 			case FIREBOLT:
-				// return 'ƒ';
 			case HEALTH:
 			case PROTECTION:
 			case SLOWNESS:

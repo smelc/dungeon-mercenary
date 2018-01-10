@@ -1,0 +1,87 @@
+package com.hgames.core.effect;
+
+import java.util.EnumSet;
+
+import com.hgames.core.game.Game;
+import com.hgames.core.gridelement.IAnimate;
+import com.hgames.core.level.ILevelAddService;
+import com.hgames.core.level.Level;
+import com.hgames.core.monster.AI.AIState;
+import com.hgames.core.monster.MKind;
+import com.hgames.core.monster.Monsters.SpiderKind;
+import com.hgames.core.monster.MonstersFactory;
+import com.hgames.core.scheduling.MonsterTurnEvent;
+import com.hgames.lib.Arrays;
+import com.hgames.lib.Exceptions;
+import com.hgames.rhogue.game.IMessageService;
+
+import squidpony.squidgrid.Direction;
+import squidpony.squidmath.Coord;
+import squidpony.squidmath.RNG;
+
+/**
+ * @author smelC
+ */
+public class HatchingEggEffect extends Effect {
+
+	private static final MKind[] HATCH_INTO;
+
+	private static final long serialVersionUID = -2596638445113447912L;
+
+	static {
+		final EnumSet<MKind> set = EnumSet.noneOf(MKind.class);
+		for (SpiderKind sk : SpiderKind.values()) {
+			switch (sk) {
+			case BLACK:
+			case WHITE:
+				set.add(sk.toMKind());
+				continue;
+			case EGG:
+			case MOTHER:
+				continue;
+			}
+			throw Exceptions.newUnmatchedISE(sk);
+		}
+		HATCH_INTO = set.toArray(new MKind[set.size()]);
+		assert 0 < HATCH_INTO.length;
+		assert !Arrays.anyNull(HATCH_INTO);
+	}
+
+	public HatchingEggEffect(int duration) {
+		super(EffectKind.HATCHING, duration);
+	}
+
+	@Override
+	public <T> boolean onRemove(Game<T> game, IAnimate holder) {
+		@SuppressWarnings("unchecked")
+		final Level<T> level = (Level<T>) holder.getLevel();
+		if (level == null) {
+			assert false;
+			return false;
+		}
+		final Coord coord = holder.toCoord();
+		if (coord == null) {
+			assert false;
+			return false;
+		}
+		level.remove(game, holder, false, null, false);
+		final ILevelAddService<T> addService = level.getAddService();
+		final MonstersFactory mf = MonstersFactory.get();
+		final RNG stable = game.getStableRNG();
+		final MKind mk = stable.getRandomElement(HATCH_INTO);
+		final IAnimate replacer = mf.create(holder.getTeam(), mk, AIState.WANDERING);
+		final boolean added = addService.addAnimateElementAt(game, false, replacer, coord, Direction.OUTWARDS, false);
+		if (!added) {
+			assert false;
+			return false;
+		}
+		game.getScheduler().schedule(new MonsterTurnEvent<T>(game, replacer));
+		/* Record deletion */
+		holder.setLevel(null);
+		final IMessageService ms = game.getMessageService();
+		if (Boolean.TRUE.equals(level.getFovService().visibleByPlayersFOV(coord)))
+			ms.write(game.getMessages().theEggHatchesAndAFooAppears(replacer));
+		return true;
+	}
+
+}

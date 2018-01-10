@@ -21,7 +21,6 @@ import com.hgames.core.item.Item;
 import com.hgames.core.item.ItemWithRunics;
 import com.hgames.core.item.inventory.IInventory;
 import com.hgames.core.level.IEventHandler;
-import com.hgames.core.level.IQuest;
 import com.hgames.core.level.Level;
 import com.hgames.core.lighting.FOV;
 import com.hgames.core.lighting.FOVCell;
@@ -538,7 +537,7 @@ public final class StepEffect<T> implements Serializable, IEventHandler<T> {
 			final IAnimate below = stack.getBuried();
 			if (below == null || below.isDead())
 				return false;
-			if (!IQuest.QuestUtil.canBeWokenUpInCemetery(below.getMonsterKind()))
+			if (below.getMonsterKind() != MKind.SKELETON)
 				return false;
 			if (!dryRun) {
 				if (Global.EXTRA_DEBUG)

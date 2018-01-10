@@ -83,7 +83,7 @@ public interface Spell extends Item, ItemWithRunics, DistanceItem, Serializable 
 	 */
 	public enum SpellKind {
 		/** Fury without the decrease of damages taken */
-		BLOOD_LUST, CRUMBLE_WALL, DRAGON_BREATH, DRAGON_SLAYING, FINGER_OF_DEATH, FIREBOLT, FORCE, HEALTH, LIGHTNING, PARALYSIS, POISON, PROTECTION, ORC_N_GOBS_N_TROLLS_SLAYING, QUIETUS, RAISE_SKELETON, SLOWNESS, UNDEAD_SLAYING, TELEPORTATION, VAMPIRISM;
+		BLOOD_LUST, CRUMBLE_WALL, DRAGON_BREATH, DRAGON_SLAYING, FINGER_OF_DEATH, FIREBOLT, FORCE, HEALTH, LAY_EGG, LIGHTNING, PARALYSIS, POISON, PROTECTION, ORC_N_GOBS_N_TROLLS_SLAYING, QUIETUS, RAISE_SKELETON, SLOWNESS, UNDEAD_SLAYING, TELEPORTATION, VAMPIRISM;
 
 		static {
 			for (SpellKind sk : SpellKind.values()) {
@@ -106,6 +106,7 @@ public interface Spell extends Item, ItemWithRunics, DistanceItem, Serializable 
 		public boolean castAsap() {
 			switch (this) {
 			case DRAGON_BREATH:
+			case LAY_EGG:
 				return true;
 			case BLOOD_LUST:
 			case CRUMBLE_WALL:
@@ -135,6 +136,7 @@ public interface Spell extends Item, ItemWithRunics, DistanceItem, Serializable 
 			case BLOOD_LUST:
 			case CRUMBLE_WALL:
 			case DRAGON_BREATH:
+			case LAY_EGG:
 			case FIREBOLT:
 			case SLOWNESS:
 				return 5 + 4;
@@ -183,6 +185,7 @@ public interface Spell extends Item, ItemWithRunics, DistanceItem, Serializable 
 			case FIREBOLT:
 			case FORCE:
 			case HEALTH:
+			case LAY_EGG:
 			case LIGHTNING:
 			case ORC_N_GOBS_N_TROLLS_SLAYING:
 			case PARALYSIS:
@@ -197,13 +200,13 @@ public interface Spell extends Item, ItemWithRunics, DistanceItem, Serializable 
 			throw Utils.newUnmatchedISE(this);
 		}
 
-		/* FIXME CHECK ME for baby dragon + breath */
 		public int getCastDistance(boolean casterIsPlayer) {
 			if (casterIsPlayer)
 				return 4;
 
 			switch (this) {
 			case FINGER_OF_DEATH:
+			case LAY_EGG:
 				return 1;
 			case DRAGON_BREATH:
 				return 4;
@@ -239,6 +242,7 @@ public interface Spell extends Item, ItemWithRunics, DistanceItem, Serializable 
 			case FIREBOLT:
 			case FORCE:
 			case HEALTH:
+			case LAY_EGG:
 			case LIGHTNING:
 			case ORC_N_GOBS_N_TROLLS_SLAYING:
 			case PARALYSIS:
@@ -272,6 +276,7 @@ public interface Spell extends Item, ItemWithRunics, DistanceItem, Serializable 
 			case FIREBOLT:
 			case FORCE:
 			case HEALTH:
+			case LAY_EGG:
 			case LIGHTNING:
 			case ORC_N_GOBS_N_TROLLS_SLAYING:
 			case PROTECTION:
@@ -290,6 +295,7 @@ public interface Spell extends Item, ItemWithRunics, DistanceItem, Serializable 
 			case BLOOD_LUST:
 			case CRUMBLE_WALL:
 			case FINGER_OF_DEATH:
+			case LAY_EGG:
 			case PARALYSIS:
 			case POISON:
 			case QUIETUS:
@@ -321,6 +327,7 @@ public interface Spell extends Item, ItemWithRunics, DistanceItem, Serializable 
 			case DRAGON_BREATH:
 			case FINGER_OF_DEATH:
 			case HEALTH:
+			case LAY_EGG:
 			case PROTECTION:
 			case RAISE_SKELETON:
 			case SLOWNESS:
@@ -351,6 +358,7 @@ public interface Spell extends Item, ItemWithRunics, DistanceItem, Serializable 
 		public boolean isRemovedByNegationPotion(boolean ownerIsPlayer) {
 			switch (this) {
 			case DRAGON_BREATH:
+			case LAY_EGG:
 				/*
 				 * Because it is implemented as a spell for monsters, but it isn't one
 				 */
@@ -386,6 +394,7 @@ public interface Spell extends Item, ItemWithRunics, DistanceItem, Serializable 
 			case FINGER_OF_DEATH:
 			case FIREBOLT:
 			case HEALTH:
+			case LAY_EGG:
 			case PROTECTION:
 			case RAISE_SKELETON:
 			case TELEPORTATION:
@@ -418,6 +427,7 @@ public interface Spell extends Item, ItemWithRunics, DistanceItem, Serializable 
 			case BLOOD_LUST:
 			case FINGER_OF_DEATH:
 			case HEALTH:
+			case LAY_EGG:
 			case PROTECTION:
 			case RAISE_SKELETON:
 			case TELEPORTATION:
@@ -447,6 +457,8 @@ public interface Spell extends Item, ItemWithRunics, DistanceItem, Serializable 
 			switch (this) {
 			case BLOOD_LUST:
 			case CRUMBLE_WALL:
+			case LAY_EGG:
+				// Not shown
 				return Colors.WHITE;
 			case DRAGON_BREATH:
 			case FIREBOLT:
@@ -482,6 +494,7 @@ public interface Spell extends Item, ItemWithRunics, DistanceItem, Serializable 
 			case BLOOD_LUST:
 			case CRUMBLE_WALL:
 			case FINGER_OF_DEATH:
+			case LAY_EGG:
 				return false;
 			case DRAGON_BREATH:
 			case DRAGON_SLAYING:
@@ -518,6 +531,7 @@ public interface Spell extends Item, ItemWithRunics, DistanceItem, Serializable 
 			case CRUMBLE_WALL:
 			case FINGER_OF_DEATH:
 			case FORCE:
+			case LAY_EGG:
 			case PARALYSIS:
 			case QUIETUS:
 			case RAISE_SKELETON:
@@ -596,6 +610,8 @@ public interface Spell extends Item, ItemWithRunics, DistanceItem, Serializable 
 				return PathChoosingSolver.ThrowableOrSpellTarget.ENEMY;
 			case RAISE_SKELETON:
 				return PathChoosingSolver.ThrowableOrSpellTarget.BURIED;
+			case LAY_EGG:
+				return PathChoosingSolver.ThrowableOrSpellTarget.NONE;
 			}
 			throw Utils.newUnmatchedISE(this);
 		}
@@ -611,6 +627,7 @@ public interface Spell extends Item, ItemWithRunics, DistanceItem, Serializable 
 			case FIREBOLT:
 			case FORCE:
 			case HEALTH:
+			case LAY_EGG:
 			case LIGHTNING:
 			case ORC_N_GOBS_N_TROLLS_SLAYING:
 			case POISON:
@@ -635,6 +652,7 @@ public interface Spell extends Item, ItemWithRunics, DistanceItem, Serializable 
 				return true;
 			case FINGER_OF_DEATH:
 			case FORCE:
+			case LAY_EGG:
 			case PARALYSIS:
 			case POISON:
 			case QUIETUS:
@@ -716,6 +734,7 @@ public interface Spell extends Item, ItemWithRunics, DistanceItem, Serializable 
 			case FINGER_OF_DEATH:
 			case FORCE:
 			case HEALTH:
+			case LAY_EGG:
 			case LIGHTNING:
 			case PARALYSIS:
 			case POISON:

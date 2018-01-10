@@ -6,6 +6,8 @@ import java.util.List;
 import java.util.ListIterator;
 
 import com.hgames.core.Global;
+import com.hgames.core.game.Game;
+import com.hgames.core.gridelement.IAnimate;
 import com.hgames.lib.collection.pair.Pair;
 import com.hgames.rhogue.Tags;
 
@@ -52,9 +54,11 @@ public class Effect implements HEffect, Serializable {
 			this.inProgress.add(Pair.of(nbTurns, nbTurns));
 	}
 
-	/**
-	 * @return Whether something changed.
-	 */
+	@Override
+	public boolean shouldTickTurn(IAnimate holder) {
+		return true;
+	}
+
 	@Override
 	public boolean tickTurn(RNG detail) {
 		final ListIterator<Pair<Integer, Integer>> it = inProgress.listIterator();
@@ -136,4 +140,16 @@ public class Effect implements HEffect, Serializable {
 		return true;
 	}
 
+	/**
+	 * Callback done when this effect is removed. May remove {@code holder} from its
+	 * level ({@link HatchingEggEffect}).
+	 * 
+	 * @param game
+	 * @param holder
+	 *            The animate to which this effect applies.
+	 * @return Whether something was done.
+	 */
+	public <T> boolean onRemove(Game<T> game, IAnimate holder) {
+		return false;
+	}
 }

@@ -79,8 +79,6 @@ public class EnglishMonstersPitch implements IMonstersPitch {
 			return "This orc shaman has painted its tusks to be the colors of the rainbow. It roars as it casts spells.";
 		case ORC_WITCH:
 			return "The orc witch is looking for new reagents for potions, and needs your eyes and ears. Also, your brain.";
-		case PINK_SPIDER:
-			return "This spider is covered in sticky eggs. Its pink carapace is covered in sores.";
 		case PLAYER:
 			return null;
 		case RAT:
@@ -91,6 +89,12 @@ public class EnglishMonstersPitch implements IMonstersPitch {
 			return "This red dragon has claws that pierce the ground like it was soft sand. Its eyes shimmer with rage.";
 		case SKELETON:
 			return "This skeleton has a ring around its finger with a name on it. It was married, long ago.";
+		case SPIDER_EGG:
+			return "This big egg stinks. You discern that something is moving in there.";
+		case MOTHER_OF_SPIDERS:
+			return "This enormous spider is covered in sticky eggs. Its pink carapace is covered in sores. Vicious intelligence shows through its numerous eyes.";
+		case WHITE_SPIDER:
+			return "This spider is as white as bone, and it hisses when it sees you.";
 		case TOTEM_FURY:
 		case TOTEM_REGENERATION:
 		case TOTEM_SLOWNESS:
@@ -105,12 +109,12 @@ public class EnglishMonstersPitch implements IMonstersPitch {
 			return "This orc glows from the various runes painted on its body. Its war-cry has many different pitches.";
 		case WHITE_GHOST:
 			return "This ghost is just floating in anguish. You can feel its sad aura as it drifts around.";
-		case WHITE_SPIDER:
-			return "This spider is as white as bone, and it hisses when it sees you.";
 		case YOUNG_VAMPIRE:
 			return "This young vampire has an attractive face, but its eyes are hollow.";
 		case POISON_WORM:
 			return "This gigantic worm's maw clearly indicates it is carnivorous. Its abdomen suppurates from greenish liquid.";
+		case WOLF:
+			return "This muscular wolf is looking for fresh meat. Its skinniness makes you think it is harmless, as long as it is alone.";
 		}
 		throw Exceptions.newUnmatchedISE(mkind);
 	}

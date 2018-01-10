@@ -27,6 +27,7 @@ public interface ILevelAddService<T> {
 	 * @param dry
 	 *            {@code true} if this call should just check conditions.
 	 */
+	// FIXME CH Rename 'detail' to 'stable' and adapt callers
 	public boolean addAnimateElementAtOrFallback(Game<T> game, boolean initial, IAnimate ae, Coord c, RNG detail,
 			/* @Nullable */ Collection<? extends Coord> alts, boolean dry);
 
@@ -37,6 +38,7 @@ public interface ILevelAddService<T> {
 	 * @param dry
 	 *            {@code true} if this call should just check conditions.
 	 */
+	// FIXME CH Rename 'detail' to 'stable' and adapt callers
 	public boolean addAnimateElementAtOrFallback(Game<T> game, boolean initial, IAnimate ae, Coord c, RNG detail,
 			Direction[] alts, boolean dry);
 
@@ -69,6 +71,7 @@ public interface ILevelAddService<T> {
 	 * @param ae
 	 * @return Whether {@code ae} could be added.
 	 */
+	// FIXME CH Rename 'detail' to 'stable' and adapt callers
 	public boolean addAnimateElementAtRandomLocation(Game<T> game, boolean initial, IAnimate ae, RNG detail,
 			boolean dry);
 

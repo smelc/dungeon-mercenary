@@ -3,6 +3,7 @@ package com.hgames.core.attack;
 import java.util.Iterator;
 import java.util.LinkedList;
 
+import com.hgames.core.Directions;
 import com.hgames.core.Global;
 import com.hgames.core.Utils;
 import com.hgames.core.ai.AIForAll;
@@ -53,15 +54,6 @@ public final class MonsterSpellTargetChooser {
 	private static final PriorityCell<Coord> PCELL = PriorityCell.<Coord>createEmpty();
 	/** Some cell */
 	private static final DoublePriorityCell<Coord> DPCELL = DoublePriorityCell.<Coord>createEmpty();
-
-	private static final Direction[] OUTWARDS;
-
-	static {
-		OUTWARDS = new Direction[Direction.OUTWARDS.length];
-		int i = 0;
-		for (Direction dir : Direction.OUTWARDS)
-			OUTWARDS[i++] = dir;
-	}
 
 	public MonsterSpellTargetChooser() {
 		/* Nothing to do */
@@ -134,6 +126,7 @@ public final class MonsterSpellTargetChooser {
 				case DRAGON_BREATH:
 				case FINGER_OF_DEATH:
 				case FIREBOLT:
+				case LAY_EGG:
 				case RAISE_SKELETON:
 				case SLOWNESS:
 				case TELEPORTATION:
@@ -257,13 +250,13 @@ public final class MonsterSpellTargetChooser {
 			return target.toCoord();
 
 		/* Try to find another target */
-		game.getStableRNG().shuffleInPlace(OUTWARDS);
+		game.getStableRNG().shuffleInPlace(Directions.OUTWARDS);
 
 		final Coord caster = attacker.toCoord();
 		if (caster == null)
 			return null;
 
-		for (Direction dir : OUTWARDS) {
+		for (Direction dir : Directions.OUTWARDS) {
 			final Coord next = caster.translate(dir);
 			final /* @Nullable */ IAnimate a = level.extras.getWalkerAt(next);
 			if (a == null || a.isDead() || !a.getTeam().adversaries(casterTeam))
@@ -490,4 +483,5 @@ public final class MonsterSpellTargetChooser {
 		final ProtectionEffect pe = attrs.getProtectionEffect();
 		return pe != null && ((animate.getFullHealth() / 2) < pe.getAbsorb());
 	}
+
 }

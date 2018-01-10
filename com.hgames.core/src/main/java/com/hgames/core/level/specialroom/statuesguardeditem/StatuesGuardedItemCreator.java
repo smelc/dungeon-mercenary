@@ -461,7 +461,6 @@ public final class StatuesGuardedItemCreator<T> extends AbstractSpecialRoomCreat
 		case OGRE_SHAMAN:
 		case ORC_SHAMAN:
 		case ORC_WITCH:
-		case PINK_SPIDER:
 		case RED_DRAGON:
 		case TROLL:
 		case URUK_HAI:

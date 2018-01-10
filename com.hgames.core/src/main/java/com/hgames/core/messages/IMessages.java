@@ -465,6 +465,8 @@ public interface IMessages extends com.hgames.rhogue.messages.IMessages {
 
 	public IColoredString<IColor> yourSpellIsReady(SpellKind sk);
 
+	public String theEggHatchesAndAFooAppears(IAnimate appears);
+
 	public String theFooIsAtFullHealthAlready(IAnimate foo);
 
 	public String theFooMissesItsSpecialAttack(IAnimate attacker, Weapon w);

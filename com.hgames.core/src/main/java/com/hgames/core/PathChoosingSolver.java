@@ -59,7 +59,7 @@ public interface PathChoosingSolver {
 	public boolean isTurnConsumed();
 
 	public enum ThrowableOrSpellTarget {
-		ENEMY, ALLY, ALLY_OR_ITSELF, BURIED, DESCRIPTIBLE, WALL
+		ALLY, ALLY_OR_ITSELF, BURIED, DESCRIPTIBLE, ENEMY, NONE, WALL
 	}
 
 	public enum PathChoosingSolverKind {

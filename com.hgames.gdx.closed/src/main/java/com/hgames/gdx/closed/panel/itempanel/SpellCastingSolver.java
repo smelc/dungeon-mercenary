@@ -120,6 +120,7 @@ public final class SpellCastingSolver<U> extends ThrowableItemSolver<U, Spell> {
 		case FIREBOLT:
 		case FORCE:
 		case HEALTH:
+		case LAY_EGG:
 		case LIGHTNING:
 		case ORC_N_GOBS_N_TROLLS_SLAYING:
 		case PARALYSIS:
@@ -146,6 +147,7 @@ public final class SpellCastingSolver<U> extends ThrowableItemSolver<U, Spell> {
 		switch (item.getSpellKind()) {
 		case DRAGON_BREATH:
 		case FINGER_OF_DEATH:
+		case LAY_EGG:
 			return item.getCastDistance(ae);
 		case BLOOD_LUST:
 		case CRUMBLE_WALL:
@@ -195,10 +197,11 @@ public final class SpellCastingSolver<U> extends ThrowableItemSolver<U, Spell> {
 		case UNDEAD_SLAYING:
 		case VAMPIRISM:
 			return true;
-		case FORCE:
 		case BLOOD_LUST:
 		case CRUMBLE_WALL:
+		case FORCE:
 		case HEALTH:
+		case LAY_EGG:
 		case PROTECTION:
 		case RAISE_SKELETON:
 		case TELEPORTATION:

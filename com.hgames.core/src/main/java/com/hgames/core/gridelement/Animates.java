@@ -5,8 +5,11 @@ import java.util.Collection;
 import com.hgames.core.Colors;
 import com.hgames.core.Global;
 import com.hgames.core.Utils;
+import com.hgames.core.effect.Effect;
 import com.hgames.core.effect.EffectKind;
+import com.hgames.core.effect.HatchingEggEffect;
 import com.hgames.core.effect.ManyColorsEffect;
+import com.hgames.core.game.Game;
 import com.hgames.core.messages.IMessages;
 import com.hgames.core.monster.MKind;
 import com.hgames.core.mutprimitive.MutableInt;
@@ -15,8 +18,6 @@ import com.hgames.lib.color.ImmutableIColor;
 import com.hgames.rhogue.Tags;
 import com.hgames.rhogue.effect.IEffect;
 import com.hgames.rhogue.game.IMessageService;
-
-import squidpony.squidmath.RNG;
 
 /**
  * Static methods about {@link IAnimate}.
@@ -61,6 +62,8 @@ public class Animates {
 		if (isParalyzed(animate))
 			return false;
 		if (animate.getMonsterKind().isImmobile())
+			return false;
+		if (isLayingEgg(animate))
 			return false;
 		return true;
 	}
@@ -123,6 +126,11 @@ public class Animates {
 		return !ae.getAttributes().discovered;
 	}
 
+	public static boolean isLayingEgg(IAnimate animate) {
+		final Effect effect = animate.getAttributes().getTemporaryEffect(EffectKind.LAYING_EGG);
+		return effect != null && 0 < effect.nbActive();
+	}
+
 	public static boolean isOfManyColors(IAnimate ae) {
 		final Attributes attrs = ae.getAttributes();
 		if (attrs == null)
@@ -159,10 +167,14 @@ public class Animates {
 	}
 
 	/**
+	 * Beware, this call may remove {@code ae} from its level
+	 * ({@link HatchingEggEffect}).
+	 * 
 	 * @param ae
 	 * @return {@code true} if something changed.
 	 */
-	public static boolean tickTurn(IMessageService ms, IMessages msgs, IAnimate ae, RNG detail) {
+	public static boolean tickTurn(Game<?> game, IAnimate ae) {
+		assert ae.hasLevel();
 		boolean change = false;
 		/*
 		 * Despite the apparences, MANY_COLORS_CONTRIB is used only once, because first
@@ -192,8 +204,18 @@ public class Animates {
 			} else
 				wounded = false;
 			change |= wounded;
-			change |= attrs.tickTurn(detail, ae.isPlayer() ? null : Animates.MANY_COLORS_CONTRIB);
+			assert ae.hasLevel();
+			// FIXME CH Always pass Animates.MANY_COLORS_CONTRIB
+			change |= attrs.tickTurn(game, ae, ae.isPlayer() ? null : Animates.MANY_COLORS_CONTRIB);
+			assert change || ae.hasLevel();
 		}
+		if (!ae.hasLevel()) {
+			/* Element got removed */
+			assert change;
+			return change;
+		}
+		final IMessageService ms = game.getMessageService();
+		final IMessages msgs = game.getMessages();
 		Animates.applyManyColorsDrain(ms, msgs, ae, Animates.MANY_COLORS_CONTRIB.i);
 		assert Animates.MANY_COLORS_CONTRIB.i == 0 || change;
 		Animates.MANY_COLORS_CONTRIB.i = 0;

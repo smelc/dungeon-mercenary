@@ -14,9 +14,12 @@ import com.hgames.core.effect.ContextualEffect;
 import com.hgames.core.effect.Effect;
 import com.hgames.core.effect.EffectKind;
 import com.hgames.core.effect.HEffect;
+import com.hgames.core.effect.HatchingEggEffect;
 import com.hgames.core.effect.LastingEffect;
+import com.hgames.core.effect.LayingEggEffect;
 import com.hgames.core.effect.ManyColorsEffect;
 import com.hgames.core.effect.ProtectionEffect;
+import com.hgames.core.game.Game;
 import com.hgames.core.item.spell.Spell;
 import com.hgames.core.item.spell.Spell.SpellKind;
 import com.hgames.core.monster.MKind;
@@ -331,11 +334,13 @@ public final class Attributes implements Serializable {
 	}
 
 	/**
-	 * Records that a turn is being done.
+	 * Beware, this call may remove {@code ae} from its level
+	 * ({@link HatchingEggEffect}).
 	 * 
 	 * @return If something changed
 	 */
-	boolean tickTurn(RNG detail, /* @Nullable */ MutableInt manyColorsContribution) {
+	boolean tickTurn(Game<?> game, IAnimate animate, /* @Nullable */ MutableInt manyColorsContribution) {
+		assert animate.hasLevel();
 		boolean change = false;
 		if (spellBook != null) {
 			final int manyColorsLevel = getLevel(EffectKind.MANY_COLORS);
@@ -343,16 +348,28 @@ public final class Attributes implements Serializable {
 		}
 		if (effects != null && !effects.isEmpty()) {
 			final Iterator<EffectKind> it = effects.keySet().iterator();
+			final RNG detail = game.getDetailRNG();
 			while (it.hasNext()) {
 				final EffectKind k = it.next();
-				final IEffect e = effects.get(k);
+				final HEffect e = effects.get(k);
+				if (!e.shouldTickTurn(animate))
+					continue;
 				change |= e.tickTurn(detail);
 				if (e.shouldBeRemoved()) {
 					it.remove();
+					if (e instanceof Effect)
+						change |= ((Effect) e).onRemove(game, animate);
 					change |= true;
 				}
+				if (change) {
+					if (!animate.hasLevel())
+						/* Animate got removed */
+						break;
+				} else
+					assert animate.hasLevel();
 			}
 		}
+		assert change || animate.hasLevel();
 		return change;
 	}
 
@@ -421,6 +438,10 @@ public final class Attributes implements Serializable {
 			case SPECIAL_ATTACK_COOLDOWN:
 			case TELEPATHY:
 				return new Effect(k, duration);
+			case HATCHING:
+				return new HatchingEggEffect(duration);
+			case LAYING_EGG:
+				return new LayingEggEffect(duration);
 			case MANY_COLORS:
 				return new ManyColorsEffect(duration);
 			}

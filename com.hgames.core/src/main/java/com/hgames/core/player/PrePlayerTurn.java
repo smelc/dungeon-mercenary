@@ -68,7 +68,7 @@ public class PrePlayerTurn<T> {
 		 * We tick the player's turn before its turn, like monsters (see
 		 * MonsterTurnEvent)
 		 */
-		final boolean change = Animates.tickTurn(ms, msgs, player, game.getDetailRNG());
+		final boolean change = Animates.tickTurn(game, player);
 		final boolean dead = player.isDead();
 		if (change) {
 			if (dead) {

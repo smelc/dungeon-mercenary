@@ -1,6 +1,7 @@
 package com.hgames.core.effect;
 
 import com.hgames.core.Global;
+import com.hgames.core.gridelement.IAnimate;
 import com.hgames.rhogue.Tags;
 
 import squidpony.squidmath.RNG;
@@ -28,6 +29,11 @@ public final class ProtectionEffect implements HEffect {
 
 	public void addToAbsorb(int diff) {
 		absorb += diff;
+	}
+
+	@Override
+	public final boolean shouldTickTurn(IAnimate holder) {
+		return true;
 	}
 
 	@Override

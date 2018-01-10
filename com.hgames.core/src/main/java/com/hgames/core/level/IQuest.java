@@ -1,8 +1,6 @@
 package com.hgames.core.level;
 
-import com.hgames.core.Utils;
 import com.hgames.core.gridelement.IAnimate;
-import com.hgames.core.group.IGroup.GroupKind;
 import com.hgames.core.level.specialroom.SpecialRoomCreator;
 import com.hgames.core.level.specialroom.SpecialRoomKind;
 import com.hgames.core.monster.MKind;
@@ -83,25 +81,6 @@ public interface IQuest {
 	 * @author smelC
 	 */
 	public static class QuestUtil {
-
-		public static boolean acceptedGroupKindForBustCampQuest(/* @Nullable */GroupKind gk) {
-			if (gk == null)
-				return false;
-			switch (gk) {
-			case GOBLIN_GROUP:
-			case ORC_GROUP:
-			case OGRE_GROUP:
-				return true;
-			case RAT_GROUP:
-			case SKELETON_GROUP:
-				return false;
-			}
-			throw Utils.newUnmatchedISE(gk);
-		}
-
-		public static boolean canBeWokenUpInCemetery(MKind mkind) {
-			return mkind == MKind.SKELETON;
-		}
 
 		public static IMonstersGroupGenerator<MKind, IAnimate> monsterGeneratorForGoblinQuest(boolean queenOrKing) {
 			final IMonstersGroupGenerator<MKind, IAnimate> goblins = MGGBuilder.list(MKind.GOBLIN, 3,

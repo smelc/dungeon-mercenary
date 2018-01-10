@@ -18,12 +18,16 @@ import com.hgames.lib.color.ImmutableIColor;
  * @see com.hgameS.core.gridelement.Attributes
  */
 public enum EffectKind {
-	/** Blodd lust (orc witches)(sucks) */
+	/** Blood lust (orc witches)(sucks) */
 	BLOOD_LUST,
 	/** Cooldown of dash move */
 	DASH_COOLDOWN,
 	/** Fury effect (stacks) */
 	FURY,
+	/** An egg that is hatching */
+	HATCHING,
+	/** Mother of spiders laying an egg */
+	LAYING_EGG,
 	/** Potion of many colors */
 	MANY_COLORS,
 	/** Spider bite */
@@ -89,6 +93,8 @@ public enum EffectKind {
 		case BLOOD_LUST:
 		case DASH_COOLDOWN:
 		case FURY:
+		case HATCHING:
+		case LAYING_EGG:
 		case MANY_COLORS:
 		case MONOCHROMATISM:
 		case ON_FIRE:
@@ -107,6 +113,10 @@ public enum EffectKind {
 		switch (this) {
 		case FURY:
 			return 10;
+		case HATCHING:
+			return 4;
+		case LAYING_EGG:
+			return 3;
 		case MONOCHROMATISM:
 			return 20;
 		case DASH_COOLDOWN:
@@ -148,6 +158,8 @@ public enum EffectKind {
 			return true;
 		case BLOOD_LUST:
 		case FURY:
+		case HATCHING:
+		case LAYING_EGG:
 		case MANY_COLORS:
 		case ON_FIRE:
 		case PERMANENTLY_TELEPATHIC:
@@ -173,6 +185,7 @@ public enum EffectKind {
 	public boolean isRemovedByNegationPotion(boolean description) {
 		switch (this) {
 		case DASH_COOLDOWN:
+		case LAYING_EGG:
 		case PERMANENTLY_TELEPATHIC:
 		case POISON_IMMUNE:
 		case SPECIAL_ATTACK_COOLDOWN:
@@ -186,6 +199,7 @@ public enum EffectKind {
 			return false;
 		case BLOOD_LUST:
 		case FURY:
+		case HATCHING:
 		case MANY_COLORS:
 		case MONOCHROMATISM:
 		case ON_FIRE:
@@ -207,6 +221,8 @@ public enum EffectKind {
 		switch (this) {
 		case BLOOD_LUST:
 		case DASH_COOLDOWN:
+		case HATCHING:
+		case LAYING_EGG:
 		case MONOCHROMATISM:
 		case ON_FIRE:
 		case PARALYSIS:
@@ -243,6 +259,8 @@ public enum EffectKind {
 		case BLOOD_LUST:
 		case DASH_COOLDOWN:
 		case FURY:
+		case HATCHING:
+		case LAYING_EGG:
 		case MANY_COLORS:
 		case MONOCHROMATISM:
 		case ON_FIRE:
@@ -270,12 +288,19 @@ public enum EffectKind {
 		if (level == 0)
 			return null;
 
+		// FIXME CH Rework me. When used in the status panel we don't want alpha
+		// When used as overlay we want alpha.
+
 		IColor base = null;
 
 		switch (this) {
 		case BLOOD_LUST:
 		case DASH_COOLDOWN:
 			base = RunicKind.FORCE.getColor();
+			break;
+		case HATCHING:
+		case LAYING_EGG:
+			base = com.hgames.lib.color.Colors.WHITE;
 			break;
 		case PROTECTION:
 			return Colors.PROTECTION;

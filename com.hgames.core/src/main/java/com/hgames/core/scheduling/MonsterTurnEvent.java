@@ -24,7 +24,7 @@ import squidpony.squidmath.Coord;
  * @param <T>
  *            The type of colors
  */
-public class MonsterTurnEvent<T> extends TurnEvent<T> {
+public final class MonsterTurnEvent<T> extends TurnEvent<T> {
 
 	private boolean unschedule = false;
 
@@ -95,15 +95,22 @@ public class MonsterTurnEvent<T> extends TurnEvent<T> {
 		 * We tick the monster's turn before its turn, like players (see
 		 * Game#prePlayerTurn)
 		 */
-		final boolean change = Animates.tickTurn(game.getMessageService(), game.getMessages(), animate,
-				game.getDetailRNG());
+		final boolean change = Animates.tickTurn(game, animate);
+		assert change || animate.hasLevel();
 		if (change) {
 			game.requestRendering();
 			if (animate.isDead()) {
-				/* Make Level invariants hold asap */
-				level.remove(game, animate, true, null, false);
-				/* Required to make the monster disappear */
+				if (animate.hasLevel()) {
+					/* Make Level invariants hold asap */
+					level.remove(game, animate, true, null, false);
+				} else {
+					/* else level got removed by tickTurn, removal was done already */
+					/* Required to make the monster disappear */
+					return;
+				}
 				game.putMapsForPlayersOnScreen();
+				// FIXME This is brittle if a death cause is added in tickTurn, that is NOT
+				// poisoning
 				if (Boolean.TRUE.equals(level.getFovService().visibleByPlayersFOV(animate.toCoord())))
 					game.getMessageService().write(game.getGlobal().messages.theFooDiesOfPoisoning(animate));
 				return;

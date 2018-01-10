@@ -103,7 +103,7 @@ public class Monsters {
 	 * @author smelC
 	 */
 	public static enum SpiderKind {
-		BLACK, EGG, MOTHER, PINK, WHITE;
+		BLACK, EGG, MOTHER, WHITE;
 
 		public MKind toMKind() {
 			switch (this) {
@@ -113,8 +113,6 @@ public class Monsters {
 				return MKind.SPIDER_EGG;
 			case MOTHER:
 				return MKind.MOTHER_OF_SPIDERS;
-			case PINK:
-				return MKind.PINK_SPIDER;
 			case WHITE:
 				return MKind.WHITE_SPIDER;
 			}
@@ -129,8 +127,6 @@ public class Monsters {
 				return SpiderKind.EGG;
 			case MOTHER_OF_SPIDERS:
 				return SpiderKind.MOTHER;
-			case PINK_SPIDER:
-				return SpiderKind.PINK;
 			case WHITE_SPIDER:
 				return SpiderKind.WHITE;
 			case BLACK_DRAGON:

@@ -1067,7 +1067,6 @@ public abstract class AIForAll<T> extends SkeletalAI<IAnimate> {
 			case ORC:
 			case ORC_SHAMAN:
 			case ORC_WITCH:
-			case PINK_SPIDER:
 			case PLAYER:
 			case RAT:
 			case MASTER_OF_RATS:

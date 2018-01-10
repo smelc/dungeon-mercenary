@@ -699,7 +699,6 @@ public final class EnglishMessages extends MessagesSkeleton {
 		case ORC:
 		case ORC_SHAMAN:
 		case ORC_WITCH:
-		case PINK_SPIDER:
 		case PLAYER:
 		case RAT:
 		case RED_DRAGON:
@@ -1678,6 +1677,20 @@ public final class EnglishMessages extends MessagesSkeleton {
 	}
 
 	@Override
+	public String theEggHatchesAndAFooAppears(IAnimate appears) {
+		final StringBuilder result = new StringBuilder();
+		result.append("The egg hatches and ");
+		if (appears.isPlayer())
+			result.append("you appear");
+		else {
+			result.append(aMonsterKind(false, appears.getMonsterKind()));
+			result.append(" appears");
+		}
+		result.append("!");
+		return result.toString();
+	}
+
+	@Override
 	public String theFooIsAtFullHealthAlready(IAnimate foo) {
 		final StringBuilder result = new StringBuilder();
 		if (foo.isPlayer())
@@ -2096,7 +2109,6 @@ public final class EnglishMessages extends MessagesSkeleton {
 				break;
 			case BLACK_SPIDER:
 			case MOTHER_OF_SPIDERS:
-			case PINK_SPIDER:
 			case WHITE_SPIDER:
 				result.append("stings");
 				break;
@@ -3808,6 +3820,10 @@ public final class EnglishMessages extends MessagesSkeleton {
 		case FURY:
 		case TOTEM_FURY:
 			return "infuriated";
+		case HATCHING:
+			return "hatching";
+		case LAYING_EGG:
+			return pastPerfect ? "laying egg" : "egg laying";
 		case MANY_COLORS:
 			return "of many colors";
 		case MONOCHROMATISM:
@@ -3940,6 +3956,8 @@ public final class EnglishMessages extends MessagesSkeleton {
 			return "dragon breath";
 		case FINGER_OF_DEATH:
 			return "finger of death";
+		case LAY_EGG:
+			return "lay egg";
 		case FIREBOLT:
 			return "firebolt";
 		case HEALTH:
@@ -4329,8 +4347,6 @@ public final class EnglishMessages extends MessagesSkeleton {
 			return "mother of spiders";
 		case SPIDER_EGG:
 			return "spider egg";
-		case PINK_SPIDER:
-			return "pink spider";
 		case WHITE_SPIDER:
 			return "white spider";
 		case TOTEM_FURY:
@@ -4473,7 +4489,6 @@ public final class EnglishMessages extends MessagesSkeleton {
 		case ORC_WITCH:
 		case BLACK_SPIDER:
 		case MOTHER_OF_SPIDERS:
-		case PINK_SPIDER:
 		case WHITE_SPIDER:
 		case UNICORN:
 			return Gender.FEMALE;

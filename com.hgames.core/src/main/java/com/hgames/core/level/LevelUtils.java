@@ -14,11 +14,13 @@ import com.hgames.core.Global;
 import com.hgames.core.ItemOrTrap;
 import com.hgames.core.PathChoosingMode;
 import com.hgames.core.PathChoosingSolver;
+import com.hgames.core.PathChoosingSolver.ThrowableOrSpellTarget;
 import com.hgames.core.Utils;
 import com.hgames.core.gridelement.Animates;
 import com.hgames.core.gridelement.IAnimate;
 import com.hgames.core.gridelement.IMapCell;
 import com.hgames.core.gridelement.IMapCell.Floor.FloorAttribute;
+import com.hgames.core.gridelement.IMapCell.MapCellKind;
 import com.hgames.core.gridelement.IMapCell.Wall;
 import com.hgames.core.gridelement.floor.FloorTerrain;
 import com.hgames.core.gridelement.wall.Statue;
@@ -51,8 +53,8 @@ public class LevelUtils {
 	 *         {@code distance} and is {@code visible} (if set). Or {@code null} if
 	 *         not found.
 	 */
-	public static Coord findClosest(HPool pool, IAnimate element, int distance, PathChoosingSolver solver,
-			boolean visible, boolean forPreview) {
+	public static /* @Nullable */ Coord findClosest(HPool pool, IAnimate element, int distance,
+			PathChoosingSolver solver, boolean visible, boolean forPreview) {
 		final Level<?> level = element.getLevel();
 		final PathChoosingSolver.ThrowableOrSpellTarget what = solver.getTargetKind();
 		if (level == null) {
@@ -63,6 +65,8 @@ public class LevelUtils {
 		final Team eTeam = element.getTeam();
 		final Coord ecoord = element.toCoord();
 		switch (what) {
+		case NONE:
+			return null;
 		case ALLY:
 		case ALLY_OR_ITSELF:
 		case ENEMY: {
@@ -165,7 +169,9 @@ public class LevelUtils {
 				pool.freeALC(circle);
 			}
 		}
-		case DESCRIPTIBLE: {
+		case DESCRIPTIBLE:
+		case WALL: {
+			final boolean descriptible = what == ThrowableOrSpellTarget.DESCRIPTIBLE;
 			final ArrayList<Coord> circle = pool.obtainALC();
 			try {
 				DungeonUtility.circle(element.getX(), element.getY(), distance, circle);
@@ -179,7 +185,7 @@ public class LevelUtils {
 					if (visible && !hasLOS(level, element, c))
 						continue;
 					final IMapCell mc = level.grid.map[c.x][c.y];
-					if (getToDescribe(mc) != null) {
+					if ((descriptible && getToDescribe(mc) != null) || mc.getMapCellKind() == MapCellKind.WALL) {
 						final double local = c.distance(ecoord);
 						if (local < minDistance) {
 							minDistance = local;

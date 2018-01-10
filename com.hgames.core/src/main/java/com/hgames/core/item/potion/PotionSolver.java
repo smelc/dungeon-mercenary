@@ -22,6 +22,7 @@ import com.hgames.core.item.spell.Spell.SpellKind;
 import com.hgames.core.level.Level;
 import com.hgames.core.messages.IMessages;
 import com.hgames.core.scheduling.PotionSpillEvent;
+import com.hgames.lib.Exceptions;
 import com.hgames.lib.color.Colors;
 import com.hgames.rhogue.Tags;
 import com.hgames.rhogue.game.IMessageService;
@@ -447,6 +448,8 @@ public class PotionSolver<T> extends ThrowableItemSolver<T, Potion> {
 		case DASH_COOLDOWN:
 		case ON_FIRE:
 		case FURY:
+		case HATCHING:
+		case LAYING_EGG:
 		case MANY_COLORS:
 		case PARALYSIS:
 		case POISONED:
@@ -470,7 +473,7 @@ public class PotionSolver<T> extends ThrowableItemSolver<T, Potion> {
 			game.setColorFilter(null);
 			return;
 		}
-		throw Utils.newUnmatchedISE(tek);
+		throw Exceptions.newUnmatchedISE(tek);
 	}
 
 }

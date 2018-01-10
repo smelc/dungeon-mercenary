@@ -139,7 +139,6 @@ public final class MonstersFactory
 		case BLACK_SPIDER:
 		case SPIDER_EGG:
 		case MOTHER_OF_SPIDERS:
-		case PINK_SPIDER:
 		case WHITE_SPIDER:
 			return newSpider(team, SpiderKind.of(mkind), mas);
 		case TOTEM_FURY:
@@ -373,10 +372,12 @@ public final class MonstersFactory
 		case EGG:
 			return build(IRace.SPIDER, team, sk.toMKind(), Monsters.SPIDER_HEALTH / 3, mas, null,
 					Inventories.SPIDER_EGG_INVENTORY);
-		case MOTHER:
-			return build(IRace.SPIDER, team, sk.toMKind(), Monsters.SPIDER_HEALTH * 3, mas, null,
+		case MOTHER: {
+			final MKind mk = sk.toMKind();
+			final Attributes attrs = new Attributes(mk, SpellBook.createMotherOfSpidersSpellBook());
+			return build(IRace.SPIDER, team, mk, Monsters.SPIDER_HEALTH * 3, mas, attrs,
 					Inventories.MOTHER_OF_SPIDERS_INVENTORY);
-		case PINK:
+		}
 		case BLACK:
 		case WHITE:
 			return build(IRace.SPIDER, team, sk.toMKind(), Monsters.SPIDER_HEALTH, mas, null,

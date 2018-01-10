@@ -13,6 +13,16 @@ import squidpony.squidmath.Coord;
  */
 public class Directions {
 
+	/** A copy of {@link Direction#OUTWARDS}, that can be freely shuffled */
+	public static final Direction[] OUTWARDS;
+
+	static {
+		OUTWARDS = new Direction[Direction.OUTWARDS.length];
+		int i = 0;
+		for (Direction dir : Direction.OUTWARDS)
+			OUTWARDS[i++] = dir;
+	}
+
 	/**
 	 * @param center
 	 * @param translations

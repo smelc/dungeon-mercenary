@@ -186,6 +186,7 @@ public final class Wandering {
 			case FINGER_OF_DEATH:
 			case FIREBOLT:
 			case FORCE:
+			case LAY_EGG:
 			case LIGHTNING:
 			case ORC_N_GOBS_N_TROLLS_SLAYING:
 			case PARALYSIS:

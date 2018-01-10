@@ -326,7 +326,6 @@ public class DMMonsterGenerator extends IMonsterGenerator.AbstractRuleThemAll {
 		case ORC:
 		case ORC_SHAMAN:
 		case ORC_WITCH:
-		case PINK_SPIDER:
 		case PLAYER:
 		case RAT:
 		case RED_DRAGON:

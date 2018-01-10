@@ -193,6 +193,7 @@ public enum Achievement {
 		switch (mk) {
 		case BLACK_SPIDER:
 		case WHITE_SPIDER:
+		case MOTHER_OF_SPIDERS:
 			return Achievement.FRODO;
 		case URUK_HAI:
 			return Achievement.GIMLI;
@@ -229,12 +230,10 @@ public enum Achievement {
 		case ORC:
 		case ORC_SHAMAN:
 		case ORC_WITCH:
-		case PINK_SPIDER:
 		case PLAYER:
 		case RAT:
 		case MASTER_OF_RATS:
 		case SKELETON:
-		case MOTHER_OF_SPIDERS:
 		case SPIDER_EGG:
 		case TOTEM_FURY:
 		case TOTEM_REGENERATION:

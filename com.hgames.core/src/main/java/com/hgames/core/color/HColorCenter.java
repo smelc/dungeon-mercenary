@@ -252,7 +252,7 @@ public interface HColorCenter<T> extends IColorCenter<T> {
 		protected final T troll;
 		protected final T moutainTroll;
 		protected final T youngVampire;
-		protected final T pinkSpider;
+		protected final T spiderMother;
 		protected final T unicorn;
 		protected final T urukHai;
 
@@ -314,7 +314,7 @@ public interface HColorCenter<T> extends IColorCenter<T> {
 			this.troll = get(27, 197, 0);
 			this.moutainTroll = get(16, 118, 0);
 			this.youngVampire = get(Colors.YOUNG_VAMPIRE);
-			this.pinkSpider = get(255, 144, 218);
+			this.spiderMother = get(255, 144, 218);
 			this.unicorn = get(81, 95, 255);
 			this.urukHai = get(82, 109, 0);
 		}
@@ -823,12 +823,11 @@ public interface HColorCenter<T> extends IColorCenter<T> {
 				return skeleton;
 			case BLACK_SPIDER:
 				return getBlack();
-			case PINK_SPIDER:
-				return pinkSpider;
 			case WHITE_SPIDER:
+				return getWhite();
 			case SPIDER_EGG:
 			case MOTHER_OF_SPIDERS:
-				return getWhite();
+				return spiderMother;
 			case TOTEM_FURY:
 			case TOTEM_REGENERATION:
 			case TOTEM_SLOWNESS:

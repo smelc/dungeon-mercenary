@@ -429,7 +429,6 @@ public class DMLevelGenerator<T> implements LevelGenerator<T> {
 		case ORC_WITCH:
 		case TROLL:
 		case MOUNTAIN_TROLL:
-		case PINK_SPIDER:
 		case PLAYER:
 		case RAT:
 		case MASTER_OF_RATS:
