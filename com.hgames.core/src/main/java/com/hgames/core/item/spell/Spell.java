@@ -242,7 +242,6 @@ public interface Spell extends Item, ItemWithRunics, DistanceItem, Serializable 
 			case FIREBOLT:
 			case FORCE:
 			case HEALTH:
-			case LAY_EGG:
 			case LIGHTNING:
 			case ORC_N_GOBS_N_TROLLS_SLAYING:
 			case PARALYSIS:
@@ -252,6 +251,7 @@ public interface Spell extends Item, ItemWithRunics, DistanceItem, Serializable 
 			case UNDEAD_SLAYING:
 			case VAMPIRISM:
 				return false;
+			case LAY_EGG: // Dummy, because a variation is required
 			case CRUMBLE_WALL:
 			case FINGER_OF_DEATH:
 			case TELEPORTATION:

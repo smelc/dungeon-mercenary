@@ -13,6 +13,7 @@ import static com.hgames.core.monster.MKind.GOBLIN_NINJA;
 import static com.hgames.core.monster.MKind.KNIGHT;
 import static com.hgames.core.monster.MKind.KOBOLD;
 import static com.hgames.core.monster.MKind.KOBOLD_WIZARD;
+import static com.hgames.core.monster.MKind.MOTHER_OF_SPIDERS;
 import static com.hgames.core.monster.MKind.MOUNTAIN_TROLL;
 import static com.hgames.core.monster.MKind.MUD_GOLEM;
 import static com.hgames.core.monster.MKind.OGRE;
@@ -376,13 +377,16 @@ public class DMNewNewMonsterGenerator implements HMonstersGenerator, Serializabl
 			return MonstersGenerator.create(or(KOBOLD_WIZARD, TROLL), or(table));
 		} else if (depth == 13 || depth == Level.MAX_DEPTH) {
 			final ProbabilityTable<IMonstersGroupGenerator<MKind, IAnimate>> table = ProbabilityTable.create(5);
-			table.add(MUD_GOLEM, 1);
-			table.add(roulette3(OGRE, OGRE_SHAMAN), 2);
 			table.add(BLACK_SPIDER, 1);
+			table.add(MUD_GOLEM, 1);
+			table.add(MOTHER_OF_SPIDERS, 1);
+			table.add(roulette3(OGRE, OGRE_SHAMAN), 2);
 			table.add(TROLL, 2);
 			table.add(MOUNTAIN_TROLL, 2);
 			table.add(URUK_HAI, 1);
-			return MonstersGenerator.create(or(KOBOLD_WIZARD, TROLL), or(table));
+			final IMonstersGroupGenerator.Or<MKind, IAnimate> ort = or(table);
+			ort.markOneShot(MOTHER_OF_SPIDERS);
+			return MonstersGenerator.create(or(KOBOLD_WIZARD, TROLL), ort);
 		} else
 			return null;
 	}

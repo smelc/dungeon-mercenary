@@ -25,13 +25,14 @@ public class Effect implements HEffect, Serializable {
 	private final EffectKind kind;
 
 	/**
-	 * First int is the remaining turns, second int is the initial duration
+	 * First int is the remaining turns, second int is the initial duration. When
+	 * the first int is 0, it means the effect is active; but it's its last turn.
 	 * 
 	 * <p>
 	 * Only effects that {@link EffectKind#stacks()} can have a list of size > 1.
 	 * </p>
 	 */
-	protected final List<Pair<Integer, Integer>> inProgress;
+	private final List<Pair<Integer, Integer>> inProgress;
 
 	private static final long serialVersionUID = 2530324338275279071L;
 
@@ -67,7 +68,7 @@ public class Effect implements HEffect, Serializable {
 			change |= true;
 			final Pair<Integer, Integer> next = it.next();
 			it.remove();
-			if (1 < next.fst)
+			if (0 < next.fst)
 				it.add(Pair.of(next.fst - 1, next.snd));
 		}
 		return change;
@@ -112,7 +113,7 @@ public class Effect implements HEffect, Serializable {
 	public int nbActive() {
 		int result = 0;
 		for (Pair<Integer, Integer> p : inProgress) {
-			if (p.fst <= 0)
+			if (p.fst < 0)
 				Global.errLog(Tags.GAME, "Harmless but unexpected state in " + getClass().getSimpleName());
 			else
 				result++;
@@ -134,7 +135,7 @@ public class Effect implements HEffect, Serializable {
 		final int sz = inProgress.size();
 		for (int i = 0; i < sz; i++) {
 			final Pair<Integer, Integer> pair = inProgress.get(i);
-			if (pair != null && 0 < pair.fst)
+			if (pair != null && 0 <= pair.fst)
 				return false;
 		}
 		return true;

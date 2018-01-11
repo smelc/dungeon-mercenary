@@ -52,6 +52,12 @@ public class HatchingEggEffect extends Effect {
 	}
 
 	@Override
+	public boolean shouldTickTurn(IAnimate holder) {
+		// Maybe it got popped right now, we don't care of the effects' order
+		return !holder.getAttributes().hasEffect(EffectKind.PARALYSIS);
+	}
+
+	@Override
 	public <T> boolean onRemove(Game<T> game, IAnimate holder) {
 		@SuppressWarnings("unchecked")
 		final Level<T> level = (Level<T>) holder.getLevel();

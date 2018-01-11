@@ -3,7 +3,6 @@ package com.hgames.core.effect;
 import com.hgames.core.Directions;
 import com.hgames.core.attack.SpellPreview;
 import com.hgames.core.game.Game;
-import com.hgames.core.gridelement.Attributes;
 import com.hgames.core.gridelement.IAnimate;
 import com.hgames.core.gridelement.IMapCell;
 import com.hgames.core.item.spell.Spell;
@@ -34,9 +33,8 @@ public class LayingEggEffect extends Effect {
 
 	@Override
 	public boolean shouldTickTurn(IAnimate holder) {
-		final Attributes attrs = holder.getAttributes();
-		/* Puttin <= 1, because we don't know whether paralysis was ticked already */
-		return attrs.getLevel(EffectKind.PARALYSIS) <= 1;
+		// Maybe it got popped right now, we don't care of the effects' order
+		return !holder.getAttributes().hasEffect(EffectKind.PARALYSIS);
 	}
 
 	@Override
