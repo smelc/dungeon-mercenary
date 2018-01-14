@@ -52,7 +52,7 @@ import com.hgames.core.level.Level.DestroyKind;
 import com.hgames.core.messages.IMessages;
 import com.hgames.core.monster.AI;
 import com.hgames.core.monster.AI.AIState;
-import com.hgames.core.monster.DragonColor;
+import com.hgames.core.monster.mkinds.DragonColor;
 import com.hgames.core.monster.MKind;
 import com.hgames.core.monster.MonstersFactory;
 import com.hgames.core.pool.HPool;

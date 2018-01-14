@@ -29,8 +29,14 @@ public class Weapons {
 	public static final Weapon AXE = new WeaponImpl(Weapon.WeaponKind.AXE, new IWeaponDamage.Dices(6, 3, 1), -1, null,
 			false);
 	/** Damages: 1 + 1D4 = 2-5, parry: -3 */
-	public static final Weapon BOW = new WeaponImpl(Weapon.WeaponKind.BOW, new IWeaponDamage.Dices(4, 1, 1), -3, null,
+	public static final Weapon BOW = new WeaponImpl(Weapon.WeaponKind.BOW, new IWeaponDamage.Dices(4, 4, 1), -3, null,
 			false);
+	/** Damages: 28 + 1D10 = 29-38, parry: -5 */
+	public static final Weapon CANON = new WeaponImpl(Weapon.WeaponKind.CROSSBOW, new IWeaponDamage.Dices(28, 10, 1),
+			-5, null, false);
+	/** Damages: 4 + 3D3 = 7-16, parry: -3 */
+	public static final Weapon CROSSBOW = new WeaponImpl(Weapon.WeaponKind.CROSSBOW, new IWeaponDamage.Dices(4, 4, 3),
+			-3, null, false);
 	/** Damages: 2 + 1D2 = 3-4, parry: 0 */
 	public static final Weapon DAGGER = new WeaponImpl(Weapon.WeaponKind.DAGGER, new IWeaponDamage.Dices(2, 2, 1), 0,
 			null, false);
@@ -43,6 +49,10 @@ public class Weapons {
 	/** Damages: 12 + 1D8 = 13-20, parry: 0 */
 	public static final Weapon HAMMER = new WeaponImpl(Weapon.WeaponKind.HAMMER, new IWeaponDamage.Dices(12, 8, 1), 0,
 			null, false);
+	/** Damages: 4 + 4D4 = 8-20, parry: -3 */
+	public static final Weapon MUSKET = new WeaponImpl(Weapon.WeaponKind.MUSKET, new IWeaponDamage.Dices(4, 4, 4), -3,
+			null,
+			false);
 	/** Damages: 14 + 1D10 = 15-24, parry: 0 */
 	public static final Weapon WARHAMMER = new WeaponImpl(Weapon.WeaponKind.WARHAMMER,
 			new IWeaponDamage.Dices(14, 10, 1), 0, null, false);
@@ -128,6 +138,10 @@ public class Weapons {
 			return AXE.deepClone();
 		case BOW:
 			return BOW.deepClone();
+		case CANON:
+			return CANON.deepClone();
+		case CROSSBOW:
+			return CROSSBOW.deepClone();
 		case DAGGER:
 			return DAGGER.deepClone();
 		case FALCHION:
@@ -136,6 +150,8 @@ public class Weapons {
 			return GREAT_AXE.deepClone();
 		case HAMMER:
 			return HAMMER.deepClone();
+		case MUSKET:
+			return MUSKET.deepClone();
 		case SWORD:
 			return SWORD.deepClone();
 		case WARHAMMER:

@@ -5,7 +5,7 @@ import com.hgames.core.attack.LightningSolver.LightningTrigger;
 import com.hgames.core.game.Game;
 import com.hgames.core.gridelement.IAnimate;
 import com.hgames.core.item.spell.Spell;
-import com.hgames.core.monster.DragonColor;
+import com.hgames.core.monster.mkinds.DragonColor;
 import com.hgames.lib.color.Colors;
 import com.hgames.lib.color.IColor;
 

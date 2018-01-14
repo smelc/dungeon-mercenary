@@ -11,7 +11,7 @@ import com.hgames.core.gridelement.IMapCellAffector;
 import com.hgames.core.gridelement.floor.FloorTerrain;
 import com.hgames.core.level.BarrelKind;
 import com.hgames.core.level.Level;
-import com.hgames.core.monster.DragonColor;
+import com.hgames.core.monster.mkinds.DragonColor;
 import com.hgames.core.status.BurntKind;
 
 import squidpony.squidmath.Coord;

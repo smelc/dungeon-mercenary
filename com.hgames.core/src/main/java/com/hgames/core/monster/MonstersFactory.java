@@ -11,7 +11,9 @@ import com.hgames.core.item.inventory.IInventory;
 import com.hgames.core.item.inventory.Inventories;
 import com.hgames.core.item.inventory.InventoryWithParts;
 import com.hgames.core.monster.AI.AIState;
-import com.hgames.core.monster.Monsters.SpiderKind;
+import com.hgames.core.monster.mkinds.DragonColor;
+import com.hgames.core.monster.mkinds.SpiderKind;
+import com.hgames.core.monster.mkinds.TotemKind;
 import com.hgames.core.player.Players;
 import com.hgames.core.team.Team;
 import com.hgames.lib.Exceptions;
@@ -85,6 +87,8 @@ public final class MonstersFactory
 			return newChaosDancer(team, mas);
 		case CHAOS_DOG:
 			return newChaosDog(team, mas);
+		case CHAOS_DWARF_HANDGUNNER:
+			return newChaosDwarfHandgunner(team, mas);
 		case CHAOS_FAIRY:
 			return newChaosFairy(team, mas);
 		case DEATH_MAGE:
@@ -119,10 +123,14 @@ public final class MonstersFactory
 			return newKoboldWizard(team, mas);
 		case OGRE:
 			return newOgre(team, mas);
+		case OGRE_ARTILLERYMAN:
+			return newOgreArtilleryman(team, mas);
 		case OGRE_SHAMAN:
 			return newOgreShaman(team, mas);
 		case ORC:
 			return newOrc(team, mas);
+		case ORC_CROSSBOWMAN:
+			return newOrcCrossbowman(team, mas);
 		case ORC_SHAMAN:
 			return newOrcCaster(team, mas, true);
 		case ORC_WITCH:
@@ -185,6 +193,11 @@ public final class MonstersFactory
 	private IAnimate newChaosDog(Team team, AI mas) {
 		return build(IRace.DOG, team, MKind.CHAOS_DOG, Monsters.CHAOS_DOG_HEALTH, mas, null,
 				Inventories.KOBOLD_INVENTORY);
+	}
+
+	private IAnimate newChaosDwarfHandgunner(Team team, AI mas) {
+		return build(IRace.DWARF, team, MKind.CHAOS_DWARF_HANDGUNNER, Monsters.CHAOS_DWARF_HEALTH, mas, null,
+				Inventories.CHAOS_DWARF_INVENTORY);
 	}
 
 	/** @return A chaos fairy at (0, 0). */
@@ -282,6 +295,12 @@ public final class MonstersFactory
 		return build(IRace.OGRE, team, MKind.OGRE, Monsters.OGRE_HEALTH, mas, null, Inventories.OGRE_INVENTORY);
 	}
 
+	/** @return An ogre artilleryman at (0, 0). */
+	private IAnimate newOgreArtilleryman(Team team, AI mas) {
+		return build(IRace.OGRE, team, MKind.OGRE_ARTILLERYMAN, Monsters.OGRE_HEALTH, mas, null,
+				Inventories.OGRE_ARTILLERYMAN_INVENTORY);
+	}
+
 	/** @return An ogre shaman at (0, 0). */
 	private IAnimate newOgreShaman(Team team, AI mas) {
 		final MKind mkind = MKind.OGRE_SHAMAN;
@@ -292,6 +311,12 @@ public final class MonstersFactory
 	/** @return An orc at (0, 0). */
 	private IAnimate newOrc(Team team, AI mas) {
 		return build(IRace.ORC, team, MKind.ORC, Monsters.ORC_HEALTH, mas, null, Inventories.ORC_INVENTORY);
+	}
+
+	/** @return An orc crossbowman at (0, 0). */
+	private IAnimate newOrcCrossbowman(Team team, AI mas) {
+		return build(IRace.ORC, team, MKind.ORC_CROSSBOWMAN, Monsters.ORC_HEALTH, mas, null,
+				Inventories.ORC_CROSSBOWMAN_INVENTORY);
 	}
 
 	/** @return An orc shaman or witch at (0, 0). */

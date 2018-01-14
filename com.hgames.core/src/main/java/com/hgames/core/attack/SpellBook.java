@@ -7,8 +7,8 @@ import java.util.EnumMap;
 import com.hgames.core.Utils;
 import com.hgames.core.item.spell.Spell;
 import com.hgames.core.item.spell.Spell.SpellKind;
+import com.hgames.core.monster.mkinds.DragonColor;
 import com.hgames.core.item.spell.SpellImpl;
-import com.hgames.core.monster.DragonColor;
 import com.hgames.core.mutprimitive.MutableInt;
 
 /**

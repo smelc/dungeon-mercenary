@@ -1,7 +1,8 @@
-package com.hgames.core.monster;
+package com.hgames.core.monster.mkinds;
 
 import com.hgames.core.Colors;
 import com.hgames.core.item.spell.Spell.SpellKind;
+import com.hgames.core.monster.MKind;
 import com.hgames.lib.Exceptions;
 import com.hgames.lib.color.IColor;
 

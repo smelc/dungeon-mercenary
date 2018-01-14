@@ -407,6 +407,7 @@ public class DMLevelGenerator<T> implements LevelGenerator<T> {
 		case WHITE_GHOST:
 		case CHAOS_DANCER:
 		case CHAOS_DOG:
+		case CHAOS_DWARF_HANDGUNNER:
 		case CHAOS_FAIRY:
 		case DEATH_MAGE:
 		case FAIRY:
@@ -423,8 +424,10 @@ public class DMLevelGenerator<T> implements LevelGenerator<T> {
 		case KOBOLD_WIZARD:
 		case MUD_GOLEM:
 		case OGRE:
+		case OGRE_ARTILLERYMAN:
 		case OGRE_SHAMAN:
 		case ORC:
+		case ORC_CROSSBOWMAN:
 		case ORC_SHAMAN:
 		case ORC_WITCH:
 		case TROLL:

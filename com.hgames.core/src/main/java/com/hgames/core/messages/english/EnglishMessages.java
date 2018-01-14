@@ -74,9 +74,9 @@ import com.hgames.core.messages.ISuggestions;
 import com.hgames.core.messages.ITextNotesDescriptions;
 import com.hgames.core.messages.Language;
 import com.hgames.core.messages.MessagesSkeleton;
-import com.hgames.core.monster.DragonColor;
 import com.hgames.core.monster.MKind;
-import com.hgames.core.monster.TotemKind;
+import com.hgames.core.monster.mkinds.DragonColor;
+import com.hgames.core.monster.mkinds.TotemKind;
 import com.hgames.core.status.BurntKind;
 import com.hgames.core.status.Wetable;
 import com.hgames.core.ui.ToggableMenu;
@@ -663,10 +663,16 @@ public final class EnglishMessages extends MessagesSkeleton {
 			final StringBuilder result = new StringBuilder();
 			result.append("totems of " + presentTotemKind(mk.toTotemKind()));
 			return result.toString();
+		case CHAOS_DWARF_HANDGUNNER:
+			return "chaos dwarf handgunners";
 		case MASTER_OF_RATS:
 			return "masters of rats";
 		case MOTHER_OF_SPIDERS:
 			return "mothers of spiders";
+		case OGRE_ARTILLERYMAN:
+			return "ogre artillerymen";
+		case ORC_CROSSBOWMAN:
+			return "orc crossbowmen";
 		case SPIDER_EGG:
 			return "spiders eggs";
 		case BLACK_DRAGON:
@@ -1254,7 +1260,7 @@ public final class EnglishMessages extends MessagesSkeleton {
 		String result = "You wield the " + en_presentWeaponKind(wk);
 		if (!rightHand)
 			result += " in your left hand";
-		if (0 < wk.getSpecialLikeness())
+		if (wk.hasSpecialAttack())
 			result += ". Its special attack (requested with Alt) could be handy.";
 		else
 			result += ".";
@@ -1290,7 +1296,7 @@ public final class EnglishMessages extends MessagesSkeleton {
 		result.append("You cannot slit the ");
 		result.append(presentMonsterKind(attacked));
 		result.append("'s throat, as ");
-		result.append(toSubjectPronoun(getGender(attacked)));
+		result.append(toSubjectPronoun(attacked, false));
 		result.append(" doesn't have one.");
 		return result.toString();
 	}
@@ -1373,19 +1379,24 @@ public final class EnglishMessages extends MessagesSkeleton {
 			final Weapon w = (Weapon) item;
 			final WeaponKind wk = w.getWeaponKind();
 			switch (wk) {
+			case BOW:
+			case CANON:
+			case CROSSBOW:
+				return "You strap your bow on your back.";
 			case DAGGER:
 				return "You put your dagger in its sheath.";
 			case SWORD:
 				return "You put your sword in its scabbard.";
 			case FALCHION:
 				return "You put your falchion in its sheath.";
+			case MUSKET:
+				return "You strap your musket on your back.";
 			case AXE:
 			case GREAT_AXE:
 				return "You put your " + en_presentItemUsingType(w) + " on you back.";
 			case HAMMER:
 			case WARHAMMER:
 				return "You strap your " + en_presentItemUsingType(w) + " to your side.";
-			case BOW:
 			case MONSTER_ONLY:
 				/* Should not happen */
 				return "You cut your claws.";
@@ -2022,6 +2033,10 @@ public final class EnglishMessages extends MessagesSkeleton {
 			else {
 				switch (w.getWeaponKind()) {
 				case BOW:
+					result.append("strike");
+					break;
+				case CROSSBOW:
+				case MUSKET:
 					result.append("hit");
 					break;
 				case AXE:
@@ -2033,6 +2048,7 @@ public final class EnglishMessages extends MessagesSkeleton {
 				case SWORD:
 					result.append("cut");
 					break;
+				case CANON:
 				case HAMMER:
 				case WARHAMMER:
 					result.append("smash");
@@ -2057,6 +2073,11 @@ public final class EnglishMessages extends MessagesSkeleton {
 			result.append(" ");
 			switch (mkind) {
 			case DEATH_MAGE:
+			case TOTEM_FURY:
+			case TOTEM_REGENERATION:
+			case TOTEM_SLOWNESS:
+			case TOTEM_HASTE:
+			case TOTEM_TOUGHNESS:
 				result.append("caresses");
 				break;
 			case SPIDER_EGG:
@@ -2079,11 +2100,14 @@ public final class EnglishMessages extends MessagesSkeleton {
 			case MUD_GOLEM:
 				result.append("punches");
 				break;
+			case CHAOS_DWARF_HANDGUNNER:
 			case GOBLIN_ARCHER:
 			case KOBOLD:
 			case KOBOLD_WIZARD:
 			case MASTER_OF_RATS:
+			case OGRE_ARTILLERYMAN:
 			case ORC:
+			case ORC_CROSSBOWMAN:
 			case ORC_SHAMAN:
 			case ORC_WITCH:
 			case YOUNG_VAMPIRE:
@@ -2124,13 +2148,6 @@ public final class EnglishMessages extends MessagesSkeleton {
 				break;
 			case UNICORN:
 				result.append("stomps on");
-				break;
-			case TOTEM_FURY:
-			case TOTEM_REGENERATION:
-			case TOTEM_SLOWNESS:
-			case TOTEM_HASTE:
-			case TOTEM_TOUGHNESS:
-				result.append("touches"); // FIXME CH Change
 				break;
 			}
 			if (attacked.isPlayer())
@@ -2187,7 +2204,7 @@ public final class EnglishMessages extends MessagesSkeleton {
 			if (dier.isPlayer())
 				result.append(caster.isPlayer() ? "he disappears" : "you disappear");
 			else
-				result.append(toSubjectPronoun(getGender(dier.getMonsterKind())) + " disappears");
+				result.append(toSubjectPronoun(dier.getMonsterKind(), false) + " disappears");
 		}
 		result.append(" into the void!");
 		return result.toString();
@@ -2338,7 +2355,7 @@ public final class EnglishMessages extends MessagesSkeleton {
 		result.append(" glows as ");
 		if (hit.isPlayer()) {
 			if (dealer.isPlayer())
-				result.append(toSubjectPronoun(getGender(dealer.getMonsterKind())));
+				result.append(toSubjectPronoun(dealer.getMonsterKind(), false));
 			else
 				result.append(dealer.getName());
 			result.append(" hits you");
@@ -2441,7 +2458,7 @@ public final class EnglishMessages extends MessagesSkeleton {
 			final MKind mk = attacker.getMonsterKind();
 			result.append(presentMonsterKind(mk));
 			result.append(" winces in pain as ");
-			result.append(toSubjectPronoun(getGender(mk)));
+			result.append(toSubjectPronoun(mk, false));
 			result.append(" lands a blow on ");
 		}
 		final String blocker = armorOrShield ? "armor" : "shield";
@@ -3042,7 +3059,7 @@ public final class EnglishMessages extends MessagesSkeleton {
 			if (blownAway.isPlayer())
 				result.append("you're suddenly pushed back");
 			else
-				result.append(toSubjectPronoun(getGender(blownAway.getMonsterKind())) + " is suddenly pushed back");
+				result.append(toSubjectPronoun(blownAway.getMonsterKind(), false) + " is suddenly pushed back");
 			if (blocker != null) {
 				if (dies)
 					result.append("; hereby ending as a bloody pulp against the ");
@@ -3177,7 +3194,7 @@ public final class EnglishMessages extends MessagesSkeleton {
 			if (blownAway.isPlayer())
 				result.append("you're suddenly pushed back");
 			else
-				result.append(toSubjectPronoun(getGender(blownAway.getMonsterKind())) + " is suddenly pushed back");
+				result.append(toSubjectPronoun(blownAway.getMonsterKind(), false) + " is suddenly pushed back");
 			result.append(", hereby crashing into ");
 			if (crashedInto.isPlayer())
 				result.append(blownAway.isPlayer() ? "the other player" : "you");
@@ -3554,7 +3571,7 @@ public final class EnglishMessages extends MessagesSkeleton {
 			}
 			if (poisonWearsOut) {
 				result.append(" and ");
-				result.append(toSubjectPronoun(getGender(mk)));
+				result.append(toSubjectPronoun(mk, false));
 				result.append(" starts looking better");
 			}
 			result.append(".");
@@ -3901,12 +3918,27 @@ public final class EnglishMessages extends MessagesSkeleton {
 		throw Utils.newUnmatchedISE(iwr.getIWRKind());
 	}
 
+	public String en_presentAWeaponKind(Weapon.WeaponKind wkind, boolean capitalizeFirst) {
+		final StringBuilder result = new StringBuilder();
+		final String suffix = en_presentWeaponKind(wkind);
+		result.append(capitalizeFirst ? "A" : "a");
+		if (needN(suffix))
+			result.append("n");
+		result.append(" ");
+		result.append(suffix);
+		return result.toString();
+	}
+
 	public String en_presentWeaponKind(Weapon.WeaponKind wkind) {
 		switch (wkind) {
 		case AXE:
 			return "small axe";
 		case BOW:
 			return "bow";
+		case CANON:
+			return "canon";
+		case CROSSBOW:
+			return "crossbow";
 		case DAGGER:
 			return "dagger";
 		case FALCHION:
@@ -3915,6 +3947,8 @@ public final class EnglishMessages extends MessagesSkeleton {
 			return "great axe";
 		case HAMMER:
 			return "hammer";
+		case MUSKET:
+			return "musket";
 		case WARHAMMER:
 			return "warhammer";
 		case MONSTER_ONLY:
@@ -4280,6 +4314,8 @@ public final class EnglishMessages extends MessagesSkeleton {
 			return "chaos dancer";
 		case CHAOS_DOG:
 			return "chaos dog";
+		case CHAOS_DWARF_HANDGUNNER:
+			return "chaos dwarf handgunner";
 		case CHAOS_FAIRY:
 			return "chaos fairy";
 		case DEATH_MAGE:
@@ -4323,10 +4359,14 @@ public final class EnglishMessages extends MessagesSkeleton {
 			return "kobold wizard";
 		case OGRE:
 			return "ogre";
+		case OGRE_ARTILLERYMAN:
+			return "ogre artilleryman";
 		case OGRE_SHAMAN:
 			return "ogre shaman";
 		case ORC:
 			return "orc";
+		case ORC_CROSSBOWMAN:
+			return "orc crossbowman";
 		case ORC_SHAMAN:
 			return "orc shaman";
 		case ORC_WITCH:
@@ -4414,6 +4454,10 @@ public final class EnglishMessages extends MessagesSkeleton {
 		return c == 'a' || c == 'e' || c == 'i' || c == 'o' || c == 'u' || c == 'y';
 	}
 
+	static String toSubjectPronoun(MKind mk, boolean capitalize) {
+		return toSubjectPronoun(getGender(mk), capitalize);
+	}
+
 	private boolean endsWithS(String s) {
 		if (s.isEmpty())
 			return false;
@@ -4452,6 +4496,7 @@ public final class EnglishMessages extends MessagesSkeleton {
 		switch (kind) {
 		case CHAOS_DANCER:
 		case CHAOS_DOG:
+		case CHAOS_DWARF_HANDGUNNER:
 		case DEATH_MAGE:
 		case GREEN_DRAGON:
 		case BLUE_DRAGON:
@@ -4472,6 +4517,7 @@ public final class EnglishMessages extends MessagesSkeleton {
 		case KOBOLD:
 		case KOBOLD_WIZARD:
 		case ORC:
+		case ORC_CROSSBOWMAN:
 		case ORC_SHAMAN:
 		case MASTER_OF_RATS:
 		case TROLL:
@@ -4485,6 +4531,7 @@ public final class EnglishMessages extends MessagesSkeleton {
 		case FAIRY:
 		case GOBLIN_QUEEN:
 		case OGRE:
+		case OGRE_ARTILLERYMAN:
 		case OGRE_SHAMAN:
 		case ORC_WITCH:
 		case BLACK_SPIDER:
@@ -4507,14 +4554,14 @@ public final class EnglishMessages extends MessagesSkeleton {
 		throw Utils.newUnmatchedISE(kind);
 	}
 
-	private String toSubjectPronoun(Gender gender) {
+	private static String toSubjectPronoun(Gender gender, boolean capitalize) {
 		switch (gender) {
 		case FEMALE:
-			return "she";
+			return capitalize ? "She" : "she";
 		case MALE:
-			return "he";
+			return capitalize ? "He" : "he";
 		case NEUTRAL:
-			return "it";
+			return capitalize ? "It" : "it";
 		}
 		throw Utils.newUnmatchedISE(gender);
 	}

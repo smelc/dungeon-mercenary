@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
 
+import com.hgames.core.Global;
 import com.hgames.core.item.IRunic.RunicKind;
 import com.hgames.core.item.armor.Armor;
 import com.hgames.core.item.bomb.Bomb.BombKind;
@@ -12,7 +13,9 @@ import com.hgames.core.item.ring.Ring;
 import com.hgames.core.item.shield.Shield;
 import com.hgames.core.item.spell.Spell;
 import com.hgames.core.item.weapon.Weapon;
+import com.hgames.lib.collection.Collections;
 import com.hgames.lib.collection.multiset.EnumMultiset;
+import com.hgames.rhogue.Tags;
 
 /**
  * A builder for instances of {@link IIventory}. Doesn't support multiple calls
@@ -104,7 +107,20 @@ public class InventoryBuilder {
 				throw new IllegalStateException("This inventory builder should not be reused");
 			consumed = true;
 			final int sz = size == Integer.MAX_VALUE ? size() : size;
-			return new SimpleInventory(sz, NB_FINGERS, armors, rings, shields, spells, weapons, bombs, potions, runics);
+			final IInventory result = new SimpleInventory(sz, NB_FINGERS, armors, rings, shields, spells, weapons,
+					bombs, potions, runics);
+			final int nbw = Collections.size(weapons);
+			final int nba = Collections.size(armors);
+			final int nbs = Collections.size(shields);
+			final int nbr = Collections.size(rings);
+			final int nbu = result.autoEquip();
+			final int sum = nbw + nba + nbs + nbr;
+			if (nbu != sum) {
+				Global.errLog(Tags.GAME, "Monster inventory could not be entirely auto equipped: " + sum
+						+ " items to equip, " + result + " equipped");
+				assert false;
+			}
+			return result;
 		}
 	}
 

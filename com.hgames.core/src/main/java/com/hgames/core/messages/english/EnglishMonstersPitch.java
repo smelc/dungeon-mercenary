@@ -2,7 +2,7 @@ package com.hgames.core.messages.english;
 
 import com.hgames.core.messages.IMonstersPitch;
 import com.hgames.core.monster.MKind;
-import com.hgames.core.monster.TotemKind;
+import com.hgames.core.monster.mkinds.TotemKind;
 import com.hgames.lib.Exceptions;
 
 /**
@@ -31,6 +31,8 @@ public class EnglishMonstersPitch implements IMonstersPitch {
 			return "This chaos dancer is amazingly fast. His moves are fascinating. He would do well as a perverted king's entertainer.";
 		case CHAOS_DOG:
 			return "You can feel this dog's anger. It's very fast, with sharp teeth. Watch out!";
+		case CHAOS_DWARF_HANDGUNNER:
+			return "This dwarf has been corrupted by chaos. But he and his foes kept their remarkable crafting skill in the process: the musket he's wielding looks deadly.";
 		case CHAOS_FAIRY:
 			return "This fairy likes to heal and teleport around. Its beautiful blue eyes betray its evil nature.";
 		case DEATH_MAGE:
@@ -71,10 +73,14 @@ public class EnglishMonstersPitch implements IMonstersPitch {
 			return "The mud golem is formed from the earth around it. Its body is strong but contorted in a disturbing manner.";
 		case OGRE:
 			return "The ogre is still. Suddenly, it breaths. Almost forgot that time. On seeing you, it roars in anger.";
+		case OGRE_ARTILLERYMAN:
+			return "This ogre holds a canon in its hands! It's filled with metal garbage. A fast way to die would be to stand in its line of sight too long…";
 		case OGRE_SHAMAN:
 			return "This ogre shaman has a book held together by human skin in one hand, and a staff made from a human leg bone in the other.";
 		case ORC:
 			return "This orc rips the meat off the bone he is is eating. Then he eats the bone with one crack of his jaw. You're next.";
+		case ORC_CROSSBOWMAN:
+			return "This orc holds a crossbow and has a number of bolts strapped on its torso. Better stay out of sight.";
 		case ORC_SHAMAN:
 			return "This orc shaman has painted its tusks to be the colors of the rainbow. It roars as it casts spells.";
 		case ORC_WITCH:

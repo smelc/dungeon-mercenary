@@ -2,7 +2,7 @@ package com.hgames.core.gridelement;
 
 import com.hgames.core.item.IRunic.RunicKind;
 import com.hgames.core.monster.MKind;
-import com.hgames.core.monster.TotemKind;
+import com.hgames.core.monster.mkinds.TotemKind;
 import com.hgames.lib.Exceptions;
 import com.hgames.lib.color.IColor;
 

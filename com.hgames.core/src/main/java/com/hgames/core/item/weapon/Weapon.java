@@ -44,10 +44,25 @@ public interface Weapon extends Item, ItemWithRunics {
 	public int getMinDamage(int strength);
 
 	/**
+	 * @return The minimum damage per turn that this weapon deals.
+	 */
+	@Deprecated
+	public float getMinDPT(int strength);
+
+	/**
 	 * @param strength
 	 *            The bonus given by rings of strength (if any)
 	 */
 	public int getMaxDamage(int strength);
+
+	/**
+	 * @return The minimum damage per turn that this weapon deals.
+	 */
+	@Deprecated
+	public float getMaxDPT(int strength);
+
+	/** @return The number of turns to hit. */
+	public int nbTurnsPerHit();
 
 	/**
 	 * @param rk
@@ -70,19 +85,22 @@ public interface Weapon extends Item, ItemWithRunics {
 	 */
 	public static enum WeaponKind {
 		/** A one handed axe */
-		AXE, BOW, DAGGER, FALCHION,
+		AXE, BOW, CANON, CROSSBOW, DAGGER, FALCHION,
 		/** A two-handed axe */
 		GREAT_AXE,
 		/** A one-handed axe */
 		HAMMER,
 		/** The weapon of most monsters */
 		MONSTER_ONLY,
+		/** A ranged black powder weapon */
+		MUSKET,
 		/** A two-handed hammer */
 		WARHAMMER, SWORD;
 
 		public ItemCategory getCategory() {
 			switch (this) {
 			case BOW:
+			case CROSSBOW:
 			case DAGGER:
 			case SWORD:
 			case FALCHION:
@@ -90,7 +108,9 @@ public interface Weapon extends Item, ItemWithRunics {
 			case AXE:
 			case HAMMER:
 			case MONSTER_ONLY:
+			case MUSKET:
 				return ItemCategory.MIDDLE;
+			case CANON:
 			case GREAT_AXE:
 			case WARHAMMER:
 				return ItemCategory.HEAVY;
@@ -108,13 +128,16 @@ public interface Weapon extends Item, ItemWithRunics {
 			switch (this) {
 			case AXE:
 			case BOW:
+			case CROSSBOW:
 			case HAMMER:
+			case MUSKET:
 				return 30;
 			case DAGGER:
 				return 80;
 			case GREAT_AXE:
 			case WARHAMMER:
 				return 5;
+			case CANON:
 			case MONSTER_ONLY:
 				return 0;
 			case SWORD:
@@ -124,14 +147,134 @@ public interface Weapon extends Item, ItemWithRunics {
 			throw Utils.newUnmatchedISE(this);
 		}
 
-		public int getSpecialLikeness() {
+		public boolean hasSpecialAttack() {
+			return toSpecialAttackKind() != null;
+		}
+
+		public boolean isMetallic() {
+			switch (this) {
+			case AXE:
+			case CANON:
+			case GREAT_AXE:
+			case DAGGER:
+			case FALCHION:
+			case HAMMER:
+			case MUSKET:
+			case SWORD:
+			case WARHAMMER:
+				return true;
+			case BOW:
+			case CROSSBOW:
+			case MONSTER_ONLY:
+				return false;
+			}
+			throw Exceptions.newUnmatchedISE(this);
+		}
+
+		/** @return Whether this weapon attacks from a distance */
+		public boolean isRangedWeapon() {
+			return toRangedWeaponKind() != null;
+		}
+
+		public boolean isTwoHanded() {
 			switch (this) {
 			case BOW:
+			case CANON:
+			case CROSSBOW:
+			case MUSKET:
+			case GREAT_AXE:
+			case WARHAMMER:
+				return true;
+			case AXE:
+			case DAGGER:
+			case FALCHION:
+			case HAMMER:
+			case MONSTER_ONLY:
+			case SWORD:
+				return false;
+			}
+			throw Exceptions.newUnmatchedISE(this);
+		}
+
+		public boolean shouldBeDescribedOnMonsters() {
+			switch (this) {
+			case MONSTER_ONLY:
+				return false;
+			case AXE:
+			case BOW:
+			case CANON:
+			case CROSSBOW:
+			case DAGGER:
+			case FALCHION:
 			case GREAT_AXE:
 			case HAMMER:
+			case MUSKET:
+			case SWORD:
 			case WARHAMMER:
+				return true;
+			}
+			throw Exceptions.newUnmatchedISE(this);
+		}
+
+		/** @return The corresponding {@link RangedWeaponKind} or null */
+		public /* @Nullable */ RangedWeaponKind toRangedWeaponKind() {
+			switch (this) {
+			case BOW:
+				return RangedWeaponKind.BOW;
+			case CANON:
+				return RangedWeaponKind.CANON;
+			case CROSSBOW:
+				return RangedWeaponKind.CROSSBOW;
+			case MUSKET:
+				return RangedWeaponKind.MUSKET;
+			case AXE:
+			case DAGGER:
+			case FALCHION:
+			case GREAT_AXE:
+			case HAMMER:
 			case MONSTER_ONLY:
-				return 0;
+			case SWORD:
+			case WARHAMMER:
+				return null;
+			}
+			throw Exceptions.newUnmatchedISE(this);
+		}
+
+		/** @return The corresponding {@link SpecialAttackKind} or null */
+		public /* @Nullable */ SpecialAttackKind toSpecialAttackKind() {
+			switch (this) {
+			case AXE:
+				return SpecialAttackKind.AXE;
+			case DAGGER:
+				return SpecialAttackKind.DAGGER;
+			case FALCHION:
+				return SpecialAttackKind.FALCHION;
+			case SWORD:
+				return SpecialAttackKind.SWORD;
+			case BOW:
+			case CANON:
+			case CROSSBOW:
+			case GREAT_AXE:
+			case HAMMER:
+			case MONSTER_ONLY:
+			case MUSKET:
+			case WARHAMMER:
+				return null;
+			}
+			throw Exceptions.newUnmatchedISE(this);
+		}
+	}
+
+	/**
+	 * The subset of {@link WeaponKind} with a special attack.
+	 * 
+	 * @author smelC
+	 */
+	public static enum SpecialAttackKind {
+		DAGGER, AXE, FALCHION, SWORD;
+
+		public int getSpecialLikeness() {
+			switch (this) {
 			case DAGGER:
 				return 20;
 			case AXE:
@@ -151,71 +294,8 @@ public interface Weapon extends Item, ItemWithRunics {
 				return 10;
 			case SWORD:
 				return 0;
-			case BOW:
-			case GREAT_AXE:
-			case HAMMER:
-			case MONSTER_ONLY:
-			case WARHAMMER:
-				return 0;
 			case DAGGER:
 				return 4;
-			}
-			throw Exceptions.newUnmatchedISE(this);
-		}
-
-		public boolean isMetallic() {
-			switch (this) {
-			case AXE:
-			case GREAT_AXE:
-			case DAGGER:
-			case FALCHION:
-			case HAMMER:
-			case SWORD:
-			case WARHAMMER:
-				return true;
-			case BOW:
-			case MONSTER_ONLY:
-				return false;
-			}
-			throw Exceptions.newUnmatchedISE(this);
-		}
-
-		/** @return Whether this weapon attacks from a distance */
-		public boolean isRangedWeapon() {
-			return toRangedWeaponKind() != null;
-		}
-
-		public boolean isTwoHanded() {
-			switch (this) {
-			case BOW:
-			case GREAT_AXE:
-			case WARHAMMER:
-				return true;
-			case AXE:
-			case DAGGER:
-			case FALCHION:
-			case HAMMER:
-			case MONSTER_ONLY:
-			case SWORD:
-				return false;
-			}
-			throw Exceptions.newUnmatchedISE(this);
-		}
-
-		/** @return The corresponding {@link RangedWeaponKind} or null */
-		public /* @Nullable */ RangedWeaponKind toRangedWeaponKind() {
-			switch (this) {
-			case BOW:
-				return RangedWeaponKind.BOW;
-			case AXE:
-			case DAGGER:
-			case FALCHION:
-			case GREAT_AXE:
-			case HAMMER:
-			case MONSTER_ONLY:
-			case SWORD:
-			case WARHAMMER:
-				return null;
 			}
 			throw Exceptions.newUnmatchedISE(this);
 		}
@@ -227,13 +307,46 @@ public interface Weapon extends Item, ItemWithRunics {
 	 * @author smelC
 	 */
 	public static enum RangedWeaponKind {
-		BOW;
+		BOW, CANON, CROSSBOW, MUSKET;
+
+		public int getAimTime() {
+			switch (this) {
+			case BOW:
+			case MUSKET:
+				return 0;
+			case CANON:
+				return 3;
+			case CROSSBOW:
+				return 2;
+			}
+			throw Exceptions.newUnmatchedISE(this);
+		}
 
 		/** @return The maximum firing distance */
 		public int getMaxDistance() {
 			switch (this) {
 			case BOW:
 				return 6;
+			case CROSSBOW:
+				return 8;
+			case CANON:
+				return 10;
+			case MUSKET:
+				return 5;
+			}
+			throw Exceptions.newUnmatchedISE(this);
+		}
+
+		public int getReloadTime() {
+			switch (this) {
+			case BOW:
+				return 0;
+			case CANON:
+				return 5;
+			case CROSSBOW:
+				return 3;
+			case MUSKET:
+				return 1;
 			}
 			throw Exceptions.newUnmatchedISE(this);
 		}

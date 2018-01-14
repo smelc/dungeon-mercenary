@@ -307,6 +307,7 @@ public class DMMonsterGenerator extends IMonsterGenerator.AbstractRuleThemAll {
 		case BLUE_DRAGON:
 		case CHAOS_DANCER:
 		case CHAOS_DOG:
+		case CHAOS_DWARF_HANDGUNNER:
 		case FAIRY:
 		case GOBLIN:
 		case GOBLIN_ASSASSIN:
@@ -322,8 +323,10 @@ public class DMMonsterGenerator extends IMonsterGenerator.AbstractRuleThemAll {
 		case KOBOLD_WIZARD:
 		case MUD_GOLEM:
 		case OGRE:
+		case OGRE_ARTILLERYMAN:
 		case OGRE_SHAMAN:
 		case ORC:
+		case ORC_CROSSBOWMAN:
 		case ORC_SHAMAN:
 		case ORC_WITCH:
 		case PLAYER:

@@ -81,6 +81,14 @@ public interface IInventory extends Serializable {
 		}
 	}
 
+	/**
+	 * Equip all possible items. Order in which it is done is unspecified. You
+	 * shouldn't likely call this method if not all things cannot be equipped.
+	 * 
+	 * @return The number of items equipped.
+	 */
+	public int autoEquip();
+
 	public int count(BombKind k);
 
 	public int count(Potion k);

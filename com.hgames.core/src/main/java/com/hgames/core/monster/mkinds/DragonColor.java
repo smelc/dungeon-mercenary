@@ -1,7 +1,8 @@
-package com.hgames.core.monster;
+package com.hgames.core.monster.mkinds;
 
 import com.hgames.core.Utils;
 import com.hgames.core.item.IRunic.RunicKind;
+import com.hgames.core.monster.MKind;
 import com.hgames.lib.color.Colors;
 import com.hgames.lib.color.IColor;
 

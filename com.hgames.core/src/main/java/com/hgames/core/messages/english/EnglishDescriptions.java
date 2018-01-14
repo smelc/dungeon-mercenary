@@ -43,6 +43,8 @@ import com.hgames.core.item.spell.Spell;
 import com.hgames.core.item.spell.Spell.SpellKind;
 import com.hgames.core.item.weapon.IWeaponDamage;
 import com.hgames.core.item.weapon.Weapon;
+import com.hgames.core.item.weapon.Weapon.RangedWeaponKind;
+import com.hgames.core.item.weapon.Weapon.SpecialAttackKind;
 import com.hgames.core.item.weapon.Weapon.WeaponKind;
 import com.hgames.core.messages.IDescriptions;
 import com.hgames.core.monster.AI.AIState;
@@ -246,37 +248,49 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 		if (fweapon != null || sweapon != null) {
 			if (!result.isEmpty())
 				result.addEmptyLine();
+			final boolean fwd = describeMonsterWeapon(result, animate, fweapon, false);
+			final boolean swd = describeMonsterWeapon(result, animate, sweapon, fwd);
+			if (fwd || swd)
+				result.addText(" ");
+
 			final int hp1 = fweapon == null ? -1
 					: Math.round(BinaryAttackSolver.getHitProbability(animate, fweapon, true, observer));
 			final int hp2 = sweapon == null ? -1
 					: Math.round(BinaryAttackSolver.getHitProbability(animate, sweapon, false, observer));
 			final int hp = ((hp1 == -1 ? 0 : hp1) + (hp2 == -1 ? 0 : hp2))
 					/ ((hp1 == -1 ? 0 : 1) + (hp2 == -1 ? 0 : 1));
-			result.addText("This ");
-			result.addText(messages.presentMonsterKind(mk));
+			if (animate.isPlayer())
+				result.addText("He");
+			else {
+				result.addText("This ");
+				result.addText(messages.presentMonsterKind(mk));
+			}
 			result.addText(" has ");
 			result.addColoredText(String.valueOf(hp) + "%", NEGATIVE);
 			result.addText(" chance to hit you.");
 			final int strength = inventory.getStrength();
-			final int fmin = fweapon == null ? 0 : fweapon.getMinDamage(strength);
-			final int fmax = fweapon == null ? 0 : fweapon.getMaxDamage(strength);
-			final int smin = sweapon == null ? 0 : sweapon.getMinDamage(strength);
-			final int smax = sweapon == null ? 0 : sweapon.getMaxDamage(strength);
-			final int dmin = fmin + smin;
-			final int dmax = fmax + smax;
+			final float fmin = fweapon == null ? 0 : fweapon.getMinDamage(strength);
+			final float fmax = fweapon == null ? 0 : fweapon.getMaxDamage(strength);
+			final float smin = sweapon == null ? 0 : sweapon.getMinDamage(strength);
+			final float smax = sweapon == null ? 0 : sweapon.getMaxDamage(strength);
+			final int dmin = (int) Math.floor(fmin + smin);
+			final int dmax = (int) Math.ceil(fmax + smax);
 			result.addText(" It deals ");
 			final IColoredString<IColor> sub = IColoredString.Impl.create();
 			describeDamage(sub, dmin, dmax);
 			result.addText(sub);
-			result.addText(".");
+			result.addText(" per hit. ");
 			final int health = observer.getHealth();
 			int minTurns = health / dmax;
 			if ((minTurns * dmax) < health)
 				minTurns++;
-			result.addText(" It can kill you in ");
+			result.addText(EnglishMessages.toSubjectPronoun(animate.getMonsterKind(), true));
+			result.addText(" can kill you in ");
 			result.addColoredText(String.valueOf(minTurns),
 					minTurns <= 3 ? (minTurns <= 6 ? DAMAGE : POSITIVE) : NEGATIVE);
-			result.addText(" turn");
+			boolean multiTurns = fweapon != null && 1 < fweapon.nbTurnsPerHit();
+			multiTurns |= sweapon != null && 1 < sweapon.nbTurnsPerHit();
+			result.addText(" " + (multiTurns ? "hit" : "turn"));
 			if (1 != minTurns)
 				result.addText("s");
 			result.addText(".");
@@ -395,6 +409,62 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 		}
 
 		return result;
+	}
+
+	/**
+	 * @param result
+	 * @param weapon
+	 * @param sndAndFstYielded
+	 *            Whether {@code weapon} is the second weapon and the first one
+	 *            already yielded a description.
+	 * @return Whether something was contributed.
+	 */
+	private boolean describeMonsterWeapon(ColoredStringList<IColor> result, IAnimate wielder, Weapon weapon,
+			boolean sndAndFstYielded) {
+		if (weapon == null)
+			return false;
+		if (wielder.isPlayer()) {
+			assert false;
+			return false;
+		}
+		final WeaponKind wk = weapon.getWeaponKind();
+		if (!wk.shouldBeDescribedOnMonsters())
+			return false;
+		final MKind mk = wielder.getMonsterKind();
+		if (sndAndFstYielded)
+			result.addText(" and ");
+		else
+			result.addText("This " + messages.presentMonsterKind(mk) + " wields ");
+		result.addText(messages.en_presentAWeaponKind(wk, false));
+		final RangedWeaponKind sak = wk.toRangedWeaponKind();
+		if (sak != null) {
+			final int aimTime = sak.getAimTime();
+			assert 0 <= aimTime;
+			if (0 < aimTime) {
+				result.addText(". This weapon takes ");
+				result.addText(String.valueOf(aimTime), DURATION);
+				result.addText(" turn");
+				if (1 < aimTime)
+					result.addText("s");
+				result.addText(" to aim");
+			}
+			final int reloadTime = sak.getReloadTime();
+			assert 0 <= reloadTime;
+			if (0 < reloadTime) {
+				if (0 == aimTime)
+					result.addText(". This weapon takes ");
+				else
+					result.addText(" and ");
+				result.addText(String.valueOf(reloadTime), DURATION);
+				result.addText(" turn");
+				if (1 < aimTime)
+					result.addText("s");
+				result.addText(" to reload");
+			}
+			if (0 < aimTime || 0 < reloadTime)
+				result.addText(".");
+		}
+		return true;
 	}
 
 	@Override
@@ -919,7 +989,10 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 			buf.append(" is a curved sword, that is usually wielded by warriors of southern tribes.", null);
 			break;
 		case BOW:
+		case CANON:
+		case CROSSBOW:
 		case MONSTER_ONLY:
+		case MUSKET:
 			Global.errLog(Tags.DESCS, "Unexpectedly seeing a " + wk + " weapon in describe(IAnimateElement, Item)");
 			break;
 		case SWORD:
@@ -982,7 +1055,8 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 				buf.append(".", null);
 			}
 			buf.append(" ", null);
-			if (0 < BinaryAttackSolver.getSpecialLikeliness(inventory, w)) {
+			final SpecialAttackKind sak = wk.toSpecialAttackKind();
+			if (sak != null) {
 				if (w.getWeaponKind() == WeaponKind.SWORD) {
 					buf.append(
 							"When you perform its special attack, it always succeeds. To perform it, there must be one empty cell between you and your an opponent.",
@@ -993,7 +1067,7 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 					final int total = BinaryAttackSolver.getSpecialLikeliness(inventory, w);
 					buf.append(total + "%", POSITIVE);
 					buf.append(" chance to succeed", null);
-					final int boostContribution = BinaryAttackSolver.getSpecialLikelinessBoostContribution(w);
+					final int boostContribution = BinaryAttackSolver.getSpecialLikelinessBoostContribution(sak);
 					if (0 < boostContribution) {
 						buf.append(" (boost contributes ", null);
 						buf.append(boostContribution + "%", POSITIVE);
@@ -1011,7 +1085,7 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 					buf.append(".", null);
 					buf.append(" When the special attack succeeds, ", null);
 				}
-				switch (w.getWeaponKind()) {
+				switch (sak) {
 				case DAGGER:
 					buf.append("you slit the opponent's throat", POSITIVE);
 					buf.append(", which is instantly killed", null);
@@ -1044,13 +1118,6 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 						buf.append(")", null);
 						buf.append("!", null);
 					}
-					break;
-				case BOW:
-				case GREAT_AXE:
-				case HAMMER:
-				case MONSTER_ONLY:
-				case WARHAMMER:
-					/* No special */
 					break;
 				}
 				buf.append(" ", null);
@@ -1213,8 +1280,9 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 		final int min = w.getMinDamage(strength);
 		final WeaponKind wk = w.getWeaponKind();
 		final int vanillaLevel = w.getVanillaLevel();
-		final boolean special = 0 < wk.getSpecialIncreasePerVanillaLevel()
-				|| (0 <= vanillaLevel && wk == WeaponKind.SWORD);
+		final SpecialAttackKind sak = wk.toSpecialAttackKind();
+		final boolean special = sak != null
+				&& (0 < sak.getSpecialIncreasePerVanillaLevel() || (0 <= vanillaLevel && wk == WeaponKind.SWORD));
 		buf.append(prefix + " " + verb + " provide ", null);
 		if (min < nextMin) {
 			buf.append('+', DAMAGE);
@@ -1244,7 +1312,7 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 		if (special) {
 			if (wk != WeaponKind.SWORD) {
 				buf.append("it " + verb + " increase the special attack's probability by ", null);
-				buf.append(wk.getSpecialIncreasePerVanillaLevel() + "%", POSITIVE);
+				buf.append(sak.getSpecialIncreasePerVanillaLevel() + "%", POSITIVE);
 			} else {
 				assert 0 <= vanillaLevel /* else too damaged, display nothing */;
 				buf.append("it " + verb + " add ", null);

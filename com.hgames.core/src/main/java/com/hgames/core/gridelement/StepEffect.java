@@ -28,7 +28,7 @@ import com.hgames.core.lighting.HLightSource;
 import com.hgames.core.messages.IMessages;
 import com.hgames.core.monster.AI;
 import com.hgames.core.monster.MKind;
-import com.hgames.core.monster.TotemKind;
+import com.hgames.core.monster.mkinds.TotemKind;
 import com.hgames.core.scheduling.RaiseEngravedMonsterEvent;
 import com.hgames.core.team.Team;
 import com.hgames.lib.Exceptions;

@@ -446,6 +446,7 @@ public final class StatuesGuardedItemCreator<T> extends AbstractSpecialRoomCreat
 
 	private static boolean acceptableForSlayerWeapon(MKind mk) {
 		switch (mk) {
+		case CHAOS_DWARF_HANDGUNNER:
 		case BLACK_DRAGON:
 		case BLUE_BABY_DRAGON:
 		case BLUE_DRAGON:
@@ -458,7 +459,10 @@ public final class StatuesGuardedItemCreator<T> extends AbstractSpecialRoomCreat
 		case MOUNTAIN_TROLL:
 		case MUD_GOLEM:
 		case OGRE:
+		case OGRE_ARTILLERYMAN:
 		case OGRE_SHAMAN:
+		case ORC:
+		case ORC_CROSSBOWMAN:
 		case ORC_SHAMAN:
 		case ORC_WITCH:
 		case RED_DRAGON:
@@ -481,7 +485,6 @@ public final class StatuesGuardedItemCreator<T> extends AbstractSpecialRoomCreat
 		case GOBLIN_QUEEN:
 		case KOBOLD:
 		case MASTER_OF_RATS:
-		case ORC:
 		case PLAYER:
 		case RAT:
 		case TOTEM_FURY:

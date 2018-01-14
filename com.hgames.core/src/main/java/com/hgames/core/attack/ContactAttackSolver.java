@@ -111,18 +111,21 @@ public class ContactAttackSolver<T> extends BinaryAttackSolver<T> {
 			return;
 
 		switch (w.getWeaponKind()) {
-		case AXE:
-		case GREAT_AXE:
-			break;
 		case BOW:
+		case CANON:
+		case CROSSBOW:
 		case DAGGER:
 		case FALCHION:
 		case HAMMER:
 		case MONSTER_ONLY:
+		case MUSKET:
 		case SWORD:
 		case WARHAMMER:
 			/* Not an axe */
 			return;
+		case AXE:
+		case GREAT_AXE:
+			break;
 		}
 
 		final Level<?> attackerLevel = attacker.getLevel();

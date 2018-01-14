@@ -29,6 +29,7 @@ import com.hgames.core.item.ring.Ring;
 import com.hgames.core.item.ring.RingKind;
 import com.hgames.core.item.shield.Shield;
 import com.hgames.core.item.weapon.Weapon;
+import com.hgames.core.item.weapon.Weapon.SpecialAttackKind;
 import com.hgames.core.item.weapon.Weapon.WeaponKind;
 import com.hgames.core.level.Level;
 import com.hgames.core.messages.IMessages;
@@ -89,13 +90,15 @@ public abstract class BinaryAttackSolver<T> extends IAttackSolver.Skeleton<T, IA
 	protected abstract /* @Nullable */ ContactSpecialAttackSolver<T> getSpecialSolver();
 
 	protected int getWeaponDamage(/* @Nullable */ Weapon w) {
-		final int base = getWeaponSSDamage(w, true, true);
+		/* rhs must be consistent with WeaponImpl.get{Min,Max}Damage */
+		final boolean isRanged = w != null && w.getWeaponKind().isRangedWeapon();
+		final int base = getWeaponSSDamage(w, true, !isRanged);
 
 		/* fury bonus */
 		/* If this is changed, so should fury's description */
-		final int fbonus = attacker.getAttributes().getFuryLevel(true, true);
+		final int fbonus = isRanged ? 0 : attacker.getAttributes().getFuryLevel(true, true);
 		/* blood lust multiplier */
-		final int blbonus = 0 < attacked.getAttributes().getLevel(EffectKind.BLOOD_LUST) ? 1 : 0;
+		final int blbonus = (!isRanged && 0 < attacked.getAttributes().getLevel(EffectKind.BLOOD_LUST)) ? 1 : 0;
 		/* paralysis multiplier: paralyzed enemies takes triple damages */
 		final int pbonus = Animates.isParalyzed(attacked) ? 3 : 0;
 		final int result = (1 + fbonus + pbonus + blbonus) * base;
@@ -652,17 +655,19 @@ public abstract class BinaryAttackSolver<T> extends IAttackSolver.Skeleton<T, IA
 		if (w == null)
 			/* Fists */
 			return 0;
-		else {
-			final WeaponKind wk = w.getWeaponKind();
-			int result = wk.getSpecialLikeness();
-			result += getSpecialLikelinessBoostContribution(w);
-			result += getSpecialLikelinessDexterityContribution(dealer);
-			return Math.min(result, 100);
-		}
+		final WeaponKind wk = w.getWeaponKind();
+		if (!wk.hasSpecialAttack())
+			return 0;
+		final SpecialAttackKind sak = wk.toSpecialAttackKind();
+		assert sak != null;
+		int result = sak.getSpecialLikeness();
+		result += getSpecialLikelinessBoostContribution(sak);
+		result += getSpecialLikelinessDexterityContribution(dealer);
+		return Math.min(result, 100);
 	}
 
-	public static int getSpecialLikelinessBoostContribution(/* @Nullable */ Weapon w) {
-		return w == null ? 0 : w.getVanillaLevel() * w.getWeaponKind().getSpecialIncreasePerVanillaLevel();
+	public static int getSpecialLikelinessBoostContribution(/* @Nullable */ SpecialAttackKind sak) {
+		return sak == null ? 0 : sak.getSpecialIncreasePerVanillaLevel();
 	}
 
 	public static int getSpecialLikelinessDexterityContribution(IInventory dealer) {

@@ -242,7 +242,7 @@ public abstract class AIForAll<T> extends SkeletalAI<IAnimate> {
 			pool.freeSC(inPath);
 			SPECIAL_MOVE_PATH.clear();
 			if (somePathUsed) {
-				// FIXME CH poll path
+				// FIXME FIXME CH poll path by assigning smDest into somePathUsed
 				return false;
 			}
 		}
@@ -1044,6 +1044,7 @@ public abstract class AIForAll<T> extends SkeletalAI<IAnimate> {
 			case BLUE_BABY_DRAGON:
 			case BLUE_DRAGON:
 			case CHAOS_DOG:
+			case CHAOS_DWARF_HANDGUNNER:
 			case CHAOS_FAIRY:
 			case DEATH_MAGE:
 			case FAIRY:
@@ -1063,8 +1064,10 @@ public abstract class AIForAll<T> extends SkeletalAI<IAnimate> {
 			case MOUNTAIN_TROLL:
 			case MUD_GOLEM:
 			case OGRE:
+			case OGRE_ARTILLERYMAN:
 			case OGRE_SHAMAN:
 			case ORC:
+			case ORC_CROSSBOWMAN:
 			case ORC_SHAMAN:
 			case ORC_WITCH:
 			case PLAYER:

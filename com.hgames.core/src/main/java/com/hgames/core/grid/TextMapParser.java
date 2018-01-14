@@ -514,6 +514,8 @@ public class TextMapParser {
 			return 'Ḍ';
 		case GOLD_DRAGON:
 			return 'Đ';
+		case CHAOS_DWARF_HANDGUNNER:
+			return 'ẁ';
 		case CHAOS_FAIRY:
 			return 'f';
 		case FAIRY:
@@ -537,17 +539,21 @@ public class TextMapParser {
 		case MUD_GOLEM:
 			return 'G';
 		case KNIGHT:
-			return 'ǩ';
+			return MKind.KNIGHT.getSymbol(); // kappa
 		case KOBOLD:
 			return 'k';
 		case KOBOLD_WIZARD:
 			return 'ḱ';
 		case OGRE:
 			return 'O';
+		case OGRE_ARTILLERYMAN:
+			return MKind.OGRE_ARTILLERYMAN.getSymbol(); // O grave
 		case OGRE_SHAMAN:
-			return 'Ó';
+			return MKind.OGRE_SHAMAN.getSymbol(); // O tilde
 		case ORC:
 			return 'o';
+		case ORC_CROSSBOWMAN:
+			return MKind.ORC_CROSSBOWMAN.getSymbol(); // o grave
 		case ORC_SHAMAN:
 			return 'ó';
 		case ORC_WITCH:
@@ -560,6 +566,8 @@ public class TextMapParser {
 			return 'Ş';
 		case BLACK_SPIDER:
 			return 'ş';
+		case SPIDER_EGG:
+			return MKind.SPIDER_EGG.getSymbol(); // some dot
 		case WHITE_SPIDER:
 			return 'ṡ';
 		case PLAYER:
@@ -576,7 +584,6 @@ public class TextMapParser {
 			return 'V';
 		case DEATH_MAGE:
 		case GOBLIN_ARCHER:
-		case SPIDER_EGG:
 		case MASTER_OF_RATS:
 		case TOTEM_FURY:
 		case TOTEM_REGENERATION:

@@ -18,6 +18,7 @@ import com.hgames.core.item.IRunic.RunicKind;
 import com.hgames.core.item.ItemWithRunics;
 import com.hgames.core.item.potion.Potion;
 import com.hgames.core.item.weapon.Weapon;
+import com.hgames.core.item.weapon.Weapon.WeaponKind;
 import com.hgames.core.level.Level;
 import com.hgames.core.messages.IDescriptions;
 import com.hgames.core.messages.IMessages;
@@ -58,8 +59,11 @@ class ContactSpecialAttackSolver<T> {
 		if (!attrs.hasEffect(EffectKind.SPECIAL_ATTACK_COOLDOWN))
 			attrs.addTemporaryEffect(EffectKind.SPECIAL_ATTACK_COOLDOWN, -1);
 
+		final WeaponKind wk = w.getWeaponKind();
+		assert wk.hasSpecialAttack(); // by specialApplies
+
 		/* The special capacity triggers */
-		switch (w.getWeaponKind()) {
+		switch (wk.toSpecialAttackKind()) {
 		case DAGGER: {
 			final int damages = cac.attacked.getHealth();
 			cac.attacked.kill();
@@ -140,15 +144,8 @@ class ContactSpecialAttackSolver<T> {
 			}
 			return true;
 		}
-		case BOW:
-		case GREAT_AXE:
-		case HAMMER:
-		case MONSTER_ONLY:
-		case WARHAMMER:
-			/* No special */
-			return false;
 		}
-		throw Utils.newUnmatchedISE(w.getWeaponKind());
+		throw Utils.newUnmatchedISE(wk.toSpecialAttackKind());
 	}
 
 	/* Must be coherent with 'hasSpecial' */
@@ -164,7 +161,11 @@ class ContactSpecialAttackSolver<T> {
 					&& !attrs.justAdded(EffectKind.SPECIAL_ATTACK_COOLDOWN))
 				return false;
 
-			switch (w.getWeaponKind()) {
+			final WeaponKind wk = w.getWeaponKind();
+			if (!wk.hasSpecialAttack())
+				return false;
+
+			switch (wk.toSpecialAttackKind()) {
 			case AXE:
 			case FALCHION:
 				/* Can the opponent be pushed back ? */
@@ -187,15 +188,8 @@ class ContactSpecialAttackSolver<T> {
 				 * monster.
 				 */
 				return cac instanceof SwordSpecialAttackSolver ? true : false;
-			case BOW:
-			case GREAT_AXE:
-			case HAMMER:
-			case MONSTER_ONLY:
-			case WARHAMMER:
-				/* No special */
-				return false;
 			}
-			throw Utils.newUnmatchedISE(w.getWeaponKind());
+			throw Utils.newUnmatchedISE(wk.toSpecialAttackKind());
 		}
 	}
 
@@ -323,7 +317,7 @@ class ContactSpecialAttackSolver<T> {
 			return false;
 		case WEAPON:
 			final Weapon w = (Weapon) iwr;
-			return 0 < w.getWeaponKind().getSpecialLikeness();
+			return w.getWeaponKind().hasSpecialAttack();
 		}
 		throw Exceptions.newUnmatchedISE(iwr.getIWRKind());
 	}

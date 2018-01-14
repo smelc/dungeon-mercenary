@@ -32,8 +32,8 @@ import com.hgames.core.level.colors.ILevelColors;
 import com.hgames.core.level.colors.ILevelColors.Layer;
 import com.hgames.core.level.colors.LevelColorsBuilder;
 import com.hgames.core.messages.IDescriptions;
-import com.hgames.core.monster.DragonColor;
 import com.hgames.core.monster.MKind;
+import com.hgames.core.monster.mkinds.DragonColor;
 import com.hgames.lib.Exceptions;
 import com.hgames.lib.color.IColor;
 import com.hgames.lib.color.ImmutableIColor;
@@ -244,7 +244,6 @@ public interface HColorCenter<T> extends IColorCenter<T> {
 		protected final T kobold;
 		protected final T necromancer;
 		protected final T ninja;
-		protected final T shaman;
 		protected final T ogre;
 		protected final T orc;
 		protected final T rat;
@@ -306,7 +305,6 @@ public interface HColorCenter<T> extends IColorCenter<T> {
 			this.kobold = get(126, 85, 39);
 			this.necromancer = get(61, 0, 39);
 			this.ninja = get(221, 46, 46);
-			this.shaman = get(230, 166, 0);
 			this.ogre = get(150, 61, 61); // as in brogue
 			this.orc = get(160, 213, 0);
 			this.rat = getUniformNoAlpha(200);
@@ -766,7 +764,10 @@ public interface HColorCenter<T> extends IColorCenter<T> {
 				return get(RunicKind.QUIETUS.getColor());
 			case GOBLIN:
 				return goblin;
+			case CHAOS_DWARF_HANDGUNNER:
 			case GOBLIN_ARCHER:
+			case ORC_CROSSBOWMAN:
+			case OGRE_ARTILLERYMAN:
 				return get(Colors.PROTECTION);
 			case GOBLIN_ASSASSIN:
 				return goblinAssassin;
@@ -802,13 +803,12 @@ public interface HColorCenter<T> extends IColorCenter<T> {
 				return kobold;
 			case KOBOLD_WIZARD:
 			case OGRE_SHAMAN:
+			case ORC_SHAMAN:
 				return wizard;
 			case OGRE:
 				return ogre;
 			case ORC:
 				return orc;
-			case ORC_SHAMAN:
-				return shaman;
 			case ORC_WITCH:
 				return necromancer;
 			case PLAYER:

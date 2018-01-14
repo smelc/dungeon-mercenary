@@ -10,9 +10,11 @@ import com.hgames.core.gridelement.wall.Statue;
 import com.hgames.core.messages.english.EnglishDescriptions;
 import com.hgames.core.messages.english.EnglishMessages;
 import com.hgames.core.monster.AI.AIState;
+import com.hgames.core.monster.MKind;
 import com.hgames.core.monster.MonstersFactory;
 import com.hgames.core.player.Class;
 import com.hgames.core.player.Players;
+import com.hgames.core.team.Team;
 
 import squidpony.panel.IColoredString;
 import squidpony.squidmath.RNG;
@@ -33,6 +35,10 @@ public class EnglishDescriptionsTest {
 		final IAnimate p1 = Players.createPlayer(stable, IRace.DWARF, "player", 0, 0, 1,
 				stable.getRandomElement(Class.values()));
 		final IAnimate m1 = mf.createRandomMonster(stable, stable.getRandomElement(AIState.values()));
+		final IAnimate garcher = mf.create(Team.MONSTERS, MKind.GOBLIN_ARCHER, AIState.WANDERING);
+		final IAnimate cdwarf = mf.create(Team.MONSTERS, MKind.CHAOS_DWARF_HANDGUNNER, AIState.WANDERING);
+		final IAnimate crossbowman = mf.create(Team.MONSTERS, MKind.ORC_CROSSBOWMAN, AIState.WANDERING);
+		final IAnimate artileryMan = mf.create(Team.MONSTERS, MKind.OGRE_ARTILLERYMAN, AIState.WANDERING);
 
 		final Statue s1 = Statue.createCrackingStatue(stable, mf.createRandomMonster(stable, AIState.WANDERING));
 		System.out.println(descs.describe(s1));
@@ -43,8 +49,12 @@ public class EnglishDescriptionsTest {
 			System.out.println("---");
 			System.out.println(toString(descs.describe(ak)));
 		}
-		System.out.println(toString(descs.describe(p1, m1)));
 		System.out.println(toString(descs.describe(m1, p1)));
+		System.out.println("---");
+		System.out.println(toString(descs.describe(garcher, p1)));
+		System.out.println(toString(descs.describe(cdwarf, p1)));
+		System.out.println(toString(descs.describe(crossbowman, p1)));
+		System.out.println(toString(descs.describe(artileryMan, p1)));
 	}
 
 	private static String toString(Collection<? extends IColoredString<?>> text) {

@@ -294,12 +294,12 @@ public class PrePlayerTurn<T> {
 			/* Unexpected */
 			return null;
 		final Weapon first = inventory.getFirstWieldedWeapon();
-		final Weapon secondHand = inventory.getSecondWieldedWeapon();
-		if (first == null || secondHand == null)
+		final Weapon second = inventory.getSecondWieldedWeapon();
+		if (first == null || second == null)
 			/* Any alt will work */
 			return null;
-		final boolean firstWork = 0 < first.getWeaponKind().getSpecialLikeness();
-		final boolean secondWork = 0 < first.getWeaponKind().getSpecialLikeness();
+		final boolean firstWork = first.getWeaponKind().hasSpecialAttack();
+		final boolean secondWork = second.getWeaponKind().hasSpecialAttack();
 		if (firstWork) {
 			if (secondWork) {
 				/* We need the exact Alt */

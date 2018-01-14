@@ -2,10 +2,10 @@ package com.hgames.core.item.weapon;
 
 import com.hgames.core.grid.Constants;
 import com.hgames.core.item.IRunic;
+import com.hgames.core.item.IRunic.RunicKind;
 import com.hgames.core.item.IRunics;
 import com.hgames.core.item.Item;
 import com.hgames.core.item.ItemWithRunics;
-import com.hgames.core.item.IRunic.RunicKind;
 
 /**
  * The basic implementation of {@link Weapon}.
@@ -40,7 +40,8 @@ public class WeaponImpl extends Item.SkeletonWithRunics implements Weapon {
 
 	@Override
 	public int getMinDamage(int strength) {
-		final int min = iwd.getMin() + strength;
+		/* test on isRangedWeapon must be consistent with BAS::getWeaponDamage */
+		final int min = iwd.getMin() + (wk.isRangedWeapon() ? 0 : strength);
 		final int boost = getVanillaLevel();
 		if (boost < 0)
 			return Math.max(1, (min + boost));
@@ -49,13 +50,35 @@ public class WeaponImpl extends Item.SkeletonWithRunics implements Weapon {
 	}
 
 	@Override
+	public float getMinDPT(int strength) {
+		return getMinDamage(0) / nbTurnsPerHit();
+	}
+
+	@Override
+	public float getMaxDPT(int strength) {
+		return getMaxDamage(0) / nbTurnsPerHit();
+	}
+
+	@Override
 	public int getMaxDamage(int strength) {
-		final int max = iwd.getMax() + strength;
+		/* test on isRangedWeapon must be consistent with BAS::getWeaponDamage */
+		final int max = iwd.getMax() + (wk.isRangedWeapon() ? 0 : strength);
 		final int boost = getVanillaLevel();
 		if (boost < 0)
 			return Math.max(1, (max + boost));
 		else
 			return max + boost;
+	}
+
+	@Override
+	public int nbTurnsPerHit() {
+		int result = 1;
+		if (wk.isRangedWeapon()) {
+			final RangedWeaponKind rwk = wk.toRangedWeaponKind();
+			result += rwk.getAimTime();
+			result += rwk.getReloadTime();
+		}
+		return result;
 	}
 
 	@Override
@@ -98,8 +121,7 @@ public class WeaponImpl extends Item.SkeletonWithRunics implements Weapon {
 			return this;
 		else {
 			return new WeaponImpl(wk, iwd, parry,
-					runics == null ? IRunics.Impl.of(rk, variation) : runics.addToKind(rk, variation),
-					isCursed);
+					runics == null ? IRunics.Impl.of(rk, variation) : runics.addToKind(rk, variation), isCursed);
 		}
 	}
 
@@ -162,7 +184,6 @@ public class WeaponImpl extends Item.SkeletonWithRunics implements Weapon {
 	@Override
 	public String toString() {
 		final String parrys = parry == 0 ? "" : ("[" + parry + "]");
-		return wk + " (" + iwd + ")" + parrys + (runics == null ? "" : (" " + runics))
-				+ (isCursed ? " (cursed)" : "");
+		return wk + " (" + iwd + ")" + parrys + (runics == null ? "" : (" " + runics)) + (isCursed ? " (cursed)" : "");
 	}
 }

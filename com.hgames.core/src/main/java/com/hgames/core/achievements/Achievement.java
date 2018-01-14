@@ -208,6 +208,7 @@ public enum Achievement {
 		case GOLD_DRAGON:
 			return Achievement.DRAGON_SLAYER;
 		case CHAOS_DANCER:
+		case CHAOS_DWARF_HANDGUNNER:
 		case CHAOS_FAIRY:
 		case DEATH_MAGE:
 		case FAIRY:
@@ -226,8 +227,10 @@ public enum Achievement {
 		case KOBOLD_WIZARD:
 		case MUD_GOLEM:
 		case OGRE:
+		case OGRE_ARTILLERYMAN:
 		case OGRE_SHAMAN:
 		case ORC:
+		case ORC_CROSSBOWMAN:
 		case ORC_SHAMAN:
 		case ORC_WITCH:
 		case PLAYER:

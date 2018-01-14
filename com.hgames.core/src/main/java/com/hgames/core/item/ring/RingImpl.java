@@ -1,10 +1,10 @@
 package com.hgames.core.item.ring;
 
 import com.hgames.core.Global;
-import com.hgames.core.item.ItemWithRunics;
 import com.hgames.core.item.IRunic.RunicKind;
 import com.hgames.core.item.Item.SkeletonWithBoostRunics;
-import com.hgames.core.item.weapon.Weapon.WeaponKind;
+import com.hgames.core.item.ItemWithRunics;
+import com.hgames.core.item.weapon.Weapon.SpecialAttackKind;
 import com.hgames.rhogue.Tags;
 
 /**
@@ -17,7 +17,7 @@ public final class RingImpl extends SkeletonWithBoostRunics implements Ring {
 	private static final long serialVersionUID = 8860610442951274563L;
 
 	// See also RingKind for constants like this
-	public static final int DEXTERITY_SPECIAL_BONUS_PER_LEVEL = WeaponKind.DAGGER
+	public static final int DEXTERITY_SPECIAL_BONUS_PER_LEVEL = SpecialAttackKind.DAGGER
 			.getSpecialIncreasePerVanillaLevel();
 
 	/**

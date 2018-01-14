@@ -194,6 +194,7 @@ public final class Animate implements IAnimate {
 		case BLACK_SPIDER:
 		case CHAOS_DANCER:
 		case CHAOS_DOG:
+		case CHAOS_DWARF_HANDGUNNER:
 		case CHAOS_FAIRY:
 		case FAIRY:
 		case GOBLIN:
@@ -211,8 +212,10 @@ public final class Animate implements IAnimate {
 		case MOUNTAIN_TROLL:
 		case MUD_GOLEM:
 		case OGRE:
+		case OGRE_ARTILLERYMAN:
 		case OGRE_SHAMAN:
 		case ORC:
+		case ORC_CROSSBOWMAN:
 		case ORC_SHAMAN:
 		case ORC_WITCH:
 		case PLAYER:

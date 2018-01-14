@@ -15,7 +15,7 @@ import com.hgames.core.item.weapon.Weapon;
 import com.hgames.core.item.weapon.Weapon.WeaponKind;
 import com.hgames.core.item.weapon.WeaponImpl;
 import com.hgames.core.item.weapon.Weapons;
-import com.hgames.core.monster.DragonColor;
+import com.hgames.core.monster.mkinds.DragonColor;
 
 import squidpony.squidmath.RNG;
 
@@ -34,12 +34,14 @@ public class Inventories {
 	public static final IInventory CHAOS_DANCER_INVENTORY = newSingleWieldedWeaponInventory(
 			Weapons.newRunicsLessMonsterNoParryWeapon(ORC_IWD, false));
 
+	public static final IInventory CHAOS_DWARF_INVENTORY = buildChaosDwarfInventory();
+
 	/* 2 -> 5 damage. Serves as input to SPIDER_INVENTORY. */
 	public static final IInventory GOBLIN_INVENTORY = newSingleWieldedWeaponInventory(
 			Weapons.newRunicsLessMonsterNoParryWeapon(GOBLIN_IWD, false));
 
 	public static final IInventory GOBLIN_ARCHER_INVENTORY = newSingleWieldedWeaponInventory(
-			Weapons.BOW.deepClone());
+			Weapons.getFreshClone(WeaponKind.BOW));
 
 	public static final IInventory GOBLIN_ASSASSIN_INVENTORY = newTwoWieldedWeaponsInventory(
 			Weapons.newSingleRunicMonsterNoParryWeapon(GOBLIN_IWD, RunicKind.POISON, 5, false),
@@ -54,7 +56,7 @@ public class Inventories {
 			Weapons.newRunicsLessMonsterNoParryWeapon(new IWeaponDamage.Dices(0, 2, 1), false));
 
 	public static final IInventory MASTER_OF_RATS_INVENTORY = newSingleWieldedWeaponInventory(
-			Weapons.BOW.deepClone());
+			Weapons.getFreshClone(WeaponKind.BOW));
 
 	/* 9 -> 13 */
 	private static final IWeaponDamage OGRE_IWD = new IWeaponDamage.Dices(8, 5, 1);
@@ -62,6 +64,8 @@ public class Inventories {
 	/* 9 -> 13 */
 	public static final IInventory OGRE_INVENTORY = newSingleWieldedWeaponInventory(
 			Weapons.newRunicsLessMonsterNoParryWeapon(OGRE_IWD, false));
+	public static final IInventory OGRE_ARTILLERYMAN_INVENTORY = newSingleWieldedWeaponInventory(
+			Weapons.getFreshClone(WeaponKind.CANON));
 
 	public static final IInventory YOUNG_VAMPIRE_INVENTORY = newSingleWieldedWeaponInventory(
 			Weapons.newSingleRunicMonsterNoParryWeapon(OGRE_IWD, RunicKind.VAMPIRISM, 3, false));
@@ -69,6 +73,8 @@ public class Inventories {
 	/* 7 -> 10 damage. Serves as input to SPIDER_INVENTORY. */
 	public static final IInventory ORC_INVENTORY = newSingleWieldedWeaponInventory(
 			Weapons.newRunicsLessMonsterNoParryWeapon(ORC_IWD, false));
+	public static final IInventory ORC_CROSSBOWMAN_INVENTORY = newSingleWieldedWeaponInventory(
+			Weapons.getFreshClone(WeaponKind.CROSSBOW));
 
 	/* 1 -> 3 damage */
 	public static final IInventory RAT_INVENTORY = newSingleWieldedWeaponInventory(
@@ -154,6 +160,13 @@ public class Inventories {
 			assert iar.added() && iar.equipped();
 		}
 		return inventory;
+	}
+
+	private static IInventory buildChaosDwarfInventory() {
+		final InventoryBuilder inventory = InventoryBuilder.create();
+		inventory.addWeapon(Weapons.getFreshClone(WeaponKind.MUSKET));
+		inventory.addArmor(ArmorImpl.create(ArmorKind.BANDED_MAIL));
+		return inventory.buildSimpleTight();
 	}
 
 	private static IInventory buildDragonInventory(DragonColor color, boolean baby) {

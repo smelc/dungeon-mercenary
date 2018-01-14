@@ -76,6 +76,16 @@ public abstract class SkeletalInventory implements IInventory {
 	}
 
 	@Override
+	public int autoEquip() {
+		int result = 0;
+		result += autoEquip(getWeapons());
+		result += autoEquip(getArmors());
+		result += autoEquip(getShields());
+		result += autoEquip(getRings());
+		return result;
+	}
+
+	@Override
 	public final boolean canEquipRing() {
 		if (wornRings == null)
 			return 0 < nbFingers;
@@ -703,6 +713,22 @@ public abstract class SkeletalInventory implements IInventory {
 		if (iwr.isCursed())
 			d = d.append(IColoredString.Impl.create(" (" + ip.getMessages().cursed() + ")", cursed));
 		return d;
+	}
+
+	private int autoEquip(List<? extends Item> items) {
+		int result = 0;
+		if (items != null) {
+			final int sz = items.size();
+			for (int i = 0; i < sz; i++) {
+				final Item item = items.get(i);
+				if (item != null) {
+					final InventoryEquipResult ier = equip(item);
+					if (ier.equipped)
+						result++;
+				}
+			}
+		}
+		return result;
 	}
 
 	protected static boolean isRightHandRingIndex(int i) {

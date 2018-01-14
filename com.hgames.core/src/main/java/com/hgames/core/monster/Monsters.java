@@ -7,11 +7,9 @@ import java.util.Iterator;
 import java.util.Set;
 
 import com.hgames.core.Global;
-import com.hgames.core.Utils;
 import com.hgames.core.gridelement.IAnimate;
 import com.hgames.core.group.IGroup;
 import com.hgames.core.group.IGroup.GroupKind;
-import com.hgames.lib.Exceptions;
 import com.hgames.rhogue.Tags;
 
 import squidpony.squidmath.RNG;
@@ -31,6 +29,7 @@ public class Monsters {
 	static final int KOBOLD_HEALTH = 7;
 	static final int OGRE_HEALTH = 65;
 	static final int ORC_HEALTH = 30;
+	static final int CHAOS_DWARF_HEALTH = ORC_HEALTH;
 	static final int CHAOS_DANCER_HEALTH = (GOBLIN_HEALTH + ORC_HEALTH) / 2;
 	static final int KNIGHT_HEALTH = ORC_HEALTH;
 	static final int GOLEM_HEALTH = ORC_HEALTH * 4;
@@ -96,88 +95,6 @@ public class Monsters {
 				Global.logIfDebug(Tags.GENERATION, "Created a " + key + " with " + sub.size() + " members: " + group,
 						false);
 			}
-		}
-	}
-
-	/**
-	 * @author smelC
-	 */
-	public static enum SpiderKind {
-		BLACK, EGG, MOTHER, WHITE;
-
-		public MKind toMKind() {
-			switch (this) {
-			case BLACK:
-				return MKind.BLACK_SPIDER;
-			case EGG:
-				return MKind.SPIDER_EGG;
-			case MOTHER:
-				return MKind.MOTHER_OF_SPIDERS;
-			case WHITE:
-				return MKind.WHITE_SPIDER;
-			}
-			throw Utils.newUnmatchedISE(this);
-		}
-
-		public static SpiderKind of(MKind mkind) {
-			switch (mkind) {
-			case BLACK_SPIDER:
-				return SpiderKind.BLACK;
-			case SPIDER_EGG:
-				return SpiderKind.EGG;
-			case MOTHER_OF_SPIDERS:
-				return SpiderKind.MOTHER;
-			case WHITE_SPIDER:
-				return SpiderKind.WHITE;
-			case BLACK_DRAGON:
-			case BLUE_BABY_DRAGON:
-			case BLUE_DRAGON:
-			case CHAOS_DANCER:
-			case CHAOS_DOG:
-			case CHAOS_FAIRY:
-			case DEATH_MAGE:
-			case FAIRY:
-			case GOBLIN:
-			case GOBLIN_ARCHER:
-			case GOBLIN_ASSASSIN:
-			case GOBLIN_KING:
-			case GOBLIN_LEADER:
-			case GOBLIN_NECROMANCER:
-			case GOBLIN_NINJA:
-			case GOBLIN_QUEEN:
-			case GOLD_DRAGON:
-			case GREEN_BABY_DRAGON:
-			case GREEN_DRAGON:
-			case KNIGHT:
-			case KOBOLD:
-			case KOBOLD_WIZARD:
-			case MOUNTAIN_TROLL:
-			case MUD_GOLEM:
-			case OGRE:
-			case OGRE_SHAMAN:
-			case ORC:
-			case ORC_SHAMAN:
-			case ORC_WITCH:
-			case PLAYER:
-			case RAT:
-			case MASTER_OF_RATS:
-			case RED_DRAGON:
-			case SKELETON:
-			case TOTEM_FURY:
-			case TOTEM_REGENERATION:
-			case TOTEM_SLOWNESS:
-			case TOTEM_HASTE:
-			case TOTEM_TOUGHNESS:
-			case TROLL:
-			case UNICORN:
-			case URUK_HAI:
-			case WHITE_GHOST:
-			case YOUNG_VAMPIRE:
-			case POISON_WORM:
-			case WOLF:
-				return null;
-			}
-			throw Exceptions.newUnmatchedISE(mkind);
 		}
 	}
 }
