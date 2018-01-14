@@ -27,7 +27,7 @@ public final class MonstersAI<T> extends AIForAll<T> {
 	}
 
 	@Override
-	public void run() {
+	protected void run0() {
 		final Level<?> level = animate.getLevel();
 		final AI mas = animate.getAI();
 

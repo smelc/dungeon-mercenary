@@ -191,7 +191,7 @@ public class Hunting {
 		} else {
 			/* not adjacent to the target */
 			if (mte.attackAtDistance(hunted))
-				/* Performed a range attack/spell */
+				/* Performed/prepared a range attack/spell */
 				return false;
 
 			final double distance = mpos.distance(target);

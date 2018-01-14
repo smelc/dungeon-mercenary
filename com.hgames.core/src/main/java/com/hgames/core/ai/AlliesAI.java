@@ -36,7 +36,7 @@ public class AlliesAI<T> extends AIForAll<T> {
 	}
 
 	@Override
-	public void run() {
+	protected void run0() {
 		switch (animate.getTeam()) {
 		case MONSTERS:
 		case NEUTRAL:

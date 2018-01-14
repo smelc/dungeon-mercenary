@@ -65,6 +65,8 @@ public class Animates {
 			return false;
 		if (isLayingEgg(animate))
 			return false;
+		if (isReloading(animate))
+			return false;
 		return true;
 	}
 
@@ -143,6 +145,11 @@ public class Animates {
 	public static boolean isParalyzed(IAnimate ae) {
 		final Attributes attrs = ae.getAttributes();
 		return attrs != null && attrs.hasEffect(EffectKind.PARALYSIS);
+	}
+
+	public static boolean isReloading(IAnimate ae) {
+		final Attributes attrs = ae.getAttributes();
+		return attrs != null && attrs.hasEffect(EffectKind.RELOADING);
 	}
 
 	public static boolean isSlowedDown(IAnimate ae) {

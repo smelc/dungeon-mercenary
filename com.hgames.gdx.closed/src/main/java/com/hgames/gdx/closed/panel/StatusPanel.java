@@ -1106,6 +1106,7 @@ public class StatusPanel extends Actor implements IStatusPanel {
 		case MANY_COLORS:
 			/* Because background is white */
 			return com.hgames.lib.color.Colors.BLACK;
+		case AIMING:
 		case BLOOD_LUST:
 		case DASH_COOLDOWN:
 		case FURY:
@@ -1119,6 +1120,7 @@ public class StatusPanel extends Actor implements IStatusPanel {
 		case POISON_IMMUNE:
 		case MASTER_OF_RATS_POISONOUS:
 		case PROTECTION:
+		case RELOADING:
 		case SLOWNESS:
 		case SPECIAL_ATTACK_COOLDOWN:
 		case STONE_HEART:
@@ -1154,6 +1156,10 @@ public class StatusPanel extends Actor implements IStatusPanel {
 		case DASH_COOLDOWN:
 			// Show only for players
 			return playerOrMonster;
+		case AIMING:
+		case RELOADING:
+			// Show only for monsters
+			return !playerOrMonster;
 		case FURY: // Shown with overlay, but bar shows duration
 		case HATCHING:
 		case LAYING_EGG:

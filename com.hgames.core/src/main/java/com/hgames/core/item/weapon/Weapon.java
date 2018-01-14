@@ -317,7 +317,24 @@ public interface Weapon extends Item, ItemWithRunics {
 			case CANON:
 				return 3;
 			case CROSSBOW:
-				return 2;
+				return 1;
+			}
+			throw Exceptions.newUnmatchedISE(this);
+		}
+
+		/**
+		 * @return The factor by which to multiply the duration of the shoot animation.
+		 *         > 1 for slow projectiles, < 1 for fast projectiles.
+		 */
+		public float getDurationMultiplier() {
+			switch (this) {
+			case BOW:
+				return 1.5f;
+			case CROSSBOW:
+				return 1f;
+			case CANON:
+			case MUSKET:
+				return 0.75f;
 			}
 			throw Exceptions.newUnmatchedISE(this);
 		}
@@ -346,7 +363,7 @@ public interface Weapon extends Item, ItemWithRunics {
 			case CROSSBOW:
 				return 3;
 			case MUSKET:
-				return 1;
+				return 2;
 			}
 			throw Exceptions.newUnmatchedISE(this);
 		}

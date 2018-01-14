@@ -426,6 +426,7 @@ public final class Attributes implements Serializable {
 				assert false;
 				return new Effect(k, 0);
 			/* Temporary effects */
+			case AIMING:
 			case BLOOD_LUST:
 			case DASH_COOLDOWN:
 			case FURY:
@@ -434,6 +435,7 @@ public final class Attributes implements Serializable {
 			case PARALYSIS:
 			case POISON_IMMUNE:
 			case POISONED:
+			case RELOADING:
 			case SLOWNESS:
 			case SPECIAL_ATTACK_COOLDOWN:
 			case TELEPATHY:

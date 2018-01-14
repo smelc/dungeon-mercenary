@@ -20,7 +20,9 @@ import com.hgames.core.attack.RangedAttackSolver;
 import com.hgames.core.attack.SpellBook;
 import com.hgames.core.attack.SpellSolver;
 import com.hgames.core.color.HColorCenter;
+import com.hgames.core.effect.Effect;
 import com.hgames.core.effect.EffectKind;
+import com.hgames.core.effect.HEffect;
 import com.hgames.core.game.Game;
 import com.hgames.core.game.Game.PlayerChangeLevelException;
 import com.hgames.core.gridelement.Attributes;
@@ -73,6 +75,7 @@ public abstract class AIForAll<T> extends SkeletalAI<IAnimate> {
 	protected final Game<T> game;
 
 	private boolean unschedule = false;
+	private boolean aimed = false;
 
 	private static final DoublePriorityCell<Coord> DPCELL = DoublePriorityCell.createEmpty();
 	private static final SpellKind[] SPELL_KINDS;
@@ -92,7 +95,13 @@ public abstract class AIForAll<T> extends SkeletalAI<IAnimate> {
 		this.game = game;
 	}
 
-	public abstract void run();
+	public final void run() {
+		run0();
+		if (!aimed)
+			animate.getAttributes().removeEffect(EffectKind.AIMING);
+	}
+
+	protected abstract void run0();
 
 	public boolean getUnschedule() {
 		return unschedule;
@@ -272,7 +281,7 @@ public abstract class AIForAll<T> extends SkeletalAI<IAnimate> {
 	}
 
 	/**
-	 * @return Whether an attack could be done.
+	 * @return Whether an attack could be prepared or done.
 	 */
 	boolean attackAtDistance(IAnimate target) {
 		/* Callers do this check, but we're defensive for future callers */
@@ -701,6 +710,13 @@ public abstract class AIForAll<T> extends SkeletalAI<IAnimate> {
 
 	/** @return Whether the attack could be done */
 	private boolean rangedAttack(Weapon weapon, IAnimate target) {
+		final boolean done = rangedAttack0(weapon, target);
+		if (!done)
+			animate.getAttributes().removeEffect(EffectKind.AIMING);
+		return done;
+	}
+
+	private boolean rangedAttack0(Weapon weapon, IAnimate target) {
 		if (weapon == null)
 			return false;
 		final RangedWeaponKind rwk = weapon.getWeaponKind().toRangedWeaponKind();
@@ -719,6 +735,45 @@ public abstract class AIForAll<T> extends SkeletalAI<IAnimate> {
 			return false;
 		if (PathChoosingMode.isProjectileBlocked(animate, tcoord, false))
 			return false;
+		final int aimTime = rwk.getAimTime();
+		final boolean needsAiming = 0 < aimTime;
+		if (needsAiming) {
+			final Attributes attrs = animate.getAttributes();
+			HEffect heffect = attrs.getEffect(EffectKind.AIMING);
+			if (heffect == null) {
+				/* Start aiming */
+				/*
+				 * +1 is added, because shooting is done when the remaining duration is 1. We
+				 * cannot do it at 0, because tickTurn would remove the Attribute right before
+				 * calling the AI system.
+				 */
+				aimed = true;
+				attrs.addTemporaryEffect(EffectKind.AIMING, aimTime + 1);
+				return true;
+			}
+			if (!(heffect instanceof Effect)) {
+				Utils.logUnexpectedType(Tags.COMBAT, heffect, Effect.class);
+				return false;
+			}
+			final Effect effect = (Effect) heffect;
+			final int nba = effect.nbActive();
+			if (1 < nba)
+				Global.errLog(Tags.COMBAT, "Found " + nba + " " + EffectKind.AIMING + " effects");
+			assert 1 == nba;
+			final int remaining = effect.getSumRemainings();
+			if (1 < remaining) {
+				/* I'll shoot later on, but this choice was a success. Hence: */
+				aimed = true;
+				return true;
+			}
+			if (1 != remaining) {
+				assert false;
+				return false;
+			}
+			assert 1 == remaining;
+			/* Time to shoot! */
+			attrs.removeEffect(EffectKind.AIMING);
+		}
 		final HColorCenter<T> hcc = game.getColorCenter();
 		final T color = hcc.getWhite();
 		final Runnable post = new RangedAttackSolver<T>(game, animate, target, weapon);
@@ -726,6 +781,13 @@ public abstract class AIForAll<T> extends SkeletalAI<IAnimate> {
 		for (int i = 0; i < dist && duration < 0.3f; i++)
 			duration += 0.025f;
 		game.addProjectileAnimation(0, acoord, weapon.toDraw(), tcoord, color, duration, true, post, null, false);
+		final int reloadTime = rwk.getReloadTime();
+		if (0 < reloadTime) {
+			final Attributes attrs = animate.getAttributes();
+			final boolean some = attrs.removeEffect(EffectKind.RELOADING);
+			assert !some;
+			attrs.addTemporaryEffect(EffectKind.RELOADING, reloadTime);
+		}
 		return true;
 	}
 

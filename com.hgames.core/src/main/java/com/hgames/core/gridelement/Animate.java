@@ -162,10 +162,6 @@ public final class Animate implements IAnimate {
 			return false;
 		}
 
-		if (attrs == null || attrs.spellBook == null)
-			/* Not a spellcaster */
-			return true;
-
 		if (inventory != null) {
 			final /* @Nullable */ Weapon w1 = inventory.getFirstWieldedWeapon();
 			if (w1 != null && w1.getWeaponKind().isRangedWeapon())
@@ -174,6 +170,15 @@ public final class Animate implements IAnimate {
 			if (w2 != null && w2.getWeaponKind().isRangedWeapon())
 				return false;
 		}
+
+		if (attrs == null || attrs.spellBook == null)
+			/* Not a spellcaster */
+			return true;
+
+		/*
+		 * Now we continue with monsters that have spells, but are contact fighters
+		 * nonetheless. Other cases should have been handled before.
+		 */
 
 		switch (mkind) {
 		case BLACK_DRAGON:

@@ -1235,7 +1235,7 @@ public final class EnglishMessages extends MessagesSkeleton {
 		}
 		result.append(". But you have ", null);
 		result.append("no such runic", hcc.get(IDescriptions.Skeleton.NEGATIVE));
-		result.append("!", null);
+		result.append(".", null);
 		return result;
 	}
 
@@ -3830,6 +3830,8 @@ public final class EnglishMessages extends MessagesSkeleton {
 	@Override
 	public String presentEffectKind(EffectKind k, boolean pastPerfect) {
 		switch (k) {
+		case AIMING:
+			return pastPerfect ? "aiming" : "aims";
 		case BLOOD_LUST:
 			return "blood lust";
 		case DASH_COOLDOWN:
@@ -3859,6 +3861,8 @@ public final class EnglishMessages extends MessagesSkeleton {
 			return pastPerfect ? "poisonous" : "poison";
 		case PROTECTION:
 			return "protected";
+		case RELOADING:
+			return pastPerfect ? "reloading" : "reloads";
 		case SPECIAL_ATTACK_COOLDOWN:
 			return "special attack";
 		case SLOWNESS:

@@ -18,6 +18,7 @@ import com.hgames.lib.color.ImmutableIColor;
  * @see com.hgameS.core.gridelement.Attributes
  */
 public enum EffectKind {
+	AIMING,
 	/** Blood lust (orc witches)(sucks) */
 	BLOOD_LUST,
 	/** Cooldown of dash move */
@@ -46,6 +47,8 @@ public enum EffectKind {
 	POISONED,
 	/** Poisonous */
 	MASTER_OF_RATS_POISONOUS,
+	/** Reloading something */
+	RELOADING,
 	/** Fury effect from a totem (doesn't stack) */
 	TOTEM_FURY,
 	/** Regeneration effect from a totem */
@@ -90,6 +93,7 @@ public enum EffectKind {
 		case PERMANENTLY_TELEPATHIC:
 		case PROTECTION:
 			return EffectCategory.LASTING;
+		case AIMING:
 		case BLOOD_LUST:
 		case DASH_COOLDOWN:
 		case FURY:
@@ -101,6 +105,7 @@ public enum EffectKind {
 		case PARALYSIS:
 		case POISON_IMMUNE:
 		case POISONED:
+		case RELOADING:
 		case SLOWNESS:
 		case SPECIAL_ATTACK_COOLDOWN:
 		case TELEPATHY:
@@ -127,12 +132,14 @@ public enum EffectKind {
 			return 50;
 		case POISON_IMMUNE:
 			return PotionSolver.POISON_IMMUNITY_DURATION;
+		case AIMING: // duration should be specified by adder of effect
 		case BLOOD_LUST:
 		case ON_FIRE:
 		case PROTECTION:
 		case PARALYSIS:
 		case PERMANENTLY_TELEPATHIC:
 		case MASTER_OF_RATS_POISONOUS:
+		case RELOADING:
 		case TOTEM_FURY:
 		case TOTEM_REGENERATION:
 		case TOTEM_HASTE:
@@ -156,6 +163,7 @@ public enum EffectKind {
 		case SLOWNESS:
 		case SPECIAL_ATTACK_COOLDOWN:
 			return true;
+		case AIMING:
 		case BLOOD_LUST:
 		case FURY:
 		case HATCHING:
@@ -166,6 +174,7 @@ public enum EffectKind {
 		case MASTER_OF_RATS_POISONOUS:
 		case POISON_IMMUNE:
 		case PROTECTION:
+		case RELOADING:
 		case STONE_HEART:
 		case TELEPATHY:
 		case TOTEM_FURY:
@@ -184,10 +193,12 @@ public enum EffectKind {
 	 */
 	public boolean isRemovedByNegationPotion(boolean description) {
 		switch (this) {
+		case AIMING:
 		case DASH_COOLDOWN:
 		case LAYING_EGG:
 		case PERMANENTLY_TELEPATHIC:
 		case POISON_IMMUNE:
+		case RELOADING:
 		case SPECIAL_ATTACK_COOLDOWN:
 		case STONE_HEART:
 		case MASTER_OF_RATS_POISONOUS:
@@ -219,6 +230,7 @@ public enum EffectKind {
 
 	public boolean stacks() {
 		switch (this) {
+		case AIMING:
 		case BLOOD_LUST:
 		case DASH_COOLDOWN:
 		case HATCHING:
@@ -231,6 +243,7 @@ public enum EffectKind {
 		case MASTER_OF_RATS_POISONOUS:
 		case PROTECTION:
 		case POISON_IMMUNE:
+		case RELOADING:
 		case SLOWNESS:
 		case SPECIAL_ATTACK_COOLDOWN:
 		case STONE_HEART:
@@ -256,6 +269,7 @@ public enum EffectKind {
 		case POISONED:
 		case MASTER_OF_RATS_POISONOUS:
 			return RunicKind.POISON;
+		case AIMING:
 		case BLOOD_LUST:
 		case DASH_COOLDOWN:
 		case FURY:
@@ -266,6 +280,7 @@ public enum EffectKind {
 		case ON_FIRE:
 		case PERMANENTLY_TELEPATHIC:
 		case PROTECTION:
+		case RELOADING:
 		case SLOWNESS:
 		case SPECIAL_ATTACK_COOLDOWN:
 		case STONE_HEART:
@@ -294,6 +309,10 @@ public enum EffectKind {
 		IColor base = null;
 
 		switch (this) {
+		case AIMING:
+			return Colors.PROTECTION;
+		case RELOADING:
+			return com.hgames.lib.color.Colors.WHITE;
 		case BLOOD_LUST:
 		case DASH_COOLDOWN:
 			base = RunicKind.FORCE.getColor();

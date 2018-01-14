@@ -444,6 +444,7 @@ public class PotionSolver<T> extends ThrowableItemSolver<T, Potion> {
 		attrs.removeEffect(tek);
 
 		switch (tek) {
+		case AIMING:
 		case BLOOD_LUST:
 		case DASH_COOLDOWN:
 		case ON_FIRE:
@@ -454,6 +455,7 @@ public class PotionSolver<T> extends ThrowableItemSolver<T, Potion> {
 		case PARALYSIS:
 		case POISONED:
 		case PROTECTION:
+		case RELOADING:
 		case SLOWNESS:
 		case SPECIAL_ATTACK_COOLDOWN:
 		case STONE_HEART:

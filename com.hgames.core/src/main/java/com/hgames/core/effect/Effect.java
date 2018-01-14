@@ -128,6 +128,21 @@ public class Effect implements HEffect, Serializable {
 		return inProgress;
 	}
 
+	/** @return The sum of the remaining durations */
+	public int getSumRemainings() {
+		int result = 0;
+		if (inProgress == null)
+			return result;
+		final int sz = inProgress.size();
+		/*
+		 * Not ideal on a LinkedList I know, but better than allocating; because the
+		 * list is always small.
+		 */
+		for (int i = 0; i < sz; i++)
+			result += inProgress.get(i).fst;
+		return result;
+	}
+
 	@Override
 	public boolean shouldBeRemoved() {
 		if (inProgress == null || inProgress.isEmpty())
