@@ -17,8 +17,10 @@ import static com.hgames.core.monster.MKind.MOTHER_OF_SPIDERS;
 import static com.hgames.core.monster.MKind.MOUNTAIN_TROLL;
 import static com.hgames.core.monster.MKind.MUD_GOLEM;
 import static com.hgames.core.monster.MKind.OGRE;
+import static com.hgames.core.monster.MKind.OGRE_ARTILLERYMAN;
 import static com.hgames.core.monster.MKind.OGRE_SHAMAN;
 import static com.hgames.core.monster.MKind.ORC;
+import static com.hgames.core.monster.MKind.ORC_CROSSBOWMAN;
 import static com.hgames.core.monster.MKind.ORC_SHAMAN;
 import static com.hgames.core.monster.MKind.ORC_WITCH;
 import static com.hgames.core.monster.MKind.RAT;
@@ -86,9 +88,13 @@ public class DMNewNewMonsterGenerator implements HMonstersGenerator, Serializabl
 	private static final IMonstersGroupGenerator<MKind, IAnimate> BABY_DRAGONS;
 	private static final IMonstersGroupGenerator<MKind, IAnimate> GOBLINS_SPICING = or(GOBLIN_ARCHER, GOBLIN_LEADER,
 			GOBLIN_NINJA, GOBLIN_NECROMANCER);
-	private static final IMonstersGroupGenerator<MKind, IAnimate> ORCS_SPICING = or(ORC_SHAMAN, ORC_WITCH);
-	private static final IMonstersGroupGenerator<MKind, IAnimate> ORCS_HOT_SPICING = or(ORC_SHAMAN, ORC_WITCH, OGRE,
-			URUK_HAI);
+	private static final IMonstersGroupGenerator<MKind, IAnimate> ORCS_SPICING = or(ORC_CROSSBOWMAN, ORC_SHAMAN,
+			ORC_WITCH);
+	private static final IMonstersGroupGenerator<MKind, IAnimate> ORCS_HOT_SPICING = or(ORC_CROSSBOWMAN, ORC_SHAMAN,
+			ORC_WITCH, OGRE, URUK_HAI);
+	private static final IMonstersGroupGenerator<MKind, IAnimate> OGRE_SPICING = or(OGRE_ARTILLERYMAN, OGRE_SHAMAN);
+	private static final IMonstersGroupGenerator<MKind, IAnimate> OGRE_ROULETTE = roulette3(OGRE, OGRE_SPICING);
+
 	/** The disjunction of all possible totems */
 	private static final IMonstersGroupGenerator<MKind, IAnimate> TOTEMS;
 
@@ -125,7 +131,7 @@ public class DMNewNewMonsterGenerator implements HMonstersGenerator, Serializabl
 
 	private static final long serialVersionUID = -2192333840171035791L;
 
-	// FIXME Add PINK_SPIDER
+	// TODO Add CHAOS_DWARF_HANDGUNNER
 
 	public DMNewNewMonsterGenerator(RNG stable) {
 		this.generateds = EnumMultiset.noneOf(MKind.class);
@@ -298,7 +304,7 @@ public class DMNewNewMonsterGenerator implements HMonstersGenerator, Serializabl
 			table.add(roulette(GOBLIN, GOBLINS_SPICING), 3);
 			table.add(KNIGHT, 1);
 			table.add(KOBOLD, 1);
-			table.add(roulette(ORC, ORC_SHAMAN), 4);
+			table.add(roulette(ORC, or(ORC_CROSSBOWMAN, ORC_SHAMAN)), 4);
 			final IMonstersGroupGenerator<MKind, IAnimate> totemg = or(getTotemGroup(TotemAdorators.KOBOLDS),
 					getTotemGroup(TotemAdorators.GOBLINS));
 			return MonstersGenerator.create(maybe(totemg, 3), or(table));
@@ -350,7 +356,7 @@ public class DMNewNewMonsterGenerator implements HMonstersGenerator, Serializabl
 			table.add(MUD_GOLEM, 2);
 			table.add(ORC, 2);
 			/* First depth with OGRE_SHAMAN, used in DMItemGenerator */
-			table.add(roulette3(OGRE, OGRE_SHAMAN), 3);
+			table.add(OGRE_ROULETTE, 3);
 			table.add(BLACK_SPIDER, 1);
 			table.add(TOTEMS, 1);
 			table.add(URUK_HAI, 2);
@@ -360,7 +366,7 @@ public class DMNewNewMonsterGenerator implements HMonstersGenerator, Serializabl
 			table.add(BABY_DRAGONS, 1);
 			table.add(MUD_GOLEM, 1);
 			table.add(ORC, 2);
-			table.add(roulette3(OGRE, OGRE_SHAMAN), 4);
+			table.add(OGRE_ROULETTE, 4);
 			table.add(BLACK_SPIDER, 1);
 			table.add(TOTEMS, 1);
 			table.add(TROLL, 1);
@@ -370,7 +376,7 @@ public class DMNewNewMonsterGenerator implements HMonstersGenerator, Serializabl
 			final ProbabilityTable<IMonstersGroupGenerator<MKind, IAnimate>> table = ProbabilityTable.create(5);
 			table.add(MUD_GOLEM, 1);
 			table.add(ORC, 1);
-			table.add(roulette3(OGRE, OGRE_SHAMAN), 3);
+			table.add(OGRE_ROULETTE, 3);
 			table.add(BLACK_SPIDER, 1);
 			table.add(TROLL, 1);
 			table.add(URUK_HAI, 1);
@@ -380,7 +386,7 @@ public class DMNewNewMonsterGenerator implements HMonstersGenerator, Serializabl
 			table.add(BLACK_SPIDER, 1);
 			table.add(MUD_GOLEM, 1);
 			table.add(MOTHER_OF_SPIDERS, 1);
-			table.add(roulette3(OGRE, OGRE_SHAMAN), 2);
+			table.add(OGRE_ROULETTE, 2);
 			table.add(TROLL, 2);
 			table.add(MOUNTAIN_TROLL, 2);
 			table.add(URUK_HAI, 1);

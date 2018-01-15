@@ -5,6 +5,7 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 
+import com.hgames.core.Directions;
 import com.hgames.core.Utils;
 import com.hgames.core.gridelement.IAnimate;
 import com.hgames.core.gridelement.IMapCellAffector;
@@ -369,15 +370,13 @@ public interface IAnimation {
 		public static IAnimation create(List<? extends IAnimation> animations) {
 			switch (animations.size()) {
 			case 0:
-				return new Sequence(Collections.<IAnimation>emptyList());
+				return new Nop();
 			case 1:
 				return animations.iterator().next();
 			default:
 				return new IAnimation.Sequence(animations);
 			}
 		}
-
-		private static final Direction[] DIR_BUF = new Direction[Direction.values().length];
 
 		/**
 		 * @param duration
@@ -386,23 +385,7 @@ public interface IAnimation {
 		 */
 		public static IAnimation createNineSparks(Level<?> level, float duration, Coord center, IColor tinter,
 				RNG detail) {
-			final List<Tint> subs = new ArrayList<Tint>(10);
-
-			detail.shuffle(Direction.values(), DIR_BUF);
-
-			/* No delay for the first one */
-			subs.add(new Tint(level, 0f, center, tinter, false));
-			for (Direction d : DIR_BUF) {
-				if (d == Direction.NONE)
-					continue;
-				final boolean neg = detail.nextBoolean();
-				final int off = detail.nextInt(26);
-				final int noise = (neg ? -1 : 1) * off;
-				subs.add(new Tint(level, duration, center.translate(d), ImmutableIColor.whiteify(tinter, 50 + noise),
-						false));
-			}
-			assert subs.size() <= 10;
-			return create(subs);
+			return createNSparks(level, duration, center, tinter, detail, 10);
 		}
 
 		public static IAnimation createNineSparks(Level<?> level, Coord center, IColor tinter, RNG detail) {
@@ -470,6 +453,41 @@ public interface IAnimation {
 				i++;
 			}
 			assert subs.size() <= 9;
+			return create(subs);
+		}
+
+		/**
+		 * @param duration
+		 * @return An animation that tints the center of nine cells, and randomly tint
+		 *         members of the nine cells around this center.
+		 */
+		public static IAnimation createNSparks(Level<?> level, float duration, Coord center, IColor tinter, RNG detail,
+				int nbSparks) {
+			assert 0 <= nbSparks;
+			if (nbSparks <= 0) {
+				assert false;
+				return new Nop();
+			}
+
+			final List<Tint> subs = new ArrayList<Tint>(10);
+
+			detail.shuffleInPlace(Directions.OUTWARDS);
+
+			/* No delay for the first one: the center */
+			subs.add(new Tint(level, 0f, center, tinter, false));
+			int done = 1;
+			for (Direction d : Directions.OUTWARDS) {
+				assert done <= nbSparks;
+				if (nbSparks == done)
+					break;
+				final boolean neg = detail.nextBoolean();
+				final int off = detail.nextInt(26);
+				final int noise = (neg ? -1 : 1) * off;
+				subs.add(new Tint(level, duration, center.translate(d), ImmutableIColor.whiteify(tinter, 50 + noise),
+						Boolean.FALSE));
+				done++;
+			}
+			assert subs.size() <= 10;
 			return create(subs);
 		}
 

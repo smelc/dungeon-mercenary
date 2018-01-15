@@ -310,9 +310,8 @@ public enum EffectKind {
 
 		switch (this) {
 		case AIMING:
-			return Colors.PROTECTION;
 		case RELOADING:
-			return com.hgames.lib.color.Colors.WHITE;
+			return Colors.SHOOTER;
 		case BLOOD_LUST:
 		case DASH_COOLDOWN:
 			base = RunicKind.FORCE.getColor();

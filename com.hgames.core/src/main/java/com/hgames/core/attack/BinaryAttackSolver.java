@@ -146,6 +146,10 @@ public abstract class BinaryAttackSolver<T> extends IAttackSolver.Skeleton<T, IA
 	 * @return Whether the attack hits.
 	 */
 	protected boolean hits(/* @Nullable */ Weapon weapon, boolean first) {
+		if (weapon != null && weapon.getWeaponKind().isRangedWeapon()
+				&& attacker.toCoord().isAdjacent(attacked.toCoord()))
+			return false;
+
 		final Attributes attackedAttrs = attacked.getAttributes();
 		if (!attackedAttrs.discovered) {
 			/* #attacked wasn't discovered: he becomes discovered */

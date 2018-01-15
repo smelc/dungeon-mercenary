@@ -1,6 +1,7 @@
 package com.hgames.core.item.weapon;
 
 import com.hgames.core.Utils;
+import com.hgames.core.grid.Constants;
 import com.hgames.core.item.IRunic;
 import com.hgames.core.item.IRunic.RunicKind;
 import com.hgames.core.item.IRunics;
@@ -354,6 +355,19 @@ public interface Weapon extends Item, ItemWithRunics {
 			throw Exceptions.newUnmatchedISE(this);
 		}
 
+		public char getProjectileSymbol() {
+			switch (this) {
+			case BOW:
+			case CROSSBOW:
+				return Constants.WEAPON;
+			case CANON:
+				return Constants.SHIELD;
+			case MUSKET:
+				return ';';
+			}
+			throw Exceptions.newUnmatchedISE(this);
+		}
+
 		public int getReloadTime() {
 			switch (this) {
 			case BOW:
@@ -364,6 +378,20 @@ public interface Weapon extends Item, ItemWithRunics {
 				return 3;
 			case MUSKET:
 				return 2;
+			}
+			throw Exceptions.newUnmatchedISE(this);
+		}
+
+		/** @return The number of adjacent cells to black tint when shooting */
+		public int getShootTints() {
+			switch (this) {
+			case BOW:
+			case CROSSBOW:
+				return 0;
+			case CANON:
+				return 8;
+			case MUSKET:
+				return 5;
 			}
 			throw Exceptions.newUnmatchedISE(this);
 		}

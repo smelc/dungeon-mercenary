@@ -52,6 +52,7 @@ import com.hgames.lib.GwtIncompatible;
 import com.hgames.lib.choice.DoublePriorityCell;
 import com.hgames.lib.choice.PriorityCell;
 import com.hgames.lib.collection.Unions;
+import com.hgames.lib.color.Colors;
 import com.hgames.rhogue.Tags;
 import com.hgames.rhogue.ai.SkeletalAI;
 import com.hgames.rhogue.level.ILevel;
@@ -774,19 +775,29 @@ public abstract class AIForAll<T> extends SkeletalAI<IAnimate> {
 			/* Time to shoot! */
 			attrs.removeEffect(EffectKind.AIMING);
 		}
-		final HColorCenter<T> hcc = game.getColorCenter();
-		final T color = hcc.getWhite();
-		final Runnable post = new RangedAttackSolver<T>(game, animate, target, weapon);
-		float duration = 0.15f;
-		for (int i = 0; i < dist && duration < 0.3f; i++)
-			duration += 0.025f;
-		game.addProjectileAnimation(0, acoord, weapon.toDraw(), tcoord, color, duration, true, post, null, false);
+		/* We're good to go, we shouldn't fail anymore */
 		final int reloadTime = rwk.getReloadTime();
 		if (0 < reloadTime) {
 			final Attributes attrs = animate.getAttributes();
 			final boolean some = attrs.removeEffect(EffectKind.RELOADING);
 			assert !some;
 			attrs.addTemporaryEffect(EffectKind.RELOADING, reloadTime);
+		}
+		final HColorCenter<T> hcc = game.getColorCenter();
+		final T color = hcc.getWhite();
+		final Runnable post = new RangedAttackSolver<T>(game, animate, target, weapon);
+		float duration = 0.15f;
+		for (int i = 0; i < dist && duration < 0.3f; i++)
+			duration += 0.025f;
+		duration *= rwk.getDurationMultiplier();
+		game.addProjectileAnimation(0, acoord, rwk.getProjectileSymbol(), tcoord, color, duration, true, post, null,
+				false);
+		final int nbSparks = rwk.getShootTints();
+		if (0 < nbSparks) {
+			assert 1 < nbSparks;
+			final IAnimation sparks = IAnimation.Sequence.createNSparks(level, -1, acoord, Colors.BLACK,
+					game.getDetailRNG(), nbSparks);
+			game.getAnimationsPerformer().enqueueAnimation(sparks);
 		}
 		return true;
 	}

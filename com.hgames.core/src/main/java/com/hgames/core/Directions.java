@@ -16,11 +16,19 @@ public class Directions {
 	/** A copy of {@link Direction#OUTWARDS}, that can be freely shuffled */
 	public static final Direction[] OUTWARDS;
 
+	/** A copy of {@link Direction#values()}, that can be freely shuffled */
+	public static final Direction[] VALUES;
+
 	static {
 		OUTWARDS = new Direction[Direction.OUTWARDS.length];
 		int i = 0;
 		for (Direction dir : Direction.OUTWARDS)
 			OUTWARDS[i++] = dir;
+
+		VALUES = new Direction[Direction.values().length];
+		i = 0;
+		for (Direction dir : Direction.values())
+			VALUES[i++] = dir;
 	}
 
 	/**

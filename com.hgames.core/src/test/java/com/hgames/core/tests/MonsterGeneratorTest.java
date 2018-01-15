@@ -9,6 +9,7 @@ import java.util.List;
 import com.hgames.core.dungeonmercenary.DMMonsterGenerator;
 import com.hgames.core.dungeonmercenary.DMNewNewMonsterGenerator;
 import com.hgames.core.gridelement.IAnimate;
+import com.hgames.core.level.Level;
 import com.hgames.core.messages.IMessages;
 import com.hgames.core.messages.english.EnglishMessages;
 import com.hgames.core.monster.MKind;
@@ -28,27 +29,32 @@ public class MonsterGeneratorTest {
 
 	public static void main(String[] args) {
 		final IMessages msgs = new EnglishMessages();
-		for (int depth = 2; depth <= 4; depth++) {
+		for (int depth = 2; depth <= Level.MAX_DEPTH; depth++) {
 			System.out.println("=== Depth " + depth + " ===");
 			for (int seed = 32; seed < 38; seed++) {
 				System.out.println(" --- Seed " + seed + "---");
-				generateMonsters(" ", msgs, seed, depth);
+				generateMonsters(" ", msgs, seed, depth, false, true);
 			}
 		}
 	}
 
-	private static void generateMonsters(String indent, IMessages msgs, int seed, int depth) {
+	private static void generateMonsters(String indent, IMessages msgs, int seed, int depth, boolean old,
+			boolean new_) {
 		final RNG rng = new RNG(seed);
 		final MonstersFactory mf = MonstersFactory.get();
 
-		final DMMonsterGenerator gen = new DMMonsterGenerator(mf, depth);
-		print(indent, gen.getClass(), msgs, gen.getMonsters(rng, NB_MONSTERS), depth);
+		if (old) {
+			final DMMonsterGenerator gen = new DMMonsterGenerator(mf, depth);
+			print(indent, gen.getClass(), msgs, gen.getMonsters(rng, NB_MONSTERS), depth);
+		}
 
-		final IMonstersGenerator<MKind, IAnimate> newGen = new DMNewNewMonsterGenerator(rng)
-				.getDepthSpecificGenerator(depth, false);
-		final List<IAnimate> acc = new ArrayList<IAnimate>(NB_MONSTERS);
-		newGen.generate(mf, rng, acc, NB_MONSTERS);
-		print(indent, newGen.getClass(), msgs, acc, depth);
+		if (new_) {
+			final IMonstersGenerator<MKind, IAnimate> newGen = new DMNewNewMonsterGenerator(rng)
+					.getDepthSpecificGenerator(depth, false);
+			final List<IAnimate> acc = new ArrayList<IAnimate>(NB_MONSTERS);
+			newGen.generate(mf, rng, acc, NB_MONSTERS);
+			print(indent, newGen.getClass(), msgs, acc, depth);
+		}
 	}
 
 	private static void print(String indent, Class<?> clazz, IMessages msgs, Collection<IAnimate> monsters, int depth) {

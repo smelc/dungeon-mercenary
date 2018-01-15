@@ -30,6 +30,7 @@ public class Colors {
 	public static final IColor PEDESTAL = new ImmutableIColor(148, 18, 93);
 	public static final IColor PROTECTION = new ImmutableIColor(255, 168, 0);
 	public static final IColor REGENERATION = LIFE;
+	public static final IColor SHOOTER = PROTECTION;
 	public static final IColor STONE_HEART = new ImmutableIColor(137, 137, 137);
 	public static final IColor STONE_HEART_DARKER = ImmutableIColor.newUniformOpaque(67);
 	public static final IColor TELEPATHY = new ImmutableIColor(25, 75, 215);

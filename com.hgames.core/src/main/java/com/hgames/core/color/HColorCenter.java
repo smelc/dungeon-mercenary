@@ -768,7 +768,7 @@ public interface HColorCenter<T> extends IColorCenter<T> {
 			case GOBLIN_ARCHER:
 			case ORC_CROSSBOWMAN:
 			case OGRE_ARTILLERYMAN:
-				return get(Colors.PROTECTION);
+				return get(Colors.SHOOTER);
 			case GOBLIN_ASSASSIN:
 				return goblinAssassin;
 			case GOBLIN_KING:
