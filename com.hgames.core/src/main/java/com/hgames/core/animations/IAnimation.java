@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 import com.hgames.core.Directions;
 import com.hgames.core.Utils;
@@ -754,6 +755,11 @@ public interface IAnimation {
 	public static final class Breath extends AtomicAnimation {
 
 		public final Map<Integer, List<Coord>> distance2Cells;
+		/**
+		 * Members of {@link #distance2Cells} that are NOT visible by players, or null
+		 * if none. They are affected by {@link #affector} by aren't tinted.
+		 */
+		public /* @Nullable */ Set<Coord> notVisibleByPlayers;
 
 		public final IColor color;
 

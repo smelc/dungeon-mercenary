@@ -7,6 +7,7 @@ import java.util.HashMap;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.scenes.scene2d.Action;
@@ -346,7 +347,10 @@ public class AnimationsPerformer implements IAnimationsPerformer {
 		}
 		assert level != null || todo.getAnimationKind() == AnimationKind.NOP;
 
-		Collection<CoordNDouble> application = null;
+		/* @Nullable */ List<CoordNDouble> application = null;
+		/* Cells on which animation should be done (but the affector should be done!) */
+		/* Should be a subset of application's Coords. Is absolute. */
+		/* @Nullable */ Set<Coord> skipTint = null;
 		/* An optional Map to specify extra delay for tinting a cell */
 		Map<Coord, Float> customDelay = null;
 
@@ -372,6 +376,7 @@ public class AnimationsPerformer implements IAnimationsPerformer {
 				}
 			}
 			tinter = cc.get(b.color);
+			skipTint = b.notVisibleByPlayers;
 			break;
 		}
 		case BEAM:
@@ -460,8 +465,13 @@ public class AnimationsPerformer implements IAnimationsPerformer {
 
 		if (post != null || affector != null) {
 			float max = 0;
-			for (CoordNDouble abs : application) {
-				assert abs != null;
+			final int asz = application.size();
+			for (int i = 0; i < asz; i++) {
+				final CoordNDouble abs = application.get(i);
+				if (abs == null) {
+					assert false;
+					continue;
+				}
 				final CoordNDouble cnd = absolute2Relative.get(abs);
 				if (cnd == null)
 					continue;
@@ -488,11 +498,16 @@ public class AnimationsPerformer implements IAnimationsPerformer {
 				if (DEBUG)
 					Global.infoLog(Tags.ANIMATIONS,
 							"Posting runnable: " + post.toString() + " with delay: " + postDelay);
-				game.mapBGPanel.addAction(Actions.sequence(Actions.delay(postDelay), Actions.run(post)));
+				game.mapBGPanel.addAction(delayAction(postDelay, Actions.run(post)));
 			}
 		} else {
-			for (CoordNDouble abs : application) {
-				assert abs != null;
+			final int asz = application.size();
+			for (int i = 0; i < asz; i++) {
+				final CoordNDouble abs = application.get(i);
+				if (abs == null) {
+					assert false;
+					continue;
+				}
 				final CoordNDouble cnd = absolute2Relative.get(abs);
 				if (cnd == null)
 					continue;
@@ -509,14 +524,14 @@ public class AnimationsPerformer implements IAnimationsPerformer {
 					 */
 					extraDelay = customDelay.containsKey(abs.c) ? customDelay.get(abs.c) : 0f;
 				put(level, abs.c, x, y, tinter, delay + extraDelay, duration, affector,
-						lastToTerminate == abs ? post : null);
+						skipTint, lastToTerminate == abs ? post : null);
 			}
 		}
 	}
 
 	private void put(final Level<?> level, final Coord absolute, int relativex, int relativey, Color tinter,
 			float delay, float duration, final /* @Nullable */ IMapCellAffector affector,
-			final /* @Nullable */ Runnable post) {
+			/* @Nullable */ Collection<Coord> skipTint, final /* @Nullable */ Runnable post) {
 		final Runnable raffector = affector == null ? null : new Runnable() {
 			@Override
 			public void run() {
@@ -526,7 +541,7 @@ public class AnimationsPerformer implements IAnimationsPerformer {
 			}
 		};
 
-		final Runnable runnable;
+		final /* @Nullable */ Runnable runnable;
 		if (post == null)
 			runnable = raffector;
 		else if (raffector == null)
@@ -542,7 +557,14 @@ public class AnimationsPerformer implements IAnimationsPerformer {
 			};
 		}
 
-		game.mapBGPanel.tint(delay, relativex, relativey, tinter, duration, runnable);
+		if (skipTint == null || !skipTint.contains(absolute))
+			game.mapBGPanel.tint(delay, relativex, relativey, tinter, duration, runnable);
+		else {
+			assert skipTint.contains(absolute);
+			if (runnable != null)
+				game.mapBGPanel.addAction(delayAction(delay, Actions.run(runnable)));
+			/* else nothing to do */
+		}
 	}
 
 	/**
@@ -597,12 +619,14 @@ public class AnimationsPerformer implements IAnimationsPerformer {
 	 * @return {@code application} translated into the game's actual viewport. May
 	 *         be smaller than {@code application}.
 	 */
-	private Map<CoordNDouble, CoordNDouble> toViewPort(Collection<? extends CoordNDouble> application,
+	private Map<CoordNDouble, CoordNDouble> toViewPort(List<? extends CoordNDouble> application,
 			int viewPortWidth, int viewPortHeight) {
-		final Map<CoordNDouble, CoordNDouble> result = new HashMap<CoordNDouble, CoordNDouble>(application.size());
+		final int asz = application.size();
+		final Map<CoordNDouble, CoordNDouble> result = new HashMap<CoordNDouble, CoordNDouble>(asz);
 
 		final GameExtras<Color> gextras = game.getExtras();
-		for (CoordNDouble entry : application) {
+		for (int i = 0; i < asz; i++) {
+			final CoordNDouble entry = application.get(i);
 			final Coord relative = gextras.absoluteToSquidMapViewPort(entry.c);
 			if (relative == null)
 				/* Unavailable */

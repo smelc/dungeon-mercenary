@@ -47,20 +47,22 @@ import com.hgames.core.item.spell.Spell.ProjectileSpellKind;
 import com.hgames.core.item.spell.Spell.SpellKind;
 import com.hgames.core.item.weapon.IWeaponDamage;
 import com.hgames.core.level.BarrelKind;
+import com.hgames.core.level.ILevelFovService;
 import com.hgames.core.level.Level;
 import com.hgames.core.level.Level.DestroyKind;
 import com.hgames.core.messages.IMessages;
 import com.hgames.core.monster.AI;
 import com.hgames.core.monster.AI.AIState;
-import com.hgames.core.monster.mkinds.DragonColor;
 import com.hgames.core.monster.MKind;
 import com.hgames.core.monster.MonstersFactory;
+import com.hgames.core.monster.mkinds.DragonColor;
 import com.hgames.core.pool.HPool;
 import com.hgames.core.scheduling.MonsterTurnEvent;
 import com.hgames.core.team.Team;
 import com.hgames.lib.choice.DoublePriorityCell;
 import com.hgames.lib.collection.Union;
 import com.hgames.lib.collection.pair.Pair;
+import com.hgames.lib.collection.set.Sets;
 import com.hgames.lib.color.Colors;
 import com.hgames.lib.color.IColor;
 import com.hgames.lib.color.ImmutableIColor;
@@ -368,7 +370,16 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 				asap &= affector.affect(c, mc, true);
 		}
 
+		final ILevelFovService fovService = level.getFovService();
 		final IAnimation.Breath anim = new IAnimation.Breath(level, distance2Cells, color, false);
+		for (CoordNDouble cnd : area) {
+			if (!fovService.visibleByPlayersFOV(cnd.c)) {
+				if (anim.notVisibleByPlayers == null)
+					anim.notVisibleByPlayers = Sets.newHashSet();
+				anim.notVisibleByPlayers.add(cnd.c);
+			}
+		}
+
 		if (asap) {
 			/* Avoid locking the game: do effect asap */
 			for (CoordNDouble cnd : area) {
