@@ -52,6 +52,7 @@ import com.hgames.core.gridelement.IMapCellAffector;
 import com.hgames.core.highscores.HighScore;
 import com.hgames.core.item.Item;
 import com.hgames.core.item.spell.Spell;
+import com.hgames.core.level.ILevelFovService;
 import com.hgames.core.level.Level;
 import com.hgames.core.level.LevelUtils;
 import com.hgames.core.messages.IMessages;
@@ -1187,11 +1188,11 @@ public final class GDXGame extends Game<Color> {
 			Global.infoLog(Tags.GAME, "Projectile will fly from " + srcx + "," + srcy + " to " + dstx + "," + dsty);
 
 		final String str = String.valueOf(sym);
-		final Actor a = tcf.makeActor(str, color);
+		final Actor actor = tcf.makeActor(str, color);
 
-		a.setPosition(srcx, srcy);
+		actor.setPosition(srcx, srcy);
 		final SquidPanel spTarget = mapBGPanel;
-		spTarget.addActor(a);
+		spTarget.addActor(actor);
 		final IColor ic = colorCenter.toIColor(color);
 		final IColor tint = new ImmutableIColor(ic.getRed(), ic.getGreen(), ic.getBlue(), 50);
 		final MoveToAction moveTo = new MoveToAction() {
@@ -1212,6 +1213,11 @@ public final class GDXGame extends Game<Color> {
 				final Coord cellCenter = Coord.get(MapInputListener.xToSquidMapCell(sizeManager, current, gdxCenter.x),
 						MapInputListener.yToSquidMapCell(sizeManager, current, gdxCenter.y));
 
+				final ILevelFovService fovService = current.getFovService();
+				// Do not draw if not in FOV of players
+				final boolean visible = Boolean.TRUE.equals(fovService.visibleByPlayersFOV(cellCenter));
+				actor.setVisible(visible);
+
 				if (affector != null) {
 					final boolean added = affected.add(cellCenter);
 					if (added && current.grid.isInGrid(cellCenter))
@@ -1224,7 +1230,7 @@ public final class GDXGame extends Game<Color> {
 				final IAnimationsPerformer aperformer = getAnimationsPerformer();
 				for (Direction dir : Direction.OUTWARDS) {
 					final Coord around = cellCenter.translate(dir);
-					if (lit.add(around)) {
+					if (lit.add(around) && Boolean.TRUE.equals(fovService.visibleByPlayersFOV(around))) {
 						/* Cell wasn't lit yet */
 						aperformer.enqueueAnimation(new IAnimation.Tint(current, 0.2f, around, tint, null));
 					}
@@ -1233,7 +1239,7 @@ public final class GDXGame extends Game<Color> {
 		};
 		moveTo.setPosition(dstx, dsty);
 		moveTo.setDuration(duration);
-		final Action recall = animationsPerformer.addGdxAnimatedActor(a, destIsMapViewPortDependent ? moveTo : null);
+		final Action recall = animationsPerformer.addGdxAnimatedActor(actor, destIsMapViewPortDependent ? moveTo : null);
 		final Action[] sequence = new Action[3 + (0 < delay ? 1 : 0) + (post == null ? 0 : 1)];
 		int i = 0;
 		if (0 < delay)
@@ -1244,7 +1250,7 @@ public final class GDXGame extends Game<Color> {
 		final MustRunnable mr = new MustRunnable() {
 			@Override
 			protected void run0() {
-				spTarget.removeActor(a);
+				spTarget.removeActor(actor);
 				/* So that the actor disappears */
 				requestRendering();
 			}
@@ -1252,7 +1258,7 @@ public final class GDXGame extends Game<Color> {
 		animationsPerformer.addMustRun(mr);
 		sequence[i++] = Actions.run(mr);
 		sequence[i++] = recall;
-		a.addAction(Actions.sequence(sequence));
+		actor.addAction(Actions.sequence(sequence));
 	}
 
 	private void addInventoryPanelMoveAnimation(final /* @Nullable */ Stage toAddTo,

@@ -526,7 +526,7 @@ public enum MKind implements IMonstersGenerator<MKind, IAnimate>, IMonstersGroup
 		case YOUNG_VAMPIRE:
 		case URUK_HAI:
 		case WOLF:
-			break;
+			return true;
 		}
 		throw Utils.newUnmatchedISE(this);
 	}
