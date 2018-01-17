@@ -50,8 +50,8 @@ public abstract class YesNoPanel extends ConcreteTextAndChoicesPanel {
 			no();
 			return;
 		default:
-			Global.errLog(Tags.MENUS, "Unrecognized button index in instance of " + getClass().getSimpleName()
-					+ ": " + buttonIndex);
+			Global.errLog(Tags.MENUS,
+					"Unrecognized button index in instance of " + getClass().getSimpleName() + ": " + buttonIndex);
 			return;
 		}
 	}
@@ -64,7 +64,7 @@ public abstract class YesNoPanel extends ConcreteTextAndChoicesPanel {
 
 	/**
 	 * What to do when the No button is selected. May also be called at
-	 * {@link #cancel()}.
+	 * {@link #cancel()}. You may close this panel for example.
 	 */
 	protected abstract void no();
 

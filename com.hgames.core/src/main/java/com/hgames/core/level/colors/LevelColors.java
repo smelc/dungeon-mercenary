@@ -28,6 +28,7 @@ public class LevelColors<C> implements ILevelColors<C> {
 	protected final Pair<C, C> healths;
 	protected final C openDoorsBG;
 	protected final C pedestalBG;
+	protected final C poisonFG;
 	protected final List<C> redCarpetBG;
 	protected final List<C> shallowWatersBG;
 	protected final List<C> shallowWatersFG;
@@ -53,7 +54,7 @@ public class LevelColors<C> implements ILevelColors<C> {
 	public LevelColors(List<C> wallsFG, List<C> wallsBG, List<C> floorsBG, List<C> grasses, Pair<C, C> healths,
 			List<C> deepWatersBG, List<C> deepWatersFG, List<C> shallowWatersBG, List<C> shallowWatersFG,
 			/* @Nullable */ C doorsFG, /* @Nullable */ C openDoorsBG, List<C> closedDoorsBG, C tomb, C torch,
-			List<C> redCarpetBG, C chasmBG, C chasmFG, C chasmNeighborBG, C pedestalBG) {
+			List<C> redCarpetBG, C chasmBG, C chasmFG, C chasmNeighborBG, C pedestalBG, C poisonFG) {
 		this.chasmBG = chasmBG;
 		this.chasmFG = chasmFG;
 		this.chasmNeighborBG = chasmNeighborBG;
@@ -66,6 +67,7 @@ public class LevelColors<C> implements ILevelColors<C> {
 		this.healths = healths;
 		this.openDoorsBG = openDoorsBG == null ? wallsBG.get(0) : openDoorsBG;
 		this.pedestalBG = pedestalBG;
+		this.poisonFG = poisonFG;
 		this.redCarpetBG = redCarpetBG;
 		this.shallowWatersBG = shallowWatersBG;
 		this.shallowWatersFG = shallowWatersFG;
@@ -82,7 +84,7 @@ public class LevelColors<C> implements ILevelColors<C> {
 				applyFilter(f, deepWatersFG), applyFilter(f, shallowWatersBG), applyFilter(f, shallowWatersFG),
 				f.alter(doorsFG), f.alter(openDoorsBG), applyFilter(f, closedDoorsBG), f.alter(tomb), f.alter(torch),
 				applyFilter(f, redCarpetBG), f.alter(chasmBG), f.alter(chasmFG), f.alter(chasmNeighborBG),
-				f.alter(pedestalBG));
+				f.alter(pedestalBG), f.alter(poisonFG));
 	}
 
 	@Override
@@ -138,6 +140,11 @@ public class LevelColors<C> implements ILevelColors<C> {
 	@Override
 	public C getPedestalBG() {
 		return pedestalBG;
+	}
+
+	@Override
+	public C getPoisonFG() {
+		return poisonFG;
 	}
 
 	@Override

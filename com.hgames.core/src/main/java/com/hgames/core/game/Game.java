@@ -696,7 +696,7 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 			/* Effectively pick up */
 			final InventoryAddResult iar = inventory.add(item);
 			if (writePickup)
-				getMessageService().write(iar.equipped() ? global.messages.youEquip(item, iar.rightHand())
+				getMessageService().write(iar.equipped() ? global.messages.youEquip(item, iar.toHands())
 						: global.messages.youPickup(item));
 			return true;
 		} else {

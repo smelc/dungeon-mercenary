@@ -138,6 +138,8 @@ public interface IMessages extends com.hgames.rhogue.messages.IMessages {
 
 	public String areYouSureYouWantToThrowCastOnYourself(DistanceItem tosi);
 
+	public String isThatOkayWithYou();
+
 	public String cancelCast(SpellKind sk);
 
 	public String cancelExploreMode();
@@ -166,6 +168,15 @@ public interface IMessages extends com.hgames.rhogue.messages.IMessages {
 	public String youCannotUseASpecialAttackYet(int cooldown);
 
 	public IColoredString<IColor> youCannotCastThisSpellYet(/* @Nullable */ SpellKind sk, int cooldown);
+
+	/**
+	 * @param exactlyOne
+	 *            Whether exactly one item must be unequipped to wield
+	 *            {@code toEquip}
+	 * @param toEquip
+	 *            The item to equip is unequipping is done, or null
+	 */
+	public String youNeedToUnequip(boolean exactlyOne, ItemWithRunics toEquip);
 
 	public String transmute();
 
@@ -204,7 +215,9 @@ public interface IMessages extends com.hgames.rhogue.messages.IMessages {
 	 * @return The string put on the right of an item (a weapon or shield) when it
 	 *         is held by a hand.
 	 */
-	public String hand(boolean rightOrLeft);
+	public String hand(Hands hands);
+
+	public String twoHanded();
 
 	/**
 	 * @return The string put on the right of an armor when it is being worn.
@@ -526,7 +539,7 @@ public interface IMessages extends com.hgames.rhogue.messages.IMessages {
 	 */
 	public String youCannotUnequipNorDrop(Item i, boolean cursed);
 
-	public String youWield(Weapon item, boolean rightHand);
+	public String youWield(Weapon item, Hands hands);
 
 	public String slitThroatOf(IAnimate attacker, IAnimate attacked);
 
@@ -536,11 +549,11 @@ public interface IMessages extends com.hgames.rhogue.messages.IMessages {
 
 	public String youPut(Armor item);
 
-	public String youStrapOnYourArm(Shield s, boolean rightHand);
+	public String youStrapOnYourArm(Shield s);
 
 	public String youPutOnYourFinger(Ring r, boolean rightHand);
 
-	public String youEquip(Item item, boolean rightHand);
+	public String youEquip(Item item, Hands hands);
 
 	public String youCannotWield(Weapon item);
 
@@ -1006,6 +1019,13 @@ public interface IMessages extends com.hgames.rhogue.messages.IMessages {
 	public String presentRingActionKind(RingActionKind k);
 
 	public String presentEffectKind(EffectKind k, boolean pastPerfect);
+
+	/**
+	 * @author smelC
+	 */
+	static enum Hands {
+		BOTH, LEFT, RIGHT;
+	}
 
 	/**
 	 * Enum that makes sense for many languages.

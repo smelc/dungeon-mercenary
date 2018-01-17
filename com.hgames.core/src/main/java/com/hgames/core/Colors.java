@@ -28,6 +28,7 @@ public class Colors {
 	// public static final IColor PEDESTAL = new ImmutableIColor(219, 0, 126);
 	// public static final IColor PEDESTAL = new ImmutableIColor(221, 96, 168);
 	public static final IColor PEDESTAL = new ImmutableIColor(148, 18, 93);
+	public static final IColor POISON_FG = new ImmutableIColor(63, 217, 0);
 	public static final IColor PROTECTION = new ImmutableIColor(255, 168, 0);
 	public static final IColor REGENERATION = LIFE;
 	public static final IColor SHOOTER = PROTECTION;
@@ -39,7 +40,7 @@ public class Colors {
 	public static final IColor TOUGHNESS = new ImmutableIColor(255, 93, 0);
 	public static final IColor TOTEM_TOUGHNESS = TOUGHNESS;
 	public static final IColor WET = new ImmutableIColor(0, 0, 255);
-	public static final IColor WIELDED = new ImmutableIColor(30, 30, 30);
+	public static final IColor WIELDED = new ImmutableIColor(150, 150, 150);
 	public static final IColor YOUNG_VAMPIRE = new ImmutableIColor(94, 155, 255);
 
 	static {

@@ -68,7 +68,7 @@ public class ArmorSolver<U> extends ItemSolver<U, Armor> {
 				Global.errLog(Tags.GAME, "Unexpected state in " + getClass().getSimpleName() + "#equip()");
 		}
 
-		final InventoryEquipResult res = inventory.equip(item);
+		final InventoryEquipResult res = inventory.equip(item, false);
 		if (res.equipped) {
 			game.getMessageService().write(msgs.youPut(item));
 			setConsumeTurn();

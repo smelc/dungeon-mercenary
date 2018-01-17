@@ -139,6 +139,11 @@ public class DungeonPrepper implements Serializable {
 	 *            Give something non null to shuffle the result.
 	 * @return The rooms of this map. Generated on demand and then cached. A
 	 *         reference to this class' inner state is returned.
+	 * 
+	 *         <p>
+	 *         Consider checking {@link #isCloseToStart(Zone)} on members of the
+	 *         result;
+	 *         </p>
 	 */
 	public List<Zone> getAvailableRooms(RNG stable) {
 		if (availableRooms == null)

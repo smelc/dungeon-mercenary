@@ -51,6 +51,7 @@ import com.hgames.core.level.specialroom.SpecialRoomCreator;
 import com.hgames.core.level.specialroom.SpecialRoomCreatorInput;
 import com.hgames.core.level.specialroom.SpecialRoomCreatorResult;
 import com.hgames.core.level.specialroom.SpecialRoomZones;
+import com.hgames.core.level.specialroom.poisonous.PoisonousAreaKind;
 import com.hgames.core.monster.AI;
 import com.hgames.core.monster.MKind;
 import com.hgames.core.monster.MonstersFactory;
@@ -218,6 +219,12 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 	 */
 	List<Zone> redCarpetZones = null;
 
+	/**
+	 * Filled during level generation. Contains poisonous areas, that affect
+	 * foreground colors of cells. Left to null if none.
+	 */
+	EnumMap<PoisonousAreaKind, List<Zone>> poisonousAreas;
+
 	public transient Item phantom;
 
 	public final LevelExtras<T> extras = new LevelExtras<T>(this);
@@ -345,6 +352,7 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 		closeDoors(stable, detail, lg, mandatoryPath, doors, placedItems);
 
 		placement.placeGravas();
+		placement.placePoisonousAreas(pool, lg);
 		placement.placeBookshelfs();
 		placement.placeBenchs();
 

@@ -511,7 +511,7 @@ public final class GameMoveService<T> implements IGameMoveService<T> {
 						}
 						if (element.isPlayer()) {
 							if (iar.equipped())
-								ms.write(msgs.youEquip(item, iar.rightHand()));
+								ms.write(msgs.youEquip(item, iar.toHands()));
 							else {
 								ms.write(msgs.pickUpOnRackOrBookshelf(game.getPlayerService().players.size() == 1,
 										element.getName(), item, bookshelf));

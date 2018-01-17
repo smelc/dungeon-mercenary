@@ -474,6 +474,11 @@ public final class EnglishMessages extends MessagesSkeleton {
 	}
 
 	@Override
+	public String isThatOkayWithYou() {
+		return "Is that OK with you ?";
+	}
+
+	@Override
 	public String youCannotDiveIntoTheDepthsItWouldKillYou() {
 		return "Given your multiple wounds, you feel that jumping into the dark pit is too dangerous…";
 	}
@@ -507,6 +512,28 @@ public final class EnglishMessages extends MessagesSkeleton {
 			result.append(" turn" + (cooldown != 1 ? "s" : "") + ".", null);
 		}
 		return result;
+	}
+
+	@Override
+	public String youNeedToUnequip(boolean exactlyOne, ItemWithRunics toUnequip) {
+		final StringBuilder result = new StringBuilder();
+		if (toUnequip == null)
+			result.append("Y");
+		else {
+			result.append("To equip your ");
+			result.append(en_presentItemKind(toUnequip));
+			if (toUnequip instanceof Weapon && ((Weapon) toUnequip).getWeaponKind().isTwoHanded()) {
+				result.append(" (");
+				result.append(twoHanded());
+				result.append(")");
+			}
+			result.append(", y");
+		}
+		result.append("ou need to unequip the following item");
+		if (!exactlyOne)
+			result.append("s");
+		result.append(":");
+		return result.toString();
 	}
 
 	@Override
@@ -738,8 +765,21 @@ public final class EnglishMessages extends MessagesSkeleton {
 	}
 
 	@Override
-	public String hand(boolean rightOrLeft) {
-		return (rightOrLeft ? "right" : "left") + " hand";
+	public String hand(Hands hands) {
+		switch (hands) {
+		case BOTH:
+			return "in both hands";
+		case LEFT:
+			return "left hand";
+		case RIGHT:
+			return "right hand";
+		}
+		throw Exceptions.newUnmatchedISE(hands);
+	}
+
+	@Override
+	public String twoHanded() {
+		return "two-handed";
 	}
 
 	@Override
@@ -1255,16 +1295,31 @@ public final class EnglishMessages extends MessagesSkeleton {
 	}
 
 	@Override
-	public String youWield(Weapon item, boolean rightHand) {
+	public String youWield(Weapon item, Hands hands) {
 		final WeaponKind wk = item.getWeaponKind();
-		String result = "You wield the " + en_presentWeaponKind(wk);
-		if (!rightHand)
-			result += " in your left hand";
+		final StringBuilder result = new StringBuilder();
+		result.append("You wield the ");
+		result.append(en_presentWeaponKind(wk));
+		if (hands == null)
+			assert false;
+		else {
+			result.append(" ");
+			switch (hands) {
+			case BOTH:
+				result.append("in both hands");
+				break;
+			case LEFT:
+				result.append("in your left hand");
+				break;
+			case RIGHT:
+				result.append("in your right hand");
+				break;
+			}
+		}
 		if (wk.hasSpecialAttack())
-			result += ". Its special attack (requested with Alt) could be handy.";
-		else
-			result += ".";
-		return result;
+			result.append(". Its special attack (requested with Alt) could be handy");
+		result.append(".");
+		return result.toString();
 	}
 
 	@Override
@@ -1319,7 +1374,7 @@ public final class EnglishMessages extends MessagesSkeleton {
 	}
 
 	@Override
-	public String youStrapOnYourArm(Shield s, boolean rightHand) {
+	public String youStrapOnYourArm(Shield s) {
 		final StringBuilder result = new StringBuilder("You strap the ");
 		result.append(en_presentShieldKind(s.getShieldKind()));
 		result.append(" on your forearm.");
@@ -1337,14 +1392,25 @@ public final class EnglishMessages extends MessagesSkeleton {
 	}
 
 	@Override
-	public String youEquip(Item item, boolean rightHand) {
+	public String youEquip(Item item, Hands hands) {
 		switch (item.getItemKind()) {
 		case ARMOR:
 			return youPut((Armor) item);
 		case RING:
-			return youPutOnYourFinger((Ring) item, rightHand);
+			boolean right = true;
+			switch (hands) {
+			case RIGHT:
+				break;
+			case LEFT:
+				right = false;
+				break;
+			case BOTH:
+				Global.errLog(Tags.INVENTORY, "Equipping a ring on both hands");
+				break;
+			}
+			return youPutOnYourFinger((Ring) item, right);
 		case SHIELD:
-			return youStrapOnYourArm((Shield) item, rightHand);
+			return youStrapOnYourArm((Shield) item);
 		case BOMB:
 		case POTION:
 		case RUNIC:
@@ -1356,7 +1422,7 @@ public final class EnglishMessages extends MessagesSkeleton {
 					"Unexpected state. Seeing a " + item.getItemKind() + " in EnglishMessages::youEquip");
 			return "";
 		case WEAPON:
-			return youWield((Weapon) item, rightHand);
+			return youWield((Weapon) item, hands);
 		}
 		throw Utils.newUnmatchedISE(item.getItemKind());
 	}

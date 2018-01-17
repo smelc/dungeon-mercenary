@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.EnumSet;
 import java.util.HashSet;
+import java.util.LinkedHashSet;
 import java.util.PriorityQueue;
 
 import com.badlogic.gdx.utils.Pool;
@@ -49,6 +50,7 @@ public class HPoolImpl implements HPool {
 	private ArrayListPool<Spell> alspPool;
 	private ArrayListPool<Weapon> alwpPool;
 	private final HashSetPool<Coord> scPool = new HashSetPool<Coord>(Coord.class);
+	private final LinkedHashSetPool<Coord> lscPool = new LinkedHashSetPool<Coord>(Coord.class);
 	private final HashSetPool<IAnimate> saePool = new HashSetPool<IAnimate>(IAnimate.class);
 	private final EnumSetPool<FloorAttribute> sfaPool = new EnumSetPool<FloorAttribute>(FloorAttribute.class);
 	private final EnumSetPool<Team> stPool = new EnumSetPool<Team>(Team.class);
@@ -143,6 +145,13 @@ public class HPoolImpl implements HPool {
 	@Override
 	public HashSet<Coord> obtainSC() {
 		final HashSet<Coord> result = scPool.obtain();
+		assert result.isEmpty();
+		return result;
+	}
+
+	@Override
+	public LinkedHashSet<Coord> obtainLSC() {
+		final LinkedHashSet<Coord> result = lscPool.obtain();
 		assert result.isEmpty();
 		return result;
 	}
@@ -259,6 +268,11 @@ public class HPoolImpl implements HPool {
 	}
 
 	@Override
+	public void freeLSC(LinkedHashSet<Coord> o) {
+		lscPool.free(o);
+	}
+
+	@Override
 	public void freeSAE(HashSet<IAnimate> o) {
 		saePool.free(o);
 	}
@@ -320,6 +334,27 @@ public class HPoolImpl implements HPool {
 			if (Global.DEBUG)
 				Global.infoLog(Tags.MEMORY, "Allocating a HashSet<" + clazz.getSimpleName() + ">");
 			return new HashSet<T>();
+		}
+
+	}
+
+	/**
+	 * @author smelC
+	 * @param <T>
+	 */
+	private class LinkedHashSetPool<T> extends CollectionPool<LinkedHashSet<T>> {
+
+		private final Class<?> clazz;
+
+		LinkedHashSetPool(Class<?> clazz) {
+			this.clazz = clazz;
+		}
+
+		@Override
+		protected LinkedHashSet<T> newObject() {
+			if (Global.DEBUG)
+				Global.infoLog(Tags.MEMORY, "Allocating a LinkedHashSet<" + clazz.getSimpleName() + ">");
+			return new LinkedHashSet<T>();
 		}
 
 	}

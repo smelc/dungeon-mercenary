@@ -159,8 +159,6 @@ public interface IInventory extends Serializable {
 
 	public boolean isSecondHandFree();
 
-	public boolean canEquipRing();
-
 	public boolean isEquipped(Item i);
 
 	public boolean isWielded(Weapon i);
@@ -240,15 +238,17 @@ public interface IInventory extends Serializable {
 
 	/**
 	 * Put an item already in {@code this} in hand (if a weapon) or wear it (if an
-	 * armor).
+	 * armor). It shouldn't require unequipping something.
 	 * 
 	 * @param i
 	 *            An item that {@code this} contains. Should not be a potion or a
 	 *            runic.
-	 * @return Whether {@code i} could be equipped. This should always be
-	 *         {@code true}, otherwise you're screwing up.
+	 * @return Whether {@code i} could be equipped.
 	 */
-	public InventoryEquipResult equip(Item i);
+	public InventoryEquipResult equip(Item i, boolean dry);
+
+	/** @return Whether the item got equippped */
+	public InventoryEquipResult equipIfPossible(Item i);
 
 	/**
 	 * Removes an item in hand (if a weapon) or worn (if an armor), from the hand

@@ -79,6 +79,15 @@ public interface IGameMenusManager {
 	 */
 	public void openUnequipMenu(IAnimate ae, Item i);
 
+	/**
+	 * @param ae
+	 * @param toUnequip
+	 *            The items that must be unequipped
+	 * @param item
+	 *            The itme to equip if {@code toUnequip} is unequipped.
+	 */
+	public void openUnequipStatement(IAnimate ae, List<ItemWithRunics> toUnequip, ItemWithRunics item);
+
 	public void openYouCannotDiveIntoDepthsNotification();
 
 	public void openDiveIntoDepthsQuestion(IAnimate animate, Direction jumpingDir);

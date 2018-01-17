@@ -72,6 +72,7 @@ import com.hgames.gdx.closed.panel.itempanel.SpellItemPanel;
 import com.hgames.gdx.closed.panel.itempanel.WeaponItemPanel;
 import com.hgames.gdx.closed.panel.textandchoices.DiveIntoTheDepthsQuestionPanel;
 import com.hgames.gdx.closed.panel.textandchoices.OKPanel;
+import com.hgames.gdx.closed.panel.textandchoices.UnequipNeedPanel;
 import com.hgames.gdx.closed.panel.textandchoices.YouCannotDiveIntoTheDepthsPanel;
 import com.hgames.lib.color.IColor;
 import com.hgames.rhogue.Tags;
@@ -259,6 +260,14 @@ public class MenusManager implements IGameMenusManager, AchievementsRecordingHan
 	public void openUnequipMenu(IAnimate ae, Item i) {
 		clearPanel(true);
 		layoutInGameMenuAtMapTopWhat(new UnequipPanel(game, ae, i), true, true);
+	}
+
+	@Override
+	public void openUnequipStatement(IAnimate ae, List<ItemWithRunics> toUnequip, /* @Nullable */ ItemWithRunics item) {
+		clearPanel(true);
+		final HPanel hpanel = new UnequipNeedPanel(game, game.getSerifFont(SerifFontUser.TEXT_PANEL), ae, toUnequip,
+				item);
+		layoutTextPanel(hpanel, true, Direction.NONE);
 	}
 
 	public void openMenuAtMapTopWhat(InGameMenu bp, boolean takeFocus, boolean left) {

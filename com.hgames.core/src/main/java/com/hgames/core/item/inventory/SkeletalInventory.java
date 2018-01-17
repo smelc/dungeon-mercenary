@@ -26,6 +26,7 @@ import com.hgames.core.item.shield.Shield;
 import com.hgames.core.item.spell.Spell;
 import com.hgames.core.item.weapon.Weapon;
 import com.hgames.core.messages.IMessages;
+import com.hgames.core.messages.IMessages.Hands;
 import com.hgames.core.mutprimitive.MutableInt;
 import com.hgames.lib.Arrays;
 import com.hgames.lib.Exceptions;
@@ -54,7 +55,8 @@ public abstract class SkeletalInventory implements IInventory {
 	/**
 	 * If non-{@code null}, and if a weapon, it belongs to {@link #weapons}. If this
 	 * a weapon, it is only non-{@code null} if {@link #firstHand} is. This is the
-	 * only hand that can contain a {@link Shield}.
+	 * only hand that can contain a {@link Shield}. This field cannot contain a
+	 * two-handed weapon.
 	 * 
 	 * <p>
 	 * This hand is sometimes referred as the 'left' hand.
@@ -83,14 +85,6 @@ public abstract class SkeletalInventory implements IInventory {
 		result += autoEquip(getShields());
 		result += autoEquip(getRings());
 		return result;
-	}
-
-	@Override
-	public final boolean canEquipRing() {
-		if (wornRings == null)
-			return 0 < nbFingers;
-		else
-			return Arrays.contains(wornRings, null, true);
 	}
 
 	@Override
@@ -180,106 +174,166 @@ public abstract class SkeletalInventory implements IInventory {
 	}
 
 	@Override
-	public final InventoryEquipResult equip(Item i) {
+	public final InventoryEquipResult equip(Item i, boolean dry) {
 		switch (i.getItemKind()) {
 		case ARMOR: {
 			final Armor a = (Armor) i;
 			if (!com.hgames.lib.collection.Collections.contains(getArmors(), a)) {
-				Global.errLog(Tags.GAME, "Cannot equip an armor you don't have!");
-				return new InventoryEquipResult(false, false, false);
+				if (!dry)
+					Global.errLog(Tags.GAME, "Cannot equip an armor you don't have!");
+				return InventoryEquipResult.empty();
 			}
 
 			if (wornArmor == a) {
-				Global.errLog(Tags.GAME, "Trying to equip an armor you wear already");
-				return new InventoryEquipResult(false, false, false);
+				if (!dry)
+					Global.errLog(Tags.GAME, "Trying to equip an armor you wear already");
+				return InventoryEquipResult.empty();
 			}
 
 			if (wornArmor == null) {
-				wornArmor = a;
-				return new InventoryEquipResult(true, false, false);
+				if (!dry)
+					wornArmor = a;
+				return InventoryEquipResult.get(true, false, false);
 			}
 
-			Global.errLog(Tags.GAME, "Cannot equip an armor while wearing one");
-			return new InventoryEquipResult(false, false, false);
+			if (!dry)
+				Global.errLog(Tags.GAME, "Cannot equip an armor while wearing one");
+			return InventoryEquipResult.empty();
 		}
 		case RING: {
 			final Ring r = (Ring) i;
 			if (!com.hgames.lib.collection.Collections.contains(getRings(), r)) {
-				Global.errLog(Tags.GAME, "Cannot equip a ring you don't have!");
-				return new InventoryEquipResult(false, false, false);
+				if (!dry)
+					Global.errLog(Tags.GAME, "Cannot equip a ring you don't have!");
+				return InventoryEquipResult.empty();
 			}
 			if (wornRings == null)
 				wornRings = new Ring[nbFingers];
 			for (int j = 0; j < wornRings.length; j++) {
 				if (wornRings[j] == null) {
-					wornRings[j] = r;
+					if (!dry)
+						wornRings[j] = r;
 					final boolean right = isRightHandRingIndex(j);
-					return new InventoryEquipResult(true, right, !right);
+					return InventoryEquipResult.get(true, right, !right);
 				}
 			}
-			return new InventoryEquipResult(false, false, false);
+			return InventoryEquipResult.empty();
 		}
 		case BOMB:
 		case POTION:
 		case RUNIC:
 		case SPELL:
-			Global.errLog(Tags.GAME, "Cannot equip a " + i.getItemKind());
-			return new InventoryEquipResult(false, false, false);
+			if (!dry)
+				Global.errLog(Tags.GAME, "Cannot equip a " + i.getItemKind());
+			return InventoryEquipResult.empty();
 		case SHIELD: {
 			final Shield s = (Shield) i;
 			if (!com.hgames.lib.collection.Collections.contains(getShields(), s)) {
-				Global.errLog(Tags.GAME, "Cannot equip a shield you don't have!");
-				return new InventoryEquipResult(false, false, false);
+				if (!dry)
+					Global.errLog(Tags.GAME, "Cannot equip a shield you don't have!");
+				return InventoryEquipResult.empty();
 			}
 
 			if (firstHand == i || secondHand == i) {
-				/* You have it already */
-				Global.errLog(Tags.GAME, "Trying to equip a shield you wield already");
-				return new InventoryEquipResult(false, false, false);
+				/* You wield it already */
+				if (!dry)
+					Global.errLog(Tags.GAME, "Trying to equip a shield you wield already");
+				return InventoryEquipResult.empty();
+			}
+
+			if (firstHand != null && firstHand.getWeaponKind().isTwoHanded()) {
+				if (!dry)
+					Global.errLog(Tags.GAME, "Cannot equip a shield when wielding a two-handed weapon 1/2");
+				return InventoryEquipResult.empty();
+			}
+
+			if (secondHand != null && (secondHand instanceof Weapon)
+					&& ((Weapon) secondHand).getWeaponKind().isTwoHanded()) {
+				if (!dry)
+					Global.errLog(Tags.GAME, "Cannot equip a shield when wielding a two-handed weapon 2/2");
+				return InventoryEquipResult.empty();
 			}
 
 			if (firstHand == null && secondHand instanceof Weapon) {
 				/* Switch weapon from left hand to right hand if possible */
-				firstHand = (Weapon) secondHand;
-				secondHand = null;
+				if (!dry) {
+					firstHand = (Weapon) secondHand;
+					secondHand = null;
+				}
+				if (!dry)
+					return InventoryEquipResult.get(true, false, true);
 			}
 
 			if (secondHand == null) {
-				secondHand = s;
-				return new InventoryEquipResult(true, false, true);
+				if (!dry)
+					secondHand = s;
+				return InventoryEquipResult.get(true, false, true);
 			} else {
 				Global.errLog(Tags.GAME, "Cannot equip a shield while left hand holds something");
-				return new InventoryEquipResult(false, false, false);
+				return InventoryEquipResult.get(false, false, false);
 			}
 		}
 		case WEAPON: {
 			final Weapon w = (Weapon) i;
 			if (!com.hgames.lib.collection.Collections.contains(getWeapons(), w)) {
-				Global.errLog(Tags.GAME, "Cannot equip a weapon you don't have!");
-				return new InventoryEquipResult(false, false, false);
+				if (!dry)
+					Global.errLog(Tags.GAME, "Cannot equip a weapon you don't have!");
+				return InventoryEquipResult.empty();
 			}
 
 			if (firstHand == w || secondHand == w) {
 				/* You have it already */
-				Global.errLog(Tags.GAME, "Trying to wield a weapon you wield already");
-				return new InventoryEquipResult(false, false, false);
+				if (!dry)
+					Global.errLog(Tags.GAME, "Trying to wield a weapon you wield already");
+				return InventoryEquipResult.empty();
 			}
 
-			if (firstHand == null) {
-				firstHand = w;
-				return new InventoryEquipResult(true, true, false);
-			}
+			final boolean twoHanded = w.getWeaponKind().isTwoHanded();
+			if (twoHanded) {
+				if (firstHand == null && secondHand == null) {
+					if (!dry)
+						firstHand = w;
+					return InventoryEquipResult.get(true, true, /* yep */ true);
+				} else {
+					if (!dry)
+						Global.errLog(Tags.GAME, "Both hands must be free to wield a two-handed weapon");
+					return InventoryEquipResult.empty();
+				}
+			} else {
+				if ((firstHand != null && firstHand.getWeaponKind().isTwoHanded()) || (secondHand != null
+						&& (secondHand instanceof Weapon) && ((Weapon) secondHand).getWeaponKind().isTwoHanded())) {
+					if (!dry)
+						Global.errLog(Tags.GAME, "Cannot wield an additional weapon when wielding a two-handed weapon");
+					return InventoryEquipResult.empty();
+				}
 
-			if (secondHand == null) {
-				secondHand = w;
-				return new InventoryEquipResult(true, false, true);
-			}
+				if (firstHand == null) {
+					if (!dry)
+						firstHand = w;
+					return InventoryEquipResult.get(true, true, false);
+				}
 
-			Global.errLog(Tags.GAME, "Cannot equip a weapon with the hands full");
-			return new InventoryEquipResult(false, false, false);
+				if (secondHand == null) {
+					if (!dry)
+						secondHand = w;
+					return InventoryEquipResult.get(true, false, true);
+				}
+
+				if (!dry)
+					Global.errLog(Tags.GAME, "Cannot equip a weapon with the hands full");
+				return InventoryEquipResult.get(false, false, false);
+			}
 		}
 		}
-		throw Utils.newUnmatchedISE(i.getItemKind());
+		throw Exceptions.newUnmatchedISE(i.getItemKind());
+	}
+
+	@Override
+	public final InventoryEquipResult equipIfPossible(Item i) {
+		if (equip(i, true).equipped)
+			return equip(i, false);
+		else
+			return InventoryEquipResult.get(false, false, false);
 	}
 
 	@Override
@@ -469,7 +523,6 @@ public abstract class SkeletalInventory implements IInventory {
 	public final <T> List<InventoryItemDisplay<IColor>> present(ItemPresenter<T> ip) {
 		final List<InventoryItemDisplay<IColor>> result = Lists.newArrayListWithExpectedSize(size());
 
-		final IColor cursed = Colors.RED;
 		final IMessages msg = ip.getMessages();
 		final HColorCenter<T> hcc = ip.getColorCenter();
 
@@ -495,16 +548,21 @@ public abstract class SkeletalInventory implements IInventory {
 
 		/* Put worn items first */
 		if (firstHand != null)
-			result.add(present(ip, firstHand, msg.hand(true), WIELDED, cursed, 1));
-		if (secondHand != null)
-			result.add(present(ip, secondHand, msg.hand(false), WIELDED, cursed, 1));
+			result.add(present(ip, firstHand,
+					msg.hand(firstHand.getWeaponKind().isTwoHanded() ? Hands.BOTH : Hands.RIGHT), WIELDED, 1));
+		if (secondHand != null) {
+			// secondHand cannot hold a two-handed weapon
+			assert !(secondHand instanceof Weapon) || !((Weapon) secondHand).getWeaponKind().isTwoHanded();
+			result.add(present(ip, secondHand, msg.hand(Hands.LEFT), WIELDED, 1));
+		}
 		if (wornArmor != null)
-			result.add(present(ip, wornArmor, msg.worn(), WIELDED, cursed, 1));
+			result.add(present(ip, wornArmor, msg.worn(), WIELDED, 1));
 		if (wornRings != null) {
 			for (int i = 0; i < wornRings.length; i++) {
 				final Ring r = wornRings[i];
 				if (r != null)
-					result.add(present(ip, r, msg.hand(isRightHandRingIndex(i)), WIELDED, cursed, 1));
+					result.add(
+							present(ip, r, msg.hand(isRightHandRingIndex(i) ? Hands.RIGHT : Hands.LEFT), WIELDED, 1));
 			}
 		}
 
@@ -512,8 +570,11 @@ public abstract class SkeletalInventory implements IInventory {
 			final List<Weapon> weapons = getWeapons();
 			if (weapons != null) {
 				for (Weapon i : weapons) {
-					if (i != null && !isWielded(i))
-						result.add(new InventoryItemDisplay<IColor>(i, ip.presentIColor(i, 1)));
+					if (i != null && !isWielded(i)) {
+						result.add(
+								present(ip, i, i.getWeaponKind().isTwoHanded() ? msg.twoHanded() : null,
+								WIELDED, 1));
+					}
 				}
 			}
 		}
@@ -706,12 +767,13 @@ public abstract class SkeletalInventory implements IInventory {
 
 	protected abstract /* @Nullable */ EnumMultiset<?> getMultiset(IInventory.StackableItem si);
 
-	private InventoryItemDisplay<IColor> present(ItemPresenter<?> ip, ItemWithRunics iwr, String extra, IColor wielded,
-			IColor cursed, int count) {
+	private InventoryItemDisplay<IColor> present(ItemPresenter<?> ip, ItemWithRunics iwr, /* @Nullable */ String extra,
+			/* @Nullable */ IColor extraColor, int count) {
 		InventoryItemDisplay<IColor> d = new InventoryItemDisplay<IColor>(iwr, ip.presentIColor(iwr, count));
-		d = d.append(new IColoredString.Impl<IColor>(" (" + extra + ")", wielded));
+		if (extra != null)
+			d = d.append(new IColoredString.Impl<IColor>(" (" + extra + ")", extraColor));
 		if (iwr.isCursed())
-			d = d.append(IColoredString.Impl.create(" (" + ip.getMessages().cursed() + ")", cursed));
+			d = d.append(IColoredString.Impl.create(" (" + ip.getMessages().cursed() + ")", Colors.RED));
 		return d;
 	}
 
@@ -722,7 +784,7 @@ public abstract class SkeletalInventory implements IInventory {
 			for (int i = 0; i < sz; i++) {
 				final Item item = items.get(i);
 				if (item != null) {
-					final InventoryEquipResult ier = equip(item);
+					final InventoryEquipResult ier = equip(item, false);
 					if (ier.equipped)
 						result++;
 				}

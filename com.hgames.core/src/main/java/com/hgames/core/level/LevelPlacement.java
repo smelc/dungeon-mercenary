@@ -7,6 +7,7 @@ import java.util.Comparator;
 import java.util.EnumMap;
 import java.util.HashSet;
 import java.util.Iterator;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.ListIterator;
 import java.util.Map;
@@ -29,6 +30,9 @@ import com.hgames.core.item.Item;
 import com.hgames.core.level.AltarAffectedPerlinCells.PatternKind;
 import com.hgames.core.level.IQuest.QuestKind;
 import com.hgames.core.level.PlacementFallbackStrategy.FallbackStrategyKind;
+import com.hgames.core.level.specialroom.poisonous.PoisonousAreaFill;
+import com.hgames.core.level.specialroom.poisonous.PoisonousAreaFloodObjective;
+import com.hgames.core.level.specialroom.poisonous.PoisonousAreaKind;
 import com.hgames.core.monster.AI;
 import com.hgames.core.monster.AI.AIState;
 import com.hgames.core.monster.MKind;
@@ -863,6 +867,74 @@ public class LevelPlacement extends LightLevelPlacement {
 		}
 		if (dones != bound)
 			Global.infoLog(Tags.CUSTOM_MAP, "Could not honor placement of " + bound + ". Placed " + dones);
+	}
+
+	void placePoisonousAreas(HPool pool, LevelGenerator<?> lg) {
+		final EnumMultiset<PoisonousAreaKind> numberOfAreas = lg.getNumberOfPoisonedAreas(level.depth);
+		if (numberOfAreas == null)
+			return;
+		if (numberOfAreas.isEmpty()) {
+			assert false;
+			return;
+		}
+
+		final PoisonousAreaFill fill = new PoisonousAreaFill(level);
+		final PoisonousAreaFloodObjective objective = new PoisonousAreaFloodObjective();
+
+		int placed = 0;
+		final LinkedHashSet<Coord> buf = pool.obtainLSC();
+
+		outer: for (PoisonousAreaKind pak : PoisonousAreaKind.values()) {
+			int nb = numberOfAreas.count(pak);
+			while (0 < nb) {
+				placePoisonousArea(lg, fill, objective, pak, buf);
+				if (buf.isEmpty()) {
+					if (Global.DEBUG)
+						Global.infoLog(Tags.GENERATION, "Cannot place some poisonous area(s)");
+					break outer;
+				}
+				nb--;
+				placed++;
+				if (Global.DEBUG)
+					Global.infoLog(Tags.GENERATION, "Placed poisonous area: " + pak);
+			}
+		}
+		if (0 < placed && Global.DEBUG)
+			Global.infoLog(Tags.GENERATION, "Placed " + placed + " poisonous area" + (placed == 1 ? "" : "s"));
+
+		pool.freeLSC(buf);
+	}
+
+	private void placePoisonousArea(LevelGenerator<?> lg, PoisonousAreaFill fill, PoisonousAreaFloodObjective objective,
+			PoisonousAreaKind pak, LinkedHashSet<Coord> buf) {
+		if (!buf.isEmpty()) {
+			assert false;
+			buf.clear();
+		}
+		objective.reset(lg.getSizeOfPoisonousArea(level.depth));
+		final List<Zone> rooms = level.dprepper.getAvailableRooms(stable);
+		final int nbr = rooms.size();
+		for (int i = 0; i < nbr; i++) {
+			final Zone room = rooms.get(i);
+			if (level.dprepper.isCloseToStart(room))
+				/* Inadequate */
+				continue;
+			final Coord center = room.getCenter();
+			fill.flood(stable, center.x, center.y, objective, false, buf);
+			if (!buf.isEmpty()) {
+				/* Success */
+				if (level.poisonousAreas == null)
+					level.poisonousAreas = new EnumMap<PoisonousAreaKind, List<Zone>>(PoisonousAreaKind.class);
+				List<Zone> zones = level.poisonousAreas.get(pak);
+				if (zones == null) {
+					zones = Lists.newArrayList();
+					level.poisonousAreas.put(pak, zones);
+				}
+				zones.add(new ListZone(Lists.newArrayList(buf)));
+				return;
+			}
+		}
+		return;
 	}
 
 	void placeBookshelfs() {

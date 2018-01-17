@@ -34,6 +34,7 @@ public class LevelColorsBuilder {
 	private final Pair<IColor, IColor> healths;
 	private IColor openDoorsBG = null;
 	private final IColor pedestalBG = Colors.PEDESTAL;
+	private final IColor poisonFG = Colors.POISON_FG;;
 	private List<IColor> redCarpetBG;
 	protected IColor tombs = Colors.TOMBS;
 	protected IColor torches = Colors.TORCHES;
@@ -140,7 +141,7 @@ public class LevelColorsBuilder {
 				hcc.copyOf(getShallowWaters(Layer.BG)), hcc.copyOf(getShallowWaters(Layer.FG)),
 				doorsFG == null ? null : hcc.get(doorsFG), hcc.get(getOpenDoorsBG()), hcc.copyOf(closedDoorsBG),
 				hcc.get(tombs), hcc.get(torches), hcc.copyOf(redCarpetBG), hcc.get(chasmBG), hcc.get(chasmFG),
-				hcc.get(getChasmNeighborBG()), hcc.get(pedestalBG));
+				hcc.get(getChasmNeighborBG()), hcc.get(pedestalBG), hcc.get(poisonFG));
 	}
 
 	protected int getShallowWaterLighter() {

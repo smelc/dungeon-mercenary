@@ -176,95 +176,54 @@ public final class InventoryWithParts extends SkeletalInventory {
 	public InventoryAddResult add(Item item) {
 		final ItemKind ik = item.getItemKind();
 		if (getPart(ik).atMax())
-			return new InventoryAddResult.Impl(false, false, false, false);
+			return InventoryAddResult.get(false, false, false, false);
 
 		switch (item.getItemKind()) {
 		case BOMB: {
 			final BombKind k = ((Bomb) item).getBombKind();
 			final boolean added = bombs.add(k);
-			return new InventoryAddResult.Impl(added, false, false, false);
+			return InventoryAddResult.get(added, false, false, false);
 		}
 		case RING: {
 			final Ring ring = (Ring) item;
 			final boolean added = rings.add(ring);
 			assert added;
-			if (wornRings == null)
-				wornRings = new Ring[nbFingers];
-			int equipped = -1;
-			for (int i = 0; i < wornRings.length; i++) {
-				if (wornRings[i] == null) {
-					wornRings[i] = (Ring) item;
-					equipped = i;
-					break;
-				}
-			}
-			if (0 < equipped) {
-				final boolean right = isRightHandRingIndex(equipped);
-				return new InventoryAddResult.Impl(true, true, right, !right);
-			} else
-				return new InventoryAddResult.Impl(true, false, false, false);
+			final InventoryEquipResult ier = equipIfPossible(ring);
+			return InventoryAddResult.get(added, ier);
 		}
 		case RUNIC: {
 			final RunicKind k = ((IRunic) item).getRunicKind();
 			final boolean added = runics.add(k);
-			return new InventoryAddResult.Impl(added, false, false, false);
+			return InventoryAddResult.get(added, false, false, false);
 		}
 		case WEAPON: {
 			final Weapon w = (Weapon) item;
 			final boolean added = weapons.add(w);
 			assert added;
-			if (firstHand == null) {
-				/* Automatically equip it */
-				if (firstHand == item) {
-					Global.errLog(Tags.GAME, "Item got duplicated: " + item + ".");
-					return new InventoryAddResult.Impl(true, false, false, false);
-				} else {
-					firstHand = w;
-					/* Added and equipped on right hand */
-					return new InventoryAddResult.Impl(true, true, true, false);
-				}
-			} else if (secondHand == null) {
-				if (secondHand == item) {
-					Global.errLog(Tags.GAME, "Item got duplicated: " + item + ".");
-					return new InventoryAddResult.Impl(true, false, false, false);
-				} else {
-					secondHand = w;
-					/* Added and equipped on left hand */
-					return new InventoryAddResult.Impl(true, true, false, true);
-				}
-			} else
-				/* Added, but not equipped */
-				return new InventoryAddResult.Impl(true, false, false, false);
+			final InventoryEquipResult ier = equipIfPossible(w);
+			return InventoryAddResult.get(added, ier);
 		}
 		case POTION: {
 			final Potion k = (Potion) item;
 			final boolean added = potions.add(k);
-			return new InventoryAddResult.Impl(added, false, false, false);
+			return InventoryAddResult.get(added, false, false, false);
 		}
 		case SPELL: {
 			final Spell s = (Spell) item;
 			final boolean added = spells.add(s);
-			return new InventoryAddResult.Impl(added, false, false, false);
+			return InventoryAddResult.get(added, false, false, false);
 		}
 		case ARMOR: {
 			final Armor a = (Armor) item;
 			final boolean added = armors.add(a);
-			final boolean equip = wornArmor == null;
-			if (equip) {
-				/* Automatically equip it */
-				wornArmor = a;
-			}
-			return new InventoryAddResult.Impl(added, equip, false, false);
+			final InventoryEquipResult ier = equipIfPossible(a);
+			return InventoryAddResult.get(added, ier);
 		}
 		case SHIELD: {
 			final Shield s = (Shield) item;
 			final boolean added = shields.add(s);
-			final boolean equip = secondHand == null;
-			if (equip) {
-				/* Equip automatically */
-				secondHand = (ItemWithRunics) item;
-			}
-			return new InventoryAddResult.Impl(added, equip, false, false);
+			final InventoryEquipResult ier = equipIfPossible(s);
+			return InventoryAddResult.get(added, ier);
 		}
 		}
 		throw Utils.newUnmatchedISE(item.getItemKind());
@@ -507,7 +466,7 @@ public final class InventoryWithParts extends SkeletalInventory {
 					final InventoryAddResult added = result.add(ic);
 					assert added.added();
 					if (isWielded(i))
-						result.equip(ic);
+						result.equip(ic, false);
 				}
 			}
 		}
@@ -520,7 +479,7 @@ public final class InventoryWithParts extends SkeletalInventory {
 					final InventoryAddResult added = result.add(ic);
 					assert added.added();
 					if (isWorn(i))
-						result.equip(ic);
+						result.equip(ic, false);
 				}
 			}
 		}
@@ -533,7 +492,7 @@ public final class InventoryWithParts extends SkeletalInventory {
 					final InventoryAddResult added = result.add(ic);
 					assert added.added();
 					if (isEquipped(i))
-						result.equip(ic);
+						result.equip(ic, false);
 				}
 			}
 		}
@@ -546,7 +505,7 @@ public final class InventoryWithParts extends SkeletalInventory {
 					final InventoryAddResult added = result.add(ic);
 					assert added.added();
 					if (isEquipped(i)) {
-						final InventoryEquipResult equipped = result.equip(ic);
+						final InventoryEquipResult equipped = result.equip(ic, false);
 						assert equipped.equipped;
 					}
 				}

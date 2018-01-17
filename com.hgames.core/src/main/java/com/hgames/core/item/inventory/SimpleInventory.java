@@ -153,119 +153,60 @@ public final class SimpleInventory extends SkeletalInventory {
 	public InventoryAddResult add(Item item) {
 		final ItemKind ik = item.getItemKind();
 		if (atMax(ik))
-			return new InventoryAddResult.Impl(false, false, false, false);
+			return InventoryAddResult.get(false, false, false, false);
 
 		ensureCollection(ik);
-
-		InventoryAddResult result = null;
 
 		switch (item.getItemKind()) {
 		case BOMB: {
 			final BombKind k = ((Bomb) item).getBombKind();
 			final boolean added = bombs.add(k);
 			assert added;
-			result = new InventoryAddResult.Impl(true, false, false, false);
-			break;
+			return InventoryAddResult.get(true, false, false, false);
 		}
 		case RING: {
 			final Ring ring = (Ring) item;
 			final boolean added = rings.add(ring);
 			assert added;
-			if (wornRings == null)
-				wornRings = new Ring[nbFingers];
-			int equipped = -1;
-			for (int i = 0; i < wornRings.length; i++) {
-				if (wornRings[i] == null) {
-					wornRings[i] = (Ring) item;
-					equipped = i;
-					break;
-				}
-			}
-			if (0 < equipped) {
-				final boolean right = isRightHandRingIndex(equipped);
-				result = new InventoryAddResult.Impl(true, true, right, !right);
-			} else
-				result = new InventoryAddResult.Impl(true, false, false, false);
-			break;
+			return InventoryAddResult.get(added, equipIfPossible(ring));
 		}
 		case RUNIC: {
 			final RunicKind k = ((IRunic) item).getRunicKind();
 			final boolean added = runics.add(k);
 			assert added;
-			result = new InventoryAddResult.Impl(true, false, false, false);
-			break;
+			return InventoryAddResult.get(true, false, false, false);
 		}
 		case WEAPON: {
 			final Weapon w = (Weapon) item;
 			final boolean added = weapons.add(w);
 			assert added;
-			if (firstHand == null) {
-				/* Automatically equip it */
-				if (firstHand == item) {
-					Global.errLog(Tags.GAME, "Item got duplicated: " + item + ".");
-					result = new InventoryAddResult.Impl(true, false, false, false);
-				} else {
-					firstHand = w;
-					/* Added and equipped on right hand */
-					result = new InventoryAddResult.Impl(true, true, true, false);
-				}
-			} else if (secondHand == null) {
-				if (secondHand == item) {
-					Global.errLog(Tags.GAME, "Item got duplicated: " + item + ".");
-					result = new InventoryAddResult.Impl(true, false, false, false);
-				} else {
-					secondHand = w;
-					/* Added and equipped on left hand */
-					result = new InventoryAddResult.Impl(true, true, false, true);
-				}
-			} else
-				/* Added, but not equipped */
-				result = new InventoryAddResult.Impl(true, false, false, false);
-			break;
+			return InventoryAddResult.get(added, equipIfPossible(w));
 		}
 		case POTION: {
 			final Potion k = (Potion) item;
 			final boolean added = potions.add(k);
 			assert added;
-			result = new InventoryAddResult.Impl(true, false, false, false);
-			break;
+			return InventoryAddResult.get(true, false, false, false);
 		}
 		case SPELL: {
 			final Spell s = (Spell) item;
 			final boolean added = spells.add(s);
 			assert added;
-			result = new InventoryAddResult.Impl(true, false, false, false);
-			break;
+			return InventoryAddResult.get(true, false, false, false);
 		}
 		case ARMOR: {
 			final Armor a = (Armor) item;
 			final boolean added = armors.add(a);
 			assert added;
-			final boolean equip = wornArmor == null;
-			if (equip) {
-				/* Automatically equip it */
-				wornArmor = a;
-			}
-			result = new InventoryAddResult.Impl(true, equip, false, false);
-			break;
+			return InventoryAddResult.get(added, equipIfPossible(a));
 		}
 		case SHIELD: {
 			final Shield s = (Shield) item;
 			final boolean added = shields.add(s);
-			assert added;
-			final boolean equip = secondHand == null;
-			if (equip) {
-				/* Equip automatically */
-				secondHand = (ItemWithRunics) item;
-			}
-			result = new InventoryAddResult.Impl(true, equip, false, false);
-			break;
+			return InventoryAddResult.get(added, equipIfPossible(s));
 		}
 		}
-		if (result == null)
-			throw Exceptions.newUnmatchedISE(item.getItemKind());
-
-		return result;
+		throw Exceptions.newUnmatchedISE(item.getItemKind());
 	}
 
 	@Override

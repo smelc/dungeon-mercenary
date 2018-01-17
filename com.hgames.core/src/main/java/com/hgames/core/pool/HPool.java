@@ -3,6 +3,7 @@ package com.hgames.core.pool;
 import java.util.ArrayList;
 import java.util.EnumSet;
 import java.util.HashSet;
+import java.util.LinkedHashSet;
 import java.util.PriorityQueue;
 
 import com.hgames.core.InRightPartElement;
@@ -48,6 +49,8 @@ public interface HPool {
 
 	public HashSet<Coord> obtainSC();
 
+	public LinkedHashSet<Coord> obtainLSC();
+
 	public HashSet<IAnimate> obtainSAE();
 
 	public EnumSet<FloorAttribute> obtainSFA();
@@ -80,6 +83,8 @@ public interface HPool {
 	public void freeALZ(ArrayList<Zone> o);
 
 	public void freeSC(HashSet<Coord> o);
+
+	public void freeLSC(LinkedHashSet<Coord> o);
 
 	public void freeSAE(HashSet<IAnimate> o);
 

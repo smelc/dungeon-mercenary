@@ -13,6 +13,7 @@ import com.hgames.core.item.inventory.IInventory;
 import com.hgames.core.item.inventory.InventoryEquipResult;
 import com.hgames.core.item.ring.Ring;
 import com.hgames.core.messages.IMessages;
+import com.hgames.core.messages.IMessages.Hands;
 import com.hgames.gdx.closed.GDXGame;
 import com.hgames.gdx.closed.MenusManager;
 import com.hgames.rhogue.Tags;
@@ -82,7 +83,8 @@ public class UnequipPanel extends InGameMenu {
 			}
 			/* else weird */
 			final Item secondHand = inventory.getSecondHand();
-			if (secondHand != null) {
+			/* rhs: avoid proposing to unequip two-handed weapon twice */
+			if (secondHand != null && (firstHand == null || secondHand != firstHand)) {
 				text.add(ip.present(secondHand, 1));
 				toUnequip.add(secondHand);
 			}
@@ -184,8 +186,14 @@ public class UnequipPanel extends InGameMenu {
 		}
 
 		if (canEquip) {
-			final InventoryEquipResult res = inventory.equip(toEquip);
-			ms.write(res.equipped ? msgs.youEquip(toEquip, res.rightHand) : msgs.youCannotEquip(toEquip));
+			final InventoryEquipResult res = inventory.equip(toEquip, false);
+			if (res.equipped) {
+				final Hands hands = res.toHands();
+				assert hands != null;
+				ms.write(msgs.youEquip(toEquip, res.toHands()));
+			}
+			else
+				ms.write(msgs.youCannotEquip(toEquip));
 		}
 	}
 

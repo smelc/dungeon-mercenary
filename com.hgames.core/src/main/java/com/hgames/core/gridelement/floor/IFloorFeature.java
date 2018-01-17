@@ -16,8 +16,8 @@ public interface IFloorFeature extends IFGColorProvider {
 	 * @author smelC
 	 */
 	/*
-	 * If this enum is extended, all callers of IMapCell.Floor::hasAnyFeature()
-	 * must be checked
+	 * If this enum is extended, all callers of IMapCell.Floor::hasAnyFeature() must
+	 * be checked. As well as (FloorFeatureKind-EXTEND) points.
 	 */
 	static enum FloorFeatureKind {
 		/** The kind identifying {@link BarrelOnFloor} */

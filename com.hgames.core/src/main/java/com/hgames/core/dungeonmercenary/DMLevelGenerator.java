@@ -40,6 +40,7 @@ import com.hgames.core.level.specialroom.SpecialRoomCreator;
 import com.hgames.core.level.specialroom.SpecialRoomKind;
 import com.hgames.core.level.specialroom.assassincorridor.AssassinCorridorCreator;
 import com.hgames.core.level.specialroom.closingroomtrap.ClosingRoomTrapCreator;
+import com.hgames.core.level.specialroom.poisonous.PoisonousAreaKind;
 import com.hgames.core.level.specialroom.statues.CrackingStatueRoomCreator;
 import com.hgames.core.level.specialroom.statuesguardeditem.StatuesGuardedItemCreator;
 import com.hgames.core.level.specialroom.treasurechoiceroom.TreasureChoiceRoomCreator;
@@ -297,7 +298,7 @@ public class DMLevelGenerator<T> implements LevelGenerator<T> {
 
 	@Override
 	public int getNumberOfChests(int depth) {
-		return stable.between(1, 4);
+		return stable.between(depth == 1 ? 1 : 0, 4);
 	}
 
 	@Override
@@ -315,6 +316,49 @@ public class DMLevelGenerator<T> implements LevelGenerator<T> {
 	}
 
 	@Override
+	public /* @Nullable */ EnumMultiset<PoisonousAreaKind> getNumberOfPoisonedAreas(int depth) {
+		if (depth < GreyCastleGridColors.GREY_CASTLE_END_DEPTH)
+			return null;
+		if (Ints.inInterval(ForestColors.STARTING_DEPTH, depth, ForestColors.END_DEPTH))
+			return null;
+		int nb = 0;
+		if (stable.nextInt() == 4) {
+			/* 1/4 chance to have one */
+			nb++;
+			/* Then 1/6 chance to have two */
+			if (0 == stable.nextInt(6)) {
+				nb++;
+				/* Then 1/9 chance to have three */
+				if (0 == stable.nextInt(9))
+					nb++;
+			}
+		}
+		if (nb == 0)
+			return null;
+		final EnumMultiset<PoisonousAreaKind> result = EnumMultiset.noneOf(PoisonousAreaKind.class);
+		final PoisonousAreaKind[] paks = PoisonousAreaKind.values();
+		for (int i = 0; i < nb; i++)
+			result.add(stable.getRandomElement(paks));
+		return result;
+	}
+
+	@Override
+	public int getSizeOfPoisonousArea(int depth) {
+		final int base = 12;
+		int mult = 1;
+		final int quarter = Level.MAX_DEPTH / 4;
+		if (quarter < depth)
+			mult++;
+		if (quarter * 2 < depth)
+			mult++;
+		if (quarter * 3 < depth)
+			mult++;
+		assert 1 <= mult;
+		assert base <= base * mult;
+		return stable.between(base, base * mult);
+	}
+
+	@Override
 	public BarrelKind getBarrelKind() {
 		if (stable.nextBoolean())
 			return BarrelKind.VANILLA;
@@ -328,10 +372,10 @@ public class DMLevelGenerator<T> implements LevelGenerator<T> {
 		/* 1/8 chance to have 1 altar */
 		if (stable.nextInt(8) == 0) {
 			nb++;
-			/* Then 1/10 change to have two */
+			/* Then 1/10 chance to have two */
 			if (0 == stable.nextInt(10)) {
 				nb++;
-				/* Then 1/10 change to have three */
+				/* Then 1/10 chance to have three */
 				if (0 == stable.nextInt(10))
 					nb++;
 			}
