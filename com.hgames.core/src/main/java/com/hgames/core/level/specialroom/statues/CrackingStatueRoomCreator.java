@@ -240,6 +240,7 @@ public class CrackingStatueRoomCreator<T> extends AbstractSpecialRoomCreator<T> 
 				switch (fa) {
 				case BARREL:
 				case ITEM:
+				case PASSIVE_TRAP:
 					/* Acceptable */
 					break;
 				case DOOR:

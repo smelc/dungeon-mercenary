@@ -23,7 +23,7 @@ import squidpony.squidmath.RNG;
  * @author smelC
  * @param <T>
  */
-public class RaiseEngravedMonsterEvent<T> extends IEvent.NonPermanentEvent<T> {
+public class RaiseEngravedMonsterEvent<T> extends IEvent.Skeleton<T> {
 
 	protected final Coord engravedLocation;
 	protected final Level<T> level;

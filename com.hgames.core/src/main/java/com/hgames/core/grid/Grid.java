@@ -164,7 +164,7 @@ public final class Grid<T> extends SkeletalGrid {
 	 * @param allowDiagonals
 	 * @return A cell adjacent to {@code c}, that is a passable floor.
 	 */
-	public Coord findClosestWalkableToGoTo(Coord c, boolean allowDiagonals) {
+	public Coord findClosestWalkableToGoTo(boolean ensureSafety, Coord c, boolean allowDiagonals) {
 		final Direction[] dirs = allowDiagonals ? Direction.OUTWARDS : Direction.CARDINALS;
 		nextDir: for (Direction d : dirs) {
 			final int x = c.x + d.deltaX;
@@ -172,45 +172,12 @@ public final class Grid<T> extends SkeletalGrid {
 			if (!isInGrid(x, y))
 				continue;
 			final IMapCell mc = map[x][y];
-			switch (mc.getMapCellKind()) {
-			case CHASM:
-			case WALL:
+			if (mc == null) {
+				assert false;
 				continue;
-			case FLOOR:
-				final IMapCell.Floor floor = (IMapCell.Floor) mc;
-				for (FloorAttribute fa : FloorAttribute.values()) {
-					if (floor.hasAttribute(fa)) {
-						switch (fa) {
-						case ITEM:
-							continue;
-						case BARREL:
-						case DOOR:
-						case ON_FIRE:
-						case TRAP:
-							continue nextDir;
-						}
-					}
-				}
-				final FloorTerrain lop = floor.getLiquidOrPlant();
-				if (lop != null) {
-					switch (lop.kind) {
-					case BENCH:
-					case CHASM_NEIGHBOR:
-					case DEEP_WATER:
-					case TOMB:
-					case LAVA:
-						continue nextDir;
-					case GRASS:
-					case GRAVAS:
-					case HIGH_GRASS:
-					case MUD:
-					case SHALLOW_WATER:
-						break;
-					}
-				}
-				return Coord.get(x, y);
 			}
-			throw Utils.newUnmatchedMapCellKind(mc);
+			if (isValidDestinationForWalker(mc, ensureSafety))
+				return Coord.get(x, y);
 		}
 		return null;
 	}
@@ -581,6 +548,7 @@ public final class Grid<T> extends SkeletalGrid {
 						return 1.0;
 					case ITEM:
 					case ON_FIRE:
+					case PASSIVE_TRAP:
 					case TRAP:
 						continue;
 					}
@@ -590,6 +558,55 @@ public final class Grid<T> extends SkeletalGrid {
 			return Math.max(0, result);
 		case WALL:
 			return 1.0;
+		}
+		throw Utils.newUnmatchedMapCellKind(mc);
+	}
+
+	public static boolean isValidDestinationForWalker(IMapCell mc, boolean ensureSafety) {
+		switch (mc.getMapCellKind()) {
+		case CHASM:
+		case WALL:
+			return false;
+		case FLOOR:
+			final IMapCell.Floor floor = (IMapCell.Floor) mc;
+			for (FloorAttribute fa : FloorAttribute.values()) {
+				if (floor.hasAttribute(fa)) {
+					switch (fa) {
+					case DOOR:
+					case ITEM:
+						/* Always acceptable */
+						continue;
+					case BARREL:
+					case ON_FIRE:
+						/* Never acceptable */
+						continue;
+					case PASSIVE_TRAP:
+					case TRAP:
+						if (ensureSafety)
+							return false;
+						/* Acceptable if safety isn't being checked */
+						continue;
+					}
+				}
+			}
+			final FloorTerrain lop = floor.getLiquidOrPlant();
+			if (lop != null) {
+				switch (lop.kind) {
+				case CHASM_NEIGHBOR:
+				case DEEP_WATER:
+				case LAVA:
+					return false;
+				case BENCH:
+				case GRASS:
+				case GRAVAS:
+				case HIGH_GRASS:
+				case MUD:
+				case SHALLOW_WATER:
+				case TOMB:
+					break;
+				}
+			}
+			return true;
 		}
 		throw Utils.newUnmatchedMapCellKind(mc);
 	}

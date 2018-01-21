@@ -9,7 +9,7 @@ import com.hgames.core.Colors;
 import com.hgames.core.Global;
 import com.hgames.core.Utils;
 import com.hgames.core.animations.IAnimation;
-import com.hgames.core.attack.BinaryAttackSolver.Trigger;
+import com.hgames.core.attack.IAttackSolver.Trigger;
 import com.hgames.core.effect.EffectKind;
 import com.hgames.core.gridelement.Attributes;
 import com.hgames.core.gridelement.IAnimate;
@@ -82,7 +82,7 @@ class ContactSpecialAttackSolver<T> {
 					cac.addInfo(messages.dashCoolDownAfterSpecialDaggerAttack(), RunicKind.FORCE.getColor());
 			}
 			/* Previous message will suffice */
-			cac.doNotTellKill.add(cac.attacked);
+			cac.addDoNotTellKill(cac.attacked);
 			if (cac.isAttackedVisible())
 				/* Record animation */
 				cac.addAnimation(new IAnimation.Tint(cac.attacked, redish, false));

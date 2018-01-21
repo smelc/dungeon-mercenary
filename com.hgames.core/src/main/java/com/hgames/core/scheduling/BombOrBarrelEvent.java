@@ -34,6 +34,7 @@ import com.hgames.core.level.Level;
 import com.hgames.core.level.Level.DestroyKind;
 import com.hgames.core.messages.IMessages;
 import com.hgames.core.monster.AI.AIState;
+import com.hgames.lib.Exceptions;
 import com.hgames.lib.color.IColor;
 import com.hgames.lib.color.ImmutableIColor;
 import com.hgames.rhogue.Tags;
@@ -108,11 +109,6 @@ public final class BombOrBarrelEvent<T> extends IEvent.Skeleton<T> {
 	}
 
 	@Override
-	public boolean permanent() {
-		return false;
-	}
-
-	@Override
 	public int getDelay() {
 		return delay;
 	}
@@ -165,14 +161,8 @@ public final class BombOrBarrelEvent<T> extends IEvent.Skeleton<T> {
 		return finished ? null : new BombOrBarrelEvent<T>(game, level, bombOrBarrel);
 	}
 
-	@Override
-	public IEvent duplicate() {
-		Global.errLog(Tags.SCHEDULING,
-				getClass().getSimpleName() + " isn't a permanent event. duplicate() shouldn't be called on it");
-		return null;
-	}
-
 	public static boolean mayAffect(BombOrBarrel bob, IMapCell mc) {
+		final BombKind bk = bob.getBombKind();
 		switch (mc.getMapCellKind()) {
 		case CHASM:
 		case FLOOR:
@@ -190,16 +180,17 @@ public final class BombOrBarrelEvent<T> extends IEvent.Skeleton<T> {
 						case BARREL:
 							return true;
 						case DOOR:
-							switch (bob.getBombKind()) {
+							switch (bk) {
 							case DYNAMITE:
 								return true;
 							case PARALYSIS:
 							case POISON:
 								continue;
 							}
-							throw Utils.newUnmatchedISE(bob.getBombKind());
+							throw Exceptions.newUnmatchedISE(bk);
 						case ITEM:
 						case ON_FIRE:
+						case PASSIVE_TRAP:
 						case TRAP:
 							continue;
 						}
@@ -209,14 +200,14 @@ public final class BombOrBarrelEvent<T> extends IEvent.Skeleton<T> {
 				return false;
 			}
 		case WALL:
-			switch (bob.getBombKind()) {
+			switch (bk) {
 			case DYNAMITE:
 				return true;
 			case PARALYSIS:
 			case POISON:
 				return false;
 			}
-			throw Utils.newUnmatchedISE(bob.getBombKind());
+			throw Exceptions.newUnmatchedISE(bk);
 		}
 		throw Utils.newUnmatchedMapCellKind(mc);
 	}

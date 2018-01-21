@@ -1,6 +1,6 @@
 package com.hgames.core.gridelement.floor;
 
-import com.hgames.core.attack.IAttacker;
+import com.hgames.core.attack.attacker.IAttacker;
 import com.hgames.core.item.bomb.Bomb.BombKind;
 
 import squidpony.squidmath.Coord;
@@ -26,5 +26,7 @@ public interface BombOrBarrel extends IAttacker {
 
 	/** @return The kind of {@code this}, never null */
 	public BombKind getBombKind();
+
+	public Coord toCoord();
 
 }

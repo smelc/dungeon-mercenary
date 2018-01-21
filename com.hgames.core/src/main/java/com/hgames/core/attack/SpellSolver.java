@@ -105,11 +105,12 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 
 	protected boolean wasCast = false;
 
+	/** The order in which attributes are teleported */
 	private static final FloorAttribute[] FloorAttributeTeleportOrder;
 
 	static {
 		FloorAttribute[] array = { FloorAttribute.BARREL, FloorAttribute.DOOR, FloorAttribute.ITEM,
-				FloorAttribute.ON_FIRE, FloorAttribute.TRAP };
+				FloorAttribute.ON_FIRE, FloorAttribute.PASSIVE_TRAP, FloorAttribute.TRAP };
 		FloorAttributeTeleportOrder = array;
 		assert FloorAttributeTeleportOrder.length == FloorAttribute.values().length;
 	}
@@ -654,6 +655,7 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 					return effect;
 				case DOOR:
 				case ON_FIRE:
+				case PASSIVE_TRAP:
 				case TRAP:
 					continue;
 				}
@@ -1076,6 +1078,7 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 						break;
 					case ON_FIRE:
 					case TRAP:
+					case PASSIVE_TRAP:
 						continue;
 					}
 					if (teleporter == null) {

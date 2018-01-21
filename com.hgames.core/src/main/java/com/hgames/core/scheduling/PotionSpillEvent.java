@@ -68,11 +68,6 @@ public final class PotionSpillEvent<T> extends IEvent.Skeleton<T> {
 	}
 
 	@Override
-	public boolean permanent() {
-		return false;
-	}
-
-	@Override
 	public IEvent next() {
 		return null;
 	}
@@ -115,13 +110,6 @@ public final class PotionSpillEvent<T> extends IEvent.Skeleton<T> {
 		}
 
 		game.putAllOnScreen();
-	}
-
-	@Override
-	public IEvent duplicate() {
-		Global.errLog(Tags.SCHEDULING,
-				getClass().getSimpleName() + " isn't a permanent event. duplicate() shouldn't be called on it");
-		return null;
 	}
 
 	/**

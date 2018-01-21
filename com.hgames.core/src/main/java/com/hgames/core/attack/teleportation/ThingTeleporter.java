@@ -5,8 +5,8 @@ import java.util.Iterator;
 import com.hgames.core.Global;
 import com.hgames.core.Utils;
 import com.hgames.core.attack.IAttackSolver;
-import com.hgames.core.attack.IAttacker;
 import com.hgames.core.attack.SpellSolver;
+import com.hgames.core.attack.attacker.IAttacker;
 import com.hgames.core.game.Game;
 import com.hgames.core.gridelement.IAnimate;
 import com.hgames.core.gridelement.IMapCell;
@@ -114,6 +114,7 @@ public abstract class ThingTeleporter<T, U extends Fiddled> {
 		case BARREL:
 		case BOMB:
 		case POISON:
+		case POISONOUS_AREA:
 			return;
 		}
 		throw Utils.newUnmatchedISE(attacker.getAttackerKind());

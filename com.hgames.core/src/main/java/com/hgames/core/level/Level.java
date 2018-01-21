@@ -27,6 +27,7 @@ import com.hgames.core.grid.IGridConfiguration;
 import com.hgames.core.gridelement.Animates;
 import com.hgames.core.gridelement.IAnimate;
 import com.hgames.core.gridelement.IMapCell;
+import com.hgames.core.gridelement.IMapCell.Floor.FloorAttribute;
 import com.hgames.core.gridelement.UnsafeMapCell;
 import com.hgames.core.gridelement.floor.FloorTerrain;
 import com.hgames.core.gridelement.floor.IDoor;
@@ -51,6 +52,7 @@ import com.hgames.core.level.specialroom.SpecialRoomCreator;
 import com.hgames.core.level.specialroom.SpecialRoomCreatorInput;
 import com.hgames.core.level.specialroom.SpecialRoomCreatorResult;
 import com.hgames.core.level.specialroom.SpecialRoomZones;
+import com.hgames.core.level.specialroom.poisonous.PoisonousArea;
 import com.hgames.core.level.specialroom.poisonous.PoisonousAreaKind;
 import com.hgames.core.monster.AI;
 import com.hgames.core.monster.MKind;
@@ -58,6 +60,9 @@ import com.hgames.core.monster.MonstersFactory;
 import com.hgames.core.move.IMoveResolution;
 import com.hgames.core.move.MoveOption;
 import com.hgames.core.pool.HPool;
+import com.hgames.core.scheduling.MonsterTurnEvent;
+import com.hgames.core.scheduling.PoisonousAreaEvent;
+import com.hgames.core.scheduling.Scheduler;
 import com.hgames.core.team.Team;
 import com.hgames.lib.GwtIncompatible;
 import com.hgames.lib.collection.Union;
@@ -223,7 +228,7 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 	 * Filled during level generation. Contains poisonous areas, that affect
 	 * foreground colors of cells. Left to null if none.
 	 */
-	EnumMap<PoisonousAreaKind, List<Zone>> poisonousAreas;
+	EnumMap<PoisonousAreaKind, List<PoisonousArea>> poisonousAreas;
 
 	public transient Item phantom;
 
@@ -351,10 +356,10 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 
 		closeDoors(stable, detail, lg, mandatoryPath, doors, placedItems);
 
-		placement.placeGravas();
+		placement.placeGravasAsInstructed();
 		placement.placePoisonousAreas(pool, lg);
-		placement.placeBookshelfs();
-		placement.placeBenchs();
+		placement.placeBookshelfsAsInstructed();
+		placement.placeBenchsAsInstructed();
 
 		/* Callback to notify the quests generator */
 		lg.getQuestGenerator().questsDone(depth, questsDone);
@@ -616,7 +621,7 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 				case HIGH_GRASS:
 					floors.add(coord);
 					final IMapCell.Floor floor = (IMapCell.Floor) mc;
-					if (floor.getFireStatus() != null)
+					if (floor.hasAttribute(FloorAttribute.ON_FIRE))
 						firePerlinAffectedCells.add(coord);
 					continue;
 				case STAIR_DOWN:
@@ -737,6 +742,34 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 
 	public ILevelMapService getMapService() {
 		return mapService;
+	}
+
+	/**
+	 * @param scheduled
+	 *            Whether {@code this} is being scheduled or unscheduled.
+	 */
+	public void handleScheduleChange(Game<T> game, boolean scheduled) {
+		final Scheduler scheduler = game.getScheduler();
+		if (scheduled) {
+			/* Being scheduled */
+			for (IAnimate monster : monsters) {
+				if (!monster.isPlayer() && !monster.isDead())
+					scheduler.schedule(new MonsterTurnEvent<T>(game, monster));
+			}
+			if (poisonousAreas != null) {
+				for (PoisonousAreaKind pak : PoisonousAreaKind.values()) {
+					final List<PoisonousArea> areas = poisonousAreas.get(pak);
+					final int sz = areas == null ? 0 : areas.size();
+					for (int i = 0; i < sz; i++) {
+						final PoisonousArea area = areas.get(i);
+						scheduler.schedule(new PoisonousAreaEvent<T>(game, this, area));
+					}
+				}
+			}
+		} else {
+			/* Being unscheduled */
+			scheduler.unschedule(this);
+		}
 	}
 
 	/**

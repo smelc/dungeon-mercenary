@@ -262,6 +262,7 @@ class CanGo {
 							return new BumpBarrelMoveResolution(stack.getBarrelKind());
 						case ITEM:
 						case ON_FIRE:
+						case PASSIVE_TRAP:
 						case TRAP:
 							continue;
 						}
@@ -346,6 +347,7 @@ class CanGo {
 					continue;
 				case ITEM:
 				case ON_FIRE:
+				case PASSIVE_TRAP:
 				case TRAP:
 					continue;
 				}

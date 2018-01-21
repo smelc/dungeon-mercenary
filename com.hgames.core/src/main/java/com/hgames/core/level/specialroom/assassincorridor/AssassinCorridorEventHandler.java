@@ -253,10 +253,10 @@ final class AssassinCorridorEventHandler<T> implements IEventHandler<T> {
 					switch (fa) {
 					case ITEM:
 						break;
-					case DOOR:
-						/* Door could be acceptable */
+					case DOOR: /* Door could be acceptable */
 					case BARREL:
 					case ON_FIRE:
+					case PASSIVE_TRAP: /* Passive trap could be acceptable */
 					case TRAP:
 						return false;
 					}

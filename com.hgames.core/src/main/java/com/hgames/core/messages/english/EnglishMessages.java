@@ -9,7 +9,7 @@ import com.hgames.core.Global;
 import com.hgames.core.Utils;
 import com.hgames.core.achievements.Achievement;
 import com.hgames.core.achievements.Achievement.AchievementDifficulty;
-import com.hgames.core.attack.IAttacker;
+import com.hgames.core.attack.attacker.IAttacker;
 import com.hgames.core.attack.force.ForceBlocker;
 import com.hgames.core.attack.force.ForceBlocker.ForceBlockerKind;
 import com.hgames.core.color.HColorCenter;
@@ -65,6 +65,7 @@ import com.hgames.core.level.ILevelBuildingInstructions.LevelKind;
 import com.hgames.core.level.Level;
 import com.hgames.core.level.Level.DestroyKind;
 import com.hgames.core.level.Movable;
+import com.hgames.core.level.specialroom.poisonous.PoisonousAreaKind;
 import com.hgames.core.messages.IClassesDescriptions;
 import com.hgames.core.messages.IDescriptions;
 import com.hgames.core.messages.IHelp;
@@ -670,6 +671,8 @@ public final class EnglishMessages extends MessagesSkeleton {
 			return "Killed by a bomb's explosion" + end;
 		case POISON:
 			return "Died of poisoning" + end;
+		case POISONOUS_AREA:
+			return "Died because of a poisonous area" + end;
 		}
 		throw Utils.newUnmatchedISE(killer.getAttackerKind());
 	}
@@ -1038,6 +1041,21 @@ public final class EnglishMessages extends MessagesSkeleton {
 		}
 		result.append(".", null);
 		return result;
+	}
+
+	public String youSeeFumesComingOutTheFloor(PoisonousAreaKind pak) {
+		final StringBuilder result = new StringBuilder();
+		result.append("You see ");
+		switch (pak) {
+		case PARALYSIS:
+			result.append("pink");
+			break;
+		case POISON:
+			result.append("green stinking");
+			break;
+		}
+		result.append(" fumes coming out of the floor.");
+		return result.toString();
 	}
 
 	@Override

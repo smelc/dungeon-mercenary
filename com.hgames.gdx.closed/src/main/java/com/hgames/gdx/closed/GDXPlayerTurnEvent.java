@@ -22,7 +22,7 @@ public class GDXPlayerTurnEvent extends PlayerTurnEvent<Color> {
 	}
 
 	@Override
-	public PlayerTurnEvent<Color> duplicate() {
+	public PlayerTurnEvent<Color> next() {
 		return new GDXPlayerTurnEvent(game, animate);
 	}
 

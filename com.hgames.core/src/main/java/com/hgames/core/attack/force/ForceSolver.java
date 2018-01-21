@@ -229,6 +229,7 @@ public abstract class ForceSolver<T> extends IAttackSolver.Skeleton<T, IAnimate>
 					continue;
 				case DOOR:
 				case ON_FIRE:
+				case PASSIVE_TRAP:
 				case TRAP:
 					continue;
 				}

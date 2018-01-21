@@ -143,10 +143,13 @@ public class VampireCrossRoomCreator<T> extends AbstractSpecialRoomCreator<T> {
 					switch (fa) {
 					case BARREL:
 					case ITEM:
+					case PASSIVE_TRAP:
+						/* Those are okay */
 						break;
 					case DOOR:
 					case ON_FIRE:
 					case TRAP:
+						/* Don't mix things up */
 						return false;
 					}
 				}

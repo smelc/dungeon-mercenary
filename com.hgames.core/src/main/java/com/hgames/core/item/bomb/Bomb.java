@@ -1,20 +1,19 @@
 package com.hgames.core.item.bomb;
 
-import com.hgames.core.Global;
 import com.hgames.core.Utils;
-import com.hgames.core.attack.IAttacker;
+import com.hgames.core.attack.attacker.AttackerKind;
+import com.hgames.core.attack.attacker.IAttacker;
 import com.hgames.core.color.IFGColorProvider;
 import com.hgames.core.effect.EffectKind;
 import com.hgames.core.grid.Constants;
 import com.hgames.core.gridelement.floor.BombOrBarrel;
+import com.hgames.core.item.DistanceItem;
 import com.hgames.core.item.IRunic.RunicKind;
 import com.hgames.core.item.IRunics;
 import com.hgames.core.item.Item;
 import com.hgames.core.item.ItemAction;
-import com.hgames.core.item.DistanceItem;
 import com.hgames.core.level.BarrelKind;
 import com.hgames.core.team.Team;
-import com.hgames.rhogue.Tags;
 
 import squidpony.squidmath.Coord;
 
@@ -186,71 +185,8 @@ public interface Bomb extends Item, DistanceItem, BombOrBarrel, IAttacker {
 		}
 
 		@Override
-		public final int getX() {
-			if (plantPosition == null) {
-				Global.errLog(Tags.GAME, "Requesting the x-position of an unplanted bomb");
-				return 0;
-			} else
-				return getPlantPosition().x;
-		}
-
-		@Override
-		public final int getY() {
-			if (plantPosition == null) {
-				Global.errLog(Tags.GAME, "Requesting the y-position of an unplanted bomb");
-				return 0;
-			} else
-				return getPlantPosition().y;
-		}
-
-		@Override
 		public final Coord toCoord() {
 			return getPlantPosition();
-		}
-
-		@Override
-		public boolean setX(int x) {
-			if (plantPosition == null) {
-				return false;
-			} else {
-				Global.infoLog(Tags.GAME, "Changing the position of a planted bomb");
-				plantPosition = Coord.get(x, plantPosition.y);
-				return true;
-			}
-		}
-
-		@Override
-		public boolean setY(int y) {
-			if (plantPosition == null) {
-				return false;
-			} else {
-				Global.infoLog(Tags.GAME, "Changing the position of a planted bomb");
-				plantPosition = Coord.get(plantPosition.x, y);
-				return true;
-			}
-		}
-
-		@Override
-		public boolean setCoord(Coord c) {
-			if (plantPosition == null) {
-				return false;
-			} else {
-				Global.infoLog(Tags.GAME, "Changing the position of a planted bomb");
-				plantPosition = c;
-				return true;
-			}
-		}
-
-		@Override
-		public boolean ensureCoord(int ensuredX, int ensuredY) {
-			if (plantPosition == null)
-				return false;
-			else {
-				final boolean result = getX() == ensuredX && getY() == ensuredY;
-				setX(ensuredX);
-				setY(ensuredY);
-				return result;
-			}
 		}
 
 		@Override

@@ -26,6 +26,7 @@ import com.hgames.core.gridelement.floor.IFloorFeature.FloorFeatureKind;
 import com.hgames.core.item.IRunics;
 import com.hgames.core.item.Item;
 import com.hgames.core.level.BarrelKind;
+import com.hgames.core.level.specialroom.poisonous.PoisonousAreaKind;
 import com.hgames.core.monster.IGuardable;
 import com.hgames.core.team.Team;
 import com.hgames.rhogue.Tags;
@@ -227,6 +228,8 @@ public interface IMapCell extends com.hgames.rhogue.grid.IMapCell, Serializable 
 		private /* @Nullable */FloorTerrain lop;
 		protected /* @Nullable */IAnimate buried;
 
+		protected /* @Nullable */ PoisonousAreaKind passiveTrap;
+
 		protected int bloodSpatter = 0;
 
 		/*
@@ -236,7 +239,7 @@ public interface IMapCell extends com.hgames.rhogue.grid.IMapCell, Serializable 
 			/*
 			 * Don't change the order, we rely on Barrel being before Item (see FA-ORDER).
 			 */
-			DOOR, ON_FIRE, BARREL, ITEM, TRAP
+			DOOR, ON_FIRE, BARREL, ITEM, PASSIVE_TRAP, TRAP
 		}
 
 		private static final long serialVersionUID = 1000071855593756546L;
@@ -322,35 +325,12 @@ public interface IMapCell extends com.hgames.rhogue.grid.IMapCell, Serializable 
 				return onFloor != null && onFloor.getAITKind() == AITKind.ITEM;
 			case ON_FIRE:
 				return fireStatus != null;
+			case PASSIVE_TRAP:
+				return passiveTrap != null;
 			case TRAP:
 				return onFloor != null && onFloor.getAITKind() == AITKind.TRAP;
 			}
 			throw Utils.newUnmatchedISE(attr);
-		}
-
-		public boolean hasThingThatCanMove(boolean considerEngraved) {
-			if (walker != null)
-				return true;
-			if (considerEngraved && buried != null)
-				return true;
-			if (feature != null) {
-				switch (feature.getFloorFeatureKind()) {
-				case BARREL:
-					return true;
-				case DOOR:
-					break;
-				}
-			}
-			if (onFloor != null) {
-				switch (onFloor.getAITKind()) {
-				case ANIMATE:
-					return true;
-				case ITEM:
-				case TRAP:
-					break;
-				}
-			}
-			return false;
 		}
 
 		public boolean hasAnyAttribute() {
@@ -381,6 +361,7 @@ public interface IMapCell extends com.hgames.rhogue.grid.IMapCell, Serializable 
 				if (hasAttribute(fa)) {
 					switch (fa) {
 					case DOOR:
+					case PASSIVE_TRAP:
 					case TRAP:
 						if (initial)
 							return false;
@@ -500,13 +481,6 @@ public interface IMapCell extends com.hgames.rhogue.grid.IMapCell, Serializable 
 			return true;
 		}
 
-		/**
-		 * @return {@code null} if not burning
-		 */
-		public /* @Nullable */ FireStatus getFireStatus() {
-			return fireStatus;
-		}
-
 		public void turnFire(boolean onOrOff) {
 			if (onOrOff) {
 				if (fireStatus == null)
@@ -537,8 +511,11 @@ public interface IMapCell extends com.hgames.rhogue.grid.IMapCell, Serializable 
 		}
 
 		/**
+		 * Deprecated, use {@link #hasAttribute(FloorAttribute)} instead.
+		 * 
 		 * @return Whether {@link #getDoor()} returns something non null.
 		 */
+		@Deprecated
 		public boolean hasDoor() {
 			return feature != null && feature.getFloorFeatureKind() == FloorFeatureKind.DOOR;
 		}
@@ -558,8 +535,11 @@ public interface IMapCell extends com.hgames.rhogue.grid.IMapCell, Serializable 
 		}
 
 		/**
+		 * Deprecated, use {@link #hasAttribute(FloorAttribute)} instead.
+		 * 
 		 * @return Whether {@link #getBarrelKind()} returns something non- {@code null}.
 		 */
+		@Deprecated
 		public boolean hasBarrel() {
 			return feature != null && feature.getFloorFeatureKind() == FloorFeatureKind.BARREL;
 		}
@@ -593,6 +573,10 @@ public interface IMapCell extends com.hgames.rhogue.grid.IMapCell, Serializable 
 				}
 				throw Utils.newUnmatchedISE(feature.getFloorFeatureKind());
 			}
+		}
+
+		public void setPassivePoison(/* @Nullable */ PoisonousAreaKind pak) {
+			passiveTrap = pak;
 		}
 
 		@Override
@@ -668,7 +652,10 @@ public interface IMapCell extends com.hgames.rhogue.grid.IMapCell, Serializable 
 					return feature;
 				IFGColorProvider normal = null;
 				IBloodSpatterColorProvider blood = null;
-				if (lop != null)
+				if (passiveTrap != null)
+					/* #passiveTrap has precedence over #lop */
+					normal = passiveTrap;
+				else if (lop != null)
 					normal = lop;
 				if (0 < bloodSpatter)
 					blood = IBloodSpatterColorProvider.Members.LEVELS[bloodSpatter];

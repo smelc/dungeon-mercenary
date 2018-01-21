@@ -2,6 +2,7 @@ package com.hgames.core.scheduling;
 
 import java.io.Serializable;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.Iterator;
 import java.util.LinkedList;
 import java.util.List;
@@ -17,7 +18,6 @@ import com.hgames.core.gridelement.IAnimate;
 import com.hgames.core.level.Level;
 import com.hgames.core.pool.HPool;
 import com.hgames.core.scheduling.IEvent.EventKind;
-import com.hgames.lib.Exceptions;
 import com.hgames.lib.GwtIncompatible;
 import com.hgames.rhogue.Tags;
 
@@ -102,22 +102,14 @@ public class Scheduler implements Iterable<Scheduler.Bucket>, Serializable {
 
 			loop: while (i < bound) {
 				final IEvent e = b.events.get(i);
-				switch (e.getEventKind()) {
-				case NOP:
-				case BOMB_OR_BARREL_TICK:
-				case NEGATE_STATUE:
-				case MONSTER_TURN:
-				case RAISE_ENGRAVED_MONSTER:
-				case POTION_SPILL:
-					run(e);
-					i++;
-					continue;
-				case PLAYER_TURN:
+				if (e.getEventKind() == EventKind.PLAYER_TURN) {
 					/* We stop executing */
 					interrupted = true;
 					break loop;
+				} else {
+					run(e);
+					i++;
 				}
-				throw Utils.newUnmatchedISE(e.getEventKind());
 			}
 
 			final Bucket rmed = toSchedule.removeFirst();
@@ -215,22 +207,13 @@ public class Scheduler implements Iterable<Scheduler.Bucket>, Serializable {
 		final Bucket first = toSchedule.getFirst();
 
 		if (first.events.isEmpty()) {
+			/* Cleanup */
 			toSchedule.removeFirst();
+			/* Continue */
 			return isPlayerTurnNext();
 		} else {
 			final EventKind ek = first.events.get(0).getEventKind();
-			switch (ek) {
-			case PLAYER_TURN:
-				return true;
-			case BOMB_OR_BARREL_TICK:
-			case NEGATE_STATUE:
-			case NOP:
-			case MONSTER_TURN:
-			case RAISE_ENGRAVED_MONSTER:
-			case POTION_SPILL:
-				return false;
-			}
-			throw Utils.newUnmatchedISE(ek);
+			return ek == EventKind.PLAYER_TURN;
 		}
 	}
 
@@ -309,21 +292,23 @@ public class Scheduler implements Iterable<Scheduler.Bucket>, Serializable {
 	 * Do not call during an event. This method only strip turn events of monsters.
 	 * Other events are fine running in not being scheduled levels.
 	 * 
-	 * @param aes
-	 * @param newDepth
+	 * @param level
+	 *            The level being unscheduled
 	 */
-	public void stripAtLevelChange(Set<IAnimate> aes, int newDepth) {
+	public void unschedule(Level<?> level) {
 		final Iterator<Bucket> it = toSchedule.listIterator();
-		while (it.hasNext())
-			it.next().stripMonsters(aes, newDepth);
+		while (it.hasNext()) {
+			final Bucket bucket = it.next();
+			bucket.unschedule(level);
+		}
 	}
 
 	/**
 	 * Removes the {@link MonsterTurnEvent} of {@code animate}, if any.
 	 * 
 	 * <p>
-	 * Contrary to {@link #stripAtLevelChange(Set, int)}, this method is safe for
-	 * being called during an event.
+	 * Contrary to {@link #unschedule(Set)}, this method is safe for being
+	 * called during an event.
 	 * </p>
 	 * 
 	 * @param monster
@@ -390,7 +375,7 @@ public class Scheduler implements Iterable<Scheduler.Bucket>, Serializable {
 	}
 
 	protected void reschedule(IEvent e) {
-		final IEvent next = e.permanent() ? e.duplicate() : e.next();
+		final IEvent next = e.next();
 		if (next != null)
 			schedule(next);
 	}
@@ -503,38 +488,48 @@ public class Scheduler implements Iterable<Scheduler.Bucket>, Serializable {
 			events.add(e);
 		}
 
-		void stripMonsters(Set<IAnimate> monsters, int newDepth) {
-			Iterator<IEvent> it = events.iterator();
+		/**
+		 * Strip {@code this} of events that concern {@code level} and that shouldn't be
+		 * executed on an unscheduled level.
+		 * 
+		 * @param level
+		 *            The level being removed
+		 */
+		void unschedule(Level<?> level) {
+			final Collection<IAnimate> monsters = level.getMonsters();
+			final Iterator<IEvent> it = events.iterator();
 			while (it.hasNext()) {
 				final IEvent e = it.next();
 				switch (e.getEventKind()) {
+				case MONSTER_TURN:
+					// FIXME CH Would it be possible not to do this and simply
+					// to unschedule monsters whose Level isn't being scheduled
+					// in MonsterTurnEvent ?
+					final MonsterTurnEvent<?> mt = (MonsterTurnEvent<?>) e;
+					final IAnimate monster = mt.getAnimate();
+					if (level.equals(/* @Nullable */ monster.getLevel())) {
+						it.remove();
+						continue;
+					}
+					if (monsters.contains(monster)) {
+						Global.errLog(Tags.SCHEDULING, "Level " + level.depth
+								+ " contains the following monster (Level#monsters) but the monster doesn't have the Level in its reference: "
+								+ monster + ". Deleting its event.");
+						it.remove();
+					}
+					continue;
+				case POISONOUS_AREA:
+					final PoisonousAreaEvent<?> pae = (PoisonousAreaEvent<?>) e;
+					if (level.equals(pae.getLevel()))
+						it.remove();
+					continue;
 				case BOMB_OR_BARREL_TICK:
 				case NEGATE_STATUE:
 				case NOP:
 				case PLAYER_TURN:
-				case RAISE_ENGRAVED_MONSTER:
 				case POTION_SPILL:
-					continue;
-				case MONSTER_TURN:
-					final MonsterTurnEvent<?> mt = (MonsterTurnEvent<?>) e;
-					final IAnimate monster = mt.getAnimate();
-					if (monsters.contains(monster))
-						it.remove();
-					else {
-						final Level<?> level = monster.getLevel();
-						if (level != null) {
-							final int d = level.depth;
-							if (d < newDepth - 1 || newDepth + 1 < d) {
-								Global.errLog(Tags.GAME,
-										"Removing " + mt + " from scheduling, because it is at depth " + d
-												+ " and the new level is at depth " + newDepth
-												+ ", but this is a failsafe behavior; you should avoid relying on me");
-								it.remove();
-							}
-						} else
-							Global.errLog(Tags.GAME, "Seeing a Level-less monster when stripping the Scheduler: "
-									+ monster + ". This is a harmless bug.");
-					}
+				case RAISE_ENGRAVED_MONSTER:
+					/* Nothing to do, unrelated or will work fine on an unscheduled Level */
 					continue;
 				}
 				throw Utils.newUnmatchedISE(e.getEventKind());
@@ -552,6 +547,7 @@ public class Scheduler implements Iterable<Scheduler.Bucket>, Serializable {
 				case NOP:
 				case PLAYER_TURN:
 				case RAISE_ENGRAVED_MONSTER:
+				case POISONOUS_AREA:
 				case POTION_SPILL:
 					continue;
 				case MONSTER_TURN:
@@ -569,18 +565,8 @@ public class Scheduler implements Iterable<Scheduler.Bucket>, Serializable {
 			final int sz = events.size();
 			for (int i = 0; i < sz; i++) {
 				final IEvent e = events.get(i);
-				switch (e.getEventKind()) {
-				case PLAYER_TURN:
+				if (e.getEventKind() == EventKind.PLAYER_TURN)
 					return true;
-				case BOMB_OR_BARREL_TICK:
-				case NEGATE_STATUE:
-				case NOP:
-				case MONSTER_TURN:
-				case RAISE_ENGRAVED_MONSTER:
-				case POTION_SPILL:
-					continue;
-				}
-				throw Exceptions.newUnmatchedISE(e.getEventKind());
 			}
 			return false;
 		}
@@ -598,6 +584,7 @@ public class Scheduler implements Iterable<Scheduler.Bucket>, Serializable {
 				case NEGATE_STATUE:
 				case NOP:
 				case RAISE_ENGRAVED_MONSTER:
+				case POISONOUS_AREA:
 				case POTION_SPILL:
 					continue;
 				}

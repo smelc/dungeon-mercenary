@@ -4,11 +4,9 @@ import java.util.List;
 
 import com.hgames.core.Colors;
 import com.hgames.core.Global;
-import com.hgames.core.Utils;
 import com.hgames.core.achievements.Achievement;
 import com.hgames.core.animations.IAnimation;
-import com.hgames.core.attack.IAttacker.AttackerKind;
-import com.hgames.core.attack.LightningSolver.LightningTrigger;
+import com.hgames.core.attack.attacker.AttackerKind;
 import com.hgames.core.attack.force.ForceSolver;
 import com.hgames.core.effect.EffectKind;
 import com.hgames.core.effect.HEffect;
@@ -435,7 +433,7 @@ public abstract class BinaryAttackSolver<T> extends IAttackSolver.Skeleton<T, IA
 						RunicKind.QUIETUS.getColor(), /* doesn't matter */ false));
 
 				/* The quietus message will suffice */
-				doNotTellKill.add(hit);
+				addDoNotTellKill(hit);
 
 				final IMessages msgs = game.getMessages();
 				final IColor color = IRunic.RunicKind.QUIETUS.getColor();
@@ -563,60 +561,18 @@ public abstract class BinaryAttackSolver<T> extends IAttackSolver.Skeleton<T, IA
 		}
 	}
 
-	protected void handleParalysis(int paralysisLevel, Trigger trigger) {
-		if (paralysisLevel <= 0)
-			return;
+	protected final void handleParalysis(int paralysisLevel, Trigger trigger) {
 		final boolean attack = trigger.isAttack();
 		final IAnimate hit = attack ? attacked : attacker;
-		if (hit.isDead() || hit.isImmuneTo(RunicKind.PARALYSIS, true))
-			/* Nothing to do */
-			return;
 		final IAnimate dealer = attack ? attacker : attacked;
-
-		final RNG stable = game.getStableRNG();
-		final int roll = stable.nextInt(101);
-		if (roll <= IRunic.Util.probability(RunicKind.PARALYSIS, paralysisLevel)) {
-			/* Paralysis triggers! */
-			hit.getAttributes().addTemporaryEffect(EffectKind.PARALYSIS,
-					IRunic.Util.getParalysisDuration(paralysisLevel));
-			final IMessages msgs = game.getMessages();
-			if (visibleByPlayersFOV(hit)) {
-				if (attack)
-					addInfo(msgs.theFooIsParalysed(hit), null);
-				else {
-					Boolean armorOrShield = null;
-					switch (trigger) {
-					case ARMOR:
-						armorOrShield = true;
-						break;
-					case SHIELD:
-						armorOrShield = false;
-						break;
-					case WEAPON:
-						Global.errLog(Tags.GAME, "Unexpected case in handling of paralysis");
-						assert false;
-						break;
-					}
-					if (armorOrShield != null)
-						addInfo(msgs.theFooHitsTheAmorPieceOfAndGetsParalysed(hit, dealer, armorOrShield), null);
-				}
-			}
-		}
+		super.handleParalysis(dealer, paralysisLevel, hit, /* use paralysisLevel */ -1, trigger);
 	}
 
-	protected void handlePoison(int poisonLevel, Trigger trigger) {
-		final IAnimate hit = trigger.isAttack() ? attacked : attacker;
-		final boolean affected = handlePoison(poisonLevel, game.getStableRNG(), hit, -1);
-		if (affected) {
-			if (visibleByPlayersFOV(hit)) {
-				final IMessages msgs = game.getMessages();
-				addInfo(msgs.theFooLooksSick(hit), null);
-			}
-			wakeUp(hit);
-		}
+	protected final void handlePoison(int poisonLevel, Trigger trigger) {
+		super.handlePoison(poisonLevel, trigger.isAttack() ? attacked : attacker, -1);
 	}
 
-	protected void handlePoisonous(Trigger trigger) {
+	protected final void handlePoisonous(Trigger trigger) {
 		final Attributes attrs = attacker.getAttributes();
 		if (attrs == null)
 			return;
@@ -732,33 +688,6 @@ public abstract class BinaryAttackSolver<T> extends IAttackSolver.Skeleton<T, IA
 	public static int getSlayingDamageIncrease(Weapon w, int level) {
 		/* Each slaying level counts as a +3 vanilla level */
 		return 0 < level ? level * 3 : 0;
-	}
-
-	/**
-	 * <b>It is the callers' responsibility to wake up 'hit' if affected.</b>
-	 * 
-	 * @param level
-	 * @param hit
-	 * @param probability
-	 *            Give {@code -1} to use {@code level} to compute the probability.
-	 * @return Whether the effect triggered. It is up to you to display a message.
-	 */
-	public static boolean handlePoison(int level, RNG stable, IAnimate hit, int probability) {
-		if (level <= 0)
-			return false;
-
-		if (hit.isDead() || hit.isImmuneTo(RunicKind.POISON, true))
-			/* Nothing to do */
-			return false;
-
-		final int proba = 0 <= probability ? probability : IRunic.Util.probability(RunicKind.POISON, level);
-		final int roll = proba == 100 ? 100 : stable.nextInt(101);
-		if (roll <= proba) {
-			hit.getAttributes().addTemporaryEffect(EffectKind.POISONED, level);
-			// It'd be better to wake up 'hit' here than in callers
-			return true;
-		} else
-			return false;
 	}
 
 	/**
@@ -882,35 +811,5 @@ public abstract class BinaryAttackSolver<T> extends IAttackSolver.Skeleton<T, IA
 			return 0;
 		final IRunic r = w.getRunicOfKind(weakness);
 		return r == null ? 0 : /* Each slaying level counts as 3 vanilla levels */ (r.getLevel() * 3);
-	}
-
-	/**
-	 * @author smelC
-	 */
-	static enum Trigger {
-		ARMOR, SHIELD, WEAPON;
-
-		boolean isAttack() {
-			switch (this) {
-			case ARMOR:
-			case SHIELD:
-				return false;
-			case WEAPON:
-				return true;
-			}
-			throw Utils.newUnmatchedISE(this);
-		}
-
-		LightningTrigger toLightningTrigger() {
-			switch (this) {
-			case ARMOR:
-				return LightningTrigger.ARMOR;
-			case SHIELD:
-				return LightningTrigger.SHIELD;
-			case WEAPON:
-				return LightningTrigger.WEAPON;
-			}
-			throw Utils.newUnmatchedISE(this);
-		}
 	}
 }

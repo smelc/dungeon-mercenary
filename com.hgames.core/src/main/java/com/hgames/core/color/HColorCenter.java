@@ -31,6 +31,7 @@ import com.hgames.core.level.BarrelKind;
 import com.hgames.core.level.colors.ILevelColors;
 import com.hgames.core.level.colors.ILevelColors.Layer;
 import com.hgames.core.level.colors.LevelColorsBuilder;
+import com.hgames.core.level.specialroom.poisonous.PoisonousAreaKind;
 import com.hgames.core.messages.IDescriptions;
 import com.hgames.core.monster.MKind;
 import com.hgames.core.monster.mkinds.DragonColor;
@@ -440,6 +441,10 @@ public interface HColorCenter<T> extends IColorCenter<T> {
 			}
 			case ITEM:
 				return item;
+			case POISONOUS: {
+				final PoisonousAreaKind pak = (PoisonousAreaKind) target;
+				return get(pak.getIColor());
+			}
 			case POTION:
 				final Potion p = (Potion) target;
 				return this.get(p.getIColor());

@@ -91,6 +91,7 @@ public class DragonBreathCellAffector<T> implements IMapCellAffector {
 					continue;
 				case ITEM:
 				case ON_FIRE:
+				case PASSIVE_TRAP:
 				case TRAP:
 					continue;
 				}

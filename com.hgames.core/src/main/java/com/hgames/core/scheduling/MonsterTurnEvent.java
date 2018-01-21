@@ -42,17 +42,15 @@ public final class MonsterTurnEvent<T> extends TurnEvent<T> {
 	}
 
 	@Override
-	public boolean permanent() {
-		return false;
-	}
-
-	@Override
 	public/* @Nullable */IEvent next() {
-		if (unschedule) {
-			Global.infoLog(Tags.GAME, "Unscheduling " + this);
+		final boolean dead = animate.isDead();
+		if (unschedule || dead) {
+			if (Global.DEBUG && unschedule)
+				Global.infoLog(Tags.GAME, "Unscheduling " + this);
 			return null;
-		} else
-			return animate.isDead() ? null : duplicate();
+		}
+
+		return new MonsterTurnEvent<T>(game, animate);
 	}
 
 	@Override
@@ -90,6 +88,14 @@ public final class MonsterTurnEvent<T> extends TurnEvent<T> {
 		final Level<T> level = (Level<T>) animate.getLevel();
 		if (level == null)
 			return;
+
+		if (!game.isBeingScheduled(level)) {
+			Global.errLog(Tags.SCHEDULING, "Witnessing a " + getClass().getSimpleName()
+					+ " being run whose Level isn't being scheduled. This is a bug, but I'll circumvent it.");
+			assert false;
+			unschedule = true;
+			return;
+		}
 
 		/*
 		 * We tick the monster's turn before its turn, like players (see
@@ -143,11 +149,6 @@ public final class MonsterTurnEvent<T> extends TurnEvent<T> {
 		ai.run();
 
 		unschedule = ai.getUnschedule();
-	}
-
-	@Override
-	public MonsterTurnEvent<T> duplicate() {
-		return new MonsterTurnEvent<T>(game, animate);
 	}
 
 	public Game<T> getGame() {

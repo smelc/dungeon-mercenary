@@ -35,6 +35,7 @@ public interface ILevelColors<C> {
 	public C getGrass(int i);
 
 	/** @return The foreground of a poisoned cell */
+	@Deprecated
 	public C getPoisonFG();
 
 	/** @return Lighter color first */

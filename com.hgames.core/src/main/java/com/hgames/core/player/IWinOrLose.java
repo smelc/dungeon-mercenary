@@ -1,6 +1,6 @@
 package com.hgames.core.player;
 
-import com.hgames.core.attack.IAttacker;
+import com.hgames.core.attack.attacker.IAttacker;
 
 /**
  * State produced when the game ends.

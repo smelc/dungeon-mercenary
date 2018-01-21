@@ -24,7 +24,7 @@ import squidpony.squidmath.Coord;
  * @param <T>
  *            The parameter of {@link Game}, i.e. the type of colors.
  */
-public final class CrackStatueEvent<T> extends IEvent.NonPermanentEvent<T> {
+public final class CrackStatueEvent<T> extends IEvent.Skeleton<T> {
 
 	/** 4, 3, 2, 1; or 3, 2, 1; or 2, 1. */
 	private final int delay;

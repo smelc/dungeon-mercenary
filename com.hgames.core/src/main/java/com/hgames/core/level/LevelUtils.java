@@ -233,6 +233,7 @@ public class LevelUtils {
 					case DOOR:
 						return false;
 					case ITEM:
+					case PASSIVE_TRAP:
 					case TRAP:
 					case ON_FIRE:
 						continue;

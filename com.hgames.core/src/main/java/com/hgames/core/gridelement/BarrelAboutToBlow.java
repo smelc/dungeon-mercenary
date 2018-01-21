@@ -1,6 +1,7 @@
 package com.hgames.core.gridelement;
 
 import com.hgames.core.Global;
+import com.hgames.core.attack.attacker.AttackerKind;
 import com.hgames.core.gridelement.floor.BombOrBarrel;
 import com.hgames.core.item.bomb.Bomb.BombKind;
 import com.hgames.core.level.BarrelKind;
@@ -72,44 +73,13 @@ public final class BarrelAboutToBlow implements BombOrBarrel {
 	}
 
 	@Override
-	public final int getX() {
-		return getPlantPosition().x;
-	}
-
-	@Override
-	public final int getY() {
-		return getPlantPosition().y;
-	}
-
-	@Override
-	public boolean setCoord(Coord c) {
-		return false;
-	}
-
-	@Override
-	public boolean setX(int x) {
-		return false;
-	}
-
-	@Override
-	public boolean setY(int y) {
+	public boolean isBombOrIsBarrel() {
 		return false;
 	}
 
 	@Override
 	public final Coord toCoord() {
 		return getPlantPosition();
-	}
-
-	@Override
-	public boolean ensureCoord(int ensuredX, int ensuredY) {
-		/* Because #position cannot be set */
-		return getX() == ensuredX && getY() == ensuredY;
-	}
-
-	@Override
-	public boolean isBombOrIsBarrel() {
-		return false;
 	}
 
 	@Override

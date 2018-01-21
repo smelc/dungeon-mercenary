@@ -3,7 +3,7 @@ package com.hgames.core.player;
 import java.io.Serializable;
 
 import com.hgames.core.Global;
-import com.hgames.core.attack.IAttacker;
+import com.hgames.core.attack.attacker.IAttacker;
 import com.hgames.core.monster.MKind;
 import com.hgames.lib.collection.multiset.EnumMultiset;
 import com.hgames.rhogue.Tags;

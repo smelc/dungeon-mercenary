@@ -56,25 +56,25 @@ public final class AssassinCorridorCreator<T> extends AbstractSpecialRoomCreator
 		assert callIdx == 0;
 		if (!(candidate instanceof Rectangle))
 			return null;
-		final Rectangle r = (Rectangle) candidate;
+		final Rectangle rectangle = (Rectangle) candidate;
 		final Set<Coord> pathBetweenStairs = input.getPathBetweenStairs();
 		if (Zones.intersects(candidate, pathBetweenStairs))
 			return null;
 
 		final Level<?> level = input.getLevel();
 
-		for (Coord c : r) {
-			if (!isAcceptable(level, c))
+		for (Coord c : rectangle) {
+			if (!isMemberOfCorridorAcceptable(level, c))
 				return null;
 		}
 
-		final AssassinCorridorEventHandler<T> handler = new AssassinCorridorEventHandler<T>(r);
+		final AssassinCorridorEventHandler<T> handler = new AssassinCorridorEventHandler<T>(rectangle);
 		final SpecialRoomCreatorResult<T> result = new SpecialRoomCreatorResult<T>(candidate, true, true, handler,
 				false);
 		return result;
 	}
 
-	private boolean isAcceptable(Level<?> level, Coord c) {
+	private boolean isMemberOfCorridorAcceptable(Level<?> level, Coord c) {
 		final IMapCell mc = level.getMapCellAt(c);
 		if (mc == null) {
 			assert false;
@@ -92,10 +92,14 @@ public final class AssassinCorridorCreator<T> extends AbstractSpecialRoomCreator
 					switch (fa) {
 					case BARREL:
 					case DOOR:
-					case ITEM:
 					case ON_FIRE:
 					case TRAP:
+						/* Don't mix things up */
 						return false;
+					case ITEM:
+					case PASSIVE_TRAP:
+						/* Those are okay */
+						continue;
 					}
 					throw Utils.newUnmatchedISE(fa);
 				}

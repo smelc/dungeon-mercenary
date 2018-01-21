@@ -735,7 +735,7 @@ public final class GameMoveService<T> implements IGameMoveService<T> {
 			 * One level away from the current level, so two levels away from the next
 			 * level.
 			 */
-			game.getScheduler().stripAtLevelChange(toUnschedule.getMonsters(), nextDepth);
+			toUnschedule.handleScheduleChange(game, false);
 			/* Free some memory */
 			toUnschedule.tini();
 		}
@@ -743,7 +743,7 @@ public final class GameMoveService<T> implements IGameMoveService<T> {
 		game.todoAfterLevelCreation(next);
 		if (toReschedule != null) {
 			game.toSchedule.add(toReschedule);
-			game.scheduleMonsters(toReschedule.getMonsters());
+			toReschedule.handleScheduleChange(game, true);
 		}
 
 		return next;

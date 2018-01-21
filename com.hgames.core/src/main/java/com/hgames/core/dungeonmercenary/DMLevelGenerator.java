@@ -316,12 +316,13 @@ public class DMLevelGenerator<T> implements LevelGenerator<T> {
 	}
 
 	@Override
-	public /* @Nullable */ EnumMultiset<PoisonousAreaKind> getNumberOfPoisonedAreas(int depth) {
-		if (depth < GreyCastleGridColors.GREY_CASTLE_END_DEPTH)
-			return null;
-		if (Ints.inInterval(ForestColors.STARTING_DEPTH, depth, ForestColors.END_DEPTH))
-			return null;
-		int nb = 0;
+	public /* @Nullable */ EnumMultiset<PoisonousAreaKind> getPoisonedAreas(int depth) {
+		// if (depth < GreyCastleGridColors.GREY_CASTLE_END_DEPTH)
+		// return null;
+		// if (Ints.inInterval(ForestColors.STARTING_DEPTH, depth,
+		// ForestColors.END_DEPTH))
+		// return null;
+		int nb = 3;
 		if (stable.nextInt() == 4) {
 			/* 1/4 chance to have one */
 			nb++;

@@ -30,6 +30,7 @@ import com.hgames.core.item.Item;
 import com.hgames.core.level.AltarAffectedPerlinCells.PatternKind;
 import com.hgames.core.level.IQuest.QuestKind;
 import com.hgames.core.level.PlacementFallbackStrategy.FallbackStrategyKind;
+import com.hgames.core.level.specialroom.poisonous.PoisonousArea;
 import com.hgames.core.level.specialroom.poisonous.PoisonousAreaFill;
 import com.hgames.core.level.specialroom.poisonous.PoisonousAreaFloodObjective;
 import com.hgames.core.level.specialroom.poisonous.PoisonousAreaKind;
@@ -812,7 +813,7 @@ public class LevelPlacement extends LightLevelPlacement {
 		return result;
 	}
 
-	void placeGravas() {
+	void placeGravasAsInstructed() {
 		if (instructions == null)
 			return;
 		final List<Coord> gravas = instructions.getGravas();
@@ -851,6 +852,7 @@ public class LevelPlacement extends LightLevelPlacement {
 					case ITEM:
 					case ON_FIRE:
 					case TRAP:
+					case PASSIVE_TRAP:
 						continue;
 					case DOOR:
 						if (floor.hasAttribute(fa)) {
@@ -870,7 +872,7 @@ public class LevelPlacement extends LightLevelPlacement {
 	}
 
 	void placePoisonousAreas(HPool pool, LevelGenerator<?> lg) {
-		final EnumMultiset<PoisonousAreaKind> numberOfAreas = lg.getNumberOfPoisonedAreas(level.depth);
+		final EnumMultiset<PoisonousAreaKind> numberOfAreas = lg.getPoisonedAreas(level.depth);
 		if (numberOfAreas == null)
 			return;
 		if (numberOfAreas.isEmpty()) {
@@ -897,6 +899,7 @@ public class LevelPlacement extends LightLevelPlacement {
 				placed++;
 				if (Global.DEBUG)
 					Global.infoLog(Tags.GENERATION, "Placed poisonous area: " + pak);
+				buf.clear();
 			}
 		}
 		if (0 < placed && Global.DEBUG)
@@ -921,23 +924,39 @@ public class LevelPlacement extends LightLevelPlacement {
 				continue;
 			final Coord center = room.getCenter();
 			fill.flood(stable, center.x, center.y, objective, false, buf);
-			if (!buf.isEmpty()) {
-				/* Success */
-				if (level.poisonousAreas == null)
-					level.poisonousAreas = new EnumMap<PoisonousAreaKind, List<Zone>>(PoisonousAreaKind.class);
-				List<Zone> zones = level.poisonousAreas.get(pak);
-				if (zones == null) {
-					zones = Lists.newArrayList();
-					level.poisonousAreas.put(pak, zones);
-				}
-				zones.add(new ListZone(Lists.newArrayList(buf)));
-				return;
+			if (buf.isEmpty())
+				continue;
+
+			/* Success, we'll return in this block */
+
+			/*
+			 * Book the room. Note that the fill can go outside this room, but given that
+			 * getSizeOfPoisonousArea returns kinda small values and that we fill from the
+			 * room's center, it won't happen a lot, and it's anyway not very dangerous.
+			 */
+			level.dprepper.bookAvailableRoom(room);
+
+			/* Modify the Level 1/2: internal data */
+			if (level.poisonousAreas == null)
+				level.poisonousAreas = new EnumMap<PoisonousAreaKind, List<PoisonousArea>>(PoisonousAreaKind.class);
+			List<PoisonousArea> zones = level.poisonousAreas.get(pak);
+			if (zones == null) {
+				zones = Lists.newArrayList();
+				level.poisonousAreas.put(pak, zones);
 			}
+			final List<Coord> copy = Lists.newArrayList(buf);
+			zones.add(new PoisonousArea(stable, pak, new ListZone(copy)));
+
+			/* Modify the Level 2/2: map cells */
+			final int csz = copy.size();
+			for (int j = 0; j < csz; j++)
+				setPassivePoison(level.getMapCellAt(copy.get(j)), pak);
+			return;
 		}
 		return;
 	}
 
-	void placeBookshelfs() {
+	void placeBookshelfsAsInstructed() {
 		if (instructions == null)
 			return;
 		final List<Coord> bookshelfs = instructions.getBookshelfs();
@@ -993,7 +1012,7 @@ public class LevelPlacement extends LightLevelPlacement {
 					"Could not honor placement of " + bound + " bookshelfs. Placed " + dones + ".");
 	}
 
-	void placeBenchs() {
+	void placeBenchsAsInstructed() {
 		if (instructions == null)
 			return;
 		final List<Coord> benchs = instructions.getBenchs();
@@ -1016,7 +1035,7 @@ public class LevelPlacement extends LightLevelPlacement {
 			switch (mc.getMapCellKind()) {
 			case CHASM:
 			case WALL:
-				Global.errLog(Tags.CUSTOM_MAP, "Skipping bookshelf on " + mc.getMapCellKind());
+				Global.errLog(Tags.CUSTOM_MAP, "Skipping bench on " + mc.getMapCellKind());
 				continue;
 			case FLOOR:
 				final IMapCell.Floor floor = (IMapCell.Floor) mc;
@@ -1029,13 +1048,14 @@ public class LevelPlacement extends LightLevelPlacement {
 					switch (fa) {
 					case ITEM:
 						continue;
-					case TRAP:
-					case ON_FIRE:
 					case BARREL:
 					case DOOR:
+					case ON_FIRE:
+					case PASSIVE_TRAP:
+					case TRAP:
 						if (floor.hasAttribute(fa)) {
 							Global.infoLog(Tags.CUSTOM_MAP,
-									"Not placing grava on floor with " + fa + ". This is unexpected.");
+									"Not placing bench on floor with " + fa + ". This is unexpected.");
 							continue nextCoord;
 						}
 					}
@@ -1453,6 +1473,28 @@ public class LevelPlacement extends LightLevelPlacement {
 				return false;
 			}
 			throw Utils.newUnmatchedISE(wall.getWallKind());
+		}
+		throw Utils.newUnmatchedMapCellKind(mc);
+	}
+
+	private static boolean setPassivePoison(IMapCell mc, PoisonousAreaKind pak) {
+		if (mc == null) {
+			assert false;
+			return false;
+		}
+		switch (mc.getMapCellKind()) {
+		case CHASM:
+		case WALL:
+			assert false;
+			return false;
+		case FLOOR:
+			final IMapCell.Floor floor = (IMapCell.Floor) mc;
+			if (floor.hasAttribute(FloorAttribute.PASSIVE_TRAP)) {
+				assert false;
+				return false;
+			}
+			floor.setPassivePoison(pak);
+			return true;
 		}
 		throw Utils.newUnmatchedMapCellKind(mc);
 	}

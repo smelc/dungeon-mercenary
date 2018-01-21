@@ -1,5 +1,6 @@
 package com.hgames.core.attack;
 
+import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashSet;
@@ -10,7 +11,9 @@ import com.hgames.core.Global;
 import com.hgames.core.IRace.Intelligence;
 import com.hgames.core.Utils;
 import com.hgames.core.animations.IAnimation;
-import com.hgames.core.attack.IAttacker.AttackerKind;
+import com.hgames.core.attack.LightningSolver.LightningTrigger;
+import com.hgames.core.attack.attacker.AttackerKind;
+import com.hgames.core.attack.attacker.IAttacker;
 import com.hgames.core.effect.EffectKind;
 import com.hgames.core.effect.ProtectionEffect;
 import com.hgames.core.game.Game;
@@ -23,6 +26,8 @@ import com.hgames.core.gridelement.IMapCell;
 import com.hgames.core.gridelement.IMapCell.Floor;
 import com.hgames.core.gridelement.wall.TextNote;
 import com.hgames.core.gridelement.wall.TextNote.UnreadableExplanation;
+import com.hgames.core.item.IRunic;
+import com.hgames.core.item.IRunic.RunicKind;
 import com.hgames.core.item.ItemWithRunics;
 import com.hgames.core.item.armor.Armor;
 import com.hgames.core.item.inventory.IInventory;
@@ -31,17 +36,20 @@ import com.hgames.core.item.weapon.Weapon;
 import com.hgames.core.level.BarrelKind;
 import com.hgames.core.level.ILevelFovService;
 import com.hgames.core.level.Level;
+import com.hgames.core.messages.IMessages;
 import com.hgames.core.monster.AI;
 import com.hgames.core.scheduling.BombOrBarrelEvent;
 import com.hgames.core.status.BurntKind;
 import com.hgames.core.team.Team;
 import com.hgames.lib.Exceptions;
+import com.hgames.lib.collection.set.Sets;
 import com.hgames.lib.color.IColor;
 import com.hgames.rhogue.Tags;
 
 import squidpony.panel.IColoredString;
 import squidpony.squidgrid.Direction;
 import squidpony.squidmath.Coord;
+import squidpony.squidmath.RNG;
 
 /**
  * How to resolve an attack. Remember that you should not use
@@ -58,17 +66,6 @@ import squidpony.squidmath.Coord;
 public interface IAttackSolver {
 
 	public IAttacker getAttacker();
-
-	/**
-	 * The level where {@code this} is happening when it was created.
-	 * 
-	 * <p>
-	 * Deprecated, because it is better to always retrieve the Level<?> from
-	 * {@link IAnimate}.
-	 * </p>
-	 */
-	@Deprecated
-	public /* @Nullable */ Level<?> getLevel();
 
 	/**
 	 * Resolves the attack.
@@ -132,28 +129,38 @@ public interface IAttackSolver {
 	 * @param <T>
 	 *            The type of colors.
 	 */
-	public static abstract class Skeleton<T, U extends IAttacker> implements IAttackSolver {
+	public static abstract class Skeleton<T, U extends IAttacker> implements IAttackSolver, Serializable {
 
-		protected final Game<T> game;
-		protected final Global global;
+		protected transient Game<T> game;
+
+		@Deprecated
+		protected transient final Global global;
 
 		protected final U attacker;
+
+		/* /!\ If a field is added, extend clear() */
 
 		/**
 		 * Elements killed by the call to {@link #solve()}. Lazily allocated.
 		 */
-		private/* @Nullable */Set<IAnimate> killeds;
+		private transient /* @Nullable */Set<IAnimate> killeds;
 
 		/** Lazily allocated */
-		private/* @Nullable */List<IAnimation> animations;
+		private transient /* @Nullable */List<IAnimation> animations;
 
 		/** Lazily allocated */
-		private/* @Nullable */List<IColoredString<IColor>> infos;
+		private transient /* @Nullable */List<IColoredString<IColor>> infos;
 
 		/** The amount of blood spatter that this attack causes */
-		private/* @Nullable */List<Spatter> bloodSpatter;
+		private transient /* @Nullable */List<Spatter> bloodSpatter;
 
-		protected final Set<IAnimate> doNotTellKill = new HashSet<IAnimate>();
+		private transient /* @Nullable */ Set<IAnimate> doNotTellKill = null;
+
+		private boolean armorReducedDamage = false;
+
+		private Boolean isAttackerVisible;
+
+		private static final long serialVersionUID = 6999846315329686808L;
 
 		// False<->Sil styl, True<->brogue style. Both are fully
 		// implemented.
@@ -167,6 +174,32 @@ public interface IAttackSolver {
 			this.attacker = attacker;
 		}
 
+		/**
+		 * <b>It is the callers' responsibility to wake up 'hit' if affected.</b>
+		 * 
+		 * @param level
+		 * @param hit
+		 * @param probability
+		 *            Give {@code -1} to use {@code level} to compute the probability.
+		 * @return Whether the effect triggered. It is up to you to display a message.
+		 */
+		public static boolean handlePoison(int level, RNG stable, IAnimate hit, int probability) {
+			if (level <= 0)
+				return false;
+
+			if (hit.isDead() || hit.isImmuneTo(RunicKind.POISON, true))
+				/* Nothing to do */
+				return false;
+
+			final int proba = 0 <= probability ? probability : IRunic.Util.probability(RunicKind.POISON, level);
+			final int roll = proba == 100 ? 100 : stable.nextInt(101);
+			if (roll <= proba) {
+				hit.getAttributes().addTemporaryEffect(EffectKind.POISONED, level);
+				return true;
+			} else
+				return false;
+		}
+
 		@Override
 		public U getAttacker() {
 			return attacker;
@@ -174,23 +207,6 @@ public interface IAttackSolver {
 
 		public Game<T> getGame() {
 			return game;
-		}
-
-		@Deprecated
-		@Override
-		public final /* @Nullable */ Level<?> getLevel() {
-			if (attacker == null)
-				return null;
-			switch (attacker.getAttackerKind()) {
-			case ANIMATE_ELEMENT:
-				final IAnimate animate = (IAnimate) attacker;
-				return animate.getLevel();
-			case BARREL:
-			case BOMB:
-			case POISON:
-				return null;
-			}
-			throw Utils.newUnmatchedISE(attacker.getAttackerKind());
 		}
 
 		@Override
@@ -216,8 +232,6 @@ public interface IAttackSolver {
 			else
 				return killeds;
 		}
-
-		private boolean armorReducedDamage = false;
 
 		/**
 		 * This method handles the effects of {@code wounded} that diminishes the
@@ -267,17 +281,15 @@ public interface IAttackSolver {
 			final int after = before - damage;
 			wounded.setHealth(after);
 			final Coord c = wounded.toCoord();
-			if (!quietus && wounded.getMonsterKind().canBleed())
-				contributeSpatter(c, damage, Direction.toGoTo(attacker_.toCoord(), c));
+			if (!quietus && wounded.getMonsterKind().canBleed()) {
+				final Coord attackerc = attacker_.toCoord();
+				contributeSpatter(c, damage, Direction.toGoTo(attackerc, c));
+			}
 			if (wounded.isDead())
 				addKill(wounded);
 			else
 				wakeUp(wounded);
 			return damage;
-		}
-
-		protected boolean lastDamagesWereReducedByArmor() {
-			return armorReducedDamage;
 		}
 
 		public void wakeUp(IAnimate wounded) {
@@ -312,6 +324,7 @@ public interface IAttackSolver {
 			case BOMB:
 			case BARREL:
 			case POISON:
+			case POISONOUS_AREA:
 				/*
 				 * Cannot make 'wounded' attack the bomb/barrel/poison.. but wake it up
 				 * nonetheless
@@ -380,6 +393,8 @@ public interface IAttackSolver {
 
 		@Override
 		public final void addDoNotTellKill(IAnimate kill) {
+			if (doNotTellKill == null)
+				doNotTellKill = Sets.newHashSet();
 			doNotTellKill.add(kill);
 		}
 
@@ -450,8 +465,6 @@ public interface IAttackSolver {
 			throw Exceptions.newUnmatchedISE(bk);
 		}
 
-		private Boolean isAttackerVisible;
-
 		public final boolean isAttackerVisible() {
 			if (isAttackerVisible == null) {
 				/* Need to compute it */
@@ -471,6 +484,7 @@ public interface IAttackSolver {
 					case BARREL:
 					case BOMB:
 					case POISON:
+					case POISONOUS_AREA:
 						break;
 					}
 				}
@@ -497,6 +511,133 @@ public interface IAttackSolver {
 		/** @return {@code a} if visible from the players, else null. */
 		public /* @Nullable */ IAnimate filterByPlayersVisibility(IAnimate a) {
 			return visibleByPlayersFOV(a) ? a : null;
+		}
+
+		/**
+		 * Resets internal state, so that this solver can be reused later on.
+		 */
+		protected void clear() {
+			com.hgames.lib.collection.Collections.clear(killeds);
+			com.hgames.lib.collection.Collections.clear(animations);
+			com.hgames.lib.collection.Collections.clear(infos);
+			com.hgames.lib.collection.Collections.clear(bloodSpatter);
+			com.hgames.lib.collection.Collections.clear(doNotTellKill);
+			armorReducedDamage = false;
+			isAttackerVisible = null;
+		}
+
+		/**
+		 * Contributes to spatter.
+		 * 
+		 * @param damages
+		 *            The damages done.
+		 */
+		protected void contributeSpatter(Coord where, int damages, /* @Nullable */Direction d) {
+			addSpatter(new Spatter(where, damages < 7 ? 1 : (damages / 7), d));
+		}
+
+		/**
+		 * @param probability
+		 *            Give {@code -1} to use {@code level} to compute the probability.
+		 * @return Whether {@code hit} was affected
+		 */
+		protected boolean handleParalysis(/* @Nullable */ IAnimate dealer, int level, IAnimate hit, int proba,
+				/* @Nullable */ Trigger trigger) {
+			if (level <= 0)
+				return false;
+			if (hit.isDead() || hit.isImmuneTo(RunicKind.PARALYSIS, true))
+				/* Nothing to do */
+				return false;
+
+			final int proba_ = proba < 0 ? IRunic.Util.probability(RunicKind.PARALYSIS, level) : proba;
+			final int roll = proba_ == 100 ? 100 : game.getStableRNG().nextInt(101);
+
+			if (proba_ < roll)
+				/* Doesn't trigger */
+				return false;
+
+			/* Paralysis triggers! */
+			/* Do the effect */
+			hit.getAttributes().addTemporaryEffect(EffectKind.PARALYSIS, IRunic.Util.getParalysisDuration(level));
+
+			if (visibleByPlayersFOV(hit)) {
+				/* Let's describe it */
+				final IMessages msgs = game.getMessages();
+				if (trigger == null || dealer == null || trigger == Trigger.WEAPON)
+					addInfo(msgs.theFooIsParalysed(hit), null);
+				else {
+					switch (trigger) {
+					case ARMOR:
+					case SHIELD:
+						addInfo(msgs.theFooHitsTheAmorPieceOfAndGetsParalysed(hit, dealer, trigger == Trigger.ARMOR),
+								null);
+						break;
+					case WEAPON:
+						assert false;
+						break;
+					}
+				}
+			}
+
+			return true;
+		}
+
+		/**
+		 * @param probability
+		 *            Give {@code -1} to use {@code level} to compute the probability.
+		 */
+		protected void handlePoison(int poisonLevel, IAnimate hit, int proba) {
+			final boolean affected = handlePoison(poisonLevel, game.getStableRNG(), hit, proba);
+			if (affected) {
+				if (visibleByPlayersFOV(hit)) {
+					final IMessages msgs = game.getMessages();
+					addInfo(msgs.theFooLooksSick(hit), null);
+				}
+				wakeUp(hit);
+			}
+		}
+
+		protected boolean isAttackerInDanger() {
+			switch (attacker.getAttackerKind()) {
+			case BARREL:
+			case BOMB:
+			case POISON:
+			case POISONOUS_AREA:
+				return false;
+			case ANIMATE_ELEMENT:
+				break;
+			}
+
+			final IAnimate animate = (IAnimate) attacker;
+			final int health = animate.getHealth();
+			final int fullHealth = animate.getFullHealth();
+			if (health <= (fullHealth / 2))
+				return true;
+			final AI ai = animate.getAI();
+			switch (ai.getState()) {
+			case GUARDING:
+			case SLEEPING:
+			case WANDERING:
+				return true;
+			case HUNTING:
+				/* Is my target too strong for me ? */
+				final IAnimate hunted = ai.getHunted();
+				if (hunted == null)
+					return false;
+				final IInventory inventory = hunted.getInventory();
+				if (inventory == null)
+					return false;
+				if (canDoAtLeast(inventory, inventory.getFirstWieldedWeapon(), health))
+					return true;
+				if (canDoAtLeast(inventory, inventory.getSecondHand(), health))
+					return true;
+				return false;
+			}
+			throw Utils.newUnmatchedISE(ai.getState());
+		}
+
+		protected boolean lastDamagesWereReducedByArmor() {
+			return armorReducedDamage;
 		}
 
 		private void burnDoorDown(Level<?> doorLevel, Coord c, boolean writeAsap) {
@@ -576,54 +717,6 @@ public interface IAttackSolver {
 				throw Exceptions.newUnmatchedISE(wall.getWallKind());
 			}
 			throw Utils.newUnmatchedMapCellKind(mc);
-		}
-
-		/**
-		 * Contributes to spatter.
-		 * 
-		 * @param damages
-		 *            The damages done.
-		 */
-		protected void contributeSpatter(Coord where, int damages, /* @Nullable */Direction d) {
-			addSpatter(new Spatter(where, damages < 7 ? 1 : (damages / 7), d));
-		}
-
-		protected boolean isAttackerInDanger() {
-			switch (attacker.getAttackerKind()) {
-			case BARREL:
-			case BOMB:
-			case POISON:
-				return false;
-			case ANIMATE_ELEMENT:
-				break;
-			}
-
-			final IAnimate animate = (IAnimate) attacker;
-			final int health = animate.getHealth();
-			final int fullHealth = animate.getFullHealth();
-			if (health <= (fullHealth / 2))
-				return true;
-			final AI ai = animate.getAI();
-			switch (ai.getState()) {
-			case GUARDING:
-			case SLEEPING:
-			case WANDERING:
-				return true;
-			case HUNTING:
-				/* Is my target too strong for me ? */
-				final IAnimate hunted = ai.getHunted();
-				if (hunted == null)
-					return false;
-				final IInventory inventory = hunted.getInventory();
-				if (inventory == null)
-					return false;
-				if (canDoAtLeast(inventory, inventory.getFirstWieldedWeapon(), health))
-					return true;
-				if (canDoAtLeast(inventory, inventory.getSecondHand(), health))
-					return true;
-				return false;
-			}
-			throw Utils.newUnmatchedISE(ai.getState());
 		}
 
 		/** @return The resulting damage */
@@ -727,6 +820,36 @@ public interface IAttackSolver {
 				return w.getMinDamage(wielder.getStrength()) >= health;
 			}
 			throw Utils.newUnmatchedISE(iwr.getIWRKind());
+		}
+	}
+
+	/**
+	 * @author smelC
+	 */
+	public static enum Trigger {
+		ARMOR, SHIELD, WEAPON;
+
+		boolean isAttack() {
+			switch (this) {
+			case ARMOR:
+			case SHIELD:
+				return false;
+			case WEAPON:
+				return true;
+			}
+			throw Utils.newUnmatchedISE(this);
+		}
+
+		LightningTrigger toLightningTrigger() {
+			switch (this) {
+			case ARMOR:
+				return LightningTrigger.ARMOR;
+			case SHIELD:
+				return LightningTrigger.SHIELD;
+			case WEAPON:
+				return LightningTrigger.WEAPON;
+			}
+			throw Utils.newUnmatchedISE(this);
 		}
 	}
 

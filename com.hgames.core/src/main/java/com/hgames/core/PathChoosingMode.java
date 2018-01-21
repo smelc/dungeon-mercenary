@@ -259,6 +259,7 @@ public final class PathChoosingMode {
 						return true;
 					case ITEM:
 					case ON_FIRE:
+					case PASSIVE_TRAP:
 					case TRAP:
 						continue;
 					}

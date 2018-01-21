@@ -24,11 +24,6 @@ public class NopEvent implements IEvent {
 	}
 
 	@Override
-	public boolean permanent() {
-		return false;
-	}
-
-	@Override
 	public IEvent next() {
 		return null;
 	}
@@ -41,11 +36,6 @@ public class NopEvent implements IEvent {
 	@Override
 	public void run() {
 		/* Nothing to do */
-	}
-
-	@Override
-	public IEvent duplicate() {
-		return null;
 	}
 
 	@Override

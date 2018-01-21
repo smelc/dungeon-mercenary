@@ -64,10 +64,10 @@ public class LevelMapService implements ILevelMapService {
 	@Override
 	public /* @Nullable */ Queue<Coord> getPathBetweenWalls(int xstart, int ystart, int xend, int yend,
 			boolean mandatory) {
-		final Coord altStart = level.grid.findClosestWalkableToGoTo(Coord.get(xstart, ystart), false);
+		final Coord altStart = level.grid.findClosestWalkableToGoTo(mandatory, Coord.get(xstart, ystart), false);
 		if (altStart == null)
 			return null;
-		final Coord altDest = level.grid.findClosestWalkableToGoTo(Coord.get(xend, yend), false);
+		final Coord altDest = level.grid.findClosestWalkableToGoTo(mandatory, Coord.get(xend, yend), false);
 		if (altDest == null)
 			return null;
 		final AStarSearch astar;

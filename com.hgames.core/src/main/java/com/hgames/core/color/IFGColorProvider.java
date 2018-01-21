@@ -11,6 +11,7 @@ import com.hgames.core.gridelement.wall.VanillaWall;
 import com.hgames.core.item.Item;
 import com.hgames.core.item.bomb.Bomb;
 import com.hgames.core.level.BarrelKind;
+import com.hgames.core.level.specialroom.poisonous.PoisonousAreaKind;
 
 import squidpony.IColorCenter;
 
@@ -77,9 +78,9 @@ public interface IFGColorProvider {
 		 * the one of {@code Item}s.
 		 */
 		ITEM,
-		/**
-		 * The kind identifying {@link com.hgames.core.item.potion.Potion}.
-		 */
+		/** The kind identifying {@link PoisonousAreaKind}. */
+		POISONOUS,
+		/** The kind identifying {@link com.hgames.core.item.potion.Potion}. */
 		POTION,
 		/** The kind identifying {@code Ring}. */
 		RING,

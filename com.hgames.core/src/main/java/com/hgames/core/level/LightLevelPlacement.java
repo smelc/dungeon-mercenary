@@ -13,6 +13,7 @@ import com.hgames.core.ItemOrTrap;
 import com.hgames.core.Utils;
 import com.hgames.core.color.HColorCenter;
 import com.hgames.core.game.IGame;
+import com.hgames.core.grid.Grid;
 import com.hgames.core.gridelement.IAnimate;
 import com.hgames.core.gridelement.IMapCell;
 import com.hgames.core.gridelement.IMapCell.Floor;
@@ -135,9 +136,8 @@ public class LightLevelPlacement extends SkeletalPlacement {
 		switch (mc.getMapCellKind()) {
 		case FLOOR:
 			final IMapCell.Floor stack = (IMapCell.Floor) mc;
-			if (stack.getOnFloor() != null)
+			if (stack.getOnFloor() != null || stack.hasWalker())
 				return PlacementResult.NOT_PLACED;
-			assert stack.getWalker() == null;
 			for (FloorAttribute fa : FloorAttribute.values()) {
 				if (stack.hasAttribute(fa)) {
 					switch (fa) {
@@ -146,6 +146,7 @@ public class LightLevelPlacement extends SkeletalPlacement {
 					case ITEM:
 					case ON_FIRE:
 						return PlacementResult.NOT_PLACED;
+					case PASSIVE_TRAP:
 					case TRAP:
 						continue;
 					}
@@ -494,7 +495,7 @@ public class LightLevelPlacement extends SkeletalPlacement {
 	}
 
 	public boolean placeBookshelf(int x, int y, /* @Nullable */ Item item, boolean dry) {
-		if (!isCardinallyAccessibleAndObstaclesFree(x, y))
+		if (!isSafelyAccessibleVia(x, y, Direction.CARDINALS))
 			return false;
 		return placeBookshelfAt(x, y, item, dry);
 	}
@@ -622,7 +623,7 @@ public class LightLevelPlacement extends SkeletalPlacement {
 			break;
 		}
 
-		if (!isCardinallyAccessibleAndObstaclesFree(x, y))
+		if (!isSafelyAccessibleVia(x, y, Direction.CARDINALS))
 			return false;
 
 		final Coord other = upOrDown ? level.exit : level.start;
@@ -989,7 +990,7 @@ public class LightLevelPlacement extends SkeletalPlacement {
 			final IMapCell.Wall wall = (IMapCell.Wall) mc;
 			if (wall.getWallKind() != WallKind.VANILLA)
 				return false;
-			return isCardinallyAccessibleAndObstaclesFree(c.x, c.y);
+			return isSafelyAccessibleVia(c.x, c.y, Direction.CARDINALS);
 		}
 		throw Utils.newUnmatchedMapCellKind(mc);
 	}
@@ -1130,46 +1131,20 @@ public class LightLevelPlacement extends SkeletalPlacement {
 		throw Utils.newUnmatchedISE(lop.kind);
 	}
 
-	private boolean isCardinallyAccessibleAndObstaclesFree(int x, int y) {
-		boolean cardinallyAccessible = false;
-		for (Direction d : Direction.OUTWARDS) {
+	/**
+	 * {@code (x, y)} is likely a wall cell.
+	 * 
+	 * @return Whether a neighbor of (x, y) can be accessed in a safe manner
+	 */
+	private boolean isSafelyAccessibleVia(int x, int y, Direction[] dirs) {
+		for (Direction d : dirs) {
 			final int cx = x + d.deltaX;
 			final int cy = y + d.deltaY;
-			if (!level.grid.isInGrid(cx, cy))
-				/* It is ok, a stair can be on the map's edge */
-				continue;
 			final IMapCell neighbor = level.getMapCellAt(cx, cy);
-			switch (neighbor.getMapCellKind()) {
-			case CHASM:
-				continue;
-			case FLOOR:
-				final IMapCell.Floor floor = (IMapCell.Floor) neighbor;
-				final boolean cardinal = d.isCardinal();
-				if (!cardinallyAccessible && cardinal) {
-					for (FloorAttribute fa : FloorAttribute.values()) {
-						switch (fa) {
-						case BARREL:
-						case DOOR:
-						case ON_FIRE:
-						case TRAP:
-							if (floor.hasAttribute(fa))
-								/* This is the "obstacles free" part */
-								return false;
-							continue;
-						case ITEM:
-							cardinallyAccessible = true;
-							continue;
-						}
-						throw Utils.newUnmatchedISE(fa);
-					}
-				}
-				continue;
-			case WALL:
-				continue;
-			}
-			throw Utils.newUnmatchedMapCellKind(neighbor);
+			if (neighbor != null && Grid.isValidDestinationForWalker(neighbor, true))
+				return true;
 		}
-		return cardinallyAccessible;
+		return false;
 	}
 
 	private Iterable<Coord> getRandomStartMapIterator(final int bound) {

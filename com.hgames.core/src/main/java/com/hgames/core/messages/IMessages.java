@@ -5,7 +5,7 @@ import java.util.List;
 
 import com.hgames.core.achievements.Achievement;
 import com.hgames.core.achievements.Achievement.AchievementDifficulty;
-import com.hgames.core.attack.IAttacker;
+import com.hgames.core.attack.attacker.IAttacker;
 import com.hgames.core.attack.force.ForceBlocker;
 import com.hgames.core.attack.force.ForceBlocker.ForceBlockerKind;
 import com.hgames.core.color.HColorCenter;
@@ -51,6 +51,7 @@ import com.hgames.core.level.BarrelKind;
 import com.hgames.core.level.ILevelBuildingInstructions.LevelKind;
 import com.hgames.core.level.Level.DestroyKind;
 import com.hgames.core.level.Movable;
+import com.hgames.core.level.specialroom.poisonous.PoisonousAreaKind;
 import com.hgames.core.messages.english.EnglishMessages;
 import com.hgames.core.monster.MKind;
 import com.hgames.core.monster.mkinds.DragonColor;
@@ -314,6 +315,8 @@ public interface IMessages extends com.hgames.rhogue.messages.IMessages {
 	public <T> IColoredString<T> youAchieved(HColorCenter<T> hcc, Achievement a);
 
 	public String youBatterYourOnTheForgeAndExtract(ItemWithRunics iwr, int nbRunics);
+
+	public String youSeeFumesComingOutTheFloor(PoisonousAreaKind pak);
 
 	public IColoredString<IColor> youTransmute(RunicKind in, RunicKind out);
 

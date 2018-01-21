@@ -23,8 +23,9 @@ import com.hgames.core.achievements.AchievementsAndHighScoresCenter;
 import com.hgames.core.attack.ContactAttackSolver;
 import com.hgames.core.attack.IAttackSolver;
 import com.hgames.core.attack.IAttackSolver.Spatter;
-import com.hgames.core.attack.IAttacker;
 import com.hgames.core.attack.SwordSpecialAttackSolver;
+import com.hgames.core.attack.attacker.Attacker;
+import com.hgames.core.attack.attacker.IAttacker;
 import com.hgames.core.color.HColorCenter;
 import com.hgames.core.effect.EffectKind;
 import com.hgames.core.grid.DrawOptions;
@@ -66,7 +67,6 @@ import com.hgames.core.player.PlayerInput;
 import com.hgames.core.player.PlayerState;
 import com.hgames.core.player.PrePlayerTurn;
 import com.hgames.core.scheduling.IEvent;
-import com.hgames.core.scheduling.MonsterTurnEvent;
 import com.hgames.core.scheduling.Scheduler;
 import com.hgames.core.team.Team;
 import com.hgames.lib.collection.array.ArrayBuilder;
@@ -196,6 +196,8 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 			 */
 			current.reinit(buildReinitLevelInput(current), players, stable, global.detailRNG);
 			toSchedule.add(current);
+			// Not calling Level::handleScheduleChange, deserialization of Scheduler did the
+			// the job (A)
 			/*
 			 * I prefer to reinitialize adjacent levels here, to have the invariant that
 			 * levels to schedule are always initialized.
@@ -206,6 +208,7 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 				if (prev != null) {
 					prev.reinit(buildReinitLevelInput(prev), players, stable, global.detailRNG);
 					toSchedule.add(prev);
+					// (A)
 				}
 			}
 			if (current.depth < Level.MAX_DEPTH) {
@@ -214,6 +217,7 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 				if (next != null) {
 					next.reinit(buildReinitLevelInput(next), players, stable, global.detailRNG);
 					toSchedule.add(next);
+					// (A)
 				}
 			}
 		}
@@ -430,8 +434,6 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 
 	@Override
 	public void resolve(IAttackSolver ias, boolean putMaps) {
-		final IAttacker attacker = ias.getAttacker();
-
 		/* Pour 'ias' animations into {@code this} */
 		getAnimationsPerformer().enqueueAllAnimations(ias.getAnimations());
 
@@ -439,12 +441,13 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 		for (IColoredString<IColor> info : ias.getInfos())
 			ms.write(info);
 
+		final IAttacker attacker = ias.getAttacker();
+
 		/* Stuff not done by solvers */
 		for (IAnimate killed : ias.getKills())
 			solveKill(attacker, killed);
 
-		@SuppressWarnings("deprecation")
-		final /* @Nullable */ Level<?> level = ias.getLevel();
+		final /* @Nullable */ Level<?> level = Attacker.Util.getLevel(attacker);
 		if (level != null) {
 			final List<Spatter> spatters = ias.getSpatter();
 			final int size = spatters.size();
@@ -488,6 +491,7 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 			attackerIsPlayer = true;
 			break;
 		case POISON:
+		case POISONOUS_AREA:
 			Global.errLog(Tags.GAME,
 					"Unexpected state: seeing a " + attacker.getAttackerKind() + " " + IAttacker.class.getSimpleName());
 			attackerIsPlayer = false;
@@ -776,14 +780,7 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 		final boolean added = toSchedule.add(level);
 
 		if (added)
-			scheduleMonsters(level.getMonsters());
-	}
-
-	void scheduleMonsters(Iterable<? extends IAnimate> monsters) {
-		for (IAnimate monster : monsters) {
-			if (!monster.isPlayer() && !monster.isDead())
-				scheduler.schedule(new MonsterTurnEvent<T>(this, monster));
-		}
+			level.handleScheduleChange(this, true);
 	}
 
 	/* @Nullable */ Level<T> getLevelAtDepth(int depth) {

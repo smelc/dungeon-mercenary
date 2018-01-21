@@ -1,5 +1,6 @@
 package com.hgames.core.attack;
 
+import com.hgames.core.attack.attacker.IAttacker;
 import com.hgames.core.game.Game;
 
 /**

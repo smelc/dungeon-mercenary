@@ -286,6 +286,7 @@ public final class StatuesGuardedItemCreator<T> extends AbstractSpecialRoomCreat
 					case DOOR:
 					case ITEM:
 					case ON_FIRE:
+					case PASSIVE_TRAP:
 					case TRAP:
 						/* Not a valid center */
 						return false;

@@ -99,7 +99,7 @@ public interface LevelGenerator<T> extends Serializable {
 
 	public int getNumberOfBarrelsSpots(int depth);
 
-	public /* @Nullable */ EnumMultiset<PoisonousAreaKind> getNumberOfPoisonedAreas(int depth);
+	public /* @Nullable */ EnumMultiset<PoisonousAreaKind> getPoisonedAreas(int depth);
 
 	public int getSizeOfPoisonousArea(int depth);
 
