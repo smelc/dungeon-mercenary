@@ -21,6 +21,7 @@ import com.hgames.core.attack.SpellBook;
 import com.hgames.core.attack.SpellSolver;
 import com.hgames.core.color.HColorCenter;
 import com.hgames.core.effect.Effect;
+import com.hgames.core.effect.EffectColorClient;
 import com.hgames.core.effect.EffectKind;
 import com.hgames.core.effect.HEffect;
 import com.hgames.core.game.Game;
@@ -242,8 +243,8 @@ public abstract class AIForAll<T> extends SkeletalAI<IAnimate> {
 						break;
 					}
 					final List<Coord> copy = new ArrayList<Coord>(SPECIAL_MOVE_PATH);
-					game.getAnimationsPerformer().enqueueAnimation(
-							new IAnimation.Path(level, false, copy, true, EffectKind.DASH_COOLDOWN.toColor(1)));
+					game.getAnimationsPerformer().enqueueAnimation(new IAnimation.Path(level, false, copy, true,
+							EffectKind.DASH_COOLDOWN.toColor(1, EffectColorClient.TINT)));
 					attrs.addTemporaryEffect(EffectKind.DASH_COOLDOWN, -1);
 					somePathUsed = true;
 					break;

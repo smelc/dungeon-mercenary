@@ -5,6 +5,7 @@ import java.util.List;
 
 import com.hgames.core.Utils;
 import com.hgames.core.color.HColorCenter;
+import com.hgames.core.effect.EffectColorClient;
 import com.hgames.core.effect.EffectKind;
 import com.hgames.core.gridelement.Attributes;
 import com.hgames.core.gridelement.IAnimate;
@@ -105,11 +106,11 @@ public class DrawOptions {
 		BUF.clear();
 
 		if (infuriation != 0)
-			BUF.add(EffectKind.FURY.toColor(infuriation));
+			BUF.add(EffectKind.FURY.toColor(infuriation, EffectColorClient.MAP_OVERLAY));
 		if (paralysis != 0)
-			BUF.add(EffectKind.PARALYSIS.toColor(paralysis));
+			BUF.add(EffectKind.PARALYSIS.toColor(paralysis, EffectColorClient.MAP_OVERLAY));
 		if (poisoning != 0)
-			BUF.add(EffectKind.POISONED.toColor(poisoning));
+			BUF.add(EffectKind.POISONED.toColor(poisoning, EffectColorClient.MAP_OVERLAY));
 		if (inWater && hcc != null) {
 			final ILevelColors<T> lcolors = hcc.getLevelColors();
 			if (lcolors != null) {

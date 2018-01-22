@@ -28,6 +28,7 @@ import com.hgames.core.attack.teleportation.ItemTeleporter;
 import com.hgames.core.attack.teleportation.ThingTeleporter;
 import com.hgames.core.attack.teleportation.WallTeleporter;
 import com.hgames.core.color.HColorCenter;
+import com.hgames.core.effect.EffectColorClient;
 import com.hgames.core.effect.EffectKind;
 import com.hgames.core.game.Game;
 import com.hgames.core.grid.Constants;
@@ -785,7 +786,7 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 	/** @return Whether the spell was cast. */
 	protected boolean solveProtection() {
 		final EffectKind tek = EffectKind.PROTECTION;
-		final IColor ic = tek.toColor(spellLevelToColorLevel());
+		final IColor ic = tek.toColor(spellLevelToColorLevel(), EffectColorClient.TINT);
 		final IAnimate chosen = genericSolveDefensiveSpell(ic, null, attacker.getMonsterKind().getGroupKind(), false);
 		if (chosen == null)
 			return attacker.isPlayer();
@@ -1394,11 +1395,13 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 	}
 
 	/**
+	 * @param tint
+	 *            The color, for an animation
 	 * @param tek
 	 *            The effect to put on the target, if non-{@code null}.
 	 * @return The friend on which the spell was cast, if any.
 	 */
-	protected/* @Nullable */IAnimate genericSolveDefensiveSpell(IColor color, /* @Nullable */ EffectKind tek,
+	protected/* @Nullable */IAnimate genericSolveDefensiveSpell(IColor tint, /* @Nullable */ EffectKind tek,
 			/* @Nullable */ GroupKind gk, boolean addAnim) {
 		assert spell.getSpellKind().toBeamSpellKind() == null;
 		final boolean player = attacker.isPlayer();
@@ -1408,7 +1411,7 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 		final Level<?> attackerLevel = attacker.getLevel();
 		if (addAnim)
 			/* Record an animation */
-			addNineSparksAnimation(attackerLevel, targetCoord, color);
+			addNineSparksAnimation(attackerLevel, targetCoord, tint);
 		final IAnimate walker = attackerLevel.extras.getWalkerAt(targetCoord);
 		if (walker != null && tek != null) {
 			final Attributes attrs = walker.getAttributes();

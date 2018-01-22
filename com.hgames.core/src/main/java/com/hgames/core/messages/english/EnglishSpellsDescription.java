@@ -11,6 +11,7 @@ import java.util.List;
 import com.hgames.core.Global;
 import com.hgames.core.attack.LightningSolver;
 import com.hgames.core.attack.force.ForceSolver;
+import com.hgames.core.effect.EffectColorClient;
 import com.hgames.core.effect.EffectKind;
 import com.hgames.core.gridelement.IAnimate;
 import com.hgames.core.item.IRunic.RunicKind;
@@ -520,7 +521,7 @@ public class EnglishSpellsDescription {
 		buf.addText("This ");
 		addSpellLevel(buf, spell);
 		buf.addText("spell of ");
-		buf.addColoredText("slowness", EffectKind.SLOWNESS.toColor(1));
+		buf.addColoredText("slowness", EffectKind.SLOWNESS.toColor(1, EffectColorClient.DESCRIPTION_TEXT));
 		buf.addText(" is one the first spell practiced by wizard apprentices.");
 		buf.addText(" When cast, the target's speed gets ");
 		buf.addColoredText("reduced by 50%", POSITIVE);

@@ -32,6 +32,7 @@ import com.hgames.core.animations.statuspanel.StatusPanelAnimation.StatusPanelAn
 import com.hgames.core.animations.statuspanel.VampirismAnimation;
 import com.hgames.core.color.HColorCenter;
 import com.hgames.core.effect.Effect;
+import com.hgames.core.effect.EffectColorClient;
 import com.hgames.core.effect.EffectKind;
 import com.hgames.core.effect.HEffect;
 import com.hgames.core.effect.ProtectionEffect;
@@ -64,7 +65,6 @@ import com.hgames.gdx.closed.input.MapInputListener;
 import com.hgames.lib.Exceptions;
 import com.hgames.lib.collection.pair.Pair;
 import com.hgames.lib.color.IColor;
-import com.hgames.lib.color.ImmutableIColor;
 import com.hgames.rhogue.Tags;
 import com.hgames.rhogue.effect.IEffect;
 
@@ -514,8 +514,10 @@ public class StatusPanel extends Actor implements IStatusPanel {
 			float width) {
 		if (!shouldShowEffect(tek, true))
 			return false;
-		final IColor light = ImmutableIColor.setAlpha(tek.toColor(1), 255);
-		final IColor heavy = ImmutableIColor.blackify(light, 50);
+		final IColor light = tek.toColor(1, EffectColorClient.STATUS_PANEL_BAR_LEFT);
+		final IColor heavy = tek.toColor(1, EffectColorClient.STATUS_PANEL_BAR_RIGHT);
+		// final IColor light = ImmutableIColor.setAlpha(tek.toColor(1), 255);
+		// final IColor heavy = ImmutableIColor.blackify(light, 50);
 		final HColorCenter<Color> hcc = game.getColorCenter();
 		final Color fg = hcc.get(light);
 		final Color bg = hcc.get(heavy);
@@ -827,7 +829,7 @@ public class StatusPanel extends Actor implements IStatusPanel {
 		final IMessages msgs = game.getMessages();
 		toDisplay.append(msgs.presentEffectKind(EffectKind.PROTECTION, false));
 		final HColorCenter<Color> hcc = game.getColorCenter();
-		final Color pfg = hcc.get(EffectKind.PROTECTION.toColor(1));
+		final Color pfg = hcc.get(EffectKind.PROTECTION.toColor(1, EffectColorClient.STATUS_PANEL_BAR_LEFT));
 		putBar(batch, x + untouchedWidth, y, pfg, pfg, absorb, absorb, toDisplay, protectionWidth);
 		return protectionWidth;
 	}
@@ -870,7 +872,8 @@ public class StatusPanel extends Actor implements IStatusPanel {
 				 * 'false', coz we're sure it's a monster (see return from switch above)
 				 */
 				if (0 < level && shouldShowEffect(tek, false))
-					addEffect(msgs.presentEffectKind(tek, true), hcc.get(tek.toColor(level)));
+					addEffect(msgs.presentEffectKind(tek, true),
+							hcc.get(tek.toColor(level, EffectColorClient.STATUS_PANEL_BAR_TEXT)));
 			}
 		}
 

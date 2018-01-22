@@ -8,6 +8,7 @@ import com.hgames.core.Utils;
 import com.hgames.core.item.IRunic.RunicKind;
 import com.hgames.core.item.potion.Potion;
 import com.hgames.core.item.potion.PotionSolver;
+import com.hgames.lib.Exceptions;
 import com.hgames.lib.color.IColor;
 import com.hgames.lib.color.ImmutableIColor;
 
@@ -299,12 +300,127 @@ public enum EffectKind {
 	 * @param level
 	 *            {@code 0} denotes the absence of the effect.
 	 */
-	public /* @Nullable */ IColor toColor(int level) {
+	public /* @Nullable */ IColor toColor(int level, /* @Nullable */ EffectColorClient client) {
+		switch (this) {
+		case DASH_COOLDOWN:
+			switch (client) {
+			case DESCRIPTION_TEXT:
+			case TINT:
+				return RunicKind.FORCE.getColor();
+			case STATUS_PANEL_BAR_TEXT:
+				return com.hgames.lib.color.Colors.WHITE;
+			case MAP_OVERLAY:
+				assert false;
+				break;
+			case ORIGINAL:
+			case STATUS_PANEL_BAR_LEFT:
+			case STATUS_PANEL_BAR_RIGHT:
+				break;
+			}
+		case PROTECTION:
+			switch (client) {
+			case DESCRIPTION_TEXT:
+			case TINT:
+				return Colors.PROTECTION;
+			case STATUS_PANEL_BAR_TEXT:
+				return com.hgames.lib.color.Colors.WHITE;
+			case STATUS_PANEL_BAR_LEFT:
+			case STATUS_PANEL_BAR_RIGHT:
+				return Colors.PROTECTION;
+			case MAP_OVERLAY:
+				assert false;
+				break;
+			case ORIGINAL:
+				break;
+			}
+			break;
+		case SLOWNESS:
+			switch (client) {
+			case DESCRIPTION_TEXT:
+			case TINT:
+				return Colors.SLOWNESS;
+			case STATUS_PANEL_BAR_TEXT:
+				return com.hgames.lib.color.Colors.WHITE;
+			case MAP_OVERLAY:
+				assert false;
+				break;
+			case ORIGINAL:
+			case STATUS_PANEL_BAR_LEFT:
+			case STATUS_PANEL_BAR_RIGHT:
+				break;
+			}
+		case PARALYSIS:
+			switch (client) {
+			case DESCRIPTION_TEXT:
+			case TINT:
+				return RunicKind.PARALYSIS.getColor();
+			case STATUS_PANEL_BAR_LEFT:
+				return PARALYSIS_ACTIVE;
+			case STATUS_PANEL_BAR_RIGHT:
+				return PARALYSIS_DONE;
+			case STATUS_PANEL_BAR_TEXT:
+				return com.hgames.lib.color.Colors.WHITE;
+			case MAP_OVERLAY:
+			case ORIGINAL:
+				break;
+			}
+		case AIMING:
+		case BLOOD_LUST:
+		case FURY:
+		case HATCHING:
+		case LAYING_EGG:
+		case MANY_COLORS:
+		case MASTER_OF_RATS_POISONOUS:
+		case MONOCHROMATISM:
+		case ON_FIRE:
+		case PERMANENTLY_TELEPATHIC:
+		case POISONED:
+		case POISON_IMMUNE:
+		case RELOADING:
+		case SPECIAL_ATTACK_COOLDOWN:
+		case STONE_HEART:
+		case TELEPATHY:
+		case TOTEM_FURY:
+		case TOTEM_HASTE:
+		case TOTEM_REGENERATION:
+		case TOTEM_SLOWNESS:
+		case TOTEM_TOUGHNESS:
+			break;
+		}
+
+		IColor result = toColor(level);
+
+		switch (client) {
+		case MAP_OVERLAY:
+		case ORIGINAL:
+		case STATUS_PANEL_BAR_LEFT:
+		case STATUS_PANEL_BAR_RIGHT:
+		case TINT: // <- could this one go below ?
+			/* No change */
+			return result;
+		case DESCRIPTION_TEXT:
+		case STATUS_PANEL_BAR_TEXT:
+			/* Delete alpha */
+			if (result == null)
+				return result;
+			else {
+				final int alpha = result.getAlpha();
+				return alpha < 255 ? ImmutableIColor.setAlpha(result, 255) : result;
+			}
+		}
+		throw Exceptions.newUnmatchedISE(client);
+	}
+
+	/**
+	 * The implementation of {@link #toColor} before introducing
+	 * {@link EffectColorClient}.
+	 * 
+	 * @param level
+	 * @return
+	 */
+	private /* @Nullable */ IColor toColor(int level) {
 		if (level == 0)
 			return null;
-
-		// FIXME CH Rework me. When used in the status panel we don't want alpha
-		// When used as overlay we want alpha.
 
 		IColor base = null;
 
@@ -347,7 +463,7 @@ public enum EffectKind {
 			break;
 		case SLOWNESS:
 		case TOTEM_SLOWNESS:
-			base = SLOWNESS_COLOR;
+			base = Colors.SLOWNESS;
 			break;
 		case SPECIAL_ATTACK_COOLDOWN:
 			base = Colors.MESSAGES_REDISH;
@@ -391,6 +507,8 @@ public enum EffectKind {
 	public static final IColor FIRE_COLOR = new ImmutableIColor(255, 63, 0, 125);
 
 	private static final IColor MONOCHROMATISM_COLOR = new ImmutableIColor(43, 43, 43);
-	private static final IColor SLOWNESS_COLOR = new ImmutableIColor(255, 153, 200);
+
+	private static final IColor PARALYSIS_ACTIVE = RunicKind.PARALYSIS.getColor();
+	private static final IColor PARALYSIS_DONE = ImmutableIColor.newOpaque(114, 0, 53);
 
 }

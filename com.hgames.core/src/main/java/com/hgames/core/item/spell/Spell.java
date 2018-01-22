@@ -5,7 +5,6 @@ import java.io.Serializable;
 import com.hgames.core.Global;
 import com.hgames.core.PathChoosingSolver;
 import com.hgames.core.Utils;
-import com.hgames.core.effect.EffectKind;
 import com.hgames.core.gridelement.IAnimate;
 import com.hgames.core.item.CurseAffectedAction;
 import com.hgames.core.item.DistanceItem;
@@ -468,9 +467,9 @@ public interface Spell extends Item, ItemWithRunics, DistanceItem, Serializable 
 			case HEALTH:
 				return Potion.HEALTH.getIColor();
 			case PROTECTION:
-				return EffectKind.PROTECTION.toColor(1);
+				return com.hgames.core.Colors.PROTECTION;
 			case SLOWNESS:
-				return EffectKind.SLOWNESS.toColor(1);
+				return com.hgames.core.Colors.SLOWNESS;
 			case RAISE_SKELETON:
 				return RunicKind.ofSpellKind(SpellKind.UNDEAD_SLAYING).getColor();
 			case TELEPORTATION:

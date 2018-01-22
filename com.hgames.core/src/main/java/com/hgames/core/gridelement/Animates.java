@@ -6,6 +6,7 @@ import com.hgames.core.Colors;
 import com.hgames.core.Global;
 import com.hgames.core.Utils;
 import com.hgames.core.effect.Effect;
+import com.hgames.core.effect.EffectColorClient;
 import com.hgames.core.effect.EffectKind;
 import com.hgames.core.effect.HatchingEggEffect;
 import com.hgames.core.effect.ManyColorsEffect;
@@ -76,8 +77,10 @@ public class Animates {
 			return null;
 		else {
 			final Attributes attrs = ae.getAttributes();
-			final IColor paralysisLight = EffectKind.PARALYSIS.toColor(attrs.getLevel(EffectKind.PARALYSIS));
-			final IColor poisonLight = EffectKind.POISONED.toColor(attrs.getLevel(EffectKind.POISONED));
+			final IColor paralysisLight = EffectKind.PARALYSIS.toColor(attrs.getLevel(EffectKind.PARALYSIS),
+					EffectColorClient.MAP_OVERLAY);
+			final IColor poisonLight = EffectKind.POISONED.toColor(attrs.getLevel(EffectKind.POISONED),
+					EffectColorClient.MAP_OVERLAY);
 			return ImmutableIColor.mean(paralysisLight, poisonLight);
 		}
 	}
