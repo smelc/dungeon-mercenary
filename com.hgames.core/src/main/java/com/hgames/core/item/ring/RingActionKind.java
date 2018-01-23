@@ -1,8 +1,8 @@
 package com.hgames.core.item.ring;
 
-import com.hgames.core.Utils;
 import com.hgames.core.item.CurseAffectedAction;
 import com.hgames.core.item.ItemAction;
+import com.hgames.lib.Exceptions;
 
 /**
  * @author smelC
@@ -19,7 +19,7 @@ public enum RingActionKind implements CurseAffectedAction, ItemAction {
 		case EQUIP:
 			return false;
 		}
-		throw Utils.newUnmatchedISE(this);
+		throw Exceptions.newUnmatchedISE(this);
 	}
 
 	@Override
@@ -30,7 +30,18 @@ public enum RingActionKind implements CurseAffectedAction, ItemAction {
 		case UNEQUIP:
 			return true;
 		}
-		throw Utils.newUnmatchedISE(this);
+		throw Exceptions.newUnmatchedISE(this);
+	}
+
+	@Override
+	public boolean forbiddenWhenParalysed() {
+		switch (this) {
+		case DROP:
+		case EQUIP:
+		case UNEQUIP:
+			return true;
+		}
+		throw Exceptions.newUnmatchedISE(this);
 	}
 
 }

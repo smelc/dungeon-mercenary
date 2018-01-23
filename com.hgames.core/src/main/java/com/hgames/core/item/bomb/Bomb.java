@@ -14,6 +14,7 @@ import com.hgames.core.item.Item;
 import com.hgames.core.item.ItemAction;
 import com.hgames.core.level.BarrelKind;
 import com.hgames.core.team.Team;
+import com.hgames.lib.Exceptions;
 
 import squidpony.squidmath.Coord;
 
@@ -125,7 +126,18 @@ public interface Bomb extends Item, DistanceItem, BombOrBarrel, IAttacker {
 			case THROW:
 				return true;
 			}
-			throw Utils.newUnmatchedISE(this);
+			throw Exceptions.newUnmatchedISE(this);
+		}
+
+		@Override
+		public boolean forbiddenWhenParalysed() {
+			switch (this) {
+			case ACTIVATE:
+			case DROP:
+			case THROW:
+				return true;
+			}
+			throw Exceptions.newUnmatchedISE(this);
 		}
 	}
 

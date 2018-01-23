@@ -18,6 +18,7 @@ import com.hgames.core.item.inventory.IInventory;
 import com.hgames.core.item.potion.Potion;
 import com.hgames.core.item.shield.Shield;
 import com.hgames.core.item.weapon.Weapon;
+import com.hgames.lib.Exceptions;
 import com.hgames.lib.collection.multiset.EnumMultiset;
 
 /**
@@ -108,7 +109,18 @@ public interface Item extends Fiddled, IFGColorProvider, ItemOrTrap, InRightPart
 			case WIELD:
 				return true;
 			}
-			throw Utils.newUnmatchedISE(this);
+			throw Exceptions.newUnmatchedISE(this);
+		}
+
+		@Override
+		public boolean forbiddenWhenParalysed() {
+			switch (this) {
+			case DROP:
+			case UNEQUIP:
+			case WIELD:
+				return true;
+			}
+			throw Exceptions.newUnmatchedISE(this);
 		}
 	}
 

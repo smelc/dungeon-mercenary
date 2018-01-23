@@ -6,6 +6,7 @@ import java.util.List;
 import com.badlogic.gdx.graphics.Color;
 import com.hgames.core.Global;
 import com.hgames.core.color.HColorCenter;
+import com.hgames.core.gridelement.Animates;
 import com.hgames.core.gridelement.IAnimate;
 import com.hgames.core.item.Item;
 import com.hgames.core.item.ItemAction;
@@ -99,7 +100,11 @@ public abstract class ItemPanel<T extends Item, U extends Enum<?> & ItemAction> 
 	}
 
 	protected boolean isDisabled(U u) {
-		return player.isDead() && u.forbiddenWhenDead();
+		if (player.isDead() && u.forbiddenWhenDead())
+			return true;
+		if (Animates.isParalyzed(player) && u.forbiddenWhenParalysed())
+			return true;
+		return false;
 	}
 
 	@Override

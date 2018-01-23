@@ -763,7 +763,7 @@ public interface Spell extends Item, ItemWithRunics, DistanceItem, Serializable 
 			case DROP:
 				return true;
 			}
-			throw Utils.newUnmatchedISE(this);
+			throw Exceptions.newUnmatchedISE(this);
 		}
 
 		@Override
@@ -773,9 +773,18 @@ public interface Spell extends Item, ItemWithRunics, DistanceItem, Serializable 
 			case DROP:
 				return true;
 			}
-			throw Utils.newUnmatchedISE(this);
+			throw Exceptions.newUnmatchedISE(this);
 		}
 
+		@Override
+		public boolean forbiddenWhenParalysed() {
+			switch (this) {
+			case CAST:
+			case DROP:
+				return true;
+			}
+			throw Exceptions.newUnmatchedISE(this);
+		}
 	}
 
 }

@@ -10,6 +10,7 @@ import com.hgames.core.item.CurseAffectedAction;
 import com.hgames.core.item.Item;
 import com.hgames.core.item.ItemAction;
 import com.hgames.core.item.ItemWithRunics;
+import com.hgames.lib.Exceptions;
 
 import squidpony.squidmath.RNG;
 
@@ -176,7 +177,7 @@ public interface Armor extends Item, ItemWithRunics, ArmorOrShield {
 			case EQUIP:
 				return false;
 			}
-			throw Utils.newUnmatchedISE(this);
+			throw Exceptions.newUnmatchedISE(this);
 		}
 
 		@Override
@@ -187,9 +188,19 @@ public interface Armor extends Item, ItemWithRunics, ArmorOrShield {
 			case UNEQUIP:
 				return true;
 			}
-			throw Utils.newUnmatchedISE(this);
+			throw Exceptions.newUnmatchedISE(this);
 		}
 
+		@Override
+		public boolean forbiddenWhenParalysed() {
+			switch (this) {
+			case DROP:
+			case EQUIP:
+			case UNEQUIP:
+				return true;
+			}
+			throw Exceptions.newUnmatchedISE(this);
+		}
 	}
 
 }

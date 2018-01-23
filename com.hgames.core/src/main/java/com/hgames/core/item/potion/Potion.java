@@ -11,6 +11,7 @@ import com.hgames.core.item.IRunics;
 import com.hgames.core.item.Item;
 import com.hgames.core.item.ItemAction;
 import com.hgames.lib.Arrays;
+import com.hgames.lib.Exceptions;
 import com.hgames.lib.color.IColor;
 
 /**
@@ -177,7 +178,7 @@ public enum Potion implements Fiddled, Item, DistanceItem {
 			case THROW:
 				return ShortcutSuggestionKind.THROW;
 			}
-			throw Utils.newUnmatchedISE(this);
+			throw Exceptions.newUnmatchedISE(this);
 		}
 
 		@Override
@@ -188,7 +189,18 @@ public enum Potion implements Fiddled, Item, DistanceItem {
 			case THROW:
 				return true;
 			}
-			throw Utils.newUnmatchedISE(this);
+			throw Exceptions.newUnmatchedISE(this);
+		}
+
+		@Override
+		public boolean forbiddenWhenParalysed() {
+			switch (this) {
+			case DRINK:
+			case DROP:
+			case THROW:
+				return true;
+			}
+			throw Exceptions.newUnmatchedISE(this);
 		}
 	}
 

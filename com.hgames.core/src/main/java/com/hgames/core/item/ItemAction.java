@@ -7,4 +7,6 @@ public interface ItemAction {
 
 	public boolean forbiddenWhenDead();
 
+	public boolean forbiddenWhenParalysed();
+
 }

@@ -8,6 +8,7 @@ import com.hgames.core.color.IFGColorProvider;
 import com.hgames.core.grid.Constants;
 import com.hgames.core.item.spell.Spell.SpellKind;
 import com.hgames.core.messages.IMessages;
+import com.hgames.lib.Exceptions;
 import com.hgames.lib.color.IColor;
 import com.hgames.lib.color.ImmutableIColor;
 import com.hgames.rhogue.Tags;
@@ -213,7 +214,17 @@ public interface IRunic extends Item {
 			case DROP:
 				return true;
 			}
-			throw Utils.newUnmatchedISE(this);
+			throw Exceptions.newUnmatchedISE(this);
+		}
+
+		@Override
+		public boolean forbiddenWhenParalysed() {
+			switch (this) {
+			case APPLY:
+			case DROP:
+				return true;
+			}
+			throw Exceptions.newUnmatchedISE(this);
 		}
 	}
 
