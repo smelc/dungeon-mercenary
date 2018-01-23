@@ -2,6 +2,7 @@ package com.hgames.core.attack;
 
 import java.util.Iterator;
 import java.util.LinkedList;
+import java.util.Set;
 
 import com.hgames.core.Directions;
 import com.hgames.core.Global;
@@ -14,6 +15,7 @@ import com.hgames.core.grid.Grid;
 import com.hgames.core.gridelement.Attributes;
 import com.hgames.core.gridelement.IAnimate;
 import com.hgames.core.gridelement.IMapCell;
+import com.hgames.core.group.IGroup;
 import com.hgames.core.group.IGroup.GroupKind;
 import com.hgames.core.item.IRunic.RunicKind;
 import com.hgames.core.item.spell.Spell;
@@ -68,13 +70,10 @@ public final class MonsterSpellTargetChooser {
 	/**
 	 * @param tek
 	 *            The effect to put on the target, if non-{@code null}.
-	 * @param gk
-	 *            The group kind which the result should belong to, or null if
-	 *            irrelevant.
 	 * @return The friend that is closest to {@link #target} and within cast
 	 *         distance.
 	 */
-	/* @Nullable */Coord chooseTargetForDefensiveSpell(/* @Nullable */EffectKind tek, /* @Nullable */ GroupKind gk) {
+	/* @Nullable */Coord chooseTargetForDefensiveSpell(/* @Nullable */EffectKind tek) {
 		if (!checkAttackerIsntPlayer())
 			/* A player, fallback */
 			return target == null ? null : target.toCoord();
@@ -86,6 +85,20 @@ public final class MonsterSpellTargetChooser {
 		if (l == null)
 			/* Should not happen */
 			return null;
+		/* The group to which the target must belong, or null */
+		GroupKind gk = attacker.getMonsterKind().getGroupKind();
+		if (gk != null) {
+			final IGroup group = attacker.getGroup();
+			final Set<IAnimate> members = group == null ? null : group.getMembers();
+			if (members == null || members.isEmpty())
+				/* attacker's group is useless, do not use it */
+				gk = null;
+			else {
+				if (!isUsefulGroup(attacker, members))
+					gk = null;
+			}
+		}
+
 		final IMapCell[][] map = l.grid.map;
 		final int width = map.length;
 		final int height = width == 0 ? 0 : map[0].length;
@@ -165,6 +178,23 @@ public final class MonsterSpellTargetChooser {
 		if (best == null)
 			return null;
 		return best;
+	}
+
+	/**
+	 * @param animate
+	 * @param members
+	 *            {@code animate}'s group members
+	 * @return Whether {@code members} is useful from {@code animate}'s POV.
+	 */
+	private boolean isUsefulGroup(IAnimate animate, Set<IAnimate> members) {
+		for (IAnimate member : members) {
+			if (member == null || member.isDead() || member.equals(animate))
+				/* member is useless to 'animate' */
+				continue;
+			/* member is useful */
+			return true;
+		}
+		return false;
 	}
 
 	/**

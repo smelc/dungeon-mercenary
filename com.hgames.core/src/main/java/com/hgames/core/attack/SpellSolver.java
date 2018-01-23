@@ -227,7 +227,7 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 	/** @return Whether the spell was cast. */
 	protected boolean solveBloodLust() {
 		final IAnimate chosen = genericSolveDefensiveSpell(new ImmutableIColor(255, 0, 0), EffectKind.BLOOD_LUST,
-				attacker.getMonsterKind().getGroupKind(), true);
+				true);
 		if (chosen == null)
 			return attacker.isPlayer();
 
@@ -536,8 +536,7 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 
 	protected boolean solveHealth() {
 		final IColor icolor = Potion.HEALTH.getIColor();
-		final IAnimate spellTarget = genericSolveDefensiveSpell(icolor, null, attacker.getMonsterKind().getGroupKind(),
-				false);
+		final IAnimate spellTarget = genericSolveDefensiveSpell(icolor, null, false);
 		if (spellTarget == null)
 			return attacker.isPlayer();
 		final int currentHealth = spellTarget.getHealth();
@@ -787,7 +786,7 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 	protected boolean solveProtection() {
 		final EffectKind tek = EffectKind.PROTECTION;
 		final IColor ic = tek.toColor(spellLevelToColorLevel(), EffectColorClient.TINT);
-		final IAnimate chosen = genericSolveDefensiveSpell(ic, null, attacker.getMonsterKind().getGroupKind(), false);
+		final IAnimate chosen = genericSolveDefensiveSpell(ic, null, false);
 		if (chosen == null)
 			return attacker.isPlayer();
 		final IMessages msgs = game.getMessages();
@@ -1352,7 +1351,7 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 	protected/* @Nullable */IAnimate genericSolveDefensiveBeamSpell(@SuppressWarnings("unused") BeamSpellKind bek,
 			IColor ic, /* @Nullable */ EffectKind tek, /* @Nullable */ GroupKind gk) {
 		final boolean player = attacker.isPlayer();
-		final Coord tcoord = player ? target : getTargetChooser().chooseTargetForDefensiveSpell(tek, gk);
+		final Coord tcoord = player ? target : getTargetChooser().chooseTargetForDefensiveSpell(tek);
 		final IAnimate walker = attacker.getLevel().extras.getWalkerAt(tcoord);
 		if (walker == null && !player)
 			/* Monster do not useless casts */
@@ -1402,10 +1401,10 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 	 * @return The friend on which the spell was cast, if any.
 	 */
 	protected/* @Nullable */IAnimate genericSolveDefensiveSpell(IColor tint, /* @Nullable */ EffectKind tek,
-			/* @Nullable */ GroupKind gk, boolean addAnim) {
+			boolean addAnim) {
 		assert spell.getSpellKind().toBeamSpellKind() == null;
 		final boolean player = attacker.isPlayer();
-		final Coord targetCoord = player ? target : getTargetChooser().chooseTargetForDefensiveSpell(tek, gk);
+		final Coord targetCoord = player ? target : getTargetChooser().chooseTargetForDefensiveSpell(tek);
 		if (targetCoord == null && !attacker.isPlayer())
 			return null;
 		final Level<?> attackerLevel = attacker.getLevel();
