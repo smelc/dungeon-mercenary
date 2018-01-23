@@ -60,7 +60,7 @@ public interface IRunic extends Item {
 		/** The kind to slay dragons */
 		DRAGON_SLAYING(new ImmutableIColor(240, 214, 2)),
 		/** The kind to push back opponents */
-		FORCE(new ImmutableIColor(248, 144, 131)),
+		FORCE(com.hgames.core.Colors.FORCE),
 		/** The kind to electrocute opponents */
 		LIGHTNING(new ImmutableIColor(0, 252, 252)),
 		/** The kind to slay orc and goblins and trolls */
@@ -68,7 +68,7 @@ public interface IRunic extends Item {
 		/** The kind to paralyze opponents */
 		PARALYSIS(new ImmutableIColor(250, 7, 119)),
 		/** The kind to poison opponents */
-		POISON(new ImmutableIColor(26, 140, 0)), /* TROLL_SLAYING, */
+		POISON(com.hgames.core.Colors.POISON),
 		/** The kind to instantly kill */
 		QUIETUS(new ImmutableIColor(140, 0, 63)),
 		/** The kind to slay undeads */

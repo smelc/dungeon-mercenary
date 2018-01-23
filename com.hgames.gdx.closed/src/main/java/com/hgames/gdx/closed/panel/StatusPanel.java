@@ -522,7 +522,7 @@ public class StatusPanel extends Actor implements IStatusPanel {
 		final Color fg = hcc.get(light);
 		final Color bg = hcc.get(heavy);
 		toDisplay.clear();
-		final IColor textColor = getPlayerEffectTextColor(tek);
+		final IColor textColor = tek.toColor(1, EffectColorClient.STATUS_PANEL_BAR_TEXT_PLAYER);
 		toDisplay.append(game.getMessages().presentEffectKind(tek, true),
 				textColor == null ? null : hcc.get(textColor));
 		putBar(batch, x, y, fg, bg, remaining, duration, toDisplay, width);
@@ -868,12 +868,11 @@ public class StatusPanel extends Actor implements IStatusPanel {
 		if (attrs != null) {
 			for (EffectKind tek : EffectKind.values()) {
 				final int level = attrs.getLevel(tek);
-				/*
-				 * 'false', coz we're sure it's a monster (see return from switch above)
-				 */
-				if (0 < level && shouldShowEffect(tek, false))
+				/* 'false', coz we're sure it's a monster (see return from switch above) */
+				if (0 < level && shouldShowEffect(tek, false)) {
 					addEffect(msgs.presentEffectKind(tek, true),
-							hcc.get(tek.toColor(level, EffectColorClient.STATUS_PANEL_BAR_TEXT)));
+							hcc.get(tek.toColor(level, EffectColorClient.STATUS_PANEL_BAR_TEXT_MONSTER)));
+				}
 			}
 		}
 
@@ -886,7 +885,7 @@ public class StatusPanel extends Actor implements IStatusPanel {
 
 	private void addEffect(String text, /* @Nullable */ Color color) {
 		if (!effects.isEmpty())
-			effects.append(" ", null);
+			effects.append(", ", null);
 		effects.append(text, color);
 	}
 
@@ -1102,40 +1101,6 @@ public class StatusPanel extends Actor implements IStatusPanel {
 
 	private float getBarRectangleHeight() {
 		return game.getSizeManager().cellPixelsHeight;
-	}
-
-	private static IColor getPlayerEffectTextColor(EffectKind kind) {
-		switch (kind) {
-		case MANY_COLORS:
-			/* Because background is white */
-			return com.hgames.lib.color.Colors.BLACK;
-		case AIMING:
-		case BLOOD_LUST:
-		case DASH_COOLDOWN:
-		case FURY:
-		case HATCHING:
-		case MONOCHROMATISM:
-		case LAYING_EGG:
-		case ON_FIRE:
-		case PARALYSIS:
-		case PERMANENTLY_TELEPATHIC:
-		case POISONED:
-		case POISON_IMMUNE:
-		case MASTER_OF_RATS_POISONOUS:
-		case PROTECTION:
-		case RELOADING:
-		case SLOWNESS:
-		case SPECIAL_ATTACK_COOLDOWN:
-		case STONE_HEART:
-		case TELEPATHY:
-		case TOTEM_FURY:
-		case TOTEM_REGENERATION:
-		case TOTEM_SLOWNESS:
-		case TOTEM_HASTE:
-		case TOTEM_TOUGHNESS:
-			return com.hgames.lib.color.Colors.WHITE;
-		}
-		throw Utils.newUnmatchedISE(kind);
 	}
 
 	/**

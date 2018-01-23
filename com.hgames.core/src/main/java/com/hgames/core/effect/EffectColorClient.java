@@ -16,8 +16,12 @@ public enum EffectColorClient {
 	STATUS_PANEL_BAR_LEFT,
 	/** The "consumed" part of a bar in the status panel */
 	STATUS_PANEL_BAR_RIGHT,
-	/** The text within a bar of the status panel */
-	STATUS_PANEL_BAR_TEXT,
+	/**
+	 * The text within a bar of the status panel, for a monster (on its life bar)
+	 */
+	STATUS_PANEL_BAR_TEXT_MONSTER,
+	/** The text within a bar of the status panel (on its own bar) */
+	STATUS_PANEL_BAR_TEXT_PLAYER,
 	/** Colors for a tint like animation */
 	TINT;
 }

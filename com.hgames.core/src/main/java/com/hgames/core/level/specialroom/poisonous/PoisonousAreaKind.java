@@ -44,8 +44,8 @@ public enum PoisonousAreaKind implements IFGColorProvider, IAttacker {
 	public int getTriggerProbability() {
 		switch (this) {
 		case PARALYSIS:
-			/* 1/8 */
-			return 12;
+			/* 1/4 */
+			return 25;
 		case POISON:
 			/* 1/3 */
 			return 33;

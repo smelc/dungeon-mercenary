@@ -302,27 +302,49 @@ public enum EffectKind {
 	 */
 	public /* @Nullable */ IColor toColor(int level, /* @Nullable */ EffectColorClient client) {
 		switch (this) {
+		case AIMING:
+		case RELOADING:
+			switch (client) {
+			case DESCRIPTION_TEXT:
+			case STATUS_PANEL_BAR_TEXT_MONSTER:
+				return Colors.SHOOTER;
+			case MAP_OVERLAY:
+			case ORIGINAL:
+			case STATUS_PANEL_BAR_LEFT:
+			case STATUS_PANEL_BAR_RIGHT:
+			case STATUS_PANEL_BAR_TEXT_PLAYER:
+			case TINT:
+				assert false;
+				return Colors.SHOOTER;
+			}
+			throw Exceptions.newUnmatchedISE(client);
 		case DASH_COOLDOWN:
 			switch (client) {
 			case DESCRIPTION_TEXT:
 			case TINT:
-				return RunicKind.FORCE.getColor();
-			case STATUS_PANEL_BAR_TEXT:
+				return Colors.FORCE;
+			case STATUS_PANEL_BAR_TEXT_PLAYER:
+				return com.hgames.lib.color.Colors.WHITE;
+			case ORIGINAL:
+			case STATUS_PANEL_BAR_LEFT:
+				return Colors.FORCE;
+			case STATUS_PANEL_BAR_RIGHT:
+				return Colors.FORCE_DARKER;
+			case STATUS_PANEL_BAR_TEXT_MONSTER:
+				assert false;
 				return com.hgames.lib.color.Colors.WHITE;
 			case MAP_OVERLAY:
 				assert false;
 				break;
-			case ORIGINAL:
-			case STATUS_PANEL_BAR_LEFT:
-			case STATUS_PANEL_BAR_RIGHT:
-				break;
 			}
+			break;
 		case PROTECTION:
 			switch (client) {
 			case DESCRIPTION_TEXT:
 			case TINT:
 				return Colors.PROTECTION;
-			case STATUS_PANEL_BAR_TEXT:
+			case STATUS_PANEL_BAR_TEXT_MONSTER:
+			case STATUS_PANEL_BAR_TEXT_PLAYER:
 				return com.hgames.lib.color.Colors.WHITE;
 			case STATUS_PANEL_BAR_LEFT:
 			case STATUS_PANEL_BAR_RIGHT:
@@ -339,7 +361,8 @@ public enum EffectKind {
 			case DESCRIPTION_TEXT:
 			case TINT:
 				return Colors.SLOWNESS;
-			case STATUS_PANEL_BAR_TEXT:
+			case STATUS_PANEL_BAR_TEXT_MONSTER:
+			case STATUS_PANEL_BAR_TEXT_PLAYER:
 				return com.hgames.lib.color.Colors.WHITE;
 			case MAP_OVERLAY:
 				assert false;
@@ -349,6 +372,7 @@ public enum EffectKind {
 			case STATUS_PANEL_BAR_RIGHT:
 				break;
 			}
+			break;
 		case PARALYSIS:
 			switch (client) {
 			case DESCRIPTION_TEXT:
@@ -358,25 +382,109 @@ public enum EffectKind {
 				return PARALYSIS_ACTIVE;
 			case STATUS_PANEL_BAR_RIGHT:
 				return PARALYSIS_DONE;
-			case STATUS_PANEL_BAR_TEXT:
-				return com.hgames.lib.color.Colors.WHITE;
+			case STATUS_PANEL_BAR_TEXT_MONSTER:
+				return Colors.PARALYSIS_MONSTER_TEXT; // on red background
+			case STATUS_PANEL_BAR_TEXT_PLAYER:
+				return com.hgames.lib.color.Colors.WHITE; // on pinkish background
 			case MAP_OVERLAY:
 			case ORIGINAL:
 				break;
 			}
-		case AIMING:
-		case BLOOD_LUST:
+			break;
 		case FURY:
+			switch (client) {
+			case DESCRIPTION_TEXT:
+			case STATUS_PANEL_BAR_TEXT_PLAYER:
+				return com.hgames.lib.color.Colors.WHITE;
+			case STATUS_PANEL_BAR_LEFT:
+				return Colors.FURY_LIGHTER;
+			case STATUS_PANEL_BAR_TEXT_MONSTER:
+				return Colors.FURY_LOT_LIGHTER;
+			case STATUS_PANEL_BAR_RIGHT:
+				return Colors.FURY;
+			case MAP_OVERLAY:
+				if (level == 0)
+					return null;
+				else if (level == 1)
+					return Colors.FURY_OVERLAY_1;
+				else if (level == 2)
+					return Colors.FURY_OVERLAY_2;
+				else
+					return Colors.FURY_OVERLAY_3;
+			case TINT:
+				assert false;
+				break;
+			case ORIGINAL:
+				break;
+			}
+			break;
+		case MANY_COLORS:
+			switch (client) {
+			case DESCRIPTION_TEXT:
+			case STATUS_PANEL_BAR_LEFT:
+			case STATUS_PANEL_BAR_TEXT_MONSTER: // on red background
+				return com.hgames.lib.color.Colors.WHITE;
+			case STATUS_PANEL_BAR_RIGHT:
+				return Colors.MANY_COLORS_RIGHT;
+			case STATUS_PANEL_BAR_TEXT_PLAYER: // on white background
+				return com.hgames.lib.color.Colors.BLACK;
+			case MAP_OVERLAY:
+			case TINT:
+				assert false;
+				break;
+			case ORIGINAL:
+				break;
+			}
+			break;
 		case HATCHING:
 		case LAYING_EGG:
-		case MANY_COLORS:
+			switch (client) {
+			case DESCRIPTION_TEXT:
+			case STATUS_PANEL_BAR_LEFT:
+				return Colors.HATCHING_LAYING_EGG_LEFT;
+			case STATUS_PANEL_BAR_RIGHT:
+				return Colors.HATCHING_LAYING_EGG_RIGHT;
+			case STATUS_PANEL_BAR_TEXT_MONSTER:
+				return com.hgames.lib.color.Colors.GREEN;
+			case ORIGINAL:
+				break;
+			case MAP_OVERLAY:
+			case STATUS_PANEL_BAR_TEXT_PLAYER:
+			case TINT:
+				assert false;
+				break;
+			}
+			break;
+		case POISONED:
+		case POISON_IMMUNE:
+			switch (client) {
+			case MAP_OVERLAY:
+				if (level <= 0)
+					return null;
+				else if (level == 1)
+					return Colors.POISON_OVERLAY_1;
+				else if (level == 2)
+					return Colors.POISON_OVERLAY_2;
+				else
+					return Colors.POISON_OVERLAY_3;
+			case DESCRIPTION_TEXT:
+			case STATUS_PANEL_BAR_LEFT:
+			case STATUS_PANEL_BAR_TEXT_MONSTER:
+				return Colors.POISON_FG;
+			case STATUS_PANEL_BAR_RIGHT:
+			case TINT:
+				return Colors.POISON;
+			case STATUS_PANEL_BAR_TEXT_PLAYER:
+				return com.hgames.lib.color.Colors.WHITE;
+			case ORIGINAL:
+				break;
+			}
+			break;
+		case BLOOD_LUST:
 		case MASTER_OF_RATS_POISONOUS:
 		case MONOCHROMATISM:
 		case ON_FIRE:
 		case PERMANENTLY_TELEPATHIC:
-		case POISONED:
-		case POISON_IMMUNE:
-		case RELOADING:
 		case SPECIAL_ATTACK_COOLDOWN:
 		case STONE_HEART:
 		case TELEPATHY:
@@ -399,7 +507,8 @@ public enum EffectKind {
 			/* No change */
 			return result;
 		case DESCRIPTION_TEXT:
-		case STATUS_PANEL_BAR_TEXT:
+		case STATUS_PANEL_BAR_TEXT_MONSTER:
+		case STATUS_PANEL_BAR_TEXT_PLAYER:
 			/* Delete alpha */
 			if (result == null)
 				return result;
@@ -427,6 +536,7 @@ public enum EffectKind {
 		switch (this) {
 		case AIMING:
 		case RELOADING:
+			assert false;
 			return Colors.SHOOTER;
 		case BLOOD_LUST:
 		case DASH_COOLDOWN:
