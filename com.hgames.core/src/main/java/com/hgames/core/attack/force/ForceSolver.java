@@ -37,6 +37,7 @@ import squidpony.squidmath.RNG;
 /**
  * @author smelC
  */
+@SuppressWarnings("serial")
 public abstract class ForceSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> {
 
 	/** The item causing force */
@@ -246,7 +247,7 @@ public abstract class ForceSolver<T> extends IAttackSolver.Skeleton<T, IAnimate>
 	 */
 	private void solveAnimateFlight(int effectiveFlyingDistance, IAnimate dealer, IAnimate flyer,
 			/* @Nullable */ ForceBlocker blocker, Coord dest) {
-		final IMessages msgs = global.messages;
+		final IMessages msgs = game.getMessages();
 		final IColor forceColor = RunicKind.FORCE.getColor();
 
 		/*

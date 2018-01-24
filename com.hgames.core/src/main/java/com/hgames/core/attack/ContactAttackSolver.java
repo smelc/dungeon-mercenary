@@ -20,6 +20,7 @@ import squidpony.squidmath.Coord;
  * 
  * @author smelC
  */
+@SuppressWarnings("serial")
 public class ContactAttackSolver<T> extends BinaryAttackSolver<T> {
 
 	/** Whether the first hand (the right one) must be done. */

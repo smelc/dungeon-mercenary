@@ -217,13 +217,14 @@ public final class BombOrBarrelEvent<T> extends IEvent.Skeleton<T> {
 		/* Other barrels that explode because of 'this' */
 		final List<BarrelAboutToBlow> nexts = new ArrayList<BarrelAboutToBlow>();
 
+		@SuppressWarnings("serial")
 		final IAttackSolver ias = new IAttackSolver.Skeleton<T, BombOrBarrel>(game, bombOrBarrel) {
 			@Override
 			public void solve() {
 				final Coord source = attacker.toCoord();
 
 				/* Describe */
-				game.getMessageService().write(global.messages.theBombOrBarrelGoesBOOM(bombOrBarrel));
+				game.getMessageService().write(game.getMessages().theBombOrBarrelGoesBOOM(bombOrBarrel));
 
 				final IMapCell[][] map = level.grid.map;
 				{
@@ -258,8 +259,8 @@ public final class BombOrBarrelEvent<T> extends IEvent.Skeleton<T> {
 
 				final BombKind bk = bombOrBarrel.getBombKind();
 
-				final IAnimation animation = IAnimation.Sequence.createTenSparks(level, source, global.detailRNG, false,
-						kindToTinters(bk));
+				final IAnimation animation = IAnimation.Sequence.createTenSparks(level, source, game.getDetailRNG(),
+						false, kindToTinters(bk));
 
 				/* Record animation */
 				game.getAnimationsPerformer().enqueueAnimation(animation);
@@ -283,9 +284,9 @@ public final class BombOrBarrelEvent<T> extends IEvent.Skeleton<T> {
 							final IMapCell.Floor stack = (IMapCell.Floor) map[close.x][close.y];
 							doDynamiteDamages(stack.getWalker(), damages);
 							if (stack.hasAttribute(FloorAttribute.DOOR)) {
-								level.destroy(global.detailRNG, DestroyKind.DOOR, close.x, close.y,
+								level.destroy(game.getDetailRNG(), DestroyKind.DOOR, close.x, close.y,
 										FloorTerrain.GRAVAS);
-								game.getMessageService().write(global.messages
+								game.getMessageService().write(game.getMessages()
 										.theDynamiteBlowsUp(bombOrBarrel.isBombOrIsBarrel(), DestroyKind.DOOR));
 								game.getAchievementsCenter().recordAchievement(Achievement.DWARF_DOOR_KNOCK);
 							}

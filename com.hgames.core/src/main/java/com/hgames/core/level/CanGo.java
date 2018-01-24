@@ -158,8 +158,7 @@ class CanGo {
 			case CHASM:
 			case NONE:
 				if (d.isDiagonal()) {
-					final Direction diagBlocker = level.grid.isDiagonalMoveStaticallyPossible(dest.x, dest.y,
-							d);
+					final Direction diagBlocker = level.grid.isDiagonalMoveStaticallyPossible(dest.x, dest.y, d);
 					if (diagBlocker != null) {
 						final Coord cblocker = dest.translate(diagBlocker);
 						mblocker = MoveBlocker.OTHER;
@@ -168,8 +167,7 @@ class CanGo {
 					}
 				}
 				/* rhs: consider destination as blocking even if flag is set */
-				if (mb == MoveBlocker.CHASM
-						&& (!ignoreChasmBlockersExceptTheDestination || done == distance - 1)) {
+				if (mb == MoveBlocker.CHASM && (!ignoreChasmBlockersExceptTheDestination || done == distance - 1)) {
 					blocker = sge;
 					mblocker = mb;
 					return;
@@ -208,9 +206,9 @@ class CanGo {
 		final List<Coord> barrels = pullOrPush ? LevelUtils.pullOrPush(level, e, dir) : null;
 		if (pullOrPush && barrels == null) {
 			/*
-			 * Because there'll be no move after all. At the time of writing
-			 * this, this has for sole effect to disable dash when trying a
-			 * barrel pull/push when there's no barrel.
+			 * Because there'll be no move after all. At the time of writing this, this has
+			 * for sole effect to disable dash when trying a barrel pull/push when there's
+			 * no barrel.
 			 */
 			dest = e.toCoord();
 			return new CannotMoveBarrelMoveResolution(pullOrPush);
@@ -253,7 +251,7 @@ class CanGo {
 					for (FloorAttribute fa : FloorAttribute.values()) {
 						switch (fa) {
 						case DOOR:
-							if (stack.hasDoor() && stack.getDoor().requiresKey())
+							if (stack.hasAttribute(FloorAttribute.DOOR) && stack.getDoor().requiresKey())
 								return ContentLessMoveResolution.BUMP_CLOSED_DOOR;
 							else
 								/* Not blocking */
@@ -278,8 +276,7 @@ class CanGo {
 			if (dash) {
 				final IMapCell.ChasmOrFloor sdest = (IMapCell.ChasmOrFloor) level.grid.map[dest.x][dest.y];
 				/*
-				 * You do not bump when a dash is stopped, but you pickup on the
-				 * last cell
+				 * You do not bump when a dash is stopped, but you pickup on the last cell
 				 */
 				return new CanGoMoveResolution(sdest.getOnFloor(), dest, true);
 			} else {
@@ -292,8 +289,8 @@ class CanGo {
 						bumpedInto = w;
 					else
 						/*
-						 * So that a monster doesn't take a stair when blocked
-						 * by a stair, when trying an impossible diagonal move.
+						 * So that a monster doesn't take a stair when blocked by a stair, when trying
+						 * an impossible diagonal move.
 						 */
 						bumpedInto = mblocker == MoveBlocker.DIAGONAL ? null : w;
 					final Global global = game.getGlobal();

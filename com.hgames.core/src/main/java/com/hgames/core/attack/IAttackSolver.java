@@ -24,6 +24,7 @@ import com.hgames.core.gridelement.BarrelAboutToBlow;
 import com.hgames.core.gridelement.IAnimate;
 import com.hgames.core.gridelement.IMapCell;
 import com.hgames.core.gridelement.IMapCell.Floor;
+import com.hgames.core.gridelement.IMapCell.Floor.FloorAttribute;
 import com.hgames.core.gridelement.wall.TextNote;
 import com.hgames.core.gridelement.wall.TextNote.UnreadableExplanation;
 import com.hgames.core.item.IRunic;
@@ -439,13 +440,13 @@ public interface IAttackSolver {
 					return;
 				case FLOOR:
 					final Floor floor = (Floor) mc;
-					if (floor.hasBarrel()) {
+					if (floor.hasAttribute(FloorAttribute.BARREL)) {
 						floor.removeBarrel();
 						final ILevelFovService fov = barrelLevel.getFovService();
 						if (Boolean.TRUE.equals(fov.visibleByPlayersFOV(where)))
 							writeOrAddInfo(game.getMessages().theBarrelBlowsUp(), writeAsap);
 					} else
-						Global.infoLog(Tags.GAME, "I thought I would find a barrel at " + where.x + "," + where.y
+						Global.infoLog(Tags.GAME, "Expected a barrel at " + where
 								+ ", but maybe it got blown up in a massive explosion ?");
 					return;
 				}
@@ -660,7 +661,7 @@ public interface IAttackSolver {
 				return false;
 			case FLOOR:
 				final IMapCell.Floor floor = (IMapCell.Floor) mc;
-				if (floor.hasDoor()) {
+				if (floor.hasAttribute(FloorAttribute.DOOR)) {
 					floor.removeDoor();
 					final ILevelFovService fov = doorLevel.getFovService();
 					if (Boolean.TRUE.equals(fov.visibleByPlayersFOV(c)))

@@ -14,6 +14,7 @@ import com.hgames.rhogue.Tags;
  * @param <T>
  *            The type of colors.
  */
+@SuppressWarnings("serial")
 public class RangedAttackSolver<T> extends BinaryAttackSolver<T> implements Runnable {
 
 	protected final Weapon weapon;

@@ -3,6 +3,7 @@ package com.hgames.core.attack;
 import com.hgames.core.Utils;
 import com.hgames.core.gridelement.IAnimate;
 import com.hgames.core.gridelement.IMapCell;
+import com.hgames.core.gridelement.IMapCell.Floor.FloorAttribute;
 import com.hgames.core.item.IRunic.RunicKind;
 import com.hgames.core.item.spell.Spell;
 import com.hgames.core.item.spell.Spell.SpellKind;
@@ -153,9 +154,9 @@ public class SpellPreview {
 			final IMapCell.Floor floor = (IMapCell.Floor) mc;
 			if (walker && floor.getWalker() != null)
 				return true;
-			if (door && floor.hasDoor())
+			if (door && floor.hasAttribute(FloorAttribute.DOOR))
 				return true;
-			if (barrel && floor.hasBarrel())
+			if (barrel && floor.hasAttribute(FloorAttribute.BARREL))
 				return true;
 			if (item && floor.getOnFloor() != null && floor.getOnFloor().isItem())
 				return true;

@@ -6,6 +6,7 @@ import com.hgames.core.attack.SpellSolver;
 import com.hgames.core.gridelement.IAnimate;
 import com.hgames.core.gridelement.IMapCell;
 import com.hgames.core.gridelement.IMapCell.Floor;
+import com.hgames.core.gridelement.IMapCell.Floor.FloorAttribute;
 import com.hgames.core.gridelement.IMapCellAffector;
 import com.hgames.core.gridelement.floor.FloorTerrain;
 import com.hgames.core.level.Level;
@@ -63,9 +64,9 @@ public class FireboltCellAffector<T> implements IMapCellAffector {
 			final Floor floor = (Floor) mc;
 			/* Remove grass if any */
 			floor.removeStackTerrain(FloorTerrain.GRASSES_KINDS);
-			if (floor.hasBarrel())
+			if (floor.hasAttribute(FloorAttribute.BARREL))
 				solver.explodeBarrelAt(level, targetCoord, floor.getBarrelKind(), writeAsap);
-			if (floor.hasDoor())
+			if (floor.hasAttribute(FloorAttribute.DOOR))
 				solver.burnStuffDown(level, targetCoord, BurntKind.DOOR, writeAsap);
 			return;
 		}

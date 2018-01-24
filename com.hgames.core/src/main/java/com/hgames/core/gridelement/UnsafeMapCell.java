@@ -1,6 +1,7 @@
 package com.hgames.core.gridelement;
 
 import com.hgames.core.Utils;
+import com.hgames.core.gridelement.IMapCell.Floor.FloorAttribute;
 
 /**
  * Methods on {@link IMapCell} that should not make it to {@link IMapCell} and
@@ -9,18 +10,6 @@ import com.hgames.core.Utils;
  * @author smelC
  */
 public class UnsafeMapCell {
-
-	public static boolean hasBuried(IMapCell mc) {
-		switch (mc.getMapCellKind()) {
-		case CHASM:
-		case WALL:
-			return false;
-		case FLOOR:
-			final IMapCell.Floor floor = (IMapCell.Floor) mc;
-			return floor.getBuried() != null;
-		}
-		throw Utils.newUnmatchedMapCellKind(mc);
-	}
 
 	public static /* @Nullable */ IAnimate getWalker(IMapCell mc) {
 		switch (mc.getMapCellKind()) {
@@ -34,6 +23,18 @@ public class UnsafeMapCell {
 		throw Utils.newUnmatchedMapCellKind(mc);
 	}
 
+	public static boolean hasBuried(IMapCell mc) {
+		switch (mc.getMapCellKind()) {
+		case CHASM:
+		case WALL:
+			return false;
+		case FLOOR:
+			final IMapCell.Floor floor = (IMapCell.Floor) mc;
+			return floor.getBuried() != null;
+		}
+		throw Utils.newUnmatchedMapCellKind(mc);
+	}
+
 	public static boolean hasDoor(IMapCell mc) {
 		switch (mc.getMapCellKind()) {
 		case CHASM:
@@ -41,7 +42,7 @@ public class UnsafeMapCell {
 			return false;
 		case FLOOR:
 			final IMapCell.Floor floor = (IMapCell.Floor) mc;
-			return floor.hasDoor();
+			return floor.hasAttribute(FloorAttribute.DOOR);
 		}
 		throw Utils.newUnmatchedMapCellKind(mc);
 	}

@@ -193,7 +193,7 @@ public class LightLevelPlacement extends SkeletalPlacement {
 	protected boolean placeBarrelAt(IMapCell.Floor f, @SuppressWarnings("unused") Coord c, BarrelKind bk, boolean dry) {
 		if (isAcceptableForBarrelPlacement(f.getLiquidOrPlant())) {
 			if (!dry) {
-				assert !f.hasBarrel();
+				assert !f.hasAttribute(FloorAttribute.BARREL);
 				f.setBarrelKind(bk);
 			}
 			return true;

@@ -3,6 +3,7 @@ package com.hgames.core.attack.force;
 import com.hgames.core.Utils;
 import com.hgames.core.gridelement.IAnimate;
 import com.hgames.core.gridelement.IMapCell;
+import com.hgames.core.gridelement.IMapCell.Floor.FloorAttribute;
 import com.hgames.core.level.BarrelKind;
 
 import squidpony.squidmath.Coord;
@@ -48,7 +49,7 @@ public class ForceBlocker {
 			final IMapCell.Floor floor = (IMapCell.Floor) mc;
 			if (floor.hasWalker())
 				return ForceBlocker.get(floor.getWalker());
-			else if (floor.hasBarrel())
+			else if (floor.hasAttribute(FloorAttribute.BARREL))
 				return ForceBlocker.get(floor.getBarrelKind());
 			else
 				return null;

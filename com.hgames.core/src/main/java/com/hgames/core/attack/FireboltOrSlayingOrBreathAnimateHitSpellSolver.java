@@ -16,6 +16,7 @@ import com.hgames.lib.color.IColor;
  * @param <T>
  * @see FireboltCellAffector
  */
+@SuppressWarnings("serial")
 public final class FireboltOrSlayingOrBreathAnimateHitSpellSolver<T> extends BinaryAttackSolver<T> {
 
 	private final Spell spell;

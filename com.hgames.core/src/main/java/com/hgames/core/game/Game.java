@@ -31,6 +31,7 @@ import com.hgames.core.effect.EffectKind;
 import com.hgames.core.grid.DrawOptions;
 import com.hgames.core.gridelement.IAnimate;
 import com.hgames.core.gridelement.IMapCell;
+import com.hgames.core.gridelement.IMapCell.Floor.FloorAttribute;
 import com.hgames.core.gridelement.IMapCell.Wall;
 import com.hgames.core.gridelement.IMapCellAffector;
 import com.hgames.core.item.Item;
@@ -1011,7 +1012,7 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 			switch (sge.getMapCellKind()) {
 			case FLOOR:
 				final IMapCell.Floor stack = (IMapCell.Floor) sge;
-				if (!stack.hasBarrel()) {
+				if (!stack.hasAttribute(FloorAttribute.BARREL)) {
 					Global.log(Tags.GAME, "Unexpectedly seeing a cell without barrel in a list of barrels", true);
 					break loop;
 				} else {

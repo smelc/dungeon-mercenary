@@ -20,6 +20,7 @@ import squidpony.squidmath.Coord;
  * @author smelC
  * @param <T>
  */
+@SuppressWarnings("serial")
 public class SwordSpecialAttackSolver<T> extends ContactAttackSolver<T> {
 
 	public static final int SWORD_SPECIAL_DAMAGE_PER_LEVEL = 2;

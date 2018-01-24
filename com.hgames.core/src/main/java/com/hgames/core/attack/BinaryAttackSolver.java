@@ -46,6 +46,7 @@ import squidpony.squidmath.RNG;
  * @param <T>
  *            The type of colors.
  */
+@SuppressWarnings("serial")
 public abstract class BinaryAttackSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> {
 
 	protected final IAnimate attacked;
@@ -382,7 +383,7 @@ public abstract class BinaryAttackSolver<T> extends IAttackSolver.Skeleton<T, IA
 				if (attacker.getMonsterKind() == MKind.BLACK_SPIDER) {
 					attacked.getAttributes().addTemporaryEffect(EffectKind.MONOCHROMATISM, -1);
 					game.setColorFilter(ColorFilterKind.MONOCHROMATIC);
-					addInfo(global.messages.youBecomeColorblind());
+					addInfo(game.getMessages().youBecomeColorblind());
 				}
 			}
 		} else

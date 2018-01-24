@@ -23,10 +23,12 @@ import com.hgames.lib.color.IColor;
 import squidpony.panel.IColoredString;
 import squidpony.squidgrid.iterator.SquidIterators;
 import squidpony.squidmath.Coord;
+import squidpony.squidmath.RNG;
 
 /**
  * @author smelC
  */
+@SuppressWarnings("serial")
 public final class LightningSolver<T> extends BinaryAttackSolver<T> {
 
 	/** The level of lightning */
@@ -72,7 +74,8 @@ public final class LightningSolver<T> extends BinaryAttackSolver<T> {
 		final Set<IAnimate> hit = new HashSet<>(2);
 
 		final int proba = getHitProbability();
-		while (roll < max && global.detailRNG.nextInt(101) <= proba) {
+		final RNG stable = game.getStableRNG();
+		while (roll < max && stable.nextInt(101) <= proba) {
 			roll++;
 			/* Lightning triggers! */
 			IAnimate additional = null;
@@ -110,7 +113,7 @@ public final class LightningSolver<T> extends BinaryAttackSolver<T> {
 			final boolean added = hit.add(additional);
 			assert added;
 
-			final int damages = getLightningDamages(lightningLevel).deal(global.detailRNG);
+			final int damages = getLightningDamages(lightningLevel).deal(stable);
 			assert 0 < damages;
 			doDamages(dealer, aeHit, damages, false);
 			animations.add(new IAnimation.Tint(lvl, additional.toCoord(), c, false));

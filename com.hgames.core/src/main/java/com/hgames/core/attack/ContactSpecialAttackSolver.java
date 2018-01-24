@@ -139,7 +139,7 @@ class ContactSpecialAttackSolver<T> {
 			 */
 			cac.dealDamage(w, false);
 			if (cac.isAnyVisible()) {
-				cac.addInfo(cac.global.messages.youRushOnTheFooAndDealADevastatingBlow(cac.attacked));
+				cac.addInfo(cac.game.getMessages().youRushOnTheFooAndDealADevastatingBlow(cac.attacked));
 				cac.addAnimation(new IAnimation.Tint(cac.attacker, Potion.TELEPATHY.getIColor(), false));
 			}
 			return true;

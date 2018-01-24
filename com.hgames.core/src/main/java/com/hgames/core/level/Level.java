@@ -500,7 +500,7 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 					 * 'closeDoors' (when called from the constructor).
 					 */
 					final IMapCell.Floor stack = (IMapCell.Floor) mc;
-					if (stack.hasDoor()) {
+					if (stack.hasAttribute(FloorAttribute.DOOR)) {
 						backgroundColors[i][j] = stack.getDoor().requiresKey() ? stable.getRandomElement(closedDoorsBG)
 								: colors.getOpenDoorsBG();
 						continue;
@@ -608,7 +608,7 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 					 * 'closeDoors' (when called from the constructor).
 					 */
 					final IMapCell.Floor stack = (IMapCell.Floor) mc;
-					if (stack.hasDoor()) {
+					if (stack.hasAttribute(FloorAttribute.DOOR)) {
 						floors.add(coord);
 						continue;
 					} else {
@@ -928,7 +928,7 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 		case FLOOR:
 			chasmBefore_ = false;
 			floorBefore_ = true;
-			doorBefore = ((IMapCell.Floor) before).hasDoor();
+			doorBefore = ((IMapCell.Floor) before).hasAttribute(FloorAttribute.DOOR);
 			break;
 		case WALL:
 			chasmBefore_ = false;
@@ -1811,7 +1811,7 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 			if (pathBetweenStairs.contains(door))
 				continue;
 			final IMapCell.Floor stack = (IMapCell.Floor) sges[door.x][door.y];
-			if (stack.hasDoor()) {
+			if (stack.hasAttribute(FloorAttribute.DOOR)) {
 				/* Do not keep track of the key for now */
 				stack.setDoorStatus(new IDoor.Impl(new IKey.Impl()));
 				backgroundColors[door.x][door.y] = detail.getRandomElement(closedDoorsBG);

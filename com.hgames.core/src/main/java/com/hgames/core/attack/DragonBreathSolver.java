@@ -13,6 +13,7 @@ import com.hgames.lib.color.IColor;
  * @author smelC
  * @param <T>
  */
+@SuppressWarnings("serial")
 public final class DragonBreathSolver<T> extends BinaryAttackSolver<T> {
 
 	protected final Spell spell;
@@ -36,7 +37,7 @@ public final class DragonBreathSolver<T> extends BinaryAttackSolver<T> {
 			final int spellLevel = spell.getEffectiveLevel();
 			switch (color) {
 			case GREEN:
-				final boolean affected = handlePoison(spellLevel, global.detailRNG, attacked, /* hit proba */ 100);
+				final boolean affected = handlePoison(spellLevel, game.getStableRNG(), attacked, /* hit proba */ 100);
 				if (affected) {
 					if (isAttackedVisible())
 						addInfo(game.getMessages().hitByDragonBreath(attacked, attacker, color));

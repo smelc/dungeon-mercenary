@@ -510,16 +510,6 @@ public interface IMapCell extends com.hgames.rhogue.grid.IMapCell, Serializable 
 			return null;
 		}
 
-		/**
-		 * Deprecated, use {@link #hasAttribute(FloorAttribute)} instead.
-		 * 
-		 * @return Whether {@link #getDoor()} returns something non null.
-		 */
-		@Deprecated
-		public boolean hasDoor() {
-			return feature != null && feature.getFloorFeatureKind() == FloorFeatureKind.DOOR;
-		}
-
 		public /* @Nullable */ IDoor getDoor() {
 			if (feature == null)
 				return null;
@@ -532,16 +522,6 @@ public interface IMapCell extends com.hgames.rhogue.grid.IMapCell, Serializable 
 				}
 				throw Utils.newUnmatchedISE(feature.getFloorFeatureKind());
 			}
-		}
-
-		/**
-		 * Deprecated, use {@link #hasAttribute(FloorAttribute)} instead.
-		 * 
-		 * @return Whether {@link #getBarrelKind()} returns something non- {@code null}.
-		 */
-		@Deprecated
-		public boolean hasBarrel() {
-			return feature != null && feature.getFloorFeatureKind() == FloorFeatureKind.BARREL;
 		}
 
 		public /* @Nullable */ BarrelKind getBarrelKind() {

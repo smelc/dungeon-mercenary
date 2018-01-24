@@ -39,7 +39,6 @@ import com.hgames.core.gridelement.IMapCell.Floor;
 import com.hgames.core.gridelement.IMapCell.Floor.FloorAttribute;
 import com.hgames.core.gridelement.floor.FloorTerrain;
 import com.hgames.core.group.IGroup;
-import com.hgames.core.group.IGroup.GroupKind;
 import com.hgames.core.item.IRunic.RunicKind;
 import com.hgames.core.item.potion.Potion;
 import com.hgames.core.item.spell.Spell;
@@ -109,6 +108,9 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 	/** The order in which attributes are teleported */
 	private static final FloorAttribute[] FloorAttributeTeleportOrder;
 
+	// But I shouldn't be serialized nevertheless
+	private static final long serialVersionUID = -4253567678037546576L;
+
 	static {
 		FloorAttribute[] array = { FloorAttribute.BARREL, FloorAttribute.DOOR, FloorAttribute.ITEM,
 				FloorAttribute.ON_FIRE, FloorAttribute.PASSIVE_TRAP, FloorAttribute.TRAP };
@@ -167,7 +169,7 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 
 	private void dispose() {
 		if (targetChooser != null)
-			global.pool.freeTargetChooser(targetChooser);
+			game.getGlobal().pool.freeTargetChooser(targetChooser);
 	}
 
 	protected boolean solve0() {
@@ -226,15 +228,15 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 
 	/** @return Whether the spell was cast. */
 	protected boolean solveBloodLust() {
-		final IAnimate chosen = genericSolveDefensiveSpell(new ImmutableIColor(255, 0, 0), EffectKind.BLOOD_LUST,
-				true);
+		final IAnimate chosen = genericSolveDefensiveSpell(new ImmutableIColor(255, 0, 0), EffectKind.BLOOD_LUST, true);
 		if (chosen == null)
 			return attacker.isPlayer();
 
 		final IAnimate filteredAttacker = filterByPlayersVisibility(attacker);
 		final IAnimate filteredChosen = filterByPlayersVisibility(chosen);
 		if (filteredAttacker != null || filteredChosen != null)
-			addInfo(global.messages.wavesHisHandAndAFooBloodLustGetsDecupled(filteredAttacker, filteredChosen), null);
+			addInfo(game.getMessages().wavesHisHandAndAFooBloodLustGetsDecupled(filteredAttacker, filteredChosen),
+					null);
 		return true;
 	}
 
@@ -688,6 +690,7 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 		return true;
 	}
 
+	@SuppressWarnings("serial")
 	private ForceSolver<T> buildForceSolver(final int probability, final Coord affected) {
 		return new ForceSolver<T>(game, attacker, spell, affected) {
 			@Override
@@ -773,10 +776,10 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 		}
 		final /* @Nullable */ Level<?> level = animate.getLevel();
 		final IWeaponDamage dmg = LightningSolver.getLightningDamages(spell.getEffectiveLevel());
-		doDamages(attacker, animate, dmg.deal(global.detailRNG), false);
+		doDamages(attacker, animate, dmg.deal(game.getStableRNG()), false);
 		final boolean dies = animate.isDead();
 		if (level != null && Boolean.TRUE.equals(level.getFovService().visibleByPlayersFOV(animate.toCoord())))
-			addInfo(global.messages.isHitByALightning(animate, dies));
+			addInfo(game.getMessages().isHitByALightning(animate, dies));
 		if (dies)
 			addDoNotTellKill(animate);
 		return true;
@@ -941,14 +944,14 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 		final Coord skeleton_c = skeleton.toCoord();
 		final boolean skeletonVisible = Boolean.TRUE.equals(level.getFovService().visibleByPlayersFOV(skeleton_c));
 		if (filteredAttacker != null || skeletonVisible)
-			addInfo(global.messages.wavesHisHandAndAFooAppear(filteredAttacker,
+			addInfo(game.getMessages().wavesHisHandAndAFooAppear(filteredAttacker,
 					skeletonVisible ? skeleton.getMonsterKind() : null), null);
 		if (skeletonVisible) {
 			final HColorCenter<T> hcc = game.getColorCenter();
 			final T color = hcc.getFGColor(skeleton);
 			if (color != null)
-				addAnimation(
-						IAnimation.Sequence.createNineSparks(level, skeleton_c, hcc.toIColor(color), global.detailRNG));
+				addAnimation(IAnimation.Sequence.createNineSparks(level, skeleton_c, hcc.toIColor(color),
+						game.getDetailRNG()));
 		}
 		return true;
 	}
@@ -971,7 +974,7 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 			if (preferredDistance < actualDistance || !isAttackerInDanger())
 				/* I'm not in danger, I do not need to teleport */
 				return false;
-			final HPool pool = global.pool;
+			final HPool pool = game.getGlobal().getPool();
 
 			final boolean waterborn = attacker.getMonsterKind().isWaterborn();
 			final boolean flying = attacker.isFlying();
@@ -1097,7 +1100,8 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 			throw Utils.newUnmatchedMapCellKind(mc);
 		} else {
 			final List<Coord> walkables = level.getWalkables(teleported.getMonsterKind().isWaterborn());
-			for (Coord dest : global.detailRNG.getRandomStartIterable(walkables)) {
+			final RNG stableRNG = game.getStableRNG();
+			for (Coord dest : stableRNG.getRandomStartIterable(walkables)) {
 				if (teleport(teleported, dest))
 					return true;
 			}
@@ -1162,7 +1166,7 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 		else {
 			affected = !spellTarget.isImmuneTo(rk, true);
 			if (visibleByPlayersFOV(spellTarget))
-				addInfo(global.messages.theFooIsAffectedOrNotByTheBeamFiredBy(spellTarget, bsk, attacker, affected));
+				addInfo(game.getMessages().theFooIsAffectedOrNotByTheBeamFiredBy(spellTarget, bsk, attacker, affected));
 		}
 		if (affected) {
 			spellTarget.kill();
@@ -1212,7 +1216,7 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 			wakeUp(spellTarget);
 		}
 		final BeamSpellKind bsk = BeamSpellKind.VAMPIRISM;
-		addInfo(global.messages.theFooIsAffectedOrNotByTheBeamFiredBy(spellTarget, bsk, attacker, affected));
+		addInfo(game.getMessages().theFooIsAffectedOrNotByTheBeamFiredBy(spellTarget, bsk, attacker, affected));
 		return true;
 	}
 
@@ -1244,7 +1248,7 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 					Global.infoLog(Tags.GAME, "Cancelling teleportation of " + teleported);
 					return;
 				}
-				final IMessages messages = global.messages;
+				final IMessages messages = game.getMessages();
 				if (disappearanceVisible)
 					game.getMessageService().write(messages.theFooTeleportsInABlueHaze(teleported, true, true), icolor);
 				/*
@@ -1277,7 +1281,7 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 								/* Really place him */
 								/* first 'false': maximize chances */
 								final boolean added2 = levelAtStart.getAddService().addAnimateElementAtRandomLocation(
-										game, false, teleported, global.detailRNG, false);
+										game, false, teleported, game.getStableRNG(), false);
 								if (!added2) {
 									/* This is really bad */
 									game.getMessageService().write(
@@ -1349,7 +1353,7 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 	 * @return The enemy on which the spell was cast, if any.
 	 */
 	protected/* @Nullable */IAnimate genericSolveDefensiveBeamSpell(@SuppressWarnings("unused") BeamSpellKind bek,
-			IColor ic, /* @Nullable */ EffectKind tek, /* @Nullable */ GroupKind gk) {
+			IColor ic, /* @Nullable */ EffectKind tek) {
 		final boolean player = attacker.isPlayer();
 		final Coord tcoord = player ? target : getTargetChooser().chooseTargetForDefensiveSpell(tek);
 		final IAnimate walker = attacker.getLevel().extras.getWalkerAt(tcoord);
@@ -1446,7 +1450,7 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 
 	private void addNineSparksAnimation(Level<?> level_, Coord coord, IColor color) {
 		if (level_ != null)
-			addAnimation(IAnimation.Sequence.createNineSparks(level_, coord, color, global.detailRNG));
+			addAnimation(IAnimation.Sequence.createNineSparks(level_, coord, color, game.getDetailRNG()));
 	}
 
 	private void addTintOrBeamAnimation(Coord start, IColor color, Coord end) {
@@ -1482,7 +1486,7 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 
 	private MonsterSpellTargetChooser getTargetChooser() {
 		if (targetChooser == null) {
-			targetChooser = global.pool.obtainTargetChooser();
+			targetChooser = game.getGlobal().getPool().obtainTargetChooser();
 			targetChooser.attacker = attacker;
 			targetChooser.game = game;
 			targetChooser.spell = spell;
