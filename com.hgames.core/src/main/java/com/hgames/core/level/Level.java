@@ -31,7 +31,6 @@ import com.hgames.core.gridelement.IMapCell.Floor.FloorAttribute;
 import com.hgames.core.gridelement.UnsafeMapCell;
 import com.hgames.core.gridelement.floor.FloorTerrain;
 import com.hgames.core.gridelement.floor.IDoor;
-import com.hgames.core.gridelement.floor.IKey;
 import com.hgames.core.gridelement.wall.Altar;
 import com.hgames.core.gridelement.wall.Stair;
 import com.hgames.core.gridelement.wall.Stair.StairKind;
@@ -40,9 +39,6 @@ import com.hgames.core.gridelement.wall.Torch;
 import com.hgames.core.gridelement.wall.VanillaWall;
 import com.hgames.core.item.IItemGenerator;
 import com.hgames.core.item.Item;
-import com.hgames.core.item.Item.ItemKind;
-import com.hgames.core.item.bomb.Bomb;
-import com.hgames.core.item.bomb.Bomb.BombKind;
 import com.hgames.core.level.ILevelBuildingInstructions.LevelKind;
 import com.hgames.core.level.IQuest.QuestKind;
 import com.hgames.core.level.colors.ILevelColors;
@@ -353,8 +349,6 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 				forbiddenZonesForItems == null ? Collections.<Zone>emptyList() : forbiddenZonesForItems, false);
 		pool.freeALI(itemsToPlace);
 		pool.freeALZ(forbiddenZonesForItems);
-
-		closeDoors(stable, detail, lg, mandatoryPath, doors, placedItems);
 
 		placement.placeGravasAsInstructed();
 		placement.placePoisonousAreas(pool, lg);
@@ -1762,66 +1756,71 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 			Global.logIfDebug(Tags.GENERATION, "Placed " + placeds + " corpses", false);
 	}
 
-	private void closeDoors(RNG stable, RNG detail, LevelGenerator<T> lg, Set<Coord> pathBetweenStairs,
-			List<Coord> doors_, List<Item> placedItems) {
-		int nb = lg.getNumberOfClosedDoors(depth);
-		if (nb <= 0)
-			/* Nothing to do */
-			return;
-
-		final List<Coord> doors = stable.shuffle(doors_, new ArrayList<Coord>(doors_.size()));
-		if (doors.isEmpty())
-			/* Nothing to do */
-			return;
-
-		{
-			boolean dyn = false;
-
-			for (Item i : placedItems) {
-				if (i.getItemKind() != ItemKind.BOMB)
-					continue;
-				final Bomb b = (Bomb) i;
-				if (b.getBombKind() == BombKind.DYNAMITE) {
-					dyn = true;
-					break;
-				}
-			}
-
-			if (!dyn)
-				return;
-		}
-
-		final ILevelColors<T> levelColors = colorCenter.getLevelColors();
-		if (levelColors == null) {
-			Global.log(Tags.GENERATION, "Cannot close doors, because level colors aren't available. Not closing doors.",
-					false);
-			return;
-		}
-
-		final List<T> closedDoorsBG = levelColors.getClosedDoorsBG();
-		if (closedDoorsBG == null || closedDoorsBG.isEmpty()) {
-			Global.log(Tags.GENERATION, "Cannot close doors, because there are no colors form them. Not closing doors.",
-					false);
-			return;
-		}
-
-		final IMapCell[][] sges = grid.map;
-		for (int i = 0; i < nb && !doors.isEmpty(); i++) {
-			final Coord door = doors.get(i);
-			if (pathBetweenStairs.contains(door))
-				continue;
-			final IMapCell.Floor stack = (IMapCell.Floor) sges[door.x][door.y];
-			if (stack.hasAttribute(FloorAttribute.DOOR)) {
-				/* Do not keep track of the key for now */
-				stack.setDoorStatus(new IDoor.Impl(new IKey.Impl()));
-				backgroundColors[door.x][door.y] = detail.getRandomElement(closedDoorsBG);
-				if (Global.DEBUG)
-					Global.infoLog(Tags.GENERATION, "Closed a door at " + door.x + "," + door.y);
-			} else {
-				Global.errLog(Tags.GENERATION, "Expected to find a door at " + door.x + "," + door.y);
-			}
-		}
-	}
+	// private void closeDoors(RNG stable, RNG detail, LevelGenerator<T> lg,
+	// Set<Coord> pathBetweenStairs,
+	// List<Coord> doors_, List<Item> placedItems) {
+	// int nb = lg.getNumberOfClosedDoors(depth);
+	// if (nb <= 0)
+	// /* Nothing to do */
+	// return;
+	//
+	// final List<Coord> doors = stable.shuffle(doors_, new
+	// ArrayList<Coord>(doors_.size()));
+	// if (doors.isEmpty())
+	// /* Nothing to do */
+	// return;
+	//
+	// {
+	// boolean dyn = false;
+	//
+	// for (Item i : placedItems) {
+	// if (i.getItemKind() != ItemKind.BOMB)
+	// continue;
+	// final Bomb b = (Bomb) i;
+	// if (b.getBombKind() == BombKind.DYNAMITE) {
+	// dyn = true;
+	// break;
+	// }
+	// }
+	//
+	// if (!dyn)
+	// return;
+	// }
+	//
+	// final ILevelColors<T> levelColors = colorCenter.getLevelColors();
+	// if (levelColors == null) {
+	// Global.log(Tags.GENERATION, "Cannot close doors, because level colors aren't
+	// available. Not closing doors.",
+	// false);
+	// return;
+	// }
+	//
+	// final List<T> closedDoorsBG = levelColors.getClosedDoorsBG();
+	// if (closedDoorsBG == null || closedDoorsBG.isEmpty()) {
+	// Global.log(Tags.GENERATION, "Cannot close doors, because there are no colors
+	// form them. Not closing doors.",
+	// false);
+	// return;
+	// }
+	//
+	// final IMapCell[][] sges = grid.map;
+	// for (int i = 0; i < nb && !doors.isEmpty(); i++) {
+	// final Coord door = doors.get(i);
+	// if (pathBetweenStairs.contains(door))
+	// continue;
+	// final IMapCell.Floor stack = (IMapCell.Floor) sges[door.x][door.y];
+	// if (stack.hasAttribute(FloorAttribute.DOOR)) {
+	// /* Do not keep track of the key for now */
+	// stack.setDoorStatus(new IDoor.Impl(new IKey.Impl()));
+	// backgroundColors[door.x][door.y] = detail.getRandomElement(closedDoorsBG);
+	// if (Global.DEBUG)
+	// Global.infoLog(Tags.GENERATION, "Closed a door at " + door.x + "," + door.y);
+	// } else {
+	// Global.errLog(Tags.GENERATION, "Expected to find a door at " + door.x + "," +
+	// door.y);
+	// }
+	// }
+	// }
 
 	/**
 	 * Prefer calling

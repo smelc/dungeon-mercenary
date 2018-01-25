@@ -45,6 +45,8 @@ import com.hgames.core.item.armor.Armor.ArmorActionKind;
 import com.hgames.core.item.bomb.Bomb;
 import com.hgames.core.item.bomb.Bomb.BombActionKind;
 import com.hgames.core.item.bomb.Bomb.BombKind;
+import com.hgames.core.item.misc.MiscItem;
+import com.hgames.core.item.misc.MiscItemKind;
 import com.hgames.core.item.potion.Potion;
 import com.hgames.core.item.potion.Potion.PotionActionKind;
 import com.hgames.core.item.ring.Ring;
@@ -1430,11 +1432,13 @@ public final class EnglishMessages extends MessagesSkeleton {
 		case SHIELD:
 			return youStrapOnYourArm((Shield) item);
 		case BOMB:
+		case MISC:
 		case POTION:
 		case RUNIC:
 		case SPELL:
 			/*
-			 * Should not happen, because runics, potions, and bombs cannot be equipped
+			 * Should not happen, because bombs, misc, potions, and runics cannot be
+			 * equipped
 			 */
 			Global.errLog(Tags.INFOS,
 					"Unexpected state. Seeing a " + item.getItemKind() + " in EnglishMessages::youEquip");
@@ -1455,6 +1459,7 @@ public final class EnglishMessages extends MessagesSkeleton {
 		case RING:
 			return "You remove the " + getSimpleNounPhrase(item) + " from your finger.";
 		case BOMB:
+		case MISC:
 		case POTION:
 		case RUNIC:
 		case SPELL:
@@ -1527,12 +1532,8 @@ public final class EnglishMessages extends MessagesSkeleton {
 		String result = "";
 		switch (item.getItemKind()) {
 		case RUNIC:
-			/*
-			 * Should not happen, as runics should not make it to the inventory. Not
-			 * crashing though, this is for display only
-			 */
-			break;
 		case BOMB:
+		case MISC:
 		case RING:
 		case POTION:
 		case SPELL:
@@ -1540,6 +1541,7 @@ public final class EnglishMessages extends MessagesSkeleton {
 		case SHIELD:
 		case WEAPON:
 			result = "You can neither unequip nor drop this " + getSimpleNounPhrase(item);
+			break;
 		}
 		if (cursed)
 			result += ", because it is cursed";
@@ -3016,6 +3018,7 @@ public final class EnglishMessages extends MessagesSkeleton {
 		switch (item.getItemKind()) {
 		case ARMOR:
 		case BOMB:
+		case MISC:
 		case POTION:
 		case RING:
 		case RUNIC:
@@ -3786,25 +3789,6 @@ public final class EnglishMessages extends MessagesSkeleton {
 	}
 
 	@Override
-	public String someWeaponKind(int enchantLevel, Weapon.WeaponKind wkind) {
-		final StringBuilder result = new StringBuilder();
-		result.append("A");
-		final String end = en_presentWeaponKind(wkind);
-		if (enchantLevel == 0) {
-			if (needN(end))
-				result.append('n');
-			result.append(' ');
-		} else {
-			result.append(" ");
-			result.append(enchantLevel < 0 ? '-' : '+');
-			result.append(Math.abs(enchantLevel));
-			result.append(' ');
-		}
-		result.append(end);
-		return result.toString();
-	}
-
-	@Override
 	public String someArmorKind(int level, Armor.ArmorKind akind) {
 		final StringBuilder result = new StringBuilder();
 		result.append("A");
@@ -3820,6 +3804,28 @@ public final class EnglishMessages extends MessagesSkeleton {
 			result.append(' ');
 		}
 		result.append(end);
+		return result.toString();
+	}
+
+	@Override
+	public String someMiscItemKind(MiscItemKind k) {
+		switch (k) {
+		case KEY:
+			return "A key";
+		}
+		throw Exceptions.newUnmatchedISE(k);
+	}
+
+	@Override
+	public String someBombKind(BombKind bk) {
+		final StringBuilder result = new StringBuilder();
+		result.append("A");
+		final String end = en_presentBombKind(bk);
+		if (needN(end))
+			result.append('n');
+		result.append(' ');
+		result.append(end);
+		result.append(" bomb");
 		return result.toString();
 	}
 
@@ -3899,15 +3905,21 @@ public final class EnglishMessages extends MessagesSkeleton {
 	}
 
 	@Override
-	public String someBombKind(BombKind bk) {
+	public String someWeaponKind(int enchantLevel, Weapon.WeaponKind wkind) {
 		final StringBuilder result = new StringBuilder();
 		result.append("A");
-		final String end = en_presentBombKind(bk);
-		if (needN(end))
-			result.append('n');
-		result.append(' ');
+		final String end = en_presentWeaponKind(wkind);
+		if (enchantLevel == 0) {
+			if (needN(end))
+				result.append('n');
+			result.append(' ');
+		} else {
+			result.append(" ");
+			result.append(enchantLevel < 0 ? '-' : '+');
+			result.append(Math.abs(enchantLevel));
+			result.append(' ');
+		}
 		result.append(end);
-		result.append(" bomb");
 		return result.toString();
 	}
 
@@ -3972,6 +3984,8 @@ public final class EnglishMessages extends MessagesSkeleton {
 		switch (item.getItemKind()) {
 		case BOMB:
 			return en_presentBombKind(((Bomb) item).getBombKind());
+		case MISC:
+			return en_presentMiscKind(((MiscItem) item).getMiscItemKind());
 		case RING:
 			return en_presentRingKind(((Ring) item).getRingKind());
 		case RUNIC:
@@ -4203,7 +4217,15 @@ public final class EnglishMessages extends MessagesSkeleton {
 		case POISON:
 			return "poison";
 		}
-		throw Utils.newUnmatchedISE(bkind);
+		throw Exceptions.newUnmatchedISE(bkind);
+	}
+
+	public String en_presentMiscKind(MiscItemKind kind) {
+		switch (kind) {
+		case KEY:
+			return "key";
+		}
+		throw Exceptions.newUnmatchedISE(kind);
 	}
 
 	protected String en_presentBarrelKind(BarrelKind bkind) {
@@ -4335,6 +4357,9 @@ public final class EnglishMessages extends MessagesSkeleton {
 		switch (ik) {
 		case BOMB:
 			return "bomb";
+		case MISC:
+			// FIXME CH
+			return "miscellaneous item";
 		case RING:
 			return "ring";
 		case RUNIC:
@@ -4561,6 +4586,13 @@ public final class EnglishMessages extends MessagesSkeleton {
 		switch (item.getItemKind()) {
 		case BOMB:
 			return getSimpleBoBNounPhrase((Bomb) item);
+		case MISC:
+			final MiscItem mi = (MiscItem) item;
+			switch (mi.getMiscItemKind()) {
+			case KEY:
+				return "key";
+			}
+			throw Exceptions.newUnmatchedISE(mi.getMiscItemKind());
 		case RING:
 			return en_presentRingKind(((Ring) item).getRingKind()) + " ring";
 		case RUNIC:
@@ -4577,7 +4609,7 @@ public final class EnglishMessages extends MessagesSkeleton {
 		case ARMOR:
 			return en_presentArmorKind(((Armor) item).getArmorKind());
 		}
-		throw Utils.newUnmatchedISE(item.getItemKind());
+		throw Exceptions.newUnmatchedISE(item.getItemKind());
 	}
 
 	private static final Gender getGender(final MKind kind) {

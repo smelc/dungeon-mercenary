@@ -34,7 +34,6 @@ import com.hgames.core.item.IRunic;
 import com.hgames.core.item.IRunic.RunicKind;
 import com.hgames.core.item.Item;
 import com.hgames.core.item.Item.ItemKind;
-import com.hgames.core.item.ItemWithRunics;
 import com.hgames.core.item.bomb.Bomb;
 import com.hgames.core.item.bomb.Bomb.BombKind;
 import com.hgames.core.item.bomb.Bombs;
@@ -623,11 +622,12 @@ public class PermanentInventoryPanel extends Actor implements IPermanentInventor
 		final IInventory inventory = element.getInventory();
 		switch (kind) {
 		case ARMOR:
+		case MISC:
 		case SHIELD:
 		case WEAPON:
 		case SPELL:
 		case RING: {
-			final List<? extends ItemWithRunics> items = inventory.getItemsOfKind(NonStackableItem.of(kind));
+			final List<? extends Item> items = inventory.getItemsOfKind(NonStackableItem.of(kind));
 			final int nb = items.size();
 			for (int i = 0; i < nb; i++) {
 				final Item item = items.get(i);
@@ -840,6 +840,7 @@ public class PermanentInventoryPanel extends Actor implements IPermanentInventor
 		case RUNIC:
 			return ((IRunic) phantom).getRunicKind() == ((IRunic) i).getRunicKind();
 		case ARMOR:
+		case MISC:
 		case POTION:
 		case RING:
 		case SHIELD:

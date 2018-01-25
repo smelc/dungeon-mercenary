@@ -9,7 +9,6 @@ import com.hgames.core.grid.Constants;
 import com.hgames.core.gridelement.floor.BombOrBarrel;
 import com.hgames.core.item.DistanceItem;
 import com.hgames.core.item.IRunic.RunicKind;
-import com.hgames.core.item.IRunics;
 import com.hgames.core.item.Item;
 import com.hgames.core.item.ItemAction;
 import com.hgames.core.level.BarrelKind;
@@ -144,7 +143,7 @@ public interface Bomb extends Item, DistanceItem, BombOrBarrel, IAttacker {
 	/**
 	 * @author smelC
 	 */
-	public final static class Impl extends Item.Skeleton implements Bomb {
+	public final static class Impl extends Item.SkeletonRunicsLess implements Bomb {
 
 		protected final BombKind bk;
 		protected /* @Nullable */ Coord plantPosition;
@@ -218,16 +217,6 @@ public interface Bomb extends Item, DistanceItem, BombOrBarrel, IAttacker {
 		}
 
 		@Override
-		public final boolean eligibleToReceiveRunics() {
-			return false;
-		}
-
-		@Override
-		public final boolean eligibleToReceiveRune(RunicKind rk) {
-			return false;
-		}
-
-		@Override
 		public final ItemKind getItemKind() {
 			return ItemKind.BOMB;
 		}
@@ -245,11 +234,6 @@ public interface Bomb extends Item, DistanceItem, BombOrBarrel, IAttacker {
 		@Override
 		public boolean canRust() {
 			return false;
-		}
-
-		@Override
-		public final IRunics getRunics() {
-			return null;
 		}
 
 		@Override

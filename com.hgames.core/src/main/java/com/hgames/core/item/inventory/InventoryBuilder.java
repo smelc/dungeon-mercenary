@@ -8,12 +8,14 @@ import com.hgames.core.Global;
 import com.hgames.core.item.IRunic.RunicKind;
 import com.hgames.core.item.armor.Armor;
 import com.hgames.core.item.bomb.Bomb.BombKind;
+import com.hgames.core.item.misc.MiscItem;
 import com.hgames.core.item.potion.Potion;
 import com.hgames.core.item.ring.Ring;
 import com.hgames.core.item.shield.Shield;
 import com.hgames.core.item.spell.Spell;
 import com.hgames.core.item.weapon.Weapon;
 import com.hgames.lib.collection.Collections;
+import com.hgames.lib.collection.list.Lists;
 import com.hgames.lib.collection.multiset.EnumMultiset;
 import com.hgames.rhogue.Tags;
 
@@ -25,13 +27,14 @@ import com.hgames.rhogue.Tags;
  */
 public class InventoryBuilder {
 
-	private /* @Nullable */ List<Weapon> weapons;
 	private /* @Nullable */ List<Armor> armors;
 	private /* @Nullable */ List<Shield> shields;
+	private /* @Nullable */ List<MiscItem> miscs;
 	private /* @Nullable */ List<Spell> spells;
-	private /* @Nullable */ EnumMultiset<Potion> potions;
 	private /* @Nullable */ List<Ring> rings;
+	private /* @Nullable */ List<Weapon> weapons;
 	private /* @Nullable */ EnumMultiset<BombKind> bombs;
+	private /* @Nullable */ EnumMultiset<Potion> potions;
 	private /* @Nullable */ EnumMultiset<RunicKind> runics;
 
 	private boolean consumed = false;
@@ -56,6 +59,12 @@ public class InventoryBuilder {
 		if (bombs == null)
 			bombs = EnumMultiset.noneOf(BombKind.class);
 		bombs.add(k);
+	}
+
+	public void addMisc(MiscItem mi) {
+		if (miscs == null)
+			miscs = Lists.newArrayList();
+		miscs.add(mi);
 	}
 
 	public void addPotion(Potion k) {
@@ -107,14 +116,15 @@ public class InventoryBuilder {
 				throw new IllegalStateException("This inventory builder should not be reused");
 			consumed = true;
 			final int sz = size == Integer.MAX_VALUE ? size() : size;
-			final IInventory result = new SimpleInventory(sz, NB_FINGERS, armors, rings, shields, spells, weapons,
-					bombs, potions, runics);
-			final int nbw = Collections.size(weapons);
+			final IInventory result = new SimpleInventory(sz, NB_FINGERS, armors, miscs, rings, shields, spells,
+					weapons, bombs, potions, runics);
 			final int nba = Collections.size(armors);
-			final int nbs = Collections.size(shields);
+			final int nbm = Collections.size(miscs);
 			final int nbr = Collections.size(rings);
+			final int nbs = Collections.size(shields);
+			final int nbw = Collections.size(weapons);
 			final int nbu = result.autoEquip();
-			final int sum = nbw + nba + nbs + nbr;
+			final int sum = nba + nbm + nbr + nbs + nbw;
 			if (nbu != sum) {
 				Global.errLog(Tags.GAME, "Monster inventory could not be entirely auto equipped: " + sum
 						+ " items to equip, " + result + " equipped");
@@ -131,12 +141,13 @@ public class InventoryBuilder {
 	protected int size() {
 		int result = 0;
 
-		result += size(weapons);
 		result += size(armors);
-		result += size(shields);
-		result += size(spells);
+		result += size(miscs);
 		result += size(potions);
 		result += size(rings);
+		result += size(shields);
+		result += size(spells);
+		result += size(weapons);
 
 		result += size(bombs);
 		result += size(potions);
@@ -147,15 +158,21 @@ public class InventoryBuilder {
 
 	private IInventory buildInventoryWithParts() {
 		final InventoryWithParts result = new InventoryWithParts(size(weapons), size(armors), size(shields),
-				size(spells), size(potions), size(bombs), size(rings), NB_FINGERS, size(runics));
-		if (weapons != null) {
-			for (Weapon i : weapons) {
+				size(spells), size(potions), size(bombs), size(rings), NB_FINGERS, size(runics), size(miscs));
+		if (armors != null) {
+			for (Armor i : armors) {
 				final InventoryAddResult add = result.add(i);
 				assert add.added();
 			}
 		}
-		if (armors != null) {
-			for (Armor i : armors) {
+		if (miscs != null) {
+			for (MiscItem i : miscs) {
+				final InventoryAddResult add = result.add(i);
+				assert add.added();
+			}
+		}
+		if (rings != null) {
+			for (Ring i : rings) {
 				final InventoryAddResult add = result.add(i);
 				assert add.added();
 			}
@@ -172,15 +189,8 @@ public class InventoryBuilder {
 				assert add.added();
 			}
 		}
-		if (potions != null) {
-			for (Potion k : Potion.values()) {
-				int i = potions.count(k);
-				final int added = result.addPotions(k, i);
-				assert added == i;
-			}
-		}
-		if (rings != null) {
-			for (Ring i : rings) {
+		if (weapons != null) {
+			for (Weapon i : weapons) {
 				final InventoryAddResult add = result.add(i);
 				assert add.added();
 			}
@@ -189,6 +199,13 @@ public class InventoryBuilder {
 			for (BombKind k : BombKind.values()) {
 				int i = bombs.count(k);
 				final int added = result.addBombs(k, i);
+				assert added == i;
+			}
+		}
+		if (potions != null) {
+			for (Potion k : Potion.values()) {
+				int i = potions.count(k);
+				final int added = result.addPotions(k, i);
 				assert added == i;
 			}
 		}

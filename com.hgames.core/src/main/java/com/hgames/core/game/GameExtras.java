@@ -290,7 +290,7 @@ public final class GameExtras<T> {
 		shortcutToActionCount.put(ssk, inThere == null ? 1 : inThere + 1);
 	}
 
-	private String[] getShortcuts(ShortcutSuggestionKind ssk, Item item) {
+	private /* @Nullable */ String[] getShortcuts(ShortcutSuggestionKind ssk, Item item) {
 		switch (item.getItemKind()) {
 		case ARMOR:
 		case BOMB:
@@ -300,6 +300,8 @@ public final class GameExtras<T> {
 		case SHIELD:
 		case WEAPON:
 			return toStringArray(getShortcuts(ssk));
+		case MISC:
+			return null;
 		case SPELL:
 			switch (ssk) {
 			case CAST:

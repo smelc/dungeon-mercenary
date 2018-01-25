@@ -8,6 +8,7 @@ import com.hgames.core.game.IGame;
 import com.hgames.core.item.IRunic.RunicKind;
 import com.hgames.core.item.armor.Armor;
 import com.hgames.core.item.bomb.Bomb;
+import com.hgames.core.item.misc.MiscItem;
 import com.hgames.core.item.potion.Potion;
 import com.hgames.core.item.ring.Ring;
 import com.hgames.core.item.shield.Shield;
@@ -50,11 +51,11 @@ public class ItemPresenter<C> implements com.hgames.rhogue.item.ItemPresenter<It
 	/**
 	 * @param item
 	 * @param count
-	 *            The number of instances of {@code item} to consider (greater
-	 *            than 1 only for stackable items).
+	 *            The number of instances of {@code item} to consider (greater than
+	 *            1 only for stackable items).
 	 * @param verbosity
-	 *            A flag indicating how much information much be displayed. 0
-	 *            means the shortest information, 1 means more, etc.
+	 *            A flag indicating how much information much be displayed. 0 means
+	 *            the shortest information, 1 means more, etc.
 	 *            Implementation-dependent.
 	 * @return A description of {@code item}.
 	 */
@@ -68,10 +69,8 @@ public class ItemPresenter<C> implements com.hgames.rhogue.item.ItemPresenter<It
 		switch (item.getItemKind()) {
 		case ARMOR: {
 			final Armor a = (Armor) item;
-			buf.append(
-					Utils.capitalizeFirst(
-							msgs.someArmorKind(Item.Util.getLevel(a, RunicKind.VANILLA), a.getArmorKind())),
-					null);
+			buf.append(Utils
+					.capitalizeFirst(msgs.someArmorKind(Item.Util.getLevel(a, RunicKind.VANILLA), a.getArmorKind())));
 			presentNonVanillaRunics(msgs, buf, a.getRunics(), long_);
 			break;
 		}
@@ -80,29 +79,32 @@ public class ItemPresenter<C> implements com.hgames.rhogue.item.ItemPresenter<It
 			buf.append(msgs.xBombsOf(count, b.getBombKind()), null);
 			break;
 		}
+		case MISC: {
+			final MiscItem mi = (MiscItem) item;
+			buf.append(Utils.capitalizeFirst(msgs.someMiscItemKind(mi.getMiscItemKind())));
+			break;
+		}
 		case POTION: {
 			final Potion p = (Potion) item;
-			buf.append(msgs.xpotionsOf(count, p), null);
+			buf.append(msgs.xpotionsOf(count, p));
 			break;
 		}
 		case RING: {
 			final Ring r = (Ring) item;
-			buf.append(
-					Utils.capitalizeFirst(
-							msgs.someRingKind(Item.Util.getLevel(r, RunicKind.VANILLA), r.getRingKind())),
-					null);
+			buf.append(Utils
+					.capitalizeFirst(msgs.someRingKind(Item.Util.getLevel(r, RunicKind.VANILLA), r.getRingKind())));
 			break;
 		}
 		case RUNIC: {
 			final IRunic r = (IRunic) item;
 			final RunicKind k = r.getRunicKind();
-			buf.append(msgs.someRunic(r.getLevel(), k), null);
+			buf.append(msgs.someRunic(r.getLevel(), k));
 			break;
 		}
 		case SHIELD: {
 			final Shield s = (Shield) item;
 			final int vanillaLevel = Item.Util.getLevel(item, RunicKind.VANILLA);
-			buf.append(msgs.someShieldKind(vanillaLevel, s.getShieldKind()), null);
+			buf.append(msgs.someShieldKind(vanillaLevel, s.getShieldKind()));
 			presentNonVanillaRunics(msgs, buf, s.getRunics(), long_);
 			break;
 		}
@@ -113,8 +115,7 @@ public class ItemPresenter<C> implements com.hgames.rhogue.item.ItemPresenter<It
 		case WEAPON:
 			final Weapon w = (Weapon) item;
 			buf.append(Utils.capitalizeFirst(
-					msgs.someWeaponKind(Item.Util.getLevel(item, RunicKind.VANILLA), w.getWeaponKind())),
-					null);
+					msgs.someWeaponKind(Item.Util.getLevel(item, RunicKind.VANILLA), w.getWeaponKind())));
 			presentNonVanillaRunics(msgs, buf, w.getRunics(), long_);
 			break;
 		}
@@ -122,8 +123,7 @@ public class ItemPresenter<C> implements com.hgames.rhogue.item.ItemPresenter<It
 	}
 
 	/**
-	 * Please call this method scarcely. It's solely here for historical
-	 * reasons.
+	 * Please call this method scarcely. It's solely here for historical reasons.
 	 */
 	public HColorCenter<C> getColorCenter() {
 		return hcc;
@@ -134,8 +134,7 @@ public class ItemPresenter<C> implements com.hgames.rhogue.item.ItemPresenter<It
 	}
 
 	/**
-	 * Please call this method scarcely. It's solely here for historical
-	 * reasons.
+	 * Please call this method scarcely. It's solely here for historical reasons.
 	 */
 	public IMessages getMessages() {
 		return msgs;

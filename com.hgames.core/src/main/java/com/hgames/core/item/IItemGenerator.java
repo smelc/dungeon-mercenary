@@ -27,6 +27,7 @@ import com.hgames.core.item.spell.Spell.SpellKind;
 import com.hgames.core.item.spell.SpellImpl;
 import com.hgames.core.item.weapon.Weapon;
 import com.hgames.core.item.weapon.Weapons;
+import com.hgames.lib.collection.list.Lists;
 import com.hgames.lib.collection.multiset.EnumMultiset;
 import com.hgames.rhogue.Tags;
 
@@ -40,8 +41,8 @@ public interface IItemGenerator {
 	/**
 	 * @param stable
 	 * @return The requested number of items. May not be honored. Most important
-	 *         items are in the first positions (in other words: items that
-	 *         should be placed no matter what). Optional items are last.
+	 *         items are in the first positions (in other words: items that should
+	 *         be placed no matter what). Optional items are last.
 	 * 
 	 *         <p>
 	 *         The returned list is fresh if non empty, and mutable.
@@ -49,7 +50,7 @@ public interface IItemGenerator {
 	 */
 	public List<Item> getItems(RNG stable, int depth);
 
-	public Item getRandom(RNG stable, int depth);
+	public /* @Nullable */ Item getRandom(RNG stable, int depth);
 
 	public List<Item> getTreasureRooms(RNG stable, int nb, int depth);
 
@@ -92,7 +93,7 @@ public interface IItemGenerator {
 		}
 
 		@Override
-		public Item getRandom(RNG stable, int depth) {
+		public /* @Nullable */ Item getRandom(RNG stable, int depth) {
 			final ItemKind ik = getNextItemKind(stable, depth);
 			return getOne(stable, ik, depth);
 		}
@@ -124,11 +125,13 @@ public interface IItemGenerator {
 				authorizeds.remove(ItemKind.BOMB);
 				break;
 			}
-			final List<Item> result = new ArrayList<Item>(nb);
+			final List<Item> result = Lists.newArrayListWithExpectedSize(nb);
 			outer: for (int i = 0; i < nb; i++) {
 				int frustration = 0;
 				while (frustration < 16) {
-					final Item next = getTreasureRoom(stable, depth, authorizeds);
+					final /* @Nullable */ Item next = getTreasureRoom(stable, depth, authorizeds);
+					if (next == null)
+						continue;
 					if (!Item.Util.anyFuzzyMatch(result, next)) {
 						result.add(next);
 						continue outer;
@@ -142,7 +145,8 @@ public interface IItemGenerator {
 			return result;
 		}
 
-		private Item getTreasureRoom(RNG stable, int depth, /* @Nullable */ EnumSet<ItemKind> authorizeds) {
+		private /* @Nullable */ Item getTreasureRoom(RNG stable, int depth,
+				/* @Nullable */ EnumSet<ItemKind> authorizeds) {
 			final ItemKind ik;
 			if (authorizeds == null)
 				ik = stable.getRandomElement(ItemKind.values());
@@ -153,24 +157,27 @@ public interface IItemGenerator {
 
 		protected abstract ItemKind getNextItemKind(RNG stable, int depth);
 
-		protected Item getOne(RNG stable, ItemKind kind, int depth) {
+		protected /* @Nullable */ Item getOne(RNG stable, ItemKind kind, int depth) {
 			switch (kind) {
-			case WEAPON:
-				return getWeapon(stable, depth);
 			case ARMOR:
 				return getArmor(stable, depth);
-			case SHIELD:
-				return getShield(stable, depth);
 			case BOMB:
 				return Bomb.Impl.unplantedBomb(stable.getRandomElement(BombKind.values()));
+			case MISC:
+				assert false;
+				return null;
 			case POTION:
 				return getPotion(stable, depth);
 			case RING:
 				return getRing(stable);
-			case SPELL:
-				return getSpell(stable);
 			case RUNIC:
 				return getRunic(stable);
+			case SHIELD:
+				return getShield(stable, depth);
+			case SPELL:
+				return getSpell(stable);
+			case WEAPON:
+				return getWeapon(stable, depth);
 			}
 			throw Utils.newUnmatchedISE(kind);
 		}
@@ -277,8 +284,8 @@ public interface IItemGenerator {
 		}
 
 		protected IRunic getRunic(RNG stable) {
-			return new IRunic.Impl(1, stable.nextBoolean() ? RunicKind.VANILLA
-					: stable.getRandomElement(IRunic.Util.NON_VANILLAS));
+			return new IRunic.Impl(1,
+					stable.nextBoolean() ? RunicKind.VANILLA : stable.getRandomElement(IRunic.Util.NON_VANILLAS));
 		}
 
 		private Armor getArmorInCategory(RNG stable, ItemCategory category) {
@@ -307,8 +314,7 @@ public interface IItemGenerator {
 
 		private Weapon getWeaponInCategory(RNG stable, ItemCategory category) {
 			final Weapon result = Weapons.getRandomForPlayer(stable, category);
-			final EnumMultiset<RunicKind> runics = getRunics0(stable,
-					result.getWeaponKind().getRunicsLikeliness());
+			final EnumMultiset<RunicKind> runics = getRunics0(stable, result.getWeaponKind().getRunicsLikeliness());
 			return (Weapon) Item.Util.addRunics(result, runics);
 		}
 
@@ -321,8 +327,8 @@ public interface IItemGenerator {
 				/* So that at the middle it's 30% */
 				return 5 * depth;
 			case MIDDLE:
-				return Math.max(0, 100 - (getProbability(depth, ItemCategory.HEAVY)
-						+ getProbability(depth, ItemCategory.MIDDLE)));
+				return Math.max(0,
+						100 - (getProbability(depth, ItemCategory.HEAVY) + getProbability(depth, ItemCategory.MIDDLE)));
 			}
 			throw Utils.newUnmatchedISE(category);
 		}

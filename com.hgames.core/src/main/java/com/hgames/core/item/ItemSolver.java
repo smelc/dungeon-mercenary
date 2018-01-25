@@ -219,11 +219,12 @@ public abstract class ItemSolver<U, T extends Item> extends StuffSolver<U, T> {
 		final IInventory inventory = ae.getInventory();
 		switch (item.getItemKind()) {
 		case ARMOR:
+		case MISC:
 		case RING:
 		case SHIELD:
 		case SPELL:
 		case WEAPON:
-			inventory.removeNonPotionNonBombNonRunic(item);
+			inventory.removeNonStackable(item);
 			return;
 		case BOMB:
 			inventory.removeOne(((Bomb) item).getBombKind());
@@ -243,6 +244,7 @@ public abstract class ItemSolver<U, T extends Item> extends StuffSolver<U, T> {
 	protected final Item toPutOnFloorWhenDropping() {
 		switch (item.getItemKind()) {
 		case ARMOR:
+		case MISC:
 		case POTION:
 		case RING:
 		case SHIELD:

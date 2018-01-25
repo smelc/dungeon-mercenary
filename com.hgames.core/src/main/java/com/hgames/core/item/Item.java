@@ -15,8 +15,10 @@ import com.hgames.core.item.IRunic.RunicKind;
 import com.hgames.core.item.armor.Armor;
 import com.hgames.core.item.bomb.Bomb;
 import com.hgames.core.item.inventory.IInventory;
+import com.hgames.core.item.misc.MiscItem;
 import com.hgames.core.item.potion.Potion;
 import com.hgames.core.item.shield.Shield;
+import com.hgames.core.item.spell.Spell;
 import com.hgames.core.item.weapon.Weapon;
 import com.hgames.lib.Exceptions;
 import com.hgames.lib.collection.multiset.EnumMultiset;
@@ -78,7 +80,22 @@ public interface Item extends Fiddled, IFGColorProvider, ItemOrTrap, InRightPart
 	 * @author smelC
 	 */
 	public static enum ItemKind {
-		ARMOR, BOMB, POTION, RING, RUNIC, SHIELD, SPELL, WEAPON;
+		/** The kind identifying {@link Armor} */
+		ARMOR,
+		/** The kind identifying {@link Bomb} */
+		BOMB,
+		/** The kind identifying {@link Potion} */
+		POTION,
+		/** Unclassified items. Identifies {@link MiscItem}. */
+		MISC,
+		/** The kind identifying {@link Runic} */
+		RING, RUNIC,
+		/** The kind identifying {@link Shield} */
+		SHIELD,
+		/** The kind identifying {@link Spell} */
+		SPELL,
+		/** The kind identifying {@link Weapon} */
+		WEAPON;
 	}
 
 	/**
@@ -156,6 +173,7 @@ public interface Item extends Fiddled, IFGColorProvider, ItemOrTrap, InRightPart
 		public final boolean isMeltable() {
 			switch (getItemKind()) {
 			case BOMB:
+			case MISC:
 			case POTION:
 			case SPELL:
 			case RUNIC:
@@ -207,6 +225,30 @@ public interface Item extends Fiddled, IFGColorProvider, ItemOrTrap, InRightPart
 			} else
 				return Collections.emptyList();
 		}
+	}
+
+	/**
+	 * @author smelC
+	 */
+	public static abstract class SkeletonRunicsLess extends Skeleton {
+
+		private static final long serialVersionUID = -8899453706902644273L;
+
+		@Override
+		public final boolean eligibleToReceiveRunics() {
+			return false;
+		}
+
+		@Override
+		public final boolean eligibleToReceiveRune(RunicKind rk) {
+			return false;
+		}
+
+		@Override
+		public final /* @Nullable */ IRunics getRunics() {
+			return null;
+		}
+
 	}
 
 	/**
@@ -413,6 +455,7 @@ public interface Item extends Fiddled, IFGColorProvider, ItemOrTrap, InRightPart
 				return false;
 			switch (ik) {
 			case ARMOR:
+			case MISC:
 			case RING:
 			case POTION:
 			case SHIELD:
@@ -458,6 +501,7 @@ public interface Item extends Fiddled, IFGColorProvider, ItemOrTrap, InRightPart
 			case SHIELD:
 				return ((Shield) i).nbBrandedRunics();
 			case BOMB:
+			case MISC:
 			case POTION:
 			case RING:
 			case SPELL:
@@ -510,6 +554,7 @@ public interface Item extends Fiddled, IFGColorProvider, ItemOrTrap, InRightPart
 			ITEM_KIND_ORDER[i++] = ItemKind.RUNIC;
 			ITEM_KIND_ORDER[i++] = ItemKind.POTION;
 			ITEM_KIND_ORDER[i++] = ItemKind.BOMB;
+			ITEM_KIND_ORDER[i++] = ItemKind.MISC;
 			assert !Utils.hasNull(ITEM_KIND_ORDER);
 		}
 

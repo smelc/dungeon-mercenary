@@ -33,6 +33,8 @@ import com.hgames.core.item.armor.Armor.ArmorKind;
 import com.hgames.core.item.bomb.Bomb;
 import com.hgames.core.item.bomb.Bomb.BombKind;
 import com.hgames.core.item.inventory.IInventory;
+import com.hgames.core.item.misc.Key;
+import com.hgames.core.item.misc.MiscItem;
 import com.hgames.core.item.potion.Potion;
 import com.hgames.core.item.potion.PotionSolver;
 import com.hgames.core.item.ring.Ring;
@@ -640,6 +642,20 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 		result.addColoredText("thrown", getNextDifferentColor());
 		result.addText(".");
 		return result;
+	}
+
+	@Override
+	protected List<IColoredString<IColor>> describeMisc(IAnimate viewer, MiscItem mi) {
+		final ColoredStringList<IColor> buf = ColoredStringList.create();
+		switch (mi.getMiscItemKind()) {
+		case KEY:
+			final Key key = (Key) mi;
+			buf.addText("A key to a door on level ");
+			buf.addColoredText(String.valueOf(key.getLevel()), getNextDifferentColor());
+			buf.addText(".");
+			break;
+		}
+		return buf;
 	}
 
 	@Override

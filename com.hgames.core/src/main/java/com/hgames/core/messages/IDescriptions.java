@@ -14,6 +14,7 @@ import com.hgames.core.item.IRunic.RunicKind;
 import com.hgames.core.item.Item;
 import com.hgames.core.item.armor.Armor;
 import com.hgames.core.item.bomb.Bomb;
+import com.hgames.core.item.misc.MiscItem;
 import com.hgames.core.item.potion.Potion;
 import com.hgames.core.item.ring.Ring;
 import com.hgames.core.item.shield.Shield;
@@ -110,44 +111,48 @@ public interface IDescriptions {
 		}
 
 		@Override
-		public final List<IColoredString<IColor>> describe(IAnimate ae, Item i) {
+		public final List<IColoredString<IColor>> describe(IAnimate viewer, Item i) {
 			/* This implementation, to force subclassers to split their code */
 			switch (i.getItemKind()) {
 			case ARMOR:
-				return describeArmor(ae, (Armor) i);
+				return describeArmor(viewer, (Armor) i);
 			case BOMB:
-				return describeBomb(ae, (Bomb) i);
+				return describeBomb(viewer, (Bomb) i);
+			case MISC:
+				return describeMisc(viewer, (MiscItem) i);
 			case POTION:
-				return describePotion(ae, (Potion) i);
+				return describePotion(viewer, (Potion) i);
 			case RING:
-				return describeRing(ae, (Ring) i);
+				return describeRing(viewer, (Ring) i);
 			case RUNIC:
-				return describeRunic(ae, (IRunic) i);
+				return describeRunic(viewer, (IRunic) i);
 			case SHIELD:
-				return describeShield(ae, (Shield) i);
+				return describeShield(viewer, (Shield) i);
 			case SPELL:
-				return describeSpell(ae, (Spell) i);
+				return describeSpell(viewer, (Spell) i);
 			case WEAPON:
-				return describeWeapon(ae, (Weapon) i);
+				return describeWeapon(viewer, (Weapon) i);
 			}
 			throw Utils.newUnmatchedISE(i.getItemKind());
 		}
 
-		protected abstract List<IColoredString<IColor>> describeArmor(IAnimate ae, Armor a);
+		protected abstract List<IColoredString<IColor>> describeArmor(IAnimate viewer, Armor a);
 
-		protected abstract List<IColoredString<IColor>> describeBomb(IAnimate ae, Bomb b);
+		protected abstract List<IColoredString<IColor>> describeBomb(IAnimate viewer, Bomb b);
 
-		protected abstract List<IColoredString<IColor>> describePotion(IAnimate ae, Potion p);
+		protected abstract List<IColoredString<IColor>> describeMisc(IAnimate viewer, MiscItem mi);
 
-		protected abstract List<IColoredString<IColor>> describeRing(IAnimate ae, Ring r);
+		protected abstract List<IColoredString<IColor>> describePotion(IAnimate viewer, Potion p);
 
-		protected abstract List<IColoredString<IColor>> describeRunic(IAnimate ae, IRunic r);
+		protected abstract List<IColoredString<IColor>> describeRing(IAnimate viewer, Ring r);
 
-		protected abstract List<IColoredString<IColor>> describeShield(IAnimate ae, Shield s);
+		protected abstract List<IColoredString<IColor>> describeRunic(IAnimate viewer, IRunic r);
 
-		protected abstract List<IColoredString<IColor>> describeSpell(IAnimate ae, Spell s);
+		protected abstract List<IColoredString<IColor>> describeShield(IAnimate viewer, Shield s);
 
-		protected abstract List<IColoredString<IColor>> describeWeapon(IAnimate ae, Weapon w);
+		protected abstract List<IColoredString<IColor>> describeSpell(IAnimate viewer, Spell s);
+
+		protected abstract List<IColoredString<IColor>> describeWeapon(IAnimate viewer, Weapon w);
 
 		public IColor getNextDifferentColor() {
 			if (nextDifferentColorIndex == DIFFERENT_COLORS.size() - 1)

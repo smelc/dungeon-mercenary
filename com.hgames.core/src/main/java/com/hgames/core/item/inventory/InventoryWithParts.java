@@ -15,6 +15,7 @@ import com.hgames.core.item.armor.Armor;
 import com.hgames.core.item.bomb.Bomb;
 import com.hgames.core.item.bomb.Bomb.BombKind;
 import com.hgames.core.item.bomb.Bombs;
+import com.hgames.core.item.misc.MiscItem;
 import com.hgames.core.item.potion.Potion;
 import com.hgames.core.item.ring.Ring;
 import com.hgames.core.item.shield.Shield;
@@ -48,6 +49,7 @@ public final class InventoryWithParts extends SkeletalInventory {
 	/** Rings. The equipped ones (if any) is in there. */
 	protected final BoundedList<Ring> rings;
 	protected final BoundedList<Spell> spells;
+	protected final BoundedList<MiscItem> miscs;
 	protected final StackableInventoryPart<BombKind> bombs;
 	protected final StackableInventoryPart<Potion> potions;
 	protected final StackableInventoryPart<RunicKind> runics;
@@ -77,19 +79,19 @@ public final class InventoryWithParts extends SkeletalInventory {
 	 * @param nbRunics
 	 *            The maximum number of runics that this inventory accepts or
 	 *            anything negative for being unbounded.
+	 * @param nbMiscs
+	 *            The maximum number of miscellaneous items that this inventory
+	 *            accepts.
 	 */
 	public InventoryWithParts(int nbWeapons, int nbArmors, int nbShields, int nbSpells, int nbPotions, int nbBombs,
-			int nbRings, int nbFingers, int nbRunics) {
+			int nbRings, int nbFingers, int nbRunics, int nbMiscs) {
 		super(nbFingers);
-		/*
-		 * If a kind of item is added, SizeManager::getInventoryPanelWidth should likely
-		 * be updated.
-		 */
 		this.weapons = nbWeapons == 0 ? IMMUT_EMPTY_WEAPONS : new BoundedList<Weapon>(nbWeapons);
 		this.armors = nbArmors == 0 ? IMMUT_EMPTY_ARMORS : new BoundedList<Armor>(nbArmors);
 		this.shields = nbShields == 0 ? IMMUT_EMPTY_SHIELDS : new BoundedList<Shield>(nbShields);
 		this.rings = nbRings == 0 ? IMMUT_EMPTY_RINGS : new BoundedList<Ring>(nbRings);
 		this.spells = nbSpells == 0 ? IMMUT_EMPTY_SPELLS : new BoundedList<Spell>(nbSpells);
+		this.miscs = nbMiscs == 0 ? IMMUT_EMPTY_MISCS : new BoundedList<MiscItem>(nbMiscs);
 		this.bombs = nbBombs == 0 ? IMMUT_EMPTY_BOMBS : new StackableInventoryPart<BombKind>(BombKind.class, nbBombs);
 		this.potions = nbPotions == 0 ? IMMUT_EMPTY_POTIONS
 				: new StackableInventoryPart<Potion>(Potion.class, nbPotions);
@@ -97,7 +99,7 @@ public final class InventoryWithParts extends SkeletalInventory {
 				: new StackableInventoryPart<RunicKind>(RunicKind.class, nbRunics);
 	}
 
-	public static final InventoryWithParts EMPTY = new InventoryWithParts(0, 0, 0, 0, 0, 0, 0, 0, 0);
+	public static final InventoryWithParts EMPTY = new InventoryWithParts(0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
 
 	@Override
 	public /* @Nullable */ EnumMultiset<BombKind> getBombs() {
@@ -117,6 +119,11 @@ public final class InventoryWithParts extends SkeletalInventory {
 	@Override
 	public List<Armor> getArmors() {
 		return armors;
+	}
+
+	@Override
+	public List<MiscItem> getMiscs() {
+		return miscs;
 	}
 
 	@Override
@@ -140,10 +147,12 @@ public final class InventoryWithParts extends SkeletalInventory {
 	}
 
 	@Override
-	public List<? extends ItemWithRunics> getItemsOfKind(NonStackableItem nsi) {
+	public List<? extends Item> getItemsOfKind(NonStackableItem nsi) {
 		switch (nsi) {
 		case ARMOR:
 			return armors;
+		case MISC:
+			return miscs;
 		case RING:
 			return rings;
 		case SHIELD:
@@ -182,6 +191,12 @@ public final class InventoryWithParts extends SkeletalInventory {
 		case BOMB: {
 			final BombKind k = ((Bomb) item).getBombKind();
 			final boolean added = bombs.add(k);
+			return InventoryAddResult.get(added, false, false, false);
+		}
+		case MISC: {
+			final MiscItem mi = (MiscItem) item;
+			final boolean added = miscs.add(mi);
+			assert added;
 			return InventoryAddResult.get(added, false, false, false);
 		}
 		case RING: {
@@ -399,17 +414,20 @@ public final class InventoryWithParts extends SkeletalInventory {
 	}
 
 	@Override
-	public void removeNonPotionNonBombNonRunic(Item item) {
+	public void removeNonStackable(Item item) {
 		final ItemKind ik = item.getItemKind();
 		switch (ik) {
+		case ARMOR:
+			armors.remove(item);
+			break;
+		case MISC:
+			miscs.remove(item);
+			break;
 		case RING:
 			rings.remove(item);
 			break;
 		case SHIELD:
 			shields.remove(item);
-			break;
-		case ARMOR:
-			armors.remove(item);
 			break;
 		case SPELL:
 			spells.remove(item);
@@ -456,7 +474,7 @@ public final class InventoryWithParts extends SkeletalInventory {
 	public InventoryWithParts deepClone() {
 		final InventoryWithParts result = new InventoryWithParts(weapons.getBound(), armors.getBound(),
 				shields.getBound(), spells.getBound(), potions.getBound(), bombs.getBound(), rings.getBound(),
-				nbFingers, runics.getBound());
+				nbFingers, runics.getBound(), miscs.getBound());
 		{
 			final int sz = weapons.size();
 			for (int j = 0; j < sz; j++) {
@@ -480,6 +498,17 @@ public final class InventoryWithParts extends SkeletalInventory {
 					assert added.added();
 					if (isWorn(i))
 						result.equip(ic, false);
+				}
+			}
+		}
+		{
+			final int sz = miscs.size();
+			for (int j = 0; j < sz; j++) {
+				final MiscItem i = miscs.get(j);
+				if (i != null) {
+					final MiscItem ic = i.deepClone();
+					final InventoryAddResult added = result.add(ic);
+					assert added.added();
 				}
 			}
 		}
@@ -595,6 +624,8 @@ public final class InventoryWithParts extends SkeletalInventory {
 			return armors;
 		case BOMB:
 			return bombs;
+		case MISC:
+			return miscs;
 		case POTION:
 			return potions;
 		case RING:
@@ -630,6 +661,7 @@ public final class InventoryWithParts extends SkeletalInventory {
 	private static final BoundedList<Shield> IMMUT_EMPTY_SHIELDS = new BoundedList<Shield>(0);
 	private static final BoundedList<Spell> IMMUT_EMPTY_SPELLS = new BoundedList<Spell>(0);
 	private static final BoundedList<Ring> IMMUT_EMPTY_RINGS = new BoundedList<Ring>(0);
+	private static final BoundedList<MiscItem> IMMUT_EMPTY_MISCS = new BoundedList<MiscItem>(0);
 	private static final StackableInventoryPart<BombKind> IMMUT_EMPTY_BOMBS = new StackableInventoryPart<BombKind>(
 			BombKind.class, 0);
 	private static final StackableInventoryPart<Potion> IMMUT_EMPTY_POTIONS = new StackableInventoryPart<Potion>(

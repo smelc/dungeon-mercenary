@@ -45,7 +45,7 @@ public final class ForgeMeltSolver<U> extends StuffSolver<U, Forge> {
 			nb += level;
 		}
 		if (0 < nb) {
-			inventory.removeNonPotionNonBombNonRunic(affected);
+			inventory.removeNonStackable(affected);
 			final Global global = game.getGlobal();
 			game.getMessageService().write(global.messages.youBatterYourOnTheForgeAndExtract(affected, nb));
 			IAnimation.Sequence.createTenSparks(ae.getLevel(), ae.toCoord(), global.detailRNG, false, getTinters());

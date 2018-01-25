@@ -10,9 +10,9 @@ import com.hgames.core.Global;
 import com.hgames.core.color.HColorCenter;
 import com.hgames.core.gridelement.IAnimate;
 import com.hgames.core.item.IRunic;
+import com.hgames.core.item.IRunic.RunicKind;
 import com.hgames.core.item.IRunics;
 import com.hgames.core.item.ItemWithRunics;
-import com.hgames.core.item.IRunic.RunicKind;
 import com.hgames.core.messages.IMessages;
 import com.hgames.gdx.closed.GDXGame;
 import com.hgames.gdx.closed.MenusManager;
@@ -57,6 +57,7 @@ public class ChooseBoostRunicDestinationPanel extends AbstractAddRunicPanel {
 
 		switch (item.getItemKind()) {
 		case BOMB:
+		case MISC:
 		case POTION:
 		case RING:
 		case RUNIC:

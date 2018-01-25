@@ -10,6 +10,7 @@ import com.hgames.core.item.ItemPresenter;
 import com.hgames.core.item.ItemWithRunics;
 import com.hgames.core.item.armor.Armor;
 import com.hgames.core.item.bomb.Bomb.BombKind;
+import com.hgames.core.item.misc.MiscItem;
 import com.hgames.core.item.potion.Potion;
 import com.hgames.core.item.ring.Ring;
 import com.hgames.core.item.ring.RingKind;
@@ -32,7 +33,7 @@ public interface IInventory extends Serializable {
 	 * @author smelC
 	 */
 	public enum NonStackableItem {
-		ARMOR, RING, SHIELD, SPELL, WEAPON;
+		ARMOR, MISC, RING, SHIELD, SPELL, WEAPON;
 
 		public static /* @Nullable */ NonStackableItem of(ItemKind ik) {
 			switch (ik) {
@@ -42,6 +43,8 @@ public interface IInventory extends Serializable {
 				return null;
 			case ARMOR:
 				return NonStackableItem.ARMOR;
+			case MISC:
+				return NonStackableItem.MISC;
 			case RING:
 				return NonStackableItem.RING;
 			case SHIELD:
@@ -64,6 +67,7 @@ public interface IInventory extends Serializable {
 		public static /* @Nullable */ StackableItem of(ItemKind ik) {
 			switch (ik) {
 			case ARMOR:
+			case MISC:
 			case RING:
 			case SHIELD:
 			case SPELL:
@@ -129,6 +133,8 @@ public interface IInventory extends Serializable {
 
 	public /* @Nullable */ List<Armor> getArmors();
 
+	public /* @Nullable */ List<MiscItem> getMiscs();
+
 	public /* @Nullable */ List<Ring> getRings();
 
 	public /* @Nullable */ List<Shield> getShields();
@@ -192,7 +198,7 @@ public interface IInventory extends Serializable {
 	/**
 	 * @param nsik
 	 */
-	public List<? extends ItemWithRunics> getItemsOfKind(NonStackableItem nsik);
+	public List<? extends Item> getItemsOfKind(NonStackableItem nsik);
 
 	/**
 	 * @param itemKind
@@ -290,7 +296,7 @@ public interface IInventory extends Serializable {
 	 * 
 	 * @param item
 	 */
-	public void removeNonPotionNonBombNonRunic(Item item);
+	public void removeNonStackable(Item item);
 
 	public void addPositiveRunic(RunicKind rk, int level);
 
@@ -322,6 +328,7 @@ public interface IInventory extends Serializable {
 	public boolean hasAtLeastOne(RunicKind k);
 
 	/** @return A clone of {@code this}, with the same type */
+	@Deprecated
 	public IInventory deepClone();
 
 }

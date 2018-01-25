@@ -19,6 +19,7 @@ import com.hgames.core.item.armor.Armor;
 import com.hgames.core.item.bomb.Bomb;
 import com.hgames.core.item.bomb.Bomb.BombKind;
 import com.hgames.core.item.bomb.Bombs;
+import com.hgames.core.item.misc.MiscItem;
 import com.hgames.core.item.potion.Potion;
 import com.hgames.core.item.ring.Ring;
 import com.hgames.core.item.ring.RingKind;
@@ -96,6 +97,8 @@ public abstract class SkeletalInventory implements IInventory {
 			return com.hgames.lib.collection.Collections.contains(getArmors(), (Armor) i);
 		case BOMB:
 			return hasAtLeastOne(((Bomb) i).getBombKind());
+		case MISC:
+			return com.hgames.lib.collection.Collections.contains(getMiscs(), (MiscItem) i);
 		case POTION:
 			return hasAtLeastOne(((Potion) i));
 		case RING:
@@ -127,10 +130,12 @@ public abstract class SkeletalInventory implements IInventory {
 	public final int count(ItemKind ik) {
 		switch (ik) {
 		case ARMOR:
+		case MISC:
 		case RING:
 		case SHIELD:
 		case SPELL:
 		case WEAPON:
+			assert NonStackableItem.of(ik) != null;
 			return com.hgames.lib.collection.Collections.size(getItemsOfKind(NonStackableItem.of(ik)));
 		case BOMB:
 		case POTION:
@@ -220,6 +225,7 @@ public abstract class SkeletalInventory implements IInventory {
 			return InventoryEquipResult.empty();
 		}
 		case BOMB:
+		case MISC:
 		case POTION:
 		case RUNIC:
 		case SPELL:
@@ -738,6 +744,7 @@ public abstract class SkeletalInventory implements IInventory {
 			}
 			return false;
 		case BOMB:
+		case MISC:
 		case POTION:
 		case RUNIC:
 		case SPELL:

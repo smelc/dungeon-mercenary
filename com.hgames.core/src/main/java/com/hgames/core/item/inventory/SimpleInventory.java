@@ -14,6 +14,7 @@ import com.hgames.core.item.armor.Armor;
 import com.hgames.core.item.bomb.Bomb;
 import com.hgames.core.item.bomb.Bomb.BombKind;
 import com.hgames.core.item.bomb.Bombs;
+import com.hgames.core.item.misc.MiscItem;
 import com.hgames.core.item.potion.Potion;
 import com.hgames.core.item.ring.Ring;
 import com.hgames.core.item.shield.Shield;
@@ -42,6 +43,7 @@ public final class SimpleInventory extends SkeletalInventory {
 	 */
 	/* If a field is added, think about extending method deepClone() */
 	protected /* @Nullable */ List<Armor> armors;
+	protected /* @Nullable */ List<MiscItem> miscs;
 	protected /* @Nullable */ List<Ring> rings;
 	protected /* @Nullable */ List<Shield> shields;
 	protected /* @Nullable */ List<Spell> spells;
@@ -66,11 +68,12 @@ public final class SimpleInventory extends SkeletalInventory {
 	}
 
 	/** All arguments are nullable. */
-	public SimpleInventory(int nbItems, int nbFingers, List<Armor> armors, List<Ring> rings, List<Shield> shields,
-			List<Spell> spells, List<Weapon> weapons, EnumMultiset<BombKind> bombs, EnumMultiset<Potion> potions,
-			EnumMultiset<RunicKind> runics) {
+	public SimpleInventory(int nbItems, int nbFingers, List<Armor> armors, List<MiscItem> miscs, List<Ring> rings,
+			List<Shield> shields, List<Spell> spells, List<Weapon> weapons, EnumMultiset<BombKind> bombs,
+			EnumMultiset<Potion> potions, EnumMultiset<RunicKind> runics) {
 		this(nbItems, nbFingers);
 		this.armors = armors;
+		this.miscs = miscs;
 		this.rings = rings;
 		this.shields = shields;
 		this.spells = spells;
@@ -83,6 +86,11 @@ public final class SimpleInventory extends SkeletalInventory {
 	@Override
 	public /* @Nullable */ EnumMultiset<BombKind> getBombs() {
 		return bombs;
+	}
+
+	@Override
+	public /* @Nullable */ List<MiscItem> getMiscs() {
+		return miscs;
 	}
 
 	@Override
@@ -121,18 +129,20 @@ public final class SimpleInventory extends SkeletalInventory {
 	}
 
 	@Override
-	public List<? extends ItemWithRunics> getItemsOfKind(NonStackableItem nsi) {
+	public List<? extends Item> getItemsOfKind(NonStackableItem nsi) {
 		switch (nsi) {
 		case ARMOR:
-			return armors == null ? Collections.<ItemWithRunics>emptyList() : armors;
+			return armors == null ? Collections.<Armor>emptyList() : armors;
+		case MISC:
+			return miscs == null ? Collections.<MiscItem>emptyList() : miscs;
 		case RING:
-			return rings == null ? Collections.<ItemWithRunics>emptyList() : rings;
+			return rings == null ? Collections.<Ring>emptyList() : rings;
 		case SHIELD:
-			return shields == null ? Collections.<ItemWithRunics>emptyList() : shields;
+			return shields == null ? Collections.<Shield>emptyList() : shields;
 		case SPELL:
-			return spells == null ? Collections.<ItemWithRunics>emptyList() : spells;
+			return spells == null ? Collections.<Spell>emptyList() : spells;
 		case WEAPON:
-			return weapons == null ? Collections.<ItemWithRunics>emptyList() : weapons;
+			return weapons == null ? Collections.<Weapon>emptyList() : weapons;
 		}
 		throw Exceptions.newUnmatchedISE(nsi);
 	}
@@ -160,48 +170,63 @@ public final class SimpleInventory extends SkeletalInventory {
 		switch (item.getItemKind()) {
 		case BOMB: {
 			final BombKind k = ((Bomb) item).getBombKind();
+			/* non-null by ensureCollection */
 			final boolean added = bombs.add(k);
 			assert added;
 			return InventoryAddResult.get(true, false, false, false);
 		}
+		case MISC: {
+			final MiscItem mi = (MiscItem) item;
+			/* non-null by ensureCollection */
+			final boolean added = miscs.add(mi);
+			assert added;
+			return InventoryAddResult.get(added, false, false, false);
+		}
 		case RING: {
 			final Ring ring = (Ring) item;
+			/* non-null by ensureCollection */
 			final boolean added = rings.add(ring);
 			assert added;
 			return InventoryAddResult.get(added, equipIfPossible(ring));
 		}
 		case RUNIC: {
 			final RunicKind k = ((IRunic) item).getRunicKind();
+			/* non-null by ensureCollection */
 			final boolean added = runics.add(k);
 			assert added;
 			return InventoryAddResult.get(true, false, false, false);
 		}
 		case WEAPON: {
 			final Weapon w = (Weapon) item;
+			/* non-null by ensureCollection */
 			final boolean added = weapons.add(w);
 			assert added;
 			return InventoryAddResult.get(added, equipIfPossible(w));
 		}
 		case POTION: {
 			final Potion k = (Potion) item;
+			/* non-null by ensureCollection */
 			final boolean added = potions.add(k);
 			assert added;
 			return InventoryAddResult.get(true, false, false, false);
 		}
 		case SPELL: {
 			final Spell s = (Spell) item;
+			/* non-null by ensureCollection */
 			final boolean added = spells.add(s);
 			assert added;
 			return InventoryAddResult.get(true, false, false, false);
 		}
 		case ARMOR: {
 			final Armor a = (Armor) item;
+			/* non-null by ensureCollection */
 			final boolean added = armors.add(a);
 			assert added;
 			return InventoryAddResult.get(added, equipIfPossible(a));
 		}
 		case SHIELD: {
 			final Shield s = (Shield) item;
+			/* non-null by ensureCollection */
 			final boolean added = shields.add(s);
 			return InventoryAddResult.get(added, equipIfPossible(s));
 		}
@@ -365,17 +390,20 @@ public final class SimpleInventory extends SkeletalInventory {
 	}
 
 	@Override
-	public void removeNonPotionNonBombNonRunic(Item item) {
+	public void removeNonStackable(Item item) {
 		final ItemKind ik = item.getItemKind();
 		switch (ik) {
+		case ARMOR:
+			com.hgames.lib.collection.Collections.remove(armors, (Armor) item);
+			break;
+		case MISC:
+			com.hgames.lib.collection.Collections.remove(miscs, (MiscItem) item);
+			break;
 		case RING:
 			com.hgames.lib.collection.Collections.remove(rings, (Ring) item);
 			break;
 		case SHIELD:
 			com.hgames.lib.collection.Collections.remove(shields, (Shield) item);
-			break;
-		case ARMOR:
-			com.hgames.lib.collection.Collections.remove(armors, (Armor) item);
 			break;
 		case SPELL:
 			com.hgames.lib.collection.Collections.remove(spells, (Spell) item);
@@ -454,6 +482,10 @@ public final class SimpleInventory extends SkeletalInventory {
 		case BOMB:
 			if (bombs == null)
 				bombs = EnumMultiset.noneOf(BombKind.class);
+			return;
+		case MISC:
+			if (miscs == null)
+				miscs = Lists.newArrayList();
 			return;
 		case POTION:
 			if (potions == null)

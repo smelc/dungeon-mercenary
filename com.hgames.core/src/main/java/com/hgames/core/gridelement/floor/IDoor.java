@@ -4,6 +4,7 @@ import java.io.Serializable;
 
 import com.hgames.core.gridelement.fiddle.Fiddled;
 import com.hgames.core.gridelement.fiddle.FiddledKind;
+import com.hgames.core.item.misc.Key;
 
 /**
  * Instances of this interface are immutable.
@@ -18,21 +19,19 @@ public interface IDoor extends IFloorFeature, Fiddled, Serializable {
 	 */
 	public boolean requiresKey();
 
-	/**
-	 * @return The key that opens this door, if any.
-	 */
-	public /* @Nullable */ IKey getRequiredKey();
+	/** @return The key that opens this door, if any. */
+	public /* @Nullable */ Key getRequiredKey();
 
 	/**
 	 * @author smelC
 	 */
 	public static final class Impl implements IDoor {
 
-		protected final IKey required;
+		protected final Key required;
 
 		private static final long serialVersionUID = 65495082344477697L;
 
-		public Impl(/* @Nullable */ IKey required) {
+		public Impl(/* @Nullable */ Key required) {
 			this.required = required;
 		}
 
@@ -47,7 +46,7 @@ public interface IDoor extends IFloorFeature, Fiddled, Serializable {
 		}
 
 		@Override
-		public IKey getRequiredKey() {
+		public Key getRequiredKey() {
 			return required;
 		}
 

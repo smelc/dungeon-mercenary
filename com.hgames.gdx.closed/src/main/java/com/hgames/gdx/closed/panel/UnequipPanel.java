@@ -54,6 +54,7 @@ public class UnequipPanel extends InGameMenu {
 		switch (toEquip.getItemKind()) {
 		case ARMOR:
 		case BOMB:
+		case MISC:
 		case POTION:
 		case RUNIC:
 		case SPELL:

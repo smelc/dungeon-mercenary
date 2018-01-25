@@ -222,7 +222,6 @@ public class MenusManager implements IGameMenusManager, AchievementsRecordingHan
 
 	public void openItemActionPanel(IAnimate player, Item item, boolean inventoryPanelRoot) {
 		clearPanel(true);
-
 		final ItemPanel<?, ?> itemPanel = createItemPanel(player, item, inventoryPanelRoot);
 		openMenuAtMapTopWhat(itemPanel, /* take focus */ true, /* right */ false);
 	}
@@ -722,6 +721,8 @@ public class MenusManager implements IGameMenusManager, AchievementsRecordingHan
 			return new ArmorItemPanel(game, player, (Armor) item, openInventoryPanelOnCancel);
 		case BOMB:
 			return new BombItemPanel(game, player, (Bomb) item, openInventoryPanelOnCancel);
+		case MISC:
+			throw Utils.newImplementMeISE();
 		case POTION:
 			return new PotionItemPanel(game, player, (Potion) item, openInventoryPanelOnCancel);
 		case RING:

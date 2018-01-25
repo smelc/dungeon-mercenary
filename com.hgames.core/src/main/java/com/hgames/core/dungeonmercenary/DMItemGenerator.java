@@ -175,7 +175,8 @@ final class DMItemGenerator extends IItemGenerator.Skeleton {
 	@Override
 	public Item getRandom(RNG stable, int depth) {
 		final Item result = super.getRandom(stable, depth);
-		count(result, 1);
+		if (result != null)
+			count(result, 1);
 		return result;
 	}
 
@@ -229,6 +230,8 @@ final class DMItemGenerator extends IItemGenerator.Skeleton {
 
 	private int likeliness(ItemKind ik, int depth) {
 		switch (ik) {
+		case MISC:
+			return 0;
 		case BOMB:
 		case POTION:
 		case RING:

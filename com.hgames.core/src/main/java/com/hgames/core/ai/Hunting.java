@@ -230,7 +230,7 @@ public class Hunting {
 			if (adjacentToTarget) {
 				/* Try to do something anyway */
 				assert 1 < preferredDistance || !monster.isMostlyContactFighter() : "Monster should have hit before";
-				mte.goToOrHit(target, true);
+				mte.goToOrHit(target, false);
 			}
 
 			return true;

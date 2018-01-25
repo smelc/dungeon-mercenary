@@ -34,6 +34,7 @@ import com.hgames.core.item.armor.Armor;
 import com.hgames.core.item.armor.Armor.ArmorActionKind;
 import com.hgames.core.item.bomb.Bomb.BombActionKind;
 import com.hgames.core.item.bomb.Bomb.BombKind;
+import com.hgames.core.item.misc.MiscItemKind;
 import com.hgames.core.item.potion.Potion;
 import com.hgames.core.item.potion.Potion.PotionActionKind;
 import com.hgames.core.item.ring.Ring;
@@ -932,20 +933,26 @@ public interface IMessages extends com.hgames.rhogue.messages.IMessages {
 	/**
 	 * @param level
 	 *            A boost level (can be 0).
-	 * @param wkind
-	 * @return A string of the form "A +x axe" or "An axe" if {@code level} is
-	 *         {@code 0}.
-	 */
-	public String someWeaponKind(int level, Weapon.WeaponKind wkind);
-
-	/**
-	 * @param level
-	 *            A boost level (can be 0).
 	 * @param akind
 	 * @return A string of the form "A +x chain mail" or "A chain mail" if
 	 *         {@code level} is {@code 0}.
 	 */
 	public String someArmorKind(int level, Armor.ArmorKind akind);
+
+	/**
+	 * @param k
+	 * @return A string of the form "A foo"
+	 */
+	public String someMiscItemKind(MiscItemKind k);
+
+	/**
+	 * @param level
+	 *            A boost level (can be 0).
+	 * @param k
+	 * @return A string of the form "A +x wisdom ring" or "A wisdom ring" if
+	 *         {@code level} is {@code 0}.
+	 */
+	public String someRingKind(int level, RingKind k);
 
 	/**
 	 * @param level
@@ -956,14 +963,15 @@ public interface IMessages extends com.hgames.rhogue.messages.IMessages {
 	 */
 	public String someShieldKind(int level, ShieldKind sKind);
 
+
 	/**
 	 * @param level
 	 *            A boost level (can be 0).
-	 * @param k
-	 * @return A string of the form "A +x wisdom ring" or "A wisdom ring" if
-	 *         {@code level} is {@code 0}.
+	 * @param wkind
+	 * @return A string of the form "A +x axe" or "An axe" if {@code level} is
+	 *         {@code 0}.
 	 */
-	public String someRingKind(int level, RingKind k);
+	public String someWeaponKind(int level, Weapon.WeaponKind wkind);
 
 	/**
 	 * @param sk
