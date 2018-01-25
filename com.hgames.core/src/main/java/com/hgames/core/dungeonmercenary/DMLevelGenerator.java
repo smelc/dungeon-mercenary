@@ -31,10 +31,10 @@ import com.hgames.core.level.BarrelKind;
 import com.hgames.core.level.DungeonPrepper;
 import com.hgames.core.level.ILevelBuildingInstructions;
 import com.hgames.core.level.ILevelBuildingInstructions.LevelKind;
-import com.hgames.core.level.IQuest.QuestKind;
 import com.hgames.core.level.Level;
 import com.hgames.core.level.LevelGenerator;
 import com.hgames.core.level.MapOnlyLevelBuildingInstructions;
+import com.hgames.core.level.QuestKind;
 import com.hgames.core.level.colors.LevelColorsBuilder;
 import com.hgames.core.level.specialroom.SpecialRoomCreator;
 import com.hgames.core.level.specialroom.SpecialRoomKind;
@@ -317,12 +317,11 @@ public class DMLevelGenerator<T> implements LevelGenerator<T> {
 
 	@Override
 	public /* @Nullable */ EnumMultiset<PoisonousAreaKind> getPoisonedAreas(int depth) {
-		// if (depth < GreyCastleGridColors.GREY_CASTLE_END_DEPTH)
-		// return null;
-		// if (Ints.inInterval(ForestColors.STARTING_DEPTH, depth,
-		// ForestColors.END_DEPTH))
-		// return null;
-		int nb = 3;
+		if (depth < GreyCastleGridColors.GREY_CASTLE_END_DEPTH)
+			return null;
+		if (Ints.inInterval(ForestColors.STARTING_DEPTH, depth, ForestColors.END_DEPTH))
+			return null;
+		int nb = 0;
 		if (stable.nextInt() == 4) {
 			/* 1/4 chance to have one */
 			nb++;

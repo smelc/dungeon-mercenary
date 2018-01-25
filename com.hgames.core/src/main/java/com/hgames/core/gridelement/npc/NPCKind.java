@@ -1,6 +1,6 @@
 package com.hgames.core.gridelement.npc;
 
-import com.hgames.core.level.IQuest.QuestKind;
+import com.hgames.core.level.QuestKind;
 
 /**
  * @author smelC

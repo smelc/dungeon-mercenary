@@ -99,6 +99,7 @@ public interface ItemWithRunics extends Item {
 			case WEAPON:
 				return ItemWithRunicKind.WEAPON;
 			case BOMB:
+			case MISC:
 			case POTION:
 			case RUNIC:
 				return null;

@@ -40,7 +40,6 @@ import com.hgames.core.gridelement.wall.VanillaWall;
 import com.hgames.core.item.IItemGenerator;
 import com.hgames.core.item.Item;
 import com.hgames.core.level.ILevelBuildingInstructions.LevelKind;
-import com.hgames.core.level.IQuest.QuestKind;
 import com.hgames.core.level.colors.ILevelColors;
 import com.hgames.core.level.colors.ILevelColors.Layer;
 import com.hgames.core.level.placement.QuestsInstaller;

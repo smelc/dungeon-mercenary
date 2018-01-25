@@ -28,7 +28,6 @@ import com.hgames.core.group.IGroup;
 import com.hgames.core.item.IItemGenerator;
 import com.hgames.core.item.Item;
 import com.hgames.core.level.AltarAffectedPerlinCells.PatternKind;
-import com.hgames.core.level.IQuest.QuestKind;
 import com.hgames.core.level.PlacementFallbackStrategy.FallbackStrategyKind;
 import com.hgames.core.level.specialroom.poisonous.PoisonousArea;
 import com.hgames.core.level.specialroom.poisonous.PoisonousAreaFill;
@@ -1212,7 +1211,7 @@ public class LevelPlacement extends LightLevelPlacement {
 					pool.freeALC(shuffle);
 				}
 			} else {
-				final IMonstersGroupGenerator<MKind, IAnimate> imgg = IQuest.QuestUtil
+				final IMonstersGroupGenerator<MKind, IAnimate> imgg = QuestKind
 						.monsterGeneratorForGoblinQuest(queenOrKing);
 				final ArrayList<IAnimate> monsters = pool.obtainALA();
 				imgg.generate(monstersFactory, stable, monsters);

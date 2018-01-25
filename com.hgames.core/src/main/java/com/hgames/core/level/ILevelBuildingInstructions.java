@@ -7,7 +7,6 @@ import com.hgames.core.Utils;
 import com.hgames.core.gridelement.IAnimate;
 import com.hgames.core.gridelement.wall.Altar.AltarKind;
 import com.hgames.core.gridelement.wall.ForgeKind;
-import com.hgames.core.level.IQuest.QuestKind;
 import com.hgames.core.monster.MKind;
 
 import squidpony.squidmath.Coord;

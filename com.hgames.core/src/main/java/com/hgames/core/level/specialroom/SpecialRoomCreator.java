@@ -2,7 +2,7 @@ package com.hgames.core.level.specialroom;
 
 import java.util.List;
 
-import com.hgames.core.level.IQuest.QuestKind;
+import com.hgames.core.level.QuestKind;
 
 /**
  * @author smelC

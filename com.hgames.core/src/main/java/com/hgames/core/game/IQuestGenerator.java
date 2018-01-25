@@ -2,7 +2,7 @@ package com.hgames.core.game;
 
 import java.io.Serializable;
 
-import com.hgames.core.level.IQuest.QuestKind;
+import com.hgames.core.level.QuestKind;
 import com.hgames.lib.collection.multiset.EnumMultiset;
 
 /**
