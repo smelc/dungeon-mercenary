@@ -56,7 +56,8 @@ public class InvokeCommand extends AbstractCommand {
 				return placed;
 			}
 		};
-		destFinder.doInACircle(player.getX(), player.getY(), 3);
+		destFinder.init(player.getX(), player.getY(), 3);
+		destFinder.doOnCells();
 		final Coord dest = destRef.get();
 		if (dest == null) {
 			Global.infoLog(Tags.GAME, "Cannot find a destination for the invokation");

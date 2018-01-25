@@ -336,6 +336,7 @@ public class CommandParser {
 			if (idx < 0)
 				break;
 			result.add(text.substring(cur, idx).trim());
+			cur = idx + 1;
 		}
 		if (result.isEmpty() && !text.isEmpty())
 			result.add(text.trim());

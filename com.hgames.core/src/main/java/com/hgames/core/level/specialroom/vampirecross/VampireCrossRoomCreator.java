@@ -92,7 +92,8 @@ public class VampireCrossRoomCreator<T> extends AbstractSpecialRoomCreator<T> {
 				return false;
 			}
 		};
-		doer.doInACircle(center.x, center.y, 3);
+		doer.init(center.x, center.y, 3);
+		doer.doOnCells();
 	}
 
 	private /* @Nullable */ Zone getCross(Level<?> level, Collection<Coord> pathBetweenStairs, Zone candidate,

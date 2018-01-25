@@ -25,7 +25,6 @@ import com.hgames.core.monster.MonstersFactory;
 import com.hgames.core.team.Team;
 import com.hgames.lib.color.Colors;
 import com.hgames.rhogue.Tags;
-import com.hgames.rhogue.generation.corridor.Corridors;
 import com.hgames.rhogue.zone.Rectangle;
 
 import squidpony.squidmath.Coord;
@@ -201,7 +200,7 @@ final class AssassinCorridorEventHandler<T> implements IEventHandler<T> {
 	}
 
 	private Coord getCorridorExtremity(boolean fstOrSnd) {
-		final boolean horizontal = Corridors.isHorizontal(corridor);
+		final boolean horizontal = Rectangle.Utils.isHorizontal(corridor);
 		if (horizontal) {
 			final int y = corridor.y(true);
 			assert y == corridor.y(false);
