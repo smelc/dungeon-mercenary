@@ -35,5 +35,5 @@ public interface MapGenerator {
 	 * @return An array as long as the number of chasms requested, with the
 	 *         percentage of the map they should fill.
 	 */
-	public int[] getChasms(int depth);
+	public /* @Nullable */ int[] getChasms(int depth);
 }

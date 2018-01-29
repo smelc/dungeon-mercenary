@@ -20,14 +20,17 @@ public interface IDoor extends IFloorFeature, Fiddled, Serializable {
 	public boolean requiresKey();
 
 	/** @return The key that opens this door, if any. */
-	public /* @Nullable */ Key getRequiredKey();
+	public /* @Nullable */ Key getKey();
+
+	/** @return Sets the key to open the door, or make it unlock (pass null) */
+	public void setKey(/* @Nullable */ Key key);
 
 	/**
 	 * @author smelC
 	 */
 	public static final class Impl implements IDoor {
 
-		protected final Key required;
+		protected /* @Nullable */ Key required;
 
 		private static final long serialVersionUID = 65495082344477697L;
 
@@ -46,8 +49,13 @@ public interface IDoor extends IFloorFeature, Fiddled, Serializable {
 		}
 
 		@Override
-		public Key getRequiredKey() {
+		public Key getKey() {
 			return required;
+		}
+
+		@Override
+		public void setKey(/* @Nullable */ Key key) {
+			this.required = key;
 		}
 
 		@Override

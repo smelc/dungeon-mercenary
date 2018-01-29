@@ -22,9 +22,9 @@ public class SpecialRoomZones {
 
 	/* These lists must be mutable if non empty */
 
-	/** Rooms that come straight from {@link Dungeon#getRooms()}. */
+	/** List copied straight from {@link Dungeon#getRooms()}. */
 	protected final List<Zone> classicals;
-	/** Corridors that come straight from {@link Dungeon#getCorridors()}. */
+	/** List copied straight from {@link Dungeon#getCorridors()}. */
 	protected final List<Zone> corridors;
 	protected final boolean needCorridors;
 

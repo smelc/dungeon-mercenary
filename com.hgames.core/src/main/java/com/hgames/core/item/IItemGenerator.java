@@ -27,6 +27,8 @@ import com.hgames.core.item.spell.Spell.SpellKind;
 import com.hgames.core.item.spell.SpellImpl;
 import com.hgames.core.item.weapon.Weapon;
 import com.hgames.core.item.weapon.Weapons;
+import com.hgames.lib.Arrays;
+import com.hgames.lib.Exceptions;
 import com.hgames.lib.collection.list.Lists;
 import com.hgames.lib.collection.multiset.EnumMultiset;
 import com.hgames.rhogue.Tags;
@@ -68,6 +70,31 @@ public interface IItemGenerator {
 	public static abstract class Skeleton implements IItemGenerator, Serializable {
 
 		protected boolean generatedStoneHearthPot;
+
+		private static final ItemKind[] AUTHORIZED_GET_ONE = new ItemKind[ItemKind.values().length - 1];
+
+		static {
+			int i = 0;
+			for (ItemKind ik : ItemKind.values()) {
+				switch (ik) {
+				case MISC:
+					// Not authorized
+					continue;
+				case ARMOR:
+				case BOMB:
+				case POTION:
+				case RING:
+				case RUNIC:
+				case SHIELD:
+				case SPELL:
+				case WEAPON:
+					AUTHORIZED_GET_ONE[i++] = ik;
+					continue;
+				}
+				throw Exceptions.newUnmatchedISE(ik);
+			}
+			assert !Arrays.anyNull(AUTHORIZED_GET_ONE);
+		}
 
 		private static final long serialVersionUID = -2130000830789123775L;
 
@@ -123,6 +150,8 @@ public interface IItemGenerator {
 				/* Remove consumables */
 				authorizeds.remove(ItemKind.POTION);
 				authorizeds.remove(ItemKind.BOMB);
+				/* Not authorized in 'getTreasureRoom' below */
+				authorizeds.remove(ItemKind.MISC);
 				break;
 			}
 			final List<Item> result = Lists.newArrayListWithExpectedSize(nb);
@@ -149,9 +178,11 @@ public interface IItemGenerator {
 				/* @Nullable */ EnumSet<ItemKind> authorizeds) {
 			final ItemKind ik;
 			if (authorizeds == null)
-				ik = stable.getRandomElement(ItemKind.values());
-			else
+				ik = stable.getRandomElement(AUTHORIZED_GET_ONE);
+			else {
+				assert Arrays.containsAll(AUTHORIZED_GET_ONE, authorizeds, true);
 				ik = stable.getRandomElement(authorizeds);
+			}
 			return getOne(stable, ik, depth);
 		}
 

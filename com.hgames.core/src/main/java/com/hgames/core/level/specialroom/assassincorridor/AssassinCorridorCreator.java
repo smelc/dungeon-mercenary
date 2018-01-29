@@ -41,6 +41,11 @@ public final class AssassinCorridorCreator<T> extends AbstractSpecialRoomCreator
 	}
 
 	@Override
+	public int priority() {
+		return Integer.MAX_VALUE;
+	}
+
+	@Override
 	protected int minRoomSize() {
 		return 5;
 	}

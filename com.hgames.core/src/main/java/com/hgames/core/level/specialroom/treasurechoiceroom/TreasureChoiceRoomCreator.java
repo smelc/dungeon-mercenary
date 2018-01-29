@@ -7,12 +7,17 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
+import com.hgames.core.Global;
 import com.hgames.core.ItemOrTrap;
 import com.hgames.core.Utils;
+import com.hgames.core.dungeonmercenary.DMLevelGenerator;
 import com.hgames.core.gridelement.IMapCell;
 import com.hgames.core.gridelement.IMapCell.Floor.FloorAttribute;
+import com.hgames.core.gridelement.UnsafeMapCell;
+import com.hgames.core.gridelement.floor.IDoor;
 import com.hgames.core.item.IItemGenerator;
 import com.hgames.core.item.Item;
+import com.hgames.core.item.misc.Key;
 import com.hgames.core.level.IEventHandler;
 import com.hgames.core.level.Level;
 import com.hgames.core.level.LightLevelPlacement;
@@ -23,6 +28,7 @@ import com.hgames.core.level.specialroom.SpecialRoomCreatorResult;
 import com.hgames.core.level.specialroom.SpecialRoomKind;
 import com.hgames.core.level.specialroom.SpecialRoomZoneRequest;
 import com.hgames.core.pool.HPool;
+import com.hgames.rhogue.Tags;
 import com.hgames.rhogue.generation.map.Dungeon;
 import com.hgames.rhogue.generation.map.Dungeons;
 import com.hgames.rhogue.zone.DirectionsZone;
@@ -40,6 +46,10 @@ import squidpony.squidmath.RNG;
  *            The type of colors
  */
 public class TreasureChoiceRoomCreator<T> extends AbstractSpecialRoomCreator<T> {
+
+	public TreasureChoiceRoomCreator() {
+
+	}
 
 	@Override
 	public QuestKind getQuestKind() {
@@ -67,13 +77,45 @@ public class TreasureChoiceRoomCreator<T> extends AbstractSpecialRoomCreator<T> 
 	}
 
 	@Override
+	public int priority() {
+		return 0;
+	}
+
+	@Override
 	protected /* @Nullable */ SpecialRoomCreatorResult<T> create(SpecialRoomCreatorInput input, Zone candidate,
 			int callIdx) {
 		assert callIdx == 0;
-		if (!input.isWallDoorEncircled(candidate))
-			return null;
-		final RNG stable = input.getStableRNG();
 		final Level<?> level = input.getLevel();
+		final boolean shouldCloseDoors = shouldCloseDoor(level.depth);
+		final IDoor doorToLock; // non-null if a single door that should be locked
+		final Coord doorLocation;
+		if (shouldCloseDoors) {
+			if (!input.isWallDoorEncircled(candidate))
+				return null;
+			final Set<Coord> encirclingDoors = input.getEncirclingDoors(candidate);
+			if (encirclingDoors.size() != 1)
+				/* We require exactly one door */
+				return null;
+			final Coord c = encirclingDoors.iterator().next();
+			doorToLock = UnsafeMapCell.getDoor(level.getMapCellAt(c));
+			doorLocation = c;
+			assert doorToLock != null;
+			if (doorToLock.requiresKey())
+				/* Door has a key already, we cannot use it */
+				return null;
+			if (input.getPathBetweenStairs().contains(doorLocation))
+				/*
+				 * Do not lock it. There should be no need to check the room, since it has only
+				 * 1 door.
+				 */
+				return null;
+		} else {
+			if (!input.isWallDoorEncircled(candidate))
+				return null;
+			doorLocation = null;
+			doorToLock = null;
+		}
+		final RNG stable = input.getStableRNG();
 		final LightLevelPlacement placement = input.getPlacement();
 		final Set<Coord> ccenters;
 		final List<Item> itemsInTheRoomAlready = new ArrayList<Item>();
@@ -112,7 +154,20 @@ public class TreasureChoiceRoomCreator<T> extends AbstractSpecialRoomCreator<T> 
 		final SpecialRoomCreatorResult<T> result = new SpecialRoomCreatorResult<T>(candidate, true, false, handler,
 				false);
 		result.addRedCarpetZone(redCarpet);
+		if (doorToLock != null) {
+			assert doorLocation != null;
+			final Key key = new Key(level.depth);
+			doorToLock.setKey(key);
+			result.addItemToPutRandomlyInLevel(key);
+			result.addLockedDoor(doorLocation);
+			if (Global.DEBUG)
+				Global.infoLog(Tags.GENERATION, "Locked a door for a " + getSpecialRoomKind() + " room");
+		}
 		return result;
+	}
+
+	private boolean shouldCloseDoor(int depth) {
+		return DMLevelGenerator.CLOSED_CHOICE_TREASURE_ROOMS_DEPTH <= depth;
 	}
 
 	private boolean putItem(Level<?> level, LightLevelPlacement placement, Coord c, Item item) {

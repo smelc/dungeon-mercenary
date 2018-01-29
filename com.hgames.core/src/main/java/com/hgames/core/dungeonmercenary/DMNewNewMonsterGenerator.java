@@ -160,14 +160,13 @@ public class DMNewNewMonsterGenerator implements HMonstersGenerator, Serializabl
 		return exotic ? base : new Interceptor(base);
 	}
 
-	private static final int CHAOS_FAIRY_ROOM = 0;
-
 	@Override
 	public void configure(List<IAnimate> monsters, int depth, DungeonGenerator dgen) {
 		if (depth == 2 && contains(monsters, MKind.CHAOS_FAIRY, 1)) {
 			// See other #configure method too
 			final IRoomGenerator croom = new ShallowRoomGenerator(new CircularRoomGenerator(), true);
-			dgen.installRoomGenerator(new DelegatingRoomGenerator(croom, CHAOS_FAIRY_ROOM), 100, new OneShot());
+			dgen.installRoomGenerator(new DelegatingRoomGenerator(croom, DMMapGenerator.CHAOS_FAIRY_ROOM), 100,
+					new OneShot());
 		}
 	}
 
@@ -190,7 +189,7 @@ public class DMNewNewMonsterGenerator implements HMonstersGenerator, Serializabl
 				if (!(rg instanceof DelegatingRoomGenerator))
 					continue;
 				final DelegatingRoomGenerator drg = (DelegatingRoomGenerator) rg;
-				if (drg.getIdentifier() != CHAOS_FAIRY_ROOM)
+				if (drg.getIdentifier() != DMMapGenerator.CHAOS_FAIRY_ROOM)
 					continue;
 				/* We have our guy */
 				final Coord center = room.getCenter();

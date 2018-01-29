@@ -109,6 +109,11 @@ public final class StatuesGuardedItemCreator<T> extends AbstractSpecialRoomCreat
 	}
 
 	@Override
+	public int priority() {
+		return Integer.MAX_VALUE;
+	}
+
+	@Override
 	protected int minRoomSize() {
 		/**
 		 * (WIDE)

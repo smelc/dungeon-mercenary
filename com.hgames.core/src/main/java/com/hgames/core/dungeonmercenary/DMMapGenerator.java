@@ -21,7 +21,10 @@ import com.hgames.rhogue.generation.map.DungeonGenerator;
 import com.hgames.rhogue.generation.map.DungeonGenerator.Complexity;
 import com.hgames.rhogue.generation.map.DungeonSymbol;
 import com.hgames.rhogue.generation.map.lifetime.Eternity;
+import com.hgames.rhogue.generation.map.lifetime.OneShot;
+import com.hgames.rhogue.generation.map.rgenerator.DelegatingRoomGenerator;
 import com.hgames.rhogue.generation.map.rgenerator.RectangleRoomGenerator;
+import com.hgames.rhogue.generation.map.rgenerator.ShallowRoomGenerator;
 
 import squidpony.squidgrid.mapping.styled.TilesetType;
 import squidpony.squidmath.AStarSearch;
@@ -45,6 +48,10 @@ public class DMMapGenerator implements MapGenerator {
 		this.stable = stable; // new RNG(seed++);
 	}
 
+	/** Constants used for identifiers of {@link DelegatingRoomGenerator} */
+	static final int CHAOS_FAIRY_ROOM = 0;
+	static final int LOCKED_TREASURE_CHOICE_ROOM = CHAOS_FAIRY_ROOM + 1;
+
 	@Override
 	public DungeonGenerator getDungeonGenerator(int depth) {
 		final int width = getLevelSize(depth, true);
@@ -65,6 +72,10 @@ public class DMMapGenerator implements MapGenerator {
 
 		dg.setGrassObjectives(getGrassPercentage(depth), -1);
 		dg.setDoorProbability(getDoorsPercentage(depth));
+
+		final int[] chasms = getChasms(depth);
+		if (chasms != null)
+			dg.installRoomGenerator(new ShallowRoomGenerator(new RectangleRoomGenerator(), true), 1, new OneShot());
 
 		return dg;
 	}
@@ -166,10 +177,8 @@ public class DMMapGenerator implements MapGenerator {
 		return result;
 	}
 
-	private static final int[] EMPTY = new int[0];
-
 	@Override
-	public int[] getChasms(int depth) {
+	public /* @Nullable */ int[] getChasms(int depth) {
 		if (depth == 1) {
 			final int[] result = { 40 };
 			return result;
@@ -179,7 +188,7 @@ public class DMMapGenerator implements MapGenerator {
 			return result;
 		} else if (ForestColors.STARTING_DEPTH <= depth && depth <= ForestColors.END_DEPTH) {
 			/* No chasm in the forest */
-			return EMPTY;
+			return null;
 		} else {
 			if (stable.nextBoolean()) {
 				final int[] result = new int[stable.nextInt(3) + 1];
@@ -187,7 +196,7 @@ public class DMMapGenerator implements MapGenerator {
 					result[i] = 10 + stable.nextInt(15);
 				return result;
 			} else {
-				return EMPTY;
+				return null;
 			}
 		}
 	}
@@ -195,7 +204,9 @@ public class DMMapGenerator implements MapGenerator {
 	/*
 	 * We want the map to look more and more cave-like when depth grows from 4 to 7
 	 */
-	public int getBoxRoomCarvers(int depth) {
+	// XXX CH Reuse me
+	@SuppressWarnings("unused")
+	private int getBoxRoomCarvers(int depth) {
 		switch (depth) {
 		case 4:
 			return 4;
@@ -211,7 +222,9 @@ public class DMMapGenerator implements MapGenerator {
 		}
 	}
 
-	public int getCaveCarvers(int depth) {
+	// XXX CH Reuse me
+	@SuppressWarnings("unused")
+	private int getCaveCarvers(int depth) {
 		switch (depth) {
 		case 4:
 			return 1;
@@ -227,11 +240,15 @@ public class DMMapGenerator implements MapGenerator {
 		}
 	}
 
-	public int getRoundRoomCarvers(@SuppressWarnings("unused") int depth) {
+	// XXX CH Reuse me
+	@SuppressWarnings("unused")
+	private int getRoundRoomCarvers(int depth) {
 		return 0;
 	}
 
-	public int getWalledBoxRoomCarvers(int depth) {
+	// XXX CH Reuse me
+	@SuppressWarnings("unused")
+	private int getWalledBoxRoomCarvers(int depth) {
 		switch (depth) {
 		case 4:
 			return 4;
@@ -247,7 +264,9 @@ public class DMMapGenerator implements MapGenerator {
 		}
 	}
 
-	public int getWalledRoundRoomCarvers(int depth) {
+	// XXX CH Reuse me
+	@SuppressWarnings("unused")
+	private int getWalledRoundRoomCarvers(int depth) {
 		switch (depth) {
 		case 4:
 			return 1;

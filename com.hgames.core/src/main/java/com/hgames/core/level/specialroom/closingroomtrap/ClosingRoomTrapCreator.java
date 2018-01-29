@@ -42,7 +42,7 @@ import squidpony.squidmath.RNG;
  * 
  * @see TreasureChoiceRoomCreator
  */
-public class ClosingRoomTrapCreator<T> extends AbstractSpecialRoomCreator<T> {
+public final class ClosingRoomTrapCreator<T> extends AbstractSpecialRoomCreator<T> {
 
 	@Override
 	public int minRoomSize() {
@@ -67,6 +67,11 @@ public class ClosingRoomTrapCreator<T> extends AbstractSpecialRoomCreator<T> {
 	@Override
 	public SpecialRoomZoneRequest getSpecialZoneKind() {
 		return SpecialRoomZoneRequest.CLASSICAL;
+	}
+
+	@Override
+	public int priority() {
+		return Integer.MAX_VALUE;
 	}
 
 	@Override

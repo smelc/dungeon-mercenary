@@ -95,6 +95,11 @@ public class CrackingStatueRoomCreator<T> extends AbstractSpecialRoomCreator<T> 
 	}
 
 	@Override
+	public int priority() {
+		return Integer.MAX_VALUE;
+	}
+
+	@Override
 	protected int minRoomSize() {
 		return 9;
 	}

@@ -1,6 +1,7 @@
 package com.hgames.core.level;
 
 import java.io.Serializable;
+import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.List;
 
@@ -126,6 +127,10 @@ public interface LevelGenerator<T> extends Serializable {
 
 	public IQuestGenerator getQuestGenerator();
 
-	public /* @Nullable */ List<SpecialRoomCreator<T>> getSpecialRoomCreators(int depth);
+	/**
+	 * @param depth
+	 * @return A freshly brewed list, or null
+	 */
+	public /* @Nullable */ ArrayList<SpecialRoomCreator<T>> getSpecialRoomCreators(int depth);
 
 }

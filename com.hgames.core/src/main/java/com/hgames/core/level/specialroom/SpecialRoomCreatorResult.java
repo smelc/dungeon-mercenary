@@ -11,6 +11,8 @@ import com.hgames.lib.collection.list.Lists;
 import com.hgames.rhogue.Tags;
 import com.hgames.rhogue.zone.Zone;
 
+import squidpony.squidmath.Coord;
+
 /**
  * @author smelC
  * @param <T>
@@ -21,6 +23,7 @@ public final class SpecialRoomCreatorResult<T> {
 	protected final Zone zone;
 	protected final boolean book;
 	protected final /* @Nullable */ IEventHandler<T> stepEffect;
+	private List<Coord> lockedDoors;
 	private List<Zone> redCarpetZones;
 	private final boolean acceptsRandomItems;
 	private final boolean requiresAnotherRoom;
@@ -54,6 +57,26 @@ public final class SpecialRoomCreatorResult<T> {
 	}
 
 	/**
+	 * @return Whether the generic item placing mechanism can place items in this
+	 *         room afterwards.
+	 */
+	public boolean acceptsRandomItems() {
+		return acceptsRandomItems;
+	}
+
+	/**
+	 * Record that a door was locked.
+	 * 
+	 * @param door
+	 */
+	public void addLockedDoor(Coord door) {
+		if (lockedDoors == null)
+			lockedDoors = Lists.newArrayList();
+		final boolean added = lockedDoors.add(door);
+		assert added;
+	}
+
+	/**
 	 * Record that this result features red carpet.
 	 * 
 	 * @param redCarpet
@@ -77,12 +100,25 @@ public final class SpecialRoomCreatorResult<T> {
 		redCarpetZones.addAll(redCarpets);
 	}
 
+	/**
+	 * Records an item for being placed on the floor or in a chest.
+	 * 
+	 * @param item
+	 */
 	public void addItemToPutRandomlyInLevel(Item item) {
 		if (itemsToPlaceRandomlyInLevel == null)
 			itemsToPlaceRandomlyInLevel = Lists.newArrayList();
 		if (Global.DEBUG)
 			Global.infoLog(Tags.GENERATION, "Requesting to put " + item + " randomly");
 		itemsToPlaceRandomlyInLevel.add(item);
+	}
+
+	public List<Coord> getLockedDoors() {
+		return lockedDoors;
+	}
+
+	public List<Zone> getRedCarpetZones() {
+		return redCarpetZones == null ? Collections.<Zone>emptyList() : redCarpetZones;
 	}
 
 	/** @return The {@link Zone} that this results uses or null if none. */
@@ -98,18 +134,6 @@ public final class SpecialRoomCreatorResult<T> {
 		return book;
 	}
 
-	/**
-	 * @return Whether the generic item placing mechanism can place items in this
-	 *         room afterwards.
-	 */
-	public boolean acceptsRandomItems() {
-		return acceptsRandomItems;
-	}
-
-	public List<Zone> getRedCarpetZones() {
-		return redCarpetZones == null ? Collections.<Zone>emptyList() : redCarpetZones;
-	}
-
 	public boolean hasEventHandler() {
 		return stepEffect != null;
 	}
@@ -118,6 +142,7 @@ public final class SpecialRoomCreatorResult<T> {
 		return stepEffect;
 	}
 
+	/** @return Items that should be put on the floor or in chests */
 	public List<Item> getItemsToPlaceRandomlyInLevel() {
 		return itemsToPlaceRandomlyInLevel == null ? Collections.<Item>emptyList() : itemsToPlaceRandomlyInLevel;
 	}

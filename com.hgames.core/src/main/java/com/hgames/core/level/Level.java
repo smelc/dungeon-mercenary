@@ -1,11 +1,10 @@
 package com.hgames.core.level;
 
-import static com.hgames.rhogue.Tags.GENERATION;
-
 import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
+import java.util.Comparator;
 import java.util.EnumMap;
 import java.util.EnumSet;
 import java.util.HashSet;
@@ -28,6 +27,7 @@ import com.hgames.core.gridelement.Animates;
 import com.hgames.core.gridelement.IAnimate;
 import com.hgames.core.gridelement.IMapCell;
 import com.hgames.core.gridelement.IMapCell.Floor.FloorAttribute;
+import com.hgames.core.gridelement.IMapCell.MapCellKind;
 import com.hgames.core.gridelement.UnsafeMapCell;
 import com.hgames.core.gridelement.floor.FloorTerrain;
 import com.hgames.core.gridelement.floor.IDoor;
@@ -110,7 +110,7 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 	 */
 	public final Grid<T> grid;
 
-	/** Rebuilt when reinitializing. Please don't use the package visiblity. */
+	/** Rebuilt when reinitializing. Please don't use the package visibility. */
 	/*
 	 * Note that we don't need to maintain this path when barrels are pushed,
 	 * because they don't count as blocking the mandatory path. We avoid
@@ -230,7 +230,7 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 	public final LevelExtras<T> extras = new LevelExtras<T>(this);
 	private transient CanGo canGo = new CanGo(this);
 
-	public static final int STARTING_DEPTH = 1;
+	public static final int STARTING_DEPTH = 4;
 
 	public static final int MAX_DEPTH = 14;
 
@@ -377,25 +377,40 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 	private void createSpecialRooms(LevelGenerator<T> lg, RNG stable, RNG detail, final IItemGenerator iig,
 			final List<Item> items, final HPool pool, List<Zone> forbiddenZonesForItems,
 			EnumMultiset<QuestKind> questsDone, List<Item> extraItemsToPlaceRandomly) {
-		final List<SpecialRoomCreator<T>> srcreators = lg.getSpecialRoomCreators(depth);
+		final ArrayList<SpecialRoomCreator<T>> srcreators = lg.getSpecialRoomCreators(depth);
 		if (srcreators == null || srcreators.isEmpty())
 			return;
+		final int nbsr = srcreators.size();
 		boolean needClassical = false;
 		boolean needCorridors = false;
-		for (SpecialRoomCreator<T> creator : srcreators) {
+		boolean needSorting = false;
+		for (int i = 0; i < nbsr; i++) {
+			final SpecialRoomCreator<T> creator = srcreators.get(i);
+			if (creator == null) {
+				assert false;
+				continue;
+			}
+			needSorting |= creator.priority() < Integer.MAX_VALUE;
 			switch (creator.getSpecialZoneKind()) {
 			case CLASSICAL:
 				needClassical |= true;
-				break;
+				continue;
 			case CORRIDOR:
 				needCorridors |= true;
-				break;
+				continue;
 			}
+			assert false;
 		}
-		if (!(needClassical || needCorridors)) {
-			Global.errLog(GENERATION, "Special room creators neither need classical zones nor corridors. Weird.");
-			return;
+		if (needSorting) {
+			Global.logIfDebug(Tags.GENERATION, "Sorting special rooms creator", false);
+			Collections.sort(srcreators, new Comparator<SpecialRoomCreator<?>>() {
+				@Override
+				public int compare(SpecialRoomCreator<?> o1, SpecialRoomCreator<?> o2) {
+					return Integer.compare(o1.priority(), o2.priority());
+				}
+			});
 		}
+		assert needClassical || needCorridors : "Special room creators neither need classical zones nor corridors.";
 		final SpecialRoomZones availables = new SpecialRoomZones(dungeon, needClassical, needCorridors);
 		availables.removeZonesAdjacentTo(start);
 		availables.removeZonesAdjacentTo(exit);
@@ -431,6 +446,8 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 				}
 				final List<Item> additionalItems = created.getItemsToPlaceRandomlyInLevel();
 				extraItemsToPlaceRandomly.addAll(additionalItems);
+
+				setClosedDoorsBG(detail, created.getLockedDoors());
 			}
 
 			/* Record creation */
@@ -1755,71 +1772,44 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 			Global.logIfDebug(Tags.GENERATION, "Placed " + placeds + " corpses", false);
 	}
 
-	// private void closeDoors(RNG stable, RNG detail, LevelGenerator<T> lg,
-	// Set<Coord> pathBetweenStairs,
-	// List<Coord> doors_, List<Item> placedItems) {
-	// int nb = lg.getNumberOfClosedDoors(depth);
-	// if (nb <= 0)
-	// /* Nothing to do */
-	// return;
-	//
-	// final List<Coord> doors = stable.shuffle(doors_, new
-	// ArrayList<Coord>(doors_.size()));
-	// if (doors.isEmpty())
-	// /* Nothing to do */
-	// return;
-	//
-	// {
-	// boolean dyn = false;
-	//
-	// for (Item i : placedItems) {
-	// if (i.getItemKind() != ItemKind.BOMB)
-	// continue;
-	// final Bomb b = (Bomb) i;
-	// if (b.getBombKind() == BombKind.DYNAMITE) {
-	// dyn = true;
-	// break;
-	// }
-	// }
-	//
-	// if (!dyn)
-	// return;
-	// }
-	//
-	// final ILevelColors<T> levelColors = colorCenter.getLevelColors();
-	// if (levelColors == null) {
-	// Global.log(Tags.GENERATION, "Cannot close doors, because level colors aren't
-	// available. Not closing doors.",
-	// false);
-	// return;
-	// }
-	//
-	// final List<T> closedDoorsBG = levelColors.getClosedDoorsBG();
-	// if (closedDoorsBG == null || closedDoorsBG.isEmpty()) {
-	// Global.log(Tags.GENERATION, "Cannot close doors, because there are no colors
-	// form them. Not closing doors.",
-	// false);
-	// return;
-	// }
-	//
-	// final IMapCell[][] sges = grid.map;
-	// for (int i = 0; i < nb && !doors.isEmpty(); i++) {
-	// final Coord door = doors.get(i);
-	// if (pathBetweenStairs.contains(door))
-	// continue;
-	// final IMapCell.Floor stack = (IMapCell.Floor) sges[door.x][door.y];
-	// if (stack.hasAttribute(FloorAttribute.DOOR)) {
-	// /* Do not keep track of the key for now */
-	// stack.setDoorStatus(new IDoor.Impl(new IKey.Impl()));
-	// backgroundColors[door.x][door.y] = detail.getRandomElement(closedDoorsBG);
-	// if (Global.DEBUG)
-	// Global.infoLog(Tags.GENERATION, "Closed a door at " + door.x + "," + door.y);
-	// } else {
-	// Global.errLog(Tags.GENERATION, "Expected to find a door at " + door.x + "," +
-	// door.y);
-	// }
-	// }
-	// }
+	private void setClosedDoorsBG(RNG detail, /* @Nullable */ List<Coord> doors) {
+		final int nb = doors == null ? 0 : doors.size();
+		if (nb == 0)
+			return;
+
+		final ILevelColors<T> levelColors = colorCenter.getLevelColors();
+		if (levelColors == null) {
+			Global.log(Tags.GENERATION, "Cannot close doors, because level colors aren't available. Not closing doors.",
+					false);
+			return;
+		}
+
+		final List<T> closedDoorsBG = levelColors.getClosedDoorsBG();
+		if (closedDoorsBG == null || closedDoorsBG.isEmpty()) {
+			Global.log(Tags.GENERATION, "Cannot close doors, because there are no colors form them. Not closing doors.",
+					false);
+			return;
+		}
+
+		for (int i = 0; i < nb && !doors.isEmpty(); i++) {
+			final Coord door = doors.get(i);
+			assert !mandatoryPath.contains(door) : "Mandatory path contains a closed door: " + door;
+			final IMapCell mc = getMapCellAt(door);
+			if (mc == null) {
+				assert false;
+				continue;
+			}
+			final IMapCell.Floor cell = mc.getMapCellKind() == MapCellKind.FLOOR ? (IMapCell.Floor) mc : null;
+			if (cell != null && cell.hasAttribute(FloorAttribute.DOOR)) {
+				/* Do not keep track of the key for now */
+				backgroundColors[door.x][door.y] = detail.getRandomElement(closedDoorsBG);
+				if (Global.DEBUG)
+					Global.infoLog(Tags.GENERATION, "Closed a door at " + door.x + "," + door.y);
+			} else {
+				Global.errLog(Tags.GENERATION, "Expected to find a door at " + door.x + "," + door.y);
+			}
+		}
+	}
 
 	/**
 	 * Prefer calling

@@ -575,6 +575,7 @@ public class LevelPlacement extends LightLevelPlacement {
 	 * @param forbiddenZonesForItems
 	 * @return The items that have been placed (a fresh list).
 	 */
+	// XXX Place keys in chests ?
 	List<Item> placeItems(Collection<? extends Item> items, List<Zone> forbiddenZonesForItems, boolean dry) {
 		final List<Item> result = Lists.newArrayListWithExpectedSize(items.size());
 

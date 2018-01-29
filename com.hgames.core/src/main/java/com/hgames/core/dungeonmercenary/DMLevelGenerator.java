@@ -59,6 +59,10 @@ import com.hgames.lib.collection.list.Lists;
 import com.hgames.lib.collection.multiset.EnumMultiset;
 import com.hgames.rhogue.Tags;
 import com.hgames.rhogue.generation.map.DungeonGenerator;
+import com.hgames.rhogue.generation.map.lifetime.SomeShots;
+import com.hgames.rhogue.generation.map.rgenerator.DelegatingRoomGenerator;
+import com.hgames.rhogue.generation.map.rgenerator.IRoomGenerator;
+import com.hgames.rhogue.generation.map.rgenerator.RectangleRoomGenerator;
 import com.hgames.rhogue.generation.monsters.generator.IMonstersGenerator;
 import com.hgames.rhogue.zone.Zone;
 
@@ -94,6 +98,9 @@ public class DMLevelGenerator<T> implements LevelGenerator<T> {
 	private final DMNewNewMonsterGenerator img;
 	private final IQuestGenerator quests;
 	private IItemGenerator iig;
+
+	/** The depth at which choice treasure rooms become being closed */
+	public static final int CLOSED_CHOICE_TREASURE_ROOMS_DEPTH = 4;
 
 	private static final long serialVersionUID = -4368549907880766437L;
 
@@ -186,6 +193,7 @@ public class DMLevelGenerator<T> implements LevelGenerator<T> {
 			/* 2/ generate the map */
 			final DMMapGenerator dmg = new DMMapGenerator(stable);
 			final DungeonGenerator dgen = dmg.getDungeonGenerator(depth);
+			configureDungeonForQuests(depth, dgen);
 			/* Let monster generator configure the dungeon generator */
 			hmg.configure(monsters, depth, dgen);
 			/* This calls 'dgen.generate()' */
@@ -505,9 +513,9 @@ public class DMLevelGenerator<T> implements LevelGenerator<T> {
 	}
 
 	@Override
-	public List<SpecialRoomCreator<T>> getSpecialRoomCreators(int depth) {
+	public ArrayList<SpecialRoomCreator<T>> getSpecialRoomCreators(int depth) {
 		final EnumMultiset<QuestKind> dquests = getQuestGenerator().getQuests(depth);
-		List<SpecialRoomCreator<T>> result = null;
+		ArrayList<SpecialRoomCreator<T>> result = null;
 		for (QuestKind quest : dquests.keySet()) {
 			final SpecialRoomKind srk = quest.toSpecialRoomKind();
 			if (srk == null)
@@ -543,22 +551,42 @@ public class DMLevelGenerator<T> implements LevelGenerator<T> {
 		return result;
 	}
 
-	static boolean disjointGroups(Iterable<IAnimate> monsters) {
-		final Set<IGroup> groups = new HashSet<>();
-		for (IAnimate monster : monsters) {
-			final IGroup group = monster.getGroup();
-			if (group != null)
-				groups.add(group);
-		}
-		final Set<IAnimate> inGroup = new HashSet<>();
-		for (IGroup g : groups) {
-			for (IAnimate ing : g.getMembers()) {
-				if (inGroup.contains(ing))
-					return false;
-				inGroup.add(ing);
+	private void configureDungeonForQuests(int depth, DungeonGenerator dgen) {
+		final EnumMultiset<QuestKind> dquests = quests.getQuests(depth);
+		for (QuestKind qk : QuestKind.values()) {
+			if (!dquests.contains(qk))
+				continue;
+			switch (qk) {
+			case CLOSING_ROOM_TRAP:
+				if (depth < CLOSED_CHOICE_TREASURE_ROOMS_DEPTH)
+					continue;
+				final int count = dquests.count(qk);
+				assert 0 < count; // by contains(qk) above
+				final IRoomGenerator rg = new RectangleRoomGenerator();
+				/* We don't want the stairs to be in locked rooms */
+				rg.setAcceptsStairs(false);
+				rg.setMaxConnections(1);
+				rg.setForceDoors(true);
+				dgen.installRoomGenerator(new DelegatingRoomGenerator(rg, DMMapGenerator.LOCKED_TREASURE_CHOICE_ROOM),
+						100, new SomeShots(count));
+				continue;
+			case ABANDONED_THRONE_ROOM:
+			case ASSASSIN_CORRIDOR:
+			case CEMETERY:
+			case CRACKING_STATUE:
+			case GOBLIN_KING:
+			case GOBLIN_QUEEN:
+			case PETRIFIED_ALLY:
+			case PRISONER_ROOM:
+			case SLAYER_WEAPON:
+			case TREASURE_CHOICE_ROOM:
+			case VAMPIRE_CROSS:
+			case VAMPIRE_WEAPON:
+				/* No configuration */
+				continue;
 			}
+			throw Exceptions.newUnmatchedISE(qk);
 		}
-		return true;
 	}
 
 	private void loadMasterOfficeMap(HPool pool) {
@@ -607,6 +635,24 @@ public class DMLevelGenerator<T> implements LevelGenerator<T> {
 		if (dragonsDenMap == null)
 			/* Could not load */
 			dragonsDenAtPenUltimateDepth = false;
+	}
+
+	static boolean disjointGroups(Iterable<IAnimate> monsters) {
+		final Set<IGroup> groups = new HashSet<>();
+		for (IAnimate monster : monsters) {
+			final IGroup group = monster.getGroup();
+			if (group != null)
+				groups.add(group);
+		}
+		final Set<IAnimate> inGroup = new HashSet<>();
+		for (IGroup g : groups) {
+			for (IAnimate ing : g.getMembers()) {
+				if (inGroup.contains(ing))
+					return false;
+				inGroup.add(ing);
+			}
+		}
+		return true;
 	}
 
 	private static void logWitnessingDisposedCustomMap() {
