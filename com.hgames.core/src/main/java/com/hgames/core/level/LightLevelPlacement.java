@@ -431,7 +431,8 @@ public class LightLevelPlacement extends SkeletalPlacement {
 
 		int i = 0;
 
-		final List<Zone> rooms = gmap.getAvailableRooms(stable);
+		final AvailableZones availables = gmap.getAvailables();
+		final List<Zone> rooms = availables.getAvailableRooms(stable, -1);
 		final int nbr = rooms.size();
 		for (int j = 0; j < nbr; j++) {
 			final Zone room_ = rooms.get(j).getDelegate();

@@ -3,6 +3,7 @@ package com.hgames.core.dungeonmercenary;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.EnumMap;
+import java.util.EnumSet;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
@@ -59,6 +60,7 @@ import com.hgames.lib.collection.list.Lists;
 import com.hgames.lib.collection.multiset.EnumMultiset;
 import com.hgames.rhogue.Tags;
 import com.hgames.rhogue.generation.map.DungeonGenerator;
+import com.hgames.rhogue.generation.map.DungeonSymbol;
 import com.hgames.rhogue.generation.map.lifetime.SomeShots;
 import com.hgames.rhogue.generation.map.rgenerator.DelegatingRoomGenerator;
 import com.hgames.rhogue.generation.map.rgenerator.IRoomGenerator;
@@ -569,6 +571,26 @@ public class DMLevelGenerator<T> implements LevelGenerator<T> {
 				rg.setForceDoors(true);
 				rg.setMinSideSizes(TreasureChoiceRoomCreator.MIN_SIDE_SIZE);
 				rg.setMaxSideSizes(TreasureChoiceRoomCreator.MAX_SIDE_SIZE);
+				final EnumSet<DungeonSymbol> neighbors = EnumSet.noneOf(DungeonSymbol.class);
+				for (DungeonSymbol dsym : DungeonSymbol.values()) {
+					switch (dsym) {
+					case CHASM:
+					case DEEP_WATER:
+					case DOOR:
+					case FLOOR:
+					case GRASS:
+					case HIGH_GRASS:
+					case SHALLOW_WATER:
+					case STAIR_DOWN:
+					case STAIR_UP:
+						/* Not an acceptable neighbor */
+						continue;
+					case WALL:
+						neighbors.add(dsym);
+						continue;
+					}
+				}
+				rg.setAcceptedNeighbors(neighbors);
 				if (Global.DEBUG)
 					Global.infoLog(Tags.GENERATION, "Installing room generator with watermark "
 							+ DMMapGenerator.LOCKED_TREASURE_CHOICE_ROOM + " for locked treasure rooms");

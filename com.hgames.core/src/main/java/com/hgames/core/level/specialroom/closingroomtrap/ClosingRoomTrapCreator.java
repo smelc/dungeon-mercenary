@@ -24,7 +24,6 @@ import com.hgames.core.level.specialroom.AbstractSpecialRoomCreator;
 import com.hgames.core.level.specialroom.SpecialRoomCreatorInput;
 import com.hgames.core.level.specialroom.SpecialRoomCreatorResult;
 import com.hgames.core.level.specialroom.SpecialRoomKind;
-import com.hgames.core.level.specialroom.SpecialRoomZoneRequest;
 import com.hgames.core.level.specialroom.treasurechoiceroom.TreasureChoiceRoomCreator;
 import com.hgames.core.pool.HPool;
 import com.hgames.lib.collection.Collections;
@@ -65,8 +64,8 @@ public final class ClosingRoomTrapCreator<T> extends AbstractSpecialRoomCreator<
 	}
 
 	@Override
-	public SpecialRoomZoneRequest getSpecialZoneKind() {
-		return SpecialRoomZoneRequest.CLASSICAL;
+	public boolean usesRoomsOrCorridors() {
+		return true;
 	}
 
 	@Override

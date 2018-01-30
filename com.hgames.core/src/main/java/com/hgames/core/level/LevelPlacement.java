@@ -88,7 +88,8 @@ public class LevelPlacement extends LightLevelPlacement {
 		if (altars == null || altars.isEmpty())
 			return;
 
-		final List<Zone> availables = gmap.getAvailableRooms(stable);
+		final AvailableZones availables = gmap.getAvailables();
+		final List<Zone> zones = availables.getAvailableRooms(stable, -1);
 
 		/* Using only PatternKind.SQUARE. Others look bad */
 		// final PatternKind[] pks = PatternKind.values();
@@ -97,20 +98,20 @@ public class LevelPlacement extends LightLevelPlacement {
 
 		for (AltarKind ak : AltarKind.values()) {
 			int todos = altars.count(ak);
-			int nba = availables.size();
+			int nba = zones.size();
 			for (int i = 0; 0 < todos && i < nba; i++) {
-				final Zone z_ = availables.get(i);
+				final Zone z_ = zones.get(i);
 				final Zone z = z_.getDelegate();
 				if (!(z instanceof Rectangle))
 					continue;
-				final Rectangle room = (Rectangle) z;
-				final Coord center = room.getCenter();
+				final Rectangle rect = (Rectangle) z;
+				final Coord center = rect.getCenter();
 				if (isValidAltarCenter(gmap, pk, center)) {
 					final boolean placed = placeAltar(center, pk, ak, true, false);
 					assert placed;
 					/* make 'availables' shrink: */
-					gmap.bookAvailableRoom(z_);
-					assert availables.size() == nba - 1;
+					availables.book(z_);
+					assert zones.size() == nba - 1;
 					/* Hence */
 					nba--;
 					/* To avoid skipping a remove */
@@ -369,10 +370,11 @@ public class LevelPlacement extends LightLevelPlacement {
 		/* Place in a room that isn't on the mandatory path */
 		int inspected = 0;
 		final Collection<Coord> mandatoryPath = gmap.getMandatoryPath();
-		final List<Zone> availableRooms = gmap.getAvailableRooms(stable);
-		final int nbr = availableRooms.size();
+		final AvailableZones availables = gmap.getAvailables();
+		final List<Zone> rooms = availables.getAvailableRooms(stable, -1);
+		final int nbr = rooms.size();
 		for (int i = 0; i < nbr; i++) {
-			final Zone zone = availableRooms.get(i);
+			final Zone zone = rooms.get(i);
 			inspected++;
 			if (gmap.isCloseToStart(zone))
 				continue;
@@ -395,7 +397,7 @@ public class LevelPlacement extends LightLevelPlacement {
 				level.putRedCarpet(detail, zone);
 				level.addRedCarpetZone(zone, null);
 				/* Mutes the list being iterated on in the loop, hence important to return */
-				gmap.bookAvailableRoom(zone);
+				availables.book(zone);
 				/* Put a reward next to the dangerous monster */
 				placeItem(new NineOrTenCellsZone(dangerous.toCoord(), false), iig.getReward(stable, level.depth),
 						false);
@@ -915,7 +917,8 @@ public class LevelPlacement extends LightLevelPlacement {
 			buf.clear();
 		}
 		objective.reset(lg.getSizeOfPoisonousArea(level.depth));
-		final List<Zone> rooms = level.dprepper.getAvailableRooms(stable);
+		final AvailableZones availables = level.dprepper.getAvailables();
+		final List<Zone> rooms = availables.getAvailableRooms(stable, -1);
 		final int nbr = rooms.size();
 		for (int i = 0; i < nbr; i++) {
 			final Zone room = rooms.get(i);
@@ -934,7 +937,7 @@ public class LevelPlacement extends LightLevelPlacement {
 			 * getSizeOfPoisonousArea returns kinda small values and that we fill from the
 			 * room's center, it won't happen a lot, and it's anyway not very dangerous.
 			 */
-			level.dprepper.bookAvailableRoom(room);
+			availables.book(room);
 
 			/* Modify the Level 1/2: internal data */
 			if (level.poisonousAreas == null)
@@ -1090,7 +1093,8 @@ public class LevelPlacement extends LightLevelPlacement {
 		} else
 			mustBeAbandoned = false;
 		assert !(queen && king);
-		final List<Zone> rooms = rmap.getAvailableRooms(stable);
+		final AvailableZones availables = rmap.getAvailables();
+		final List<Zone> rooms = availables.getAvailableRooms(stable, -1);
 		final ByRef<Zone> redCarpetZone = ByRef.make(null);
 		final int nbr = rooms.size();
 		for (int i = 0; i < nbr; i++) {
@@ -1107,7 +1111,7 @@ public class LevelPlacement extends LightLevelPlacement {
 			redCarpetZone.set(room);
 			if (buildGoblinThroneRoom(pool, ig, rmap, room, queen, mustBeAbandoned, redCarpetZone, acc)) {
 				/* Book the room */
-				rmap.bookAvailableRoom(z);
+				availables.book(z);
 				final Zone redCarpet = redCarpetZone.get();
 				if (redCarpet == null)
 					Global.errLog(Tags.GENERATION, "Red carpet zone of gobling throne room is null.");

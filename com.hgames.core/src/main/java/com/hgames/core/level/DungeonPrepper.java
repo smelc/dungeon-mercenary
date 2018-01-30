@@ -1,7 +1,6 @@
 package com.hgames.core.level;
 
 import java.io.Serializable;
-import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
@@ -45,14 +44,15 @@ public class DungeonPrepper implements Serializable {
 	 */
 	private final HashSet<Coord> pathBetweenStairs;
 
-	/** {@code null} if not yet computed */
-	protected /* @Nullable */ List<Zone> availableRooms;
+	protected final AvailableZones availables;
 
 	private static final long serialVersionUID = 2525254932069601265L;
 
-	public DungeonPrepper(/* @Nullable */ DungeonGenerator dgen, Dungeon dungeon, HashSet<Coord> pathBetweenStairs) {
+	public DungeonPrepper(/* @Nullable */ DungeonGenerator dgen, Dungeon dungeon, AvailableZones availables,
+			HashSet<Coord> pathBetweenStairs) {
 		this.dgen = dgen;
 		this.dungeon = dungeon;
+		this.availables = availables;
 		this.pathBetweenStairs = pathBetweenStairs;
 	}
 
@@ -60,9 +60,11 @@ public class DungeonPrepper implements Serializable {
 	 * @throws Exception
 	 *             If no (player-walkable) path between stairs can be found.
 	 */
-	public DungeonPrepper(/* @Nullable */ DungeonGenerator dgen, Dungeon dungeon) throws Exception {
+	public DungeonPrepper(/* @Nullable */ DungeonGenerator dgen, Dungeon dungeon, AvailableZones availables)
+			throws Exception {
 		this.dgen = dgen;
 		this.dungeon = dungeon;
+		this.availables = availables;
 
 		final double[][] aStarMap = Searchs.astarMapForStairsPath(dungeon.getMap());
 		/*
@@ -88,27 +90,14 @@ public class DungeonPrepper implements Serializable {
 		this.placement = map;
 	}
 
-	/**
-	 * @param room
-	 *            The room to book, NOT its delegate.
-	 */
-	public void bookAvailableRoom(Zone room) {
-		if (availableRooms == null) {
-			Global.errLog(Tags.GENERATION, "Cannot book a room before computing them");
-			return;
-		}
-		boolean rmed = availableRooms.remove(room);
-		if (!rmed) {
-			Global.errLog(Tags.GENERATION, "Room (" + room + ") could not be booked. A bug is likely lurking.");
-			rmed = availableRooms.remove(room.getDelegate());
-			if (rmed)
-				Global.errLog(Tags.GENERATION, "But its delegate room could be booked.");
-			else
-				Global.errLog(Tags.GENERATION, "And its delegate room could not be booked either.");
-		}
+	public AvailableZones getAvailables() {
+		return availables;
 	}
 
 	/**
+	 * @param watermark
+	 *            The watermark that the room should have, or anything negative if
+	 *            watermark shouldn't be used.
 	 * @param stable
 	 * @param minSize
 	 *            The minimum size, or something negative not to check the minimum
@@ -124,9 +113,9 @@ public class DungeonPrepper implements Serializable {
 	 * @return A room in {@link #getAvailableRooms(RNG)}, whose size is in [min,
 	 *         max]; or null.
 	 */
-	public Zone findAvailableRoomBySize(RNG stable, int minSize, int minWidth, int minHeight,
+	public Zone findAvailableRoomBySize(int watermark, RNG stable, int minSize, int minWidth, int minHeight,
 			boolean filterBySafetyDistance) {
-		final List<Zone> candidates = getAvailableRooms(stable);
+		final List<Zone> candidates = availables.getAvailableRooms(stable, watermark);
 		final int nbr = candidates.size();
 		for (int i = 0; i < nbr; i++) {
 			final Zone candidate = candidates.get(i);
@@ -145,26 +134,6 @@ public class DungeonPrepper implements Serializable {
 
 	public void freeDungeonGenerator() {
 		this.dgen = null;
-	}
-
-	/**
-	 * @param stable
-	 *            Give something non null to shuffle the result.
-	 * @return The rooms of this map. Generated on demand and then cached. A
-	 *         reference to this class' inner state is returned.
-	 * 
-	 *         <p>
-	 *         Consider checking {@link #isCloseToStart(Zone)} on members of the
-	 *         result;
-	 *         </p>
-	 */
-	public List<Zone> getAvailableRooms(RNG stable) {
-		if (availableRooms == null)
-			availableRooms = new ArrayList<Zone>(dungeon.getRooms());
-		assert availableRooms != null;
-		if (stable != null)
-			stable.shuffleInPlace(availableRooms);
-		return availableRooms;
 	}
 
 	public List<Zone> getCorridors() {
@@ -211,6 +180,10 @@ public class DungeonPrepper implements Serializable {
 	 */
 	public boolean hasPlacingZone(IAnimate animate) {
 		return getPlacingZone(animate) != null;
+	}
+
+	public void afterLevelConstruction() {
+		availables.freeDungeonGenerator();
 	}
 
 	/**

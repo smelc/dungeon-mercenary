@@ -30,7 +30,6 @@ import com.hgames.core.level.specialroom.AbstractSpecialRoomCreator;
 import com.hgames.core.level.specialroom.SpecialRoomCreatorInput;
 import com.hgames.core.level.specialroom.SpecialRoomCreatorResult;
 import com.hgames.core.level.specialroom.SpecialRoomKind;
-import com.hgames.core.level.specialroom.SpecialRoomZoneRequest;
 import com.hgames.core.monster.AI.AIState;
 import com.hgames.core.monster.HMonstersGenerator;
 import com.hgames.core.monster.MKind;
@@ -104,8 +103,8 @@ public final class StatuesGuardedItemCreator<T> extends AbstractSpecialRoomCreat
 	}
 
 	@Override
-	public SpecialRoomZoneRequest getSpecialZoneKind() {
-		return SpecialRoomZoneRequest.CLASSICAL;
+	public boolean usesRoomsOrCorridors() {
+		return true;
 	}
 
 	@Override

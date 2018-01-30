@@ -4,6 +4,7 @@ import java.util.BitSet;
 import java.util.List;
 
 import com.hgames.core.Global;
+import com.hgames.core.level.AvailableZones;
 import com.hgames.core.level.DungeonPrepper;
 import com.hgames.core.level.Level;
 import com.hgames.lib.collection.list.Lists;
@@ -12,6 +13,8 @@ import com.hgames.rhogue.generation.map.DungeonGenerator;
 import com.hgames.rhogue.generation.map.rgenerator.DelegatingRoomGenerator;
 import com.hgames.rhogue.generation.map.rgenerator.IRoomGenerator;
 import com.hgames.rhogue.zone.Zone;
+
+import squidpony.squidmath.RNG;
 
 /**
  * The common supertype of implementations of {@link SpecialRoomCreator}.
@@ -77,9 +80,11 @@ public abstract class AbstractSpecialRoomCreator<T> implements SpecialRoomCreato
 			/* Relevant watermark, but no DungeonGenerator: cannot do, it's okay */
 			return null;
 
-		final SpecialRoomZones zones = input.getAvailables();
-		final SpecialRoomZoneRequest request = getSpecialZoneKind();
-		final List<? extends Zone> availables = zones.getZones(request);
+		final AvailableZones zones = input.getAvailables();
+		final RNG stable = input.getStableRNG();
+		final List<? extends Zone> availables = usesRoomsOrCorridors() ? zones.getAvailableRooms(stable, watermark)
+				: zones.getAvailableCorridors(stable);
+
 		final int nb = availables.size();
 		final int min = minRoomSize();
 		final int max = maxRoomSize();

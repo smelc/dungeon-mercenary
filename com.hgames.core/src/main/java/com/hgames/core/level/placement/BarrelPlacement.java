@@ -8,6 +8,7 @@ import java.util.Map;
 import com.hgames.core.Global;
 import com.hgames.core.Utils;
 import com.hgames.core.gridelement.IMapCell;
+import com.hgames.core.level.AvailableZones;
 import com.hgames.core.level.BarrelKind;
 import com.hgames.core.level.DungeonPrepper;
 import com.hgames.core.level.ILevelBuildingInstructions;
@@ -102,7 +103,8 @@ public final class BarrelPlacement extends LightLevelPlacement {
 	/** @return Whether the placement was successful. */
 	private boolean placeBarrelsSpot(DungeonPrepper prepper, int howManyBarrels, BarrelKind bk) {
 		assert bk != null;
-		final List<Zone> rooms = prepper.getAvailableRooms(stable);
+		final AvailableZones availables = prepper.getAvailables();
+		final List<Zone> rooms = availables.getAvailableRooms(stable, -1);
 		final int nbr = rooms.size();
 
 		for (int i = 0; i < nbr; i++) {
@@ -122,7 +124,7 @@ public final class BarrelPlacement extends LightLevelPlacement {
 				 */
 				success |= placeBarrelsInTheMiddle(prepper, z, hmb, bk, false);
 			if (success) {
-				prepper.bookAvailableRoom(z);
+				availables.book(z);
 				return true;
 			}
 		}

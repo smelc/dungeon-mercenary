@@ -11,6 +11,7 @@ import com.hgames.core.gridelement.IMapCell;
 import com.hgames.core.gridelement.IMapCell.Floor.FloorAttribute;
 import com.hgames.core.item.IItemGenerator;
 import com.hgames.core.item.Item;
+import com.hgames.core.level.AvailableZones;
 import com.hgames.core.level.Level;
 import com.hgames.core.level.LevelGenerator;
 import com.hgames.core.level.LightLevelPlacement;
@@ -37,7 +38,7 @@ public final class SpecialRoomCreatorInput {
 	private final RNG detail;
 	protected final MonstersFactory mf;
 	protected final Level<?> level;
-	protected final SpecialRoomZones availables;
+	protected final AvailableZones availables;
 	protected final Set<Coord> pathBetweenStairs;
 	protected /* @Nullable */ LightLevelPlacement placement;
 	protected final List<Item> itemsToPutInLevel;
@@ -57,7 +58,7 @@ public final class SpecialRoomCreatorInput {
 	 *            should be muted when an item is consumed.
 	 */
 	public SpecialRoomCreatorInput(HPool pool, LevelGenerator<?> lg, IItemGenerator iig, RNG stable, RNG detail,
-			Level<?> level, Set<Coord> pathBetweenStairs, SpecialRoomZones availables, List<Item> items) {
+			Level<?> level, Set<Coord> pathBetweenStairs, AvailableZones availables, List<Item> items) {
 		this.pool = pool;
 		this.lg = lg;
 		this.iig = iig;
@@ -70,7 +71,7 @@ public final class SpecialRoomCreatorInput {
 		this.itemsToPutInLevel = items;
 	}
 
-	public final SpecialRoomZones getAvailables() {
+	public final AvailableZones getAvailables() {
 		return availables;
 	}
 
@@ -123,7 +124,7 @@ public final class SpecialRoomCreatorInput {
 	}
 
 	public boolean isWallDoorEncircled(Zone z) {
-		assert getAvailables().contains(z);
+		assert availables.contains(z);
 		if (isWallDoorEncircled == null)
 			isWallDoorEncircled = new HashMap<Zone, Boolean>();
 		Boolean b = isWallDoorEncircled.get(z);

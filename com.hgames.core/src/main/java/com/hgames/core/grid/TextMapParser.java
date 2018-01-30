@@ -11,6 +11,7 @@ import com.hgames.core.gridelement.IAnimate;
 import com.hgames.core.gridelement.wall.Altar.AltarKind;
 import com.hgames.core.gridelement.wall.ForgeKind;
 import com.hgames.core.gridelement.wall.ItemOnWall;
+import com.hgames.core.level.AvailableZones;
 import com.hgames.core.level.BarrelKind;
 import com.hgames.core.level.DungeonPrepper;
 import com.hgames.core.level.ILevelBuildingInstructions;
@@ -912,7 +913,7 @@ public class TextMapParser {
 				return;
 			}
 			final DungeonAdapter adapter = new DungeonAdapter(cmap);
-			this.wrapper = new DungeonPrepper(null, adapter.build());
+			this.wrapper = new DungeonPrepper(null, adapter.build(), new AvailableZones());
 		}
 
 		private String present(Coord c) {

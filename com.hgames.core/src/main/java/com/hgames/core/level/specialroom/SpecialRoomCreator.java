@@ -27,7 +27,7 @@ public interface SpecialRoomCreator<T> {
 	 */
 	public SpecialRoomKind getSpecialRoomKind();
 
-	public SpecialRoomZoneRequest getSpecialZoneKind();
+	public boolean usesRoomsOrCorridors();
 
 	/**
 	 * @return This creator's priority. The smallest priority is 0. It means this

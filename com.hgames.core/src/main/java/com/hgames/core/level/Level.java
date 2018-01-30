@@ -46,7 +46,6 @@ import com.hgames.core.level.placement.QuestsInstaller;
 import com.hgames.core.level.specialroom.SpecialRoomCreator;
 import com.hgames.core.level.specialroom.SpecialRoomCreatorInput;
 import com.hgames.core.level.specialroom.SpecialRoomCreatorResult;
-import com.hgames.core.level.specialroom.SpecialRoomZones;
 import com.hgames.core.level.specialroom.poisonous.PoisonousArea;
 import com.hgames.core.level.specialroom.poisonous.PoisonousAreaKind;
 import com.hgames.core.monster.AI;
@@ -383,8 +382,6 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 		if (srcreators == null || srcreators.isEmpty())
 			return;
 		final int nbsr = srcreators.size();
-		boolean needClassical = false;
-		boolean needCorridors = false;
 		boolean needSorting = false;
 		for (int i = 0; i < nbsr; i++) {
 			final SpecialRoomCreator<T> creator = srcreators.get(i);
@@ -393,15 +390,6 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 				continue;
 			}
 			needSorting |= creator.priority() < Integer.MAX_VALUE;
-			switch (creator.getSpecialZoneKind()) {
-			case CLASSICAL:
-				needClassical |= true;
-				continue;
-			case CORRIDOR:
-				needCorridors |= true;
-				continue;
-			}
-			assert false;
 		}
 		if (needSorting) {
 			Global.logIfDebug(Tags.GENERATION, "Sorting special rooms creator", false);
@@ -412,10 +400,7 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 				}
 			});
 		}
-		assert needClassical || needCorridors : "Special room creators neither need classical zones nor corridors.";
-		final SpecialRoomZones availables = new SpecialRoomZones(dungeon, needClassical, needCorridors);
-		availables.removeZonesAdjacentTo(start);
-		availables.removeZonesAdjacentTo(exit);
+		final AvailableZones availables = dprepper.getAvailables();
 		final SpecialRoomCreatorInput input = new SpecialRoomCreatorInput(pool, lg, iig, stable, detail, this,
 				Collections.unmodifiableSet(mandatoryPath), availables, items);
 		for (SpecialRoomCreator<T> srcreator : srcreators) {
@@ -444,7 +429,7 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 					if (!created.acceptsRandomItems())
 						forbiddenZonesForItems.add(zone);
 					if (created.isBooking())
-						availables.bookZone(zone);
+						availables.book(zone);
 				}
 				final List<Item> additionalItems = created.getItemsToPlaceRandomlyInLevel();
 				extraItemsToPlaceRandomly.addAll(additionalItems);
@@ -459,7 +444,6 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 				/* Cannot add additional rooms */
 				break;
 		}
-		availables.dispose();
 	}
 
 	private void fillBGColors(RNG stable) {

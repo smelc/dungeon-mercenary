@@ -8,6 +8,7 @@ import com.hgames.core.Utils;
 import com.hgames.core.color.ForestColors;
 import com.hgames.core.color.MudColors;
 import com.hgames.core.game.Game.UnbuildableLevel;
+import com.hgames.core.level.AvailableZones;
 import com.hgames.core.level.DungeonPrepper;
 import com.hgames.core.level.Level;
 import com.hgames.core.level.MapGenerator;
@@ -43,7 +44,7 @@ public class DMMapGenerator implements MapGenerator {
 	// private static int seed = 513;
 
 	public DMMapGenerator(RNG stable) {
-		this.stable = new RNG(3100832419855263131l);
+		this.stable = stable; // new RNG(3100832419855263131l);
 	}
 
 	/** Constants used for identifiers of {@link DelegatingRoomGenerator} */
@@ -117,7 +118,8 @@ public class DMMapGenerator implements MapGenerator {
 			betweenStairs = Utils.toHashSet(path);
 		}
 
-		final DungeonPrepper gmap = new DungeonPrepper(dg, dungeon, betweenStairs);
+		final AvailableZones availables = new AvailableZones(dg, dungeon);
+		final DungeonPrepper gmap = new DungeonPrepper(dg, dungeon, availables, betweenStairs);
 
 		return gmap;
 	}
