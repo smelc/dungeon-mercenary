@@ -100,6 +100,11 @@ public class CrackingStatueRoomCreator<T> extends AbstractSpecialRoomCreator<T> 
 	}
 
 	@Override
+	public int getRoomGeneratorIdentifier(int depth) {
+		return -1;
+	}
+
+	@Override
 	protected int minRoomSize() {
 		return 9;
 	}

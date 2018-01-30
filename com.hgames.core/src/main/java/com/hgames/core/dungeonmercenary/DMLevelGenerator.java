@@ -557,7 +557,7 @@ public class DMLevelGenerator<T> implements LevelGenerator<T> {
 			if (!dquests.contains(qk))
 				continue;
 			switch (qk) {
-			case CLOSING_ROOM_TRAP:
+			case TREASURE_CHOICE_ROOM:
 				if (depth < CLOSED_CHOICE_TREASURE_ROOMS_DEPTH)
 					continue;
 				final int count = dquests.count(qk);
@@ -567,19 +567,24 @@ public class DMLevelGenerator<T> implements LevelGenerator<T> {
 				rg.setAcceptsStairs(false);
 				rg.setMaxConnections(1);
 				rg.setForceDoors(true);
+				rg.setMinSideSizes(TreasureChoiceRoomCreator.MIN_SIDE_SIZE);
+				rg.setMaxSideSizes(TreasureChoiceRoomCreator.MAX_SIDE_SIZE);
+				if (Global.DEBUG)
+					Global.infoLog(Tags.GENERATION, "Installing room generator with watermark "
+							+ DMMapGenerator.LOCKED_TREASURE_CHOICE_ROOM + " for locked treasure rooms");
 				dgen.installRoomGenerator(new DelegatingRoomGenerator(rg, DMMapGenerator.LOCKED_TREASURE_CHOICE_ROOM),
 						100, new SomeShots(count));
 				continue;
 			case ABANDONED_THRONE_ROOM:
 			case ASSASSIN_CORRIDOR:
 			case CEMETERY:
+			case CLOSING_ROOM_TRAP:
 			case CRACKING_STATUE:
 			case GOBLIN_KING:
 			case GOBLIN_QUEEN:
 			case PETRIFIED_ALLY:
 			case PRISONER_ROOM:
 			case SLAYER_WEAPON:
-			case TREASURE_CHOICE_ROOM:
 			case VAMPIRE_CROSS:
 			case VAMPIRE_WEAPON:
 				/* No configuration */

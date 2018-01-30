@@ -821,6 +821,8 @@ public class TextMapParser {
 			barrels = null;
 			forges = null;
 
+			/* No DungeonGenerator to dispose, since computeWrapper doesn't give one */
+
 			disposed = true;
 		}
 
@@ -910,7 +912,7 @@ public class TextMapParser {
 				return;
 			}
 			final DungeonAdapter adapter = new DungeonAdapter(cmap);
-			this.wrapper = new DungeonPrepper(adapter.build());
+			this.wrapper = new DungeonPrepper(null, adapter.build());
 		}
 
 		private String present(Coord c) {

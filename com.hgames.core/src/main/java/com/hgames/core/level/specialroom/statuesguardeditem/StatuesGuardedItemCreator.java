@@ -114,6 +114,11 @@ public final class StatuesGuardedItemCreator<T> extends AbstractSpecialRoomCreat
 	}
 
 	@Override
+	public int getRoomGeneratorIdentifier(int depth) {
+		return -1;
+	}
+
+	@Override
 	protected int minRoomSize() {
 		/**
 		 * (WIDE)

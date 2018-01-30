@@ -46,6 +46,11 @@ public final class AssassinCorridorCreator<T> extends AbstractSpecialRoomCreator
 	}
 
 	@Override
+	public int getRoomGeneratorIdentifier(int depth) {
+		return -1;
+	}
+
+	@Override
 	protected int minRoomSize() {
 		return 5;
 	}

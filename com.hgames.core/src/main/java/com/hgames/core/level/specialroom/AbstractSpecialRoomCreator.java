@@ -4,8 +4,13 @@ import java.util.BitSet;
 import java.util.List;
 
 import com.hgames.core.Global;
+import com.hgames.core.level.DungeonPrepper;
+import com.hgames.core.level.Level;
 import com.hgames.lib.collection.list.Lists;
 import com.hgames.rhogue.Tags;
+import com.hgames.rhogue.generation.map.DungeonGenerator;
+import com.hgames.rhogue.generation.map.rgenerator.DelegatingRoomGenerator;
+import com.hgames.rhogue.generation.map.rgenerator.IRoomGenerator;
 import com.hgames.rhogue.zone.Zone;
 
 /**
@@ -64,6 +69,14 @@ public abstract class AbstractSpecialRoomCreator<T> implements SpecialRoomCreato
 	 */
 	private /* @Nullable */ SpecialRoomCreatorResult<T> create(SpecialRoomCreatorInput input, int callIdx,
 			BitSet booked, List<SpecialRoomCreatorResult<T>> acc) {
+		final Level<?> level = input.getLevel();
+		final DungeonPrepper dprepper = level.dprepper;
+		final /* @Nullable */ DungeonGenerator dgen = dprepper.getDungeonGenerator();
+		final int watermark = getRoomGeneratorIdentifier(level.depth);
+		if (0 <= watermark && dgen == null)
+			/* Relevant watermark, but no DungeonGenerator: cannot do, it's okay */
+			return null;
+
 		final SpecialRoomZones zones = input.getAvailables();
 		final SpecialRoomZoneRequest request = getSpecialZoneKind();
 		final List<? extends Zone> availables = zones.getZones(request);
@@ -75,6 +88,28 @@ public abstract class AbstractSpecialRoomCreator<T> implements SpecialRoomCreato
 				/* Booked already */
 				continue;
 			final Zone z = availables.get(i);
+			if (0 <= watermark) {
+				/* Room creator specifies a watermark, fancy! */
+				assert dgen != null;
+				final IRoomGenerator rg = dgen.getRoomGenerator(z);
+				if (rg == null)
+					/* 'z' is a corridor, for which there's no room generator */
+					continue;
+				if (!(rg instanceof DelegatingRoomGenerator))
+					/* A watermark is specified, but this room has none. */
+					continue;
+				final DelegatingRoomGenerator drg = (DelegatingRoomGenerator) rg;
+				if (drg.getIdentifier() != watermark)
+					/* Watermark is not the searched one */
+					continue;
+			} else {
+				/* Room creator doesn't specify a watermark */
+				final IRoomGenerator rg = dgen.getRoomGenerator(z);
+				if (rg instanceof DelegatingRoomGenerator)
+					/* Room creator specifies no watermark, but room has one. Do not use it */
+					continue;
+			}
+
 			final int zsz = z.size();
 			if (zsz < min || max < zsz)
 				continue;

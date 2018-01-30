@@ -11,6 +11,7 @@ import com.hgames.core.Global;
 import com.hgames.core.ItemOrTrap;
 import com.hgames.core.Utils;
 import com.hgames.core.dungeonmercenary.DMLevelGenerator;
+import com.hgames.core.dungeonmercenary.DMMapGenerator;
 import com.hgames.core.gridelement.IMapCell;
 import com.hgames.core.gridelement.IMapCell.Floor.FloorAttribute;
 import com.hgames.core.gridelement.UnsafeMapCell;
@@ -47,6 +48,9 @@ import squidpony.squidmath.RNG;
  */
 public class TreasureChoiceRoomCreator<T> extends AbstractSpecialRoomCreator<T> {
 
+	public static final int MIN_SIDE_SIZE = 3;
+	public static final int MAX_SIDE_SIZE = 5;
+
 	public TreasureChoiceRoomCreator() {
 
 	}
@@ -68,17 +72,22 @@ public class TreasureChoiceRoomCreator<T> extends AbstractSpecialRoomCreator<T> 
 
 	@Override
 	public int minRoomSize() {
-		return 6;
+		return MIN_SIDE_SIZE * MIN_SIDE_SIZE;
 	}
 
 	@Override
 	public int maxRoomSize() {
-		return 24;
+		return MAX_SIDE_SIZE * MAX_SIDE_SIZE;
 	}
 
 	@Override
 	public int priority() {
 		return 0;
+	}
+
+	@Override
+	public int getRoomGeneratorIdentifier(int depth) {
+		return shouldCloseDoor(depth) ? DMMapGenerator.LOCKED_TREASURE_CHOICE_ROOM : -1;
 	}
 
 	@Override

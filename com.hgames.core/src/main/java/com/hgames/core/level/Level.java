@@ -99,7 +99,8 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 	public final int depth;
 
 	final Dungeon dungeon;
-	final DungeonPrepper dprepper;
+	/** Please don't use the public visibility */
+	public final DungeonPrepper dprepper;
 
 	/** The background colors in the map */
 	protected transient T[][] backgroundColors;
@@ -358,6 +359,7 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 		lg.getQuestGenerator().questsDone(depth, questsDone);
 
 		instructions.dispose();
+		assert dprepper.getDungeonGenerator() == null : "Dungeon generator should have been disposed";
 
 		assert invariant(levelInput.global);
 	}

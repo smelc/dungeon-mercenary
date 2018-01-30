@@ -3,6 +3,8 @@ package com.hgames.core.level.specialroom;
 import java.util.List;
 
 import com.hgames.core.level.QuestKind;
+import com.hgames.rhogue.generation.map.DungeonGenerator;
+import com.hgames.rhogue.generation.map.rgenerator.DelegatingRoomGenerator;
 
 /**
  * @author smelC
@@ -33,5 +35,24 @@ public interface SpecialRoomCreator<T> {
 	 *         doesn't care being executed first, return {@link Integer#MAX_VALUE}.
 	 */
 	public int priority();
+
+	/**
+	 * @param depth
+	 * @return The identifier used by this room creator
+	 *         ({@link DelegatingRoomGenerator#getIdentifier()}), or anything
+	 *         negative if none.
+	 * 
+	 *         <p>
+	 *         If this method returns something relevant, and
+	 *         {@link DungeonGenerator} is unavailable (text map); this creator is
+	 *         doomed to fail.
+	 *         </p>
+	 * 
+	 *         <p>
+	 *         This avoids passing such rooms to other creators, and dually makes
+	 *         this generator only receive such rooms.
+	 *         </p>
+	 */
+	public int getRoomGeneratorIdentifier(int depth);
 
 }

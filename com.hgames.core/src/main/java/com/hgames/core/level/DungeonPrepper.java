@@ -13,6 +13,7 @@ import com.hgames.core.Utils;
 import com.hgames.core.gridelement.IAnimate;
 import com.hgames.rhogue.Tags;
 import com.hgames.rhogue.generation.map.Dungeon;
+import com.hgames.rhogue.generation.map.DungeonGenerator;
 import com.hgames.rhogue.zone.Zone;
 
 import squidpony.squidmath.AStarSearch;
@@ -28,6 +29,12 @@ import squidpony.squidmath.RNG;
  */
 public class DungeonPrepper implements Serializable {
 
+	/**
+	 * The {@link DungeonGenerator} used to generate {@link #dungeon} or null if the
+	 * dungeon wasn't randomly generated, or null if after {@link Level}'s
+	 * constructor.
+	 */
+	protected /* @Nullable */ DungeonGenerator dgen;
 	protected final Dungeon dungeon;
 	protected Map<IAnimate, Zone> placement;
 
@@ -43,7 +50,8 @@ public class DungeonPrepper implements Serializable {
 
 	private static final long serialVersionUID = 2525254932069601265L;
 
-	public DungeonPrepper(Dungeon dungeon, HashSet<Coord> pathBetweenStairs) {
+	public DungeonPrepper(/* @Nullable */ DungeonGenerator dgen, Dungeon dungeon, HashSet<Coord> pathBetweenStairs) {
+		this.dgen = dgen;
 		this.dungeon = dungeon;
 		this.pathBetweenStairs = pathBetweenStairs;
 	}
@@ -52,7 +60,8 @@ public class DungeonPrepper implements Serializable {
 	 * @throws Exception
 	 *             If no (player-walkable) path between stairs can be found.
 	 */
-	public DungeonPrepper(Dungeon dungeon) throws Exception {
+	public DungeonPrepper(/* @Nullable */ DungeonGenerator dgen, Dungeon dungeon) throws Exception {
+		this.dgen = dgen;
 		this.dungeon = dungeon;
 
 		final double[][] aStarMap = Searchs.astarMapForStairsPath(dungeon.getMap());
@@ -134,6 +143,10 @@ public class DungeonPrepper implements Serializable {
 		return null;
 	}
 
+	public void freeDungeonGenerator() {
+		this.dgen = null;
+	}
+
 	/**
 	 * @param stable
 	 *            Give something non null to shuffle the result.
@@ -160,6 +173,10 @@ public class DungeonPrepper implements Serializable {
 
 	public Dungeon getDungeon() {
 		return dungeon;
+	}
+
+	public /* @Nullable */ DungeonGenerator getDungeonGenerator() {
+		return dgen;
 	}
 
 	public List<Zone> getChasms() {

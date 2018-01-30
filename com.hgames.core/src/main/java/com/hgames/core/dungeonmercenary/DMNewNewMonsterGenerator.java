@@ -165,6 +165,9 @@ public class DMNewNewMonsterGenerator implements HMonstersGenerator, Serializabl
 		if (depth == 2 && contains(monsters, MKind.CHAOS_FAIRY, 1)) {
 			// See other #configure method too
 			final IRoomGenerator croom = new ShallowRoomGenerator(new CircularRoomGenerator(), true);
+			if (Global.DEBUG)
+				Global.infoLog(Tags.GENERATION, "Installing room generator with watermark "
+						+ DMMapGenerator.CHAOS_FAIRY_ROOM + " for chaos fairies");
 			dgen.installRoomGenerator(new DelegatingRoomGenerator(croom, DMMapGenerator.CHAOS_FAIRY_ROOM), 100,
 					new OneShot());
 		}

@@ -33,8 +33,6 @@ import squidpony.squidmath.Coord;
 import squidpony.squidmath.RNG;
 
 /**
- * The map generator for <em>Dungeon Mercenary</em>.
- * 
  * @author smelC
  */
 public class DMMapGenerator implements MapGenerator {
@@ -45,12 +43,12 @@ public class DMMapGenerator implements MapGenerator {
 	// private static int seed = 513;
 
 	public DMMapGenerator(RNG stable) {
-		this.stable = stable; // new RNG(seed++);
+		this.stable = new RNG(3100832419855263131l);
 	}
 
 	/** Constants used for identifiers of {@link DelegatingRoomGenerator} */
 	static final int CHAOS_FAIRY_ROOM = 0;
-	static final int LOCKED_TREASURE_CHOICE_ROOM = CHAOS_FAIRY_ROOM + 1;
+	public static final int LOCKED_TREASURE_CHOICE_ROOM = CHAOS_FAIRY_ROOM + 1;
 
 	@Override
 	public DungeonGenerator getDungeonGenerator(int depth) {
@@ -119,7 +117,7 @@ public class DMMapGenerator implements MapGenerator {
 			betweenStairs = Utils.toHashSet(path);
 		}
 
-		final DungeonPrepper gmap = new DungeonPrepper(dungeon, betweenStairs);
+		final DungeonPrepper gmap = new DungeonPrepper(dg, dungeon, betweenStairs);
 
 		return gmap;
 	}
@@ -312,12 +310,12 @@ public class DMMapGenerator implements MapGenerator {
 
 			@Override
 			public boolean isDebugEnabled() {
-				return Global.DEBUG;
+				return Global.EXTRA_DEBUG;
 			}
 
 			@Override
 			public boolean isInfoEnabled() {
-				return Global.EXTRA_DEBUG;
+				return Global.DEBUG;
 			}
 
 			@Override

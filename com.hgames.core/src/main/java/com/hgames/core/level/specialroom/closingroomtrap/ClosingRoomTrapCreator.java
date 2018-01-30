@@ -75,6 +75,11 @@ public final class ClosingRoomTrapCreator<T> extends AbstractSpecialRoomCreator<
 	}
 
 	@Override
+	public int getRoomGeneratorIdentifier(int depth) {
+		return -1;
+	}
+
+	@Override
 	protected SpecialRoomCreatorResult<T> create(SpecialRoomCreatorInput input, Zone candidate, int callIdx) {
 		assert callIdx == 0;
 		if (!input.isWallDoorEncircled(candidate))

@@ -67,6 +67,11 @@ public class VampireCrossRoomCreator<T> extends AbstractSpecialRoomCreator<T> {
 	}
 
 	@Override
+	public int getRoomGeneratorIdentifier(int depth) {
+		return -1;
+	}
+
+	@Override
 	protected /* @Nullable */ SpecialRoomCreatorResult<T> create(SpecialRoomCreatorInput input, Zone candidate,
 			int callIdx) {
 		assert callIdx == 0;
