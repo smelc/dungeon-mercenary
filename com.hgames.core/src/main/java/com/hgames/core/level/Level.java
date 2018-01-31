@@ -63,7 +63,6 @@ import com.hgames.lib.collection.Union;
 import com.hgames.lib.collection.Unions;
 import com.hgames.lib.collection.array.ArrayBuilder;
 import com.hgames.lib.collection.multiset.EnumMultiset;
-import com.hgames.lib.collection.pair.Pair;
 import com.hgames.lib.color.IColor;
 import com.hgames.lib.color.ImmutableIColor;
 import com.hgames.rhogue.Tags;
@@ -277,12 +276,10 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 		assert levelInput.layers.getNumberOfHorizontalVisibleCells() <= getWidth();
 		assert levelInput.layers.getNumberOfVerticalVisibleCells() <= getHeight();
 
-		final Pair<Grid<T>, List<Coord>> pair = createNewMonsterLessGrid(instructions, levelInput.ab,
-				levelInput.global.pool, stable, detail, config, dprepper, lg.getTorchDistribution(depth));
-		this.grid = pair.getFst();
+		this.grid = createNewMonsterLessGrid(instructions, levelInput.ab, levelInput.global.pool, stable, detail,
+				config, dprepper, lg.getTorchDistribution(depth));
 		assert grid.getWidth() == getWidth();
 		assert grid.getHeight() == getHeight();
-		final List<Coord> doors = pair.getSnd();
 
 		{
 			this.backgroundColors = levelInput.array;
@@ -344,7 +341,7 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 		itemsToPlace.addAll(items); /* 'items' shouldn't be used anymore */
 		pool.freeALI(additionalItems);
 
-		final List<Item> placedItems = placement.placeItems(itemsToPlace,
+		placement.placeItems(itemsToPlace,
 				forbiddenZonesForItems == null ? Collections.<Zone>emptyList() : forbiddenZonesForItems, false);
 		pool.freeALI(itemsToPlace);
 		pool.freeALZ(forbiddenZonesForItems);
@@ -1569,17 +1566,14 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 	 *            A rng that doesn't matter for stability, seed-wise.
 	 * @param config
 	 * @param gmap
-	 * @return A {@link Grid} corresponding to {@link #rawMap} and the doors of
-	 *         {@code rawMap}.
+	 * @return A {@link Grid} corresponding to {@link #rawMap}
 	 */
-	protected Pair<Grid<T>, List<Coord>> createNewMonsterLessGrid(ILevelBuildingInstructions instructions,
-			ArrayBuilder<T> ab, HPool pool, RNG rng, RNG detail, IGridConfiguration config, DungeonPrepper gmap,
-			double torchDistribution) {
+	protected Grid<T> createNewMonsterLessGrid(ILevelBuildingInstructions instructions, ArrayBuilder<T> ab, HPool pool,
+			RNG rng, RNG detail, IGridConfiguration config, DungeonPrepper gmap, double torchDistribution) {
 		final int width = getWidth();
 		final int height = getHeight();
 
 		final IMapCell[][] result = new IMapCell[width][height];
-		final List<Coord> doors = new ArrayList<Coord>();
 		final int szwc = colorCenter.getLevelColors().getWalls(Layer.FG).size();
 
 		final boolean genProcTorches = instructions.getTorches() == null;
@@ -1599,8 +1593,8 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 					result[x][y] = new IMapCell.Chasm(null);
 					continue;
 				case DOOR:
+					/* Create an unlocked door */
 					result[x][y] = new IMapCell.Floor(new IDoor.Impl(null));
-					doors.add(Coord.get(x, y));
 					continue;
 				case FLOOR:
 					result[x][y] = new IMapCell.Floor();
@@ -1707,8 +1701,7 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 			}
 		}
 
-		final Grid<T> res = new Grid<T>(ab, colorCenter, detail, result, config, torchesRadius);
-		return Pair.of(res, doors);
+		return new Grid<T>(ab, colorCenter, detail, result, config, torchesRadius);
 	}
 
 	private void placeCorpses(LevelGenerator<T> lg, RNG stable) {
