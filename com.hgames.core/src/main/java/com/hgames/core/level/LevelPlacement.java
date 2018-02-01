@@ -61,7 +61,14 @@ import squidpony.squidmath.Coord;
 import squidpony.squidmath.RNG;
 
 /**
- * Placement in instances of {@link Level}
+ * Placement in instances of {@link Level}. Normally, methods in this class
+ * honor {@link Level#forbiddenPlacement}, because it matters when
+ * <em>building</em> the level.
+ * 
+ * <p>
+ * Please avoid using me after the level's construction (prefer
+ * {@link LightLevelPlacement}).
+ * </p>
  * 
  * @author smelC
  */
@@ -154,6 +161,7 @@ public class LevelPlacement extends LightLevelPlacement {
 		final List<Coord> cchests = instructions == null ? null : instructions.getChests(true);
 
 		final ListIterator<Item> iit = items.listIterator();
+		final boolean checkForbiddenPlacement = true;
 
 		if (ochests == null && cchests == null) {
 			/* Chests must be auto generated */
@@ -165,7 +173,7 @@ public class LevelPlacement extends LightLevelPlacement {
 					if (pathBetweenStairs.contains(walkable))
 						continue;
 					final boolean send = iit.hasNext();
-					if (placeChest(walkable, send ? iit.next() : null, false)) {
+					if (placeChest(walkable, checkForbiddenPlacement, send ? iit.next() : null, false)) {
 						if (send)
 							iit.remove();
 						/*
@@ -180,12 +188,13 @@ public class LevelPlacement extends LightLevelPlacement {
 				}
 			}
 		} else {
-			placeChests0(ochests, iit);
-			placeChests0(ochests, iit);
+			placeChests0(ochests, iit, checkForbiddenPlacement);
+			placeChests0(ochests, iit, checkForbiddenPlacement);
 		}
 	}
 
-	private void placeChests0(/* @Nullable */ List<Coord> coords, ListIterator<Item> items) {
+	private void placeChests0(/* @Nullable */ List<Coord> coords, ListIterator<Item> items,
+			boolean checkForbiddenPlacement) {
 		if (coords == null)
 			/* Nothing to do */
 			return;
@@ -201,7 +210,7 @@ public class LevelPlacement extends LightLevelPlacement {
 				continue;
 			}
 			final boolean send = items.hasNext();
-			final boolean placed = placeChest0(c.x, c.y, send ? items.next() : null, false);
+			final boolean placed = placeChest0(c.x, c.y, checkForbiddenPlacement, send ? items.next() : null, false);
 			if (send) {
 				if (placed)
 					items.remove();
@@ -590,7 +599,8 @@ public class LevelPlacement extends LightLevelPlacement {
 			final int bound = 32 * (forbiddenZonesForItems.isEmpty() ? 1 : 2);
 			while (frustration < bound) {
 				final Coord c = stable.getRandomElement(level.floors);
-				final boolean placed = Zones.anyContains(forbiddenZonesForItems, c) ? false : placeItem(c, item, dry);
+				final boolean placed = (Zones.contains(level.forbiddenPlacement, c)
+						|| Zones.anyContains(forbiddenZonesForItems, c)) ? false : placeItem(c, item, dry);
 				if (placed) {
 					result.add(item);
 					continue nextItem;
@@ -602,8 +612,10 @@ public class LevelPlacement extends LightLevelPlacement {
 		return result;
 	}
 
-	boolean placeItem(/* @Nullable */ HPool pool, Item item, Coord c,
+	boolean placeItem(/* @Nullable */ HPool pool, Item item, Coord c, boolean checkForbiddenPlacement,
 			/* @Nullable */ PlacementFallbackStrategy strategy, boolean dry) {
+		if (checkForbiddenPlacement && Zones.contains(level.forbiddenPlacement, c))
+			return false;
 		boolean placed = placeItem(c, item, dry);
 		if (placed || strategy == null)
 			return placed;
@@ -641,14 +653,9 @@ public class LevelPlacement extends LightLevelPlacement {
 	 * @param lg
 	 * @param iig
 	 * @param prepper
-	 * @param inamovible
-	 *            Where to record monsters that should not be moved afterwards, or
-	 *            null.
-	 * 
 	 * @return Monsters that have been placed.
 	 */
-	HashSet<IAnimate> placeMonsters(LevelGenerator<?> lg, IItemGenerator iig, DungeonPrepper prepper,
-			/* @Nullable */ Collection<IAnimate> inamovible) {
+	HashSet<IAnimate> placeMonsters(LevelGenerator<?> lg, IItemGenerator iig, DungeonPrepper prepper) {
 		if (instructions != null && instructions.getAnimates() != null) {
 			Global.infoLog(Tags.GENERATION, "Placing monsters as instructed");
 			return placeMonstersAsInstructed();
@@ -692,9 +699,7 @@ public class LevelPlacement extends LightLevelPlacement {
 			final boolean dangerous = lg.isDangerous(level.depth, monster.getMonsterKind());
 			if (dangerous) {
 				/* Zones not yet supported for dangerous monsters */
-				final boolean dplaced = placeDangerousMonster(iig, prepper, monster, result);
-				if (dplaced && inamovible != null)
-					inamovible.add(monster);
+				placeDangerousMonster(iig, prepper, monster, result);
 				continue nextMonster;
 			}
 
@@ -705,7 +710,7 @@ public class LevelPlacement extends LightLevelPlacement {
 				final Zone zone = possibleZones.get(z);
 				final List<Coord> cells = zone.getAll();
 				for (Coord p : stable.getRandomStartIterable(cells)) {
-					final IMapCell sge = level.grid.map[p.x][p.y];
+					final IMapCell sge = level.getMapCellAt(p);
 					if (!sge.canPutAnimate(initial, waterborn, flying, false))
 						continue;
 
@@ -714,6 +719,9 @@ public class LevelPlacement extends LightLevelPlacement {
 						 * Let's skip cells that are visible from the player's initial location. We
 						 * don't compute the FOV, just use a distance.
 						 */
+						continue;
+
+					if (Zones.contains(level.forbiddenPlacement, p))
 						continue;
 
 					final IGroup group_ = monster.getGroup();
@@ -772,8 +780,10 @@ public class LevelPlacement extends LightLevelPlacement {
 			} else if (mk.isFlying()) {
 				final FMKind fkind = mk.toFlyingKind();
 				if (fkind != null && fkind.mustBeOnChasmInitially() && gmap.hasChasm()) {
-					possibleZones.addAll(gmap.getChasms());
-					return !fkind.canLeaveInitialChasm();
+					final List<Zone> chasms = gmap.getChasms();
+					possibleZones.addAll(chasms);
+					/* rhs: defense against single shallow room */
+					return !fkind.canLeaveInitialChasm() && 1 < Zones.size(chasms);
 				} else {
 					possibleZones.add(new ListZone(stable.nextBoolean() ? level.chasms : level.floors));
 					return false;
@@ -1314,7 +1324,7 @@ public class LevelPlacement extends LightLevelPlacement {
 			}
 			throw Utils.newUnmatchedMapCellKind(mc);
 		}
-		return placeChest0(c.x, c.y, item, false);
+		return placeChest0(c.x, c.y, true, item, false);
 	}
 
 	/**
@@ -1418,30 +1428,32 @@ public class LevelPlacement extends LightLevelPlacement {
 			/* @Nullable */ Iterator<Item> items, boolean dry) {
 		int ok = 0;
 		int expected = 1 + (left ? 1 : 0) + (right ? 1 : 0);
-		if (placeBookshelfAt(center, null, true))
+		final boolean checkForbiddenPlacement = true;
+		if (placeBookshelfAt(center, checkForbiddenPlacement, null, true))
 			ok++;
 		else
 			return false;
 		if (left) {
-			if (placeBookshelfAt(center.translate(Direction.LEFT), null, true))
+			if (placeBookshelfAt(center.translate(Direction.LEFT), checkForbiddenPlacement, null, true))
 				ok++;
 			else
 				return false;
 		}
 		if (right) {
-			if (placeBookshelfAt(center.translate(Direction.RIGHT), null, true))
+			if (placeBookshelfAt(center.translate(Direction.RIGHT), checkForbiddenPlacement, null, true))
 				ok++;
 			else
 				return false;
 		}
 		assert ok == expected;
 		if (!dry) {
-			placeBookshelfAt(center, items != null && items.hasNext() ? items.next() : null, false);
+			placeBookshelfAt(center, checkForbiddenPlacement, items != null && items.hasNext() ? items.next() : null,
+					false);
 			if (left)
-				placeBookshelfAt(center.translate(Direction.LEFT),
+				placeBookshelfAt(center.translate(Direction.LEFT), checkForbiddenPlacement,
 						items != null && items.hasNext() ? items.next() : null, false);
 			if (right)
-				placeBookshelfAt(center.translate(Direction.RIGHT),
+				placeBookshelfAt(center.translate(Direction.RIGHT), checkForbiddenPlacement,
 						items != null && items.hasNext() ? items.next() : null, false);
 		}
 		return true;

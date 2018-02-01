@@ -13,6 +13,8 @@ import com.hgames.core.gridelement.IAnimate;
 import com.hgames.rhogue.Tags;
 import com.hgames.rhogue.generation.map.Dungeon;
 import com.hgames.rhogue.generation.map.DungeonGenerator;
+import com.hgames.rhogue.generation.map.rgenerator.DelegatingRoomGenerator;
+import com.hgames.rhogue.generation.map.rgenerator.IRoomGenerator;
 import com.hgames.rhogue.zone.Zone;
 
 import squidpony.squidmath.AStarSearch;
@@ -119,6 +121,8 @@ public class DungeonPrepper implements Serializable {
 		final int nbr = candidates.size();
 		for (int i = 0; i < nbr; i++) {
 			final Zone candidate = candidates.get(i);
+			if (!compatibleWatermark(watermark, candidate))
+				continue;
 			if (0 <= minSize && candidate.size() <= minSize)
 				continue;
 			if (0 <= minWidth && candidate.getWidth() <= minWidth)
@@ -197,6 +201,25 @@ public class DungeonPrepper implements Serializable {
 		final double safetyDistance = sightDistance + ((zone.getHeight() + zone.getWidth()) / 2);
 		final boolean result = dungeon.getStair(true).distance(center) <= safetyDistance;
 		return result;
+	}
+
+	private boolean compatibleWatermark(int watermark, Zone zone) {
+		final IRoomGenerator rg = dgen == null ? null : dgen.getRoomGenerator(zone);
+		if (0 <= watermark) {
+			if (rg == null)
+				return false;
+			if (rg instanceof DelegatingRoomGenerator)
+				return ((DelegatingRoomGenerator) rg).getIdentifier() == watermark;
+			else
+				return false;
+		} else {
+			if (rg == null)
+				return true;
+			if (rg instanceof DelegatingRoomGenerator)
+				return ((DelegatingRoomGenerator) rg).getIdentifier() < 0;
+			else
+				return true;
+		}
 	}
 
 	@Override

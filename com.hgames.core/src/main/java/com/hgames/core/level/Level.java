@@ -2,7 +2,6 @@ package com.hgames.core.level;
 
 import java.io.Serializable;
 import java.util.ArrayList;
-import java.util.Collection;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.EnumMap;
@@ -63,6 +62,7 @@ import com.hgames.lib.collection.Union;
 import com.hgames.lib.collection.Unions;
 import com.hgames.lib.collection.array.ArrayBuilder;
 import com.hgames.lib.collection.multiset.EnumMultiset;
+import com.hgames.lib.collection.set.Sets;
 import com.hgames.lib.color.IColor;
 import com.hgames.lib.color.ImmutableIColor;
 import com.hgames.rhogue.Tags;
@@ -73,6 +73,7 @@ import com.hgames.rhogue.generation.monsters.group.IMonstersFactory;
 import com.hgames.rhogue.level.ILevel;
 import com.hgames.rhogue.zone.Rectangle;
 import com.hgames.rhogue.zone.Zone;
+import com.hgames.rhogue.zone.Zones;
 
 import squidpony.squidai.DijkstraMap;
 import squidpony.squidgrid.Direction;
@@ -164,10 +165,15 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 	/* Please keep me private */
 	private final HashSet<IAnimate> monsters;
 
-	// FIXME CH It'd better not to have these fields and maintain #dungeon
-
 	/** Contains shallow waters */
 	transient List<Coord> floors;
+	/**
+	 * The part of {@link #floors} that shouldn't be used for placement (closed
+	 * locked rooms) during level construction (and when falling). It applies to
+	 * monsters, items, and chests.
+	 */
+	/* @Nullable */ Zone forbiddenPlacement;
+
 	protected transient List<Coord> chasms;
 	transient List<Coord> deepWaters;
 
@@ -198,7 +204,7 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 
 	/**
 	 * Computed by
-	 * {@link LevelPlacement#placeMonsters(LevelGenerator, IItemGenerator, DungeonPrepper, Collection)}
+	 * {@link LevelPlacement#placeMonsters(LevelGenerator, IItemGenerator, DungeonPrepper)}
 	 * .
 	 */
 	protected transient Set<Coord> firePerlinAffectedCells = new HashSet<Coord>(4);
@@ -229,7 +235,7 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 	public final LevelExtras<T> extras = new LevelExtras<T>(this);
 	private transient CanGo canGo = new CanGo(this);
 
-	public static final int STARTING_DEPTH = 4;
+	public static final int STARTING_DEPTH = 1;
 
 	public static final int MAX_DEPTH = 14;
 
@@ -291,6 +297,8 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 			fillWalkablesAndStairsAndPerlinAndTeamToCoords();
 		}
 
+		this.monsters = Sets.newHashSet();
+
 		/*
 		 * It's important to use the same generator all along below, because it keeps
 		 * track of items already generated, for those that aren't entirely random
@@ -298,45 +306,38 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 		 */
 		final IItemGenerator iig = lg.getItemGenerator(depth);
 
-		placeCorpses(lg, stable);
-
-		final List<Item> items = iig.getItems(stable, depth);
 		final LevelPlacement placement = new LevelPlacement(this, instructions, stable, detail);
 		final HPool pool = levelInput.global.getPool();
 
-		/* This method consumes 'items' and mutes #floors */
-		placement.placeChests(lg.getNumberOfChests(depth), items, mandatoryPath);
-		placement.getBarrels().placeBarrels(lg, dprepper);
-		placement.placeAltars(lg.getAltars(), dprepper);
-
 		final EnumMultiset<QuestKind> questsDone = EnumMultiset.noneOf(QuestKind.class);
+		/* Do quests asap, because they like dungeons to be as simple as possible. */
 		final QuestsInstaller questsInstall = new QuestsInstaller(this, instructions, stable, detail, questsDone);
+		if (!placement.placeTombsAsInstructed())
+			questsInstall.placeCemetery(lg, dprepper);
 
-		/* Place statues before monsters, as statues consume floors */
+		final ArrayList<Zone> forbiddenZonesForItems = pool.obtainALZ();
+		final ArrayList<Item> additionalItems = pool.obtainALI();
+		final List<Item> items = iig.getItems(stable, depth);
+		createSpecialRooms(lg, stable, detail, iig, items, pool, forbiddenZonesForItems, questsDone, additionalItems);
+
+		placement.placeAltars(lg.getAltars(), dprepper); /* Consumes floors */
+
 		final List<Statue> ncs = lg.getStableStatues(depth);
 		/* This method mutes #floors and #backgroundColors */
 		placement.getStatues().placeAll(pool, ncs, false);
 
-		// 'iig' is used to place rewards close to dangerous monsters
-		this.monsters = placement.placeMonsters(lg, iig, dprepper, null);
-
-		if (!placement.placeTombsAsInstructed())
-			questsInstall.placeCemetery(lg, dprepper);
-		if (levelKind.accepts(QuestKind.GOBLIN_KING) && levelKind.accepts(QuestKind.GOBLIN_QUEEN)) {
-			final ArrayList<IAnimate> acc = pool.obtainALA();
-			placement.placeGoblinThroneRoom(pool, lg, iig, dprepper, acc, questsDone);
-			// inamovible.addAll(acc);
-			monsters.addAll(acc);
-			pool.freeALA(acc);
-		}
-
+		placement.placeChests(lg.getNumberOfChests(depth), items, mandatoryPath); /* Consumes flors */
+		placement.getBarrels().placeBarrels(lg, dprepper);
 		placement.placeForges(lg);
+		placement.placePoisonousAreas(pool, lg);
 
-		final ArrayList<Zone> forbiddenZonesForItems = pool.obtainALZ();
-		final ArrayList<Item> additionalItems = pool.obtainALI();
-		createSpecialRooms(lg, stable, detail, iig, items, pool, forbiddenZonesForItems, questsDone, additionalItems);
+		placement.placeGravasAsInstructed();
+		placement.placeBookshelfsAsInstructed();
+		placement.placeBenchsAsInstructed();
+
+		/* Place items. Done last because #forbiddenPlacement must be filled. */
 		final ArrayList<Item> itemsToPlace = pool.obtainALI();
-		/* So that items from rooms are first, because they are important */
+		/* So that items from special rooms are first, because they are important */
 		itemsToPlace.addAll(additionalItems);
 		itemsToPlace.addAll(items); /* 'items' shouldn't be used anymore */
 		pool.freeALI(additionalItems);
@@ -346,13 +347,25 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 		pool.freeALI(itemsToPlace);
 		pool.freeALZ(forbiddenZonesForItems);
 
-		placement.placeGravasAsInstructed();
-		placement.placePoisonousAreas(pool, lg);
-		placement.placeBookshelfsAsInstructed();
-		placement.placeBenchsAsInstructed();
+		/*
+		 * Finally place monsters. Done last because #forbiddenPlacement must be filled
+		 * before and because we don't want to disturb quests.
+		 */
+		// 'iig' is used to place rewards close to dangerous monsters
+		monsters.addAll(placement.placeMonsters(lg, iig, dprepper));
+		if (levelKind.accepts(QuestKind.GOBLIN_KING) && levelKind.accepts(QuestKind.GOBLIN_QUEEN)) {
+			final ArrayList<IAnimate> acc = pool.obtainALA();
+			placement.placeGoblinThroneRoom(pool, lg, iig, dprepper, acc, questsDone);
+			// inamovible.addAll(acc);
+			monsters.addAll(acc);
+			pool.freeALA(acc);
+		}
 
 		/* Callback to notify the quests generator */
 		lg.getQuestGenerator().questsDone(depth, questsDone);
+
+		/* Done last, disturbed by very few things */
+		placeCorpses(lg, stable);
 
 		instructions.dispose();
 		assert dprepper.getDungeonGenerator() == null : "Dungeon generator should have been disposed";
@@ -432,6 +445,9 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 				extraItemsToPlaceRandomly.addAll(additionalItems);
 
 				setClosedDoorsBG(detail, created.getLockedDoors());
+
+				final Zone forbidden = created.getForbiddenZoneForPlacement();
+				forbiddenPlacement = Zones.union(forbiddenPlacement, forbidden);
 			}
 
 			/* Record creation */
@@ -1713,21 +1729,19 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 		int i = 0;
 		int placeds = 0;
 
-		IMapCell[][] map = grid.map;
-
 		nextCorpse: while (i < nbCorpses) {
 			int frustration = 0;
 			final Iterator<Coord> it = stable.getRandomStartIterable(floors).iterator();
 			while (frustration < 32 && it.hasNext()) {
 				frustration++;
 				final Coord c = it.next();
-				assert grid.isInGrid(c);
-				if (!(map[c.x][c.y] instanceof IMapCell.Floor)) {
-					Global.log(Tags.GENERATION, "Unexpected state when generating corpses", true);
+				final IMapCell mc_ = getMapCellAt(c);
+				if (mc_ == null || mc_.getMapCellKind() != MapCellKind.FLOOR) {
+					assert false;
 					continue;
 				}
-				final IMapCell.Floor stack = (IMapCell.Floor) map[c.x][c.y];
-				if (stack.getBuried() != null)
+				final IMapCell.Floor mc = (IMapCell.Floor) mc_;
+				if (mc.getBuried() != null)
 					continue;
 				final List<IAnimate> ms = new ArrayList<IAnimate>(1);
 				img.generate(mf, stable, ms, 1);
@@ -1735,11 +1749,9 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 					continue;
 				final IAnimate m = ms.iterator().next();
 				m.kill();
-				/*
-				 * Required because the monster factory return monsters at (0,0)
-				 */
+				/* Required because monsters factory return monsters at (0,0) */
 				m.setXY(c.x, c.y);
-				stack.add(null, null, m);
+				mc.add(null, null, m);
 				placeds++;
 				i++;
 				continue nextCorpse;

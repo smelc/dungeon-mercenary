@@ -32,6 +32,8 @@ public final class SpecialRoomCreatorResult<T> {
 	 * the level
 	 */
 	private /* @Nullable */ List<Item> itemsToPlaceRandomlyInLevel;
+	/** Zone that placement should avoid */
+	private Zone forbiddenPlacement;
 
 	/**
 	 * @param zone
@@ -62,6 +64,18 @@ public final class SpecialRoomCreatorResult<T> {
 	 */
 	public boolean acceptsRandomItems() {
 		return acceptsRandomItems;
+	}
+
+	/**
+	 * Record that a zone should not be used for placement.
+	 * 
+	 * @param forbidden
+	 */
+	public void addForbiddenZonePlacement(Zone forbidden) {
+		if (forbiddenPlacement == null)
+			forbiddenPlacement = forbidden;
+		else
+			forbiddenPlacement = forbiddenPlacement.union(forbidden);
 	}
 
 	/**
@@ -140,6 +154,10 @@ public final class SpecialRoomCreatorResult<T> {
 
 	public /* @Nullable */ IEventHandler<T> getEventHandler() {
 		return stepEffect;
+	}
+
+	public Zone getForbiddenZoneForPlacement() {
+		return forbiddenPlacement;
 	}
 
 	/** @return Items that should be put on the floor or in chests */

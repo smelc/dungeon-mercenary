@@ -7,6 +7,7 @@ import com.hgames.core.game.Game;
 import com.hgames.core.gridelement.IAnimate;
 import com.hgames.core.item.ItemNCoord;
 import com.hgames.core.pool.HPool;
+import com.hgames.rhogue.zone.Zones;
 
 import squidpony.squidgrid.Direction;
 import squidpony.squidmath.Coord;
@@ -77,6 +78,8 @@ class LevelAddService<T> implements ILevelAddService<T> {
 			boolean dry) {
 		final boolean waterborn = ae.getMonsterKind().isWaterborn();
 		for (Coord c : detail.getRandomStartIterable(waterborn ? level.deepWaters : level.floors)) {
+			if (isPlacementForbidden(c))
+				continue;
 			if (addAnimateElementAt(game, initial, ae, c, Direction.OUTWARDS, dry))
 				return true;
 		}
@@ -116,6 +119,7 @@ class LevelAddService<T> implements ILevelAddService<T> {
 
 	@Override
 	public int addItems(/* @Nullable */ HPool pool, RNG stable, RNG detail, List<? extends ItemNCoord> items,
+			boolean checkForbiddenPlacement,
 			/* @Nullable */ PlacementFallbackStrategy strategy, boolean dry) {
 		final int bound = items.size();
 		if (bound == 0)
@@ -124,10 +128,16 @@ class LevelAddService<T> implements ILevelAddService<T> {
 		final LevelPlacement placement = new LevelPlacement(level, null, stable, detail);
 		for (int i = 0; i < bound; ++i) {
 			final ItemNCoord bnc = items.get(i);
-			final boolean placed = placement.placeItem(pool, bnc.item, bnc.coord, strategy, dry);
+			final boolean placed = placement.placeItem(pool, bnc.item, bnc.coord, checkForbiddenPlacement, strategy,
+					dry);
 			result += (placed ? 1 : 0);
 		}
 		return result;
+	}
+
+	@Override
+	public boolean isPlacementForbidden(Coord c) {
+		return Zones.contains(level.forbiddenPlacement, c);
 	}
 
 	private void notifyPlacement(Game<T> game, IAnimate ae) {

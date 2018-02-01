@@ -53,6 +53,7 @@ import com.hgames.rhogue.generation.map.Dungeons;
 import com.hgames.rhogue.grid.Positioned;
 import com.hgames.rhogue.zone.Rectangle;
 import com.hgames.rhogue.zone.Zone;
+import com.hgames.rhogue.zone.Zones;
 
 import squidpony.squidgrid.Direction;
 import squidpony.squidgrid.mapping.DungeonUtility;
@@ -63,6 +64,16 @@ import squidpony.squidmath.RNG;
  * Lighter {@link LevelPlacement}. Methods that use a fallback (such as
  * {@link PlacementFallbackStrategies}) are better placed in
  * {@link LevelPlacement}.
+ * 
+ * <p>
+ * This file can be used both during level construction and later on.
+ * </p>
+ * 
+ * <p>
+ * Methods in this file should not make assumptions about the usage of
+ * {@link Level#forbiddenPlacement} (i.e. they should not choose to use it or
+ * ignore it, they should require a parameter to callers).
+ * </p>
  * 
  * @author smelC
  * 
@@ -232,12 +243,11 @@ public class LightLevelPlacement extends SkeletalPlacement {
 	 */
 	public PlacementResult placeItem(Coord c, /* @Nullable */ Item item, boolean allowFalling, boolean dry) {
 		assert item != null || dry;
-		final IMapCell[][] map = level.grid.map;
-		if (!level.grid.isInGrid(c)) {
-			Global.errLog(Tags.GENERATION, "Cannot place item in oob location: " + c);
+		final IMapCell mc = level.getMapCellAt(c);
+		if (mc == null) {
+			assert false;
 			return PlacementResult.NOT_PLACED;
 		}
-		final IMapCell mc = map[c.x][c.y];
 		switch (mc.getMapCellKind()) {
 		case CHASM:
 			return allowFalling ? PlacementResult.FALLEN : PlacementResult.NOT_PLACED;
@@ -288,7 +298,7 @@ public class LightLevelPlacement extends SkeletalPlacement {
 	 * @return Whether the item could be placed.
 	 */
 	public /* @Nullable */ Coord placeItem(Zone zone, /* @Nullable */ Item item, boolean dry) {
-		for (Coord c : zone) {
+		for (Coord c : zone) { // Use the Zone's Iterator, to maybe avoid allocating the underlying List
 			final PlacementResult res = placeItem(c, item, false, dry);
 			switch (res) {
 			case FALLEN:
@@ -509,7 +519,7 @@ public class LightLevelPlacement extends SkeletalPlacement {
 	 * This method makes {@link Level#floors} shrink when returning true if
 	 * {@code dry} isn't set.
 	 */
-	public boolean placeChest(Coord walkable, /* @Nullable */ Item item, boolean dry) {
+	public boolean placeChest(Coord walkable, boolean checkForbiddenPlacement, /* @Nullable */ Item item, boolean dry) {
 		final IMapCell mc = level.getMapCellAt(walkable);
 		if (mc == null)
 			return false;
@@ -602,7 +612,7 @@ public class LightLevelPlacement extends SkeletalPlacement {
 		}
 
 		/* Found a spot */
-		return placeChest0(walkable.x, walkable.y, item, dry);
+		return placeChest0(walkable.x, walkable.y, checkForbiddenPlacement, item, dry);
 	}
 
 	public Iterable<Coord> getStairPlacementIterable(@SuppressWarnings("unused") boolean upOrDown, int bound) {
@@ -1008,7 +1018,10 @@ public class LightLevelPlacement extends SkeletalPlacement {
 		return placeAltar(center, pk, /* doesn't matter */ AltarKind.CHAOS, /* doesn't matter */ false, true);
 	}
 
-	protected boolean placeBookshelfAt(Coord c, /* @Nullable */ Item item, boolean dry) {
+	protected boolean placeBookshelfAt(Coord c, boolean checkForbiddenPlacement, /* @Nullable */ Item item,
+			boolean dry) {
+		if (checkForbiddenPlacement && Zones.contains(level.forbiddenPlacement, c))
+			return false;
 		return placeBookshelfAt(c.x, c.y, item, dry);
 	}
 
@@ -1036,7 +1049,8 @@ public class LightLevelPlacement extends SkeletalPlacement {
 		throw Utils.newUnmatchedMapCellKind(mc);
 	}
 
-	protected boolean placeChest0(int x, int y, /* @Nullable */ Item item, boolean dry) {
+	protected boolean placeChest0(int x, int y, boolean checkForbiddenPlacement, /* @Nullable */ Item item,
+			boolean dry) {
 		final IMapCell mc = level.getMapCellAt(x, y);
 		if (mc == null)
 			return false;
@@ -1058,6 +1072,9 @@ public class LightLevelPlacement extends SkeletalPlacement {
 		final Coord coord = Coord.get(x, y);
 		// TODO Do not give 'null' here
 		if (adjacentToAnotherZone(null, coord, Direction.CARDINALS))
+			return false;
+
+		if (checkForbiddenPlacement && Zones.contains(level.forbiddenPlacement, coord))
 			return false;
 
 		if (!dry) {

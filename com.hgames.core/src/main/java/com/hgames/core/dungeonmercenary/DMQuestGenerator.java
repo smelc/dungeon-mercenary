@@ -211,20 +211,19 @@ class DMQuestGenerator implements IQuestGenerator {
 			/* 5% */
 			return 20;
 		case TREASURE_CHOICE_ROOM:
-			return 1;
-		// /* We aim for a room every 4 depths */
-		// final int dones = grandMix.count(QuestKind.TREASURE_CHOICE_ROOM);
-		// if ((depth / 4) <= dones)
-		// /* Generation was pretty standard so far */
-		// /* 25% */
-		// return 4;
-		// else {
-		// if (dones <= (depth / 6))
-		// /* Generation wasn't very nice so far */
-		// return 2;
-		// else
-		// return 3;
-		// }
+			/* We aim for a room every 4 depths */
+			final int dones = grandMix.count(QuestKind.TREASURE_CHOICE_ROOM);
+			if ((depth / 4) <= dones)
+				/* Generation was pretty standard so far */
+				/* 25% */
+				return 4;
+			else {
+				if (dones <= (depth / 6))
+					/* Generation wasn't very nice so far */
+					return 2;
+				else
+					return 3;
+			}
 		case VAMPIRE_CROSS:
 			if (grandMix.contains(QuestKind.VAMPIRE_CROSS))
 				/* No more */

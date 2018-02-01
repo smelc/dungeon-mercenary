@@ -63,4 +63,8 @@ public final class Key extends Item.SkeletonRunicsLess implements MiscItem {
 		return new Key(level);
 	}
 
+	@Override
+	public String toString() {
+		return "Key for level " + level;
+	}
 }

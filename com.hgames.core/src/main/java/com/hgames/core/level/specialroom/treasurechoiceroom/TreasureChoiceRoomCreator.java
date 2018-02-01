@@ -2,7 +2,6 @@ package com.hgames.core.level.specialroom.treasurechoiceroom;
 
 import java.util.ArrayList;
 import java.util.Collection;
-import java.util.EnumSet;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
@@ -27,14 +26,12 @@ import com.hgames.core.level.specialroom.AbstractSpecialRoomCreator;
 import com.hgames.core.level.specialroom.SpecialRoomCreatorInput;
 import com.hgames.core.level.specialroom.SpecialRoomCreatorResult;
 import com.hgames.core.level.specialroom.SpecialRoomKind;
-import com.hgames.core.pool.HPool;
 import com.hgames.rhogue.Tags;
 import com.hgames.rhogue.generation.map.Dungeon;
 import com.hgames.rhogue.generation.map.Dungeons;
-import com.hgames.rhogue.zone.DirectionsZone;
 import com.hgames.rhogue.zone.ListZone;
+import com.hgames.rhogue.zone.Rectangle;
 import com.hgames.rhogue.zone.Zone;
-import com.hgames.rhogue.zone.Zones;
 
 import squidpony.squidgrid.Direction;
 import squidpony.squidmath.Coord;
@@ -127,16 +124,18 @@ public class TreasureChoiceRoomCreator<T> extends AbstractSpecialRoomCreator<T> 
 		final LightLevelPlacement placement = input.getPlacement();
 		final Set<Coord> ccenters;
 		final List<Item> itemsInTheRoomAlready = new ArrayList<Item>();
+		assert itemsInTheRoomAlready.isEmpty() : "There should be no item yet in an available room";
 		addItems(level, candidate, itemsInTheRoomAlready);
 		{
 			ccenters = new HashSet<Coord>();
-			findItemsLocations(stable, placement, level, candidate, ccenters, itemsInTheRoomAlready.size());
+			findItemsLocations(stable, placement, level, candidate, ccenters, itemsInTheRoomAlready.size(), 4);
 			if (ccenters.size() <= 1)
 				/* Failure */
 				return null;
 		}
 		/* Nothing can stop us now */
-		placement.removeBarrels(candidate, false);
+		final int nbbr = placement.removeBarrels(candidate, false);
+		assert 0 == nbbr : "There should be no barrel yet in an available room";
 		final int nbir = placement.removeItems(candidate, false);
 		assert nbir == itemsInTheRoomAlready.size();
 		final int nbc = ccenters.size();
@@ -171,6 +170,7 @@ public class TreasureChoiceRoomCreator<T> extends AbstractSpecialRoomCreator<T> 
 			if (Global.DEBUG)
 				Global.infoLog(Tags.GENERATION, "Locked a door for a " + getSpecialRoomKind() + " room");
 		}
+		result.addForbiddenZonePlacement(candidate);
 		return result;
 	}
 
@@ -199,62 +199,55 @@ public class TreasureChoiceRoomCreator<T> extends AbstractSpecialRoomCreator<T> 
 	 *            Where to record position of items.
 	 */
 	private void findItemsLocations(RNG stable, LightLevelPlacement placement, Level<?> level, Zone candidate,
-			Set<Coord> buffer, int itemsInTheRoomAlready) {
+			Set<Coord> buffer, int itemsInTheRoomAlready, int remainingTrials) {
+		assert buffer.isEmpty();
+		assert 0 <= remainingTrials;
 		final Dungeon dungeon = level.getMapService().getDungeon();
-		final ArrayList<Coord> shuffle = new ArrayList<Coord>(candidate.size());
-		stable.shuffle(candidate.getAll(), shuffle);
+		final ArrayList<Coord> shuffle;
+		if (0 == remainingTrials) {
+			/* Last chance, try a less random algorithm, that has more chances to succeed */
+			final Rectangle rect;
+			if (candidate instanceof Rectangle)
+				rect = (Rectangle) candidate;
+			else if (candidate.getDelegate() instanceof Rectangle)
+				rect = (Rectangle) candidate.getDelegate();
+			else
+				/* Failure */
+				return;
+			shuffle = new ArrayList<Coord>(Direction.DIAGONALS.length);
+			for (Direction dir : Direction.DIAGONALS)
+				shuffle.add(Rectangle.Utils.getCorner(rect, dir));
+			stable.shuffleInPlace(shuffle);
+		} else {
+			shuffle = new ArrayList<Coord>(candidate.size());
+			stable.shuffle(candidate.getAll(), shuffle);
+		}
 		shuffle.removeAll(Dungeons.getDoorways(dungeon, candidate, null, false));
 		final int sz = shuffle.size();
 		final int howManyItems = Math.max(itemsInTheRoomAlready, getHowManyItems(stable, candidate));
 		for (int i = 0; i < sz; i++) {
 			final Coord c = shuffle.get(i);
 			assert !buffer.contains(c);
+			final IMapCell mc = level.getMapCellAt(c);
+			assert !UnsafeMapCell.hasItem(mc) : "There should be no item yet in an available room";
+			assert !UnsafeMapCell.hasWalker(mc) : "There should be no monster yet in an available room";
 			if (placement.placeItem(c, null, true) && !hasAdjacent(buffer, c) && !cardinalToDoor(level, c)
 					&& 3 <= zoneAdjacency(level, c, candidate)) {
 				buffer.add(c);
 				if (buffer.size() == howManyItems)
-					/* Success */
+					/* Done */
 					return;
 			}
 		}
+		if (1 < buffer.size())
+			/* More than 1 item: success. Not as many items as expected, but not bad. */
+			return;
 		/* Failure */
 		buffer.clear();
-	}
-
-	@SuppressWarnings("unused")
-	private /* @Nullable */ List<DirectionsZone> findItemsZones(RNG stable, HPool pool, Level<?> level,
-			Zone candidate) {
-		final Direction[] dirs = new Direction[3];
-		fillWithAllExceptOne(stable, dirs, Direction.DIAGONALS);
-		List<DirectionsZone> result = findItemsZones0(pool, level, candidate, dirs);
-		if (!acceptableItemsZones(result)) {
-			fillWithAllExceptOne(stable, dirs, Direction.CARDINALS);
-			result = findItemsZones0(pool, level, candidate, dirs);
+		if (0 < remainingTrials) {
+			/* Try a different shuffle */
+			findItemsLocations(stable, placement, level, candidate, buffer, itemsInTheRoomAlready, remainingTrials - 1);
 		}
-		return acceptableItemsZones(result) ? result : null;
-	}
-
-	private /* @Nullable */ List<DirectionsZone> findItemsZones0(HPool pool, Level<?> level, Zone candidate,
-			Direction[] dirs) {
-		final List<DirectionsZone> result = new ArrayList<DirectionsZone>();
-		final HashSet<Coord> buffer = pool.obtainSC();
-		try {
-			nextDir: for (Direction dir : dirs) {
-				final Set<Coord> corner = Zones.getCorner(candidate, dir, buffer);
-				for (Coord inCorner : corner) {
-					if (!acceptableCenter(level, inCorner))
-						continue;
-					final DirectionsZone zone = circleAroundItem(level, inCorner);
-					if (zone != null && !Zones.anyIntersectsWith(result, zone)) {
-						result.add(zone);
-						continue nextDir;
-					}
-				}
-			}
-		} finally {
-			pool.freeSC(buffer);
-		}
-		return result;
 	}
 
 	/** Adds to {@code acc} all items in {@code zone}. */
@@ -347,68 +340,10 @@ public class TreasureChoiceRoomCreator<T> extends AbstractSpecialRoomCreator<T> 
 
 	private static int getHowManyItems(RNG stable, Zone candidate) {
 		final int sz = candidate.size();
-		final int base = sz <= 10 ? 1 : (sz <= 20 ? 2 : 3);
-		return base + stable.nextInt(3);
-	}
-
-	private static DirectionsZone circleAroundItem(Level<?> level, Coord inCorner) {
-		final EnumSet<Direction> dirs = EnumSet.noneOf(Direction.class);
-		for (Direction out : Direction.OUTWARDS) {
-			final Coord c = inCorner.translate(out);
-			final IMapCell mc = level.getMapCellAt(c.x, c.y);
-			if (mc == null)
-				continue;
-			switch (mc.getMapCellKind()) {
-			case CHASM:
-			case WALL:
-				continue;
-			case FLOOR:
-				final IMapCell.Floor floor = (IMapCell.Floor) mc;
-				if (floor.hasAnyAttribute() || floor.getLiquidOrPlant() != null)
-					continue;
-				dirs.add(out);
-				continue;
-			}
-			throw Utils.newUnmatchedMapCellKind(mc);
-		}
-		return dirs.size() <= 2 ? null : new DirectionsZone(inCorner, dirs, false);
-	}
-
-	private static boolean acceptableCenter(Level<?> level, Coord inCorner) {
-		for (Direction dir : Direction.CARDINALS) {
-			final IMapCell mc = level.getMapCellAt(inCorner.x + dir.deltaX, inCorner.y + dir.deltaY);
-			if (mc == null)
-				continue;
-			switch (mc.getMapCellKind()) {
-			case CHASM:
-			case WALL:
-				continue;
-			case FLOOR:
-				final IMapCell.Floor floor = (IMapCell.Floor) mc;
-				if (floor.hasAttribute(FloorAttribute.DOOR))
-					return false;
-				continue;
-			}
-		}
-		return true;
-	}
-
-	private static boolean acceptableItemsZones(List<? extends Zone> zones) {
-		return zones != null && 2 <= zones.size();
-	}
-
-	private static void fillWithAllExceptOne(RNG stable, Direction[] buf, Direction[] avail) {
-		assert avail.length - buf.length == 1;
-		final int skipped = stable.nextInt(avail.length);
-		for (int i = 0; i < avail.length; i++) {
-			if (i < skipped)
-				buf[i] = avail[i];
-			else if (i == skipped)
-				continue;
-			else
-				buf[i - 1] = avail[i];
-		}
-		assert !Utils.hasNull(buf);
+		final int base = sz <= 10 ? 2 : (sz <= 20 ? 3 : 4);
+		final int result = base + stable.nextInt(3);
+		assert 1 < result; // because we want a choice :-)
+		return result;
 	}
 
 	private static boolean hasAdjacent(Collection<Coord> collection, Coord c) {

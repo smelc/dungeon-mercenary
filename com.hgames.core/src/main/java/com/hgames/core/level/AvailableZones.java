@@ -80,9 +80,15 @@ public class AvailableZones implements Serializable {
 		this.gen = gen;
 	}
 
+	/**
+	 * @param room
+	 *            The room to book, NOT its delegate.
+	 */
 	public boolean book(Zone z) {
 		boolean rmed = this.watermarklessRooms.remove(z);
-		if (!rmed)
+		if (rmed)
+			assert !this.watermarkedRooms.contains(z);
+		else
 			rmed |= this.watermarkedRooms.remove(z);
 		if (!rmed)
 			rmed |= this.corridors.remove(z);

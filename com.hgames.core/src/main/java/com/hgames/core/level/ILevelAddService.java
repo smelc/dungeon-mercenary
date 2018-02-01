@@ -83,6 +83,7 @@ public interface ILevelAddService<T> {
 
 	/** @return The number of item(s) placed */
 	public int addItems(/* @Nullable */ HPool pool, RNG stable, RNG detail, List<? extends ItemNCoord> items,
-			/* @Nullable */ PlacementFallbackStrategy strategy, boolean dry);
+			boolean checkForbiddenPlacement, /* @Nullable */ PlacementFallbackStrategy strategy, boolean dry);
 
+	public boolean isPlacementForbidden(Coord c);
 }

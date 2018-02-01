@@ -119,7 +119,7 @@ public class WallTeleporter<T> extends ThingTeleporter<T, IMapCell.Wall> {
 		}
 		case CHEST: {
 			final Chest chest = (Chest) src;
-			final boolean placed = placement.placeChest(destCoord, chest.getItem(), false);
+			final boolean placed = placement.placeChest(destCoord, /* being nice */true, chest.getItem(), false);
 			if (placed)
 				destroyWall(srcCoord);
 			return placed;

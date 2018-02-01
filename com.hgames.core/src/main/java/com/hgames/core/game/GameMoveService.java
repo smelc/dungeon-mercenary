@@ -850,7 +850,7 @@ public final class GameMoveService<T> implements IGameMoveService<T> {
 
 		if (ibuf != null) {
 			/* Place items */
-			final int nbplaceds = next.getAddService().addItems(global.pool, game.stable, detail, ibuf,
+			final int nbplaceds = next.getAddService().addItems(global.pool, game.stable, detail, ibuf, false,
 					new PlacementFallbackStrategies.Radius(3), false);
 			final int diff = ibuf.size() - nbplaceds;
 			if (0 < diff && Global.DEBUG) {

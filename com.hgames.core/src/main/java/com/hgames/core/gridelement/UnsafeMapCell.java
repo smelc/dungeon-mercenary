@@ -1,6 +1,7 @@
 package com.hgames.core.gridelement;
 
 import com.hgames.core.Utils;
+import com.hgames.core.gridelement.IMapCell.Floor.FloorAttribute;
 import com.hgames.core.gridelement.floor.IDoor;
 
 /**
@@ -27,6 +28,24 @@ public class UnsafeMapCell {
 
 	public static boolean hasDoor(IMapCell mc) {
 		return getDoor(mc) != null;
+	}
+
+	public static boolean hasItem(/* @Nullable */ IMapCell mc) {
+		if (mc == null)
+			return false;
+		switch (mc.getMapCellKind()) {
+		case CHASM:
+		case WALL:
+			return false;
+		case FLOOR:
+			final IMapCell.Floor floor = (IMapCell.Floor) mc;
+			return floor.hasAttribute(FloorAttribute.ITEM);
+		}
+		throw Utils.newUnmatchedMapCellKind(mc);
+	}
+
+	public static boolean hasWalker(IMapCell mc) {
+		return getWalker(mc) != null;
 	}
 
 	public static /* @Nullable */ IAnimate getWalker(/* @Nullable */ IMapCell mc) {
