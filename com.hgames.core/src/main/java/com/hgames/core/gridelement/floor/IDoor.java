@@ -1,10 +1,13 @@
 package com.hgames.core.gridelement.floor;
 
 import java.io.Serializable;
+import java.util.Collection;
 
 import com.hgames.core.gridelement.fiddle.Fiddled;
 import com.hgames.core.gridelement.fiddle.FiddledKind;
+import com.hgames.core.item.inventory.IInventory;
 import com.hgames.core.item.misc.Key;
+import com.hgames.core.item.misc.MiscItem;
 
 /**
  * Instances of this interface are immutable.
@@ -13,14 +16,21 @@ import com.hgames.core.item.misc.Key;
  */
 public interface IDoor extends IFloorFeature, Fiddled, Serializable {
 
+	/** @return The key that opens this door, if any. */
+	public /* @Nullable */ Key getKey();
+
+	/**
+	 * @param inventory
+	 * @return Whether {@code this} is locked and {@code inventory} contains the
+	 *         key.
+	 */
+	public boolean openedBy(/* @Nullable */ IInventory inventory);
+
 	/**
 	 * @return Whether the door requires a key to be opened. Even for a closed door,
 	 *         this becomes {@code false} once the door has been opened by a player.
 	 */
 	public boolean requiresKey();
-
-	/** @return The key that opens this door, if any. */
-	public /* @Nullable */ Key getKey();
 
 	/** @return Sets the key to open the door, or make it unlock (pass null) */
 	public void setKey(/* @Nullable */ Key key);
@@ -44,13 +54,23 @@ public interface IDoor extends IFloorFeature, Fiddled, Serializable {
 		}
 
 		@Override
-		public boolean requiresKey() {
-			return required != null;
+		public Key getKey() {
+			return required;
 		}
 
 		@Override
-		public Key getKey() {
-			return required;
+		public boolean openedBy(IInventory inventory) {
+			if (inventory == null)
+				return false;
+			if (required == null)
+				return false;
+			final Collection<? extends MiscItem> miscs = inventory.getMiscs();
+			return miscs != null && miscs.contains(required);
+		}
+
+		@Override
+		public boolean requiresKey() {
+			return required != null;
 		}
 
 		@Override

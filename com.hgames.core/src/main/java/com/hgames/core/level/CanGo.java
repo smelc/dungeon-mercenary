@@ -104,6 +104,7 @@ class CanGo {
 						distance--;
 					}
 					break;
+				case DASH_DOOR:
 				case DIAGONAL:
 				case NONE:
 				case OTHER:
@@ -145,12 +146,13 @@ class CanGo {
 				return;
 			}
 
-			final MoveBlocker mb = isMoveBlocking(e, sge, pullOrPush);
+			final MoveBlocker mb = isMoveBlocking(e, sge, pullOrPush, 1 < distance);
 			switch (mb) {
 			case DIAGONAL:
 				assert false;
 				Global.errLog(Tags.GAME, "Unexpected state: isMoveBlocking returns DIAGONAL");
 				//$FALL-THROUGH$
+			case DASH_DOOR:
 			case OTHER:
 				blocker = sge;
 				mblocker = mb;
@@ -162,7 +164,7 @@ class CanGo {
 					if (diagBlocker != null) {
 						final Coord cblocker = dest.translate(diagBlocker);
 						mblocker = MoveBlocker.OTHER;
-						blocker = level.grid.map[cblocker.x][cblocker.y];
+						blocker = level.getMapCellAt(cblocker);
 						break loop;
 					}
 				}
@@ -189,14 +191,21 @@ class CanGo {
 	 *            Whether a pull or push has been requested.
 	 */
 	private IMoveResolution noBlocker(IAnimate e, Direction dir, boolean pullOrPush, boolean dash) {
+		assert blocker == null;
+
 		ItemOrTrap picked = null;
+		IDoor unlock = null;
 		final IMapCell mc = level.getMapCellAt(dest);
 		switch (mc.getMapCellKind()) {
 		case CHASM:
 			/* No item there */
 			break;
 		case FLOOR:
-			picked = ((IMapCell.Floor) mc).getOnFloor();
+			final IMapCell.Floor floor = (IMapCell.Floor) mc;
+			picked = floor.getOnFloor();
+			final IDoor door = floor.getDoor();
+			if (door != null && door.requiresKey() && floor.hasKeyForLockedDoor(e.getInventory()))
+				unlock = door;
 			break;
 		case WALL:
 			Global.errLog(Tags.GAME, "Going to a WALL cell");
@@ -213,10 +222,15 @@ class CanGo {
 			dest = e.toCoord();
 			return new CannotMoveBarrelMoveResolution(pullOrPush);
 		} else
-			return new CanGoMoveResolution(picked, dest, dash, barrels);
+			return new CanGoMoveResolution(picked, unlock, dest, dash, barrels);
 	}
 
+	/** Method called when {@link #blocker} is not null */
 	private IMoveResolution blocker(Game<?> game, IAnimate animate, boolean dash) {
+		assert blocker != null;
+		/* When blocked you don't unlock the door */
+		final /* @Nullable */ IDoor unlock = null;
+
 		final boolean player = animate.isPlayer();
 
 		/* Code must be coherent with 'isMoveBlocking' */
@@ -228,7 +242,7 @@ class CanGo {
 			if (walking == null) {
 				/* Can go if flying */
 				if (animate.isFlying()) {
-					return new CanGoMoveResolution(null, dest, false);
+					return new CanGoMoveResolution(null, unlock, dest, false);
 				} else {
 					return player ? ContentLessMoveResolution.DIVE_INTO_DEPTHS_QUESTION
 							: ContentLessMoveResolution.CANNOT_GO;
@@ -242,20 +256,21 @@ class CanGo {
 			final IMapCell.Floor stack = (IMapCell.Floor) blocker;
 			final IAnimate walking = stack.getWalker();
 			if (dash) {
-				/* You do not attack at the end of a dash! */
+				/* You do not attack at the end of a blocked dash! */
 				/* But you pickup the cell's item, if any */
-				return new CanGoMoveResolution(stack.getOnFloor(), dest, true);
+				return new CanGoMoveResolution(stack.getOnFloor(), unlock, dest, true);
 			} else {
 				/* No dash */
 				if (walking == null) {
 					for (FloorAttribute fa : FloorAttribute.values()) {
 						switch (fa) {
 						case DOOR:
-							if (stack.hasAttribute(FloorAttribute.DOOR) && stack.getDoor().requiresKey())
+							if (stack.hasAttribute(FloorAttribute.DOOR)
+									&& !stack.hasKeyForLockedDoor(animate.getInventory()))
+								/* Bump into closed door */
 								return ContentLessMoveResolution.BUMP_CLOSED_DOOR;
-							else
-								/* Not blocking */
-								continue;
+							/* Not blocking */
+							continue;
 						case BARREL:
 							return new BumpBarrelMoveResolution(stack.getBarrelKind());
 						case ITEM:
@@ -265,7 +280,7 @@ class CanGo {
 							continue;
 						}
 					}
-					return new CanGoMoveResolution(stack.getOnFloor(), dest, false);
+					return new CanGoMoveResolution(stack.getOnFloor(), unlock, dest, false);
 				} else {
 					/* A regular attack */
 					return new BumpAnimateMoveResolution(walking);
@@ -274,11 +289,9 @@ class CanGo {
 		case WALL:
 			final IMapCell.Wall w = (IMapCell.Wall) blocker;
 			if (dash) {
-				final IMapCell.ChasmOrFloor sdest = (IMapCell.ChasmOrFloor) level.grid.map[dest.x][dest.y];
-				/*
-				 * You do not bump when a dash is stopped, but you pickup on the last cell
-				 */
-				return new CanGoMoveResolution(sdest.getOnFloor(), dest, true);
+				final IMapCell.ChasmOrFloor sdest = (IMapCell.ChasmOrFloor) level.getMapCellAt(dest);
+				/* You do not bump when a dash is stopped, but you pickup on the last cell */
+				return new CanGoMoveResolution(sdest.getOnFloor(), unlock, dest, true);
 			} else {
 				/* No dash */
 				if (player && w.getWallKind() == Wall.WallKind.ITEM_ON_RACK)
@@ -306,11 +319,11 @@ class CanGo {
 	 * @author smelC
 	 */
 	public static enum MoveBlocker {
-		NONE, CHASM, DIAGONAL, OTHER;
+		NONE, CHASM, DASH_DOOR, DIAGONAL, OTHER;
 	}
 
 	/** Postcondition: doesn't return {@link MoveBlocker#DIAGONAL}. */
-	private MoveBlocker isMoveBlocking(IAnimate goer, IMapCell sge, boolean pullOrPush) {
+	private MoveBlocker isMoveBlocking(IAnimate goer, IMapCell sge, boolean pullOrPush, boolean dash) {
 		/* Code must be coherent with 'canGo' */
 		switch (sge.getMapCellKind()) {
 		case CHASM: {
@@ -337,8 +350,10 @@ class CanGo {
 					continue;
 				case DOOR:
 					if (stack.hasAttribute(fa)) {
+						if (dash)
+							return MoveBlocker.DASH_DOOR;
 						final IDoor ids = stack.getDoor();
-						if (ids.requiresKey())
+						if (ids != null && ids.requiresKey() && !ids.openedBy(goer.getInventory()))
 							return MoveBlocker.OTHER;
 					}
 					continue;

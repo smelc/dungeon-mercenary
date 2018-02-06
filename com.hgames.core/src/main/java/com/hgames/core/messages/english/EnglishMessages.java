@@ -45,6 +45,7 @@ import com.hgames.core.item.armor.Armor.ArmorActionKind;
 import com.hgames.core.item.bomb.Bomb;
 import com.hgames.core.item.bomb.Bomb.BombActionKind;
 import com.hgames.core.item.bomb.Bomb.BombKind;
+import com.hgames.core.item.misc.Key;
 import com.hgames.core.item.misc.MiscItem;
 import com.hgames.core.item.misc.MiscItemKind;
 import com.hgames.core.item.potion.Potion;
@@ -1847,6 +1848,19 @@ public final class EnglishMessages extends MessagesSkeleton {
 			}
 		}
 		result.append(".");
+		return result.toString();
+	}
+
+	@Override
+	public String theFooOpensTheLockedDoorWithAKey(IAnimate element) {
+		final StringBuilder result = new StringBuilder();
+		if (element.isPlayer())
+			result.append("You insert the key into the lock... and the door opens.");
+		else {
+			result.append("The ");
+			presentMonsterKind(element.getMonsterKind());
+			result.append(" opens the door with a key.");
+		}
 		return result.toString();
 	}
 
@@ -3808,10 +3822,12 @@ public final class EnglishMessages extends MessagesSkeleton {
 	}
 
 	@Override
-	public String someMiscItemKind(MiscItemKind k) {
+	public String someMiscItem(MiscItem mi) {
+		final MiscItemKind k = mi.getMiscItemKind();
 		switch (k) {
 		case KEY:
-			return "A key";
+			final Key key = (Key) mi;
+			return "A key from level " + key.getLevel();
 		}
 		throw Exceptions.newUnmatchedISE(k);
 	}

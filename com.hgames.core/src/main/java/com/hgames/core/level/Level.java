@@ -57,6 +57,7 @@ import com.hgames.core.scheduling.MonsterTurnEvent;
 import com.hgames.core.scheduling.PoisonousAreaEvent;
 import com.hgames.core.scheduling.Scheduler;
 import com.hgames.core.team.Team;
+import com.hgames.lib.Exceptions;
 import com.hgames.lib.GwtIncompatible;
 import com.hgames.lib.collection.Union;
 import com.hgames.lib.collection.Unions;
@@ -460,27 +461,9 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 	}
 
 	private void fillBGColors(RNG stable) {
-		final ILevelColors<T> colors = colorCenter.getLevelColors();
-
 		final IMapCell[][] map = grid.map;
 		assert getWidth() == map.length;
 		assert getHeight() == (map.length == 0 ? 0 : map[0].length);
-
-		final List<T> wallsBGColors = colors.getWalls(Layer.BG);
-		final List<T> emptyBGColors = colors.getFloorBG();
-
-		final List<T> closedDoorsBG = colors.getClosedDoorsBG();
-
-		final T chasmBG = colors.getChasm(Layer.BG);
-		final T chasmNeighborBG = colors.getChasmNeighborBG();
-
-		final int nbColors = wallsBGColors.size();
-
-		T currentColor = wallsBGColors.get(stable.nextInt(nbColors));
-		/* The index in the current streak */
-		int x = 0;
-		/* The length of the current color streak (<= 5) */
-		int nextBound = stable.nextInt(6);
 		final DungeonSymbol[][] rawMap = dungeon.getMap();
 
 		final int width = getWidth();
@@ -496,78 +479,78 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 					continue;
 				}
 
-				// This code must be consistent with IMapCell::toRawMapSymbol
-
-				switch (rms) {
-				case CHASM: {
-					backgroundColors[i][j] = chasmBG;
-					continue;
-				}
-				case DOOR: {
-					/*
-					 * Beware that the background of closed doors is changed later on in
-					 * 'closeDoors' (when called from the constructor).
-					 */
-					final IMapCell.Floor stack = (IMapCell.Floor) mc;
-					if (stack.hasAttribute(FloorAttribute.DOOR)) {
-						backgroundColors[i][j] = stack.getDoor().requiresKey() ? stable.getRandomElement(closedDoorsBG)
-								: colors.getOpenDoorsBG();
-						continue;
-					} else {
-						Global.errLog(Tags.GENERATION, "Expected a door at " + i + "," + j
-								+ ", but there's none. Working around it, but it's a bug.");
-					}
-				} //$FALL-THROUGH$
-				case FLOOR:
-				case GRASS:
-				case HIGH_GRASS:
-					final IMapCell.Floor floor = (IMapCell.Floor) mc;
-					final FloorTerrain lop = floor.getLiquidOrPlant();
-					if (lop != null && lop.kind == FloorTerrain.Kind.CHASM_NEIGHBOR)
-						backgroundColors[i][j] = chasmNeighborBG;
-					else
-						backgroundColors[i][j] = stable.getRandomElement(emptyBGColors);
-					continue;
-				case STAIR_DOWN:
-				case STAIR_UP:
-				case WALL: {
-					final IMapCell.Wall wall = (IMapCell.Wall) mc;
-					switch (wall.getWallKind()) {
-					case STATUE:
-						backgroundColors[i][j] = colors.getPedestalBG();
-						break;
-					case ALTAR:
-					case BOOKSHELF:
-					case CHEST:
-					case FORGE:
-					case ITEM_ON_RACK:
-					case STAIR:
-					case TEXT_NOTE:
-					case TORCH:
-					case VANILLA:
-						if (x == nextBound) {
-							x = 0;
-							currentColor = wallsBGColors.get(stable.nextInt(nbColors));
-							assert currentColor != null;
-							nextBound = stable.nextInt(6);
-						} else
-							x++;
-						backgroundColors[i][j] = currentColor;
-						break;
-					}
-					continue;
-				}
-				case SHALLOW_WATER:
-				case DEEP_WATER: {
-					final boolean shallow = rms == DungeonSymbol.SHALLOW_WATER;
-					backgroundColors[i][j] = colors.getWater(shallow, Layer.BG,
-							((IMapCell.Floor) mc).getLiquidOrPlant().i);
-					continue;
-				}
-				}
-				throw Utils.newUnmatchedISE(rms);
+				fillBGColor(rms, i, j, mc, stable, colorCenter.getLevelColors());
 			}
 		}
+	}
+
+	// This code must be consistent with IMapCell::toRawMapSymbol
+	public void fillBGColor(DungeonSymbol rms, int i, int j, IMapCell mc, RNG stable, ILevelColors<T> colors) {
+		switch (rms) {
+		case CHASM: {
+			backgroundColors[i][j] = colors.getChasm(Layer.BG);
+			return;
+		}
+		case DOOR: {
+			/*
+			 * Beware that the background of closed doors is changed later on in
+			 * 'closeDoors' (when called from the constructor).
+			 */
+			final IMapCell.Floor stack = (IMapCell.Floor) mc;
+			if (stack.hasAttribute(FloorAttribute.DOOR)) {
+				backgroundColors[i][j] = stack.getDoor().requiresKey()
+						? stable.getRandomElement(colors.getClosedDoorsBG())
+						: colors.getOpenDoorsBG();
+				return;
+			} else {
+				Global.errLog(Tags.GENERATION,
+						"Expected a door at " + i + "," + j + ", but there's none. Working around it, but it's a bug.");
+			}
+		} //$FALL-THROUGH$
+		case FLOOR:
+		case GRASS:
+		case HIGH_GRASS:
+			final IMapCell.Floor floor = (IMapCell.Floor) mc;
+			final FloorTerrain lop = floor.getLiquidOrPlant();
+			if (lop != null && lop.kind == FloorTerrain.Kind.CHASM_NEIGHBOR)
+				backgroundColors[i][j] = colors.getChasmNeighborBG();
+			else {
+				final List<T> emptyBGColors = colors.getFloorBG();
+				backgroundColors[i][j] = stable.getRandomElement(emptyBGColors);
+			}
+			return;
+		case STAIR_DOWN:
+		case STAIR_UP:
+		case WALL: {
+			final IMapCell.Wall wall = (IMapCell.Wall) mc;
+			switch (wall.getWallKind()) {
+			case STATUE:
+				backgroundColors[i][j] = colors.getPedestalBG();
+				return;
+			case ALTAR:
+			case BOOKSHELF:
+			case CHEST:
+			case FORGE:
+			case ITEM_ON_RACK:
+			case STAIR:
+			case TEXT_NOTE:
+			case TORCH:
+			case VANILLA:
+				final List<T> wallsBGColors = colors.getWalls(Layer.BG);
+				final int nbColors = wallsBGColors.size();
+				backgroundColors[i][j] = wallsBGColors.get(stable.nextInt(nbColors));
+				return;
+			}
+			throw Exceptions.newUnmatchedISE(wall.getWallKind());
+		}
+		case SHALLOW_WATER:
+		case DEEP_WATER: {
+			final boolean shallow = rms == DungeonSymbol.SHALLOW_WATER;
+			backgroundColors[i][j] = colors.getWater(shallow, Layer.BG, ((IMapCell.Floor) mc).getLiquidOrPlant().i);
+			return;
+		}
+		}
+		throw Utils.newUnmatchedISE(rms);
 	}
 
 	/** This method sets {@link #exit} and {@link #start}. */

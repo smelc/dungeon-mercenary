@@ -34,7 +34,7 @@ import com.hgames.core.item.armor.Armor;
 import com.hgames.core.item.armor.Armor.ArmorActionKind;
 import com.hgames.core.item.bomb.Bomb.BombActionKind;
 import com.hgames.core.item.bomb.Bomb.BombKind;
-import com.hgames.core.item.misc.MiscItemKind;
+import com.hgames.core.item.misc.MiscItem;
 import com.hgames.core.item.potion.Potion;
 import com.hgames.core.item.potion.Potion.PotionActionKind;
 import com.hgames.core.item.ring.Ring;
@@ -496,6 +496,8 @@ public interface IMessages extends com.hgames.rhogue.messages.IMessages {
 	 */
 	public String theFooIsUnaffectedByTheProjectile(IAnimate hit, ProjectileSpellKind psk);
 
+	public String theFooOpensTheLockedDoorWithAKey(IAnimate element);
+
 	/**
 	 * @param psk
 	 *            The projectile kind or null for {@link SpellKind#DRAGON_BREATH}.
@@ -943,7 +945,7 @@ public interface IMessages extends com.hgames.rhogue.messages.IMessages {
 	 * @param k
 	 * @return A string of the form "A foo"
 	 */
-	public String someMiscItemKind(MiscItemKind k);
+	public String someMiscItem(MiscItem mi);
 
 	/**
 	 * @param level

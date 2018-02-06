@@ -81,7 +81,7 @@ public class ItemPresenter<C> implements com.hgames.rhogue.item.ItemPresenter<It
 		}
 		case MISC: {
 			final MiscItem mi = (MiscItem) item;
-			buf.append(Utils.capitalizeFirst(msgs.someMiscItemKind(mi.getMiscItemKind())));
+			buf.append(Utils.capitalizeFirst(msgs.someMiscItem(mi)));
 			break;
 		}
 		case POTION: {

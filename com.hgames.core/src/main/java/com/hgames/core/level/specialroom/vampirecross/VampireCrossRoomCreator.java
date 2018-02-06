@@ -133,9 +133,7 @@ public class VampireCrossRoomCreator<T> extends AbstractSpecialRoomCreator<T> {
 					throw Utils.newUnmatchedMapCellKind(neighbor);
 				}
 			}
-			/*
-			 * There's a cell in the cross that has no cardinal neighbor floor.
-			 */
+			/* There's a cell in the cross that has no cardinal neighbor floor. */
 			return null;
 		}
 		return new ListZone(result);
@@ -153,6 +151,9 @@ public class VampireCrossRoomCreator<T> extends AbstractSpecialRoomCreator<T> {
 					switch (fa) {
 					case BARREL:
 					case ITEM:
+						assert false : "There should be no barrel nor item yet in an available room";
+						/* Those are okay */
+						break;
 					case PASSIVE_TRAP:
 						/* Those are okay */
 						break;

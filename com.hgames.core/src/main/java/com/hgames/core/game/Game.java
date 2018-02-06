@@ -13,6 +13,7 @@ import com.hgames.core.Colors;
 import com.hgames.core.Global;
 import com.hgames.core.IGameMenusManager;
 import com.hgames.core.InRightPartElement;
+import com.hgames.core.ItemOrTrap;
 import com.hgames.core.MustRunnable;
 import com.hgames.core.PathChoosingMode;
 import com.hgames.core.SizeManager;
@@ -34,10 +35,12 @@ import com.hgames.core.gridelement.IMapCell;
 import com.hgames.core.gridelement.IMapCell.Floor.FloorAttribute;
 import com.hgames.core.gridelement.IMapCell.Wall;
 import com.hgames.core.gridelement.IMapCellAffector;
+import com.hgames.core.gridelement.floor.IDoor;
 import com.hgames.core.item.Item;
 import com.hgames.core.item.ItemPresenter;
 import com.hgames.core.item.inventory.IInventory;
 import com.hgames.core.item.inventory.InventoryAddResult;
+import com.hgames.core.item.misc.Key;
 import com.hgames.core.item.spell.Spell;
 import com.hgames.core.item.weapon.Weapon.WeaponKind;
 import com.hgames.core.level.BarrelKind;
@@ -76,6 +79,7 @@ import com.hgames.lib.color.IColor;
 import com.hgames.rhogue.Tags;
 import com.hgames.rhogue.game.IMessageService;
 import com.hgames.rhogue.generation.map.Dungeon;
+import com.hgames.rhogue.generation.map.DungeonSymbol;
 
 import squidpony.panel.IColoredString;
 import squidpony.panel.ISquidPanel;
@@ -260,7 +264,7 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 			final Team bit = bumpedInto.getTeam();
 			if (et == bit || et == Team.NEUTRAL) {
 				if (player && !dry)
-					getMessageService().write(global.messages.yourTeammateLikesThisCaress());
+					getMessageService().write(getMessages().yourTeammateLikesThisCaress());
 				/*
 				 * Because monsters should not bump into team members (or neutrals), tell caller
 				 * it did nothing in case of monsters too.
@@ -293,8 +297,8 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 		case BUMP_BARREL: {
 			if (player && !dry) {
 				final boolean keyboardAvail = isKeyboardAvailable();
-				getMessageService().write(global.messages
-						.youBumpIntoTheBarrel(((BumpBarrelMoveResolution) imr).barrelKind, keyboardAvail));
+				getMessageService().write(
+						getMessages().youBumpIntoTheBarrel(((BumpBarrelMoveResolution) imr).barrelKind, keyboardAvail));
 			}
 			return TryMoveResult.NOT_CONSUMED;
 		}
@@ -338,41 +342,15 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 			final BumpInanimateFilledRackMoveResolution bifrmr = (BumpInanimateFilledRackMoveResolution) imr;
 			return moveService.bumpIntoWall(element, bifrmr.wall, dry);
 		}
-		case CAN_GO:
+		case CAN_GO: {
 			if (!dry)
 				ai.setLastMoveDirection(d);
 			final CanGoMoveResolution cgmr = (CanGoMoveResolution) imr;
 			final Coord dest = cgmr.dest;
 			@SuppressWarnings("unchecked")
 			final Level<T> current = (Level<T>) element.getLevel();
-			if (!dry && cgmr.iot != null) {
-				if (cgmr.iot.isItem()) {
-					final Item item = (Item) cgmr.iot;
-					if (item.shouldAutoPick()) {
-						final boolean done = pickup(element, item, element.isPlayer());
-						if (done) {
-							{
-								final IMapCell.Floor stack = (IMapCell.Floor) current.grid.map[dest.x][dest.y];
-								// Got broken once in a dash,
-								// while this code was after the IEventHandler.
-								// Don't understand how it could happen.
-								// Hence putting the handlers after, as it seems
-								// better
-								// anyway.
-								assert stack.getOnFloor() == item;
-								stack.remove(false, true, false);
-								current.grid.update(dest.x, dest.y);
-								flyToInventory(current, dest, item);
-							}
-							/* Notify event handlers */
-							current.getEventHandler().pickup(this, current, element, item, dest);
-						}
-					}
-				} else {
-					assert cgmr.iot.isTrap();
-					throw Utils.newImplementMeISE();
-				}
-			}
+			pickItemOrTriggerTrapIfAny(current, element, cgmr.iot, dest, dry);
+			openLockedDoorIfAny(current, current.getMapCellAt(dest), element, dest, dry);
 			/* Do the move */
 			final Coord src = element.toCoord();
 			final boolean pullOrPush = cgmr.pullOrPush != null && !cgmr.pullOrPush.isEmpty();
@@ -380,7 +358,7 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 			final boolean pull = pullOrPush ? !push : false;
 			if (!dry && pullOrPush)
 				getMessageService()
-						.write(global.messages.youPullOrPushTheBarrels(pull ? true : false, cgmr.pullOrPush.size()));
+						.write(getMessages().youPullOrPushTheBarrels(pull ? true : false, cgmr.pullOrPush.size()));
 			if (!dry) {
 				if (!pullOrPush || pull) {
 					/* Do the move first */
@@ -411,12 +389,13 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 				}
 			}
 			return TryMoveResult.CONSUMED;
+		}
 		case CANNOT_GO: {
 			return TryMoveResult.NOT_CONSUMED;
 		}
 		case CANNOT_MOVE_BARREL: {
 			if (player && !dry)
-				getMessageService().write(global.messages.youCannotPullOrPushTheBarrels());
+				getMessageService().write(getMessages().youCannotPullOrPushTheBarrels());
 			return TryMoveResult.NOT_CONSUMED;
 		}
 		case DIVE_INTO_DEPTHS_QUESTION: {
@@ -431,6 +410,77 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 		}
 		}
 		throw Utils.newUnmatchedISE(imr.getKind());
+	}
+
+	/**
+	 * @param animte
+	 *            The animate doing the move, may NOT be in on {@code iot} yet!
+	 * @param iot
+	 * @param coord
+	 *            Where {@code iot} is.
+	 */
+	private void pickItemOrTriggerTrapIfAny(Level<T> level, IAnimate animate, ItemOrTrap iot, Coord coord,
+			boolean dry) {
+		if (dry || iot == null)
+			return;
+		if (iot.isItem()) {
+			final Item item = (Item) iot;
+			if (item.shouldAutoPick()) {
+				final boolean done = pickup(animate, item, animate.isPlayer());
+				if (done) {
+					{
+						final IMapCell.Floor stack = (IMapCell.Floor) level.grid.map[coord.x][coord.y];
+						// Got broken once in a dash, while this code was after the IEventHandler.
+						// Don't understand how it could happen. Hence putting the handlers after, as it
+						// seems better anyway.
+						assert stack.getOnFloor() == item;
+						stack.remove(false, true, false);
+						level.grid.update(coord.x, coord.y);
+						flyToInventory(level, coord, item);
+					}
+					/* Notify event handlers */
+					level.getEventHandler().pickup(this, level, animate, item, coord);
+				}
+			}
+		} else {
+			assert iot.isTrap();
+			throw Utils.newImplementMeISE();
+		}
+	}
+
+	/**
+	 * @param current
+	 * @param mc
+	 * @param element
+	 * @param coord
+	 *            The coordinate of the door (not the coordinate of {@code element}
+	 *            yet)
+	 * @param dry
+	 */
+	private void openLockedDoorIfAny(Level<T> current, IMapCell mc, IAnimate element, Coord coord,
+			boolean dry) {
+		switch (mc.getMapCellKind()) {
+		case CHASM:
+		case WALL:
+			return;
+		case FLOOR:
+			final IMapCell.Floor floor = (IMapCell.Floor) mc;
+			if (!floor.hasKeyForLockedDoor(element.getInventory()))
+				return;
+			if (!dry) {
+				final IDoor door = floor.getDoor();
+				final Key key = door.getKey();
+				element.getInventory().removeNonStackable(key);
+				assert current.equals(element.getLevel());
+				if (Boolean.TRUE.equals(current.getFovService().visibleByPlayersFOV(element.toCoord())))
+					getMessageService().write(getMessages().theFooOpensTheLockedDoorWithAKey(element));
+				/* Unlock the door */
+				door.setKey(null);
+				current.fillBGColor(DungeonSymbol.DOOR, coord.x, coord.y, floor, stable, colorCenter.getLevelColors());
+			}
+			return;
+		}
+		throw Utils.newUnmatchedMapCellKind(mc);
 	}
 
 	@Override

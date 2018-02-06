@@ -667,6 +667,17 @@ public abstract class SkeletalInventory implements IInventory {
 			}
 		}
 
+		{
+			final List<MiscItem> miscs = getMiscs();
+			if (miscs != null) {
+				final int nbm = miscs.size();
+				for (int i = 0; i < nbm; i++) {
+					final MiscItem mi = miscs.get(i);
+					result.add(new InventoryItemDisplay<IColor>(mi, ip.presentIColor(mi, 1)));
+				}
+			}
+		}
+
 		if (result.isEmpty()) {
 			/* Put a placeholder */
 			result.add(new InventoryItemDisplay<IColor>(new IColoredString.Impl<IColor>(msg.emptyInventory(),

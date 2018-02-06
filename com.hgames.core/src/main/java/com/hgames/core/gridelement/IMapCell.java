@@ -25,6 +25,7 @@ import com.hgames.core.gridelement.floor.IFloorFeature;
 import com.hgames.core.gridelement.floor.IFloorFeature.FloorFeatureKind;
 import com.hgames.core.item.IRunics;
 import com.hgames.core.item.Item;
+import com.hgames.core.item.inventory.IInventory;
 import com.hgames.core.level.BarrelKind;
 import com.hgames.core.level.specialroom.poisonous.PoisonousAreaKind;
 import com.hgames.core.monster.IGuardable;
@@ -339,6 +340,11 @@ public interface IMapCell extends com.hgames.rhogue.grid.IMapCell, Serializable 
 					return true;
 			}
 			return false;
+		}
+
+		public boolean hasKeyForLockedDoor(/* @Nullable */ IInventory inventory) {
+			final IDoor door = getDoor();
+			return door != null && door.openedBy(inventory);
 		}
 
 		@Override
