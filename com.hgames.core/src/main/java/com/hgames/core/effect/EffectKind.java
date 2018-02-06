@@ -480,6 +480,24 @@ public enum EffectKind {
 				break;
 			}
 			break;
+		case TELEPATHY:
+			switch (client) {
+			case DESCRIPTION_TEXT:
+			case STATUS_PANEL_BAR_TEXT_PLAYER:
+				return com.hgames.lib.color.Colors.WHITE;
+			case STATUS_PANEL_BAR_LEFT:
+				return Colors.TELEPATHY_LEFT;
+			case STATUS_PANEL_BAR_RIGHT:
+				return Colors.TELEPATHY_RIGHT;
+			case STATUS_PANEL_BAR_TEXT_MONSTER:
+				return Colors.TELEPATHY;
+			case MAP_OVERLAY:
+			case ORIGINAL:
+			case TINT:
+				assert false;
+				break;
+			}
+			break;
 		case BLOOD_LUST:
 		case MASTER_OF_RATS_POISONOUS:
 		case MONOCHROMATISM:
@@ -487,7 +505,6 @@ public enum EffectKind {
 		case PERMANENTLY_TELEPATHIC:
 		case SPECIAL_ATTACK_COOLDOWN:
 		case STONE_HEART:
-		case TELEPATHY:
 		case TOTEM_FURY:
 		case TOTEM_HASTE:
 		case TOTEM_REGENERATION:
