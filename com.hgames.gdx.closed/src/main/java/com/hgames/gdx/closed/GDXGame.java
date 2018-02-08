@@ -79,7 +79,6 @@ import com.hgames.gdx.closed.screen.GameScreen;
 import com.hgames.lib.color.IColor;
 import com.hgames.lib.color.ImmutableIColor;
 import com.hgames.rhogue.Tags;
-import com.hgames.rhogue.game.ILevelService;
 import com.hgames.rhogue.game.IMessageService;
 import com.hgames.rhogue.game.IPlayerService;
 
@@ -920,11 +919,6 @@ public final class GDXGame extends Game<Color> {
 		else
 			desc = description;
 		return new HighScore.Impl(extras.getScore(), date[0] + "-" + date[1] + "-" + date[2], -1, -1, null, desc);
-	}
-
-	@Override
-	public ILevelService<Level<Color>> getLevelService() {
-		throw Utils.newImplementMeISE();
 	}
 
 	@Override

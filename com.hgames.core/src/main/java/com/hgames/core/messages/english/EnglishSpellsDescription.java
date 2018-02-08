@@ -513,6 +513,12 @@ public class EnglishSpellsDescription {
 		buf.addText(" will raise and be under your command!");
 		buf.addEmptyLine();
 		describeCooldownAndCooldownBoost(buf, booster, spell, thisOrYour);
+		buf.addText(" In addition, it would increase the number of skeletons you can simultaneously control from ");
+		final int effectiveLevel = spell.getEffectiveLevel();
+		buf.addText(String.valueOf(SpellKind.getMaxSkeletons(effectiveLevel)), POSITIVE);
+		buf.addText(" to ");
+		buf.addText(String.valueOf(SpellKind.getMaxSkeletons(effectiveLevel + 1)), POSITIVE);
+		buf.addText(".");
 	}
 
 	private void describeSlowness(ColoredStringList<IColor> buf, RunicKind booster, Spell spell, boolean thisOrYour) {

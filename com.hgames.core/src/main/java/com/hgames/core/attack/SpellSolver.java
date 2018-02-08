@@ -1,6 +1,7 @@
 package com.hgames.core.attack;
 
 import java.util.ArrayList;
+import java.util.EnumSet;
 import java.util.HashMap;
 import java.util.Iterator;
 import java.util.List;
@@ -37,6 +38,7 @@ import com.hgames.core.gridelement.IAnimate;
 import com.hgames.core.gridelement.IMapCell;
 import com.hgames.core.gridelement.IMapCell.Floor;
 import com.hgames.core.gridelement.IMapCell.Floor.FloorAttribute;
+import com.hgames.core.gridelement.UnsafeMapCell;
 import com.hgames.core.gridelement.floor.FloorTerrain;
 import com.hgames.core.group.IGroup;
 import com.hgames.core.item.IRunic.RunicKind;
@@ -67,6 +69,7 @@ import com.hgames.lib.color.Colors;
 import com.hgames.lib.color.IColor;
 import com.hgames.lib.color.ImmutableIColor;
 import com.hgames.rhogue.Tags;
+import com.hgames.rhogue.game.ILevelService;
 
 import squidpony.squidgrid.Direction;
 import squidpony.squidgrid.iterator.SquidIterators;
@@ -830,9 +833,7 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 		final Coord attacker_c = attacker.toCoord();
 		/* From where the skeleton is taken */
 		final Coord taken;
-		/*
-		 * Where the skeleton appears (either 'taken' or a cell adjacent to it)
-		 */
+		/* Where the skeleton appears (either 'taken' or a cell adjacent to it) */
 		final Coord appears;
 
 		@SuppressWarnings("unchecked")
@@ -844,6 +845,11 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 		if (attacker.isPlayer()) {
 			if (target == null)
 				return false;
+			final int maxSks = SpellKind.getMaxSkeletons(spell.getEffectiveLevel());
+			if (maxSks <= getNumberOfAllies(attacker, EnumSet.of(MKind.SKELETON))) {
+				addInfo(game.getMessages().youCannotRaiseAnAdditional(MKind.SKELETON, maxSks));
+				return false;
+			}
 			final IMapCell mc = level.getMapCellAt(target);
 			if (mc == null)
 				return false;
@@ -1484,6 +1490,31 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 			return 3;
 	}
 
+	/**
+	 * @param player
+	 * @param kinds
+	 * @return The number of allies of {@code player} whose kind is in
+	 *         {@link kinds}.
+	 */
+	private int getNumberOfAllies(IAnimate player, EnumSet<MKind> kinds) {
+		if (!player.isPlayer()) {
+			assert false;
+			return 0;
+		}
+		@SuppressWarnings("unchecked")
+		final Level<T> current = (Level<T>) player.getLevel();
+		if (current == null)
+			return 0;
+		final ILevelService<Level<T>> ls = game.getLevelService();
+		final Team pteam = player.getTeam();
+		int result = getNumberOfAllies(pteam, current, false, kinds);
+		if (current.start != null)
+			result += getNumberOfAllies(pteam, ls.getDestination(current, current.start, false), false, kinds);
+		if (current.exit != null)
+			result += getNumberOfAllies(pteam, ls.getDestination(current, current.exit, false), false, kinds);
+		return result;
+	}
+
 	private MonsterSpellTargetChooser getTargetChooser() {
 		if (targetChooser == null) {
 			targetChooser = game.getGlobal().getPool().obtainTargetChooser();
@@ -1493,5 +1524,32 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 			targetChooser.target = attacked;
 		}
 		return targetChooser;
+	}
+
+	private static int getNumberOfAllies(Team team, /* @Nullable */ Level<?> level, boolean considerOwnTeamAsAlly,
+			EnumSet<MKind> mkinds) {
+		if (level == null || mkinds.isEmpty())
+			return 0;
+		else {
+			final Union<Coord> union = level.getAlliesOf(team, considerOwnTeamAsAlly);
+			if (union == null)
+				return 0;
+			int result = 0;
+			for (Coord coord : union) {
+				final IMapCell mc = level.getMapCellAt(coord);
+				if (mc == null) {
+					assert false;
+					continue;
+				}
+				final IAnimate walker = UnsafeMapCell.getWalker(mc);
+				if (walker == null) {
+					assert false;
+					continue;
+				}
+				if (mkinds.contains(walker.getMonsterKind()))
+					result++;
+			}
+			return result;
+		}
 	}
 }

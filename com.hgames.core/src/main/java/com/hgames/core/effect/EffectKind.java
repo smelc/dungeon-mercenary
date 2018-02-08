@@ -421,6 +421,7 @@ public enum EffectKind {
 			}
 			break;
 		case SLOWNESS:
+		case TOTEM_SLOWNESS:
 			switch (client) {
 			case DESCRIPTION_TEXT:
 			case STATUS_PANEL_BAR_TEXT_MONSTER:
@@ -510,7 +511,6 @@ public enum EffectKind {
 		case TOTEM_FURY:
 		case TOTEM_HASTE:
 		case TOTEM_REGENERATION:
-		case TOTEM_SLOWNESS:
 		case TOTEM_TOUGHNESS:
 			break;
 		}

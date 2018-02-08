@@ -20,7 +20,6 @@ import com.badlogic.gdx.scenes.scene2d.ui.VerticalGroup;
 import com.badlogic.gdx.utils.Array;
 import com.badlogic.gdx.utils.SnapshotArray;
 import com.hgames.core.Global;
-import com.hgames.core.SquidLibCandidate;
 import com.hgames.core.panel.SkeletalButtonsMenu;
 import com.hgames.gdx.closed.actor.HInMenuButton;
 import com.hgames.rhogue.Tags;
@@ -83,7 +82,6 @@ import squidpony.squidgrid.gui.gdx.UIUtil.CornerStyle;
  * 
  * @author smelC
  */
-@SquidLibCandidate
 public abstract class TextMenu<T extends Color> extends SkeletalButtonsMenu<T> {
 
 	/**

@@ -119,7 +119,7 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 
 	protected MapPanels<T> map;
 
-	protected final Map<Integer, Level<T>> depthToLevel = new HashMap<Integer, Level<T>>();
+	protected transient GameLevelService<T> levelService;
 
 	/** The level of the players, and the levels before and after them */
 	protected final Set<Level<T>> toSchedule = new HashSet<Level<T>>();
@@ -144,6 +144,7 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 		this.ac = gi.ac;
 		this.ppt = new PrePlayerTurn<T>(this);
 		this.extras = new GameExtras<T>(this, save == null ? 0 : save.score);
+		this.levelService = new GameLevelService<T>(this);
 		this.moveService = new GameMoveService<T>(this, save);
 
 		if (gi.global == null || gi.icf == null || gi.lg == null)
@@ -191,7 +192,7 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 					throw new UnbuildableLevel("Cannot place player: " + player);
 			}
 		} else {
-			this.depthToLevel.putAll(save.depthToLevel);
+			levelService.putAll(save.depthToLevel);
 			final Level<T> current = getCurrentLevel();
 			colorCenter.setLevelColors(lg.getGridColors(current.depth));
 			/*
@@ -209,7 +210,7 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 			 */
 			if (Level.STARTING_DEPTH < current.depth) {
 				/* Reinitialize previous level */
-				final Level<T> prev = this.depthToLevel.get(current.depth - 1);
+				final Level<T> prev = levelService.getLevelAtDepth(current.depth - 1);
 				if (prev != null) {
 					prev.reinit(buildReinitLevelInput(prev), players, stable, global.detailRNG);
 					toSchedule.add(prev);
@@ -218,7 +219,7 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 			}
 			if (current.depth < Level.MAX_DEPTH) {
 				/* Reinitialize next level */
-				final Level<T> next = this.depthToLevel.get(current.depth + 1);
+				final Level<T> next = levelService.getLevelAtDepth(current.depth + 1);
 				if (next != null) {
 					next.reinit(buildReinitLevelInput(next), players, stable, global.detailRNG);
 					toSchedule.add(next);
@@ -779,6 +780,11 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 	}
 
 	@Override
+	public GameLevelService<T> getLevelService() {
+		return levelService;
+	}
+
+	@Override
 	public IGameMoveService<T> getMoveService() {
 		return moveService;
 	}
@@ -822,20 +828,16 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 
 	@Override
 	public Save<T> toSave() {
-		return new Save<T>(Global.VERSION, lg, stable, scheduler, getPlayerService().getStates(), depthToLevel,
-				extras.getScore(), moveService.getToAddToNewDepth());
+		return new Save<T>(Global.VERSION, lg, stable, scheduler, getPlayerService().getStates(),
+				levelService.getSavedState(), extras.getScore(), moveService.getToAddToNewDepth());
 	}
 
 	void todoAfterLevelCreation(Level<T> level) {
-		depthToLevel.put(level.depth, level);
+		levelService.put(level.depth, level);
 		final boolean added = toSchedule.add(level);
 
 		if (added)
 			level.handleScheduleChange(this, true);
-	}
-
-	/* @Nullable */ Level<T> getLevelAtDepth(int depth) {
-		return depthToLevel.get(depth);
 	}
 
 	protected final Map<InRightPartElement, Coord> rpeToCoord = new HashMap<InRightPartElement, Coord>(8);

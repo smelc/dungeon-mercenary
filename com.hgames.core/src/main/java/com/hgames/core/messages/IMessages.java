@@ -171,6 +171,8 @@ public interface IMessages extends com.hgames.rhogue.messages.IMessages {
 
 	public IColoredString<IColor> youCannotCastThisSpellYet(/* @Nullable */ SpellKind sk, int cooldown);
 
+	public String youCannotRaiseAnAdditional(MKind mkind, int max);
+
 	/**
 	 * @param exactlyOne
 	 *            Whether exactly one item must be unequipped to wield

@@ -519,6 +519,17 @@ public final class EnglishMessages extends MessagesSkeleton {
 	}
 
 	@Override
+	public String youCannotRaiseAnAdditional(MKind mkind, int max) {
+		final StringBuilder result = new StringBuilder();
+		result.append("You cannot raise an additional ");
+		result.append(presentMonsterKind(mkind));
+		result.append(", because you control ");
+		result.append(String.valueOf(max));
+		result.append(" of them already.");
+		return result.toString();
+	}
+
+	@Override
 	public String youNeedToUnequip(boolean exactlyOne, ItemWithRunics toUnequip) {
 		final StringBuilder result = new StringBuilder();
 		if (toUnequip == null)
@@ -3978,7 +3989,7 @@ public final class EnglishMessages extends MessagesSkeleton {
 		case SPECIAL_ATTACK_COOLDOWN:
 			return "special attack";
 		case SLOWNESS:
-			return pastPerfect ? "slowed" : "slowness";
+			return pastPerfect ? "slowed down" : "slowness";
 		case STONE_HEART:
 			return "heart of stone";
 		case TELEPATHY:

@@ -562,6 +562,16 @@ public interface Spell extends Item, ItemWithRunics, DistanceItem, Serializable 
 			throw Utils.newUnmatchedISE(sk);
 		}
 
+		/**
+		 * @param effectiveLevel
+		 * @return The maximum of skeletons that can be simultaneously commanded with
+		 *         {@link SpellKind#RAISE_SKELETON}.
+		 */
+		public static int getMaxSkeletons(int effectiveLevel) {
+			/* -3 so that the spell's effective level can be passed. max is a defense. */
+			return Math.max(3, (effectiveLevel * 3) - 3);
+		}
+
 		private static int getVampirismAmount(int level) {
 			return (getFireboltOrSlayingDamage(true, level) / 3) * 2;
 		}
