@@ -48,10 +48,12 @@ public class Colors {
 	public static final IColor REGENERATION = LIFE;
 	public static final IColor SHOOTER = PROTECTION;
 	public static final IColor SLOWNESS = new ImmutableIColor(255, 153, 200);
+	public static final IColor SLOWNESS_LEFT = new ImmutableIColor(255, 153, 200);
+	public static final IColor SLOWNESS_RIGHT = new ImmutableIColor(145, 56, 108);
 	public static final IColor STONE_HEART = new ImmutableIColor(137, 137, 137);
 	public static final IColor STONE_HEART_DARKER = ImmutableIColor.newUniformOpaque(67);
 	public static final IColor TELEPATHY = new ImmutableIColor(25, 75, 215);
-	public static final IColor TELEPATHY_LEFT = new ImmutableIColor(103, 127, 194);
+	public static final IColor TELEPATHY_LEFT = new ImmutableIColor(40, 86, 219);
 	public static final IColor TELEPATHY_RIGHT = new ImmutableIColor(20, 45, 116);
 	public static final IColor TOMBS = ImmutableIColor.newUniformOpaque(65);
 	public static final IColor TORCHES = new ImmutableIColor(255, 0, 0);

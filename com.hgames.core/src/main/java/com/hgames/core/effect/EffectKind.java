@@ -338,59 +338,6 @@ public enum EffectKind {
 				break;
 			}
 			break;
-		case PROTECTION:
-			switch (client) {
-			case DESCRIPTION_TEXT:
-			case TINT:
-				return Colors.PROTECTION;
-			case STATUS_PANEL_BAR_TEXT_MONSTER:
-			case STATUS_PANEL_BAR_TEXT_PLAYER:
-				return com.hgames.lib.color.Colors.WHITE;
-			case STATUS_PANEL_BAR_LEFT:
-			case STATUS_PANEL_BAR_RIGHT:
-				return Colors.PROTECTION;
-			case MAP_OVERLAY:
-				assert false;
-				break;
-			case ORIGINAL:
-				break;
-			}
-			break;
-		case SLOWNESS:
-			switch (client) {
-			case DESCRIPTION_TEXT:
-			case TINT:
-				return Colors.SLOWNESS;
-			case STATUS_PANEL_BAR_TEXT_MONSTER:
-			case STATUS_PANEL_BAR_TEXT_PLAYER:
-				return com.hgames.lib.color.Colors.WHITE;
-			case MAP_OVERLAY:
-				assert false;
-				break;
-			case ORIGINAL:
-			case STATUS_PANEL_BAR_LEFT:
-			case STATUS_PANEL_BAR_RIGHT:
-				break;
-			}
-			break;
-		case PARALYSIS:
-			switch (client) {
-			case DESCRIPTION_TEXT:
-			case TINT:
-				return RunicKind.PARALYSIS.getColor();
-			case STATUS_PANEL_BAR_LEFT:
-				return PARALYSIS_ACTIVE;
-			case STATUS_PANEL_BAR_RIGHT:
-				return PARALYSIS_DONE;
-			case STATUS_PANEL_BAR_TEXT_MONSTER:
-				return Colors.PARALYSIS_MONSTER_TEXT; // on red background
-			case STATUS_PANEL_BAR_TEXT_PLAYER:
-				return com.hgames.lib.color.Colors.WHITE; // on pinkish background
-			case MAP_OVERLAY:
-			case ORIGINAL:
-				break;
-			}
-			break;
 		case FURY:
 			switch (client) {
 			case DESCRIPTION_TEXT:
@@ -418,6 +365,25 @@ public enum EffectKind {
 				break;
 			}
 			break;
+		case HATCHING:
+		case LAYING_EGG:
+			switch (client) {
+			case DESCRIPTION_TEXT:
+			case STATUS_PANEL_BAR_LEFT:
+				return Colors.HATCHING_LAYING_EGG_LEFT;
+			case STATUS_PANEL_BAR_RIGHT:
+				return Colors.HATCHING_LAYING_EGG_RIGHT;
+			case STATUS_PANEL_BAR_TEXT_MONSTER:
+				return com.hgames.lib.color.Colors.GREEN;
+			case ORIGINAL:
+				break;
+			case MAP_OVERLAY:
+			case STATUS_PANEL_BAR_TEXT_PLAYER:
+			case TINT:
+				assert false;
+				break;
+			}
+			break;
 		case MANY_COLORS:
 			switch (client) {
 			case DESCRIPTION_TEXT:
@@ -436,22 +402,58 @@ public enum EffectKind {
 				break;
 			}
 			break;
-		case HATCHING:
-		case LAYING_EGG:
+		case PROTECTION:
 			switch (client) {
 			case DESCRIPTION_TEXT:
-			case STATUS_PANEL_BAR_LEFT:
-				return Colors.HATCHING_LAYING_EGG_LEFT;
-			case STATUS_PANEL_BAR_RIGHT:
-				return Colors.HATCHING_LAYING_EGG_RIGHT;
+			case TINT:
+				return Colors.PROTECTION;
 			case STATUS_PANEL_BAR_TEXT_MONSTER:
-				return com.hgames.lib.color.Colors.GREEN;
+			case STATUS_PANEL_BAR_TEXT_PLAYER:
+				return com.hgames.lib.color.Colors.WHITE;
+			case STATUS_PANEL_BAR_LEFT:
+			case STATUS_PANEL_BAR_RIGHT:
+				return Colors.PROTECTION;
+			case MAP_OVERLAY:
+				assert false;
+				break;
 			case ORIGINAL:
 				break;
-			case MAP_OVERLAY:
-			case STATUS_PANEL_BAR_TEXT_PLAYER:
+			}
+			break;
+		case SLOWNESS:
+			switch (client) {
+			case DESCRIPTION_TEXT:
+			case STATUS_PANEL_BAR_TEXT_MONSTER:
 			case TINT:
+				return Colors.SLOWNESS;
+			case STATUS_PANEL_BAR_TEXT_PLAYER:
+				return com.hgames.lib.color.Colors.WHITE;
+			case MAP_OVERLAY:
 				assert false;
+				break;
+			case STATUS_PANEL_BAR_LEFT:
+				return Colors.SLOWNESS_LEFT;
+			case STATUS_PANEL_BAR_RIGHT:
+				return Colors.SLOWNESS_RIGHT;
+			case ORIGINAL:
+				break;
+			}
+			break;
+		case PARALYSIS:
+			switch (client) {
+			case DESCRIPTION_TEXT:
+			case TINT:
+				return RunicKind.PARALYSIS.getColor();
+			case STATUS_PANEL_BAR_LEFT:
+				return PARALYSIS_ACTIVE;
+			case STATUS_PANEL_BAR_RIGHT:
+				return PARALYSIS_DONE;
+			case STATUS_PANEL_BAR_TEXT_MONSTER:
+				return Colors.PARALYSIS_MONSTER_TEXT; // on red background
+			case STATUS_PANEL_BAR_TEXT_PLAYER:
+				return com.hgames.lib.color.Colors.WHITE; // on pinkish background
+			case MAP_OVERLAY:
+			case ORIGINAL:
 				break;
 			}
 			break;
