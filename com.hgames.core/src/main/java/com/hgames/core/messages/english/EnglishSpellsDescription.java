@@ -494,7 +494,9 @@ public class EnglishSpellsDescription {
 				" is so old that its origins are lost. Dark elves claim they invented it, but chaos admirers claim their god is the sole master of this spell; so who knows…");
 		buf.addText(" When cast, the target is ");
 		buf.addColoredText("instantly killed", POSITIVE);
-		buf.addText(".");
+		buf.addText(" and you ");
+		buf.addText("suffer as many damage", NEGATIVE);
+		buf.addText(" as the target (leaving you at a minimum of one hit point).");
 		buf.addEmptyLine();
 		describeCooldownAndCooldownBoost(buf, booster, spell, thisOrYour);
 	}

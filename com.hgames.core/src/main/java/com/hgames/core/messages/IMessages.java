@@ -647,6 +647,8 @@ public interface IMessages extends com.hgames.rhogue.messages.IMessages {
 
 	public String theWhatFallsIntoTheChasm(Movable addable);
 
+	public String theFooGrimacesAsHeCastsQuietus(IAnimate attacker);
+
 	/**
 	 * @param attacker
 	 * @param attacked

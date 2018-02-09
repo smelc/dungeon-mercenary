@@ -2560,6 +2560,20 @@ public final class EnglishMessages extends MessagesSkeleton {
 	}
 
 	@Override
+	public String theFooGrimacesAsHeCastsQuietus(IAnimate attacker) {
+		final StringBuilder result = new StringBuilder();
+		if (attacker.isPlayer())
+			result.append("You wince in pain as you feel quietus' feedback");
+		else {
+			result.append("The ");
+			result.append(presentMonsterKind(attacker.getMonsterKind()));
+			result.append(" winces in pain");
+		}
+		result.append(".");
+		return result.toString();
+	}
+
+	@Override
 	public String theFooGrimacesAsHeHitsTheDefenseOfBlah(IAnimate attacker, boolean armorOrShield, IAnimate attacked) {
 		final StringBuilder result = new StringBuilder();
 		if (attacker.isPlayer()) {

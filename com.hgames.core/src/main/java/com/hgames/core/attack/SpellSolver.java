@@ -1175,9 +1175,13 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 				addInfo(game.getMessages().theFooIsAffectedOrNotByTheBeamFiredBy(spellTarget, bsk, attacker, affected));
 		}
 		if (affected) {
+			final int taken = spellTarget.getHealth();
 			spellTarget.kill();
 			addKill(spellTarget);
 			addDoNotTellKill(spellTarget);
+			attacker.setHealth(Math.max(1, attacker.getHealth() - taken));
+			if (visibleByPlayersFOV(spellTarget))
+				addInfo(game.getMessages().theFooGrimacesAsHeCastsQuietus(attacker));
 		}
 		return affected || player;
 	}
