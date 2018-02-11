@@ -7,8 +7,10 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
+import com.hgames.core.Global;
 import com.hgames.core.Utils;
 import com.hgames.core.mutprimitive.MutableBoolean;
+import com.hgames.rhogue.Tags;
 
 import squidpony.panel.IColoredString;
 import squidpony.panel.IMarkup;
@@ -22,8 +24,8 @@ import squidpony.panel.IMarkup;
 public class SkeletalButtonsMenu<T> {
 
 	/**
-	 * The color to use to paint the background (outside buttons). Or
-	 * {@code null} to disable background coloring.
+	 * The color to use to paint the background (outside buttons). Or {@code null}
+	 * to disable background coloring.
 	 */
 	public /* @Nullable */ T bgColor;
 
@@ -40,8 +42,7 @@ public class SkeletalButtonsMenu<T> {
 	public /* @Nullable */ T insideButtonBGColor;
 
 	/**
-	 * The color for the margin around buttons, or {@code null} to disable
-	 * painting.
+	 * The color for the margin around buttons, or {@code null} to disable painting.
 	 */
 	public /* @Nullable */ T buttonsBorderColor;
 
@@ -52,29 +53,33 @@ public class SkeletalButtonsMenu<T> {
 	public /* @Nullable */ T shortcutCharacterColor;
 
 	/**
-	 * The color of the focused/default element, i.e. the element selected if
-	 * the player presses Enter.
+	 * The color of the focused/default element, i.e. the element selected if the
+	 * player presses Enter.
 	 */
 	public /* @Nullable */ T focusColor;
 
 	/**
-	 * The index of the button with focus now. Or anything negative to disable
-	 * it.
+	 * The index of the button with focus now. Or anything negative to disable it.
 	 */
 	public int focusIndex = -1;
 
 	/**
-	 * Indexes of buttons that should not receive a shortcut, neither click
-	 * events. Ignored if {@link #shortcutCharacterColor} is {@code null}.
+	 * Indexes of buttons that should not receive a shortcut, neither click events.
+	 * Ignored if {@link #shortcutCharacterColor} is {@code null}.
 	 */
 	public /* @Nullable */ Set<Integer> doNotBind;
 
 	/**
-	 * If non-{@code null}, {@code this} will avoid characters in this set to
-	 * bind keyboard presses to buttons. Note that this class already rules out
-	 * characters that aren't {@link Character#isLetter(char)}, so you don't
-	 * need it to fill this set with characters such as '#', '/', etc; but you
-	 * need to put 'é', 'à', etc. if you want to rule out "complex" letters.
+	 * If non-{@code null}, {@code this} will avoid characters in this set to bind
+	 * keyboard presses to buttons. Note that this class already rules out
+	 * characters that aren't {@link Character#isLetter(char)}, so you don't need it
+	 * to fill this set with characters such as '#', '/', etc; but you need to put
+	 * 'é', 'à', etc. if you want to rule out "complex" letters.
+	 * 
+	 * <p>
+	 * Doesn't apply to {@link #predefinedShortcuts}, that uses this {@link Set} to
+	 * book its slots.
+	 * </p>
 	 */
 	private /* @Nullable */ Set<Character> unbindable;
 
@@ -91,15 +96,23 @@ public class SkeletalButtonsMenu<T> {
 
 	/**
 	 * The shortcuts to select the buttons. Keys are the shortcuts (always in
-	 * lowercase) while values are indexes of actors. Or {@code null} if
-	 * shortcuts are disabled.
+	 * lowercase) while values are indexes of actors. Or {@code null} if shortcuts
+	 * are disabled.
 	 */
 	public /* @Nullable */ Map<Character, Integer> shortcuts;
 
-	public boolean verticalMenu = true;
-
 	/** The inverse of {@link #shortcuts} BUT values aren't lowercase. */
 	private /* @Nullable */ Map<Integer, Character> stuctrohs;
+
+	/**
+	 * A map from indexes of buttons (as
+	 * {@link #contributeShortcut(IColoredString, int)}'s second argument) to the
+	 * shortcut that should be used (if in
+	 * {@link #contributeShortcut(IColoredString, int)}'s first argument), or null.
+	 */
+	public /* @Nullable */ Map<Integer, Character> predefinedShortcuts;
+
+	public boolean verticalMenu = true;
 
 	protected List<IColoredString<T>> buttons;
 
@@ -114,6 +127,26 @@ public class SkeletalButtonsMenu<T> {
 		if (this.doNotBind == null)
 			this.doNotBind = new HashSet<>();
 		this.doNotBind.add(idx);
+	}
+
+	/**
+	 * @param buttonIndex
+	 *            The index of the concerned button
+	 * @param shortcut
+	 *            The shortcut to assign to this button
+	 */
+	public void addPredefinedShortcut(Integer buttonIndex, Character shortcut) {
+		if (predefinedShortcuts == null)
+			predefinedShortcuts = new HashMap<Integer, Character>();
+		final Character normalized = Character.toLowerCase(shortcut);
+		final Character inThere = predefinedShortcuts.put(buttonIndex, normalized);
+		if (inThere != null && !inThere.equals(normalized)) {
+			System.err.println(
+					"Changing shortcut assigned to button #" + buttonIndex + ": " + inThere + "->" + normalized);
+			removeUnbindable(inThere);
+		}
+		// So that another entry won't use it
+		addUnbindable(normalized);
 	}
 
 	public void addUnbindable(char c) {
@@ -209,8 +242,8 @@ public class SkeletalButtonsMenu<T> {
 	 * @param prev
 	 *            Whether the previous index must be searched, or the next one.
 	 * @param cycle
-	 *            Where to record if the returned index was found by cycling
-	 *            over the list of buttons.
+	 *            Where to record if the returned index was found by cycling over
+	 *            the list of buttons.
 	 * @return The index to use, or {@code -1} if not found.
 	 */
 	public int findFocusIndex(boolean prev, MutableBoolean cycle) {
@@ -272,7 +305,7 @@ public class SkeletalButtonsMenu<T> {
 			/* This button has a shortcut, let's show it with a color */
 			final Character character = stuctrohs.get(buttonIndex);
 			final int index = ics.toString().indexOf(character);
-			assert 0 <= index;
+			assert 0 <= index : "Character '" + character + "' not found in " + ics.toString();
 			if (0 <= index) {
 				/* Make a defensive copy */
 				result = IColoredString.Impl.clone(result);
@@ -296,12 +329,11 @@ public class SkeletalButtonsMenu<T> {
 		return applyMarkup(presentButton(ics, buttonIndex, considerFocus));
 	}
 
-	protected boolean canBeShortcut(char c) {
+	protected boolean canBeShortcut(char c, boolean checkUnbindable) {
 		final char lc = Character.toLowerCase(c);
-		if (unbindable != null && unbindable.contains(lc))
+		if (checkUnbindable && unbindable != null && unbindable.contains(lc))
 			return false;
-		if (vimShortcuts
-				&& (verticalMenu && (c == 'k' || c == 'j') || (!verticalMenu && (c == 'h' || c == 'l'))))
+		if (vimShortcuts && (verticalMenu && (c == 'k' || c == 'j') || (!verticalMenu && (c == 'h' || c == 'l'))))
 			return false;
 		return Character.isLetter(lc); // || Character.isDigit(lc);
 	}
@@ -315,8 +347,7 @@ public class SkeletalButtonsMenu<T> {
 		assert 0 <= buttonIndex && buttonIndex < buttons.size();
 		if (shortcutCharacterColor == null || (doNotBind != null && doNotBind.contains(buttonIndex)))
 			/*
-			 * Shortcuts are disabled or no shortcut should be put on this
-			 * button
+			 * Shortcuts are disabled or no shortcut should be put on this button
 			 */
 			return;
 
@@ -331,6 +362,26 @@ public class SkeletalButtonsMenu<T> {
 
 		final Set<Character> boundAlready = shortcuts.keySet();
 
+		if (predefinedShortcuts != null && predefinedShortcuts.containsKey(buttonIndex)) {
+			final char root = predefinedShortcuts.get(buttonIndex);
+			final char low = Character.toLowerCase(root);
+			final char up = Character.toUpperCase(root);
+			final String string = text.toString();
+			final int lowIndex = string.indexOf(low);
+			final boolean goodLow = canBeShortcut(low, false) && 0 <= lowIndex;
+			final int upIndex = string.indexOf(up);
+			final boolean goodUp = canBeShortcut(up, false) && 0 <= upIndex;
+			if (goodLow || goodUp) {
+				/* Can do */
+				final char appearing = goodLow && goodUp ? (lowIndex < upIndex ? low : up) : goodLow ? low : up;
+				shortcuts.put(low, buttonIndex); // This map requires the lowercase character
+				stuctrohs.put(buttonIndex, appearing); // This map requires the character that actually appears
+				Global.infoLog(Tags.INPUT,
+						"Binding predefined shortcut: " + appearing + " to button at index " + buttonIndex);
+				return;
+			}
+		}
+
 		for (IColoredString.Bucket<T> bucket : text) {
 			final String s = bucket.getText();
 			final int len = s.length();
@@ -339,7 +390,7 @@ public class SkeletalButtonsMenu<T> {
 				final char char_ = Character.toLowerCase(root);
 				if (boundAlready.contains(char_))
 					continue;
-				if (!canBeShortcut(char_))
+				if (!canBeShortcut(char_, true))
 					continue;
 				/* Can do */
 				shortcuts.put(char_, buttonIndex);
@@ -352,8 +403,8 @@ public class SkeletalButtonsMenu<T> {
 	}
 
 	/*
-	 * This method handles that arrow keys (hence the button with focus) can
-	 * loop through buttons.
+	 * This method handles that arrow keys (hence the button with focus) can loop
+	 * through buttons.
 	 */
 	private int incrementIndex(int i, boolean prev) {
 		if (prev)
@@ -364,12 +415,12 @@ public class SkeletalButtonsMenu<T> {
 
 	/**
 	 * @param cycle
-	 *            Where to record if the returned index was found by cycling
-	 *            over the list of buttons.
+	 *            Where to record if the returned index was found by cycling over
+	 *            the list of buttons.
 	 */
 	/*
-	 * This method handles that arrow keys (hence the button with focus) can
-	 * loop through buttons.
+	 * This method handles that arrow keys (hence the button with focus) can loop
+	 * through buttons.
 	 */
 	private int incrementIndex(int i, boolean prev, MutableBoolean cycle) {
 		if (prev) {

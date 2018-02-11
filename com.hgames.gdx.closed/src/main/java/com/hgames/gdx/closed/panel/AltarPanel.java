@@ -12,6 +12,7 @@ import com.hgames.core.grid.Constants;
 import com.hgames.core.gridelement.IAnimate;
 import com.hgames.core.gridelement.wall.Altar;
 import com.hgames.core.messages.IMessages;
+import com.hgames.core.ui.CommonMenuAction;
 import com.hgames.gdx.closed.GDXGame;
 import com.hgames.gdx.closed.item.GDXAltarSolver;
 import com.hgames.lib.collection.list.Lists;
@@ -52,6 +53,7 @@ public final class AltarPanel extends StuffPanel {
 		 * dead, but being safe.
 		 */
 		final boolean dead = player.isDead();
+		addPredefinedShortcut(text.size(), CommonMenuAction.DESCRIBE.getShortcut());
 		text.add(IColoredString.Impl.create(messages.description(), dead ? hcc.getDisabledButtonColor() : c));
 		text.add(IColoredString.Impl.create(messages.cancel(), c));
 

@@ -11,6 +11,7 @@ import com.hgames.core.gridelement.IAnimate;
 import com.hgames.core.item.Item;
 import com.hgames.core.item.ItemAction;
 import com.hgames.core.messages.IMessages;
+import com.hgames.core.ui.CommonMenuAction;
 import com.hgames.core.ui.ToggableMenu;
 import com.hgames.gdx.closed.GDXGame;
 import com.hgames.gdx.closed.MenusManager;
@@ -64,11 +65,15 @@ public abstract class ItemPanel<T extends Item, U extends Enum<?> & ItemAction> 
 				addDoNotBind(idx);
 				text.setColor(hcc.getDisabledButtonColor());
 			}
+			final CommonMenuAction cma = action.getCommonMenuAction();
+			if (cma != null)
+				addPredefinedShortcut(idx, cma.getShortcut());
 			result.add(text);
 			idx++;
 		}
 
 		result.add(IColoredString.Impl.<Color> create(msgs.description(), null));
+		addPredefinedShortcut(idx, CommonMenuAction.DESCRIBE.getShortcut());
 		idx++;
 		result.add(IColoredString.Impl.<Color> create(msgs.cancel(), null));
 		idx++;

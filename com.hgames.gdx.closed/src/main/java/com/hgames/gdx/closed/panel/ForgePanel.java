@@ -18,6 +18,7 @@ import com.hgames.core.item.ItemPresenter;
 import com.hgames.core.item.ItemWithRunics;
 import com.hgames.core.item.inventory.IInventory;
 import com.hgames.core.messages.IMessages;
+import com.hgames.core.ui.CommonMenuAction;
 import com.hgames.gdx.closed.GDXGame;
 import com.hgames.gdx.closed.MenusManager;
 import com.hgames.lib.collection.list.Lists;
@@ -63,6 +64,7 @@ public final class ForgePanel extends StuffPanel {
 		if (charges < 1)
 			addDoNotBind(1);
 		text.addColoredTextOnNewLine(messages.transmute(), defaultc);
+		addPredefinedShortcut(text.size(), CommonMenuAction.DESCRIBE.getShortcut());
 		text.addColoredTextOnNewLine(messages.description(), defaultc);
 		text.addColoredTextOnNewLine(messages.cancel(), defaultc);
 

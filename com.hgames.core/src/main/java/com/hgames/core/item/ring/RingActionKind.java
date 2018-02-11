@@ -2,6 +2,7 @@ package com.hgames.core.item.ring;
 
 import com.hgames.core.item.CurseAffectedAction;
 import com.hgames.core.item.ItemAction;
+import com.hgames.core.ui.CommonMenuAction;
 import com.hgames.lib.Exceptions;
 
 /**
@@ -40,6 +41,19 @@ public enum RingActionKind implements CurseAffectedAction, ItemAction {
 		case EQUIP:
 		case UNEQUIP:
 			return true;
+		}
+		throw Exceptions.newUnmatchedISE(this);
+	}
+
+	@Override
+	public CommonMenuAction getCommonMenuAction() {
+		switch (this) {
+		case DROP:
+			return CommonMenuAction.DROP;
+		case EQUIP:
+			return CommonMenuAction.EQUIP;
+		case UNEQUIP:
+			return CommonMenuAction.UNEQUIP;
 		}
 		throw Exceptions.newUnmatchedISE(this);
 	}

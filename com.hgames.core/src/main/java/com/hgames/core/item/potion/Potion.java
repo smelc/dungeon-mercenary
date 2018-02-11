@@ -10,6 +10,7 @@ import com.hgames.core.item.IRunic.RunicKind;
 import com.hgames.core.item.IRunics;
 import com.hgames.core.item.Item;
 import com.hgames.core.item.ItemAction;
+import com.hgames.core.ui.CommonMenuAction;
 import com.hgames.lib.Arrays;
 import com.hgames.lib.Exceptions;
 import com.hgames.lib.color.IColor;
@@ -202,6 +203,19 @@ public enum Potion implements Fiddled, Item, DistanceItem {
 			}
 			throw Exceptions.newUnmatchedISE(this);
 		}
+
+		@Override
+		public CommonMenuAction getCommonMenuAction() {
+			switch (this) {
+			case DROP:
+				return CommonMenuAction.DROP;
+			case DRINK:
+			case THROW:
+				return null;
+			}
+			throw Exceptions.newUnmatchedISE(this);
+		}
+
 	}
 
 }

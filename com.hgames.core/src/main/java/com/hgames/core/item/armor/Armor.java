@@ -10,6 +10,7 @@ import com.hgames.core.item.CurseAffectedAction;
 import com.hgames.core.item.Item;
 import com.hgames.core.item.ItemAction;
 import com.hgames.core.item.ItemWithRunics;
+import com.hgames.core.ui.CommonMenuAction;
 import com.hgames.lib.Exceptions;
 
 import squidpony.squidmath.RNG;
@@ -201,6 +202,20 @@ public interface Armor extends Item, ItemWithRunics, ArmorOrShield {
 			}
 			throw Exceptions.newUnmatchedISE(this);
 		}
+
+		@Override
+		public CommonMenuAction getCommonMenuAction() {
+			switch (this) {
+			case DROP:
+				return CommonMenuAction.DROP;
+			case EQUIP:
+				return CommonMenuAction.EQUIP;
+			case UNEQUIP:
+				return CommonMenuAction.UNEQUIP;
+			}
+			throw Exceptions.newUnmatchedISE(this);
+		}
+
 	}
 
 }

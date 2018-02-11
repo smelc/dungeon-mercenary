@@ -13,6 +13,7 @@ import com.hgames.core.item.Item;
 import com.hgames.core.item.ItemAction;
 import com.hgames.core.level.BarrelKind;
 import com.hgames.core.team.Team;
+import com.hgames.core.ui.CommonMenuAction;
 import com.hgames.lib.Exceptions;
 
 import squidpony.squidmath.Coord;
@@ -138,6 +139,19 @@ public interface Bomb extends Item, DistanceItem, BombOrBarrel, IAttacker {
 			}
 			throw Exceptions.newUnmatchedISE(this);
 		}
+
+		@Override
+		public CommonMenuAction getCommonMenuAction() {
+			switch (this) {
+			case DROP:
+				return CommonMenuAction.DROP;
+			case ACTIVATE:
+			case THROW:
+				return null;
+			}
+			throw Exceptions.newUnmatchedISE(this);
+		}
+
 	}
 
 	/**

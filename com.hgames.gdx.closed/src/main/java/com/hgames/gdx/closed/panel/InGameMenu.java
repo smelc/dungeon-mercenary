@@ -23,7 +23,7 @@ import squidpony.panel.IColoredString;
 import squidpony.squidgrid.gui.gdx.GDXMarkup;
 
 /**
- * The subtype of {@link ConcreteTextMenu} that I should always use for in game
+ * The subtype of {@link TightTextMenu} that I should always use for in game
  * menus.
  * 
  * @author smelC

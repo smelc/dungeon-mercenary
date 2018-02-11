@@ -15,6 +15,7 @@ import com.hgames.core.item.ItemAction;
 import com.hgames.core.item.ItemWithRunics;
 import com.hgames.core.item.potion.Potion;
 import com.hgames.core.mutprimitive.MutableInt;
+import com.hgames.core.ui.CommonMenuAction;
 import com.hgames.lib.Exceptions;
 import com.hgames.lib.color.Colors;
 import com.hgames.lib.color.IColor;
@@ -795,6 +796,18 @@ public interface Spell extends Item, ItemWithRunics, DistanceItem, Serializable 
 			}
 			throw Exceptions.newUnmatchedISE(this);
 		}
+
+		@Override
+		public CommonMenuAction getCommonMenuAction() {
+			switch (this) {
+			case CAST:
+				return null;
+			case DROP:
+				return CommonMenuAction.DROP;
+			}
+			throw Exceptions.newUnmatchedISE(this);
+		}
+
 	}
 
 }

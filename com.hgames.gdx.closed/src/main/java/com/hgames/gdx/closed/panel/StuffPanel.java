@@ -13,6 +13,11 @@ import squidpony.panel.IColoredString;
  * A panel to perform some action on some stuff. This panel always has its first
  * button unbound.
  * 
+ * <p>
+ * If you had a subclasser think about calling
+ * {@link #addPredefinedShortcut(Integer, Character)}.
+ * </p>
+ * 
  * @author smelC
  */
 public abstract class StuffPanel extends InGameMenu {
@@ -37,13 +42,12 @@ public abstract class StuffPanel extends InGameMenu {
 			setButtons(buttonTexts);
 	}
 
-	protected StuffPanel(/* @Nullable */ List<? extends IColoredString<? extends IColor>> buttonTexts,
-			GDXGame game) {
+	protected StuffPanel(/* @Nullable */ List<? extends IColoredString<? extends IColor>> buttonTexts, GDXGame game) {
 		this(buttonTexts, game, null);
 	}
 
-	protected StuffPanel(/* @Nullable */ List<? extends IColoredString<? extends IColor>> buttonTexts,
-			GDXGame game, /* @Nullable */ Set<Character> unbindable) {
+	protected StuffPanel(/* @Nullable */ List<? extends IColoredString<? extends IColor>> buttonTexts, GDXGame game,
+			/* @Nullable */ Set<Character> unbindable) {
 		this(game, buttonTexts == null ? null : game.getColorCenter().translate(buttonTexts), unbindable);
 	}
 

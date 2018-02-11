@@ -20,6 +20,7 @@ import com.hgames.core.item.potion.Potion;
 import com.hgames.core.item.shield.Shield;
 import com.hgames.core.item.spell.Spell;
 import com.hgames.core.item.weapon.Weapon;
+import com.hgames.core.ui.CommonMenuAction;
 import com.hgames.lib.Exceptions;
 import com.hgames.lib.collection.multiset.EnumMultiset;
 
@@ -139,6 +140,20 @@ public interface Item extends Fiddled, IFGColorProvider, ItemOrTrap, InRightPart
 			}
 			throw Exceptions.newUnmatchedISE(this);
 		}
+
+		@Override
+		public CommonMenuAction getCommonMenuAction() {
+			switch (this) {
+			case DROP:
+				return CommonMenuAction.DROP;
+			case UNEQUIP:
+				return CommonMenuAction.UNEQUIP;
+			case WIELD:
+				return null;
+			}
+			throw Exceptions.newUnmatchedISE(this);
+		}
+
 	}
 
 	/**

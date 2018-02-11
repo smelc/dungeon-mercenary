@@ -8,6 +8,7 @@ import com.hgames.core.color.IFGColorProvider;
 import com.hgames.core.grid.Constants;
 import com.hgames.core.item.spell.Spell.SpellKind;
 import com.hgames.core.messages.IMessages;
+import com.hgames.core.ui.CommonMenuAction;
 import com.hgames.lib.Exceptions;
 import com.hgames.lib.color.IColor;
 import com.hgames.lib.color.ImmutableIColor;
@@ -223,6 +224,17 @@ public interface IRunic extends Item {
 			case APPLY:
 			case DROP:
 				return true;
+			}
+			throw Exceptions.newUnmatchedISE(this);
+		}
+
+		@Override
+		public CommonMenuAction getCommonMenuAction() {
+			switch (this) {
+			case APPLY:
+				return CommonMenuAction.APPLY;
+			case DROP:
+				return CommonMenuAction.DROP;
 			}
 			throw Exceptions.newUnmatchedISE(this);
 		}

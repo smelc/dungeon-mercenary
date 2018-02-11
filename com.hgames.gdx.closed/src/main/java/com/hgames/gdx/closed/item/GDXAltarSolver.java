@@ -270,8 +270,8 @@ public class GDXAltarSolver extends StuffSolver<Color, Altar> {
 				}
 
 				@Override
-				protected boolean canBeShortcut(char c) {
-					return super.canBeShortcut(c) || c == '+';
+				protected boolean canBeShortcut(char c, boolean checkUnbindable) {
+					return super.canBeShortcut(c, checkUnbindable) || c == '+';
 				}
 			};
 
