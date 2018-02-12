@@ -101,6 +101,11 @@ public class WeaponImpl extends Item.SkeletonWithRunics implements Weapon {
 	}
 
 	@Override
+	public final boolean equipable() {
+		return true;
+	}
+
+	@Override
 	public boolean isMetallic() {
 		return wk.isMetallic();
 	}

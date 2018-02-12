@@ -83,6 +83,11 @@ public class ShieldImpl extends Item.SkeletonWithRunics implements Shield {
 	}
 
 	@Override
+	public final boolean equipable() {
+		return true;
+	}
+
+	@Override
 	public boolean isMetallic() {
 		return shieldKind.isMetallic();
 	}

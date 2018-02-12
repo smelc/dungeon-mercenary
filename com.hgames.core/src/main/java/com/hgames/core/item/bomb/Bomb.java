@@ -241,6 +241,11 @@ public interface Bomb extends Item, DistanceItem, BombOrBarrel, IAttacker {
 		}
 
 		@Override
+		public final boolean equipable() {
+			return false;
+		}
+
+		@Override
 		public final boolean isMetallic() {
 			return false;
 		}

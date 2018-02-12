@@ -75,6 +75,11 @@ public final class ArmorImpl extends Item.SkeletonWithRunics implements Armor {
 	}
 
 	@Override
+	public final boolean equipable() {
+		return true;
+	}
+
+	@Override
 	public boolean isMetallic() {
 		return ak.isMetallic();
 	}

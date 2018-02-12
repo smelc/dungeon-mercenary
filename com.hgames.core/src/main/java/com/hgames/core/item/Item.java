@@ -52,6 +52,8 @@ public interface Item extends Fiddled, IFGColorProvider, ItemOrTrap, InRightPart
 	 */
 	public boolean eligibleToReceiveRune(RunicKind rk);
 
+	public boolean equipable();
+
 	/**
 	 * @return The kind of {@code this}. Allows to safely cast {@code this}.
 	 */

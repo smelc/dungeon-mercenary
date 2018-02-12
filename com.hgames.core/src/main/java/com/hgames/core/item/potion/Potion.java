@@ -98,6 +98,11 @@ public enum Potion implements Fiddled, Item, DistanceItem {
 	}
 
 	@Override
+	public final boolean equipable() {
+		return false;
+	}
+
+	@Override
 	public boolean isMetallic() {
 		return false;
 	}

@@ -102,6 +102,11 @@ public final class SpellImpl extends Item.SkeletonWithBoostRunics implements Spe
 	}
 
 	@Override
+	public final boolean equipable() {
+		return false;
+	}
+
+	@Override
 	public final boolean isMetallic() {
 		return false;
 	}

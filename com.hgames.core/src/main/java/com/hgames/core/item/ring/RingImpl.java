@@ -87,6 +87,11 @@ public final class RingImpl extends SkeletonWithBoostRunics implements Ring {
 	}
 
 	@Override
+	public final boolean equipable() {
+		return true;
+	}
+
+	@Override
 	public ItemWithRunicKind getIWRKind() {
 		return ItemWithRunicKind.RING;
 	}

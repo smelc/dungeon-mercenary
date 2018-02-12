@@ -389,6 +389,11 @@ public interface IRunic extends Item {
 		}
 
 		@Override
+		public final boolean equipable() {
+			return false;
+		}
+
+		@Override
 		public IRunics getRunics() {
 			return new IRunics.Impl(this);
 		}

@@ -419,7 +419,8 @@ public final class SimpleInventory extends SkeletalInventory {
 			return;
 		}
 
-		unequip(item);
+		if (item.equipable())
+			unequip(item);
 	}
 
 	@Override
