@@ -33,6 +33,8 @@ import com.hgames.core.item.armor.Armor;
 import com.hgames.core.item.bomb.Bomb;
 import com.hgames.core.item.inventory.IInventory;
 import com.hgames.core.item.inventory.InventoryItemDisplay;
+import com.hgames.core.item.misc.Key;
+import com.hgames.core.item.misc.MiscItem;
 import com.hgames.core.item.potion.Potion;
 import com.hgames.core.item.ring.Ring;
 import com.hgames.core.item.shield.Shield;
@@ -65,6 +67,7 @@ import com.hgames.gdx.closed.panel.itempanel.ArmorItemPanel;
 import com.hgames.gdx.closed.panel.itempanel.BombItemPanel;
 import com.hgames.gdx.closed.panel.itempanel.IRunicItemPanel;
 import com.hgames.gdx.closed.panel.itempanel.ItemPanel;
+import com.hgames.gdx.closed.panel.itempanel.KeyItemPanel;
 import com.hgames.gdx.closed.panel.itempanel.PotionItemPanel;
 import com.hgames.gdx.closed.panel.itempanel.RingItemPanel;
 import com.hgames.gdx.closed.panel.itempanel.ShieldItemPanel;
@@ -74,6 +77,7 @@ import com.hgames.gdx.closed.panel.textandchoices.DiveIntoTheDepthsQuestionPanel
 import com.hgames.gdx.closed.panel.textandchoices.OKPanel;
 import com.hgames.gdx.closed.panel.textandchoices.UnequipNeedPanel;
 import com.hgames.gdx.closed.panel.textandchoices.YouCannotDiveIntoTheDepthsPanel;
+import com.hgames.lib.Exceptions;
 import com.hgames.lib.color.IColor;
 import com.hgames.rhogue.Tags;
 
@@ -722,7 +726,12 @@ public class MenusManager implements IGameMenusManager, AchievementsRecordingHan
 		case BOMB:
 			return new BombItemPanel(game, player, (Bomb) item, openInventoryPanelOnCancel);
 		case MISC:
-			throw Utils.newImplementMeISE();
+			final MiscItem mi = (MiscItem) item;
+			switch (mi.getMiscItemKind()) {
+			case KEY:
+				return new KeyItemPanel(game, player, (Key) mi, openInventoryPanelOnCancel);
+			}
+			throw Exceptions.newUnmatchedISE(mi.getMiscItemKind());
 		case POTION:
 			return new PotionItemPanel(game, player, (Potion) item, openInventoryPanelOnCancel);
 		case RING:
@@ -736,7 +745,7 @@ public class MenusManager implements IGameMenusManager, AchievementsRecordingHan
 		case WEAPON:
 			return new WeaponItemPanel(game, player, (Weapon) item, openInventoryPanelOnCancel);
 		}
-		throw Utils.newUnmatchedISE(item.getItemKind());
+		throw Exceptions.newUnmatchedISE(item.getItemKind());
 	}
 
 	private Direction getPanelYPosition() {

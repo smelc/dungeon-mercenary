@@ -1,6 +1,8 @@
 package com.hgames.core.item.misc;
 
 import com.hgames.core.item.Item;
+import com.hgames.core.item.ItemAction;
+import com.hgames.core.ui.CommonMenuAction;
 
 /**
  * A key.
@@ -66,5 +68,29 @@ public final class Key extends Item.SkeletonRunicsLess implements MiscItem {
 	@Override
 	public String toString() {
 		return "Key for level " + level;
+	}
+
+	/**
+	 * @author smelC
+	 */
+	public static enum KeyActionKind implements ItemAction {
+		/* There's no action besides 'describe', which is handled in another manner */
+		;
+
+		@Override
+		public boolean forbiddenWhenDead() {
+			return true;
+		}
+
+		@Override
+		public boolean forbiddenWhenParalysed() {
+			return true;
+		}
+
+		@Override
+		public CommonMenuAction getCommonMenuAction() {
+			return null;
+		}
+
 	}
 }
