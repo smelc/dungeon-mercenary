@@ -3,6 +3,7 @@ package com.hgames.core.dungeonmercenary;
 import static com.hgames.core.monster.MKind.BLACK_SPIDER;
 import static com.hgames.core.monster.MKind.CHAOS_DANCER;
 import static com.hgames.core.monster.MKind.CHAOS_DOG;
+import static com.hgames.core.monster.MKind.CHAOS_DWARF_HANDGUNNER;
 import static com.hgames.core.monster.MKind.CHAOS_FAIRY;
 import static com.hgames.core.monster.MKind.GOBLIN;
 import static com.hgames.core.monster.MKind.GOBLIN_ARCHER;
@@ -89,6 +90,8 @@ public class DMNewNewMonsterGenerator implements HMonstersGenerator, Serializabl
 	private static final IMonstersGroupGenerator<MKind, IAnimate> BABY_DRAGONS;
 	private static final IMonstersGroupGenerator<MKind, IAnimate> GOBLINS_SPICING = or(GOBLIN_ARCHER, GOBLIN_LEADER,
 			GOBLIN_NINJA, GOBLIN_NECROMANCER);
+	private static final IMonstersGroupGenerator<MKind, IAnimate> KNIGHT_N_SUPPORT = and(KNIGHT, CHAOS_DWARF_HANDGUNNER,
+			CHAOS_DWARF_HANDGUNNER);
 	private static final IMonstersGroupGenerator<MKind, IAnimate> ORCS_SPICING = or(ORC_CROSSBOWMAN, ORC_SHAMAN,
 			ORC_WITCH);
 	private static final IMonstersGroupGenerator<MKind, IAnimate> ORCS_HOT_SPICING = or(ORC_CROSSBOWMAN, ORC_SHAMAN,
@@ -131,8 +134,6 @@ public class DMNewNewMonsterGenerator implements HMonstersGenerator, Serializabl
 	private final boolean masterOfRats;
 
 	private static final long serialVersionUID = -2192333840171035791L;
-
-	// TODO Add CHAOS_DWARF_HANDGUNNER
 
 	public DMNewNewMonsterGenerator(RNG stable) {
 		this.generateds = EnumMultiset.noneOf(MKind.class);
@@ -303,6 +304,7 @@ public class DMNewNewMonsterGenerator implements HMonstersGenerator, Serializabl
 			final ProbabilityTable<IMonstersGroupGenerator<MKind, IAnimate>> table = ProbabilityTable.create(5);
 			table.add(CHAOS_DANCER, 1);
 			table.add(CHAOS_DOG, 2);
+			table.add(CHAOS_DWARF_HANDGUNNER, 1);
 			table.add(CHAOS_FAIRY, 1);
 			table.add(roulette(GOBLIN, GOBLINS_SPICING), 3);
 			table.add(KNIGHT, 1);
@@ -315,6 +317,7 @@ public class DMNewNewMonsterGenerator implements HMonstersGenerator, Serializabl
 			final ProbabilityTable<IMonstersGroupGenerator<MKind, IAnimate>> table = ProbabilityTable.create(5);
 			table.add(CHAOS_DANCER, 1);
 			table.add(CHAOS_DOG, 1);
+			table.add(CHAOS_DWARF_HANDGUNNER, 1);
 			table.add(CHAOS_FAIRY, 1);
 			table.add(roulette(GOBLIN, GOBLINS_SPICING), 1);
 			table.add(KNIGHT, 1);
@@ -324,7 +327,7 @@ public class DMNewNewMonsterGenerator implements HMonstersGenerator, Serializabl
 			return MonstersGenerator.create(or(table));
 		} else if (depth == 7) {
 			final ProbabilityTable<IMonstersGroupGenerator<MKind, IAnimate>> table = ProbabilityTable.create(5);
-			table.add(CHAOS_DOG, 1);
+			table.add(CHAOS_DWARF_HANDGUNNER, 1);
 			table.add(CHAOS_FAIRY, 1);
 			table.add(roulette(GOBLIN, GOBLINS_SPICING), 1);
 			table.add(KNIGHT, 1);
@@ -334,7 +337,7 @@ public class DMNewNewMonsterGenerator implements HMonstersGenerator, Serializabl
 			return MonstersGenerator.create(or(table));
 		} else if (depth == 8) {
 			final ProbabilityTable<IMonstersGroupGenerator<MKind, IAnimate>> table = ProbabilityTable.create(5);
-			table.add(CHAOS_DOG, 1);
+			table.add(CHAOS_DWARF_HANDGUNNER, 1);
 			table.add(CHAOS_FAIRY, 1);
 			table.add(roulette(GOBLIN, or(GOBLIN_NINJA, GOBLIN_ASSASSIN)), 1);
 			table.add(MUD_GOLEM, 2);
@@ -347,15 +350,19 @@ public class DMNewNewMonsterGenerator implements HMonstersGenerator, Serializabl
 			final ProbabilityTable<IMonstersGroupGenerator<MKind, IAnimate>> table = ProbabilityTable.create(5);
 			table.add(BABY_DRAGONS, 1);
 			table.add(CHAOS_FAIRY, 1);
+			table.add(KNIGHT_N_SUPPORT, 1);
 			table.add(MUD_GOLEM, 2);
 			table.add(roulette(ORC, or(OGRE, URUK_HAI)), 4);
 			table.add(BLACK_SPIDER, 1);
 			table.add(TOTEMS, 1);
 			final IMonstersGroupGenerator<MKind, IAnimate> totemg = getTotemGroup(TotemAdorators.ORCS);
-			return MonstersGenerator.create(maybe(totemg, 3), or(table));
+			final IMonstersGroupGenerator.Or<MKind, IAnimate> ort = or(table);
+			ort.markOneShot(KNIGHT_N_SUPPORT);
+			return MonstersGenerator.create(maybe(totemg, 3), ort);
 		} else if (depth == 10) {
 			final ProbabilityTable<IMonstersGroupGenerator<MKind, IAnimate>> table = ProbabilityTable.create(5);
 			table.add(BABY_DRAGONS, 1);
+			table.add(KNIGHT_N_SUPPORT, 1);
 			table.add(MUD_GOLEM, 2);
 			table.add(ORC, 2);
 			/* First depth with OGRE_SHAMAN, used in DMItemGenerator */
@@ -363,10 +370,13 @@ public class DMNewNewMonsterGenerator implements HMonstersGenerator, Serializabl
 			table.add(BLACK_SPIDER, 1);
 			table.add(TOTEMS, 1);
 			table.add(URUK_HAI, 2);
-			return MonstersGenerator.create(or(table));
+			final IMonstersGroupGenerator.Or<MKind, IAnimate> ort = or(table);
+			ort.markOneShot(KNIGHT_N_SUPPORT);
+			return MonstersGenerator.create(ort);
 		} else if (depth == 11) {
 			final ProbabilityTable<IMonstersGroupGenerator<MKind, IAnimate>> table = ProbabilityTable.create(5);
 			table.add(BABY_DRAGONS, 1);
+			table.add(KNIGHT_N_SUPPORT, 1);
 			table.add(MUD_GOLEM, 1);
 			table.add(ORC, 2);
 			table.add(OGRE_ROULETTE, 4);
@@ -374,7 +384,9 @@ public class DMNewNewMonsterGenerator implements HMonstersGenerator, Serializabl
 			table.add(TOTEMS, 1);
 			table.add(TROLL, 1);
 			table.add(URUK_HAI, 2);
-			return MonstersGenerator.create(or(table));
+			final IMonstersGroupGenerator.Or<MKind, IAnimate> ort = or(table);
+			ort.markOneShot(KNIGHT_N_SUPPORT);
+			return MonstersGenerator.create(ort);
 		} else if (depth == 12) {
 			final ProbabilityTable<IMonstersGroupGenerator<MKind, IAnimate>> table = ProbabilityTable.create(5);
 			table.add(MUD_GOLEM, 1);
