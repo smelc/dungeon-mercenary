@@ -414,7 +414,7 @@ public class DMLevelGenerator<T> implements LevelGenerator<T> {
 	@Override
 	public List<Statue> getStableStatues(int depth) {
 		int nb = 0;
-		if (depth == 1)
+		if (depth == Level.STARTING_DEPTH)
 			/* There's always a stable statue at depth 1 */
 			nb++;
 		else {

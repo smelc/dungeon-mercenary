@@ -9,6 +9,7 @@ import com.hgames.core.level.Level.SearchMaps;
 import com.hgames.core.level.Level.SearchMapsKind;
 import com.hgames.core.monster.MKind;
 import com.hgames.rhogue.generation.map.Dungeon;
+import com.hgames.rhogue.zone.Zone;
 
 import squidpony.squidai.DijkstraMap;
 import squidpony.squidmath.AStarSearch;
@@ -23,6 +24,11 @@ public class LevelMapService implements ILevelMapService {
 
 	LevelMapService(Level<?> level) {
 		this.level = level;
+	}
+
+	@Override
+	public boolean compatibleWatermark(Zone zone, int watermark) {
+		return level.dprepper.compatibleWatermark(watermark, zone);
 	}
 
 	@Override

@@ -5,6 +5,7 @@ import java.util.Set;
 
 import com.hgames.core.monster.MKind;
 import com.hgames.rhogue.generation.map.Dungeon;
+import com.hgames.rhogue.zone.Zone;
 
 import squidpony.squidai.DijkstraMap;
 import squidpony.squidmath.AStarSearch;
@@ -14,6 +15,8 @@ import squidpony.squidmath.Coord;
  * @author smelC
  */
 public interface ILevelMapService {
+
+	public boolean compatibleWatermark(Zone zone, int watermark);
 
 	/** @return The A* search map for {@code mkind} */
 	public AStarSearch getAStarSearch(MKind mkind);

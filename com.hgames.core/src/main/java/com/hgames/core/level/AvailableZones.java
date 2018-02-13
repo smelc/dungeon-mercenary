@@ -23,23 +23,17 @@ import squidpony.squidmath.RNG;
  */
 public class AvailableZones implements Serializable {
 
-	@Deprecated
-	private final List<Zone> rooms;
 	private final List<Zone> watermarkedRooms;
 	private final List<Zone> watermarklessRooms;
 	private final List<Zone> corridors;
-
-	private transient DungeonGenerator gen;
 
 	private static final long serialVersionUID = 2807380354487551380L;
 
 	/** An empty instance, for dungeon that aren't generated randomly */
 	public AvailableZones() {
-		this.rooms = Collections.<Zone>emptyList();
 		this.watermarkedRooms = Collections.<Zone>emptyList();
 		this.watermarklessRooms = Collections.<Zone>emptyList();
 		this.corridors = Collections.<Zone>emptyList();
-		this.gen = null;
 	}
 
 	/**
@@ -51,7 +45,6 @@ public class AvailableZones implements Serializable {
 	public AvailableZones(DungeonGenerator gen, Dungeon dungeon) {
 		final List<Zone> drooms = dungeon.getRooms();
 		final int drsz = drooms.size();
-		this.rooms = new ArrayList<Zone>(drsz);
 		this.watermarkedRooms = new ArrayList<Zone>();
 		this.watermarklessRooms = new ArrayList<Zone>(drsz);
 
@@ -64,7 +57,6 @@ public class AvailableZones implements Serializable {
 				/* This one isn't available from the start */
 				continue;
 
-			this.rooms.add(room);
 			final boolean hasWatermark;
 			final IRoomGenerator rg = gen.getRoomGenerator(room);
 			if (rg == null) {
@@ -77,7 +69,6 @@ public class AvailableZones implements Serializable {
 		}
 
 		this.corridors = new ArrayList<Zone>(dungeon.getCorridors());
-		this.gen = gen;
 	}
 
 	/**
@@ -106,10 +97,6 @@ public class AvailableZones implements Serializable {
 		return watermarkedRooms.contains(z) || watermarklessRooms.contains(z) || corridors.contains(z);
 	}
 
-	public void freeDungeonGenerator() {
-		this.gen = null;
-	}
-
 	/**
 	 * @param stable
 	 *            How to shuffle the result
@@ -129,19 +116,6 @@ public class AvailableZones implements Serializable {
 		if (stable != null)
 			stable.shuffleInPlace(corridors);
 		return corridors;
-	}
-
-	public boolean hasWatermark(Zone room, int watermark) {
-		if (gen == null)
-			return false;
-		final IRoomGenerator rg = gen.getRoomGenerator(room);
-		if (rg == null) {
-			assert false;
-			return false;
-		}
-		if (!(rg instanceof DelegatingRoomGenerator))
-			return false;
-		return ((DelegatingRoomGenerator) rg).getIdentifier() == watermark;
 	}
 
 	public boolean isEmpty() {

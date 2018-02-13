@@ -328,7 +328,7 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 
 		final List<Statue> ncs = lg.getStableStatues(depth);
 		/* This method mutes #floors and #backgroundColors */
-		placement.getStatues().placeAll(pool, ncs, false);
+		placement.getStatues().placeAll(pool, ncs, -1, false);
 
 		placement.placeChests(lg.getNumberOfChests(depth), items, mandatoryPath); /* Consumes flors */
 		placement.getBarrels().placeBarrels(lg, dprepper);

@@ -34,6 +34,8 @@ public class DungeonPrepper implements Serializable {
 	 * The {@link DungeonGenerator} used to generate {@link #dungeon} or null if the
 	 * dungeon wasn't randomly generated, or null if after {@link Level}'s
 	 * constructor.
+	 * 
+	 * FIXME CH Delete me, keep map of rooms to their watermark instead.
 	 */
 	protected /* @Nullable */ DungeonGenerator dgen;
 	protected final Dungeon dungeon;
@@ -90,6 +92,25 @@ public class DungeonPrepper implements Serializable {
 		if (this.placement != null)
 			Global.errLog(Tags.GENERATION, "Instructions for placing monsters are specified twice");
 		this.placement = map;
+	}
+
+	public boolean compatibleWatermark(int watermark, Zone zone) {
+		final IRoomGenerator rg = dgen == null ? null : dgen.getRoomGenerator(zone);
+		if (0 <= watermark) {
+			if (rg == null)
+				return false;
+			if (rg instanceof DelegatingRoomGenerator)
+				return ((DelegatingRoomGenerator) rg).getIdentifier() == watermark;
+			else
+				return false;
+		} else {
+			if (rg == null)
+				return true;
+			if (rg instanceof DelegatingRoomGenerator)
+				return ((DelegatingRoomGenerator) rg).getIdentifier() < 0;
+			else
+				return true;
+		}
 	}
 
 	public AvailableZones getAvailables() {
@@ -186,10 +207,6 @@ public class DungeonPrepper implements Serializable {
 		return getPlacingZone(animate) != null;
 	}
 
-	public void afterLevelConstruction() {
-		availables.freeDungeonGenerator();
-	}
-
 	/**
 	 * @param zone
 	 * @return {@code true} if this zone shouldn't received dangerous stuff, because
@@ -201,25 +218,6 @@ public class DungeonPrepper implements Serializable {
 		final double safetyDistance = sightDistance + ((zone.getHeight() + zone.getWidth()) / 2);
 		final boolean result = dungeon.getStair(true).distance(center) <= safetyDistance;
 		return result;
-	}
-
-	private boolean compatibleWatermark(int watermark, Zone zone) {
-		final IRoomGenerator rg = dgen == null ? null : dgen.getRoomGenerator(zone);
-		if (0 <= watermark) {
-			if (rg == null)
-				return false;
-			if (rg instanceof DelegatingRoomGenerator)
-				return ((DelegatingRoomGenerator) rg).getIdentifier() == watermark;
-			else
-				return false;
-		} else {
-			if (rg == null)
-				return true;
-			if (rg instanceof DelegatingRoomGenerator)
-				return ((DelegatingRoomGenerator) rg).getIdentifier() < 0;
-			else
-				return true;
-		}
 	}
 
 	@Override

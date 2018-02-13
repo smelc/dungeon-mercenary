@@ -8,6 +8,7 @@ import java.util.NoSuchElementException;
 
 import com.hgames.core.Global;
 import com.hgames.core.level.ILevelBuildingInstructions;
+import com.hgames.core.level.ILevelMapService;
 import com.hgames.core.level.Level;
 import com.hgames.core.pool.HPool;
 import com.hgames.lib.collection.list.Lists;
@@ -42,18 +43,24 @@ public abstract class InRoomPlacement<T> extends SkeletalPlacement {
 	 * @param pool
 	 * @param t
 	 * @param dry
+	 * @param watermark
+	 *            The watermark of rooms to try, or anything negative to specify
+	 *            that watermarked rooms should NOT be used.
 	 * @return Whether {@code t} could be placed.
 	 */
-	public final boolean place(HPool pool, T t, boolean dry) {
+	public final boolean place(HPool pool, T t, int watermark, boolean dry) {
 		final ArrayList<Zone> rooms = pool.obtainALZ();
 		try {
-			final Dungeon dungeon = level.getMapService().getDungeon();
+			final ILevelMapService mapService = level.getMapService();
+			final Dungeon dungeon = mapService.getDungeon();
 			rooms.addAll(dungeon.getRooms());
 			final int nbr = rooms.size();
 			stable.shuffleInPlace(rooms);
 			for (int i = 0; i < nbr; i++) {
 				/* Candidate room */
 				final Zone room = rooms.get(i);
+				if (!mapService.compatibleWatermark(room, watermark))
+					continue;
 				/* Candidate coordinates within room */
 				final List<Coord> coords = withinZone(room);
 				final int nbc = coords.size();
@@ -121,16 +128,20 @@ public abstract class InRoomPlacement<T> extends SkeletalPlacement {
 	 * @param ts
 	 *            The elements to place
 	 * @param dry
+	 * @param watermark
+	 *            The watermark of rooms to try, or anything negative to specify
+	 *            that watermarked rooms should NOT be used.
 	 * @return The number of elements placed.
 	 */
-	public final int placeAll(HPool pool, List<T> ts, boolean dry) {
+	public final int placeAll(HPool pool, List<T> ts, int watermark, boolean dry) {
 		final int nbt = ts.size();
 		int result = 0;
 		if (nbt == 0)
 			return result;
 		final ArrayList<Zone> rooms = pool.obtainALZ();
 		try {
-			final Dungeon dungeon = level.getMapService().getDungeon();
+			final ILevelMapService mapService = level.getMapService();
+			final Dungeon dungeon = mapService.getDungeon();
 			rooms.addAll(dungeon.getRooms());
 			int nbr = rooms.size();
 			int tidx = 0;
@@ -142,6 +153,8 @@ public abstract class InRoomPlacement<T> extends SkeletalPlacement {
 				for (int i = 0; i < nbr; i++) {
 					/* Candidate room */
 					final Zone room = rooms.get(i);
+					if (!mapService.compatibleWatermark(room, watermark))
+						continue;
 					/* Candidate coordinates within room */
 					final List<Coord> coords = withinZone(room);
 					final int nbc = coords.size();
@@ -247,4 +260,5 @@ public abstract class InRoomPlacement<T> extends SkeletalPlacement {
 	 *         the same room.
 	 */
 	protected abstract boolean placeAllCanReuseRoom();
+
 }
