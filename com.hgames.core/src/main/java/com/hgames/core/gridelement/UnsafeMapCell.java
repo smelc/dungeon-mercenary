@@ -3,6 +3,10 @@ package com.hgames.core.gridelement;
 import com.hgames.core.Utils;
 import com.hgames.core.gridelement.IMapCell.Floor.FloorAttribute;
 import com.hgames.core.gridelement.floor.IDoor;
+import com.hgames.core.level.Level;
+import com.hgames.rhogue.zone.Zone;
+
+import squidpony.squidmath.Coord;
 
 /**
  * Methods on {@link IMapCell} that should not make it to {@link IMapCell} and
@@ -11,6 +15,20 @@ import com.hgames.core.gridelement.floor.IDoor;
  * @author smelC
  */
 public class UnsafeMapCell {
+
+	public static boolean hasBarrel(/* @Nullable */ IMapCell mc) {
+		if (mc == null)
+			return false;
+		switch (mc.getMapCellKind()) {
+		case CHASM:
+		case WALL:
+			return false;
+		case FLOOR:
+			final IMapCell.Floor floor = (IMapCell.Floor) mc;
+			return floor.hasAttribute(FloorAttribute.BARREL);
+		}
+		throw Utils.newUnmatchedMapCellKind(mc);
+	}
 
 	public static boolean hasBuried(/* @Nullable */ IMapCell mc) {
 		if (mc == null)
@@ -76,4 +94,19 @@ public class UnsafeMapCell {
 		throw Utils.newUnmatchedMapCellKind(mc);
 	}
 
+	public static boolean noBarrel(Level<?> level, Zone zone) {
+		for (Coord c : zone) {
+			if (hasBarrel(level.getMapCellAt(c)))
+				return false;
+		}
+		return true;
+	}
+
+	public static boolean noItem(Level<?> level, Zone zone) {
+		for (Coord c : zone) {
+			if (hasItem(level.getMapCellAt(c)))
+				return false;
+		}
+		return true;
+	}
 }

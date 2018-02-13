@@ -109,13 +109,48 @@ public class LightLevelPlacement extends SkeletalPlacement {
 		this.height = width == 0 ? 0 : level.grid.map[0].length;
 	}
 
+	public boolean placeBench(Coord c, boolean dry) {
+		final IMapCell mc = level.getMapCellAt(c);
+		if (mc == null)
+			return false;
+		switch (mc.getMapCellKind()) {
+		case CHASM:
+		case WALL:
+			return false;
+		case FLOOR:
+			final IMapCell.Floor floor = (IMapCell.Floor) mc;
+			final FloorTerrain lop = floor.getLiquidOrPlant();
+			if (lop != null)
+				return false;
+			for (FloorAttribute fa : FloorAttribute.values()) {
+				switch (fa) {
+				case ITEM:
+					continue;
+				case BARREL:
+				case DOOR:
+				case ON_FIRE:
+				case PASSIVE_TRAP:
+				case TRAP:
+					if (floor.hasAttribute(fa))
+						return false;
+					continue;
+				}
+				throw Exceptions.newUnmatchedISE(fa);
+			}
+			if (!dry)
+				floor.setStackTerrain(FloorTerrain.BENCH);
+			return true;
+		}
+		throw Utils.newUnmatchedMapCellKind(mc);
+	}
+
 	/**
 	 * @param c
 	 * @param dry
 	 * @return null if there's a chasm already at {@code c}.
 	 */
 	public Boolean placeChasm(Coord c, boolean dry) {
-		final IMapCell mc = level.getMapCellAt(c.x, c.y);
+		final IMapCell mc = level.getMapCellAt(c);
 		if (mc == null)
 			return false;
 		switch (mc.getMapCellKind()) {

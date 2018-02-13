@@ -25,7 +25,8 @@ class LevelAddService<T> implements ILevelAddService<T> {
 	}
 
 	@Override
-	public boolean addAnimateElementAtOrFallback(Game<T> game, boolean initial, IAnimate ae, Coord c, RNG detail,
+	public boolean addAnimateElementAtOrFallback(/* @Nullable */ Game<T> game, boolean initial, IAnimate ae, Coord c,
+			RNG detail,
 			/* @Nullable */ Collection<? extends Coord> alts, boolean dry) {
 		boolean put = addAnimateElementAt(game, initial, ae, c, null, dry);
 		if (!put && alts != null) {
@@ -41,7 +42,8 @@ class LevelAddService<T> implements ILevelAddService<T> {
 	}
 
 	@Override
-	public boolean addAnimateElementAtOrFallback(Game<T> game, boolean initial, IAnimate ae, Coord c, RNG detail,
+	public boolean addAnimateElementAtOrFallback(/* @Nullable */ Game<T> game, boolean initial, IAnimate ae, Coord c,
+			RNG detail,
 			Direction[] alts, boolean dry) {
 		boolean put = addAnimateElementAt(game, initial, ae, c, alts, dry);
 		if (!put)
@@ -50,12 +52,14 @@ class LevelAddService<T> implements ILevelAddService<T> {
 	}
 
 	@Override
-	public boolean addAnimateElementAt(Game<T> game, boolean initial, IAnimate ae, Coord c,
+	public boolean addAnimateElementAt(/* @Nullable */ Game<T> game, boolean initial, IAnimate ae, Coord c,
 			/* @Nullable */ Direction[] alts, boolean dry) {
 		/* Try 'c' exactly */
 		if (level.addWalkerAt(initial, ae, c, dry)) {
-			if (!dry && !initial)
+			if (!dry && !initial) {
+				assert game != null;
 				notifyPlacement(game, ae);
+			}
 			return true;
 		}
 
@@ -63,8 +67,10 @@ class LevelAddService<T> implements ILevelAddService<T> {
 		if (alts != null) {
 			for (Direction alt : alts) {
 				if (alt != null && level.addWalkerAt(initial, ae, c.translate(alt), dry)) {
-					if (!dry && !initial)
+					if (!dry && !initial) {
+						assert game != null;
 						notifyPlacement(game, ae);
+					}
 					return true;
 				}
 			}
@@ -74,7 +80,8 @@ class LevelAddService<T> implements ILevelAddService<T> {
 	}
 
 	@Override
-	public boolean addAnimateElementAtRandomLocation(Game<T> game, boolean initial, IAnimate ae, RNG detail,
+	public boolean addAnimateElementAtRandomLocation(/* @Nullable */ Game<T> game, boolean initial, IAnimate ae,
+			RNG detail,
 			boolean dry) {
 		final boolean waterborn = ae.getMonsterKind().isWaterborn();
 		for (Coord c : detail.getRandomStartIterable(waterborn ? level.deepWaters : level.floors)) {

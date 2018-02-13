@@ -95,25 +95,15 @@ public class TreasureChoiceRoomCreator<T> extends AbstractSpecialRoomCreator<T> 
 		final IDoor doorToLock; // non-null if a single door that should be locked
 		final Coord doorLocation;
 		if (shouldCloseDoors) {
-			if (!input.isWallDoorEncircled(candidate))
+			doorLocation = AbstractSpecialRoomCreator.getDoorLocationForLockedRoom(input, candidate);
+			if (doorLocation == null)
 				return null;
-			final Set<Coord> encirclingDoors = input.getEncirclingDoors(candidate);
-			if (encirclingDoors.size() != 1)
-				/* We require exactly one door */
+			doorToLock = UnsafeMapCell.getDoor(level.getMapCellAt(doorLocation));
+			if (doorToLock == null || doorToLock.requiresKey()) {
+				assert false;
 				return null;
-			final Coord c = encirclingDoors.iterator().next();
-			doorToLock = UnsafeMapCell.getDoor(level.getMapCellAt(c));
-			doorLocation = c;
-			assert doorToLock != null;
-			if (doorToLock.requiresKey())
-				/* Door has a key already, we cannot use it */
-				return null;
-			if (input.getPathBetweenStairs().contains(doorLocation))
-				/*
-				 * Do not lock it. There should be no need to check the room, since it has only
-				 * 1 door.
-				 */
-				return null;
+			}
+			assert !input.getPathBetweenStairs().contains(doorLocation);
 		} else {
 			if (!input.isWallDoorEncircled(candidate))
 				return null;

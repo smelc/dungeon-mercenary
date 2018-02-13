@@ -42,6 +42,7 @@ import com.hgames.core.level.specialroom.SpecialRoomKind;
 import com.hgames.core.level.specialroom.assassincorridor.AssassinCorridorCreator;
 import com.hgames.core.level.specialroom.closingroomtrap.ClosingRoomTrapCreator;
 import com.hgames.core.level.specialroom.poisonous.PoisonousAreaKind;
+import com.hgames.core.level.specialroom.prisoner.PrisonerRoomCreator;
 import com.hgames.core.level.specialroom.statues.CrackingStatueRoomCreator;
 import com.hgames.core.level.specialroom.statuesguardeditem.StatuesGuardedItemCreator;
 import com.hgames.core.level.specialroom.treasurechoiceroom.TreasureChoiceRoomCreator;
@@ -536,7 +537,7 @@ public class DMLevelGenerator<T> implements LevelGenerator<T> {
 				result.add(new ClosingRoomTrapCreator<T>());
 				continue;
 			case PRISONER_ROOM:
-				Global.errLog(Tags.QUESTS, "Special room creator for " + quest + " isn't implemented yet");
+				result.add(new PrisonerRoomCreator<T>());
 				continue;
 			case STATUES_GUARDED_WEAPON:
 				result.add(StatuesGuardedItemCreator.<T>create(quest));
@@ -559,44 +560,36 @@ public class DMLevelGenerator<T> implements LevelGenerator<T> {
 			if (!dquests.contains(qk))
 				continue;
 			switch (qk) {
-			case TREASURE_CHOICE_ROOM:
+			case TREASURE_CHOICE_ROOM: {
 				if (depth < CLOSED_CHOICE_TREASURE_ROOMS_DEPTH)
 					continue;
 				final int count = dquests.count(qk);
 				assert 0 < count; // by contains(qk) above
 				final IRoomGenerator rg = new RectangleRoomGenerator();
-				/* We don't want the stairs to be in locked rooms */
-				rg.setAcceptsStairs(false);
-				rg.setMaxConnections(1);
-				rg.setForceDoors(true);
+				configureLockedRoomGenerator(rg);
 				rg.setMinSideSizes(TreasureChoiceRoomCreator.MIN_SIDE_SIZE);
 				rg.setMaxSideSizes(TreasureChoiceRoomCreator.MAX_SIDE_SIZE);
-				final EnumSet<DungeonSymbol> neighbors = EnumSet.noneOf(DungeonSymbol.class);
-				for (DungeonSymbol dsym : DungeonSymbol.values()) {
-					switch (dsym) {
-					case CHASM:
-					case DEEP_WATER:
-					case DOOR:
-					case FLOOR:
-					case GRASS:
-					case HIGH_GRASS:
-					case SHALLOW_WATER:
-					case STAIR_DOWN:
-					case STAIR_UP:
-						/* Not an acceptable neighbor */
-						continue;
-					case WALL:
-						neighbors.add(dsym);
-						continue;
-					}
-				}
-				rg.setAcceptedNeighbors(neighbors);
+				final int watermark = DMMapGenerator.LOCKED_TREASURE_CHOICE_ROOM;
 				if (Global.DEBUG)
-					Global.infoLog(Tags.GENERATION, "Installing room generator with watermark "
-							+ DMMapGenerator.LOCKED_TREASURE_CHOICE_ROOM + " for locked treasure rooms");
-				dgen.installRoomGenerator(new DelegatingRoomGenerator(rg, DMMapGenerator.LOCKED_TREASURE_CHOICE_ROOM),
-						100, new SomeShots(count));
+					Global.infoLog(Tags.GENERATION,
+							"Installing room generator with watermark " + watermark + " for locked treasure rooms");
+				dgen.installRoomGenerator(new DelegatingRoomGenerator(rg, watermark), 100, new SomeShots(count));
 				continue;
+			}
+			case PRISONER_ROOM: {
+				final int count = dquests.count(qk);
+				assert 0 < count; // by contains(qk) above
+				final IRoomGenerator rg = new RectangleRoomGenerator();
+				configureLockedRoomGenerator(rg);
+				rg.setMinSideSizes(PrisonerRoomCreator.MIN_SIDE_SIZE);
+				rg.setMaxSideSizes(PrisonerRoomCreator.MAX_SIDE_SIZE);
+				final int watermark = DMMapGenerator.LOCKED_PRISONER_ROOM;
+				if (Global.DEBUG)
+					Global.infoLog(Tags.GENERATION,
+							"Installing room generator with watermark " + watermark + " for locked prisoner room");
+				dgen.installRoomGenerator(new DelegatingRoomGenerator(rg, watermark), 100, new SomeShots(count));
+				continue;
+			}
 			case ABANDONED_THRONE_ROOM:
 			case ASSASSIN_CORRIDOR:
 			case CEMETERY:
@@ -605,7 +598,6 @@ public class DMLevelGenerator<T> implements LevelGenerator<T> {
 			case GOBLIN_KING:
 			case GOBLIN_QUEEN:
 			case PETRIFIED_ALLY:
-			case PRISONER_ROOM:
 			case SLAYER_WEAPON:
 			case VAMPIRE_CROSS:
 			case VAMPIRE_WEAPON:
@@ -680,6 +672,34 @@ public class DMLevelGenerator<T> implements LevelGenerator<T> {
 			}
 		}
 		return true;
+	}
+
+	/** Configures {@code rg} for generating locked rooms. */
+	private static void configureLockedRoomGenerator(IRoomGenerator rg) {
+		/* We don't want the stairs to be in locked rooms */
+		rg.setAcceptsStairs(false);
+		rg.setMaxConnections(1);
+		rg.setForceDoors(true);
+		final EnumSet<DungeonSymbol> neighbors = EnumSet.noneOf(DungeonSymbol.class);
+		for (DungeonSymbol dsym : DungeonSymbol.values()) {
+			switch (dsym) {
+			case CHASM:
+			case DEEP_WATER:
+			case DOOR:
+			case FLOOR:
+			case GRASS:
+			case HIGH_GRASS:
+			case SHALLOW_WATER:
+			case STAIR_DOWN:
+			case STAIR_UP:
+				/* Not an acceptable neighbor */
+				continue;
+			case WALL:
+				neighbors.add(dsym);
+				continue;
+			}
+		}
+		rg.setAcceptedNeighbors(neighbors);
 	}
 
 	private static void logWitnessingDisposedCustomMap() {

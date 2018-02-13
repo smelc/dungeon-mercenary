@@ -22,16 +22,22 @@ import squidpony.squidmath.RNG;
 public interface ILevelAddService<T> {
 
 	/**
+	 * @param game
+	 *            Can only be null if {@code initial} holds (in which case
+	 *            {@link IEventHandler handlers} aren't notified).
 	 * @param alts
 	 *            The allowed coords besides {@code c}, before using the fallback.
 	 * @param dry
 	 *            {@code true} if this call should just check conditions.
 	 */
 	// FIXME CH Rename 'detail' to 'stable' and adapt callers
-	public boolean addAnimateElementAtOrFallback(Game<T> game, boolean initial, IAnimate ae, Coord c, RNG detail,
-			/* @Nullable */ Collection<? extends Coord> alts, boolean dry);
+	public boolean addAnimateElementAtOrFallback(/* @Nullable */ Game<T> game, boolean initial, IAnimate ae, Coord c,
+			RNG detail, /* @Nullable */ Collection<? extends Coord> alts, boolean dry);
 
 	/**
+	 * @param game
+	 *            Can only be null if {@code initial} holds (in which case
+	 *            {@link IEventHandler handlers} aren't notified).
 	 * @param alts
 	 *            The allowed directions around {@code c}, before using the
 	 *            fallback.
@@ -39,8 +45,8 @@ public interface ILevelAddService<T> {
 	 *            {@code true} if this call should just check conditions.
 	 */
 	// FIXME CH Rename 'detail' to 'stable' and adapt callers
-	public boolean addAnimateElementAtOrFallback(Game<T> game, boolean initial, IAnimate ae, Coord c, RNG detail,
-			Direction[] alts, boolean dry);
+	public boolean addAnimateElementAtOrFallback(/* @Nullable */ Game<T> game, boolean initial, IAnimate ae, Coord c,
+			RNG detail, Direction[] alts, boolean dry);
 
 	/**
 	 * This method places {@code ae} at {@code c}, or a cell adjacent to {@code c}
@@ -52,28 +58,34 @@ public interface ILevelAddService<T> {
 	 * {@link Level#move(Game, IAnimate, Coord)}.
 	 * </p>
 	 * 
+	 * @param game
+	 *            Can only be null if {@code initial} holds (in which case
+	 *            {@link IEventHandler handlers} aren't notified).
 	 * @param ae
 	 * @param c
 	 * @param alts
 	 *            The alternative to use from {@code c} if can't place at {@code c}.
 	 *            {@code null} for none.
-	 * @return Whether {@code ae} could be added.
 	 * @param dry
 	 *            {@code true} if this call should just check conditions.
+	 * @return Whether {@code ae} could be added.
 	 */
-	public boolean addAnimateElementAt(Game<T> game, boolean initial, IAnimate ae, Coord c,
+	public boolean addAnimateElementAt(/* @Nullable */ Game<T> game, boolean initial, IAnimate ae, Coord c,
 			/* @Nullable */ Direction[] alts, boolean dry);
 
 	/**
 	 * This method places {@code ae} at a random cell in {@code this}. This method
 	 * mutes {@code ae}'s location if it returns {@code true}.
 	 * 
+	 * @param game
+	 *            Can only be null if {@code initial} holds (in which case
+	 *            {@link IEventHandler handlers} aren't notified).
 	 * @param ae
 	 * @return Whether {@code ae} could be added.
 	 */
 	// FIXME CH Rename 'detail' to 'stable' and adapt callers
-	public boolean addAnimateElementAtRandomLocation(Game<T> game, boolean initial, IAnimate ae, RNG detail,
-			boolean dry);
+	public boolean addAnimateElementAtRandomLocation(/* @Nullable */ Game<T> game, boolean initial, IAnimate ae,
+			RNG detail, boolean dry);
 
 	/** @return The number of barrel(s) placed */
 	public int addBarrels(/* @Nullable */ HPool pool, RNG stable, RNG detail, List<? extends BarrelNCoord> barrels,

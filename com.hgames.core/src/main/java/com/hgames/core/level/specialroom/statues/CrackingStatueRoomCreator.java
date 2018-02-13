@@ -305,7 +305,7 @@ public class CrackingStatueRoomCreator<T> extends AbstractSpecialRoomCreator<T> 
 				}
 				break;
 			case PETRIFIED_ALLY:
-				final MKind mk = MKind.getRandomAlly(stable);
+				final MKind mk = MKind.getRandomByDefaultAlly(stable);
 				if (mk == null)
 					return null;
 				assert mk.getDefaultTeam() == Team.PLAYER_ALLIES;

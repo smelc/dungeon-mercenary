@@ -303,6 +303,12 @@ public interface IMonsterGenerator extends IMonstersGenerator<MKind, IAnimate> {
 		}
 
 		@Override
+		public void addMay(Collection<MKind> acc) {
+			first.addMay(acc);
+			second.addMay(acc);
+		}
+
+		@Override
 		public boolean may(MKind u) {
 			return first.may(u) || second.may(u);
 		}

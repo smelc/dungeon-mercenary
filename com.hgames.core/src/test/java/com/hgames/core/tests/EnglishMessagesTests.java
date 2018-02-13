@@ -125,7 +125,7 @@ public class EnglishMessagesTests {
 		System.out.println(msgs.thePotionLiquidSplahesTheWhat(Potion.LIFE, statue2, true));
 		System.out.println(msgs.thePotionLiquidSplahesTheWhat(Potion.MANY_COLORS, statue2, false));
 		System.out.println("---");
-		final TextNote tn = TextNote.create(rng, new PetrifiedAllyTextNote(MKind.getRandomAlly(rng)), null);
+		final TextNote tn = TextNote.create(rng, new PetrifiedAllyTextNote(MKind.getRandomByDefaultAlly(rng)), null);
 		System.out.println(msgs.thePotionLiquidSplahesTheWhat(Potion.TELEPATHY, tn, true));
 		System.out.println(msgs.thePotionLiquidSplahesTheWhat(Potion.HEALTH, tn, false));
 		System.out.println("---");

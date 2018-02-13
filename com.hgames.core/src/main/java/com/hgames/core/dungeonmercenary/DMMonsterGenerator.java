@@ -23,6 +23,8 @@ import static com.hgames.core.monster.MKind.TROLL;
 import static com.hgames.core.monster.MKind.URUK_HAI;
 import static com.hgames.core.monster.MKind.WHITE_SPIDER;
 
+import java.util.Collection;
+
 import com.hgames.core.Utils;
 import com.hgames.core.monster.IMonsterGenerator;
 import com.hgames.core.monster.MKind;
@@ -358,6 +360,14 @@ public class DMMonsterGenerator extends IMonsterGenerator.AbstractRuleThemAll {
 
 	@Override
 	public boolean may(MKind u) {
-		return 0 < likeliness(u);
+		return 0 < likeliness(u) || 0 < mustHave(u);
+	}
+
+	@Override
+	public void addMay(Collection<MKind> acc) {
+		for (MKind mkind : MKind.values()) {
+			if (may(mkind))
+				acc.add(mkind);
+		}
 	}
 }

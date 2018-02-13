@@ -2,8 +2,11 @@ package com.hgames.core.level.specialroom;
 
 import java.util.BitSet;
 import java.util.List;
+import java.util.Set;
 
 import com.hgames.core.Global;
+import com.hgames.core.gridelement.UnsafeMapCell;
+import com.hgames.core.gridelement.floor.IDoor;
 import com.hgames.core.level.AvailableZones;
 import com.hgames.core.level.DungeonPrepper;
 import com.hgames.core.level.Level;
@@ -14,6 +17,7 @@ import com.hgames.rhogue.generation.map.rgenerator.DelegatingRoomGenerator;
 import com.hgames.rhogue.generation.map.rgenerator.IRoomGenerator;
 import com.hgames.rhogue.zone.Zone;
 
+import squidpony.squidmath.Coord;
 import squidpony.squidmath.RNG;
 
 /**
@@ -26,6 +30,10 @@ import squidpony.squidmath.RNG;
 public abstract class AbstractSpecialRoomCreator<T> implements SpecialRoomCreator<T> {
 
 	protected boolean shouldBeRemoved = false;
+
+	protected static final int FST_PRIORITY = 0;
+	protected static final int SND_PRIORITY = FST_PRIORITY + 1;
+	protected static final int NO_PRIORITY = Integer.MAX_VALUE;
 
 	/**
 	 * @return The minimum room size that this creator requests.
@@ -156,5 +164,36 @@ public abstract class AbstractSpecialRoomCreator<T> implements SpecialRoomCreato
 	 */
 	protected boolean shouldBeRemoved() {
 		return shouldBeRemoved;
+	}
+
+	/**
+	 * @param input
+	 * @param candidate
+	 * @return The door's location to create a locked room. It is guaranteed to be
+	 *         key-free and to be the only door of {@code candidate}, among other
+	 *         things (see implem). Or null.
+	 */
+	protected static /* @Nullable */ Coord getDoorLocationForLockedRoom(SpecialRoomCreatorInput input, Zone candidate) {
+		final Coord doorLocation;
+		if (!input.isWallDoorEncircled(candidate))
+			return null;
+		final Set<Coord> encirclingDoors = input.getEncirclingDoors(candidate);
+		if (encirclingDoors.size() != 1)
+			/* We require exactly one door */
+			return null;
+		final Coord c = encirclingDoors.iterator().next();
+		final IDoor doorToLock = UnsafeMapCell.getDoor(input.getLevel().getMapCellAt(c));
+		doorLocation = c;
+		assert doorToLock != null;
+		if (doorToLock.requiresKey())
+			/* Door has a key already, we cannot use it */
+			return null;
+		if (input.getPathBetweenStairs().contains(doorLocation))
+			/*
+			 * Do not lock it. There should be no need to check the room, since it has only
+			 * 1 door.
+			 */
+			return null;
+		return doorLocation;
 	}
 }

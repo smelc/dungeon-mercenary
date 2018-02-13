@@ -50,6 +50,7 @@ public class DMMapGenerator implements MapGenerator {
 	/** Constants used for identifiers of {@link DelegatingRoomGenerator} */
 	static final int CHAOS_FAIRY_ROOM = 0;
 	public static final int LOCKED_TREASURE_CHOICE_ROOM = CHAOS_FAIRY_ROOM + 1;
+	public static final int LOCKED_PRISONER_ROOM = LOCKED_TREASURE_CHOICE_ROOM + 1;
 
 	@Override
 	public DungeonGenerator getDungeonGenerator(int depth) {

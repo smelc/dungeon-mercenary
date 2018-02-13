@@ -1044,40 +1044,9 @@ public class LevelPlacement extends LightLevelPlacement {
 				Global.errLog(Tags.CUSTOM_MAP, "Skipping oob bench: " + c);
 				continue;
 			}
-			final IMapCell mc = level.grid.map[c.x][c.y];
-			switch (mc.getMapCellKind()) {
-			case CHASM:
-			case WALL:
-				Global.errLog(Tags.CUSTOM_MAP, "Skipping bench on " + mc.getMapCellKind());
-				continue;
-			case FLOOR:
-				final IMapCell.Floor floor = (IMapCell.Floor) mc;
-				final FloorTerrain lop = floor.getLiquidOrPlant();
-				if (lop != null) {
-					Global.infoLog(Tags.CUSTOM_MAP, "Not replacing lop: " + lop + " by bench. This is unexpected.");
-					continue;
-				}
-				for (FloorAttribute fa : FloorAttribute.values()) {
-					switch (fa) {
-					case ITEM:
-						continue;
-					case BARREL:
-					case DOOR:
-					case ON_FIRE:
-					case PASSIVE_TRAP:
-					case TRAP:
-						if (floor.hasAttribute(fa)) {
-							Global.infoLog(Tags.CUSTOM_MAP,
-									"Not placing bench on floor with " + fa + ". This is unexpected.");
-							continue nextCoord;
-						}
-					}
-				}
-				floor.setStackTerrain(FloorTerrain.BENCH);
+			final boolean placed = placeBench(c, false);
+			if (placed)
 				dones++;
-				continue;
-			}
-			throw Utils.newUnmatchedMapCellKind(mc);
 		}
 		if (dones != bound)
 			Global.infoLog(Tags.CUSTOM_MAP, "Could not honor placement of " + bound + " benchs. Placed " + dones + ".");

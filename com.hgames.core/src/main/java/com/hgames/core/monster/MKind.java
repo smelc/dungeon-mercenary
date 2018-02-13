@@ -53,7 +53,9 @@ public enum MKind implements IMonstersGenerator<MKind, IAnimate>, IMonstersGroup
 	/** Vanilla troll */
 	TROLL,
 	/** Usually an ally */
-	UNICORN, MOUNTAIN_TROLL, BLACK_SPIDER, SPIDER_EGG, MOTHER_OF_SPIDERS, WHITE_SPIDER, URUK_HAI, YOUNG_VAMPIRE, WOLF, POISON_WORM;
+	UNICORN, MOUNTAIN_TROLL, BLACK_SPIDER, SPIDER_EGG, MOTHER_OF_SPIDERS, WHITE_SPIDER, URUK_HAI, YOUNG_VAMPIRE, WOLF,
+	/* FIXME CH Implement ME */
+	POISON_WORM;
 
 	public static final MKind[] BABY_DRAGON_KINDS;
 
@@ -803,6 +805,72 @@ public enum MKind implements IMonstersGenerator<MKind, IAnimate>, IMonstersGroup
 		throw Exceptions.newUnmatchedISE(this);
 	}
 
+	/** @return The change of being a prisoner. 0 if cannot be one. */
+	public int prisonerWeight() {
+		switch (this) {
+		case BLACK_SPIDER:
+		case CHAOS_DOG:
+		case GOBLIN_ASSASSIN:
+		case GOBLIN_KING:
+		case GOBLIN_QUEEN:
+		case MASTER_OF_RATS:
+		case MOTHER_OF_SPIDERS:
+		case MUD_GOLEM:
+		case PLAYER:
+		case POISON_WORM:
+		case RAT:
+		case SKELETON:
+		case SPIDER_EGG:
+		case TOTEM_FURY:
+		case TOTEM_HASTE:
+		case TOTEM_REGENERATION:
+		case TOTEM_SLOWNESS:
+		case TOTEM_TOUGHNESS:
+		case TROLL:
+		case WHITE_GHOST:
+		case WHITE_SPIDER:
+		case WOLF:
+		case YOUNG_VAMPIRE:
+			return 0;
+		case BLACK_DRAGON:
+		case BLUE_BABY_DRAGON:
+		case BLUE_DRAGON:
+		case CHAOS_DANCER:
+		case CHAOS_FAIRY:
+		case DEATH_MAGE:
+		case FAIRY:
+		case GOBLIN:
+		case GOBLIN_LEADER:
+		case GOBLIN_NECROMANCER:
+		case GOBLIN_NINJA:
+		case GOLD_DRAGON:
+		case GREEN_BABY_DRAGON:
+		case GREEN_DRAGON:
+		case KOBOLD:
+		case MOUNTAIN_TROLL:
+		case OGRE:
+		case OGRE_SHAMAN:
+		case ORC:
+		case ORC_SHAMAN:
+		case ORC_WITCH:
+		case RED_DRAGON:
+		case UNICORN:
+		case URUK_HAI:
+			return 1;
+		case KNIGHT:
+		case KOBOLD_WIZARD:
+			/* Because those are very good for support and kinda powerful */
+			return 2;
+		case CHAOS_DWARF_HANDGUNNER:
+		case GOBLIN_ARCHER:
+		case OGRE_ARTILLERYMAN:
+		case ORC_CROSSBOWMAN:
+			/* Because those are very good for support, but not too powerful */
+			return 3;
+		}
+		throw Exceptions.newUnmatchedISE(this);
+	}
+
 	/** @return null if it's not a dragon */
 	public /* @Nullable */ DragonColor toDragonColor() {
 		switch (this) {
@@ -1015,7 +1083,7 @@ public enum MKind implements IMonstersGenerator<MKind, IAnimate>, IMonstersGroup
 	 * @param rng
 	 * @return A monster whose default team is {@link Team#PLAYER_ALLIES}.
 	 */
-	public static /* @Nullable */ MKind getRandomAlly(RNG rng) {
+	public static /* @Nullable */ MKind getRandomByDefaultAlly(RNG rng) {
 		final EnumSet<MKind> possibles = EnumSet.noneOf(MKind.class);
 		for (MKind mk : MKind.values()) {
 			if (mk.getDefaultTeam() == Team.PLAYER_ALLIES)
@@ -1086,6 +1154,11 @@ public enum MKind implements IMonstersGenerator<MKind, IAnimate>, IMonstersGroup
 	@Override
 	public void generate(IMonstersFactory<MKind, IAnimate> factory, RNG rng, Collection<IAnimate> acc) {
 		acc.add(factory.create(this));
+	}
+
+	@Override
+	public void addMay(Collection<MKind> acc) {
+		acc.add(this);
 	}
 
 	@Override
