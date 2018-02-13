@@ -159,6 +159,11 @@ public class EnglishMessagesTests {
 		System.out.println(msgs.fingerOfDeath(p1, p2));
 		System.out.println(msgs.fingerOfDeath(p1, sk));
 		System.out.println(msgs.fingerOfDeath(rd, p2));
+		System.out.println("---");
+		System.out.println(msgs.youSearchYourPackForAMatchingKeyButCannotFindOne(0));
+		System.out.println(msgs.youSearchYourPackForAMatchingKeyButCannotFindOne(1));
+		System.out.println(msgs.youSearchYourPackForAMatchingKeyButCannotFindOne(2));
+		System.out.println(msgs.youSearchYourPackForAMatchingKeyButCannotFindOne(3));
 	}
 
 }

@@ -303,8 +303,6 @@ public interface IMessages extends com.hgames.rhogue.messages.IMessages {
 	 */
 	public String youBumpIntoTheBarrel(BarrelKind bk, boolean keyboard);
 
-	public String youBumpIntoTheClosedDoor();
-
 	public String youCannotDashBecauseYourEquipmentIsTooHeavy();
 
 	public String youCannotPullOrPushTheBarrels();
@@ -546,6 +544,8 @@ public interface IMessages extends com.hgames.rhogue.messages.IMessages {
 	 *            cursed.
 	 */
 	public String youCannotUnequipNorDrop(Item i, boolean cursed);
+
+	public String youSearchYourPackForAMatchingKeyButCannotFindOne(int numberOfKeysYouHave);
 
 	public String youWield(Weapon item, Hands hands);
 

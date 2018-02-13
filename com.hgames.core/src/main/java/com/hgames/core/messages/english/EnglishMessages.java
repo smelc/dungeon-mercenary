@@ -906,11 +906,6 @@ public final class EnglishMessages extends MessagesSkeleton {
 	}
 
 	@Override
-	public String youBumpIntoTheClosedDoor() {
-		return "The door is firmly shut. Is there a way to open it?";
-	}
-
-	@Override
 	public String youCannotDashBecauseYourEquipmentIsTooHeavy() {
 		return "You cannot dash, because your equipment is too heavyweight.";
 	}
@@ -1559,6 +1554,19 @@ public final class EnglishMessages extends MessagesSkeleton {
 			result += ", because it is cursed";
 		result += ".";
 		return result;
+	}
+
+	@Override
+	public String youSearchYourPackForAMatchingKeyButCannotFindOne(int numberOfKeysYouHave) {
+		assert 0 <= numberOfKeysYouHave;
+		if (numberOfKeysYouHave == 0)
+			return "The door is firmly shut. Is there a way to open it?";
+		else {
+			if (numberOfKeysYouHave == 1)
+				return "Your only key doesn't fit in the lock.";
+			else
+				return "None of your keys fit in the lock.";
+		}
 	}
 
 	@Override

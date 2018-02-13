@@ -11,6 +11,7 @@ import com.hgames.core.item.ItemWithRunics;
 import com.hgames.core.item.armor.Armor;
 import com.hgames.core.item.bomb.Bomb.BombKind;
 import com.hgames.core.item.misc.MiscItem;
+import com.hgames.core.item.misc.MiscItemKind;
 import com.hgames.core.item.potion.Potion;
 import com.hgames.core.item.ring.Ring;
 import com.hgames.core.item.ring.RingKind;
@@ -320,6 +321,8 @@ public interface IInventory extends Serializable {
 
 	/** @return The number of non blank spells */
 	public int getNbNonBlankSpells();
+
+	public int getNbMiscItems(MiscItemKind mik);
 
 	public boolean hasAtLeastOne(BombKind k);
 

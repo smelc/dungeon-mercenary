@@ -286,16 +286,40 @@ public interface IMapCell extends com.hgames.rhogue.grid.IMapCell, Serializable 
 			this.lop = lop;
 		}
 
-		/**
-		 * If you want to check everything that's on the floor, better call
-		 * {@link #hasAttribute(FloorAttribute)}.
-		 * 
-		 * @return The element on the floor, if any. For example traps and walls are
-		 *         there.
-		 */
+		public void add(IAnimate walkerToAdd, ItemOrTrap onFloorToAdd, IAnimate below) {
+			if (walkerToAdd != null) {
+				if (this.walker == null)
+					this.walker = walkerToAdd;
+				else
+					Global.errLog(Tags.GAME, "Cannot place two walkers on a single location. Ignoring new one");
+			}
+
+			if (onFloorToAdd != null) {
+				if (this.onFloor == null)
+					this.onFloor = onFloorToAdd;
+				else
+					Global.errLog(Tags.GAME, "Cannot place two item/traps on a single location. Ignoring new one");
+			}
+
+			if (below != null) {
+				if (this.buried == null)
+					this.buried = below;
+				else
+					Global.errLog(Tags.GAME,
+							"Cannot place two animates on a single location's 'below' area. Ignoring new one");
+			}
+		}
+
+		public void addAttributes(EnumSet<FloorAttribute> s) {
+			for (FloorAttribute fa : FloorAttribute.values()) {
+				if (hasAttribute(fa))
+					s.add(fa);
+			}
+		}
+
 		@Override
-		public/* @Nullable */ItemOrTrap getOnFloor() {
-			return onFloor;
+		public void addWalker(IAnimate walkerToAdd) {
+			add(walkerToAdd, null, null);
 		}
 
 		/**
@@ -306,11 +330,54 @@ public interface IMapCell extends com.hgames.rhogue.grid.IMapCell, Serializable 
 			return buried;
 		}
 
-		public void addAttributes(EnumSet<FloorAttribute> s) {
-			for (FloorAttribute fa : FloorAttribute.values()) {
-				if (hasAttribute(fa))
-					s.add(fa);
+		public /* @Nullable */ BarrelKind getBarrelKind() {
+			if (feature == null)
+				return null;
+			else {
+				switch (feature.getFloorFeatureKind()) {
+				case BARREL:
+					return ((BarrelOnFloor) feature).getBarrelKind();
+				case DOOR:
+					return null;
+				}
+				throw Utils.newUnmatchedISE(feature.getFloorFeatureKind());
 			}
+		}
+
+		public /* @Nullable */ IDoor getDoor() {
+			if (feature == null)
+				return null;
+			else {
+				switch (feature.getFloorFeatureKind()) {
+				case BARREL:
+					return null;
+				case DOOR:
+					return (IDoor) feature;
+				}
+				throw Utils.newUnmatchedISE(feature.getFloorFeatureKind());
+			}
+		}
+
+		@Override
+		public/* @Nullable */IGuardable getGuardable() {
+			return buried == null ? null : /* a corpse */ buried.toIGuardable();
+		}
+
+		@Override
+		public /* @Nullable */FloorTerrain getLiquidOrPlant() {
+			return lop;
+		}
+
+		/**
+		 * If you want to check everything that's on the floor, better call
+		 * {@link #hasAttribute(FloorAttribute)}.
+		 * 
+		 * @return The element on the floor, if any. For example traps and walls are
+		 *         there.
+		 */
+		@Override
+		public/* @Nullable */ItemOrTrap getOnFloor() {
+			return onFloor;
 		}
 
 		/**
@@ -348,11 +415,6 @@ public interface IMapCell extends com.hgames.rhogue.grid.IMapCell, Serializable 
 		}
 
 		@Override
-		public/* @Nullable */IGuardable getGuardable() {
-			return buried == null ? null : /* a corpse */ buried.toIGuardable();
-		}
-
-		@Override
 		public boolean canPutAnimate(boolean initial, boolean waterborn, boolean flying, boolean engraved) {
 			if (engraved) {
 				if (getBuried() != null)
@@ -385,35 +447,6 @@ public interface IMapCell extends com.hgames.rhogue.grid.IMapCell, Serializable 
 			return true;
 		}
 
-		public void add(IAnimate walkerToAdd, ItemOrTrap onFloorToAdd, IAnimate below) {
-			if (walkerToAdd != null) {
-				if (this.walker == null)
-					this.walker = walkerToAdd;
-				else
-					Global.errLog(Tags.GAME, "Cannot place two walkers on a single location. Ignoring new one");
-			}
-
-			if (onFloorToAdd != null) {
-				if (this.onFloor == null)
-					this.onFloor = onFloorToAdd;
-				else
-					Global.errLog(Tags.GAME, "Cannot place two item/traps on a single location. Ignoring new one");
-			}
-
-			if (below != null) {
-				if (this.buried == null)
-					this.buried = below;
-				else
-					Global.errLog(Tags.GAME,
-							"Cannot place two animates on a single location's 'below' area. Ignoring new one");
-			}
-		}
-
-		@Override
-		public void addWalker(IAnimate walkerToAdd) {
-			add(walkerToAdd, null, null);
-		}
-
 		/**
 		 * @param delWalker
 		 *            Whether to remove {@link #getWalker()}.
@@ -439,7 +472,10 @@ public interface IMapCell extends com.hgames.rhogue.grid.IMapCell, Serializable 
 
 			remove(true, false, false);
 
-			if (canBeEntombed && present && kill)
+			// lhs: monsters animated purely by magic do not leave a corpse
+			// Note that this means that raised skeletons cannot be raised after being
+			// killed
+			if (canBeEntombed && present && kill && !ae.getMonsterKind().isAnimatedPurelyByMagic())
 				add(null, null, ae);
 		}
 
@@ -497,11 +533,6 @@ public interface IMapCell extends com.hgames.rhogue.grid.IMapCell, Serializable 
 		}
 
 		@Override
-		public /* @Nullable */FloorTerrain getLiquidOrPlant() {
-			return lop;
-		}
-
-		@Override
 		public /* @Nullable */ TelepathyTrigger telepathyTrigger() {
 			if (buried != null && buried.triggersTelepathy())
 				return TelepathyTrigger.BELOW;
@@ -514,34 +545,6 @@ public interface IMapCell extends com.hgames.rhogue.grid.IMapCell, Serializable 
 					return TelepathyTrigger.RUNIC;
 			}
 			return null;
-		}
-
-		public /* @Nullable */ IDoor getDoor() {
-			if (feature == null)
-				return null;
-			else {
-				switch (feature.getFloorFeatureKind()) {
-				case BARREL:
-					return null;
-				case DOOR:
-					return (IDoor) feature;
-				}
-				throw Utils.newUnmatchedISE(feature.getFloorFeatureKind());
-			}
-		}
-
-		public /* @Nullable */ BarrelKind getBarrelKind() {
-			if (feature == null)
-				return null;
-			else {
-				switch (feature.getFloorFeatureKind()) {
-				case BARREL:
-					return ((BarrelOnFloor) feature).getBarrelKind();
-				case DOOR:
-					return null;
-				}
-				throw Utils.newUnmatchedISE(feature.getFloorFeatureKind());
-			}
 		}
 
 		public void setBarrelKind(/* @Nullable */ BarrelKind bk) {

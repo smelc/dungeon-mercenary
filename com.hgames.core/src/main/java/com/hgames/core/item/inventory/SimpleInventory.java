@@ -15,6 +15,7 @@ import com.hgames.core.item.bomb.Bomb;
 import com.hgames.core.item.bomb.Bomb.BombKind;
 import com.hgames.core.item.bomb.Bombs;
 import com.hgames.core.item.misc.MiscItem;
+import com.hgames.core.item.misc.MiscItemKind;
 import com.hgames.core.item.potion.Potion;
 import com.hgames.core.item.ring.Ring;
 import com.hgames.core.item.shield.Shield;
@@ -371,6 +372,20 @@ public final class SimpleInventory extends SkeletalInventory {
 		for (int i = 0; i < nbs; i++) {
 			final Spell spell = spells.get(i);
 			if (!spell.isBlank())
+				result++;
+		}
+		return result;
+	}
+
+	@Override
+	public int getNbMiscItems(MiscItemKind mik) {
+		if (miscs == null)
+			return 0;
+		int result = 0;
+		final int sz = miscs.size();
+		for (int i = 0; i < sz; i++) {
+			final MiscItem mi = miscs.get(i);
+			if (mi != null && mi.getMiscItemKind() == mik)
 				result++;
 		}
 		return result;

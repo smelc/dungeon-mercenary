@@ -41,6 +41,7 @@ import com.hgames.core.item.ItemPresenter;
 import com.hgames.core.item.inventory.IInventory;
 import com.hgames.core.item.inventory.InventoryAddResult;
 import com.hgames.core.item.misc.Key;
+import com.hgames.core.item.misc.MiscItemKind;
 import com.hgames.core.item.spell.Spell;
 import com.hgames.core.item.weapon.Weapon.WeaponKind;
 import com.hgames.core.level.BarrelKind;
@@ -304,8 +305,12 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 			return TryMoveResult.NOT_CONSUMED;
 		}
 		case BUMP_CLOSED_DOOR: {
-			if (player && !dry)
-				getMessageService().write(global.messages.youBumpIntoTheClosedDoor());
+			if (player && !dry) {
+				final IInventory inventory = element.getInventory();
+				final int numberOfKeysYouHave = inventory == null ? 0 : inventory.getNbMiscItems(MiscItemKind.KEY);
+				getMessageService()
+						.write(getMessages().youSearchYourPackForAMatchingKeyButCannotFindOne(numberOfKeysYouHave));
+			}
 			return TryMoveResult.NOT_CONSUMED;
 		}
 		case BUMP_INANIMATE: {

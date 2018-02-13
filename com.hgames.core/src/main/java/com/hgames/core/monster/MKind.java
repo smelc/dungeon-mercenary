@@ -800,7 +800,7 @@ public enum MKind implements IMonstersGenerator<MKind, IAnimate>, IMonstersGroup
 		case POISON_WORM:
 			return false;
 		}
-		throw Utils.newUnmatchedISE(this);
+		throw Exceptions.newUnmatchedISE(this);
 	}
 
 	/** @return null if it's not a dragon */
