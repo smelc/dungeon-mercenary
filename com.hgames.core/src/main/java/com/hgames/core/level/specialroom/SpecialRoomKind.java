@@ -1,5 +1,15 @@
 package com.hgames.core.level.specialroom;
 
+import com.hgames.core.level.QuestKind;
+import com.hgames.core.level.specialroom.assassincorridor.AssassinCorridorCreator;
+import com.hgames.core.level.specialroom.closingroomtrap.ClosingRoomTrapCreator;
+import com.hgames.core.level.specialroom.prisoner.PrisonerRoomCreator;
+import com.hgames.core.level.specialroom.statues.CrackingStatueRoomCreator;
+import com.hgames.core.level.specialroom.statuesguardeditem.StatuesGuardedItemCreator;
+import com.hgames.core.level.specialroom.treasurechoiceroom.TreasureChoiceRoomCreator;
+import com.hgames.core.level.specialroom.vampirecross.VampireCrossRoomCreator;
+import com.hgames.lib.Exceptions;
+
 /**
  * The kind of special areas that can be generated.
  * 
@@ -13,4 +23,46 @@ public enum SpecialRoomKind {
 	ASSASSIN_CORRIDOR, CRACKING_STATUE, CLOSING_ROOM_TRAP, TREASURE_CHOICE_ROOM, PRISONER_ROOM,
 	/** Room where 4 statues are around a special weapon */
 	STATUES_GUARDED_WEAPON, VAMPIRE_CROSS;
+
+	public <T> SpecialRoomCreator<T> toSpecialRoomCreator(QuestKind quest) {
+		switch (this) {
+		case ASSASSIN_CORRIDOR:
+			return new AssassinCorridorCreator<T>();
+		case CRACKING_STATUE:
+			return CrackingStatueRoomCreator.<T>create(quest);
+		case CLOSING_ROOM_TRAP:
+			return new ClosingRoomTrapCreator<T>();
+		case PRISONER_ROOM:
+			return new PrisonerRoomCreator<T>();
+		case STATUES_GUARDED_WEAPON:
+			return StatuesGuardedItemCreator.<T>create(quest);
+		case TREASURE_CHOICE_ROOM:
+			return new TreasureChoiceRoomCreator<T>();
+		case VAMPIRE_CROSS:
+			return new VampireCrossRoomCreator<T>();
+		}
+		throw Exceptions.newUnmatchedISE(this);
+	}
+
+	/**
+	 * @return Whether the corresponding implementation of
+	 *         {@link SpecialRoomCreator} wanna receives rooms already created by
+	 *         previous creators of the same kind. Useful for quests that can spawn
+	 *         multiple rooms and wanna do something with the previous rooms
+	 *         (chained rooms).
+	 */
+	public boolean trackGeneratedRooms() {
+		switch (this) {
+		case PRISONER_ROOM:
+			return true;
+		case ASSASSIN_CORRIDOR:
+		case CLOSING_ROOM_TRAP:
+		case CRACKING_STATUE:
+		case STATUES_GUARDED_WEAPON:
+		case TREASURE_CHOICE_ROOM:
+		case VAMPIRE_CROSS:
+			return false;
+		}
+		throw Exceptions.newUnmatchedISE(this);
+	}
 }

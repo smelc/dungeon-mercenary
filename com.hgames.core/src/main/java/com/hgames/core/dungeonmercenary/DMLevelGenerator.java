@@ -39,14 +39,9 @@ import com.hgames.core.level.QuestKind;
 import com.hgames.core.level.colors.LevelColorsBuilder;
 import com.hgames.core.level.specialroom.SpecialRoomCreator;
 import com.hgames.core.level.specialroom.SpecialRoomKind;
-import com.hgames.core.level.specialroom.assassincorridor.AssassinCorridorCreator;
-import com.hgames.core.level.specialroom.closingroomtrap.ClosingRoomTrapCreator;
 import com.hgames.core.level.specialroom.poisonous.PoisonousAreaKind;
 import com.hgames.core.level.specialroom.prisoner.PrisonerRoomCreator;
-import com.hgames.core.level.specialroom.statues.CrackingStatueRoomCreator;
-import com.hgames.core.level.specialroom.statuesguardeditem.StatuesGuardedItemCreator;
 import com.hgames.core.level.specialroom.treasurechoiceroom.TreasureChoiceRoomCreator;
-import com.hgames.core.level.specialroom.vampirecross.VampireCrossRoomCreator;
 import com.hgames.core.monster.AI.AIState;
 import com.hgames.core.monster.HMonstersGenerator;
 import com.hgames.core.monster.MKind;
@@ -524,32 +519,12 @@ public class DMLevelGenerator<T> implements LevelGenerator<T> {
 			if (srk == null)
 				/* Not associated to an instance of {@link SpecialRoomCreator}. It's fine. */
 				continue;
+			final int count = dquests.count(quest);
+			assert count <= quest.maxInLevel();
 			if (result == null)
 				result = Lists.newArrayList();
-			switch (srk) {
-			case ASSASSIN_CORRIDOR:
-				result.add(new AssassinCorridorCreator<T>());
-				continue;
-			case CRACKING_STATUE:
-				result.add(CrackingStatueRoomCreator.<T>create(quest));
-				continue;
-			case CLOSING_ROOM_TRAP:
-				result.add(new ClosingRoomTrapCreator<T>());
-				continue;
-			case PRISONER_ROOM:
-				result.add(new PrisonerRoomCreator<T>());
-				continue;
-			case STATUES_GUARDED_WEAPON:
-				result.add(StatuesGuardedItemCreator.<T>create(quest));
-				continue;
-			case TREASURE_CHOICE_ROOM:
-				result.add(new TreasureChoiceRoomCreator<T>());
-				continue;
-			case VAMPIRE_CROSS:
-				result.add(new VampireCrossRoomCreator<T>());
-				continue;
-			}
-			throw Exceptions.newUnmatchedISE(srk);
+			for (int i = 0; i < count; i++)
+				result.add(srk.<T>toSpecialRoomCreator(quest));
 		}
 		return result;
 	}
@@ -565,29 +540,33 @@ public class DMLevelGenerator<T> implements LevelGenerator<T> {
 					continue;
 				final int count = dquests.count(qk);
 				assert 0 < count; // by contains(qk) above
-				final IRoomGenerator rg = new RectangleRoomGenerator();
-				configureLockedRoomGenerator(rg);
-				rg.setMinSideSizes(TreasureChoiceRoomCreator.MIN_SIDE_SIZE);
-				rg.setMaxSideSizes(TreasureChoiceRoomCreator.MAX_SIDE_SIZE);
-				final int watermark = DMMapGenerator.LOCKED_TREASURE_CHOICE_ROOM;
-				if (Global.DEBUG)
-					Global.infoLog(Tags.GENERATION,
-							"Installing room generator with watermark " + watermark + " for locked treasure rooms");
-				dgen.installRoomGenerator(new DelegatingRoomGenerator(rg, watermark), 100, new SomeShots(count));
+				for (int i = 0; i < count; i++) {
+					final IRoomGenerator rg = new RectangleRoomGenerator();
+					configureLockedRoomGenerator(rg);
+					rg.setMinSideSizes(TreasureChoiceRoomCreator.MIN_SIDE_SIZE);
+					rg.setMaxSideSizes(TreasureChoiceRoomCreator.MAX_SIDE_SIZE);
+					final int watermark = DMMapGenerator.LOCKED_TREASURE_CHOICE_ROOM;
+					if (Global.DEBUG)
+						Global.infoLog(Tags.GENERATION,
+								"Installing room generator with watermark " + watermark + " for locked treasure rooms");
+					dgen.installRoomGenerator(new DelegatingRoomGenerator(rg, watermark), 100, new SomeShots(count));
+				}
 				continue;
 			}
 			case PRISONER_ROOM: {
 				final int count = dquests.count(qk);
 				assert 0 < count; // by contains(qk) above
-				final IRoomGenerator rg = new RectangleRoomGenerator();
-				configureLockedRoomGenerator(rg);
-				rg.setMinSideSizes(PrisonerRoomCreator.MIN_SIDE_SIZE);
-				rg.setMaxSideSizes(PrisonerRoomCreator.MAX_SIDE_SIZE);
-				final int watermark = DMMapGenerator.LOCKED_PRISONER_ROOM;
-				if (Global.DEBUG)
-					Global.infoLog(Tags.GENERATION,
-							"Installing room generator with watermark " + watermark + " for locked prisoner room");
-				dgen.installRoomGenerator(new DelegatingRoomGenerator(rg, watermark), 100, new SomeShots(count));
+				for (int i = 0; i < count; i++) {
+					final IRoomGenerator rg = new RectangleRoomGenerator();
+					configureLockedRoomGenerator(rg);
+					rg.setMinSideSizes(PrisonerRoomCreator.MIN_SIDE_SIZE);
+					rg.setMaxSideSizes(PrisonerRoomCreator.MAX_SIDE_SIZE);
+					final int watermark = DMMapGenerator.LOCKED_PRISONER_ROOM;
+					if (Global.DEBUG)
+						Global.infoLog(Tags.GENERATION,
+								"Installing room generator with watermark " + watermark + " for locked prisoner room");
+					dgen.installRoomGenerator(new DelegatingRoomGenerator(rg, watermark), 100, new SomeShots(count));
+				}
 				continue;
 			}
 			case ABANDONED_THRONE_ROOM:

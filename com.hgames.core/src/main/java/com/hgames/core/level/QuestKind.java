@@ -42,6 +42,28 @@ public enum QuestKind {
 	/** Vampire weapon that makes 4 vampire statues crack when picking it up */
 	VAMPIRE_WEAPON;
 
+	/** @return The maximum number of instances of this quest in a single level */
+	public int maxInLevel() {
+		switch (this) {
+		case ABANDONED_THRONE_ROOM:
+		case ASSASSIN_CORRIDOR:
+		case CEMETERY:
+		case CLOSING_ROOM_TRAP:
+		case GOBLIN_KING:
+		case GOBLIN_QUEEN:
+		case PETRIFIED_ALLY:
+		case SLAYER_WEAPON:
+		case VAMPIRE_CROSS:
+		case VAMPIRE_WEAPON:
+			return 1;
+		case CRACKING_STATUE:
+		case PRISONER_ROOM:
+		case TREASURE_CHOICE_ROOM:
+			return 3;
+		}
+		throw Exceptions.newUnmatchedISE(this);
+	}
+
 	/**
 	 * @return Something non-null if this quest kind is associated to an
 	 *         implementation of {@link SpecialRoomCreator}.

@@ -33,7 +33,7 @@ public abstract class AbstractSpecialRoomCreator<T> implements SpecialRoomCreato
 
 	protected static final int FST_PRIORITY = 0;
 	protected static final int SND_PRIORITY = FST_PRIORITY + 1;
-	protected static final int NO_PRIORITY = Integer.MAX_VALUE;
+	public static final int NO_PRIORITY = Integer.MAX_VALUE;
 
 	/**
 	 * @return The minimum room size that this creator requests.

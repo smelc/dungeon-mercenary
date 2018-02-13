@@ -42,9 +42,11 @@ import com.hgames.core.level.ILevelBuildingInstructions.LevelKind;
 import com.hgames.core.level.colors.ILevelColors;
 import com.hgames.core.level.colors.ILevelColors.Layer;
 import com.hgames.core.level.placement.QuestsInstaller;
+import com.hgames.core.level.specialroom.AbstractSpecialRoomCreator;
 import com.hgames.core.level.specialroom.SpecialRoomCreator;
 import com.hgames.core.level.specialroom.SpecialRoomCreatorInput;
 import com.hgames.core.level.specialroom.SpecialRoomCreatorResult;
+import com.hgames.core.level.specialroom.SpecialRoomKind;
 import com.hgames.core.level.specialroom.poisonous.PoisonousArea;
 import com.hgames.core.level.specialroom.poisonous.PoisonousAreaKind;
 import com.hgames.core.monster.AI;
@@ -62,6 +64,7 @@ import com.hgames.lib.GwtIncompatible;
 import com.hgames.lib.collection.Union;
 import com.hgames.lib.collection.Unions;
 import com.hgames.lib.collection.array.ArrayBuilder;
+import com.hgames.lib.collection.list.Lists;
 import com.hgames.lib.collection.multiset.EnumMultiset;
 import com.hgames.lib.collection.set.Sets;
 import com.hgames.lib.color.IColor;
@@ -236,7 +239,7 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 	public final LevelExtras<T> extras = new LevelExtras<T>(this);
 	private transient CanGo canGo = new CanGo(this);
 
-	public static final int STARTING_DEPTH = 4;
+	public static final int STARTING_DEPTH = 1;
 
 	public static final int MAX_DEPTH = 14;
 
@@ -394,13 +397,15 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 			return;
 		final int nbsr = srcreators.size();
 		boolean needSorting = false;
+		boolean needTracking = false;
 		for (int i = 0; i < nbsr; i++) {
 			final SpecialRoomCreator<T> creator = srcreators.get(i);
 			if (creator == null) {
 				assert false;
 				continue;
 			}
-			needSorting |= creator.priority() < Integer.MAX_VALUE;
+			needSorting |= creator.priority() != AbstractSpecialRoomCreator.NO_PRIORITY;
+			needTracking |= creator.getSpecialRoomKind().trackGeneratedRooms();
 		}
 		if (needSorting) {
 			Global.logIfDebug(Tags.GENERATION, "Sorting special rooms creator", false);
@@ -412,14 +417,17 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 			});
 		}
 		final AvailableZones availables = dprepper.getAvailables();
+		final EnumMap<SpecialRoomKind, List<SpecialRoomCreatorResult<T>>> generateds = needTracking
+				? new EnumMap<SpecialRoomKind, List<SpecialRoomCreatorResult<T>>>(SpecialRoomKind.class)
+				: null;
 		final SpecialRoomCreatorInput input = new SpecialRoomCreatorInput(pool, lg, iig, stable, detail, this,
-				Collections.unmodifiableSet(mandatoryPath), availables, items);
+				Collections.unmodifiableSet(mandatoryPath), availables, items, generateds);
 		for (SpecialRoomCreator<T> srcreator : srcreators) {
 			final List<SpecialRoomCreatorResult<T>> createds = srcreator.create(input);
+			final SpecialRoomKind srk = srcreator.getSpecialRoomKind();
 			if (createds == null) {
 				if (Global.DEBUG)
-					Global.infoLog(Tags.GENERATION, srcreator.getSpecialRoomKind()
-							+ " could not honor special room(s): " + srcreator.getSpecialRoomKind());
+					Global.infoLog(Tags.GENERATION, srk + " could not honor special room(s).");
 				continue;
 			}
 			final int nbc = createds.size();
@@ -429,7 +437,8 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 			}
 			if (Global.DEBUG)
 				Global.infoLog(Tags.GENERATION, "Handling " + nbc + " " + SpecialRoomCreator.class.getSimpleName()
-						+ " for " + srcreator.getSpecialRoomKind());
+						+ " for " + srk);
+			final boolean tracking = srk.trackGeneratedRooms();
 			for (int i = 0; i < nbc; i++) {
 				final SpecialRoomCreatorResult<T> created = createds.get(i);
 				addRedCarpetZones(created.getRedCarpetZones(), detail);
@@ -449,6 +458,17 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 
 				final Zone forbidden = created.getForbiddenZoneForPlacement();
 				forbiddenPlacement = Zones.union(forbiddenPlacement, forbidden);
+
+				if (tracking) {
+					assert generateds != null;
+					List<SpecialRoomCreatorResult<T>> list = generateds.get(srk);
+					if (list == null) {
+						list = Lists.newArrayList();
+						generateds.put(srk, list);
+					}
+					assert list != null;
+					list.add(created);
+				}
 			}
 
 			/* Record creation */

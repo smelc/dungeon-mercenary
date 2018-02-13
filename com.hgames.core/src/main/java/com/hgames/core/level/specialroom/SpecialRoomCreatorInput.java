@@ -1,5 +1,7 @@
 package com.hgames.core.level.specialroom;
 
+import java.util.Collections;
+import java.util.EnumMap;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
@@ -43,6 +45,9 @@ public final class SpecialRoomCreatorInput {
 	protected /* @Nullable */ LightLevelPlacement placement;
 	protected final List<Item> itemsToPutInLevel;
 
+	/** This map is mutated externally */
+	protected /* @Nullable */ EnumMap<SpecialRoomKind, ? extends List<? extends SpecialRoomCreatorResult<?>>> generateds;
+
 	private Map<Zone, Boolean> isWallDoorEncircled;
 	private Map<Zone, Set<Coord>> zoneToEncirclingDoors;
 
@@ -58,7 +63,8 @@ public final class SpecialRoomCreatorInput {
 	 *            should be muted when an item is consumed.
 	 */
 	public SpecialRoomCreatorInput(HPool pool, LevelGenerator<?> lg, IItemGenerator iig, RNG stable, RNG detail,
-			Level<?> level, Set<Coord> pathBetweenStairs, AvailableZones availables, List<Item> items) {
+			Level<?> level, Set<Coord> pathBetweenStairs, AvailableZones availables, List<Item> items,
+			/* @Nullable */ EnumMap<SpecialRoomKind, ? extends List<? extends SpecialRoomCreatorResult<?>>> generateds) {
 		this.pool = pool;
 		this.lg = lg;
 		this.iig = iig;
@@ -69,6 +75,7 @@ public final class SpecialRoomCreatorInput {
 		this.pathBetweenStairs = pathBetweenStairs;
 		this.availables = availables;
 		this.itemsToPutInLevel = items;
+		this.generateds = generateds;
 	}
 
 	public final AvailableZones getAvailables() {
@@ -77,6 +84,17 @@ public final class SpecialRoomCreatorInput {
 
 	public IItemGenerator getItemGenerator() {
 		return iig;
+	}
+
+	/**
+	 * @return Rooms generated so far, for {@link SpecialRoomKind kinds} that
+	 *         require {@link SpecialRoomKind#trackGeneratedRooms() it}.
+	 */
+	public Map<SpecialRoomKind, ? extends List<? extends SpecialRoomCreatorResult<?>>> getGenerateds() {
+		if (generateds == null)
+			return Collections.emptyMap();
+		else
+			return generateds;
 	}
 
 	public Level<?> getLevel() {

@@ -130,7 +130,7 @@ public final class PrisonerRoomCreator<T> extends AbstractSpecialRoomCreator<T> 
 		doorToLock.setKey(key);
 
 		final SpecialRoomCreatorResult<T> result = new SpecialRoomCreatorResult<>(zone, true, false, null, false);
-		result.addItemToPutRandomlyInLevel(key);
+		addKeyToLevel(input, key, result);
 		result.addLockedDoor(doorLocation);
 		if (Global.DEBUG)
 			Global.infoLog(Tags.GENERATION, "Locked a door for a " + getSpecialRoomKind() + " room");
@@ -140,6 +140,24 @@ public final class PrisonerRoomCreator<T> extends AbstractSpecialRoomCreator<T> 
 		placeBench(input, zone);
 
 		return result;
+	}
+
+	private void addKeyToLevel(SpecialRoomCreatorInput input, Key key, SpecialRoomCreatorResult<T> result) {
+		final RNG stable = input.getStableRNG();
+		final List<? extends SpecialRoomCreatorResult<?>> previous = input.getGenerateds().get(getSpecialRoomKind());
+		final Zone previousPrisonerRoom = previous == null || previous.isEmpty() ? null
+				: previous.get(previous.size() - 1).getZone();
+		if (previousPrisonerRoom != null && stable.nextInt(3) == 0) {
+			/* 33% Put key in a previous room */
+			final LightLevelPlacement placement = input.getPlacement();
+			final Coord dest = placement.placeItem(previousPrisonerRoom, key, false);
+			if (dest != null)
+				/* Placed in other room */
+				return;
+		}
+
+		/* 66% or fallback Put key in level */
+		result.addItemToPutRandomlyInLevel(key);
 	}
 
 	private boolean placeBench(SpecialRoomCreatorInput input, Zone zone) {

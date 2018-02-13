@@ -22,6 +22,7 @@ import squidpony.squidmath.RNG;
  * may call {@link #getQuests(int)} multiple time.
  * 
  * @author smelC
+ * @see QuestKind
  */
 class DMQuestGenerator implements IQuestGenerator {
 
@@ -55,11 +56,24 @@ class DMQuestGenerator implements IQuestGenerator {
 				final int proba = questProbability(grandMix, depth, qk);
 				assert 0 <= proba;
 				if (0 < proba) {
-					final int roll = rng.nextInt(proba);
-					if (roll == 0) {
-						atThisDepth.add(qk);
-						grandMix.add(qk);
+					final int maxInLevel = qk.maxInLevel();
+					assert 1 <= maxInLevel;
+					final boolean supportsMany = 1 < proba; // i.e. roll can fail
+					int dones = 0;
+					while (dones < maxInLevel) {
+						final int roll = rng.nextInt(proba);
+						if (roll == 0) {
+							atThisDepth.add(qk);
+							grandMix.add(qk);
+							dones++;
+							if (!supportsMany)
+								break;
+						} else
+							break;
 					}
+					if (1 <= dones && Global.DEBUG)
+						Global.infoLog(Tags.GENERATION,
+								"Requesting quest " + qk + " " + dones + " times at depth " + depth);
 				}
 			}
 		}
@@ -98,8 +112,12 @@ class DMQuestGenerator implements IQuestGenerator {
 		for (QuestKind qk : misseds.keySet()) {
 			final int count = misseds.count(qk);
 			assert 0 < count;
-			if (missShouldBePropagatedDownard(qk, depth + 1))
-				nexts.multiAdd(qk, count);
+			if (missShouldBePropagatedDownard(qk, depth + 1)) {
+				final int maxAdd = qk.maxInLevel() - nexts.count(qk);
+				final int add = Math.min(maxAdd, count);
+				nexts.multiAdd(qk, add);
+				assert nexts.count(qk) <= qk.maxInLevel();
+			}
 		}
 	}
 
@@ -107,6 +125,7 @@ class DMQuestGenerator implements IQuestGenerator {
 	private static final int GK_MAX_DEPTH = 6;
 	private static final int GQ_MAX_DEPTH = 5;
 	private static final int PA_MAX_DEPTH = Level.MAX_DEPTH - 2;
+	private static final int PR_MAX_DEPTH = Level.MAX_DEPTH - 1;
 	private static final int SW_MAX_DEPTH = MudColors.END_DEPTH;
 	private static final int VC_MAX_DEPTH = UndeadDesolationGridColors.END_DEPTH;
 
@@ -115,6 +134,8 @@ class DMQuestGenerator implements IQuestGenerator {
 	 *            Quests planned so far.
 	 * @param depth
 	 * @param qk
+	 * @return Against which bound to roll {@code 0} on the random number generator.
+	 *         The smaller the more likely. 1 means 100% success.
 	 */
 	private int questProbability(EnumMultiset<QuestKind> grandMix, int depth, QuestKind qk) {
 		switch (qk) {
@@ -197,12 +218,17 @@ class DMQuestGenerator implements IQuestGenerator {
 						33;
 			return 0;
 		}
-		case PRISONER_ROOM:
-			if (depth <= 2 || Level.MAX_DEPTH - 1 <= depth)
+		case PRISONER_ROOM: {
+			if (depth <= 2 || PR_MAX_DEPTH < depth)
 				/* No allies at the beginning || No allies at the very end */
 				return 0;
-			/* 16% */
-			return 6 + (grandMix.count(QuestKind.PRISONER_ROOM) * 2);
+			final int dones = grandMix.count(QuestKind.PRISONER_ROOM);
+			if (5 <= dones)
+				/* No more */
+				return 0;
+			/* 10% */
+			return 10;
+		}
 		case SLAYER_WEAPON:
 			if (depth <= UndeadDesolationGridColors.END_DEPTH || grandMix.contains(QuestKind.SLAYER_WEAPON))
 				return 0;
@@ -277,7 +303,7 @@ class DMQuestGenerator implements IQuestGenerator {
 		case PETRIFIED_ALLY:
 			return downwardDepth <= PA_MAX_DEPTH;
 		case PRISONER_ROOM:
-			return true;
+			return downwardDepth <= PR_MAX_DEPTH;
 		case SLAYER_WEAPON:
 			return downwardDepth <= SW_MAX_DEPTH;
 		case TREASURE_CHOICE_ROOM:

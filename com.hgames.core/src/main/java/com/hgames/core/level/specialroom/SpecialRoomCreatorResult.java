@@ -79,7 +79,8 @@ public final class SpecialRoomCreatorResult<T> {
 	}
 
 	/**
-	 * Record that a door was locked.
+	 * Record that a door was locked. Used to modify their background accordingly
+	 * later on.
 	 * 
 	 * @param door
 	 */

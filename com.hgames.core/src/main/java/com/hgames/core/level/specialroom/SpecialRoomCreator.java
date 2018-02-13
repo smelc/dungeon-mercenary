@@ -22,9 +22,7 @@ public interface SpecialRoomCreator<T> {
 	/** @return The quest for which this creator applies */
 	public QuestKind getQuestKind();
 
-	/**
-	 * @return The kind of room that {@code this} creates.
-	 */
+	/** @return The kind of room that {@code this} creates. */
 	public SpecialRoomKind getSpecialRoomKind();
 
 	public boolean usesRoomsOrCorridors();
