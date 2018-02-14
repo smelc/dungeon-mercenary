@@ -425,19 +425,15 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 		for (SpecialRoomCreator<T> srcreator : srcreators) {
 			final List<SpecialRoomCreatorResult<T>> createds = srcreator.create(input);
 			final SpecialRoomKind srk = srcreator.getSpecialRoomKind();
-			if (createds == null) {
-				if (Global.DEBUG)
-					Global.infoLog(Tags.GENERATION, srk + " could not honor special room(s).");
-				continue;
-			}
-			final int nbc = createds.size();
+			final int nbc = createds == null ? 0 : createds.size();
 			if (nbc == 0) {
-				assert false : "Lazy allocation failed";
+				if (Global.DEBUG)
+					Global.infoLog(Tags.GENERATION, srk + " could not be honored");
 				continue;
 			}
 			if (Global.DEBUG)
-				Global.infoLog(Tags.GENERATION, "Handling " + nbc + " " + SpecialRoomCreator.class.getSimpleName()
-						+ " for " + srk);
+				Global.infoLog(Tags.GENERATION,
+						"Handling " + nbc + " " + SpecialRoomCreator.class.getSimpleName() + " for " + srk);
 			final boolean tracking = srk.trackGeneratedRooms();
 			for (int i = 0; i < nbc; i++) {
 				final SpecialRoomCreatorResult<T> created = createds.get(i);

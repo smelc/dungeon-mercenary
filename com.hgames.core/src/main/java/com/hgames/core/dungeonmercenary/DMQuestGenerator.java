@@ -101,12 +101,12 @@ class DMQuestGenerator implements IQuestGenerator {
 				}
 			}
 		}
-		final EnumMultiset<QuestKind> misseds = EnumMultiset.copyOf(objective, QuestKind.class);
-		misseds.removeAll(dones);
 		final EnumMultiset<QuestKind> nexts = todos.get(depth + 1);
 		if (nexts == null)
 			/* 'depth' is the last level, it's okay */
 			return;
+		final EnumMultiset<QuestKind> misseds = EnumMultiset.copyOf(objective, QuestKind.class);
+		misseds.minus(dones);
 		if (misseds.isEmpty())
 			return;
 		for (QuestKind qk : misseds.keySet()) {
