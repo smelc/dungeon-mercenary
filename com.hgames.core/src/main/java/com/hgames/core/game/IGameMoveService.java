@@ -15,7 +15,6 @@ import squidpony.squidmath.Coord;
 public interface IGameMoveService<T> {
 
 	/**
-	 * 
 	 * @param animate
 	 * @param where
 	 */

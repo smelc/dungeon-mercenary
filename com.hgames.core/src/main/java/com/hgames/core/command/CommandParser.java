@@ -46,6 +46,9 @@ public class CommandParser {
 	/** Parser for the :rejuvenate command */
 	protected final Parser rejuvenateParser;
 
+	/** Parser for the :fall command, that makes you fall to the next level */
+	protected final Parser fallParser;
+
 	public CommandParser(String text) {
 		this.text = text;
 		this.itemParsers = new ArrayList<Parser>();
@@ -260,6 +263,23 @@ public class CommandParser {
 				return false;
 			}
 		};
+
+		this.fallParser = new Parser() {
+			@Override
+			public String getDiscriminatingPrefix() {
+				return "fall";
+			}
+
+			@Override
+			public Sum<Command, String> parseSuffix(String full, String tail) {
+				return Sum.<Command, String>createLeft(new FallCommand(full));
+			}
+
+			@Override
+			public boolean parsesSuffix() {
+				return false;
+			}
+		};
 	}
 
 	/**
@@ -275,6 +295,7 @@ public class CommandParser {
 		operands.add(gimmeParser);
 		operands.add(invokeParser);
 		operands.add(rejuvenateParser);
+		operands.add(fallParser);
 		final Parser topLevel = new DisjunctiveParser(null, "", operands);
 		return topLevel.parseSuffix(text, text);
 	}
