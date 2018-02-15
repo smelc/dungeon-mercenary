@@ -1,6 +1,7 @@
 package com.hgames.core.game;
 
 import java.io.Serializable;
+import java.util.Map;
 
 import com.hgames.core.level.QuestKind;
 import com.hgames.lib.collection.multiset.EnumMultiset;
@@ -23,4 +24,6 @@ public interface IQuestGenerator extends Serializable {
 	 */
 	public void questsDone(int depth, EnumMultiset<QuestKind> dones);
 
+	/** @return All quests honored so far. */
+	public Map<Integer, EnumMultiset<QuestKind>> getDones();
 }

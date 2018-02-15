@@ -1,5 +1,11 @@
 package com.hgames.gdx.closed;
 
+import static java.lang.System.err;
+import static java.lang.System.out;
+
+import java.util.EnumMap;
+import java.util.Random;
+
 import com.badlogic.gdx.graphics.Color;
 import com.hgames.core.Global;
 import com.hgames.core.color.HColorCenter;
@@ -10,12 +16,14 @@ import com.hgames.core.level.Level;
 import com.hgames.core.level.Level.Layers;
 import com.hgames.core.level.Level.LevelInput;
 import com.hgames.core.level.LevelGenerator;
+import com.hgames.core.level.QuestKind;
 import com.hgames.core.messages.Language;
 import com.hgames.core.persistent.ITextMapsInAssetsLoader;
 import com.hgames.core.pool.HPool;
 import com.hgames.gdx.closed.assets.HAssetManager;
 import com.hgames.gdx.closed.assets.TextMapsInAssetsLoader;
 import com.hgames.gdx.closed.color.ColorCenter;
+import com.hgames.lib.Ints;
 import com.hgames.lib.collection.array.ArrayBuilder;
 import com.hgames.lib.collection.multiset.EnumMultiset;
 import com.hgames.rhogue.generation.map.Dungeon;
@@ -39,23 +47,52 @@ public class LevelGeneratorTest {
 	 * @param headless
 	 */
 	public static void main(int nbGames, boolean headless) {
+		final int[] percents = new int[2];
+		final EnumMap<QuestKind, int[]> quests = new EnumMap<QuestKind, int[]>(QuestKind.class);
+		for (QuestKind qk : QuestKind.values())
+			quests.put(qk, new int[2]);
+
 		for (int i = 0; i < nbGames; i++) {
 			try {
-				main0(true);
+				main0(percents, quests, true);
 			} catch (Exception e) {
 				e.printStackTrace();
 				System.exit(1);
 			}
 		}
+
+		final int nbUnbuildables = percents[0];
+		final int nbTrials = percents[1];
+
+		/* Log level buliding success rate */
+		assert nbUnbuildables <= nbTrials;
+		if (0 < nbUnbuildables)
+			err.println(Ints.percent(nbUnbuildables, nbTrials)
+					+ "% of levels are discarded, because they are wrong in some way (" + nbUnbuildables + "/"
+					+ nbTrials + ")");
+		/* Log quest placement success rate */
+		for (QuestKind qk : QuestKind.values()) {
+			final int[] qtracker = quests.get(qk);
+			if (qtracker != null) {
+				final int fraction = qtracker[0];
+				final int total = qtracker[1];
+				if (0 < total)
+					out.println(Ints.percent(fraction, total) + "% of requests for quest " + qk + " have been honored ("
+							+ fraction + "/" + total + ")");
+				else
+					err.println(qk + " quest was never tried, the quest generator is likely wrong.");
+			}
+		}
 	}
 
-	private static void main0(boolean headless) throws UnbuildableLevel {
-		final double sSeed = Math.random();
-		System.out.println("Seed for stable generator: " + sSeed);
-		final double dSeed = Math.random();
-		System.out.println("Seed for detail generator: " + sSeed);
-		final RNG stable = new RNG(new LightRNG((long) sSeed * Long.MAX_VALUE));
-		final RNG detail = new RNG(new LightRNG((long) dSeed * Long.MAX_VALUE));
+	private static void main0(int[] failuresTracker, EnumMap<QuestKind, int[]> questsTracker, boolean headless)
+			throws UnbuildableLevel {
+		final int sSeed = new Random().nextInt();
+		out.println("Seed for stable generator: " + sSeed);
+		final int dSeed = new Random().nextInt();
+		out.println("Seed for detail generator: " + sSeed);
+		final RNG stable = new RNG(new LightRNG(sSeed));
+		final RNG detail = new RNG(new LightRNG(dSeed));
 
 		final EnumMultiset<com.hgames.core.player.Class> classes = EnumMultiset
 				.noneOf(com.hgames.core.player.Class.class);
@@ -69,25 +106,35 @@ public class LevelGeneratorTest {
 		final ArrayBuilder<Color> ab = ColorArrayBuilder.INSTANCE;
 		final HColorCenter<Color> hcc = new ColorCenter(detail, null);
 
+		int nbTrials = 0;
+		int nbUnbuildables = 0;
+
 		nextDepth: for (int depth = Level.STARTING_DEPTH; depth <= Level.MAX_DEPTH; depth++) {
 			int frustration = 0;
 			while (frustration < 32) {
 				try {
-					buildLevel(global, stable, detail, ab, hcc, lg, depth);
-					System.out.println("Built level " + depth);
+					nbTrials++;
+					buildLevel(global, stable, detail, ab, hcc, lg, depth, questsTracker);
+					out.println("Built level " + depth);
 					continue nextDepth;
 				} catch (UnbuildableLevel e) {
 					// It's okay it happens
-					System.out.println("Skipping unbuildable level");
+					out.println("Skipping unbuildable level");
+					nbUnbuildables++;
 				}
 				frustration++;
 			}
 			throw new UnbuildableLevel("frustration reached " + frustration + " when building level at depth " + depth);
 		}
+
+		failuresTracker[0] += nbUnbuildables;
+		failuresTracker[1] += nbTrials;
 	}
 
 	private static <T> void buildLevel(Global global, RNG stable, RNG detail, ArrayBuilder<T> ab, HColorCenter<T> hcc,
-			LevelGenerator<T> lg, int depth) throws UnbuildableLevel {
+			LevelGenerator<T> lg, int depth, EnumMap<QuestKind, int[]> questsTracker) throws UnbuildableLevel {
+		final EnumMultiset<QuestKind> qtodos = EnumMultiset.copyOf(lg.getQuestGenerator().getQuests(depth),
+				QuestKind.class);
 		final ILevelBuildingInstructions instructions = lg.getBuildingInstructions(global.pool, depth);
 		hcc.setLevelColors(lg.getGridColors(depth));
 		final Dungeon dungeon = instructions.getDungeonPrepper().getDungeon();
@@ -97,6 +144,20 @@ public class LevelGeneratorTest {
 		final LevelInput<T> levelInput = new LevelInput<T>(global, ab, hcc, layers, width, height, instructions);
 		@SuppressWarnings("unused")
 		final Level<T> level = new Level<T>(levelInput, lg, stable, detail, depth);
+
+		/* Update questsTracker */
+		{
+			final EnumMultiset<QuestKind> qdones = lg.getQuestGenerator().getDones().get(depth);
+			for (QuestKind qk : qtodos.keySet()) {
+				int[] qtracker = questsTracker.get(qk);
+				if (qtracker == null) {
+					qtracker = new int[2];
+					questsTracker.put(qk, qtracker);
+				}
+				qtracker[0] += qdones == null ? 0 : qdones.count(qk);
+				qtracker[1] += qtodos.count(qk);
+			}
+		}
 	}
 
 }

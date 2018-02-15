@@ -28,12 +28,12 @@ class DMQuestGenerator implements IQuestGenerator {
 
 	/** The classes of players */
 	protected final EnumMultiset<com.hgames.core.player.Class> players;
+	private final boolean goblinKingOrQueen;
 
 	/** It is complete for {@link #getFirstDepth()}-{@link #getLastDepth()} */
 	private final Map<Integer, EnumMultiset<QuestKind>> todos;
 
-	// XXX CH Choose QUEEN or KING at the start, otherwise KING has less chances
-	// to be generated.
+	private final Map<Integer, EnumMultiset<QuestKind>> dones;
 
 	private static final long serialVersionUID = -7617979674387781469L;
 
@@ -42,7 +42,9 @@ class DMQuestGenerator implements IQuestGenerator {
 	 */
 	public DMQuestGenerator(RNG rng, EnumMultiset<com.hgames.core.player.Class> players) {
 		this.players = players;
+		this.goblinKingOrQueen = rng.nextBoolean();
 		this.todos = new HashMap<Integer, EnumMultiset<QuestKind>>();
+		this.dones = new HashMap<Integer, EnumMultiset<QuestKind>>();
 
 		final int firstDepth = getFirstDepth();
 		final int lastDepth = getLastDepth();
@@ -59,21 +61,21 @@ class DMQuestGenerator implements IQuestGenerator {
 					final int maxInLevel = qk.maxInLevel();
 					assert 1 <= maxInLevel;
 					final boolean supportsMany = 1 < proba; // i.e. roll can fail
-					int dones = 0;
-					while (dones < maxInLevel) {
+					int qdones = 0;
+					while (qdones < maxInLevel) {
 						final int roll = rng.nextInt(proba);
 						if (roll == 0) {
 							atThisDepth.add(qk);
 							grandMix.add(qk);
-							dones++;
+							qdones++;
 							if (!supportsMany)
 								break;
 						} else
 							break;
 					}
-					if (1 <= dones && Global.DEBUG)
+					if (1 <= qdones && Global.DEBUG)
 						Global.infoLog(Tags.GENERATION,
-								"Requesting quest " + qk + " " + dones + " times at depth " + depth);
+								"Requesting quest " + qk + " " + qdones + " times at depth " + depth);
 				}
 			}
 		}
@@ -85,7 +87,19 @@ class DMQuestGenerator implements IQuestGenerator {
 	}
 
 	@Override
-	public void questsDone(int depth, EnumMultiset<QuestKind> dones) {
+	public void questsDone(int depth, EnumMultiset<QuestKind> donesAtLevel) {
+		{
+			/* Record in #dones */
+			EnumMultiset<QuestKind> record = dones.get(depth);
+			if (record == null) {
+				record = EnumMultiset.noneOf(QuestKind.class);
+				dones.put(depth, record);
+			}
+			record.union(donesAtLevel);
+		}
+
+		/* Proceed with forwarding for misses */
+
 		final EnumMultiset<QuestKind> objective = todos.get(depth);
 		if (objective == null) {
 			assert false;
@@ -93,8 +107,8 @@ class DMQuestGenerator implements IQuestGenerator {
 		}
 		{
 			if (Global.DEBUG) {
-				for (QuestKind done : dones.keySet()) {
-					final int count = dones.count(done);
+				for (QuestKind done : donesAtLevel.keySet()) {
+					final int count = donesAtLevel.count(done);
 					assert 0 < count;
 					Global.infoLog(Tags.QUESTS,
 							"Generated " + done + " quest" + (1 < count ? " (x" + count + ")" : ""));
@@ -106,7 +120,7 @@ class DMQuestGenerator implements IQuestGenerator {
 			/* 'depth' is the last level, it's okay */
 			return;
 		final EnumMultiset<QuestKind> misseds = EnumMultiset.copyOf(objective, QuestKind.class);
-		misseds.minus(dones);
+		misseds.minus(donesAtLevel);
 		if (misseds.isEmpty())
 			return;
 		for (QuestKind qk : misseds.keySet()) {
@@ -119,6 +133,11 @@ class DMQuestGenerator implements IQuestGenerator {
 				assert nexts.count(qk) <= qk.maxInLevel();
 			}
 		}
+	}
+
+	@Override
+	public Map<Integer, EnumMultiset<QuestKind>> getDones() {
+		return dones;
 	}
 
 	private static final int AC_MAX_DEPTH = UndeadDesolationGridColors.STARTING_DEPTH - 1;
@@ -176,6 +195,9 @@ class DMQuestGenerator implements IQuestGenerator {
 				return 12;
 			return 0;
 		case GOBLIN_KING:
+			if (!goblinKingOrQueen)
+				return 0;
+			assert !grandMix.contains(QuestKind.GOBLIN_QUEEN); // they should be exclusive
 			if (grandMix.contains(QuestKind.GOBLIN_KING) || grandMix.contains(QuestKind.GOBLIN_QUEEN))
 				/* No more */
 				return 0;
@@ -191,6 +213,9 @@ class DMQuestGenerator implements IQuestGenerator {
 			else
 				return 0;
 		case GOBLIN_QUEEN:
+			if (goblinKingOrQueen)
+				return 0;
+			assert !grandMix.contains(QuestKind.GOBLIN_KING); // they should be exclusive
 			if (grandMix.contains(QuestKind.GOBLIN_QUEEN) || grandMix.contains(QuestKind.GOBLIN_KING))
 				/* No more */
 				return 0;
@@ -206,8 +231,8 @@ class DMQuestGenerator implements IQuestGenerator {
 			else
 				return 0;
 		case PETRIFIED_ALLY: {
-			final int dones = grandMix.count(QuestKind.PETRIFIED_ALLY);
-			if (2 <= dones)
+			final int qdones = grandMix.count(QuestKind.PETRIFIED_ALLY);
+			if (2 <= qdones)
 				/**
 				 * No more, since we don't have a lot of different allies ({@link MKind} whose
 				 * {@link MKind#getDefaultTeam() default team} is {@link Team#PLAYER_ALLIES})
@@ -222,8 +247,8 @@ class DMQuestGenerator implements IQuestGenerator {
 			if (depth <= 2 || PR_MAX_DEPTH < depth)
 				/* No allies at the beginning || No allies at the very end */
 				return 0;
-			final int dones = grandMix.count(QuestKind.PRISONER_ROOM);
-			if (5 <= dones)
+			final int qdones = grandMix.count(QuestKind.PRISONER_ROOM);
+			if (5 <= qdones)
 				/* No more */
 				return 0;
 			/* 10% */
@@ -238,13 +263,13 @@ class DMQuestGenerator implements IQuestGenerator {
 			return 20;
 		case TREASURE_CHOICE_ROOM:
 			/* We aim for a room every 4 depths */
-			final int dones = grandMix.count(QuestKind.TREASURE_CHOICE_ROOM);
-			if ((depth / 4) <= dones)
+			final int qdones = grandMix.count(QuestKind.TREASURE_CHOICE_ROOM);
+			if ((depth / 4) <= qdones)
 				/* Generation was pretty standard so far */
 				/* 25% */
 				return 4;
 			else {
-				if (dones <= (depth / 6))
+				if (qdones <= (depth / 6))
 					/* Generation wasn't very nice so far */
 					return 2;
 				else
