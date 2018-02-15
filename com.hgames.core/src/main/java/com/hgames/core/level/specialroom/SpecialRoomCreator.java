@@ -1,10 +1,9 @@
 package com.hgames.core.level.specialroom;
 
-import java.util.List;
-
 import com.hgames.core.level.QuestKind;
 import com.hgames.rhogue.generation.map.DungeonGenerator;
 import com.hgames.rhogue.generation.map.rgenerator.DelegatingRoomGenerator;
+import com.hgames.rhogue.zone.Zone;
 
 /**
  * @author smelC
@@ -14,10 +13,25 @@ import com.hgames.rhogue.generation.map.rgenerator.DelegatingRoomGenerator;
 public interface SpecialRoomCreator<T> {
 
 	/**
+	 * This method is iteratively called, on all rooms provided by {@code input},
+	 * that fits {@code this}'s constraints
+	 * 
 	 * @param input
-	 * @return The special rooms created, or null.
+	 * @param candidate
+	 *            A room that fits {@code this}' constraints
+	 * @param callIdx
+	 *            The index of the call. 0 at first, then 1 if a room is returned
+	 *            and {@link SpecialRoomCreatorResult#requiresAnotherRoom()} holds,
+	 *            etc.
+	 * @return The created room, or null to continue.
 	 */
-	public /* @Nullable */ List<SpecialRoomCreatorResult<T>> create(SpecialRoomCreatorInput input);
+	public abstract SpecialRoomCreatorResult<T> create(SpecialRoomCreatorInput input, Zone candidate, int callIdx);
+
+	/** @return The minimum room size that this creator requests. */
+	public int minRoomSize();
+
+	/** @return The maximum room size that this creator requests. */
+	public int maxRoomSize();
 
 	/** @return The quest for which this creator applies */
 	public QuestKind getQuestKind();
@@ -52,5 +66,12 @@ public interface SpecialRoomCreator<T> {
 	 *         </p>
 	 */
 	public int getRoomGeneratorIdentifier(int depth);
+
+	/**
+	 * @return Whether this creator should be removed. Some creators remark early on
+	 *         that they aren't fitted for the current level and use this to avoid
+	 *         useless search.
+	 */
+	public boolean shouldBeRemoved();
 
 }

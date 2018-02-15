@@ -44,6 +44,7 @@ import com.hgames.core.level.colors.ILevelColors.Layer;
 import com.hgames.core.level.placement.QuestsInstaller;
 import com.hgames.core.level.specialroom.AbstractSpecialRoomCreator;
 import com.hgames.core.level.specialroom.SpecialRoomCreator;
+import com.hgames.core.level.specialroom.SpecialRoomCreatorCaller;
 import com.hgames.core.level.specialroom.SpecialRoomCreatorInput;
 import com.hgames.core.level.specialroom.SpecialRoomCreatorResult;
 import com.hgames.core.level.specialroom.SpecialRoomKind;
@@ -423,7 +424,7 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 		final SpecialRoomCreatorInput input = new SpecialRoomCreatorInput(pool, lg, iig, stable, detail, this,
 				Collections.unmodifiableSet(mandatoryPath), availables, items, generateds);
 		for (SpecialRoomCreator<T> srcreator : srcreators) {
-			final List<SpecialRoomCreatorResult<T>> createds = srcreator.create(input);
+			final List<SpecialRoomCreatorResult<T>> createds = SpecialRoomCreatorCaller.create(input, srcreator);
 			final SpecialRoomKind srk = srcreator.getSpecialRoomKind();
 			final int nbc = createds == null ? 0 : createds.size();
 			if (nbc == 0) {

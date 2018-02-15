@@ -68,17 +68,17 @@ public final class PrisonerRoomCreator<T> extends AbstractSpecialRoomCreator<T> 
 	}
 
 	@Override
-	protected int minRoomSize() {
+	public int minRoomSize() {
 		return MIN_SIDE_SIZE * MIN_SIDE_SIZE;
 	}
 
 	@Override
-	protected int maxRoomSize() {
+	public int maxRoomSize() {
 		return MAX_SIDE_SIZE * MAX_SIDE_SIZE;
 	}
 
 	@Override
-	protected SpecialRoomCreatorResult<T> create(SpecialRoomCreatorInput input, Zone zone, int callIdx) {
+	public SpecialRoomCreatorResult<T> create(SpecialRoomCreatorInput input, Zone zone, int callIdx) {
 		assert callIdx == 0;
 		final Coord doorLocation = AbstractSpecialRoomCreator.getDoorLocationForLockedRoom(input, zone);
 		if (doorLocation == null)

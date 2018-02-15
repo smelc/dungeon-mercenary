@@ -104,17 +104,17 @@ public class CrackingStatueRoomCreator<T> extends AbstractSpecialRoomCreator<T> 
 	}
 
 	@Override
-	protected int minRoomSize() {
+	public int minRoomSize() {
 		return 9;
 	}
 
 	@Override
-	protected int maxRoomSize() {
+	public int maxRoomSize() {
 		return Integer.MAX_VALUE;
 	}
 
 	@Override
-	protected /* @Nullable */ SpecialRoomCreatorResult<T> create(SpecialRoomCreatorInput input, Zone candidate,
+	public /* @Nullable */ SpecialRoomCreatorResult<T> create(SpecialRoomCreatorInput input, Zone candidate,
 			int callIdx) {
 		Boolean crackEasily = null;
 		switch (crk) {

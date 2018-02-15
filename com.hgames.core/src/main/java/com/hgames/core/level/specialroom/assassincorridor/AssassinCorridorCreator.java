@@ -50,17 +50,17 @@ public final class AssassinCorridorCreator<T> extends AbstractSpecialRoomCreator
 	}
 
 	@Override
-	protected int minRoomSize() {
+	public int minRoomSize() {
 		return 5;
 	}
 
 	@Override
-	protected int maxRoomSize() {
+	public int maxRoomSize() {
 		return 16;
 	}
 
 	@Override
-	protected /* @Nullable */ SpecialRoomCreatorResult<T> create(SpecialRoomCreatorInput input, Zone candidate,
+	public /* @Nullable */ SpecialRoomCreatorResult<T> create(SpecialRoomCreatorInput input, Zone candidate,
 			int callIdx) {
 		assert callIdx == 0;
 		if (!(candidate instanceof Rectangle))

@@ -118,7 +118,7 @@ public final class StatuesGuardedItemCreator<T> extends AbstractSpecialRoomCreat
 	}
 
 	@Override
-	protected int minRoomSize() {
+	public int minRoomSize() {
 		/**
 		 * (WIDE)
 		 * 
@@ -144,12 +144,12 @@ public final class StatuesGuardedItemCreator<T> extends AbstractSpecialRoomCreat
 	}
 
 	@Override
-	protected int maxRoomSize() {
+	public int maxRoomSize() {
 		return Integer.MAX_VALUE;
 	}
 
 	@Override
-	protected /* @Nullable */ SpecialRoomCreatorResult<T> create(SpecialRoomCreatorInput input, Zone candidate,
+	public /* @Nullable */ SpecialRoomCreatorResult<T> create(SpecialRoomCreatorInput input, Zone candidate,
 			int callIdx) {
 		final Coord center = candidate.getCenter();
 		if (!acceptableCenter(input, center))

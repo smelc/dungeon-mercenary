@@ -79,7 +79,7 @@ public final class ClosingRoomTrapCreator<T> extends AbstractSpecialRoomCreator<
 	}
 
 	@Override
-	protected SpecialRoomCreatorResult<T> create(SpecialRoomCreatorInput input, Zone candidate, int callIdx) {
+	public SpecialRoomCreatorResult<T> create(SpecialRoomCreatorInput input, Zone candidate, int callIdx) {
 		assert callIdx == 0;
 		if (!input.isWallDoorEncircled(candidate))
 			return null;
