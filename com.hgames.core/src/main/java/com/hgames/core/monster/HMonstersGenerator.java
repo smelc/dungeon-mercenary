@@ -11,7 +11,7 @@ import com.hgames.rhogue.generation.map.DungeonGenerator;
 import com.hgames.rhogue.generation.monsters.generator.IMonstersGenerator;
 import com.hgames.rhogue.zone.Zone;
 
-import squidpony.squidmath.RNG;
+import squidpony.squidmath.IRNG;
 
 /**
  * How to generate monsters.
@@ -59,7 +59,7 @@ public interface HMonstersGenerator extends Serializable {
 	 * @return Instructions to place {@code monsters} in {@code dungeon}. Can be
 	 *         null or incomplete.
 	 */
-	public /* @Nullable */ Map<IAnimate, Zone> configure(RNG stable, ArrayList<IAnimate> monsters, int depth,
+	public /* @Nullable */ Map<IAnimate, Zone> configure(IRNG stable, ArrayList<IAnimate> monsters, int depth,
 			DungeonGenerator dgen, DungeonPrepper prepper);
 
 }

@@ -15,14 +15,14 @@ import com.hgames.rhogue.zone.Zone;
 
 import squidpony.squidgrid.Direction;
 import squidpony.squidmath.Coord;
-import squidpony.squidmath.RNG;
+import squidpony.squidmath.IRNG;
 
 /**
  * @author smelC
  */
 public final class StatuePlacement extends InRoomPlacement<Statue> {
 
-	public StatuePlacement(Level<?> level, ILevelBuildingInstructions instructions, RNG stable, RNG detail) {
+	public StatuePlacement(Level<?> level, ILevelBuildingInstructions instructions, IRNG stable, IRNG detail) {
 		super(level, instructions, stable, detail);
 	}
 

@@ -17,7 +17,7 @@ import com.hgames.core.status.Wetable;
 import com.hgames.lib.Exceptions;
 import com.hgames.rhogue.generation.map.DungeonSymbol;
 
-import squidpony.squidmath.RNG;
+import squidpony.squidmath.IRNG;
 
 /**
  * @author smelC
@@ -38,7 +38,7 @@ public final class TextNote extends IMapCell.Wall implements Wetable {
 		this.uexpl = uexpl;
 	}
 
-	public static TextNote create(RNG stable, TextNoteType tnp, UnreadableExplanation uexpl) {
+	public static TextNote create(IRNG stable, TextNoteType tnp, UnreadableExplanation uexpl) {
 		return new TextNote(stable.getRandomElement(TextNoteAppearance.values()), tnp, uexpl);
 	}
 

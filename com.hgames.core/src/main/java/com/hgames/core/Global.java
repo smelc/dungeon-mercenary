@@ -6,7 +6,7 @@ import com.hgames.core.messages.english.EnglishMessages;
 import com.hgames.core.pool.HPool;
 import com.hgames.rhogue.Tags;
 
-import squidpony.squidmath.RNG;
+import squidpony.squidmath.IRNG;
 
 /**
  * Stuff that is global to a game.
@@ -30,7 +30,7 @@ public class Global {
 	 * The RNG that doesn't matter for stability. It is nevertheless used to resolve
 	 * attacks.
 	 */
-	public final RNG detailRNG;
+	public final IRNG detailRNG;
 
 	public static final boolean DEBUG;
 	public static final boolean EXTRA_DEBUG;
@@ -69,7 +69,7 @@ public class Global {
 	 * 
 	 * <b>There should be at most one living instance at all times.</b>
 	 */
-	public Global(HPool pool, Language l, RNG detailRng) {
+	public Global(HPool pool, Language l, IRNG detailRng) {
 		this.pool = pool;
 		this.omniscient = false;
 		this.detailRNG = detailRng;

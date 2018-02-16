@@ -12,7 +12,7 @@ import com.hgames.rhogue.Tags;
 import com.hgames.rhogue.generation.map.DungeonGenerator;
 import com.hgames.rhogue.zone.Zone;
 
-import squidpony.squidmath.RNG;
+import squidpony.squidmath.IRNG;
 
 /**
  * @author smelC
@@ -63,7 +63,7 @@ public final class SpecialRoomCreatorCaller {
 			return null;
 
 		final AvailableZones zones = input.getAvailables();
-		final RNG stable = input.getStableRNG();
+		final IRNG stable = input.getStableRNG();
 		final List<? extends Zone> availables = creator.usesRoomsOrCorridors()
 				? zones.getAvailableRooms(stable, watermark)
 				: zones.getAvailableCorridors(stable);

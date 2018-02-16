@@ -64,7 +64,7 @@ import com.hgames.rhogue.generation.map.rgenerator.RectangleRoomGenerator;
 import com.hgames.rhogue.generation.monsters.generator.IMonstersGenerator;
 import com.hgames.rhogue.zone.Zone;
 
-import squidpony.squidmath.RNG;
+import squidpony.squidmath.IRNG;
 
 /**
  * The level generator for {@code Dungeon Mercenary!}.
@@ -78,7 +78,7 @@ import squidpony.squidmath.RNG;
 public class DMLevelGenerator<T> implements LevelGenerator<T> {
 
 	protected transient ITextMapsInAssetsLoader assetLoader;
-	protected transient RNG stable;
+	protected transient IRNG stable;
 	protected transient MonstersFactory mf;
 
 	protected boolean mastersOfficeAtDepth3;
@@ -110,7 +110,7 @@ public class DMLevelGenerator<T> implements LevelGenerator<T> {
 	 * @param headless
 	 *            Give {@code false} to avoid requiring a working AssetLoader.
 	 */
-	public DMLevelGenerator(ITextMapsInAssetsLoader assetLoader, RNG stable,
+	public DMLevelGenerator(ITextMapsInAssetsLoader assetLoader, IRNG stable,
 			EnumMultiset<com.hgames.core.player.Class> players, boolean headless) {
 		reinit(assetLoader, stable);
 		/* 1/8 chance */
@@ -132,7 +132,7 @@ public class DMLevelGenerator<T> implements LevelGenerator<T> {
 	 * @param assetLoaderToUse
 	 */
 	@Override
-	public void reinit(ITextMapsInAssetsLoader assetLoaderToUse, RNG stableToUse) {
+	public void reinit(ITextMapsInAssetsLoader assetLoaderToUse, IRNG stableToUse) {
 		this.assetLoader = assetLoaderToUse;
 		this.stable = stableToUse;
 		this.mf = MonstersFactory.get();

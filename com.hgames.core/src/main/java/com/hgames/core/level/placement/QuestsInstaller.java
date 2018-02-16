@@ -23,7 +23,7 @@ import com.hgames.rhogue.Tags;
 import com.hgames.rhogue.zone.Zone;
 
 import squidpony.squidmath.Coord;
-import squidpony.squidmath.RNG;
+import squidpony.squidmath.IRNG;
 
 /**
  * If possible, prefer using the {@link SpecialRoomCreator} interface and its
@@ -36,7 +36,7 @@ public class QuestsInstaller extends LevelPlacement {
 
 	protected final EnumMultiset<QuestKind> questsDone;
 
-	public QuestsInstaller(Level<?> level, ILevelBuildingInstructions instructions, RNG stable, RNG detail,
+	public QuestsInstaller(Level<?> level, ILevelBuildingInstructions instructions, IRNG stable, IRNG detail,
 			EnumMultiset<QuestKind> questsDone) {
 		super(level, instructions, stable, detail);
 		this.questsDone = questsDone;

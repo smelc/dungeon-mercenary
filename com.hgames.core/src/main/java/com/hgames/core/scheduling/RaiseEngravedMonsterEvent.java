@@ -14,7 +14,7 @@ import com.hgames.core.level.Level;
 
 import squidpony.squidgrid.Direction;
 import squidpony.squidmath.Coord;
-import squidpony.squidmath.RNG;
+import squidpony.squidmath.IRNG;
 
 /**
  * Event to raise a buried monster. Can happen in levels that aren't being
@@ -133,7 +133,7 @@ public class RaiseEngravedMonsterEvent<T> extends IEvent.Skeleton<T> {
 				}
 			}
 			/* Launch events for nearby engraved monsters (if any) */
-			final RNG detail = game.getGlobal().detailRNG;
+			final IRNG detail = game.getGlobal().detailRNG;
 			for (Direction dir : Direction.values()) {
 				if (dir == Direction.NONE)
 					continue;

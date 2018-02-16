@@ -28,7 +28,7 @@ import com.hgames.lib.collection.pair.Pair;
 import com.hgames.rhogue.Tags;
 import com.hgames.rhogue.effect.IEffect;
 
-import squidpony.squidmath.RNG;
+import squidpony.squidmath.IRNG;
 
 /**
  * Specificities of monsters and players. Don't try to remove the difference
@@ -348,7 +348,7 @@ public final class Attributes implements Serializable {
 		}
 		if (effects != null && !effects.isEmpty()) {
 			final Iterator<EffectKind> it = effects.keySet().iterator();
-			final RNG detail = game.getDetailRNG();
+			final IRNG detail = game.getDetailRNG();
 			while (it.hasNext()) {
 				final EffectKind k = it.next();
 				final HEffect e = effects.get(k);

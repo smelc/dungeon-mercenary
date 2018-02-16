@@ -34,7 +34,7 @@ import com.hgames.rhogue.Tags;
 import squidpony.ColoredStringList;
 import squidpony.squidgrid.Direction;
 import squidpony.squidmath.Coord;
-import squidpony.squidmath.RNG;
+import squidpony.squidmath.IRNG;
 
 /**
  * The combination of {@link Game} and UIGame that UI-independent code can use.
@@ -63,9 +63,9 @@ public interface IGame<T> extends com.hgames.rhogue.game.IGame<Level<T>, IAnimat
 	 * @return The RNG for things whose stability matter. It includes level and item
 	 *         generation, but not resolving of attacks and spells.
 	 */
-	public RNG getStableRNG();
+	public IRNG getStableRNG();
 
-	public RNG getDetailRNG();
+	public IRNG getDetailRNG();
 
 	public Scheduler getScheduler();
 
@@ -226,7 +226,7 @@ public interface IGame<T> extends com.hgames.rhogue.game.IGame<Level<T>, IAnimat
 		 * @param save
 		 *            Null when creating a fresh game.
 		 */
-		protected SkeletalGame(Scheduler scheduler, RNG stable, /* @Nullable */ List<PlayerInput> players,
+		protected SkeletalGame(Scheduler scheduler, IRNG stable, /* @Nullable */ List<PlayerInput> players,
 				/* @Nullable */ Map<IAnimate, PlayerState> save) {
 			assert (players == null) != (save == null);
 			this.scheduler = scheduler;
@@ -281,7 +281,7 @@ public interface IGame<T> extends com.hgames.rhogue.game.IGame<Level<T>, IAnimat
 		}
 
 		@Override
-		public final RNG getDetailRNG() {
+		public final IRNG getDetailRNG() {
 			return getGlobal().detailRNG;
 		}
 

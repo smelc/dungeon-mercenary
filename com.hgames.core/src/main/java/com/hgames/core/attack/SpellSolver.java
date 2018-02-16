@@ -75,7 +75,7 @@ import squidpony.squidgrid.Direction;
 import squidpony.squidgrid.iterator.SquidIterators;
 import squidpony.squidgrid.mapping.DungeonUtility;
 import squidpony.squidmath.Coord;
-import squidpony.squidmath.RNG;
+import squidpony.squidmath.IRNG;
 
 /**
  * @author smelC
@@ -447,7 +447,7 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 		Coord targetCoord = target;
 		final Coord casterCoord = attacker.toCoord();
 		if (targetCoord == null || !SpellPreview.mayAffect(spell, attacker, level.getMapCellAt(targetCoord))) {
-			final RNG stable = game.getStableRNG();
+			final IRNG stable = game.getStableRNG();
 			stable.shuffleInPlace(Directions.OUTWARDS);
 			for (Direction dir : Directions.OUTWARDS) {
 				final Coord neighbor = casterCoord.translate(dir);
@@ -1106,7 +1106,7 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 			throw Utils.newUnmatchedMapCellKind(mc);
 		} else {
 			final List<Coord> walkables = level.getWalkables(teleported.getMonsterKind().isWaterborn());
-			final RNG stableRNG = game.getStableRNG();
+			final IRNG stableRNG = game.getStableRNG();
 			for (Coord dest : stableRNG.getRandomStartIterable(walkables)) {
 				if (teleport(teleported, dest))
 					return true;

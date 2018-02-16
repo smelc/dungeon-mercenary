@@ -58,7 +58,7 @@ import squidpony.squidgrid.Direction;
 import squidpony.squidgrid.iterator.SquidIterators;
 import squidpony.squidgrid.mapping.DungeonUtility;
 import squidpony.squidmath.Coord;
-import squidpony.squidmath.RNG;
+import squidpony.squidmath.IRNG;
 
 /**
  * Placement in instances of {@link Level}. Normally, methods in this class
@@ -76,8 +76,8 @@ public class LevelPlacement extends LightLevelPlacement {
 
 	protected final MonstersFactory monstersFactory;
 
-	protected LevelPlacement(Level<?> level, /* @Nullable */ ILevelBuildingInstructions instructions, RNG stable,
-			RNG detail) {
+	protected LevelPlacement(Level<?> level, /* @Nullable */ ILevelBuildingInstructions instructions, IRNG stable,
+			IRNG detail) {
 		super(level, instructions, stable, detail);
 		this.monstersFactory = MonstersFactory.get();
 	}
@@ -1221,7 +1221,8 @@ public class LevelPlacement extends LightLevelPlacement {
 				/* Tell monsters to stay in the throne room */
 				for (int i = 0; i < nbb; i++)
 					monsters.get(i).getAI().setZone(throneFloorZone);
-				placeMonstersIn(true, monsters, stable.shuffle(throneFloor).iterator(), acc);
+				stable.shuffleInPlace(throneFloor);
+				placeMonstersIn(true, monsters, throneFloor.iterator(), acc);
 
 				forbiddenChestLocations = pool.obtainSC();
 				for (int i = 0; i < nbb; i++) {
@@ -1238,13 +1239,13 @@ public class LevelPlacement extends LightLevelPlacement {
 
 			{
 				/* Place chests now */
-				final List<Coord> shuffle = stable.shuffle(throneFloor);
-				final int bound = shuffle.size();
+				stable.shuffleInPlace(throneFloor);
+				final int bound = throneFloor.size();
 				final int expectedNbChests = stable.nextInt(3) + 1;
 				Item toPutInChest = abandonedRoom ? null : iig.getReward(stable, level.depth);
 				int placedChests = 0;
 				for (int i = 0; i < bound && placedChests < expectedNbChests; i++) {
-					final Coord floor = shuffle.get(i);
+					final Coord floor = throneFloor.get(i);
 					if ((mandatoryPath != null && mandatoryPath.contains(floor))
 							|| (forbiddenChestLocations != null && forbiddenChestLocations.contains(floor)))
 						continue;

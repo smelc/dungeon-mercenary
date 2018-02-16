@@ -7,7 +7,7 @@ import com.hgames.rhogue.zone.Zone;
 
 import squidpony.squidgrid.Direction;
 import squidpony.squidmath.Coord;
-import squidpony.squidmath.RNG;
+import squidpony.squidmath.IRNG;
 
 /**
  * @author smelC
@@ -16,10 +16,10 @@ public class SkeletalPlacement {
 
 	protected final Level<?> level;
 	protected final /* @Nullable */ ILevelBuildingInstructions instructions;
-	protected final RNG stable;
-	protected final RNG detail;
+	protected final IRNG stable;
+	protected final IRNG detail;
 
-	public SkeletalPlacement(Level<?> level, ILevelBuildingInstructions instructions, RNG stable, RNG detail) {
+	public SkeletalPlacement(Level<?> level, ILevelBuildingInstructions instructions, IRNG stable, IRNG detail) {
 		this.level = level;
 		this.instructions = instructions;
 		this.stable = stable;

@@ -20,7 +20,7 @@ import com.hgames.rhogue.zone.Zone;
 import squidpony.squidmath.AStarSearch;
 import squidpony.squidmath.AStarSearch.SearchType;
 import squidpony.squidmath.Coord;
-import squidpony.squidmath.RNG;
+import squidpony.squidmath.IRNG;
 
 /**
  * A wrapper around {@link Dungeon}, mostly for historical reasons; before I was
@@ -133,10 +133,10 @@ public class DungeonPrepper implements Serializable {
 	 *            minimum height.
 	 * @param filterBySafetyDistance
 	 *            Whether rooms close to the starting stair should be filtered out.
-	 * @return A room in {@link #getAvailableRooms(RNG)}, whose size is in [min,
+	 * @return A room in {@link #getAvailableRooms(IRNG)}, whose size is in [min,
 	 *         max]; or null.
 	 */
-	public Zone findAvailableRoomBySize(int watermark, RNG stable, int minSize, int minWidth, int minHeight,
+	public Zone findAvailableRoomBySize(int watermark, IRNG stable, int minSize, int minWidth, int minHeight,
 			boolean filterBySafetyDistance) {
 		final List<Zone> candidates = availables.getAvailableRooms(stable, watermark);
 		final int nbr = candidates.size();

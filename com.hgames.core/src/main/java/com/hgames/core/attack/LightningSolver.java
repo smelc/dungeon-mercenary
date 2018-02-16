@@ -23,7 +23,7 @@ import com.hgames.lib.color.IColor;
 import squidpony.panel.IColoredString;
 import squidpony.squidgrid.iterator.SquidIterators;
 import squidpony.squidmath.Coord;
-import squidpony.squidmath.RNG;
+import squidpony.squidmath.IRNG;
 
 /**
  * @author smelC
@@ -74,7 +74,7 @@ public final class LightningSolver<T> extends BinaryAttackSolver<T> {
 		final Set<IAnimate> hit = new HashSet<>(2);
 
 		final int proba = getHitProbability();
-		final RNG stable = game.getStableRNG();
+		final IRNG stable = game.getStableRNG();
 		while (roll < max && stable.nextInt(101) <= proba) {
 			roll++;
 			/* Lightning triggers! */

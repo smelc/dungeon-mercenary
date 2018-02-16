@@ -17,7 +17,7 @@ import com.hgames.rhogue.game.IMessageService;
 
 import squidpony.squidgrid.Direction;
 import squidpony.squidmath.Coord;
-import squidpony.squidmath.RNG;
+import squidpony.squidmath.IRNG;
 
 /**
  * @author smelC
@@ -73,7 +73,7 @@ public class HatchingEggEffect extends Effect {
 		level.remove(game, holder, false, null, false);
 		final ILevelAddService<T> addService = level.getAddService();
 		final MonstersFactory mf = MonstersFactory.get();
-		final RNG stable = game.getStableRNG();
+		final IRNG stable = game.getStableRNG();
 		final MKind mk = stable.getRandomElement(HATCH_INTO);
 		final IAnimate replacer = mf.create(holder.getTeam(), mk, AIState.WANDERING);
 		final boolean added = addService.addAnimateElementAt(game, false, replacer, coord, Direction.OUTWARDS, false);

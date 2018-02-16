@@ -18,7 +18,7 @@ import com.hgames.core.team.Team;
 import squidpony.squidgrid.Direction;
 import squidpony.squidgrid.mapping.DungeonUtility;
 import squidpony.squidmath.Coord;
-import squidpony.squidmath.RNG;
+import squidpony.squidmath.IRNG;
 
 /**
  * @author smelC
@@ -123,7 +123,7 @@ public class LevelExtras<T> implements Serializable {
 	 * @return Whether {@code animate} got added
 	 */
 	// FIXME CH Move me to ILevelAddService
-	public boolean addAnimateCloseToOrAtRandomLocation(Game<T> game, boolean initial, RNG detail, IAnimate animate,
+	public boolean addAnimateCloseToOrAtRandomLocation(Game<T> game, boolean initial, IRNG detail, IAnimate animate,
 			Coord where) {
 		boolean added = level.getAddService().addAnimateElementAtOrFallback(game, initial, animate, where, detail,
 				Direction.OUTWARDS, false);
@@ -133,7 +133,7 @@ public class LevelExtras<T> implements Serializable {
 	}
 
 	// FIXME CH Move me to ILevelAddService
-	public boolean addItemCloseTo(RNG stable, RNG detail, Item item, Coord destination, boolean dry) {
+	public boolean addItemCloseTo(IRNG stable, IRNG detail, Item item, Coord destination, boolean dry) {
 		final LightLevelPlacement placement = new LightLevelPlacement(level, null, stable, detail);
 		boolean placed = placement.placeItem(destination, item, dry);
 		if (placed)

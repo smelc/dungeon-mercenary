@@ -17,7 +17,7 @@ import com.hgames.rhogue.generation.map.Dungeon;
 import com.hgames.rhogue.zone.Zone;
 
 import squidpony.squidmath.Coord;
-import squidpony.squidmath.RNG;
+import squidpony.squidmath.IRNG;
 
 /**
  * Placement for stuff that are put in rooms. This class allows to share code
@@ -31,7 +31,7 @@ import squidpony.squidmath.RNG;
  */
 public abstract class InRoomPlacement<T> extends SkeletalPlacement {
 
-	public InRoomPlacement(Level<?> level, ILevelBuildingInstructions instructions, RNG stable, RNG detail) {
+	public InRoomPlacement(Level<?> level, ILevelBuildingInstructions instructions, IRNG stable, IRNG detail) {
 		super(level, instructions, stable, detail);
 	}
 

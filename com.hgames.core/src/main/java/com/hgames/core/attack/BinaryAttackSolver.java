@@ -38,7 +38,7 @@ import com.hgames.lib.color.IColor;
 import com.hgames.rhogue.Tags;
 
 import squidpony.panel.IColoredString;
-import squidpony.squidmath.RNG;
+import squidpony.squidmath.IRNG;
 
 /**
  * @author smelC
@@ -128,7 +128,7 @@ public abstract class BinaryAttackSolver<T> extends IAttackSolver.Skeleton<T, IA
 		final int runicLevel = r == null ? 0 : r.getLevel();
 		if (runicLevel == 0)
 			return 0;
-		final RNG stable = game.getStableRNG();
+		final IRNG stable = game.getStableRNG();
 		final int proba = IRunic.Util.probability(weakness, runicLevel);
 		if (proba == 100 || stable.nextInt(101) <= proba) {
 			lastWeaponDamageUsedSlaying = true;
@@ -156,7 +156,7 @@ public abstract class BinaryAttackSolver<T> extends IAttackSolver.Skeleton<T, IA
 		}
 
 		final Attributes attackerAttrs = attacker.getAttributes();
-		final RNG stable = game.getStableRNG();
+		final IRNG stable = game.getStableRNG();
 		final IMessages msgs = game.getMessages();
 
 		final /* @Nullable */ ContactSpecialAttackSolver<T> special = getSpecialSolver();
@@ -426,7 +426,7 @@ public abstract class BinaryAttackSolver<T> extends IAttackSolver.Skeleton<T, IA
 		final IAnimate dealer = attack ? attacker : attacked;
 
 		final int probability = IRunic.Util.probability(RunicKind.QUIETUS, quietusLevel);
-		final RNG stable = game.getStableRNG();
+		final IRNG stable = game.getStableRNG();
 		if (stable.nextInt(101) <= probability) {
 			/* Quietus triggers! */
 			if (isAttackedVisible()) {
@@ -497,7 +497,7 @@ public abstract class BinaryAttackSolver<T> extends IAttackSolver.Skeleton<T, IA
 		}
 
 		final int probability = IRunic.Util.probability(RunicKind.VAMPIRISM, vampirismLevel);
-		final RNG stable = game.getStableRNG();
+		final IRNG stable = game.getStableRNG();
 		if (probability < stable.nextInt(101))
 			/* Doesn't trigger */
 			return;
@@ -590,7 +590,7 @@ public abstract class BinaryAttackSolver<T> extends IAttackSolver.Skeleton<T, IA
 
 	/** @return The damage dealt by {@code w}, the vanilla boost being considered */
 	private int getWeaponRootDamage(/* @Nullable */Weapon w) {
-		final RNG stable = game.getStableRNG();
+		final IRNG stable = game.getStableRNG();
 		if (w == null)
 			/* Fists: 1-2 */
 			return 1 + (stable.nextBoolean() ? 0 : 1);

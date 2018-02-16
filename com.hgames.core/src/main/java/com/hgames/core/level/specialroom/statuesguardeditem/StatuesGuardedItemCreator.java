@@ -46,7 +46,7 @@ import com.hgames.rhogue.zone.Zone;
 
 import squidpony.squidgrid.Direction;
 import squidpony.squidmath.Coord;
-import squidpony.squidmath.RNG;
+import squidpony.squidmath.IRNG;
 
 /**
  * @author smelC
@@ -333,7 +333,7 @@ public final class StatuesGuardedItemCreator<T> extends AbstractSpecialRoomCreat
 		if (statues == null) {
 			statues = new Statue[4];
 			final MonstersFactory mf = input.getMonstersFactory();
-			final RNG stable = input.getStableRNG();
+			final IRNG stable = input.getStableRNG();
 			switch (sgik) {
 			case SLAYER_WEAPON:
 				final boolean done = buildStatuesForSlaying(input);
@@ -399,7 +399,7 @@ public final class StatuesGuardedItemCreator<T> extends AbstractSpecialRoomCreat
 	private boolean buildStatuesForSlaying(SpecialRoomCreatorInput input) {
 		assert statues != null;
 		assert Arrays.allNull(statues);
-		final RNG stable = input.getStableRNG();
+		final IRNG stable = input.getStableRNG();
 		final List<IMonstersGenerator<MKind, IAnimate>> generators;
 		{
 			final int levelDepth = input.getLevel().depth;
@@ -437,7 +437,7 @@ public final class StatuesGuardedItemCreator<T> extends AbstractSpecialRoomCreat
 
 	private /* @Nullable */ Item getReward(SpecialRoomCreatorInput input) {
 		if (reward == null) {
-			final RNG stable = input.getStableRNG();
+			final IRNG stable = input.getStableRNG();
 			final ItemCategory category = stable.nextBoolean() ? ItemCategory.LIGHT : ItemCategory.MIDDLE;
 			Weapon result = Weapons.getRandomForPlayer(stable, category);
 			switch (sgik) {

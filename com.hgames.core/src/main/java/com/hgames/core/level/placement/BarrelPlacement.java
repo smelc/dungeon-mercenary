@@ -26,7 +26,7 @@ import com.hgames.rhogue.zone.Zone;
 import squidpony.squidgrid.Direction;
 import squidpony.squidgrid.mapping.DungeonUtility;
 import squidpony.squidmath.Coord;
-import squidpony.squidmath.RNG;
+import squidpony.squidmath.IRNG;
 
 /**
  * @author smelC
@@ -39,7 +39,7 @@ public final class BarrelPlacement extends LightLevelPlacement {
 	private static final Coord[] FOUR_CORNERS = new Coord[4];
 	private static final List<Direction> GOOD_DIRS = new ArrayList<Direction>();
 
-	public BarrelPlacement(Level<?> level, ILevelBuildingInstructions instructions, RNG stable, RNG detail) {
+	public BarrelPlacement(Level<?> level, ILevelBuildingInstructions instructions, IRNG stable, IRNG detail) {
 		super(level, instructions, stable, detail);
 	}
 

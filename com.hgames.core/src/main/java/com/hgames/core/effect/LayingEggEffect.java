@@ -18,7 +18,7 @@ import com.hgames.core.team.Team;
 
 import squidpony.squidgrid.Direction;
 import squidpony.squidmath.Coord;
-import squidpony.squidmath.RNG;
+import squidpony.squidmath.IRNG;
 
 /**
  * @author smelC
@@ -39,7 +39,7 @@ public class LayingEggEffect extends Effect {
 
 	@Override
 	public <T> boolean onRemove(Game<T> game, IAnimate holder) {
-		final RNG stable = game.getStableRNG();
+		final IRNG stable = game.getStableRNG();
 		stable.shuffleInPlace(Directions.OUTWARDS);
 		final Coord hcoord = holder.toCoord();
 		if (hcoord == null)
@@ -67,7 +67,7 @@ public class LayingEggEffect extends Effect {
 				AIState.WANDERING);
 		egg.getAttributes().addEffect(EffectKind.HATCHING);
 		final ILevelAddService<T> addService = level.getAddService();
-		final RNG detail = game.getDetailRNG();
+		final IRNG detail = game.getDetailRNG();
 		final boolean added = addService.addAnimateElementAtOrFallback(game, false, egg, chosen, detail,
 				Direction.OUTWARDS, false);
 		if (!added) {

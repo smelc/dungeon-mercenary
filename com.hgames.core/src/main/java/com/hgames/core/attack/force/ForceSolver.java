@@ -32,7 +32,7 @@ import com.hgames.rhogue.Tags;
 
 import squidpony.squidgrid.Direction;
 import squidpony.squidmath.Coord;
-import squidpony.squidmath.RNG;
+import squidpony.squidmath.IRNG;
 
 /**
  * @author smelC
@@ -115,7 +115,7 @@ public abstract class ForceSolver<T> extends IAttackSolver.Skeleton<T, IAnimate>
 			return false;
 		}
 
-		final RNG detail = game.getDetailRNG();
+		final IRNG detail = game.getDetailRNG();
 		final int probability = getProbability(forceLevel);
 
 		if (probability < 100 && probability < detail.nextInt(101))

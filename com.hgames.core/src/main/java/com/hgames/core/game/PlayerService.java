@@ -16,7 +16,7 @@ import com.hgames.core.scheduling.Scheduler;
 import com.hgames.rhogue.Tags;
 import com.hgames.rhogue.game.IPlayerService;
 
-import squidpony.squidmath.RNG;
+import squidpony.squidmath.IRNG;
 
 /**
  * @author smelC
@@ -35,7 +35,7 @@ public final class PlayerService implements IPlayerService<IAnimate> {
 	 * @param game
 	 * @param players
 	 */
-	public PlayerService(IGame.SkeletalGame<?> game, RNG stable, List<PlayerInput> players) {
+	public PlayerService(IGame.SkeletalGame<?> game, IRNG stable, List<PlayerInput> players) {
 		this.game = game;
 
 		final int nbp = players.size();

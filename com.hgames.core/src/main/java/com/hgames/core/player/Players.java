@@ -33,7 +33,7 @@ import com.hgames.core.monster.AI.AIState;
 import com.hgames.core.monster.MKind;
 import com.hgames.core.team.Team;
 
-import squidpony.squidmath.RNG;
+import squidpony.squidmath.IRNG;
 
 /**
  * @author smelC
@@ -50,7 +50,7 @@ public class Players {
 	 *            The player's initial location.
 	 * @return A player at (x,y) whose starting health is {@code health}.
 	 */
-	public static IAnimate createPlayer(RNG stable, IRace race, String name, int x, int y, int depth, Class clazz) {
+	public static IAnimate createPlayer(IRNG stable, IRace race, String name, int x, int y, int depth, Class clazz) {
 		final Team team = Team.PLAYER;
 		final IAnimate result = new Animate(race, name, MKind.PLAYER, INITIAL_PLAYER_HEALTH, team,
 				new AI(AIState.WANDERING), null);
@@ -86,7 +86,7 @@ public class Players {
 		return result;
 	}
 
-	protected static IInventory createInitialPlayerInventory(RNG stable, boolean hack, Class clazz, int depth) {
+	protected static IInventory createInitialPlayerInventory(IRNG stable, boolean hack, Class clazz, int depth) {
 		final IInventory inventory = new SimpleInventory(PLAYER_INVENTORY_SIZE, InventoryBuilder.NB_FINGERS);
 
 		// before using SimpleInventory

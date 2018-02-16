@@ -30,7 +30,7 @@ import com.hgames.rhogue.zone.Zone;
 
 import squidpony.squidgrid.Direction;
 import squidpony.squidmath.Coord;
-import squidpony.squidmath.RNG;
+import squidpony.squidmath.IRNG;
 
 /**
  * @author smelC
@@ -109,7 +109,7 @@ public final class PrisonerRoomCreator<T> extends AbstractSpecialRoomCreator<T> 
 		if (table.isEmpty())
 			return null;
 
-		final RNG stable = input.getStableRNG();
+		final IRNG stable = input.getStableRNG();
 		final MKind prisonerKind = table.get(stable);
 		final MonstersFactory mf = MonstersFactory.get();
 		final IAnimate prisoner = mf.create(Team.PLAYER_ALLIES, prisonerKind, AIState.WANDERING);
@@ -143,7 +143,7 @@ public final class PrisonerRoomCreator<T> extends AbstractSpecialRoomCreator<T> 
 	}
 
 	private void addKeyToLevel(SpecialRoomCreatorInput input, Key key, SpecialRoomCreatorResult<T> result) {
-		final RNG stable = input.getStableRNG();
+		final IRNG stable = input.getStableRNG();
 		final List<? extends SpecialRoomCreatorResult<?>> previous = input.getGenerateds().get(getSpecialRoomKind());
 		final Zone previousPrisonerRoom = previous == null || previous.isEmpty() ? null
 				: previous.get(previous.size() - 1).getZone();

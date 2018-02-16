@@ -39,7 +39,7 @@ import squidpony.squidgrid.Direction;
 import squidpony.squidgrid.iterator.SquidIterators;
 import squidpony.squidgrid.mapping.DungeonUtility;
 import squidpony.squidmath.Coord;
-import squidpony.squidmath.RNG;
+import squidpony.squidmath.IRNG;
 
 /**
  * What happens when someone steps on a cell.
@@ -271,7 +271,7 @@ public final class StepEffect<T> implements Serializable, IEventHandler<T> {
 			case DEEP_WATER:
 				if (player) {
 					boolean hasMetallic = false;
-					final RNG stable = game.getStableRNG();
+					final IRNG stable = game.getStableRNG();
 					boolean rust = false;
 					final IMessages msgs = game.getGlobal().messages;
 					final IInventory inventory = ae.getInventory();
@@ -351,7 +351,7 @@ public final class StepEffect<T> implements Serializable, IEventHandler<T> {
 			break;
 		case SLEEPING:
 			final Coord mc = monster.toCoord();
-			final RNG stable = game.getStableRNG();
+			final IRNG stable = game.getStableRNG();
 			if (pc.isAdjacent(mc))
 				/* 50% chance */
 				wakesUp = stable.nextBoolean();

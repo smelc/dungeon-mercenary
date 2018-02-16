@@ -11,7 +11,7 @@ import com.hgames.core.item.Item.ItemCategory;
 import com.hgames.core.item.weapon.Weapon.WeaponKind;
 import com.hgames.rhogue.Tags;
 
-import squidpony.squidmath.RNG;
+import squidpony.squidmath.IRNG;
 
 /**
  * Class containing instances of weapons. You should {@link Weapon#deepClone()}
@@ -111,7 +111,7 @@ public class Weapons {
 	 * @return A random member of {@link #ALL_PLAYER_WIELDABLE_WEAPONS}, appropriately
 	 *         initialized.
 	 */
-	public static Weapon getRandom(RNG rng) {
+	public static Weapon getRandom(IRNG rng) {
 		return rng.getRandomElement(ALL_PLAYER_WIELDABLE_WEAPONS).deepClone();
 	}
 
@@ -120,7 +120,7 @@ public class Weapons {
 	 * @param c
 	 * @return A random member whose category is {@code c}, correctly initialized.
 	 */
-	public static Weapon getRandomForPlayer(RNG rng, ItemCategory c) {
+	public static Weapon getRandomForPlayer(IRNG rng, ItemCategory c) {
 		switch (c) {
 		case HEAVY:
 			return rng.getRandomElement(ALL_PLAYER_HEAVY_WEAPONS).deepClone();

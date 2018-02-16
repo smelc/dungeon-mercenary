@@ -88,7 +88,7 @@ import squidpony.squidgrid.Direction;
 import squidpony.squidgrid.iterator.SquidIterators;
 import squidpony.squidgrid.mapping.DungeonUtility;
 import squidpony.squidmath.Coord;
-import squidpony.squidmath.RNG;
+import squidpony.squidmath.IRNG;
 
 /**
  * The part of the game that doesn't depend on the UI.
@@ -112,7 +112,7 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 	 * The important RNG, the one that matters for stability of generation,
 	 * seed-wise.
 	 */
-	protected final RNG stable;
+	protected final IRNG stable;
 
 	protected final LevelGenerator<T> lg;
 
@@ -795,7 +795,7 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 	}
 
 	@Override
-	public RNG getStableRNG() {
+	public IRNG getStableRNG() {
 		return stable;
 	}
 
@@ -1147,7 +1147,7 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 	 */
 	public static class GameInput<T> {
 
-		public final RNG stable;
+		public final IRNG stable;
 		public final Global global;
 		/** The total size of the screen, in pixels */
 		public final Coord screenSize;
@@ -1163,7 +1163,7 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 		public /* @Nullable */ final List<PlayerInput> players;
 		public final boolean headless;
 
-		public GameInput(RNG stable, Global global, Coord screenSize, int desiredMapCellSize, ArrayBuilder<T> ab,
+		public GameInput(IRNG stable, Global global, Coord screenSize, int desiredMapCellSize, ArrayBuilder<T> ab,
 				HColorCenter<T> icf, LevelGenerator<T> lg, ITextMapsInAssetsLoader textMaploader,
 				AchievementsAndHighScoresCenter ac, /* @Nullable */ List<PlayerInput> players, boolean headless) {
 			this.stable = stable;

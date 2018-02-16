@@ -16,7 +16,7 @@ import com.hgames.lib.color.ImmutableIColor;
 
 import squidpony.squidgrid.Direction;
 import squidpony.squidmath.Coord;
-import squidpony.squidmath.RNG;
+import squidpony.squidmath.IRNG;
 
 /**
  * @author smelC
@@ -385,11 +385,11 @@ public interface IAnimation {
 		 *         members of the nine cells around this center.
 		 */
 		public static IAnimation createNineSparks(Level<?> level, float duration, Coord center, IColor tinter,
-				RNG detail) {
+				IRNG detail) {
 			return createNSparks(level, duration, center, tinter, detail, 10);
 		}
 
-		public static IAnimation createNineSparks(Level<?> level, Coord center, IColor tinter, RNG detail) {
+		public static IAnimation createNineSparks(Level<?> level, Coord center, IColor tinter, IRNG detail) {
 			return createNineSparks(level, DEFAULT_NINE_SPARKS_ATOM_DURATION, center, tinter, detail);
 		}
 
@@ -462,7 +462,7 @@ public interface IAnimation {
 		 * @return An animation that tints the center of nine cells, and randomly tint
 		 *         members of the nine cells around this center.
 		 */
-		public static IAnimation createNSparks(Level<?> level, float duration, Coord center, IColor tinter, RNG detail,
+		public static IAnimation createNSparks(Level<?> level, float duration, Coord center, IColor tinter, IRNG detail,
 				int nbSparks) {
 			assert 0 <= nbSparks;
 			if (nbSparks <= 0) {
@@ -500,7 +500,7 @@ public interface IAnimation {
 		 * @return An animation that color all ten cells at {@code center}, using the
 		 *         given tinters.
 		 */
-		public static IAnimation createTenSparks(Level<?> level, float duration, Coord center, RNG detail,
+		public static IAnimation createTenSparks(Level<?> level, float duration, Coord center, IRNG detail,
 				boolean filterWalls, IColor... tinters) {
 			final List<Tint> subs = new ArrayList<Tint>(10);
 
@@ -514,7 +514,7 @@ public interface IAnimation {
 			return create(subs);
 		}
 
-		public static IAnimation createTenSparks(Level<?> level, Coord center, RNG detail, boolean filterWalls,
+		public static IAnimation createTenSparks(Level<?> level, Coord center, IRNG detail, boolean filterWalls,
 				IColor... tinters) {
 			return createTenSparks(level, DEFAULT_NINE_SPARKS_ATOM_DURATION, center, detail, filterWalls, tinters);
 		}

@@ -27,7 +27,7 @@ import com.hgames.rhogue.Tags;
 
 import squidpony.squidgrid.Direction;
 import squidpony.squidmath.Coord;
-import squidpony.squidmath.RNG;
+import squidpony.squidmath.IRNG;
 
 /**
  * Event when a potion is thrown. It should only happen on a level that is being
@@ -80,7 +80,7 @@ public final class PotionSpillEvent<T> extends IEvent.Skeleton<T> {
 	@Override
 	public void run() {
 		final Global global = game.getGlobal();
-		final RNG detail = global.detailRNG;
+		final IRNG detail = global.detailRNG;
 		final IColor[] tinters = getTinters(potion);
 		/* 'false': potions may affects walls (parchment) */
 		final IAnimation animation = IAnimation.Sequence.createTenSparks(level, where, detail, false, tinters);
@@ -213,7 +213,7 @@ public final class PotionSpillEvent<T> extends IEvent.Skeleton<T> {
 			pk2Tinters.put(pk, result);
 		}
 		final Global global = game.getGlobal();
-		final RNG detail = global.detailRNG;
+		final IRNG detail = global.detailRNG;
 		final IColor base = pk.getIColor();
 		for (int i = 0; i < result.length; i++) {
 			final ImmutableIColor c = new ImmutableIColor(base);

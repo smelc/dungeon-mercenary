@@ -64,7 +64,7 @@ import squidpony.squidgrid.LOS;
 import squidpony.squidgrid.mapping.DungeonUtility;
 import squidpony.squidmath.AStarSearch;
 import squidpony.squidmath.Coord;
-import squidpony.squidmath.RNG;
+import squidpony.squidmath.IRNG;
 
 /**
  * @author smelC
@@ -301,7 +301,7 @@ public abstract class AIForAll<T> extends SkeletalAI<IAnimate> {
 				return true;
 		}
 
-		final RNG stable = game.getStableRNG();
+		final IRNG stable = game.getStableRNG();
 
 		/*
 		 * Try to cast a spell. A spell is cast if the animate is a spell caster, or has
@@ -512,7 +512,7 @@ public abstract class AIForAll<T> extends SkeletalAI<IAnimate> {
 
 		final Coord base = animate.toCoord();
 
-		final RNG stable = game.getStableRNG();
+		final IRNG stable = game.getStableRNG();
 		final Direction[] dirs = Direction.values();
 
 		int frustration = 0;

@@ -26,7 +26,7 @@ import com.hgames.rhogue.zone.Zone;
 
 import squidpony.squidgrid.Direction;
 import squidpony.squidmath.Coord;
-import squidpony.squidmath.RNG;
+import squidpony.squidmath.IRNG;
 
 /**
  * @author smelC
@@ -88,7 +88,7 @@ public class VampireCrossRoomCreator<T> extends AbstractSpecialRoomCreator<T> {
 		return result;
 	}
 
-	private void putCorpses(final RNG stable, final LightLevelPlacement placement, final MonstersFactory mf,
+	private void putCorpses(final IRNG stable, final LightLevelPlacement placement, final MonstersFactory mf,
 			Coord center) {
 		final DoerInACircle doer = new DoerInACircle() {
 			@Override

@@ -1,6 +1,6 @@
 package com.hgames.core.effect;
 
-import squidpony.squidmath.RNG;
+import squidpony.squidmath.IRNG;
 
 /**
  * An instance of {@link ContextualEffect} that isn't affected by time and is
@@ -21,7 +21,7 @@ public final class NOPContextualEffect extends ContextualEffect {
 	private static final long serialVersionUID = 3475289343809453627L;
 
 	@Override
-	public boolean tickTurn(RNG rng) {
+	public boolean tickTurn(IRNG rng) {
 		return false;
 	}
 

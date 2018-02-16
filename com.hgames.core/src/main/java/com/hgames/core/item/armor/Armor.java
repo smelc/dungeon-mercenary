@@ -13,7 +13,7 @@ import com.hgames.core.item.ItemWithRunics;
 import com.hgames.core.ui.CommonMenuAction;
 import com.hgames.lib.Exceptions;
 
-import squidpony.squidmath.RNG;
+import squidpony.squidmath.IRNG;
 
 /**
  * @author smelC
@@ -114,7 +114,7 @@ public interface Armor extends Item, ItemWithRunics, ArmorOrShield {
 			return Math.max(0, result);
 		}
 
-		public Armor.ArmorKind getRandom(RNG rng, ItemCategory category) {
+		public Armor.ArmorKind getRandom(IRNG rng, ItemCategory category) {
 			return rng.getRandomElement(getAll(category));
 		}
 

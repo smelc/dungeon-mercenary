@@ -21,7 +21,7 @@ import com.hgames.core.persistent.ITextMapsInAssetsLoader;
 import com.hgames.core.pool.HPool;
 import com.hgames.lib.collection.multiset.EnumMultiset;
 
-import squidpony.squidmath.RNG;
+import squidpony.squidmath.IRNG;
 
 /**
  * How to build a {@link Level} according to its depth. Starting depth is
@@ -33,7 +33,7 @@ import squidpony.squidmath.RNG;
  */
 public interface LevelGenerator<T> extends Serializable {
 
-	public void reinit(ITextMapsInAssetsLoader textMaploader, RNG stable);
+	public void reinit(ITextMapsInAssetsLoader textMaploader, IRNG stable);
 
 	/** A debug-only method */
 	public boolean isInitialized();

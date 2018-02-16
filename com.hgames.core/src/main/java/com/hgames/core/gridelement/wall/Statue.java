@@ -22,7 +22,7 @@ import com.hgames.rhogue.Tags;
 import com.hgames.rhogue.generation.map.DungeonSymbol;
 
 import squidpony.squidmath.Coord;
-import squidpony.squidmath.RNG;
+import squidpony.squidmath.IRNG;
 
 /**
  * The implementation of {@link Positioned} isn't totally necessary, but it's
@@ -49,7 +49,7 @@ public final class Statue extends IMapCell.Wall implements Positioned, Wetable {
 
 	private static final long serialVersionUID = -6495322573598539784L;
 
-	private Statue(RNG stable, IAnimate cracker, boolean canCraskEasily) {
+	private Statue(IRNG stable, IAnimate cracker, boolean canCraskEasily) {
 		this.desc = stable.getRandomElement(StatueDescription.values());
 		assert cracker.getAI().getState() == AIState.WANDERING;
 		if (cracker.isPlayer()) {
@@ -67,7 +67,7 @@ public final class Statue extends IMapCell.Wall implements Positioned, Wetable {
 	 *            {@link IEventHandler} that makes this statue crack when walking
 	 *            nearby.
 	 */
-	public static Statue createStatue(RNG stable, IAnimate animate, boolean crackEasily) {
+	public static Statue createStatue(IRNG stable, IAnimate animate, boolean crackEasily) {
 		return new Statue(stable, animate, crackEasily);
 	}
 
@@ -78,7 +78,7 @@ public final class Statue extends IMapCell.Wall implements Positioned, Wetable {
 	 * @param animate
 	 * @return A fresh statue.
 	 */
-	public static Statue createStableStatue(RNG stable, IAnimate animate) {
+	public static Statue createStableStatue(IRNG stable, IAnimate animate) {
 		return new Statue(stable, animate, false);
 	}
 
@@ -91,7 +91,7 @@ public final class Statue extends IMapCell.Wall implements Positioned, Wetable {
 	 * @param animate
 	 * @return A fresh statue.
 	 */
-	public static Statue createCrackingStatue(RNG stable, IAnimate animate) {
+	public static Statue createCrackingStatue(IRNG stable, IAnimate animate) {
 		return new Statue(stable, animate, true);
 	}
 

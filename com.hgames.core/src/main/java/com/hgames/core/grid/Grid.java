@@ -30,7 +30,7 @@ import squidpony.squidgrid.LOS;
 import squidpony.squidgrid.mapping.DungeonUtility;
 import squidpony.squidmath.AStarSearch;
 import squidpony.squidmath.Coord;
-import squidpony.squidmath.RNG;
+import squidpony.squidmath.IRNG;
 
 /**
  * Holders of the various arrays needed to draw a map.
@@ -91,7 +91,7 @@ public final class Grid<T> extends SkeletalGrid {
 	 * @param torchesRadius
 	 *            The distance to which torches light in the corresponding level.
 	 */
-	public Grid(ArrayBuilder<T> ab, HColorCenter<T> hcc, RNG detail, IMapCell[][] map, IGridConfiguration config,
+	public Grid(ArrayBuilder<T> ab, HColorCenter<T> hcc, IRNG detail, IMapCell[][] map, IGridConfiguration config,
 			double torchesRadius) {
 		this.map = map;
 		this.config = config;
@@ -104,7 +104,7 @@ public final class Grid<T> extends SkeletalGrid {
 	/**
 	 * Method to call after creation, be it a normal creation or a deserialization.
 	 */
-	public void init(ArrayBuilder<T> ab, HColorCenter<?> hcc, RNG detail) {
+	public void init(ArrayBuilder<T> ab, HColorCenter<?> hcc, IRNG detail) {
 		final int width = map.length;
 		final int height = width == 0 ? 0 : map[0].length;
 
@@ -337,7 +337,7 @@ public final class Grid<T> extends SkeletalGrid {
 
 	/**
 	 * Don't call this method directly, call
-	 * {@link Level#destroy(RNG, DestroyKind, int, int, FloorTerrain)} instead. This
+	 * {@link Level#destroy(IRNG, DestroyKind, int, int, FloorTerrain)} instead. This
 	 * method doesn't destroy a wall that is on the map's edge. It replaces it with
 	 * a vanilla wall.
 	 * 

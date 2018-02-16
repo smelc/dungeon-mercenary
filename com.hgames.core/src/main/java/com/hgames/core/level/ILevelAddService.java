@@ -10,7 +10,7 @@ import com.hgames.core.pool.HPool;
 
 import squidpony.squidgrid.Direction;
 import squidpony.squidmath.Coord;
-import squidpony.squidmath.RNG;
+import squidpony.squidmath.IRNG;
 
 /**
  * Methods to add stuff to instances of {@link Level}.
@@ -32,7 +32,7 @@ public interface ILevelAddService<T> {
 	 */
 	// FIXME CH Rename 'detail' to 'stable' and adapt callers
 	public boolean addAnimateElementAtOrFallback(/* @Nullable */ Game<T> game, boolean initial, IAnimate ae, Coord c,
-			RNG detail, /* @Nullable */ Collection<? extends Coord> alts, boolean dry);
+			IRNG detail, /* @Nullable */ Collection<? extends Coord> alts, boolean dry);
 
 	/**
 	 * @param game
@@ -46,7 +46,7 @@ public interface ILevelAddService<T> {
 	 */
 	// FIXME CH Rename 'detail' to 'stable' and adapt callers
 	public boolean addAnimateElementAtOrFallback(/* @Nullable */ Game<T> game, boolean initial, IAnimate ae, Coord c,
-			RNG detail, Direction[] alts, boolean dry);
+			IRNG detail, Direction[] alts, boolean dry);
 
 	/**
 	 * This method places {@code ae} at {@code c}, or a cell adjacent to {@code c}
@@ -85,16 +85,16 @@ public interface ILevelAddService<T> {
 	 */
 	// FIXME CH Rename 'detail' to 'stable' and adapt callers
 	public boolean addAnimateElementAtRandomLocation(/* @Nullable */ Game<T> game, boolean initial, IAnimate ae,
-			RNG detail, boolean dry);
+			IRNG detail, boolean dry);
 
 	/** @return The number of barrel(s) placed */
-	public int addBarrels(/* @Nullable */ HPool pool, RNG stable, RNG detail, List<? extends BarrelNCoord> barrels,
+	public int addBarrels(/* @Nullable */ HPool pool, IRNG stable, IRNG detail, List<? extends BarrelNCoord> barrels,
 			/* @Nullable */ PlacementFallbackStrategy strategy, boolean dry);
 
-	public boolean addBarrelCloseTo(RNG stable, RNG detail, BarrelKind bk, Coord where, boolean dry);
+	public boolean addBarrelCloseTo(IRNG stable, IRNG detail, BarrelKind bk, Coord where, boolean dry);
 
 	/** @return The number of item(s) placed */
-	public int addItems(/* @Nullable */ HPool pool, RNG stable, RNG detail, List<? extends ItemNCoord> items,
+	public int addItems(/* @Nullable */ HPool pool, IRNG stable, IRNG detail, List<? extends ItemNCoord> items,
 			boolean checkForbiddenPlacement, /* @Nullable */ PlacementFallbackStrategy strategy, boolean dry);
 
 	public boolean isPlacementForbidden(Coord c);

@@ -43,7 +43,7 @@ import com.hgames.rhogue.Tags;
 import squidpony.IColorCenter;
 import squidpony.IFilter;
 import squidpony.panel.IColoredString;
-import squidpony.squidmath.RNG;
+import squidpony.squidmath.IRNG;
 
 /**
  * The color center to depend on.
@@ -207,7 +207,7 @@ public interface HColorCenter<T> extends IColorCenter<T> {
 
 		protected/* @Nullable */ILevelColors<T> levelColors;
 
-		protected final RNG detail;
+		protected final IRNG detail;
 
 		protected final List<T> telepathyLights;
 
@@ -256,7 +256,7 @@ public interface HColorCenter<T> extends IColorCenter<T> {
 		protected final T unicorn;
 		protected final T urukHai;
 
-		protected Skeleton(RNG detail, IFilter<T> filter) {
+		protected Skeleton(IRNG detail, IFilter<T> filter) {
 			super(filter);
 
 			this.detail = detail;

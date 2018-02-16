@@ -56,7 +56,7 @@ import squidpony.panel.IColoredString;
 import squidpony.squidgrid.Direction;
 import squidpony.squidgrid.mapping.DungeonUtility;
 import squidpony.squidmath.Coord;
-import squidpony.squidmath.RNG;
+import squidpony.squidmath.IRNG;
 
 /**
  * @author smelC
@@ -244,7 +244,7 @@ public final class GameMoveService<T> implements IGameMoveService<T> {
 			/* This check is c1/c2 symmetric */
 			if (d.isDiagonal() && level.grid.isDiagonalMoveStaticallyPossible(c1.x, c1.y, d) != null) {
 				if (!dry) {
-					final RNG detail = game.getDetailRNG();
+					final IRNG detail = game.getDetailRNG();
 					game.getMessageService().write(detail.getRandomElement(game.getMessages().bumpIntoWall()));
 				}
 				return false;
@@ -300,7 +300,7 @@ public final class GameMoveService<T> implements IGameMoveService<T> {
 
 	/** @return Whether {@code toAdd} got added */
 	private boolean addToLevelApproximatelyAt(boolean initial, Coord destination, Level<T> toAddTo, Movable toAdd) {
-		final RNG detail = game.getGlobal().detailRNG;
+		final IRNG detail = game.getGlobal().detailRNG;
 		switch (toAdd.getMovableKind()) {
 		case ANIMATE:
 			final IAnimate animate = (IAnimate) toAdd;
@@ -634,7 +634,7 @@ public final class GameMoveService<T> implements IGameMoveService<T> {
 	 * must be working already.
 	 * 
 	 * <b>The caller is in charge of calling
-	 * {@link ILevelAddService#addAnimateElementAtOrFallback(boolean, IAnimate, Coord, RNG, Direction[], boolean)}
+	 * {@link ILevelAddService#addAnimateElementAtOrFallback(boolean, IAnimate, Coord, IRNG, Direction[], boolean)}
 	 * .</b>
 	 * 
 	 * @param down
@@ -798,7 +798,7 @@ public final class GameMoveService<T> implements IGameMoveService<T> {
 
 		final int bound = list.size();
 		final Global global = game.getGlobal();
-		final RNG detail = global.detailRNG;
+		final IRNG detail = global.detailRNG;
 		List<BarrelNCoord> bbuf = null;
 		List<ItemNCoord> ibuf = null;
 

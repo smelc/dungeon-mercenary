@@ -11,7 +11,7 @@ import com.hgames.rhogue.zone.Zones;
 
 import squidpony.squidgrid.Direction;
 import squidpony.squidmath.Coord;
-import squidpony.squidmath.RNG;
+import squidpony.squidmath.IRNG;
 
 /**
  * @author smelC
@@ -26,7 +26,7 @@ class LevelAddService<T> implements ILevelAddService<T> {
 
 	@Override
 	public boolean addAnimateElementAtOrFallback(/* @Nullable */ Game<T> game, boolean initial, IAnimate ae, Coord c,
-			RNG detail,
+			IRNG detail,
 			/* @Nullable */ Collection<? extends Coord> alts, boolean dry) {
 		boolean put = addAnimateElementAt(game, initial, ae, c, null, dry);
 		if (!put && alts != null) {
@@ -43,7 +43,7 @@ class LevelAddService<T> implements ILevelAddService<T> {
 
 	@Override
 	public boolean addAnimateElementAtOrFallback(/* @Nullable */ Game<T> game, boolean initial, IAnimate ae, Coord c,
-			RNG detail,
+			IRNG detail,
 			Direction[] alts, boolean dry) {
 		boolean put = addAnimateElementAt(game, initial, ae, c, alts, dry);
 		if (!put)
@@ -81,7 +81,7 @@ class LevelAddService<T> implements ILevelAddService<T> {
 
 	@Override
 	public boolean addAnimateElementAtRandomLocation(/* @Nullable */ Game<T> game, boolean initial, IAnimate ae,
-			RNG detail,
+			IRNG detail,
 			boolean dry) {
 		final boolean waterborn = ae.getMonsterKind().isWaterborn();
 		for (Coord c : detail.getRandomStartIterable(waterborn ? level.deepWaters : level.floors)) {
@@ -94,7 +94,7 @@ class LevelAddService<T> implements ILevelAddService<T> {
 	}
 
 	@Override
-	public int addBarrels(/* @Nullable */ HPool pool, RNG stable, RNG detail, List<? extends BarrelNCoord> barrels,
+	public int addBarrels(/* @Nullable */ HPool pool, IRNG stable, IRNG detail, List<? extends BarrelNCoord> barrels,
 			/* @Nullable */ PlacementFallbackStrategy strategy, boolean dry) {
 		final int bound = barrels.size();
 		if (bound == 0)
@@ -111,7 +111,7 @@ class LevelAddService<T> implements ILevelAddService<T> {
 	}
 
 	@Override
-	public boolean addBarrelCloseTo(RNG stable, RNG detail, BarrelKind bk, Coord where, boolean dry) {
+	public boolean addBarrelCloseTo(IRNG stable, IRNG detail, BarrelKind bk, Coord where, boolean dry) {
 		final LightLevelPlacement placement = new LightLevelPlacement(level, null, stable, detail);
 		boolean placed = placement.placeBarrel(null, where, bk, dry);
 		if (placed)
@@ -125,7 +125,7 @@ class LevelAddService<T> implements ILevelAddService<T> {
 	}
 
 	@Override
-	public int addItems(/* @Nullable */ HPool pool, RNG stable, RNG detail, List<? extends ItemNCoord> items,
+	public int addItems(/* @Nullable */ HPool pool, IRNG stable, IRNG detail, List<? extends ItemNCoord> items,
 			boolean checkForbiddenPlacement,
 			/* @Nullable */ PlacementFallbackStrategy strategy, boolean dry) {
 		final int bound = items.size();

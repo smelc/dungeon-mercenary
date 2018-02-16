@@ -50,7 +50,7 @@ import com.hgames.rhogue.Tags;
 import squidpony.panel.IColoredString;
 import squidpony.squidgrid.Direction;
 import squidpony.squidmath.Coord;
-import squidpony.squidmath.RNG;
+import squidpony.squidmath.IRNG;
 
 /**
  * How to resolve an attack. Remember that you should not use
@@ -184,7 +184,7 @@ public interface IAttackSolver {
 		 *            Give {@code -1} to use {@code level} to compute the probability.
 		 * @return Whether the effect triggered. It is up to you to display a message.
 		 */
-		public static boolean handlePoison(int level, RNG stable, IAnimate hit, int probability) {
+		public static boolean handlePoison(int level, IRNG stable, IAnimate hit, int probability) {
 			if (level <= 0)
 				return false;
 

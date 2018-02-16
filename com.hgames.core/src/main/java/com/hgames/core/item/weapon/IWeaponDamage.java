@@ -2,7 +2,7 @@ package com.hgames.core.item.weapon;
 
 import java.io.Serializable;
 
-import squidpony.squidmath.RNG;
+import squidpony.squidmath.IRNG;
 
 /**
  * @author smelC
@@ -13,15 +13,15 @@ public interface IWeaponDamage extends Serializable {
 	 * @param r
 	 * @return The damages that this weapon dealt.
 	 */
-	public int deal(RNG r);
+	public int deal(IRNG r);
 
 	/**
-	 * @return The minimum that {@link #deal(RNG)} can return.
+	 * @return The minimum that {@link #deal(IRNG)} can return.
 	 */
 	public int getMin();
 
 	/**
-	 * @return The maximum that {@link #deal(RNG)} can return.
+	 * @return The maximum that {@link #deal(IRNG)} can return.
 	 */
 	public int getMax();
 
@@ -53,7 +53,7 @@ public interface IWeaponDamage extends Serializable {
 		}
 
 		@Override
-		public int deal(RNG r) {
+		public int deal(IRNG r) {
 			int result = base;
 			for (int i = 0; i < numbers; i++)
 				result += r.nextInt(faces + 1);

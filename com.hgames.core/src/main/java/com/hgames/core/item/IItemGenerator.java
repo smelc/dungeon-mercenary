@@ -33,7 +33,7 @@ import com.hgames.lib.collection.list.Lists;
 import com.hgames.lib.collection.multiset.EnumMultiset;
 import com.hgames.rhogue.Tags;
 
-import squidpony.squidmath.RNG;
+import squidpony.squidmath.IRNG;
 
 /**
  * @author smelC
@@ -50,17 +50,17 @@ public interface IItemGenerator {
 	 *         The returned list is fresh if non empty, and mutable.
 	 *         </p>
 	 */
-	public List<Item> getItems(RNG stable, int depth);
+	public List<Item> getItems(IRNG stable, int depth);
 
-	public /* @Nullable */ Item getRandom(RNG stable, int depth);
+	public /* @Nullable */ Item getRandom(IRNG stable, int depth);
 
-	public List<Item> getTreasureRooms(RNG stable, int nb, int depth);
+	public List<Item> getTreasureRooms(IRNG stable, int nb, int depth);
 
-	public /* @Nullable */Item getReward(RNG stable, int depth);
+	public /* @Nullable */Item getReward(IRNG stable, int depth);
 
-	public List<Item> getItemsForRack(RNG stable, int depth, int nb);
+	public List<Item> getItemsForRack(IRNG stable, int depth, int nb);
 
-	public List<Item> getBookshelfInGoblinThroneRoom(RNG stable, int depth, int nb);
+	public List<Item> getBookshelfInGoblinThroneRoom(IRNG stable, int depth, int nb);
 
 	/**
 	 * A not-so-skeletal implemntation of {@link IItemGenerator}.
@@ -102,7 +102,7 @@ public interface IItemGenerator {
 		}
 
 		@Override
-		public Item getReward(RNG stable, int depth) {
+		public Item getReward(IRNG stable, int depth) {
 			final int i = stable.nextInt(5);
 			switch (i) {
 			case 0:
@@ -120,13 +120,13 @@ public interface IItemGenerator {
 		}
 
 		@Override
-		public /* @Nullable */ Item getRandom(RNG stable, int depth) {
+		public /* @Nullable */ Item getRandom(IRNG stable, int depth) {
 			final ItemKind ik = getNextItemKind(stable, depth);
 			return getOne(stable, ik, depth);
 		}
 
 		@Override
-		public List<Item> getTreasureRooms(RNG stable, int nb, int depth) {
+		public List<Item> getTreasureRooms(IRNG stable, int nb, int depth) {
 			EnumSet<ItemKind> authorizeds = null;
 			switch (stable.nextInt(6)) {
 			case 0:
@@ -174,7 +174,7 @@ public interface IItemGenerator {
 			return result;
 		}
 
-		private /* @Nullable */ Item getTreasureRoom(RNG stable, int depth,
+		private /* @Nullable */ Item getTreasureRoom(IRNG stable, int depth,
 				/* @Nullable */ EnumSet<ItemKind> authorizeds) {
 			final ItemKind ik;
 			if (authorizeds == null)
@@ -186,9 +186,9 @@ public interface IItemGenerator {
 			return getOne(stable, ik, depth);
 		}
 
-		protected abstract ItemKind getNextItemKind(RNG stable, int depth);
+		protected abstract ItemKind getNextItemKind(IRNG stable, int depth);
 
-		protected /* @Nullable */ Item getOne(RNG stable, ItemKind kind, int depth) {
+		protected /* @Nullable */ Item getOne(IRNG stable, ItemKind kind, int depth) {
 			switch (kind) {
 			case ARMOR:
 				return getArmor(stable, depth);
@@ -213,7 +213,7 @@ public interface IItemGenerator {
 			throw Utils.newUnmatchedISE(kind);
 		}
 
-		protected Weapon getWeapon(RNG stable, int depth) {
+		protected Weapon getWeapon(IRNG stable, int depth) {
 			final int roll = stable.nextInt(101);
 			final int heavyProba = getProbability(depth, ItemCategory.HEAVY);
 			if (roll <= heavyProba)
@@ -224,7 +224,7 @@ public interface IItemGenerator {
 			return getWeaponInCategory(stable, ItemCategory.LIGHT);
 		}
 
-		protected Armor getArmor(RNG stable, int depth) {
+		protected Armor getArmor(IRNG stable, int depth) {
 			final int roll = stable.nextInt(101);
 			final int heavyProba = getProbability(depth, ItemCategory.HEAVY);
 			if (roll <= heavyProba)
@@ -235,7 +235,7 @@ public interface IItemGenerator {
 			return getArmorInCategory(stable, ItemCategory.LIGHT);
 		}
 
-		protected Shield getShield(RNG stable, int depth) {
+		protected Shield getShield(IRNG stable, int depth) {
 			final int roll = stable.nextInt(101);
 			final int heavyProba = getProbability(depth, ItemCategory.HEAVY);
 			if (roll <= heavyProba)
@@ -246,7 +246,7 @@ public interface IItemGenerator {
 			return getShieldInCategory(stable, ItemCategory.LIGHT);
 		}
 
-		protected Spell getSpell(RNG stable) {
+		protected Spell getSpell(IRNG stable) {
 			/* k==null <==> blank spell */
 			SpellKind k = stable.nextBoolean() ? null : stable.getRandomElement(SpellKind.values());
 			int frustration = 0;
@@ -272,7 +272,7 @@ public interface IItemGenerator {
 			return new SpellImpl(boost, k, false);
 		}
 
-		protected Ring getRing(RNG stable) {
+		protected Ring getRing(IRNG stable) {
 			final RingKind k = stable.getRandomElement(RingKind.values());
 			int nbr = getNbRunics(stable, k.getBoostProbability());
 			return new RingImpl(k, Math.max(1, nbr), false);
@@ -282,7 +282,7 @@ public interface IItemGenerator {
 		 * @param stable
 		 * @return A kinda random potion.
 		 */
-		protected Potion getPotion(RNG stable, int depth) {
+		protected Potion getPotion(IRNG stable, int depth) {
 			final Potion[] values = Potion.RANDOM_ONES;
 			int sz = values.length;
 			if (depth < UndeadDesolationGridColors.STARTING_DEPTH && !generatedStoneHearthPot)
@@ -300,11 +300,11 @@ public interface IItemGenerator {
 			return pk;
 		}
 
-		protected Bomb getBomb(RNG stable) {
+		protected Bomb getBomb(IRNG stable) {
 			return new Bomb.Impl(stable.getRandomElement(BombKind.values()), null);
 		}
 
-		protected EnumMultiset<RunicKind> getRunics(RNG stable, int nb) {
+		protected EnumMultiset<RunicKind> getRunics(IRNG stable, int nb) {
 			final EnumMultiset<RunicKind> result = EnumMultiset.noneOf(RunicKind.class);
 			for (int i = 0; i < nb; i++) {
 				final RunicKind kind = stable.nextBoolean() ? RunicKind.VANILLA
@@ -314,18 +314,18 @@ public interface IItemGenerator {
 			return result;
 		}
 
-		protected IRunic getRunic(RNG stable) {
+		protected IRunic getRunic(IRNG stable) {
 			return new IRunic.Impl(1,
 					stable.nextBoolean() ? RunicKind.VANILLA : stable.getRandomElement(IRunic.Util.NON_VANILLAS));
 		}
 
-		private Armor getArmorInCategory(RNG stable, ItemCategory category) {
+		private Armor getArmorInCategory(IRNG stable, ItemCategory category) {
 			final Armor.ArmorKind ak = stable.getRandomElement(Armor.ArmorKind.getAll(category));
 			final EnumMultiset<RunicKind> runics = getRunics0(stable, ak.getRunicsLikeliness());
 			return new ArmorImpl(ak, IRunics.Impl.of(runics), false);
 		}
 
-		private Shield getShieldInCategory(RNG stable, ItemCategory category) {
+		private Shield getShieldInCategory(IRNG stable, ItemCategory category) {
 			ShieldKind sk = null;
 			switch (category) {
 			case HEAVY:
@@ -343,7 +343,7 @@ public interface IItemGenerator {
 			return new ShieldImpl(sk, IRunics.Impl.of(getRunics0(stable, sk.getRunicsLikeliness())), false);
 		}
 
-		private Weapon getWeaponInCategory(RNG stable, ItemCategory category) {
+		private Weapon getWeaponInCategory(IRNG stable, ItemCategory category) {
 			final Weapon result = Weapons.getRandomForPlayer(stable, category);
 			final EnumMultiset<RunicKind> runics = getRunics0(stable, result.getWeaponKind().getRunicsLikeliness());
 			return (Weapon) Item.Util.addRunics(result, runics);
@@ -364,11 +364,11 @@ public interface IItemGenerator {
 			throw Utils.newUnmatchedISE(category);
 		}
 
-		protected /* @Nullable */EnumMultiset<RunicKind> getRunics0(RNG stable, int likeliness) {
+		protected /* @Nullable */EnumMultiset<RunicKind> getRunics0(IRNG stable, int likeliness) {
 			return getRunics(stable, getNbRunics(stable, likeliness));
 		}
 
-		private int getNbRunics(RNG stable, int likeliness) {
+		private int getNbRunics(IRNG stable, int likeliness) {
 			int ceil = 101;
 			int i = 0;
 			// if (Global.DEBUG)

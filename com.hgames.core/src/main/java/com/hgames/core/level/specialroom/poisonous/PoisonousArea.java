@@ -6,7 +6,7 @@ import java.io.Serializable;
 
 import com.hgames.rhogue.zone.Zone;
 
-import squidpony.squidmath.RNG;
+import squidpony.squidmath.IRNG;
 
 /**
  * @author smelC
@@ -26,7 +26,7 @@ public final class PoisonousArea implements Serializable {
 	 * @param pak
 	 * @param zone
 	 */
-	public PoisonousArea(RNG stable, PoisonousAreaKind pak, Zone zone) {
+	public PoisonousArea(IRNG stable, PoisonousAreaKind pak, Zone zone) {
 		this(stable.between(BASE_DELAY - (BASE_DELAY / 3), BASE_DELAY + (BASE_DELAY / 3)), pak, zone);
 	}
 

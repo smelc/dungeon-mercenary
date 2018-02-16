@@ -23,13 +23,13 @@ import com.hgames.core.pool.HPool;
 import com.hgames.gdx.closed.assets.HAssetManager;
 import com.hgames.gdx.closed.assets.TextMapsInAssetsLoader;
 import com.hgames.gdx.closed.color.ColorCenter;
+import com.hgames.gdx.rng.GdxRNG;
 import com.hgames.lib.Ints;
 import com.hgames.lib.collection.array.ArrayBuilder;
 import com.hgames.lib.collection.multiset.EnumMultiset;
 import com.hgames.rhogue.generation.map.Dungeon;
 
-import squidpony.squidmath.LightRNG;
-import squidpony.squidmath.RNG;
+import squidpony.squidmath.IRNG;
 
 /**
  * @author smelC
@@ -91,8 +91,8 @@ public class LevelGeneratorTest {
 		out.println("Seed for stable generator: " + sSeed);
 		final int dSeed = new Random().nextInt();
 		out.println("Seed for detail generator: " + sSeed);
-		final RNG stable = new RNG(new LightRNG(sSeed));
-		final RNG detail = new RNG(new LightRNG(dSeed));
+		final IRNG stable = new GdxRNG(sSeed);
+		final IRNG detail = new GdxRNG(dSeed);
 
 		final EnumMultiset<com.hgames.core.player.Class> classes = EnumMultiset
 				.noneOf(com.hgames.core.player.Class.class);
@@ -131,7 +131,7 @@ public class LevelGeneratorTest {
 		failuresTracker[1] += nbTrials;
 	}
 
-	private static <T> void buildLevel(Global global, RNG stable, RNG detail, ArrayBuilder<T> ab, HColorCenter<T> hcc,
+	private static <T> void buildLevel(Global global, IRNG stable, IRNG detail, ArrayBuilder<T> ab, HColorCenter<T> hcc,
 			LevelGenerator<T> lg, int depth, EnumMap<QuestKind, int[]> questsTracker) throws UnbuildableLevel {
 		final EnumMultiset<QuestKind> qtodos = EnumMultiset.copyOf(lg.getQuestGenerator().getQuests(depth),
 				QuestKind.class);

@@ -17,7 +17,7 @@ import com.hgames.core.item.weapon.WeaponImpl;
 import com.hgames.core.item.weapon.Weapons;
 import com.hgames.core.monster.mkinds.DragonColor;
 
-import squidpony.squidmath.RNG;
+import squidpony.squidmath.IRNG;
 
 /**
  * Utilities and shared instances of {@link InventoryWithParts}.
@@ -205,7 +205,7 @@ public class Inventories {
 		return inventory.buildSimpleTight();
 	}
 
-	public static IInventory getKnightInventory(/* @Nullable */ RNG stable) {
+	public static IInventory getKnightInventory(/* @Nullable */ IRNG stable) {
 		final InventoryBuilder inventory = InventoryBuilder.create();
 		inventory.addWeapon(WeaponImpl.create(WeaponKind.MONSTER_ONLY, Inventories.ORC_IWD));
 		// As in Class.{*_KNIGHT}

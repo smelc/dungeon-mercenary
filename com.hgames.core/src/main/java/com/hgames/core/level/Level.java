@@ -85,7 +85,7 @@ import squidpony.squidgrid.Direction;
 import squidpony.squidgrid.mapping.DungeonUtility;
 import squidpony.squidmath.AStarSearch;
 import squidpony.squidmath.Coord;
-import squidpony.squidmath.RNG;
+import squidpony.squidmath.IRNG;
 
 /**
  * A level, at some depth.
@@ -203,7 +203,7 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 
 	/**
 	 * Computed by
-	 * {@link #createNewMonsterLessGrid(ILevelBuildingInstructions, HPool, RNG, RNG, IGridConfiguration, DungeonPrepper, double)}
+	 * {@link #createNewMonsterLessGrid(ILevelBuildingInstructions, HPool, IRNG, IRNG, IGridConfiguration, DungeonPrepper, double)}
 	 */
 	protected transient Set<Coord> waterPerlinAffectedCells = new HashSet<Coord>(32);
 
@@ -262,7 +262,7 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 	 *            A depth greater in {@link #STARTING_DEPTH}-{@link #MAX_DEPTH}.
 	 * @throws UnbuildableLevel
 	 */
-	public Level(LevelInput<T> levelInput, LevelGenerator<T> lg, RNG stable, RNG detail, int depth)
+	public Level(LevelInput<T> levelInput, LevelGenerator<T> lg, IRNG stable, IRNG detail, int depth)
 			throws UnbuildableLevel {
 		this.colorCenter = levelInput.icf;
 		this.depth = depth;
@@ -390,7 +390,7 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 	 * @param extraItemsToPlaceRandomly
 	 *            Where to record extra items.
 	 */
-	private void createSpecialRooms(LevelGenerator<T> lg, RNG stable, RNG detail, final IItemGenerator iig,
+	private void createSpecialRooms(LevelGenerator<T> lg, IRNG stable, IRNG detail, final IItemGenerator iig,
 			final List<Item> items, final HPool pool, List<Zone> forbiddenZonesForItems,
 			EnumMultiset<QuestKind> questsDone, List<Item> extraItemsToPlaceRandomly) {
 		final ArrayList<SpecialRoomCreator<T>> srcreators = lg.getSpecialRoomCreators(depth);
@@ -477,7 +477,7 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 		}
 	}
 
-	private void fillBGColors(RNG stable) {
+	private void fillBGColors(IRNG stable) {
 		final IMapCell[][] map = grid.map;
 		assert getWidth() == map.length;
 		assert getHeight() == (map.length == 0 ? 0 : map[0].length);
@@ -502,7 +502,7 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 	}
 
 	// This code must be consistent with IMapCell::toRawMapSymbol
-	public void fillBGColor(DungeonSymbol rms, int i, int j, IMapCell mc, RNG stable, ILevelColors<T> colors) {
+	public void fillBGColor(DungeonSymbol rms, int i, int j, IMapCell mc, IRNG stable, ILevelColors<T> colors) {
 		switch (rms) {
 		case CHASM: {
 			backgroundColors[i][j] = colors.getChasm(Layer.BG);
@@ -681,8 +681,8 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 	 * @param players
 	 *            The players (not the monsters in this level!)
 	 */
-	public void reinit(ReinitLevelInput<T> levelInput, /* @Nullable */List<? extends IAnimate> players, RNG stable,
-			RNG detail) {
+	public void reinit(ReinitLevelInput<T> levelInput, /* @Nullable */List<? extends IAnimate> players, IRNG stable,
+			IRNG detail) {
 		this.colorCenter = levelInput.icf;
 		this.layers = levelInput.layers;
 		this.canGo = new CanGo(this);
@@ -1018,7 +1018,7 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 		this.layers = layers;
 	}
 
-	public void setColorCenter(HColorCenter<T> hcc, RNG stable) {
+	public void setColorCenter(HColorCenter<T> hcc, IRNG stable) {
 		this.colorCenter = hcc;
 		if (ldrawer != null)
 			ldrawer.handleColorCenterChange();
@@ -1053,7 +1053,7 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 	 *            The terrain to put or null for none.
 	 * @return Whether it could be done
 	 */
-	public boolean destroy(RNG detail, DestroyKind what, int x, int y, /* @Nullable */ FloorTerrain novelTerrain) {
+	public boolean destroy(IRNG detail, DestroyKind what, int x, int y, /* @Nullable */ FloorTerrain novelTerrain) {
 		/* Must be retrieved before the call to 'grid.destroy' */
 		final IMapCell before = getMapCellAt(x, y);
 		if (before == null) {
@@ -1280,7 +1280,7 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 		return 0 < changes;
 	}
 
-	public void deactivateAltar(RNG detail, Altar a) {
+	public void deactivateAltar(IRNG detail, Altar a) {
 		final Iterator<AltarAffectedPerlinCells> it = altarAffectedPerlinCells.iterator();
 		while (it.hasNext()) {
 			final AltarAffectedPerlinCells aapc = it.next();
@@ -1585,7 +1585,7 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 	 * @return A {@link Grid} corresponding to {@link #rawMap}
 	 */
 	protected Grid<T> createNewMonsterLessGrid(ILevelBuildingInstructions instructions, ArrayBuilder<T> ab, HPool pool,
-			RNG rng, RNG detail, IGridConfiguration config, DungeonPrepper gmap, double torchDistribution) {
+			IRNG rng, IRNG detail, IGridConfiguration config, DungeonPrepper gmap, double torchDistribution) {
 		final int width = getWidth();
 		final int height = getHeight();
 
@@ -1720,7 +1720,7 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 		return new Grid<T>(ab, colorCenter, detail, result, config, torchesRadius);
 	}
 
-	private void placeCorpses(LevelGenerator<T> lg, RNG stable) {
+	private void placeCorpses(LevelGenerator<T> lg, IRNG stable) {
 		final int nbCorpses = lg.getNumberOfCorpses(depth);
 
 		final IMonstersFactory<MKind, IAnimate> mf = MonstersFactory.get();
@@ -1763,7 +1763,7 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 			Global.logIfDebug(Tags.GENERATION, "Placed " + placeds + " corpses", false);
 	}
 
-	private void setClosedDoorsBG(RNG detail, /* @Nullable */ List<Coord> doors) {
+	private void setClosedDoorsBG(IRNG detail, /* @Nullable */ List<Coord> doors) {
 		final int nb = doors == null ? 0 : doors.size();
 		if (nb == 0)
 			return;
@@ -1895,7 +1895,7 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 	 * @param r
 	 * @return Whether the red carpet could be put.
 	 */
-	boolean putRedCarpet(RNG detail, Rectangle r) {
+	boolean putRedCarpet(IRNG detail, Rectangle r) {
 		final ILevelColors<T> ilc = colorCenter.getLevelColors();
 		if (ilc == null)
 			return false;
@@ -1913,7 +1913,7 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 	 *            Where to put red carpet.
 	 * @return Whether the red carpet could be put.
 	 */
-	boolean putRedCarpet(RNG detail, Zone z) {
+	boolean putRedCarpet(IRNG detail, Zone z) {
 		final ILevelColors<T> ilc = colorCenter.getLevelColors();
 		if (ilc == null)
 			return false;
@@ -1936,7 +1936,7 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 	 *            Non-null to put the red carpet at the same time as recording it.
 	 *            It must be the detail RNG.
 	 */
-	void addRedCarpetZone(Zone z, /* @Nullable */ RNG putIt) {
+	void addRedCarpetZone(Zone z, /* @Nullable */ IRNG putIt) {
 		if (redCarpetZones == null)
 			redCarpetZones = new ArrayList<Zone>();
 		redCarpetZones.add(z);
@@ -1950,7 +1950,7 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 	 *            Non-null to put the red carpet at the same time as recording it.
 	 *            It must be the detail RNG.
 	 */
-	void addRedCarpetZones(List<Zone> zones, /* @Nullbale */ RNG putIt) {
+	void addRedCarpetZones(List<Zone> zones, /* @Nullbale */ IRNG putIt) {
 		if (zones == null || zones.isEmpty())
 			return;
 		if (redCarpetZones == null)
@@ -2051,7 +2051,7 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 			return y;
 	}
 
-	private void putRedCarpet(RNG detail, int x, int y, /* @Nullable */ List<T> redCarpetBG) {
+	private void putRedCarpet(IRNG detail, int x, int y, /* @Nullable */ List<T> redCarpetBG) {
 		if (redCarpetBG == null || redCarpetBG.isEmpty())
 			/* Cannot do */
 			return;
@@ -2146,7 +2146,7 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 		 *         {@link WhatDepth#EARLY}, at 50% if the depth is
 		 *         {@link WhatDepth#MIDDLE}, at 33% if depth is {@link WhatDepth#LATE}.
 		 */
-		public static boolean triggers(RNG stable, int depth) {
+		public static boolean triggers(IRNG stable, int depth) {
 			switch (of(depth)) {
 			case EARLY:
 				return stable.nextInt(101) <= 66;

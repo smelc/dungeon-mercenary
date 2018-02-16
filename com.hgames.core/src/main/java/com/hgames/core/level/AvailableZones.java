@@ -13,7 +13,7 @@ import com.hgames.rhogue.zone.Zone;
 import com.hgames.rhogue.zone.Zones;
 
 import squidpony.squidmath.Coord;
-import squidpony.squidmath.RNG;
+import squidpony.squidmath.IRNG;
 
 /**
  * Zones that are available, i.e. that have not yet been used for a special
@@ -105,14 +105,14 @@ public class AvailableZones implements Serializable {
 	 *            none.
 	 * @return
 	 */
-	public List<Zone> getAvailableRooms(RNG stable, int watermark) {
+	public List<Zone> getAvailableRooms(IRNG stable, int watermark) {
 		final List<Zone> result = 0 <= watermark ? watermarkedRooms : watermarklessRooms;
 		if (stable != null)
 			stable.shuffleInPlace(result);
 		return result;
 	}
 
-	public List<Zone> getAvailableCorridors(RNG stable) {
+	public List<Zone> getAvailableCorridors(IRNG stable) {
 		if (stable != null)
 			stable.shuffleInPlace(corridors);
 		return corridors;

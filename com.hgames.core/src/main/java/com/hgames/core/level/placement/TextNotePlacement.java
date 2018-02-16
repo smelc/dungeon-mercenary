@@ -10,14 +10,14 @@ import com.hgames.core.level.Level;
 import com.hgames.rhogue.zone.Zone;
 
 import squidpony.squidmath.Coord;
-import squidpony.squidmath.RNG;
+import squidpony.squidmath.IRNG;
 
 /**
  * @author smelC
  */
 public class TextNotePlacement extends InRoomPlacement<TextNote> {
 
-	public TextNotePlacement(Level<?> level, ILevelBuildingInstructions instructions, RNG stable, RNG detail) {
+	public TextNotePlacement(Level<?> level, ILevelBuildingInstructions instructions, IRNG stable, IRNG detail) {
 		super(level, instructions, stable, detail);
 	}
 

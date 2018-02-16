@@ -33,7 +33,7 @@ import com.hgames.lib.color.IColor;
 import com.hgames.rhogue.Tags;
 
 import squidpony.panel.IColoredString;
-import squidpony.squidmath.RNG;
+import squidpony.squidmath.IRNG;
 
 /**
  * The screen encompassing an instance of {@link GDXGame}.
@@ -77,7 +77,7 @@ public class GameScreen extends AbstractScreen<Color> {
 
 		assert (save == null) != (players == null);
 
-		final RNG rng = save == null ? getIPlatformDependent().newRNG() : save.stable;
+		final IRNG rng = save == null ? getIPlatformDependent().newRNG() : save.stable;
 		final ITextMapsInAssetsLoader textMapInAssetsLoader = new TextMapsInAssetsLoader(getAssetManager());
 		final LevelGenerator<Color> lg;
 		final boolean headless = false;

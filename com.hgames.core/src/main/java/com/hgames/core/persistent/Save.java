@@ -11,7 +11,7 @@ import com.hgames.core.level.Movable;
 import com.hgames.core.player.PlayerState;
 import com.hgames.core.scheduling.Scheduler;
 
-import squidpony.squidmath.RNG;
+import squidpony.squidmath.IRNG;
 
 /**
  * @author smelC
@@ -21,7 +21,7 @@ public final class Save<T> implements Serializable {
 	/** Must be first in the stream */
 	@SuppressWarnings("unused")
 	private final String version;
-	public final RNG stable;
+	public final IRNG stable;
 	public final LevelGenerator<T> lg;
 	public final Scheduler scheduler;
 	public final Map<IAnimate, PlayerState> pstates;
@@ -31,7 +31,7 @@ public final class Save<T> implements Serializable {
 
 	private static final long serialVersionUID = 65829460290901130L;
 
-	public Save(String version, LevelGenerator<T> lg, RNG stable, Scheduler scheduler,
+	public Save(String version, LevelGenerator<T> lg, IRNG stable, Scheduler scheduler,
 			Map<IAnimate, PlayerState> pstates, Map<Integer, Level<T>> depthToLevel, int score,
 			Map<Integer, List<Movable>> toAddToNewDepth) {
 		this.version = version;

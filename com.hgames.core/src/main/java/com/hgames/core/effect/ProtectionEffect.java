@@ -4,7 +4,7 @@ import com.hgames.core.Global;
 import com.hgames.core.gridelement.IAnimate;
 import com.hgames.rhogue.Tags;
 
-import squidpony.squidmath.RNG;
+import squidpony.squidmath.IRNG;
 
 /**
  * @author smelC
@@ -37,7 +37,7 @@ public final class ProtectionEffect implements HEffect {
 	}
 
 	@Override
-	public boolean tickTurn(RNG rng) {
+	public boolean tickTurn(IRNG rng) {
 		/* Nothing done */
 		return false;
 	}

@@ -6,7 +6,7 @@ import com.hgames.core.persistent.IPlatformHandler;
 import com.hgames.core.persistent.Save;
 import com.hgames.gdx.gamejolt.GdxGameJolt;
 
-import squidpony.squidmath.RNG;
+import squidpony.squidmath.IRNG;
 
 /**
  * Interface gathering stuff that is often platform dependent. It appears that
@@ -16,7 +16,7 @@ import squidpony.squidmath.RNG;
  */
 public interface IPlatformDependent extends IPlatformHandler {
 
-	public RNG newRNG();
+	public IRNG newRNG();
 
 	public void destroyCurrentSave();
 

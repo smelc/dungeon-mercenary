@@ -2,7 +2,7 @@ package com.hgames.core.effect;
 
 import com.hgames.core.gridelement.IAnimate;
 
-import squidpony.squidmath.RNG;
+import squidpony.squidmath.IRNG;
 
 /**
  * @author smelC
@@ -26,7 +26,7 @@ public class LastingEffect implements HEffect {
 	}
 
 	@Override
-	public boolean tickTurn(RNG rng) {
+	public boolean tickTurn(IRNG rng) {
 		/* Nothing to do */
 		return false;
 	}

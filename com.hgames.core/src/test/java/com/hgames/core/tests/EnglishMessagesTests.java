@@ -21,8 +21,9 @@ import com.hgames.core.monster.AI.AIState;
 import com.hgames.core.monster.MKind;
 import com.hgames.core.monster.MonstersFactory;
 import com.hgames.core.team.Team;
+import com.hgames.rhogue.rng.DefaultRNG;
 
-import squidpony.squidmath.RNG;
+import squidpony.squidmath.IRNG;
 
 /**
  * @author smelC
@@ -30,7 +31,7 @@ import squidpony.squidmath.RNG;
 public class EnglishMessagesTests {
 
 	public static void main(String[] args) {
-		final RNG rng = new RNG();
+		final IRNG rng = new DefaultRNG();
 		final MonstersFactory mf = MonstersFactory.get();
 		final IAnimate sk = mf.create(Team.MONSTERS, MKind.SKELETON, AIState.WANDERING);
 		final IAnimate rd = mf.create(Team.MONSTERS, MKind.RED_DRAGON, AIState.WANDERING);

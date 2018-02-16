@@ -38,7 +38,7 @@ import com.hgames.rhogue.zone.Zone;
 
 import squidpony.squidgrid.iterator.SquidIterators;
 import squidpony.squidmath.Coord;
-import squidpony.squidmath.RNG;
+import squidpony.squidmath.IRNG;
 
 /**
  * The implementation of {@link SpecialRoomCreator} that puts a single statue in
@@ -141,7 +141,7 @@ public class CrackingStatueRoomCreator<T> extends AbstractSpecialRoomCreator<T> 
 			return null;
 		final HPool pool = input.getPool();
 		final LightLevelPlacement placement = input.getPlacement();
-		final RNG stable = input.getStableRNG();
+		final IRNG stable = input.getStableRNG();
 		final Statue statue = Statue.createStatue(stable, petrified, crackEasily);
 		final ArrayList<Coord> internalBorder = pool.obtainALC();
 		try {
@@ -182,7 +182,7 @@ public class CrackingStatueRoomCreator<T> extends AbstractSpecialRoomCreator<T> 
 			return null;
 
 		final TextNotePlacement placement = input.getPlacement().getTextNotes();
-		final RNG stable = input.getStableRNG();
+		final IRNG stable = input.getStableRNG();
 		if (textNote == null)
 			textNote = TextNote.create(stable, new PetrifiedAllyTextNote(animate.getMonsterKind()), null);
 		/* Dry trial */
@@ -286,7 +286,7 @@ public class CrackingStatueRoomCreator<T> extends AbstractSpecialRoomCreator<T> 
 	private /* @Nullable */ IAnimate getStatueAnimate(SpecialRoomCreatorInput input) {
 		if (animate == null) {
 			final MonstersFactory mf = input.getMonstersFactory();
-			final RNG stable = input.getStableRNG();
+			final IRNG stable = input.getStableRNG();
 			switch (crk) {
 			case CRACKING_MONSTER:
 				final HMonstersGenerator hmg = input.getMonstersGenerator();
@@ -318,7 +318,7 @@ public class CrackingStatueRoomCreator<T> extends AbstractSpecialRoomCreator<T> 
 		return animate;
 	}
 
-	private int getDepthToPickMonsterFrom(RNG stable, int depth) {
+	private int getDepthToPickMonsterFrom(IRNG stable, int depth) {
 		/* depth, depth+1, depth+2, depth+3 */
 		return stable.between(depth, Math.min(depth + 4, Level.MAX_DEPTH + 1));
 	}

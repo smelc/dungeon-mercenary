@@ -2,7 +2,7 @@ package com.hgames.core.effect;
 
 import com.hgames.core.Colors;
 
-import squidpony.squidmath.RNG;
+import squidpony.squidmath.IRNG;
 
 /**
  * @author smelC
@@ -23,7 +23,7 @@ public class ManyColorsEffect extends Effect {
 	}
 
 	@Override
-	public boolean tickTurn(RNG detail) {
+	public boolean tickTurn(IRNG detail) {
 		super.tickTurn(detail);
 		currentColor = detail.nextInt(Colors.MANY_COLORS.length);
 		return true;

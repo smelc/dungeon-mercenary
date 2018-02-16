@@ -15,7 +15,7 @@ import com.hgames.core.monster.MKind;
 
 import squidpony.squidgrid.Direction;
 import squidpony.squidmath.Coord;
-import squidpony.squidmath.RNG;
+import squidpony.squidmath.IRNG;
 
 public class Guarding {
 
@@ -131,7 +131,7 @@ public class Guarding {
 		final Level<?> l = mte.getAnimate().getLevel();
 		assert l != null;
 
-		final RNG stable = mte.game.getStableRNG();
+		final IRNG stable = mte.game.getStableRNG();
 
 		final Coord guarded = mas.getGuarded();
 		assert guarded != null;

@@ -24,7 +24,7 @@ import com.hgames.rhogue.zone.Zone;
 import com.hgames.rhogue.zone.Zones;
 
 import squidpony.squidmath.Coord;
-import squidpony.squidmath.RNG;
+import squidpony.squidmath.IRNG;
 
 /**
  * @author smelC
@@ -36,8 +36,8 @@ public final class SpecialRoomCreatorInput {
 	private final LevelGenerator<?> lg;
 	/** The item generator for the level */
 	private final IItemGenerator iig;
-	private final RNG stable;
-	private final RNG detail;
+	private final IRNG stable;
+	private final IRNG detail;
 	protected final MonstersFactory mf;
 	protected final Level<?> level;
 	protected final AvailableZones availables;
@@ -62,7 +62,7 @@ public final class SpecialRoomCreatorInput {
 	 *            implementors should likely hit this list from the end. This list
 	 *            should be muted when an item is consumed.
 	 */
-	public SpecialRoomCreatorInput(HPool pool, LevelGenerator<?> lg, IItemGenerator iig, RNG stable, RNG detail,
+	public SpecialRoomCreatorInput(HPool pool, LevelGenerator<?> lg, IItemGenerator iig, IRNG stable, IRNG detail,
 			Level<?> level, Set<Coord> pathBetweenStairs, AvailableZones availables, List<Item> items,
 			/* @Nullable */ EnumMap<SpecialRoomKind, ? extends List<? extends SpecialRoomCreatorResult<?>>> generateds) {
 		this.pool = pool;
@@ -123,11 +123,11 @@ public final class SpecialRoomCreatorInput {
 		return pool;
 	}
 
-	public RNG getStableRNG() {
+	public IRNG getStableRNG() {
 		return stable;
 	}
 
-	public RNG getDetailRNG() {
+	public IRNG getDetailRNG() {
 		return detail;
 	}
 

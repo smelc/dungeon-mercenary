@@ -6,7 +6,7 @@ import java.util.List;
 import com.hgames.lib.color.IColor;
 import com.hgames.lib.color.ImmutableIColor;
 
-import squidpony.squidmath.RNG;
+import squidpony.squidmath.IRNG;
 
 /**
  * @author smelC
@@ -83,7 +83,7 @@ public class Colors {
 		MANY_COLORS = manyColors.toArray(new IColor[manyColors.size()]);
 	}
 
-	public static IColor vary(RNG rng, IColor color, int max, boolean varyAlpha) {
+	public static IColor vary(IRNG rng, IColor color, int max, boolean varyAlpha) {
 		final int maxpp = max + 1;
 		final int red = com.hgames.lib.color.Colors
 				.clampComponent(color.getRed() + ((rng.nextBoolean() ? 1 : -1) * rng.nextInt(maxpp)));

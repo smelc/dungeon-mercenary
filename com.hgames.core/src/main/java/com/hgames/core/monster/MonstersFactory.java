@@ -19,7 +19,7 @@ import com.hgames.core.team.Team;
 import com.hgames.lib.Exceptions;
 import com.hgames.rhogue.Tags;
 
-import squidpony.squidmath.RNG;
+import squidpony.squidmath.IRNG;
 
 /**
  * How to build monsters.
@@ -57,7 +57,7 @@ public final class MonstersFactory
 	}
 
 	/** @return A monster in team {@link Team#MONSTERS}. */
-	public IAnimate createRandomMonster(RNG stable, AIState state) {
+	public IAnimate createRandomMonster(IRNG stable, AIState state) {
 		final MKind mkind = MKind.getRandomMonster(stable);
 		final IAnimate result = create0(mkind.getDefaultTeam(), mkind, state);
 		assert result.getTeam() == Team.MONSTERS;

@@ -11,7 +11,7 @@ import com.hgames.core.gridelement.IAnimate;
 import com.hgames.lib.collection.pair.Pair;
 import com.hgames.rhogue.Tags;
 
-import squidpony.squidmath.RNG;
+import squidpony.squidmath.IRNG;
 
 /**
  * A temporary effect. This class handles temporary effects that stack, but,
@@ -61,7 +61,7 @@ public class Effect implements HEffect, Serializable {
 	}
 
 	@Override
-	public boolean tickTurn(RNG detail) {
+	public boolean tickTurn(IRNG detail) {
 		final ListIterator<Pair<Integer, Integer>> it = inProgress.listIterator();
 		boolean change = false;
 		while (it.hasNext()) {

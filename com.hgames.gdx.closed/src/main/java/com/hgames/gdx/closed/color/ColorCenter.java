@@ -13,7 +13,7 @@ import com.hgames.lib.color.IColor;
 import com.hgames.rhogue.Tags;
 
 import squidpony.IFilter;
-import squidpony.squidmath.RNG;
+import squidpony.squidmath.IRNG;
 
 /**
  * A concrete implementation of {@link HColorCenter} for libgdx's {@link Color}.
@@ -25,11 +25,11 @@ public final class ColorCenter extends HColorCenter.Skeleton<Color> {
 	/** The level colors to restore when a filter is removed. Can be null. */
 	protected final ILevelColors<Color> initial;
 
-	public ColorCenter(RNG detail, IFilter<Color> filter) {
+	public ColorCenter(IRNG detail, IFilter<Color> filter) {
 		this(detail, filter, null);
 	}
 
-	private ColorCenter(RNG detail, IFilter<Color> filter, ILevelColors<Color> initial) {
+	private ColorCenter(IRNG detail, IFilter<Color> filter, ILevelColors<Color> initial) {
 		super(detail, filter);
 		this.initial = initial;
 	}

@@ -31,19 +31,19 @@ import squidpony.squidgrid.mapping.styled.TilesetType;
 import squidpony.squidmath.AStarSearch;
 import squidpony.squidmath.AStarSearch.SearchType;
 import squidpony.squidmath.Coord;
-import squidpony.squidmath.RNG;
+import squidpony.squidmath.IRNG;
 
 /**
  * @author smelC
  */
 public class DMMapGenerator implements MapGenerator {
 
-	protected final RNG stable;
+	protected final IRNG stable;
 	protected static final PriorityCell<Pair<Coord, Coord>> PCELL2 = PriorityCell.createEmpty();
 
 	// private static int seed = 513;
 
-	public DMMapGenerator(RNG stable) {
+	public DMMapGenerator(IRNG stable) {
 		this.stable = stable; // new RNG(3100832419855263131l);
 	}
 

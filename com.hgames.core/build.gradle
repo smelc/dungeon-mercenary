@@ -8,6 +8,6 @@ sourceSets {
 	test {
 	     java {
         	srcDir 'src/test/java'
-    	     }
+    	 }
 	}
 }

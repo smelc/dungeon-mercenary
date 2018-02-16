@@ -12,7 +12,7 @@ import com.hgames.core.group.IGroup;
 import com.hgames.core.group.IGroup.GroupKind;
 import com.hgames.rhogue.Tags;
 
-import squidpony.squidmath.RNG;
+import squidpony.squidmath.IRNG;
 
 /**
  * Constants and helpers about monsters.
@@ -44,7 +44,7 @@ public class Monsters {
 	static final int TROLL_HEALTH = 65;
 	static final int WORM_HEALTH = KOBOLD_HEALTH;
 
-	public static void groupify(RNG stable, Collection<IAnimate> monsters) {
+	public static void groupify(IRNG stable, Collection<IAnimate> monsters) {
 		final EnumMap<GroupKind, Set<IAnimate>> kind2Candidates = new EnumMap<>(GroupKind.class);
 		for (IAnimate ae : monsters) {
 			if (ae.getGroup() != null)

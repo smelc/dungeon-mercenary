@@ -58,7 +58,7 @@ import com.hgames.rhogue.zone.Zones;
 import squidpony.squidgrid.Direction;
 import squidpony.squidgrid.mapping.DungeonUtility;
 import squidpony.squidmath.Coord;
-import squidpony.squidmath.RNG;
+import squidpony.squidmath.IRNG;
 
 /**
  * Lighter {@link LevelPlacement}. Methods that use a fallback (such as
@@ -103,7 +103,7 @@ public class LightLevelPlacement extends SkeletalPlacement {
 		this(level, null, game.getStableRNG(), game.getGlobal().detailRNG);
 	}
 
-	public LightLevelPlacement(Level<?> level, ILevelBuildingInstructions instructions, RNG stable, RNG detail) {
+	public LightLevelPlacement(Level<?> level, ILevelBuildingInstructions instructions, IRNG stable, IRNG detail) {
 		super(level, instructions, stable, detail);
 		this.width = level.grid.map.length;
 		this.height = width == 0 ? 0 : level.grid.map[0].length;

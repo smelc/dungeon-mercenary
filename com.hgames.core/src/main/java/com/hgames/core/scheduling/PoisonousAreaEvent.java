@@ -19,7 +19,7 @@ import com.hgames.rhogue.Tags;
 import com.hgames.rhogue.zone.Zone;
 
 import squidpony.squidmath.Coord;
-import squidpony.squidmath.RNG;
+import squidpony.squidmath.IRNG;
 
 /**
  * Event that trigger poisonous smokes from {@link Level}'s poisonous areas.
@@ -94,7 +94,7 @@ public final class PoisonousAreaEvent<T> extends AttackEvent<T, PoisonousAreaKin
 			return;
 		if (triggers == null)
 			triggers = new BitSet();
-		final RNG stable = game.getStableRNG();
+		final IRNG stable = game.getStableRNG();
 		final List<Coord> coords = zone.getAll();
 		final int proba = area.getPoisonousAreaKind().getTriggerProbability();
 		for (int i = 0; i < zsz; i++) {

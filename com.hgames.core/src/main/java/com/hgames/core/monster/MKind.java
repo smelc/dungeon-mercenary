@@ -22,7 +22,7 @@ import com.hgames.rhogue.generation.monsters.generator.IMonstersGenerator;
 import com.hgames.rhogue.generation.monsters.group.IMonstersFactory;
 import com.hgames.rhogue.generation.monsters.group.IMonstersGroupGenerator;
 
-import squidpony.squidmath.RNG;
+import squidpony.squidmath.IRNG;
 
 /**
  * The kind of monsters/players. Implementations of {@link IMonstersGenerator}
@@ -1083,7 +1083,7 @@ public enum MKind implements IMonstersGenerator<MKind, IAnimate>, IMonstersGroup
 	 * @param rng
 	 * @return A monster whose default team is {@link Team#PLAYER_ALLIES}.
 	 */
-	public static /* @Nullable */ MKind getRandomByDefaultAlly(RNG rng) {
+	public static /* @Nullable */ MKind getRandomByDefaultAlly(IRNG rng) {
 		final EnumSet<MKind> possibles = EnumSet.noneOf(MKind.class);
 		for (MKind mk : MKind.values()) {
 			if (mk.getDefaultTeam() == Team.PLAYER_ALLIES)
@@ -1099,7 +1099,7 @@ public enum MKind implements IMonstersGenerator<MKind, IAnimate>, IMonstersGroup
 	 * @param rng
 	 * @return A monster whose default team is {@link Team#MONSTERS}.
 	 */
-	public static MKind getRandomMonster(RNG rng) {
+	public static MKind getRandomMonster(IRNG rng) {
 		while (true) {
 			final MKind mk = rng.getRandomElement(MKind.values());
 			if (mk.getDefaultTeam() == Team.MONSTERS)
@@ -1145,14 +1145,14 @@ public enum MKind implements IMonstersGenerator<MKind, IAnimate>, IMonstersGroup
 	// Implementation of IMonstersGenerator
 
 	@Override
-	public void generate(IMonstersFactory<MKind, IAnimate> factory, RNG rng, Collection<IAnimate> acc, int size) {
+	public void generate(IMonstersFactory<MKind, IAnimate> factory, IRNG rng, Collection<IAnimate> acc, int size) {
 		acc.add(factory.create(this));
 	}
 
 	// Implementation of MonstersGroupGenerator
 
 	@Override
-	public void generate(IMonstersFactory<MKind, IAnimate> factory, RNG rng, Collection<IAnimate> acc) {
+	public void generate(IMonstersFactory<MKind, IAnimate> factory, IRNG rng, Collection<IAnimate> acc) {
 		acc.add(factory.create(this));
 	}
 

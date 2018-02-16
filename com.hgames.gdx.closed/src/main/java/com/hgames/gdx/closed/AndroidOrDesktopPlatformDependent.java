@@ -28,9 +28,10 @@ import com.hgames.core.persistent.Save;
 import com.hgames.gdx.gamejolt.GdxGameJolt;
 import com.hgames.gdx.gamejolt.GwtIncompatible;
 import com.hgames.gdx.gamejolt.NonGwtGdxGameJolt;
+import com.hgames.gdx.rng.GdxRNG;
 import com.hgames.rhogue.Tags;
 
-import squidpony.squidmath.RNG;
+import squidpony.squidmath.IRNG;
 
 /**
  * @author smelC
@@ -43,10 +44,10 @@ public class AndroidOrDesktopPlatformDependent extends PlatformDependent {
 	}
 
 	@Override
-	public RNG newRNG() {
+	public IRNG newRNG() {
 		final long seed = new Random().nextLong();
 		Global.infoLog(Tags.INFOS, "Using seed: " + seed);
-		return new RNG(seed);
+		return new GdxRNG(seed);
 	}
 
 	@Override

@@ -29,9 +29,10 @@ import com.hgames.gdx.closed.PlatformDependent;
 import com.hgames.gdx.gamejolt.GdxGameJolt;
 import com.hgames.gdx.gamejolt.GwtGdxGameJolt;
 import com.hgames.gdx.html.KongregateAPI;
+import com.hgames.gdx.rng.GdxRNG;
 import com.hgames.rhogue.Tags;
 
-import squidpony.squidmath.RNG;
+import squidpony.squidmath.IRNG;
 
 /**
  * The main entry point for the HTML5 backend.
@@ -141,8 +142,10 @@ public class HtmlLauncher extends GwtApplication {
 		}
 
 		@Override
-		public RNG newRNG() {
-			return new RNG(com.google.gwt.user.client.Random.nextInt());
+		public IRNG newRNG() {
+			final int seed = com.google.gwt.user.client.Random.nextInt();
+			System.out.println("Using seed: " + seed);
+			return new GdxRNG(seed);
 		}
 
 		@Override

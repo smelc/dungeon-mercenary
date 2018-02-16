@@ -15,7 +15,7 @@ import com.hgames.lib.Ints;
 import com.hgames.lib.collection.multiset.EnumMultiset;
 import com.hgames.rhogue.Tags;
 
-import squidpony.squidmath.RNG;
+import squidpony.squidmath.IRNG;
 
 /**
  * The quests generator. All quests are generated at construction time so you
@@ -40,7 +40,7 @@ class DMQuestGenerator implements IQuestGenerator {
 	/**
 	 * @param rng
 	 */
-	public DMQuestGenerator(RNG rng, EnumMultiset<com.hgames.core.player.Class> players) {
+	public DMQuestGenerator(IRNG rng, EnumMultiset<com.hgames.core.player.Class> players) {
 		this.players = players;
 		this.goblinKingOrQueen = rng.nextBoolean();
 		this.todos = new HashMap<Integer, EnumMultiset<QuestKind>>();

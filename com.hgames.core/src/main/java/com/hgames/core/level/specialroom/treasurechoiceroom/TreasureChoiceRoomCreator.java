@@ -35,7 +35,7 @@ import com.hgames.rhogue.zone.Zone;
 
 import squidpony.squidgrid.Direction;
 import squidpony.squidmath.Coord;
-import squidpony.squidmath.RNG;
+import squidpony.squidmath.IRNG;
 
 /**
  * @author smelC
@@ -110,7 +110,7 @@ public class TreasureChoiceRoomCreator<T> extends AbstractSpecialRoomCreator<T> 
 			doorLocation = null;
 			doorToLock = null;
 		}
-		final RNG stable = input.getStableRNG();
+		final IRNG stable = input.getStableRNG();
 		final LightLevelPlacement placement = input.getPlacement();
 		final Set<Coord> ccenters;
 		final List<Item> itemsInTheRoomAlready = new ArrayList<Item>();
@@ -188,7 +188,7 @@ public class TreasureChoiceRoomCreator<T> extends AbstractSpecialRoomCreator<T> 
 	 * @param buffer
 	 *            Where to record position of items.
 	 */
-	private void findItemsLocations(RNG stable, LightLevelPlacement placement, Level<?> level, Zone candidate,
+	private void findItemsLocations(IRNG stable, LightLevelPlacement placement, Level<?> level, Zone candidate,
 			Set<Coord> buffer, int itemsInTheRoomAlready, int remainingTrials) {
 		assert buffer.isEmpty();
 		assert 0 <= remainingTrials;
@@ -328,7 +328,7 @@ public class TreasureChoiceRoomCreator<T> extends AbstractSpecialRoomCreator<T> 
 		return new ListZone(redCarpet);
 	}
 
-	private static int getHowManyItems(RNG stable, Zone candidate) {
+	private static int getHowManyItems(IRNG stable, Zone candidate) {
 		final int sz = candidate.size();
 		final int base = sz <= 10 ? 2 : (sz <= 20 ? 3 : 4);
 		final int result = base + stable.nextInt(3);

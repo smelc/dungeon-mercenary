@@ -34,7 +34,7 @@ import com.hgames.rhogue.zone.Zones;
 
 import squidpony.squidgrid.Direction;
 import squidpony.squidmath.Coord;
-import squidpony.squidmath.RNG;
+import squidpony.squidmath.IRNG;
 
 /**
  * @author smelC
@@ -105,7 +105,7 @@ public final class ClosingRoomTrapCreator<T> extends AbstractSpecialRoomCreator<
 
 	private /* @Nullable */ List<? extends Item> getEscapeItem0(SpecialRoomCreatorInput input, Zone candidate,
 			Set<Coord> encirclingDoors) {
-		final RNG stable = input.getStableRNG();
+		final IRNG stable = input.getStableRNG();
 		final int nbDoors = encirclingDoors.size();
 		final int roll = stable.nextInt(4);
 		if (roll == 0 && nbDoors <= 2 && !Collections.containsAny(input.getPathBetweenStairs(), encirclingDoors)) {

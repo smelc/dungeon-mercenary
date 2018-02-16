@@ -21,9 +21,9 @@ import com.hgames.core.level.specialroom.SpecialRoomCreator;
 import com.hgames.lib.collection.multiset.EnumMultiset;
 import com.hgames.lib.color.IColor;
 import com.hgames.rhogue.Tags;
+import com.hgames.rhogue.rng.DefaultRNG;
 
-import squidpony.squidmath.LightRNG;
-import squidpony.squidmath.RNG;
+import squidpony.squidmath.IRNG;
 
 /**
  * @author smelC
@@ -45,7 +45,7 @@ final class DMItemGenerator extends IItemGenerator.Skeleton {
 	}
 
 	@Override
-	public List<Item> getItems(RNG stable, int depth) {
+	public List<Item> getItems(IRNG stable, int depth) {
 		final List<Item> result = new ArrayList<Item>(16);
 
 		/*
@@ -110,7 +110,7 @@ final class DMItemGenerator extends IItemGenerator.Skeleton {
 	}
 
 	@Override
-	public List<Item> getItemsForRack(RNG stable, int depth, int nb) {
+	public List<Item> getItemsForRack(IRNG stable, int depth, int nb) {
 		final List<Item> result = new ArrayList<Item>(nb);
 		for (int i = 0; i < nb; i++) {
 			final Item additional;
@@ -139,7 +139,7 @@ final class DMItemGenerator extends IItemGenerator.Skeleton {
 	}
 
 	@Override
-	public List<Item> getBookshelfInGoblinThroneRoom(RNG stable, int depth, int nb) {
+	public List<Item> getBookshelfInGoblinThroneRoom(IRNG stable, int depth, int nb) {
 		final List<Item> result = new ArrayList<Item>(nb);
 		int i = 0;
 		while (i < nb) {
@@ -167,13 +167,13 @@ final class DMItemGenerator extends IItemGenerator.Skeleton {
 	}
 
 	@Override
-	public Item getReward(RNG stable, int depth) {
+	public Item getReward(IRNG stable, int depth) {
 		/* Rewards are not counted, since they are hard to obtain */
 		return super.getReward(stable, depth);
 	}
 
 	@Override
-	public Item getRandom(RNG stable, int depth) {
+	public Item getRandom(IRNG stable, int depth) {
 		final Item result = super.getRandom(stable, depth);
 		if (result != null)
 			count(result, 1);
@@ -181,14 +181,14 @@ final class DMItemGenerator extends IItemGenerator.Skeleton {
 	}
 
 	@Override
-	public List<Item> getTreasureRooms(RNG stable, int nb, int depth) {
+	public List<Item> getTreasureRooms(IRNG stable, int nb, int depth) {
 		final List<Item> result = super.getTreasureRooms(stable, nb, depth);
 		countChoice(result);
 		return result;
 	}
 
 	@Override
-	protected ItemKind getNextItemKind(RNG stable, int depth) {
+	protected ItemKind getNextItemKind(IRNG stable, int depth) {
 		final ItemKind[] distri = getDistribution(depth);
 		if (Global.DEBUG) {
 			final StringBuilder print = new StringBuilder();
@@ -302,7 +302,7 @@ final class DMItemGenerator extends IItemGenerator.Skeleton {
 	public static void main(String[] args) {
 		System.out.println("About to generate items until depth " + Level.MAX_DEPTH);
 		final DMItemGenerator igen = new DMItemGenerator();
-		final RNG stable = new RNG(new LightRNG());
+		final IRNG stable = new DefaultRNG();
 		final EnumMultiset<com.hgames.core.player.Class> classes = EnumMultiset
 				.noneOf(com.hgames.core.player.Class.class);
 		classes.add(com.hgames.core.player.Class.MAGE_WANNABE);

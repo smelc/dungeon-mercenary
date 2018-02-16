@@ -78,7 +78,7 @@ import com.hgames.rhogue.zone.SingleCellZone;
 import com.hgames.rhogue.zone.Zone;
 
 import squidpony.squidmath.Coord;
-import squidpony.squidmath.RNG;
+import squidpony.squidmath.IRNG;
 
 /**
  * The mosnter generator used in Dungeon Mercenary.
@@ -135,7 +135,7 @@ public class DMNewNewMonsterGenerator implements HMonstersGenerator, Serializabl
 
 	private static final long serialVersionUID = -2192333840171035791L;
 
-	public DMNewNewMonsterGenerator(RNG stable) {
+	public DMNewNewMonsterGenerator(IRNG stable) {
 		this.generateds = EnumMultiset.noneOf(MKind.class);
 		this.sleepers = EnumMultiset.noneOf(MKind.class);
 		this.teams = new EnumMap<MKind, Team>(MKind.class);
@@ -175,7 +175,7 @@ public class DMNewNewMonsterGenerator implements HMonstersGenerator, Serializabl
 	}
 
 	@Override
-	public /* @Nullable */ Map<IAnimate, Zone> configure(RNG stable, ArrayList<IAnimate> monsters, int depth,
+	public /* @Nullable */ Map<IAnimate, Zone> configure(IRNG stable, ArrayList<IAnimate> monsters, int depth,
 			DungeonGenerator dgen, DungeonPrepper prepper) {
 		Map<IAnimate, Zone> result = null;
 		final Dungeon dungeon = prepper.getDungeon();
@@ -422,7 +422,7 @@ public class DMNewNewMonsterGenerator implements HMonstersGenerator, Serializabl
 	 *            The base result
 	 * @return result_ augmented, or null
 	 */
-	private /* @Nullable */ Map<IAnimate, Zone> specifyTotemPlacement(RNG stable, ArrayList<IAnimate> monsters,
+	private /* @Nullable */ Map<IAnimate, Zone> specifyTotemPlacement(IRNG stable, ArrayList<IAnimate> monsters,
 			DungeonPrepper prepper, /* @Nullable */ Map<IAnimate, Zone> result_) {
 		Map<IAnimate, Zone> result = result_;
 		final int nbm = monsters.size();

@@ -15,9 +15,10 @@ import com.hgames.core.monster.MonstersFactory;
 import com.hgames.core.player.Class;
 import com.hgames.core.player.Players;
 import com.hgames.core.team.Team;
+import com.hgames.rhogue.rng.DefaultRNG;
 
 import squidpony.panel.IColoredString;
-import squidpony.squidmath.RNG;
+import squidpony.squidmath.IRNG;
 
 /**
  * @author smelC
@@ -30,7 +31,7 @@ public class EnglishDescriptionsTest {
 	public static void main(String[] args) {
 		final EnglishMessages msgs = new EnglishMessages();
 		final EnglishDescriptions descs = new EnglishDescriptions(msgs);
-		final RNG stable = new RNG();
+		final IRNG stable = new DefaultRNG();
 		final MonstersFactory mf = MonstersFactory.get();
 		final IAnimate p1 = Players.createPlayer(stable, IRace.DWARF, "player", 0, 0, 1,
 				stable.getRandomElement(Class.values()));
