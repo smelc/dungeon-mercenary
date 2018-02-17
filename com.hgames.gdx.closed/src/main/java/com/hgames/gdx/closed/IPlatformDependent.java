@@ -1,5 +1,7 @@
 package com.hgames.gdx.closed;
 
+import java.io.Serializable;
+
 import com.badlogic.gdx.graphics.Color;
 import com.hgames.core.achievements.AchievementsAndHighScoresCenter;
 import com.hgames.core.persistent.IPlatformHandler;
@@ -18,6 +20,15 @@ public interface IPlatformDependent extends IPlatformHandler {
 
 	public IRNG newRNG();
 
+	/**
+	 * @param state
+	 *            A state obtained from an instance of {@link IRNG} created with
+	 *            {@link #newRNG()} and on which {@link IRNG#toSerializable()} was
+	 *            called.
+	 * @return A RNG recreated from {@code state}
+	 */
+	public IRNG recreateRNG(Serializable state);
+
 	public void destroyCurrentSave();
 
 	public void save(Save<Color> save);
@@ -33,8 +44,8 @@ public interface IPlatformDependent extends IPlatformHandler {
 	public AchievementsAndHighScoresCenter getAchievementsAndHighScoresCenter();
 
 	/**
-	 * @return An array of size three with the following content: year-month-day
-	 *         in month. The year starts at 2000.
+	 * @return An array of size three with the following content: year-month-day in
+	 *         month. The year starts at 2000.
 	 */
 	public int[] getDate();
 

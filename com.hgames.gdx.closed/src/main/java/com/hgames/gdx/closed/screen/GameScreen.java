@@ -77,7 +77,8 @@ public class GameScreen extends AbstractScreen<Color> {
 
 		assert (save == null) != (players == null);
 
-		final IRNG rng = save == null ? getIPlatformDependent().newRNG() : save.stable;
+		final IPlatformDependent ipd = getIPlatformDependent();
+		final IRNG rng = save == null ? ipd.newRNG() : ipd.recreateRNG(save.stableRNG);
 		final ITextMapsInAssetsLoader textMapInAssetsLoader = new TextMapsInAssetsLoader(getAssetManager());
 		final LevelGenerator<Color> lg;
 		final boolean headless = false;

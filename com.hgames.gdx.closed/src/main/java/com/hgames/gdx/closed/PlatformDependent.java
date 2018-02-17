@@ -1,5 +1,8 @@
 package com.hgames.gdx.closed;
 
+import java.io.Serializable;
+import java.util.List;
+
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.assets.AssetManager;
 import com.badlogic.gdx.files.FileHandle;
@@ -22,7 +25,11 @@ import com.hgames.gdx.closed.achievements.KongregateAchievementsAndHighScoresCen
 import com.hgames.gdx.closed.achievements.RuntimeOnlyAchievementsAndHighScoresCenter;
 import com.hgames.gdx.gamejolt.GdxGameJolt;
 import com.hgames.gdx.gamejolt.requests.CloseSessionRequest;
+import com.hgames.gdx.rng.GdxRNG;
+import com.hgames.lib.collection.list.Lists;
 import com.hgames.rhogue.Tags;
+
+import squidpony.squidmath.IRNG;
 
 /**
  * @author smelC
@@ -257,6 +264,40 @@ public abstract class PlatformDependent implements IPlatformDependent {
 
 	protected String getGameJoltKey() {
 		return "REDACTED_GAMEJOLT_KEY";
+	}
+
+	protected IRNG recreateGdxRNG(Serializable serial) {
+		if (serial instanceof List) {
+			/* (GdxRNG-SERIAL) */
+			final List<?> list = (List<?>) serial;
+			final int sz = list.size();
+			if (0 < sz) {
+				final List<Long> members = Lists.newArrayList();
+				for (int i = 0; i < sz && i < 2; i++) {
+					final Object o = list.get(i);
+					if (o instanceof Long)
+						members.add((Long) o);
+					else {
+						Global.errLog(Tags.GENERATION,
+								"Unexpectedly seeing " + o + ", whereas an Long was expected (state of rng)");
+						break;
+					}
+				}
+				switch (members.size()) {
+				case 1:
+					return new GdxRNG(members.get(0));
+				case 2:
+					return new GdxRNG(members.get(0), members.get(1));
+				default:
+					// Fallback below
+					break;
+				}
+			}
+		}
+
+		Global.errLog(Tags.GENERATION,
+				"Cannot recreate RNG from state, it's not a List<Integer>. Creating a fresh one instead.");
+		return newRNG();
 	}
 
 	private AchievementsAndHighScoresCenter buildAchievementsCenter() {

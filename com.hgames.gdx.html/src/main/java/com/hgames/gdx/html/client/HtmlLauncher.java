@@ -2,6 +2,7 @@ package com.hgames.gdx.html.client;
 
 import java.io.InputStream;
 import java.io.OutputStream;
+import java.io.Serializable;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.Map;
@@ -116,17 +117,17 @@ public class HtmlLauncher extends GwtApplication {
 	}
 
 	native int getWindowInnerWidth() /*-{
-		return $wnd.innerWidth;
-	}-*/;
+										return $wnd.innerWidth;
+										}-*/;
 
 	native int getWindowInnerHeight() /*-{
-		return $wnd.innerHeight;
-	}-*/;
+										return $wnd.innerHeight;
+										}-*/;
 
 	native void setupResizeHook() /*-{
-		var htmlLauncher_onWindowResize = $entry(@com.hgames.gdx.html.dm.client.HtmlLauncher::handleResize());
-		$wnd.addEventListener('resize', htmlLauncher_onWindowResize, false);
-	}-*/;
+									var htmlLauncher_onWindowResize = $entry(@com.hgames.gdx.html.dm.client.HtmlLauncher::handleResize());
+									$wnd.addEventListener('resize', htmlLauncher_onWindowResize, false);
+									}-*/;
 
 	public static void handleResize() {
 		INSTANCE.scaleCanvas();
@@ -149,9 +150,13 @@ public class HtmlLauncher extends GwtApplication {
 		}
 
 		@Override
+		public IRNG recreateRNG(Serializable state) {
+			return recreateGdxRNG(state);
+		}
+
+		@Override
 		public /* @Nullable */ GdxGameJolt buildGdxGameJolt(String[] commandLine) {
-			final String gjUserName = com.google.gwt.user.client.Window.Location
-					.getParameter("gjapi_username");
+			final String gjUserName = com.google.gwt.user.client.Window.Location.getParameter("gjapi_username");
 			if (gjUserName == null)
 				return null;
 			final String gjToken = com.google.gwt.user.client.Window.Location.getParameter("gjapi_token");
@@ -259,8 +264,8 @@ public class HtmlLauncher extends GwtApplication {
 		}
 
 		static native void nativeLog(String tag, String message) /*-{
-			console.log(tag + ": " + message);
-		}-*/;
+																	console.log(tag + ": " + message);
+																	}-*/;
 	}
 
 	private static class HtmlProperties implements HProperties {

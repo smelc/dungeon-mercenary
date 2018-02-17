@@ -7,6 +7,7 @@ import java.io.InputStream;
 import java.io.ObjectInputStream;
 import java.io.ObjectOutputStream;
 import java.io.OutputStream;
+import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.Collections;
@@ -48,6 +49,11 @@ public class AndroidOrDesktopPlatformDependent extends PlatformDependent {
 		final long seed = new Random().nextLong();
 		Global.infoLog(Tags.INFOS, "Using seed: " + seed);
 		return new GdxRNG(seed);
+	}
+
+	@Override
+	public IRNG recreateRNG(Serializable state) {
+		return recreateGdxRNG(state);
 	}
 
 	@Override
