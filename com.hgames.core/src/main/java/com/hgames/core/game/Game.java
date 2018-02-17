@@ -833,7 +833,7 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 
 	@Override
 	public Save<T> toSave() {
-		return new Save<T>(Global.VERSION, lg, stable, scheduler, getPlayerService().getStates(),
+		return new Save<T>(Global.VERSION, lg, stable.toSerializable(), scheduler, getPlayerService().getStates(),
 				levelService.getSavedState(), extras.getScore(), moveService.getToAddToNewDepth());
 	}
 

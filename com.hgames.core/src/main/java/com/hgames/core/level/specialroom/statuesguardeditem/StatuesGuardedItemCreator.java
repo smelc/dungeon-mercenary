@@ -176,30 +176,42 @@ public final class StatuesGuardedItemCreator<T> extends AbstractSpecialRoomCreat
 		if (width <= height) {
 			/* Try a vertical room. See (TALL) above. */
 			zw = 3;
-			zh = 5;
+			zh = sgik == StatuesGuardedItemKind.KEY_TO_TREASURE_ROOM ? 3 : 5;
 			bl = center.translate(Direction.DOWN).translate(Direction.DOWN_LEFT);
 			tombDir = Direction.RIGHT;
 		} else {
 			assert height < width;
 			/* Try an horizontal room. See (WIDE) above. */
-			zw = 5;
+			zw = sgik == StatuesGuardedItemKind.KEY_TO_TREASURE_ROOM ? 3 : 5;
 			zh = 3;
 			bl = center.translate(Direction.DOWN_LEFT).translate(Direction.LEFT);
 			tombDir = Direction.UP;
 		}
 		if (width < zw || height < zh)
 			return null;
-		/*
-		 * The zone whose corners will contain the statues, and the center will contains
-		 * the item
-		 */
-		final Rectangle zone = new Rectangle.Impl(bl, zw, zh);
-		assert zone.contains(center);
-		if (!candidate.contains(zone))
-			return null;
-		final boolean sdone = createStatues(input, zone);
-		if (!sdone)
-			return null;
+		{
+			Rectangle zone = null;
+			switch (sgik) {
+			case KEY_TO_TREASURE_ROOM:
+				/* Items will be around the item */
+				break;
+			case SLAYER_WEAPON:
+			case VAMPIRE_WEAPON:
+				/*
+				 * The zone whose corners will contain the statues, and the center will contains
+				 * the item
+				 */
+				zone = new Rectangle.Impl(bl, zw, zh);
+				break;
+			}
+			assert zone == null || zone.contains(center);
+			if (zone != null && !candidate.contains(zone))
+				return null;
+			/* Create the statues, i.e. fill #statues (sets their coordinate too) */
+			final boolean sdone = createStatues(input, zone, center);
+			if (!sdone)
+				return null;
+		}
 		if (!placeStatues(input, null, true))
 			/* Cannot place all statues */
 			return null;
@@ -351,18 +363,29 @@ public final class StatuesGuardedItemCreator<T> extends AbstractSpecialRoomCreat
 		throw Utils.newUnmatchedMapCellKind(mc);
 	}
 
-	private boolean createStatues(SpecialRoomCreatorInput input, Rectangle zone) {
+	/**
+	 * This method sets the Coord within the {@link IAnimate} within the statues.
+	 * 
+	 * @param input
+	 * @param zone
+	 *            The zone in whose corners the statues must be placed, or null if
+	 *            the statues must be placed around {@code center}.
+	 * @param center
+	 */
+	private boolean createStatues(SpecialRoomCreatorInput input, /* @Nullable */ Rectangle zone, Coord center) {
 		if (statues == null) {
 			statues = new Statue[4];
 			final MonstersFactory mf = input.getMonstersFactory();
 			final IRNG stable = input.getStableRNG();
 			switch (sgik) {
 			case KEY_TO_TREASURE_ROOM: {
+				assert zone == null;
 				final boolean done = buildStatuesForKey(input);
 				assert done;
 				break;
 			}
 			case SLAYER_WEAPON: {
+				assert zone != null;
 				final boolean done = buildStatuesForSlaying(input);
 				if (!done) {
 					if (Global.DEBUG)
@@ -379,6 +402,7 @@ public final class StatuesGuardedItemCreator<T> extends AbstractSpecialRoomCreat
 				break;
 			}
 			case VAMPIRE_WEAPON:
+				assert zone != null;
 				for (int i = 0; i < statues.length; i++) {
 					final IAnimate animate = mf.create(Team.MONSTERS, MKind.YOUNG_VAMPIRE, AIState.WANDERING);
 					statues[i] = Statue.createStableStatue(stable, animate);
@@ -389,14 +413,14 @@ public final class StatuesGuardedItemCreator<T> extends AbstractSpecialRoomCreat
 		}
 		assert statues != null;
 		/*
-		 * We should not set the statues' locations, no matter if we created them now or
+		 * We should set the statues' locations, no matter if we created them now or
 		 * before. If it was before, it was for a different zone.
 		 */
 		int i = 0;
 		for (Direction dir : Direction.DIAGONALS) {
-			final Coord corner = Rectangle.Utils.getCorner(zone, dir);
+			final Coord coord = zone == null ? center.translate(dir) : Rectangle.Utils.getCorner(zone, dir);
 			assert i < statues.length;
-			statues[i++].getAnimate().setCoord(corner);
+			statues[i++].getAnimate().setCoord(coord);
 		}
 		assert statues != null && !Arrays.anyNull(statues);
 		return true;

@@ -20,6 +20,7 @@ import com.hgames.core.level.specialroom.SpecialRoomCreator;
 import com.hgames.core.level.specialroom.SpecialRoomCreatorInput;
 import com.hgames.core.level.specialroom.SpecialRoomCreatorResult;
 import com.hgames.core.level.specialroom.SpecialRoomKind;
+import com.hgames.core.level.specialroom.statuesguardeditem.StatuesGuardedItemCreator;
 import com.hgames.core.monster.AI.AIState;
 import com.hgames.core.monster.MKind;
 import com.hgames.core.monster.MonstersFactory;
@@ -42,6 +43,8 @@ public final class PrisonerRoomCreator<T> extends AbstractSpecialRoomCreator<T> 
 
 	public static final int MIN_SIDE_SIZE = 3;
 	public static final int MAX_SIDE_SIZE = 4;
+
+	private /* @Nullable */ Key key;
 
 	@Override
 	public QuestKind getQuestKind() {
@@ -127,11 +130,13 @@ public final class PrisonerRoomCreator<T> extends AbstractSpecialRoomCreator<T> 
 		 * with modifications.
 		 */
 
-		final Key key = new Key(level.depth);
+		key = new Key(level.depth);
 		doorToLock.setKey(key);
 
 		final SpecialRoomCreatorResult<T> result = new SpecialRoomCreatorResult<>(zone, true, false, null, null);
-		addKeyToLevel(input, key, result);
+		final SpecialRoomCreator<T> successor = addKeyToLevel(input, result);
+		if (successor != null)
+			result.setNextCreator(successor);
 		result.addLockedDoor(doorLocation);
 		if (Global.DEBUG)
 			Global.infoLog(Tags.GENERATION, "Locked a door for a " + getSpecialRoomKind() + " room");
@@ -145,12 +150,14 @@ public final class PrisonerRoomCreator<T> extends AbstractSpecialRoomCreator<T> 
 
 	@Override
 	public boolean handleSuccessorFailure(SpecialRoomCreatorResult<T> result, SpecialRoomCreator<T> failingSuccessor) {
-		// FIXME CH We could put the key in between statues
-		assert false;
-		return false;
+		result.addItemToPutRandomlyInLevel(key);
+		return true;
 	}
 
-	private void addKeyToLevel(SpecialRoomCreatorInput input, Key key, SpecialRoomCreatorResult<T> result) {
+	/**
+	 * @return The successor to install, or null if none
+	 */
+	private SpecialRoomCreator<T> addKeyToLevel(SpecialRoomCreatorInput input, SpecialRoomCreatorResult<T> result) {
 		final IRNG stable = input.getStableRNG();
 		final List<? extends SpecialRoomCreatorResult<?>> previous = input.getGenerateds().get(getSpecialRoomKind());
 		final Zone previousPrisonerRoom = previous == null || previous.isEmpty() ? null
@@ -161,11 +168,20 @@ public final class PrisonerRoomCreator<T> extends AbstractSpecialRoomCreator<T> 
 			final Coord dest = placement.placeItem(previousPrisonerRoom, key, false);
 			if (dest != null)
 				/* Placed in other room */
-				return;
+				return null;
 		}
 
-		/* 66% or fallback Put key in level */
+		if (stable.nextInt(20) == 0) {
+			/* 5% */
+			return StatuesGuardedItemCreator.createForGuardingKey(key);
+		}
+
+		/*
+		 * 66% or fallback Put key in level, as in the fallback if the installation with
+		 * StatuesGuardedItemCreator failed (A).
+		 */
 		result.addItemToPutRandomlyInLevel(key);
+		return null;
 	}
 
 	private boolean placeBench(SpecialRoomCreatorInput input, Zone zone) {
