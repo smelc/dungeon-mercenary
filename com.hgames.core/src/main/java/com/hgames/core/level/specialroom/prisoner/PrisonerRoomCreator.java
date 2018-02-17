@@ -16,6 +16,7 @@ import com.hgames.core.level.Level;
 import com.hgames.core.level.LightLevelPlacement;
 import com.hgames.core.level.QuestKind;
 import com.hgames.core.level.specialroom.AbstractSpecialRoomCreator;
+import com.hgames.core.level.specialroom.SpecialRoomCreator;
 import com.hgames.core.level.specialroom.SpecialRoomCreatorInput;
 import com.hgames.core.level.specialroom.SpecialRoomCreatorResult;
 import com.hgames.core.level.specialroom.SpecialRoomKind;
@@ -129,7 +130,7 @@ public final class PrisonerRoomCreator<T> extends AbstractSpecialRoomCreator<T> 
 		final Key key = new Key(level.depth);
 		doorToLock.setKey(key);
 
-		final SpecialRoomCreatorResult<T> result = new SpecialRoomCreatorResult<>(zone, true, false, null, false);
+		final SpecialRoomCreatorResult<T> result = new SpecialRoomCreatorResult<>(zone, true, false, null, null);
 		addKeyToLevel(input, key, result);
 		result.addLockedDoor(doorLocation);
 		if (Global.DEBUG)
@@ -140,6 +141,13 @@ public final class PrisonerRoomCreator<T> extends AbstractSpecialRoomCreator<T> 
 		placeBench(input, zone);
 
 		return result;
+	}
+
+	@Override
+	public boolean handleSuccessorFailure(SpecialRoomCreatorResult<T> result, SpecialRoomCreator<T> failingSuccessor) {
+		// FIXME CH We could put the key in between statues
+		assert false;
+		return false;
 	}
 
 	private void addKeyToLevel(SpecialRoomCreatorInput input, Key key, SpecialRoomCreatorResult<T> result) {

@@ -8,6 +8,7 @@ import com.hgames.core.gridelement.IMapCell.Floor.FloorAttribute;
 import com.hgames.core.level.Level;
 import com.hgames.core.level.QuestKind;
 import com.hgames.core.level.specialroom.AbstractSpecialRoomCreator;
+import com.hgames.core.level.specialroom.SpecialRoomCreator;
 import com.hgames.core.level.specialroom.SpecialRoomCreatorInput;
 import com.hgames.core.level.specialroom.SpecialRoomCreatorResult;
 import com.hgames.core.level.specialroom.SpecialRoomKind;
@@ -79,8 +80,14 @@ public final class AssassinCorridorCreator<T> extends AbstractSpecialRoomCreator
 
 		final AssassinCorridorEventHandler<T> handler = new AssassinCorridorEventHandler<T>(rectangle);
 		final SpecialRoomCreatorResult<T> result = new SpecialRoomCreatorResult<T>(candidate, true, true, handler,
-				false);
+				null);
 		return result;
+	}
+
+	@Override
+	public boolean handleSuccessorFailure(SpecialRoomCreatorResult<T> result, SpecialRoomCreator<T> failingSuccessor) {
+		assert false;
+		return false;
 	}
 
 	private boolean isMemberOfCorridorAcceptable(Level<?> level, Coord c) {

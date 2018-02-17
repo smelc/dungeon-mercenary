@@ -21,6 +21,7 @@ import com.hgames.core.level.Level;
 import com.hgames.core.level.LightLevelPlacement;
 import com.hgames.core.level.QuestKind;
 import com.hgames.core.level.specialroom.AbstractSpecialRoomCreator;
+import com.hgames.core.level.specialroom.SpecialRoomCreator;
 import com.hgames.core.level.specialroom.SpecialRoomCreatorInput;
 import com.hgames.core.level.specialroom.SpecialRoomCreatorResult;
 import com.hgames.core.level.specialroom.SpecialRoomKind;
@@ -92,9 +93,15 @@ public final class ClosingRoomTrapCreator<T> extends AbstractSpecialRoomCreator<
 			return null;
 		final IEventHandler<T> stepEffect = new ClosingRoomTrapStepEffect<T>(candidate);
 		final SpecialRoomCreatorResult<T> srcr = new SpecialRoomCreatorResult<T>(candidate, true, true, stepEffect,
-				false);
+				null);
 		srcr.addRedCarpetZone(candidate);
 		return srcr;
+	}
+
+	@Override
+	public boolean handleSuccessorFailure(SpecialRoomCreatorResult<T> result, SpecialRoomCreator<T> failingSuccessor) {
+		assert false;
+		return false;
 	}
 
 	private List<? extends Item> getEscapeItem(SpecialRoomCreatorInput input, Zone candidate,

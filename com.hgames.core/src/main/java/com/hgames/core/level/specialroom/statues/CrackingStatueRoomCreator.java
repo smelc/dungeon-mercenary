@@ -164,7 +164,8 @@ public class CrackingStatueRoomCreator<T> extends AbstractSpecialRoomCreator<T> 
 						needAnotherRoom = true;
 						break;
 					}
-					return new SpecialRoomCreatorResult<T>(candidate, true, true, eventHandler, needAnotherRoom);
+					return new SpecialRoomCreatorResult<T>(candidate, true, true, eventHandler,
+							needAnotherRoom ? this : null);
 				}
 			}
 			/* Couldn't find an adequate spot */
@@ -172,6 +173,23 @@ public class CrackingStatueRoomCreator<T> extends AbstractSpecialRoomCreator<T> 
 		} finally {
 			pool.freeALC(internalBorder);
 		}
+	}
+
+	@Override
+	public boolean handleSuccessorFailure(SpecialRoomCreatorResult<T> result, SpecialRoomCreator<T> failingSuccessor) {
+		switch (crk) {
+		case CRACKING_MONSTER:
+			assert false;
+			return false;
+		case PETRIFIED_ALLY:
+			/* We don't put a parchment, it's okay */
+			assert failingSuccessor instanceof CrackingStatueRoomCreator;
+			if (Global.DEBUG)
+				Global.infoLog(Tags.GENERATION, getClass().getSimpleName() + " (" + crk + ") handle failures of "
+						+ failingSuccessor.getClass().getSimpleName() + " by doing nothing, so no hint parchment.");
+			return true;
+		}
+		throw Exceptions.newUnmatchedISE(crk);
 	}
 
 	private /* @Nullable */ SpecialRoomCreatorResult<T> petrifiedAllySecondResult(SpecialRoomCreatorInput input,
@@ -195,7 +213,7 @@ public class CrackingStatueRoomCreator<T> extends AbstractSpecialRoomCreator<T> 
 			Global.infoLog(Tags.GENERATION, "Placed text note: " + textNote + " in zone: " + candidate);
 		assert placed;
 		final SpecialRoomCreatorResult<T> result = new SpecialRoomCreatorResult<T>(candidate, false,
-				/* whatever */ false, null, false);
+				/* whatever */ false, null, null);
 		result.addItemToPutRandomlyInLevel(Potion.NEGATION);
 		return result;
 	}

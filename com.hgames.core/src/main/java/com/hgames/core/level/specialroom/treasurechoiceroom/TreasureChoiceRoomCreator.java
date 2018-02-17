@@ -23,9 +23,11 @@ import com.hgames.core.level.Level;
 import com.hgames.core.level.LightLevelPlacement;
 import com.hgames.core.level.QuestKind;
 import com.hgames.core.level.specialroom.AbstractSpecialRoomCreator;
+import com.hgames.core.level.specialroom.SpecialRoomCreator;
 import com.hgames.core.level.specialroom.SpecialRoomCreatorInput;
 import com.hgames.core.level.specialroom.SpecialRoomCreatorResult;
 import com.hgames.core.level.specialroom.SpecialRoomKind;
+import com.hgames.core.level.specialroom.statuesguardeditem.StatuesGuardedItemCreator;
 import com.hgames.rhogue.Tags;
 import com.hgames.rhogue.generation.map.Dungeon;
 import com.hgames.rhogue.generation.map.Dungeons;
@@ -46,6 +48,9 @@ public class TreasureChoiceRoomCreator<T> extends AbstractSpecialRoomCreator<T> 
 
 	public static final int MIN_SIDE_SIZE = 3;
 	public static final int MAX_SIDE_SIZE = 5;
+
+	/** The key, if any */
+	private /* @Nullable */ Key key;
 
 	public TreasureChoiceRoomCreator() {
 
@@ -149,19 +154,45 @@ public class TreasureChoiceRoomCreator<T> extends AbstractSpecialRoomCreator<T> 
 		final Zone redCarpet = buildRedCarpetZone(candidate, ccenters);
 		final IEventHandler<T> handler = new TreasureChoiceRoomStepEffect<T>(redCarpet, ccenters);
 		final SpecialRoomCreatorResult<T> result = new SpecialRoomCreatorResult<T>(candidate, true, false, handler,
-				false);
+				null);
 		result.addRedCarpetZone(redCarpet);
 		if (doorToLock != null) {
 			assert doorLocation != null;
-			final Key key = new Key(level.depth);
+			assert key == null;
+			key = new Key(level.depth);
 			doorToLock.setKey(key);
-			result.addItemToPutRandomlyInLevel(key);
 			result.addLockedDoor(doorLocation);
 			if (Global.DEBUG)
 				Global.infoLog(Tags.GENERATION, "Locked a door for a " + getSpecialRoomKind() + " room");
+			if (stable.nextInt(20) == 0) {
+				/* 5% chance, put the key between 4 statues */
+				final SpecialRoomCreator<T> next = StatuesGuardedItemCreator.createForGuardingKey(key);
+				result.setNextCreator(next);
+			} else {
+				/* We may also fallback in this case in handleSuccessorFailure (A) */
+				result.addItemToPutRandomlyInLevel(key);
+			}
 		}
 		result.addForbiddenZonePlacement(candidate);
 		return result;
+	}
+
+	@Override
+	public boolean handleSuccessorFailure(SpecialRoomCreatorResult<T> result, SpecialRoomCreator<T> failingSuccessor) {
+		if (!(failingSuccessor instanceof StatuesGuardedItemCreator)) {
+			assert false;
+			return false;
+		}
+		if (key == null) {
+			assert false;
+			return false;
+		}
+		/*
+		 * We tried to put the key between 4 statues, but it could not be done. That's
+		 * okay, we'll put it randomly in the level. (A)
+		 */
+		result.addItemToPutRandomlyInLevel(key);
+		return true;
 	}
 
 	private boolean shouldCloseDoor(int depth) {

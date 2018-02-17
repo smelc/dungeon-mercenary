@@ -28,6 +28,11 @@ public abstract class AbstractSpecialRoomCreator<T> implements SpecialRoomCreato
 		return shouldBeRemoved;
 	}
 
+	@Override
+	public final String toString() {
+		return getClass().getSimpleName();
+	}
+
 	/**
 	 * @param input
 	 * @param candidate

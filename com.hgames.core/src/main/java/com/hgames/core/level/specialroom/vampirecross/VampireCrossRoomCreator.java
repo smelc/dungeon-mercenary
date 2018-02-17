@@ -13,6 +13,7 @@ import com.hgames.core.level.Level;
 import com.hgames.core.level.LightLevelPlacement;
 import com.hgames.core.level.QuestKind;
 import com.hgames.core.level.specialroom.AbstractSpecialRoomCreator;
+import com.hgames.core.level.specialroom.SpecialRoomCreator;
 import com.hgames.core.level.specialroom.SpecialRoomCreatorInput;
 import com.hgames.core.level.specialroom.SpecialRoomCreatorResult;
 import com.hgames.core.level.specialroom.SpecialRoomKind;
@@ -83,9 +84,15 @@ public class VampireCrossRoomCreator<T> extends AbstractSpecialRoomCreator<T> {
 		final List<Coord> crossExtremities = getCrossAt(center, true);
 		assert new HashSet<Coord>(crossExtremities).size() == crossExtremities.size();
 		final SpecialRoomCreatorResult<T> result = new SpecialRoomCreatorResult<T>(candidate, true, true,
-				new VampireCrossEventHandler<T>(new HashSet<Coord>(cross.getAll()), crossExtremities), false);
+				new VampireCrossEventHandler<T>(new HashSet<Coord>(cross.getAll()), crossExtremities), null);
 		result.addRedCarpetZone(cross);
 		return result;
+	}
+
+	@Override
+	public boolean handleSuccessorFailure(SpecialRoomCreatorResult<T> result, SpecialRoomCreator<T> failingSuccessor) {
+		assert false;
+		return false;
 	}
 
 	private void putCorpses(final IRNG stable, final LightLevelPlacement placement, final MonstersFactory mf,

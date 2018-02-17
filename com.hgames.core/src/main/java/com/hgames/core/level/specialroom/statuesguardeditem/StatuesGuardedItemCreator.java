@@ -18,6 +18,7 @@ import com.hgames.core.item.IRunic.RunicKind;
 import com.hgames.core.item.IRunic.SlayingKind;
 import com.hgames.core.item.Item;
 import com.hgames.core.item.Item.ItemCategory;
+import com.hgames.core.item.misc.Key;
 import com.hgames.core.item.weapon.Weapon;
 import com.hgames.core.item.weapon.Weapons;
 import com.hgames.core.level.IEventHandler;
@@ -27,6 +28,7 @@ import com.hgames.core.level.QuestKind;
 import com.hgames.core.level.placement.StatuePlacement;
 import com.hgames.core.level.placement.TextNotePlacement;
 import com.hgames.core.level.specialroom.AbstractSpecialRoomCreator;
+import com.hgames.core.level.specialroom.SpecialRoomCreator;
 import com.hgames.core.level.specialroom.SpecialRoomCreatorInput;
 import com.hgames.core.level.specialroom.SpecialRoomCreatorResult;
 import com.hgames.core.level.specialroom.SpecialRoomKind;
@@ -79,17 +81,28 @@ public final class StatuesGuardedItemCreator<T> extends AbstractSpecialRoomCreat
 		this.sgik = sgik;
 	}
 
+	public static <T> StatuesGuardedItemCreator<T> createForGuardingKey(Key key) {
+		final StatuesGuardedItemCreator<T> result = new StatuesGuardedItemCreator<>(
+				StatuesGuardedItemKind.KEY_TO_TREASURE_ROOM);
+		result.reward = key;
+		return result;
+	}
+
 	/**
 	 * @param qk
 	 *            The quest to honor
 	 */
 	public static <T> /* @Nullable */ StatuesGuardedItemCreator<T> create(QuestKind qk) {
-		for (StatuesGuardedItemKind sgik : StatuesGuardedItemKind.values()) {
-			if (sgik.toQuestKind() == qk)
-				return new StatuesGuardedItemCreator<T>(sgik);
+		if (qk == null) {
+			assert false;
+			return null;
+		} else {
+			for (StatuesGuardedItemKind sgik : StatuesGuardedItemKind.values()) {
+				if (qk.equals(sgik.toQuestKind()))
+					return new StatuesGuardedItemCreator<T>(sgik);
+			}
+			return null;
 		}
-		/* Should not happen */
-		return null;
 	}
 
 	@Override
@@ -151,6 +164,7 @@ public final class StatuesGuardedItemCreator<T> extends AbstractSpecialRoomCreat
 	@Override
 	public /* @Nullable */ SpecialRoomCreatorResult<T> create(SpecialRoomCreatorInput input, Zone candidate,
 			int callIdx) {
+		assert callIdx == 0 || (callIdx == 1 && sgik == StatuesGuardedItemKind.KEY_TO_TREASURE_ROOM);
 		final Coord center = candidate.getCenter();
 		if (!acceptableCenter(input, center))
 			return null;
@@ -211,7 +225,8 @@ public final class StatuesGuardedItemCreator<T> extends AbstractSpecialRoomCreat
 		if (!idone)
 			return null;
 
-		placeTombAndCo(input, candidate, center, tombDir);
+		if (sgik.toNPCKind() != null)
+			placeTombAndCo(input, candidate, center, tombDir);
 
 		final List<Statue> slist = new ArrayList<Statue>(statues.length);
 		for (int i = 0; i < statues.length; i++)
@@ -219,7 +234,7 @@ public final class StatuesGuardedItemCreator<T> extends AbstractSpecialRoomCreat
 
 		final IEventHandler<T> handler = new StatuesGuardedItemEventHandler<T>(slist, center, item);
 		final SpecialRoomCreatorResult<T> result = new SpecialRoomCreatorResult<T>(candidate, true, false, handler,
-				false);
+				null);
 		result.addRedCarpetZone(new SingleCellZone(center));
 		return result;
 	}
@@ -254,8 +269,9 @@ public final class StatuesGuardedItemCreator<T> extends AbstractSpecialRoomCreat
 		assert done;
 
 		/* Place parchment now */
-		final TextNote tn = TextNote.create(input.getStableRNG(), new TextNote.EntombedNPCTextNote(sgik.toNPCKind()),
-				null);
+		final NPCKind npcKind = sgik.toNPCKind();
+		assert npcKind != null;
+		final TextNote tn = TextNote.create(input.getStableRNG(), new TextNote.EntombedNPCTextNote(npcKind), null);
 		final TextNotePlacement textNotes = placement.getTextNotes();
 		final List<Coord> candidates = textNotes.withinZone(zone);
 		/*
@@ -278,6 +294,12 @@ public final class StatuesGuardedItemCreator<T> extends AbstractSpecialRoomCreat
 		}
 		/* Retry all coordinates */
 		textNotes.placeInList(candidates, null, tn, false);
+	}
+
+	@Override
+	public boolean handleSuccessorFailure(SpecialRoomCreatorResult<T> result, SpecialRoomCreator<T> failingSuccessor) {
+		// TODO Auto-generated method stub
+		return false;
 	}
 
 	private boolean acceptableCenter(SpecialRoomCreatorInput input, Coord center) {
@@ -335,7 +357,12 @@ public final class StatuesGuardedItemCreator<T> extends AbstractSpecialRoomCreat
 			final MonstersFactory mf = input.getMonstersFactory();
 			final IRNG stable = input.getStableRNG();
 			switch (sgik) {
-			case SLAYER_WEAPON:
+			case KEY_TO_TREASURE_ROOM: {
+				final boolean done = buildStatuesForKey(input);
+				assert done;
+				break;
+			}
+			case SLAYER_WEAPON: {
 				final boolean done = buildStatuesForSlaying(input);
 				if (!done) {
 					if (Global.DEBUG)
@@ -350,6 +377,7 @@ public final class StatuesGuardedItemCreator<T> extends AbstractSpecialRoomCreat
 					return false;
 				}
 				break;
+			}
 			case VAMPIRE_WEAPON:
 				for (int i = 0; i < statues.length; i++) {
 					final IAnimate animate = mf.create(Team.MONSTERS, MKind.YOUNG_VAMPIRE, AIState.WANDERING);
@@ -392,6 +420,33 @@ public final class StatuesGuardedItemCreator<T> extends AbstractSpecialRoomCreat
 				return false;
 			if (scoords != null)
 				scoords.add(coord);
+		}
+		return true;
+	}
+
+	private boolean buildStatuesForKey(SpecialRoomCreatorInput input) {
+		assert statues != null;
+		assert Arrays.allNull(statues);
+		final IRNG stable = input.getStableRNG();
+		final MKind[] mkinds;
+		{
+			final int levelDepth = input.getLevel().depth;
+			final HMonstersGenerator hmg = input.getMonstersGenerator();
+			final IMonstersGenerator<MKind, IAnimate> generator = hmg.getDepthSpecificGenerator(levelDepth, true);
+
+			final EnumSet<MKind> possibleMKinds = EnumSet.noneOf(MKind.class);
+			generator.addMay(possibleMKinds);
+			if (possibleMKinds.isEmpty())
+				return false;
+			/* Nothing can stop us now */
+			mkinds = possibleMKinds.toArray(new MKind[possibleMKinds.size()]);
+		}
+		final MonstersFactory mf = input.getMonstersFactory();
+		outer: for (int i = 0; i < statues.length; i++) {
+			final MKind mk = stable.getRandomElement(mkinds);
+			final IAnimate animate = mf.create(Team.MONSTERS, mk, AIState.WANDERING);
+			assert animate.getAI().getState() == AIState.WANDERING;
+			statues[i] = Statue.createStableStatue(stable, animate);
 		}
 		return true;
 	}
@@ -441,6 +496,9 @@ public final class StatuesGuardedItemCreator<T> extends AbstractSpecialRoomCreat
 			final ItemCategory category = stable.nextBoolean() ? ItemCategory.LIGHT : ItemCategory.MIDDLE;
 			Weapon result = Weapons.getRandomForPlayer(stable, category);
 			switch (sgik) {
+			case KEY_TO_TREASURE_ROOM:
+				assert false : "#reward should have been set at creation time";
+				break;
 			case SLAYER_WEAPON:
 				for (SlayingKind sk : SlayingKind.values())
 					result = result.addToRunicKindLevel(sk.toRunicKind(), 1);
@@ -519,10 +577,12 @@ public final class StatuesGuardedItemCreator<T> extends AbstractSpecialRoomCreat
 	 * @author smelC
 	 */
 	private static enum StatuesGuardedItemKind {
-		SLAYER_WEAPON, VAMPIRE_WEAPON;
+		KEY_TO_TREASURE_ROOM, SLAYER_WEAPON, VAMPIRE_WEAPON;
 
-		protected QuestKind toQuestKind() {
+		protected /* @Nullable */ QuestKind toQuestKind() {
 			switch (this) {
+			case KEY_TO_TREASURE_ROOM:
+				return null;
 			case SLAYER_WEAPON:
 				return QuestKind.SLAYER_WEAPON;
 			case VAMPIRE_WEAPON:
@@ -531,8 +591,10 @@ public final class StatuesGuardedItemCreator<T> extends AbstractSpecialRoomCreat
 			throw Exceptions.newUnmatchedISE(this);
 		}
 
-		protected NPCKind toNPCKind() {
+		protected /* @Nullable */ NPCKind toNPCKind() {
 			switch (this) {
+			case KEY_TO_TREASURE_ROOM:
+				return null;
 			case SLAYER_WEAPON:
 				return NPCKind.DRUMRIL;
 			case VAMPIRE_WEAPON:

@@ -33,11 +33,23 @@ public interface SpecialRoomCreator<T> {
 	/** @return The maximum room size that this creator requests. */
 	public int maxRoomSize();
 
-	/** @return The quest for which this creator applies */
-	public QuestKind getQuestKind();
+	/** @return The quest for which this creator applies, or null */
+	public /* @Nullable */ QuestKind getQuestKind();
 
 	/** @return The kind of room that {@code this} creates. */
 	public SpecialRoomKind getSpecialRoomKind();
+
+	/**
+	 * @param result
+	 *            The result that this creator returned before in its call to
+	 *            {@link #create(SpecialRoomCreatorInput, Zone, int)}.
+	 * @param failingSuccessor
+	 *            The successor that this specified in
+	 *            {@link SpecialRoomCreatorResult#getNextCreator()} and which
+	 *            failed.
+	 * @return Whether the failure could be handled
+	 */
+	public boolean handleSuccessorFailure(SpecialRoomCreatorResult<T> result, SpecialRoomCreator<T> failingSuccessor);
 
 	public boolean usesRoomsOrCorridors();
 

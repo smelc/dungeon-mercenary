@@ -469,7 +469,11 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 			}
 
 			/* Record creation */
-			questsDone.add(srcreator.getQuestKind());
+			final QuestKind qk = srcreator.getQuestKind();
+			if (qk == null)
+				assert false; // Should not be observed here
+			else
+				questsDone.add(qk);
 
 			if (availables.isEmpty())
 				/* Cannot add additional rooms */
