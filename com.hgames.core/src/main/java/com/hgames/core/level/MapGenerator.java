@@ -3,8 +3,6 @@ package com.hgames.core.level;
 import com.hgames.core.game.Game.UnbuildableLevel;
 import com.hgames.rhogue.generation.map.DungeonGenerator;
 
-import squidpony.squidgrid.mapping.styled.TilesetType;
-
 /**
  * @author smelC
  */
@@ -19,8 +17,6 @@ public interface MapGenerator {
 	 * @throws UnbuildableLevel
 	 */
 	public DungeonPrepper getDungeonPrepper(DungeonGenerator dgen) throws UnbuildableLevel;
-
-	public /* @Nullable */ TilesetType getTilesetType(int depth);
 
 	public int getWaterPercentage(int depth);
 

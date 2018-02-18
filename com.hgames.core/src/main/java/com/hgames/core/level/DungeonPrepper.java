@@ -1,6 +1,7 @@
 package com.hgames.core.level;
 
 import java.io.Serializable;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
@@ -31,13 +32,10 @@ import squidpony.squidmath.IRNG;
 public class DungeonPrepper implements Serializable {
 
 	/**
-	 * The {@link DungeonGenerator} used to generate {@link #dungeon} or null if the
-	 * dungeon wasn't randomly generated, or null if after {@link Level}'s
-	 * constructor.
-	 * 
-	 * FIXME CH Delete me, keep map of rooms to their watermark instead.
+	 * Maps with a watermark i.e. generated via a {@link DelegatingRoomGenerator} or
+	 * null if none.
 	 */
-	protected /* @Nullable */ DungeonGenerator dgen;
+	protected final /* @Nullable */ Map<Zone, Integer> zoneToWatermark;
 	protected final Dungeon dungeon;
 	protected Map<IAnimate, Zone> placement;
 
@@ -52,21 +50,48 @@ public class DungeonPrepper implements Serializable {
 
 	private static final long serialVersionUID = 2525254932069601265L;
 
-	public DungeonPrepper(/* @Nullable */ DungeonGenerator dgen, Dungeon dungeon, AvailableZones availables,
+	public DungeonPrepper(DungeonGenerator dgen, Dungeon dungeon, AvailableZones availables,
 			HashSet<Coord> pathBetweenStairs) {
-		this.dgen = dgen;
+		final List<Zone> rooms = dungeon.getRooms();
+		final int nbr = rooms.size();
+		Map<Zone, Integer> ztw = null;
+		for (int i = 0; i < nbr; i++) {
+			final Zone room = rooms.get(i);
+			final IRoomGenerator rg = dgen.getRoomGenerator(room);
+			if (rg == null) {
+				assert false;
+				Global.errLog(Tags.GENERATION, "Room " + room
+						+ " has no associated generator. Cannot register its watermark (if any). It's not that bad.");
+				continue;
+			}
+			if (!(rg instanceof DelegatingRoomGenerator))
+				/* No watermark */
+				continue;
+			final DelegatingRoomGenerator drg = (DelegatingRoomGenerator) rg;
+			final int watermark = drg.getIdentifier();
+			if (watermark < 0) {
+				assert false;
+				continue;
+			}
+			if (ztw == null)
+				ztw = new HashMap<Zone, Integer>();
+			assert !ztw.containsKey(room);
+			ztw.put(room, watermark);
+		}
+		this.zoneToWatermark = ztw;
 		this.dungeon = dungeon;
 		this.availables = availables;
 		this.pathBetweenStairs = pathBetweenStairs;
 	}
 
 	/**
+	 * Instance built for builtin maps (text maps).
+	 * 
 	 * @throws Exception
 	 *             If no (player-walkable) path between stairs can be found.
 	 */
-	public DungeonPrepper(/* @Nullable */ DungeonGenerator dgen, Dungeon dungeon, AvailableZones availables)
-			throws Exception {
-		this.dgen = dgen;
+	public DungeonPrepper(Dungeon dungeon, AvailableZones availables) throws Exception {
+		this.zoneToWatermark = null;
 		this.dungeon = dungeon;
 		this.availables = availables;
 
@@ -94,27 +119,24 @@ public class DungeonPrepper implements Serializable {
 		this.placement = map;
 	}
 
+	/**
+	 * @param watermark
+	 *            Anything negative for no waterkmark, or a watermark.
+	 * @param zone
+	 * @return If {@code zone} has {@code watermark}
+	 */
 	public boolean compatibleWatermark(int watermark, Zone zone) {
-		final IRoomGenerator rg = dgen == null ? null : dgen.getRoomGenerator(zone);
-		if (0 <= watermark) {
-			if (rg == null)
-				return false;
-			if (rg instanceof DelegatingRoomGenerator)
-				return ((DelegatingRoomGenerator) rg).getIdentifier() == watermark;
-			else
-				return false;
-		} else {
-			if (rg == null)
-				return true;
-			if (rg instanceof DelegatingRoomGenerator)
-				return ((DelegatingRoomGenerator) rg).getIdentifier() < 0;
-			else
-				return true;
-		}
+		final int stored = getWatermark(zone);
+		return watermark < 0 ? stored < 0 : watermark == stored;
 	}
 
 	public AvailableZones getAvailables() {
 		return availables;
+	}
+
+	public int getWatermark(Zone room) {
+		final Integer wk = zoneToWatermark == null ? null : zoneToWatermark.get(room);
+		return wk == null ? -1 : wk;
 	}
 
 	/**
@@ -157,20 +179,12 @@ public class DungeonPrepper implements Serializable {
 		return null;
 	}
 
-	public void freeDungeonGenerator() {
-		this.dgen = null;
-	}
-
 	public List<Zone> getCorridors() {
 		return dungeon.getCorridors();
 	}
 
 	public Dungeon getDungeon() {
 		return dungeon;
-	}
-
-	public /* @Nullable */ DungeonGenerator getDungeonGenerator() {
-		return dgen;
 	}
 
 	public List<Zone> getChasms() {

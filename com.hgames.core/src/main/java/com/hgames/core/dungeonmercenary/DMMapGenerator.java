@@ -27,7 +27,6 @@ import com.hgames.rhogue.generation.map.rgenerator.DelegatingRoomGenerator;
 import com.hgames.rhogue.generation.map.rgenerator.RectangleRoomGenerator;
 import com.hgames.rhogue.generation.map.rgenerator.ShallowRoomGenerator;
 
-import squidpony.squidgrid.mapping.styled.TilesetType;
 import squidpony.squidmath.AStarSearch;
 import squidpony.squidmath.AStarSearch.SearchType;
 import squidpony.squidmath.Coord;
@@ -123,17 +122,6 @@ public class DMMapGenerator implements MapGenerator {
 		final DungeonPrepper gmap = new DungeonPrepper(dg, dungeon, availables, betweenStairs);
 
 		return gmap;
-	}
-
-	@Override
-	public /* @Nullable */ TilesetType getTilesetType(int depth) {
-		if (depth <= 4)
-			return TilesetType.DEFAULT_DUNGEON;
-		else if (depth <= 6) {
-			Global.errLog(Tags.GENERATION, "Unexpected state in " + getClass().getSimpleName() + "::getTilesetType");
-			return TilesetType.DEFAULT_DUNGEON;
-		} else
-			return TilesetType.DEFAULT_DUNGEON;
 	}
 
 	@Override

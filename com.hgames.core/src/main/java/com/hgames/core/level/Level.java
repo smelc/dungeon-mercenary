@@ -373,7 +373,6 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 		placeCorpses(lg, stable);
 
 		instructions.dispose();
-		assert dprepper.getDungeonGenerator() == null : "Dungeon generator should have been disposed";
 
 		assert invariant(levelInput.global);
 	}

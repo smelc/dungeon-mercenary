@@ -105,14 +105,7 @@ public final class MapOnlyLevelBuildingInstructions extends ILevelBuildingInstru
 	@Override
 	public void dispose() {
 		monsters = null;
-		if (rawMap != null) {
-			/*
-			 * Required, because DungeonGenerator isn't Serializable and DungeonPrepper is
-			 * kept within Level
-			 */
-			rawMap.freeDungeonGenerator();
-			rawMap = null;
-		}
+		rawMap = null;
 	}
 
 	@Override

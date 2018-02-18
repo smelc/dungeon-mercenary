@@ -913,7 +913,7 @@ public class TextMapParser {
 				return;
 			}
 			final DungeonAdapter adapter = new DungeonAdapter(cmap);
-			this.wrapper = new DungeonPrepper(null, adapter.build(), new AvailableZones());
+			this.wrapper = new DungeonPrepper(adapter.build(), new AvailableZones());
 		}
 
 		private String present(Coord c) {

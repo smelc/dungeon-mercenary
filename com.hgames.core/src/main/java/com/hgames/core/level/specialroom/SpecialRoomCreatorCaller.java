@@ -11,7 +11,6 @@ import com.hgames.core.level.Level;
 import com.hgames.lib.collection.list.Lists;
 import com.hgames.lib.collection.set.Sets;
 import com.hgames.rhogue.Tags;
-import com.hgames.rhogue.generation.map.DungeonGenerator;
 import com.hgames.rhogue.zone.Zone;
 
 import squidpony.squidmath.IRNG;
@@ -109,12 +108,7 @@ public final class SpecialRoomCreatorCaller {
 			SpecialRoomCreator<T> creator, int callIdx, Set<Zone> booked, List<SpecialRoomCreatorResult<T>> acc) {
 		final Level<?> level = input.getLevel();
 		final DungeonPrepper dprepper = level.dprepper;
-		final /* @Nullable */ DungeonGenerator dgen = dprepper.getDungeonGenerator();
 		final int watermark = creator.getRoomGeneratorIdentifier(level.depth);
-		if (0 <= watermark && dgen == null)
-			/* Relevant watermark, but no DungeonGenerator: cannot do, it's okay */
-			return null;
-
 		final AvailableZones zones = input.getAvailables();
 		final IRNG stable = input.getStableRNG();
 		final List<? extends Zone> availables = creator.usesRoomsOrCorridors()
