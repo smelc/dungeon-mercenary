@@ -782,8 +782,7 @@ public class LevelPlacement extends LightLevelPlacement {
 				if (fkind != null && fkind.mustBeOnChasmInitially() && gmap.hasChasm()) {
 					final List<Zone> chasms = gmap.getChasms();
 					possibleZones.addAll(chasms);
-					/* rhs: defense against single shallow room */
-					return !fkind.canLeaveInitialChasm() && 1 < Zones.size(chasms);
+					return false;
 				} else {
 					possibleZones.add(new ListZone(stable.nextBoolean() ? level.chasms : level.floors));
 					return false;

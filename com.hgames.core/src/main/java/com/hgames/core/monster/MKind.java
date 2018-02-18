@@ -1127,19 +1127,6 @@ public enum MKind implements IMonstersGenerator<MKind, IAnimate>, IMonstersGroup
 			}
 			throw Utils.newUnmatchedISE(this);
 		}
-
-		/* Irrelevant if 'mustBeOnChasmInitially' returns false */
-		public boolean canLeaveInitialChasm() {
-			switch (this) {
-			case CHAOS_FAIRY:
-			case DRAGON:
-			case FAIRY:
-				return true;
-			case WHITE_GHOST:
-				return false;
-			}
-			throw Utils.newUnmatchedISE(this);
-		}
 	}
 
 	// Implementation of IMonstersGenerator
