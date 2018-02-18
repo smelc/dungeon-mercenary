@@ -5,6 +5,7 @@ import java.util.List;
 
 import com.hgames.core.game.Game;
 import com.hgames.core.gridelement.IAnimate;
+import com.hgames.core.item.Item;
 import com.hgames.core.item.ItemNCoord;
 import com.hgames.core.pool.HPool;
 
@@ -21,6 +22,10 @@ import squidpony.squidmath.IRNG;
  */
 public interface ILevelAddService<T> {
 
+	/** @return Whether {@code animate} got added */
+	public boolean addAnimateCloseToOrAtRandomLocation(Game<T> game, boolean initial, IRNG stable, IAnimate animate,
+			Coord where);
+
 	/**
 	 * @param game
 	 *            Can only be null if {@code initial} holds (in which case
@@ -30,9 +35,8 @@ public interface ILevelAddService<T> {
 	 * @param dry
 	 *            {@code true} if this call should just check conditions.
 	 */
-	// FIXME CH Rename 'detail' to 'stable' and adapt callers
 	public boolean addAnimateElementAtOrFallback(/* @Nullable */ Game<T> game, boolean initial, IAnimate ae, Coord c,
-			IRNG detail, /* @Nullable */ Collection<? extends Coord> alts, boolean dry);
+			IRNG stable, /* @Nullable */ Collection<? extends Coord> alts, boolean dry);
 
 	/**
 	 * @param game
@@ -44,9 +48,8 @@ public interface ILevelAddService<T> {
 	 * @param dry
 	 *            {@code true} if this call should just check conditions.
 	 */
-	// FIXME CH Rename 'detail' to 'stable' and adapt callers
 	public boolean addAnimateElementAtOrFallback(/* @Nullable */ Game<T> game, boolean initial, IAnimate ae, Coord c,
-			IRNG detail, Direction[] alts, boolean dry);
+			IRNG stable, Direction[] alts, boolean dry);
 
 	/**
 	 * This method places {@code ae} at {@code c}, or a cell adjacent to {@code c}
@@ -83,9 +86,8 @@ public interface ILevelAddService<T> {
 	 * @param ae
 	 * @return Whether {@code ae} could be added.
 	 */
-	// FIXME CH Rename 'detail' to 'stable' and adapt callers
 	public boolean addAnimateElementAtRandomLocation(/* @Nullable */ Game<T> game, boolean initial, IAnimate ae,
-			IRNG detail, boolean dry);
+			IRNG stable, boolean dry);
 
 	/** @return The number of barrel(s) placed */
 	public int addBarrels(/* @Nullable */ HPool pool, IRNG stable, IRNG detail, List<? extends BarrelNCoord> barrels,
@@ -96,6 +98,8 @@ public interface ILevelAddService<T> {
 	/** @return The number of item(s) placed */
 	public int addItems(/* @Nullable */ HPool pool, IRNG stable, IRNG detail, List<? extends ItemNCoord> items,
 			boolean checkForbiddenPlacement, /* @Nullable */ PlacementFallbackStrategy strategy, boolean dry);
+
+	public boolean addItemCloseTo(IRNG stable, IRNG detail, Item item, Coord destination, boolean dry);
 
 	public boolean isPlacementForbidden(Coord c);
 }

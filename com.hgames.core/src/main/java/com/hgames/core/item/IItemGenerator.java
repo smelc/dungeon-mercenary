@@ -174,6 +174,7 @@ public interface IItemGenerator {
 			return result;
 		}
 
+		@SuppressWarnings("deprecation")
 		private /* @Nullable */ Item getTreasureRoom(IRNG stable, int depth,
 				/* @Nullable */ EnumSet<ItemKind> authorizeds) {
 			final ItemKind ik;

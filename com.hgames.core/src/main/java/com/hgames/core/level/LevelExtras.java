@@ -18,7 +18,6 @@ import com.hgames.core.team.Team;
 import squidpony.squidgrid.Direction;
 import squidpony.squidgrid.mapping.DungeonUtility;
 import squidpony.squidmath.Coord;
-import squidpony.squidmath.IRNG;
 
 /**
  * @author smelC
@@ -117,33 +116,6 @@ public class LevelExtras<T> implements Serializable {
 	public boolean hasWalkerOfTeamAt(Team team, int x, int y) {
 		final IAnimate w = getWalkerAt(x, y);
 		return w != null && w.getTeam().equals(team);
-	}
-
-	/**
-	 * @return Whether {@code animate} got added
-	 */
-	// FIXME CH Move me to ILevelAddService
-	public boolean addAnimateCloseToOrAtRandomLocation(Game<T> game, boolean initial, IRNG detail, IAnimate animate,
-			Coord where) {
-		boolean added = level.getAddService().addAnimateElementAtOrFallback(game, initial, animate, where, detail,
-				Direction.OUTWARDS, false);
-		if (!added)
-			added |= level.getAddService().addAnimateElementAtRandomLocation(game, initial, animate, detail, false);
-		return added;
-	}
-
-	// FIXME CH Move me to ILevelAddService
-	public boolean addItemCloseTo(IRNG stable, IRNG detail, Item item, Coord destination, boolean dry) {
-		final LightLevelPlacement placement = new LightLevelPlacement(level, null, stable, detail);
-		boolean placed = placement.placeItem(destination, item, dry);
-		if (placed)
-			return true;
-		for (Direction d : Direction.OUTWARDS) {
-			placed |= placement.placeItem(destination.translate(d), item, dry);
-			if (placed)
-				break;
-		}
-		return placed;
 	}
 
 	/**

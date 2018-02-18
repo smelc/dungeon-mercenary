@@ -134,7 +134,7 @@ public final class GameMoveService<T> implements IGameMoveService<T> {
 			} else {
 				final Coord start = animate.toCoord();
 				final boolean added = levelAtDepth.getAddService().addAnimateElementAtOrFallback(game, true, animate,
-						start, global.detailRNG, Direction.OUTWARDS, false);
+						start, game.getStableRNG(), Direction.OUTWARDS, false);
 				final Coord end = animate.toCoord();
 				if (added) {
 					Global.infoLog(Tags.GAME, "Added " + animate + " to level " + targetDepth);
@@ -309,13 +309,14 @@ public final class GameMoveService<T> implements IGameMoveService<T> {
 				Global.errLog(Tags.GAME, "A player should not be added to a new depth. The current depth must change.");
 				return false;
 			}
-			return toAddTo.extras.addAnimateCloseToOrAtRandomLocation(game, initial, detail, animate, destination);
+			return toAddTo.getAddService().addAnimateCloseToOrAtRandomLocation(game, initial, game.getStableRNG(),
+					animate, destination);
 		case BARREL:
 			final BarrelNCoord bnc = (BarrelNCoord) toAdd;
 			return toAddTo.getAddService().addBarrelCloseTo(game.getStableRNG(), detail, bnc.bk, destination, false);
 		case ITEM:
 			final ItemNCoord inc = (ItemNCoord) toAdd;
-			return toAddTo.extras.addItemCloseTo(game.getStableRNG(), detail, inc.item, destination, false);
+			return toAddTo.getAddService().addItemCloseTo(game.getStableRNG(), detail, inc.item, destination, false);
 		}
 		throw Utils.newUnmatchedISE(toAdd.getMovableKind());
 	}
@@ -356,7 +357,7 @@ public final class GameMoveService<T> implements IGameMoveService<T> {
 				public void run() {
 					final List<Coord> alts = alternativePlacementCells(element, novel, where, radiusFallback, down);
 					final boolean put = novel.getAddService().addAnimateElementAtOrFallback(game, true, element,
-							down ? novel.start : novel.exit, global.detailRNG, alts, false);
+							down ? novel.start : novel.exit, game.getStableRNG(), alts, false);
 					if (!put)
 						/* Should not happen, coz checked in changeLevel0 */
 						throw new IllegalStateException("Cannot place player: " + element + " in new level.");
@@ -393,7 +394,7 @@ public final class GameMoveService<T> implements IGameMoveService<T> {
 			}
 			final List<Coord> alts = alternativePlacementCells(element, dest, where, radiusFallback, down);
 			final boolean put = dest.getAddService().addAnimateElementAtOrFallback(game, true, element,
-					down ? dest.start : dest.exit, global.detailRNG, alts, dry);
+					down ? dest.start : dest.exit, game.getStableRNG(), alts, dry);
 			if (put) {
 				final boolean destIsScheduled = game.isBeingScheduled(dest);
 				/* FIXME CH use 'crash' */
@@ -679,7 +680,7 @@ public final class GameMoveService<T> implements IGameMoveService<T> {
 			}
 			/* dry call */
 			if (!next.getAddService().addAnimateElementAtOrFallback(game, true, trigger, down ? next.start : next.exit,
-					game.global.detailRNG, Direction.CARDINALS, true))
+					game.getStableRNG(), Direction.CARDINALS, true))
 				throw new UnbuildableLevel("Player cannot be placed");
 			toReschedule = null;
 		} else {
@@ -798,6 +799,7 @@ public final class GameMoveService<T> implements IGameMoveService<T> {
 
 		final int bound = list.size();
 		final Global global = game.getGlobal();
+		final IRNG stable = game.getStableRNG();
 		final IRNG detail = global.detailRNG;
 		List<BarrelNCoord> bbuf = null;
 		List<ItemNCoord> ibuf = null;
@@ -814,7 +816,7 @@ public final class GameMoveService<T> implements IGameMoveService<T> {
 			case ANIMATE: {
 				final IAnimate animate = (IAnimate) addable;
 				final boolean placed = next.getAddService().addAnimateElementAtOrFallback(game, true, animate,
-						animate.toCoord(), detail, Direction.OUTWARDS, false);
+						animate.toCoord(), stable, Direction.OUTWARDS, false);
 				if (!placed && Global.DEBUG)
 					Global.infoLog(Tags.GAME, "Could not place monster that fell to depth " + next.depth + ": "
 							+ animate + ". About to forget him forever.");

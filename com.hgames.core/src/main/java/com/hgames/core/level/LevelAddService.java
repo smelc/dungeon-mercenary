@@ -5,6 +5,7 @@ import java.util.List;
 
 import com.hgames.core.game.Game;
 import com.hgames.core.gridelement.IAnimate;
+import com.hgames.core.item.Item;
 import com.hgames.core.item.ItemNCoord;
 import com.hgames.core.pool.HPool;
 import com.hgames.rhogue.zone.Zones;
@@ -25,8 +26,17 @@ class LevelAddService<T> implements ILevelAddService<T> {
 	}
 
 	@Override
+	public boolean addAnimateCloseToOrAtRandomLocation(Game<T> game, boolean initial, IRNG stable, IAnimate animate,
+			Coord where) {
+		boolean added = addAnimateElementAtOrFallback(game, initial, animate, where, stable, Direction.OUTWARDS, false);
+		if (!added)
+			added |= addAnimateElementAtRandomLocation(game, initial, animate, stable, false);
+		return added;
+	}
+
+	@Override
 	public boolean addAnimateElementAtOrFallback(/* @Nullable */ Game<T> game, boolean initial, IAnimate ae, Coord c,
-			IRNG detail,
+			IRNG stable,
 			/* @Nullable */ Collection<? extends Coord> alts, boolean dry) {
 		boolean put = addAnimateElementAt(game, initial, ae, c, null, dry);
 		if (!put && alts != null) {
@@ -37,17 +47,17 @@ class LevelAddService<T> implements ILevelAddService<T> {
 			}
 		}
 		if (!put)
-			put |= addAnimateElementAtRandomLocation(game, initial, ae, detail, dry);
+			put |= addAnimateElementAtRandomLocation(game, initial, ae, stable, dry);
 		return put;
 	}
 
 	@Override
 	public boolean addAnimateElementAtOrFallback(/* @Nullable */ Game<T> game, boolean initial, IAnimate ae, Coord c,
-			IRNG detail,
+			IRNG stable,
 			Direction[] alts, boolean dry) {
 		boolean put = addAnimateElementAt(game, initial, ae, c, alts, dry);
 		if (!put)
-			put |= addAnimateElementAtRandomLocation(game, initial, ae, detail, dry);
+			put |= addAnimateElementAtRandomLocation(game, initial, ae, stable, dry);
 		return put;
 	}
 
@@ -140,6 +150,20 @@ class LevelAddService<T> implements ILevelAddService<T> {
 			result += (placed ? 1 : 0);
 		}
 		return result;
+	}
+
+	@Override
+	public boolean addItemCloseTo(IRNG stable, IRNG detail, Item item, Coord destination, boolean dry) {
+		final LightLevelPlacement placement = new LightLevelPlacement(level, null, stable, detail);
+		boolean placed = placement.placeItem(destination, item, dry);
+		if (placed)
+			return true;
+		for (Direction d : Direction.OUTWARDS) {
+			placed |= placement.placeItem(destination.translate(d), item, dry);
+			if (placed)
+				break;
+		}
+		return placed;
 	}
 
 	@Override
