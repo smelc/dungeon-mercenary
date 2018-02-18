@@ -26,7 +26,6 @@ public class LevelExtras<T> implements Serializable {
 
 	protected final Level<T> level;
 
-	public boolean seenWhiteGhost = false;
 	/**
 	 * Whether color lighting is up-to-date. In this polarity, so that it's false
 	 * upon creating and deserialization. Updated when a light source moves, is

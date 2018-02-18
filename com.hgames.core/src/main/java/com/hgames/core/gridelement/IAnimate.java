@@ -72,6 +72,8 @@ public interface IAnimate extends InRightPartElement, IAttacker, AnimateOrItemOr
 	 */
 	public int getFullHealth();
 
+	public boolean hasAttributes();
+
 	public boolean isAt(Coord c);
 
 	public boolean isFlying();

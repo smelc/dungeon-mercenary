@@ -45,6 +45,8 @@ public final class Attributes implements Serializable {
 	/** A flag that is initially {@code false} for ninjas. */
 	public boolean discovered;
 
+	public boolean seenWhiteGhost = false;
+
 	private /* @Nullable */EnumMap<EffectKind, HEffect> effects;
 
 	private static final long serialVersionUID = 8695496608895037935L;

@@ -276,6 +276,11 @@ public final class Animate implements IAnimate {
 	}
 
 	@Override
+	public boolean hasAttributes() {
+		return attrs != null;
+	}
+
+	@Override
 	public final Coord toCoord() {
 		return Coord.get(getX(), getY());
 	}

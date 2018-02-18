@@ -886,7 +886,7 @@ public final class EnglishMessages extends MessagesSkeleton {
 
 	@Override
 	public String theGhostWandersSilently() {
-		return "A soft breeze passes by, as you see a ghost silently wandering above the dark pit.";
+		return "A soft breeze passes by, as you see a ghost silently wandering.";
 	}
 
 	@Override

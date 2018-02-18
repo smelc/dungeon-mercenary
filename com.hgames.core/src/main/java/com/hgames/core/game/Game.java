@@ -463,8 +463,7 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 	 *            yet)
 	 * @param dry
 	 */
-	private void openLockedDoorIfAny(Level<T> current, IMapCell mc, IAnimate element, Coord coord,
-			boolean dry) {
+	private void openLockedDoorIfAny(Level<T> current, IMapCell mc, IAnimate element, Coord coord, boolean dry) {
 		switch (mc.getMapCellKind()) {
 		case CHASM:
 		case WALL:
@@ -900,9 +899,10 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 				break;
 			case ANIMATE_ELEMENT:
 				final IAnimate walker = (IAnimate) rpe;
-				if (walker.getMonsterKind() == MKind.WHITE_GHOST && !current.extras.seenWhiteGhost) {
+				if (walker.getMonsterKind() == MKind.WHITE_GHOST
+						&& player.hasAttributes() && !player.getAttributes().seenWhiteGhost) {
 					getMessageService().write(global.messages.theGhostWandersSilently());
-					current.extras.seenWhiteGhost |= true;
+					player.getAttributes().seenWhiteGhost |= true;
 				}
 				add |= true;
 				break;
