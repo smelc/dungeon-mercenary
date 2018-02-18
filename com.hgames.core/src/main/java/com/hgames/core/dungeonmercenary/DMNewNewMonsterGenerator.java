@@ -270,6 +270,7 @@ public class DMNewNewMonsterGenerator implements HMonstersGenerator, Serializabl
 			table.add(KOBOLD, 3);
 			table.add(roulette(GOBLIN, or(GOBLIN_LEADER, GOBLIN_NINJA)), 3);
 			table.add(RAT, 4);
+			/* TOTEMS without adorators: to show them to the player */
 			IMonstersGroupGenerator<MKind, IAnimate> must = and(BABY_DRAGONS, TOTEMS);
 			// Baby dragon is sleeping
 			for (DragonColor dcolor : DragonColor.values()) {
@@ -332,7 +333,6 @@ public class DMNewNewMonsterGenerator implements HMonstersGenerator, Serializabl
 			table.add(roulette(GOBLIN, GOBLINS_SPICING), 1);
 			table.add(KNIGHT, 1);
 			table.add(roulette(ORC, ORCS_HOT_SPICING), 4);
-			table.add(TOTEMS, 1);
 			table.add(WHITE_SPIDER, 1);
 			return MonstersGenerator.create(or(table));
 		} else if (depth == 8) {
@@ -354,7 +354,6 @@ public class DMNewNewMonsterGenerator implements HMonstersGenerator, Serializabl
 			table.add(MUD_GOLEM, 2);
 			table.add(roulette(ORC, or(OGRE, URUK_HAI)), 4);
 			table.add(BLACK_SPIDER, 1);
-			table.add(TOTEMS, 1);
 			final IMonstersGroupGenerator<MKind, IAnimate> totemg = getTotemGroup(TotemAdorators.ORCS);
 			final IMonstersGroupGenerator.Or<MKind, IAnimate> ort = or(table);
 			ort.markOneShot(KNIGHT_N_SUPPORT);
@@ -368,7 +367,6 @@ public class DMNewNewMonsterGenerator implements HMonstersGenerator, Serializabl
 			/* First depth with OGRE_SHAMAN, used in DMItemGenerator */
 			table.add(OGRE_ROULETTE, 3);
 			table.add(BLACK_SPIDER, 1);
-			table.add(TOTEMS, 1);
 			table.add(URUK_HAI, 2);
 			final IMonstersGroupGenerator.Or<MKind, IAnimate> ort = or(table);
 			ort.markOneShot(KNIGHT_N_SUPPORT);
@@ -381,7 +379,6 @@ public class DMNewNewMonsterGenerator implements HMonstersGenerator, Serializabl
 			table.add(ORC, 2);
 			table.add(OGRE_ROULETTE, 4);
 			table.add(BLACK_SPIDER, 1);
-			table.add(TOTEMS, 1);
 			table.add(TROLL, 1);
 			table.add(URUK_HAI, 2);
 			final IMonstersGroupGenerator.Or<MKind, IAnimate> ort = or(table);
@@ -484,7 +481,8 @@ public class DMNewNewMonsterGenerator implements HMonstersGenerator, Serializabl
 
 	/**
 	 * @param ta
-	 * @return A generator that generates a group containing a single totem.
+	 * @return A generator that generates a group containing a single totem and a
+	 *         group of adorators.
 	 */
 	private static IMonstersGroupGenerator<MKind, IAnimate> getTotemGroup(TotemAdorators ta) {
 		IMonstersGroupGenerator<MKind, IAnimate> adorators = null;
