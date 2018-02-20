@@ -1005,6 +1005,7 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 			buf.append(" is a curved sword, that is usually wielded by warriors of southern tribes.", null);
 			break;
 		case BOW:
+		case LONG_BOW:
 		case CANON:
 		case CROSSBOW:
 		case MONSTER_ONLY:

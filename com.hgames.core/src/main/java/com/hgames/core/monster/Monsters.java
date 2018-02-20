@@ -31,6 +31,7 @@ public class Monsters {
 	static final int ORC_HEALTH = 30;
 	static final int CHAOS_DWARF_HEALTH = ORC_HEALTH;
 	static final int CHAOS_DANCER_HEALTH = (GOBLIN_HEALTH + ORC_HEALTH) / 2;
+	static final int PINK_ARCHER_HEALTH = (CHAOS_DANCER_HEALTH + ORC_HEALTH) / 2;
 	static final int KNIGHT_HEALTH = ORC_HEALTH;
 	static final int GOLEM_HEALTH = ORC_HEALTH * 4;
 	static final int HORSE_HEALTH = (ORC_HEALTH + OGRE_HEALTH) / 2;

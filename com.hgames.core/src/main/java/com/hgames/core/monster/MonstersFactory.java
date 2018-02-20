@@ -74,6 +74,8 @@ public final class MonstersFactory
 
 	private IAnimate create1(Team team, MKind mkind, AI mas) {
 		switch (mkind) {
+		case PINK_ARCHER:
+			return newPinkArcher(team, mas);
 		case GREEN_BABY_DRAGON:
 		case BLUE_BABY_DRAGON:
 			return newDragon(team, mas, mkind.toDragonColor(), true);
@@ -172,6 +174,12 @@ public final class MonstersFactory
 	}
 
 	// Method below should NOT ignore the Team, nor the AI
+
+	/** @return A pink archer at (0, 0). */
+	private IAnimate newPinkArcher(Team team, AI mas) {
+		return build(IRace.HUMAN, team, MKind.PINK_ARCHER, Monsters.PINK_ARCHER_HEALTH, mas, null,
+				Inventories.getPinkArcherInventory());
+	}
 
 	/** @return A dragon at {@code (0,0)}. */
 	private IAnimate newDragon(Team team, AI mas, DragonColor color, boolean baby) {

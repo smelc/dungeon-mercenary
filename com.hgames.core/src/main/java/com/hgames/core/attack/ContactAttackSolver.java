@@ -113,6 +113,7 @@ public class ContactAttackSolver<T> extends BinaryAttackSolver<T> {
 
 		switch (w.getWeaponKind()) {
 		case BOW:
+		case LONG_BOW:
 		case CANON:
 		case CROSSBOW:
 		case DAGGER:

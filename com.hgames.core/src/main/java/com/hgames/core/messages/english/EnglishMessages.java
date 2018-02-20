@@ -1480,9 +1480,13 @@ public final class EnglishMessages extends MessagesSkeleton {
 			final WeaponKind wk = w.getWeaponKind();
 			switch (wk) {
 			case BOW:
-			case CANON:
-			case CROSSBOW:
 				return "You strap your bow on your back.";
+			case LONG_BOW:
+				return "You strap your long bow on your back.";
+			case CANON:
+				return "You strap your canon on your back.";
+			case CROSSBOW:
+				return "You strap your crossbow on your lap.";
 			case DAGGER:
 				return "You put your dagger in its sheath.";
 			case SWORD:
@@ -2156,8 +2160,7 @@ public final class EnglishMessages extends MessagesSkeleton {
 			else {
 				switch (w.getWeaponKind()) {
 				case BOW:
-					result.append("strike");
-					break;
+				case LONG_BOW:
 				case CROSSBOW:
 				case MUSKET:
 					result.append("hit");
@@ -4094,6 +4097,8 @@ public final class EnglishMessages extends MessagesSkeleton {
 			return "small axe";
 		case BOW:
 			return "bow";
+		case LONG_BOW:
+			return "long bow";
 		case CANON:
 			return "canon";
 		case CROSSBOW:

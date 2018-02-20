@@ -12,6 +12,7 @@ import com.hgames.lib.color.IColor;
  * @author smelC
  */
 public enum AnimateLightSourceKind {
+	/** Kind corresponding to {@link MKind#PINK_ARCHER} */
 	PINK_ARCHER,
 	MASTER_OF_RATS,
 	/** Kind corresponding to {@link MKind#TOTEM_FURY} */

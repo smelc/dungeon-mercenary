@@ -28,9 +28,12 @@ public class Weapons {
 	/** Damages: 6 + 1D3 = 7-9, parry: -1 */
 	public static final Weapon AXE = new WeaponImpl(Weapon.WeaponKind.AXE, new IWeaponDamage.Dices(6, 3, 1), -1, null,
 			false);
-	/** Damages: 1 + 1D4 = 2-5, parry: -3 */
-	public static final Weapon BOW = new WeaponImpl(Weapon.WeaponKind.BOW, new IWeaponDamage.Dices(4, 4, 1), -3, null,
+	/** Damages: 3 + 1D4 = 2-5, parry: -3 */
+	public static final Weapon BOW = new WeaponImpl(Weapon.WeaponKind.BOW, new IWeaponDamage.Dices(3, 4, 1), -3, null,
 			false);
+	/** Damages: 3 + 2D4 = 5-11, parry: -3 */
+	public static final Weapon LONG_BOW = new WeaponImpl(Weapon.WeaponKind.BOW, new IWeaponDamage.Dices(3, 4, 2), -3,
+			null, false);
 	/** Damages: 28 + 1D10 = 29-38, parry: -5 */
 	public static final Weapon CANON = new WeaponImpl(Weapon.WeaponKind.CROSSBOW, new IWeaponDamage.Dices(28, 10, 1),
 			-5, null, false);
@@ -51,8 +54,7 @@ public class Weapons {
 			null, false);
 	/** Damages: 4 + 4D4 = 8-20, parry: -3 */
 	public static final Weapon MUSKET = new WeaponImpl(Weapon.WeaponKind.MUSKET, new IWeaponDamage.Dices(4, 4, 4), -3,
-			null,
-			false);
+			null, false);
 	/** Damages: 14 + 1D10 = 15-24, parry: 0 */
 	public static final Weapon WARHAMMER = new WeaponImpl(Weapon.WeaponKind.WARHAMMER,
 			new IWeaponDamage.Dices(14, 10, 1), 0, null, false);
@@ -108,8 +110,8 @@ public class Weapons {
 
 	/**
 	 * @param rng
-	 * @return A random member of {@link #ALL_PLAYER_WIELDABLE_WEAPONS}, appropriately
-	 *         initialized.
+	 * @return A random member of {@link #ALL_PLAYER_WIELDABLE_WEAPONS},
+	 *         appropriately initialized.
 	 */
 	public static Weapon getRandom(IRNG rng) {
 		return rng.getRandomElement(ALL_PLAYER_WIELDABLE_WEAPONS).deepClone();
@@ -138,6 +140,8 @@ public class Weapons {
 			return AXE.deepClone();
 		case BOW:
 			return BOW.deepClone();
+		case LONG_BOW:
+			return LONG_BOW.deepClone();
 		case CANON:
 			return CANON.deepClone();
 		case CROSSBOW:

@@ -86,7 +86,7 @@ public interface Weapon extends Item, ItemWithRunics {
 	 */
 	public static enum WeaponKind {
 		/** A one handed axe */
-		AXE, BOW, CANON, CROSSBOW, DAGGER, FALCHION,
+		AXE, BOW, LONG_BOW, CANON, CROSSBOW, DAGGER, FALCHION,
 		/** A two-handed axe */
 		GREAT_AXE,
 		/** A one-handed axe */
@@ -107,6 +107,7 @@ public interface Weapon extends Item, ItemWithRunics {
 			case FALCHION:
 				return ItemCategory.LIGHT;
 			case AXE:
+			case LONG_BOW:
 			case HAMMER:
 			case MONSTER_ONLY:
 			case MUSKET:
@@ -129,6 +130,7 @@ public interface Weapon extends Item, ItemWithRunics {
 			switch (this) {
 			case AXE:
 			case BOW:
+			case LONG_BOW:
 			case CROSSBOW:
 			case HAMMER:
 			case MUSKET:
@@ -165,6 +167,7 @@ public interface Weapon extends Item, ItemWithRunics {
 			case WARHAMMER:
 				return true;
 			case BOW:
+			case LONG_BOW:
 			case CROSSBOW:
 			case MONSTER_ONLY:
 				return false;
@@ -180,6 +183,7 @@ public interface Weapon extends Item, ItemWithRunics {
 		public boolean isTwoHanded() {
 			switch (this) {
 			case BOW:
+			case LONG_BOW:
 			case CANON:
 			case CROSSBOW:
 			case MUSKET:
@@ -203,6 +207,7 @@ public interface Weapon extends Item, ItemWithRunics {
 				return false;
 			case AXE:
 			case BOW:
+			case LONG_BOW:
 			case CANON:
 			case CROSSBOW:
 			case DAGGER:
@@ -222,6 +227,8 @@ public interface Weapon extends Item, ItemWithRunics {
 			switch (this) {
 			case BOW:
 				return RangedWeaponKind.BOW;
+			case LONG_BOW:
+				return RangedWeaponKind.LONG_BOW;
 			case CANON:
 				return RangedWeaponKind.CANON;
 			case CROSSBOW:
@@ -253,6 +260,7 @@ public interface Weapon extends Item, ItemWithRunics {
 			case SWORD:
 				return SpecialAttackKind.SWORD;
 			case BOW:
+			case LONG_BOW:
 			case CANON:
 			case CROSSBOW:
 			case GREAT_AXE:
@@ -308,11 +316,12 @@ public interface Weapon extends Item, ItemWithRunics {
 	 * @author smelC
 	 */
 	public static enum RangedWeaponKind {
-		BOW, CANON, CROSSBOW, MUSKET;
+		BOW, LONG_BOW, CANON, CROSSBOW, MUSKET;
 
 		public int getAimTime() {
 			switch (this) {
 			case BOW:
+			case LONG_BOW:
 			case MUSKET:
 				return 0;
 			case CANON:
@@ -330,6 +339,7 @@ public interface Weapon extends Item, ItemWithRunics {
 		public float getDurationMultiplier() {
 			switch (this) {
 			case BOW:
+			case LONG_BOW:
 				return 1.5f;
 			case CROSSBOW:
 				return 1f;
@@ -348,6 +358,7 @@ public interface Weapon extends Item, ItemWithRunics {
 			case CROSSBOW:
 				return 8;
 			case CANON:
+			case LONG_BOW:
 				return 10;
 			case MUSKET:
 				return 5;
@@ -358,6 +369,7 @@ public interface Weapon extends Item, ItemWithRunics {
 		public char getProjectileSymbol() {
 			switch (this) {
 			case BOW:
+			case LONG_BOW:
 			case CROSSBOW:
 				return Constants.WEAPON;
 			case CANON:
@@ -371,6 +383,7 @@ public interface Weapon extends Item, ItemWithRunics {
 		public int getReloadTime() {
 			switch (this) {
 			case BOW:
+			case LONG_BOW:
 				return 0;
 			case CANON:
 				return 5;
@@ -386,6 +399,7 @@ public interface Weapon extends Item, ItemWithRunics {
 		public int getShootTints() {
 			switch (this) {
 			case BOW:
+			case LONG_BOW:
 			case CROSSBOW:
 				return 0;
 			case CANON:

@@ -477,12 +477,18 @@ public final class StepEffect<T> implements Serializable, IEventHandler<T> {
 				return;
 			}
 			switch (alsk) {
+			case PINK_ARCHER:
 			case TOTEM_FURY:
 			case TOTEM_REGENERATION:
 			case TOTEM_SLOWNESS:
 			case TOTEM_HASTE:
 			case TOTEM_TOUGHNESS:
-				final TotemKind tk = smk.toTotemKind();
+				TotemKind tk = smk.toTotemKind();
+				if (tk == null) {
+					assert alsk == AnimateLightSourceKind.PINK_ARCHER;
+					tk = TotemKind.SLOWNESS;
+				}
+				assert tk != null;
 				final boolean positive = tk.isPositive();
 				if (positive && source.getTeam().adversaries(walker.getTeam()))
 					/* To be affected by a positive totem, you need to be in its team */
@@ -490,10 +496,11 @@ public final class StepEffect<T> implements Serializable, IEventHandler<T> {
 				if (!positive && source.getTeam().allies(walker.getTeam(), true))
 					/* To be affected by a negative totem, you need to be its enemy */
 					return;
-				if (walker.getMonsterKind().toTotemKind() == smk.toTotemKind())
-					/* A totem is unaffected by its own effect */
+				final MKind mk = walker.getMonsterKind();
+				if ((mk.toTotemKind() == tk) || (mk == MKind.PINK_ARCHER && tk == TotemKind.SLOWNESS))
+					/* A totem is unaffected by its own kind of effect */
 					return;
-				switch (smk.toTotemKind()) {
+				switch (tk) {
 				case FURY:
 					walker.getAttributes().addContextualEffect(Effects.TOTEM_FURY_EFFECT);
 					return;
@@ -510,7 +517,7 @@ public final class StepEffect<T> implements Serializable, IEventHandler<T> {
 					walker.getAttributes().addContextualEffect(Effects.TOTEM_TOUGHNESS_EFFECT);
 					return;
 				}
-				throw Exceptions.newUnmatchedISE(smk.toTotemKind());
+				throw Exceptions.newUnmatchedISE(tk);
 			case MASTER_OF_RATS:
 				if (source.getTeam().allies(walker.getTeam(), true))
 					walker.getAttributes().addContextualEffect(Effects.MASTER_OF_RATS_POISONOUS_EFFECT);

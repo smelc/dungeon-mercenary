@@ -104,14 +104,6 @@ public class Inventories {
 	public static final IInventory URUK_HAI_INVENTORY = newSingleWieldedWeaponInventory(
 			Weapons.newSingleRunicMonsterNoParryWeapon(ORC_IWD, RunicKind.FORCE, 2, false));
 
-	/* 3+1D2: 3->5 */
-	private static final IWeaponDamage WOLF_IWD = new IWeaponDamage.Dices(3, 2, 1);
-
-	/* 3+1D2: 3->5 + 3+1D2: 3->5 */
-	public static final IInventory WOLF_INVENTORY = newTwoWieldedWeaponsInventory(
-			Weapons.newRunicsLessMonsterNoParryWeapon(WOLF_IWD, false),
-			Weapons.newRunicsLessMonsterNoParryWeapon(WOLF_IWD, false));
-
 	/* 10 -> 15 */
 	private static final IWeaponDamage TROLL_IWD = new IWeaponDamage.Dices(9, 6, 1);
 
@@ -185,6 +177,15 @@ public class Inventories {
 			return newSingleWieldedWeaponInventory(
 					Weapons.newSingleRunicMonsterNoParryWeapon(iwd, color.toRunic(), 3, false));
 
+	}
+
+	public static IInventory getPinkArcherInventory() {
+		final InventoryBuilder inventory = InventoryBuilder.create();
+		Weapon weapon = Weapons.getFreshClone(WeaponKind.LONG_BOW);
+		weapon = weapon.addToRunicKindLevel(RunicKind.FORCE, 5);
+		inventory.addWeapon(weapon);
+		inventory.addRing(new RingImpl(RingKind.SIGHT, 4, false));
+		return inventory.buildSimpleTight();
 	}
 
 	public static IInventory getDragonInventory(DragonColor color, boolean baby) {
