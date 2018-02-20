@@ -19,10 +19,10 @@ public class EnglishMonstersPitch implements IMonstersPitch {
 	@Override
 	public String getPitch(MKind mkind) {
 		switch (mkind) {
+		case PINK_ARCHER:
+			return "This archer wields a magnificent long bow engraved with pink runics. His muscular arms show it's been exercising for years to master this weapon.";
 		case BLACK_DRAGON:
 			return "This black dragon demands your fear. Its mighty obsidian scales shimmer, and its throat glows with eternal fire.";
-		case BLACK_SPIDER:
-			return "This black spider has eyes that shimmer like a rainbow. It yearns for your eyes.";
 		case BLUE_BABY_DRAGON:
 			return "This blue baby dragon has just finished a meal, playing with a goblin's bone like a toothpick. You consider that it could try your bones next.";
 		case BLUE_DRAGON:
@@ -63,12 +63,16 @@ public class EnglishMonstersPitch implements IMonstersPitch {
 			return "This green dragon opens and closes its mouth, poison dripping from its jaws. It has an ancient will and scales shimmer with brilliance.";
 		case KNIGHT:
 			return "This heavily armored knight is no more encumbered than you with a leather armor. He blinks from place to place.";
+		case BLUE_KNIGHT:
+			return "This heavily armored knight is no more encumbered than you with a leather armor. His coat of arms consists in a lightning going through a warp portal.";
 		case KOBOLD:
 			return "This kobold is chewing on its tails. Its staring at you like you're the one with the problem.";
 		case KOBOLD_WIZARD:
 			return "The kobold wizard has spells written on bandages at its disposal. You see a mummified finger on one of them. Gross.";
 		case MOUNTAIN_TROLL:
 			return "This troll is darker than usual trolls, and also slightly taller and stronger. He seems a formidable opponent.";
+		case MAGE_HUNTRESS:
+			return "This mage huntress is dedicated to erase all magic from the world. Weirdly, its wardrobe and its mistery-looking eyes make her look like a mage. But she's only hiding a sharp blade or alike in there.";
 		case MUD_GOLEM:
 			return "The mud golem is formed from the earth around it. Its body is strong but contorted in a disturbing manner.";
 		case OGRE:
@@ -95,10 +99,16 @@ public class EnglishMonstersPitch implements IMonstersPitch {
 			return "This red dragon has claws that pierce the ground like it was soft sand. Its eyes shimmer with rage.";
 		case SKELETON:
 			return "This skeleton has a ring around its finger with a name on it. It was married, long ago.";
+		case BLACK_SPIDER:
+			return "This black spider has eyes that shimmer like a rainbow. It yearns for your eyes.";
+		case GREEN_SPIDER:
+			return "This green spider has red eyes and its sting drips of slimy liquid.";
 		case SPIDER_EGG:
 			return "This big egg stinks. You discern that something is moving in there.";
 		case MOTHER_OF_SPIDERS:
 			return "This enormous spider is covered in sticky eggs. Its pink carapace is covered in sores. Vicious intelligence shows through its numerous eyes.";
+		case PINK_SPIDER:
+			return "This pink spider has yellow eyes and you wonder what its sharp sting could do to you.";
 		case WHITE_SPIDER:
 			return "This spider is as white as bone, and it hisses when it sees you.";
 		case TOTEM_FURY:
@@ -119,8 +129,6 @@ public class EnglishMonstersPitch implements IMonstersPitch {
 			return "This young vampire has an attractive face, but its eyes are hollow.";
 		case POISON_WORM:
 			return "This gigantic worm's maw clearly indicates it is carnivorous. Its abdomen suppurates from greenish liquid.";
-		case WOLF:
-			return "This muscular wolf is looking for fresh meat. Its skinniness makes you think it is harmless, as long as it is alone.";
 		}
 		throw Exceptions.newUnmatchedISE(mkind);
 	}

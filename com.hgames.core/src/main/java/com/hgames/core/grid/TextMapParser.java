@@ -583,16 +583,20 @@ public class TextMapParser {
 			return MKind.UNICORN.getSymbol(); // 'Ú';
 		case YOUNG_VAMPIRE:
 			return 'V';
+		case PINK_ARCHER:
+		case BLUE_KNIGHT:
 		case DEATH_MAGE:
 		case GOBLIN_ARCHER:
 		case MASTER_OF_RATS:
+		case MAGE_HUNTRESS:
 		case TOTEM_FURY:
 		case TOTEM_REGENERATION:
 		case TOTEM_SLOWNESS:
 		case TOTEM_HASTE:
 		case TOTEM_TOUGHNESS:
-		case WOLF:
 		case POISON_WORM:
+		case GREEN_SPIDER:
+		case PINK_SPIDER:
 			// Unsupported in text maps
 			return UNSUPPORTED_MKINDS;
 		}

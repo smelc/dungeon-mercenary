@@ -719,8 +719,8 @@ public final class EnglishMessages extends MessagesSkeleton {
 			return "orc crossbowmen";
 		case SPIDER_EGG:
 			return "spiders eggs";
+		case PINK_ARCHER:
 		case BLACK_DRAGON:
-		case BLACK_SPIDER:
 		case BLUE_BABY_DRAGON:
 		case BLUE_DRAGON:
 		case CHAOS_DANCER:
@@ -728,6 +728,7 @@ public final class EnglishMessages extends MessagesSkeleton {
 		case CHAOS_FAIRY:
 		case DEATH_MAGE:
 		case FAIRY:
+		case WHITE_GHOST:
 		case GOBLIN:
 		case GOBLIN_ARCHER:
 		case GOBLIN_ASSASSIN:
@@ -740,8 +741,10 @@ public final class EnglishMessages extends MessagesSkeleton {
 		case GREEN_BABY_DRAGON:
 		case GREEN_DRAGON:
 		case KNIGHT:
+		case BLUE_KNIGHT:
 		case KOBOLD:
 		case KOBOLD_WIZARD:
+		case MAGE_HUNTRESS:
 		case MOUNTAIN_TROLL:
 		case MUD_GOLEM:
 		case OGRE:
@@ -756,10 +759,11 @@ public final class EnglishMessages extends MessagesSkeleton {
 		case TROLL:
 		case UNICORN:
 		case URUK_HAI:
-		case WHITE_GHOST:
+		case BLACK_SPIDER:
+		case GREEN_SPIDER:
+		case PINK_SPIDER:
 		case WHITE_SPIDER:
 		case YOUNG_VAMPIRE:
-		case WOLF:
 		case POISON_WORM:
 			return presentMonsterKind(mk) + "s";
 		}
@@ -2209,6 +2213,7 @@ public final class EnglishMessages extends MessagesSkeleton {
 			case GOBLIN_NECROMANCER:
 			case GOBLIN_QUEEN:
 			case KNIGHT:
+			case BLUE_KNIGHT:
 			case SKELETON:
 				result.append("cuts");
 				break;
@@ -2219,10 +2224,12 @@ public final class EnglishMessages extends MessagesSkeleton {
 			case MUD_GOLEM:
 				result.append("punches");
 				break;
+			case PINK_ARCHER:
 			case CHAOS_DWARF_HANDGUNNER:
 			case GOBLIN_ARCHER:
 			case KOBOLD:
 			case KOBOLD_WIZARD:
+			case MAGE_HUNTRESS:
 			case MASTER_OF_RATS:
 			case OGRE_ARTILLERYMAN:
 			case ORC:
@@ -2246,12 +2253,13 @@ public final class EnglishMessages extends MessagesSkeleton {
 			case RED_DRAGON:
 			case GOLD_DRAGON:
 			case RAT:
-			case WOLF:
 			case POISON_WORM:
 				result.append("bites");
 				break;
 			case BLACK_SPIDER:
+			case GREEN_SPIDER:
 			case MOTHER_OF_SPIDERS:
+			case PINK_SPIDER:
 			case WHITE_SPIDER:
 				result.append("stings");
 				break;
@@ -4472,6 +4480,8 @@ public final class EnglishMessages extends MessagesSkeleton {
 
 	static String staticPresentMonsterKind(MKind mkind) {
 		switch (mkind) {
+		case PINK_ARCHER:
+			return "pink archer";
 		case CHAOS_DANCER:
 			return "chaos dancer";
 		case CHAOS_DOG:
@@ -4513,6 +4523,10 @@ public final class EnglishMessages extends MessagesSkeleton {
 			return colorOf(mkind.toDragonColor(), false) + " dragon";
 		case KNIGHT:
 			return "knight";
+		case BLUE_KNIGHT:
+			return "blue knight";
+		case MAGE_HUNTRESS:
+			return "mage hunter";
 		case MUD_GOLEM:
 			return "mud golem";
 		case KOBOLD:
@@ -4545,10 +4559,14 @@ public final class EnglishMessages extends MessagesSkeleton {
 			return "skeleton";
 		case BLACK_SPIDER:
 			return "black spider";
+		case GREEN_SPIDER:
+			return "green spider";
 		case MOTHER_OF_SPIDERS:
 			return "mother of spiders";
 		case SPIDER_EGG:
 			return "spider egg";
+		case PINK_SPIDER:
+			return "pink spider";
 		case WHITE_SPIDER:
 			return "white spider";
 		case TOTEM_FURY:
@@ -4565,8 +4583,6 @@ public final class EnglishMessages extends MessagesSkeleton {
 			return "unicorn";
 		case YOUNG_VAMPIRE:
 			return "young vampire";
-		case WOLF:
-			return "wolf";
 		case POISON_WORM:
 			return "poisonous worm";
 		}
@@ -4663,6 +4679,7 @@ public final class EnglishMessages extends MessagesSkeleton {
 
 	private static final Gender getGender(final MKind kind) {
 		switch (kind) {
+		case PINK_ARCHER:
 		case CHAOS_DANCER:
 		case CHAOS_DOG:
 		case CHAOS_DWARF_HANDGUNNER:
@@ -4682,6 +4699,7 @@ public final class EnglishMessages extends MessagesSkeleton {
 		case GREEN_BABY_DRAGON:
 		case BLUE_BABY_DRAGON:
 		case KNIGHT:
+		case BLUE_KNIGHT:
 		case MUD_GOLEM:
 		case KOBOLD:
 		case KOBOLD_WIZARD:
@@ -4694,17 +4712,19 @@ public final class EnglishMessages extends MessagesSkeleton {
 		case URUK_HAI:
 		case YOUNG_VAMPIRE:
 		case PLAYER:
-		case WOLF:
 			return Gender.MALE;
 		case CHAOS_FAIRY:
 		case FAIRY:
 		case GOBLIN_QUEEN:
+		case MAGE_HUNTRESS:
 		case OGRE:
 		case OGRE_ARTILLERYMAN:
 		case OGRE_SHAMAN:
 		case ORC_WITCH:
 		case BLACK_SPIDER:
+		case GREEN_SPIDER:
 		case MOTHER_OF_SPIDERS:
+		case PINK_SPIDER:
 		case WHITE_SPIDER:
 		case UNICORN:
 			return Gender.FEMALE;

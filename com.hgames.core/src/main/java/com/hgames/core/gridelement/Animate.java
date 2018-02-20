@@ -189,6 +189,7 @@ public final class Animate implements IAnimate {
 		case GREEN_BABY_DRAGON:
 		case GREEN_DRAGON:
 		case RED_DRAGON:
+		case BLUE_KNIGHT:
 		case YOUNG_VAMPIRE:
 			/* Those have a spellbook, but are nonetheless contact fighters */
 			return true;
@@ -197,7 +198,7 @@ public final class Animate implements IAnimate {
 			return true;
 		case MOTHER_OF_SPIDERS:
 			return true;
-		case BLACK_SPIDER:
+		case PINK_ARCHER:
 		case CHAOS_DANCER:
 		case CHAOS_DOG:
 		case CHAOS_DWARF_HANDGUNNER:
@@ -216,6 +217,7 @@ public final class Animate implements IAnimate {
 		case KOBOLD_WIZARD:
 		case MASTER_OF_RATS:
 		case MOUNTAIN_TROLL:
+		case MAGE_HUNTRESS:
 		case MUD_GOLEM:
 		case OGRE:
 		case OGRE_ARTILLERYMAN:
@@ -228,7 +230,6 @@ public final class Animate implements IAnimate {
 		case POISON_WORM:
 		case RAT:
 		case SKELETON:
-		case SPIDER_EGG:
 		case TOTEM_FURY:
 		case TOTEM_HASTE:
 		case TOTEM_REGENERATION:
@@ -238,8 +239,11 @@ public final class Animate implements IAnimate {
 		case UNICORN:
 		case URUK_HAI:
 		case WHITE_GHOST:
+		case BLACK_SPIDER:
+		case SPIDER_EGG:
+		case GREEN_SPIDER:
+		case PINK_SPIDER:
 		case WHITE_SPIDER:
-		case WOLF:
 			/*
 			 * The default, if 'true' should be returned; it should have been handled
 			 * before.

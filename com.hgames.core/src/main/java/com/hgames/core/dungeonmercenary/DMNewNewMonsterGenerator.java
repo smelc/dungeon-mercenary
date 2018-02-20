@@ -11,6 +11,7 @@ import static com.hgames.core.monster.MKind.GOBLIN_ASSASSIN;
 import static com.hgames.core.monster.MKind.GOBLIN_LEADER;
 import static com.hgames.core.monster.MKind.GOBLIN_NECROMANCER;
 import static com.hgames.core.monster.MKind.GOBLIN_NINJA;
+import static com.hgames.core.monster.MKind.GREEN_SPIDER;
 import static com.hgames.core.monster.MKind.KNIGHT;
 import static com.hgames.core.monster.MKind.KOBOLD;
 import static com.hgames.core.monster.MKind.KOBOLD_WIZARD;
@@ -24,6 +25,7 @@ import static com.hgames.core.monster.MKind.ORC;
 import static com.hgames.core.monster.MKind.ORC_CROSSBOWMAN;
 import static com.hgames.core.monster.MKind.ORC_SHAMAN;
 import static com.hgames.core.monster.MKind.ORC_WITCH;
+import static com.hgames.core.monster.MKind.PINK_SPIDER;
 import static com.hgames.core.monster.MKind.RAT;
 import static com.hgames.core.monster.MKind.TROLL;
 import static com.hgames.core.monster.MKind.URUK_HAI;
@@ -38,6 +40,7 @@ import static com.hgames.rhogue.generation.monsters.group.MGGBuilder.roulette3;
 import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.EnumMap;
+import java.util.EnumSet;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
@@ -54,6 +57,7 @@ import com.hgames.core.level.Level;
 import com.hgames.core.monster.HMonstersGenerator;
 import com.hgames.core.monster.MKind;
 import com.hgames.core.monster.mkinds.DragonColor;
+import com.hgames.core.monster.mkinds.SpiderKind;
 import com.hgames.core.monster.mkinds.TotemKind;
 import com.hgames.core.team.Team;
 import com.hgames.lib.Exceptions;
@@ -99,6 +103,8 @@ public class DMNewNewMonsterGenerator implements HMonstersGenerator, Serializabl
 	private static final IMonstersGroupGenerator<MKind, IAnimate> OGRE_SPICING = or(OGRE_ARTILLERYMAN, OGRE_SHAMAN);
 	private static final IMonstersGroupGenerator<MKind, IAnimate> OGRE_ROULETTE = roulette3(OGRE, OGRE_SPICING);
 
+	private static final IMonstersGroupGenerator<MKind, IAnimate> SMALL_SPIDERS;
+
 	/** The disjunction of all possible totems */
 	private static final IMonstersGroupGenerator<MKind, IAnimate> TOTEMS;
 
@@ -117,6 +123,23 @@ public class DMNewNewMonsterGenerator implements HMonstersGenerator, Serializabl
 		for (TotemKind tk : TotemKind.values())
 			individualTotems.add(tk.toMKind());
 		TOTEMS = MGGBuilder.or(individualTotems);
+
+		final EnumSet<MKind> smallSpiders = EnumSet.noneOf(MKind.class);
+		for (SpiderKind sk : SpiderKind.values()) {
+			switch (sk) {
+			case BLACK:
+			case GREEN:
+			case PINK:
+			case WHITE:
+				smallSpiders.add(sk.toMKind());
+				continue;
+			case EGG:
+			case MOTHER:
+				continue;
+			}
+			throw Exceptions.newUnmatchedISE(sk);
+		}
+		SMALL_SPIDERS = or(smallSpiders.toArray(new MKind[smallSpiders.size()]));
 	}
 
 	protected final EnumMultiset<MKind> generateds;
@@ -333,7 +356,7 @@ public class DMNewNewMonsterGenerator implements HMonstersGenerator, Serializabl
 			table.add(roulette(GOBLIN, GOBLINS_SPICING), 1);
 			table.add(KNIGHT, 1);
 			table.add(roulette(ORC, ORCS_HOT_SPICING), 4);
-			table.add(WHITE_SPIDER, 1);
+			table.add(or(BLACK_SPIDER, WHITE_SPIDER), 1);
 			return MonstersGenerator.create(or(table));
 		} else if (depth == 8) {
 			final ProbabilityTable<IMonstersGroupGenerator<MKind, IAnimate>> table = ProbabilityTable.create(5);
@@ -342,7 +365,7 @@ public class DMNewNewMonsterGenerator implements HMonstersGenerator, Serializabl
 			table.add(roulette(GOBLIN, or(GOBLIN_NINJA, GOBLIN_ASSASSIN)), 1);
 			table.add(MUD_GOLEM, 2);
 			table.add(roulette(ORC, URUK_HAI), 4);
-			table.add(or(BLACK_SPIDER, WHITE_SPIDER), 1);
+			table.add(SMALL_SPIDERS, 1);
 			table.add(BABY_DRAGONS, 1);
 			final IMonstersGroupGenerator<MKind, IAnimate> totemg = getTotemGroup(TotemAdorators.ORCS);
 			return MonstersGenerator.create(maybe(totemg, 3), or(table));
@@ -353,7 +376,7 @@ public class DMNewNewMonsterGenerator implements HMonstersGenerator, Serializabl
 			table.add(KNIGHT_N_SUPPORT, 1);
 			table.add(MUD_GOLEM, 2);
 			table.add(roulette(ORC, or(OGRE, URUK_HAI)), 4);
-			table.add(BLACK_SPIDER, 1);
+			table.add(SMALL_SPIDERS, 1);
 			final IMonstersGroupGenerator<MKind, IAnimate> totemg = getTotemGroup(TotemAdorators.ORCS);
 			final IMonstersGroupGenerator.Or<MKind, IAnimate> ort = or(table);
 			ort.markOneShot(KNIGHT_N_SUPPORT);
@@ -366,7 +389,7 @@ public class DMNewNewMonsterGenerator implements HMonstersGenerator, Serializabl
 			table.add(ORC, 2);
 			/* First depth with OGRE_SHAMAN, used in DMItemGenerator */
 			table.add(OGRE_ROULETTE, 3);
-			table.add(BLACK_SPIDER, 1);
+			table.add(or(GREEN_SPIDER, PINK_SPIDER), 1);
 			table.add(URUK_HAI, 2);
 			final IMonstersGroupGenerator.Or<MKind, IAnimate> ort = or(table);
 			ort.markOneShot(KNIGHT_N_SUPPORT);
@@ -378,7 +401,6 @@ public class DMNewNewMonsterGenerator implements HMonstersGenerator, Serializabl
 			table.add(MUD_GOLEM, 1);
 			table.add(ORC, 2);
 			table.add(OGRE_ROULETTE, 4);
-			table.add(BLACK_SPIDER, 1);
 			table.add(TROLL, 1);
 			table.add(URUK_HAI, 2);
 			final IMonstersGroupGenerator.Or<MKind, IAnimate> ort = or(table);
@@ -389,7 +411,6 @@ public class DMNewNewMonsterGenerator implements HMonstersGenerator, Serializabl
 			table.add(MUD_GOLEM, 1);
 			table.add(ORC, 1);
 			table.add(OGRE_ROULETTE, 3);
-			table.add(BLACK_SPIDER, 1);
 			table.add(TROLL, 1);
 			table.add(URUK_HAI, 1);
 			return MonstersGenerator.create(or(KOBOLD_WIZARD, TROLL), or(table));

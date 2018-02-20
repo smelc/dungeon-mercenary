@@ -1112,9 +1112,10 @@ public abstract class AIForAll<T> extends SkeletalAI<IAnimate> {
 			case CHAOS_DANCER:
 				return SpecialPathKind.JUMP;
 			case KNIGHT:
+			case BLUE_KNIGHT:
 				return SpecialPathKind.CHESS_KNIGHT;
+			case PINK_ARCHER:
 			case BLACK_DRAGON:
-			case BLACK_SPIDER:
 			case BLUE_BABY_DRAGON:
 			case BLUE_DRAGON:
 			case CHAOS_DOG:
@@ -1136,6 +1137,7 @@ public abstract class AIForAll<T> extends SkeletalAI<IAnimate> {
 			case KOBOLD:
 			case KOBOLD_WIZARD:
 			case MOUNTAIN_TROLL:
+			case MAGE_HUNTRESS:
 			case MUD_GOLEM:
 			case OGRE:
 			case OGRE_ARTILLERYMAN:
@@ -1150,7 +1152,10 @@ public abstract class AIForAll<T> extends SkeletalAI<IAnimate> {
 			case RED_DRAGON:
 			case SKELETON:
 			case MOTHER_OF_SPIDERS:
+			case BLACK_SPIDER:
+			case GREEN_SPIDER:
 			case SPIDER_EGG:
+			case PINK_SPIDER:
 			case WHITE_SPIDER:
 			case TOTEM_FURY:
 			case TOTEM_REGENERATION:
@@ -1162,7 +1167,6 @@ public abstract class AIForAll<T> extends SkeletalAI<IAnimate> {
 			case URUK_HAI:
 			case WHITE_GHOST:
 			case YOUNG_VAMPIRE:
-			case WOLF:
 			case POISON_WORM:
 				return null;
 			}

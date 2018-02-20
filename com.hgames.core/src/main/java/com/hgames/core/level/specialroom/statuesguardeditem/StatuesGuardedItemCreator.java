@@ -547,6 +547,7 @@ public final class StatuesGuardedItemCreator<T> extends AbstractSpecialRoomCreat
 		case GREEN_BABY_DRAGON:
 		case GREEN_DRAGON:
 		case KNIGHT:
+		case BLUE_KNIGHT:
 		case KOBOLD_WIZARD:
 		case MOUNTAIN_TROLL:
 		case MUD_GOLEM:
@@ -562,7 +563,7 @@ public final class StatuesGuardedItemCreator<T> extends AbstractSpecialRoomCreat
 		case URUK_HAI:
 		case YOUNG_VAMPIRE:
 			return true;
-		case BLACK_SPIDER:
+		case PINK_ARCHER:
 		case CHAOS_DANCER:
 		case CHAOS_DOG:
 		case CHAOS_FAIRY:
@@ -576,6 +577,7 @@ public final class StatuesGuardedItemCreator<T> extends AbstractSpecialRoomCreat
 		case GOBLIN_NINJA:
 		case GOBLIN_QUEEN:
 		case KOBOLD:
+		case MAGE_HUNTRESS:
 		case MASTER_OF_RATS:
 		case PLAYER:
 		case RAT:
@@ -585,12 +587,14 @@ public final class StatuesGuardedItemCreator<T> extends AbstractSpecialRoomCreat
 		case TOTEM_SLOWNESS:
 		case TOTEM_TOUGHNESS:
 		case SKELETON:
+		case BLACK_SPIDER:
+		case GREEN_SPIDER:
 		case SPIDER_EGG:
 		case MOTHER_OF_SPIDERS:
+		case PINK_SPIDER:
 		case WHITE_SPIDER:
 		case UNICORN:
 		case WHITE_GHOST:
-		case WOLF:
 		case POISON_WORM:
 			return false;
 		}

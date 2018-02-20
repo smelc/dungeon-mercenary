@@ -311,7 +311,7 @@ public interface HColorCenter<T> extends IColorCenter<T> {
 			this.rat = getUniformNoAlpha(200);
 			this.skeleton = getUniformNoAlpha(255);
 			this.troll = get(27, 197, 0);
-			this.moutainTroll = get(16, 118, 0);
+			this.moutainTroll = get(16, 118, 0); // greenish
 			this.youngVampire = get(Colors.YOUNG_VAMPIRE);
 			this.spiderMother = get(255, 144, 218);
 			this.unicorn = get(81, 95, 255);
@@ -759,6 +759,8 @@ public interface HColorCenter<T> extends IColorCenter<T> {
 		private T getAEColor0(IAnimate ae) {
 			final MKind mk = ae.getMonsterKind();
 			switch (mk) {
+			case PINK_ARCHER:
+				return get(RunicKind.FORCE.getColor());
 			case CHAOS_DANCER:
 				return chaosDancer;
 			case CHAOS_FAIRY:
@@ -799,9 +801,12 @@ public interface HColorCenter<T> extends IColorCenter<T> {
 			case GOLD_DRAGON:
 				return goldDragon;
 			case FAIRY:
+			case MAGE_HUNTRESS:
 				return get(Potion.LIFE.getIColor());
 			case KNIGHT:
 				return knight;
+			case BLUE_KNIGHT:
+				return get(RunicKind.LIGHTNING.getColor());
 			case MUD_GOLEM:
 				return mudGolem;
 			case KOBOLD:
@@ -820,14 +825,16 @@ public interface HColorCenter<T> extends IColorCenter<T> {
 				return getWhite();
 			case MASTER_OF_RATS:
 			case POISON_WORM:
+			case GREEN_SPIDER:
 				return get(RunicKind.POISON.getColor());
 			case RAT:
-			case WOLF:
 				return rat;
 			case SKELETON:
 				return skeleton;
 			case BLACK_SPIDER:
 				return getBlack();
+			case PINK_SPIDER:
+				return get(RunicKind.PARALYSIS.getColor());
 			case WHITE_SPIDER:
 				return getWhite();
 			case SPIDER_EGG:

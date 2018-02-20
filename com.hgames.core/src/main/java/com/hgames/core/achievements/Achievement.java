@@ -192,8 +192,10 @@ public enum Achievement {
 	public static /* @Nullable */ Achievement ofKill(MKind mk) {
 		switch (mk) {
 		case BLACK_SPIDER:
-		case WHITE_SPIDER:
+		case GREEN_SPIDER:
 		case MOTHER_OF_SPIDERS:
+		case PINK_SPIDER:
+		case WHITE_SPIDER:
 			return Achievement.FRODO;
 		case URUK_HAI:
 			return Achievement.GIMLI;
@@ -207,6 +209,7 @@ public enum Achievement {
 		case RED_DRAGON:
 		case GOLD_DRAGON:
 			return Achievement.DRAGON_SLAYER;
+		case PINK_ARCHER:
 		case CHAOS_DANCER:
 		case CHAOS_DWARF_HANDGUNNER:
 		case CHAOS_FAIRY:
@@ -223,8 +226,10 @@ public enum Achievement {
 		case GOBLIN_NECROMANCER:
 		case GOBLIN_NINJA:
 		case KNIGHT:
+		case BLUE_KNIGHT:
 		case KOBOLD:
 		case KOBOLD_WIZARD:
+		case MAGE_HUNTRESS:
 		case MUD_GOLEM:
 		case OGRE:
 		case OGRE_ARTILLERYMAN:
@@ -247,7 +252,6 @@ public enum Achievement {
 		case MOUNTAIN_TROLL:
 		case UNICORN:
 		case YOUNG_VAMPIRE:
-		case WOLF:
 		case POISON_WORM:
 			return null;
 		}

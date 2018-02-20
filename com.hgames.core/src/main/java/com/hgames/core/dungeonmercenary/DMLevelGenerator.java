@@ -454,6 +454,7 @@ public class DMLevelGenerator<T> implements LevelGenerator<T> {
 		case RED_DRAGON:
 		case GOLD_DRAGON:
 			return depth < 18;
+		case PINK_ARCHER:
 		case WHITE_GHOST:
 		case CHAOS_DANCER:
 		case CHAOS_DOG:
@@ -470,8 +471,10 @@ public class DMLevelGenerator<T> implements LevelGenerator<T> {
 		case GOBLIN_NINJA:
 		case GOBLIN_QUEEN:
 		case KNIGHT:
+		case BLUE_KNIGHT:
 		case KOBOLD:
 		case KOBOLD_WIZARD:
+		case MAGE_HUNTRESS:
 		case MUD_GOLEM:
 		case OGRE:
 		case OGRE_ARTILLERYMAN:
@@ -491,15 +494,16 @@ public class DMLevelGenerator<T> implements LevelGenerator<T> {
 		case TOTEM_HASTE:
 		case TOTEM_TOUGHNESS:
 		case SKELETON:
-		case MOTHER_OF_SPIDERS:
-		case SPIDER_EGG:
-		case BLACK_SPIDER:
 		case UNICORN:
 		case URUK_HAI:
 		case YOUNG_VAMPIRE:
+		case BLACK_SPIDER:
+		case SPIDER_EGG:
+		case GREEN_SPIDER:
+		case MOTHER_OF_SPIDERS:
+		case PINK_SPIDER:
 		case WHITE_SPIDER:
 		case POISON_WORM:
-		case WOLF:
 			return false;
 		}
 		throw Utils.newUnmatchedISE(mk);

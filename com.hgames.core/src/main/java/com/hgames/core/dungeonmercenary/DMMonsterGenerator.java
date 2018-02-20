@@ -302,6 +302,7 @@ public class DMMonsterGenerator extends IMonsterGenerator.AbstractRuleThemAll {
 			return depth == 12 ? 1 : 0;
 		case CHAOS_FAIRY:
 			return depth == 2 ? 1 : 0; // Will be sleeping in the center of a pit
+		case PINK_ARCHER:
 		case BLUE_BABY_DRAGON:
 		case GREEN_BABY_DRAGON:
 		case BLACK_DRAGON:
@@ -352,7 +353,10 @@ public class DMMonsterGenerator extends IMonsterGenerator.AbstractRuleThemAll {
 		case MOTHER_OF_SPIDERS:
 		case POISON_WORM:
 		case SPIDER_EGG:
-		case WOLF:
+		case BLUE_KNIGHT:
+		case GREEN_SPIDER:
+		case MAGE_HUNTRESS:
+		case PINK_SPIDER:
 			return 0;
 		}
 		throw Utils.newUnmatchedISE(mkind);

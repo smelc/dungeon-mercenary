@@ -165,8 +165,6 @@ public final class MonstersFactory
 			return newUrukHai(team, mas);
 		case YOUNG_VAMPIRE:
 			return newYoungVampire(team, mas);
-		case WOLF:
-			return newWolf(team, mas);
 		case POISON_WORM:
 			return newPoisonWorm(team, mas);
 		}
@@ -378,14 +376,6 @@ public final class MonstersFactory
 				Inventories.YOUNG_VAMPIRE_INVENTORY);
 	}
 
-	/** @return A wolf at (0, 0). */
-	private IAnimate newWolf(Team team, AI mas) {
-		final MKind mkind = MKind.WOLF;
-		// FIXME CH Create wolf spell book
-		final Attributes attrs = new Attributes(mkind, null);
-		return build(IRace.WOLF, team, mkind, Monsters.GOBLIN_HEALTH, mas, attrs, Inventories.YOUNG_VAMPIRE_INVENTORY);
-	}
-
 	private IAnimate newPoisonWorm(Team team, AI mas) {
 		final MKind mkind = MKind.POISON_WORM;
 		return build(IRace.WORM, team, mkind, Monsters.WORM_HEALTH, mas, null, Inventories.POISON_WORM_INVENTORY);
@@ -407,6 +397,12 @@ public final class MonstersFactory
 		case WHITE:
 			return build(IRace.SPIDER, team, sk.toMKind(), Monsters.SPIDER_HEALTH, mas, null,
 					Inventories.SPIDER_INVENTORY);
+		case GREEN:
+			return build(IRace.SPIDER, team, sk.toMKind(), Monsters.SPIDER_HEALTH, mas, null,
+					Inventories.GREEN_SPIDER_INVENTORY);
+		case PINK:
+			return build(IRace.SPIDER, team, sk.toMKind(), Monsters.SPIDER_HEALTH, mas, null,
+					Inventories.PINK_SPIDER_INVENTORY);
 		}
 		throw Exceptions.newUnmatchedISE(sk);
 	}

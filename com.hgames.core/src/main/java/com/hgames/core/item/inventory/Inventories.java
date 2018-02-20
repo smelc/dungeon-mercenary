@@ -85,8 +85,15 @@ public class Inventories {
 	public static final IInventory SPIDER_EGG_INVENTORY = newEmptyInventory();
 
 	/* 4 -> 7. Mean of goblin and orc */
+	private static final IWeaponDamage SMALL_SPIDER_IWD = new IWeaponDamage.Dices(3, 4, 1);
 	public static final IInventory SPIDER_INVENTORY = newSingleWieldedWeaponInventory(
-			Weapons.newRunicsLessMonsterNoParryWeapon(new IWeaponDamage.Dices(3, 4, 1), false));
+			Weapons.newRunicsLessMonsterNoParryWeapon(SMALL_SPIDER_IWD, false));
+	/* 4 -> 7. Mean of goblin and orc */
+	public static final IInventory GREEN_SPIDER_INVENTORY = newSingleWieldedWeaponInventory(
+			Weapons.newSingleRunicMonsterNoParryWeapon(ORC_IWD, RunicKind.POISON, 4, false));
+	/* 4 -> 7. Mean of goblin and orc */
+	public static final IInventory PINK_SPIDER_INVENTORY = newSingleWieldedWeaponInventory(
+			Weapons.newSingleRunicMonsterNoParryWeapon(ORC_IWD, RunicKind.PARALYSIS, 4, false));
 
 	/* 7 -> 10 and poison + 7 -> 10 and paralysis */
 	public static final IInventory MOTHER_OF_SPIDERS_INVENTORY = newTwoWieldedWeaponsInventory(

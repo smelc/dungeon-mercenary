@@ -12,6 +12,7 @@ import com.hgames.lib.color.IColor;
  * @author smelC
  */
 public enum AnimateLightSourceKind {
+	PINK_ARCHER,
 	MASTER_OF_RATS,
 	/** Kind corresponding to {@link MKind#TOTEM_FURY} */
 	TOTEM_FURY,
@@ -26,6 +27,8 @@ public enum AnimateLightSourceKind {
 
 	public int getIntensity() {
 		switch (this) {
+		case PINK_ARCHER:
+			return 3;
 		case MASTER_OF_RATS:
 			return 5;
 		case TOTEM_FURY:
@@ -45,6 +48,7 @@ public enum AnimateLightSourceKind {
 		case TOTEM_REGENERATION:
 			return TotemKind.REGENERATION.getIColor();
 		case TOTEM_SLOWNESS:
+		case PINK_ARCHER:
 			return TotemKind.SLOWNESS.getIColor();
 		case TOTEM_HASTE:
 			return TotemKind.HASTE.getIColor();

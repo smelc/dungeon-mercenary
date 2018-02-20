@@ -7,9 +7,9 @@ import com.hgames.core.gridelement.IAnimate;
 import com.hgames.core.level.ILevelAddService;
 import com.hgames.core.level.Level;
 import com.hgames.core.monster.AI.AIState;
-import com.hgames.core.monster.mkinds.SpiderKind;
 import com.hgames.core.monster.MKind;
 import com.hgames.core.monster.MonstersFactory;
+import com.hgames.core.monster.mkinds.SpiderKind;
 import com.hgames.core.scheduling.MonsterTurnEvent;
 import com.hgames.lib.Arrays;
 import com.hgames.lib.Exceptions;
@@ -33,6 +33,8 @@ public class HatchingEggEffect extends Effect {
 		for (SpiderKind sk : SpiderKind.values()) {
 			switch (sk) {
 			case BLACK:
+			case GREEN:
+			case PINK:
 			case WHITE:
 				set.add(sk.toMKind());
 				continue;
