@@ -15,6 +15,7 @@ import static com.hgames.core.monster.MKind.GREEN_SPIDER;
 import static com.hgames.core.monster.MKind.KNIGHT;
 import static com.hgames.core.monster.MKind.KOBOLD;
 import static com.hgames.core.monster.MKind.KOBOLD_WIZARD;
+import static com.hgames.core.monster.MKind.MAGE_HUNTRESS;
 import static com.hgames.core.monster.MKind.MOTHER_OF_SPIDERS;
 import static com.hgames.core.monster.MKind.MOUNTAIN_TROLL;
 import static com.hgames.core.monster.MKind.MUD_GOLEM;
@@ -107,6 +108,8 @@ public class DMNewNewMonsterGenerator implements HMonstersGenerator, Serializabl
 
 	/** The disjunction of all possible totems */
 	private static final IMonstersGroupGenerator<MKind, IAnimate> TOTEMS;
+
+	// FIXME Add DEATH_MAGE
 
 	static {
 		final List<IMonstersGroupGenerator<MKind, IAnimate>> individualBabyDragons = Lists
@@ -333,6 +336,7 @@ public class DMNewNewMonsterGenerator implements HMonstersGenerator, Serializabl
 			table.add(roulette(GOBLIN, GOBLINS_SPICING), 3);
 			table.add(KNIGHT, 1);
 			table.add(KOBOLD, 1);
+			table.add(MAGE_HUNTRESS, 1);
 			table.add(roulette(ORC, or(ORC_CROSSBOWMAN, ORC_SHAMAN)), 4);
 			final IMonstersGroupGenerator<MKind, IAnimate> totemg = or(getTotemGroup(TotemAdorators.KOBOLDS),
 					getTotemGroup(TotemAdorators.GOBLINS));
@@ -345,6 +349,7 @@ public class DMNewNewMonsterGenerator implements HMonstersGenerator, Serializabl
 			table.add(CHAOS_FAIRY, 1);
 			table.add(roulette(GOBLIN, GOBLINS_SPICING), 1);
 			table.add(KNIGHT, 1);
+			table.add(MAGE_HUNTRESS, 1);
 			table.add(roulette(ORC, ORCS_SPICING), 4);
 			/* Baby dragons are still dangerous as this level, hence optional */
 			table.add(or(BABY_DRAGONS, WHITE_SPIDER), 1);
@@ -355,6 +360,7 @@ public class DMNewNewMonsterGenerator implements HMonstersGenerator, Serializabl
 			table.add(CHAOS_FAIRY, 1);
 			table.add(roulette(GOBLIN, GOBLINS_SPICING), 1);
 			table.add(KNIGHT, 1);
+			table.add(MAGE_HUNTRESS, 1);
 			table.add(roulette(ORC, ORCS_HOT_SPICING), 4);
 			table.add(or(BLACK_SPIDER, WHITE_SPIDER), 1);
 			return MonstersGenerator.create(or(table));
@@ -363,6 +369,7 @@ public class DMNewNewMonsterGenerator implements HMonstersGenerator, Serializabl
 			table.add(CHAOS_DWARF_HANDGUNNER, 1);
 			table.add(CHAOS_FAIRY, 1);
 			table.add(roulette(GOBLIN, or(GOBLIN_NINJA, GOBLIN_ASSASSIN)), 1);
+			table.add(MAGE_HUNTRESS, 1);
 			table.add(MUD_GOLEM, 2);
 			table.add(roulette(ORC, URUK_HAI), 4);
 			table.add(SMALL_SPIDERS, 1);

@@ -198,6 +198,8 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 			return solveFingerOfDeath();
 		case LAY_EGG:
 			return solveLayEgg();
+		case MAGIC_DRAIN:
+			return solveMagicDrain();
 		case PROTECTION:
 			return solveProtection();
 		case RAISE_SKELETON:
@@ -490,10 +492,88 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 		return true;
 	}
 
+	/** @return Whether the spell was cast */
+	protected boolean solveMagicDrain() {
+		final boolean player = attacker.isPlayer();
+		final Coord targetCoord = player ? target
+				: getTargetChooser().chooseTargetForOffensiveSpell(SpellKind.MAGIC_DRAIN.getRadius());
+		if (targetCoord == null && !player)
+			/* Monsters don't do useless casting */
+			return false;
+		final Level<?> attackerLevel = attacker.getLevel();
+		if (attackerLevel == null) {
+			assert false;
+			return false;
+		}
+		final /* @Nullable */ IAnimate spellTarget = attackerLevel.extras.getWalkerAt(targetCoord);
+		if (spellTarget == null && !player) {
+			assert false : "Monsters shouldn't pick useless cells when casting a spell";
+			return false;
+		}
+		int drained = 0;
+		if (spellTarget != null) {
+			final int spellLevel = spell.getEffectiveLevel();
+			if (spellTarget.isPlayer()) {
+				final List<Spell> spells = spellTarget.getInventory().getSpells();
+				if (spells != null) {
+					final int sz = spells.size();
+					for (int i = 0; i < sz && drained < spellLevel; i++) {
+						if (drain(spells.get(i)))
+							drained++;
+					}
+				}
+			} else {
+				final Attributes attrs = spellTarget.getAttributes();
+				if (attrs != null && attrs.hasSpellBook()) {
+					final SpellBook spellBook = attrs.getSpellBook();
+					final Iterator<Spell> it = spellBook.getSpells().iterator();
+					while (it.hasNext() && drained < spellLevel) {
+						if (drain(it.next()))
+							drained++;
+					}
+				}
+			}
+		}
+		final boolean result = player ? true : 0 < drained;
+		if (!result)
+			return false;
+		final boolean targetVisible = Boolean.TRUE
+				.equals(attackerLevel.getFovService().visibleByPlayersFOV(targetCoord));
+		if (targetVisible) {
+			final IAnimation animation = IAnimation.Sequence.createNineCircleGradient(attackerLevel, targetCoord,
+					spell.getSpellKind().getIColor(), Colors.WHITE, false);
+			if (spellTarget != null)
+				animation.setLockInputAndIgnoreScheduling();
+			addAnimation(animation);
+		}
+		final boolean attackerVisible = isAttackerVisible();
+		if (attackerVisible || (targetVisible && spellTarget != null && 0 < drained)) {
+			/*
+			 * We don't want !attackerVisible && 0 == drained, coz it means visible nothing
+			 * happens
+			 */
+			addInfo(game.getMessages().wavesHisHandAndCastsMagicDrainOn(attackerVisible ? attacker : null,
+					targetVisible ? spellTarget : null, drained));
+		}
+		return true;
+	}
+
+	/**  @return Whether there was some effect */
+	private boolean drain(/* @Nullable */ Spell sp) {
+		if (sp == null || sp.isBlank() || sp.getActualCooldown() == sp.getFormalCooldown()
+				|| /* draining yourself */ sp == spell)
+			return false;
+		else {
+			sp.drain();
+			return true;
+		}
+	}
+
 	protected boolean solveFireboltOrSlaying() {
 		final boolean player = attacker.isPlayer();
 		final Coord targetCoord = player ? target : getTargetChooser().chooseTargetForOffensiveSpell(spell.getRadius());
 		if (targetCoord == null && !player)
+			/* Monsters don't do useless casting */
 			return false;
 		final Level<?> attackerLevel = attacker.getLevel();
 		if (attackerLevel == null)

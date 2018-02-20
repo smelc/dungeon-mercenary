@@ -19,7 +19,6 @@ import com.hgames.core.ui.CommonMenuAction;
 import com.hgames.lib.Exceptions;
 import com.hgames.lib.color.Colors;
 import com.hgames.lib.color.IColor;
-import com.hgames.lib.color.ImmutableIColor;
 import com.hgames.rhogue.Tags;
 
 /**
@@ -35,8 +34,14 @@ public interface Spell extends Item, ItemWithRunics, DistanceItem, Serializable 
 	/** @return The level showed to the user */
 	public int getDisplayedLevel();
 
-	/** @return The level used to solve the spell */
+	/**
+	 * @return The level used to solve the spell, <i>most of the time<i>. Exceptions
+	 *         are tagged (SPELL-USE-DLEVEL) (but some of them are missing I
+	 *         believe).
+	 */
 	public int getEffectiveLevel();
+
+	public void drain();
 
 	public void recordCast(IAnimate caster);
 
@@ -83,7 +88,9 @@ public interface Spell extends Item, ItemWithRunics, DistanceItem, Serializable 
 	 */
 	public enum SpellKind {
 		/** Fury without the decrease of damages taken */
-		BLOOD_LUST, CRUMBLE_WALL, DRAGON_BREATH, DRAGON_SLAYING, FINGER_OF_DEATH, FIREBOLT, FORCE, HEALTH, LAY_EGG, LIGHTNING, PARALYSIS, POISON, PROTECTION, ORC_N_GOBS_N_TROLLS_SLAYING, QUIETUS, RAISE_SKELETON, SLOWNESS, UNDEAD_SLAYING, TELEPORTATION, VAMPIRISM;
+		BLOOD_LUST, CRUMBLE_WALL, DRAGON_BREATH, DRAGON_SLAYING, FINGER_OF_DEATH, FIREBOLT, FORCE, HEALTH, LAY_EGG, LIGHTNING,
+		/** Makes all spells need cooldown again */
+		MAGIC_DRAIN, PARALYSIS, POISON, PROTECTION, ORC_N_GOBS_N_TROLLS_SLAYING, QUIETUS, RAISE_SKELETON, SLOWNESS, UNDEAD_SLAYING, TELEPORTATION, VAMPIRISM;
 
 		static {
 			for (SpellKind sk : SpellKind.values()) {
@@ -107,6 +114,7 @@ public interface Spell extends Item, ItemWithRunics, DistanceItem, Serializable 
 			switch (this) {
 			case DRAGON_BREATH:
 			case LAY_EGG:
+			case MAGIC_DRAIN:
 				return true;
 			case BLOOD_LUST:
 			case CRUMBLE_WALL:
@@ -136,23 +144,22 @@ public interface Spell extends Item, ItemWithRunics, DistanceItem, Serializable 
 			case BLOOD_LUST:
 			case CRUMBLE_WALL:
 			case DRAGON_BREATH:
+			case DRAGON_SLAYING:
 			case LAY_EGG:
+			case LIGHTNING:
 			case FIREBOLT:
+			case FORCE:
+			case MAGIC_DRAIN:
+			case ORC_N_GOBS_N_TROLLS_SLAYING:
+			case POISON:
 			case SLOWNESS:
+			case UNDEAD_SLAYING:
+			case VAMPIRISM:
 				return 5 + 4;
 			case FINGER_OF_DEATH:
 			case RAISE_SKELETON:
 				// 16
 				return FIREBOLT.getCooldown() + 7;
-			case VAMPIRISM:
-				return 5 + 4;
-			case DRAGON_SLAYING:
-			case FORCE:
-			case LIGHTNING:
-			case ORC_N_GOBS_N_TROLLS_SLAYING:
-			case POISON:
-			case UNDEAD_SLAYING:
-				return 5 + 4;
 			case TELEPORTATION:
 				/*
 				 * Because it's quite a powerful spell (it is very versatile). Boosting it
@@ -187,6 +194,7 @@ public interface Spell extends Item, ItemWithRunics, DistanceItem, Serializable 
 			case HEALTH:
 			case LAY_EGG:
 			case LIGHTNING:
+			case MAGIC_DRAIN:
 			case ORC_N_GOBS_N_TROLLS_SLAYING:
 			case PARALYSIS:
 			case POISON:
@@ -212,6 +220,7 @@ public interface Spell extends Item, ItemWithRunics, DistanceItem, Serializable 
 				return 4;
 			case BLOOD_LUST:
 			case CRUMBLE_WALL:
+			case MAGIC_DRAIN:
 			case RAISE_SKELETON:
 				return 5 + 4;
 			case FIREBOLT:
@@ -243,6 +252,7 @@ public interface Spell extends Item, ItemWithRunics, DistanceItem, Serializable 
 			case FORCE:
 			case HEALTH:
 			case LIGHTNING:
+			case MAGIC_DRAIN:
 			case ORC_N_GOBS_N_TROLLS_SLAYING:
 			case PARALYSIS:
 			case POISON:
@@ -278,6 +288,7 @@ public interface Spell extends Item, ItemWithRunics, DistanceItem, Serializable 
 			case HEALTH:
 			case LAY_EGG:
 			case LIGHTNING:
+			case MAGIC_DRAIN:
 			case ORC_N_GOBS_N_TROLLS_SLAYING:
 			case PROTECTION:
 			case QUIETUS:
@@ -309,9 +320,10 @@ public interface Spell extends Item, ItemWithRunics, DistanceItem, Serializable 
 			case LIGHTNING:
 			case ORC_N_GOBS_N_TROLLS_SLAYING:
 			case UNDEAD_SLAYING:
-				/* Kind of for these last four */
+				/* Kind of for these last five */
 			case FORCE:
 			case HEALTH:
+			case MAGIC_DRAIN:
 			case PROTECTION:
 			case VAMPIRISM:
 				return true;
@@ -328,6 +340,7 @@ public interface Spell extends Item, ItemWithRunics, DistanceItem, Serializable 
 			case FINGER_OF_DEATH:
 			case HEALTH:
 			case LAY_EGG:
+			case MAGIC_DRAIN:
 			case PROTECTION:
 			case RAISE_SKELETON:
 			case SLOWNESS:
@@ -368,6 +381,7 @@ public interface Spell extends Item, ItemWithRunics, DistanceItem, Serializable 
 			case FINGER_OF_DEATH:
 			case FIREBOLT:
 			case HEALTH:
+			case MAGIC_DRAIN:
 			case PROTECTION:
 			case RAISE_SKELETON:
 			case SLOWNESS:
@@ -395,6 +409,7 @@ public interface Spell extends Item, ItemWithRunics, DistanceItem, Serializable 
 			case FIREBOLT:
 			case HEALTH:
 			case LAY_EGG:
+			case MAGIC_DRAIN:
 			case PROTECTION:
 			case RAISE_SKELETON:
 			case TELEPORTATION:
@@ -428,6 +443,7 @@ public interface Spell extends Item, ItemWithRunics, DistanceItem, Serializable 
 			case FINGER_OF_DEATH:
 			case HEALTH:
 			case LAY_EGG:
+			case MAGIC_DRAIN:
 			case PROTECTION:
 			case RAISE_SKELETON:
 			case TELEPORTATION:
@@ -451,8 +467,6 @@ public interface Spell extends Item, ItemWithRunics, DistanceItem, Serializable 
 			throw Utils.newUnmatchedISE(this);
 		}
 
-		private static final IColor TELEPORTATION_COLOR = new ImmutableIColor(0, 180, 255);
-
 		public IColor getIColor() {
 			switch (this) {
 			case BLOOD_LUST:
@@ -467,6 +481,8 @@ public interface Spell extends Item, ItemWithRunics, DistanceItem, Serializable 
 				return Colors.BLACK;
 			case HEALTH:
 				return Potion.HEALTH.getIColor();
+			case MAGIC_DRAIN:
+				return com.hgames.core.Colors.MAGIC_DRAIN;
 			case PROTECTION:
 				return com.hgames.core.Colors.PROTECTION;
 			case SLOWNESS:
@@ -474,7 +490,7 @@ public interface Spell extends Item, ItemWithRunics, DistanceItem, Serializable 
 			case RAISE_SKELETON:
 				return RunicKind.ofSpellKind(SpellKind.UNDEAD_SLAYING).getColor();
 			case TELEPORTATION:
-				return TELEPORTATION_COLOR;
+				return com.hgames.core.Colors.TELEPORTATION;
 			case DRAGON_SLAYING:
 			case FORCE:
 			case PARALYSIS:
@@ -502,6 +518,7 @@ public interface Spell extends Item, ItemWithRunics, DistanceItem, Serializable 
 			case FORCE:
 			case HEALTH:
 			case LIGHTNING:
+			case MAGIC_DRAIN:
 			case ORC_N_GOBS_N_TROLLS_SLAYING:
 			case PARALYSIS:
 			case POISON:
@@ -532,17 +549,16 @@ public interface Spell extends Item, ItemWithRunics, DistanceItem, Serializable 
 			case FINGER_OF_DEATH:
 			case FORCE:
 			case LAY_EGG:
+			case LIGHTNING:
+			case MAGIC_DRAIN:
 			case PARALYSIS:
 			case QUIETUS:
 			case RAISE_SKELETON:
 			case SLOWNESS:
 			case TELEPORTATION:
-				// Irrelevant
-				Global.errLog(Tags.GAME, "Requesting damages of " + sk);
+				Global.errLog(Tags.GAME,
+						"Requesting damages of " + sk + ". This is unexpected to do so via this method.");
 				return 0;
-			case LIGHTNING:
-				return 0;
-			// return LightningSolver.getLightningDamages(level);
 			case DRAGON_BREATH:
 				return getVanillaBreathDamage(level);
 			case DRAGON_SLAYING:
@@ -609,6 +625,7 @@ public interface Spell extends Item, ItemWithRunics, DistanceItem, Serializable 
 			case FIREBOLT:
 			case FORCE:
 			case LIGHTNING:
+			case MAGIC_DRAIN:
 			case ORC_N_GOBS_N_TROLLS_SLAYING:
 			case PARALYSIS:
 			case POISON:
@@ -639,6 +656,7 @@ public interface Spell extends Item, ItemWithRunics, DistanceItem, Serializable 
 			case HEALTH:
 			case LAY_EGG:
 			case LIGHTNING:
+			case MAGIC_DRAIN:
 			case ORC_N_GOBS_N_TROLLS_SLAYING:
 			case POISON:
 			case PROTECTION:
@@ -663,6 +681,7 @@ public interface Spell extends Item, ItemWithRunics, DistanceItem, Serializable 
 			case FINGER_OF_DEATH:
 			case FORCE:
 			case LAY_EGG:
+			case MAGIC_DRAIN:
 			case PARALYSIS:
 			case POISON:
 			case QUIETUS:
@@ -746,6 +765,7 @@ public interface Spell extends Item, ItemWithRunics, DistanceItem, Serializable 
 			case HEALTH:
 			case LAY_EGG:
 			case LIGHTNING:
+			case MAGIC_DRAIN:
 			case PARALYSIS:
 			case POISON:
 			case PROTECTION:

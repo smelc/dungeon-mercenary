@@ -165,6 +165,18 @@ public class EnglishMessagesTests {
 		System.out.println(msgs.youSearchYourPackForAMatchingKeyButCannotFindOne(1));
 		System.out.println(msgs.youSearchYourPackForAMatchingKeyButCannotFindOne(2));
 		System.out.println(msgs.youSearchYourPackForAMatchingKeyButCannotFindOne(3));
+		System.out.println("---");
+		System.out.println(msgs.wavesHisHandAndCastsMagicDrainOn(p1, p2, 0));
+		System.out.println(msgs.wavesHisHandAndCastsMagicDrainOn(p1, p2, 1));
+		System.out.println(msgs.wavesHisHandAndCastsMagicDrainOn(p1, sk, 0));
+		System.out.println(msgs.wavesHisHandAndCastsMagicDrainOn(p1, sk, 1));
+		System.out.println(msgs.wavesHisHandAndCastsMagicDrainOn(sk, p1, 0));
+		System.out.println(msgs.wavesHisHandAndCastsMagicDrainOn(sk, p1, 1));
+		System.out.println(msgs.wavesHisHandAndCastsMagicDrainOn(sk, rd, 1));
+		System.out.println(msgs.wavesHisHandAndCastsMagicDrainOn(null, rd, 1));
+		System.out.println(msgs.wavesHisHandAndCastsMagicDrainOn(rd, null, 1));
+		System.out.println(msgs.wavesHisHandAndCastsMagicDrainOn(p1, null, 0));
+		System.out.println(msgs.wavesHisHandAndCastsMagicDrainOn(null, p2, 1));
 	}
 
 }

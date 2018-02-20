@@ -39,6 +39,7 @@ public class Monsters {
 	static final int DRAGON_HEALTH = 150;
 	static final int SKELETON_HEALTH = GOBLIN_HEALTH;
 	static final int SPIDER_HEALTH = (GOBLIN_HEALTH + ORC_HEALTH) / 2;
+	static final int MAGE_HUNTRESS_HEALTH = SPIDER_HEALTH;
 	static final int RAT_HEALTH = 5;
 	static final int YOUNG_VAMPIRE_HEALTH = (ORC_HEALTH + OGRE_HEALTH) / 2;
 	static final int TOTEM_HEALTH = GOBLIN_HEALTH;

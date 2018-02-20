@@ -14,6 +14,7 @@ import com.hgames.core.attack.force.ForceSolver;
 import com.hgames.core.effect.EffectColorClient;
 import com.hgames.core.effect.EffectKind;
 import com.hgames.core.gridelement.IAnimate;
+import com.hgames.core.gridelement.npc.Gods;
 import com.hgames.core.item.IRunic.RunicKind;
 import com.hgames.core.item.spell.Spell;
 import com.hgames.core.item.spell.Spell.ProjectileSpellKind;
@@ -69,6 +70,9 @@ public class EnglishSpellsDescription {
 			break;
 		case LIGHTNING:
 			describeLightning(buf, spell);
+			break;
+		case MAGIC_DRAIN:
+			describeMagicDrain(buf, spell);
 			break;
 		case PARALYSIS:
 			describeParalysis(buf, booster, spell, thisOrYour);
@@ -152,6 +156,18 @@ public class EnglishSpellsDescription {
 				final IWeaponDamage damage = LightningSolver.getLightningDamages(effectiveLevel);
 				final IWeaponDamage nextDamage = LightningSolver.getLightningDamages(effectiveLevel + 1);
 				describeRangeDamageBoost(buf, rk, spell, damage, nextDamage, thisOrYour);
+				break;
+			}
+			case MAGIC_DRAIN: {
+				assert sk.damageVaries();
+				addBoostPrelude(buf, rk, spell, thisOrYour);
+				buf.addColoredText("increase the number of drained spells", POSITIVE);
+				buf.addText(" from ");
+				final int level = spell.getEffectiveLevel();
+				buf.addText(String.valueOf(level), POSITIVE);
+				buf.addText(" to ");
+				buf.addText(String.valueOf(level + 1), POSITIVE);
+				buf.addText(".");
 				break;
 			}
 			case FORCE: {
@@ -347,6 +363,29 @@ public class EnglishSpellsDescription {
 		buf.addColoredText(String.valueOf(nextDamage.getMax()), DAMAGE);
 		buf.addText(" damage");
 		buf.addText(".");
+	}
+
+	private static void describeMagicDrain(ColoredStringList<IColor> buf, Spell spell) {
+		final SpellKind sk = spell.getSpellKind();
+		assert sk == SpellKind.MAGIC_DRAIN;
+		buf.addText("This ");
+		addSpellLevel(buf, spell);
+		buf.addText(" spell of ");
+		buf.addColoredText("magic drain", sk.getIColor());
+		buf.addText(" was independently discovered by orcs shamans and by worshipers of the " + Gods.RUTHBAGA.present()
+				+ " goddess.");
+		buf.addEmptyLine();
+		buf.addText("When cast on a spellcaster, this spell ");
+		buf.addText("drains ", POSITIVE);
+		final int level = spell.getEffectiveLevel();
+		buf.addText(String.valueOf(level), POSITIVE);
+		buf.addText(" of the spellcaster's spells", POSITIVE);
+		buf.addText(", hereby forcing him to wait for the cooldown to wear down again.");
+		buf.addEmptyLine();
+		assert spell.getSpellKind().damageVaries();
+		buf.addText("Boosting this spell would make it drain ");
+		buf.addColoredText(String.valueOf(level + 1), POSITIVE);
+		buf.addText(" spells at once.");
 	}
 
 	private void describeParalysis(ColoredStringList<IColor> buf, RunicKind booster, Spell spell, boolean thisOrYour) {

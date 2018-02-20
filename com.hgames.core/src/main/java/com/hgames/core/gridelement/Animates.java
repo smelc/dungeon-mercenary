@@ -1,16 +1,20 @@
 package com.hgames.core.gridelement;
 
 import java.util.Collection;
+import java.util.List;
 
 import com.hgames.core.Colors;
 import com.hgames.core.Global;
 import com.hgames.core.Utils;
+import com.hgames.core.attack.SpellBook;
 import com.hgames.core.effect.Effect;
 import com.hgames.core.effect.EffectColorClient;
 import com.hgames.core.effect.EffectKind;
 import com.hgames.core.effect.HatchingEggEffect;
 import com.hgames.core.effect.ManyColorsEffect;
 import com.hgames.core.game.Game;
+import com.hgames.core.item.inventory.IInventory;
+import com.hgames.core.item.spell.Spell;
 import com.hgames.core.messages.IMessages;
 import com.hgames.core.monster.MKind;
 import com.hgames.core.mutprimitive.MutableInt;
@@ -82,6 +86,42 @@ public class Animates {
 			final IColor poisonLight = EffectKind.POISONED.toColor(attrs.getLevel(EffectKind.POISONED),
 					EffectColorClient.MAP_OVERLAY);
 			return ImmutableIColor.mean(paralysisLight, poisonLight);
+		}
+	}
+
+	/**
+	 * @param ae
+	 * @return The number of non-blank spells of {@code ae}.
+	 */
+	public static int getNbBrandedSpells(IAnimate ae) {
+		if (ae.isPlayer()) {
+			final IInventory inventory = ae.getInventory();
+			if (inventory == null)
+				return 0;
+			final List<Spell> spells = inventory.getSpells();
+			if (spells == null)
+				return 0;
+			int result = 0;
+			final int sz = spells.size();
+			for (int i = 0; i < sz; i++) {
+				final Spell spell = spells.get(i);
+				if (spell != null && !spell.isBlank())
+					result++;
+			}
+			return result;
+		} else {
+			final Attributes attrs = ae.getAttributes();
+			if (attrs == null)
+				return 0;
+			final SpellBook spellBook = attrs.getSpellBook();
+			if (spellBook == null || spellBook.isEmpty())
+				return 0;
+			int result = 0;
+			for (Spell spell : spellBook.getSpells()) {
+				if (spell != null && !spell.isBlank())
+					result++;
+			}
+			return result;
 		}
 	}
 

@@ -34,7 +34,7 @@ import squidpony.squidmath.IRNG;
 public enum MKind implements IMonstersGenerator<MKind, IAnimate>, IMonstersGroupGenerator<MKind, IAnimate> {
 	/*
 	 * When this enum is completed, think about completing
-	 * IAnimate::isMostlyContactFighter.
+	 * Animate::isMostlyContactFighter.
 	 */
 	/** Archer with a bow of force, and that defends a reward */
 	PINK_ARCHER, CHAOS_DANCER, CHAOS_DOG, CHAOS_DWARF_HANDGUNNER, CHAOS_FAIRY, DEATH_MAGE,

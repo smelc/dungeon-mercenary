@@ -12,6 +12,7 @@ import com.hgames.core.effect.EffectKind;
 import com.hgames.core.effect.ProtectionEffect;
 import com.hgames.core.game.Game;
 import com.hgames.core.grid.Grid;
+import com.hgames.core.gridelement.Animates;
 import com.hgames.core.gridelement.Attributes;
 import com.hgames.core.gridelement.IAnimate;
 import com.hgames.core.gridelement.IMapCell;
@@ -146,6 +147,7 @@ public final class MonsterSpellTargetChooser {
 				case DRAGON_SLAYING:
 				case FORCE:
 				case LIGHTNING:
+				case MAGIC_DRAIN:
 				case ORC_N_GOBS_N_TROLLS_SLAYING:
 				case PARALYSIS:
 				case POISON:
@@ -218,8 +220,8 @@ public final class MonsterSpellTargetChooser {
 			/* Cannot do */
 			return null;
 
-		if (target != null && 0 <= priorityAsTargetForOffensiveSpell(target.getLevel(), target.toCoord())
-				&& !ruledOutByRadiusOrImmunity(rk, radius, target))
+		if (target != null && 0 <= priorityAsTargetForOffensiveSpell(target)
+				&& !ruledOutByRadiusOrImmunityOrSomethingElse(rk, radius, target))
 			return target.toCoord();
 
 		/* Try to find another target */
@@ -233,8 +235,8 @@ public final class MonsterSpellTargetChooser {
 			final IAnimate a = level.extras.getWalkerAt(next);
 			assert next.equals(a.toCoord());
 			/* Checks LOS and beamibility if required */
-			final int locprio = priorityAsTargetForOffensiveSpell(a.getLevel(), next);
-			if (0 <= locprio && !ruledOutByRadiusOrImmunity(rk, radius, a))
+			final int locprio = priorityAsTargetForOffensiveSpell(a);
+			if (0 <= locprio && !ruledOutByRadiusOrImmunityOrSomethingElse(rk, radius, a))
 				PCELL.union(next, locprio);
 		}
 		return PCELL.get();
@@ -275,8 +277,8 @@ public final class MonsterSpellTargetChooser {
 			/* Cannot do */
 			return null;
 
-		if (target != null && 0 <= priorityAsTargetForOffensiveSpell(target.getLevel(), target.toCoord())
-				&& !ruledOutByRadiusOrImmunity(rk, 1, target))
+		if (target != null && 0 <= priorityAsTargetForOffensiveSpell(target)
+				&& !ruledOutByRadiusOrImmunityOrSomethingElse(rk, 1, target))
 			return target.toCoord();
 
 		/* Try to find another target */
@@ -384,7 +386,7 @@ public final class MonsterSpellTargetChooser {
 		throw Utils.newUnmatchedMapCellKind(mc);
 	}
 
-	private boolean ruledOutByRadiusOrImmunity(RunicKind rk, int radius, IAnimate animate) {
+	private boolean ruledOutByRadiusOrImmunityOrSomethingElse(RunicKind rk, int radius, IAnimate animate) {
 		if (0 <= radius) {
 			/* Something to check */
 			final Level<?> level = animate.getLevel();
@@ -404,25 +406,53 @@ public final class MonsterSpellTargetChooser {
 		if (rk != null && animate.isImmuneTo(rk, false))
 			return true;
 
+		switch (spell.getSpellKind()) {
+		case MAGIC_DRAIN:
+			if (Animates.getNbBrandedSpells(animate) <= 0)
+				return true;
+			break;
+		case BLOOD_LUST:
+		case CRUMBLE_WALL:
+		case DRAGON_BREATH:
+		case DRAGON_SLAYING:
+		case FINGER_OF_DEATH:
+		case FIREBOLT:
+		case FORCE:
+		case HEALTH:
+		case LAY_EGG:
+		case LIGHTNING:
+		case ORC_N_GOBS_N_TROLLS_SLAYING:
+		case PARALYSIS:
+		case POISON:
+		case PROTECTION:
+		case QUIETUS:
+		case RAISE_SKELETON:
+		case SLOWNESS:
+		case TELEPORTATION:
+		case UNDEAD_SLAYING:
+		case VAMPIRISM:
+			/* Nothing special or irrelevant */
+			break;
+		}
+
 		return false;
 	}
 
 	/**
-	 * This method checks that there's a free beam path to {@code candidate} if the
-	 * spell needs LOS.
+	 * This method checks that there's a free beam path to {@code attacked} if the
+	 * spell needs LOS, as well as doing some priority computing.
 	 * 
-	 * @param cl
-	 *            The level of {@code cc}
-	 * @param cc
+	 * @param attacked
 	 *            The candidate target
 	 */
-	private int priorityAsTargetForOffensiveSpell(Level<?> cl, Coord cc) {
+	private int priorityAsTargetForOffensiveSpell(IAnimate attacked) {
 		final SpellKind kind = spell.getSpellKind();
 		if (kind == null) {
 			assert false;
 			return -1;
 		}
 		final Coord ac = attacker.toCoord();
+		final Coord cc = attacked.toCoord();
 		final double distance = ac.distance(cc);
 		if (attacker.getSightDistance() < distance)
 			return -1;
@@ -430,10 +460,50 @@ public final class MonsterSpellTargetChooser {
 			/* Too far */
 			return -1;
 		final Level<?> level = attacker.getLevel();
-		assert level == cl;
+		assert attacked.getLevel() == level;
 		if (kind.needLOS() && !canFireBeam(cc))
 			return -1;
-		return (int) Math.floor(distance);
+		int base = (int) Math.floor(distance);
+
+		switch (spell.getSpellKind()) {
+		case MAGIC_DRAIN:
+			/*
+			 * We do this computation even if this leaks info from the player to the casting
+			 * monster; because we want the caster to target spellcasters, otherwise the
+			 * spell is useless (as opposed to say, firebolt, which is always useful to cast
+			 * on an opponent).
+			 */
+			base -= Animates.getNbBrandedSpells(attacked);
+			if (base < 0)
+				base = 0;
+			break;
+		case BLOOD_LUST:
+		case HEALTH:
+		case PROTECTION:
+			Global.errLog(Tags.GAME, "Unexpected offensive spell: " + spell.getSpellKind());
+			break;
+		case CRUMBLE_WALL:
+		case DRAGON_BREATH:
+		case DRAGON_SLAYING:
+		case FINGER_OF_DEATH:
+		case FIREBOLT:
+		case FORCE:
+		case LAY_EGG:
+		case LIGHTNING:
+		case ORC_N_GOBS_N_TROLLS_SLAYING:
+		case PARALYSIS:
+		case POISON:
+		case QUIETUS:
+		case RAISE_SKELETON:
+		case SLOWNESS:
+		case TELEPORTATION:
+		case UNDEAD_SLAYING:
+		case VAMPIRISM:
+			/* Nothing special */
+			break;
+		}
+
+		return base;
 	}
 
 	private boolean canFireBeam(Coord beamTarget) {

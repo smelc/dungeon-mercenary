@@ -223,4 +223,13 @@ public class Inventories {
 			inventory.addPotion(Potion.HEALTH);
 		return inventory.buildSimpleTight();
 	}
+
+	public static IInventory getMageHuntressInventory() {
+		final InventoryBuilder inventory = InventoryBuilder.create();
+		inventory.addWeapon(WeaponImpl.create(WeaponKind.MONSTER_ONLY, SMALL_SPIDER_IWD));
+		inventory.addWeapon(WeaponImpl.create(WeaponKind.MONSTER_ONLY, SMALL_SPIDER_IWD));
+		inventory.addArmor(ArmorImpl.create(ArmorKind.LEATHER));
+		inventory.addPotion(Potion.FURY);
+		return inventory.buildSimpleTight();
+	}
 }

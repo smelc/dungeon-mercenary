@@ -802,7 +802,7 @@ public interface HColorCenter<T> extends IColorCenter<T> {
 				return goldDragon;
 			case FAIRY:
 			case MAGE_HUNTRESS:
-				return get(Potion.LIFE.getIColor());
+				return get(Colors.MAGIC_DRAIN);
 			case KNIGHT:
 				return knight;
 			case BLUE_KNIGHT:

@@ -167,6 +167,7 @@ public interface IRunic extends Item {
 			case FIREBOLT:
 			case HEALTH:
 			case LAY_EGG:
+			case MAGIC_DRAIN:
 			case PROTECTION:
 			case RAISE_SKELETON:
 			case SLOWNESS:

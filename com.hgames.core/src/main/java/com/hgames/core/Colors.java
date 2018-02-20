@@ -30,6 +30,7 @@ public class Colors {
 	public static final IColor HATCHING_LAYING_EGG_LEFT = ImmutableIColor.newOpaque(54, 202, 55);
 	public static final IColor HATCHING_LAYING_EGG_RIGHT = ImmutableIColor.newOpaque(47, 108, 47);
 	public static final IColor LIFE = new ImmutableIColor(22, 205, 0);
+	public static final IColor MAGIC_DRAIN = ImmutableIColor.newOpaque(255, 32, 32);
 	public static final IColor[] MANY_COLORS;
 	public static final IColor MANY_COLORS_RIGHT = ImmutableIColor.newOpaque(204, 204, 204);
 	public static final IColor MESSAGES_REDISH = new ImmutableIColor(207, 56, 56);
@@ -55,6 +56,7 @@ public class Colors {
 	public static final IColor TELEPATHY = new ImmutableIColor(25, 75, 215);
 	public static final IColor TELEPATHY_LEFT = new ImmutableIColor(40, 86, 219);
 	public static final IColor TELEPATHY_RIGHT = new ImmutableIColor(20, 45, 116);
+	public static final IColor TELEPORTATION = new ImmutableIColor(0, 180, 255);
 	public static final IColor TOMBS = ImmutableIColor.newUniformOpaque(65);
 	public static final IColor TORCHES = new ImmutableIColor(255, 0, 0);
 	public static final IColor TOUGHNESS = new ImmutableIColor(255, 93, 0);

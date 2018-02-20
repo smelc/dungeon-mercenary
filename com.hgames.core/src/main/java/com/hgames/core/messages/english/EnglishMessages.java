@@ -709,6 +709,8 @@ public final class EnglishMessages extends MessagesSkeleton {
 			return result.toString();
 		case CHAOS_DWARF_HANDGUNNER:
 			return "chaos dwarf handgunners";
+		case MAGE_HUNTRESS:
+			return "mage huntresses";
 		case MASTER_OF_RATS:
 			return "masters of rats";
 		case MOTHER_OF_SPIDERS:
@@ -744,7 +746,6 @@ public final class EnglishMessages extends MessagesSkeleton {
 		case BLUE_KNIGHT:
 		case KOBOLD:
 		case KOBOLD_WIZARD:
-		case MAGE_HUNTRESS:
 		case MOUNTAIN_TROLL:
 		case MUD_GOLEM:
 		case OGRE:
@@ -3451,6 +3452,39 @@ public final class EnglishMessages extends MessagesSkeleton {
 	}
 
 	@Override
+	public String wavesHisHandAndCastsMagicDrainOn(/* @Nullable */ IAnimate caster, /* @Nullable */ IAnimate target,
+			int drained) {
+		if (caster == null && target == null) {
+			assert false;
+			return "";
+		}
+
+		final StringBuilder result;
+		if (caster == null) {
+			assert 0 < drained;
+			result = new StringBuilder();
+		} else {
+			final boolean finalDot = target == null || drained == 0;
+			result = wavesHisHands(caster, finalDot);
+			if (finalDot)
+				return result.toString();
+			result.append(" and ");
+		}
+		final boolean capitalizeFirst = result.length() == 0;
+		if (target.isPlayer())
+			result.append(capitalizeFirst("your", capitalizeFirst));
+		else if (caster == target)
+			result.append(capitalizeFirst(toPossessive(getGender(target.getMonsterKind())), capitalizeFirst));
+		else {
+			result.append(capitalizeFirst("the ", capitalizeFirst));
+			result.append(presentMonsterKind(target.getMonsterKind()));
+			result.append("'s");
+		}
+		result.append(" spells are drained.");
+		return result.toString();
+	}
+
+	@Override
 	public String wavesHisHandAndAFooBloodLustGetsDecupled(/* @Nullable */ IAnimate caster,
 			/* @Nullable */ IAnimate target) {
 		if (caster == null && target == null) {
@@ -4160,6 +4194,8 @@ public final class EnglishMessages extends MessagesSkeleton {
 			return "firebolt";
 		case HEALTH:
 			return "health";
+		case MAGIC_DRAIN:
+			return "magic drain";
 		case PROTECTION:
 			return "protection";
 		case SLOWNESS:
@@ -4440,47 +4476,66 @@ public final class EnglishMessages extends MessagesSkeleton {
 		throw Utils.newUnmatchedISE(ik);
 	}
 
-	private static String colorOf(IRunic.RunicKind rKind, boolean adjective) {
-		switch (rKind) {
-		case DRAGON_SLAYING:
-			return adjective ? "golden" : "gold";
-		case FORCE:
-			return "pink";
-		case LIGHTNING:
-			return "blue";
-		case POISON:
-			return "green";
-		case QUIETUS:
-			return "purple";
-		case VAMPIRISM:
-			return "red";
-		case VANILLA:
-			return "white";
-		case UNDEAD_SLAYING:
-			return "grey";
-		case ORC_N_GOBS_N_TROLLS_SLAYING:
-			return "green";
-		case PARALYSIS:
-			return "pink";
-		// case TROLL_SLAYING:
-		// return "dark green";
-		}
-		throw Exceptions.newUnmatchedISE(rKind);
+	private String getSimpleBoBNounPhrase(BombOrBarrel bob) {
+		return en_presentBombKind(bob.getBombKind()) + " " + (bob.isBombOrIsBarrel() ? "bomb" : "barrel");
 	}
 
-	private static String colorOf(DragonColor dragonColor, boolean adjective) {
-		switch (dragonColor) {
-		case BLACK:
-			return "black";
-		case BLUE:
-		case GREEN:
-			return colorOf(dragonColor.toRunic(), adjective);
-		case GOLD:
-			return colorOf(RunicKind.DRAGON_SLAYING, adjective);
-		case RED:
-			return "red";
+	private String getSimpleNounPhrase(Item item) {
+		switch (item.getItemKind()) {
+		case BOMB:
+			return getSimpleBoBNounPhrase((Bomb) item);
+		case MISC:
+			final MiscItem mi = (MiscItem) item;
+			switch (mi.getMiscItemKind()) {
+			case KEY:
+				return "key";
+			}
+			throw Exceptions.newUnmatchedISE(mi.getMiscItemKind());
+		case RING:
+			return en_presentRingKind(((Ring) item).getRingKind()) + " ring";
+		case RUNIC:
+			return presentRunicKind(((IRunic) item).getRunicKind()) + " runic";
+		case SHIELD:
+			return en_presentShieldKind(((Shield) item).getShieldKind());
+		case SPELL: {
+			return en_presentSpellKind(((Spell) item).getSpellKind()) + " spell";
 		}
-		throw Exceptions.newUnmatchedISE(dragonColor);
+		case WEAPON:
+			return en_presentWeaponKind(((Weapon) item).getWeaponKind());
+		case POTION:
+			return en_presentPotion((Potion) item) + " " + "potion";
+		case ARMOR:
+			return en_presentArmorKind(((Armor) item).getArmorKind());
+		}
+		throw Exceptions.newUnmatchedISE(item.getItemKind());
+	}
+
+	private String toComplementPronoun(Gender gender) {
+		switch (gender) {
+		case FEMALE:
+			return "her";
+		case MALE:
+			return "him";
+		case NEUTRAL:
+			return "it";
+		}
+		throw Utils.newUnmatchedISE(gender);
+	}
+
+	private String toPossessive(Gender gender) {
+		switch (gender) {
+		case FEMALE:
+			return "her";
+		case MALE:
+			return "his";
+		case NEUTRAL:
+			return "its";
+		}
+		throw Utils.newUnmatchedISE(gender);
+	}
+
+	public static String toSubjectPronoun(MKind mk, boolean capitalize) {
+		return toSubjectPronoun(getGender(mk), capitalize);
 	}
 
 	static String staticPresentMonsterKind(MKind mkind) {
@@ -4531,7 +4586,7 @@ public final class EnglishMessages extends MessagesSkeleton {
 		case BLUE_KNIGHT:
 			return "blue knight";
 		case MAGE_HUNTRESS:
-			return "mage hunter";
+			return "mage huntress";
 		case MUD_GOLEM:
 			return "mud golem";
 		case KOBOLD:
@@ -4637,49 +4692,47 @@ public final class EnglishMessages extends MessagesSkeleton {
 		return c == 'a' || c == 'e' || c == 'i' || c == 'o' || c == 'u' || c == 'y';
 	}
 
-	static String toSubjectPronoun(MKind mk, boolean capitalize) {
-		return toSubjectPronoun(getGender(mk), capitalize);
-	}
-
-	private boolean endsWithS(String s) {
-		if (s.isEmpty())
-			return false;
-		final char last = s.charAt(s.length() - 1);
-		return last == 's' || last == 'S';
-	}
-
-	private String getSimpleBoBNounPhrase(BombOrBarrel bob) {
-		return en_presentBombKind(bob.getBombKind()) + " " + (bob.isBombOrIsBarrel() ? "bomb" : "barrel");
-	}
-
-	private String getSimpleNounPhrase(Item item) {
-		switch (item.getItemKind()) {
-		case BOMB:
-			return getSimpleBoBNounPhrase((Bomb) item);
-		case MISC:
-			final MiscItem mi = (MiscItem) item;
-			switch (mi.getMiscItemKind()) {
-			case KEY:
-				return "key";
-			}
-			throw Exceptions.newUnmatchedISE(mi.getMiscItemKind());
-		case RING:
-			return en_presentRingKind(((Ring) item).getRingKind()) + " ring";
-		case RUNIC:
-			return presentRunicKind(((IRunic) item).getRunicKind()) + " runic";
-		case SHIELD:
-			return en_presentShieldKind(((Shield) item).getShieldKind());
-		case SPELL: {
-			return en_presentSpellKind(((Spell) item).getSpellKind()) + " spell";
+	private static String colorOf(IRunic.RunicKind rKind, boolean adjective) {
+		switch (rKind) {
+		case DRAGON_SLAYING:
+			return adjective ? "golden" : "gold";
+		case FORCE:
+			return "pink";
+		case LIGHTNING:
+			return "blue";
+		case POISON:
+			return "green";
+		case QUIETUS:
+			return "purple";
+		case VAMPIRISM:
+			return "red";
+		case VANILLA:
+			return "white";
+		case UNDEAD_SLAYING:
+			return "grey";
+		case ORC_N_GOBS_N_TROLLS_SLAYING:
+			return "green";
+		case PARALYSIS:
+			return "pink";
+		// case TROLL_SLAYING:
+		// return "dark green";
 		}
-		case WEAPON:
-			return en_presentWeaponKind(((Weapon) item).getWeaponKind());
-		case POTION:
-			return en_presentPotion((Potion) item) + " " + "potion";
-		case ARMOR:
-			return en_presentArmorKind(((Armor) item).getArmorKind());
+		throw Exceptions.newUnmatchedISE(rKind);
+	}
+
+	private static String colorOf(DragonColor dragonColor, boolean adjective) {
+		switch (dragonColor) {
+		case BLACK:
+			return "black";
+		case BLUE:
+		case GREEN:
+			return colorOf(dragonColor.toRunic(), adjective);
+		case GOLD:
+			return colorOf(RunicKind.DRAGON_SLAYING, adjective);
+		case RED:
+			return "red";
 		}
-		throw Exceptions.newUnmatchedISE(item.getItemKind());
+		throw Exceptions.newUnmatchedISE(dragonColor);
 	}
 
 	private static final Gender getGender(final MKind kind) {
@@ -4760,28 +4813,11 @@ public final class EnglishMessages extends MessagesSkeleton {
 		throw Utils.newUnmatchedISE(gender);
 	}
 
-	private String toComplementPronoun(Gender gender) {
-		switch (gender) {
-		case FEMALE:
-			return "her";
-		case MALE:
-			return "him";
-		case NEUTRAL:
-			return "it";
-		}
-		throw Utils.newUnmatchedISE(gender);
-	}
-
-	private String toPossessive(Gender gender) {
-		switch (gender) {
-		case FEMALE:
-			return "her";
-		case MALE:
-			return "his";
-		case NEUTRAL:
-			return "its";
-		}
-		throw Utils.newUnmatchedISE(gender);
+	private static boolean endsWithS(String s) {
+		if (s.isEmpty())
+			return false;
+		final char last = s.charAt(s.length() - 1);
+		return last == 's' || last == 'S';
 	}
 
 	private static final String capitalizeFirst(String s, boolean capitalize) {

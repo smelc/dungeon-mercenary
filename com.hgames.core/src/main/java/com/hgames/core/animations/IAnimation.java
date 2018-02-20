@@ -368,15 +368,71 @@ public interface IAnimation {
 		 * @param animations
 		 *            All these animations must be in {@code level}.
 		 */
-		public static IAnimation create(List<? extends IAnimation> animations) {
-			switch (animations.size()) {
+		public static IAnimation create(/* @Nullable */ List<? extends IAnimation> animations) {
+			final int sz = animations == null ? 0 : animations.size();
+			switch (sz) {
 			case 0:
 				return new Nop();
 			case 1:
-				return animations.iterator().next();
+				return animations.get(0);
 			default:
 				return new IAnimation.Sequence(animations);
 			}
+		}
+
+		@Deprecated
+		public static IAnimation createClock(Level<?> level, Coord center, IColor tinter, boolean counterClockWise,
+				boolean filterWalls) {
+			return createClock(level, DEFAULT_NINE_SPARKS_ATOM_DURATION, center, tinter, null, counterClockWise,
+					filterWalls);
+		}
+
+		/**
+		 * An animation like this:
+		 * 
+		 * <pre>
+		 *   X     X    X               X
+		 *  c      c     c     XcX     c
+		 * X       X      X           X
+		 * </pre>
+		 * 
+		 * It doesn't look good I guess because the opposite tint is erased when
+		 * circling.
+		 * 
+		 * @param level
+		 * @param atomDuration
+		 * @param center
+		 *            The center cell
+		 * @param tinter
+		 *            The color of tintering
+		 * @param start
+		 *            The starting direction (north east or south west in the example).
+		 *            Defaulted to {@link
+		 * @return The animation
+		 */
+		@Deprecated
+		public static IAnimation createClock(Level<?> level, float atomDuration, Coord center, IColor tinter,
+				/* @Nullable */ Direction start, boolean counterClockWise, boolean filterWalls) {
+			final Direction start_ = start == null ? Direction.UP_RIGHT : start;
+			boolean init = true;
+			Direction now = start_;
+			final List<IAnimation> atoms = new ArrayList<IAnimation>(5);
+			while (init || now != start_) {
+				final Coord c1 = center.translate(now);
+				final IAnimation a1 = level.grid.isInGrid(c1)
+						? new IAnimation.Tint(level, atomDuration, c1, tinter, filterWalls)
+						: null;
+				final Coord c2 = center.translate(now.opposite());
+				final IAnimation a2 = level.grid.isInGrid(c2)
+						? new IAnimation.Tint(level, atomDuration, c2, tinter, filterWalls)
+						: null;
+				init &= false;
+				final IAnimation parallel = IAnimation.Parallel.create(a1, a2);
+				if (parallel != null)
+					atoms.add(parallel);
+				now = counterClockWise ? now.counterClockwise() : now.clockwise();
+			}
+			return IAnimation.Sequence.create(atoms);
 		}
 
 		/**
@@ -547,14 +603,15 @@ public interface IAnimation {
 			return "(" + com.hgames.lib.Strings.join(subs, " || ") + ")";
 		}
 
-		public static IAnimation create(IAnimation first, IAnimation second) {
+		public static /* @Nullable */ IAnimation create(/* @Nullable */ IAnimation first,
+				/* @Nullable */ IAnimation second) {
+			if (first == null)
+				return second;
+			if (second == null)
+				return first;
 			final List<IAnimation> list = new ArrayList<IAnimation>(2);
-			if (first != null)
-				/* Defense */
-				list.add(first);
-			if (second != null)
-				/* Defense */
-				list.add(second);
+			list.add(first);
+			list.add(second);
 			return create(list);
 		}
 

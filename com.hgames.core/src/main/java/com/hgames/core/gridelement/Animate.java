@@ -190,6 +190,7 @@ public final class Animate implements IAnimate {
 		case GREEN_DRAGON:
 		case RED_DRAGON:
 		case BLUE_KNIGHT:
+		case MAGE_HUNTRESS:
 		case YOUNG_VAMPIRE:
 			/* Those have a spellbook, but are nonetheless contact fighters */
 			return true;
@@ -217,7 +218,6 @@ public final class Animate implements IAnimate {
 		case KOBOLD_WIZARD:
 		case MASTER_OF_RATS:
 		case MOUNTAIN_TROLL:
-		case MAGE_HUNTRESS:
 		case MUD_GOLEM:
 		case OGRE:
 		case OGRE_ARTILLERYMAN:

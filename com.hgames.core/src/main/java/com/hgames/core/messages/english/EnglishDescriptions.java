@@ -277,7 +277,9 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 			final float smax = sweapon == null ? 0 : sweapon.getMaxDamage(strength);
 			final int dmin = (int) Math.floor(fmin + smin);
 			final int dmax = (int) Math.ceil(fmax + smax);
-			result.addText(" It deals ");
+			result.addText(" ");
+			result.addText(EnglishMessages.toSubjectPronoun(mk, true));
+			result.addText(" deals ");
 			final IColoredString<IColor> sub = IColoredString.Impl.create();
 			describeDamage(sub, dmin, dmax);
 			result.addText(sub);

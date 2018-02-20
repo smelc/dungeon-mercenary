@@ -825,6 +825,19 @@ public interface IMessages extends com.hgames.rhogue.messages.IMessages {
 	public String wavesHisHandAndAFooAppear(/* @Nullable */ IAnimate caster, /* @Nullable */ MKind appear);
 
 	/**
+	 * Either {@code caster} or {@code target} is guaranteed to be non null.
+	 * 
+	 * @param caster
+	 *            The caster, if visible
+	 * @param target
+	 *            The target, if visible
+	 * @param drained
+	 *            The number of spells drained. May be 0 (iff caster != null).
+	 */
+	public String wavesHisHandAndCastsMagicDrainOn(/* @Nullable */ IAnimate caster, /* @Nullable */ IAnimate target,
+			int drained);
+
+	/**
 	 * @param caster
 	 *            The caster if visible.
 	 * @param target
@@ -968,7 +981,6 @@ public interface IMessages extends com.hgames.rhogue.messages.IMessages {
 	 *         is {@code 0}.
 	 */
 	public String someShieldKind(int level, ShieldKind sKind);
-
 
 	/**
 	 * @param level

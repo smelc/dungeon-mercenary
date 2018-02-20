@@ -117,6 +117,8 @@ public final class MonstersFactory
 			return newGoblinKingOrQueen(team, false, mas);
 		case KNIGHT:
 			return newKnight(team, mas);
+		case MAGE_HUNTRESS:
+			return newMageHuntress(team, mas);
 		case MUD_GOLEM:
 			return newMudGolem(team, mas);
 		case KOBOLD:
@@ -147,8 +149,10 @@ public final class MonstersFactory
 		case SKELETON:
 			return newSkeleton(team, mas);
 		case BLACK_SPIDER:
+		case GREEN_SPIDER:
 		case SPIDER_EGG:
 		case MOTHER_OF_SPIDERS:
+		case PINK_SPIDER:
 		case WHITE_SPIDER:
 			return newSpider(team, SpiderKind.of(mkind), mas);
 		case TOTEM_FURY:
@@ -281,6 +285,14 @@ public final class MonstersFactory
 	/** @return A knight at (0, 0). */
 	private IAnimate newKnight(Team team, AI mas) {
 		return build(IRace.HUMAN_KNIGHT, team, MKind.KNIGHT, Monsters.KNIGHT_HEALTH, mas, null,
+				Inventories.getKnightInventory(null));
+	}
+
+	/** @return A mage huntress at (0, 0). */
+	private IAnimate newMageHuntress(Team team, AI mas) {
+		final MKind mkind = MKind.MAGE_HUNTRESS;
+		final Attributes attrs = new Attributes(mkind, SpellBook.createMageHuntressSpellBook());
+		return build(IRace.HUMAN, team, mkind, Monsters.MAGE_HUNTRESS_HEALTH, mas, attrs,
 				Inventories.getKnightInventory(null));
 	}
 

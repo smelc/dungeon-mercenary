@@ -50,6 +50,7 @@ public class SpellPreview {
 		case BLOOD_LUST:
 		case FINGER_OF_DEATH:
 		case HEALTH:
+		case MAGIC_DRAIN:
 		case PROTECTION:
 		case SLOWNESS:
 			/* walker, !door, !barrel, !item, !parchment */

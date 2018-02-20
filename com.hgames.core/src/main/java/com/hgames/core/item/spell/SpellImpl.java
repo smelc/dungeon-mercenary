@@ -1,7 +1,6 @@
 package com.hgames.core.item.spell;
 
 import com.hgames.core.Global;
-import com.hgames.core.Utils;
 import com.hgames.core.grid.Constants;
 import com.hgames.core.gridelement.IAnimate;
 import com.hgames.core.item.IRunic.RunicKind;
@@ -47,32 +46,11 @@ public final class SpellImpl extends Item.SkeletonWithBoostRunics implements Spe
 		if (spellKind == null)
 			return Constants.BLANK_SPELL;
 		else {
-			switch (spellKind) {
-			case BLOOD_LUST:
-			case CRUMBLE_WALL:
-			case FINGER_OF_DEATH:
-			case LAY_EGG:
+			if (!spellKind.canBeGenerated())
 				return Constants.NON_GENERATED_SPELL;
-			case DRAGON_BREATH:
-			case RAISE_SKELETON:
-			case FIREBOLT:
-			case HEALTH:
-			case PROTECTION:
-			case SLOWNESS:
-			case TELEPORTATION:
+			if (RunicKind.ofSpellKind(spellKind) == null)
 				return Constants.NON_RUNE_SPELL;
-			case DRAGON_SLAYING:
-			case FORCE:
-			case LIGHTNING:
-			case ORC_N_GOBS_N_TROLLS_SLAYING:
-			case PARALYSIS:
-			case POISON:
-			case QUIETUS:
-			case UNDEAD_SLAYING:
-			case VAMPIRISM:
-				return Constants.RUNE_SPELL;
-			}
-			throw Utils.newUnmatchedISE(spellKind);
+			return Constants.RUNE_SPELL;
 		}
 	}
 
@@ -186,10 +164,15 @@ public final class SpellImpl extends Item.SkeletonWithBoostRunics implements Spe
 	}
 
 	@Override
+	public void drain() {
+		this.cooldown = getFormalCooldown();
+	}
+
+	@Override
 	public void recordCast(IAnimate caster) {
 		if (0 < cooldown)
 			Global.errLog(Tags.GAME, "Casting a spell whose cooldown isn't finished: " + this);
-		this.cooldown = getFormalCooldown();
+		drain();
 	}
 
 	@Override

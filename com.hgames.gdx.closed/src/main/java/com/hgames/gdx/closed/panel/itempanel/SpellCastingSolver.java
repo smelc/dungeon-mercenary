@@ -122,6 +122,7 @@ public final class SpellCastingSolver<U> extends ThrowableItemSolver<U, Spell> {
 		case HEALTH:
 		case LAY_EGG:
 		case LIGHTNING:
+		case MAGIC_DRAIN:
 		case ORC_N_GOBS_N_TROLLS_SLAYING:
 		case PARALYSIS:
 		case POISON:
@@ -156,6 +157,7 @@ public final class SpellCastingSolver<U> extends ThrowableItemSolver<U, Spell> {
 		case FORCE:
 		case HEALTH:
 		case LIGHTNING:
+		case MAGIC_DRAIN:
 		case ORC_N_GOBS_N_TROLLS_SLAYING:
 		case PARALYSIS:
 		case POISON:
@@ -189,6 +191,7 @@ public final class SpellCastingSolver<U> extends ThrowableItemSolver<U, Spell> {
 		case FIREBOLT:
 		case DRAGON_SLAYING:
 		case LIGHTNING:
+		case MAGIC_DRAIN:
 		case ORC_N_GOBS_N_TROLLS_SLAYING:
 		case PARALYSIS:
 		case POISON:

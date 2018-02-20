@@ -7,8 +7,8 @@ import java.util.EnumMap;
 import com.hgames.core.Utils;
 import com.hgames.core.item.spell.Spell;
 import com.hgames.core.item.spell.Spell.SpellKind;
-import com.hgames.core.monster.mkinds.DragonColor;
 import com.hgames.core.item.spell.SpellImpl;
+import com.hgames.core.monster.mkinds.DragonColor;
 import com.hgames.core.mutprimitive.MutableInt;
 
 /**
@@ -65,6 +65,12 @@ public class SpellBook implements Serializable {
 		result.addSpell(SpellImpl.createMonsterSpell(BASE, SpellKind.FIREBOLT));
 		result.addSpell(SpellImpl.createMonsterSpell(BASE, SpellKind.TELEPORTATION));
 		result.addSpell(SpellImpl.createMonsterSpell(BASE, SpellKind.SLOWNESS));
+		return result;
+	}
+
+	public static SpellBook createMageHuntressSpellBook() {
+		final SpellBook result = new SpellBook();
+		result.addSpell(SpellImpl.createMonsterSpell(BASE, SpellKind.MAGIC_DRAIN));
 		return result;
 	}
 

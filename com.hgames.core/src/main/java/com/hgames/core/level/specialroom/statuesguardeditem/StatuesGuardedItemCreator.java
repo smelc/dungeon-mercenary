@@ -550,6 +550,7 @@ public final class StatuesGuardedItemCreator<T> extends AbstractSpecialRoomCreat
 		case BLUE_KNIGHT:
 		case KOBOLD_WIZARD:
 		case MOUNTAIN_TROLL:
+		case MAGE_HUNTRESS:
 		case MUD_GOLEM:
 		case OGRE:
 		case OGRE_ARTILLERYMAN:
@@ -577,7 +578,6 @@ public final class StatuesGuardedItemCreator<T> extends AbstractSpecialRoomCreat
 		case GOBLIN_NINJA:
 		case GOBLIN_QUEEN:
 		case KOBOLD:
-		case MAGE_HUNTRESS:
 		case MASTER_OF_RATS:
 		case PLAYER:
 		case RAT:

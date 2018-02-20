@@ -1,5 +1,6 @@
 package com.hgames.core.messages.english;
 
+import com.hgames.core.gridelement.npc.Gods;
 import com.hgames.core.messages.IMonstersPitch;
 import com.hgames.core.monster.MKind;
 import com.hgames.core.monster.mkinds.TotemKind;
@@ -36,7 +37,8 @@ public class EnglishMonstersPitch implements IMonstersPitch {
 		case CHAOS_FAIRY:
 			return "This fairy likes to heal and teleport around. Its beautiful blue eyes betray its evil nature.";
 		case DEATH_MAGE:
-			return "This creature wraps itself so tightly in a black cloack that you can't distinguish its face.";
+			return "This creature wraps itself so tightly in a black cloack that you can't distinguish its face. Likely a worshiper of the god of death "
+					+ Gods.KRAKOLITH.present() + ".";
 		case FAIRY:
 			return "This fairy looks juvenile, but its wit eyes say it has seen a lot more years than you.";
 		case GOBLIN:
@@ -72,7 +74,8 @@ public class EnglishMonstersPitch implements IMonstersPitch {
 		case MOUNTAIN_TROLL:
 			return "This troll is darker than usual trolls, and also slightly taller and stronger. He seems a formidable opponent.";
 		case MAGE_HUNTRESS:
-			return "This mage huntress is dedicated to erase all magic from the world. Weirdly, its wardrobe and its mistery-looking eyes make her look like a mage. But she's only hiding a sharp blade or alike in there.";
+			return "This mage huntress swored an oath to the " + Gods.RUTHBAGA.present()
+					+ " goddess to cleanse this world of magic. Ironically, her wardrobe and impenetrable eyes make her look like a mage. But she's hiding a sharp blade or alike in there.";
 		case MUD_GOLEM:
 			return "The mud golem is formed from the earth around it. Its body is strong but contorted in a disturbing manner.";
 		case OGRE:
