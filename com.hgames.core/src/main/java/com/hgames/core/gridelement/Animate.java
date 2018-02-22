@@ -356,14 +356,20 @@ public final class Animate implements IAnimate {
 	}
 
 	@Override
-	public IColor getLightColor() {
-		final AnimateLightSourceKind alsk = getMonsterKind().getLightSourceKind();
+	public /* @Nullable */ IColor getStaticLightColor() {
+		final AnimateLightSourceKind alsk = getLightSourceKind(false);
+		return alsk == null ? null : alsk.getColor();
+	}
+
+	@Override
+	public /* @Nullable */ IColor getLightColor() {
+		final AnimateLightSourceKind alsk = getLightSourceKind(true);
 		return alsk == null ? null : alsk.getColor();
 	}
 
 	@Override
 	public int getLightIntensity() {
-		final AnimateLightSourceKind alsk = getMonsterKind().getLightSourceKind();
+		final AnimateLightSourceKind alsk = getLightSourceKind(true);
 		return alsk == null ? 0 : alsk.getIntensity();
 	}
 
@@ -562,6 +568,13 @@ public final class Animate implements IAnimate {
 		}
 		result.append(Integer.toHexString(hashCode()));
 		return result.toString();
+	}
+
+	private /* @Nullable */ AnimateLightSourceKind getLightSourceKind(boolean considerNegation) {
+		AnimateLightSourceKind alsk = getMonsterKind().getLightSourceKind();
+		if (alsk != null && considerNegation && alsk.isRemovedByNegation() && Animates.isNegated(this))
+			alsk = null;
+		return alsk;
 	}
 
 }

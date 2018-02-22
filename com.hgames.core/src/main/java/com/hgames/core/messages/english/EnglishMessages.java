@@ -2911,6 +2911,20 @@ public final class EnglishMessages extends MessagesSkeleton {
 	}
 
 	@Override
+	public String theFooAuraFades(IAnimate animate) {
+		final StringBuilder result = new StringBuilder();
+		if (animate.isPlayer())
+			result.append("Your");
+		else {
+			result.append("The ");
+			result.append(presentMonsterKind(animate.getMonsterKind()));
+			result.append("'s");
+		}
+		result.append(" colorful aura fades away.");
+		return result.toString();
+	}
+
+	@Override
 	public String theFooSeemsToHaveForgottenSomething(IAnimate animate) {
 		if (animate.isPlayer())
 			return "You had something in mind, but you can't remember what it was…";
@@ -4037,6 +4051,8 @@ public final class EnglishMessages extends MessagesSkeleton {
 			return "of many colors";
 		case MONOCHROMATISM:
 			return "colorblind";
+		case NEGATED:
+			return pastPerfect ? "negated" : "negation";
 		case PARALYSIS:
 			return pastPerfect ? "paralysed" : "paralysis";
 		case ON_FIRE:

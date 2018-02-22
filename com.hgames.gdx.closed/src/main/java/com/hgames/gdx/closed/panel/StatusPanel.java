@@ -1111,6 +1111,11 @@ public class StatusPanel extends Actor implements IStatusPanel {
 	 */
 	private static boolean shouldShowEffect(EffectKind kind, boolean playerOrMonster) {
 		switch (kind) {
+		case NEGATED:
+			/*
+			 * The effect of this effect is shown in another manner (light source capacity
+			 * is removed).
+			 */
 		case PROTECTION:
 			/* Protection is drawn with {@link #drawProtection} */
 			return false;

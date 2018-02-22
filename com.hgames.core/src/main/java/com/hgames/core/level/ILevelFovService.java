@@ -2,6 +2,7 @@ package com.hgames.core.level;
 
 import java.util.List;
 
+import com.hgames.core.game.IGame;
 import com.hgames.core.gridelement.IAnimate;
 import com.hgames.core.pool.HPool;
 
@@ -48,6 +49,15 @@ public interface ILevelFovService {
 	 * @param players
 	 */
 	public void computePlayersFOV(List<? extends IAnimate> players);
+
+	/**
+	 * Do not call this method carelessly, it is expensive.
+	 * 
+	 * @param game
+	 * @param ae
+	 *            A light source or an animate whose light sourcedness changed.
+	 */
+	public void requestColorLightsUpdate(IGame<?> game, IAnimate ae);
 
 	/**
 	 * Update the color lights if required.

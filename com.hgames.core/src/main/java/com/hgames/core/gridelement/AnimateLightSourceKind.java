@@ -60,4 +60,18 @@ public enum AnimateLightSourceKind {
 		}
 		throw Exceptions.newUnmatchedISE(this);
 	}
+
+	public boolean isRemovedByNegation() {
+		switch (this) {
+		case MASTER_OF_RATS:
+		case PINK_ARCHER:
+		case TOTEM_FURY:
+		case TOTEM_HASTE:
+		case TOTEM_REGENERATION:
+		case TOTEM_SLOWNESS:
+		case TOTEM_TOUGHNESS:
+			return true;
+		}
+		throw Exceptions.newUnmatchedISE(this);
+	}
 }

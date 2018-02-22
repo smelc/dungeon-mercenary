@@ -12,6 +12,7 @@ import com.hgames.core.animations.statuspanel.LifeOrStoneHeartPotionAnimation;
 import com.hgames.core.attack.SpellBook;
 import com.hgames.core.effect.EffectKind;
 import com.hgames.core.game.Game;
+import com.hgames.core.gridelement.AnimateLightSourceKind;
 import com.hgames.core.gridelement.Animates;
 import com.hgames.core.gridelement.Attributes;
 import com.hgames.core.gridelement.IAnimate;
@@ -253,7 +254,7 @@ public class PotionSolver<T> extends ThrowableItemSolver<T, Potion> {
 		final boolean killedByNegation = item == Potion.NEGATION && ae.getMonsterKind().isAnimatedPurelyByMagic();
 		if (solveSpill) {
 			if (!killedByNegation)
-				game.getMessageService().write(messages.thePotionSpillsOnTheFoo(ae, item));
+				ms.write(messages.thePotionSpillsOnTheFoo(ae, item));
 			/* else another message written below */
 		} else {
 			if (ae.isPlayer())
@@ -264,7 +265,7 @@ public class PotionSolver<T> extends ThrowableItemSolver<T, Potion> {
 		case FURY: {
 			final Attributes attrs = ae.getAttributes();
 			if (visibleByPlayers(ae))
-				game.getMessageService().write(messages.forgettingAllHisWoundsTheFooEntersARagingFury(ae));
+				ms.write(messages.forgettingAllHisWoundsTheFooEntersARagingFury(ae));
 			attrs.addTemporaryEffect(EffectKind.FURY, /* FURY.getDuration() will be used */-1);
 			return;
 		}
@@ -274,7 +275,7 @@ public class PotionSolver<T> extends ThrowableItemSolver<T, Potion> {
 			final boolean hasEffect = currentHealth < fullHealth;
 			ae.setHealth(fullHealth);
 			if (visibleByPlayers(ae)) {
-				game.getMessageService().write(messages.theFooLooksHealthier(ae, false, hasEffect));
+				ms.write(messages.theFooLooksHealthier(ae, false, hasEffect));
 				if (hasEffect)
 					game.getAnimationsPerformer()
 							.enqueueStatusPanelAnimation(new HealthPotionAnimation(ae, currentHealth, fullHealth));
@@ -341,34 +342,49 @@ public class PotionSolver<T> extends ThrowableItemSolver<T, Potion> {
 				else
 					level.remove(game, ae, true, null, false);
 				if (visibleByPlayers(ae))
-					game.getMessageService().write(messages.theFooIsKilledByTheNegationPotion(ae, !solveSpill),
-							Potion.NEGATION.getIColor());
+					ms.write(messages.theFooIsKilledByTheNegationPotion(ae, !solveSpill), Potion.NEGATION.getIColor());
 			} else {
 				final Attributes attrs = ae.getAttributes();
+				final boolean player = ae.isPlayer();
 				boolean tekEffect = false;
-				for (EffectKind tek : EffectKind.values()) {
-					if (tek.isRemovedByNegationPotion(false) && attrs.hasEffect(tek)) {
-						removeEffectAndExtraIfAny(attrs, tek);
-						tekEffect |= true;
+				{
+					for (EffectKind tek : EffectKind.values()) {
+						if (tek.isRemovedByNegationPotion(false) && attrs.hasEffect(tek)) {
+							removeEffectAndExtraIfAny(attrs, tek);
+							tekEffect |= true;
+						}
+					}
+				}
+				boolean lightEffect = false;
+				{
+					final AnimateLightSourceKind alsk = ae.getMonsterKind().getLightSourceKind();
+					if (alsk != null && alsk.isRemovedByNegation() && !Animates.isNegated(ae)) {
+						lightEffect |= true;
+						attrs.addLastingEffect(EffectKind.NEGATED);
+						/* Light source was cleared, update environment accordingly: */
+						ae.getLevel().getFovService().requestColorLightsUpdate(game, ae);
 					}
 				}
 				boolean spellEffect = false;
-				final SpellBook spellBook = attrs.getSpellBook();
-				final boolean player = ae.isPlayer();
-				if (spellBook != null) {
-					for (SpellKind sk : SpellKind.values()) {
-						if (sk.isRemovedByNegationPotion(player))
-							spellEffect |= spellBook.removeSpell(sk);
+				{
+					final SpellBook spellBook = attrs.getSpellBook();
+					if (spellBook != null) {
+						for (SpellKind sk : SpellKind.values()) {
+							if (sk.isRemovedByNegationPotion(player))
+								spellEffect |= spellBook.removeSpell(sk);
+						}
 					}
 				}
-				if (player && !tekEffect && !spellEffect)
-					game.getMessageService().write(messages.thePotionHasNoEffect(item, ae));
+				final boolean someEffect = tekEffect || lightEffect || spellEffect;
+				if (player && !someEffect)
+					ms.write(messages.thePotionHasNoEffect(item, ae));
 				if (visibleByPlayers(ae)) {
 					if (spellEffect)
-						game.getMessageService().write(messages.theFooSeemsToHaveForgottenSomething(ae),
-								Potion.NEGATION.getIColor());
+						ms.write(messages.theFooSeemsToHaveForgottenSomething(ae), Potion.NEGATION.getIColor());
+					else if (lightEffect)
+						ms.write(messages.theFooAuraFades(ae));
 					else if (!tekEffect)
-						game.getMessageService().write(messages.thePotionHasNoEffect(item, ae));
+						ms.write(messages.thePotionHasNoEffect(item, ae));
 				}
 			}
 			return;
@@ -452,6 +468,7 @@ public class PotionSolver<T> extends ThrowableItemSolver<T, Potion> {
 		case HATCHING:
 		case LAYING_EGG:
 		case MANY_COLORS:
+		case NEGATED:
 		case PARALYSIS:
 		case POISONED:
 		case PROTECTION:

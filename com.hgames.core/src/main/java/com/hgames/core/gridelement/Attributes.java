@@ -416,10 +416,11 @@ public final class Attributes implements Serializable {
 		case TEMPORARY:
 			switch (k) {
 			/* CONTEXTUAL and LASTING effects */
-			case STONE_HEART:
-			case PERMANENTLY_TELEPATHIC:
 			case MASTER_OF_RATS_POISONOUS:
+			case NEGATED:
+			case PERMANENTLY_TELEPATHIC:
 			case PROTECTION: // <- Shows that it should be CONTEXTUAL effect */
+			case STONE_HEART:
 			case TOTEM_FURY:
 			case TOTEM_REGENERATION:
 			case TOTEM_SLOWNESS:

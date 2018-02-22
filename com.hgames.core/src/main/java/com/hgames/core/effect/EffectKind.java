@@ -34,6 +34,8 @@ public enum EffectKind {
 	MANY_COLORS,
 	/** Spider bite */
 	MONOCHROMATISM,
+	/** Was poured with liquid of a potion of negation at some point in the past */
+	NEGATED,
 	/** Unimplemented */
 	ON_FIRE,
 	/** Paralyzed */
@@ -90,6 +92,7 @@ public enum EffectKind {
 		case TOTEM_SLOWNESS:
 		case TOTEM_TOUGHNESS:
 			return EffectCategory.CONTEXTUAL;
+		case NEGATED:
 		case STONE_HEART:
 		case PERMANENTLY_TELEPATHIC:
 		case PROTECTION:
@@ -135,6 +138,7 @@ public enum EffectKind {
 			return PotionSolver.POISON_IMMUNITY_DURATION;
 		case AIMING: // duration should be specified by adder of effect
 		case BLOOD_LUST:
+		case NEGATED:
 		case ON_FIRE:
 		case PROTECTION:
 		case PARALYSIS:
@@ -170,6 +174,7 @@ public enum EffectKind {
 		case HATCHING:
 		case LAYING_EGG:
 		case MANY_COLORS:
+		case NEGATED:
 		case ON_FIRE:
 		case PERMANENTLY_TELEPATHIC:
 		case MASTER_OF_RATS_POISONOUS:
@@ -197,6 +202,7 @@ public enum EffectKind {
 		case AIMING:
 		case DASH_COOLDOWN:
 		case LAYING_EGG:
+		case NEGATED:
 		case PERMANENTLY_TELEPATHIC:
 		case POISON_IMMUNE:
 		case RELOADING:
@@ -237,6 +243,7 @@ public enum EffectKind {
 		case HATCHING:
 		case LAYING_EGG:
 		case MONOCHROMATISM:
+		case NEGATED:
 		case ON_FIRE:
 		case PARALYSIS:
 		case PERMANENTLY_TELEPATHIC:
@@ -278,6 +285,7 @@ public enum EffectKind {
 		case LAYING_EGG:
 		case MANY_COLORS:
 		case MONOCHROMATISM:
+		case NEGATED:
 		case ON_FIRE:
 		case PERMANENTLY_TELEPATHIC:
 		case PROTECTION:
@@ -400,6 +408,21 @@ public enum EffectKind {
 				break;
 			case ORIGINAL:
 				break;
+			}
+			break;
+		case NEGATED:
+			switch (client) {
+			case MAP_OVERLAY:
+			case ORIGINAL:
+			case STATUS_PANEL_BAR_LEFT:
+			case STATUS_PANEL_BAR_RIGHT:
+			case STATUS_PANEL_BAR_TEXT_MONSTER:
+			case STATUS_PANEL_BAR_TEXT_PLAYER:
+			case TINT:
+				assert false;
+				return Potion.NEGATION.getIColor();
+			case DESCRIPTION_TEXT:
+				return Potion.NEGATION.getIColor();
 			}
 			break;
 		case PROTECTION:
@@ -564,6 +587,9 @@ public enum EffectKind {
 		case HATCHING:
 		case LAYING_EGG:
 			base = com.hgames.lib.color.Colors.WHITE;
+			break;
+		case NEGATED:
+			base = Potion.NEGATION.getIColor();
 			break;
 		case PROTECTION:
 			return Colors.PROTECTION;

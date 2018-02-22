@@ -162,9 +162,7 @@ public class Animates {
 
 	public static boolean isHasted(IAnimate ae) {
 		final Attributes attrs = ae.getAttributes();
-		if (attrs == null)
-			return false;
-		return attrs.hasEffect(EffectKind.TOTEM_HASTE);
+		return attrs != null && attrs.hasEffect(EffectKind.TOTEM_HASTE);
 	}
 
 	public static boolean isHidden(IAnimate ae) {
@@ -174,6 +172,11 @@ public class Animates {
 	public static boolean isLayingEgg(IAnimate animate) {
 		final Effect effect = animate.getAttributes().getTemporaryEffect(EffectKind.LAYING_EGG);
 		return effect != null && 0 < effect.nbActive();
+	}
+
+	public static boolean isNegated(IAnimate ae) {
+		final Attributes attrs = ae.getAttributes();
+		return attrs != null && attrs.hasEffect(EffectKind.NEGATED);
 	}
 
 	public static boolean isOfManyColors(IAnimate ae) {
