@@ -3,6 +3,7 @@ package com.hgames.core.item.misc;
 import com.hgames.core.item.Item;
 import com.hgames.core.item.ItemAction;
 import com.hgames.core.ui.CommonMenuAction;
+import com.hgames.lib.Exceptions;
 
 /**
  * A key.
@@ -80,21 +81,33 @@ public final class Key extends Item.SkeletonRunicsLess implements MiscItem {
 	 */
 	public static enum KeyActionKind implements ItemAction {
 		/* There's no action besides 'describe', which is handled in another manner */
-		;
+		DROP;
 
 		@Override
 		public boolean forbiddenWhenDead() {
-			return true;
+			switch (this) {
+			case DROP:
+				return true;
+			}
+			throw Exceptions.newUnmatchedISE(this);
 		}
 
 		@Override
 		public boolean forbiddenWhenParalysed() {
-			return true;
+			switch (this) {
+			case DROP:
+				return true;
+			}
+			throw Exceptions.newUnmatchedISE(this);
 		}
 
 		@Override
 		public CommonMenuAction getCommonMenuAction() {
-			return null;
+			switch (this) {
+			case DROP:
+				return CommonMenuAction.DROP;
+			}
+			throw Exceptions.newUnmatchedISE(this);
 		}
 
 	}

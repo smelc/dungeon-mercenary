@@ -46,6 +46,7 @@ import com.hgames.core.item.bomb.Bomb;
 import com.hgames.core.item.bomb.Bomb.BombActionKind;
 import com.hgames.core.item.bomb.Bomb.BombKind;
 import com.hgames.core.item.misc.Key;
+import com.hgames.core.item.misc.Key.KeyActionKind;
 import com.hgames.core.item.misc.MiscItem;
 import com.hgames.core.item.misc.MiscItemKind;
 import com.hgames.core.item.potion.Potion;
@@ -4404,7 +4405,16 @@ public final class EnglishMessages extends MessagesSkeleton {
 		case DROP:
 			return "Drop";
 		}
-		throw Utils.newUnmatchedISE(bak);
+		throw Exceptions.newUnmatchedISE(bak);
+	}
+
+	@Override
+	public String presentKeyItemActionKind(KeyActionKind a) {
+		switch (a) {
+		case DROP:
+			return "Drop";
+		}
+		throw Exceptions.newUnmatchedISE(a);
 	}
 
 	@Override

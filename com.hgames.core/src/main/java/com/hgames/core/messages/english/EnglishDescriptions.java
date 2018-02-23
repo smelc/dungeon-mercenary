@@ -639,9 +639,9 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 		result.addText(" bomb takes ");
 		result.addColoredText(String.valueOf(bk.getDelay()), DURATION);
 		result.addText(" turn" + (bk.getDelay() == 1 ? "" : "s") + " to trigger when ");
-		result.addColoredText("activated", getNextDifferentColor());
+		result.addColoredText("activated", POSITIVE);
 		result.addText(" and explodes instantly when ");
-		result.addColoredText("thrown", getNextDifferentColor());
+		result.addColoredText("thrown", POSITIVE);
 		result.addText(".");
 		return result;
 	}
@@ -653,7 +653,7 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 		case KEY:
 			final Key key = (Key) mi;
 			buf.addText("A key to a door on level ");
-			buf.addColoredText(String.valueOf(key.getLevel()), getNextDifferentColor());
+			buf.addColoredText(String.valueOf(key.getLevel()), POSITIVE);
 			buf.addText(".");
 			break;
 		}

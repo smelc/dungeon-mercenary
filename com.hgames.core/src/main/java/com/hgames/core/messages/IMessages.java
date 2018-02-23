@@ -34,6 +34,7 @@ import com.hgames.core.item.armor.Armor;
 import com.hgames.core.item.armor.Armor.ArmorActionKind;
 import com.hgames.core.item.bomb.Bomb.BombActionKind;
 import com.hgames.core.item.bomb.Bomb.BombKind;
+import com.hgames.core.item.misc.Key.KeyActionKind;
 import com.hgames.core.item.misc.MiscItem;
 import com.hgames.core.item.potion.Potion;
 import com.hgames.core.item.potion.Potion.PotionActionKind;
@@ -1042,6 +1043,8 @@ public interface IMessages extends com.hgames.rhogue.messages.IMessages {
 	public String presentPotionActionKind(PotionActionKind pak);
 
 	public String presentBombActionKind(BombActionKind bak);
+
+	public String presentKeyItemActionKind(KeyActionKind a);
 
 	public String presentRunicActionKind(RunicActionKind rak);
 

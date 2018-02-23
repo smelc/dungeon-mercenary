@@ -1,12 +1,13 @@
 package com.hgames.gdx.closed.panel.itempanel;
 
-import com.hgames.core.Global;
+import com.badlogic.gdx.graphics.Color;
 import com.hgames.core.gridelement.IAnimate;
+import com.hgames.core.item.DropSolver;
 import com.hgames.core.item.misc.Key;
 import com.hgames.core.item.misc.Key.KeyActionKind;
 import com.hgames.core.messages.IMessages;
 import com.hgames.gdx.closed.GDXGame;
-import com.hgames.rhogue.Tags;
+import com.hgames.lib.Exceptions;
 
 /**
  * The instantiation of {@link ItemPanel} for keys.
@@ -21,16 +22,22 @@ public class KeyItemPanel extends ItemPanel<Key, KeyActionKind> {
 
 	@Override
 	protected String buttonString(IMessages msgs, KeyActionKind u) {
-		assert false;
-		Global.errLog(Tags.UI, getClass().getSimpleName() + "::buttonString should not be called");
-		return "";
+		switch (u) {
+		case DROP:
+			return msgs.presentKeyItemActionKind(u);
+		}
+		throw Exceptions.newUnmatchedISE(u);
 	}
 
 	@Override
 	protected boolean selectedButton(KeyActionKind u) {
-		Global.errLog(Tags.UI, getClass().getSimpleName() + "::selectedButton should not be called");
-		assert false;
-		return false;
+		switch (u) {
+		case DROP:
+			final DropSolver<Color> solver = new DropSolver<Color>(game, player, item, true);
+			solver.drop();
+			return solver.isTurnConsumed();
+		}
+		throw Exceptions.newUnmatchedISE(u);
 	}
 
 	@Override
