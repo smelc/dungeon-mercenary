@@ -1,6 +1,8 @@
 package com.hgames.gdx.closed.screen;
 
 import java.util.ArrayList;
+import java.util.Collections;
+import java.util.Comparator;
 import java.util.EnumMap;
 import java.util.Iterator;
 import java.util.List;
@@ -36,6 +38,7 @@ import com.hgames.gdx.actor.ActorBorderer;
 import com.hgames.gdx.actor.ActorLiner;
 import com.hgames.gdx.actor.FixedWidthTextActor;
 import com.hgames.gdx.color.Colors;
+import com.hgames.lib.collection.list.Lists;
 import com.hgames.rhogue.Tags;
 
 import squidpony.ColoredStringList;
@@ -169,7 +172,18 @@ public final class ClassChoosingScreen extends ScrollPaneScreen<Color, VerticalG
 		if (renderer == null)
 			renderer = new ShapeRenderer();
 		final float w = parent.getWidth();
-		for (final Class clazz : com.hgames.core.player.Class.values()) {
+		final com.hgames.core.player.Class[] all = com.hgames.core.player.Class.values();
+		final int nbClasses = all.length;
+		final List<com.hgames.core.player.Class> allList = Lists.newArrayListWithExpectedSize(nbClasses);
+		com.hgames.lib.Arrays.pourInto(all, allList);
+		Collections.sort(allList, new Comparator<com.hgames.core.player.Class>() {
+			@Override
+			public int compare(com.hgames.core.player.Class o1, com.hgames.core.player.Class o2) {
+				return getClassTitle(o1).compareTo(getClassTitle(o2));
+			}
+		});
+		for (int i = 0; i < nbClasses; i++) {
+			final Class clazz = allList.get(i);
 			final boolean greify = false;
 			final boolean go = false;
 			final Actor lined = buildClassActor(clazz, greify, go, w);
@@ -285,7 +299,7 @@ public final class ClassChoosingScreen extends ScrollPaneScreen<Color, VerticalG
 
 	private Actor buildClassDescriptionActor(Class clazz, boolean greify, float width) {
 		final VerticalGroup singleClazz = new VerticalGroup();
-		final Label title = new Label(classesDescs.name(clazz, false),
+		final Label title = new Label(getClassTitle(clazz),
 				new Label.LabelStyle(subtitleFont, greify ? grey : titleColor));
 		title.setWidth(width);
 		singleClazz.addActor(title);
@@ -353,4 +367,7 @@ public final class ClassChoosingScreen extends ScrollPaneScreen<Color, VerticalG
 		return new ClassChoosingScreen(toScreenInput());
 	}
 
+	private String getClassTitle(com.hgames.core.player.Class clazz) {
+		return classesDescs.name(clazz, false);
+	}
 }
