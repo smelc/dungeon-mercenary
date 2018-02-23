@@ -882,11 +882,15 @@ public interface IMessages extends com.hgames.rhogue.messages.IMessages {
 	public String inventoryIsFull();
 
 	/**
-	 * @return If {@code q} is -1: "You cannot pickup blah". If {@code q} is 0 or 1:
+	 * @return If {@code ik} is null: You cannot pickup an additional item. Else:
+	 * 
+	 *         <p>
+	 *         If {@code q} is -1: "You cannot pickup blah". If {@code q} is 0 or 1:
 	 *         "You cannot pickup any blah". If {@code q} is 2 or more: "You cannot
 	 *         pickup an additional blah".
+	 *         </p>
 	 */
-	public String cannotPickup(Item.ItemKind ik, int q);
+	public String cannotPickup(/* @Nullable */ Item.ItemKind ik, int q);
 
 	/**
 	 * @param ik

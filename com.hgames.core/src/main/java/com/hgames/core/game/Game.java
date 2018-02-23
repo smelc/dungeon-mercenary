@@ -762,7 +762,8 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 		} else {
 			final boolean atMax = inventory.atMax(ik);
 			if (player)
-				getMessageService().write(global.messages.cannotPickup(ik, atMax ? 2 : 0));
+				getMessageService()
+						.write(global.messages.cannotPickup(inventory.hasGlobalSizeBound() ? null : ik, atMax ? 2 : 0));
 			return false;
 		}
 	}
@@ -899,8 +900,8 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 				break;
 			case ANIMATE_ELEMENT:
 				final IAnimate walker = (IAnimate) rpe;
-				if (walker.getMonsterKind() == MKind.WHITE_GHOST
-						&& player.hasAttributes() && !player.getAttributes().seenWhiteGhost) {
+				if (walker.getMonsterKind() == MKind.WHITE_GHOST && player.hasAttributes()
+						&& !player.getAttributes().seenWhiteGhost) {
 					getMessageService().write(global.messages.theGhostWandersSilently());
 					player.getAttributes().seenWhiteGhost |= true;
 				}

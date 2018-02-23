@@ -245,7 +245,13 @@ public final class GameMoveService<T> implements IGameMoveService<T> {
 			if (d.isDiagonal() && level.grid.isDiagonalMoveStaticallyPossible(c1.x, c1.y, d) != null) {
 				if (!dry) {
 					final IRNG detail = game.getDetailRNG();
-					game.getMessageService().write(detail.getRandomElement(game.getMessages().bumpIntoWall()));
+					if (a1.isPlayer() || a2.isPlayer())
+						/*
+						 * We do not use visibility, coz we don't want this message on a failed swap of
+						 * monsters, even if visible from players (because nothing will happen, as it's
+						 * failing).
+						 */
+						game.getMessageService().write(detail.getRandomElement(game.getMessages().bumpIntoWall()));
 				}
 				return false;
 			}
@@ -466,7 +472,8 @@ public final class GameMoveService<T> implements IGameMoveService<T> {
 						if (wasOpenedBefore)
 							ms.write(msgs.youPickup(item));
 					} else
-						ms.write(msgs.cannotPickup(item.getItemKind(), -1));
+						ms.write(msgs.cannotPickup(
+								element.getInventory().hasGlobalSizeBound() ? null : item.getItemKind(), -1));
 				} else {
 					ms.write(wasOpenedBefore ? msgs.theChestIsEmpty() : msgs.slowlyOpenTheChestAndFind(item));
 				}

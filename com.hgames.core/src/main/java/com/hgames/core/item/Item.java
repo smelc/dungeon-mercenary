@@ -17,6 +17,7 @@ import com.hgames.core.item.bomb.Bomb;
 import com.hgames.core.item.inventory.IInventory;
 import com.hgames.core.item.misc.MiscItem;
 import com.hgames.core.item.potion.Potion;
+import com.hgames.core.item.ring.Ring;
 import com.hgames.core.item.shield.Shield;
 import com.hgames.core.item.spell.Spell;
 import com.hgames.core.item.weapon.Weapon;
@@ -83,6 +84,7 @@ public interface Item extends Fiddled, IFGColorProvider, ItemOrTrap, InRightPart
 	 * @author smelC
 	 */
 	public static enum ItemKind {
+		/* If this enum is extended, check occurrences of (ITEMKIND-EXTEND) */
 		/** The kind identifying {@link Armor} */
 		ARMOR,
 		/** The kind identifying {@link Bomb} */
@@ -91,8 +93,10 @@ public interface Item extends Fiddled, IFGColorProvider, ItemOrTrap, InRightPart
 		POTION,
 		/** Unclassified items. Identifies {@link MiscItem}. */
 		MISC,
+		/** The kind identifying {@link Ring} */
+		RING,
 		/** The kind identifying {@link Runic} */
-		RING, RUNIC,
+		RUNIC,
 		/** The kind identifying {@link Shield} */
 		SHIELD,
 		/** The kind identifying {@link Spell} */

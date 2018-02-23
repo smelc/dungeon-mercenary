@@ -162,6 +162,8 @@ public interface IInventory extends Serializable {
 	/** @return The sum of the levels of worn {@link RingKind#TOUGHNESS} rings */
 	public int getToughness();
 
+	public boolean hasGlobalSizeBound();
+
 	public boolean isFirstHandFree();
 
 	public boolean isSecondHandFree();

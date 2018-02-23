@@ -149,6 +149,11 @@ public final class SimpleInventory extends SkeletalInventory {
 	}
 
 	@Override
+	public boolean hasGlobalSizeBound() {
+		return true;
+	}
+
+	@Override
 	public final boolean acceptsAdditional(ItemKind itemKind) {
 		return !atMax(itemKind);
 	}

@@ -234,17 +234,22 @@ public abstract class AIForAll<T> extends SkeletalAI<IAnimate> {
 				final boolean done = level.move(game, animate, smDest);
 				assert done;
 				if (done) {
-					switch (spk) {
-					case CHESS_KNIGHT:
-						game.getMessageService().write(game.getMessages().theFooUsesChessKnightMove(animate));
-						break;
-					case JUMP:
-						game.getMessageService().write(game.getMessages().theFooUsesJump(animate, jumpedAbove));
-						break;
+					final boolean visible = Boolean.TRUE
+							.equals(level.getFovService().visibleByPlayersFOV(animate.getX(), animate.getY()));
+					if (visible) {
+						switch (spk) {
+						case CHESS_KNIGHT:
+							game.getMessageService().write(game.getMessages().theFooUsesChessKnightMove(animate));
+							break;
+						case JUMP:
+							game.getMessageService().write(game.getMessages().theFooUsesJump(animate, jumpedAbove));
+							break;
+						}
+
+						final List<Coord> copy = new ArrayList<Coord>(SPECIAL_MOVE_PATH);
+						game.getAnimationsPerformer().enqueueAnimation(new IAnimation.Path(level, false, copy, true,
+								EffectKind.DASH_COOLDOWN.toColor(1, EffectColorClient.TINT)));
 					}
-					final List<Coord> copy = new ArrayList<Coord>(SPECIAL_MOVE_PATH);
-					game.getAnimationsPerformer().enqueueAnimation(new IAnimation.Path(level, false, copy, true,
-							EffectKind.DASH_COOLDOWN.toColor(1, EffectColorClient.TINT)));
 					attrs.addTemporaryEffect(EffectKind.DASH_COOLDOWN, -1);
 					somePathUsed = true;
 					break;

@@ -3644,7 +3644,9 @@ public final class EnglishMessages extends MessagesSkeleton {
 	}
 
 	@Override
-	public String cannotPickup(Item.ItemKind ik, int q) {
+	public String cannotPickup(/* @Nullable */ Item.ItemKind ik, int q) {
+		if (ik == null)
+			return "You cannot pickup an additional item.";
 		final StringBuilder result = new StringBuilder();
 		final String end = en_present(ik);
 		if (q == -1) {

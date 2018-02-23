@@ -292,6 +292,7 @@ public class PermanentInventoryPanel extends Actor implements IPermanentInventor
 		if (cellsWidth == 1) {
 			/* Display everything on one column */
 			addEquippedToColumn(y);
+			/* (ITEMKIND-EXTEND) */
 			addToColumn(y, ItemKind.WEAPON);
 			addToColumn(y, ItemKind.RING);
 			addToColumn(y, ItemKind.ARMOR);
@@ -300,11 +301,13 @@ public class PermanentInventoryPanel extends Actor implements IPermanentInventor
 			addToColumn(y, ItemKind.RUNIC);
 			addToColumn(y, ItemKind.POTION);
 			addToColumn(y, ItemKind.BOMB);
+			addToColumn(y, ItemKind.MISC);
 		} else if (cellsWidth == 2) {
 			/*
 			 * column #1: equipped stuff, then weapons, then armors, then shield, then rings
 			 */
-			/* column #2: blank spells, runics, potions, bombs */
+			/* column #2: blank spells, runics, potions, bombs, misc */
+			/* (ITEMKIND-EXTEND) */
 			addEquippedToColumn(y);
 			addToColumn(y, ItemKind.WEAPON);
 			addToColumn(y, ItemKind.RING);
@@ -315,10 +318,12 @@ public class PermanentInventoryPanel extends Actor implements IPermanentInventor
 			addToColumn(y, ItemKind.RUNIC);
 			addToColumn(y, ItemKind.POTION);
 			addToColumn(y, ItemKind.BOMB);
+			addToColumn(y, ItemKind.MISC);
 		} else if (cellsWidth == 3) {
 			/* column #1: equipped stuff, then weapons, then rings */
 			/* column #2: armors, then shield */
-			/* column #3: blank spells, runics, potions, bombs */
+			/* column #3: blank spells, runics, potions, bombs, misc */
+			/* (ITEMKIND-EXTEND) */
 			addEquippedToColumn(y);
 			addToColumn(y, ItemKind.WEAPON);
 			addToColumn(y, ItemKind.RING);
@@ -330,11 +335,13 @@ public class PermanentInventoryPanel extends Actor implements IPermanentInventor
 			addToColumn(y, ItemKind.RUNIC);
 			addToColumn(y, ItemKind.POTION);
 			addToColumn(y, ItemKind.BOMB);
+			addToColumn(y, ItemKind.MISC);
 		} else if (cellsWidth == 4) {
 			/* column #1: equipped stuff, then weapons, then rings */
 			/* column #2: armors, then shield */
 			/* column #3: blank spells, runics, potions */
-			/* column #4: bombs */
+			/* column #4: bombs, misc */
+			/* (ITEMKIND-EXTEND) */
 			addEquippedToColumn(y);
 			addToColumn(y, ItemKind.WEAPON);
 			addToColumn(y, ItemKind.RING);
@@ -347,12 +354,14 @@ public class PermanentInventoryPanel extends Actor implements IPermanentInventor
 			addToColumn(y, ItemKind.POTION);
 			y++;
 			addToColumn(y, ItemKind.BOMB);
+			addToColumn(y, ItemKind.MISC);
 		} else {
 			/* column #1: equipped stuff, then weapons, then rings */
 			/* column #2: armors, then shield */
 			/* column #3: blank spells and runics */
 			/* column #4: potions */
-			/* column #5: bombs */
+			/* column #5: bombs, misc */
+			/* (ITEMKIND-EXTEND) */
 			addEquippedToColumn(0);
 			addToColumn(y, ItemKind.WEAPON);
 			addToColumn(y, ItemKind.RING);
@@ -366,6 +375,7 @@ public class PermanentInventoryPanel extends Actor implements IPermanentInventor
 			addToColumn(y, ItemKind.POTION);
 			y++;
 			addToColumn(y, ItemKind.BOMB);
+			addToColumn(y, ItemKind.MISC);
 		}
 
 		for (int i = 0; i < y + 1; i++)

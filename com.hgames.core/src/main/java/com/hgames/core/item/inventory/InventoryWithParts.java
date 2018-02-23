@@ -167,6 +167,12 @@ public final class InventoryWithParts extends SkeletalInventory {
 	}
 
 	@Override
+	public boolean hasGlobalSizeBound() {
+		/* Bound is per item */
+		return false;
+	}
+
+	@Override
 	public boolean acceptsAdditional(Item.ItemKind itemKind) {
 		return !getPart(itemKind).atMax();
 	}
