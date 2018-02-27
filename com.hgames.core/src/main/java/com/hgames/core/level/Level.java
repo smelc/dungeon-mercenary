@@ -530,6 +530,7 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 		case FLOOR:
 		case GRASS:
 		case HIGH_GRASS:
+		case SHALLOW_WATER:
 			final IMapCell.Floor floor = (IMapCell.Floor) mc;
 			final FloorTerrain lop = floor.getLiquidOrPlant();
 			if (lop != null && lop.kind == FloorTerrain.Kind.CHASM_NEIGHBOR)
@@ -563,10 +564,8 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 			}
 			throw Exceptions.newUnmatchedISE(wall.getWallKind());
 		}
-		case SHALLOW_WATER:
 		case DEEP_WATER: {
-			final boolean shallow = rms == DungeonSymbol.SHALLOW_WATER;
-			backgroundColors[i][j] = colors.getWater(shallow, Layer.BG, ((IMapCell.Floor) mc).getLiquidOrPlant().i);
+			backgroundColors[i][j] = colors.getWater(false, Layer.BG, ((IMapCell.Floor) mc).getLiquidOrPlant().i);
 			return;
 		}
 		}
@@ -1235,12 +1234,12 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 						case GRAVAS:
 						case HIGH_GRASS:
 						case MUD:
+						case SHALLOW_WATER:
 						case TOMB:
 							/* Not perlin affected */
 							break;
 						case LAVA:
 							throw Utils.newImplementMeISE();
-						case SHALLOW_WATER:
 						case DEEP_WATER:
 							/* Perlin affected */
 							final boolean shallow = lop.kind == FloorTerrain.Kind.SHALLOW_WATER;

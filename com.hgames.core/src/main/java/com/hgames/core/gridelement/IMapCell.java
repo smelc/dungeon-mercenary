@@ -601,7 +601,7 @@ public interface IMapCell extends com.hgames.rhogue.grid.IMapCell, Serializable 
 					case TOMB:
 						return Constants.TOMB;
 					case SHALLOW_WATER:
-						return cdc.config.getEmpty();
+						return cdc.config.getWater();
 					case LAVA:
 					case MUD:
 						throw Utils.newImplementMeISE();
