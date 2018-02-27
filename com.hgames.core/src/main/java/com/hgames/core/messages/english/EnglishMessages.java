@@ -2564,7 +2564,7 @@ public final class EnglishMessages extends MessagesSkeleton {
 		case ITEM:
 			result.append("The ");
 			final ItemNCoord inc = (ItemNCoord) addable;
-			result.append(en_present(inc.item.getItemKind()));
+			result.append(en_presentItemKind(inc.item));
 			result.append(" falls");
 			break;
 		case BARREL:
@@ -3656,11 +3656,12 @@ public final class EnglishMessages extends MessagesSkeleton {
 	}
 
 	@Override
-	public String cannotPickup(/* @Nullable */ Item.ItemKind ik, int q) {
+	public String cannotPickup(/* @Nullable */ Item i, int q) {
+		final ItemKind ik = i == null ? null : i.getItemKind();
 		if (ik == null)
 			return "You cannot pickup an additional item.";
 		final StringBuilder result = new StringBuilder();
-		final String end = en_present(ik);
+		final String end = en_presentItemKind(i);
 		if (q == -1) {
 			result.append("You cannot pickup a");
 			if (needN(end))
@@ -3676,8 +3677,8 @@ public final class EnglishMessages extends MessagesSkeleton {
 	}
 
 	@Override
-	public String cannotDrop(Item.ItemKind ik, boolean rightHere) {
-		return "You cannot drop the " + en_present(ik) + (rightHere ? " right here" : "") + ".";
+	public String cannotDrop(Item i, boolean rightHere) {
+		return "You cannot drop the " + en_presentItemKind(i) + (rightHere ? " right here" : "") + ".";
 	}
 
 	@Override
@@ -4511,13 +4512,18 @@ public final class EnglishMessages extends MessagesSkeleton {
 	}
 
 	/* You may be searching for getSimpleNounPhrase(Item) */
-	String en_present(Item.ItemKind ik) {
+	String en_presentItemKind(Item i) {
+		final ItemKind ik = i.getItemKind();
 		switch (ik) {
 		case BOMB:
 			return "bomb";
 		case MISC:
-			// FIXME CH
-			return "miscellaneous item";
+			final MiscItem mi = (MiscItem) i;
+			switch (mi.getMiscItemKind()) {
+			case KEY:
+				return "key";
+			}
+			throw Exceptions.newUnmatchedISE(mi.getMiscItemKind());
 		case RING:
 			return "ring";
 		case RUNIC:

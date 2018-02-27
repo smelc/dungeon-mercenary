@@ -132,7 +132,7 @@ public abstract class ItemSolver<U, T extends Item> extends StuffSolver<U, T> {
 			}
 		} else {
 			/* Cannot drop */
-			ms.write(msgs.cannotDrop(item.getItemKind(), false));
+			ms.write(msgs.cannotDrop(item, false));
 		}
 	}
 

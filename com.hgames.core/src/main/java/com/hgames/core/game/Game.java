@@ -763,7 +763,8 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 			final boolean atMax = inventory.atMax(ik);
 			if (player)
 				getMessageService()
-						.write(global.messages.cannotPickup(inventory.hasGlobalSizeBound() ? null : ik, atMax ? 2 : 0));
+						.write(global.messages.cannotPickup(inventory.hasGlobalSizeBound() ? null : item,
+								atMax ? 2 : 0));
 			return false;
 		}
 	}

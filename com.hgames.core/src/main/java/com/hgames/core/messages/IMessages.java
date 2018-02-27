@@ -893,15 +893,15 @@ public interface IMessages extends com.hgames.rhogue.messages.IMessages {
 	 *         pickup an additional blah".
 	 *         </p>
 	 */
-	public String cannotPickup(/* @Nullable */ Item.ItemKind ik, int q);
+	public String cannotPickup(/* @Nullable */ Item i, int q);
 
 	/**
 	 * @param ik
 	 * @param rightHere
-	 * @return A message of the form "You cannot drop {@code ik}", plus "right here"
-	 *         if {@code right here} is {@code true}.
+	 * @return A message of the form "You cannot drop {@code i.getItemKind()}", plus
+	 *         "right here" if {@code right here} is {@code true}.
 	 */
-	public String cannotDrop(Item.ItemKind ik, boolean rightHere);
+	public String cannotDrop(Item i, boolean rightHere);
 
 	public String emptyInventory();
 

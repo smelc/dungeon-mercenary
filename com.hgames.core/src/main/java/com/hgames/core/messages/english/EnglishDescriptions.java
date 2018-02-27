@@ -957,7 +957,7 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 			final Armor a = (Armor) aos;
 			final int evasionMalus = a.getArmorKind().getEvasionMalus();
 			if (0 < evasionMalus) {
-				buf.append((addLeadingSpace ? " " : "") + "This " + messages.en_present(aos.getItemKind())
+				buf.append((addLeadingSpace ? " " : "") + "This " + messages.en_presentItemKind(aos)
 						+ " is so heavy that it ", null);
 				buf.append("increases your chance to be hit by ", NEGATIVE);
 				buf.appendInt(evasionMalus, NEGATIVE);
@@ -969,7 +969,7 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 			if (some)
 				buf.append(" and it");
 			else
-				buf.append((addLeadingSpace ? " " : "") + "This " + messages.en_present(aos.getItemKind())
+				buf.append((addLeadingSpace ? " " : "") + "This " + messages.en_presentItemKind(aos)
 						+ " is so heavy that it", null);
 			buf.append(" reduces your dash distance", NEGATIVE);
 			buf.append(" by " + dashMalusValue + ".", null);

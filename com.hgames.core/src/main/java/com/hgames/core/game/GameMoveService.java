@@ -473,7 +473,7 @@ public final class GameMoveService<T> implements IGameMoveService<T> {
 							ms.write(msgs.youPickup(item));
 					} else
 						ms.write(msgs.cannotPickup(
-								element.getInventory().hasGlobalSizeBound() ? null : item.getItemKind(), -1));
+								element.getInventory().hasGlobalSizeBound() ? null : item, -1));
 				} else {
 					ms.write(wasOpenedBefore ? msgs.theChestIsEmpty() : msgs.slowlyOpenTheChestAndFind(item));
 				}
@@ -532,7 +532,7 @@ public final class GameMoveService<T> implements IGameMoveService<T> {
 					return TryMoveResult.CONSUMED;
 				} else {
 					if (!dry && element.isPlayer())
-						ms.write(msgs.cannotPickup(itemKind, 2));
+						ms.write(msgs.cannotPickup(item, 2));
 					return TryMoveResult.NOT_CONSUMED;
 				}
 			} else {
