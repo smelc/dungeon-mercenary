@@ -419,15 +419,15 @@ public class LightLevelPlacement extends SkeletalPlacement {
 			return true;
 		switch (lop.kind) {
 		case BENCH:
-		case GRASS:
-		case HIGH_GRASS:
-		case GRAVAS:
 		case CHASM_NEIGHBOR:
+		case GRASS:
+		case GRAVAS:
+		case HIGH_GRASS:
 		case MUD:
-			return true;
-		case LAVA:
 		case SHALLOW_WATER:
 		case TOMB:
+			return true;
+		case LAVA:
 		case DEEP_WATER:
 			return false;
 		}

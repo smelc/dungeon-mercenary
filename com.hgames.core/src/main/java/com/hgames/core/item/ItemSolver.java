@@ -6,7 +6,6 @@ import com.hgames.core.game.Game;
 import com.hgames.core.game.Game.PlayerChangeLevelException;
 import com.hgames.core.game.GameExtras.ShortcutSuggestionKind;
 import com.hgames.core.gridelement.IAnimate;
-import com.hgames.core.gridelement.IMapCell;
 import com.hgames.core.item.bomb.Bomb;
 import com.hgames.core.item.inventory.IInventory;
 import com.hgames.core.item.potion.Potion;
@@ -146,7 +145,7 @@ public abstract class ItemSolver<U, T extends Item> extends StuffSolver<U, T> {
 	 */
 	private Pair<Coord, PlacementResult> drop1(LightLevelPlacement placement, Coord c, /* @Nullable */ Item itemToDrop,
 			boolean allowFalling) {
-		PlacementResult result = placement.placeItem(c, itemToDrop, allowFalling, false);
+		PlacementResult result = canDropAt(placement, c, itemToDrop, allowFalling, false);
 		switch (result) {
 		case FALLEN:
 			if (allowFalling)
@@ -175,6 +174,15 @@ public abstract class ItemSolver<U, T extends Item> extends StuffSolver<U, T> {
 			return Pair.of(c, result);
 		}
 		throw Utils.newUnmatchedISE(result);
+	}
+
+	/**
+	 * Method used to check dropping at a single location. Implementors may rely on
+	 * that in subclasses.
+	 */
+	protected PlacementResult canDropAt(LightLevelPlacement placement, Coord c, /* @Nullable */
+			Item itemToDrop, boolean allowFalling, boolean dry) {
+		return placement.placeItem(c, itemToDrop, allowFalling, dry);
 	}
 
 	/**
@@ -260,18 +268,5 @@ public abstract class ItemSolver<U, T extends Item> extends StuffSolver<U, T> {
 			return toPutOnFloorWhenDropping;
 		}
 		throw Utils.newUnmatchedISE(item.getItemKind());
-	}
-
-	protected boolean canDropAt(IMapCell[][] map, Coord c) {
-		final IMapCell sge = map[c.x][c.y];
-		switch (sge.getMapCellKind()) {
-		case FLOOR:
-			final IMapCell.Floor stack = (IMapCell.Floor) sge;
-			return stack.getOnFloor() == null;
-		case CHASM:
-		case WALL:
-			return false;
-		}
-		throw Utils.newUnmatchedISE(sge.getMapCellKind());
 	}
 }

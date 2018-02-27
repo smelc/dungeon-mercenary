@@ -10,8 +10,11 @@ import com.hgames.core.gridelement.IMapCell;
 import com.hgames.core.item.ThrowableItemSolver;
 import com.hgames.core.item.bomb.Bomb.BombActionKind;
 import com.hgames.core.level.Level;
+import com.hgames.core.level.LightLevelPlacement;
+import com.hgames.core.level.LightLevelPlacement.PlacementResult;
 import com.hgames.core.messages.IMessages;
 import com.hgames.core.scheduling.BombOrBarrelEvent;
+import com.hgames.lib.Exceptions;
 
 import squidpony.squidgrid.Direction;
 import squidpony.squidmath.Coord;
@@ -47,8 +50,23 @@ public abstract class BombSolver<U> extends ThrowableItemSolver<U, Bomb> {
 		case ACTIVATE:
 			final Coord where = ae.toCoord();
 			final Level<?> dst = planter.getLevel();
-			if (canDropAt(dst.grid.map, where)) {
-				final Bomb clone = (Bomb) toPutOnFloorWhenDropping();
+			final LightLevelPlacement placement = new LightLevelPlacement(game, dst);
+			final Bomb clone = (Bomb) toPutOnFloorWhenDropping();
+			final PlacementResult canDropAt = canDropAt(placement, where, clone, false, true);
+			switch (canDropAt) {
+			case FALLEN:
+				// Should not happen because we disallowed falling in call to canDropAt
+				assert false;
+				//$FALL-THROUGH$
+			case NOT_PLACED:
+				/*
+				 * Cannot drop where the player stands, hence not dropping. We don't want to
+				 * drop some undefined place around him (as we do for classical dropping).
+				 */
+				game.getMessageService().write(game.getMessages().cannotDrop(item.getItemKind(), true));
+				return;
+			case PLACED:
+				/* We're doing it! */
 				clone.activate(where, false);
 				@SuppressWarnings("unchecked")
 				final Level<U> level = (Level<U>) planter.getLevel();
@@ -57,14 +75,9 @@ public abstract class BombSolver<U> extends ThrowableItemSolver<U, Bomb> {
 				shouldSuggestPanelShortcut = false;
 				/* Will reuse 'clone' */
 				super.drop();
-			} else {
-				/*
-				 * Cannot drop where the player stands, hence not dropping. We don't want to
-				 * drop some undefined place around him (as we do for classical dropping).
-				 */
-				game.getMessageService().write(game.getMessages().cannotDrop(item.getItemKind(), true));
+				return;
 			}
-			return;
+			throw Exceptions.newUnmatchedISE(canDropAt);
 		case THROW:
 			game.togglePathChoosingMode(this);
 			return;
