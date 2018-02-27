@@ -37,9 +37,20 @@ public interface Armor extends Item, ItemWithRunics, ArmorOrShield {
 	public static enum ArmorKind {
 		BANDED_MAIL, CHAIN_MAIL, LEATHER, PLATE, STUDDED_LEATHER, SPLINT_MAIL;
 
-		/**
-		 * @return The defense that this kind of armor provides.
-		 */
+		public boolean canBurn() {
+			switch (this) {
+			case BANDED_MAIL:
+			case CHAIN_MAIL:
+			case LEATHER:
+			case PLATE:
+			case SPLINT_MAIL:
+			case STUDDED_LEATHER:
+				return false;
+			}
+			throw Exceptions.newUnmatchedISE(this);
+		}
+
+		/** @return The defense that this kind of armor provides. */
 		/*
 		 * If this method is changed, beware that other methods in this class depend on
 		 * it.

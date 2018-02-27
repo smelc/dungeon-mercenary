@@ -90,6 +90,11 @@ public final class SpellImpl extends Item.SkeletonWithBoostRunics implements Spe
 	}
 
 	@Override
+	public boolean canBurn() {
+		return true;
+	}
+
+	@Override
 	public final boolean canRust() {
 		return false;
 	}

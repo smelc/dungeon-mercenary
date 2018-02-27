@@ -85,6 +85,11 @@ public final class ArmorImpl extends Item.SkeletonWithRunics implements Armor {
 	}
 
 	@Override
+	public boolean canBurn() {
+		return ak.canBurn();
+	}
+
+	@Override
 	public boolean canRust() {
 		return isMetallic();
 	}

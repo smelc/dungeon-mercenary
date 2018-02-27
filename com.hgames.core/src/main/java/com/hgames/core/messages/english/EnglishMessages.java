@@ -82,7 +82,7 @@ import com.hgames.core.messages.MessagesSkeleton;
 import com.hgames.core.monster.MKind;
 import com.hgames.core.monster.mkinds.DragonColor;
 import com.hgames.core.monster.mkinds.TotemKind;
-import com.hgames.core.status.BurntKind;
+import com.hgames.core.status.Burnable;
 import com.hgames.core.status.Wetable;
 import com.hgames.core.ui.ToggableMenu;
 import com.hgames.lib.Exceptions;
@@ -1618,14 +1618,20 @@ public final class EnglishMessages extends MessagesSkeleton {
 	}
 
 	@Override
-	public String theWhatBurns(BurntKind bk) {
-		switch (bk) {
+	public String theWhatBurns(Burnable b) {
+		switch (b.getBurntKind()) {
 		case DOOR:
 			return "The door burns down.";
+		case ITEM:
+			final StringBuilder result = new StringBuilder();
+			result.append("The ");
+			result.append(getSimpleNounPhrase((Item) b));
+			result.append(" burns down!");
+			return result.toString();
 		case TEXT_NOTE:
 			return "The parchment burns.";
 		}
-		throw Exceptions.newUnmatchedISE(bk);
+		throw Exceptions.newUnmatchedISE(b.getBurntKind());
 	}
 
 	@Override
@@ -3127,6 +3133,11 @@ public final class EnglishMessages extends MessagesSkeleton {
 			result.append(" dies of poisoning.");
 			return result.toString();
 		}
+	}
+
+	@Override
+	public String poisonedToDeath() {
+		return "poisoned to death";
 	}
 
 	@Override

@@ -589,6 +589,16 @@ public interface Spell extends Item, ItemWithRunics, DistanceItem, Serializable 
 			return Math.max(3, (effectiveLevel * 3) - 3);
 		}
 
+		public static int getPoisonCumulativeDamage(int duration) {
+			int result = 0;
+			int i = duration;
+			while (0 < i) {
+				result += i;
+				i--;
+			}
+			return result;
+		}
+
 		private static int getVampirismAmount(int level) {
 			return (getFireboltOrSlayingDamage(true, level) / 3) * 2;
 		}
@@ -599,16 +609,6 @@ public interface Spell extends Item, ItemWithRunics, DistanceItem, Serializable 
 
 		private static int getVanillaBreathDamage(int level) {
 			return getFireboltOrSlayingDamage(true, level);
-		}
-
-		private static int getPoisonCumulativeDamage(int duration) {
-			int result = 0;
-			int i = duration;
-			while (0 < i) {
-				result += i;
-				i--;
-			}
-			return result;
 		}
 
 		public PathChoosingSolver.ThrowableOrSpellTarget getTargetKind() {
@@ -732,6 +732,19 @@ public interface Spell extends Item, ItemWithRunics, DistanceItem, Serializable 
 
 	public static enum ProjectileSpellKind {
 		DRAGON_SLAYING, FIREBOLT, ORC_N_GOBS_N_TROLLS_SLAYING, UNDEAD_SLAYING;
+
+		@Deprecated
+		public boolean burnsSpellsDown() {
+			switch (this) {
+			case FIREBOLT:
+				return true;
+			case DRAGON_SLAYING:
+			case ORC_N_GOBS_N_TROLLS_SLAYING:
+			case UNDEAD_SLAYING:
+				return false;
+			}
+			throw Exceptions.newUnmatchedISE(this);
+		}
 
 		public SlayingKind toSlayingKind() {
 			switch (this) {

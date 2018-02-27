@@ -440,6 +440,11 @@ public interface IRunic extends Item {
 		}
 
 		@Override
+		public boolean canBurn() {
+			return false;
+		}
+
+		@Override
 		public boolean canRust() {
 			return false;
 		}

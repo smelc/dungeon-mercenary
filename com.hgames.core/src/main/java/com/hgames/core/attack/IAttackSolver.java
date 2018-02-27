@@ -9,6 +9,7 @@ import java.util.Set;
 
 import com.hgames.core.Global;
 import com.hgames.core.IRace.Intelligence;
+import com.hgames.core.ItemOrTrap;
 import com.hgames.core.Utils;
 import com.hgames.core.animations.IAnimation;
 import com.hgames.core.attack.LightningSolver.LightningTrigger;
@@ -25,10 +26,12 @@ import com.hgames.core.gridelement.IAnimate;
 import com.hgames.core.gridelement.IMapCell;
 import com.hgames.core.gridelement.IMapCell.Floor;
 import com.hgames.core.gridelement.IMapCell.Floor.FloorAttribute;
+import com.hgames.core.gridelement.floor.IDoor;
 import com.hgames.core.gridelement.wall.TextNote;
 import com.hgames.core.gridelement.wall.TextNote.UnreadableExplanation;
 import com.hgames.core.item.IRunic;
 import com.hgames.core.item.IRunic.RunicKind;
+import com.hgames.core.item.Item;
 import com.hgames.core.item.ItemWithRunics;
 import com.hgames.core.item.armor.Armor;
 import com.hgames.core.item.inventory.IInventory;
@@ -459,6 +462,9 @@ public interface IAttackSolver {
 			case DOOR:
 				burnDoorDown(doorLevel, c, writeAsap);
 				return;
+			case ITEM:
+				burnItemDown(doorLevel, c, writeAsap);
+				return;
 			case TEXT_NOTE:
 				burnParchmentDown(doorLevel, c, writeAsap);
 				return;
@@ -641,18 +647,22 @@ public interface IAttackSolver {
 			return armorReducedDamage;
 		}
 
-		private void burnDoorDown(Level<?> doorLevel, Coord c, boolean writeAsap) {
-			final boolean done = burnDoorDown0(doorLevel, c, writeAsap);
+		/**
+		 * @param level
+		 *            The door's level
+		 */
+		private void burnDoorDown(Level<?> level, Coord c, boolean writeAsap) {
+			final boolean done = burnDoorDown0(level, c, writeAsap);
 			if (!done) {
 				Global.infoLog(Tags.GAME, "I though there would be a door to burn down at " + c
 						+ ", but it may have changed asynchonously");
 			}
 		}
 
-		private boolean burnDoorDown0(Level<?> doorLevel, Coord c, boolean writeAsap) {
-			if (doorLevel == null)
+		private boolean burnDoorDown0(Level<?> level, Coord c, boolean writeAsap) {
+			if (level == null)
 				return false;
-			final IMapCell mc = doorLevel.getMapCellAt(c);
+			final IMapCell mc = level.getMapCellAt(c);
 			if (mc == null)
 				return false;
 			switch (mc.getMapCellKind()) {
@@ -662,10 +672,48 @@ public interface IAttackSolver {
 			case FLOOR:
 				final IMapCell.Floor floor = (IMapCell.Floor) mc;
 				if (floor.hasAttribute(FloorAttribute.DOOR)) {
+					final IDoor door = floor.getDoor();
+					assert door != null;
 					floor.removeDoor();
-					final ILevelFovService fov = doorLevel.getFovService();
+					final ILevelFovService fov = level.getFovService();
 					if (Boolean.TRUE.equals(fov.visibleByPlayersFOV(c)))
-						writeOrAddInfo(game.getMessages().theWhatBurns(BurntKind.DOOR), writeAsap);
+						writeOrAddInfo(game.getMessages().theWhatBurns(door), writeAsap);
+					return true;
+				} else
+					return false;
+			}
+			throw Utils.newUnmatchedMapCellKind(mc);
+		}
+
+		private void burnItemDown(Level<?> level, Coord c, boolean writeAsap) {
+			final boolean done = burnItemDown0(level, c, writeAsap);
+			if (!done) {
+				Global.infoLog(Tags.GAME, "I though there would be a door to burn down at " + c
+						+ ", but it may have changed asynchonously");
+			}
+		}
+
+		private boolean burnItemDown0(Level<?> level, Coord c, boolean writeAsap) {
+			if (level == null)
+				return false;
+			final IMapCell mc = level.getMapCellAt(c);
+			if (mc == null)
+				return false;
+			switch (mc.getMapCellKind()) {
+			case CHASM:
+			case WALL:
+				return false;
+			case FLOOR:
+				final IMapCell.Floor floor = (IMapCell.Floor) mc;
+				if (floor.hasAttribute(FloorAttribute.ITEM)) {
+					final ItemOrTrap onFloor = floor.getOnFloor();
+					if (onFloor == null || !onFloor.isItem())
+						return false;
+					final Item item = (Item) onFloor;
+					floor.removeItem();
+					final ILevelFovService fov = level.getFovService();
+					if (Boolean.TRUE.equals(fov.visibleByPlayersFOV(c)))
+						writeOrAddInfo(game.getMessages().theWhatBurns(item), writeAsap);
 					return true;
 				} else
 					return false;
@@ -697,7 +745,7 @@ public interface IAttackSolver {
 					final TextNote tn = (TextNote) wall;
 					final boolean done = tn.setUnreadable(UnreadableExplanation.BURNT, false);
 					if (done && Boolean.TRUE.equals(parchmentLevel.getFovService().visibleByPlayersFOV(c))) {
-						writeOrAddInfo(game.getMessages().theWhatBurns(BurntKind.TEXT_NOTE), writeAsap);
+						writeOrAddInfo(game.getMessages().theWhatBurns(tn), writeAsap);
 					}
 					return;
 				case ALTAR:

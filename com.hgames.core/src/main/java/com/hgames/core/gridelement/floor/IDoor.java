@@ -8,13 +8,15 @@ import com.hgames.core.gridelement.fiddle.FiddledKind;
 import com.hgames.core.item.inventory.IInventory;
 import com.hgames.core.item.misc.Key;
 import com.hgames.core.item.misc.MiscItem;
+import com.hgames.core.status.Burnable;
+import com.hgames.core.status.BurntKind;
 
 /**
  * Instances of this interface are immutable.
  * 
  * @author smelC
  */
-public interface IDoor extends IFloorFeature, Fiddled, Serializable {
+public interface IDoor extends Burnable, IFloorFeature, Fiddled, Serializable {
 
 	/** @return The key that opens this door, if any. */
 	public /* @Nullable */ Key getKey();
@@ -46,6 +48,11 @@ public interface IDoor extends IFloorFeature, Fiddled, Serializable {
 
 		public Impl(/* @Nullable */ Key required) {
 			this.required = required;
+		}
+
+		@Override
+		public BurntKind getBurntKind() {
+			return BurntKind.DOOR;
 		}
 
 		@Override

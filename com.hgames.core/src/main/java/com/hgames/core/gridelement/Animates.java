@@ -15,6 +15,7 @@ import com.hgames.core.effect.ManyColorsEffect;
 import com.hgames.core.game.Game;
 import com.hgames.core.item.inventory.IInventory;
 import com.hgames.core.item.spell.Spell;
+import com.hgames.core.item.spell.Spell.SpellKind;
 import com.hgames.core.messages.IMessages;
 import com.hgames.core.monster.MKind;
 import com.hgames.core.mutprimitive.MutableInt;
@@ -191,6 +192,16 @@ public class Animates {
 	public static boolean isParalyzed(IAnimate ae) {
 		final Attributes attrs = ae.getAttributes();
 		return attrs != null && attrs.hasEffect(EffectKind.PARALYSIS);
+	}
+
+	public static boolean isPoisonedToDeath(IAnimate animate) {
+		final Attributes attrs = animate.getAttributes();
+		if (attrs == null)
+			return false;
+		final int duration = attrs.getPoisoningDuration();
+		if (duration == 0)
+			return false;
+		return animate.getHealth() <= SpellKind.getPoisonCumulativeDamage(duration);
 	}
 
 	public static boolean isReloading(IAnimate ae) {

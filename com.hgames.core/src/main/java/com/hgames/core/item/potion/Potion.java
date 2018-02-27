@@ -10,6 +10,7 @@ import com.hgames.core.item.IRunic.RunicKind;
 import com.hgames.core.item.IRunics;
 import com.hgames.core.item.Item;
 import com.hgames.core.item.ItemAction;
+import com.hgames.core.status.BurntKind;
 import com.hgames.core.ui.CommonMenuAction;
 import com.hgames.lib.Arrays;
 import com.hgames.lib.Exceptions;
@@ -68,6 +69,11 @@ public enum Potion implements Fiddled, Item, DistanceItem {
 	}
 
 	@Override
+	public BurntKind getBurntKind() {
+		return BurntKind.ITEM;
+	}
+
+	@Override
 	public FiddledKind getFiddledKind() {
 		return FiddledKind.ITEM;
 	}
@@ -109,6 +115,12 @@ public enum Potion implements Fiddled, Item, DistanceItem {
 
 	@Override
 	public boolean isMeltable() {
+		return false;
+	}
+
+	@Override
+	public boolean canBurn() {
+		// XXX CH Potion could explode instead
 		return false;
 	}
 

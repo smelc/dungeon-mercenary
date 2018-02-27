@@ -492,6 +492,10 @@ public interface IMapCell extends com.hgames.rhogue.grid.IMapCell, Serializable 
 			this.feature = null;
 		}
 
+		public void removeItem() {
+			this.onFloor = null;
+		}
+
 		public void setDoorStatus(IDoor ids) {
 			if (feature != null) {
 				/* Check there's no conflict */

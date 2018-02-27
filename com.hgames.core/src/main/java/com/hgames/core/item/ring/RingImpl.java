@@ -122,6 +122,11 @@ public final class RingImpl extends SkeletonWithBoostRunics implements Ring {
 	}
 
 	@Override
+	public boolean canBurn() {
+		return false;
+	}
+
+	@Override
 	public boolean canRust() {
 		return false;
 	}

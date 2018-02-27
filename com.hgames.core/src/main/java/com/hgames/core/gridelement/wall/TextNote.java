@@ -12,6 +12,8 @@ import com.hgames.core.gridelement.IMapCell;
 import com.hgames.core.gridelement.npc.NPCKind;
 import com.hgames.core.monster.IGuardable;
 import com.hgames.core.monster.MKind;
+import com.hgames.core.status.Burnable;
+import com.hgames.core.status.BurntKind;
 import com.hgames.core.status.WetKind;
 import com.hgames.core.status.Wetable;
 import com.hgames.lib.Exceptions;
@@ -22,7 +24,7 @@ import squidpony.squidmath.IRNG;
 /**
  * @author smelC
  */
-public final class TextNote extends IMapCell.Wall implements Wetable {
+public final class TextNote extends IMapCell.Wall implements Burnable, Wetable {
 
 	private int bloodSpatter;
 
@@ -40,6 +42,11 @@ public final class TextNote extends IMapCell.Wall implements Wetable {
 
 	public static TextNote create(IRNG stable, TextNoteType tnp, UnreadableExplanation uexpl) {
 		return new TextNote(stable.getRandomElement(TextNoteAppearance.values()), tnp, uexpl);
+	}
+
+	@Override
+	public BurntKind getBurntKind() {
+		return BurntKind.TEXT_NOTE;
 	}
 
 	@Override

@@ -167,6 +167,11 @@ public class PermanentInventoryPanel extends Actor implements IPermanentInventor
 					Global.log(Tags.INVENTORY, "Seeing a too large column index: " + column, true);
 					return;
 				}
+				if (column < 0) {
+					Global.errLog(Tags.INVENTORY, "Seeing a negative column index: " + column);
+					assert false;
+					return;
+				}
 				int itemIndex = (cellsHeight - (MathUtils.floor(y / curSzm.cellPixelsHeight))) - 1;
 				if (itemIndex < 0) {
 					if (Global.DEBUG)
@@ -590,6 +595,10 @@ public class PermanentInventoryPanel extends Actor implements IPermanentInventor
 
 	/** Callback done when {@code columns[x][y]} has been selected. */
 	protected void clicked(int x, int y) {
+		if (x < 0) {
+			assert false;
+			return;
+		}
 		assert x < columns.size();
 		final List<ToDraw> column = columns.get(x);
 		if (column.size() <= y)

@@ -98,6 +98,27 @@ public interface Weapon extends Item, ItemWithRunics {
 		/** A two-handed hammer */
 		WARHAMMER, SWORD;
 
+		public boolean canBurn() {
+			switch (this) {
+			case BOW:
+			case LONG_BOW:
+				return true;
+			case AXE:
+			case CANON:
+			case CROSSBOW:
+			case DAGGER:
+			case FALCHION:
+			case GREAT_AXE:
+			case HAMMER:
+			case MONSTER_ONLY:
+			case MUSKET:
+			case SWORD:
+			case WARHAMMER:
+				return false;
+			}
+			throw Exceptions.newUnmatchedISE(this);
+		}
+
 		public ItemCategory getCategory() {
 			switch (this) {
 			case BOW:

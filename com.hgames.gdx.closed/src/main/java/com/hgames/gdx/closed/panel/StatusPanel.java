@@ -200,7 +200,7 @@ public class StatusPanel extends Actor implements IStatusPanel {
 
 			switch (tek.getCategory()) {
 			case CONTEXTUAL: {
-				final boolean done = putPlayerEffect(batch, tek, x, y, 1f, 1f, width);
+				final boolean done = putPlayerEffect(batch, player, tek, x, y, 1f, 1f, width);
 				if (done) {
 					y -= cellHeight;
 					column.add(player);
@@ -215,7 +215,7 @@ public class StatusPanel extends Actor implements IStatusPanel {
 				}
 				final Effect effect = (Effect) heffect;
 				for (Pair<Integer, Integer> pair : effect.getInProgress()) {
-					final boolean done = putPlayerEffect(batch, tek, x, y, pair.fst, pair.snd, width);
+					final boolean done = putPlayerEffect(batch, player, tek, x, y, pair.fst, pair.snd, width);
 					if (done) {
 						y -= cellHeight;
 						column.add(player);
@@ -510,8 +510,8 @@ public class StatusPanel extends Actor implements IStatusPanel {
 	 * @param y
 	 *            In pixels
 	 */
-	private boolean putPlayerEffect(Batch batch, EffectKind tek, float x, float y, float remaining, float duration,
-			float width) {
+	private boolean putPlayerEffect(Batch batch, IAnimate animate, EffectKind tek, float x, float y, float remaining,
+			float duration, float width) {
 		if (!shouldShowEffect(tek, true))
 			return false;
 		final IColor light = tek.toColor(1, EffectColorClient.STATUS_PANEL_BAR_LEFT);
@@ -522,9 +522,8 @@ public class StatusPanel extends Actor implements IStatusPanel {
 		final Color fg = hcc.get(light);
 		final Color bg = hcc.get(heavy);
 		toDisplay.clear();
-		final IColor textColor = tek.toColor(1, EffectColorClient.STATUS_PANEL_BAR_TEXT_PLAYER);
-		toDisplay.append(game.getMessages().presentEffectKind(tek, true),
-				textColor == null ? null : hcc.get(textColor));
+		final /* @Nullable */ IColor textColor = getEffectColor(animate, tek);
+		toDisplay.append(getEffectText(animate, tek), textColor == null ? null : hcc.get(textColor));
 		putBar(batch, x, y, fg, bg, remaining, duration, toDisplay, width);
 		return true;
 	}
@@ -870,8 +869,8 @@ public class StatusPanel extends Actor implements IStatusPanel {
 				final int level = attrs.getLevel(tek);
 				/* 'false', coz we're sure it's a monster (see return from switch above) */
 				if (0 < level && shouldShowEffect(tek, false)) {
-					addEffect(msgs.presentEffectKind(tek, true),
-							hcc.get(tek.toColor(level, EffectColorClient.STATUS_PANEL_BAR_TEXT_MONSTER)));
+					final IColor textColor = getEffectColor(ae, tek);
+					addEffect(getEffectText(ae, tek), textColor == null ? null : hcc.get(textColor));
 				}
 			}
 		}
@@ -1016,6 +1015,82 @@ public class StatusPanel extends Actor implements IStatusPanel {
 		// System.out.println("Drawing " + string + " at " + x + "," + finaly);
 		font.draw(batch, glyph, x, finaly);
 		Pools.free(glyph);
+	}
+
+	private String getEffectText(IAnimate animate, EffectKind tek) {
+		final IMessages msgs = game.getMessages();
+		switch (tek) {
+		case POISONED:
+			if (Animates.isPoisonedToDeath(animate))
+				return msgs.poisonedToDeath();
+			//$FALL-THROUGH$
+		case AIMING:
+		case BLOOD_LUST:
+		case DASH_COOLDOWN:
+		case FURY:
+		case HATCHING:
+		case LAYING_EGG:
+		case MANY_COLORS:
+		case MASTER_OF_RATS_POISONOUS:
+		case MONOCHROMATISM:
+		case NEGATED:
+		case ON_FIRE:
+		case PARALYSIS:
+		case PERMANENTLY_TELEPATHIC:
+		case POISON_IMMUNE:
+		case PROTECTION:
+		case RELOADING:
+		case SLOWNESS:
+		case SPECIAL_ATTACK_COOLDOWN:
+		case STONE_HEART:
+		case TELEPATHY:
+		case TOTEM_FURY:
+		case TOTEM_HASTE:
+		case TOTEM_REGENERATION:
+		case TOTEM_SLOWNESS:
+		case TOTEM_TOUGHNESS:
+			/* The default */
+			return msgs.presentEffectKind(tek, true);
+		}
+		throw Exceptions.newUnmatchedISE(tek);
+	}
+
+	private /* @Nullable */ IColor getEffectColor(IAnimate animate, EffectKind tek) {
+		switch (tek) {
+		case POISONED:
+			if (Animates.isPoisonedToDeath(animate) && animate.isPlayer())
+				return com.hgames.lib.color.Colors.RED;
+			//$FALL-THROUGH$
+		case AIMING:
+		case BLOOD_LUST:
+		case DASH_COOLDOWN:
+		case FURY:
+		case HATCHING:
+		case LAYING_EGG:
+		case MANY_COLORS:
+		case MASTER_OF_RATS_POISONOUS:
+		case MONOCHROMATISM:
+		case NEGATED:
+		case ON_FIRE:
+		case PARALYSIS:
+		case PERMANENTLY_TELEPATHIC:
+		case POISON_IMMUNE:
+		case PROTECTION:
+		case RELOADING:
+		case SLOWNESS:
+		case SPECIAL_ATTACK_COOLDOWN:
+		case STONE_HEART:
+		case TELEPATHY:
+		case TOTEM_FURY:
+		case TOTEM_HASTE:
+		case TOTEM_REGENERATION:
+		case TOTEM_SLOWNESS:
+		case TOTEM_TOUGHNESS:
+			/* The default */
+			return tek.toColor(1, animate.isPlayer() ? EffectColorClient.STATUS_PANEL_BAR_TEXT_PLAYER
+					: EffectColorClient.STATUS_PANEL_BAR_TEXT_MONSTER);
+		}
+		throw Exceptions.newUnmatchedISE(tek);
 	}
 
 	/**

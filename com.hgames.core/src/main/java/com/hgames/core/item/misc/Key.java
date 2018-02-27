@@ -50,6 +50,11 @@ public final class Key extends Item.SkeletonRunicsLess implements MiscItem {
 	}
 
 	@Override
+	public boolean canBurn() {
+		return false;
+	}
+
+	@Override
 	public boolean isMetallic() {
 		return true;
 	}

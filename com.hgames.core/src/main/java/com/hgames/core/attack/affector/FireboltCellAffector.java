@@ -1,5 +1,6 @@
 package com.hgames.core.attack.affector;
 
+import com.hgames.core.ItemOrTrap;
 import com.hgames.core.Utils;
 import com.hgames.core.attack.FireboltOrSlayingOrBreathAnimateHitSpellSolver;
 import com.hgames.core.attack.SpellSolver;
@@ -9,6 +10,7 @@ import com.hgames.core.gridelement.IMapCell.Floor;
 import com.hgames.core.gridelement.IMapCell.Floor.FloorAttribute;
 import com.hgames.core.gridelement.IMapCellAffector;
 import com.hgames.core.gridelement.floor.FloorTerrain;
+import com.hgames.core.item.Item;
 import com.hgames.core.level.Level;
 import com.hgames.core.status.BurntKind;
 import com.hgames.lib.Exceptions;
@@ -68,6 +70,15 @@ public class FireboltCellAffector<T> implements IMapCellAffector {
 				solver.explodeBarrelAt(level, targetCoord, floor.getBarrelKind(), writeAsap);
 			if (floor.hasAttribute(FloorAttribute.DOOR))
 				solver.burnStuffDown(level, targetCoord, BurntKind.DOOR, writeAsap);
+			if (floor.hasAttribute(FloorAttribute.ITEM)) {
+				final ItemOrTrap onFloor = floor.getOnFloor();
+				if (onFloor != null && onFloor.isItem()) {
+					final Item item = (Item) onFloor;
+					if (item.canBurn())
+						solver.burnStuffDown(level, targetCoord, BurntKind.ITEM, writeAsap);
+				} else
+					assert false;
+			}
 			return;
 		}
 		throw Utils.newUnmatchedMapCellKind(mc);

@@ -4,6 +4,7 @@ import com.hgames.core.Utils;
 import com.hgames.core.item.ArmorOrShield;
 import com.hgames.core.item.Item;
 import com.hgames.core.item.ItemWithRunics;
+import com.hgames.lib.Exceptions;
 
 /**
  * @author smelC
@@ -36,6 +37,17 @@ public interface Shield extends Item, ItemWithRunics, ArmorOrShield {
 	 */
 	public static enum ShieldKind {
 		LIGHT_WOOD_SHIELD, MIDDLE_WOOD_SHIELD, HEAVY_METAL_SHIELD;
+
+		public boolean canBurn() {
+			switch (this) {
+			case MIDDLE_WOOD_SHIELD:
+			case LIGHT_WOOD_SHIELD:
+				return true;
+			case HEAVY_METAL_SHIELD:
+				return false;
+			}
+			throw Exceptions.newUnmatchedISE(this);
+		}
 
 		public int getDefense() {
 			switch (this) {

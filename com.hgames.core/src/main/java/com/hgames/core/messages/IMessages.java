@@ -57,7 +57,7 @@ import com.hgames.core.level.specialroom.poisonous.PoisonousAreaKind;
 import com.hgames.core.messages.english.EnglishMessages;
 import com.hgames.core.monster.MKind;
 import com.hgames.core.monster.mkinds.DragonColor;
-import com.hgames.core.status.BurntKind;
+import com.hgames.core.status.Burnable;
 import com.hgames.core.status.Wetable;
 import com.hgames.core.ui.ToggableMenu;
 import com.hgames.lib.color.IColor;
@@ -584,7 +584,7 @@ public interface IMessages extends com.hgames.rhogue.messages.IMessages {
 	 */
 	public String cracksAppearOnTheStatue(Statue statue, boolean initial);
 
-	public String theWhatBurns(BurntKind bk);
+	public String theWhatBurns(Burnable b);
 
 	/**
 	 * @param attacker
@@ -766,6 +766,8 @@ public interface IMessages extends com.hgames.rhogue.messages.IMessages {
 	public String fooIsUnaffectedByBlah(IAnimate ae, RunicKind rk, Item item, IAnimate dealer);
 
 	public String theFooDiesOfPoisoning(IAnimate ae);
+
+	public String poisonedToDeath();
 
 	/**
 	 * @param dealer

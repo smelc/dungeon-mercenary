@@ -9,6 +9,7 @@ import com.hgames.core.gridelement.IMapCell;
 import com.hgames.core.gridelement.IMapCell.Floor.FloorAttribute;
 import com.hgames.core.gridelement.IMapCellAffector;
 import com.hgames.core.gridelement.floor.FloorTerrain;
+import com.hgames.core.item.Item;
 import com.hgames.core.level.BarrelKind;
 import com.hgames.core.level.Level;
 import com.hgames.core.monster.mkinds.DragonColor;
@@ -90,6 +91,15 @@ public class DragonBreathCellAffector<T> implements IMapCellAffector {
 					result &= false;
 					continue;
 				case ITEM:
+					final Item item = (Item) floor.getOnFloor();
+					if (item.canBurn()) {
+						if (!dry) {
+							/* 'true': (SYNC) */
+							solver.burnStuffDown(level, c, BurntKind.ITEM, true);
+						}
+						result &= false;
+					}
+					continue;
 				case ON_FIRE:
 				case PASSIVE_TRAP:
 				case TRAP:

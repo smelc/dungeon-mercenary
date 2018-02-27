@@ -93,6 +93,11 @@ public class ShieldImpl extends Item.SkeletonWithRunics implements Shield {
 	}
 
 	@Override
+	public boolean canBurn() {
+		return shieldKind.canBurn();
+	}
+
+	@Override
 	public boolean canRust() {
 		return isMetallic();
 	}

@@ -21,6 +21,8 @@ import com.hgames.core.item.ring.Ring;
 import com.hgames.core.item.shield.Shield;
 import com.hgames.core.item.spell.Spell;
 import com.hgames.core.item.weapon.Weapon;
+import com.hgames.core.status.Burnable;
+import com.hgames.core.status.BurntKind;
 import com.hgames.core.ui.CommonMenuAction;
 import com.hgames.lib.Exceptions;
 import com.hgames.lib.collection.multiset.EnumMultiset;
@@ -31,7 +33,8 @@ import com.hgames.lib.collection.multiset.EnumMultiset;
  * 
  * @author smelC
  */
-public interface Item extends Fiddled, IFGColorProvider, ItemOrTrap, InRightPartElement, com.hgames.rhogue.item.Item {
+public interface Item
+		extends Burnable, Fiddled, IFGColorProvider, ItemOrTrap, InRightPartElement, com.hgames.rhogue.item.Item {
 
 	/**
 	 * @return The character representing this item.
@@ -67,9 +70,9 @@ public interface Item extends Fiddled, IFGColorProvider, ItemOrTrap, InRightPart
 	 */
 	public boolean isMeltable();
 
-	/**
-	 * If this method returns {@code true}, {@link #isMetallic()} should hold
-	 */
+	public boolean canBurn();
+
+	/** If this method returns {@code true}, {@link #isMetallic()} should hold */
 	public boolean canRust();
 
 	public boolean shouldAutoPick();
@@ -178,6 +181,11 @@ public interface Item extends Fiddled, IFGColorProvider, ItemOrTrap, InRightPart
 		@Override
 		public final AITKind getAITKind() {
 			return AITKind.ITEM;
+		}
+
+		@Override
+		public final BurntKind getBurntKind() {
+			return BurntKind.ITEM;
 		}
 
 		@Override

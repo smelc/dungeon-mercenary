@@ -111,6 +111,11 @@ public class WeaponImpl extends Item.SkeletonWithRunics implements Weapon {
 	}
 
 	@Override
+	public boolean canBurn() {
+		return wk.canBurn();
+	}
+
+	@Override
 	public boolean canRust() {
 		return isMetallic();
 	}
