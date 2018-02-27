@@ -23,6 +23,7 @@ import com.hgames.core.gridelement.IMapCell.MapCellKind;
 import com.hgames.core.gridelement.IMapCell.Wall.WallKind;
 import com.hgames.core.gridelement.floor.BombOrBarrel;
 import com.hgames.core.gridelement.floor.FloorTerrain;
+import com.hgames.core.gridelement.floor.FloorTerrain.Kind;
 import com.hgames.core.gridelement.wall.Statue;
 import com.hgames.core.item.IRunic.RunicKind;
 import com.hgames.core.item.bomb.Bomb.BombKind;
@@ -43,6 +44,7 @@ import com.hgames.rhogue.game.IMessageService;
 import squidpony.squidgrid.Direction;
 import squidpony.squidgrid.mapping.DungeonUtility;
 import squidpony.squidmath.Coord;
+import squidpony.squidmath.IRNG;
 
 /**
  * The event of a bomb/barrel blowup. It can happen in a level that isn't being
@@ -280,18 +282,42 @@ public final class BombOrBarrelEvent<T> extends IEvent.Skeleton<T> {
 							final IMapCell.Chasm chasm = (IMapCell.Chasm) map[close.x][close.y];
 							doDynamiteDamages(chasm.getWalker(), damages);
 							continue;
-						case FLOOR:
+						case FLOOR: {
 							final IMapCell.Floor stack = (IMapCell.Floor) map[close.x][close.y];
 							doDynamiteDamages(stack.getWalker(), damages);
+							final IRNG detail = game.getDetailRNG();
+							final IMessages msgs = game.getMessages();
+							final boolean bob = bombOrBarrel.isBombOrIsBarrel();
 							if (stack.hasAttribute(FloorAttribute.DOOR)) {
-								level.destroy(game.getDetailRNG(), DestroyKind.DOOR, close.x, close.y,
-										FloorTerrain.GRAVAS);
-								game.getMessageService().write(game.getMessages()
-										.theDynamiteBlowsUp(bombOrBarrel.isBombOrIsBarrel(), DestroyKind.DOOR));
+								level.destroy(detail, DestroyKind.DOOR, close.x, close.y, FloorTerrain.GRAVAS);
+								game.getMessageService().write(msgs.theDynamiteBlowsUp(bob, DestroyKind.DOOR));
 								game.getAchievementsCenter().recordAchievement(Achievement.DWARF_DOOR_KNOCK);
+							}
+							final FloorTerrain terrain = stack.getLiquidOrPlant();
+							if (terrain != null) {
+								switch (terrain.kind) {
+								case TOMB:
+								case BENCH:
+									final DestroyKind dk = terrain.kind == Kind.TOMB ? DestroyKind.TOMB
+											: DestroyKind.BENCH;
+									level.destroy(detail, dk, close.x, close.y, FloorTerrain.GRAVAS);
+									game.getMessageService().write(msgs.theDynamiteBlowsUp(bob, dk));
+									break;
+								case CHASM_NEIGHBOR:
+								case DEEP_WATER:
+								case GRASS:
+								case GRAVAS:
+								case HIGH_GRASS:
+								case LAVA:
+								case MUD:
+								case SHALLOW_WATER:
+									/* Nothing done */
+									break;
+								}
 							}
 							handleBarrelInBlow(close, stack, nexts);
 							continue;
+						}
 						case WALL:
 							final IMapCell.Wall wall = (IMapCell.Wall) map[close.x][close.y];
 							if (Grids.isOnEdge(close.x, close.y, width, height))

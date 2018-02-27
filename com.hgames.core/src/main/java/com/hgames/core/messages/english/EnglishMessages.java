@@ -3900,8 +3900,29 @@ public final class EnglishMessages extends MessagesSkeleton {
 	public String theDynamiteBlowsUp(boolean bombOrBarrel, DestroyKind what) {
 		final String desc = bombOrBarrel ? "bomb" : "barrel";
 		switch (what) {
+		case BENCH:
 		case DOOR:
-			return "The dynamite " + desc + " blows up the door!";
+		case TOMB:
+			final StringBuilder result = new StringBuilder();
+			result.append("The dynamite ");
+			result.append(desc);
+			result.append(" blows up the ");
+			switch (what) {
+			case BENCH:
+				result.append("bench");
+				break;
+			case DOOR:
+				result.append("door");
+				break;
+			case TOMB:
+				result.append("tomb");
+				break;
+			case WALL:
+				assert false;
+				break;
+			}
+			result.append("!");
+			return result.toString();
 		case WALL:
 			return "The wall is demolished by the dynamite " + desc + "'s explosion!";
 		}

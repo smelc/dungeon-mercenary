@@ -1036,7 +1036,7 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 	 * @author smelC
 	 */
 	public static enum DestroyKind {
-		WALL, DOOR;
+		BENCH, DOOR, TOMB, WALL;
 	}
 
 	/**
@@ -1063,26 +1063,29 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 			assert false;
 			return false;
 		}
-		final boolean doorBefore = UnsafeMapCell.hasDoor(before);
-		final boolean done = grid.destroy(what, x, y, novelTerrain);
-		if (!done)
-			/* Bad */
+		final boolean done = grid.destroy(what, x, y, novelTerrain, false);
+		if (!done) {
+			Global.infoLog(Tags.GAME, "Level::destroy was expecting a " + what + " at " + x + "," + y
+					+ ". Can be a concurrency issue (which is okay). Not destroying it.");
 			return false;
+		}
 
 		switch (what) {
+		case BENCH: // Nothing special to do
 		case DOOR:
+		case TOMB: // Nothing special to do
 			switch (before.getMapCellKind()) {
 			case CHASM:
 			case WALL:
-				Global.infoLog(Tags.GAME, "Level::destroy was expecting a door at " + x + "," + y + ", but it's a "
-						+ before.getMapCellKind() + ". Not destroying it.");
-				return true;
+				return false;
 			case FLOOR:
+				final boolean doorBefore = UnsafeMapCell.hasDoor(before);
 				if (doorBefore) {
 					final ILevelColors<T> levelColors = colorCenter.getLevelColors();
 					if (levelColors != null)
 						backgroundColors[x][y] = detail.getRandomElement(levelColors.getFloorBG());
 				}
+				/* bench||tomb: nothing to do */
 				return true;
 			}
 			throw Utils.newUnmatchedMapCellKind(before);
@@ -1090,8 +1093,6 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 			switch (before.getMapCellKind()) {
 			case CHASM:
 			case FLOOR:
-				Global.infoLog(Tags.GAME, "Level::destroy was expecting a wall at " + x + "," + y + ", but it's a "
-						+ before.getMapCellKind() + ". Not destroying it.");
 				return false;
 			case WALL:
 				final IMapCell.Wall wall = (IMapCell.Wall) before;

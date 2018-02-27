@@ -14,6 +14,7 @@ import com.hgames.core.gridelement.IMapCell;
 import com.hgames.core.gridelement.IMapCell.Floor;
 import com.hgames.core.gridelement.IMapCell.Floor.FloorAttribute;
 import com.hgames.core.gridelement.IMapCell.MapCellKind;
+import com.hgames.core.gridelement.UnsafeMapCell;
 import com.hgames.core.gridelement.floor.FloorTerrain;
 import com.hgames.core.gridelement.wall.VanillaWall;
 import com.hgames.core.level.Level;
@@ -337,36 +338,55 @@ public final class Grid<T> extends SkeletalGrid {
 
 	/**
 	 * Don't call this method directly, call
-	 * {@link Level#destroy(IRNG, DestroyKind, int, int, FloorTerrain)} instead. This
-	 * method doesn't destroy a wall that is on the map's edge. It replaces it with
-	 * a vanilla wall.
+	 * {@link Level#destroy(IRNG, DestroyKind, int, int, FloorTerrain)} instead.
+	 * This method doesn't destroy a wall that is on the map's edge. It replaces it
+	 * with a vanilla wall.
 	 * 
 	 * @param novelTerrain
-	 *            The terrain to put or null for none.
-	 * @return Whether it was done. It must be true, otherwise you're screwing up.
+	 *            The terrain to put or null for none. Can always be null when
+	 *            {@code dry} holds.
+	 * @return Whether it was done.
 	 */
-	public boolean destroy(DestroyKind what, int x, int y, /* @Nullable */ FloorTerrain novelTerrain) {
+	public boolean destroy(DestroyKind what, int x, int y, /* @Nullable */ FloorTerrain novelTerrain, boolean dry) {
 		assert DungeonUtility.inLevel(map, x, y);
 		final IMapCell now = map[x][y];
 		switch (what) {
+		case BENCH:
 		case DOOR:
+		case TOMB:
 			switch (now.getMapCellKind()) {
 			case FLOOR:
 				final IMapCell.Floor now_ = (IMapCell.Floor) now;
+				boolean result = false;
+				boolean needUpdate = false;
+				/*
+				 * We don't make the assumption that bench, door, and tomb are exclusive; even
+				 * if they are.
+				 */
 				if (now_.hasAttribute(FloorAttribute.DOOR)) {
-					now_.removeDoor();
+					needUpdate |= true;
+					result |= true;
+					if (!dry)
+						now_.removeDoor();
+				}
+				final boolean benchDo = what == DestroyKind.BENCH
+						&& UnsafeMapCell.hasTerrain(now_, FloorTerrain.Kind.BENCH);
+				final boolean tombDo = what == DestroyKind.TOMB
+						&& UnsafeMapCell.hasTerrain(now_, FloorTerrain.Kind.TOMB);
+				if (benchDo || tombDo) {
+					result |= true;
+					needUpdate |= true;
+					if (!dry)
+						/* Remove/replace bench or tomb */
+						now_.setStackTerrain(novelTerrain == null ? null : novelTerrain);
+				}
+				if (needUpdate && !dry) {
 					/* To recompute stuff */
 					update(x, y);
-					return true;
-				} else {
-					Global.infoLog(Tags.GAME, "Supposed to destroy a door at " + x + "," + y
-							+ ", but cell has none (concurrency issue ?).");
-					return false;
 				}
+				return result;
 			case CHASM:
 			case WALL:
-				Global.errLog(Tags.GAME, "Supposed to destroy a door but found a non-floor cell: "
-						+ now.getMapCellKind() + ". Not doing it.");
 				return false;
 			}
 			throw Utils.newUnmatchedMapCellKind(now);
@@ -374,12 +394,11 @@ public final class Grid<T> extends SkeletalGrid {
 			switch (now.getMapCellKind()) {
 			case CHASM:
 			case FLOOR:
-				Global.errLog(Tags.GAME, "Supposed to destroy a wall but found a non-wall cell: " + now.getMapCellKind()
-						+ ". Not doing it.");
 				return false;
 			case WALL:
-				/* Create a fresh cell */
-				set(x, y, isOnEdge(x, y) ? new VanillaWall(0) : new IMapCell.Floor(novelTerrain));
+				if (!dry)
+					/* Create a fresh cell */
+					set(x, y, isOnEdge(x, y) ? new VanillaWall(0) : new IMapCell.Floor(novelTerrain));
 				return true;
 			}
 			throw Utils.newUnmatchedMapCellKind(now);
@@ -502,6 +521,13 @@ public final class Grid<T> extends SkeletalGrid {
 	 */
 	public int[][] getStaticLighting() {
 		return staticLighting;
+	}
+
+	public IMapCell getCellAt(int x, int y) {
+		if (isInGrid(x, y))
+			return map[x][y];
+		else
+			return null;
 	}
 
 	public IMapCell getCellAt(Coord c) {
