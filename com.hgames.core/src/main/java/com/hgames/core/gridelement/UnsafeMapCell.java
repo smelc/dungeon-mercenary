@@ -1,9 +1,11 @@
 package com.hgames.core.gridelement;
 
+import com.hgames.core.ItemOrTrap;
 import com.hgames.core.Utils;
 import com.hgames.core.gridelement.IMapCell.Floor.FloorAttribute;
 import com.hgames.core.gridelement.floor.FloorTerrain;
 import com.hgames.core.gridelement.floor.IDoor;
+import com.hgames.core.item.Item;
 import com.hgames.core.level.Level;
 import com.hgames.rhogue.zone.Zone;
 
@@ -16,6 +18,52 @@ import squidpony.squidmath.Coord;
  * @author smelC
  */
 public class UnsafeMapCell {
+
+	public static /* @Nullable */ IDoor getDoor(/* @Nullable */ IMapCell mc) {
+		if (mc == null)
+			return null;
+		switch (mc.getMapCellKind()) {
+		case CHASM:
+		case WALL:
+			return null;
+		case FLOOR:
+			final IMapCell.Floor floor = (IMapCell.Floor) mc;
+			return floor.getDoor();
+		}
+		throw Utils.newUnmatchedMapCellKind(mc);
+	}
+
+	public static /* @Nullable */ Item getItem(/* @Nullable */ IMapCell mc) {
+		if (mc == null)
+			return null;
+		switch (mc.getMapCellKind()) {
+		case CHASM:
+		case WALL:
+			return null;
+		case FLOOR:
+			final IMapCell.Floor floor = (IMapCell.Floor) mc;
+			final ItemOrTrap onFloor = floor.getOnFloor();
+			if (onFloor != null && onFloor.isItem())
+				return (Item) onFloor;
+			else
+				return null;
+		}
+		throw Utils.newUnmatchedMapCellKind(mc);
+	}
+
+	public static /* @Nullable */ IAnimate getWalker(/* @Nullable */ IMapCell mc) {
+		if (mc == null)
+			return null;
+		switch (mc.getMapCellKind()) {
+		case CHASM:
+		case FLOOR:
+			final IMapCell.ChasmOrFloor cof = (IMapCell.ChasmOrFloor) mc;
+			return cof.getWalker();
+		case WALL:
+			return null;
+		}
+		throw Utils.newUnmatchedMapCellKind(mc);
+	}
 
 	public static boolean hasBarrel(/* @Nullable */ IMapCell mc) {
 		if (mc == null)
@@ -50,17 +98,7 @@ public class UnsafeMapCell {
 	}
 
 	public static boolean hasItem(/* @Nullable */ IMapCell mc) {
-		if (mc == null)
-			return false;
-		switch (mc.getMapCellKind()) {
-		case CHASM:
-		case WALL:
-			return false;
-		case FLOOR:
-			final IMapCell.Floor floor = (IMapCell.Floor) mc;
-			return floor.hasAttribute(FloorAttribute.ITEM);
-		}
-		throw Utils.newUnmatchedMapCellKind(mc);
+		return getItem(mc) != null;
 	}
 
 	public static boolean hasTerrain(/* @Nullable */ IMapCell mc, FloorTerrain.Kind terrain) {
@@ -80,34 +118,6 @@ public class UnsafeMapCell {
 
 	public static boolean hasWalker(IMapCell mc) {
 		return getWalker(mc) != null;
-	}
-
-	public static /* @Nullable */ IAnimate getWalker(/* @Nullable */ IMapCell mc) {
-		if (mc == null)
-			return null;
-		switch (mc.getMapCellKind()) {
-		case CHASM:
-		case FLOOR:
-			final IMapCell.ChasmOrFloor cof = (IMapCell.ChasmOrFloor) mc;
-			return cof.getWalker();
-		case WALL:
-			return null;
-		}
-		throw Utils.newUnmatchedMapCellKind(mc);
-	}
-
-	public static /* @Nullable */ IDoor getDoor(/* @Nullable */ IMapCell mc) {
-		if (mc == null)
-			return null;
-		switch (mc.getMapCellKind()) {
-		case CHASM:
-		case WALL:
-			return null;
-		case FLOOR:
-			final IMapCell.Floor floor = (IMapCell.Floor) mc;
-			return floor.getDoor();
-		}
-		throw Utils.newUnmatchedMapCellKind(mc);
 	}
 
 	public static boolean noBarrel(Level<?> level, Zone zone) {

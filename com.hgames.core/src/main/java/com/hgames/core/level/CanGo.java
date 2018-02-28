@@ -12,6 +12,7 @@ import com.hgames.core.gridelement.IAnimate;
 import com.hgames.core.gridelement.IMapCell;
 import com.hgames.core.gridelement.IMapCell.Floor.FloorAttribute;
 import com.hgames.core.gridelement.IMapCell.Wall;
+import com.hgames.core.gridelement.UnsafeMapCell;
 import com.hgames.core.gridelement.floor.IDoor;
 import com.hgames.core.gridelement.wall.ItemOnWall;
 import com.hgames.core.item.IRunic.RunicKind;
@@ -258,7 +259,7 @@ class CanGo {
 			if (dash) {
 				/* You do not attack at the end of a blocked dash! */
 				/* But you pickup the cell's item, if any */
-				return new CanGoMoveResolution(stack.getOnFloor(), unlock, dest, true);
+				return new CanGoMoveResolution(UnsafeMapCell.getItem(level.getMapCellAt(dest)), unlock, dest, true);
 			} else {
 				/* No dash */
 				if (walking == null) {
@@ -280,7 +281,8 @@ class CanGo {
 							continue;
 						}
 					}
-					return new CanGoMoveResolution(stack.getOnFloor(), unlock, dest, false);
+					return new CanGoMoveResolution(UnsafeMapCell.getItem(level.getMapCellAt(dest)), unlock, dest,
+							false);
 				} else {
 					/* A regular attack */
 					return new BumpAnimateMoveResolution(walking);

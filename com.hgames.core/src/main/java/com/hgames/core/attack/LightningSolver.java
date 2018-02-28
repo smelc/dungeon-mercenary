@@ -4,8 +4,8 @@ import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.Iterator;
 import java.util.List;
-import java.util.Set;
 
+import com.hgames.core.Global;
 import com.hgames.core.Utils;
 import com.hgames.core.animations.IAnimation;
 import com.hgames.core.game.Game;
@@ -17,6 +17,7 @@ import com.hgames.core.item.spell.Spell.SpellKind;
 import com.hgames.core.item.weapon.IWeaponDamage;
 import com.hgames.core.level.Level;
 import com.hgames.core.messages.IMessages;
+import com.hgames.core.pool.HPool;
 import com.hgames.lib.Exceptions;
 import com.hgames.lib.color.IColor;
 
@@ -58,7 +59,8 @@ public final class LightningSolver<T> extends BinaryAttackSolver<T> {
 		final IAnimate dealer = attack ? attacker : attacked;
 
 		final Level<?> lvl = dealer.getLevel();
-		final IMessages messages = game.getGlobal().messages;
+		final Global global = game.getGlobal();
+		final IMessages messages = game.getMessages();
 
 		final IColor c = IRunic.RunicKind.LIGHTNING.getColor();
 
@@ -71,7 +73,8 @@ public final class LightningSolver<T> extends BinaryAttackSolver<T> {
 		int max = lightningLevel;
 		int roll = -1;
 
-		final Set<IAnimate> hit = new HashSet<>(2);
+		final HPool pool = global.getPool();
+		final HashSet<IAnimate> hit = pool.obtainSAE();
 
 		final int proba = getHitProbability();
 		final IRNG stable = game.getStableRNG();
@@ -127,6 +130,8 @@ public final class LightningSolver<T> extends BinaryAttackSolver<T> {
 		}
 
 		addAnimation(IAnimation.Sequence.create(animations));
+
+		pool.freeSAE(hit);
 	}
 
 	@Override

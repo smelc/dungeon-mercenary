@@ -35,6 +35,7 @@ import com.hgames.core.gridelement.IMapCell;
 import com.hgames.core.gridelement.IMapCell.Floor.FloorAttribute;
 import com.hgames.core.gridelement.IMapCell.Wall;
 import com.hgames.core.gridelement.IMapCellAffector;
+import com.hgames.core.gridelement.UnsafeMapCell;
 import com.hgames.core.gridelement.floor.IDoor;
 import com.hgames.core.item.Item;
 import com.hgames.core.item.ItemPresenter;
@@ -431,23 +432,19 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 			return;
 		if (iot.isItem()) {
 			final Item item = (Item) iot;
-			if (item.shouldAutoPick()) {
-				final boolean done = pickup(animate, item, animate.isPlayer());
-				if (done) {
-					{
-						final IMapCell.Floor stack = (IMapCell.Floor) level.grid.map[coord.x][coord.y];
-						// Got broken once in a dash, while this code was after the IEventHandler.
-						// Don't understand how it could happen. Hence putting the handlers after, as it
-						// seems better anyway.
-						assert stack.getOnFloor() == item;
-						stack.remove(false, true, false);
-						level.grid.update(coord.x, coord.y);
-						flyToInventory(level, coord, item);
-					}
-					/* Notify event handlers */
-					level.getEventHandler().pickup(this, level, animate, item, coord);
-				}
-			}
+			assert UnsafeMapCell.getItem(level.getMapCellAt(coord)) == item;
+			if (!item.shouldAutoPick())
+				return;
+			final boolean done = pickup(animate, item, animate.isPlayer());
+			if (!done)
+				return;
+			final IMapCell.Floor floor = (IMapCell.Floor) level.getMapCellAt(coord);
+			assert floor.getOnFloor() == item;
+			floor.remove(false, true, false);
+			level.grid.update(coord.x, coord.y);
+			flyToInventory(level, coord, item);
+			/* Notify event handlers */
+			level.getEventHandler().pickup(this, level, animate, item, coord);
 		} else {
 			assert iot.isTrap();
 			throw Utils.newImplementMeISE();
@@ -762,9 +759,8 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 		} else {
 			final boolean atMax = inventory.atMax(ik);
 			if (player)
-				getMessageService()
-						.write(global.messages.cannotPickup(inventory.hasGlobalSizeBound() ? null : item,
-								atMax ? 2 : 0));
+				getMessageService().write(
+						global.messages.cannotPickup(inventory.hasGlobalSizeBound() ? null : item, atMax ? 2 : 0));
 			return false;
 		}
 	}

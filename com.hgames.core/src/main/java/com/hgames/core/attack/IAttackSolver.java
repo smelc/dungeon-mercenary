@@ -137,9 +137,6 @@ public interface IAttackSolver {
 
 		protected transient Game<T> game;
 
-		@Deprecated
-		protected transient final Global global;
-
 		protected final U attacker;
 
 		/* /!\ If a field is added, extend clear() */
@@ -174,7 +171,6 @@ public interface IAttackSolver {
 
 		protected Skeleton(Game<T> game, U attacker) {
 			this.game = game;
-			this.global = game.getGlobal();
 			this.attacker = attacker;
 		}
 
