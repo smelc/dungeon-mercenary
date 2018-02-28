@@ -414,6 +414,10 @@ public interface IMapCell extends com.hgames.rhogue.grid.IMapCell, Serializable 
 			return door != null && door.openedBy(inventory);
 		}
 
+		public boolean hasLiquidOrPlant() {
+			return lop != null;
+		}
+
 		@Override
 		public boolean canPutAnimate(boolean initial, boolean waterborn, boolean flying, boolean engraved) {
 			if (engraved) {

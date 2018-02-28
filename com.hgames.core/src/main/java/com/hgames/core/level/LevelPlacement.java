@@ -401,8 +401,9 @@ public class LevelPlacement extends LightLevelPlacement {
 			/* Dangerous monsters are always sleeping */
 			mas.setSleeping();
 			final Iterator<Coord> places = stable.getRandomStartIterable(all).iterator();
-			final boolean put = placeMonstersIn(initial, monsters, places, acc);
-			if (put) {
+			final int nbp = placeMonstersIn(initial, monsters, places, acc);
+			assert monsters.size() == 1;
+			if (nbp == monsters.size()) {
 				level.putRedCarpet(detail, zone);
 				level.addRedCarpetZone(zone, null);
 				/* Mutes the list being iterated on in the loop, hence important to return */
@@ -557,9 +558,11 @@ public class LevelPlacement extends LightLevelPlacement {
 		return remains == 0;
 	}
 
-	private boolean placeMonstersIn(boolean initial, Collection<IAnimate> group, Iterator<Coord> possibles,
+	private int placeMonstersIn(boolean initial, Collection<IAnimate> group, Iterator<Coord> possibles,
 			Collection<IAnimate> acc) {
 		final Iterator<IAnimate> monsters = group.iterator();
+		final int goal = group.size();
+		int result = 0;
 		while (monsters.hasNext() && possibles.hasNext()) {
 			final IAnimate monster = monsters.next();
 			final boolean waterborn = monster.getMonsterKind().isWaterborn();
@@ -569,16 +572,17 @@ public class LevelPlacement extends LightLevelPlacement {
 				assert !level.hasInCache(monster) : "Monster is being placed twice: " + monster;
 				final boolean placed = level.setWalkerOrEngraved(level.grid, c, monster, false, false);
 				assert placed;
-				if (placed)
+				if (placed) {
 					acc.add(monster);
+					result++;
+				}
 			}
 		}
-		if (monsters.hasNext()) {
+		assert result <= goal;
+		if (result < goal)
 			Global.infoLog(Tags.GENERATION,
 					"Could not place all monsters into the given area. This is a harmless bug.");
-			return false;
-		} else
-			return true;
+		return result;
 	}
 
 	/**

@@ -14,6 +14,7 @@ import com.hgames.core.Utils;
 import com.hgames.core.Utils.Adjacency;
 import com.hgames.core.color.HColorCenter;
 import com.hgames.core.color.IFGColorProvider;
+import com.hgames.core.color.IFGColorProvider.FGColorProviderKind;
 import com.hgames.core.game.Game;
 import com.hgames.core.grid.DrawOptions;
 import com.hgames.core.gridelement.Animates;
@@ -21,6 +22,7 @@ import com.hgames.core.gridelement.CellDrawingConfiguration;
 import com.hgames.core.gridelement.IAnimate;
 import com.hgames.core.gridelement.IMapCell;
 import com.hgames.core.gridelement.IMapCell.MapCellKind;
+import com.hgames.core.gridelement.floor.FloorTerrain;
 import com.hgames.core.level.Level.Layers;
 import com.hgames.core.team.Team;
 import com.hgames.lib.color.IColor;
@@ -298,10 +300,23 @@ class LayersDrawer<T> {
 		}
 		level.layers.symbols[x][y] = fgSym;
 		T symColor = level.colorCenter.getFGColor(icp);
-		if (icp != null && icp.getFGColorProviderKind() == IFGColorProvider.FGColorProviderKind.FIRE) {
+		boolean perlin = false;
+		if (icp != null) {
+			final FGColorProviderKind fgck = icp.getFGColorProviderKind();
+			if (fgck == FGColorProviderKind.FIRE)
+				perlin |= true;
+			else if (fgck == FGColorProviderKind.LIQUID_OR_PLANT) {
+				if (mc instanceof IMapCell.Floor) {
+					final IMapCell.Floor floor = (IMapCell.Floor) mc;
+					assert floor.hasLiquidOrPlant();
+					perlin |= floor.getLiquidOrPlant().kind == FloorTerrain.Kind.SHALLOW_WATER;
+				} else
+					assert false;
+			}
+		}
+		if (perlin)
 			/* Apply perlin noise */
 			symColor = Utils.applyNoise(level.colorCenter, symColor, x, y, perlinCounter);
-		}
 		level.layers.symColors[x][y] = symColor;
 	}
 
