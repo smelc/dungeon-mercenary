@@ -167,7 +167,6 @@ public interface IGridConfiguration extends Serializable {
 
 		@Override
 		public char getShallowWater() {
-			/* SquidLib's convention */
 			return Constants.SHALLOW_WATER;
 		}
 

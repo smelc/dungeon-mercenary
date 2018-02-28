@@ -30,6 +30,9 @@ public class Constants {
 
 	public static final char CHASM = ':'; // '≡';
 
+	/** As in squidlib. */
+	public static final char DEEP_WATER = '~';
+
 	public static final char NOTE1 = '♪';
 	public static final char NOTE2 = '♫';
 
@@ -69,9 +72,6 @@ public class Constants {
 
 	public static final char RUNIC = 'ρ';
 
-	/** As in SquidLib. */
-	public static final char SHALLOW_WATER = ',';
-
 	public static final char SHIELD = '●';
 
 	// Reminds me of an empty set
@@ -82,6 +82,8 @@ public class Constants {
 	public static final char RUNE_SPELL = 'ζ';
 
 	public static final char SQUIDLIB_ADDITIONAL_DOOR = '/';
+
+	public static final char SHALLOW_WATER = DEEP_WATER;
 
 	public static final char STAIR_UP = '<';
 
@@ -98,7 +100,4 @@ public class Constants {
 	public static final char WALL = '#';
 
 	public static final char WEAPON = '→';
-
-	/** As in squidlib. */
-	public static final char DEEP_WATER = '~';
 }

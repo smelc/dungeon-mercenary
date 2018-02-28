@@ -192,7 +192,10 @@ public class EnglishHelp extends HelpSkeleton implements IHelp {
 		}
 		{
 			startNewListItem(result);
-			result.addText("Shallow water is depicted by a light blue floor cell.");
+			result.addText("Shallow water is depicted by ");
+			result.addColoredText(String.valueOf(Constants.SHALLOW_WATER),
+					levelColors == null ? null : hcc.toIColor(levelColors.getWater(true, Layer.FG, 0)));
+			result.addText(" on a floor cell.");
 			startNewListItem(result);
 			result.addText("Deep water is depicted by ");
 			result.addColoredText(String.valueOf(Constants.DEEP_WATER),
