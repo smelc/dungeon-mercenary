@@ -1056,10 +1056,19 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 			final Coord huntedc = hunted.toCoord();
 			final Coord attackerc = attacker.toCoord();
 			final int actualDistance = (int) Math.floor(huntedc.distance(attackerc));
-			final int preferredDistance = attacker.getPreferredAttackDistance();
-			if (preferredDistance < actualDistance || !isAttackerInDanger())
-				/* I'm not in danger, I do not need to teleport */
-				return false;
+			final boolean offensive = attacker.isMostlyContactFighter();
+			if (offensive) {
+				/* offensive teleportation */
+				if (actualDistance <= 2)
+					/* I'm quite close already */
+					return false;
+			} else {
+				/* defensive teleportation */
+				final int preferredDistance = attacker.getPreferredAttackDistance();
+				if (preferredDistance < actualDistance || !isAttackerInDanger())
+					/* I'm not in danger, I do not need to teleport */
+					return false;
+			}
 			final HPool pool = game.getGlobal().getPool();
 
 			final boolean waterborn = attacker.getMonsterKind().isWaterborn();
@@ -1075,27 +1084,38 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 			/* Cannot be replaced with a DoublePriorityCell */
 			final PriorityQueue<CoordAndDistance> queue = pool.obtainPQCAD();
 			try {
-				DungeonUtility.circle(attackerc.x, attackerc.y,
-						Math.min(attacker.getThrowCastDistance(), spell.getCastDistance(attacker)), circle);
-				if (circle == null)
-					/* Cannot do */
-					return false;
+				if (offensive) {
+					/* Cells around the opponent */
+					for (Direction dir : Direction.OUTWARDS)
+						circle.add(huntedc.translate(dir));
+				} else {
+					/* A circle around the caster */
+					DungeonUtility.circle(attackerc.x, attackerc.y,
+							Math.min(attacker.getThrowCastDistance(), spell.getCastDistance(attacker)), circle);
+				}
 				final int sz = circle.size();
+				final IRNG stable = game.getStableRNG();
 				for (int i = 0; i < sz; i++) {
 					final Coord c = circle.get(i);
 					final IMapCell mc = level.getMapCellAt(c);
 					if (mc == null)
 						continue;
-					final double distance = Integer.MAX_VALUE - c.distance(huntedc);
-					if (distance < actualDistance)
-						/* It'd get me closer! */
-						continue;
+					final double prio;
+					if (offensive) {
+						/* So that a random cell is picked */
+						prio = stable.nextInt(Direction.OUTWARDS.length);
+					} else {
+						final double distance = c.distance(huntedc);
+						if (distance < actualDistance)
+							/* I'd like to flee, but it'd get me closer! */
+							continue;
+						prio = Integer.MAX_VALUE - distance;
+					}
 					if (!mc.canPutAnimate(true, waterborn, flying, false))
 						continue;
 					final CoordAndDistance cnd = pool.obtainCnD();
 					cnd.c = c;
-					/* Because we search the farthest cell */
-					cnd.distance = distance;
+					cnd.distance = prio;
 					queue.add(cnd);
 				}
 				while (!queue.isEmpty()) {

@@ -12,6 +12,7 @@ import com.hgames.core.item.inventory.Inventories;
 import com.hgames.core.item.inventory.InventoryWithParts;
 import com.hgames.core.monster.AI.AIState;
 import com.hgames.core.monster.mkinds.DragonColor;
+import com.hgames.core.monster.mkinds.KnightKind;
 import com.hgames.core.monster.mkinds.SpiderKind;
 import com.hgames.core.monster.mkinds.TotemKind;
 import com.hgames.core.player.Players;
@@ -116,7 +117,9 @@ public final class MonstersFactory
 		case GOBLIN_QUEEN:
 			return newGoblinKingOrQueen(team, false, mas);
 		case KNIGHT:
-			return newKnight(team, mas);
+			return newKnight(team, mas, KnightKind.VANILLA);
+		case BLUE_KNIGHT:
+			return newKnight(team, mas, KnightKind.BLUE);
 		case MAGE_HUNTRESS:
 			return newMageHuntress(team, mas);
 		case MUD_GOLEM:
@@ -283,9 +286,17 @@ public final class MonstersFactory
 	}
 
 	/** @return A knight at (0, 0). */
-	private IAnimate newKnight(Team team, AI mas) {
-		return build(IRace.HUMAN_KNIGHT, team, MKind.KNIGHT, Monsters.KNIGHT_HEALTH, mas, null,
-				Inventories.getKnightInventory(null));
+	private IAnimate newKnight(Team team, AI mas, KnightKind kk) {
+		Attributes attrs = null;
+		switch (kk) {
+		case BLUE:
+			attrs = new Attributes(kk.toMKind(), SpellBook.createBlueKnightSpellBook());
+			break;
+		case VANILLA:
+			break;
+		}
+		return build(IRace.HUMAN_KNIGHT, team, kk.toMKind(), Monsters.KNIGHT_HEALTH, mas, attrs,
+				Inventories.getKnightInventory(kk));
 	}
 
 	/** @return A mage huntress at (0, 0). */
@@ -293,7 +304,7 @@ public final class MonstersFactory
 		final MKind mkind = MKind.MAGE_HUNTRESS;
 		final Attributes attrs = new Attributes(mkind, SpellBook.createMageHuntressSpellBook());
 		return build(IRace.HUMAN, team, mkind, Monsters.MAGE_HUNTRESS_HEALTH, mas, attrs,
-				Inventories.getKnightInventory(null));
+				Inventories.getMageHuntressInventory());
 	}
 
 	/** @return A kobold at (0, 0). */

@@ -16,8 +16,7 @@ import com.hgames.core.item.weapon.Weapon.WeaponKind;
 import com.hgames.core.item.weapon.WeaponImpl;
 import com.hgames.core.item.weapon.Weapons;
 import com.hgames.core.monster.mkinds.DragonColor;
-
-import squidpony.squidmath.IRNG;
+import com.hgames.core.monster.mkinds.KnightKind;
 
 /**
  * Utilities and shared instances of {@link InventoryWithParts}.
@@ -223,14 +222,23 @@ public class Inventories {
 		return inventory.buildSimpleTight();
 	}
 
-	public static IInventory getKnightInventory(/* @Nullable */ IRNG stable) {
+	public static IInventory getKnightInventory(KnightKind kk) {
 		final InventoryBuilder inventory = InventoryBuilder.create();
-		inventory.addWeapon(WeaponImpl.create(WeaponKind.MONSTER_ONLY, Inventories.ORC_IWD));
+		final IWeaponDamage iwd = Inventories.ORC_IWD;
+		switch (kk) {
+		case BLUE:
+			Weapon weapon = WeaponImpl.create(WeaponKind.MONSTER_ONLY, iwd);
+			weapon = weapon.addToRunicKindLevel(RunicKind.LIGHTNING, 2);
+			inventory.addWeapon(weapon);
+			break;
+		case VANILLA:
+			inventory.addWeapon(WeaponImpl.create(WeaponKind.MONSTER_ONLY, iwd));
+			break;
+		}
 		// As in Class.{*_KNIGHT}
 		inventory.addArmor(ArmorImpl.create(ArmorKind.BANDED_MAIL));
 		inventory.addRing(new RingImpl(RingKind.TOUGHNESS, 1, false));
-		if (stable == null || stable.nextBoolean())
-			inventory.addPotion(Potion.HEALTH);
+		inventory.addPotion(Potion.HEALTH);
 		return inventory.buildSimpleTight();
 	}
 

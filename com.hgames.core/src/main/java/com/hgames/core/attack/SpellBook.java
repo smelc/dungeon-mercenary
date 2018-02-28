@@ -29,6 +29,12 @@ public class SpellBook implements Serializable {
 	private static final int BASE = 4;
 	private static final int RARE = 6;
 
+	public static SpellBook createBlueKnightSpellBook() {
+		final SpellBook result = new SpellBook();
+		result.addSpell(SpellImpl.createMonsterSpell(BASE, SpellKind.TELEPORTATION));
+		return result;
+	}
+
 	public static SpellBook createGoblinNecromancerSpellBook() {
 		final SpellBook result = new SpellBook();
 		result.addSpell(SpellImpl.createMonsterSpell(BASE, SpellKind.RAISE_SKELETON));
