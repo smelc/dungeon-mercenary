@@ -213,6 +213,16 @@ public class Inventories {
 		return inventory.buildSimpleTight();
 	}
 
+	public static IInventory getGoblinLordInventory(boolean kingOrQueen) {
+		final InventoryBuilder inventory = InventoryBuilder.create();
+		final int multiplier = kingOrQueen ? 3 : 2;
+		inventory.addWeapon(WeaponImpl.create(WeaponKind.MONSTER_ONLY, GOBLIN_IWD.multiply(multiplier)));
+		inventory.addPotion(Potion.HEALTH);
+		if (kingOrQueen)
+			inventory.addPotion(Potion.FURY);
+		return inventory.buildSimpleTight();
+	}
+
 	public static IInventory getKnightInventory(/* @Nullable */ IRNG stable) {
 		final InventoryBuilder inventory = InventoryBuilder.create();
 		inventory.addWeapon(WeaponImpl.create(WeaponKind.MONSTER_ONLY, Inventories.ORC_IWD));

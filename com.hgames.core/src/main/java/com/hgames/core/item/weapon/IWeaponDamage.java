@@ -25,6 +25,9 @@ public interface IWeaponDamage extends Serializable {
 	 */
 	public int getMax();
 
+	/** @return A variant of {@code this} whose damages have been multiplied */
+	public IWeaponDamage multiply(int m);
+
 	@Override
 	public int hashCode();
 
@@ -68,6 +71,12 @@ public interface IWeaponDamage extends Serializable {
 		@Override
 		public int getMax() {
 			return base + (numbers * faces);
+		}
+
+		@Override
+		public IWeaponDamage multiply(int m) {
+			/* example: 1D4+1 -> 2D4+2 */
+			return new Dices(base * m, faces, numbers * m);
 		}
 
 		@Override

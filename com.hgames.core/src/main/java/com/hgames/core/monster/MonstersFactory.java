@@ -260,7 +260,7 @@ public final class MonstersFactory
 	private IAnimate newGoblinKingOrQueen(Team team, boolean kingOrQueen, AI mas) {
 		final MKind mk = kingOrQueen ? MKind.GOBLIN_KING : MKind.GOBLIN_QUEEN;
 		return build(IRace.GOBLIN, team, mk, kingOrQueen ? Monsters.GOBLIN_KING_HEALTH : Monsters.GOBLIN_QUEEN_HEALTH,
-				mas, null, Inventories.GOBLIN_INVENTORY);
+				mas, null, Inventories.getGoblinLordInventory(kingOrQueen));
 	}
 
 	/** @return A goblin at (0, 0). */
