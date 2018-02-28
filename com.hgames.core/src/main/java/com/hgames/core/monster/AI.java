@@ -328,10 +328,29 @@ public class AI implements PathHolder, Serializable {
 	 */
 	public void pollPath() {
 		if (path == null || path.isEmpty()) {
-			Global.errLog(Tags.AI, "Unexpected state in " + getClass().getSimpleName() + "::pollPath()");
+			Global.errLog(Tags.AI,
+					"Unexpected state in " + getClass().getSimpleName() + "::pollPath(). Nothing to poll.");
 			return;
 		}
 		path.poll();
+	}
+
+	/**
+	 * Consumes the path until {@code c} (included)
+	 * 
+	 * @return Whether {@code c} was found.
+	 */
+	public boolean pollPathUntil(/* @Nullable */ Coord c) {
+		if (path == null)
+			return false;
+		boolean found = false;
+		while (!path.isEmpty() && !found) {
+			final Coord first = path.getFirst();
+			final boolean match = first != null && first.equals(c);
+			path.removeFirst();
+			found |= match;
+		}
+		return found;
 	}
 
 	/**

@@ -3,7 +3,6 @@ package com.hgames.core.ai;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashSet;
-import java.util.Iterator;
 import java.util.LinkedList;
 import java.util.List;
 import java.util.Set;
@@ -42,6 +41,7 @@ import com.hgames.core.item.weapon.Weapon;
 import com.hgames.core.item.weapon.Weapon.RangedWeaponKind;
 import com.hgames.core.level.Level;
 import com.hgames.core.level.LevelUtils;
+import com.hgames.core.messages.IMessages;
 import com.hgames.core.monster.AI;
 import com.hgames.core.monster.AI.AIState;
 import com.hgames.core.monster.MKind;
@@ -54,8 +54,10 @@ import com.hgames.lib.choice.DoublePriorityCell;
 import com.hgames.lib.choice.PriorityCell;
 import com.hgames.lib.collection.Unions;
 import com.hgames.lib.color.Colors;
+import com.hgames.lib.iterator.Iterators;
 import com.hgames.rhogue.Tags;
 import com.hgames.rhogue.ai.SkeletalAI;
+import com.hgames.rhogue.game.IMessageService;
 import com.hgames.rhogue.level.ILevel;
 
 import squidpony.squidai.DijkstraMap;
@@ -169,41 +171,40 @@ public abstract class AIForAll<T> extends SkeletalAI<IAnimate> {
 		final int nbSpecialPaths = getNumberOfSpecialMovePaths(animate);
 
 		final AI mas = animate.getAI();
+		final boolean canLeaveSpotToAlly = canLeaveSpotToAlly();
 		final LinkedList<Coord> path = mas.getPath();
 		final Attributes attrs = animate.getAttributes();
 
-		if (0 < nbSpecialPaths && path != null && 1 < path.size() && !attrs.hasEffect(EffectKind.DASH_COOLDOWN)) {
-			final int lengthOfSpecialPaths = getLengthOfSpecialMovePaths(animate);
-			final int maxPathIndex = Math.min(path.size() - 1, lengthOfSpecialPaths * 2);
-			assert 0 <= maxPathIndex && maxPathIndex < path.size();
-			final HPool pool = game.getGlobal().pool;
-			final HashSet<Coord> inPath = pool.obtainSC();
-			final Iterator<Coord> it = path.iterator();
-			{
-				int i = 0;
-				// Like this, because path is a LinkedList:
-				while (i <= maxPathIndex) {
-					inPath.add(it.next());
-					i++;
-				}
-			}
+		if (0 < nbSpecialPaths && (canLeaveSpotToAlly
+				|| (path != null && 1 < path.size()) && !attrs.hasEffect(EffectKind.DASH_COOLDOWN))) {
 			final SpecialPathKind spk = SpecialPathKind.of(animate.getMonsterKind());
-			assert spk != null;
-			boolean somePathUsed = false;
-			final IAnimate hunted = mas.getHunted();
+			final int lengthOfSpecialPaths = getLengthOfSpecialMovePaths(animate);
+			final HPool pool = game.getGlobal().getPool();
+			final HashSet<Coord> inPath = pool.obtainSC();
+			final int pourSz = path == null || path.isEmpty() ? 0 : Math.min(path.size(), lengthOfSpecialPaths * 2);
+			// Like this, because 'path' is a LinkedList:
+			if (path != null)
+				Iterators.pourInto(path.iterator(), inPath, pourSz);
+			assert inPath.size() <= pourSz;
+			Coord dest = null;
+			final /* @Nullable */ IAnimate hunted = mas.getHunted();
 			nextPath: for (int i = 0; i < nbSpecialPaths; i++) {
-				assert !somePathUsed;
+				assert dest == null;
 				fillSpecialMovePath(animate, i);
 				if (SPECIAL_MOVE_PATH.isEmpty())
 					/* Special path #i is oob */
 					continue;
 				assert SPECIAL_MOVE_PATH.size() == lengthOfSpecialPaths;
 				final Coord smDest = SPECIAL_MOVE_PATH.get(lengthOfSpecialPaths - 1);
-				if (!inPath.contains(smDest) && (!spk.ignorePathIfCanGetAdjacentToEnemy()
-						|| !animate.isMostlyContactFighter() || hunted == null || !smDest.isAdjacent(hunted.toCoord())))
-					/*
-					 * Not interested to go there and not interested to close the distance
-					 */
+				final boolean smDestAdjacentToHunted = hunted != null && hunted.toCoord().isAdjacent(smDest);
+				/* Interested to leave space to ally? */
+				boolean interested = canLeaveSpotToAlly && smDestAdjacentToHunted;
+				/* Interested to go there? */
+				interested |= inPath.contains(smDest);
+				/* Interested to close the distance to enemy? */
+				interested |= spk.ignorePathIfCanGetAdjacentToEnemy() && animate.isMostlyContactFighter()
+						&& smDestAdjacentToHunted;
+				if (!interested)
 					continue;
 				if (!canBeOn(animate, smDest.x, smDest.y, true, false))
 					/* Cannot go to special path destination */
@@ -237,12 +238,14 @@ public abstract class AIForAll<T> extends SkeletalAI<IAnimate> {
 					final boolean visible = Boolean.TRUE
 							.equals(level.getFovService().visibleByPlayersFOV(animate.getX(), animate.getY()));
 					if (visible) {
+						final IMessageService ms = game.getMessageService();
+						final IMessages msgs = game.getMessages();
 						switch (spk) {
 						case CHESS_KNIGHT:
-							game.getMessageService().write(game.getMessages().theFooUsesChessKnightMove(animate));
+							ms.write(msgs.theFooUsesChessKnightMove(animate));
 							break;
 						case JUMP:
-							game.getMessageService().write(game.getMessages().theFooUsesJump(animate, jumpedAbove));
+							ms.write(msgs.theFooUsesJump(animate, jumpedAbove));
 							break;
 						}
 
@@ -251,14 +254,15 @@ public abstract class AIForAll<T> extends SkeletalAI<IAnimate> {
 								EffectKind.DASH_COOLDOWN.toColor(1, EffectColorClient.TINT)));
 					}
 					attrs.addTemporaryEffect(EffectKind.DASH_COOLDOWN, -1);
-					somePathUsed = true;
+					dest = smDest;
+					assert dest.equals(animate.toCoord());
 					break;
 				}
 			}
 			pool.freeSC(inPath);
 			SPECIAL_MOVE_PATH.clear();
-			if (somePathUsed) {
-				// FIXME FIXME CH poll path by assigning smDest into somePathUsed
+			if (dest != null) {
+				mas.pollPathUntil(dest);
 				return false;
 			}
 		}
@@ -601,6 +605,49 @@ public abstract class AIForAll<T> extends SkeletalAI<IAnimate> {
 	}
 
 	/**
+	 * @return true if {@link #animate} is adjacent to an enemy, has an ally that
+	 *         wanna take its spot, and is willing to let it do it.
+	 */
+	private boolean canLeaveSpotToAlly() {
+		final MKind mk = animate.getMonsterKind();
+		final SpecialPathKind spk = SpecialPathKind.of(mk);
+		if (spk == null || !animate.isMostlyContactFighter())
+			return false;
+		switch (spk) {
+		case CHESS_KNIGHT:
+			/* Don't want to leave my spot */
+			return false;
+		case JUMP:
+			break;
+		}
+		final Level<?> level = animate.getLevel();
+		final IAnimate hunted = animate.getAI().getHunted();
+		if (level == null || hunted == null)
+			return false;
+		/* #animate is a contact fighter */
+		final Coord coord = animate.toCoord();
+		final Coord hcoord = hunted.toCoord();
+		if (hcoord == null || coord == null || !(coord.isAdjacent(hcoord)))
+			return false;
+		/* #animate is adjacent to its target */
+		final Team team = animate.getTeam();
+		/* Try to find an adjacent ally that wanna take #animate's position */
+		for (Direction dir : Direction.OUTWARDS) {
+			final Coord cneighbor = coord.translate(dir);
+			final IMapCell mc = level.getMapCellAt(cneighbor);
+			final IAnimate neighbor = UnsafeMapCell.getWalker(mc);
+			if (neighbor == null || !neighbor.getTeam().allies(team, true))
+				continue;
+			final AI nai = neighbor.getAI();
+			final List<Coord> npath = nai.getPath();
+			if (npath != null && npath.contains(coord))
+				/* Found a neighbor ally that wanna take #animate's spot */
+				return true;
+		}
+		return false;
+	}
+
+	/**
 	 * @param d
 	 * @return The animate swapped with.
 	 */
@@ -927,7 +974,7 @@ public abstract class AIForAll<T> extends SkeletalAI<IAnimate> {
 		case CHESS_KNIGHT:
 			/*
 			 * For every direction, there are four paths: 2 paths that start with a long
-			 * line and end with a short turn, and 2 paths that start with a shor turn and
+			 * line and end with a short turn, and 2 paths that start with a short turn and
 			 * end with a long line.
 			 */
 			return Direction.OUTWARDS.length * 4;
