@@ -542,14 +542,14 @@ public interface Spell extends Item, ItemWithRunics, DistanceItem, Serializable 
 			return getFireboltOrSlayingDamage(true, level);
 		}
 
-		public static int getDamages(SpellKind sk, int level) {
+		public static int getDamage(SpellKind sk, int level) {
 			switch (sk) {
 			case BLOOD_LUST:
 			case CRUMBLE_WALL:
 			case FINGER_OF_DEATH:
 			case FORCE:
 			case LAY_EGG:
-			case LIGHTNING:
+			case LIGHTNING: /* Use LightningSolver::getLightningDamage instead */
 			case MAGIC_DRAIN:
 			case PARALYSIS:
 			case QUIETUS:

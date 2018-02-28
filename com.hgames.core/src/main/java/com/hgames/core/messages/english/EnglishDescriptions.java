@@ -611,7 +611,7 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 			case POISON:
 				result.addText(
 						" Each turn, the target will suffer as many damage as the poison's remaining duration; for a total of ");
-				final int damage = Spell.SpellKind.getDamages(SpellKind.POISON, duration);
+				final int damage = Spell.SpellKind.getDamage(SpellKind.POISON, duration);
 				result.addColoredText(String.valueOf(damage), DAMAGE);
 				result.addText(" damage.");
 				break;
@@ -1574,7 +1574,7 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 		buf.append("the " + (attack ? "adversary" : "attacker") + " is ", null);
 		buf.append("hit by a lightning", POSITIVE);
 		buf.append(" that deals ", null);
-		IWeaponDamage iwd = LightningSolver.getLightningDamages(level);
+		IWeaponDamage iwd = LightningSolver.getLightningDamage(level);
 		describeDamage(buf, iwd.getMin(), iwd.getMax());
 		if (1 < level) {
 			buf.append(" and propagates to at most ", null);
@@ -1585,7 +1585,7 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 			buf.append(" (", null);
 			buf.append(boostIntro, null);
 			buf.append(" would increase the damage to ", null);
-			addRingLessRange(buf, LightningSolver.getLightningDamages(level + 1));
+			addRingLessRange(buf, LightningSolver.getLightningDamage(level + 1));
 			buf.append(" and would make propagation hit at most ", null);
 			buf.appendInt(level + 1, DAMAGE);
 			buf.append(" enemies)", null);
@@ -1606,7 +1606,7 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 		buf.append("poisoned", c);
 		buf.append(
 				", the adversay suffers every turn as many damage as the remaining duration of the poison, i.e. it'll suffer a total of ");
-		final int damage = Spell.SpellKind.getDamages(SpellKind.POISON, level);
+		final int damage = Spell.SpellKind.getDamage(SpellKind.POISON, level);
 		buf.appendInt(damage, DAMAGE);
 		buf.append(" damage", null);
 
@@ -1616,7 +1616,7 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 			buf.append(" would increase the duration to ", null);
 			buf.appendInt(level + 1, DAMAGE);
 			buf.append(" turns and damage to ", null);
-			final int nextDamage = Spell.SpellKind.getDamages(SpellKind.POISON, level + 1);
+			final int nextDamage = Spell.SpellKind.getDamage(SpellKind.POISON, level + 1);
 			buf.appendInt(nextDamage, DAMAGE);
 			buf.append(")", null);
 		}

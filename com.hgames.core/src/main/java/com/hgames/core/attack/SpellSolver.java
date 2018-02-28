@@ -858,7 +858,7 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 			return false;
 		}
 		final /* @Nullable */ Level<?> level = animate.getLevel();
-		final IWeaponDamage dmg = LightningSolver.getLightningDamages(spell.getEffectiveLevel());
+		final IWeaponDamage dmg = LightningSolver.getLightningDamage(spell.getEffectiveLevel());
 		doDamages(attacker, animate, dmg.deal(game.getStableRNG()), false);
 		final boolean dies = animate.isDead();
 		if (level != null && Boolean.TRUE.equals(level.getFovService().visibleByPlayersFOV(animate.toCoord())))
@@ -1295,7 +1295,7 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 			return false;
 		final boolean affected = !spellTarget.isImmuneTo(rk, true);
 		if (affected) {
-			final int maxSuckedOut = SpellKind.getDamages(SpellKind.VAMPIRISM, spell.getEffectiveLevel());
+			final int maxSuckedOut = SpellKind.getDamage(SpellKind.VAMPIRISM, spell.getEffectiveLevel());
 			int actuallySuckedOut = spellTarget.getHealth();
 			if (maxSuckedOut < actuallySuckedOut)
 				actuallySuckedOut = maxSuckedOut;

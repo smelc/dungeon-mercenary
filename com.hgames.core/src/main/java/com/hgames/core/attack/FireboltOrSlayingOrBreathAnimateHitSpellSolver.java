@@ -48,7 +48,7 @@ public final class FireboltOrSlayingOrBreathAnimateHitSpellSolver<T> extends Bin
 			/* Nothing to do */
 			return;
 		final int effectiveLevel = spell.getEffectiveLevel();
-		int damages = SpellKind.getDamages(spell.getSpellKind(), effectiveLevel);
+		int damages = SpellKind.getDamage(spell.getSpellKind(), effectiveLevel);
 		if (projectile != null) {
 			switch (projectile) {
 			case FIREBOLT:

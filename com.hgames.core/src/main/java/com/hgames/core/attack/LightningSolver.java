@@ -113,7 +113,7 @@ public final class LightningSolver<T> extends BinaryAttackSolver<T> {
 			final boolean added = hit.add(additional);
 			assert added;
 
-			final int damages = getLightningDamages(lightningLevel).deal(stable);
+			final int damages = getLightningDamage(lightningLevel).deal(stable);
 			assert 0 < damages;
 			doDamages(dealer, aeHit, damages, false);
 			animations.add(new IAnimation.Tint(lvl, additional.toCoord(), c, false));
@@ -150,8 +150,8 @@ public final class LightningSolver<T> extends BinaryAttackSolver<T> {
 	 * @param level
 	 * @return The damage that lightning does.
 	 */
-	public static IWeaponDamage getLightningDamages(int level) {
-		return new IWeaponDamage.Dices(1, SpellKind.getDamages(SpellKind.FIREBOLT, level) * 2, 1);
+	public static IWeaponDamage getLightningDamage(int level) {
+		return new IWeaponDamage.Dices(1, SpellKind.getDamage(SpellKind.FIREBOLT, level) * 2, 1);
 	}
 
 	/**
