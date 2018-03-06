@@ -923,6 +923,72 @@ public enum MKind implements IMonstersGenerator<MKind, IAnimate>, IMonstersGroup
 		throw Exceptions.newUnmatchedISE(this);
 	}
 
+	public /* @Nullable */ DeathEffectKind toDeathEffectKind() {
+		switch (this) {
+		case POISON_WORM:
+			return DeathEffectKind.POISON_SPLASH_5;
+		case BLACK_DRAGON:
+		case BLACK_SPIDER:
+		case BLUE_BABY_DRAGON:
+		case BLUE_DRAGON:
+		case BLUE_KNIGHT:
+		case CHAOS_DANCER:
+		case CHAOS_DOG:
+		case CHAOS_DWARF_HANDGUNNER:
+		case CHAOS_FAIRY:
+		case DEATH_MAGE:
+		case FAIRY:
+		case GOBLIN:
+		case GOBLIN_ARCHER:
+		case GOBLIN_ASSASSIN:
+		case GOBLIN_KING:
+		case GOBLIN_LEADER:
+		case GOBLIN_NECROMANCER:
+		case GOBLIN_NINJA:
+		case GOBLIN_QUEEN:
+		case GOLD_DRAGON:
+		case GREEN_BABY_DRAGON:
+		case GREEN_DRAGON:
+		case GREEN_SPIDER:
+		case KNIGHT:
+		case KOBOLD:
+		case KOBOLD_WIZARD:
+		case MAGE_HUNTRESS:
+		case MASTER_OF_RATS:
+		case MOTHER_OF_SPIDERS:
+		case MOUNTAIN_TROLL:
+		case MUD_GOLEM:
+		case OGRE:
+		case OGRE_ARTILLERYMAN:
+		case OGRE_SHAMAN:
+		case ORC:
+		case ORC_CROSSBOWMAN:
+		case ORC_SHAMAN:
+		case ORC_WITCH:
+		case PINK_ARCHER:
+		case PINK_SPIDER:
+		case PLAYER:
+		case RAT:
+		case RED_DRAGON:
+		case SKELETON:
+		case SPIDER_EGG:
+		case TOTEM_FURY:
+		case TOTEM_HASTE:
+		case TOTEM_REGENERATION:
+		case TOTEM_SLOWNESS:
+		case TOTEM_TOUGHNESS:
+		case TROLL:
+		case UNICORN:
+		case URUK_HAI:
+		case WHITE_GHOST:
+		case WHITE_SPIDER:
+		case YOUNG_VAMPIRE:
+			/* No effect */
+			return null;
+		}
+		throw Exceptions.newUnmatchedISE(this);
+	}
+
 	/** @return null if it's not a dragon */
 	public /* @Nullable */ DragonColor toDragonColor() {
 		switch (this) {

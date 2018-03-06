@@ -32,7 +32,7 @@ class LoggingMessageService implements IMessageService {
 	}
 
 	@Override
-	public void write(List<IColoredString<IColor>> text) {
+	public void write(List<? extends IColoredString<IColor>> text) {
 		final int sz = text.size();
 		for (int i = 0; i < sz; i++) {
 			write(text.get(i));

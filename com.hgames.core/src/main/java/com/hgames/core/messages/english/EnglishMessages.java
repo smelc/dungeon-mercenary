@@ -1824,6 +1824,34 @@ public final class EnglishMessages extends MessagesSkeleton {
 	}
 
 	@Override
+	public String theFooExplodesUponDying(IAnimate foo) {
+		final StringBuilder result = new StringBuilder();
+		if (foo.isPlayer())
+			result.append("You explode!");
+		else {
+			result.append("Upon dying, the ");
+			result.append(presentMonsterKind(foo.getMonsterKind()));
+			result.append(" explodes!");
+		}
+		return result.toString();
+	}
+
+	@Override
+	public String theFooIsCoveredWithPoisonLiquid(IAnimate foo) {
+		final StringBuilder result = new StringBuilder();
+		if (foo.isPlayer())
+			result.append("You are");
+		else {
+			result.append("The ");
+			result.append(presentMonsterKind(foo.getMonsterKind()));
+			result.append(" is");
+		}
+		result.append(" covered with poisonous liquid");
+		result.append(foo.isPlayer() ? "!" : ".");
+		return result.toString();
+	}
+
+	@Override
 	public String theFooIsAtFullHealthAlready(IAnimate foo) {
 		final StringBuilder result = new StringBuilder();
 		if (foo.isPlayer())

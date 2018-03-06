@@ -6,8 +6,7 @@ import com.hgames.core.Colors;
 import com.hgames.core.Global;
 import com.hgames.core.Platform;
 import com.hgames.core.Utils;
-import com.hgames.core.attack.attacker.Attacker;
-import com.hgames.core.attack.attacker.AttackerKind;
+import com.hgames.core.attack.attacker.PoisonAttacker;
 import com.hgames.core.color.HColorCenter;
 import com.hgames.core.effect.EffectKind;
 import com.hgames.core.game.Game;
@@ -79,7 +78,7 @@ public class PrePlayerTurn<T> {
 				if (pst == null)
 					assert false;
 				else
-					pst.setKiller(new Attacker(null, null, AttackerKind.POISON));
+					pst.setKiller(PoisonAttacker.INSTANCE);
 			}
 			if (!dead) {
 				if (monochromatic && !player.getAttributes().hasEffect(EffectKind.MONOCHROMATISM)) {

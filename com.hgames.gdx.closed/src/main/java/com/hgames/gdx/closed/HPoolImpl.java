@@ -24,6 +24,7 @@ import com.hgames.core.team.Team;
 import com.hgames.rhogue.Tags;
 import com.hgames.rhogue.zone.Zone;
 
+import squidpony.squidgrid.Direction;
 import squidpony.squidmath.Coord;
 
 /**
@@ -49,6 +50,7 @@ public class HPoolImpl implements HPool {
 	private final ArrayListPool<Zone> alzPool = new ArrayListPool<Zone>(Zone.class);
 	private ArrayListPool<Spell> alspPool;
 	private ArrayListPool<Weapon> alwpPool;
+	private final EnumSetPool<Direction> esdPool = new EnumSetPool<Direction>(Direction.class);
 	private final HashSetPool<Coord> scPool = new HashSetPool<Coord>(Coord.class);
 	private final LinkedHashSetPool<Coord> lscPool = new LinkedHashSetPool<Coord>(Coord.class);
 	private final HashSetPool<IAnimate> saePool = new HashSetPool<IAnimate>(IAnimate.class);
@@ -185,6 +187,13 @@ public class HPoolImpl implements HPool {
 	}
 
 	@Override
+	public EnumSet<Direction> obtainESD() {
+		final EnumSet<Direction> result = esdPool.obtain();
+		assert result.isEmpty();
+		return result;
+	}
+
+	@Override
 	public PriorityQueue<CoordAndDistance> obtainPQCAD() {
 		final PriorityQueue<CoordAndDistance> result = pqcadPool.obtain();
 		assert result.isEmpty();
@@ -260,6 +269,11 @@ public class HPoolImpl implements HPool {
 	@Override
 	public void freeALZ(ArrayList<Zone> o) {
 		alzPool.free(o);
+	}
+
+	@Override
+	public void freeESD(EnumSet<Direction> o) {
+		esdPool.free(o);
 	}
 
 	@Override

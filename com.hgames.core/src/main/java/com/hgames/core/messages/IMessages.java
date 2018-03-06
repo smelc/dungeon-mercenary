@@ -485,6 +485,10 @@ public interface IMessages extends com.hgames.rhogue.messages.IMessages {
 
 	public String theEggHatchesAndAFooAppears(IAnimate appears);
 
+	public String theFooExplodesUponDying(IAnimate foo);
+
+	public String theFooIsCoveredWithPoisonLiquid(IAnimate foo);
+
 	public String theFooIsAtFullHealthAlready(IAnimate foo);
 
 	public String theFooMissesItsSpecialAttack(IAnimate attacker, Weapon w);

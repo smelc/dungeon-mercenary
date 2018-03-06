@@ -30,6 +30,9 @@ import squidpony.squidmath.IRNG;
  */
 public class EnglishMessagesTests {
 
+	/**
+	 * @param args
+	 */
 	public static void main(String[] args) {
 		final IRNG rng = new DefaultRNG();
 		final MonstersFactory mf = MonstersFactory.get();
@@ -177,6 +180,12 @@ public class EnglishMessagesTests {
 		System.out.println(msgs.wavesHisHandAndCastsMagicDrainOn(rd, null, 1));
 		System.out.println(msgs.wavesHisHandAndCastsMagicDrainOn(p1, null, 0));
 		System.out.println(msgs.wavesHisHandAndCastsMagicDrainOn(null, p2, 1));
+		System.out.println("---");
+		System.out.println(msgs.theFooExplodesUponDying(p1));
+		System.out.println(msgs.theFooExplodesUponDying(sk));
+		System.out.println("---");
+		System.out.println(msgs.theFooIsCoveredWithPoisonLiquid(p1));
+		System.out.println(msgs.theFooIsCoveredWithPoisonLiquid(rd));
 	}
 
 }

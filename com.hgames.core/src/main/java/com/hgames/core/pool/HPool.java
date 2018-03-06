@@ -19,6 +19,7 @@ import com.hgames.core.scheduling.Scheduler;
 import com.hgames.core.team.Team;
 import com.hgames.rhogue.zone.Zone;
 
+import squidpony.squidgrid.Direction;
 import squidpony.squidmath.Coord;
 
 /**
@@ -46,6 +47,8 @@ public interface HPool {
 	public ArrayList<InRightPartElement> obtainALRPE();
 
 	public ArrayList<Zone> obtainALZ();
+
+	public EnumSet<Direction> obtainESD();
 
 	public HashSet<Coord> obtainSC();
 
@@ -81,6 +84,8 @@ public interface HPool {
 	public void freeALWP(ArrayList<Weapon> o);
 
 	public void freeALZ(ArrayList<Zone> o);
+
+	public void freeESD(EnumSet<Direction> o);
 
 	public void freeSC(HashSet<Coord> o);
 

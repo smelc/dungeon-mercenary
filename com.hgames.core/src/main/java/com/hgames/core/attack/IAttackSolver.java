@@ -8,8 +8,9 @@ import java.util.List;
 import java.util.Set;
 
 import com.hgames.core.Global;
-import com.hgames.core.IRace.Intelligence;
+import com.hgames.core.ISkeletalSolver;
 import com.hgames.core.ItemOrTrap;
+import com.hgames.core.SkeletalSolver;
 import com.hgames.core.Utils;
 import com.hgames.core.animations.IAnimation;
 import com.hgames.core.attack.LightningSolver.LightningTrigger;
@@ -44,7 +45,6 @@ import com.hgames.core.messages.IMessages;
 import com.hgames.core.monster.AI;
 import com.hgames.core.scheduling.BombOrBarrelEvent;
 import com.hgames.core.status.BurntKind;
-import com.hgames.core.team.Team;
 import com.hgames.lib.Exceptions;
 import com.hgames.lib.collection.set.Sets;
 import com.hgames.lib.color.IColor;
@@ -67,7 +67,7 @@ import squidpony.squidmath.IRNG;
  * 
  * @author smelC
  */
-public interface IAttackSolver {
+public interface IAttackSolver extends ISkeletalSolver {
 
 	public IAttacker getAttacker();
 
@@ -108,14 +108,6 @@ public interface IAttackSolver {
 
 	public void addAnimation(IAnimation a);
 
-	public void addInfo(String info);
-
-	public void addInfo(String info, IColor color);
-
-	public void addInfo(IColoredString<IColor> info);
-
-	public void addInfos(List<? extends IColoredString<IColor>> others);
-
 	public void addKill(IAnimate kill);
 
 	public void addDoNotTellKill(IAnimate kill);
@@ -133,7 +125,8 @@ public interface IAttackSolver {
 	 * @param <T>
 	 *            The type of colors.
 	 */
-	public static abstract class Skeleton<T, U extends IAttacker> implements IAttackSolver, Serializable {
+	public static abstract class Skeleton<T, U extends IAttacker> extends SkeletalSolver
+			implements IAttackSolver, Serializable {
 
 		protected transient Game<T> game;
 
@@ -292,48 +285,8 @@ public interface IAttackSolver {
 			return damage;
 		}
 
-		public void wakeUp(IAnimate wounded) {
-			if (wounded.isPlayer())
-				return;
-			final AI woundedAI = wounded.getAI();
-			final boolean sleeping = woundedAI.getState() == AI.AIState.SLEEPING;
-			if (sleeping && visibleByPlayersFOV(wounded))
-				addInfo(game.getMessages().wakesUp(wounded));
-			/*
-			 * Hitting a guarding monster can make him non-guarding (if non SMART). In any
-			 * case, it'll hunt the attacker (see below).
-			 */
-
-			switch (attacker.getAttackerKind()) {
-			case ANIMATE_ELEMENT:
-				final IAnimate attackerAE = (IAnimate) attacker;
-				/*
-				 * We need this conditional, because sometimes monsters of the same team hit
-				 * each other (bounce of Force runic).
-				 */
-				if (!attackerAE.getTeam().equals(wounded.getTeam()) && attackerAE.getTeam() != Team.NEUTRAL)
-					woundedAI.startHunting(attackerAE,
-							/* change state? */
-							sleeping || wounded.getRace().getIntelligence() != Intelligence.SMART);
-				if (attackerAE.isPlayer() && wounded.getTeam() != Team.NEUTRAL) {
-					/* So that allies of players can use this information */
-					final AI ai = attackerAE.getAI();
-					ai.startHunting(wounded, true);
-				}
-				return;
-			case BOMB:
-			case BARREL:
-			case POISON:
-			case POISONOUS_AREA:
-				/*
-				 * Cannot make 'wounded' attack the bomb/barrel/poison.. but wake it up
-				 * nonetheless
-				 */
-				if (sleeping)
-					woundedAI.setWandering(null);
-				return;
-			}
-			throw Utils.newUnmatchedISE(attacker.getAttackerKind());
+		public final void wakeUp(IAnimate wounded) {
+			super.wakeUp(wounded, attacker);
 		}
 
 		@Override
@@ -498,22 +451,14 @@ public interface IAttackSolver {
 			return isAttackerVisible;
 		}
 
-		public boolean visibleByPlayersFOV(IAnimate a) {
-			if (a.isPlayer())
-				return true;
-			final Coord c = a.toCoord();
-			final Level<?> l = a.getLevel();
-			if (l == null) {
-				// assert false;
-				return false;
-			}
-			final ILevelFovService fov = l.getFovService();
-			return c != null && l != null && Boolean.TRUE.equals(fov.visibleByPlayersFOV(c));
-		}
-
 		/** @return {@code a} if visible from the players, else null. */
 		public /* @Nullable */ IAnimate filterByPlayersVisibility(IAnimate a) {
 			return visibleByPlayersFOV(a) ? a : null;
+		}
+
+		@Override
+		protected IMessages getMessages() {
+			return game.getMessages();
 		}
 
 		/**

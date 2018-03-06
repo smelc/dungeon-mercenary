@@ -11,10 +11,8 @@ import squidpony.squidmath.Coord;
  */
 public interface IAttacker extends Serializable {
 
-	/**
-	 * @return This element's team or {@code null} if unapplicable.
-	 */
-	public Team getTeam();
+	/** @return This element's team or {@code null} if unapplicable. */
+	public /* @Nullable */ Team getTeam();
 
 	public AttackerKind getAttackerKind();
 

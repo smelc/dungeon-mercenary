@@ -28,6 +28,7 @@ import static com.hgames.core.monster.MKind.ORC_CROSSBOWMAN;
 import static com.hgames.core.monster.MKind.ORC_SHAMAN;
 import static com.hgames.core.monster.MKind.ORC_WITCH;
 import static com.hgames.core.monster.MKind.PINK_SPIDER;
+import static com.hgames.core.monster.MKind.POISON_WORM;
 import static com.hgames.core.monster.MKind.RAT;
 import static com.hgames.core.monster.MKind.TROLL;
 import static com.hgames.core.monster.MKind.URUK_HAI;
@@ -299,6 +300,7 @@ public class DMNewNewMonsterGenerator implements HMonstersGenerator, Serializabl
 			table.add(KOBOLD, 3);
 			table.add(roulette(GOBLIN, or(GOBLIN_LEADER, GOBLIN_NINJA)), 3);
 			table.add(RAT, 4);
+			table.add(POISON_WORM, 1);
 			/* TOTEMS without adorators: to show them to the player */
 			IMonstersGroupGenerator<MKind, IAnimate> must = and(BABY_DRAGONS, TOTEMS);
 			// Baby dragon is sleeping
@@ -309,7 +311,9 @@ public class DMNewNewMonsterGenerator implements HMonstersGenerator, Serializabl
 			}
 			if (masterOfRats)
 				must = and(must, Grouper.create(MGGBuilder.<MKind, IAnimate>list(RAT, 5, 5)));
-			return MonstersGenerator.create(must, or(table));
+			final IMonstersGroupGenerator.Or<MKind, IAnimate> ort = or(table);
+			ort.markOneShot(POISON_WORM);
+			return MonstersGenerator.create(must, ort);
 		} else if (depth == 4) {
 			final ProbabilityTable<IMonstersGroupGenerator<MKind, IAnimate>> table = ProbabilityTable.create(5);
 			table.add(CHAOS_DANCER, 1);
@@ -318,6 +322,7 @@ public class DMNewNewMonsterGenerator implements HMonstersGenerator, Serializabl
 			table.add(roulette(GOBLIN, GOBLINS_SPICING), 4);
 			table.add(KOBOLD, 2);
 			table.add(ORC, 2);
+			table.add(POISON_WORM, 1);
 			final IMonstersGroupGenerator<MKind, IAnimate> must;
 			final IMonstersGroupGenerator<MKind, IAnimate> totemg = or(getTotemGroup(TotemAdorators.KOBOLDS),
 					getTotemGroup(TotemAdorators.GOBLINS));
@@ -329,7 +334,9 @@ public class DMNewNewMonsterGenerator implements HMonstersGenerator, Serializabl
 				must = MGGBuilder.and(totemg, Grouper.create(MGGBuilder.<MKind, IAnimate>list(ratsNFriend)));
 			} else
 				must = totemg;
-			return MonstersGenerator.create(must, or(table));
+			final IMonstersGroupGenerator.Or<MKind, IAnimate> ort = or(table);
+			ort.markOneShot(POISON_WORM);
+			return MonstersGenerator.create(must, ort);
 		} else if (depth == 5) {
 			final ProbabilityTable<IMonstersGroupGenerator<MKind, IAnimate>> table = ProbabilityTable.create(5);
 			table.add(CHAOS_DANCER, 1);
@@ -341,9 +348,12 @@ public class DMNewNewMonsterGenerator implements HMonstersGenerator, Serializabl
 			table.add(KOBOLD, 1);
 			table.add(MAGE_HUNTRESS, 1);
 			table.add(roulette(ORC, or(ORC_CROSSBOWMAN, ORC_SHAMAN)), 4);
+			table.add(POISON_WORM, 1);
 			final IMonstersGroupGenerator<MKind, IAnimate> totemg = or(getTotemGroup(TotemAdorators.KOBOLDS),
 					getTotemGroup(TotemAdorators.GOBLINS));
-			return MonstersGenerator.create(maybe(totemg, 3), or(table));
+			final IMonstersGroupGenerator.Or<MKind, IAnimate> ort = or(table);
+			ort.markOneShot(POISON_WORM);
+			return MonstersGenerator.create(maybe(totemg, 3), ort);
 		} else if (depth == 6) {
 			final ProbabilityTable<IMonstersGroupGenerator<MKind, IAnimate>> table = ProbabilityTable.create(5);
 			table.add(CHAOS_DANCER, 1);

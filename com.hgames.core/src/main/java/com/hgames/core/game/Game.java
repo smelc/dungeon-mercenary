@@ -12,6 +12,7 @@ import java.util.Set;
 import com.hgames.core.Colors;
 import com.hgames.core.Global;
 import com.hgames.core.IGameMenusManager;
+import com.hgames.core.ISkeletalSolver;
 import com.hgames.core.InRightPartElement;
 import com.hgames.core.ItemOrTrap;
 import com.hgames.core.MustRunnable;
@@ -131,7 +132,9 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 	public final PrePlayerTurn<T> ppt;
 
 	protected transient /* @Nullable */ PathChoosingMode throwMode;
-	protected final transient /* @Nullable */ GameMoveService<T> moveService;
+
+	private final transient GameMoveService<T> moveService;
+	private final transient GameSolveService<T> solveService;
 
 	/**
 	 * @param gi
@@ -148,6 +151,7 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 		this.extras = new GameExtras<T>(this, save == null ? 0 : save.score);
 		this.levelService = new GameLevelService<T>(this);
 		this.moveService = new GameMoveService<T>(this, save);
+		this.solveService = new GameSolveService<T>(this);
 
 		if (gi.global == null || gi.icf == null || gi.lg == null)
 			throw new NullPointerException();
@@ -505,14 +509,17 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 			final List<Spatter> spatters = ias.getSpatter();
 			final int size = spatters.size();
 			for (int i = 0; i < size; ++i)
-				solveSpatter(level, spatters.get(i));
+				solveService.solveSpatter(level, spatters.get(i));
 		}
 
 		if (putMaps)
 			putMapsForPlayersOnScreen();
 	}
 
-	public void solveKill(IAttacker attacker, IAnimate killed) {
+	private void solveKill(IAttacker attacker, IAnimate killed) {
+		final MKind killedKind = killed.getMonsterKind();
+		solveService.solveDeathEffect(killed);
+
 		{
 			@SuppressWarnings("unchecked")
 			final Level<T> kl = (Level<T>) killed.getLevel();
@@ -560,7 +567,6 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 				/* Giving 'false': what if you just died ? */
 				final IAnimate player = (IAnimate) attacker;
 				final PlayerState pst = getPlayerService().getPlayerState(player);
-				final MKind killedKind = killed.getMonsterKind();
 				final boolean fstKill = pst.hasEmptyKillList();
 				if (pst != null) {
 					pst.addToKillList(killedKind);
@@ -578,41 +584,6 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 				if (achievement != null)
 					acenter.recordAchievement(achievement);
 			}
-		}
-	}
-
-	public void solveSpatter(Level<?> level, Spatter spatter) {
-		if (level == null)
-			/* Cannot do */
-			return;
-
-		final int q = spatter.quantity;
-		if (q == 0)
-			return;
-		Direction d = spatter.d;
-		if (d == null)
-			d = global.detailRNG.getRandomElement(Direction.values());
-		final Coord base = spatter.where;
-		for (int j = 0; j < q; j++) {
-			Direction fly = null;
-			switch (global.detailRNG.nextInt(3)) {
-			case 0:
-				fly = d;
-				break;
-			case 1:
-				fly = d.clockwise();
-				break;
-			case 2:
-				fly = d.counterClockwise();
-				break;
-			}
-			if (fly == null) {
-				/* Should not happen */
-				assert false;
-				continue;
-			}
-			final Coord c = base.translate(fly);
-			level.grid.increaseBloodSpatter(level.depth, c.x, c.y);
 		}
 	}
 
@@ -789,6 +760,11 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 	@Override
 	public IGameMoveService<T> getMoveService() {
 		return moveService;
+	}
+
+	@Override
+	public ISkeletalSolver getSolveService() {
+		return solveService;
 	}
 
 	@Override

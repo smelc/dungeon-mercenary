@@ -54,7 +54,7 @@ public class MessageService implements IMessageService {
 	}
 
 	@Override
-	public void write(List<IColoredString<IColor>> text) {
+	public void write(List<? extends IColoredString<IColor>> text) {
 		if (text == null)
 			return;
 

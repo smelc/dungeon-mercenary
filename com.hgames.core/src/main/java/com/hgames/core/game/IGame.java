@@ -7,6 +7,7 @@ import java.util.Map;
 import com.hgames.core.CurrentlyMoving;
 import com.hgames.core.Global;
 import com.hgames.core.IGameMenusManager;
+import com.hgames.core.ISkeletalSolver;
 import com.hgames.core.KeysInterpretation;
 import com.hgames.core.PathChoosingMode;
 import com.hgames.core.PathChoosingSolver;
@@ -73,6 +74,8 @@ public interface IGame<T> extends com.hgames.rhogue.game.IGame<Level<T>, IAnimat
 	public InputService getInputService();
 
 	public IGameMoveService<T> getMoveService();
+
+	public ISkeletalSolver getSolveService();
 
 	public CurrentlyMoving getCurrentlyMoving();
 
