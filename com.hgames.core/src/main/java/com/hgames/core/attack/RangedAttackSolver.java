@@ -57,7 +57,10 @@ public class RangedAttackSolver<T> extends BinaryAttackSolver<T> implements Runn
 	@Override
 	public final void run() {
 		solve();
-		game.resolve(this, false);
+		final boolean putMaps = true; // because I can be ran
+		// as a Runnable, after the animation; where stuff like
+		// playUntilPlayerTurn do not apply.
+		game.resolve(this, putMaps);
 	}
 
 }

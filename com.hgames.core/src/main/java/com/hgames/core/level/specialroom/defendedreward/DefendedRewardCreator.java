@@ -1,0 +1,432 @@
+package com.hgames.core.level.specialroom.defendedreward;
+
+import static com.hgames.rhogue.generation.monsters.group.MGGBuilder.or;
+
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.EnumSet;
+import java.util.List;
+
+import com.hgames.core.Global;
+import com.hgames.core.Utils;
+import com.hgames.core.color.ForestColors;
+import com.hgames.core.dungeonmercenary.DMMapGenerator;
+import com.hgames.core.gridelement.IAnimate;
+import com.hgames.core.gridelement.IMapCell;
+import com.hgames.core.gridelement.IMapCell.Floor.FloorAttribute;
+import com.hgames.core.gridelement.floor.FloorTerrain;
+import com.hgames.core.item.Item;
+import com.hgames.core.level.ILevelAddService;
+import com.hgames.core.level.Level;
+import com.hgames.core.level.LightLevelPlacement;
+import com.hgames.core.level.QuestKind;
+import com.hgames.core.level.specialroom.AbstractSpecialRoomCreator;
+import com.hgames.core.level.specialroom.SpecialRoomCreator;
+import com.hgames.core.level.specialroom.SpecialRoomCreatorInput;
+import com.hgames.core.level.specialroom.SpecialRoomCreatorResult;
+import com.hgames.core.level.specialroom.SpecialRoomKind;
+import com.hgames.core.monster.AI;
+import com.hgames.core.monster.AI.AIState;
+import com.hgames.core.monster.MKind;
+import com.hgames.core.monster.MonstersFactory;
+import com.hgames.core.pool.HPool;
+import com.hgames.core.team.Team;
+import com.hgames.lib.Exceptions;
+import com.hgames.lib.Ints;
+import com.hgames.lib.choice.DoublePriorityCell;
+import com.hgames.rhogue.Tags;
+import com.hgames.rhogue.generation.monsters.group.IMonstersGroupGenerator;
+import com.hgames.rhogue.zone.Zone;
+
+import squidpony.squidgrid.Direction;
+import squidpony.squidmath.Coord;
+import squidpony.squidmath.IRNG;
+
+/**
+ * @author smelC
+ *
+ * @param <T>
+ */
+public class DefendedRewardCreator<T> extends AbstractSpecialRoomCreator<T> {
+
+	private final RewardDefenderKind defenderKind;
+
+	public static final int MIN_SIDE_SIZE = 3;
+	public static final int MIN_OTHER_SIDE_INCREMENT = 2;
+
+	private static final DoublePriorityCell<Coord> DP_CELL = DoublePriorityCell.createEmptyInverted();
+	private static final IMonstersGroupGenerator<MKind, IAnimate> RANGED_ATTACKERS_GENERATOR;
+
+	static {
+		final EnumSet<MKind> rangedAttackers = EnumSet.noneOf(MKind.class);
+		for (MKind mkind : MKind.values()) {
+			switch (mkind) {
+			case CHAOS_DWARF_HANDGUNNER:
+			case GOBLIN_ARCHER:
+			case OGRE_ARTILLERYMAN:
+			case ORC_CROSSBOWMAN:
+				rangedAttackers.add(mkind);
+				continue;
+			case BLACK_DRAGON:
+			case BLACK_SPIDER:
+			case BLUE_BABY_DRAGON:
+			case BLUE_DRAGON:
+			case BLUE_KNIGHT:
+			case CHAOS_DANCER:
+			case CHAOS_DOG:
+			case CHAOS_FAIRY:
+			case DEATH_MAGE:
+			case FAIRY:
+			case GOBLIN:
+			case GOBLIN_ASSASSIN:
+			case GOBLIN_KING:
+			case GOBLIN_LEADER:
+			case GOBLIN_NECROMANCER:
+			case GOBLIN_NINJA:
+			case GOBLIN_QUEEN:
+			case GOLD_DRAGON:
+			case GREEN_BABY_DRAGON:
+			case GREEN_DRAGON:
+			case GREEN_SPIDER:
+			case KNIGHT:
+			case KOBOLD:
+			case KOBOLD_WIZARD:
+			case MAGE_HUNTRESS:
+			case MASTER_OF_RATS:
+			case MOTHER_OF_SPIDERS:
+			case MOUNTAIN_TROLL:
+			case MUD_GOLEM:
+			case OGRE:
+			case OGRE_SHAMAN:
+			case ORC:
+			case ORC_SHAMAN:
+			case ORC_WITCH:
+			case PINK_ARCHER:
+			case PINK_SPIDER:
+			case PLAYER:
+			case POISON_WORM:
+			case RAT:
+			case RED_DRAGON:
+			case SKELETON:
+			case SPIDER_EGG:
+			case TOTEM_FURY:
+			case TOTEM_HASTE:
+			case TOTEM_REGENERATION:
+			case TOTEM_SLOWNESS:
+			case TOTEM_TOUGHNESS:
+			case TROLL:
+			case UNICORN:
+			case URUK_HAI:
+			case WHITE_GHOST:
+			case WHITE_SPIDER:
+			case YOUNG_VAMPIRE:
+				continue;
+			}
+			throw Exceptions.newUnmatchedISE(mkind);
+		}
+
+		RANGED_ATTACKERS_GENERATOR = or(rangedAttackers.toArray(new MKind[rangedAttackers.size()]));
+
+	}
+
+	public DefendedRewardCreator(int depth) {
+		this.defenderKind = Ints.inInterval(ForestColors.STARTING_DEPTH, depth, ForestColors.END_DEPTH)
+				? RewardDefenderKind.PINK_ARCHER
+				: RewardDefenderKind.BAND_OF_RANGED_ATTACKERS;
+	}
+
+	@Override
+	public int minRoomSize() {
+		return MIN_SIDE_SIZE * (MIN_SIDE_SIZE + MIN_OTHER_SIDE_INCREMENT);
+	}
+
+	@Override
+	public int maxRoomSize() {
+		return Integer.MAX_VALUE;
+	}
+
+	@Override
+	public QuestKind getQuestKind() {
+		return QuestKind.DEFENDED_REWARD;
+	}
+
+	@Override
+	public SpecialRoomKind getSpecialRoomKind() {
+		return SpecialRoomKind.DEFENDED_REWARD;
+	}
+
+	@Override
+	public boolean handleSuccessorFailure(SpecialRoomCreatorResult<T> result, SpecialRoomCreator<T> failingSuccessor) {
+		assert false;
+		return false;
+	}
+
+	@Override
+	public boolean usesRoomsOrCorridors() {
+		return true;
+	}
+
+	@Override
+	public int priority() {
+		return NO_PRIORITY;
+	}
+
+	@Override
+	public int getRoomGeneratorIdentifier(int depth) {
+		return DMMapGenerator.DEFENDED_REWARD_ROOM;
+	}
+
+	@Override
+	public boolean fallbackToWatermarkLessRooms() {
+		return true; // To increase chances of success
+	}
+
+	@Override
+	public /* @Nullable */ SpecialRoomCreatorResult<T> create(SpecialRoomCreatorInput input, Zone candidate,
+			int callIdx) {
+		assert callIdx == 0;
+		// final int width = candidate.getWidth();
+		// final int height = candidate.getHeight();
+		// if (Math.abs(width - height) < 2)
+		// /* Theoretically, we don't want a squarish room; but this lowers the success
+		// rate too much */
+		// return null;
+		final Collection<Coord> encirclingNonWalls = input.getEncirclingNonWalls(candidate);
+		if (encirclingNonWalls.size() != 1)
+			/* We want a single doorway */
+			return null;
+		final Coord doorway = encirclingNonWalls.iterator().next();
+		final Level<?> level = input.getLevel();
+		final Coord creward = getRewardPosition(level, candidate, doorway);
+		if (creward == null)
+			/* Cannot place reward */
+			return null;
+		final ArrayList<IAnimate> defenders = createDefenders(input, candidate, creward);
+		if (defenders == null)
+			/* Can happen but should be rare */
+			return null;
+		try {
+			/* We're good do go, nothing can stop us now */
+			/* Place reward */
+			{
+				final LightLevelPlacement placement = input.getPlacement();
+				/* Peek but do no consumed it */
+				final boolean fstOrLast = false;
+				final Item reward = input.getItemToPutInLevel(fstOrLast, true);
+				final boolean placed = placement.placeItem(creward, reward, false);
+				if (!placed) {
+					assert false;
+					return null;
+				}
+				/* Consume it for real */
+				input.getItemToPutInLevel(fstOrLast, false);
+			}
+			final int nbd = defenders.size();
+			assert 0 < nbd;
+			final ILevelAddService<?> addService = level.getAddService();
+			/* Place defenders */
+			for (int i = 0; i < nbd; i++) {
+				final IAnimate defender = defenders.get(i);
+				final Coord c = defender.toCoord();
+				final boolean placed = addService.addAnimateElementAt(null, true, defender, c, null, false);
+				if (!placed) {
+					assert false;
+					return null;
+				}
+				assert defender.toCoord().equals(c);
+				assert defender.getAI().getZone() == candidate;
+			}
+			if (Global.DEBUG)
+				Global.infoLog(Tags.GENERATION,
+						getSpecialRoomKind() + ": placed " + nbd + " defender" + (nbd == 1 ? "" : "s"));
+			return new SpecialRoomCreatorResult<T>(candidate, true, true, null, null);
+		} finally {
+			input.getPool().freeALA(defenders);
+		}
+	}
+
+	/**
+	 * @param zone
+	 * @param doorway
+	 * @return One of the cells farther away from {@code doorway} that is surrounded
+	 *         only by empty floor cells.
+	 */
+	private /* @Nullable */ Coord getRewardPosition(Level<?> level, Zone zone, Coord doorway) {
+		DP_CELL.clear();
+		final List<Coord> cells = zone.getAll();
+		final int sz = cells.size();
+		for (int i = 0; i < sz; i++) {
+			final Coord cell = cells.get(i);
+			if (!isFreeFloorEncircled(level, cell))
+				continue;
+			/*
+			 * DP_CELL is inverted, no need to fiddle the priority; even if we wantt the
+			 * cell the farther away.
+			 */
+			DP_CELL.union(cell, cell.distance(doorway));
+		}
+		return DP_CELL.get();
+	}
+
+	/**
+	 * @param input
+	 * @param candidate
+	 * @param creward
+	 * @param dry
+	 * @return The defenders (with their position set, but not yet added to the
+	 *         level), or null if impossible
+	 */
+	private ArrayList<IAnimate> createDefenders(SpecialRoomCreatorInput input, Zone candidate, Coord creward) {
+		final HPool pool = input.getPool();
+		final ArrayList<IAnimate> result = pool.obtainALA();
+		final IRNG stable = input.getStableRNG();
+		createDefenders(candidate, stable, result);
+		final int nbd = result.size();
+		if (nbd == 0) {
+			assert false;
+			pool.freeALA(result);
+			return null;
+		}
+		final Level<?> level = input.getLevel();
+		final ILevelAddService<?> addService = level.getAddService();
+		final ArrayList<Coord> zone = pool.obtainALC();
+		zone.addAll(candidate.getAll());
+		stable.shuffleInPlace(zone);
+		try {
+			nextDefender: for (int i = 0; i < nbd; i++) {
+				final IAnimate defender = result.get(i);
+				final int zsz = zone.size();
+				for (int j = 0; j < zsz; j++) {
+					final Coord c = zone.get(j);
+					if (someAnimateAt(result, c))
+						/* Booked already */
+						continue;
+					if (addService.addAnimateElementAt(null, true, defender, c, null, true)) {
+						defender.setCoord(c); // remember position
+						continue nextDefender;
+					}
+				}
+				/* Cannot place 'defender' */
+				if (Global.DEBUG)
+					Global.infoLog(Tags.GENERATION, "Defender at index " + i + " cannot be placed. Failing.");
+				pool.freeALA(result);
+				return null;
+			}
+		} finally {
+			pool.freeALC(zone);
+		}
+		/* result hasn't been freed */
+		return result;
+	}
+
+	private void createDefenders(Zone guarded, IRNG stable, List<IAnimate> acc) {
+		assert acc.isEmpty();
+
+		final MonstersFactory mf = MonstersFactory.get();
+		switch (defenderKind) {
+		case BAND_OF_RANGED_ATTACKERS:
+			for (int i = 0; i < 4; i++) {
+				RANGED_ATTACKERS_GENERATOR.generate(mf, stable, acc);
+				if (acc.isEmpty()) {
+					assert false;
+					continue;
+				} else {
+					final IAnimate last = acc.get(acc.size() - 1);
+					if (last.getTeam() != Team.MONSTERS) {
+						assert false;
+						last.setTeam(Team.MONSTERS);
+					}
+				}
+			}
+			break;
+		case PINK_ARCHER:
+			acc.add(mf.create(Team.MONSTERS, MKind.PINK_ARCHER, AIState.WANDERING));
+			break;
+		}
+		final int sz = acc.size();
+		assert 0 < sz;
+		for (int i = 0; i < sz; i++) {
+			final IAnimate ae = acc.get(i);
+			assert ae != null;
+			assert ae.getTeam() == Team.MONSTERS;
+			final AI ai = ae.getAI();
+			assert ai.getZone() == null;
+			ai.setZone(guarded);
+		}
+	}
+
+	private boolean isFreeFloorEncircled(Level<?> level, Coord cell) {
+		for (Direction dir : Direction.OUTWARDS) {
+			final IMapCell mc = level.getMapCellAt(cell.translate(dir));
+			if (mc == null)
+				return false;
+			switch (mc.getMapCellKind()) {
+			case CHASM:
+			case WALL:
+				return false;
+			case FLOOR:
+				final IMapCell.Floor floor = (IMapCell.Floor) mc;
+				for (FloorAttribute fa : FloorAttribute.values()) {
+					if (!floor.hasAttribute(fa))
+						continue;
+					switch (fa) {
+					case BARREL:
+					case DOOR:
+					case ITEM:
+					case ON_FIRE:
+						/* Disallowed on cell that is a reward neighbor */
+						return false;
+					case PASSIVE_TRAP:
+					case TRAP:
+						/* Authorized on cell that is a reward neighbor */
+						continue;
+					}
+					throw Utils.newUnmatchedISE(fa);
+				}
+				final FloorTerrain lop = floor.getLiquidOrPlant();
+				if (lop != null) {
+					switch (lop.kind) {
+					case BENCH:
+					case CHASM_NEIGHBOR:
+					case DEEP_WATER:
+					case HIGH_GRASS:
+					case LAVA:
+					case MUD:
+					case TOMB:
+						/* Disallowed on cell that is a reward neighbor */
+						return false;
+					case GRASS:
+					case GRAVAS:
+					case SHALLOW_WATER:
+						break;
+					}
+				}
+				continue;
+			}
+			throw Utils.newUnmatchedMapCellKind(mc);
+		}
+		return true;
+	}
+
+	/** @return Whether a member of {@code animates} is at {@code c} */
+	private static boolean someAnimateAt(/* @Nullable */ List<IAnimate> animates, Coord c) {
+		if (animates == null)
+			return false;
+		final int sz = animates.size();
+		for (int i = 0; i < sz; i++) {
+			final IAnimate animate = animates.get(i);
+			if (animate == null)
+				continue;
+			if (animate.getX() == c.x && animate.getY() == c.y)
+				return true;
+		}
+		return false;
+	}
+
+	/**
+	 * @author smelC
+	 */
+	private static enum RewardDefenderKind {
+		BAND_OF_RANGED_ATTACKERS, PINK_ARCHER,
+	}
+}

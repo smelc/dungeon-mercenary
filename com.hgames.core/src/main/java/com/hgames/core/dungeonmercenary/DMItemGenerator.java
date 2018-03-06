@@ -319,6 +319,7 @@ final class DMItemGenerator extends IItemGenerator.Skeleton {
 					case ASSASSIN_CORRIDOR:
 					case CLOSING_ROOM_TRAP:
 					case CRACKING_STATUE:
+					case DEFENDED_REWARD:
 					case PRISONER_ROOM:
 					case STATUES_GUARDED_WEAPON:
 					case VAMPIRE_CROSS:

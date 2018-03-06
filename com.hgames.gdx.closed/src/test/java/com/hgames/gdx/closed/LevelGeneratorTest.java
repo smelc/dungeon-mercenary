@@ -11,6 +11,7 @@ import com.hgames.core.Global;
 import com.hgames.core.color.HColorCenter;
 import com.hgames.core.dungeonmercenary.DMLevelGenerator;
 import com.hgames.core.game.Game.UnbuildableLevel;
+import com.hgames.core.game.IQuestGenerator;
 import com.hgames.core.level.ILevelBuildingInstructions;
 import com.hgames.core.level.Level;
 import com.hgames.core.level.Level.Layers;
@@ -77,8 +78,8 @@ public class LevelGeneratorTest {
 				final int fraction = qtracker[0];
 				final int total = qtracker[1];
 				if (0 < total)
-					out.println(Ints.percent(fraction, total) + "% of requests for quest " + qk + " have been honored ("
-							+ fraction + "/" + total + ")");
+					(0 == fraction ? err : out).println(Ints.percent(fraction, total) + "% of requests for quest " + qk
+							+ " have been honored (" + fraction + "/" + total + ")");
 				else
 					err.println(qk + " quest was never tried, the quest generator is likely wrong.");
 			}
@@ -114,8 +115,26 @@ public class LevelGeneratorTest {
 			while (frustration < 32) {
 				try {
 					nbTrials++;
+					final IQuestGenerator qgen = lg.getQuestGenerator();
+					final EnumMultiset<QuestKind> qtodos = EnumMultiset.copyOf(qgen.getQuests(depth), QuestKind.class);
 					buildLevel(global, stable, detail, ab, hcc, lg, depth, questsTracker);
-					out.println("Built level " + depth);
+					out.print("Built level " + depth);
+					{
+						/* Print quest summary */
+						final EnumMultiset<QuestKind> qdones = qgen.getDones().get(depth);
+						boolean first = true;
+						for (QuestKind qtodo : qtodos) {
+							out.print(" ");
+							if (first) {
+								first = false;
+								out.print("(");
+							}
+							out.print(qtodo + ":" + qdones.count(qtodo) + "/" + qtodos.count(qtodo));
+						}
+						if (!first)
+							out.print(")");
+						out.println("");
+					}
 					continue nextDepth;
 				} catch (UnbuildableLevel e) {
 					// It's okay it happens
@@ -133,8 +152,8 @@ public class LevelGeneratorTest {
 
 	private static <T> void buildLevel(Global global, IRNG stable, IRNG detail, ArrayBuilder<T> ab, HColorCenter<T> hcc,
 			LevelGenerator<T> lg, int depth, EnumMap<QuestKind, int[]> questsTracker) throws UnbuildableLevel {
-		final EnumMultiset<QuestKind> qtodos = EnumMultiset.copyOf(lg.getQuestGenerator().getQuests(depth),
-				QuestKind.class);
+		final IQuestGenerator qgen = lg.getQuestGenerator();
+		final EnumMultiset<QuestKind> qtodos = EnumMultiset.copyOf(qgen.getQuests(depth), QuestKind.class);
 		final ILevelBuildingInstructions instructions = lg.getBuildingInstructions(global.pool, depth);
 		hcc.setLevelColors(lg.getGridColors(depth));
 		final Dungeon dungeon = instructions.getDungeonPrepper().getDungeon();
@@ -147,7 +166,7 @@ public class LevelGeneratorTest {
 
 		/* Update questsTracker */
 		{
-			final EnumMultiset<QuestKind> qdones = lg.getQuestGenerator().getDones().get(depth);
+			final EnumMultiset<QuestKind> qdones = qgen.getDones().get(depth);
 			for (QuestKind qk : qtodos.keySet()) {
 				int[] qtracker = questsTracker.get(qk);
 				if (qtracker == null) {

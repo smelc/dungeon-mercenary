@@ -92,6 +92,11 @@ public class TreasureChoiceRoomCreator<T> extends AbstractSpecialRoomCreator<T> 
 	}
 
 	@Override
+	public boolean fallbackToWatermarkLessRooms() {
+		return false;
+	}
+
+	@Override
 	public /* @Nullable */ SpecialRoomCreatorResult<T> create(SpecialRoomCreatorInput input, Zone candidate,
 			int callIdx) {
 		assert callIdx == 0;
@@ -100,7 +105,7 @@ public class TreasureChoiceRoomCreator<T> extends AbstractSpecialRoomCreator<T> 
 		final IDoor doorToLock; // non-null if a single door that should be locked
 		final Coord doorLocation;
 		if (shouldCloseDoors) {
-			doorLocation = AbstractSpecialRoomCreator.getDoorLocationForLockedRoom(input, candidate);
+			doorLocation = AbstractSpecialRoomCreator.getDoorLocationForSingleDoorRoom(input, candidate);
 			if (doorLocation == null)
 				return null;
 			doorToLock = UnsafeMapCell.getDoor(level.getMapCellAt(doorLocation));

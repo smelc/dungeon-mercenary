@@ -78,7 +78,7 @@ public final class LightningSolver<T> extends BinaryAttackSolver<T> {
 
 		final int proba = getHitProbability();
 		final IRNG stable = game.getStableRNG();
-		while (roll < max && stable.nextInt(101) <= proba) {
+		while (roll < max && (100 <= proba || stable.nextInt(101) <= proba)) {
 			roll++;
 			/* Lightning triggers! */
 			IAnimate additional = null;

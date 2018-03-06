@@ -80,6 +80,13 @@ public interface SpecialRoomCreator<T> {
 	public int getRoomGeneratorIdentifier(int depth);
 
 	/**
+	 * @return Whether to fallback to watermark less rooms if creation fails. Only
+	 *         applies when {@link #usesRoomsOrCorridors()} holds and
+	 *         {@link #getRoomGeneratorIdentifier(int)} is >= 0.
+	 */
+	public boolean fallbackToWatermarkLessRooms();
+
+	/**
 	 * @return Whether this creator should be removed. Some creators remark early on
 	 *         that they aren't fitted for the current level and use this to avoid
 	 *         useless search.

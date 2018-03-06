@@ -21,6 +21,8 @@ public enum QuestKind {
 	CLOSING_ROOM_TRAP, CEMETERY,
 	/** Statue that cracks when you walk nearby */
 	CRACKING_STATUE,
+	/** A room with a reward, guarded by something */
+	DEFENDED_REWARD,
 	/** Throne room with goblin king */
 	GOBLIN_KING,
 	/** Throne room with goblin queen */
@@ -49,6 +51,7 @@ public enum QuestKind {
 		case ASSASSIN_CORRIDOR:
 		case CEMETERY:
 		case CLOSING_ROOM_TRAP:
+		case DEFENDED_REWARD:
 		case GOBLIN_KING:
 		case GOBLIN_QUEEN:
 		case PETRIFIED_ALLY:
@@ -78,6 +81,8 @@ public enum QuestKind {
 		case CRACKING_STATUE:
 		case PETRIFIED_ALLY:
 			return SpecialRoomKind.CRACKING_STATUE;
+		case DEFENDED_REWARD:
+			return SpecialRoomKind.DEFENDED_REWARD;
 		case PRISONER_ROOM:
 			return SpecialRoomKind.PRISONER_ROOM;
 		case ASSASSIN_CORRIDOR:

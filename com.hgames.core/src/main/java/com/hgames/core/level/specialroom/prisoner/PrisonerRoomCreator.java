@@ -72,6 +72,11 @@ public final class PrisonerRoomCreator<T> extends AbstractSpecialRoomCreator<T> 
 	}
 
 	@Override
+	public boolean fallbackToWatermarkLessRooms() {
+		return false;
+	}
+
+	@Override
 	public int minRoomSize() {
 		return MIN_SIDE_SIZE * MIN_SIDE_SIZE;
 	}
@@ -84,7 +89,7 @@ public final class PrisonerRoomCreator<T> extends AbstractSpecialRoomCreator<T> 
 	@Override
 	public SpecialRoomCreatorResult<T> create(SpecialRoomCreatorInput input, Zone zone, int callIdx) {
 		assert callIdx == 0;
-		final Coord doorLocation = AbstractSpecialRoomCreator.getDoorLocationForLockedRoom(input, zone);
+		final Coord doorLocation = AbstractSpecialRoomCreator.getDoorLocationForSingleDoorRoom(input, zone);
 		if (doorLocation == null)
 			return null;
 		final Level<?> level = input.getLevel();

@@ -106,16 +106,45 @@ public final class SpecialRoomCreatorCaller {
 	 */
 	private static <T> /* @Nullable */ SpecialRoomCreatorResult<T> create(SpecialRoomCreatorInput input,
 			SpecialRoomCreator<T> creator, int callIdx, Set<Zone> booked, List<SpecialRoomCreatorResult<T>> acc) {
+		SpecialRoomCreatorResult<T> result = create0(input, creator, callIdx, booked, true, acc);
+		if (result != null)
+			return result;
+		final Level<?> level = input.getLevel();
+		final boolean useWatermark = 0 <= creator.getRoomGeneratorIdentifier(level.depth);
+		if (useWatermark && creator.fallbackToWatermarkLessRooms())
+			/* Fallback */
+			return create0(input, creator, callIdx, booked, false, acc);
+		return null;
+	}
+
+	/**
+	 * @param booked
+	 *            Rooms that will be booked if the creator entirely succeeds
+	 *            (they'll effectively be booked by
+	 *            {@link #create(SpecialRoomCreatorInput)}'s caller).
+	 * @param acc
+	 *            Where to contribute results.
+	 */
+	private static <T> /* @Nullable */ SpecialRoomCreatorResult<T> create0(SpecialRoomCreatorInput input,
+			SpecialRoomCreator<T> creator, int callIdx, Set<Zone> booked, boolean useWatermark,
+			List<SpecialRoomCreatorResult<T>> acc) {
 		final Level<?> level = input.getLevel();
 		final DungeonPrepper dprepper = level.dprepper;
-		final int watermark = creator.getRoomGeneratorIdentifier(level.depth);
+		final int watermark = useWatermark ? creator.getRoomGeneratorIdentifier(level.depth) : -1;
 		final AvailableZones zones = input.getAvailables();
 		final IRNG stable = input.getStableRNG();
+		/*
+		 * if usesRoomsOrCorridors() holds; 'availables' is either all watermarked rooms
+		 * (watermarks being mixed up) or non-watermarked rooms.
+		 */
 		final List<? extends Zone> availables = creator.usesRoomsOrCorridors()
 				? zones.getAvailableRooms(stable, watermark)
 				: zones.getAvailableCorridors(stable);
 
 		final int nb = availables.size();
+		if (nb == 0)
+			return null;
+
 		final int min = creator.minRoomSize();
 		final int max = creator.maxRoomSize();
 		for (int i = 0; i < nb; i++) {
@@ -125,7 +154,6 @@ public final class SpecialRoomCreatorCaller {
 				continue;
 			if (!dprepper.compatibleWatermark(watermark, z))
 				continue;
-
 			final int zsz = z.size();
 			if (zsz < min || max < zsz)
 				continue;

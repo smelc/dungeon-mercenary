@@ -49,7 +49,8 @@ public final class SpecialRoomCreatorInput {
 	protected /* @Nullable */ EnumMap<SpecialRoomKind, ? extends List<? extends SpecialRoomCreatorResult<?>>> generateds;
 
 	private Map<Zone, Boolean> isWallDoorEncircled;
-	private Map<Zone, Set<Coord>> zoneToEncirclingDoors;
+	private /* @Nullable */ Map<Zone, Set<Coord>> zoneToEncirclingDoors;
+	private /* @Nullable */ Map<Zone, Set<Coord>> zoneToNonWallEncirclers;
 
 	/**
 	 * @param iig
@@ -131,6 +132,13 @@ public final class SpecialRoomCreatorInput {
 		return detail;
 	}
 
+	/**
+	 * @param fstOrLast
+	 * @param dry
+	 * @return Items to put in the level. Most important items are first, so
+	 *         implementors should likely hit this list from the end. This list
+	 *         should be muted when an item is consumed.
+	 */
 	public /* @Nullable */ Item getItemToPutInLevel(boolean fstOrLast, boolean dry) {
 		if (itemsToPutInLevel.isEmpty())
 			return null;
@@ -194,7 +202,7 @@ public final class SpecialRoomCreatorInput {
 		try {
 			Zones.externalBorder(z, buffer);
 			for (Coord c : buffer) {
-				final IMapCell mc = level.getMapCellAt(c.x, c.y);
+				final IMapCell mc = level.getMapCellAt(c);
 				if (mc == null)
 					continue;
 				switch (mc.getMapCellKind()) {
@@ -205,6 +213,41 @@ public final class SpecialRoomCreatorInput {
 					final IMapCell.Floor floor = (IMapCell.Floor) mc;
 					if (floor.hasAttribute(FloorAttribute.DOOR))
 						result.add(c);
+					continue;
+				}
+				throw Utils.newUnmatchedMapCellKind(mc);
+			}
+		} finally {
+			pool.freeSC(buffer);
+		}
+		return result;
+	}
+
+	/**
+	 * @param z
+	 * @return Cells on {@code z}'s external border that aren't walls.
+	 */
+	public Set<Coord> getEncirclingNonWalls(Zone z) {
+		assert getAvailables().contains(z);
+		if (zoneToNonWallEncirclers == null)
+			zoneToNonWallEncirclers = new HashMap<Zone, Set<Coord>>();
+		if (zoneToNonWallEncirclers.containsKey(z))
+			return zoneToNonWallEncirclers.get(z);
+		final Set<Coord> result = new HashSet<Coord>();
+		zoneToNonWallEncirclers.put(z, result);
+		final HashSet<Coord> buffer = pool.obtainSC();
+		try {
+			Zones.externalBorder(z, buffer);
+			for (Coord c : buffer) {
+				final IMapCell mc = level.getMapCellAt(c);
+				if (mc == null)
+					continue;
+				switch (mc.getMapCellKind()) {
+				case WALL:
+					continue;
+				case CHASM:
+				case FLOOR:
+					result.add(c);
 					continue;
 				}
 				throw Utils.newUnmatchedMapCellKind(mc);

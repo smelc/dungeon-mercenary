@@ -72,6 +72,11 @@ public class VampireCrossRoomCreator<T> extends AbstractSpecialRoomCreator<T> {
 	}
 
 	@Override
+	public boolean fallbackToWatermarkLessRooms() {
+		return false;
+	}
+
+	@Override
 	public /* @Nullable */ SpecialRoomCreatorResult<T> create(SpecialRoomCreatorInput input, Zone candidate,
 			int callIdx) {
 		assert callIdx == 0;

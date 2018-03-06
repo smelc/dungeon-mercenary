@@ -51,6 +51,11 @@ public final class AssassinCorridorCreator<T> extends AbstractSpecialRoomCreator
 	}
 
 	@Override
+	public boolean fallbackToWatermarkLessRooms() {
+		return false;
+	}
+
+	@Override
 	public int minRoomSize() {
 		return 5;
 	}

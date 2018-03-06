@@ -131,6 +131,11 @@ public final class StatuesGuardedItemCreator<T> extends AbstractSpecialRoomCreat
 	}
 
 	@Override
+	public boolean fallbackToWatermarkLessRooms() {
+		return false;
+	}
+
+	@Override
 	public int minRoomSize() {
 		/**
 		 * (WIDE)

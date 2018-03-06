@@ -40,7 +40,7 @@ public abstract class AbstractSpecialRoomCreator<T> implements SpecialRoomCreato
 	 *         key-free and to be the only door of {@code candidate}, among other
 	 *         things (see implem). Or null.
 	 */
-	protected static /* @Nullable */ Coord getDoorLocationForLockedRoom(SpecialRoomCreatorInput input, Zone candidate) {
+	protected static /* @Nullable */ Coord getDoorLocationForSingleDoorRoom(SpecialRoomCreatorInput input, Zone candidate) {
 		final Coord doorLocation;
 		if (!input.isWallDoorEncircled(candidate))
 			return null;

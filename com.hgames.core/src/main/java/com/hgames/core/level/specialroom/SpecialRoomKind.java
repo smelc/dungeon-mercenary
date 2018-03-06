@@ -3,6 +3,7 @@ package com.hgames.core.level.specialroom;
 import com.hgames.core.level.QuestKind;
 import com.hgames.core.level.specialroom.assassincorridor.AssassinCorridorCreator;
 import com.hgames.core.level.specialroom.closingroomtrap.ClosingRoomTrapCreator;
+import com.hgames.core.level.specialroom.defendedreward.DefendedRewardCreator;
 import com.hgames.core.level.specialroom.prisoner.PrisonerRoomCreator;
 import com.hgames.core.level.specialroom.statues.CrackingStatueRoomCreator;
 import com.hgames.core.level.specialroom.statuesguardeditem.StatuesGuardedItemCreator;
@@ -20,11 +21,13 @@ public enum SpecialRoomKind {
 	 * If you add a kind corresponding to a quest, update
 	 * QuestKind.toSpecialRoomKind
 	 */
-	ASSASSIN_CORRIDOR, CRACKING_STATUE, CLOSING_ROOM_TRAP, TREASURE_CHOICE_ROOM, PRISONER_ROOM,
+	ASSASSIN_CORRIDOR, CRACKING_STATUE, CLOSING_ROOM_TRAP,
+	/** Reward defended by something */
+	DEFENDED_REWARD, TREASURE_CHOICE_ROOM, PRISONER_ROOM,
 	/** Room where 4 statues are around a special weapon */
 	STATUES_GUARDED_WEAPON, VAMPIRE_CROSS;
 
-	public <T> SpecialRoomCreator<T> toSpecialRoomCreator(QuestKind quest) {
+	public <T> SpecialRoomCreator<T> toSpecialRoomCreator(QuestKind quest, int depth) {
 		switch (this) {
 		case ASSASSIN_CORRIDOR:
 			return new AssassinCorridorCreator<T>();
@@ -32,6 +35,8 @@ public enum SpecialRoomKind {
 			return CrackingStatueRoomCreator.<T>create(quest);
 		case CLOSING_ROOM_TRAP:
 			return new ClosingRoomTrapCreator<T>();
+		case DEFENDED_REWARD:
+			return new DefendedRewardCreator<T>(depth);
 		case PRISONER_ROOM:
 			return new PrisonerRoomCreator<T>();
 		case STATUES_GUARDED_WEAPON:
@@ -58,6 +63,7 @@ public enum SpecialRoomKind {
 		case ASSASSIN_CORRIDOR:
 		case CLOSING_ROOM_TRAP:
 		case CRACKING_STATUE:
+		case DEFENDED_REWARD:
 		case STATUES_GUARDED_WEAPON:
 		case TREASURE_CHOICE_ROOM:
 		case VAMPIRE_CROSS:

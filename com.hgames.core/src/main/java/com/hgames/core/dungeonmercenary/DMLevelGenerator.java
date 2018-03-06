@@ -39,6 +39,7 @@ import com.hgames.core.level.QuestKind;
 import com.hgames.core.level.colors.LevelColorsBuilder;
 import com.hgames.core.level.specialroom.SpecialRoomCreator;
 import com.hgames.core.level.specialroom.SpecialRoomKind;
+import com.hgames.core.level.specialroom.defendedreward.DefendedRewardCreator;
 import com.hgames.core.level.specialroom.poisonous.PoisonousAreaKind;
 import com.hgames.core.level.specialroom.prisoner.PrisonerRoomCreator;
 import com.hgames.core.level.specialroom.treasurechoiceroom.TreasureChoiceRoomCreator;
@@ -528,7 +529,7 @@ public class DMLevelGenerator<T> implements LevelGenerator<T> {
 			if (result == null)
 				result = Lists.newArrayList();
 			for (int i = 0; i < count; i++)
-				result.add(srk.<T>toSpecialRoomCreator(quest));
+				result.add(srk.<T>toSpecialRoomCreator(quest, depth));
 		}
 		return result;
 	}
@@ -539,6 +540,34 @@ public class DMLevelGenerator<T> implements LevelGenerator<T> {
 			if (!dquests.contains(qk))
 				continue;
 			switch (qk) {
+			case DEFENDED_REWARD: {
+				final int count = dquests.count(qk);
+				assert 0 < count; // by contains(qk) above
+				for (int i = 0; i < count; i++) {
+					final IRoomGenerator rg = new RectangleRoomGenerator();
+					rg.setAcceptsStairs(false);
+					rg.setMaxConnections(1); // So that opposite of door is clear
+					setAcceptsOnlyWallsNeighbors(rg);
+					/* We like this room to be really rectangular */
+					final boolean smallWorH = stable.nextBoolean();
+					int w = DefendedRewardCreator.MIN_SIDE_SIZE;
+					int h = DefendedRewardCreator.MIN_SIDE_SIZE;
+					final int increment = (1 + stable.nextInt(3)) * DefendedRewardCreator.MIN_OTHER_SIDE_INCREMENT;
+					if (smallWorH) {
+						h += increment;
+					} else
+						rg.setMinMaxSideSizes(w, true);
+					rg.setMinMaxSideSizes(h, true);
+					rg.setMinSideSizes(DefendedRewardCreator.MIN_SIDE_SIZE);
+					rg.setMaxSideSizes(DefendedRewardCreator.MIN_SIDE_SIZE + increment);
+					final int watermark = DMMapGenerator.DEFENDED_REWARD_ROOM;
+					if (Global.DEBUG)
+						Global.infoLog(Tags.GENERATION,
+								"Installing room generator with watermark " + watermark + " for defended reward room");
+					dgen.installRoomGenerator(new DelegatingRoomGenerator(rg, watermark), 100, new SomeShots(count));
+				}
+				continue;
+			}
 			case TREASURE_CHOICE_ROOM: {
 				if (depth < CLOSED_CHOICE_TREASURE_ROOMS_DEPTH)
 					continue;
@@ -663,6 +692,10 @@ public class DMLevelGenerator<T> implements LevelGenerator<T> {
 		rg.setAcceptsStairs(false);
 		rg.setMaxConnections(1);
 		rg.setForceDoors(true);
+		setAcceptsOnlyWallsNeighbors(rg);
+	}
+
+	private static void setAcceptsOnlyWallsNeighbors(IRoomGenerator rg) {
 		final EnumSet<DungeonSymbol> neighbors = EnumSet.noneOf(DungeonSymbol.class);
 		for (DungeonSymbol dsym : DungeonSymbol.values()) {
 			switch (dsym) {

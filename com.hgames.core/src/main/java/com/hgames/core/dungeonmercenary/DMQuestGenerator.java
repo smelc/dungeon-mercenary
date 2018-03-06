@@ -5,6 +5,7 @@ import java.util.Map;
 
 import com.hgames.core.Global;
 import com.hgames.core.Utils;
+import com.hgames.core.color.ForestColors;
 import com.hgames.core.color.MudColors;
 import com.hgames.core.color.UndeadDesolationGridColors;
 import com.hgames.core.game.IQuestGenerator;
@@ -141,6 +142,7 @@ class DMQuestGenerator implements IQuestGenerator {
 	}
 
 	private static final int AC_MAX_DEPTH = UndeadDesolationGridColors.STARTING_DEPTH - 1;
+	private static final int DR_MAX_DEPTH = ForestColors.END_DEPTH;
 	private static final int GK_MAX_DEPTH = 6;
 	private static final int GQ_MAX_DEPTH = 5;
 	private static final int PA_MAX_DEPTH = Level.MAX_DEPTH - 2;
@@ -194,6 +196,15 @@ class DMQuestGenerator implements IQuestGenerator {
 				/* 8 % */
 				return 12;
 			return 0;
+		case DEFENDED_REWARD:
+			if (grandMix.contains(QuestKind.DEFENDED_REWARD))
+				/* no more */
+				return 0;
+			if (depth < ((UndeadDesolationGridColors.STARTING_DEPTH + UndeadDesolationGridColors.END_DEPTH) / 2)
+					|| ForestColors.END_DEPTH < depth)
+				return 0;
+			/* 8 % */
+			return 12;
 		case GOBLIN_KING:
 			if (!goblinKingOrQueen)
 				return 0;
@@ -321,6 +332,8 @@ class DMQuestGenerator implements IQuestGenerator {
 		case CLOSING_ROOM_TRAP:
 		case CRACKING_STATUE:
 			return true;
+		case DEFENDED_REWARD:
+			return downwardDepth <= DR_MAX_DEPTH;
 		case GOBLIN_KING:
 			return downwardDepth <= GK_MAX_DEPTH;
 		case GOBLIN_QUEEN:

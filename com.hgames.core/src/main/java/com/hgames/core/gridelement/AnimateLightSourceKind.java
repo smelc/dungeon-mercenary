@@ -29,7 +29,7 @@ public enum AnimateLightSourceKind {
 	public int getIntensity() {
 		switch (this) {
 		case PINK_ARCHER:
-			return 3;
+			return 5;
 		case MASTER_OF_RATS:
 			return 5;
 		case TOTEM_FURY:

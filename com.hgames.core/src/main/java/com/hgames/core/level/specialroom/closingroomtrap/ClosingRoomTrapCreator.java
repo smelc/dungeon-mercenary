@@ -80,6 +80,11 @@ public final class ClosingRoomTrapCreator<T> extends AbstractSpecialRoomCreator<
 	}
 
 	@Override
+	public boolean fallbackToWatermarkLessRooms() {
+		return false;
+	}
+
+	@Override
 	public SpecialRoomCreatorResult<T> create(SpecialRoomCreatorInput input, Zone candidate, int callIdx) {
 		assert callIdx == 0;
 		if (!input.isWallDoorEncircled(candidate))

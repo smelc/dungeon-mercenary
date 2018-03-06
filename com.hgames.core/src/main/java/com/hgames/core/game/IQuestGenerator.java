@@ -24,6 +24,6 @@ public interface IQuestGenerator extends Serializable {
 	 */
 	public void questsDone(int depth, EnumMultiset<QuestKind> dones);
 
-	/** @return All quests honored so far. */
+	/** @return All quests honored so far, by depth */
 	public Map<Integer, EnumMultiset<QuestKind>> getDones();
 }

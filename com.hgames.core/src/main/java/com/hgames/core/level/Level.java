@@ -383,6 +383,7 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 	 * @param detail
 	 * @param iig
 	 * @param items
+	 *            Items to put in the level, that haven't been put yet.
 	 * @param pool
 	 * @param forbiddenZonesForItems
 	 * @param questsDone
@@ -1780,7 +1781,7 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 
 		final List<T> closedDoorsBG = levelColors.getClosedDoorsBG();
 		if (closedDoorsBG == null || closedDoorsBG.isEmpty()) {
-			Global.log(Tags.GENERATION, "Cannot close doors, because there are no colors form them. Not closing doors.",
+			Global.log(Tags.GENERATION, "Cannot close doors, because there are no colors for them. Not closing doors.",
 					false);
 			return;
 		}
