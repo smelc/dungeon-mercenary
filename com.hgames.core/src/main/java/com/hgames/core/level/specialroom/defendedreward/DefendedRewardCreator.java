@@ -91,7 +91,7 @@ public class DefendedRewardCreator<T> extends AbstractSpecialRoomCreator<T> {
 			case KNIGHT:
 			case KOBOLD:
 			case KOBOLD_WIZARD:
-			case MAGE_HUNTRESS:
+			case BOUNTY_HUNTRESS:
 			case MASTER_OF_RATS:
 			case MOTHER_OF_SPIDERS:
 			case MOUNTAIN_TROLL:

@@ -475,7 +475,7 @@ public class DMLevelGenerator<T> implements LevelGenerator<T> {
 		case BLUE_KNIGHT:
 		case KOBOLD:
 		case KOBOLD_WIZARD:
-		case MAGE_HUNTRESS:
+		case BOUNTY_HUNTRESS:
 		case MUD_GOLEM:
 		case OGRE:
 		case OGRE_ARTILLERYMAN:

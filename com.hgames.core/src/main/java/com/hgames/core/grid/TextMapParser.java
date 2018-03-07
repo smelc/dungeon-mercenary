@@ -588,7 +588,7 @@ public class TextMapParser {
 		case DEATH_MAGE:
 		case GOBLIN_ARCHER:
 		case MASTER_OF_RATS:
-		case MAGE_HUNTRESS:
+		case BOUNTY_HUNTRESS:
 		case TOTEM_FURY:
 		case TOTEM_REGENERATION:
 		case TOTEM_SLOWNESS:

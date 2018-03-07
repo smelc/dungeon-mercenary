@@ -1189,7 +1189,7 @@ public abstract class AIForAll<T> extends SkeletalAI<IAnimate> {
 			case KOBOLD:
 			case KOBOLD_WIZARD:
 			case MOUNTAIN_TROLL:
-			case MAGE_HUNTRESS:
+			case BOUNTY_HUNTRESS:
 			case MUD_GOLEM:
 			case OGRE:
 			case OGRE_ARTILLERYMAN:

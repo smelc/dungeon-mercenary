@@ -555,7 +555,7 @@ public final class StatuesGuardedItemCreator<T> extends AbstractSpecialRoomCreat
 		case BLUE_KNIGHT:
 		case KOBOLD_WIZARD:
 		case MOUNTAIN_TROLL:
-		case MAGE_HUNTRESS:
+		case BOUNTY_HUNTRESS:
 		case MUD_GOLEM:
 		case OGRE:
 		case OGRE_ARTILLERYMAN:

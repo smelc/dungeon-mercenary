@@ -710,8 +710,8 @@ public final class EnglishMessages extends MessagesSkeleton {
 			return result.toString();
 		case CHAOS_DWARF_HANDGUNNER:
 			return "chaos dwarf handgunners";
-		case MAGE_HUNTRESS:
-			return "mage huntresses";
+		case BOUNTY_HUNTRESS:
+			return "bounty huntresses";
 		case MASTER_OF_RATS:
 			return "masters of rats";
 		case MOTHER_OF_SPIDERS:
@@ -2268,7 +2268,7 @@ public final class EnglishMessages extends MessagesSkeleton {
 			case GOBLIN_ARCHER:
 			case KOBOLD:
 			case KOBOLD_WIZARD:
-			case MAGE_HUNTRESS:
+			case BOUNTY_HUNTRESS:
 			case MASTER_OF_RATS:
 			case OGRE_ARTILLERYMAN:
 			case ORC:
@@ -4679,8 +4679,8 @@ public final class EnglishMessages extends MessagesSkeleton {
 			return "knight";
 		case BLUE_KNIGHT:
 			return "blue knight";
-		case MAGE_HUNTRESS:
-			return "mage huntress";
+		case BOUNTY_HUNTRESS:
+			return "bounty huntress";
 		case MUD_GOLEM:
 			return "mud golem";
 		case KOBOLD:
@@ -4868,7 +4868,7 @@ public final class EnglishMessages extends MessagesSkeleton {
 		case CHAOS_FAIRY:
 		case FAIRY:
 		case GOBLIN_QUEEN:
-		case MAGE_HUNTRESS:
+		case BOUNTY_HUNTRESS:
 		case OGRE:
 		case OGRE_ARTILLERYMAN:
 		case OGRE_SHAMAN:

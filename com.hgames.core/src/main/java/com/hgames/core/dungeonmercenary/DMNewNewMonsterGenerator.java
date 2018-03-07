@@ -2,6 +2,7 @@ package com.hgames.core.dungeonmercenary;
 
 import static com.hgames.core.monster.MKind.BLACK_SPIDER;
 import static com.hgames.core.monster.MKind.BLUE_KNIGHT;
+import static com.hgames.core.monster.MKind.BOUNTY_HUNTRESS;
 import static com.hgames.core.monster.MKind.CHAOS_DANCER;
 import static com.hgames.core.monster.MKind.CHAOS_DOG;
 import static com.hgames.core.monster.MKind.CHAOS_DWARF_HANDGUNNER;
@@ -16,7 +17,6 @@ import static com.hgames.core.monster.MKind.GREEN_SPIDER;
 import static com.hgames.core.monster.MKind.KNIGHT;
 import static com.hgames.core.monster.MKind.KOBOLD;
 import static com.hgames.core.monster.MKind.KOBOLD_WIZARD;
-import static com.hgames.core.monster.MKind.MAGE_HUNTRESS;
 import static com.hgames.core.monster.MKind.MOTHER_OF_SPIDERS;
 import static com.hgames.core.monster.MKind.MOUNTAIN_TROLL;
 import static com.hgames.core.monster.MKind.MUD_GOLEM;
@@ -346,12 +346,14 @@ public class DMNewNewMonsterGenerator implements HMonstersGenerator, Serializabl
 			table.add(roulette(GOBLIN, GOBLINS_SPICING), 3);
 			table.add(KNIGHT, 1);
 			table.add(KOBOLD, 1);
-			table.add(MAGE_HUNTRESS, 1);
+			assert exotic || !generatedAlready(BOUNTY_HUNTRESS);
+			table.add(BOUNTY_HUNTRESS, 1);
 			table.add(roulette(ORC, or(ORC_CROSSBOWMAN, ORC_SHAMAN)), 4);
 			table.add(POISON_WORM, 1);
 			final IMonstersGroupGenerator<MKind, IAnimate> totemg = or(getTotemGroup(TotemAdorators.KOBOLDS),
 					getTotemGroup(TotemAdorators.GOBLINS));
 			final IMonstersGroupGenerator.Or<MKind, IAnimate> ort = or(table);
+			ort.markOneShot(BOUNTY_HUNTRESS);
 			ort.markOneShot(POISON_WORM);
 			return MonstersGenerator.create(maybe(totemg, 3), ort);
 		} else if (depth == 6) {
@@ -362,34 +364,46 @@ public class DMNewNewMonsterGenerator implements HMonstersGenerator, Serializabl
 			table.add(CHAOS_FAIRY, 1);
 			table.add(roulette(GOBLIN, GOBLINS_SPICING), 1);
 			table.add(KNIGHT, 1);
-			table.add(MAGE_HUNTRESS, 1);
+			if (!generatedAlready(BOUNTY_HUNTRESS))
+				table.add(BOUNTY_HUNTRESS, 1);
 			table.add(roulette(ORC, ORCS_SPICING), 4);
 			/* Baby dragons are still dangerous as this level, hence optional */
 			table.add(or(BABY_DRAGONS, WHITE_SPIDER), 1);
-			return MonstersGenerator.create(or(table));
+			final IMonstersGroupGenerator.Or<MKind, IAnimate> ort = or(table);
+			if (!generatedAlready(BOUNTY_HUNTRESS))
+				ort.markOneShot(BOUNTY_HUNTRESS);
+			return MonstersGenerator.create(ort);
 		} else if (depth == 7) {
 			final ProbabilityTable<IMonstersGroupGenerator<MKind, IAnimate>> table = ProbabilityTable.create(5);
 			table.add(CHAOS_DWARF_HANDGUNNER, 1);
 			table.add(CHAOS_FAIRY, 1);
 			table.add(roulette(GOBLIN, GOBLINS_SPICING), 1);
 			table.add(or(BLUE_KNIGHT, KNIGHT), 1);
-			table.add(MAGE_HUNTRESS, 1);
+			if (!generatedAlready(BOUNTY_HUNTRESS))
+				table.add(BOUNTY_HUNTRESS, 1);
 			table.add(roulette(ORC, ORCS_HOT_SPICING), 4);
 			table.add(or(BLACK_SPIDER, WHITE_SPIDER), 1);
-			return MonstersGenerator.create(or(table));
+			final IMonstersGroupGenerator.Or<MKind, IAnimate> ort = or(table);
+			if (!generatedAlready(BOUNTY_HUNTRESS))
+				ort.markOneShot(BOUNTY_HUNTRESS);
+			return MonstersGenerator.create(ort);
 		} else if (depth == 8) {
 			final ProbabilityTable<IMonstersGroupGenerator<MKind, IAnimate>> table = ProbabilityTable.create(5);
 			table.add(CHAOS_DWARF_HANDGUNNER, 1);
 			table.add(CHAOS_FAIRY, 1);
 			table.add(roulette(GOBLIN, or(GOBLIN_NINJA, GOBLIN_ASSASSIN)), 1);
 			table.add(BLUE_KNIGHT, 1);
-			table.add(MAGE_HUNTRESS, 1);
+			if (!generatedAlready(BOUNTY_HUNTRESS))
+				table.add(BOUNTY_HUNTRESS, 1);
 			table.add(MUD_GOLEM, 2);
 			table.add(roulette(ORC, URUK_HAI), 4);
 			table.add(SMALL_SPIDERS, 1);
 			table.add(BABY_DRAGONS, 1);
 			final IMonstersGroupGenerator<MKind, IAnimate> totemg = getTotemGroup(TotemAdorators.ORCS);
-			return MonstersGenerator.create(maybe(totemg, 3), or(table));
+			final IMonstersGroupGenerator.Or<MKind, IAnimate> ort = or(table);
+			if (!generatedAlready(BOUNTY_HUNTRESS))
+				ort.markOneShot(BOUNTY_HUNTRESS);
+			return MonstersGenerator.create(maybe(totemg, 3), ort);
 		} else if (depth == 9) {
 			final ProbabilityTable<IMonstersGroupGenerator<MKind, IAnimate>> table = ProbabilityTable.create(5);
 			table.add(BABY_DRAGONS, 1);
@@ -450,6 +464,10 @@ public class DMNewNewMonsterGenerator implements HMonstersGenerator, Serializabl
 			return MonstersGenerator.create(or(KOBOLD_WIZARD, TROLL), ort);
 		} else
 			return null;
+	}
+
+	private boolean generatedAlready(MKind mk) {
+		return 1 <= generateds.count(mk);
 	}
 
 	/**

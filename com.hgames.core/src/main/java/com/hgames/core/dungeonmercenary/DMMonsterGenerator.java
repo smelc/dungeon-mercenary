@@ -355,7 +355,7 @@ public class DMMonsterGenerator extends IMonsterGenerator.AbstractRuleThemAll {
 		case SPIDER_EGG:
 		case BLUE_KNIGHT:
 		case GREEN_SPIDER:
-		case MAGE_HUNTRESS:
+		case BOUNTY_HUNTRESS:
 		case PINK_SPIDER:
 			return 0;
 		}

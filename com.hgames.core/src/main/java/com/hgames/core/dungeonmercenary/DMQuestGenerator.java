@@ -250,8 +250,8 @@ class DMQuestGenerator implements IQuestGenerator {
 				 */
 				return 0;
 			if (6 <= depth && depth <= PA_MAX_DEPTH)
-				return grandMix.contains(QuestKind.PETRIFIED_ALLY) ? /* 2% */ 66 : /* 3% */
-						33;
+				return grandMix.contains(QuestKind.PETRIFIED_ALLY) ? /* 2% */ 66 : /* 5% */
+						20;
 			return 0;
 		}
 		case PRISONER_ROOM: {

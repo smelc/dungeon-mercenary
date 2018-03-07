@@ -120,7 +120,7 @@ public final class MonstersFactory
 			return newKnight(team, mas, KnightKind.VANILLA);
 		case BLUE_KNIGHT:
 			return newKnight(team, mas, KnightKind.BLUE);
-		case MAGE_HUNTRESS:
+		case BOUNTY_HUNTRESS:
 			return newMageHuntress(team, mas);
 		case MUD_GOLEM:
 			return newMudGolem(team, mas);
@@ -301,7 +301,7 @@ public final class MonstersFactory
 
 	/** @return A mage huntress at (0, 0). */
 	private IAnimate newMageHuntress(Team team, AI mas) {
-		final MKind mkind = MKind.MAGE_HUNTRESS;
+		final MKind mkind = MKind.BOUNTY_HUNTRESS;
 		final Attributes attrs = new Attributes(mkind, SpellBook.createMageHuntressSpellBook());
 		return build(IRace.HUMAN, team, mkind, Monsters.MAGE_HUNTRESS_HEALTH, mas, attrs,
 				Inventories.getMageHuntressInventory());

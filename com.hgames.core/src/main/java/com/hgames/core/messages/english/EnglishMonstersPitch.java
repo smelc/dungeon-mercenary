@@ -73,9 +73,12 @@ public class EnglishMonstersPitch implements IMonstersPitch {
 			return "The kobold wizard has spells written on bandages at its disposal. You see a mummified finger on one of them. Gross.";
 		case MOUNTAIN_TROLL:
 			return "This troll is darker than usual trolls, and also slightly taller and stronger. He seems a formidable opponent.";
-		case MAGE_HUNTRESS:
-			return "This mage huntress swored an oath to the " + Gods.RUTHBAGA.present()
-					+ " goddess to cleanse this world of magic. Ironically, her wardrobe and impenetrable eyes make her look like a mage. But she's hiding a sharp blade or alike in there.";
+		case BOUNTY_HUNTRESS:
+			return "This bounty huntress is on the hunt. Her implacable confidence hints at its past feats.";
+		// return "This mage huntress swored an oath to the " + Gods.RUTHBAGA.present()
+		// + " goddess to cleanse this world of magic. Ironically, her wardrobe and
+		// impenetrable eyes make her look like a mage. But she's hiding a sharp blade
+		// or alike in there.";
 		case MUD_GOLEM:
 			return "The mud golem is formed from the earth around it. Its body is strong but contorted in a disturbing manner.";
 		case OGRE:
