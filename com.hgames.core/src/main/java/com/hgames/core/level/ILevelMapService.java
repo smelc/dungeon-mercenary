@@ -3,7 +3,7 @@ package com.hgames.core.level;
 import java.util.Queue;
 import java.util.Set;
 
-import com.hgames.core.monster.MKind;
+import com.hgames.core.gridelement.IAnimate;
 import com.hgames.rhogue.generation.map.Dungeon;
 import com.hgames.rhogue.zone.Zone;
 
@@ -19,12 +19,12 @@ public interface ILevelMapService {
 	public boolean compatibleWatermark(Zone zone, int watermark);
 
 	/** @return The A* search map for {@code mkind} */
-	public AStarSearch getAStarSearch(MKind mkind);
+	public AStarSearch getAStarSearch(IAnimate animate);
 
 	/** @return The A* search map for {@code mkind} */
-	public DijkstraMap getDijkstraMap(MKind mkind);
+	public DijkstraMap getDijkstraMap(IAnimate animate);
 
-	public Level.SearchMaps getSearchMaps(MKind mkind);
+	public SearchMaps getSearchMaps(IAnimate animate);
 
 	public Dungeon getDungeon();
 

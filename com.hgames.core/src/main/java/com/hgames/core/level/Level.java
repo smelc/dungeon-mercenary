@@ -81,10 +81,8 @@ import com.hgames.rhogue.zone.Rectangle;
 import com.hgames.rhogue.zone.Zone;
 import com.hgames.rhogue.zone.Zones;
 
-import squidpony.squidai.DijkstraMap;
 import squidpony.squidgrid.Direction;
 import squidpony.squidgrid.mapping.DungeonUtility;
-import squidpony.squidmath.AStarSearch;
 import squidpony.squidmath.Coord;
 import squidpony.squidmath.IRNG;
 
@@ -162,7 +160,7 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 	 */
 	private final LevelEventHandler<T> eventHandler;
 	private transient ILevelFovService fovService;
-	private transient ILevelMapService mapService;
+	private transient LevelMapService mapService;
 
 	/**
 	 * Non-engraved monsters living in this level. Members of this set should NOT be
@@ -192,15 +190,6 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 	 * </p>
 	 */
 	private transient EnumMap<Team, HashSet<Coord>> teamToCoords = new EnumMap<>(Team.class);
-
-	/** Maps for non waterborn monsters. Lazily initialized. */
-	transient SearchMaps groundMap;
-
-	/** Maps for waterborn monsters. Lazily initialized. */
-	transient SearchMaps waterbornMap;
-
-	/** Maps for non waterborn, flying monsters. Lazily initialized. */
-	transient SearchMaps flyersMap;
 
 	/**
 	 * Computed by
@@ -958,7 +947,7 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 
 		final DungeonSymbol rms = novel.toRawMapSymbol();
 		updateRawMap(x, y, rms);
-		updateSearchMaps(x, y, rms);
+		mapService.updateSearchMaps(x, y, rms);
 
 		final Coord c = Coord.get(x, y);
 		switch (novel.getMapCellKind()) {
@@ -1127,7 +1116,7 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 				}
 				final boolean onEdge = grid.isOnEdge(x, y);
 				final DungeonSymbol rms = onEdge ? DungeonSymbol.WALL : DungeonSymbol.FLOOR;
-				updateSearchMaps(x, y, rms);
+				mapService.updateSearchMaps(x, y, rms);
 				updateRawMap(x, y, rms);
 				if (!onEdge) {
 					final ILevelColors<T> levelColors = colorCenter.getLevelColors();
@@ -1552,7 +1541,7 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 	}
 
 	@Override
-	public IMapCell getMapCellAt(int x, int y) {
+	public final IMapCell getMapCellAt(int x, int y) {
 		return grid.isInGrid(x, y) ? grid.map[x][y] : null;
 	}
 
@@ -2079,33 +2068,6 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 		throw Utils.newUnmatchedMapCellKind(mc);
 	}
 
-	SearchMaps initSearchMaps(SearchMapsKind smk) {
-		switch (smk) {
-		case WATERBORN:
-			if (waterbornMap == null)
-				waterbornMap = SearchMaps.createForMonstersAndPlayers(smk);
-			return waterbornMap;
-		case FLYING:
-			if (flyersMap == null)
-				flyersMap = SearchMaps.createForMonstersAndPlayers(smk);
-			return flyersMap;
-		case CLASSICAL:
-			if (groundMap == null)
-				groundMap = SearchMaps.createForMonstersAndPlayers(smk);
-			return groundMap;
-		}
-		throw Utils.newUnmatchedISE(smk);
-	}
-
-	private void updateSearchMaps(int x, int y, DungeonSymbol rms) {
-		if (waterbornMap != null)
-			waterbornMap.update(x, y, rms);
-		if (flyersMap != null)
-			flyersMap.update(x, y, rms);
-		if (groundMap != null)
-			groundMap.update(x, y, rms);
-	}
-
 	private void contributeToTeamToCoords(IAnimate e) {
 		final Team team = e.getTeam();
 		HashSet<Coord> coords = teamToCoords.get(team);
@@ -2222,127 +2184,6 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 			this.instructions = instructions;
 		}
 
-	}
-
-	/**
-	 * A dumb container.
-	 * 
-	 * @author smelC
-	 */
-	public static final class SearchMaps {
-
-		/** For which monsters {@code this} is */
-		public final SearchMapsKind kind;
-
-		/** Lazily allocated. Never visible as {@code null} outside Level. */
-		protected AStarSearch starSearch;
-
-		/** Lazily allocated. Never visible as {@code null} outside Level. */
-		protected DijkstraMap dijsktraMap;
-
-		private final AStarSearch.SearchType searchType;
-		private final DijkstraMap.Measurement measurement;
-
-		private SearchMaps(SearchMapsKind kind, AStarSearch.SearchType searchType,
-				DijkstraMap.Measurement measurement) {
-			this.kind = kind;
-			this.searchType = searchType;
-			this.measurement = measurement;
-		}
-
-		protected static SearchMaps createForMonstersAndPlayers(SearchMapsKind kind) {
-			return new SearchMaps(kind, AStarSearch.SearchType.CHEBYSHEV, DijkstraMap.Measurement.CHEBYSHEV);
-		}
-
-		protected static SearchMaps createForMandatoryPath(SearchMapsKind kind) {
-			return new SearchMaps(kind, AStarSearch.SearchType.MANHATTAN, DijkstraMap.Measurement.MANHATTAN);
-		}
-
-		public void changeDijkstraStairsStatus(Level<?> encloser, boolean makePassable) {
-			init(encloser, false);
-			final double cost = makePassable ? 1.0 : DijkstraMap.WALL;
-			dijsktraMap.costMap[encloser.start.x][encloser.start.y] = cost;
-			dijsktraMap.costMap[encloser.exit.x][encloser.exit.y] = cost;
-
-			final double physical = makePassable ? DijkstraMap.FLOOR : DijkstraMap.WALL;
-			dijsktraMap.physicalMap[encloser.start.x][encloser.start.y] = physical;
-			dijsktraMap.physicalMap[encloser.exit.x][encloser.exit.y] = physical;
-		}
-
-		void initStarSearch(Level<?> encloser) {
-			starSearch = Searchs.aStarSearch(encloser.dungeon.getMap(), kind, searchType);
-			if (Global.DEBUG) {
-				Global.infoLog(Tags.GAME, "Initialized A* map for " + kind);
-				// Global.infoLog(Tags.GAME, starSearch.toString());
-			}
-		}
-
-		void initDijkstraSearch(Level<?> encloser) {
-			dijsktraMap = Searchs.dijkstraMap(encloser.dungeon.getMap(), kind, measurement);
-			if (Global.DEBUG) {
-				Global.infoLog(Tags.GAME, "Initialized Dijkstra map for " + kind);
-				// Global.infoLog(Tags.GAME, dijsktraMap.toString());
-			}
-		}
-
-		protected void update(int x, int y, DungeonSymbol rms) {
-			if (starSearch != null) {
-				final double weight = Searchs.aStarWeight(rms, kind);
-				final int width = starSearch.getWidth();
-				final int height = starSearch.getHeight();
-				if (x < 0 || y < 0 || width <= x || height <= y)
-					assert false;
-				else
-					starSearch.changeCellWeight(x, y, weight);
-			}
-			if (dijsktraMap != null) {
-				final double weight = Searchs.dijsktraWeight(rms, kind);
-				final int width = dijsktraMap.width;
-				final int height = dijsktraMap.height;
-				if (x < 0 || y < 0 || width <= x || height <= y)
-					assert false;
-				else
-					dijsktraMap.physicalMap[x][y] = weight;
-			}
-		}
-
-		private void init(Level<?> encloser, boolean starOrDijkstra) {
-			if (starOrDijkstra)
-				initStarSearch(encloser);
-			else
-				initDijkstraSearch(encloser);
-		}
-
-		@Override
-		@GwtIncompatible
-		public String toString() {
-			final StringBuilder result = new StringBuilder();
-			result.append(starSearch.toString());
-			result.append(System.getProperty("line.separator"));
-			result.append(dijsktraMap.toString());
-			return result.toString();
-		}
-	}
-
-	/**
-	 * TODO CH Remove me, use MoverKind instead.
-	 * 
-	 * @author smelC
-	 */
-	static enum SearchMapsKind {
-		WATERBORN, FLYING, CLASSICAL;
-
-		static SearchMapsKind of(MKind mkind) {
-			switch (mkind.toMoverKind()) {
-			case FLYER:
-				return SearchMapsKind.FLYING;
-			case WALKER:
-				return SearchMapsKind.CLASSICAL;
-			case WATERBORN:
-				return SearchMapsKind.WATERBORN;
-			}
-			throw Exceptions.newUnmatchedISE(mkind.toMoverKind());
-		}
 	}
 
 	/**

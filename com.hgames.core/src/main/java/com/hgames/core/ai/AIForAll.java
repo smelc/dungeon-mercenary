@@ -113,7 +113,7 @@ public abstract class AIForAll<T> extends SkeletalAI<IAnimate> {
 	}
 
 	public AStarSearch getAStarSearch(Level<?> level) {
-		return level.getMapService().getAStarSearch(animate.getMonsterKind());
+		return level.getMapService().getAStarSearch(animate);
 	}
 
 	/**
@@ -478,19 +478,10 @@ public abstract class AIForAll<T> extends SkeletalAI<IAnimate> {
 				begin = System.currentTimeMillis();
 			final List<Coord> path = dMap.findAttackPath((int) Math.round(animate.getSightDistance()), preferredRange,
 					(LOS) null, impassable, onlyPassable, animate.toCoord(), target);
+			// assert pathAvoidWalls(level, path.toArray());
 			if (debug) {
 				long duration = System.currentTimeMillis() - begin;
 				Global.infoLog(Tags.AI, "Found attack path in " + duration + "ms");
-			}
-			if (Global.DEBUG) {
-				switch (animate.getMonsterKind().toMoverKind()) {
-				case WALKER:
-					checkPathIsOnFloorsOnly(false, path);
-					break;
-				case FLYER:
-				case WATERBORN:
-					break;
-				}
 			}
 			return path;
 		} finally {
@@ -937,7 +928,7 @@ public abstract class AIForAll<T> extends SkeletalAI<IAnimate> {
 	}
 
 	static DijkstraMap getDijkstraMap(IAnimate animate, Level<?> level) {
-		return level.getMapService().getDijkstraMap(animate.getMonsterKind());
+		return level.getMapService().getDijkstraMap(animate);
 	}
 
 	/** Only contain valid cells w.r.t current level */

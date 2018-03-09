@@ -2,7 +2,7 @@ package com.hgames.core.level;
 
 import com.hgames.core.Global;
 import com.hgames.core.Utils;
-import com.hgames.core.level.Level.SearchMapsKind;
+import com.hgames.lib.Exceptions;
 import com.hgames.rhogue.Tags;
 import com.hgames.rhogue.generation.map.DungeonSymbol;
 
@@ -14,7 +14,7 @@ import squidpony.squidmath.AStarSearch;
  */
 public class Searchs {
 
-	public static AStarSearch aStarSearch(DungeonSymbol[][] dungeon, SearchMapsKind smk,
+	public static AStarSearch aStarSearch(DungeonSymbol[][] dungeon, SearchMaps.SearchMapsKind smk,
 			AStarSearch.SearchType searchType) {
 		final int width = dungeon.length;
 		final int height = width == 0 ? 0 : dungeon[0].length;
@@ -35,19 +35,21 @@ public class Searchs {
 		return new AStarSearch(weights, searchType);
 	}
 
-	static double aStarWeight(DungeonSymbol rms, SearchMapsKind smk) {
+	static double aStarWeight(DungeonSymbol rms, SearchMaps.SearchMapsKind smk) {
 		switch (smk) {
-		case WATERBORN:
-			return aStarWaterbornWeight(rms);
 		case FLYING:
 			return aStarFlyingWeight(rms);
-		case CLASSICAL:
-			return aStarClassicalWeight(rms);
+		case WALKER:
+			return aStarClassicalWeight(rms, false);
+		case WALKER_IN_DEEP_WATER:
+			return aStarClassicalWeight(rms, true);
+		case WATERBORN:
+			return aStarWaterbornWeight(rms);
 		}
 		throw Utils.newUnmatchedISE(smk);
 	}
 
-	public static DijkstraMap dijkstraMap(DungeonSymbol[][] dungeon, SearchMapsKind smk,
+	public static DijkstraMap dijkstraMap(DungeonSymbol[][] dungeon, SearchMaps.SearchMapsKind smk,
 			DijkstraMap.Measurement measurement) {
 		final int width = dungeon.length;
 		final int height = width == 0 ? 0 : dungeon[0].length;
@@ -68,19 +70,21 @@ public class Searchs {
 		return new DijkstraMap(weights, measurement);
 	}
 
-	static double dijsktraWeight(DungeonSymbol rms, SearchMapsKind smk) {
+	static double dijsktraWeight(DungeonSymbol rms, SearchMaps.SearchMapsKind smk) {
 		switch (smk) {
-		case WATERBORN:
-			return dijkstraWaterbornWeight(rms);
 		case FLYING:
 			return dijkstraFlyingWeight(rms);
-		case CLASSICAL:
-			return dijkstraClassicalWeight(rms);
+		case WALKER:
+			return dijkstraClassicalWeight(rms, false);
+		case WALKER_IN_DEEP_WATER:
+			return dijkstraClassicalWeight(rms, true);
+		case WATERBORN:
+			return dijkstraWaterbornWeight(rms);
 		}
 		throw Utils.newUnmatchedISE(smk);
 	}
 
-	private static double aStarClassicalWeight(DungeonSymbol rms) {
+	private static double aStarClassicalWeight(DungeonSymbol rms, boolean inDeepWater) {
 		switch (rms) {
 		case DOOR:
 		case FLOOR:
@@ -96,8 +100,7 @@ public class Searchs {
 			/* Impassable */
 			return -1d;
 		case DEEP_WATER:
-			/* Really don't like it */
-			return 10d;
+			return inDeepWater ? 0.5d : /* Really don't like it */10d;
 		}
 		throw Utils.newUnmatchedISE(rms);
 	}
@@ -138,10 +141,10 @@ public class Searchs {
 			/* passable */
 			return 0.1d;
 		}
-		throw Utils.newUnmatchedISE(rms);
+		throw Exceptions.newUnmatchedISE(rms);
 	}
 
-	private static double dijkstraClassicalWeight(DungeonSymbol rms) {
+	private static double dijkstraClassicalWeight(DungeonSymbol rms, boolean inDeepWater) {
 		switch (rms) {
 		case DOOR:
 		case FLOOR:
@@ -150,15 +153,16 @@ public class Searchs {
 		case SHALLOW_WATER:
 			/* Passable */
 			return DijkstraMap.FLOOR;
+		case DEEP_WATER:
+			return inDeepWater ? /* Passable */ DijkstraMap.FLOOR : /* Impassable */ DijkstraMap.WALL;
 		case CHASM:
 		case STAIR_DOWN:
 		case STAIR_UP:
 		case WALL:
-		case DEEP_WATER:
 			/* Impassable */
 			return DijkstraMap.WALL;
 		}
-		throw Utils.newUnmatchedISE(rms);
+		throw Exceptions.newUnmatchedISE(rms);
 	}
 
 	private static double dijkstraFlyingWeight(DungeonSymbol rms) {
@@ -178,7 +182,7 @@ public class Searchs {
 			/* Impassable */
 			return DijkstraMap.WALL;
 		}
-		throw Utils.newUnmatchedISE(rms);
+		throw Exceptions.newUnmatchedISE(rms);
 	}
 
 	private static double dijkstraWaterbornWeight(DungeonSymbol rms) {

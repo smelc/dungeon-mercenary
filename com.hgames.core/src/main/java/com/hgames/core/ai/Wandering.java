@@ -1,6 +1,5 @@
 package com.hgames.core.ai;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Queue;
 import java.util.Set;
@@ -46,16 +45,6 @@ public final class Wandering {
 			return;
 		final IAnimate monster = mte.getAnimate();
 		final Queue<Coord> path = mte.getAStarSearch(level).path(monster.getX(), monster.getY(), target.x, target.y);
-		if (Global.DEBUG && path != null) {
-			switch (monster.getMonsterKind().toMoverKind()) {
-			case FLYER:
-			case WATERBORN:
-				break;
-			case WALKER:
-				mte.checkPathIsOnFloorsOnly(true, new ArrayList<Coord>(path));
-				break;
-			}
-		}
 		// assert pathAvoidWalls(level, path.toArray());
 		if (path == null || path.isEmpty()) {
 			/* Beuh, stuck */
