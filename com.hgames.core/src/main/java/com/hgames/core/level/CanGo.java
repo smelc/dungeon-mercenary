@@ -17,6 +17,7 @@ import com.hgames.core.gridelement.floor.IDoor;
 import com.hgames.core.gridelement.wall.ItemOnWall;
 import com.hgames.core.item.IRunic.RunicKind;
 import com.hgames.core.messages.IMessages;
+import com.hgames.core.monster.MoverKind;
 import com.hgames.core.move.BumpAnimateMoveResolution;
 import com.hgames.core.move.BumpBarrelMoveResolution;
 import com.hgames.core.move.BumpInanimateFilledRackMoveResolution;
@@ -26,6 +27,7 @@ import com.hgames.core.move.CannotMoveBarrelMoveResolution;
 import com.hgames.core.move.ContentLessMoveResolution;
 import com.hgames.core.move.IMoveResolution;
 import com.hgames.core.move.MoveOption;
+import com.hgames.lib.Exceptions;
 import com.hgames.rhogue.Tags;
 import com.hgames.rhogue.generation.map.Dungeon;
 
@@ -242,12 +244,16 @@ class CanGo {
 			/* We don't care about dashs */
 			if (walking == null) {
 				/* Can go if flying */
-				if (animate.isFlying()) {
+				final MoverKind movek = animate.getMonsterKind().toMoverKind();
+				switch (movek) {
+				case FLYER:
 					return new CanGoMoveResolution(null, unlock, dest, false);
-				} else {
+				case WALKER:
+				case WATERBORN:
 					return player ? ContentLessMoveResolution.DIVE_INTO_DEPTHS_QUESTION
 							: ContentLessMoveResolution.CANNOT_GO;
 				}
+				throw Exceptions.newUnmatchedISE(movek);
 			} else {
 				/* A regular attack */
 				return new BumpAnimateMoveResolution(walking);
@@ -330,12 +336,18 @@ class CanGo {
 		switch (sge.getMapCellKind()) {
 		case CHASM: {
 			final IMapCell.Chasm chasm = (IMapCell.Chasm) sge;
-			if (!goer.isFlying())
+			final MoverKind movek = goer.getMonsterKind().toMoverKind();
+			switch (movek) {
+			case WATERBORN:
+			case WALKER:
 				return MoveBlocker.CHASM;
-			final IAnimate walker = chasm.getWalker();
-			if (walker != null && handleBlockingWalker(walker))
-				return MoveBlocker.OTHER;
-			return MoveBlocker.NONE;
+			case FLYER:
+				final IAnimate walker = chasm.getWalker();
+				if (walker != null && handleBlockingWalker(walker))
+					return MoveBlocker.OTHER;
+				return MoveBlocker.NONE;
+			}
+			throw Exceptions.newUnmatchedISE(movek);
 		}
 		case FLOOR:
 			final IMapCell.Floor stack = (IMapCell.Floor) sge;

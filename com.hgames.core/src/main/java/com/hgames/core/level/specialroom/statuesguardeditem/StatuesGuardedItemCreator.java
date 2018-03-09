@@ -36,6 +36,7 @@ import com.hgames.core.monster.AI.AIState;
 import com.hgames.core.monster.HMonstersGenerator;
 import com.hgames.core.monster.MKind;
 import com.hgames.core.monster.MonstersFactory;
+import com.hgames.core.monster.MoverKind;
 import com.hgames.core.team.Team;
 import com.hgames.lib.Arrays;
 import com.hgames.lib.Exceptions;
@@ -276,13 +277,15 @@ public final class StatuesGuardedItemCreator<T> extends AbstractSpecialRoomCreat
 		if (!placeTomb)
 			/* Do not place corpse and parchment */
 			return;
-		final boolean corpse = placement.placeCorpse(null, tomb, true);
+		final MKind mkind = MKind.SKELETON;
+		final MoverKind movek = mkind.toMoverKind();
+		final boolean corpse = placement.placeCorpse(null, movek, tomb, true);
 		if (!corpse)
 			/* Do not place parchment either */
 			return;
 		final MonstersFactory mf = input.getMonstersFactory();
 		final IAnimate skeleton = mf.create(Team.MONSTERS, MKind.SKELETON, AIState.WANDERING);
-		final boolean done = placement.placeCorpse(skeleton, tomb, false);
+		final boolean done = placement.placeCorpse(skeleton, movek, tomb, false);
 		assert done;
 
 		/* Place parchment now */

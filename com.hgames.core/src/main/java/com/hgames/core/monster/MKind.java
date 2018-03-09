@@ -784,74 +784,6 @@ public enum MKind implements IMonstersGenerator<MKind, IAnimate>, IMonstersGroup
 		return getGroupKind() == GroupKind.OGRE_GROUP;
 	}
 
-	public boolean isFlying() {
-		return toFlyingKind() != null;
-	}
-
-	public boolean isWaterborn() {
-		switch (this) {
-		case PINK_ARCHER:
-		case CHAOS_DANCER:
-		case CHAOS_DOG:
-		case CHAOS_DWARF_HANDGUNNER:
-		case CHAOS_FAIRY:
-		case DEATH_MAGE:
-		case WHITE_GHOST:
-		case FAIRY:
-		case GOBLIN:
-		case GOBLIN_ARCHER:
-		case GOBLIN_ASSASSIN:
-		case GOBLIN_KING:
-		case GOBLIN_LEADER:
-		case GOBLIN_NECROMANCER:
-		case GOBLIN_NINJA:
-		case GOBLIN_QUEEN:
-		case GREEN_BABY_DRAGON:
-		case BLUE_BABY_DRAGON:
-		case BLUE_DRAGON:
-		case GREEN_DRAGON:
-		case BLACK_DRAGON:
-		case RED_DRAGON:
-		case GOLD_DRAGON:
-		case KNIGHT:
-		case BLUE_KNIGHT:
-		case MUD_GOLEM:
-		case KOBOLD:
-		case KOBOLD_WIZARD:
-		case BOUNTY_HUNTRESS:
-		case MASTER_OF_RATS:
-		case OGRE:
-		case OGRE_ARTILLERYMAN:
-		case OGRE_SHAMAN:
-		case ORC:
-		case ORC_CROSSBOWMAN:
-		case ORC_SHAMAN:
-		case ORC_WITCH:
-		case URUK_HAI:
-		case PLAYER:
-		case RAT:
-		case SKELETON:
-		case TOTEM_FURY:
-		case TOTEM_REGENERATION:
-		case TOTEM_SLOWNESS:
-		case TOTEM_HASTE:
-		case TOTEM_TOUGHNESS:
-		case TROLL:
-		case MOUNTAIN_TROLL:
-		case UNICORN:
-		case YOUNG_VAMPIRE:
-		case BLACK_SPIDER:
-		case GREEN_SPIDER:
-		case MOTHER_OF_SPIDERS:
-		case SPIDER_EGG:
-		case PINK_SPIDER:
-		case WHITE_SPIDER:
-		case POISON_WORM:
-			return false;
-		}
-		throw Exceptions.newUnmatchedISE(this);
-	}
-
 	/** @return The change of being a prisoner. 0 if cannot be one. */
 	public int prisonerWeight() {
 		switch (this) {
@@ -1057,6 +989,71 @@ public enum MKind implements IMonstersGenerator<MKind, IAnimate>, IMonstersGroup
 			return null;
 		}
 		throw Utils.newUnmatchedISE(this);
+	}
+
+	public MoverKind toMoverKind() {
+		switch (this) {
+		case BLACK_SPIDER:
+		case BLUE_BABY_DRAGON:
+		case BLUE_KNIGHT:
+		case BOUNTY_HUNTRESS:
+		case CHAOS_DANCER:
+		case CHAOS_DOG:
+		case CHAOS_DWARF_HANDGUNNER:
+		case DEATH_MAGE:
+		case GOBLIN:
+		case GOBLIN_ARCHER:
+		case GOBLIN_ASSASSIN:
+		case GOBLIN_KING:
+		case GOBLIN_LEADER:
+		case GOBLIN_NECROMANCER:
+		case GOBLIN_NINJA:
+		case GOBLIN_QUEEN:
+		case GREEN_BABY_DRAGON:
+		case GREEN_SPIDER:
+		case KNIGHT:
+		case KOBOLD:
+		case KOBOLD_WIZARD:
+		case MASTER_OF_RATS:
+		case MOTHER_OF_SPIDERS:
+		case MOUNTAIN_TROLL:
+		case MUD_GOLEM:
+		case OGRE:
+		case OGRE_ARTILLERYMAN:
+		case OGRE_SHAMAN:
+		case ORC:
+		case ORC_CROSSBOWMAN:
+		case ORC_SHAMAN:
+		case ORC_WITCH:
+		case PINK_ARCHER:
+		case PINK_SPIDER:
+		case PLAYER:
+		case POISON_WORM:
+		case RAT:
+		case SKELETON:
+		case SPIDER_EGG:
+		case TOTEM_FURY:
+		case TOTEM_HASTE:
+		case TOTEM_REGENERATION:
+		case TOTEM_SLOWNESS:
+		case TOTEM_TOUGHNESS:
+		case TROLL:
+		case UNICORN:
+		case URUK_HAI:
+		case WHITE_GHOST:
+		case WHITE_SPIDER:
+		case YOUNG_VAMPIRE:
+			return MoverKind.WALKER;
+		case BLACK_DRAGON:
+		case BLUE_DRAGON:
+		case CHAOS_FAIRY:
+		case FAIRY:
+		case GOLD_DRAGON:
+		case GREEN_DRAGON:
+		case RED_DRAGON:
+			return MoverKind.FLYER;
+		}
+		throw Exceptions.newUnmatchedISE(this);
 	}
 
 	public /* @Nullable */ TotemKind toTotemKind() {

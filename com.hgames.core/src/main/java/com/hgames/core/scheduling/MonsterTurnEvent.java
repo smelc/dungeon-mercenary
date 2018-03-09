@@ -10,7 +10,8 @@ import com.hgames.core.gridelement.Animates;
 import com.hgames.core.gridelement.IAnimate;
 import com.hgames.core.gridelement.IMapCell;
 import com.hgames.core.level.Level;
-import com.hgames.core.monster.MKind;
+import com.hgames.core.monster.MoverKind;
+import com.hgames.lib.Exceptions;
 import com.hgames.rhogue.Tags;
 
 import squidpony.squidmath.Coord;
@@ -167,13 +168,17 @@ public final class MonsterTurnEvent<T> extends TurnEvent<T> {
 			final IMapCell mc = level.grid.map[finalPosition.x][finalPosition.y];
 			switch (mc.getMapCellKind()) {
 			case CHASM:
-				final MKind mk = animate.getMonsterKind();
-				if (!mk.isFlying()) {
+				final MoverKind movek = animate.getMonsterKind().toMoverKind();
+				switch (movek) {
+				case FLYER:
+					return false;
+				case WALKER:
+				case WATERBORN:
 					/* Make him fall */
 					game.getMoveService().makeMonsterFallToNextLevel(animate);
 					return true;
 				}
-				return false;
+				throw Exceptions.newUnmatchedISE(movek);
 			case FLOOR:
 				return false;
 			case WALL:

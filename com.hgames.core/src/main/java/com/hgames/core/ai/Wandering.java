@@ -46,8 +46,16 @@ public final class Wandering {
 			return;
 		final IAnimate monster = mte.getAnimate();
 		final Queue<Coord> path = mte.getAStarSearch(level).path(monster.getX(), monster.getY(), target.x, target.y);
-		if (Global.DEBUG && path != null && !monster.isFlying())
-			mte.checkPathIsOnFloorsOnly(true, new ArrayList<Coord>(path));
+		if (Global.DEBUG && path != null) {
+			switch (monster.getMonsterKind().toMoverKind()) {
+			case FLYER:
+			case WATERBORN:
+				break;
+			case WALKER:
+				mte.checkPathIsOnFloorsOnly(true, new ArrayList<Coord>(path));
+				break;
+			}
+		}
 		// assert pathAvoidWalls(level, path.toArray());
 		if (path == null || path.isEmpty()) {
 			/* Beuh, stuck */
@@ -100,10 +108,9 @@ public final class Wandering {
 		final Team team = monster.getTeam();
 		int frustration = 0;
 		final Global global = mte.getGame().getGlobal();
-		final boolean waterborn = monster.getMonsterKind().isWaterborn();
 		final List<Coord> possibleCells;
 		if (zone == null) {
-			possibleCells = current.getWalkables(waterborn);
+			possibleCells = current.getWalkables(monster.getMonsterKind().toMoverKind());
 		} else {
 			/* Honor the zone */
 			possibleCells = zone.getAll();

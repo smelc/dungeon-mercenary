@@ -39,6 +39,7 @@ import com.hgames.core.level.placement.BarrelPlacement;
 import com.hgames.core.level.placement.SkeletalPlacement;
 import com.hgames.core.level.placement.StatuePlacement;
 import com.hgames.core.level.placement.TextNotePlacement;
+import com.hgames.core.monster.MoverKind;
 import com.hgames.core.pool.HPool;
 import com.hgames.lib.Exceptions;
 import com.hgames.lib.collection.list.Lists;
@@ -437,14 +438,17 @@ public class LightLevelPlacement extends SkeletalPlacement {
 	/**
 	 * @param living
 	 *            Can only be null when dry is true.
+	 * @param movek
+	 *            The mover's kind if {@code living} is null.
 	 * @param c
 	 * @param dry
 	 */
-	public boolean placeCorpse(/* @Nullable */ IAnimate living, Coord c, boolean dry) {
+	public boolean placeCorpse(/* @Nullable */ IAnimate living, /* @Nullable */ MoverKind movek, Coord c, boolean dry) {
+		assert living == null || movek == null || living.getMonsterKind().toMoverKind() == movek;
 		final IMapCell mc = level.getMapCellAt(c);
 		if (mc == null)
 			return false;
-		if (!mc.canPutAnimate(true, false, false, true))
+		if (!mc.canPutAnimate(true, movek, true))
 			return false;
 		/*
 		 * It is important to place a living monster, because StepEffect and

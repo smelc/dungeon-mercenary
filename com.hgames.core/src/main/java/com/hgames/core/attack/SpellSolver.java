@@ -57,6 +57,7 @@ import com.hgames.core.monster.AI;
 import com.hgames.core.monster.AI.AIState;
 import com.hgames.core.monster.MKind;
 import com.hgames.core.monster.MonstersFactory;
+import com.hgames.core.monster.MoverKind;
 import com.hgames.core.monster.mkinds.DragonColor;
 import com.hgames.core.pool.HPool;
 import com.hgames.core.scheduling.MonsterTurnEvent;
@@ -922,12 +923,13 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 			assert false;
 			return false;
 		}
+		final MKind raise = MKind.SKELETON;
 		if (attacker.isPlayer()) {
 			if (target == null)
 				return false;
 			final int maxSks = SpellKind.getMaxSkeletons(spell.getEffectiveLevel());
-			if (maxSks <= getNumberOfAllies(attacker, EnumSet.of(MKind.SKELETON))) {
-				addInfo(game.getMessages().youCannotRaiseAnAdditional(MKind.SKELETON, maxSks));
+			if (maxSks <= getNumberOfAllies(attacker, EnumSet.of(raise))) {
+				addInfo(game.getMessages().youCannotRaiseAnAdditional(raise, maxSks));
 				return false;
 			}
 			final IMapCell mc = level.getMapCellAt(target);
@@ -960,6 +962,7 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 			 */
 			final Iterator<Coord> it = new SquidIterators.CenteredSquare(width, height, attacker_c,
 					spell.getCastDistance(attacker));
+			final MoverKind movek = raise.toMoverKind();
 			/* Search where to cast the spell */
 			while (it.hasNext()) {
 				final Coord c = it.next();
@@ -972,14 +975,14 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 					final IAnimate below = stack.getBuried();
 					if (below == null || !below.isDead())
 						continue;
-					if (stack.canPutAnimate(false, false, false, false)) {
+					if (stack.canPutAnimate(false, movek, false)) {
 						/* Can place the skeleton at 'c' directly */
 						cell.union(new CorpseAndPopLocation(c, c), c.distance(target_c));
 					} else {
 						for (Direction d : Direction.values()) {
 							final Coord adjacent_c = c.translate(d);
 							if (level.grid.isInGrid(adjacent_c)
-									&& level.getMapCellAt(adjacent_c).canPutAnimate(false, false, false, false)) {
+									&& level.getMapCellAt(adjacent_c).canPutAnimate(false, movek, false)) {
 								/* Found an adjacent cell */
 								/*
 								 * We record the distance w.r.t adjacent_c, because that's where the skeleton
@@ -1071,8 +1074,7 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 			}
 			final HPool pool = game.getGlobal().getPool();
 
-			final boolean waterborn = attacker.getMonsterKind().isWaterborn();
-			final boolean flying = attacker.isFlying();
+			final MoverKind movek = attacker.getMonsterKind().toMoverKind();
 
 			final Level<?> level = attacker.getLevel();
 			if (level == null) {
@@ -1111,7 +1113,7 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 							continue;
 						prio = Integer.MAX_VALUE - distance;
 					}
-					if (!mc.canPutAnimate(true, waterborn, flying, false))
+					if (!mc.canPutAnimate(true, movek, false))
 						continue;
 					final CoordAndDistance cnd = pool.obtainCnD();
 					cnd.c = c;
@@ -1205,7 +1207,7 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 			}
 			throw Utils.newUnmatchedMapCellKind(mc);
 		} else {
-			final List<Coord> walkables = level.getWalkables(teleported.getMonsterKind().isWaterborn());
+			final List<Coord> walkables = level.getWalkables(teleported.getMonsterKind().toMoverKind());
 			final IRNG stableRNG = game.getStableRNG();
 			for (Coord dest : stableRNG.getRandomStartIterable(walkables)) {
 				if (teleport(teleported, dest))

@@ -53,6 +53,7 @@ import com.hgames.core.level.specialroom.poisonous.PoisonousAreaKind;
 import com.hgames.core.monster.AI;
 import com.hgames.core.monster.MKind;
 import com.hgames.core.monster.MonstersFactory;
+import com.hgames.core.monster.MoverKind;
 import com.hgames.core.move.IMoveResolution;
 import com.hgames.core.move.MoveOption;
 import com.hgames.core.pool.HPool;
@@ -1324,18 +1325,23 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 		return false;
 	}
 
-	/**
-	 * @return This level's monsters. You should NOT modify it.
-	 */
+	/** @return This level's monsters. You should NOT modify it. */
 	public Set<IAnimate> getMonsters() {
 		return monsters;
 	}
 
-	/**
-	 * @return The walkables cells of this level.
-	 */
-	public List<Coord> getWalkables(boolean waterborne) {
-		return waterborne ? deepWaters : floors;
+	/** @return The walkable cells of this level. */
+	public List<Coord> getWalkables(MoverKind movek) {
+		switch (movek) {
+		case FLYER:
+			// TODO CH It could be deepWaters + floors
+			return floors;
+		case WALKER:
+			return floors;
+		case WATERBORN:
+			return deepWaters;
+		}
+		throw Exceptions.newUnmatchedISE(movek);
 	}
 
 	public boolean hasPerlinAffectedCells() {
@@ -1832,7 +1838,7 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 		if (width <= c.x || height <= c.y)
 			return false;
 
-		if (map[c.x][c.y].canPutAnimate(initial, ae.getMonsterKind().isWaterborn(), ae.isFlying(), false)) {
+		if (map[c.x][c.y].canPutAnimate(initial, ae.getMonsterKind().toMoverKind(), false)) {
 			setWalkerOrEngraved(grid, c, ae, false, dry);
 			if (!ae.isPlayer() && !dry)
 				monsters.add(ae);
@@ -2319,18 +2325,23 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 	}
 
 	/**
+	 * TODO CH Remove me, use MoverKind instead.
+	 * 
 	 * @author smelC
 	 */
 	static enum SearchMapsKind {
 		WATERBORN, FLYING, CLASSICAL;
 
 		static SearchMapsKind of(MKind mkind) {
-			if (mkind.isFlying())
+			switch (mkind.toMoverKind()) {
+			case FLYER:
 				return SearchMapsKind.FLYING;
-			else if (mkind.isWaterborn())
-				return SearchMapsKind.WATERBORN;
-			else
+			case WALKER:
 				return SearchMapsKind.CLASSICAL;
+			case WATERBORN:
+				return SearchMapsKind.WATERBORN;
+			}
+			throw Exceptions.newUnmatchedISE(mkind.toMoverKind());
 		}
 	}
 

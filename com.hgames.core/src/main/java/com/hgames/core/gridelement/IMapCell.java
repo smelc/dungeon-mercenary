@@ -29,6 +29,7 @@ import com.hgames.core.item.inventory.IInventory;
 import com.hgames.core.level.BarrelKind;
 import com.hgames.core.level.specialroom.poisonous.PoisonousAreaKind;
 import com.hgames.core.monster.IGuardable;
+import com.hgames.core.monster.MoverKind;
 import com.hgames.core.team.Team;
 import com.hgames.rhogue.Tags;
 import com.hgames.rhogue.generation.map.DungeonSymbol;
@@ -56,15 +57,16 @@ public interface IMapCell extends com.hgames.rhogue.grid.IMapCell, Serializable 
 	 *            Whether this is initial placement. In this case conditions are
 	 *            tougher (cannot place a non flying monster on a chasm for
 	 *            example).
+	 * @param movek
+	 *            The animate's move kind
 	 * @param engraved
 	 *            Whether the animate is going to be put "below"
-	 * @param flying
-	 *            Whether the animate is flying now
 	 * @return Whether this cell is eligible to receive an {@link IAnimate}. If
 	 *         {@code true}, guarantees this isn't a wall (among other things, see
 	 *         implem).
 	 */
-	public boolean canPutAnimate(boolean initial, boolean waterborn, boolean flying, boolean engraved);
+	// TODO CH Add a 'checkSafety' argument
+	public boolean canPutAnimate(boolean initial, MoverKind movek, boolean engraved);
 
 	public/* @Nullable */IGuardable getGuardable();
 
@@ -419,7 +421,7 @@ public interface IMapCell extends com.hgames.rhogue.grid.IMapCell, Serializable 
 		}
 
 		@Override
-		public boolean canPutAnimate(boolean initial, boolean waterborn, boolean flying, boolean engraved) {
+		public boolean canPutAnimate(boolean initial, MoverKind movek, boolean engraved) {
 			if (engraved) {
 				if (getBuried() != null)
 					/* A corpse already */
@@ -448,7 +450,7 @@ public interface IMapCell extends com.hgames.rhogue.grid.IMapCell, Serializable 
 				}
 			}
 
-			return true;
+			return lop == null || movek.canBeOn(lop.kind, initial, false);
 		}
 
 		/**
@@ -757,7 +759,7 @@ public interface IMapCell extends com.hgames.rhogue.grid.IMapCell, Serializable 
 		private static final long serialVersionUID = 2734028008770593149L;
 
 		@Override
-		public final boolean canPutAnimate(boolean initial, boolean waterborn, boolean flying, boolean engraved) {
+		public final boolean canPutAnimate(boolean initial, MoverKind movek, boolean engraved) {
 			return false;
 		}
 
@@ -842,11 +844,18 @@ public interface IMapCell extends com.hgames.rhogue.grid.IMapCell, Serializable 
 		}
 
 		@Override
-		public boolean canPutAnimate(boolean initial, boolean waterborn, boolean flying, boolean engraved) {
+		public boolean canPutAnimate(boolean initial, MoverKind movek, boolean engraved) {
 			if (engraved)
 				return false;
-			if (initial && (!flying || waterborn))
-				return false;
+			if (initial) {
+				switch (movek) {
+				case WALKER:
+				case WATERBORN:
+					return false;
+				case FLYER:
+					break;
+				}
+			}
 			return walker == null;
 		}
 
@@ -887,9 +896,11 @@ public interface IMapCell extends com.hgames.rhogue.grid.IMapCell, Serializable 
 
 		@Override
 		public void addWalker(IAnimate walker_) {
-			if (this.walker != null && walker_ != null)
+			if (this.walker != null && walker_ != null) {
 				Global.errLog(Tags.GAME,
-						"Adding an animate element to a chasm cell that already has one. Ignoring the new one");
+						"Adding an animate element to a chasm cell that already has one. Ignoring the new one.");
+				assert false;
+			}
 			else
 				this.walker = walker_;
 		}

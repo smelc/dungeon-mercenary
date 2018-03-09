@@ -389,11 +389,6 @@ public final class Animate implements IAnimate {
 	}
 
 	@Override
-	public boolean isFlying() {
-		return mkind.isFlying();
-	}
-
-	@Override
 	public boolean isImmuneTo(RunicKind rk, boolean considerDynamics) {
 		switch (rk) {
 		case POISON:

@@ -22,6 +22,7 @@ import com.hgames.core.monster.AI;
 import com.hgames.core.monster.AI.AIState;
 import com.hgames.core.monster.MKind;
 import com.hgames.core.monster.MonstersFactory;
+import com.hgames.core.monster.MoverKind;
 import com.hgames.core.team.Team;
 import com.hgames.lib.color.Colors;
 import com.hgames.rhogue.Tags;
@@ -139,7 +140,8 @@ final class AssassinCorridorEventHandler<T> implements IEventHandler<T> {
 			return false;
 		if (!canClose(level, closest))
 			return false;
-		if (!canPutWalker(level, farthest))
+		final MKind mkind = MKind.GOBLIN_ASSASSIN;
+		if (!canPutWalker(level, farthest, mkind.toMoverKind()))
 			return false;
 		if (!dry) {
 			/* Really do it */
@@ -167,7 +169,7 @@ final class AssassinCorridorEventHandler<T> implements IEventHandler<T> {
 			{
 				apparition = IAnimation.Tint.create(level, farthest, RunicKind.POISON.getColor(), true);
 				final MonstersFactory mf = MonstersFactory.get();
-				assassin = mf.create(Team.MONSTERS, MKind.GOBLIN_ASSASSIN, AIState.WANDERING);
+				assassin = mf.create(Team.MONSTERS, mkind, AIState.WANDERING);
 				assassin.setCoord(farthest);
 				final Runnable r = new ApparitionAnimation.ApparitionRunnable<T>(game, level, assassin) {
 					@Override
@@ -237,7 +239,7 @@ final class AssassinCorridorEventHandler<T> implements IEventHandler<T> {
 		throw Utils.newUnmatchedMapCellKind(mc);
 	}
 
-	private static boolean canPutWalker(Level<?> level, Coord c) {
+	private static boolean canPutWalker(Level<?> level, Coord c, MoverKind movek) {
 		final IMapCell mc = level.getMapCellAt(c);
 		if (mc == null)
 			return false;
@@ -261,7 +263,7 @@ final class AssassinCorridorEventHandler<T> implements IEventHandler<T> {
 					}
 				}
 			}
-			return floor.canPutAnimate(false, false, false, false);
+			return floor.canPutAnimate(false, movek, false);
 		}
 		throw Utils.newUnmatchedMapCellKind(mc);
 	}

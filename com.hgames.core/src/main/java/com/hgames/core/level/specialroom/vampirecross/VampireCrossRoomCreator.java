@@ -20,6 +20,7 @@ import com.hgames.core.level.specialroom.SpecialRoomKind;
 import com.hgames.core.monster.AI.AIState;
 import com.hgames.core.monster.MKind;
 import com.hgames.core.monster.MonstersFactory;
+import com.hgames.core.monster.MoverKind;
 import com.hgames.core.team.Team;
 import com.hgames.rhogue.grid.DoerInACircle;
 import com.hgames.rhogue.zone.ListZone;
@@ -107,8 +108,12 @@ public class VampireCrossRoomCreator<T> extends AbstractSpecialRoomCreator<T> {
 			protected boolean doOnACell(int x, int y) {
 				if (stable.nextBoolean()) {
 					final Coord c = Coord.get(x, y);
-					if (placement.placeCorpse(null, c, true))
-						placement.placeCorpse(mf.create(Team.MONSTERS, MKind.SKELETON, AIState.WANDERING), c, false);
+					final MKind mkind = MKind.SKELETON;
+					final MoverKind movek = mkind.toMoverKind();
+					if (placement.placeCorpse(null, movek, c, true)) {
+						placement.placeCorpse(mf.create(Team.MONSTERS, MKind.SKELETON, AIState.WANDERING), movek, c,
+								false);
+					}
 				}
 				return false;
 			}

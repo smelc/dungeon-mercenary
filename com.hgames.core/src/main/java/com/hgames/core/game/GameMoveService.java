@@ -45,6 +45,7 @@ import com.hgames.core.level.Movable;
 import com.hgames.core.level.Movable.MovableKind;
 import com.hgames.core.level.PlacementFallbackStrategies;
 import com.hgames.core.messages.IMessages;
+import com.hgames.core.monster.MoverKind;
 import com.hgames.core.move.IMoveResolution;
 import com.hgames.core.persistent.Save;
 import com.hgames.core.player.IWinOrLose;
@@ -258,9 +259,11 @@ public final class GameMoveService<T> implements IGameMoveService<T> {
 		}
 
 		/* Whether 'a1' would fall */
-		final boolean fall1 = !a1.isFlying() && level.extras.getMapCellKindAt(c2.x, c2.y) == MapCellKind.CHASM;
+		final boolean fall1 = a1.getMonsterKind().toMoverKind() != MoverKind.FLYER
+				&& level.extras.getMapCellKindAt(c2.x, c2.y) == MapCellKind.CHASM;
 		/* Whether 'a2' would fall */
-		final boolean fall2 = !a2.isFlying() && level.extras.getMapCellKindAt(c1.x, c1.y) == MapCellKind.CHASM;
+		final boolean fall2 = a2.getMonsterKind().toMoverKind() != MoverKind.FLYER
+				&& level.extras.getMapCellKindAt(c1.x, c1.y) == MapCellKind.CHASM;
 
 		if ((fall1 && a1.isPlayer()) || (fall2 && a2.isPlayer())) {
 			/*

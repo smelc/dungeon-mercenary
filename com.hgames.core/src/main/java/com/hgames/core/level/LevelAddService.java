@@ -36,8 +36,7 @@ class LevelAddService<T> implements ILevelAddService<T> {
 
 	@Override
 	public boolean addAnimateElementAtOrFallback(/* @Nullable */ Game<T> game, boolean initial, IAnimate ae, Coord c,
-			IRNG stable,
-			/* @Nullable */ Collection<? extends Coord> alts, boolean dry) {
+			IRNG stable, /* @Nullable */ Collection<? extends Coord> alts, boolean dry) {
 		boolean put = addAnimateElementAt(game, initial, ae, c, null, dry);
 		if (!put && alts != null) {
 			for (Coord alt : alts) {
@@ -53,8 +52,7 @@ class LevelAddService<T> implements ILevelAddService<T> {
 
 	@Override
 	public boolean addAnimateElementAtOrFallback(/* @Nullable */ Game<T> game, boolean initial, IAnimate ae, Coord c,
-			IRNG stable,
-			Direction[] alts, boolean dry) {
+			IRNG stable, Direction[] alts, boolean dry) {
 		boolean put = addAnimateElementAt(game, initial, ae, c, alts, dry);
 		if (!put)
 			put |= addAnimateElementAtRandomLocation(game, initial, ae, stable, dry);
@@ -91,10 +89,9 @@ class LevelAddService<T> implements ILevelAddService<T> {
 
 	@Override
 	public boolean addAnimateElementAtRandomLocation(/* @Nullable */ Game<T> game, boolean initial, IAnimate ae,
-			IRNG detail,
-			boolean dry) {
-		final boolean waterborn = ae.getMonsterKind().isWaterborn();
-		for (Coord c : detail.getRandomStartIterable(waterborn ? level.deepWaters : level.floors)) {
+			IRNG detail, boolean dry) {
+		final List<Coord> possibles = level.getWalkables(ae.getMonsterKind().toMoverKind());
+		for (Coord c : detail.getRandomStartIterable(possibles)) {
 			if (isPlacementForbidden(c))
 				continue;
 			if (addAnimateElementAt(game, initial, ae, c, Direction.OUTWARDS, dry))
@@ -136,8 +133,7 @@ class LevelAddService<T> implements ILevelAddService<T> {
 
 	@Override
 	public int addItems(/* @Nullable */ HPool pool, IRNG stable, IRNG detail, List<? extends ItemNCoord> items,
-			boolean checkForbiddenPlacement,
-			/* @Nullable */ PlacementFallbackStrategy strategy, boolean dry) {
+			boolean checkForbiddenPlacement, /* @Nullable */ PlacementFallbackStrategy strategy, boolean dry) {
 		final int bound = items.size();
 		if (bound == 0)
 			return 0;

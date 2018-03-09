@@ -76,8 +76,6 @@ public interface IAnimate extends InRightPartElement, IAttacker, AnimateOrItemOr
 
 	public boolean isAt(Coord c);
 
-	public boolean isFlying();
-
 	/**
 	 * @param rk
 	 * @param considerDynamics

@@ -17,6 +17,7 @@ import com.hgames.core.level.QuestKind;
 import com.hgames.core.level.specialroom.SpecialRoomCreator;
 import com.hgames.core.monster.AI.AIState;
 import com.hgames.core.monster.MKind;
+import com.hgames.core.monster.MoverKind;
 import com.hgames.core.team.Team;
 import com.hgames.lib.collection.multiset.EnumMultiset;
 import com.hgames.rhogue.Tags;
@@ -105,12 +106,16 @@ public class QuestsInstaller extends LevelPlacement {
 		final List<Coord> availables = grass.getAll();
 		int nbm = 0;
 
+		final MKind mkind = MKind.SKELETON;
+		final MoverKind movek = mkind.toMoverKind();
+
 		int remaining = nbMonsters;
 		/* Place monsters */
 		nextMonster: while (0 < remaining) {
 			for (Coord c : stable.getRandomStartIterable(availables)) {
-				if (placeCorpse(null, c, true)) {
-					placeCorpse(monstersFactory.create(Team.MONSTERS, MKind.SKELETON, AIState.WANDERING), c, false);
+				if (placeCorpse(null, movek, c, true)) {
+					placeCorpse(monstersFactory.create(Team.MONSTERS, MKind.SKELETON, AIState.WANDERING), movek, c,
+							false);
 					/*
 					 * No need to fill level#monsters, coz it's an engraved monster.
 					 */

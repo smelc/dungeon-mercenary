@@ -24,9 +24,12 @@ import com.hgames.core.item.spell.Spell.SpellKind;
 import com.hgames.core.level.Level;
 import com.hgames.core.monster.AI;
 import com.hgames.core.monster.AI.AIState;
+import com.hgames.core.monster.MKind;
+import com.hgames.core.monster.MoverKind;
 import com.hgames.core.monster.PathHolder;
 import com.hgames.core.pool.HPool;
 import com.hgames.core.team.Team;
+import com.hgames.lib.Exceptions;
 import com.hgames.lib.choice.DoublePriorityCell;
 import com.hgames.rhogue.Tags;
 
@@ -100,9 +103,14 @@ public class Hunting {
 				return false;
 			}
 			if (level != hlevel) {
-				if (monster.getMonsterKind().isWaterborn())
+				switch (monster.getMonsterKind().toMoverKind()) {
+				case WATERBORN:
 					/* Waterborn monsters do not take stairs */
 					return true;
+				case FLYER:
+				case WALKER:
+					break;
+				}
 
 				final /* @Nullable */ Coord pathEnd = mas.getPathEnd();
 				final Coord stairToTake = level.depth < hlevel.depth ? /* target when down */ level.exit : level.start;
@@ -120,7 +128,8 @@ public class Hunting {
 		}
 
 		{
-			if (!monster.isFlying() && onMapCellKind(hunted, IMapCell.MapCellKind.CHASM)) {
+			if (monster.getMonsterKind().toMoverKind() != MoverKind.FLYER
+					&& onMapCellKind(hunted, IMapCell.MapCellKind.CHASM)) {
 				final LinkedList<Coord> path = mas.getPath();
 				if (path != null && !path.isEmpty()
 						&& !neighborTo(monster, Direction.OUTWARDS, IMapCell.MapCellKind.CHASM, null))
@@ -244,11 +253,19 @@ public class Hunting {
 	static boolean isValidTarget(IAnimate attacker, IAnimate target) {
 		if (target == null || target.isDead())
 			return false;
-		final boolean iFly = attacker.getMonsterKind().isFlying();
-		if (!iFly && onMapCellKind(target, IMapCell.MapCellKind.CHASM))
-			/* Do not start hunting a flying target, as I don't fly */
-			return false;
-		return true;
+		final MKind mk = attacker.getMonsterKind();
+		final MoverKind movek = mk.toMoverKind();
+		switch (movek) {
+		case WALKER:
+		case WATERBORN:
+			if (onMapCellKind(target, IMapCell.MapCellKind.CHASM))
+				/* Do not start hunting a flying target, as I don't fly */
+				return false;
+			//$FALL-THROUGH$
+		case FLYER:
+			return true;
+		}
+		throw Exceptions.newUnmatchedISE(movek);
 	}
 
 	static <T> void tryHunting(AIForAll<T> aif, AI ai) {

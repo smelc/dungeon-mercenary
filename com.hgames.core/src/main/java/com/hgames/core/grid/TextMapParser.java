@@ -20,6 +20,7 @@ import com.hgames.core.level.Level;
 import com.hgames.core.monster.MKind;
 import com.hgames.core.mutprimitive.MutableInt;
 import com.hgames.core.pool.HPool;
+import com.hgames.lib.Exceptions;
 import com.hgames.rhogue.Tags;
 import com.hgames.rhogue.generation.map.DungeonAdapter;
 import com.hgames.rhogue.generation.map.DungeonSymbol;
@@ -239,18 +240,24 @@ public class TextMapParser {
 			if (mk == null)
 				/* Should not happen */
 				continue;
-			if (!mk.isFlying())
+			switch (mk.toMoverKind()) {
+			case FLYER:
+				final Coord c = entry.getKey();
+				for (Direction dir : Direction.OUTWARDS) {
+					final Coord d = c.translate(dir);
+					if (d.x < 0 || width <= d.x || d.y < 0 || height <= d.y)
+						continue;
+					if (!isChasmOrFlyingMosnter(d.x, d.y))
+						continue nextMonster;
+				}
+				/* Turn into chasm */
+				acc.cmap[c.x][c.y] = DungeonSymbol.CHASM;
 				continue;
-			final Coord c = entry.getKey();
-			for (Direction dir : Direction.OUTWARDS) {
-				final Coord d = c.translate(dir);
-				if (d.x < 0 || width <= d.x || d.y < 0 || height <= d.y)
-					continue;
-				if (!isChasmOrFlyingMosnter(d.x, d.y))
-					continue nextMonster;
+			case WALKER:
+			case WATERBORN:
+				continue;
 			}
-			/* Turn into chasm */
-			acc.cmap[c.x][c.y] = DungeonSymbol.CHASM;
+			throw Exceptions.newUnmatchedISE(mk.toMoverKind());
 		}
 	}
 
@@ -313,8 +320,16 @@ public class TextMapParser {
 	private boolean isChasmOrFlyingMosnter(int x, int y) {
 		if (acc.animates != null) {
 			final MKind mk = acc.animates.get(Coord.get(x, y));
-			if (mk != null && mk.isFlying())
-				return true;
+			if (mk != null) {
+				switch (mk.toMoverKind()) {
+				case FLYER:
+					return true;
+				case WALKER:
+				case WATERBORN:
+					return false;
+				}
+				throw Exceptions.newUnmatchedISE(mk.toMoverKind());
+			}
 		}
 
 		return acc.cmap[x][y] == DungeonSymbol.CHASM;

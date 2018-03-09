@@ -24,6 +24,7 @@ import com.hgames.core.messages.IMessages;
 import com.hgames.core.monster.AI.AIState;
 import com.hgames.core.monster.MKind;
 import com.hgames.core.monster.MonstersFactory;
+import com.hgames.core.monster.MoverKind;
 import com.hgames.core.team.Team;
 import com.hgames.lib.color.Colors;
 import com.hgames.lib.color.IColor;
@@ -74,7 +75,9 @@ final class VampireCrossEventHandler<T> implements IEventHandler<T> {
 		if (level == null)
 			/* Cannot do */
 			return;
-		final int busySpots = nbBusySpots(level);
+		/* The kind of mover we wanna put */
+		final MoverKind movek = MoverKind.WALKER;
+		final int busySpots = nbBusySpots(level, movek);
 		if (busySpots == apparitionsSpots.size())
 			/* Cannot do */
 			return;
@@ -89,7 +92,7 @@ final class VampireCrossEventHandler<T> implements IEventHandler<T> {
 		{
 			int i = 0;
 			for (Coord spot : apparitionsSpots) {
-				if (!isCoordBusy(level, spot)) {
+				if (!isCoordBusy(level, spot, movek)) {
 					final IAnimate monster = mf.create(Team.MONSTERS, i == 0 ? MKind.YOUNG_VAMPIRE : MKind.SKELETON,
 							AIState.WANDERING);
 					if (vampire == null)
@@ -107,8 +110,11 @@ final class VampireCrossEventHandler<T> implements IEventHandler<T> {
 		{
 			final IGroup group = new IGroup.Impl(new HashSet<IAnimate>(apparitions));
 			final int nba_ = apparitions.size();
-			for (int i = 0; i < nba_; i++)
-				apparitions.get(i).setGroup(group);
+			for (int i = 0; i < nba_; i++) {
+				final IAnimate put = apparitions.get(i);
+				assert put.getMonsterKind().toMoverKind() == movek;
+				put.setGroup(group);
+			}
 		}
 		assert vampire != null;
 		shouldBeRemoved = true;
@@ -136,17 +142,22 @@ final class VampireCrossEventHandler<T> implements IEventHandler<T> {
 		return shouldBeRemoved;
 	}
 
-	private int nbBusySpots(Level<?> level) {
+	private int nbBusySpots(Level<?> level, MoverKind movek) {
 		int result = 0;
 		for (Coord c : apparitionsSpots) {
-			if (isCoordBusy(level, c))
+			if (isCoordBusy(level, c, movek))
 				result++;
 		}
 		return result;
 	}
 
-	/** A cell is busy if no monster can be put on it */
-	private boolean isCoordBusy(Level<?> level, Coord c) {
+	/**
+	 * A cell is busy if no monster can be put on it
+	 * 
+	 * @param movek
+	 *            The kind of monster we want to put on {@code c}.
+	 */
+	private boolean isCoordBusy(Level<?> level, Coord c, MoverKind movek) {
 		final IMapCell mc = level.getMapCellAt(c);
 		if (mc == null)
 			return true;
@@ -156,7 +167,7 @@ final class VampireCrossEventHandler<T> implements IEventHandler<T> {
 			return true;
 		case FLOOR:
 			final IMapCell.Floor floor = (IMapCell.Floor) mc;
-			return !floor.canPutAnimate(true, false, false, false);
+			return !floor.canPutAnimate(true, movek, false);
 		}
 		throw Utils.newUnmatchedMapCellKind(mc);
 	}

@@ -39,9 +39,11 @@ import com.hgames.core.monster.MKind;
 import com.hgames.core.monster.MKind.FMKind;
 import com.hgames.core.monster.Monsters;
 import com.hgames.core.monster.MonstersFactory;
+import com.hgames.core.monster.MoverKind;
 import com.hgames.core.pool.HPool;
 import com.hgames.core.team.Team;
 import com.hgames.lib.ByRef;
+import com.hgames.lib.Exceptions;
 import com.hgames.lib.collection.list.Lists;
 import com.hgames.lib.collection.multiset.EnumMultiset;
 import com.hgames.lib.collection.set.Sets;
@@ -268,25 +270,18 @@ public class LevelPlacement extends LightLevelPlacement {
 	}
 
 	/**
-	 * @param p
+	 * @param c
 	 * @param nb
 	 *            The group's size.
 	 * @return Whether a group can be placed around {@code p}.
 	 */
-	private boolean canPlaceGroupAround(boolean initial, Coord p, int nb, boolean waterborn, boolean flying) {
+	private boolean canPlaceGroupAround(boolean initial, Coord c, int nb, MoverKind movek) {
 		if (9 < nb)
 			return false;
 		int remains = nb;
-		final IMapCell[][] map = level.grid.map;
-		final Direction[] dirs = Direction.values();
-		for (int i = 0; i < dirs.length && 0 < remains; i++) {
-			final Direction dir = dirs[i];
-			if (dir == Direction.NONE)
-				continue;
-			final Coord q = p.translate(dir);
-			if (q.x < 0 || q.y < 0 || width <= q.x || height <= q.y)
-				continue;
-			if (map[q.x][q.y].canPutAnimate(initial, waterborn, flying, false))
+		for (Direction dir : Direction.OUTWARDS) {
+			final IMapCell mc = level.getMapCellAt(c.translate(dir));
+			if (mc != null && mc.canPutAnimate(initial, movek, false))
 				remains--;
 		}
 		return remains == 0;
@@ -373,9 +368,8 @@ public class LevelPlacement extends LightLevelPlacement {
 	boolean placeDangerousMonster(IItemGenerator iig, DungeonPrepper gmap, IAnimate dangerous,
 			Collection<IAnimate> acc) {
 		final MKind mkind = dangerous.getMonsterKind();
+		final MoverKind movek = mkind.toMoverKind();
 		final boolean initial = true;
-		final boolean waterborn = mkind.isWaterborn();
-		final boolean flying = dangerous.isFlying();
 		/* Place in a room that isn't on the mandatory path */
 		int inspected = 0;
 		final Collection<Coord> mandatoryPath = gmap.getMandatoryPath();
@@ -392,7 +386,7 @@ public class LevelPlacement extends LightLevelPlacement {
 				/* Room is on mandatory path. Skip it. */
 				continue;
 			final List<Coord> all = zone.getAll();
-			if (!canPlaceWalkersIn(initial, 1, all, waterborn, flying))
+			if (!canPlaceWalkersIn(initial, 1, all, movek))
 				continue;
 			/* Let's do it */
 			final Collection<IAnimate> monsters = new ArrayList<IAnimate>(1);
@@ -439,17 +433,16 @@ public class LevelPlacement extends LightLevelPlacement {
 			Coord candidate, Collection<IAnimate> result) {
 		final Set<IAnimate> members = group_.getMembers();
 		final MKind mkind = monster.getMonsterKind();
-		final boolean waterborn = mkind.isWaterborn();
-		final boolean flying = monster.isFlying();
+		final MoverKind movek = mkind.toMoverKind();
 
 		final boolean initial = true;
 
-		if (!level.grid.map[candidate.x][candidate.y].canPutAnimate(initial, waterborn, flying, false))
+		if (!level.grid.map[candidate.x][candidate.y].canPutAnimate(initial, movek, false))
 			/* Cannot place 'candidate' */
 			return false;
 
 		final int nbToPlaceAround = members.size() - 1;
-		if (!canPlaceGroupAround(initial, candidate, nbToPlaceAround, waterborn, flying))
+		if (!canPlaceGroupAround(initial, candidate, nbToPlaceAround, movek))
 			/* Cannot place group around */
 			return false;
 
@@ -474,7 +467,7 @@ public class LevelPlacement extends LightLevelPlacement {
 				continue;
 			}
 			final Coord q = gi.next();
-			if (level.grid.map[q.x][q.y].canPutAnimate(initial, waterborn, flying, false)) {
+			if (level.grid.map[q.x][q.y].canPutAnimate(initial, movek, false)) {
 				level.setWalkerOrEngraved(level.grid, q, member, false, false);
 				final boolean added_ = result.add(member);
 				assert added_ : "Monster got placed twice";
@@ -540,7 +533,7 @@ public class LevelPlacement extends LightLevelPlacement {
 		return result;
 	}
 
-	private boolean canPlaceWalkersIn(boolean initial, int nb, List<Coord> cells, boolean waterborn, boolean flying) {
+	private boolean canPlaceWalkersIn(boolean initial, int nb, List<Coord> cells, MoverKind movek) {
 		final int csz = cells.size();
 		if (csz < nb)
 			/* Allocation less quick check */
@@ -552,7 +545,7 @@ public class LevelPlacement extends LightLevelPlacement {
 			final Coord next = cells.get(i);
 			if (!dungeon.isValid(next))
 				continue;
-			if (map[next.x][next.y].canPutAnimate(initial, waterborn, flying, false))
+			if (map[next.x][next.y].canPutAnimate(initial, movek, false))
 				remains--;
 		}
 		return remains == 0;
@@ -565,10 +558,8 @@ public class LevelPlacement extends LightLevelPlacement {
 		int result = 0;
 		while (monsters.hasNext() && possibles.hasNext()) {
 			final IAnimate monster = monsters.next();
-			final boolean waterborn = monster.getMonsterKind().isWaterborn();
-			final boolean flying = monster.isFlying();
 			final Coord c = possibles.next();
-			if (level.grid.map[c.x][c.y].canPutAnimate(initial, waterborn, flying, false)) {
+			if (level.grid.map[c.x][c.y].canPutAnimate(initial, monster.getMonsterKind().toMoverKind(), false)) {
 				assert !level.hasInCache(monster) : "Monster is being placed twice: " + monster;
 				final boolean placed = level.setWalkerOrEngraved(level.grid, c, monster, false, false);
 				assert placed;
@@ -692,8 +683,7 @@ public class LevelPlacement extends LightLevelPlacement {
 			possibleZones.clear();
 
 			final MKind mk = monster.getMonsterKind();
-			final boolean waterborn = mk.isWaterborn();
-			final boolean flying = monster.isFlying();
+			final MoverKind movek = mk.toMoverKind();
 			final boolean recordZone = fillPlacingZone(prepper, monster, possibleZones);
 			if (possibleZones.isEmpty()) {
 				assert false : "No zone to place " + monster;
@@ -715,7 +705,7 @@ public class LevelPlacement extends LightLevelPlacement {
 				final List<Coord> cells = zone.getAll();
 				for (Coord p : stable.getRandomStartIterable(cells)) {
 					final IMapCell sge = level.getMapCellAt(p);
-					if (!sge.canPutAnimate(initial, waterborn, flying, false))
+					if (!sge.canPutAnimate(initial, movek, false))
 						continue;
 
 					if (level.start != null && level.start.distance(p) <= sightDistance)
@@ -775,13 +765,14 @@ public class LevelPlacement extends LightLevelPlacement {
 		assert possibleZones.isEmpty();
 		final Zone placingZone = gmap.getPlacingZone(monster);
 		final MKind mk = monster.getMonsterKind();
-		final boolean waterborn = mk.isWaterborn();
+		final MoverKind movek = mk.toMoverKind();
 		if (placingZone == null) {
 			/* No zone specified by the prepper */
-			if (waterborn) {
+			switch (movek) {
+			case WATERBORN:
 				possibleZones.add(new ListZone(level.deepWaters));
 				return true;
-			} else if (mk.isFlying()) {
+			case FLYER:
 				final FMKind fkind = mk.toFlyingKind();
 				if (fkind != null && fkind.mustBeOnChasmInitially() && gmap.hasChasm()) {
 					final List<Zone> chasms = gmap.getChasms();
@@ -791,10 +782,11 @@ public class LevelPlacement extends LightLevelPlacement {
 					possibleZones.add(new ListZone(stable.nextBoolean() ? level.chasms : level.floors));
 					return false;
 				}
-			} else {
+			case WALKER:
 				possibleZones.add(new ListZone(level.floors));
 				return false;
 			}
+			throw Exceptions.newUnmatchedISE(movek);
 		} else {
 			/* A zone specified by the prepper */
 			possibleZones.add(placingZone);
@@ -818,7 +810,7 @@ public class LevelPlacement extends LightLevelPlacement {
 				continue;
 			}
 			final IMapCell mc = level.grid.map[c.x][c.y];
-			if (mc.canPutAnimate(true, mk.isWaterborn(), mk.isFlying(), false)) {
+			if (mc.canPutAnimate(true, mk.toMoverKind(), false)) {
 				final IAnimate animate = monstersFactory.create(Team.MONSTERS, mk, AIState.WANDERING);
 				final boolean added = level.setWalkerOrEngraved(level.grid, c, animate, false, false);
 				if (added)

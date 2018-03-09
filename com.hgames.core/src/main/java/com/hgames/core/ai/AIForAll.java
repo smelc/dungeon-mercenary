@@ -45,6 +45,7 @@ import com.hgames.core.messages.IMessages;
 import com.hgames.core.monster.AI;
 import com.hgames.core.monster.AI.AIState;
 import com.hgames.core.monster.MKind;
+import com.hgames.core.monster.MoverKind;
 import com.hgames.core.pool.HPool;
 import com.hgames.core.team.Team;
 import com.hgames.lib.Arrays;
@@ -481,8 +482,16 @@ public abstract class AIForAll<T> extends SkeletalAI<IAnimate> {
 				long duration = System.currentTimeMillis() - begin;
 				Global.infoLog(Tags.AI, "Found attack path in " + duration + "ms");
 			}
-			if (Global.DEBUG && !animate.isFlying())
-				checkPathIsOnFloorsOnly(false, path);
+			if (Global.DEBUG) {
+				switch (animate.getMonsterKind().toMoverKind()) {
+				case WALKER:
+					checkPathIsOnFloorsOnly(false, path);
+					break;
+				case FLYER:
+				case WATERBORN:
+					break;
+				}
+			}
 			return path;
 		} finally {
 			pool.freeSC(impassable);
@@ -530,28 +539,11 @@ public abstract class AIForAll<T> extends SkeletalAI<IAnimate> {
 
 			final Direction d = stable.getRandomElement(dirs);
 			final Coord dest = base.translate(d);
-			final int x = dest.x;
-			final int y = dest.y;
-			final IMapCell mc = level.getMapCellAt(x, y);
-			if (mc == null)
-				continue;
-			switch (mc.getMapCellKind()) {
-			case WALL:
-				continue;
-			case CHASM:
-				if (!animate.isFlying())
-					continue;
-				//$FALL-THROUGH$
-			case FLOOR:
-				final IMapCell.ChasmOrFloor stack = (IMapCell.ChasmOrFloor) mc;
-				if (stack.getWalker() == null) {
-					/* Do the move */
-					tryMove(d);
-					return;
-				}
-				continue;
+			if (canBeOn(animate, dest.x, dest.y, true, false)) {
+				/* Do the move */
+				tryMove(d);
+				return;
 			}
-			throw Utils.newUnmatchedMapCellKind(mc);
 		}
 	}
 
@@ -890,6 +882,7 @@ public abstract class AIForAll<T> extends SkeletalAI<IAnimate> {
 	 *            Useful when hunting a target that moved to the next level, to
 	 *            allow an animate to go on the stair.
 	 */
+	// TODO CH Add a checkSafety argument
 	public static boolean canBeOn(IAnimate animate, int x, int y, boolean checkWalker, boolean allowLevelChange) {
 		final ILevel<IMapCell> level = animate.getLevel();
 		if (level == null)
@@ -897,11 +890,16 @@ public abstract class AIForAll<T> extends SkeletalAI<IAnimate> {
 		final IMapCell mc = level.getMapCellAt(x, y);
 		if (mc == null)
 			return false;
-		final boolean flying = animate.isFlying();
+		final MoverKind movek = animate.getMonsterKind().toMoverKind();
 		switch (mc.getMapCellKind()) {
 		case CHASM:
-			if (!flying)
+			switch (movek) {
+			case WALKER:
+			case WATERBORN:
 				return false;
+			case FLYER:
+				break;
+			}
 			//$FALL-THROUGH$
 		case FLOOR:
 			final IMapCell.ChasmOrFloor cof = (IMapCell.ChasmOrFloor) mc;
@@ -910,27 +908,8 @@ public abstract class AIForAll<T> extends SkeletalAI<IAnimate> {
 			if (cof.getMapCellKind() == MapCellKind.FLOOR) {
 				final IMapCell.Floor floor = (IMapCell.Floor) mc;
 				final FloorTerrain terrain = floor.getLiquidOrPlant();
-				if (terrain != null) {
-					switch (terrain.kind) {
-					case LAVA:
-						if (!flying)
-							return false;
-						//$FALL-THROUGH$
-					case DEEP_WATER:
-						if (!(flying || animate.getMonsterKind().isWaterborn()))
-							return false;
-						//$FALL-THROUGH$
-					case BENCH:
-					case CHASM_NEIGHBOR:
-					case GRASS:
-					case GRAVAS:
-					case HIGH_GRASS:
-					case MUD:
-					case SHALLOW_WATER:
-					case TOMB:
-						break;
-					}
-				}
+				if (terrain != null && !movek.canBeOn(terrain.kind, false, false))
+					return false;
 			}
 			return true;
 		case WALL:

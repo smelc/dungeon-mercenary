@@ -14,6 +14,7 @@ import com.hgames.core.gridelement.fiddle.Fiddled;
 import com.hgames.core.item.spell.Spell.SpellKind;
 import com.hgames.core.level.Level;
 import com.hgames.core.level.LightLevelPlacement;
+import com.hgames.core.monster.MoverKind;
 import com.hgames.rhogue.Tags;
 import com.hgames.rhogue.game.IMessageService;
 
@@ -170,7 +171,8 @@ public abstract class ThingTeleporter<T, U extends Fiddled> {
 
 		@Override
 		protected final Iterable<Coord> getCandidateDestinations(Coord __, U t) {
-			return game.getGlobal().detailRNG.getRandomStartIterable(level.getWalkables(false));
+			/* We use the WALKER MoverKind as this is **Floor**Teleporter */
+			return game.getStableRNG().getRandomStartIterable(level.getWalkables(MoverKind.WALKER));
 		}
 
 	}
