@@ -133,11 +133,10 @@ public class SizeManager {
 
 		this.mapMaximumVisibleHorizontalCells = Math.max(0, horizontalCells - inventoryHorizontalCells);
 		/*
-		 * Because if map has width 0, height cannot be different from 0 (Java
-		 * 2D arrays)
+		 * If map has width 0, height cannot be different from 0 (Java 2D arrays); but
+		 * this breaks the final assertion.
 		 */
-		this.mapMaximumVisibleVerticalCells = mapMaximumVisibleHorizontalCells == 0 ? 0
-				: inventoryVerticalCells;
+		this.mapMaximumVisibleVerticalCells = verticalCells - (infoPanelVerticalCells + statusPanelVerticalCells);
 
 		this.mapMaximumVisibleHorizontalPixels = mapMaximumVisibleHorizontalCells * cellPixelsWidth;
 		this.mapMaximumVisibleVerticalPixels = mapMaximumVisibleVerticalCells * cellPixelsHeight;

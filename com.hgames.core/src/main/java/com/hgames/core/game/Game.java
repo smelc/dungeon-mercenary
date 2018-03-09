@@ -1109,7 +1109,12 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 		if (objs.length != width)
 			return false;
 		if (width == 0)
-			return height == 0;
+			/*
+			 * We don't check 'height' == 0, because well height cannot be honored (because
+			 * objs[] is a Java 2D array, its height must be 0). See comment in SizeManager
+			 * too.
+			 */
+			return true;
 		return objs[0].length == height;
 	}
 
