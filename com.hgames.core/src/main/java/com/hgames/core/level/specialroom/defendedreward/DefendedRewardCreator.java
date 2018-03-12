@@ -6,9 +6,11 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.EnumSet;
 import java.util.List;
+import java.util.PriorityQueue;
 
 import com.hgames.core.Global;
 import com.hgames.core.Utils;
+import com.hgames.core.Utils.CoordAndDistance;
 import com.hgames.core.color.ForestColors;
 import com.hgames.core.dungeonmercenary.DMMapGenerator;
 import com.hgames.core.gridelement.IAnimate;
@@ -236,9 +238,13 @@ public class DefendedRewardCreator<T> extends AbstractSpecialRoomCreator<T> {
 				assert defender.toCoord().equals(c);
 				assert defender.getAI().getZone() == candidate;
 			}
-			if (Global.DEBUG)
+			final boolean benchs = placeBenchs(input, candidate, doorway, creward);
+			if (Global.DEBUG) {
+				if (!benchs)
+					Global.infoLog(Tags.GENERATION, "Could not place benchs. It's okay.");
 				Global.infoLog(Tags.GENERATION,
 						getSpecialRoomKind() + ": placed " + nbd + " defender" + (nbd == 1 ? "" : "s"));
+			}
 			return new SpecialRoomCreatorResult<T>(candidate, true, true, null, null);
 		} finally {
 			input.getPool().freeALA(defenders);
@@ -266,6 +272,110 @@ public class DefendedRewardCreator<T> extends AbstractSpecialRoomCreator<T> {
 			DP_CELL.union(cell, cell.distance(doorway));
 		}
 		return DP_CELL.get();
+	}
+
+	private boolean placeBenchs(SpecialRoomCreatorInput input, Zone zone, Coord doorway, Coord reward) {
+		final Level<?> level = input.getLevel();
+		final List<Coord> cells = zone.getAll();
+		final int sz = cells.size();
+		final Coord inBetweenDoorAndReward = doorway.between(reward);
+		final HPool pool = input.getPool();
+		final PriorityQueue<CoordAndDistance> queue = pool.obtainPQCAD(); // (A)
+		for (int i = 0; i < sz; i++) {
+			final Coord c = cells.get(i);
+			if (c.equals(doorway) || reward.equals(c))
+				continue;
+			if (!isFreeFloorEncircled(level, c))
+				continue;
+			/*
+			 * We don't do the isFreeFloorEncircled check on all cells where benchs will be
+			 * placed. We consider that doing it on 'c' suffices because benchs will be
+			 * placed on neighbor cells.
+			 */
+			final CoordAndDistance cnd = pool.obtainCnD(); // (B)
+			cnd.c = c;
+			cnd.distance = inBetweenDoorAndReward.distance(c);
+			queue.add(cnd);
+		}
+		final ArrayList<Coord> coords = pool.obtainALC(); // (C)
+		while (!queue.isEmpty()) {
+			final CoordAndDistance cnd = queue.poll();
+			coords.add(cnd.c); // (B)
+			pool.freeCnD(cnd);
+		}
+		pool.freePQCAD(queue); // (A)
+		final int nbc = coords.size();
+		int nbBenchs = 4;
+		try {
+			outer: while (true) {
+				for (int i = 0; i < nbc; i++) {
+					final Coord c = coords.get(i);
+					if (placeBenchs(input, zone, doorway, c, nbBenchs))
+						/* Success */
+						return true;
+				}
+				if (nbBenchs == 4)
+					nbBenchs = 2;
+				else if (nbBenchs == 2)
+					nbBenchs = 1;
+				else if (nbBenchs == 1)
+					/* Failure */
+					break;
+				else {
+					assert false;
+					break;
+				}
+			}
+			return false;
+		} finally {
+			pool.freeALC(coords); // (C)
+		}
+	}
+
+	private boolean placeBenchs(SpecialRoomCreatorInput input, Zone candidate, Coord doorway, Coord coord,
+			int nbBenchs) {
+		for (Direction dir : Direction.DIAGONALS) {
+			if (placeBenchs(input, candidate, doorway, coord, nbBenchs, dir, true)) {
+				final boolean done = placeBenchs(input, candidate, doorway, coord, nbBenchs, dir, false);
+				if (Global.DEBUG)
+					Global.infoLog(Tags.GENERATION,
+							"Placed " + nbBenchs + " bench" + (nbBenchs == 1 ? "" : "s") + " around " + coord);
+				assert done;
+				return true;
+			}
+		}
+		return false;
+	}
+
+	private boolean placeBenchs(SpecialRoomCreatorInput input, Zone candidate, Coord doorway, Coord coord, int nbBenchs,
+			Direction dir, boolean dry) {
+		assert nbBenchs == 1 || nbBenchs == 2 || nbBenchs == 4;
+		final LightLevelPlacement placement = input.getPlacement();
+		for (int i = 0; i < nbBenchs; i++) {
+			final Direction translateDir;
+			if (i == 0)
+				translateDir = Direction.NONE;
+			else if (i == 1)
+				translateDir = dir.clockwise();
+			else if (i == 2)
+				translateDir = dir.counterClockwise();
+			else if (i == 3)
+				translateDir = dir;
+			else {
+				assert false;
+				return false;
+			}
+			final Coord neighbor = coord.translate(translateDir);
+			assert !neighbor.equals(doorway);
+			assert candidate.contains(neighbor);
+			if (neighbor.isAdjacent(doorway))
+				/* We don't a bench to be adjacent to the doorway */
+				return false;
+			final boolean placed = placement.placeBench(neighbor, dry);
+			if (!placed)
+				return false;
+		}
+		return true;
 	}
 
 	/**
