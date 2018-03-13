@@ -113,6 +113,14 @@ public class DMNewNewMonsterGenerator implements HMonstersGenerator, Serializabl
 	/** The disjunction of all possible totems */
 	private static final IMonstersGroupGenerator<MKind, IAnimate> TOTEMS;
 
+	private static final EnumSet<MKind> UNIQUES;
+
+	static {
+		UNIQUES = EnumSet.noneOf(MKind.class);
+		UNIQUES.add(MKind.BOUNTY_HUNTRESS);
+		UNIQUES.add(MKind.MASTER_OF_RATS);
+	}
+
 	// FIXME Add DEATH_MAGE
 
 	static {
@@ -189,6 +197,11 @@ public class DMNewNewMonsterGenerator implements HMonstersGenerator, Serializabl
 		final IMonstersGenerator<MKind, IAnimate> base = generate(depth, exotic);
 		assert base != null;
 		return exotic ? base : new Interceptor(base);
+	}
+
+	@Override
+	public Set<MKind> getUniques() {
+		return UNIQUES;
 	}
 
 	@Override
@@ -272,6 +285,10 @@ public class DMNewNewMonsterGenerator implements HMonstersGenerator, Serializabl
 		}
 	}
 
+	/*
+	 * Resist the tentation to check that a monster hasn't been generated already.
+	 * It gets harmelessly broken when skipping an unbuilbdable level.
+	 */
 	/** @return The generator, or null if the depth is unrecognized. */
 	private /* @Nullable */ IMonstersGenerator<MKind, IAnimate> getGenerator(int depth, boolean exotic) {
 		if (depth == 1) { // Do not use Level.STARTING_DEPTH: handier when changing it for testing
@@ -346,7 +363,6 @@ public class DMNewNewMonsterGenerator implements HMonstersGenerator, Serializabl
 			table.add(roulette(GOBLIN, GOBLINS_SPICING), 3);
 			table.add(KNIGHT, 1);
 			table.add(KOBOLD, 1);
-			assert exotic || !generatedAlready(BOUNTY_HUNTRESS);
 			table.add(BOUNTY_HUNTRESS, 1);
 			table.add(roulette(ORC, or(ORC_CROSSBOWMAN, ORC_SHAMAN)), 4);
 			table.add(POISON_WORM, 1);

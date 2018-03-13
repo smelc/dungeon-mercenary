@@ -5,6 +5,7 @@ import static java.lang.System.out;
 
 import java.util.EnumMap;
 import java.util.Random;
+import java.util.Set;
 
 import com.badlogic.gdx.graphics.Color;
 import com.hgames.core.Global;
@@ -12,6 +13,7 @@ import com.hgames.core.color.HColorCenter;
 import com.hgames.core.dungeonmercenary.DMLevelGenerator;
 import com.hgames.core.game.Game.UnbuildableLevel;
 import com.hgames.core.game.IQuestGenerator;
+import com.hgames.core.gridelement.IAnimate;
 import com.hgames.core.level.ILevelBuildingInstructions;
 import com.hgames.core.level.Level;
 import com.hgames.core.level.Level.Layers;
@@ -19,6 +21,7 @@ import com.hgames.core.level.Level.LevelInput;
 import com.hgames.core.level.LevelGenerator;
 import com.hgames.core.level.QuestKind;
 import com.hgames.core.messages.Language;
+import com.hgames.core.monster.MKind;
 import com.hgames.core.persistent.ITextMapsInAssetsLoader;
 import com.hgames.core.pool.HPool;
 import com.hgames.gdx.closed.assets.HAssetManager;
@@ -88,7 +91,7 @@ public class LevelGeneratorTest {
 
 	private static void main0(int[] failuresTracker, EnumMap<QuestKind, int[]> questsTracker, boolean headless)
 			throws UnbuildableLevel {
-		final int sSeed = new Random().nextInt();
+		final int sSeed = new Random().nextInt(); // -415719274;
 		out.println("Seed for stable generator: " + sSeed);
 		final int dSeed = new Random().nextInt();
 		out.println("Seed for detail generator: " + sSeed);
@@ -106,9 +109,11 @@ public class LevelGeneratorTest {
 		final Global global = new Global(pool, Language.ENGLISH, detail);
 		final ArrayBuilder<Color> ab = ColorArrayBuilder.INSTANCE;
 		final HColorCenter<Color> hcc = new ColorCenter(detail, null);
+		final Set<MKind> uniques = lg.getMonsterGenerator().getUniques();
 
 		int nbTrials = 0;
 		int nbUnbuildables = 0;
+		final EnumMultiset<MKind> generatedMonsters = EnumMultiset.noneOf(MKind.class);
 
 		nextDepth: for (int depth = Level.STARTING_DEPTH; depth <= Level.MAX_DEPTH; depth++) {
 			int frustration = 0;
@@ -117,7 +122,7 @@ public class LevelGeneratorTest {
 					nbTrials++;
 					final IQuestGenerator qgen = lg.getQuestGenerator();
 					final EnumMultiset<QuestKind> qtodos = EnumMultiset.copyOf(qgen.getQuests(depth), QuestKind.class);
-					buildLevel(global, stable, detail, ab, hcc, lg, depth, questsTracker);
+					final Level<Color> level = buildLevel(global, stable, detail, ab, hcc, lg, depth, questsTracker);
 					out.print("Built level " + depth);
 					{
 						/* Print quest summary */
@@ -133,8 +138,22 @@ public class LevelGeneratorTest {
 						}
 						if (!first)
 							out.print(")");
-						out.println("");
 					}
+					{
+						/* Record and print monsters */
+						final Set<IAnimate> monsters = level.getMonsters();
+						final EnumMultiset<MKind> mmset = EnumMultiset.noneOf(MKind.class);
+						for (IAnimate monster : monsters) {
+							final MKind mkind = monster.getMonsterKind();
+							generatedMonsters.add(mkind);
+							assert !uniques.contains(mkind) || generatedMonsters.count(mkind) <= 1 : mkind
+									+ " is not unique";
+							mmset.add(mkind);
+						}
+						if (!monsters.isEmpty())
+							out.print(" " + mmset.toString());
+					}
+					out.println("");
 					continue nextDepth;
 				} catch (UnbuildableLevel e) {
 					// It's okay it happens
@@ -150,8 +169,9 @@ public class LevelGeneratorTest {
 		failuresTracker[1] += nbTrials;
 	}
 
-	private static <T> void buildLevel(Global global, IRNG stable, IRNG detail, ArrayBuilder<T> ab, HColorCenter<T> hcc,
-			LevelGenerator<T> lg, int depth, EnumMap<QuestKind, int[]> questsTracker) throws UnbuildableLevel {
+	private static <T> Level<T> buildLevel(Global global, IRNG stable, IRNG detail, ArrayBuilder<T> ab,
+			HColorCenter<T> hcc, LevelGenerator<T> lg, int depth, EnumMap<QuestKind, int[]> questsTracker)
+			throws UnbuildableLevel {
 		final IQuestGenerator qgen = lg.getQuestGenerator();
 		final EnumMultiset<QuestKind> qtodos = EnumMultiset.copyOf(qgen.getQuests(depth), QuestKind.class);
 		final ILevelBuildingInstructions instructions = lg.getBuildingInstructions(global.pool, depth);
@@ -161,7 +181,6 @@ public class LevelGeneratorTest {
 		final int height = dungeon.getHeight();
 		final Layers<T> layers = new Layers<T>(ab, width, height);
 		final LevelInput<T> levelInput = new LevelInput<T>(global, ab, hcc, layers, width, height, instructions);
-		@SuppressWarnings("unused")
 		final Level<T> level = new Level<T>(levelInput, lg, stable, detail, depth);
 
 		/* Update questsTracker */
@@ -177,6 +196,8 @@ public class LevelGeneratorTest {
 				qtracker[1] += qtodos.count(qk);
 			}
 		}
+
+		return level;
 	}
 
 }

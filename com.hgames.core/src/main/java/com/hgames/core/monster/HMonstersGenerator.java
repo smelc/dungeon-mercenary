@@ -4,6 +4,7 @@ import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 import com.hgames.core.gridelement.IAnimate;
 import com.hgames.core.level.DungeonPrepper;
@@ -29,6 +30,11 @@ public interface HMonstersGenerator extends Serializable {
 	 * @return The generator to use.
 	 */
 	public IMonstersGenerator<MKind, IAnimate> getDepthSpecificGenerator(int depth, boolean exotic);
+
+	/**
+	 * @return Monsters that should be generated at most once. For debug only.
+	 */
+	public Set<MKind> getUniques();
 
 	/**
 	 * This method is used to configure {@code this}.
