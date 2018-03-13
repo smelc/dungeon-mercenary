@@ -337,14 +337,26 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 		final Set<CoordNDouble> area = AOEs.breath(attackerc, target);
 
 		/*
-		 * Let's check if another dragon is covered. If yes, the dragon doesn't breath.
-		 * Otherwise he doesn't care.
+		 * Dragon enemy: Do not breath at ally dragons. Dragon ally: Do not breath at an
+		 * ally.
 		 */
 		if (attacker.getMonsterKind().isDragon()) {
+			final Team dteam = attacker.getTeam();
+			final boolean playerAlly = dteam.allies(Team.PLAYER, false);
 			for (CoordNDouble covered : area) {
 				final IAnimate walker = level.extras.getWalkerAt(covered.c.x, covered.c.y);
-				if (walker != null && walker.getMonsterKind().isDragon())
-					/* Not hitting a fellow */
+				if (walker == null)
+					continue;
+				final Team wteam = walker.getTeam();
+				final boolean walkingAlly = dteam.allies(wteam, true);
+				if (!walkingAlly)
+					/* There's an extra enemy in the breath, sweet */
+					continue;
+				if (playerAlly || walker.getMonsterKind().toDragonColor() != null)
+					/*
+					 * An ally is in the breath, and either I'm a player ally; or it's a fellow
+					 * dragon.
+					 */
 					return false;
 			}
 		}

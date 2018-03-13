@@ -94,6 +94,7 @@ import squidpony.squidmath.IRNG;
  */
 public class DMNewNewMonsterGenerator implements HMonstersGenerator, Serializable {
 
+	private static final IMonstersGroupGenerator<MKind, IAnimate> ADULT_DRAGONS;
 	private static final IMonstersGroupGenerator<MKind, IAnimate> BABY_DRAGONS;
 	private static final IMonstersGroupGenerator<MKind, IAnimate> GOBLINS_SPICING = or(GOBLIN_ARCHER, GOBLIN_LEADER,
 			GOBLIN_NINJA, GOBLIN_NECROMANCER);
@@ -124,14 +125,27 @@ public class DMNewNewMonsterGenerator implements HMonstersGenerator, Serializabl
 	// FIXME Add DEATH_MAGE
 
 	static {
-		final List<IMonstersGroupGenerator<MKind, IAnimate>> individualBabyDragons = Lists
-				.newArrayListWithExpectedSize(2);
-		for (DragonColor dc : DragonColor.values()) {
-			final MKind mk = dc.toMKind(true);
-			if (mk != null)
-				individualBabyDragons.add(mk);
+		{
+			final List<IMonstersGroupGenerator<MKind, IAnimate>> individualAdultDragons = Lists
+					.newArrayListWithExpectedSize(DragonColor.values().length);
+			for (DragonColor dc : DragonColor.values()) {
+				final MKind mk = dc.toMKind(false);
+				if (mk != null)
+					individualAdultDragons.add(mk);
+			}
+			ADULT_DRAGONS = MGGBuilder.or(individualAdultDragons);
 		}
-		BABY_DRAGONS = MGGBuilder.or(individualBabyDragons);
+
+		{
+			final List<IMonstersGroupGenerator<MKind, IAnimate>> individualBabyDragons = Lists
+					.newArrayListWithExpectedSize(2);
+			for (DragonColor dc : DragonColor.values()) {
+				final MKind mk = dc.toMKind(true);
+				if (mk != null)
+					individualBabyDragons.add(mk);
+			}
+			BABY_DRAGONS = MGGBuilder.or(individualBabyDragons);
+		}
 
 		final List<IMonstersGroupGenerator<MKind, IAnimate>> individualTotems = Lists
 				.newArrayListWithExpectedSize(TotemKind.values().length);
@@ -466,9 +480,10 @@ public class DMNewNewMonsterGenerator implements HMonstersGenerator, Serializabl
 			table.add(TROLL, 1);
 			table.add(URUK_HAI, 1);
 			return MonstersGenerator.create(or(KOBOLD_WIZARD, TROLL), or(table));
-		} else if (depth == 13 || depth == Level.MAX_DEPTH) {
+		} else if (depth == 13) {
 			final ProbabilityTable<IMonstersGroupGenerator<MKind, IAnimate>> table = ProbabilityTable.create(5);
 			table.add(BLACK_SPIDER, 1);
+			table.add(ADULT_DRAGONS, 1);
 			table.add(MUD_GOLEM, 1);
 			table.add(MOTHER_OF_SPIDERS, 1);
 			table.add(OGRE_ROULETTE, 2);
@@ -476,8 +491,24 @@ public class DMNewNewMonsterGenerator implements HMonstersGenerator, Serializabl
 			table.add(MOUNTAIN_TROLL, 2);
 			table.add(URUK_HAI, 1);
 			final IMonstersGroupGenerator.Or<MKind, IAnimate> ort = or(table);
+			ort.markOneShot(ADULT_DRAGONS);
 			ort.markOneShot(MOTHER_OF_SPIDERS);
 			return MonstersGenerator.create(or(KOBOLD_WIZARD, TROLL), ort);
+		} else if (depth == Level.MAX_DEPTH) {
+			final ProbabilityTable<IMonstersGroupGenerator<MKind, IAnimate>> table = ProbabilityTable.create(5);
+			table.add(BLACK_SPIDER, 1);
+			table.add(MUD_GOLEM, 1);
+			final boolean mos = !generatedAlready(MOTHER_OF_SPIDERS);
+			if (mos)
+				table.add(MOTHER_OF_SPIDERS, 1);
+			table.add(OGRE_ROULETTE, 2);
+			table.add(TROLL, 2);
+			table.add(MOUNTAIN_TROLL, 2);
+			table.add(URUK_HAI, 1);
+			final IMonstersGroupGenerator.Or<MKind, IAnimate> ort = or(table);
+			if (mos)
+				ort.markOneShot(MOTHER_OF_SPIDERS);
+			return MonstersGenerator.create(ADULT_DRAGONS, ort);
 		} else
 			return null;
 	}
