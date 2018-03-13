@@ -28,7 +28,6 @@ public final class MonstersAI<T> extends AIForAll<T> {
 
 	@Override
 	protected void run0() {
-		final Level<?> level = animate.getLevel();
 		final AI mas = animate.getAI();
 
 		switch (animate.getTeam()) {
@@ -46,7 +45,7 @@ public final class MonstersAI<T> extends AIForAll<T> {
 			case GUARDING:
 			case HUNTING:
 				Global.errLog(Tags.AI, "A neutral monster is " + state + ". Recovering.");
-				Wandering.startWander(this, level);
+				Wandering.startWander(this);
 				return;
 			case SLEEPING:
 			case WANDERING:
@@ -61,18 +60,18 @@ public final class MonstersAI<T> extends AIForAll<T> {
 			return;
 		}
 
-		switch (mas.getState())
+		final Level<?> level = animate.getLevel();
 
-		{
+		switch (mas.getState()) {
 		case SLEEPING:
 			/* Nothing to do */
 			return;
 		case GUARDING: {
 			final Coord guarded = mas.getGuarded();
-			final IGuardable ig = guarded == null ? null : level.grid.map[guarded.x][guarded.y].getGuardable();
+			final IGuardable ig = guarded == null ? null : level.getMapCellAt(guarded).getGuardable();
 			if (ig == null) {
 				/* Happens if guarding becomes uninteresting */
-				Wandering.startWander(this, level);
+				Wandering.startWander(this);
 			} else {
 				IAnimate hunted = mas.getHunted();
 				if (hunted == null)
@@ -96,9 +95,9 @@ public final class MonstersAI<T> extends AIForAll<T> {
 		case HUNTING: {
 			if (animate.getTeam() == Team.NEUTRAL) {
 				Global.errLog(Tags.AI, "A neutral monster is hunting. Recovering.");
-				Wandering.startWander(this, level);
+				Wandering.startWander(this);
 			} else
-				Hunting.tryHunting(this, mas);
+				hunt(false);
 			return;
 		}
 		case WANDERING: {
@@ -114,9 +113,9 @@ public final class MonstersAI<T> extends AIForAll<T> {
 						/*
 						 * Monster has no target, or reached its existing target. Choose a new one.
 						 */
-						Wandering.startWander(this, level);
+						Wandering.startWander(this);
 					else
-						Wandering.tryWander(this, level, true);
+						Wandering.tryWander(this, true);
 				} else {
 					/* Monster starts guarding g */
 					/* Let's reach 'g' first */
@@ -128,9 +127,10 @@ public final class MonstersAI<T> extends AIForAll<T> {
 					}
 				}
 			} else {
-				if (animate == hunted)
+				if (animate == hunted) {
 					Global.errLog(Tags.GAME, animate + " cannot hunt itself");
-				else
+					assert false;
+				} else
 					Hunting.startHunting(this, mas, hunted);
 			}
 			return;

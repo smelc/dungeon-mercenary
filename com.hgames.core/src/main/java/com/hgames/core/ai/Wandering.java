@@ -30,20 +30,23 @@ import squidpony.squidmath.Coord;
  */
 public final class Wandering {
 
-	public static <T> void startWander(AIForAll<T> mte, Level<?> level) {
+	public static <T> void startWander(AIForAll<T> mte) {
 		/* Take target from group, if any */
 		Coord target = getWanderingTarget(mte);
 		if (target == null)
 			target = chooseWanderingTarget(mte);
 		if (target == null)
 			return;
-		startWander(mte, level, target);
+		startWander(mte, target);
 	}
 
-	static void startWander(AIForAll<?> mte, Level<?> level, /* @Nullable */Coord target) {
+	static void startWander(AIForAll<?> mte, /* @Nullable */Coord target) {
 		if (target == null)
 			return;
 		final IAnimate monster = mte.getAnimate();
+		final Level<?> level = monster.getLevel();
+		if (level == null)
+			return;
 		final Queue<Coord> path = mte.getAStarSearch(level).path(monster.getX(), monster.getY(), target.x, target.y);
 		// assert pathAvoidWalls(level, path.toArray());
 		if (path == null || path.isEmpty()) {
@@ -53,16 +56,18 @@ public final class Wandering {
 		final AI mas = monster.getAI();
 		mas.setWandering(path);
 
-		tryWander(mte, level, true);
+		tryWander(mte, true);
 	}
 
 	/** @return true if frustration peaked and nothing was done about it */
-	static <T> boolean tryWander(AIForAll<T> ai, Level<?> level, boolean wanderAnywhereIfTooMuchFrustrated) {
+	static <T> boolean tryWander(AIForAll<T> ai, boolean wanderAnywhereIfTooMuchFrustrated) {
 		final AI mas = ai.getAnimate().getAI();
 		assert mas.getState() == AIState.WANDERING;
 		if (castSpell(ai))
 			return false;
-		final boolean increaseFrustation = ai.followPath(level, mas, false);
+		final IAnimate animate = ai.getAnimate();
+		final Level<?> level = animate.getLevel();
+		final boolean increaseFrustation = level == null || ai.followPath(level, mas, false);
 		if (increaseFrustation) {
 			mas.incFrustation(false);
 			final boolean tooMuchFrustrated = ai.tooMuchFrustrated();

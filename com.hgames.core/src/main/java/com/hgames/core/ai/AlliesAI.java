@@ -1,7 +1,6 @@
 package com.hgames.core.ai;
 
 import java.util.Collections;
-import java.util.Iterator;
 import java.util.List;
 
 import com.hgames.core.Global;
@@ -13,8 +12,7 @@ import com.hgames.core.monster.AI;
 import com.hgames.core.monster.AI.AIState;
 import com.hgames.core.scheduling.MonsterTurnEvent;
 import com.hgames.core.team.Team;
-import com.hgames.lib.choice.DoublePriorityCell;
-import com.hgames.lib.collection.Union;
+import com.hgames.lib.Exceptions;
 import com.hgames.rhogue.Tags;
 
 import squidpony.squidmath.Coord;
@@ -25,14 +23,48 @@ import squidpony.squidmath.Coord;
  * @author smelC
  * @see MonstersAI
  */
-public class AlliesAI<T> extends AIForAll<T> {
-
-	private static final DoublePriorityCell<IAnimate> PCELL = DoublePriorityCell.createEmpty();
+public final class AlliesAI<T> extends AIForAll<T> {
 
 	private static final Boolean DEBUG = Boolean.FALSE;
 
 	public AlliesAI(MonsterTurnEvent<T> mte) {
 		super(mte.getAnimate(), mte.getGame());
+	}
+
+	/**
+	 * @param level
+	 * @return An {@link IAnimate} who is valid w.r.t
+	 *         {@link #isInvalidHuntingTarget(com.hgames.rhogue.animate.IAnimate)} .
+	 */
+	@Override
+	public /* @Nullable */ IAnimate chooseHuntingTarget() {
+		final List<IAnimate> players = game.getPlayerService().getPlayers(true);
+		final int nbp = players.size();
+		PCELL.clear();
+		/* Consider the target of players */
+		for (int i = 0; i < nbp; i++) {
+			final IAnimate player = players.get(i);
+			final AI pai = player.getAI();
+			switch (pai.getState()) {
+			case HUNTING:
+				final IAnimate hunted = pai.getHunted();
+				if (hunted != null && !isInvalidHuntingTarget(hunted)) {
+					final double prio = huntingPriority(hunted, true);
+					if (0 <= prio && 0 <= 16)
+						PCELL.union(hunted, prio);
+				}
+				continue;
+			case GUARDING:
+			case SLEEPING:
+			case WANDERING:
+				continue;
+			}
+			throw Exceptions.newUnmatchedISE(pai.getState());
+		}
+
+		final IAnimate result = PCELL.get();
+		assert result == null || !isInvalidHuntingTarget(result);
+		return result == null ? super.chooseHuntingTarget() : result;
 	}
 
 	@Override
@@ -68,10 +100,21 @@ public class AlliesAI<T> extends AIForAll<T> {
 		switch (ai.getState()) {
 		case GUARDING:
 			/* Allies never guard, hence fallbacking */
-		case HUNTING:
-			default_();
-			return;
-		case WANDERING:
+		case HUNTING: {
+			final HuntResult hr = hunt(true);
+			switch (hr) {
+			case FRUSTRATED:
+				if (tooMuchFrustrated())
+					wander();
+				return;
+			case HUNTED:
+			case WANDERED:
+				/* Something was done already */
+				return;
+			}
+			throw Exceptions.newUnmatchedISE(hr);
+		}
+		case WANDERING: {
 			final HuntResult hr = hunt(false);
 			switch (hr) {
 			case FRUSTRATED:
@@ -82,7 +125,8 @@ public class AlliesAI<T> extends AIForAll<T> {
 				/* Something was done already */
 				return;
 			}
-			throw Utils.newUnmatchedISE(hr);
+			throw Exceptions.newUnmatchedISE(hr);
+		}
 		case SLEEPING:
 			// TODO CH Wake up if player is nearby
 			/* Easy */
@@ -91,34 +135,22 @@ public class AlliesAI<T> extends AIForAll<T> {
 		throw Utils.newUnmatchedISE(ai.getState());
 	}
 
-	protected void default_() {
-		assert animate.getLevel() != null;
-
-		final HuntResult hr = hunt(true);
-		switch (hr) {
-		case FRUSTRATED:
-			if (tooMuchFrustrated()) {
-				final AI ai = animate.getAI();
-				ai.setWandering(null);
-				wander();
-			}
-			return;
-		case HUNTED:
-		case WANDERED:
-			return;
-		}
-		throw Utils.newUnmatchedISE(hr);
+	@Override
+	protected double huntingPriority(IAnimate enemy, boolean isTargetOfPlayer) {
+		final double base = super.huntingPriority(enemy, isTargetOfPlayer);
+		/* Bias towards the target of players */
+		return base < 0 ? /* invalid */ base : Math.max(0, base - (isTargetOfPlayer ? 3 : 0));
 	}
 
-	private void wander() {
-		final Level<?> level = animate.getLevel();
-		assert level != null;
+	@Override
+	protected void wander() {
+		animate.getAI().setWandering(null);
 		final AI ai = animate.getAI();
 		assert ai.getState() == AIState.WANDERING;
 		List<Coord> path = ai.getPath();
 		if (path != null && !path.isEmpty()) {
 			/* Continue wandering */
-			final boolean peakFrustration = Wandering.tryWander(this, level, false);
+			final boolean peakFrustration = Wandering.tryWander(this, false);
 			if (DEBUG) {
 				Global.infoLog(Tags.AI, animate.toString() + " tried to wander"
 						+ (peakFrustration ? " (and its frustration is peaking)" : ""));
@@ -129,7 +161,7 @@ public class AlliesAI<T> extends AIForAll<T> {
 					if (DEBUG)
 						Global.infoLog(Tags.AI, "but a new path: " + path + " was obtained");
 					ai.setPath(path);
-					Wandering.tryWander(this, level, false);
+					Wandering.tryWander(this, false);
 				} else {
 					if (DEBUG)
 						Global.infoLog(Tags.AI, "and nothing could be done about it");
@@ -146,101 +178,9 @@ public class AlliesAI<T> extends AIForAll<T> {
 				ai.setPath(path);
 				if (DEBUG)
 					Global.infoLog(Tags.AI, animate.toString() + " obtained a new path and is about to wander");
-				Wandering.tryWander(this, level, false);
+				Wandering.tryWander(this, false);
 			}
 		}
-	}
-
-	/**
-	 * @boolean alwaysChangeState To change the AI's state to hunting no matter
-	 *          what. Give false if you wanna keep the AI's existing path in case
-	 *          this method fails.
-	 * @return What was done
-	 */
-	private HuntResult hunt(boolean alwaysChangeState) {
-		final Level<?> level = animate.getLevel();
-		assert level != null;
-		final AI ai = animate.getAI();
-		/* @Nullable */ IAnimate hunted = ai.getHunted();
-		if (isInvalidHuntingTarget(hunted)) {
-			/* No target, or target needs updating */
-			hunted = chooseHuntingTarget(level);
-			if (hunted == null) {
-				/*
-				 * I was supposed to hunt, but could not do it; and no new target is available.
-				 */
-				ai.setWandering(null);
-				wander();
-				/*
-				 * We don't check if wandering was possible, since we have no fallback anyway.
-				 * The caller should think something was done in all cases.
-				 */
-				return HuntResult.WANDERED;
-			}
-			if (alwaysChangeState)
-				ai.startHunting(hunted, true);
-		}
-		assert hunted != null && !isInvalidHuntingTarget(hunted);
-		final boolean frustrated = Hunting.huntTarget(this, ai, hunted);
-		if (frustrated)
-			ai.incFrustation(true);
-		else {
-			/* This resets the frustration. */
-			ai.setHunting(hunted, true, true);
-		}
-		return frustrated ? HuntResult.FRUSTRATED : HuntResult.HUNTED;
-	}
-
-	/**
-	 * @param level
-	 * @return An {@link IAnimate} who is valid w.r.t
-	 *         {@link #isInvalidHuntingTarget(com.hgames.rhogue.animate.IAnimate)} .
-	 */
-	private /* @Nullable */ IAnimate chooseHuntingTarget(Level<?> level) {
-		final Team myTeam = animate.getTeam();
-		final List<IAnimate> players = game.getPlayerService().getPlayers(true);
-		final int nbp = players.size();
-		PCELL.clear();
-		/* Consider the target of players */
-		for (int i = 0; i < nbp; i++) {
-			final IAnimate player = players.get(i);
-			final AI pai = player.getAI();
-			switch (pai.getState()) {
-			case HUNTING:
-				final IAnimate hunted = pai.getHunted();
-				if (hunted != null && !isInvalidHuntingTarget(hunted)) {
-					final double prio = huntingPriority(hunted, true);
-					if (0 <= prio && 0 <= 16)
-						PCELL.union(hunted, prio);
-				}
-				continue;
-			case GUARDING:
-			case SLEEPING:
-			case WANDERING:
-				continue;
-			}
-			throw Utils.newUnmatchedISE(pai.getState());
-		}
-
-		/* Usual algorithm for targets */
-		final Union<Coord> myEnemies = level.getEnemiesOf(myTeam);
-		int roll = -1;
-		final Iterator<Coord> it = myEnemies.iterator();
-		while (it.hasNext() && roll < 32) {
-			roll++;
-			final Coord c = it.next();
-			final IAnimate candidate = level.extras.getWalkerAt(c);
-			if (candidate == null) {
-				Global.errLog(Tags.AI, "Expected to find an enemy of " + animate + " at " + c
-						+ ", but there's no one there. A cache is wrong.");
-				continue;
-			}
-			final double prio = huntingPriority(candidate, false);
-			if (0 <= prio && prio <= 12)
-				PCELL.union(candidate, prio);
-		}
-
-		return PCELL.get();
 	}
 
 	/**
@@ -303,30 +243,5 @@ public class AlliesAI<T> extends AIForAll<T> {
 				Global.infoLog(Tags.AI, animate + " could not find a path to the stair");
 		}
 		return pathToStair;
-	}
-
-	/**
-	 * @param enemy
-	 *            The candidate enemy
-	 * @param isTargetOfPlayer
-	 *            Whether {@code enemy} is targeted by a player.
-	 * @return The priority of hunting enemy. The smaller the better, but >= 0. Or
-	 *         -1 if should be ruled out.
-	 */
-	private double huntingPriority(IAnimate enemy, boolean isTargetOfPlayer) {
-		final double result = animate.toCoord().distance(enemy.toCoord());
-		if (animate.getSightDistance() < result)
-			/* Too far */
-			return -1;
-		if (!hasLOS(animate, enemy))
-			return -1;
-		return Math.max(0, result - (isTargetOfPlayer ? 3 : 0));
-	}
-
-	/**
-	 * @author smelC
-	 */
-	private static enum HuntResult {
-		HUNTED, FRUSTRATED, WANDERED,
 	}
 }

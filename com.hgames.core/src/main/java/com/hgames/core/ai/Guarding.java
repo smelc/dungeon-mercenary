@@ -107,7 +107,7 @@ public class Guarding {
 			 * 'hunted' is closer to the guarded thing than me, let's hunt him!
 			 */
 			mas.startHunting(hunted, false);
-			final boolean frustrated = Hunting.huntTarget(mte, mas);
+			final boolean frustrated = Hunting.huntTarget(mte, mas, mas.getHunted());
 			return !frustrated;
 		}
 	}

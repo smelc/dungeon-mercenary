@@ -3,6 +3,7 @@ package com.hgames.core.ai;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashSet;
+import java.util.Iterator;
 import java.util.LinkedList;
 import java.util.List;
 import java.util.Set;
@@ -53,6 +54,7 @@ import com.hgames.lib.Exceptions;
 import com.hgames.lib.GwtIncompatible;
 import com.hgames.lib.choice.DoublePriorityCell;
 import com.hgames.lib.choice.PriorityCell;
+import com.hgames.lib.collection.Union;
 import com.hgames.lib.collection.Unions;
 import com.hgames.lib.color.Colors;
 import com.hgames.lib.iterator.Iterators;
@@ -85,6 +87,8 @@ public abstract class AIForAll<T> extends SkeletalAI<IAnimate> {
 	private static final DoublePriorityCell<Coord> DPCELL = DoublePriorityCell.createEmpty();
 	private static final SpellKind[] SPELL_KINDS;
 
+	protected static final DoublePriorityCell<IAnimate> PCELL = DoublePriorityCell.createEmpty();
+
 	static {
 		final SpellKind[] sks = SpellKind.values();
 		SPELL_KINDS = new SpellKind[sks.length];
@@ -106,14 +110,42 @@ public abstract class AIForAll<T> extends SkeletalAI<IAnimate> {
 			animate.getAttributes().removeEffect(EffectKind.AIMING);
 	}
 
-	protected abstract void run0();
-
 	public boolean getUnschedule() {
 		return unschedule;
 	}
 
 	public AStarSearch getAStarSearch(Level<?> level) {
 		return level.getMapService().getAStarSearch(animate);
+	}
+
+	@Override
+	public /* @Nullable */ IAnimate chooseHuntingTarget() {
+		final Level<?> level = animate.getLevel();
+		if (level == null)
+			/* Cannot do */
+			return null;
+
+		PCELL.clear();
+		final Union<Coord> enemies = level.getEnemiesOf(animate.getTeam());
+		int roll = -1;
+		final Iterator<Coord> it = enemies.iterator();
+		while (it.hasNext() && roll < 32) {
+			roll++;
+			final Coord c = it.next();
+			final IAnimate candidate = level.extras.getWalkerAt(c);
+			if (candidate == null) {
+				Global.errLog(Tags.AI, "Expected to find an enemy of " + animate + " at " + c
+						+ ", but there's no one there. A cache is wrong.");
+				continue;
+			}
+			if (isInvalidHuntingTarget(candidate))
+				continue;
+			final double prio = huntingPriority(candidate, false);
+			if (0 <= prio && prio <= 12)
+				PCELL.union(candidate, prio);
+		}
+
+		return PCELL.get();
 	}
 
 	/**
@@ -585,6 +617,72 @@ public abstract class AIForAll<T> extends SkeletalAI<IAnimate> {
 		final PotionSolver<T> solver = new PotionSolver<>(game, animate, chosen, PotionActionKind.DRINK, false, false);
 		solver.solve();
 		return true;
+	}
+
+	/**
+	 * @boolean alwaysChangeState To change the AI's state to hunting no matter
+	 *          what. Give false if you wanna keep the AI's existing path in case
+	 *          this method fails.
+	 * @return What was done
+	 */
+	protected HuntResult hunt(boolean alwaysChangeState) {
+		final Level<?> level = animate.getLevel();
+		assert level != null;
+		final AI ai = animate.getAI();
+		/* @Nullable */ IAnimate hunted = ai.getHunted();
+		if (isInvalidHuntingTarget(hunted)) {
+			/* No target, or target needs updating */
+			hunted = chooseHuntingTarget();
+			if (hunted == null) {
+				/*
+				 * I was supposed to hunt, but could not do it; and no new target is available.
+				 */
+				wander();
+				/*
+				 * We don't check if wandering was possible, since we have no fallback anyway.
+				 * The caller should think something was done in all cases.
+				 */
+				return HuntResult.WANDERED;
+			}
+			assert !isInvalidHuntingTarget(hunted);
+			if (alwaysChangeState)
+				ai.startHunting(hunted, true);
+		}
+		assert hunted != null && !isInvalidHuntingTarget(hunted);
+		final boolean frustrated = Hunting.huntTarget(this, ai, hunted);
+		if (frustrated)
+			ai.incFrustation(true);
+		else {
+			/* This resets the frustration. */
+			ai.setHunting(hunted, true, true);
+		}
+		return frustrated ? HuntResult.FRUSTRATED : HuntResult.HUNTED;
+	}
+
+	protected abstract void run0();
+
+	/** Does a default action */
+	protected void wander() {
+		Wandering.tryWander(this, false);
+	}
+
+	/**
+	 * @param enemy
+	 *            The candidate enemy
+	 * @param isTargetOfPlayer
+	 *            Whether {@code enemy} is targeted by a player.
+	 * @return The priority of hunting enemy. The smaller the better, but >= 0. Or
+	 *         -1 if should be ruled out.
+	 */
+	protected double huntingPriority(IAnimate enemy, boolean isTargetOfPlayer) {
+		final double result = animate.toCoord().distance(enemy.toCoord());
+		if (animate.getSightDistance() < result)
+			/* Too far */
+			return -1;
+		if (!hasLOS(animate, enemy))
+			return -1;
+		assert 0 <= result;
+		return result;
 	}
 
 	/**
@@ -1194,5 +1292,12 @@ public abstract class AIForAll<T> extends SkeletalAI<IAnimate> {
 			}
 			throw Utils.newUnmatchedISE(mk);
 		}
+	}
+
+	/**
+	 * @author smelC
+	 */
+	protected static enum HuntResult {
+		HUNTED, FRUSTRATED, WANDERED,
 	}
 }

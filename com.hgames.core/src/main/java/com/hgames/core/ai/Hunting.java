@@ -66,16 +66,13 @@ public class Hunting {
 		tryHunting(mte, mas);
 	}
 
-	/** @return Whether frustration must be increased. */
-	static <T> boolean huntTarget(AIForAll<T> mte, AI mas) {
-		return huntTarget(mte, mas, mas.getHunted());
-	}
-
 	/**
 	 * @return Whether frustration must be increased. Something may have been done
 	 *         nevertheless.
 	 */
 	static <T> boolean huntTarget(AIForAll<T> mte, PathHolder mas, IAnimate hunted) {
+		assert !mte.isInvalidHuntingTarget(hunted);
+
 		if (mte.tryDrinkPotion())
 			return false;
 
@@ -83,7 +80,7 @@ public class Hunting {
 		final Level<?> level = monster.getLevel();
 		if (level == null) {
 			Global.errLog(Tags.AI,
-					"Unexpecteds state in " + Hunting.class.getSimpleName() + "::tryHunting0: monster has no Level");
+					"Unexpecteds state in " + Hunting.class.getSimpleName() + "::huntingTarget: monster has no Level");
 			return false;
 		}
 
@@ -270,7 +267,7 @@ public class Hunting {
 
 	static <T> void tryHunting(AIForAll<T> aif, AI ai) {
 		assert ai.getState() == AIState.HUNTING;
-		boolean increaseFrustration = huntTarget(aif, ai);
+		boolean increaseFrustration = huntTarget(aif, ai, ai.getHunted());
 		if (!increaseFrustration) {
 			/* Is there another reason to increase the frustration ? */
 
