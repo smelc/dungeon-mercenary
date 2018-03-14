@@ -144,7 +144,7 @@ public class MapInputListener extends InputListener {
 					/* Cancel throw */
 					gextras.turnPathChoosingModeOFF();
 				} else
-					gextras.resolvePathChoosingMode();
+					GameInputProcessor.resolvePathChoosingMode(game);
 			}
 		}
 	}
@@ -279,7 +279,7 @@ public class MapInputListener extends InputListener {
 	private void touchUpOnPlayer(IAnimate player) {
 		assert !player.isDead();
 		if (game.getExtras().isInPathChoosingMode()) {
-			GameInputProcessor.resolveThrowModeOnCaster(game);
+			GameInputProcessor.resolvePathChoosingMode(game);
 		} else {
 			/* Nothing done for now */
 		}

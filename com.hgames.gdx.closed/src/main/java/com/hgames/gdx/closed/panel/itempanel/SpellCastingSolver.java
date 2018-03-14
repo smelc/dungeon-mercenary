@@ -184,7 +184,7 @@ public final class SpellCastingSolver<U> extends ThrowableItemSolver<U, Spell> {
 	}
 
 	@Override
-	public boolean requiresConfirmationWhenAppliedAtItself() {
+	public boolean requiresConfirmationWhenAppliedAt(IAnimate animate) {
 		switch (item.getSpellKind()) {
 		case DRAGON_BREATH:
 		case FINGER_OF_DEATH:
@@ -198,16 +198,20 @@ public final class SpellCastingSolver<U> extends ThrowableItemSolver<U, Spell> {
 		case QUIETUS:
 		case SLOWNESS:
 		case UNDEAD_SLAYING:
-		case VAMPIRISM:
-			return true;
+			/* Because it is negative */
+			return animate.getTeam().allies(ae.getTeam(), true);
+		case HEALTH:
+		case PROTECTION:
+			/* Because it is positive */
+			return animate.getTeam().adversaries(ae.getTeam());
 		case BLOOD_LUST:
 		case CRUMBLE_WALL:
 		case FORCE:
-		case HEALTH:
 		case LAY_EGG:
-		case PROTECTION:
 		case RAISE_SKELETON:
 		case TELEPORTATION:
+		case VAMPIRISM:
+			/* Because it is ambiguous */
 			return false;
 		}
 		throw Utils.newUnmatchedISE(item.getSpellKind());

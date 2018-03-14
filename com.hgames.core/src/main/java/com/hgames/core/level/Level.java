@@ -1537,6 +1537,7 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 	}
 
 	public final IMapCell getMapCellAt(Coord c) {
+		assert c != null;
 		return getMapCellAt(c.x, c.y);
 	}
 

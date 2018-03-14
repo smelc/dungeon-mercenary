@@ -110,7 +110,7 @@ public final class DescriptionSolver implements PathChoosingSolver {
 	}
 
 	@Override
-	public final boolean requiresConfirmationWhenAppliedAtItself() {
+	public final boolean requiresConfirmationWhenAppliedAt(IAnimate animate) {
 		return false;
 	}
 

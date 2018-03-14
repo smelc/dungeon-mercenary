@@ -14,11 +14,11 @@ import com.hgames.core.CurrentlyMoving;
 import com.hgames.core.Global;
 import com.hgames.core.IKeysInterpretation;
 import com.hgames.core.IKeysInterpretation.Action;
-import com.hgames.core.attack.attacker.IAttacker;
 import com.hgames.core.PathChoosingMode;
 import com.hgames.core.PathChoosingSolver;
 import com.hgames.core.SerifFontUser;
 import com.hgames.core.Utils;
+import com.hgames.core.attack.attacker.IAttacker;
 import com.hgames.core.command.Command;
 import com.hgames.core.effect.Effect;
 import com.hgames.core.effect.EffectKind;
@@ -28,6 +28,7 @@ import com.hgames.core.game.IGame;
 import com.hgames.core.game.InputService;
 import com.hgames.core.gridelement.Attributes;
 import com.hgames.core.gridelement.IAnimate;
+import com.hgames.core.gridelement.UnsafeMapCell;
 import com.hgames.core.item.DistanceItem;
 import com.hgames.core.item.spell.Spell;
 import com.hgames.core.messages.IMessages;
@@ -149,14 +150,8 @@ public class GameInputProcessor implements InputProcessor {
 
 				final PathChoosingMode tw = game.getThrowMode();
 
-				if (tw != null && Keys.ENTER == keycode) {
-					if (tw.impactPoint != null & tw.impactPoint.equals(ps.getPlayerWhoseTurnItIs().toCoord())) {
-						return resolveThrowModeOnCaster(game);
-					} else {
-						game.getExtras().resolvePathChoosingMode();
-						return true;
-					}
-				}
+				if (tw != null && Keys.ENTER == keycode)
+					return resolvePathChoosingMode(game);
 
 				if (Keys.NUMPAD_5 == keycode) {
 					/* Disallowed when 'lost' */
@@ -778,7 +773,7 @@ public class GameInputProcessor implements InputProcessor {
 	}
 
 	/** @return Whether it was handled */
-	public static boolean resolveThrowModeOnCaster(GDXGame game) {
+	public static boolean resolvePathChoosingMode(GDXGame game) {
 		final PathChoosingMode throwMode = game.getThrowMode();
 		final PathChoosingSolver solver = throwMode == null ? null : throwMode.getSolver();
 		if (throwMode == null || solver == null) {
@@ -787,7 +782,11 @@ public class GameInputProcessor implements InputProcessor {
 			return false;
 		}
 		final Object source = solver.getSource();
-		if (solver.requiresConfirmationWhenAppliedAtItself() && source instanceof DistanceItem) {
+		final Coord impactPoint = throwMode.impactPoint;
+		final IAnimate doer = solver.getDoer();
+		assert doer.isPlayer();
+		final IAnimate target = UnsafeMapCell.getWalker(doer.getLevel().getMapCellAt(impactPoint));
+		if (target != null && solver.requiresConfirmationWhenAppliedAt(target) && source instanceof DistanceItem) {
 			/* Ask confirmation */
 			final YesNoPanel panel = new YesNoPanel(game, game.getSerifFont(SerifFontUser.IN_GAME_MENU)) {
 				@Override
@@ -809,8 +808,7 @@ public class GameInputProcessor implements InputProcessor {
 				}
 			};
 			final ColoredStringList<Color> text = ColoredStringList.create();
-			text.addText(
-					game.getGlobal().messages.areYouSureYouWantToThrowCastOnYourself((DistanceItem) source));
+			text.addText(game.getGlobal().messages.areYouSureYouWantToThrowCastOn(doer, (DistanceItem) source, target));
 			panel.init(false, text);
 			game.getMenusManager().openMenuAtMapTopWhat(panel, true, Direction.NONE);
 		} else {

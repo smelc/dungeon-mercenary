@@ -139,7 +139,7 @@ public interface IMessages extends com.hgames.rhogue.messages.IMessages {
 
 	public String cancelThrow();
 
-	public String areYouSureYouWantToThrowCastOnYourself(DistanceItem tosi);
+	public String areYouSureYouWantToThrowCastOn(IAnimate doer, DistanceItem tosi, IAnimate target);
 
 	public String isThatOkayWithYou();
 

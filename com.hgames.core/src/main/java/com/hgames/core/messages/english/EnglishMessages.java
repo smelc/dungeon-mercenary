@@ -457,7 +457,7 @@ public final class EnglishMessages extends MessagesSkeleton {
 	}
 
 	@Override
-	public String areYouSureYouWantToThrowCastOnYourself(DistanceItem tosi) {
+	public String areYouSureYouWantToThrowCastOn(IAnimate doer, DistanceItem tosi, IAnimate target) {
 		final StringBuilder result = new StringBuilder();
 		result.append("Are you sure you want to ");
 		switch (tosi.getDistanceItemKind()) {
@@ -467,14 +467,23 @@ public final class EnglishMessages extends MessagesSkeleton {
 			break;
 		case POTION:
 			final Potion potion = (Potion) tosi;
-			result.append("throw this " + en_presentPotion(potion) + " potion ");
+			result.append("throw this " + en_presentPotion(potion) + " potion");
 			break;
 		case SPELL:
 			final Spell spell = (Spell) tosi;
 			result.append("cast " + en_presentSpellKind(spell.getSpellKind()));
 			break;
 		}
-		result.append(" on yourself ?");
+		result.append(" on ");
+		if (doer == target)
+			result.append("yourself");
+		else if (target.isPlayer())
+			result.append("the other player");
+		else if (doer.getTeam().allies(target.getTeam(), true))
+			result.append("your " + presentMonsterKind(target.getMonsterKind()) + " ally");
+		else
+			result.append("this " + presentMonsterKind(target.getMonsterKind()) + " enemy");
+		result.append("?");
 		return result.toString();
 	}
 

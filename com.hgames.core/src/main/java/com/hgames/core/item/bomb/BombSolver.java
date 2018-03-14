@@ -115,12 +115,13 @@ public abstract class BombSolver<U> extends ThrowableItemSolver<U, Bomb> {
 	}
 
 	@Override
-	public boolean requiresConfirmationWhenAppliedAtItself() {
+	public boolean requiresConfirmationWhenAppliedAt(IAnimate target) {
 		switch (item.getBombKind()) {
 		case DYNAMITE:
 		case PARALYSIS:
 		case POISON:
-			return true;
+			/* Because all bombs are negative */
+			return target.getTeam().allies(planter.getTeam(), true);
 		}
 		throw Utils.newUnmatchedISE(item.getBombKind());
 	}

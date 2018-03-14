@@ -38,7 +38,7 @@ public interface PathChoosingSolver {
 
 	public boolean rayIsOnlyStoppedByWalls();
 
-	public abstract boolean requiresConfirmationWhenAppliedAtItself();
+	public abstract boolean requiresConfirmationWhenAppliedAt(IAnimate target);
 
 	public abstract String getCancelMessage(IMessages msgs);
 
@@ -58,10 +58,12 @@ public interface PathChoosingSolver {
 	 */
 	public boolean isTurnConsumed();
 
+	/** @author smelC */
 	public enum ThrowableOrSpellTarget {
 		ALLY, ALLY_OR_ITSELF, BURIED, DESCRIPTIBLE, ENEMY, NONE, WALL
 	}
 
+	/** @author smelC */
 	public enum PathChoosingSolverKind {
 		DESCRIPTION, BOMB_THROWER, POTION_THROWER,
 		/** The kind corresponding to {@code SpellCastingSolver} */

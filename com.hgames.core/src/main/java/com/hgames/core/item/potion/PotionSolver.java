@@ -152,20 +152,22 @@ public class PotionSolver<T> extends ThrowableItemSolver<T, Potion> {
 	}
 
 	@Override
-	public boolean requiresConfirmationWhenAppliedAtItself() {
+	public boolean requiresConfirmationWhenAppliedAt(IAnimate animate) {
 		switch (item) {
 		case FURY:
 		case HEALTH:
 		case LIFE:
-		case MANY_COLORS:
 		case POISON_IMMUNITY:
 		case TELEPATHY:
 		case STONE_HEART:
-			// Because it'd be more standard to drink it
-			return true;
+			/* Because it is positive */
+			return ae.getTeam().adversaries(animate.getTeam());
 		case NEGATION:
-			// Because it's negative
-			return true;
+			/* Because it is negative */
+			return ae.getTeam().allies(animate.getTeam(), true);
+		case MANY_COLORS:
+			/* Because it is ambiguous */
+			return false;
 		}
 		throw Utils.newUnmatchedISE(item);
 	}
