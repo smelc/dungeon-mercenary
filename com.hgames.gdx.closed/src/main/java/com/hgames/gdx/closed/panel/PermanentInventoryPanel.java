@@ -43,6 +43,7 @@ import com.hgames.core.item.potion.Potion;
 import com.hgames.core.item.ring.Ring;
 import com.hgames.core.item.spell.Spell;
 import com.hgames.core.item.spell.Spell.SpellKind;
+import com.hgames.core.item.spell.SpellColorClient;
 import com.hgames.core.panel.IPermanentInventoryPanel;
 import com.hgames.core.ui.ToggableMenu;
 import com.hgames.gdx.Disposables;
@@ -566,7 +567,7 @@ public class PermanentInventoryPanel extends Actor implements IPermanentInventor
 		final Float y = spellToY.get(spell);
 		if (y == null)
 			return;
-		IColor color = spell.getSpellKind().getIColor();
+		IColor color = spell.getSpellKind().getIColor(SpellColorClient.COOLDOWN_END_ANIMATION);
 		if (color == null) {
 			assert false;
 			color = Colors.WHITE;

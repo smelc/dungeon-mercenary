@@ -1,7 +1,7 @@
 package com.hgames.core.messages.english;
 
 import java.util.ArrayList;
-import java.util.Collection;
+import java.util.EnumSet;
 import java.util.Iterator;
 import java.util.List;
 
@@ -43,6 +43,7 @@ import com.hgames.core.item.shield.Shield;
 import com.hgames.core.item.shield.Shield.ShieldKind;
 import com.hgames.core.item.spell.Spell;
 import com.hgames.core.item.spell.Spell.SpellKind;
+import com.hgames.core.item.spell.SpellColorClient;
 import com.hgames.core.item.weapon.IWeaponDamage;
 import com.hgames.core.item.weapon.Weapon;
 import com.hgames.core.item.weapon.Weapon.RangedWeaponKind;
@@ -338,24 +339,29 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 			}
 		}
 		if (attrs != null && attrs.hasSpellBook()) {
-			if (!result.isEmpty())
-				result.addEmptyLine();
 			final SpellBook spellBook = animate.getAttributes().getSpellBook();
 			assert spellBook != null; // By attrs.hasSpellBook
-			final Collection<Spell> spells = spellBook.getSpells();
-			final int nbSpells = spells.size();
+			final EnumSet<SpellKind> toDescribe = EnumSet.noneOf(SpellKind.class);
+			for (SpellKind sk : SpellKind.values()) {
+				if (!sk.shouldBeListedInMonstersDescription())
+					continue;
+				if (spellBook.hasSpell(sk))
+					toDescribe.add(sk);
+			}
+			final int nbSpells = toDescribe.size();
 			if (0 < nbSpells) {
+				result.addEmptyLine();
 				result.addText("This monster can cast ");
-				final Iterator<Spell> it = spells.iterator();
+				final Iterator<SpellKind> it = toDescribe.iterator();
 				if (1 < nbSpells)
 					result.addText("the following spells: ");
 				int i = 0;
 				while (it.hasNext()) {
-					final Spell spell = it.next();
-					final /* @Nullable */ SpellKind spellKind = spell.getSpellKind();
-					if (spellKind == null)
-						/* A blank spell */
+					final SpellKind spellKind = it.next();
+					if (spellKind == null) {
+						assert false;
 						continue;
+					}
 					if (0 < i) {
 						if (it.hasNext())
 							result.addText(", ");
@@ -365,7 +371,8 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 						else
 							result.addText(", and ");
 					}
-					result.addColoredText(messages.en_presentSpellKind(spellKind), spellKind.getIColor());
+					result.addColoredText(messages.en_presentSpellKind(spellKind),
+							spellKind.getIColor(SpellColorClient.TEXT));
 					i++;
 				}
 				result.addText(".");

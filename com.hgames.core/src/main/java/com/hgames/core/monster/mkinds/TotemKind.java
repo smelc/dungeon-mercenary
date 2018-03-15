@@ -1,15 +1,15 @@
 package com.hgames.core.monster.mkinds;
 
 import com.hgames.core.Colors;
-import com.hgames.core.item.spell.Spell.SpellKind;
 import com.hgames.core.monster.MKind;
 import com.hgames.lib.Exceptions;
 import com.hgames.lib.color.IColor;
 
 /**
+ * The different kinds of totems.
+ * 
  * @author smelC
  */
-// FIXME Move me to Monsters
 public enum TotemKind {
 	FURY, REGENERATION, SLOWNESS, HASTE, TOUGHNESS;
 
@@ -20,7 +20,7 @@ public enum TotemKind {
 		case REGENERATION:
 			return Colors.LIFE;
 		case SLOWNESS:
-			return SpellKind.SLOWNESS.getIColor();
+			return Colors.SLOWNESS;
 		case HASTE:
 			return Colors.HASTE;
 		case TOUGHNESS:

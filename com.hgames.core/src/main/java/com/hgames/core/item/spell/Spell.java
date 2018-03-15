@@ -26,6 +26,13 @@ import com.hgames.rhogue.Tags;
  */
 public interface Spell extends Item, ItemWithRunics, DistanceItem, Serializable {
 
+	public Spell boost();
+
+	@Override
+	public Spell deepClone();
+
+	public void drain();
+
 	/**
 	 * @return The spell's kind or null for a blank spell.
 	 */
@@ -40,8 +47,6 @@ public interface Spell extends Item, ItemWithRunics, DistanceItem, Serializable 
 	 *         believe).
 	 */
 	public int getEffectiveLevel();
-
-	public void drain();
 
 	public void recordCast(IAnimate caster);
 
@@ -63,8 +68,6 @@ public interface Spell extends Item, ItemWithRunics, DistanceItem, Serializable 
 	/** The spell's radius or anything negative if irrelevant */
 	public int getRadius();
 
-	public Spell boost();
-
 	public boolean isReady();
 
 	public boolean isBlank();
@@ -79,9 +82,6 @@ public interface Spell extends Item, ItemWithRunics, DistanceItem, Serializable 
 	public boolean tickTurn(int manyColorsLevel, /* @Nullable */ MutableInt manyColorsContribution);
 
 	public IColor toOffensiveColor();
-
-	@Override
-	public Spell deepClone();
 
 	/**
 	 * @author smelC
@@ -104,6 +104,39 @@ public interface Spell extends Item, ItemWithRunics, DistanceItem, Serializable 
 				if (nbVariation != 1)
 					Global.errLog(Tags.GAME, "Unexpected number of boost variation for " + sk + ": " + nbVariation);
 			}
+
+			for (SpellKind sk : SpellKind.values())
+				// Check assertion in getIColor
+				sk.getIColor(null);
+		}
+
+		public boolean canBeGenerated() {
+			switch (this) {
+			case BLOOD_LUST:
+			case CRUMBLE_WALL:
+			case FINGER_OF_DEATH:
+			case LAY_EGG:
+				return false;
+			case DRAGON_BREATH:
+			case DRAGON_SLAYING:
+			case FIREBOLT:
+			case FORCE:
+			case HEALTH:
+			case LIGHTNING:
+			case MAGIC_DRAIN:
+			case ORC_N_GOBS_N_TROLLS_SLAYING:
+			case PARALYSIS:
+			case POISON:
+			case PROTECTION:
+			case QUIETUS:
+			case RAISE_SKELETON:
+			case SLOWNESS:
+			case TELEPORTATION:
+			case UNDEAD_SLAYING:
+			case VAMPIRISM:
+				return true;
+			}
+			throw Utils.newUnmatchedISE(this);
 		}
 
 		/**
@@ -243,6 +276,12 @@ public interface Spell extends Item, ItemWithRunics, DistanceItem, Serializable 
 			throw Utils.newUnmatchedISE(this);
 		}
 
+		public IColor getIColor(@SuppressWarnings("unused") SpellColorClient client) {
+			final IColor result = getIColor0();
+			assert result.getAlpha() == 255;
+			return result;
+		}
+
 		public boolean cooldownVaries() {
 			switch (this) {
 			case BLOOD_LUST:
@@ -361,13 +400,6 @@ public interface Spell extends Item, ItemWithRunics, DistanceItem, Serializable 
 			throw Utils.newUnmatchedISE(this);
 		}
 
-		/**
-		 * @return Whether this spell needs a line of sight to be cast.
-		 */
-		public boolean needLOS() {
-			return toBeamSpellKind() != null || toProjectileSpellKind() != null;
-		}
-
 		public boolean isRemovedByNegationPotion(boolean ownerIsPlayer) {
 			switch (this) {
 			case DRAGON_BREATH:
@@ -398,6 +430,13 @@ public interface Spell extends Item, ItemWithRunics, DistanceItem, Serializable 
 				return true;
 			}
 			throw Utils.newUnmatchedISE(this);
+		}
+
+		/**
+		 * @return Whether this spell needs a line of sight to be cast.
+		 */
+		public boolean needLOS() {
+			return toBeamSpellKind() != null || toProjectileSpellKind() != null;
 		}
 
 		public BeamSpellKind toBeamSpellKind() {
@@ -467,18 +506,47 @@ public interface Spell extends Item, ItemWithRunics, DistanceItem, Serializable 
 			throw Utils.newUnmatchedISE(this);
 		}
 
-		public IColor getIColor() {
+		public boolean shouldBeListedInMonstersDescription() {
+			switch (this) {
+			case LAY_EGG:
+				return false;
+			case BLOOD_LUST:
+			case CRUMBLE_WALL:
+			case DRAGON_BREATH:
+			case DRAGON_SLAYING:
+			case FINGER_OF_DEATH:
+			case FIREBOLT:
+			case FORCE:
+			case HEALTH:
+			case LIGHTNING:
+			case MAGIC_DRAIN:
+			case ORC_N_GOBS_N_TROLLS_SLAYING:
+			case PARALYSIS:
+			case POISON:
+			case PROTECTION:
+			case QUIETUS:
+			case RAISE_SKELETON:
+			case SLOWNESS:
+			case TELEPORTATION:
+			case UNDEAD_SLAYING:
+			case VAMPIRISM:
+				return true;
+			}
+			throw Exceptions.newUnmatchedISE(this);
+		}
+
+		private IColor getIColor0() {
 			switch (this) {
 			case BLOOD_LUST:
 			case CRUMBLE_WALL:
 			case LAY_EGG:
-				// Not shown
 				return Colors.WHITE;
+			case FINGER_OF_DEATH:
+				/* Delegate to QUIETUS */
+				return SpellKind.QUIETUS.getIColor0();
 			case DRAGON_BREATH:
 			case FIREBOLT:
 				return Colors.RED;
-			case FINGER_OF_DEATH:
-				return Colors.BLACK;
 			case HEALTH:
 				return Potion.HEALTH.getIColor();
 			case MAGIC_DRAIN:
@@ -501,35 +569,6 @@ public interface Spell extends Item, ItemWithRunics, DistanceItem, Serializable 
 			case QUIETUS:
 			case VAMPIRISM:
 				return RunicKind.ofSpellKind(this).getColor();
-			}
-			throw Utils.newUnmatchedISE(this);
-		}
-
-		public boolean canBeGenerated() {
-			switch (this) {
-			case BLOOD_LUST:
-			case CRUMBLE_WALL:
-			case FINGER_OF_DEATH:
-			case LAY_EGG:
-				return false;
-			case DRAGON_BREATH:
-			case DRAGON_SLAYING:
-			case FIREBOLT:
-			case FORCE:
-			case HEALTH:
-			case LIGHTNING:
-			case MAGIC_DRAIN:
-			case ORC_N_GOBS_N_TROLLS_SLAYING:
-			case PARALYSIS:
-			case POISON:
-			case PROTECTION:
-			case QUIETUS:
-			case RAISE_SKELETON:
-			case SLOWNESS:
-			case TELEPORTATION:
-			case UNDEAD_SLAYING:
-			case VAMPIRISM:
-				return true;
 			}
 			throw Utils.newUnmatchedISE(this);
 		}

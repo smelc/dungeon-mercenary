@@ -47,6 +47,7 @@ import com.hgames.core.item.spell.Spell;
 import com.hgames.core.item.spell.Spell.BeamSpellKind;
 import com.hgames.core.item.spell.Spell.ProjectileSpellKind;
 import com.hgames.core.item.spell.Spell.SpellKind;
+import com.hgames.core.item.spell.SpellColorClient;
 import com.hgames.core.item.weapon.IWeaponDamage;
 import com.hgames.core.level.BarrelKind;
 import com.hgames.core.level.ILevelFovService;
@@ -554,7 +555,7 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 				.equals(attackerLevel.getFovService().visibleByPlayersFOV(targetCoord));
 		if (targetVisible) {
 			final IAnimation animation = IAnimation.Sequence.createNineCircleGradient(attackerLevel, targetCoord,
-					spell.getSpellKind().getIColor(), Colors.WHITE, false);
+					spell.getSpellKind().getIColor(SpellColorClient.BEAM_OR_TINT), Colors.WHITE, false);
 			if (spellTarget != null)
 				animation.setLockInputAndIgnoreScheduling();
 			addAnimation(animation);
@@ -1231,19 +1232,20 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 
 	private void addTeleportationAnimation(Coord c) {
 		if (attacker.hasLevel())
-			addAnimation(new IAnimation.Tint(attacker, c, SpellKind.TELEPORTATION.getIColor(), false));
+			addAnimation(new IAnimation.Tint(attacker, c,
+					SpellKind.TELEPORTATION.getIColor(SpellColorClient.BEAM_OR_TINT), false));
 		else
 			assert false;
 	}
 
 	protected boolean solveSlowness() {
-		final IColor c = SpellKind.SLOWNESS.getIColor();
-		final IColor opaquec = ImmutableIColor.setAlpha(c, 255);
-		final IAnimate affected = genericSolveOffensiveBeamSpell(c, EffectKind.SLOWNESS, true);
+		final SpellKind sk = SpellKind.SLOWNESS;
+		final IAnimate affected = genericSolveOffensiveBeamSpell(sk.getIColor(SpellColorClient.BEAM_OR_TINT),
+				EffectKind.SLOWNESS, true);
 		if (affected == null)
 			return false;
 		if (visibleByPlayersFOV(affected))
-			addInfo(game.getMessages().theFooIsSlowedDownAsAPurpleHaze(affected), opaquec);
+			addInfo(game.getMessages().theFooIsSlowedDownAsAPurpleHaze(affected), sk.getIColor(SpellColorClient.TEXT));
 		return true;
 	}
 
@@ -1352,7 +1354,8 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 	 */
 	private boolean teleport(final IAnimate teleported, final Coord dest) {
 		final IColor white = Colors.WHITE;
-		final IColor icolor = SpellKind.TELEPORTATION.getIColor();
+		final IColor textColor = SpellKind.TELEPORTATION.getIColor(SpellColorClient.TEXT);
+		final IColor tintColor = SpellKind.TELEPORTATION.getIColor(SpellColorClient.BEAM_OR_TINT);
 		@SuppressWarnings("unchecked")
 		final Level<T> levelAtStart = (Level<T>) teleported.getLevel();
 		if (levelAtStart == null) {
@@ -1374,7 +1377,8 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 				}
 				final IMessages messages = game.getMessages();
 				if (disappearanceVisible)
-					game.getMessageService().write(messages.theFooTeleportsInABlueHaze(teleported, true, true), icolor);
+					game.getMessageService().write(messages.theFooTeleportsInABlueHaze(teleported, true, true),
+							textColor);
 				/*
 				 * Recall that MonsterTurnEvent will take care of unscheduling me if
 				 * teleportation is being casted by a monster. Else see (Z).
@@ -1395,7 +1399,7 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 							if (game.getExtras().visibleFromAPlayer(levelAtStart, dest))
 								game.getMessageService().write(
 										messages.theFooTeleportsInABlueHaze(teleported, false, disappearanceVisible),
-										icolor);
+										textColor);
 							/* Reschedule */
 							if (!teleported.isPlayer())
 								game.getScheduler().schedule(new MonsterTurnEvent<T>(game, teleported));
@@ -1409,7 +1413,7 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 								if (!added2) {
 									/* This is really bad */
 									game.getMessageService().write(
-											"You so badly miss your spell of teleportation that you die", icolor);
+											"You so badly miss your spell of teleportation that you die", textColor);
 									teleported.kill();
 								}
 							} else
@@ -1425,7 +1429,8 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 				} else {
 					if (reappearitionVisibleFromPlayer) {
 						final IAnimation reappear = reappearitionVisibleFromPlayer
-								? IAnimation.Sequence.createNineCircleGradient(levelAtStart, dest, icolor, white, false)
+								? IAnimation.Sequence.createNineCircleGradient(levelAtStart, dest, tintColor, white,
+										false)
 								: new IAnimation.Nop(0f);
 						reappear.setPost(reappearition);
 						final boolean set = reappear.setLockInputAndIgnoreScheduling();
@@ -1439,7 +1444,7 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 		};
 		if (disappearanceVisible) {
 			final IAnimation disappear = IAnimation.Sequence.createNineCircleGradient(levelAtStart,
-					teleported.toCoord(), white, icolor, false);
+					teleported.toCoord(), white, tintColor, false);
 			disappear.setPost(disparition);
 			final boolean set = disappear.setLockInputAndIgnoreScheduling();
 			assert set;
@@ -1493,6 +1498,8 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 	}
 
 	/**
+	 * @param the
+	 *            color, used for tinting/beam
 	 * @param tek
 	 *            The effect to put on the target, if non-{@code null}.
 	 * @return The enemy on which the spell was cast, if any. Note that, the spell

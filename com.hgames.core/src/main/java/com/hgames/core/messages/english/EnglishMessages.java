@@ -61,6 +61,7 @@ import com.hgames.core.item.spell.Spell.BeamSpellKind;
 import com.hgames.core.item.spell.Spell.ProjectileSpellKind;
 import com.hgames.core.item.spell.Spell.SpellActionKind;
 import com.hgames.core.item.spell.Spell.SpellKind;
+import com.hgames.core.item.spell.SpellColorClient;
 import com.hgames.core.item.weapon.Weapon;
 import com.hgames.core.item.weapon.Weapon.WeaponKind;
 import com.hgames.core.level.BarrelKind;
@@ -520,7 +521,7 @@ public final class EnglishMessages extends MessagesSkeleton {
 			result.append("A blank spell cannot be cast.", null);
 		else {
 			result.append("You cannot cannot this spell of ", null);
-			result.append(presentSpellKind(sk), sk.getIColor());
+			result.append(presentSpellKind(sk), sk.getIColor(SpellColorClient.TEXT));
 			result.append(" yet. It will be available in ", null);
 			result.appendInt(cooldown, null);
 			result.append(" turn" + (cooldown != 1 ? "s" : "") + ".", null);
@@ -1813,7 +1814,7 @@ public final class EnglishMessages extends MessagesSkeleton {
 	public IColoredString<IColor> yourSpellIsReady(SpellKind sk) {
 		final IColoredString<IColor> result = IColoredString.Impl.create();
 		result.append("Your spell of ", null);
-		result.append(presentSpellKind(sk), sk.getIColor());
+		result.append(presentSpellKind(sk), sk.getIColor(SpellColorClient.TEXT));
 		result.append(" is ready.", null);
 		return result;
 	}
@@ -4080,7 +4081,7 @@ public final class EnglishMessages extends MessagesSkeleton {
 			buf.appendInt(Math.abs(level), null);
 			buf.append(' ');
 		}
-		buf.append(kind, colorSpell ? (sk == null ? Colors.WHITE : sk.getIColor()) : null);
+		buf.append(kind, colorSpell ? (sk == null ? Colors.WHITE : sk.getIColor(SpellColorClient.TEXT)) : null);
 		buf.append(" spell");
 		return buf;
 	}

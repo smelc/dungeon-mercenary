@@ -147,7 +147,7 @@ public class LevelGeneratorTest {
 							final MKind mkind = monster.getMonsterKind();
 							generatedMonsters.add(mkind);
 							assert !uniques.contains(mkind) || generatedMonsters.count(mkind) <= 1 : mkind
-									+ " is not unique";
+									+ " is not unique, it got generated " + generatedMonsters.count(mkind) + " times";
 							mmset.add(mkind);
 						}
 						if (!monsters.isEmpty())

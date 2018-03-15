@@ -19,6 +19,7 @@ import com.hgames.core.item.IRunic.RunicKind;
 import com.hgames.core.item.spell.Spell;
 import com.hgames.core.item.spell.Spell.ProjectileSpellKind;
 import com.hgames.core.item.spell.Spell.SpellKind;
+import com.hgames.core.item.spell.SpellColorClient;
 import com.hgames.core.item.weapon.IWeaponDamage;
 import com.hgames.core.messages.IDescriptions;
 import com.hgames.lib.color.IColor;
@@ -124,7 +125,7 @@ public class EnglishSpellsDescription {
 				if (!added && EnglishMessages.startsWithVowel(spellDesc))
 					buf.addText("n");
 				buf.addText(" ");
-				buf.addColoredText(spellDesc, sk.getIColor());
+				buf.addColoredText(spellDesc, sk.getIColor(SpellColorClient.TEXT));
 				buf.addText(" spell.");
 			}
 		} else {
@@ -285,7 +286,7 @@ public class EnglishSpellsDescription {
 		buf.addText("This ");
 		addSpellLevel(buf, spell);
 		buf.addText("spell of ");
-		buf.addColoredText("force", sk.getIColor());
+		buf.addColoredText("force", sk.getIColor(SpellColorClient.TEXT));
 		buf.addText(" is one of the most common elementary spells. Elvish mages were well known for mastering it.");
 		buf.addText(" When cast, the target is pushed back by ");
 		final int effectiveLevel = spell.getEffectiveLevel();
@@ -312,7 +313,7 @@ public class EnglishSpellsDescription {
 		buf.addText("This ");
 		addSpellLevel(buf, spell);
 		buf.addText("spell of ");
-		buf.addColoredText("health", sk.getIColor());
+		buf.addColoredText("health", sk.getIColor(SpellColorClient.TEXT));
 		buf.addText(" is one of the most common spells. It is usually learnt by monks or priests.");
 		buf.addText(" When cast (on you, an ally, or an opponent), the target's health is ");
 		buf.addColoredText("restored", PROTECTION);
@@ -341,7 +342,7 @@ public class EnglishSpellsDescription {
 		buf.addText("This ");
 		addSpellLevel(buf, spell);
 		buf.addText(" spell of ");
-		buf.addColoredText("lightning", sk.getIColor());
+		buf.addColoredText("lightning", sk.getIColor(SpellColorClient.TEXT));
 		buf.addText(" is an elementary spell. When cast, a ");
 		buf.addColoredText("streak of lightning", POSITIVE);
 		buf.addText(" is fired at the opponent, without being stopped by obstacles.");
@@ -371,7 +372,7 @@ public class EnglishSpellsDescription {
 		buf.addText("This ");
 		addSpellLevel(buf, spell);
 		buf.addText(" spell of ");
-		buf.addColoredText("magic drain", sk.getIColor());
+		buf.addColoredText("magic drain", sk.getIColor(SpellColorClient.TEXT));
 		buf.addText(" was independently discovered by orcs shamans and by worshipers of the " + Gods.RUTHBAGA.present()
 				+ " goddess.");
 		buf.addEmptyLine();
@@ -394,7 +395,7 @@ public class EnglishSpellsDescription {
 		buf.addText("This ");
 		addSpellLevel(buf, spell);
 		buf.addText("spell of ");
-		buf.addColoredText("paralysis", sk.getIColor());
+		buf.addColoredText("paralysis", sk.getIColor(SpellColorClient.TEXT));
 		buf.addText(" is a powerful spell. Elvish mages were well known for mastering it.");
 		buf.addText(" When cast, the target is paralyzed during ");
 		final int effectiveLevel = spell.getEffectiveLevel();
@@ -466,7 +467,7 @@ public class EnglishSpellsDescription {
 		buf.addText("This ");
 		addSpellLevel(buf, spell);
 		buf.addText("spell of ");
-		buf.addColoredText("poison", sk.getIColor());
+		buf.addColoredText("poison", sk.getIColor(SpellColorClient.TEXT));
 		buf.addText(" is a particularly nasty spell that was created by chaos-imbued humanoid rats.");
 		buf.addText(" When cast, the target gets poisoned during ");
 		final int effectiveLevel = spell.getEffectiveLevel();
@@ -488,7 +489,7 @@ public class EnglishSpellsDescription {
 		final SpellKind sk = spell.getSpellKind();
 		assert sk == SpellKind.POISON;
 		buf.addText("Boosting this ");
-		buf.addColoredText("poison", sk.getIColor());
+		buf.addColoredText("poison", sk.getIColor(SpellColorClient.TEXT));
 		final int effectiveLevel = spell.getEffectiveLevel();
 		buf.addText(" spell would increase the poisoning's duration to ");
 		buf.addColoredText(String.valueOf(effectiveLevel + 1), DAMAGE);
@@ -504,7 +505,7 @@ public class EnglishSpellsDescription {
 		buf.addText("This ");
 		addSpellLevel(buf, spell);
 		buf.addText("spell of ");
-		final IColor ic = sk.getIColor();
+		final IColor ic = sk.getIColor(SpellColorClient.TEXT);
 		buf.addColoredText("protection", ic);
 		buf.addText(" was first mastered by elvish mages and was later on learnt by human priests.");
 		buf.addText(" When cast, the target gets ");
@@ -528,7 +529,7 @@ public class EnglishSpellsDescription {
 		buf.addText("This ");
 		addSpellLevel(buf, spell);
 		buf.addText("spell of ");
-		buf.addColoredText("quietus", sk.getIColor());
+		buf.addColoredText("quietus", sk.getIColor(SpellColorClient.TEXT));
 		buf.addText(
 				" is so old that its origins are lost. Dark elves claim they invented it, but chaos admirers claim their god is the sole master of this spell; so who knows…");
 		buf.addText(" When cast, the target is ");
@@ -547,7 +548,7 @@ public class EnglishSpellsDescription {
 		buf.addText("This ");
 		addSpellLevel(buf, spell);
 		buf.addText("spell of ");
-		buf.addColoredText("skeleton raising", sk.getIColor());
+		buf.addColoredText("skeleton raising", sk.getIColor(SpellColorClient.TEXT));
 		buf.addText(" is one of the first accomplishment in the never ending quest of power of necromancers.");
 		buf.addText(" When cast on a cell on which a corpse is buried (visible in the preview), ");
 		buf.addColoredText("an ally skeleton", POSITIVE);
@@ -589,7 +590,7 @@ public class EnglishSpellsDescription {
 		buf.addText("This ");
 		addSpellLevel(buf, spell);
 		buf.addText("spell of ");
-		final IColor c = sk.getIColor();
+		final IColor c = sk.getIColor(SpellColorClient.TEXT);
 		buf.addColoredText("teleportation", c);
 		buf.addText(" is a versatile spell, that allows to ");
 		buf.addColoredText("teleport", c);
@@ -605,7 +606,7 @@ public class EnglishSpellsDescription {
 		buf.addText("This ");
 		addSpellLevel(buf, spell);
 		buf.addText("spell of ");
-		buf.addColoredText("vampirism", sk.getIColor());
+		buf.addColoredText("vampirism", sk.getIColor(SpellColorClient.TEXT));
 		buf.addText(" is one the many spells of a necromancer's arsenal.");
 		buf.addText(" When cast, at most ");
 		final int effectiveLevel = spell.getEffectiveLevel();
@@ -736,7 +737,8 @@ public class EnglishSpellsDescription {
 		buf.addText(thisOrYour ? "this" : "your");
 		buf.addText(" ");
 		addSpellLevel(buf, spell);
-		buf.addColoredText(encloser.messages.en_presentSpellKind(sk), sk == null ? null : sk.getIColor());
+		buf.addColoredText(encloser.messages.en_presentSpellKind(sk),
+				sk == null ? null : sk.getIColor(SpellColorClient.TEXT));
 		buf.addText(" spell");
 		if (sk != null && booster != RunicKind.VANILLA && booster != RunicKind.ofSpellKind(sk)) {
 			buf.addText(" with a ");
