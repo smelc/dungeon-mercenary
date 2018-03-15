@@ -1243,7 +1243,7 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 		final IAnimate affected = genericSolveOffensiveBeamSpell(sk.getIColor(SpellColorClient.BEAM_OR_TINT),
 				EffectKind.SLOWNESS, true);
 		if (affected == null)
-			return false;
+			return attacker.isPlayer();
 		if (visibleByPlayersFOV(affected))
 			addInfo(game.getMessages().theFooIsSlowedDownAsAPurpleHaze(affected), sk.getIColor(SpellColorClient.TEXT));
 		return true;
