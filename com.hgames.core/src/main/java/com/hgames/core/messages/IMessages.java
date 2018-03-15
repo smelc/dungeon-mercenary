@@ -742,6 +742,8 @@ public interface IMessages extends com.hgames.rhogue.messages.IMessages {
 
 	public String theFooAuraFades(IAnimate animate);
 
+	public String theFooSpellsAreDrained(IAnimate animate);
+
 	public String theFooSeemsToHaveForgottenSomething(IAnimate animate);
 
 	public String theFooIsKilledByTheNegationPotion(IAnimate animate, boolean drinkOrSpill);

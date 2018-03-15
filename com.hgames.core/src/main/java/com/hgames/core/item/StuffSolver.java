@@ -12,6 +12,7 @@ import com.hgames.core.level.Level;
 public abstract class StuffSolver<U, T> {
 
 	protected final Game<U> game;
+	// FIXME CH Rename me to 'doer'
 	protected final IAnimate ae;
 
 	protected final T item;

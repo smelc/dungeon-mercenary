@@ -42,11 +42,13 @@ abstract class ThrowSolver<T> {
 				final Level<T> level = (Level<T>) thrower.getLevel();
 				if (level != null) {
 					final Scheduler scheduler = game.getScheduler();
-					/*
-					 * Required, because doThrow's caller doesn't do that, but we need to do it
-					 * before giving control back to the player.
-					 */
-					scheduler.popAndReschedulePlayerTurn();
+					if (thrower.isPlayer()) {
+						/*
+						 * Required, because doThrow's caller doesn't do that, but we need to do it
+						 * before giving control back to the player.
+						 */
+						scheduler.popAndReschedulePlayerTurn();
+					}
 					final IEvent event = buildEvent(level);
 					if (event != null)
 						/* Execute event now! */

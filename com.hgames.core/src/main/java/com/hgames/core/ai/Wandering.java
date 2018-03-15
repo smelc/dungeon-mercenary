@@ -30,6 +30,7 @@ import squidpony.squidmath.Coord;
  */
 public final class Wandering {
 
+	/** This method can be called whatever the current state of {@code mte} */
 	public static <T> void startWander(AIForAll<T> mte) {
 		/* Take target from group, if any */
 		Coord target = getWanderingTarget(mte);
@@ -37,10 +38,10 @@ public final class Wandering {
 			target = chooseWanderingTarget(mte);
 		if (target == null)
 			return;
-		startWander(mte, target);
+		startWanderTo(mte, target);
 	}
 
-	static void startWander(AIForAll<?> mte, /* @Nullable */Coord target) {
+	static void startWanderTo(AIForAll<?> mte, /* @Nullable */Coord target) {
 		if (target == null)
 			return;
 		final IAnimate monster = mte.getAnimate();

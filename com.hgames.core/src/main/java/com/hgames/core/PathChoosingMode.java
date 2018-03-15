@@ -277,13 +277,14 @@ public final class PathChoosingMode {
 
 	/**
 	 * @param firer
-	 * @param src
-	 * @param includeSrc
 	 * @param target
-	 * @param includeTarget
+	 * @param line
+	 *            The line from {@code firer} to {@code target} if computed already,
+	 *            or null
 	 * @return null if the computation could not be done.
 	 */
-	public static Boolean isProjectileBlocked(IAnimate firer, Coord target, boolean forPreview) {
+	public static Boolean isBeamThrowBlocked(IAnimate firer, Coord target, /* @Nullable */ Coord[] line_,
+			boolean forPreview) {
 		final Level<?> level = firer.getLevel();
 		if (level == null)
 			return null;
@@ -291,7 +292,7 @@ public final class PathChoosingMode {
 		if (src == null)
 			return null;
 		final Team throwerTeam = firer.getTeam();
-		final Coord[] line = Bresenham.line2D_(src, target);
+		final Coord[] line = line_ == null ? Bresenham.line2D_(src, target) : line_;
 		for (int i = 0; i < line.length; i++) {
 			if (i == 0 || i == line.length - 1)
 				/* Do not consider firer and target */

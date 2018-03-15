@@ -26,6 +26,7 @@ import com.hgames.core.effect.EffectKind;
 import com.hgames.core.effect.HEffect;
 import com.hgames.core.game.Game;
 import com.hgames.core.game.Game.PlayerChangeLevelException;
+import com.hgames.core.gridelement.Animates;
 import com.hgames.core.gridelement.Attributes;
 import com.hgames.core.gridelement.IAnimate;
 import com.hgames.core.gridelement.IMapCell;
@@ -56,6 +57,7 @@ import com.hgames.lib.choice.DoublePriorityCell;
 import com.hgames.lib.choice.PriorityCell;
 import com.hgames.lib.collection.Union;
 import com.hgames.lib.collection.Unions;
+import com.hgames.lib.collection.multiset.EnumMultiset;
 import com.hgames.lib.color.Colors;
 import com.hgames.lib.iterator.Iterators;
 import com.hgames.rhogue.Tags;
@@ -86,15 +88,26 @@ public abstract class AIForAll<T> extends SkeletalAI<IAnimate> {
 
 	private static final DoublePriorityCell<Coord> DPCELL = DoublePriorityCell.createEmpty();
 	private static final SpellKind[] SPELL_KINDS;
+	private static final Potion[] POTIONS;
 
 	protected static final DoublePriorityCell<IAnimate> PCELL = DoublePriorityCell.createEmpty();
 
 	static {
-		final SpellKind[] sks = SpellKind.values();
-		SPELL_KINDS = new SpellKind[sks.length];
-		for (int i = 0; i < sks.length; i++)
-			SPELL_KINDS[i] = sks[i];
-		assert !Arrays.anyNull(SPELL_KINDS);
+		{
+			final SpellKind[] sks = SpellKind.values();
+			SPELL_KINDS = new SpellKind[sks.length];
+			for (int i = 0; i < sks.length; i++)
+				SPELL_KINDS[i] = sks[i];
+			assert !Arrays.anyNull(SPELL_KINDS);
+		}
+
+		{
+			final Potion[] ps = Potion.values();
+			POTIONS = new Potion[ps.length];
+			for (int i = 0; i < ps.length; i++)
+				POTIONS[i] = ps[i];
+			assert !Arrays.anyNull(POTIONS);
+		}
 	}
 
 	protected static boolean debug = false;
@@ -158,7 +171,7 @@ public abstract class AIForAll<T> extends SkeletalAI<IAnimate> {
 	public List<Coord> findPathLarge(Level<?> level, Coord target, /* @Nullable */int length,
 			/* @Nullable */ DijkstraMap.Measurement measurement) {
 		assert level != null;
-		final DijkstraMap dijkstraMap = getDijkstraMap(animate, level);
+		final DijkstraMap dijkstraMap = level.getMapService().getDijkstraMap(animate);
 		final Team team = animate.getTeam();
 		final HPool pool = game.getGlobal().pool;
 		final HashSet<Coord> impassable = pool.obtainSC();
@@ -345,30 +358,14 @@ public abstract class AIForAll<T> extends SkeletalAI<IAnimate> {
 
 		final IRNG stable = game.getStableRNG();
 
-		/*
-		 * Try to cast a spell. A spell is cast if the animate is a spell caster, or has
-		 * an asap spell, or some roll succeeds.
-		 */
-		final Attributes attrs = animate.getAttributes();
-		final /* @Nullable */ SpellBook spellBook = attrs == null ? null : attrs.spellBook;
-		final boolean shouldCast = !animate.isMostlyContactFighter()
-				|| (spellBook != null && (spellBook.hasAsapReadySpell() || stable.nextInt(3) == 0));
-
-		if (spellBook != null && shouldCast) {
-			stable.shuffleInPlace(SPELL_KINDS);
-			for (SpellKind sk : SPELL_KINDS) {
-				final Spell spell = spellBook.getSpell(sk);
-				if (spell == null)
-					continue;
-				final ISpellSolver<T> isa = new SpellSolver<T>(game, animate, target, spell, null);
-				isa.solve();
-				if (isa.wasCast()) {
-					if (sk == SpellKind.TELEPORTATION)
-						castTeleportation();
-					game.resolve(isa, true);
-					return true;
-				}
-			}
+		if (stable.nextBoolean()) {
+			/* Try spell, then potion throwing */
+			if (tryCastSpell(target) || tryThrowPotion(target))
+				return true;
+		} else {
+			/* Try potion throwing, then spell */
+			if (tryThrowPotion(target) || tryCastSpell(target))
+				return true;
 		}
 
 		return false;
@@ -496,7 +493,7 @@ public abstract class AIForAll<T> extends SkeletalAI<IAnimate> {
 
 	List<Coord> findAttackPath(Level<?> level, Coord target, int preferredRange,
 			/* @Nullable */ @SuppressWarnings("unused") Integer length) {
-		final DijkstraMap dMap = getDijkstraMap(animate, level);
+		final DijkstraMap dMap = level.getMapService().getDijkstraMap(animate);
 		final Team team = animate.getTeam();
 		assert target != null;
 		final HPool pool = game.getGlobal().pool;
@@ -661,9 +658,12 @@ public abstract class AIForAll<T> extends SkeletalAI<IAnimate> {
 
 	protected abstract void run0();
 
-	/** Does a default action */
+	/**
+	 * Does a default action. This method can be called whatever the current AI
+	 * state.
+	 */
 	protected void wander() {
-		Wandering.tryWander(this, false);
+		Wandering.startWander(this);
 	}
 
 	/**
@@ -683,6 +683,25 @@ public abstract class AIForAll<T> extends SkeletalAI<IAnimate> {
 			return -1;
 		assert 0 <= result;
 		return result;
+	}
+
+	protected boolean isHuntingTargetOnAnotherLevel() {
+		final AI ai = animate.getAI();
+		if (ai == null)
+			return false;
+		final AIState ais = ai.getState();
+		if (ais == null)
+			return false;
+		switch (ais) {
+		case GUARDING:
+		case SLEEPING:
+		case WANDERING:
+			return false;
+		case HUNTING:
+			final IAnimate hunted = ai.getHunted();
+			return hunted != null && animate.getLevel() != hunted.getLevel();
+		}
+		throw Utils.newUnmatchedISE(ais);
 	}
 
 	/**
@@ -798,25 +817,6 @@ public abstract class AIForAll<T> extends SkeletalAI<IAnimate> {
 		throw Utils.newUnmatchedISE(pk);
 	}
 
-	protected boolean isHuntingTargetOnAnotherLevel() {
-		final AI ai = animate.getAI();
-		if (ai == null)
-			return false;
-		final AIState ais = ai.getState();
-		if (ais == null)
-			return false;
-		switch (ais) {
-		case GUARDING:
-		case SLEEPING:
-		case WANDERING:
-			return false;
-		case HUNTING:
-			final IAnimate hunted = ai.getHunted();
-			return hunted != null && animate.getLevel() != hunted.getLevel();
-		}
-		throw Utils.newUnmatchedISE(ais);
-	}
-
 	private boolean isFollowingPlayerToAnotherLevel() {
 		switch (animate.getTeam()) {
 		case MONSTERS:
@@ -868,7 +868,7 @@ public abstract class AIForAll<T> extends SkeletalAI<IAnimate> {
 			return false;
 		if (!LevelUtils.hasLOS(level, animate, tcoord))
 			return false;
-		if (PathChoosingMode.isProjectileBlocked(animate, tcoord, false))
+		if (Boolean.TRUE.equals(PathChoosingMode.isBeamThrowBlocked(animate, tcoord, null, false)))
 			return false;
 		final int aimTime = rwk.getAimTime();
 		final boolean needsAiming = 0 < aimTime;
@@ -936,6 +936,57 @@ public abstract class AIForAll<T> extends SkeletalAI<IAnimate> {
 		return true;
 	}
 
+	private boolean tryCastSpell(IAnimate target) {
+		final IRNG stable = game.getStableRNG();
+		/*
+		 * Try to cast a spell. A spell is cast if the animate is a spell caster, or has
+		 * an asap spell, or some roll succeeds.
+		 */
+		final Attributes attrs = animate.getAttributes();
+		final /* @Nullable */ SpellBook spellBook = attrs == null ? null : attrs.spellBook;
+		final boolean shouldCast = !animate.isMostlyContactFighter()
+				|| (spellBook != null && (spellBook.hasAsapReadySpell() || stable.nextInt(3) == 0));
+
+		if (spellBook != null && shouldCast) {
+			stable.shuffleInPlace(SPELL_KINDS);
+			for (SpellKind sk : SPELL_KINDS) {
+				final Spell spell = spellBook.getSpell(sk);
+				if (spell == null)
+					continue;
+				final ISpellSolver<T> isa = new SpellSolver<T>(game, animate, target, spell, null);
+				isa.solve();
+				if (isa.wasCast()) {
+					if (sk == SpellKind.TELEPORTATION)
+						castTeleportation();
+					game.resolve(isa, true);
+					return true;
+				}
+			}
+		}
+
+		return false;
+	}
+
+	private boolean tryThrowPotion(IAnimate target) {
+		final IInventory inventory = animate.getInventory();
+		if (inventory == null)
+			return false;
+		final EnumMultiset<Potion> potions = inventory.getPotions();
+		if (potions == null || potions.isEmpty())
+			return false;
+		final IRNG stable = game.getStableRNG();
+		stable.shuffleInPlace(POTIONS);
+		for (Potion potion : POTIONS) {
+			if (potions.count(potion) <= 0)
+				continue;
+			if (!applicableToThrowOnEnemy(animate, potion, target))
+				continue;
+			if (game.throwPotion(animate, potion, target))
+				return true;
+		}
+		return false;
+	}
+
 	@Override
 	public boolean hasLOS(IAnimate a1, IAnimate a2) {
 		final Level<?> level = a1.getLevel();
@@ -948,7 +999,7 @@ public abstract class AIForAll<T> extends SkeletalAI<IAnimate> {
 		final Level<?> level = animate.getLevel();
 		if (level == null)
 			return null;
-		final DijkstraMap dijkstraMap = getDijkstraMap(animate, level);
+		final DijkstraMap dijkstraMap = level.getMapService().getDijkstraMap(animate);
 		final Team team = animate.getTeam();
 		final HashSet<Coord> impassable = pool.obtainSC();
 		final HashSet<Coord> onlyPassable = pool.obtainSC();
@@ -1023,10 +1074,6 @@ public abstract class AIForAll<T> extends SkeletalAI<IAnimate> {
 				return false;
 		}
 		throw Utils.newUnmatchedMapCellKind(mc);
-	}
-
-	static DijkstraMap getDijkstraMap(IAnimate animate, Level<?> level) {
-		return level.getMapService().getDijkstraMap(animate);
 	}
 
 	/** Only contain valid cells w.r.t current level */
@@ -1126,6 +1173,33 @@ public abstract class AIForAll<T> extends SkeletalAI<IAnimate> {
 		throw Exceptions.newUnmatchedISE(spk);
 	}
 
+	/**
+	 * @param animate
+	 *            The potential thrower
+	 * @param pk
+	 * @param target
+	 *            Its target if any
+	 * @return Whether it makes sense for {@code animate} to throw {@code pk} on
+	 *         {@code target}.
+	 */
+	private static boolean applicableToThrowOnEnemy(IAnimate animate, Potion pk, IAnimate target) {
+		if (target == null || !animate.getTeam().adversaries(target.getTeam()))
+			return false;
+		switch (pk) {
+		case HEALTH:
+		case LIFE:
+		case STONE_HEART:
+		case FURY:
+		case MANY_COLORS:
+		case POISON_IMMUNITY:
+		case TELEPATHY:
+			return false;
+		case NEGATION:
+			return 0 < Animates.getNbBrandedSpells(target, /* do not leak too much */ false);
+		}
+		throw Utils.newUnmatchedISE(pk);
+	}
+
 	private static boolean isAdjacentToEnemy(IAnimate animate) {
 		final Level<?> level = animate.getLevel();
 		if (level == null)
@@ -1184,9 +1258,9 @@ public abstract class AIForAll<T> extends SkeletalAI<IAnimate> {
 			return 3;
 		case FURY:
 			return 4;
-		case NEGATION:
-			return 5;
 		case MANY_COLORS:
+			return 5;
+		case NEGATION:
 			return 6;
 		case TELEPATHY:
 			return 7;

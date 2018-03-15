@@ -51,6 +51,8 @@ import com.hgames.core.gridelement.IAnimate;
 import com.hgames.core.gridelement.IMapCellAffector;
 import com.hgames.core.highscores.HighScore;
 import com.hgames.core.item.Item;
+import com.hgames.core.item.potion.Potion;
+import com.hgames.core.item.potion.Potion.PotionActionKind;
 import com.hgames.core.item.spell.Spell;
 import com.hgames.core.level.ILevelFovService;
 import com.hgames.core.level.Level;
@@ -76,6 +78,7 @@ import com.hgames.gdx.closed.input.MapInputListener;
 import com.hgames.gdx.closed.panel.PermanentInventoryPanel;
 import com.hgames.gdx.closed.panel.StatusPanel;
 import com.hgames.gdx.closed.screen.GameScreen;
+import com.hgames.gdx.closed.solvers.GdxPotionSolver;
 import com.hgames.lib.color.IColor;
 import com.hgames.lib.color.ImmutableIColor;
 import com.hgames.rhogue.Tags;
@@ -969,6 +972,29 @@ public final class GDXGame extends Game<Color> {
 	}
 
 	@Override
+	public boolean throwPotion(IAnimate monster, Potion potion, IAnimate target) {
+		final Coord throwerc = monster == null ? null : monster.toCoord();
+		if (throwerc == null) {
+			assert false; return false;
+		}
+		if (monster.isPlayer()) {
+			Global.errLog(Tags.GAME, getClass().getSimpleName() + "::throwPotion is reserved to monsters");
+			assert false; return false;
+		}
+		final Coord targetc = target == null ? null : target.toCoord();
+		if (targetc == null) {
+			assert false; return false;
+		}
+		if (Boolean.TRUE.equals(PathChoosingMode.isBeamThrowBlocked(monster, targetc, null, false)))
+			return false;
+		final GdxPotionSolver<Color> solver = new GdxPotionSolver<Color>(this, monster, potion, PotionActionKind.THROW,
+				monster.isPlayer());
+		solver.doThrow(targetc);
+		/* Caller will consume the monster's turn */
+		return true;
+	}
+
+	@Override
 	protected void buildGDXActors(boolean nonMapPanels) {
 		if (mapGroup != null && stage != null)
 			stage.getActors().removeValue(mapGroup, true);
@@ -1233,7 +1259,8 @@ public final class GDXGame extends Game<Color> {
 		};
 		moveTo.setPosition(dstx, dsty);
 		moveTo.setDuration(duration);
-		final Action recall = animationsPerformer.addGdxAnimatedActor(actor, destIsMapViewPortDependent ? moveTo : null);
+		final Action recall = animationsPerformer.addGdxAnimatedActor(actor,
+				destIsMapViewPortDependent ? moveTo : null);
 		final Action[] sequence = new Action[3 + (0 < delay ? 1 : 0) + (post == null ? 0 : 1)];
 		int i = 0;
 		if (0 < delay)

@@ -2970,6 +2970,14 @@ public final class EnglishMessages extends MessagesSkeleton {
 	}
 
 	@Override
+	public String theFooSpellsAreDrained(IAnimate animate) {
+		final StringBuilder result = new StringBuilder();
+		result.append(animate.isPlayer() ? "Your" : "The " + presentMonsterKind(animate.getMonsterKind()) + "'s");
+		result.append(" spells are drained.");
+		return result.toString();
+	}
+
+	@Override
 	public String theFooSeemsToHaveForgottenSomething(IAnimate animate) {
 		if (animate.isPlayer())
 			return "You had something in mind, but you can't remember what it was…";

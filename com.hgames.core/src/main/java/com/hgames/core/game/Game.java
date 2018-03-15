@@ -44,6 +44,7 @@ import com.hgames.core.item.inventory.IInventory;
 import com.hgames.core.item.inventory.InventoryAddResult;
 import com.hgames.core.item.misc.Key;
 import com.hgames.core.item.misc.MiscItemKind;
+import com.hgames.core.item.potion.Potion;
 import com.hgames.core.item.spell.Spell;
 import com.hgames.core.item.weapon.Weapon.WeaponKind;
 import com.hgames.core.level.BarrelKind;
@@ -803,6 +804,9 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 	public boolean isBeingScheduled(Level<?> level) {
 		return toSchedule.contains(level);
 	}
+
+	/** Entrypoint for monsters throwing potions */
+	public abstract boolean throwPotion(IAnimate monster, Potion potion, IAnimate target);
 
 	@Override
 	public Save<T> toSave() {

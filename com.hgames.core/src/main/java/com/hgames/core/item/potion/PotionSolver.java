@@ -1,5 +1,6 @@
 package com.hgames.core.item.potion;
 
+import java.util.List;
 import java.util.Set;
 
 import com.hgames.core.Global;
@@ -18,7 +19,9 @@ import com.hgames.core.gridelement.Attributes;
 import com.hgames.core.gridelement.IAnimate;
 import com.hgames.core.gridelement.IMapCell;
 import com.hgames.core.item.ThrowableItemSolver;
+import com.hgames.core.item.inventory.IInventory;
 import com.hgames.core.item.potion.Potion.PotionActionKind;
+import com.hgames.core.item.spell.Spell;
 import com.hgames.core.item.spell.Spell.SpellKind;
 import com.hgames.core.level.Level;
 import com.hgames.core.messages.IMessages;
@@ -368,7 +371,22 @@ public class PotionSolver<T> extends ThrowableItemSolver<T, Potion> {
 					}
 				}
 				boolean spellEffect = false;
-				{
+				if (player) {
+					/* Players' spells are all drained. */
+					final IInventory inventory = ae.getInventory();
+					final List<Spell> spells = inventory == null ? null : inventory.getSpells();
+					if (spells != null) {
+						final int nbs = spells.size();
+						for (int i = 0; i < nbs; i++) {
+							final Spell spell = spells.get(i);
+							if (spell == null || spell.getSpellKind() == null)
+								continue;
+							spell.drain();
+							spellEffect |= true;
+						}
+					}
+				} else {
+					/* Monsters are entirely stripped of all their spells. */
 					final SpellBook spellBook = attrs.getSpellBook();
 					if (spellBook != null) {
 						for (SpellKind sk : SpellKind.values()) {
@@ -381,8 +399,12 @@ public class PotionSolver<T> extends ThrowableItemSolver<T, Potion> {
 				if (player && !someEffect)
 					ms.write(messages.thePotionHasNoEffect(item, ae));
 				if (visibleByPlayers(ae)) {
-					if (spellEffect)
-						ms.write(messages.theFooSeemsToHaveForgottenSomething(ae), Potion.NEGATION.getIColor());
+					if (spellEffect) {
+						ms.write(
+								player ? messages.theFooSpellsAreDrained(ae)
+										: messages.theFooSeemsToHaveForgottenSomething(ae),
+								Potion.NEGATION.getIColor());
+					}
 					else if (lightEffect)
 						ms.write(messages.theFooAuraFades(ae));
 					else if (!tekEffect)

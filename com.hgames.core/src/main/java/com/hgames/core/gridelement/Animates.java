@@ -91,10 +91,12 @@ public class Animates {
 	}
 
 	/**
+	 * @param onlyReady
+	 *            Whether to count only ready spells.
 	 * @param ae
 	 * @return The number of non-blank spells of {@code ae}.
 	 */
-	public static int getNbBrandedSpells(IAnimate ae) {
+	public static int getNbBrandedSpells(IAnimate ae, boolean onlyReady) {
 		if (ae.isPlayer()) {
 			final IInventory inventory = ae.getInventory();
 			if (inventory == null)
@@ -106,7 +108,7 @@ public class Animates {
 			final int sz = spells.size();
 			for (int i = 0; i < sz; i++) {
 				final Spell spell = spells.get(i);
-				if (spell != null && !spell.isBlank())
+				if (spell != null && !spell.isBlank() && (!onlyReady || spell.isReady()))
 					result++;
 			}
 			return result;
@@ -119,7 +121,7 @@ public class Animates {
 				return 0;
 			int result = 0;
 			for (Spell spell : spellBook.getSpells()) {
-				if (spell != null && !spell.isBlank())
+				if (spell != null && !spell.isBlank() && (!onlyReady || spell.isReady()))
 					result++;
 			}
 			return result;

@@ -186,6 +186,9 @@ public class EnglishMessagesTests {
 		System.out.println("---");
 		System.out.println(msgs.theFooIsCoveredWithPoisonLiquid(p1));
 		System.out.println(msgs.theFooIsCoveredWithPoisonLiquid(rd));
+		System.out.println("---");
+		System.out.println(msgs.theFooSpellsAreDrained(p1));
+		System.out.println(msgs.theFooSpellsAreDrained(rd));
 	}
 
 }

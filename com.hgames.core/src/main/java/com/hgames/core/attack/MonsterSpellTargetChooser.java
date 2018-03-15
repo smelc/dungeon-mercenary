@@ -408,7 +408,7 @@ public final class MonsterSpellTargetChooser {
 
 		switch (spell.getSpellKind()) {
 		case MAGIC_DRAIN:
-			if (Animates.getNbBrandedSpells(animate) <= 0)
+			if (Animates.getNbBrandedSpells(animate, false) <= 0)
 				return true;
 			break;
 		case BLOOD_LUST:
@@ -473,7 +473,7 @@ public final class MonsterSpellTargetChooser {
 			 * spell is useless (as opposed to say, firebolt, which is always useful to cast
 			 * on an opponent).
 			 */
-			base -= Animates.getNbBrandedSpells(attacked);
+			base -= Animates.getNbBrandedSpells(attacked, false);
 			if (base < 0)
 				base = 0;
 			break;

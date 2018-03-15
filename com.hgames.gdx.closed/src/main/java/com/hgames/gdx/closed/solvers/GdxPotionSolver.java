@@ -37,8 +37,13 @@ public final class GdxPotionSolver<T> extends PotionSolver<T> {
 	}
 
 	@Override
-	public void doThrow(Coord[] beam, final Coord where) {
-		if (shouldSuggestPanelShortcut) {
+	public final void doThrow(Coord[] beam, final Coord where) {
+		doThrow(where);
+	}
+
+	public final void doThrow(final Coord where) {
+		final boolean player = ae.isPlayer();
+		if (player && shouldSuggestPanelShortcut) {
 			assert pak == PotionActionKind.THROW;
 			game.getExtras().maybeSuggestPossibleUseOfShortcut(pak.toShortcutSuggestionKind(), item);
 		}
@@ -53,7 +58,8 @@ public final class GdxPotionSolver<T> extends PotionSolver<T> {
 		subSolver.solve(ae, ae.toCoord(), item.toDraw(), hcc.toIColor(hcc.getFGColor(item)), where);
 		// Nope: subSolver does it
 		// setConsumeTurn();
-		game.getMenusManager().closeAnyMenu();
+		if (player)
+			game.getMenusManager().closeAnyMenu();
 	}
 
 }
