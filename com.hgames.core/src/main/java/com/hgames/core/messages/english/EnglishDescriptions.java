@@ -50,7 +50,6 @@ import com.hgames.core.item.weapon.Weapon.RangedWeaponKind;
 import com.hgames.core.item.weapon.Weapon.SpecialAttackKind;
 import com.hgames.core.item.weapon.Weapon.WeaponKind;
 import com.hgames.core.messages.IDescriptions;
-import com.hgames.core.monster.AI.AIState;
 import com.hgames.core.monster.MKind;
 import com.hgames.core.move.MoveOption;
 import com.hgames.lib.color.IColor;
@@ -305,39 +304,8 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 				result.addText(".");
 			}
 		}
+
 		final Attributes attrs = animate.getAttributes();
-		{
-			if (mk.isAnimatedPurelyByMagic()) {
-				if (!result.isEmpty())
-					result.addEmptyLine();
-				result.addText("This monster is ");
-				result.addColoredText("animated purely by magic", MKind.ANIMATED_PURELY_BY_MAGIC_COLOR);
-				result.addText(".");
-			}
-			if (0 < mk.getRegeneration()) {
-				if (!result.isEmpty())
-					result.addEmptyLine();
-				final int regen = mk.getRegeneration();
-				assert 0 < regen;
-				result.addText("This monster ");
-				result.addColoredText("regenerates " + String.valueOf(regen), POSITIVE);
-				result.addText(" hit point" + (regen == 1 ? "" : "s") + " per turn.");
-			}
-			if (attrs != null && attrs.getEffect(EffectKind.MASTER_OF_RATS_POISONOUS) != null) {
-				if (!result.isEmpty())
-					result.addEmptyLine();
-				final int level = BinaryAttackSolver.POISONOUS_LEVEL;
-				result.addText("This monster is ");
-				result.addColoredText("poisonous", RunicKind.POISON.getColor());
-				result.addText(": with ");
-				result.addText(String.valueOf(IRunic.Util.probability(RunicKind.POISON, level)));
-				result.addText("% probability, ");
-				final IColoredString<IColor> buf = IColoredString.Impl.create();
-				describePoison(buf, level, true, null);
-				buf.append('.');
-				result.addText(buf);
-			}
-		}
 		if (attrs != null && attrs.hasSpellBook()) {
 			final SpellBook spellBook = animate.getAttributes().getSpellBook();
 			assert spellBook != null; // By attrs.hasSpellBook
@@ -379,44 +347,92 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 			}
 		}
 
-		final AIState state = animate.getAI().getState();
 		final boolean immobile = mk.isImmobile();
-		if (immobile) {
-			if (!result.isEmpty())
-				result.addEmptyLine();
-			result.addText("This ");
-			result.addText(messages.presentMonsterKind(mk));
-			result.addText(" is ");
-			result.addColoredText("motionless", POSITIVE);
-			result.addText(".");
-		}
-
-		switch (state) {
-		case GUARDING:
-		case WANDERING:
-			break;
-		case HUNTING:
-			if (!immobile) {
+		{
+			/* Rare stuff, that will all be on the same line */
+			boolean rareContentBefore = false;
+			if (mk.isAnimatedPurelyByMagic()) {
 				if (!result.isEmpty())
 					result.addEmptyLine();
-				result.addText("This ");
-				result.addText(messages.presentMonsterKind(mk));
-				result.addText(" is ");
-				result.addColoredText("hunting", NEGATIVE);
-				result.addText(" you.");
+				result.addText("This monster is ");
+				result.addColoredText("animated purely by magic", MKind.ANIMATED_PURELY_BY_MAGIC_COLOR);
+				result.addText(".");
+				rareContentBefore |= true;
 			}
-			break;
-		case SLEEPING:
-			if (!immobile) {
-				if (!result.isEmpty())
+
+			if (0 < mk.getRegeneration()) {
+				if (rareContentBefore)
+					result.addText(" ");
+				else if (!result.isEmpty())
 					result.addEmptyLine();
-				result.addText("This ");
-				result.addText(messages.presentMonsterKind(mk));
-				result.addText(" is ");
-				result.addColoredText("sleeping", POSITIVE);
+				final int regen = mk.getRegeneration();
+				assert 0 < regen;
+				result.addText("This monster ");
+				result.addColoredText("regenerates " + String.valueOf(regen), POSITIVE);
+				result.addText(" hit point" + (regen == 1 ? "" : "s") + " per turn.");
+				rareContentBefore |= true;
+			}
+
+			if (attrs != null && attrs.getEffect(EffectKind.MASTER_OF_RATS_POISONOUS) != null) {
+				if (rareContentBefore)
+					result.addText(" ");
+				else if (!result.isEmpty())
+					result.addEmptyLine();
+				final int level = BinaryAttackSolver.POISONOUS_LEVEL;
+				result.addText("This monster is ");
+				result.addColoredText("poisonous", RunicKind.POISON.getColor());
+				result.addText(": with ");
+				result.addText(String.valueOf(IRunic.Util.probability(RunicKind.POISON, level)));
+				result.addText("% probability, ");
+				final IColoredString<IColor> buf = IColoredString.Impl.create();
+				describePoison(buf, level, true, null);
+				buf.append('.');
+				result.addText(buf);
+				rareContentBefore |= true;
+			}
+
+			if (attrs != null && attrs.hasSpellBook() && attrs.getSpellBook().hasSpell(SpellKind.LAY_EGG)) {
+				if (rareContentBefore)
+					result.addText(" ");
+				else if (!result.isEmpty())
+					result.addEmptyLine();
+				result.addText("This monster can ");
+				result.addColoredText("lay eggs", SpellKind.LAY_EGG.getIColor(SpellColorClient.TEXT));
 				result.addText(".");
 			}
-			break;
+
+			if (immobile) {
+				if (rareContentBefore)
+					result.addText(" ");
+				else if (!result.isEmpty())
+					result.addEmptyLine();
+				result.addText("This monster is ");
+				result.addColoredText("motionless", POSITIVE);
+				result.addText(".");
+				rareContentBefore |= true;
+			}
+		}
+
+		if (!immobile) {
+			switch (animate.getAI().getState()) {
+			case GUARDING:
+			case WANDERING:
+				break;
+			case HUNTING:
+				if (!result.isEmpty())
+					result.addEmptyLine();
+				result.addText("This monster is ");
+				result.addColoredText("hunting", NEGATIVE);
+				result.addText(" you.");
+				break;
+			case SLEEPING:
+				if (!result.isEmpty())
+					result.addEmptyLine();
+				result.addText("This monster is ");
+				result.addColoredText("sleeping", POSITIVE);
+				result.addText(".");
+				break;
+			}
 		}
 
 		return result;

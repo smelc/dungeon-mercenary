@@ -539,8 +539,9 @@ public interface Spell extends Item, ItemWithRunics, DistanceItem, Serializable 
 			switch (this) {
 			case BLOOD_LUST:
 			case CRUMBLE_WALL:
-			case LAY_EGG:
 				return Colors.WHITE;
+			case LAY_EGG:
+				return com.hgames.lib.color.Colors.GREEN;
 			case FINGER_OF_DEATH:
 				/* Delegate to QUIETUS */
 				return SpellKind.QUIETUS.getIColor0();

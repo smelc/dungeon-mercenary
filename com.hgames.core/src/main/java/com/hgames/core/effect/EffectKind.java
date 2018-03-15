@@ -8,6 +8,8 @@ import com.hgames.core.Utils;
 import com.hgames.core.item.IRunic.RunicKind;
 import com.hgames.core.item.potion.Potion;
 import com.hgames.core.item.potion.PotionSolver;
+import com.hgames.core.item.spell.Spell.SpellKind;
+import com.hgames.core.item.spell.SpellColorClient;
 import com.hgames.lib.Exceptions;
 import com.hgames.lib.color.IColor;
 import com.hgames.lib.color.ImmutableIColor;
@@ -382,7 +384,7 @@ public enum EffectKind {
 			case STATUS_PANEL_BAR_RIGHT:
 				return Colors.HATCHING_LAYING_EGG_RIGHT;
 			case STATUS_PANEL_BAR_TEXT_MONSTER:
-				return com.hgames.lib.color.Colors.GREEN;
+				return SpellKind.LAY_EGG.getIColor(SpellColorClient.TEXT);
 			case ORIGINAL:
 				break;
 			case MAP_OVERLAY:
