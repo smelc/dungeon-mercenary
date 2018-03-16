@@ -33,6 +33,7 @@ import com.hgames.core.gridelement.IMapCell;
 import com.hgames.core.gridelement.IMapCell.MapCellKind;
 import com.hgames.core.gridelement.UnsafeMapCell;
 import com.hgames.core.gridelement.floor.FloorTerrain;
+import com.hgames.core.item.bomb.Bomb.BombKind;
 import com.hgames.core.item.inventory.IInventory;
 import com.hgames.core.item.potion.Potion;
 import com.hgames.core.item.potion.Potion.PotionActionKind;
@@ -89,6 +90,7 @@ public abstract class AIForAll<T> extends SkeletalAI<IAnimate> {
 	private static final DoublePriorityCell<Coord> DPCELL = DoublePriorityCell.createEmpty();
 	private static final SpellKind[] SPELL_KINDS;
 	private static final Potion[] POTIONS;
+	private static final BombKind[] BOMB_KINDS;
 
 	protected static final DoublePriorityCell<IAnimate> PCELL = DoublePriorityCell.createEmpty();
 
@@ -107,6 +109,14 @@ public abstract class AIForAll<T> extends SkeletalAI<IAnimate> {
 			for (int i = 0; i < ps.length; i++)
 				POTIONS[i] = ps[i];
 			assert !Arrays.anyNull(POTIONS);
+		}
+
+		{
+			final BombKind[] bks = BombKind.values();
+			BOMB_KINDS = new BombKind[bks.length];
+			for (int i = 0; i < bks.length; i++)
+				BOMB_KINDS[i] = bks[i];
+			assert !Arrays.anyNull(BOMB_KINDS);
 		}
 	}
 
@@ -356,17 +366,16 @@ public abstract class AIForAll<T> extends SkeletalAI<IAnimate> {
 				return true;
 		}
 
-		final IRNG stable = game.getStableRNG();
-
-		if (stable.nextBoolean()) {
-			/* Try spell, then potion throwing */
-			if (tryCastSpell(target) || tryThrowPotion(target))
-				return true;
-		} else {
-			/* Try potion throwing, then spell */
-			if (tryThrowPotion(target) || tryCastSpell(target))
-				return true;
-		}
+		/*
+		 * The order is fixed, but it shouldn't be clearly visible because these
+		 * functions roll a dice (33%) before trying to succeed.
+		 */
+		if (tryCastSpell(target))
+			return true;
+		if (tryThrowPotion(target))
+			return true;
+		if (tryThrowBomb(target))
+			return true;
 
 		return false;
 	}
@@ -967,6 +976,28 @@ public abstract class AIForAll<T> extends SkeletalAI<IAnimate> {
 		return false;
 	}
 
+	private boolean tryThrowBomb(IAnimate target) {
+		final IInventory inventory = animate.getInventory();
+		if (inventory == null)
+			return false;
+		final EnumMultiset<BombKind> bombs = inventory.getBombs();
+		if (bombs == null || bombs.isEmpty())
+			return false;
+		final IRNG stable = game.getStableRNG();
+		if (stable.nextInt(3) != 0)
+			return false;
+		stable.shuffleInPlace(BOMB_KINDS);
+		for (BombKind bomb : BOMB_KINDS) {
+			if (bombs.count(bomb) <= 0)
+				continue;
+			if (!applicableToThrowOnEnemy(animate, bomb, target))
+				continue;
+			if (game.throwBomb(animate, bomb, target))
+				return true;
+		}
+		return false;
+	}
+
 	private boolean tryThrowPotion(IAnimate target) {
 		final IInventory inventory = animate.getInventory();
 		if (inventory == null)
@@ -975,6 +1006,8 @@ public abstract class AIForAll<T> extends SkeletalAI<IAnimate> {
 		if (potions == null || potions.isEmpty())
 			return false;
 		final IRNG stable = game.getStableRNG();
+		if (stable.nextInt(3) != 0)
+			return false;
 		stable.shuffleInPlace(POTIONS);
 		for (Potion potion : POTIONS) {
 			if (potions.count(potion) <= 0)
@@ -1198,6 +1231,25 @@ public abstract class AIForAll<T> extends SkeletalAI<IAnimate> {
 			return 0 < Animates.getNbBrandedSpells(target, /* do not leak too much */ false);
 		}
 		throw Utils.newUnmatchedISE(pk);
+	}
+
+	/**
+	 * @param animate
+	 *            The potential thrower
+	 * @param bk
+	 * @param target
+	 *            Its target if any
+	 * @return Whether it makes sense for {@code animate} to throw {@code bk} on
+	 *         {@code target}.
+	 */
+	private static boolean applicableToThrowOnEnemy(IAnimate animate, BombKind bk, IAnimate target) {
+		switch (bk) {
+		case DYNAMITE:
+		case PARALYSIS:
+		case POISON:
+			return target != null && animate.getTeam().adversaries(target.getTeam());
+		}
+		throw Utils.newUnmatchedISE(bk);
 	}
 
 	private static boolean isAdjacentToEnemy(IAnimate animate) {

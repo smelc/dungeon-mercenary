@@ -51,6 +51,9 @@ import com.hgames.core.gridelement.IAnimate;
 import com.hgames.core.gridelement.IMapCellAffector;
 import com.hgames.core.highscores.HighScore;
 import com.hgames.core.item.Item;
+import com.hgames.core.item.bomb.Bomb.BombActionKind;
+import com.hgames.core.item.bomb.Bomb.BombKind;
+import com.hgames.core.item.bomb.Bombs;
 import com.hgames.core.item.potion.Potion;
 import com.hgames.core.item.potion.Potion.PotionActionKind;
 import com.hgames.core.item.spell.Spell;
@@ -78,6 +81,7 @@ import com.hgames.gdx.closed.input.MapInputListener;
 import com.hgames.gdx.closed.panel.PermanentInventoryPanel;
 import com.hgames.gdx.closed.panel.StatusPanel;
 import com.hgames.gdx.closed.screen.GameScreen;
+import com.hgames.gdx.closed.solvers.GdxBombSolver;
 import com.hgames.gdx.closed.solvers.GdxPotionSolver;
 import com.hgames.lib.color.IColor;
 import com.hgames.lib.color.ImmutableIColor;
@@ -972,24 +976,23 @@ public final class GDXGame extends Game<Color> {
 	}
 
 	@Override
+	public boolean throwBomb(IAnimate monster, BombKind bk, IAnimate target) {
+		if (!monsterThrowPossible(monster, target))
+			return false;
+		final GdxBombSolver<Color> solver = new GdxBombSolver<Color>(this, monster, Bombs.getReadOnly(bk),
+				BombActionKind.THROW, monster.isPlayer());
+		solver.doThrow(target.toCoord());
+		/* Caller will consume the monster's turn */
+		return true;
+	}
+
+	@Override
 	public boolean throwPotion(IAnimate monster, Potion potion, IAnimate target) {
-		final Coord throwerc = monster == null ? null : monster.toCoord();
-		if (throwerc == null) {
-			assert false; return false;
-		}
-		if (monster.isPlayer()) {
-			Global.errLog(Tags.GAME, getClass().getSimpleName() + "::throwPotion is reserved to monsters");
-			assert false; return false;
-		}
-		final Coord targetc = target == null ? null : target.toCoord();
-		if (targetc == null) {
-			assert false; return false;
-		}
-		if (Boolean.TRUE.equals(PathChoosingMode.isBeamThrowBlocked(monster, targetc, null, false)))
+		if (!monsterThrowPossible(monster, target))
 			return false;
 		final GdxPotionSolver<Color> solver = new GdxPotionSolver<Color>(this, monster, potion, PotionActionKind.THROW,
 				monster.isPlayer());
-		solver.doThrow(targetc);
+		solver.doThrow(target.toCoord());
 		/* Caller will consume the monster's turn */
 		return true;
 	}
@@ -1408,6 +1411,25 @@ public final class GDXGame extends Game<Color> {
 		final int cw = cellWidth < 0 ? sizeManager.cellPixelsWidth : cellWidth;
 		final int ch = cellHeight < 0 ? sizeManager.cellPixelsHeight : cellHeight;
 		return getPanelBuilder().buildByCells(panelWidth, panelHeight, cw, ch, tcf);
+	}
+
+	private boolean monsterThrowPossible(/* @Nullable */ IAnimate from, /* @Nullable */ IAnimate to) {
+		final Coord throwerc = from == null ? null : from.toCoord();
+		if (throwerc == null) {
+			assert false;
+			return false;
+		}
+		if (from.isPlayer()) {
+			Global.errLog(Tags.GAME, getClass().getSimpleName() + "::throwPotion is reserved to monsters");
+			assert false;
+			return false;
+		}
+		final Coord targetc = to == null ? null : to.toCoord();
+		if (targetc == null) {
+			assert false;
+			return false;
+		}
+		return Boolean.FALSE.equals(PathChoosingMode.isBeamThrowBlocked(from, targetc, null, false));
 	}
 
 	public SquidPanel buildSquidPanel(int panelWidth, int panelHeight, /* @Nullable */TextCellFactory tcf) {

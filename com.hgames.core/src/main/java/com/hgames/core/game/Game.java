@@ -40,6 +40,7 @@ import com.hgames.core.gridelement.UnsafeMapCell;
 import com.hgames.core.gridelement.floor.IDoor;
 import com.hgames.core.item.Item;
 import com.hgames.core.item.ItemPresenter;
+import com.hgames.core.item.bomb.Bomb.BombKind;
 import com.hgames.core.item.inventory.IInventory;
 import com.hgames.core.item.inventory.InventoryAddResult;
 import com.hgames.core.item.misc.Key;
@@ -804,6 +805,9 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 	public boolean isBeingScheduled(Level<?> level) {
 		return toSchedule.contains(level);
 	}
+
+	/** Entrypoint for monsters throwing bombs */
+	public abstract boolean throwBomb(IAnimate monster, BombKind bomb, IAnimate target);
 
 	/** Entrypoint for monsters throwing potions */
 	public abstract boolean throwPotion(IAnimate monster, Potion potion, IAnimate target);
