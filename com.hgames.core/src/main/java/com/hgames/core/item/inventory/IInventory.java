@@ -108,6 +108,12 @@ public interface IInventory extends Serializable {
 
 	public int countWorn(RingKind rk);
 
+	/**
+	 * @return A variant of {@code this} (or {@code this} itself where there's space
+	 *         for {@code count} additional elements of kind {@code ik}.
+	 */
+	public IInventory ensureSpace(ItemKind ik, int count);
+
 	public/* @Nullable */Armor getWornArmor();
 
 	/**
@@ -205,10 +211,10 @@ public interface IInventory extends Serializable {
 
 	/**
 	 * @param itemKind
-	 * @return Whether {@code this} accepts an additional item of the specified
+	 * @return Whether {@code this} accepts {@code count} items of the specified
 	 *         kind.
 	 */
-	public boolean acceptsAdditional(Item.ItemKind itemKind);
+	public boolean acceptsAdditionals(Item.ItemKind itemKind, int count);
 
 	/**
 	 * We could deprecate this method, and use a parameterless version instead; but
@@ -332,8 +338,17 @@ public interface IInventory extends Serializable {
 
 	public boolean hasAtLeastOne(RunicKind k);
 
-	/** @return A clone of {@code this}, with the same type */
-	@Deprecated
-	public IInventory deepClone();
+	/**
+	 * Add the content of {@code this} into {@code other}. {@code other} is supposed
+	 * to have enough capacity to receive everything.
+	 * 
+	 * @param other
+	 */
+	public void pourInto(IInventory other);
+
+	/**
+	 * @return A clone of {@code this}, with the same type. Items are not cloned.
+	 */
+	public IInventory shallowClone();
 
 }

@@ -103,6 +103,29 @@ public final class InventoryWithParts extends SkeletalInventory {
 	public static final InventoryWithParts EMPTY = new InventoryWithParts(0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
 
 	@Override
+	public IInventory ensureSpace(ItemKind ik, int count) {
+		if (acceptsAdditionals(ik, count))
+			return this;
+		final int free = capacity() - size();
+		assert 0 <= free;
+		assert free < count;
+		final int nbWeapons = weapons.getBound() + (ik == ItemKind.WEAPON ? count : 0);
+		final int nbArmors = armors.getBound() + (ik == ItemKind.ARMOR ? count : 0);
+		final int nbShields = shields.getBound() + (ik == ItemKind.SHIELD ? count : 0);
+		final int nbSpells = spells.getBound() + (ik == ItemKind.SPELL ? count : 0);
+		final int nbPotions = potions.getBound() + (ik == ItemKind.POTION ? count : 0);
+		final int nbBombs = bombs.getBound() + (ik == ItemKind.BOMB ? count : 0);
+		final int nbRings = rings.getBound() + (ik == ItemKind.RING ? count : 0);
+		final int nbRunics = runics.getBound() + (ik == ItemKind.RUNIC ? count : 0);
+		final int nbMiscs = miscs.getBound() + (ik == ItemKind.MISC ? count : 0);
+		final IInventory result = new InventoryWithParts(nbWeapons, nbArmors, nbShields, nbSpells, nbPotions, nbBombs,
+				nbRings, nbFingers, nbRunics, nbMiscs);
+		pourInto(result);
+		assert result.acceptsAdditionals(ik, count);
+		return result;
+	}
+
+	@Override
 	public /* @Nullable */ EnumMultiset<BombKind> getBombs() {
 		return bombs;
 	}
@@ -173,8 +196,9 @@ public final class InventoryWithParts extends SkeletalInventory {
 	}
 
 	@Override
-	public boolean acceptsAdditional(Item.ItemKind itemKind) {
-		return !getPart(itemKind).atMax();
+	public boolean acceptsAdditionals(Item.ItemKind itemKind, int count) {
+		final InventoryPart<?> part = getPart(itemKind);
+		return part.size() + count <= part.getBound();
 	}
 
 	@Override
@@ -492,108 +516,12 @@ public final class InventoryWithParts extends SkeletalInventory {
 	}
 
 	@Override
-	public InventoryWithParts deepClone() {
+	public InventoryWithParts shallowClone() {
 		final InventoryWithParts result = new InventoryWithParts(weapons.getBound(), armors.getBound(),
 				shields.getBound(), spells.getBound(), potions.getBound(), bombs.getBound(), rings.getBound(),
 				nbFingers, runics.getBound(), miscs.getBound());
-		{
-			final int sz = weapons.size();
-			for (int j = 0; j < sz; j++) {
-				final Weapon i = weapons.get(j);
-				if (i != null) {
-					final Weapon ic = i.deepClone();
-					final InventoryAddResult added = result.add(ic);
-					assert added.added();
-					if (isWielded(i))
-						result.equip(ic, false);
-				}
-			}
-		}
-		{
-			final int sz = armors.size();
-			for (int j = 0; j < sz; j++) {
-				final Armor i = armors.get(j);
-				if (i != null) {
-					final Armor ic = i.deepClone();
-					final InventoryAddResult added = result.add(ic);
-					assert added.added();
-					if (isWorn(i))
-						result.equip(ic, false);
-				}
-			}
-		}
-		{
-			final int sz = miscs.size();
-			for (int j = 0; j < sz; j++) {
-				final MiscItem i = miscs.get(j);
-				if (i != null) {
-					final MiscItem ic = i.deepClone();
-					final InventoryAddResult added = result.add(ic);
-					assert added.added();
-				}
-			}
-		}
-		{
-			final int sz = shields.size();
-			for (int j = 0; j < sz; j++) {
-				final Shield i = shields.get(j);
-				if (i != null) {
-					final Shield ic = i.deepClone();
-					final InventoryAddResult added = result.add(ic);
-					assert added.added();
-					if (isEquipped(i))
-						result.equip(ic, false);
-				}
-			}
-		}
-		{
-			final int sz = rings.size();
-			for (int j = 0; j < sz; j++) {
-				final Ring i = rings.get(j);
-				if (i != null) {
-					final Ring ic = i.deepClone();
-					final InventoryAddResult added = result.add(ic);
-					assert added.added();
-					if (isEquipped(i)) {
-						final InventoryEquipResult equipped = result.equip(ic, false);
-						assert equipped.equipped;
-					}
-				}
-			}
-		}
-		{
-			final int sz = spells.size();
-			for (int j = 0; j < sz; j++) {
-				final Spell i = spells.get(j);
-				if (i != null) {
-					final Spell ic = i.deepClone();
-					final InventoryAddResult added = result.add(ic);
-					assert added.added();
-					assert !isEquipped(i);
-				}
-			}
-		}
-		{
-			for (BombKind k : BombKind.values()) {
-				final int count = count(k);
-				final int added = result.addBombs(k, count);
-				assert added == count;
-			}
-		}
-		{
-			for (Potion k : Potion.values()) {
-				final int count = count(k);
-				final int added = result.addPotions(k, count);
-				assert added == count;
-			}
-		}
-		{
-			for (RunicKind k : RunicKind.values()) {
-				final int count = count(k);
-				final int added = result.addRunics(k, count);
-				assert added == count;
-			}
-		}
+		pourInto(result);
+
 		assert result.size() == size();
 		assert com.hgames.lib.collection.Collections.equivalent(result.weapons, weapons);
 		assert com.hgames.lib.collection.Collections.equivalent(result.armors, armors);
@@ -603,6 +531,7 @@ public final class InventoryWithParts extends SkeletalInventory {
 		assert com.hgames.lib.collection.Collections.equivalent(result.bombs, bombs);
 		assert com.hgames.lib.collection.Collections.equivalent(result.potions, potions);
 		assert com.hgames.lib.collection.Collections.equivalent(result.runics, runics);
+
 		return result;
 	}
 

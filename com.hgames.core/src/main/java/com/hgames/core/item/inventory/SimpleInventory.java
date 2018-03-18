@@ -54,7 +54,7 @@ public final class SimpleInventory extends SkeletalInventory {
 	protected /* @Nullable */ EnumMultiset<RunicKind> runics;
 
 	/** The maximum allowed value of {@code size} (inclusive) */
-	protected int maxNbItems;
+	protected final int maxNbItems;
 
 	private static final long serialVersionUID = 5049327872150179107L;
 
@@ -82,6 +82,19 @@ public final class SimpleInventory extends SkeletalInventory {
 		this.bombs = bombs;
 		this.potions = potions;
 		this.runics = runics;
+	}
+
+	@Override
+	public IInventory ensureSpace(ItemKind ik, int count) {
+		if (acceptsAdditionals(ik, count))
+			return this;
+		final int free = capacity() - size();
+		assert 0 <= free;
+		assert free < count;
+		final IInventory result = new SimpleInventory(capacity() + (count - free), nbFingers);
+		pourInto(result);
+		assert result.acceptsAdditionals(ik, count);
+		return result;
 	}
 
 	@Override
@@ -154,8 +167,8 @@ public final class SimpleInventory extends SkeletalInventory {
 	}
 
 	@Override
-	public final boolean acceptsAdditional(ItemKind itemKind) {
-		return !atMax(itemKind);
+	public final boolean acceptsAdditionals(ItemKind itemKind, int count) {
+		return size() + count <= maxNbItems;
 	}
 
 	@Override
@@ -243,31 +256,34 @@ public final class SimpleInventory extends SkeletalInventory {
 	@Override
 	public int addBombs(BombKind k, int count) {
 		assert invariant();
-		final int possible = Math.max((maxNbItems - size()), count);
+		final int possible = Math.min(maxNbItems - size(), count);
 		ensureCollection(ItemKind.BOMB);
+		final int szBefore = bombs.size();
 		bombs.multiAdd(k, possible);
 		assert invariant();
-		return possible;
+		return bombs.size() - szBefore;
 	}
 
 	@Override
 	public int addPotions(Potion k, int count) {
 		assert invariant();
-		final int possible = Math.max((maxNbItems - size()), count);
+		final int possible = Math.min(maxNbItems - size(), count);
 		ensureCollection(ItemKind.POTION);
+		final int szBefore = potions.size();
 		potions.multiAdd(k, possible);
 		assert invariant();
-		return possible;
+		return potions.size() - szBefore;
 	}
 
 	@Override
 	public int addRunics(RunicKind k, int count) {
-		final int possible = Math.max((maxNbItems - size()), count);
+		final int possible = Math.min(maxNbItems - size(), count);
 		assert invariant();
 		ensureCollection(ItemKind.RUNIC);
+		final int szBefore = runics.size();
 		runics.multiAdd(k, possible);
 		assert invariant();
-		return possible;
+		return runics.size() - szBefore;
 	}
 
 	@Override
@@ -397,19 +413,6 @@ public final class SimpleInventory extends SkeletalInventory {
 	}
 
 	@Override
-	public SimpleInventory deepClone() {
-		final SimpleInventory result = new SimpleInventory(maxNbItems, nbFingers);
-		result.armors = clone(armors);
-		result.rings = clone(rings);
-		result.shields = clone(shields);
-		result.spells = clone(spells);
-		result.bombs = bombs == null ? null : EnumMultiset.copyOf(bombs, BombKind.class);
-		result.potions = potions == null ? null : EnumMultiset.copyOf(potions, Potion.class);
-		result.runics = runics == null ? null : EnumMultiset.copyOf(runics, RunicKind.class);
-		return result;
-	}
-
-	@Override
 	public void removeNonStackable(Item item) {
 		final ItemKind ik = item.getItemKind();
 		switch (ik) {
@@ -465,6 +468,24 @@ public final class SimpleInventory extends SkeletalInventory {
 		if (!done)
 			Global.errLog(Tags.INVENTORY, "Unexpected state in SimpleInventory::removeOne(RunicKind)");
 		return done;
+	}
+
+	@Override
+	public SimpleInventory shallowClone() {
+		final SimpleInventory result = new SimpleInventory(maxNbItems, nbFingers);
+		pourInto(result);
+
+		assert result.size() == size();
+		assert com.hgames.lib.collection.Collections.equivalent(result.weapons, weapons);
+		assert com.hgames.lib.collection.Collections.equivalent(result.armors, armors);
+		assert com.hgames.lib.collection.Collections.equivalent(result.shields, shields);
+		assert com.hgames.lib.collection.Collections.equivalent(result.rings, rings);
+		assert com.hgames.lib.collection.Collections.equivalent(result.spells, spells);
+		assert com.hgames.lib.collection.Collections.equivalent(result.bombs, bombs);
+		assert com.hgames.lib.collection.Collections.equivalent(result.potions, potions);
+		assert com.hgames.lib.collection.Collections.equivalent(result.runics, runics);
+
+		return result;
 	}
 
 	@Override
@@ -545,16 +566,6 @@ public final class SimpleInventory extends SkeletalInventory {
 			if (item != null && !isEquipped(item))
 				pouredInto.add(item);
 		}
-	}
-
-	private static <T> /* @Nullable */ List<T> clone(/* @Nullable */ List<T> in) {
-		if (in == null)
-			return null;
-		final int sz = in.size();
-		final List<T> result = Lists.newArrayListWithExpectedSize(sz);
-		for (int i = 0; i < sz; i++)
-			result.add(in.get(i));
-		return result;
 	}
 
 	private static <T> boolean replace(List<T> list, T inThere, T novel) {

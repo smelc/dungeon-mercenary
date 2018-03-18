@@ -58,6 +58,7 @@ public class LevelGeneratorTest {
 
 		for (int i = 0; i < nbGames; i++) {
 			try {
+				System.out.println("Doing game " + i);
 				main0(percents, quests, true);
 			} catch (Exception e) {
 				e.printStackTrace();

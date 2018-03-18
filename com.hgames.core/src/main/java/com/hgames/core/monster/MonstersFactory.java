@@ -7,6 +7,8 @@ import com.hgames.core.attack.SpellBook;
 import com.hgames.core.gridelement.Animate;
 import com.hgames.core.gridelement.Attributes;
 import com.hgames.core.gridelement.IAnimate;
+import com.hgames.core.item.Item.ItemKind;
+import com.hgames.core.item.bomb.Bomb.BombKind;
 import com.hgames.core.item.inventory.IInventory;
 import com.hgames.core.item.inventory.Inventories;
 import com.hgames.core.item.inventory.InventoryWithParts;
@@ -352,7 +354,16 @@ public final class MonstersFactory
 	private IAnimate newOrcCaster(Team team, AI mas, boolean shaman) {
 		final MKind mkind = shaman ? MKind.ORC_SHAMAN : MKind.ORC_WITCH;
 		final Attributes attrs = new Attributes(mkind, SpellBook.createOrcSpellBook(true));
-		return build(IRace.ORC, team, mkind, Monsters.ORC_HEALTH, mas, attrs, Inventories.ORC_INVENTORY);
+		IInventory inventory = Inventories.ORC_INVENTORY;
+		if (!shaman) {
+			/* A witch */
+			inventory = inventory.shallowClone();
+			if (!inventory.acceptsAdditionals(ItemKind.BOMB, 1))
+				inventory = inventory.ensureSpace(ItemKind.BOMB, 1);
+			final int added = inventory.addBombs(BombKind.POISON, 1);
+			assert added == 1;
+		}
+		return build(IRace.ORC, team, mkind, Monsters.ORC_HEALTH, mas, attrs, inventory);
 	}
 
 	/** @return A rat at (0, 0). */

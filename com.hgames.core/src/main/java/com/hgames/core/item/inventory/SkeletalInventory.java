@@ -498,6 +498,114 @@ public abstract class SkeletalInventory implements IInventory {
 	}
 
 	@Override
+	public final void pourInto(IInventory other) {
+		{
+			final /* @Nullable */ List<Weapon> weapons = getWeapons();
+			final int sz = com.hgames.lib.collection.Collections.size(weapons);
+			for (int j = 0; j < sz; j++) {
+				final Weapon i = weapons.get(j);
+				if (i != null) {
+					final Weapon ic = i.deepClone();
+					final InventoryAddResult added = other.add(ic);
+					assert added.added();
+					if (isWielded(i) && !other.isWielded(ic))
+						other.equip(ic, false);
+				}
+			}
+		}
+		{
+			final /* @Nullable */ List<Armor> armors = getArmors();
+			final int sz = com.hgames.lib.collection.Collections.size(armors);
+			for (int j = 0; j < sz; j++) {
+				final Armor i = armors.get(j);
+				if (i != null) {
+					final Armor ic = i.deepClone();
+					final InventoryAddResult added = other.add(ic);
+					assert added.added();
+					if (isWorn(i) && !other.isWorn(ic))
+						other.equip(ic, false);
+				}
+			}
+		}
+		{
+			final /* @Nullable */ List<MiscItem> miscs = getMiscs();
+			final int sz = com.hgames.lib.collection.Collections.size(miscs);
+			for (int j = 0; j < sz; j++) {
+				final MiscItem i = miscs.get(j);
+				if (i != null) {
+					final MiscItem ic = i.deepClone();
+					final InventoryAddResult added = other.add(ic);
+					assert added.added();
+				}
+			}
+		}
+		{
+			final /* @Nullable */ List<Shield> shields = getShields();
+			final int sz = com.hgames.lib.collection.Collections.size(shields);
+			for (int j = 0; j < sz; j++) {
+				final Shield i = shields.get(j);
+				if (i != null) {
+					final Shield ic = i.deepClone();
+					final InventoryAddResult added = other.add(ic);
+					assert added.added();
+					if (isEquipped(i) && !other.isEquipped(ic))
+						other.equip(ic, false);
+				}
+			}
+		}
+		{
+			final /* @Nullable */ List<Ring> rings = getRings();
+			final int sz = com.hgames.lib.collection.Collections.size(rings);
+			for (int j = 0; j < sz; j++) {
+				final Ring i = rings.get(j);
+				if (i != null) {
+					final Ring ic = i.deepClone();
+					final InventoryAddResult added = other.add(ic);
+					assert added.added();
+					if (isEquipped(i) && !other.isEquipped(ic)) {
+						final InventoryEquipResult equipped = other.equip(ic, false);
+						assert equipped.equipped;
+					}
+				}
+			}
+		}
+		{
+			final List<Spell> /* @Nullable */ spells = getSpells();
+			final int sz = com.hgames.lib.collection.Collections.size(spells);
+			for (int j = 0; j < sz; j++) {
+				final Spell i = spells.get(j);
+				if (i != null) {
+					final Spell ic = i.deepClone();
+					final InventoryAddResult added = other.add(ic);
+					assert added.added();
+					assert !isEquipped(i);
+				}
+			}
+		}
+		{
+			for (BombKind k : BombKind.values()) {
+				final int count = count(k);
+				final int added = other.addBombs(k, count);
+				assert added == count;
+			}
+		}
+		{
+			for (Potion k : Potion.values()) {
+				final int count = count(k);
+				final int added = other.addPotions(k, count);
+				assert added == count;
+			}
+		}
+		{
+			for (RunicKind k : RunicKind.values()) {
+				final int count = count(k);
+				final int added = other.addRunics(k, count);
+				assert added == count;
+			}
+		}
+	}
+
+	@Override
 	public final int size() {
 		int result = 0;
 		for (ItemKind ik : ItemKind.values())
@@ -578,8 +686,7 @@ public abstract class SkeletalInventory implements IInventory {
 				for (Weapon i : weapons) {
 					if (i != null && !isWielded(i)) {
 						result.add(
-								present(ip, i, i.getWeaponKind().isTwoHanded() ? msg.twoHanded() : null,
-								WIELDED, 1));
+								present(ip, i, i.getWeaponKind().isTwoHanded() ? msg.twoHanded() : null, WIELDED, 1));
 					}
 				}
 			}

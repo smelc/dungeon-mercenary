@@ -22,7 +22,6 @@ import com.hgames.core.item.Item;
 import com.hgames.core.item.ItemWithRunics;
 import com.hgames.core.item.armor.Armor;
 import com.hgames.core.item.inventory.IInventory;
-import com.hgames.core.item.inventory.InventoryWithParts;
 import com.hgames.core.item.ring.Ring;
 import com.hgames.core.item.ring.RingKind;
 import com.hgames.core.item.shield.Shield;
@@ -140,8 +139,8 @@ public abstract class BinaryAttackSolver<T> extends IAttackSolver.Skeleton<T, IA
 	/**
 	 * @param first
 	 *            Whether it's the right hand weapon
-	 *            {@link InventoryWithParts#getFirstWieldedWeapon()} or the left
-	 *            hand weapon {@link InventoryWithParts#getSecondWieldedWeapon()}.
+	 *            {@link IInventory#getFirstWieldedWeapon()} or the left hand weapon
+	 *            {@link IInventory#getSecondWieldedWeapon()}.
 	 * @return Whether the attack hits.
 	 */
 	protected boolean hits(/* @Nullable */ Weapon weapon, boolean first) {

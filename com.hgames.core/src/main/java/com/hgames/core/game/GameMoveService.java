@@ -507,7 +507,7 @@ public final class GameMoveService<T> implements IGameMoveService<T> {
 			assert inventory != null;
 			if (item != null && item.shouldAutoPick()) {
 				final ItemKind itemKind = item.getItemKind();
-				if (inventory.acceptsAdditional(itemKind)) {
+				if (inventory.acceptsAdditionals(itemKind, 1)) {
 					if (!dry) {
 						final InventoryAddResult iar = inventory.add(item);
 						final Level<?> current = element.getLevel();
