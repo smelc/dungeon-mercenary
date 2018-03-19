@@ -202,7 +202,7 @@ public final class AlliesAI<T> extends AIForAll<T> {
 					if (plevel == null)
 						plevel = player.getLevel();
 					if (plevel != null && plevel != level)
-						return pathToGetToStairToGetTo(plevel);
+						return pathToGoToLevel(plevel);
 					final double distance = me.distance(player.toCoord());
 					PCELL.union(player, distance);
 				}
@@ -221,27 +221,4 @@ public final class AlliesAI<T> extends AIForAll<T> {
 		return path;
 	}
 
-	/**
-	 * @param target
-	 *            Where {@link #getAnimate()} should go.
-	 * @return null if there's a problem, otherwise a path.
-	 */
-	private /* @Nullable */ List<Coord> pathToGetToStairToGetTo(Level<?> target) {
-		final Level<?> level = animate.getLevel();
-		if (level == null)
-			return null;
-		final boolean down = level.depth < target.depth;
-		final Coord whereToGo = down ? level.exit : level.start;
-		if (whereToGo == null)
-			/* Should not happen */
-			return null;
-		final List<Coord> pathToStair = findPathToStair(level, whereToGo);
-		if (DEBUG) {
-			if (pathToStair != null && !pathToStair.isEmpty())
-				Global.infoLog(Tags.AI, animate + " obtained a path to the stair: " + pathToStair);
-			else
-				Global.infoLog(Tags.AI, animate + " could not find a path to the stair");
-		}
-		return pathToStair;
-	}
 }

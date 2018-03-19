@@ -6,6 +6,7 @@ import java.util.HashSet;
 import java.util.Iterator;
 import java.util.LinkedList;
 import java.util.List;
+import java.util.Queue;
 import java.util.Set;
 
 import com.hgames.core.Coords;
@@ -58,6 +59,7 @@ import com.hgames.lib.choice.DoublePriorityCell;
 import com.hgames.lib.choice.PriorityCell;
 import com.hgames.lib.collection.Union;
 import com.hgames.lib.collection.Unions;
+import com.hgames.lib.collection.list.Lists;
 import com.hgames.lib.collection.multiset.EnumMultiset;
 import com.hgames.lib.color.Colors;
 import com.hgames.lib.iterator.Iterators;
@@ -65,6 +67,8 @@ import com.hgames.rhogue.Tags;
 import com.hgames.rhogue.ai.SkeletalAI;
 import com.hgames.rhogue.game.IMessageService;
 import com.hgames.rhogue.level.ILevel;
+import com.hgames.rhogue.zone.Zone;
+import com.hgames.rhogue.zone.Zones;
 
 import squidpony.squidai.DijkstraMap;
 import squidpony.squidgrid.Direction;
@@ -135,10 +139,6 @@ public abstract class AIForAll<T> extends SkeletalAI<IAnimate> {
 
 	public boolean getUnschedule() {
 		return unschedule;
-	}
-
-	public AStarSearch getAStarSearch(Level<?> level) {
-		return level.getMapService().getAStarSearch(animate);
 	}
 
 	@Override
@@ -714,6 +714,131 @@ public abstract class AIForAll<T> extends SkeletalAI<IAnimate> {
 	}
 
 	/**
+	 * @param target
+	 *            Where {@link #getAnimate()} should go.
+	 * @return null if there's a problem, otherwise a path. It's a path to the stair
+	 *         if {@link #animate} is a walker, else it can be a path to a chasm if
+	 *         it's a flyer.
+	 */
+	protected /* @Nullable */ List<Coord> pathToGoToLevel(Level<?> target) {
+		final Level<?> level = animate.getLevel();
+		if (level == null)
+			return null;
+		if (target == level) {
+			Global.errLog(Tags.GAME,
+					"pathToGoToLevel should be called only on a level differing from the animate's level");
+			assert false;
+			return null;
+		}
+		final MoverKind mk = animate.getMonsterKind().toMoverKind();
+		switch (mk) {
+		case WATERBORN:
+			/* Waterborn monsters do not change level */
+			return null;
+		case FLYER: {
+			final boolean down = level.depth < target.depth;
+			if (down) {
+				/* Could I swoop through a chasm ? */
+				/*
+				 * Find closest coord amongst the stair down and the centers of chasms.
+				 */
+				final HPool pool = game.getGlobal().getPool();
+				final Coord start = animate.toCoord();
+				if (start == null) {
+					assert false;
+					return null;
+				}
+				final DoublePriorityCell<Coord> pcell = pool.obtainDPCC();
+				try {
+					final Coord levelExit = level.exit;
+					if (levelExit != null)
+						pcell.union(levelExit, start.distance(levelExit));
+					final List<Zone> chasms = level.getMapService().getDungeon().getChasms();
+					final int nbc = chasms == null ? 0 : chasms.size();
+					// XXX better AI - We could compute the path to each chasm and
+					// take the shortest ones. More time consuming but will avoid corner
+					// cases
+					if (chasms != null) {
+						for (int i = 0; i < nbc; i++) {
+							final Zone chasm = chasms.get(i);
+							if (chasm != null) {
+								final Coord center = chasm.getCenter();
+								/*
+								 * We don't need to check for the center cell to be a chasm (recall that the
+								 * center of a zone may not belong to it), coz it's not the final destination,
+								 * it's to find an approximation of the destination.
+								 */
+								pcell.union(center, start.distance(center));
+							} else
+								assert false;
+						}
+					}
+					final Coord best = pcell.get();
+					if (best != null && !best.equals(levelExit)) {
+						/* Let's try to swoop through a chasm */
+
+						/* Let's find the chasm back */
+						final Zone chasm = Zones.findZoneWithCenter(chasms, best);
+						if (chasm != null) {
+							final List<Coord> path = goSwoopToChasm(chasm);
+							if (path != null)
+								return path;
+						} else
+							assert false;
+					}
+					/* else if 'best.equals(levelExit)' we use the WALKER algorithm below */
+				} finally {
+					pool.freeDPCC(pcell);
+				}
+			}
+			/* else fallthrough */
+		}
+		//$FALL-THROUGH$
+		case WALKER: {
+			final boolean down = level.depth < target.depth;
+			final Coord whereToGo = down ? level.exit : level.start;
+			if (whereToGo == null)
+				/* Should not happen */
+				return null;
+			return findPathToStair(level, whereToGo);
+		}
+		}
+		throw Exceptions.newUnmatchedISE(mk);
+	}
+
+	private boolean applicableToDrink(Potion pk) {
+		switch (pk) {
+		case HEALTH:
+		case LIFE:
+		case STONE_HEART:
+			return animate.getHealth() < (animate.getFullHealth() / 2);
+		case FURY:
+			return animate.isMostlyContactFighter() && isAdjacentToEnemy(animate);
+		case MANY_COLORS:
+			if (animate.isMostlyContactFighter())
+				return false;
+			final SpellBook spellBook = animate.getAttributes().getSpellBook();
+			for (SpellKind sk : SpellKind.values()) {
+				final Spell spell = spellBook.getSpell(sk);
+				if (spell != null && !spell.isBlank() && (spell.getFormalCooldown() / 2) < spell.getActualCooldown()) {
+					/* A spell far from being ready */
+					assert !spell.isReady();
+					return true;
+				}
+			}
+			return false;
+		case POISON_IMMUNITY: {
+			final Attributes attrs = animate.getAttributes();
+			return attrs != null && 0 < attrs.getPoisoningDuration();
+		}
+		case NEGATION:
+		case TELEPATHY:
+			return false;
+		}
+		throw Utils.newUnmatchedISE(pk);
+	}
+
+	/**
 	 * @return true if {@link #animate} is adjacent to an enemy, has an ally that
 	 *         wanna take its spot, and is willing to let it do it.
 	 */
@@ -756,6 +881,70 @@ public abstract class AIForAll<T> extends SkeletalAI<IAnimate> {
 		return false;
 	}
 
+	private /* @Nullable */ List<Coord> goSwoopToChasm(Zone chasm) {
+		assert animate.getMonsterKind().toMoverKind() == MoverKind.FLYER;
+		final Coord start = animate.toCoord();
+		final Level<?> level = animate.getLevel();
+		final List<Coord> coords = chasm.getAll();
+		if (start == null || level == null || coords == null) {
+			assert false;
+			return null;
+		}
+		final HPool pool = game.getGlobal().getPool();
+		final DoublePriorityCell<Coord> pcell = pool.obtainDPCC();
+		Coord destination = null;
+		try {
+			final int nbc = coords.size();
+			for (int i = 0; i < nbc; i++) {
+				final Coord coord = coords.get(i);
+				final IMapCell mc = level.getMapCellAt(coord);
+				switch (mc.getMapCellKind()) {
+				case FLOOR:
+				case WALL:
+					continue;
+				case CHASM:
+					pcell.union(coord, start.distance(coord));
+					continue;
+				}
+				throw Utils.newUnmatchedMapCellKind(mc);
+			}
+			destination = pcell.get();
+		} finally {
+			pool.freeDPCC(pcell);
+		}
+		if (destination == null)
+			return null;
+		final AStarSearch asearch = level.getMapService().getAStarSearch(animate);
+		final Queue<Coord> path = asearch.path(start, destination);
+		return path == null ? null : Lists.toLinkedList(path);
+	}
+
+	private boolean isFollowingPlayerToAnotherLevel() {
+		switch (animate.getTeam()) {
+		case MONSTERS:
+		case NEUTRAL:
+		case PLAYER:
+			return false;
+		case PLAYER_ALLIES:
+			final AI ai = animate.getAI();
+			final AIState state = ai.getState();
+			switch (state) {
+			case GUARDING:
+			case HUNTING:
+			case SLEEPING:
+				return false;
+			case WANDERING:
+				final Coord end = ai.getPathEnd();
+				if (end == null)
+					return false;
+				final ILevel<?> level = animate.getLevel();
+				return level.getExits().contains(end);
+			}
+			return false;
+		}
+		throw Utils.newUnmatchedISE(animate.getTeam());
+	}
+
 	/**
 	 * @param d
 	 * @return The animate swapped with.
@@ -792,64 +981,6 @@ public abstract class AIForAll<T> extends SkeletalAI<IAnimate> {
 			return null;
 		}
 		throw Utils.newUnmatchedMapCellKind(mc);
-	}
-
-	private boolean applicableToDrink(Potion pk) {
-		switch (pk) {
-		case HEALTH:
-		case LIFE:
-		case STONE_HEART:
-			return animate.getHealth() < (animate.getFullHealth() / 2);
-		case FURY:
-			return animate.isMostlyContactFighter() && isAdjacentToEnemy(animate);
-		case MANY_COLORS:
-			if (animate.isMostlyContactFighter())
-				return false;
-			final SpellBook spellBook = animate.getAttributes().getSpellBook();
-			for (SpellKind sk : SpellKind.values()) {
-				final Spell spell = spellBook.getSpell(sk);
-				if (spell != null && !spell.isBlank() && (spell.getFormalCooldown() / 2) < spell.getActualCooldown()) {
-					/* A spell far from being ready */
-					assert !spell.isReady();
-					return true;
-				}
-			}
-			return false;
-		case POISON_IMMUNITY: {
-			final Attributes attrs = animate.getAttributes();
-			return attrs != null && 0 < attrs.getPoisoningDuration();
-		}
-		case NEGATION:
-		case TELEPATHY:
-			return false;
-		}
-		throw Utils.newUnmatchedISE(pk);
-	}
-
-	private boolean isFollowingPlayerToAnotherLevel() {
-		switch (animate.getTeam()) {
-		case MONSTERS:
-		case NEUTRAL:
-		case PLAYER:
-			return false;
-		case PLAYER_ALLIES:
-			final AI ai = animate.getAI();
-			final AIState state = ai.getState();
-			switch (state) {
-			case GUARDING:
-			case HUNTING:
-			case SLEEPING:
-				return false;
-			case WANDERING:
-				final Coord end = ai.getPathEnd();
-				if (end == null)
-					return false;
-				final ILevel<?> level = animate.getLevel();
-				return level.getExits().contains(end);
-			}
-			return false;
-		}
-		throw Utils.newUnmatchedISE(animate.getTeam());
 	}
 
 	/** @return Whether the attack could be done */

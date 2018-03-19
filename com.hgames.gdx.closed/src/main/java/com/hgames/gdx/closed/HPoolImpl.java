@@ -21,6 +21,7 @@ import com.hgames.core.lighting.HLightSource;
 import com.hgames.core.pool.HPool;
 import com.hgames.core.scheduling.Scheduler;
 import com.hgames.core.team.Team;
+import com.hgames.lib.choice.DoublePriorityCell;
 import com.hgames.rhogue.Tags;
 import com.hgames.rhogue.zone.Zone;
 
@@ -48,6 +49,7 @@ public class HPoolImpl implements HPool {
 	private final ArrayListPool<HLightSource> allsPool = new ArrayListPool<HLightSource>(HLightSource.class);
 	private final ArrayListPool<InRightPartElement> alRpePool = new ArrayListPool<InRightPartElement>(IAnimate.class);
 	private final ArrayListPool<Zone> alzPool = new ArrayListPool<Zone>(Zone.class);
+	private final DoublePriorityCellPool<Coord> dpccPool = new DoublePriorityCellPool<Coord>();
 	private ArrayListPool<Spell> alspPool;
 	private ArrayListPool<Weapon> alwpPool;
 	private final EnumSetPool<Direction> esdPool = new EnumSetPool<Direction>(Direction.class);
@@ -187,6 +189,13 @@ public class HPoolImpl implements HPool {
 	}
 
 	@Override
+	public DoublePriorityCell<Coord> obtainDPCC() {
+		final DoublePriorityCell<Coord> result = dpccPool.obtain();
+		assert result.get() == null;
+		return result;
+	}
+
+	@Override
 	public EnumSet<Direction> obtainESD() {
 		final EnumSet<Direction> result = esdPool.obtain();
 		assert result.isEmpty();
@@ -272,6 +281,11 @@ public class HPoolImpl implements HPool {
 	}
 
 	@Override
+	public void freeDPCC(DoublePriorityCell<Coord> o) {
+		dpccPool.free(o);
+	}
+
+	@Override
 	public void freeESD(EnumSet<Direction> o) {
 		esdPool.free(o);
 	}
@@ -323,7 +337,7 @@ public class HPoolImpl implements HPool {
 	 * @author smelC
 	 * @param <T>
 	 */
-	private abstract class CollectionPool<T extends Collection<?>> extends Pool<T> {
+	private static abstract class CollectionPool<T extends Collection<?>> extends Pool<T> {
 		@Override
 		public void free(T object) {
 			object.clear();
@@ -335,7 +349,7 @@ public class HPoolImpl implements HPool {
 	 * @author smelC
 	 * @param <T>
 	 */
-	private class HashSetPool<T> extends CollectionPool<HashSet<T>> {
+	private static class HashSetPool<T> extends CollectionPool<HashSet<T>> {
 
 		private final Class<?> clazz;
 
@@ -356,7 +370,7 @@ public class HPoolImpl implements HPool {
 	 * @author smelC
 	 * @param <T>
 	 */
-	private class LinkedHashSetPool<T> extends CollectionPool<LinkedHashSet<T>> {
+	private static class LinkedHashSetPool<T> extends CollectionPool<LinkedHashSet<T>> {
 
 		private final Class<?> clazz;
 
@@ -377,7 +391,7 @@ public class HPoolImpl implements HPool {
 	 * @author smelC
 	 * @param <T>
 	 */
-	private class EnumSetPool<T extends Enum<T>> extends CollectionPool<EnumSet<T>> {
+	private static class EnumSetPool<T extends Enum<T>> extends CollectionPool<EnumSet<T>> {
 
 		private final Class<T> clazz;
 
@@ -398,7 +412,7 @@ public class HPoolImpl implements HPool {
 	 * @author smelC
 	 * @param <T>
 	 */
-	private class ArrayListPool<T> extends CollectionPool<ArrayList<T>> {
+	private static class ArrayListPool<T> extends CollectionPool<ArrayList<T>> {
 
 		private final Class<?> clazz;
 
@@ -411,6 +425,25 @@ public class HPoolImpl implements HPool {
 			if (Global.DEBUG)
 				Global.infoLog(Tags.MEMORY, "Allocating an ArrayList<" + clazz.getSimpleName() + ">");
 			return new ArrayList<T>();
+		}
+
+	}
+
+	/**
+	 * @author smelC
+	 *
+	 * @param <T>
+	 */
+	private static class DoublePriorityCellPool<T> extends Pool<DoublePriorityCell<T>> {
+
+		@Override
+		protected DoublePriorityCell<T> newObject() {
+			return DoublePriorityCell.createEmpty();
+		}
+
+		@Override
+		protected void reset(DoublePriorityCell<T> cell) {
+			cell.clear();
 		}
 
 	}

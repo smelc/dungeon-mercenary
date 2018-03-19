@@ -100,6 +100,7 @@ public class Hunting {
 				return false;
 			}
 			if (level != hlevel) {
+				// FIXME Add State HUNTING_TO_ANOTHER_LEVEL
 				switch (monster.getMonsterKind().toMoverKind()) {
 				case WATERBORN:
 					/* Waterborn monsters do not take stairs */

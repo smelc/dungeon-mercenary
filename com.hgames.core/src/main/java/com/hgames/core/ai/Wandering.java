@@ -48,7 +48,7 @@ public final class Wandering {
 		final Level<?> level = monster.getLevel();
 		if (level == null)
 			return;
-		final Queue<Coord> path = mte.getAStarSearch(level).path(monster.getX(), monster.getY(), target.x, target.y);
+		final Queue<Coord> path = level.getMapService().getAStarSearch(monster).path(monster.toCoord(), target);
 		// assert pathAvoidWalls(level, path.toArray());
 		if (path == null || path.isEmpty()) {
 			/* Beuh, stuck */

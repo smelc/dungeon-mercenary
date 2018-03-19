@@ -17,6 +17,7 @@ import com.hgames.core.item.weapon.Weapon;
 import com.hgames.core.lighting.HLightSource;
 import com.hgames.core.scheduling.Scheduler;
 import com.hgames.core.team.Team;
+import com.hgames.lib.choice.DoublePriorityCell;
 import com.hgames.rhogue.zone.Zone;
 
 import squidpony.squidgrid.Direction;
@@ -47,6 +48,8 @@ public interface HPool {
 	public ArrayList<InRightPartElement> obtainALRPE();
 
 	public ArrayList<Zone> obtainALZ();
+
+	public DoublePriorityCell<Coord> obtainDPCC();
 
 	public EnumSet<Direction> obtainESD();
 
@@ -84,6 +87,8 @@ public interface HPool {
 	public void freeALWP(ArrayList<Weapon> o);
 
 	public void freeALZ(ArrayList<Zone> o);
+
+	public void freeDPCC(DoublePriorityCell<Coord> o);
 
 	public void freeESD(EnumSet<Direction> o);
 
