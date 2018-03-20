@@ -1060,12 +1060,14 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 
 	protected boolean solveMonsterCastedTeleportation() {
 		final AI ai = attacker.getAI();
-		switch (ai.getState()) {
+		final AIState aiState = ai.getState();
+		switch (aiState) {
 		case GUARDING:
 		case SLEEPING:
 		case WANDERING:
 			return false;
 		case HUNTING:
+		case HUNTING_TO_ANOTHER_LEVEL:
 			final IAnimate hunted = ai.getHunted();
 			if (hunted == null)
 				return false;
@@ -1100,9 +1102,25 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 			final PriorityQueue<CoordAndDistance> queue = pool.obtainPQCAD();
 			try {
 				if (offensive) {
-					/* Cells around the opponent */
-					for (Direction dir : Direction.OUTWARDS)
-						circle.add(huntedc.translate(dir));
+					if (aiState == AIState.HUNTING) {
+						/* Cells around the opponent */
+						for (Direction dir : Direction.OUTWARDS)
+							circle.add(huntedc.translate(dir));
+					} else {
+						assert aiState == AIState.HUNTING_TO_ANOTHER_LEVEL;
+						final Coord last = ai.getPathEnd();
+						if (last == null)
+							return false;
+						if (level.getExits().contains(last)) {
+							/* Cells around the stair */
+							for (Direction dir : Direction.CARDINALS)
+								circle.add(huntedc.translate(dir));
+						} else {
+							/* Should be a flyer going to swoop */
+							assert attacker.getMonsterKind().toMoverKind() == MoverKind.FLYER;
+							circle.add(last);
+						}
+					}
 				} else {
 					/* A circle around the caster */
 					DungeonUtility.circle(attackerc.x, attackerc.y,
@@ -1153,7 +1171,7 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 			}
 
 		}
-		throw Utils.newUnmatchedISE(ai.getState());
+		throw Utils.newUnmatchedISE(aiState);
 	}
 
 	private boolean solvePlayerCastedTeleportation() {

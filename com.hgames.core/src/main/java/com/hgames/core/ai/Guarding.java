@@ -74,40 +74,40 @@ public class Guarding {
 	}
 
 	/** @return Whether something was done */
-	static <T> boolean tryHuntingWhenGuarding(AIForAll<T> mte, IAnimate hunted) {
-		final IAnimate monster = mte.getAnimate();
+	static <T> boolean tryHuntingWhenGuarding(AIForAll<T> aif, IAnimate hunted) {
+		final IAnimate monster = aif.getAnimate();
 		/* Should I hunt or should I guard ? */
 		if (monster.getLevel() != hunted.getLevel())
 			/* I should guard, since target is not in my level */
 			return false;
-		final AI mas = monster.getAI();
-		final Coord guarded = mas.getGuarded();
+		final AI ai = monster.getAI();
+		final Coord guarded = ai.getGuarded();
 		final Coord me = monster.toCoord();
 		final Coord target = hunted.toCoord();
 		final double guardedToMe = guarded.distance(me);
 		final double guardedToHunted = guarded.distance(target);
 		if (guardedToMe < guardedToHunted) {
 			/* I'm closer to the guarded thing than my target, the guarded thing is safe. */
-			if (mte.attackAtDistance(hunted))
+			if (aif.attackAtDistance(hunted))
 				/* I'm a spell caster, or range attacker; and I could attack */
 				return true;
 			else {
 				if (me.isAdjacent(target)) {
 					/* Hey it looks like I can hit him anyway */
 					final Direction toGoTo = me.toGoTo(target);
-					final boolean consumed = mte.tryMove(toGoTo);
+					final boolean consumed = aif.tryMove(toGoTo);
 					if (consumed)
 						return true;
 					/* weird */
 				}
-				return !tryGuarding0(mte, mas);
+				return !tryGuarding0(aif, ai);
 			}
 		} else {
 			/*
 			 * 'hunted' is closer to the guarded thing than me, let's hunt him!
 			 */
-			mas.startHunting(hunted, false);
-			final boolean frustrated = Hunting.huntTarget(mte, mas, mas.getHunted());
+			ai.startHunting(hunted, false);
+			final boolean frustrated = Hunting.huntTarget(aif, ai.getHunted());
 			return !frustrated;
 		}
 	}

@@ -337,6 +337,7 @@ public final class StepEffect<T> implements Serializable, IEventHandler<T> {
 		switch (ais.getState()) {
 		case GUARDING:
 		case HUNTING:
+		case HUNTING_TO_ANOTHER_LEVEL:
 		case WANDERING:
 			wakesUp = false;
 			break;

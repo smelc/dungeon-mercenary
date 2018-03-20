@@ -28,7 +28,7 @@ public final class MonstersAI<T> extends AIForAll<T> {
 
 	@Override
 	protected void run0() {
-		final AI mas = animate.getAI();
+		final AI ai = animate.getAI();
 
 		switch (animate.getTeam()) {
 		case PLAYER:
@@ -40,10 +40,11 @@ public final class MonstersAI<T> extends AIForAll<T> {
 		case MONSTERS:
 			break;
 		case NEUTRAL:
-			final AIState state = mas.getState();
-			switch (mas.getState()) {
+			final AIState state = ai.getState();
+			switch (ai.getState()) {
 			case GUARDING:
 			case HUNTING:
+			case HUNTING_TO_ANOTHER_LEVEL:
 				Global.errLog(Tags.AI, "A neutral monster is " + state + ". Recovering.");
 				Wandering.startWander(this);
 				return;
@@ -62,37 +63,38 @@ public final class MonstersAI<T> extends AIForAll<T> {
 
 		final Level<?> level = animate.getLevel();
 
-		switch (mas.getState()) {
+		switch (ai.getState()) {
 		case SLEEPING:
 			/* Nothing to do */
 			return;
 		case GUARDING: {
-			final Coord guarded = mas.getGuarded();
+			final Coord guarded = ai.getGuarded();
 			final IGuardable ig = guarded == null ? null : level.getMapCellAt(guarded).getGuardable();
 			if (ig == null) {
 				/* Happens if guarding becomes uninteresting */
 				Wandering.startWander(this);
 			} else {
-				IAnimate hunted = mas.getHunted();
+				IAnimate hunted = ai.getHunted();
 				if (hunted == null)
 					hunted = Hunting.chooseFreshHuntingTarget(this);
 				if (hunted == null) {
 					/* Continue guarding */
-					final boolean tooMuchFrustrated = Guarding.tryGuarding(this, mas);
+					final boolean tooMuchFrustrated = Guarding.tryGuarding(this, ai);
 					if (tooMuchFrustrated) {
 						/* Stop guarding */
-						mas.setWandering(null);
+						ai.setWandering(null);
 					}
 				} else {
 					if (!Guarding.tryHuntingWhenGuarding(this, hunted))
 						/* Looks like I should guard after all */
-						Guarding.tryGuarding(this, mas);
+						Guarding.tryGuarding(this, ai);
 					/* else I hunted */
 				}
 			}
 			return;
 		}
-		case HUNTING: {
+		case HUNTING:
+		case HUNTING_TO_ANOTHER_LEVEL: {
 			if (animate.getTeam() == Team.NEUTRAL) {
 				Global.errLog(Tags.AI, "A neutral monster is hunting. Recovering.");
 				Wandering.startWander(this);
@@ -108,7 +110,7 @@ public final class MonstersAI<T> extends AIForAll<T> {
 				final Coord g = neutral ? null : Guarding.chooseFreshGuardingTarget(this, level);
 				if (g == null) {
 					/* Cannot hunt, cannot guard; let's keep wandering */
-					final Coord target = mas.getPathEnd();
+					final Coord target = ai.getPathEnd();
 					if (target == null || animate.isAt(target))
 						/*
 						 * Monster has no target, or reached its existing target. Choose a new one.
@@ -119,11 +121,11 @@ public final class MonstersAI<T> extends AIForAll<T> {
 				} else {
 					/* Monster starts guarding g */
 					/* Let's reach 'g' first */
-					mas.setGuarding(g);
+					ai.setGuarding(g);
 					final List<Coord> path = findPathLarge(level, g, Guarding.GUARDING_DISTANCE, null);
 					if (path != null && !path.isEmpty()) {
-						mas.setPath(path);
-						followPath(level, mas, false);
+						ai.setPath(path);
+						followPath(level, ai, false);
 					}
 				}
 			} else {
@@ -131,12 +133,12 @@ public final class MonstersAI<T> extends AIForAll<T> {
 					Global.errLog(Tags.GAME, animate + " cannot hunt itself");
 					assert false;
 				} else
-					Hunting.startHunting(this, mas, hunted);
+					Hunting.startHunting(this, hunted);
 			}
 			return;
 		}
 		}
-		throw Utils.newUnmatchedISE(mas.getState());
+		throw Utils.newUnmatchedISE(ai.getState());
 	}
 
 	@Override

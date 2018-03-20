@@ -2587,7 +2587,7 @@ public final class EnglishMessages extends MessagesSkeleton {
 	}
 
 	@Override
-	public String theWhatFallsIntoTheChasm(Movable addable) {
+	public String theWhatFallsIntoTheChasm(Movable addable, boolean swoop) {
 		final StringBuilder result = new StringBuilder();
 		switch (addable.getMovableKind()) {
 		case ANIMATE:
@@ -2596,7 +2596,8 @@ public final class EnglishMessages extends MessagesSkeleton {
 				result.append("You fall");
 			else {
 				result.append("The " + presentMonsterKind(animate.getMonsterKind()));
-				result.append(" falls");
+				result.append(" ");
+				result.append(swoop ? "swoops" : "falls");
 			}
 			break;
 		case ITEM:
@@ -2620,7 +2621,7 @@ public final class EnglishMessages extends MessagesSkeleton {
 			}
 			result.append("barrel falls");
 		}
-		result.append(" into the dark pit!");
+		result.append(" in the dark pit!");
 		return result.toString();
 	}
 

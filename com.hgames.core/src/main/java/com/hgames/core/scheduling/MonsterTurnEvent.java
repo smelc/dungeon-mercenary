@@ -175,7 +175,7 @@ public final class MonsterTurnEvent<T> extends TurnEvent<T> {
 				case WALKER:
 				case WATERBORN:
 					/* Make him fall */
-					game.getMoveService().makeMonsterFallToNextLevel(animate);
+					game.getMoveService().makeMonsterFallToNextLevel(animate, false);
 					return true;
 				}
 				throw Exceptions.newUnmatchedISE(movek);

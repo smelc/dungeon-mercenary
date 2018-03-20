@@ -19,7 +19,7 @@ import squidpony.squidmath.Coord;
  * 
  * @author smelC
  */
-public class AI implements PathHolder, Serializable {
+public class AI implements Serializable {
 
 	protected AIState state;
 
@@ -102,6 +102,7 @@ public class AI implements PathHolder, Serializable {
 			return 3 < frustration;
 		case GUARDING:
 		case HUNTING:
+		case HUNTING_TO_ANOTHER_LEVEL:
 			return this_.getRace().getIntelligence().getMemory() < huntingFrustration;
 		case SLEEPING:
 			return false;
@@ -126,7 +127,7 @@ public class AI implements PathHolder, Serializable {
 		return result;
 	}
 
-	@Override
+	/** @return The underlying path, or null */
 	public/* @Nullable */LinkedList<Coord> getPath() {
 		return path == null ? null : path;
 	}
@@ -149,7 +150,7 @@ public class AI implements PathHolder, Serializable {
 		return path.get(i);
 	}
 
-	@Override
+	/** @return The path's last cell, or null */
 	public/* @Nullable */Coord getPathEnd() {
 		return path == null || path.isEmpty() ? null : path.getLast();
 	}
@@ -208,7 +209,6 @@ public class AI implements PathHolder, Serializable {
 	 * 
 	 * @param path
 	 */
-	@Override
 	public void setPath(Collection<Coord> path) {
 		if (path == null)
 			this.path = null;
@@ -369,6 +369,7 @@ public class AI implements PathHolder, Serializable {
 			buf.append(" " + guarded.x + "," + guarded.y);
 			break;
 		case HUNTING:
+		case HUNTING_TO_ANOTHER_LEVEL:
 			final IAnimate h = getHunted();
 			if (h != null) {
 				final Coord coord = h.toCoord();
@@ -396,6 +397,8 @@ public class AI implements PathHolder, Serializable {
 		 * When in this state, {@link AI#guarding} should not be null. There can be a
 		 * path to wander, as well a target.
 		 */
-		GUARDING, HUNTING, SLEEPING, WANDERING;
+		GUARDING, HUNTING,
+		/** Following a path to reach a target in a different level */
+		HUNTING_TO_ANOTHER_LEVEL, SLEEPING, WANDERING;
 	}
 }

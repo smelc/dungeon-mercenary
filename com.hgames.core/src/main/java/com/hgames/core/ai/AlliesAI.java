@@ -46,6 +46,9 @@ public final class AlliesAI<T> extends AIForAll<T> {
 			final IAnimate player = players.get(i);
 			final AI pai = player.getAI();
 			switch (pai.getState()) {
+			case HUNTING_TO_ANOTHER_LEVEL:
+				assert false;
+				//$FALL-THROUGH$
 			case HUNTING:
 				final IAnimate hunted = pai.getHunted();
 				if (hunted != null && !isInvalidHuntingTarget(hunted)) {
@@ -100,7 +103,8 @@ public final class AlliesAI<T> extends AIForAll<T> {
 		switch (ai.getState()) {
 		case GUARDING:
 			/* Allies never guard, hence fallbacking */
-		case HUNTING: {
+		case HUNTING:
+		case HUNTING_TO_ANOTHER_LEVEL: {
 			final HuntResult hr = hunt(true);
 			switch (hr) {
 			case FRUSTRATED:

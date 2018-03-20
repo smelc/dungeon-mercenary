@@ -568,6 +568,7 @@ public interface IAttackSolver extends ISkeletalSolver {
 			case WANDERING:
 				return true;
 			case HUNTING:
+			case HUNTING_TO_ANOTHER_LEVEL:
 				/* Is my target too strong for me ? */
 				final IAnimate hunted = ai.getHunted();
 				if (hunted == null)

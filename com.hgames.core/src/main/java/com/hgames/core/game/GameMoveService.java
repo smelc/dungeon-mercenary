@@ -99,11 +99,11 @@ public final class GameMoveService<T> implements IGameMoveService<T> {
 				});
 			}
 		} else
-			makeMonsterFallToNextLevel(animate);
+			makeMonsterFallToNextLevel(animate, false);
 	}
 
 	@Override
-	public void makeMonsterFallToNextLevel(IAnimate animate) {
+	public void makeMonsterFallToNextLevel(IAnimate animate, boolean swoop) {
 		@SuppressWarnings("unchecked")
 		final Level<T> current = (Level<T>) animate.getLevel();
 		if (current == null) {
@@ -131,7 +131,7 @@ public final class GameMoveService<T> implements IGameMoveService<T> {
 				game.getScheduler().stripMonster(animate);
 				/* Maybe write a message */
 				if (game.extras.visibleFromAPlayer(current, animate.toCoord()))
-					game.getMessageService().write(messages.theWhatFallsIntoTheChasm(animate));
+					game.getMessageService().write(messages.theWhatFallsIntoTheChasm(animate, swoop));
 			} else {
 				final Coord start = animate.toCoord();
 				final boolean added = levelAtDepth.getAddService().addAnimateElementAtOrFallback(game, true, animate,
@@ -150,7 +150,7 @@ public final class GameMoveService<T> implements IGameMoveService<T> {
 						game.getMessageService().write(messages.aFooFallsFromTheRoof(animate, dies));
 					} else if (game.extras.visibleFromAPlayer(current, start)) {
 						/* Player sees it falling */
-						game.getMessageService().write(messages.theWhatFallsIntoTheChasm(animate));
+						game.getMessageService().write(messages.theWhatFallsIntoTheChasm(animate, swoop));
 					}
 				} else {
 					if (Global.DEBUG)
@@ -164,18 +164,6 @@ public final class GameMoveService<T> implements IGameMoveService<T> {
 		}
 	}
 
-	/**
-	 * Note: the player can die during this method call.
-	 * 
-	 * @param fallingFrom
-	 * @param toAdd
-	 * @param dest
-	 *            Where {@code toAdd} must be added (approximately).
-	 * @param locationToRemoveFrom
-	 *            The location at which to remove {@code toAdd} from
-	 *            {@code fallingFrom}, or null.
-	 * @throws PlayerChangeLevelException
-	 */
 	@Override
 	public void makeFallToNextLevel(Level<T> fallingFrom, Movable toAdd, Coord dest,
 			/* @Nullable */ Coord locationToRemoveFrom) throws PlayerChangeLevelException {
@@ -199,7 +187,7 @@ public final class GameMoveService<T> implements IGameMoveService<T> {
 				/* Because PlayerChangeLevelException should have been thrown */
 				assert false;
 			} else
-				makeMonsterFallToNextLevel(animate);
+				makeMonsterFallToNextLevel(animate, false);
 			return;
 		case BARREL:
 		case ITEM:

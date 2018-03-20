@@ -419,6 +419,7 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 			case WANDERING:
 				break;
 			case HUNTING:
+			case HUNTING_TO_ANOTHER_LEVEL:
 				if (!result.isEmpty())
 					result.addEmptyLine();
 				result.addText("This monster is ");

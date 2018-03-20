@@ -1085,7 +1085,7 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 						}
 						stack.setBarrelKind(null);
 						eventHandler.fiddle(this, current, barrelc, bnc.bk, null);
-						getMessageService().write(global.messages.theWhatFallsIntoTheChasm(bnc));
+						getMessageService().write(global.messages.theWhatFallsIntoTheChasm(bnc, false));
 						break;
 					case FLOOR:
 						((IMapCell.Floor) destSGE).setBarrelKind(sbk);

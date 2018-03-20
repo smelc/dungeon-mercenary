@@ -27,6 +27,7 @@ import com.hgames.core.effect.EffectKind;
 import com.hgames.core.effect.HEffect;
 import com.hgames.core.game.Game;
 import com.hgames.core.game.Game.PlayerChangeLevelException;
+import com.hgames.core.game.IGameMoveService;
 import com.hgames.core.gridelement.Animates;
 import com.hgames.core.gridelement.Attributes;
 import com.hgames.core.gridelement.IAnimate;
@@ -388,8 +389,7 @@ public abstract class AIForAll<T> extends SkeletalAI<IAnimate> {
 	boolean followPath(Level<?> level, AI mas, boolean recursive) {
 		final Coord start = animate.toCoord();
 		Coord next = mas.peekPath();
-		if (next == null) // ||
-							// wallOrOccupied(level.grid.getMap()[next.x][next.y]))
+		if (next == null)
 			return true;
 
 		if (next.equals(start)) {
@@ -626,6 +626,36 @@ public abstract class AIForAll<T> extends SkeletalAI<IAnimate> {
 	}
 
 	/**
+	 * @param level
+	 *            The level to swoop to.
+	 * @return Whether swooping was done
+	 */
+	boolean trySwoop(Level<?> destination) {
+		/* Let's try to swoop to the next level */
+		final Coord now = animate.toCoord();
+		final Level<?> level = animate.getLevel();
+		final IMapCell mc = level == null ? null : level.getMapCellAt(now);
+		if (mc == null)
+			return false;
+		if (level.depth >= destination.depth)
+			/* Not willing to go down */
+			return false;
+		switch (mc.getMapCellKind()) {
+		case CHASM:
+			/* Yay let's swoop */
+			final IGameMoveService<T> moves = game.getMoveService();
+			moves.makeMonsterFallToNextLevel(animate, true);
+			if (Global.DEBUG)
+				Global.infoLog(Tags.GAME, animate + " swooped to level " + destination.depth);
+			return true;
+		case FLOOR:
+		case WALL:
+			return false;
+		}
+		throw Utils.newUnmatchedMapCellKind(mc);
+	}
+
+	/**
 	 * @boolean alwaysChangeState To change the AI's state to hunting no matter
 	 *          what. Give false if you wanna keep the AI's existing path in case
 	 *          this method fails.
@@ -655,7 +685,7 @@ public abstract class AIForAll<T> extends SkeletalAI<IAnimate> {
 				ai.startHunting(hunted, true);
 		}
 		assert hunted != null && !isInvalidHuntingTarget(hunted);
-		final boolean frustrated = Hunting.huntTarget(this, ai, hunted);
+		final boolean frustrated = Hunting.huntTarget(this, hunted);
 		if (frustrated)
 			ai.incFrustation(true);
 		else {
@@ -696,10 +726,33 @@ public abstract class AIForAll<T> extends SkeletalAI<IAnimate> {
 
 	protected boolean isHuntingTargetOnAnotherLevel() {
 		final AI ai = animate.getAI();
-		if (ai == null)
+		final AIState ais = ai == null ? null : ai.getState();
+		if (ais == null) {
+			assert false;
 			return false;
-		final AIState ais = ai.getState();
-		if (ais == null)
+		}
+		switch (ais) {
+		case GUARDING:
+		case SLEEPING:
+		case WANDERING:
+			return false;
+		case HUNTING:
+		case HUNTING_TO_ANOTHER_LEVEL: // Normally we don't have anything to check, but the check is costless
+			final IAnimate hunted = ai.getHunted();
+			return hunted != null && animate.getLevel() != hunted.getLevel();
+		}
+		throw Utils.newUnmatchedISE(ais);
+	}
+
+	protected boolean isEnRouteToLeaveLevel() {
+		final AI ai = animate.getAI();
+		final AIState ais = ai == null ? null : ai.getState();
+		if (ais == null) {
+			assert false;
+			return false;
+		}
+		final Level<?> level = animate.getLevel();
+		if (level == null)
 			return false;
 		switch (ais) {
 		case GUARDING:
@@ -707,8 +760,27 @@ public abstract class AIForAll<T> extends SkeletalAI<IAnimate> {
 		case WANDERING:
 			return false;
 		case HUNTING:
-			final IAnimate hunted = ai.getHunted();
-			return hunted != null && animate.getLevel() != hunted.getLevel();
+		case HUNTING_TO_ANOTHER_LEVEL:
+			final Coord last = ai.getPathEnd();
+			if (last == null)
+				return false;
+			if (level.getExits().contains(last))
+				return true;
+			if (ais == AIState.HUNTING)
+				return false;
+			final IMapCell mc = level.getMapCellAt(last);
+			if (mc == null) {
+				assert false;
+				return false;
+			}
+			switch (mc.getMapCellKind()) {
+			case FLOOR:
+			case WALL:
+				return false;
+			case CHASM:
+				return true;
+			}
+			throw Utils.newUnmatchedMapCellKind(mc);
 		}
 		throw Utils.newUnmatchedISE(ais);
 	}
@@ -931,6 +1003,7 @@ public abstract class AIForAll<T> extends SkeletalAI<IAnimate> {
 			switch (state) {
 			case GUARDING:
 			case HUNTING:
+			case HUNTING_TO_ANOTHER_LEVEL:
 			case SLEEPING:
 				return false;
 			case WANDERING:

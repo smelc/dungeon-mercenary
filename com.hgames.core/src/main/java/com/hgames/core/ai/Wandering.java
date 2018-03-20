@@ -234,6 +234,7 @@ public final class Wandering {
 				continue;
 			switch (ais) {
 			case HUNTING:
+			case HUNTING_TO_ANOTHER_LEVEL:
 			case SLEEPING:
 				continue;
 			case GUARDING:

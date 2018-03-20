@@ -26,7 +26,6 @@ import com.hgames.core.monster.AI;
 import com.hgames.core.monster.AI.AIState;
 import com.hgames.core.monster.MKind;
 import com.hgames.core.monster.MoverKind;
-import com.hgames.core.monster.PathHolder;
 import com.hgames.core.pool.HPool;
 import com.hgames.core.team.Team;
 import com.hgames.lib.Exceptions;
@@ -61,22 +60,23 @@ public class Hunting {
 		}
 	}
 
-	public static <T> void startHunting(AIForAll<T> mte, AI mas, IAnimate target) {
-		mas.startHunting(target, true);
-		tryHunting(mte, mas);
+	public static <T> void startHunting(AIForAll<T> mte, IAnimate target) {
+		final AI ai = mte.getAnimate().getAI();
+		ai.startHunting(target, true);
+		tryHunting(mte);
 	}
 
 	/**
 	 * @return Whether frustration must be increased. Something may have been done
 	 *         nevertheless.
 	 */
-	static <T> boolean huntTarget(AIForAll<T> mte, PathHolder mas, IAnimate hunted) {
-		assert !mte.isInvalidHuntingTarget(hunted);
+	static <T> boolean huntTarget(AIForAll<T> aif, IAnimate hunted) {
+		assert !aif.isInvalidHuntingTarget(hunted);
 
-		if (mte.tryDrinkPotion())
+		if (aif.tryDrinkPotion())
 			return false;
 
-		final IAnimate monster = mte.getAnimate();
+		final IAnimate monster = aif.getAnimate();
 		final Level<?> level = monster.getLevel();
 		if (level == null) {
 			Global.errLog(Tags.AI,
@@ -91,6 +91,8 @@ public class Hunting {
 			return true;
 		}
 
+		final AI ai = monster.getAI();
+
 		{
 			/* Handle that target might have left the level */
 			final Level<?> hlevel = hunted.getLevel();
@@ -100,27 +102,41 @@ public class Hunting {
 				return false;
 			}
 			if (level != hlevel) {
-				// FIXME Add State HUNTING_TO_ANOTHER_LEVEL
-				switch (monster.getMonsterKind().toMoverKind()) {
-				case WATERBORN:
-					/* Waterborn monsters do not take stairs */
+				final AIState aistate = ai.getState();
+				switch (aistate) {
+				case GUARDING:
+				case SLEEPING:
+				case WANDERING:
+					assert false;
 					return true;
-				case FLYER:
-				case WALKER:
-					break;
-				}
-
-				final /* @Nullable */ Coord pathEnd = mas.getPathEnd();
-				final Coord stairToTake = level.depth < hlevel.depth ? /* target when down */ level.exit : level.start;
-				if (!stairToTake.equals(pathEnd)) {
-					final List<Coord> path = mte.findPathToStair(level, stairToTake);
-					if (path == null)
+				case HUNTING:
+					/* Need to compute a path */
+					final /* @Nullable */ List<Coord> pathToGoToLevel = aif.pathToGoToLevel(hlevel);
+					if (pathToGoToLevel == null || pathToGoToLevel.isEmpty())
 						return true;
-					mas.setPath(path);
+					ai.setPath(pathToGoToLevel);
+					ai.ensureStateIs(AIState.HUNTING_TO_ANOTHER_LEVEL);
+					//$FALL-THROUGH$
+				case HUNTING_TO_ANOTHER_LEVEL:
+					final MKind mkind = monster.getMonsterKind();
+					final MoverKind moverk = mkind.toMoverKind();
+					switch (moverk) {
+					case WATERBORN:
+						assert false : "Waterborn monsters shouldn't try to leave a level";
+						return true;
+					case FLYER:
+						if (aif.trySwoop(hlevel))
+							/* Swooped! */
+							return false;
+						//$FALL-THROUGH$
+					case WALKER:
+						final LinkedList<Coord> path = ai.getPath();
+						if (path == null || path.isEmpty())
+							return true;
+						return aif.goToOrHit(path.getFirst(), true);
+					}
+					throw Exceptions.newUnmatchedISE(moverk);
 				}
-
-				final LinkedList<Coord> road = mas.getPath();
-				return road == null || road.isEmpty() ? true : mte.goToOrHit(road.getFirst(), true);
 			}
 			/* /handler that target might have left the level */
 		}
@@ -128,26 +144,26 @@ public class Hunting {
 		{
 			if (monster.getMonsterKind().toMoverKind() != MoverKind.FLYER
 					&& onMapCellKind(hunted, IMapCell.MapCellKind.CHASM)) {
-				final LinkedList<Coord> path = mas.getPath();
+				final LinkedList<Coord> path = ai.getPath();
 				if (path != null && !path.isEmpty()
 						&& !neighborTo(monster, Direction.OUTWARDS, IMapCell.MapCellKind.CHASM, null))
 					/* I'm not on the chasm's edge; let's finish my path */
-					return mte.goToOrHit(path.get(0), true);
+					return aif.goToOrHit(path.get(0), true);
 				else {
 					/*
 					 * Damn, my target is trying to flee from me by going over a chasm
 					 */
-					final List<Coord> road = handleFlyingHuntedTargetWhileImNot(mte, hunted);
+					final List<Coord> road = handleFlyingHuntedTargetWhileImNot(aif, hunted);
 					if (road != null && !road.isEmpty()) {
-						mas.setPath(road);
-						return mte.goToOrHit(road.get(0), true);
+						ai.setPath(road);
+						return aif.goToOrHit(road.get(0), true);
 					} else
 						return true;
 				}
 			}
 		}
 
-		final HPool pool = mte.game.getGlobal().pool;
+		final HPool pool = aif.game.getGlobal().pool;
 		final int preferredDistance = monster.getPreferredAttackDistance();
 
 		final List<Coord> path;
@@ -159,24 +175,24 @@ public class Hunting {
 			 * Do I have an offensive spell that works only on adjacent cells? It doesn't
 			 * matter whether I'm a contact fighter or not (death mage).
 			 */
-			if (castAdjacencySpell(mte, hunted))
+			if (castAdjacencySpell(aif, hunted))
 				return false;
 
 			if (preferredDistance <= 1 || monster.isMostlyContactFighter()) {
 				/* Let's hit or do the last move if blocked by a diagonal obstacle */
-				return mte.goToOrHit(target, false);
+				return aif.goToOrHit(target, false);
 			} else {
 				/* a ranged attacker/spellcaster close to its target */
 
 				/* try to flee by teleporting */
-				if (castTeleportation(mte, hunted))
+				if (castTeleportation(aif, hunted))
 					return false;
 
 				/* try to flee by foot */
 				final List<Coord> tentative = AIForAll.findFleePath(pool, monster, target);
 				if (tentative == null || tentative.isEmpty()) {
 					/* Try to recover */
-					final Direction dir = mte.findFleeDirection(hunted);
+					final Direction dir = aif.findFleeDirection(hunted);
 					final Coord dest = mpos.translate(dir);
 					if (dir == Direction.NONE || !AIForAll.canBeOn(monster, dest.x, dest.y, true, true)) {
 						/* Fail nevertheless */
@@ -191,13 +207,13 @@ public class Hunting {
 					 * The flee path leaves me adjacent to the target after the first step. Let's
 					 * hit the target instead of following it.
 					 */
-					return mte.goToOrHit(target, false);
+					return aif.goToOrHit(target, false);
 				} else
 					path = tentative;
 			}
 		} else {
 			/* not adjacent to the target */
-			if (mte.attackAtDistance(hunted))
+			if (aif.attackAtDistance(hunted))
 				/* Performed/prepared a range attack/spell */
 				return false;
 
@@ -209,7 +225,7 @@ public class Hunting {
 			if (!mostlyContactFighter && atOrBelowPreferredDistance) {
 				/* Too close, could not attack, and not a contact fighter. Let's flee. */
 
-				if (castTeleportation(mte, hunted))
+				if (castTeleportation(aif, hunted))
 					return false;
 
 				path = AIForAll.findFleePath(pool, monster, target);
@@ -225,7 +241,7 @@ public class Hunting {
 				 * The conditional above makes the monster forget their target too easily when
 				 * they do not see it.
 				 */
-				path = mte.findAttackPath(level, hunted.toCoord(), mostlyContactFighter ? 1 : preferredDistance, null);
+				path = aif.findAttackPath(level, hunted.toCoord(), mostlyContactFighter ? 1 : preferredDistance, null);
 				// else
 				// /* Reuse my current path */
 				// path = mas.getPath();
@@ -237,15 +253,15 @@ public class Hunting {
 			if (adjacentToTarget) {
 				/* Try to do something anyway */
 				assert 1 < preferredDistance || !monster.isMostlyContactFighter() : "Monster should have hit before";
-				mte.goToOrHit(target, false);
+				aif.goToOrHit(target, false);
 			}
 
 			return true;
 		}
 
 		/* Give path's ownership to 'mas' */
-		mas.setPath(path);
-		return mte.goToOrHit(path.get(0), true);
+		ai.setPath(path);
+		return aif.goToOrHit(path.get(0), true);
 	}
 
 	static boolean isValidTarget(IAnimate attacker, IAnimate target) {
@@ -266,9 +282,10 @@ public class Hunting {
 		throw Exceptions.newUnmatchedISE(movek);
 	}
 
-	static <T> void tryHunting(AIForAll<T> aif, AI ai) {
+	static <T> void tryHunting(AIForAll<T> aif) {
+		final AI ai = aif.getAnimate().getAI();
 		assert ai.getState() == AIState.HUNTING;
-		boolean increaseFrustration = huntTarget(aif, ai, ai.getHunted());
+		boolean increaseFrustration = huntTarget(aif, ai.getHunted());
 		if (!increaseFrustration) {
 			/* Is there another reason to increase the frustration ? */
 
@@ -409,6 +426,7 @@ public class Hunting {
 			case SLEEPING:
 				continue;
 			case HUNTING:
+			case HUNTING_TO_ANOTHER_LEVEL:
 				final IAnimate hunted = mas.getHunted();
 				if (hunted != null)
 					return hunted;

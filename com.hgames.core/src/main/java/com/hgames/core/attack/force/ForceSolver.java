@@ -324,7 +324,8 @@ public abstract class ForceSolver<T> extends IAttackSolver.Skeleton<T, IAnimate>
 					try {
 						game.getMoveService().makeFallToNextLevel(flevel, flyer, dest, flyer.toCoord());
 					} catch (PlayerChangeLevelException e) {
-						game.getMessageService().write(game.getMessages().theWhatFallsIntoTheChasm(flyer), forceColor);
+						game.getMessageService().write(game.getMessages().theWhatFallsIntoTheChasm(flyer, false),
+								forceColor);
 						game.enqueueChangeLevelRunnable(e.addPlayer);
 					}
 					return;
@@ -491,7 +492,7 @@ public abstract class ForceSolver<T> extends IAttackSolver.Skeleton<T, IAnimate>
 				game.getMoveService().makeFallToNextLevel(level, m, dst, src);
 				level.getEventHandler().fiddle(game, level, src, fiddled, null);
 				if (Boolean.TRUE.equals(level.getFovService().visibleByPlayersFOV(src)))
-					addInfo(game.getMessages().theWhatFallsIntoTheChasm(m));
+					addInfo(game.getMessages().theWhatFallsIntoTheChasm(m, false));
 				return true;
 			} catch (PlayerChangeLevelException e) {
 				assert false;
