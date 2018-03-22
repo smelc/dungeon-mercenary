@@ -214,9 +214,10 @@ public enum Achievement {
 		case CHAOS_DWARF_HANDGUNNER:
 		case CHAOS_FAIRY:
 		case DEATH_MAGE:
-		case FAIRY:
-		case WHITE_GHOST:
 		case CHAOS_DOG:
+		case FAIRY:
+		case GARGOYLE:
+		case WHITE_GHOST:
 		case BLUE_BABY_DRAGON:
 		case GREEN_BABY_DRAGON:
 		case GOBLIN:

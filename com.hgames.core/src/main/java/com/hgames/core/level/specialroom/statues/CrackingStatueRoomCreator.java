@@ -4,11 +4,13 @@ import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
 
+import com.hgames.core.Directions;
 import com.hgames.core.Global;
 import com.hgames.core.Utils;
 import com.hgames.core.gridelement.IAnimate;
 import com.hgames.core.gridelement.IMapCell;
 import com.hgames.core.gridelement.IMapCell.Floor.FloorAttribute;
+import com.hgames.core.gridelement.IMapCell.Wall.WallKind;
 import com.hgames.core.gridelement.floor.FloorTerrain;
 import com.hgames.core.gridelement.wall.Statue;
 import com.hgames.core.gridelement.wall.TextNote;
@@ -18,6 +20,7 @@ import com.hgames.core.level.IEventHandler;
 import com.hgames.core.level.Level;
 import com.hgames.core.level.LightLevelPlacement;
 import com.hgames.core.level.QuestKind;
+import com.hgames.core.level.placement.StatuePlacement;
 import com.hgames.core.level.placement.TextNotePlacement;
 import com.hgames.core.level.specialroom.AbstractSpecialRoomCreator;
 import com.hgames.core.level.specialroom.SpecialRoomCreator;
@@ -32,10 +35,12 @@ import com.hgames.core.pool.HPool;
 import com.hgames.core.team.Team;
 import com.hgames.lib.Exceptions;
 import com.hgames.lib.Ints;
+import com.hgames.lib.collection.list.Lists;
 import com.hgames.rhogue.Tags;
 import com.hgames.rhogue.generation.monsters.generator.IMonstersGenerator;
 import com.hgames.rhogue.zone.Zone;
 
+import squidpony.squidgrid.Direction;
 import squidpony.squidgrid.iterator.SquidIterators;
 import squidpony.squidmath.Coord;
 import squidpony.squidmath.IRNG;
@@ -124,6 +129,7 @@ public class CrackingStatueRoomCreator<T> extends AbstractSpecialRoomCreator<T> 
 		Boolean crackEasily = null;
 		switch (crk) {
 		case CRACKING_MONSTER:
+		case PETRIFIED_GARGOYLE:
 			assert callIdx == 0;
 			/* Statue may crack when walking nearby */
 			crackEasily = true;
@@ -140,50 +146,110 @@ public class CrackingStatueRoomCreator<T> extends AbstractSpecialRoomCreator<T> 
 		if (crackEasily == null)
 			throw Exceptions.newUnmatchedISE(crk);
 
-		final IAnimate petrified = getStatueAnimate(input);
-		if (petrified == null)
-			/* Cannot do */
-			return null;
-		final HPool pool = input.getPool();
-		final LightLevelPlacement placement = input.getPlacement();
 		final IRNG stable = input.getStableRNG();
-		final Statue statue = Statue.createStatue(stable, petrified, crackEasily);
-		final ArrayList<Coord> internalBorder = pool.obtainALC();
-		try {
-			/* Statues are placed on the border of a Zone */
-			internalBorder.addAll(candidate.getInternalBorder());
-			stable.shuffleInPlace(internalBorder);
-			final int sz = internalBorder.size();
-			for (int i = 0; i < sz; i++) {
-				final Coord coord = internalBorder.get(i);
-				final boolean done = placement.getStatues().place(coord, statue, false);
-				if (done) {
-					IEventHandler<T> eventHandler = null;
-					boolean needAnotherRoom = false;
-					switch (crk) {
-					case CRACKING_MONSTER:
-						/* Handler to make the statue crack when nearby */
-						eventHandler = createEventHandler(input, candidate, coord, statue);
-						break;
-					case PETRIFIED_ALLY:
-						needAnotherRoom = true;
-						break;
+		final HPool pool = input.getPool();
+
+		final boolean book = true;
+		final boolean acceptRandomItems = true;
+
+		switch (crk) {
+		case CRACKING_MONSTER:
+		case PETRIFIED_ALLY:
+			final IAnimate petrified = getStatueAnimate(input);
+			if (petrified == null)
+				/* Cannot do */
+				return null;
+			final LightLevelPlacement placement = input.getPlacement();
+			final Statue statue = Statue.createStatue(stable, petrified, crackEasily);
+			final ArrayList<Coord> internalBorder = pool.obtainALC();
+			try {
+				/* Statues are placed on the border of a Zone */
+				internalBorder.addAll(candidate.getInternalBorder());
+				stable.shuffleInPlace(internalBorder);
+				final int sz = internalBorder.size();
+				for (int i = 0; i < sz; i++) {
+					final Coord coord = internalBorder.get(i);
+					final boolean done = placement.getStatues().place(coord, statue, false);
+					if (done) {
+						IEventHandler<T> eventHandler = null;
+						boolean needAnotherRoom = false;
+						switch (crk) {
+						case CRACKING_MONSTER:
+							/* Handler to make the statue crack when nearby */
+							eventHandler = createCrackingMonsterEventHandler(input, candidate, coord, statue);
+							break;
+						case PETRIFIED_ALLY:
+							needAnotherRoom = true;
+							break;
+						case PETRIFIED_GARGOYLE:
+							assert false;
+							return null;
+						}
+						return new SpecialRoomCreatorResult<T>(candidate, book, acceptRandomItems, eventHandler,
+								needAnotherRoom ? this : null);
 					}
-					return new SpecialRoomCreatorResult<T>(candidate, true, true, eventHandler,
-							needAnotherRoom ? this : null);
 				}
+				/* Couldn't find an adequate spot */
+				return null;
+			} finally {
+				pool.freeALC(internalBorder);
 			}
-			/* Couldn't find an adequate spot */
-			return null;
-		} finally {
-			pool.freeALC(internalBorder);
+			/* Unreachable */
+		case PETRIFIED_GARGOYLE:
+			/* Statues are placed in the middle of a Zone */
+			final int nbs = stable.between(1, 4);
+			assert 1 <= nbs && nbs <= 3;
+			if (candidate.size() < nbs * 2)
+				return null;
+			final Zone inside = candidate.shrink();
+			if (inside.size() < nbs)
+				return null;
+			final List<Statue> statues = new ArrayList<Statue>();
+			for (int i = 0; i < nbs; i++)
+				statues.add(Statue.createCrackingStatue(stable, createGargoyle()));
+			final StatuePlacement splacement = input.getPlacement().getStatues();
+			final ArrayList<Coord> coords = pool.obtainALC();
+			/* So that statues can be adjacent */
+			splacement.addAllowedNeighbor(WallKind.STATUE);
+			try {
+				coords.addAll(inside.getAll());
+				stable.shuffleInPlace(coords);
+				final int nbc = coords.size();
+				for (int i = 0; i < nbc; i++) {
+					assert 1 <= nbs && nbs <= 3;
+					final Coord coord = coords.get(i);
+					if (!placeStatues(stable, splacement, coords, coord, statues, true))
+						continue;
+					/* En route to success */
+					final boolean done = placeStatues(stable, splacement, coords, coord, statues, false);
+					assert done;
+					final List<Coord> scoords = new ArrayList<Coord>(nbs);
+					for (int j = 0; j < nbs; j++)
+						scoords.add(statues.get(j).toCoord());
+					assert scoords.size() == nbs;
+					final IEventHandler<T> eventHandler = new CrackStatueEventHandler<T>(scoords, null,
+							Lists.newArrayList(candidate.getAll()));
+					if (Global.DEBUG)
+						Global.infoLog(Tags.GENERATION,
+								"Placed " + nbs + " gargoyle" + (nbs == 1 ? "" : "s") + " at " + scoords);
+					/* Success */
+					return new SpecialRoomCreatorResult<T>(candidate, book, acceptRandomItems, eventHandler, null);
+				}
+				/* Failure */
+				return null;
+			} finally {
+				pool.freeALC(coords);
+				splacement.clearAllowedNeighbors();
+			}
 		}
+		throw Exceptions.newUnmatchedISE(crk);
 	}
 
 	@Override
 	public boolean handleSuccessorFailure(SpecialRoomCreatorResult<T> result, SpecialRoomCreator<T> failingSuccessor) {
 		switch (crk) {
 		case CRACKING_MONSTER:
+		case PETRIFIED_GARGOYLE:
 			assert false;
 			return false;
 		case PETRIFIED_ALLY:
@@ -195,6 +261,42 @@ public class CrackingStatueRoomCreator<T> extends AbstractSpecialRoomCreator<T> 
 			return true;
 		}
 		throw Exceptions.newUnmatchedISE(crk);
+	}
+
+	private boolean placeStatues(IRNG stable, StatuePlacement placement, ArrayList<Coord> zone, Coord coord,
+			List<Statue> statues, boolean dry) {
+		final int nbs = statues.size();
+		if (nbs == 0) {
+			assert false;
+			return false;
+		}
+		stable.shuffleInPlace(Directions.OUTWARDS);
+		int placeds = 0;
+		for (int i = 0, j = 0; i < nbs && j < Directions.OUTWARDS.length && placeds < nbs;) {
+			final Direction dir = i == 0 ? Direction.NONE : Directions.OUTWARDS[j];
+			final Coord neighbor = coord.translate(dir);
+			if (!zone.contains(neighbor)) {
+				assert 0 < i;
+				j++;
+				continue;
+			}
+			final Statue statue = statues.get(i);
+			if (!placement.place(neighbor, statue, dry)) {
+				if (i == 0)
+					/* Cannot place the first statue, we'll never succeed */
+					return false;
+				j++;
+				continue;
+			}
+			if (0 < i)
+				j++;
+			i++;
+			if (!dry)
+				statue.setCoord(neighbor);
+			placeds++;
+		}
+		assert placeds <= nbs;
+		return placeds == nbs;
 	}
 
 	private /* @Nullable */ SpecialRoomCreatorResult<T> petrifiedAllySecondResult(SpecialRoomCreatorInput input,
@@ -228,8 +330,9 @@ public class CrackingStatueRoomCreator<T> extends AbstractSpecialRoomCreator<T> 
 	 * @param statue
 	 * @return The event handler to make {@code statue} crack when walking nearby.
 	 */
-	private IEventHandler<T> createEventHandler(SpecialRoomCreatorInput input, Zone chosen, Coord coord,
+	private IEventHandler<T> createCrackingMonsterEventHandler(SpecialRoomCreatorInput input, Zone chosen, Coord coord,
 			Statue statue) {
+		assert crk == CrackingRoomKind.CRACKING_MONSTER;
 		final Level<?> level = input.getLevel();
 		final Iterator<Coord> square = new SquidIterators.CenteredSquare(level.getWidth(), level.getHeight(), coord, 2);
 		List<Coord> dist1 = null;
@@ -253,7 +356,7 @@ public class CrackingStatueRoomCreator<T> extends AbstractSpecialRoomCreator<T> 
 		if (dist1 == null && dist2 == null)
 			return null;
 		assert !dist1.isEmpty() || !dist2.isEmpty() : "Lazy allocation failed";
-		return new CrackStatueEventHandler<T>(coord, dist1, dist2);
+		return new CrackStatueEventHandler<T>(Lists.newSingletonArrayList(coord), dist1, dist2);
 	}
 
 	private boolean acceptableCrackTrigger(Zone chosen, Level<?> level, Coord c) {
@@ -335,6 +438,10 @@ public class CrackingStatueRoomCreator<T> extends AbstractSpecialRoomCreator<T> 
 				animate = mf.create(Team.PLAYER_ALLIES, mk, AIState.WANDERING);
 				assert animate.getTeam() == Team.PLAYER_ALLIES;
 				break;
+			case PETRIFIED_GARGOYLE:
+				assert false;
+				animate = createGargoyle();
+				break;
 			}
 			assert animate != null;
 		}
@@ -344,6 +451,11 @@ public class CrackingStatueRoomCreator<T> extends AbstractSpecialRoomCreator<T> 
 	private int getDepthToPickMonsterFrom(IRNG stable, int depth) {
 		/* depth, depth+1, depth+2, depth+3 */
 		return stable.between(depth, Math.min(depth + 4, Level.MAX_DEPTH + 1));
+	}
+
+	private static IAnimate createGargoyle() {
+		final MonstersFactory mf = MonstersFactory.get();
+		return mf.create(Team.MONSTERS, MKind.GARGOYLE, AIState.WANDERING);
 	}
 
 	/**
@@ -356,7 +468,12 @@ public class CrackingStatueRoomCreator<T> extends AbstractSpecialRoomCreator<T> 
 		 * Kind for when an ally is petrified in a statue, possibly with a
 		 * {@link TextNote} giving a hint.
 		 */
-		PETRIFIED_ALLY;
+		PETRIFIED_ALLY,
+		/**
+		 * Kind for when 1 to 3 gargoyles are petrified in a room, and the whole room is
+		 * a cracking trigger.
+		 */
+		PETRIFIED_GARGOYLE;
 
 		protected QuestKind toQuestKind() {
 			switch (this) {
@@ -364,6 +481,8 @@ public class CrackingStatueRoomCreator<T> extends AbstractSpecialRoomCreator<T> 
 				return QuestKind.CRACKING_STATUE;
 			case PETRIFIED_ALLY:
 				return QuestKind.PETRIFIED_ALLY;
+			case PETRIFIED_GARGOYLE:
+				return QuestKind.PETRIFIED_GARGOYLES;
 			}
 			throw Exceptions.newUnmatchedISE(this);
 		}

@@ -741,6 +741,7 @@ public final class EnglishMessages extends MessagesSkeleton {
 		case CHAOS_FAIRY:
 		case DEATH_MAGE:
 		case FAIRY:
+		case GARGOYLE:
 		case WHITE_GHOST:
 		case GOBLIN:
 		case GOBLIN_ARCHER:
@@ -2251,6 +2252,9 @@ public final class EnglishMessages extends MessagesSkeleton {
 			case TOTEM_HASTE:
 			case TOTEM_TOUGHNESS:
 				result.append("caresses");
+				break;
+			case GARGOYLE:
+				result.append("scratches");
 				break;
 			case SPIDER_EGG:
 			case WHITE_GHOST:
@@ -4667,6 +4671,8 @@ public final class EnglishMessages extends MessagesSkeleton {
 			return "death mage";
 		case FAIRY:
 			return "fairy";
+		case GARGOYLE:
+			return "gargoyle";
 		case WHITE_GHOST:
 			return "ghost";
 		case GOBLIN:
@@ -4860,6 +4866,7 @@ public final class EnglishMessages extends MessagesSkeleton {
 		case BLACK_DRAGON:
 		case RED_DRAGON:
 		case GOLD_DRAGON:
+		case GARGOYLE:
 		case GOBLIN:
 		case GOBLIN_ARCHER:
 		case GOBLIN_ASSASSIN:

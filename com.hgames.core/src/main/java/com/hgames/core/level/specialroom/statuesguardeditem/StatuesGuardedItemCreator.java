@@ -578,6 +578,7 @@ public final class StatuesGuardedItemCreator<T> extends AbstractSpecialRoomCreat
 		case CHAOS_FAIRY:
 		case DEATH_MAGE:
 		case FAIRY:
+		case GARGOYLE:
 		case GOBLIN:
 		case GOBLIN_ARCHER:
 		case GOBLIN_KING:

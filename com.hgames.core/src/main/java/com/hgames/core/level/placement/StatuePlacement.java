@@ -1,10 +1,12 @@
 package com.hgames.core.level.placement;
 
+import java.util.EnumSet;
 import java.util.List;
 
 import com.hgames.core.Global;
 import com.hgames.core.Utils;
 import com.hgames.core.gridelement.IMapCell;
+import com.hgames.core.gridelement.IMapCell.Wall;
 import com.hgames.core.gridelement.floor.FloorTerrain;
 import com.hgames.core.gridelement.wall.Statue;
 import com.hgames.core.level.ILevelBuildingInstructions;
@@ -22,8 +24,26 @@ import squidpony.squidmath.IRNG;
  */
 public final class StatuePlacement extends InRoomPlacement<Statue> {
 
+	private EnumSet<Wall.WallKind> allowedNeighbors = null;
+
 	public StatuePlacement(Level<?> level, ILevelBuildingInstructions instructions, IRNG stable, IRNG detail) {
 		super(level, instructions, stable, detail);
+	}
+
+	/**
+	 * Record that {@code wk} is an allowed neighbor to statues.
+	 * 
+	 * @param wk
+	 */
+	public void addAllowedNeighbor(Wall.WallKind wk) {
+		if (allowedNeighbors == null)
+			allowedNeighbors = EnumSet.noneOf(Wall.WallKind.class);
+		allowedNeighbors.add(wk);
+	}
+
+	public void clearAllowedNeighbors() {
+		if (allowedNeighbors != null)
+			allowedNeighbors.clear();
 	}
 
 	@Override
@@ -49,8 +69,11 @@ public final class StatuePlacement extends InRoomPlacement<Statue> {
 				continue;
 			case WALL:
 				final IMapCell.Wall wall = (IMapCell.Wall) neighbor;
-				if (!wall.isVanilla())
+				if (allowedNeighbors == null && !wall.isVanilla())
 					/* Do not place statue next to non standard wall */
+					return false;
+				if (allowedNeighbors != null && !allowedNeighbors.contains(wall.getWallKind()))
+					/* Disallowed */
 					return false;
 				continue;
 			}

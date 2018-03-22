@@ -100,6 +100,8 @@ public final class MonstersFactory
 			return newDeathMage(team, mas);
 		case FAIRY:
 			return newFairy(team, mas);
+		case GARGOYLE:
+			return newGargoyle(team, mas);
 		case WHITE_GHOST:
 			return newWhiteGhost(team, mas);
 		case GOBLIN:
@@ -231,7 +233,6 @@ public final class MonstersFactory
 				Inventories.getDeathMageInventory());
 	}
 
-	/** @return A fairy at (0, 0). */
 	private IAnimate newFairy(Team team, AI mas) {
 		final MKind mkind = MKind.FAIRY;
 		final Attributes attrs = new Attributes(mkind, SpellBook.createFairySpellBook());
@@ -239,24 +240,25 @@ public final class MonstersFactory
 				Inventories.FAIRIES_INVENTORY);
 	}
 
-	/** @return A ghost at (0, 0). */
+	private IAnimate newGargoyle(Team team, AI mas) {
+		return build(IRace.GARGOYLE, team, MKind.GARGOYLE, Monsters.GARGOYLE_HEALTH, mas, null,
+				Inventories.GOBLIN_INVENTORY);
+	}
+
 	private IAnimate newWhiteGhost(Team team, AI mas) {
 		return build(IRace.VANILLA_MONSTER, team, MKind.WHITE_GHOST, 1, mas, null, Inventories.KOBOLD_INVENTORY);
 	}
 
-	/** @return A goblin at (0, 0). */
 	private IAnimate newGoblin(Team team, boolean leader, AI mas) {
 		final MKind mk = leader ? MKind.GOBLIN_LEADER : MKind.GOBLIN;
 		return build(IRace.GOBLIN, team, mk, Monsters.GOBLIN_HEALTH, mas, null, Inventories.GOBLIN_INVENTORY);
 	}
 
-	/** @return A goblin archer at (0, 0). */
 	private IAnimate newGoblinArcher(Team team, AI mas) {
 		final MKind mk = MKind.GOBLIN_ARCHER;
 		return build(IRace.GOBLIN, team, mk, Monsters.GOBLIN_HEALTH, mas, null, Inventories.GOBLIN_ARCHER_INVENTORY);
 	}
 
-	/** @return A goblin assassin at (0, 0). */
 	private IAnimate newGoblinAssassin(Team team, AI mas) {
 		final MKind mk = MKind.GOBLIN_ASSASSIN;
 		return build(IRace.GOBLIN, team, mk, Monsters.GOBLIN_HEALTH, mas, null, Inventories.GOBLIN_ASSASSIN_INVENTORY);

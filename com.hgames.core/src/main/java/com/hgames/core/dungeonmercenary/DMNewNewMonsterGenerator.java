@@ -330,7 +330,7 @@ public class DMNewNewMonsterGenerator implements HMonstersGenerator, Serializabl
 			table.add(CHAOS_DOG, 2);
 			table.add(KOBOLD, 3);
 			table.add(roulette(GOBLIN, or(GOBLIN_LEADER, GOBLIN_NINJA)), 3);
-			table.add(RAT, 4);
+			table.add(RAT, 3);
 			table.add(POISON_WORM, 1);
 			/* TOTEMS without adorators: to show them to the player */
 			IMonstersGroupGenerator<MKind, IAnimate> must = and(BABY_DRAGONS, TOTEMS);

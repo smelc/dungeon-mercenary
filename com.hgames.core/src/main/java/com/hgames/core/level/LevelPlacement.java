@@ -36,7 +36,6 @@ import com.hgames.core.level.specialroom.poisonous.PoisonousAreaKind;
 import com.hgames.core.monster.AI;
 import com.hgames.core.monster.AI.AIState;
 import com.hgames.core.monster.MKind;
-import com.hgames.core.monster.MKind.FMKind;
 import com.hgames.core.monster.Monsters;
 import com.hgames.core.monster.MonstersFactory;
 import com.hgames.core.monster.MoverKind;
@@ -773,15 +772,8 @@ public class LevelPlacement extends LightLevelPlacement {
 				possibleZones.add(new ListZone(level.deepWaters));
 				return true;
 			case FLYER:
-				final FMKind fkind = mk.toFlyingKind();
-				if (fkind != null && fkind.mustBeOnChasmInitially() && gmap.hasChasm()) {
-					final List<Zone> chasms = gmap.getChasms();
-					possibleZones.addAll(chasms);
-					return false;
-				} else {
-					possibleZones.add(new ListZone(stable.nextBoolean() ? level.chasms : level.floors));
-					return false;
-				}
+				possibleZones.add(new ListZone(stable.nextBoolean() ? level.chasms : level.floors));
+				return false;
 			case WALKER:
 				possibleZones.add(new ListZone(level.floors));
 				return false;

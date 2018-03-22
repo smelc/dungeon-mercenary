@@ -205,6 +205,7 @@ public final class Animate implements IAnimate {
 		case CHAOS_DWARF_HANDGUNNER:
 		case CHAOS_FAIRY:
 		case FAIRY:
+		case GARGOYLE:
 		case GOBLIN:
 		case GOBLIN_ARCHER:
 		case GOBLIN_ASSASSIN:
@@ -394,15 +395,20 @@ public final class Animate implements IAnimate {
 		case POISON:
 			if (considerDynamics && attrs != null && attrs.hasEffect(EffectKind.POISON_IMMUNE))
 				return true;
+			if (mkind.isAnimatedPurelyByMagic())
+				return true;
+			break;
+		case QUIETUS:
+		case VAMPIRISM:
+			if (mkind.isAnimatedPurelyByMagic())
+				return true;
 			break;
 		case DRAGON_SLAYING:
 		case FORCE:
 		case LIGHTNING:
 		case ORC_N_GOBS_N_TROLLS_SLAYING:
 		case PARALYSIS:
-		case QUIETUS:
 		case UNDEAD_SLAYING:
-		case VAMPIRISM:
 		case VANILLA:
 			break;
 		}

@@ -463,6 +463,7 @@ public class DMLevelGenerator<T> implements LevelGenerator<T> {
 		case CHAOS_FAIRY:
 		case DEATH_MAGE:
 		case FAIRY:
+		case GARGOYLE:
 		case GOBLIN:
 		case GOBLIN_ARCHER:
 		case GOBLIN_ASSASSIN:
@@ -610,6 +611,7 @@ public class DMLevelGenerator<T> implements LevelGenerator<T> {
 			case GOBLIN_KING:
 			case GOBLIN_QUEEN:
 			case PETRIFIED_ALLY:
+			case PETRIFIED_GARGOYLES:
 			case SLAYER_WEAPON:
 			case VAMPIRE_CROSS:
 			case VAMPIRE_WEAPON:

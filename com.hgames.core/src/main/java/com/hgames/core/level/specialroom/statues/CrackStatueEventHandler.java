@@ -22,9 +22,10 @@ import com.hgames.lib.Exceptions;
 import com.hgames.rhogue.Tags;
 
 import squidpony.squidmath.Coord;
+import squidpony.squidmath.IRNG;
 
 /**
- * Handler that triggers the cracking of a statue.
+ * Handler that triggers the cracking of statues.
  * 
  * @author smelC
  * @see CrackStatueEvent
@@ -33,7 +34,7 @@ import squidpony.squidmath.Coord;
  */
 final class CrackStatueEventHandler<T> implements IEventHandler<T> {
 
-	private final Coord statue;
+	private final List<Coord> statues;
 	private final /* @Nullable */ Set<Coord> dist1;
 	private final /* @Nullable */ Set<Coord> dist2;
 
@@ -45,15 +46,15 @@ final class CrackStatueEventHandler<T> implements IEventHandler<T> {
 	private static final long serialVersionUID = -1260922830063612377L;
 
 	/**
-	 * @param statue
-	 *            The statue's coordinate.
+	 * @param statues
+	 *            The statues' coordinates. Captured by this constructor.
 	 * @param dist1
 	 *            Triggers at distance 1 from {@code statue}.
 	 * @param dist2
 	 *            Triggers at distance 2 from {@code statue}.
 	 */
-	CrackStatueEventHandler(Coord statue, List<Coord> dist1, List<Coord> dist2) {
-		this.statue = statue;
+	CrackStatueEventHandler(List<Coord> statues, List<Coord> dist1, List<Coord> dist2) {
+		this.statues = statues;
 		assert !(dist1 == null && dist2 == null);
 		assert (dist1 != null && !dist1.isEmpty()) || (dist2 != null && !dist2.isEmpty());
 		assert (dist1 == null || dist2 == null) || Collections.disjoint(dist1, dist2);
@@ -62,7 +63,7 @@ final class CrackStatueEventHandler<T> implements IEventHandler<T> {
 
 		if (Global.DEBUG) {
 			Global.infoLog(Tags.GENERATION,
-					"Creating a " + this.getClass().getSimpleName() + " instance for statue at " + statue);
+					"Creating a " + this.getClass().getSimpleName() + " instance for statue at " + statues);
 			if (dist1 != null)
 				Global.infoLog(Tags.GENERATION, "Triggers with " + DIST1_PROBA + "% probability: " + dist1);
 			if (dist2 != null)
@@ -109,16 +110,26 @@ final class CrackStatueEventHandler<T> implements IEventHandler<T> {
 			shouldBeRemoved = true;
 			return;
 		}
-		final int roll = game.getStableRNG().nextInt(101);
+		final IRNG stable = game.getStableRNG();
+		final int roll = stable.nextInt(101);
 		if (Global.DEBUG)
 			Global.infoLog(Tags.QUESTS, "Rolled " + roll + " against probability " + proba + "% to crack statue");
 		final boolean crackIt = roll <= proba;
 		if (!crackIt)
 			return;
+		final /* @Nullable */ Coord statue = getStatueToCrack(stable, level);
+		if (statue == null) {
+			shouldBeRemoved = true;
+			return;
+		}
+		assert statues.contains(statue);
 		final IEvent event = new CrackStatueEvent<T>(game, level, (Statue) level.getMapCellAt(statue), statue,
 				CrackStatueTrigger.CELL_TRIGGER, true);
 		game.getScheduler().schedule(event);
-		shouldBeRemoved |= true;
+
+		// Statue has been processed, remove it
+		statues.remove(statue);
+		shouldBeRemoved |= isInvalid(level);
 	}
 
 	@Override
@@ -156,10 +167,34 @@ final class CrackStatueEventHandler<T> implements IEventHandler<T> {
 
 	/**
 	 * @param level
-	 * @return true if there's no statue at {@link #statue} (happens if the player
-	 *         teleports it, destroys it, etc.)
+	 * @return true if this handler became invalid. Either because there's no
+	 *         statues registered anymore or because registered statues became
+	 *         invalid (happens if the player teleports them, destroys them, etc.)
 	 */
 	private boolean isInvalid(Level<?> level) {
+		final int nbs = statues.size();
+		if (nbs == 0)
+			/* No more statues to crack */
+			return true;
+		for (int i = 0; i < nbs; i++) {
+			if (!isInvalid(level, statues.get(i)))
+				return false;
+		}
+		return true;
+	}
+
+	private /* @Nullable */ Coord getStatueToCrack(IRNG stable, Level<?> level) {
+		stable.shuffleInPlace(statues);
+		final int nbs = statues.size();
+		for (int i = 0; i < nbs; i++) {
+			final Coord statue = statues.get(i);
+			if (!isInvalid(level, statue))
+				return statue;
+		}
+		return null;
+	}
+
+	private boolean isInvalid(Level<?> level, Coord statue) {
 		final IMapCell mc = level.getMapCellAt(statue);
 		if (mc == null)
 			return true;

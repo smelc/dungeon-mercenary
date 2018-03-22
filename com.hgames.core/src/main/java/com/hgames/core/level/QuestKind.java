@@ -33,6 +33,11 @@ public enum QuestKind {
 	 * possibly a note to give hints.
 	 */
 	PETRIFIED_ALLY,
+	/**
+	 * Room in which 1 to 3 gargoyles are petrified and whose trigger is the whole
+	 * room.
+	 */
+	PETRIFIED_GARGOYLES,
 	/** Room in which an ally can be obtained */
 	PRISONER_ROOM,
 	/** Slayer weapon that makes 4 monsters statues crack when picking it up */
@@ -55,6 +60,7 @@ public enum QuestKind {
 		case GOBLIN_KING:
 		case GOBLIN_QUEEN:
 		case PETRIFIED_ALLY:
+		case PETRIFIED_GARGOYLES:
 		case SLAYER_WEAPON:
 		case VAMPIRE_CROSS:
 		case VAMPIRE_WEAPON:
@@ -80,6 +86,7 @@ public enum QuestKind {
 			return null;
 		case CRACKING_STATUE:
 		case PETRIFIED_ALLY:
+		case PETRIFIED_GARGOYLES:
 			return SpecialRoomKind.CRACKING_STATUE;
 		case DEFENDED_REWARD:
 			return SpecialRoomKind.DEFENDED_REWARD;

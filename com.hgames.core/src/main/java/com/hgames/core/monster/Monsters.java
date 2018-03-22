@@ -23,6 +23,7 @@ public class Monsters {
 
 	static final int CHAOS_DOG_HEALTH = 7;
 	static final int FAIRIES_HEALTH = 2;
+	static final int GARGOYLE_HEALTH = 45;
 	static final int GOBLIN_HEALTH = 15;
 	static final int GOBLIN_KING_HEALTH = GOBLIN_HEALTH * 2;
 	static final int GOBLIN_QUEEN_HEALTH = (GOBLIN_HEALTH + GOBLIN_KING_HEALTH) / 2;

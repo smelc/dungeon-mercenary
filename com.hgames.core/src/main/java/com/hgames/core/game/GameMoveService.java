@@ -139,8 +139,9 @@ public final class GameMoveService<T> implements IGameMoveService<T> {
 				final Coord end = animate.toCoord();
 				if (added) {
 					Global.infoLog(Tags.GAME, "Added " + animate + " to level " + targetDepth);
-					/* true: protection protects from fall damages */
-					animate.dealDamage(FALL_DAMAGES, true);
+					if (!swoop)
+						/* true: protection protects from fall damages */
+						animate.dealDamage(FALL_DAMAGES, true);
 					final boolean dies = animate.isDead();
 					if (dies)
 						levelAtDepth.remove(game, animate, true, null, false);

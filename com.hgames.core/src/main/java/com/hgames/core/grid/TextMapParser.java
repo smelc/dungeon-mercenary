@@ -598,6 +598,7 @@ public class TextMapParser {
 			return MKind.UNICORN.getSymbol(); // 'Ú';
 		case YOUNG_VAMPIRE:
 			return 'V';
+		case GARGOYLE:
 		case PINK_ARCHER:
 		case BLUE_KNIGHT:
 		case DEATH_MAGE:

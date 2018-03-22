@@ -6,6 +6,7 @@ import java.util.Map;
 import com.hgames.core.Global;
 import com.hgames.core.Utils;
 import com.hgames.core.color.ForestColors;
+import com.hgames.core.color.GreyCastleGridColors;
 import com.hgames.core.color.MudColors;
 import com.hgames.core.color.UndeadDesolationGridColors;
 import com.hgames.core.game.IQuestGenerator;
@@ -146,6 +147,7 @@ class DMQuestGenerator implements IQuestGenerator {
 	private static final int GK_MAX_DEPTH = 6;
 	private static final int GQ_MAX_DEPTH = 5;
 	private static final int PA_MAX_DEPTH = Level.MAX_DEPTH - 2;
+	private static final int PG_MAX_DEPTH = UndeadDesolationGridColors.STARTING_DEPTH;
 	private static final int PR_MAX_DEPTH = Level.MAX_DEPTH - 1;
 	private static final int SW_MAX_DEPTH = MudColors.END_DEPTH;
 	private static final int VC_MAX_DEPTH = UndeadDesolationGridColors.END_DEPTH;
@@ -254,6 +256,10 @@ class DMQuestGenerator implements IQuestGenerator {
 						20;
 			return 0;
 		}
+		case PETRIFIED_GARGOYLES:
+			/* 16% chance, because hey it's only during 2 levels */
+			return GreyCastleGridColors.GREY_CASTLE_END_DEPTH <= depth
+					&& depth <= UndeadDesolationGridColors.STARTING_DEPTH ? /* 16% */ 6 : 0;
 		case PRISONER_ROOM: {
 			if (depth <= 2 || PR_MAX_DEPTH < depth)
 				/* No allies at the beginning || No allies at the very end */
@@ -340,6 +346,8 @@ class DMQuestGenerator implements IQuestGenerator {
 			return downwardDepth <= GQ_MAX_DEPTH;
 		case PETRIFIED_ALLY:
 			return downwardDepth <= PA_MAX_DEPTH;
+		case PETRIFIED_GARGOYLES:
+			return downwardDepth <= PG_MAX_DEPTH;
 		case PRISONER_ROOM:
 			return downwardDepth <= PR_MAX_DEPTH;
 		case SLAYER_WEAPON:

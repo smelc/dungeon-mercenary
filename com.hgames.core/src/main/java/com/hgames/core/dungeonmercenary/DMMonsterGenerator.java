@@ -312,6 +312,7 @@ public class DMMonsterGenerator extends IMonsterGenerator.AbstractRuleThemAll {
 		case CHAOS_DOG:
 		case CHAOS_DWARF_HANDGUNNER:
 		case FAIRY:
+		case GARGOYLE:
 		case GOBLIN:
 		case GOBLIN_ASSASSIN:
 		case GOBLIN_KING:

@@ -5,6 +5,7 @@ import java.util.EnumSet;
 
 import com.hgames.core.gridelement.IAnimate;
 import com.hgames.core.item.IRunic.RunicKind;
+import com.hgames.core.monster.MKind;
 import com.hgames.rhogue.Tags;
 
 /**
@@ -76,6 +77,12 @@ public interface IRace extends Serializable {
 	public static final IRace ELF = new RaceBuilder("elf").setDelay(BASE_DELAY - 10)
 			.setSightDistance(BASE_SIGHT_DISTANCE + 2).setDashDistance(BASE_DASH_DISTANCE + 1)
 			.setIntelligence(Intelligence.SMART).build();
+	/**
+	 * Immune to {@link RunicKind#POISON} and {@link RunicKind#QUIETUS} by
+	 * {@link MKind#isAnimatedPurelyByMagic()}.
+	 */
+	public static final IRace GARGOYLE = new RaceBuilder("gargoyle").setIntelligence(Intelligence.DUMB)
+			.setDelay(BASE_DELAY / 2).build();
 	public static final IRace GOBLIN = new RaceBuilder("goblin").setWeakness(RunicKind.ORC_N_GOBS_N_TROLLS_SLAYING)
 			.setAccuracy(70).build();
 	public static final IRace ORC = new RaceBuilder("orc").setWeakness(RunicKind.ORC_N_GOBS_N_TROLLS_SLAYING).build();

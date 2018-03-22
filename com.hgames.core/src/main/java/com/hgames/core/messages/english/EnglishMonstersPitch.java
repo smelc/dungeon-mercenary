@@ -41,6 +41,8 @@ public class EnglishMonstersPitch implements IMonstersPitch {
 					+ Gods.KRAKOLITH.present() + ".";
 		case FAIRY:
 			return "This fairy looks juvenile, but its wit eyes say it has seen a lot more years than you.";
+		case GARGOYLE:
+			return "This gargoyle stone is decrepit, an evidence of its venerable age. Its stone must be hard to smash.";
 		case GOBLIN:
 			return "This goblin gnashes its teeth together, looking for victims like yourself. Its nose can smell you.";
 		case GOBLIN_ARCHER:

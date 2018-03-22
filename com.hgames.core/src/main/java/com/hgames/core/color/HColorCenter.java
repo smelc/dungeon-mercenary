@@ -827,6 +827,7 @@ public interface HColorCenter<T> extends IColorCenter<T> {
 			case POISON_WORM:
 			case GREEN_SPIDER:
 				return get(RunicKind.POISON.getColor());
+			case GARGOYLE:
 			case RAT:
 				return rat;
 			case SKELETON:
