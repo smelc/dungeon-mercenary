@@ -51,6 +51,8 @@ public class Colors {
 	public static final IColor SLOWNESS = new ImmutableIColor(255, 153, 200);
 	public static final IColor SLOWNESS_LEFT = new ImmutableIColor(255, 153, 200);
 	public static final IColor SLOWNESS_RIGHT = new ImmutableIColor(145, 56, 108);
+	public static final IColor SPECIAL_ATTACK_LEFT = new ImmutableIColor(161, 61, 61);
+	public static final IColor SPECIAL_ATTACK_RIGHT = new ImmutableIColor(60, 16, 16);
 	public static final IColor STONE_HEART = new ImmutableIColor(137, 137, 137);
 	public static final IColor STONE_HEART_DARKER = ImmutableIColor.newUniformOpaque(67);
 	public static final IColor TELEPATHY = new ImmutableIColor(25, 75, 215);

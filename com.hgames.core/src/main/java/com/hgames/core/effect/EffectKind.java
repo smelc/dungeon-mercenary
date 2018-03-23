@@ -531,12 +531,30 @@ public enum EffectKind {
 				break;
 			}
 			break;
+		case SPECIAL_ATTACK_COOLDOWN:
+			switch (client) {
+			case STATUS_PANEL_BAR_TEXT_MONSTER:
+				assert false;
+				//$FALL-THROUGH$
+			case DESCRIPTION_TEXT:
+			case STATUS_PANEL_BAR_TEXT_PLAYER:
+				return com.hgames.lib.color.Colors.WHITE;
+			case STATUS_PANEL_BAR_LEFT:
+				return Colors.SPECIAL_ATTACK_LEFT;
+			case STATUS_PANEL_BAR_RIGHT:
+				return Colors.SPECIAL_ATTACK_RIGHT;
+			case MAP_OVERLAY:
+			case ORIGINAL:
+			case TINT:
+				assert false;
+				break;
+			}
+			break;
 		case BLOOD_LUST:
 		case MASTER_OF_RATS_POISONOUS:
 		case MONOCHROMATISM:
 		case ON_FIRE:
 		case PERMANENTLY_TELEPATHIC:
-		case SPECIAL_ATTACK_COOLDOWN:
 		case STONE_HEART:
 		case TOTEM_FURY:
 		case TOTEM_HASTE:
