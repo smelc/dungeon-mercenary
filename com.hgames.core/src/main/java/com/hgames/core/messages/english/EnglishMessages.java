@@ -80,6 +80,7 @@ import com.hgames.core.messages.ISuggestions;
 import com.hgames.core.messages.ITextNotesDescriptions;
 import com.hgames.core.messages.Language;
 import com.hgames.core.messages.MessagesSkeleton;
+import com.hgames.core.monster.ImpossibleSlithing;
 import com.hgames.core.monster.MKind;
 import com.hgames.core.monster.mkinds.DragonColor;
 import com.hgames.core.monster.mkinds.TotemKind;
@@ -1389,14 +1390,27 @@ public final class EnglishMessages extends MessagesSkeleton {
 	}
 
 	@Override
-	public String youCannotSlitTheFooThroat(MKind attacked) {
+	public String youCannotSlitTheFooThroat(IAnimate animate, ImpossibleSlithing is) {
+		assert is != null;
 		final StringBuilder result = new StringBuilder();
-		assert !attacked.hasThroat();
 		result.append("You cannot slit the ");
-		result.append(presentMonsterKind(attacked));
+		final MKind mk = animate.getMonsterKind();
+		assert mk.getSlithingImpossibility() == is;
+		result.append(presentMonsterKind(mk));
 		result.append("'s throat, as ");
-		result.append(toSubjectPronoun(attacked, false));
-		result.append(" doesn't have one.");
+		result.append(toSubjectPronoun(mk, false));
+		switch (is) {
+		case NO_THROAT:
+			result.append(" doesn't have one");
+			break;
+		case TOO_TALL:
+			result.append(" is too tall");
+			break;
+		case TOO_SMALL:
+			result.append(" is too small");
+			break;
+		}
+		result.append(".");
 		return result.toString();
 	}
 

@@ -507,32 +507,40 @@ public enum MKind implements IMonstersGenerator<MKind, IAnimate>, IMonstersGroup
 		throw Utils.newUnmatchedISE(this);
 	}
 
-	public boolean hasThroat() {
+	public ImpossibleSlithing getSlithingImpossibility() {
 		switch (this) {
 		case WHITE_GHOST:
-		case RAT:
+		case POISON_WORM:
 		case TOTEM_FURY:
 		case TOTEM_REGENERATION:
 		case TOTEM_SLOWNESS:
 		case TOTEM_HASTE:
 		case TOTEM_TOUGHNESS:
+		case SPIDER_EGG:
+			return ImpossibleSlithing.NO_THROAT;
+		case RAT:
 		case BLACK_SPIDER:
 		case GREEN_SPIDER:
-		case SPIDER_EGG:
-		case MOTHER_OF_SPIDERS:
 		case PINK_SPIDER:
 		case WHITE_SPIDER:
-		case POISON_WORM:
-			return false;
-		case PINK_ARCHER:
-		case DEATH_MAGE:
-		case BLUE_BABY_DRAGON:
-		case GREEN_BABY_DRAGON:
+			return ImpossibleSlithing.TOO_SMALL;
+		case MOTHER_OF_SPIDERS:
 		case BLUE_DRAGON:
 		case GREEN_DRAGON:
 		case BLACK_DRAGON:
 		case RED_DRAGON:
 		case GOLD_DRAGON:
+		case MUD_GOLEM:
+		case OGRE:
+		case OGRE_ARTILLERYMAN:
+		case OGRE_SHAMAN:
+		case TROLL:
+		case MOUNTAIN_TROLL:
+			return ImpossibleSlithing.TOO_TALL;
+		case PINK_ARCHER:
+		case DEATH_MAGE:
+		case BLUE_BABY_DRAGON:
+		case GREEN_BABY_DRAGON:
 		case CHAOS_DANCER:
 		case CHAOS_DOG:
 		case CHAOS_DWARF_HANDGUNNER:
@@ -553,22 +561,16 @@ public enum MKind implements IMonstersGenerator<MKind, IAnimate>, IMonstersGroup
 		case KOBOLD_WIZARD:
 		case BOUNTY_HUNTRESS:
 		case MASTER_OF_RATS:
-		case MUD_GOLEM:
-		case OGRE:
-		case OGRE_ARTILLERYMAN:
-		case OGRE_SHAMAN:
 		case ORC:
 		case ORC_CROSSBOWMAN:
 		case ORC_SHAMAN:
 		case ORC_WITCH:
 		case PLAYER:
 		case SKELETON:
-		case TROLL:
 		case UNICORN:
-		case MOUNTAIN_TROLL:
 		case YOUNG_VAMPIRE:
 		case URUK_HAI:
-			return true;
+			return null;
 		}
 		throw Utils.newUnmatchedISE(this);
 	}

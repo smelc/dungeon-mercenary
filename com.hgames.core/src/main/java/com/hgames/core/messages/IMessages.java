@@ -55,6 +55,7 @@ import com.hgames.core.level.Level.DestroyKind;
 import com.hgames.core.level.Movable;
 import com.hgames.core.level.specialroom.poisonous.PoisonousAreaKind;
 import com.hgames.core.messages.english.EnglishMessages;
+import com.hgames.core.monster.ImpossibleSlithing;
 import com.hgames.core.monster.MKind;
 import com.hgames.core.monster.mkinds.DragonColor;
 import com.hgames.core.status.Burnable;
@@ -556,7 +557,7 @@ public interface IMessages extends com.hgames.rhogue.messages.IMessages {
 
 	public String slitThroatOf(IAnimate attacker, IAnimate attacked);
 
-	public String youCannotSlitTheFooThroat(MKind attacked);
+	public String youCannotSlitTheFooThroat(IAnimate animate, ImpossibleSlithing is);
 
 	public String youRushOnTheFooAndDealADevastatingBlow(IAnimate attacked);
 

@@ -22,6 +22,7 @@ import com.hgames.core.item.weapon.Weapon.WeaponKind;
 import com.hgames.core.level.Level;
 import com.hgames.core.messages.IDescriptions;
 import com.hgames.core.messages.IMessages;
+import com.hgames.core.monster.ImpossibleSlithing;
 import com.hgames.core.monster.MKind;
 import com.hgames.core.move.MoveOption;
 import com.hgames.lib.Exceptions;
@@ -172,11 +173,13 @@ class ContactSpecialAttackSolver<T> {
 				return toPush(false) != null;
 			case DAGGER:
 				final MKind mk = cac.attacked.getMonsterKind();
-				if (mk.hasThroat())
+				final ImpossibleSlithing is = mk.getSlithingImpossibility();
+				if (is == null)
 					return true;
 				else {
 					if (cac.attacker.isPlayer() && log)
-						cac.game.getMessageService().write(cac.game.getMessages().youCannotSlitTheFooThroat(mk));
+						cac.game.getMessageService()
+								.write(cac.game.getMessages().youCannotSlitTheFooThroat(cac.attacked, is));
 					return false;
 				}
 			case SWORD:

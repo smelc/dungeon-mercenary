@@ -38,6 +38,8 @@ public class EnglishMessagesTests {
 		final MonstersFactory mf = MonstersFactory.get();
 		final IAnimate sk = mf.create(Team.MONSTERS, MKind.SKELETON, AIState.WANDERING);
 		final IAnimate rd = mf.create(Team.MONSTERS, MKind.RED_DRAGON, AIState.WANDERING);
+		final IAnimate rat = mf.create(Team.MONSTERS, MKind.RAT, AIState.WANDERING);
+		final IAnimate pw = mf.create(Team.MONSTERS, MKind.POISON_WORM, AIState.WANDERING);
 		final IRace race = IRace.DWARF;
 		final Team pteam = Team.PLAYER;
 		final AI ai = new AI(AIState.WANDERING);
@@ -191,6 +193,10 @@ public class EnglishMessagesTests {
 		System.out.println("---");
 		System.out.println(msgs.theFooSpellsAreDrained(p1));
 		System.out.println(msgs.theFooSpellsAreDrained(rd));
+		System.out.println("---");
+		System.out.println(msgs.youCannotSlitTheFooThroat(rd, rd.getMonsterKind().getSlithingImpossibility()));
+		System.out.println(msgs.youCannotSlitTheFooThroat(rat, rat.getMonsterKind().getSlithingImpossibility()));
+		System.out.println(msgs.youCannotSlitTheFooThroat(pw, pw.getMonsterKind().getSlithingImpossibility()));
 	}
 
 }
