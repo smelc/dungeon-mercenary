@@ -1,6 +1,5 @@
 package com.hgames.core.ai;
 
-import java.util.Collections;
 import java.util.List;
 
 import com.hgames.core.Global;
@@ -10,9 +9,11 @@ import com.hgames.core.gridelement.IAnimate;
 import com.hgames.core.level.Level;
 import com.hgames.core.monster.AI;
 import com.hgames.core.monster.AI.AIState;
+import com.hgames.core.pool.HPool;
 import com.hgames.core.scheduling.MonsterTurnEvent;
 import com.hgames.core.team.Team;
 import com.hgames.lib.Exceptions;
+import com.hgames.lib.choice.DoublePriorityCell;
 import com.hgames.rhogue.Tags;
 
 import squidpony.squidmath.Coord;
@@ -24,8 +25,6 @@ import squidpony.squidmath.Coord;
  * @see MonstersAI
  */
 public final class AlliesAI<T> extends AIForAll<T> {
-
-	private static final Boolean DEBUG = Boolean.FALSE;
 
 	public AlliesAI(MonsterTurnEvent<T> mte) {
 		super(mte.getAnimate(), mte.getGame());
@@ -40,32 +39,42 @@ public final class AlliesAI<T> extends AIForAll<T> {
 	public /* @Nullable */ IAnimate chooseHuntingTarget() {
 		final List<IAnimate> players = game.getPlayerService().getPlayers(true);
 		final int nbp = players.size();
-		PCELL.clear();
-		/* Consider the target of players */
-		for (int i = 0; i < nbp; i++) {
-			final IAnimate player = players.get(i);
-			final AI pai = player.getAI();
-			switch (pai.getState()) {
-			case HUNTING_TO_ANOTHER_LEVEL:
-				assert false;
-				//$FALL-THROUGH$
-			case HUNTING:
-				final IAnimate hunted = pai.getHunted();
-				if (hunted != null && !isInvalidHuntingTarget(hunted)) {
-					final double prio = huntingPriority(hunted, true);
-					if (0 <= prio && 0 <= 16)
-						PCELL.union(hunted, prio);
+		final HPool pool = game.getGlobal().getPool();
+		final DoublePriorityCell<IAnimate> pcell = pool.obtainDPCA();
+		assert pcell.get() == null;
+		final IAnimate result;
+		try {
+			/* Consider the target of players */
+			for (int i = 0; i < nbp; i++) {
+				final IAnimate player = players.get(i);
+				assert player.isPlayer();
+				final AI pai = player.getAI();
+				switch (pai.getState()) {
+				case HUNTING_TO_ANOTHER_LEVEL:
+					assert false;
+					//$FALL-THROUGH$
+				case HUNTING:
+					final IAnimate hunted = pai.getHunted();
+					if (hunted != null && !isInvalidHuntingTarget(hunted)) {
+						final double prio = huntingPriority(hunted, true);
+						if (0 <= prio && 0 <= 16)
+							pcell.union(hunted, prio);
+					}
+					continue;
+				case GUARDING:
+				case SLEEPING:
+				case WANDERING_TO_ANOTHER_LEVEL:
+					assert false;
+					//$FALL-THROUGH$
+				case WANDERING:
+					continue;
 				}
-				continue;
-			case GUARDING:
-			case SLEEPING:
-			case WANDERING:
-				continue;
+				throw Exceptions.newUnmatchedISE(pai.getState());
 			}
-			throw Exceptions.newUnmatchedISE(pai.getState());
+			result = pcell.get();
+		} finally {
+			pool.freeDPCA(pcell);
 		}
-
-		final IAnimate result = PCELL.get();
 		assert result == null || !isInvalidHuntingTarget(result);
 		return result == null ? super.chooseHuntingTarget() : result;
 	}
@@ -109,7 +118,7 @@ public final class AlliesAI<T> extends AIForAll<T> {
 			switch (hr) {
 			case FRUSTRATED:
 				if (tooMuchFrustrated())
-					wander();
+					defaultAction();
 				return;
 			case HUNTED:
 			case WANDERED:
@@ -118,11 +127,12 @@ public final class AlliesAI<T> extends AIForAll<T> {
 			}
 			throw Exceptions.newUnmatchedISE(hr);
 		}
-		case WANDERING: {
+		case WANDERING:
+		case WANDERING_TO_ANOTHER_LEVEL: {
 			final HuntResult hr = hunt(false);
 			switch (hr) {
 			case FRUSTRATED:
-				wander();
+				defaultAction();
 				return;
 			case HUNTED:
 			case WANDERED:
@@ -147,82 +157,81 @@ public final class AlliesAI<T> extends AIForAll<T> {
 	}
 
 	@Override
-	protected void wander() {
+	protected void defaultAction() {
 		animate.getAI().setWandering(null);
 		final AI ai = animate.getAI();
 		assert ai.getState() == AIState.WANDERING;
 		List<Coord> path = ai.getPath();
-		if (path != null && !path.isEmpty()) {
+		if (path != null) {
 			/* Continue wandering */
 			final boolean peakFrustration = Wandering.tryWander(this, false);
-			if (DEBUG) {
-				Global.infoLog(Tags.AI, animate.toString() + " tried to wander"
-						+ (peakFrustration ? " (and its frustration is peaking)" : ""));
-			}
-			if (peakFrustration) {
-				path = pathToGetCloseToPlayer();
-				if (path != null && !path.isEmpty()) {
-					if (DEBUG)
-						Global.infoLog(Tags.AI, "but a new path: " + path + " was obtained");
-					ai.setPath(path);
-					Wandering.tryWander(this, false);
-				} else {
-					if (DEBUG)
-						Global.infoLog(Tags.AI, "and nothing could be done about it");
-				}
-			}
-		} else {
-			/* Get new path */
-			path = pathToGetCloseToPlayer();
-			if (path == null || path.isEmpty()) {
-				if (DEBUG)
-					Global.infoLog(Tags.AI, animate.toString() + " could not obtain a new path");
-				/* Cannot do */
-			} else {
-				ai.setPath(path);
-				if (DEBUG)
-					Global.infoLog(Tags.AI, animate.toString() + " obtained a new path and is about to wander");
-				Wandering.tryWander(this, false);
-			}
+			if (!peakFrustration)
+				/* Frustration did not peak, no need to do something else */
+				return;
 		}
+		/* Get new path */
+		final boolean shouldWander = Boolean.TRUE.equals(prepareStateToGetCloseToPlayer());
+		if (shouldWander)
+			Wandering.tryWander(this, false);
 	}
 
 	/**
-	 * @return The path to get close to a player, or null if there was a problem.
+	 * This method may change the AI's state!
+	 * 
+	 * @return Whether a path could be set in {@link #animate}'s AI, i.e. whether
+	 *         this call was a success. null if no path was set, but we're good
+	 *         anyway.
 	 */
-	private /* @Nullable */ List<Coord> pathToGetCloseToPlayer() {
+	private Boolean prepareStateToGetCloseToPlayer() {
 		final Level<?> level = animate.getLevel();
 		if (level == null)
-			return null;
+			return false;
 		Level<?> plevel = null;
 		final Coord me = animate.toCoord();
-		PCELL.clear();
-		{
-			final List<IAnimate> players = game.getPlayerService().getPlayers(false);
-			final int nbp = players.size();
-			for (int i = 0; i < nbp; i++) {
-				final IAnimate player = players.get(i);
-				if (!player.isDead()) {
-					if (plevel == null)
-						plevel = player.getLevel();
-					if (plevel != null && plevel != level)
-						return pathToGoToLevel(plevel);
-					final double distance = me.distance(player.toCoord());
-					PCELL.union(player, distance);
+		final HPool pool = game.getGlobal().getPool();
+		final IAnimate chosen;
+		final DoublePriorityCell<IAnimate> pcell = pool.obtainDPCA();
+		try {
+			assert pcell.get() == null;
+			{
+				final List<IAnimate> players = game.getPlayerService().getPlayers(false);
+				final int nbp = players.size();
+				for (int i = 0; i < nbp; i++) {
+					final IAnimate player = players.get(i);
+					if (!player.isDead()) {
+						if (plevel == null)
+							plevel = player.getLevel();
+						if (plevel != null && plevel != level) {
+							final List<Coord> path = pathToGoToLevel(plevel);
+							if (path == null)
+								return false;
+							else {
+								final AI ai = animate.getAI();
+								ai.setWanderingToAnotherLevel(path, player);
+								return true;
+							}
+						}
+						final double distance = me.distance(player.toCoord());
+						pcell.union(player, distance);
+					}
 				}
 			}
+			chosen = pcell.get();
+		} finally {
+			pool.freeDPCA(pcell);
 		}
-		final IAnimate chosen = PCELL.get();
 		if (chosen == null || chosen.isDead())
-			return null;
+			return false;
 		final Coord dest = chosen.toCoord();
 		if (me.isAdjacent(dest))
 			/* No need to move */
-			return Collections.emptyList();
-		final List<Coord> path = findPathLarge(level, dest, -1, null);
-		if (path == null || path.isEmpty())
 			return null;
-		return path;
+		final List<Coord> path = findPathLarge(level, dest, -1, null);
+		if (path == null)
+			return false;
+		final AI ai = animate.getAI();
+		ai.setWandering(path);
+		return true;
 	}
 
 }

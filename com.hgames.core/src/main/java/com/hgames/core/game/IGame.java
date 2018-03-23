@@ -29,6 +29,7 @@ import com.hgames.core.panel.IPermanentInventoryPanel;
 import com.hgames.core.persistent.IPlatformHandler;
 import com.hgames.core.player.PlayerInput;
 import com.hgames.core.player.PlayerState;
+import com.hgames.core.pool.HPool;
 import com.hgames.core.scheduling.Scheduler;
 import com.hgames.rhogue.Tags;
 
@@ -88,6 +89,8 @@ public interface IGame<T> extends com.hgames.rhogue.game.IGame<Level<T>, IAnimat
 	public IMessages getMessages();
 
 	public IPlatformHandler getPlatformHandler();
+
+	public HPool getPool();
 
 	public AchievementsAndHighScoresCenter getAchievementsCenter();
 
@@ -296,6 +299,11 @@ public interface IGame<T> extends com.hgames.rhogue.game.IGame<Level<T>, IAnimat
 		@Override
 		public final PlayerService getPlayerService() {
 			return playerService;
+		}
+
+		@Override
+		public final HPool getPool() {
+			return getGlobal().getPool();
 		}
 
 		public abstract /* @Nullable */ Coord getStatusPanelHighlight();

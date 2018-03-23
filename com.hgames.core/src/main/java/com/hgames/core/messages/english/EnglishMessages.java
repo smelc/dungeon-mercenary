@@ -2559,14 +2559,19 @@ public final class EnglishMessages extends MessagesSkeleton {
 	}
 
 	@Override
-	public String aFooFallsFromTheRoof(IAnimate animate, boolean dies) {
+	public String aFooFallsFromTheRoof(IAnimate animate, boolean dies, boolean swoop) {
+		assert !(dies && swoop); // coz if you swoop you don't take damage
 		final StringBuilder result = new StringBuilder();
 		result.append(aFoo(true, animate));
-		result.append(" falls from the roof");
-		result.append(dies ? "," : " and");
-		result.append(" crashes on the ground");
-		if (dies)
-			result.append(", hereby ending in a bloody pulp");
+		if (swoop) {
+			result.append(" swoops from above");
+		} else {
+			result.append(" falls from the roof");
+			result.append(dies ? "," : " and");
+			result.append(" crashes on the ground");
+			if (dies)
+				result.append(", hereby ending in a bloody pulp");
+		}
 		result.append("!");
 		return result.toString();
 	}

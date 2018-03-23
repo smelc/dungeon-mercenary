@@ -113,10 +113,12 @@ public class EnglishMessagesTests {
 		System.out.println(msgs.comesFromTheStair(sk, true));
 		System.out.println(msgs.comesFromTheStair(sk, false));
 		System.out.println("---");
-		System.out.println(msgs.aFooFallsFromTheRoof(p1, true));
-		System.out.println(msgs.aFooFallsFromTheRoof(p1, false));
-		System.out.println(msgs.aFooFallsFromTheRoof(sk, true));
-		System.out.println(msgs.aFooFallsFromTheRoof(sk, false));
+		System.out.println(msgs.aFooFallsFromTheRoof(p1, false, true));
+		System.out.println(msgs.aFooFallsFromTheRoof(sk, false, true));
+		System.out.println(msgs.aFooFallsFromTheRoof(p1, true, false));
+		System.out.println(msgs.aFooFallsFromTheRoof(p1, false, false));
+		System.out.println(msgs.aFooFallsFromTheRoof(sk, true, false));
+		System.out.println(msgs.aFooFallsFromTheRoof(sk, false, false));
 		System.out.println("---");
 		System.out.println(msgs.thePotionsFlaskUselessBreaksOn(Potion.NEGATION, EnumSet.of(CHASM)));
 		System.out.println(msgs.thePotionsFlaskUselessBreaksOn(Potion.LIFE, EnumSet.of(CHASM, FLOOR)));

@@ -50,6 +50,7 @@ public final class MonstersAI<T> extends AIForAll<T> {
 				return;
 			case SLEEPING:
 			case WANDERING:
+			case WANDERING_TO_ANOTHER_LEVEL:
 				break;
 			}
 			break;
@@ -102,6 +103,10 @@ public final class MonstersAI<T> extends AIForAll<T> {
 				hunt(false);
 			return;
 		}
+		case WANDERING_TO_ANOTHER_LEVEL:
+			Global.errLog(Tags.AI, "Monster (" + animate + ") shouldn't be " + ai.getState() + ". Correcting it.");
+			ai.ensureStateIs(AIState.WANDERING);
+			//$FALL-THROUGH$
 		case WANDERING: {
 			final boolean neutral = animate.getTeam() == Team.NEUTRAL;
 			final IAnimate hunted = neutral ? null : Hunting.chooseFreshHuntingTarget(this);
@@ -123,7 +128,7 @@ public final class MonstersAI<T> extends AIForAll<T> {
 					/* Let's reach 'g' first */
 					ai.setGuarding(g);
 					final List<Coord> path = findPathLarge(level, g, Guarding.GUARDING_DISTANCE, null);
-					if (path != null && !path.isEmpty()) {
+					if (path != null) {
 						ai.setPath(path);
 						followPath(level, ai, false);
 					}

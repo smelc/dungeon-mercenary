@@ -151,7 +151,7 @@ public class Guarding {
 				continue;
 
 			List<Coord> result = mte.findPathLarge(l, Coord.get(x, y), GUARDING_DISTANCE * 2, null);
-			if (result != null && !result.isEmpty())
+			if (result != null)
 				return result;
 		}
 

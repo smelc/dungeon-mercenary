@@ -8,6 +8,7 @@ import java.util.List;
 import com.hgames.core.Global;
 import com.hgames.core.gridelement.IAnimate;
 import com.hgames.core.team.Team;
+import com.hgames.lib.Exceptions;
 import com.hgames.rhogue.Tags;
 import com.hgames.rhogue.zone.Zone;
 
@@ -23,7 +24,11 @@ public class AI implements Serializable {
 
 	protected AIState state;
 
-	protected/* @Nullable */IAnimate hunted;
+	/**
+	 * The target. It is an enemy when hunting but it can also be an ally when
+	 * following one.
+	 */
+	protected/* @Nullable */IAnimate target;
 
 	/**
 	 * The zone where the associated animate should wander/hunt/etc. (if any)
@@ -50,12 +55,10 @@ public class AI implements Serializable {
 	public AI(AIState state) {
 		assert state != null;
 		this.state = state;
-		this.hunted = null;
+		this.target = null;
 	}
 
-	/**
-	 * @return The state of this monster.
-	 */
+	/** @return The state of this monster. */
 	public AI.AIState getState() {
 		return state;
 	}
@@ -64,11 +67,36 @@ public class AI implements Serializable {
 		return zone;
 	}
 
-	/**
-	 * @return The monster being targeted or {@code null} if none.
-	 */
+	/** @return The monster being hunted or {@code null} if none. */
 	public/* @Nullable */IAnimate getHunted() {
-		return hunted;
+		// switch (state) {
+		// case GUARDING:
+		// case HUNTING:
+		// case HUNTING_TO_ANOTHER_LEVEL:
+		return target;
+		// case SLEEPING:
+		// case WANDERING:
+		// case WANDERING_TO_ANOTHER_LEVEL:
+		// assert false;
+		// return null;
+		// }
+		// throw Exceptions.newUnmatchedISE(state);
+	}
+
+	/** @return The monster being followed or {@code null} if none. */
+	public/* @Nullable */IAnimate getFollowed() {
+		switch (state) {
+		case HUNTING:
+		case HUNTING_TO_ANOTHER_LEVEL:
+		case GUARDING:
+		case SLEEPING:
+			assert false;
+			return null;
+		case WANDERING:
+		case WANDERING_TO_ANOTHER_LEVEL:
+			return target;
+		}
+		throw Exceptions.newUnmatchedISE(state);
 	}
 
 	public/* @Nullable */Coord getGuarded() {
@@ -99,6 +127,7 @@ public class AI implements Serializable {
 	public boolean tooMuchFrustrated(IAnimate this_) {
 		switch (state) {
 		case WANDERING:
+		case WANDERING_TO_ANOTHER_LEVEL:
 			return 3 < frustration;
 		case GUARDING:
 		case HUNTING:
@@ -204,6 +233,39 @@ public class AI implements Serializable {
 	}
 
 	/**
+	 * This method takes ownership of {@code path}.
+	 * 
+	 * <p>
+	 * This method can be called to change the monster's state to
+	 * {@link AIState#WANDERING_TO_ANOTHER_LEVEL}.
+	 * </p>
+	 * 
+	 * @param path
+	 *            The path to use.
+	 * @param followed
+	 *            The player being followed to another level
+	 */
+	public void setWanderingToAnotherLevel(Collection<Coord> path, /* @Nullable */ IAnimate followed) {
+		/* If this method is changed, so should setWandering */
+		this.target = followed;
+		this.state = AIState.WANDERING_TO_ANOTHER_LEVEL;
+		this.guarding = null;
+		this.frustration = 0;
+		this.huntingFrustration = 0;
+
+		if (path == null) {
+			assert false;
+			this.path = null;
+		} else {
+			if (path instanceof LinkedList)
+				/* Take ownership */
+				this.path = (LinkedList<Coord>) path;
+			else
+				this.path = new LinkedList<Coord>(path);
+		}
+	}
+
+	/**
 	 * Sets a path, without changing the state. This method takes ownership of
 	 * {@code path}.
 	 * 
@@ -223,7 +285,7 @@ public class AI implements Serializable {
 
 	public void setSleeping() {
 		this.state = AIState.SLEEPING;
-		this.hunted = null;
+		this.target = null;
 		this.path = null;
 		this.guarding = null;
 		this.frustration = 0;
@@ -243,7 +305,8 @@ public class AI implements Serializable {
 	 *            next turn.
 	 */
 	public void setWandering(Collection<Coord> path) {
-		this.hunted = null;
+		/* If this method is changed, so should setWanderingToAnotherLevel */
+		this.target = null;
 		this.state = AIState.WANDERING;
 		this.guarding = null;
 		this.frustration = 0;
@@ -282,7 +345,7 @@ public class AI implements Serializable {
 			else
 				this.state = AIState.HUNTING;
 		}
-		this.hunted = hunted;
+		this.target = hunted;
 		if (!keepPath)
 			this.path = null;
 		this.frustration = 0;
@@ -292,7 +355,7 @@ public class AI implements Serializable {
 	public void setGuarding(Coord c) {
 		this.state = AIState.GUARDING;
 		this.guarding = c;
-		this.hunted = null;
+		this.target = null;
 		this.path = null;
 		this.frustration = 0;
 		this.huntingFrustration = 0;
@@ -379,9 +442,11 @@ public class AI implements Serializable {
 		case SLEEPING:
 			break;
 		case WANDERING:
+		case WANDERING_TO_ANOTHER_LEVEL:
 			final Coord end = getPathEnd();
 			if (end != null)
-				buf.append(" to " + end.x + "," + end.y);
+				buf.append(" to " + (state == AIState.WANDERING_TO_ANOTHER_LEVEL ? "(another level) " : "") + end.x
+						+ "," + end.y);
 			break;
 		}
 		return buf.toString();
@@ -397,8 +462,15 @@ public class AI implements Serializable {
 		 * When in this state, {@link AI#guarding} should not be null. There can be a
 		 * path to wander, as well a target.
 		 */
-		GUARDING, HUNTING,
+		GUARDING,
+		/** There should be a target */
+		HUNTING,
 		/** Following a path to reach a target in a different level */
-		HUNTING_TO_ANOTHER_LEVEL, SLEEPING, WANDERING;
+		HUNTING_TO_ANOTHER_LEVEL, SLEEPING, WANDERING,
+		/**
+		 * Following a path to go to a different level (only allies use that for now). A
+		 * target is set (the player being followed).
+		 */
+		WANDERING_TO_ANOTHER_LEVEL;
 	}
 }

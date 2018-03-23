@@ -148,7 +148,7 @@ public final class GameMoveService<T> implements IGameMoveService<T> {
 					/* Maybe write a message */
 					if (game.extras.visibleFromAPlayer(levelAtDepth, end)) {
 						/* Player sees it appearing */
-						game.getMessageService().write(messages.aFooFallsFromTheRoof(animate, dies));
+						game.getMessageService().write(messages.aFooFallsFromTheRoof(animate, dies, swoop));
 					} else if (game.extras.visibleFromAPlayer(current, start)) {
 						/* Player sees it falling */
 						game.getMessageService().write(messages.theWhatFallsIntoTheChasm(animate, swoop));

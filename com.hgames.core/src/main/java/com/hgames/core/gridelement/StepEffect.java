@@ -339,6 +339,7 @@ public final class StepEffect<T> implements Serializable, IEventHandler<T> {
 		case HUNTING:
 		case HUNTING_TO_ANOTHER_LEVEL:
 		case WANDERING:
+		case WANDERING_TO_ANOTHER_LEVEL:
 			wakesUp = false;
 			break;
 		case SLEEPING:

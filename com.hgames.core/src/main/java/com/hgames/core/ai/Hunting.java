@@ -43,9 +43,6 @@ import squidpony.squidmath.Coord;
  */
 public class Hunting {
 
-	private static final DoublePriorityCell<Coord> PCELL = DoublePriorityCell.createEmpty();
-	private static final DoublePriorityCell<IAnimate> DPCELL = DoublePriorityCell.createEmpty();
-
 	public static <T> /* @Nullable */IAnimate chooseFreshHuntingTarget(AIForAll<T> mte) {
 		final IAnimate chosen = chooseFreshHuntingTarget0(mte);
 		if (chosen == null)
@@ -107,13 +104,18 @@ public class Hunting {
 				case GUARDING:
 				case SLEEPING:
 				case WANDERING:
+				case WANDERING_TO_ANOTHER_LEVEL:
 					assert false;
 					return true;
 				case HUNTING:
 					/* Need to compute a path */
 					final /* @Nullable */ List<Coord> pathToGoToLevel = aif.pathToGoToLevel(hlevel);
-					if (pathToGoToLevel == null || pathToGoToLevel.isEmpty())
+					if (pathToGoToLevel == null)
 						return true;
+					/*
+					 * empty path is okay (flying monster over chasm already); only null denotes a
+					 * failure.
+					 */
 					ai.setPath(pathToGoToLevel);
 					ai.ensureStateIs(AIState.HUNTING_TO_ANOTHER_LEVEL);
 					//$FALL-THROUGH$
@@ -395,14 +397,19 @@ public class Hunting {
 		}
 		case NORMAL:
 		case SMART: {
-			DPCELL.clear();
-			final int nbp = players.size();
-			for (int i = 0; i < nbp; i++) {
-				final IAnimate player = players.get(i);
-				if (isValidTarget(monster, player))
-					DPCELL.union(player, start.distance(player.toCoord()));
+			final HPool pool = game.getGlobal().getPool();
+			final DoublePriorityCell<IAnimate> dpcell = pool.obtainDPCA();
+			try {
+				final int nbp = players.size();
+				for (int i = 0; i < nbp; i++) {
+					final IAnimate player = players.get(i);
+					if (isValidTarget(monster, player))
+						dpcell.union(player, start.distance(player.toCoord()));
+				}
+				return dpcell.get();
+			} finally {
+				pool.freeDPCA(dpcell);
 			}
-			return DPCELL.get();
 		}
 		}
 		throw Utils.newUnmatchedISE(intel);
@@ -422,8 +429,9 @@ public class Hunting {
 				continue;
 			switch (mass) {
 			case GUARDING:
-			case WANDERING:
 			case SLEEPING:
+			case WANDERING:
+			case WANDERING_TO_ANOTHER_LEVEL:
 				continue;
 			case HUNTING:
 			case HUNTING_TO_ANOTHER_LEVEL:
@@ -436,7 +444,13 @@ public class Hunting {
 		return null;
 	}
 
-	private static <T> List<Coord> handleFlyingHuntedTargetWhileImNot(AIForAll<T> mte, IAnimate hunted) {
+	/**
+	 * @param mte
+	 * @param hunted
+	 * @return The path or null if it cannot be obtained.
+	 */
+	private static <T> /* @Nullable */ List<Coord> handleFlyingHuntedTargetWhileImNot(AIForAll<T> mte,
+			IAnimate hunted) {
 		/*
 		 * Let's try to find a walkable cell, that is the closest to the target; and go
 		 * there
@@ -445,7 +459,7 @@ public class Hunting {
 		final Global global = mte.game.getGlobal();
 		final HPool pool = global.pool;
 		final ArrayList<Coord> disc = pool.obtainALC();
-		PCELL.clear();
+		final DoublePriorityCell<Coord> pcell = pool.obtainDPCC();
 		try {
 			final IAnimate monster = mte.getAnimate();
 			DungeonUtility.circle(monster.getX(), monster.getY(), 4, disc);
@@ -454,9 +468,9 @@ public class Hunting {
 				final Coord inDisc = disc.get(i);
 				if (!AIForAll.canBeOn(monster, inDisc.x, inDisc.y, true, mte.isHuntingTargetOnAnotherLevel()))
 					continue;
-				PCELL.union(inDisc, inDisc.distance(target));
+				pcell.union(inDisc, inDisc.distance(target));
 			}
-			final Coord whereToGo = PCELL.get();
+			final Coord whereToGo = pcell.get();
 			if (whereToGo == null)
 				return null;
 			else if (whereToGo.equals(monster.toCoord()))
@@ -466,6 +480,7 @@ public class Hunting {
 				return mte.findPathLarge(monster.getLevel(), whereToGo, -1, null);
 		} finally {
 			pool.freeALC(disc);
+			pool.freeDPCC(pcell);
 		}
 	}
 

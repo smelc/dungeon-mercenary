@@ -33,7 +33,7 @@ public final class Wandering {
 	/** This method can be called whatever the current state of {@code mte} */
 	public static <T> void startWander(AIForAll<T> mte) {
 		/* Take target from group, if any */
-		Coord target = getWanderingTarget(mte);
+		Coord target = getWanderingTargetFromGroup(mte);
 		if (target == null)
 			target = chooseWanderingTarget(mte);
 		if (target == null)
@@ -61,20 +61,30 @@ public final class Wandering {
 	}
 
 	/** @return true if frustration peaked and nothing was done about it */
-	static <T> boolean tryWander(AIForAll<T> ai, boolean wanderAnywhereIfTooMuchFrustrated) {
-		final AI mas = ai.getAnimate().getAI();
-		assert mas.getState() == AIState.WANDERING;
-		if (castSpell(ai))
+	static <T> boolean tryWander(AIForAll<T> aif, boolean wanderAnywhereIfTooMuchFrustrated) {
+		final AI ai = aif.getAnimate().getAI();
+		final AIState state = ai.getState();
+		assert state == AIState.WANDERING || state == AIState.WANDERING_TO_ANOTHER_LEVEL;
+		if (castSpell(aif))
 			return false;
-		final IAnimate animate = ai.getAnimate();
+		final IAnimate animate = aif.getAnimate();
 		final Level<?> level = animate.getLevel();
-		final boolean increaseFrustation = level == null || ai.followPath(level, mas, false);
+		final boolean increaseFrustation;
+		if (level == null)
+			increaseFrustation = true;
+		else {
+			if (state == AIState.WANDERING_TO_ANOTHER_LEVEL && ai.getFollowed() != null
+					&& aif.trySwoop(ai.getFollowed().getLevel()))
+				increaseFrustation = false;
+			else
+				increaseFrustation = aif.followPath(level, ai, false);
+		}
 		if (increaseFrustation) {
-			mas.incFrustation(false);
-			final boolean tooMuchFrustrated = ai.tooMuchFrustrated();
+			ai.incFrustation(false);
+			final boolean tooMuchFrustrated = aif.tooMuchFrustrated();
 			if (tooMuchFrustrated) {
 				if (wanderAnywhereIfTooMuchFrustrated) {
-					resetGroupWandering(ai);
+					resetGroupWandering(aif);
 					/* Because solution was resolved */
 					return false;
 				} else
@@ -82,7 +92,7 @@ public final class Wandering {
 			} else
 				return false;
 		} else {
-			mas.resetFrustration(false);
+			ai.resetFrustration(false);
 			return false;
 		}
 	}
@@ -93,7 +103,7 @@ public final class Wandering {
 		if (current == null)
 			/* Weird */
 			return null;
-		final Coord gtarget = getWanderingTarget(mte);
+		final Coord gtarget = getWanderingTargetFromGroup(mte);
 		if (gtarget != null)
 			/* Take target from group */
 			return gtarget;
@@ -208,7 +218,7 @@ public final class Wandering {
 		return false;
 	}
 
-	private static <T> /* @Nullable */ Coord getWanderingTarget(AIForAll<T> ai) {
+	private static <T> /* @Nullable */ Coord getWanderingTargetFromGroup(AIForAll<T> ai) {
 		final IAnimate querier = ai.getAnimate();
 		final /* @Nullable */ IGroup group = querier.getGroup();
 		if (group == null)
@@ -239,6 +249,7 @@ public final class Wandering {
 				continue;
 			case GUARDING:
 			case WANDERING:
+			case WANDERING_TO_ANOTHER_LEVEL:
 				final Coord end = memberAI.getPathEnd();
 				/* 'rhs': avoid getting stuck in packs */
 				if (end != null && !oneOfThemIsAt(members, end))

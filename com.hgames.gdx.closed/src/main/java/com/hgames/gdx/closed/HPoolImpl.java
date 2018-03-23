@@ -22,6 +22,7 @@ import com.hgames.core.pool.HPool;
 import com.hgames.core.scheduling.Scheduler;
 import com.hgames.core.team.Team;
 import com.hgames.lib.choice.DoublePriorityCell;
+import com.hgames.lib.choice.PriorityCell;
 import com.hgames.rhogue.Tags;
 import com.hgames.rhogue.zone.Zone;
 
@@ -49,6 +50,8 @@ public class HPoolImpl implements HPool {
 	private final ArrayListPool<HLightSource> allsPool = new ArrayListPool<HLightSource>(HLightSource.class);
 	private final ArrayListPool<InRightPartElement> alRpePool = new ArrayListPool<InRightPartElement>(IAnimate.class);
 	private final ArrayListPool<Zone> alzPool = new ArrayListPool<Zone>(Zone.class);
+	private final PriorityCellPool<Coord> pccPool = new PriorityCellPool<Coord>();
+	private final DoublePriorityCellPool<IAnimate> dpcaPool = new DoublePriorityCellPool<IAnimate>();
 	private final DoublePriorityCellPool<Coord> dpccPool = new DoublePriorityCellPool<Coord>();
 	private ArrayListPool<Spell> alspPool;
 	private ArrayListPool<Weapon> alwpPool;
@@ -189,6 +192,20 @@ public class HPoolImpl implements HPool {
 	}
 
 	@Override
+	public PriorityCell<Coord> obtainPCC() {
+		final PriorityCell<Coord> result = pccPool.obtain();
+		assert result.get() == null;
+		return result;
+	}
+
+	@Override
+	public DoublePriorityCell<IAnimate> obtainDPCA() {
+		final DoublePriorityCell<IAnimate> result = dpcaPool.obtain();
+		assert result.get() == null;
+		return result;
+	}
+
+	@Override
 	public DoublePriorityCell<Coord> obtainDPCC() {
 		final DoublePriorityCell<Coord> result = dpccPool.obtain();
 		assert result.get() == null;
@@ -278,6 +295,16 @@ public class HPoolImpl implements HPool {
 	@Override
 	public void freeALZ(ArrayList<Zone> o) {
 		alzPool.free(o);
+	}
+
+	@Override
+	public void freePCC(PriorityCell<Coord> o) {
+		pccPool.free(o);
+	}
+
+	@Override
+	public void freeDPCA(DoublePriorityCell<IAnimate> o) {
+		dpcaPool.free(o);
 	}
 
 	@Override
@@ -425,6 +452,25 @@ public class HPoolImpl implements HPool {
 			if (Global.DEBUG)
 				Global.infoLog(Tags.MEMORY, "Allocating an ArrayList<" + clazz.getSimpleName() + ">");
 			return new ArrayList<T>();
+		}
+
+	}
+
+	/**
+	 * @author smelC
+	 *
+	 * @param <T>
+	 */
+	private static class PriorityCellPool<T> extends Pool<PriorityCell<T>> {
+
+		@Override
+		protected PriorityCell<T> newObject() {
+			return PriorityCell.createEmpty();
+		}
+
+		@Override
+		protected void reset(PriorityCell<T> cell) {
+			cell.clear();
 		}
 
 	}

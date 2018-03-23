@@ -417,6 +417,7 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 			switch (animate.getAI().getState()) {
 			case GUARDING:
 			case WANDERING:
+			case WANDERING_TO_ANOTHER_LEVEL:
 				break;
 			case HUNTING:
 			case HUNTING_TO_ANOTHER_LEVEL:

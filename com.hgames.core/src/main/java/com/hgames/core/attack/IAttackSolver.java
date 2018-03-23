@@ -566,6 +566,7 @@ public interface IAttackSolver extends ISkeletalSolver {
 			case GUARDING:
 			case SLEEPING:
 			case WANDERING:
+			case WANDERING_TO_ANOTHER_LEVEL:
 				return true;
 			case HUNTING:
 			case HUNTING_TO_ANOTHER_LEVEL:

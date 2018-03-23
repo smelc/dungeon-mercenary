@@ -1,7 +1,6 @@
 package com.hgames.core.ai;
 
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.HashSet;
 import java.util.Iterator;
 import java.util.LinkedList;
@@ -80,6 +79,8 @@ import squidpony.squidmath.Coord;
 import squidpony.squidmath.IRNG;
 
 /**
+ * The main class for the artificial """intelligence""".
+ * 
  * @author smelC
  * 
  * @param <T>
@@ -92,12 +93,11 @@ public abstract class AIForAll<T> extends SkeletalAI<IAnimate> {
 	private boolean unschedule = false;
 	private boolean aimed = false;
 
-	private static final DoublePriorityCell<Coord> DPCELL = DoublePriorityCell.createEmpty();
+	private static final PriorityCell<Potion> DRINK_CHOICE = PriorityCell.createEmpty();
+
 	private static final SpellKind[] SPELL_KINDS;
 	private static final Potion[] POTIONS;
 	private static final BombKind[] BOMB_KINDS;
-
-	protected static final DoublePriorityCell<IAnimate> PCELL = DoublePriorityCell.createEmpty();
 
 	static {
 		{
@@ -149,27 +149,33 @@ public abstract class AIForAll<T> extends SkeletalAI<IAnimate> {
 			/* Cannot do */
 			return null;
 
-		PCELL.clear();
-		final Union<Coord> enemies = level.getEnemiesOf(animate.getTeam());
-		int roll = -1;
-		final Iterator<Coord> it = enemies.iterator();
-		while (it.hasNext() && roll < 32) {
-			roll++;
-			final Coord c = it.next();
-			final IAnimate candidate = level.extras.getWalkerAt(c);
-			if (candidate == null) {
-				Global.errLog(Tags.AI, "Expected to find an enemy of " + animate + " at " + c
-						+ ", but there's no one there. A cache is wrong.");
-				continue;
+		final HPool pool = game.getGlobal().getPool();
+		final DoublePriorityCell<IAnimate> pcell = pool.obtainDPCA();
+		assert pcell.get() == null;
+		try {
+			final Union<Coord> enemies = level.getEnemiesOf(animate.getTeam());
+			int roll = -1;
+			final Iterator<Coord> it = enemies.iterator();
+			while (it.hasNext() && roll < 32) {
+				roll++;
+				final Coord c = it.next();
+				final IAnimate candidate = level.extras.getWalkerAt(c);
+				if (candidate == null) {
+					Global.errLog(Tags.AI, "Expected to find an enemy of " + animate + " at " + c
+							+ ", but there's no one there. A cache is wrong.");
+					continue;
+				}
+				if (isInvalidHuntingTarget(candidate))
+					continue;
+				final double prio = huntingPriority(candidate, false);
+				if (0 <= prio && prio <= 12)
+					pcell.union(candidate, prio);
 			}
-			if (isInvalidHuntingTarget(candidate))
-				continue;
-			final double prio = huntingPriority(candidate, false);
-			if (0 <= prio && prio <= 12)
-				PCELL.union(candidate, prio);
-		}
 
-		return PCELL.get();
+			return pcell.get();
+		} finally {
+			pool.freeDPCA(pcell);
+		}
 	}
 
 	/**
@@ -178,8 +184,9 @@ public abstract class AIForAll<T> extends SkeletalAI<IAnimate> {
 	 *            a default value.
 	 * @param measurement
 	 *            The measurement to use, or null to default to chebyshev.
+	 * @return The path found or null if it could not be computed.
 	 */
-	public List<Coord> findPathLarge(Level<?> level, Coord target, /* @Nullable */int length,
+	public /* @Nullable */ List<Coord> findPathLarge(Level<?> level, Coord target, /* @Nullable */int length,
 			/* @Nullable */ DijkstraMap.Measurement measurement) {
 		assert level != null;
 		final DijkstraMap dijkstraMap = level.getMapService().getDijkstraMap(animate);
@@ -198,7 +205,7 @@ public abstract class AIForAll<T> extends SkeletalAI<IAnimate> {
 				// stairs.
 				Global.errLog(Tags.AI, "Invalid target: " + target.x + "," + target.y + " in physicalMap of size "
 						+ dijkstraMap.physicalMap.length + "," + dijkstraMap.physicalMap[0].length);
-				return Collections.<Coord>emptyList();
+				return null;
 			}
 			long begin = 0;
 			if (debug)
@@ -400,7 +407,7 @@ public abstract class AIForAll<T> extends SkeletalAI<IAnimate> {
 		if (!Coords.isAdjacent(start, next)) {
 			/* The path has a hole */
 			final List<Coord> path = findPathLarge(level, next, -1, null);
-			if (path == null || path.isEmpty())
+			if (path == null)
 				return true;
 			final boolean useful = mas.addPathPrefix(path);
 			if (!useful)
@@ -489,15 +496,22 @@ public abstract class AIForAll<T> extends SkeletalAI<IAnimate> {
 	 */
 	/* @Nullable */ Coord findClosestWalkableToMoveTo(Level<?> level, Coord c, boolean checkWalker) {
 		final Coord ac = animate.toCoord();
-		DPCELL.clear();
-		for (Direction d : Direction.OUTWARDS) {
-			final Coord neighbor = c.translate(d);
-			final IMapCell mc = level.getMapCellAt(neighbor);
-			if (mc == null || !canBeOn(animate, neighbor.x, neighbor.y, checkWalker, true))
-				continue;
-			DPCELL.union(neighbor, neighbor.distance(ac));
+		final HPool pool = game.getPool();
+		final DoublePriorityCell<Coord> dpcell = pool.obtainDPCC();
+		assert dpcell.get() == null;
+		try {
+			dpcell.clear();
+			for (Direction d : Direction.OUTWARDS) {
+				final Coord neighbor = c.translate(d);
+				final IMapCell mc = level.getMapCellAt(neighbor);
+				if (mc == null || !canBeOn(animate, neighbor.x, neighbor.y, checkWalker, true))
+					continue;
+				dpcell.union(neighbor, neighbor.distance(ac));
+			}
+			return dpcell.get();
+		} finally {
+			pool.freeDPCC(dpcell);
 		}
-		return DPCELL.get();
 	}
 
 	List<Coord> findAttackPath(Level<?> level, Coord target, int preferredRange,
@@ -605,8 +619,6 @@ public abstract class AIForAll<T> extends SkeletalAI<IAnimate> {
 		}
 	}
 
-	private static final PriorityCell<Potion> DRINK_CHOICE = PriorityCell.createEmpty();
-
 	/** Whether a potion was drunk */
 	boolean tryDrinkPotion() {
 		final IInventory inventory = animate.getInventory();
@@ -627,10 +639,12 @@ public abstract class AIForAll<T> extends SkeletalAI<IAnimate> {
 
 	/**
 	 * @param level
-	 *            The level to swoop to.
+	 *            The level to swoop to, or null.
 	 * @return Whether swooping was done
 	 */
-	boolean trySwoop(Level<?> destination) {
+	boolean trySwoop(/* @Nullable */ Level<?> destination) {
+		if (destination == null)
+			return false;
 		/* Let's try to swoop to the next level */
 		final Coord now = animate.toCoord();
 		final Level<?> level = animate.getLevel();
@@ -673,7 +687,7 @@ public abstract class AIForAll<T> extends SkeletalAI<IAnimate> {
 				/*
 				 * I was supposed to hunt, but could not do it; and no new target is available.
 				 */
-				wander();
+				defaultAction();
 				/*
 				 * We don't check if wandering was possible, since we have no fallback anyway.
 				 * The caller should think something was done in all cases.
@@ -701,7 +715,7 @@ public abstract class AIForAll<T> extends SkeletalAI<IAnimate> {
 	 * Does a default action. This method can be called whatever the current AI
 	 * state.
 	 */
-	protected void wander() {
+	protected void defaultAction() {
 		Wandering.startWander(this);
 	}
 
@@ -735,52 +749,12 @@ public abstract class AIForAll<T> extends SkeletalAI<IAnimate> {
 		case GUARDING:
 		case SLEEPING:
 		case WANDERING:
+		case WANDERING_TO_ANOTHER_LEVEL:
 			return false;
 		case HUNTING:
 		case HUNTING_TO_ANOTHER_LEVEL: // Normally we don't have anything to check, but the check is costless
 			final IAnimate hunted = ai.getHunted();
 			return hunted != null && animate.getLevel() != hunted.getLevel();
-		}
-		throw Utils.newUnmatchedISE(ais);
-	}
-
-	protected boolean isEnRouteToLeaveLevel() {
-		final AI ai = animate.getAI();
-		final AIState ais = ai == null ? null : ai.getState();
-		if (ais == null) {
-			assert false;
-			return false;
-		}
-		final Level<?> level = animate.getLevel();
-		if (level == null)
-			return false;
-		switch (ais) {
-		case GUARDING:
-		case SLEEPING:
-		case WANDERING:
-			return false;
-		case HUNTING:
-		case HUNTING_TO_ANOTHER_LEVEL:
-			final Coord last = ai.getPathEnd();
-			if (last == null)
-				return false;
-			if (level.getExits().contains(last))
-				return true;
-			if (ais == AIState.HUNTING)
-				return false;
-			final IMapCell mc = level.getMapCellAt(last);
-			if (mc == null) {
-				assert false;
-				return false;
-			}
-			switch (mc.getMapCellKind()) {
-			case FLOOR:
-			case WALL:
-				return false;
-			case CHASM:
-				return true;
-			}
-			throw Utils.newUnmatchedMapCellKind(mc);
 		}
 		throw Utils.newUnmatchedISE(ais);
 	}
@@ -1012,6 +986,9 @@ public abstract class AIForAll<T> extends SkeletalAI<IAnimate> {
 					return false;
 				final ILevel<?> level = animate.getLevel();
 				return level.getExits().contains(end);
+			case WANDERING_TO_ANOTHER_LEVEL:
+				assert animate.getTeam().equals(Team.PLAYER_ALLIES);
+				return true;
 			}
 			return false;
 		}

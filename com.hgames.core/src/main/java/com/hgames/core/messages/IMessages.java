@@ -644,7 +644,7 @@ public interface IMessages extends com.hgames.rhogue.messages.IMessages {
 
 	public String aFooArisesFromTheGround(IAnimate arising);
 
-	public String aFooFallsFromTheRoof(IAnimate animate, boolean dies);
+	public String aFooFallsFromTheRoof(IAnimate animate, boolean dies, boolean swoop);
 
 	public String aFooAppears(IAnimate animate);
 

@@ -1066,6 +1066,30 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 		case SLEEPING:
 		case WANDERING:
 			return false;
+		case WANDERING_TO_ANOTHER_LEVEL: {
+			final Coord dest = ai.getPathEnd();
+			if (dest == null)
+				return false;
+			final Level<?> level = attacker.getLevel();
+			final HPool pool = game.getGlobal().getPool();
+			final ArrayList<Coord> coords = pool.obtainALC();
+			try {
+				addTeleportDestinations(ai, level, coords);
+				final int nbc = coords.size();
+				for (int i = 0; i < nbc; i++) {
+					final Coord coord = coords.get(i);
+					final IAnimate walker = level.extras.getWalkerAt(coord);
+					if (walker != null)
+						/* Cannot teleport */
+						continue;
+					if (teleport(attacker, coord))
+						return true;
+				}
+				return false;
+			} finally {
+				pool.freeALC(coords);
+			}
+		}
 		case HUNTING:
 		case HUNTING_TO_ANOTHER_LEVEL:
 			final IAnimate hunted = ai.getHunted();
@@ -1107,19 +1131,7 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 						for (Direction dir : Direction.OUTWARDS)
 							circle.add(huntedc.translate(dir));
 					} else {
-						assert aiState == AIState.HUNTING_TO_ANOTHER_LEVEL;
-						final Coord last = ai.getPathEnd();
-						if (last == null)
-							return false;
-						if (level.getExits().contains(last)) {
-							/* Cells around the stair */
-							for (Direction dir : Direction.CARDINALS)
-								circle.add(huntedc.translate(dir));
-						} else {
-							/* Should be a flyer going to swoop */
-							assert attacker.getMonsterKind().toMoverKind() == MoverKind.FLYER;
-							circle.add(last);
-						}
+						addTeleportDestinations(ai, level, circle);
 					}
 				} else {
 					/* A circle around the caster */
@@ -1172,6 +1184,23 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 
 		}
 		throw Utils.newUnmatchedISE(aiState);
+	}
+
+	private boolean addTeleportDestinations(AI ai, Level<?> level, List<Coord> buf) {
+		final Coord last = ai.getPathEnd();
+		if (last == null)
+			return false;
+		if (level.getExits().contains(last)) {
+			/* Cells around the stair */
+			for (Direction dir : Direction.CARDINALS)
+				buf.add(last.translate(dir));
+			return true;
+		} else {
+			/* Should be a flyer going to swoop */
+			assert attacker.getMonsterKind().toMoverKind() == MoverKind.FLYER;
+			buf.add(last);
+			return true;
+		}
 	}
 
 	private boolean solvePlayerCastedTeleportation() {
