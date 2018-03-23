@@ -74,6 +74,11 @@ public enum EffectKind {
 	TELEPATHY;
 
 	public static final EffectKind[] LIGHT_INDUCED_EFFECTS;
+	public static final IColor FIRE_COLOR = new ImmutableIColor(255, 63, 0, 125);
+
+	private static final IColor MONOCHROMATISM_COLOR = new ImmutableIColor(43, 43, 43);
+	private static final IColor PARALYSIS_ACTIVE = RunicKind.PARALYSIS.getColor();
+	private static final IColor PARALYSIS_DONE = ImmutableIColor.newOpaque(114, 0, 53);
 
 	static {
 		LIGHT_INDUCED_EFFECTS = new EffectKind[6];
@@ -83,6 +88,10 @@ public enum EffectKind {
 		LIGHT_INDUCED_EFFECTS[3] = EffectKind.TOTEM_HASTE;
 		LIGHT_INDUCED_EFFECTS[4] = EffectKind.TOTEM_TOUGHNESS;
 		LIGHT_INDUCED_EFFECTS[5] = EffectKind.MASTER_OF_RATS_POISONOUS;
+	}
+
+	public boolean addingResetsDuration() {
+		return !stacks();
 	}
 
 	public EffectCategory getCategory() {
@@ -231,10 +240,6 @@ public enum EffectKind {
 			return true;
 		}
 		throw Utils.newUnmatchedISE(this);
-	}
-
-	public boolean addingResetsDuration() {
-		return !stacks();
 	}
 
 	public boolean stacks() {
@@ -427,44 +432,6 @@ public enum EffectKind {
 				return Potion.NEGATION.getIColor();
 			}
 			break;
-		case PROTECTION:
-			switch (client) {
-			case DESCRIPTION_TEXT:
-			case TINT:
-				return Colors.PROTECTION;
-			case STATUS_PANEL_BAR_TEXT_MONSTER:
-			case STATUS_PANEL_BAR_TEXT_PLAYER:
-				return com.hgames.lib.color.Colors.WHITE;
-			case STATUS_PANEL_BAR_LEFT:
-			case STATUS_PANEL_BAR_RIGHT:
-				return Colors.PROTECTION;
-			case MAP_OVERLAY:
-				assert false;
-				break;
-			case ORIGINAL:
-				break;
-			}
-			break;
-		case SLOWNESS:
-		case TOTEM_SLOWNESS:
-			switch (client) {
-			case DESCRIPTION_TEXT:
-			case STATUS_PANEL_BAR_TEXT_MONSTER:
-			case TINT:
-				return Colors.SLOWNESS;
-			case STATUS_PANEL_BAR_TEXT_PLAYER:
-				return com.hgames.lib.color.Colors.WHITE;
-			case MAP_OVERLAY:
-				assert false;
-				break;
-			case STATUS_PANEL_BAR_LEFT:
-				return Colors.SLOWNESS_LEFT;
-			case STATUS_PANEL_BAR_RIGHT:
-				return Colors.SLOWNESS_RIGHT;
-			case ORIGINAL:
-				break;
-			}
-			break;
 		case PARALYSIS:
 			switch (client) {
 			case DESCRIPTION_TEXT:
@@ -504,6 +471,44 @@ public enum EffectKind {
 				return Colors.POISON;
 			case STATUS_PANEL_BAR_TEXT_PLAYER:
 				return com.hgames.lib.color.Colors.WHITE;
+			case ORIGINAL:
+				break;
+			}
+			break;
+		case PROTECTION:
+			switch (client) {
+			case DESCRIPTION_TEXT:
+			case TINT:
+				return Colors.PROTECTION;
+			case STATUS_PANEL_BAR_TEXT_MONSTER:
+			case STATUS_PANEL_BAR_TEXT_PLAYER:
+				return com.hgames.lib.color.Colors.WHITE;
+			case STATUS_PANEL_BAR_LEFT:
+			case STATUS_PANEL_BAR_RIGHT:
+				return Colors.PROTECTION;
+			case MAP_OVERLAY:
+				assert false;
+				break;
+			case ORIGINAL:
+				break;
+			}
+			break;
+		case SLOWNESS:
+		case TOTEM_SLOWNESS:
+			switch (client) {
+			case DESCRIPTION_TEXT:
+			case STATUS_PANEL_BAR_TEXT_MONSTER:
+			case TINT:
+				return Colors.SLOWNESS;
+			case STATUS_PANEL_BAR_TEXT_PLAYER:
+				return com.hgames.lib.color.Colors.WHITE;
+			case MAP_OVERLAY:
+				assert false;
+				break;
+			case STATUS_PANEL_BAR_LEFT:
+				return Colors.SLOWNESS_LEFT;
+			case STATUS_PANEL_BAR_RIGHT:
+				return Colors.SLOWNESS_RIGHT;
 			case ORIGINAL:
 				break;
 			}
@@ -660,12 +665,5 @@ public enum EffectKind {
 		}
 		return result;
 	}
-
-	public static final IColor FIRE_COLOR = new ImmutableIColor(255, 63, 0, 125);
-
-	private static final IColor MONOCHROMATISM_COLOR = new ImmutableIColor(43, 43, 43);
-
-	private static final IColor PARALYSIS_ACTIVE = RunicKind.PARALYSIS.getColor();
-	private static final IColor PARALYSIS_DONE = ImmutableIColor.newOpaque(114, 0, 53);
 
 }
