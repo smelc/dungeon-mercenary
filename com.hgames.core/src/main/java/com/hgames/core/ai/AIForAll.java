@@ -85,6 +85,7 @@ import squidpony.squidmath.IRNG;
  * 
  * @param <T>
  *            The type of colors
+ * @see AI
  */
 public abstract class AIForAll<T> extends SkeletalAI<IAnimate> {
 
@@ -93,7 +94,13 @@ public abstract class AIForAll<T> extends SkeletalAI<IAnimate> {
 	private boolean unschedule = false;
 	private boolean aimed = false;
 
+	/** Only contain valid cells w.r.t current level */
+	static final List<Coord> SPECIAL_MOVE_PATH = new ArrayList<Coord>();
+
 	private static final PriorityCell<Potion> DRINK_CHOICE = PriorityCell.createEmpty();
+
+	private static final Direction[] EMPTY_DIRS = new Direction[0];
+	private static final Direction[] THREE_DIRS = new Direction[3];
 
 	private static final SpellKind[] SPELL_KINDS;
 	private static final Potion[] POTIONS;
@@ -1290,8 +1297,17 @@ public abstract class AIForAll<T> extends SkeletalAI<IAnimate> {
 		throw Utils.newUnmatchedMapCellKind(mc);
 	}
 
-	/** Only contain valid cells w.r.t current level */
-	static final List<Coord> SPECIAL_MOVE_PATH = new ArrayList<Coord>();
+	/** Checks that all potions have a distinct priority */
+	@GwtIncompatible
+	public static boolean staticCheck() {
+		final Set<Integer> seen = new HashSet<Integer>();
+		for (Potion pk : Potion.values()) {
+			final int priority = drinkPriority(pk);
+			if (!seen.add(priority))
+				return false;
+		}
+		return true;
+	}
 
 	static int getNumberOfSpecialMovePaths(IAnimate animate) {
 		final SpecialPathKind spk = SpecialPathKind.of(animate.getMonsterKind());
@@ -1457,9 +1473,6 @@ public abstract class AIForAll<T> extends SkeletalAI<IAnimate> {
 		return 8;
 	}
 
-	private static final Direction[] EMPTY_DIRS = new Direction[0];
-	private static final Direction[] THREE_DIRS = new Direction[3];
-
 	/**
 	 * @return The directions (by order of bestness) for {@code e} to go to
 	 *         {@code next}.
@@ -1499,18 +1512,6 @@ public abstract class AIForAll<T> extends SkeletalAI<IAnimate> {
 			return 7;
 		}
 		throw Utils.newUnmatchedISE(pk);
-	}
-
-	/** Checks that all potions have a distinct priority */
-	@GwtIncompatible
-	public static boolean staticCheck() {
-		final Set<Integer> seen = new HashSet<Integer>();
-		for (Potion pk : Potion.values()) {
-			final int priority = drinkPriority(pk);
-			if (!seen.add(priority))
-				return false;
-		}
-		return true;
 	}
 
 	/**
