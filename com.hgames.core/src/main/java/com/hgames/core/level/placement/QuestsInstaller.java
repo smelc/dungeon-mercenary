@@ -53,7 +53,7 @@ public class QuestsInstaller extends LevelPlacement {
 	 */
 	/* We don't need to record monsters, because they are engraved */
 	public boolean placeCemetery(LevelGenerator<?> lg, DungeonPrepper gmap) {
-		if (!level.levelKind.accepts(QuestKind.CEMETERY))
+		if (!level.levelKind.acceptsQuests())
 			return false;
 
 		final IQuestGenerator qg = lg.getQuestGenerator();

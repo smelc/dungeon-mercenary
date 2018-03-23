@@ -871,6 +871,10 @@ public class LevelPlacement extends LightLevelPlacement {
 	}
 
 	void placePoisonousAreas(HPool pool, LevelGenerator<?> lg) {
+		if (!level.levelKind.acceptsQuests())
+			/* Fixed levels do not receive poisonous areas */
+			return;
+
 		final EnumMultiset<PoisonousAreaKind> numberOfAreas = lg.getPoisonedAreas(level.depth);
 		if (numberOfAreas == null)
 			return;

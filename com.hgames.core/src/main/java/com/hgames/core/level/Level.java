@@ -310,16 +310,24 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 		if (!placement.placeTombsAsInstructed())
 			questsInstall.placeCemetery(lg, dprepper);
 
+		final boolean acceptsQuests = levelKind.acceptsQuests();
+
 		final ArrayList<Zone> forbiddenZonesForItems = pool.obtainALZ();
 		final ArrayList<Item> additionalItems = pool.obtainALI();
 		final List<Item> items = iig.getItems(stable, depth);
-		createSpecialRooms(lg, stable, detail, iig, items, pool, forbiddenZonesForItems, questsDone, additionalItems);
+		if (acceptsQuests)
+			createSpecialRooms(lg, stable, detail, iig, items, pool, forbiddenZonesForItems, questsDone,
+					additionalItems);
+
 
 		placement.placeAltars(lg.getAltars(), dprepper); /* Consumes floors */
 
-		final List<Statue> ncs = lg.getStableStatues(depth);
-		/* This method mutes #floors and #backgroundColors */
-		placement.getStatues().placeAll(pool, ncs, -1, false);
+		if (acceptsQuests) { /* Check needed because StatuesPlacement doesn't */
+			/* check ILevelBuildingInstructions */
+			final List<Statue> ncs = lg.getStableStatues(depth);
+			/* This method mutes #floors and #backgroundColors */
+			placement.getStatues().placeAll(pool, ncs, -1, false);
+		}
 
 		placement.placeChests(lg.getNumberOfChests(depth), items, mandatoryPath); /* Consumes flors */
 		placement.getBarrels().placeBarrels(lg, dprepper);
@@ -348,7 +356,7 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 		 */
 		// 'iig' is used to place rewards close to dangerous monsters
 		monsters.addAll(placement.placeMonsters(lg, iig, dprepper));
-		if (levelKind.accepts(QuestKind.GOBLIN_KING) && levelKind.accepts(QuestKind.GOBLIN_QUEEN)) {
+		if (acceptsQuests) {
 			final ArrayList<IAnimate> acc = pool.obtainALA();
 			placement.placeGoblinThroneRoom(pool, lg, iig, dprepper, acc, questsDone);
 			// inamovible.addAll(acc);

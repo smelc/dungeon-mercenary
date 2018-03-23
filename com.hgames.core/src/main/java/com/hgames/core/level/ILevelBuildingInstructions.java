@@ -12,6 +12,10 @@ import com.hgames.core.monster.MKind;
 import squidpony.squidmath.Coord;
 
 /**
+ * Recent terrain additions (poisonous areas, statues) haven't been integrated
+ * in this interface. For those {@link Level} relies
+ * on {@link LevelKind#acceptsQuests()} instead.
+ * 
  * @author smelC
  */
 public interface ILevelBuildingInstructions {
@@ -70,7 +74,11 @@ public interface ILevelBuildingInstructions {
 	public static enum LevelKind {
 		GENERATED, UNKNOWN_HANDWRITTEN, GOBLIN_BRIDGE, MASTER_OFFICE, DRAGONS_DEN;
 
-		public boolean accepts(@SuppressWarnings("unused") QuestKind qk) {
+		/**
+		 * @return Whether this level accepts quests, but also altars, forges, etc.
+		 *         Everything fancy.
+		 */
+		public boolean acceptsQuests() {
 			switch (this) {
 			case GENERATED:
 				/* Put quests in generated levels */
