@@ -263,8 +263,7 @@ public class HTextPanel<T extends Color> extends IPanelWithBorder.Skeleton<T> {
 	 */
 	protected void yScrollingCallback(boolean required) {
 		if (required) {
-			/* Disable borders, they don't mix well with scrollbars */
-			borderSize = 0;
+			/* In the past we disabled borders with borderSize = 0, but it works nice now */
 			scrollPane.setFadeScrollBars(false);
 			scrollPane.setForceScroll(false, true);
 		}
