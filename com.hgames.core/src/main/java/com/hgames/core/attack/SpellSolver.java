@@ -21,7 +21,7 @@ import com.hgames.core.animations.IAnimationsPerformer;
 import com.hgames.core.animations.statuspanel.HealthPotionAnimation;
 import com.hgames.core.animations.statuspanel.VampirismAnimation;
 import com.hgames.core.attack.affector.DragonBreathCellAffector;
-import com.hgames.core.attack.affector.FireboltCellAffector;
+import com.hgames.core.attack.affector.FireboltOrSlayingCellAffector;
 import com.hgames.core.attack.force.ForceSolver;
 import com.hgames.core.attack.teleportation.BarrelTeleporter;
 import com.hgames.core.attack.teleportation.DoorTeleporter;
@@ -38,6 +38,7 @@ import com.hgames.core.gridelement.IAnimate;
 import com.hgames.core.gridelement.IMapCell;
 import com.hgames.core.gridelement.IMapCell.Floor;
 import com.hgames.core.gridelement.IMapCell.Floor.FloorAttribute;
+import com.hgames.core.gridelement.IMapCellAffector;
 import com.hgames.core.gridelement.UnsafeMapCell;
 import com.hgames.core.gridelement.floor.FloorTerrain;
 import com.hgames.core.group.IGroup;
@@ -45,7 +46,6 @@ import com.hgames.core.item.IRunic.RunicKind;
 import com.hgames.core.item.potion.Potion;
 import com.hgames.core.item.spell.Spell;
 import com.hgames.core.item.spell.Spell.BeamSpellKind;
-import com.hgames.core.item.spell.Spell.ProjectileSpellKind;
 import com.hgames.core.item.spell.Spell.SpellKind;
 import com.hgames.core.item.spell.SpellColorClient;
 import com.hgames.core.item.weapon.IWeaponDamage;
@@ -63,6 +63,7 @@ import com.hgames.core.monster.mkinds.DragonColor;
 import com.hgames.core.pool.HPool;
 import com.hgames.core.scheduling.MonsterTurnEvent;
 import com.hgames.core.team.Team;
+import com.hgames.lib.Arrays;
 import com.hgames.lib.choice.DoublePriorityCell;
 import com.hgames.lib.collection.Union;
 import com.hgames.lib.collection.pair.Pair;
@@ -76,6 +77,7 @@ import com.hgames.rhogue.game.ILevelService;
 import squidpony.squidgrid.Direction;
 import squidpony.squidgrid.iterator.SquidIterators;
 import squidpony.squidgrid.mapping.DungeonUtility;
+import squidpony.squidmath.Bresenham;
 import squidpony.squidmath.Coord;
 import squidpony.squidmath.IRNG;
 
@@ -370,13 +372,14 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 		final DragonBreathCellAffector<T> affector = new DragonBreathCellAffector<T>(this, dragonColor);
 
 		/*
-		 * We try do the effect synchronously, so that battling dragons is smoother.
+		 * We try to do the effect synchronously, so that battling dragons is smoother.
 		 */
 		boolean asap = true;
 
 		/* Do the animation */
 		final IColor color = dragonColor == null ? spell.toOffensiveColor() : dragonColor.getColor();
 		final Map<Integer, List<Coord>> distance2Cells = new HashMap<>(4);
+		boolean atLeastACellVisible = false;
 		for (CoordNDouble cnd : area) {
 			final Coord c = cnd.c;
 			final double dist = c.distance(attackerc);
@@ -387,10 +390,13 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 				distance2Cells.put(d, list);
 			}
 			list.add(c);
+			atLeastACellVisible |= visibleByPlayersFOV(level, c);
 			final IMapCell mc = level.getMapCellAt(c);
 			assert mc != null;
-			if (mc != null)
-				asap &= affector.affect(c, mc, true);
+			if (mc != null) {
+				affector.affect(c, mc, true);
+				asap &= !affector.requiresRealtime();
+			}
 		}
 
 		final ILevelFovService fovService = level.getFovService();
@@ -403,21 +409,22 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 			}
 		}
 
-		if (asap) {
+		if (asap || !atLeastACellVisible) {
+			if (Global.DEBUG)
+				Global.infoLog(Tags.GAME, "Solving dragon breath spell that is completely out of view");
 			/* Avoid locking the game: do effect asap */
 			for (CoordNDouble cnd : area) {
 				final Coord c = cnd.c;
 				final IMapCell mc = level.getMapCellAt(c);
-				assert mc != null;
-				if (mc != null)
-					affector.affect(c, mc);
+				/* Handle 'mc' being null */
+				affector.affect(c, mc, false);
 			}
 		} else {
 			/* Defer animation and lock game */
 			anim.affector = affector;
 			anim.setLockInputAndIgnoreScheduling();
+			addAnimation(anim);
 		}
-		addAnimation(anim);
 		return true;
 	}
 
@@ -592,44 +599,63 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 		final Level<?> attackerLevel = attacker.getLevel();
 		if (attackerLevel == null)
 			return false;
+
 		final /* @Nullable */ IAnimate spellTarget = attackerLevel.extras.getWalkerAt(targetCoord);
 		final SpellKind spellKind = spell.getSpellKind();
 		final /* @Nullable */ RunicKind slayingKind = RunicKind.ofSpellKind(spellKind);
 		final boolean firebolt = slayingKind == null;
 		final IColor offensiveColor = firebolt ? spell.toOffensiveColor() : slayingKind.getColor();
-		final IAnimation.Slide a;
+		final IAnimation.Slide animation;
+		final Coord attackerCoord = attacker.toCoord();
+		final Coord[] line = Bresenham.line2D_(attackerCoord, targetCoord);
+		final IMapCellAffector affector;
 		{
-			final Coord start = attacker.toCoord();
 			final char sym = Constants.SHIELD;
 			final boolean createLight = true;
-			a = new IAnimation.Slide(attackerLevel, start, sym, offensiveColor, targetCoord, createLight);
+			animation = new IAnimation.Slide(attackerLevel, attackerCoord, sym, offensiveColor, targetCoord,
+					createLight);
+			affector = new FireboltOrSlayingCellAffector<T>(game, this, offensiveColor,
+					line.length == 1 ? /* self hit */ null : line[0]);
+			animation.affector = affector;
 		}
 
 		/*
-		 * We only need to do the hit on the target (i.e. we don't need to call
-		 * FireboltCellAffector in the affector), because the caller already took care
-		 * of cutting the beam so that it stops at the target if any.
-		 * 
-		 * The affector hence deals with cells flown over while the postcondition will
-		 * handle the hit (if any) with the sub solver.
+		 * Try to avoid doing an animation if entirely invisible (for smoothness when
+		 * distant combat is happening).
 		 */
-
-		a.affector = new FireboltCellAffector<T>(this);
-
-		if (spellTarget != null) {
-			a.setPost(new MustRunnable() {
-				@Override
-				protected void run0() {
-					final ProjectileSpellKind projectile = spellKind.toProjectileSpellKind();
-					assert projectile != null;
-					final IAttackSolver solver = new FireboltOrSlayingOrBreathAnimateHitSpellSolver<>(game, attacker,
-							spell, spellTarget, offensiveColor, projectile);
-					solver.solve();
-					game.resolve(solver, true);
-				}
-			});
+		boolean asap = true;
+		boolean atLeastACellVisible = false;
+		assert Arrays.contains(line, attackerCoord, false) && Arrays.contains(line, targetCoord, false);
+		for (Coord coord : line) {
+			atLeastACellVisible |= visibleByPlayersFOV(attackerLevel, coord);
+			final IMapCell mc = attackerLevel.getMapCellAt(coord);
+			if (mc == null)
+				assert false;
+			else {
+				System.out.println("Testing " + coord);
+				affector.affect(coord, mc, true);
+				if (affector.requiresRealtime())
+					asap &= false;
+			}
 		}
-		addAnimation(a);
+
+		if (spellTarget != null)
+			System.out.println("spellTarget is " + spellTarget.toCoord());
+
+		if (asap || !atLeastACellVisible) {
+			if (Global.DEBUG)
+				Global.infoLog(Tags.GAME, "Solving firebolt/slaying spell that is completely out of view");
+			/* Avoid locking the game: do effect asap */
+			for (Coord coord : line) {
+				final IMapCell mc = attackerLevel.getMapCellAt(coord);
+				/* Handle 'mc' being null */
+				affector.affect(coord, mc, false);
+			}
+		} else {
+			/* Defer animation (i.e. run in realtime) and lock game */
+			addAnimation(animation);
+		}
+
 		return true;
 	}
 

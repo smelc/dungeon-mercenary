@@ -7,7 +7,6 @@ import com.hgames.core.game.Game;
 import com.hgames.core.gridelement.IAnimate;
 import com.hgames.core.gridelement.IMapCell;
 import com.hgames.core.gridelement.IMapCell.Floor.FloorAttribute;
-import com.hgames.core.gridelement.IMapCellAffector;
 import com.hgames.core.gridelement.floor.FloorTerrain;
 import com.hgames.core.item.Item;
 import com.hgames.core.level.BarrelKind;
@@ -25,15 +24,8 @@ import squidpony.squidmath.Coord;
  * @param <T>
  *            The type of colors
  */
-public class DragonBreathCellAffector<T> implements IMapCellAffector {
+public class DragonBreathCellAffector<T> extends SkeletalMapCellAffector {
 
-	/**
-	 * <b>Nothing should be poured into this solver</b>. Because this affector is
-	 * asynchronous, {@link #solver} was resolved already. Hence messages should be
-	 * written asap, not poured into the solver.
-	 * 
-	 * See (SYNC).
-	 */
 	private final SpellSolver<T> solver;
 	private /* @Nullable */ final DragonColor color;
 	private Level<T> level;
@@ -47,17 +39,8 @@ public class DragonBreathCellAffector<T> implements IMapCellAffector {
 	}
 
 	@Override
-	public void affect(Coord c, IMapCell mc) {
-		affect(c, mc, false);
-	}
-
-	/**
-	 * @return true if this can be done asap, i.e. it it only affects a player or
-	 *         harmless stuff
-	 */
-	public boolean affect(Coord c, IMapCell mc, boolean dry) {
+	protected void affect0(Coord c, IMapCell mc, boolean dry) {
 		IAnimate walker = null;
-		boolean result = true;
 		switch (mc.getMapCellKind()) {
 		case CHASM:
 			walker = ((IMapCell.Chasm) mc).getWalker();
@@ -73,31 +56,30 @@ public class DragonBreathCellAffector<T> implements IMapCellAffector {
 					final BarrelKind bk = floor.getBarrelKind();
 					if (bk != null) {
 						if (!dry) {
-							/* 'true': (SYNC) */
 							/*
 							 * Not querying the Level<?> from solver.getAttacker(), in case its Level
 							 * changed.
 							 */
-							solver.explodeBarrelAt(level, c, bk, true);
+							solver.explodeBarrelAt(level, c, bk, writeAsap);
 						}
-						result &= false;
+						requiresRealtime |= true;
 					}
 					continue;
 				case DOOR:
 					if (!dry) {
 						/* 'true': (SYNC) */
-						solver.burnStuffDown(level, c, BurntKind.DOOR, true);
+						solver.burnStuffDown(level, c, BurntKind.DOOR, writeAsap);
 					}
-					result &= false;
+					requiresRealtime |= true;
 					continue;
 				case ITEM:
 					final Item item = (Item) floor.getOnFloor();
 					if (item.canBurn()) {
 						if (!dry) {
 							/* 'true': (SYNC) */
-							solver.burnStuffDown(level, c, BurntKind.ITEM, true);
+							solver.burnStuffDown(level, c, BurntKind.ITEM, writeAsap);
 						}
-						result &= false;
+						requiresRealtime |= true;
 					}
 					continue;
 				case ON_FIRE:
@@ -110,21 +92,17 @@ public class DragonBreathCellAffector<T> implements IMapCellAffector {
 			/* Remove grass if any */
 			if (!dry) {
 				floor.removeStackTerrain(FloorTerrain.GRASSES_KINDS);
-				/*
-				 * Do not touch 'result', this doesn't forbid to do the effect asap
-				 */
+				/* Grass burning doesn't force synchronization */
 			}
 			break;
 		case WALL:
 			final IMapCell.Wall wall = (IMapCell.Wall) mc;
 			switch (wall.getWallKind()) {
 			case TEXT_NOTE:
-				if (!dry) {
-					/* 'true': (SYNC) */
-					solver.burnStuffDown(level, c, BurntKind.TEXT_NOTE, true);
-				}
-				result &= false;
-				return result;
+				if (!dry)
+					solver.burnStuffDown(level, c, BurntKind.TEXT_NOTE, writeAsap);
+				requiresRealtime |= true;
+				return;
 			case ALTAR:
 			case BOOKSHELF:
 			case CHEST:
@@ -134,15 +112,15 @@ public class DragonBreathCellAffector<T> implements IMapCellAffector {
 			case STATUE:
 			case TORCH:
 			case VANILLA:
-				return result;
+				return;
 			}
 		}
 
 		if (walker == null)
-			return result;
+			return;
 
 		if (!walker.isPlayer())
-			result &= false;
+			requiresRealtime |= true;
 
 		if (!dry) {
 			/* Deal with the animate (walker) hit */
@@ -152,8 +130,6 @@ public class DragonBreathCellAffector<T> implements IMapCellAffector {
 			sub.solve();
 			game.resolve(sub, false);
 		}
-
-		return result;
 	}
 
 }

@@ -1244,7 +1244,7 @@ public final class GDXGame extends Game<Color> {
 				if (affector != null) {
 					final boolean added = affected.add(cellCenter);
 					if (added && current.grid.isInGrid(cellCenter))
-						affector.affect(cellCenter, current.grid.getCellAt(cellCenter));
+						affector.affect(cellCenter, current.grid.getCellAt(cellCenter), false);
 				}
 
 				if (!light)

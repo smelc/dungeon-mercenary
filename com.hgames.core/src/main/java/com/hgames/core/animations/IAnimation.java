@@ -838,6 +838,8 @@ public interface IAnimation {
 	}
 
 	/**
+	 * This animation always locks input and ignores scheduling.
+	 * 
 	 * @author smelC
 	 */
 	public static final class Slide extends AtomicAnimation {

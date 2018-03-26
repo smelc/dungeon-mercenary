@@ -537,7 +537,7 @@ public class AnimationsPerformer implements IAnimationsPerformer {
 			public void run() {
 				final IMapCell mc = level.getMapCellAt(absolute.x, absolute.y);
 				if (mc != null)
-					affector.affect(absolute, mc);
+					affector.affect(absolute, mc, false);
 			}
 		};
 

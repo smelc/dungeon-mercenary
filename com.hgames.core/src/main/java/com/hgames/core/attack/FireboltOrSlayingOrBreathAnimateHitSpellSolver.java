@@ -1,6 +1,6 @@
 package com.hgames.core.attack;
 
-import com.hgames.core.attack.affector.FireboltCellAffector;
+import com.hgames.core.attack.affector.FireboltOrSlayingCellAffector;
 import com.hgames.core.game.Game;
 import com.hgames.core.gridelement.IAnimate;
 import com.hgames.core.item.IRunic.RunicKind;
@@ -14,7 +14,7 @@ import com.hgames.lib.color.IColor;
 /**
  * @author smelC
  * @param <T>
- * @see FireboltCellAffector
+ * @see FireboltOrSlayingCellAffector
  */
 @SuppressWarnings("serial")
 public final class FireboltOrSlayingOrBreathAnimateHitSpellSolver<T> extends BinaryAttackSolver<T> {
