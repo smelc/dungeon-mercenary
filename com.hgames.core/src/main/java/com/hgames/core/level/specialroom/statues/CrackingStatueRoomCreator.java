@@ -273,7 +273,12 @@ public class CrackingStatueRoomCreator<T> extends AbstractSpecialRoomCreator<T> 
 			assert false;
 			return false;
 		}
-		stable.shuffleInPlace(Directions.OUTWARDS);
+		if (dry)
+			stable.shuffleInPlace(Directions.OUTWARDS);
+		/*
+		 * else reuse data of non-dry call, it seems to matter since otherwise I
+		 * (rarely) observe an assertion failure ('assert done') in the caller.
+		 */
 		int placeds = 0;
 		for (int i = 0, j = 0; i < nbs && j < Directions.OUTWARDS.length && placeds < nbs;) {
 			final Direction dir = i == 0 ? Direction.NONE : Directions.OUTWARDS[j];
@@ -285,9 +290,10 @@ public class CrackingStatueRoomCreator<T> extends AbstractSpecialRoomCreator<T> 
 			}
 			final Statue statue = statues.get(i);
 			if (!placement.place(neighbor, statue, dry)) {
-				if (i == 0)
+				if (i == 0) {
 					/* Cannot place the first statue, we'll never succeed */
 					return false;
+				}
 				j++;
 				continue;
 			}
@@ -301,7 +307,8 @@ public class CrackingStatueRoomCreator<T> extends AbstractSpecialRoomCreator<T> 
 			placeds++;
 		}
 		assert placeds <= nbs;
-		return placeds == nbs;
+		final boolean result = placeds == nbs;
+		return result;
 	}
 
 	private /* @Nullable */ SpecialRoomCreatorResult<T> petrifiedAllySecondResult(SpecialRoomCreatorInput input,

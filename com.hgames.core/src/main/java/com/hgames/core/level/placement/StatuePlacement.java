@@ -69,12 +69,14 @@ public final class StatuePlacement extends InRoomPlacement<Statue> {
 				continue;
 			case WALL:
 				final IMapCell.Wall wall = (IMapCell.Wall) neighbor;
-				if (allowedNeighbors == null && !wall.isVanilla())
+				if (allowedNeighbors == null && !wall.isVanilla()) {
 					/* Do not place statue next to non standard wall */
 					return false;
-				if (allowedNeighbors != null && !allowedNeighbors.contains(wall.getWallKind()))
+				}
+				if (allowedNeighbors != null && !allowedNeighbors.contains(wall.getWallKind())) {
 					/* Disallowed */
 					return false;
+				}
 				continue;
 			}
 			throw Utils.newUnmatchedMapCellKind(neighbor);
@@ -108,9 +110,10 @@ public final class StatuePlacement extends InRoomPlacement<Statue> {
 			break;
 		case WALL:
 			final IMapCell.Wall wall = (IMapCell.Wall) mc;
-			if (!wall.isVanilla())
+			if (!wall.isVanilla()) {
 				/* Do not replace a non standard wall */
 				return false;
+			}
 		}
 
 		final Zone zone = dungeon.findRoomOrCorridorContaining(coord);
