@@ -154,7 +154,7 @@ public class CrackingStatueRoomCreator<T> extends AbstractSpecialRoomCreator<T> 
 
 		switch (crk) {
 		case CRACKING_MONSTER:
-		case PETRIFIED_ALLY:
+		case PETRIFIED_ALLY: {
 			final IAnimate petrified = getStatueAnimate(input);
 			if (petrified == null)
 				/* Cannot do */
@@ -198,6 +198,7 @@ public class CrackingStatueRoomCreator<T> extends AbstractSpecialRoomCreator<T> 
 				pool.freeALC(internalBorder);
 			}
 			/* Unreachable */
+		}
 		case PETRIFIED_GARGOYLE:
 			/* Statues are placed in the middle of a Zone */
 			final int nbs = stable.between(1, 4);
@@ -221,11 +222,16 @@ public class CrackingStatueRoomCreator<T> extends AbstractSpecialRoomCreator<T> 
 				for (int i = 0; i < nbc; i++) {
 					assert 1 <= nbs && nbs <= 3;
 					final Coord coord = coords.get(i);
-					if (!placeStatues(stable, splacement, coords, coord, statues, true))
+					if (!canPlaceStatues(stable, splacement, coords, coord, statues))
 						continue;
-					/* En route to success */
-					final boolean done = placeStatues(stable, splacement, coords, coord, statues, false);
-					assert done;
+					for (int j = 0; j < nbs; j++) {
+						final Statue statue = statues.get(j);
+						final boolean done = splacement.place(statue.toCoord(), statue, false);
+						assert done;
+						if (Global.DEBUG)
+							Global.infoLog(Tags.QUESTS, "Generated statue containing "
+									+ statue.getAnimate().getMonsterKind() + " at " + statue.toCoord() + " for " + crk);
+					}
 					final List<Coord> scoords = new ArrayList<Coord>(nbs);
 					for (int j = 0; j < nbs; j++)
 						scoords.add(statues.get(j).toCoord());
@@ -266,15 +272,21 @@ public class CrackingStatueRoomCreator<T> extends AbstractSpecialRoomCreator<T> 
 		throw Exceptions.newUnmatchedISE(crk);
 	}
 
-	private boolean placeStatues(IRNG stable, StatuePlacement placement, ArrayList<Coord> zone, Coord coord,
-			List<Statue> statues, boolean dry) {
+	/*
+	 * This method has no 'dry' parameter because it was requiring to not shuffle
+	 * Directions.OUTWARDS upon the non-dry call. Reshuffling had the unwanted
+	 * effect that it sometimes made the non-dry call fail (apparently the order in
+	 * which positions are tried matters); hence I preferred to move away from this
+	 * solution.
+	 */
+	private boolean canPlaceStatues(IRNG stable, StatuePlacement placement, ArrayList<Coord> zone, Coord coord,
+			List<Statue> statues) {
 		final int nbs = statues.size();
 		if (nbs == 0) {
 			assert false;
 			return false;
 		}
-		if (dry)
-			stable.shuffleInPlace(Directions.OUTWARDS);
+		stable.shuffleInPlace(Directions.OUTWARDS);
 		/*
 		 * else reuse data of non-dry call, it seems to matter since otherwise I
 		 * (rarely) observe an assertion failure ('assert done') in the caller.
@@ -289,7 +301,7 @@ public class CrackingStatueRoomCreator<T> extends AbstractSpecialRoomCreator<T> 
 				continue;
 			}
 			final Statue statue = statues.get(i);
-			if (!placement.place(neighbor, statue, dry)) {
+			if (!placement.place(neighbor, statue, true)) {
 				if (i == 0) {
 					/* Cannot place the first statue, we'll never succeed */
 					return false;
@@ -297,13 +309,10 @@ public class CrackingStatueRoomCreator<T> extends AbstractSpecialRoomCreator<T> 
 				j++;
 				continue;
 			}
-			if (!dry && Global.DEBUG)
-				Global.infoLog(Tags.QUESTS, "Generated statue containing " + statue.getAnimate().getMonsterKind()
-						+ " at " + statue.toCoord() + " for " + crk);
 			j++;
 			i++;
-			if (!dry)
-				statue.setCoord(neighbor);
+			/* To record the location */
+			statue.setCoord(neighbor);
 			placeds++;
 		}
 		assert placeds <= nbs;
