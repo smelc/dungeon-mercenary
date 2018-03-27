@@ -119,7 +119,6 @@ public class DMNewNewMonsterGenerator implements HMonstersGenerator, Serializabl
 
 	static {
 		UNIQUES = EnumSet.noneOf(MKind.class);
-		UNIQUES.add(MKind.BOUNTY_HUNTRESS);
 		UNIQUES.add(MKind.DEATH_MAGE);
 		UNIQUES.add(MKind.MASTER_OF_RATS);
 	}
@@ -394,13 +393,13 @@ public class DMNewNewMonsterGenerator implements HMonstersGenerator, Serializabl
 			table.add(CHAOS_FAIRY, 1);
 			table.add(roulette(GOBLIN, GOBLINS_SPICING), 1);
 			table.add(KNIGHT, 1);
-			if (!generatedAlready(BOUNTY_HUNTRESS))
+			if (generateds.count(BOUNTY_HUNTRESS) < 2)
 				table.add(BOUNTY_HUNTRESS, 1);
 			table.add(roulette(ORC, ORCS_SPICING), 4);
 			/* Baby dragons are still dangerous as this level, hence optional */
 			table.add(or(BABY_DRAGONS, WHITE_SPIDER), 1);
 			final IMonstersGroupGenerator.Or<MKind, IAnimate> ort = or(table);
-			if (!generatedAlready(BOUNTY_HUNTRESS))
+			if (table.getDomain().contains(BOUNTY_HUNTRESS))
 				ort.markOneShot(BOUNTY_HUNTRESS);
 			return MonstersGenerator.create(ort);
 		} else if (depth == 7) {
@@ -410,12 +409,12 @@ public class DMNewNewMonsterGenerator implements HMonstersGenerator, Serializabl
 			table.add(DEATH_MAGE, 1);
 			table.add(roulette(GOBLIN, GOBLINS_SPICING), 1);
 			table.add(or(BLUE_KNIGHT, KNIGHT), 1);
-			if (!generatedAlready(BOUNTY_HUNTRESS))
+			if (generateds.count(BOUNTY_HUNTRESS) < 2)
 				table.add(BOUNTY_HUNTRESS, 1);
 			table.add(roulette(ORC, ORCS_HOT_SPICING), 4);
 			table.add(or(BLACK_SPIDER, WHITE_SPIDER), 1);
 			final IMonstersGroupGenerator.Or<MKind, IAnimate> ort = or(table);
-			if (!generatedAlready(BOUNTY_HUNTRESS))
+			if (table.getDomain().contains(BOUNTY_HUNTRESS))
 				ort.markOneShot(BOUNTY_HUNTRESS);
 			ort.markOneShot(DEATH_MAGE);
 			return MonstersGenerator.create(ort);
@@ -427,7 +426,7 @@ public class DMNewNewMonsterGenerator implements HMonstersGenerator, Serializabl
 				table.add(DEATH_MAGE, 1);
 			table.add(roulette(GOBLIN, or(GOBLIN_NINJA, GOBLIN_ASSASSIN)), 1);
 			table.add(BLUE_KNIGHT, 1);
-			if (!generatedAlready(BOUNTY_HUNTRESS))
+			if (generateds.count(BOUNTY_HUNTRESS) < 2)
 				table.add(BOUNTY_HUNTRESS, 1);
 			table.add(MUD_GOLEM, 2);
 			table.add(roulette(ORC, URUK_HAI), 4);
@@ -437,7 +436,7 @@ public class DMNewNewMonsterGenerator implements HMonstersGenerator, Serializabl
 			final IMonstersGroupGenerator.Or<MKind, IAnimate> ort = or(table);
 			if (!generatedAlready(DEATH_MAGE))
 				ort.markOneShot(DEATH_MAGE);
-			if (!generatedAlready(BOUNTY_HUNTRESS))
+			if (table.getDomain().contains(BOUNTY_HUNTRESS))
 				ort.markOneShot(BOUNTY_HUNTRESS);
 			return MonstersGenerator.create(maybe(totemg, 3), ort);
 		} else if (depth == 9) {

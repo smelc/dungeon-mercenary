@@ -16,6 +16,7 @@ import com.hgames.lib.collection.pair.Pair;
 
 import squidpony.panel.IColoredString;
 import squidpony.panel.IMarkup;
+import squidpony.squidgrid.Direction;
 import squidpony.squidmath.Coord;
 import squidpony.squidmath.PerlinNoise;
 
@@ -343,6 +344,26 @@ public class Utils {
 			if (coord.isAdjacent(xy))
 				return Adjacency.AROUND;
 		}
+		return null;
+	}
+
+	/**
+	 * @param coords
+	 * @param c1
+	 * @param c2
+	 * @param considerExactAsAdjacent
+	 * @return Whether {@code c1} and {@code c2} are adjacent by {@code dirs}.
+	 */
+	public static /* @Nullable */ Adjacency isAdjacent(Coord c1, Coord c2, Direction[] dirs,
+			boolean considerExactAsAdjacent) {
+		if (considerExactAsAdjacent && c1.equals(c2))
+			return Adjacency.EXACT;
+
+		for (Direction dir : dirs) {
+			if (c1.translate(dir).equals(c2))
+				return Adjacency.AROUND;
+		}
+
 		return null;
 	}
 
