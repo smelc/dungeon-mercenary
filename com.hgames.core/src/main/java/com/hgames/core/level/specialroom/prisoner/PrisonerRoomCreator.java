@@ -143,8 +143,10 @@ public final class PrisonerRoomCreator<T> extends AbstractSpecialRoomCreator<T> 
 		if (successor != null)
 			result.setNextCreator(successor);
 		result.addLockedDoor(doorLocation);
-		if (Global.DEBUG)
+		if (Global.DEBUG) {
 			Global.infoLog(Tags.GENERATION, "Locked a door for a " + getSpecialRoomKind() + " room");
+			Global.infoLog(Tags.GENERATION, "Prisoner is " + prisoner);
+		}
 		result.addForbiddenZonePlacement(zone);
 
 		// for the "ambiance"

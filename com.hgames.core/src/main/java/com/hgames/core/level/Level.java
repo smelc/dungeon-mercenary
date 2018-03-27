@@ -51,6 +51,7 @@ import com.hgames.core.level.specialroom.SpecialRoomKind;
 import com.hgames.core.level.specialroom.poisonous.PoisonousArea;
 import com.hgames.core.level.specialroom.poisonous.PoisonousAreaKind;
 import com.hgames.core.monster.AI;
+import com.hgames.core.monster.AI.AIState;
 import com.hgames.core.monster.MKind;
 import com.hgames.core.monster.MonstersFactory;
 import com.hgames.core.monster.MoverKind;
@@ -74,8 +75,6 @@ import com.hgames.lib.color.ImmutableIColor;
 import com.hgames.rhogue.Tags;
 import com.hgames.rhogue.generation.map.Dungeon;
 import com.hgames.rhogue.generation.map.DungeonSymbol;
-import com.hgames.rhogue.generation.monsters.generator.IMonstersGenerator;
-import com.hgames.rhogue.generation.monsters.group.IMonstersFactory;
 import com.hgames.rhogue.level.ILevel;
 import com.hgames.rhogue.zone.Rectangle;
 import com.hgames.rhogue.zone.Zone;
@@ -355,7 +354,8 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 		 * before and because we don't want to disturb quests.
 		 */
 		// 'iig' is used to place rewards close to dangerous monsters
-		monsters.addAll(placement.placeMonsters(lg, iig, dprepper));
+		final Set<IAnimate> placedMonsters = placement.placeMonsters(lg, iig, dprepper);
+		monsters.addAll(placedMonsters);
 		if (acceptsQuests) {
 			final ArrayList<IAnimate> acc = pool.obtainALA();
 			placement.placeGoblinThroneRoom(pool, lg, iig, dprepper, acc, questsDone);
@@ -1731,8 +1731,7 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 	private void placeCorpses(LevelGenerator<T> lg, IRNG stable) {
 		final int nbCorpses = lg.getNumberOfCorpses(depth);
 
-		final IMonstersFactory<MKind, IAnimate> mf = MonstersFactory.get();
-		final IMonstersGenerator<MKind, IAnimate> img = lg.getMonsterGenerator().getDepthSpecificGenerator(depth, true);
+		final MonstersFactory mf = MonstersFactory.get();
 
 		int i = 0;
 		int placeds = 0;
@@ -1751,11 +1750,7 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 				final IMapCell.Floor mc = (IMapCell.Floor) mc_;
 				if (mc.getBuried() != null)
 					continue;
-				final List<IAnimate> ms = new ArrayList<IAnimate>(1);
-				img.generate(mf, stable, ms, 1);
-				if (ms.isEmpty())
-					continue;
-				final IAnimate m = ms.iterator().next();
+				final IAnimate m = mf.create(Team.MONSTERS, MKind.SKELETON, AIState.WANDERING);
 				m.kill();
 				/* Required because monsters factory return monsters at (0,0) */
 				m.setXY(c.x, c.y);

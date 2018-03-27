@@ -1,6 +1,7 @@
 package com.hgames.core.dungeonmercenary;
 
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.Collections;
 import java.util.EnumMap;
 import java.util.EnumSet;
@@ -182,6 +183,7 @@ public class DMLevelGenerator<T> implements LevelGenerator<T> {
 				final int mnum = getNumberOfMonsters(depth);
 				monsters = Lists.newArrayListWithExpectedSize(mnum);
 				mgen.generate(mf, stable, monsters, mnum);
+				assert isUniquenessCorrect(monsters, hmg.getUniques());
 				Monsters.groupify(stable, monsters);
 				assert disjointGroups(monsters);
 				if (Global.DEBUG) {
@@ -759,6 +761,20 @@ public class DMLevelGenerator<T> implements LevelGenerator<T> {
 			return null;
 		}
 		throw Utils.newUnmatchedISE(lkind);
+	}
+
+	private static boolean isUniquenessCorrect(List<IAnimate> monsters, Collection<MKind> uniques) {
+		final EnumMultiset<MKind> mkinds = EnumMultiset.noneOf(MKind.class);
+		for (IAnimate monster : monsters)
+			mkinds.add(monster.getMonsterKind());
+		for (MKind unique : uniques) {
+			final int count = mkinds.count(unique);
+			if (1 < count) {
+				Global.errLog(Tags.GENERATION, unique + " is found " + count + " times, despite being unique");
+				return false;
+			}
+		}
+		return true;
 	}
 
 }

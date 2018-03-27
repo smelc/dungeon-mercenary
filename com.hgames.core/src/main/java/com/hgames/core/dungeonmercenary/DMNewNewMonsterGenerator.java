@@ -58,6 +58,7 @@ import com.hgames.core.gridelement.IAnimate;
 import com.hgames.core.group.IGroup;
 import com.hgames.core.level.DungeonPrepper;
 import com.hgames.core.level.Level;
+import com.hgames.core.level.specialroom.prisoner.PrisonerRoomCreator;
 import com.hgames.core.monster.HMonstersGenerator;
 import com.hgames.core.monster.MKind;
 import com.hgames.core.monster.mkinds.DragonColor;
@@ -115,6 +116,15 @@ public class DMNewNewMonsterGenerator implements HMonstersGenerator, Serializabl
 	/** The disjunction of all possible totems */
 	private static final IMonstersGroupGenerator<MKind, IAnimate> TOTEMS;
 
+	/**
+	 * Uniques monsters should NOT be generated when exotic holds. In the past,
+	 * {@link PrisonerRoomCreator} was breaking uniqueness because it was ultimately
+	 * yielding a Level whose {@link Level#getMonsters()} had duplicate unique
+	 * monsters, because it was generated once with {@code exotic=false} here
+	 * (normal Level building process) and once with {@code exotic=true} in
+	 * {@link PrisonerRoomCreator}. Despite that this class was correct, uniqueness
+	 * was broken.
+	 */
 	private static final EnumSet<MKind> UNIQUES;
 
 	static {
@@ -406,7 +416,8 @@ public class DMNewNewMonsterGenerator implements HMonstersGenerator, Serializabl
 			final ProbabilityTable<IMonstersGroupGenerator<MKind, IAnimate>> table = ProbabilityTable.create(5);
 			table.add(CHAOS_DWARF_HANDGUNNER, 1);
 			table.add(CHAOS_FAIRY, 1);
-			table.add(DEATH_MAGE, 1);
+			if (!exotic)
+				table.add(DEATH_MAGE, 1);
 			table.add(roulette(GOBLIN, GOBLINS_SPICING), 1);
 			table.add(or(BLUE_KNIGHT, KNIGHT), 1);
 			if (generateds.count(BOUNTY_HUNTRESS) < 2)
@@ -414,15 +425,16 @@ public class DMNewNewMonsterGenerator implements HMonstersGenerator, Serializabl
 			table.add(roulette(ORC, ORCS_HOT_SPICING), 4);
 			table.add(or(BLACK_SPIDER, WHITE_SPIDER), 1);
 			final IMonstersGroupGenerator.Or<MKind, IAnimate> ort = or(table);
+			if (!exotic)
+				ort.markOneShot(DEATH_MAGE);
 			if (table.getDomain().contains(BOUNTY_HUNTRESS))
 				ort.markOneShot(BOUNTY_HUNTRESS);
-			ort.markOneShot(DEATH_MAGE);
 			return MonstersGenerator.create(ort);
 		} else if (depth == 8) {
 			final ProbabilityTable<IMonstersGroupGenerator<MKind, IAnimate>> table = ProbabilityTable.create(5);
 			table.add(CHAOS_DWARF_HANDGUNNER, 1);
 			table.add(CHAOS_FAIRY, 1);
-			if (!generatedAlready(DEATH_MAGE))
+			if (!generatedAlready(DEATH_MAGE) && !exotic)
 				table.add(DEATH_MAGE, 1);
 			table.add(roulette(GOBLIN, or(GOBLIN_NINJA, GOBLIN_ASSASSIN)), 1);
 			table.add(BLUE_KNIGHT, 1);
@@ -434,7 +446,7 @@ public class DMNewNewMonsterGenerator implements HMonstersGenerator, Serializabl
 			table.add(BABY_DRAGONS, 1);
 			final IMonstersGroupGenerator<MKind, IAnimate> totemg = getTotemGroup(TotemAdorators.ORCS);
 			final IMonstersGroupGenerator.Or<MKind, IAnimate> ort = or(table);
-			if (!generatedAlready(DEATH_MAGE))
+			if (!generatedAlready(DEATH_MAGE) && !exotic)
 				ort.markOneShot(DEATH_MAGE);
 			if (table.getDomain().contains(BOUNTY_HUNTRESS))
 				ort.markOneShot(BOUNTY_HUNTRESS);
@@ -443,7 +455,7 @@ public class DMNewNewMonsterGenerator implements HMonstersGenerator, Serializabl
 			final ProbabilityTable<IMonstersGroupGenerator<MKind, IAnimate>> table = ProbabilityTable.create(5);
 			table.add(BABY_DRAGONS, 1);
 			table.add(CHAOS_FAIRY, 1);
-			if (!generatedAlready(DEATH_MAGE))
+			if (!generatedAlready(DEATH_MAGE) && !exotic)
 				table.add(DEATH_MAGE, 1);
 			table.add(KNIGHT_N_SUPPORT, 1);
 			table.add(MUD_GOLEM, 2);
@@ -451,14 +463,14 @@ public class DMNewNewMonsterGenerator implements HMonstersGenerator, Serializabl
 			table.add(SMALL_SPIDERS, 1);
 			final IMonstersGroupGenerator<MKind, IAnimate> totemg = getTotemGroup(TotemAdorators.ORCS);
 			final IMonstersGroupGenerator.Or<MKind, IAnimate> ort = or(table);
-			if (!generatedAlready(DEATH_MAGE))
+			if (!generatedAlready(DEATH_MAGE) && !exotic)
 				ort.markOneShot(DEATH_MAGE);
 			ort.markOneShot(KNIGHT_N_SUPPORT);
 			return MonstersGenerator.create(maybe(totemg, 3), ort);
 		} else if (depth == 10) {
 			final ProbabilityTable<IMonstersGroupGenerator<MKind, IAnimate>> table = ProbabilityTable.create(5);
 			table.add(BABY_DRAGONS, 1);
-			if (!generatedAlready(DEATH_MAGE))
+			if (!generatedAlready(DEATH_MAGE) && !exotic)
 				table.add(DEATH_MAGE, 1);
 			final IMonstersGroupGenerator<MKind, IAnimate> kns = or(KNIGHT_N_SUPPORT, BLUE_KNIGHT_N_SUPPORT);
 			table.add(kns, 1);
@@ -469,7 +481,7 @@ public class DMNewNewMonsterGenerator implements HMonstersGenerator, Serializabl
 			table.add(or(GREEN_SPIDER, PINK_SPIDER), 1);
 			table.add(URUK_HAI, 2);
 			final IMonstersGroupGenerator.Or<MKind, IAnimate> ort = or(table);
-			if (!generatedAlready(DEATH_MAGE))
+			if (!generatedAlready(DEATH_MAGE) && !exotic)
 				ort.markOneShot(DEATH_MAGE);
 			ort.markOneShot(kns);
 			return MonstersGenerator.create(ort);
@@ -696,6 +708,15 @@ public class DMNewNewMonsterGenerator implements HMonstersGenerator, Serializabl
 					generated.setTeam(teams.get(mkind));
 				}
 				DMNewNewMonsterGenerator.this.generateds.add(mkind);
+				/*
+				 * No doesn't hold when some level fails with the UnbuildableLevel exception and
+				 * a level at some depth gets recreated twice or more. To enhance that we would
+				 * need to track generation for each depth separately and reset a depth when the
+				 * exception is raised in LevelGeneratorTest.
+				 */
+				// assert !getUniques().contains(mkind)
+				// || DMNewNewMonsterGenerator.this.generateds.count(mkind) <= 1 : mkind
+				// + "'s uniqueness is broken";
 			}
 		}
 

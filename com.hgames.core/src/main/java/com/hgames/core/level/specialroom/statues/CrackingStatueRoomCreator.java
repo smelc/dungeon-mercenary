@@ -171,6 +171,9 @@ public class CrackingStatueRoomCreator<T> extends AbstractSpecialRoomCreator<T> 
 					final Coord coord = internalBorder.get(i);
 					final boolean done = placement.getStatues().place(coord, statue, false);
 					if (done) {
+						if (Global.DEBUG)
+							Global.infoLog(Tags.QUESTS, "Placed " + statue.getAnimate().getMonsterKind() + " statue at "
+									+ statue.toCoord() + " for " + crk);
 						IEventHandler<T> eventHandler = null;
 						boolean needAnotherRoom = false;
 						switch (crk) {
@@ -288,8 +291,10 @@ public class CrackingStatueRoomCreator<T> extends AbstractSpecialRoomCreator<T> 
 				j++;
 				continue;
 			}
-			if (0 < i)
-				j++;
+			if (!dry && Global.DEBUG)
+				Global.infoLog(Tags.QUESTS, "Generated statue containing " + statue.getAnimate().getMonsterKind()
+						+ " at " + statue.toCoord() + " for " + crk);
+			j++;
 			i++;
 			if (!dry)
 				statue.setCoord(neighbor);
