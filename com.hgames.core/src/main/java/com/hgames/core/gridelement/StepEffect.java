@@ -18,6 +18,7 @@ import com.hgames.core.item.Item;
 import com.hgames.core.item.ItemWithRunics;
 import com.hgames.core.item.inventory.IInventory;
 import com.hgames.core.level.IEventHandler;
+import com.hgames.core.level.ILevelFovService;
 import com.hgames.core.level.Level;
 import com.hgames.core.messages.IMessages;
 import com.hgames.core.monster.AI;
@@ -60,7 +61,7 @@ public final class StepEffect<T> implements Serializable, IEventHandler<T> {
 	@Override
 	public void preMove(IGame<T> game, IAnimate ae, Coord cdest) {
 		final boolean player = ae.isPlayer();
-		// FIXME CH Is this required ? Since it's done in postPlacement too
+		// TODO CH Is this required ? Since it's done in postPlacement too
 		if (ae.getLightColor() != null)
 			level.getFovService().requestColorLightsUpdate(game, ae);
 		if (!player)
@@ -158,8 +159,13 @@ public final class StepEffect<T> implements Serializable, IEventHandler<T> {
 	public void postPlacement(Game<T> game, IAnimate ae, Coord cdest, boolean placementOrMove) {
 		/* Recall that this isn't called when initially placing a monster in a level */
 
-		if (ae.getLightColor() != null)
-			level.getFovService().requestColorLightsUpdate(game, ae);
+		{
+			final ILevelFovService fovService = level.getFovService();
+			if (ae.getLightColor() == null)
+				fovService.refreshLightConsequences(ae, cdest);
+			else
+				fovService.requestColorLightsUpdate(game, ae);
+		}
 
 		// XXX CH Introduce methods
 

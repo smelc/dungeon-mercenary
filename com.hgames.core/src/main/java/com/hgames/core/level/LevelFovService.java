@@ -6,6 +6,7 @@ import java.util.List;
 import java.util.Set;
 
 import com.hgames.core.Global;
+import com.hgames.core.Utils;
 import com.hgames.core.effect.EffectKind;
 import com.hgames.core.effect.Effects;
 import com.hgames.core.game.IGame;
@@ -107,10 +108,16 @@ public class LevelFovService<T> implements ILevelFovService {
 	}
 
 	@Override
+	public void refreshLightConsequences(IAnimate animate, Coord dest) {
+		clearLightConsequences(animate);
+		updateLightConsequences(dest, animate);
+	}
+
+	@Override
 	public void requestColorLightsUpdate(IGame<?> game, IAnimate ae) {
 		level.extras.colorLightingUpToDate &= false;
 		/* Update color lighting */
-		level.getFovService().updateLights(game.getGlobal().getPool());
+		updateLights(game.getGlobal().getPool());
 
 		/* Update consequences of color lighting */
 		clearAndUpdateLightConsequences(game.getPlayerService().getPlayers(true));
@@ -166,7 +173,7 @@ public class LevelFovService<T> implements ILevelFovService {
 				case WALL:
 					continue;
 				}
-				throw Exceptions.newUnmatchedISE(mc.getMapCellKind());
+				throw Utils.newUnmatchedMapCellKind(mc);
 			}
 		}
 	}

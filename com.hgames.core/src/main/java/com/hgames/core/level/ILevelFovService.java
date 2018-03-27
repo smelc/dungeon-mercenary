@@ -51,6 +51,15 @@ public interface ILevelFovService {
 	public void computePlayersFOV(List<? extends IAnimate> players);
 
 	/**
+	 * Updates the effect of lights on {@code animate}.
+	 * 
+	 * @param animate
+	 * @param dest
+	 *            Where {@code animate} is going (but it may not be there yet).
+	 */
+	public void refreshLightConsequences(IAnimate animate, Coord dest);
+
+	/**
 	 * Do not call this method carelessly, it is expensive.
 	 * 
 	 * @param game
