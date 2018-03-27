@@ -22,9 +22,11 @@ import squidpony.squidmath.IRNG;
  */
 public interface ILevelAddService<T> {
 
-	/** @return Whether {@code animate} got added */
-	public boolean addAnimateCloseToOrAtRandomLocation(Game<T> game, boolean initial, IRNG stable, IAnimate animate,
-			Coord where);
+	/**
+	 * @return Where {@code ae} got put, or null.
+	 */
+	public /* @Nullable */ Coord addAnimateCloseToOrAtRandomLocation(Game<T> game, boolean initial, IRNG stable,
+			IAnimate animate, Coord where);
 
 	/**
 	 * @param game
@@ -34,9 +36,10 @@ public interface ILevelAddService<T> {
 	 *            The allowed coords besides {@code c}, before using the fallback.
 	 * @param dry
 	 *            {@code true} if this call should just check conditions.
+	 * @return Where {@code ae} got put, or null.
 	 */
-	public boolean addAnimateElementAtOrFallback(/* @Nullable */ Game<T> game, boolean initial, IAnimate ae, Coord c,
-			IRNG stable, /* @Nullable */ Collection<? extends Coord> alts, boolean dry);
+	public /* @Nullable */ Coord addAnimateElementAtOrFallback(/* @Nullable */ Game<T> game, boolean initial,
+			IAnimate ae, Coord c, IRNG stable, /* @Nullable */ Collection<? extends Coord> alts, boolean dry);
 
 	/**
 	 * @param game
@@ -47,9 +50,10 @@ public interface ILevelAddService<T> {
 	 *            fallback.
 	 * @param dry
 	 *            {@code true} if this call should just check conditions.
+	 * @return Where {@code ae} got put, or null.
 	 */
-	public boolean addAnimateElementAtOrFallback(/* @Nullable */ Game<T> game, boolean initial, IAnimate ae, Coord c,
-			IRNG stable, Direction[] alts, boolean dry);
+	public /* @Nullable */ Coord addAnimateElementAtOrFallback(/* @Nullable */ Game<T> game, boolean initial,
+			IAnimate ae, Coord c, IRNG stable, Direction[] alts, boolean dry);
 
 	/**
 	 * This method places {@code ae} at {@code c}, or a cell adjacent to {@code c}
@@ -71,10 +75,10 @@ public interface ILevelAddService<T> {
 	 *            {@code null} for none.
 	 * @param dry
 	 *            {@code true} if this call should just check conditions.
-	 * @return Whether {@code ae} could be added.
+	 * @return Where {@code ae} got put, or null.
 	 */
-	public boolean addAnimateElementAt(/* @Nullable */ Game<T> game, boolean initial, IAnimate ae, Coord c,
-			/* @Nullable */ Direction[] alts, boolean dry);
+	public /* @Nullable */ Coord addAnimateElementAt(/* @Nullable */ Game<T> game, boolean initial, IAnimate ae,
+			Coord c, /* @Nullable */ Direction[] alts, boolean dry);
 
 	/**
 	 * This method places {@code ae} at a random cell in {@code this}. This method
@@ -84,10 +88,10 @@ public interface ILevelAddService<T> {
 	 *            Can only be null if {@code initial} holds (in which case
 	 *            {@link IEventHandler handlers} aren't notified).
 	 * @param ae
-	 * @return Whether {@code ae} could be added.
+	 * @return Where {@code ae} got put, or null.
 	 */
-	public boolean addAnimateElementAtRandomLocation(/* @Nullable */ Game<T> game, boolean initial, IAnimate ae,
-			IRNG stable, boolean dry);
+	public /* @Nullable */ Coord addAnimateElementAtRandomLocation(/* @Nullable */ Game<T> game, boolean initial,
+			IAnimate ae, IRNG stable, boolean dry);
 
 	/** @return The number of barrel(s) placed */
 	public int addBarrels(/* @Nullable */ HPool pool, IRNG stable, IRNG detail, List<? extends BarrelNCoord> barrels,

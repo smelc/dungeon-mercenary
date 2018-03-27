@@ -50,7 +50,8 @@ public class InvokeCommand extends AbstractCommand {
 			@Override
 			protected boolean doOnACell(int x, int y) {
 				final Coord c = Coord.get(x, y);
-				final boolean placed = level.getAddService().addAnimateElementAt(game, false, monster, c, null, true);
+				final boolean placed = level.getAddService().addAnimateElementAt(game, false, monster, c, null,
+						true) != null;
 				if (placed)
 					destRef.set(c);
 				return placed;

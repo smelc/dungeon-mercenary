@@ -103,7 +103,7 @@ public class ApparitionAnimation {
 		@Override
 		protected void run0() {
 			final boolean added = level.getAddService().addAnimateElementAt(game, false, animate, animate.toCoord(),
-					Direction.OUTWARDS, false);
+					Direction.OUTWARDS, false) != null;
 			final boolean visible;
 			if (added) {
 				assert animate.getLevel() == level;

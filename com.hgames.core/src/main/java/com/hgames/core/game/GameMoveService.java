@@ -135,7 +135,7 @@ public final class GameMoveService<T> implements IGameMoveService<T> {
 			} else {
 				final Coord start = animate.toCoord();
 				final boolean added = levelAtDepth.getAddService().addAnimateElementAtOrFallback(game, true, animate,
-						start, game.getStableRNG(), Direction.OUTWARDS, false);
+						start, game.getStableRNG(), Direction.OUTWARDS, false) != null;
 				final Coord end = animate.toCoord();
 				if (added) {
 					Global.infoLog(Tags.GAME, "Added " + animate + " to level " + targetDepth);
@@ -268,7 +268,7 @@ public final class GameMoveService<T> implements IGameMoveService<T> {
 		/* Make the place for a2 */
 		level.remove(game, a1, false, null, false);
 
-		final boolean added2 = level.getAddService().addAnimateElementAt(game, false, a2, c1, null, true);
+		final boolean added2 = level.getAddService().addAnimateElementAt(game, false, a2, c1, null, true) != null;
 		if (!added2) {
 			/* Rollback */
 			level.getAddService().addAnimateElementAt(game, false, a1, c1, null, false);
@@ -281,16 +281,16 @@ public final class GameMoveService<T> implements IGameMoveService<T> {
 			return false;
 		}
 
-		// TODO CH This doesn't make 'a1' trigger StepEffec
+		// TODO CH This doesn't make 'a1' trigger StepEffect
 
-		final boolean added1 = level.getAddService().addAnimateElementAt(game, false, a1, c2, null, true);
+		final boolean added1 = level.getAddService().addAnimateElementAt(game, false, a1, c2, null, true) != null;
 		if (!added1) {
 			/* Rollback */
 			level.getAddService().addAnimateElementAt(game, false, a1, c1, null, false);
 			level.getAddService().addAnimateElementAt(game, false, a2, c2, null, false);
 			return false;
 		}
-		final boolean added1_ = level.getAddService().addAnimateElementAt(game, false, a1, c2, null, false);
+		final boolean added1_ = level.getAddService().addAnimateElementAt(game, false, a1, c2, null, false) != null;
 		assert added1_;
 
 		return true;
@@ -308,7 +308,7 @@ public final class GameMoveService<T> implements IGameMoveService<T> {
 				return false;
 			}
 			return toAddTo.getAddService().addAnimateCloseToOrAtRandomLocation(game, initial, game.getStableRNG(),
-					animate, destination);
+					animate, destination) != null;
 		case BARREL:
 			final BarrelNCoord bnc = (BarrelNCoord) toAdd;
 			return toAddTo.getAddService().addBarrelCloseTo(game.getStableRNG(), detail, bnc.bk, destination, false);
@@ -355,7 +355,7 @@ public final class GameMoveService<T> implements IGameMoveService<T> {
 				public void run() {
 					final List<Coord> alts = alternativePlacementCells(element, novel, where, radiusFallback, down);
 					final boolean put = novel.getAddService().addAnimateElementAtOrFallback(game, true, element,
-							down ? novel.start : novel.exit, game.getStableRNG(), alts, false);
+							down ? novel.start : novel.exit, game.getStableRNG(), alts, false) != null;
 					if (!put)
 						/* Should not happen, coz checked in changeLevel0 */
 						throw new IllegalStateException("Cannot place player: " + element + " in new level.");
@@ -392,7 +392,7 @@ public final class GameMoveService<T> implements IGameMoveService<T> {
 			}
 			final List<Coord> alts = alternativePlacementCells(element, dest, where, radiusFallback, down);
 			final boolean put = dest.getAddService().addAnimateElementAtOrFallback(game, true, element,
-					down ? dest.start : dest.exit, game.getStableRNG(), alts, dry);
+					down ? dest.start : dest.exit, game.getStableRNG(), alts, dry) != null;
 			if (put) {
 				final boolean destIsScheduled = game.isBeingScheduled(dest);
 				/* FIXME CH use 'crash' */
@@ -678,8 +678,8 @@ public final class GameMoveService<T> implements IGameMoveService<T> {
 				toAddToNewDepth.remove(d);
 			}
 			/* dry call */
-			if (!next.getAddService().addAnimateElementAtOrFallback(game, true, trigger, down ? next.start : next.exit,
-					game.getStableRNG(), Direction.CARDINALS, true))
+			if (next.getAddService().addAnimateElementAtOrFallback(game, true, trigger, down ? next.start : next.exit,
+					game.getStableRNG(), Direction.CARDINALS, true) == null)
 				throw new UnbuildableLevel("Player cannot be placed");
 			toReschedule = null;
 		} else {
@@ -815,7 +815,7 @@ public final class GameMoveService<T> implements IGameMoveService<T> {
 			case ANIMATE: {
 				final IAnimate animate = (IAnimate) addable;
 				final boolean placed = next.getAddService().addAnimateElementAtOrFallback(game, true, animate,
-						animate.toCoord(), stable, Direction.OUTWARDS, false);
+						animate.toCoord(), stable, Direction.OUTWARDS, false) != null;
 				if (!placed && Global.DEBUG)
 					Global.infoLog(Tags.GAME, "Could not place monster that fell to depth " + next.depth + ": "
 							+ animate + ". About to forget him forever.");

@@ -78,7 +78,8 @@ public class HatchingEggEffect extends Effect {
 		final IRNG stable = game.getStableRNG();
 		final MKind mk = stable.getRandomElement(HATCH_INTO);
 		final IAnimate replacer = mf.create(holder.getTeam(), mk, AIState.WANDERING);
-		final boolean added = addService.addAnimateElementAt(game, false, replacer, coord, Direction.OUTWARDS, false);
+		final boolean added = addService.addAnimateElementAt(game, false, replacer, coord, Direction.OUTWARDS,
+				false) != null;
 		if (!added) {
 			assert false;
 			return false;

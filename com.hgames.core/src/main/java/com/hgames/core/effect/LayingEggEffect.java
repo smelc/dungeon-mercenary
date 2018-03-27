@@ -68,7 +68,7 @@ public class LayingEggEffect extends Effect {
 		egg.getAttributes().addEffect(EffectKind.HATCHING);
 		final ILevelAddService<T> addService = level.getAddService();
 		final boolean added = addService.addAnimateElementAtOrFallback(game, false, egg, chosen, stable,
-				Direction.OUTWARDS, false);
+				Direction.OUTWARDS, false) != null;
 		if (!added) {
 			assert false;
 			return false;

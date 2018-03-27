@@ -17,7 +17,7 @@ import squidpony.squidmath.IRNG;
 /**
  * @author smelC
  */
-class LevelAddService<T> implements ILevelAddService<T> {
+final class LevelAddService<T> implements ILevelAddService<T> {
 
 	private final Level<T> level;
 
@@ -26,41 +26,44 @@ class LevelAddService<T> implements ILevelAddService<T> {
 	}
 
 	@Override
-	public boolean addAnimateCloseToOrAtRandomLocation(Game<T> game, boolean initial, IRNG stable, IAnimate animate,
+	public /* @Nullable */ Coord addAnimateCloseToOrAtRandomLocation(Game<T> game, boolean initial, IRNG stable,
+			IAnimate animate,
 			Coord where) {
-		boolean added = addAnimateElementAtOrFallback(game, initial, animate, where, stable, Direction.OUTWARDS, false);
-		if (!added)
-			added |= addAnimateElementAtRandomLocation(game, initial, animate, stable, false);
-		return added;
+		Coord put = addAnimateElementAtOrFallback(game, initial, animate, where, stable, Direction.OUTWARDS, false);
+		if (put == null)
+			put = addAnimateElementAtRandomLocation(game, initial, animate, stable, false);
+		return put;
 	}
 
 	@Override
-	public boolean addAnimateElementAtOrFallback(/* @Nullable */ Game<T> game, boolean initial, IAnimate ae, Coord c,
+	public /* @Nullable */ Coord addAnimateElementAtOrFallback(/* @Nullable */ Game<T> game, boolean initial,
+			IAnimate ae, Coord c,
 			IRNG stable, /* @Nullable */ Collection<? extends Coord> alts, boolean dry) {
-		boolean put = addAnimateElementAt(game, initial, ae, c, null, dry);
-		if (!put && alts != null) {
+		Coord put = addAnimateElementAt(game, initial, ae, c, null, dry);
+		if (put == null && alts != null) {
 			for (Coord alt : alts) {
-				put |= addAnimateElementAt(game, initial, ae, alt, null, dry);
-				if (put)
+				put = addAnimateElementAt(game, initial, ae, alt, null, dry);
+				if (put != null)
 					break;
 			}
 		}
-		if (!put)
-			put |= addAnimateElementAtRandomLocation(game, initial, ae, stable, dry);
+		if (put == null)
+			put = addAnimateElementAtRandomLocation(game, initial, ae, stable, dry);
 		return put;
 	}
 
 	@Override
-	public boolean addAnimateElementAtOrFallback(/* @Nullable */ Game<T> game, boolean initial, IAnimate ae, Coord c,
+	public Coord addAnimateElementAtOrFallback(/* @Nullable */ Game<T> game, boolean initial, IAnimate ae, Coord c,
 			IRNG stable, Direction[] alts, boolean dry) {
-		boolean put = addAnimateElementAt(game, initial, ae, c, alts, dry);
-		if (!put)
-			put |= addAnimateElementAtRandomLocation(game, initial, ae, stable, dry);
+		Coord put = addAnimateElementAt(game, initial, ae, c, alts, dry);
+		if (put == null)
+			put = addAnimateElementAtRandomLocation(game, initial, ae, stable, dry);
 		return put;
 	}
 
 	@Override
-	public boolean addAnimateElementAt(/* @Nullable */ Game<T> game, boolean initial, IAnimate ae, Coord c,
+	public /* @Nullable */ Coord addAnimateElementAt(/* @Nullable */ Game<T> game, boolean initial, IAnimate ae,
+			Coord c,
 			/* @Nullable */ Direction[] alts, boolean dry) {
 		/* Try 'c' exactly */
 		if (level.addWalkerAt(initial, ae, c, dry)) {
@@ -68,36 +71,38 @@ class LevelAddService<T> implements ILevelAddService<T> {
 				assert game != null;
 				notifyPlacement(game, ae);
 			}
-			return true;
+			return c;
 		}
 
 		/* Try a cell close to 'c' */
 		if (alts != null) {
 			for (Direction alt : alts) {
-				if (alt != null && level.addWalkerAt(initial, ae, c.translate(alt), dry)) {
+				final Coord neighbor = c.translate(alt);
+				if (alt != null && level.addWalkerAt(initial, ae, neighbor, dry)) {
 					if (!dry && !initial) {
 						assert game != null;
 						notifyPlacement(game, ae);
 					}
-					return true;
+					return neighbor;
 				}
 			}
 		}
 
-		return false;
+		return null;
 	}
 
 	@Override
-	public boolean addAnimateElementAtRandomLocation(/* @Nullable */ Game<T> game, boolean initial, IAnimate ae,
+	public /* @Nullable */ Coord addAnimateElementAtRandomLocation(/* @Nullable */ Game<T> game, boolean initial,
+			IAnimate ae,
 			IRNG detail, boolean dry) {
 		final List<Coord> possibles = level.getWalkables(ae.getMonsterKind().toMoverKind());
 		for (Coord c : detail.getRandomStartIterable(possibles)) {
 			if (isPlacementForbidden(c))
 				continue;
-			if (addAnimateElementAt(game, initial, ae, c, Direction.OUTWARDS, dry))
-				return true;
+			if (addAnimateElementAt(game, initial, ae, c, Direction.OUTWARDS, dry) != null)
+				return c;
 		}
-		return false;
+		return null;
 	}
 
 	@Override

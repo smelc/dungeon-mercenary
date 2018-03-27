@@ -291,7 +291,8 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 			assert false;
 			return true;
 		case FLOOR:
-			final boolean added = level.getAddService().addAnimateElementAt(game, false, created, coord, null, false);
+			final boolean added = level.getAddService().addAnimateElementAt(game, false, created, coord, null,
+					false) != null;
 			if (added) {
 				addToCasterGroup(created);
 				game.getScheduler().schedule(new MonsterTurnEvent<T>(game, created));
@@ -1056,7 +1057,7 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 		final IAnimate skeleton = mf.create(t, MKind.SKELETON, AI.AIState.WANDERING);
 		/* Add the skeleton */
 		final boolean added = level.getAddService().addAnimateElementAt(game, true, skeleton, appears,
-				Direction.OUTWARDS, false);
+				Direction.OUTWARDS, false) != null;
 		if (!added) {
 			Global.infoLog(Tags.GAME, "Could not place monster when casting " + SpellKind.RAISE_SKELETON);
 			return false;
@@ -1467,7 +1468,7 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 							/* Something changed */
 							return;
 						final boolean added = levelAtStart.getAddService().addAnimateElementAt(game, false, teleported,
-								dest, Direction.OUTWARDS, false);
+								dest, Direction.OUTWARDS, false) != null;
 						if (added) {
 							if (game.getExtras().visibleFromAPlayer(levelAtStart, dest))
 								game.getMessageService().write(
@@ -1482,7 +1483,7 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 								/* Really place him */
 								/* first 'false': maximize chances */
 								final boolean added2 = levelAtStart.getAddService().addAnimateElementAtRandomLocation(
-										game, false, teleported, game.getStableRNG(), false);
+										game, false, teleported, game.getStableRNG(), false) != null;
 								if (!added2) {
 									/* This is really bad */
 									game.getMessageService().write(

@@ -231,7 +231,7 @@ public class DefendedRewardCreator<T> extends AbstractSpecialRoomCreator<T> {
 			for (int i = 0; i < nbd; i++) {
 				final IAnimate defender = defenders.get(i);
 				final Coord c = defender.toCoord();
-				final boolean placed = addService.addAnimateElementAt(null, true, defender, c, null, false);
+				final boolean placed = addService.addAnimateElementAt(null, true, defender, c, null, false) != null;
 				if (!placed) {
 					assert false;
 					return null;
@@ -412,7 +412,7 @@ public class DefendedRewardCreator<T> extends AbstractSpecialRoomCreator<T> {
 					if (someAnimateAt(result, c))
 						/* Booked already */
 						continue;
-					if (addService.addAnimateElementAt(null, true, defender, c, null, true)) {
+					if (addService.addAnimateElementAt(null, true, defender, c, null, true) != null) {
 						defender.setCoord(c); // remember position
 						continue nextDefender;
 					}
