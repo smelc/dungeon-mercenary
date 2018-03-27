@@ -261,11 +261,13 @@ public final class BombOrBarrelEvent<T> extends IEvent.Skeleton<T> {
 
 				final BombKind bk = bombOrBarrel.getBombKind();
 
-				final IAnimation animation = IAnimation.Sequence.createTenSparks(level, source, game.getDetailRNG(),
-						false, kindToTinters(bk));
-
-				/* Record animation */
-				game.getAnimationsPerformer().enqueueAnimation(animation);
+				final ILevelFovService fov = level.getFovService();
+				if (Boolean.TRUE.equals(fov.visibleByPlayersFOV(source))) {
+					final IAnimation animation = IAnimation.Sequence.createTenSparks(level, source, game.getDetailRNG(),
+							false, kindToTinters(bk));
+					/* Record animation */
+					game.getAnimationsPerformer().enqueueAnimation(animation);
+				}
 
 				switch (bk) {
 				case DYNAMITE: {
@@ -404,7 +406,6 @@ public final class BombOrBarrelEvent<T> extends IEvent.Skeleton<T> {
 					if (affecteds == null)
 						affecteds = Collections.emptyList();
 
-					final ILevelFovService fov = level.getFovService();
 					for (IAnimate affected : affecteds) {
 						assert rk == null || !affected.isImmuneTo(rk, true);
 						affected.getAttributes().addTemporaryEffect(tek, duration);
