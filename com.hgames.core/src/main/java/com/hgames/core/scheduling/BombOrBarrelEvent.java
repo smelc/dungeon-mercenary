@@ -121,7 +121,7 @@ public final class BombOrBarrelEvent<T> extends IEvent.Skeleton<T> {
 		final int remaining = bombOrBarrel.getRemaining();
 		assert 0 <= remaining;
 		if (remaining == 0) {
-			finished = true;
+			finished = Boolean.TRUE;
 			if (bombOrBarrel.isBombOrIsBarrel()) {
 				boom();
 				return;
@@ -151,7 +151,7 @@ public final class BombOrBarrelEvent<T> extends IEvent.Skeleton<T> {
 		} else {
 			/* Tick the bomb. Hello NSA, don't freak out, this is a game. */
 			bombOrBarrel.tick();
-			finished = false;
+			finished = Boolean.FALSE;
 			/* So that count is updated on map */
 			game.putMapsForPlayersOnScreen();
 		}
@@ -159,8 +159,11 @@ public final class BombOrBarrelEvent<T> extends IEvent.Skeleton<T> {
 
 	@Override
 	public IEvent next() {
-		assert finished != null;
-		return finished ? null : new BombOrBarrelEvent<T>(game, level, bombOrBarrel);
+		if (finished == null) {
+			assert false;
+			return null;
+		} else
+			return finished.booleanValue() ? null : new BombOrBarrelEvent<T>(game, level, bombOrBarrel);
 	}
 
 	public static boolean mayAffect(BombOrBarrel bob, IMapCell mc) {
@@ -262,7 +265,7 @@ public final class BombOrBarrelEvent<T> extends IEvent.Skeleton<T> {
 				final BombKind bk = bombOrBarrel.getBombKind();
 
 				final ILevelFovService fov = level.getFovService();
-				if (Boolean.TRUE.equals(fov.visibleByPlayersFOV(source))) {
+				if (fov.visibleByPlayersFOV(source)) {
 					final IAnimation animation = IAnimation.Sequence.createTenSparks(level, source, game.getDetailRNG(),
 							false, kindToTinters(bk));
 					/* Record animation */
@@ -409,7 +412,7 @@ public final class BombOrBarrelEvent<T> extends IEvent.Skeleton<T> {
 					for (IAnimate affected : affecteds) {
 						assert rk == null || !affected.isImmuneTo(rk, true);
 						affected.getAttributes().addTemporaryEffect(tek, duration);
-						if (!Boolean.TRUE.equals(fov.visibleByPlayersFOV(affected.toCoord())))
+						if (!fov.visibleByPlayersFOV(affected.toCoord()))
 							/* Don't rat */
 							continue;
 						if (affected.getAI().getState() == AIState.SLEEPING) {

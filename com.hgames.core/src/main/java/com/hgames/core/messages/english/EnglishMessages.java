@@ -2940,7 +2940,7 @@ public final class EnglishMessages extends MessagesSkeleton {
 			else {
 				/* Life or health option */
 				result.append(" drinks a potion and suddenly looks ");
-				if (lifeOrHealth)
+				if (lifeOrHealth.booleanValue())
 					result.append("much");
 			}
 			result.append(" healthier");

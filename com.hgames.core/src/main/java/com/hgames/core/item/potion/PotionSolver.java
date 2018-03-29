@@ -280,7 +280,7 @@ public class PotionSolver<T> extends ThrowableItemSolver<T, Potion> {
 			final boolean hasEffect = currentHealth < fullHealth;
 			ae.setHealth(fullHealth);
 			if (visibleByPlayers(ae)) {
-				ms.write(messages.theFooLooksHealthier(ae, false, hasEffect));
+				ms.write(messages.theFooLooksHealthier(ae, Boolean.FALSE, hasEffect));
 				if (hasEffect)
 					game.getAnimationsPerformer()
 							.enqueueStatusPanelAnimation(new HealthPotionAnimation(ae, currentHealth, fullHealth));
@@ -311,7 +311,7 @@ public class PotionSolver<T> extends ThrowableItemSolver<T, Potion> {
 				ms.write(messages.yourHealthIncreasesFooPourcent(pourcent));
 				anim = true;
 			} else if (visibleByPlayers(ae)) {
-				ms.write(messages.theFooLooksHealthier(ae, true, !atFullHealth));
+				ms.write(messages.theFooLooksHealthier(ae, Boolean.TRUE, !atFullHealth));
 				anim = true;
 			} else
 				anim = false;
@@ -464,7 +464,7 @@ public class PotionSolver<T> extends ThrowableItemSolver<T, Potion> {
 				anim = true;
 			} else if (visibleByPlayers(ae)) {
 				ms.write(messages.theFooDrinksTheStoneHeartPotion(ae, drinkOrSpill));
-				ms.write(messages.theFooLooksHealthier(ae, true, !atFullHealth));
+				ms.write(messages.theFooLooksHealthier(ae, Boolean.TRUE, !atFullHealth));
 				anim = true;
 			} else
 				anim = false;

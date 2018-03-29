@@ -52,7 +52,7 @@ public class Effect implements HEffect, Serializable {
 		this.inProgress = new LinkedList<Pair<Integer, Integer>>();
 		final int nbTurns = duration < 0 ? kind.getDuration() : duration;
 		if (0 < nbTurns)
-			this.inProgress.add(Pair.of(nbTurns, nbTurns));
+			this.inProgress.add(Pair.of(Integer.valueOf(nbTurns), Integer.valueOf(nbTurns)));
 	}
 
 	@Override
@@ -68,8 +68,13 @@ public class Effect implements HEffect, Serializable {
 			change |= true;
 			final Pair<Integer, Integer> next = it.next();
 			it.remove();
-			if (0 < next.fst)
-				it.add(Pair.of(next.fst - 1, next.snd));
+			if (next.fst == null)
+				assert false;
+			else {
+				final int ifst = next.fst.intValue();
+				if (0 < ifst)
+					it.add(Pair.of(Integer.valueOf(ifst - 1), next.snd));
+			}
 		}
 		return change;
 	}
@@ -86,12 +91,13 @@ public class Effect implements HEffect, Serializable {
 	 */
 	public void addNewEffect(int duration) {
 		final int d = duration < 0 ? kind.getDuration() : duration;
+		final Integer od = Integer.valueOf(d);
 		if (kind.stacks()) {
-			inProgress.add(Pair.of(d, d));
+			inProgress.add(Pair.of(od, od));
 		} else {
 			final int sz = inProgress.size();
 			if (sz == 0) {
-				inProgress.add(Pair.of(d, d));
+				inProgress.add(Pair.of(od, od));
 			} else {
 				final Pair<Integer, Integer> pair = inProgress.get(0);
 				if (1 < sz) {
@@ -99,10 +105,10 @@ public class Effect implements HEffect, Serializable {
 							"Effect " + kind + " stacked " + sz + " times, whereas it isn't supposed to stack");
 				}
 				inProgress.clear();
-				final int oldDuration = pair.snd;
+				final int oldDuration = pair.snd.intValue();
 				final int newDuration = d;
 				final int chosenDuration = Math.max(oldDuration, newDuration);
-				inProgress.add(Pair.of(chosenDuration, chosenDuration));
+				inProgress.add(Pair.of(Integer.valueOf(chosenDuration), Integer.valueOf(chosenDuration)));
 			}
 		}
 	}
@@ -113,7 +119,7 @@ public class Effect implements HEffect, Serializable {
 	public int nbActive() {
 		int result = 0;
 		for (Pair<Integer, Integer> p : inProgress) {
-			if (p.fst < 0)
+			if (p.fst == null || p.fst.intValue() < 0)
 				Global.errLog(Tags.GAME, "Harmless but unexpected state in " + getClass().getSimpleName());
 			else
 				result++;
@@ -138,8 +144,13 @@ public class Effect implements HEffect, Serializable {
 		 * Not ideal on a LinkedList I know, but better than allocating; because the
 		 * list is always small.
 		 */
-		for (int i = 0; i < sz; i++)
-			result += inProgress.get(i).fst;
+		for (int i = 0; i < sz; i++) {
+			final Pair<Integer, ?> pair = inProgress.get(i);
+			if (pair.fst == null)
+				assert false;
+			else
+				result += pair.fst.intValue();
+		}
 		return result;
 	}
 
@@ -150,7 +161,7 @@ public class Effect implements HEffect, Serializable {
 		final int sz = inProgress.size();
 		for (int i = 0; i < sz; i++) {
 			final Pair<Integer, Integer> pair = inProgress.get(i);
-			if (pair != null && 0 <= pair.fst)
+			if (pair != null && pair.fst != null && 0 <= pair.fst.intValue())
 				return false;
 		}
 		return true;

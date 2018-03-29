@@ -106,7 +106,7 @@ public class GameJoltAchievementsAndHighScoresCenter implements AchievementsAndH
 			}
 		}
 
-		final FetchTrophyRequest ftr = new FetchTrophyRequest(true, trophyIDs);
+		final FetchTrophyRequest ftr = new FetchTrophyRequest(Boolean.TRUE, trophyIDs);
 		final Future<EnumSet<Achievement>> result = Future.unitialized();
 
 		forwarder.futureForFetchedTrophies = result;
@@ -139,12 +139,12 @@ public class GameJoltAchievementsAndHighScoresCenter implements AchievementsAndH
 
 		/* This request serves to fill 'fss.local' */
 		final FetchScoresRequest reqLocal = new FetchScoresRequest(gamejoltAPI.username,
-				gamejoltAPI.userToken, 100, id);
+				gamejoltAPI.userToken, Integer.valueOf(100), id);
 		gamejoltAPI.fetchScores(reqLocal);
 		logSending(reqLocal);
 
 		/* This request serves to fill 'fss.global' */
-		final FetchScoresRequest reqGlobal = new FetchScoresRequest(null, null, 100, id);
+		final FetchScoresRequest reqGlobal = new FetchScoresRequest(null, null, Integer.valueOf(100), id);
 		gamejoltAPI.fetchScores(reqGlobal);
 		logSending(reqGlobal);
 

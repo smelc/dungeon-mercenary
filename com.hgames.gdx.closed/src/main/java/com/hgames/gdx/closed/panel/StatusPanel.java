@@ -215,7 +215,8 @@ public class StatusPanel extends Actor implements IStatusPanel {
 				}
 				final Effect effect = (Effect) heffect;
 				for (Pair<Integer, Integer> pair : effect.getInProgress()) {
-					final boolean done = putPlayerEffect(batch, player, tek, x, y, pair.fst, pair.snd, width);
+					final boolean done = putPlayerEffect(batch, player, tek, x, y, pair.fst.floatValue(),
+							pair.snd.floatValue(), width);
 					if (done) {
 						y -= cellHeight;
 						column.add(player);
@@ -904,7 +905,7 @@ public class StatusPanel extends Actor implements IStatusPanel {
 		final float curHealthLimit = lowHP + (diff * percent);
 		assert curHealthLimit <= highHP;
 		final float leftWidth;
-		if (healthOrLifeOrStoneHeart != null && healthOrLifeOrStoneHeart) {
+		if (healthOrLifeOrStoneHeart != null && healthOrLifeOrStoneHeart.booleanValue()) {
 			/* life or stone heart */
 			final float fullHP = ae.getFullHealth();
 			leftWidth = width * (curHealthLimit / fullHP);
@@ -922,7 +923,7 @@ public class StatusPanel extends Actor implements IStatusPanel {
 			final Color rectColor;
 			if (healthOrLifeOrStoneHeart == null)
 				rectColor = game.getColorCenter().get(Potion.STONE_HEART.getIColor());
-			else if (healthOrLifeOrStoneHeart)
+			else if (healthOrLifeOrStoneHeart.booleanValue())
 				rectColor = bg;
 			else
 				rectColor = game.getColorCenter().get(Potion.LIFE.getIColor());

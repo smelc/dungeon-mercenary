@@ -78,7 +78,7 @@ public class ChooseBoostRunicDestinationPanel extends AbstractAddRunicPanel {
 
 		if (vanillaBoostText != null) {
 			text.add(IColoredString.Impl.<Color> create(vanillaBoostText, null));
-			indexToBoost.put(i, IRunic.RunicKind.VANILLA);
+			indexToBoost.put(Integer.valueOf(i), IRunic.RunicKind.VANILLA);
 			i++;
 		}
 
@@ -93,7 +93,7 @@ public class ChooseBoostRunicDestinationPanel extends AbstractAddRunicPanel {
 					continue;
 				if (runics.hasKind(rk)) {
 					text.add(IColoredString.Impl.create(msgs.presentRunicKind(rk), hcc.get(rk.getColor())));
-					indexToBoost.put(i, rk);
+					indexToBoost.put(Integer.valueOf(i), rk);
 					i++;
 				}
 			}
@@ -115,12 +115,12 @@ public class ChooseBoostRunicDestinationPanel extends AbstractAddRunicPanel {
 		if (i == 0)
 			/* The header has been selected */
 			return;
-		else if (!indexToBoost.containsKey(i)) {
+		else if (!indexToBoost.containsKey(Integer.valueOf(i))) {
 			/* The cancel button. */
 			cancel();
 		} else {
 			/* A runic */
-			final RunicKind rk = indexToBoost.get(i);
+			final RunicKind rk = indexToBoost.get(Integer.valueOf(i));
 			if (rk == null)
 				Global.errLog(Tags.GAME, "Unexpected state when button " + i + " has been selected in "
 						+ getClass().getSimpleName());

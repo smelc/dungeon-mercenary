@@ -90,13 +90,13 @@ public final class PotionSpillEvent<T> extends IEvent.Skeleton<T> {
 
 		final EnumSet<IMapCell.MapCellKind> spiltOn = EnumSet.noneOf(IMapCell.MapCellKind.class);
 		final ILevelFovService fov = level.getFovService();
-		boolean playerVisible = Boolean.TRUE.equals(fov.visibleByPlayersFOV(where));
+		boolean playerVisible = fov.visibleByPlayersFOV(where);
 
 		someEffect |= affect(where.x, where.y, false);
 		for (Direction dir : Direction.OUTWARDS) {
 			final Coord close = where.translate(dir);
 			someEffect |= affect(close.x, close.y, false);
-			playerVisible |= Boolean.TRUE.equals(fov.visibleByPlayersFOV(close));
+			playerVisible |= fov.visibleByPlayersFOV(close);
 
 			// Fill 'spiltOn'
 			final IMapCell mc = level.getMapCellAt(close);
@@ -182,7 +182,7 @@ public final class PotionSpillEvent<T> extends IEvent.Skeleton<T> {
 				final TextNote tn = (TextNote) wall;
 				/* Makes it wet, i.e. unreadable */
 				final boolean effect = tn.setUnreadable(UnreadableExplanation.WET, dry);
-				if (effect && !dry && Boolean.TRUE.equals(level.getFovService().visibleByPlayersFOV(coord))) {
+				if (effect && !dry && level.getFovService().visibleByPlayersFOV(coord)) {
 					game.getMessageService().write(game.getMessages().thePotionLiquidSplahesTheWhat(potion, tn, true));
 				}
 				return effect;

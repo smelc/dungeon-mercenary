@@ -118,7 +118,7 @@ public final class MonsterTurnEvent<T> extends TurnEvent<T> {
 				game.putMapsForPlayersOnScreen();
 				// FIXME This is brittle if a death cause is added in tickTurn, that is NOT
 				// poisoning
-				if (Boolean.TRUE.equals(level.getFovService().visibleByPlayersFOV(animate.toCoord())))
+				if (level.getFovService().visibleByPlayersFOV(animate.toCoord()))
 					game.getMessageService().write(game.getGlobal().messages.theFooDiesOfPoisoning(animate));
 				return;
 			}

@@ -23,15 +23,15 @@ public class KongregateAPI implements IKongregateAPI {
 		if (initialized == null) {
 			try {
 				nativeInitialize();
-				initialized = true;
+				initialized = Boolean.TRUE;
 			} catch (Throwable t) {
 				Global.log(Tags.KONGREGATE, "Cannot initialize instance of " + getClass().getSimpleName()
 						+ ". Is kongregate_api.js included in index.html file ? ", t);
-				initialized = false;
+				initialized = Boolean.FALSE;
 			}
 		}
 		assert initialized != null;
-		return initialized;
+		return initialized.booleanValue();
 	}
 
 	@Override
@@ -63,7 +63,7 @@ public class KongregateAPI implements IKongregateAPI {
 	}
 
 	private boolean isReady() {
-		if (initialized == null || !initialized) {
+		if (initialized == null || !initialized.booleanValue()) {
 			Global.errLog(Tags.KONGREGATE,
 					"Uninitialized instance of " + getClass().getSimpleName() + " should not be used");
 			return false;

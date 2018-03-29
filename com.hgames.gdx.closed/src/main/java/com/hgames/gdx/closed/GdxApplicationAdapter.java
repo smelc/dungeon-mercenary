@@ -159,9 +159,10 @@ public final class GdxApplicationAdapter extends ApplicationAdapter {
 							&& properties.containsKey(HPropertiesKeys.PREFERRED_WINDOW_HEIGHT)) {
 						try {
 							final int preferredWidth = Integer
-									.valueOf(properties.getProperty(HPropertiesKeys.PREFERRED_WINDOW_WIDTH));
+									.valueOf(properties.getProperty(HPropertiesKeys.PREFERRED_WINDOW_WIDTH)).intValue();
 							final int preferredHeight = Integer
-									.valueOf(properties.getProperty(HPropertiesKeys.PREFERRED_WINDOW_HEIGHT));
+									.valueOf(properties.getProperty(HPropertiesKeys.PREFERRED_WINDOW_HEIGHT))
+									.intValue();
 							if (width != preferredWidth || height != preferredHeight) {
 								final DisplayMode dm = Gdx.graphics.getDisplayMode();
 								if (preferredWidth <= dm.width && preferredHeight <= dm.height) {

@@ -43,8 +43,7 @@ import squidpony.squidgrid.gui.gdx.UIUtil;
  * 
  * @see ScrollPane
  */
-public abstract class HTextAndChoicesPanel<T extends Color> extends IPanelWithBorder.Skeleton<T>
-		implements HPanel {
+public abstract class HTextAndChoicesPanel<T extends Color> extends IPanelWithBorder.Skeleton<T> implements HPanel {
 
 	protected BitmapFont font;
 
@@ -58,14 +57,13 @@ public abstract class HTextAndChoicesPanel<T extends Color> extends IPanelWithBo
 	protected final Group textAndButtonsGroup;
 
 	/*
-	 * If this type is changed, so should the value assigned to verticalMenu
-	 * below.
+	 * If this type is changed, so should the value assigned to verticalMenu below.
 	 */
 	protected final HorizontalGroup buttonsGroup;
 
 	/**
-	 * The actor whose size is adjusted to the text. When scrolling is required,
-	 * it is bigger than {@link #scrollPane}.
+	 * The actor whose size is adjusted to the text. When scrolling is required, it
+	 * is bigger than {@link #scrollPane}.
 	 */
 	protected final Actor textActor;
 
@@ -125,8 +123,8 @@ public abstract class HTextAndChoicesPanel<T extends Color> extends IPanelWithBo
 	 * This method MUST be called before rendering.
 	 * 
 	 * @param maxHeight
-	 *            The maximum height that the scrollpane can take (equal or
-	 *            smaller than the height of the text actor).
+	 *            The maximum height that the scrollpane can take (equal or smaller
+	 *            than the height of the text actor).
 	 * @param width
 	 *            The width of the scrollpane and the text actor.
 	 * @param textToPut
@@ -157,8 +155,7 @@ public abstract class HTextAndChoicesPanel<T extends Color> extends IPanelWithBo
 			for (String s : toDisplay) {
 				cache.clear();
 				/*
-				 * This doesn't draw to screen, but does the typesetting
-				 * computation
+				 * This doesn't draw to screen, but does the typesetting computation
 				 */
 				final GlyphLayout layout = cache.addText(s, 0, 0, 0, s.length(), width, Align.left, true);
 				totalTextHeight += layout.height;
@@ -184,8 +181,7 @@ public abstract class HTextAndChoicesPanel<T extends Color> extends IPanelWithBo
 				/* Do not consider focus */
 				final IColoredString<T> vanilla = buttonsHelper.presentButton(buttonText, i, false);
 				/* Consider focus */
-				final String now = buttonsHelper
-						.applyMarkup(buttonsHelper.presentButton(buttonText, i, true));
+				final String now = buttonsHelper.applyMarkup(buttonsHelper.presentButton(buttonText, i, true));
 				final HInMenuButton<T> a = new HInMenuButton<T>(vanilla, now,
 						new TextButtonStyle(null, null, null, font), i) {
 
@@ -236,8 +232,7 @@ public abstract class HTextAndChoicesPanel<T extends Color> extends IPanelWithBo
 
 				cache.clear();
 				/*
-				 * This doesn't draw to screen, but does the typesetting
-				 * computation
+				 * This doesn't draw to screen, but does the typesetting computation
 				 */
 				final GlyphLayout layout = cache.addText(now, 0, 0, 0, now.length(), width, Align.center,
 						/* do not wrap */ false);
@@ -251,8 +246,7 @@ public abstract class HTextAndChoicesPanel<T extends Color> extends IPanelWithBo
 				buttonsGroup.padLeft(inBetweenButtons);
 				buttonsGroup.padRight(inBetweenButtons);
 			} else {
-				Global.errLog(Tags.LAYOUT,
-						"Cannot layout instance of " + getClass().getSimpleName() + " well");
+				Global.errLog(Tags.LAYOUT, "Cannot layout instance of " + getClass().getSimpleName() + " well");
 				/* It'll look bad */
 				buttonsGroup.space(0);
 			}
@@ -262,8 +256,8 @@ public abstract class HTextAndChoicesPanel<T extends Color> extends IPanelWithBo
 		final float textAndButtonsHeight;
 		if (totalHeight < maxHeight)
 			/*
-			 * If the widget doesn't consume all height: if 'stretchVertically'
-			 * is set, make it stretch.
+			 * If the widget doesn't consume all height: if 'stretchVertically' is set, make
+			 * it stretch.
 			 */
 			textAndButtonsHeight = stretchVertically ? maxHeight : totalHeight;
 		else
@@ -360,8 +354,7 @@ public abstract class HTextAndChoicesPanel<T extends Color> extends IPanelWithBo
 				if (idx < 0)
 					return;
 				if (nbButtons <= idx) {
-					Global.errLog(Tags.MENUS,
-							"Invalid button index in " + getClass().getSimpleName() + ": " + idx);
+					Global.errLog(Tags.MENUS, "Invalid button index in " + getClass().getSimpleName() + ": " + idx);
 					return;
 				}
 
@@ -409,7 +402,7 @@ public abstract class HTextAndChoicesPanel<T extends Color> extends IPanelWithBo
 			return;
 		}
 
-		if (buttonsHelper.doNotBind != null && buttonsHelper.doNotBind.contains(buttonIndex))
+		if (buttonsHelper.doNotBind != null && buttonsHelper.doNotBind.contains(Integer.valueOf(buttonIndex)))
 			/* Button does nothing */
 			return;
 
@@ -417,8 +410,8 @@ public abstract class HTextAndChoicesPanel<T extends Color> extends IPanelWithBo
 	}
 
 	/*
-	 * This method should not be called directly in this class, call
-	 * selectedButton0 instead.
+	 * This method should not be called directly in this class, call selectedButton0
+	 * instead.
 	 */
 	protected abstract void selectedButton(int buttonIndex);
 
@@ -450,8 +443,8 @@ public abstract class HTextAndChoicesPanel<T extends Color> extends IPanelWithBo
 		final ShapeRenderer sr = getRenderer();
 		if (transformMatrix != null)
 			sr.setTransformMatrix(transformMatrix);
-		UIUtil.drawMarginsAround(sr, a.getX(), a.getY(), a.getWidth(), a.getHeight(),
-				buttonsHelper.buttonBorder, color, borderStyle, 1f, 1f);
+		UIUtil.drawMarginsAround(sr, a.getX(), a.getY(), a.getWidth(), a.getHeight(), buttonsHelper.buttonBorder, color,
+				borderStyle, 1f, 1f);
 	}
 
 }

@@ -132,7 +132,7 @@ public class CrackingStatueRoomCreator<T> extends AbstractSpecialRoomCreator<T> 
 		case PETRIFIED_GARGOYLE:
 			assert callIdx == 0;
 			/* Statue may crack when walking nearby */
-			crackEasily = true;
+			crackEasily = Boolean.TRUE;
 			break;
 		case PETRIFIED_ALLY:
 			assert Ints.inInterval(0, callIdx, 1);
@@ -140,7 +140,7 @@ public class CrackingStatueRoomCreator<T> extends AbstractSpecialRoomCreator<T> 
 				/* Generate negation potion and parchment */
 				return petrifiedAllySecondResult(input, candidate);
 			/* Ally should be freed by throwing a negation potion on it */
-			crackEasily = false;
+			crackEasily = Boolean.FALSE;
 			break;
 		}
 		if (crackEasily == null)
@@ -160,7 +160,7 @@ public class CrackingStatueRoomCreator<T> extends AbstractSpecialRoomCreator<T> 
 				/* Cannot do */
 				return null;
 			final LightLevelPlacement placement = input.getPlacement();
-			final Statue statue = Statue.createStatue(stable, petrified, crackEasily);
+			final Statue statue = Statue.createStatue(stable, petrified, crackEasily.booleanValue());
 			final ArrayList<Coord> internalBorder = pool.obtainALC();
 			try {
 				/* Statues are placed on the border of a Zone */

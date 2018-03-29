@@ -107,9 +107,9 @@ public class KeysInterpretation implements IKeysInterpretation {
 	@Override
 	public/* @Nullable */Boolean isOffset(char c) {
 		if (c == '-')
-			return false;
+			return Boolean.FALSE;
 		else if (c == '+')
-			return true;
+			return Boolean.TRUE;
 		else
 			return null;
 	}

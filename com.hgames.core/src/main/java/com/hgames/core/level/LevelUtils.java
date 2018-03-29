@@ -210,13 +210,8 @@ public class LevelUtils {
 	public static boolean hasLOS(Level<?> level, IAnimate viewer, Coord target) {
 		assert level == viewer.getLevel();
 
-		if (viewer.isPlayer()) {
-			/* Try to use cached data */
-			final Boolean b = level.getFovService().visibleByPlayersFOV(target);
-			if (b != null)
-				return b;
-			/* Fallback */
-		}
+		if (viewer.isPlayer())
+			return level.getFovService().visibleByPlayersFOV(target);
 
 		return viewer.toCoord().distance(target) <= viewer.getSightDistance()
 				&& level.grid.calculateLOS(viewer, target);
@@ -368,8 +363,10 @@ public class LevelUtils {
 		for (IAnimate monster : monsters) {
 			final Level<?> mlevel = monster.getLevel();
 			if (mlevel != level) {
-				Global.errLog(Tags.GAME, monster + " is found in level " + (level == null ? "null" : level.depth)
-						+ ", but it believes being in level " + (mlevel == null ? "null" : mlevel.depth));
+				Global.errLog(Tags.GAME,
+						monster + " is found in level " + (level == null ? "null" : String.valueOf(level.depth))
+								+ ", but it believes being in level "
+								+ (mlevel == null ? "null" : String.valueOf(mlevel.depth)));
 				return false;
 			}
 			final Coord c = monster.toCoord();

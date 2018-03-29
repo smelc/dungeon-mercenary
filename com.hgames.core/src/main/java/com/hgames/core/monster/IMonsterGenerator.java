@@ -226,14 +226,14 @@ public interface IMonsterGenerator extends IMonstersGenerator<MKind, IAnimate> {
 			if (r == null)
 				return 0;
 			else {
-				if (r < 0) {
+				if (r.intValue() < 0) {
 					if (Global.DEBUG)
 						Global.errLog(Tags.GENERATION,
 								"Unexpected state in " + getClass().getSimpleName() + "::likeliness(MKind)");
 					/* recover */
 					return 0;
 				} else
-					return r;
+					return r.intValue();
 			}
 		}
 

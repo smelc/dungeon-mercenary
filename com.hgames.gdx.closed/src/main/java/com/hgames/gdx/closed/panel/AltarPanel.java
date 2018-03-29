@@ -49,17 +49,17 @@ public final class AltarPanel extends StuffPanel {
 		text.add(first);
 		text.add(IColoredString.Impl.create(messages.activate(), c));
 		/*
-		 * Normally this is useless because this panel cannot be opened when
-		 * dead, but being safe.
+		 * Normally this is useless because this panel cannot be opened when dead, but
+		 * being safe.
 		 */
 		final boolean dead = player.isDead();
-		addPredefinedShortcut(text.size(), CommonMenuAction.DESCRIBE.getShortcut());
+		addPredefinedShortcut(Integer.valueOf(text.size()), Character.valueOf(CommonMenuAction.DESCRIBE.getShortcut()));
 		text.add(IColoredString.Impl.create(messages.description(), dead ? hcc.getDisabledButtonColor() : c));
 		text.add(IColoredString.Impl.create(messages.cancel(), c));
 
 		setButtons(text);
 
-		this.alignments = Lists.newUniformArrayList(Align.right, text.size());
+		this.alignments = Lists.newUniformArrayList(Integer.valueOf(Align.right), text.size());
 	}
 
 	@Override
@@ -76,17 +76,17 @@ public final class AltarPanel extends StuffPanel {
 			break;
 		case 2:
 			/* Description */
-			DescriptionPanel.open(game, new DescriptionPanel(
-					game.getGlobal().messages.getDescriptions().describe(altar.ak), game) {
-				@Override
-				protected void atClosing() {
-					final IGameMenusManager mm = game.getMenusManager();
-					/*
-					 * Reopen an instance of AltarPanel when closing description
-					 */
-					mm.openAltarMenu(player, altar);
-				}
-			});
+			DescriptionPanel.open(game,
+					new DescriptionPanel(game.getGlobal().messages.getDescriptions().describe(altar.ak), game) {
+						@Override
+						protected void atClosing() {
+							final IGameMenusManager mm = game.getMenusManager();
+							/*
+							 * Reopen an instance of AltarPanel when closing description
+							 */
+							mm.openAltarMenu(player, altar);
+						}
+					});
 			break;
 		case 3:
 			/* Cancel */

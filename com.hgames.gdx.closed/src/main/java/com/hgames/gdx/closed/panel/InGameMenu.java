@@ -47,12 +47,11 @@ public abstract class InGameMenu extends TightTextMenu<Color> implements HPanel 
 		this.focusColor = hcc.getFocusColor();
 
 		final HAssetManager assetManager = game.gameScreen.getAssetManager();
-		ConcreteTextPanel.installScrollPaneStyle(assetManager, scrollPane, szm.cellPixelsWidth,
-				szm.cellPixelsHeight);
+		ConcreteTextPanel.installScrollPaneStyle(assetManager, scrollPane, szm.cellPixelsWidth, szm.cellPixelsHeight);
 
 		/*
-		 * So that we can always bind 'cancel' to it. It gets removed when
-		 * computing the last button's shortcut.
+		 * So that we can always bind 'cancel' to it. It gets removed when computing the
+		 * last button's shortcut.
 		 */
 		handleCancelShortcut(true);
 
@@ -100,12 +99,11 @@ public abstract class InGameMenu extends TightTextMenu<Color> implements HPanel 
 		if (!text.isEmpty() && focusIndex == -1)
 			/* The first button */
 			focusIndex = getDefaultFocusIndex(text);
-		this.alignments = Lists.newUniformArrayList(Align.right, text.size());
+		this.alignments = Lists.newUniformArrayList(Integer.valueOf(Align.right), text.size());
 		switch (getPanelKind()) {
 		case HELP:
 		case OTHER_NO_INNER_MARGIN:
-			Global.errLog(Tags.MENUS,
-					"Unexpected state in " + getClass().getSimpleName() + " in getBackgroundColor");
+			Global.errLog(Tags.MENUS, "Unexpected state in " + getClass().getSimpleName() + " in getBackgroundColor");
 			//$FALL-THROUGH$
 		case INVENTORY:
 			break;
@@ -116,7 +114,7 @@ public abstract class InGameMenu extends TightTextMenu<Color> implements HPanel 
 		case OTHER:
 			if (!this.alignments.isEmpty())
 				/* Align header to left */
-				this.alignments.set(0, Align.left);
+				this.alignments.set(0, Integer.valueOf(Align.left));
 			break;
 		}
 		super.setButtons(text);
@@ -149,8 +147,7 @@ public abstract class InGameMenu extends TightTextMenu<Color> implements HPanel 
 		case INVENTORY:
 			return hcc.getInventoryBackgroundColor();
 		case OTHER_NO_INNER_MARGIN:
-			Global.errLog(Tags.MENUS,
-					"Unexpected state in " + getClass().getSimpleName() + " in getBackgroundColor");
+			Global.errLog(Tags.MENUS, "Unexpected state in " + getClass().getSimpleName() + " in getBackgroundColor");
 			return hcc.getBlack();
 		case CAST:
 		case DROP:
@@ -168,8 +165,7 @@ public abstract class InGameMenu extends TightTextMenu<Color> implements HPanel 
 			return hcc.getInventoryBorderColor();
 		case HELP:
 		case OTHER_NO_INNER_MARGIN:
-			Global.errLog(Tags.MENUS,
-					"Unexpected state in " + getClass().getSimpleName() + " in getBorderColor");
+			Global.errLog(Tags.MENUS, "Unexpected state in " + getClass().getSimpleName() + " in getBorderColor");
 			return null;
 		case CAST:
 		case DROP:

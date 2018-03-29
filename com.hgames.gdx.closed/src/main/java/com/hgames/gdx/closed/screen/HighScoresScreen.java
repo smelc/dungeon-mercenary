@@ -158,7 +158,7 @@ public class HighScoresScreen extends ScrollPaneScreen<Color, VerticalGroup> {
 				/* Looks like a date I generated */
 				try {
 					text.append(spacing + this.global.messages.achievedOn() + " "
-							+ String.valueOf(Integer.valueOf(pieces.get(0)) + 2000) + "-" + pieces.get(1)
+							+ String.valueOf(pieces.get(0) + 2000) + "-" + pieces.get(1)
 							+ "-" + pieces.get(2), normal);
 				} catch (NumberFormatException exc) {
 					Global.log(Tags.HIGHSCORES, "Badly formed date in highscores: " + date, false);

@@ -10,11 +10,11 @@ import com.hgames.core.IGameMenusManager;
 import com.hgames.core.color.HColorCenter;
 import com.hgames.core.gridelement.IAnimate;
 import com.hgames.core.item.IRunic;
+import com.hgames.core.item.IRunic.RunicKind;
 import com.hgames.core.item.IRunics;
 import com.hgames.core.item.Item;
 import com.hgames.core.item.ItemPresenter;
 import com.hgames.core.item.ItemWithRunics;
-import com.hgames.core.item.IRunic.RunicKind;
 import com.hgames.core.messages.IMessages;
 import com.hgames.gdx.closed.GDXGame;
 import com.hgames.rhogue.Tags;
@@ -66,7 +66,7 @@ public class AddRunicPanel extends AbstractAddRunicPanel {
 
 		this.doNotBind = new HashSet<Integer>();
 		/* Do not bind header */
-		this.doNotBind.add(0);
+		this.doNotBind.add(Integer.valueOf(0));
 
 		InventoryPanel.addUnbindables(this, applicable);
 

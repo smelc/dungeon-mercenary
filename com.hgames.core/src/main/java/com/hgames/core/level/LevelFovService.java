@@ -32,7 +32,7 @@ import squidpony.squidmath.Coord;
  * 
  * @author smelC
  */
-public class LevelFovService<T> implements ILevelFovService {
+public final class LevelFovService<T> implements ILevelFovService {
 
 	private final Level<T> level;
 
@@ -49,13 +49,17 @@ public class LevelFovService<T> implements ILevelFovService {
 	}
 
 	@Override
-	public Boolean visibleByPlayersFOV(Coord c) {
+	public final boolean visibleByPlayersFOV(Coord c) {
 		return visibleByPlayersFOV(c.x, c.y);
 	}
 
 	@Override
-	public Boolean visibleByPlayersFOV(int x, int y) {
-		return playersFOV == null ? null : (DungeonUtility.inLevel(playersFOV, x, y) ? 0 < playersFOV[x][y] : false);
+	public final boolean visibleByPlayersFOV(int x, int y) {
+		if (playersFOV == null)
+			/* No player in this level */
+			return false;
+		else
+			return DungeonUtility.inLevel(playersFOV, x, y) ? 0 < playersFOV[x][y] : false;
 	}
 
 	@Override

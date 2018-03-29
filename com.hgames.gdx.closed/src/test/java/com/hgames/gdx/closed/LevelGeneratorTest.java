@@ -127,7 +127,7 @@ public class LevelGeneratorTest {
 					out.print("Built level " + depth);
 					{
 						/* Print quest summary */
-						final EnumMultiset<QuestKind> qdones = qgen.getDones().get(depth);
+						final EnumMultiset<QuestKind> qdones = qgen.getDones().get(Integer.valueOf(depth));
 						boolean first = true;
 						for (QuestKind qtodo : qtodos) {
 							out.print(" ");
@@ -186,7 +186,7 @@ public class LevelGeneratorTest {
 
 		/* Update questsTracker */
 		{
-			final EnumMultiset<QuestKind> qdones = qgen.getDones().get(depth);
+			final EnumMultiset<QuestKind> qdones = qgen.getDones().get(Integer.valueOf(depth));
 			for (QuestKind qk : qtodos.keySet()) {
 				int[] qtracker = questsTracker.get(qk);
 				if (qtracker == null) {

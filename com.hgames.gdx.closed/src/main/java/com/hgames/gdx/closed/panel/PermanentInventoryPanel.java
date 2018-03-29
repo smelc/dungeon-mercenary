@@ -155,7 +155,7 @@ public class PermanentInventoryPanel extends Actor implements IPermanentInventor
 		for (int i = 0; i < cellsWidth; i++)
 			this.columns.add(new ArrayList<ToDraw>());
 
-		game.getMenusManager().rootPanelIsTemporaryInventory = false;
+		game.getMenusManager().rootPanelIsTemporaryInventory = Boolean.FALSE;
 
 		font.getData().markupEnabled |= true;
 
@@ -440,7 +440,7 @@ public class PermanentInventoryPanel extends Actor implements IPermanentInventor
 			else {
 				setSpellBinding(j, spell);
 				drawSpell(batch, y, spell, j);
-				spellToY.put(spell, y);
+				spellToY.put(spell, Float.valueOf(y));
 			}
 			y -= szm.cellPixelsHeight;
 			j++;
@@ -554,7 +554,7 @@ public class PermanentInventoryPanel extends Actor implements IPermanentInventor
 
 	public void addRunicPopDown(RunicKind rk) {
 		final EnumMap<RunicKind, Integer> map = new EnumMap<RunicKind, Integer>(RunicKind.class);
-		map.put(rk, -1);
+		map.put(rk, Integer.valueOf(-1));
 		doRunicsPopup0(map);
 	}
 
@@ -574,7 +574,7 @@ public class PermanentInventoryPanel extends Actor implements IPermanentInventor
 		}
 		final HColorCenter<Color> hcc = game.getColorCenter();
 		final float lineHeight = font.getLineHeight();
-		addAction(new SpellCoolupAction(hcc.get(color), getX(), y - lineHeight, getWidth(), lineHeight));
+		addAction(new SpellCoolupAction(hcc.get(color), getX(), y.floatValue() - lineHeight, getWidth(), lineHeight));
 	}
 
 	public boolean isActing() {
@@ -758,7 +758,7 @@ public class PermanentInventoryPanel extends Actor implements IPermanentInventor
 		else {
 			final ToDraw td = pool.obtain();
 			td.item = i;
-			td.equipped = equipped;
+			td.equipped = Boolean.valueOf(equipped);
 			final List<ToDraw> column = columns.get(idx);
 			column.add(td);
 			return column.size() < getColumnHeight(false);
@@ -815,7 +815,7 @@ public class PermanentInventoryPanel extends Actor implements IPermanentInventor
 				phantomPosition = Coord.get(index, i);
 			} else {
 				if (!dry) {
-					final Color color = toDraw.equipped && equippedColor != null ? equippedColor
+					final Color color = Boolean.TRUE.equals(toDraw.equipped) && equippedColor != null ? equippedColor
 							: hcc.getFGColor(toDraw.item);
 					final String string = colorize(String.valueOf(toDraw.item.toDraw()), color);
 					font.draw(batch, string, x, y);
@@ -944,11 +944,12 @@ public class PermanentInventoryPanel extends Actor implements IPermanentInventor
 					final RunicKind availableRK = available.getRunicKind();
 					if (!popupDomain.contains(availableRK))
 						continue;
-					Integer toConsume = map.get(availableRK);
-					if (toConsume == null || toConsume == 0)
+					final Integer toConsume = map.get(availableRK);
+					if (toConsume == null || toConsume.intValue() == 0)
 						continue;
 					final List<float[]> target;
-					final boolean growing = 0 < toConsume;
+					final int toConsumeInt = toConsume.intValue();
+					final boolean growing = 0 < toConsumeInt;
 					if (growing) {
 						if (growingTodos == null)
 							growingTodos = new ArrayList<float[]>();
@@ -962,12 +963,12 @@ public class PermanentInventoryPanel extends Actor implements IPermanentInventor
 					final float cury = ypos - (y * szm.cellPixelsHeight);
 					final float[] pos = { curx, cury };
 					target.add(pos);
-					if (toConsume == 1 || toConsume == -1)
+					if (toConsumeInt == 1 || toConsumeInt == -1)
 						/* Done with popups for this runic */
 						map.remove(availableRK);
 					else {
 						/* Still some popups for this runic */
-						map.put(availableRK, toConsume + (growing ? -1 : 1));
+						map.put(availableRK, Integer.valueOf(toConsumeInt + (growing ? -1 : 1)));
 					}
 				}
 			}

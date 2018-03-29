@@ -43,9 +43,9 @@ public final class ItemTeleporter<T> extends ThingTeleporter.FloorTeleporter<T, 
 	protected void addTeleportationInfo(Coord src, Item item, Coord dest) {
 		final IMessages messages = game.getMessages();
 		final ILevelFovService fov = level.getFovService();
-		if (Boolean.TRUE.equals(fov.visibleByPlayersFOV(src)))
+		if (fov.visibleByPlayersFOV(src))
 			toPourInto.addInfo(messages.theThingTeleportsInABlueHaze(true, new ItemNCoord(item, src)));
-		if (Boolean.TRUE.equals(fov.visibleByPlayersFOV(dest)))
+		if (fov.visibleByPlayersFOV(dest))
 			toPourInto.addInfo(messages.theThingTeleportsInABlueHaze(false, new ItemNCoord(item, dest)));
 	}
 

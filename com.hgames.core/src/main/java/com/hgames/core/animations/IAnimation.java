@@ -330,7 +330,7 @@ public interface IAnimation {
 		 * @param subs
 		 */
 		private Sequence(List<? extends IAnimation> subs) {
-			super(AnimationKind.SEQUENCE, computeDuration(subs), /* Irrelevant */ false, subs);
+			super(AnimationKind.SEQUENCE, computeDuration(subs), /* Irrelevant */ Boolean.FALSE, subs);
 		}
 
 		protected static float computeDuration(List<? extends IAnimation> subs) {
@@ -420,11 +420,11 @@ public interface IAnimation {
 			while (init || now != start_) {
 				final Coord c1 = center.translate(now);
 				final IAnimation a1 = level.grid.isInGrid(c1)
-						? new IAnimation.Tint(level, atomDuration, c1, tinter, filterWalls)
+						? new IAnimation.Tint(level, atomDuration, c1, tinter, Boolean.valueOf(filterWalls))
 						: null;
 				final Coord c2 = center.translate(now.opposite());
 				final IAnimation a2 = level.grid.isInGrid(c2)
-						? new IAnimation.Tint(level, atomDuration, c2, tinter, filterWalls)
+						? new IAnimation.Tint(level, atomDuration, c2, tinter, Boolean.valueOf(filterWalls))
 						: null;
 				init &= false;
 				final IAnimation parallel = IAnimation.Parallel.create(a1, a2);
@@ -469,7 +469,7 @@ public interface IAnimation {
 						break;
 				}
 				assert dir != null;
-				subs.add(new Tint(level, atomDuration, center.translate(dir), tinter, false));
+				subs.add(new Tint(level, atomDuration, center.translate(dir), tinter, Boolean.FALSE));
 			}
 			assert subs.size() <= 9;
 			return create(subs);
@@ -506,7 +506,7 @@ public interface IAnimation {
 						break;
 				}
 				assert dir != null;
-				subs.add(new Tint(level, 0.07f, center.translate(dir), tinters[i], filterWalls));
+				subs.add(new Tint(level, 0.07f, center.translate(dir), tinters[i], Boolean.valueOf(filterWalls)));
 				i++;
 			}
 			assert subs.size() <= 9;
@@ -531,7 +531,7 @@ public interface IAnimation {
 			detail.shuffleInPlace(Directions.OUTWARDS);
 
 			/* No delay for the first one: the center */
-			subs.add(new Tint(level, 0f, center, tinter, false));
+			subs.add(new Tint(level, 0f, center, tinter, Boolean.FALSE));
 			int done = 1;
 			for (Direction d : Directions.OUTWARDS) {
 				assert done <= nbSparks;
@@ -561,11 +561,12 @@ public interface IAnimation {
 			final List<Tint> subs = new ArrayList<Tint>(10);
 
 			/* No delay for the first one */
-			subs.add(new Tint(level, 0f, center, detail.getRandomElement(tinters), filterWalls));
+			subs.add(new Tint(level, 0f, center, detail.getRandomElement(tinters), Boolean.valueOf(filterWalls)));
 			final Direction[] dirs = Direction.values();
 			final Direction[] shuffle = new Direction[dirs.length];
 			for (Direction d : detail.shuffle(dirs, shuffle))
-				subs.add(new Tint(level, duration, center.translate(d), detail.getRandomElement(tinters), filterWalls));
+				subs.add(new Tint(level, duration, center.translate(d), detail.getRandomElement(tinters),
+						Boolean.valueOf(filterWalls)));
 			assert subs.size() <= 10;
 			return create(subs);
 		}
@@ -584,7 +585,7 @@ public interface IAnimation {
 	public static final class Parallel extends NAryAnimation {
 
 		protected Parallel(List<? extends IAnimation> subs) {
-			super(AnimationKind.PARALLEL, computeDuration(subs), /* Irrelevant */ false, subs);
+			super(AnimationKind.PARALLEL, computeDuration(subs), /* Irrelevant */ Boolean.FALSE, subs);
 		}
 
 		protected static float computeDuration(List<? extends IAnimation> subs) {
@@ -671,7 +672,7 @@ public interface IAnimation {
 		 * @return A tint with a default duration.
 		 */
 		public static Tint create(Level<?> level, Coord target, IColor tint, boolean filterWalls) {
-			return new Tint(level, target, tint, filterWalls);
+			return new Tint(level, target, tint, Boolean.valueOf(filterWalls));
 		}
 
 		@Override
@@ -704,7 +705,7 @@ public interface IAnimation {
 		 */
 		public Beam(Level<?> level, float duration, Coord start, Coord end, boolean filterFOV, IColor tinter,
 				boolean filterWalls) {
-			super(level, AnimationKind.BEAM, duration, filterWalls);
+			super(level, AnimationKind.BEAM, duration, Boolean.valueOf(filterWalls));
 			this.start = start;
 			this.end = end;
 			this.filterPlayersFOV = filterFOV;
@@ -777,7 +778,7 @@ public interface IAnimation {
 		 * @param tinter
 		 */
 		public Nine(Level<?> level, float duration, Coord center, IColor tinter, boolean filterWalls) {
-			super(level, AnimationKind.NINE, duration, filterWalls);
+			super(level, AnimationKind.NINE, duration, Boolean.valueOf(filterWalls));
 			this.center = center;
 			this.tinter = tinter;
 		}
@@ -801,7 +802,7 @@ public interface IAnimation {
 		 *            Can be negative to indicate that a default value must be used.
 		 */
 		public Nop(float duration) {
-			super(null, AnimationKind.NOP, duration, true);
+			super(null, AnimationKind.NOP, duration, Boolean.TRUE);
 		}
 
 	}
@@ -830,7 +831,7 @@ public interface IAnimation {
 		 *            reference.
 		 */
 		public Breath(Level<?> level, Map<Integer, List<Coord>> distance2Cells, IColor color, boolean filterWalls) {
-			super(level, AnimationKind.BREATH, -1, filterWalls);
+			super(level, AnimationKind.BREATH, -1, Boolean.valueOf(filterWalls));
 			this.distance2Cells = distance2Cells;
 			this.color = color;
 		}
@@ -865,7 +866,7 @@ public interface IAnimation {
 		 */
 		public Slide(Level<?> level, Coord start, char sym, IColor color, Coord end, boolean createLight,
 				float duration) {
-			super(level, AnimationKind.SLIDE, duration, false);
+			super(level, AnimationKind.SLIDE, duration, Boolean.FALSE);
 			this.start = start;
 			this.sym = sym;
 			this.color = color;

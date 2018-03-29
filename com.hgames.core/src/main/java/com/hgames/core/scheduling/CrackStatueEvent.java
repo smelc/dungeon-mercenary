@@ -45,7 +45,7 @@ public final class CrackStatueEvent<T> extends IEvent.Skeleton<T> {
 			boolean msgRightAway) {
 		this(game, level, statue, coord, game.getStableRNG().between(2, 5), trigger, 0);
 
-		if (msgRightAway && Boolean.TRUE.equals(level.getFovService().visibleByPlayersFOV(coord)))
+		if (msgRightAway && level.getFovService().visibleByPlayersFOV(coord))
 			writeMessage();
 	}
 
@@ -88,7 +88,7 @@ public final class CrackStatueEvent<T> extends IEvent.Skeleton<T> {
 		if (doItNow()) {
 			level.destroy(game.getDetailRNG(), DestroyKind.WALL, coord.x, coord.y, FloorTerrain.GRAVAS);
 			Statue.crackStatue(game, level, statue, coord, null);
-		} else if (Boolean.TRUE.equals(level.getFovService().visibleByPlayersFOV(coord))) {
+		} else if (level.getFovService().visibleByPlayersFOV(coord)) {
 			writeMessage();
 		}
 	}

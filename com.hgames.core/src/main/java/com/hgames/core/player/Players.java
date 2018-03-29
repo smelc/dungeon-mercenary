@@ -61,7 +61,7 @@ public class Players {
 		final boolean hack = 1 < depth && Global.DEBUG;
 		final IInventory inventory = Players.createInitialPlayerInventory(stable, hack, clazz, depth);
 		result.setInventory(inventory);
-		if (Boolean.FALSE) {
+		if (Boolean.FALSE.booleanValue()) {
 			inventory.add(Weapons.GREAT_AXE.deepClone());
 			inventory.add(new ArmorImpl(ArmorKind.PLATE, null, false));
 			inventory.add(new ShieldImpl(ShieldKind.HEAVY_METAL_SHIELD, null, false));

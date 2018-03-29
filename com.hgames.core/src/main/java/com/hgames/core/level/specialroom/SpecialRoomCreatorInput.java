@@ -156,7 +156,7 @@ public final class SpecialRoomCreatorInput {
 		Boolean b = isWallDoorEncircled.get(z);
 		if (b != null)
 			/* Computed already */
-			return b;
+			return b.booleanValue();
 		final HashSet<Coord> buffer = pool.obtainSC();
 		try {
 			Zones.externalBorder(z, buffer);
@@ -166,12 +166,12 @@ public final class SpecialRoomCreatorInput {
 					continue;
 				switch (mc.getMapCellKind()) {
 				case CHASM:
-					b = false;
+					b = Boolean.FALSE;
 					break inspect;
 				case FLOOR:
 					final IMapCell.Floor floor = (IMapCell.Floor) mc;
 					if (!floor.hasAttribute(FloorAttribute.DOOR)) {
-						b = false;
+						b = Boolean.FALSE;
 						break inspect;
 					}
 					continue;
@@ -184,10 +184,10 @@ public final class SpecialRoomCreatorInput {
 			pool.freeSC(buffer);
 		}
 		if (b == null)
-			b = true;
+			b = Boolean.TRUE;
 		/* Store result */
 		isWallDoorEncircled.put(z, b);
-		return b;
+		return b.booleanValue();
 	}
 
 	public Set<Coord> getEncirclingDoors(Zone z) {

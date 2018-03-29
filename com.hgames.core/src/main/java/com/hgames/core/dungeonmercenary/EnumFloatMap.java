@@ -26,12 +26,12 @@ final class EnumFloatMap<T extends Enum<T>> implements Serializable {
 
 	float get(T t) {
 		final Float f = map.get(t);
-		return f == null ? 0f : f;
+		return f == null ? 0f : f.floatValue();
 	}
 
 	void add(T t, float f) {
 		final Float inThere = map.get(t);
-		map.put(t, inThere == null ? f : inThere + f);
+		map.put(t, Float.valueOf(inThere == null ? f : inThere.floatValue() + f));
 	}
 
 }

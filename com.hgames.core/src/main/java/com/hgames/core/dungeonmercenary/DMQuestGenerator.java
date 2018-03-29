@@ -55,7 +55,7 @@ class DMQuestGenerator implements IQuestGenerator {
 
 		for (int depth = firstDepth; depth <= lastDepth; depth++) {
 			final EnumMultiset<QuestKind> atThisDepth = EnumMultiset.noneOf(QuestKind.class);
-			todos.put(depth, atThisDepth);
+			todos.put(Integer.valueOf(depth), atThisDepth);
 			for (QuestKind qk : QuestKind.values()) {
 				final int proba = questProbability(grandMix, depth, qk);
 				assert 0 <= proba;
@@ -85,24 +85,25 @@ class DMQuestGenerator implements IQuestGenerator {
 
 	@Override
 	public EnumMultiset<QuestKind> getQuests(int depth) {
-		return todos.get(depth);
+		return todos.get(Integer.valueOf(depth));
 	}
 
 	@Override
-	public void questsDone(int depth, EnumMultiset<QuestKind> donesAtLevel) {
+	public void questsDone(final int depth, EnumMultiset<QuestKind> donesAtLevel) {
+		final Integer odepth = Integer.valueOf(depth);
 		{
 			/* Record in #dones */
-			EnumMultiset<QuestKind> record = dones.get(depth);
+			EnumMultiset<QuestKind> record = dones.get(odepth);
 			if (record == null) {
 				record = EnumMultiset.noneOf(QuestKind.class);
-				dones.put(depth, record);
+				dones.put(odepth, record);
 			}
 			record.union(donesAtLevel);
 		}
 
 		/* Proceed with forwarding for misses */
 
-		final EnumMultiset<QuestKind> objective = todos.get(depth);
+		final EnumMultiset<QuestKind> objective = todos.get(odepth);
 		if (objective == null) {
 			assert false;
 			return;
@@ -117,7 +118,7 @@ class DMQuestGenerator implements IQuestGenerator {
 				}
 			}
 		}
-		final EnumMultiset<QuestKind> nexts = todos.get(depth + 1);
+		final EnumMultiset<QuestKind> nexts = todos.get(Integer.valueOf(depth + 1));
 		if (nexts == null)
 			/* 'depth' is the last level, it's okay */
 			return;

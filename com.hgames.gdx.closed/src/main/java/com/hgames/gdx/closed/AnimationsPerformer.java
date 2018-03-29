@@ -61,8 +61,6 @@ public class AnimationsPerformer implements IAnimationsPerformer {
 
 	protected final List<MoveToAction> mapViewPortDependent;
 
-	private static final Boolean DEBUG = Boolean.TRUE;
-
 	public AnimationsPerformer(GDXGame game) {
 		this.game = game;
 		this.gdxAnimations = new ArrayList<Actor>();
@@ -223,7 +221,7 @@ public class AnimationsPerformer implements IAnimationsPerformer {
 			if (post != null) {
 				registerMustRunnableIfAny(par);
 				final float postDelay = baseDelay + par.getDuration();
-				if (DEBUG)
+				if (Global.DEBUG)
 					Global.infoLog(Tags.ANIMATIONS,
 							"Posting runnable: " + post.toString() + " with delay: " + postDelay);
 				game.mapBGPanel.addAction(delayAction(postDelay, Actions.run(post)));
@@ -245,7 +243,7 @@ public class AnimationsPerformer implements IAnimationsPerformer {
 			if (post != null) {
 				registerMustRunnableIfAny(sequence);
 				assert delay - baseDelay == sequence.getDuration();
-				if (DEBUG)
+				if (Global.DEBUG)
 					Global.infoLog(Tags.ANIMATIONS, "Posting runnable: " + post.toString() + " with delay: " + delay);
 				game.mapBGPanel.addAction(delayAction(delay, Actions.run(post)));
 			}
@@ -367,11 +365,12 @@ public class AnimationsPerformer implements IAnimationsPerformer {
 			application = new ArrayList<CoordNDouble>(approxNbCells);
 			customDelay = new HashMap<>(approxNbCells);
 			for (Map.Entry<Integer, List<Coord>> entry : b.distance2Cells.entrySet()) {
-				final int distance = entry.getKey();
+				final Integer odistance = entry.getKey();
+				final int distance = odistance.intValue();
 				final List<Coord> cs = entry.getValue();
 				for (Coord c : cs) {
 					final float cdelay = distance * 0.15f;
-					customDelay.put(c, cdelay);
+					customDelay.put(c, Float.valueOf(cdelay));
 					application.add(new CoordNDouble(c, 1.0));
 				}
 			}
@@ -449,7 +448,7 @@ public class AnimationsPerformer implements IAnimationsPerformer {
 
 		assert todo.supportFilterWalls();
 		final Boolean fw = todo.filterWalls();
-		if (fw == null || fw)
+		if (fw == null || fw.booleanValue())
 			handleWalls(level, application, fw != null);
 
 		/* Because we mute it below */
@@ -482,7 +481,7 @@ public class AnimationsPerformer implements IAnimationsPerformer {
 					/*
 					 * Using 'abs' here, because 'customDelay' is in terms of 'applications' *keys*
 					 */
-					extraDelay = customDelay.containsKey(abs.c) ? customDelay.get(abs.c) : 0f;
+					extraDelay = customDelay.containsKey(abs.c) ? customDelay.get(abs.c).floatValue() : 0f;
 				final float endingTime = delay + extraDelay + duration;
 				if (max < endingTime) {
 					max = endingTime;
@@ -495,7 +494,7 @@ public class AnimationsPerformer implements IAnimationsPerformer {
 			/* Happens for IAnimation.Nop */
 			if (post != null) {
 				final float postDelay = delay + duration;
-				if (DEBUG)
+				if (Global.DEBUG)
 					Global.infoLog(Tags.ANIMATIONS,
 							"Posting runnable: " + post.toString() + " with delay: " + postDelay);
 				game.mapBGPanel.addAction(delayAction(postDelay, Actions.run(post)));
@@ -522,7 +521,7 @@ public class AnimationsPerformer implements IAnimationsPerformer {
 					/*
 					 * Using 'abs' here, because 'customDelay' is in terms of 'applications' *keys*
 					 */
-					extraDelay = customDelay.containsKey(abs.c) ? customDelay.get(abs.c) : 0f;
+					extraDelay = customDelay.containsKey(abs.c) ? customDelay.get(abs.c).floatValue() : 0f;
 				put(level, abs.c, x, y, tinter, delay + extraDelay, duration, affector,
 						skipTint, lastToTerminate == abs ? post : null);
 			}
@@ -607,8 +606,7 @@ public class AnimationsPerformer implements IAnimationsPerformer {
 		final ILevelFovService fov = level.getFovService();
 		while (it.hasNext()) {
 			final CoordNDouble cnd = it.next();
-			final Boolean b = fov.visibleByPlayersFOV(cnd.c);
-			if (b != null && !b)
+			if (!fov.visibleByPlayersFOV(cnd.c))
 				it.remove();
 		}
 	}

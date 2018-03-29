@@ -86,7 +86,7 @@ class ContactSpecialAttackSolver<T> {
 			cac.addDoNotTellKill(cac.attacked);
 			if (cac.isAttackedVisible())
 				/* Record animation */
-				cac.addAnimation(new IAnimation.Tint(cac.attacked, redish, false));
+				cac.addAnimation(new IAnimation.Tint(cac.attacked, redish, Boolean.FALSE));
 			return true;
 		}
 		case AXE:
@@ -118,7 +118,7 @@ class ContactSpecialAttackSolver<T> {
 						/* An error message was written already */
 						return i < nbp - 1;
 					animations.addFirst(
-							new IAnimation.Tint(level, pushedCoord, IDescriptions.Skeleton.PROTECTION, false));
+							new IAnimation.Tint(level, pushedCoord, IDescriptions.Skeleton.PROTECTION, Boolean.FALSE));
 					cac.addInfo(messages.afraidOfYourSwingTheFooMustBackAway(pushed), null);
 				}
 				/* Special done correctly */
@@ -141,7 +141,7 @@ class ContactSpecialAttackSolver<T> {
 			cac.dealDamage(w, false);
 			if (cac.isAnyVisible()) {
 				cac.addInfo(cac.game.getMessages().youRushOnTheFooAndDealADevastatingBlow(cac.attacked));
-				cac.addAnimation(new IAnimation.Tint(cac.attacker, Potion.TELEPATHY.getIColor(), false));
+				cac.addAnimation(new IAnimation.Tint(cac.attacker, Potion.TELEPATHY.getIColor(), Boolean.FALSE));
 			}
 			return true;
 		}

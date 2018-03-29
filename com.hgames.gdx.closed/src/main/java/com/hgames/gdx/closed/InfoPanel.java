@@ -111,7 +111,7 @@ public class InfoPanel<T extends Color> extends LinesPanel<T> {
 	@Override
 	protected IColoredString<T> transform(IColoredString<T> ics, int ydx) {
 		IColoredString<T> result = hcc.filter(ics);
-		if (Boolean.FALSE)
+		if (Boolean.FALSE.booleanValue())
 			/* Greify */
 			result = greify(result);
 		return result;

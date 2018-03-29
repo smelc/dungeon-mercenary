@@ -154,7 +154,7 @@ public class GDXAltarSolver extends StuffSolver<Color, Altar> {
 				for (T iwr : keys) {
 					text.add(ip.presentIColor(iwr, 1));
 					keysl.add(iwr);
-					unbindable.add(iwr.toDraw());
+					unbindable.add(Character.valueOf(iwr.toDraw()));
 				}
 
 				text.add(IColoredString.Impl.<IColor>create(msgs.cancel(), null));

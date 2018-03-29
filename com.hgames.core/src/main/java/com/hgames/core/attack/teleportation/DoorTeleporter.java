@@ -35,7 +35,7 @@ public class DoorTeleporter<T> extends ThingTeleporter.FloorTeleporter<T, IDoor>
 	@Override
 	protected void addTeleportationInfo(Coord src, IDoor t, Coord dest) {
 		final IMessages messages = game.getMessages();
-		if (Boolean.TRUE.equals(level.getFovService().visibleByPlayersFOV(src)))
+		if (level.getFovService().visibleByPlayersFOV(src))
 			toPourInto.addInfo(messages.theDoorTeleportsInABlueHaze(true));
 	}
 }

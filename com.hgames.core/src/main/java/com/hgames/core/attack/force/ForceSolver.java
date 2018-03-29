@@ -56,20 +56,20 @@ public abstract class ForceSolver<T> extends IAttackSolver.Skeleton<T, IAnimate>
 		case ARMOR:
 		case SHIELD:
 		case WEAPON:
-			forceLevel_ = trigger.getLevel(RunicKind.FORCE);
+			forceLevel_ = Integer.valueOf(trigger.getLevel(RunicKind.FORCE));
 			break;
 		case SPELL:
 			final Spell s = (Spell) trigger;
-			forceLevel_ = s.getSpellKind() == SpellKind.FORCE ? s.getEffectiveLevel() : 0;
+			forceLevel_ = Integer.valueOf(s.getSpellKind() == SpellKind.FORCE ? s.getEffectiveLevel() : 0);
 			break;
 		case RING:
 			Global.errLog(Tags.GAME, "Ring " + trigger + " shouldn't be a trigger of force");
-			forceLevel_ = 0;
+			forceLevel_ = Integer.valueOf(0);
 			break;
 		}
 		if (forceLevel_ == null)
 			throw Utils.newUnmatchedISE(trigger.getIWRKind());
-		this.forceLevel = forceLevel_;
+		this.forceLevel = forceLevel_.intValue();
 		if (this.forceLevel <= 0)
 			Global.errLog(Tags.COMBAT, "Building a useless instance of " + getClass().getSimpleName());
 	}
@@ -491,7 +491,7 @@ public abstract class ForceSolver<T> extends IAttackSolver.Skeleton<T, IAnimate>
 					Global.infoLog(Tags.GAME, m + " falls from the level at " + dst);
 				game.getMoveService().makeFallToNextLevel(level, m, dst, src);
 				level.getEventHandler().fiddle(game, level, src, fiddled, null);
-				if (Boolean.TRUE.equals(level.getFovService().visibleByPlayersFOV(src)))
+				if (level.getFovService().visibleByPlayersFOV(src))
 					addInfo(game.getMessages().theWhatFallsIntoTheChasm(m, false));
 				return true;
 			} catch (PlayerChangeLevelException e) {

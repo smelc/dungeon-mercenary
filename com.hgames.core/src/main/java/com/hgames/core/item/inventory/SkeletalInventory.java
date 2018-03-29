@@ -625,7 +625,7 @@ public abstract class SkeletalInventory implements IInventory {
 			for (int i = 0; i < wornRings.length; i++) {
 				final Ring worn = wornRings[i];
 				if (r == worn)
-					return isRightHandRingIndex(i);
+					return Boolean.valueOf(isRightHandRingIndex(i));
 			}
 			return null;
 		}

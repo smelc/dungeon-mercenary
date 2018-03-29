@@ -672,7 +672,7 @@ public final class GDXGame extends Game<Color> {
 		menus.showSuggestion(text);
 	}
 
-	public void handleCellSizeOffset(Boolean offset) {
+	public void handleCellSizeOffset(boolean offset) {
 		/* Change size */
 		final SizeManager novel = sizeManager.clone(offset);
 
@@ -1238,7 +1238,7 @@ public final class GDXGame extends Game<Color> {
 
 				final ILevelFovService fovService = current.getFovService();
 				// Do not draw if not in FOV of players
-				final boolean visible = Boolean.TRUE.equals(fovService.visibleByPlayersFOV(cellCenter));
+				final boolean visible = fovService.visibleByPlayersFOV(cellCenter);
 				actor.setVisible(visible);
 
 				if (affector != null) {
@@ -1253,7 +1253,7 @@ public final class GDXGame extends Game<Color> {
 				final IAnimationsPerformer aperformer = getAnimationsPerformer();
 				for (Direction dir : Direction.OUTWARDS) {
 					final Coord around = cellCenter.translate(dir);
-					if (lit.add(around) && Boolean.TRUE.equals(fovService.visibleByPlayersFOV(around))) {
+					if (lit.add(around) && fovService.visibleByPlayersFOV(around)) {
 						/* Cell wasn't lit yet */
 						aperformer.enqueueAnimation(new IAnimation.Tint(current, 0.2f, around, tint, null));
 					}

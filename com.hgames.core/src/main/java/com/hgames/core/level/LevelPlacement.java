@@ -232,13 +232,14 @@ public class LevelPlacement extends LightLevelPlacement {
 		int placed = 0;
 		for (ForgeKind fk : ForgeKind.values()) {
 			Integer nb = forges.get(fk);
-			if (nb == null || nb == 0)
+			if (nb == null || nb.intValue() == 0)
 				continue;
-			requested += nb;
-			while (1 <= nb) {
+			int inb = nb.intValue();
+			requested += inb;
+			while (1 <= inb) {
 				if (placeForge(fk, null, false))
 					placed += 1;
-				nb--;
+				inb--;
 			}
 		}
 		if (0 < requested && Global.DEBUG) {

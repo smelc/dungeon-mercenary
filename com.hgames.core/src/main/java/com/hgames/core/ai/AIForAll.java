@@ -306,8 +306,7 @@ public abstract class AIForAll<T> extends SkeletalAI<IAnimate> {
 				final boolean done = level.move(game, animate, smDest);
 				assert done;
 				if (done) {
-					final boolean visible = Boolean.TRUE
-							.equals(level.getFovService().visibleByPlayersFOV(animate.getX(), animate.getY()));
+					final boolean visible = level.getFovService().visibleByPlayersFOV(animate.getX(), animate.getY());
 					if (visible) {
 						final IMessageService ms = game.getMessageService();
 						final IMessages msgs = game.getMessages();
@@ -321,8 +320,8 @@ public abstract class AIForAll<T> extends SkeletalAI<IAnimate> {
 						}
 
 						final List<Coord> copy = new ArrayList<Coord>(SPECIAL_MOVE_PATH);
-						game.getAnimationsPerformer().enqueueAnimation(new IAnimation.Path(level, false, copy, true,
-								EffectKind.DASH_COOLDOWN.toColor(1, EffectColorClient.TINT)));
+						game.getAnimationsPerformer().enqueueAnimation(new IAnimation.Path(level, Boolean.FALSE, copy,
+								true, EffectKind.DASH_COOLDOWN.toColor(1, EffectColorClient.TINT)));
 					}
 					attrs.addTemporaryEffect(EffectKind.DASH_COOLDOWN, -1);
 					dest = smDest;
@@ -1303,7 +1302,7 @@ public abstract class AIForAll<T> extends SkeletalAI<IAnimate> {
 		final Set<Integer> seen = new HashSet<Integer>();
 		for (Potion pk : Potion.values()) {
 			final int priority = drinkPriority(pk);
-			if (!seen.add(priority))
+			if (!seen.add(Integer.valueOf(priority)))
 				return false;
 		}
 		return true;

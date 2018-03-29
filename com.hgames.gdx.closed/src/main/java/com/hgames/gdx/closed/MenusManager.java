@@ -200,7 +200,7 @@ public class MenusManager implements IGameMenusManager, AchievementsRecordingHan
 				/* Nothing to do */
 				return;
 
-			rootPanelIsTemporaryInventory = true;
+			rootPanelIsTemporaryInventory = Boolean.TRUE;
 
 			final HColorCenter<Color> colorCenter = game.getColorCenter();
 

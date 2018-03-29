@@ -126,7 +126,7 @@ public class SkeletalButtonsMenu<T> {
 	public void addDoNotBind(int idx) {
 		if (this.doNotBind == null)
 			this.doNotBind = new HashSet<>();
-		this.doNotBind.add(idx);
+		this.doNotBind.add(Integer.valueOf(idx));
 	}
 
 	/**
@@ -138,21 +138,21 @@ public class SkeletalButtonsMenu<T> {
 	public void addPredefinedShortcut(Integer buttonIndex, Character shortcut) {
 		if (predefinedShortcuts == null)
 			predefinedShortcuts = new HashMap<Integer, Character>();
-		final Character normalized = Character.toLowerCase(shortcut);
+		final Character normalized = Character.valueOf(Character.toLowerCase(shortcut.charValue()));
 		final Character inThere = predefinedShortcuts.put(buttonIndex, normalized);
 		if (inThere != null && !inThere.equals(normalized)) {
 			System.err.println(
 					"Changing shortcut assigned to button #" + buttonIndex + ": " + inThere + "->" + normalized);
-			removeUnbindable(inThere);
+			removeUnbindable(inThere.charValue());
 		}
 		// So that another entry won't use it
-		addUnbindable(normalized);
+		addUnbindable(normalized.charValue());
 	}
 
 	public void addUnbindable(char c) {
 		if (this.unbindable == null)
 			this.unbindable = new HashSet<>();
-		this.unbindable.add(Character.toLowerCase(c));
+		this.unbindable.add(Character.valueOf(Character.toLowerCase(c)));
 	}
 
 	public void addUnbindable(char[] cs) {
@@ -161,13 +161,13 @@ public class SkeletalButtonsMenu<T> {
 		if (this.unbindable == null)
 			this.unbindable = new HashSet<>();
 		for (char c : cs)
-			this.unbindable.add(Character.toLowerCase(c));
+			this.unbindable.add(Character.valueOf(Character.toLowerCase(c)));
 	}
 
 	public boolean removeUnbindable(char c) {
 		if (this.unbindable == null)
 			return false;
-		return this.unbindable.remove(Character.toLowerCase(c));
+		return this.unbindable.remove(Character.valueOf(Character.toLowerCase(c)));
 	}
 
 	/** This method contributes shortcuts */
@@ -231,7 +231,7 @@ public class SkeletalButtonsMenu<T> {
 			return -1;
 		current = incrementIndex(current, prev);
 		while (current != focusIndex && 0 <= current && current < nbb) {
-			if (doNotBind == null || !doNotBind.contains(current))
+			if (doNotBind == null || !doNotBind.contains(Integer.valueOf(current)))
 				return current;
 			current = incrementIndex(current, prev);
 		}
@@ -257,7 +257,7 @@ public class SkeletalButtonsMenu<T> {
 			return -1;
 		current = incrementIndex(current, prev, cycle);
 		while (current != focusIndex && 0 <= current && current < nbb) {
-			if (doNotBind == null || !doNotBind.contains(current))
+			if (doNotBind == null || !doNotBind.contains(Integer.valueOf(current)))
 				return current;
 			current = incrementIndex(current, prev, cycle);
 		}
@@ -276,7 +276,7 @@ public class SkeletalButtonsMenu<T> {
 		int current = up ? 0 : nbb - 1;
 		final int inc = up ? 1 : -1;
 		while (0 <= current && current < nbb) {
-			if (doNotBind == null || !doNotBind.contains(current))
+			if (doNotBind == null || !doNotBind.contains(Integer.valueOf(current)))
 				return current;
 			current += inc;
 		}
@@ -301,10 +301,11 @@ public class SkeletalButtonsMenu<T> {
 
 		IColoredString<T> result = in;
 
-		if (shortcuts != null && shortcuts.values().contains(buttonIndex) && shortcutCharacterColor != null) {
+		if (shortcuts != null && shortcuts.values().contains(Integer.valueOf(buttonIndex))
+				&& shortcutCharacterColor != null) {
 			/* This button has a shortcut, let's show it with a color */
-			final Character character = stuctrohs.get(buttonIndex);
-			final int index = ics.toString().indexOf(character);
+			final Character character = stuctrohs.get(Integer.valueOf(buttonIndex));
+			final int index = ics.toString().indexOf(character.charValue());
 			assert 0 <= index : "Character '" + character + "' not found in " + ics.toString();
 			if (0 <= index) {
 				/* Make a defensive copy */
@@ -331,7 +332,7 @@ public class SkeletalButtonsMenu<T> {
 
 	protected boolean canBeShortcut(char c, boolean checkUnbindable) {
 		final char lc = Character.toLowerCase(c);
-		if (checkUnbindable && unbindable != null && unbindable.contains(lc))
+		if (checkUnbindable && unbindable != null && unbindable.contains(Character.valueOf(lc)))
 			return false;
 		if (vimShortcuts && (verticalMenu && (c == 'k' || c == 'j') || (!verticalMenu && (c == 'h' || c == 'l'))))
 			return false;
@@ -345,7 +346,7 @@ public class SkeletalButtonsMenu<T> {
 	 */
 	protected void contributeShortcut(IColoredString<T> text, int buttonIndex) {
 		assert 0 <= buttonIndex && buttonIndex < buttons.size();
-		if (shortcutCharacterColor == null || (doNotBind != null && doNotBind.contains(buttonIndex)))
+		if (shortcutCharacterColor == null || (doNotBind != null && doNotBind.contains(Integer.valueOf(buttonIndex))))
 			/*
 			 * Shortcuts are disabled or no shortcut should be put on this button
 			 */
@@ -356,14 +357,14 @@ public class SkeletalButtonsMenu<T> {
 			assert stuctrohs == null;
 			stuctrohs = new HashMap<>();
 		}
-		if (stuctrohs != null && stuctrohs.containsKey(buttonIndex))
+		if (stuctrohs != null && stuctrohs.containsKey(Integer.valueOf(buttonIndex)))
 			/* Done already */
 			return;
 
 		final Set<Character> boundAlready = shortcuts.keySet();
 
-		if (predefinedShortcuts != null && predefinedShortcuts.containsKey(buttonIndex)) {
-			final char root = predefinedShortcuts.get(buttonIndex);
+		if (predefinedShortcuts != null && predefinedShortcuts.containsKey(Integer.valueOf(buttonIndex))) {
+			final char root = predefinedShortcuts.get(Integer.valueOf(buttonIndex)).charValue();
 			final char low = Character.toLowerCase(root);
 			final char up = Character.toUpperCase(root);
 			final String string = text.toString();
@@ -374,8 +375,10 @@ public class SkeletalButtonsMenu<T> {
 			if (goodLow || goodUp) {
 				/* Can do */
 				final char appearing = goodLow && goodUp ? (lowIndex < upIndex ? low : up) : goodLow ? low : up;
-				shortcuts.put(low, buttonIndex); // This map requires the lowercase character
-				stuctrohs.put(buttonIndex, appearing); // This map requires the character that actually appears
+				// This map requires the lowercase character
+				shortcuts.put(Character.valueOf(low), Integer.valueOf(buttonIndex));
+				// This map requires the character that actually appears
+				stuctrohs.put(Integer.valueOf(buttonIndex), Character.valueOf(appearing));
 				Global.infoLog(Tags.INPUT,
 						"Binding predefined shortcut: " + appearing + " to button at index " + buttonIndex);
 				return;
@@ -388,13 +391,13 @@ public class SkeletalButtonsMenu<T> {
 			for (int i = 0; i < len; i++) {
 				final char root = s.charAt(i);
 				final char char_ = Character.toLowerCase(root);
-				if (boundAlready.contains(char_))
+				if (boundAlready.contains(Character.valueOf(char_)))
 					continue;
 				if (!canBeShortcut(char_, true))
 					continue;
 				/* Can do */
-				shortcuts.put(char_, buttonIndex);
-				stuctrohs.put(buttonIndex, root);
+				shortcuts.put(Character.valueOf(char_), Integer.valueOf(buttonIndex));
+				stuctrohs.put(Integer.valueOf(buttonIndex), Character.valueOf(root));
 				return;
 			}
 		}

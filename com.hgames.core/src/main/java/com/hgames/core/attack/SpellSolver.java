@@ -384,7 +384,7 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 		for (CoordNDouble cnd : area) {
 			final Coord c = cnd.c;
 			final double dist = c.distance(attackerc);
-			final int d = (int) Math.floor(dist);
+			final Integer d = Integer.valueOf((int) Math.floor(dist));
 			List<Coord> list = distance2Cells.get(d);
 			if (list == null) {
 				list = new ArrayList<Coord>();
@@ -559,8 +559,7 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 		final boolean result = player ? true : 0 < drained;
 		if (!result)
 			return false;
-		final boolean targetVisible = Boolean.TRUE
-				.equals(attackerLevel.getFovService().visibleByPlayersFOV(targetCoord));
+		final boolean targetVisible = attackerLevel.getFovService().visibleByPlayersFOV(targetCoord);
 		if (targetVisible) {
 			final IAnimation animation = IAnimation.Sequence.createNineCircleGradient(attackerLevel, targetCoord,
 					spell.getSpellKind().getIColor(SpellColorClient.BEAM_OR_TINT), Colors.WHITE, false);
@@ -683,7 +682,8 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 				.setHealth(Math.min(currentHealth + SpellKind.getHealthAmount(spell.getEffectiveLevel()), fullHealth));
 		final int healthAfter = spellTarget.getHealth();
 		assert healthAfter <= fullHealth;
-		final IAnimation pre = visibleByPlayersFOV(attacker) ? new IAnimation.Tint(attacker, icolor, false) : null;
+		final IAnimation pre = visibleByPlayersFOV(attacker) ? new IAnimation.Tint(attacker, icolor, Boolean.FALSE)
+				: null;
 		final IAnimation post;
 		final IAnimationsPerformer animationsPerformer = game.getAnimationsPerformer();
 		if (visibleByPlayersFOV(spellTarget)) {
@@ -902,7 +902,7 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 		final IWeaponDamage dmg = LightningSolver.getLightningDamage(spell.getEffectiveLevel());
 		doDamages(attacker, animate, dmg.deal(game.getStableRNG()), false);
 		final boolean dies = animate.isDead();
-		if (level != null && Boolean.TRUE.equals(level.getFovService().visibleByPlayersFOV(animate.toCoord())))
+		if (level != null && level.getFovService().visibleByPlayersFOV(animate.toCoord()))
 			addInfo(game.getMessages().isHitByALightning(animate, dies));
 		if (dies)
 			addDoNotTellKill(animate);
@@ -1071,7 +1071,7 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 		final IAnimate filteredAttacker = filterByPlayersVisibility(attacker);
 		/* And record an animation, if raised monster visible */
 		final Coord skeleton_c = skeleton.toCoord();
-		final boolean skeletonVisible = Boolean.TRUE.equals(level.getFovService().visibleByPlayersFOV(skeleton_c));
+		final boolean skeletonVisible = level.getFovService().visibleByPlayersFOV(skeleton_c);
 		if (filteredAttacker != null || skeletonVisible)
 			addInfo(game.getMessages().wavesHisHandAndAFooAppear(filteredAttacker,
 					skeletonVisible ? skeleton.getMonsterKind() : null), null);
@@ -1307,7 +1307,7 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 	private void addTeleportationAnimation(Coord c) {
 		if (attacker.hasLevel())
 			addAnimation(new IAnimation.Tint(attacker, c,
-					SpellKind.TELEPORTATION.getIColor(SpellColorClient.BEAM_OR_TINT), false));
+					SpellKind.TELEPORTATION.getIColor(SpellColorClient.BEAM_OR_TINT), Boolean.FALSE));
 		else
 			assert false;
 	}
@@ -1670,7 +1670,7 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 		}
 		final IAnimation animation;
 		if (start.equals(end))
-			animation = new IAnimation.Tint(level, end, color, false);
+			animation = new IAnimation.Tint(level, end, color, Boolean.FALSE);
 		else {
 			/* To avoid including the caster in the beam */
 			final Coord shiftedStart = start.translate(Direction.toGoTo(start, end));

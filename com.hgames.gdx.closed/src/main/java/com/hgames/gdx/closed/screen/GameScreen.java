@@ -336,8 +336,8 @@ public class GameScreen extends AbstractScreen<Color> {
 			text.add(IColoredString.Impl.<Color>create());
 
 			for (MKind mk : MKind.values()) {
-				final Integer value = killList == null ? 0 : killList.count(mk);
-				if (value == null || value <= 0)
+				final int value = killList == null ? 0 : killList.count(mk);
+				if (value <= 0)
 					continue;
 				final IColoredString<Color> buf = IColoredString.Impl.create();
 				/* Cannot indent, as IColoredString's wrapping eats spaces */

@@ -120,7 +120,7 @@ public class DMLevelGenerator<T> implements LevelGenerator<T> {
 		/* 1/8 chance */
 		this.goblinBridgeAtDepth5 = !headless && stable.nextInt(8) == 0;
 		// TODO CH Make these dragons sleepy to replug this level
-		this.dragonsDenAtPenUltimateDepth = Boolean.FALSE && !headless;
+		this.dragonsDenAtPenUltimateDepth = Boolean.FALSE.booleanValue() && !headless;
 
 		this.img = new DMNewNewMonsterGenerator(stable);
 		if (mastersOfficeAtDepth3)
@@ -404,11 +404,11 @@ public class DMLevelGenerator<T> implements LevelGenerator<T> {
 	public EnumMap<ForgeKind, Integer> getForges(int depth) {
 		final EnumMap<ForgeKind, Integer> result = new EnumMap<ForgeKind, Integer>(ForgeKind.class);
 		if (depth == Level.STARTING_DEPTH) {
-			result.put(ForgeKind.HUMAN_FORGE, 1);
+			result.put(ForgeKind.HUMAN_FORGE, Integer.valueOf(1));
 		} else {
 			if (0 == stable.nextInt(8)) {
 				/* 1/8 chance to have a forge */
-				result.put(stable.getRandomElement(ForgeKind.values()), 1);
+				result.put(stable.getRandomElement(ForgeKind.values()), Integer.valueOf(1));
 			}
 		}
 		return result;

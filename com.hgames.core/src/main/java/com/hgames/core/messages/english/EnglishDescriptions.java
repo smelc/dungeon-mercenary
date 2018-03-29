@@ -555,7 +555,7 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 			buf.append(".", null);
 		}
 		final Armor next = ((Armor) a.addToRunicKindLevel(RunicKind.VANILLA, 1));
-		if (IAttackSolver.Skeleton.ARMOR_DECREASES_HIT_PROBABILITY) {
+		if (IAttackSolver.Skeleton.ARMOR_DECREASES_HIT_PROBABILITY.booleanValue()) {
 			buf.append(" ", null);
 			describeArmorOrShieldHitProbaFromDefenseBoost(buf, totalDefense, next, a, true, false);
 		} else {
@@ -978,7 +978,8 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 		final int dashMalusValue = MoveOption.dashMalus(aos);
 		final boolean dashMalus = 0 < dashMalusValue;
 		boolean some = false;
-		if (aos.getIWRKind() == ItemWithRunicKind.ARMOR && !IAttackSolver.Skeleton.ARMOR_DECREASES_HIT_PROBABILITY) {
+		if (aos.getIWRKind() == ItemWithRunicKind.ARMOR
+				&& !IAttackSolver.Skeleton.ARMOR_DECREASES_HIT_PROBABILITY.booleanValue()) {
 			final Armor a = (Armor) aos;
 			final int evasionMalus = a.getArmorKind().getEvasionMalus();
 			if (0 < evasionMalus) {
@@ -1226,7 +1227,7 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 		final int boost = aos.getVanillaLevel();
 		final ArmorOrShield vanillaLess = (ArmorOrShield) aos.addToRunicKindLevel(RunicKind.VANILLA, -boost);
 		final boolean shield = aos.getItemKind() == ItemKind.SHIELD;
-		if (IAttackSolver.Skeleton.ARMOR_DECREASES_HIT_PROBABILITY || shield) {
+		if (IAttackSolver.Skeleton.ARMOR_DECREASES_HIT_PROBABILITY.booleanValue() || shield) {
 			final int hm = getHitProbaReduction(totalDefense);
 			if (0 < hm) {
 				buf.append(" reduces ");
@@ -1396,7 +1397,7 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 			buf.appendInt(nbnv, POSITIVE);
 			buf.append(" different runics. Every runic can trigger when ", null);
 			if (armorOrShield) {
-				if (IAttackSolver.Skeleton.ARMOR_DECREASES_HIT_PROBABILITY) {
+				if (IAttackSolver.Skeleton.ARMOR_DECREASES_HIT_PROBABILITY.booleanValue()) {
 					buf.append("your armor");
 					buf.append(" blocks a hit", DAMAGE);
 				} else {
@@ -1425,7 +1426,7 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 			describeRunicsProbability(buf, level, rk);
 			if (nbnv == 1) {
 				if (armorOrShield) {
-					if (IAttackSolver.Skeleton.ARMOR_DECREASES_HIT_PROBABILITY) {
+					if (IAttackSolver.Skeleton.ARMOR_DECREASES_HIT_PROBABILITY.booleanValue()) {
 						buf.append(" when your armor ", null);
 						buf.append("is hit", DAMAGE);
 					} else {
@@ -1712,11 +1713,13 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 
 	void describeArmorOrShieldVanillaBoost(String prefix, IColoredString<IColor> buf, ArmorOrShield aos, String verb,
 			boolean showBoostDiff) {
-		if (IAttackSolver.Skeleton.ARMOR_DECREASES_HIT_PROBABILITY || aos.getItemKind() == ItemKind.SHIELD)
+		if (IAttackSolver.Skeleton.ARMOR_DECREASES_HIT_PROBABILITY.booleanValue()
+				|| aos.getItemKind() == ItemKind.SHIELD)
 			describeArmorOrShieldHitProbaFromDefenseBoost(prefix, buf, aos.getTotalDefense(),
 					(ArmorOrShield) aos.addToRunicKindLevel(RunicKind.VANILLA, 1), verb, aos, showBoostDiff);
 		else {
-			assert aos.getItemKind() == ItemKind.ARMOR && !IAttackSolver.Skeleton.ARMOR_DECREASES_HIT_PROBABILITY;
+			assert aos.getItemKind() == ItemKind.ARMOR
+					&& !IAttackSolver.Skeleton.ARMOR_DECREASES_HIT_PROBABILITY.booleanValue();
 			buf.append(prefix + " " + verb + " reduce ", null);
 			buf.append("the damage you suffer when hit ", null);
 			final Armor next = (Armor) ((Armor) aos).addToRunicKindLevel(RunicKind.VANILLA, 1);

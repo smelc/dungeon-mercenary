@@ -172,7 +172,7 @@ class GameSolveService<T> extends SkeletalSolver {
 					if (atoms == null)
 						atoms = Lists.newArrayList();
 					final IAnimation atom = new IAnimation.Tint(level,
-							IAnimation.Sequence.DEFAULT_NINE_SPARKS_ATOM_DURATION, neighbor, color, false);
+							IAnimation.Sequence.DEFAULT_NINE_SPARKS_ATOM_DURATION, neighbor, color, Boolean.FALSE);
 					/* We could write the message with a postcondition but I don't bother */
 					atoms.add(atom);
 				}

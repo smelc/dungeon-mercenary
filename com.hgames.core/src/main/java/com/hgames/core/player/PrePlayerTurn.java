@@ -129,8 +129,9 @@ public class PrePlayerTurn<T> {
 			if (lifeOrHealth == null) {
 				Global.log(Tags.GAME, "Unexpected state when suggesting to drink a life or health pot", true);
 			} else {
-				text.add(suggestions.getLifeOrHealthSuggestion(lifeOrHealth,
-						hcc.get((lifeOrHealth ? Potion.LIFE : Potion.HEALTH).getIColor())));
+				final boolean lifeOrHealthb = lifeOrHealth.booleanValue();
+				text.add(suggestions.getLifeOrHealthSuggestion(lifeOrHealthb,
+						hcc.get((lifeOrHealthb ? Potion.LIFE : Potion.HEALTH).getIColor())));
 			}
 			break;
 		}
@@ -223,13 +224,13 @@ public class PrePlayerTurn<T> {
 				final IMapCell.ChasmOrFloor stack = (IMapCell.ChasmOrFloor) sge;
 				final IAnimate walker = stack.getWalker();
 				if (inDangerOfMonster(player, walker))
-					return true;
+					return Boolean.TRUE;
 				continue;
 			case WALL:
 				continue;
 			}
 		}
-		return false;
+		return Boolean.FALSE;
 	}
 
 	private static boolean inDangerOfMonster(IAnimate player, /* @Nullable */ IAnimate other) {
@@ -277,9 +278,9 @@ public class PrePlayerTurn<T> {
 			return null;
 		/* Prefer suggesting health over life, hence health first */
 		if (0 < inventory.count(Potion.HEALTH))
-			return false;
+			return Boolean.FALSE;
 		else if (0 < inventory.count(Potion.LIFE))
-			return true;
+			return Boolean.TRUE;
 		return null;
 	}
 
@@ -302,7 +303,7 @@ public class PrePlayerTurn<T> {
 		if (firstWork) {
 			if (secondWork) {
 				/* We need the exact Alt */
-				return first.getWeaponKind() == WeaponKind.DAGGER;
+				return Boolean.valueOf(first.getWeaponKind() == WeaponKind.DAGGER);
 			} else
 				/* Any alt will work */
 				return null;

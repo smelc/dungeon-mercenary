@@ -28,7 +28,7 @@ public class EnglishSuggestions implements ISuggestions {
 		result.append(": press ", null);
 		if (rightOrLeftAltOrAny == null)
 			result.append(" Alt ", null);
-		else if (rightOrLeftAltOrAny)
+		else if (rightOrLeftAltOrAny.booleanValue())
 			result.append("right Alt", null);
 		else
 			result.append("left Alt", null);

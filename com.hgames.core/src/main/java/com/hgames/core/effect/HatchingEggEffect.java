@@ -88,7 +88,7 @@ public class HatchingEggEffect extends Effect {
 		/* Record deletion */
 		holder.setLevel(null);
 		final IMessageService ms = game.getMessageService();
-		if (Boolean.TRUE.equals(level.getFovService().visibleByPlayersFOV(coord)))
+		if (level.getFovService().visibleByPlayersFOV(coord))
 			ms.write(game.getMessages().theEggHatchesAndAFooAppears(replacer));
 		return true;
 	}

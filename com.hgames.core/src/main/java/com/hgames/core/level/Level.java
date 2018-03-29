@@ -932,17 +932,17 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 		boolean doorBefore = false;
 		switch (before.getMapCellKind()) {
 		case CHASM:
-			chasmBefore_ = true;
-			floorBefore_ = false;
+			chasmBefore_ = Boolean.TRUE;
+			floorBefore_ = Boolean.FALSE;
 			break;
 		case FLOOR:
-			chasmBefore_ = false;
-			floorBefore_ = true;
+			chasmBefore_ = Boolean.FALSE;
+			floorBefore_ = Boolean.TRUE;
 			doorBefore = ((IMapCell.Floor) before).hasAttribute(FloorAttribute.DOOR);
 			break;
 		case WALL:
-			chasmBefore_ = false;
-			floorBefore_ = false;
+			chasmBefore_ = Boolean.FALSE;
+			floorBefore_ = Boolean.FALSE;
 			break;
 		}
 
@@ -950,8 +950,8 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 		if (!done)
 			return;
 
-		final boolean chasmBefore = chasmBefore_;
-		final boolean floorBefore = floorBefore_;
+		final boolean chasmBefore = chasmBefore_.booleanValue();
+		final boolean floorBefore = floorBefore_.booleanValue();
 
 		final DungeonSymbol rms = novel.toRawMapSymbol();
 		updateRawMap(x, y, rms);
@@ -1569,9 +1569,9 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 
 	public Boolean isStartOrExit(Coord c) {
 		if (c.equals(start))
-			return true;
+			return Boolean.TRUE;
 		else if (c.equals(exit))
-			return false;
+			return Boolean.FALSE;
 		else
 			return null;
 	}
@@ -1656,7 +1656,7 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 			}
 		}
 
-		if (gmap.hasChasm() && /* coz color is like empty BG for now */ Boolean.FALSE) {
+		if (gmap.hasChasm() && /* coz color is like empty BG for now */ Boolean.FALSE.booleanValue()) {
 			/* Mark border of chasms */
 
 			/* A buffer shared between loop rolls */

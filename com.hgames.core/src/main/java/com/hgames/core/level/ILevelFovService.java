@@ -25,8 +25,7 @@ public interface ILevelFovService {
 	 * @return {@code true} if {@code c} is visible by players (using the latest
 	 *         FOV), {@code false} if no; {@code null} if unknown.
 	 */
-	// FIXME CH I should check that the level's player is the receiving level
-	public Boolean visibleByPlayersFOV(Coord c);
+	public boolean visibleByPlayersFOV(Coord c);
 
 	/**
 	 * If you wanna call such a method for an animate without knowing if it's a
@@ -35,8 +34,7 @@ public interface ILevelFovService {
 	 * @return {@code true} if {@code (x, y)} is visible by players (using the
 	 *         latest FOV), {@code false} if no; {@code null} if unknown.
 	 */
-	// FIXME CH I should check that the level's player is the receiving level
-	public Boolean visibleByPlayersFOV(int x, int y);
+	public boolean visibleByPlayersFOV(int x, int y);
 
 	public /* @NUllable */ double[][] getPlayersFOV();
 

@@ -302,9 +302,9 @@ public final class PathChoosingMode {
 			if (mc == null)
 				return null;
 			if (isBeamBlocker(throwerTeam, mc, forPreview))
-				return true;
+				return Boolean.TRUE;
 		}
-		return false;
+		return Boolean.FALSE;
 	}
 
 	private static boolean isBeamBlocker(Team throwerTeam, /* @Nullable */ IAnimate ae, boolean forPreview) {

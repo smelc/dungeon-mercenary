@@ -72,13 +72,12 @@ public abstract class BinaryAttackSolver<T> extends IAttackSolver.Skeleton<T, IA
 	public final boolean isAttackedVisible() {
 		if (isAttackedVisible == null) {
 			/* Need to compute it */
-			isAttackedVisible = attacked.isPlayer() || (attacked.hasLevel() && Boolean.TRUE
-					.equals(attacked.getLevel().getFovService().visibleByPlayersFOV(attacked.getX(), attacked.getY())));
-			if (isAttackedVisible == null)
-				isAttackedVisible = false;
+			final boolean bval = attacked.isPlayer() || (attacked.hasLevel()
+					&& attacked.getLevel().getFovService().visibleByPlayersFOV(attacked.getX(), attacked.getY()));
+			isAttackedVisible = Boolean.valueOf(bval);
 			assert isAttackedVisible != null;
 		}
-		return isAttackedVisible;
+		return isAttackedVisible.booleanValue();
 	}
 
 	public final boolean isAnyVisible() {
@@ -229,7 +228,7 @@ public abstract class BinaryAttackSolver<T> extends IAttackSolver.Skeleton<T, IA
 					handleArmorOrShieldRunics(weapon, false);
 				} else if (finalHitProbability < twoParryNShieldHitP) {
 					/* Armor helped */
-					assert ARMOR_DECREASES_HIT_PROBABILITY;
+					assert ARMOR_DECREASES_HIT_PROBABILITY.booleanValue();
 					assert roll < twoParryHitP;
 					handleArmorOrShieldRunics(weapon, true);
 				}
@@ -663,7 +662,8 @@ public abstract class BinaryAttackSolver<T> extends IAttackSolver.Skeleton<T, IA
 		final float sndParrydMod = ranged ? 0 : getHitModifier(getParryBonus(attacked, false));
 		final float shieldMod = ranged ? -getShieldRangedDefense(attacked)
 				: getHitModifier(getShieldContactDefense(attacked));
-		final float armordMod = (ARMOR_DECREASES_HIT_PROBABILITY && !ranged) ? getHitModifier(getArmorDefense(attacked))
+		final float armordMod = (ARMOR_DECREASES_HIT_PROBABILITY.booleanValue() && !ranged)
+				? getHitModifier(getArmorDefense(attacked))
 				: 0;
 		final float oneParryHitP = accuracy * (Math.max(0, 1 + fstParrydMod));
 		HIT_BUF[1] = oneParryHitP;

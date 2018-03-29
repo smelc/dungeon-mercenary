@@ -68,7 +68,7 @@ public final class GameExtras<T> {
 		this.shortcutToActionCount = new EnumMap<ShortcutSuggestionKind, Integer>(ShortcutSuggestionKind.class);
 		this.shortcutToNextSuggestion = new EnumMap<ShortcutSuggestionKind, Integer>(ShortcutSuggestionKind.class);
 		for (ShortcutSuggestionKind ssk : ShortcutSuggestionKind.values())
-			shortcutToNextSuggestion.put(ssk, 1);
+			shortcutToNextSuggestion.put(ssk, Integer.valueOf(1));
 		this.highlights = new ArrayList<InRightPartElement>();
 	}
 
@@ -100,7 +100,7 @@ public final class GameExtras<T> {
 			final Level<?> current = livingPlayer.getLevel();
 			if (current != where || current == null)
 				continue;
-			if (Boolean.TRUE.equals(current.getFovService().visibleByPlayersFOV(wherec)))
+			if (current.getFovService().visibleByPlayersFOV(wherec))
 				return true;
 		}
 		return false;
@@ -252,17 +252,21 @@ public final class GameExtras<T> {
 	 *            The item being used.
 	 */
 	public void maybeSuggestPossibleUseOfShortcut(ShortcutSuggestionKind ssk, Item item) {
-		Integer i = shortcutToActionCount.get(ssk);
-		if (i == null)
-			i = 0;
+		final Integer i_ = shortcutToActionCount.get(ssk);
+		int i = i_ == null ? 0 : i_.intValue();
 		i++;
-		final int bound = shortcutToNextSuggestion.get(ssk);
+		final Integer bound_ = shortcutToNextSuggestion.get(ssk);
+		if (bound_ == null) {
+			assert false;
+			return;
+		}
+		final int bound = bound_.intValue();
 		if (Global.DEBUG)
 			Global.infoLog(Tags.INPUT, "Count of " + ShortcutSuggestionKind.class.getSimpleName() + " is " + i
 					+ ". Bound for suggesting shorcut is at " + bound + ".");
 		if (bound <= i) {
 			/* Reset */
-			shortcutToActionCount.put(ssk, 0);
+			shortcutToActionCount.put(ssk, Integer.valueOf(0));
 			if (shouldSuggestShortcuts()) {
 				final String[] shortcuts = getShortcuts(ssk, item);
 				if (shortcuts != null && 0 < shortcuts.length) {
@@ -270,24 +274,24 @@ public final class GameExtras<T> {
 					game.getMessageService().write(game.getMessages()
 							.toSaveKeyStrokesYouMayUse(hcc.toIColor(hcc.getShortcutColor()), ssk, shortcuts));
 					final int nextBound = bound * 2;
-					shortcutToNextSuggestion.put(ssk, nextBound);
+					shortcutToNextSuggestion.put(ssk, Integer.valueOf(nextBound));
 					if (Global.DEBUG)
 						Global.infoLog(Tags.INPUT,
 								"Increasing bound for suggesting shorcut from " + bound + " to " + nextBound);
 				}
 			}
 		} else
-			shortcutToActionCount.put(ssk, i);
+			shortcutToActionCount.put(ssk, Integer.valueOf(i));
 	}
 
 	public boolean wasNeverSuggestedSoFar(ShortcutSuggestionKind ssk) {
 		final Integer count = shortcutToActionCount.get(ssk);
-		return count == null || count < 1;
+		return count == null || count.intValue() < 1;
 	}
 
 	public void recordSuggestion(ShortcutSuggestionKind ssk) {
 		final Integer inThere = shortcutToActionCount.get(ssk);
-		shortcutToActionCount.put(ssk, inThere == null ? 1 : inThere + 1);
+		shortcutToActionCount.put(ssk, Integer.valueOf(inThere == null ? 1 : inThere.intValue() + 1));
 	}
 
 	private /* @Nullable */ String[] getShortcuts(ShortcutSuggestionKind ssk, Item item) {

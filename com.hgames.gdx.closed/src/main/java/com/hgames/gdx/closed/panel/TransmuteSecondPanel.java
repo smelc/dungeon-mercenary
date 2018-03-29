@@ -14,8 +14,8 @@ import com.hgames.core.gridelement.wall.Forge;
 import com.hgames.core.gridelement.wall.ForgeKind;
 import com.hgames.core.item.ForgeTransmuteSolver;
 import com.hgames.core.item.IRunic;
-import com.hgames.core.item.ItemPresenter;
 import com.hgames.core.item.IRunic.RunicKind;
+import com.hgames.core.item.ItemPresenter;
 import com.hgames.core.messages.IMessages;
 import com.hgames.gdx.closed.GDXGame;
 import com.hgames.gdx.closed.MenusManager;
@@ -105,7 +105,7 @@ public class TransmuteSecondPanel extends StuffPanel {
 			final PermanentInventoryPanel pip = game.getPermanentInventoryPanel();
 			pip.addRunicPopDown(src);
 			final EnumMap<RunicKind, Integer> popup = new EnumMap<RunicKind, Integer>(RunicKind.class);
-			popup.put(image, 1);
+			popup.put(image, Integer.valueOf(1));
 			pip.queueRunicPopupAnimation(popup);
 
 			final MenusManager mm = game.getMenusManager();

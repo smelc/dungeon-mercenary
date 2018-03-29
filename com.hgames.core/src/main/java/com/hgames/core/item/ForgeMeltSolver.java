@@ -38,11 +38,12 @@ public final class ForgeMeltSolver<U> extends StuffSolver<U, Forge> {
 		int nb = 0;
 		for (RunicKind rk : melt.keySet()) {
 			final Integer level = melt.get(rk);
-			if (level == null || level < 0)
+			if (level == null || level.intValue() < 0)
 				/* Should not happen */
 				continue;
-			inventory.addPositiveRunic(rk, level);
-			nb += level;
+			final int ilevel = level.intValue();
+			inventory.addPositiveRunic(rk, ilevel);
+			nb += ilevel;
 		}
 		if (0 < nb) {
 			inventory.removeNonStackable(affected);
@@ -92,7 +93,7 @@ public final class ForgeMeltSolver<U> extends StuffSolver<U, Forge> {
 				if (level <= 0)
 					/* Negative runics are discarded */
 					continue;
-				result.put(rk, level);
+				result.put(rk, Integer.valueOf(level));
 			}
 		}
 		return result;

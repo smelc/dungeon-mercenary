@@ -395,7 +395,7 @@ public interface IAttackSolver extends ISkeletalSolver {
 					if (floor.hasAttribute(FloorAttribute.BARREL)) {
 						floor.removeBarrel();
 						final ILevelFovService fov = barrelLevel.getFovService();
-						if (Boolean.TRUE.equals(fov.visibleByPlayersFOV(where)))
+						if (fov.visibleByPlayersFOV(where))
 							writeOrAddInfo(game.getMessages().theBarrelBlowsUp(), writeAsap);
 					} else
 						Global.infoLog(Tags.GAME, "Expected a barrel at " + where
@@ -429,12 +429,12 @@ public interface IAttackSolver extends ISkeletalSolver {
 					case ANIMATE_ELEMENT:
 						final IAnimate a = (IAnimate) attacker;
 						if (a.isPlayer())
-							isAttackerVisible = true;
+							isAttackerVisible = Boolean.TRUE;
 						else {
 							final Level<?> l = a.getLevel();
 							final ILevelFovService fov = l.getFovService();
-							isAttackerVisible = l != null
-									&& Boolean.TRUE.equals(fov.visibleByPlayersFOV(a.getX(), a.getY()));
+							isAttackerVisible = Boolean.valueOf(l != null
+									&& fov.visibleByPlayersFOV(a.getX(), a.getY()));
 						}
 						break;
 					case BARREL:
@@ -445,10 +445,10 @@ public interface IAttackSolver extends ISkeletalSolver {
 					}
 				}
 				if (isAttackerVisible == null)
-					isAttackerVisible = false;
+					isAttackerVisible = Boolean.FALSE;
 				assert isAttackerVisible != null;
 			}
-			return isAttackerVisible;
+			return isAttackerVisible.booleanValue();
 		}
 
 		/** @return {@code a} if visible from the players, else null. */
@@ -619,7 +619,7 @@ public interface IAttackSolver extends ISkeletalSolver {
 					assert door != null;
 					floor.removeDoor();
 					final ILevelFovService fov = level.getFovService();
-					if (Boolean.TRUE.equals(fov.visibleByPlayersFOV(c)))
+					if (fov.visibleByPlayersFOV(c))
 						writeOrAddInfo(game.getMessages().theWhatBurns(door), writeAsap);
 					return true;
 				} else
@@ -655,7 +655,7 @@ public interface IAttackSolver extends ISkeletalSolver {
 					final Item item = (Item) onFloor;
 					floor.removeItem();
 					final ILevelFovService fov = level.getFovService();
-					if (Boolean.TRUE.equals(fov.visibleByPlayersFOV(c)))
+					if (fov.visibleByPlayersFOV(c))
 						writeOrAddInfo(game.getMessages().theWhatBurns(item), writeAsap);
 					return true;
 				} else
@@ -687,9 +687,8 @@ public interface IAttackSolver extends ISkeletalSolver {
 				case TEXT_NOTE:
 					final TextNote tn = (TextNote) wall;
 					final boolean done = tn.setUnreadable(UnreadableExplanation.BURNT, false);
-					if (done && Boolean.TRUE.equals(parchmentLevel.getFovService().visibleByPlayersFOV(c))) {
+					if (done && parchmentLevel.getFovService().visibleByPlayersFOV(c))
 						writeOrAddInfo(game.getMessages().theWhatBurns(tn), writeAsap);
-					}
 					return;
 				case ALTAR:
 				case BOOKSHELF:
@@ -780,7 +779,7 @@ public interface IAttackSolver extends ISkeletalSolver {
 			if (armor == null)
 				return damage;
 			else {
-				if (ARMOR_DECREASES_HIT_PROBABILITY)
+				if (ARMOR_DECREASES_HIT_PROBABILITY.booleanValue())
 					return damage;
 				else {
 					final int min = armor.getMinDamageReduction(true);

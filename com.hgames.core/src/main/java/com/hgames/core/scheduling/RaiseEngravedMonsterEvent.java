@@ -121,13 +121,13 @@ public class RaiseEngravedMonsterEvent<T> extends IEvent.Skeleton<T> {
 				final IAnimate player = players.get(i);
 				if (player.getLevel() != level)
 					continue;
-				if (Boolean.TRUE.equals(fov.visibleByPlayersFOV(done))) {
+				if (fov.visibleByPlayersFOV(done)) {
 					final HColorCenter<T> hcc = game.getColorCenter();
 					final T color = hcc.getFGColor(below);
 					if (color != null)
 						/* Record animation */
 						game.getAnimationsPerformer()
-								.enqueueAnimation(new IAnimation.Tint(level, done, hcc.toIColor(color), false));
+								.enqueueAnimation(new IAnimation.Tint(level, done, hcc.toIColor(color), Boolean.FALSE));
 					game.getMessageService().write(game.getGlobal().messages.aFooArisesFromTheGround(below));
 					break;
 				}

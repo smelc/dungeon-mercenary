@@ -144,9 +144,9 @@ public interface HighScore {
 			buf.append(" date:");
 			buf.append(date == null ? "null" : date);
 			buf.append(" local rank:");
-			buf.append(local < 0 ? "?" : local);
+			buf.append(local < 0 ? "?" : String.valueOf(local));
 			buf.append(" global rank:");
-			buf.append(global < 0 ? "?" : local);
+			buf.append(global < 0 ? "?" : String.valueOf(local));
 			buf.append(" description:");
 			buf.append(desc == null ? "null" : desc);
 			buf.append(" seed:");

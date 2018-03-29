@@ -236,7 +236,7 @@ public class MapInputListener extends InputListener {
 				final Level<?> level = player.getLevel();
 				visible = level == null ? false
 						: (game.getGlobal().omniscient
-								|| Boolean.TRUE.equals(level.getFovService().visibleByPlayersFOV(x, y)));
+								|| level.getFovService().visibleByPlayersFOV(x, y));
 			}
 			if (visible) {
 				final ExplorePanel xpanel = DescriptionSolver.createExplorePanel(game, player, mc, mcCoord, false);

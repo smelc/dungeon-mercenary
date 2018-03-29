@@ -121,7 +121,7 @@ public final class GameMoveService<T> implements IGameMoveService<T> {
 			final IMessages messages = global.messages;
 			current.remove(game, animate, false, null, false);
 			final int targetDepth = current.depth + 1;
-			final Level<T> levelAtDepth = game.getLevelService().getLevelAtDepth(targetDepth);
+			final Level<T> levelAtDepth = game.getLevelService().getLevelAtDepth(Integer.valueOf(targetDepth));
 			if (levelAtDepth == null) {
 				Global.infoLog(Tags.GAME,
 						"As level " + targetDepth + " doesn't exist, recording it for the level's creation");
@@ -385,7 +385,7 @@ public final class GameMoveService<T> implements IGameMoveService<T> {
 						"Unexpected state in " + getClass().getSimpleName() + "::tryMove when about to change level");
 				return TryMoveResult.NOT_CONSUMED;
 			}
-			final Level<T> dest = game.getLevelService().getLevelAtDepth(destDepth);
+			final Level<T> dest = game.getLevelService().getLevelAtDepth(Integer.valueOf(destDepth));
 			if (dest == null) {
 				Global.logIfDebug(Tags.GAME, "monster " + element + " is trying to get to an uncreated level!", false);
 				return TryMoveResult.NOT_CONSUMED;
@@ -404,7 +404,7 @@ public final class GameMoveService<T> implements IGameMoveService<T> {
 					 */
 					now.remove(game, element, false, c, false);
 					if (destIsScheduled
-							&& Boolean.TRUE.equals(dest.getFovService().visibleByPlayersFOV(element.toCoord())))
+							&& dest.getFovService().visibleByPlayersFOV(element.toCoord()))
 						game.getMessageService().write(game.getMessages().comesFromTheStair(element, down));
 					if (Global.DEBUG)
 						Global.infoLog(Tags.GAME, element + " took a stair " + (down ? "down" : "up") + " (depth "
@@ -595,12 +595,13 @@ public final class GameMoveService<T> implements IGameMoveService<T> {
 			/* Nothing to do, fall beyond last level */
 			return null;
 
-		final Level<T> existing = game.getLevelService().getLevelAtDepth(depth);
+		final Integer odepth = Integer.valueOf(depth);
+		final Level<T> existing = game.getLevelService().getLevelAtDepth(odepth);
 		if (existing == null) {
-			List<Movable> list = toAddToNewDepth.get(depth);
+			List<Movable> list = toAddToNewDepth.get(odepth);
 			if (list == null) {
 				list = new ArrayList<Movable>();
-				toAddToNewDepth.put(depth, list);
+				toAddToNewDepth.put(odepth, list);
 			}
 			list.add(addable);
 			return null;
@@ -664,7 +665,7 @@ public final class GameMoveService<T> implements IGameMoveService<T> {
 		final Level<T> next;
 
 		final Level<T> toReschedule;
-		final Level<T> existing = game.getLevelService().getLevelAtDepth(nextDepth);
+		final Level<T> existing = game.getLevelService().getLevelAtDepth(Integer.valueOf(nextDepth));
 		if (existing == null) {
 			/* Need to create a new level */
 			assert down;
@@ -673,7 +674,7 @@ public final class GameMoveService<T> implements IGameMoveService<T> {
 			next = new Level<T>(levelInput, game.lg, game.stable, game.global.detailRNG, nextDepth);
 			/* Should not be null, but helps transitioning */
 			if (toAddToNewDepth != null) {
-				final Integer d = next.depth;
+				final Integer d = Integer.valueOf(next.depth);
 				addAddables(next, toAddToNewDepth.get(d));
 				toAddToNewDepth.remove(d);
 			}
@@ -690,10 +691,11 @@ public final class GameMoveService<T> implements IGameMoveService<T> {
 
 			final GameLevelService<T> gls = game.getLevelService();
 
-			if (down && nextDepth + 1 <= Level.MAX_DEPTH && gls.hasLevelAtDepth(nextDepth + 1))
-				toReschedule = gls.getLevelAtDepth(nextDepth + 1);
-			else if (!down && Level.STARTING_DEPTH <= depthNow - 2 && gls.hasLevelAtDepth(depthNow - 2))
-				toReschedule = gls.getLevelAtDepth(depthNow - 2);
+			if (down && nextDepth + 1 <= Level.MAX_DEPTH && gls.hasLevelAtDepth(Integer.valueOf(nextDepth + 1)))
+				toReschedule = gls.getLevelAtDepth(Integer.valueOf(nextDepth + 1));
+			else if (!down && Level.STARTING_DEPTH <= depthNow - 2
+					&& gls.hasLevelAtDepth(Integer.valueOf(depthNow - 2)))
+				toReschedule = gls.getLevelAtDepth(Integer.valueOf(depthNow - 2));
 			else
 				toReschedule = null;
 		}
@@ -715,7 +717,7 @@ public final class GameMoveService<T> implements IGameMoveService<T> {
 		if (down) {
 			/* Remove previous level from 'toSchedule', if any */
 			if (Level.STARTING_DEPTH < depthNow) {
-				toUnschedule = game.getLevelService().getLevelAtDepth(depthNow - 1);
+				toUnschedule = game.getLevelService().getLevelAtDepth(Integer.valueOf(depthNow - 1));
 				if (toUnschedule == null)
 					Global.errLog(Tags.GAME, "Unexpected state: at depth " + depthNow
 							+ ", but there's no level at depth " + (depthNow - 1));
@@ -724,7 +726,7 @@ public final class GameMoveService<T> implements IGameMoveService<T> {
 		} else {
 			/* Remove next level from 'toSchedule', if any */
 			if (depthNow < Level.MAX_DEPTH) {
-				toUnschedule = game.getLevelService().getLevelAtDepth(depthNow + 1);
+				toUnschedule = game.getLevelService().getLevelAtDepth(Integer.valueOf(depthNow + 1));
 			} else
 				toUnschedule = null;
 		}

@@ -30,7 +30,7 @@ public abstract class SkeletalSolver implements ISkeletalSolver {
 		if (l == null)
 			return false;
 		final ILevelFovService fov = l.getFovService();
-		return Boolean.TRUE.equals(fov.visibleByPlayersFOV(c));
+		return fov.visibleByPlayersFOV(c);
 	}
 
 	@Override
@@ -40,7 +40,7 @@ public abstract class SkeletalSolver implements ISkeletalSolver {
 		if (level == null)
 			return false;
 		final ILevelFovService fov = level.getFovService();
-		return Boolean.TRUE.equals(fov.visibleByPlayersFOV(c));
+		return fov.visibleByPlayersFOV(c);
 	}
 
 	@Override

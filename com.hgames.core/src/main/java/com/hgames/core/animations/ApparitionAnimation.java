@@ -112,7 +112,7 @@ public class ApparitionAnimation {
 				scheduler.schedule(new MonsterTurnEvent<>(game, animate));
 				// Requerying the Coord, in case it got changed by placement
 				// (fallback)
-				visible = Boolean.TRUE.equals(level.getFovService().visibleByPlayersFOV(animate.toCoord()));
+				visible = level.getFovService().visibleByPlayersFOV(animate.toCoord());
 				if (visible) {
 					game.getMessageService()
 							.write(apparitionText == null ? game.getMessages().aFooAppears(animate) : apparitionText);

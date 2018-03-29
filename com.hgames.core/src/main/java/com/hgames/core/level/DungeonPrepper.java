@@ -76,7 +76,7 @@ public class DungeonPrepper implements Serializable {
 			if (ztw == null)
 				ztw = new HashMap<Zone, Integer>();
 			assert !ztw.containsKey(room);
-			ztw.put(room, watermark);
+			ztw.put(room, Integer.valueOf(watermark));
 		}
 		this.zoneToWatermark = ztw;
 		this.dungeon = dungeon;
@@ -136,7 +136,7 @@ public class DungeonPrepper implements Serializable {
 
 	public int getWatermark(Zone room) {
 		final Integer wk = zoneToWatermark == null ? null : zoneToWatermark.get(room);
-		return wk == null ? -1 : wk;
+		return wk == null ? -1 : wk.intValue();
 	}
 
 	/**

@@ -164,7 +164,7 @@ public final class ClosingRoomTrapCreator<T> extends AbstractSpecialRoomCreator<
 			final Level<?> level = input.getLevel();
 			final LightLevelPlacement placement = input.getPlacement();
 			for (Coord c : stable.getRandomStartIterable(candidate.getAll())) {
-				if (!adjacentToDoor(level, c) && placement.placeChasm(c, false))
+				if (!adjacentToDoor(level, c) && Boolean.TRUE.equals(placement.placeChasm(c, false)))
 					return Lists.newSingletonArrayList(Potion.HEALTH);
 			}
 			return null;

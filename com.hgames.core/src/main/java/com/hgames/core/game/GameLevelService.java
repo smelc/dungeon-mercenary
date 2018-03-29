@@ -33,7 +33,7 @@ public final class GameLevelService<T> implements ILevelService<Level<T>> {
 	@Override
 	public /* @Nullable */ Level<T> getDestination(Level<T> source, Coord exit, boolean createIfMissing) {
 		if (exit.equals(source.start)) {
-			final Level<T> result = depthToLevel.get(source.depth - 1);
+			final Level<T> result = depthToLevel.get(Integer.valueOf(source.depth - 1));
 			if (result == null) {
 				if (source.depth == Level.STARTING_DEPTH)
 					/* That's normal */
@@ -43,7 +43,7 @@ public final class GameLevelService<T> implements ILevelService<Level<T>> {
 			}
 			return result;
 		} else if (exit.equals(source.exit)) {
-			final Level<T> result = depthToLevel.get(source.depth + 1);
+			final Level<T> result = depthToLevel.get(Integer.valueOf(source.depth + 1));
 			if (result == null) {
 				if (source.depth == Level.MAX_DEPTH)
 					/* That's normal */
@@ -91,7 +91,7 @@ public final class GameLevelService<T> implements ILevelService<Level<T>> {
 	}
 
 	void put(int depth, Level<T> level) {
-		this.depthToLevel.put(depth, level);
+		this.depthToLevel.put(Integer.valueOf(depth), level);
 	}
 
 	void putAll(Map<Integer, Level<T>> extern) {

@@ -90,7 +90,7 @@ public interface HighScores {
 			final String scoreString = firstspace < 0 ? line : line.substring(0, firstspace);
 			final int score;
 			try {
-				score = Integer.valueOf(scoreString);
+				score = Integer.parseInt(scoreString);
 			} catch (NumberFormatException nfe) {
 				Global.log(Tags.HIGHSCORES, "Cannot parse highscore value: " + scoreString, nfe);
 				return null;

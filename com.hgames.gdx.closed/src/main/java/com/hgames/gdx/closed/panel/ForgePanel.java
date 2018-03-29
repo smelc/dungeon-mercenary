@@ -64,13 +64,13 @@ public final class ForgePanel extends StuffPanel {
 		if (charges < 1)
 			addDoNotBind(1);
 		text.addColoredTextOnNewLine(messages.transmute(), defaultc);
-		addPredefinedShortcut(text.size(), CommonMenuAction.DESCRIBE.getShortcut());
+		addPredefinedShortcut(Integer.valueOf(text.size()), Character.valueOf(CommonMenuAction.DESCRIBE.getShortcut()));
 		text.addColoredTextOnNewLine(messages.description(), defaultc);
 		text.addColoredTextOnNewLine(messages.cancel(), defaultc);
 
 		setButtons(text);
 
-		this.alignments = Lists.newUniformArrayList(Align.right, text.size());
+		this.alignments = Lists.newUniformArrayList(Integer.valueOf(Align.right), text.size());
 	}
 
 	@Override

@@ -121,7 +121,7 @@ public class TextMapParser {
 		for (MKind mk : mks) {
 			final char c = ofMKind(mk);
 			if (c != UNSUPPORTED_MKINDS)
-				char2Mk.put(c, mk);
+				char2Mk.put(Character.valueOf(c), mk);
 			/* else unsupported */
 		}
 
@@ -481,7 +481,7 @@ public class TextMapParser {
 	private boolean parseMKind(int x, int y, char c, boolean dry) throws ParsingException {
 		if (c == UNSUPPORTED_MKINDS)
 			return false;
-		final MKind mk = char2Mk.get(c);
+		final MKind mk = char2Mk.get(Character.valueOf(c));
 		if (mk == null)
 			return false;
 		else {
@@ -689,9 +689,9 @@ public class TextMapParser {
 		final Map<Character, MKind> char2Mk = new HashMap<Character, MKind>();
 		for (MKind mk : MKind.values()) {
 			final char c = ofMKind(mk);
-			if (c != UNSUPPORTED_MKINDS && char2Mk.containsKey(c)) {
+			if (c != UNSUPPORTED_MKINDS && char2Mk.containsKey(Character.valueOf(c))) {
 				throw new IllegalStateException("There's a bug in " + TextMapParser.class.getSimpleName()
-						+ ": character " + c + " serves both for " + char2Mk.get(c) + " and " + mk);
+						+ ": character " + c + " serves both for " + char2Mk.get(Character.valueOf(c)) + " and " + mk);
 			}
 		}
 

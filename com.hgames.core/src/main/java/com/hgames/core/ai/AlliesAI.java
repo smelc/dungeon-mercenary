@@ -185,7 +185,7 @@ public final class AlliesAI<T> extends AIForAll<T> {
 	private Boolean prepareStateToGetCloseToPlayer() {
 		final Level<?> level = animate.getLevel();
 		if (level == null)
-			return false;
+			return Boolean.FALSE;
 		Level<?> plevel = null;
 		final Coord me = animate.toCoord();
 		final HPool pool = game.getGlobal().getPool();
@@ -204,11 +204,11 @@ public final class AlliesAI<T> extends AIForAll<T> {
 						if (plevel != null && plevel != level) {
 							final List<Coord> path = pathToGoToLevel(plevel);
 							if (path == null)
-								return false;
+								return Boolean.FALSE;
 							else {
 								final AI ai = animate.getAI();
 								ai.setWanderingToAnotherLevel(path, player);
-								return true;
+								return Boolean.TRUE;
 							}
 						}
 						final double distance = me.distance(player.toCoord());
@@ -221,17 +221,17 @@ public final class AlliesAI<T> extends AIForAll<T> {
 			pool.freeDPCA(pcell);
 		}
 		if (chosen == null || chosen.isDead())
-			return false;
+			return Boolean.FALSE;
 		final Coord dest = chosen.toCoord();
 		if (me.isAdjacent(dest))
 			/* No need to move */
 			return null;
 		final List<Coord> path = findPathLarge(level, dest, -1, null);
 		if (path == null)
-			return false;
+			return Boolean.FALSE;
 		final AI ai = animate.getAI();
 		ai.setWandering(path);
-		return true;
+		return Boolean.TRUE;
 	}
 
 }

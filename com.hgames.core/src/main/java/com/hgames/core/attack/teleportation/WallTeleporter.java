@@ -81,7 +81,7 @@ public class WallTeleporter<T> extends ThingTeleporter<T, IMapCell.Wall> {
 								+ srcCoord + ") is neither entry nor exit of the level");
 				return Collections.emptyList();
 			}
-			return llp.getStairPlacementIterable(upOrDown, 256);
+			return llp.getStairPlacementIterable(upOrDown.booleanValue(), 256);
 		case STATUE:
 			// Shuffle even if placing a single Statue, to avoid all statues to teleport in
 			// the same room.
@@ -126,7 +126,8 @@ public class WallTeleporter<T> extends ThingTeleporter<T, IMapCell.Wall> {
 		}
 		case FORGE: {
 			final Forge forge = (Forge) src;
-			final boolean placed = placement.placeForge(forge.getForgeKind(), forge.getMeltingCharges(), false);
+			final boolean placed = placement.placeForge(forge.getForgeKind(),
+					Integer.valueOf(forge.getMeltingCharges()), false);
 			if (placed)
 				destroyWall(srcCoord);
 			return placed;
@@ -140,11 +141,12 @@ public class WallTeleporter<T> extends ThingTeleporter<T, IMapCell.Wall> {
 			return placed;
 		}
 		case STAIR: {
-			final boolean upOrDown = level.isStartOrExit(srcCoord);
-			final boolean works = placement.placeStair(destCoord.x, destCoord.y, upOrDown, true);
+			final Boolean upOrDown = level.isStartOrExit(srcCoord);
+			final boolean works = upOrDown != null
+					&& placement.placeStair(destCoord.x, destCoord.y, upOrDown.booleanValue(), true);
 			if (works) {
 				/* Update level#{start,exit} */
-				placement.placeStair(destCoord.x, destCoord.y, upOrDown, false);
+				placement.placeStair(destCoord.x, destCoord.y, upOrDown.booleanValue(), false);
 				/*
 				 * Stair was moved already, but let's place rubble where the old stair was.
 				 * Doesn't affect level#{start,exit}
@@ -213,9 +215,9 @@ public class WallTeleporter<T> extends ThingTeleporter<T, IMapCell.Wall> {
 	protected void addTeleportationInfo(Coord src, IMapCell.Wall t, Coord dest) {
 		final IMessages messages = game.getMessages();
 		final ILevelFovService fov = level.getFovService();
-		if (Boolean.TRUE.equals(fov.visibleByPlayersFOV(src)))
+		if (fov.visibleByPlayersFOV(src))
 			toPourInto.addInfo(messages.theWallTeleportsInABlueHaze(true, t.getWallKind()));
-		if (Boolean.TRUE.equals(fov.visibleByPlayersFOV(dest)))
+		if (fov.visibleByPlayersFOV(dest))
 			toPourInto.addInfo(messages.theWallTeleportsInABlueHaze(false, t.getWallKind()));
 	}
 

@@ -153,7 +153,7 @@ public class LightLevelPlacement extends SkeletalPlacement {
 	public Boolean placeChasm(Coord c, boolean dry) {
 		final IMapCell mc = level.getMapCellAt(c);
 		if (mc == null)
-			return false;
+			return Boolean.FALSE;
 		switch (mc.getMapCellKind()) {
 		case CHASM:
 			return null;
@@ -161,7 +161,7 @@ public class LightLevelPlacement extends SkeletalPlacement {
 		case WALL:
 			if (!dry)
 				level.set(c.x, c.y, new IMapCell.Chasm(null));
-			return true;
+			return Boolean.TRUE;
 		}
 		throw Utils.newUnmatchedMapCellKind(mc);
 	}
@@ -787,9 +787,9 @@ public class LightLevelPlacement extends SkeletalPlacement {
 		if (center) {
 			final Boolean verticalOrHorizontal;
 			if (isValidItemOnRack(c.translate(Direction.UP)) && isValidItemOnRack(c.translate(Direction.DOWN)))
-				verticalOrHorizontal = true;
+				verticalOrHorizontal = Boolean.TRUE;
 			else if (isValidItemOnRack(c.translate(Direction.RIGHT)) && isValidItemOnRack(c.translate(Direction.LEFT)))
-				verticalOrHorizontal = false;
+				verticalOrHorizontal = Boolean.FALSE;
 			else
 				verticalOrHorizontal = null;
 			if (verticalOrHorizontal == null)

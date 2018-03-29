@@ -285,9 +285,9 @@ public abstract class PlatformDependent implements IPlatformDependent {
 				}
 				switch (members.size()) {
 				case 1:
-					return new GdxRNG(members.get(0));
+					return new GdxRNG(members.get(0).longValue());
 				case 2:
-					return new GdxRNG(members.get(0), members.get(1));
+					return new GdxRNG(members.get(0).longValue(), members.get(1).longValue());
 				default:
 					// Fallback below
 					break;
@@ -385,7 +385,7 @@ public abstract class PlatformDependent implements IPlatformDependent {
 			return -1;
 		else {
 			try {
-				return Integer.valueOf(property);
+				return Integer.parseInt(property);
 			} catch (NumberFormatException __) {
 				return -1;
 			}
@@ -396,10 +396,7 @@ public abstract class PlatformDependent implements IPlatformDependent {
 		if (p == null)
 			return false;
 		final String property = p.getProperty(prop);
-		if (property == null)
-			return false;
-		else
-			return Boolean.valueOf(property);
+		return property != null && Boolean.parseBoolean(property);
 	}
 
 	/**

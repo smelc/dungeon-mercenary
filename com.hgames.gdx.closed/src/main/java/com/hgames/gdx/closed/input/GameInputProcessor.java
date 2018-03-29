@@ -211,8 +211,9 @@ public class GameInputProcessor implements InputProcessor {
 		final Boolean offset = ki.isOffset(character);
 		if (offset != null) {
 			/* Resize, allowed when 'lost' */
-			if (game.getSizeManager().acceptsCellSizeOffset(game, offset))
-				game.handleCellSizeOffset(offset);
+			final boolean boffset = offset.booleanValue();
+			if (game.getSizeManager().acceptsCellSizeOffset(game, boffset))
+				game.handleCellSizeOffset(boffset);
 			return true;
 		}
 
@@ -364,7 +365,7 @@ public class GameInputProcessor implements InputProcessor {
 	}
 
 	private boolean tryEnterCommandMode(char typed) {
-		if (!ALLOW_COMMAND_MODE)
+		if (!ALLOW_COMMAND_MODE.booleanValue())
 			return false;
 		final GameExtras<?> gextras = game.getExtras();
 		if (gextras.isInCommandMode())
@@ -376,7 +377,7 @@ public class GameInputProcessor implements InputProcessor {
 	}
 
 	private boolean tryContinueOrCancelCommand(char typed) {
-		if (!ALLOW_COMMAND_MODE)
+		if (!ALLOW_COMMAND_MODE.booleanValue())
 			return false;
 		final GameExtras<?> gextras = game.getExtras();
 		if (!gextras.isInCommandMode())
@@ -395,7 +396,7 @@ public class GameInputProcessor implements InputProcessor {
 	}
 
 	private boolean tryExitCommandMode(int keycode) {
-		if (!ALLOW_COMMAND_MODE)
+		if (!ALLOW_COMMAND_MODE.booleanValue())
 			return false;
 		final GameExtras<?> gextras = game.getExtras();
 		if (!gextras.isInCommandMode())
@@ -678,7 +679,7 @@ public class GameInputProcessor implements InputProcessor {
 					final int sz = inProgress.size();
 					int max = 0;
 					for (int i = 0; i < sz; i++)
-						max = Math.max(inProgress.get(i).fst, max);
+						max = Math.max(inProgress.get(i).fst.intValue(), max);
 					if (0 < max) {
 						result = false;
 						if (animate.isPlayer())

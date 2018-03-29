@@ -346,24 +346,24 @@ public final class StepEffect<T> implements Serializable, IEventHandler<T> {
 		case HUNTING_TO_ANOTHER_LEVEL:
 		case WANDERING:
 		case WANDERING_TO_ANOTHER_LEVEL:
-			wakesUp = false;
+			wakesUp = Boolean.FALSE;
 			break;
 		case SLEEPING:
 			final Coord mc = monster.toCoord();
 			final IRNG stable = game.getStableRNG();
 			if (pc.isAdjacent(mc))
 				/* 50% chance */
-				wakesUp = stable.nextBoolean();
+				wakesUp = Boolean.valueOf(stable.nextBoolean());
 			else
 				/* 33 chance */
-				wakesUp = stable.nextInt(3) == 0;
+				wakesUp = Boolean.valueOf(stable.nextInt(3) == 0);
 			break;
 		}
 
 		if (wakesUp == null)
 			throw Utils.newUnmatchedISE(ais.getState());
 
-		if (!wakesUp)
+		if (!wakesUp.booleanValue())
 			/* Nothing to do */
 			return;
 

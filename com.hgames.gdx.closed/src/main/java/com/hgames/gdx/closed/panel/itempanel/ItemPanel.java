@@ -67,13 +67,13 @@ public abstract class ItemPanel<T extends Item, U extends Enum<?> & ItemAction> 
 			}
 			final CommonMenuAction cma = action.getCommonMenuAction();
 			if (cma != null)
-				addPredefinedShortcut(idx, cma.getShortcut());
+				addPredefinedShortcut(Integer.valueOf(idx), Character.valueOf(cma.getShortcut()));
 			result.add(text);
 			idx++;
 		}
 
 		result.add(IColoredString.Impl.<Color> create(msgs.description(), null));
-		addPredefinedShortcut(idx, CommonMenuAction.DESCRIBE.getShortcut());
+		addPredefinedShortcut(Integer.valueOf(idx), Character.valueOf(CommonMenuAction.DESCRIBE.getShortcut()));
 		idx++;
 		result.add(IColoredString.Impl.<Color> create(msgs.cancel(), null));
 		idx++;

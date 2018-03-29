@@ -46,10 +46,10 @@ public final class QuaffPanel extends StuffPanel {
 		final boolean dead = player.isDead();
 		final HColorCenter<Color> hcc = game.getColorCenter();
 		for (Potion pk : Potion.values()) {
-			final Integer count_ = potionsInInventory == null ? null : potionsInInventory.count(pk);
+			final Integer count_ = potionsInInventory == null ? null : Integer.valueOf(potionsInInventory.count(pk));
 			if (count_ == null)
 				continue;
-			final int count = count_;
+			final int count = count_.intValue();
 			if (count <= 0)
 				continue;
 			this.potions.add(pk);

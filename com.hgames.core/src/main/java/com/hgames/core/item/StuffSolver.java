@@ -43,12 +43,7 @@ public abstract class StuffSolver<U, T> {
 			return true;
 		else {
 			final Level<?> level = animate.getLevel();
-			if (level == null)
-				return false;
-			else {
-				final Boolean result = level.getFovService().visibleByPlayersFOV(animate.getX(), animate.getY());
-				return result == null ? false : result;
-			}
+			return level != null && level.getFovService().visibleByPlayersFOV(animate.getX(), animate.getY());
 		}
 
 	}

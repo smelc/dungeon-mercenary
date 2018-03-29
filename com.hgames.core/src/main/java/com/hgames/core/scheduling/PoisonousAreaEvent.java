@@ -127,7 +127,7 @@ public final class PoisonousAreaEvent<T> extends AttackEvent<T, PoisonousAreaKin
 	private boolean doAnimation(Coord coord, float delay) {
 		boolean writeMessage = false; // to avoid writing messages when omniscient
 		if (!game.getGlobal().omniscient) {
-			if (!Boolean.TRUE.equals(level.getFovService().visibleByPlayersFOV(coord)))
+			if (!level.getFovService().visibleByPlayersFOV(coord))
 				return false;
 			writeMessage = true;
 		}
@@ -142,7 +142,7 @@ public final class PoisonousAreaEvent<T> extends AttackEvent<T, PoisonousAreaKin
 		final float slowTintDuration = IAnimation.AtomicAnimation.DEFAULT_DURATION * 3;
 
 		final IColor color = pak.getIColor();
-		final IAnimation tint = new IAnimation.Tint(level, slowTintDuration, coord, color, false);
+		final IAnimation tint = new IAnimation.Tint(level, slowTintDuration, coord, color, Boolean.FALSE);
 		final IAnimation sent;
 		if (delay == 0f)
 			sent = tint;

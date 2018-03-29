@@ -45,13 +45,13 @@ public final class ArmorImpl extends Item.SkeletonWithRunics implements Armor {
 
 	@Override
 	public int getMinDamageReduction(boolean includeVanilla) {
-		assert !IAttackSolver.Skeleton.ARMOR_DECREASES_HIT_PROBABILITY;
+		assert !IAttackSolver.Skeleton.ARMOR_DECREASES_HIT_PROBABILITY.booleanValue();
 		return Math.max(1, ak.getMinDamageReduction() + (includeVanilla ? getVanillaBoostDamagaReductionContrib() : 0));
 	}
 
 	@Override
 	public int getMaxDamageReduction(boolean includeVanilla) {
-		assert !IAttackSolver.Skeleton.ARMOR_DECREASES_HIT_PROBABILITY;
+		assert !IAttackSolver.Skeleton.ARMOR_DECREASES_HIT_PROBABILITY.booleanValue();
 		return Math.max(1, ak.getMaxDamageReduction() + (includeVanilla ? getVanillaBoostDamagaReductionContrib() : 0));
 	}
 

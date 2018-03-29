@@ -209,7 +209,7 @@ public abstract class TightTextMenu<T extends Color> extends SkeletalButtonsMenu
 				 */
 				final int realIndex = (nbb - 1) - buttonIndex;
 				/* Data is valid */
-				if (doNotBind != null && doNotBind.contains(realIndex))
+				if (doNotBind != null && doNotBind.contains(Integer.valueOf(realIndex)))
 					return;
 				/* Callback is authorized. Let's do it. */
 				selectedButton(realIndex);
@@ -366,7 +366,7 @@ public abstract class TightTextMenu<T extends Color> extends SkeletalButtonsMenu
 		if (alignments == null)
 			return Align.center;
 		final Integer r = alignments.get(buttonIdx);
-		return r == null ? Align.center : r;
+		return r == null ? Align.center : r.intValue();
 	}
 
 	/**

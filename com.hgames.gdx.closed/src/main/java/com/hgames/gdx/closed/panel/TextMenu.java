@@ -263,11 +263,11 @@ public abstract class TextMenu<T extends Color> extends SkeletalButtonsMenu<T> {
 				if (shortcuts == null)
 					return false;
 				else {
-					final Integer idx = shortcuts.get(Character.toLowerCase(character));
+					final Integer idx = shortcuts.get(Character.valueOf(Character.toLowerCase(character)));
 					if (idx == null)
 						return false;
 					else {
-						selectedButton(idx);
+						selectedButton(idx.intValue());
 						return true;
 					}
 				}

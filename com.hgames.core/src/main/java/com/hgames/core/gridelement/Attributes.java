@@ -236,7 +236,9 @@ public final class Attributes implements Serializable {
 			else {
 				if (1 < sz)
 					Global.errLog(Tags.GAME, "Seeing " + sz + " simultaneous poisonings. But poison shouldn't stack!");
-				return poisonings.get(0).fst;
+				final Integer duration = poisonings.get(0).fst;
+				assert duration != null;
+				return duration == null ? 0 : duration.intValue();
 			}
 		}
 	}
@@ -326,7 +328,7 @@ public final class Attributes implements Serializable {
 					if (result == null)
 						result = new ArrayList<TemporaryEffect>();
 					for (Pair<Integer, Integer> pair : e.getInProgress())
-						result.add(new TemporaryEffect(k, pair.fst, pair.snd));
+						result.add(new TemporaryEffect(k, pair.fst.intValue(), pair.snd.intValue()));
 					continue;
 				}
 				throw Utils.newUnmatchedISE(k.getCategory());

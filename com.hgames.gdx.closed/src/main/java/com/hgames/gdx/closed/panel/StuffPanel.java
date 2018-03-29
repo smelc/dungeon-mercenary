@@ -34,8 +34,12 @@ public abstract class StuffPanel extends InGameMenu {
 		this.buttonBorder = 0;
 
 		if (unbindable != null) {
-			for (Character c : unbindable)
-				addUnbindable(c);
+			for (Character c : unbindable) {
+				if (c == null)
+					assert false;
+				else
+					addUnbindable(c.charValue());
+			}
 		}
 
 		if (buttonTexts != null)

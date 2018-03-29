@@ -38,8 +38,7 @@ public abstract class ButtonsListInputListener<T> extends InputListener {
 	public boolean keyUp(InputEvent event, int keycode) {
 		if (keycode == Keys.UP || keycode == Keys.DPAD_UP || keycode == Keys.NUMPAD_8)
 			return handleDirection(UIUtil.YMoveKind.UP);
-		else if (keycode == Keys.DOWN || keycode == Keys.DPAD_DOWN || keycode == Keys.NUMPAD_2
-				|| keycode == Keys.TAB)
+		else if (keycode == Keys.DOWN || keycode == Keys.DPAD_DOWN || keycode == Keys.NUMPAD_2 || keycode == Keys.TAB)
 			return handleDirection(UIUtil.YMoveKind.DOWN);
 		else if (keycode == Keys.PAGE_UP)
 			return handleDirection(UIUtil.YMoveKind.PAGE_UP);
@@ -67,11 +66,11 @@ public abstract class ButtonsListInputListener<T> extends InputListener {
 		if (helper.shortcuts == null)
 			return result;
 		else {
-			final Integer idx = helper.shortcuts.get(Character.toLowerCase(character));
+			final Integer idx = helper.shortcuts.get(Character.valueOf(Character.toLowerCase(character)));
 			if (idx == null)
 				return result;
 			else {
-				selectedButton(idx);
+				selectedButton(idx.intValue());
 				return true;
 			}
 		}
@@ -153,8 +152,8 @@ public abstract class ButtonsListInputListener<T> extends InputListener {
 		final int oldFocus = helper.focusIndex;
 		final int nbChildren = helper.getButtons().size();
 		if (0 == nbChildren) {
-			Global.errLog(Tags.MENUS, "Cannot switch focused button from " + oldFocus + " to "
-					+ helper.focusIndex + ", because there are no children actors. This is a bug.");
+			Global.errLog(Tags.MENUS, "Cannot switch focused button from " + oldFocus + " to " + helper.focusIndex
+					+ ", because there are no children actors. This is a bug.");
 		} else {
 			if (oldFocus < nbChildren && helper.focusIndex < nbChildren) {
 				helper.focusIndex = newFocus;
@@ -163,9 +162,8 @@ public abstract class ButtonsListInputListener<T> extends InputListener {
 				displayChanged();
 				result |= true;
 			} else {
-				Global.errLog(Tags.MENUS,
-						"Cannot switch focused button from " + oldFocus + " to " + helper.focusIndex
-								+ ", because valid indexes are [0," + (nbChildren - 1) + "]. This is a bug.");
+				Global.errLog(Tags.MENUS, "Cannot switch focused button from " + oldFocus + " to " + helper.focusIndex
+						+ ", because valid indexes are [0," + (nbChildren - 1) + "]. This is a bug.");
 				return result;
 			}
 		}

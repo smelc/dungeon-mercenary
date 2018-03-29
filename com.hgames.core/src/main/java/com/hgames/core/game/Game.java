@@ -218,7 +218,7 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 			 */
 			if (Level.STARTING_DEPTH < current.depth) {
 				/* Reinitialize previous level */
-				final Level<T> prev = levelService.getLevelAtDepth(current.depth - 1);
+				final Level<T> prev = levelService.getLevelAtDepth(Integer.valueOf(current.depth - 1));
 				if (prev != null) {
 					prev.reinit(buildReinitLevelInput(prev), players, stable, global.detailRNG);
 					toSchedule.add(prev);
@@ -227,7 +227,7 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 			}
 			if (current.depth < Level.MAX_DEPTH) {
 				/* Reinitialize next level */
-				final Level<T> next = levelService.getLevelAtDepth(current.depth + 1);
+				final Level<T> next = levelService.getLevelAtDepth(Integer.valueOf(current.depth + 1));
 				if (next != null) {
 					next.reinit(buildReinitLevelInput(next), players, stable, global.detailRNG);
 					toSchedule.add(next);
@@ -480,7 +480,7 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 				final Key key = door.getKey();
 				element.getInventory().removeNonStackable(key);
 				assert current.equals(element.getLevel());
-				if (Boolean.TRUE.equals(current.getFovService().visibleByPlayersFOV(element.toCoord())))
+				if (current.getFovService().visibleByPlayersFOV(element.toCoord()))
 					getMessageService().write(getMessages().theFooOpensTheLockedDoorWithAKey(element));
 				/* Unlock the door */
 				door.setKey(null);
@@ -543,26 +543,26 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 
 		switch (attacker.getAttackerKind()) {
 		case ANIMATE_ELEMENT:
-			attackerIsPlayer = ((IAnimate) attacker).isPlayer();
+			attackerIsPlayer = Boolean.valueOf(((IAnimate) attacker).isPlayer());
 			break;
 		case BARREL:
 			getAchievementsCenter().recordAchievement(Achievement.ITS_A_TRAP);
 			//$FALL-THROUGH$
 		case BOMB:
 			/* Because only the player can plant bombs for now */
-			attackerIsPlayer = true;
+			attackerIsPlayer = Boolean.TRUE;
 			break;
 		case POISON:
 		case POISONOUS_AREA:
 			Global.errLog(Tags.GAME,
 					"Unexpected state: seeing a " + attacker.getAttackerKind() + " " + IAttacker.class.getSimpleName());
-			attackerIsPlayer = false;
+			attackerIsPlayer = Boolean.FALSE;
 			break;
 		}
 
 		assert attackerIsPlayer != null;
 
-		if (attackerIsPlayer) {
+		if (attackerIsPlayer.booleanValue()) {
 			// assert attacker instanceof IAnimate; <- nope, case BOMB
 			if (attacker instanceof IAnimate) {
 				/* Contribute to kill list */
@@ -848,8 +848,8 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 		final ILevelFovService fov = current.getFovService();
 		while (it.hasNext()) {
 			final Coord c = it.next();
-			if (fov.visibleByPlayersFOV(c) != Boolean.TRUE)
-				/* Not in the FOV, or fov unavailable */
+			if (!fov.visibleByPlayersFOV(c))
+				/* Not in the FOV */
 				continue;
 			assert current.grid.isInGrid(c);
 			if (!current.grid.isInGrid(c))

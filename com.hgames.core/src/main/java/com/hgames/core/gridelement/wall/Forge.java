@@ -29,7 +29,7 @@ public final class Forge extends IMapCell.Wall {
 	 */
 	public Forge(ForgeKind fk, /* @Nullable */ Integer nbCharges) {
 		this.fk = fk;
-		this.meltingCharges = nbCharges == null ? fk.getMeltingCharges() : nbCharges;
+		this.meltingCharges = nbCharges == null ? fk.getMeltingCharges() : nbCharges.intValue();
 	}
 
 	public ForgeKind getForgeKind() {

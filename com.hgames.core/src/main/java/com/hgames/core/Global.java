@@ -46,7 +46,7 @@ public class Global {
 	static {
 		boolean val;
 		try {
-			val = Boolean.valueOf(System.getProperty("com.hgames.core.global.extraDebug"));
+			val = Boolean.valueOf(System.getProperty("com.hgames.core.global.extraDebug")).booleanValue();
 		} catch (NumberFormatException e) {
 			val = false;
 		}
@@ -56,7 +56,7 @@ public class Global {
 			DEBUG = true;
 		else {
 			try {
-				val = Boolean.valueOf(System.getProperty("com.hgames.core.global.debug"));
+				val = Boolean.valueOf(System.getProperty("com.hgames.core.global.debug")).booleanValue();
 			} catch (NumberFormatException e) {
 				val = false;
 			}

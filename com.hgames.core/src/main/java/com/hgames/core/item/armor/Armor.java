@@ -144,7 +144,7 @@ public interface Armor extends Item, ItemWithRunics, ArmorOrShield {
 		}
 
 		public int getEvasionMalus() {
-			if (IAttackSolver.Skeleton.ARMOR_DECREASES_HIT_PROBABILITY) {
+			if (IAttackSolver.Skeleton.ARMOR_DECREASES_HIT_PROBABILITY.booleanValue()) {
 				return 0;
 			} else {
 				switch (this) {
