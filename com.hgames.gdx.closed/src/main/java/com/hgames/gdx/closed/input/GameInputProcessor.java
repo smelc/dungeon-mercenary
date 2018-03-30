@@ -68,6 +68,8 @@ public class GameInputProcessor implements InputProcessor {
 
 	private static final Boolean ALLOW_COMMAND_MODE = Boolean.TRUE;
 
+	public static final Boolean INPUT_DEBUG = Boolean.TRUE;
+
 	/**
 	 * @param game
 	 *            The master game
@@ -97,15 +99,13 @@ public class GameInputProcessor implements InputProcessor {
 
 			assert isPlayerTurn;
 			final Direction dir = getArrowDirection(keycode);
-			/*
-			 * If someCapturingMenu holds, we want the Stage to handle the arrow
-			 */
+			/* If someCapturingMenu holds, we want the Stage to handle the arrow */
 			if (dir != null && !someCapturingMenu) {
-				if (Global.EXTRA_DEBUG)
-					Global.infoLog(Tags.INPUT, "Marking player(s) as moving to: " + dir);
+				if (INPUT_DEBUG.booleanValue())
+					Global.infoLog(Tags.INPUT, "GIP::keyDown 1, marking player(s) as moving to: " + dir);
 				currentlyMoving.setMoving(dir);
-				handleDirection(dir);
-				return true;
+				if (handleDirection(dir))
+					return true;
 			}
 		}
 
@@ -154,6 +154,8 @@ public class GameInputProcessor implements InputProcessor {
 					return resolvePathChoosingMode(game);
 
 				if (Keys.NUMPAD_5 == keycode) {
+					if (INPUT_DEBUG.booleanValue())
+						Global.infoLog(Tags.INPUT, "GIP::keyUp 1, handling NUMPAD_5");
 					/* Disallowed when 'lost' */
 					game.rightAfterPlayerTurn(game.getPlayerService().getPlayers(false).get(0));
 					return true;
@@ -202,8 +204,8 @@ public class GameInputProcessor implements InputProcessor {
 		final Direction d = ki.getDirection(character);
 		if (!someCapturingMenu && !lost && d != null) {
 			/* Move, disallowed when 'lost' */
-			handleDirection(d);
-			return true;
+			if (handleDirection(d))
+				return true;
 		}
 		if (!someCapturingMenu && !lost && handleAlternativeKeyTypedDirection(character))
 			return true;
@@ -359,8 +361,10 @@ public class GameInputProcessor implements InputProcessor {
 		if (d == null)
 			return false;
 		else {
-			handleDirection(d);
-			return true;
+			final boolean result = handleDirection(d);
+			if (result && INPUT_DEBUG.booleanValue())
+				Global.infoLog(Tags.INPUT, "GIP::handleAlternativeKeyTypedDirection success");
+			return result;
 		}
 	}
 
@@ -535,7 +539,11 @@ public class GameInputProcessor implements InputProcessor {
 			assert false;
 			return false;
 		}
-		handleDirection(dir);
+		final boolean handled = handleDirection(dir);
+		if (!handled)
+			return false;
+		if (INPUT_DEBUG.booleanValue())
+			Global.infoLog(Tags.INPUT, "GIP::handleContinuousMove");
 		currentlyMoving.resetDelta();
 		return true;
 	}
@@ -557,10 +565,11 @@ public class GameInputProcessor implements InputProcessor {
 		return handleSpellSelection(game, pip.getSpellBoundBy(nb));
 	}
 
-	private void handleDirection(Direction d) {
+	/** #return Whether the direction was handled */
+	private boolean handleDirection(Direction d) {
 		if (d == Direction.NONE) {
 			playerWait();
-			return;
+			return true;
 		}
 
 		final GameExtras<?> gextras = game.getExtras();
@@ -573,23 +582,27 @@ public class GameInputProcessor implements InputProcessor {
 				Global.errLog(Tags.INPUT,
 						"Cannot handle direction: " + d + ", because throwMode.orangePathEnd is null.");
 				/* Cannot do */
-				return;
+				return false;
 			}
 			final Coord newEnd = throwMode.userCursor.translate(d);
 			{
 				final Coord vp = gextras.absoluteToSquidMapViewPort(newEnd);
 				if (!DungeonUtility.inLevel(game.getCurrentLevel().grid.map, vp))
 					/* Disallowed move */
-					return;
+					return false;
 			}
 			final IAnimate thrower = game.getPlayerService().getPlayerWhoseTurnItIs();
 			final Queue<Coord> line = Bresenham.line2D(thrower.toCoord(), newEnd);
 			throwMode.set(game, thrower, line);
 			game.putMapsForPlayersOnScreen();
 			game.requestRendering();
+			return true;
 		} else {
 			final IAnimate player = game.getPlayerService().getPlayerWhoseTurnItIs();
+			if (INPUT_DEBUG.booleanValue())
+				Global.infoLog(Tags.INPUT, "GIP::handleDirection");
 			game.tryMove(player, d, getMoveOption(game, player), false);
+			return true;
 		}
 	}
 

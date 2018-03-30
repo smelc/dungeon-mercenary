@@ -20,7 +20,11 @@ echo '    "executable": "DungeonMercenary",' >> $1
 echo '    "classpath": [' >> $1
 echo "        \"`pwd`/$2\"" >> $1
 echo '    ],' >> $1
-echo '    "mainclass": "com.hgames.gdx.desktop.dm.DesktopLauncher",' >> $1
-echo '    "minimizejre": "soft",' >> $1
-echo "    \"outdir\": \"packr-build-$3\"" >> $1
+echo '    "removelibs": [' >> $1
+echo "        \"`pwd`/$2\"" >> $1
+echo '    ],' >> $1
+echo '    "mainclass": "com.hgames.gdx.desktop.DesktopLauncher",' >> $1
+echo '    "vmargs": ["XmX1G"],' >> $1
+echo '    "minimizejre": "hard",' >> $1
+echo "    \"output\": \"packr-build-$3\"" >> $1
 echo '}' >> $1

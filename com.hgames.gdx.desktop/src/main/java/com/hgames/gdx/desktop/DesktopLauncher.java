@@ -4,13 +4,9 @@ import com.badlogic.gdx.Files.FileType;
 import com.badlogic.gdx.backends.lwjgl.LwjglApplication;
 import com.badlogic.gdx.backends.lwjgl.LwjglApplicationConfiguration;
 import com.hgames.core.ai.AIForAll;
-import com.hgames.core.tests.EnglishDescriptionsTest;
-import com.hgames.core.tests.EnglishMessagesTests;
 import com.hgames.gdx.closed.AndroidOrDesktopPlatformDependent;
 import com.hgames.gdx.closed.GdxApplicationAdapter;
-import com.hgames.gdx.closed.LevelGeneratorTest;
 import com.hgames.gdx.closed.PlatformDependent;
-import com.hgames.rhogue.tests.grid.GridIteratorsTest;
 
 /**
  * @author smelC & GDX template
@@ -53,10 +49,10 @@ public class DesktopLauncher {
 
 	private static boolean staticChecks() {
 		assert AIForAll.staticCheck();
-		GridIteratorsTest.main(null);
-		LevelGeneratorTest.main(1, false);
-		EnglishMessagesTests.main(null);
-		EnglishDescriptionsTest.main(null);
+		// GridIteratorsTest.main(null);
+		// LevelGeneratorTest.main(1, false);
+		// EnglishMessagesTests.main(null);
+		// EnglishDescriptionsTest.main(null);
 		return true;
 	}
 

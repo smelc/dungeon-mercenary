@@ -14,7 +14,7 @@ declare -r PACKR_INPUT="packr-config-$2.json"
 run ./generate-packr-config.sh $PACKR_INPUT $1 $2 $3 || { echo "Generating packr's config failed. Exiting."; exit 1; }
 run java -jar packr.jar $PACKR_INPUT || { echo "Something went wrong when executing packr. Exiting."; exit 1; }
 
-OUT_DIR=`cat $PACKR_INPUT | grep outdir | sed s/'.*:\(.*\)/\1/g' | tr -d ' ' | tr -d '\"'`
+OUT_DIR=`cat $PACKR_INPUT | grep output | sed s/'.*:\(.*\)/\1/g' | tr -d ' ' | tr -d '\"'`
 
 echo "Generated $2 executable in $OUT_DIR"
 

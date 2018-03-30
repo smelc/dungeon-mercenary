@@ -1,11 +1,15 @@
 {
     "platform": "mac",
-    "jdk": "/home/churlin/PERSONNEL/hgames/openjdk-1.7.0-u80-unofficial-macosx-x86_64-image.zip",
+    "jdk": "/home/churlin/PERSONNEL/hgames/jdks/openjdk-1.7.0-u80-unofficial-macosx-x86_64-image.zip",
     "executable": "DungeonMercenary",
     "classpath": [
-        "/home/churlin/PERSONNEL/hgames/www/dm-17-06-22.jar"
+        "/home/churlin/PERSONNEL/hgames/www/dm-18-03-30.jar"
     ],
-    "mainclass": "com.hgames.gdx.desktop.dm.DesktopLauncher",
+    "removelibs": [
+        "/home/churlin/PERSONNEL/hgames/www/dm-18-03-30.jar"
+    ],
+    "mainclass": "com.hgames.gdx.desktop.DesktopLauncher",
+    "vmargs": ["XmX1G"],
     "minimizejre": "soft",
-    "outdir": "packr-build-mac"
+    "output": "packr-build-mac"
 }

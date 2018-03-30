@@ -1,5 +1,7 @@
 package com.hgames.gdx.closed.input;
 
+import static com.hgames.gdx.closed.input.GameInputProcessor.INPUT_DEBUG;
+
 import java.util.Queue;
 
 import com.badlogic.gdx.Input.Buttons;
@@ -79,6 +81,8 @@ public class MapInputListener extends InputListener {
 			if (d != Direction.NONE) {
 				game.getCurrentlyMoving().setMoving(d);
 				game.tryMove(player, d, GameInputProcessor.getMoveOption(game, player), false);
+				if (INPUT_DEBUG.booleanValue())
+					Global.infoLog(Tags.INPUT, "MIL::touchDown");
 			}
 		}
 

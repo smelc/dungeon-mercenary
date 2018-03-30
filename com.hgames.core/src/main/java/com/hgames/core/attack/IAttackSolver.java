@@ -15,7 +15,6 @@ import com.hgames.core.Utils;
 import com.hgames.core.animations.IAnimation;
 import com.hgames.core.attack.LightningSolver.LightningTrigger;
 import com.hgames.core.attack.attacker.AttackerKind;
-import com.hgames.core.attack.attacker.IAttacker;
 import com.hgames.core.effect.EffectKind;
 import com.hgames.core.effect.ProtectionEffect;
 import com.hgames.core.game.Game;
@@ -69,7 +68,7 @@ import squidpony.squidmath.IRNG;
  */
 public interface IAttackSolver extends ISkeletalSolver {
 
-	public IAttacker getAttacker();
+	public com.hgames.core.attack.attacker.IAttacker getAttacker();
 
 	/**
 	 * Resolves the attack.
@@ -125,7 +124,7 @@ public interface IAttackSolver extends ISkeletalSolver {
 	 * @param <T>
 	 *            The type of colors.
 	 */
-	public static abstract class Skeleton<T, U extends IAttacker> extends SkeletalSolver
+	public static abstract class Skeleton<T, U extends com.hgames.core.attack.attacker.IAttacker> extends SkeletalSolver
 			implements IAttackSolver, Serializable {
 
 		protected transient Game<T> game;
@@ -237,7 +236,8 @@ public interface IAttackSolver extends ISkeletalSolver {
 		 * This method can be called on animates that aren't in the Level (statues blown
 		 * up by dynamite bomb).
 		 */
-		public int doDamages(IAttacker attacker_, IAnimate wounded, int damage_, boolean quietus) {
+		public int doDamages(com.hgames.core.attack.attacker.IAttacker attacker_, IAnimate wounded, int damage_,
+				boolean quietus) {
 			armorReducedDamage = false;
 			if (wounded.isDead())
 				/* Nothing to do */
@@ -433,8 +433,8 @@ public interface IAttackSolver extends ISkeletalSolver {
 						else {
 							final Level<?> l = a.getLevel();
 							final ILevelFovService fov = l.getFovService();
-							isAttackerVisible = Boolean.valueOf(l != null
-									&& fov.visibleByPlayersFOV(a.getX(), a.getY()));
+							isAttackerVisible = Boolean
+									.valueOf(l != null && fov.visibleByPlayersFOV(a.getX(), a.getY()));
 						}
 						break;
 					case BARREL:

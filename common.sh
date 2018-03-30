@@ -26,7 +26,7 @@ HTML_DIR=www
 HTML_DEST=$HTML_DIR/index.html
 DEST_DIR=dm
 
-EXPECTED_GRADLE_ARGS="-Dorg.gradle.java.home=/home/churlin/programmes/jdk1.7.0_79/"
+EXPECTED_GRADLE_ARGS="-Dorg.gradle.java.home=/usr/lib/jvm/jdk1.7.0_80" # /home/churlin/programmes/jdk1.7.0_79/
 
 if [[ -z "$GRADLE_ARGS" ]]
 then
@@ -49,6 +49,11 @@ function check_starting_depth() {
 }
 
 function check_gip() {
+        if [[ "$COMMAND_MODE_OK" == "true" ]]
+        then
+                return 0
+        fi
+
 	local -r GIP="com.hgames.gdx.closed/src/main/java/com/hgames/gdx/closed/input/GameInputProcessor.java"
 	if [[ ! -e "$GIP" ]]; then echo "Expecting $GIP to exist. Exiting."; return 1; fi
 	local -r COMMAND_MODE=`grep ALLOW_COMMAND_MODE "$GIP" | grep = | sed 's/.*= Boolean.\(.*\);/\1/'`
@@ -62,6 +67,8 @@ function check_gip() {
 			exit 0
 		fi
 		echo "Read '$INPUT', continuing."
+                # To avoid asking again
+                export COMMAND_MODE_OK="true"
 	fi
 }
 
