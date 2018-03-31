@@ -99,6 +99,9 @@ public class KeysInterpretation implements IKeysInterpretation {
 		case 'y':
 		case 'Y':
 			return Direction.UP_LEFT;
+		case 'z':
+		case 'Z':
+			return Direction.NONE;
 		default:
 			return null;
 		}

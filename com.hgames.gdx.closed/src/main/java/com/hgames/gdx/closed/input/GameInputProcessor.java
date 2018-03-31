@@ -152,14 +152,6 @@ public class GameInputProcessor implements InputProcessor {
 
 				if (tw != null && Keys.ENTER == keycode)
 					return resolvePathChoosingMode(game);
-
-				if (Keys.NUMPAD_5 == keycode) {
-					if (INPUT_DEBUG.booleanValue())
-						Global.infoLog(Tags.INPUT, "GIP::keyUp 1, handling NUMPAD_5");
-					/* Disallowed when 'lost' */
-					game.rightAfterPlayerTurn(game.getPlayerService().getPlayers(false).get(0));
-					return true;
-				}
 			}
 
 			return false;
