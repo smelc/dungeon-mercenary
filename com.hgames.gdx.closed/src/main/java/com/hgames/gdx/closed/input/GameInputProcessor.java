@@ -270,6 +270,8 @@ public class GameInputProcessor implements InputProcessor {
 		}
 
 		if (!lost && !someCapturingMenu && ki.getAction(character) == Action.WAIT) {
+			if (INPUT_DEBUG.booleanValue())
+				Global.infoLog(Tags.INPUT, "GIP::keyTyped handling Action.WAIT");
 			/* Disallowed when 'lost' */
 			playerWait();
 			return true;
@@ -560,6 +562,8 @@ public class GameInputProcessor implements InputProcessor {
 	/** #return Whether the direction was handled */
 	private boolean handleDirection(Direction d) {
 		if (d == Direction.NONE) {
+			if (INPUT_DEBUG.booleanValue())
+				Global.infoLog(Tags.INPUT, "GIP::handleDirection 1/2 (wait)");
 			playerWait();
 			return true;
 		}
@@ -592,7 +596,7 @@ public class GameInputProcessor implements InputProcessor {
 		} else {
 			final IAnimate player = game.getPlayerService().getPlayerWhoseTurnItIs();
 			if (INPUT_DEBUG.booleanValue())
-				Global.infoLog(Tags.INPUT, "GIP::handleDirection");
+				Global.infoLog(Tags.INPUT, "GIP::handleDirection 2/2 (non wait)");
 			game.tryMove(player, d, getMoveOption(game, player), false);
 			return true;
 		}
