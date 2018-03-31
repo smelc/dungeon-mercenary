@@ -14,7 +14,6 @@ import com.hgames.core.gridelement.wall.Statue;
 import com.hgames.core.item.IItemGenerator;
 import com.hgames.core.level.colors.LevelColorsBuilder;
 import com.hgames.core.level.specialroom.SpecialRoomCreator;
-import com.hgames.core.level.specialroom.poisonous.PoisonousAreaKind;
 import com.hgames.core.monster.HMonstersGenerator;
 import com.hgames.core.monster.MKind;
 import com.hgames.core.persistent.ITextMapsInAssetsLoader;
@@ -99,8 +98,6 @@ public interface LevelGenerator<T> extends Serializable {
 	public int getNumberOfClosedDoors(int depth);
 
 	public int getNumberOfBarrelsSpots(int depth);
-
-	public /* @Nullable */ EnumMultiset<PoisonousAreaKind> getPoisonedAreas(int depth);
 
 	public int getSizeOfPoisonousArea(int depth);
 

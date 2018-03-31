@@ -38,6 +38,7 @@ public enum QuestKind {
 	 * room.
 	 */
 	PETRIFIED_GARGOYLES,
+	POISONOUS_AREA,
 	/** Room in which an ally can be obtained */
 	PRISONER_ROOM,
 	/** Slayer weapon that makes 4 monsters statues crack when picking it up */
@@ -66,6 +67,7 @@ public enum QuestKind {
 		case VAMPIRE_WEAPON:
 			return 1;
 		case CRACKING_STATUE:
+		case POISONOUS_AREA:
 		case PRISONER_ROOM:
 		case TREASURE_CHOICE_ROOM:
 			return 3;
@@ -83,6 +85,7 @@ public enum QuestKind {
 		case CEMETERY:
 		case GOBLIN_KING:
 		case GOBLIN_QUEEN:
+		case POISONOUS_AREA:
 			return null;
 		case CRACKING_STATUE:
 		case PETRIFIED_ALLY:

@@ -318,7 +318,6 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 			createSpecialRooms(lg, stable, detail, iig, items, pool, forbiddenZonesForItems, questsDone,
 					additionalItems);
 
-
 		placement.placeAltars(lg.getAltars(), dprepper); /* Consumes floors */
 
 		if (acceptsQuests) { /* Check needed because StatuesPlacement doesn't */
@@ -331,7 +330,7 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 		placement.placeChests(lg.getNumberOfChests(depth), items, mandatoryPath); /* Consumes flors */
 		placement.getBarrels().placeBarrels(lg, dprepper);
 		placement.placeForges(lg);
-		placement.placePoisonousAreas(pool, lg);
+		placement.placePoisonousAreas(pool, lg, questsDone);
 
 		placement.placeGravasAsInstructed();
 		placement.placeBookshelfsAsInstructed();

@@ -88,7 +88,7 @@ public final class GameMoveService<T> implements IGameMoveService<T> {
 	public void jumpToNextLevel(final IAnimate animate, Coord where) {
 		if (animate.isPlayer()) {
 			try {
-				changeLevel_(animate, true, where, true, 3, false);
+				changeLevel_(animate, true, where, true, 3, true, false);
 			} catch (final PlayerChangeLevelException e) {
 				game.fadeChangeLevel(new MustRunnable() {
 					@Override
@@ -180,7 +180,7 @@ public final class GameMoveService<T> implements IGameMoveService<T> {
 						fallingFrom.remove(game, animate, false, locationToRemoveFrom, true);
 					return;
 				}
-				changeLevel_(animate, true, dest, true, 3, false);
+				changeLevel_(animate, true, dest, true, 3, true, false);
 				if (!deadBefore && animate.isDead()) {
 					assert intoTheAbyss;
 					return;
@@ -328,10 +328,14 @@ public final class GameMoveService<T> implements IGameMoveService<T> {
 	 * @param radiusFallback
 	 *            Anything > 0 to try setting the element in a radius around the
 	 *            location where it is initially tried to be added.
+	 * @param forbidLockedRooms
+	 *            Whether to forbid to fall in locked rooms
 	 * @throws PlayerChangeLevelException
 	 */
 	TryMoveResult changeLevel_(final IAnimate element, final boolean down, final /* @Nullable */ Coord where,
-			final boolean crash, final int radiusFallback, boolean dry) throws PlayerChangeLevelException {
+			final boolean crash, final int radiusFallback, boolean forbidLockedRooms, boolean dry)
+			throws PlayerChangeLevelException {
+		USE forbidLockedRooms
 		final Global global = game.getGlobal();
 		final boolean player = element.isPlayer();
 		/* Location in current level */
@@ -403,8 +407,7 @@ public final class GameMoveService<T> implements IGameMoveService<T> {
 					 * 'addAnimateElementAtOrFallback'.
 					 */
 					now.remove(game, element, false, c, false);
-					if (destIsScheduled
-							&& dest.getFovService().visibleByPlayersFOV(element.toCoord()))
+					if (destIsScheduled && dest.getFovService().visibleByPlayersFOV(element.toCoord()))
 						game.getMessageService().write(game.getMessages().comesFromTheStair(element, down));
 					if (Global.DEBUG)
 						Global.infoLog(Tags.GAME, element + " took a stair " + (down ? "down" : "up") + " (depth "
@@ -464,8 +467,7 @@ public final class GameMoveService<T> implements IGameMoveService<T> {
 						if (wasOpenedBefore)
 							ms.write(msgs.youPickup(item));
 					} else
-						ms.write(msgs.cannotPickup(
-								element.getInventory().hasGlobalSizeBound() ? null : item, -1));
+						ms.write(msgs.cannotPickup(element.getInventory().hasGlobalSizeBound() ? null : item, -1));
 				} else {
 					ms.write(wasOpenedBefore ? msgs.theChestIsEmpty() : msgs.slowlyOpenTheChestAndFind(item));
 				}
@@ -553,7 +555,7 @@ public final class GameMoveService<T> implements IGameMoveService<T> {
 			}
 			case DOWN:
 			case UP:
-				return changeLevel_(element, stairKind == StairKind.DOWN, null, false, 3, dry);
+				return changeLevel_(element, stairKind == StairKind.DOWN, null, false, 3, true, dry);
 			}
 			throw Utils.newUnmatchedISE(stair.getStairKind());
 		}

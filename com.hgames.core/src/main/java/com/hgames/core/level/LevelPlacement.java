@@ -871,18 +871,15 @@ public class LevelPlacement extends LightLevelPlacement {
 			Global.infoLog(Tags.CUSTOM_MAP, "Could not honor placement of " + bound + ". Placed " + dones);
 	}
 
-	void placePoisonousAreas(HPool pool, LevelGenerator<?> lg) {
+	void placePoisonousAreas(HPool pool, LevelGenerator<?> lg, EnumMultiset<QuestKind> questsDone) {
 		if (!level.levelKind.acceptsQuests())
 			/* Fixed levels do not receive poisonous areas */
+			/* Is it possible ? Isn't this filtered before ? */
 			return;
 
-		final EnumMultiset<PoisonousAreaKind> numberOfAreas = lg.getPoisonedAreas(level.depth);
-		if (numberOfAreas == null)
+		final int count = lg.getQuestGenerator().getQuests(level.depth).count(QuestKind.POISONOUS_AREA);
+		if (count == 0)
 			return;
-		if (numberOfAreas.isEmpty()) {
-			assert false;
-			return;
-		}
 
 		final PoisonousAreaFill fill = new PoisonousAreaFill(level);
 		final PoisonousAreaFloodObjective objective = new PoisonousAreaFloodObjective();
@@ -890,21 +887,20 @@ public class LevelPlacement extends LightLevelPlacement {
 		int placed = 0;
 		final LinkedHashSet<Coord> buf = pool.obtainLSC();
 
-		outer: for (PoisonousAreaKind pak : PoisonousAreaKind.values()) {
-			int nb = numberOfAreas.count(pak);
-			while (0 < nb) {
-				placePoisonousArea(lg, fill, objective, pak, buf);
-				if (buf.isEmpty()) {
-					if (Global.DEBUG)
-						Global.infoLog(Tags.GENERATION, "Cannot place some poisonous area(s)");
-					break outer;
-				}
-				nb--;
-				placed++;
+		while (placed < count) {
+			assert buf.isEmpty();
+			final PoisonousAreaKind pak = stable.getRandomElement(PoisonousAreaKind.values());
+			placePoisonousArea(lg, fill, objective, pak, buf);
+			if (buf.isEmpty()) {
 				if (Global.DEBUG)
-					Global.infoLog(Tags.GENERATION, "Placed poisonous area: " + pak);
-				buf.clear();
+					Global.infoLog(Tags.GENERATION, "Cannot place some poisonous area(s)");
+				break;
 			}
+			placed++;
+			questsDone.add(QuestKind.POISONOUS_AREA);
+			if (Global.DEBUG)
+				Global.infoLog(Tags.GENERATION, "Placed poisonous area: " + pak);
+			buf.clear();
 		}
 		if (0 < placed && Global.DEBUG)
 			Global.infoLog(Tags.GENERATION, "Placed " + placed + " poisonous area" + (placed == 1 ? "" : "s"));

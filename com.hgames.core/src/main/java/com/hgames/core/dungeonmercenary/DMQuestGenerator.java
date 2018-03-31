@@ -272,6 +272,14 @@ class DMQuestGenerator implements IQuestGenerator {
 			/* 10% */
 			return 10;
 		}
+		case POISONOUS_AREA: {
+			if (depth < GreyCastleGridColors.GREY_CASTLE_END_DEPTH)
+				return 0;
+			if (Ints.inInterval(ForestColors.STARTING_DEPTH, depth, ForestColors.END_DEPTH))
+				return 0;
+			/* 20% */
+			return 6;
+		}
 		case SLAYER_WEAPON:
 			if (depth <= UndeadDesolationGridColors.END_DEPTH || grandMix.contains(QuestKind.SLAYER_WEAPON))
 				return 0;
@@ -351,6 +359,8 @@ class DMQuestGenerator implements IQuestGenerator {
 			return downwardDepth <= PG_MAX_DEPTH;
 		case PRISONER_ROOM:
 			return downwardDepth <= PR_MAX_DEPTH;
+		case POISONOUS_AREA:
+			return true;
 		case SLAYER_WEAPON:
 			return downwardDepth <= SW_MAX_DEPTH;
 		case TREASURE_CHOICE_ROOM:

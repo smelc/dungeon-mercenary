@@ -25,6 +25,6 @@ echo "        \"`pwd`/$2\"" >> $1
 echo '    ],' >> $1
 echo '    "mainclass": "com.hgames.gdx.desktop.DesktopLauncher",' >> $1
 echo '    "vmargs": ["XmX1G"],' >> $1
-echo '    "minimizejre": "hard",' >> $1
+echo '    "minimizejre": "soft",' >> $1 # hard crashes wine64 + windows64 (missing XML implementation: java.lang.ClassNotFoundException: com/sun/org/apache/xerces/internal/jaxp/DocumentBuilderFactoryImpl)
 echo "    \"output\": \"packr-build-$3\"" >> $1
 echo '}' >> $1

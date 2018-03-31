@@ -41,7 +41,6 @@ import com.hgames.core.level.colors.LevelColorsBuilder;
 import com.hgames.core.level.specialroom.SpecialRoomCreator;
 import com.hgames.core.level.specialroom.SpecialRoomKind;
 import com.hgames.core.level.specialroom.defendedreward.DefendedRewardCreator;
-import com.hgames.core.level.specialroom.poisonous.PoisonousAreaKind;
 import com.hgames.core.level.specialroom.prisoner.PrisonerRoomCreator;
 import com.hgames.core.level.specialroom.treasurechoiceroom.TreasureChoiceRoomCreator;
 import com.hgames.core.monster.AI.AIState;
@@ -325,33 +324,6 @@ public class DMLevelGenerator<T> implements LevelGenerator<T> {
 	}
 
 	@Override
-	public /* @Nullable */ EnumMultiset<PoisonousAreaKind> getPoisonedAreas(int depth) {
-		if (depth < GreyCastleGridColors.GREY_CASTLE_END_DEPTH)
-			return null;
-		if (Ints.inInterval(ForestColors.STARTING_DEPTH, depth, ForestColors.END_DEPTH))
-			return null;
-		int nb = 0;
-		if (stable.nextInt() == 4) {
-			/* 1/4 chance to have one */
-			nb++;
-			/* Then 1/6 chance to have two */
-			if (0 == stable.nextInt(6)) {
-				nb++;
-				/* Then 1/9 chance to have three */
-				if (0 == stable.nextInt(9))
-					nb++;
-			}
-		}
-		if (nb == 0)
-			return null;
-		final EnumMultiset<PoisonousAreaKind> result = EnumMultiset.noneOf(PoisonousAreaKind.class);
-		final PoisonousAreaKind[] paks = PoisonousAreaKind.values();
-		for (int i = 0; i < nb; i++)
-			result.add(stable.getRandomElement(paks));
-		return result;
-	}
-
-	@Override
 	public int getSizeOfPoisonousArea(int depth) {
 		final int base = 12;
 		int mult = 1;
@@ -614,6 +586,7 @@ public class DMLevelGenerator<T> implements LevelGenerator<T> {
 			case GOBLIN_QUEEN:
 			case PETRIFIED_ALLY:
 			case PETRIFIED_GARGOYLES:
+			case POISONOUS_AREA:
 			case SLAYER_WEAPON:
 			case VAMPIRE_CROSS:
 			case VAMPIRE_WEAPON:

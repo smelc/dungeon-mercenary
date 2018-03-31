@@ -3,10 +3,10 @@
     "jdk": "/home/churlin/PERSONNEL/hgames/jdks/openjdk-1.7.0-u80-unofficial-macosx-x86_64-image.zip",
     "executable": "DungeonMercenary",
     "classpath": [
-        "/home/churlin/PERSONNEL/hgames/www/dm-18-03-30.jar"
+        "/home/churlin/PERSONNEL/hgames/www/dm-18-03-31.jar"
     ],
     "removelibs": [
-        "/home/churlin/PERSONNEL/hgames/www/dm-18-03-30.jar"
+        "/home/churlin/PERSONNEL/hgames/www/dm-18-03-31.jar"
     ],
     "mainclass": "com.hgames.gdx.desktop.DesktopLauncher",
     "vmargs": ["XmX1G"],
