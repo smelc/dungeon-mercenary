@@ -226,7 +226,7 @@ public interface HColorCenter<T> extends IColorCenter<T> {
 		protected final T vanillaBarrel;
 
 		protected final T king;
-		protected final T leader;
+		protected final T mechanic;
 		protected final T queen;
 		protected final T wizard;
 
@@ -234,7 +234,6 @@ public interface HColorCenter<T> extends IColorCenter<T> {
 		protected final T chaosDog;
 		protected final T goblin;
 		protected final T goblinAssassin;
-		protected final T goblinLeader;
 		protected final T greenDragon;
 		protected final T blueDragon;
 		protected final T blackDragon;
@@ -285,7 +284,7 @@ public interface HColorCenter<T> extends IColorCenter<T> {
 			/* pink */
 			this.throwEffectAreaColor = get(194, 54, 158);
 
-			this.leader = get(163, 0, 0);
+			this.mechanic = get(163, 0, 0);
 			this.king = get(Potion.TELEPATHY.getIColor());
 			this.wizard = king;
 			/* I know, this is so cliché */
@@ -295,7 +294,6 @@ public interface HColorCenter<T> extends IColorCenter<T> {
 			this.chaosDog = get(97, 22, 22);
 			this.goblin = get(64, 202, 0);
 			this.goblinAssassin = get(RunicKind.POISON.getColor());
-			this.goblinLeader = leader;
 			this.greenDragon = get(DragonColor.GREEN.getColor());
 			this.blueDragon = get(DragonColor.BLUE.getColor());
 			this.blackDragon = get(DragonColor.BLACK.getColor());
@@ -781,7 +779,7 @@ public interface HColorCenter<T> extends IColorCenter<T> {
 			case GOBLIN_KING:
 				return king;
 			case GOBLIN_MECHANIC:
-				return goblinLeader;
+				return mechanic;
 			case GOBLIN_NECROMANCER:
 				return necromancer;
 			case GOBLIN_NINJA:
