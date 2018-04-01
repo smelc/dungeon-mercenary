@@ -11,7 +11,7 @@ import static com.hgames.core.monster.MKind.DEATH_MAGE;
 import static com.hgames.core.monster.MKind.GOBLIN;
 import static com.hgames.core.monster.MKind.GOBLIN_ARCHER;
 import static com.hgames.core.monster.MKind.GOBLIN_ASSASSIN;
-import static com.hgames.core.monster.MKind.GOBLIN_LEADER;
+import static com.hgames.core.monster.MKind.GOBLIN_MECHANIC;
 import static com.hgames.core.monster.MKind.GOBLIN_NECROMANCER;
 import static com.hgames.core.monster.MKind.GOBLIN_NINJA;
 import static com.hgames.core.monster.MKind.GREEN_SPIDER;
@@ -98,7 +98,7 @@ public class DMNewNewMonsterGenerator implements HMonstersGenerator, Serializabl
 
 	private static final IMonstersGroupGenerator<MKind, IAnimate> ADULT_DRAGONS;
 	private static final IMonstersGroupGenerator<MKind, IAnimate> BABY_DRAGONS;
-	private static final IMonstersGroupGenerator<MKind, IAnimate> GOBLINS_SPICING = or(GOBLIN_ARCHER, GOBLIN_LEADER,
+	private static final IMonstersGroupGenerator<MKind, IAnimate> GOBLINS_SPICING = or(GOBLIN_ARCHER, GOBLIN_MECHANIC,
 			GOBLIN_NINJA, GOBLIN_NECROMANCER);
 	private static final IMonstersGroupGenerator<MKind, IAnimate> KNIGHT_N_SUPPORT = and(KNIGHT, CHAOS_DWARF_HANDGUNNER,
 			CHAOS_DWARF_HANDGUNNER);
@@ -327,7 +327,7 @@ public class DMNewNewMonsterGenerator implements HMonstersGenerator, Serializabl
 			final ProbabilityTable<IMonstersGroupGenerator<MKind, IAnimate>> table = ProbabilityTable.create(5);
 			table.add(CHAOS_DOG, 1);
 			table.add(KOBOLD, 3);
-			table.add(roulette(GOBLIN, GOBLIN_LEADER), 3);
+			table.add(roulette(GOBLIN, GOBLIN_MECHANIC), 3);
 			table.add(RAT, 6);
 			IMonstersGroupGenerator<MKind, IAnimate> must = CHAOS_FAIRY;
 			sleepers.add(CHAOS_FAIRY); // see #configure methods too
@@ -338,7 +338,7 @@ public class DMNewNewMonsterGenerator implements HMonstersGenerator, Serializabl
 			final ProbabilityTable<IMonstersGroupGenerator<MKind, IAnimate>> table = ProbabilityTable.create(5);
 			table.add(CHAOS_DOG, 2);
 			table.add(KOBOLD, 3);
-			table.add(roulette(GOBLIN, or(GOBLIN_LEADER, GOBLIN_NINJA)), 3);
+			table.add(roulette(GOBLIN, or(GOBLIN_MECHANIC, GOBLIN_NINJA)), 3);
 			table.add(RAT, 3);
 			table.add(POISON_WORM, 1);
 			/* TOTEMS without adorators: to show them to the player */

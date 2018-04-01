@@ -10,6 +10,8 @@ public enum CommandKind {
 	GIMME,
 	/** Command to invoke a monster */
 	INVOKE,
+	/** Command to kill all enemies of players in the current level */
+	KILLALL,
 	/** Command to remove the cooldown of all spells */
 	REJUVENATE;
 }

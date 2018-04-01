@@ -33,7 +33,7 @@ public final class SpecialRoomCreatorResult<T> {
 	 */
 	private /* @Nullable */ List<Item> itemsToPlaceRandomlyInLevel;
 	/** Zone that placement should avoid */
-	private Zone forbiddenPlacement;
+	private List<Zone> forbiddenPlacement;
 
 	/**
 	 * @param zone
@@ -74,9 +74,9 @@ public final class SpecialRoomCreatorResult<T> {
 	 */
 	public void addForbiddenZonePlacement(Zone forbidden) {
 		if (forbiddenPlacement == null)
-			forbiddenPlacement = forbidden;
-		else
-			forbiddenPlacement = forbiddenPlacement.union(forbidden);
+			forbiddenPlacement = new ArrayList<Zone>();
+		assert !forbiddenPlacement.contains(forbidden);
+		forbiddenPlacement.add(forbidden);
 	}
 
 	/**
@@ -158,8 +158,8 @@ public final class SpecialRoomCreatorResult<T> {
 		return stepEffect;
 	}
 
-	public Zone getForbiddenZoneForPlacement() {
-		return forbiddenPlacement;
+	public List<Zone> getForbiddenZoneForPlacement() {
+		return forbiddenPlacement == null ? Collections.<Zone>emptyList() : forbiddenPlacement;
 	}
 
 	/** @return Items that should be put on the floor or in chests */

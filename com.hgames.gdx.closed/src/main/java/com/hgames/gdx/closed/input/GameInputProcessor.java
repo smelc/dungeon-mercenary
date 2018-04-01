@@ -68,7 +68,7 @@ public class GameInputProcessor implements InputProcessor {
 
 	private static final Boolean ALLOW_COMMAND_MODE = Boolean.TRUE;
 
-	public static final Boolean INPUT_DEBUG = Boolean.TRUE;
+	public static final Boolean INPUT_DEBUG = Boolean.FALSE;
 
 	/**
 	 * @param game

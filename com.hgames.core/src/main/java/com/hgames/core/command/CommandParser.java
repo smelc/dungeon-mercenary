@@ -49,6 +49,9 @@ public class CommandParser {
 	/** Parser for the :fall command, that makes you fall to the next level */
 	protected final Parser fallParser;
 
+	/** Parser for the :killall command, that makes you fall to the next level */
+	protected final Parser killAllParser;
+
 	public CommandParser(String text) {
 		this.text = text;
 		this.itemParsers = new ArrayList<Parser>();
@@ -280,6 +283,23 @@ public class CommandParser {
 				return false;
 			}
 		};
+
+		this.killAllParser = new Parser() {
+			@Override
+			public String getDiscriminatingPrefix() {
+				return "killall";
+			}
+
+			@Override
+			public Sum<Command, String> parseSuffix(String full, String tail) {
+				return Sum.<Command, String>createLeft(new KillAllCommand(full));
+			}
+
+			@Override
+			public boolean parsesSuffix() {
+				return false;
+			}
+		};
 	}
 
 	/**
@@ -296,6 +316,7 @@ public class CommandParser {
 		operands.add(invokeParser);
 		operands.add(rejuvenateParser);
 		operands.add(fallParser);
+		operands.add(killAllParser);
 		final Parser topLevel = new DisjunctiveParser(null, "", operands);
 		return topLevel.parseSuffix(text, text);
 	}

@@ -748,7 +748,7 @@ public final class EnglishMessages extends MessagesSkeleton {
 		case GOBLIN_ARCHER:
 		case GOBLIN_ASSASSIN:
 		case GOBLIN_KING:
-		case GOBLIN_LEADER:
+		case GOBLIN_MECHANIC:
 		case GOBLIN_NECROMANCER:
 		case GOBLIN_NINJA:
 		case GOBLIN_QUEEN:
@@ -2276,7 +2276,7 @@ public final class EnglishMessages extends MessagesSkeleton {
 				//$FALL-THROUGH$
 			case CHAOS_DANCER:
 			case GOBLIN:
-			case GOBLIN_LEADER:
+			case GOBLIN_MECHANIC:
 			case GOBLIN_NECROMANCER:
 			case GOBLIN_QUEEN:
 			case KNIGHT:
@@ -4702,7 +4702,7 @@ public final class EnglishMessages extends MessagesSkeleton {
 			return "goblin assassin";
 		case GOBLIN_KING:
 			return "goblin king";
-		case GOBLIN_LEADER:
+		case GOBLIN_MECHANIC:
 			return "goblin leader";
 		case GOBLIN_NECROMANCER:
 			return "goblin necromancer";
@@ -4890,7 +4890,7 @@ public final class EnglishMessages extends MessagesSkeleton {
 		case GOBLIN_ARCHER:
 		case GOBLIN_ASSASSIN:
 		case GOBLIN_KING:
-		case GOBLIN_LEADER:
+		case GOBLIN_MECHANIC:
 		case GOBLIN_NECROMANCER:
 		case GOBLIN_NINJA:
 		case GREEN_BABY_DRAGON:

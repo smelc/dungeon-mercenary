@@ -223,7 +223,7 @@ public enum Achievement {
 		case GOBLIN:
 		case GOBLIN_ARCHER:
 		case GOBLIN_ASSASSIN:
-		case GOBLIN_LEADER:
+		case GOBLIN_MECHANIC:
 		case GOBLIN_NECROMANCER:
 		case GOBLIN_NINJA:
 		case KNIGHT:

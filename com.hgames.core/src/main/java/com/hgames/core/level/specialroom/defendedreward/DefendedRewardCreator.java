@@ -83,7 +83,7 @@ public class DefendedRewardCreator<T> extends AbstractSpecialRoomCreator<T> {
 			case GOBLIN:
 			case GOBLIN_ASSASSIN:
 			case GOBLIN_KING:
-			case GOBLIN_LEADER:
+			case GOBLIN_MECHANIC:
 			case GOBLIN_NECROMANCER:
 			case GOBLIN_NINJA:
 			case GOBLIN_QUEEN:

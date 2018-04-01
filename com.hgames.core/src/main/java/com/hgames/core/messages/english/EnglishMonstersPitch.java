@@ -51,7 +51,7 @@ public class EnglishMonstersPitch implements IMonstersPitch {
 			return "This goblin assassin has two deadly blades dripping with poison. Its eyes are smarter than average.";
 		case GOBLIN_KING:
 			return "The goblin King demands his minions attack you. He wants your head for dinner tonight, and maybe tomorrow.";
-		case GOBLIN_LEADER:
+		case GOBLIN_MECHANIC:
 			return "The goblin leader is covered in pieces of broken armor which he stole from fallen knights. Not scary, but not funny either.";
 		case GOBLIN_NECROMANCER:
 			return "This goblin necromancer wears the bodies of rats on himself. They are long dead, but their eyes glow.";

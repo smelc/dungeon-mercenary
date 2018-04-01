@@ -78,7 +78,6 @@ import com.hgames.rhogue.generation.map.DungeonSymbol;
 import com.hgames.rhogue.level.ILevel;
 import com.hgames.rhogue.zone.Rectangle;
 import com.hgames.rhogue.zone.Zone;
-import com.hgames.rhogue.zone.Zones;
 
 import squidpony.squidgrid.Direction;
 import squidpony.squidgrid.mapping.DungeonUtility;
@@ -170,12 +169,6 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 
 	/** Contains shallow waters */
 	transient List<Coord> floors;
-	/**
-	 * The part of {@link #floors} that shouldn't be used for placement (closed
-	 * locked rooms) during level construction (and when falling). It applies to
-	 * monsters, items, and chests.
-	 */
-	/* @Nullable */ Zone forbiddenPlacement;
 
 	protected transient List<Coord> chasms;
 	transient List<Coord> deepWaters;
@@ -216,13 +209,20 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 	 * Filled during level generation. It contains red carpet zones. Such rooms
 	 * modify {@link #backgroundColors}. Left to null if none.
 	 */
-	List<Zone> redCarpetZones = null;
+	/* @Nullable */ List<Zone> redCarpetZones = null;
 
 	/**
 	 * Filled during level generation. Contains poisonous areas, that affect
 	 * foreground colors of cells. Left to null if none.
 	 */
 	EnumMap<PoisonousAreaKind, List<PoisonousArea>> poisonousAreas;
+
+	/**
+	 * The part of {@link #floors} that shouldn't be used for placement (closed
+	 * locked rooms, prisoner rooms) during level construction (and when falling).
+	 * It applies to chests, items, monsters and players.
+	 */
+	/* @Nullable */ List<Zone> forbiddenPlacement = null;
 
 	public transient Item phantom;
 
@@ -450,8 +450,13 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 
 				setClosedDoorsBG(detail, created.getLockedDoors());
 
-				final Zone forbidden = created.getForbiddenZoneForPlacement();
-				forbiddenPlacement = Zones.union(forbiddenPlacement, forbidden);
+				final List<Zone> forbidden = created.getForbiddenZoneForPlacement();
+				if (forbidden != null) {
+					if (forbiddenPlacement == null)
+						forbiddenPlacement = Lists.newArrayList();
+					assert !com.hgames.lib.collection.list.Lists.containsAny(forbiddenPlacement, forbidden);
+					forbiddenPlacement.addAll(forbidden);
+				}
 
 				if (tracking) {
 					assert generateds != null;

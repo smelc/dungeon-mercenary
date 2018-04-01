@@ -34,12 +34,15 @@ public interface ILevelAddService<T> {
 	 *            {@link IEventHandler handlers} aren't notified).
 	 * @param alts
 	 *            The allowed coords besides {@code c}, before using the fallback.
+	 * @param checkForbiddenPlacement
+	 *            Whether to forbid locked rooms, prisoner rooms, etc.
 	 * @param dry
 	 *            {@code true} if this call should just check conditions.
 	 * @return Where {@code ae} got put, or null.
 	 */
 	public /* @Nullable */ Coord addAnimateElementAtOrFallback(/* @Nullable */ Game<T> game, boolean initial,
-			IAnimate ae, Coord c, IRNG stable, /* @Nullable */ Collection<? extends Coord> alts, boolean dry);
+			IAnimate ae, Coord c, IRNG stable, /* @Nullable */ Collection<? extends Coord> alts,
+			boolean checkForbiddenPlacement, boolean dry);
 
 	/**
 	 * @param game
@@ -83,6 +86,10 @@ public interface ILevelAddService<T> {
 	/**
 	 * This method places {@code ae} at a random cell in {@code this}. This method
 	 * mutes {@code ae}'s location if it returns {@code true}.
+	 * 
+	 * <p>
+	 * This method always checks {@link #isPlacementForbidden(Coord)}.
+	 * </p>
 	 * 
 	 * @param game
 	 *            Can only be null if {@code initial} holds (in which case

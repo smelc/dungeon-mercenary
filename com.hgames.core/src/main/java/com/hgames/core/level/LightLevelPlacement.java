@@ -1059,7 +1059,7 @@ public class LightLevelPlacement extends SkeletalPlacement {
 
 	protected boolean placeBookshelfAt(Coord c, boolean checkForbiddenPlacement, /* @Nullable */ Item item,
 			boolean dry) {
-		if (checkForbiddenPlacement && Zones.contains(level.forbiddenPlacement, c))
+		if (checkForbiddenPlacement && Zones.anyContains(level.forbiddenPlacement, c))
 			return false;
 		return placeBookshelfAt(c.x, c.y, item, dry);
 	}
@@ -1113,7 +1113,7 @@ public class LightLevelPlacement extends SkeletalPlacement {
 		if (adjacentToAnotherZone(null, coord, Direction.CARDINALS))
 			return false;
 
-		if (checkForbiddenPlacement && Zones.contains(level.forbiddenPlacement, coord))
+		if (checkForbiddenPlacement && Zones.anyContains(level.forbiddenPlacement, coord))
 			return false;
 
 		if (!dry) {

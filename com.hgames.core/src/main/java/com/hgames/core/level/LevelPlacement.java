@@ -594,7 +594,7 @@ public class LevelPlacement extends LightLevelPlacement {
 			final int bound = 32 * (forbiddenZonesForItems.isEmpty() ? 1 : 2);
 			while (frustration < bound) {
 				final Coord c = stable.getRandomElement(level.floors);
-				final boolean placed = (Zones.contains(level.forbiddenPlacement, c)
+				final boolean placed = (Zones.anyContains(level.forbiddenPlacement, c)
 						|| Zones.anyContains(forbiddenZonesForItems, c)) ? false : placeItem(c, item, dry);
 				if (placed) {
 					result.add(item);
@@ -609,7 +609,7 @@ public class LevelPlacement extends LightLevelPlacement {
 
 	boolean placeItem(/* @Nullable */ HPool pool, Item item, Coord c, boolean checkForbiddenPlacement,
 			/* @Nullable */ PlacementFallbackStrategy strategy, boolean dry) {
-		if (checkForbiddenPlacement && Zones.contains(level.forbiddenPlacement, c))
+		if (checkForbiddenPlacement && Zones.anyContains(level.forbiddenPlacement, c))
 			return false;
 		boolean placed = placeItem(c, item, dry);
 		if (placed || strategy == null)
@@ -715,7 +715,7 @@ public class LevelPlacement extends LightLevelPlacement {
 						 */
 						continue;
 
-					if (Zones.contains(level.forbiddenPlacement, p))
+					if (Zones.anyContains(level.forbiddenPlacement, p))
 						continue;
 
 					final IGroup group_ = monster.getGroup();

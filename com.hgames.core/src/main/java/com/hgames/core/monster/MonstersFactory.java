@@ -105,15 +105,15 @@ public final class MonstersFactory
 		case WHITE_GHOST:
 			return newWhiteGhost(team, mas);
 		case GOBLIN:
-			return newGoblin(team, false, mas);
+			return newGoblin(team, mas);
 		case GOBLIN_ARCHER:
 			return newGoblinArcher(team, mas);
 		case GOBLIN_ASSASSIN:
 			return newGoblinAssassin(team, mas);
 		case GOBLIN_KING:
 			return newGoblinKingOrQueen(team, true, mas);
-		case GOBLIN_LEADER:
-			return newGoblin(team, true, mas);
+		case GOBLIN_MECHANIC:
+			return newGoblinMechanic(team, mas);
 		case GOBLIN_NECROMANCER:
 			return newGoblinNecromancer(team, mas);
 		case GOBLIN_NINJA:
@@ -249,9 +249,13 @@ public final class MonstersFactory
 		return build(IRace.VANILLA_MONSTER, team, MKind.WHITE_GHOST, 1, mas, null, Inventories.KOBOLD_INVENTORY);
 	}
 
-	private IAnimate newGoblin(Team team, boolean leader, AI mas) {
-		final MKind mk = leader ? MKind.GOBLIN_LEADER : MKind.GOBLIN;
-		return build(IRace.GOBLIN, team, mk, Monsters.GOBLIN_HEALTH, mas, null, Inventories.GOBLIN_INVENTORY);
+	private IAnimate newGoblin(Team team, AI mas) {
+		return build(IRace.GOBLIN, team, MKind.GOBLIN, Monsters.GOBLIN_HEALTH, mas, null, Inventories.GOBLIN_INVENTORY);
+	}
+
+	private IAnimate newGoblinMechanic(Team team, AI mas) {
+		return build(IRace.GOBLIN, team, MKind.GOBLIN_MECHANIC, Monsters.GOBLIN_HEALTH, mas, null,
+				Inventories.getGoblinMechanicInventory());
 	}
 
 	private IAnimate newGoblinArcher(Team team, AI mas) {

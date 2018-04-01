@@ -780,7 +780,7 @@ public interface HColorCenter<T> extends IColorCenter<T> {
 				return goblinAssassin;
 			case GOBLIN_KING:
 				return king;
-			case GOBLIN_LEADER:
+			case GOBLIN_MECHANIC:
 				return goblinLeader;
 			case GOBLIN_NECROMANCER:
 				return necromancer;

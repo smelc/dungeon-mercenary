@@ -116,7 +116,7 @@ public enum QuestKind {
 		final MKind ruler = queenOrKing ? MKind.GOBLIN_QUEEN : MKind.GOBLIN_KING;
 		final int spiceMax = 1 + (queenOrKing ? 0 : 1);
 		final IMonstersGroupGenerator<MKind, IAnimate> spices = MGGBuilder.and(
-				MGGBuilder.<MKind, IAnimate>list(MKind.GOBLIN_LEADER, 1, spiceMax),
+				MGGBuilder.<MKind, IAnimate>list(MKind.GOBLIN_MECHANIC, 1, spiceMax),
 				MGGBuilder.<MKind, IAnimate>list(MKind.GOBLIN_NECROMANCER, 1, spiceMax),
 				MGGBuilder.<MKind, IAnimate>list(MKind.GOBLIN_NINJA, 1, spiceMax));
 		return MGGBuilder.and(goblins, ruler, spices);

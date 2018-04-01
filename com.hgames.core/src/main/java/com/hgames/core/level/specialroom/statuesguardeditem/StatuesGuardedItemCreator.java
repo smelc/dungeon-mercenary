@@ -582,7 +582,7 @@ public final class StatuesGuardedItemCreator<T> extends AbstractSpecialRoomCreat
 		case GOBLIN:
 		case GOBLIN_ARCHER:
 		case GOBLIN_KING:
-		case GOBLIN_LEADER:
+		case GOBLIN_MECHANIC:
 		case GOBLIN_NECROMANCER:
 		case GOBLIN_NINJA:
 		case GOBLIN_QUEEN:

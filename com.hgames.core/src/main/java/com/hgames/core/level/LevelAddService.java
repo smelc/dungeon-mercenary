@@ -27,8 +27,7 @@ final class LevelAddService<T> implements ILevelAddService<T> {
 
 	@Override
 	public /* @Nullable */ Coord addAnimateCloseToOrAtRandomLocation(Game<T> game, boolean initial, IRNG stable,
-			IAnimate animate,
-			Coord where) {
+			IAnimate animate, Coord where) {
 		Coord put = addAnimateElementAtOrFallback(game, initial, animate, where, stable, Direction.OUTWARDS, false);
 		if (put == null)
 			put = addAnimateElementAtRandomLocation(game, initial, animate, stable, false);
@@ -37,12 +36,12 @@ final class LevelAddService<T> implements ILevelAddService<T> {
 
 	@Override
 	public /* @Nullable */ Coord addAnimateElementAtOrFallback(/* @Nullable */ Game<T> game, boolean initial,
-			IAnimate ae, Coord c,
-			IRNG stable, /* @Nullable */ Collection<? extends Coord> alts, boolean dry) {
-		Coord put = addAnimateElementAt(game, initial, ae, c, null, dry);
+			IAnimate ae, Coord c, IRNG stable, /* @Nullable */ Collection<? extends Coord> alts,
+			boolean checkForbiddenPlacement, boolean dry) {
+		Coord put = isPlacementForbidden(c) ? null : addAnimateElementAt(game, initial, ae, c, null, dry);
 		if (put == null && alts != null) {
 			for (Coord alt : alts) {
-				put = addAnimateElementAt(game, initial, ae, alt, null, dry);
+				put = isPlacementForbidden(c) ? null : addAnimateElementAt(game, initial, ae, alt, null, dry);
 				if (put != null)
 					break;
 			}
@@ -63,8 +62,7 @@ final class LevelAddService<T> implements ILevelAddService<T> {
 
 	@Override
 	public /* @Nullable */ Coord addAnimateElementAt(/* @Nullable */ Game<T> game, boolean initial, IAnimate ae,
-			Coord c,
-			/* @Nullable */ Direction[] alts, boolean dry) {
+			Coord c, /* @Nullable */ Direction[] alts, boolean dry) {
 		/* Try 'c' exactly */
 		if (level.addWalkerAt(initial, ae, c, dry)) {
 			if (!dry && !initial) {
@@ -93,8 +91,7 @@ final class LevelAddService<T> implements ILevelAddService<T> {
 
 	@Override
 	public /* @Nullable */ Coord addAnimateElementAtRandomLocation(/* @Nullable */ Game<T> game, boolean initial,
-			IAnimate ae,
-			IRNG detail, boolean dry) {
+			IAnimate ae, IRNG detail, boolean dry) {
 		final List<Coord> possibles = level.getWalkables(ae.getMonsterKind().toMoverKind());
 		for (Coord c : detail.getRandomStartIterable(possibles)) {
 			if (isPlacementForbidden(c))
@@ -169,7 +166,8 @@ final class LevelAddService<T> implements ILevelAddService<T> {
 
 	@Override
 	public boolean isPlacementForbidden(Coord c) {
-		return Zones.contains(level.forbiddenPlacement, c);
+		final boolean result = Zones.anyContains(level.forbiddenPlacement, c);
+		return result;
 	}
 
 	private void notifyPlacement(Game<T> game, IAnimate ae) {

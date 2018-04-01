@@ -222,6 +222,13 @@ public class Inventories {
 		return inventory.buildSimpleTight();
 	}
 
+	public static IInventory getGoblinMechanicInventory() {
+		final InventoryBuilder inventory = InventoryBuilder.create();
+		inventory.addWeapon(WeaponImpl.create(WeaponKind.MONSTER_ONLY, GOBLIN_IWD));
+		inventory.addBomb(BombKind.POISON);
+		return inventory.buildSimpleTight();
+	}
+
 	public static IInventory getKnightInventory(KnightKind kk) {
 		final InventoryBuilder inventory = InventoryBuilder.create();
 		final IWeaponDamage iwd = Inventories.ORC_IWD;

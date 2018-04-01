@@ -88,7 +88,7 @@ public final class GameMoveService<T> implements IGameMoveService<T> {
 	public void jumpToNextLevel(final IAnimate animate, Coord where) {
 		if (animate.isPlayer()) {
 			try {
-				changeLevel_(animate, true, where, true, 3, true, false);
+				changeLevel_(animate, true, where, true, 3, /* avoid locked rooms */ true, false);
 			} catch (final PlayerChangeLevelException e) {
 				game.fadeChangeLevel(new MustRunnable() {
 					@Override
@@ -180,7 +180,7 @@ public final class GameMoveService<T> implements IGameMoveService<T> {
 						fallingFrom.remove(game, animate, false, locationToRemoveFrom, true);
 					return;
 				}
-				changeLevel_(animate, true, dest, true, 3, true, false);
+				changeLevel_(animate, true, dest, true, 3, /* avoid locked rooms */ true, false);
 				if (!deadBefore && animate.isDead()) {
 					assert intoTheAbyss;
 					return;
@@ -333,9 +333,8 @@ public final class GameMoveService<T> implements IGameMoveService<T> {
 	 * @throws PlayerChangeLevelException
 	 */
 	TryMoveResult changeLevel_(final IAnimate element, final boolean down, final /* @Nullable */ Coord where,
-			final boolean crash, final int radiusFallback, boolean forbidLockedRooms, boolean dry)
+			final boolean crash, final int radiusFallback, final boolean forbidLockedRooms, boolean dry)
 			throws PlayerChangeLevelException {
-		USE forbidLockedRooms
 		final Global global = game.getGlobal();
 		final boolean player = element.isPlayer();
 		/* Location in current level */
@@ -346,20 +345,24 @@ public final class GameMoveService<T> implements IGameMoveService<T> {
 
 			final Level<T> novel;
 			try {
-				novel = changeLevel(down, element);
+				novel = getNextLevel(down, element, crash);
 			} catch (DeathByBeyondLastLevelException e) {
 				element.kill();
 				game.getMessageService().write(global.messages.youDieByFallingIntoTheAbyss(), Colors.MESSAGES_REDISH);
 				return TryMoveResult.CONSUMED;
 			}
 			/* This call updates element's position */
-			/* Should be coherent with changeLevel0 */
+			/*
+			 * Should be kinda coherent with getNextLevel0. If falling, the placement trial
+			 * isn't the same, but this one is more liberal, so this is fine.
+			 */
 			final Runnable r = new Runnable() {
 				@Override
 				public void run() {
 					final List<Coord> alts = alternativePlacementCells(element, novel, where, radiusFallback, down);
-					final boolean put = novel.getAddService().addAnimateElementAtOrFallback(game, true, element,
-							down ? novel.start : novel.exit, game.getStableRNG(), alts, false) != null;
+					final Coord aimed = crash ? element.toCoord() : (down ? novel.start : novel.exit);
+					final boolean put = novel.getAddService().addAnimateElementAtOrFallback(game, true, element, aimed,
+							game.getStableRNG(), alts, forbidLockedRooms, false) != null;
 					if (!put)
 						/* Should not happen, coz checked in changeLevel0 */
 						throw new IllegalStateException("Cannot place player: " + element + " in new level.");
@@ -396,10 +399,9 @@ public final class GameMoveService<T> implements IGameMoveService<T> {
 			}
 			final List<Coord> alts = alternativePlacementCells(element, dest, where, radiusFallback, down);
 			final boolean put = dest.getAddService().addAnimateElementAtOrFallback(game, true, element,
-					down ? dest.start : dest.exit, game.getStableRNG(), alts, dry) != null;
+					down ? dest.start : dest.exit, game.getStableRNG(), alts, forbidLockedRooms, dry) != null;
 			if (put) {
 				final boolean destIsScheduled = game.isBeingScheduled(dest);
-				/* FIXME CH use 'crash' */
 				if (!dry) {
 					assert element.getLevel() == dest;
 					/*
@@ -555,7 +557,8 @@ public final class GameMoveService<T> implements IGameMoveService<T> {
 			}
 			case DOWN:
 			case UP:
-				return changeLevel_(element, stairKind == StairKind.DOWN, null, false, 3, true, dry);
+				return changeLevel_(element, stairKind == StairKind.DOWN, null, false, 3, /* shouldn't matter */ false,
+						dry);
 			}
 			throw Utils.newUnmatchedISE(stair.getStairKind());
 		}
@@ -615,15 +618,17 @@ public final class GameMoveService<T> implements IGameMoveService<T> {
 
 	/**
 	 * @param player
+	 * @param fall
+	 *            Whether {@code player} is falling.
 	 * @return The new level
 	 * @throws DeathByBeyondLastLevelException
 	 */
-	private Level<T> changeLevel(boolean down, IAnimate player) throws DeathByBeyondLastLevelException {
+	private Level<T> getNextLevel(boolean down, IAnimate player, boolean fall) throws DeathByBeyondLastLevelException {
 		int frustration = 0;
 		final int bound = 32;
 		while (frustration < bound) {
 			try {
-				return changeLevel0(down, player);
+				return getNextLevel0(down, player, fall);
 			} catch (UnbuildableLevel e) {
 				Global.infoLog(Tags.GENERATION, "Skipping an invalid level: " + e.getLocalizedMessage());
 				frustration++;
@@ -643,11 +648,13 @@ public final class GameMoveService<T> implements IGameMoveService<T> {
 	 * @param down
 	 * @param trigger
 	 *            The player triggering the level change.
+	 * @param fall
+	 *            Whether {@code trigger} is falling
 	 * @return The new level
 	 * @throws UnbuildableLevel
 	 * @throws DeathByBeyondLastLevelException
 	 */
-	private Level<T> changeLevel0(boolean down, IAnimate trigger)
+	private Level<T> getNextLevel0(boolean down, IAnimate trigger, boolean fall)
 			throws UnbuildableLevel, DeathByBeyondLastLevelException {
 		assert trigger.isPlayer();
 
@@ -681,8 +688,9 @@ public final class GameMoveService<T> implements IGameMoveService<T> {
 				toAddToNewDepth.remove(d);
 			}
 			/* dry call */
-			if (next.getAddService().addAnimateElementAtOrFallback(game, true, trigger, down ? next.start : next.exit,
-					game.getStableRNG(), Direction.CARDINALS, true) == null)
+			final Coord dest = fall ? trigger.toCoord() : (down ? next.start : next.exit);
+			if (next.getAddService().addAnimateElementAtOrFallback(game, true, trigger, dest, game.getStableRNG(),
+					Direction.CARDINALS, true) == null)
 				throw new UnbuildableLevel("Player cannot be placed");
 			toReschedule = null;
 		} else {

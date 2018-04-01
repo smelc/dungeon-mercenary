@@ -538,7 +538,7 @@ public class TextMapParser {
 			return 'ḟ';
 		case GOBLIN:
 			return 'g';
-		case GOBLIN_LEADER:
+		case GOBLIN_MECHANIC:
 			return 'ģ';
 		case GOBLIN_NECROMANCER:
 			return 'ġ';

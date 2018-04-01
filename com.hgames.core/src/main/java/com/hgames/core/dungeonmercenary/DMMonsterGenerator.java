@@ -5,7 +5,7 @@ import static com.hgames.core.monster.MKind.BLUE_BABY_DRAGON;
 import static com.hgames.core.monster.MKind.CHAOS_DOG;
 import static com.hgames.core.monster.MKind.CHAOS_FAIRY;
 import static com.hgames.core.monster.MKind.GOBLIN;
-import static com.hgames.core.monster.MKind.GOBLIN_LEADER;
+import static com.hgames.core.monster.MKind.GOBLIN_MECHANIC;
 import static com.hgames.core.monster.MKind.GOBLIN_NECROMANCER;
 import static com.hgames.core.monster.MKind.GOBLIN_NINJA;
 import static com.hgames.core.monster.MKind.GREEN_BABY_DRAGON;
@@ -58,7 +58,7 @@ public class DMMonsterGenerator extends IMonsterGenerator.AbstractRuleThemAll {
 				return 3;
 			else if (mkind == GOBLIN)
 				return 3;
-			else if (mkind == GOBLIN_LEADER)
+			else if (mkind == GOBLIN_MECHANIC)
 				return 1;
 			else if (mkind == RAT)
 				return 6;
@@ -72,7 +72,7 @@ public class DMMonsterGenerator extends IMonsterGenerator.AbstractRuleThemAll {
 				return 3;
 			else if (mkind == GOBLIN)
 				return 3;
-			else if (mkind == GOBLIN_LEADER)
+			else if (mkind == GOBLIN_MECHANIC)
 				return 1;
 			else if (mkind == RAT)
 				return 4;
@@ -316,7 +316,7 @@ public class DMMonsterGenerator extends IMonsterGenerator.AbstractRuleThemAll {
 		case GOBLIN:
 		case GOBLIN_ASSASSIN:
 		case GOBLIN_KING:
-		case GOBLIN_LEADER:
+		case GOBLIN_MECHANIC:
 		case GOBLIN_NECROMANCER:
 		case GOBLIN_NINJA:
 		case GOBLIN_QUEEN:
