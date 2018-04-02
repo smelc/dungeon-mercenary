@@ -74,6 +74,8 @@ public interface IAnimate extends InRightPartElement, IAttacker, AnimateOrItemOr
 
 	public boolean hasAttributes();
 
+	public boolean hasCoord();
+
 	public boolean isAt(Coord c);
 
 	/**

@@ -91,6 +91,11 @@ public final class Animate implements IAnimate {
 	}
 
 	@Override
+	public boolean hasCoord() {
+		return level != null && level.grid.isInGrid(x, y);
+	}
+
+	@Override
 	public boolean hasGroup() {
 		return group != null;
 	}

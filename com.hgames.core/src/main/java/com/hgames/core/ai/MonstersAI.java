@@ -12,6 +12,7 @@ import com.hgames.core.monster.AI.AIState;
 import com.hgames.core.monster.IGuardable;
 import com.hgames.core.scheduling.MonsterTurnEvent;
 import com.hgames.core.team.Team;
+import com.hgames.lib.Exceptions;
 import com.hgames.rhogue.Tags;
 
 import squidpony.squidmath.Coord;
@@ -99,9 +100,22 @@ public final class MonstersAI<T> extends AIForAll<T> {
 			if (animate.getTeam() == Team.NEUTRAL) {
 				Global.errLog(Tags.AI, "A neutral monster is hunting. Recovering.");
 				Wandering.startWander(this);
-			} else
-				hunt(false);
-			return;
+				return;
+			} else {
+				final HuntResult hr = hunt(false);
+				switch (hr) {
+				case FRUSTRATED:
+					if (ai.tooMuchFrustrated(animate)) {
+						/* I'll wander next turn */
+						ai.setWandering(null);
+					}
+					return;
+				case HUNTED:
+				case WANDERED:
+					return;
+				}
+				throw Exceptions.newUnmatchedISE(hr);
+			}
 		}
 		case WANDERING_TO_ANOTHER_LEVEL:
 			Global.errLog(Tags.AI, "Monster (" + animate + ") shouldn't be " + ai.getState() + ". Correcting it.");

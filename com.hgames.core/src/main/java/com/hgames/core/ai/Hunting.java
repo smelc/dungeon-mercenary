@@ -4,6 +4,7 @@ import static com.hgames.core.level.LevelUtils.neighborTo;
 import static com.hgames.core.level.LevelUtils.onMapCellKind;
 
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.Collections;
 import java.util.LinkedList;
 import java.util.List;
@@ -68,6 +69,35 @@ public class Hunting {
 	 *         nevertheless.
 	 */
 	static <T> boolean huntTarget(AIForAll<T> aif, IAnimate hunted) {
+		boolean incFrustration = huntTarget0(aif, hunted);
+		if (!incFrustration) {
+			if (hunted == null)
+				assert false;
+			else {
+				final IAnimate hunter = aif.getAnimate();
+				final Collection<?> path = hunter.getAI().getPath();
+				if (path == null || !hunter.hasCoord())
+					incFrustration |= true;
+				else if (hunted.hasCoord()) {
+					/*
+					 * Checking the sight distance against the path doesn't work, because we do not
+					 * compute entire paths.
+					 */
+					final double sightDistance = hunter.getSightDistance();
+					if ((sightDistance + hunter.getRace().getIntelligence().getMemory()) < hunter.toCoord()
+							.distance(hunted.toCoord()))
+						incFrustration |= true;
+				}
+			}
+		}
+		return incFrustration;
+	}
+
+	/**
+	 * @return Whether frustration must be increased. Something may have been done
+	 *         nevertheless.
+	 */
+	private static <T> boolean huntTarget0(AIForAll<T> aif, IAnimate hunted) {
 		assert !aif.isInvalidHuntingTarget(hunted);
 
 		if (aif.tryDrinkPotion())
