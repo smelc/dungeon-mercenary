@@ -1551,6 +1551,7 @@ public abstract class AIForAll<T> extends SkeletalAI<IAnimate> {
 			case DEATH_MAGE:
 			case FAIRY:
 			case GARGOYLE:
+			case GHOUL:
 			case GOBLIN:
 			case GOBLIN_ARCHER:
 			case GOBLIN_ASSASSIN:
@@ -1566,6 +1567,7 @@ public abstract class AIForAll<T> extends SkeletalAI<IAnimate> {
 			case KOBOLD_WIZARD:
 			case MOUNTAIN_TROLL:
 			case BOUNTY_HUNTRESS:
+			case LICH:
 			case MUD_GOLEM:
 			case OGRE:
 			case OGRE_ARTILLERYMAN:

@@ -211,6 +211,7 @@ public final class Animate implements IAnimate {
 		case CHAOS_FAIRY:
 		case FAIRY:
 		case GARGOYLE:
+		case GHOUL:
 		case GOBLIN:
 		case GOBLIN_ARCHER:
 		case GOBLIN_ASSASSIN:
@@ -223,6 +224,7 @@ public final class Animate implements IAnimate {
 		case KOBOLD:
 		case KOBOLD_WIZARD:
 		case MASTER_OF_RATS:
+		case LICH:
 		case MOUNTAIN_TROLL:
 		case MUD_GOLEM:
 		case OGRE:

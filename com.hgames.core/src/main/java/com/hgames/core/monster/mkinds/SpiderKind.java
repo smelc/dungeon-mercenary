@@ -53,6 +53,7 @@ public enum SpiderKind {
 		case DEATH_MAGE:
 		case FAIRY:
 		case GARGOYLE:
+		case GHOUL:
 		case GOBLIN:
 		case GOBLIN_ARCHER:
 		case GOBLIN_ASSASSIN:
@@ -69,6 +70,7 @@ public enum SpiderKind {
 		case KOBOLD:
 		case KOBOLD_WIZARD:
 		case BOUNTY_HUNTRESS:
+		case LICH:
 		case MUD_GOLEM:
 		case OGRE:
 		case OGRE_ARTILLERYMAN:

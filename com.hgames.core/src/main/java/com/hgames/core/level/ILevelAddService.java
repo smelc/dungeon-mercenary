@@ -7,6 +7,7 @@ import com.hgames.core.game.Game;
 import com.hgames.core.gridelement.IAnimate;
 import com.hgames.core.item.Item;
 import com.hgames.core.item.ItemNCoord;
+import com.hgames.core.monster.MoverKind;
 import com.hgames.core.pool.HPool;
 
 import squidpony.squidgrid.Direction;
@@ -106,11 +107,53 @@ public interface ILevelAddService<T> {
 
 	public boolean addBarrelCloseTo(IRNG stable, IRNG detail, BarrelKind bk, Coord where, boolean dry);
 
+	/**
+	 * @param game
+	 *            Can only be null if {@code initial} holds (in which case
+	 *            {@link IEventHandler handlers} aren't notified).
+	 * @param center
+	 *            Where to place the animates
+	 * @param shuffle
+	 *            Whether to shuffle {@code around}
+	 * @param around
+	 *            The directions around {@code center} to place animates
+	 * @param initial
+	 *            Whether this is during building of the level or later on.
+	 * @param animates
+	 *            The animates to place. Can be {@code null} if {@code dry} holds.
+	 *            In the latter case, {@code movek} MUST be non null.
+	 * @param movek
+	 *            The kind of all animates. Can be null if {@code animates} is non
+	 *            null.
+	 * @param nbAnimates
+	 *            The number of animates to put. Only required when {@code animates}
+	 *            is null.
+	 * @param acc
+	 *            Where to record the positions where monsters are placed, or null.
+	 *            Modified even if {@code dry} holds!
+	 * @param dry
+	 *            {@code false} to actually do something
+	 * @return The number of members of {@code animates} placed
+	 */
+	public int addGroupAt(/* @Nullable */ Game<T> game, Coord center, boolean shuffle, Direction[] around,
+			boolean initial, /* @Nullable */ List<IAnimate> animates, /* @Nullable */ MoverKind movek, int nbAnimates,
+			/* @Nullable */ Collection<Coord> acc, boolean dry);
+
 	/** @return The number of item(s) placed */
 	public int addItems(/* @Nullable */ HPool pool, IRNG stable, IRNG detail, List<? extends ItemNCoord> items,
 			boolean checkForbiddenPlacement, /* @Nullable */ PlacementFallbackStrategy strategy, boolean dry);
 
 	public boolean addItemCloseTo(IRNG stable, IRNG detail, Item item, Coord destination, boolean dry);
+
+	/**
+	 * @param movek
+	 * @param initial
+	 *            Whether this is the level's initial creation ({@code true}). In
+	 *            this case placement is more restrictive.
+	 * @param c
+	 * @return Whether {@code movek} can be added at {@code c}.
+	 */
+	public boolean tryAddAnimate(MoverKind movek, boolean initial, Coord c);
 
 	public boolean isPlacementForbidden(Coord c);
 }

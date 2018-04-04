@@ -50,6 +50,7 @@ public class EnglishSpellsDescription {
 		case BLOOD_LUST:
 		case CRUMBLE_WALL:
 		case FINGER_OF_DEATH:
+		case DARK_INVOCATION:
 		case LAY_EGG:
 			Global.errLog(Tags.GAME,
 					"Description of " + sk + " should not be requested, as it shouldn't be player-usable");
@@ -137,6 +138,7 @@ public class EnglishSpellsDescription {
 			case BLOOD_LUST:
 			case CRUMBLE_WALL:
 			case FINGER_OF_DEATH:
+			case DARK_INVOCATION:
 			case LAY_EGG:
 				Global.errLog(Tags.GAME,
 						"Description of boost of " + sk + " should not be requested, as it shouldn't be player-usable");

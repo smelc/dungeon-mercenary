@@ -280,6 +280,8 @@ public final class EnglishMessages extends MessagesSkeleton {
 			return "Peasant";
 		case PERMANENTLY_TELEPATHIC:
 			return "Permanently Telepathic";
+		case PURIFIER:
+			return "Purifier";
 		case REACH_DEPTH_2:
 		case REACH_DEPTH_3:
 		case REACH_DEPTH_4:
@@ -325,6 +327,8 @@ public final class EnglishMessages extends MessagesSkeleton {
 			return "Walk on grass";
 		case PERMANENTLY_TELEPATHIC:
 			return "Become permanently telepathic";
+		case PURIFIER:
+			return "Kill a lich";
 		case REACH_DEPTH_2:
 		case REACH_DEPTH_3:
 		case REACH_DEPTH_4:
@@ -723,6 +727,8 @@ public final class EnglishMessages extends MessagesSkeleton {
 			return "chaos dwarf handgunners";
 		case BOUNTY_HUNTRESS:
 			return "bounty huntresses";
+		case LICH:
+			return "liches";
 		case MASTER_OF_RATS:
 			return "masters of rats";
 		case MOTHER_OF_SPIDERS:
@@ -744,6 +750,7 @@ public final class EnglishMessages extends MessagesSkeleton {
 		case FAIRY:
 		case GARGOYLE:
 		case WHITE_GHOST:
+		case GHOUL:
 		case GOBLIN:
 		case GOBLIN_ARCHER:
 		case GOBLIN_ASSASSIN:
@@ -1007,6 +1014,7 @@ public final class EnglishMessages extends MessagesSkeleton {
 		case GKING_SLAYER:
 		case GQUEEN_SLAYER:
 		case DRAGON_SLAYER:
+		case PURIFIER:
 			result.append(brief, hcc.get(IDescriptions.Skeleton.POSITIVE));
 			break;
 		case PERMANENTLY_TELEPATHIC:
@@ -1047,6 +1055,9 @@ public final class EnglishMessages extends MessagesSkeleton {
 			break;
 		case PERMANENTLY_TELEPATHIC:
 			result.append(", because you became permanently telepathic!", null);
+			break;
+		case PURIFIER:
+			result.append(", because you killed a lich!", null);
 			break;
 		case REACH_DEPTH_2:
 		case REACH_DEPTH_3:
@@ -2260,6 +2271,7 @@ public final class EnglishMessages extends MessagesSkeleton {
 			result.append(" ");
 			switch (mkind) {
 			case DEATH_MAGE:
+			case LICH:
 			case TOTEM_FURY:
 			case TOTEM_REGENERATION:
 			case TOTEM_SLOWNESS:
@@ -2268,6 +2280,7 @@ public final class EnglishMessages extends MessagesSkeleton {
 				result.append("caresses");
 				break;
 			case GARGOYLE:
+			case GHOUL:
 				result.append("scratches");
 				break;
 			case SPIDER_EGG:
@@ -3528,7 +3541,12 @@ public final class EnglishMessages extends MessagesSkeleton {
 	}
 
 	@Override
-	public String wavesHisHandAndAFooAppear(/* @Nullable */ IAnimate caster, /* @Nullable */ MKind appear) {
+	public String wavesHisHands(IAnimate caster) {
+		return wavesHisHands(caster, true).toString();
+	}
+
+	@Override
+	public String wavesHisHandsAndAFooAppear(/* @Nullable */ IAnimate caster, /* @Nullable */ MKind appear) {
 		assert !(caster == null && appear == null);
 		final StringBuilder result;
 		if (caster == null) {
@@ -3548,7 +3566,7 @@ public final class EnglishMessages extends MessagesSkeleton {
 	}
 
 	@Override
-	public String wavesHisHandAndCastsMagicDrainOn(/* @Nullable */ IAnimate caster, /* @Nullable */ IAnimate target,
+	public String wavesHisHandsAndCastsMagicDrainOn(/* @Nullable */ IAnimate caster, /* @Nullable */ IAnimate target,
 			int drained) {
 		if (caster == null && target == null) {
 			assert false;
@@ -3581,7 +3599,7 @@ public final class EnglishMessages extends MessagesSkeleton {
 	}
 
 	@Override
-	public String wavesHisHandAndAFooBloodLustGetsDecupled(/* @Nullable */ IAnimate caster,
+	public String wavesHisHandsAndAFooBloodLustGetsDecupled(/* @Nullable */ IAnimate caster,
 			/* @Nullable */ IAnimate target) {
 		if (caster == null && target == null) {
 			assert false;
@@ -3613,7 +3631,7 @@ public final class EnglishMessages extends MessagesSkeleton {
 	}
 
 	@Override
-	public String wavesHisHandAndAProtectiveHazeCoalesesAround(IAnimate caster, IAnimate target) {
+	public String wavesHisHandsAndAProtectiveHazeCoalesesAround(IAnimate caster, IAnimate target) {
 		assert !(caster == null && target == null);
 		final StringBuilder result;
 		if (caster == null) {
@@ -3641,7 +3659,7 @@ public final class EnglishMessages extends MessagesSkeleton {
 	}
 
 	@Override
-	public String wavesHisHandButProtectionFails(/* @Nullable */ IAnimate caster, /* @Nullable */ IAnimate target) {
+	public String wavesHisHandsButProtectionFails(/* @Nullable */ IAnimate caster, /* @Nullable */ IAnimate target) {
 		assert !(caster == null && target == null);
 		final StringBuilder result;
 		if (caster == null) {
@@ -4316,6 +4334,8 @@ public final class EnglishMessages extends MessagesSkeleton {
 			return "firebolt";
 		case HEALTH:
 			return "health";
+		case DARK_INVOCATION:
+			return "dark invocation";
 		case MAGIC_DRAIN:
 			return "magic drain";
 		case PROTECTION:
@@ -4692,6 +4712,8 @@ public final class EnglishMessages extends MessagesSkeleton {
 			return "fairy";
 		case GARGOYLE:
 			return "gargoyle";
+		case GHOUL:
+			return "ghoul";
 		case WHITE_GHOST:
 			return "ghost";
 		case GOBLIN:
@@ -4731,6 +4753,8 @@ public final class EnglishMessages extends MessagesSkeleton {
 			return "kobold";
 		case KOBOLD_WIZARD:
 			return "kobold wizard";
+		case LICH:
+			return "lich";
 		case OGRE:
 			return "ogre";
 		case OGRE_ARTILLERYMAN:
@@ -4925,6 +4949,8 @@ public final class EnglishMessages extends MessagesSkeleton {
 		case WHITE_SPIDER:
 		case UNICORN:
 			return Gender.FEMALE;
+		case GHOUL:
+		case LICH:
 		case SKELETON:
 		case SPIDER_EGG:
 		case TOTEM_FURY:

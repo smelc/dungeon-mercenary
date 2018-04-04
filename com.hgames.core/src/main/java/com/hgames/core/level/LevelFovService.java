@@ -251,6 +251,7 @@ public final class LevelFovService<T> implements ILevelFovService {
 			}
 			switch (alsk) {
 			case PINK_ARCHER:
+			case LICH:
 			case TOTEM_FURY:
 			case TOTEM_REGENERATION:
 			case TOTEM_SLOWNESS:
@@ -258,7 +259,7 @@ public final class LevelFovService<T> implements ILevelFovService {
 			case TOTEM_TOUGHNESS:
 				TotemKind tk = smk.toTotemKind();
 				if (tk == null) {
-					assert alsk == AnimateLightSourceKind.PINK_ARCHER;
+					assert alsk == AnimateLightSourceKind.PINK_ARCHER || alsk == AnimateLightSourceKind.LICH;
 					tk = TotemKind.SLOWNESS;
 				}
 				assert tk != null;

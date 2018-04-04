@@ -810,6 +810,7 @@ public interface HColorCenter<T> extends IColorCenter<T> {
 			case KOBOLD:
 				return kobold;
 			case KOBOLD_WIZARD:
+			case LICH:
 			case OGRE_SHAMAN:
 			case ORC_SHAMAN:
 				return wizard;
@@ -821,6 +822,7 @@ public interface HColorCenter<T> extends IColorCenter<T> {
 				return necromancer;
 			case PLAYER:
 				return getWhite();
+			case GHOUL:
 			case MASTER_OF_RATS:
 			case POISON_WORM:
 			case GREEN_SPIDER:

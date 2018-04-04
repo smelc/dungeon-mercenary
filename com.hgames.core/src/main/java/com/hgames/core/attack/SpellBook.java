@@ -74,6 +74,16 @@ public class SpellBook implements Serializable {
 		return result;
 	}
 
+	public static SpellBook createLichSpellBook() {
+		final SpellBook result = new SpellBook();
+		result.addSpell(SpellImpl.createMonsterSpell(BASE, SpellKind.FIREBOLT));
+		result.addSpell(SpellImpl.createMonsterSpell(BASE, SpellKind.LIGHTNING));
+		result.addSpell(SpellImpl.createMonsterSpell(BASE, SpellKind.DARK_INVOCATION));
+		result.addSpell(SpellImpl.createMonsterSpell(BASE, SpellKind.POISON));
+		result.addSpell(SpellImpl.createMonsterSpell(BASE, SpellKind.VAMPIRISM));
+		return result;
+	}
+
 	public static SpellBook createMageHuntressSpellBook() {
 		final SpellBook result = new SpellBook();
 		result.addSpell(SpellImpl.createMonsterSpell(BASE, SpellKind.MAGIC_DRAIN));

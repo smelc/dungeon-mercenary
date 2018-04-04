@@ -15,6 +15,7 @@ import com.hgames.core.MustRunnable;
 import com.hgames.core.Utils;
 import com.hgames.core.Utils.CoordAndDistance;
 import com.hgames.core.animations.AOEs;
+import com.hgames.core.animations.ApparitionAnimation;
 import com.hgames.core.animations.CoordNDouble;
 import com.hgames.core.animations.IAnimation;
 import com.hgames.core.animations.IAnimationsPerformer;
@@ -23,6 +24,7 @@ import com.hgames.core.animations.statuspanel.VampirismAnimation;
 import com.hgames.core.attack.affector.DragonBreathCellAffector;
 import com.hgames.core.attack.affector.FireboltOrSlayingCellAffector;
 import com.hgames.core.attack.force.ForceSolver;
+import com.hgames.core.attack.invocation.InvocationKind;
 import com.hgames.core.attack.teleportation.BarrelTeleporter;
 import com.hgames.core.attack.teleportation.DoorTeleporter;
 import com.hgames.core.attack.teleportation.ItemTeleporter;
@@ -50,6 +52,7 @@ import com.hgames.core.item.spell.Spell.SpellKind;
 import com.hgames.core.item.spell.SpellColorClient;
 import com.hgames.core.item.weapon.IWeaponDamage;
 import com.hgames.core.level.BarrelKind;
+import com.hgames.core.level.ILevelAddService;
 import com.hgames.core.level.ILevelFovService;
 import com.hgames.core.level.Level;
 import com.hgames.core.level.Level.DestroyKind;
@@ -200,6 +203,8 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 			return solveDragonBreath();
 		case FINGER_OF_DEATH:
 			return solveFingerOfDeath();
+		case DARK_INVOCATION:
+			return solveInvocation();
 		case LAY_EGG:
 			return solveLayEgg();
 		case MAGIC_DRAIN:
@@ -244,7 +249,7 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 		final IAnimate filteredAttacker = filterByPlayersVisibility(attacker);
 		final IAnimate filteredChosen = filterByPlayersVisibility(chosen);
 		if (filteredAttacker != null || filteredChosen != null)
-			addInfo(game.getMessages().wavesHisHandAndAFooBloodLustGetsDecupled(filteredAttacker, filteredChosen),
+			addInfo(game.getMessages().wavesHisHandsAndAFooBloodLustGetsDecupled(filteredAttacker, filteredChosen),
 					null);
 		return true;
 	}
@@ -457,6 +462,97 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 	}
 
 	/** @return Whether the spell was cast */
+	protected boolean solveInvocation() {
+		final boolean player = attacker.isPlayer();
+		Coord targetCoord = player ? target : getTargetChooser().chooseTargetForOffensiveSpell(-1);
+		if (targetCoord == null && !player)
+			/* Monsters do not do useless casts */
+			return false;
+		@SuppressWarnings("unchecked")
+		final Level<T> level = (Level<T>) attacker.getLevel();
+		if (level == null) {
+			assert false;
+			return false;
+		}
+		/*
+		 * If the caster is a monster, choose a cell in between him and the enemy; where
+		 * the invocation can take place.
+		 */
+		final IRNG stable = game.getStableRNG();
+		final ILevelAddService<T> addService = level.getAddService();
+		final InvocationKind invocation = stable.getRandomElement(InvocationKind.values());
+		/* The number of monsters to invoke */
+		final int nbm = invocation.size();
+		final Coord casterCoord = attacker.toCoord();
+		final Coord[] line = Bresenham.line2D_(casterCoord, targetCoord);
+		final HPool pool = game.getPool();
+		final Direction[] dirs = Directions.OUTWARDS;
+		final MKind mkind = invocation.toMKind();
+		final MoverKind movek = mkind.toMoverKind();
+		Coord chosen = null;
+		final DoublePriorityCell<Coord> pcell = pool.obtainDPCC();
+		assert pcell.get() == null;
+		try {
+			stable.shuffleInPlace(dirs);
+			for (Coord coord : line) {
+				final int addable = addService.addGroupAt(game, coord, false, dirs, false, null, movek, nbm, null,
+						true);
+				assert addable <= nbm;
+				if (0 < addable) {
+					/* Worth considering */
+					final int prio = nbm - addable;
+					assert 0 <= prio;
+					pcell.union(coord, prio);
+				}
+			}
+			chosen = pcell.get();
+		} finally {
+			pool.freeDPCC(pcell);
+		}
+		if (chosen == null)
+			return false;
+		final ArrayList<Coord> coords = pool.obtainALC();
+		final ArrayList<IAnimate> animates = pool.obtainALA();
+		try {
+			/* Record positions to use in 'coords' */
+			final int addable = addService.addGroupAt(game, chosen, false, dirs, false, null, movek, nbm, coords, true);
+			if (0 == addable) {
+				assert false;
+				return false;
+			}
+			/* Nothing can stop us now */
+			/* Now create the animates, record the position in them */
+			final MonstersFactory mf = MonstersFactory.get();
+			/* The invoked monster receives the caster's team */
+			final Team team = attacker.isPlayer() ? Team.PLAYER_ALLIES : attacker.getTeam();
+			IColor color = null;
+			for (int i = 0; i < addable; i++) {
+				final IAnimate invoked = mf.create(team, mkind, AIState.WANDERING);
+				invoked.setCoord(coords.get(i));
+				if (color == null) {
+					final HColorCenter<T> hcc = game.getColorCenter();
+					color = hcc.toIColor(hcc.getFGColor(invoked));
+				}
+				animates.add(invoked);
+				/* Add invoked monster to the caster's group */
+				addToCasterGroup(invoked);
+			}
+			if (color == null) {
+				assert false;
+				color = SpellKind.DARK_INVOCATION.getIColor(SpellColorClient.BEAM_OR_TINT);
+			}
+			if (visibleByPlayersFOV(attacker))
+				addInfo(game.getMessages().wavesHisHands(attacker));
+			final IAnimation animation = ApparitionAnimation.createTints(game, level, animates, color, null);
+			game.getAnimationsPerformer().enqueueAnimation(animation);
+			return true;
+		} finally {
+			pool.freeALC(coords);
+			pool.freeALA(animates);
+		}
+	}
+
+	/** @return Whether the spell was cast */
 	protected boolean solveLayEgg() {
 		final boolean player = attacker.isPlayer();
 		if (player) {
@@ -573,7 +669,7 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 			 * We don't want !attackerVisible && 0 == drained, coz it means visible nothing
 			 * happens
 			 */
-			addInfo(game.getMessages().wavesHisHandAndCastsMagicDrainOn(attackerVisible ? attacker : null,
+			addInfo(game.getMessages().wavesHisHandsAndCastsMagicDrainOn(attackerVisible ? attacker : null,
 					targetVisible ? spellTarget : null, drained));
 		}
 		return true;
@@ -922,11 +1018,11 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 		final boolean msg = filteredAttacker != null || filteredChosen != null;
 		if (MonsterSpellTargetChooser.protectionWouldBeUseless(chosen)) {
 			if (msg)
-				addInfo(msgs.wavesHisHandButProtectionFails(filteredAttacker, filteredChosen));
+				addInfo(msgs.wavesHisHandsButProtectionFails(filteredAttacker, filteredChosen));
 		} else {
 			chosen.getAttributes().addToProtectionEffect(SpellKind.getProtectionAmount(spell.getEffectiveLevel()));
 			if (msg)
-				addInfo(msgs.wavesHisHandAndAProtectiveHazeCoalesesAround(filteredAttacker, filteredChosen), ic);
+				addInfo(msgs.wavesHisHandsAndAProtectiveHazeCoalesesAround(filteredAttacker, filteredChosen), ic);
 			if (filteredChosen != null && attacker.hasLevel())
 				addNineSparksAnimation(attacker.getLevel(), chosen.toCoord(), ic);
 		}
@@ -1073,7 +1169,7 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 		final Coord skeleton_c = skeleton.toCoord();
 		final boolean skeletonVisible = level.getFovService().visibleByPlayersFOV(skeleton_c);
 		if (filteredAttacker != null || skeletonVisible)
-			addInfo(game.getMessages().wavesHisHandAndAFooAppear(filteredAttacker,
+			addInfo(game.getMessages().wavesHisHandsAndAFooAppear(filteredAttacker,
 					skeletonVisible ? skeleton.getMonsterKind() : null), null);
 		if (skeletonVisible) {
 			final HColorCenter<T> hcc = game.getColorCenter();
@@ -1646,6 +1742,7 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 		}
 		IGroup group = attacker.getGroup();
 		if (group == null) {
+			/* Create a group if none */
 			group = new IGroup.Impl(attacker);
 			attacker.setGroup(group);
 		}

@@ -599,10 +599,12 @@ public class TextMapParser {
 		case YOUNG_VAMPIRE:
 			return 'V';
 		case GARGOYLE:
+		case GHOUL:
 		case PINK_ARCHER:
 		case BLUE_KNIGHT:
 		case DEATH_MAGE:
 		case GOBLIN_ARCHER:
+		case LICH:
 		case MASTER_OF_RATS:
 		case BOUNTY_HUNTRESS:
 		case TOTEM_FURY:

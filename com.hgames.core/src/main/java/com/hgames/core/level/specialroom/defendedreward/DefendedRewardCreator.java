@@ -80,6 +80,7 @@ public class DefendedRewardCreator<T> extends AbstractSpecialRoomCreator<T> {
 			case DEATH_MAGE:
 			case FAIRY:
 			case GARGOYLE:
+			case GHOUL:
 			case GOBLIN:
 			case GOBLIN_ASSASSIN:
 			case GOBLIN_KING:
@@ -95,6 +96,7 @@ public class DefendedRewardCreator<T> extends AbstractSpecialRoomCreator<T> {
 			case KOBOLD:
 			case KOBOLD_WIZARD:
 			case BOUNTY_HUNTRESS:
+			case LICH:
 			case MASTER_OF_RATS:
 			case MOTHER_OF_SPIDERS:
 			case MOUNTAIN_TROLL:

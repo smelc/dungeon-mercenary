@@ -40,7 +40,7 @@ public enum MKind implements IMonstersGenerator<MKind, IAnimate>, IMonstersGroup
 	/** Archer with a bow of force, and that defends a reward */
 	PINK_ARCHER, CHAOS_DANCER, CHAOS_DOG, CHAOS_DWARF_HANDGUNNER, CHAOS_FAIRY, DEATH_MAGE,
 	/** Usually an ally */
-	FAIRY, GARGOYLE, WHITE_GHOST, GOBLIN, GOBLIN_ARCHER, GOBLIN_ASSASSIN, GOBLIN_KING, GOBLIN_MECHANIC, GOBLIN_NECROMANCER, GOBLIN_NINJA, GOBLIN_QUEEN, GREEN_BABY_DRAGON, BLUE_BABY_DRAGON, GREEN_DRAGON, BLUE_DRAGON, RED_DRAGON, BLACK_DRAGON, GOLD_DRAGON, KNIGHT, BLUE_KNIGHT, MUD_GOLEM, KOBOLD, KOBOLD_WIZARD, BOUNTY_HUNTRESS, OGRE, OGRE_SHAMAN, OGRE_ARTILLERYMAN, ORC, ORC_CROSSBOWMAN, ORC_SHAMAN, ORC_WITCH, PLAYER, RAT, MASTER_OF_RATS, SKELETON,
+	FAIRY, GARGOYLE, WHITE_GHOST, GOBLIN, GOBLIN_ARCHER, GOBLIN_ASSASSIN, GOBLIN_KING, GOBLIN_MECHANIC, GOBLIN_NECROMANCER, GOBLIN_NINJA, GOBLIN_QUEEN, GREEN_BABY_DRAGON, BLUE_BABY_DRAGON, GREEN_DRAGON, BLUE_DRAGON, RED_DRAGON, BLACK_DRAGON, GOLD_DRAGON, GHOUL, KNIGHT, BLUE_KNIGHT, MUD_GOLEM, KOBOLD, KOBOLD_WIZARD, BOUNTY_HUNTRESS, LICH, OGRE, OGRE_SHAMAN, OGRE_ARTILLERYMAN, ORC, ORC_CROSSBOWMAN, ORC_SHAMAN, ORC_WITCH, PLAYER, RAT, MASTER_OF_RATS, SKELETON,
 	/** Totem that makes nearby monster as if they drank a fury potion */
 	TOTEM_FURY,
 	/** Totems that makes nearby monsters regenerate */
@@ -87,11 +87,13 @@ public enum MKind implements IMonstersGenerator<MKind, IAnimate>, IMonstersGroup
 		case GOLD_DRAGON:
 		case GREEN_BABY_DRAGON:
 		case GREEN_DRAGON:
+		case GHOUL:
 		case KNIGHT:
 		case BLUE_KNIGHT:
 		case KOBOLD:
 		case KOBOLD_WIZARD:
 		case BOUNTY_HUNTRESS:
+		case LICH:
 		case OGRE:
 		case OGRE_ARTILLERYMAN:
 		case OGRE_SHAMAN:
@@ -156,6 +158,7 @@ public enum MKind implements IMonstersGenerator<MKind, IAnimate>, IMonstersGroup
 		case CHAOS_DWARF_HANDGUNNER:
 		case CHAOS_FAIRY:
 		case GARGOYLE:
+		case GHOUL:
 		case GOBLIN:
 		case GOBLIN_ASSASSIN:
 		case GOBLIN_KING:
@@ -172,6 +175,7 @@ public enum MKind implements IMonstersGenerator<MKind, IAnimate>, IMonstersGroup
 		case KOBOLD_WIZARD:
 		case MOUNTAIN_TROLL:
 		case BOUNTY_HUNTRESS:
+		case LICH:
 		case MUD_GOLEM:
 		case OGRE:
 		case OGRE_ARTILLERYMAN:
@@ -208,8 +212,6 @@ public enum MKind implements IMonstersGenerator<MKind, IAnimate>, IMonstersGroup
 		case CHAOS_DWARF_HANDGUNNER:
 		case CHAOS_FAIRY:
 		case DEATH_MAGE:
-		case FAIRY:
-		case GARGOYLE:
 		case WHITE_GHOST:
 		case BLUE_BABY_DRAGON:
 		case GREEN_BABY_DRAGON:
@@ -218,11 +220,15 @@ public enum MKind implements IMonstersGenerator<MKind, IAnimate>, IMonstersGroup
 		case BLACK_DRAGON:
 		case RED_DRAGON:
 		case GOLD_DRAGON:
+		case FAIRY:
 		case KNIGHT:
 		case BLUE_KNIGHT:
 		case KOBOLD:
 		case KOBOLD_WIZARD:
+		case GARGOYLE:
+		case GHOUL:
 		case BOUNTY_HUNTRESS:
+		case LICH:
 		case MUD_GOLEM:
 		case PLAYER:
 		case SKELETON:
@@ -274,6 +280,8 @@ public enum MKind implements IMonstersGenerator<MKind, IAnimate>, IMonstersGroup
 		switch (this) {
 		case PINK_ARCHER:
 			return AnimateLightSourceKind.PINK_ARCHER;
+		case LICH:
+			return AnimateLightSourceKind.LICH;
 		case MASTER_OF_RATS:
 			return AnimateLightSourceKind.MASTER_OF_RATS;
 		case TOTEM_FURY:
@@ -296,6 +304,7 @@ public enum MKind implements IMonstersGenerator<MKind, IAnimate>, IMonstersGroup
 		case DEATH_MAGE:
 		case FAIRY:
 		case GARGOYLE:
+		case GHOUL:
 		case GOBLIN:
 		case GOBLIN_ARCHER:
 		case GOBLIN_ASSASSIN:
@@ -344,6 +353,7 @@ public enum MKind implements IMonstersGenerator<MKind, IAnimate>, IMonstersGroup
 
 	public int getRegeneration() {
 		switch (this) {
+		case LICH:
 		case TROLL:
 		case POISON_WORM:
 			return 1;
@@ -360,6 +370,7 @@ public enum MKind implements IMonstersGenerator<MKind, IAnimate>, IMonstersGroup
 		case DEATH_MAGE:
 		case FAIRY:
 		case GARGOYLE:
+		case GHOUL:
 		case GOBLIN:
 		case GOBLIN_ARCHER:
 		case GOBLIN_ASSASSIN:
@@ -437,6 +448,8 @@ public enum MKind implements IMonstersGenerator<MKind, IAnimate>, IMonstersGroup
 			return 'f';
 		case GARGOYLE:
 			return 'ģ';
+		case GHOUL:
+			return 'ġ';
 		case WHITE_GHOST:
 		case GOBLIN:
 		case GOBLIN_ARCHER:
@@ -457,6 +470,8 @@ public enum MKind implements IMonstersGenerator<MKind, IAnimate>, IMonstersGroup
 		case KOBOLD:
 		case KOBOLD_WIZARD:
 			return 'k';
+		case LICH:
+			return 'L';
 		case OGRE:
 			return 'O';
 		case OGRE_ARTILLERYMAN:
@@ -547,6 +562,7 @@ public enum MKind implements IMonstersGenerator<MKind, IAnimate>, IMonstersGroup
 		case CHAOS_FAIRY:
 		case FAIRY:
 		case GARGOYLE:
+		case GHOUL:
 		case GOBLIN:
 		case GOBLIN_ARCHER:
 		case GOBLIN_ASSASSIN:
@@ -560,6 +576,7 @@ public enum MKind implements IMonstersGenerator<MKind, IAnimate>, IMonstersGroup
 		case KOBOLD:
 		case KOBOLD_WIZARD:
 		case BOUNTY_HUNTRESS:
+		case LICH:
 		case MASTER_OF_RATS:
 		case ORC:
 		case ORC_CROSSBOWMAN:
@@ -602,6 +619,7 @@ public enum MKind implements IMonstersGenerator<MKind, IAnimate>, IMonstersGroup
 		case CHAOS_FAIRY:
 		case DEATH_MAGE:
 		case FAIRY:
+		case GHOUL:
 		case GOBLIN:
 		case GOBLIN_ARCHER:
 		case GOBLIN_ASSASSIN:
@@ -618,6 +636,7 @@ public enum MKind implements IMonstersGenerator<MKind, IAnimate>, IMonstersGroup
 		case KOBOLD:
 		case KOBOLD_WIZARD:
 		case BOUNTY_HUNTRESS:
+		case LICH:
 		case MASTER_OF_RATS:
 		case MOUNTAIN_TROLL:
 		case OGRE:
@@ -671,6 +690,7 @@ public enum MKind implements IMonstersGenerator<MKind, IAnimate>, IMonstersGroup
 		case DEATH_MAGE:
 		case FAIRY:
 		case GARGOYLE:
+		case GHOUL:
 		case GOBLIN:
 		case GOBLIN_ARCHER:
 		case GOBLIN_ASSASSIN:
@@ -688,6 +708,7 @@ public enum MKind implements IMonstersGenerator<MKind, IAnimate>, IMonstersGroup
 		case KOBOLD_WIZARD:
 		case MOUNTAIN_TROLL:
 		case BOUNTY_HUNTRESS:
+		case LICH:
 		case MUD_GOLEM:
 		case OGRE:
 		case OGRE_ARTILLERYMAN:
@@ -757,12 +778,14 @@ public enum MKind implements IMonstersGenerator<MKind, IAnimate>, IMonstersGroup
 		case WHITE_GHOST:
 		case GREEN_BABY_DRAGON:
 		case BLUE_BABY_DRAGON:
+		case GHOUL:
 		case GOBLIN_ARCHER:
 		case GOBLIN_ASSASSIN:
 		case GOBLIN_NINJA:
 		case GOBLIN_KING:
 		case GOBLIN_QUEEN:
 		case BOUNTY_HUNTRESS:
+		case LICH:
 		case MASTER_OF_RATS:
 		case MUD_GOLEM:
 		case OGRE:
@@ -810,9 +833,11 @@ public enum MKind implements IMonstersGenerator<MKind, IAnimate>, IMonstersGroup
 		case PINK_ARCHER: /* Kinda unique */
 		case CHAOS_DOG:
 		case GARGOYLE:
+		case GHOUL:
 		case GOBLIN_ASSASSIN:
 		case GOBLIN_KING:
 		case GOBLIN_QUEEN:
+		case LICH:
 		case MASTER_OF_RATS: /* Kinda unique */
 		case MUD_GOLEM:
 		case PLAYER:
@@ -891,6 +916,7 @@ public enum MKind implements IMonstersGenerator<MKind, IAnimate>, IMonstersGroup
 		case DEATH_MAGE:
 		case FAIRY:
 		case GARGOYLE:
+		case GHOUL:
 		case GOBLIN:
 		case GOBLIN_ARCHER:
 		case GOBLIN_ASSASSIN:
@@ -907,6 +933,7 @@ public enum MKind implements IMonstersGenerator<MKind, IAnimate>, IMonstersGroup
 		case KOBOLD:
 		case KOBOLD_WIZARD:
 		case BOUNTY_HUNTRESS:
+		case LICH:
 		case MASTER_OF_RATS:
 		case MOTHER_OF_SPIDERS:
 		case MOUNTAIN_TROLL:
@@ -965,6 +992,7 @@ public enum MKind implements IMonstersGenerator<MKind, IAnimate>, IMonstersGroup
 		case DEATH_MAGE:
 		case FAIRY:
 		case GARGOYLE:
+		case GHOUL:
 		case WHITE_GHOST:
 		case GOBLIN:
 		case GOBLIN_ARCHER:
@@ -979,6 +1007,7 @@ public enum MKind implements IMonstersGenerator<MKind, IAnimate>, IMonstersGroup
 		case KOBOLD:
 		case KOBOLD_WIZARD:
 		case BOUNTY_HUNTRESS:
+		case LICH:
 		case MUD_GOLEM:
 		case OGRE:
 		case OGRE_ARTILLERYMAN:
@@ -1023,6 +1052,7 @@ public enum MKind implements IMonstersGenerator<MKind, IAnimate>, IMonstersGroup
 		case CHAOS_DOG:
 		case CHAOS_DWARF_HANDGUNNER:
 		case DEATH_MAGE:
+		case GHOUL:
 		case GOBLIN:
 		case GOBLIN_ARCHER:
 		case GOBLIN_ASSASSIN:
@@ -1036,6 +1066,7 @@ public enum MKind implements IMonstersGenerator<MKind, IAnimate>, IMonstersGroup
 		case KNIGHT:
 		case KOBOLD:
 		case KOBOLD_WIZARD:
+		case LICH:
 		case MASTER_OF_RATS:
 		case MOTHER_OF_SPIDERS:
 		case MOUNTAIN_TROLL:
@@ -1102,6 +1133,7 @@ public enum MKind implements IMonstersGenerator<MKind, IAnimate>, IMonstersGroup
 		case DEATH_MAGE:
 		case FAIRY:
 		case GARGOYLE:
+		case GHOUL:
 		case GOBLIN:
 		case GOBLIN_ARCHER:
 		case GOBLIN_ASSASSIN:
@@ -1117,6 +1149,7 @@ public enum MKind implements IMonstersGenerator<MKind, IAnimate>, IMonstersGroup
 		case BLUE_KNIGHT:
 		case KOBOLD:
 		case KOBOLD_WIZARD:
+		case LICH:
 		case MOUNTAIN_TROLL:
 		case BOUNTY_HUNTRESS:
 		case MUD_GOLEM:
@@ -1166,12 +1199,14 @@ public enum MKind implements IMonstersGenerator<MKind, IAnimate>, IMonstersGroup
 		case GOBLIN_NINJA:
 		case GOBLIN_QUEEN:
 		case GREEN_BABY_DRAGON:
+		case GHOUL:
 		case KNIGHT:
 		case BLUE_KNIGHT:
 		case KOBOLD:
 		case KOBOLD_WIZARD:
 		case BOUNTY_HUNTRESS:
 		case MUD_GOLEM:
+		case LICH:
 		case OGRE:
 		case OGRE_ARTILLERYMAN:
 		case OGRE_SHAMAN:

@@ -419,6 +419,7 @@ public class LevelPlacement extends LightLevelPlacement {
 	 * intended, as {@link #placeMonstersGroup} should only be called when building
 	 * a level (when we don't want such notifications).
 	 * 
+	 * @deprecated Use {@link ILevelAddService#addGroup} instead
 	 * @param lg
 	 * @param gmap
 	 * @param monster
@@ -429,6 +430,7 @@ public class LevelPlacement extends LightLevelPlacement {
 	 *            Where to add monsters that have been placed
 	 * @return Whether 'monster' could be placed.
 	 */
+	@Deprecated
 	boolean placeMonstersGroup(LevelGenerator<?> lg, DungeonPrepper gmap, IAnimate monster, IGroup group_,
 			Coord candidate, Collection<IAnimate> result) {
 		final Set<IAnimate> members = group_.getMembers();
@@ -874,7 +876,7 @@ public class LevelPlacement extends LightLevelPlacement {
 	void placePoisonousAreas(HPool pool, LevelGenerator<?> lg, EnumMultiset<QuestKind> questsDone) {
 		if (!level.levelKind.acceptsQuests())
 			/* Fixed levels do not receive poisonous areas */
-			/* Is it possible ? Isn't this filtered before ? */
+			/* Yes this code is actually useful. */
 			return;
 
 		final int count = lg.getQuestGenerator().getQuests(level.depth).count(QuestKind.POISONOUS_AREA);

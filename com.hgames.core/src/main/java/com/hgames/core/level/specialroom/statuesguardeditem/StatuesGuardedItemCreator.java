@@ -559,6 +559,7 @@ public final class StatuesGuardedItemCreator<T> extends AbstractSpecialRoomCreat
 		case KOBOLD_WIZARD:
 		case MOUNTAIN_TROLL:
 		case BOUNTY_HUNTRESS:
+		case LICH:
 		case MUD_GOLEM:
 		case OGRE:
 		case OGRE_ARTILLERYMAN:
@@ -579,6 +580,7 @@ public final class StatuesGuardedItemCreator<T> extends AbstractSpecialRoomCreat
 		case DEATH_MAGE:
 		case FAIRY:
 		case GARGOYLE:
+		case GHOUL:
 		case GOBLIN:
 		case GOBLIN_ARCHER:
 		case GOBLIN_KING:

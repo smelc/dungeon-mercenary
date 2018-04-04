@@ -102,6 +102,8 @@ public final class MonstersFactory
 			return newFairy(team, mas);
 		case GARGOYLE:
 			return newGargoyle(team, mas);
+		case GHOUL:
+			return newGhoul(team, mas);
 		case WHITE_GHOST:
 			return newWhiteGhost(team, mas);
 		case GOBLIN:
@@ -132,6 +134,8 @@ public final class MonstersFactory
 			return newKobold(team, mas);
 		case KOBOLD_WIZARD:
 			return newKoboldWizard(team, mas);
+		case LICH:
+			return newLich(team, mas);
 		case OGRE:
 			return newOgre(team, mas);
 		case OGRE_ARTILLERYMAN:
@@ -245,6 +249,11 @@ public final class MonstersFactory
 				Inventories.GOBLIN_INVENTORY);
 	}
 
+	private IAnimate newGhoul(Team team, AI mas) {
+		return build(IRace.DUMB_UNDEAD, team, MKind.GHOUL, Monsters.GHOUL_HEALTH, mas, null,
+				Inventories.GHOUL_INVENTORY);
+	}
+
 	private IAnimate newWhiteGhost(Team team, AI mas) {
 		return build(IRace.VANILLA_MONSTER, team, MKind.WHITE_GHOST, 1, mas, null, Inventories.KOBOLD_INVENTORY);
 	}
@@ -315,30 +324,31 @@ public final class MonstersFactory
 				Inventories.getMageHuntressInventory());
 	}
 
-	/** @return A kobold at (0, 0). */
 	private IAnimate newKobold(Team team, AI mas) {
 		return build(IRace.KOBOLD, team, MKind.KOBOLD, Monsters.KOBOLD_HEALTH, mas, null, Inventories.KOBOLD_INVENTORY);
 	}
 
-	/** @return A kobold wizard at (0, 0). */
 	private IAnimate newKoboldWizard(Team team, AI mas) {
 		final MKind mkind = MKind.KOBOLD_WIZARD;
 		final Attributes attrs = new Attributes(mkind, SpellBook.createKoboldWizardSpellBook());
 		return build(IRace.KOBOLD, team, mkind, Monsters.KOBOLD_HEALTH, mas, attrs, Inventories.KOBOLD_INVENTORY);
 	}
 
-	/** @return An ogre at (0, 0). */
+	private IAnimate newLich(Team team, AI mas) {
+		final MKind mkind = MKind.LICH;
+		final Attributes attrs = new Attributes(mkind, SpellBook.createLichSpellBook());
+		return build(IRace.SMART_UNDEAD, team, mkind, Monsters.LICH_HEALTH, mas, attrs, Inventories.getLichInventory());
+	}
+
 	private IAnimate newOgre(Team team, AI mas) {
 		return build(IRace.OGRE, team, MKind.OGRE, Monsters.OGRE_HEALTH, mas, null, Inventories.OGRE_INVENTORY);
 	}
 
-	/** @return An ogre artilleryman at (0, 0). */
 	private IAnimate newOgreArtilleryman(Team team, AI mas) {
 		return build(IRace.OGRE, team, MKind.OGRE_ARTILLERYMAN, Monsters.OGRE_HEALTH, mas, null,
 				Inventories.OGRE_ARTILLERYMAN_INVENTORY);
 	}
 
-	/** @return An ogre shaman at (0, 0). */
 	private IAnimate newOgreShaman(Team team, AI mas) {
 		final MKind mkind = MKind.OGRE_SHAMAN;
 		final Attributes attrs = new Attributes(mkind, SpellBook.createOgreShamanSpellBook());

@@ -32,7 +32,9 @@ public enum Achievement {
 	/** Kill a goblin queen */
 	GQUEEN_SLAYER,
 	/** Kill a dragon */
-	DRAGON_SLAYER, REACH_DEPTH_2, REACH_DEPTH_3, REACH_DEPTH_4, REACH_DEPTH_5, REACH_DEPTH_6, REACH_DEPTH_7, REACH_DEPTH_8, REACH_DEPTH_9, REACH_DEPTH_10, REACH_DEPTH_11, REACH_DEPTH_12, REACH_DEPTH_13, REACH_DEPTH_14;
+	DRAGON_SLAYER,
+	/** Kill a lich */
+	PURIFIER, REACH_DEPTH_2, REACH_DEPTH_3, REACH_DEPTH_4, REACH_DEPTH_5, REACH_DEPTH_6, REACH_DEPTH_7, REACH_DEPTH_8, REACH_DEPTH_9, REACH_DEPTH_10, REACH_DEPTH_11, REACH_DEPTH_12, REACH_DEPTH_13, REACH_DEPTH_14;
 
 	public static Achievement getDepthReach(int nextDepth) {
 		switch (nextDepth) {
@@ -93,6 +95,7 @@ public enum Achievement {
 		case REACH_DEPTH_11:
 		case REACH_DEPTH_12:
 			return AchievementDifficulty.SILVER;
+		case PURIFIER:
 		case REACH_DEPTH_13:
 		case REACH_DEPTH_14:
 			return AchievementDifficulty.GOLD;
@@ -114,6 +117,7 @@ public enum Achievement {
 		case GIMLI:
 		case PEASANT:
 		case PERMANENTLY_TELEPATHIC:
+		case PURIFIER:
 		case ROOKIE:
 		case ITS_A_TRAP:
 		case DWARF_DOOR_KNOCK:
@@ -170,6 +174,7 @@ public enum Achievement {
 		case DRAGON_SLAYER:
 		case PEASANT:
 		case PERMANENTLY_TELEPATHIC:
+		case PURIFIER:
 		case REACH_DEPTH_2:
 		case REACH_DEPTH_3:
 		case REACH_DEPTH_4:
@@ -209,6 +214,8 @@ public enum Achievement {
 		case RED_DRAGON:
 		case GOLD_DRAGON:
 			return Achievement.DRAGON_SLAYER;
+		case LICH:
+			return Achievement.PURIFIER;
 		case PINK_ARCHER:
 		case CHAOS_DANCER:
 		case CHAOS_DWARF_HANDGUNNER:
@@ -217,6 +224,7 @@ public enum Achievement {
 		case CHAOS_DOG:
 		case FAIRY:
 		case GARGOYLE:
+		case GHOUL:
 		case WHITE_GHOST:
 		case BLUE_BABY_DRAGON:
 		case GREEN_BABY_DRAGON:

@@ -18,6 +18,7 @@ import static com.hgames.core.monster.MKind.GREEN_SPIDER;
 import static com.hgames.core.monster.MKind.KNIGHT;
 import static com.hgames.core.monster.MKind.KOBOLD;
 import static com.hgames.core.monster.MKind.KOBOLD_WIZARD;
+import static com.hgames.core.monster.MKind.LICH;
 import static com.hgames.core.monster.MKind.MOTHER_OF_SPIDERS;
 import static com.hgames.core.monster.MKind.MOUNTAIN_TROLL;
 import static com.hgames.core.monster.MKind.MUD_GOLEM;
@@ -509,6 +510,7 @@ public class DMNewNewMonsterGenerator implements HMonstersGenerator, Serializabl
 			final ProbabilityTable<IMonstersGroupGenerator<MKind, IAnimate>> table = ProbabilityTable.create(5);
 			table.add(BLACK_SPIDER, 1);
 			table.add(ADULT_DRAGONS, 1);
+			table.add(LICH, 1);
 			table.add(MUD_GOLEM, 1);
 			table.add(MOTHER_OF_SPIDERS, 1);
 			table.add(OGRE_ROULETTE, 2);
@@ -517,11 +519,13 @@ public class DMNewNewMonsterGenerator implements HMonstersGenerator, Serializabl
 			table.add(URUK_HAI, 1);
 			final IMonstersGroupGenerator.Or<MKind, IAnimate> ort = or(table);
 			ort.markOneShot(ADULT_DRAGONS);
+			ort.markOneShot(LICH);
 			ort.markOneShot(MOTHER_OF_SPIDERS);
 			return MonstersGenerator.create(or(KOBOLD_WIZARD, TROLL), ort);
 		} else if (depth == Level.MAX_DEPTH) {
 			final ProbabilityTable<IMonstersGroupGenerator<MKind, IAnimate>> table = ProbabilityTable.create(5);
 			table.add(BLACK_SPIDER, 1);
+			table.add(LICH, 1);
 			table.add(MUD_GOLEM, 1);
 			final boolean mos = !generatedAlready(MOTHER_OF_SPIDERS);
 			if (mos)
@@ -533,6 +537,7 @@ public class DMNewNewMonsterGenerator implements HMonstersGenerator, Serializabl
 			final IMonstersGroupGenerator.Or<MKind, IAnimate> ort = or(table);
 			if (mos)
 				ort.markOneShot(MOTHER_OF_SPIDERS);
+			ort.markOneShot(LICH);
 			return MonstersGenerator.create(ADULT_DRAGONS, ort);
 		} else
 			return null;

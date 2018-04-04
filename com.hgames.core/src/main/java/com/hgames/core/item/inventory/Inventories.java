@@ -25,15 +25,20 @@ import com.hgames.core.monster.mkinds.KnightKind;
  */
 public class Inventories {
 
-	/* 1D4+1: 2->5 */
+	/* 2+1D6: 3->8 */
+	private static final IWeaponDamage GHOUL_IWD = new IWeaponDamage.Dices(2, 6, 1);
+	/* 1+1D4: 2->5 */
 	private static final IWeaponDamage GOBLIN_IWD = new IWeaponDamage.Dices(1, 4, 1);
-	/* 7 -> 10 */
+	/* 6+1D4: 7->10 */
 	private static final IWeaponDamage ORC_IWD = new IWeaponDamage.Dices(6, 4, 1);
 
 	public static final IInventory CHAOS_DANCER_INVENTORY = newSingleWieldedWeaponInventory(
 			Weapons.newRunicsLessMonsterNoParryWeapon(ORC_IWD, false));
 
 	public static final IInventory CHAOS_DWARF_INVENTORY = buildChaosDwarfInventory();
+
+	public static final IInventory GHOUL_INVENTORY = newSingleWieldedWeaponInventory(
+			Weapons.newSingleRunicMonsterNoParryWeapon(GHOUL_IWD, RunicKind.POISON, 2, false));
 
 	/* 2 -> 5 damage. Serves as input to SPIDER_INVENTORY. */
 	public static final IInventory GOBLIN_INVENTORY = newSingleWieldedWeaponInventory(
@@ -175,7 +180,15 @@ public class Inventories {
 		else
 			return newSingleWieldedWeaponInventory(
 					Weapons.newSingleRunicMonsterNoParryWeapon(iwd, color.toRunic(), 3, false));
+	}
 
+	public static IInventory getLichInventory() {
+		final InventoryBuilder inventory = InventoryBuilder.create();
+		final Weapon weapon = Weapons.newRunicsLessMonsterNoParryWeapon(OGRE_IWD, false);
+		inventory.addWeapon(weapon);
+		inventory.addPotion(Potion.MANY_COLORS);
+		inventory.addRing(new RingImpl(RingKind.SIGHT, 4, false));
+		return inventory.buildSimpleTight();
 	}
 
 	public static IInventory getPinkArcherInventory() {

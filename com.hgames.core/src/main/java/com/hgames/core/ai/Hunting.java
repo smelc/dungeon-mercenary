@@ -98,7 +98,10 @@ public class Hunting {
 	 *         nevertheless.
 	 */
 	private static <T> boolean huntTarget0(AIForAll<T> aif, IAnimate hunted) {
-		assert !aif.isInvalidHuntingTarget(hunted);
+		if (aif.isInvalidHuntingTarget(hunted)) {
+			assert false;
+			return true;
+		}
 
 		if (aif.tryDrinkPotion())
 			return false;
@@ -297,7 +300,7 @@ public class Hunting {
 	}
 
 	static boolean isValidTarget(IAnimate attacker, IAnimate target) {
-		if (target == null || target.isDead())
+		if (target == null || target.isDead() || !target.getTeam().adversaries(attacker.getTeam()))
 			return false;
 		final MKind mk = attacker.getMonsterKind();
 		final MoverKind movek = mk.toMoverKind();

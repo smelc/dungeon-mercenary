@@ -828,13 +828,15 @@ public interface IMessages extends com.hgames.rhogue.messages.IMessages {
 
 	public String wakesUp(IAnimate ae);
 
+	public String wavesHisHands(IAnimate caster);
+
 	/**
 	 * @param caster
 	 *            The caster, if visible.
 	 * @param appear
 	 *            The appearing monster, if visible.
 	 */
-	public String wavesHisHandAndAFooAppear(/* @Nullable */ IAnimate caster, /* @Nullable */ MKind appear);
+	public String wavesHisHandsAndAFooAppear(/* @Nullable */ IAnimate caster, /* @Nullable */ MKind appear);
 
 	/**
 	 * Either {@code caster} or {@code target} is guaranteed to be non null.
@@ -846,7 +848,7 @@ public interface IMessages extends com.hgames.rhogue.messages.IMessages {
 	 * @param drained
 	 *            The number of spells drained. May be 0 (iff caster != null).
 	 */
-	public String wavesHisHandAndCastsMagicDrainOn(/* @Nullable */ IAnimate caster, /* @Nullable */ IAnimate target,
+	public String wavesHisHandsAndCastsMagicDrainOn(/* @Nullable */ IAnimate caster, /* @Nullable */ IAnimate target,
 			int drained);
 
 	/**
@@ -857,7 +859,7 @@ public interface IMessages extends com.hgames.rhogue.messages.IMessages {
 	 * @return A message telling "the {@code caster} waves his hands and
 	 *         {@code target}'s energy is decupled".
 	 */
-	public String wavesHisHandAndAFooBloodLustGetsDecupled(/* @Nullable */ IAnimate caster,
+	public String wavesHisHandsAndAFooBloodLustGetsDecupled(/* @Nullable */ IAnimate caster,
 			/* @Nullable */ IAnimate target);
 
 	/**
@@ -866,7 +868,7 @@ public interface IMessages extends com.hgames.rhogue.messages.IMessages {
 	 * @return A message telling "the {@code caster} waves his hands and a shield
 	 *         coalesces around {@code target}".
 	 */
-	public String wavesHisHandAndAProtectiveHazeCoalesesAround(/* @Nullable */ IAnimate caster,
+	public String wavesHisHandsAndAProtectiveHazeCoalesesAround(/* @Nullable */ IAnimate caster,
 			/* @Nullable */ IAnimate target);
 
 	/**
@@ -875,7 +877,7 @@ public interface IMessages extends com.hgames.rhogue.messages.IMessages {
 	 * @param target
 	 *            Visible if non null.
 	 */
-	public String wavesHisHandButProtectionFails(/* @Nullable */ IAnimate caster, /* @Nullable */ IAnimate target);
+	public String wavesHisHandsButProtectionFails(/* @Nullable */ IAnimate caster, /* @Nullable */ IAnimate target);
 
 	/**
 	 * @param wounded

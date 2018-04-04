@@ -43,6 +43,8 @@ public class EnglishMonstersPitch implements IMonstersPitch {
 			return "This fairy looks juvenile, but its wit eyes say it has seen a lot more years than you.";
 		case GARGOYLE:
 			return "This gargoyle stone is decrepit, an evidence of its venerable age. Its stone must be hard to smash.";
+		case GHOUL:
+			return "This ghoul smells horrible. Is this a beast ? Or was it human at some point in the distant past?";
 		case GOBLIN:
 			return "This goblin gnashes its teeth together, looking for victims like yourself. Its nose can smell you.";
 		case GOBLIN_ARCHER:
@@ -73,6 +75,8 @@ public class EnglishMonstersPitch implements IMonstersPitch {
 			return "This kobold is chewing on its tails. Its staring at you like you're the one with the problem.";
 		case KOBOLD_WIZARD:
 			return "The kobold wizard has spells written on bandages at its disposal. You see a mummified finger on one of them. Gross.";
+		case LICH:
+			return "This lich's skin is very wrinkled, a sign that is has been practicing its dark arts for longer than legends can comprehend. Glowing eyes reveal a creature that has been ruling the underworld for so long. You consider bowing to it.";
 		case MOUNTAIN_TROLL:
 			return "This troll is darker than usual trolls, and also slightly taller and stronger. He seems a formidable opponent.";
 		case BOUNTY_HUNTRESS:

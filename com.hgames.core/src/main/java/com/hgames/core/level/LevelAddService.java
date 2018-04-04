@@ -3,11 +3,15 @@ package com.hgames.core.level;
 import java.util.Collection;
 import java.util.List;
 
+import com.hgames.core.Global;
 import com.hgames.core.game.Game;
 import com.hgames.core.gridelement.IAnimate;
+import com.hgames.core.gridelement.IMapCell;
 import com.hgames.core.item.Item;
 import com.hgames.core.item.ItemNCoord;
+import com.hgames.core.monster.MoverKind;
 import com.hgames.core.pool.HPool;
+import com.hgames.rhogue.Tags;
 import com.hgames.rhogue.zone.Zones;
 
 import squidpony.squidgrid.Direction;
@@ -151,6 +155,77 @@ final class LevelAddService<T> implements ILevelAddService<T> {
 	}
 
 	@Override
+	public int addGroupAt(Game<T> game, Coord center, boolean shuffle, /* @Nullable */ Direction[] around,
+			boolean initial, /* @Nullable */ List<IAnimate> animates, /* @Nullable */ MoverKind movek_, int nbAnimates,
+			/* @Nullable */ Collection<Coord> acc, boolean dry) {
+		int result = 0;
+		if ((animates == null && movek_ == null) || center == null) {
+			Global.errLog(Tags.GAME, "Precondition of " + getClass().getSimpleName() + "::addGroupAt is violated.");
+			assert false;
+			return result;
+		}
+		final int objective = animates == null ? nbAnimates : animates.size();
+		if (objective == 0)
+			return result;
+		if (animates != null && objective != animates.size()) {
+			assert false;
+			return result;
+		}
+		if (shuffle && around != null)
+			game.getStableRNG().shuffleInPlace(around);
+		final MoverKind movek = movek_ == null ? animates.get(0).getMonsterKind().toMoverKind() : movek_;
+		if (animates == null) {
+			if (tryAddAnimate(movek, initial, center)) {
+				result++;
+				if (acc != null)
+					acc.add(center);
+			}
+			if (around != null) {
+				int didx = 0;
+				while (result < objective && didx < around.length) {
+					final Direction dir = around[didx];
+					final Coord neighbor = center.translate(dir);
+					if (tryAddAnimate(movek, initial, neighbor)) {
+						result++;
+						if (acc != null)
+							acc.add(neighbor);
+					}
+					didx++;
+				}
+			}
+		} else {
+			{
+				final IAnimate fst = animates.get(0);
+				if (addAnimateElementAt(game, initial, fst, center, null, dry) != null) {
+					result++;
+					if (acc != null)
+						acc.add(center);
+				}
+			}
+			if (around != null) {
+				int didx = 0;
+				while (result < objective && didx < around.length) {
+					final IAnimate animate = animates.get(result);
+					if (animate == null) {
+						assert false;
+						break;
+					}
+					final Direction dir = around[didx];
+					final Coord neighbor = center.translate(dir);
+					if (addAnimateElementAt(game, initial, animate, neighbor, null, dry) != null) {
+						result++;
+						if (acc != null)
+							acc.add(neighbor);
+					}
+					didx++;
+				}
+			}
+		}
+		assert result <= objective;
+		return result;
+	}
+
+	@Override
 	public boolean addItemCloseTo(IRNG stable, IRNG detail, Item item, Coord destination, boolean dry) {
 		final LightLevelPlacement placement = new LightLevelPlacement(level, null, stable, detail);
 		boolean placed = placement.placeItem(destination, item, dry);
@@ -168,6 +243,12 @@ final class LevelAddService<T> implements ILevelAddService<T> {
 	public boolean isPlacementForbidden(Coord c) {
 		final boolean result = Zones.anyContains(level.forbiddenPlacement, c);
 		return result;
+	}
+
+	@Override
+	public boolean tryAddAnimate(MoverKind movek, boolean initial, Coord c) {
+		final IMapCell mc = level.getMapCellAt(c);
+		return mc != null && mc.canPutAnimate(initial, movek, false);
 	}
 
 	private void notifyPlacement(Game<T> game, IAnimate ae) {

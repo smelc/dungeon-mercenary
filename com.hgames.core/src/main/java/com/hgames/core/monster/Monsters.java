@@ -24,6 +24,7 @@ public class Monsters {
 	static final int CHAOS_DOG_HEALTH = 7;
 	static final int FAIRIES_HEALTH = 2;
 	static final int GARGOYLE_HEALTH = 45;
+	static final int GHOUL_HEALTH = 22;
 	static final int GOBLIN_HEALTH = 15;
 	static final int GOBLIN_KING_HEALTH = GOBLIN_HEALTH * 2;
 	static final int GOBLIN_QUEEN_HEALTH = (GOBLIN_HEALTH + GOBLIN_KING_HEALTH) / 2;
@@ -43,6 +44,7 @@ public class Monsters {
 	static final int MAGE_HUNTRESS_HEALTH = SPIDER_HEALTH;
 	static final int RAT_HEALTH = 5;
 	static final int YOUNG_VAMPIRE_HEALTH = (ORC_HEALTH + OGRE_HEALTH) / 2;
+	static final int LICH_HEALTH = YOUNG_VAMPIRE_HEALTH;
 	static final int TOTEM_HEALTH = GOBLIN_HEALTH;
 	static final int TROLL_HEALTH = 65;
 	static final int WORM_HEALTH = KOBOLD_HEALTH;

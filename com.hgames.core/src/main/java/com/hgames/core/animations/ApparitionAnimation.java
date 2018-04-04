@@ -16,7 +16,13 @@ import com.hgames.rhogue.Tags;
 import squidpony.squidgrid.Direction;
 
 /**
- * Animation to add new monsters to a Level.
+ * Animation to add new monsters to a Level. It takes care of a lot of stuff,
+ * for example:
+ * 
+ * <ul>
+ * <li>Checking visibility</li>
+ * <li>Affecting scheduling</li>
+ * </ul>
  * 
  * @author smelC
  */
@@ -37,6 +43,31 @@ public class ApparitionAnimation {
 		assert level.getMapCellAt(animate.toCoord()) != null : "Invalid animate position: " + animate.toCoord();
 		final IAnimation main = IAnimation.Tint.create(level, animate.toCoord(), tint, false);
 		main.setPost(new ApparitionRunnable<T>(game, level, animate, apparitionText));
+		main.setLockInputAndIgnoreScheduling();
+		return main;
+	}
+
+	/**
+	 * @param level
+	 * @param animates
+	 *            The elements that should appear. {@link IAnimate#toCoord()} gives
+	 *            the position where to appear.
+	 * @param tint
+	 *            The tinting color of the animation.
+	 * @param apparitionText
+	 *            The text to display, or null to use a default one.
+	 */
+	public static <T> IAnimation createTints(final Game<T> game, Level<T> level, List<IAnimate> animates, IColor tint,
+			/* @Nullable */ String apparitionText) {
+		final int sz = animates.size();
+		final List<IAnimation> subs = new ArrayList<IAnimation>(sz);
+		for (int i = 0; i < sz; i++) {
+			final IAnimate animate = animates.get(i);
+			final IAnimation sub = IAnimation.Tint.create(level, animate.toCoord(), tint, false);
+			sub.setPost(new ApparitionRunnable<T>(game, level, animate, apparitionText));
+			subs.add(sub);
+		}
+		final IAnimation main = IAnimation.Parallel.create(subs);
 		main.setLockInputAndIgnoreScheduling();
 		return main;
 	}

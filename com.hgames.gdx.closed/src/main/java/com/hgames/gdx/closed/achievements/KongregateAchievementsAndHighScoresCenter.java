@@ -115,6 +115,8 @@ public class KongregateAchievementsAndHighScoresCenter implements AchievementsAn
 			return "Peasant";
 		case PERMANENTLY_TELEPATHIC:
 			return "Permanently telepathic";
+		case PURIFIER:
+			return "Purifier";
 		case REACH_DEPTH_10:
 		case REACH_DEPTH_11:
 		case REACH_DEPTH_12:

@@ -224,6 +224,8 @@ public class GameJoltAchievementsAndHighScoresCenter implements AchievementsAndH
 			return "79142";
 		case PERMANENTLY_TELEPATHIC:
 			return "61204";
+		case PURIFIER:
+			return "91241";
 		case ROOKIE:
 			return "79143";
 		}
@@ -282,6 +284,8 @@ public class GameJoltAchievementsAndHighScoresCenter implements AchievementsAndH
 			return Achievement.GQUEEN_SLAYER;
 		else if (s.equals("70107"))
 			return Achievement.DRAGON_SLAYER;
+		else if (s.equals("91241"))
+			return Achievement.PURIFIER;
 		else if ("79142".equals(s))
 			return Achievement.ROOKIE;
 		Global.log(Tags.ACHIEVEMENTS, "GameJolt identifier isn't mapped to an achievement: " + s, true);

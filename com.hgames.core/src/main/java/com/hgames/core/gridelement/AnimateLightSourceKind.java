@@ -14,6 +14,8 @@ import com.hgames.lib.color.IColor;
 public enum AnimateLightSourceKind {
 	/** Kind corresponding to {@link MKind#PINK_ARCHER} */
 	PINK_ARCHER,
+	/** Kind corresponding to {@link MKind#LICH} */
+	LICH,
 	MASTER_OF_RATS,
 	/** Kind corresponding to {@link MKind#TOTEM_FURY} */
 	TOTEM_FURY,
@@ -30,6 +32,8 @@ public enum AnimateLightSourceKind {
 		switch (this) {
 		case PINK_ARCHER:
 			return 5;
+		case LICH:
+			return 6;
 		case MASTER_OF_RATS:
 			return 5;
 		case TOTEM_FURY:
@@ -50,6 +54,7 @@ public enum AnimateLightSourceKind {
 			return TotemKind.REGENERATION.getIColor();
 		case TOTEM_SLOWNESS:
 		case PINK_ARCHER:
+		case LICH:
 			return TotemKind.SLOWNESS.getIColor();
 		case TOTEM_HASTE:
 			return TotemKind.HASTE.getIColor();
@@ -63,8 +68,9 @@ public enum AnimateLightSourceKind {
 
 	public boolean isRemovedByNegation() {
 		switch (this) {
-		case MASTER_OF_RATS:
 		case PINK_ARCHER:
+		case LICH:
+		case MASTER_OF_RATS:
 		case TOTEM_FURY:
 		case TOTEM_HASTE:
 		case TOTEM_REGENERATION:
