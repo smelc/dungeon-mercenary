@@ -69,6 +69,7 @@ public class DefendedRewardCreator<T> extends AbstractSpecialRoomCreator<T> {
 			case ORC_CROSSBOWMAN:
 				rangedAttackers.add(mkind);
 				continue;
+			case CERBERUS:
 			case BLACK_DRAGON:
 			case BLACK_SPIDER:
 			case BLUE_BABY_DRAGON:

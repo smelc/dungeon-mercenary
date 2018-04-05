@@ -22,6 +22,8 @@ public class EnglishMonstersPitch implements IMonstersPitch {
 		switch (mkind) {
 		case PINK_ARCHER:
 			return "This archer wields a magnificent long bow engraved with pink runics. His muscular arms show it's been exercising for years to master this weapon.";
+		case CERBERUS:
+			return "This cerberus is a mountain of muscles and hate. And it is blazing fast! You see smoke coming out of one of its heads";
 		case BLACK_DRAGON:
 			return "This black dragon demands your fear. Its mighty obsidian scales shimmer, and its throat glows with eternal fire.";
 		case BLUE_BABY_DRAGON:

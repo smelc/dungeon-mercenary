@@ -21,6 +21,7 @@ import squidpony.squidmath.IRNG;
  */
 public class Monsters {
 
+	static final int CERBERUS_HEALTH = 90;
 	static final int CHAOS_DOG_HEALTH = 7;
 	static final int FAIRIES_HEALTH = 2;
 	static final int GARGOYLE_HEALTH = 45;

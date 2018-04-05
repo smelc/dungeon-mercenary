@@ -108,10 +108,14 @@ public class Inventories {
 	public static final IInventory URUK_HAI_INVENTORY = newSingleWieldedWeaponInventory(
 			Weapons.newSingleRunicMonsterNoParryWeapon(ORC_IWD, RunicKind.FORCE, 2, false));
 
-	/* 10 -> 15 */
+	/* 9+1D6: 10->15. Used for CERBERUS_INVENTORY too */
 	private static final IWeaponDamage TROLL_IWD = new IWeaponDamage.Dices(9, 6, 1);
 
-	/* 25 -> 50 */
+	public static final IInventory CERBERUS_INVENTORY = newTwoWieldedWeaponsInventory(
+			Weapons.newSingleRunicMonsterNoParryWeapon(TROLL_IWD, RunicKind.FORCE, 4, false),
+			Weapons.newSingleRunicMonsterNoParryWeapon(TROLL_IWD, RunicKind.FORCE, 4, false));
+
+	/* 24+1D26: 25->50 */
 	private static final IWeaponDamage DRAGON_IWD = new IWeaponDamage.Dices(24, 26, 1);
 
 	/* 10 -> 15 */

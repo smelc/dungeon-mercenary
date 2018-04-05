@@ -30,6 +30,7 @@ public class Colors {
 	public static final IColor HATCHING_LAYING_EGG_LEFT = ImmutableIColor.newOpaque(54, 202, 55);
 	public static final IColor HATCHING_LAYING_EGG_RIGHT = ImmutableIColor.newOpaque(47, 108, 47);
 	public static final IColor LIFE = new ImmutableIColor(22, 205, 0);
+	/** A redish color */
 	public static final IColor MAGIC_DRAIN = ImmutableIColor.newOpaque(255, 32, 32);
 	public static final IColor[] MANY_COLORS;
 	public static final IColor MANY_COLORS_RIGHT = ImmutableIColor.newOpaque(204, 204, 204);

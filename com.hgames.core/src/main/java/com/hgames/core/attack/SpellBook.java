@@ -41,6 +41,12 @@ public class SpellBook implements Serializable {
 		return result;
 	}
 
+	public static SpellBook createCerberusSpellBook() {
+		final SpellBook result = new SpellBook();
+		result.addSpell(SpellImpl.createMonsterSpell(BASE, SpellKind.DRAGON_BREATH));
+		return result;
+	}
+
 	public static SpellBook createChaosFairySpellBook() {
 		final SpellBook result = new SpellBook();
 		result.addSpell(SpellImpl.createMonsterSpell(BASE, SpellKind.HEALTH));

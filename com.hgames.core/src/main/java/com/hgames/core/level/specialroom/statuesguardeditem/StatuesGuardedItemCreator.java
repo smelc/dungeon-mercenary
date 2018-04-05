@@ -546,6 +546,7 @@ public final class StatuesGuardedItemCreator<T> extends AbstractSpecialRoomCreat
 
 	private static boolean acceptableForSlayerWeapon(MKind mk) {
 		switch (mk) {
+		case CERBERUS:
 		case CHAOS_DWARF_HANDGUNNER:
 		case BLACK_DRAGON:
 		case BLUE_BABY_DRAGON:

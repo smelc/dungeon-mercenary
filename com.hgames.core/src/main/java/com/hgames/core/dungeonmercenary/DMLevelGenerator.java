@@ -430,6 +430,7 @@ public class DMLevelGenerator<T> implements LevelGenerator<T> {
 		case GOLD_DRAGON:
 			return depth < 18;
 		case PINK_ARCHER:
+		case CERBERUS:
 		case WHITE_GHOST:
 		case CHAOS_DANCER:
 		case CHAOS_DOG:

@@ -798,6 +798,7 @@ public interface HColorCenter<T> extends IColorCenter<T> {
 				return blackDragon;
 			case GOLD_DRAGON:
 				return goldDragon;
+			case CERBERUS:
 			case FAIRY:
 			case BOUNTY_HUNTRESS:
 				return get(Colors.MAGIC_DRAIN);

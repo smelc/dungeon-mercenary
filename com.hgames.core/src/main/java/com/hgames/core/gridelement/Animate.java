@@ -187,6 +187,7 @@ public final class Animate implements IAnimate {
 		 */
 
 		switch (mkind) {
+		case CERBERUS:
 		case BLACK_DRAGON:
 		case BLUE_BABY_DRAGON:
 		case BLUE_DRAGON:

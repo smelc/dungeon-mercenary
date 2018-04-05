@@ -512,6 +512,8 @@ public class TextMapParser {
 		 * are consecutive)
 		 */
 		switch (mkind) {
+		case CERBERUS:
+			return 'C';
 		case CHAOS_DANCER:
 			return 'ḑ';
 		case CHAOS_DOG:

@@ -723,6 +723,8 @@ public final class EnglishMessages extends MessagesSkeleton {
 			final StringBuilder result = new StringBuilder();
 			result.append("totems of " + presentTotemKind(mk.toTotemKind()));
 			return result.toString();
+		case CERBERUS:
+			return "cerberuses";
 		case CHAOS_DWARF_HANDGUNNER:
 			return "chaos dwarf handgunners";
 		case BOUNTY_HUNTRESS:
@@ -2287,6 +2289,9 @@ public final class EnglishMessages extends MessagesSkeleton {
 			case WHITE_GHOST:
 				Global.errLog(Tags.COMBAT, "A " + mkind + " shouldn't attack");
 				//$FALL-THROUGH$
+			case CERBERUS:
+				result.append("grinds");
+				break;
 			case CHAOS_DANCER:
 			case GOBLIN:
 			case GOBLIN_MECHANIC:
@@ -4698,6 +4703,8 @@ public final class EnglishMessages extends MessagesSkeleton {
 		switch (mkind) {
 		case PINK_ARCHER:
 			return "pink archer";
+		case CERBERUS:
+			return "cerberus";
 		case CHAOS_DANCER:
 			return "chaos dancer";
 		case CHAOS_DOG:
@@ -4949,6 +4956,7 @@ public final class EnglishMessages extends MessagesSkeleton {
 		case WHITE_SPIDER:
 		case UNICORN:
 			return Gender.FEMALE;
+		case CERBERUS:
 		case GHOUL:
 		case LICH:
 		case SKELETON:

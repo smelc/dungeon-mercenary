@@ -43,6 +43,7 @@ public enum SpiderKind {
 		case WHITE_SPIDER:
 			return SpiderKind.WHITE;
 		case PINK_ARCHER:
+		case CERBERUS:
 		case BLACK_DRAGON:
 		case BLUE_BABY_DRAGON:
 		case BLUE_DRAGON:

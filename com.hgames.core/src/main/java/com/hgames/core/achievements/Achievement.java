@@ -217,6 +217,7 @@ public enum Achievement {
 		case LICH:
 			return Achievement.PURIFIER;
 		case PINK_ARCHER:
+		case CERBERUS:
 		case CHAOS_DANCER:
 		case CHAOS_DWARF_HANDGUNNER:
 		case CHAOS_FAIRY:

@@ -303,6 +303,7 @@ public class DMMonsterGenerator extends IMonsterGenerator.AbstractRuleThemAll {
 		case CHAOS_FAIRY:
 			return depth == 2 ? 1 : 0; // Will be sleeping in the center of a pit
 		case PINK_ARCHER:
+		case CERBERUS:
 		case BLUE_BABY_DRAGON:
 		case GREEN_BABY_DRAGON:
 		case BLACK_DRAGON:

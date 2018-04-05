@@ -1542,6 +1542,7 @@ public abstract class AIForAll<T> extends SkeletalAI<IAnimate> {
 			case BLUE_KNIGHT:
 				return SpecialPathKind.CHESS_KNIGHT;
 			case PINK_ARCHER:
+			case CERBERUS:
 			case BLACK_DRAGON:
 			case BLUE_BABY_DRAGON:
 			case BLUE_DRAGON:

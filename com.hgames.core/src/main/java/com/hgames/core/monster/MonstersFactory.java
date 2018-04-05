@@ -79,6 +79,8 @@ public final class MonstersFactory
 		switch (mkind) {
 		case PINK_ARCHER:
 			return newPinkArcher(team, mas);
+		case CERBERUS:
+			return newCerberus(team, mas);
 		case GREEN_BABY_DRAGON:
 		case BLUE_BABY_DRAGON:
 			return newDragon(team, mas, mkind.toDragonColor(), true);
@@ -190,13 +192,17 @@ public final class MonstersFactory
 
 	// Method below should NOT ignore the Team, nor the AI
 
-	/** @return A pink archer at (0, 0). */
 	private IAnimate newPinkArcher(Team team, AI mas) {
 		return build(IRace.HUMAN, team, MKind.PINK_ARCHER, Monsters.PINK_ARCHER_HEALTH, mas, null,
 				Inventories.getPinkArcherInventory());
 	}
 
-	/** @return A dragon at {@code (0,0)}. */
+	private IAnimate newCerberus(Team team, AI mas) {
+		final MKind mkind = MKind.CERBERUS;
+		final Attributes attrs = new Attributes(mkind, SpellBook.createCerberusSpellBook());
+		return build(IRace.DOG, team, mkind, Monsters.CERBERUS_HEALTH, mas, attrs, Inventories.CERBERUS_INVENTORY);
+	}
+
 	private IAnimate newDragon(Team team, AI mas, DragonColor color, boolean baby) {
 		final MKind mk = color.toMKind(baby);
 		final Attributes attrs = new Attributes(mk, SpellBook.createDragonSpellBook(color, baby));
@@ -204,13 +210,11 @@ public final class MonstersFactory
 				Inventories.getDragonInventory(color, baby));
 	}
 
-	/** @return A chaos dancer at (0, 0). */
 	private IAnimate newChaosDancer(Team team, AI mas) {
 		return build(IRace.ELF, team, MKind.CHAOS_DANCER, Monsters.CHAOS_DANCER_HEALTH, mas, null,
 				Inventories.CHAOS_DANCER_INVENTORY);
 	}
 
-	/** @return A chaos dog at (0, 0). */
 	private IAnimate newChaosDog(Team team, AI mas) {
 		return build(IRace.DOG, team, MKind.CHAOS_DOG, Monsters.CHAOS_DOG_HEALTH, mas, null,
 				Inventories.KOBOLD_INVENTORY);
