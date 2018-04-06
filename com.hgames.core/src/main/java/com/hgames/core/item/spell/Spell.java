@@ -191,11 +191,13 @@ public interface Spell extends Item, ItemWithRunics, DistanceItem, Serializable 
 			case UNDEAD_SLAYING:
 			case VAMPIRISM:
 				return 5 + 4;
-			case FINGER_OF_DEATH:
-			case DARK_INVOCATION:
 			case RAISE_SKELETON:
 				// 16
 				return FIREBOLT.getCooldown() + 7;
+			case DARK_INVOCATION:
+			case FINGER_OF_DEATH:
+				// 24
+				return RAISE_SKELETON.getCooldown() + 8;
 			case TELEPORTATION:
 				/*
 				 * Because it's quite a powerful spell (it is very versatile). Boosting it

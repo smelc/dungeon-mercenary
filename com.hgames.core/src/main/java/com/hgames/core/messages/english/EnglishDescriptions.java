@@ -1106,9 +1106,9 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 			if (sak != null) {
 				if (w.getWeaponKind() == WeaponKind.SWORD) {
 					buf.append(
-							"When you perform its special attack, it always succeeds. To perform it, there must be one empty cell between you and your an opponent.",
+							"When you perform its special attack, it always succeeds. To perform it, there must be one empty cell between you and your opponent.",
 							null);
-					buf.append("When you do, ", null);
+					buf.append(" When you do, ", null);
 				} else {
 					buf.append("When you perform its special attack, it has ", null);
 					final int total = BinaryAttackSolver.getSpecialLikeliness(inventory, w);
