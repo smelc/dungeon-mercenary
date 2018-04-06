@@ -50,6 +50,7 @@ import com.hgames.core.item.weapon.Weapon.RangedWeaponKind;
 import com.hgames.core.item.weapon.Weapon.SpecialAttackKind;
 import com.hgames.core.item.weapon.Weapon.WeaponKind;
 import com.hgames.core.messages.IDescriptions;
+import com.hgames.core.monster.DeathEffectKind;
 import com.hgames.core.monster.MKind;
 import com.hgames.core.move.MoveOption;
 import com.hgames.lib.color.IColor;
@@ -410,6 +411,21 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 				result.addColoredText("motionless", POSITIVE);
 				result.addText(".");
 				rareContentBefore |= true;
+			}
+
+			final DeathEffectKind deathEffect = mk.toDeathEffectKind();
+			if (deathEffect != null) {
+				if (rareContentBefore)
+					result.addText(" ");
+				else if (!result.isEmpty())
+					result.addEmptyLine();
+				switch (deathEffect) {
+				case POISON_SPLASH_5:
+					result.addText("This monster splashes nearby cells with ");
+					result.addText("poisonous fluid", NEGATIVE);
+					result.addText(" upon dying.");
+					break;
+				}
 			}
 		}
 
