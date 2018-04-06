@@ -40,9 +40,7 @@ public class DrawOptions {
 	public int paralysis;
 	/** The level of poisoning of {@link #pov}. {@code 0} if none. */
 	public int poisoning;
-	/**
-	 * The distance up to which awareness of {@link #pov} applies, or 0 if none.
-	 */
+	/** The distance up to which awareness of {@link #pov} applies, or 0 if none. */
 	public int awareness;
 	/** Whether {@link #pov} is telepathic. */
 	public boolean telepathic;
@@ -148,8 +146,7 @@ public class DrawOptions {
 		final IInventory inventory = ae.getInventory();
 		final boolean telepathic = ae.getAttributes().isTelepathic();
 		final int awareness = inventory.getAwareness();
-		final int aware = awareness == 0 ? 0
-				: (awareness * RingKind.AWARENESS_MULTIPLIER) + (int) Math.floor(ae.getSightDistance());
+		final int aware = awareness == 0 ? 0 : (awareness * RingKind.AWARENESS_MULTIPLIER);
 		INSTANCE.update(level, c, ae.getTeam(), perlin, attrs.getFuryLevel(true, true),
 				attrs.getLevel(EffectKind.PARALYSIS), attrs.getLevel(EffectKind.POISONED), aware, telepathic, inWater,
 				attrs.hasEffect(EffectKind.ON_FIRE), showBurieds, highlight);

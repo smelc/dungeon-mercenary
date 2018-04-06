@@ -59,11 +59,11 @@ public enum RingKind {
 	}
 
 	public static int getAwarenessIncrease(Ring r) {
-		return r.getVanillaLevel() * AWARENESS_MULTIPLIER;
+		return Math.max(0, r.getVanillaLevel() * AWARENESS_MULTIPLIER);
 	}
 
 	/** The number of cells to which awareness extends per level */
-	public static final int AWARENESS_MULTIPLIER = 3;
+	public static final int AWARENESS_MULTIPLIER = 2;
 
 	/** The number of cells to which sight extends per level */
 	public static final int SIGHT_MULTIPLIER = 1;

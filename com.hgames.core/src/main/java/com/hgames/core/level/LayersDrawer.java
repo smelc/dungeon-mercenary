@@ -162,7 +162,15 @@ class LayersDrawer<T> {
 				final boolean awareEnemyOrAlly; // false if not aware
 				if (awareVisible) {
 					final IAnimate a = (IAnimate) icp;
-					final double awareDist = Coords.distance(a.getX(), a.getY(), opts.pov.x, opts.pov.y);
+					/**
+					 * The call to Math.floor allows awareness 2 to apply in this scenario:
+					 * 
+					 * <code>
+					 * ..#S
+					 * \@#.
+					 * </code>
+					 */
+					final int awareDist = (int) Math.floor(Coords.distance(a.getX(), a.getY(), opts.pov.x, opts.pov.y));
 					awareVisible &= awareDist <= opts.awareness;
 					awareEnemyOrAlly = awareVisible ? Team.PLAYER.adversaries(a.getTeam()) : false;
 					// awareEnemyOrAlly => awareVisible

@@ -71,7 +71,7 @@ class EnglishRingsDescription {
 			final int level = RingKind.getAwarenessIncrease(r);
 			result.addColoredText(String.valueOf(level), POSITIVE);
 			result.addColoredText(" cell" + (level == 1 ? "" : "s"), POSITIVE);
-			result.addText(" farther away than your vision distance.");
+			result.addText(" away.");
 			break;
 		}
 		case DEXTERITY: {
