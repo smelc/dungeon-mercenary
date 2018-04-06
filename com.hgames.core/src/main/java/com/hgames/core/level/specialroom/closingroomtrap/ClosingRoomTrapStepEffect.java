@@ -12,14 +12,11 @@ import com.hgames.core.animations.IAnimation;
 import com.hgames.core.animations.IAnimationsPerformer;
 import com.hgames.core.color.HColorCenter;
 import com.hgames.core.game.Game;
-import com.hgames.core.game.IGame;
 import com.hgames.core.gridelement.IAnimate;
 import com.hgames.core.gridelement.IMapCell;
 import com.hgames.core.gridelement.IMapCell.Floor.FloorAttribute;
-import com.hgames.core.gridelement.fiddle.Fiddled;
 import com.hgames.core.gridelement.wall.VanillaWall;
-import com.hgames.core.item.Item;
-import com.hgames.core.level.IEventHandler;
+import com.hgames.core.level.IEventHandler.NopEventHandler;
 import com.hgames.core.level.Level;
 import com.hgames.core.level.Level.DestroyKind;
 import com.hgames.core.level.colors.ILevelColors;
@@ -40,7 +37,7 @@ import squidpony.squidmath.Coord;
  * @param <T>
  *            The type of colors.
  */
-final class ClosingRoomTrapStepEffect<T> implements IEventHandler<T> {
+final class ClosingRoomTrapStepEffect<T> extends NopEventHandler<T> {
 
 	private static final long serialVersionUID = 8737343558602569460L;
 
@@ -58,16 +55,6 @@ final class ClosingRoomTrapStepEffect<T> implements IEventHandler<T> {
 		this.activated = false;
 		this.left = false;
 		this.zone = zone;
-	}
-
-	@Override
-	public void fiddle(Game<T> game, Level<T> level, Coord src, Fiddled fiddled, Coord dest) {
-		/* Nothing to do */
-	}
-
-	@Override
-	public void preMove(IGame<T> game, IAnimate ae, Coord cdest) {
-		/* Nothing to do */
 	}
 
 	@Override
@@ -89,16 +76,6 @@ final class ClosingRoomTrapStepEffect<T> implements IEventHandler<T> {
 			now = false;
 		if (!now && activated && !zone.contains(cdest))
 			left = true;
-	}
-
-	@Override
-	public void pickup(Game<T> game, Level<T> level, IAnimate animate, Item pickedUp, Coord where) {
-		/* Nothing done */
-	}
-
-	@Override
-	public void removeAnimate(Game<T> game, IAnimate ae, boolean kill) {
-		/* Nothing to do */
 	}
 
 	@Override

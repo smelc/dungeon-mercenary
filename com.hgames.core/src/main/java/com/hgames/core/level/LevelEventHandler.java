@@ -19,11 +19,12 @@ import squidpony.squidmath.Coord;
  * 
  * @author smelC
  */
-final class LevelEventHandler<T> implements IEventHandler<T> {
+public final class LevelEventHandler<T> implements IEventHandler<T> {
 
 	private final Level<T> backer;
 
 	private final List<IEventHandler<T>> delegates;
+	private boolean on = true;
 	private transient /* @Nullable */ BitSet toRemove;
 
 	private static final long serialVersionUID = -3748832816008207200L;
@@ -41,6 +42,8 @@ final class LevelEventHandler<T> implements IEventHandler<T> {
 
 	@Override
 	public void fiddle(Game<T> game, Level<T> level, Coord src, Fiddled fiddled, Coord dest) {
+		if (!on)
+			return;
 		final List<IEventHandler<T>> handlers = delegates;
 		final int nbh = handlers.size();
 		if (toRemove != null)
@@ -60,6 +63,8 @@ final class LevelEventHandler<T> implements IEventHandler<T> {
 
 	@Override
 	public void preMove(IGame<T> game, IAnimate ae, Coord cdest) {
+		if (!on)
+			return;
 		final List<IEventHandler<T>> handlers = delegates;
 		final int nbh = handlers.size();
 		if (toRemove != null)
@@ -75,11 +80,12 @@ final class LevelEventHandler<T> implements IEventHandler<T> {
 		}
 		if (toRemove != null && !toRemove.isEmpty())
 			Lists.removeByIndexes(handlers, toRemove);
-
 	}
 
 	@Override
 	public void postPlacement(Game<T> game, IAnimate ae, Coord cdest, boolean placementOrMove) {
+		if (!on)
+			return;
 		final List<IEventHandler<T>> handlers = delegates;
 		final int nbh = handlers.size();
 		if (toRemove != null)
@@ -100,6 +106,8 @@ final class LevelEventHandler<T> implements IEventHandler<T> {
 
 	@Override
 	public void pickup(Game<T> game, Level<T> pickupLevel, IAnimate animate, Item pickedUp, Coord where) {
+		if (!on)
+			return;
 		assert pickupLevel.equals(backer);
 		final List<IEventHandler<T>> handlers = delegates;
 		final int nbh = handlers.size();
@@ -121,6 +129,8 @@ final class LevelEventHandler<T> implements IEventHandler<T> {
 
 	@Override
 	public void removeAnimate(Game<T> game, IAnimate ae, boolean kill) {
+		if (!on)
+			return;
 		final List<IEventHandler<T>> handlers = delegates;
 		final int nbh = handlers.size();
 		if (toRemove != null)
@@ -136,7 +146,6 @@ final class LevelEventHandler<T> implements IEventHandler<T> {
 		}
 		if (toRemove != null && !toRemove.isEmpty())
 			Lists.removeByIndexes(handlers, toRemove);
-
 	}
 
 	@Override
@@ -145,4 +154,18 @@ final class LevelEventHandler<T> implements IEventHandler<T> {
 		return false;
 	}
 
+	/**
+	 * Makes methods implementing {@link IEventHandler} do nothing until
+	 * {@link #turnON()} is called.
+	 */
+	public void turnOFF() {
+		this.on = false;
+	}
+
+	/**
+	 * Makes methods implementing {@link IEventHandler} do something.
+	 */
+	public void turnON() {
+		this.on = true;
+	}
 }

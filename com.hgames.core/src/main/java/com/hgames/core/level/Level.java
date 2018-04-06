@@ -750,7 +750,8 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 		return fovService;
 	}
 
-	public IEventHandler<T> getEventHandler() {
+	/** @return The handler delegating to all "real" handlers */
+	public LevelEventHandler<T> getEventHandler() {
 		return eventHandler;
 	}
 

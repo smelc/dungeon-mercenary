@@ -12,13 +12,12 @@ import com.hgames.core.animations.IAnimationsPerformer;
 import com.hgames.core.game.Game;
 import com.hgames.core.game.GameExtras;
 import com.hgames.core.game.GameExtras.ShortcutSuggestionKind;
-import com.hgames.core.game.IGame;
 import com.hgames.core.gridelement.IAnimate;
 import com.hgames.core.gridelement.IMapCell;
 import com.hgames.core.gridelement.IMapCell.Floor.FloorAttribute;
 import com.hgames.core.gridelement.fiddle.Fiddled;
 import com.hgames.core.item.Item;
-import com.hgames.core.level.IEventHandler;
+import com.hgames.core.level.IEventHandler.NopEventHandler;
 import com.hgames.core.level.ILevelFovService;
 import com.hgames.core.level.Level;
 import com.hgames.core.messages.IMessages;
@@ -31,7 +30,7 @@ import squidpony.squidmath.Coord;
 /**
  * @author smelC
  */
-final class TreasureChoiceRoomStepEffect<T> implements IEventHandler<T> {
+final class TreasureChoiceRoomStepEffect<T> extends NopEventHandler<T> {
 
 	private final Zone redCarpet;
 	private final Set<Coord> whereItemsAre;
@@ -57,11 +56,6 @@ final class TreasureChoiceRoomStepEffect<T> implements IEventHandler<T> {
 			solve(game, level, null, src);
 			assert toRemove;
 		}
-	}
-
-	@Override
-	public void preMove(IGame<T> game, IAnimate ae, Coord cdest) {
-		/* Nothing to do */
 	}
 
 	@Override
@@ -99,11 +93,6 @@ final class TreasureChoiceRoomStepEffect<T> implements IEventHandler<T> {
 
 		solve(game, pickupLevel, pickedUp, where);
 		assert toRemove;
-	}
-
-	@Override
-	public void removeAnimate(Game<T> game, IAnimate ae, boolean kill) {
-		/* Nothing to do */
 	}
 
 	@Override

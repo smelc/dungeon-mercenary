@@ -362,6 +362,7 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 			final Coord dest = cgmr.dest;
 			@SuppressWarnings("unchecked")
 			final Level<T> current = (Level<T>) element.getLevel();
+			/* If stuff is added here, GameMoveService::swap must be completed too */
 			pickItemOrTriggerTrapIfAny(current, element, cgmr.iot, dest, dry);
 			openLockedDoorIfAny(current, current.getMapCellAt(dest), element, dest, dry);
 			/* Do the move */
@@ -432,8 +433,7 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 	 * @param coord
 	 *            Where {@code iot} is.
 	 */
-	private void pickItemOrTriggerTrapIfAny(Level<T> level, IAnimate animate, ItemOrTrap iot, Coord coord,
-			boolean dry) {
+	void pickItemOrTriggerTrapIfAny(Level<T> level, IAnimate animate, ItemOrTrap iot, Coord coord, boolean dry) {
 		if (dry || iot == null)
 			return;
 		if (iot.isItem()) {

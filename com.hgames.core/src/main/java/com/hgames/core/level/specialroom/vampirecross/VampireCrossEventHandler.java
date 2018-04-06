@@ -12,13 +12,10 @@ import com.hgames.core.animations.ApparitionAnimation;
 import com.hgames.core.animations.IAnimation;
 import com.hgames.core.color.HColorCenter;
 import com.hgames.core.game.Game;
-import com.hgames.core.game.IGame;
 import com.hgames.core.gridelement.IAnimate;
 import com.hgames.core.gridelement.IMapCell;
-import com.hgames.core.gridelement.fiddle.Fiddled;
 import com.hgames.core.group.IGroup;
-import com.hgames.core.item.Item;
-import com.hgames.core.level.IEventHandler;
+import com.hgames.core.level.IEventHandler.NopEventHandler;
 import com.hgames.core.level.Level;
 import com.hgames.core.messages.IMessages;
 import com.hgames.core.monster.AI.AIState;
@@ -35,7 +32,7 @@ import squidpony.squidmath.Coord;
 /**
  * @author smelC
  */
-final class VampireCrossEventHandler<T> implements IEventHandler<T> {
+final class VampireCrossEventHandler<T> extends NopEventHandler<T> {
 
 	private final Set<Coord> cross;
 	private final Set<Coord> apparitionsSpots;
@@ -46,16 +43,6 @@ final class VampireCrossEventHandler<T> implements IEventHandler<T> {
 	VampireCrossEventHandler(Set<Coord> cross, List<Coord> crossExtremities) {
 		this.cross = cross;
 		this.apparitionsSpots = new LinkedHashSet<Coord>(crossExtremities);
-	}
-
-	@Override
-	public void fiddle(Game<T> game, Level<T> level, Coord src, Fiddled fiddled, Coord dest) {
-		/* Nothing to do */
-	}
-
-	@Override
-	public void preMove(IGame<T> game, IAnimate ae, Coord cdest) {
-		return;
 	}
 
 	@Override
@@ -125,16 +112,6 @@ final class VampireCrossEventHandler<T> implements IEventHandler<T> {
 		final IMessages msgs = game.getMessages();
 		game.getMessageService().write(msgs.asYouStepOnTheCarpetYouFeelAMalevolentForceIsWatchingYou());
 		game.getAnimationsPerformer().enqueueAnimation(apparition);
-	}
-
-	@Override
-	public void pickup(Game<T> game, Level<T> level, IAnimate animate, Item pickedUp, Coord where) {
-		/* Nothing to do */
-	}
-
-	@Override
-	public void removeAnimate(Game<T> game, IAnimate ae, boolean kill) {
-		/* Nothing to do */
 	}
 
 	@Override

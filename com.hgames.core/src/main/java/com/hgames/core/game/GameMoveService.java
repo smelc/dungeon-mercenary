@@ -22,6 +22,7 @@ import com.hgames.core.gridelement.IAnimate;
 import com.hgames.core.gridelement.IMapCell.MapCellKind;
 import com.hgames.core.gridelement.IMapCell.Wall;
 import com.hgames.core.gridelement.IMapCell.Wall.WallKind;
+import com.hgames.core.gridelement.UnsafeMapCell;
 import com.hgames.core.gridelement.wall.Altar;
 import com.hgames.core.gridelement.wall.Bookshelf;
 import com.hgames.core.gridelement.wall.Chest;
@@ -41,6 +42,7 @@ import com.hgames.core.level.BarrelNCoord;
 import com.hgames.core.level.ILevelAddService;
 import com.hgames.core.level.Level;
 import com.hgames.core.level.Level.LevelInput;
+import com.hgames.core.level.LevelEventHandler;
 import com.hgames.core.level.Movable;
 import com.hgames.core.level.Movable.MovableKind;
 import com.hgames.core.level.PlacementFallbackStrategies;
@@ -265,35 +267,53 @@ public final class GameMoveService<T> implements IGameMoveService<T> {
 		if (dry)
 			return true;
 
-		/* Make the place for a2 */
-		level.remove(game, a1, false, null, false);
+		final LevelEventHandler<T> eventHandler = level.getEventHandler();
+		eventHandler.turnOFF();
+		try {
+			/* Make the place for a2 */
+			level.remove(game, a1, false, null, false);
 
-		final boolean added2 = level.getAddService().addAnimateElementAt(game, false, a2, c1, null, true) != null;
-		if (!added2) {
-			/* Rollback */
-			level.getAddService().addAnimateElementAt(game, false, a1, c1, null, false);
-			return false;
+			final boolean added2 = level.getAddService().addAnimateElementAt(game, false, a2, c1, null, true) != null;
+			if (!added2) {
+				/* Rollback */
+				level.getAddService().addAnimateElementAt(game, false, a1, c1, null, false);
+				return false;
+			}
+			final boolean done = level.move(game, a2, c1);
+			if (!done) {
+				/* Rollback */
+				level.getAddService().addAnimateElementAt(game, false, a1, c1, null, false);
+				return false;
+			}
+
+			final boolean added1 = level.getAddService().addAnimateElementAt(game, false, a1, c2, null, true) != null;
+			if (!added1) {
+				/* Rollback */
+				level.getAddService().addAnimateElementAt(game, false, a1, c1, null, false);
+				level.getAddService().addAnimateElementAt(game, false, a2, c2, null, false);
+				return false;
+			}
+			final boolean added1_ = level.getAddService().addAnimateElementAt(game, false, a1, c2, null, false) != null;
+			assert added1_;
+
+			// Let's issue notifications now
+			eventHandler.turnON();
+
+			/* In the same order as above */
+			eventHandler.preMove(game, a2, c1);
+			eventHandler.preMove(game, a1, c2);
+			eventHandler.postPlacement(game, a2, c1, false);
+			eventHandler.postPlacement(game, a1, c2, false);
+
+			/* If stuff is added here, Game::tryMove case CAN_GO must be completed too */
+			game.pickItemOrTriggerTrapIfAny(level, a2, UnsafeMapCell.getItemOrTrap(level.getMapCellAt(c1)), c1, false);
+			game.pickItemOrTriggerTrapIfAny(level, a1, UnsafeMapCell.getItemOrTrap(level.getMapCellAt(c2)), c2, false);
+
+			return true;
+		} finally {
+			/* Redundant if done in 'try' already, but we don't care */
+			eventHandler.turnON();
 		}
-		final boolean done = level.move(game, a2, c1);
-		if (!done) {
-			/* Rollback */
-			level.getAddService().addAnimateElementAt(game, false, a1, c1, null, false);
-			return false;
-		}
-
-		// TODO CH This doesn't make 'a1' trigger StepEffect
-
-		final boolean added1 = level.getAddService().addAnimateElementAt(game, false, a1, c2, null, true) != null;
-		if (!added1) {
-			/* Rollback */
-			level.getAddService().addAnimateElementAt(game, false, a1, c1, null, false);
-			level.getAddService().addAnimateElementAt(game, false, a2, c2, null, false);
-			return false;
-		}
-		final boolean added1_ = level.getAddService().addAnimateElementAt(game, false, a1, c2, null, false) != null;
-		assert added1_;
-
-		return true;
 	}
 
 	/** @return Whether {@code toAdd} got added */

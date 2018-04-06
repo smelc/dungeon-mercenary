@@ -34,6 +34,11 @@ public class UnsafeMapCell {
 	}
 
 	public static /* @Nullable */ Item getItem(/* @Nullable */ IMapCell mc) {
+		final ItemOrTrap iot = getItemOrTrap(mc);
+		return iot != null && iot.isItem() ? (Item) iot : null;
+	}
+
+	public static /* @Nullable */ ItemOrTrap getItemOrTrap(/* @Nullable */ IMapCell mc) {
 		if (mc == null)
 			return null;
 		switch (mc.getMapCellKind()) {
@@ -42,11 +47,7 @@ public class UnsafeMapCell {
 			return null;
 		case FLOOR:
 			final IMapCell.Floor floor = (IMapCell.Floor) mc;
-			final ItemOrTrap onFloor = floor.getOnFloor();
-			if (onFloor != null && onFloor.isItem())
-				return (Item) onFloor;
-			else
-				return null;
+			return floor.getOnFloor();
 		}
 		throw Utils.newUnmatchedMapCellKind(mc);
 	}

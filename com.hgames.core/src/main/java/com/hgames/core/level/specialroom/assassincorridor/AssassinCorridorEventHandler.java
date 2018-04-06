@@ -7,15 +7,12 @@ import com.hgames.core.animations.ApparitionAnimation;
 import com.hgames.core.animations.IAnimation;
 import com.hgames.core.animations.IAnimationsPerformer;
 import com.hgames.core.game.Game;
-import com.hgames.core.game.IGame;
 import com.hgames.core.gridelement.IAnimate;
 import com.hgames.core.gridelement.IMapCell;
 import com.hgames.core.gridelement.IMapCell.Floor.FloorAttribute;
-import com.hgames.core.gridelement.fiddle.Fiddled;
 import com.hgames.core.gridelement.wall.VanillaWall;
 import com.hgames.core.item.IRunic.RunicKind;
-import com.hgames.core.item.Item;
-import com.hgames.core.level.IEventHandler;
+import com.hgames.core.level.IEventHandler.NopEventHandler;
 import com.hgames.core.level.Level;
 import com.hgames.core.messages.IMessages;
 import com.hgames.core.monster.AI;
@@ -35,7 +32,7 @@ import squidpony.squidmath.Coord;
  * @param <T>
  *            The type of colors.
  */
-final class AssassinCorridorEventHandler<T> implements IEventHandler<T> {
+final class AssassinCorridorEventHandler<T> extends NopEventHandler<T> {
 
 	private final Rectangle corridor;
 
@@ -48,16 +45,6 @@ final class AssassinCorridorEventHandler<T> implements IEventHandler<T> {
 
 	AssassinCorridorEventHandler(Rectangle corridor) {
 		this.corridor = corridor;
-	}
-
-	@Override
-	public void fiddle(Game<T> game, Level<T> level, Coord src, Fiddled fiddled, Coord dest) {
-		/* Nothing to do */
-	}
-
-	@Override
-	public void preMove(IGame<T> game, IAnimate ae, Coord cdest) {
-		/* Nothing to do */
 	}
 
 	@Override
@@ -75,11 +62,6 @@ final class AssassinCorridorEventHandler<T> implements IEventHandler<T> {
 			return;
 		if (activate(game, ae, true))
 			activate(game, ae, false);
-	}
-
-	@Override
-	public void pickup(Game<T> game, Level<T> level, IAnimate animate, Item pickedUp, Coord where) {
-		/* Nothing to do */
 	}
 
 	@Override

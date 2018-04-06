@@ -3,12 +3,11 @@ package com.hgames.core.level.specialroom.statuesguardeditem;
 import java.util.List;
 
 import com.hgames.core.game.Game;
-import com.hgames.core.game.IGame;
 import com.hgames.core.gridelement.IAnimate;
 import com.hgames.core.gridelement.fiddle.Fiddled;
 import com.hgames.core.gridelement.wall.Statue;
 import com.hgames.core.item.Item;
-import com.hgames.core.level.IEventHandler;
+import com.hgames.core.level.IEventHandler.NopEventHandler;
 import com.hgames.core.level.Level;
 import com.hgames.core.level.specialroom.statues.CrackStatueTrigger;
 import com.hgames.core.scheduling.CrackStatueEvent;
@@ -24,7 +23,7 @@ import squidpony.squidmath.Coord;
  * @param <T>
  *            The type of colors.
  */
-final class StatuesGuardedItemEventHandler<T> implements IEventHandler<T> {
+final class StatuesGuardedItemEventHandler<T> extends NopEventHandler<T> {
 
 	private final List<Statue> statues;
 	/** Where {@link #reward} is */
@@ -62,16 +61,6 @@ final class StatuesGuardedItemEventHandler<T> implements IEventHandler<T> {
 	}
 
 	@Override
-	public void preMove(IGame<T> game, IAnimate ae, Coord cdest) {
-		/* Nothing done */
-	}
-
-	@Override
-	public void postPlacement(Game<T> game, IAnimate ae, Coord cdest, boolean placementOrMove) {
-		/* Nothing done */
-	}
-
-	@Override
 	public void pickup(Game<T> game, Level<T> pickupLevel, IAnimate trigger, Item pickedUp, Coord where) {
 		if (shouldBeRemoved)
 			/* Done already */
@@ -91,11 +80,6 @@ final class StatuesGuardedItemEventHandler<T> implements IEventHandler<T> {
 			return;
 		solve(game, pickupLevel);
 		assert shouldBeRemoved;
-	}
-
-	@Override
-	public void removeAnimate(Game<T> game, IAnimate ae, boolean kill) {
-		/* Nothing done */
 	}
 
 	@Override

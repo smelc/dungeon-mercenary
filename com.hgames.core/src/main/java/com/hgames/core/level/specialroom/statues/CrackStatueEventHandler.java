@@ -8,13 +8,10 @@ import java.util.Set;
 import com.hgames.core.Global;
 import com.hgames.core.Utils;
 import com.hgames.core.game.Game;
-import com.hgames.core.game.IGame;
 import com.hgames.core.gridelement.IAnimate;
 import com.hgames.core.gridelement.IMapCell;
-import com.hgames.core.gridelement.fiddle.Fiddled;
 import com.hgames.core.gridelement.wall.Statue;
-import com.hgames.core.item.Item;
-import com.hgames.core.level.IEventHandler;
+import com.hgames.core.level.IEventHandler.NopEventHandler;
 import com.hgames.core.level.Level;
 import com.hgames.core.scheduling.CrackStatueEvent;
 import com.hgames.core.scheduling.IEvent;
@@ -32,7 +29,7 @@ import squidpony.squidmath.IRNG;
  * @param <T>
  *            The type of colors.
  */
-final class CrackStatueEventHandler<T> implements IEventHandler<T> {
+final class CrackStatueEventHandler<T> extends NopEventHandler<T> {
 
 	private final List<Coord> statues;
 	private final /* @Nullable */ Set<Coord> dist1;
@@ -69,16 +66,6 @@ final class CrackStatueEventHandler<T> implements IEventHandler<T> {
 			if (dist2 != null)
 				Global.infoLog(Tags.GENERATION, "Triggers with " + DIST2_PROBA + "% probability: " + dist2);
 		}
-	}
-
-	@Override
-	public void fiddle(Game<T> game, Level<T> level, Coord src, Fiddled fiddled, Coord dest) {
-		/* Nothing to do */
-	}
-
-	@Override
-	public void preMove(IGame<T> game, IAnimate ae, Coord cdest) {
-		/* Nothing to do */
 	}
 
 	@Override
@@ -130,16 +117,6 @@ final class CrackStatueEventHandler<T> implements IEventHandler<T> {
 		// Statue has been processed, remove it
 		statues.remove(statue);
 		shouldBeRemoved |= isInvalid(level);
-	}
-
-	@Override
-	public void pickup(Game<T> game, Level<T> pickupLevel, IAnimate animate, Item pickedUp, Coord where) {
-		/* Nothing to do */
-	}
-
-	@Override
-	public void removeAnimate(Game<T> game, IAnimate ae, boolean kill) {
-		/* Nothing to do */
 	}
 
 	@Override

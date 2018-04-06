@@ -1,6 +1,5 @@
 package com.hgames.core.gridelement;
 
-import java.io.Serializable;
 import java.util.Iterator;
 
 import com.hgames.core.Colors;
@@ -9,7 +8,6 @@ import com.hgames.core.Utils;
 import com.hgames.core.achievements.Achievement;
 import com.hgames.core.game.Game;
 import com.hgames.core.game.IGame;
-import com.hgames.core.gridelement.fiddle.Fiddled;
 import com.hgames.core.gridelement.floor.FloorTerrain;
 import com.hgames.core.gridelement.floor.FloorTerrain.Kind;
 import com.hgames.core.item.IRunic.RunicKind;
@@ -17,7 +15,7 @@ import com.hgames.core.item.IRunics;
 import com.hgames.core.item.Item;
 import com.hgames.core.item.ItemWithRunics;
 import com.hgames.core.item.inventory.IInventory;
-import com.hgames.core.level.IEventHandler;
+import com.hgames.core.level.IEventHandler.NopEventHandler;
 import com.hgames.core.level.ILevelFovService;
 import com.hgames.core.level.Level;
 import com.hgames.core.messages.IMessages;
@@ -39,7 +37,7 @@ import squidpony.squidmath.IRNG;
  * 
  * @author smelC
  */
-public final class StepEffect<T> implements Serializable, IEventHandler<T> {
+public final class StepEffect<T> extends NopEventHandler<T> {
 
 	protected final Level<T> level;
 
@@ -51,11 +49,6 @@ public final class StepEffect<T> implements Serializable, IEventHandler<T> {
 
 	public StepEffect(Level<T> level) {
 		this.level = level;
-	}
-
-	@Override
-	public void fiddle(Game<T> game, Level<T> __, Coord src, Fiddled fiddled, Coord dest) {
-		/* Nothing to do */
 	}
 
 	@Override
@@ -305,11 +298,6 @@ public final class StepEffect<T> implements Serializable, IEventHandler<T> {
 				break;
 			}
 		}
-	}
-
-	@Override
-	public void pickup(Game<T> game, Level<T> pickupLevel, IAnimate animate, Item pickedUp, Coord where) {
-		/* Nothing done */
 	}
 
 	@Override

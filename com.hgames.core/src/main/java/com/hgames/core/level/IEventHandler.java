@@ -38,6 +38,11 @@ public interface IEventHandler<T> extends Serializable {
 	 * by a call to {@link #postPlacement(Game, IAnimate, Coord, boolean)} with the
 	 * Boolean being false.
 	 * 
+	 * <p>
+	 * But beware that two successive calls to this method are done when swapping
+	 * animates.
+	 * </p>
+	 * 
 	 * @param game
 	 * @param ae
 	 * @param cdest
@@ -48,6 +53,10 @@ public interface IEventHandler<T> extends Serializable {
 	/**
 	 * Callback done right after {@code ae} move or placement. Beware that this call
 	 * can change {@code ae}'s inventory.
+	 * 
+	 * <p>
+	 * Beware that two calls to this method are done when swapping animates.
+	 * </p>
 	 * 
 	 * @param game
 	 * @param ae
@@ -84,4 +93,46 @@ public interface IEventHandler<T> extends Serializable {
 	 * @return true if this should be removed, because it became obsolete.
 	 */
 	public boolean shouldBeRemoved();
+
+	/**
+	 * An handler that does nothing, to make it easier to find method
+	 * implementations that do something.
+	 * 
+	 * @author smelC
+	 * @param <T>
+	 */
+	public abstract class NopEventHandler<T> implements IEventHandler<T> {
+
+		private static final long serialVersionUID = -6207664008073274938L;
+
+		@Override
+		public void fiddle(Game<T> game, Level<T> level, Coord src, Fiddled fiddled, Coord dest) {
+			/* Nothing done */
+		}
+
+		@Override
+		public void preMove(IGame<T> game, IAnimate ae, Coord cdest) {
+			/* Nothing done */
+
+		}
+
+		@Override
+		public void postPlacement(Game<T> game, IAnimate ae, Coord cdest, boolean placementOrMove) {
+			/* Nothing done */
+
+		}
+
+		@Override
+		public void pickup(Game<T> game, Level<T> pickupLevel, IAnimate animate, Item pickedUp, Coord where) {
+			/* Nothing done */
+
+		}
+
+		@Override
+		public void removeAnimate(Game<T> game, IAnimate ae, boolean kill) {
+			/* Nothing done */
+
+		}
+
+	}
 }
