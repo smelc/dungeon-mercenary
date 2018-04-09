@@ -288,8 +288,7 @@ public class PotionSolver<T> extends ThrowableItemSolver<T, Potion> {
 			return;
 		}
 		case LIFE: {
-			final Attributes attrs = ae.getAttributes();
-			if (attrs != null && attrs.hasEffect(EffectKind.STONE_HEART)) {
+			if (Animates.drankStoneHeart(ae)) {
 				ms.write(messages.thePotionHasNoEffect(item, ae));
 				return;
 			}
@@ -301,6 +300,7 @@ public class PotionSolver<T> extends ThrowableItemSolver<T, Potion> {
 			ae.setFullHealth(nfh);
 			ae.setHealth(nfh);
 
+			final Attributes attrs = ae.getAttributes();
 			for (EffectKind tek : EffectKind.values()) {
 				if (tek.isRemovedByLifePotion())
 					removeEffectAndExtraIfAny(attrs, tek);

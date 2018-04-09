@@ -14,6 +14,7 @@ import com.hgames.core.effect.HatchingEggEffect;
 import com.hgames.core.effect.ManyColorsEffect;
 import com.hgames.core.game.Game;
 import com.hgames.core.item.inventory.IInventory;
+import com.hgames.core.item.potion.Potion;
 import com.hgames.core.item.spell.Spell;
 import com.hgames.core.item.spell.Spell.SpellKind;
 import com.hgames.core.messages.IMessages;
@@ -74,6 +75,15 @@ public class Animates {
 		if (isReloading(animate))
 			return false;
 		return true;
+	}
+
+	/**
+	 * @param animate
+	 * @return Whether {@code animate} drank a {@link Potion STONE_HEART} potion.
+	 */
+	public static boolean drankStoneHeart(IAnimate animate) {
+		final Attributes attrs = animate.getAttributes();
+		return attrs != null && attrs.hasEffect(EffectKind.STONE_HEART);
 	}
 
 	public static/* @Nullable */IColor getLightUnderFow(IAnimate ae) {

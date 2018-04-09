@@ -890,6 +890,10 @@ public class StatusPanel extends Actor implements IStatusPanel {
 	}
 
 	/**
+	 * @param fg
+	 *            The left color, may be ignored because of stone heart
+	 * @param bg
+	 *            The right color, may be ignored because of stone heart
 	 * @param healthOrLifeOrStoneHeart
 	 *            true for health, false for life, null for stone heart
 	 */
@@ -918,14 +922,21 @@ public class StatusPanel extends Actor implements IStatusPanel {
 		}
 		/* Left part (growing one) */
 		final float barRectangleHeight = getBarRectangleHeight();
-		GDXUtils.drawRectangle(batch, texture, fg, x, y, leftWidth, barRectangleHeight);
+		final HColorCenter<Color> hcc = game.getColorCenter();
+		final boolean hasStoneHeart = Animates.drankStoneHeart(ae);
+		GDXUtils.drawRectangle(batch, texture, hasStoneHeart ? hcc.get(Colors.STONE_HEART) : fg, x, y, leftWidth,
+				barRectangleHeight);
+		/* Right part (shrinking one) */
 		if (leftWidth < width) {
 			final Color rectColor;
-			if (healthOrLifeOrStoneHeart == null)
-				rectColor = game.getColorCenter().get(Potion.STONE_HEART.getIColor());
+			if (healthOrLifeOrStoneHeart == null || hasStoneHeart)
+				/* Stone heart or health while a potion of stone heart has been drunk already */
+				rectColor = hcc.get(Colors.STONE_HEART_DARKER);
 			else if (healthOrLifeOrStoneHeart.booleanValue())
+				/* Health */
 				rectColor = bg;
 			else
+				/* Life */
 				rectColor = game.getColorCenter().get(Potion.LIFE.getIColor());
 			/* Right part (shrinking one) */
 			GDXUtils.drawRectangle(batch, texture, rectColor, x + leftWidth, y, width - leftWidth, barRectangleHeight);
