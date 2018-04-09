@@ -18,7 +18,7 @@ public class MudColors extends LevelColorsBuilder {
 		/* Empty cells background */
 		addFloorBG(buildOpaque(139, 94, 90));
 		/* Background of closed doors */
-		addClosedDoorBG(buildOpaque(95, 20, 20));
+		addClosedDoorBG(buildOpaque(240, 149, 0));
 
 		addRedCarpetBG(buildOpaque(159, 126, 76));
 
