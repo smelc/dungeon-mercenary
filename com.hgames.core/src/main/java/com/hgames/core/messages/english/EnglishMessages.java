@@ -3919,8 +3919,20 @@ public final class EnglishMessages extends MessagesSkeleton {
 	}
 
 	@Override
-	public String forgettingAllHisWoundsTheFooEntersARagingFury(IAnimate animate) {
-		return "Forgetting all your wounds, you enter a raging fury.";
+	public String forgettingAllHisWoundsTheFooEntersARagingFury(IAnimate animate, boolean drinkOrSpill) {
+		if (animate.isPlayer())
+			return "Forgetting all your wounds, you enter a raging fury.";
+		else {
+			final StringBuilder result = new StringBuilder();
+			result.append("The " + presentMonsterKind(animate.getMonsterKind()));
+			if (drinkOrSpill)
+				result.append(" drinks a potion of fury");
+			else {
+				result.append(" is covered in fury liquid");
+			}
+			result.append(".");
+			return result.toString();
+		}
 	}
 
 	@Override

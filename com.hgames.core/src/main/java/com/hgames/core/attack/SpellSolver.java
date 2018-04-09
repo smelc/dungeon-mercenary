@@ -782,6 +782,8 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 				: null;
 		final IAnimation post;
 		final IAnimationsPerformer animationsPerformer = game.getAnimationsPerformer();
+		if (visibleByPlayersFOV(attacker))
+			addInfo(game.getMessages().wavesHisHands(attacker));
 		if (visibleByPlayersFOV(spellTarget)) {
 			addInfo(game.getMessages().theFooLooksHealthier(spellTarget, null, true), icolor);
 			animationsPerformer

@@ -249,6 +249,7 @@ public interface Spell extends Item, ItemWithRunics, DistanceItem, Serializable 
 
 		public int getCastDistance(boolean casterIsPlayer) {
 			if (casterIsPlayer)
+				/* What is that ? */
 				return 4;
 
 			switch (this) {
@@ -266,19 +267,18 @@ public interface Spell extends Item, ItemWithRunics, DistanceItem, Serializable 
 			case FIREBOLT:
 			case DRAGON_SLAYING:
 			case FORCE:
+			case HEALTH:
 			case LIGHTNING:
 			case ORC_N_GOBS_N_TROLLS_SLAYING:
 			case PARALYSIS:
-			case POISON:
-			case QUIETUS:
-			case UNDEAD_SLAYING:
-				return 6 + 4;
-			case HEALTH:
 			case PROTECTION:
+			case POISON:
 			case SLOWNESS:
+			case QUIETUS:
 			case TELEPORTATION:
+			case UNDEAD_SLAYING:
 			case VAMPIRISM:
-				return 8 + 4;
+				return 6 + 4;
 			}
 			throw Utils.newUnmatchedISE(this);
 		}

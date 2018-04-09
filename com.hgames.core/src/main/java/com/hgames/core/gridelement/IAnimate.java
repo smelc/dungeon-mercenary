@@ -54,6 +54,7 @@ public interface IAnimate extends InRightPartElement, IAttacker, AnimateOrItemOr
 	 */
 	public double getSightDistance();
 
+	/** @return The maximum distance to throw something to or cast a spell to */
 	public int getThrowCastDistance();
 
 	/**

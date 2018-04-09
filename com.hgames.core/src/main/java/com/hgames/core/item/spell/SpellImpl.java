@@ -182,7 +182,8 @@ public final class SpellImpl extends Item.SkeletonWithBoostRunics implements Spe
 
 	@Override
 	public int getCastDistance(IAnimate caster) {
-		return spellKind.getCastDistance(caster.isPlayer()) + getCastDistanceModifier();
+		return Math.min(caster.getThrowCastDistance(),
+				spellKind.getCastDistance(caster.isPlayer()) + getCastDistanceModifier());
 	}
 
 	@Override

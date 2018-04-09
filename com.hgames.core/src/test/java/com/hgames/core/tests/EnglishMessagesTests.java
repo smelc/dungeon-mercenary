@@ -197,6 +197,11 @@ public class EnglishMessagesTests {
 		System.out.println(msgs.youCannotSlitTheFooThroat(rd, rd.getMonsterKind().getSlithingImpossibility()));
 		System.out.println(msgs.youCannotSlitTheFooThroat(rat, rat.getMonsterKind().getSlithingImpossibility()));
 		System.out.println(msgs.youCannotSlitTheFooThroat(pw, pw.getMonsterKind().getSlithingImpossibility()));
+		System.out.println("---");
+		System.out.println(msgs.forgettingAllHisWoundsTheFooEntersARagingFury(p1, true));
+		System.out.println(msgs.forgettingAllHisWoundsTheFooEntersARagingFury(p1, false));
+		System.out.println(msgs.forgettingAllHisWoundsTheFooEntersARagingFury(rd, true));
+		System.out.println(msgs.forgettingAllHisWoundsTheFooEntersARagingFury(rd, false));
 	}
 
 }

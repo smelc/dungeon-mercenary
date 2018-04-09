@@ -940,7 +940,7 @@ public interface IMessages extends com.hgames.rhogue.messages.IMessages {
 	/**
 	 * @return The text displayed when a potion of fury affects {@code animate}.
 	 */
-	public String forgettingAllHisWoundsTheFooEntersARagingFury(IAnimate animate);
+	public String forgettingAllHisWoundsTheFooEntersARagingFury(IAnimate animate, boolean drinkOrSpill);
 
 	/**
 	 * @return The text displayed when a potion of telepathy is drunk.

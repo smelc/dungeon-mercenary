@@ -270,7 +270,7 @@ public class PotionSolver<T> extends ThrowableItemSolver<T, Potion> {
 		case FURY: {
 			final Attributes attrs = ae.getAttributes();
 			if (visibleByPlayers(ae))
-				ms.write(messages.forgettingAllHisWoundsTheFooEntersARagingFury(ae));
+				ms.write(messages.forgettingAllHisWoundsTheFooEntersARagingFury(ae, drinkOrSpill));
 			attrs.addTemporaryEffect(EffectKind.FURY, /* FURY.getDuration() will be used */-1);
 			return;
 		}
