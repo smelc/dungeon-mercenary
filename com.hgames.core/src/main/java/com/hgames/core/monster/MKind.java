@@ -488,11 +488,12 @@ public enum MKind implements IMonstersGenerator<MKind, IAnimate>, IMonstersGroup
 		case OGRE_ARTILLERYMAN:
 			return 'Ò'; // (GRAVE-CONSISTENCY)
 		case OGRE_SHAMAN:
-			return 'Õ'; // tilde consistent with ORC_SHAMAN
+			return 'O';
 		case ORC_CROSSBOWMAN:
 			return 'ò'; // (GRAVE-CONSISTENCY)
+		/* Note that 'õ' should not be used, because it is the symbol of rings */
 		case ORC_SHAMAN:
-			return 'õ'; // tilde consistent with OGRE_SHAMAN
+			return 'o';
 		case ORC:
 		case ORC_WITCH:
 		case URUK_HAI:
