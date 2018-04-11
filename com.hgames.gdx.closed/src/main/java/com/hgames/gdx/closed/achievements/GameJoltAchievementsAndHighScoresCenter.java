@@ -388,10 +388,11 @@ public class GameJoltAchievementsAndHighScoresCenter implements AchievementsAndH
 			for (FetchedTrophy trophy : answer.trophies) {
 				if (trophy.achieved) {
 					final Achievement a = trophyIDToAchievement(trophy.trophyID);
-					if (a != null)
+					if (a != null) {
 						achieveds.add(a);
-					if (toFill != null)
-						toFill.add(a);
+						if (toFill != null)
+							toFill.add(a);
+					}
 				}
 			}
 
