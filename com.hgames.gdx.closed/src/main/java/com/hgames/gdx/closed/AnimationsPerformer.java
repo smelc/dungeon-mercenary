@@ -522,8 +522,8 @@ public class AnimationsPerformer implements IAnimationsPerformer {
 					 * Using 'abs' here, because 'customDelay' is in terms of 'applications' *keys*
 					 */
 					extraDelay = customDelay.containsKey(abs.c) ? customDelay.get(abs.c).floatValue() : 0f;
-				put(level, abs.c, x, y, tinter, delay + extraDelay, duration, affector,
-						skipTint, lastToTerminate == abs ? post : null);
+				put(level, abs.c, x, y, tinter, delay + extraDelay, duration, affector, skipTint,
+						lastToTerminate == abs ? post : null);
 			}
 		}
 	}
@@ -556,10 +556,14 @@ public class AnimationsPerformer implements IAnimationsPerformer {
 			};
 		}
 
-		if (skipTint == null || !skipTint.contains(absolute))
+		if (skipTint == null || !skipTint.contains(absolute)) {
+			// System.out.println(
+			// "Tinting " + relativex + "," + relativey + (delay == 0 ? " now" : (" with
+			// delay " + delay)));
 			game.mapBGPanel.tint(delay, relativex, relativey, tinter, duration, runnable);
-		else {
+		} else {
 			assert skipTint.contains(absolute);
+			// System.out.println("Skipping " + absolute);
 			if (runnable != null)
 				game.mapBGPanel.addAction(delayAction(delay, Actions.run(runnable)));
 			/* else nothing to do */
@@ -620,8 +624,8 @@ public class AnimationsPerformer implements IAnimationsPerformer {
 	 * @return {@code application} translated into the game's actual viewport. May
 	 *         be smaller than {@code application}.
 	 */
-	private Map<CoordNDouble, CoordNDouble> toViewPort(List<? extends CoordNDouble> application,
-			int viewPortWidth, int viewPortHeight) {
+	private Map<CoordNDouble, CoordNDouble> toViewPort(List<? extends CoordNDouble> application, int viewPortWidth,
+			int viewPortHeight) {
 		final int asz = application.size();
 		final Map<CoordNDouble, CoordNDouble> result = new HashMap<CoordNDouble, CoordNDouble>(asz);
 

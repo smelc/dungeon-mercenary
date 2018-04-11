@@ -366,6 +366,18 @@ public interface IAnimation {
 			return create(list);
 		}
 
+		public static IAnimation create(/* @Nullable */ IAnimation first, /* @Nullable */ IAnimation second,
+				/* @Nullable */ IAnimation thd) {
+			final List<IAnimation> list = new ArrayList<IAnimation>(3);
+			if (first != null)
+				list.add(first);
+			if (second != null)
+				list.add(second);
+			if (thd != null)
+				list.add(thd);
+			return create(list);
+		}
+
 		/**
 		 * @param animations
 		 *            All these animations must be in {@code level}.

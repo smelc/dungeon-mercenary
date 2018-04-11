@@ -821,9 +821,6 @@ public class GameInputProcessor implements InputProcessor {
 			panel.init(false, text);
 			game.getMenusManager().openMenuAtMapTopWhat(panel, true, Direction.NONE);
 		} else {
-			if (Global.DEBUG)
-				Global.infoLog(Tags.GAME, "Solving throwing or casting of " + source
-						+ " on itself doesn't require a confirmation. Going on.");
 			game.getExtras().resolvePathChoosingMode();
 		}
 		return true;
