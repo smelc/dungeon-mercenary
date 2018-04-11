@@ -411,7 +411,7 @@ public interface Spell extends Item, ItemWithRunics, DistanceItem, Serializable 
 			throw Utils.newUnmatchedISE(this);
 		}
 
-		public boolean isRemovedByNegationPotion(boolean ownerIsPlayer) {
+		public boolean isDrainedByNegationPotion(boolean ownerIsPlayer) {
 			switch (this) {
 			case DRAGON_BREATH:
 			case LAY_EGG:

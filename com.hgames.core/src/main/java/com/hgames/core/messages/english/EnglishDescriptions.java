@@ -819,8 +819,10 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 			buf.addText(
 					" has first been brewed by dwarf tribes, when fighting chaos legions (daemons were particularly weakened).");
 			buf.addEmptyLine();
-			buf.addText("Drinking it would");
-			buf.addColoredText(" remove all effects affecting you", c);
+			buf.addText("Drinking it would ");
+			buf.addColoredText("remove all effects affecting you", c);
+			buf.addText(" and ");
+			buf.addColoredText("drain all your spells", c);
 			buf.addText(".");
 			buf.addEmptyLine();
 			buf.addText("Throwing it would ");
@@ -829,12 +831,12 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 			addTemporaryEffectList(buf, EffectKind.getRemovedByNegationPotion(true),
 					RunicKind.DRAGON_SLAYING.getColor(), false, false);
 			buf.addText("; as well as ");
-			buf.addText("stripping them of all their spells", POSITIVE);
+			buf.addText("draining all their spells", POSITIVE);
 			buf.addText(" (if any) and ");
 			buf.addText("their aura", POSITIVE);
 			buf.addText(" (if any). Finally, all affected monsters animated purely by magic would ");
 			buf.addColoredText("immediately die", POSITIVE);
-			buf.addText(" (such monsters are: ");
+			buf.addText(" (");
 			addMKindList(buf, MKind.getAnimatedPurelyByMagic(), MKind.ANIMATED_PURELY_BY_MAGIC_COLOR, false, true);
 			buf.addText(").");
 			break;

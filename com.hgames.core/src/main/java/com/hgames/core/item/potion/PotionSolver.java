@@ -268,9 +268,13 @@ public class PotionSolver<T> extends ThrowableItemSolver<T, Potion> {
 		}
 		switch (item) {
 		case FURY: {
+			assert !killedByNegation;
 			final Attributes attrs = ae.getAttributes();
-			if (visibleByPlayers(ae))
-				ms.write(messages.forgettingAllHisWoundsTheFooEntersARagingFury(ae, drinkOrSpill));
+			if (visibleByPlayers(ae)) {
+				if (!solveSpill)
+					ms.write(messages.forgettingAllHisWoundsTheFooEntersARagingFury(ae, drinkOrSpill));
+				/* else a message was written above */
+			}
 			attrs.addTemporaryEffect(EffectKind.FURY, /* FURY.getDuration() will be used */-1);
 			return;
 		}
@@ -372,26 +376,26 @@ public class PotionSolver<T> extends ThrowableItemSolver<T, Potion> {
 				}
 				boolean spellEffect = false;
 				if (player) {
-					/* Players' spells are all drained. */
+					/* Players' spells are in its Inventory */
 					final IInventory inventory = ae.getInventory();
 					final List<Spell> spells = inventory == null ? null : inventory.getSpells();
 					if (spells != null) {
 						final int nbs = spells.size();
 						for (int i = 0; i < nbs; i++) {
 							final Spell spell = spells.get(i);
-							if (spell == null || spell.getSpellKind() == null)
+							if (spell == null || spell.isBlank())
 								continue;
 							spell.drain();
 							spellEffect |= true;
 						}
 					}
 				} else {
-					/* Monsters are entirely stripped of all their spells. */
+					/* Monsters' spells are in SpellBook */
 					final SpellBook spellBook = attrs.getSpellBook();
 					if (spellBook != null) {
 						for (SpellKind sk : SpellKind.values()) {
-							if (sk.isRemovedByNegationPotion(player))
-								spellEffect |= spellBook.removeSpell(sk);
+							if (sk.isDrainedByNegationPotion(player))
+								spellEffect |= spellBook.drainSpell(sk);
 						}
 					}
 				}
@@ -404,8 +408,7 @@ public class PotionSolver<T> extends ThrowableItemSolver<T, Potion> {
 								player ? messages.theFooSpellsAreDrained(ae)
 										: messages.theFooSeemsToHaveForgottenSomething(ae),
 								Potion.NEGATION.getIColor());
-					}
-					else if (lightEffect)
+					} else if (lightEffect)
 						ms.write(messages.theFooAuraFades(ae));
 					else if (!tekEffect)
 						ms.write(messages.thePotionHasNoEffect(item, ae));

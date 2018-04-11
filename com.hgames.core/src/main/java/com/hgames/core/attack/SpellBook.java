@@ -86,7 +86,6 @@ public class SpellBook implements Serializable {
 		result.addSpell(SpellImpl.createMonsterSpell(BASE, SpellKind.LIGHTNING));
 		result.addSpell(SpellImpl.createMonsterSpell(BASE, SpellKind.DARK_INVOCATION));
 		result.addSpell(SpellImpl.createMonsterSpell(BASE, SpellKind.POISON));
-		result.addSpell(SpellImpl.createMonsterSpell(BASE, SpellKind.VAMPIRISM));
 		return result;
 	}
 
@@ -235,6 +234,17 @@ public class SpellBook implements Serializable {
 	public boolean removeSpell(SpellKind sk) {
 		final Spell rmed = spells.remove(sk);
 		return rmed != null;
+	}
+
+	/** @return Whether the spell was drained */
+	public boolean drainSpell(SpellKind sk) {
+		final Spell spell = spells.get(sk);
+		if (spell == null || spell.isBlank())
+			return false;
+		else {
+			spell.drain();
+			return true;
+		}
 	}
 
 	/**
