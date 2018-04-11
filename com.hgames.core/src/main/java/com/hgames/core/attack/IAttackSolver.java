@@ -619,8 +619,15 @@ public interface IAttackSolver extends ISkeletalSolver {
 					assert door != null;
 					floor.removeDoor();
 					final ILevelFovService fov = level.getFovService();
-					if (fov.visibleByPlayersFOV(c))
+					if (fov.visibleByPlayersFOV(c)) {
 						writeOrAddInfo(game.getMessages().theWhatBurns(door), writeAsap);
+						if (writeAsap)
+							/*
+							 * We're asynchronous, we need to update the screen in case this is happening
+							 * after prePlayerTurn.
+							 */
+							game.putMapsForPlayersOnScreen();
+					}
 					return true;
 				} else
 					return false;
@@ -655,8 +662,15 @@ public interface IAttackSolver extends ISkeletalSolver {
 					final Item item = (Item) onFloor;
 					floor.removeItem();
 					final ILevelFovService fov = level.getFovService();
-					if (fov.visibleByPlayersFOV(c))
+					if (fov.visibleByPlayersFOV(c)) {
 						writeOrAddInfo(game.getMessages().theWhatBurns(item), writeAsap);
+						if (writeAsap)
+							/*
+							 * We're asynchronous, we need to update the screen in case this is happening
+							 * after prePlayerTurn.
+							 */
+							game.putMapsForPlayersOnScreen();
+					}
 					return true;
 				} else
 					return false;
