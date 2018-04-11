@@ -381,7 +381,7 @@ public class AnimationsPerformer implements IAnimationsPerformer {
 		case BEAM:
 			final IAnimation.Beam f = (IAnimation.Beam) todo;
 			tinter = cc.get(f.tinter);
-			application = AOEs.beam(f.start, f.end);
+			application = AOEs.beam(f.line);
 			if (f.filterPlayersFOV)
 				filterPlayersFOV(application);
 			/*
@@ -598,6 +598,9 @@ public class AnimationsPerformer implements IAnimationsPerformer {
 	}
 
 	private void filterPlayersFOV(Collection<CoordNDouble> application) {
+		if (Global.OMNISCIENT)
+			/* So that effect of spell is shown */
+			return;
 		final Level<?> level = game.getCurrentLevel();
 		if (level == null)
 			/* Cannot do */

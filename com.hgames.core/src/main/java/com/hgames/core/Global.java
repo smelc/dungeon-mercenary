@@ -22,8 +22,6 @@ public class Global {
 
 	public final HPool pool;
 
-	public boolean omniscient;
-
 	public IMessages messages;
 
 	/**
@@ -31,6 +29,8 @@ public class Global {
 	 * attacks.
 	 */
 	public final IRNG detailRNG;
+
+	public static boolean OMNISCIENT = false;
 
 	public static final boolean DEBUG;
 	public static final boolean EXTRA_DEBUG;
@@ -71,7 +71,6 @@ public class Global {
 	 */
 	public Global(HPool pool, Language l, IRNG detailRng) {
 		this.pool = pool;
-		this.omniscient = false;
 		this.detailRNG = detailRng;
 
 		setLanguage(l);

@@ -126,7 +126,7 @@ public final class PoisonousAreaEvent<T> extends AttackEvent<T, PoisonousAreaKin
 
 	private boolean doAnimation(Coord coord, float delay) {
 		boolean writeMessage = false; // to avoid writing messages when omniscient
-		if (!game.getGlobal().omniscient) {
+		if (!game.getGlobal().OMNISCIENT) {
 			if (!level.getFovService().visibleByPlayersFOV(coord))
 				return false;
 			writeMessage = true;

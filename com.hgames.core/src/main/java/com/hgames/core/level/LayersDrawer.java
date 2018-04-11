@@ -102,7 +102,7 @@ class LayersDrawer<T> {
 
 		final Global global = game.getGlobal();
 
-		final boolean omniscient = global.omniscient;
+		final boolean omniscient = Global.OMNISCIENT;
 		final boolean telepathic = opts.telepathic;
 		// showBurieds turns awareness OFF
 		final boolean aware = !opts.showBurieds && 0 < opts.awareness;

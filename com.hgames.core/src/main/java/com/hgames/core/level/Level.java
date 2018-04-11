@@ -1190,7 +1190,7 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 
 		int changes = 0;
 
-		final boolean omniscient = global.omniscient;
+		final boolean omniscient = global.OMNISCIENT;
 
 		final int nbAAPC = altarAffectedPerlinCells.size();
 		final int altarBGWeight = 20;

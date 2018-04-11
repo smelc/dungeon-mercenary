@@ -76,6 +76,7 @@ import com.hgames.lib.color.IColor;
 import com.hgames.lib.color.ImmutableIColor;
 import com.hgames.rhogue.Tags;
 import com.hgames.rhogue.game.ILevelService;
+import com.hgames.rhogue.line.Lines;
 
 import squidpony.squidgrid.Direction;
 import squidpony.squidgrid.iterator.SquidIterators;
@@ -835,7 +836,19 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 				/*
 				 * Nothing is done. Let's put an animation to show that spell was cast.
 				 */
-				addTintOrBeamAnimation(attacker.toCoord(), RunicKind.FORCE.getColor(), targetCoord);
+				final IAnimation animation;
+				final Coord attackerCoord = attacker.toCoord();
+				final IColor tinter = RunicKind.FORCE.getColor();
+				final boolean filterWalls = false; /* There should be no walls in the beam already */
+				if (attackerCoord.isAdjacent(targetCoord))
+					animation = IAnimation.Tint.create(level, targetCoord, tinter, filterWalls);
+				else {
+					animation = new IAnimation.Beam(level, Lines.lineFrom(attackerCoord, true, targetCoord, false),
+							true, tinter, filterWalls);
+
+				}
+				if (animation != null)
+					addAnimation(animation);
 				/* So that the spell is considered cast */
 				effect |= true;
 			}
@@ -924,34 +937,93 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 
 	/** @return Whether the spell was cast */
 	protected boolean solveLightning() {
-		boolean result = false;
-		boolean doTarget = true;
+		if (target == null)
+			return false;
 		@SuppressWarnings("unchecked")
 		final Level<T> level = (Level<T>) attacker.getLevel();
 		if (level == null) {
 			assert false;
 			return false;
 		}
-		if (beam != null) {
-			assert attacked == null || attacked.toCoord().equals(target);
-			for (Coord c : beam) {
-				result |= handleLightningBeamHit(level, c, level.getMapCellAt(c.x, c.y));
-				if (doTarget && c.equals(target))
-					doTarget = false;
+		final Coord attackerCoord = attacker.toCoord();
+		final Coord[] line;
+		if (beam == null)
+			line = Lines.lineFrom(attackerCoord, false, target, true);
+		else {
+			if (beam[0].equals(attackerCoord)) {
+				final Coord[] shorter = new Coord[beam.length - 1];
+				System.arraycopy(beam, 1, shorter, 0, shorter.length);
+				line = shorter;
+			} else
+				line = beam;
+		}
+		assert !Arrays.contains(line, attackerCoord, false);
+		if (line.length == 0)
+			return false;
+		/* Need to check passability */
+		if (!castLightning(line, true))
+			return false;
+		final boolean done = castLightning(line, false);
+		if (!done) {
+			assert false;
+			return false;
+		}
+		final boolean filterWalls = false; /* There should be no walls in the beam already */
+		final IColor tint = RunicKind.LIGHTNING.getColor();
+		if (line.length == 1) {
+			final Coord unique = line[line.length - 1];
+			if (visibleByPlayersFOV(level, unique))
+				addAnimation(IAnimation.Tint.create(level, unique, tint, filterWalls));
+		} else {
+			addAnimation(new IAnimation.Beam(level, line, true, tint, filterWalls));
+		}
+		return true;
+	}
+
+	/**
+	 * @param line
+	 *            The casting line, caster excluded
+	 * @param dry
+	 * @return Whether the spell can be cast
+	 */
+	private boolean castLightning(Coord[] line, boolean dry) {
+		if (target == null)
+			return false;
+		@SuppressWarnings("unchecked")
+		final Level<T> level = (Level<T>) attacker.getLevel();
+		if (level == null) {
+			assert false;
+			return false;
+		}
+		final boolean attackerIsPlayer = attacker.isPlayer();
+		final Coord attackerCoord = attacker.toCoord();
+		final Team attackerTeam = attacker.getTeam();
+		for (Coord coord : line) {
+			if (coord.equals(attackerCoord)) {
+				assert false;
+				continue;
+			}
+			final IMapCell mc = level.getMapCellAt(coord);
+			if (mc == null)
+				return false;
+			switch (mc.getMapCellKind()) {
+			case CHASM:
+			case FLOOR:
+				final IAnimate walker = ((IMapCell.ChasmOrFloor) mc).getWalker();
+				if (walker == null)
+					continue;
+				if (!attackerIsPlayer && walker.getTeam().allies(attackerTeam, true))
+					/* Do not hit ally */
+					return false;
+				if (!dry)
+					handleLightningBeamHit(level, coord, mc);
+				continue;
+			case WALL:
+				/* Target not reached yet, do not cast because beam cannot go through wall */
+				return false;
 			}
 		}
-
-		if (doTarget && target != null)
-			result |= handleLightningBeamHit(level, target, level.getMapCellAt(target.x, target.y));
-
-		/* Because a player can cast a useless spell */
-		final boolean cast = attacker.isPlayer() ? true : result;
-		if (cast && target != null) {
-			final Coord start = attacker.toCoord();
-			addTintOrBeamAnimation(start, RunicKind.LIGHTNING.getColor(), target);
-		}
-
-		return cast;
+		return true;
 	}
 
 	/**
@@ -1497,9 +1569,13 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 			final Coord start = attacker.toCoord();
 			final Coord end = spellTarget.toCoord();
 			final IAnimation returnAnim;
+			final Level<?> level = attacker.getLevel();
+			final boolean filterPlayerFOV = true;
+			final boolean filterWalls = false; /* There should be no walls in the beam already */
 			if (ah < afh) {
 				final int gained = Math.min(afh - ah, actuallySuckedOut);
-				returnAnim = buildTintOrBeamAnimation(end, color, start);
+				final Coord[] line = Bresenham.line2D_(end, start);
+				returnAnim = new IAnimation.Beam(level, line, filterPlayerFOV, color, filterWalls);
 				final int newh = ah + gained;
 				assert newh <= afh;
 				attacker.setHealth(newh);
@@ -1508,9 +1584,9 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 							.enqueueStatusPanelAnimation(new VampirismAnimation(attacker, ah, newh));
 			} else
 				returnAnim = null;
-			final IAnimation goAnim = buildTintOrBeamAnimation(start, color, end);
-			if (isAttackerVisible() || visibleByPlayersFOV(spellTarget))
-				addAnimation(returnAnim == null ? goAnim : IAnimation.Sequence.create(goAnim, returnAnim));
+			final IAnimation goAnim = new IAnimation.Beam(level, Lines.lineFrom(start, false, end, true),
+					filterPlayerFOV, color, filterWalls);
+			addAnimation(returnAnim == null ? goAnim : IAnimation.Sequence.create(goAnim, returnAnim));
 			wakeUp(spellTarget);
 		}
 		final BeamSpellKind bsk = BeamSpellKind.VAMPIRISM;
@@ -1649,27 +1725,6 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 	}
 
 	/**
-	 * @param tek
-	 *            The effect to put on the target, if non-{@code null}.
-	 * @return The enemy on which the spell was cast, if any.
-	 */
-	protected/* @Nullable */IAnimate genericSolveDefensiveBeamSpell(@SuppressWarnings("unused") BeamSpellKind bek,
-			IColor ic, /* @Nullable */ EffectKind tek) {
-		final boolean player = attacker.isPlayer();
-		final Coord tcoord = player ? target : getTargetChooser().chooseTargetForDefensiveSpell(tek);
-		final IAnimate walker = attacker.getLevel().extras.getWalkerAt(tcoord);
-		if (walker == null && !player)
-			/* Monster do not useless casts */
-			return null;
-		/* Record an animation */
-		final Coord acoord = attacker.toCoord();
-		addTintOrBeamAnimation(acoord, ic, tcoord);
-		if (walker != null && tek != null)
-			walker.getAttributes().addTemporaryEffect(tek, spell.getDuration());
-		return walker;
-	}
-
-	/**
 	 * @param the
 	 *            color, used for tinting/beam
 	 * @param tek
@@ -1681,15 +1736,17 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 	protected/* @Nullable */IAnimate genericSolveOffensiveBeamSpell(IColor color, /* @Nullable */ EffectKind tek,
 			boolean addAnimation) {
 		final boolean player = attacker.isPlayer();
-		final Coord tcoord = player ? target : getTargetChooser().chooseTargetForOffensiveSpell(-1);
-		if (tcoord == null && !attacker.isPlayer())
+		final Coord targetCoord = player ? target : getTargetChooser().chooseTargetForOffensiveSpell(-1);
+		if (targetCoord == null && !attacker.isPlayer())
 			return null;
-		assert tcoord != null;
+		assert targetCoord != null;
 		/* Record an animation */
-		final Coord acoord = attacker.toCoord();
-		if (addAnimation)
-			addTintOrBeamAnimation(acoord, color, tcoord);
-		final IAnimate walker = attacker.getLevel().extras.getWalkerAt(tcoord);
+		final Coord attackerCoord = attacker.toCoord();
+		final Level<?> level = attacker.getLevel();
+		if (addAnimation && level != null)
+			addAnimation(new IAnimation.Beam(level, Lines.lineFrom(attackerCoord, false, targetCoord, true), true,
+					color, true));
+		final IAnimate walker = level.extras.getWalkerAt(targetCoord);
 		if (walker != null && tek != null && !immuneTo(walker, tek, true))
 			walker.getAttributes().addTemporaryEffect(tek, spell.getDuration());
 		return walker;
@@ -1755,27 +1812,6 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 	private void addNineSparksAnimation(Level<?> level_, Coord coord, IColor color) {
 		if (level_ != null)
 			addAnimation(IAnimation.Sequence.createNineSparks(level_, coord, color, game.getDetailRNG()));
-	}
-
-	private void addTintOrBeamAnimation(Coord start, IColor color, Coord end) {
-		addAnimation(buildTintOrBeamAnimation(start, color, end));
-	}
-
-	private IAnimation buildTintOrBeamAnimation(Coord start, IColor color, Coord end) {
-		final Level<?> level = attacker.getLevel();
-		if (level == null) {
-			assert false;
-			return new IAnimation.Nop();
-		}
-		final IAnimation animation;
-		if (start.equals(end))
-			animation = new IAnimation.Tint(level, end, color, Boolean.FALSE);
-		else {
-			/* To avoid including the caster in the beam */
-			final Coord shiftedStart = start.translate(Direction.toGoTo(start, end));
-			animation = new IAnimation.Beam(level, -1, shiftedStart, end, true, color, true);
-		}
-		return animation;
 	}
 
 	private int spellLevelToColorLevel() {

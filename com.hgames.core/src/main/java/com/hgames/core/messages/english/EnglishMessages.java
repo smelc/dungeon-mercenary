@@ -4744,7 +4744,7 @@ public final class EnglishMessages extends MessagesSkeleton {
 		case GOBLIN_KING:
 			return "goblin king";
 		case GOBLIN_MECHANIC:
-			return "goblin leader";
+			return "goblin mechanic";
 		case GOBLIN_NECROMANCER:
 			return "goblin necromancer";
 		case GOBLIN_NINJA:

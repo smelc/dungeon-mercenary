@@ -106,7 +106,7 @@ class EnglishRingsDescription {
 			result.addText("reduces");
 			result.addText(" ");
 			result.addColoredText("every damage", POSITIVE);
-			result.addText(" you take by ");
+			result.addText(" you suffer by ");
 			final int reduc = r.getToughnessDamageReduction();
 			result.addColoredText(String.valueOf(reduc), POSITIVE);
 			result.addText(" hit point");
@@ -205,7 +205,7 @@ class EnglishRingsDescription {
 			result.addText("reduce");
 			result.addText(" ");
 			result.addColoredText("every damage", POSITIVE);
-			result.addText(" you take by ");
+			result.addText(" you suffer by ");
 			final int nextReduc = ring.enchant(1).getToughnessDamageReduction();
 			result.addColoredText(String.valueOf(nextReduc), POSITIVE);
 			result.addText(" hit point");

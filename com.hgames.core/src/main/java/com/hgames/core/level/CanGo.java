@@ -32,6 +32,7 @@ import com.hgames.rhogue.Tags;
 import com.hgames.rhogue.generation.map.Dungeon;
 
 import squidpony.squidgrid.Direction;
+import squidpony.squidmath.Bresenham;
 import squidpony.squidmath.Coord;
 
 class CanGo {
@@ -127,8 +128,10 @@ class CanGo {
 			if (dash && !dest.equals(src) && !dest.isAdjacent(src)) {
 				final Coord last = dest.translate(dir.opposite());
 				animate.getAttributes().addTemporaryEffect(EffectKind.DASH_COOLDOWN, -1);
-				game.getAnimationsPerformer().enqueueAnimation(
-						new IAnimation.Beam(level, -1f, src, last, false, RunicKind.FORCE.getColor(), false));
+				final boolean filterFOV = true;
+				final boolean filterWalls = false;
+				game.getAnimationsPerformer().enqueueAnimation(IAnimation.Beam.create(level,
+						Bresenham.line2D_(src, last), filterFOV, RunicKind.FORCE.getColor(), filterWalls));
 			}
 
 		}

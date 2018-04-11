@@ -31,6 +31,7 @@ import com.hgames.lib.color.IColor;
 import com.hgames.rhogue.Tags;
 
 import squidpony.squidgrid.Direction;
+import squidpony.squidmath.Bresenham;
 import squidpony.squidmath.Coord;
 import squidpony.squidmath.IRNG;
 
@@ -178,7 +179,9 @@ public abstract class ForceSolver<T> extends IAttackSolver.Skeleton<T, IAnimate>
 
 		/* Force triggers! */
 		final IColor forceIColor = IRunic.RunicKind.FORCE.getColor();
-		addAnimation(new IAnimation.Beam(lvl, -1f, hcoord, cur, false, forceIColor, false));
+		final boolean filterFOV = true;
+		final boolean filterWalls = false; /* There should be no walls in the beam already */
+		addAnimation(IAnimation.Beam.create(lvl, Bresenham.line2D_(hcoord, cur), filterFOV, forceIColor, filterWalls));
 
 		switch (affected.getKind()) {
 		case ANIMATE:

@@ -4,7 +4,6 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashSet;
 import java.util.List;
-import java.util.Queue;
 import java.util.Set;
 
 import squidpony.squidgrid.Direction;
@@ -40,9 +39,8 @@ public class AOEs {
 		return result;
 	}
 
-	public static ArrayList<CoordNDouble> beam(Coord start, Coord end) {
-		final Queue<Coord> line = Bresenham.line2D(start, end);
-		final int nbc = line.size();
+	public static ArrayList<CoordNDouble> beam(Coord[] line) {
+		final int nbc = line.length;
 		final ArrayList<CoordNDouble> result = new ArrayList<CoordNDouble>(nbc);
 		/* To go from INIT to MEDIUM in the line */
 		final float off = MEDIUM / nbc;
@@ -57,7 +55,7 @@ public class AOEs {
 	public static Set<CoordNDouble> breath(Coord start, Coord end) {
 		final Direction direction = Direction.toGoTo(start, end);
 		final Set<CoordNDouble> result = new HashSet<CoordNDouble>();
-		result.addAll(AOEs.beam(start.translate(direction), end));
+		result.addAll(AOEs.beam(Bresenham.line2D_(start.translate(direction), end)));
 		result.addAll(AOEs.around(end, direction));
 		return result;
 	}

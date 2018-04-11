@@ -239,7 +239,7 @@ public class MapInputListener extends InputListener {
 			else {
 				final Level<?> level = player.getLevel();
 				visible = level == null ? false
-						: (game.getGlobal().omniscient
+						: (Global.OMNISCIENT
 								|| level.getFovService().visibleByPlayersFOV(x, y));
 			}
 			if (visible) {

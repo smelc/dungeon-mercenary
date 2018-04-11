@@ -7,12 +7,14 @@ import java.util.Map;
 import java.util.Set;
 
 import com.hgames.core.Directions;
+import com.hgames.core.Global;
 import com.hgames.core.Utils;
 import com.hgames.core.gridelement.IAnimate;
 import com.hgames.core.gridelement.IMapCellAffector;
 import com.hgames.core.level.Level;
 import com.hgames.lib.color.IColor;
 import com.hgames.lib.color.ImmutableIColor;
+import com.hgames.rhogue.Tags;
 
 import squidpony.squidgrid.Direction;
 import squidpony.squidmath.Coord;
@@ -682,18 +684,13 @@ public interface IAnimation {
 	}
 
 	/**
-	 * The animation of the runic of force. Only created if the monster wasn't
-	 * killed by the initial blow.
+	 * A beam animation.
 	 * 
 	 * @author smelC
 	 */
 	public static final class Beam extends AtomicAnimation {
 
-		/** The starting position of the attacked monster */
-		public final Coord start;
-
-		/** The end-position that the attacked monster reaches. */
-		public final Coord end;
+		public final Coord[] line;
 
 		public final boolean filterPlayersFOV;
 
@@ -703,13 +700,22 @@ public interface IAnimation {
 		 * @param duration
 		 *            Can be negative to indicate that a default value must be used.
 		 */
-		public Beam(Level<?> level, float duration, Coord start, Coord end, boolean filterFOV, IColor tinter,
+		public Beam(Level<?> level, float duration, Coord[] line, boolean filterFOV, IColor tinter,
 				boolean filterWalls) {
 			super(level, AnimationKind.BEAM, duration, Boolean.valueOf(filterWalls));
-			this.start = start;
-			this.end = end;
+			if (line.length == 0)
+				Global.errLog(Tags.ANIMATIONS, "Building an empty " + getClass().getSimpleName() + " instance");
+			this.line = line;
 			this.filterPlayersFOV = filterFOV;
 			this.tinter = tinter;
+		}
+
+		public Beam(Level<?> level, Coord[] line, boolean filterFOV, IColor tinter, boolean filterWalls) {
+			this(level, -1, line, filterFOV, tinter, filterWalls);
+		}
+
+		public static Beam create(Level<?> level, Coord[] line, boolean filterFOV, IColor tinter, boolean filterWalls) {
+			return new Beam(level, -1, line, filterFOV, tinter, filterWalls);
 		}
 
 	}

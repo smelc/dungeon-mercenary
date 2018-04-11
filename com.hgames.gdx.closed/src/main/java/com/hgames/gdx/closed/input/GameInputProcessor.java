@@ -261,8 +261,7 @@ public class GameInputProcessor implements InputProcessor {
 
 		if (Global.DEBUG && !someCapturingMenu && ki.getAction(character) == Action.TOGGLE_OMNISCIENCE) {
 			/* Allowed when 'lost' */
-			final Global global = game.getGlobal();
-			global.omniscient = !global.omniscient;
+			Global.OMNISCIENT = !Global.OMNISCIENT;
 			/* Redraw map */
 			game.putMapsForPlayersOnScreen();
 			game.requestRendering();
