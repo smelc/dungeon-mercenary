@@ -1,5 +1,6 @@
 package com.hgames.core.item;
 
+import java.util.Collection;
 import java.util.List;
 
 import com.hgames.core.Global;
@@ -14,6 +15,13 @@ import com.hgames.rhogue.Tags;
  * @author smelC
  */
 public interface ItemWithRunics extends Item {
+
+	/**
+	 * Adds positive runics of {@code this} (if any) to {@code acc}.
+	 * 
+	 * @param acc
+	 */
+	public void addPositiveRunicsTo(Collection<RunicKind> acc);
 
 	/**
 	 * @return The level of the vanilla (i.e. boost) runic.

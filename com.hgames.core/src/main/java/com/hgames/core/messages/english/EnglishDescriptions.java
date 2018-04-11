@@ -306,8 +306,11 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 			}
 		}
 
+		addRunics(result, fweapon, sweapon);
+
 		final Attributes attrs = animate.getAttributes();
 		if (attrs != null && attrs.hasSpellBook()) {
+			// Spells
 			final SpellBook spellBook = animate.getAttributes().getSpellBook();
 			assert spellBook != null; // By attrs.hasSpellBook
 			final EnumSet<SpellKind> toDescribe = EnumSet.noneOf(SpellKind.class);
@@ -346,6 +349,7 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 				}
 				result.addText(".");
 			}
+			// /spells
 		}
 
 		final boolean immobile = mk.isImmobile();
@@ -427,9 +431,11 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 					break;
 				}
 			}
+			// /rare stuff
 		}
 
 		if (!immobile) {
+			// AI state
 			switch (animate.getAI().getState()) {
 			case GUARDING:
 			case WANDERING:
@@ -451,9 +457,43 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 				result.addText(".");
 				break;
 			}
+			// /AI state
 		}
 
 		return result;
+	}
+
+	/**
+	 * @param result
+	 * @param fweapon
+	 *            The first weapon
+	 * @param sweapon
+	 *            The second weapon
+	 */
+	private void addRunics(ColoredStringList<IColor> result, /* @Nullable */ Weapon fweapon,
+			/* @Nullable */ Weapon sweapon) {
+		final EnumSet<RunicKind> runics = EnumSet.noneOf(RunicKind.class);
+		if (fweapon != null)
+			fweapon.addPositiveRunicsTo(runics);
+		if (sweapon != null)
+			sweapon.addPositiveRunicsTo(runics);
+		runics.remove(RunicKind.VANILLA);
+		if (runics.isEmpty())
+			return;
+		result.addEmptyLine();
+		result.addText("This monster's hits may cause ");
+		final Iterator<RunicKind> it = runics.iterator();
+		int remainings = runics.size();
+		while (it.hasNext()) {
+			final RunicKind rk = it.next();
+			assert !rk.equals(RunicKind.VANILLA);
+			result.addText(messages.presentRunicKind(rk), rk.getColor());
+			remainings--;
+			assert 0 <= remainings;
+			if (0 < remainings)
+				result.addText(1 == remainings ? " and " : ", ");
+		}
+		result.addText(".");
 	}
 
 	/**

@@ -1,6 +1,7 @@
 package com.hgames.core.item;
 
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.List;
@@ -304,6 +305,15 @@ public interface Item
 		}
 
 		@Override
+		public final void addPositiveRunicsTo(Collection<RunicKind> acc) {
+			for (RunicKind rk : RunicKind.values()) {
+				final int level = getLevel(rk);
+				if (0 < level)
+					acc.add(rk);
+			}
+		}
+
+		@Override
 		public final IRunics getRunics() {
 			return runics;
 		}
@@ -390,6 +400,12 @@ public interface Item
 		protected SkeletonWithBoostRunics(int boost, boolean cursed) {
 			this.boost = boost;
 			this.isCursed = cursed;
+		}
+
+		@Override
+		public void addPositiveRunicsTo(Collection<RunicKind> acc) {
+			if (0 < getVanillaLevel())
+				acc.add(RunicKind.VANILLA);
 		}
 
 		@Override
