@@ -958,8 +958,25 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 				line = beam;
 		}
 		assert !Arrays.contains(line, attackerCoord, false);
-		if (line.length == 0)
-			return false;
+		final boolean filterWalls = false; /* There should be no walls in the beam already */
+		final IColor tint = RunicKind.LIGHTNING.getColor();
+		if (line.length == 0) {
+			/*
+			 * The line is empty because this is a selfcast (i.e. beam is initially
+			 * [attackerCoord], but it is filtered out above).
+			 */
+			final boolean player = attacker.isPlayer();
+			if (!player) {
+				assert false;
+				return false;
+			}
+			final boolean effect = handleLightningBeamHit(level, attackerCoord, level.getMapCellAt(attackerCoord));
+			if (effect)
+				addAnimation(IAnimation.Tint.create(level, attackerCoord, tint, filterWalls));
+			else
+				assert false;
+			return effect;
+		}
 		/* Need to check passability */
 		if (!castLightning(line, true))
 			return false;
@@ -968,8 +985,6 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 			assert false;
 			return false;
 		}
-		final boolean filterWalls = false; /* There should be no walls in the beam already */
-		final IColor tint = RunicKind.LIGHTNING.getColor();
 		if (line.length == 1) {
 			final Coord unique = line[line.length - 1];
 			if (visibleByPlayersFOV(level, unique))
