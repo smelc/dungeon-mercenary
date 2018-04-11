@@ -1,6 +1,7 @@
 package com.hgames.core.item.spell;
 
 import java.io.Serializable;
+import java.util.List;
 
 import com.hgames.core.Global;
 import com.hgames.core.PathChoosingSolver;
@@ -588,6 +589,43 @@ public interface Spell extends Item, ItemWithRunics, DistanceItem, Serializable 
 				return RunicKind.ofSpellKind(this).getColor();
 			}
 			throw Utils.newUnmatchedISE(this);
+		}
+
+		/**
+		 * @return Whether there's an occurrence of {@code sk} in {@code spells} whose
+		 *         effective level is not {@code effectiveLevel}.
+		 */
+		public static boolean differingLevel(/* @Nullable */ List<? extends Spell> spells, SpellKind sk,
+				int effectiveLevel) {
+			if (spells == null)
+				return false;
+			final int sz = spells.size();
+			for (int i = 0; i < sz; i++) {
+				final Spell spell = spells.get(i);
+				if (spell == null)
+					continue;
+				final SpellKind in = spell.getSpellKind();
+				if (in != null && in.equals(sk) && spell.getEffectiveLevel() != effectiveLevel)
+					return true;
+			}
+			return false;
+		}
+
+		/** @return The number of occurrences of {@code sk} in {@code spells}. */
+		public static int frequency(/* @Nullable */ List<? extends Spell> spells, SpellKind sk) {
+			int result = 0;
+			if (spells != null) {
+				final int sz = spells.size();
+				for (int i = 0; i < sz; i++) {
+					final Spell spell = spells.get(i);
+					if (spell == null)
+						continue;
+					final SpellKind in = spell.getSpellKind();
+					if (in != null && in.equals(sk))
+						result++;
+				}
+			}
+			return result;
 		}
 
 		public static int getProtectionAmount(int level) {

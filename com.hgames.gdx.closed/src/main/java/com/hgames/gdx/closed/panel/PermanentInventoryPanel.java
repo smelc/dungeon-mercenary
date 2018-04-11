@@ -406,7 +406,7 @@ public class PermanentInventoryPanel extends Actor implements IPermanentInventor
 			/* Nothing to do */
 			return;
 		}
-		final List<Spell> spells = element.getInventory().getSpells();
+		final List<Spell> spells = inventory.getSpells();
 		final int maxSpellsShown = getMaxSpellsShown();
 		int nbSpellsShown = Math.min(nbs, maxSpellsShown);
 		final boolean lastIsDot = maxSpellsShown < nbs;
@@ -439,7 +439,9 @@ public class PermanentInventoryPanel extends Actor implements IPermanentInventor
 				font.draw(batch, "…", getX(), y);
 			else {
 				setSpellBinding(j, spell);
-				drawSpell(batch, y, spell, j);
+				final boolean showLevel = SpellKind.differingLevel(spells, spell.getSpellKind(),
+						spell.getEffectiveLevel()) && 0 < spell.getDisplayedLevel();
+				drawSpell(batch, y, spell, j, showLevel);
 				spellToY.put(spell, Float.valueOf(y));
 			}
 			y -= szm.cellPixelsHeight;
@@ -449,7 +451,7 @@ public class PermanentInventoryPanel extends Actor implements IPermanentInventor
 
 	private IColoredString<Color> buf;
 
-	private void drawSpell(Batch batch, float y, Spell spell, int spellIdx) {
+	private void drawSpell(Batch batch, float y, Spell spell, int spellIdx, boolean showLevel) {
 		assert !spell.isBlank();
 		final SpellKind sk = spell.getSpellKind();
 		assert sk != null;
@@ -475,6 +477,10 @@ public class PermanentInventoryPanel extends Actor implements IPermanentInventor
 			final String toShow = isKeyboardAvail ? ("F" + spellIdxString + " " + name) : name;
 			appendCooldowningSpell(hcc, buf, spell, toShow);
 			color = hcc.getDisabledButtonColor();
+		}
+		if (showLevel) {
+			assert 0 < spell.getDisplayedLevel();
+			buf.append(" +" + spell.getDisplayedLevel());
 		}
 		assert buf != null;
 		final String text = buf.presentWithMarkup(MARKUP);
