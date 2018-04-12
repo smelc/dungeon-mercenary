@@ -1,6 +1,5 @@
 package com.hgames.gdx.closed.panel;
 
-import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Input;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.g2d.Batch;
@@ -35,41 +34,17 @@ public abstract class ConcreteTextMenu extends TextMenu<Color> {
 
 	public boolean displayHelp = true;
 
-	public static final boolean mouseInHelp;
-	public static final boolean mouseLeftInHelp;
-	public static final boolean mouseRightInHelp;
-
-	static {
-		switch (Gdx.app.getType()) {
-		case Android:
-		case Applet:
-		case HeadlessDesktop:
-		case iOS:
-			mouseInHelp = false;
-			mouseLeftInHelp = false;
-			mouseRightInHelp = false;
-			break;
-		case Desktop:
-		case WebGL:
-			mouseInHelp = true;
-			mouseLeftInHelp = true;
-			mouseRightInHelp = true;
-			break;
-		default:
-			mouseInHelp = false;
-			mouseLeftInHelp = false;
-			mouseRightInHelp = false;
-			break;
-		}
-	}
+	public final boolean mouseInHelp;
+	public final boolean mouseLeftInHelp;
+	public final boolean mouseRightInHelp;
 
 	/**
 	 * @param width
-	 *            The desired width of the menu. Can be negative to indicate
-	 *            that it'll get set later.
+	 *            The desired width of the menu. Can be negative to indicate that
+	 *            it'll get set later.
 	 * @param height
-	 *            The desired height of the menu. Can be negative to indicate
-	 *            that it'll get set later.
+	 *            The desired height of the menu. Can be negative to indicate that
+	 *            it'll get set later.
 	 */
 	public ConcreteTextMenu(HPanelBuilder hpb, HColorCenter<? extends Color> hcc, float width, float height) {
 		super(null, new GDXMarkup());
@@ -85,6 +60,10 @@ public abstract class ConcreteTextMenu extends TextMenu<Color> {
 		this.insideButtonBGColor = hcc.getButtonsInside();
 		this.shortcutCharacterColor = hcc.getShortcutColor();
 		this.focusColor = hcc.getFocusColor();
+
+		this.mouseInHelp = hpb.isMouseAvailable();
+		this.mouseLeftInHelp = hpb.isMouseButtonAvailable(true);
+		this.mouseRightInHelp = hpb.isMouseButtonAvailable(false);
 	}
 
 	/**
@@ -93,8 +72,7 @@ public abstract class ConcreteTextMenu extends TextMenu<Color> {
 	@Override
 	public void prepare() {
 		if (buttons.isEmpty()) {
-			Global.log(Tags.MENUS, "Preparing an empty menu. Weird! Did you forget to call addButton{,s} ?",
-					true);
+			Global.log(Tags.MENUS, "Preparing an empty menu. Weird! Did you forget to call addButton{,s} ?", true);
 		}
 
 		super.prepare();
@@ -143,9 +121,7 @@ public abstract class ConcreteTextMenu extends TextMenu<Color> {
 		final ScrollPane master = getMasterGroup();
 		final float helpOffset = getHelpOffset();
 		batch.begin();
-		helpFont.draw(batch,
-				messages.menuHelp(true, ConcreteTextMenu.mouseInHelp, ConcreteTextMenu.mouseLeftInHelp,
-						ConcreteTextMenu.mouseRightInHelp),
+		helpFont.draw(batch, messages.menuHelp(true, mouseInHelp, mouseLeftInHelp, mouseRightInHelp),
 				master.getX() + helpOffset, master.getY() + helpFont.getLineHeight() + helpOffset);
 		batch.end();
 	}
