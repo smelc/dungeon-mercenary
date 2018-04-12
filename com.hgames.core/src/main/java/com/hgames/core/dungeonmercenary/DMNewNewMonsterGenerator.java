@@ -102,8 +102,10 @@ public class DMNewNewMonsterGenerator implements HMonstersGenerator, Serializabl
 
 	private static final IMonstersGroupGenerator<MKind, IAnimate> ADULT_DRAGONS;
 	private static final IMonstersGroupGenerator<MKind, IAnimate> BABY_DRAGONS;
-	private static final IMonstersGroupGenerator<MKind, IAnimate> GOBLINS_SPICING = or(GOBLIN_ARCHER, GOBLIN_MECHANIC,
-			GOBLIN_NINJA, GOBLIN_NECROMANCER);
+	private static final IMonstersGroupGenerator.Or<MKind, IAnimate> GOBLINS_SPICING = or(GOBLIN_ARCHER, GOBLIN_NINJA,
+			GOBLIN_NECROMANCER);
+	private static final IMonstersGroupGenerator<MKind, IAnimate> GOBLINS_HOT_SPICING = GOBLINS_SPICING
+			.disjunct(GOBLIN_MECHANIC, 1);
 	private static final IMonstersGroupGenerator<MKind, IAnimate> KNIGHT_N_SUPPORT = and(KNIGHT, CHAOS_DWARF_HANDGUNNER,
 			CHAOS_DWARF_HANDGUNNER);
 	private static final IMonstersGroupGenerator<MKind, IAnimate> BLUE_KNIGHT_N_SUPPORT = and(BLUE_KNIGHT,
@@ -331,7 +333,7 @@ public class DMNewNewMonsterGenerator implements HMonstersGenerator, Serializabl
 			final ProbabilityTable<IMonstersGroupGenerator<MKind, IAnimate>> table = ProbabilityTable.create(5);
 			table.add(CHAOS_DOG, 1);
 			table.add(KOBOLD, 3);
-			table.add(roulette(GOBLIN, GOBLIN_MECHANIC), 3);
+			table.add(roulette(GOBLIN, GOBLIN_ARCHER), 3);
 			table.add(RAT, 6);
 			IMonstersGroupGenerator<MKind, IAnimate> must = CHAOS_FAIRY;
 			sleepers.add(CHAOS_FAIRY); // see #configure methods too
@@ -342,7 +344,7 @@ public class DMNewNewMonsterGenerator implements HMonstersGenerator, Serializabl
 			final ProbabilityTable<IMonstersGroupGenerator<MKind, IAnimate>> table = ProbabilityTable.create(5);
 			table.add(CHAOS_DOG, 2);
 			table.add(KOBOLD, 3);
-			table.add(roulette(GOBLIN, or(GOBLIN_MECHANIC, GOBLIN_NINJA)), 3);
+			table.add(roulette(GOBLIN, or(GOBLIN_ARCHER, GOBLIN_NINJA)), 3);
 			table.add(RAT, 3);
 			table.add(POISON_WORM, 1);
 			/* TOTEMS without adorators: to show them to the player */
@@ -418,7 +420,7 @@ public class DMNewNewMonsterGenerator implements HMonstersGenerator, Serializabl
 			final IMonstersGroupGenerator<MKind, IAnimate> ghouls = Grouper
 					.create(MGGBuilder.<MKind, IAnimate>list(GHOUL, 2, 4));
 			table.add(ghouls, 2);
-			table.add(roulette(GOBLIN, GOBLINS_SPICING), 1);
+			table.add(roulette(GOBLIN, GOBLINS_HOT_SPICING), 1);
 			table.add(KNIGHT, 1);
 			if (generateds.count(BOUNTY_HUNTRESS) < 2)
 				table.add(BOUNTY_HUNTRESS, 1);
@@ -442,7 +444,7 @@ public class DMNewNewMonsterGenerator implements HMonstersGenerator, Serializabl
 			final IMonstersGroupGenerator<MKind, IAnimate> ghouls = Grouper
 					.create(MGGBuilder.<MKind, IAnimate>list(GHOUL, 2, 4));
 			table.add(ghouls, 2);
-			table.add(roulette(GOBLIN, GOBLINS_SPICING), 1);
+			table.add(or(GOBLIN, GOBLINS_HOT_SPICING), 1);
 			table.add(or(BLUE_KNIGHT, KNIGHT), 1);
 			if (generateds.count(BOUNTY_HUNTRESS) < 2)
 				table.add(BOUNTY_HUNTRESS, 1);
