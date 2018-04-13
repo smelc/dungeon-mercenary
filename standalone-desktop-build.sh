@@ -1,6 +1,6 @@
 #!/bin/bash
 
-source common.sh --silent
+source common.sh "--continue"  # Passing continue, coz it was checked before anyway
 
 if [[ -z "$1" ]]; then echo "The jar file to use should be given in argument. Exiting."; exit 1; fi
 if [[ ! -e "$1" ]]; then echo "Requested to pass $1 to packr, but this file doesn't exist. Exiting."; exit 1; fi

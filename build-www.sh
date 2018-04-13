@@ -20,14 +20,19 @@ do
 	then
 		echo "Recognizing argument: "$arg
 		declare -r HTML5="true"
+	elif [[ $arg == '--continue' ]]
+	then
+		echo "Recognizing argument: "$arg
+		declare -r CONTINUE="$arg"
 	else
 		echo "Unrecognized argument: $arg"
+                exit 1
 	fi
 done
 
 if [[ "$HTML5" == "true" ]]
 then 
-	run ./build-html5.sh
+	run "./build-html5.sh" $CONTINUE
 else
 	echo "Not building the HTML5 versions, because 'html5' wasn't given"
 fi
@@ -42,8 +47,8 @@ run rm -R $TRANSLATION_SRC
 
 if [[ "$DESKTOP" == "true" ]]
 then
-	echo "./build-desktop.sh"
-	./build-desktop.sh || { echo "./build-desktop.sh failed. Exiting."; exit 1; }
+	echo "./build-desktop.sh $CONTINUE"
+	./build-desktop.sh $CONTINUE || { echo "./build-desktop.sh failed. Exiting."; exit 1; }
 else
 	echo "Not building the desktop versions, because 'desktop' wasn't given"
 fi

@@ -3,7 +3,7 @@
 # This script generates the standalone jar for Linux/Mac
 # as well as Windows' executable
 
-source common.sh
+source common.sh $@
 
 echo "Setting DM_VERSION to $VERSION, for gradle"
 export DM_VERSION="$VERSION"

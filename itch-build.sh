@@ -1,6 +1,7 @@
 #!/bin/bash
 
-source common.sh
+source common.sh # Not forwarding $@ which is only useful for --continue, but
+# --continue should not be needed when releasing
 
 for arg in $@
 do

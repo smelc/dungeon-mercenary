@@ -1,5 +1,13 @@
 #!/bin/bash
 
+for ARG in $@
+do
+        if [[ "$ARG" == "--continue" ]]
+        then
+                CONTINUE="true"
+        fi
+done
+
 declare -r GLOBAL_SOURCE="com.hgames.core/src/main/java/com/hgames/core/Global.java"
 if [[ ! -e "$GLOBAL_SOURCE" ]]
 then
@@ -12,9 +20,10 @@ then
 	echo "Could not find VERSION ($?). Exiting."
 	exit 1
 fi
-if [[ $1 != "--silent" ]]
+if [[ -z "$SHOWN_VERSION" ]]
 then
 	echo "Found version: "$VERSION
+        export SHOWN_VERSION="true"
 fi
 
 function run () {
@@ -30,7 +39,8 @@ EXPECTED_GRADLE_ARGS="-Dorg.gradle.java.home=/usr/lib/jvm/jdk1.7.0_80" # /home/c
 
 if [[ -z "$GRADLE_ARGS" ]]
 then
-	declare -r GRADLE_ARGS=$EXPECTED_GRADLE_ARGS
+	echo "export GRADLE_ARGS=$EXPECTED_GRADLE_ARGS"
+	export GRADLE_ARGS=$EXPECTED_GRADLE_ARGS
 elif [[ "$GRADLE_ARGS" != "$EXPECTED_GRADLE_ARGS" ]]
 then
 	echo "Expected GRADLE_ARGS to be $EXPECTED_GRADLE_ARGS but found $GRADLE_ARGS"
@@ -43,8 +53,13 @@ function check_starting_depth() {
 	local -r STARTING_DEPTH=`grep 'STARTING_DEPTH =' $LEVEL | sed 's/.*STARTING_DEPTH = //g' | tr -d ';'`
 	if [[ "$STARTING_DEPTH" != "1" ]]
 	then
-		echo "STARTING_DEPTH must be set to 1 when releasing, but found: $STARTING_DEPTH. Exiting."
-		return 1
+                if [[ "$CONTINUE" == "true" ]]
+                then
+                        echo "STARTING_DEPTH is $STARTING_DEPTH instead of 1, but ignoring because --continue was specified"
+                else
+                        echo "STARTING_DEPTH must be set to 1 when releasing, but found: $STARTING_DEPTH. Exiting."
+                        return 1
+                fi
 	fi
 }
 
@@ -59,18 +74,47 @@ function check_gip() {
 	local -r COMMAND_MODE=`grep ALLOW_COMMAND_MODE "$GIP" | grep = | sed 's/.*= Boolean.\(.*\);/\1/'`
 	if [[ "$COMMAND_MODE" != "FALSE" ]]
 	then
-		echo "ALLOW_COMMAND_MODE is set to $COMMAND_MODE, while I'm expecting FALSE to release. Are you sure ? Write 'ok' to continue. Anything else will cancel."
-		read INPUT
-		if [[ "$INPUT" != "ok" ]]
-		then
-			echo "Read '$INPUT'. Exiting."
-			exit 0
-		fi
-		echo "Read '$INPUT', continuing."
-                # To avoid asking again
-                export COMMAND_MODE_OK="true"
+                if [[ "$CONTINUE" == "true" ]]
+                then
+                        echo "ALLOW_COMMAND_MODE is $COMMAND_MODE instead of FALSE, but ignoring because --continue was specified"
+                else
+                        echo "ALLOW_COMMAND_MODE is set to $COMMAND_MODE, while I'm expecting FALSE to release. Are you sure ? Write 'ok' to continue. Anything else will cancel. Next time, use --continue to automatically continue."
+                        read INPUT
+                        if [[ "$INPUT" != "ok" ]]
+                        then
+                                echo "Read '$INPUT'. Exiting."
+                                exit 0
+                        fi
+                        echo "Read '$INPUT', continuing."
+                        # To avoid asking again
+                        export COMMAND_MODE_OK="true"
+                fi
+	fi
+}
+
+function check_debug() {
+	local -r GDX_DEF="com.hgames.gdx.html/src/main/java/com/hgames/gdx/html/GdxDefinition.gwt.xml" 
+	if [[ ! -e "$GDX_DEF" ]]; then echo "Expecting $GDX_DEF to exist"; return 1; fi
+	local -r DEBUG_VALUE=`grep debug $GDX_DEF | grep value= | sed 's/.*value="\(.*\)".*/\1/g'`
+	if [[ "$DEBUG_VALUE" != "FALSE" ]]
+	then
+                if [[ "$CONTINUE" == "true" ]]
+                then
+                        echo "Global.DEBUG is set to $DEBUG_VALUE, while expecting FALSE; but ignoring because --continue is specified."
+                else
+                        echo "Global.DEBUG is set to $DEBUG_VALUE, while I'm expecting FALSE to release (in $GDX_DEF)."
+                        echo " Are you sure ? Write 'ok' to continue. Anything else will cancel. Next time, use --continue to automatically continue."
+                        read INPUT
+                        if [[ "$INPUT" != "ok" ]]
+                        then
+                                echo "Read '$INPUT'. Exiting."
+                                exit 0
+                        fi
+                        echo "Read '$INPUT', continuing."
+                fi
 	fi
 }
 
 check_starting_depth || exit 1
 check_gip || exit 1
+check_debug || exit 1
