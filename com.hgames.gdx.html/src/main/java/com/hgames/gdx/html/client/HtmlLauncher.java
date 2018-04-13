@@ -125,7 +125,7 @@ public class HtmlLauncher extends GwtApplication {
 										}-*/;
 
 	native void setupResizeHook() /*-{
-									var htmlLauncher_onWindowResize = $entry(@com.hgames.gdx.html.dm.client.HtmlLauncher::handleResize());
+									var htmlLauncher_onWindowResize = $entry(@com.hgames.gdx.html.client.HtmlLauncher::handleResize());
 									$wnd.addEventListener('resize', htmlLauncher_onWindowResize, false);
 									}-*/;
 

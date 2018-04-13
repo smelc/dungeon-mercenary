@@ -11,6 +11,7 @@ import com.hgames.core.Global;
 import com.hgames.core.IRace;
 import com.hgames.core.Utils;
 import com.hgames.core.gridelement.IAnimate;
+import com.hgames.lib.GwtIncompatible;
 import com.hgames.rhogue.Tags;
 import com.hgames.rhogue.generation.map.Dungeon;
 import com.hgames.rhogue.generation.map.DungeonGenerator;
@@ -235,8 +236,9 @@ public class DungeonPrepper implements Serializable {
 	}
 
 	@Override
+	@GwtIncompatible // System.getProperty
 	public String toString() {
-		return dungeon.dirtyPrint();
+		return dungeon.dirtyPrint(System.getProperty("line.separator"));
 	}
 
 	public static double getSafetySightDistance() {

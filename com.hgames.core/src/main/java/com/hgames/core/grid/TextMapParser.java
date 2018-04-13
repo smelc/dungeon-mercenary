@@ -21,6 +21,7 @@ import com.hgames.core.monster.MKind;
 import com.hgames.core.mutprimitive.MutableInt;
 import com.hgames.core.pool.HPool;
 import com.hgames.lib.Exceptions;
+import com.hgames.lib.GwtIncompatible;
 import com.hgames.rhogue.Tags;
 import com.hgames.rhogue.generation.map.DungeonAdapter;
 import com.hgames.rhogue.generation.map.DungeonSymbol;
@@ -945,8 +946,9 @@ public class TextMapParser {
 		}
 
 		@Override
+		@GwtIncompatible // System.getProperty
 		public String toString() {
-			return new DungeonSymbolArrayDrawer().draw(cmap);
+			return new DungeonSymbolArrayDrawer(System.getProperty("line.separator")).draw(cmap);
 		}
 	}
 

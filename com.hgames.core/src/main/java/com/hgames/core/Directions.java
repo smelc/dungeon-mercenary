@@ -13,6 +13,9 @@ import squidpony.squidmath.Coord;
  */
 public class Directions {
 
+	/** A copy of {@link Direction#CARDINALS}, that can be freely shuffled */
+	public static final Direction[] CARDINALS;
+
 	/** A copy of {@link Direction#OUTWARDS}, that can be freely shuffled */
 	public static final Direction[] OUTWARDS;
 
@@ -20,8 +23,12 @@ public class Directions {
 	public static final Direction[] VALUES;
 
 	static {
-		OUTWARDS = new Direction[Direction.OUTWARDS.length];
 		int i = 0;
+		CARDINALS = new Direction[Direction.CARDINALS.length];
+		for (Direction dir : Direction.CARDINALS)
+			CARDINALS[i++] = dir;
+		i = 0;
+		OUTWARDS = new Direction[Direction.OUTWARDS.length];
 		for (Direction dir : Direction.OUTWARDS)
 			OUTWARDS[i++] = dir;
 

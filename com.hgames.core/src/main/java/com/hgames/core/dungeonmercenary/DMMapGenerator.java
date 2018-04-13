@@ -113,7 +113,7 @@ public class DMMapGenerator implements MapGenerator {
 			final Queue<Coord> path = findCardinalPath(stairsMap, dungeon.getStair(true), dungeon.getStair(false));
 			if (path == null) {
 				if (Global.DEBUG)
-					Global.errLog(Tags.GENERATION, "Discarding a level " + dungeon.dirtyPrint());
+					Global.errLog(Tags.GENERATION, "Discarding a level " + dungeon.dirtyPrint("\n"));
 				throw new UnbuildableLevel("Cannot find path between stairs");
 			}
 			betweenStairs = Utils.toHashSet(path);
