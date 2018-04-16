@@ -298,7 +298,7 @@ public final class GDXGame extends Game<Color> {
 			final List<IAnimate> players = getPlayerService().getPlayers(false);
 			if (current.hasPerlinAffectedCells() && !players.isEmpty()) {
 				increasePerlinCounter(delta);
-				final boolean upd = current.updatePerlinSensitiveBGData(global, perlinCounter, players.get(0));
+				final boolean upd = current.updatePerlinSensitiveBGData(perlinCounter, players.get(0));
 				if (upd) {
 					// No need to recompute fov
 					putMapsForPlayers(false, /* in doubt */ true);

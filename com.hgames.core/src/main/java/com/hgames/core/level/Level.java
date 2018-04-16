@@ -1162,7 +1162,7 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 	 * @param perlinCounter
 	 * @return Whether something was updated.
 	 */
-	public boolean updatePerlinSensitiveBGData(Global global, double perlinCounter, IAnimate player) {
+	public boolean updatePerlinSensitiveBGData(double perlinCounter, IAnimate player) {
 		final double[][] playersFOV = fovService == null ? null : fovService.getPlayersFOV();
 		if (layers == null || playersFOV == null)
 			/* Nothing to do or cannot do */
@@ -1190,7 +1190,7 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 
 		int changes = 0;
 
-		final boolean omniscient = global.OMNISCIENT;
+		final boolean omniscient = Global.OMNISCIENT;
 
 		final int nbAAPC = altarAffectedPerlinCells.size();
 		final int altarBGWeight = 20;
