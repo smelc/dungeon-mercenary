@@ -24,6 +24,6 @@ echo "zip dm-$VERSION-$2.zip -r dm-$VERSION-$2"
 declare -r ZIP="dm-$VERSION-$2.zip"
 run zip $ZIP -r dm-$VERSION-$2 > /dev/null
 run rm -Rf dm-$VERSION-$2
-run mv $ZIP $HTML_DIR/$ZIP
+run mv $ZIP ${HTML_DM_RELEASES_DIR}/$ZIP
 
-echo "Generated $HTML_DIR/$ZIP"
+echo "Generated ${HTML_DM_RELEASES_DIR}/$ZIP"

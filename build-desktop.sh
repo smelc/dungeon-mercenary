@@ -41,14 +41,15 @@ run mv $TMP $GRADLE_GEN_JAR
 echo "Added VERSION file to $GRADLE_GEN_JAR: `cat VERSION`"
 run rm VERSION
 
-run cp $GRADLE_GEN_JAR $HTML_DIR/dm-$VERSION.jar
+declare -r STANDALONE_JAR="$HTML_DM_RELEASES_DIR/dm-$VERSION.jar"
+run cp "$GRADLE_GEN_JAR" "${STANDALONE_JAR}"
 
 if [[ "$PACKER" == "true" ]]
 then
         # Now to the Windows/Mac executables
-        run ./standalone-desktop-build.sh $HTML_DIR/dm-$VERSION.jar windows32 jdks/java-1.8.0-openjdk-1.8.0.131-1.b11.ojdkbuild.windows.x86.zip || { echo "Generating Windows' 32-bits executable failed ($?). Exiting."; exit 1; }
-        run ./standalone-desktop-build.sh $HTML_DIR/dm-$VERSION.jar windows64 jdks/zulu8.15.0.1-jdk8.0.92-win_x64.zip || { echo "Generating Windows' 64-bits executable failed ($?). Exiting."; exit 1; }
-        run ./standalone-desktop-build.sh $HTML_DIR/dm-$VERSION.jar mac jdks/openjdk-1.7.0-u80-unofficial-macosx-x86_64-image.zip || { echo "Generating Mac 64-bits executable failed ($?). Exiting."; exit 1; }
+        run ./standalone-desktop-build.sh "${STANDALONE_JAR}" windows32 jdks/java-1.8.0-openjdk-1.8.0.131-1.b11.ojdkbuild.windows.x86.zip || { echo "Generating Windows' 32-bits executable failed ($?). Exiting."; exit 1; }
+        run ./standalone-desktop-build.sh "${STANDALONE_JAR}" windows64 jdks/zulu8.15.0.1-jdk8.0.92-win_x64.zip || { echo "Generating Windows' 64-bits executable failed ($?). Exiting."; exit 1; }
+        run ./standalone-desktop-build.sh "${STANDALONE_JAR}" mac jdks/openjdk-1.7.0-u80-unofficial-macosx-x86_64-image.zip || { echo "Generating Mac 64-bits executable failed ($?). Exiting."; exit 1; }
 else
         echo "Not generating windows and mac executables, because --no-packer was given"
 fi

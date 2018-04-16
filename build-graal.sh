@@ -47,6 +47,7 @@ then
         echo "Directory graal-substs exists: compiling substitutions"
         [[ -e "$GRAAL_DIR/substratevm/mxbuild/dists/svm.jar" ]] || { echo "$GRAAL_DIR/substratevm/mxbuild/dists/svm.jar should exist. Exiting."; exit 1; }
         run cd graal-substs
+        run rm *.class
         echo "javac -cp $GRAAL_DIR/substratevm/mxbuild/dists/svm.jar:../$JAR *.java"
         javac -cp $GRAAL_DIR/substratevm/mxbuild/dists/svm.jar:../$JAR *.java || { echo "Substitutions cannot be compiled"; exit 1; }
         run cd -

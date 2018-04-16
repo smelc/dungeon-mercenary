@@ -32,6 +32,8 @@ function run () {
 }
 
 HTML_DIR=www
+HTML_DM_RELEASES_DIR="www/releases/dm"
+[[ -e "$HTML_DM_RELEASES_DIR" ]] || { echo "Creating $HTML_DM_RELEASES_DIR"; mkdir "$HTML_DM_RELEASES_DIR"; }
 HTML_DEST=$HTML_DIR/index.html
 DEST_DIR=dm
 

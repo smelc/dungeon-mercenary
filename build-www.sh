@@ -39,10 +39,9 @@ fi
 
 declare -r TRANSLATION_SRC="hgames-translate"
 if [[ -e $TRANSLATION_SRC ]]; then run rm $TRANSLATION_SRC -rf; fi
-run mkdir $TRANSLATION_SRC
 run mkdir -p $TRANSLATION_SRC
-run cp com.hgames.core/src/main/java/com/hgames/core/messages/ -R $TRANSLATION_SRC/.
-run tar -czf www/$TRANSLATION_SRC.tgz $TRANSLATION_SRC
+run cp com.hgames.core/src/main/java/com/hgames/core/messages/ -R $TRANSLATION_SRC/. || { echo "Cannot copy messages package"; exit 1; }
+run tar -czf "${HTML_DM_RELEASES_DIR}/$TRANSLATION_SRC.tgz" $TRANSLATION_SRC || { echo "Cannot compress messages package sources"; exit 1; }
 run rm -R $TRANSLATION_SRC
 
 if [[ "$DESKTOP" == "true" ]]

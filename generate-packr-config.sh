@@ -1,6 +1,9 @@
 #!/bin/bash
 
-source common.sh --silent
+function run() {
+        echo "$@"
+        $@
+}
 
 if [[ -z "$1" ]]; then echo "First argument must be the file to generate."; exit 1; fi
 if [[ -z "$2" ]]; then echo "Second argument must be the standalone jar"; exit 1; fi
