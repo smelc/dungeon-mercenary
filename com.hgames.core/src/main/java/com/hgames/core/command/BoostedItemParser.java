@@ -22,6 +22,11 @@ class BoostedItemParser<K> implements Parser {
 	}
 
 	@Override
+	public String getHelp() {
+		return "obtain an item";
+	}
+
+	@Override
 	public Sum<Command, String> parseSuffix(String full, String tail) {
 		final Sum<Item, String> parsed = delegate.parse(tail);
 		if (parsed.isLeft()) {

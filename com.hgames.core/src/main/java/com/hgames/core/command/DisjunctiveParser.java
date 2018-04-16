@@ -34,6 +34,11 @@ public class DisjunctiveParser implements Parser {
 	}
 
 	@Override
+	public String getHelp() {
+		return "A disjunctive parser";
+	}
+
+	@Override
 	public Sum<Command, String> parseSuffix(String full, String text) {
 		for (Parser operand : operands) {
 			final String discrPrefix = operand.getDiscriminatingPrefix()

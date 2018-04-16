@@ -7,6 +7,9 @@ dependencies {
 }
 
 shadowJar {
+    // destinationDir = new File("jar") Makes the jar creation fail O_o
+    classifier = null
+    version = null
     manifest {
         attributes 'Main-Class': project.mainClassName
     }

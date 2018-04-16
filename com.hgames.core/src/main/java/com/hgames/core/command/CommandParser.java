@@ -22,6 +22,7 @@ import com.hgames.core.item.spell.SpellImpl;
 import com.hgames.core.item.weapon.Weapon;
 import com.hgames.core.item.weapon.Weapon.WeaponKind;
 import com.hgames.core.item.weapon.Weapons;
+import com.hgames.core.messages.IMessages;
 import com.hgames.core.messages.english.EnglishMessages;
 import com.hgames.core.monster.MKind;
 import com.hgames.lib.choice.PriorityCell;
@@ -196,7 +197,12 @@ public class CommandParser {
 			itemParsers.add(new BoostedItemParser<BombKind>(parser, "bomb of"));
 		}
 
-		this.gimmeParser = new DisjunctiveParser(null, "gimme", itemParsers);
+		this.gimmeParser = new DisjunctiveParser(null, "gimme", itemParsers) {
+			@Override
+			public String getHelp() {
+				return "obtain an item";
+			}
+		};
 
 		this.invokeParser = new Parser() {
 
@@ -236,6 +242,11 @@ public class CommandParser {
 			}
 
 			@Override
+			public String getHelp() {
+				return "invoke a monster, enemy or ally";
+			}
+
+			@Override
 			public boolean parsesSuffix() {
 				return true;
 			}
@@ -243,7 +254,7 @@ public class CommandParser {
 			private void match(String txt, MKind mk) {
 				if (mk == MKind.PLAYER)
 					return;
-				final String presented = emsgs.presentMonsterKind(mk);
+				final String presented = presentMonsterKind(emsgs, mk);
 				final boolean match = txt.startsWith(presented);
 				if (match)
 					longestMatch.union(mk, Integer.MAX_VALUE - presented.length());
@@ -254,6 +265,11 @@ public class CommandParser {
 			@Override
 			public String getDiscriminatingPrefix() {
 				return "rejuvenate";
+			}
+
+			@Override
+			public String getHelp() {
+				return "rejuvenate the player";
 			}
 
 			@Override
@@ -274,6 +290,11 @@ public class CommandParser {
 			}
 
 			@Override
+			public String getHelp() {
+				return "fall to the next level";
+			}
+
+			@Override
 			public Sum<Command, String> parseSuffix(String full, String tail) {
 				return Sum.<Command, String>createLeft(new FallCommand(full));
 			}
@@ -288,6 +309,11 @@ public class CommandParser {
 			@Override
 			public String getDiscriminatingPrefix() {
 				return "killall";
+			}
+
+			@Override
+			public String getHelp() {
+				return "kill all enemies in the level";
 			}
 
 			@Override
@@ -311,18 +337,26 @@ public class CommandParser {
 			return explanation("Command is null");
 		if (text.isEmpty())
 			return explanation("Command is empty");
-		final List<Parser> operands = new ArrayList<Parser>();
-		operands.add(gimmeParser);
-		operands.add(invokeParser);
-		operands.add(rejuvenateParser);
-		operands.add(fallParser);
-		operands.add(killAllParser);
-		final Parser topLevel = new DisjunctiveParser(null, "", operands);
+		final Parser topLevel = new DisjunctiveParser(null, "", getParsers());
 		return topLevel.parseSuffix(text, text);
+	}
+
+	public List<Parser> getParsers() {
+		final List<Parser> result = new ArrayList<Parser>();
+		result.add(gimmeParser);
+		result.add(invokeParser);
+		result.add(rejuvenateParser);
+		result.add(fallParser);
+		result.add(killAllParser);
+		return result;
 	}
 
 	protected String getText() {
 		return text;
+	}
+
+	public static String presentMonsterKind(IMessages msgs, MKind mk) {
+		return msgs.presentMonsterKind(mk);
 	}
 
 	static /* @Nullable */ Sum<IRunics, String> parseRunics(String tail) {

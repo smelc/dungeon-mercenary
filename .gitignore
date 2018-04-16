@@ -31,9 +31,12 @@ com.hgames.gdx.html/build/
 com.hgames.gdx.html/html/
 com.hgames.gdx.html/gwt-unitCache/
 com.hgames.gdx.html/pack/
+com.hgames.gdx.html/war
 
 com.hgames.manualgen/bin
 com.hgames.manualgen/build
+com.hgames.manualgen/commands.md
+com.hgames.manualgen/commands.pdf
 
 com.hgames.stats/damages
 
