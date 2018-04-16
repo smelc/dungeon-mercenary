@@ -18,7 +18,7 @@ run rm gwt-unitCache build -Rf
 if [[ -z "$GRADLE_ARGS" ]]; then echo "GRADLE_ARGS should be set at some point."; exit 1; fi
 
 run cd ../gradle || { exit "`pwd`/../gradle doesn't exist. Exiting."; exit 1; }
-run time gradle $GRADLE_ARGS compileGwt || { echo "Compiling to Gwt failed ($?). Exiting."; exit 1; }
+run time ./gradlew $GRADLE_ARGS compileGwt || { echo "Compiling to Gwt failed ($?). Exiting."; exit 1; }
 run cd -
 
 run mkdir $DEST || { exit "`pwd`/$DEST cannot be created. Exiting."; exit 1; }

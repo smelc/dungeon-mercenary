@@ -18,20 +18,22 @@ android-studio/squidlib-util/*
 
 com.hgames.awt.andmyaxe/bin
 
-com.hgames.core/build/
 com.hgames.core/bin/
+com.hgames.core/build/
 
 com.hgames.gdx.closed/build/
 
 com.hgames.gdx.desktop/hs_err_pid*
 com.hgames.gdx.desktop/build/
 
-com.hgames.gdx.html/pack/
-com.hgames.gdx.html/html/
+com.hgames.gdx.html/bin
 com.hgames.gdx.html/build/
+com.hgames.gdx.html/html/
 com.hgames.gdx.html/gwt-unitCache/
+com.hgames.gdx.html/pack/
 
 com.hgames.manualgen/bin
+com.hgames.manualgen/build
 
 com.hgames.stats/damages
 

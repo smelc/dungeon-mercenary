@@ -29,7 +29,7 @@ fi
 
 cd gradle || exit $?
 run gradle clean || { echo "gradle clean failed. Exiting."; exit 1; }
-run gradle $GRADLE_ARGS --rerun-tasks --no-daemon :com.hgames.gdx.desktop:shadowJar || { echo "gradle failed ($?). Exiting."; exit $?; }
+run ./gradlew $GRADLE_ARGS --rerun-tasks --no-daemon :com.hgames.gdx.desktop:shadowJar || { echo "gradle failed ($?). Exiting."; exit $?; }
 run cd -
 
 if [[ ! -e "$GRADLE_GEN_JAR" ]]; then echo "$GRADLE_GEN_JAR should be there now. Exiting."; exit 1; fi
