@@ -16,46 +16,45 @@ import squidpony.squidgrid.gui.gdx.SquidPanelBuilder;
  */
 public class HPanelBuilder extends SquidPanelBuilder {
 
-	private final boolean mouseAvailable;
-	private final boolean mouseLeftAvailable;
-	private final boolean mouseRightAvailable;
-
 	public static final int SMALLEST_FONT_SZ = 6;
 	public static final int LARGEST_FONT_SZ = 50;
 
 	public HPanelBuilder(IColorCenter<Color> icc, AssetManager assetManager) {
 		super(SMALLEST_FONT_SZ, LARGEST_FONT_SZ, 0, icc, assetManager);
+	}
 
+	public boolean isMouseAvailable() {
+		/* Cannot be done statically, Gdx.app may not be available yet */
 		switch (Gdx.app.getType()) {
 		case Android:
 		case Applet:
 		case HeadlessDesktop:
 		case iOS:
-			mouseAvailable = false;
-			mouseLeftAvailable = false;
-			mouseRightAvailable = false;
-			break;
+			return false;
 		case Desktop:
 		case WebGL:
-			mouseAvailable = true;
-			mouseLeftAvailable = true;
-			mouseRightAvailable = true;
-			break;
+			return true;
 		default:
 			Global.errLog(Tags.INPUT, "Unknown platform: " + Gdx.app.getType());
-			mouseAvailable = false;
-			mouseLeftAvailable = false;
-			mouseRightAvailable = false;
-			break;
+			return false;
 		}
 	}
 
-	public boolean isMouseAvailable() {
-		return mouseAvailable;
-	}
-
-	public boolean isMouseButtonAvailable(boolean leftOrRight) {
-		return leftOrRight ? mouseLeftAvailable : mouseRightAvailable;
+	public boolean isMouseButtonAvailable(@SuppressWarnings("unused") boolean leftOrRight) {
+		/* Cannot be done statically, Gdx.app may not be available yet */
+		switch (Gdx.app.getType()) {
+		case Android:
+		case Applet:
+		case HeadlessDesktop:
+		case iOS:
+			return false;
+		case Desktop:
+		case WebGL:
+			return true;
+		default:
+			Global.errLog(Tags.INPUT, "Unknown platform: " + Gdx.app.getType());
+			return false;
+		}
 	}
 
 	/**
