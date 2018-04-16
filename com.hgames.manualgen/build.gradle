@@ -1,3 +1,13 @@
+project.ext.mainClassName = "com.hgames.manualgen.Main"
+
+apply plugin: 'com.github.johnrengelman.shadow'
+
 dependencies {
 	compile project(":com.hgames.core")
+}
+
+shadowJar {
+    manifest {
+        attributes 'Main-Class': project.mainClassName
+    }
 }
