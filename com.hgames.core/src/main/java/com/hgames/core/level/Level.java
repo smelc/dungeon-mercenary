@@ -1066,6 +1066,10 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 			assert false;
 			return false;
 		}
+		final boolean doorBefore = UnsafeMapCell.hasDoor(before);
+		final /* @Nullable */ IMapCell.Wall.WallKind wkBefore = before.getMapCellKind() == IMapCell.MapCellKind.WALL
+				? ((IMapCell.Wall) before).getWallKind()
+				: null;
 		final boolean done = grid.destroy(what, x, y, novelTerrain, false);
 		if (!done) {
 			Global.infoLog(Tags.GAME, "Level::destroy was expecting a " + what + " at " + x + "," + y
@@ -1077,29 +1081,21 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 		case BENCH: // Nothing special to do
 		case DOOR:
 		case TOMB: // Nothing special to do
-			switch (before.getMapCellKind()) {
-			case CHASM:
-			case WALL:
-				return false;
-			case FLOOR:
-				final boolean doorBefore = UnsafeMapCell.hasDoor(before);
-				if (doorBefore) {
-					final ILevelColors<T> levelColors = colorCenter.getLevelColors();
-					if (levelColors != null)
-						backgroundColors[x][y] = detail.getRandomElement(levelColors.getFloorBG());
-				}
-				/* bench||tomb: nothing to do */
-				return true;
+			if (doorBefore) {
+				assert before.getMapCellKind() == MapCellKind.FLOOR;
+				final ILevelColors<T> levelColors = colorCenter.getLevelColors();
+				if (levelColors != null)
+					backgroundColors[x][y] = detail.getRandomElement(levelColors.getFloorBG());
 			}
-			throw Utils.newUnmatchedMapCellKind(before);
+			/* bench||tomb: nothing to do */
+			return true;
 		case WALL:
 			switch (before.getMapCellKind()) {
 			case CHASM:
 			case FLOOR:
 				return false;
 			case WALL:
-				final IMapCell.Wall wall = (IMapCell.Wall) before;
-				switch (wall.getWallKind()) {
+				switch (wkBefore) {
 				case ALTAR:
 					/* Need to update #altarAffectedPerlinCells */
 					if (altarAffectedPerlinCells != null) {
