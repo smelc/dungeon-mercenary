@@ -46,8 +46,8 @@ public abstract class AltarSolver<U> extends StuffSolver<U, Altar> {
 		public void solve() {
 			Global.infoLog(Tags.GAME, "Applying war altar on: " + iwr + " and " + runic);
 
-			/* Add + 3 */
-			ItemWithRunics novel = iwr.addToRunicKindLevel(runic, 3);
+			/* Add +2 or +3 */
+			ItemWithRunics novel = iwr.addToRunicKindLevel(runic, getRunicIncrease(warOrChaos));
 
 			if (novel != iwr) {
 				Global.infoLog(Tags.GAME, "Altar war solving: change weapon from " + iwr + " to " + novel);
@@ -89,6 +89,10 @@ public abstract class AltarSolver<U> extends StuffSolver<U, Altar> {
 				Global.errLog(Tags.GAME,
 						"Unexpected state in " + getClass().getSimpleName() + "::solveWar1(IWeapon, IRunic)");
 			}
+		}
+
+		public static int getRunicIncrease(boolean warOrChaos) {
+			return warOrChaos ? 3 : 2;
 		}
 
 	}

@@ -350,14 +350,12 @@ public class DMLevelGenerator<T> implements LevelGenerator<T> {
 	@Override
 	public /* @Nullable */ EnumMultiset<Altar.AltarKind> getAltars() {
 		int nb = 0;
-		/* 1/8 chance to have 1 altar */
-		if (stable.nextInt(8) == 0) {
+		final int bound = Level.MAX_DEPTH;
+		if (0 == stable.nextInt(bound)) {
 			nb++;
-			/* Then 1/10 chance to have two */
-			if (0 == stable.nextInt(10)) {
+			if (0 == stable.nextInt(bound)) {
 				nb++;
-				/* Then 1/10 chance to have three */
-				if (0 == stable.nextInt(10))
+				if (0 == stable.nextInt(bound))
 					nb++;
 			}
 		}

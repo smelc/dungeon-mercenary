@@ -21,6 +21,7 @@ import com.hgames.core.gridelement.wall.Altar.AltarKind;
 import com.hgames.core.gridelement.wall.Forge;
 import com.hgames.core.gridelement.wall.ForgeKind;
 import com.hgames.core.gridelement.wall.Statue;
+import com.hgames.core.item.AltarSolver.WarOrChaosAltarSolver;
 import com.hgames.core.item.ArmorOrShield;
 import com.hgames.core.item.IRunic;
 import com.hgames.core.item.IRunic.RunicKind;
@@ -118,7 +119,7 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 		switch (ak) {
 		case CHAOS:
 			buf.append("allow you to ", null);
-			buf.append("add +3 to one kind of runic ", POSITIVE);
+			buf.append("add +" + WarOrChaosAltarSolver.getRunicIncrease(false) + " to one kind of runic ", POSITIVE);
 			buf.append("on an item of your choice", null);
 			buf.append(", but it would also ", null);
 			buf.append("permanently", NEGATIVE);
@@ -133,7 +134,7 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 		// break;
 		case WAR:
 			buf.append("allow you to ", null);
-			buf.append("add +3 to one kind of runic", POSITIVE);
+			buf.append("add +" + WarOrChaosAltarSolver.getRunicIncrease(true) + " to one kind of runic", POSITIVE);
 			buf.append(" on an offensive item of your choice", null);
 			buf.append("; but it would also ", null);
 			buf.append("immediately reduce", NEGATIVE);
