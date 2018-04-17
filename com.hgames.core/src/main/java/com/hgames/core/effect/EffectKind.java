@@ -141,7 +141,7 @@ public enum EffectKind {
 			return 20;
 		case DASH_COOLDOWN:
 		case SPECIAL_ATTACK_COOLDOWN:
-			return 5;
+			return 8;
 		case MANY_COLORS:
 		case TELEPATHY:
 			return 50;
