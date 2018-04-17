@@ -254,76 +254,39 @@ public class CommandParser {
 			private void match(String txt, MKind mk) {
 				if (mk == MKind.PLAYER)
 					return;
-				final String presented = presentMonsterKind(emsgs, mk);
+				final String presented = presentMonsterKindInInvoke(emsgs, mk);
 				final boolean match = txt.startsWith(presented);
 				if (match)
 					longestMatch.union(mk, Integer.MAX_VALUE - presented.length());
 			}
+
+			@Override
+			public List<String> getCompletions() {
+				final List<String> result = new ArrayList<String>();
+				for (MKind mkind : MKind.values()) {
+					if (mkind != MKind.PLAYER)
+						result.add(presentMonsterKindInInvoke(emsgs, mkind));
+				}
+				return result;
+			}
 		};
 
-		this.rejuvenateParser = new Parser() {
-			@Override
-			public String getDiscriminatingPrefix() {
-				return "rejuvenate";
-			}
-
-			@Override
-			public String getHelp() {
-				return "rejuvenate the player";
-			}
-
+		this.rejuvenateParser = new KeywordParser("rejuvenate", "remove cooldowns (spells + dash)") {
 			@Override
 			public Sum<Command, String> parseSuffix(String full, String tail) {
 				return Sum.<Command, String>createLeft(new RejuvenateCommand(full));
 			}
-
-			@Override
-			public boolean parsesSuffix() {
-				return false;
-			}
 		};
-
-		this.fallParser = new Parser() {
-			@Override
-			public String getDiscriminatingPrefix() {
-				return "fall";
-			}
-
-			@Override
-			public String getHelp() {
-				return "fall to the next level";
-			}
-
+		this.fallParser = new KeywordParser("fall", "fall to the next level") {
 			@Override
 			public Sum<Command, String> parseSuffix(String full, String tail) {
 				return Sum.<Command, String>createLeft(new FallCommand(full));
 			}
-
-			@Override
-			public boolean parsesSuffix() {
-				return false;
-			}
 		};
-
-		this.killAllParser = new Parser() {
-			@Override
-			public String getDiscriminatingPrefix() {
-				return "killall";
-			}
-
-			@Override
-			public String getHelp() {
-				return "kill all enemies in the level";
-			}
-
+		this.killAllParser = new KeywordParser("killall", "kill all enemies in the level") {
 			@Override
 			public Sum<Command, String> parseSuffix(String full, String tail) {
 				return Sum.<Command, String>createLeft(new KillAllCommand(full));
-			}
-
-			@Override
-			public boolean parsesSuffix() {
-				return false;
 			}
 		};
 	}
@@ -355,7 +318,7 @@ public class CommandParser {
 		return text;
 	}
 
-	public static String presentMonsterKind(IMessages msgs, MKind mk) {
+	public static String presentMonsterKindInInvoke(IMessages msgs, MKind mk) {
 		return msgs.presentMonsterKind(mk);
 	}
 

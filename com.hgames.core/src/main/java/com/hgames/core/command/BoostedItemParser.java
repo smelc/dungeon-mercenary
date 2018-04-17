@@ -1,5 +1,8 @@
 package com.hgames.core.command;
 
+import java.util.ArrayList;
+import java.util.List;
+
 import com.hgames.core.item.Item;
 import com.hgames.lib.sum.Sum;
 
@@ -14,6 +17,14 @@ class BoostedItemParser<K> implements Parser {
 	BoostedItemParser(GenericBoostedItemParser<K> delegate, String discriminatingSuffix) {
 		this.delegate = delegate;
 		this.discriminatingSuffix = discriminatingSuffix;
+	}
+
+	@Override
+	public List<String> getCompletions() {
+		final List<String> result = new ArrayList<String>(delegate.domain.length);
+		for (K k : delegate.domain)
+			result.add(delegate.presentKind(k));
+		return result;
 	}
 
 	@Override
@@ -32,7 +43,7 @@ class BoostedItemParser<K> implements Parser {
 		if (parsed.isLeft()) {
 			final /* @Nullable */ Item item = parsed.getLeft();
 			return item == null ? CommandParser.explanation("requested item cannot be obtained")
-					: Sum.<Command, String> createLeft(new GimmeCommand(full, item));
+					: Sum.<Command, String>createLeft(new GimmeCommand(full, item));
 		} else
 			return CommandParser.explanation(parsed.getRight());
 	}

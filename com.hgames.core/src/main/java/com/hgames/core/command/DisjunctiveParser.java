@@ -29,17 +29,30 @@ public class DisjunctiveParser implements Parser {
 	}
 
 	@Override
-	public String getDiscriminatingPrefix() {
-		return prefix;
+	public final List<String> getCompletions() {
+		final List<String> result = new ArrayList<String>();
+		final int sz = operands.size();
+		for (int i = 0; i < sz; i++)
+			result.addAll(operands.get(i).getCompletions());
+		return result;
 	}
 
 	@Override
 	public String getHelp() {
-		return "A disjunctive parser";
+		return "Disjunctive parser";
 	}
 
 	@Override
-	public Sum<Command, String> parseSuffix(String full, String text) {
+	public final String getDiscriminatingPrefix() {
+		return prefix;
+	}
+
+	public final List<Parser> getOperands() {
+		return operands;
+	}
+
+	@Override
+	public final Sum<Command, String> parseSuffix(String full, String text) {
 		for (Parser operand : operands) {
 			final String discrPrefix = operand.getDiscriminatingPrefix()
 					+ (operand.parsesSuffix() ? " " : "");
@@ -55,7 +68,7 @@ public class DisjunctiveParser implements Parser {
 	}
 
 	@Override
-	public boolean parsesSuffix() {
+	public final boolean parsesSuffix() {
 		for (Parser parser : operands)
 			if (parser.parsesSuffix())
 				return true;
