@@ -552,8 +552,23 @@ public abstract class AIForAll<T> extends SkeletalAI<IAnimate> {
 		if (fledFrom == null)
 			/* Should not happen */
 			return Direction.NONE;
-		else
-			return Direction.toGoTo(fledFrom.toCoord(), animate.toCoord());
+		else {
+			final Coord pos = animate.toCoord();
+			if (pos == null)
+				return Direction.NONE;
+			final Direction base = Direction.toGoTo(fledFrom.toCoord(), pos);
+			final boolean checkWalker = true;
+			final boolean allowLevelChange = true;
+			if (canBeOn(animate, pos.translate(base), checkWalker, allowLevelChange))
+				return base;
+			final Direction alt = base.clockwise();
+			if (canBeOn(animate, pos.translate(alt), checkWalker, allowLevelChange))
+				return alt;
+			final Direction altalt = base.counterClockwise();
+			if (canBeOn(animate, pos.translate(altalt), checkWalker, allowLevelChange))
+				return altalt;
+			return Direction.NONE;
+		}
 	}
 
 	/* @Nullable */ List<Coord> findPathToStair(Level<?> level, Coord stairToTake) {
@@ -1233,6 +1248,10 @@ public abstract class AIForAll<T> extends SkeletalAI<IAnimate> {
 			pool.freeSC(impassable);
 			pool.freeSC(onlyPassable);
 		}
+	}
+
+	public static boolean canBeOn(IAnimate animate, Coord c, boolean checkWalker, boolean allowLevelChange) {
+		return canBeOn(animate, c.x, c.y, checkWalker, allowLevelChange);
 	}
 
 	/**

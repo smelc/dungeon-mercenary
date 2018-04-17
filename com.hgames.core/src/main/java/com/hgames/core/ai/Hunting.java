@@ -229,11 +229,12 @@ public class Hunting {
 					/* Try to recover */
 					final Direction dir = aif.findFleeDirection(hunted);
 					final Coord dest = mpos.translate(dir);
-					if (dir == Direction.NONE || !AIForAll.canBeOn(monster, dest.x, dest.y, true, true)) {
-						/* Fail nevertheless */
-						path = tentative;
+					if (dir == Direction.NONE) {
+						/* Failure: hit rather than doing nothing */
+						return aif.goToOrHit(target, false);
 					} else {
 						/* Successful recovery */
+						assert AIForAll.canBeOn(monster, dest, true, true);
 						path = new LinkedList<Coord>();
 						path.add(dest);
 					}
