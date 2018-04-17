@@ -20,7 +20,7 @@ public class ForestColors extends LevelColorsBuilder {
 		addFloorBG(buildOpaque(115, 126, 20));
 
 		/* Background of closed doors */
-		addClosedDoorBG(buildOpaque(72, 52, 30));
+		addClosedDoorBG(buildOpaque(224, 83, 30));
 
 		addRedCarpetBG(buildOpaque(159, 126, 76));
 
