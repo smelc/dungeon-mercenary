@@ -5,7 +5,6 @@ import java.util.List;
 import java.util.Set;
 
 import com.hgames.core.IKeysInterpretation;
-import com.hgames.core.MustRunnable;
 import com.hgames.core.Utils;
 import com.hgames.core.animations.IAnimation;
 import com.hgames.core.animations.IAnimationsPerformer;
@@ -120,39 +119,28 @@ final class TreasureChoiceRoomStepEffect<T> extends NopEventHandler<T> {
 			howMany++;
 			if (fov.visibleByPlayersFOV(whereAnItemIs))
 				howManyVisible++;
-			final IAnimation.Tint tint = new IAnimation.Tint(pickupLevel, whereAnItemIs, Colors.WHITE, Boolean.TRUE);
-			tint.setPost(new MustRunnable() {
-				@Override
-				protected void run0() {
-					final IMapCell mc = pickupLevel.getMapCellAt(whereAnItemIs.x, whereAnItemIs.y);
-					switch (mc.getMapCellKind()) {
-					case CHASM:
-					case WALL:
-						return;
-					case FLOOR:
-						final IMapCell.Floor floor = (IMapCell.Floor) mc;
-						if (floor.hasAttribute(FloorAttribute.ITEM)) {
-							floor.remove(false, true, false);
-							/*
-							 * We could do it once and for all, but this covers both the 1 tint and n tints
-							 * cases and is KISS.
-							 */
-							game.putMapsForPlayersOnScreen();
-							game.putStatusPanelOfAllPlayers(false, true);
-							game.requestRendering();
-						}
-						return;
-					}
-					throw Utils.newUnmatchedMapCellKind(mc);
-				}
-			});
-			subs.add(tint);
-			tint.setLockInputAndIgnoreScheduling();
+			/* Record animation */
+			subs.add(new IAnimation.Tint(pickupLevel, whereAnItemIs, Colors.WHITE, Boolean.TRUE));
+			/* Remove item */
+			final IMapCell mc = pickupLevel.getMapCellAt(whereAnItemIs.x, whereAnItemIs.y);
+			switch (mc.getMapCellKind()) {
+			case CHASM:
+			case WALL:
+				continue;
+			case FLOOR:
+				final IMapCell.Floor floor = (IMapCell.Floor) mc;
+				if (floor.hasAttribute(FloorAttribute.ITEM))
+					floor.remove(false, true, false);
+				continue;
+			}
+			throw Utils.newUnmatchedMapCellKind(mc);
 		}
 		if (0 < howMany) {
 			assert !subs.isEmpty();
+			/*
+			 * Don't lock input nor scheduling, it's not needed since animations run asap.
+			 */
 			final IAnimation parallel = IAnimation.Parallel.create(subs);
-			parallel.setLockInputAndIgnoreScheduling();
 			ap.enqueueAnimation(parallel);
 		}
 		if (0 < howManyVisible) {
