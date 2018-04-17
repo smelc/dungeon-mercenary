@@ -109,7 +109,7 @@ public final class PoisonousAreaEvent<T> extends AttackEvent<T, PoisonousAreaKin
 			for (int i = triggers.nextSetBit(0); i >= 0 && 0 < nbTriggers; i = triggers.nextSetBit(i + 1)) {
 				final Coord coord = coords.get(i);
 				effect |= doDamage(coord);
-				effect |= doAnimation(coord, currentDelay);
+				effect |= doAnimationAndMessage(coord, currentDelay);
 				triggers.clear(i);
 				nbTriggers--;
 			}
@@ -124,13 +124,15 @@ public final class PoisonousAreaEvent<T> extends AttackEvent<T, PoisonousAreaKin
 		return level;
 	}
 
-	private boolean doAnimation(Coord coord, float delay) {
-		boolean writeMessage = false; // to avoid writing messages when omniscient
-		if (Global.OMNISCIENT) {
+	private boolean doAnimationAndMessage(Coord coord, float delay) {
+		final boolean writeMessage;
+		if (!Global.OMNISCIENT) {
 			if (!level.getFovService().visibleByPlayersFOV(coord))
 				return false;
 			writeMessage = true;
-		}
+		} else
+			/* Do not write message, to avoid spamming, but show animation */
+			writeMessage = false;
 
 		final PoisonousAreaKind pak = area.getPoisonousAreaKind();
 
