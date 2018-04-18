@@ -36,6 +36,36 @@ def check_game_input_processor(continue_):
                             allow)
     raise Exception("Could not extract ALLOW_COMMANDE_MODE from " + src)
 
+
+def check_gwt_debug(continue_):
+    """
+        :param continue_: Whether --continue was specified
+    """
+    assert isinstance(continue_, bool)
+    src = "com.hgames.gdx.html/src/main/java/com/hgames/gdx/html/GdxDefinition.gwt.xml"
+    content = hlib.file_to_strings(src)
+
+    assert isinstance(content, list)
+    assert all(isinstance(x, str) for x in content)
+    for line in content:
+        if 'set-configuration-property name="com.hgames.core.global.debug' not in line:
+            continue
+        m = re.match('.*name="com.hgames.core.global.debug" value="(.*)"', line)
+        if m is None:
+            raise Exception("regexp didn't match line: " + line)
+        allow = m.group(1)
+        print("gwt debug is " + allow)
+        if "FALSE" == allow:
+            return
+        else:
+            if continue_:
+                print("But it's okay because --continue was specified.")
+                return
+            raise Exception("gwt debug is %s, whereas FALSE is expected: --continue should be specified" %\
+                            allow)
+    raise Exception("Could not extract gwt debug from " + src)
+
+
 def check_starting_depth(continue_):
     """
         :param continue_: Whether --continue was specified

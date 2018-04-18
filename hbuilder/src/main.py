@@ -14,16 +14,8 @@ from hbuilder import checks, desktop, hlib, html5
 
 args = parser.parse_args()
 
-_CHECKS_DONE=False
 VERSION=None
 
-def _do_checks():
-    global _CHECKS_DONE
-    if _CHECKS_DONE:
-        # Nothing to do
-        return
-    _CHECKS_DONE = True
-    
 
 def _set_version():
     global VERSION
@@ -53,10 +45,9 @@ def main():
         checks.check_starting_depth(args.continue_)
         checks.check_game_input_processor(args.continue_)
     if args.desktop_all:
-        _do_checks()
         desktop.compile()
     if args.html5_all:
-        _do_checks()
+        checks.check_gwt_debug(args.continue_)
         html5.compile()
 
 if __name__ == "__main__":
