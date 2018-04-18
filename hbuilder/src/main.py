@@ -30,8 +30,8 @@ def _set_version():
     if VERSION is not None:
         return  # Done already
 
-    src_file = "com.hgames.core/src/main/java/com/hgames/core/Global.java"
-    content = hlib.file_to_strings(src_file)
+    src = "com.hgames.core/src/main/java/com/hgames/core/Global.java"
+    content = hlib.file_to_strings(src)
     assert isinstance(content, list)
     assert all(isinstance(x, str) for x in content)
     for line in content:
@@ -43,7 +43,7 @@ def _set_version():
         VERSION = m.group(1)
         print("Found VERSION: " + VERSION)
         return
-    raise Exception("Could not extract VERSION from " + src_file)
+    raise Exception("Could not extract VERSION from " + src)
     
 
 def main():
@@ -51,6 +51,7 @@ def main():
     build_code = args.desktop_all or args.html5_all
     if build_code:
         checks.check_starting_depth(args.continue_)
+        checks.check_game_input_processor(args.continue_)
     if args.desktop_all:
         _do_checks()
         desktop.compile()

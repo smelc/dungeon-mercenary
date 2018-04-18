@@ -8,15 +8,42 @@ import re
 
 from hbuilder import hlib
 
+def check_game_input_processor(continue_):
+    """
+        :param continue_: Whether --continue was specified
+    """
+    assert isinstance(continue_, bool)
+    src = "com.hgames.gdx.closed/src/main/java/com/hgames/gdx/closed/input/GameInputProcessor.java"
+    content = hlib.file_to_strings(src)
+
+    assert isinstance(content, list)
+    assert all(isinstance(x, str) for x in content)
+    for line in content:
+        if "private static final Boolean ALLOW_COMMAND_MODE" not in line:
+            continue
+        m = re.match('.*private static final Boolean ALLOW_COMMAND_MODE = Boolean\.(.*);', line)
+        if m is None:
+            raise Exception("regexp didn't match line: " + line)
+        allow = m.group(1)
+        print("ALLOW_COMMANDE_MODE is " + allow)
+        if "FALSE" == allow:
+            return
+        else:
+            if continue_:
+                print("But it's okay because --continue was specified.")
+                return
+            raise Exception("ALLOW_COMMANDE_MODE is %s, whereas FALSE is expected: --continue should be specified" %\
+                            allow)
+    raise Exception("Could not extract ALLOW_COMMANDE_MODE from " + src)
+
 def check_starting_depth(continue_):
     """
         :param continue_: Whether --continue was specified
     """
     assert isinstance(continue_, bool)
-    level_src = "com.hgames.core/src/main/java/com/hgames/core/level/Level.java"
-    hlib.file_to_strings(level_src)
+    src = "com.hgames.core/src/main/java/com/hgames/core/level/Level.java"
+    content = hlib.file_to_strings(src)
 
-    content = hlib.file_to_strings(level_src)
     assert isinstance(content, list)
     assert all(isinstance(x, str) for x in content)
     for line in content:
@@ -35,4 +62,4 @@ def check_starting_depth(continue_):
                 return
             raise Exception("STARTING_DEPTH is %s, whereas 1 is expected: --continue should be specified" %\
                             starting_depth)
-    raise Exception("Could not extract STARTING_DEPTH from " + level_src)
+    raise Exception("Could not extract STARTING_DEPTH from " + src)
