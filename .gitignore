@@ -44,6 +44,8 @@ com.hgames.stats/damages
 gradle/gradle
 gradle/android
 
+hbuilder/src/hbuilder/__pycache__/
+
 photos/*
 brogue-*.pdf
 *-cheat-sheet.pdf
