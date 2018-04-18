@@ -7,7 +7,7 @@ buildscript {
     }
     dependencies {
         classpath 'de.richsource.gradle.plugins:gwt-gradle-plugin:0.6'
-        classpath 'com.android.tools.build:gradle:1.5.0'
+        // classpath 'com.android.tools.build:gradle:1.5.0'
     }
 }
 
@@ -42,10 +42,12 @@ allprojects {
     }
 }
 
+// TODO CH Move me the project itself
 project(":com.hgames.gdx.closed") {
     apply plugin: "java"
 }
 
+// TODO CH Move me the project itself
 project(":com.hgames.gdx.desktop") {
     apply plugin: 'com.github.johnrengelman.shadow'
 
@@ -60,6 +62,7 @@ project(":com.hgames.gdx.desktop") {
     }
 }
 
+// TODO CH Move me the project itself
 project(":com.hgames.gdx.html") {
     apply plugin: "gwt"
     apply plugin: "war"
