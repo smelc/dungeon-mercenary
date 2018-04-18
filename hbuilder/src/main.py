@@ -10,7 +10,7 @@ import re
 
 # My libraries
 from hbuilder.argparser import parser
-from hbuilder import desktop, hlib, html5
+from hbuilder import checks, desktop, hlib, html5
 
 args = parser.parse_args()
 
@@ -18,6 +18,7 @@ _CHECKS_DONE=False
 VERSION=None
 
 def _do_checks():
+    global _CHECKS_DONE
     if _CHECKS_DONE:
         # Nothing to do
         return
@@ -30,10 +31,10 @@ def _set_version():
         return  # Done already
 
     src_file = "com.hgames.core/src/main/java/com/hgames/core/Global.java"
-    global_content = hlib.file_to_strings(src_file)
-    assert isinstance(global_content, list)
-    assert all(isinstance(x, str) for x in global_content)
-    for line in global_content:
+    content = hlib.file_to_strings(src_file)
+    assert isinstance(content, list)
+    assert all(isinstance(x, str) for x in content)
+    for line in content:
         if "public static final String VERSION" not in line:
             continue
         m = re.match('.*public static final String VERSION = "(.*)";', line)
@@ -47,6 +48,9 @@ def _set_version():
 
 def main():
     _set_version()
+    build_code = args.desktop_all or args.html5_all
+    if build_code:
+        checks.check_starting_depth(args.continue_)
     if args.desktop_all:
         _do_checks()
         desktop.compile()
