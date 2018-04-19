@@ -6,5 +6,9 @@ Module to compile html5 versions
 @author: churlin
 '''
 
-def compile():
+def compile_(version):
+    """
+        :param version:
+    """
+    assert isinstance(version, str)
     pass

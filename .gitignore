@@ -55,23 +55,31 @@ android-persistency.pdf
 www-src/*.html
 videos/*
 
-## Vim
-*.swp
-
-proguard5.2.1/
-dm.zip
 www/changelog.html
 www/index.html
 www/dm/*
 www/
 www/hgames-translate.tgz
-itch-build/*
+
+## Build
 butler
 gamejolt-build/*
+itch-build/*
+packr
+packr-build*
 packr-config-windows64.json.bak
 packr-config-windows32.json.bak
 pgconfig.pro.bak
+packr.jar
+
+## JDKs for packr
 zulu8.15.0.1-jdk8.0.92-win_x64.zip
 java-1.8.0-openjdk-1.8.0.131-1.b11.ojdkbuild.windows.x86.zip
 openjdk-1.7.0-u80-unofficial-macosx-x86_64-image.zip
-packr.jar
+
+## Misc
+newSquidLib
+oryx
+
+## Vim
+*.swp

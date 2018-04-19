@@ -45,10 +45,10 @@ def main():
         checks.check_starting_depth(args.continue_)
         checks.check_game_input_processor(args.continue_)
     if args.desktop_all:
-        desktop.compile()
+        desktop.compile_(args.game, VERSION, not args.no_gradle, not args.no_packr)
     if args.html5_all:
         checks.check_gwt_debug(args.continue_)
-        html5.compile()
+        html5.compile_(args.game, VERSION)
 
 if __name__ == "__main__":
     main()
