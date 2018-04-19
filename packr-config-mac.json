@@ -1,16 +1,16 @@
 {
+ "executable": "DungeonMercenary",
+ "minimizejre": "soft",
+ "jdk": "jdks/openjdk-1.7.0-u80-unofficial-macosx-x86_64-image.zip",
  "mainclass": "com.hgames.gdx.desktop.DesktopLauncher",
+ "vmargs": [
+  "XmX1G"
+ ],
  "output": "packr-build-mac",
  "classpath": [
   "www/releases/dm/dm-18-04-16.jar"
  ],
- "jdk": "jdks/openjdk-1.7.0-u80-unofficial-macosx-x86_64-image.zip",
- "executable": "DungeonMercenary",
  "platform": "mac",
- "minimizejre": "soft",
- "vmargs": [
-  "XmX1G"
- ],
  "removelibs": [
   "www/releases/dm/dm-18-04-16.jar"
  ]

@@ -4,12 +4,11 @@ Created on Apr 18, 2018
 @author: churlin
 '''
 
-import os
+import os, shutil, zipfile
 from subprocess import call
-import zipfile
 
 
-def add_filecontent_to_jar(filepath, extra_filename, extra_content):
+def add_filecontent_to_jar_or_zip(filepath, extra_filename, extra_content):
     """
         :param filepath: a path to a zip/jar file
         :param extra_filename: a string which is the name of the file to add to filepath
@@ -27,9 +26,52 @@ def add_filecontent_to_jar(filepath, extra_filename, extra_content):
     zfile.close()
 
 
+def copy_directory(src, dest):
+    assert isinstance(src, str)
+    assert isinstance(dest, str)
+    print("cp %s -R %s" % (src, dest))
+    shutil.copytree(src, dest)
+
+
+def copy_file_to_dir(src, dest):
+    assert os.path.isfile(src)
+    assert os.path.isdir(dest)
+    print("cp %s %s/." % (src, dest))
+    shutil.copy(src, dest)
+
+
 def check_exists(path):
     if not os.path.exists(path):
         raise Exception(path + " should exist")
+
+
+def delete_dir_if_exists(location):
+    if os.path.exists(location):
+        print("rm -Rf " + location)
+        shutil.rmtree(location)
+        return True
+    else:
+        return False
+
+
+def delete_file_if_exists(location):
+    if os.path.exists(location):
+        print("rm " + location)
+        os.remove(location)
+
+
+def ensure_empty_dir(location):
+    """
+        Makes sure that 'location' is an empty directory
+
+        :param location:
+    """
+    if os.path.exists(location):
+        print("rm -Rf " + location)
+        shutil.rmtree(location)
+    print("mkdir " + location)
+    os.mkdir(location)
+
 
 def file_to_strings(path):
     """
@@ -38,6 +80,14 @@ def file_to_strings(path):
     check_exists(path)
     with open(path) as f:
         return f.read().splitlines()
+
+
+def move_file_to_dir(src, dest):
+    assert os.path.isfile(src)
+    assert os.path.isdir(dest)
+    dest_ = os.path.join(dest, os.path.basename(src))
+    print("mv %s %s" % (src, dest_))
+    shutil.move(src, dest_)
 
 
 def run_cmd(cmdline, cwd=None):

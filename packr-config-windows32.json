@@ -1,16 +1,16 @@
 {
+ "executable": "DungeonMercenary",
+ "minimizejre": "soft",
+ "jdk": "jdks/java-1.8.0-openjdk-1.8.0.131-1.b11.ojdkbuild.windows.x86.zip",
  "mainclass": "com.hgames.gdx.desktop.DesktopLauncher",
+ "vmargs": [
+  "XmX1G"
+ ],
  "output": "packr-build-windows32",
  "classpath": [
   "www/releases/dm/dm-18-04-16.jar"
  ],
- "jdk": "jdks/java-1.8.0-openjdk-1.8.0.131-1.b11.ojdkbuild.windows.x86.zip",
- "executable": "DungeonMercenary",
  "platform": "windows32",
- "minimizejre": "soft",
- "vmargs": [
-  "XmX1G"
- ],
  "removelibs": [
   "www/releases/dm/dm-18-04-16.jar"
  ]

@@ -64,7 +64,7 @@ def _generate_packr_config(game, jar, platform, jdk):
     config["minimizejre"] = "soft"  # hard crashes wine64 + windows64 (missing XML implementation: java.lang.ClassNotFoundException: com/sun/org/apache/xerces/internal/jaxp/DocumentBuilderFactoryImpl)
     config["output"] = _get_packr_outputdir(platform)
 
-    json_data = json.dumps(config, indent=True)
+    json_data = json.dumps(config, indent=True, sort_keys=True)
     filepath = "packr-config-%s.json" % platform
     hlib.write_file(filepath, json_data)
 
@@ -92,23 +92,24 @@ def _packr(game, version, jar, platform, jdk):
     hlib.run_cmd(packr_cmdline, None)
     output_dir = _get_packr_outputdir(platform)
 
-    print("Generated %s executable in %s" % (platform, output_dir))
+    print("Generated %s executable in directory %s" % (platform, output_dir))
 
     archive_filename = _get_archive_filename(game, version, platform)  # No extension in there
     archive_ext = "zip"
     archive_file = archive_filename + "." + archive_ext
 
     # The full path to the jar produced by packr
-    standalone_jar = shutil.make_archive(archive_filename, archive_ext,
-                                         os.getcwd(),
-                                         archive_file)
-    print("Here's the jar: " + standalone_jar)
+    standalone_zip = shutil.make_archive(archive_filename, archive_ext,
+                                         None,
+                                         output_dir)
+    print("Here's the zip: " + standalone_zip)
     final_destination = os.path.join(locations._get_release_dir(game), archive_file)
-    if os.path.exists(final_destination):
-        print("rm " + final_destination)
-        os.remove(final_destination)
-    print("mv %s %s " % (standalone_jar, final_destination))
-    shutil.move(standalone_jar, final_destination)
+    hlib.delete_file_if_exists(final_destination)
+    print("mv %s %s " % (standalone_zip, final_destination))
+    shutil.move(standalone_zip, final_destination)
+    print("Clean packr build directory:")
+    cleaned = hlib.delete_dir_if_exists(output_dir)
+    assert cleaned
 
 
 def _packr_all(game, version, jar):
@@ -135,17 +136,18 @@ def compile_(game, version, gradle, packr):
     assert isinstance(game, str)
     assert isinstance(version, str)
     assert isinstance(gradle, bool)
-    hlib.check_exists("gradle")
-    hlib.check_exists(os.path.join("gradle", "gradlew"))
+    gradle_dir = "gradle"
+    hlib.check_exists(gradle_dir)
+    hlib.check_exists(os.path.join(gradle_dir, "gradlew"))
     if gradle:
-        hlib.run_cmd(["./gradlew", "clean"], "gradle")
+        hlib.run_cmd(["./gradlew", "clean"], gradle_dir)
         gradle_task = ":%s:%s" % (_DESKTOP_PROJECT, "shadowJar")
-        hlib.run_cmd(["./gradlew", "--rerun-tasks", "--no-daemon", gradle_task], "gradle")
+        hlib.run_cmd(["./gradlew", "--rerun-tasks", "--no-daemon", gradle_task], gradle_dir)
     else:
         print("Not compiling desktop jar with gradle because --no-gradle was given")
     jar_initial_location = _get_jar_initial_location()
     hlib.check_exists(jar_initial_location)
-    hlib.add_filecontent_to_jar(jar_initial_location, "VERSION", version)
+    hlib.add_filecontent_to_jar_or_zip(jar_initial_location, "VERSION", version)
     jar_destination = os.path.join(locations._get_release_dir(game), "%s-%s.jar" % (game, version))
     hlib.run_cmd(["cp", jar_initial_location, jar_destination], None)
     if packr:

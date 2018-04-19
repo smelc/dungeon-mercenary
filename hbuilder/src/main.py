@@ -48,7 +48,7 @@ def main():
         desktop.compile_(args.game, VERSION, not args.no_gradle, not args.no_packr)
     if args.html5_all:
         checks.check_gwt_debug(args.continue_)
-        html5.compile_(args.game, VERSION)
+        html5.compile_(args.game, VERSION, not args.no_gradle)
 
 if __name__ == "__main__":
     main()

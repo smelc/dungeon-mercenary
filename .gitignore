@@ -64,7 +64,8 @@ www/hgames-translate.tgz
 ## Build
 butler
 gamejolt-build/*
-itch-build/*
+itch-build
+kongregate-build
 packr
 packr-build*
 packr-config-windows64.json.bak
