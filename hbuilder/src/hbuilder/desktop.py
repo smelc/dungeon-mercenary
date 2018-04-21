@@ -8,7 +8,7 @@ Module to compile desktop versions
 
 import json, shutil, os
 
-from hbuilder import hlib, locations
+from hbuilder import constants, hlib
 
 _DESKTOP_PROJECT = "com.hgames.gdx.desktop"
 _MAIN_CLASS = "com.hgames.gdx.desktop.DesktopLauncher"
@@ -103,7 +103,7 @@ def _packr(game, version, jar, platform, jdk):
                                          None,
                                          output_dir)
     print("Here's the zip: " + standalone_zip)
-    final_destination = os.path.join(locations._get_release_dir(game), archive_file)
+    final_destination = os.path.join(constants._get_release_dir(game), archive_file)
     hlib.delete_file_if_exists(final_destination)
     print("mv %s %s " % (standalone_zip, final_destination))
     shutil.move(standalone_zip, final_destination)
@@ -124,6 +124,40 @@ def _packr_all(game, version, jar):
     assert isinstance(jar, str)
     for packr_data in _PACKR_PLATFORMS:
         _packr(game, version, jar, packr_data[0], packr_data[1])
+
+
+def _packr_clean(game, clean_all):  # @UnusedVariable
+    """
+        :param game:
+        :param clean_all:
+    """
+    assert game in constants.GAMES
+    assert isinstance(clean_all, bool)
+
+    for packr_data in _PACKR_PLATFORMS:
+        platform = packr_data[0]
+        output_dir = _get_packr_outputdir(platform)
+        hlib.delete_dir_if_exists(output_dir)
+
+
+def clean(game, clean_all):
+    """
+        :param game:
+        :param clean_all:
+    """
+    assert game in constants.GAMES
+    assert isinstance(clean_all, bool)
+
+    print("desktop: honoring --clean" + ("-all" if clean_all else ""))
+
+    if clean_all:
+        gradle_dir = "gradle"
+        hlib.check_exists(gradle_dir)
+        hlib.check_exists(os.path.join(gradle_dir, "gradlew"))
+        hlib.run_cmd(["./gradlew", "clean"], gradle_dir)
+        hlib.delete_file_if_exists(_get_jar_initial_location())
+
+    _packr_clean(game, clean_all)
 
 
 def compile_(game, version, gradle, packr):
@@ -148,7 +182,7 @@ def compile_(game, version, gradle, packr):
     jar_initial_location = _get_jar_initial_location()
     hlib.check_exists(jar_initial_location)
     hlib.add_filecontent_to_jar_or_zip(jar_initial_location, "VERSION", version)
-    jar_destination = os.path.join(locations._get_release_dir(game), "%s-%s.jar" % (game, version))
+    jar_destination = os.path.join(constants._get_release_dir(game), "%s-%s.jar" % (game, version))
     hlib.run_cmd(["cp", jar_initial_location, jar_destination], None)
     if packr:
         _packr_all(game, version, jar_destination)

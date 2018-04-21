@@ -8,15 +8,16 @@ Module to compile html5 versions
 
 import os, shutil, tempfile
 
-from hbuilder import hlib, locations
+from hbuilder import constants, hlib
 
 
-_HTML_PROJECT = "com.hgames.gdx.html"
 _EXTRA_FILES = ["index.html",
                 "soundmanager2-jsmin.js",
                 "soundmanager2-setup.js",
                 "styles.css",
                 "refresh.png"]
+_HTML_PROJECT = "com.hgames.gdx.html"
+_KONG_DIR = "kongregate-build"
 
 
 def _clean_build_files():
@@ -25,7 +26,7 @@ def _clean_build_files():
 
 
 def _get_destination_dir(game):
-    return os.path.join(locations.WEBSITE_DIRECTORY, game)
+    return os.path.join(constants.WEBSITE_DIRECTORY, game)
 
 
 def _fill_directory(builddir):
@@ -64,11 +65,25 @@ def _kongregate_build(game, version, htmlpath):
                                    None,
                                    htmlpath)
     print("Created " + kong_zip)
-    kong_dir = "kongregate-build"
-    hlib.ensure_empty_dir(kong_dir)
-    hlib.move_file_to_dir(kong_zip, kong_dir)
-    hlib.copy_file_to_dir(os.path.join(_HTML_PROJECT, "war", "index-kongregate.html"), kong_dir)
-    print(kong_dir + "/ is ready")
+    hlib.ensure_empty_dir(_KONG_DIR)
+    hlib.move_file_to_dir(kong_zip, _KONG_DIR)
+    hlib.copy_file_to_dir(os.path.join(_HTML_PROJECT, "war", "index-kongregate.html"), _KONG_DIR)
+    print(_KONG_DIR + "/ is ready")
+
+
+def clean(game, clean_all):
+    """
+        :param game:
+        :param clean_all:
+    """
+    assert game in constants.GAMES
+    assert isinstance(clean_all, bool)
+
+    print("html5: honoring --clean" + ("-all" if clean_all else ""))
+
+    if clean_all:
+        _clean_build_files()
+    hlib.delete_dir_if_exists(_KONG_DIR)
 
 
 def compile_(game, version, gradle):

@@ -40,6 +40,11 @@ def _set_version():
 
 def main():
     _set_version()
+    if args.clean or args.clean_all:
+        desktop.clean(args.game, args.clean_all)
+        html5.clean(args.game, args.clean_all)
+        return
+
     build_code = args.desktop_all or args.html5_all
     if build_code:
         checks.check_starting_depth(args.continue_)
