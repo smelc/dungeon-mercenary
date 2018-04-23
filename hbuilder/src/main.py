@@ -10,7 +10,7 @@ import re
 
 # My libraries
 from hbuilder.argparser import parser
-from hbuilder import checks, desktop, hlib, html5, kongregate
+from hbuilder import checks, constants, desktop, gamejolt, hlib, html5, kongregate
 
 args = parser.parse_args()
 
@@ -43,10 +43,13 @@ def main():
 
     do_desktop = args.desktop_all
     do_html5 = args.html5_all
+    www = args.www
 
-    publishers = [kongregate.Kongregate(args.game, VERSION, do_desktop, do_html5)]
+    publishers = [kongregate.Kongregate(args.game, VERSION, do_desktop, do_html5),
+                  gamejolt.GameJolt(args.game, VERSION, do_desktop, do_html5)]
 
     if args.clean or args.clean_all:
+        hlib.delete_dir_if_exists(constants.BUILD_DIR)
         desktop.clean(args.game, args.clean_all)
         html5.clean(args.game, args.clean_all)
         for publisher in publishers:
@@ -66,6 +69,9 @@ def main():
     if build_code:
         for publisher in publishers:
             publisher.compile_(htmlpath)
+    if www:
+        for publisher in publishers:
+            publisher.www()
 
 if __name__ == "__main__":
     main()

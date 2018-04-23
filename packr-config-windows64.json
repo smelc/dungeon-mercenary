@@ -1,17 +1,17 @@
 {
- "executable": "DungeonMercenary",
- "minimizejre": "soft",
- "jdk": "jdks/zulu8.15.0.1-jdk8.0.92-win_x64.zip",
- "mainclass": "com.hgames.gdx.desktop.DesktopLauncher",
- "vmargs": [
-  "XmX1G"
- ],
- "output": "packr-build-windows64",
  "classpath": [
   "www/releases/dm/dm-18-04-16.jar"
  ],
+ "executable": "DungeonMercenary",
+ "jdk": "jdks/zulu8.15.0.1-jdk8.0.92-win_x64.zip",
+ "mainclass": "com.hgames.gdx.desktop.DesktopLauncher",
+ "minimizejre": "soft",
+ "output": "packr-build-windows64",
  "platform": "windows64",
  "removelibs": [
   "www/releases/dm/dm-18-04-16.jar"
+ ],
+ "vmargs": [
+  "XmX1G"
  ]
 }

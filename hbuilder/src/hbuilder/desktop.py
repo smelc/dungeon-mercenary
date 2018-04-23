@@ -31,6 +31,17 @@ def _get_jar_initial_location():
                         "%s-all.jar" % _DESKTOP_PROJECT)
 
 
+def get_jar_final_location(game, version):
+    """
+        :param game: the game's acronym
+        :param version: the game's version
+        :return: where the game's standalone jar is put
+    """
+    release_dir = constants._get_release_dir(game)
+    filename = "%s-%s.jar" % (game, version)
+    return os.path.join(release_dir, filename)
+
+
 def _get_packr_outputdir(platform):
     return "packr-build-%s" % platform
 
@@ -180,7 +191,7 @@ def compile_(game, version, gradle, packr):
     jar_initial_location = _get_jar_initial_location()
     hlib.check_exists(jar_initial_location)
     hlib.add_filecontent_to_jar_or_zip(jar_initial_location, "VERSION", version)
-    jar_destination = os.path.join(constants._get_release_dir(game), "%s-%s.jar" % (game, version))
+    jar_destination = get_jar_final_location(game, version)
     hlib.run_cmd(["cp", jar_initial_location, jar_destination], None)
     if packr:
         _packr_all(game, version, jar_destination)

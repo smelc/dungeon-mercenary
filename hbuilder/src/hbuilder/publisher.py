@@ -4,9 +4,9 @@ Created on Apr 23, 2018
 @author: churlin
 '''
 
-from hbuilder import constants
+from hbuilder import constants, hlib
 
-_KONG_DIR = "kongregate-build"
+import os
 
 class Publisher() :
 
@@ -19,3 +19,16 @@ class Publisher() :
         self.desktop = desktop
         assert isinstance(html5, bool)
         self.html5 = html5
+
+        self.build_dir_is_fresh = False
+        self.init()
+
+    def get_build_dir(self):
+        return os.path.join(constants.BUILD_DIR, self.name)
+
+    def ensure_build_dir(self):
+        build_dir = self.get_build_dir()
+        if not self.build_dir_is_fresh:
+            hlib.ensure_empty_dir(build_dir)
+            self.build_dir_is_fresh = True
+        return build_dir

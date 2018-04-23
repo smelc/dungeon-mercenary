@@ -69,8 +69,9 @@ def ensure_empty_dir(location):
     if os.path.exists(location):
         print("rm -Rf " + location)
         shutil.rmtree(location)
-    print("mkdir " + location)
-    os.mkdir(location)
+    print("mkdir -p " + location)
+    os.makedirs(location)  # should not fail because of directory already existing
+    # we just removed it if it was the case
 
 
 def file_to_strings(path):
