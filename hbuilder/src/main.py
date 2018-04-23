@@ -10,7 +10,7 @@ import re
 
 # My libraries
 from hbuilder.argparser import parser
-from hbuilder import checks, desktop, hlib, html5
+from hbuilder import checks, desktop, hlib, html5, kongregate
 
 args = parser.parse_args()
 
@@ -40,20 +40,32 @@ def _set_version():
 
 def main():
     _set_version()
+
+    do_desktop = args.desktop_all
+    do_html5 = args.html5_all
+
+    publishers = [kongregate.Kongregate(args.game, VERSION, do_desktop, do_html5)]
+
     if args.clean or args.clean_all:
         desktop.clean(args.game, args.clean_all)
         html5.clean(args.game, args.clean_all)
+        for publisher in publishers:
+            publisher.clean(args.clean_all)
         return
 
-    build_code = args.desktop_all or args.html5_all
+    build_code = do_desktop or do_html5
+    htmlpath = None  # Path where the html build is done
     if build_code:
         checks.check_starting_depth(args.continue_)
         checks.check_game_input_processor(args.continue_)
-    if args.desktop_all:
+    if do_desktop:
         desktop.compile_(args.game, VERSION, not args.no_gradle, not args.no_packr)
-    if args.html5_all:
+    if do_html5:
         checks.check_gwt_debug(args.continue_)
-        html5.compile_(args.game, VERSION, not args.no_gradle)
+        htmlpath = html5.compile_(args.game, VERSION, not args.no_gradle)
+    if build_code:
+        for publisher in publishers:
+            publisher.compile_(htmlpath)
 
 if __name__ == "__main__":
     main()

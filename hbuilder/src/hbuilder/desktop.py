@@ -148,8 +148,6 @@ def clean(game, clean_all):
     assert game in constants.GAMES
     assert isinstance(clean_all, bool)
 
-    print("desktop: honoring --clean" + ("-all" if clean_all else ""))
-
     if clean_all:
         gradle_dir = "gradle"
         hlib.check_exists(gradle_dir)

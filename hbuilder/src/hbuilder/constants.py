@@ -8,6 +8,7 @@ import os
 
 
 GAMES = ["dm"]
+HTML_PROJECT = "com.hgames.gdx.html"
 WEBSITE_DIRECTORY = "www"
 
 _RELEASES_DIRECTORY = os.path.join(WEBSITE_DIRECTORY, "releases")
