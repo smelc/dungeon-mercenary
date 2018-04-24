@@ -8,6 +8,18 @@ import os, shutil, zipfile
 from subprocess import call
 
 
+def append_file_to_file(file_containing_content, file_to_extend):
+    """
+        :param file_containing_content: The file whose content is gonna be poured in 'file_to_extend'
+        :param file_to_extend: The file whose content is being augmented
+    """
+    check_exists(file_containing_content)
+    check_exists(file_to_extend)
+    print("cat %s >> %s" % (file_containing_content, file_to_extend))
+    with open(file_to_extend, 'a') as handle, open(file_containing_content) as ro:
+        handle.write(ro.read())
+
+
 def add_filecontent_to_jar_or_zip(filepath, extra_filename, extra_content):
     """
         :param filepath: a path to a zip/jar file

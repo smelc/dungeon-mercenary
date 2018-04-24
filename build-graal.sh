@@ -39,7 +39,7 @@ do
         esac
 done
 
-[[ ! -z "$JAR" ]] || { echo "--jar dm-date.jar must be specified. Exiting."; exit 1; }
+[[ ! -z "$JAR" ]] || { echo "--jar some_jar_file must be specified. Exiting."; exit 1; }
 [[ -e "$JAR" ]] || { echo "$JAR doesn't exist. Exiting."; exit 1; }
 
 if [[ -e "graal-substs" ]]
