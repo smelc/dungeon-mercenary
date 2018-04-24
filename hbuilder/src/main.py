@@ -10,7 +10,7 @@ import re
 
 # My libraries
 from hbuilder.argparser import parser
-from hbuilder import checks, constants, desktop, gamejolt, hlib, html5, kongregate, wwwgen
+from hbuilder import checks, constants, desktop, gamejolt, hlib, html5, kongregate, ship, wwwgen
 
 args = parser.parse_args()
 
@@ -73,6 +73,8 @@ def main():
         wwwgen.compile_(args.game, VERSION)
         for publisher in publishers:
             publisher.www()
+    if args.ship_website:
+        ship.ship_to_website()
 
 if __name__ == "__main__":
     main()
