@@ -11,6 +11,7 @@ import re
 # My libraries
 from hbuilder.argparser import parser
 from hbuilder import checks, constants, desktop, gamejolt, hlib, html5, kongregate, ship, wwwgen
+import http
 
 args = parser.parse_args()
 
@@ -75,6 +76,11 @@ def main():
             publisher.www()
     if args.ship_website:
         ship.ship_to_website()
+    if args.serve:
+        cmd = ["python3", "-m", "http.server"]
+        served_dir = html5._get_destination_dir(args.game)
+        print("Serving " + served_dir)
+        hlib.run_cmd(cmd, served_dir)
 
 if __name__ == "__main__":
     main()

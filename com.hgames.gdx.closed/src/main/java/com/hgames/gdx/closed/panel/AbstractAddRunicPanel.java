@@ -4,8 +4,9 @@ import com.hgames.core.Global;
 import com.hgames.core.animations.IAnimation;
 import com.hgames.core.gridelement.IAnimate;
 import com.hgames.core.item.IRunic;
-import com.hgames.core.item.ItemWithRunics;
 import com.hgames.core.item.IRunic.RunicKind;
+import com.hgames.core.item.ItemWithRunics;
+import com.hgames.core.item.spell.Spell;
 import com.hgames.core.messages.IMessages;
 import com.hgames.gdx.closed.GDXGame;
 import com.hgames.rhogue.Tags;
@@ -31,12 +32,25 @@ public abstract class AbstractAddRunicPanel extends InGameMenu {
 	 * @param anim
 	 *            The runic whose animation and text must be shown.
 	 * @param toRemove
-	 *            The runic to remove from {@link #player}'s inventory. May not
-	 *            be {@code anim} when a boost runics is used to boost a
-	 *            non-boost runic.
+	 *            The runic to remove from {@link #player}'s inventory. May not be
+	 *            {@code anim} when a boost runics is used to boost a non-boost
+	 *            runic.
 	 */
-	protected void addRunics(ItemWithRunics item, ItemWithRunics updated, RunicKind anim,
-			RunicKind toRemove) {
+	protected void addRunics(ItemWithRunics item, ItemWithRunics updated, RunicKind anim, RunicKind toRemove) {
+		Spell spell = null;
+		switch (item.getIWRKind()) {
+		case ARMOR:
+		case RING:
+		case SHIELD:
+		case WEAPON:
+			break;
+		case SPELL:
+			spell = (Spell) item;
+			break;
+		}
+		final boolean unready = spell == null || spell.isBlank() ? false : !spell.isReady();
+		assert !unready || ((Spell) updated).isReady();
+
 		/* Do the change */
 		player.getInventory().replace(item, updated);
 		/* Then remove runic from the player's inventory */
@@ -44,11 +58,21 @@ public abstract class AbstractAddRunicPanel extends InGameMenu {
 		if (rmed) {
 			final IMessages msgs = game.getMessages();
 			game.getMessageService().write(msgs.aHazeCoalescesAround(item, anim));
-			game.getAnimationsPerformer().enqueueAnimation(IAnimation.Sequence.createNineSparks(
-					player.getLevel(), player.toCoord(), anim.getColor(), game.getDetailRNG()));
+			game.getAnimationsPerformer().enqueueAnimation(IAnimation.Sequence.createNineSparks(player.getLevel(),
+					player.toCoord(), anim.getColor(), game.getDetailRNG()));
 			game.getPermanentInventoryPanel().addRunicPopDown(toRemove);
 		} else
-			Global.log(Tags.GAME,
-					"Cannot remove runic being consumed. This a bug that is nice for the player.", true);
+			Global.log(Tags.GAME, "Cannot remove runic being consumed. This a bug that is nice for the player.", true);
+
+		/* Record an animation if a spell's cooldown was reset by boosting it */
+		if (unready) {
+			assert spell != null;
+			final PermanentInventoryPanel pip = game.getPermanentInventoryPanel();
+			if (pip != null)
+				/*
+				 * We use the 'before' item, coz PermanentInventoryPanel hasn't been updated yet
+				 */
+				pip.addSpellCooldownEndAnimation(spell);
+		}
 	}
 }
