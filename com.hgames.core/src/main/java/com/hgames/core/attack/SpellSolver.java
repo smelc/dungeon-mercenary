@@ -1113,7 +1113,7 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 			if (msg)
 				addInfo(msgs.wavesHisHandsAndAProtectiveHazeCoalesesAround(filteredAttacker, filteredChosen), ic);
 			if (filteredChosen != null && attacker.hasLevel())
-				addNineSparksAnimation(attacker.getLevel(), chosen.toCoord(), ic);
+				addAnimation(IAnimation.Sequence.createNineSparks(attacker.getLevel(), chosen.toCoord(), ic, game.getDetailRNG(), false));
 		}
 		return true;
 	}
@@ -1265,7 +1265,7 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 			final T color = hcc.getFGColor(skeleton);
 			if (color != null)
 				addAnimation(IAnimation.Sequence.createNineSparks(level, skeleton_c, hcc.toIColor(color),
-						game.getDetailRNG()));
+						game.getDetailRNG(), false));
 		}
 		return true;
 	}
@@ -1794,8 +1794,7 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 			return null;
 		final Level<?> attackerLevel = attacker.getLevel();
 		if (addAnim)
-			/* Record an animation */
-			addNineSparksAnimation(attackerLevel, targetCoord, tint);
+			addAnimation(IAnimation.Sequence.createNineSparks(attackerLevel, targetCoord, tint, game.getDetailRNG(), true));
 		final IAnimate walker = attackerLevel.extras.getWalkerAt(targetCoord);
 		if (walker != null && tek != null) {
 			final Attributes attrs = walker.getAttributes();
@@ -1828,11 +1827,6 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 		}
 		group.getMembers().add(animate);
 		animate.setGroup(group);
-	}
-
-	private void addNineSparksAnimation(Level<?> level_, Coord coord, IColor color) {
-		if (level_ != null)
-			addAnimation(IAnimation.Sequence.createNineSparks(level_, coord, color, game.getDetailRNG()));
 	}
 
 	private int spellLevelToColorLevel() {

@@ -21,6 +21,7 @@ import com.hgames.core.item.IRunic.RunicKind;
 import com.hgames.core.item.spell.Spell;
 import com.hgames.core.item.spell.Spell.SpellKind;
 import com.hgames.core.level.Level;
+import com.hgames.core.pool.HPool;
 import com.hgames.core.team.Team;
 import com.hgames.lib.choice.DoublePriorityCell;
 import com.hgames.lib.choice.PriorityCell;
@@ -52,11 +53,6 @@ public final class MonsterSpellTargetChooser {
 	 */
 	protected IAnimate target;
 	protected Spell spell;
-
-	/** Some cell */
-	private static final PriorityCell<Coord> PCELL = PriorityCell.<Coord>createEmpty();
-	/** Some cell */
-	private static final DoublePriorityCell<Coord> DPCELL = DoublePriorityCell.<Coord>createEmpty();
 
 	public MonsterSpellTargetChooser() {
 		/* Nothing to do */
@@ -111,75 +107,78 @@ public final class MonsterSpellTargetChooser {
 		final boolean needLOS = sk.needLOS();
 		assert sk.toBeamSpellKind() == null || needLOS;
 		final Team casterTeam = attacker.getTeam();
-		DPCELL.clear();
-		while (it.hasNext()) {
-			final Coord next = it.next();
-			final IMapCell mc = map[next.x][next.y];
-			switch (mc.getMapCellKind()) {
-			case CHASM:
-			case FLOOR:
-				final IMapCell.ChasmOrFloor stack = (IMapCell.ChasmOrFloor) mc;
-				final IAnimate walker = stack.getWalker();
-				if (walker == null)
-					continue;
-				if (!walker.getTeam().allies(casterTeam, true))
-					continue;
-				if (gk != null) {
-					final GroupKind gk_ = walker.getMonsterKind().getGroupKind();
-					if (!gk.equals(gk_))
+		final HPool pool = game.getPool();
+		final DoublePriorityCell<Coord> dpcell = pool.obtainDPCC();
+		try {
+			assert dpcell.get() == null;
+			while (it.hasNext()) {
+				final Coord next = it.next();
+				final IMapCell mc = map[next.x][next.y];
+				switch (mc.getMapCellKind()) {
+				case CHASM:
+				case FLOOR:
+					final IMapCell.ChasmOrFloor stack = (IMapCell.ChasmOrFloor) mc;
+					final IAnimate walker = stack.getWalker();
+					if (walker == null)
 						continue;
+					if (!walker.getTeam().allies(casterTeam, true))
+						continue;
+					if (gk != null) {
+						final GroupKind gk_ = walker.getMonsterKind().getGroupKind();
+						if (!gk.equals(gk_))
+							continue;
+					}
+					if (forbiddenBeam(l, casterTeam, caster, next, needLOS))
+						continue;
+					if (tek != null && 0 < walker.getAttributes().getLevel(tek))
+						/* Target has this effect already. Not doing it twice. */
+						continue;
+					switch (spell.getSpellKind()) {
+					case CRUMBLE_WALL:
+					case DRAGON_BREATH:
+					case FINGER_OF_DEATH:
+					case FIREBOLT:
+					case LAY_EGG:
+					case RAISE_SKELETON:
+					case SLOWNESS:
+					case TELEPORTATION:
+					case DRAGON_SLAYING:
+					case FORCE:
+					case DARK_INVOCATION:
+					case LIGHTNING:
+					case MAGIC_DRAIN:
+					case ORC_N_GOBS_N_TROLLS_SLAYING:
+					case PARALYSIS:
+					case POISON:
+					case QUIETUS:
+					case UNDEAD_SLAYING:
+					case VAMPIRISM:
+						Global.errLog(Tags.COMBAT, "Unexpected defensive spell: " + spell.getSpellKind());
+						continue;
+					case HEALTH:
+						if (walker.getFullHealth() == walker.getHealth())
+							/* Useless */
+							continue;
+						break;
+					case PROTECTION:
+						if (protectionWouldBeUseless(walker))
+							continue;
+						break;
+					case BLOOD_LUST:
+						/* No filter */
+						break;
+					}
+					dpcell.union(next, next.distance(target_c));
+					continue;
+				case WALL:
+					continue;
 				}
-				if (forbiddenBeam(l, casterTeam, caster, target_c, needLOS))
-					continue;
-				if (tek != null && 0 < walker.getAttributes().getLevel(tek))
-					/* Target has this effect already. Not doing it twice. */
-					continue;
-				switch (spell.getSpellKind()) {
-				case CRUMBLE_WALL:
-				case DRAGON_BREATH:
-				case FINGER_OF_DEATH:
-				case FIREBOLT:
-				case LAY_EGG:
-				case RAISE_SKELETON:
-				case SLOWNESS:
-				case TELEPORTATION:
-				case DRAGON_SLAYING:
-				case FORCE:
-				case DARK_INVOCATION:
-				case LIGHTNING:
-				case MAGIC_DRAIN:
-				case ORC_N_GOBS_N_TROLLS_SLAYING:
-				case PARALYSIS:
-				case POISON:
-				case QUIETUS:
-				case UNDEAD_SLAYING:
-				case VAMPIRISM:
-					Global.errLog(Tags.COMBAT, "Unexpected defensive spell: " + spell.getSpellKind());
-					continue;
-				case HEALTH:
-					if (walker.getFullHealth() == walker.getHealth())
-						/* Useless */
-						continue;
-					break;
-				case PROTECTION:
-					if (protectionWouldBeUseless(walker))
-						continue;
-					break;
-				case BLOOD_LUST:
-					/* No filter */
-					break;
-				}
-				DPCELL.union(next, next.distance(target_c));
-				continue;
-			case WALL:
-				continue;
+				throw Utils.newUnmatchedISE(mc.getMapCellKind());
 			}
-			throw Utils.newUnmatchedISE(mc.getMapCellKind());
+			return dpcell.get();
+		} finally {
+			pool.freeDPCC(dpcell);
 		}
-		final Coord best = DPCELL.get();
-		if (best == null)
-			return null;
-		return best;
 	}
 
 	/**
@@ -229,17 +228,23 @@ public final class MonsterSpellTargetChooser {
 		final Union<Coord> enemies = level.getEnemiesOf(atteam);
 		/* This Iterator can be big */
 		final Iterator<Coord> it = enemies.iterator();
-		PCELL.clear();
-		while (it.hasNext()) {
-			final Coord next = it.next();
-			final IAnimate a = level.extras.getWalkerAt(next);
-			assert next.equals(a.toCoord());
-			/* Checks LOS and beamibility if required */
-			final int locprio = priorityAsTargetForOffensiveSpell(a);
-			if (0 <= locprio && !ruledOutByRadiusOrImmunityOrSomethingElse(rk, radius, a))
-				PCELL.union(next, locprio);
+		final HPool pool = game.getPool();
+		final PriorityCell<Coord> pcell = pool.obtainPCC();
+		try {
+			assert pcell.get() == null;
+			while (it.hasNext()) {
+				final Coord next = it.next();
+				final IAnimate a = level.extras.getWalkerAt(next);
+				assert next.equals(a.toCoord());
+				/* Checks LOS and beamibility if required */
+				final int locprio = priorityAsTargetForOffensiveSpell(a);
+				if (0 <= locprio && !ruledOutByRadiusOrImmunityOrSomethingElse(rk, radius, a))
+					pcell.union(next, locprio);
+			}
+			return pcell.get();
+		} finally {
+			pool.freePCC(pcell);
 		}
-		return PCELL.get();
 	}
 
 	/**
@@ -321,41 +326,47 @@ public final class MonsterSpellTargetChooser {
 		final Union<Coord> enemies = level.getEnemiesOf(atteam);
 		/* This Iterator can be big */
 		final Iterator<Coord> it = enemies.iterator();
-		boolean first = true;
-		DPCELL.clear();
-		final int radius = 2;
-		final double sight = attacker.getSightDistance();
-		while (first || it.hasNext()) {
-			/* 'next' is the coordinate of an enemy */
-			final Coord enemy;
-			if (first) {
-				first = false;
-				if (target == null)
+		final HPool pool = game.getPool();
+		final DoublePriorityCell<Coord> dpcell = pool.obtainDPCC();
+		assert dpcell.get() == null;
+		try {
+			boolean first = true;
+			final int radius = 2;
+			final double sight = attacker.getSightDistance();
+			while (first || it.hasNext()) {
+				/* 'next' is the coordinate of an enemy */
+				final Coord enemy;
+				if (first) {
+					first = false;
+					if (target == null)
+						continue;
+					enemy = target.toCoord();
+				} else {
+					enemy = it.next();
+					assert enemy != null;
+				}
+				if (enemy == null)
 					continue;
-				enemy = target.toCoord();
-			} else {
-				enemy = it.next();
-				assert enemy != null;
-			}
-			if (enemy == null)
-				continue;
-			if (tooFarAway(sight, enemy))
-				/* Quick dispatch */
-				continue;
-			for (int xvar = -radius; xvar <= radius; xvar++) {
-				nextPosition: for (int yvar = -radius; yvar <= radius; yvar++) {
-					final Coord wall = enemy.translate(xvar, yvar);
-					final IMapCell mc = level.getMapCellAt(wall);
-					if (mc == null || level.grid.isOnEdge(wall))
-						continue;
-					if (!adequateForCrumbling(level, mc, wall, toAdd))
-						continue;
-					/* wall to crumble must be close to enemy */
-					DPCELL.union(wall, wall.distance(enemy));
+				if (tooFarAway(sight, enemy))
+					/* Quick dispatch */
+					continue;
+				for (int xvar = -radius; xvar <= radius; xvar++) {
+					nextPosition: for (int yvar = -radius; yvar <= radius; yvar++) {
+						final Coord wall = enemy.translate(xvar, yvar);
+						final IMapCell mc = level.getMapCellAt(wall);
+						if (mc == null || level.grid.isOnEdge(wall))
+							continue;
+						if (!adequateForCrumbling(level, mc, wall, toAdd))
+							continue;
+						/* wall to crumble must be close to enemy */
+						dpcell.union(wall, wall.distance(enemy));
+					}
 				}
 			}
+			return dpcell.get();
+		} finally {
+			pool.freeDPCC(dpcell);
 		}
-		return DPCELL.get();
 	}
 
 	/**

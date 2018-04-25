@@ -59,7 +59,7 @@ public abstract class AbstractAddRunicPanel extends InGameMenu {
 			final IMessages msgs = game.getMessages();
 			game.getMessageService().write(msgs.aHazeCoalescesAround(item, anim));
 			game.getAnimationsPerformer().enqueueAnimation(IAnimation.Sequence.createNineSparks(player.getLevel(),
-					player.toCoord(), anim.getColor(), game.getDetailRNG()));
+					player.toCoord(), anim.getColor(), game.getDetailRNG(), false));
 			game.getPermanentInventoryPanel().addRunicPopDown(toRemove);
 		} else
 			Global.log(Tags.GAME, "Cannot remove runic being consumed. This a bug that is nice for the player.", true);

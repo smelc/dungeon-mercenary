@@ -1141,7 +1141,7 @@ public abstract class AIForAll<T> extends SkeletalAI<IAnimate> {
 		if (0 < nbSparks) {
 			assert 1 < nbSparks;
 			final IAnimation sparks = IAnimation.Sequence.createNSparks(level, -1, acoord, Colors.BLACK,
-					game.getDetailRNG(), nbSparks);
+					game.getDetailRNG(), nbSparks, true);
 			game.getAnimationsPerformer().enqueueAnimation(sparks);
 		}
 		return true;

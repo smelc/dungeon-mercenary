@@ -11,6 +11,7 @@ import com.hgames.core.Global;
 import com.hgames.core.Utils;
 import com.hgames.core.gridelement.IAnimate;
 import com.hgames.core.gridelement.IMapCellAffector;
+import com.hgames.core.level.ILevelFovService;
 import com.hgames.core.level.Level;
 import com.hgames.lib.color.IColor;
 import com.hgames.lib.color.ImmutableIColor;
@@ -455,12 +456,13 @@ public interface IAnimation {
 		 *         members of the nine cells around this center.
 		 */
 		public static IAnimation createNineSparks(Level<?> level, float duration, Coord center, IColor tinter,
-				IRNG detail) {
-			return createNSparks(level, duration, center, tinter, detail, 10);
+				IRNG detail, boolean checkVisibility) {
+			return createNSparks(level, duration, center, tinter, detail, 10, checkVisibility);
 		}
 
-		public static IAnimation createNineSparks(Level<?> level, Coord center, IColor tinter, IRNG detail) {
-			return createNineSparks(level, DEFAULT_NINE_SPARKS_ATOM_DURATION, center, tinter, detail);
+		public static IAnimation createNineSparks(Level<?> level, Coord center, IColor tinter, IRNG detail,
+				boolean checkVisibility) {
+			return createNineSparks(level, DEFAULT_NINE_SPARKS_ATOM_DURATION, center, tinter, detail, checkVisibility);
 		}
 
 		/**
@@ -529,33 +531,43 @@ public interface IAnimation {
 
 		/**
 		 * @param duration
+		 * @param checkVisibility
+		 *            Whether to check for player visibility (will do nop instead of
+		 *            tint).
 		 * @return An animation that tints the center of nine cells, and randomly tint
-		 *         members of the nine cells around this center.
+		 *         members of the nine cells around this center. Its size may be less
+		 *         than {@code nbSpark} if {@code checkVisibility} holds.
 		 */
 		public static IAnimation createNSparks(Level<?> level, float duration, Coord center, IColor tinter, IRNG detail,
-				int nbSparks) {
+				int nbSparks, boolean checkVisibility) {
 			assert 0 <= nbSparks;
 			if (nbSparks <= 0) {
 				assert false;
 				return new Nop();
 			}
 
-			final List<Tint> subs = new ArrayList<Tint>(10);
+			final List<IAnimation> subs = new ArrayList<IAnimation>(10);
 
 			detail.shuffleInPlace(Directions.OUTWARDS);
 
+			final ILevelFovService fov = level.getFovService();
+
+			int done = 0;
 			/* No delay for the first one: the center */
-			subs.add(new Tint(level, 0f, center, tinter, Boolean.FALSE));
-			int done = 1;
+			if (!checkVisibility || fov.visibleByPlayersFOV(center))
+				subs.add(new Tint(level, 0f, center, tinter, Boolean.FALSE));
 			for (Direction d : Directions.OUTWARDS) {
 				assert done <= nbSparks;
 				if (nbSparks == done)
 					break;
-				final boolean neg = detail.nextBoolean();
-				final int off = detail.nextInt(26);
-				final int noise = (neg ? -1 : 1) * off;
-				subs.add(new Tint(level, duration, center.translate(d), ImmutableIColor.whiteify(tinter, 50 + noise),
-						Boolean.FALSE));
+				final Coord where = center.translate(d);
+				if (!checkVisibility || fov.visibleByPlayersFOV(where)) {
+					final boolean neg = detail.nextBoolean();
+					final int off = detail.nextInt(26);
+					final int noise = (neg ? -1 : 1) * off;
+					subs.add(new Tint(level, duration, where, ImmutableIColor.whiteify(tinter, 50 + noise),
+							Boolean.FALSE));
+				}
 				done++;
 			}
 			assert subs.size() <= 10;
