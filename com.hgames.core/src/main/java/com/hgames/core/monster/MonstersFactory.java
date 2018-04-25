@@ -325,7 +325,7 @@ public final class MonstersFactory
 		final MKind mkind = MKind.BOUNTY_HUNTRESS;
 		final Attributes attrs = new Attributes(mkind, SpellBook.createMageHuntressSpellBook());
 		return build(IRace.HUMAN, team, mkind, Monsters.MAGE_HUNTRESS_HEALTH, mas, attrs,
-				Inventories.getMageHuntressInventory());
+				Inventories.getBountyHuntressInventory());
 	}
 
 	private IAnimate newKobold(Team team, AI mas) {

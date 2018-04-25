@@ -3709,7 +3709,7 @@ public final class EnglishMessages extends MessagesSkeleton {
 			result.append(mk.endsWith("s") ? "'" : "'s");
 			result.append(" ");
 		}
-		result.append("protective haze absorbs some damages");
+		result.append("protective haze absorbs some damage");
 		if (vanishes)
 			result.append(" and vanishes");
 		result.append(".");

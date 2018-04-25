@@ -7,6 +7,7 @@ import com.hgames.core.Global;
 import com.hgames.core.MustRunnable;
 import com.hgames.core.game.Game;
 import com.hgames.core.gridelement.IAnimate;
+import com.hgames.core.level.ILevelFovService;
 import com.hgames.core.level.Level;
 import com.hgames.core.scheduling.MonsterTurnEvent;
 import com.hgames.core.scheduling.Scheduler;
@@ -14,6 +15,7 @@ import com.hgames.lib.color.IColor;
 import com.hgames.rhogue.Tags;
 
 import squidpony.squidgrid.Direction;
+import squidpony.squidmath.Coord;
 
 /**
  * Animation to add new monsters to a Level. It takes care of a lot of stuff,
@@ -29,6 +31,9 @@ import squidpony.squidgrid.Direction;
 public class ApparitionAnimation {
 
 	/**
+	 * This methods checks player-visibility: it creates a nop instead of a tint if
+	 * invisible.
+	 * 
 	 * @param level
 	 * @param animate
 	 *            The element that should appear. {@link IAnimate#toCoord()} gives
@@ -38,16 +43,21 @@ public class ApparitionAnimation {
 	 * @param apparitionText
 	 *            The text to display, or null to use a default one.
 	 */
-	public static <T> IAnimation createTint(final Game<T> game, Level<T> level, IAnimate animate, IColor tint,
+	public static <T> IAnimation create(final Game<T> game, Level<T> level, IAnimate animate, IColor tint,
 			/* @Nullable */ String apparitionText) {
 		assert level.getMapCellAt(animate.toCoord()) != null : "Invalid animate position: " + animate.toCoord();
-		final IAnimation main = IAnimation.Tint.create(level, animate.toCoord(), tint, false);
+		final Coord where = animate.toCoord();
+		final boolean visible = level.getFovService().visibleByPlayersFOV(where);
+		final IAnimation main = visible ? IAnimation.Tint.create(level, where, tint, false) : new IAnimation.Nop();
 		main.setPost(new ApparitionRunnable<T>(game, level, animate, apparitionText));
 		main.setLockInputAndIgnoreScheduling();
 		return main;
 	}
 
 	/**
+	 * This methods checks player-visibility: it creates nops instead of tints if
+	 * invisible.
+	 * 
 	 * @param level
 	 * @param animates
 	 *            The elements that should appear. {@link IAnimate#toCoord()} gives
@@ -57,13 +67,16 @@ public class ApparitionAnimation {
 	 * @param apparitionText
 	 *            The text to display, or null to use a default one.
 	 */
-	public static <T> IAnimation createTints(final Game<T> game, Level<T> level, List<IAnimate> animates, IColor tint,
+	public static <T> IAnimation createAll(final Game<T> game, Level<T> level, List<IAnimate> animates, IColor tint,
 			/* @Nullable */ String apparitionText) {
 		final int sz = animates.size();
 		final List<IAnimation> subs = new ArrayList<IAnimation>(sz);
+		final ILevelFovService fov = level.getFovService();
 		for (int i = 0; i < sz; i++) {
 			final IAnimate animate = animates.get(i);
-			final IAnimation sub = IAnimation.Tint.create(level, animate.toCoord(), tint, false);
+			final Coord where = animate.toCoord();
+			final boolean visible = fov.visibleByPlayersFOV(where);
+			final IAnimation sub = visible ? IAnimation.Tint.create(level, where, tint, false) : new IAnimation.Nop();
 			sub.setPost(new ApparitionRunnable<T>(game, level, animate, apparitionText));
 			subs.add(sub);
 		}

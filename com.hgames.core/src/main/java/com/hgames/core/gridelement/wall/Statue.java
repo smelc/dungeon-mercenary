@@ -258,7 +258,7 @@ public final class Statue extends IMapCell.Wall implements Positioned, Wetable {
 			final boolean good = animate.ensureLevel(level);
 			assert good : "Level of animate in statue was incorrect (expected: " + level + ")";
 		}
-		final IAnimation apparition = ApparitionAnimation.createTint(game, level, animate, Colors.WHITE, apparitionMsg);
+		final IAnimation apparition = ApparitionAnimation.create(game, level, animate, Colors.WHITE, apparitionMsg);
 		game.getAnimationsPerformer().enqueueAnimation(apparition);
 	}
 }

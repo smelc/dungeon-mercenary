@@ -1,17 +1,16 @@
 package com.hgames.core.attack;
 
 import java.util.Iterator;
-import java.util.LinkedList;
 import java.util.Set;
 
 import com.hgames.core.Directions;
 import com.hgames.core.Global;
+import com.hgames.core.PathChoosingMode;
 import com.hgames.core.Utils;
 import com.hgames.core.ai.AIForAll;
 import com.hgames.core.effect.EffectKind;
 import com.hgames.core.effect.ProtectionEffect;
 import com.hgames.core.game.Game;
-import com.hgames.core.grid.Grid;
 import com.hgames.core.gridelement.Animates;
 import com.hgames.core.gridelement.Attributes;
 import com.hgames.core.gridelement.IAnimate;
@@ -30,6 +29,7 @@ import com.hgames.rhogue.Tags;
 
 import squidpony.squidgrid.Direction;
 import squidpony.squidgrid.iterator.SquidIterators;
+import squidpony.squidmath.Bresenham;
 import squidpony.squidmath.Coord;
 
 /**
@@ -108,8 +108,9 @@ public final class MonsterSpellTargetChooser {
 		final Iterator<Coord> it = new SquidIterators.CenteredSquare(width, height, caster,
 				spell.getCastDistance(attacker));
 		final SpellKind sk = spell.getSpellKind();
-		final boolean needLos = sk.needLOS();
-		final Team mine = attacker.getTeam();
+		final boolean needLOS = sk.needLOS();
+		assert sk.toBeamSpellKind() == null || needLOS;
+		final Team casterTeam = attacker.getTeam();
 		DPCELL.clear();
 		while (it.hasNext()) {
 			final Coord next = it.next();
@@ -121,19 +122,17 @@ public final class MonsterSpellTargetChooser {
 				final IAnimate walker = stack.getWalker();
 				if (walker == null)
 					continue;
-				if (!walker.getTeam().allies(mine, true))
+				if (!walker.getTeam().allies(casterTeam, true))
 					continue;
 				if (gk != null) {
 					final GroupKind gk_ = walker.getMonsterKind().getGroupKind();
 					if (!gk.equals(gk_))
 						continue;
 				}
-				if (needLos && !l.grid.calculateLOS(!attacker.isPlayer(), caster.x, caster.y, target_c.x, target_c.y))
+				if (forbiddenBeam(l, casterTeam, caster, target_c, needLOS))
 					continue;
 				if (tek != null && 0 < walker.getAttributes().getLevel(tek))
 					/* Target has this effect already. Not doing it twice. */
-					continue;
-				if (sk.toBeamSpellKind() != null && !canFireBeam(next))
 					continue;
 				switch (spell.getSpellKind()) {
 				case CRUMBLE_WALL:
@@ -441,15 +440,15 @@ public final class MonsterSpellTargetChooser {
 	}
 
 	/**
-	 * This method checks that there's a free beam path to {@code attacked} if the
-	 * spell needs LOS, as well as doing some priority computing.
+	 * This method checks the LOS to {@code attacked}, as well as doing some
+	 * priority computing.
 	 * 
 	 * @param attacked
 	 *            The candidate target
 	 */
 	private int priorityAsTargetForOffensiveSpell(IAnimate attacked) {
-		final SpellKind kind = spell.getSpellKind();
-		if (kind == null) {
+		final SpellKind sk = spell.getSpellKind();
+		if (sk == null) {
 			assert false;
 			return -1;
 		}
@@ -463,7 +462,7 @@ public final class MonsterSpellTargetChooser {
 			return -1;
 		final Level<?> level = attacker.getLevel();
 		assert attacked.getLevel() == level;
-		if (kind.needLOS() && !canFireBeam(cc))
+		if (forbiddenBeam(level, attacker.getTeam(), ac, cc, sk.needLOS()))
 			return -1;
 		int base = (int) Math.floor(distance);
 
@@ -509,64 +508,6 @@ public final class MonsterSpellTargetChooser {
 		return base;
 	}
 
-	private boolean canFireBeam(Coord beamTarget) {
-		final Level<?> level = attacker.getLevel();
-		if (level == null)
-			return false;
-		final boolean hasLOS = level.grid.calculateLOS(!attacker.isPlayer(), attacker.getX(), attacker.getY(),
-				beamTarget.x, beamTarget.y);
-		if (!hasLOS) {
-			/* Unacceptable */
-			return false;
-		}
-		final LinkedList<Coord> lastLOS = level.grid.getLastLOS();
-		if (lastLOS == null) {
-			Global.errLog(Tags.GAME, "It seemed I had LOS, but given path is null");
-			return false;
-		}
-		final Iterator<Coord> it = lastLOS.iterator();
-		if (!it.hasNext()) {
-			Global.errLog(Tags.GAME, "It seemed I had LOS, but given path is empty");
-			return false;
-		}
-		final Coord first = it.next();
-		assert attacker.toCoord().equals(first);
-		/* Check if beam isn't blocked */
-		while (it.hasNext()) {
-			final Coord next = it.next();
-			if (!it.hasNext()) {
-				if (!beamTarget.equals(next)) {
-					Global.errLog(Tags.GAME, "It seemed I had an LOS, but given path doesn't end at target");
-					return false;
-				} else
-					/* We're done checking */
-					break;
-			}
-			final IMapCell mc = level.grid.map[next.x][next.y];
-			if (mc == null) {
-				Global.errLog(Tags.GAME, "valid LOS returns an OOB coord");
-				return false;
-			}
-			if (blocksBeam(level, mc))
-				return false;
-		}
-		return true;
-	}
-
-	private boolean blocksBeam(Level<?> level, IMapCell mc) {
-		switch (mc.getMapCellKind()) {
-		case CHASM:
-		case FLOOR:
-			final IMapCell.ChasmOrFloor cof = (IMapCell.ChasmOrFloor) mc;
-			if (cof.getWalker() != null)
-				return true;
-			return 0.5 < Grid.computeLightResistance(level.grid.config, mc, 0);
-		case WALL:
-			return true;
-		}
-		throw Utils.newUnmatchedMapCellKind(mc);
-	}
-
 	/** @return true if {@link #attacker} is a monster */
 	private boolean checkAttackerIsntPlayer() {
 		if (attacker.isPlayer()) {
@@ -585,6 +526,21 @@ public final class MonsterSpellTargetChooser {
 		final Attributes attrs = animate.getAttributes();
 		final ProtectionEffect pe = attrs.getProtectionEffect();
 		return pe != null && ((animate.getFullHealth() / 2) < pe.getAbsorb());
+	}
+
+	private static boolean forbiddenBeam(Level<?> level, Team casterTeam, Coord caster, Coord target, boolean needLOS) {
+		if (level == null)
+			return true;
+		final Coord[] line = Bresenham.line2D_(caster, target);
+		assert line[0].equals(caster);
+		assert line[line.length - 1].equals(target);
+		/* Ignore caster and target_c */
+		for (int i = 1; i < line.length - 1; i++) {
+			final IMapCell mci = level.getMapCellAt(line[i]);
+			if (mci == null || PathChoosingMode.isBeamBlocker(casterTeam, mci, false, needLOS))
+				return true;
+		}
+		return false;
 	}
 
 }

@@ -266,7 +266,7 @@ public class Inventories {
 		return inventory.buildSimpleTight();
 	}
 
-	public static IInventory getMageHuntressInventory() {
+	public static IInventory getBountyHuntressInventory() {
 		final InventoryBuilder inventory = InventoryBuilder.create();
 		inventory.addWeapon(WeaponImpl.create(WeaponKind.MONSTER_ONLY, SMALL_SPIDER_IWD));
 		inventory.addWeapon(WeaponImpl.create(WeaponKind.MONSTER_ONLY, SMALL_SPIDER_IWD));

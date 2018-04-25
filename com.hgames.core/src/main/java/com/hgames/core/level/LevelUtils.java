@@ -87,7 +87,7 @@ public class LevelUtils {
 				if (!unstoppableBeam) {
 					/* Prefer unobstructed beams */
 					for (Coord inPath : Bresenham.line2D_(ecoord, target)) {
-						if (PathChoosingMode.isBeamBlocker(eTeam, level.getMapCellAt(inPath), forPreview))
+						if (PathChoosingMode.isBeamBlocker(eTeam, level.getMapCellAt(inPath), forPreview, true))
 							local += 128;
 					}
 				}
@@ -151,7 +151,7 @@ public class LevelUtils {
 							if (!unstoppableBeam) {
 								/* Prefer unobstructed beams */
 								for (Coord inLine : Bresenham.line2D_(ecoord, c)) {
-									if (PathChoosingMode.isBeamBlocker(eTeam, level.getMapCellAt(inLine), forPreview))
+									if (PathChoosingMode.isBeamBlocker(eTeam, level.getMapCellAt(inLine), forPreview, true))
 										local += 128;
 								}
 							}

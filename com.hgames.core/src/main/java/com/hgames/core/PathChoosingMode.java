@@ -135,7 +135,7 @@ public final class PathChoosingMode {
 			for (int i = 0; i < orangePath.length; i++) {
 				final Coord c = orangePath[i];
 				assert DungeonUtility.inLevel(level.grid.map, c);
-				if (!unstoppableBeam && isBeamBlocker(throwerTeam, level.getMapCellAt(c), true)) {
+				if (!unstoppableBeam && isBeamBlocker(throwerTeam, level.getMapCellAt(c), true, true)) {
 					blocker = i;
 					break;
 				}
@@ -240,13 +240,13 @@ public final class PathChoosingMode {
 	 * @param forPreview
 	 *            Whether this call is for computing a preview. If for a preview,
 	 *            hidden animates are not considered blocking.
-	 * @return
+	 * @param considerWalker
 	 */
-	public static boolean isBeamBlocker(Team throwerTeam, IMapCell sge, boolean forPreview) {
+	public static boolean isBeamBlocker(Team throwerTeam, IMapCell sge, boolean forPreview, boolean considerWalker) {
 		switch (sge.getMapCellKind()) {
 		case CHASM:
 			final IMapCell.ChasmOrFloor chasm = (IMapCell.ChasmOrFloor) sge;
-			if (isBeamBlocker(throwerTeam, chasm.getWalker(), forPreview))
+			if (considerWalker && isBeamBlocker(throwerTeam, chasm.getWalker(), forPreview))
 				return true;
 			return false;
 		case FLOOR:
@@ -266,7 +266,7 @@ public final class PathChoosingMode {
 					throw Utils.newUnmatchedISE(fa);
 				}
 			}
-			if (isBeamBlocker(throwerTeam, stack.getWalker(), forPreview))
+			if (considerWalker && isBeamBlocker(throwerTeam, stack.getWalker(), forPreview))
 				return true;
 			return false;
 		case WALL:
@@ -301,7 +301,7 @@ public final class PathChoosingMode {
 			final IMapCell mc = level.getMapCellAt(c);
 			if (mc == null)
 				return null;
-			if (isBeamBlocker(throwerTeam, mc, forPreview))
+			if (isBeamBlocker(throwerTeam, mc, forPreview, true))
 				return Boolean.TRUE;
 		}
 		return Boolean.FALSE;

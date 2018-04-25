@@ -544,7 +544,7 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 			}
 			if (visibleByPlayersFOV(attacker))
 				addInfo(game.getMessages().wavesHisHands(attacker));
-			final IAnimation animation = ApparitionAnimation.createTints(game, level, animates, color, null);
+			final IAnimation animation = ApparitionAnimation.createAll(game, level, animates, color, null);
 			game.getAnimationsPerformer().enqueueAnimation(animation);
 			return true;
 		} finally {
@@ -1605,7 +1605,13 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 			wakeUp(spellTarget);
 		}
 		final BeamSpellKind bsk = BeamSpellKind.VAMPIRISM;
-		addInfo(game.getMessages().theFooIsAffectedOrNotByTheBeamFiredBy(spellTarget, bsk, attacker, affected));
+		final boolean casterVisible = visibleByPlayersFOV(attacker);
+		final IMessages msgs = game.getMessages();
+		if (visibleByPlayersFOV(spellTarget)) {
+			addInfo(msgs.theFooIsAffectedOrNotByTheBeamFiredBy(spellTarget, bsk, casterVisible ? attacker : null,
+					affected));
+		} else if (casterVisible)
+			addInfo(msgs.wavesHisHands(attacker));
 		return true;
 	}
 
