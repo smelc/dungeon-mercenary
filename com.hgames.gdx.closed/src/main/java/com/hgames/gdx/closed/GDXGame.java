@@ -856,7 +856,7 @@ public final class GDXGame extends Game<Color> {
 			 * AssetManager).
 			 */
 			Global.errLog(Tags.LAYOUT, "Unexpected state in GDXGame#getPanelBuilder, recovering...");
-			return new HPanelBuilder(colorCenter, null);
+			return new HPanelBuilder(null);
 		} else
 			return gameScreen.getPanelBuilder();
 	}

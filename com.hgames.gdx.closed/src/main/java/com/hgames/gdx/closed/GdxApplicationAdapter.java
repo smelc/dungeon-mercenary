@@ -53,7 +53,7 @@ public final class GdxApplicationAdapter extends ApplicationAdapter {
 
 		Global.logger = ipd.getLogger();
 
-		this.ipb = new HPanelBuilder(colorCenter, assetManager);
+		this.ipb = new HPanelBuilder(assetManager);
 
 		if (0 < commandLine.length)
 			Global.log(Tags.LIFE_CYCLE, "Command line parameters: " + Utils.toString(commandLine), false);

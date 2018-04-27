@@ -3,12 +3,10 @@ package com.hgames.gdx.closed;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.assets.AssetDescriptor;
 import com.badlogic.gdx.assets.AssetManager;
-import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.hgames.core.Global;
 import com.hgames.rhogue.Tags;
 
-import squidpony.IColorCenter;
 import squidpony.squidgrid.gui.gdx.SquidPanelBuilder;
 
 /**
@@ -19,8 +17,8 @@ public class HPanelBuilder extends SquidPanelBuilder {
 	public static final int SMALLEST_FONT_SZ = 6;
 	public static final int LARGEST_FONT_SZ = 50;
 
-	public HPanelBuilder(IColorCenter<Color> icc, AssetManager assetManager) {
-		super(SMALLEST_FONT_SZ, LARGEST_FONT_SZ, 0, icc, assetManager);
+	public HPanelBuilder(AssetManager assetManager) {
+		super(SMALLEST_FONT_SZ, LARGEST_FONT_SZ, 0, assetManager);
 	}
 
 	public boolean isMouseAvailable() {
