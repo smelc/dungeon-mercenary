@@ -25,7 +25,7 @@ GAMEJOLT_ZIP_BUILD_DIR=$GAMEJOLT_BUILD_DIR/zip
 run mkdir $GAMEJOLT_ZIP_BUILD_DIR
 
 # The standalone obfuscated jar
-run cp www/dm-$VERSION.jar $GAMEJOLT_ZIP_BUILD_DIR/.
+run cp www/releases/dm/dm-$VERSION.jar $GAMEJOLT_ZIP_BUILD_DIR/.
 
 # Generate Linux/Mac launcher
 echo "#!/bin/sh" > $GAMEJOLT_ZIP_BUILD_DIR/launch.sh
