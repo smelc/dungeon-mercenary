@@ -103,7 +103,7 @@ public final class PrisonerRoomCreator<T> extends AbstractSpecialRoomCreator<T> 
 		}
 
 		final IMonstersGenerator<MKind, IAnimate> mgen = input.getMonstersGenerator()
-				.getDepthSpecificGenerator(level.depth, true);
+				.getDepthSpecificGenerator(level.getIdentifier(), true);
 		final EnumSet<MKind> may = EnumSet.noneOf(MKind.class);
 		mgen.addMay(may);
 
@@ -135,7 +135,7 @@ public final class PrisonerRoomCreator<T> extends AbstractSpecialRoomCreator<T> 
 		 * with modifications.
 		 */
 
-		key = new Key(level.depth);
+		key = new Key(level.getIdentifier());
 		doorToLock.setKey(key);
 
 		final SpecialRoomCreatorResult<T> result = new SpecialRoomCreatorResult<>(zone, true, false, null, null);

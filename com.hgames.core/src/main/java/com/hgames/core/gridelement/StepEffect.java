@@ -97,7 +97,7 @@ public final class StepEffect<T> extends NopEventHandler<T> {
 		}
 		case GRASS:
 		case HIGH_GRASS: {
-			if (1 < ae.getLevel().depth)
+			if (1 < ae.getLevel().getIdentifier())
 				/* Not a noob: don't spam */
 				return;
 

@@ -110,7 +110,7 @@ public final class SpecialRoomCreatorCaller {
 		if (result != null)
 			return result;
 		final Level<?> level = input.getLevel();
-		final boolean useWatermark = 0 <= creator.getRoomGeneratorIdentifier(level.depth);
+		final boolean useWatermark = 0 <= creator.getRoomGeneratorIdentifier(level.getIdentifier());
 		if (useWatermark && creator.fallbackToWatermarkLessRooms())
 			/* Fallback */
 			return create0(input, creator, callIdx, booked, false, acc);
@@ -130,7 +130,7 @@ public final class SpecialRoomCreatorCaller {
 			List<SpecialRoomCreatorResult<T>> acc) {
 		final Level<?> level = input.getLevel();
 		final DungeonPrepper dprepper = level.dprepper;
-		final int watermark = useWatermark ? creator.getRoomGeneratorIdentifier(level.depth) : -1;
+		final int watermark = useWatermark ? creator.getRoomGeneratorIdentifier(level.getIdentifier()) : -1;
 		final AvailableZones zones = input.getAvailables();
 		final IRNG stable = input.getStableRNG();
 		/*

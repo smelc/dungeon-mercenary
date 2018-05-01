@@ -194,7 +194,7 @@ public final class GDXGame extends Game<Color> {
 			final IAnimate player = players.get(i);
 			putStatusPanel(player, true, true);
 			if (save)
-				getMessageService().write(global.messages.welcomeBackToDepth(current.depth));
+				getMessageService().write(global.messages.welcomeBackToDepth(current.getIdentifier()));
 			if (startup) {
 				final IMessages msgs = global.messages;
 				getMessageService().write(msgs.depth(Level.STARTING_DEPTH, 0, false, false));
@@ -922,7 +922,7 @@ public final class GDXGame extends Game<Color> {
 		final String desc;
 		if (description == null)
 			desc = winOrLose.isWin() ? global.messages.escapedTheDungeon()
-					: global.messages.killedBy(winOrLose.getKiller(), level == null ? -1 : level.depth);
+					: global.messages.killedBy(winOrLose.getKiller(), level == null ? -1 : level.getIdentifier());
 		else
 			desc = description;
 		return new HighScore.Impl(extras.getScore(), date[0] + "-" + date[1] + "-" + date[2], -1, -1, null, desc);

@@ -567,7 +567,7 @@ public final class Animate implements IAnimate {
 		result.append("/");
 		result.append(fullHealth);
 		result.append("]");
-		result.append(" at depth " + (level == null ? "?" : String.valueOf(level.depth)) + " ");
+		result.append(" at depth " + (level == null ? "?" : String.valueOf(level.getIdentifier())) + " ");
 		result.append("(ai:" + ai.toString() + ")");
 		result.append(" ");
 		if (Global.EXTRA_DEBUG) {

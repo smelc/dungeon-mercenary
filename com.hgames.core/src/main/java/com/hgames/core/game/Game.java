@@ -202,7 +202,7 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 		} else {
 			levelService.putAll(save.depthToLevel);
 			final Level<T> current = getCurrentLevel();
-			colorCenter.setLevelColors(lg.getGridColors(current.depth));
+			colorCenter.setLevelColors(lg.getGridColors(current.getIdentifier()));
 			/*
 			 * Reinitialize the current level. Note that the level may not require
 			 * initialization, in case we're coming from the RSQS screen, without any
@@ -216,18 +216,18 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 			 * I prefer to reinitialize adjacent levels here, to have the invariant that
 			 * levels to schedule are always initialized.
 			 */
-			if (Level.STARTING_DEPTH < current.depth) {
+			if (Level.STARTING_DEPTH < current.getIdentifier()) {
 				/* Reinitialize previous level */
-				final Level<T> prev = levelService.getLevelAtDepth(Integer.valueOf(current.depth - 1));
+				final Level<T> prev = levelService.getLevelAtDepth(Integer.valueOf(current.getIdentifier() - 1));
 				if (prev != null) {
 					prev.reinit(buildReinitLevelInput(prev), players, stable, global.detailRNG);
 					toSchedule.add(prev);
 					// (A)
 				}
 			}
-			if (current.depth < Level.MAX_DEPTH) {
+			if (current.getIdentifier() < Level.MAX_DEPTH) {
 				/* Reinitialize next level */
-				final Level<T> next = levelService.getLevelAtDepth(Integer.valueOf(current.depth + 1));
+				final Level<T> next = levelService.getLevelAtDepth(Integer.valueOf(current.getIdentifier() + 1));
 				if (next != null) {
 					next.reinit(buildReinitLevelInput(next), players, stable, global.detailRNG);
 					toSchedule.add(next);
@@ -247,7 +247,7 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 	public TryMoveResult tryMove(IAnimate element, Direction d, MoveOption moption, boolean dry)
 			throws PlayerChangeLevelException {
 		if (!toSchedule.contains(element.getLevel())) {
-			Global.errLog(Tags.GAME, "The level (depth " + element.getLevel().depth
+			Global.errLog(Tags.GAME, "The level (depth " + element.getLevel().getIdentifier()
 					+ ") of the element being scheduled (" + element
 					+ ") isn't marked as schedulable. This is a bug. Skipping this event and removing it asap.");
 			return TryMoveResult.UNSCHEDULE_ME;
@@ -819,7 +819,7 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 	}
 
 	void todoAfterLevelCreation(Level<T> level) {
-		levelService.put(level.depth, level);
+		levelService.put(level.getIdentifier(), level);
 		final boolean added = toSchedule.add(level);
 
 		if (added)
@@ -1074,7 +1074,7 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 						break loop;
 					case CHASM:
 						final BarrelNCoord bnc = new BarrelNCoord(sbk, barrelDest);
-						final Level<?> existing = moveService.addToNewDepth(current.depth + 1, bnc);
+						final Level<?> existing = moveService.addToNewDepth(current.getIdentifier() + 1, bnc);
 						if (existing != null) {
 							/*
 							 * Add the fallen barrels to the next level right away

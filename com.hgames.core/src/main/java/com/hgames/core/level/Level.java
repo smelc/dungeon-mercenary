@@ -97,7 +97,7 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 
 	protected transient HColorCenter<T> colorCenter;
 
-	public final int depth;
+	private final int depth;
 
 	final Dungeon dungeon;
 	/** Please don't use the public visibility */
@@ -390,7 +390,7 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 	private void createSpecialRooms(LevelGenerator<T> lg, IRNG stable, IRNG detail, final IItemGenerator iig,
 			final List<Item> items, final HPool pool, List<Zone> forbiddenZonesForItems,
 			EnumMultiset<QuestKind> questsDone, List<Item> extraItemsToPlaceRandomly) {
-		final ArrayList<SpecialRoomCreator<T>> srcreators = lg.getSpecialRoomCreators(depth);
+		final ArrayList<SpecialRoomCreator<T>> srcreators = lg.getSpecialRoomCreators(getIdentifier());
 		if (srcreators == null || srcreators.isEmpty())
 			return;
 		final int nbsr = srcreators.size();
@@ -703,7 +703,7 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 		else {
 			this.mandatoryPath = Utils.toHashSet(path);
 			Global.infoLog(Tags.GENERATION,
-					"Recomputed mandatory path for level " + depth + ". It is of size " + mandatoryPath.size() + ".");
+					"Recomputed mandatory path for level " + getIdentifier() + ". It is of size " + mandatoryPath.size() + ".");
 		}
 
 		grid.init(levelInput.ab, colorCenter, detail);
@@ -753,6 +753,10 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 	/** @return The handler delegating to all "real" handlers */
 	public LevelEventHandler<T> getEventHandler() {
 		return eventHandler;
+	}
+
+	public int getIdentifier() {
+		return depth;
 	}
 
 	public ILevelMapService getMapService() {
@@ -823,7 +827,7 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 		}
 		final boolean rmed = coords.remove(Coord.get(oldx, oldy));
 		if (!rmed && Global.DEBUG) {
-			Global.errLog(Tags.GAME, "Monster's position (" + oldx + "," + oldy + ") wasn't correctly in depth " + depth
+			Global.errLog(Tags.GAME, "Monster's position (" + oldx + "," + oldy + ") wasn't correctly in depth " + getIdentifier()
 					+ "'s cache when moving");
 		}
 		coords.add(Coord.get(newx, newy));
@@ -858,12 +862,12 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 		final boolean rmed1 = teamToCoords.get(element.getTeam()).remove(c_);
 		if (!rmed1 && !recovery)
 			Global.errLog(Tags.GAME, "Monster's position (" + element + ") wasn't correctly in team cache at depth "
-					+ depth + " when being " + (kill ? "killed" : "removed"));
+					+ getIdentifier() + " when being " + (kill ? "killed" : "removed"));
 		if (!element.isPlayer()) {
 			final boolean rmed2 = monsters.remove(element);
 			if (!rmed2 && !recovery)
 				Global.errLog(Tags.GAME, "Monster's position (" + element + ") wasn't correctly in the cache at depth "
-						+ depth + " when being " + (kill ? "killed" : "removed"));
+						+ getIdentifier() + " when being " + (kill ? "killed" : "removed"));
 		}
 		if (kill) {
 			/*
@@ -1579,7 +1583,7 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 
 	@Override
 	public String toString() {
-		return "level " + depth;
+		return "level " + getIdentifier();
 	}
 
 	/**
@@ -1634,9 +1638,9 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 				case WALL: {
 					final StairKind sk;
 					if (rms == DungeonSymbol.STAIR_UP) {
-						sk = depth == STARTING_DEPTH ? StairKind.ARCH : StairKind.UP;
+						sk = getIdentifier() == STARTING_DEPTH ? StairKind.ARCH : StairKind.UP;
 					} else if (rms == DungeonSymbol.STAIR_DOWN) {
-						sk = depth == MAX_DEPTH ? StairKind.ESCAPE : StairKind.DOWN;
+						sk = getIdentifier() == MAX_DEPTH ? StairKind.ESCAPE : StairKind.DOWN;
 					} else
 						sk = null;
 					final IMapCell.Wall w = sk == null ? new VanillaWall(detail.nextInt(szwc)) : new Stair(sk);
@@ -1730,7 +1734,7 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 	}
 
 	private void placeCorpses(LevelGenerator<T> lg, IRNG stable) {
-		final int nbCorpses = lg.getNumberOfCorpses(depth);
+		final int nbCorpses = lg.getNumberOfCorpses(getIdentifier());
 
 		final MonstersFactory mf = MonstersFactory.get();
 

@@ -364,15 +364,15 @@ public class LevelUtils {
 			final Level<?> mlevel = monster.getLevel();
 			if (mlevel != level) {
 				Global.errLog(Tags.GAME,
-						monster + " is found in level " + (level == null ? "null" : String.valueOf(level.depth))
+						monster + " is found in level " + (level == null ? "null" : String.valueOf(level.getIdentifier()))
 								+ ", but it believes being in level "
-								+ (mlevel == null ? "null" : String.valueOf(mlevel.depth)));
+								+ (mlevel == null ? "null" : String.valueOf(mlevel.getIdentifier())));
 				return false;
 			}
 			final Coord c = monster.toCoord();
 			if (!DungeonUtility.inLevel(level.grid.map, c)) {
 				Global.errLog(Tags.GAME,
-						monster + " is at an invalid coordinate in level " + level.depth + ": " + c.x + "," + c.y);
+						monster + " is at an invalid coordinate in level " + level.getIdentifier() + ": " + c.x + "," + c.y);
 				return false;
 			}
 			final IMapCell mc = level.grid.map[c.x][c.y];

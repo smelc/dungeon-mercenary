@@ -110,7 +110,7 @@ class GameSolveService<T> extends SkeletalSolver {
 				continue;
 			}
 			final Coord c = base.translate(fly);
-			level.grid.increaseBloodSpatter(level.depth, c.x, c.y);
+			level.grid.increaseBloodSpatter(level.getIdentifier(), c.x, c.y);
 		}
 	}
 

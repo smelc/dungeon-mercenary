@@ -438,7 +438,7 @@ public class CrackingStatueRoomCreator<T> extends AbstractSpecialRoomCreator<T> 
 			case CRACKING_MONSTER:
 				final HMonstersGenerator hmg = input.getMonstersGenerator();
 				final Level<?> level = input.getLevel();
-				final int depth = getDepthToPickMonsterFrom(input.getStableRNG(), level.depth);
+				final int depth = getDepthToPickMonsterFrom(input.getStableRNG(), level.getIdentifier());
 				final IMonstersGenerator<MKind, IAnimate> mgen = hmg.getDepthSpecificGenerator(depth, true);
 				final int nbm = 12; // To have some variance, and avoid the "must" monsters at the beginning
 				final HPool pool = input.getPool();

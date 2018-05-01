@@ -512,7 +512,7 @@ public class Scheduler implements Iterable<Scheduler.Bucket>, Serializable {
 						continue;
 					}
 					if (monsters.contains(monster)) {
-						Global.errLog(Tags.SCHEDULING, "Level " + level.depth
+						Global.errLog(Tags.SCHEDULING, "Level " + level.getIdentifier()
 								+ " contains the following monster (Level#monsters) but the monster doesn't have the Level in its reference: "
 								+ monster + ". Deleting its event.");
 						it.remove();

@@ -227,7 +227,7 @@ public class LevelPlacement extends LightLevelPlacement {
 			return;
 		}
 
-		final EnumMap<ForgeKind, Integer> forges = lg.getForges(level.depth);
+		final EnumMap<ForgeKind, Integer> forges = lg.getForges(level.getIdentifier());
 		int requested = 0;
 		int placed = 0;
 		for (ForgeKind fk : ForgeKind.values()) {
@@ -403,7 +403,7 @@ public class LevelPlacement extends LightLevelPlacement {
 				/* Mutes the list being iterated on in the loop, hence important to return */
 				availables.book(zone);
 				/* Put a reward next to the dangerous monster */
-				placeItem(new NineOrTenCellsZone(dangerous.toCoord(), false), iig.getReward(stable, level.depth),
+				placeItem(new NineOrTenCellsZone(dangerous.toCoord(), false), iig.getReward(stable, level.getIdentifier()),
 						false);
 				return true;
 			} else
@@ -692,7 +692,7 @@ public class LevelPlacement extends LightLevelPlacement {
 				continue;
 			}
 
-			final boolean dangerous = lg.isDangerous(level.depth, monster.getMonsterKind());
+			final boolean dangerous = lg.isDangerous(level.getIdentifier(), monster.getMonsterKind());
 			if (dangerous) {
 				/* Zones not yet supported for dangerous monsters */
 				placeDangerousMonster(iig, prepper, monster, result);
@@ -879,7 +879,7 @@ public class LevelPlacement extends LightLevelPlacement {
 			/* Yes this code is actually useful. */
 			return;
 
-		final int count = lg.getQuestGenerator().getQuests(level.depth).count(QuestKind.POISONOUS_AREA);
+		final int count = lg.getQuestGenerator().getQuests(level.getIdentifier()).count(QuestKind.POISONOUS_AREA);
 		if (count == 0)
 			return;
 
@@ -916,7 +916,7 @@ public class LevelPlacement extends LightLevelPlacement {
 			assert false;
 			buf.clear();
 		}
-		objective.reset(lg.getSizeOfPoisonousArea(level.depth));
+		objective.reset(lg.getSizeOfPoisonousArea(level.getIdentifier()));
 		final AvailableZones availables = level.dprepper.getAvailables();
 		final List<Zone> rooms = availables.getAvailableRooms(stable, -1);
 		final int nbr = rooms.size();
@@ -1049,7 +1049,7 @@ public class LevelPlacement extends LightLevelPlacement {
 	// TODO Move me to QuestsInstaller
 	boolean placeGoblinThroneRoom(HPool pool, LevelGenerator<?> lg, IItemGenerator ig, DungeonPrepper rmap,
 			Collection<IAnimate> acc, EnumMultiset<QuestKind> questsDone) {
-		final int d = level.depth;
+		final int d = level.getIdentifier();
 		final IQuestGenerator qg = lg.getQuestGenerator();
 		final EnumMultiset<QuestKind> quests = qg.getQuests(d);
 		final boolean queen = quests.contains(QuestKind.GOBLIN_QUEEN);
@@ -1113,7 +1113,7 @@ public class LevelPlacement extends LightLevelPlacement {
 		try {
 			Coord bookshelfCenter = null;
 			final Iterator<Item> items = mustBeAbandoned ? null
-					: iig.getBookshelfInGoblinThroneRoom(stable, level.depth, 1 + (stable.nextBoolean() ? 1 : 0))
+					: iig.getBookshelfInGoblinThroneRoom(stable, level.getIdentifier(), 1 + (stable.nextBoolean() ? 1 : 0))
 							.iterator();
 			for (Direction dir : Direction.CARDINALS) {
 				if (dir.equals(open))
@@ -1232,7 +1232,7 @@ public class LevelPlacement extends LightLevelPlacement {
 				stable.shuffleInPlace(throneFloor);
 				final int bound = throneFloor.size();
 				final int expectedNbChests = stable.nextInt(3) + 1;
-				Item toPutInChest = abandonedRoom ? null : iig.getReward(stable, level.depth);
+				Item toPutInChest = abandonedRoom ? null : iig.getReward(stable, level.getIdentifier());
 				int placedChests = 0;
 				for (int i = 0; i < bound && placedChests < expectedNbChests; i++) {
 					final Coord floor = throneFloor.get(i);

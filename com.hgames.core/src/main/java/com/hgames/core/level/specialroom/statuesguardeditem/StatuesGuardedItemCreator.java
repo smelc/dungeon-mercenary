@@ -462,7 +462,7 @@ public final class StatuesGuardedItemCreator<T> extends AbstractSpecialRoomCreat
 		final IRNG stable = input.getStableRNG();
 		final MKind[] mkinds;
 		{
-			final int levelDepth = input.getLevel().depth;
+			final int levelDepth = input.getLevel().getIdentifier();
 			final HMonstersGenerator hmg = input.getMonstersGenerator();
 			final IMonstersGenerator<MKind, IAnimate> generator = hmg.getDepthSpecificGenerator(levelDepth, true);
 
@@ -489,7 +489,7 @@ public final class StatuesGuardedItemCreator<T> extends AbstractSpecialRoomCreat
 		final IRNG stable = input.getStableRNG();
 		final List<IMonstersGenerator<MKind, IAnimate>> generators;
 		{
-			final int levelDepth = input.getLevel().depth;
+			final int levelDepth = input.getLevel().getIdentifier();
 			/* Monsters are picked from depth+2..depth+4; if possible */
 			final int minDepth = Math.min(levelDepth + 2, Level.MAX_DEPTH);
 			final int maxDepth = Math.min(levelDepth + 4, Level.MAX_DEPTH);

@@ -117,12 +117,12 @@ public final class GameMoveService<T> implements IGameMoveService<T> {
 			return;
 		}
 
-		if (current.depth < Level.MAX_DEPTH) {
-			Global.infoLog(Tags.GAME, animate + " is falling from depth " + current.depth);
+		if (current.getIdentifier() < Level.MAX_DEPTH) {
+			Global.infoLog(Tags.GAME, animate + " is falling from depth " + current.getIdentifier());
 			final Global global = game.getGlobal();
 			final IMessages messages = global.messages;
 			current.remove(game, animate, false, null, false);
-			final int targetDepth = current.depth + 1;
+			final int targetDepth = current.getIdentifier() + 1;
 			final Level<T> levelAtDepth = game.getLevelService().getLevelAtDepth(Integer.valueOf(targetDepth));
 			if (levelAtDepth == null) {
 				Global.infoLog(Tags.GAME,
@@ -170,7 +170,7 @@ public final class GameMoveService<T> implements IGameMoveService<T> {
 	@Override
 	public void makeFallToNextLevel(Level<T> fallingFrom, Movable toAdd, Coord dest,
 			/* @Nullable */ Coord locationToRemoveFrom) throws PlayerChangeLevelException {
-		final boolean intoTheAbyss = fallingFrom.depth == Level.MAX_DEPTH;
+		final boolean intoTheAbyss = fallingFrom.getIdentifier() == Level.MAX_DEPTH;
 		switch (toAdd.getMovableKind()) {
 		case ANIMATE:
 			final IAnimate animate = (IAnimate) toAdd;
@@ -195,7 +195,7 @@ public final class GameMoveService<T> implements IGameMoveService<T> {
 		case BARREL:
 		case ITEM:
 			if (!intoTheAbyss) {
-				final int destinationDepth = fallingFrom.depth + 1;
+				final int destinationDepth = fallingFrom.getIdentifier() + 1;
 				final Level<T> toAddTo = addToNewDepth(destinationDepth, toAdd);
 				if (toAddTo != null) {
 					assert toAdd.getMovableKind() != MovableKind.ANIMATE || !((IAnimate) toAdd).isPlayer();
@@ -391,13 +391,13 @@ public final class GameMoveService<T> implements IGameMoveService<T> {
 						element.dealDamage(FALL_DAMAGES, true);
 					final IMessages msgs = game.global.messages;
 					game.getMessageService().write(
-							msgs.depth(novel.depth, game.extras.getScore(), crash, element.isDead()),
+							msgs.depth(novel.getIdentifier(), game.extras.getScore(), crash, element.isDead()),
 							crash ? Colors.MESSAGES_REDISH : null);
 					final String extraWelcome = msgs.welcome(novel.levelKind);
 					if (extraWelcome != null)
 						game.getMessageService().write(extraWelcome);
 					game.putAllOnScreen();
-					final Achievement a = com.hgames.core.achievements.Achievement.getDepthReach(novel.depth);
+					final Achievement a = com.hgames.core.achievements.Achievement.getDepthReach(novel.getIdentifier());
 					if (a != null)
 						game.ac.recordAchievement(a);
 				}
@@ -406,7 +406,7 @@ public final class GameMoveService<T> implements IGameMoveService<T> {
 		} else {
 			@SuppressWarnings("unchecked")
 			final Level<T> now = (Level<T>) element.getLevel();
-			final int destDepth = now.depth + (down ? 1 : -1);
+			final int destDepth = now.getIdentifier() + (down ? 1 : -1);
 			if (destDepth < Level.STARTING_DEPTH || Level.MAX_DEPTH < destDepth) {
 				Global.errLog(Tags.GAME,
 						"Unexpected state in " + getClass().getSimpleName() + "::tryMove when about to change level");
@@ -433,7 +433,7 @@ public final class GameMoveService<T> implements IGameMoveService<T> {
 						game.getMessageService().write(game.getMessages().comesFromTheStair(element, down));
 					if (Global.DEBUG)
 						Global.infoLog(Tags.GAME, element + " took a stair " + (down ? "down" : "up") + " (depth "
-								+ now.depth + "->" + dest.depth + ")");
+								+ now.getIdentifier() + "->" + dest.getIdentifier() + ")");
 				}
 				if (!destIsScheduled)
 					return TryMoveResult.UNSCHEDULE_ME;
@@ -680,7 +680,7 @@ public final class GameMoveService<T> implements IGameMoveService<T> {
 
 		@SuppressWarnings("unchecked")
 		final Level<T> current = (Level<T>) trigger.getLevel();
-		final int depthNow = current.depth;
+		final int depthNow = current.getIdentifier();
 
 		final int nextDepth = depthNow + (down ? 1 : -1);
 		if (Level.MAX_DEPTH < nextDepth)
@@ -703,7 +703,7 @@ public final class GameMoveService<T> implements IGameMoveService<T> {
 			next = new Level<T>(levelInput, game.lg, game.stable, game.global.detailRNG, nextDepth);
 			/* Should not be null, but helps transitioning */
 			if (toAddToNewDepth != null) {
-				final Integer d = Integer.valueOf(next.depth);
+				final Integer d = Integer.valueOf(next.getIdentifier());
 				addAddables(next, toAddToNewDepth.get(d));
 				toAddToNewDepth.remove(d);
 			}
@@ -849,7 +849,7 @@ public final class GameMoveService<T> implements IGameMoveService<T> {
 				final boolean placed = next.getAddService().addAnimateElementAtOrFallback(game, true, animate,
 						animate.toCoord(), stable, Direction.OUTWARDS, false) != null;
 				if (!placed && Global.DEBUG)
-					Global.infoLog(Tags.GAME, "Could not place monster that fell to depth " + next.depth + ": "
+					Global.infoLog(Tags.GAME, "Could not place monster that fell to depth " + next.getIdentifier() + ": "
 							+ animate + ". About to forget him forever.");
 				continue;
 			}

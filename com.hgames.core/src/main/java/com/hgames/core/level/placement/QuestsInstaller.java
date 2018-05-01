@@ -57,7 +57,7 @@ public class QuestsInstaller extends LevelPlacement {
 			return false;
 
 		final IQuestGenerator qg = lg.getQuestGenerator();
-		final boolean doIt = qg.getQuests(level.depth).contains(QuestKind.CEMETERY);
+		final boolean doIt = qg.getQuests(level.getIdentifier()).contains(QuestKind.CEMETERY);
 
 		if (!doIt)
 			return false;
@@ -71,7 +71,7 @@ public class QuestsInstaller extends LevelPlacement {
 		final int min = GroupKind.SKELETON_GROUP.getMinSize();
 		final int max = GroupKind.SKELETON_GROUP.getMaxSize();
 		/* We want a monsterless cemetery at depth 1, just for the demo */
-		final int nbMonsters = level.depth == 1 ? 0 : stable.between(min, max + 1);
+		final int nbMonsters = level.getIdentifier() == 1 ? 0 : stable.between(min, max + 1);
 
 		final int nbg = grasses.size();
 

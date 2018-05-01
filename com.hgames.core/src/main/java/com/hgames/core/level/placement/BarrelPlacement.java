@@ -58,7 +58,7 @@ public final class BarrelPlacement extends LightLevelPlacement {
 
 		/* Generate barrels randomly */
 
-		int nbSpots = lg.getNumberOfBarrelsSpots(level.depth);
+		int nbSpots = lg.getNumberOfBarrelsSpots(level.getIdentifier());
 		while (0 < nbSpots) {
 			final int howManyBarrels = 1 + stable.nextInt(4);
 			final boolean placed = placeBarrelsSpot(gmap, howManyBarrels, lg.getBarrelKind());

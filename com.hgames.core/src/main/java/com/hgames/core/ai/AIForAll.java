@@ -672,7 +672,7 @@ public abstract class AIForAll<T> extends SkeletalAI<IAnimate> {
 		final IMapCell mc = level == null ? null : level.getMapCellAt(now);
 		if (mc == null)
 			return false;
-		if (level.depth >= destination.depth)
+		if (level.getIdentifier() >= destination.getIdentifier())
 			/* Not willing to go down */
 			return false;
 		switch (mc.getMapCellKind()) {
@@ -681,7 +681,7 @@ public abstract class AIForAll<T> extends SkeletalAI<IAnimate> {
 			final IGameMoveService<T> moves = game.getMoveService();
 			moves.makeMonsterFallToNextLevel(animate, true);
 			if (Global.DEBUG)
-				Global.infoLog(Tags.GAME, animate + " swooped to level " + destination.depth);
+				Global.infoLog(Tags.GAME, animate + " swooped to level " + destination.getIdentifier());
 			return true;
 		case FLOOR:
 		case WALL:
@@ -803,7 +803,7 @@ public abstract class AIForAll<T> extends SkeletalAI<IAnimate> {
 			/* Waterborn monsters do not change level */
 			return null;
 		case FLYER: {
-			final boolean down = level.depth < target.depth;
+			final boolean down = level.getIdentifier() < target.getIdentifier();
 			if (down) {
 				/* Could I swoop through a chasm ? */
 				/*
@@ -862,7 +862,7 @@ public abstract class AIForAll<T> extends SkeletalAI<IAnimate> {
 		}
 		//$FALL-THROUGH$
 		case WALKER: {
-			final boolean down = level.depth < target.depth;
+			final boolean down = level.getIdentifier() < target.getIdentifier();
 			final Coord whereToGo = down ? level.exit : level.start;
 			if (whereToGo == null)
 				/* Should not happen */

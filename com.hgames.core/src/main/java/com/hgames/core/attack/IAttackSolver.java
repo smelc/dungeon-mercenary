@@ -692,7 +692,7 @@ public interface IAttackSolver extends ISkeletalSolver {
 			case CHASM:
 			case FLOOR:
 				Global.infoLog(Tags.GAME,
-						"I was supposed to burn a parchment down at " + c + " in level " + parchmentLevel.depth
+						"I was supposed to burn a parchment down at " + c + " in level " + parchmentLevel.getIdentifier()
 								+ ", but there isn't a wall here. It's likely okay if the level changed recently.");
 				return;
 			case WALL:
@@ -714,7 +714,7 @@ public interface IAttackSolver extends ISkeletalSolver {
 				case TORCH:
 				case VANILLA:
 					Global.infoLog(Tags.GAME,
-							"I was supposed to burn a parchment down at " + c + " in level " + parchmentLevel.depth
+							"I was supposed to burn a parchment down at " + c + " in level " + parchmentLevel.getIdentifier()
 									+ ", but there's this wall: " + wall.getWallKind()
 									+ " here. It's likely okay if the level changed recently.");
 					return;

@@ -691,7 +691,7 @@ public class LightLevelPlacement extends SkeletalPlacement {
 			if (Global.DEBUG)
 				Global.infoLog(Tags.GENERATION, "Placing " + (upOrDown ? "up" : "down") + " stair at " + chosen);
 			assert !level.floors.contains(chosen);
-			level.set(chosen.x, chosen.y, new Stair(StairKind.of(upOrDown, level.depth)));
+			level.set(chosen.x, chosen.y, new Stair(StairKind.of(upOrDown, level.getIdentifier())));
 		}
 
 		return true;

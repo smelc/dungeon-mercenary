@@ -308,7 +308,7 @@ public class GameScreen extends AbstractScreen<Color> {
 					/* Should not happen */
 					level = -1;
 				else {
-					final int depth = current.depth;
+					final int depth = current.getIdentifier();
 					final int third = Level.MAX_DEPTH / 2;
 					if (depth <= third)
 						level = -1;

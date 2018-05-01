@@ -82,7 +82,7 @@ public final class PoisonousAreaEvent<T> extends AttackEvent<T, PoisonousAreaKin
 		if (!game.isBeingScheduled(level)) {
 			assert false;
 			Global.errLog(Tags.SCHEDULING, getClass().getSimpleName() + " should not executed because its level ("
-					+ level.depth + ") isn't being scheduled.");
+					+ level.getIdentifier() + ") isn't being scheduled.");
 			return;
 		}
 

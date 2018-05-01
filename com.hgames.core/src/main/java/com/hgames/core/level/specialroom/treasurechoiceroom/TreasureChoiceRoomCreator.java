@@ -101,7 +101,7 @@ public class TreasureChoiceRoomCreator<T> extends AbstractSpecialRoomCreator<T> 
 			int callIdx) {
 		assert callIdx == 0;
 		final Level<?> level = input.getLevel();
-		final boolean shouldCloseDoors = shouldCloseDoor(level.depth);
+		final boolean shouldCloseDoors = shouldCloseDoor(level.getIdentifier());
 		final IDoor doorToLock; // non-null if a single door that should be locked
 		final Coord doorLocation;
 		if (shouldCloseDoors) {
@@ -148,7 +148,7 @@ public class TreasureChoiceRoomCreator<T> extends AbstractSpecialRoomCreator<T> 
 		items.addAll(itemsInTheRoomAlready);
 		if (0 < itemsToGenerate) {
 			final IItemGenerator iig = input.getItemGenerator();
-			items.addAll(iig.getTreasureRooms(stable, itemsToGenerate, level.depth));
+			items.addAll(iig.getTreasureRooms(stable, itemsToGenerate, level.getIdentifier()));
 		}
 		int i = 0;
 		for (Coord center : ccenters) {
@@ -164,7 +164,7 @@ public class TreasureChoiceRoomCreator<T> extends AbstractSpecialRoomCreator<T> 
 		if (doorToLock != null) {
 			assert doorLocation != null;
 			assert key == null;
-			key = new Key(level.depth);
+			key = new Key(level.getIdentifier());
 			doorToLock.setKey(key);
 			result.addLockedDoor(doorLocation);
 			if (Global.DEBUG)
