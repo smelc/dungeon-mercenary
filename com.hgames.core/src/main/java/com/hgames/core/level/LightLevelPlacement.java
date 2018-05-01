@@ -389,7 +389,7 @@ public class LightLevelPlacement extends SkeletalPlacement {
 	 * @return The number of items removed.
 	 */
 	public int removeItems(Zone zone, boolean dry) {
-		final List<Coord> all = zone.getAll();
+		final List<Coord> all = zone.getAll(false);
 		final int sz = all.size();
 		int result = 0;
 		for (int i = 0; i < sz; i++) {

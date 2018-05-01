@@ -95,7 +95,7 @@ public final class PoisonousAreaEvent<T> extends AttackEvent<T, PoisonousAreaKin
 		if (triggers == null)
 			triggers = new BitSet();
 		final IRNG stable = game.getStableRNG();
-		final List<Coord> coords = zone.getAll();
+		final List<Coord> coords = zone.getAll(false);
 		final int proba = area.getPoisonousAreaKind().getTriggerProbability();
 		for (int i = 0; i < zsz; i++) {
 			if (stable.nextInt(101) <= proba)

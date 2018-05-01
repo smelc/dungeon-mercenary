@@ -263,7 +263,7 @@ public class DefendedRewardCreator<T> extends AbstractSpecialRoomCreator<T> {
 	 */
 	private /* @Nullable */ Coord getRewardPosition(Level<?> level, Zone zone, Coord doorway) {
 		DP_CELL.clear();
-		final List<Coord> cells = zone.getAll();
+		final List<Coord> cells = zone.getAll(false);
 		final int sz = cells.size();
 		for (int i = 0; i < sz; i++) {
 			final Coord cell = cells.get(i);
@@ -280,7 +280,7 @@ public class DefendedRewardCreator<T> extends AbstractSpecialRoomCreator<T> {
 
 	private boolean placeBenchs(SpecialRoomCreatorInput input, Zone zone, Coord doorway, Coord reward) {
 		final Level<?> level = input.getLevel();
-		final List<Coord> cells = zone.getAll();
+		final List<Coord> cells = zone.getAll(false);
 		final int sz = cells.size();
 		final Coord inBetweenDoorAndReward = doorway.between(reward);
 		final HPool pool = input.getPool();
@@ -404,7 +404,7 @@ public class DefendedRewardCreator<T> extends AbstractSpecialRoomCreator<T> {
 		final Level<?> level = input.getLevel();
 		final ILevelAddService<?> addService = level.getAddService();
 		final ArrayList<Coord> zone = pool.obtainALC();
-		zone.addAll(candidate.getAll());
+		zone.addAll(candidate.getAll(false));
 		stable.shuffleInPlace(zone);
 		try {
 			nextDefender: for (int i = 0; i < nbd; i++) {

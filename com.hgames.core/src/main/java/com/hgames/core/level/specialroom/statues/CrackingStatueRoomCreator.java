@@ -216,7 +216,7 @@ public class CrackingStatueRoomCreator<T> extends AbstractSpecialRoomCreator<T> 
 			/* So that statues can be adjacent */
 			splacement.addAllowedNeighbor(WallKind.STATUE);
 			try {
-				coords.addAll(inside.getAll());
+				coords.addAll(inside.getAll(false));
 				stable.shuffleInPlace(coords);
 				final int nbc = coords.size();
 				for (int i = 0; i < nbc; i++) {
@@ -237,7 +237,7 @@ public class CrackingStatueRoomCreator<T> extends AbstractSpecialRoomCreator<T> 
 						scoords.add(statues.get(j).toCoord());
 					assert scoords.size() == nbs;
 					final IEventHandler<T> eventHandler = new CrackStatueEventHandler<T>(scoords, null,
-							Lists.newArrayList(candidate.getAll()));
+							candidate.getAll(true));
 					if (Global.DEBUG)
 						Global.infoLog(Tags.GENERATION,
 								"Placed " + nbs + " gargoyle" + (nbs == 1 ? "" : "s") + " at " + scoords);

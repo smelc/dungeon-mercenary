@@ -90,7 +90,7 @@ public class VampireCrossRoomCreator<T> extends AbstractSpecialRoomCreator<T> {
 		final List<Coord> crossExtremities = getCrossAt(center, true);
 		assert new HashSet<Coord>(crossExtremities).size() == crossExtremities.size();
 		final SpecialRoomCreatorResult<T> result = new SpecialRoomCreatorResult<T>(candidate, true, true,
-				new VampireCrossEventHandler<T>(new HashSet<Coord>(cross.getAll()), crossExtremities), null);
+				new VampireCrossEventHandler<T>(new HashSet<Coord>(cross.getAll(false)), crossExtremities), null);
 		result.addRedCarpetZone(cross);
 		return result;
 	}

@@ -118,7 +118,7 @@ public final class Wandering {
 			possibleCells = current.getWalkables(monster.getMonsterKind().toMoverKind());
 		} else {
 			/* Honor the zone */
-			possibleCells = zone.getAll();
+			possibleCells = zone.getAll(false);
 		}
 
 		while (frustration < 32) {

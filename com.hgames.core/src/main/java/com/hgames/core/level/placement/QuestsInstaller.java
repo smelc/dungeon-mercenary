@@ -103,7 +103,7 @@ public class QuestsInstaller extends LevelPlacement {
 			/* Not large enough */
 			return false;
 
-		final List<Coord> availables = grass.getAll();
+		final List<Coord> availables = grass.getAll(false);
 		int nbm = 0;
 
 		final MKind mkind = MKind.SKELETON;

@@ -126,7 +126,7 @@ public final class PrisonerRoomCreator<T> extends AbstractSpecialRoomCreator<T> 
 		final ILevelAddService<?> addService = level.getAddService();
 		/* First modification takes place here, if 'placed' is true */
 		final boolean placed = addService.addAnimateElementAtOrFallback(null, true, prisoner, zone.getCenter(), stable,
-				zone.getAll(), /* shouldn't matter */ false, false) != null;
+				zone.getAll(false), /* shouldn't matter */ false, false) != null;
 		if (!placed)
 			return null;
 

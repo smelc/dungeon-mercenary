@@ -952,7 +952,7 @@ public abstract class AIForAll<T> extends SkeletalAI<IAnimate> {
 		assert animate.getMonsterKind().toMoverKind() == MoverKind.FLYER;
 		final Coord start = animate.toCoord();
 		final Level<?> level = animate.getLevel();
-		final List<Coord> coords = chasm.getAll();
+		final List<Coord> coords = chasm.getAll(false);
 		if (start == null || level == null || coords == null) {
 			assert false;
 			return null;

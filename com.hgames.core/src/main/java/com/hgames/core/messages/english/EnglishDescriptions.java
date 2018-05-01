@@ -197,14 +197,14 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 		}
 		result.addEmptyLine();
 
-		result.addText("This forge can ");
+		result.addText("First, this forge can ");
 		result.addColoredText("transform", pos);
 		result.addText(" any runic into a ");
 		result.addColoredText("boost runic", pos);
 		result.addText(".");
 		result.addEmptyLine();
 
-		result.addText("Because this forge is a");
+		result.addText("Second, because this forge is a");
 		switch (fk) {
 		case DWARF_FORGE:
 			result.addColoredText(" dwarf", fkc);
@@ -217,7 +217,7 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 			result.addColoredText(" human", fkc);
 			break;
 		}
-		result.addText(" forge, it can transmute any of the following runics: ");
+		result.addText(" forge, it can transmute any of the following branded runics: ");
 		final List<RunicKind> domain = new ArrayList<RunicKind>(ForgeKind.getDomain(fk));
 		final int nb = domain.size();
 		for (int i = 0; i < nb; i++) {

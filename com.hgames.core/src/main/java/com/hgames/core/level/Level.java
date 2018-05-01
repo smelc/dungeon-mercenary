@@ -1669,7 +1669,7 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 				if (border != null)
 					/* Reset */
 					border.clear();
-				border = DungeonUtility.border(gchasms.get(i).getAll(), border);
+				border = DungeonUtility.border(gchasms.get(i).getAll(false), border);
 				final int bsz = border.size();
 				for (int j = 0; j < bsz; j++) {
 					final Coord c = border.get(j);
@@ -1925,7 +1925,7 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 		if (redCarpetBG == null || redCarpetBG.isEmpty())
 			/* Cannot do */
 			return false;
-		final List<Coord> all = z.getAll();
+		final List<Coord> all = z.getAll(false);
 		final int bound = all.size();
 		for (int i = 0; i < bound; i++) {
 			final Coord c = all.get(i);

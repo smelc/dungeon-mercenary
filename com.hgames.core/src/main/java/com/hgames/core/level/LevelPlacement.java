@@ -385,7 +385,7 @@ public class LevelPlacement extends LightLevelPlacement {
 			if (mandatoryPath != null && Zones.containsAny(zone, mandatoryPath))
 				/* Room is on mandatory path. Skip it. */
 				continue;
-			final List<Coord> all = zone.getAll();
+			final List<Coord> all = zone.getAll(false);
 			if (!canPlaceWalkersIn(initial, 1, all, movek))
 				continue;
 			/* Let's do it */
@@ -704,7 +704,7 @@ public class LevelPlacement extends LightLevelPlacement {
 			final int nbz = possibleZones.size();
 			for (int z = 0; z < nbz; z++) {
 				final Zone zone = possibleZones.get(z);
-				final List<Coord> cells = zone.getAll();
+				final List<Coord> cells = zone.getAll(false);
 				for (Coord p : stable.getRandomStartIterable(cells)) {
 					final IMapCell sge = level.getMapCellAt(p);
 					if (!sge.canPutAnimate(initial, movek, false))
@@ -1104,7 +1104,7 @@ public class LevelPlacement extends LightLevelPlacement {
 			boolean queenOrKing, boolean mustBeAbandoned, ByRef<Zone> redCarpetZone, Collection<IAnimate> acc) {
 		if (Global.DEBUG)
 			Global.infoLog(Tags.GENERATION, "Starting to generate a goblin throne room at " + room);
-		final List<Coord> throneFloor = new ArrayList<Coord>(room.getAll());
+		final List<Coord> throneFloor = room.getAll(true);
 		/* Place the pillars */
 		final Rectangle inside = Rectangle.Utils.shrink(room);
 		final Direction open = stable.getRandomElement(Direction.CARDINALS);

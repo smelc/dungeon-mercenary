@@ -229,7 +229,7 @@ public class TreasureChoiceRoomCreator<T> extends AbstractSpecialRoomCreator<T> 
 		assert buffer.isEmpty();
 		assert 0 <= remainingTrials;
 		final Dungeon dungeon = level.getMapService().getDungeon();
-		final ArrayList<Coord> shuffle;
+		final List<Coord> shuffle;
 		if (0 == remainingTrials) {
 			/* Last chance, try a less random algorithm, that has more chances to succeed */
 			final Rectangle rect;
@@ -245,8 +245,8 @@ public class TreasureChoiceRoomCreator<T> extends AbstractSpecialRoomCreator<T> 
 				shuffle.add(Rectangle.Utils.getCorner(rect, dir));
 			stable.shuffleInPlace(shuffle);
 		} else {
-			shuffle = new ArrayList<Coord>(candidate.size());
-			stable.shuffle(candidate.getAll(), shuffle);
+			shuffle = candidate.getAll(true);
+			stable.shuffleInPlace(shuffle);
 		}
 		shuffle.removeAll(Dungeons.getDoorways(dungeon, candidate, null, false));
 		final int sz = shuffle.size();
@@ -278,7 +278,7 @@ public class TreasureChoiceRoomCreator<T> extends AbstractSpecialRoomCreator<T> 
 
 	/** Adds to {@code acc} all items in {@code zone}. */
 	private static void addItems(Level<?> level, Zone zone, List<Item> acc) {
-		final List<Coord> coords = zone.getAll();
+		final List<Coord> coords = zone.getAll(false);
 		final int nbc = coords.size();
 		for (int i = 0; i < nbc; i++) {
 			final Coord c = coords.get(i);
@@ -353,7 +353,7 @@ public class TreasureChoiceRoomCreator<T> extends AbstractSpecialRoomCreator<T> 
 	}
 
 	private static Zone buildRedCarpetZone(Zone candidate, Set<Coord> items) {
-		final List<Coord> all = candidate.getAll();
+		final List<Coord> all = candidate.getAll(false);
 		final int nba = all.size();
 		final List<Coord> redCarpet = new ArrayList<Coord>(Math.max(0, nba - items.size()));
 		for (int i = 0; i < nba; i++) {
