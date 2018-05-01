@@ -5,15 +5,16 @@ import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.hgames.core.Global;
 import com.hgames.gdx.closed.GDXGame;
 import com.hgames.rhogue.Tags;
+import com.hgames.rhogue.level.ILevelIdentifier;
 
 import squidpony.ColoredStringList;
 
 /**
  * @author smelC
  */
-public class YouCannotDiveIntoTheDepthsPanel extends AffirmationPanel {
+public class YouCannotDiveIntoTheDepthsPanel<I extends ILevelIdentifier> extends AffirmationPanel<I> {
 
-	public YouCannotDiveIntoTheDepthsPanel(GDXGame game, BitmapFont font) {
+	public YouCannotDiveIntoTheDepthsPanel(GDXGame<I> game, BitmapFont font) {
 		super(game, font);
 
 		final ColoredStringList<Color> textList = ColoredStringList.create();

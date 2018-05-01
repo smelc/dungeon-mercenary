@@ -11,14 +11,15 @@ import com.hgames.core.grid.Constants;
 import com.hgames.core.gridelement.IAnimate;
 import com.hgames.core.gridelement.wall.Forge;
 import com.hgames.core.item.IRunic;
+import com.hgames.core.item.IRunic.RunicKind;
 import com.hgames.core.item.Item;
 import com.hgames.core.item.ItemPresenter;
-import com.hgames.core.item.IRunic.RunicKind;
 import com.hgames.core.messages.IMessages;
 import com.hgames.gdx.closed.GDXGame;
 import com.hgames.gdx.closed.MenusManager;
 import com.hgames.lib.collection.multiset.EnumMultiset;
 import com.hgames.rhogue.Tags;
+import com.hgames.rhogue.level.ILevelIdentifier;
 
 import squidpony.ColoredStringList;
 import squidpony.panel.IColoredString;
@@ -31,13 +32,13 @@ import squidpony.panel.IColoredString;
  * @see ForgePanel The panel opening this panel
  * @see TransmuteSecondPanel The panel that this panel opens
  */
-public final class TransmuteFirstPanel extends StuffPanel {
+public final class TransmuteFirstPanel<I extends ILevelIdentifier> extends StuffPanel<I> {
 
 	protected final Forge forge;
 	protected final IAnimate player;
 	protected final List<RunicKind> transmutable;
 
-	public TransmuteFirstPanel(GDXGame game, IAnimate player, Forge forge,
+	public TransmuteFirstPanel(GDXGame<I> game, IAnimate player, Forge forge,
 			EnumMultiset<RunicKind> transmutableRunics) {
 		super(game, null);
 		this.forge = forge;
@@ -82,7 +83,7 @@ public final class TransmuteFirstPanel extends StuffPanel {
 
 	@Override
 	protected void cancel() {
-		final MenusManager mm = game.getMenusManager();
+		final MenusManager<?> mm = game.getMenusManager();
 		/* Close me, reopen parent */
 		mm.closeAnyMenu();
 		mm.openForgeMenu(player, forge);
@@ -116,10 +117,10 @@ public final class TransmuteFirstPanel extends StuffPanel {
 			return;
 
 		final RunicKind toTransmute = transmutable.get(j);
-		final MenusManager mm = game.getMenusManager();
+		final MenusManager<?> mm = game.getMenusManager();
 		mm.closeAnyMenu();
 
-		final TransmuteSecondPanel tsp = new TransmuteSecondPanel(game, player, forge, toTransmute);
+		final TransmuteSecondPanel<I> tsp = new TransmuteSecondPanel<I>(game, player, forge, toTransmute);
 
 		mm.openMenuAtMapTopWhat(tsp, true, true);
 	}

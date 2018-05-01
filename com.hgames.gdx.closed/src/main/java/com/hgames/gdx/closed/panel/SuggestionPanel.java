@@ -9,7 +9,7 @@ import com.hgames.gdx.closed.GDXGame;
  */
 public final class SuggestionPanel extends ConcreteTextPanel {
 
-	public SuggestionPanel(GDXGame game) {
+	public SuggestionPanel(GDXGame<?> game) {
 		super(game, false, PanelKind.OTHER);
 
 		final HColorCenter<Color> hcc = game.getColorCenter();

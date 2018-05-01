@@ -19,6 +19,7 @@ import com.hgames.gdx.Disposables;
 import com.hgames.gdx.actor.ActorLiner;
 import com.hgames.gdx.actor.FixedWidthTextActor;
 import com.hgames.gdx.closed.assets.HAssetManager;
+import com.hgames.rhogue.level.ILevelIdentifier;
 
 import squidpony.ColoredStringList;
 import squidpony.IColorCenter;
@@ -31,7 +32,7 @@ import squidpony.squidgrid.gui.gdx.UIUtil.YMoveKind;
 /**
  * @author smelC
  */
-public class AchievementsScreen extends ScrollPaneScreen<Color, VerticalGroup> {
+public class AchievementsScreen<I extends ILevelIdentifier> extends ScrollPaneScreen<Color, VerticalGroup> {
 
 	protected final EnumSet<Achievement> achieveds;
 	protected final IMarkup<Color> markup = new GDXMarkup();
@@ -157,12 +158,12 @@ public class AchievementsScreen extends ScrollPaneScreen<Color, VerticalGroup> {
 
 	@Override
 	protected AbstractScreen<Color> getNext0() {
-		return new StartupScreen(toScreenInput());
+		return new StartupScreen<I>(toScreenInput());
 	}
 
 	@Override
 	protected AbstractScreen<Color> getNextAfterResize() {
-		return new AchievementsScreen(toScreenInput(), achieveds);
+		return new AchievementsScreen<I>(toScreenInput(), achieveds);
 	}
 
 	@Override

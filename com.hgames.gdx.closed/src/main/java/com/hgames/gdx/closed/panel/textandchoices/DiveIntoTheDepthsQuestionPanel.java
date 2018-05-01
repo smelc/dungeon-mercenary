@@ -6,6 +6,7 @@ import com.hgames.core.Global;
 import com.hgames.core.gridelement.IAnimate;
 import com.hgames.gdx.closed.GDXGame;
 import com.hgames.rhogue.Tags;
+import com.hgames.rhogue.level.ILevelIdentifier;
 
 import squidpony.ColoredStringList;
 import squidpony.squidgrid.Direction;
@@ -13,12 +14,12 @@ import squidpony.squidgrid.Direction;
 /**
  * @author smelC
  */
-public class DiveIntoTheDepthsQuestionPanel extends YesNoPanel {
+public class DiveIntoTheDepthsQuestionPanel<I extends ILevelIdentifier> extends YesNoPanel<I> {
 
 	protected final IAnimate jumper;
 	protected final Direction jumpingDir;
 
-	public DiveIntoTheDepthsQuestionPanel(GDXGame game, BitmapFont font, IAnimate animate, Direction dir) {
+	public DiveIntoTheDepthsQuestionPanel(GDXGame<I> game, BitmapFont font, IAnimate animate, Direction dir) {
 		super(game, font);
 
 		this.jumper = animate;

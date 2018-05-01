@@ -18,6 +18,7 @@ import com.hgames.gdx.closed.GDXGame;
 import com.hgames.gdx.closed.MenusManager;
 import com.hgames.rhogue.Tags;
 import com.hgames.rhogue.game.IMessageService;
+import com.hgames.rhogue.level.ILevelIdentifier;
 
 import squidpony.panel.IColoredString;
 
@@ -26,7 +27,7 @@ import squidpony.panel.IColoredString;
  * 
  * @author smelC
  */
-public class UnequipPanel extends InGameMenu {
+public class UnequipPanel<I extends ILevelIdentifier> extends InGameMenu<I> {
 
 	protected final IAnimate ae;
 	protected final Item toEquip;
@@ -39,7 +40,7 @@ public class UnequipPanel extends InGameMenu {
 	 *            The player that must unequip something.
 	 * @param toEquip
 	 */
-	public UnequipPanel(GDXGame game, IAnimate ae, Item toEquip) {
+	public UnequipPanel(GDXGame<I> game, IAnimate ae, Item toEquip) {
 		super(game);
 
 		this.ae = ae;
@@ -121,7 +122,7 @@ public class UnequipPanel extends InGameMenu {
 
 	@Override
 	protected void cancel() {
-		final MenusManager mm = game.getMenusManager();
+		final MenusManager<I> mm = game.getMenusManager();
 		/* Close me */
 		mm.closeUnequipMenu();
 		/* Open previous menu */

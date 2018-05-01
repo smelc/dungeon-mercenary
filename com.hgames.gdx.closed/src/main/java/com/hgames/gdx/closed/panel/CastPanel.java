@@ -16,6 +16,7 @@ import com.hgames.gdx.closed.GDXGame;
 import com.hgames.gdx.closed.panel.itempanel.SpellCastingSolver;
 import com.hgames.lib.color.IColor;
 import com.hgames.rhogue.Tags;
+import com.hgames.rhogue.level.ILevelIdentifier;
 
 import squidpony.ColoredStringList;
 import squidpony.panel.IColoredString;
@@ -23,12 +24,12 @@ import squidpony.panel.IColoredString;
 /**
  * @author smelC
  */
-public final class CastPanel extends StuffPanel {
+public final class CastPanel<I extends ILevelIdentifier> extends StuffPanel<I> {
 
 	private final IAnimate player;
 	private final List<Spell> spells;
 
-	public CastPanel(GDXGame game, IAnimate player) {
+	public CastPanel(GDXGame<I> game, IAnimate player) {
 		super(game, null);
 
 		this.player = player;

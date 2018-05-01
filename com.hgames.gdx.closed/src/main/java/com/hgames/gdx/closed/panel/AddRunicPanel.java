@@ -18,6 +18,7 @@ import com.hgames.core.item.ItemWithRunics;
 import com.hgames.core.messages.IMessages;
 import com.hgames.gdx.closed.GDXGame;
 import com.hgames.rhogue.Tags;
+import com.hgames.rhogue.level.ILevelIdentifier;
 
 import squidpony.panel.IColoredString;
 
@@ -26,7 +27,7 @@ import squidpony.panel.IColoredString;
  * 
  * @author smelC
  */
-public class AddRunicPanel extends AbstractAddRunicPanel {
+public class AddRunicPanel<I extends ILevelIdentifier> extends AbstractAddRunicPanel<I> {
 
 	protected final List<ItemWithRunics> applicable;
 	protected final boolean inventoryPanelRoot;
@@ -37,7 +38,7 @@ public class AddRunicPanel extends AbstractAddRunicPanel {
 	 *            The player picking up {@code toPut}.
 	 * @param toPut
 	 */
-	public AddRunicPanel(GDXGame game, IAnimate player, IRunic toPut, boolean inventoryPanelRoot) {
+	public AddRunicPanel(GDXGame<I> game, IAnimate player, IRunic toPut, boolean inventoryPanelRoot) {
 		super(game, player, toPut);
 
 		this.applicable = player.getInventory().getItemsEligibleToRune(toPut.getRunicKind());

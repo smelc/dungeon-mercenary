@@ -17,18 +17,19 @@ import com.hgames.gdx.closed.GDXGame;
 import com.hgames.gdx.closed.item.GDXAltarSolver;
 import com.hgames.lib.collection.list.Lists;
 import com.hgames.rhogue.Tags;
+import com.hgames.rhogue.level.ILevelIdentifier;
 
 import squidpony.panel.IColoredString;
 
 /**
  * @author smelC
  */
-public final class AltarPanel extends StuffPanel {
+public final class AltarPanel<I extends ILevelIdentifier> extends StuffPanel<I> {
 
 	protected final IAnimate player;
 	protected final Altar altar;
 
-	public AltarPanel(GDXGame game, IAnimate player, Altar altar) {
+	public AltarPanel(GDXGame<I> game, IAnimate player, Altar altar) {
 		super(game, null);
 
 		this.player = player;
@@ -72,7 +73,7 @@ public final class AltarPanel extends StuffPanel {
 		case 1:
 			/* On the way to activation */
 			if (!player.isDead())
-				new GDXAltarSolver(game, player, altar).solve();
+				new GDXAltarSolver<I>(game, player, altar).solve();
 			break;
 		case 2:
 			/* Description */

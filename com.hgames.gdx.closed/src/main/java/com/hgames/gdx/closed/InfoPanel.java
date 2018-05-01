@@ -19,7 +19,7 @@ import squidpony.squidgrid.gui.gdx.LinesPanel;
  */
 public class InfoPanel<T extends Color> extends LinesPanel<T> {
 
-	protected final GDXGame game;
+	protected final GDXGame<?> game;
 	protected HColorCenter<T> hcc;
 
 	protected IColoredString<T> lastMerge = null;
@@ -30,7 +30,7 @@ public class InfoPanel<T extends Color> extends LinesPanel<T> {
 	 * @param height
 	 *            The desired pixel height.
 	 */
-	public InfoPanel(GDXGame game, IMarkup<T> markup, HColorCenter<T> hcc, BitmapFont font, float height) {
+	public InfoPanel(GDXGame<?> game, IMarkup<T> markup, HColorCenter<T> hcc, BitmapFont font, float height) {
 		super(markup, font, LinesPanel.computeMaxLines(font, height));
 		this.game = game;
 		this.hcc = hcc;

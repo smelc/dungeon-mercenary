@@ -23,9 +23,9 @@ import squidpony.panel.IColoredString;
  */
 public final class ResumeSaveQuitPanel extends ConcreteHTextMenu {
 
-	private final GDXGame game;
+	private final GDXGame<?> game;
 
-	public ResumeSaveQuitPanel(GDXGame game) {
+	public ResumeSaveQuitPanel(GDXGame<?> game) {
 		super(game, game.getSizeManager().screenPixelsWidth, game.getSizeManager().screenPixelsHeight);
 		this.game = game;
 

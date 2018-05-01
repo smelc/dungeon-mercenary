@@ -4,28 +4,29 @@ import com.badlogic.gdx.graphics.Color;
 import com.hgames.core.Utils;
 import com.hgames.core.color.HColorCenter;
 import com.hgames.core.gridelement.IAnimate;
+import com.hgames.core.item.Item.WeaponOrShieldActionKind;
 import com.hgames.core.item.ItemSolver;
 import com.hgames.core.item.ItemWithRunics;
-import com.hgames.core.item.Item.WeaponOrShieldActionKind;
 import com.hgames.core.messages.IMessages;
 import com.hgames.gdx.closed.GDXGame;
 import com.hgames.gdx.closed.solvers.GdxWeaponOrShieldSolver;
 import com.hgames.lib.color.IColor;
+import com.hgames.rhogue.level.ILevelIdentifier;
 
 import squidpony.panel.IColoredString;
 
 /**
  * @author smelC
  */
-public abstract class WeaponOrShieldItemPanel<T extends ItemWithRunics>
-		extends ItemPanel<T, WeaponOrShieldActionKind> {
+public abstract class WeaponOrShieldItemPanel<I extends ILevelIdentifier, T extends ItemWithRunics>
+		extends ItemPanel<I, T, WeaponOrShieldActionKind> {
 
-	protected WeaponOrShieldItemPanel(GDXGame game, IAnimate player, T item,
+	protected WeaponOrShieldItemPanel(GDXGame<I> game, IAnimate player, T item,
 			boolean reopenInventoryAtCancel) {
 		this(game, player, item, actions(player.getInventory().isEquipped(item)), reopenInventoryAtCancel);
 	}
 
-	protected WeaponOrShieldItemPanel(GDXGame game, IAnimate player, T item,
+	protected WeaponOrShieldItemPanel(GDXGame<I> game, IAnimate player, T item,
 			WeaponOrShieldActionKind[] actions, boolean reopenInventoryAtCancel) {
 		super(game, player, item, actions, reopenInventoryAtCancel);
 	}

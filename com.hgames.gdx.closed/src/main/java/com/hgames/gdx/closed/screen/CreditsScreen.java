@@ -7,6 +7,7 @@ import com.badlogic.gdx.scenes.scene2d.InputEvent;
 import com.hgames.core.color.HColorCenter;
 import com.hgames.core.messages.IDescriptions;
 import com.hgames.gdx.closed.input.UniformInputListener;
+import com.hgames.rhogue.level.ILevelIdentifier;
 
 import squidpony.ColoredStringList;
 import squidpony.panel.IColoredString;
@@ -14,7 +15,7 @@ import squidpony.panel.IColoredString;
 /**
  * @author smelC
  */
-public class CreditsScreen extends TextScreen {
+public class CreditsScreen<I extends ILevelIdentifier> extends TextScreen {
 
 	public CreditsScreen(com.hgames.gdx.closed.screen.AbstractScreen.ScreenInput<Color> si) {
 		super(si, buildCredits(si.colorCenter));
@@ -22,12 +23,12 @@ public class CreditsScreen extends TextScreen {
 
 	@Override
 	protected AbstractScreen<Color> getNext0() {
-		return new StartupScreen(toScreenInput());
+		return new StartupScreen<I>(toScreenInput());
 	}
 
 	@Override
 	protected AbstractScreen<Color> getNextAfterResize() {
-		return new CreditsScreen(toScreenInput());
+		return new CreditsScreen<I>(toScreenInput());
 	}
 
 	@Override

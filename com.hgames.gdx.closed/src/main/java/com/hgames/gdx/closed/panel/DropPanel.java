@@ -18,6 +18,7 @@ import com.hgames.core.ui.ToggableMenu;
 import com.hgames.gdx.closed.GDXGame;
 import com.hgames.lib.color.IColor;
 import com.hgames.rhogue.Tags;
+import com.hgames.rhogue.level.ILevelIdentifier;
 
 import squidpony.ColoredStringList;
 import squidpony.panel.IColoredString;
@@ -25,12 +26,12 @@ import squidpony.panel.IColoredString;
 /**
  * @author smelC
  */
-public final class DropPanel extends StuffPanel {
+public final class DropPanel<I extends ILevelIdentifier> extends StuffPanel<I> {
 
 	private final IAnimate player;
 	private final List<Item> toDrop;
 
-	public DropPanel(GDXGame game, IAnimate player) {
+	public DropPanel(GDXGame<I> game, IAnimate player) {
 		super(game, null);
 
 		this.player = player;

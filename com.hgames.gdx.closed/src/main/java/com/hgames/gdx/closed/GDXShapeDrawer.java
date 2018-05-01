@@ -17,11 +17,11 @@ import squidpony.squidmath.Coord;
  */
 public class GDXShapeDrawer implements IShapeDrawer {
 
-	protected final GDXGame game;
+	protected final GDXGame<?> game;
 
 	protected ShapeRenderer renderer;
 
-	public GDXShapeDrawer(GDXGame game) {
+	public GDXShapeDrawer(GDXGame<?> game) {
 		this.game = game;
 	}
 

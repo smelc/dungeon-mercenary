@@ -13,6 +13,7 @@ import com.hgames.core.item.inventory.InventoryEquipResult;
 import com.hgames.core.messages.IMessages;
 import com.hgames.gdx.closed.GDXGame;
 import com.hgames.rhogue.game.IMessageService;
+import com.hgames.rhogue.level.ILevelIdentifier;
 
 import squidpony.ColoredStringList;
 
@@ -22,13 +23,13 @@ import squidpony.ColoredStringList;
  * 
  * @author smelC
  */
-public final class UnequipNeedPanel extends YesNoPanel {
+public final class UnequipNeedPanel<I extends ILevelIdentifier> extends YesNoPanel<I> {
 
 	protected final IAnimate animate;
 	protected List<ItemWithRunics> toUnequip;
 	protected final Item toEquipInCaseOfYes;
 
-	public UnequipNeedPanel(GDXGame game, BitmapFont font, IAnimate animate, List<ItemWithRunics> toUnequip,
+	public UnequipNeedPanel(GDXGame<I> game, BitmapFont font, IAnimate animate, List<ItemWithRunics> toUnequip,
 			/* @Nullable */ ItemWithRunics toEquipInCaseOfYes) {
 		super(game, font);
 		this.animate = animate;

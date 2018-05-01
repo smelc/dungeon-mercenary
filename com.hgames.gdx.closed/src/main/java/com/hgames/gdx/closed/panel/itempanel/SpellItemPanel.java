@@ -9,13 +9,14 @@ import com.hgames.core.item.spell.Spell;
 import com.hgames.core.item.spell.Spell.SpellActionKind;
 import com.hgames.core.messages.IMessages;
 import com.hgames.gdx.closed.GDXGame;
+import com.hgames.rhogue.level.ILevelIdentifier;
 
 /**
  * @author smelC
  */
-public class SpellItemPanel extends ItemWithRunicsPanel<Spell, SpellActionKind> {
+public class SpellItemPanel<I extends ILevelIdentifier> extends ItemWithRunicsPanel<I, Spell, SpellActionKind> {
 
-	public SpellItemPanel(GDXGame game, IAnimate player, Spell item, boolean reopenInventoryAtCancel) {
+	public SpellItemPanel(GDXGame<I> game, IAnimate player, Spell item, boolean reopenInventoryAtCancel) {
 		super(game, player, item, SpellActionKind.values(), reopenInventoryAtCancel);
 	}
 
@@ -61,8 +62,8 @@ public class SpellItemPanel extends ItemWithRunicsPanel<Spell, SpellActionKind> 
 	}
 
 	@Override
-	protected ItemPanel<Spell, SpellActionKind> recreate() {
-		return new SpellItemPanel(game, player, item, reopenInventoryAtCancel);
+	protected ItemPanel<I, Spell, SpellActionKind> recreate() {
+		return new SpellItemPanel<I>(game, player, item, reopenInventoryAtCancel);
 	}
 
 }

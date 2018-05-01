@@ -48,6 +48,7 @@ import com.hgames.lib.collection.pair.Pair;
 import com.hgames.rhogue.Tags;
 import com.hgames.rhogue.game.IMessageService;
 import com.hgames.rhogue.game.IPlayerService;
+import com.hgames.rhogue.level.ILevelIdentifier;
 
 import squidpony.ColoredStringList;
 import squidpony.squidgrid.Direction;
@@ -62,7 +63,7 @@ import squidpony.squidmath.Coord;
  */
 public class GameInputProcessor implements InputProcessor {
 
-	protected final GDXGame game;
+	protected final GDXGame<?> game;
 	protected final IKeysInterpretation ki;
 	private final CurrentlyMoving currentlyMoving;
 
@@ -76,7 +77,7 @@ public class GameInputProcessor implements InputProcessor {
 	 * @param ki
 	 *            How to interpret key events.
 	 */
-	public GameInputProcessor(GDXGame game, IKeysInterpretation ki) {
+	public GameInputProcessor(GDXGame<?> game, IKeysInterpretation ki) {
 		this.game = game;
 		this.ki = ki;
 		this.currentlyMoving = new CurrentlyMoving();
@@ -190,7 +191,7 @@ public class GameInputProcessor implements InputProcessor {
 		if (tryContinueOrCancelCommand(character))
 			return true;
 
-		final MenusManager mm = game.getMenusManager();
+		final MenusManager<?> mm = game.getMenusManager();
 		final boolean someCapturingMenu = mm.isSomeCapturingMenuOpen();
 
 		final Direction d = ki.getDirection(character);
@@ -410,7 +411,7 @@ public class GameInputProcessor implements InputProcessor {
 	}
 
 	private boolean toggleMenu(ToggableMenu tp, char character, boolean lost, boolean openOnlyWhenNotLost) {
-		final MenusManager mm = game.getMenusManager();
+		final MenusManager<?> mm = game.getMenusManager();
 		final boolean someMenu = mm.isSomeMenuOpen();
 		if (Arrays.contains(ki.getShortcuts(tp.toAction()), character) && (!someMenu || mm.isToggableMenuOpen(tp))) {
 			if (mm.isToggableMenuOpen(tp)) {
@@ -724,7 +725,7 @@ public class GameInputProcessor implements InputProcessor {
 	 *            The spell to switch to.
 	 * @return Whether it was handled
 	 */
-	public static boolean handleSpellSelection(GDXGame game, /* @Nullable */ Spell spell) {
+	public static boolean handleSpellSelection(GDXGame<?> game, /* @Nullable */ Spell spell) {
 		if (spell == null || spell.isBlank())
 			return false;
 
@@ -782,7 +783,7 @@ public class GameInputProcessor implements InputProcessor {
 	}
 
 	/** @return Whether it was handled */
-	public static boolean resolvePathChoosingMode(GDXGame game) {
+	public static <I extends ILevelIdentifier> boolean resolvePathChoosingMode(GDXGame<I> game) {
 		final PathChoosingMode throwMode = game.getThrowMode();
 		final PathChoosingSolver solver = throwMode == null ? null : throwMode.getSolver();
 		if (throwMode == null || solver == null) {
@@ -797,7 +798,7 @@ public class GameInputProcessor implements InputProcessor {
 		final IAnimate target = UnsafeMapCell.getWalker(doer.getLevel().getMapCellAt(impactPoint));
 		if (target != null && solver.requiresConfirmationWhenAppliedAt(target) && source instanceof DistanceItem) {
 			/* Ask confirmation */
-			final YesNoPanel panel = new YesNoPanel(game, game.getSerifFont(SerifFontUser.IN_GAME_MENU)) {
+			final YesNoPanel<I> panel = new YesNoPanel<I>(game, game.getSerifFont(SerifFontUser.IN_GAME_MENU)) {
 				@Override
 				protected void yes() {
 					close(true);

@@ -5,6 +5,7 @@ import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.math.MathUtils;
 import com.hgames.core.Future;
 import com.hgames.core.Utils;
+import com.hgames.rhogue.level.ILevelIdentifier;
 
 import squidpony.squidgrid.gui.gdx.UIUtil.CornerStyle;
 
@@ -20,7 +21,7 @@ import squidpony.squidgrid.gui.gdx.UIUtil.CornerStyle;
  * A subtype of AbstractMenuScreen, because we display a single centered line.
  * It's easier to do it as a fake menu than being a subtype of TextScreen.
  */
-public abstract class AbstractLoadingScreen<T> extends AbstractMenuScreen {
+public abstract class AbstractLoadingScreen<I extends ILevelIdentifier, T> extends AbstractMenuScreen {
 
 	private boolean goBackToStartup = false;
 	private boolean goToCannotLoadScreen = false;
@@ -124,7 +125,7 @@ public abstract class AbstractLoadingScreen<T> extends AbstractMenuScreen {
 	@Override
 	protected AbstractScreen<Color> getNext0() {
 		if (goBackToStartup)
-			return new StartupScreen(toScreenInput());
+			return new StartupScreen<I>(toScreenInput());
 		if (goToCannotLoadScreen)
 			return cannotLoadScreen();
 		if (future.isSet()) {

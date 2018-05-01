@@ -31,6 +31,7 @@ import com.hgames.gdx.closed.assets.TextMapsInAssetsLoader;
 import com.hgames.lib.collection.multiset.EnumMultiset;
 import com.hgames.lib.color.IColor;
 import com.hgames.rhogue.Tags;
+import com.hgames.rhogue.level.ILevelIdentifier;
 
 import squidpony.panel.IColoredString;
 import squidpony.squidmath.IRNG;
@@ -42,9 +43,9 @@ import squidpony.squidmath.IRNG;
  * 
  * @see ClassChoosingScreen
  */
-public class GameScreen extends AbstractScreen<Color> {
+public class GameScreen<I extends ILevelIdentifier> extends AbstractScreen<Color> {
 
-	protected final GDXGame game;
+	protected final GDXGame<I> game;
 
 	/**
 	 * The state to show after this screen, if any. Must be set before disposing.
@@ -105,12 +106,12 @@ public class GameScreen extends AbstractScreen<Color> {
 		game.go(save != null, save == null, true);
 	}
 
-	private GDXGame generateGame(GameInput<Color> gi, /* @Nullable */ Save<Color> save) {
+	private GDXGame<I> generateGame(GameInput<Color> gi, /* @Nullable */ Save<Color> save) {
 		int frustration = 0;
 		final int bound = 32;
 		while (frustration < bound) {
 			try {
-				final GDXGame result = new GDXGame(this, gi, save);
+				final GDXGame<I> result = new GDXGame<I>(this, gi, save);
 				final IPlatformDependent ipd = getIPlatformDependent();
 				ipd.getAchievementsAndHighScoresCenter().setHandler(result.getMenusManager());
 				return result;
@@ -176,7 +177,7 @@ public class GameScreen extends AbstractScreen<Color> {
 		case WIN:
 			return newTextScreen(next == ScreenKind.LOSS, wol == null ? -1 : wol.getScore(), game.getCurrentLevel());
 		case STARTUP:
-			return new StartupScreen(toScreenInput());
+			return new StartupScreen<I>(toScreenInput());
 		}
 		throw Utils.newUnmatchedISE(next);
 	}
@@ -272,7 +273,7 @@ public class GameScreen extends AbstractScreen<Color> {
 
 			@Override
 			protected/* @Nullable */AbstractScreen<Color> getNext0() {
-				return new StartupScreen(toScreenInput());
+				return new StartupScreen<I>(toScreenInput());
 			}
 
 			@Override

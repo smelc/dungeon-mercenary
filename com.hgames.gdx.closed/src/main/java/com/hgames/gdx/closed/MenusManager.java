@@ -80,6 +80,7 @@ import com.hgames.gdx.closed.panel.textandchoices.YouCannotDiveIntoTheDepthsPane
 import com.hgames.lib.Exceptions;
 import com.hgames.lib.color.IColor;
 import com.hgames.rhogue.Tags;
+import com.hgames.rhogue.level.ILevelIdentifier;
 
 import squidpony.ColoredStringList;
 import squidpony.panel.IColoredString;
@@ -90,16 +91,16 @@ import squidpony.squidmath.Coord;
 /**
  * @author smelC
  */
-public class MenusManager implements IGameMenusManager, AchievementsRecordingHandler {
+public class MenusManager<I extends ILevelIdentifier> implements IGameMenusManager, AchievementsRecordingHandler {
 
-	protected final GDXGame game;
+	protected final GDXGame<I> game;
 
 	public Boolean rootPanelIsTemporaryInventory;
 
 	/** The menu being displayed now, if any. */
 	HPanel panel = null;
 
-	MenusManager(GDXGame game) {
+	MenusManager(GDXGame<I> game) {
 		this.game = game;
 	}
 
@@ -112,13 +113,13 @@ public class MenusManager implements IGameMenusManager, AchievementsRecordingHan
 		}
 
 		clearPanel(true);
-		layoutInGameMenuAtMapTopWhat(new AltarPanel(game, player, altar), true, true);
+		layoutInGameMenuAtMapTopWhat(new AltarPanel<I>(game, player, altar), true, true);
 	}
 
 	@Override
 	public void openForgeMenu(IAnimate player, Forge forge) {
 		clearPanel(true);
-		layoutInGameMenuAtMapTopWhat(new ForgePanel(game, player, forge), true, true);
+		layoutInGameMenuAtMapTopWhat(new ForgePanel<I>(game, player, forge), true, true);
 	}
 
 	public void openHelpTextPanel() {
@@ -183,16 +184,16 @@ public class MenusManager implements IGameMenusManager, AchievementsRecordingHan
 		clearPanel(true);
 		switch (tp) {
 		case CAST:
-			layoutInGameMenuAtMapTopWhat(new CastPanel(game, player), true, true);
+			layoutInGameMenuAtMapTopWhat(new CastPanel<I>(game, player), true, true);
 			return;
 		case DROP:
-			layoutInGameMenuAtMapTopWhat(new DropPanel(game, player), true, true);
+			layoutInGameMenuAtMapTopWhat(new DropPanel<I>(game, player), true, true);
 			return;
 		case QUAFF:
-			layoutInGameMenuAtMapTopWhat(new QuaffPanel(game, player), true, true);
+			layoutInGameMenuAtMapTopWhat(new QuaffPanel<I>(game, player), true, true);
 			return;
 		case THROW:
-			layoutInGameMenuAtMapTopWhat(new ThrowPanel(game, player), true, true);
+			layoutInGameMenuAtMapTopWhat(new ThrowPanel<I>(game, player), true, true);
 			return;
 		case INVENTORY:
 			final IInventory inventory = player.getInventory();
@@ -211,7 +212,7 @@ public class MenusManager implements IGameMenusManager, AchievementsRecordingHan
 			for (InventoryItemDisplay<?> iid : content)
 				maxTextWidth = Math.max(iid.display.length(), maxTextWidth);
 
-			final InventoryPanel inventoryPanel = new InventoryPanel(game, player, content);
+			final InventoryPanel<I> inventoryPanel = new InventoryPanel<I>(game, player, content);
 
 			/*
 			 * We want the inventory to be aligned in the map's top left corner (margins
@@ -226,7 +227,7 @@ public class MenusManager implements IGameMenusManager, AchievementsRecordingHan
 
 	public void openItemActionPanel(IAnimate player, Item item, boolean inventoryPanelRoot) {
 		clearPanel(true);
-		final ItemPanel<?, ?> itemPanel = createItemPanel(player, item, inventoryPanelRoot);
+		final ItemPanel<?, ?, ?> itemPanel = createItemPanel(player, item, inventoryPanelRoot);
 		openMenuAtMapTopWhat(itemPanel, /* take focus */ true, /* right */ false);
 	}
 
@@ -234,7 +235,7 @@ public class MenusManager implements IGameMenusManager, AchievementsRecordingHan
 	public void openFirstRunicsMenu(IAnimate player, IRunic toPut, boolean inventoryPanelRoot) {
 		clearPanel(true);
 
-		layoutInGameMenuAtMapTopWhat(new AddRunicPanel(game, player, toPut, inventoryPanelRoot), true, true);
+		layoutInGameMenuAtMapTopWhat(new AddRunicPanel<I>(game, player, toPut, inventoryPanelRoot), true, true);
 	}
 
 	@Override
@@ -242,7 +243,7 @@ public class MenusManager implements IGameMenusManager, AchievementsRecordingHan
 		clearPanel(true);
 
 		layoutInGameMenuAtMapTopWhat(
-				new ChooseBoostRunicDestinationPanel(game, player, item, toPut, inventoryPanelRoot), true, true);
+				new ChooseBoostRunicDestinationPanel<I>(game, player, item, toPut, inventoryPanelRoot), true, true);
 	}
 
 	@Override
@@ -262,18 +263,18 @@ public class MenusManager implements IGameMenusManager, AchievementsRecordingHan
 	@Override
 	public void openUnequipMenu(IAnimate ae, Item i) {
 		clearPanel(true);
-		layoutInGameMenuAtMapTopWhat(new UnequipPanel(game, ae, i), true, true);
+		layoutInGameMenuAtMapTopWhat(new UnequipPanel<I>(game, ae, i), true, true);
 	}
 
 	@Override
 	public void openUnequipStatement(IAnimate ae, List<ItemWithRunics> toUnequip, /* @Nullable */ ItemWithRunics item) {
 		clearPanel(true);
-		final HPanel hpanel = new UnequipNeedPanel(game, game.getSerifFont(SerifFontUser.TEXT_PANEL), ae, toUnequip,
+		final HPanel hpanel = new UnequipNeedPanel<I>(game, game.getSerifFont(SerifFontUser.TEXT_PANEL), ae, toUnequip,
 				item);
 		layoutTextPanel(hpanel, true, Direction.NONE);
 	}
 
-	public void openMenuAtMapTopWhat(InGameMenu bp, boolean takeFocus, boolean left) {
+	public void openMenuAtMapTopWhat(InGameMenu<?> bp, boolean takeFocus, boolean left) {
 		clearPanel(true);
 		layoutInGameMenuAtMapTopWhat(bp, takeFocus, left);
 	}
@@ -290,7 +291,7 @@ public class MenusManager implements IGameMenusManager, AchievementsRecordingHan
 	@Override
 	public void openOKPanel(List<IColoredString<IColor>> text) {
 		clearPanel(true);
-		final HPanel ok = new OKPanel(game, text);
+		final HPanel ok = new OKPanel<I>(game, text);
 		layoutTextPanel(ok, true, Direction.NONE);
 	}
 
@@ -302,7 +303,7 @@ public class MenusManager implements IGameMenusManager, AchievementsRecordingHan
 	@Override
 	public void openDiveIntoDepthsQuestion(IAnimate animate, Direction jumpingDir) {
 		clearPanel(true);
-		final HPanel yesOrNo = new DiveIntoTheDepthsQuestionPanel(game, game.getSerifFont(SerifFontUser.TEXT_PANEL),
+		final HPanel yesOrNo = new DiveIntoTheDepthsQuestionPanel<I>(game, game.getSerifFont(SerifFontUser.TEXT_PANEL),
 				animate, jumpingDir);
 		layoutTextPanel(yesOrNo, true, Direction.NONE);
 	}
@@ -310,7 +311,8 @@ public class MenusManager implements IGameMenusManager, AchievementsRecordingHan
 	@Override
 	public void openYouCannotDiveIntoDepthsNotification() {
 		clearPanel(true);
-		final HPanel yesOrNo = new YouCannotDiveIntoTheDepthsPanel(game, game.getSerifFont(SerifFontUser.TEXT_PANEL));
+		final HPanel yesOrNo = new YouCannotDiveIntoTheDepthsPanel<I>(game,
+				game.getSerifFont(SerifFontUser.TEXT_PANEL));
 		layoutTextPanel(yesOrNo, true, Direction.NONE);
 	}
 
@@ -570,7 +572,7 @@ public class MenusManager implements IGameMenusManager, AchievementsRecordingHan
 		game.requestRendering();
 	}
 
-	protected void layoutInGameMenuAtMapTopWhat(InGameMenu bp, boolean takeFocus, boolean left) {
+	protected void layoutInGameMenuAtMapTopWhat(InGameMenu<?> bp, boolean takeFocus, boolean left) {
 		panel = bp;
 		final ScrollPane scrollPane = bp.getScrollPane();
 		Global.infoLog(Tags.LAYOUT, "Adding actor: " + panel);
@@ -718,32 +720,32 @@ public class MenusManager implements IGameMenusManager, AchievementsRecordingHan
 		throw Utils.newUnmatchedISE(panelLayoutDir);
 	}
 
-	private ItemPanel<? extends Item, ?> createItemPanel(IAnimate player, Item item,
+	private ItemPanel<I, ? extends Item, ?> createItemPanel(IAnimate player, Item item,
 			boolean openInventoryPanelOnCancel) {
 		switch (item.getItemKind()) {
 		case ARMOR:
-			return new ArmorItemPanel(game, player, (Armor) item, openInventoryPanelOnCancel);
+			return new ArmorItemPanel<I>(game, player, (Armor) item, openInventoryPanelOnCancel);
 		case BOMB:
-			return new BombItemPanel(game, player, (Bomb) item, openInventoryPanelOnCancel);
+			return new BombItemPanel<I>(game, player, (Bomb) item, openInventoryPanelOnCancel);
 		case MISC:
 			final MiscItem mi = (MiscItem) item;
 			switch (mi.getMiscItemKind()) {
 			case KEY:
-				return new KeyItemPanel(game, player, (Key) mi, openInventoryPanelOnCancel);
+				return new KeyItemPanel<I>(game, player, (Key) mi, openInventoryPanelOnCancel);
 			}
 			throw Exceptions.newUnmatchedISE(mi.getMiscItemKind());
 		case POTION:
-			return new PotionItemPanel(game, player, (Potion) item, openInventoryPanelOnCancel);
+			return new PotionItemPanel<I>(game, player, (Potion) item, openInventoryPanelOnCancel);
 		case RING:
-			return new RingItemPanel(game, player, (Ring) item, openInventoryPanelOnCancel);
+			return new RingItemPanel<I>(game, player, (Ring) item, openInventoryPanelOnCancel);
 		case RUNIC:
-			return new IRunicItemPanel(game, player, (IRunic) item, openInventoryPanelOnCancel);
+			return new IRunicItemPanel<I>(game, player, (IRunic) item, openInventoryPanelOnCancel);
 		case SHIELD:
-			return new ShieldItemPanel(game, player, (Shield) item, openInventoryPanelOnCancel);
+			return new ShieldItemPanel<I>(game, player, (Shield) item, openInventoryPanelOnCancel);
 		case SPELL:
-			return new SpellItemPanel(game, player, (Spell) item, openInventoryPanelOnCancel);
+			return new SpellItemPanel<I>(game, player, (Spell) item, openInventoryPanelOnCancel);
 		case WEAPON:
-			return new WeaponItemPanel(game, player, (Weapon) item, openInventoryPanelOnCancel);
+			return new WeaponItemPanel<I>(game, player, (Weapon) item, openInventoryPanelOnCancel);
 		}
 		throw Exceptions.newUnmatchedISE(item.getItemKind());
 	}

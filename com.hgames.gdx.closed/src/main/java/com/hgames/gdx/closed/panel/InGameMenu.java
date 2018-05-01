@@ -18,6 +18,7 @@ import com.hgames.gdx.closed.GDXGame;
 import com.hgames.gdx.closed.assets.HAssetManager;
 import com.hgames.lib.collection.list.Lists;
 import com.hgames.rhogue.Tags;
+import com.hgames.rhogue.level.ILevelIdentifier;
 
 import squidpony.panel.IColoredString;
 import squidpony.squidgrid.gui.gdx.GDXMarkup;
@@ -28,12 +29,12 @@ import squidpony.squidgrid.gui.gdx.GDXMarkup;
  * 
  * @author smelC
  */
-public abstract class InGameMenu extends TightTextMenu<Color> implements HPanel {
+public abstract class InGameMenu<I extends ILevelIdentifier> extends TightTextMenu<Color> implements HPanel {
 
-	protected final GDXGame game;
+	protected final GDXGame<I> game;
 	protected boolean capturesInput = true;
 
-	protected InGameMenu(GDXGame game) {
+	protected InGameMenu(GDXGame<I> game) {
 		super(new GDXMarkup(), game.getSerifFont(SerifFontUser.IN_GAME_MENU));
 		this.game = game;
 

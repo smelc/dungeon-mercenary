@@ -29,15 +29,15 @@ import squidpony.squidmath.Coord;
  */
 public final class DescriptionSolver implements PathChoosingSolver {
 
-	protected final GDXGame game;
+	protected final GDXGame<?> game;
 	protected final IAnimate doer;
 
-	public DescriptionSolver(GDXGame game, IAnimate doer) {
+	public DescriptionSolver(GDXGame<?> game, IAnimate doer) {
 		this.game = game;
 		this.doer = doer;
 	}
 
-	public static ExplorePanel createExplorePanel(GDXGame game, IAnimate doer, IMapCell mc, Coord where,
+	public static ExplorePanel createExplorePanel(GDXGame<?> game, IAnimate doer, IMapCell mc, Coord where,
 			boolean turnThrowModeOffAtClosing) {
 		final Object affected = LevelUtils.getToDescribe(mc);
 		if (affected == null)
@@ -144,7 +144,7 @@ public final class DescriptionSolver implements PathChoosingSolver {
 	 */
 	public static class ExplorePanel extends DescriptionPanel {
 
-		protected final GDXGame game;
+		protected final GDXGame<?> game;
 		protected final Coord where;
 		private final boolean turnThrowModeOffAtClosing;
 
@@ -154,7 +154,7 @@ public final class DescriptionSolver implements PathChoosingSolver {
 		 * @param where
 		 *            What the description describes.
 		 */
-		public ExplorePanel(List<? extends IColoredString<? extends IColor>> desc, GDXGame game, Coord where,
+		public ExplorePanel(List<? extends IColoredString<? extends IColor>> desc, GDXGame<?> game, Coord where,
 				boolean turnThrowModeOffAtClosing) {
 			super(desc, game);
 			this.game = game;
@@ -162,7 +162,7 @@ public final class DescriptionSolver implements PathChoosingSolver {
 			this.turnThrowModeOffAtClosing = turnThrowModeOffAtClosing;
 		}
 
-		public ExplorePanel(GDXGame game, List<IColoredString<Color>> desc, Coord where,
+		public ExplorePanel(GDXGame<?> game, List<IColoredString<Color>> desc, Coord where,
 				boolean turnThrowModeOffAtClosing) {
 			super(game, desc);
 			this.game = game;

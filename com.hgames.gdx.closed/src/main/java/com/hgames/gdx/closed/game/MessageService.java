@@ -18,9 +18,9 @@ import squidpony.panel.IColoredString;
  */
 public class MessageService implements IMessageService {
 
-	protected final GDXGame game;
+	protected final GDXGame<?> game;
 
-	public MessageService(GDXGame game) {
+	public MessageService(GDXGame<?> game) {
 		this.game = game;
 	}
 

@@ -8,13 +8,14 @@ import com.hgames.core.item.IRunic;
 import com.hgames.core.item.IRunic.RunicActionKind;
 import com.hgames.core.messages.IMessages;
 import com.hgames.gdx.closed.GDXGame;
+import com.hgames.rhogue.level.ILevelIdentifier;
 
 /**
  * @author smelC
  */
-public class IRunicItemPanel extends ItemPanel<IRunic, RunicActionKind> {
+public class IRunicItemPanel<I extends ILevelIdentifier> extends ItemPanel<I, IRunic, RunicActionKind> {
 
-	public IRunicItemPanel(GDXGame game, IAnimate player, IRunic item, boolean reopenInventoryAtCancel) {
+	public IRunicItemPanel(GDXGame<I> game, IAnimate player, IRunic item, boolean reopenInventoryAtCancel) {
 		super(game, player, item, RunicActionKind.values(), reopenInventoryAtCancel);
 	}
 
@@ -44,8 +45,8 @@ public class IRunicItemPanel extends ItemPanel<IRunic, RunicActionKind> {
 	}
 
 	@Override
-	protected ItemPanel<IRunic, RunicActionKind> recreate() {
-		return new IRunicItemPanel(game, player, item, reopenInventoryAtCancel);
+	protected ItemPanel<I, IRunic, RunicActionKind> recreate() {
+		return new IRunicItemPanel<I>(game, player, item, reopenInventoryAtCancel);
 	}
 
 }

@@ -7,13 +7,14 @@ import com.hgames.core.Future;
 import com.hgames.core.highscores.HighScores;
 import com.hgames.core.messages.IMessages;
 import com.hgames.lib.collection.list.Lists;
+import com.hgames.rhogue.level.ILevelIdentifier;
 
 import squidpony.panel.IColoredString;
 
 /**
  * @author smelC
  */
-public class HighScoresLoadingScreen extends AbstractLoadingScreen<HighScores> {
+public class HighScoresLoadingScreen<I extends ILevelIdentifier> extends AbstractLoadingScreen<I, HighScores> {
 
 	HighScoresLoadingScreen(AbstractScreen.ScreenInput<Color> si) {
 		super(si, si.ipd.getAchievementsAndHighScoresCenter().getHighScores(null), INITIAL_TIMEOUT);
@@ -26,17 +27,17 @@ public class HighScoresLoadingScreen extends AbstractLoadingScreen<HighScores> {
 
 	@Override
 	protected AbstractScreen<Color> clone(int newBound) {
-		return new HighScoresLoadingScreen(toScreenInput(), future, newBound);
+		return new HighScoresLoadingScreen<I>(toScreenInput(), future, newBound);
 	}
 
 	@Override
 	protected AbstractScreen<Color> cannotLoadScreen() {
-		return new CannotLoadHighScoresScreen(toScreenInput());
+		return new CannotLoadHighScoresScreen<I>(toScreenInput());
 	}
 
 	@Override
 	protected AbstractScreen<Color> successScreen(HighScores data) {
-		return new HighScoresScreen(toScreenInput(), data);
+		return new HighScoresScreen<I>(toScreenInput(), data);
 	}
 
 	@Override

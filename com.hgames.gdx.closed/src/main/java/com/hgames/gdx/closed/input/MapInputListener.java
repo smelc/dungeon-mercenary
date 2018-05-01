@@ -41,9 +41,9 @@ import squidpony.squidmath.Coord;
  */
 public class MapInputListener extends InputListener {
 
-	protected final GDXGame game;
+	protected final GDXGame<?> game;
 
-	public MapInputListener(GDXGame game) {
+	public MapInputListener(GDXGame<?> game) {
 		this.game = game;
 	}
 
@@ -208,7 +208,7 @@ public class MapInputListener extends InputListener {
 			return true;
 		} else {
 			// Executing this block is OK when dead
-			final MenusManager mm = game.getMenusManager();
+			final MenusManager<?> mm = game.getMenusManager();
 			final Coord displayed = mm.getExploredCoordinate();
 			if (displayed != null && (displayed.x != x || displayed.y != y)) {
 				if (mm.isSomeMenuOpen()) {

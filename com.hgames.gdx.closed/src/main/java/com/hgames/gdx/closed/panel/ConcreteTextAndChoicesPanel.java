@@ -19,7 +19,7 @@ import squidpony.panel.IMarkup;
  */
 public abstract class ConcreteTextAndChoicesPanel extends HTextAndChoicesPanel<Color> {
 
-	protected ConcreteTextAndChoicesPanel(GDXGame game, IMarkup<Color> markup, BitmapFont font) {
+	protected ConcreteTextAndChoicesPanel(GDXGame<?> game, IMarkup<Color> markup, BitmapFont font) {
 		super(markup, font);
 
 		final HColorCenter<Color> hcc = game.getColorCenter();

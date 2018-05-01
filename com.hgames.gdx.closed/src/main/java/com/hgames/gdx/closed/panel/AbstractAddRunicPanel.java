@@ -10,18 +10,19 @@ import com.hgames.core.item.spell.Spell;
 import com.hgames.core.messages.IMessages;
 import com.hgames.gdx.closed.GDXGame;
 import com.hgames.rhogue.Tags;
+import com.hgames.rhogue.level.ILevelIdentifier;
 
 /**
  * Code that is shared among the two "add runics" panel (see subtypes).
  * 
  * @author smelC
  */
-public abstract class AbstractAddRunicPanel extends InGameMenu {
+public abstract class AbstractAddRunicPanel<I extends ILevelIdentifier> extends InGameMenu<I> {
 
 	protected final IAnimate player;
 	protected final IRunic toPut;
 
-	protected AbstractAddRunicPanel(GDXGame game, IAnimate player, IRunic toPut) {
+	protected AbstractAddRunicPanel(GDXGame<I> game, IAnimate player, IRunic toPut) {
 		super(game);
 
 		this.player = player;

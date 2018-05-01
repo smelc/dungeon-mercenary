@@ -8,6 +8,7 @@ import com.hgames.core.Future;
 import com.hgames.core.achievements.Achievement;
 import com.hgames.core.messages.IMessages;
 import com.hgames.lib.collection.list.Lists;
+import com.hgames.rhogue.level.ILevelIdentifier;
 
 import squidpony.panel.IColoredString;
 
@@ -20,7 +21,8 @@ import squidpony.panel.IColoredString;
  * A subtype of AbstractMenuScreen, because we display a single centered line.
  * It's easier to do it as a fake menu than being a subtype of TextScreen.
  */
-public class AchievementsLoadingScreen extends AbstractLoadingScreen<EnumSet<Achievement>> {
+public class AchievementsLoadingScreen<I extends ILevelIdentifier>
+		extends AbstractLoadingScreen<I, EnumSet<Achievement>> {
 
 	protected AchievementsLoadingScreen(AbstractScreen.ScreenInput<Color> si) {
 		this(si, INITIAL_TIMEOUT, si.ipd.getAchievementsAndHighScoresCenter().getAchievedAchievements());
@@ -40,17 +42,17 @@ public class AchievementsLoadingScreen extends AbstractLoadingScreen<EnumSet<Ach
 
 	@Override
 	protected AbstractScreen<Color> clone(int newBound) {
-		return new AchievementsLoadingScreen(toScreenInput(), newBound, future);
+		return new AchievementsLoadingScreen<I>(toScreenInput(), newBound, future);
 	}
 
 	@Override
 	protected AbstractScreen<Color> cannotLoadScreen() {
-		return new CannotLoadAchievementsScreen(toScreenInput());
+		return new CannotLoadAchievementsScreen<I>(toScreenInput());
 	}
 
 	@Override
 	protected AbstractScreen<Color> successScreen(EnumSet<Achievement> data) {
-		return new AchievementsScreen(toScreenInput(), data);
+		return new AchievementsScreen<I>(toScreenInput(), data);
 	}
 
 }

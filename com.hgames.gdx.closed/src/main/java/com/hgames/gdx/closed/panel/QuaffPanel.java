@@ -18,6 +18,7 @@ import com.hgames.gdx.closed.GDXGame;
 import com.hgames.gdx.closed.solvers.GdxPotionSolver;
 import com.hgames.lib.collection.multiset.EnumMultiset;
 import com.hgames.rhogue.Tags;
+import com.hgames.rhogue.level.ILevelIdentifier;
 
 import squidpony.ColoredStringList;
 import squidpony.panel.IColoredString;
@@ -25,12 +26,12 @@ import squidpony.panel.IColoredString;
 /**
  * @author smelC
  */
-public final class QuaffPanel extends StuffPanel {
+public final class QuaffPanel<I extends ILevelIdentifier> extends StuffPanel<I> {
 
 	private final IAnimate player;
 	private final List<Potion> potions;
 
-	public QuaffPanel(GDXGame game, IAnimate player) {
+	public QuaffPanel(GDXGame<I> game, IAnimate player) {
 		super(game, null);
 
 		this.player = player;

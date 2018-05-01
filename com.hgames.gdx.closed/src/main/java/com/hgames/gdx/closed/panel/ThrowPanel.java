@@ -8,8 +8,8 @@ import com.hgames.core.Global;
 import com.hgames.core.IKeysInterpretation.Action;
 import com.hgames.core.color.HColorCenter;
 import com.hgames.core.gridelement.IAnimate;
-import com.hgames.core.item.ItemPresenter;
 import com.hgames.core.item.DistanceItem;
+import com.hgames.core.item.ItemPresenter;
 import com.hgames.core.item.bomb.Bomb;
 import com.hgames.core.item.bomb.Bomb.BombActionKind;
 import com.hgames.core.item.bomb.Bomb.BombKind;
@@ -23,6 +23,7 @@ import com.hgames.gdx.closed.GDXGame;
 import com.hgames.gdx.closed.solvers.GdxBombSolver;
 import com.hgames.gdx.closed.solvers.GdxPotionSolver;
 import com.hgames.rhogue.Tags;
+import com.hgames.rhogue.level.ILevelIdentifier;
 
 import squidpony.ColoredStringList;
 import squidpony.panel.IColoredString;
@@ -30,13 +31,13 @@ import squidpony.panel.IColoredString;
 /**
  * @author smelC
  */
-public final class ThrowPanel extends StuffPanel {
+public final class ThrowPanel<I extends ILevelIdentifier> extends StuffPanel<I> {
 
 	private final IAnimate player;
 	/** Either {@link Potion} or {@link Bomb} */
 	private final List<DistanceItem> items;
 
-	public ThrowPanel(GDXGame game, IAnimate player) {
+	public ThrowPanel(GDXGame<I> game, IAnimate player) {
 		super(game, null);
 
 		this.player = player;

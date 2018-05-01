@@ -15,7 +15,7 @@ public abstract class ConcreteHTextMenu extends ConcreteTextMenu implements HPan
 		super(hpb, hcc, width, height);
 	}
 
-	public ConcreteHTextMenu(GDXGame game, float width, float height) {
+	public ConcreteHTextMenu(GDXGame<?> game, float width, float height) {
 		super(game.gameScreen.getPanelBuilder(), game.getColorCenter(), width, height);
 	}
 

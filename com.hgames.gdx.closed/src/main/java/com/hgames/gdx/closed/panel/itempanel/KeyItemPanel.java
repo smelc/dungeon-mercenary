@@ -8,15 +8,16 @@ import com.hgames.core.item.misc.Key.KeyActionKind;
 import com.hgames.core.messages.IMessages;
 import com.hgames.gdx.closed.GDXGame;
 import com.hgames.lib.Exceptions;
+import com.hgames.rhogue.level.ILevelIdentifier;
 
 /**
  * The instantiation of {@link ItemPanel} for keys.
  * 
  * @author smelC
  */
-public class KeyItemPanel extends ItemPanel<Key, KeyActionKind> {
+public class KeyItemPanel<I extends ILevelIdentifier> extends ItemPanel<I, Key, KeyActionKind> {
 
-	public KeyItemPanel(GDXGame game, IAnimate player, Key item, boolean reopenInventoryAtCancel) {
+	public KeyItemPanel(GDXGame<I> game, IAnimate player, Key item, boolean reopenInventoryAtCancel) {
 		super(game, player, item, KeyActionKind.values(), reopenInventoryAtCancel);
 	}
 
@@ -41,8 +42,8 @@ public class KeyItemPanel extends ItemPanel<Key, KeyActionKind> {
 	}
 
 	@Override
-	protected ItemPanel<Key, KeyActionKind> recreate() {
-		return new KeyItemPanel(game, player, item, reopenInventoryAtCancel);
+	protected ItemPanel<I, Key, KeyActionKind> recreate() {
+		return new KeyItemPanel<I>(game, player, item, reopenInventoryAtCancel);
 	}
 
 }

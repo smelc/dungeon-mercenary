@@ -9,16 +9,17 @@ import com.hgames.core.item.ItemWithRunics;
 import com.hgames.core.messages.IMessages;
 import com.hgames.gdx.closed.GDXGame;
 import com.hgames.lib.color.IColor;
+import com.hgames.rhogue.level.ILevelIdentifier;
 
 import squidpony.panel.IColoredString;
 
 /**
  * @author smelC
  */
-public abstract class ItemWithRunicsPanel<T extends ItemWithRunics, U extends Enum<?> & CurseAffectedAction & ItemAction>
-		extends ItemPanel<T, U> {
+public abstract class ItemWithRunicsPanel<I extends ILevelIdentifier, T extends ItemWithRunics, U extends Enum<?> & CurseAffectedAction & ItemAction>
+		extends ItemPanel<I, T, U> {
 
-	public ItemWithRunicsPanel(GDXGame game, IAnimate player, T item, U[] actions,
+	public ItemWithRunicsPanel(GDXGame<I> game, IAnimate player, T item, U[] actions,
 			boolean reopenInventoryAtCancel) {
 		super(game, player, item, actions, reopenInventoryAtCancel);
 	}

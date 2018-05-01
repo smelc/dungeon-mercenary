@@ -2,6 +2,7 @@ package com.hgames.gdx.closed.screen;
 
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.math.MathUtils;
+import com.hgames.rhogue.level.ILevelIdentifier;
 
 import squidpony.squidgrid.gui.gdx.UIUtil.CornerStyle;
 
@@ -10,7 +11,7 @@ import squidpony.squidgrid.gui.gdx.UIUtil.CornerStyle;
  * 
  * @author smelC
  */
-public abstract class TimeoutedMenuScreen extends AbstractMenuScreen {
+public abstract class TimeoutedMenuScreen<I extends ILevelIdentifier> extends AbstractMenuScreen {
 
 	/** The time to wait, in seconds. */
 	protected final int timeout;
@@ -65,7 +66,7 @@ public abstract class TimeoutedMenuScreen extends AbstractMenuScreen {
 
 	@Override
 	protected AbstractScreen<Color> getNext0() {
-		return new StartupScreen(toScreenInput());
+		return new StartupScreen<I>(toScreenInput());
 	}
 
 	@Override
@@ -73,7 +74,7 @@ public abstract class TimeoutedMenuScreen extends AbstractMenuScreen {
 		final int remainingTime = getRemainingTime();
 		if (remainingTime <= 0)
 			/* Shown long enough */
-			return new StartupScreen(toScreenInput());
+			return new StartupScreen<I>(toScreenInput());
 		else
 			/* Still some time */
 			return cloneScreen();

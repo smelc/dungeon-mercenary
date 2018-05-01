@@ -40,6 +40,7 @@ import com.hgames.gdx.actor.FixedWidthTextActor;
 import com.hgames.gdx.color.Colors;
 import com.hgames.lib.collection.list.Lists;
 import com.hgames.rhogue.Tags;
+import com.hgames.rhogue.level.ILevelIdentifier;
 
 import squidpony.ColoredStringList;
 import squidpony.panel.IMarkup;
@@ -52,7 +53,7 @@ import squidpony.squidgrid.gui.gdx.UIUtil.CornerStyle;
  * 
  * @author smelC
  */
-public final class ClassChoosingScreen extends ScrollPaneScreen<Color, VerticalGroup> {
+public final class ClassChoosingScreen<I extends ILevelIdentifier> extends ScrollPaneScreen<Color, VerticalGroup> {
 
 	protected /* @Nullable */ ScrollPane scrollPane;
 
@@ -354,17 +355,17 @@ public final class ClassChoosingScreen extends ScrollPaneScreen<Color, VerticalG
 	@Override
 	protected AbstractScreen<Color> getNext0() {
 		if (back)
-			return new StartupScreen(toScreenInput());
+			return new StartupScreen<I>(toScreenInput());
 		else {
 			final List<PlayerInput> players = new ArrayList<PlayerInput>(1);
 			players.add(new PlayerInput(chosen == null ? Class.getDefaultClass() : chosen));
-			return new GameScreen(toScreenInput(), /* no save */ null, players);
+			return new GameScreen<I>(toScreenInput(), /* no save */ null, players);
 		}
 	}
 
 	@Override
 	protected AbstractScreen<Color> getNextAfterResize() {
-		return new ClassChoosingScreen(toScreenInput());
+		return new ClassChoosingScreen<I>(toScreenInput());
 	}
 
 	private String getClassTitle(com.hgames.core.player.Class clazz) {

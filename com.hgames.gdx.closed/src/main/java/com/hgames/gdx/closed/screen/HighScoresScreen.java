@@ -19,6 +19,7 @@ import com.hgames.core.highscores.HighScores;
 import com.hgames.gdx.actor.FixedWidthTextActor;
 import com.hgames.gdx.closed.assets.HAssetManager;
 import com.hgames.rhogue.Tags;
+import com.hgames.rhogue.level.ILevelIdentifier;
 
 import squidpony.panel.IColoredString;
 import squidpony.panel.IMarkup;
@@ -30,7 +31,7 @@ import squidpony.squidgrid.gui.gdx.UIUtil.YMoveKind;
 /**
  * @author smelC
  */
-public class HighScoresScreen extends ScrollPaneScreen<Color, VerticalGroup> {
+public class HighScoresScreen<I extends ILevelIdentifier> extends ScrollPaneScreen<Color, VerticalGroup> {
 
 	/**
 	 * {@code null} should not happen, because we only show this screen if a
@@ -176,12 +177,12 @@ public class HighScoresScreen extends ScrollPaneScreen<Color, VerticalGroup> {
 
 	@Override
 	protected AbstractScreen<Color> getNext0() {
-		return new StartupScreen(toScreenInput());
+		return new StartupScreen<I>(toScreenInput());
 	}
 
 	@Override
 	protected AbstractScreen<Color> getNextAfterResize() {
-		return new HighScoresScreen(toScreenInput(), scores);
+		return new HighScoresScreen<I>(toScreenInput(), scores);
 	}
 
 	static BitmapFont getTitleFont(AbstractScreen<?> caller) {

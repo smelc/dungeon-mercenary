@@ -88,6 +88,7 @@ import com.hgames.lib.color.ImmutableIColor;
 import com.hgames.rhogue.Tags;
 import com.hgames.rhogue.game.IMessageService;
 import com.hgames.rhogue.game.IPlayerService;
+import com.hgames.rhogue.level.ILevelIdentifier;
 
 import squidpony.ColoredStringList;
 import squidpony.IFilter;
@@ -105,11 +106,13 @@ import squidpony.squidmath.Coord;
  * The GDX implementation of {@link Game}.
  *
  * @author smelC
+ * 
+ * @param <I>
  */
-public final class GDXGame extends Game<Color> {
+public final class GDXGame<I extends ILevelIdentifier> extends Game<Color> {
 
 	/** The containing screen */
-	public final GameScreen gameScreen;
+	public final GameScreen<I> gameScreen;
 
 	protected Stage stage = buildStage();
 
@@ -141,7 +144,7 @@ public final class GDXGame extends Game<Color> {
 	private final InputService inputService;
 	public InputProcessor inputProcessor;
 
-	protected final MenusManager menus;
+	protected final MenusManager<I> menus;
 	protected final AnimationsPerformer animationsPerformer = new AnimationsPerformer(this);
 
 	protected /* @Nullable */ GdxThrowMode gdxThrowMode;
@@ -151,7 +154,7 @@ public final class GDXGame extends Game<Color> {
 	/* Lazily created */
 	private ShapeRenderer renderer = null;
 
-	public GDXGame(GameScreen gameScreen, GameInput<Color> gi, /* @Nullable */Save<Color> save)
+	public GDXGame(GameScreen<I> gameScreen, GameInput<Color> gi, /* @Nullable */Save<Color> save)
 			throws UnbuildableLevel {
 		super(gi, save);
 
@@ -164,7 +167,7 @@ public final class GDXGame extends Game<Color> {
 		this.inputProcessor = new InputMultiplexer(new AnywhereInputProcessor(gameScreen), new GestureDetector(gl),
 				gameInputProcessor);
 
-		this.menus = new MenusManager(this);
+		this.menus = new MenusManager<I>(this);
 		this.messageService = new MessageService(this);
 	}
 
@@ -648,7 +651,7 @@ public final class GDXGame extends Game<Color> {
 	}
 
 	@Override
-	public MenusManager getMenusManager() {
+	public MenusManager<I> getMenusManager() {
 		return menus;
 	}
 

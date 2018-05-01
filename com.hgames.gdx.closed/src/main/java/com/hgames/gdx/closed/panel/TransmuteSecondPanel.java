@@ -20,6 +20,7 @@ import com.hgames.core.messages.IMessages;
 import com.hgames.gdx.closed.GDXGame;
 import com.hgames.gdx.closed.MenusManager;
 import com.hgames.rhogue.Tags;
+import com.hgames.rhogue.level.ILevelIdentifier;
 
 import squidpony.ColoredStringList;
 import squidpony.panel.IColoredString;
@@ -32,14 +33,14 @@ import squidpony.panel.IColoredString;
  * 
  * @see TransmuteFirstPanel The panel opening this panel
  */
-public class TransmuteSecondPanel extends StuffPanel {
+public class TransmuteSecondPanel<I extends ILevelIdentifier> extends StuffPanel<I> {
 
 	protected final IAnimate player;
 	protected final Forge forge;
 	protected final RunicKind src;
 	protected final List<RunicKind> images;
 
-	protected TransmuteSecondPanel(GDXGame game, IAnimate player, Forge forge, RunicKind toTransmute) {
+	protected TransmuteSecondPanel(GDXGame<I> game, IAnimate player, Forge forge, RunicKind toTransmute) {
 		super(game, null);
 		this.player = player;
 		this.forge = forge;
@@ -108,7 +109,7 @@ public class TransmuteSecondPanel extends StuffPanel {
 			popup.put(image, Integer.valueOf(1));
 			pip.queueRunicPopupAnimation(popup);
 
-			final MenusManager mm = game.getMenusManager();
+			final MenusManager<I> mm = game.getMenusManager();
 			mm.closeAnyMenu();
 		} else {
 			Global.errLog(Tags.MENUS, "Unexpected index in " + getClass().getSimpleName() + ": " + index);
@@ -117,7 +118,7 @@ public class TransmuteSecondPanel extends StuffPanel {
 
 	@Override
 	protected void cancel() {
-		final MenusManager mm = game.getMenusManager();
+		final MenusManager<I> mm = game.getMenusManager();
 		mm.closeAnyMenu();
 		openPrevious(false);
 	}
@@ -141,9 +142,9 @@ public class TransmuteSecondPanel extends StuffPanel {
 	}
 
 	private void openPrevious(boolean leftOrRight) {
-		final MenusManager mm = game.getMenusManager();
+		final MenusManager<I> mm = game.getMenusManager();
 		mm.openMenuAtMapTopWhat(
-				new TransmuteFirstPanel(game, player, forge, ForgePanel.getTransmutableRunics(player)), true,
+				new TransmuteFirstPanel<I>(game, player, forge, ForgePanel.getTransmutableRunics(player)), true,
 				leftOrRight);
 	}
 }

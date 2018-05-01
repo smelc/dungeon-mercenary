@@ -43,7 +43,7 @@ import squidpony.squidmath.Coord;
  */
 public class AnimationsPerformer implements IAnimationsPerformer {
 
-	protected final GDXGame game;
+	protected final GDXGame<?> game;
 
 	protected final List<IAnimation> toPerform = new ArrayList<IAnimation>();
 
@@ -61,7 +61,7 @@ public class AnimationsPerformer implements IAnimationsPerformer {
 
 	protected final List<MoveToAction> mapViewPortDependent;
 
-	public AnimationsPerformer(GDXGame game) {
+	public AnimationsPerformer(GDXGame<?> game) {
 		this.game = game;
 		this.gdxAnimations = new ArrayList<Actor>();
 		this.mapViewPortDependent = new ArrayList<MoveToAction>();

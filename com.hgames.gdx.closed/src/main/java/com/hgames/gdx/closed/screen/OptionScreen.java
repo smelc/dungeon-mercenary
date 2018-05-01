@@ -10,6 +10,7 @@ import com.hgames.core.persistent.HProperties;
 import com.hgames.core.persistent.HPropertiesKeys;
 import com.hgames.gdx.closed.IPlatformDependent;
 import com.hgames.gdx.closed.PlatformDependent;
+import com.hgames.rhogue.level.ILevelIdentifier;
 
 import squidpony.panel.IColoredString;
 
@@ -18,7 +19,7 @@ import squidpony.panel.IColoredString;
  * 
  * @author smelC
  */
-public class OptionScreen extends AbstractMenuScreen {
+public class OptionScreen<I extends ILevelIdentifier> extends AbstractMenuScreen {
 
 	public OptionScreen(AbstractScreen.ScreenInput<Color> si) {
 		super(si);
@@ -56,12 +57,12 @@ public class OptionScreen extends AbstractMenuScreen {
 
 	@Override
 	protected AbstractScreen<Color> getNext0() {
-		return new StartupScreen(toScreenInput());
+		return new StartupScreen<I>(toScreenInput());
 	}
 
 	@Override
 	protected AbstractScreen<Color> getNextAfterResize() {
-		return new OptionScreen(toScreenInput());
+		return new OptionScreen<I>(toScreenInput());
 	}
 
 	@Override

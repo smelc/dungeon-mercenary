@@ -5,13 +5,14 @@ import java.util.List;
 import com.badlogic.gdx.graphics.Color;
 import com.hgames.core.messages.IMessages;
 import com.hgames.lib.collection.list.Lists;
+import com.hgames.rhogue.level.ILevelIdentifier;
 
 import squidpony.panel.IColoredString;
 
 /**
  * @author smelC
  */
-public class CannotLoadHighScoresScreen extends TimeoutedMenuScreen {
+public class CannotLoadHighScoresScreen<I extends ILevelIdentifier> extends TimeoutedMenuScreen<I> {
 
 	CannotLoadHighScoresScreen(AbstractScreen.ScreenInput<Color> si) {
 		super(si);
@@ -19,7 +20,7 @@ public class CannotLoadHighScoresScreen extends TimeoutedMenuScreen {
 
 	@Override
 	protected AbstractScreen<Color> cloneScreen() {
-		return new CannotLoadHighScoresScreen(toScreenInput());
+		return new CannotLoadHighScoresScreen<I>(toScreenInput());
 	}
 
 	@Override

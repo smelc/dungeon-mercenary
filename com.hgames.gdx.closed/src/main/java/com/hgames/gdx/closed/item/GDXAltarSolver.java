@@ -30,6 +30,7 @@ import com.hgames.gdx.closed.panel.InGameMenu;
 import com.hgames.gdx.closed.panel.StuffPanel;
 import com.hgames.lib.color.IColor;
 import com.hgames.rhogue.Tags;
+import com.hgames.rhogue.level.ILevelIdentifier;
 
 import squidpony.panel.IColoredString;
 
@@ -43,11 +44,11 @@ import squidpony.panel.IColoredString;
  * 
  * @see AltarSolver The non-UI part.
  */
-public class GDXAltarSolver extends StuffSolver<Color, Altar> {
+public class GDXAltarSolver<I extends ILevelIdentifier> extends StuffSolver<Color, Altar> {
 
-	protected final GDXGame gdxGame;
+	protected final GDXGame<I> gdxGame;
 
-	public GDXAltarSolver(GDXGame game, IAnimate ae, Altar item) {
+	public GDXAltarSolver(GDXGame<I> game, IAnimate ae, Altar item) {
 		super(game, ae, item);
 		this.gdxGame = game;
 	}
@@ -60,11 +61,11 @@ public class GDXAltarSolver extends StuffSolver<Color, Altar> {
 		// break;
 		case CHAOS:
 			/* Add +3 to a runic on an item + curse this item */
-			new ChaosSolver(gdxGame, item, ae).solve();
+			new ChaosSolver<I>(gdxGame, item, ae).solve();
 			return;
 		case WAR: {
 			/* Add +3 to a runic on an item, cut life by 33% */
-			new WarSolver(gdxGame, item, ae).solve();
+			new WarSolver<I>(gdxGame, item, ae).solve();
 			return;
 		}
 		}
@@ -74,13 +75,13 @@ public class GDXAltarSolver extends StuffSolver<Color, Altar> {
 	/**
 	 * @author smelC
 	 */
-	protected static abstract class AbstractSolver<T extends ItemWithRunics> {
+	protected static abstract class AbstractSolver<I extends ILevelIdentifier, T extends ItemWithRunics> {
 
-		protected final GDXGame gdxGame;
+		protected final GDXGame<I> gdxGame;
 		protected final Altar altar;
 		protected final IAnimate ae;
 
-		protected AbstractSolver(GDXGame gdxGame, Altar altar, IAnimate ae) {
+		protected AbstractSolver(GDXGame<I> gdxGame, Altar altar, IAnimate ae) {
 			this.gdxGame = gdxGame;
 			this.altar = altar;
 			this.ae = ae;
@@ -160,7 +161,7 @@ public class GDXAltarSolver extends StuffSolver<Color, Altar> {
 				text.add(IColoredString.Impl.<IColor>create(msgs.cancel(), null));
 
 				/* Display the list of weapons */
-				final InGameMenu cbp = new StuffPanel(text, gdxGame, unbindable) {
+				final InGameMenu<I> cbp = new StuffPanel<I>(text, gdxGame, unbindable) {
 					@Override
 					protected void selectedButton(int i) {
 						if (i == 0)
@@ -170,7 +171,7 @@ public class GDXAltarSolver extends StuffSolver<Color, Altar> {
 						final int j = i - 1;
 						if (0 <= j && j < keysl.size()) {
 							/* A weapon got selected */
-							final MenusManager mm = game.getMenusManager();
+							final MenusManager<?> mm = game.getMenusManager();
 							mm.closeAnyMenu();
 							final T iwr = keysl.get(j);
 							assert iwr != null;
@@ -199,7 +200,7 @@ public class GDXAltarSolver extends StuffSolver<Color, Altar> {
 
 				};
 
-				final MenusManager mm = gdxGame.getMenusManager();
+				final MenusManager<?> mm = gdxGame.getMenusManager();
 				mm.closeAnyMenu();
 				mm.openMenuAtMapTopWhat(cbp, true, false);
 
@@ -238,7 +239,7 @@ public class GDXAltarSolver extends StuffSolver<Color, Altar> {
 
 			final int csz = candidates.size();
 
-			final InGameMenu cpb = new StuffPanel(text, gdxGame) {
+			final InGameMenu<I> cpb = new StuffPanel<I>(text, gdxGame) {
 				@Override
 				protected void selectedButton(int i) {
 					final int j = i - 1;
@@ -275,7 +276,7 @@ public class GDXAltarSolver extends StuffSolver<Color, Altar> {
 				}
 			};
 
-			final MenusManager mm = gdxGame.getMenusManager();
+			final MenusManager<?> mm = gdxGame.getMenusManager();
 			mm.closeAnyMenu();
 			mm.openMenuAtMapTopWhat(cpb, true, false);
 		}
@@ -301,9 +302,9 @@ public class GDXAltarSolver extends StuffSolver<Color, Altar> {
 	/**
 	 * @author smelC
 	 */
-	protected final static class WarSolver extends AbstractSolver<Weapon> {
+	protected final static class WarSolver<I extends ILevelIdentifier> extends AbstractSolver<I, Weapon> {
 
-		protected WarSolver(GDXGame gdxGame, Altar altar, IAnimate ae) {
+		protected WarSolver(GDXGame<I> gdxGame, Altar altar, IAnimate ae) {
 			super(gdxGame, altar, ae);
 		}
 
@@ -333,9 +334,9 @@ public class GDXAltarSolver extends StuffSolver<Color, Altar> {
 	/**
 	 * @author smelC
 	 */
-	protected final static class ChaosSolver extends AbstractSolver<ItemWithRunics> {
+	protected final static class ChaosSolver<I extends ILevelIdentifier> extends AbstractSolver<I, ItemWithRunics> {
 
-		protected ChaosSolver(GDXGame gdxGame, Altar altar, IAnimate ae) {
+		protected ChaosSolver(GDXGame<I> gdxGame, Altar altar, IAnimate ae) {
 			super(gdxGame, altar, ae);
 		}
 

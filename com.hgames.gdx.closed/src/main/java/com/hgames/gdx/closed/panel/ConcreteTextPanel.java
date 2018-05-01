@@ -58,12 +58,12 @@ public class ConcreteTextPanel extends HTextPanel<Color> implements HPanel {
 		installScrollPaneStyle(ham, scrollPane, cellWidth, cellHeight);
 	}
 
-	public ConcreteTextPanel(GDXGame game, boolean stretchVertically, PanelKind pk) {
+	public ConcreteTextPanel(GDXGame<?> game, boolean stretchVertically, PanelKind pk) {
 		this(game.gameScreen.getAssetManager(), game.getSizeManager(), game.getColorCenter(),
 				game.getSerifFont(SerifFontUser.TEXT_PANEL), stretchVertically, pk);
 	}
 
-	public void init(GDXGame game, Collection<? extends IColoredString<Color>> textToPut,
+	public void init(GDXGame<?> game, Collection<? extends IColoredString<Color>> textToPut,
 			boolean fullScreen) {
 		final SizeManager szm = game.getSizeManager();
 		super.init(fullScreen ? szm.screenPixelsWidth : desiredWidth(szm),

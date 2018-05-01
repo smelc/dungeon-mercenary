@@ -4,26 +4,27 @@ import com.hgames.core.gridelement.IAnimate;
 import com.hgames.core.item.Item.WeaponOrShieldActionKind;
 import com.hgames.core.item.shield.Shield;
 import com.hgames.gdx.closed.GDXGame;
+import com.hgames.rhogue.level.ILevelIdentifier;
 
 /**
  * The instantiation of {@link ItemPanel} for shields.
  * 
  * @author smelC
  */
-public final class ShieldItemPanel extends WeaponOrShieldItemPanel<Shield> {
+public final class ShieldItemPanel<I extends ILevelIdentifier> extends WeaponOrShieldItemPanel<I, Shield> {
 
-	public ShieldItemPanel(GDXGame game, IAnimate player, Shield item, boolean reopenInventoryAtCancel) {
+	public ShieldItemPanel(GDXGame<I> game, IAnimate player, Shield item, boolean reopenInventoryAtCancel) {
 		super(game, player, item, reopenInventoryAtCancel);
 	}
 
-	private ShieldItemPanel(GDXGame game, IAnimate player, Shield item, WeaponOrShieldActionKind[] actions,
+	private ShieldItemPanel(GDXGame<I> game, IAnimate player, Shield item, WeaponOrShieldActionKind[] actions,
 			boolean reopenInventoryAtCancel) {
 		super(game, player, item, actions, reopenInventoryAtCancel);
 	}
 
 	@Override
-	protected ShieldItemPanel recreate() {
-		return new ShieldItemPanel(game, player, item, actions, reopenInventoryAtCancel);
+	protected ShieldItemPanel<I> recreate() {
+		return new ShieldItemPanel<I>(game, player, item, actions, reopenInventoryAtCancel);
 	}
 
 	@Override

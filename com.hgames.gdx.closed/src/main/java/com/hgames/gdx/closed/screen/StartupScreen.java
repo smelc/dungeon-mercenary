@@ -11,6 +11,7 @@ import com.hgames.core.messages.IMessages;
 import com.hgames.core.persistent.Save;
 import com.hgames.gdx.closed.IPlatformDependent;
 import com.hgames.rhogue.Tags;
+import com.hgames.rhogue.level.ILevelIdentifier;
 
 import squidpony.panel.IColoredString;
 
@@ -21,7 +22,7 @@ import squidpony.panel.IColoredString;
  * 
  * @see ClassChoosingScreen
  */
-public class StartupScreen extends AbstractMenuScreen {
+public class StartupScreen<I extends ILevelIdentifier> extends AbstractMenuScreen {
 
 	protected boolean loadSave;
 	protected final boolean showOptions;
@@ -59,26 +60,26 @@ public class StartupScreen extends AbstractMenuScreen {
 	public AbstractScreen<Color> getNext0() {
 		final ScreenInput<Color> si = toScreenInput();
 		if (error)
-			return new StartupScreen(si);
+			return new StartupScreen<I>(si);
 		else if (options)
-			return new OptionScreen(si);
+			return new OptionScreen<I>(si);
 		else if (achievements)
-			return new AchievementsLoadingScreen(si);
+			return new AchievementsLoadingScreen<I>(si);
 		else if (highScores)
-			return new HighScoresLoadingScreen(si);
+			return new HighScoresLoadingScreen<I>(si);
 		else if (credits)
-			return new CreditsScreen(si);
+			return new CreditsScreen<I>(si);
 		else {
 			if (save == null)
-				return new ClassChoosingScreen(si);
+				return new ClassChoosingScreen<I>(si);
 			else
-				return new GameScreen(si, save, null);
+				return new GameScreen<I>(si, save, null);
 		}
 	}
 
 	@Override
 	protected AbstractMenuScreen getNextAfterResize() {
-		return new StartupScreen(toScreenInput());
+		return new StartupScreen<I>(toScreenInput());
 	}
 
 	@Override

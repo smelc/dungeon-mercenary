@@ -9,6 +9,7 @@ import com.hgames.core.SerifFontUser;
 import com.hgames.gdx.closed.GDXGame;
 import com.hgames.lib.color.IColor;
 import com.hgames.rhogue.Tags;
+import com.hgames.rhogue.level.ILevelIdentifier;
 
 import squidpony.panel.IColoredString;
 
@@ -17,14 +18,14 @@ import squidpony.panel.IColoredString;
  * 
  * @author smelC
  */
-public final class OKPanel extends AffirmationPanel {
+public final class OKPanel<I extends ILevelIdentifier> extends AffirmationPanel<I> {
 
-	private OKPanel(GDXGame game, BitmapFont font, List<? extends IColoredString<Color>> text) {
+	private OKPanel(GDXGame<I> game, BitmapFont font, List<? extends IColoredString<Color>> text) {
 		super(game, font);
 		init(false, text);
 	}
 
-	public OKPanel(GDXGame game, List<? extends IColoredString<IColor>> text) {
+	public OKPanel(GDXGame<I> game, List<? extends IColoredString<IColor>> text) {
 		this(game, game.getSerifFont(SerifFontUser.TEXT_PANEL), game.getColorCenter().translate(text));
 	}
 

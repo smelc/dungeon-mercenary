@@ -19,7 +19,7 @@ import squidpony.squidmath.Coord;
  */
 public class GameGestureListener extends GestureAdapter {
 
-	protected final GDXGame game;
+	protected final GDXGame<?> game;
 
 	/**
 	 * Offset done since the last zoom. A piece of 1 corresponds to a call to
@@ -31,7 +31,7 @@ public class GameGestureListener extends GestureAdapter {
 
 	protected final PanSession panSession;
 
-	public GameGestureListener(GDXGame game) {
+	public GameGestureListener(GDXGame<?> game) {
 		this.game = game;
 		this.zoomSession = new ZoomSession();
 		this.panSession = new PanSession();

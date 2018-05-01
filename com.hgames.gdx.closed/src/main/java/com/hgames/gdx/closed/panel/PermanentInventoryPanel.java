@@ -67,7 +67,7 @@ import squidpony.squidmath.Coord;
  */
 public class PermanentInventoryPanel extends Actor implements IPermanentInventoryPanel {
 
-	protected final GDXGame game;
+	protected final GDXGame<?> game;
 
 	/** The width of this panel, in terms of cells */
 	protected final int cellsWidth;
@@ -131,7 +131,7 @@ public class PermanentInventoryPanel extends Actor implements IPermanentInventor
 	 * @param element
 	 *            The element whose inventory should be displayed.
 	 */
-	public PermanentInventoryPanel(GDXGame game, IAnimate element) {
+	public PermanentInventoryPanel(GDXGame<?> game, IAnimate element) {
 		this.game = game;
 
 		final SizeManager szm = game.getSizeManager();
@@ -182,7 +182,7 @@ public class PermanentInventoryPanel extends Actor implements IPermanentInventor
 				if (showTitle) {
 					if (itemIndex == 0) {
 						/* The title has been selected: toggle the inventory */
-						final MenusManager mm = PermanentInventoryPanel.this.game.getMenusManager();
+						final MenusManager<?> mm = PermanentInventoryPanel.this.game.getMenusManager();
 						mm.toggleMenu(ToggableMenu.INVENTORY);
 						return;
 					}
@@ -621,7 +621,7 @@ public class PermanentInventoryPanel extends Actor implements IPermanentInventor
 		if (Global.DEBUG)
 			Global.log(Tags.INVENTORY, "Selected: " + selected.toString(), false);
 
-		final MenusManager mm = game.getMenusManager();
+		final MenusManager<?> mm = game.getMenusManager();
 		mm.closeAnyMenu();
 
 		mm.openItemActionPanel(game.getPlayerService().getPlayers(false).get(0), selected.item, false);

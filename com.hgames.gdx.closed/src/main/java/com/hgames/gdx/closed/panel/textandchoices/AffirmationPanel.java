@@ -9,6 +9,7 @@ import com.hgames.core.messages.IMessages;
 import com.hgames.gdx.closed.GDXGame;
 import com.hgames.gdx.closed.panel.ConcreteTextAndChoicesPanel;
 import com.hgames.rhogue.Tags;
+import com.hgames.rhogue.level.ILevelIdentifier;
 
 import squidpony.ColoredStringList;
 import squidpony.panel.IColoredString;
@@ -21,11 +22,11 @@ import squidpony.squidgrid.gui.gdx.GDXMarkup;
  * 
  * @see YesNoPanel
  */
-public abstract class AffirmationPanel extends ConcreteTextAndChoicesPanel {
+public abstract class AffirmationPanel<I extends ILevelIdentifier> extends ConcreteTextAndChoicesPanel {
 
-	protected final GDXGame game;
+	protected final GDXGame<I> game;
 
-	public AffirmationPanel(GDXGame game, BitmapFont font) {
+	public AffirmationPanel(GDXGame<I> game, BitmapFont font) {
 		super(game, new GDXMarkup(), font);
 		this.game = game;
 	}

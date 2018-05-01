@@ -6,6 +6,7 @@ import java.util.Set;
 import com.badlogic.gdx.graphics.Color;
 import com.hgames.gdx.closed.GDXGame;
 import com.hgames.lib.color.IColor;
+import com.hgames.rhogue.level.ILevelIdentifier;
 
 import squidpony.panel.IColoredString;
 
@@ -20,13 +21,13 @@ import squidpony.panel.IColoredString;
  * 
  * @author smelC
  */
-public abstract class StuffPanel extends InGameMenu {
+public abstract class StuffPanel<I extends ILevelIdentifier> extends InGameMenu<I> {
 
-	protected StuffPanel(GDXGame game, /* @Nullable */ List<IColoredString<Color>> buttonTexts) {
+	protected StuffPanel(GDXGame<I> game, /* @Nullable */ List<IColoredString<Color>> buttonTexts) {
 		this(game, buttonTexts, null);
 	}
 
-	protected StuffPanel(GDXGame game, /* @Nullable */ List<IColoredString<Color>> buttonTexts,
+	protected StuffPanel(GDXGame<I> game, /* @Nullable */ List<IColoredString<Color>> buttonTexts,
 			/* @Nullable */ Set<Character> unbindable) {
 		super(game);
 
@@ -46,11 +47,12 @@ public abstract class StuffPanel extends InGameMenu {
 			setButtons(buttonTexts);
 	}
 
-	protected StuffPanel(/* @Nullable */ List<? extends IColoredString<? extends IColor>> buttonTexts, GDXGame game) {
+	protected StuffPanel(/* @Nullable */ List<? extends IColoredString<? extends IColor>> buttonTexts,
+			GDXGame<I> game) {
 		this(buttonTexts, game, null);
 	}
 
-	protected StuffPanel(/* @Nullable */ List<? extends IColoredString<? extends IColor>> buttonTexts, GDXGame game,
+	protected StuffPanel(/* @Nullable */ List<? extends IColoredString<? extends IColor>> buttonTexts, GDXGame<I> game,
 			/* @Nullable */ Set<Character> unbindable) {
 		this(game, buttonTexts == null ? null : game.getColorCenter().translate(buttonTexts), unbindable);
 	}

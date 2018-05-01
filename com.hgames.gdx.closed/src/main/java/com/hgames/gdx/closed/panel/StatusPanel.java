@@ -81,7 +81,7 @@ import squidpony.squidmath.Coord;
  */
 public class StatusPanel extends Actor implements IStatusPanel {
 
-	protected final GDXGame game;
+	protected final GDXGame<?> game;
 	protected final IAnimate player;
 	protected final BitmapFont font;
 	/** The number of (map) cells that this panel spans */
@@ -112,7 +112,7 @@ public class StatusPanel extends Actor implements IStatusPanel {
 
 	private static final float HEALTH_BAR_ANIM_DURATION_SECONDS = 1.5f;
 
-	public StatusPanel(GDXGame game, IAnimate player, List<InRightPartElement> externalHighlights) {
+	public StatusPanel(GDXGame<?> game, IAnimate player, List<InRightPartElement> externalHighlights) {
 		this.game = game;
 		this.player = player;
 		this.externalHighlights = externalHighlights;

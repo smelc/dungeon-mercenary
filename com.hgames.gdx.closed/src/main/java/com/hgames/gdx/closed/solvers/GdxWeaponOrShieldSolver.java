@@ -24,9 +24,9 @@ import com.hgames.rhogue.Tags;
  */
 public final class GdxWeaponOrShieldSolver extends AbstractWeaponOrShieldSolver<Color> {
 
-	protected final GDXGame gdxGame;
+	protected final GDXGame<?> gdxGame;
 
-	public GdxWeaponOrShieldSolver(GDXGame gdxGame, ItemWithRunics item, WeaponOrShieldActionKind wak,
+	public GdxWeaponOrShieldSolver(GDXGame<?> gdxGame, ItemWithRunics item, WeaponOrShieldActionKind wak,
 			boolean shouldSuggestPanelShortcut) {
 		super(gdxGame, item, wak, shouldSuggestPanelShortcut);
 		this.gdxGame = gdxGame;

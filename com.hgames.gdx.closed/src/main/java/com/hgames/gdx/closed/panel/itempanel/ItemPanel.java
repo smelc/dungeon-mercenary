@@ -19,6 +19,7 @@ import com.hgames.gdx.closed.panel.DescriptionPanel;
 import com.hgames.gdx.closed.panel.StuffPanel;
 import com.hgames.lib.color.IColor;
 import com.hgames.rhogue.Tags;
+import com.hgames.rhogue.level.ILevelIdentifier;
 
 import squidpony.panel.IColoredString;
 
@@ -26,7 +27,8 @@ import squidpony.panel.IColoredString;
  * @author smelC
  */
 /* New subclassers may want to override #isDisabled */
-public abstract class ItemPanel<T extends Item, U extends Enum<?> & ItemAction> extends StuffPanel {
+public abstract class ItemPanel<I extends ILevelIdentifier, T extends Item, U extends Enum<?> & ItemAction>
+		extends StuffPanel<I> {
 
 	protected final IAnimate player;
 	protected final T item;
@@ -34,7 +36,7 @@ public abstract class ItemPanel<T extends Item, U extends Enum<?> & ItemAction> 
 	protected final U[] actions;
 	protected final boolean reopenInventoryAtCancel;
 
-	protected ItemPanel(GDXGame game, IAnimate player, T item, U[] actions, boolean reopenInventoryAtCancel) {
+	protected ItemPanel(GDXGame<I> game, IAnimate player, T item, U[] actions, boolean reopenInventoryAtCancel) {
 		super(game, null);
 
 		this.player = player;
@@ -136,7 +138,7 @@ public abstract class ItemPanel<T extends Item, U extends Enum<?> & ItemAction> 
 					@Override
 					protected void atClosing() {
 						/* Reopen item action dialog */
-						final MenusManager mm = game.getMenusManager();
+						final MenusManager<?> mm = game.getMenusManager();
 						mm.openItemActionPanel(player, item, reopenInventoryAtCancel);
 					}
 				});
@@ -163,7 +165,7 @@ public abstract class ItemPanel<T extends Item, U extends Enum<?> & ItemAction> 
 	/** Whether {@link #player}'s turn should be consumed */
 	protected abstract boolean selectedButton(U u);
 
-	protected abstract ItemPanel<T, U> recreate();
+	protected abstract ItemPanel<I, T, U> recreate();
 
 	protected void openUnequidCursedDialog() {
 		final List<IColoredString<IColor>> text = new ArrayList<>(1);
@@ -172,7 +174,7 @@ public abstract class ItemPanel<T extends Item, U extends Enum<?> & ItemAction> 
 		DescriptionPanel.openWarning(game, new DescriptionPanel(text, game) {
 			@Override
 			protected void atClosing() {
-				final ItemPanel<T, U> fresh = ItemPanel.this.recreate();
+				final ItemPanel<I, T, U> fresh = ItemPanel.this.recreate();
 				game.getMenusManager().openMenuAtMapTopWhat(fresh, true, false);
 			}
 		});
@@ -180,7 +182,7 @@ public abstract class ItemPanel<T extends Item, U extends Enum<?> & ItemAction> 
 
 	@Override
 	protected final void cancel() {
-		final MenusManager mm = game.getMenusManager();
+		final MenusManager<I> mm = game.getMenusManager();
 		mm.closeAnyMenu();
 		if (reopenInventoryAtCancel)
 			mm.openToggableMenu(ToggableMenu.INVENTORY, player);

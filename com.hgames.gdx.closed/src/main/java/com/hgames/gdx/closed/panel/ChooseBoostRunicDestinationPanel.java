@@ -17,6 +17,7 @@ import com.hgames.core.messages.IMessages;
 import com.hgames.gdx.closed.GDXGame;
 import com.hgames.gdx.closed.MenusManager;
 import com.hgames.rhogue.Tags;
+import com.hgames.rhogue.level.ILevelIdentifier;
 
 import squidpony.panel.IColoredString;
 
@@ -30,7 +31,7 @@ import squidpony.panel.IColoredString;
  * @see AddRunicPanel
  * @see MenusManager
  */
-public class ChooseBoostRunicDestinationPanel extends AbstractAddRunicPanel {
+public class ChooseBoostRunicDestinationPanel<I extends ILevelIdentifier> extends AbstractAddRunicPanel<I> {
 
 	/** The item on which to add */
 	protected final ItemWithRunics item;
@@ -39,7 +40,7 @@ public class ChooseBoostRunicDestinationPanel extends AbstractAddRunicPanel {
 
 	protected final boolean inventoryPanelRoot;
 
-	public ChooseBoostRunicDestinationPanel(GDXGame game, IAnimate player, ItemWithRunics item, IRunic runic,
+	public ChooseBoostRunicDestinationPanel(GDXGame<I> game, IAnimate player, ItemWithRunics item, IRunic runic,
 			boolean inventoryPanelRoot) {
 		super(game, player, runic);
 		this.inventoryPanelRoot = inventoryPanelRoot;
@@ -145,7 +146,7 @@ public class ChooseBoostRunicDestinationPanel extends AbstractAddRunicPanel {
 
 	@Override
 	protected void cancel() {
-		final MenusManager mm = game.getMenusManager();
+		final MenusManager<I> mm = game.getMenusManager();
 		/* Close me */
 		mm.closeSecondRunicsMenu();
 		/* Go back to previous menu. */

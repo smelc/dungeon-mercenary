@@ -7,13 +7,14 @@ import com.hgames.core.item.ring.RingActionKind;
 import com.hgames.core.messages.IMessages;
 import com.hgames.gdx.closed.GDXGame;
 import com.hgames.gdx.closed.solvers.GdxRingSolver;
+import com.hgames.rhogue.level.ILevelIdentifier;
 
 /**
  * @author smelC
  */
-public class RingItemPanel extends ItemWithRunicsPanel<Ring, RingActionKind> {
+public class RingItemPanel<I extends ILevelIdentifier> extends ItemWithRunicsPanel<I, Ring, RingActionKind> {
 
-	public RingItemPanel(GDXGame game, IAnimate player, Ring item, boolean reopenInventoryAtCancel) {
+	public RingItemPanel(GDXGame<I> game, IAnimate player, Ring item, boolean reopenInventoryAtCancel) {
 		super(game, player, item, actions(!player.getInventory().isOnFinger(item)), reopenInventoryAtCancel);
 	}
 
@@ -30,8 +31,8 @@ public class RingItemPanel extends ItemWithRunicsPanel<Ring, RingActionKind> {
 	}
 
 	@Override
-	protected ItemPanel<Ring, RingActionKind> recreate() {
-		return new RingItemPanel(game, player, item, reopenInventoryAtCancel);
+	protected ItemPanel<I, Ring, RingActionKind> recreate() {
+		return new RingItemPanel<I>(game, player, item, reopenInventoryAtCancel);
 	}
 
 	private static RingActionKind[] actions(boolean equipOrUnequip) {

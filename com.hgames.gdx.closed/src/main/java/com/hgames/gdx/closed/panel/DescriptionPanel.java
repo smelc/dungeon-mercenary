@@ -18,7 +18,7 @@ import squidpony.squidgrid.gui.gdx.UIUtil;
  */
 public abstract class DescriptionPanel extends ConcreteTextPanel {
 
-	public DescriptionPanel(final GDXGame game, List<IColoredString<Color>> desc) {
+	public DescriptionPanel(final GDXGame<?> game, List<IColoredString<Color>> desc) {
 		super(game, false, PanelKind.OTHER);
 
 		init(game, desc, false);
@@ -80,7 +80,7 @@ public abstract class DescriptionPanel extends ConcreteTextPanel {
 		});
 	}
 
-	public DescriptionPanel(List<? extends IColoredString<? extends IColor>> desc, GDXGame game) {
+	public DescriptionPanel(List<? extends IColoredString<? extends IColor>> desc, GDXGame<?> game) {
 		this(game, game.getColorCenter().translate(desc));
 	}
 
@@ -93,12 +93,12 @@ public abstract class DescriptionPanel extends ConcreteTextPanel {
 	 */
 	public static class CloseAllMenusAtDisposalDescriptionPanel extends DescriptionPanel {
 
-		public CloseAllMenusAtDisposalDescriptionPanel(GDXGame game, List<IColoredString<Color>> desc) {
+		public CloseAllMenusAtDisposalDescriptionPanel(GDXGame<?> game, List<IColoredString<Color>> desc) {
 			super(game, desc);
 		}
 
 		public CloseAllMenusAtDisposalDescriptionPanel(List<? extends IColoredString<? extends IColor>> desc,
-				GDXGame game) {
+				GDXGame<?> game) {
 			super(desc, game);
 		}
 
@@ -109,16 +109,16 @@ public abstract class DescriptionPanel extends ConcreteTextPanel {
 
 	}
 
-	public static void open(GDXGame game, ConcreteTextPanel dp) {
-		final MenusManager mm = game.getMenusManager();
+	public static void open(GDXGame<?> game, ConcreteTextPanel dp) {
+		final MenusManager<?> mm = game.getMenusManager();
 		mm.closeAnyMenu();
 		mm.openTextPanel(dp, true);
 	}
 
-	public static void openWarning(GDXGame game, ConcreteTextPanel dp) {
+	public static void openWarning(GDXGame<?> game, ConcreteTextPanel dp) {
 		dp.borderColor = game.getColorCenter().getPanelWarningBorderColor();
 
-		final MenusManager mm = game.getMenusManager();
+		final MenusManager<?> mm = game.getMenusManager();
 		mm.closeAnyMenu();
 		mm.openTextPanel(dp, true);
 	}

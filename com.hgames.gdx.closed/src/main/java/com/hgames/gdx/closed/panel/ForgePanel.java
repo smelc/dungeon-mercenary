@@ -24,6 +24,7 @@ import com.hgames.gdx.closed.MenusManager;
 import com.hgames.lib.collection.list.Lists;
 import com.hgames.lib.collection.multiset.EnumMultiset;
 import com.hgames.rhogue.Tags;
+import com.hgames.rhogue.level.ILevelIdentifier;
 
 import squidpony.ColoredStringList;
 import squidpony.panel.IColoredString;
@@ -31,12 +32,12 @@ import squidpony.panel.IColoredString;
 /**
  * @author smelC
  */
-public final class ForgePanel extends StuffPanel {
+public final class ForgePanel<I extends ILevelIdentifier> extends StuffPanel<I> {
 
 	protected final IAnimate player;
 	protected final Forge forge;
 
-	public ForgePanel(GDXGame game, IAnimate player, Forge forge) {
+	public ForgePanel(GDXGame<I> game, IAnimate player, Forge forge) {
 		super(game, null);
 		this.player = player;
 		this.forge = forge;
@@ -125,7 +126,7 @@ public final class ForgePanel extends StuffPanel {
 			final DescriptionPanel dp = new DescriptionPanel(game, text) {
 				@Override
 				protected void atClosing() {
-					final MenusManager mm = game.getMenusManager();
+					final MenusManager<I> mm = game.getMenusManager();
 					/* Reopen parent */
 					mm.openForgeMenu(player, forge);
 				}
@@ -137,10 +138,10 @@ public final class ForgePanel extends StuffPanel {
 			for (int i = 0; i < nbm; i++)
 				text.add(ip.present(meltable.get(i), 1));
 			text.addTextOnNewLine(messages.cancel());
-			final StuffPanel sp = new StuffPanel(game, text) {
+			final StuffPanel<I> sp = new StuffPanel<I>(game, text) {
 				@Override
 				protected void cancel() {
-					final MenusManager mm = game.getMenusManager();
+					final MenusManager<I> mm = game.getMenusManager();
 					/* Close me, reopen parent */
 					mm.closeAnyMenu();
 					mm.openForgeMenu(player, forge);
@@ -181,13 +182,13 @@ public final class ForgePanel extends StuffPanel {
 						/* else should not happen */
 					}
 
-					final MenusManager mm = game.getMenusManager();
+					final MenusManager<I> mm = game.getMenusManager();
 					mm.closeAnyMenu();
 					mm.openForgeMenu(player, forge);
 				}
 			};
 
-			final MenusManager mm = game.getMenusManager();
+			final MenusManager<I> mm = game.getMenusManager();
 			/* Close me */
 			mm.closeForgeMenu();
 			/*
@@ -208,16 +209,16 @@ public final class ForgePanel extends StuffPanel {
 			final DescriptionPanel dp = new DescriptionPanel(game, text) {
 				@Override
 				protected void atClosing() {
-					final MenusManager mm = game.getMenusManager();
+					final MenusManager<I> mm = game.getMenusManager();
 					/* Reopen parent */
 					mm.openForgeMenu(player, forge);
 				}
 			};
 			DescriptionPanel.open(game, dp);
 		} else {
-			final StuffPanel sp = new TransmuteFirstPanel(game, player, forge, transmutableRunics);
+			final StuffPanel<I> sp = new TransmuteFirstPanel<I>(game, player, forge, transmutableRunics);
 
-			final MenusManager mm = game.getMenusManager();
+			final MenusManager<I> mm = game.getMenusManager();
 			/* Close me */
 			mm.closeForgeMenu();
 			/*

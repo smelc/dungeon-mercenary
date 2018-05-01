@@ -16,6 +16,7 @@ import com.hgames.gdx.closed.GDXGame;
 import com.hgames.gdx.closed.MenusManager;
 import com.hgames.lib.collection.list.Lists;
 import com.hgames.rhogue.Tags;
+import com.hgames.rhogue.level.ILevelIdentifier;
 
 import squidpony.panel.IColoredString;
 
@@ -24,7 +25,7 @@ import squidpony.panel.IColoredString;
  * 
  * @author smelC
  */
-public class InventoryPanel extends InGameMenu {
+public class InventoryPanel<I extends ILevelIdentifier> extends InGameMenu<I> {
 
 	/** The player whose inventory is being open */
 	protected final IAnimate player;
@@ -54,7 +55,7 @@ public class InventoryPanel extends InGameMenu {
 	 * @param content
 	 *            A list forgotten by the caller.
 	 */
-	public InventoryPanel(GDXGame game, IAnimate player, List<InventoryItemDisplay<Color>> content) {
+	public InventoryPanel(GDXGame<I> game, IAnimate player, List<InventoryItemDisplay<Color>> content) {
 		super(game);
 
 		this.content = content;
@@ -128,7 +129,7 @@ public class InventoryPanel extends InGameMenu {
 	}
 
 	protected void selectedButton(Item item, boolean closeMe) {
-		final MenusManager mm = game.getMenusManager();
+		final MenusManager<?> mm = game.getMenusManager();
 		if (closeMe)
 			mm.closeToggableMenu(ToggableMenu.INVENTORY);
 

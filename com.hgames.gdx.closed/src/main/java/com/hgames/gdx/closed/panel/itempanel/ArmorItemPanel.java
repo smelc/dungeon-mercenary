@@ -4,21 +4,22 @@ import com.badlogic.gdx.graphics.Color;
 import com.hgames.core.gridelement.IAnimate;
 import com.hgames.core.item.ItemSolver;
 import com.hgames.core.item.armor.Armor;
-import com.hgames.core.item.armor.ArmorSolver;
 import com.hgames.core.item.armor.Armor.ArmorActionKind;
+import com.hgames.core.item.armor.ArmorSolver;
 import com.hgames.core.messages.IMessages;
 import com.hgames.gdx.closed.GDXGame;
+import com.hgames.rhogue.level.ILevelIdentifier;
 
 /**
  * @author smelC
  */
-public final class ArmorItemPanel extends ItemWithRunicsPanel<Armor, ArmorActionKind> {
+public final class ArmorItemPanel<I extends ILevelIdentifier> extends ItemWithRunicsPanel<I, Armor, ArmorActionKind> {
 
-	public ArmorItemPanel(GDXGame game, IAnimate player, Armor item, boolean reopenInventoryAtCancel) {
+	public ArmorItemPanel(GDXGame<I> game, IAnimate player, Armor item, boolean reopenInventoryAtCancel) {
 		this(game, player, item, actions(!player.getInventory().isWorn(item)), reopenInventoryAtCancel);
 	}
 
-	private ArmorItemPanel(GDXGame game, IAnimate player, Armor item, ArmorActionKind[] actions,
+	private ArmorItemPanel(GDXGame<I> game, IAnimate player, Armor item, ArmorActionKind[] actions,
 			boolean reopenInventoryAtCancel) {
 		super(game, player, item, actions, reopenInventoryAtCancel);
 	}
@@ -36,8 +37,8 @@ public final class ArmorItemPanel extends ItemWithRunicsPanel<Armor, ArmorAction
 	}
 
 	@Override
-	protected ItemPanel<Armor, ArmorActionKind> recreate() {
-		return new ArmorItemPanel(game, player, item, actions, reopenInventoryAtCancel);
+	protected ItemPanel<I, Armor, ArmorActionKind> recreate() {
+		return new ArmorItemPanel<I>(game, player, item, actions, reopenInventoryAtCancel);
 	}
 
 	private static ArmorActionKind[] actions(boolean equipOrUnequip) {
