@@ -23,7 +23,7 @@ import squidpony.squidmath.IRNG;
  */
 public final class PlayerService implements IPlayerService<IAnimate> {
 
-	protected final IGame.SkeletalGame<?> game;
+	protected final IGame.SkeletalGame<?, ?> game;
 	protected final List<IAnimate> players;
 
 	/** Keys in this map can be dead */
@@ -35,7 +35,7 @@ public final class PlayerService implements IPlayerService<IAnimate> {
 	 * @param game
 	 * @param players
 	 */
-	public PlayerService(IGame.SkeletalGame<?> game, IRNG stable, List<PlayerInput> players) {
+	public PlayerService(IGame.SkeletalGame<?, ?> game, IRNG stable, List<PlayerInput> players) {
 		this.game = game;
 
 		final int nbp = players.size();
@@ -56,7 +56,7 @@ public final class PlayerService implements IPlayerService<IAnimate> {
 	 * @param game
 	 * @param save
 	 */
-	public PlayerService(IGame.SkeletalGame<?> game, Map<IAnimate, PlayerState> save) {
+	public PlayerService(IGame.SkeletalGame<?, ?> game, Map<IAnimate, PlayerState> save) {
 		this.game = game;
 		this.players = new ArrayList<IAnimate>(save.size());
 		this.players.addAll(save.keySet());

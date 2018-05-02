@@ -668,7 +668,7 @@ public class GameInputProcessor implements InputProcessor {
 		}
 	}
 
-	public static /* @Nullable */ MoveOption getMoveOption(IGame<?> game, IAnimate animate) {
+	public static /* @Nullable */ MoveOption getMoveOption(IGame<?, ?> game, IAnimate animate) {
 		final boolean dash = Gdx.input.isKeyPressed(Keys.SHIFT_LEFT) || Gdx.input.isKeyPressed(Keys.SHIFT_RIGHT);
 		final boolean pull = Gdx.input.isKeyPressed(Keys.CONTROL_LEFT) || Gdx.input.isKeyPressed(Keys.CONTROL_RIGHT)
 				|| (UIUtils.isMac && Gdx.input.isKeyPressed(Keys.SYM));
@@ -677,7 +677,7 @@ public class GameInputProcessor implements InputProcessor {
 		return MoveOption.of(dash, leftSpecial, rightSpecial, pull);
 	}
 
-	private static boolean getSpecial(IGame<?> game, IAnimate animate, boolean leftOrRight) {
+	private static boolean getSpecial(IGame<?, ?> game, IAnimate animate, boolean leftOrRight) {
 		boolean result = Gdx.input.isKeyPressed(leftOrRight ? Keys.ALT_LEFT : Keys.ALT_RIGHT);
 		final Attributes attrs = animate.getAttributes();
 		if (result && attrs != null) {

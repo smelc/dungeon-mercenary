@@ -64,7 +64,7 @@ public interface ILevelFovService {
 	 * @param ae
 	 *            A light source or an animate whose light sourcedness changed.
 	 */
-	public void requestColorLightsUpdate(IGame<?> game, IAnimate ae);
+	public void requestColorLightsUpdate(IGame<?, ?> game, IAnimate ae);
 
 	/**
 	 * Update the color lights if required.

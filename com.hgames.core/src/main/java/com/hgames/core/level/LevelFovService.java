@@ -118,7 +118,7 @@ public final class LevelFovService<T> implements ILevelFovService {
 	}
 
 	@Override
-	public void requestColorLightsUpdate(IGame<?> game, IAnimate ae) {
+	public void requestColorLightsUpdate(IGame<?, ?> game, IAnimate ae) {
 		level.extras.colorLightingUpToDate &= false;
 		/* Update color lighting */
 		updateLights(game.getGlobal().getPool());

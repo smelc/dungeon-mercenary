@@ -63,7 +63,7 @@ public final class LevelEventHandler<T> implements IEventHandler<T> {
 	}
 
 	@Override
-	public void preMove(IGame<T> game, IAnimate ae, Coord cdest) {
+	public <I extends ILevelIdentifier> void preMove(IGame<I, T> game, IAnimate ae, Coord cdest) {
 		if (!on)
 			return;
 		final List<IEventHandler<T>> handlers = delegates;

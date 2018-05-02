@@ -51,7 +51,7 @@ public interface IEventHandler<T> extends Serializable {
 	 * @param cdest
 	 *            A valid move for {@code ae}.
 	 */
-	public void preMove(IGame<T> game, IAnimate ae, Coord cdest);
+	public <I extends ILevelIdentifier> void preMove(IGame<I, T> game, IAnimate ae, Coord cdest);
 
 	/**
 	 * Callback done right after {@code ae} move or placement. Beware that this call
@@ -117,7 +117,7 @@ public interface IEventHandler<T> extends Serializable {
 		}
 
 		@Override
-		public void preMove(IGame<T> game, IAnimate ae, Coord cdest) {
+		public <I extends ILevelIdentifier> void preMove(IGame<I, T> game, IAnimate ae, Coord cdest) {
 			/* Nothing done */
 
 		}

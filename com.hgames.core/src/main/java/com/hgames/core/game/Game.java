@@ -103,7 +103,7 @@ import squidpony.squidmath.IRNG;
  * @param <T>
  *            The type of colors.
  */
-public abstract class Game<I extends ILevelIdentifier, T> extends IGame.SkeletalGame<T> {
+public abstract class Game<I extends ILevelIdentifier, T> extends IGame.SkeletalGame<I, T> {
 
 	protected SizeManager sizeManager;
 

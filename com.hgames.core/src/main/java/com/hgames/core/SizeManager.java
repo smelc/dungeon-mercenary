@@ -212,7 +212,7 @@ public class SizeManager {
 	 * @param plus
 	 *            Whether the user pressed {@code +}.
 	 */
-	public boolean acceptsCellSizeOffset(IGame<?> game, boolean plus) {
+	public boolean acceptsCellSizeOffset(IGame<?, ?> game, boolean plus) {
 		final SizeManager novel = clone(plus);
 		return game.hasFontForCellOfSize(novel.cellPixelsHeight);
 	}

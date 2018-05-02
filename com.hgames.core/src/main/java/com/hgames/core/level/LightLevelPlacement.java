@@ -100,7 +100,7 @@ public class LightLevelPlacement extends SkeletalPlacement {
 	/** Do not access directly */
 	private /* @Nullable */ TextNotePlacement textNotePlacement;
 
-	public LightLevelPlacement(IGame<?> game, Level<?> level) {
+	public LightLevelPlacement(IGame<?, ?> game, Level<?> level) {
 		this(level, null, game.getStableRNG(), game.getGlobal().detailRNG);
 	}
 

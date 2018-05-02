@@ -9,9 +9,9 @@ import com.hgames.rhogue.game.IInputService;
 public final class InputService extends IInputService.Skeleton {
 
 	protected boolean ignoreScheduling = false;
-	protected final IGame<?> game;
+	protected final IGame<?, ?> game;
 
-	public InputService(IGame<?> game) {
+	public InputService(IGame<?, ?> game) {
 		this.game = game;
 	}
 

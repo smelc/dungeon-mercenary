@@ -22,19 +22,19 @@ import squidpony.panel.IColoredString;
 /**
  * @author smelC
  * 
- * @param <C>
+ * @param <T>
  *            The type of colors.
  */
-public class ItemPresenter<C> implements com.hgames.rhogue.item.ItemPresenter<Item, C> {
+public class ItemPresenter<T> implements com.hgames.rhogue.item.ItemPresenter<Item, T> {
 
-	protected HColorCenter<C> hcc;
+	protected HColorCenter<T> hcc;
 	protected final IMessages msgs;
 
-	public ItemPresenter(IGame<C> game) {
+	public ItemPresenter(IGame<?, T> game) {
 		this(game.getColorCenter(), game.getMessages());
 	}
 
-	public ItemPresenter(HColorCenter<C> hcc, IMessages msgs) {
+	public ItemPresenter(HColorCenter<T> hcc, IMessages msgs) {
 		this.hcc = hcc;
 		this.msgs = msgs;
 	}
@@ -44,7 +44,7 @@ public class ItemPresenter<C> implements com.hgames.rhogue.item.ItemPresenter<It
 	}
 
 	@Override
-	public IColoredString<C> present(Item item, int count) {
+	public IColoredString<T> present(Item item, int count) {
 		return hcc.translate(presentIColor(item, count));
 	}
 
@@ -125,11 +125,11 @@ public class ItemPresenter<C> implements com.hgames.rhogue.item.ItemPresenter<It
 	/**
 	 * Please call this method scarcely. It's solely here for historical reasons.
 	 */
-	public HColorCenter<C> getColorCenter() {
+	public HColorCenter<T> getColorCenter() {
 		return hcc;
 	}
 
-	public void setColorCenter(HColorCenter<C> hcc) {
+	public void setColorCenter(HColorCenter<T> hcc) {
 		this.hcc = hcc;
 	}
 

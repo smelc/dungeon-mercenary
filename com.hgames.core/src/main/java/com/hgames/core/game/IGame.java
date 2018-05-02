@@ -32,6 +32,7 @@ import com.hgames.core.player.PlayerState;
 import com.hgames.core.pool.HPool;
 import com.hgames.core.scheduling.Scheduler;
 import com.hgames.rhogue.Tags;
+import com.hgames.rhogue.level.ILevelIdentifier;
 
 import squidpony.ColoredStringList;
 import squidpony.squidgrid.Direction;
@@ -50,7 +51,7 @@ import squidpony.squidmath.IRNG;
  * @param <T>
  *            The type of color.
  */
-public interface IGame<T> extends com.hgames.rhogue.game.IGame<Level<T>, IAnimate> {
+public interface IGame<I extends ILevelIdentifier, T> extends com.hgames.rhogue.game.IGame<Level<T>, IAnimate> {
 
 	public HColorCenter<T> getColorCenter();
 
@@ -217,7 +218,7 @@ public interface IGame<T> extends com.hgames.rhogue.game.IGame<Level<T>, IAnimat
 	 * @param <T>
 	 *            The type of colors.
 	 */
-	public static abstract class SkeletalGame<T> implements IGame<T> {
+	public static abstract class SkeletalGame<I extends ILevelIdentifier, T> implements IGame<I, T> {
 
 		protected final Scheduler scheduler;
 		protected List<Runnable> enqueuedChangeLevelRunnable;

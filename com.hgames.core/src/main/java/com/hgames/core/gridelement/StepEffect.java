@@ -53,7 +53,7 @@ public final class StepEffect<T> extends NopEventHandler<T> {
 	}
 
 	@Override
-	public void preMove(IGame<T> game, IAnimate ae, Coord cdest) {
+	public <I extends ILevelIdentifier> void preMove(IGame<I, T> game, IAnimate ae, Coord cdest) {
 		final boolean player = ae.isPlayer();
 		// TODO CH Is this required ? Since it's done in postPlacement too
 		if (ae.getLightColor() != null)
@@ -314,7 +314,7 @@ public final class StepEffect<T> extends NopEventHandler<T> {
 		return false;
 	}
 
-	private void handlePossibleWaking(IGame<?> game, IAnimate player, /* @Nullable */ IAnimate monster) {
+	private void handlePossibleWaking(IGame<?, ?> game, IAnimate player, /* @Nullable */ IAnimate monster) {
 		assert player.isPlayer();
 
 		if (monster == null)
