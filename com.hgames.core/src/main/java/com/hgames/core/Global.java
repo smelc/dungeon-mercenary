@@ -4,6 +4,8 @@ import com.hgames.core.messages.IMessages;
 import com.hgames.core.messages.Language;
 import com.hgames.core.messages.english.EnglishMessages;
 import com.hgames.core.pool.HPool;
+import com.hgames.core.title.DMTitle;
+import com.hgames.core.title.Title;
 import com.hgames.rhogue.Tags;
 
 import squidpony.squidmath.IRNG;
@@ -31,6 +33,8 @@ public class Global {
 	public final IRNG detailRNG;
 
 	public static boolean OMNISCIENT = false;
+
+	public static final Title TITLE = new DMTitle();
 
 	public static final boolean DEBUG;
 	public static final boolean EXTRA_DEBUG;

@@ -18,7 +18,9 @@ import com.hgames.gdx.closed.screen.StartupScreen;
 import com.hgames.gdx.gamejolt.requests.AuthRequest;
 import com.hgames.gdx.gamejolt.requests.OpenSessionRequest;
 import com.hgames.gdx.gamejolt.requests.PingSessionRequest;
+import com.hgames.lib.Exceptions;
 import com.hgames.rhogue.Tags;
+import com.hgames.rhogue.level.IntegerLevelIdentifier;
 
 import squidpony.squidgrid.gui.gdx.IPanelBuilder;
 import squidpony.squidmath.Coord;
@@ -195,8 +197,14 @@ public final class GdxApplicationAdapter extends ApplicationAdapter {
 			final int h = Gdx.graphics.getHeight();
 			chosenCellSize = chooseCellSize(desiredCellSize, w, h);
 			screenSize = Coord.get(w, h);
-			screen = new StartupScreen(
-					new ScreenInput<Color>(ipd, assetManager, screenSize, chosenCellSize, colorCenter, ipb));
+			switch (Global.TITLE.getKind()) {
+			case DM:
+				screen = new StartupScreen<IntegerLevelIdentifier>(
+						new ScreenInput<Color>(ipd, assetManager, screenSize, chosenCellSize, colorCenter, ipb));
+				break;
+			}
+			if (screen == null)
+				throw Exceptions.newUnmatchedISE(Global.TITLE.getKind());
 		} else {
 			/* A resize during the game's life */
 			final long start = System.currentTimeMillis();
