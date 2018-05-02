@@ -18,18 +18,16 @@ import com.hgames.core.messages.IMessages;
 import com.hgames.core.messages.IMessages.Hands;
 import com.hgames.gdx.closed.GDXGame;
 import com.hgames.rhogue.Tags;
+import com.hgames.rhogue.level.ILevelIdentifier;
 
 /**
  * @author smelC
  */
-public final class GdxWeaponOrShieldSolver extends AbstractWeaponOrShieldSolver<Color> {
+public final class GdxWeaponOrShieldSolver<I extends ILevelIdentifier> extends AbstractWeaponOrShieldSolver<I, Color> {
 
-	protected final GDXGame<?> gdxGame;
-
-	public GdxWeaponOrShieldSolver(GDXGame<?> gdxGame, ItemWithRunics item, WeaponOrShieldActionKind wak,
+	public GdxWeaponOrShieldSolver(GDXGame<I> gdxGame, ItemWithRunics item, WeaponOrShieldActionKind wak,
 			boolean shouldSuggestPanelShortcut) {
 		super(gdxGame, item, wak, shouldSuggestPanelShortcut);
-		this.gdxGame = gdxGame;
 	}
 
 	@Override

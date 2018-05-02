@@ -76,6 +76,7 @@ import com.hgames.rhogue.Tags;
 import com.hgames.rhogue.generation.map.Dungeon;
 import com.hgames.rhogue.generation.map.DungeonSymbol;
 import com.hgames.rhogue.level.ILevel;
+import com.hgames.rhogue.level.ILevelIdentifier;
 import com.hgames.rhogue.zone.Rectangle;
 import com.hgames.rhogue.zone.Zone;
 
@@ -767,13 +768,13 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 	 * @param scheduled
 	 *            Whether {@code this} is being scheduled or unscheduled.
 	 */
-	public void handleScheduleChange(Game<T> game, boolean scheduled) {
+	public <I extends ILevelIdentifier> void handleScheduleChange(Game<I, T> game, boolean scheduled) {
 		final Scheduler scheduler = game.getScheduler();
 		if (scheduled) {
 			/* Being scheduled */
 			for (IAnimate monster : monsters) {
 				if (!monster.isPlayer() && !monster.isDead())
-					scheduler.schedule(new MonsterTurnEvent<T>(game, monster));
+					scheduler.schedule(new MonsterTurnEvent<I, T>(game, monster));
 			}
 			if (poisonousAreas != null) {
 				for (PoisonousAreaKind pak : PoisonousAreaKind.values()) {
@@ -781,7 +782,7 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 					final int sz = areas == null ? 0 : areas.size();
 					for (int i = 0; i < sz; i++) {
 						final PoisonousArea area = areas.get(i);
-						scheduler.schedule(new PoisonousAreaEvent<T>(game, this, area));
+						scheduler.schedule(new PoisonousAreaEvent<I, T>(game, this, area));
 					}
 				}
 			}
@@ -803,7 +804,7 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 	 * @return Whether the move was done. It must be {@code true}, otherwise a crash
 	 *         was avoided.
 	 */
-	public boolean move(Game<T> game, IAnimate ge, Coord cdest) {
+	public <I extends ILevelIdentifier> boolean move(Game<I, T> game, IAnimate ge, Coord cdest) {
 		final Coord gec = ge.toCoord();
 
 		eventHandler.preMove(game, ge, cdest);
@@ -854,7 +855,8 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 	 *            {@link IAnimate#toCoord()}.
 	 * @param recovery
 	 */
-	public void remove(/* @Nullable */ Game<T> game, IAnimate element, boolean kill, /* @Nullable */ Coord c,
+	public <I extends ILevelIdentifier> void remove(/* @Nullable */ Game<I, T> game, IAnimate element, boolean kill,
+			/* @Nullable */ Coord c,
 			boolean recovery) {
 		assert !kill || element.getHealth() <= 0;
 
@@ -883,7 +885,7 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 		eventHandler.removeAnimate(game, element, kill);
 	}
 
-	public IMoveResolution canGo(Game<?> game, IAnimate e, Direction d, /* @Nullable */ MoveOption moption,
+	public IMoveResolution canGo(Game<?, ?> game, IAnimate e, Direction d, /* @Nullable */ MoveOption moption,
 			boolean dry) {
 		return canGo.canGo(game, e, d, moption, dry);
 	}
@@ -1146,7 +1148,7 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 
 	private transient LayersDrawer<T> ldrawer;
 
-	public/* @Nullable */Layers<T> getLayersToDrawFor(Game<T> game, DrawOptions opts, double perlinCounter) {
+	public/* @Nullable */Layers<T> getLayersToDrawFor(Game<?, T> game, DrawOptions opts, double perlinCounter) {
 		assert invariant(game.getGlobal());
 
 		if (ldrawer == null)

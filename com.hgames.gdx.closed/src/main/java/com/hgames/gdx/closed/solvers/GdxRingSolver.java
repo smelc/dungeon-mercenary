@@ -11,13 +11,14 @@ import com.hgames.core.item.ring.RingActionKind;
 import com.hgames.core.item.ring.RingSolver;
 import com.hgames.core.messages.IMessages;
 import com.hgames.rhogue.game.IMessageService;
+import com.hgames.rhogue.level.ILevelIdentifier;
 
 /**
  * @author smelC
  */
-public class GdxRingSolver extends RingSolver<Color> {
+public class GdxRingSolver<I extends ILevelIdentifier> extends RingSolver<I, Color> {
 
-	public GdxRingSolver(Game<Color> game, IAnimate ae, Ring item, RingActionKind action,
+	public GdxRingSolver(Game<I, Color> game, IAnimate ae, Ring item, RingActionKind action,
 			boolean shouldSuggestPanelShortcut) {
 		super(game, ae, item, action, shouldSuggestPanelShortcut);
 	}

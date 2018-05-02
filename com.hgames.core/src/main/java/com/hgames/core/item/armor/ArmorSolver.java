@@ -10,15 +10,17 @@ import com.hgames.core.item.inventory.IInventory;
 import com.hgames.core.item.inventory.InventoryEquipResult;
 import com.hgames.core.messages.IMessages;
 import com.hgames.rhogue.Tags;
+import com.hgames.rhogue.level.ILevelIdentifier;
 
 /**
  * @author smelC
  */
-public class ArmorSolver<U> extends ItemSolver<U, Armor> {
+public class ArmorSolver<I extends ILevelIdentifier, U> extends ItemSolver<I, U, Armor> {
 
 	protected final ArmorActionKind aak;
 
-	public ArmorSolver(Game<U> game, IAnimate ae, Armor item, ArmorActionKind aak, boolean shouldSuggestPanelShortcut) {
+	public ArmorSolver(Game<I, U> game, IAnimate ae, Armor item, ArmorActionKind aak,
+			boolean shouldSuggestPanelShortcut) {
 		super(game, ae, item, shouldSuggestPanelShortcut);
 		this.aak = aak;
 	}

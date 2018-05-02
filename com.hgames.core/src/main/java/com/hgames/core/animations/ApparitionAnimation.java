@@ -13,6 +13,7 @@ import com.hgames.core.scheduling.MonsterTurnEvent;
 import com.hgames.core.scheduling.Scheduler;
 import com.hgames.lib.color.IColor;
 import com.hgames.rhogue.Tags;
+import com.hgames.rhogue.level.ILevelIdentifier;
 
 import squidpony.squidgrid.Direction;
 import squidpony.squidmath.Coord;
@@ -43,13 +44,13 @@ public class ApparitionAnimation {
 	 * @param apparitionText
 	 *            The text to display, or null to use a default one.
 	 */
-	public static <T> IAnimation create(final Game<T> game, Level<T> level, IAnimate animate, IColor tint,
-			/* @Nullable */ String apparitionText) {
+	public static <I extends ILevelIdentifier, T> IAnimation create(final Game<I, T> game, Level<T> level,
+			IAnimate animate, IColor tint, /* @Nullable */ String apparitionText) {
 		assert level.getMapCellAt(animate.toCoord()) != null : "Invalid animate position: " + animate.toCoord();
 		final Coord where = animate.toCoord();
 		final boolean visible = level.getFovService().visibleByPlayersFOV(where);
 		final IAnimation main = visible ? IAnimation.Tint.create(level, where, tint, false) : new IAnimation.Nop();
-		main.setPost(new ApparitionRunnable<T>(game, level, animate, apparitionText));
+		main.setPost(new ApparitionRunnable<I, T>(game, level, animate, apparitionText));
 		main.setLockInputAndIgnoreScheduling();
 		return main;
 	}
@@ -67,7 +68,8 @@ public class ApparitionAnimation {
 	 * @param apparitionText
 	 *            The text to display, or null to use a default one.
 	 */
-	public static <T> IAnimation createAll(final Game<T> game, Level<T> level, List<IAnimate> animates, IColor tint,
+	public static <I extends ILevelIdentifier, T> IAnimation createAll(final Game<I, T> game, Level<T> level,
+			List<IAnimate> animates, IColor tint,
 			/* @Nullable */ String apparitionText) {
 		final int sz = animates.size();
 		final List<IAnimation> subs = new ArrayList<IAnimation>(sz);
@@ -77,7 +79,7 @@ public class ApparitionAnimation {
 			final Coord where = animate.toCoord();
 			final boolean visible = fov.visibleByPlayersFOV(where);
 			final IAnimation sub = visible ? IAnimation.Tint.create(level, where, tint, false) : new IAnimation.Nop();
-			sub.setPost(new ApparitionRunnable<T>(game, level, animate, apparitionText));
+			sub.setPost(new ApparitionRunnable<I, T>(game, level, animate, apparitionText));
 			subs.add(sub);
 		}
 		final IAnimation main = IAnimation.Parallel.create(subs);
@@ -97,7 +99,8 @@ public class ApparitionAnimation {
 	 * @param apparitionText
 	 *            The text to display, or null to use a default one.
 	 */
-	public static <T> IAnimation createNineCircle(final Game<T> game, Level<T> level, List<IAnimate> animates,
+	public static <I extends ILevelIdentifier, T> IAnimation createNineCircle(final Game<I, T> game, Level<T> level,
+			List<IAnimate> animates,
 			IColor start, IColor end, /* @Nullable */ String apparitionText) {
 		final int sz = animates.size();
 		final List<IAnimation> subs = new ArrayList<IAnimation>(sz);
@@ -105,7 +108,7 @@ public class ApparitionAnimation {
 			final IAnimate animate = animates.get(i);
 			final IAnimation sub = IAnimation.Sequence.createNineCircleGradient(level, animate.toCoord(), start, end,
 					false);
-			sub.setPost(new ApparitionRunnable<T>(game, level, animate, apparitionText));
+			sub.setPost(new ApparitionRunnable<I, T>(game, level, animate, apparitionText));
 			subs.add(sub);
 		}
 		final IAnimation main = IAnimation.Parallel.create(subs);
@@ -118,14 +121,14 @@ public class ApparitionAnimation {
 	 * @param <T>
 	 *            The type of colors
 	 */
-	public static class ApparitionRunnable<T> extends MustRunnable {
+	public static class ApparitionRunnable<I extends ILevelIdentifier, T> extends MustRunnable {
 
-		protected final Game<T> game;
+		protected final Game<I, T> game;
 		protected final Level<T> level;
 		protected final IAnimate animate;
 		protected /* @Nullable */ String apparitionText;
 
-		public ApparitionRunnable(Game<T> game, Level<T> level, IAnimate animate) {
+		public ApparitionRunnable(Game<I, T> game, Level<T> level, IAnimate animate) {
 			this(game, level, animate, null);
 		}
 
@@ -136,7 +139,7 @@ public class ApparitionAnimation {
 		 * @param apparitionText
 		 *            The text to write, or null to use a default one (a foo appears!)
 		 */
-		public ApparitionRunnable(Game<T> game, Level<T> level, IAnimate animate,
+		public ApparitionRunnable(Game<I, T> game, Level<T> level, IAnimate animate,
 				/* @Nullable */ String apparitionText) {
 			this.game = game;
 			this.level = level;

@@ -10,21 +10,22 @@ import com.hgames.core.item.inventory.IInventory;
 import com.hgames.core.item.weapon.Weapon;
 import com.hgames.core.level.Level;
 import com.hgames.rhogue.Tags;
+import com.hgames.rhogue.level.ILevelIdentifier;
 
 /**
  * @author smelC
  * @param <U>
  */
-public abstract class AltarSolver<U> extends StuffSolver<U, Altar> {
+public abstract class AltarSolver<I extends ILevelIdentifier, U> extends StuffSolver<I, U, Altar> {
 
-	public AltarSolver(Game<U> game, IAnimate ae, Altar item) {
+	public AltarSolver(Game<I, U> game, IAnimate ae, Altar item) {
 		super(game, ae, item);
 	}
 
 	/**
 	 * @author smelC
 	 */
-	public static class WarOrChaosAltarSolver<U> extends AltarSolver<U> {
+	public static class WarOrChaosAltarSolver<I extends ILevelIdentifier, U> extends AltarSolver<I, U> {
 
 		/** The item to boost. Must be a weapon if this a war solver. */
 		protected final ItemWithRunics iwr;
@@ -34,7 +35,7 @@ public abstract class AltarSolver<U> extends StuffSolver<U, Altar> {
 
 		protected boolean warOrChaos;
 
-		public WarOrChaosAltarSolver(Game<U> game, IAnimate ae, Altar item, ItemWithRunics w, RunicKind runic,
+		public WarOrChaosAltarSolver(Game<I, U> game, IAnimate ae, Altar item, ItemWithRunics w, RunicKind runic,
 				boolean warOrChaos) {
 			super(game, ae, item);
 			this.iwr = w;

@@ -11,6 +11,7 @@ import com.hgames.core.item.weapon.Weapon;
 import com.hgames.core.item.weapon.Weapon.WeaponKind;
 import com.hgames.core.level.Level;
 import com.hgames.core.move.MoveOption;
+import com.hgames.rhogue.level.ILevelIdentifier;
 
 import squidpony.squidgrid.Direction;
 import squidpony.squidmath.Coord;
@@ -21,7 +22,7 @@ import squidpony.squidmath.Coord;
  * @author smelC
  */
 @SuppressWarnings("serial")
-public class ContactAttackSolver<T> extends BinaryAttackSolver<T> {
+public class ContactAttackSolver<I extends ILevelIdentifier, T> extends BinaryAttackSolver<I, T> {
 
 	/** Whether the first hand (the right one) must be done. */
 	protected final boolean doFirstHand;
@@ -35,7 +36,7 @@ public class ContactAttackSolver<T> extends BinaryAttackSolver<T> {
 	 */
 	protected final boolean root;
 
-	private final ContactSpecialAttackSolver<T> special;
+	private final ContactSpecialAttackSolver<I, T> special;
 
 	/**
 	 * A fresh solver.
@@ -44,17 +45,18 @@ public class ContactAttackSolver<T> extends BinaryAttackSolver<T> {
 	 * @param attacker
 	 * @param attacked
 	 */
-	public ContactAttackSolver(Game<T> game, IAnimate attacker, IAnimate attacked, /* @Nullable */ MoveOption moption) {
+	public ContactAttackSolver(Game<I, T> game, IAnimate attacker, IAnimate attacked,
+			/* @Nullable */ MoveOption moption) {
 		this(game, attacker, attacked, true, moption, true, true);
 	}
 
-	protected ContactAttackSolver(Game<T> game, IAnimate attacker, IAnimate attacked, boolean root,
+	protected ContactAttackSolver(Game<I, T> game, IAnimate attacker, IAnimate attacked, boolean root,
 			/* @Nullable */ MoveOption moption, boolean doFirstHand, boolean doSecondHand) {
 		super(game, attacker, attacked);
 		assert attacker.getLevel() == attacked.getLevel();
 		this.moption = moption;
 		this.root = root;
-		this.special = new ContactSpecialAttackSolver<T>(this);
+		this.special = new ContactSpecialAttackSolver<I, T>(this);
 		this.doFirstHand = doFirstHand;
 		this.doSecondHand = doSecondHand;
 	}
@@ -98,7 +100,7 @@ public class ContactAttackSolver<T> extends BinaryAttackSolver<T> {
 	}
 
 	@Override
-	protected ContactSpecialAttackSolver<T> getSpecialSolver() {
+	protected ContactSpecialAttackSolver<I, T> getSpecialSolver() {
 		return special;
 	}
 
@@ -154,7 +156,7 @@ public class ContactAttackSolver<T> extends BinaryAttackSolver<T> {
 				assert toAttack != null;
 				assert toAttack != attacked;
 				/* Giving 'false' avoids infinite recursion */
-				final IAttackSolver ias = new ContactAttackSolver<T>(game, attacker, toAttack, false, moption,
+				final IAttackSolver ias = new ContactAttackSolver<I, T>(game, attacker, toAttack, false, moption,
 						doFirstHand, doSecondHand);
 				ias.solve();
 				ias.pourInto(this);

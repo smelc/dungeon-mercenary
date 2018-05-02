@@ -37,7 +37,7 @@ public class IRunicItemPanel<I extends ILevelIdentifier> extends ItemPanel<I, IR
 			game.getMenusManager().openFirstRunicsMenu(player, toPut, reopenInventoryAtCancel);
 			return false;
 		case DROP:
-			final DropSolver<?> solver = new DropSolver<Color>(game, player, item, true);
+			final DropSolver<?, ?> solver = new DropSolver<I, Color>(game, player, item, true);
 			solver.solve();
 			return solver.didDrop();
 		}

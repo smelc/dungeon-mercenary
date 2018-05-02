@@ -15,6 +15,7 @@ import com.hgames.core.team.Team;
 import com.hgames.lib.Exceptions;
 import com.hgames.lib.choice.DoublePriorityCell;
 import com.hgames.rhogue.Tags;
+import com.hgames.rhogue.level.ILevelIdentifier;
 
 import squidpony.squidmath.Coord;
 
@@ -24,9 +25,9 @@ import squidpony.squidmath.Coord;
  * @author smelC
  * @see MonstersAI
  */
-public final class AlliesAI<T> extends AIForAll<T> {
+public final class AlliesAI<I extends ILevelIdentifier, T> extends AIForAll<I, T> {
 
-	public AlliesAI(MonsterTurnEvent<T> mte) {
+	public AlliesAI(MonsterTurnEvent<I, T> mte) {
 		super(mte.getAnimate(), mte.getGame());
 	}
 

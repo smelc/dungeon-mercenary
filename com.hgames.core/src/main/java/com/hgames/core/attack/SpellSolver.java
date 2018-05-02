@@ -76,6 +76,7 @@ import com.hgames.lib.color.IColor;
 import com.hgames.lib.color.ImmutableIColor;
 import com.hgames.rhogue.Tags;
 import com.hgames.rhogue.game.ILevelService;
+import com.hgames.rhogue.level.ILevelIdentifier;
 import com.hgames.rhogue.line.Lines;
 
 import squidpony.squidgrid.Direction;
@@ -91,7 +92,8 @@ import squidpony.squidmath.IRNG;
  * @param <T>
  *            The type of colors.
  */
-public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implements ISpellSolver<T> {
+public class SpellSolver<I extends ILevelIdentifier, T> extends IAttackSolver.Skeleton<I, T, IAnimate>
+		implements ISpellSolver<T> {
 
 	/**
 	 * The monster at {@link #target}, if any. When a monster casts a spell, this is
@@ -129,7 +131,7 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 		assert FloorAttributeTeleportOrder.length == FloorAttribute.values().length;
 	}
 
-	public SpellSolver(Game<T> game, IAnimate caster, Coord target, Spell spell, /* @Nullable */ Coord[] beam) {
+	public SpellSolver(Game<I, T> game, IAnimate caster, Coord target, Spell spell, /* @Nullable */ Coord[] beam) {
 		super(game, caster);
 		assert target != null;
 		this.attacked = caster.getLevel().extras.getWalkerAt(target);
@@ -138,7 +140,7 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 		this.spell = spell;
 	}
 
-	public SpellSolver(Game<T> game, IAnimate caster, IAnimate attacked, Spell spell, /* @Nullable */ Coord[] beam) {
+	public SpellSolver(Game<I, T> game, IAnimate caster, IAnimate attacked, Spell spell, /* @Nullable */ Coord[] beam) {
 		super(game, caster);
 		assert attacked != null;
 		assert caster.getLevel() == attacked.getLevel();
@@ -301,7 +303,7 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 					false) != null;
 			if (added) {
 				addToCasterGroup(created);
-				game.getScheduler().schedule(new MonsterTurnEvent<T>(game, created));
+				game.getScheduler().schedule(new MonsterTurnEvent<I, T>(game, created));
 				if (level.getFovService().visibleByPlayersFOV(coord)) {
 					final IMessages msgs = game.getMessages();
 					addInfo(msgs.theWallCrumblesToDustAndAFooAppears(created));
@@ -376,7 +378,7 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 		 * The affector deals with all cells. It'll delegate to the solver for IAnimate
 		 * hits.
 		 */
-		final DragonBreathCellAffector<T> affector = new DragonBreathCellAffector<T>(this, dragonColor);
+		final DragonBreathCellAffector<I, T> affector = new DragonBreathCellAffector<I, T>(this, dragonColor);
 
 		/*
 		 * We try to do the effect synchronously, so that battling dragons is smoother.
@@ -711,7 +713,7 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 			final boolean createLight = true;
 			animation = new IAnimation.Slide(attackerLevel, attackerCoord, sym, offensiveColor, targetCoord,
 					createLight);
-			affector = new FireboltOrSlayingCellAffector<T>(game, this, offensiveColor,
+			affector = new FireboltOrSlayingCellAffector<I, T>(game, this, offensiveColor,
 					line.length == 1 ? /* self hit */ null : line[0]);
 			animation.affector = affector;
 		}
@@ -886,7 +888,7 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 				switch (fa) {
 				case BARREL:
 				case ITEM:
-					final ForceSolver<T> fsolver = buildForceSolver(100, c);
+					final ForceSolver<I, T> fsolver = buildForceSolver(100, c);
 					final boolean effect = fsolver.fsolve();
 					fsolver.pourInto(this);
 					return effect;
@@ -916,7 +918,7 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 			return false;
 		}
 
-		final ForceSolver<T> fsolver = buildForceSolver(100, walker.toCoord());
+		final ForceSolver<I, T> fsolver = buildForceSolver(100, walker.toCoord());
 		fsolver.solve();
 		fsolver.pourInto(this);
 
@@ -926,8 +928,8 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 	}
 
 	@SuppressWarnings("serial")
-	private ForceSolver<T> buildForceSolver(final int probability, final Coord affected) {
-		return new ForceSolver<T>(game, attacker, spell, affected) {
+	private ForceSolver<I, T> buildForceSolver(final int probability, final Coord affected) {
+		return new ForceSolver<I, T>(game, attacker, spell, affected) {
 			@Override
 			protected int getProbability(int __) {
 				return probability;
@@ -1250,7 +1252,7 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 		/* Then remove the corpse */
 		((IMapCell.Floor) level.grid.map[taken.x][taken.y]).remove(false, false, true);
 		/* Enqueue the skeleton's turn */
-		game.getScheduler().schedule(new MonsterTurnEvent<T>(game, skeleton));
+		game.getScheduler().schedule(new MonsterTurnEvent<I, T>(game, skeleton));
 		addToCasterGroup(skeleton);
 		/* Then tell something, if incantation if visible */
 		final IAnimate filteredAttacker = filterByPlayersVisibility(attacker);
@@ -1437,7 +1439,7 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 			case CHASM:
 				return false;
 			case WALL: {
-				final WallTeleporter<T> wallTeleporter = new WallTeleporter<T>(game, level, this);
+				final WallTeleporter<I, T> wallTeleporter = new WallTeleporter<I, T>(game, level, this);
 				final boolean done = wallTeleporter.teleport(target) != null;
 				if (done)
 					addTeleportationAnimation(target);
@@ -1448,16 +1450,16 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 				for (FloorAttribute fa : FloorAttributeTeleportOrder) {
 					if (!src.hasAttribute(fa))
 						continue;
-					ThingTeleporter.FloorTeleporter<T, ?> teleporter = null;
+					ThingTeleporter.FloorTeleporter<?, T, ?> teleporter = null;
 					switch (fa) {
 					case BARREL:
-						teleporter = new BarrelTeleporter<T>(game, level, this);
+						teleporter = new BarrelTeleporter<I, T>(game, level, this);
 						break;
 					case DOOR:
-						teleporter = new DoorTeleporter<T>(game, level, this);
+						teleporter = new DoorTeleporter<I, T>(game, level, this);
 						break;
 					case ITEM:
-						teleporter = new ItemTeleporter<T>(game, level, this);
+						teleporter = new ItemTeleporter<I, T>(game, level, this);
 						break;
 					case ON_FIRE:
 					case TRAP:
@@ -1671,7 +1673,7 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 										textColor);
 							/* Reschedule */
 							if (!teleported.isPlayer())
-								game.getScheduler().schedule(new MonsterTurnEvent<T>(game, teleported));
+								game.getScheduler().schedule(new MonsterTurnEvent<I, T>(game, teleported));
 							game.putMapsForPlayersOnScreen();
 						} else {
 							if (teleported.isPlayer()) {

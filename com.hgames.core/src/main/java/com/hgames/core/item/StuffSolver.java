@@ -1,17 +1,19 @@
 package com.hgames.core.item;
 
+import com.hgames.core.Solver;
 import com.hgames.core.game.Game;
 import com.hgames.core.gridelement.IAnimate;
 import com.hgames.core.level.Level;
+import com.hgames.rhogue.level.ILevelIdentifier;
 
 /**
  * The super class of solvers for stuff (items mainly, altars too).
  * 
  * @author smelC
  */
-public abstract class StuffSolver<U, T> {
+public abstract class StuffSolver<I extends ILevelIdentifier, U, T> implements Solver {
 
-	protected final Game<U> game;
+	protected final Game<I, U> game;
 	// FIXME CH Rename me to 'doer'
 	protected final IAnimate ae;
 
@@ -23,7 +25,7 @@ public abstract class StuffSolver<U, T> {
 	 *            The element manipulating {@code item}.
 	 * @param item
 	 */
-	public StuffSolver(Game<U> game, IAnimate ae, T item) {
+	public StuffSolver(Game<I, U> game, IAnimate ae, T item) {
 		this.game = game;
 		this.ae = ae;
 		this.item = item;
@@ -36,6 +38,7 @@ public abstract class StuffSolver<U, T> {
 	/**
 	 * It is this method's responsibility to close menus.
 	 */
+	@Override
 	public abstract void solve();
 
 	protected boolean visibleByPlayers(IAnimate animate) {

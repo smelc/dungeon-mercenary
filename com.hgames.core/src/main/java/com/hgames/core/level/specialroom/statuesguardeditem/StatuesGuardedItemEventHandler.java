@@ -14,6 +14,7 @@ import com.hgames.core.scheduling.CrackStatueEvent;
 import com.hgames.core.scheduling.IEvent;
 import com.hgames.core.scheduling.Scheduler;
 import com.hgames.lib.Exceptions;
+import com.hgames.rhogue.level.ILevelIdentifier;
 
 import squidpony.squidmath.Coord;
 
@@ -41,7 +42,8 @@ final class StatuesGuardedItemEventHandler<T> extends NopEventHandler<T> {
 	}
 
 	@Override
-	public void fiddle(Game<T> game, Level<T> level, Coord src, Fiddled fiddled, Coord dest) {
+	public <I extends ILevelIdentifier> void fiddle(Game<I, T> game, Level<T> level, Coord src, Fiddled fiddled,
+			Coord dest) {
 		if (shouldBeRemoved)
 			return;
 		switch (fiddled.getFiddledKind()) {
@@ -61,7 +63,8 @@ final class StatuesGuardedItemEventHandler<T> extends NopEventHandler<T> {
 	}
 
 	@Override
-	public void pickup(Game<T> game, Level<T> pickupLevel, IAnimate trigger, Item pickedUp, Coord where) {
+	public <I extends ILevelIdentifier> void pickup(Game<I, T> game, Level<T> pickupLevel, IAnimate trigger,
+			Item pickedUp, Coord where) {
 		if (shouldBeRemoved)
 			/* Done already */
 			return;
@@ -91,7 +94,7 @@ final class StatuesGuardedItemEventHandler<T> extends NopEventHandler<T> {
 		return creward.equals(where) && reward.equals(item);
 	}
 
-	private void solve(Game<T> game, Level<T> level) {
+	private <I extends ILevelIdentifier> void solve(Game<I, T> game, Level<T> level) {
 		shouldBeRemoved = true;
 		final int nbs = statues.size();
 		final Scheduler scheduler = game.getScheduler();
@@ -109,7 +112,7 @@ final class StatuesGuardedItemEventHandler<T> extends NopEventHandler<T> {
 				assert false;
 				continue;
 			}
-			final IEvent event = new CrackStatueEvent<T>(game, level, statue, statue.toCoord(),
+			final IEvent event = new CrackStatueEvent<I, T>(game, level, statue, statue.toCoord(),
 					CrackStatueTrigger.CELL_TRIGGER, false);
 			scheduler.schedule(event);
 		}

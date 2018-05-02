@@ -11,6 +11,7 @@ import com.hgames.core.item.spell.Spell;
 import com.hgames.core.messages.IMessages;
 import com.hgames.core.panel.IPermanentInventoryPanel;
 import com.hgames.rhogue.game.IMessageService;
+import com.hgames.rhogue.level.ILevelIdentifier;
 
 /**
  * @author smelC
@@ -22,7 +23,7 @@ public class RejuvenateCommand extends AbstractCommand {
 	}
 
 	@Override
-	protected <T> void execute0(Game<T> game, IAnimate animate) {
+	protected <I extends ILevelIdentifier, T> void execute0(Game<I, T> game, IAnimate animate) {
 		final IInventory inventory = animate.getInventory();
 		if (inventory == null)
 			return;

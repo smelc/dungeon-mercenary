@@ -10,6 +10,7 @@ import com.hgames.core.game.Game;
 import com.hgames.core.gridelement.IAnimate;
 import com.hgames.lib.collection.pair.Pair;
 import com.hgames.rhogue.Tags;
+import com.hgames.rhogue.level.ILevelIdentifier;
 
 import squidpony.squidmath.IRNG;
 
@@ -176,7 +177,7 @@ public class Effect implements HEffect, Serializable {
 	 *            The animate to which this effect applies.
 	 * @return Whether something was done.
 	 */
-	public <T> boolean onRemove(Game<T> game, IAnimate holder) {
+	public <I extends ILevelIdentifier, T> boolean onRemove(Game<I, T> game, IAnimate holder) {
 		return false;
 	}
 }

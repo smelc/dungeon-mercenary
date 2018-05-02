@@ -31,7 +31,7 @@ public final class ArmorItemPanel<I extends ILevelIdentifier> extends ItemWithRu
 
 	@Override
 	protected boolean selectedButton0(ArmorActionKind u) {
-		final ItemSolver<?, ?> solver = new ArmorSolver<Color>(game, player, item, u, true);
+		final ItemSolver<?, ?, ?> solver = new ArmorSolver<I, Color>(game, player, item, u, true);
 		solver.solve();
 		return solver.isTurnConsumed();
 	}

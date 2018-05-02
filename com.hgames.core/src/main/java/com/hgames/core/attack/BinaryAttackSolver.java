@@ -35,6 +35,7 @@ import com.hgames.core.move.MoveOption;
 import com.hgames.lib.Exceptions;
 import com.hgames.lib.color.IColor;
 import com.hgames.rhogue.Tags;
+import com.hgames.rhogue.level.ILevelIdentifier;
 
 import squidpony.panel.IColoredString;
 import squidpony.squidmath.IRNG;
@@ -46,7 +47,7 @@ import squidpony.squidmath.IRNG;
  *            The type of colors.
  */
 @SuppressWarnings("serial")
-public abstract class BinaryAttackSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> {
+public abstract class BinaryAttackSolver<I extends ILevelIdentifier, T> extends IAttackSolver.Skeleton<I, T, IAnimate> {
 
 	protected final IAnimate attacked;
 	private /* @Nullable */ Boolean isAttackedVisible;
@@ -64,7 +65,7 @@ public abstract class BinaryAttackSolver<T> extends IAttackSolver.Skeleton<T, IA
 
 	protected static final float[] HIT_BUF = new float[4];
 
-	protected BinaryAttackSolver(Game<T> game, IAnimate attacker, IAnimate attacked) {
+	protected BinaryAttackSolver(Game<I, T> game, IAnimate attacker, IAnimate attacked) {
 		super(game, attacker);
 		this.attacked = attacked;
 	}
@@ -84,7 +85,7 @@ public abstract class BinaryAttackSolver<T> extends IAttackSolver.Skeleton<T, IA
 		return isAttackerVisible() || isAttackedVisible();
 	}
 
-	protected abstract /* @Nullable */ ContactSpecialAttackSolver<T> getSpecialSolver();
+	protected abstract /* @Nullable */ ContactSpecialAttackSolver<I, T> getSpecialSolver();
 
 	protected int getWeaponDamage(/* @Nullable */ Weapon w) {
 		/* rhs must be consistent with WeaponImpl.get{Min,Max}Damage */
@@ -157,7 +158,7 @@ public abstract class BinaryAttackSolver<T> extends IAttackSolver.Skeleton<T, IA
 		final IRNG stable = game.getStableRNG();
 		final IMessages msgs = game.getMessages();
 
-		final /* @Nullable */ ContactSpecialAttackSolver<T> special = getSpecialSolver();
+		final /* @Nullable */ ContactSpecialAttackSolver<I, T> special = getSpecialSolver();
 
 		final boolean autoHits;
 		final boolean hits;
@@ -532,7 +533,7 @@ public abstract class BinaryAttackSolver<T> extends IAttackSolver.Skeleton<T, IA
 			/* Nothing to do */
 			return;
 
-		final LightningSolver<T> lsolver = new LightningSolver<T>(game, attacker, lightningLevel, attacked,
+		final LightningSolver<I, T> lsolver = new LightningSolver<I, T>(game, attacker, lightningLevel, attacked,
 				trigger.toLightningTrigger());
 		lsolver.solve();
 		lsolver.pourInto(this);
@@ -549,7 +550,7 @@ public abstract class BinaryAttackSolver<T> extends IAttackSolver.Skeleton<T, IA
 	 */
 	protected void handleForce(int forceLevel, Trigger trigger, ItemWithRunics item) {
 		if (0 < forceLevel) {
-			final ForceSolver<T> fsolver = new ForceSolver<T>(game, attacker, item, attacked.toCoord()) {
+			final ForceSolver<I, T> fsolver = new ForceSolver<I, T>(game, attacker, item, attacked.toCoord()) {
 				@Override
 				protected int getProbability(int forceLevel_) {
 					return IRunic.Util.probability(RunicKind.FORCE, forceLevel_);

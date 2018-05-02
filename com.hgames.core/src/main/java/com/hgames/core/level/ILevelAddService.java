@@ -9,6 +9,7 @@ import com.hgames.core.item.Item;
 import com.hgames.core.item.ItemNCoord;
 import com.hgames.core.monster.MoverKind;
 import com.hgames.core.pool.HPool;
+import com.hgames.rhogue.level.ILevelIdentifier;
 
 import squidpony.squidgrid.Direction;
 import squidpony.squidmath.Coord;
@@ -26,7 +27,8 @@ public interface ILevelAddService<T> {
 	/**
 	 * @return Where {@code ae} got put, or null.
 	 */
-	public /* @Nullable */ Coord addAnimateCloseToOrAtRandomLocation(Game<T> game, boolean initial, IRNG stable,
+	public <I extends ILevelIdentifier> /* @Nullable */ Coord addAnimateCloseToOrAtRandomLocation(Game<I, T> game,
+			boolean initial, IRNG stable,
 			IAnimate animate, Coord where);
 
 	/**
@@ -41,7 +43,8 @@ public interface ILevelAddService<T> {
 	 *            {@code true} if this call should just check conditions.
 	 * @return Where {@code ae} got put, or null.
 	 */
-	public /* @Nullable */ Coord addAnimateElementAtOrFallback(/* @Nullable */ Game<T> game, boolean initial,
+	public <I extends ILevelIdentifier> /* @Nullable */ Coord addAnimateElementAtOrFallback(
+			/* @Nullable */ Game<I, T> game, boolean initial,
 			IAnimate ae, Coord c, IRNG stable, /* @Nullable */ Collection<? extends Coord> alts,
 			boolean checkForbiddenPlacement, boolean dry);
 
@@ -56,7 +59,8 @@ public interface ILevelAddService<T> {
 	 *            {@code true} if this call should just check conditions.
 	 * @return Where {@code ae} got put, or null.
 	 */
-	public /* @Nullable */ Coord addAnimateElementAtOrFallback(/* @Nullable */ Game<T> game, boolean initial,
+	public <I extends ILevelIdentifier> /* @Nullable */ Coord addAnimateElementAtOrFallback(
+			/* @Nullable */ Game<I, T> game, boolean initial,
 			IAnimate ae, Coord c, IRNG stable, Direction[] alts, boolean dry);
 
 	/**
@@ -81,7 +85,8 @@ public interface ILevelAddService<T> {
 	 *            {@code true} if this call should just check conditions.
 	 * @return Where {@code ae} got put, or null.
 	 */
-	public /* @Nullable */ Coord addAnimateElementAt(/* @Nullable */ Game<T> game, boolean initial, IAnimate ae,
+	public <I extends ILevelIdentifier> /* @Nullable */ Coord addAnimateElementAt(/* @Nullable */ Game<I, T> game,
+			boolean initial, IAnimate ae,
 			Coord c, /* @Nullable */ Direction[] alts, boolean dry);
 
 	/**
@@ -98,7 +103,8 @@ public interface ILevelAddService<T> {
 	 * @param ae
 	 * @return Where {@code ae} got put, or null.
 	 */
-	public /* @Nullable */ Coord addAnimateElementAtRandomLocation(/* @Nullable */ Game<T> game, boolean initial,
+	public <I extends ILevelIdentifier> /* @Nullable */ Coord addAnimateElementAtRandomLocation(
+			/* @Nullable */ Game<I, T> game, boolean initial,
 			IAnimate ae, IRNG stable, boolean dry);
 
 	/** @return The number of barrel(s) placed */
@@ -135,7 +141,8 @@ public interface ILevelAddService<T> {
 	 *            {@code false} to actually do something
 	 * @return The number of members of {@code animates} placed
 	 */
-	public int addGroupAt(/* @Nullable */ Game<T> game, Coord center, boolean shuffle, Direction[] around,
+	public <I extends ILevelIdentifier> int addGroupAt(/* @Nullable */ Game<I, T> game, Coord center, boolean shuffle,
+			Direction[] around,
 			boolean initial, /* @Nullable */ List<IAnimate> animates, /* @Nullable */ MoverKind movek, int nbAnimates,
 			/* @Nullable */ Collection<Coord> acc, boolean dry);
 

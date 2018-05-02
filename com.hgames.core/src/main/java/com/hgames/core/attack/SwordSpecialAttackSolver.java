@@ -12,6 +12,7 @@ import com.hgames.core.level.Level;
 import com.hgames.core.move.MoveOption;
 import com.hgames.core.team.Team;
 import com.hgames.rhogue.Tags;
+import com.hgames.rhogue.level.ILevelIdentifier;
 
 import squidpony.squidgrid.Direction;
 import squidpony.squidmath.Coord;
@@ -21,17 +22,18 @@ import squidpony.squidmath.Coord;
  * @param <T>
  */
 @SuppressWarnings("serial")
-public class SwordSpecialAttackSolver<T> extends ContactAttackSolver<T> {
+public class SwordSpecialAttackSolver<I extends ILevelIdentifier, T> extends ContactAttackSolver<I, T> {
 
 	public static final int SWORD_SPECIAL_DAMAGE_PER_LEVEL = 2;
 
-	private SwordSpecialAttackSolver(Game<T> game, IAnimate attacker, IAnimate attacked,
+	private SwordSpecialAttackSolver(Game<I, T> game, IAnimate attacker, IAnimate attacked,
 			/* @Nullable */ MoveOption moption) {
 		super(game, attacker, attacked, true, moption, doHand(attacker, moption, true),
 				doHand(attacker, moption, false));
 	}
 
-	public static <T> /* @Nullable */ SwordSpecialAttackSolver<T> build(Game<T> game, IAnimate attacker,
+	public static <I extends ILevelIdentifier, T> /* @Nullable */ SwordSpecialAttackSolver<I, T> build(Game<I, T> game,
+			IAnimate attacker,
 			Direction moveDir, /* @Nullable */ MoveOption moption) {
 		if (moption == null)
 			return null;
@@ -53,7 +55,7 @@ public class SwordSpecialAttackSolver<T> extends ContactAttackSolver<T> {
 				return null;
 			else
 				/* Can perform special attack */
-				return new SwordSpecialAttackSolver<T>(game, attacker, walker, moption);
+				return new SwordSpecialAttackSolver<I, T>(game, attacker, walker, moption);
 		case WALL:
 			return null;
 		}

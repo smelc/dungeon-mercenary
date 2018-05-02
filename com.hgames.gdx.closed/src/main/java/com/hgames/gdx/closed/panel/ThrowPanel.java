@@ -176,11 +176,11 @@ public final class ThrowPanel<I extends ILevelIdentifier> extends StuffPanel<I> 
 
 	private void goIntoCastingMode(BombKind k) {
 		game.togglePathChoosingMode(
-				new GdxBombSolver<Color>(game, player, Bombs.getReadOnly(k), BombActionKind.THROW, false));
+				new GdxBombSolver<I, Color>(game, player, Bombs.getReadOnly(k), BombActionKind.THROW, false));
 	}
 
 	private void goIntoCastingMode(Potion k) {
-		game.togglePathChoosingMode(new GdxPotionSolver<Color>(game, player, k, PotionActionKind.THROW, false));
+		game.togglePathChoosingMode(new GdxPotionSolver<I, Color>(game, player, k, PotionActionKind.THROW, false));
 	}
 
 }

@@ -8,6 +8,7 @@ import com.hgames.core.level.Level;
 import com.hgames.core.scheduling.IEvent;
 import com.hgames.core.scheduling.Scheduler;
 import com.hgames.lib.color.IColor;
+import com.hgames.rhogue.level.ILevelIdentifier;
 
 import squidpony.squidmath.Coord;
 
@@ -17,11 +18,11 @@ import squidpony.squidmath.Coord;
  * @param <T>
  *            The type of color
  */
-abstract class ThrowSolver<T> {
+abstract class ThrowSolver<I extends ILevelIdentifier, T> {
 
-	private final Game<T> game;
+	private final Game<I, T> game;
 
-	ThrowSolver(Game<T> game) {
+	ThrowSolver(Game<I, T> game) {
 		this.game = game;
 	}
 

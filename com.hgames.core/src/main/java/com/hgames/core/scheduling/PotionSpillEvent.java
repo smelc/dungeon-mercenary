@@ -24,6 +24,7 @@ import com.hgames.lib.Exceptions;
 import com.hgames.lib.color.IColor;
 import com.hgames.lib.color.ImmutableIColor;
 import com.hgames.rhogue.Tags;
+import com.hgames.rhogue.level.ILevelIdentifier;
 
 import squidpony.squidgrid.Direction;
 import squidpony.squidmath.Coord;
@@ -38,7 +39,7 @@ import squidpony.squidmath.IRNG;
  * 
  * @see PotionSolver
  */
-public final class PotionSpillEvent<T> extends IEvent.Skeleton<T> {
+public final class PotionSpillEvent<I extends ILevelIdentifier, T> extends IEvent.Skeleton<I, T> {
 
 	private final Level<T> level;
 	private final Potion potion;
@@ -55,7 +56,7 @@ public final class PotionSpillEvent<T> extends IEvent.Skeleton<T> {
 	 * @param where
 	 *            Where the potion is thrown.
 	 */
-	public PotionSpillEvent(Game<T> game, Level<T> level, Potion potion, Coord where) {
+	public PotionSpillEvent(Game<I, T> game, Level<T> level, Potion potion, Coord where) {
 		super(game);
 		this.level = level;
 		this.potion = potion;
@@ -117,7 +118,8 @@ public final class PotionSpillEvent<T> extends IEvent.Skeleton<T> {
 	 *            Where {@code mc} is.
 	 * @return true if {@code potion} may affect {@code mc}
 	 */
-	public static <T> boolean mayAffect(Game<T> game, Level<T> level, Potion potion, IMapCell mc, Coord coord) {
+	public static <I extends ILevelIdentifier, T> boolean mayAffect(Game<I, T> game, Level<T> level, Potion potion,
+			IMapCell mc, Coord coord) {
 		return affect(game, level, potion, mc, coord, true);
 	}
 
@@ -136,7 +138,8 @@ public final class PotionSpillEvent<T> extends IEvent.Skeleton<T> {
 	 *            Where {@code cell} is.
 	 * @return Whether something was done
 	 */
-	private static <T> boolean affect(Game<T> game, Level<T> level, Potion potion, IMapCell cell, Coord coord,
+	private static <I extends ILevelIdentifier, T> boolean affect(Game<I, T> game, Level<T> level, Potion potion,
+			IMapCell cell, Coord coord,
 			boolean dry) {
 		switch (cell.getMapCellKind()) {
 		case CHASM:
@@ -152,7 +155,7 @@ public final class PotionSpillEvent<T> extends IEvent.Skeleton<T> {
 				}
 
 				/* Do it */
-				new PotionSolver<T>(game, walker, potion, PotionActionKind.DRINK, true, false).solve();
+				new PotionSolver<I, T>(game, walker, potion, PotionActionKind.DRINK, true, false).solve();
 				return true;
 			}
 		case WALL:
@@ -165,7 +168,8 @@ public final class PotionSpillEvent<T> extends IEvent.Skeleton<T> {
 						final Statue statue = (Statue) wall;
 						final Scheduler scheduler = game.getScheduler();
 						scheduler.schedule(
-								new CrackStatueEvent<T>(game, level, statue, coord, CrackStatueTrigger.NEGATION, true));
+								new CrackStatueEvent<I, T>(game, level, statue, coord, CrackStatueTrigger.NEGATION,
+										true));
 					}
 					return true;
 				case FURY:

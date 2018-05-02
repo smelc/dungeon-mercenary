@@ -6,6 +6,7 @@ import com.hgames.core.gridelement.IAnimate;
 import com.hgames.core.item.weapon.Weapon;
 import com.hgames.core.item.weapon.Weapon.WeaponKind;
 import com.hgames.rhogue.Tags;
+import com.hgames.rhogue.level.ILevelIdentifier;
 
 /**
  * Attacks with bows, crossbows, etc. This class only deals with the final hit.
@@ -15,7 +16,7 @@ import com.hgames.rhogue.Tags;
  *            The type of colors.
  */
 @SuppressWarnings("serial")
-public class RangedAttackSolver<T> extends BinaryAttackSolver<T> implements Runnable {
+public class RangedAttackSolver<I extends ILevelIdentifier, T> extends BinaryAttackSolver<I, T> implements Runnable {
 
 	protected final Weapon weapon;
 
@@ -28,7 +29,7 @@ public class RangedAttackSolver<T> extends BinaryAttackSolver<T> implements Runn
 	 * @param weapon
 	 *            The weapon used, must be a ranged weapon.
 	 */
-	public RangedAttackSolver(Game<T> game, IAnimate attacker, IAnimate attacked, Weapon weapon) {
+	public RangedAttackSolver(Game<I, T> game, IAnimate attacker, IAnimate attacked, Weapon weapon) {
 		super(game, attacker, attacked);
 		this.weapon = weapon;
 	}
@@ -50,7 +51,7 @@ public class RangedAttackSolver<T> extends BinaryAttackSolver<T> implements Runn
 	}
 
 	@Override
-	protected /* @Nullable */ ContactSpecialAttackSolver<T> getSpecialSolver() {
+	protected /* @Nullable */ ContactSpecialAttackSolver<I, T> getSpecialSolver() {
 		return null;
 	}
 

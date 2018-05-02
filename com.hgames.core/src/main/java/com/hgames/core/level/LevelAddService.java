@@ -12,6 +12,7 @@ import com.hgames.core.item.ItemNCoord;
 import com.hgames.core.monster.MoverKind;
 import com.hgames.core.pool.HPool;
 import com.hgames.rhogue.Tags;
+import com.hgames.rhogue.level.ILevelIdentifier;
 import com.hgames.rhogue.zone.Zones;
 
 import squidpony.squidgrid.Direction;
@@ -30,7 +31,8 @@ final class LevelAddService<T> implements ILevelAddService<T> {
 	}
 
 	@Override
-	public /* @Nullable */ Coord addAnimateCloseToOrAtRandomLocation(Game<T> game, boolean initial, IRNG stable,
+	public <I extends ILevelIdentifier> /* @Nullable */ Coord addAnimateCloseToOrAtRandomLocation(Game<I, T> game,
+			boolean initial, IRNG stable,
 			IAnimate animate, Coord where) {
 		Coord put = addAnimateElementAtOrFallback(game, initial, animate, where, stable, Direction.OUTWARDS, false);
 		if (put == null)
@@ -39,7 +41,8 @@ final class LevelAddService<T> implements ILevelAddService<T> {
 	}
 
 	@Override
-	public /* @Nullable */ Coord addAnimateElementAtOrFallback(/* @Nullable */ Game<T> game, boolean initial,
+	public <I extends ILevelIdentifier> /* @Nullable */ Coord addAnimateElementAtOrFallback(
+			/* @Nullable */ Game<I, T> game, boolean initial,
 			IAnimate ae, Coord c, IRNG stable, /* @Nullable */ Collection<? extends Coord> alts,
 			boolean checkForbiddenPlacement, boolean dry) {
 		Coord put = isPlacementForbidden(c) ? null : addAnimateElementAt(game, initial, ae, c, null, dry);
@@ -56,7 +59,8 @@ final class LevelAddService<T> implements ILevelAddService<T> {
 	}
 
 	@Override
-	public Coord addAnimateElementAtOrFallback(/* @Nullable */ Game<T> game, boolean initial, IAnimate ae, Coord c,
+	public <I extends ILevelIdentifier> Coord addAnimateElementAtOrFallback(/* @Nullable */ Game<I, T> game,
+			boolean initial, IAnimate ae, Coord c,
 			IRNG stable, Direction[] alts, boolean dry) {
 		Coord put = addAnimateElementAt(game, initial, ae, c, alts, dry);
 		if (put == null)
@@ -65,7 +69,8 @@ final class LevelAddService<T> implements ILevelAddService<T> {
 	}
 
 	@Override
-	public /* @Nullable */ Coord addAnimateElementAt(/* @Nullable */ Game<T> game, boolean initial, IAnimate ae,
+	public <I extends ILevelIdentifier> /* @Nullable */ Coord addAnimateElementAt(/* @Nullable */ Game<I, T> game,
+			boolean initial, IAnimate ae,
 			Coord c, /* @Nullable */ Direction[] alts, boolean dry) {
 		/* Try 'c' exactly */
 		if (level.addWalkerAt(initial, ae, c, dry)) {
@@ -94,7 +99,8 @@ final class LevelAddService<T> implements ILevelAddService<T> {
 	}
 
 	@Override
-	public /* @Nullable */ Coord addAnimateElementAtRandomLocation(/* @Nullable */ Game<T> game, boolean initial,
+	public <I extends ILevelIdentifier> /* @Nullable */ Coord addAnimateElementAtRandomLocation(
+			/* @Nullable */ Game<I, T> game, boolean initial,
 			IAnimate ae, IRNG detail, boolean dry) {
 		final List<Coord> possibles = level.getWalkables(ae.getMonsterKind().toMoverKind());
 		for (Coord c : detail.getRandomStartIterable(possibles)) {
@@ -155,7 +161,8 @@ final class LevelAddService<T> implements ILevelAddService<T> {
 	}
 
 	@Override
-	public int addGroupAt(Game<T> game, Coord center, boolean shuffle, /* @Nullable */ Direction[] around,
+	public <I extends ILevelIdentifier> int addGroupAt(Game<I, T> game, Coord center, boolean shuffle,
+			/* @Nullable */ Direction[] around,
 			boolean initial, /* @Nullable */ List<IAnimate> animates, /* @Nullable */ MoverKind movek_, int nbAnimates,
 			/* @Nullable */ Collection<Coord> acc, boolean dry) {
 		int result = 0;
@@ -251,7 +258,7 @@ final class LevelAddService<T> implements ILevelAddService<T> {
 		return mc != null && mc.canPutAnimate(initial, movek, false);
 	}
 
-	private void notifyPlacement(Game<T> game, IAnimate ae) {
+	private <I extends ILevelIdentifier> void notifyPlacement(Game<I, T> game, IAnimate ae) {
 		level.getEventHandler().postPlacement(game, ae, ae.toCoord(), true);
 	}
 }

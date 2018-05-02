@@ -30,6 +30,7 @@ import com.hgames.lib.Exceptions;
 import com.hgames.lib.color.Colors;
 import com.hgames.rhogue.Tags;
 import com.hgames.rhogue.game.IMessageService;
+import com.hgames.rhogue.level.ILevelIdentifier;
 
 import squidpony.squidgrid.Direction;
 import squidpony.squidmath.Coord;
@@ -47,7 +48,7 @@ import squidpony.squidmath.Coord;
  * @param <T>
  *            The type of color
  */
-public class PotionSolver<T> extends ThrowableItemSolver<T, Potion> {
+public class PotionSolver<I extends ILevelIdentifier, T> extends ThrowableItemSolver<I, T, Potion> {
 
 	protected final PotionActionKind pak;
 	protected final boolean solveSpill;
@@ -65,7 +66,7 @@ public class PotionSolver<T> extends ThrowableItemSolver<T, Potion> {
 	 * @param solveSpill
 	 *            true if potion is being thrown.
 	 */
-	public PotionSolver(Game<T> game, IAnimate actor, Potion potion, PotionActionKind pak, boolean solveSpill,
+	public PotionSolver(Game<I, T> game, IAnimate actor, Potion potion, PotionActionKind pak, boolean solveSpill,
 			boolean shouldSuggestPanelShortcut) {
 		super(game, actor, potion, shouldSuggestPanelShortcut);
 		this.pak = pak;

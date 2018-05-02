@@ -14,6 +14,7 @@ import com.hgames.core.scheduling.MonsterTurnEvent;
 import com.hgames.lib.Arrays;
 import com.hgames.lib.Exceptions;
 import com.hgames.rhogue.game.IMessageService;
+import com.hgames.rhogue.level.ILevelIdentifier;
 
 import squidpony.squidgrid.Direction;
 import squidpony.squidmath.Coord;
@@ -60,7 +61,7 @@ public class HatchingEggEffect extends Effect {
 	}
 
 	@Override
-	public <T> boolean onRemove(Game<T> game, IAnimate holder) {
+	public <I extends ILevelIdentifier, T> boolean onRemove(Game<I, T> game, IAnimate holder) {
 		@SuppressWarnings("unchecked")
 		final Level<T> level = (Level<T>) holder.getLevel();
 		if (level == null) {
@@ -84,7 +85,7 @@ public class HatchingEggEffect extends Effect {
 			assert false;
 			return false;
 		}
-		game.getScheduler().schedule(new MonsterTurnEvent<T>(game, replacer));
+		game.getScheduler().schedule(new MonsterTurnEvent<I, T>(game, replacer));
 		/* Record deletion */
 		holder.setLevel(null);
 		final IMessageService ms = game.getMessageService();

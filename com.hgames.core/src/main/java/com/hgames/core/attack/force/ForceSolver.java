@@ -29,6 +29,7 @@ import com.hgames.core.level.Movable.MovableKind;
 import com.hgames.core.messages.IMessages;
 import com.hgames.lib.color.IColor;
 import com.hgames.rhogue.Tags;
+import com.hgames.rhogue.level.ILevelIdentifier;
 
 import squidpony.squidgrid.Direction;
 import squidpony.squidmath.Bresenham;
@@ -39,7 +40,7 @@ import squidpony.squidmath.IRNG;
  * @author smelC
  */
 @SuppressWarnings("serial")
-public abstract class ForceSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> {
+public abstract class ForceSolver<I extends ILevelIdentifier, T> extends IAttackSolver.Skeleton<I, T, IAnimate> {
 
 	/** The item causing force */
 	protected final ItemWithRunics trigger;
@@ -47,7 +48,7 @@ public abstract class ForceSolver<T> extends IAttackSolver.Skeleton<T, IAnimate>
 
 	protected final int forceLevel;
 
-	public ForceSolver(Game<T> game, IAnimate attacker, ItemWithRunics trigger, Coord attacked) {
+	public ForceSolver(Game<I, T> game, IAnimate attacker, ItemWithRunics trigger, Coord attacked) {
 		super(game, attacker);
 		this.trigger = trigger;
 		this.attacked = attacked;

@@ -39,7 +39,8 @@ public class NopEvent implements IEvent {
 	}
 
 	@Override
-	public void setGame(Game<?> game) {
+	public void setGame(Game<?, ?> game) {
+		/* Nothing to do */
 	}
 
 }

@@ -178,7 +178,7 @@ public class UnequipPanel<I extends ILevelIdentifier> extends InGameMenu<I> {
 			canEquip = true;
 		else {
 			/* Weird, let's try to drop the item instead */
-			final DropSolver<Color> is = new DropSolver<Color>(game, ae, toEquip, false);
+			final DropSolver<I, Color> is = new DropSolver<I, Color>(game, ae, toEquip, false);
 			/* This call closes all menus */
 			is.solve();
 			final boolean dropped = is.didDrop();

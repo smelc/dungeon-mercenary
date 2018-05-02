@@ -32,6 +32,7 @@ import com.hgames.core.team.Team;
 import com.hgames.lib.Exceptions;
 import com.hgames.lib.choice.DoublePriorityCell;
 import com.hgames.rhogue.Tags;
+import com.hgames.rhogue.level.ILevelIdentifier;
 
 import squidpony.squidgrid.Direction;
 import squidpony.squidgrid.mapping.DungeonUtility;
@@ -44,7 +45,7 @@ import squidpony.squidmath.Coord;
  */
 public class Hunting {
 
-	public static <T> /* @Nullable */IAnimate chooseFreshHuntingTarget(AIForAll<T> mte) {
+	public static <I extends ILevelIdentifier, T> /* @Nullable */IAnimate chooseFreshHuntingTarget(AIForAll<I, T> mte) {
 		final IAnimate chosen = chooseFreshHuntingTarget0(mte);
 		if (chosen == null)
 			return null;
@@ -58,7 +59,7 @@ public class Hunting {
 		}
 	}
 
-	public static <T> void startHunting(AIForAll<T> mte, IAnimate target) {
+	public static <I extends ILevelIdentifier, T> void startHunting(AIForAll<I, T> mte, IAnimate target) {
 		final AI ai = mte.getAnimate().getAI();
 		ai.startHunting(target, true);
 		tryHunting(mte);
@@ -68,7 +69,7 @@ public class Hunting {
 	 * @return Whether frustration must be increased. Something may have been done
 	 *         nevertheless.
 	 */
-	static <T> boolean huntTarget(AIForAll<T> aif, IAnimate hunted) {
+	static <I extends ILevelIdentifier, T> boolean huntTarget(AIForAll<I, T> aif, IAnimate hunted) {
 		boolean incFrustration = huntTarget0(aif, hunted);
 		if (!incFrustration) {
 			if (hunted == null)
@@ -97,7 +98,7 @@ public class Hunting {
 	 * @return Whether frustration must be increased. Something may have been done
 	 *         nevertheless.
 	 */
-	private static <T> boolean huntTarget0(AIForAll<T> aif, IAnimate hunted) {
+	private static <I extends ILevelIdentifier, T> boolean huntTarget0(AIForAll<I, T> aif, IAnimate hunted) {
 		if (aif.isInvalidHuntingTarget(hunted)) {
 			assert false;
 			return true;
@@ -318,7 +319,7 @@ public class Hunting {
 		throw Exceptions.newUnmatchedISE(movek);
 	}
 
-	static <T> void tryHunting(AIForAll<T> aif) {
+	static <T> void tryHunting(AIForAll<?, T> aif) {
 		final AI ai = aif.getAnimate().getAI();
 		assert ai.getState() == AIState.HUNTING;
 		boolean increaseFrustration = huntTarget(aif, ai.getHunted());
@@ -353,7 +354,8 @@ public class Hunting {
 	 * @param target
 	 * @return
 	 */
-	private static <T> boolean castAdjacencySpell(AIForAll<T> mte, /* @Nullable */ IAnimate target) {
+	private static <I extends ILevelIdentifier, T> boolean castAdjacencySpell(AIForAll<I, T> mte,
+			/* @Nullable */ IAnimate target) {
 		if (target == null)
 			return false;
 		final Coord tcoord = target.toCoord();
@@ -380,7 +382,7 @@ public class Hunting {
 				assert false;
 				continue;
 			}
-			final ISpellSolver<T> iss = new SpellSolver<T>(mte.game, caster, target, spell, null);
+			final ISpellSolver<T> iss = new SpellSolver<I, T>(mte.game, caster, target, spell, null);
 			iss.solve();
 			if (iss.wasCast()) {
 				mte.game.resolve(iss, true);
@@ -390,7 +392,7 @@ public class Hunting {
 		return false;
 	}
 
-	private static <T> boolean castTeleportation(AIForAll<T> mte, IAnimate hunted) {
+	private static <I extends ILevelIdentifier, T> boolean castTeleportation(AIForAll<I, T> mte, IAnimate hunted) {
 		if (hunted == null)
 			return false;
 		final IAnimate monster = mte.getAnimate();
@@ -398,7 +400,7 @@ public class Hunting {
 		final Spell teleportation = monster.getAttributes().getSpell(SpellKind.TELEPORTATION);
 		final boolean canTeleportAway = teleportation != null && teleportation.isReady();
 		if (canTeleportAway) {
-			final ISpellSolver<T> iss = new SpellSolver<T>(mte.game, monster, hunted, teleportation, null);
+			final ISpellSolver<T> iss = new SpellSolver<I, T>(mte.game, monster, hunted, teleportation, null);
 			iss.solve();
 			if (iss.wasCast()) {
 				mte.castTeleportation();
@@ -410,7 +412,7 @@ public class Hunting {
 			return false;
 	}
 
-	private static <T> /* @Nullable */IAnimate chooseFreshHuntingTarget0(AIForAll<T> mte) {
+	private static <T> /* @Nullable */IAnimate chooseFreshHuntingTarget0(AIForAll<?, T> mte) {
 		final IAnimate monster = mte.getAnimate();
 		if (monster.getTeam() != Team.MONSTERS) {
 			Global.errLog(Tags.AI, "This AI code should only apply to monsters. Found: " + monster.getTeam());
@@ -422,7 +424,7 @@ public class Hunting {
 			/* Take target from group */
 			return gtarget;
 		final Intelligence intel = monster.getRace().getIntelligence();
-		final Game<?> game = mte.getGame();
+		final Game<?, ?> game = mte.getGame();
 		final List<IAnimate> players = game.getPlayerService().getPlayers(true);
 		switch (intel) {
 		case DUMB: {
@@ -483,7 +485,8 @@ public class Hunting {
 	 * @param hunted
 	 * @return The path or null if it cannot be obtained.
 	 */
-	private static <T> /* @Nullable */ List<Coord> handleFlyingHuntedTargetWhileImNot(AIForAll<T> mte,
+	private static <I extends ILevelIdentifier, T> /* @Nullable */ List<Coord> handleFlyingHuntedTargetWhileImNot(
+			AIForAll<I, T> mte,
 			IAnimate hunted) {
 		/*
 		 * Let's try to find a walkable cell, that is the closest to the target; and go

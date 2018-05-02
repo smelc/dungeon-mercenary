@@ -13,6 +13,7 @@ import com.hgames.core.level.Level;
 import com.hgames.core.monster.MoverKind;
 import com.hgames.lib.Exceptions;
 import com.hgames.rhogue.Tags;
+import com.hgames.rhogue.level.ILevelIdentifier;
 
 import squidpony.squidmath.Coord;
 
@@ -25,7 +26,7 @@ import squidpony.squidmath.Coord;
  * @param <T>
  *            The type of colors
  */
-public final class MonsterTurnEvent<T> extends TurnEvent<T> {
+public final class MonsterTurnEvent<I extends ILevelIdentifier, T> extends TurnEvent<I, T> {
 
 	private boolean unschedule = false;
 
@@ -33,7 +34,7 @@ public final class MonsterTurnEvent<T> extends TurnEvent<T> {
 
 	private static final long serialVersionUID = -6172926692433671861L;
 
-	public MonsterTurnEvent(Game<T> game, IAnimate monster) {
+	public MonsterTurnEvent(Game<I, T> game, IAnimate monster) {
 		super(game, monster);
 	}
 
@@ -51,7 +52,7 @@ public final class MonsterTurnEvent<T> extends TurnEvent<T> {
 			return null;
 		}
 
-		return new MonsterTurnEvent<T>(game, animate);
+		return new MonsterTurnEvent<I, T>(game, animate);
 	}
 
 	@Override
@@ -128,7 +129,7 @@ public final class MonsterTurnEvent<T> extends TurnEvent<T> {
 			/* Easy */
 			return;
 
-		AIForAll<T> ai = null;
+		AIForAll<I, T> ai = null;
 
 		switch (animate.getTeam()) {
 		case PLAYER:
@@ -137,10 +138,10 @@ public final class MonsterTurnEvent<T> extends TurnEvent<T> {
 			return;
 		case MONSTERS:
 		case NEUTRAL:
-			ai = new MonstersAI<T>(this);
+			ai = new MonstersAI<I, T>(this);
 			break;
 		case PLAYER_ALLIES:
-			ai = new AlliesAI<T>(this);
+			ai = new AlliesAI<I, T>(this);
 			break;
 		}
 
@@ -152,7 +153,7 @@ public final class MonsterTurnEvent<T> extends TurnEvent<T> {
 		unschedule = ai.getUnschedule();
 	}
 
-	public Game<T> getGame() {
+	public Game<I, T> getGame() {
 		return game;
 	}
 

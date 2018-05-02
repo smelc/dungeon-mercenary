@@ -126,7 +126,7 @@ public final class DropPanel<I extends ILevelIdentifier> extends StuffPanel<I> {
 	 *            The index in {@link #toDrop}.
 	 */
 	private void drop(int jdx) {
-		final ItemSolver<?, ?> solver = new DropSolver<Color>(game, player, toDrop.get(jdx), false);
+		final ItemSolver<?, ?, ?> solver = new DropSolver<I, Color>(game, player, toDrop.get(jdx), false);
 		solver.solve();
 		if (solver.isTurnConsumed())
 			game.rightAfterPlayerTurn(player);

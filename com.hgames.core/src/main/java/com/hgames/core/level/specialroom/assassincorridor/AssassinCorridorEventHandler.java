@@ -23,6 +23,7 @@ import com.hgames.core.monster.MoverKind;
 import com.hgames.core.team.Team;
 import com.hgames.lib.color.Colors;
 import com.hgames.rhogue.Tags;
+import com.hgames.rhogue.level.ILevelIdentifier;
 import com.hgames.rhogue.zone.Rectangle;
 
 import squidpony.squidmath.Coord;
@@ -48,7 +49,8 @@ final class AssassinCorridorEventHandler<T> extends NopEventHandler<T> {
 	}
 
 	@Override
-	public void postPlacement(Game<T> game, IAnimate ae, Coord cdest, boolean placementOrMove) {
+	public <I extends ILevelIdentifier> void postPlacement(Game<I, T> game, IAnimate ae, Coord cdest,
+			boolean placementOrMove) {
 		if (placementOrMove) {
 			/* Don't activate on arrival, it'd be weird */
 			return;
@@ -65,7 +67,7 @@ final class AssassinCorridorEventHandler<T> extends NopEventHandler<T> {
 	}
 
 	@Override
-	public void removeAnimate(final Game<T> game, IAnimate killed, boolean kill) {
+	public <I extends ILevelIdentifier> void removeAnimate(final Game<I, T> game, IAnimate killed, boolean kill) {
 		if (shouldBeRemoved) {
 			assert false;
 			return;
@@ -105,7 +107,7 @@ final class AssassinCorridorEventHandler<T> extends NopEventHandler<T> {
 	}
 
 	/** @return Whether activation could be done */
-	private boolean activate(final Game<T> game, final IAnimate player, boolean dry) {
+	private <I extends ILevelIdentifier> boolean activate(final Game<I, T> game, final IAnimate player, boolean dry) {
 		final Coord pc = player.toCoord();
 		if (!corridor.contains(pc))
 			return false;
@@ -153,7 +155,7 @@ final class AssassinCorridorEventHandler<T> extends NopEventHandler<T> {
 				final MonstersFactory mf = MonstersFactory.get();
 				assassin = mf.create(Team.MONSTERS, mkind, AIState.WANDERING);
 				assassin.setCoord(farthest);
-				final Runnable r = new ApparitionAnimation.ApparitionRunnable<T>(game, level, assassin) {
+				final Runnable r = new ApparitionAnimation.ApparitionRunnable<I, T>(game, level, assassin) {
 					@Override
 					protected void post(boolean added, boolean visible) {
 						if (!added)

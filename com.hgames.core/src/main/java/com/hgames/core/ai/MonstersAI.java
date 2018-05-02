@@ -14,6 +14,7 @@ import com.hgames.core.scheduling.MonsterTurnEvent;
 import com.hgames.core.team.Team;
 import com.hgames.lib.Exceptions;
 import com.hgames.rhogue.Tags;
+import com.hgames.rhogue.level.ILevelIdentifier;
 
 import squidpony.squidmath.Coord;
 
@@ -21,9 +22,9 @@ import squidpony.squidmath.Coord;
  * @author smelC
  * @see AlliesAI
  */
-public final class MonstersAI<T> extends AIForAll<T> {
+public final class MonstersAI<I extends ILevelIdentifier, T> extends AIForAll<I, T> {
 
-	public MonstersAI(MonsterTurnEvent<T> caller) {
+	public MonstersAI(MonsterTurnEvent<I, T> caller) {
 		super(caller.getAnimate(), caller.getGame());
 	}
 

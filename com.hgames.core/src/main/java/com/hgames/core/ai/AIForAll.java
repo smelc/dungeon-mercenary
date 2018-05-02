@@ -67,6 +67,7 @@ import com.hgames.rhogue.Tags;
 import com.hgames.rhogue.ai.SkeletalAI;
 import com.hgames.rhogue.game.IMessageService;
 import com.hgames.rhogue.level.ILevel;
+import com.hgames.rhogue.level.ILevelIdentifier;
 import com.hgames.rhogue.zone.Zone;
 import com.hgames.rhogue.zone.Zones;
 
@@ -87,9 +88,9 @@ import squidpony.squidmath.IRNG;
  *            The type of colors
  * @see AI
  */
-public abstract class AIForAll<T> extends SkeletalAI<IAnimate> {
+public abstract class AIForAll<I extends ILevelIdentifier, T> extends SkeletalAI<IAnimate> {
 
-	protected final Game<T> game;
+	protected final Game<I, T> game;
 
 	private boolean unschedule = false;
 	private boolean aimed = false;
@@ -134,7 +135,7 @@ public abstract class AIForAll<T> extends SkeletalAI<IAnimate> {
 
 	protected static boolean debug = false;
 
-	protected AIForAll(IAnimate animate, Game<T> game) {
+	protected AIForAll(IAnimate animate, Game<I, T> game) {
 		super(animate);
 		this.game = game;
 	}
@@ -357,7 +358,7 @@ public abstract class AIForAll<T> extends SkeletalAI<IAnimate> {
 		return ai.tooMuchFrustrated(animate);
 	}
 
-	Game<T> getGame() {
+	Game<I, T> getGame() {
 		return game;
 	}
 
@@ -653,7 +654,8 @@ public abstract class AIForAll<T> extends SkeletalAI<IAnimate> {
 		final Potion chosen = DRINK_CHOICE.get();
 		if (chosen == null)
 			return false;
-		final PotionSolver<T> solver = new PotionSolver<>(game, animate, chosen, PotionActionKind.DRINK, false, false);
+		final PotionSolver<I, T> solver = new PotionSolver<I, T>(game, animate, chosen, PotionActionKind.DRINK, false,
+				false);
 		solver.solve();
 		return true;
 	}
@@ -1130,7 +1132,7 @@ public abstract class AIForAll<T> extends SkeletalAI<IAnimate> {
 		}
 		final HColorCenter<T> hcc = game.getColorCenter();
 		final T color = hcc.getWhite();
-		final Runnable post = new RangedAttackSolver<T>(game, animate, target, weapon);
+		final Runnable post = new RangedAttackSolver<I, T>(game, animate, target, weapon);
 		float duration = 0.15f;
 		for (int i = 0; i < dist && duration < 0.3f; i++)
 			duration += 0.025f;
@@ -1164,7 +1166,7 @@ public abstract class AIForAll<T> extends SkeletalAI<IAnimate> {
 				final Spell spell = spellBook.getSpell(sk);
 				if (spell == null)
 					continue;
-				final ISpellSolver<T> isa = new SpellSolver<T>(game, animate, target, spell, null);
+				final ISpellSolver<T> isa = new SpellSolver<I, T>(game, animate, target, spell, null);
 				isa.solve();
 				if (isa.wasCast()) {
 					if (sk == SpellKind.TELEPORTATION)

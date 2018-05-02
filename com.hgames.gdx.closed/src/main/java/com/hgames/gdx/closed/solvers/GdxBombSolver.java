@@ -11,6 +11,7 @@ import com.hgames.core.item.bomb.BombSolver;
 import com.hgames.core.level.Level;
 import com.hgames.core.scheduling.BombOrBarrelEvent;
 import com.hgames.core.scheduling.IEvent;
+import com.hgames.rhogue.level.ILevelIdentifier;
 
 import squidpony.squidmath.Coord;
 
@@ -20,9 +21,9 @@ import squidpony.squidmath.Coord;
  * @param <T>
  *            The type of color
  */
-public final class GdxBombSolver<T> extends BombSolver<T> {
+public final class GdxBombSolver<I extends ILevelIdentifier, T> extends BombSolver<I, T> {
 
-	public GdxBombSolver(Game<T> game, IAnimate planter, Bomb item, BombActionKind bak,
+	public GdxBombSolver(Game<I, T> game, IAnimate planter, Bomb item, BombActionKind bak,
 			boolean shouldSuggestPanelShortcut) {
 		super(game, planter, item, bak, shouldSuggestPanelShortcut);
 	}
@@ -38,10 +39,10 @@ public final class GdxBombSolver<T> extends BombSolver<T> {
 		final Bomb clone = item.deepClone();
 		clone.activate(where, true);
 		removeFromInventory();
-		final ThrowSolver<T> subSolver = new ThrowSolver<T>(game) {
+		final ThrowSolver<I, T> subSolver = new ThrowSolver<I, T>(game) {
 			@Override
 			protected IEvent buildEvent(Level<T> level) {
-				return new BombOrBarrelEvent<T>(game, level, clone);
+				return new BombOrBarrelEvent<I, T>(game, level, clone);
 			}
 		};
 		final HColorCenter<T> hcc = game.getColorCenter();

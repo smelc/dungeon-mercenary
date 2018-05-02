@@ -4,6 +4,7 @@ import com.hgames.core.Global;
 import com.hgames.core.game.Game;
 import com.hgames.core.gridelement.IAnimate;
 import com.hgames.rhogue.Tags;
+import com.hgames.rhogue.level.ILevelIdentifier;
 
 /**
  * @author smelC
@@ -36,7 +37,7 @@ public abstract class AbstractCommand implements Command {
 	}
 
 	@Override
-	public final <T> void execute(Game<T> game, IAnimate player) {
+	public final <I extends ILevelIdentifier, T> void execute(Game<I, T> game, IAnimate player) {
 		if (!isReady()) {
 			Global.errLog(Tags.INPUT, "Trying to execute non-ready command: " + this);
 			return;
@@ -45,7 +46,7 @@ public abstract class AbstractCommand implements Command {
 		game.putAllOnScreen();
 	}
 
-	protected abstract <T> void execute0(Game<T> game, IAnimate player);
+	protected abstract <I extends ILevelIdentifier, T> void execute0(Game<I, T> game, IAnimate player);
 
 	@Override
 	public final String toString() {

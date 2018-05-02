@@ -13,6 +13,7 @@ import com.hgames.core.level.BarrelKind;
 import com.hgames.core.level.Level;
 import com.hgames.core.monster.mkinds.DragonColor;
 import com.hgames.core.status.BurntKind;
+import com.hgames.rhogue.level.ILevelIdentifier;
 
 import squidpony.squidmath.Coord;
 
@@ -24,14 +25,14 @@ import squidpony.squidmath.Coord;
  * @param <T>
  *            The type of colors
  */
-public class DragonBreathCellAffector<T> extends SkeletalMapCellAffector {
+public class DragonBreathCellAffector<I extends ILevelIdentifier, T> extends SkeletalMapCellAffector {
 
-	private final SpellSolver<T> solver;
+	private final SpellSolver<I, T> solver;
 	private /* @Nullable */ final DragonColor color;
 	private Level<T> level;
 
 	@SuppressWarnings("unchecked")
-	public DragonBreathCellAffector(SpellSolver<T> solver, DragonColor color) {
+	public DragonBreathCellAffector(SpellSolver<I, T> solver, DragonColor color) {
 		this.solver = solver;
 		this.color = color;
 		/* Correct, because synchronous at this point: */
@@ -124,8 +125,8 @@ public class DragonBreathCellAffector<T> extends SkeletalMapCellAffector {
 
 		if (!dry) {
 			/* Deal with the animate (walker) hit */
-			final Game<T> game = solver.getGame();
-			final DragonBreathSolver<T> sub = new DragonBreathSolver<T>(solver.getGame(), solver.getAttacker(),
+			final Game<I, T> game = solver.getGame();
+			final DragonBreathSolver<I, T> sub = new DragonBreathSolver<I, T>(solver.getGame(), solver.getAttacker(),
 					solver.getSpell(), color, walker);
 			sub.solve();
 			game.resolve(sub, false);

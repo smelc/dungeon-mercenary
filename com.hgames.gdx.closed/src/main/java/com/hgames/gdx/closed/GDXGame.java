@@ -109,7 +109,7 @@ import squidpony.squidmath.Coord;
  * 
  * @param <I>
  */
-public final class GDXGame<I extends ILevelIdentifier> extends Game<Color> {
+public final class GDXGame<I extends ILevelIdentifier> extends Game<I, Color> {
 
 	/** The containing screen */
 	public final GameScreen<I> gameScreen;
@@ -982,7 +982,7 @@ public final class GDXGame<I extends ILevelIdentifier> extends Game<Color> {
 	public boolean throwBomb(IAnimate monster, BombKind bk, IAnimate target) {
 		if (!monsterThrowPossible(monster, target))
 			return false;
-		final GdxBombSolver<Color> solver = new GdxBombSolver<Color>(this, monster, Bombs.getReadOnly(bk),
+		final GdxBombSolver<?, ?> solver = new GdxBombSolver<I, Color>(this, monster, Bombs.getReadOnly(bk),
 				BombActionKind.THROW, monster.isPlayer());
 		solver.doThrow(target.toCoord());
 		/* Caller will consume the monster's turn */
@@ -993,7 +993,8 @@ public final class GDXGame<I extends ILevelIdentifier> extends Game<Color> {
 	public boolean throwPotion(IAnimate monster, Potion potion, IAnimate target) {
 		if (!monsterThrowPossible(monster, target))
 			return false;
-		final GdxPotionSolver<Color> solver = new GdxPotionSolver<Color>(this, monster, potion, PotionActionKind.THROW,
+		final GdxPotionSolver<?, ?> solver = new GdxPotionSolver<I, Color>(this, monster, potion,
+				PotionActionKind.THROW,
 				monster.isPlayer());
 		solver.doThrow(target.toCoord());
 		/* Caller will consume the monster's turn */
@@ -1113,7 +1114,7 @@ public final class GDXGame<I extends ILevelIdentifier> extends Game<Color> {
 
 	@Override
 	protected IEvent buildPlayerTurnEvent(IAnimate player) {
-		return new GDXPlayerTurnEvent(this, player);
+		return new GDXPlayerTurnEvent<I>(this, player);
 	}
 
 	@Override

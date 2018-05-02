@@ -28,6 +28,7 @@ import com.hgames.core.move.MoveOption;
 import com.hgames.lib.Exceptions;
 import com.hgames.lib.color.IColor;
 import com.hgames.rhogue.Tags;
+import com.hgames.rhogue.level.ILevelIdentifier;
 
 import squidpony.squidgrid.Direction;
 import squidpony.squidmath.Coord;
@@ -37,11 +38,11 @@ import squidpony.squidmath.Coord;
  * 
  * @author smelC
  */
-class ContactSpecialAttackSolver<T> {
+class ContactSpecialAttackSolver<I extends ILevelIdentifier, T> {
 
-	final BinaryAttackSolver<T> cac;
+	final BinaryAttackSolver<I, T> cac;
 
-	ContactSpecialAttackSolver(BinaryAttackSolver<T> cac) {
+	ContactSpecialAttackSolver(BinaryAttackSolver<I, T> cac) {
 		this.cac = cac;
 	}
 

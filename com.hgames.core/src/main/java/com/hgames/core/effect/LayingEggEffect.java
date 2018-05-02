@@ -15,6 +15,7 @@ import com.hgames.core.monster.MKind;
 import com.hgames.core.monster.MonstersFactory;
 import com.hgames.core.scheduling.MonsterTurnEvent;
 import com.hgames.core.team.Team;
+import com.hgames.rhogue.level.ILevelIdentifier;
 
 import squidpony.squidgrid.Direction;
 import squidpony.squidmath.Coord;
@@ -38,7 +39,7 @@ public class LayingEggEffect extends Effect {
 	}
 
 	@Override
-	public <T> boolean onRemove(Game<T> game, IAnimate holder) {
+	public <I extends ILevelIdentifier, T> boolean onRemove(Game<I, T> game, IAnimate holder) {
 		final IRNG stable = game.getStableRNG();
 		stable.shuffleInPlace(Directions.OUTWARDS);
 		final Coord hcoord = holder.toCoord();

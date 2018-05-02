@@ -22,6 +22,7 @@ import com.hgames.core.level.Level;
 import com.hgames.core.messages.IMessages;
 import com.hgames.lib.color.Colors;
 import com.hgames.rhogue.game.IMessageService;
+import com.hgames.rhogue.level.ILevelIdentifier;
 import com.hgames.rhogue.zone.Zone;
 
 import squidpony.squidmath.Coord;
@@ -45,7 +46,8 @@ final class TreasureChoiceRoomStepEffect<T> extends NopEventHandler<T> {
 	}
 
 	@Override
-	public void fiddle(Game<T> game, Level<T> level, Coord src, Fiddled fiddled, Coord dest) {
+	public <I extends ILevelIdentifier> void fiddle(Game<I, T> game, Level<T> level, Coord src, Fiddled fiddled,
+			Coord dest) {
 		if (toRemove) {
 			assert false;
 			return;
@@ -58,7 +60,8 @@ final class TreasureChoiceRoomStepEffect<T> extends NopEventHandler<T> {
 	}
 
 	@Override
-	public void postPlacement(Game<T> game, IAnimate ae, Coord cdest, boolean placementOrMove) {
+	public <I extends ILevelIdentifier> void postPlacement(Game<I, T> game, IAnimate ae, Coord cdest,
+			boolean placementOrMove) {
 		if (!ae.isPlayer() || placementOrMove)
 			return;
 		if (!entered && redCarpet.contains(cdest)) {
@@ -82,7 +85,8 @@ final class TreasureChoiceRoomStepEffect<T> extends NopEventHandler<T> {
 	}
 
 	@Override
-	public void pickup(final Game<T> game, final Level<T> pickupLevel, IAnimate animate, Item pickedUp, Coord where) {
+	public <I extends ILevelIdentifier> void pickup(final Game<I, T> game, final Level<T> pickupLevel, IAnimate animate,
+			Item pickedUp, Coord where) {
 		if (toRemove) {
 			assert false;
 			return;
@@ -107,7 +111,7 @@ final class TreasureChoiceRoomStepEffect<T> extends NopEventHandler<T> {
 	 * @param where
 	 *            Where the item being picked up/fiddled with is.
 	 */
-	private void solve(final Game<T> game, final Level<T> pickupLevel, /* @Nullable */ Item pickedUp, Coord where) {
+	private void solve(final Game<?, T> game, final Level<T> pickupLevel, /* @Nullable */ Item pickedUp, Coord where) {
 		final IAnimationsPerformer ap = game.getAnimationsPerformer();
 		int howMany = 0;
 		int howManyVisible = 0;

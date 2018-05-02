@@ -4,6 +4,7 @@ import com.hgames.core.Global;
 import com.hgames.core.game.Game;
 import com.hgames.core.gridelement.IAnimate;
 import com.hgames.rhogue.Tags;
+import com.hgames.rhogue.level.ILevelIdentifier;
 
 /**
  * @author smelC
@@ -34,7 +35,7 @@ public final class UnreadyCommand implements Command {
 	}
 
 	@Override
-	public <T> void execute(Game<T> game, IAnimate player) {
+	public <I extends ILevelIdentifier, T> void execute(Game<I, T> game, IAnimate player) {
 		Global.errLog(Tags.INPUT, "Unready command should not be executed");
 	}
 

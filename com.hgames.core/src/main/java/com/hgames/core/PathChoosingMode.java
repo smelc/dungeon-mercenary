@@ -55,7 +55,7 @@ public final class PathChoosingMode {
 		this.solver = solver;
 	}
 
-	public <T> void set(Game<T> game, IAnimate thrower, Queue<Coord> fullPath) {
+	public <T> void set(Game<?, T> game, IAnimate thrower, Queue<Coord> fullPath) {
 		final GameExtras<?> gextras = game.getExtras();
 		gextras.clearHighlights();
 		/* Here's the main call */
@@ -190,7 +190,7 @@ public final class PathChoosingMode {
 		addToCoveredArea(level, thrower, impactPoint, true, acc);
 
 		if (solver instanceof ThrowableItemSolver) {
-			final ThrowableItemSolver<?, ?> tis = (ThrowableItemSolver<?, ?>) solver;
+			final ThrowableItemSolver<?, ?, ?> tis = (ThrowableItemSolver<?, ?, ?>) solver;
 			final Set<Coord> area = tis.getAffectedArea(impactPoint);
 			if (area == null) {
 				/* Must use 'getAffectedDirections' */

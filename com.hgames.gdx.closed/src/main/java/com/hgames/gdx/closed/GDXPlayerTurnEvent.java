@@ -4,15 +4,16 @@ import com.badlogic.gdx.graphics.Color;
 import com.hgames.core.game.Game;
 import com.hgames.core.gridelement.IAnimate;
 import com.hgames.core.scheduling.PlayerTurnEvent;
+import com.hgames.rhogue.level.ILevelIdentifier;
 
 /**
  * @author smelC
  */
-public class GDXPlayerTurnEvent extends PlayerTurnEvent<Color> {
+public class GDXPlayerTurnEvent<I extends ILevelIdentifier> extends PlayerTurnEvent<I, Color> {
 
 	private static final long serialVersionUID = 6780604861202749961L;
 
-	public GDXPlayerTurnEvent(Game<Color> game, IAnimate player) {
+	public GDXPlayerTurnEvent(Game<I, Color> game, IAnimate player) {
 		super(game, player);
 	}
 
@@ -22,8 +23,8 @@ public class GDXPlayerTurnEvent extends PlayerTurnEvent<Color> {
 	}
 
 	@Override
-	public PlayerTurnEvent<Color> next() {
-		return new GDXPlayerTurnEvent(game, animate);
+	public PlayerTurnEvent<I, Color> next() {
+		return new GDXPlayerTurnEvent<I>(game, animate);
 	}
 
 }

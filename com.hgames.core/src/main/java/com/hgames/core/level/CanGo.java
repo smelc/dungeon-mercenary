@@ -59,7 +59,7 @@ class CanGo {
 	 * @param dir
 	 *            The direction where {@code animate} is trying to go.
 	 */
-	IMoveResolution canGo(Game<?> game, IAnimate animate, Direction dir, /* @Nullable */ MoveOption moption,
+	IMoveResolution canGo(Game<?, ?> game, IAnimate animate, Direction dir, /* @Nullable */ MoveOption moption,
 			boolean dry) {
 		final IMessages msgs = game.getGlobal().messages;
 		final boolean player = animate.isPlayer();
@@ -232,7 +232,7 @@ class CanGo {
 	}
 
 	/** Method called when {@link #blocker} is not null */
-	private IMoveResolution blocker(Game<?> game, IAnimate animate, boolean dash) {
+	private IMoveResolution blocker(Game<?, ?> game, IAnimate animate, boolean dash) {
 		assert blocker != null;
 		/* When blocked you don't unlock the door */
 		final /* @Nullable */ IDoor unlock = null;

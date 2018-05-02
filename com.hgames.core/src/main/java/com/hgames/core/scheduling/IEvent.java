@@ -3,6 +3,7 @@ package com.hgames.core.scheduling;
 import java.io.Serializable;
 
 import com.hgames.core.game.Game;
+import com.hgames.rhogue.level.ILevelIdentifier;
 
 /**
  * An event, scheduled by {@link Scheduler}. Some events may occur in levels
@@ -46,7 +47,7 @@ public interface IEvent extends Serializable {
 	 * 
 	 * @param game
 	 */
-	public void setGame(Game<?> game);
+	public void setGame(Game<?, ?> game);
 
 	/**
 	 * @author smelC
@@ -72,20 +73,20 @@ public interface IEvent extends Serializable {
 	 * @param <T>
 	 *            The parameter of {@link Game}, i.e. the type of colors.
 	 */
-	public static abstract class Skeleton<T> implements IEvent {
+	public static abstract class Skeleton<I extends ILevelIdentifier, T> implements IEvent {
 
-		protected transient Game<T> game;
+		protected transient Game<I, T> game;
 
 		private static final long serialVersionUID = -6245692932348561151L;
 
-		protected Skeleton(Game<T> game) {
+		protected Skeleton(Game<I, T> game) {
 			this.game = game;
 		}
 
 		@SuppressWarnings("unchecked")
 		@Override
-		public final void setGame(Game<?> game) {
-			this.game = (Game<T>) game;
+		public final void setGame(Game<?, ?> game) {
+			this.game = (Game<I, T>) game;
 		}
 
 	}

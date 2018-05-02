@@ -15,6 +15,7 @@ import com.hgames.lib.collection.list.Lists;
 import com.hgames.lib.color.Colors;
 import com.hgames.rhogue.Tags;
 import com.hgames.rhogue.grid.DoerInACircle;
+import com.hgames.rhogue.level.ILevelIdentifier;
 
 import squidpony.squidmath.Coord;
 
@@ -34,7 +35,7 @@ public class InvokeCommand extends AbstractCommand {
 	}
 
 	@Override
-	protected <T> void execute0(final Game<T> game, IAnimate player) {
+	protected <I extends ILevelIdentifier, T> void execute0(final Game<I, T> game, IAnimate player) {
 		if (mkind == MKind.PLAYER) {
 			Global.errLog(Tags.GAME, "Cannot invoke a player");
 			return;

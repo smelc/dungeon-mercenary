@@ -100,7 +100,7 @@ public class TransmuteSecondPanel<I extends ILevelIdentifier> extends StuffPanel
 		} else if (jdx < isz) {
 			/* Do it */
 			final RunicKind image = images.get(jdx);
-			final ForgeTransmuteSolver<Color> fts = new ForgeTransmuteSolver<Color>(game, player, src, image);
+			final ForgeTransmuteSolver<I, Color> fts = new ForgeTransmuteSolver<I, Color>(game, player, src, image);
 			fts.solve();
 
 			final PermanentInventoryPanel pip = game.getPermanentInventoryPanel();

@@ -13,6 +13,7 @@ import com.hgames.core.level.specialroom.statues.CrackStatueTrigger;
 import com.hgames.core.messages.IMessages;
 import com.hgames.lib.Exceptions;
 import com.hgames.rhogue.game.IMessageService;
+import com.hgames.rhogue.level.ILevelIdentifier;
 
 import squidpony.squidmath.Coord;
 
@@ -24,7 +25,7 @@ import squidpony.squidmath.Coord;
  * @param <T>
  *            The parameter of {@link Game}, i.e. the type of colors.
  */
-public final class CrackStatueEvent<T> extends IEvent.Skeleton<T> {
+public final class CrackStatueEvent<I extends ILevelIdentifier, T> extends IEvent.Skeleton<I, T> {
 
 	/** 4, 3, 2, 1; or 3, 2, 1; or 2, 1. */
 	private final int delay;
@@ -41,7 +42,7 @@ public final class CrackStatueEvent<T> extends IEvent.Skeleton<T> {
 
 	private static final long serialVersionUID = 5341123223076996593L;
 
-	public CrackStatueEvent(Game<T> game, Level<T> level, Statue statue, Coord coord, CrackStatueTrigger trigger,
+	public CrackStatueEvent(Game<I, T> game, Level<T> level, Statue statue, Coord coord, CrackStatueTrigger trigger,
 			boolean msgRightAway) {
 		this(game, level, statue, coord, game.getStableRNG().between(2, 5), trigger, 0);
 
@@ -49,7 +50,7 @@ public final class CrackStatueEvent<T> extends IEvent.Skeleton<T> {
 			writeMessage();
 	}
 
-	private CrackStatueEvent(Game<T> game, Level<T> level, Statue statue, Coord coord, int delay,
+	private CrackStatueEvent(Game<I, T> game, Level<T> level, Statue statue, Coord coord, int delay,
 			CrackStatueTrigger trigger, int crackMessagesSoFar) {
 		super(game);
 		assert MIN_DELAY <= delay;
@@ -69,7 +70,7 @@ public final class CrackStatueEvent<T> extends IEvent.Skeleton<T> {
 	@Override
 	public /* @Nullable */ IEvent next() {
 		return (!isValid() || doItNow()) ? null
-				: new CrackStatueEvent<T>(game, level, statue, coord, delay - 1, trigger, crackMessagesSoFar);
+				: new CrackStatueEvent<I, T>(game, level, statue, coord, delay - 1, trigger, crackMessagesSoFar);
 	}
 
 	@Override

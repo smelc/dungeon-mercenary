@@ -8,15 +8,17 @@ import com.hgames.core.level.BarrelNCoord;
 import com.hgames.core.level.ILevelFovService;
 import com.hgames.core.level.Level;
 import com.hgames.core.messages.IMessages;
+import com.hgames.rhogue.level.ILevelIdentifier;
 
 import squidpony.squidmath.Coord;
 
 /**
  * @author smelC
  */
-public final class BarrelTeleporter<T> extends ThingTeleporter.FloorTeleporter<T, BarrelKind> {
+public final class BarrelTeleporter<I extends ILevelIdentifier, T>
+		extends ThingTeleporter.FloorTeleporter<I, T, BarrelKind> {
 
-	public BarrelTeleporter(Game<T> game, Level<T> level, IAttackSolver toPourInto) {
+	public BarrelTeleporter(Game<I, T> game, Level<T> level, IAttackSolver toPourInto) {
 		super(game, level, toPourInto);
 	}
 

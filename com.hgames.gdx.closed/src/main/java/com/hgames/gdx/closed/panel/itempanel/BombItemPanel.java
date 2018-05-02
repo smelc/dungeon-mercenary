@@ -28,7 +28,7 @@ public class BombItemPanel<I extends ILevelIdentifier> extends ItemPanel<I, Bomb
 
 	@Override
 	protected boolean selectedButton(BombActionKind u) {
-		final BombSolver<?> solver = new GdxBombSolver<Color>(game, player, item, u, true);
+		final BombSolver<?, ?> solver = new GdxBombSolver<I, Color>(game, player, item, u, true);
 		solver.solve();
 		return solver.isTurnConsumed();
 	}

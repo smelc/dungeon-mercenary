@@ -24,6 +24,7 @@ import com.hgames.lib.Exceptions;
 import com.hgames.lib.collection.list.Lists;
 import com.hgames.lib.color.IColor;
 import com.hgames.rhogue.game.IMessageService;
+import com.hgames.rhogue.level.ILevelIdentifier;
 
 import squidpony.panel.IColoredString;
 import squidpony.squidgrid.Direction;
@@ -35,11 +36,11 @@ import squidpony.squidmath.IRNG;
  * 
  * @author smelC
  */
-class GameSolveService<T> extends SkeletalSolver {
+class GameSolveService<I extends ILevelIdentifier, T> extends SkeletalSolver {
 
-	private final Game<T> game;
+	private final Game<I, T> game;
 
-	GameSolveService(Game<T> game) {
+	GameSolveService(Game<I, T> game) {
 		this.game = game;
 	}
 

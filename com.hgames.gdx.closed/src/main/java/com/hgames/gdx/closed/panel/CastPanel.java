@@ -143,7 +143,7 @@ public final class CastPanel<I extends ILevelIdentifier> extends StuffPanel<I> {
 	}
 
 	private void goIntoCastingMode(Spell spell) {
-		game.togglePathChoosingMode(new SpellCastingSolver<Color>(game, player, spell, false));
+		game.togglePathChoosingMode(new SpellCastingSolver<I, Color>(game, player, spell, false));
 	}
 
 }

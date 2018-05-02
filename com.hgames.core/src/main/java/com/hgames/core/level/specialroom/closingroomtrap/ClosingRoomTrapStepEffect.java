@@ -27,6 +27,7 @@ import com.hgames.lib.color.Colors;
 import com.hgames.lib.color.IColor;
 import com.hgames.rhogue.Tags;
 import com.hgames.rhogue.game.IMessageService;
+import com.hgames.rhogue.level.ILevelIdentifier;
 import com.hgames.rhogue.zone.Zone;
 import com.hgames.rhogue.zone.Zones;
 
@@ -58,7 +59,8 @@ final class ClosingRoomTrapStepEffect<T> extends NopEventHandler<T> {
 	}
 
 	@Override
-	public void postPlacement(Game<T> game, IAnimate ae, Coord cdest, boolean placementOrMove) {
+	public <I extends ILevelIdentifier> void postPlacement(Game<I, T> game, IAnimate ae, Coord cdest,
+			boolean placementOrMove) {
 		if (!ae.isPlayer() || placementOrMove)
 			return;
 		final Level<?> level = ae.getLevel();
@@ -84,7 +86,8 @@ final class ClosingRoomTrapStepEffect<T> extends NopEventHandler<T> {
 		return activated && left;
 	}
 
-	private boolean activate(HPool pool, final Game<?> game, final Level<?> level, Coord cdest, boolean dry) {
+	private <I extends ILevelIdentifier> boolean activate(HPool pool, final Game<I, ?> game, final Level<?> level,
+			Coord cdest, boolean dry) {
 		assert !activated;
 		if (!zone.contains(cdest))
 			return false;
@@ -145,7 +148,7 @@ final class ClosingRoomTrapStepEffect<T> extends NopEventHandler<T> {
 		}
 	}
 
-	private MustRunnable createReplaceDoorByWallRunnable(final Game<?> game, final Level<?> level,
+	private MustRunnable createReplaceDoorByWallRunnable(final Game<?, ?> game, final Level<?> level,
 			final Coord affectedDoor) {
 		return new MustRunnable() {
 			@Override

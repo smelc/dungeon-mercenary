@@ -3,6 +3,7 @@ package com.hgames.core.command;
 import com.hgames.core.game.Game;
 import com.hgames.core.gridelement.IAnimate;
 import com.hgames.core.item.Item;
+import com.hgames.rhogue.level.ILevelIdentifier;
 
 /**
  * @author smelC
@@ -17,7 +18,7 @@ public class GimmeCommand extends AbstractCommand {
 	}
 
 	@Override
-	public <T> void execute0(Game<T> game, IAnimate player) {
+	public <I extends ILevelIdentifier, T> void execute0(Game<I, T> game, IAnimate player) {
 		/* By super.execute */
 		assert item != null;
 		game.pickup(player, item, true);

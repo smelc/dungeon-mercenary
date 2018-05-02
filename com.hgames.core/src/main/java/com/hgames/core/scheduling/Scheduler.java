@@ -236,7 +236,7 @@ public class Scheduler implements Iterable<Scheduler.Bucket>, Serializable {
 		final Bucket first = toSchedule.getFirst();
 		if (first.events.isEmpty() || first.events.get(0).getEventKind() != EventKind.PLAYER_TURN)
 			throw new IllegalStateException("It isn't the turn of a player");
-		return ((PlayerTurnEvent<?>) first.events.get(0)).getAnimate();
+		return ((PlayerTurnEvent<?, ?>) first.events.get(0)).getAnimate();
 	}
 
 	/**
@@ -324,7 +324,7 @@ public class Scheduler implements Iterable<Scheduler.Bucket>, Serializable {
 	 * 
 	 * @param game
 	 */
-	public void reinit(Game<?> game) {
+	public void reinit(Game<?, ?> game) {
 		for (Bucket b : toSchedule)
 			b.setGame(game);
 	}
@@ -505,7 +505,7 @@ public class Scheduler implements Iterable<Scheduler.Bucket>, Serializable {
 					// FIXME CH Would it be possible not to do this and simply
 					// to unschedule monsters whose Level isn't being scheduled
 					// in MonsterTurnEvent ?
-					final MonsterTurnEvent<?> mt = (MonsterTurnEvent<?>) e;
+					final MonsterTurnEvent<?, ?> mt = (MonsterTurnEvent<?, ?>) e;
 					final IAnimate monster = mt.getAnimate();
 					if (level.equals(/* @Nullable */ monster.getLevel())) {
 						it.remove();
@@ -519,7 +519,7 @@ public class Scheduler implements Iterable<Scheduler.Bucket>, Serializable {
 					}
 					continue;
 				case POISONOUS_AREA:
-					final PoisonousAreaEvent<?> pae = (PoisonousAreaEvent<?>) e;
+					final PoisonousAreaEvent<?, ?> pae = (PoisonousAreaEvent<?, ?>) e;
 					if (level.equals(pae.getLevel()))
 						it.remove();
 					continue;
@@ -551,7 +551,7 @@ public class Scheduler implements Iterable<Scheduler.Bucket>, Serializable {
 				case POTION_SPILL:
 					continue;
 				case MONSTER_TURN:
-					final TurnEvent<?> mte = (TurnEvent<?>) e;
+					final TurnEvent<?, ?> mte = (TurnEvent<?, ?>) e;
 					if (mte.getAnimate() == monster) {
 						it.remove();
 						it.add(new NopEvent(mte.getDelay()));
@@ -576,7 +576,7 @@ public class Scheduler implements Iterable<Scheduler.Bucket>, Serializable {
 				switch (e.getEventKind()) {
 				case PLAYER_TURN:
 				case MONSTER_TURN:
-					final TurnEvent<?> pte = (TurnEvent<?>) e;
+					final TurnEvent<?, ?> pte = (TurnEvent<?, ?>) e;
 					if (pte.getAnimate().equals(animate))
 						return true;
 					continue;
@@ -593,7 +593,7 @@ public class Scheduler implements Iterable<Scheduler.Bucket>, Serializable {
 			return false;
 		}
 
-		protected void setGame(Game<?> game) {
+		protected void setGame(Game<?, ?> game) {
 			for (IEvent event : events)
 				event.setGame(game);
 		}

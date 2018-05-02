@@ -18,10 +18,10 @@ import squidpony.squidmath.Coord;
  */
 public final class GameLevelService<T> implements ILevelService<Level<T>> {
 
-	private final Game<T> game;
+	private final Game<?, T> game;
 	private final Map<Integer, Level<T>> depthToLevel = new HashMap<Integer, Level<T>>();
 
-	public GameLevelService(Game<T> game) {
+	public GameLevelService(Game<?, T> game) {
 		this.game = game;
 	}
 

@@ -11,18 +11,19 @@ import com.hgames.core.item.IRunic.RunicKind;
 import com.hgames.core.item.inventory.IInventory;
 import com.hgames.lib.color.IColor;
 import com.hgames.rhogue.Tags;
+import com.hgames.rhogue.level.ILevelIdentifier;
 
 /**
  * @author smelC
  * @param <U>
  */
-public final class ForgeMeltSolver<U> extends StuffSolver<U, Forge> {
+public final class ForgeMeltSolver<I extends ILevelIdentifier, U> extends StuffSolver<I, U, Forge> {
 
 	/** The item affected by the forge */
 	protected final ItemWithRunics affected;
 	protected EnumMap<RunicKind, Integer> melt;
 
-	public ForgeMeltSolver(Game<U> game, IAnimate ae, Forge forge, ItemWithRunics item) {
+	public ForgeMeltSolver(Game<I, U> game, IAnimate ae, Forge forge, ItemWithRunics item) {
 		super(game, ae, forge);
 		this.affected = item;
 	}

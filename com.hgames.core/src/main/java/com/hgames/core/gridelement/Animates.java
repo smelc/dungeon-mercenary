@@ -249,7 +249,7 @@ public class Animates {
 	 * @param ae
 	 * @return {@code true} if something changed.
 	 */
-	public static boolean tickTurn(Game<?> game, IAnimate ae) {
+	public static boolean tickTurn(Game<?, ?> game, IAnimate ae) {
 		assert ae.hasLevel();
 		boolean change = false;
 		/*

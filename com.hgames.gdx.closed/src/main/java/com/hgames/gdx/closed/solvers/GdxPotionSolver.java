@@ -9,6 +9,7 @@ import com.hgames.core.item.potion.PotionSolver;
 import com.hgames.core.level.Level;
 import com.hgames.core.scheduling.IEvent;
 import com.hgames.core.scheduling.PotionSpillEvent;
+import com.hgames.rhogue.level.ILevelIdentifier;
 
 import squidpony.squidmath.Coord;
 
@@ -18,7 +19,7 @@ import squidpony.squidmath.Coord;
  * @param <T>
  *            The type of color
  */
-public final class GdxPotionSolver<T> extends PotionSolver<T> {
+public final class GdxPotionSolver<I extends ILevelIdentifier, T> extends PotionSolver<I, T> {
 
 	/**
 	 * @param game
@@ -31,7 +32,7 @@ public final class GdxPotionSolver<T> extends PotionSolver<T> {
 	 *            Whether the shortcut toggling the throw/quaff panel may be
 	 *            suggested (i.e. give true if this panel is NOT used).
 	 */
-	public GdxPotionSolver(Game<T> game, IAnimate actor, Potion potion, PotionActionKind pak,
+	public GdxPotionSolver(Game<I, T> game, IAnimate actor, Potion potion, PotionActionKind pak,
 			boolean shouldSuggestPanelShortcut) {
 		super(game, actor, potion, pak, false, shouldSuggestPanelShortcut);
 	}
@@ -48,10 +49,10 @@ public final class GdxPotionSolver<T> extends PotionSolver<T> {
 			game.getExtras().maybeSuggestPossibleUseOfShortcut(pak.toShortcutSuggestionKind(), item);
 		}
 		removeFromInventory();
-		final ThrowSolver<T> subSolver = new ThrowSolver<T>(game) {
+		final ThrowSolver<I, T> subSolver = new ThrowSolver<I, T>(game) {
 			@Override
 			protected IEvent buildEvent(Level<T> level) {
-				return new PotionSpillEvent<T>(game, level, item, where);
+				return new PotionSpillEvent<I, T>(game, level, item, where);
 			}
 		};
 		final HColorCenter<T> hcc = game.getColorCenter();

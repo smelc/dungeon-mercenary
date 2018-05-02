@@ -11,6 +11,7 @@ import com.hgames.core.gridelement.IMapCell;
 import com.hgames.core.gridelement.StepEffect;
 import com.hgames.core.level.ILevelFovService;
 import com.hgames.core.level.Level;
+import com.hgames.rhogue.level.ILevelIdentifier;
 
 import squidpony.squidgrid.Direction;
 import squidpony.squidmath.Coord;
@@ -23,7 +24,7 @@ import squidpony.squidmath.IRNG;
  * @author smelC
  * @param <T>
  */
-public class RaiseEngravedMonsterEvent<T> extends IEvent.Skeleton<T> {
+public class RaiseEngravedMonsterEvent<I extends ILevelIdentifier, T> extends IEvent.Skeleton<I, T> {
 
 	protected final Coord engravedLocation;
 	protected final Level<T> level;
@@ -33,11 +34,11 @@ public class RaiseEngravedMonsterEvent<T> extends IEvent.Skeleton<T> {
 
 	private static final long serialVersionUID = 3911511741534401820L;
 
-	public RaiseEngravedMonsterEvent(Game<T> game, Level<T> level, Coord engravedLocation) {
+	public RaiseEngravedMonsterEvent(Game<I, T> game, Level<T> level, Coord engravedLocation) {
 		this(game, level, engravedLocation, false, IRace.BASE_DELAY * 2);
 	}
 
-	private RaiseEngravedMonsterEvent(Game<T> game, Level<T> level, Coord engravedLocation, boolean doItNow,
+	private RaiseEngravedMonsterEvent(Game<I, T> game, Level<T> level, Coord engravedLocation, boolean doItNow,
 			int delay) {
 		super(game);
 		this.level = level;
@@ -58,7 +59,7 @@ public class RaiseEngravedMonsterEvent<T> extends IEvent.Skeleton<T> {
 			return null;
 		else
 			/* Will raise next */
-			return new RaiseEngravedMonsterEvent<T>(game, level, engravedLocation, true, IRace.BASE_DELAY);
+			return new RaiseEngravedMonsterEvent<I, T>(game, level, engravedLocation, true, IRace.BASE_DELAY);
 	}
 
 	@Override
@@ -112,7 +113,7 @@ public class RaiseEngravedMonsterEvent<T> extends IEvent.Skeleton<T> {
 			/* Remove element from underground */
 			floor.remove(false, false, true);
 			/* Schedule the monster */
-			game.getScheduler().schedule(new MonsterTurnEvent<T>(game, below));
+			game.getScheduler().schedule(new MonsterTurnEvent<I, T>(game, below));
 			/* Let's tell the player the raise of the monster, if he saws it */
 			final List<IAnimate> players = game.getPlayerService().getPlayers(true);
 			final int nbp = players.size();

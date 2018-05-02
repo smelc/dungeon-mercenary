@@ -85,6 +85,7 @@ import com.hgames.rhogue.Tags;
 import com.hgames.rhogue.game.IMessageService;
 import com.hgames.rhogue.generation.map.Dungeon;
 import com.hgames.rhogue.generation.map.DungeonSymbol;
+import com.hgames.rhogue.level.ILevelIdentifier;
 
 import squidpony.panel.IColoredString;
 import squidpony.panel.ISquidPanel;
@@ -98,10 +99,11 @@ import squidpony.squidmath.IRNG;
  * The part of the game that doesn't depend on the UI.
  * 
  * @author smelC
+ * @param <I>
  * @param <T>
  *            The type of colors.
  */
-public abstract class Game<T> extends IGame.SkeletalGame<T> {
+public abstract class Game<I extends ILevelIdentifier, T> extends IGame.SkeletalGame<T> {
 
 	protected SizeManager sizeManager;
 
@@ -135,8 +137,8 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 
 	protected transient /* @Nullable */ PathChoosingMode throwMode;
 
-	private final transient GameMoveService<T> moveService;
-	private final transient GameSolveService<T> solveService;
+	private final transient GameMoveService<?, T> moveService;
+	private final transient GameSolveService<?, T> solveService;
 
 	/**
 	 * @param gi
@@ -152,8 +154,8 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 		this.ppt = new PrePlayerTurn<T>(this);
 		this.extras = new GameExtras<T>(this, save == null ? 0 : save.score);
 		this.levelService = new GameLevelService<T>(this);
-		this.moveService = new GameMoveService<T>(this, save);
-		this.solveService = new GameSolveService<T>(this);
+		this.moveService = new GameMoveService<I, T>(this, save);
+		this.solveService = new GameSolveService<I, T>(this);
 
 		if (gi.global == null || gi.icf == null || gi.lg == null)
 			throw new NullPointerException();
@@ -295,7 +297,7 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 						 * This call may move 'bumpedInto' (if 'element' has a weapon of force for
 						 * example).
 						 */
-						final IAttackSolver ias = new ContactAttackSolver<T>(this, element, bumpedInto, moption);
+						final IAttackSolver ias = new ContactAttackSolver<I, T>(this, element, bumpedInto, moption);
 						ias.solve();
 						resolve(ias, false);
 					}
@@ -396,7 +398,7 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 				 * that if it indeed is a valid attack, 'element' is now adjacent to its
 				 * opponent (which ContactAttackSolver needs).
 				 */
-				final SwordSpecialAttackSolver<T> cac = SwordSpecialAttackSolver.build(this, element, d, moption);
+				final IAttackSolver cac = SwordSpecialAttackSolver.build(this, element, d, moption);
 				if (cac != null) {
 					cac.solve();
 					resolve(cac, false);

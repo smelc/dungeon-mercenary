@@ -5,6 +5,7 @@ import com.hgames.core.gridelement.IAnimate;
 import com.hgames.core.level.Level;
 import com.hgames.core.team.Team;
 import com.hgames.lib.collection.list.Lists;
+import com.hgames.rhogue.level.ILevelIdentifier;
 
 /**
  * @author smelC
@@ -16,7 +17,7 @@ public class KillAllCommand extends AbstractCommand {
 	}
 
 	@Override
-	protected <T> void execute0(Game<T> game, IAnimate player) {
+	protected <I extends ILevelIdentifier, T> void execute0(Game<I, T> game, IAnimate player) {
 		@SuppressWarnings("unchecked")
 		final Level<T> level = (Level<T>) player.getLevel();
 		int kill = 0;

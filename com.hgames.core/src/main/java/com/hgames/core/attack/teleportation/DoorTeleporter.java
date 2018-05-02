@@ -7,6 +7,7 @@ import com.hgames.core.gridelement.floor.IDoor;
 import com.hgames.core.level.Level;
 import com.hgames.core.level.Level.DestroyKind;
 import com.hgames.core.messages.IMessages;
+import com.hgames.rhogue.level.ILevelIdentifier;
 
 import squidpony.squidmath.Coord;
 
@@ -15,9 +16,9 @@ import squidpony.squidmath.Coord;
  * 
  * @author smelC
  */
-public class DoorTeleporter<T> extends ThingTeleporter.FloorTeleporter<T, IDoor> {
+public class DoorTeleporter<I extends ILevelIdentifier, T> extends ThingTeleporter.FloorTeleporter<I, T, IDoor> {
 
-	public DoorTeleporter(Game<T> game, Level<T> level, IAttackSolver toPourInto) {
+	public DoorTeleporter(Game<I, T> game, Level<T> level, IAttackSolver toPourInto) {
 		super(game, level, toPourInto);
 	}
 

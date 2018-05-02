@@ -48,6 +48,7 @@ import com.hgames.lib.Exceptions;
 import com.hgames.lib.collection.set.Sets;
 import com.hgames.lib.color.IColor;
 import com.hgames.rhogue.Tags;
+import com.hgames.rhogue.level.ILevelIdentifier;
 
 import squidpony.panel.IColoredString;
 import squidpony.squidgrid.Direction;
@@ -124,10 +125,11 @@ public interface IAttackSolver extends ISkeletalSolver {
 	 * @param <T>
 	 *            The type of colors.
 	 */
-	public static abstract class Skeleton<T, U extends com.hgames.core.attack.attacker.IAttacker> extends SkeletalSolver
+	public static abstract class Skeleton<I extends ILevelIdentifier, T, U extends com.hgames.core.attack.attacker.IAttacker>
+			extends SkeletalSolver
 			implements IAttackSolver, Serializable {
 
-		protected transient Game<T> game;
+		protected transient Game<I, T> game;
 
 		protected final U attacker;
 
@@ -161,7 +163,7 @@ public interface IAttackSolver extends ISkeletalSolver {
 
 		public static final int SHIELD_ARMOR_PARRY_MULTIPLIER = 4;
 
-		protected Skeleton(Game<T> game, U attacker) {
+		protected Skeleton(Game<I, T> game, U attacker) {
 			this.game = game;
 			this.attacker = attacker;
 		}
@@ -197,7 +199,7 @@ public interface IAttackSolver extends ISkeletalSolver {
 			return attacker;
 		}
 
-		public Game<T> getGame() {
+		public Game<I, T> getGame() {
 			return game;
 		}
 
@@ -382,7 +384,7 @@ public interface IAttackSolver extends ISkeletalSolver {
 				/* May explode nearby barrels */
 				/* Cannot honor 'writeAsap' */
 				game.getScheduler()
-						.execute(new BombOrBarrelEvent<T>(game, barrelLevel, new BarrelAboutToBlow(where, bk)));
+						.execute(new BombOrBarrelEvent<I, T>(game, barrelLevel, new BarrelAboutToBlow(where, bk)));
 			else {
 				final IMapCell mc = barrelLevel.grid.getCellAt(where);
 				switch (mc.getMapCellKind()) {

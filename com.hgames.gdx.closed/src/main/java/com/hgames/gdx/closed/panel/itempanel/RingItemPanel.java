@@ -20,7 +20,7 @@ public class RingItemPanel<I extends ILevelIdentifier> extends ItemWithRunicsPan
 
 	@Override
 	protected boolean selectedButton0(RingActionKind u) {
-		final ItemSolver<?, ?> solver = new GdxRingSolver(game, player, item, u, false);
+		final ItemSolver<?, ?, ?> solver = new GdxRingSolver<I>(game, player, item, u, false);
 		solver.solve();
 		return solver.isTurnConsumed();
 	}

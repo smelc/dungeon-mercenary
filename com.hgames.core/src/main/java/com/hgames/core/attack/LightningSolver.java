@@ -20,6 +20,7 @@ import com.hgames.core.messages.IMessages;
 import com.hgames.core.pool.HPool;
 import com.hgames.lib.Exceptions;
 import com.hgames.lib.color.IColor;
+import com.hgames.rhogue.level.ILevelIdentifier;
 
 import squidpony.panel.IColoredString;
 import squidpony.squidgrid.iterator.SquidIterators;
@@ -30,14 +31,14 @@ import squidpony.squidmath.IRNG;
  * @author smelC
  */
 @SuppressWarnings("serial")
-public final class LightningSolver<T> extends BinaryAttackSolver<T> {
+public final class LightningSolver<I extends ILevelIdentifier, T> extends BinaryAttackSolver<I, T> {
 
 	/** The level of lightning */
 	protected final int lightningLevel;
 
 	protected final LightningTrigger trigger;
 
-	public LightningSolver(Game<T> game, IAnimate attacker, int lightningLevel, IAnimate attacked,
+	public LightningSolver(Game<I, T> game, IAnimate attacker, int lightningLevel, IAnimate attacked,
 			LightningTrigger trigger) {
 		super(game, attacker, attacked);
 		this.trigger = trigger;
@@ -135,7 +136,7 @@ public final class LightningSolver<T> extends BinaryAttackSolver<T> {
 	}
 
 	@Override
-	protected /* @Nullable */ ContactSpecialAttackSolver<T> getSpecialSolver() {
+	protected /* @Nullable */ ContactSpecialAttackSolver<I, T> getSpecialSolver() {
 		return null;
 	}
 

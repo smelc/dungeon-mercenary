@@ -25,6 +25,7 @@ import com.hgames.core.scheduling.RaiseEngravedMonsterEvent;
 import com.hgames.core.team.Team;
 import com.hgames.rhogue.Tags;
 import com.hgames.rhogue.generation.map.DungeonSymbol;
+import com.hgames.rhogue.level.ILevelIdentifier;
 
 import squidpony.squidgrid.Direction;
 import squidpony.squidgrid.iterator.SquidIterators;
@@ -149,7 +150,8 @@ public final class StepEffect<T> extends NopEventHandler<T> {
 	}
 
 	@Override
-	public void postPlacement(Game<T> game, IAnimate ae, Coord cdest, boolean placementOrMove) {
+	public <I extends ILevelIdentifier> void postPlacement(Game<I, T> game, IAnimate ae, Coord cdest,
+			boolean placementOrMove) {
 		/* Recall that this isn't called when initially placing a monster in a level */
 
 		{
@@ -301,7 +303,7 @@ public final class StepEffect<T> extends NopEventHandler<T> {
 	}
 
 	@Override
-	public void removeAnimate(Game<T> game, IAnimate ae, boolean kill) {
+	public <I extends ILevelIdentifier> void removeAnimate(Game<I, T> game, IAnimate ae, boolean kill) {
 		/* If you're tempted to do something here, look at Game::solveKill too. */
 		if (ae.getLightColor() != null)
 			level.getFovService().requestColorLightsUpdate(game, ae);
@@ -392,7 +394,8 @@ public final class StepEffect<T> extends NopEventHandler<T> {
 	 * @return Whether it was done, or if it can be done if {@code dryRun} is
 	 *         {@code true}
 	 */
-	public static <T> boolean wakeUpMonsterEngravedInCemetery(Game<T> game, Level<T> level, Coord c, boolean dryRun) {
+	public static <I extends ILevelIdentifier, T> boolean wakeUpMonsterEngravedInCemetery(Game<I, T> game,
+			Level<T> level, Coord c, boolean dryRun) {
 		final IMapCell sge = level.grid.map[c.x][c.y];
 		switch (sge.getMapCellKind()) {
 		case FLOOR:
@@ -405,7 +408,7 @@ public final class StepEffect<T> extends NopEventHandler<T> {
 			if (!dryRun) {
 				if (Global.EXTRA_DEBUG)
 					Global.infoLog(Tags.GAME, "Enqueueing raise engraved monster event at " + c.x + "," + c.y);
-				game.getScheduler().schedule(new RaiseEngravedMonsterEvent<T>(game, level, c));
+				game.getScheduler().schedule(new RaiseEngravedMonsterEvent<I, T>(game, level, c));
 			}
 			return true;
 		case CHASM:

@@ -12,6 +12,7 @@ import com.hgames.core.level.LevelUtils;
 import com.hgames.core.monster.AI;
 import com.hgames.core.monster.IGuardable;
 import com.hgames.core.monster.MKind;
+import com.hgames.rhogue.level.ILevelIdentifier;
 
 import squidpony.squidgrid.Direction;
 import squidpony.squidmath.Coord;
@@ -22,7 +23,7 @@ public class Guarding {
 	public final static int GUARDING_DISTANCE = 4;
 
 	/** @return Whether frustration reached its limit */
-	static <T> boolean tryGuarding(AIForAll<T> mte, AI mas) {
+	static <I extends ILevelIdentifier, T> boolean tryGuarding(AIForAll<I, T> mte, AI mas) {
 		final boolean increaseFrustration = tryGuarding0(mte, mas);
 		if (increaseFrustration) {
 			mas.incFrustation(false);
@@ -33,7 +34,7 @@ public class Guarding {
 		}
 	}
 
-	static <T> /* @Nullable */Coord chooseFreshGuardingTarget(AIForAll<T> mte, Level<?> level) {
+	static /* @Nullable */Coord chooseFreshGuardingTarget(AIForAll<?, ?> mte, Level<?> level) {
 		final IAnimate monster = mte.getAnimate();
 		if (monster.getRace().getIntelligence() == Intelligence.DUMB)
 			/* Dumb monsters never guard anything */
@@ -74,7 +75,7 @@ public class Guarding {
 	}
 
 	/** @return Whether something was done */
-	static <T> boolean tryHuntingWhenGuarding(AIForAll<T> aif, IAnimate hunted) {
+	static boolean tryHuntingWhenGuarding(AIForAll<?, ?> aif, IAnimate hunted) {
 		final IAnimate monster = aif.getAnimate();
 		/* Should I hunt or should I guard ? */
 		if (monster.getLevel() != hunted.getLevel())
@@ -113,7 +114,7 @@ public class Guarding {
 	}
 
 	/** @return Whether frustration should be increased */
-	private static <T> boolean tryGuarding0(AIForAll<T> mte, AI mas) {
+	private static boolean tryGuarding0(AIForAll<?, ?> mte, AI mas) {
 		assert mas.getGuarded() != null;
 		Coord peek = mas.peekPath();
 		if (peek == null || peek.isAdjacent(mas.getGuarded()))
@@ -127,7 +128,7 @@ public class Guarding {
 		return mte.followPath(mte.getAnimate().getLevel(), mas, false);
 	}
 
-	private static <T> /* @Nullable */Collection<Coord> findGuardingPath(AIForAll<T> mte, AI mas) {
+	private static <T> /* @Nullable */Collection<Coord> findGuardingPath(AIForAll<?, T> mte, AI mas) {
 		final Level<?> l = mte.getAnimate().getLevel();
 		assert l != null;
 

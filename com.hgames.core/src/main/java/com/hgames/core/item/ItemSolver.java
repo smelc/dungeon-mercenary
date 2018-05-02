@@ -16,6 +16,7 @@ import com.hgames.core.messages.IMessages;
 import com.hgames.lib.collection.pair.Pair;
 import com.hgames.rhogue.Tags;
 import com.hgames.rhogue.game.IMessageService;
+import com.hgames.rhogue.level.ILevelIdentifier;
 
 import squidpony.squidgrid.Direction;
 import squidpony.squidmath.Coord;
@@ -30,7 +31,7 @@ import squidpony.squidmath.Coord;
  * @param <T>
  *            The type of item
  */
-public abstract class ItemSolver<U, T extends Item> extends StuffSolver<U, T> {
+public abstract class ItemSolver<I extends ILevelIdentifier, U, T extends Item> extends StuffSolver<I, U, T> {
 
 	/** Whether something was dropped */
 	protected boolean dropped = false;
@@ -45,7 +46,7 @@ public abstract class ItemSolver<U, T extends Item> extends StuffSolver<U, T> {
 		assert DROP_ORDER.length == Direction.values().length;
 	}
 
-	protected ItemSolver(Game<U> game, IAnimate ae, T item, boolean shouldSuggestPanelShortcut) {
+	protected ItemSolver(Game<I, U> game, IAnimate ae, T item, boolean shouldSuggestPanelShortcut) {
 		super(game, ae, item);
 		this.shouldSuggestPanelShortcut = shouldSuggestPanelShortcut;
 	}

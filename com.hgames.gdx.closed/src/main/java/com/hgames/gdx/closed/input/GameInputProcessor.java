@@ -704,7 +704,7 @@ public class GameInputProcessor implements InputProcessor {
 	 * @param game
 	 * @return The player whose turn it is next now, if any.
 	 */
-	public static /* @Nullable */ IAnimate handleNotPlayerTurn(Game<?> game) {
+	public static /* @Nullable */ IAnimate handleNotPlayerTurn(Game<?, ?> game) {
 		final InputService is = game.getInputService();
 		if (is.isIgnoringScheduling()) {
 			if (game.hasActiveAnimations())
@@ -741,7 +741,7 @@ public class GameInputProcessor implements InputProcessor {
 			case POTION_THROWER:
 				break;
 			case SPELL_CASTING:
-				final SpellCastingSolver<?> scSolver = (SpellCastingSolver<?>) solver;
+				final SpellCastingSolver<?, ?> scSolver = (SpellCastingSolver<?, ?>) solver;
 				spellInThrowMode = scSolver.getSource();
 				break;
 			}

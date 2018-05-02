@@ -11,6 +11,7 @@ import com.hgames.core.gridelement.StepEffect;
 import com.hgames.core.gridelement.fiddle.Fiddled;
 import com.hgames.core.item.Item;
 import com.hgames.lib.collection.list.Lists;
+import com.hgames.rhogue.level.ILevelIdentifier;
 
 import squidpony.squidmath.Coord;
 
@@ -41,7 +42,7 @@ public final class LevelEventHandler<T> implements IEventHandler<T> {
 	}
 
 	@Override
-	public void fiddle(Game<T> game, Level<T> level, Coord src, Fiddled fiddled, Coord dest) {
+	public <I extends ILevelIdentifier>void fiddle(Game<I, T> game, Level<T> level, Coord src, Fiddled fiddled, Coord dest) {
 		if (!on)
 			return;
 		final List<IEventHandler<T>> handlers = delegates;
@@ -83,7 +84,8 @@ public final class LevelEventHandler<T> implements IEventHandler<T> {
 	}
 
 	@Override
-	public void postPlacement(Game<T> game, IAnimate ae, Coord cdest, boolean placementOrMove) {
+	public <I extends ILevelIdentifier> void postPlacement(Game<I, T> game, IAnimate ae, Coord cdest,
+			boolean placementOrMove) {
 		if (!on)
 			return;
 		final List<IEventHandler<T>> handlers = delegates;
@@ -105,7 +107,8 @@ public final class LevelEventHandler<T> implements IEventHandler<T> {
 	}
 
 	@Override
-	public void pickup(Game<T> game, Level<T> pickupLevel, IAnimate animate, Item pickedUp, Coord where) {
+	public <I extends ILevelIdentifier> void pickup(Game<I, T> game, Level<T> pickupLevel, IAnimate animate,
+			Item pickedUp, Coord where) {
 		if (!on)
 			return;
 		assert pickupLevel.equals(backer);
@@ -128,7 +131,7 @@ public final class LevelEventHandler<T> implements IEventHandler<T> {
 	}
 
 	@Override
-	public void removeAnimate(Game<T> game, IAnimate ae, boolean kill) {
+	public <I extends ILevelIdentifier> void removeAnimate(Game<I, T> game, IAnimate ae, boolean kill) {
 		if (!on)
 			return;
 		final List<IEventHandler<T>> handlers = delegates;

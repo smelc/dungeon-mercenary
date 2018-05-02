@@ -34,7 +34,7 @@ public class KeyItemPanel<I extends ILevelIdentifier> extends ItemPanel<I, Key, 
 	protected boolean selectedButton(KeyActionKind u) {
 		switch (u) {
 		case DROP:
-			final DropSolver<Color> solver = new DropSolver<Color>(game, player, item, true);
+			final DropSolver<?, ?> solver = new DropSolver<I, Color>(game, player, item, true);
 			solver.drop();
 			return solver.isTurnConsumed();
 		}

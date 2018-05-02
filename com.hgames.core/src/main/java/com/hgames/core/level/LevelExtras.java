@@ -14,6 +14,7 @@ import com.hgames.core.item.Item;
 import com.hgames.core.item.ItemNCoord;
 import com.hgames.core.pool.HPool;
 import com.hgames.core.team.Team;
+import com.hgames.rhogue.level.ILevelIdentifier;
 
 import squidpony.squidgrid.Direction;
 import squidpony.squidgrid.mapping.DungeonUtility;
@@ -126,7 +127,7 @@ public class LevelExtras<T> implements Serializable {
 	 *            because it is being killed. {@code false} otherwise.
 	 * @return Whether the removal was done.
 	 */
-	public boolean removeMovable(Game<T> game, Coord c, Movable rmed, boolean kill) {
+	public <I extends ILevelIdentifier> boolean removeMovable(Game<I, T> game, Coord c, Movable rmed, boolean kill) {
 		switch (rmed.getMovableKind()) {
 		case ANIMATE:
 			final IAnimate animate = (IAnimate) rmed;

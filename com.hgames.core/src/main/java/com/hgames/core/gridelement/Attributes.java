@@ -343,7 +343,7 @@ public final class Attributes implements Serializable {
 	 * 
 	 * @return If something changed
 	 */
-	boolean tickTurn(Game<?> game, IAnimate animate, /* @Nullable */ MutableInt manyColorsContribution) {
+	boolean tickTurn(Game<?, ?> game, IAnimate animate, /* @Nullable */ MutableInt manyColorsContribution) {
 		assert animate.hasLevel();
 		boolean change = false;
 		if (spellBook != null) {

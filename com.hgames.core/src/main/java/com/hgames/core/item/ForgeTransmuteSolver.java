@@ -8,15 +8,16 @@ import com.hgames.core.item.IRunic.RunicKind;
 import com.hgames.core.item.inventory.IInventory;
 import com.hgames.core.item.inventory.InventoryAddResult;
 import com.hgames.rhogue.Tags;
+import com.hgames.rhogue.level.ILevelIdentifier;
 
 /**
  * @author smelC
  */
-public final class ForgeTransmuteSolver<U> extends StuffSolver<U, RunicKind> {
+public final class ForgeTransmuteSolver<I extends ILevelIdentifier, U> extends StuffSolver<I, U, RunicKind> {
 
 	protected final RunicKind out;
 
-	public ForgeTransmuteSolver(Game<U> game, IAnimate ae, RunicKind in, RunicKind out) {
+	public ForgeTransmuteSolver(Game<I, U> game, IAnimate ae, RunicKind in, RunicKind out) {
 		super(game, ae, in);
 		this.out = out;
 	}

@@ -40,6 +40,7 @@ import com.hgames.lib.color.IColor;
 import com.hgames.lib.color.ImmutableIColor;
 import com.hgames.rhogue.Tags;
 import com.hgames.rhogue.game.IMessageService;
+import com.hgames.rhogue.level.ILevelIdentifier;
 
 import squidpony.squidgrid.Direction;
 import squidpony.squidgrid.mapping.DungeonUtility;
@@ -58,7 +59,7 @@ import squidpony.squidmath.IRNG;
  * @param <T>
  *            The parameter of {@link Game}, i.e. the type of colors.
  */
-public final class BombOrBarrelEvent<T> extends IEvent.Skeleton<T> {
+public final class BombOrBarrelEvent<I extends ILevelIdentifier, T> extends IEvent.Skeleton<I, T> {
 
 	protected final Level<T> level;
 	protected final BombOrBarrel bombOrBarrel;
@@ -97,7 +98,7 @@ public final class BombOrBarrelEvent<T> extends IEvent.Skeleton<T> {
 	 *            Give an instance of {@link BarrelAboutToBlow} if you're blowing a
 	 *            barrel out of thin air.
 	 */
-	public BombOrBarrelEvent(Game<T> game, Level<T> level, BombOrBarrel bomb) {
+	public BombOrBarrelEvent(Game<I, T> game, Level<T> level, BombOrBarrel bomb) {
 		super(game);
 		this.level = level;
 		this.bombOrBarrel = bomb;
@@ -163,7 +164,7 @@ public final class BombOrBarrelEvent<T> extends IEvent.Skeleton<T> {
 			assert false;
 			return null;
 		} else
-			return finished.booleanValue() ? null : new BombOrBarrelEvent<T>(game, level, bombOrBarrel);
+			return finished.booleanValue() ? null : new BombOrBarrelEvent<I, T>(game, level, bombOrBarrel);
 	}
 
 	public static boolean mayAffect(BombOrBarrel bob, IMapCell mc) {
@@ -223,7 +224,7 @@ public final class BombOrBarrelEvent<T> extends IEvent.Skeleton<T> {
 		final List<BarrelAboutToBlow> nexts = new ArrayList<BarrelAboutToBlow>();
 
 		@SuppressWarnings("serial")
-		final IAttackSolver ias = new IAttackSolver.Skeleton<T, BombOrBarrel>(game, bombOrBarrel) {
+		final IAttackSolver ias = new IAttackSolver.Skeleton<I, T, BombOrBarrel>(game, bombOrBarrel) {
 			@Override
 			public void solve() {
 				final Coord source = attacker.toCoord();
@@ -465,7 +466,7 @@ public final class BombOrBarrelEvent<T> extends IEvent.Skeleton<T> {
 
 		/* Go on with barrels exploded by 'this' */
 		for (BarrelAboutToBlow next : nexts)
-			game.getScheduler().execute(new BombOrBarrelEvent<T>(game, level, next));
+			game.getScheduler().execute(new BombOrBarrelEvent<I, T>(game, level, next));
 	}
 
 	/**

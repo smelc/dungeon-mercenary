@@ -44,7 +44,7 @@ public final class MonsterSpellTargetChooser {
 	 * /!\ If a field is added, complete {@code SpellSolver#getTargetChooser()}.
 	 */
 
-	protected Game<?> game;
+	protected Game<?, ?> game;
 	protected IAnimate attacker;
 	/**
 	 * The animate being chased by {@link #attacker}, if the latter is a monster;

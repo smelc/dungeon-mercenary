@@ -10,6 +10,7 @@ import com.hgames.core.item.spell.Spell.ProjectileSpellKind;
 import com.hgames.core.item.spell.Spell.SpellKind;
 import com.hgames.core.messages.IMessages;
 import com.hgames.lib.color.IColor;
+import com.hgames.rhogue.level.ILevelIdentifier;
 
 /**
  * @author smelC
@@ -17,7 +18,8 @@ import com.hgames.lib.color.IColor;
  * @see FireboltOrSlayingCellAffector
  */
 @SuppressWarnings("serial")
-public final class FireboltOrSlayingOrBreathAnimateHitSpellSolver<T> extends BinaryAttackSolver<T> {
+public final class FireboltOrSlayingOrBreathAnimateHitSpellSolver<I extends ILevelIdentifier, T>
+		extends BinaryAttackSolver<I, T> {
 
 	private final Spell spell;
 	private final IColor textColor;
@@ -34,7 +36,7 @@ public final class FireboltOrSlayingOrBreathAnimateHitSpellSolver<T> extends Bin
 	 *            The spell kind or {@code null} for
 	 *            {@link SpellKind#DRAGON_BREATH}.
 	 */
-	public FireboltOrSlayingOrBreathAnimateHitSpellSolver(Game<T> game, IAnimate attacker, Spell spell, IAnimate hit,
+	public FireboltOrSlayingOrBreathAnimateHitSpellSolver(Game<I, T> game, IAnimate attacker, Spell spell, IAnimate hit,
 			IColor textColor, /* @Nullable */ ProjectileSpellKind projectile) {
 		super(game, attacker, hit);
 		this.spell = spell;
@@ -87,7 +89,7 @@ public final class FireboltOrSlayingOrBreathAnimateHitSpellSolver<T> extends Bin
 	}
 
 	@Override
-	protected /* @Nullable */ ContactSpecialAttackSolver<T> getSpecialSolver() {
+	protected /* @Nullable */ ContactSpecialAttackSolver<I, T> getSpecialSolver() {
 		return null;
 	}
 }

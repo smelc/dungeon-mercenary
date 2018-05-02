@@ -39,11 +39,11 @@ import squidpony.squidmath.Coord;
  */
 public class PrePlayerTurn<T> {
 
-	protected final Game<T> game;
+	protected final Game<?, T> game;
 
 	private transient List<Spell> cooldowning = null;
 
-	public PrePlayerTurn(Game<T> game) {
+	public PrePlayerTurn(Game<?, T> game) {
 		this.game = game;
 	}
 

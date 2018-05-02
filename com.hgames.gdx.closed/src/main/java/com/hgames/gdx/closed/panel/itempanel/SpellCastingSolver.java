@@ -22,6 +22,7 @@ import com.hgames.core.item.spell.Spell.SpellKind;
 import com.hgames.core.level.Level;
 import com.hgames.core.messages.IMessages;
 import com.hgames.rhogue.Tags;
+import com.hgames.rhogue.level.ILevelIdentifier;
 
 import squidpony.squidgrid.Direction;
 import squidpony.squidmath.Coord;
@@ -31,7 +32,7 @@ import squidpony.squidmath.Coord;
  * @param <U>
  *            The type of colors
  */
-public final class SpellCastingSolver<U> extends ThrowableItemSolver<U, Spell> {
+public final class SpellCastingSolver<I extends ILevelIdentifier, U> extends ThrowableItemSolver<I, U, Spell> {
 
 	/**
 	 * @param game
@@ -41,7 +42,7 @@ public final class SpellCastingSolver<U> extends ThrowableItemSolver<U, Spell> {
 	 *            Whether the shortcut toggling the throw/quaff panel may be
 	 *            suggested (i.e. give true if this panel is NOT used).
 	 */
-	public SpellCastingSolver(Game<U> game, IAnimate ae, Spell item, boolean shouldSuggestPanelShortcut) {
+	public SpellCastingSolver(Game<I, U> game, IAnimate ae, Spell item, boolean shouldSuggestPanelShortcut) {
 		super(game, ae, item, shouldSuggestPanelShortcut);
 	}
 
@@ -54,7 +55,7 @@ public final class SpellCastingSolver<U> extends ThrowableItemSolver<U, Spell> {
 	public final void doThrow(Coord[] beam, Coord where) {
 		if (shouldSuggestPanelShortcut)
 			game.getExtras().maybeSuggestPossibleUseOfShortcut(ShortcutSuggestionKind.CAST, item);
-		final ISpellSolver<U> solver = new SpellSolver<U>(game, ae, where, item, beam);
+		final ISpellSolver<U> solver = new SpellSolver<I, U>(game, ae, where, item, beam);
 		solver.solve();
 		if (solver.wasCast())
 			setConsumeTurn();

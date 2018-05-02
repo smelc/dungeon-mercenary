@@ -4,17 +4,18 @@ import com.hgames.core.Utils;
 import com.hgames.core.game.Game;
 import com.hgames.core.gridelement.IAnimate;
 import com.hgames.core.item.ItemSolver;
+import com.hgames.rhogue.level.ILevelIdentifier;
 
 /**
  * @author smelC
  * @param <U>
  *            The type of colors.
  */
-public abstract class RingSolver<U> extends ItemSolver<U, Ring> {
+public abstract class RingSolver<I extends ILevelIdentifier, U> extends ItemSolver<I, U, Ring> {
 
 	protected final RingActionKind action;
 
-	public RingSolver(Game<U> game, IAnimate ae, Ring item, RingActionKind action,
+	public RingSolver(Game<I, U> game, IAnimate ae, Ring item, RingActionKind action,
 			boolean shouldSuggestPanelShortcut) {
 		super(game, ae, item, shouldSuggestPanelShortcut);
 		this.action = action;

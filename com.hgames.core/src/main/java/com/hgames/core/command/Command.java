@@ -2,6 +2,7 @@ package com.hgames.core.command;
 
 import com.hgames.core.game.Game;
 import com.hgames.core.gridelement.IAnimate;
+import com.hgames.rhogue.level.ILevelIdentifier;
 
 /**
  * @author smelC
@@ -23,6 +24,6 @@ public interface Command {
 	 * @param player
 	 *            The player executing the command
 	 */
-	public <T> void execute(Game<T> game, IAnimate player);
+	public <I extends ILevelIdentifier, T> void execute(Game<I, T> game, IAnimate player);
 
 }

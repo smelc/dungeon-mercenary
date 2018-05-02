@@ -25,7 +25,7 @@ public class SpellItemPanel<I extends ILevelIdentifier> extends ItemWithRunicsPa
 		switch (u) {
 		case CAST:
 			if (!item.isBlank() && item.isReady())
-				game.togglePathChoosingMode(new SpellCastingSolver<Color>(game, player, item, true));
+				game.togglePathChoosingMode(new SpellCastingSolver<I, Color>(game, player, item, true));
 			else {
 				final int cooldown = item.getActualCooldown();
 				game.getMessageService().write(
@@ -34,7 +34,7 @@ public class SpellItemPanel<I extends ILevelIdentifier> extends ItemWithRunicsPa
 			}
 			return false;
 		case DROP:
-			final ItemSolver<?, ?> solver = new DropSolver<Color>(game, player, item, true);
+			final ItemSolver<?, ?, ?> solver = new DropSolver<I, Color>(game, player, item, true);
 			solver.drop();
 			return solver.isTurnConsumed();
 		}

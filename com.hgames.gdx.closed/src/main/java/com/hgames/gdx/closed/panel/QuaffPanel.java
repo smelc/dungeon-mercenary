@@ -122,7 +122,8 @@ public final class QuaffPanel<I extends ILevelIdentifier> extends StuffPanel<I> 
 		assert jdx < tsz;
 
 		final Potion pk = potions.get(jdx);
-		final PotionSolver<Color> solver = new GdxPotionSolver<Color>(game, player, pk, PotionActionKind.DRINK, false);
+		final PotionSolver<I, Color> solver = new GdxPotionSolver<I, Color>(game, player, pk, PotionActionKind.DRINK,
+				false);
 		solver.solve();
 		if (solver.isTurnConsumed())
 			game.rightAfterPlayerTurn(player);

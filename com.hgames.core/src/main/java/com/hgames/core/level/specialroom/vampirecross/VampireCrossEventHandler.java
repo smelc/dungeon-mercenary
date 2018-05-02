@@ -26,6 +26,7 @@ import com.hgames.core.team.Team;
 import com.hgames.lib.color.Colors;
 import com.hgames.lib.color.IColor;
 import com.hgames.rhogue.Tags;
+import com.hgames.rhogue.level.ILevelIdentifier;
 
 import squidpony.squidmath.Coord;
 
@@ -46,7 +47,8 @@ final class VampireCrossEventHandler<T> extends NopEventHandler<T> {
 	}
 
 	@Override
-	public void postPlacement(Game<T> game, IAnimate ae, Coord cdest, boolean placementOrMove) {
+	public <I extends ILevelIdentifier> void postPlacement(Game<I, T> game, IAnimate ae, Coord cdest,
+			boolean placementOrMove) {
 		if (!ae.isPlayer() || placementOrMove)
 			return;
 		if (!cross.contains(cdest))

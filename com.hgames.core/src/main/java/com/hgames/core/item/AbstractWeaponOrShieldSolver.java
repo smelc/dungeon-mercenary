@@ -8,6 +8,7 @@ import com.hgames.core.item.Item.WeaponOrShieldActionKind;
 import com.hgames.core.item.shield.Shield;
 import com.hgames.core.item.weapon.Weapon;
 import com.hgames.rhogue.Tags;
+import com.hgames.rhogue.level.ILevelIdentifier;
 
 /**
  * What happens when an action is done with a {@link Weapon} or {@link Shield}
@@ -15,7 +16,8 @@ import com.hgames.rhogue.Tags;
  * 
  * @author smelC
  */
-public abstract class AbstractWeaponOrShieldSolver<U> extends ItemSolver<U, ItemWithRunics> {
+public abstract class AbstractWeaponOrShieldSolver<I extends ILevelIdentifier, U>
+		extends ItemSolver<I, U, ItemWithRunics> {
 
 	protected final WeaponOrShieldActionKind wak;
 
@@ -25,7 +27,7 @@ public abstract class AbstractWeaponOrShieldSolver<U> extends ItemSolver<U, Item
 	 *            A shield or a weapon.
 	 * @param wak
 	 */
-	protected AbstractWeaponOrShieldSolver(Game<U> game, ItemWithRunics item, WeaponOrShieldActionKind wak,
+	protected AbstractWeaponOrShieldSolver(Game<I, U> game, ItemWithRunics item, WeaponOrShieldActionKind wak,
 			boolean shouldSuggestPanelShortcut) {
 		super(game, game.getPlayerService().getPlayers(true).get(0), item, shouldSuggestPanelShortcut);
 		this.wak = wak;

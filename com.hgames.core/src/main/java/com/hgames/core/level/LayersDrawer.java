@@ -54,7 +54,7 @@ class LayersDrawer<T> {
 	/**
 	 * @return maybe null
 	 */
-	Layers<T> getLayersToDrawFor(Game<T> game, DrawOptions opts, double perlinCounter) {
+	Layers<T> getLayersToDrawFor(Game<?, T> game, DrawOptions opts, double perlinCounter) {
 		final Level.Layers<T> layers = level.layers;
 
 		if (layers == null)
@@ -352,7 +352,7 @@ class LayersDrawer<T> {
 		}
 	}
 
-	private void showPathDebug(Game<T> game, DrawOptions opts) {
+	private void showPathDebug(Game<?, T> game, DrawOptions opts) {
 		if (opts.highlight == null)
 			return;
 		if (!Global.DEBUG)

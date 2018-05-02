@@ -17,6 +17,7 @@ import com.hgames.core.level.Level;
 import com.hgames.core.status.BurntKind;
 import com.hgames.lib.Exceptions;
 import com.hgames.lib.color.IColor;
+import com.hgames.rhogue.level.ILevelIdentifier;
 
 import squidpony.squidmath.Coord;
 
@@ -29,16 +30,17 @@ import squidpony.squidmath.Coord;
  *            The type of colors
  * @see FireboltOrSlayingAnimateHitSpellSolver<
  */
-public class FireboltOrSlayingCellAffector<T> extends SkeletalMapCellAffector {
+public class FireboltOrSlayingCellAffector<I extends ILevelIdentifier, T> extends SkeletalMapCellAffector {
 
-	private final Game<T> game;
-	private final SpellSolver<T> solver;
+	private final Game<I, T> game;
+	private final SpellSolver<I, T> solver;
 	private final Level<T> level;
 	private final IColor offensiveColor;
 	private final /* @Nullable */ Coord exception;
 
 	@SuppressWarnings("unchecked")
-	public FireboltOrSlayingCellAffector(Game<T> game, SpellSolver<T> solver, IColor offensiveColor, Coord exception) {
+	public FireboltOrSlayingCellAffector(Game<I, T> game, SpellSolver<I, T> solver, IColor offensiveColor,
+			Coord exception) {
 		this.game = game;
 		this.solver = solver;
 		/* Correct, because synchronous at this point: */
@@ -118,7 +120,7 @@ public class FireboltOrSlayingCellAffector<T> extends SkeletalMapCellAffector {
 			final ProjectileSpellKind projectile = spell.getSpellKind().toProjectileSpellKind();
 			assert projectile != null;
 			final IAnimate attacker = solver.getAttacker();
-			final IAttackSolver sub = new FireboltOrSlayingOrBreathAnimateHitSpellSolver<T>(game, attacker, spell,
+			final IAttackSolver sub = new FireboltOrSlayingOrBreathAnimateHitSpellSolver<I, T>(game, attacker, spell,
 					walker, offensiveColor, projectile);
 			sub.solve();
 			game.resolve(sub, true);

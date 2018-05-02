@@ -28,7 +28,7 @@ public final class PotionItemPanel<I extends ILevelIdentifier> extends ItemPanel
 
 	@Override
 	protected boolean selectedButton(PotionActionKind u) {
-		final PotionSolver<?> solver = new GdxPotionSolver<Color>(game, player, item, u, true);
+		final PotionSolver<?, ?> solver = new GdxPotionSolver<I, Color>(game, player, item, u, true);
 		solver.solve();
 		return solver.isTurnConsumed();
 	}

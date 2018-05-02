@@ -15,6 +15,7 @@ import com.hgames.core.level.LightLevelPlacement.PlacementResult;
 import com.hgames.core.messages.IMessages;
 import com.hgames.core.scheduling.BombOrBarrelEvent;
 import com.hgames.lib.Exceptions;
+import com.hgames.rhogue.level.ILevelIdentifier;
 
 import squidpony.squidgrid.Direction;
 import squidpony.squidmath.Coord;
@@ -25,7 +26,7 @@ import squidpony.squidmath.Coord;
  * @param <U>
  *            The type of color
  */
-public abstract class BombSolver<U> extends ThrowableItemSolver<U, Bomb> {
+public abstract class BombSolver<I extends ILevelIdentifier, U> extends ThrowableItemSolver<I, U, Bomb> {
 
 	protected final IAnimate planter;
 	protected final BombActionKind bak;
@@ -37,7 +38,7 @@ public abstract class BombSolver<U> extends ThrowableItemSolver<U, Bomb> {
 	 * @param item
 	 * @param bak
 	 */
-	public BombSolver(Game<U> game, IAnimate planter, Bomb item, BombActionKind bak,
+	public BombSolver(Game<I, U> game, IAnimate planter, Bomb item, BombActionKind bak,
 			boolean shouldSuggestPanelShortcut) {
 		super(game, planter, item, shouldSuggestPanelShortcut);
 		this.planter = planter;
@@ -70,7 +71,7 @@ public abstract class BombSolver<U> extends ThrowableItemSolver<U, Bomb> {
 				clone.activate(where, false);
 				@SuppressWarnings("unchecked")
 				final Level<U> level = (Level<U>) planter.getLevel();
-				game.getScheduler().schedule(new BombOrBarrelEvent<U>(game, level, clone));
+				game.getScheduler().schedule(new BombOrBarrelEvent<I, U>(game, level, clone));
 				/* To turn off possible suggestion of 'drop' shortcut */
 				shouldSuggestPanelShortcut = false;
 				/* Will reuse 'clone' */

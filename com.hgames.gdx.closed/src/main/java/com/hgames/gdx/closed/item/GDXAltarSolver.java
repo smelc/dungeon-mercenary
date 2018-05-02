@@ -44,7 +44,7 @@ import squidpony.panel.IColoredString;
  * 
  * @see AltarSolver The non-UI part.
  */
-public class GDXAltarSolver<I extends ILevelIdentifier> extends StuffSolver<Color, Altar> {
+public class GDXAltarSolver<I extends ILevelIdentifier> extends StuffSolver<I, Color, Altar> {
 
 	protected final GDXGame<I> gdxGame;
 
@@ -116,7 +116,7 @@ public class GDXAltarSolver<I extends ILevelIdentifier> extends StuffSolver<Colo
 
 		protected abstract List<T> eligible();
 
-		protected abstract AltarSolver<Color> buildCoreSolver(T t, RunicKind runicKind);
+		protected abstract AltarSolver<I, Color> buildCoreSolver(T t, RunicKind runicKind);
 
 		protected void handleUnapplicable() {
 			final IMessages msgs = gdxGame.getGlobal().messages;
@@ -325,8 +325,8 @@ public class GDXAltarSolver<I extends ILevelIdentifier> extends StuffSolver<Colo
 		}
 
 		@Override
-		protected AltarSolver<Color> buildCoreSolver(Weapon t, RunicKind runic) {
-			return new AltarSolver.WarOrChaosAltarSolver<Color>(gdxGame, ae, altar, t, runic, true);
+		protected AltarSolver<I, Color> buildCoreSolver(Weapon t, RunicKind runic) {
+			return new AltarSolver.WarOrChaosAltarSolver<I, Color>(gdxGame, ae, altar, t, runic, true);
 		}
 
 	}
@@ -353,8 +353,8 @@ public class GDXAltarSolver<I extends ILevelIdentifier> extends StuffSolver<Colo
 		}
 
 		@Override
-		protected AltarSolver<Color> buildCoreSolver(ItemWithRunics t, RunicKind runic) {
-			return new AltarSolver.WarOrChaosAltarSolver<Color>(gdxGame, ae, altar, t, runic, false);
+		protected AltarSolver<I, Color> buildCoreSolver(ItemWithRunics t, RunicKind runic) {
+			return new AltarSolver.WarOrChaosAltarSolver<I, Color>(gdxGame, ae, altar, t, runic, false);
 		}
 
 	}

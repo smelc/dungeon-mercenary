@@ -54,6 +54,7 @@ import com.hgames.core.player.IWinOrLose;
 import com.hgames.lib.color.IColor;
 import com.hgames.rhogue.Tags;
 import com.hgames.rhogue.game.IMessageService;
+import com.hgames.rhogue.level.ILevelIdentifier;
 
 import squidpony.panel.IColoredString;
 import squidpony.squidgrid.Direction;
@@ -64,9 +65,9 @@ import squidpony.squidmath.IRNG;
 /**
  * @author smelC
  */
-public final class GameMoveService<T> implements IGameMoveService<T> {
+public final class GameMoveService<I extends ILevelIdentifier, T> implements IGameMoveService<T> {
 
-	protected final Game<T> game;
+	protected final Game<I, T> game;
 
 	/**
 	 * A map from uncreated depths, to the monsters that should be added to these
@@ -77,7 +78,7 @@ public final class GameMoveService<T> implements IGameMoveService<T> {
 
 	public static final int FALL_DAMAGES = 10;
 
-	GameMoveService(Game<T> game, /* @Nullable */ Save<T> save) {
+	GameMoveService(Game<I, T> game, /* @Nullable */ Save<T> save) {
 		this.game = game;
 		/*
 		 * It should not be null when there's a Save, but this helps transitioning

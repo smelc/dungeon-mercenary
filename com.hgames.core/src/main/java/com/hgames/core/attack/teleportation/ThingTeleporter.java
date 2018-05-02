@@ -17,6 +17,7 @@ import com.hgames.core.level.LightLevelPlacement;
 import com.hgames.core.monster.MoverKind;
 import com.hgames.rhogue.Tags;
 import com.hgames.rhogue.game.IMessageService;
+import com.hgames.rhogue.level.ILevelIdentifier;
 
 import squidpony.squidmath.Coord;
 
@@ -29,14 +30,14 @@ import squidpony.squidmath.Coord;
  */
 // XXX Maybe Movable could be used instead of T, or T extends Movable
 // to benefit of methods in LevelExtras.
-public abstract class ThingTeleporter<T, U extends Fiddled> {
+public abstract class ThingTeleporter<I extends ILevelIdentifier, T, U extends Fiddled> {
 
-	protected final Game<T> game;
+	protected final Game<I, T> game;
 	protected final Level<T> level;
 	protected final IAttackSolver toPourInto;
 	protected final LightLevelPlacement placement;
 
-	protected ThingTeleporter(Game<T> game, Level<T> level, IAttackSolver toPourInto) {
+	protected ThingTeleporter(Game<I, T> game, Level<T> level, IAttackSolver toPourInto) {
 		this.game = game;
 		this.level = level;
 		this.toPourInto = toPourInto;
@@ -127,9 +128,10 @@ public abstract class ThingTeleporter<T, U extends Fiddled> {
 	 *            The type of colors
 	 * @param <U>
 	 */
-	public static abstract class FloorTeleporter<T, U extends Fiddled> extends ThingTeleporter<T, U> {
+	public static abstract class FloorTeleporter<I extends ILevelIdentifier, T, U extends Fiddled>
+			extends ThingTeleporter<I, T, U> {
 
-		protected FloorTeleporter(Game<T> game, Level<T> level, IAttackSolver toPourInto) {
+		protected FloorTeleporter(Game<I, T> game, Level<T> level, IAttackSolver toPourInto) {
 			super(game, level, toPourInto);
 		}
 

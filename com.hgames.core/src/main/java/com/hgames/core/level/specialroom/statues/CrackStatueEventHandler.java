@@ -17,6 +17,7 @@ import com.hgames.core.scheduling.CrackStatueEvent;
 import com.hgames.core.scheduling.IEvent;
 import com.hgames.lib.Exceptions;
 import com.hgames.rhogue.Tags;
+import com.hgames.rhogue.level.ILevelIdentifier;
 
 import squidpony.squidmath.Coord;
 import squidpony.squidmath.IRNG;
@@ -69,7 +70,8 @@ final class CrackStatueEventHandler<T> extends NopEventHandler<T> {
 	}
 
 	@Override
-	public void postPlacement(Game<T> game, IAnimate ae, Coord cdest, boolean placementOrMove) {
+	public <I extends ILevelIdentifier> void postPlacement(Game<I, T> game, IAnimate ae, Coord cdest,
+			boolean placementOrMove) {
 		if (placementOrMove)
 			return;
 		if (shouldBeRemoved) {
@@ -110,7 +112,7 @@ final class CrackStatueEventHandler<T> extends NopEventHandler<T> {
 			return;
 		}
 		assert statues.contains(statue);
-		final IEvent event = new CrackStatueEvent<T>(game, level, (Statue) level.getMapCellAt(statue), statue,
+		final IEvent event = new CrackStatueEvent<I, T>(game, level, (Statue) level.getMapCellAt(statue), statue,
 				CrackStatueTrigger.CELL_TRIGGER, true);
 		game.getScheduler().schedule(event);
 

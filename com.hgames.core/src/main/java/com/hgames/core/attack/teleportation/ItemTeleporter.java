@@ -9,15 +9,16 @@ import com.hgames.core.item.ItemNCoord;
 import com.hgames.core.level.ILevelFovService;
 import com.hgames.core.level.Level;
 import com.hgames.core.messages.IMessages;
+import com.hgames.rhogue.level.ILevelIdentifier;
 
 import squidpony.squidmath.Coord;
 
 /**
  * @author smelC
  */
-public final class ItemTeleporter<T> extends ThingTeleporter.FloorTeleporter<T, Item> {
+public final class ItemTeleporter<I extends ILevelIdentifier, T> extends ThingTeleporter.FloorTeleporter<I, T, Item> {
 
-	public ItemTeleporter(Game<T> game, Level<T> level, IAttackSolver toPourInto) {
+	public ItemTeleporter(Game<I, T> game, Level<T> level, IAttackSolver toPourInto) {
 		super(game, level, toPourInto);
 	}
 

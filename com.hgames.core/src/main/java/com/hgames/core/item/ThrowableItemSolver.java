@@ -4,6 +4,7 @@ import java.util.Set;
 
 import com.hgames.core.game.Game;
 import com.hgames.core.gridelement.IAnimate;
+import com.hgames.rhogue.level.ILevelIdentifier;
 
 import squidpony.squidgrid.Direction;
 import squidpony.squidmath.Coord;
@@ -18,10 +19,11 @@ import squidpony.squidmath.Coord;
  * @param <T>
  *            The type of item
  */
-public abstract class ThrowableItemSolver<U, T extends DistanceItem> extends ItemSolver<U, T>
+public abstract class ThrowableItemSolver<I extends ILevelIdentifier, U, T extends DistanceItem>
+		extends ItemSolver<I, U, T>
 		implements com.hgames.core.PathChoosingSolver {
 
-	protected ThrowableItemSolver(Game<U> game, IAnimate ae, T item, boolean shouldSuggestPanelShortcut) {
+	protected ThrowableItemSolver(Game<I, U> game, IAnimate ae, T item, boolean shouldSuggestPanelShortcut) {
 		super(game, ae, item, shouldSuggestPanelShortcut);
 	}
 

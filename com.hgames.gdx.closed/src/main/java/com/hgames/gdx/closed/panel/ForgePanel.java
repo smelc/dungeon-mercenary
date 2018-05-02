@@ -171,7 +171,7 @@ public final class ForgePanel<I extends ILevelIdentifier> extends StuffPanel<I> 
 						return;
 					}
 
-					final ForgeMeltSolver<Color> solver = new ForgeMeltSolver<Color>(game, player, forge,
+					final ForgeMeltSolver<?, ?> solver = new ForgeMeltSolver<I, Color>(game, player, forge,
 							meltable.get(j));
 					solver.solve();
 					final EnumMap<RunicKind, Integer> melt = solver.getMelt();

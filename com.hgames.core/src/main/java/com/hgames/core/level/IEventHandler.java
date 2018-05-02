@@ -7,6 +7,7 @@ import com.hgames.core.game.IGame;
 import com.hgames.core.gridelement.IAnimate;
 import com.hgames.core.gridelement.fiddle.Fiddled;
 import com.hgames.core.item.Item;
+import com.hgames.rhogue.level.ILevelIdentifier;
 
 import squidpony.squidmath.Coord;
 
@@ -15,6 +16,7 @@ import squidpony.squidmath.Coord;
  * @param <T>
  *            The type of colors.
  */
+// FIXME CH Add I as a type parameter
 public interface IEventHandler<T> extends Serializable {
 
 	/**
@@ -31,7 +33,8 @@ public interface IEventHandler<T> extends Serializable {
 	 * @param dest
 	 *            The destination or {@code null} if falling to the next level.
 	 */
-	public void fiddle(Game<T> game, Level<T> level, Coord src, Fiddled fiddled, /* @Nullable */ Coord dest);
+	public <I extends ILevelIdentifier> void fiddle(Game<I, T> game, Level<T> level, Coord src, Fiddled fiddled,
+			/* @Nullable */ Coord dest);
 
 	/**
 	 * Callback done right before {@code ae} moves to {@code cdest}. Followed soon
@@ -67,14 +70,16 @@ public interface IEventHandler<T> extends Serializable {
 	 *            move (in which case {@link #preMove(IGame, IAnimate, Coord)} was
 	 *            called before).
 	 */
-	public void postPlacement(Game<T> game, IAnimate ae, Coord cdest, boolean placementOrMove);
+	public <I extends ILevelIdentifier> void postPlacement(Game<I, T> game, IAnimate ae, Coord cdest,
+			boolean placementOrMove);
 
 	/**
 	 * @param animate
 	 * @param pickedUp
 	 * @param where
 	 */
-	public void pickup(Game<T> game, Level<T> pickupLevel, IAnimate animate, Item pickedUp, Coord where);
+	public <I extends ILevelIdentifier> void pickup(Game<I, T> game, Level<T> pickupLevel, IAnimate animate,
+			Item pickedUp, Coord where);
 
 	/**
 	 * Callback done when {@code ae} is removed, after it has been effectively
@@ -85,7 +90,7 @@ public interface IEventHandler<T> extends Serializable {
 	 * @param kill
 	 *            Whether {@code ae} is removed because it is being killed.
 	 */
-	public void removeAnimate(Game<T> game, IAnimate ae, boolean kill);
+	public <I extends ILevelIdentifier> void removeAnimate(Game<I, T> game, IAnimate ae, boolean kill);
 
 	/**
 	 * This method is caller after every other method.
@@ -106,7 +111,8 @@ public interface IEventHandler<T> extends Serializable {
 		private static final long serialVersionUID = -6207664008073274938L;
 
 		@Override
-		public void fiddle(Game<T> game, Level<T> level, Coord src, Fiddled fiddled, Coord dest) {
+		public <I extends ILevelIdentifier> void fiddle(Game<I, T> game, Level<T> level, Coord src, Fiddled fiddled,
+				Coord dest) {
 			/* Nothing done */
 		}
 
@@ -117,19 +123,21 @@ public interface IEventHandler<T> extends Serializable {
 		}
 
 		@Override
-		public void postPlacement(Game<T> game, IAnimate ae, Coord cdest, boolean placementOrMove) {
+		public <I extends ILevelIdentifier> void postPlacement(Game<I, T> game, IAnimate ae, Coord cdest,
+				boolean placementOrMove) {
 			/* Nothing done */
 
 		}
 
 		@Override
-		public void pickup(Game<T> game, Level<T> pickupLevel, IAnimate animate, Item pickedUp, Coord where) {
+		public <I extends ILevelIdentifier> void pickup(Game<I, T> game, Level<T> pickupLevel, IAnimate animate,
+				Item pickedUp, Coord where) {
 			/* Nothing done */
 
 		}
 
 		@Override
-		public void removeAnimate(Game<T> game, IAnimate ae, boolean kill) {
+		public <I extends ILevelIdentifier> void removeAnimate(Game<I, T> game, IAnimate ae, boolean kill) {
 			/* Nothing done */
 
 		}

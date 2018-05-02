@@ -26,6 +26,7 @@ import com.hgames.core.level.Level.DestroyKind;
 import com.hgames.core.level.LightLevelPlacement;
 import com.hgames.core.messages.IMessages;
 import com.hgames.rhogue.Tags;
+import com.hgames.rhogue.level.ILevelIdentifier;
 
 import squidpony.squidmath.Coord;
 
@@ -34,9 +35,9 @@ import squidpony.squidmath.Coord;
  * @param <T>
  *            The type of colors
  */
-public class WallTeleporter<T> extends ThingTeleporter<T, IMapCell.Wall> {
+public class WallTeleporter<I extends ILevelIdentifier, T> extends ThingTeleporter<I, T, IMapCell.Wall> {
 
-	public WallTeleporter(Game<T> game, Level<T> level, IAttackSolver toPourInto) {
+	public WallTeleporter(Game<I, T> game, Level<T> level, IAttackSolver toPourInto) {
 		super(game, level, toPourInto);
 	}
 

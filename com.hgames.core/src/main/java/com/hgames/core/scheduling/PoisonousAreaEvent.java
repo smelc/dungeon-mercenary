@@ -16,6 +16,7 @@ import com.hgames.core.level.specialroom.poisonous.PoisonousAreaKind;
 import com.hgames.lib.Exceptions;
 import com.hgames.lib.color.IColor;
 import com.hgames.rhogue.Tags;
+import com.hgames.rhogue.level.ILevelIdentifier;
 import com.hgames.rhogue.zone.Zone;
 
 import squidpony.squidmath.Coord;
@@ -29,7 +30,7 @@ import squidpony.squidmath.IRNG;
  *
  * @param <T>
  */
-public final class PoisonousAreaEvent<T> extends AttackEvent<T, PoisonousAreaKind> {
+public final class PoisonousAreaEvent<I extends ILevelIdentifier, T> extends AttackEvent<I, T, PoisonousAreaKind> {
 
 	/** The level to which {@link #area} belongs */
 	protected final Level<T> level;
@@ -45,7 +46,7 @@ public final class PoisonousAreaEvent<T> extends AttackEvent<T, PoisonousAreaKin
 	 * @param zone
 	 *            The poisonous zone.
 	 */
-	public PoisonousAreaEvent(Game<T> game, Level<T> level, PoisonousArea area) {
+	public PoisonousAreaEvent(Game<I, T> game, Level<T> level, PoisonousArea area) {
 		super(game, area.getPoisonousAreaKind());
 		this.level = level;
 		this.area = area;

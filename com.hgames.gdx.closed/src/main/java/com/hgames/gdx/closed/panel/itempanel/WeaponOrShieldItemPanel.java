@@ -70,7 +70,7 @@ public abstract class WeaponOrShieldItemPanel<I extends ILevelIdentifier, T exte
 			}
 			//$FALL-THROUGH$
 		case WIELD:
-			final ItemSolver<?, ?> solver = new GdxWeaponOrShieldSolver(game, item, u,
+			final ItemSolver<?, ?, ?> solver = new GdxWeaponOrShieldSolver<I>(game, item, u,
 					shouldSuggestShortcuts);
 			solver.solve();
 			return solver.isTurnConsumed();

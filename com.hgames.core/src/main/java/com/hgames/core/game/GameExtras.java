@@ -42,7 +42,7 @@ import squidpony.squidmath.Coord;
  */
 public final class GameExtras<T> {
 
-	protected final Game<T> game;
+	protected final Game<?, T> game;
 
 	private int score;
 
@@ -62,7 +62,7 @@ public final class GameExtras<T> {
 
 	private /* @Nullable */ Command command;
 
-	GameExtras(Game<T> game, int score) {
+	GameExtras(Game<?, T> game, int score) {
 		this.game = game;
 		this.score = score;
 		this.shortcutToActionCount = new EnumMap<ShortcutSuggestionKind, Integer>(ShortcutSuggestionKind.class);
