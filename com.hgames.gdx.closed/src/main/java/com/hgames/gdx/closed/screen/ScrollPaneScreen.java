@@ -7,15 +7,17 @@ import com.badlogic.gdx.scenes.scene2d.EventListener;
 import com.badlogic.gdx.scenes.scene2d.ui.ScrollPane;
 import com.hgames.gdx.closed.input.ScrollPaneInputListener;
 import com.hgames.gdx.closed.panel.ConcreteTextPanel;
+import com.hgames.rhogue.level.ILevelIdentifier;
 
 /**
  * @author smelC
  */
-public abstract class ScrollPaneScreen<T extends Color, U extends Actor> extends AbstractScreen<T> {
+public abstract class ScrollPaneScreen<I extends ILevelIdentifier, T extends Color, U extends Actor>
+		extends AbstractScreen<I, T> {
 
 	private ScrollPane scrollPane;
 
-	protected ScrollPaneScreen(com.hgames.gdx.closed.screen.AbstractScreen.ScreenInput<T> si) {
+	protected ScrollPaneScreen(ScreenInput<I, T> si) {
 		super(si);
 	}
 

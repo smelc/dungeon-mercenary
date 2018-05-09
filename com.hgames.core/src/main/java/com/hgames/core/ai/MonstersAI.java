@@ -64,7 +64,7 @@ public final class MonstersAI<I extends ILevelIdentifier, T> extends AIForAll<I,
 			return;
 		}
 
-		final Level<?> level = animate.getLevel();
+		final Level<?, ?> level = animate.getLevel();
 
 		switch (ai.getState()) {
 		case SLEEPING:

@@ -13,6 +13,7 @@ import com.hgames.core.level.ILevelBuildingInstructions;
 import com.hgames.core.level.Level;
 import com.hgames.rhogue.Tags;
 import com.hgames.rhogue.generation.map.Dungeon;
+import com.hgames.rhogue.level.ILevelIdentifier;
 import com.hgames.rhogue.zone.Zone;
 
 import squidpony.squidgrid.Direction;
@@ -22,11 +23,11 @@ import squidpony.squidmath.IRNG;
 /**
  * @author smelC
  */
-public final class StatuePlacement extends InRoomPlacement<Statue> {
+public final class StatuePlacement<I extends ILevelIdentifier> extends InRoomPlacement<I, Statue> {
 
 	private EnumSet<Wall.WallKind> allowedNeighbors = null;
 
-	public StatuePlacement(Level<?> level, ILevelBuildingInstructions instructions, IRNG stable, IRNG detail) {
+	public StatuePlacement(Level<I, ?> level, ILevelBuildingInstructions instructions, IRNG stable, IRNG detail) {
 		super(level, instructions, stable, detail);
 	}
 

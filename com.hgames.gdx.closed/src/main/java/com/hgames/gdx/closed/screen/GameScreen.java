@@ -23,6 +23,7 @@ import com.hgames.core.persistent.Save;
 import com.hgames.core.player.IWinOrLose;
 import com.hgames.core.player.PlayerInput;
 import com.hgames.core.player.PlayerState;
+import com.hgames.core.title.Title;
 import com.hgames.gdx.closed.AnywhereInputProcessor;
 import com.hgames.gdx.closed.ColorArrayBuilder;
 import com.hgames.gdx.closed.GDXGame;
@@ -32,6 +33,7 @@ import com.hgames.lib.collection.multiset.EnumMultiset;
 import com.hgames.lib.color.IColor;
 import com.hgames.rhogue.Tags;
 import com.hgames.rhogue.level.ILevelIdentifier;
+import com.hgames.rhogue.level.IntegerLevelIdentifier;
 
 import squidpony.panel.IColoredString;
 import squidpony.squidmath.IRNG;
@@ -43,7 +45,7 @@ import squidpony.squidmath.IRNG;
  * 
  * @see ClassChoosingScreen
  */
-public class GameScreen<I extends ILevelIdentifier> extends AbstractScreen<Color> {
+public class GameScreen<I extends ILevelIdentifier> extends AbstractScreen<I, Color> {
 
 	protected final GDXGame<I> game;
 
@@ -72,16 +74,16 @@ public class GameScreen<I extends ILevelIdentifier> extends AbstractScreen<Color
 	 * @param clazz
 	 *            The class to use. Only null when {@code save} is not null.
 	 */
-	public GameScreen(ScreenInput<Color> si, /* @Nullable */Save<Color> save,
+	public GameScreen(Title<I> title, ScreenInput<I, Color> si, /* @Nullable */Save<I, Color> save,
 			/* @Nullable */ List<PlayerInput> players) {
 		super(si);
 
 		assert (save == null) != (players == null);
 
-		final IPlatformDependent ipd = getIPlatformDependent();
+		final IPlatformDependent<?> ipd = getIPlatformDependent();
 		final IRNG rng = save == null ? ipd.newRNG() : ipd.recreateRNG(save.stableRNG);
 		final ITextMapsInAssetsLoader textMapInAssetsLoader = new TextMapsInAssetsLoader(getAssetManager());
-		final LevelGenerator<Color> lg;
+		final LevelGenerator<I, Color> lg;
 		final boolean headless = false;
 		if (save == null) {
 			assert players != null;
@@ -90,12 +92,12 @@ public class GameScreen<I extends ILevelIdentifier> extends AbstractScreen<Color
 			final int nbp = players.size();
 			for (int i = 0; i < nbp; i++)
 				classes.add(players.get(i).getClazz());
-			lg = new DMLevelGenerator<Color>(textMapInAssetsLoader, rng, classes, headless);
+			lg = new DMLevelGenerator<I, Color>(title, textMapInAssetsLoader, rng, classes, headless);
 		} else {
 			lg = save.lg;
-			lg.reinit(textMapInAssetsLoader, rng);
+			lg.reinit(title, textMapInAssetsLoader, rng);
 		}
-		final GameInput<Color> gi = new GameInput<Color>(rng, global, si.screenSize, sizeManager.cellWidth,
+		final GameInput<I, Color> gi = new GameInput<I, Color>(title, rng, global, si.screenSize, sizeManager.cellWidth,
 				ColorArrayBuilder.INSTANCE, getColorCenter(), lg, textMapInAssetsLoader,
 				si.ipd.getAchievementsAndHighScoresCenter(), players, headless);
 		this.game = generateGame(gi, save);
@@ -106,13 +108,13 @@ public class GameScreen<I extends ILevelIdentifier> extends AbstractScreen<Color
 		game.go(save != null, save == null, true);
 	}
 
-	private GDXGame<I> generateGame(GameInput<Color> gi, /* @Nullable */ Save<Color> save) {
+	private GDXGame<I> generateGame(GameInput<I, Color> gi, /* @Nullable */ Save<I, Color> save) {
 		int frustration = 0;
 		final int bound = 32;
 		while (frustration < bound) {
 			try {
 				final GDXGame<I> result = new GDXGame<I>(this, gi, save);
-				final IPlatformDependent ipd = getIPlatformDependent();
+				final IPlatformDependent<?> ipd = getIPlatformDependent();
 				ipd.getAchievementsAndHighScoresCenter().setHandler(result.getMenusManager());
 				return result;
 			} catch (UnbuildableLevel e) {
@@ -128,7 +130,7 @@ public class GameScreen<I extends ILevelIdentifier> extends AbstractScreen<Color
 	public void dispose() {
 		if (!disposed) {
 			game.dispose();
-			final IPlatformDependent ipd = getIPlatformDependent();
+			final IPlatformDependent<?> ipd = getIPlatformDependent();
 			/* Remove handler */
 			ipd.getAchievementsAndHighScoresCenter().setHandler(null);
 		}
@@ -149,7 +151,7 @@ public class GameScreen<I extends ILevelIdentifier> extends AbstractScreen<Color
 
 	@Override
 	public void pause() {
-		final IPlatformDependent ipd = getIPlatformDependent();
+		final IPlatformDependent<I> ipd = getIPlatformDependent();
 		if (ipd.canSave()) {
 			/* Let's make a defensive save */
 			ipd.save(game.toSave());
@@ -167,7 +169,7 @@ public class GameScreen<I extends ILevelIdentifier> extends AbstractScreen<Color
 	}
 
 	@Override
-	protected AbstractScreen<Color> getNext0() {
+	protected AbstractScreen<I, Color> getNext0() {
 		if (next == null) {
 			Global.errLog(Tags.GAME, "Unexpected but harmless state in " + getClass().getSimpleName() + ".getNext0()");
 			next = ScreenKind.STARTUP;
@@ -183,7 +185,7 @@ public class GameScreen<I extends ILevelIdentifier> extends AbstractScreen<Color
 	}
 
 	@Override
-	protected AbstractScreen<Color> getNextAfterResize() {
+	protected AbstractScreen<I, Color> getNextAfterResize() {
 		/*
 		 * Because it got handled. Without doing that, the resized flag stays forever,
 		 * possibly overriding dispose (see getNext())
@@ -203,7 +205,7 @@ public class GameScreen<I extends ILevelIdentifier> extends AbstractScreen<Color
 	 * Ideally I'd like to use a white background when winning, and writing in black
 	 * on it. But it looks bad.
 	 */
-	protected TextScreen newTextScreen(boolean lossOrWin, int score, /* @Nullable */Level<?> current) {
+	protected TextScreen<I> newTextScreen(boolean lossOrWin, int score, /* @Nullable */Level<I, ?> current) {
 		final List<IColoredString<Color>> text = new ArrayList<IColoredString<Color>>(16);
 
 		final List<IAnimate> players = game.getPlayerService().getPlayers(false);
@@ -213,9 +215,9 @@ public class GameScreen<I extends ILevelIdentifier> extends AbstractScreen<Color
 		}
 
 		/* Trick to handle recursion in this class in getNextAfterResize */
-		class ResultClass extends TextScreen {
+		class ResultClass extends TextScreen<I> {
 
-			public ResultClass(com.hgames.gdx.closed.screen.AbstractScreen.ScreenInput<Color> si,
+			public ResultClass(ScreenInput<I, Color> si,
 					List<IColoredString<Color>> text) {
 				super(si, text);
 
@@ -272,12 +274,12 @@ public class GameScreen<I extends ILevelIdentifier> extends AbstractScreen<Color
 			}
 
 			@Override
-			protected/* @Nullable */AbstractScreen<Color> getNext0() {
+			protected/* @Nullable */AbstractScreen<I, Color> getNext0() {
 				return new StartupScreen<I>(toScreenInput());
 			}
 
 			@Override
-			protected AbstractScreen<Color> getNextAfterResize() {
+			protected AbstractScreen<I, Color> getNextAfterResize() {
 				return new ResultClass(toScreenInput(), text);
 			}
 
@@ -294,7 +296,7 @@ public class GameScreen<I extends ILevelIdentifier> extends AbstractScreen<Color
 	 * @param player
 	 * @param lossOrWin
 	 */
-	private void contributeKillList(int score, List<IColoredString<Color>> text, /* @Nullable */ Level<?> current,
+	private void contributeKillList(int score, List<IColoredString<Color>> text, /* @Nullable */ Level<I, ?> current,
 			IAnimate player, boolean lossOrWin) {
 		final IMessages messages = game.getGlobal().messages;
 		final PlayerState pstate = game.getPlayerService().getPlayerState(player);
@@ -308,8 +310,8 @@ public class GameScreen<I extends ILevelIdentifier> extends AbstractScreen<Color
 				if (current == null)
 					/* Should not happen */
 					level = -1;
-				else {
-					final int depth = current.getIdentifier();
+				else if (current.getIdentifier() instanceof IntegerLevelIdentifier) {
+					final int depth = ((IntegerLevelIdentifier) current.getIdentifier()).getDepth().intValue();
 					final int third = Level.MAX_DEPTH / 2;
 					if (depth <= third)
 						level = -1;
@@ -318,6 +320,9 @@ public class GameScreen<I extends ILevelIdentifier> extends AbstractScreen<Color
 					else
 						/* Baby you got it going on */
 						level = 1;
+				} else {
+					// (LID-INCOMPLETE)
+					level = -2;
 				}
 				start = messages.getLooseText(level, score);
 			} else

@@ -73,7 +73,7 @@ public final class DescriptionSolver implements PathChoosingSolver {
 
 	@Override
 	public void doThrow(Coord[] beam, Coord where) {
-		final Level<?> level = doer.getLevel();
+		final Level<?, ?> level = doer.getLevel();
 		if (level == null)
 			return;
 		final IMapCell mc = level.getMapCellAt(where.x, where.y);

@@ -14,8 +14,11 @@ import com.hgames.core.messages.IMessages;
 import com.hgames.core.messages.english.EnglishMessages;
 import com.hgames.core.monster.MKind;
 import com.hgames.core.monster.MonstersFactory;
+import com.hgames.core.title.DMTitle;
+import com.hgames.core.title.Title;
 import com.hgames.lib.collection.multiset.EnumMultiset;
 import com.hgames.rhogue.generation.monsters.generator.IMonstersGenerator;
+import com.hgames.rhogue.level.IntegerLevelIdentifier;
 import com.hgames.rhogue.rng.DefaultRNG;
 
 import squidpony.squidmath.IRNG;
@@ -41,6 +44,7 @@ public class MonsterGeneratorTest {
 
 	private static void generateMonsters(String indent, IMessages msgs, int seed, int depth, boolean old,
 			boolean new_) {
+		final Title<IntegerLevelIdentifier> title = DMTitle.INSTANCE;
 		final IRNG rng = new DefaultRNG(seed);
 		final MonstersFactory mf = MonstersFactory.get();
 
@@ -50,8 +54,8 @@ public class MonsterGeneratorTest {
 		}
 
 		if (new_) {
-			final IMonstersGenerator<MKind, IAnimate> newGen = new DMNewNewMonsterGenerator(rng)
-					.getDepthSpecificGenerator(depth, false);
+			final IMonstersGenerator<MKind, IAnimate> newGen = new DMNewNewMonsterGenerator<IntegerLevelIdentifier>(
+					title, rng).getDepthSpecificGenerator(IntegerLevelIdentifier.get(Integer.valueOf(depth)), false);
 			final List<IAnimate> acc = new ArrayList<IAnimate>(NB_MONSTERS);
 			newGen.generate(mf, rng, acc, NB_MONSTERS);
 			print(indent, newGen.getClass(), msgs, acc, depth);

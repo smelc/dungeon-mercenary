@@ -83,8 +83,10 @@ public final class ResumeSaveQuitPanel extends ConcreteHTextMenu {
 		return result;
 	}
 
+	@SuppressWarnings("unchecked")
 	@Override
 	protected void selectedButton(int idx) {
+		@SuppressWarnings("rawtypes")
 		final IPlatformDependent ipd = getIPlatformDependent();
 		if (idx == 0) {
 			/* Resume */
@@ -129,7 +131,7 @@ public final class ResumeSaveQuitPanel extends ConcreteHTextMenu {
 		selectedButton(0);
 	}
 
-	private IPlatformDependent getIPlatformDependent() {
+	private IPlatformDependent<?> getIPlatformDependent() {
 		return game.gameScreen.getIPlatformDependent();
 	}
 }

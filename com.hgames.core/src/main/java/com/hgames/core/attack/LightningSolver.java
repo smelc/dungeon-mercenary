@@ -59,7 +59,7 @@ public final class LightningSolver<I extends ILevelIdentifier, T> extends Binary
 
 		final IAnimate dealer = attack ? attacker : attacked;
 
-		final Level<?> lvl = dealer.getLevel();
+		final Level<?, ?> lvl = dealer.getLevel();
 		final Global global = game.getGlobal();
 		final IMessages messages = game.getMessages();
 

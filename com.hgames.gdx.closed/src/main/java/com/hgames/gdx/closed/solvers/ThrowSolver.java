@@ -30,7 +30,7 @@ abstract class ThrowSolver<I extends ILevelIdentifier, T> {
 		final float slideDuration = 0.5f;
 		final IAnimation animation;
 		{
-			final Level<?> level = thrower.getLevel();
+			final Level<?, ?> level = thrower.getLevel();
 			if (level == null)
 				/* Should not happen */
 				return;
@@ -40,7 +40,7 @@ abstract class ThrowSolver<I extends ILevelIdentifier, T> {
 			@Override
 			public void run0() {
 				@SuppressWarnings("unchecked")
-				final Level<T> level = (Level<T>) thrower.getLevel();
+				final Level<I, T> level = (Level<I, T>) thrower.getLevel();
 				if (level != null) {
 					final Scheduler scheduler = game.getScheduler();
 					if (thrower.isPlayer()) {
@@ -63,6 +63,6 @@ abstract class ThrowSolver<I extends ILevelIdentifier, T> {
 		game.getAnimationsPerformer().enqueueAnimation(animation);
 	}
 
-	protected abstract IEvent buildEvent(Level<T> level);
+	protected abstract IEvent buildEvent(Level<I, T> level);
 
 }

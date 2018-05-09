@@ -85,26 +85,6 @@ public class DMMapGenerator implements MapGenerator {
 		final Dungeon dungeon = dg.generate();
 		if (dungeon == null)
 			throw new UnbuildableLevel(dg.getClass() + " returned null");
-		// final char[][] baseMap;
-		// if (4 <= depth && depth <= 7) {
-		/* Undead desolation */
-		// if (Global.DEBUG)
-		// Global.infoLog(Tags.GENERATION, "Using map generator for 4 <= depth
-		// <= 7");
-		// final MixedGenerator mg = new MixedGenerator(width, height, stable);
-		// mg.putBoxRoomCarvers(getBoxRoomCarvers(depth));
-		// mg.putCaveCarvers(getCaveCarvers(depth));
-		// mg.putRoundRoomCarvers(getRoundRoomCarvers(depth));
-		// mg.putWalledBoxRoomCarvers(getWalledBoxRoomCarvers(depth));
-		// mg.putWalledRoundRoomCarvers(getWalledRoundRoomCarvers(depth));
-		// baseMap = mg.generate();
-		// } else {
-		// baseMap = null;
-		// Global.infoLog(Tags.GENERATION, "Using map generator for depth < 4 &&
-		// 8 <= depth");
-		// }
-		// final char[][] result = baseMap == null ?
-		// dg.generate(getTilesetType(depth)) : dg.generate(baseMap);
 
 		final HashSet<Coord> betweenStairs;
 		{

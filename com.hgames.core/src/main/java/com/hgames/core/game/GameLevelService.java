@@ -8,6 +8,7 @@ import java.util.Map;
 import com.hgames.core.Utils;
 import com.hgames.core.level.Level;
 import com.hgames.rhogue.game.ILevelService;
+import com.hgames.rhogue.level.ILevelIdentifier;
 
 import squidpony.squidmath.Coord;
 
@@ -16,40 +17,36 @@ import squidpony.squidmath.Coord;
  * @param <T>
  *            The type of colors
  */
-public final class GameLevelService<T> implements ILevelService<Level<T>> {
+public final class GameLevelService<I extends ILevelIdentifier, T> implements ILevelService<Level<I, T>> {
 
-	private final Game<?, T> game;
-	private final Map<Integer, Level<T>> depthToLevel = new HashMap<Integer, Level<T>>();
+	private final Game<I, T> game;
+	private final Map<I, Level<I, T>> depthToLevel = new HashMap<I, Level<I, T>>();
 
-	public GameLevelService(Game<?, T> game) {
+	public GameLevelService(Game<I, T> game) {
 		this.game = game;
 	}
 
 	@Override
-	public Level<T> getCurrentLevel() {
+	public Level<I, T> getCurrentLevel() {
 		return game.getCurrentLevel();
 	}
 
 	@Override
-	public /* @Nullable */ Level<T> getDestination(Level<T> source, Coord exit, boolean createIfMissing) {
+	public /* @Nullable */ Level<I, T> getDestination(Level<I, T> source, Coord exit, boolean createIfMissing) {
 		if (exit.equals(source.start)) {
-			final Level<T> result = depthToLevel.get(Integer.valueOf(source.getIdentifier() - 1));
+			final Level<I, T> result = depthToLevel.get(source.getIdentifier().getPrevious());
 			if (result == null) {
-				if (source.getIdentifier() == Level.STARTING_DEPTH)
-					/* That's normal */
-					return null;
 				if (createIfMissing)
 					throw Utils.newImplementMeISE();
+				return null;
 			}
 			return result;
 		} else if (exit.equals(source.exit)) {
-			final Level<T> result = depthToLevel.get(Integer.valueOf(source.getIdentifier() + 1));
+			final Level<I, T> result = depthToLevel.get(source.getIdentifier().getNext());
 			if (result == null) {
-				if (source.getIdentifier() == Level.MAX_DEPTH)
-					/* That's normal */
-					return null;
 				if (createIfMissing)
 					throw Utils.newImplementMeISE();
+				return null;
 			}
 			return result;
 		} else
@@ -57,44 +54,44 @@ public final class GameLevelService<T> implements ILevelService<Level<T>> {
 	}
 
 	@Override
-	public List<Level<T>> getDestinations(Level<T> source, /* @Nullable */ List<Level<T>> acc) {
-		final List<Level<T>> result;
+	public List<Level<I, T>> getDestinations(Level<I, T> source, /* @Nullable */ List<Level<I, T>> acc) {
+		final List<Level<I, T>> result;
 		if (acc == null)
-			result = new ArrayList<Level<T>>();
+			result = new ArrayList<Level<I, T>>();
 		else
 			result = acc;
 		if (source.start == null)
 			assert false;
 		else {
-			final Level<T> before = getDestination(source, source.start, false);
+			final Level<I, T> before = getDestination(source, source.start, false);
 			if (before != null)
 				result.add(before);
 		}
 		if (source.exit != null) {
-			final Level<T> after = getDestination(source, source.exit, false);
+			final Level<I, T> after = getDestination(source, source.exit, false);
 			if (after != null)
 				result.add(after);
 		}
 		return result;
 	}
 
-	/* @Nullable */ Level<T> getLevelAtDepth(Integer depth) {
+	/* @Nullable */ Level<I, T> getLevelAtDepth(I depth) {
 		return depthToLevel.get(depth);
 	}
 
-	Map<Integer, Level<T>> getSavedState() {
+	Map<I, Level<I, T>> getSavedState() {
 		return depthToLevel;
 	}
 
-	boolean hasLevelAtDepth(Integer depth) {
+	boolean hasLevelAtDepth(I depth) {
 		return depthToLevel.containsKey(depth);
 	}
 
-	void put(int depth, Level<T> level) {
-		this.depthToLevel.put(Integer.valueOf(depth), level);
+	void put(I depth, Level<I, T> level) {
+		this.depthToLevel.put(depth, level);
 	}
 
-	void putAll(Map<Integer, Level<T>> extern) {
+	void putAll(Map<I, Level<I, T>> extern) {
 		this.depthToLevel.putAll(extern);
 	}
 }

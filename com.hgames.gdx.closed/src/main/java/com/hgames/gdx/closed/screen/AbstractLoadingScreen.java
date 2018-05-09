@@ -21,7 +21,7 @@ import squidpony.squidgrid.gui.gdx.UIUtil.CornerStyle;
  * A subtype of AbstractMenuScreen, because we display a single centered line.
  * It's easier to do it as a fake menu than being a subtype of TextScreen.
  */
-public abstract class AbstractLoadingScreen<I extends ILevelIdentifier, T> extends AbstractMenuScreen {
+public abstract class AbstractLoadingScreen<I extends ILevelIdentifier, T> extends AbstractMenuScreen<I> {
 
 	private boolean goBackToStartup = false;
 	private boolean goToCannotLoadScreen = false;
@@ -41,7 +41,7 @@ public abstract class AbstractLoadingScreen<I extends ILevelIdentifier, T> exten
 	 *            The timeout to use. Must be {@link #INITIAL_TIMEOUT} when
 	 *            first creating the screen.
 	 */
-	protected AbstractLoadingScreen(AbstractScreen.ScreenInput<Color> si, Future<T> future, int timeout) {
+	protected AbstractLoadingScreen(AbstractScreen.ScreenInput<I, Color> si, Future<T> future, int timeout) {
 		super(si);
 
 		/* So that the remaining time is updated */
@@ -123,7 +123,7 @@ public abstract class AbstractLoadingScreen<I extends ILevelIdentifier, T> exten
 	}
 
 	@Override
-	protected AbstractScreen<Color> getNext0() {
+	protected AbstractScreen<I, Color> getNext0() {
 		if (goBackToStartup)
 			return new StartupScreen<I>(toScreenInput());
 		if (goToCannotLoadScreen)
@@ -135,7 +135,7 @@ public abstract class AbstractLoadingScreen<I extends ILevelIdentifier, T> exten
 	}
 
 	@Override
-	protected AbstractScreen<Color> getNextAfterResize() {
+	protected AbstractScreen<I, Color> getNextAfterResize() {
 		final int waited = waitingTimeBound - remainingWaitingTime;
 		if (waited <= 0)
 			return cannotLoadScreen();
@@ -143,18 +143,18 @@ public abstract class AbstractLoadingScreen<I extends ILevelIdentifier, T> exten
 			return clone(waitingTimeBound - waited);
 	}
 
-	protected abstract AbstractScreen<Color> clone(int newBound);
+	protected abstract AbstractScreen<I, Color> clone(int newBound);
 
 	/**
 	 * @return The screen to show if data cannot be loaded
 	 */
-	protected abstract AbstractScreen<Color> cannotLoadScreen();
+	protected abstract AbstractScreen<I, Color> cannotLoadScreen();
 
 	/**
 	 * @param data
 	 *            The data loaded.
 	 * @return The screen to show after data was obtained.
 	 */
-	protected abstract AbstractScreen<Color> successScreen(T data);
+	protected abstract AbstractScreen<I, Color> successScreen(T data);
 
 }

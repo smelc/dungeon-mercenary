@@ -61,9 +61,9 @@ import squidpony.squidmath.Coord;
  * 
  * @author smelC
  */
-public class GameInputProcessor implements InputProcessor {
+public class GameInputProcessor<I extends ILevelIdentifier> implements InputProcessor {
 
-	protected final GDXGame<?> game;
+	protected final GDXGame<I> game;
 	protected final IKeysInterpretation ki;
 	private final CurrentlyMoving currentlyMoving;
 
@@ -77,7 +77,7 @@ public class GameInputProcessor implements InputProcessor {
 	 * @param ki
 	 *            How to interpret key events.
 	 */
-	public GameInputProcessor(GDXGame<?> game, IKeysInterpretation ki) {
+	public GameInputProcessor(GDXGame<I> game, IKeysInterpretation ki) {
 		this.game = game;
 		this.ki = ki;
 		this.currentlyMoving = new CurrentlyMoving();
@@ -725,7 +725,8 @@ public class GameInputProcessor implements InputProcessor {
 	 *            The spell to switch to.
 	 * @return Whether it was handled
 	 */
-	public static boolean handleSpellSelection(GDXGame<?> game, /* @Nullable */ Spell spell) {
+	public static <I extends ILevelIdentifier> boolean handleSpellSelection(GDXGame<I> game,
+			/* @Nullable */ Spell spell) {
 		if (spell == null || spell.isBlank())
 			return false;
 
@@ -778,7 +779,7 @@ public class GameInputProcessor implements InputProcessor {
 				return false;
 		}
 
-		game.togglePathChoosingMode(new SpellCastingSolver<>(game, player, spell, false));
+		game.togglePathChoosingMode(new SpellCastingSolver<I, Color>(game, player, spell, false));
 		return true;
 	}
 

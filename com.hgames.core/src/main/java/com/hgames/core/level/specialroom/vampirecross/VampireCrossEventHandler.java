@@ -33,7 +33,7 @@ import squidpony.squidmath.Coord;
 /**
  * @author smelC
  */
-final class VampireCrossEventHandler<T> extends NopEventHandler<T> {
+final class VampireCrossEventHandler<I extends ILevelIdentifier, T> extends NopEventHandler<I, T> {
 
 	private final Set<Coord> cross;
 	private final Set<Coord> apparitionsSpots;
@@ -47,7 +47,7 @@ final class VampireCrossEventHandler<T> extends NopEventHandler<T> {
 	}
 
 	@Override
-	public <I extends ILevelIdentifier> void postPlacement(Game<I, T> game, IAnimate ae, Coord cdest,
+	public void postPlacement(Game<I, T> game, IAnimate ae, Coord cdest,
 			boolean placementOrMove) {
 		if (!ae.isPlayer() || placementOrMove)
 			return;
@@ -60,7 +60,7 @@ final class VampireCrossEventHandler<T> extends NopEventHandler<T> {
 			return;
 		}
 		@SuppressWarnings("unchecked")
-		final Level<T> level = (Level<T>) ae.getLevel();
+		final Level<I, T> level = (Level<I, T>) ae.getLevel();
 		if (level == null)
 			/* Cannot do */
 			return;
@@ -121,7 +121,7 @@ final class VampireCrossEventHandler<T> extends NopEventHandler<T> {
 		return shouldBeRemoved;
 	}
 
-	private int nbBusySpots(Level<?> level, MoverKind movek) {
+	private int nbBusySpots(Level<?, ?> level, MoverKind movek) {
 		int result = 0;
 		for (Coord c : apparitionsSpots) {
 			if (isCoordBusy(level, c, movek))
@@ -136,7 +136,7 @@ final class VampireCrossEventHandler<T> extends NopEventHandler<T> {
 	 * @param movek
 	 *            The kind of monster we want to put on {@code c}.
 	 */
-	private boolean isCoordBusy(Level<?> level, Coord c, MoverKind movek) {
+	private boolean isCoordBusy(Level<?, ?> level, Coord c, MoverKind movek) {
 		final IMapCell mc = level.getMapCellAt(c);
 		if (mc == null)
 			return true;

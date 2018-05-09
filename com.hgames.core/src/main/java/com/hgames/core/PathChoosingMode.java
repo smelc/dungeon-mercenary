@@ -19,6 +19,7 @@ import com.hgames.core.pool.HPool;
 import com.hgames.core.team.Team;
 import com.hgames.lib.Arrays;
 import com.hgames.rhogue.Tags;
+import com.hgames.rhogue.level.ILevelIdentifier;
 
 import squidpony.squidgrid.Direction;
 import squidpony.squidgrid.mapping.DungeonUtility;
@@ -55,12 +56,12 @@ public final class PathChoosingMode {
 		this.solver = solver;
 	}
 
-	public <T> void set(Game<?, T> game, IAnimate thrower, Queue<Coord> fullPath) {
+	public <I extends ILevelIdentifier, T> void set(Game<I, T> game, IAnimate thrower, Queue<Coord> fullPath) {
 		final GameExtras<?> gextras = game.getExtras();
 		gextras.clearHighlights();
 		/* Here's the main call */
 		set(thrower, fullPath);
-		final Level<T> level = game.getCurrentLevel();
+		final Level<?, T> level = game.getCurrentLevel();
 		if (level == null)
 			return;
 		final HColorCenter<T> hcc = game.getColorCenter();
@@ -126,7 +127,7 @@ public final class PathChoosingMode {
 			 * any).
 			 */
 			final boolean unstoppableBeam = solver.rayIsOnlyStoppedByWalls();
-			final Level<?> level = thrower.getLevel();
+			final Level<?, ?> level = thrower.getLevel();
 			if (level == null)
 				/* Weird */
 				return;
@@ -176,7 +177,7 @@ public final class PathChoosingMode {
 		return solver != null && solver.showPath();
 	}
 
-	public void pourCoveredArea(Level<?> level, List<Coord> acc) {
+	public void pourCoveredArea(Level<?, ?> level, List<Coord> acc) {
 		if (level == null) {
 			Global.errLog(Tags.GAME, "Receiving a null level in " + getClass().getSimpleName() + "::getCoveredArea");
 			return;
@@ -213,7 +214,7 @@ public final class PathChoosingMode {
 		}
 	}
 
-	private void addToCoveredArea(final Level<?> level, IAnimate thrower, Coord c, boolean checkAffect,
+	private void addToCoveredArea(final Level<?, ?> level, IAnimate thrower, Coord c, boolean checkAffect,
 			List<Coord> acc) {
 		if (c.equals(userCursor))
 			return;
@@ -285,7 +286,7 @@ public final class PathChoosingMode {
 	 */
 	public static Boolean isBeamThrowBlocked(IAnimate firer, Coord target, /* @Nullable */ Coord[] line_,
 			boolean forPreview) {
-		final Level<?> level = firer.getLevel();
+		final Level<?, ?> level = firer.getLevel();
 		if (level == null)
 			return null;
 		final Coord src = firer.toCoord();

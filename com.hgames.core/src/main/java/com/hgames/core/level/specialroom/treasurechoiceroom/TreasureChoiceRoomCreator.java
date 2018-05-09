@@ -31,6 +31,8 @@ import com.hgames.core.level.specialroom.statuesguardeditem.StatuesGuardedItemCr
 import com.hgames.rhogue.Tags;
 import com.hgames.rhogue.generation.map.Dungeon;
 import com.hgames.rhogue.generation.map.Dungeons;
+import com.hgames.rhogue.level.ILevelIdentifier;
+import com.hgames.rhogue.level.IntegerLevelIdentifier;
 import com.hgames.rhogue.zone.ListZone;
 import com.hgames.rhogue.zone.Rectangle;
 import com.hgames.rhogue.zone.Zone;
@@ -44,7 +46,7 @@ import squidpony.squidmath.IRNG;
  * @param <T>
  *            The type of colors
  */
-public class TreasureChoiceRoomCreator<T> extends AbstractSpecialRoomCreator<T> {
+public class TreasureChoiceRoomCreator<I extends ILevelIdentifier, T> extends AbstractSpecialRoomCreator<I, T> {
 
 	public static final int MIN_SIDE_SIZE = 3;
 	public static final int MAX_SIDE_SIZE = 5;
@@ -87,7 +89,7 @@ public class TreasureChoiceRoomCreator<T> extends AbstractSpecialRoomCreator<T> 
 	}
 
 	@Override
-	public int getRoomGeneratorIdentifier(int depth) {
+	public int getRoomGeneratorIdentifier(I depth) {
 		return shouldCloseDoor(depth) ? DMMapGenerator.LOCKED_TREASURE_CHOICE_ROOM : -1;
 	}
 
@@ -97,10 +99,10 @@ public class TreasureChoiceRoomCreator<T> extends AbstractSpecialRoomCreator<T> 
 	}
 
 	@Override
-	public /* @Nullable */ SpecialRoomCreatorResult<T> create(SpecialRoomCreatorInput input, Zone candidate,
+	public /* @Nullable */ SpecialRoomCreatorResult<I, T> create(SpecialRoomCreatorInput<I> input, Zone candidate,
 			int callIdx) {
 		assert callIdx == 0;
-		final Level<?> level = input.getLevel();
+		final Level<I, ?> level = input.getLevel();
 		final boolean shouldCloseDoors = shouldCloseDoor(level.getIdentifier());
 		final IDoor doorToLock; // non-null if a single door that should be locked
 		final Coord doorLocation;
@@ -121,7 +123,7 @@ public class TreasureChoiceRoomCreator<T> extends AbstractSpecialRoomCreator<T> 
 			doorToLock = null;
 		}
 		final IRNG stable = input.getStableRNG();
-		final LightLevelPlacement placement = input.getPlacement();
+		final LightLevelPlacement<I> placement = input.getPlacement();
 		final Set<Coord> ccenters;
 		final List<Item> itemsInTheRoomAlready = new ArrayList<Item>();
 		assert itemsInTheRoomAlready.isEmpty() : "There should be no item yet in an available room";
@@ -147,7 +149,7 @@ public class TreasureChoiceRoomCreator<T> extends AbstractSpecialRoomCreator<T> 
 		assert nbr == nbir;
 		items.addAll(itemsInTheRoomAlready);
 		if (0 < itemsToGenerate) {
-			final IItemGenerator iig = input.getItemGenerator();
+			final IItemGenerator<I> iig = input.getItemGenerator();
 			items.addAll(iig.getTreasureRooms(stable, itemsToGenerate, level.getIdentifier()));
 		}
 		int i = 0;
@@ -157,8 +159,8 @@ public class TreasureChoiceRoomCreator<T> extends AbstractSpecialRoomCreator<T> 
 			assert placed;
 		}
 		final Zone redCarpet = buildRedCarpetZone(candidate, ccenters);
-		final IEventHandler<T> handler = new TreasureChoiceRoomStepEffect<T>(redCarpet, ccenters);
-		final SpecialRoomCreatorResult<T> result = new SpecialRoomCreatorResult<T>(candidate, true, false, handler,
+		final IEventHandler<I, T> handler = new TreasureChoiceRoomStepEffect<I, T>(redCarpet, ccenters);
+		final SpecialRoomCreatorResult<I, T> result = new SpecialRoomCreatorResult<I, T>(candidate, true, false, handler,
 				null);
 		result.addRedCarpetZone(redCarpet);
 		if (doorToLock != null) {
@@ -171,7 +173,7 @@ public class TreasureChoiceRoomCreator<T> extends AbstractSpecialRoomCreator<T> 
 				Global.infoLog(Tags.GENERATION, "Locked a door for a " + getSpecialRoomKind() + " room");
 			if (stable.nextInt(20) == 0) {
 				/* 5% chance, put the key between 4 statues */
-				final SpecialRoomCreator<T> next = StatuesGuardedItemCreator.createForGuardingKey(key);
+				final SpecialRoomCreator<I, T> next = StatuesGuardedItemCreator.createForGuardingKey(key);
 				result.setNextCreator(next);
 			} else {
 				/* We may also fallback in this case in handleSuccessorFailure (A) */
@@ -183,7 +185,7 @@ public class TreasureChoiceRoomCreator<T> extends AbstractSpecialRoomCreator<T> 
 	}
 
 	@Override
-	public boolean handleSuccessorFailure(SpecialRoomCreatorResult<T> result, SpecialRoomCreator<T> failingSuccessor) {
+	public boolean handleSuccessorFailure(SpecialRoomCreatorResult<I, T> result, SpecialRoomCreator<I, T> failingSuccessor) {
 		if (!(failingSuccessor instanceof StatuesGuardedItemCreator)) {
 			assert false;
 			return false;
@@ -200,11 +202,13 @@ public class TreasureChoiceRoomCreator<T> extends AbstractSpecialRoomCreator<T> 
 		return true;
 	}
 
-	private boolean shouldCloseDoor(int depth) {
-		return DMLevelGenerator.CLOSED_CHOICE_TREASURE_ROOMS_DEPTH <= depth;
+	private boolean shouldCloseDoor(I depth_) {
+		// (UNSAFE-LID)
+		final IntegerLevelIdentifier depth = (IntegerLevelIdentifier) depth_;
+		return DMLevelGenerator.CLOSED_CHOICE_TREASURE_ROOMS_DEPTH <= depth.getDepth().intValue();
 	}
 
-	private boolean putItem(Level<?> level, LightLevelPlacement placement, Coord c, Item item) {
+	private boolean putItem(Level<I, ?> level, LightLevelPlacement<I> placement, Coord c, Item item) {
 		final IMapCell mc = level.getMapCellAt(c.x, c.y);
 		switch (mc.getMapCellKind()) {
 		case CHASM:
@@ -224,7 +228,7 @@ public class TreasureChoiceRoomCreator<T> extends AbstractSpecialRoomCreator<T> 
 	 * @param buffer
 	 *            Where to record position of items.
 	 */
-	private void findItemsLocations(IRNG stable, LightLevelPlacement placement, Level<?> level, Zone candidate,
+	private void findItemsLocations(IRNG stable, LightLevelPlacement<I> placement, Level<I, ?> level, Zone candidate,
 			Set<Coord> buffer, int itemsInTheRoomAlready, int remainingTrials) {
 		assert buffer.isEmpty();
 		assert 0 <= remainingTrials;
@@ -277,7 +281,7 @@ public class TreasureChoiceRoomCreator<T> extends AbstractSpecialRoomCreator<T> 
 	}
 
 	/** Adds to {@code acc} all items in {@code zone}. */
-	private static void addItems(Level<?> level, Zone zone, List<Item> acc) {
+	private static void addItems(Level<?, ?> level, Zone zone, List<Item> acc) {
 		final List<Coord> coords = zone.getAll(false);
 		final int nbc = coords.size();
 		for (int i = 0; i < nbc; i++) {
@@ -309,7 +313,7 @@ public class TreasureChoiceRoomCreator<T> extends AbstractSpecialRoomCreator<T> 
 	 *         {@code candidate} + the number of chasm neighbors (where being in
 	 *         {@code candidate} doesn't matter).
 	 */
-	private static int zoneAdjacency(Level<?> level, Coord c, Zone candidate) {
+	private static int zoneAdjacency(Level<?, ?> level, Coord c, Zone candidate) {
 		int result = 0;
 		for (Direction dir : Direction.OUTWARDS) {
 			final Coord d = c.translate(dir);
@@ -332,7 +336,7 @@ public class TreasureChoiceRoomCreator<T> extends AbstractSpecialRoomCreator<T> 
 		return result;
 	}
 
-	private static boolean cardinalToDoor(Level<?> level, Coord c) {
+	private static boolean cardinalToDoor(Level<?, ?> level, Coord c) {
 		for (Direction dir : Direction.CARDINALS) {
 			final IMapCell mc = level.getMapCellAt(c.x + dir.deltaX, c.y + dir.deltaY);
 			if (mc == null)

@@ -32,13 +32,13 @@ import squidpony.squidgrid.gui.gdx.UIUtil.YMoveKind;
 /**
  * @author smelC
  */
-public class AchievementsScreen<I extends ILevelIdentifier> extends ScrollPaneScreen<Color, VerticalGroup> {
+public class AchievementsScreen<I extends ILevelIdentifier> extends ScrollPaneScreen<I, Color, VerticalGroup> {
 
 	protected final EnumSet<Achievement> achieveds;
 	protected final IMarkup<Color> markup = new GDXMarkup();
 	private /* @Nullable */ ShapeRenderer renderer;
 
-	public AchievementsScreen(AbstractScreen.ScreenInput<Color> si, EnumSet<Achievement> achieveds) {
+	public AchievementsScreen(AbstractScreen.ScreenInput<I, Color> si, EnumSet<Achievement> achieveds) {
 		super(si);
 		this.achieveds = achieveds;
 	}
@@ -157,12 +157,12 @@ public class AchievementsScreen<I extends ILevelIdentifier> extends ScrollPaneSc
 	}
 
 	@Override
-	protected AbstractScreen<Color> getNext0() {
+	protected AbstractScreen<I, Color> getNext0() {
 		return new StartupScreen<I>(toScreenInput());
 	}
 
 	@Override
-	protected AbstractScreen<Color> getNextAfterResize() {
+	protected AbstractScreen<I, Color> getNextAfterResize() {
 		return new AchievementsScreen<I>(toScreenInput(), achieveds);
 	}
 
@@ -188,7 +188,7 @@ public class AchievementsScreen<I extends ILevelIdentifier> extends ScrollPaneSc
 		throw Utils.newUnmatchedISE(diff);
 	}
 
-	static BitmapFont getSubTitleFont(AbstractScreen<?> caller) {
+	static BitmapFont getSubTitleFont(AbstractScreen<?, ?> caller) {
 		final HAssetManager ham = caller.getAssetManager();
 		final ScreenSizeManager szm = caller.getScreenSizeManager();
 		return ham.getSerifFont((szm.cellWidth * 4) / 3, false);

@@ -16,27 +16,27 @@ import squidpony.panel.IColoredString;
  */
 public class HighScoresLoadingScreen<I extends ILevelIdentifier> extends AbstractLoadingScreen<I, HighScores> {
 
-	HighScoresLoadingScreen(AbstractScreen.ScreenInput<Color> si) {
+	HighScoresLoadingScreen(AbstractScreen.ScreenInput<I, Color> si) {
 		super(si, si.ipd.getAchievementsAndHighScoresCenter().getHighScores(null), INITIAL_TIMEOUT);
 	}
 
-	private HighScoresLoadingScreen(AbstractScreen.ScreenInput<Color> si, Future<HighScores> future,
+	private HighScoresLoadingScreen(AbstractScreen.ScreenInput<I, Color> si, Future<HighScores> future,
 			int timeout) {
 		super(si, future, timeout);
 	}
 
 	@Override
-	protected AbstractScreen<Color> clone(int newBound) {
+	protected AbstractScreen<I, Color> clone(int newBound) {
 		return new HighScoresLoadingScreen<I>(toScreenInput(), future, newBound);
 	}
 
 	@Override
-	protected AbstractScreen<Color> cannotLoadScreen() {
+	protected AbstractScreen<I, Color> cannotLoadScreen() {
 		return new CannotLoadHighScoresScreen<I>(toScreenInput());
 	}
 
 	@Override
-	protected AbstractScreen<Color> successScreen(HighScores data) {
+	protected AbstractScreen<I, Color> successScreen(HighScores data) {
 		return new HighScoresScreen<I>(toScreenInput(), data);
 	}
 

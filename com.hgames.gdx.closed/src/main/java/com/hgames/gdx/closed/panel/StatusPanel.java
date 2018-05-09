@@ -424,7 +424,7 @@ public class StatusPanel extends Actor implements IStatusPanel {
 	 * @return The last cell (most bottomleft) that got drawn on the map.
 	 */
 	protected/* @Nullable */Coord getLastBotLeftMapCellDrawn() {
-		final Level<?> l = game.getCurrentLevel();
+		final Level<?, ?> l = game.getCurrentLevel();
 		return l == null ? null : l.getLastBotLeftCellMapDrawn();
 	}
 

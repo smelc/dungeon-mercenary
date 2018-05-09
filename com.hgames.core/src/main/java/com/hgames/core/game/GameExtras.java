@@ -83,7 +83,7 @@ public final class GameExtras<T> {
 	 *         <p>
 	 */
 	public/* @Nullable */Coord absoluteToSquidMapViewPort(Coord c) {
-		final Level<?> current = game.getCurrentLevel();
+		final Level<?, ?> current = game.getCurrentLevel();
 		return current == null ? null : current.absoluteToSquidMapViewPort(c);
 	}
 
@@ -92,12 +92,12 @@ public final class GameExtras<T> {
 	 * @param wherec
 	 * @return true if {@code wherec} is visible in {@code where}, by a player
 	 */
-	public boolean visibleFromAPlayer(/* @Nullable */ Level<?> where, Coord wherec) {
+	public boolean visibleFromAPlayer(/* @Nullable */ Level<?, ?> where, Coord wherec) {
 		final List<IAnimate> players = game.getPlayerService().getPlayers(true);
 		final int nbp = players.size();
 		for (int i = 0; i < nbp; i++) {
 			final IAnimate livingPlayer = players.get(i);
-			final Level<?> current = livingPlayer.getLevel();
+			final Level<?, ?> current = livingPlayer.getLevel();
 			if (current != where || current == null)
 				continue;
 			if (current.getFovService().visibleByPlayersFOV(wherec))
@@ -383,7 +383,7 @@ public final class GameExtras<T> {
 	 * @param c
 	 *            Where {@code sge} is.
 	 */
-	public static <T> /* @Nullable */ InRightPartElement rightPartElementOf(HColorCenter<T> hcc, Level<T> current,
+	public static <T> /* @Nullable */ InRightPartElement rightPartElementOf(HColorCenter<T> hcc, Level<?, T> current,
 			/* @Nullable */ IMapCell sge, Coord c, boolean includePlayer) {
 		if (sge == null)
 			return null;

@@ -24,6 +24,8 @@ import com.hgames.core.messages.Language;
 import com.hgames.core.monster.MKind;
 import com.hgames.core.persistent.ITextMapsInAssetsLoader;
 import com.hgames.core.pool.HPool;
+import com.hgames.core.title.DMTitle;
+import com.hgames.core.title.Title;
 import com.hgames.gdx.closed.assets.HAssetManager;
 import com.hgames.gdx.closed.assets.TextMapsInAssetsLoader;
 import com.hgames.gdx.closed.color.ColorCenter;
@@ -32,6 +34,8 @@ import com.hgames.lib.Ints;
 import com.hgames.lib.collection.array.ArrayBuilder;
 import com.hgames.lib.collection.multiset.EnumMultiset;
 import com.hgames.rhogue.generation.map.Dungeon;
+import com.hgames.rhogue.level.ILevelIdentifier;
+import com.hgames.rhogue.level.IntegerLevelIdentifier;
 
 import squidpony.squidmath.IRNG;
 
@@ -105,7 +109,9 @@ public class LevelGeneratorTest {
 		classes.add(com.hgames.core.player.Class.BARBARIAN);
 		final HAssetManager assetManager = new HAssetManager();
 		final ITextMapsInAssetsLoader assetLoader = new TextMapsInAssetsLoader(assetManager);
-		final LevelGenerator<Color> lg = new DMLevelGenerator<Color>(assetLoader, stable, classes, headless);
+		final Title<IntegerLevelIdentifier> title = DMTitle.INSTANCE;
+		final LevelGenerator<IntegerLevelIdentifier, Color> lg = new DMLevelGenerator<IntegerLevelIdentifier, Color>(
+				title, assetLoader, stable, classes, headless);
 		final HPool pool = new HPoolImpl();
 		final Global global = new Global(pool, Language.ENGLISH, detail);
 		final ArrayBuilder<Color> ab = ColorArrayBuilder.INSTANCE;
@@ -116,18 +122,19 @@ public class LevelGeneratorTest {
 		int nbUnbuildables = 0;
 		final EnumMultiset<MKind> generatedMonsters = EnumMultiset.noneOf(MKind.class);
 
-		nextDepth: for (int depth = Level.STARTING_DEPTH; depth <= Level.MAX_DEPTH; depth++) {
+		nextDepth: for (IntegerLevelIdentifier depth : title.getAllLevelIDs()) {
 			int frustration = 0;
 			while (frustration < 32) {
 				try {
 					nbTrials++;
-					final IQuestGenerator qgen = lg.getQuestGenerator();
+					final IQuestGenerator<IntegerLevelIdentifier> qgen = lg.getQuestGenerator();
 					final EnumMultiset<QuestKind> qtodos = EnumMultiset.copyOf(qgen.getQuests(depth), QuestKind.class);
-					final Level<Color> level = buildLevel(global, stable, detail, ab, hcc, lg, depth, questsTracker);
+					final Level<IntegerLevelIdentifier, Color> level = buildLevel(title, global, stable, detail, ab,
+							hcc, lg, depth, questsTracker);
 					out.print("Built level " + depth);
 					{
 						/* Print quest summary */
-						final EnumMultiset<QuestKind> qdones = qgen.getDones().get(Integer.valueOf(depth));
+						final EnumMultiset<QuestKind> qdones = qgen.getDones().get(depth);
 						boolean first = true;
 						for (QuestKind qtodo : qtodos) {
 							out.print(" ");
@@ -170,10 +177,10 @@ public class LevelGeneratorTest {
 		failuresTracker[1] += nbTrials;
 	}
 
-	private static <T> Level<T> buildLevel(Global global, IRNG stable, IRNG detail, ArrayBuilder<T> ab,
-			HColorCenter<T> hcc, LevelGenerator<T> lg, int depth, EnumMap<QuestKind, int[]> questsTracker)
-			throws UnbuildableLevel {
-		final IQuestGenerator qgen = lg.getQuestGenerator();
+	private static <I extends ILevelIdentifier, T> Level<I, T> buildLevel(Title<I> title, Global global, IRNG stable,
+			IRNG detail, ArrayBuilder<T> ab, HColorCenter<T> hcc, LevelGenerator<I, T> lg, I depth,
+			EnumMap<QuestKind, int[]> questsTracker) throws UnbuildableLevel {
+		final IQuestGenerator<I> qgen = lg.getQuestGenerator();
 		final EnumMultiset<QuestKind> qtodos = EnumMultiset.copyOf(qgen.getQuests(depth), QuestKind.class);
 		final ILevelBuildingInstructions instructions = lg.getBuildingInstructions(global.pool, depth);
 		hcc.setLevelColors(lg.getGridColors(depth));
@@ -181,12 +188,13 @@ public class LevelGeneratorTest {
 		final int width = dungeon.getWidth();
 		final int height = dungeon.getHeight();
 		final Layers<T> layers = new Layers<T>(ab, width, height);
-		final LevelInput<T> levelInput = new LevelInput<T>(global, ab, hcc, layers, width, height, instructions);
-		final Level<T> level = new Level<T>(levelInput, lg, stable, detail, depth);
+		final LevelInput<I, T> levelInput = new LevelInput<I, T>(title, global, ab, hcc, layers, width, height,
+				instructions);
+		final Level<I, T> level = new Level<I, T>(levelInput, lg, stable, detail, depth);
 
 		/* Update questsTracker */
 		{
-			final EnumMultiset<QuestKind> qdones = qgen.getDones().get(Integer.valueOf(depth));
+			final EnumMultiset<QuestKind> qdones = qgen.getDones().get(depth);
 			for (QuestKind qk : qtodos.keySet()) {
 				int[] qtracker = questsTracker.get(qk);
 				if (qtracker == null) {

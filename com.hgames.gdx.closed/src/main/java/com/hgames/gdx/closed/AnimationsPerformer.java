@@ -335,7 +335,7 @@ public class AnimationsPerformer implements IAnimationsPerformer {
 		Color tinter = null;
 
 		final HColorCenter<Color> cc = game.getColorCenter();
-		final /* @Nullable */ Level<?> level;
+		final /* @Nullable */ Level<?, ?> level;
 		if (todo instanceof IAnimation.AtomicAnimation) {
 			level = ((IAnimation.AtomicAnimation) todo).getLevel();
 		} else {
@@ -528,7 +528,7 @@ public class AnimationsPerformer implements IAnimationsPerformer {
 		}
 	}
 
-	private void put(final Level<?> level, final Coord absolute, int relativex, int relativey, Color tinter,
+	private void put(final Level<?, ?> level, final Coord absolute, int relativex, int relativey, Color tinter,
 			float delay, float duration, final /* @Nullable */ IMapCellAffector affector,
 			/* @Nullable */ Collection<Coord> skipTint, final /* @Nullable */ Runnable post) {
 		final Runnable raffector = affector == null ? null : new Runnable() {
@@ -576,7 +576,7 @@ public class AnimationsPerformer implements IAnimationsPerformer {
 	 * @param filterOrKeepOnly
 	 *            If true, filter walls out; if false keep only walls.
 	 */
-	private void handleWalls(Level<?> level, Collection<CoordNDouble> application, boolean filterOrKeepOnly) {
+	private void handleWalls(Level<?, ?> level, Collection<CoordNDouble> application, boolean filterOrKeepOnly) {
 		if (level == null)
 			return;
 		final IMapCell[][] map = level.grid.map;
@@ -605,7 +605,7 @@ public class AnimationsPerformer implements IAnimationsPerformer {
 		if (Global.OMNISCIENT)
 			/* So that effect of spell is shown */
 			return;
-		final Level<?> level = game.getCurrentLevel();
+		final Level<?, ?> level = game.getCurrentLevel();
 		if (level == null)
 			/* Cannot do */
 			return;

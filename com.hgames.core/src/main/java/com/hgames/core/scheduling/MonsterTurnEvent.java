@@ -87,7 +87,7 @@ public final class MonsterTurnEvent<I extends ILevelIdentifier, T> extends TurnE
 			return;
 
 		@SuppressWarnings("unchecked")
-		final Level<T> level = (Level<T>) animate.getLevel();
+		final Level<I, T> level = (Level<I, T>) animate.getLevel();
 		if (level == null)
 			return;
 
@@ -158,12 +158,12 @@ public final class MonsterTurnEvent<I extends ILevelIdentifier, T> extends TurnE
 	}
 
 	/**
-	 * If monster isn't flying and is on a chasm, make him fall *
+	 * If monster isn't flying and is on a chasm, make him fall
 	 * 
-	 * @return Whether the monster fall
+	 * @return Whether the monster fell
 	 */
 	private boolean handlePossibleFall() {
-		final Level<?> level = animate.getLevel();
+		final Level<?, ?> level = animate.getLevel();
 		if (level != null) {
 			final Coord finalPosition = animate.toCoord();
 			final IMapCell mc = level.grid.map[finalPosition.x][finalPosition.y];

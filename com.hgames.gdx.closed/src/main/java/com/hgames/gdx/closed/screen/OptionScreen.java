@@ -19,9 +19,9 @@ import squidpony.panel.IColoredString;
  * 
  * @author smelC
  */
-public class OptionScreen<I extends ILevelIdentifier> extends AbstractMenuScreen {
+public class OptionScreen<I extends ILevelIdentifier> extends AbstractMenuScreen<I> {
 
-	public OptionScreen(AbstractScreen.ScreenInput<Color> si) {
+	public OptionScreen(AbstractScreen.ScreenInput<I, Color> si) {
 		super(si);
 	}
 
@@ -40,7 +40,7 @@ public class OptionScreen<I extends ILevelIdentifier> extends AbstractMenuScreen
 		/* Index is consistent with order in 'buildButtonsText' */
 		final Language l = Language.values()[idx];
 		global.setLanguage(l);
-		final IPlatformDependent ipd = getIPlatformDependent();
+		final IPlatformDependent<I> ipd = getIPlatformDependent();
 		HProperties prefs = ipd.getProperties();
 		assert prefs != null;
 		prefs.setProperty(HPropertiesKeys.PREFERRED_LANGUAGE, PlatformDependent.languageForStorage(l));
@@ -56,12 +56,12 @@ public class OptionScreen<I extends ILevelIdentifier> extends AbstractMenuScreen
 	}
 
 	@Override
-	protected AbstractScreen<Color> getNext0() {
+	protected AbstractScreen<I, Color> getNext0() {
 		return new StartupScreen<I>(toScreenInput());
 	}
 
 	@Override
-	protected AbstractScreen<Color> getNextAfterResize() {
+	protected AbstractScreen<I, Color> getNextAfterResize() {
 		return new OptionScreen<I>(toScreenInput());
 	}
 

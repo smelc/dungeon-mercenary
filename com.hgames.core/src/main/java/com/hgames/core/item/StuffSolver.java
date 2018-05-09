@@ -45,7 +45,7 @@ public abstract class StuffSolver<I extends ILevelIdentifier, U, T> implements S
 		if (animate.isPlayer())
 			return true;
 		else {
-			final Level<?> level = animate.getLevel();
+			final Level<?, ?> level = animate.getLevel();
 			return level != null && level.getFovService().visibleByPlayersFOV(animate.getX(), animate.getY());
 		}
 

@@ -12,6 +12,7 @@ import com.hgames.gdx.closed.panel.ConcreteTextPanel;
 import com.hgames.gdx.closed.panel.HPanel.PanelKind;
 import com.hgames.gdx.closed.panel.HTextPanel;
 import com.hgames.rhogue.Tags;
+import com.hgames.rhogue.level.ILevelIdentifier;
 
 import squidpony.panel.IColoredString;
 
@@ -22,7 +23,7 @@ import squidpony.panel.IColoredString;
  * 
  * @author smelC
  */
-public abstract class TextScreen extends AbstractTextScreen<Color> {
+public abstract class TextScreen<I extends ILevelIdentifier> extends AbstractTextScreen<I, Color> {
 
 	protected/* @Nullable */ConcreteTextPanel ctp;
 
@@ -32,7 +33,7 @@ public abstract class TextScreen extends AbstractTextScreen<Color> {
 	 * @param si
 	 * @param text
 	 */
-	public TextScreen(AbstractScreen.ScreenInput<Color> si, List<IColoredString<Color>> text) {
+	public TextScreen(AbstractScreen.ScreenInput<I, Color> si, List<IColoredString<Color>> text) {
 		super(si, text, null);
 	}
 

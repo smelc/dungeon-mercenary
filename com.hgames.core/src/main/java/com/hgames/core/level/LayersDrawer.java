@@ -32,7 +32,7 @@ import squidpony.squidmath.Coord;
 
 class LayersDrawer<T> {
 
-	protected final Level<T> level;
+	protected final Level<?, T> level;
 
 	/** Fogs of war, by decreasing darkness */
 	protected transient List<T> fows;
@@ -47,7 +47,7 @@ class LayersDrawer<T> {
 	private transient Set<Coord> telepathyTriggers;
 	private transient CellDrawingConfiguration cellDrawingConfiguration;
 
-	LayersDrawer(Level<T> level) {
+	LayersDrawer(Level<?, T> level) {
 		this.level = level;
 	}
 

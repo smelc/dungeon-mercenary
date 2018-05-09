@@ -104,7 +104,7 @@ class ContactSpecialAttackSolver<I extends ILevelIdentifier, T> {
 				 */
 				final int nbp = toPush.size();
 				@SuppressWarnings("unchecked")
-				final Level<T> level = (Level<T>) cac.attacker.getLevel();
+				final Level<I, T> level = (Level<I, T>) cac.attacker.getLevel();
 				if (level == null) {
 					assert false;
 					return false;
@@ -218,7 +218,7 @@ class ContactSpecialAttackSolver<I extends ILevelIdentifier, T> {
 		if (!attackerCoord.isAdjacent(defenderCoord))
 			/* It should not happen, but being safe */
 			return null;
-		final Level<?> level = cac.attacker.getLevel();
+		final Level<?, ?> level = cac.attacker.getLevel();
 		if (level == null) {
 			assert false;
 			return null;

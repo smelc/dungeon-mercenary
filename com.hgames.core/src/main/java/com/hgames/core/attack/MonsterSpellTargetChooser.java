@@ -78,8 +78,8 @@ public final class MonsterSpellTargetChooser {
 			/* Defense */
 			return null;
 
-		final Level<?> l = attacker.getLevel();
-		if (l == null)
+		final Level<?, ?> level = attacker.getLevel();
+		if (level == null)
 			/* Should not happen */
 			return null;
 		/* The group to which the target must belong, or null */
@@ -96,7 +96,7 @@ public final class MonsterSpellTargetChooser {
 			}
 		}
 
-		final IMapCell[][] map = l.grid.map;
+		final IMapCell[][] map = level.grid.map;
 		final int width = map.length;
 		final int height = width == 0 ? 0 : map[0].length;
 		final Coord caster = attacker.toCoord();
@@ -128,7 +128,7 @@ public final class MonsterSpellTargetChooser {
 						if (!gk.equals(gk_))
 							continue;
 					}
-					if (forbiddenBeam(l, casterTeam, caster, next, needLOS))
+					if (forbiddenBeam(level, casterTeam, caster, next, needLOS))
 						continue;
 					if (tek != null && 0 < walker.getAttributes().getLevel(tek))
 						/* Target has this effect already. Not doing it twice. */
@@ -214,7 +214,7 @@ public final class MonsterSpellTargetChooser {
 
 		final Team atteam = attacker.getTeam();
 
-		final Level<?> level = attacker.getLevel();
+		final Level<?, ?> level = attacker.getLevel();
 		if (level == null)
 			/* Cannot do */
 			return null;
@@ -277,7 +277,7 @@ public final class MonsterSpellTargetChooser {
 
 		final Team casterTeam = attacker.getTeam();
 
-		final Level<?> level = attacker.getLevel();
+		final Level<?, ?> level = attacker.getLevel();
 		if (level == null)
 			/* Cannot do */
 			return null;
@@ -318,7 +318,7 @@ public final class MonsterSpellTargetChooser {
 
 		final Team atteam = attacker.getTeam();
 
-		final Level<?> level = attacker.getLevel();
+		final Level<?, ?> level = attacker.getLevel();
 		if (level == null)
 			/* Cannot do */
 			return null;
@@ -377,7 +377,7 @@ public final class MonsterSpellTargetChooser {
 	 * @param toAdd
 	 *            The animate to put at {@code c} after destroying it.
 	 */
-	private boolean adequateForCrumbling(Level<?> level, IMapCell mc, Coord c, IAnimate toAdd) {
+	private boolean adequateForCrumbling(Level<?, ?> level, IMapCell mc, Coord c, IAnimate toAdd) {
 		switch (mc.getMapCellKind()) {
 		case CHASM:
 		case FLOOR:
@@ -400,7 +400,7 @@ public final class MonsterSpellTargetChooser {
 	private boolean ruledOutByRadiusOrImmunityOrSomethingElse(RunicKind rk, int radius, IAnimate animate) {
 		if (0 <= radius) {
 			/* Something to check */
-			final Level<?> level = animate.getLevel();
+			final Level<?, ?> level = animate.getLevel();
 			if (level != null) {
 				/* Can check */
 				final Team team = attacker.getTeam();
@@ -471,7 +471,7 @@ public final class MonsterSpellTargetChooser {
 		if (spell.getCastDistance(attacker) < (int) Math.ceil(distance))
 			/* Too far */
 			return -1;
-		final Level<?> level = attacker.getLevel();
+		final Level<?, ?> level = attacker.getLevel();
 		assert attacked.getLevel() == level;
 		if (forbiddenBeam(level, attacker.getTeam(), ac, cc, sk.needLOS()))
 			return -1;
@@ -539,7 +539,8 @@ public final class MonsterSpellTargetChooser {
 		return pe != null && ((animate.getFullHealth() / 2) < pe.getAbsorb());
 	}
 
-	private static boolean forbiddenBeam(Level<?> level, Team casterTeam, Coord caster, Coord target, boolean needLOS) {
+	private static boolean forbiddenBeam(Level<?, ?> level, Team casterTeam, Coord caster, Coord target,
+			boolean needLOS) {
 		if (level == null)
 			return true;
 		final Coord[] line = Bresenham.line2D_(caster, target);

@@ -9,9 +9,9 @@ import com.hgames.rhogue.generation.map.flood.FloodFill;
  */
 public abstract class LevelFloodFill extends FloodFill {
 
-	protected final Level<?> level;
+	protected final Level<?, ?> level;
 
-	public LevelFloodFill(Level<?> level) {
+	public LevelFloodFill(Level<?, ?> level) {
 		super(level.getWidth(), level.getHeight());
 		this.level = level;
 	}

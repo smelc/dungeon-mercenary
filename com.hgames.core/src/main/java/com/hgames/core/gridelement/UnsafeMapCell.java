@@ -121,7 +121,7 @@ public class UnsafeMapCell {
 		return getWalker(mc) != null;
 	}
 
-	public static boolean noBarrel(Level<?> level, Zone zone) {
+	public static boolean noBarrel(Level<?, ?> level, Zone zone) {
 		for (Coord c : zone) {
 			if (hasBarrel(level.getMapCellAt(c)))
 				return false;
@@ -129,7 +129,7 @@ public class UnsafeMapCell {
 		return true;
 	}
 
-	public static boolean noItem(Level<?> level, Zone zone) {
+	public static boolean noItem(Level<?, ?> level, Zone zone) {
 		for (Coord c : zone) {
 			if (hasItem(level.getMapCellAt(c)))
 				return false;

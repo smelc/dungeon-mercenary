@@ -33,15 +33,15 @@ import squidpony.squidmath.Coord;
 public abstract class ThingTeleporter<I extends ILevelIdentifier, T, U extends Fiddled> {
 
 	protected final Game<I, T> game;
-	protected final Level<T> level;
+	protected final Level<I, T> level;
 	protected final IAttackSolver toPourInto;
-	protected final LightLevelPlacement placement;
+	protected final LightLevelPlacement<I> placement;
 
-	protected ThingTeleporter(Game<I, T> game, Level<T> level, IAttackSolver toPourInto) {
+	protected ThingTeleporter(Game<I, T> game, Level<I, T> level, IAttackSolver toPourInto) {
 		this.game = game;
 		this.level = level;
 		this.toPourInto = toPourInto;
-		this.placement = new LightLevelPlacement(game, level);
+		this.placement = new LightLevelPlacement<I>(game, level);
 	}
 
 	/**
@@ -131,7 +131,7 @@ public abstract class ThingTeleporter<I extends ILevelIdentifier, T, U extends F
 	public static abstract class FloorTeleporter<I extends ILevelIdentifier, T, U extends Fiddled>
 			extends ThingTeleporter<I, T, U> {
 
-		protected FloorTeleporter(Game<I, T> game, Level<T> level, IAttackSolver toPourInto) {
+		protected FloorTeleporter(Game<I, T> game, Level<I, T> level, IAttackSolver toPourInto) {
 			super(game, level, toPourInto);
 		}
 

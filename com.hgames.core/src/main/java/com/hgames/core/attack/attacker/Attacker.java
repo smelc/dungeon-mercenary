@@ -49,7 +49,7 @@ public final class Attacker implements IAttacker {
 		 * @param attacker
 		 * @return {@code attacker}'s level, if can be obtained.
 		 */
-		public static /* @Nullable */ Level<?> getLevel(IAttacker attacker) {
+		public static /* @Nullable */ Level<?, ?> getLevel(IAttacker attacker) {
 			if (attacker == null)
 				return null;
 			switch (attacker.getAttackerKind()) {

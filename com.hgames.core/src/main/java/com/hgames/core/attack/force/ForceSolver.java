@@ -124,7 +124,7 @@ public abstract class ForceSolver<I extends ILevelIdentifier, T> extends IAttack
 			/* Doesn't trigger */
 			return false;
 
-		final Level<?> lvl = dealer.getLevel();
+		final Level<?, ?> lvl = dealer.getLevel();
 		final IMapCell[][] map = lvl.grid.map;
 		final Coord dealerCoord = dealer.toCoord();
 		Coord hcoord = affectedCoord;
@@ -284,7 +284,7 @@ public abstract class ForceSolver<I extends ILevelIdentifier, T> extends IAttack
 					assert location != null;
 					if (location != null) {
 						@SuppressWarnings("unchecked")
-						final Level<T> level = (Level<T>) attacker.getLevel();
+						final Level<I, T> level = (Level<I, T>) attacker.getLevel();
 						explodeBarrelAt(level, location, bk, true);
 					}
 				}
@@ -317,7 +317,7 @@ public abstract class ForceSolver<I extends ILevelIdentifier, T> extends IAttack
 
 		if (!flyer.isDead()) {
 			@SuppressWarnings("unchecked")
-			final Level<T> flevel = (Level<T>) flyer.getLevel();
+			final Level<I, T> flevel = (Level<I, T>) flyer.getLevel();
 			final IMapCell dmc = flevel.grid.getCellAt(dest);
 			switch (dmc.getMapCellKind()) {
 			case CHASM:
@@ -339,7 +339,7 @@ public abstract class ForceSolver<I extends ILevelIdentifier, T> extends IAttack
 				//$FALL-THROUGH$
 			case FLOOR:
 				@SuppressWarnings("unchecked")
-				final Level<T> level = (Level<T>) attacker.getLevel();
+				final Level<I, T> level = (Level<I, T>) attacker.getLevel();
 				level.move(game, flyer, dest);
 				break;
 			case WALL:
@@ -358,7 +358,7 @@ public abstract class ForceSolver<I extends ILevelIdentifier, T> extends IAttack
 	private void solveBarrelOrItemFlight(Coord src, int effectiveFlyingDistance, Affected flyer,
 			/* @Nullable */ ForceBlocker blocker_, Coord dest, Direction flyingDirection) {
 		@SuppressWarnings("unchecked")
-		final Level<T> level = (Level<T>) attacker.getLevel();
+		final Level<I, T> level = (Level<I, T>) attacker.getLevel();
 		if (level == null) {
 			assert false;
 			return;
@@ -415,7 +415,7 @@ public abstract class ForceSolver<I extends ILevelIdentifier, T> extends IAttack
 			blocker = null;
 			break;
 		case FLOOR:
-			final LightLevelPlacement placement = new LightLevelPlacement(game, level);
+			final LightLevelPlacement<?> placement = new LightLevelPlacement<I>(game, level);
 			Coord finally_ = dest;
 			loop: while (!finally_.equals(src)) {
 				final PlacementResult placed = placeBarrelOrItemAt(placement, finally_, toAdd);
@@ -483,7 +483,8 @@ public abstract class ForceSolver<I extends ILevelIdentifier, T> extends IAttack
 	 * @param dst
 	 * @return
 	 */
-	private boolean makeItemOrBarrelFallToNextLevel(Level<T> level, Coord src, Movable m, Fiddled fiddled, Coord dst) {
+	private boolean makeItemOrBarrelFallToNextLevel(Level<I, T> level, Coord src, Movable m, Fiddled fiddled,
+			Coord dst) {
 		switch (m.getMovableKind()) {
 		case ANIMATE:
 			assert false;
@@ -514,7 +515,7 @@ public abstract class ForceSolver<I extends ILevelIdentifier, T> extends IAttack
 	 *            {@code toAdd}).
 	 * @param toAdd
 	 */
-	private PlacementResult placeBarrelOrItemAt(LightLevelPlacement placement, Coord at, Movable toAdd) {
+	private PlacementResult placeBarrelOrItemAt(LightLevelPlacement<?> placement, Coord at, Movable toAdd) {
 		switch (toAdd.getMovableKind()) {
 		case ANIMATE:
 			Global.errLog(Tags.GAME, "Not expecting a " + toAdd.getMovableKind() + " kind here");

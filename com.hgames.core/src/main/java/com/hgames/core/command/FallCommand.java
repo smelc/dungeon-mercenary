@@ -16,7 +16,7 @@ public class FallCommand extends AbstractCommand {
 
 	@Override
 	protected <I extends ILevelIdentifier, T> void execute0(Game<I, T> game, IAnimate player) {
-		final IGameMoveService<T> moveService = game.getMoveService();
+		final IGameMoveService<I, T> moveService = game.getMoveService();
 		moveService.jumpToNextLevel(player, player.toCoord());
 	}
 

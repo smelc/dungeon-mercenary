@@ -32,7 +32,7 @@ public class GDXShapeDrawer implements IShapeDrawer {
 		final float x;
 		final float y;
 		if (mapRelative) {
-			final Level<Color> level = game.getCurrentLevel();
+			final Level<?, Color> level = game.getCurrentLevel();
 			if (level == null)
 				/* Cannot do */
 				return;

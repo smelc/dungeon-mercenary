@@ -22,16 +22,16 @@ import squidpony.squidmath.IRNG;
 /**
  * @author smelC
  */
-final class LevelAddService<T> implements ILevelAddService<T> {
+final class LevelAddService<I extends ILevelIdentifier, T> implements ILevelAddService<I, T> {
 
-	private final Level<T> level;
+	private final Level<I, T> level;
 
-	LevelAddService(Level<T> level) {
+	LevelAddService(Level<I, T> level) {
 		this.level = level;
 	}
 
 	@Override
-	public <I extends ILevelIdentifier> /* @Nullable */ Coord addAnimateCloseToOrAtRandomLocation(Game<I, T> game,
+	public /* @Nullable */ Coord addAnimateCloseToOrAtRandomLocation(Game<I, T> game,
 			boolean initial, IRNG stable,
 			IAnimate animate, Coord where) {
 		Coord put = addAnimateElementAtOrFallback(game, initial, animate, where, stable, Direction.OUTWARDS, false);
@@ -41,7 +41,7 @@ final class LevelAddService<T> implements ILevelAddService<T> {
 	}
 
 	@Override
-	public <I extends ILevelIdentifier> /* @Nullable */ Coord addAnimateElementAtOrFallback(
+	public /* @Nullable */ Coord addAnimateElementAtOrFallback(
 			/* @Nullable */ Game<I, T> game, boolean initial,
 			IAnimate ae, Coord c, IRNG stable, /* @Nullable */ Collection<? extends Coord> alts,
 			boolean checkForbiddenPlacement, boolean dry) {
@@ -59,7 +59,7 @@ final class LevelAddService<T> implements ILevelAddService<T> {
 	}
 
 	@Override
-	public <I extends ILevelIdentifier> Coord addAnimateElementAtOrFallback(/* @Nullable */ Game<I, T> game,
+	public Coord addAnimateElementAtOrFallback(/* @Nullable */ Game<I, T> game,
 			boolean initial, IAnimate ae, Coord c,
 			IRNG stable, Direction[] alts, boolean dry) {
 		Coord put = addAnimateElementAt(game, initial, ae, c, alts, dry);
@@ -69,7 +69,7 @@ final class LevelAddService<T> implements ILevelAddService<T> {
 	}
 
 	@Override
-	public <I extends ILevelIdentifier> /* @Nullable */ Coord addAnimateElementAt(/* @Nullable */ Game<I, T> game,
+	public /* @Nullable */ Coord addAnimateElementAt(/* @Nullable */ Game<I, T> game,
 			boolean initial, IAnimate ae,
 			Coord c, /* @Nullable */ Direction[] alts, boolean dry) {
 		/* Try 'c' exactly */
@@ -99,7 +99,7 @@ final class LevelAddService<T> implements ILevelAddService<T> {
 	}
 
 	@Override
-	public <I extends ILevelIdentifier> /* @Nullable */ Coord addAnimateElementAtRandomLocation(
+	public /* @Nullable */ Coord addAnimateElementAtRandomLocation(
 			/* @Nullable */ Game<I, T> game, boolean initial,
 			IAnimate ae, IRNG detail, boolean dry) {
 		final List<Coord> possibles = level.getWalkables(ae.getMonsterKind().toMoverKind());
@@ -119,7 +119,7 @@ final class LevelAddService<T> implements ILevelAddService<T> {
 		if (bound == 0)
 			return 0;
 		int result = 0;
-		final LevelPlacement placement = new LevelPlacement(level, null, stable, detail);
+		final LevelPlacement<I> placement = new LevelPlacement<I>(level, null, stable, detail);
 		for (int i = 0; i < bound; ++i) {
 			final BarrelNCoord bnc = barrels.get(i);
 			final boolean placed = placement.getBarrels().placeBarrel(pool, level.mandatoryPath, bnc.bk, bnc.c,
@@ -131,7 +131,7 @@ final class LevelAddService<T> implements ILevelAddService<T> {
 
 	@Override
 	public boolean addBarrelCloseTo(IRNG stable, IRNG detail, BarrelKind bk, Coord where, boolean dry) {
-		final LightLevelPlacement placement = new LightLevelPlacement(level, null, stable, detail);
+		final LightLevelPlacement<I> placement = new LightLevelPlacement<I>(level, null, stable, detail);
 		boolean placed = placement.placeBarrel(null, where, bk, dry);
 		if (placed)
 			return true;
@@ -150,7 +150,7 @@ final class LevelAddService<T> implements ILevelAddService<T> {
 		if (bound == 0)
 			return 0;
 		int result = 0;
-		final LevelPlacement placement = new LevelPlacement(level, null, stable, detail);
+		final LevelPlacement<I> placement = new LevelPlacement<I>(level, null, stable, detail);
 		for (int i = 0; i < bound; ++i) {
 			final ItemNCoord bnc = items.get(i);
 			final boolean placed = placement.placeItem(pool, bnc.item, bnc.coord, checkForbiddenPlacement, strategy,
@@ -161,7 +161,7 @@ final class LevelAddService<T> implements ILevelAddService<T> {
 	}
 
 	@Override
-	public <I extends ILevelIdentifier> int addGroupAt(Game<I, T> game, Coord center, boolean shuffle,
+	public int addGroupAt(Game<I, T> game, Coord center, boolean shuffle,
 			/* @Nullable */ Direction[] around,
 			boolean initial, /* @Nullable */ List<IAnimate> animates, /* @Nullable */ MoverKind movek_, int nbAnimates,
 			/* @Nullable */ Collection<Coord> acc, boolean dry) {
@@ -234,7 +234,7 @@ final class LevelAddService<T> implements ILevelAddService<T> {
 
 	@Override
 	public boolean addItemCloseTo(IRNG stable, IRNG detail, Item item, Coord destination, boolean dry) {
-		final LightLevelPlacement placement = new LightLevelPlacement(level, null, stable, detail);
+		final LightLevelPlacement<I> placement = new LightLevelPlacement<I>(level, null, stable, detail);
 		boolean placed = placement.placeItem(destination, item, dry);
 		if (placed)
 			return true;
@@ -258,7 +258,7 @@ final class LevelAddService<T> implements ILevelAddService<T> {
 		return mc != null && mc.canPutAnimate(initial, movek, false);
 	}
 
-	private <I extends ILevelIdentifier> void notifyPlacement(Game<I, T> game, IAnimate ae) {
+	private void notifyPlacement(Game<I, T> game, IAnimate ae) {
 		level.getEventHandler().postPlacement(game, ae, ae.toCoord(), true);
 	}
 }

@@ -379,7 +379,7 @@ public interface IAttackSolver extends ISkeletalSolver {
 			infos.addAll(others);
 		}
 
-		public void explodeBarrelAt(Level<T> barrelLevel, Coord where, BarrelKind bk, boolean writeAsap) {
+		public void explodeBarrelAt(Level<I, T> barrelLevel, Coord where, BarrelKind bk, boolean writeAsap) {
 			if (bk.isExplosive())
 				/* May explode nearby barrels */
 				/* Cannot honor 'writeAsap' */
@@ -408,7 +408,7 @@ public interface IAttackSolver extends ISkeletalSolver {
 			}
 		}
 
-		public void burnStuffDown(Level<?> doorLevel, Coord c, BurntKind bk, boolean writeAsap) {
+		public void burnStuffDown(Level<?, ?> doorLevel, Coord c, BurntKind bk, boolean writeAsap) {
 			switch (bk) {
 			case DOOR:
 				burnDoorDown(doorLevel, c, writeAsap);
@@ -433,7 +433,7 @@ public interface IAttackSolver extends ISkeletalSolver {
 						if (a.isPlayer())
 							isAttackerVisible = Boolean.TRUE;
 						else {
-							final Level<?> l = a.getLevel();
+							final Level<?, ?> l = a.getLevel();
 							final ILevelFovService fov = l.getFovService();
 							isAttackerVisible = Boolean
 									.valueOf(l != null && fov.visibleByPlayersFOV(a.getX(), a.getY()));
@@ -596,7 +596,7 @@ public interface IAttackSolver extends ISkeletalSolver {
 		 * @param level
 		 *            The door's level
 		 */
-		private void burnDoorDown(Level<?> level, Coord c, boolean writeAsap) {
+		private void burnDoorDown(Level<?, ?> level, Coord c, boolean writeAsap) {
 			final boolean done = burnDoorDown0(level, c, writeAsap);
 			if (!done) {
 				Global.infoLog(Tags.GAME, "I though there would be a door to burn down at " + c
@@ -604,7 +604,7 @@ public interface IAttackSolver extends ISkeletalSolver {
 			}
 		}
 
-		private boolean burnDoorDown0(Level<?> level, Coord c, boolean writeAsap) {
+		private boolean burnDoorDown0(Level<?, ?> level, Coord c, boolean writeAsap) {
 			if (level == null)
 				return false;
 			final IMapCell mc = level.getMapCellAt(c);
@@ -637,7 +637,7 @@ public interface IAttackSolver extends ISkeletalSolver {
 			throw Utils.newUnmatchedMapCellKind(mc);
 		}
 
-		private void burnItemDown(Level<?> level, Coord c, boolean writeAsap) {
+		private void burnItemDown(Level<?, ?> level, Coord c, boolean writeAsap) {
 			final boolean done = burnItemDown0(level, c, writeAsap);
 			if (!done) {
 				Global.infoLog(Tags.GAME, "I though there would be a door to burn down at " + c
@@ -645,7 +645,7 @@ public interface IAttackSolver extends ISkeletalSolver {
 			}
 		}
 
-		private boolean burnItemDown0(Level<?> level, Coord c, boolean writeAsap) {
+		private boolean burnItemDown0(Level<?, ?> level, Coord c, boolean writeAsap) {
 			if (level == null)
 				return false;
 			final IMapCell mc = level.getMapCellAt(c);
@@ -680,7 +680,7 @@ public interface IAttackSolver extends ISkeletalSolver {
 			throw Utils.newUnmatchedMapCellKind(mc);
 		}
 
-		private void burnParchmentDown(Level<?> parchmentLevel, Coord c, boolean writeAsap) {
+		private void burnParchmentDown(Level<?, ?> parchmentLevel, Coord c, boolean writeAsap) {
 			if (parchmentLevel == null) {
 				assert false;
 				return;

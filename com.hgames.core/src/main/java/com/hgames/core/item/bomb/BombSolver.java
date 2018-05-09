@@ -23,10 +23,10 @@ import squidpony.squidmath.Coord;
 /**
  * @author smelC
  * 
- * @param <U>
+ * @param <T>
  *            The type of color
  */
-public abstract class BombSolver<I extends ILevelIdentifier, U> extends ThrowableItemSolver<I, U, Bomb> {
+public abstract class BombSolver<I extends ILevelIdentifier, T> extends ThrowableItemSolver<I, T, Bomb> {
 
 	protected final IAnimate planter;
 	protected final BombActionKind bak;
@@ -38,7 +38,7 @@ public abstract class BombSolver<I extends ILevelIdentifier, U> extends Throwabl
 	 * @param item
 	 * @param bak
 	 */
-	public BombSolver(Game<I, U> game, IAnimate planter, Bomb item, BombActionKind bak,
+	public BombSolver(Game<I, T> game, IAnimate planter, Bomb item, BombActionKind bak,
 			boolean shouldSuggestPanelShortcut) {
 		super(game, planter, item, shouldSuggestPanelShortcut);
 		this.planter = planter;
@@ -50,8 +50,9 @@ public abstract class BombSolver<I extends ILevelIdentifier, U> extends Throwabl
 		switch (bak) {
 		case ACTIVATE:
 			final Coord where = ae.toCoord();
-			final Level<?> dst = planter.getLevel();
-			final LightLevelPlacement placement = new LightLevelPlacement(game, dst);
+			@SuppressWarnings("unchecked")
+			final Level<I, T> level = (Level<I, T>) planter.getLevel();
+			final LightLevelPlacement<I> placement = new LightLevelPlacement<I>(game, level);
 			final Bomb clone = (Bomb) toPutOnFloorWhenDropping();
 			final PlacementResult canDropAt = canDropAt(placement, where, clone, false, true);
 			switch (canDropAt) {
@@ -69,9 +70,7 @@ public abstract class BombSolver<I extends ILevelIdentifier, U> extends Throwabl
 			case PLACED:
 				/* We're doing it! */
 				clone.activate(where, false);
-				@SuppressWarnings("unchecked")
-				final Level<U> level = (Level<U>) planter.getLevel();
-				game.getScheduler().schedule(new BombOrBarrelEvent<I, U>(game, level, clone));
+				game.getScheduler().schedule(new BombOrBarrelEvent<I, T>(game, level, clone));
 				/* To turn off possible suggestion of 'drop' shortcut */
 				shouldSuggestPanelShortcut = false;
 				/* Will reuse 'clone' */

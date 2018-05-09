@@ -78,6 +78,7 @@ import com.hgames.core.player.PrePlayerTurn;
 import com.hgames.core.scheduling.IEvent;
 import com.hgames.core.scheduling.Scheduler;
 import com.hgames.core.team.Team;
+import com.hgames.core.title.Title;
 import com.hgames.lib.collection.array.ArrayBuilder;
 import com.hgames.lib.collection.list.Lists;
 import com.hgames.lib.color.IColor;
@@ -120,25 +121,25 @@ public abstract class Game<I extends ILevelIdentifier, T> extends IGame.Skeletal
 	 */
 	protected final IRNG stable;
 
-	protected final LevelGenerator<T> lg;
+	protected final LevelGenerator<I, T> lg;
 
 	protected final AchievementsAndHighScoresCenter ac;
 
 	protected MapPanels<T> map;
 
-	protected transient GameLevelService<T> levelService;
+	protected transient GameLevelService<I, T> levelService;
 
 	/** The level of the players, and the levels before and after them */
-	protected final Set<Level<T>> toSchedule = new HashSet<Level<T>>();
+	protected final Set<Level<I, T>> toSchedule = new HashSet<Level<I, T>>();
 
 	protected final transient GameExtras<T> extras;
 
-	public final PrePlayerTurn<T> ppt;
+	public final PrePlayerTurn<I, T> ppt;
 
 	protected transient /* @Nullable */ PathChoosingMode throwMode;
 
-	private final transient GameMoveService<?, T> moveService;
-	private final transient GameSolveService<?, T> solveService;
+	private final transient GameMoveService<I, T> moveService;
+	private final transient GameSolveService<I, T> solveService;
 
 	/**
 	 * @param gi
@@ -146,14 +147,14 @@ public abstract class Game<I extends ILevelIdentifier, T> extends IGame.Skeletal
 	 *            Non-{@code null} if the game is loading a save.
 	 * @throws UnbuildableLevel
 	 */
-	protected Game(GameInput<T> gi, /* @Nullable */Save<T> save) throws UnbuildableLevel {
-		super(save == null ? new Scheduler() : save.scheduler, gi.stable, gi.players,
+	protected Game(GameInput<I, T> gi, /* @Nullable */Save<I, T> save) throws UnbuildableLevel {
+		super(gi.title, save == null ? new Scheduler() : save.scheduler, gi.stable, gi.players,
 				save == null ? null : save.pstates);
 
 		this.ac = gi.ac;
-		this.ppt = new PrePlayerTurn<T>(this);
+		this.ppt = new PrePlayerTurn<I, T>(this);
 		this.extras = new GameExtras<T>(this, save == null ? 0 : save.score);
-		this.levelService = new GameLevelService<T>(this);
+		this.levelService = new GameLevelService<I, T>(this);
 		this.moveService = new GameMoveService<I, T>(this, save);
 		this.solveService = new GameSolveService<I, T>(this);
 
@@ -184,11 +185,13 @@ public abstract class Game<I extends ILevelIdentifier, T> extends IGame.Skeletal
 		this.lg = save == null ? gi.lg : save.lg;
 		assert this.lg.isInitialized();
 
+		final I firstIdent = gi.title.getFirst();
+
 		if (save == null) {
 			/* Create the first level */
-			colorCenter.setLevelColors(lg.getGridColors(Level.STARTING_DEPTH));
-			final LevelInput<T> li = buildLevelInput(Level.STARTING_DEPTH);
-			final Level<T> first = new Level<T>(li, lg, stable, global.detailRNG, Level.STARTING_DEPTH);
+			colorCenter.setLevelColors(lg.getGridColors(firstIdent));
+			final LevelInput<I, T> li = buildLevelInput(gi.title.getFirst());
+			final Level<I, T> first = new Level<I, T>(li, lg, stable, global.detailRNG, firstIdent);
 			todoAfterLevelCreation(first);
 			final int nbp = players.size();
 			/* Place players next to the arch/upward stair */
@@ -203,7 +206,7 @@ public abstract class Game<I extends ILevelIdentifier, T> extends IGame.Skeletal
 			}
 		} else {
 			levelService.putAll(save.depthToLevel);
-			final Level<T> current = getCurrentLevel();
+			final Level<I, T> current = getCurrentLevel();
 			colorCenter.setLevelColors(lg.getGridColors(current.getIdentifier()));
 			/*
 			 * Reinitialize the current level. Note that the level may not require
@@ -218,23 +221,21 @@ public abstract class Game<I extends ILevelIdentifier, T> extends IGame.Skeletal
 			 * I prefer to reinitialize adjacent levels here, to have the invariant that
 			 * levels to schedule are always initialized.
 			 */
-			if (Level.STARTING_DEPTH < current.getIdentifier()) {
-				/* Reinitialize previous level */
-				final Level<T> prev = levelService.getLevelAtDepth(Integer.valueOf(current.getIdentifier() - 1));
-				if (prev != null) {
-					prev.reinit(buildReinitLevelInput(prev), players, stable, global.detailRNG);
-					toSchedule.add(prev);
-					// (A)
-				}
+			/* Reinitialize previous level */
+			@SuppressWarnings("unchecked")
+			final Level<I, T> prev = levelService.getLevelAtDepth((I) current.getIdentifier().getPrevious());
+			if (prev != null) {
+				prev.reinit(buildReinitLevelInput(prev), players, stable, global.detailRNG);
+				toSchedule.add(prev);
+				// (A)
 			}
-			if (current.getIdentifier() < Level.MAX_DEPTH) {
-				/* Reinitialize next level */
-				final Level<T> next = levelService.getLevelAtDepth(Integer.valueOf(current.getIdentifier() + 1));
-				if (next != null) {
-					next.reinit(buildReinitLevelInput(next), players, stable, global.detailRNG);
-					toSchedule.add(next);
-					// (A)
-				}
+			/* Reinitialize next level */
+			@SuppressWarnings("unchecked")
+			final Level<I, T> next = levelService.getLevelAtDepth((I) current.getIdentifier().getNext());
+			if (next != null) {
+				next.reinit(buildReinitLevelInput(next), players, stable, global.detailRNG);
+				toSchedule.add(next);
+				// (A)
 			}
 		}
 	}
@@ -332,7 +333,7 @@ public abstract class Game<I extends ILevelIdentifier, T> extends IGame.Skeletal
 				if (move && !dry) {
 					/* Happens when a dash bumps into a wall */
 					@SuppressWarnings("unchecked")
-					final Level<T> current = (Level<T>) element.getLevel();
+					final Level<I, T> current = (Level<I, T>) element.getLevel();
 					if (current == null)
 						Global.log(Tags.GAME, "Seeing a null Level during a move", true);
 					else
@@ -363,7 +364,7 @@ public abstract class Game<I extends ILevelIdentifier, T> extends IGame.Skeletal
 			final CanGoMoveResolution cgmr = (CanGoMoveResolution) imr;
 			final Coord dest = cgmr.dest;
 			@SuppressWarnings("unchecked")
-			final Level<T> current = (Level<T>) element.getLevel();
+			final Level<I, T> current = (Level<I, T>) element.getLevel();
 			/* If stuff is added here, GameMoveService::swap must be completed too */
 			pickItemOrTriggerTrapIfAny(current, element, cgmr.iot, dest, dry);
 			openLockedDoorIfAny(current, current.getMapCellAt(dest), element, dest, dry);
@@ -435,7 +436,7 @@ public abstract class Game<I extends ILevelIdentifier, T> extends IGame.Skeletal
 	 * @param coord
 	 *            Where {@code iot} is.
 	 */
-	void pickItemOrTriggerTrapIfAny(Level<T> level, IAnimate animate, ItemOrTrap iot, Coord coord, boolean dry) {
+	void pickItemOrTriggerTrapIfAny(Level<I, T> level, IAnimate animate, ItemOrTrap iot, Coord coord, boolean dry) {
 		if (dry || iot == null)
 			return;
 		if (iot.isItem()) {
@@ -468,7 +469,7 @@ public abstract class Game<I extends ILevelIdentifier, T> extends IGame.Skeletal
 	 *            yet)
 	 * @param dry
 	 */
-	private void openLockedDoorIfAny(Level<T> current, IMapCell mc, IAnimate element, Coord coord, boolean dry) {
+	private void openLockedDoorIfAny(Level<I, T> current, IMapCell mc, IAnimate element, Coord coord, boolean dry) {
 		switch (mc.getMapCellKind()) {
 		case CHASM:
 		case WALL:
@@ -508,7 +509,8 @@ public abstract class Game<I extends ILevelIdentifier, T> extends IGame.Skeletal
 		for (IAnimate killed : ias.getKills())
 			solveKill(attacker, killed);
 
-		final /* @Nullable */ Level<?> level = Attacker.Util.getLevel(attacker);
+		@SuppressWarnings("unchecked")
+		final /* @Nullable */ Level<I, ?> level = (Level<I, ?>) Attacker.Util.getLevel(attacker);
 		if (level != null) {
 			final List<Spatter> spatters = ias.getSpatter();
 			final int size = spatters.size();
@@ -526,7 +528,7 @@ public abstract class Game<I extends ILevelIdentifier, T> extends IGame.Skeletal
 
 		{
 			@SuppressWarnings("unchecked")
-			final Level<T> kl = (Level<T>) killed.getLevel();
+			final Level<I, T> kl = (Level<I, T>) killed.getLevel();
 			if (kl == null)
 				Global.errLog(Tags.GAME, "Killed animate: " + killed + " has no level. This isn't good.");
 			else
@@ -611,7 +613,7 @@ public abstract class Game<I extends ILevelIdentifier, T> extends IGame.Skeletal
 	@Override
 	public final void putMapsOnScreen(DrawOptions opts) {
 		@SuppressWarnings("unchecked")
-		final Level<T> current = (Level<T>) opts.level;
+		final Level<I, T> current = (Level<I, T>) opts.level;
 		if (current == null)
 			/* Sorry */
 			return;
@@ -705,7 +707,7 @@ public abstract class Game<I extends ILevelIdentifier, T> extends IGame.Skeletal
 	 */
 	public abstract void handleWinOrLose(IWinOrLose winOrLoose);
 
-	public abstract void flyToInventory(Level<?> current, Coord src, Item item);
+	public abstract void flyToInventory(Level<I, ?> current, Coord src, Item item);
 
 	/**
 	 * @param element
@@ -747,8 +749,8 @@ public abstract class Game<I extends ILevelIdentifier, T> extends IGame.Skeletal
 
 	@SuppressWarnings("unchecked")
 	@Override
-	public final/* @Nullable */Level<T> getCurrentLevel() {
-		return (Level<T>) getPlayerService().getPlayers(false).get(0).getLevel();
+	public final/* @Nullable */Level<I, T> getCurrentLevel() {
+		return (Level<I, T>) getPlayerService().getPlayers(false).get(0).getLevel();
 	}
 
 	@Override
@@ -757,12 +759,12 @@ public abstract class Game<I extends ILevelIdentifier, T> extends IGame.Skeletal
 	}
 
 	@Override
-	public GameLevelService<T> getLevelService() {
+	public GameLevelService<I, T> getLevelService() {
 		return levelService;
 	}
 
 	@Override
-	public IGameMoveService<T> getMoveService() {
+	public IGameMoveService<I, T> getMoveService() {
 		return moveService;
 	}
 
@@ -804,7 +806,7 @@ public abstract class Game<I extends ILevelIdentifier, T> extends IGame.Skeletal
 	public abstract /* @Nullable */ String getSpellCastingShortcut(Spell spell);
 
 	@Override
-	public boolean isBeingScheduled(Level<?> level) {
+	public boolean isBeingScheduled(Level<I, ?> level) {
 		return toSchedule.contains(level);
 	}
 
@@ -815,12 +817,12 @@ public abstract class Game<I extends ILevelIdentifier, T> extends IGame.Skeletal
 	public abstract boolean throwPotion(IAnimate monster, Potion potion, IAnimate target);
 
 	@Override
-	public Save<T> toSave() {
-		return new Save<T>(Global.VERSION, lg, stable.toSerializable(), scheduler, getPlayerService().getStates(),
+	public Save<I, T> toSave() {
+		return new Save<I, T>(Global.VERSION, lg, stable.toSerializable(), scheduler, getPlayerService().getStates(),
 				levelService.getSavedState(), extras.getScore(), moveService.getToAddToNewDepth());
 	}
 
-	void todoAfterLevelCreation(Level<T> level) {
+	void todoAfterLevelCreation(Level<I, T> level) {
 		levelService.put(level.getIdentifier(), level);
 		final boolean added = toSchedule.add(level);
 
@@ -832,7 +834,7 @@ public abstract class Game<I extends ILevelIdentifier, T> extends IGame.Skeletal
 
 	protected List<InRightPartElement> getToPutInStatusPanelRightPart(IAnimate player) {
 		@SuppressWarnings("unchecked")
-		final Level<T> current = (Level<T>) player.getLevel();
+		final Level<?, T> current = (Level<?, T>) player.getLevel();
 		if (current == null)
 			return Collections.emptyList();
 
@@ -899,10 +901,10 @@ public abstract class Game<I extends ILevelIdentifier, T> extends IGame.Skeletal
 		return list;
 	}
 
-	protected ReinitLevelInput<T> buildReinitLevelInput(Level<T> toReinit) {
+	protected ReinitLevelInput<I, T> buildReinitLevelInput(Level<I, T> toReinit) {
 		final int width = toReinit.getWidth();
 		final int height = toReinit.getHeight();
-		return new Level.ReinitLevelInput<T>(global, ab, colorCenter, buildFreshLayers(width, height),
+		return new Level.ReinitLevelInput<I, T>(getTitle(), global, ab, colorCenter, buildFreshLayers(width, height),
 				buildFreshColorArray(width, height, false));
 	}
 
@@ -912,12 +914,13 @@ public abstract class Game<I extends ILevelIdentifier, T> extends IGame.Skeletal
 	 * @throws UnbuildableLevel
 	 */
 	/* If this method is changed, change buildReinitLevelInput too */
-	protected LevelInput<T> buildLevelInput(int depth) throws UnbuildableLevel {
+	protected LevelInput<I, T> buildLevelInput(I depth) throws UnbuildableLevel {
 		final ILevelBuildingInstructions instructions = lg.getBuildingInstructions(global.pool, depth);
 		final Dungeon dungeon = instructions.getDungeonPrepper().getDungeon();
 		final int width = dungeon.getWidth();
 		final int height = dungeon.getHeight();
-		return new Level.LevelInput<T>(global, ab, colorCenter, buildFreshLayers(width, height), width, height,
+		return new Level.LevelInput<I, T>(getTitle(), global, ab, colorCenter, buildFreshLayers(width, height), width,
+				height,
 				instructions);
 	}
 
@@ -931,7 +934,7 @@ public abstract class Game<I extends ILevelIdentifier, T> extends IGame.Skeletal
 
 	protected abstract void increasePerlinCounter(float delta);
 
-	public abstract void flyFromInventory(Level<?> current, Item item, Coord dst);
+	public abstract void flyFromInventory(Level<?, ?> current, Item item, Coord dst);
 
 	/**
 	 * @param src
@@ -1025,7 +1028,7 @@ public abstract class Game<I extends ILevelIdentifier, T> extends IGame.Skeletal
 	 * @param dir
 	 *            the direction to go from {@code src} to {@code dest}
 	 */
-	private void pullOrPushBarrels(Level<T> current, Coord src, List<Coord> barrels, Coord dest, boolean pullOrPush,
+	private void pullOrPushBarrels(Level<I, T> current, Coord src, List<Coord> barrels, Coord dest, boolean pullOrPush,
 			Direction dir) {
 		if (barrels == null || barrels.isEmpty())
 			return;
@@ -1040,7 +1043,7 @@ public abstract class Game<I extends ILevelIdentifier, T> extends IGame.Skeletal
 		 * already).
 		 */
 
-		final IEventHandler<T> eventHandler = current.getEventHandler();
+		final IEventHandler<I, T> eventHandler = current.getEventHandler();
 
 		final int nbb = barrels.size();
 		loop: for (int i = pullOrPush ? 0 : nbb - 1; pullOrPush ? i < nbb : 0 <= i;) {
@@ -1076,7 +1079,9 @@ public abstract class Game<I extends ILevelIdentifier, T> extends IGame.Skeletal
 						break loop;
 					case CHASM:
 						final BarrelNCoord bnc = new BarrelNCoord(sbk, barrelDest);
-						final Level<?> existing = moveService.addToNewDepth(current.getIdentifier() + 1, bnc);
+						@SuppressWarnings("unchecked")
+						final I nextID = (I) current.getIdentifier().getNext();
+						final Level<?, ?> existing = moveService.addToNewDepth(nextID, bnc);
 						if (existing != null) {
 							/*
 							 * Add the fallen barrels to the next level right away
@@ -1112,7 +1117,7 @@ public abstract class Game<I extends ILevelIdentifier, T> extends IGame.Skeletal
 				sizeManager.getVisibleVerticalCellsOfMap(levelHeight));
 	}
 
-	private <U> boolean hasVisibleMapSize(Level<?> current, U[][] objs) {
+	private <U> boolean hasVisibleMapSize(Level<?, ?> current, U[][] objs) {
 		final int width = sizeManager.getVisibleHorizontalCellsOfMap(current.getWidth());
 		final int height = sizeManager.getVisibleVerticalCellsOfMap(current.getHeight());
 
@@ -1134,8 +1139,9 @@ public abstract class Game<I extends ILevelIdentifier, T> extends IGame.Skeletal
 	 * @author smelC
 	 * @param <T>
 	 */
-	public static class GameInput<T> {
+	public static class GameInput<I extends ILevelIdentifier, T> {
 
+		public final Title<I> title;
 		public final IRNG stable;
 		public final Global global;
 		/** The total size of the screen, in pixels */
@@ -1144,7 +1150,7 @@ public abstract class Game<I extends ILevelIdentifier, T> extends IGame.Skeletal
 		public final int desiredMapCellSize;
 		public final ArrayBuilder<T> ab;
 		public final HColorCenter<T> icf;
-		public final LevelGenerator<T> lg;
+		public final LevelGenerator<I, T> lg;
 		public final ITextMapsInAssetsLoader textMaploader;
 
 		public final AchievementsAndHighScoresCenter ac;
@@ -1152,9 +1158,10 @@ public abstract class Game<I extends ILevelIdentifier, T> extends IGame.Skeletal
 		public /* @Nullable */ final List<PlayerInput> players;
 		public final boolean headless;
 
-		public GameInput(IRNG stable, Global global, Coord screenSize, int desiredMapCellSize, ArrayBuilder<T> ab,
-				HColorCenter<T> icf, LevelGenerator<T> lg, ITextMapsInAssetsLoader textMaploader,
+		public GameInput(Title<I> title, IRNG stable, Global global, Coord screenSize, int desiredMapCellSize,
+				ArrayBuilder<T> ab, HColorCenter<T> icf, LevelGenerator<I, T> lg, ITextMapsInAssetsLoader textMaploader,
 				AchievementsAndHighScoresCenter ac, /* @Nullable */ List<PlayerInput> players, boolean headless) {
+			this.title = title;
 			this.stable = stable;
 			this.global = global;
 			this.screenSize = screenSize;

@@ -3,6 +3,7 @@ package com.hgames.core.level.specialroom;
 import com.hgames.core.level.QuestKind;
 import com.hgames.rhogue.generation.map.DungeonGenerator;
 import com.hgames.rhogue.generation.map.rgenerator.DelegatingRoomGenerator;
+import com.hgames.rhogue.level.ILevelIdentifier;
 import com.hgames.rhogue.zone.Zone;
 
 /**
@@ -10,7 +11,7 @@ import com.hgames.rhogue.zone.Zone;
  * @param <T>
  *            The type of colors.
  */
-public interface SpecialRoomCreator<T> {
+public interface SpecialRoomCreator<I extends ILevelIdentifier, T> {
 
 	/**
 	 * This method is iteratively called, on all rooms provided by {@code input},
@@ -25,7 +26,8 @@ public interface SpecialRoomCreator<T> {
 	 *            etc.
 	 * @return The created room, or null to continue.
 	 */
-	public abstract SpecialRoomCreatorResult<T> create(SpecialRoomCreatorInput input, Zone candidate, int callIdx);
+	public abstract SpecialRoomCreatorResult<I, T> create(SpecialRoomCreatorInput<I> input, Zone candidate,
+			int callIdx);
 
 	/** @return The minimum room size that this creator requests. */
 	public int minRoomSize();
@@ -49,7 +51,8 @@ public interface SpecialRoomCreator<T> {
 	 *            failed.
 	 * @return Whether the failure could be handled
 	 */
-	public boolean handleSuccessorFailure(SpecialRoomCreatorResult<T> result, SpecialRoomCreator<T> failingSuccessor);
+	public boolean handleSuccessorFailure(SpecialRoomCreatorResult<I, T> result,
+			SpecialRoomCreator<I, T> failingSuccessor);
 
 	public boolean usesRoomsOrCorridors();
 
@@ -77,7 +80,7 @@ public interface SpecialRoomCreator<T> {
 	 *         this generator only receive such rooms.
 	 *         </p>
 	 */
-	public int getRoomGeneratorIdentifier(int depth);
+	public int getRoomGeneratorIdentifier(I depth);
 
 	/**
 	 * @return Whether to fallback to watermark less rooms if creation fails. Only

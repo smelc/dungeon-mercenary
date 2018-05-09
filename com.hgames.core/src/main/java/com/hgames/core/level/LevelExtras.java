@@ -23,9 +23,9 @@ import squidpony.squidmath.Coord;
 /**
  * @author smelC
  */
-public class LevelExtras<T> implements Serializable {
+public class LevelExtras<I extends ILevelIdentifier, T> implements Serializable {
 
-	protected final Level<T> level;
+	protected final Level<I, T> level;
 
 	/**
 	 * Whether color lighting is up-to-date. In this polarity, so that it's false
@@ -36,7 +36,7 @@ public class LevelExtras<T> implements Serializable {
 
 	private static final long serialVersionUID = 5955601992175305193L;
 
-	LevelExtras(Level<T> level) {
+	LevelExtras(Level<I, T> level) {
 		this.level = level;
 	}
 
@@ -127,7 +127,7 @@ public class LevelExtras<T> implements Serializable {
 	 *            because it is being killed. {@code false} otherwise.
 	 * @return Whether the removal was done.
 	 */
-	public <I extends ILevelIdentifier> boolean removeMovable(Game<I, T> game, Coord c, Movable rmed, boolean kill) {
+	public boolean removeMovable(Game<I, T> game, Coord c, Movable rmed, boolean kill) {
 		switch (rmed.getMovableKind()) {
 		case ANIMATE:
 			final IAnimate animate = (IAnimate) rmed;

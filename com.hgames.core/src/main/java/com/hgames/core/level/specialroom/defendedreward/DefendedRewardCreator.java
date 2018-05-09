@@ -38,6 +38,7 @@ import com.hgames.lib.Ints;
 import com.hgames.lib.choice.DoublePriorityCell;
 import com.hgames.rhogue.Tags;
 import com.hgames.rhogue.generation.monsters.group.IMonstersGroupGenerator;
+import com.hgames.rhogue.level.ILevelIdentifier;
 import com.hgames.rhogue.zone.Zone;
 
 import squidpony.squidgrid.Direction;
@@ -49,13 +50,14 @@ import squidpony.squidmath.IRNG;
  *
  * @param <T>
  */
-public class DefendedRewardCreator<T> extends AbstractSpecialRoomCreator<T> {
+public class DefendedRewardCreator<I extends ILevelIdentifier, T> extends AbstractSpecialRoomCreator<I, T> {
 
 	private final RewardDefenderKind defenderKind;
 
 	public static final int MIN_SIDE_SIZE = 3;
 	public static final int MIN_OTHER_SIDE_INCREMENT = 2;
 
+	// FIXME CH Use the pool instead
 	private static final DoublePriorityCell<Coord> DP_CELL = DoublePriorityCell.createEmptyInverted();
 	private static final IMonstersGroupGenerator<MKind, IAnimate> RANGED_ATTACKERS_GENERATOR;
 
@@ -162,7 +164,8 @@ public class DefendedRewardCreator<T> extends AbstractSpecialRoomCreator<T> {
 	}
 
 	@Override
-	public boolean handleSuccessorFailure(SpecialRoomCreatorResult<T> result, SpecialRoomCreator<T> failingSuccessor) {
+	public boolean handleSuccessorFailure(SpecialRoomCreatorResult<I, T> result,
+			SpecialRoomCreator<I, T> failingSuccessor) {
 		assert false;
 		return false;
 	}
@@ -178,7 +181,7 @@ public class DefendedRewardCreator<T> extends AbstractSpecialRoomCreator<T> {
 	}
 
 	@Override
-	public int getRoomGeneratorIdentifier(int depth) {
+	public int getRoomGeneratorIdentifier(I depth) {
 		return DMMapGenerator.DEFENDED_REWARD_ROOM;
 	}
 
@@ -188,7 +191,7 @@ public class DefendedRewardCreator<T> extends AbstractSpecialRoomCreator<T> {
 	}
 
 	@Override
-	public /* @Nullable */ SpecialRoomCreatorResult<T> create(SpecialRoomCreatorInput input, Zone candidate,
+	public /* @Nullable */ SpecialRoomCreatorResult<I, T> create(SpecialRoomCreatorInput<I> input, Zone candidate,
 			int callIdx) {
 		assert callIdx == 0;
 		// final int width = candidate.getWidth();
@@ -202,7 +205,7 @@ public class DefendedRewardCreator<T> extends AbstractSpecialRoomCreator<T> {
 			/* We want a single doorway */
 			return null;
 		final Coord doorway = encirclingNonWalls.iterator().next();
-		final Level<?> level = input.getLevel();
+		final Level<I, ?> level = input.getLevel();
 		final Coord creward = getRewardPosition(level, candidate, doorway);
 		if (creward == null)
 			/* Cannot place reward */
@@ -215,7 +218,7 @@ public class DefendedRewardCreator<T> extends AbstractSpecialRoomCreator<T> {
 			/* We're good do go, nothing can stop us now */
 			/* Place reward */
 			{
-				final LightLevelPlacement placement = input.getPlacement();
+				final LightLevelPlacement<I> placement = input.getPlacement();
 				/* Peek but do no consumed it */
 				final boolean fstOrLast = false;
 				final Item reward = input.getItemToPutInLevel(fstOrLast, true);
@@ -229,7 +232,7 @@ public class DefendedRewardCreator<T> extends AbstractSpecialRoomCreator<T> {
 			}
 			final int nbd = defenders.size();
 			assert 0 < nbd;
-			final ILevelAddService<?> addService = level.getAddService();
+			final ILevelAddService<I, ?> addService = level.getAddService();
 			/* Place defenders */
 			for (int i = 0; i < nbd; i++) {
 				final IAnimate defender = defenders.get(i);
@@ -249,7 +252,7 @@ public class DefendedRewardCreator<T> extends AbstractSpecialRoomCreator<T> {
 				Global.infoLog(Tags.GENERATION,
 						getSpecialRoomKind() + ": placed " + nbd + " defender" + (nbd == 1 ? "" : "s"));
 			}
-			return new SpecialRoomCreatorResult<T>(candidate, true, true, null, null);
+			return new SpecialRoomCreatorResult<I, T>(candidate, true, true, null, null);
 		} finally {
 			input.getPool().freeALA(defenders);
 		}
@@ -261,7 +264,7 @@ public class DefendedRewardCreator<T> extends AbstractSpecialRoomCreator<T> {
 	 * @return One of the cells farther away from {@code doorway} that is surrounded
 	 *         only by empty floor cells.
 	 */
-	private /* @Nullable */ Coord getRewardPosition(Level<?> level, Zone zone, Coord doorway) {
+	private /* @Nullable */ Coord getRewardPosition(Level<?, ?> level, Zone zone, Coord doorway) {
 		DP_CELL.clear();
 		final List<Coord> cells = zone.getAll(false);
 		final int sz = cells.size();
@@ -278,8 +281,8 @@ public class DefendedRewardCreator<T> extends AbstractSpecialRoomCreator<T> {
 		return DP_CELL.get();
 	}
 
-	private boolean placeBenchs(SpecialRoomCreatorInput input, Zone zone, Coord doorway, Coord reward) {
-		final Level<?> level = input.getLevel();
+	private boolean placeBenchs(SpecialRoomCreatorInput<I> input, Zone zone, Coord doorway, Coord reward) {
+		final Level<I, ?> level = input.getLevel();
 		final List<Coord> cells = zone.getAll(false);
 		final int sz = cells.size();
 		final Coord inBetweenDoorAndReward = doorway.between(reward);
@@ -336,7 +339,7 @@ public class DefendedRewardCreator<T> extends AbstractSpecialRoomCreator<T> {
 		}
 	}
 
-	private boolean placeBenchs(SpecialRoomCreatorInput input, Zone candidate, Coord doorway, Coord coord,
+	private boolean placeBenchs(SpecialRoomCreatorInput<I> input, Zone candidate, Coord doorway, Coord coord,
 			int nbBenchs) {
 		for (Direction dir : Direction.DIAGONALS) {
 			if (placeBenchs(input, candidate, doorway, coord, nbBenchs, dir, true)) {
@@ -351,10 +354,11 @@ public class DefendedRewardCreator<T> extends AbstractSpecialRoomCreator<T> {
 		return false;
 	}
 
-	private boolean placeBenchs(SpecialRoomCreatorInput input, Zone candidate, Coord doorway, Coord coord, int nbBenchs,
+	private boolean placeBenchs(SpecialRoomCreatorInput<I> input, Zone candidate, Coord doorway, Coord coord,
+			int nbBenchs,
 			Direction dir, boolean dry) {
 		assert nbBenchs == 1 || nbBenchs == 2 || nbBenchs == 4;
-		final LightLevelPlacement placement = input.getPlacement();
+		final LightLevelPlacement<I> placement = input.getPlacement();
 		for (int i = 0; i < nbBenchs; i++) {
 			final Direction translateDir;
 			if (i == 0)
@@ -390,7 +394,7 @@ public class DefendedRewardCreator<T> extends AbstractSpecialRoomCreator<T> {
 	 * @return The defenders (with their position set, but not yet added to the
 	 *         level), or null if impossible
 	 */
-	private ArrayList<IAnimate> createDefenders(SpecialRoomCreatorInput input, Zone candidate, Coord creward) {
+	private ArrayList<IAnimate> createDefenders(SpecialRoomCreatorInput<I> input, Zone candidate, Coord creward) {
 		final HPool pool = input.getPool();
 		final ArrayList<IAnimate> result = pool.obtainALA();
 		final IRNG stable = input.getStableRNG();
@@ -401,8 +405,8 @@ public class DefendedRewardCreator<T> extends AbstractSpecialRoomCreator<T> {
 			pool.freeALA(result);
 			return null;
 		}
-		final Level<?> level = input.getLevel();
-		final ILevelAddService<?> addService = level.getAddService();
+		final Level<I, ?> level = input.getLevel();
+		final ILevelAddService<I, ?> addService = level.getAddService();
 		final ArrayList<Coord> zone = pool.obtainALC();
 		zone.addAll(candidate.getAll(false));
 		stable.shuffleInPlace(zone);
@@ -469,7 +473,7 @@ public class DefendedRewardCreator<T> extends AbstractSpecialRoomCreator<T> {
 		}
 	}
 
-	private boolean isFreeFloorEncircled(Level<?> level, Coord cell) {
+	private boolean isFreeFloorEncircled(Level<?, ?> level, Coord cell) {
 		for (Direction dir : Direction.OUTWARDS) {
 			final IMapCell mc = level.getMapCellAt(cell.translate(dir));
 			if (mc == null)

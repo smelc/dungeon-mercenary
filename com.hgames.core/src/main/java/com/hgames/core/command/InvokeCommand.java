@@ -43,7 +43,7 @@ public class InvokeCommand extends AbstractCommand {
 		final MonstersFactory mf = MonstersFactory.get();
 		final IAnimate monster = mf.create(ally ? Team.PLAYER_ALLIES : Team.MONSTERS, mkind, AIState.WANDERING);
 		@SuppressWarnings("unchecked")
-		final Level<T> level = (Level<T>) player.getLevel();
+		final Level<I, T> level = (Level<I, T>) player.getLevel();
 		if (level == null)
 			return;
 		final ByRef<Coord> destRef = ByRef.make(null);

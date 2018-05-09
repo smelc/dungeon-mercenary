@@ -108,7 +108,7 @@ public class Hunting {
 			return false;
 
 		final IAnimate monster = aif.getAnimate();
-		final Level<?> level = monster.getLevel();
+		final Level<?, ?> level = monster.getLevel();
 		if (level == null) {
 			Global.errLog(Tags.AI,
 					"Unexpecteds state in " + Hunting.class.getSimpleName() + "::huntingTarget: monster has no Level");
@@ -126,7 +126,8 @@ public class Hunting {
 
 		{
 			/* Handle that target might have left the level */
-			final Level<?> hlevel = hunted.getLevel();
+			@SuppressWarnings("unchecked")
+			final Level<I, ?> hlevel = (Level<I, ?>) hunted.getLevel();
 			if (hlevel == null) {
 				Global.errLog(Tags.AI,
 						"Unexpecteds state in " + Hunting.class.getSimpleName() + "::tryHunting0: target has no Level");
@@ -329,8 +330,8 @@ public class Hunting {
 			final IAnimate hunted = ai.getHunted();
 			if (hunted != null) {
 				final IAnimate monster = aif.getAnimate();
-				final Level<?> mine = monster.getLevel();
-				final Level<?> other = hunted.getLevel();
+				final Level<?, ?> mine = monster.getLevel();
+				final Level<?, ?> other = hunted.getLevel();
 				if (mine == other && !mine.grid.calculateLOS(monster, hunted))
 					increaseFrustration = true;
 				/*

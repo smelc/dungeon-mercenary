@@ -59,7 +59,7 @@ public class MapInputListener extends InputListener {
 			return false;
 		}
 
-		final Level<?> current = game.getCurrentLevel();
+		final Level<?, ?> current = game.getCurrentLevel();
 		if (!canTranslateXorY(current))
 			/* Cannot do anything */
 			return false;
@@ -92,7 +92,7 @@ public class MapInputListener extends InputListener {
 
 	@Override
 	public void touchUp(InputEvent event, float fx, float fy, int pointer, int button) {
-		final Level<?> current = game.getCurrentLevel();
+		final Level<?, ?> current = game.getCurrentLevel();
 		if (!canTranslateXorY(current))
 			/* Cannot do anything */
 			return;
@@ -165,21 +165,22 @@ public class MapInputListener extends InputListener {
 		gextras.clearHighlights();
 		game.getCurrentlyMoving().setNotMoving();
 
-		final Level<?> current = game.getCurrentLevel();
-		if (!canTranslateXorY(current))
+		final Level<?, Color> currentLevel = game.getCurrentLevel();
+		if (!canTranslateXorY(currentLevel))
 			return false;
+		assert currentLevel != null;
 
 		final int x, y;
 		{
 			final SizeManager szm = game.getSizeManager();
-			x = xToSquidMapCell(szm, current, fx);
-			y = yToSquidMapCell(szm, current, fy);
+			x = xToSquidMapCell(szm, currentLevel, fx);
+			y = yToSquidMapCell(szm, currentLevel, fy);
 		}
 
 		if (Global.EXTRA_DEBUG)
 			game.getMessageService().write("Cell " + x + "," + y);
 
-		final IMapCell mc = current.getMapCellAt(x, y);
+		final IMapCell mc = currentLevel.getMapCellAt(x, y);
 
 		if (mc == null)
 			/* Should not happen, but hey */
@@ -223,13 +224,10 @@ public class MapInputListener extends InputListener {
 
 			{
 				// Highlight
-				final Level<Color> level = game.getCurrentLevel();
-				if (level != null) {
-					final InRightPartElement rpe = GameExtras.rightPartElementOf(game.getColorCenter(), level, mc,
-							mcCoord, true);
-					if (rpe != null)
-						gextras.addHighLight(rpe);
-				}
+				final InRightPartElement rpe = GameExtras.rightPartElementOf(game.getColorCenter(), currentLevel, mc,
+						mcCoord, true);
+				if (rpe != null)
+					gextras.addHighLight(rpe);
 			}
 
 			final Object toDescribe = LevelUtils.getToDescribe(mc);
@@ -237,10 +235,9 @@ public class MapInputListener extends InputListener {
 			if (toDescribe == null)
 				visible = false;
 			else {
-				final Level<?> level = player.getLevel();
+				final Level<?, ?> level = player.getLevel();
 				visible = level == null ? false
-						: (Global.OMNISCIENT
-								|| level.getFovService().visibleByPlayersFOV(x, y));
+						: (Global.OMNISCIENT || level.getFovService().visibleByPlayersFOV(x, y));
 			}
 			if (visible) {
 				final ExplorePanel xpanel = DescriptionSolver.createExplorePanel(game, player, mc, mcCoord, false);
@@ -289,7 +286,7 @@ public class MapInputListener extends InputListener {
 		}
 	}
 
-	public static int xToSquidMapCell(SizeManager szm, Level<?> current, float x) {
+	public static int xToSquidMapCell(SizeManager szm, Level<?, ?> current, float x) {
 		assert canTranslateXorY(current);
 		final float gdxx = xToGdxMapCell(szm, x);
 		final Coord lbt = current.getLastBotLeftCellMapDrawn();
@@ -297,7 +294,7 @@ public class MapInputListener extends InputListener {
 		return MathUtils.floor(lbt.x + gdxx);
 	}
 
-	public static int yToSquidMapCell(SizeManager szm, Level<?> current, float y) {
+	public static int yToSquidMapCell(SizeManager szm, Level<?, ?> current, float y) {
 		assert canTranslateXorY(current);
 		final float gdxy = yToGdxMapCell(szm, y);
 		final int vvcm = szm.getVisibleVerticalCellsOfMap(current.getHeight());
@@ -319,7 +316,7 @@ public class MapInputListener extends InputListener {
 		return y / szm.cellPixelsHeight;
 	}
 
-	public static boolean canTranslateXorY(Level<?> current) {
+	public static boolean canTranslateXorY(Level<?, ?> current) {
 		return current != null && current.getLastBotLeftCellMapDrawn() != null;
 	}
 

@@ -19,7 +19,7 @@ public class KillAllCommand extends AbstractCommand {
 	@Override
 	protected <I extends ILevelIdentifier, T> void execute0(Game<I, T> game, IAnimate player) {
 		@SuppressWarnings("unchecked")
-		final Level<T> level = (Level<T>) player.getLevel();
+		final Level<I, T> level = (Level<I, T>) player.getLevel();
 		int kill = 0;
 		if (level != null) {
 			final Team pteam = player.getTeam();

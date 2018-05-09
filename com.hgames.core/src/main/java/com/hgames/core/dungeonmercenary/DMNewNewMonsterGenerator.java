@@ -56,6 +56,7 @@ import java.util.Map;
 import java.util.Set;
 
 import com.hgames.core.Global;
+import com.hgames.core.Utils;
 import com.hgames.core.color.GreyCastleGridColors;
 import com.hgames.core.gridelement.Animates;
 import com.hgames.core.gridelement.IAnimate;
@@ -69,6 +70,8 @@ import com.hgames.core.monster.mkinds.DragonColor;
 import com.hgames.core.monster.mkinds.SpiderKind;
 import com.hgames.core.monster.mkinds.TotemKind;
 import com.hgames.core.team.Team;
+import com.hgames.core.title.DMTitle;
+import com.hgames.core.title.Title;
 import com.hgames.lib.Exceptions;
 import com.hgames.lib.collection.list.Lists;
 import com.hgames.lib.collection.multiset.EnumMultiset;
@@ -86,6 +89,8 @@ import com.hgames.rhogue.generation.monsters.generator.MonstersGenerator;
 import com.hgames.rhogue.generation.monsters.group.DelegatingMGG;
 import com.hgames.rhogue.generation.monsters.group.IMonstersGroupGenerator;
 import com.hgames.rhogue.generation.monsters.group.MGGBuilder;
+import com.hgames.rhogue.level.ILevelIdentifier;
+import com.hgames.rhogue.level.IntegerLevelIdentifier;
 import com.hgames.rhogue.rng.ProbabilityTable;
 import com.hgames.rhogue.zone.SingleCellZone;
 import com.hgames.rhogue.zone.Zone;
@@ -98,7 +103,7 @@ import squidpony.squidmath.IRNG;
  * 
  * @author smelC
  */
-public class DMNewNewMonsterGenerator implements HMonstersGenerator, Serializable {
+public class DMNewNewMonsterGenerator<I extends ILevelIdentifier> implements HMonstersGenerator<I>, Serializable {
 
 	private static final IMonstersGroupGenerator<MKind, IAnimate> ADULT_DRAGONS;
 	private static final IMonstersGroupGenerator<MKind, IAnimate> BABY_DRAGONS;
@@ -186,6 +191,8 @@ public class DMNewNewMonsterGenerator implements HMonstersGenerator, Serializabl
 		SMALL_SPIDERS = or(smallSpiders.toArray(new MKind[smallSpiders.size()]));
 	}
 
+	protected Title<I> title;
+
 	protected final EnumMultiset<MKind> generateds;
 	/**
 	 * A set used by {@link Interceptor} to set monster sleeping. Reset before every
@@ -202,7 +209,8 @@ public class DMNewNewMonsterGenerator implements HMonstersGenerator, Serializabl
 
 	private static final long serialVersionUID = -2192333840171035791L;
 
-	public DMNewNewMonsterGenerator(IRNG stable) {
+	public DMNewNewMonsterGenerator(Title<I> title, IRNG stable) {
+		this.title = title;
 		this.generateds = EnumMultiset.noneOf(MKind.class);
 		this.sleepers = EnumMultiset.noneOf(MKind.class);
 		this.teams = new EnumMap<MKind, Team>(MKind.class);
@@ -210,8 +218,18 @@ public class DMNewNewMonsterGenerator implements HMonstersGenerator, Serializabl
 		this.masterOfRats = stable.nextInt(4) == 0;
 	}
 
+	/**
+	 * To call after deserialization
+	 * 
+	 * @param titre
+	 */
+	// FIXME CH Call me
+	public void reinit(Title<I> titre) {
+		this.title = titre;
+	}
+
 	@Override
-	public IMonstersGenerator<MKind, IAnimate> getDepthSpecificGenerator(int depth, boolean exotic) {
+	public IMonstersGenerator<MKind, IAnimate> getDepthSpecificGenerator(I depth, boolean exotic) {
 		if (sleepers == null) {
 			/* this has been deserialized */
 			sleepers = EnumMultiset.noneOf(MKind.class);
@@ -234,55 +252,65 @@ public class DMNewNewMonsterGenerator implements HMonstersGenerator, Serializabl
 	}
 
 	@Override
-	public void configure(List<IAnimate> monsters, int depth, DungeonGenerator dgen) {
-		if (depth == 2 && contains(monsters, MKind.CHAOS_FAIRY, 1)) {
-			// See other #configure method too
-			final IRoomGenerator croom = new ShallowRoomGenerator(new CircularRoomGenerator(), true);
-			if (Global.DEBUG)
-				Global.infoLog(Tags.GENERATION, "Installing room generator with watermark "
-						+ DMMapGenerator.CHAOS_FAIRY_ROOM + " for chaos fairies");
-			dgen.installRoomGenerator(new DelegatingRoomGenerator(croom, DMMapGenerator.CHAOS_FAIRY_ROOM), 100,
-					new OneShot());
+	public void configure(List<IAnimate> monsters, I depth_, DungeonGenerator dgen) {
+		switch (title.getKind()) {
+		case DM:
+			final int depth = ((IntegerLevelIdentifier) depth_).getDepth().intValue();
+			if (depth == 2 && contains(monsters, MKind.CHAOS_FAIRY, 1)) {
+				// See other #configure method too
+				final IRoomGenerator croom = new ShallowRoomGenerator(new CircularRoomGenerator(), true);
+				if (Global.DEBUG)
+					Global.infoLog(Tags.GENERATION, "Installing room generator with watermark "
+							+ DMMapGenerator.CHAOS_FAIRY_ROOM + " for chaos fairies");
+				dgen.installRoomGenerator(new DelegatingRoomGenerator(croom, DMMapGenerator.CHAOS_FAIRY_ROOM), 100,
+						new OneShot());
+			}
+			return;
 		}
+		throw Utils.newUnmatchedTitle(title);
 	}
 
 	@Override
-	public /* @Nullable */ Map<IAnimate, Zone> configure(IRNG stable, ArrayList<IAnimate> monsters, int depth,
+	public /* @Nullable */ Map<IAnimate, Zone> configure(IRNG stable, ArrayList<IAnimate> monsters, I depth_,
 			DungeonGenerator dgen, DungeonPrepper prepper) {
 		Map<IAnimate, Zone> result = null;
 		final Dungeon dungeon = prepper.getDungeon();
-		if (depth == 2) {
-			// See other #configure method too
-			final List<Zone> rooms = dungeon.getRooms();
-			final int nbr = rooms.size();
-			for (int i = 0; i < nbr; i++) {
-				final Zone room = rooms.get(i);
-				final IRoomGenerator rg = dgen.getRoomGenerator(room);
-				if (rg == null) {
-					Global.errLog(Tags.GENERATION, "No room generator for room: " + room);
-					continue;
+		switch (title.getKind()) {
+		case DM:
+			final int depth = ((IntegerLevelIdentifier) depth_).getDepth().intValue();
+			if (depth == 2) {
+				// See other #configure method too
+				final List<Zone> rooms = dungeon.getRooms();
+				final int nbr = rooms.size();
+				for (int i = 0; i < nbr; i++) {
+					final Zone room = rooms.get(i);
+					final IRoomGenerator rg = dgen.getRoomGenerator(room);
+					if (rg == null) {
+						Global.errLog(Tags.GENERATION, "No room generator for room: " + room);
+						continue;
+					}
+					if (!(rg instanceof DelegatingRoomGenerator))
+						continue;
+					final DelegatingRoomGenerator drg = (DelegatingRoomGenerator) rg;
+					if (drg.getIdentifier() != DMMapGenerator.CHAOS_FAIRY_ROOM)
+						continue;
+					/* We have our guy */
+					final Coord center = room.getCenter();
+					if (center == null) {
+						assert false;
+						continue;
+					}
+					final IAnimate fairy = findUnbooked(monsters, MKind.CHAOS_FAIRY,
+							result == null ? null : result.keySet());
+					if (fairy == null) {
+						assert false;
+						continue;
+					}
+					if (result == null)
+						result = new HashMap<IAnimate, Zone>();
+					/* Record that the fairy should be put in the zone's center */
+					result.put(fairy, new SingleCellZone(center));
 				}
-				if (!(rg instanceof DelegatingRoomGenerator))
-					continue;
-				final DelegatingRoomGenerator drg = (DelegatingRoomGenerator) rg;
-				if (drg.getIdentifier() != DMMapGenerator.CHAOS_FAIRY_ROOM)
-					continue;
-				/* We have our guy */
-				final Coord center = room.getCenter();
-				if (center == null) {
-					assert false;
-					continue;
-				}
-				final IAnimate fairy = findUnbooked(monsters, MKind.CHAOS_FAIRY,
-						result == null ? null : result.keySet());
-				if (fairy == null) {
-					assert false;
-					continue;
-				}
-				if (result == null)
-					result = new HashMap<IAnimate, Zone>();
-				/* Record that the fairy should be put in the zone's center */
-				result.put(fairy, new SingleCellZone(center));
 			}
 		}
 
@@ -300,15 +328,18 @@ public class DMNewNewMonsterGenerator implements HMonstersGenerator, Serializabl
 		generateds.add(mkind);
 	}
 
-	private IMonstersGenerator<MKind, IAnimate> generate(int depth, boolean exotic) {
+	private IMonstersGenerator<MKind, IAnimate> generate(I depth, boolean exotic) {
 		assert sleepers.isEmpty();
 		assert teams.isEmpty();
-		final IMonstersGenerator<MKind, IAnimate> generator = getGenerator(depth, exotic);
+		// (UNSAFE-LID)
+		final IMonstersGenerator<MKind, IAnimate> generator = getGenerator(
+				((IntegerLevelIdentifier) depth).getDepth().intValue(), exotic);
 		if (generator == null) {
 			Global.errLog(Tags.GENERATION, "No monster generator for depth " + depth);
-			final int correction = depth < 1 ? 1 : Level.MAX_DEPTH;
+			// (UNSAFE-LID)
+			final IntegerLevelIdentifier correction = (IntegerLevelIdentifier) DMTitle.INSTANCE.getFirst();
 			Global.errLog(Tags.GENERATION, "Instead using generator for depth " + correction);
-			return getGenerator(correction, exotic);
+			return getGenerator(correction.getDepth().intValue(), exotic);
 		} else {
 			return generator;
 		}

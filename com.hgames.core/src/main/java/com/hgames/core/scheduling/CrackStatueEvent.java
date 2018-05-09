@@ -30,7 +30,7 @@ public final class CrackStatueEvent<I extends ILevelIdentifier, T> extends IEven
 	/** 4, 3, 2, 1; or 3, 2, 1; or 2, 1. */
 	private final int delay;
 
-	private final Level<T> level;
+	private final Level<I, T> level;
 	private final Statue statue;
 	private final CrackStatueTrigger trigger;
 	private final Coord coord;
@@ -42,7 +42,7 @@ public final class CrackStatueEvent<I extends ILevelIdentifier, T> extends IEven
 
 	private static final long serialVersionUID = 5341123223076996593L;
 
-	public CrackStatueEvent(Game<I, T> game, Level<T> level, Statue statue, Coord coord, CrackStatueTrigger trigger,
+	public CrackStatueEvent(Game<I, T> game, Level<I, T> level, Statue statue, Coord coord, CrackStatueTrigger trigger,
 			boolean msgRightAway) {
 		this(game, level, statue, coord, game.getStableRNG().between(2, 5), trigger, 0);
 
@@ -50,7 +50,7 @@ public final class CrackStatueEvent<I extends ILevelIdentifier, T> extends IEven
 			writeMessage();
 	}
 
-	private CrackStatueEvent(Game<I, T> game, Level<T> level, Statue statue, Coord coord, int delay,
+	private CrackStatueEvent(Game<I, T> game, Level<I, T> level, Statue statue, Coord coord, int delay,
 			CrackStatueTrigger trigger, int crackMessagesSoFar) {
 		super(game);
 		assert MIN_DELAY <= delay;

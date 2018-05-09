@@ -14,7 +14,7 @@ import squidpony.squidmath.Coord;
  */
 public final class PoisonousAreaFill extends LevelFloodFill {
 
-	public PoisonousAreaFill(Level<?> level) {
+	public PoisonousAreaFill(Level<?, ?> level) {
 		super(level);
 	}
 

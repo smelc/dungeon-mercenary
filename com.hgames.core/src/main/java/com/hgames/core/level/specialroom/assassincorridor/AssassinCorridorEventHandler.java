@@ -33,7 +33,7 @@ import squidpony.squidmath.Coord;
  * @param <T>
  *            The type of colors.
  */
-final class AssassinCorridorEventHandler<T> extends NopEventHandler<T> {
+final class AssassinCorridorEventHandler<I extends ILevelIdentifier, T> extends NopEventHandler<I, T> {
 
 	private final Rectangle corridor;
 
@@ -49,7 +49,7 @@ final class AssassinCorridorEventHandler<T> extends NopEventHandler<T> {
 	}
 
 	@Override
-	public <I extends ILevelIdentifier> void postPlacement(Game<I, T> game, IAnimate ae, Coord cdest,
+	public void postPlacement(Game<I, T> game, IAnimate ae, Coord cdest,
 			boolean placementOrMove) {
 		if (placementOrMove) {
 			/* Don't activate on arrival, it'd be weird */
@@ -67,14 +67,14 @@ final class AssassinCorridorEventHandler<T> extends NopEventHandler<T> {
 	}
 
 	@Override
-	public <I extends ILevelIdentifier> void removeAnimate(final Game<I, T> game, IAnimate killed, boolean kill) {
+	public void removeAnimate(final Game<I, T> game, IAnimate killed, boolean kill) {
 		if (shouldBeRemoved) {
 			assert false;
 			return;
 		}
 		if (!kill || (killed != assassin))
 			return;
-		final Level<?> level = killed.getLevel();
+		final Level<?, ?> level = killed.getLevel();
 		if (level == null) {
 			Global.errLog(Tags.GAME,
 					"Assassin has no Level when dying, cannot turn wall back into floor. This is bad.");
@@ -107,7 +107,7 @@ final class AssassinCorridorEventHandler<T> extends NopEventHandler<T> {
 	}
 
 	/** @return Whether activation could be done */
-	private <I extends ILevelIdentifier> boolean activate(final Game<I, T> game, final IAnimate player, boolean dry) {
+	private boolean activate(final Game<I, T> game, final IAnimate player, boolean dry) {
 		final Coord pc = player.toCoord();
 		if (!corridor.contains(pc))
 			return false;
@@ -119,7 +119,7 @@ final class AssassinCorridorEventHandler<T> extends NopEventHandler<T> {
 		if (pc.equals(closest))
 			return false;
 		@SuppressWarnings("unchecked")
-		final Level<T> level = (Level<T>) player.getLevel();
+		final Level<I, T> level = (Level<I, T>) player.getLevel();
 		if (level == null)
 			return false;
 		if (!canClose(level, closest))
@@ -198,7 +198,7 @@ final class AssassinCorridorEventHandler<T> extends NopEventHandler<T> {
 		}
 	}
 
-	private static boolean canClose(Level<?> level, Coord c) {
+	private static boolean canClose(Level<?, ?> level, Coord c) {
 		final IMapCell mc = level.getMapCellAt(c);
 		if (mc == null) {
 			assert false;
@@ -223,7 +223,7 @@ final class AssassinCorridorEventHandler<T> extends NopEventHandler<T> {
 		throw Utils.newUnmatchedMapCellKind(mc);
 	}
 
-	private static boolean canPutWalker(Level<?> level, Coord c, MoverKind movek) {
+	private static boolean canPutWalker(Level<?, ?> level, Coord c, MoverKind movek) {
 		final IMapCell mc = level.getMapCellAt(c);
 		if (mc == null)
 			return false;

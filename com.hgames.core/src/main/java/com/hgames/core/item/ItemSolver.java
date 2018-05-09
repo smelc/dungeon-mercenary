@@ -79,14 +79,14 @@ public abstract class ItemSolver<I extends ILevelIdentifier, U, T extends Item> 
 
 	private void drop0() {
 		@SuppressWarnings("unchecked")
-		final Level<U> level = (Level<U>) ae.getLevel();
+		final Level<I, U> level = (Level<I, U>) ae.getLevel();
 		if (level == null)
 			/* Weird */
 			return;
 
 		final Coord aec = ae.toCoord();
 
-		final LightLevelPlacement placement = new LightLevelPlacement(game, level);
+		final LightLevelPlacement<I> placement = new LightLevelPlacement<I>(game, level);
 		final Item toPutOnFloor = toPutOnFloorWhenDropping();
 		Pair<Coord, PlacementResult> pair = drop1(placement, aec, toPutOnFloor, false);
 		if (pair == null)
@@ -144,7 +144,8 @@ public abstract class ItemSolver<I extends ILevelIdentifier, U, T extends Item> 
 	 * @param allowFalling
 	 * @return Where the item got placed. Or null.
 	 */
-	private Pair<Coord, PlacementResult> drop1(LightLevelPlacement placement, Coord c, /* @Nullable */ Item itemToDrop,
+	private Pair<Coord, PlacementResult> drop1(LightLevelPlacement<I> placement, Coord c,
+			/* @Nullable */ Item itemToDrop,
 			boolean allowFalling) {
 		PlacementResult result = canDropAt(placement, c, itemToDrop, allowFalling, false);
 		switch (result) {
@@ -181,7 +182,7 @@ public abstract class ItemSolver<I extends ILevelIdentifier, U, T extends Item> 
 	 * Method used to check dropping at a single location. Implementors may rely on
 	 * that in subclasses.
 	 */
-	protected PlacementResult canDropAt(LightLevelPlacement placement, Coord c, /* @Nullable */
+	protected PlacementResult canDropAt(LightLevelPlacement<I> placement, Coord c, /* @Nullable */
 			Item itemToDrop, boolean allowFalling, boolean dry) {
 		return placement.placeItem(c, itemToDrop, allowFalling, dry);
 	}

@@ -12,6 +12,8 @@ import java.util.Queue;
 
 import com.hgames.core.color.HColorCenter;
 import com.hgames.core.gridelement.IMapCell;
+import com.hgames.core.title.Title;
+import com.hgames.lib.Exceptions;
 import com.hgames.lib.collection.pair.Pair;
 
 import squidpony.panel.IColoredString;
@@ -137,6 +139,10 @@ public class Utils {
 
 	public static IllegalStateException newUnmatchedMapCellKind(IMapCell mc) {
 		return new IllegalStateException("Unmatched value: " + mc.getMapCellKind());
+	}
+
+	public static IllegalStateException newUnmatchedTitle(Title<?> title) {
+		return Exceptions.newUnmatchedISE(title.getKind());
 	}
 
 	public static IllegalStateException newLevelBuildingFailure(int trials) {

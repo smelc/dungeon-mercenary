@@ -33,11 +33,14 @@ import com.hgames.core.monster.MKind;
 import com.hgames.core.monster.MonstersFactory;
 import com.hgames.core.pool.HPool;
 import com.hgames.core.team.Team;
+import com.hgames.core.title.Title;
 import com.hgames.lib.Exceptions;
 import com.hgames.lib.Ints;
 import com.hgames.lib.collection.list.Lists;
 import com.hgames.rhogue.Tags;
 import com.hgames.rhogue.generation.monsters.generator.IMonstersGenerator;
+import com.hgames.rhogue.level.ILevelIdentifier;
+import com.hgames.rhogue.level.IntegerLevelIdentifier;
 import com.hgames.rhogue.zone.Zone;
 
 import squidpony.squidgrid.Direction;
@@ -52,7 +55,7 @@ import squidpony.squidmath.IRNG;
  * @author smelC
  * @see CrackStatueEventHandler
  */
-public class CrackingStatueRoomCreator<T> extends AbstractSpecialRoomCreator<T> {
+public class CrackingStatueRoomCreator<I extends ILevelIdentifier, T> extends AbstractSpecialRoomCreator<I, T> {
 
 	private final CrackingRoomKind crk;
 
@@ -74,10 +77,10 @@ public class CrackingStatueRoomCreator<T> extends AbstractSpecialRoomCreator<T> 
 	 * @param qk
 	 *            The quest to honor
 	 */
-	public static <T> /* @Nullable */ CrackingStatueRoomCreator<T> create(QuestKind qk) {
+	public static <I extends ILevelIdentifier, T> /* @Nullable */ CrackingStatueRoomCreator<I, T> create(QuestKind qk) {
 		for (CrackingRoomKind crk : CrackingRoomKind.values()) {
 			if (crk.toQuestKind() == qk)
-				return new CrackingStatueRoomCreator<T>(crk);
+				return new CrackingStatueRoomCreator<I, T>(crk);
 		}
 		/* Should not happen */
 		return null;
@@ -104,7 +107,7 @@ public class CrackingStatueRoomCreator<T> extends AbstractSpecialRoomCreator<T> 
 	}
 
 	@Override
-	public int getRoomGeneratorIdentifier(int depth) {
+	public int getRoomGeneratorIdentifier(I depth) {
 		return -1;
 	}
 
@@ -124,7 +127,7 @@ public class CrackingStatueRoomCreator<T> extends AbstractSpecialRoomCreator<T> 
 	}
 
 	@Override
-	public /* @Nullable */ SpecialRoomCreatorResult<T> create(SpecialRoomCreatorInput input, Zone candidate,
+	public /* @Nullable */ SpecialRoomCreatorResult<I, T> create(SpecialRoomCreatorInput<I> input, Zone candidate,
 			int callIdx) {
 		Boolean crackEasily = null;
 		switch (crk) {
@@ -159,7 +162,7 @@ public class CrackingStatueRoomCreator<T> extends AbstractSpecialRoomCreator<T> 
 			if (petrified == null)
 				/* Cannot do */
 				return null;
-			final LightLevelPlacement placement = input.getPlacement();
+			final LightLevelPlacement<I> placement = input.getPlacement();
 			final Statue statue = Statue.createStatue(stable, petrified, crackEasily.booleanValue());
 			final ArrayList<Coord> internalBorder = pool.obtainALC();
 			try {
@@ -174,7 +177,7 @@ public class CrackingStatueRoomCreator<T> extends AbstractSpecialRoomCreator<T> 
 						if (Global.DEBUG)
 							Global.infoLog(Tags.QUESTS, "Placed " + statue.getAnimate().getMonsterKind() + " statue at "
 									+ statue.toCoord() + " for " + crk);
-						IEventHandler<T> eventHandler = null;
+						IEventHandler<I, T> eventHandler = null;
 						boolean needAnotherRoom = false;
 						switch (crk) {
 						case CRACKING_MONSTER:
@@ -188,7 +191,7 @@ public class CrackingStatueRoomCreator<T> extends AbstractSpecialRoomCreator<T> 
 							assert false;
 							return null;
 						}
-						return new SpecialRoomCreatorResult<T>(candidate, book, acceptRandomItems, eventHandler,
+						return new SpecialRoomCreatorResult<I, T>(candidate, book, acceptRandomItems, eventHandler,
 								needAnotherRoom ? this : null);
 					}
 				}
@@ -211,7 +214,7 @@ public class CrackingStatueRoomCreator<T> extends AbstractSpecialRoomCreator<T> 
 			final List<Statue> statues = new ArrayList<Statue>();
 			for (int i = 0; i < nbs; i++)
 				statues.add(Statue.createCrackingStatue(stable, createGargoyle()));
-			final StatuePlacement splacement = input.getPlacement().getStatues();
+			final StatuePlacement<I> splacement = input.getPlacement().getStatues();
 			final ArrayList<Coord> coords = pool.obtainALC();
 			/* So that statues can be adjacent */
 			splacement.addAllowedNeighbor(WallKind.STATUE);
@@ -236,13 +239,13 @@ public class CrackingStatueRoomCreator<T> extends AbstractSpecialRoomCreator<T> 
 					for (int j = 0; j < nbs; j++)
 						scoords.add(statues.get(j).toCoord());
 					assert scoords.size() == nbs;
-					final IEventHandler<T> eventHandler = new CrackStatueEventHandler<T>(scoords, null,
+					final IEventHandler<I, T> eventHandler = new CrackStatueEventHandler<I, T>(scoords, null,
 							candidate.getAll(true));
 					if (Global.DEBUG)
 						Global.infoLog(Tags.GENERATION,
 								"Placed " + nbs + " gargoyle" + (nbs == 1 ? "" : "s") + " at " + scoords);
 					/* Success */
-					return new SpecialRoomCreatorResult<T>(candidate, book, acceptRandomItems, eventHandler, null);
+					return new SpecialRoomCreatorResult<I, T>(candidate, book, acceptRandomItems, eventHandler, null);
 				}
 				/* Failure */
 				return null;
@@ -255,7 +258,8 @@ public class CrackingStatueRoomCreator<T> extends AbstractSpecialRoomCreator<T> 
 	}
 
 	@Override
-	public boolean handleSuccessorFailure(SpecialRoomCreatorResult<T> result, SpecialRoomCreator<T> failingSuccessor) {
+	public boolean handleSuccessorFailure(SpecialRoomCreatorResult<I, T> result,
+			SpecialRoomCreator<I, T> failingSuccessor) {
 		switch (crk) {
 		case CRACKING_MONSTER:
 		case PETRIFIED_GARGOYLE:
@@ -279,7 +283,7 @@ public class CrackingStatueRoomCreator<T> extends AbstractSpecialRoomCreator<T> 
 	 * which positions are tried matters); hence I preferred to move away from this
 	 * solution.
 	 */
-	private boolean canPlaceStatues(IRNG stable, StatuePlacement placement, ArrayList<Coord> zone, Coord coord,
+	private boolean canPlaceStatues(IRNG stable, StatuePlacement<I> placement, ArrayList<Coord> zone, Coord coord,
 			List<Statue> statues) {
 		final int nbs = statues.size();
 		if (nbs == 0) {
@@ -320,14 +324,14 @@ public class CrackingStatueRoomCreator<T> extends AbstractSpecialRoomCreator<T> 
 		return result;
 	}
 
-	private /* @Nullable */ SpecialRoomCreatorResult<T> petrifiedAllySecondResult(SpecialRoomCreatorInput input,
+	private /* @Nullable */ SpecialRoomCreatorResult<I, T> petrifiedAllySecondResult(SpecialRoomCreatorInput<I> input,
 			Zone candidate) {
 		assert crk == CrackingRoomKind.PETRIFIED_ALLY;
 		assert animate != null;
 		if (animate == null)
 			return null;
 
-		final TextNotePlacement placement = input.getPlacement().getTextNotes();
+		final TextNotePlacement<I> placement = input.getPlacement().getTextNotes();
 		final IRNG stable = input.getStableRNG();
 		if (textNote == null)
 			textNote = TextNote.create(stable, new PetrifiedAllyTextNote(animate.getMonsterKind()), null);
@@ -340,7 +344,7 @@ public class CrackingStatueRoomCreator<T> extends AbstractSpecialRoomCreator<T> 
 		if (Global.DEBUG)
 			Global.infoLog(Tags.GENERATION, "Placed text note: " + textNote + " in zone: " + candidate);
 		assert placed;
-		final SpecialRoomCreatorResult<T> result = new SpecialRoomCreatorResult<T>(candidate, false,
+		final SpecialRoomCreatorResult<I, T> result = new SpecialRoomCreatorResult<I, T>(candidate, false,
 				/* whatever */ false, null, null);
 		result.addItemToPutRandomlyInLevel(Potion.NEGATION);
 		return result;
@@ -351,10 +355,10 @@ public class CrackingStatueRoomCreator<T> extends AbstractSpecialRoomCreator<T> 
 	 * @param statue
 	 * @return The event handler to make {@code statue} crack when walking nearby.
 	 */
-	private IEventHandler<T> createCrackingMonsterEventHandler(SpecialRoomCreatorInput input, Zone chosen, Coord coord,
-			Statue statue) {
+	private IEventHandler<I, T> createCrackingMonsterEventHandler(SpecialRoomCreatorInput<I> input, Zone chosen,
+			Coord coord, Statue statue) {
 		assert crk == CrackingRoomKind.CRACKING_MONSTER;
-		final Level<?> level = input.getLevel();
+		final Level<?, ?> level = input.getLevel();
 		final Iterator<Coord> square = new SquidIterators.CenteredSquare(level.getWidth(), level.getHeight(), coord, 2);
 		List<Coord> dist1 = null;
 		List<Coord> dist2 = null;
@@ -377,10 +381,10 @@ public class CrackingStatueRoomCreator<T> extends AbstractSpecialRoomCreator<T> 
 		if (dist1 == null && dist2 == null)
 			return null;
 		assert !dist1.isEmpty() || !dist2.isEmpty() : "Lazy allocation failed";
-		return new CrackStatueEventHandler<T>(Lists.newSingletonArrayList(coord), dist1, dist2);
+		return new CrackStatueEventHandler<I, T>(Lists.newSingletonArrayList(coord), dist1, dist2);
 	}
 
-	private boolean acceptableCrackTrigger(Zone chosen, Level<?> level, Coord c) {
+	private boolean acceptableCrackTrigger(Zone chosen, Level<?, ?> level, Coord c) {
 		final IMapCell mc = level.getMapCellAt(c);
 		if (mc == null)
 			return false;
@@ -430,15 +434,16 @@ public class CrackingStatueRoomCreator<T> extends AbstractSpecialRoomCreator<T> 
 		throw Utils.newUnmatchedMapCellKind(mc);
 	}
 
-	private /* @Nullable */ IAnimate getStatueAnimate(SpecialRoomCreatorInput input) {
+	private /* @Nullable */ IAnimate getStatueAnimate(SpecialRoomCreatorInput<I> input) {
 		if (animate == null) {
 			final MonstersFactory mf = input.getMonstersFactory();
 			final IRNG stable = input.getStableRNG();
 			switch (crk) {
 			case CRACKING_MONSTER:
-				final HMonstersGenerator hmg = input.getMonstersGenerator();
-				final Level<?> level = input.getLevel();
-				final int depth = getDepthToPickMonsterFrom(input.getStableRNG(), level.getIdentifier());
+				final HMonstersGenerator<I> hmg = input.getMonstersGenerator();
+				final Level<I, ?> level = input.getLevel();
+				final I depth = getDepthToPickMonsterFrom(input.getTitle(), input.getStableRNG(),
+						level.getIdentifier());
 				final IMonstersGenerator<MKind, IAnimate> mgen = hmg.getDepthSpecificGenerator(depth, true);
 				final int nbm = 12; // To have some variance, and avoid the "must" monsters at the beginning
 				final HPool pool = input.getPool();
@@ -469,9 +474,17 @@ public class CrackingStatueRoomCreator<T> extends AbstractSpecialRoomCreator<T> 
 		return animate;
 	}
 
-	private int getDepthToPickMonsterFrom(IRNG stable, int depth) {
-		/* depth, depth+1, depth+2, depth+3 */
-		return stable.between(depth, Math.min(depth + 4, Level.MAX_DEPTH + 1));
+	@SuppressWarnings("unchecked")
+	private I getDepthToPickMonsterFrom(Title<I> title, IRNG stable, I depth_) {
+		switch (title.getKind()) {
+		case DM:
+			final int depth = ((IntegerLevelIdentifier) depth_).getDepth().intValue();
+			/* depth, depth+1, depth+2, depth+3 */
+			final int chosen = stable.between(depth, Math.min(depth + 4, Level.MAX_DEPTH + 1));
+			final IntegerLevelIdentifier chosenID = IntegerLevelIdentifier.get(Integer.valueOf(chosen));
+			return (I) chosenID;
+		}
+		throw Utils.newUnmatchedTitle(title);
 	}
 
 	private static IAnimate createGargoyle() {

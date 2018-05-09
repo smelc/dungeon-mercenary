@@ -27,18 +27,18 @@ import squidpony.squidmath.IRNG;
 public class RaiseEngravedMonsterEvent<I extends ILevelIdentifier, T> extends IEvent.Skeleton<I, T> {
 
 	protected final Coord engravedLocation;
-	protected final Level<T> level;
+	protected final Level<I, T> level;
 	protected final boolean doItNow;
 
 	protected final int delay;
 
 	private static final long serialVersionUID = 3911511741534401820L;
 
-	public RaiseEngravedMonsterEvent(Game<I, T> game, Level<T> level, Coord engravedLocation) {
+	public RaiseEngravedMonsterEvent(Game<I, T> game, Level<I, T> level, Coord engravedLocation) {
 		this(game, level, engravedLocation, false, IRace.BASE_DELAY * 2);
 	}
 
-	private RaiseEngravedMonsterEvent(Game<I, T> game, Level<T> level, Coord engravedLocation, boolean doItNow,
+	private RaiseEngravedMonsterEvent(Game<I, T> game, Level<I, T> level, Coord engravedLocation, boolean doItNow,
 			int delay) {
 		super(game);
 		this.level = level;

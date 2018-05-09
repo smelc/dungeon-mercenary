@@ -60,7 +60,7 @@ public final class Animate implements IAnimate {
 
 	protected IInventory inventory;
 
-	protected Level<?> level;
+	protected Level<?, ?> level;
 
 	private static final long serialVersionUID = -8298592408501369825L;
 
@@ -106,7 +106,7 @@ public final class Animate implements IAnimate {
 	}
 
 	@Override
-	public final /* @Nullable */ Level<?> getLevel() {
+	public final /* @Nullable */ Level<?, ?> getLevel() {
 		return level;
 	}
 
@@ -331,12 +331,12 @@ public final class Animate implements IAnimate {
 	}
 
 	@Override
-	public void setLevel(Level<?> level) {
+	public void setLevel(Level<?, ?> level) {
 		this.level = level;
 	}
 
 	@Override
-	public boolean ensureLevel(Level<?> l) {
+	public boolean ensureLevel(Level<?, ?> l) {
 		final boolean result = this.level == l;
 		this.level = l;
 		return result;

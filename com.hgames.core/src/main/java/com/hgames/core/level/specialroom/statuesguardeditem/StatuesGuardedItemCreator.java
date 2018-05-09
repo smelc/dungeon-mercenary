@@ -38,11 +38,14 @@ import com.hgames.core.monster.MKind;
 import com.hgames.core.monster.MonstersFactory;
 import com.hgames.core.monster.MoverKind;
 import com.hgames.core.team.Team;
+import com.hgames.core.title.Title;
 import com.hgames.lib.Arrays;
 import com.hgames.lib.Exceptions;
 import com.hgames.lib.collection.list.Lists;
 import com.hgames.rhogue.Tags;
 import com.hgames.rhogue.generation.monsters.generator.IMonstersGenerator;
+import com.hgames.rhogue.level.ILevelIdentifier;
+import com.hgames.rhogue.level.IntegerLevelIdentifier;
 import com.hgames.rhogue.zone.Rectangle;
 import com.hgames.rhogue.zone.SingleCellZone;
 import com.hgames.rhogue.zone.Zone;
@@ -54,7 +57,7 @@ import squidpony.squidmath.IRNG;
 /**
  * @author smelC
  */
-public final class StatuesGuardedItemCreator<T> extends AbstractSpecialRoomCreator<T> {
+public final class StatuesGuardedItemCreator<I extends ILevelIdentifier, T> extends AbstractSpecialRoomCreator<I, T> {
 
 	private final StatuesGuardedItemKind sgik;
 	private /* @Nullable */ Statue[] statues;
@@ -82,8 +85,8 @@ public final class StatuesGuardedItemCreator<T> extends AbstractSpecialRoomCreat
 		this.sgik = sgik;
 	}
 
-	public static <T> StatuesGuardedItemCreator<T> createForGuardingKey(Key key) {
-		final StatuesGuardedItemCreator<T> result = new StatuesGuardedItemCreator<>(
+	public static <I extends ILevelIdentifier, T> StatuesGuardedItemCreator<I, T> createForGuardingKey(Key key) {
+		final StatuesGuardedItemCreator<I, T> result = new StatuesGuardedItemCreator<>(
 				StatuesGuardedItemKind.KEY_TO_TREASURE_ROOM);
 		result.reward = key;
 		return result;
@@ -93,14 +96,14 @@ public final class StatuesGuardedItemCreator<T> extends AbstractSpecialRoomCreat
 	 * @param qk
 	 *            The quest to honor
 	 */
-	public static <T> /* @Nullable */ StatuesGuardedItemCreator<T> create(QuestKind qk) {
+	public static <I extends ILevelIdentifier, T> /* @Nullable */ StatuesGuardedItemCreator<I, T> create(QuestKind qk) {
 		if (qk == null) {
 			assert false;
 			return null;
 		} else {
 			for (StatuesGuardedItemKind sgik : StatuesGuardedItemKind.values()) {
 				if (qk.equals(sgik.toQuestKind()))
-					return new StatuesGuardedItemCreator<T>(sgik);
+					return new StatuesGuardedItemCreator<I, T>(sgik);
 			}
 			return null;
 		}
@@ -127,7 +130,7 @@ public final class StatuesGuardedItemCreator<T> extends AbstractSpecialRoomCreat
 	}
 
 	@Override
-	public int getRoomGeneratorIdentifier(int depth) {
+	public int getRoomGeneratorIdentifier(I depth) {
 		return -1;
 	}
 
@@ -168,7 +171,7 @@ public final class StatuesGuardedItemCreator<T> extends AbstractSpecialRoomCreat
 	}
 
 	@Override
-	public /* @Nullable */ SpecialRoomCreatorResult<T> create(SpecialRoomCreatorInput input, Zone candidate,
+	public /* @Nullable */ SpecialRoomCreatorResult<I, T> create(SpecialRoomCreatorInput<I> input, Zone candidate,
 			int callIdx) {
 		assert callIdx == 0 || (callIdx == 1 && sgik == StatuesGuardedItemKind.KEY_TO_TREASURE_ROOM);
 		final Coord center = candidate.getCenter();
@@ -222,7 +225,7 @@ public final class StatuesGuardedItemCreator<T> extends AbstractSpecialRoomCreat
 			/* Cannot place all statues */
 			return null;
 
-		final LightLevelPlacement placement = input.getPlacement();
+		final LightLevelPlacement<I> placement = input.getPlacement();
 
 		final Item item = getReward(input);
 		if (item == null)
@@ -250,8 +253,9 @@ public final class StatuesGuardedItemCreator<T> extends AbstractSpecialRoomCreat
 		for (int i = 0; i < statues.length; i++)
 			slist.add(statues[i]);
 
-		final IEventHandler<T> handler = new StatuesGuardedItemEventHandler<T>(slist, center, item);
-		final SpecialRoomCreatorResult<T> result = new SpecialRoomCreatorResult<T>(candidate, true, false, handler,
+		final IEventHandler<I, T> handler = new StatuesGuardedItemEventHandler<I, T>(slist, center, item);
+		final SpecialRoomCreatorResult<I, T> result = new SpecialRoomCreatorResult<I, T>(candidate, true, false,
+				handler,
 				null);
 		result.addRedCarpetZone(new SingleCellZone(center));
 		return result;
@@ -266,8 +270,8 @@ public final class StatuesGuardedItemCreator<T> extends AbstractSpecialRoomCreat
 	 * @param center
 	 * @param tombDir
 	 */
-	private void placeTombAndCo(SpecialRoomCreatorInput input, Zone zone, Coord center, Direction tombDir) {
-		final LightLevelPlacement placement = input.getPlacement();
+	private void placeTombAndCo(SpecialRoomCreatorInput<I> input, Zone zone, Coord center, Direction tombDir) {
+		final LightLevelPlacement<I> placement = input.getPlacement();
 		Coord tomb = center.translate(tombDir).translate(tombDir);
 		boolean placeTomb = zone.contains(tomb) && placement.placeTomb(tomb, false, false);
 		if (!placeTomb) {
@@ -292,7 +296,7 @@ public final class StatuesGuardedItemCreator<T> extends AbstractSpecialRoomCreat
 		final NPCKind npcKind = sgik.toNPCKind();
 		assert npcKind != null;
 		final TextNote tn = TextNote.create(input.getStableRNG(), new TextNote.EntombedNPCTextNote(npcKind), null);
-		final TextNotePlacement textNotes = placement.getTextNotes();
+		final TextNotePlacement<I> textNotes = placement.getTextNotes();
 		final List<Coord> candidates = textNotes.withinZone(zone);
 		/*
 		 * First, try cells that are adjacent to other zones; i.e. that are on doorways.
@@ -317,13 +321,13 @@ public final class StatuesGuardedItemCreator<T> extends AbstractSpecialRoomCreat
 	}
 
 	@Override
-	public boolean handleSuccessorFailure(SpecialRoomCreatorResult<T> result, SpecialRoomCreator<T> failingSuccessor) {
-		// TODO Auto-generated method stub
+	public boolean handleSuccessorFailure(SpecialRoomCreatorResult<I, T> result,
+			SpecialRoomCreator<I, T> failingSuccessor) {
 		return false;
 	}
 
-	private boolean acceptableCenter(SpecialRoomCreatorInput input, Coord center) {
-		final Level<?> level = input.getLevel();
+	private boolean acceptableCenter(SpecialRoomCreatorInput<I> input, Coord center) {
+		final Level<?, ?> level = input.getLevel();
 		final IMapCell mc = level.getMapCellAt(center);
 		if (mc == null)
 			return false;
@@ -380,7 +384,7 @@ public final class StatuesGuardedItemCreator<T> extends AbstractSpecialRoomCreat
 	 *            the statues must be placed around {@code center}.
 	 * @param center
 	 */
-	private boolean createStatues(SpecialRoomCreatorInput input, /* @Nullable */ Rectangle zone, Coord center) {
+	private boolean createStatues(SpecialRoomCreatorInput<I> input, /* @Nullable */ Rectangle zone, Coord center) {
 		if (statues == null) {
 			statues = new Statue[4];
 			final MonstersFactory mf = input.getMonstersFactory();
@@ -441,8 +445,8 @@ public final class StatuesGuardedItemCreator<T> extends AbstractSpecialRoomCreat
 	 * @param dry
 	 * @return Whether the statues could be placed.
 	 */
-	private boolean placeStatues(SpecialRoomCreatorInput input, /* @Nullable */ List<Coord> scoords, boolean dry) {
-		final StatuePlacement splacement = input.getPlacement().getStatues();
+	private boolean placeStatues(SpecialRoomCreatorInput<I> input, /* @Nullable */ List<Coord> scoords, boolean dry) {
+		final StatuePlacement<I> splacement = input.getPlacement().getStatues();
 		for (int i = 0; i < statues.length; i++) {
 			final Statue statue = statues[i];
 			final Coord coord = statues[i].toCoord();
@@ -456,14 +460,14 @@ public final class StatuesGuardedItemCreator<T> extends AbstractSpecialRoomCreat
 		return true;
 	}
 
-	private boolean buildStatuesForKey(SpecialRoomCreatorInput input) {
+	private boolean buildStatuesForKey(SpecialRoomCreatorInput<I> input) {
 		assert statues != null;
 		assert Arrays.allNull(statues);
 		final IRNG stable = input.getStableRNG();
 		final MKind[] mkinds;
 		{
-			final int levelDepth = input.getLevel().getIdentifier();
-			final HMonstersGenerator hmg = input.getMonstersGenerator();
+			final I levelDepth = input.getLevel().getIdentifier();
+			final HMonstersGenerator<I> hmg = input.getMonstersGenerator();
 			final IMonstersGenerator<MKind, IAnimate> generator = hmg.getDepthSpecificGenerator(levelDepth, true);
 
 			final EnumSet<MKind> possibleMKinds = EnumSet.noneOf(MKind.class);
@@ -483,22 +487,33 @@ public final class StatuesGuardedItemCreator<T> extends AbstractSpecialRoomCreat
 		return true;
 	}
 
-	private boolean buildStatuesForSlaying(SpecialRoomCreatorInput input) {
+	/** @return Whether the statues could be built */
+	private boolean buildStatuesForSlaying(SpecialRoomCreatorInput<I> input) {
 		assert statues != null;
 		assert Arrays.allNull(statues);
 		final IRNG stable = input.getStableRNG();
-		final List<IMonstersGenerator<MKind, IAnimate>> generators;
+		List<IMonstersGenerator<MKind, IAnimate>> generators = null;
 		{
-			final int levelDepth = input.getLevel().getIdentifier();
-			/* Monsters are picked from depth+2..depth+4; if possible */
-			final int minDepth = Math.min(levelDepth + 2, Level.MAX_DEPTH);
-			final int maxDepth = Math.min(levelDepth + 4, Level.MAX_DEPTH);
-			assert minDepth <= maxDepth;
-			final HMonstersGenerator hmg = input.getMonstersGenerator();
-			generators = Lists.newArrayListWithExpectedSize((maxDepth - minDepth) + 1);
-			for (int depth = minDepth; depth <= maxDepth; depth++) {
-				generators.add(hmg.getDepthSpecificGenerator(depth, true));
+			final Title<I> title = input.getTitle();
+			switch (title.getKind()) {
+			case DM:
+				final int levelDepth = ((IntegerLevelIdentifier) input.getLevel().getIdentifier()).getDepth()
+						.intValue();
+				/* Monsters are picked from depth+2..depth+4; if possible */
+				final int minDepth = Math.min(levelDepth + 2, Level.MAX_DEPTH);
+				final int maxDepth = Math.min(levelDepth + 4, Level.MAX_DEPTH);
+				assert minDepth <= maxDepth;
+				final HMonstersGenerator<I> hmg = input.getMonstersGenerator();
+				generators = Lists.newArrayListWithExpectedSize((maxDepth - minDepth) + 1);
+				for (int depth = minDepth; depth <= maxDepth; depth++) {
+					final IntegerLevelIdentifier levelID = IntegerLevelIdentifier.get(Integer.valueOf(depth));
+					@SuppressWarnings("unchecked")
+					final I iLevelID = (I) levelID;
+					generators.add(hmg.getDepthSpecificGenerator(iLevelID, true));
+				}
 			}
+			if (generators == null)
+				throw Utils.newUnmatchedTitle(title);
 		}
 		stable.shuffleInPlace(MONSTERS_TO_SLAY);
 		int sidx = 0;
@@ -522,7 +537,7 @@ public final class StatuesGuardedItemCreator<T> extends AbstractSpecialRoomCreat
 		return sidx == statues.length;
 	}
 
-	private /* @Nullable */ Item getReward(SpecialRoomCreatorInput input) {
+	private /* @Nullable */ Item getReward(SpecialRoomCreatorInput<I> input) {
 		if (reward == null) {
 			final IRNG stable = input.getStableRNG();
 			final ItemCategory category = stable.nextBoolean() ? ItemCategory.LIGHT : ItemCategory.MIDDLE;

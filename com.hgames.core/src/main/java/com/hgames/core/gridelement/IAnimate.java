@@ -103,7 +103,7 @@ public interface IAnimate extends InRightPartElement, IAttacker, AnimateOrItemOr
 	 * changing level.
 	 */
 	@Override
-	public /* @Nullable */ Level<?> getLevel();
+	public /* @Nullable */ Level<?, ?> getLevel();
 
 	/**
 	 * @return The group to which {@code this} belongs. Or {@code null} if none.
@@ -169,7 +169,7 @@ public interface IAnimate extends InRightPartElement, IAttacker, AnimateOrItemOr
 
 	public void setInventory(IInventory i);
 
-	public void setLevel(Level<?> level);
+	public void setLevel(Level<?, ?> level);
 
 	/**
 	 * Sets the level to {@code level}
@@ -177,7 +177,7 @@ public interface IAnimate extends InRightPartElement, IAttacker, AnimateOrItemOr
 	 * @param level
 	 * @return Whether {@code this}' level was {@code level} already.
 	 */
-	public boolean ensureLevel(Level<?> level);
+	public boolean ensureLevel(Level<?, ?> level);
 
 	public boolean triggersTelepathy();
 

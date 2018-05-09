@@ -71,7 +71,7 @@ public abstract class AltarSolver<I extends ILevelIdentifier, U> extends StuffSo
 					final ItemWithRunics novelnovel = novel.curse();
 					inventory.replace(novel, novelnovel);
 				}
-				final Level<?> level = ae.getLevel();
+				final Level<?, ?> level = ae.getLevel();
 				game.getAnimationsPerformer()
 						.enqueueAnimation(new IAnimation.Nine(level, 1f, ae.toCoord(), runic.getColor(), false));
 

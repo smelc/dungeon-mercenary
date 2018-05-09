@@ -275,7 +275,7 @@ public class SpellSolver<I extends ILevelIdentifier, T> extends IAttackSolver.Sk
 		if (coord == null)
 			return false;
 		@SuppressWarnings("unchecked")
-		final Level<T> level = (Level<T>) attacker.getLevel();
+		final Level<I, T> level = (Level<I, T>) attacker.getLevel();
 		if (level == null) {
 			assert false;
 			return false;
@@ -334,7 +334,7 @@ public class SpellSolver<I extends ILevelIdentifier, T> extends IAttackSolver.Sk
 				return false;
 		}
 
-		final Level<?> level = attacker.getLevel();
+		final Level<?, ?> level = attacker.getLevel();
 		if (level == null) {
 			assert false;
 			return false;
@@ -443,7 +443,7 @@ public class SpellSolver<I extends ILevelIdentifier, T> extends IAttackSolver.Sk
 		final Coord targetCoord = player ? target : getTargetChooser().chooseTargetForOffensiveAdjacentSpell();
 		if (targetCoord == null && !player)
 			return false;
-		final Level<?> level = attacker.getLevel();
+		final Level<?, ?> level = attacker.getLevel();
 		if (level == null) {
 			assert false;
 			return false;
@@ -472,7 +472,7 @@ public class SpellSolver<I extends ILevelIdentifier, T> extends IAttackSolver.Sk
 			/* Monsters do not do useless casts */
 			return false;
 		@SuppressWarnings("unchecked")
-		final Level<T> level = (Level<T>) attacker.getLevel();
+		final Level<I, T> level = (Level<I, T>) attacker.getLevel();
 		if (level == null) {
 			assert false;
 			return false;
@@ -482,7 +482,7 @@ public class SpellSolver<I extends ILevelIdentifier, T> extends IAttackSolver.Sk
 		 * the invocation can take place.
 		 */
 		final IRNG stable = game.getStableRNG();
-		final ILevelAddService<T> addService = level.getAddService();
+		final ILevelAddService<I, T> addService = level.getAddService();
 		final InvocationKind invocation = stable.getRandomElement(InvocationKind.values());
 		/* The number of monsters to invoke */
 		final int nbm = invocation.size();
@@ -562,7 +562,7 @@ public class SpellSolver<I extends ILevelIdentifier, T> extends IAttackSolver.Sk
 			assert false;
 			return false;
 		}
-		final Level<?> level = attacker.getLevel();
+		final Level<?, ?> level = attacker.getLevel();
 		if (level == null) {
 			assert false;
 			return false;
@@ -621,7 +621,7 @@ public class SpellSolver<I extends ILevelIdentifier, T> extends IAttackSolver.Sk
 		if (targetCoord == null && !player)
 			/* Monsters don't do useless casting */
 			return false;
-		final Level<?> attackerLevel = attacker.getLevel();
+		final Level<?, ?> attackerLevel = attacker.getLevel();
 		if (attackerLevel == null) {
 			assert false;
 			return false;
@@ -695,7 +695,7 @@ public class SpellSolver<I extends ILevelIdentifier, T> extends IAttackSolver.Sk
 		if (targetCoord == null && !player)
 			/* Monsters don't do useless casting */
 			return false;
-		final Level<?> attackerLevel = attacker.getLevel();
+		final Level<?, ?> attackerLevel = attacker.getLevel();
 		if (attackerLevel == null)
 			return false;
 
@@ -813,7 +813,7 @@ public class SpellSolver<I extends ILevelIdentifier, T> extends IAttackSolver.Sk
 		final Coord targetCoord = player ? target : getTargetChooser().chooseTargetForOffensiveSpell(-1);
 		if (targetCoord == null)
 			return false;
-		final Level<?> level = attacker.getLevel();
+		final Level<?, ?> level = attacker.getLevel();
 		if (level == null) {
 			assert false;
 			return false;
@@ -862,7 +862,7 @@ public class SpellSolver<I extends ILevelIdentifier, T> extends IAttackSolver.Sk
 	 * The player can change level during this call.
 	 */
 	private boolean applyForceOn(Coord c) {
-		final Level<?> level = attacker.getLevel();
+		final Level<?, ?> level = attacker.getLevel();
 		if (level == null) {
 			assert false;
 			return false;
@@ -942,7 +942,7 @@ public class SpellSolver<I extends ILevelIdentifier, T> extends IAttackSolver.Sk
 		if (target == null)
 			return false;
 		@SuppressWarnings("unchecked")
-		final Level<T> level = (Level<T>) attacker.getLevel();
+		final Level<I, T> level = (Level<I, T>) attacker.getLevel();
 		if (level == null) {
 			assert false;
 			return false;
@@ -1007,7 +1007,7 @@ public class SpellSolver<I extends ILevelIdentifier, T> extends IAttackSolver.Sk
 		if (target == null)
 			return false;
 		@SuppressWarnings("unchecked")
-		final Level<T> level = (Level<T>) attacker.getLevel();
+		final Level<I, T> level = (Level<I, T>) attacker.getLevel();
 		if (level == null) {
 			assert false;
 			return false;
@@ -1048,7 +1048,7 @@ public class SpellSolver<I extends ILevelIdentifier, T> extends IAttackSolver.Sk
 	 *            Where {@code mc} is.
 	 * @param mc
 	 */
-	private boolean handleLightningBeamHit(Level<T> level, Coord c, IMapCell mc) {
+	private boolean handleLightningBeamHit(Level<I, T> level, Coord c, IMapCell mc) {
 		if (mc == null)
 			return false;
 		switch (mc.getMapCellKind()) {
@@ -1085,7 +1085,7 @@ public class SpellSolver<I extends ILevelIdentifier, T> extends IAttackSolver.Sk
 						attacker, false));
 			return false;
 		}
-		final /* @Nullable */ Level<?> level = animate.getLevel();
+		final /* @Nullable */ Level<?, ?> level = animate.getLevel();
 		final IWeaponDamage dmg = LightningSolver.getLightningDamage(spell.getEffectiveLevel());
 		doDamages(attacker, animate, dmg.deal(game.getStableRNG()), false);
 		final boolean dies = animate.isDead();
@@ -1145,7 +1145,7 @@ public class SpellSolver<I extends ILevelIdentifier, T> extends IAttackSolver.Sk
 		final Coord appears;
 
 		@SuppressWarnings("unchecked")
-		final Level<T> level = (Level<T>) attacker.getLevel();
+		final Level<I, T> level = (Level<I, T>) attacker.getLevel();
 		if (level == null) {
 			assert false;
 			return false;
@@ -1284,7 +1284,7 @@ public class SpellSolver<I extends ILevelIdentifier, T> extends IAttackSolver.Sk
 			final Coord dest = ai.getPathEnd();
 			if (dest == null)
 				return false;
-			final Level<?> level = attacker.getLevel();
+			final Level<?, ?> level = attacker.getLevel();
 			final HPool pool = game.getGlobal().getPool();
 			final ArrayList<Coord> coords = pool.obtainALC();
 			try {
@@ -1329,7 +1329,7 @@ public class SpellSolver<I extends ILevelIdentifier, T> extends IAttackSolver.Sk
 
 			final MoverKind movek = attacker.getMonsterKind().toMoverKind();
 
-			final Level<?> level = attacker.getLevel();
+			final Level<?, ?> level = attacker.getLevel();
 			if (level == null) {
 				assert false;
 				return false;
@@ -1400,7 +1400,7 @@ public class SpellSolver<I extends ILevelIdentifier, T> extends IAttackSolver.Sk
 		throw Utils.newUnmatchedISE(aiState);
 	}
 
-	private boolean addTeleportDestinations(AI ai, Level<?> level, List<Coord> buf) {
+	private boolean addTeleportDestinations(AI ai, Level<?, ?> level, List<Coord> buf) {
 		final Coord last = ai.getPathEnd();
 		if (last == null)
 			return false;
@@ -1423,7 +1423,7 @@ public class SpellSolver<I extends ILevelIdentifier, T> extends IAttackSolver.Sk
 			return false;
 		}
 		@SuppressWarnings("unchecked")
-		final Level<T> level = (Level<T>) attacker.getLevel();
+		final Level<I, T> level = (Level<I, T>) attacker.getLevel();
 		if (level == null) {
 			assert false;
 			return false;
@@ -1586,7 +1586,7 @@ public class SpellSolver<I extends ILevelIdentifier, T> extends IAttackSolver.Sk
 			final Coord start = attacker.toCoord();
 			final Coord end = spellTarget.toCoord();
 			final IAnimation returnAnim;
-			final Level<?> level = attacker.getLevel();
+			final Level<?, ?> level = attacker.getLevel();
 			final boolean filterPlayerFOV = true;
 			final boolean filterWalls = false; /* There should be no walls in the beam already */
 			if (ah < afh) {
@@ -1628,7 +1628,7 @@ public class SpellSolver<I extends ILevelIdentifier, T> extends IAttackSolver.Sk
 		final IColor textColor = SpellKind.TELEPORTATION.getIColor(SpellColorClient.TEXT);
 		final IColor tintColor = SpellKind.TELEPORTATION.getIColor(SpellColorClient.BEAM_OR_TINT);
 		@SuppressWarnings("unchecked")
-		final Level<T> levelAtStart = (Level<T>) teleported.getLevel();
+		final Level<I, T> levelAtStart = (Level<I, T>) teleported.getLevel();
 		if (levelAtStart == null) {
 			assert false;
 			return false;
@@ -1765,7 +1765,7 @@ public class SpellSolver<I extends ILevelIdentifier, T> extends IAttackSolver.Sk
 		assert targetCoord != null;
 		/* Record an animation */
 		final Coord attackerCoord = attacker.toCoord();
-		final Level<?> level = attacker.getLevel();
+		final Level<?, ?> level = attacker.getLevel();
 		if (addAnimation && level != null)
 			addAnimation(new IAnimation.Beam(level, Lines.lineFrom(attackerCoord, false, targetCoord, true), true,
 					color, true));
@@ -1794,7 +1794,7 @@ public class SpellSolver<I extends ILevelIdentifier, T> extends IAttackSolver.Sk
 		final Coord targetCoord = player ? target : getTargetChooser().chooseTargetForDefensiveSpell(tek);
 		if (targetCoord == null && !attacker.isPlayer())
 			return null;
-		final Level<?> attackerLevel = attacker.getLevel();
+		final Level<?, ?> attackerLevel = attacker.getLevel();
 		if (addAnim)
 			addAnimation(IAnimation.Sequence.createNineSparks(attackerLevel, targetCoord, tint, game.getDetailRNG(), true));
 		final IAnimate walker = attackerLevel.extras.getWalkerAt(targetCoord);
@@ -1853,10 +1853,10 @@ public class SpellSolver<I extends ILevelIdentifier, T> extends IAttackSolver.Sk
 			return 0;
 		}
 		@SuppressWarnings("unchecked")
-		final Level<T> current = (Level<T>) player.getLevel();
+		final Level<I, T> current = (Level<I, T>) player.getLevel();
 		if (current == null)
 			return 0;
-		final ILevelService<Level<T>> ls = game.getLevelService();
+		final ILevelService<Level<I, T>> ls = game.getLevelService();
 		final Team pteam = player.getTeam();
 		int result = getNumberOfAllies(pteam, current, false, kinds);
 		if (current.start != null)
@@ -1877,7 +1877,7 @@ public class SpellSolver<I extends ILevelIdentifier, T> extends IAttackSolver.Sk
 		return targetChooser;
 	}
 
-	private static int getNumberOfAllies(Team team, /* @Nullable */ Level<?> level, boolean considerOwnTeamAsAlly,
+	private static int getNumberOfAllies(Team team, /* @Nullable */ Level<?, ?> level, boolean considerOwnTeamAsAlly,
 			EnumSet<MKind> mkinds) {
 		if (level == null || mkinds.isEmpty())
 			return 0;

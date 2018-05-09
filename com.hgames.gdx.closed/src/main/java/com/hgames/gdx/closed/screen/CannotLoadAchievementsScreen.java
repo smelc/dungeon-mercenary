@@ -14,7 +14,7 @@ import squidpony.panel.IColoredString;
  */
 public class CannotLoadAchievementsScreen<I extends ILevelIdentifier> extends TimeoutedMenuScreen<I> {
 
-	CannotLoadAchievementsScreen(ScreenInput<Color> si) {
+	CannotLoadAchievementsScreen(ScreenInput<I, Color> si) {
 		super(si);
 	}
 
@@ -26,7 +26,7 @@ public class CannotLoadAchievementsScreen<I extends ILevelIdentifier> extends Ti
 	}
 
 	@Override
-	protected AbstractScreen<Color> cloneScreen() {
+	protected AbstractScreen<I, Color> cloneScreen() {
 		return new CannotLoadAchievementsScreen<I>(toScreenInput());
 	}
 

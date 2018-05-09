@@ -11,7 +11,7 @@ import squidpony.squidgrid.gui.gdx.UIUtil.CornerStyle;
  * 
  * @author smelC
  */
-public abstract class TimeoutedMenuScreen<I extends ILevelIdentifier> extends AbstractMenuScreen {
+public abstract class TimeoutedMenuScreen<I extends ILevelIdentifier> extends AbstractMenuScreen<I> {
 
 	/** The time to wait, in seconds. */
 	protected final int timeout;
@@ -19,7 +19,7 @@ public abstract class TimeoutedMenuScreen<I extends ILevelIdentifier> extends Ab
 	/** The time the screen has been shown, in seconds */
 	protected float renderingTime;
 
-	TimeoutedMenuScreen(com.hgames.gdx.closed.screen.AbstractScreen.ScreenInput<Color> si) {
+	TimeoutedMenuScreen(com.hgames.gdx.closed.screen.AbstractScreen.ScreenInput<I, Color> si) {
 		super(si);
 		/* The default */
 		this.timeout = AbstractLoadingScreen.INITIAL_TIMEOUT;
@@ -65,12 +65,12 @@ public abstract class TimeoutedMenuScreen<I extends ILevelIdentifier> extends Ab
 	}
 
 	@Override
-	protected AbstractScreen<Color> getNext0() {
+	protected AbstractScreen<I, Color> getNext0() {
 		return new StartupScreen<I>(toScreenInput());
 	}
 
 	@Override
-	protected AbstractScreen<Color> getNextAfterResize() {
+	protected AbstractScreen<I, Color> getNextAfterResize() {
 		final int remainingTime = getRemainingTime();
 		if (remainingTime <= 0)
 			/* Shown long enough */
@@ -81,6 +81,6 @@ public abstract class TimeoutedMenuScreen<I extends ILevelIdentifier> extends Ab
 	}
 
 	/** Cannot be named {@code clone()} for GWT */
-	protected abstract AbstractScreen<Color> cloneScreen();
+	protected abstract AbstractScreen<I, Color> cloneScreen();
 
 }

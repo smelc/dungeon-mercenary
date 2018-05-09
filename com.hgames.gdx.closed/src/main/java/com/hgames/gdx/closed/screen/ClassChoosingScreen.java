@@ -53,7 +53,7 @@ import squidpony.squidgrid.gui.gdx.UIUtil.CornerStyle;
  * 
  * @author smelC
  */
-public final class ClassChoosingScreen<I extends ILevelIdentifier> extends ScrollPaneScreen<Color, VerticalGroup> {
+public final class ClassChoosingScreen<I extends ILevelIdentifier> extends ScrollPaneScreen<I, Color, VerticalGroup> {
 
 	protected /* @Nullable */ ScrollPane scrollPane;
 
@@ -78,7 +78,7 @@ public final class ClassChoosingScreen<I extends ILevelIdentifier> extends Scrol
 
 	private ShapeRenderer renderer;
 
-	public ClassChoosingScreen(AbstractScreen.ScreenInput<Color> si) {
+	public ClassChoosingScreen(AbstractScreen.ScreenInput<I, Color> si) {
 		super(si);
 		this.classToActor = new EnumMap<Class, ActorLiner<?>>(Class.class);
 
@@ -353,18 +353,18 @@ public final class ClassChoosingScreen<I extends ILevelIdentifier> extends Scrol
 	}
 
 	@Override
-	protected AbstractScreen<Color> getNext0() {
+	protected AbstractScreen<I, Color> getNext0() {
 		if (back)
 			return new StartupScreen<I>(toScreenInput());
 		else {
 			final List<PlayerInput> players = new ArrayList<PlayerInput>(1);
 			players.add(new PlayerInput(chosen == null ? Class.getDefaultClass() : chosen));
-			return new GameScreen<I>(toScreenInput(), /* no save */ null, players);
+			return new GameScreen<I>(getTitle(), toScreenInput(), /* no save */ null, players);
 		}
 	}
 
 	@Override
-	protected AbstractScreen<Color> getNextAfterResize() {
+	protected AbstractScreen<I, Color> getNextAfterResize() {
 		return new ClassChoosingScreen<I>(toScreenInput());
 	}
 

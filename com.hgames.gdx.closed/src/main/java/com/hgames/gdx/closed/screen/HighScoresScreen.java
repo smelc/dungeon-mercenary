@@ -31,7 +31,7 @@ import squidpony.squidgrid.gui.gdx.UIUtil.YMoveKind;
 /**
  * @author smelC
  */
-public class HighScoresScreen<I extends ILevelIdentifier> extends ScrollPaneScreen<Color, VerticalGroup> {
+public class HighScoresScreen<I extends ILevelIdentifier> extends ScrollPaneScreen<I, Color, VerticalGroup> {
 
 	/**
 	 * {@code null} should not happen, because we only show this screen if a
@@ -41,7 +41,7 @@ public class HighScoresScreen<I extends ILevelIdentifier> extends ScrollPaneScre
 
 	protected final IMarkup<Color> markup = new GDXMarkup();
 
-	public HighScoresScreen(AbstractScreen.ScreenInput<Color> si, /* @Nullable */ HighScores scores) {
+	public HighScoresScreen(AbstractScreen.ScreenInput<I, Color> si, /* @Nullable */ HighScores scores) {
 		super(si);
 		this.scores = scores;
 	}
@@ -176,28 +176,28 @@ public class HighScoresScreen<I extends ILevelIdentifier> extends ScrollPaneScre
 	}
 
 	@Override
-	protected AbstractScreen<Color> getNext0() {
+	protected AbstractScreen<I, Color> getNext0() {
 		return new StartupScreen<I>(toScreenInput());
 	}
 
 	@Override
-	protected AbstractScreen<Color> getNextAfterResize() {
+	protected AbstractScreen<I, Color> getNextAfterResize() {
 		return new HighScoresScreen<I>(toScreenInput(), scores);
 	}
 
-	static BitmapFont getTitleFont(AbstractScreen<?> caller) {
+	static BitmapFont getTitleFont(AbstractScreen<?, ?> caller) {
 		final HAssetManager ham = caller.getAssetManager();
 		final ScreenSizeManager szm = caller.getScreenSizeManager();
 		return ham.getSerifFont((szm.cellWidth * 3) / 2, false);
 	}
 
-	static BitmapFont getTextFont(AbstractScreen<?> caller) {
+	static BitmapFont getTextFont(AbstractScreen<?, ?> caller) {
 		final HAssetManager ham = caller.getAssetManager();
 		final ScreenSizeManager szm = caller.getScreenSizeManager();
 		return ham.getSerifFont(szm.cellWidth, true);
 	}
 
-	static float getPadSize(AbstractScreen<?> caller) {
+	static float getPadSize(AbstractScreen<?, ?> caller) {
 		final ScreenSizeManager szm = caller.getScreenSizeManager();
 		return szm.cellHeight / 3;
 	}

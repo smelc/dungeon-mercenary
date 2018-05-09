@@ -1,5 +1,6 @@
 package com.hgames.core.level.specialroom;
 
+import com.hgames.core.Utils;
 import com.hgames.core.level.QuestKind;
 import com.hgames.core.level.specialroom.assassincorridor.AssassinCorridorCreator;
 import com.hgames.core.level.specialroom.closingroomtrap.ClosingRoomTrapCreator;
@@ -9,7 +10,10 @@ import com.hgames.core.level.specialroom.statues.CrackingStatueRoomCreator;
 import com.hgames.core.level.specialroom.statuesguardeditem.StatuesGuardedItemCreator;
 import com.hgames.core.level.specialroom.treasurechoiceroom.TreasureChoiceRoomCreator;
 import com.hgames.core.level.specialroom.vampirecross.VampireCrossRoomCreator;
+import com.hgames.core.title.Title;
 import com.hgames.lib.Exceptions;
+import com.hgames.rhogue.level.ILevelIdentifier;
+import com.hgames.rhogue.level.IntegerLevelIdentifier;
 
 /**
  * The kind of special areas that can be generated.
@@ -27,24 +31,29 @@ public enum SpecialRoomKind {
 	/** Room where 4 statues are around a special weapon */
 	STATUES_GUARDED_WEAPON, VAMPIRE_CROSS;
 
-	public <T> SpecialRoomCreator<T> toSpecialRoomCreator(QuestKind quest, int depth) {
+	public <I extends ILevelIdentifier, T> /* @Nullable */ SpecialRoomCreator<I, T> toSpecialRoomCreator(Title<I> title,
+			QuestKind quest, I depth) {
 		switch (this) {
 		case ASSASSIN_CORRIDOR:
-			return new AssassinCorridorCreator<T>();
+			return new AssassinCorridorCreator<I, T>();
 		case CRACKING_STATUE:
-			return CrackingStatueRoomCreator.<T>create(quest);
+			return CrackingStatueRoomCreator.<I, T>create(quest);
 		case CLOSING_ROOM_TRAP:
-			return new ClosingRoomTrapCreator<T>();
+			return new ClosingRoomTrapCreator<I, T>();
 		case DEFENDED_REWARD:
-			return new DefendedRewardCreator<T>(depth);
+			switch (title.getKind()) {
+			case DM:
+				return new DefendedRewardCreator<I, T>(((IntegerLevelIdentifier) depth).getDepth().intValue());
+			}
+			throw Utils.newUnmatchedTitle(title);
 		case PRISONER_ROOM:
-			return new PrisonerRoomCreator<T>();
+			return new PrisonerRoomCreator<I, T>();
 		case STATUES_GUARDED_WEAPON:
-			return StatuesGuardedItemCreator.<T>create(quest);
+			return StatuesGuardedItemCreator.<I, T>create(quest);
 		case TREASURE_CHOICE_ROOM:
-			return new TreasureChoiceRoomCreator<T>();
+			return new TreasureChoiceRoomCreator<I, T>();
 		case VAMPIRE_CROSS:
-			return new VampireCrossRoomCreator<T>();
+			return new VampireCrossRoomCreator<I, T>();
 		}
 		throw Exceptions.newUnmatchedISE(this);
 	}

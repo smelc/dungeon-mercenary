@@ -89,6 +89,7 @@ import com.hgames.rhogue.Tags;
 import com.hgames.rhogue.game.IMessageService;
 import com.hgames.rhogue.game.IPlayerService;
 import com.hgames.rhogue.level.ILevelIdentifier;
+import com.hgames.rhogue.level.IntegerLevelIdentifier;
 
 import squidpony.ColoredStringList;
 import squidpony.IFilter;
@@ -140,7 +141,7 @@ public final class GDXGame<I extends ILevelIdentifier> extends Game<I, Color> {
 	protected final MessageService messageService;
 
 	private KeysInterpretation keysInterpretation;
-	private final GameInputProcessor gameInputProcessor;
+	private final GameInputProcessor<I> gameInputProcessor;
 	private final InputService inputService;
 	public InputProcessor inputProcessor;
 
@@ -154,13 +155,13 @@ public final class GDXGame<I extends ILevelIdentifier> extends Game<I, Color> {
 	/* Lazily created */
 	private ShapeRenderer renderer = null;
 
-	public GDXGame(GameScreen<I> gameScreen, GameInput<Color> gi, /* @Nullable */Save<Color> save)
+	public GDXGame(GameScreen<I> gameScreen, GameInput<I, Color> gi, /* @Nullable */Save<I, Color> save)
 			throws UnbuildableLevel {
 		super(gi, save);
 
 		this.gameScreen = gameScreen;
 
-		this.gameInputProcessor = new GameInputProcessor(this, getKeysInterpretation());
+		this.gameInputProcessor = new GameInputProcessor<I>(this, getKeysInterpretation());
 		this.inputService = new InputService(this);
 		final GestureListener gl = new GameGestureListener(this);
 
@@ -178,7 +179,7 @@ public final class GDXGame<I extends ILevelIdentifier> extends Game<I, Color> {
 	 *            If the game is starting (nouvelle partie)
 	 */
 	public void go(boolean save, boolean startup, boolean buildNonMapPanels) {
-		final Level<Color> current = getCurrentLevel();
+		final Level<I, Color> current = getCurrentLevel();
 		if (current == null) {
 			Global.errLog(Tags.LAYOUT, "Cannot go, because current level isn't set. This is really really bad.");
 			return;
@@ -196,8 +197,13 @@ public final class GDXGame<I extends ILevelIdentifier> extends Game<I, Color> {
 		for (int i = 0; i < nbp; i++) {
 			final IAnimate player = players.get(i);
 			putStatusPanel(player, true, true);
-			if (save)
-				getMessageService().write(global.messages.welcomeBackToDepth(current.getIdentifier()));
+			if (save) {
+				final I levelID = current.getIdentifier();
+				if (levelID instanceof IntegerLevelIdentifier) {
+					final IntegerLevelIdentifier intLevelID = (IntegerLevelIdentifier) levelID;
+					getMessageService().write(global.messages.welcomeBackToDepth(intLevelID.getDepth().intValue()));
+				}
+			}
 			if (startup) {
 				final IMessages msgs = global.messages;
 				getMessageService().write(msgs.depth(Level.STARTING_DEPTH, 0, false, false));
@@ -224,7 +230,7 @@ public final class GDXGame<I extends ILevelIdentifier> extends Game<I, Color> {
 			final int nbp = players.size();
 			for (int i = 0; i < nbp; i++) {
 				final IAnimate player = players.get(i);
-				final Level<?> level = player.getLevel();
+				final Level<?, ?> level = player.getLevel();
 				if (level != null) {
 					final ArrayList<IAnimate> list = pool.obtainALA();
 					try {
@@ -235,7 +241,7 @@ public final class GDXGame<I extends ILevelIdentifier> extends Game<I, Color> {
 					}
 				}
 			}
-			final Level<Color> level = getCurrentLevel();
+			final Level<I, Color> level = getCurrentLevel();
 			if (level != null && !level.extras.colorLightingUpToDate)
 				level.getFovService().updateLights(pool);
 		}
@@ -295,7 +301,7 @@ public final class GDXGame<I extends ILevelIdentifier> extends Game<I, Color> {
 		/* Now the usual business */
 		putMargins();
 
-		final Level<Color> current = getCurrentLevel();
+		final Level<I, Color> current = getCurrentLevel();
 		if (current != null) {
 			/* Do stuff that needs to be done at each frame: render liquids */
 			final List<IAnimate> players = getPlayerService().getPlayers(false);
@@ -361,7 +367,7 @@ public final class GDXGame<I extends ILevelIdentifier> extends Game<I, Color> {
 		/* Flush */
 		render(0L);
 
-		final IPlatformDependent ipd = gameScreen.getIPlatformDependent();
+		final IPlatformDependent<I> ipd = gameScreen.getIPlatformDependent();
 
 		ipd.getAchievementsAndHighScoresCenter().recordHighScore(null, getHighScore(winOrLose, null));
 		ipd.destroyCurrentSave();
@@ -381,12 +387,12 @@ public final class GDXGame<I extends ILevelIdentifier> extends Game<I, Color> {
 	}
 
 	public int getVisibleHorizontalCellsOfMap() {
-		final Level<Color> current = getCurrentLevel();
+		final Level<I, Color> current = getCurrentLevel();
 		return current == null ? -1 : sizeManager.getVisibleHorizontalCellsOfMap(current.getWidth());
 	}
 
 	public int getVisibleVerticalCellsOfMap() {
-		final Level<Color> current = getCurrentLevel();
+		final Level<I, Color> current = getCurrentLevel();
 		return current == null ? -1 : sizeManager.getVisibleVerticalCellsOfMap(current.getHeight());
 	}
 
@@ -683,7 +689,7 @@ public final class GDXGame<I extends ILevelIdentifier> extends Game<I, Color> {
 
 		/* Rewrite preferences */
 		{
-			final IPlatformDependent ipd = gameScreen.getIPlatformDependent();
+			final IPlatformDependent<?> ipd = gameScreen.getIPlatformDependent();
 			final HProperties preferences = ipd.getProperties();
 			preferences.setProperty(HPropertiesKeys.DESIRED_CELL_SIZE, String.valueOf(sizeManager.cellPixelsHeight));
 			/* Write them */
@@ -741,7 +747,7 @@ public final class GDXGame<I extends ILevelIdentifier> extends Game<I, Color> {
 		stage = buildStage();
 
 		/* Rebuilds an put all panels */
-		for (Level<Color> scheduled : toSchedule)
+		for (Level<I, Color> scheduled : toSchedule)
 			scheduled.setLayers(buildFreshLayers(scheduled.getWidth(), scheduled.getHeight()));
 
 		go(false, false, true);
@@ -787,7 +793,7 @@ public final class GDXGame<I extends ILevelIdentifier> extends Game<I, Color> {
 		novel = colorCenter.withFilter(filter);
 
 		this.colorCenter = novel;
-		for (Level<Color> lvl : toSchedule)
+		for (Level<I, Color> lvl : toSchedule)
 			lvl.setColorCenter(novel, stable);
 		if (infoPanel != null)
 			infoPanel.setColorCenter(novel);
@@ -870,7 +876,7 @@ public final class GDXGame<I extends ILevelIdentifier> extends Game<I, Color> {
 	}
 
 	@Override
-	public void flyToInventory(Level<?> current, Coord src, Item item) {
+	public void flyToInventory(Level<I, ?> current, Coord src, Item item) {
 		if (current == null || stage == null || inventoryPanel == null)
 			/* Should not happen */
 			return;
@@ -919,13 +925,13 @@ public final class GDXGame<I extends ILevelIdentifier> extends Game<I, Color> {
 	 *            method compute it.
 	 */
 	public HighScore getHighScore(IWinOrLose winOrLose, /* @Nullable */ String description) {
-		final IPlatformDependent ipd = gameScreen.getIPlatformDependent();
+		final IPlatformDependent<?> ipd = gameScreen.getIPlatformDependent();
 		final int[] date = ipd.getDate();
-		final Level<Color> level = getCurrentLevel();
+		final Level<I, Color> level = getCurrentLevel();
 		final String desc;
 		if (description == null)
 			desc = winOrLose.isWin() ? global.messages.escapedTheDungeon()
-					: global.messages.killedBy(winOrLose.getKiller(), level == null ? -1 : level.getIdentifier());
+					: global.messages.killedBy(winOrLose.getKiller(), level == null ? null : level.getIdentifier());
 		else
 			desc = description;
 		return new HighScore.Impl(extras.getScore(), date[0] + "-" + date[1] + "-" + date[2], -1, -1, null, desc);
@@ -1010,7 +1016,7 @@ public final class GDXGame<I extends ILevelIdentifier> extends Game<I, Color> {
 		{
 			mapGroup = new Group();
 
-			final Level<?> currentLevel = getCurrentLevel();
+			final Level<?, ?> currentLevel = getCurrentLevel();
 			final Coord mpl = currentLevel == null ? null
 					: sizeManager.getMapPixelsBottomLeft(currentLevel.getWidth(), currentLevel.getHeight());
 			final int mx, my;
@@ -1148,7 +1154,7 @@ public final class GDXGame<I extends ILevelIdentifier> extends Game<I, Color> {
 	}
 
 	@Override
-	public void flyFromInventory(Level<?> current, Item item, Coord dst) {
+	public void flyFromInventory(Level<?, ?> current, Item item, Coord dst) {
 		if (current == null || mapBGPanel == null)
 			/* Should not happen */
 			return;
@@ -1187,7 +1193,7 @@ public final class GDXGame<I extends ILevelIdentifier> extends Game<I, Color> {
 	public void addProjectileAnimation(float delay, Coord src, char sym, Coord dest, final Color color, float duration,
 			boolean destIsMapViewPortDependent, Runnable post, final /* @Nullable */
 			/* @Nullable */ IMapCellAffector affector, final boolean light) {
-		final Level<Color> current = getCurrentLevel();
+		final Level<?, ?> current = getCurrentLevel();
 		if (current == null || mapBGPanel == null)
 			/* Should not happen */
 			return;
@@ -1291,7 +1297,7 @@ public final class GDXGame<I extends ILevelIdentifier> extends Game<I, Color> {
 
 	private void addInventoryPanelMoveAnimation(final /* @Nullable */ Stage toAddTo,
 			final /* @Nullable */ Group orToAddTo, Item item, float srcx, float srcy, final float dstx,
-			final float dsty, boolean destIsMapViewPortDependent, /* @Nullable */ final Level<?> phantomHolder) {
+			final float dsty, boolean destIsMapViewPortDependent, /* @Nullable */ final Level<?, ?> phantomHolder) {
 		final TextCellFactory tcf = getAlreadyAllocatedTCF();
 		if (tcf == null)
 			return;

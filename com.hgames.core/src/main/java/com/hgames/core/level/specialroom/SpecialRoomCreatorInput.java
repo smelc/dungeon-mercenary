@@ -20,6 +20,8 @@ import com.hgames.core.level.LightLevelPlacement;
 import com.hgames.core.monster.HMonstersGenerator;
 import com.hgames.core.monster.MonstersFactory;
 import com.hgames.core.pool.HPool;
+import com.hgames.core.title.Title;
+import com.hgames.rhogue.level.ILevelIdentifier;
 import com.hgames.rhogue.zone.Zone;
 import com.hgames.rhogue.zone.Zones;
 
@@ -29,24 +31,25 @@ import squidpony.squidmath.IRNG;
 /**
  * @author smelC
  */
-public final class SpecialRoomCreatorInput {
+public final class SpecialRoomCreatorInput<I extends ILevelIdentifier> {
 
+	private final Title<I> title;
 	private final HPool pool;
 
-	private final LevelGenerator<?> lg;
+	private final LevelGenerator<I, ?> lg;
 	/** The item generator for the level */
-	private final IItemGenerator iig;
+	private final IItemGenerator<I> iig;
 	private final IRNG stable;
 	private final IRNG detail;
 	protected final MonstersFactory mf;
-	protected final Level<?> level;
+	protected final Level<I, ?> level;
 	protected final AvailableZones availables;
 	protected final Set<Coord> pathBetweenStairs;
-	protected /* @Nullable */ LightLevelPlacement placement;
+	protected /* @Nullable */ LightLevelPlacement<I> placement;
 	protected final List<Item> itemsToPutInLevel;
 
 	/** This map is mutated externally */
-	protected /* @Nullable */ EnumMap<SpecialRoomKind, ? extends List<? extends SpecialRoomCreatorResult<?>>> generateds;
+	protected /* @Nullable */ EnumMap<SpecialRoomKind, ? extends List<? extends SpecialRoomCreatorResult<I, ?>>> generateds;
 
 	private Map<Zone, Boolean> isWallDoorEncircled;
 	private /* @Nullable */ Map<Zone, Set<Coord>> zoneToEncirclingDoors;
@@ -63,9 +66,11 @@ public final class SpecialRoomCreatorInput {
 	 *            implementors should likely hit this list from the end. This list
 	 *            should be muted when an item is consumed.
 	 */
-	public SpecialRoomCreatorInput(HPool pool, LevelGenerator<?> lg, IItemGenerator iig, IRNG stable, IRNG detail,
-			Level<?> level, Set<Coord> pathBetweenStairs, AvailableZones availables, List<Item> items,
-			/* @Nullable */ EnumMap<SpecialRoomKind, ? extends List<? extends SpecialRoomCreatorResult<?>>> generateds) {
+	public SpecialRoomCreatorInput(Title<I> title, HPool pool, LevelGenerator<I, ?> lg, IItemGenerator<I> iig,
+			IRNG stable, IRNG detail,
+			Level<I, ?> level, Set<Coord> pathBetweenStairs, AvailableZones availables, List<Item> items,
+			/* @Nullable */ EnumMap<SpecialRoomKind, ? extends List<? extends SpecialRoomCreatorResult<I, ?>>> generateds) {
+		this.title = title;
 		this.pool = pool;
 		this.lg = lg;
 		this.iig = iig;
@@ -83,7 +88,7 @@ public final class SpecialRoomCreatorInput {
 		return availables;
 	}
 
-	public IItemGenerator getItemGenerator() {
+	public IItemGenerator<I> getItemGenerator() {
 		return iig;
 	}
 
@@ -91,14 +96,14 @@ public final class SpecialRoomCreatorInput {
 	 * @return Rooms generated so far, for {@link SpecialRoomKind kinds} that
 	 *         require {@link SpecialRoomKind#trackGeneratedRooms() it}.
 	 */
-	public Map<SpecialRoomKind, ? extends List<? extends SpecialRoomCreatorResult<?>>> getGenerateds() {
+	public Map<SpecialRoomKind, ? extends List<? extends SpecialRoomCreatorResult<I, ?>>> getGenerateds() {
 		if (generateds == null)
 			return Collections.emptyMap();
 		else
 			return generateds;
 	}
 
-	public Level<?> getLevel() {
+	public Level<I, ?> getLevel() {
 		return level;
 	}
 
@@ -106,7 +111,7 @@ public final class SpecialRoomCreatorInput {
 		return mf;
 	}
 
-	public HMonstersGenerator getMonstersGenerator() {
+	public HMonstersGenerator<I> getMonstersGenerator() {
 		return lg.getMonsterGenerator();
 	}
 
@@ -114,9 +119,9 @@ public final class SpecialRoomCreatorInput {
 		return pathBetweenStairs;
 	}
 
-	public LightLevelPlacement getPlacement() {
+	public LightLevelPlacement<I> getPlacement() {
 		if (placement == null)
-			placement = new LightLevelPlacement(level, null, stable, detail);
+			placement = new LightLevelPlacement<I>(level, null, stable, detail);
 		return placement;
 	}
 
@@ -126,6 +131,10 @@ public final class SpecialRoomCreatorInput {
 
 	public IRNG getStableRNG() {
 		return stable;
+	}
+
+	public Title<I> getTitle() {
+		return title;
 	}
 
 	public IRNG getDetailRNG() {

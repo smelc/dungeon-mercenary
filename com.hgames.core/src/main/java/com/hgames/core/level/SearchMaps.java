@@ -42,7 +42,7 @@ public final class SearchMaps {
 		return new SearchMaps(kind, AStarSearch.SearchType.MANHATTAN, DijkstraMap.Measurement.MANHATTAN);
 	}
 
-	void initStarSearch(Level<?> encloser) {
+	void initStarSearch(Level<?, ?> encloser) {
 		starSearch = Searchs.aStarSearch(encloser.dungeon.getMap(), kind, searchType);
 		if (Global.DEBUG) {
 			Global.infoLog(Tags.GAME, "Initialized A* map for " + kind);
@@ -50,7 +50,7 @@ public final class SearchMaps {
 		}
 	}
 
-	void initDijkstraSearch(Level<?> encloser) {
+	void initDijkstraSearch(Level<?, ?> encloser) {
 		dijsktraMap = Searchs.dijkstraMap(encloser.dungeon.getMap(), kind, measurement);
 		if (Global.DEBUG) {
 			Global.infoLog(Tags.GAME, "Initialized Dijkstra map for " + kind);

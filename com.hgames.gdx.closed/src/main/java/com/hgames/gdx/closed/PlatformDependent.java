@@ -19,6 +19,8 @@ import com.hgames.core.highscores.HighScores;
 import com.hgames.core.messages.Language;
 import com.hgames.core.persistent.HProperties;
 import com.hgames.core.persistent.HPropertiesKeys;
+import com.hgames.core.title.Title;
+import com.hgames.core.title.Titles;
 import com.hgames.gdx.closed.achievements.DesktopAchievementsAndHighScoresCenter;
 import com.hgames.gdx.closed.achievements.GameJoltAchievementsAndHighScoresCenter;
 import com.hgames.gdx.closed.achievements.KongregateAchievementsAndHighScoresCenter;
@@ -28,14 +30,16 @@ import com.hgames.gdx.gamejolt.requests.CloseSessionRequest;
 import com.hgames.gdx.rng.GdxRNG;
 import com.hgames.lib.collection.list.Lists;
 import com.hgames.rhogue.Tags;
+import com.hgames.rhogue.level.ILevelIdentifier;
 
 import squidpony.squidmath.IRNG;
 
 /**
  * @author smelC
  */
-public abstract class PlatformDependent implements IPlatformDependent {
+public abstract class PlatformDependent<I extends ILevelIdentifier> implements IPlatformDependent<I> {
 
+	private final Title<I> title;
 	private final ILogger logger;
 
 	/** {@code null} if GameJolt's parameters weren't given at creation time */
@@ -49,14 +53,13 @@ public abstract class PlatformDependent implements IPlatformDependent {
 
 	private /* @Nullable */ Disposable assetManager;
 
-	protected final String gameAcronym;
-
 	/**
 	 * @param gameAcronym
 	 */
-	public PlatformDependent(ILogger logger, String gameAcronym) {
+	@SuppressWarnings("unchecked")
+	public PlatformDependent(ILogger logger) {
+		this.title = (Title<I>) Titles.getTitle(Global.TITLE_ACRONYM);
 		this.logger = logger;
-		this.gameAcronym = gameAcronym;
 	}
 
 	final ILogger getLogger() {
@@ -71,6 +74,11 @@ public abstract class PlatformDependent implements IPlatformDependent {
 		this.assetManager = am;
 		/* Not done in constructor, because we need Gdx.app to be initialized */
 		this.achievementsCenter = buildAchievementsCenter();
+	}
+
+	@Override
+	public final Title<I> getTitle() {
+		return title;
 	}
 
 	@Override
@@ -253,7 +261,7 @@ public abstract class PlatformDependent implements IPlatformDependent {
 			/* Not sure for 'Applet' */
 		case Applet:
 			/* On the hard drive, in the user's home */
-			return Gdx.files.external(".hgames/" + gameAcronym + "/" + filename);
+			return Gdx.files.external(".hgames/" + title.getAcronym() + "/" + filename);
 		}
 		throw Utils.newUnmatchedISE(Gdx.app.getType());
 	}

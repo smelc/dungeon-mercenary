@@ -243,7 +243,7 @@ public interface IAnimation {
 
 		public static final float DEFAULT_DURATION = 0.5f;
 
-		private final Level<?> level;
+		private final Level<?, ?> level;
 		private final float duration;
 		private boolean isLockingInput = false;
 		private boolean isIgnoringScheduling = false;
@@ -254,7 +254,7 @@ public interface IAnimation {
 		 *            Can be negative to indicate that a default value must be used.
 		 * @param filterWalls
 		 */
-		public AtomicAnimation(Level<?> level, AnimationKind kind, float duration, Boolean filterWalls) {
+		public AtomicAnimation(Level<?, ?> level, AnimationKind kind, float duration, Boolean filterWalls) {
 			super(kind, filterWalls);
 			this.level = level;
 			if (kind == AnimationKind.NOP)
@@ -267,7 +267,7 @@ public interface IAnimation {
 		 * The level on which the animation takes place. Can only be null for the Nop
 		 * animation.
 		 */
-		public /* @Nullable */ final Level<?> getLevel() {
+		public /* @Nullable */ final Level<?, ?> getLevel() {
 			return level;
 		}
 
@@ -396,7 +396,7 @@ public interface IAnimation {
 		}
 
 		@Deprecated
-		public static IAnimation createClock(Level<?> level, Coord center, IColor tinter, boolean counterClockWise,
+		public static IAnimation createClock(Level<?, ?> level, Coord center, IColor tinter, boolean counterClockWise,
 				boolean filterWalls) {
 			return createClock(level, DEFAULT_NINE_SPARKS_ATOM_DURATION, center, tinter, null, counterClockWise,
 					filterWalls);
@@ -426,7 +426,7 @@ public interface IAnimation {
 		 * @return The animation
 		 */
 		@Deprecated
-		public static IAnimation createClock(Level<?> level, float atomDuration, Coord center, IColor tinter,
+		public static IAnimation createClock(Level<?, ?> level, float atomDuration, Coord center, IColor tinter,
 				/* @Nullable */ Direction start, boolean counterClockWise, boolean filterWalls) {
 			final Direction start_ = start == null ? Direction.UP_RIGHT : start;
 			boolean init = true;
@@ -455,12 +455,12 @@ public interface IAnimation {
 		 * @return An animation that tints the center of nine cells, and randomly tint
 		 *         members of the nine cells around this center.
 		 */
-		public static IAnimation createNineSparks(Level<?> level, float duration, Coord center, IColor tinter,
+		public static IAnimation createNineSparks(Level<?, ?> level, float duration, Coord center, IColor tinter,
 				IRNG detail, boolean checkVisibility) {
 			return createNSparks(level, duration, center, tinter, detail, 10, checkVisibility);
 		}
 
-		public static IAnimation createNineSparks(Level<?> level, Coord center, IColor tinter, IRNG detail,
+		public static IAnimation createNineSparks(Level<?, ?> level, Coord center, IColor tinter, IRNG detail,
 				boolean checkVisibility) {
 			return createNineSparks(level, DEFAULT_NINE_SPARKS_ATOM_DURATION, center, tinter, detail, checkVisibility);
 		}
@@ -470,7 +470,7 @@ public interface IAnimation {
 		 *            Likely use {@link #DEFAULT_NINE_CIRCLE_ATOM_DURATION}.
 		 * @return An animation that tints nine cells in circle-like sequence.
 		 */
-		private static IAnimation createNineCircle(Level<?> level, float atomDuration, Coord center, IColor tinter) {
+		private static IAnimation createNineCircle(Level<?, ?> level, float atomDuration, Coord center, IColor tinter) {
 			final List<Tint> subs = new ArrayList<Tint>(10);
 
 			Direction dir = null;
@@ -499,7 +499,7 @@ public interface IAnimation {
 		 * @return An animation that tints nine cells in a circle-like sequence, with
 		 *         the color moving from {@code start} to {@code end}.
 		 */
-		public static IAnimation createNineCircleGradient(Level<?> level, Coord center, IColor start, IColor end,
+		public static IAnimation createNineCircleGradient(Level<?, ?> level, Coord center, IColor start, IColor end,
 				boolean filterWalls) {
 			if (level == null) {
 				assert false;
@@ -538,7 +538,8 @@ public interface IAnimation {
 		 *         members of the nine cells around this center. Its size may be less
 		 *         than {@code nbSpark} if {@code checkVisibility} holds.
 		 */
-		public static IAnimation createNSparks(Level<?> level, float duration, Coord center, IColor tinter, IRNG detail,
+		public static IAnimation createNSparks(Level<?, ?> level, float duration, Coord center, IColor tinter,
+				IRNG detail,
 				int nbSparks, boolean checkVisibility) {
 			assert 0 <= nbSparks;
 			if (nbSparks <= 0) {
@@ -582,7 +583,7 @@ public interface IAnimation {
 		 * @return An animation that color all ten cells at {@code center}, using the
 		 *         given tinters.
 		 */
-		public static IAnimation createTenSparks(Level<?> level, float duration, Coord center, IRNG detail,
+		public static IAnimation createTenSparks(Level<?, ?> level, float duration, Coord center, IRNG detail,
 				boolean filterWalls, IColor... tinters) {
 			final List<Tint> subs = new ArrayList<Tint>(10);
 
@@ -597,7 +598,7 @@ public interface IAnimation {
 			return create(subs);
 		}
 
-		public static IAnimation createTenSparks(Level<?> level, Coord center, IRNG detail, boolean filterWalls,
+		public static IAnimation createTenSparks(Level<?, ?> level, Coord center, IRNG detail, boolean filterWalls,
 				IColor... tinters) {
 			return createTenSparks(level, DEFAULT_NINE_SPARKS_ATOM_DURATION, center, detail, filterWalls, tinters);
 		}
@@ -672,14 +673,14 @@ public interface IAnimation {
 		 * @param filterWalls
 		 *            If true, filter walls; if false not; if null only consider walls
 		 */
-		public Tint(Level<?> level, float duration, Coord target, IColor tint, Boolean filterWalls) {
+		public Tint(Level<?, ?> level, float duration, Coord target, IColor tint, Boolean filterWalls) {
 			super(level, AnimationKind.TINT, duration, filterWalls);
 			assert tint != null;
 			this.target = target;
 			this.tint = tint;
 		}
 
-		public Tint(Level<?> level, Coord target, IColor tint, Boolean filterWalls) {
+		public Tint(Level<?, ?> level, Coord target, IColor tint, Boolean filterWalls) {
 			this(level, -1, target, tint, filterWalls);
 		}
 
@@ -697,7 +698,7 @@ public interface IAnimation {
 		 * @param tint
 		 * @return A tint with a default duration.
 		 */
-		public static Tint create(Level<?> level, Coord target, IColor tint, boolean filterWalls) {
+		public static Tint create(Level<?, ?> level, Coord target, IColor tint, boolean filterWalls) {
 			return new Tint(level, target, tint, Boolean.valueOf(filterWalls));
 		}
 
@@ -724,7 +725,7 @@ public interface IAnimation {
 		 * @param duration
 		 *            Can be negative to indicate that a default value must be used.
 		 */
-		public Beam(Level<?> level, float duration, Coord[] line, boolean filterFOV, IColor tinter,
+		public Beam(Level<?, ?> level, float duration, Coord[] line, boolean filterFOV, IColor tinter,
 				boolean filterWalls) {
 			super(level, AnimationKind.BEAM, duration, Boolean.valueOf(filterWalls));
 			if (line.length == 0)
@@ -734,11 +735,12 @@ public interface IAnimation {
 			this.tinter = tinter;
 		}
 
-		public Beam(Level<?> level, Coord[] line, boolean filterFOV, IColor tinter, boolean filterWalls) {
+		public Beam(Level<?, ?> level, Coord[] line, boolean filterFOV, IColor tinter, boolean filterWalls) {
 			this(level, -1, line, filterFOV, tinter, filterWalls);
 		}
 
-		public static Beam create(Level<?> level, Coord[] line, boolean filterFOV, IColor tinter, boolean filterWalls) {
+		public static Beam create(Level<?, ?> level, Coord[] line, boolean filterFOV, IColor tinter,
+				boolean filterWalls) {
 			return new Beam(level, -1, line, filterFOV, tinter, filterWalls);
 		}
 
@@ -764,7 +766,7 @@ public interface IAnimation {
 		 * @param filterPlayersFOV
 		 * @param tinter
 		 */
-		public Path(Level<?> level, float duration, Boolean filterWalls, List<Coord> path, boolean filterPlayersFOV,
+		public Path(Level<?, ?> level, float duration, Boolean filterWalls, List<Coord> path, boolean filterPlayersFOV,
 				IColor tinter) {
 			super(level, AnimationKind.PATH, duration, filterWalls);
 			this.path = path;
@@ -772,7 +774,7 @@ public interface IAnimation {
 			this.tinter = tinter;
 		}
 
-		public Path(Level<?> level, Boolean filterWalls, List<Coord> path, boolean filterPlayersFOV, IColor tinter) {
+		public Path(Level<?, ?> level, Boolean filterWalls, List<Coord> path, boolean filterPlayersFOV, IColor tinter) {
 			super(level, AnimationKind.PATH, -1, filterWalls);
 			this.path = path;
 			this.filterPlayersFOV = filterPlayersFOV;
@@ -807,7 +809,7 @@ public interface IAnimation {
 		 * @param center
 		 * @param tinter
 		 */
-		public Nine(Level<?> level, float duration, Coord center, IColor tinter, boolean filterWalls) {
+		public Nine(Level<?, ?> level, float duration, Coord center, IColor tinter, boolean filterWalls) {
 			super(level, AnimationKind.NINE, duration, Boolean.valueOf(filterWalls));
 			this.center = center;
 			this.tinter = tinter;
@@ -860,7 +862,7 @@ public interface IAnimation {
 		 *            the breath, at this distance. The caller should forget its
 		 *            reference.
 		 */
-		public Breath(Level<?> level, Map<Integer, List<Coord>> distance2Cells, IColor color, boolean filterWalls) {
+		public Breath(Level<?, ?> level, Map<Integer, List<Coord>> distance2Cells, IColor color, boolean filterWalls) {
 			super(level, AnimationKind.BREATH, -1, Boolean.valueOf(filterWalls));
 			this.distance2Cells = distance2Cells;
 			this.color = color;
@@ -894,7 +896,7 @@ public interface IAnimation {
 		 * @param duration
 		 *            Can be negative to indicate that a default value must be used.
 		 */
-		public Slide(Level<?> level, Coord start, char sym, IColor color, Coord end, boolean createLight,
+		public Slide(Level<?, ?> level, Coord start, char sym, IColor color, Coord end, boolean createLight,
 				float duration) {
 			super(level, AnimationKind.SLIDE, duration, Boolean.FALSE);
 			this.start = start;
@@ -911,7 +913,7 @@ public interface IAnimation {
 		 * @param createLight
 		 *            Whether the symbol creates light while moving
 		 */
-		public Slide(Level<?> level, Coord start, char sym, IColor color, Coord end, boolean createLight) {
+		public Slide(Level<?, ?> level, Coord start, char sym, IColor color, Coord end, boolean createLight) {
 			this(level, start, sym, color, end, createLight, -1);
 		}
 

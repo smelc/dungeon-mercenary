@@ -5,16 +5,17 @@ import java.util.Map;
 
 import com.hgames.core.level.QuestKind;
 import com.hgames.lib.collection.multiset.EnumMultiset;
+import com.hgames.rhogue.level.ILevelIdentifier;
 
 /**
  * @author smelC
  */
-public interface IQuestGenerator extends Serializable {
+public interface IQuestGenerator<I extends ILevelIdentifier> extends Serializable {
 
 	/**
 	 * @param depth
 	 */
-	public EnumMultiset<QuestKind> getQuests(int depth);
+	public EnumMultiset<QuestKind> getQuests(I depth);
 
 	/**
 	 * @param depth
@@ -22,8 +23,8 @@ public interface IQuestGenerator extends Serializable {
 	 *            A subset of the quests returned by the previous call to
 	 *            {@link #getQuests(int)} for the same {@code depth}.
 	 */
-	public void questsDone(int depth, EnumMultiset<QuestKind> dones);
+	public void questsDone(I depth, EnumMultiset<QuestKind> dones);
 
 	/** @return All quests honored so far, by depth */
-	public Map<Integer, EnumMultiset<QuestKind>> getDones();
+	public Map<I, EnumMultiset<QuestKind>> getDones();
 }

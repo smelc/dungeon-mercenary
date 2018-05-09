@@ -41,6 +41,7 @@ import com.hgames.core.level.placement.StatuePlacement;
 import com.hgames.core.level.placement.TextNotePlacement;
 import com.hgames.core.monster.MoverKind;
 import com.hgames.core.pool.HPool;
+import com.hgames.core.title.Title;
 import com.hgames.lib.Exceptions;
 import com.hgames.lib.collection.list.Lists;
 import com.hgames.lib.collection.multiset.EnumMultiset;
@@ -52,6 +53,7 @@ import com.hgames.rhogue.generation.map.Dungeon;
 import com.hgames.rhogue.generation.map.DungeonSymbol;
 import com.hgames.rhogue.generation.map.Dungeons;
 import com.hgames.rhogue.grid.Positioned;
+import com.hgames.rhogue.level.ILevelIdentifier;
 import com.hgames.rhogue.zone.Rectangle;
 import com.hgames.rhogue.zone.Zone;
 import com.hgames.rhogue.zone.Zones;
@@ -86,25 +88,25 @@ import squidpony.squidmath.IRNG;
  * Prefer adding new code in other files, on the model of StatuePlacement or
  * TextNotePlacement.
  */
-public class LightLevelPlacement extends SkeletalPlacement {
+public class LightLevelPlacement<I extends ILevelIdentifier> extends SkeletalPlacement<I> {
 
 	protected final int width;
 	protected final int height;
 
 	/** Do not access directly */
-	private /* @Nullable */ BarrelPlacement barrelPlacement;
+	private /* @Nullable */ BarrelPlacement<I> barrelPlacement;
 
 	/** Do not access directly */
-	private /* @Nullable */ StatuePlacement statuePlacement;
+	private /* @Nullable */ StatuePlacement<I> statuePlacement;
 
 	/** Do not access directly */
-	private /* @Nullable */ TextNotePlacement textNotePlacement;
+	private /* @Nullable */ TextNotePlacement<I> textNotePlacement;
 
-	public LightLevelPlacement(IGame<?, ?> game, Level<?> level) {
+	public LightLevelPlacement(IGame<?, ?> game, Level<I, ?> level) {
 		this(level, null, game.getStableRNG(), game.getGlobal().detailRNG);
 	}
 
-	public LightLevelPlacement(Level<?> level, ILevelBuildingInstructions instructions, IRNG stable, IRNG detail) {
+	public LightLevelPlacement(Level<I, ?> level, ILevelBuildingInstructions instructions, IRNG stable, IRNG detail) {
 		super(level, instructions, stable, detail);
 		this.width = level.grid.map.length;
 		this.height = width == 0 ? 0 : level.grid.map[0].length;
@@ -231,7 +233,7 @@ public class LightLevelPlacement extends SkeletalPlacement {
 		if (placed == 0)
 			/* Cannot place center, do not try to place the rest */
 			return placed;
-		final ILevelAddService<?> addService = level.getAddService();
+		final ILevelAddService<I, ?> addService = level.getAddService();
 		for (int i = 1; i < howMany; i++)
 			placed += addService.addBarrelCloseTo(stable, detail, bk, center, dry) ? 1 : 0;
 		return placed;
@@ -534,9 +536,9 @@ public class LightLevelPlacement extends SkeletalPlacement {
 		return true;
 	}
 
-	public BarrelPlacement getBarrels() {
+	public BarrelPlacement<I> getBarrels() {
 		if (barrelPlacement == null)
-			barrelPlacement = new BarrelPlacement(level, instructions, stable, detail);
+			barrelPlacement = new BarrelPlacement<I>(level, instructions, stable, detail);
 		return barrelPlacement;
 	}
 
@@ -658,7 +660,7 @@ public class LightLevelPlacement extends SkeletalPlacement {
 		return getRandomStartMapIterator(bound);
 	}
 
-	public boolean placeStair(int x, int y, boolean upOrDown, boolean dry) {
+	public boolean placeStair(Title<I> title, int x, int y, boolean upOrDown, boolean dry) {
 		final IMapCell where = level.getMapCellAt(x, y);
 		if (where == null)
 			return false;
@@ -691,7 +693,7 @@ public class LightLevelPlacement extends SkeletalPlacement {
 			if (Global.DEBUG)
 				Global.infoLog(Tags.GENERATION, "Placing " + (upOrDown ? "up" : "down") + " stair at " + chosen);
 			assert !level.floors.contains(chosen);
-			level.set(chosen.x, chosen.y, new Stair(StairKind.of(upOrDown, level.getIdentifier())));
+			level.set(chosen.x, chosen.y, new Stair(StairKind.of(title, upOrDown, level.getIdentifier())));
 		}
 
 		return true;
@@ -854,15 +856,15 @@ public class LightLevelPlacement extends SkeletalPlacement {
 		throw Utils.newUnmatchedMapCellKind(mc);
 	}
 
-	public StatuePlacement getStatues() {
+	public StatuePlacement<I> getStatues() {
 		if (statuePlacement == null)
-			statuePlacement = new StatuePlacement(level, getInstructions(), stable, detail);
+			statuePlacement = new StatuePlacement<I>(level, getInstructions(), stable, detail);
 		return statuePlacement;
 	}
 
-	public TextNotePlacement getTextNotes() {
+	public TextNotePlacement<I> getTextNotes() {
 		if (textNotePlacement == null)
-			textNotePlacement = new TextNotePlacement(level, getInstructions(), stable, detail);
+			textNotePlacement = new TextNotePlacement<I>(level, getInstructions(), stable, detail);
 		return textNotePlacement;
 	}
 

@@ -34,7 +34,7 @@ public class Guarding {
 		}
 	}
 
-	static /* @Nullable */Coord chooseFreshGuardingTarget(AIForAll<?, ?> mte, Level<?> level) {
+	static /* @Nullable */Coord chooseFreshGuardingTarget(AIForAll<?, ?> mte, Level<?, ?> level) {
 		final IAnimate monster = mte.getAnimate();
 		if (monster.getRace().getIntelligence() == Intelligence.DUMB)
 			/* Dumb monsters never guard anything */
@@ -129,7 +129,7 @@ public class Guarding {
 	}
 
 	private static <T> /* @Nullable */Collection<Coord> findGuardingPath(AIForAll<?, T> mte, AI mas) {
-		final Level<?> l = mte.getAnimate().getLevel();
+		final Level<?, ?> l = mte.getAnimate().getLevel();
 		assert l != null;
 
 		final IRNG stable = mte.game.getStableRNG();

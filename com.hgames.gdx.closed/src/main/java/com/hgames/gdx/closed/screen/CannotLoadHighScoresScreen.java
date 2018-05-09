@@ -14,12 +14,12 @@ import squidpony.panel.IColoredString;
  */
 public class CannotLoadHighScoresScreen<I extends ILevelIdentifier> extends TimeoutedMenuScreen<I> {
 
-	CannotLoadHighScoresScreen(AbstractScreen.ScreenInput<Color> si) {
+	CannotLoadHighScoresScreen(AbstractScreen.ScreenInput<I, Color> si) {
 		super(si);
 	}
 
 	@Override
-	protected AbstractScreen<Color> cloneScreen() {
+	protected AbstractScreen<I, Color> cloneScreen() {
 		return new CannotLoadHighScoresScreen<I>(toScreenInput());
 	}
 

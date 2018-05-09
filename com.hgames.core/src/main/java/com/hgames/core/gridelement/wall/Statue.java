@@ -20,6 +20,7 @@ import com.hgames.core.status.Wetable;
 import com.hgames.lib.color.Colors;
 import com.hgames.rhogue.Tags;
 import com.hgames.rhogue.generation.map.DungeonSymbol;
+import com.hgames.rhogue.level.ILevelIdentifier;
 
 import squidpony.squidmath.Coord;
 import squidpony.squidmath.IRNG;
@@ -242,7 +243,8 @@ public final class Statue extends IMapCell.Wall implements Positioned, Wetable {
 	 *            The message to use, or {@code null} to use
 	 *            {@link ApparitionAnimation}'s default.
 	 */
-	public static <T> void crackStatue(Game<?, T> game, Level<T> level, Statue statue, Coord where,
+	public static <I extends ILevelIdentifier, T> void crackStatue(Game<I, T> game, Level<I, T> level, Statue statue,
+			Coord where,
 			/* @Nullable */ String apparitionMsg) {
 		final IAnimate animate = statue.getAnimate();
 		if (animate == null || animate.isDead()) {

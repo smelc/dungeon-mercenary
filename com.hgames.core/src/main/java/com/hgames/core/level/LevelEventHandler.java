@@ -20,37 +20,37 @@ import squidpony.squidmath.Coord;
  * 
  * @author smelC
  */
-public final class LevelEventHandler<T> implements IEventHandler<T> {
+public final class LevelEventHandler<I extends ILevelIdentifier, T> implements IEventHandler<I, T> {
 
-	private final Level<T> backer;
+	private final Level<I, T> backer;
 
-	private final List<IEventHandler<T>> delegates;
+	private final List<IEventHandler<I, T>> delegates;
 	private boolean on = true;
 	private transient /* @Nullable */ BitSet toRemove;
 
 	private static final long serialVersionUID = -3748832816008207200L;
 
-	LevelEventHandler(Level<T> backer) {
+	LevelEventHandler(Level<I, T> backer) {
 		this.backer = backer;
-		this.delegates = new ArrayList<IEventHandler<T>>();
-		delegates.add(new StepEffect<T>(backer));
+		this.delegates = new ArrayList<IEventHandler<I, T>>();
+		delegates.add(new StepEffect<I, T>(backer));
 	}
 
-	void add(IEventHandler<T> handler) {
+	void add(IEventHandler<I, T> handler) {
 		assert !delegates.contains(handler);
 		delegates.add(handler);
 	}
 
 	@Override
-	public <I extends ILevelIdentifier>void fiddle(Game<I, T> game, Level<T> level, Coord src, Fiddled fiddled, Coord dest) {
+	public void fiddle(Game<I, T> game, Level<I, T> level, Coord src, Fiddled fiddled, Coord dest) {
 		if (!on)
 			return;
-		final List<IEventHandler<T>> handlers = delegates;
+		final List<IEventHandler<I, T>> handlers = delegates;
 		final int nbh = handlers.size();
 		if (toRemove != null)
 			toRemove.clear();
 		for (int i = 0; i < nbh; i++) {
-			final IEventHandler<T> handler = handlers.get(i);
+			final IEventHandler<I, T> handler = handlers.get(i);
 			handler.fiddle(game, level, src, fiddled, dest);
 			if (handler.shouldBeRemoved()) {
 				if (toRemove == null)
@@ -63,15 +63,15 @@ public final class LevelEventHandler<T> implements IEventHandler<T> {
 	}
 
 	@Override
-	public <I extends ILevelIdentifier> void preMove(IGame<I, T> game, IAnimate ae, Coord cdest) {
+	public void preMove(IGame<I, T> game, IAnimate ae, Coord cdest) {
 		if (!on)
 			return;
-		final List<IEventHandler<T>> handlers = delegates;
+		final List<IEventHandler<I, T>> handlers = delegates;
 		final int nbh = handlers.size();
 		if (toRemove != null)
 			toRemove.clear();
 		for (int i = 0; i < nbh; i++) {
-			final IEventHandler<T> handler = handlers.get(i);
+			final IEventHandler<I, T> handler = handlers.get(i);
 			handler.preMove(game, ae, cdest);
 			if (handler.shouldBeRemoved()) {
 				if (toRemove == null)
@@ -84,16 +84,16 @@ public final class LevelEventHandler<T> implements IEventHandler<T> {
 	}
 
 	@Override
-	public <I extends ILevelIdentifier> void postPlacement(Game<I, T> game, IAnimate ae, Coord cdest,
+	public void postPlacement(Game<I, T> game, IAnimate ae, Coord cdest,
 			boolean placementOrMove) {
 		if (!on)
 			return;
-		final List<IEventHandler<T>> handlers = delegates;
+		final List<IEventHandler<I, T>> handlers = delegates;
 		final int nbh = handlers.size();
 		if (toRemove != null)
 			toRemove.clear();
 		for (int i = 0; i < nbh; i++) {
-			final IEventHandler<T> handler = handlers.get(i);
+			final IEventHandler<I, T> handler = handlers.get(i);
 			handler.postPlacement(game, ae, cdest, placementOrMove);
 			if (handler.shouldBeRemoved()) {
 				if (toRemove == null)
@@ -107,17 +107,17 @@ public final class LevelEventHandler<T> implements IEventHandler<T> {
 	}
 
 	@Override
-	public <I extends ILevelIdentifier> void pickup(Game<I, T> game, Level<T> pickupLevel, IAnimate animate,
+	public void pickup(Game<I, T> game, Level<I, T> pickupLevel, IAnimate animate,
 			Item pickedUp, Coord where) {
 		if (!on)
 			return;
 		assert pickupLevel.equals(backer);
-		final List<IEventHandler<T>> handlers = delegates;
+		final List<IEventHandler<I, T>> handlers = delegates;
 		final int nbh = handlers.size();
 		if (toRemove != null)
 			toRemove.clear();
 		for (int i = 0; i < nbh; i++) {
-			final IEventHandler<T> handler = handlers.get(i);
+			final IEventHandler<I, T> handler = handlers.get(i);
 			handler.pickup(game, pickupLevel, animate, pickedUp, where);
 			if (handler.shouldBeRemoved()) {
 				if (toRemove == null)
@@ -131,15 +131,15 @@ public final class LevelEventHandler<T> implements IEventHandler<T> {
 	}
 
 	@Override
-	public <I extends ILevelIdentifier> void removeAnimate(Game<I, T> game, IAnimate ae, boolean kill) {
+	public void removeAnimate(Game<I, T> game, IAnimate ae, boolean kill) {
 		if (!on)
 			return;
-		final List<IEventHandler<T>> handlers = delegates;
+		final List<IEventHandler<I, T>> handlers = delegates;
 		final int nbh = handlers.size();
 		if (toRemove != null)
 			toRemove.clear();
 		for (int i = 0; i < nbh; i++) {
-			final IEventHandler<T> handler = handlers.get(i);
+			final IEventHandler<I, T> handler = handlers.get(i);
 			handler.removeAnimate(game, ae, kill);
 			if (handler.shouldBeRemoved()) {
 				if (toRemove == null)

@@ -29,7 +29,7 @@ import squidpony.squidmath.Coord;
 public class DrawOptions {
 
 	/** The level to draw */
-	public Level<?> level;
+	public Level<?, ?> level;
 	/** The point of view */
 	public Coord pov;
 	/** The team of {@link #pov} */
@@ -77,7 +77,7 @@ public class DrawOptions {
 	}
 
 	@SuppressWarnings("hiding")
-	private void update(Level<?> level, Coord pov, Team team, boolean perlin, int infuriation, int paralysis,
+	private void update(Level<?, ?> level, Coord pov, Team team, boolean perlin, int infuriation, int paralysis,
 			int poisoning, int awareness, boolean telepathic, boolean inWater, boolean onFire, boolean showBurieds,
 			/* @Nullable */ Coord highlight) {
 		this.level = level;
@@ -138,7 +138,7 @@ public class DrawOptions {
 		}
 	}
 
-	public static DrawOptions create(Level<?> level, Coord c, IAnimate ae, boolean perlin, boolean showBurieds,
+	public static DrawOptions create(Level<?, ?> level, Coord c, IAnimate ae, boolean perlin, boolean showBurieds,
 			/* @ Nullable */ Coord highlight) {
 		final Attributes attrs = ae.getAttributes();
 		final IMapCell mc = level.grid.map[c.x][c.y];

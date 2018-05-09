@@ -24,11 +24,11 @@ import squidpony.panel.IColoredString;
 public class AchievementsLoadingScreen<I extends ILevelIdentifier>
 		extends AbstractLoadingScreen<I, EnumSet<Achievement>> {
 
-	protected AchievementsLoadingScreen(AbstractScreen.ScreenInput<Color> si) {
+	protected AchievementsLoadingScreen(AbstractScreen.ScreenInput<I, Color> si) {
 		this(si, INITIAL_TIMEOUT, si.ipd.getAchievementsAndHighScoresCenter().getAchievedAchievements());
 	}
 
-	private AchievementsLoadingScreen(AbstractScreen.ScreenInput<Color> si, int waitingTimeBound,
+	private AchievementsLoadingScreen(AbstractScreen.ScreenInput<I, Color> si, int waitingTimeBound,
 			Future<EnumSet<Achievement>> future) {
 		super(si, future, waitingTimeBound);
 	}
@@ -41,17 +41,17 @@ public class AchievementsLoadingScreen<I extends ILevelIdentifier>
 	}
 
 	@Override
-	protected AbstractScreen<Color> clone(int newBound) {
+	protected AbstractScreen<I, Color> clone(int newBound) {
 		return new AchievementsLoadingScreen<I>(toScreenInput(), newBound, future);
 	}
 
 	@Override
-	protected AbstractScreen<Color> cannotLoadScreen() {
+	protected AbstractScreen<I, Color> cannotLoadScreen() {
 		return new CannotLoadAchievementsScreen<I>(toScreenInput());
 	}
 
 	@Override
-	protected AbstractScreen<Color> successScreen(EnumSet<Achievement> data) {
+	protected AbstractScreen<I, Color> successScreen(EnumSet<Achievement> data) {
 		return new AchievementsScreen<I>(toScreenInput(), data);
 	}
 

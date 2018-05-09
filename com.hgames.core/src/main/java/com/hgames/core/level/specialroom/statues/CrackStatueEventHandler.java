@@ -30,7 +30,7 @@ import squidpony.squidmath.IRNG;
  * @param <T>
  *            The type of colors.
  */
-final class CrackStatueEventHandler<T> extends NopEventHandler<T> {
+final class CrackStatueEventHandler<I extends ILevelIdentifier, T> extends NopEventHandler<I, T> {
 
 	private final List<Coord> statues;
 	private final /* @Nullable */ Set<Coord> dist1;
@@ -70,7 +70,7 @@ final class CrackStatueEventHandler<T> extends NopEventHandler<T> {
 	}
 
 	@Override
-	public <I extends ILevelIdentifier> void postPlacement(Game<I, T> game, IAnimate ae, Coord cdest,
+	public void postPlacement(Game<I, T> game, IAnimate ae, Coord cdest,
 			boolean placementOrMove) {
 		if (placementOrMove)
 			return;
@@ -79,7 +79,7 @@ final class CrackStatueEventHandler<T> extends NopEventHandler<T> {
 			return;
 		}
 		@SuppressWarnings("unchecked")
-		final Level<T> level = (Level<T>) ae.getLevel();
+		final Level<I, T> level = (Level<I, T>) ae.getLevel();
 		if (level == null)
 			return;
 		switch (ae.getTeam()) {
@@ -150,7 +150,7 @@ final class CrackStatueEventHandler<T> extends NopEventHandler<T> {
 	 *         statues registered anymore or because registered statues became
 	 *         invalid (happens if the player teleports them, destroys them, etc.)
 	 */
-	private boolean isInvalid(Level<?> level) {
+	private boolean isInvalid(Level<?, ?> level) {
 		final int nbs = statues.size();
 		if (nbs == 0)
 			/* No more statues to crack */
@@ -162,7 +162,7 @@ final class CrackStatueEventHandler<T> extends NopEventHandler<T> {
 		return true;
 	}
 
-	private /* @Nullable */ Coord getStatueToCrack(IRNG stable, Level<?> level) {
+	private /* @Nullable */ Coord getStatueToCrack(IRNG stable, Level<?, ?> level) {
 		stable.shuffleInPlace(statues);
 		final int nbs = statues.size();
 		for (int i = 0; i < nbs; i++) {
@@ -173,7 +173,7 @@ final class CrackStatueEventHandler<T> extends NopEventHandler<T> {
 		return null;
 	}
 
-	private boolean isInvalid(Level<?> level, Coord statue) {
+	private boolean isInvalid(Level<?, ?> level, Coord statue) {
 		final IMapCell mc = level.getMapCellAt(statue);
 		if (mc == null)
 			return true;

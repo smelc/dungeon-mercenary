@@ -27,6 +27,7 @@ import com.hgames.core.monster.MonstersFactory;
 import com.hgames.core.team.Team;
 import com.hgames.rhogue.Tags;
 import com.hgames.rhogue.generation.monsters.generator.IMonstersGenerator;
+import com.hgames.rhogue.level.ILevelIdentifier;
 import com.hgames.rhogue.rng.ProbabilityTable;
 import com.hgames.rhogue.zone.Zone;
 
@@ -39,7 +40,7 @@ import squidpony.squidmath.IRNG;
  * @param <T>
  *            The type of colors
  */
-public final class PrisonerRoomCreator<T> extends AbstractSpecialRoomCreator<T> {
+public final class PrisonerRoomCreator<I extends ILevelIdentifier, T> extends AbstractSpecialRoomCreator<I, T> {
 
 	public static final int MIN_SIDE_SIZE = 3;
 	public static final int MAX_SIDE_SIZE = 4;
@@ -67,7 +68,7 @@ public final class PrisonerRoomCreator<T> extends AbstractSpecialRoomCreator<T> 
 	}
 
 	@Override
-	public int getRoomGeneratorIdentifier(int depth) {
+	public int getRoomGeneratorIdentifier(I depth) {
 		return DMMapGenerator.LOCKED_PRISONER_ROOM;
 	}
 
@@ -87,12 +88,12 @@ public final class PrisonerRoomCreator<T> extends AbstractSpecialRoomCreator<T> 
 	}
 
 	@Override
-	public SpecialRoomCreatorResult<T> create(SpecialRoomCreatorInput input, Zone zone, int callIdx) {
+	public SpecialRoomCreatorResult<I, T> create(SpecialRoomCreatorInput<I> input, Zone zone, int callIdx) {
 		assert callIdx == 0;
 		final Coord doorLocation = AbstractSpecialRoomCreator.getDoorLocationForSingleDoorRoom(input, zone);
 		if (doorLocation == null)
 			return null;
-		final Level<?> level = input.getLevel();
+		final Level<I, ?> level = input.getLevel();
 		assert UnsafeMapCell.noBarrel(level, zone);
 		assert UnsafeMapCell.noItem(level, zone);
 
@@ -123,7 +124,7 @@ public final class PrisonerRoomCreator<T> extends AbstractSpecialRoomCreator<T> 
 		final MonstersFactory mf = MonstersFactory.get();
 		final IAnimate prisoner = mf.create(Team.PLAYER_ALLIES, prisonerKind, AIState.WANDERING);
 
-		final ILevelAddService<?> addService = level.getAddService();
+		final ILevelAddService<I, ?> addService = level.getAddService();
 		/* First modification takes place here, if 'placed' is true */
 		final boolean placed = addService.addAnimateElementAtOrFallback(null, true, prisoner, zone.getCenter(), stable,
 				zone.getAll(false), /* shouldn't matter */ false, false) != null;
@@ -138,8 +139,8 @@ public final class PrisonerRoomCreator<T> extends AbstractSpecialRoomCreator<T> 
 		key = new Key(level.getIdentifier());
 		doorToLock.setKey(key);
 
-		final SpecialRoomCreatorResult<T> result = new SpecialRoomCreatorResult<>(zone, true, false, null, null);
-		final SpecialRoomCreator<T> successor = addKeyToLevel(input, result);
+		final SpecialRoomCreatorResult<I, T> result = new SpecialRoomCreatorResult<I, T>(zone, true, false, null, null);
+		final SpecialRoomCreator<I, T> successor = addKeyToLevel(input, result);
 		if (successor != null)
 			result.setNextCreator(successor);
 		result.addLockedDoor(doorLocation);
@@ -156,7 +157,8 @@ public final class PrisonerRoomCreator<T> extends AbstractSpecialRoomCreator<T> 
 	}
 
 	@Override
-	public boolean handleSuccessorFailure(SpecialRoomCreatorResult<T> result, SpecialRoomCreator<T> failingSuccessor) {
+	public boolean handleSuccessorFailure(SpecialRoomCreatorResult<I, T> result,
+			SpecialRoomCreator<I, T> failingSuccessor) {
 		result.addItemToPutRandomlyInLevel(key);
 		return true;
 	}
@@ -164,14 +166,15 @@ public final class PrisonerRoomCreator<T> extends AbstractSpecialRoomCreator<T> 
 	/**
 	 * @return The successor to install, or null if none
 	 */
-	private SpecialRoomCreator<T> addKeyToLevel(SpecialRoomCreatorInput input, SpecialRoomCreatorResult<T> result) {
+	private SpecialRoomCreator<I, T> addKeyToLevel(SpecialRoomCreatorInput<I> input,
+			SpecialRoomCreatorResult<I, T> result) {
 		final IRNG stable = input.getStableRNG();
-		final List<? extends SpecialRoomCreatorResult<?>> previous = input.getGenerateds().get(getSpecialRoomKind());
+		final List<? extends SpecialRoomCreatorResult<?, ?>> previous = input.getGenerateds().get(getSpecialRoomKind());
 		final Zone previousPrisonerRoom = previous == null || previous.isEmpty() ? null
 				: previous.get(previous.size() - 1).getZone();
 		if (previousPrisonerRoom != null && stable.nextInt(3) == 0) {
 			/* 33% Put key in a previous room */
-			final LightLevelPlacement placement = input.getPlacement();
+			final LightLevelPlacement<?> placement = input.getPlacement();
 			final Coord dest = placement.placeItem(previousPrisonerRoom, key, false);
 			if (dest != null)
 				/* Placed in other room */
@@ -191,12 +194,12 @@ public final class PrisonerRoomCreator<T> extends AbstractSpecialRoomCreator<T> 
 		return null;
 	}
 
-	private boolean placeBench(SpecialRoomCreatorInput input, Zone zone) {
-		final Level<?> level = input.getLevel();
+	private boolean placeBench(SpecialRoomCreatorInput<?> input, Zone zone) {
+		final Level<?, ?> level = input.getLevel();
 		final List<Coord> border = new ArrayList<Coord>(zone.getInternalBorder());
 		input.getDetailRNG().shuffleInPlace(border);
 		final int bsz = border.size();
-		final LightLevelPlacement placement = input.getPlacement();
+		final LightLevelPlacement<?> placement = input.getPlacement();
 		for (int i = 0; i < bsz; i++) {
 			final Coord c = border.get(i);
 			final IMapCell mc = level.getMapCellAt(c);
@@ -217,7 +220,7 @@ public final class PrisonerRoomCreator<T> extends AbstractSpecialRoomCreator<T> 
 		return false;
 	}
 
-	private boolean adjacentToDoor(Level<?> level, Coord c, Direction[] dirs) {
+	private boolean adjacentToDoor(Level<?, ?> level, Coord c, Direction[] dirs) {
 		for (Direction dir : dirs) {
 			final IMapCell neighbor = level.getMapCellAt(c.translate(dir));
 			if (neighbor != null && UnsafeMapCell.hasDoor(neighbor))

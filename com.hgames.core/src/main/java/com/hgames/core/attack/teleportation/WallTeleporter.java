@@ -25,6 +25,7 @@ import com.hgames.core.level.Level;
 import com.hgames.core.level.Level.DestroyKind;
 import com.hgames.core.level.LightLevelPlacement;
 import com.hgames.core.messages.IMessages;
+import com.hgames.core.title.Title;
 import com.hgames.rhogue.Tags;
 import com.hgames.rhogue.level.ILevelIdentifier;
 
@@ -37,7 +38,7 @@ import squidpony.squidmath.Coord;
  */
 public class WallTeleporter<I extends ILevelIdentifier, T> extends ThingTeleporter<I, T, IMapCell.Wall> {
 
-	public WallTeleporter(Game<I, T> game, Level<T> level, IAttackSolver toPourInto) {
+	public WallTeleporter(Game<I, T> game, Level<I, T> level, IAttackSolver toPourInto) {
 		super(game, level, toPourInto);
 	}
 
@@ -62,7 +63,7 @@ public class WallTeleporter<I extends ILevelIdentifier, T> extends ThingTeleport
 
 	@Override
 	protected Iterable<Coord> getCandidateDestinations(Coord srcCoord, IMapCell.Wall atSrc) {
-		final LightLevelPlacement llp = new LightLevelPlacement(game, level);
+		final LightLevelPlacement<I> llp = new LightLevelPlacement<I>(game, level);
 		switch (atSrc.getWallKind()) {
 		case ALTAR:
 			return llp.getAltarsPlacementIterable(PatternKind.SQUARE, 16);
@@ -143,11 +144,12 @@ public class WallTeleporter<I extends ILevelIdentifier, T> extends ThingTeleport
 		}
 		case STAIR: {
 			final Boolean upOrDown = level.isStartOrExit(srcCoord);
+			final Title<I> title = game.getTitle();
 			final boolean works = upOrDown != null
-					&& placement.placeStair(destCoord.x, destCoord.y, upOrDown.booleanValue(), true);
+					&& placement.placeStair(title, destCoord.x, destCoord.y, upOrDown.booleanValue(), true);
 			if (works) {
 				/* Update level#{start,exit} */
-				placement.placeStair(destCoord.x, destCoord.y, upOrDown.booleanValue(), false);
+				placement.placeStair(title, destCoord.x, destCoord.y, upOrDown.booleanValue(), false);
 				/*
 				 * Stair was moved already, but let's place rubble where the old stair was.
 				 * Doesn't affect level#{start,exit}

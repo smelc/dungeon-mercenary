@@ -28,9 +28,11 @@ import com.hgames.rhogue.zone.Zone;
 import squidpony.squidmath.Coord;
 
 /**
+ * What happens when stepping in a treasure room.
+ * 
  * @author smelC
  */
-final class TreasureChoiceRoomStepEffect<T> extends NopEventHandler<T> {
+final class TreasureChoiceRoomStepEffect<I extends ILevelIdentifier, T> extends NopEventHandler<I, T> {
 
 	private final Zone redCarpet;
 	private final Set<Coord> whereItemsAre;
@@ -46,8 +48,7 @@ final class TreasureChoiceRoomStepEffect<T> extends NopEventHandler<T> {
 	}
 
 	@Override
-	public <I extends ILevelIdentifier> void fiddle(Game<I, T> game, Level<T> level, Coord src, Fiddled fiddled,
-			Coord dest) {
+	public void fiddle(Game<I, T> game, Level<I, T> level, Coord src, Fiddled fiddled, Coord dest) {
 		if (toRemove) {
 			assert false;
 			return;
@@ -60,8 +61,7 @@ final class TreasureChoiceRoomStepEffect<T> extends NopEventHandler<T> {
 	}
 
 	@Override
-	public <I extends ILevelIdentifier> void postPlacement(Game<I, T> game, IAnimate ae, Coord cdest,
-			boolean placementOrMove) {
+	public void postPlacement(Game<I, T> game, IAnimate ae, Coord cdest, boolean placementOrMove) {
 		if (!ae.isPlayer() || placementOrMove)
 			return;
 		if (!entered && redCarpet.contains(cdest)) {
@@ -85,8 +85,8 @@ final class TreasureChoiceRoomStepEffect<T> extends NopEventHandler<T> {
 	}
 
 	@Override
-	public <I extends ILevelIdentifier> void pickup(final Game<I, T> game, final Level<T> pickupLevel, IAnimate animate,
-			Item pickedUp, Coord where) {
+	public void pickup(final Game<I, T> game, final Level<I, T> pickupLevel, IAnimate animate, Item pickedUp,
+			Coord where) {
 		if (toRemove) {
 			assert false;
 			return;
@@ -111,7 +111,8 @@ final class TreasureChoiceRoomStepEffect<T> extends NopEventHandler<T> {
 	 * @param where
 	 *            Where the item being picked up/fiddled with is.
 	 */
-	private void solve(final Game<?, T> game, final Level<T> pickupLevel, /* @Nullable */ Item pickedUp, Coord where) {
+	private void solve(final Game<?, T> game, final Level<I, T> pickupLevel, /* @Nullable */ Item pickedUp,
+			Coord where) {
 		final IAnimationsPerformer ap = game.getAnimationsPerformer();
 		int howMany = 0;
 		int howManyVisible = 0;

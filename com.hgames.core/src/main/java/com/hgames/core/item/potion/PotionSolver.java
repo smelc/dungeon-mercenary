@@ -109,10 +109,10 @@ public class PotionSolver<I extends ILevelIdentifier, T> extends ThrowableItemSo
 		Global.errLog(Tags.GAME, "I should not be called, because I'm a non-throw potion solver");
 	}
 
-	@SuppressWarnings("unchecked")
 	@Override
 	public final boolean mayAffect(IMapCell mc, Coord coord) {
-		final Level<T> level = (Level<T>) ae.getLevel();
+		@SuppressWarnings("unchecked")
+		final Level<I, T> level = (Level<I, T>) ae.getLevel();
 		assert level != null;
 		return level == null ? false : PotionSpillEvent.mayAffect(game, level, item, mc, coord);
 	}
@@ -331,7 +331,7 @@ public class PotionSolver<I extends ILevelIdentifier, T> extends ThrowableItemSo
 			ae.getAttributes().addTemporaryEffect(EffectKind.MANY_COLORS, /* Rely on EffectKind::getDuration() */ -1);
 			final boolean visible = visibleByPlayers(ae);
 			if (visible) {
-				final Level<?> level = ae.getLevel();
+				final Level<?, ?> level = ae.getLevel();
 				assert level != null;
 				if (level != null) {
 					final IAnimation anim = IAnimation.Sequence.createNineCircleGradient(ae.getLevel(), ae.toCoord(),
@@ -345,7 +345,7 @@ public class PotionSolver<I extends ILevelIdentifier, T> extends ThrowableItemSo
 		case NEGATION: {
 			if (killedByNegation) {
 				@SuppressWarnings("unchecked")
-				final Level<T> level = (Level<T>) ae.getLevel();
+				final Level<I, T> level = (Level<I, T>) ae.getLevel();
 				ae.kill();
 				if (level == null)
 					Global.errLog(Tags.GAME, "Killing a level-less monster with a negation potion: " + ae);

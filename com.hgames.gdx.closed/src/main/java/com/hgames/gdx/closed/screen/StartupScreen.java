@@ -22,13 +22,13 @@ import squidpony.panel.IColoredString;
  * 
  * @see ClassChoosingScreen
  */
-public class StartupScreen<I extends ILevelIdentifier> extends AbstractMenuScreen {
+public class StartupScreen<I extends ILevelIdentifier> extends AbstractMenuScreen<I> {
 
 	protected boolean loadSave;
 	protected final boolean showOptions;
 	protected final boolean showAchievements;
 	protected final boolean showHighScores;
-	protected/* @Nullable */Save<Color> save = null;
+	protected/* @Nullable */Save<I, Color> save = null;
 
 	/** Whether there was an error when loading the save */
 	protected boolean error = false;
@@ -45,7 +45,7 @@ public class StartupScreen<I extends ILevelIdentifier> extends AbstractMenuScree
 	/** Whether the credits screen should be displayed next */
 	protected boolean credits = false;
 
-	public StartupScreen(ScreenInput<Color> si) {
+	public StartupScreen(ScreenInput<I, Color> si) {
 		super(si);
 		this.loadSave = si.ipd.hasSave();
 
@@ -57,8 +57,8 @@ public class StartupScreen<I extends ILevelIdentifier> extends AbstractMenuScree
 	}
 
 	@Override
-	public AbstractScreen<Color> getNext0() {
-		final ScreenInput<Color> si = toScreenInput();
+	public AbstractScreen<I, Color> getNext0() {
+		final ScreenInput<I, Color> si = toScreenInput();
 		if (error)
 			return new StartupScreen<I>(si);
 		else if (options)
@@ -73,12 +73,12 @@ public class StartupScreen<I extends ILevelIdentifier> extends AbstractMenuScree
 			if (save == null)
 				return new ClassChoosingScreen<I>(si);
 			else
-				return new GameScreen<I>(si, save, null);
+				return new GameScreen<I>(getTitle(), si, save, null);
 		}
 	}
 
 	@Override
-	protected AbstractMenuScreen getNextAfterResize() {
+	protected AbstractMenuScreen<I> getNextAfterResize() {
 		return new StartupScreen<I>(toScreenInput());
 	}
 
@@ -152,7 +152,7 @@ public class StartupScreen<I extends ILevelIdentifier> extends AbstractMenuScree
 	}
 
 	protected void loadGame() {
-		final IPlatformDependent ipd = getIPlatformDependent();
+		final IPlatformDependent<I> ipd = getIPlatformDependent();
 		if (ipd.canSave())
 			save = ipd.load();
 		assert loadSave;

@@ -44,7 +44,7 @@ public class ApparitionAnimation {
 	 * @param apparitionText
 	 *            The text to display, or null to use a default one.
 	 */
-	public static <I extends ILevelIdentifier, T> IAnimation create(final Game<I, T> game, Level<T> level,
+	public static <I extends ILevelIdentifier, T> IAnimation create(final Game<I, T> game, Level<I, T> level,
 			IAnimate animate, IColor tint, /* @Nullable */ String apparitionText) {
 		assert level.getMapCellAt(animate.toCoord()) != null : "Invalid animate position: " + animate.toCoord();
 		final Coord where = animate.toCoord();
@@ -68,7 +68,7 @@ public class ApparitionAnimation {
 	 * @param apparitionText
 	 *            The text to display, or null to use a default one.
 	 */
-	public static <I extends ILevelIdentifier, T> IAnimation createAll(final Game<I, T> game, Level<T> level,
+	public static <I extends ILevelIdentifier, T> IAnimation createAll(final Game<I, T> game, Level<I, T> level,
 			List<IAnimate> animates, IColor tint,
 			/* @Nullable */ String apparitionText) {
 		final int sz = animates.size();
@@ -99,7 +99,7 @@ public class ApparitionAnimation {
 	 * @param apparitionText
 	 *            The text to display, or null to use a default one.
 	 */
-	public static <I extends ILevelIdentifier, T> IAnimation createNineCircle(final Game<I, T> game, Level<T> level,
+	public static <I extends ILevelIdentifier, T> IAnimation createNineCircle(final Game<I, T> game, Level<I, T> level,
 			List<IAnimate> animates,
 			IColor start, IColor end, /* @Nullable */ String apparitionText) {
 		final int sz = animates.size();
@@ -124,11 +124,11 @@ public class ApparitionAnimation {
 	public static class ApparitionRunnable<I extends ILevelIdentifier, T> extends MustRunnable {
 
 		protected final Game<I, T> game;
-		protected final Level<T> level;
+		protected final Level<I, T> level;
 		protected final IAnimate animate;
 		protected /* @Nullable */ String apparitionText;
 
-		public ApparitionRunnable(Game<I, T> game, Level<T> level, IAnimate animate) {
+		public ApparitionRunnable(Game<I, T> game, Level<I, T> level, IAnimate animate) {
 			this(game, level, animate, null);
 		}
 
@@ -139,7 +139,7 @@ public class ApparitionAnimation {
 		 * @param apparitionText
 		 *            The text to write, or null to use a default one (a foo appears!)
 		 */
-		public ApparitionRunnable(Game<I, T> game, Level<T> level, IAnimate animate,
+		public ApparitionRunnable(Game<I, T> game, Level<I, T> level, IAnimate animate,
 				/* @Nullable */ String apparitionText) {
 			this.game = game;
 			this.level = level;

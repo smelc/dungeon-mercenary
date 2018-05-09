@@ -52,6 +52,7 @@ import com.hgames.core.monster.MKind;
 import com.hgames.core.monster.MoverKind;
 import com.hgames.core.pool.HPool;
 import com.hgames.core.team.Team;
+import com.hgames.core.title.Title;
 import com.hgames.lib.Arrays;
 import com.hgames.lib.Exceptions;
 import com.hgames.lib.GwtIncompatible;
@@ -68,6 +69,7 @@ import com.hgames.rhogue.ai.SkeletalAI;
 import com.hgames.rhogue.game.IMessageService;
 import com.hgames.rhogue.level.ILevel;
 import com.hgames.rhogue.level.ILevelIdentifier;
+import com.hgames.rhogue.level.IntegerLevelIdentifier;
 import com.hgames.rhogue.zone.Zone;
 import com.hgames.rhogue.zone.Zones;
 
@@ -152,7 +154,7 @@ public abstract class AIForAll<I extends ILevelIdentifier, T> extends SkeletalAI
 
 	@Override
 	public /* @Nullable */ IAnimate chooseHuntingTarget() {
-		final Level<?> level = animate.getLevel();
+		final Level<?, ?> level = animate.getLevel();
 		if (level == null)
 			/* Cannot do */
 			return null;
@@ -194,7 +196,7 @@ public abstract class AIForAll<I extends ILevelIdentifier, T> extends SkeletalAI
 	 *            The measurement to use, or null to default to chebyshev.
 	 * @return The path found or null if it could not be computed.
 	 */
-	public /* @Nullable */ List<Coord> findPathLarge(Level<?> level, Coord target, /* @Nullable */int length,
+	public /* @Nullable */ List<Coord> findPathLarge(Level<?, ?> level, Coord target, /* @Nullable */int length,
 			/* @Nullable */ DijkstraMap.Measurement measurement) {
 		assert level != null;
 		final DijkstraMap dijkstraMap = level.getMapService().getDijkstraMap(animate);
@@ -282,7 +284,7 @@ public abstract class AIForAll<I extends ILevelIdentifier, T> extends SkeletalAI
 					/* Cannot go to special path destination */
 					continue;
 				@SuppressWarnings("unchecked")
-				final Level<T> level = (Level<T>) animate.getLevel();
+				final Level<I, T> level = (Level<I, T>) animate.getLevel();
 				assert level != null;
 				/* -1: no need to check final dest, it is smDest */
 				/* One IAnimate suffices since length of jump is 2 */
@@ -400,7 +402,7 @@ public abstract class AIForAll<I extends ILevelIdentifier, T> extends SkeletalAI
 	 *            Whether this is a recursive call.
 	 * @return Whether frustration must be increased.
 	 */
-	boolean followPath(Level<?> level, AI mas, boolean recursive) {
+	boolean followPath(Level<?, ?> level, AI mas, boolean recursive) {
 		final Coord start = animate.toCoord();
 		Coord next = mas.peekPath();
 		if (next == null)
@@ -501,7 +503,7 @@ public abstract class AIForAll<I extends ILevelIdentifier, T> extends SkeletalAI
 	 *         which it is possible to move to {@code c}. The closest to the monster
 	 *         is being returned.
 	 */
-	/* @Nullable */ Coord findClosestWalkableToMoveTo(Level<?> level, Coord c, boolean checkWalker) {
+	/* @Nullable */ Coord findClosestWalkableToMoveTo(Level<?, ?> level, Coord c, boolean checkWalker) {
 		final Coord ac = animate.toCoord();
 		final HPool pool = game.getPool();
 		final DoublePriorityCell<Coord> dpcell = pool.obtainDPCC();
@@ -521,7 +523,7 @@ public abstract class AIForAll<I extends ILevelIdentifier, T> extends SkeletalAI
 		}
 	}
 
-	List<Coord> findAttackPath(Level<?> level, Coord target, int preferredRange,
+	List<Coord> findAttackPath(Level<?, ?> level, Coord target, int preferredRange,
 			/* @Nullable */ @SuppressWarnings("unused") Integer length) {
 		final DijkstraMap dMap = level.getMapService().getDijkstraMap(animate);
 		final Team team = animate.getTeam();
@@ -572,7 +574,7 @@ public abstract class AIForAll<I extends ILevelIdentifier, T> extends SkeletalAI
 		}
 	}
 
-	/* @Nullable */ List<Coord> findPathToStair(Level<?> level, Coord stairToTake) {
+	/* @Nullable */ List<Coord> findPathToStair(Level<?, ?> level, Coord stairToTake) {
 		/* Not using A*, because stairs aren't walkable. */
 		final Coord dest = findClosestWalkableToMoveTo(level, stairToTake, false);
 		if (dest == null)
@@ -665,22 +667,30 @@ public abstract class AIForAll<I extends ILevelIdentifier, T> extends SkeletalAI
 	 *            The level to swoop to, or null.
 	 * @return Whether swooping was done
 	 */
-	boolean trySwoop(/* @Nullable */ Level<?> destination) {
+	boolean trySwoop(/* @Nullable */ Level<I, ?> destination) {
 		if (destination == null)
 			return false;
 		/* Let's try to swoop to the next level */
 		final Coord now = animate.toCoord();
-		final Level<?> level = animate.getLevel();
+		@SuppressWarnings("unchecked")
+		final Level<I, ?> level = (Level<I, ?>) animate.getLevel();
 		final IMapCell mc = level == null ? null : level.getMapCellAt(now);
 		if (mc == null)
 			return false;
-		if (level.getIdentifier() >= destination.getIdentifier())
-			/* Not willing to go down */
-			return false;
+		final Title<I> title = game.getTitle();
+		switch (title.getKind()) {
+		case DM:
+			final IntegerLevelIdentifier levelID = (IntegerLevelIdentifier) level.getIdentifier();
+			final IntegerLevelIdentifier destID = (IntegerLevelIdentifier) destination.getIdentifier();
+			if (levelID.getDepth().intValue() >= destID.getDepth().intValue())
+				/* Not willing to go down */
+				return false;
+			break;
+		}
 		switch (mc.getMapCellKind()) {
 		case CHASM:
 			/* Yay let's swoop */
-			final IGameMoveService<T> moves = game.getMoveService();
+			final IGameMoveService<I, T> moves = game.getMoveService();
 			moves.makeMonsterFallToNextLevel(animate, true);
 			if (Global.DEBUG)
 				Global.infoLog(Tags.GAME, animate + " swooped to level " + destination.getIdentifier());
@@ -699,7 +709,7 @@ public abstract class AIForAll<I extends ILevelIdentifier, T> extends SkeletalAI
 	 * @return What was done
 	 */
 	protected HuntResult hunt(boolean alwaysChangeState) {
-		final Level<?> level = animate.getLevel();
+		final Level<?, ?> level = animate.getLevel();
 		assert level != null;
 		final AI ai = animate.getAI();
 		/* @Nullable */ IAnimate hunted = ai.getHunted();
@@ -789,8 +799,9 @@ public abstract class AIForAll<I extends ILevelIdentifier, T> extends SkeletalAI
 	 *         if {@link #animate} is a walker, else it can be a path to a chasm if
 	 *         it's a flyer.
 	 */
-	protected /* @Nullable */ List<Coord> pathToGoToLevel(Level<?> target) {
-		final Level<?> level = animate.getLevel();
+	protected /* @Nullable */ List<Coord> pathToGoToLevel(Level<I, ?> target) {
+		@SuppressWarnings("unchecked")
+		final Level<I, ?> level = (Level<I, ?>) animate.getLevel();
 		if (level == null)
 			return null;
 		if (target == level) {
@@ -800,12 +811,25 @@ public abstract class AIForAll<I extends ILevelIdentifier, T> extends SkeletalAI
 			return null;
 		}
 		final MoverKind mk = animate.getMonsterKind().toMoverKind();
+		final Title<I> title = game.getTitle();
+		Boolean down_ = null;
+		switch (title.getKind()) {
+		case DM:
+			final Integer levelID = ((IntegerLevelIdentifier) level.getIdentifier()).getDepth();
+			final Integer targetID = ((IntegerLevelIdentifier) target.getIdentifier()).getDepth();
+			final boolean b = levelID.intValue() < targetID.intValue();
+			down_ = Boolean.valueOf(b);
+			break;
+		}
+		if (down_ == null)
+			throw Utils.newUnmatchedTitle(title);
+		final boolean down = down_.booleanValue();
+
 		switch (mk) {
 		case WATERBORN:
 			/* Waterborn monsters do not change level */
 			return null;
 		case FLYER: {
-			final boolean down = level.getIdentifier() < target.getIdentifier();
 			if (down) {
 				/* Could I swoop through a chasm ? */
 				/*
@@ -864,7 +888,6 @@ public abstract class AIForAll<I extends ILevelIdentifier, T> extends SkeletalAI
 		}
 		//$FALL-THROUGH$
 		case WALKER: {
-			final boolean down = level.getIdentifier() < target.getIdentifier();
 			final Coord whereToGo = down ? level.exit : level.start;
 			if (whereToGo == null)
 				/* Should not happen */
@@ -923,7 +946,7 @@ public abstract class AIForAll<I extends ILevelIdentifier, T> extends SkeletalAI
 		case JUMP:
 			break;
 		}
-		final Level<?> level = animate.getLevel();
+		final Level<?, ?> level = animate.getLevel();
 		final IAnimate hunted = animate.getAI().getHunted();
 		if (level == null || hunted == null)
 			return false;
@@ -953,7 +976,7 @@ public abstract class AIForAll<I extends ILevelIdentifier, T> extends SkeletalAI
 	private /* @Nullable */ List<Coord> goSwoopToChasm(Zone chasm) {
 		assert animate.getMonsterKind().toMoverKind() == MoverKind.FLYER;
 		final Coord start = animate.toCoord();
-		final Level<?> level = animate.getLevel();
+		final Level<?, ?> level = animate.getLevel();
 		final List<Coord> coords = chasm.getAll(false);
 		if (start == null || level == null || coords == null) {
 			assert false;
@@ -1023,7 +1046,7 @@ public abstract class AIForAll<I extends ILevelIdentifier, T> extends SkeletalAI
 	 * @return The animate swapped with.
 	 */
 	private IAnimate trySwap(Direction d, boolean dry) {
-		final Level<?> level = animate.getLevel();
+		final Level<?, ?> level = animate.getLevel();
 		if (level == null)
 			return null;
 		final Coord coord = animate.toCoord();
@@ -1076,7 +1099,7 @@ public abstract class AIForAll<I extends ILevelIdentifier, T> extends SkeletalAI
 		if (rwk.getMaxDistance() < dist)
 			/* Too far away */
 			return false;
-		final Level<?> level = animate.getLevel();
+		final Level<?, ?> level = animate.getLevel();
 		if (level == null || level != target.getLevel())
 			return false;
 		if (!LevelUtils.hasLOS(level, animate, tcoord))
@@ -1226,14 +1249,14 @@ public abstract class AIForAll<I extends ILevelIdentifier, T> extends SkeletalAI
 
 	@Override
 	public boolean hasLOS(IAnimate a1, IAnimate a2) {
-		final Level<?> level = a1.getLevel();
+		final Level<?, ?> level = a1.getLevel();
 		if (level == null || level != a2.getLevel())
 			return false;
 		return LevelUtils.hasLOS(level, a1, a2.toCoord());
 	}
 
 	public static /* @Nullable */ List<Coord> findFleePath(HPool pool, IAnimate animate, Coord fearSource) {
-		final Level<?> level = animate.getLevel();
+		final Level<?, ?> level = animate.getLevel();
 		if (level == null)
 			return null;
 		final DijkstraMap dijkstraMap = level.getMapService().getDijkstraMap(animate);
@@ -1363,7 +1386,7 @@ public abstract class AIForAll<I extends ILevelIdentifier, T> extends SkeletalAI
 	static void fillSpecialMovePath(IAnimate animate, int pathNumber) {
 		SPECIAL_MOVE_PATH.clear();
 
-		final Level<?> level = animate.getLevel();
+		final Level<?, ?> level = animate.getLevel();
 		if (level == null)
 			/* Cannot do */
 			return;
@@ -1470,7 +1493,7 @@ public abstract class AIForAll<I extends ILevelIdentifier, T> extends SkeletalAI
 	}
 
 	private static boolean isAdjacentToEnemy(IAnimate animate) {
-		final Level<?> level = animate.getLevel();
+		final Level<?, ?> level = animate.getLevel();
 		if (level == null)
 			return false;
 		final Coord coord = animate.toCoord();

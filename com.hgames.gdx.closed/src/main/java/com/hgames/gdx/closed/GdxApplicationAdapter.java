@@ -30,13 +30,13 @@ import squidpony.squidmath.Coord;
  */
 public final class GdxApplicationAdapter extends ApplicationAdapter {
 
-	public final PlatformDependent ipd;
+	public final PlatformDependent<?> ipd;
 	public final HAssetManager assetManager;
 
 	protected final HColorCenter<Color> colorCenter;
 	protected final IPanelBuilder ipb;
 
-	protected/* @Nullable */AbstractScreen<?> screen;
+	protected/* @Nullable */AbstractScreen<?, ?> screen;
 
 	protected Coord screenSize;
 
@@ -47,7 +47,7 @@ public final class GdxApplicationAdapter extends ApplicationAdapter {
 
 	private float deltaSinceLastGameJoltPing = 0f;
 
-	public GdxApplicationAdapter(PlatformDependent ipd, String[] commandLine) {
+	public GdxApplicationAdapter(PlatformDependent<?> ipd, String[] commandLine) {
 		this.ipd = ipd;
 		this.assetManager = new HAssetManager();
 		this.colorCenter = new ColorCenter(ipd.newRNG(), null);
@@ -199,8 +199,10 @@ public final class GdxApplicationAdapter extends ApplicationAdapter {
 			screenSize = Coord.get(w, h);
 			switch (Global.TITLE.getKind()) {
 			case DM:
-				screen = new StartupScreen<IntegerLevelIdentifier>(
-						new ScreenInput<Color>(ipd, assetManager, screenSize, chosenCellSize, colorCenter, ipb));
+				@SuppressWarnings("unchecked")
+				final IPlatformDependent<IntegerLevelIdentifier> dmIPD = (IPlatformDependent<IntegerLevelIdentifier>) ipd;
+				screen = new StartupScreen<IntegerLevelIdentifier>(new ScreenInput<IntegerLevelIdentifier, Color>(dmIPD,
+						assetManager, screenSize, chosenCellSize, colorCenter, ipb));
 				break;
 			}
 			if (screen == null)

@@ -55,7 +55,7 @@ public class LevelUtils {
 	 */
 	public static /* @Nullable */ Coord findClosest(HPool pool, IAnimate element, int distance,
 			PathChoosingSolver solver, boolean visible, boolean forPreview) {
-		final Level<?> level = element.getLevel();
+		final Level<?, ?> level = element.getLevel();
 		final PathChoosingSolver.ThrowableOrSpellTarget what = solver.getTargetKind();
 		if (level == null) {
 			Global.errLog(Tags.GAME, "Requesting closest " + what + " of " + element + ", but the latter has no Level");
@@ -207,7 +207,7 @@ public class LevelUtils {
 	 * @param viewer
 	 * @param target
 	 */
-	public static boolean hasLOS(Level<?> level, IAnimate viewer, Coord target) {
+	public static boolean hasLOS(Level<?, ?> level, IAnimate viewer, Coord target) {
 		assert level == viewer.getLevel();
 
 		if (viewer.isPlayer())
@@ -263,7 +263,7 @@ public class LevelUtils {
 	}
 
 	public static boolean onMapCellKind(IAnimate animate, IMapCell.MapCellKind mck) {
-		Level<?> level = animate.getLevel();
+		Level<?, ?> level = animate.getLevel();
 		assert level != null;
 		if (level == null) {
 			Global.errLog(Tags.GAME, "Witnessing a Level less monster: " + animate);
@@ -275,7 +275,7 @@ public class LevelUtils {
 	public static boolean neighborTo(IAnimate animate, Direction[] dirs, /* @Nullable */ IMapCell.MapCellKind mck1,
 			/* @Nullable */ IMapCell.MapCellKind mck2) {
 		assert mck1 != null || mck2 != null : "useless call";
-		final Level<?> level = animate.getLevel();
+		final Level<?, ?> level = animate.getLevel();
 		if (level == null) {
 			Global.errLog(Tags.GAME, "Witnessing a Level less monster: " + animate);
 			return false;
@@ -343,7 +343,7 @@ public class LevelUtils {
 	 * @param d
 	 *            The direction where {@code ae} is going
 	 */
-	static /* @Nullable */ List<Coord> pullOrPush(Level<?> level, IAnimate ae, Direction d) {
+	static /* @Nullable */ List<Coord> pullOrPush(Level<?, ?> level, IAnimate ae, Direction d) {
 		final List<Coord> result = pullOrPush0(level, ae, d);
 		if (Global.DEBUG && result != null && !result.isEmpty()) {
 			final Coord first = result.get(0);
@@ -359,9 +359,9 @@ public class LevelUtils {
 		return result;
 	}
 
-	static boolean allMonstersOnFloorsOrChasms(Level<?> level, Collection<IAnimate> monsters) {
+	static boolean allMonstersOnFloorsOrChasms(Level<?, ?> level, Collection<IAnimate> monsters) {
 		for (IAnimate monster : monsters) {
-			final Level<?> mlevel = monster.getLevel();
+			final Level<?, ?> mlevel = monster.getLevel();
 			if (mlevel != level) {
 				Global.errLog(Tags.GAME,
 						monster + " is found in level " + (level == null ? "null" : String.valueOf(level.getIdentifier()))
@@ -397,7 +397,7 @@ public class LevelUtils {
 	 * @param actual1
 	 *            {@code Level.teamToCoords}
 	 */
-	static <T> boolean cachesAreCorrect(Level<T> level, /* Nullable */ HPool pool, Set<IAnimate> actual0,
+	static <T> boolean cachesAreCorrect(Level<?, T> level, /* Nullable */ HPool pool, Set<IAnimate> actual0,
 			Map<Team, ? extends Set<Coord>> actual1) {
 		final int width = level.grid.map.length;
 		final int height = width == 0 ? 0 : level.grid.map[0].length;
@@ -500,7 +500,7 @@ public class LevelUtils {
 		}
 	}
 
-	static <T> boolean statuesAreCorrect(Level<T> level) {
+	static <T> boolean statuesAreCorrect(Level<?, T> level) {
 		final int width = level.getWidth();
 		final int height = level.getHeight();
 		boolean result = true;
@@ -526,7 +526,7 @@ public class LevelUtils {
 							Global.errLog(Tags.GAME, "Statue at " + coord + " has an invalid position: " + sc);
 							result = false;
 						}
-						final Level<?> sl = statue.getAnimate().getLevel();
+						final Level<?, ?> sl = statue.getAnimate().getLevel();
 						if (sl != level) {
 							Global.errLog(Tags.GAME,
 									"Statue at " + coord + " has an invalid level: " + sl + ". Expected: " + level);
@@ -558,7 +558,7 @@ public class LevelUtils {
 	 *            The direction where {@code ae} is going
 	 * @return The barrels pulled or pushed, if any
 	 */
-	private static/* @Nullable */ List<Coord> pullOrPush0(Level<?> level, IAnimate ae, Direction d) {
+	private static/* @Nullable */ List<Coord> pullOrPush0(Level<?, ?> level, IAnimate ae, Direction d) {
 		/* Push has priority over pull, hence starting with push */
 		final Coord aec = ae.toCoord();
 		List<Coord> result = barrelsToPullOrPush(level, d, aec, false);
@@ -589,7 +589,7 @@ public class LevelUtils {
 	 *            Whether it's a pull or push.
 	 * @return The barrels to the {@code dir} of {@code c} or {@code null} if none.
 	 */
-	private static /* @Nullable */ List<Coord> barrelsToPullOrPush(Level<?> level, Direction dir, Coord c,
+	private static /* @Nullable */ List<Coord> barrelsToPullOrPush(Level<?, ?> level, Direction dir, Coord c,
 			boolean pullOrPush) {
 		List<Coord> result = null;
 		Coord next = c;
@@ -620,7 +620,7 @@ public class LevelUtils {
 		return result;
 	}
 
-	private static boolean animateElementIsHidden(Level<?> level, Coord c) {
+	private static boolean animateElementIsHidden(Level<?, ?> level, Coord c) {
 		final IMapCell sge = level.grid.map[c.x][c.y];
 		switch (sge.getMapCellKind()) {
 		case CHASM:

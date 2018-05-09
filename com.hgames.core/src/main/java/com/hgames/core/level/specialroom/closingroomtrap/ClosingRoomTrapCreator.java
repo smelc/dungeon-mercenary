@@ -30,6 +30,7 @@ import com.hgames.core.pool.HPool;
 import com.hgames.lib.collection.Collections;
 import com.hgames.lib.collection.list.Lists;
 import com.hgames.rhogue.Tags;
+import com.hgames.rhogue.level.ILevelIdentifier;
 import com.hgames.rhogue.zone.Zone;
 import com.hgames.rhogue.zone.Zones;
 
@@ -42,7 +43,7 @@ import squidpony.squidmath.IRNG;
  * 
  * @see TreasureChoiceRoomCreator
  */
-public final class ClosingRoomTrapCreator<T> extends AbstractSpecialRoomCreator<T> {
+public final class ClosingRoomTrapCreator<I extends ILevelIdentifier, T> extends AbstractSpecialRoomCreator<I, T> {
 
 	@Override
 	public int minRoomSize() {
@@ -75,7 +76,7 @@ public final class ClosingRoomTrapCreator<T> extends AbstractSpecialRoomCreator<
 	}
 
 	@Override
-	public int getRoomGeneratorIdentifier(int depth) {
+	public int getRoomGeneratorIdentifier(I depth) {
 		return -1;
 	}
 
@@ -85,37 +86,39 @@ public final class ClosingRoomTrapCreator<T> extends AbstractSpecialRoomCreator<
 	}
 
 	@Override
-	public SpecialRoomCreatorResult<T> create(SpecialRoomCreatorInput input, Zone candidate, int callIdx) {
+	public SpecialRoomCreatorResult<I, T> create(SpecialRoomCreatorInput<I> input, Zone candidate, int callIdx) {
 		assert callIdx == 0;
 		if (!input.isWallDoorEncircled(candidate))
 			return null;
-		final LightLevelPlacement placement = input.getPlacement();
+		final LightLevelPlacement<I> placement = input.getPlacement();
 		final Set<Coord> encirclingDoors = input.getEncirclingDoors(candidate);
 		final List<? extends Item> escapeItems = getEscapeItem(input, candidate, encirclingDoors);
 		final boolean placed = placement.placeItems(input.getPool(), candidate, escapeItems, false);
 		if (!placed)
 			/* Could not place escape items */
 			return null;
-		final IEventHandler<T> stepEffect = new ClosingRoomTrapStepEffect<T>(candidate);
-		final SpecialRoomCreatorResult<T> srcr = new SpecialRoomCreatorResult<T>(candidate, true, true, stepEffect,
+		final IEventHandler<I, T> stepEffect = new ClosingRoomTrapStepEffect<I, T>(candidate);
+		final SpecialRoomCreatorResult<I, T> srcr = new SpecialRoomCreatorResult<I, T>(candidate, true, true,
+				stepEffect,
 				null);
 		srcr.addRedCarpetZone(candidate);
 		return srcr;
 	}
 
 	@Override
-	public boolean handleSuccessorFailure(SpecialRoomCreatorResult<T> result, SpecialRoomCreator<T> failingSuccessor) {
+	public boolean handleSuccessorFailure(SpecialRoomCreatorResult<I, T> result,
+			SpecialRoomCreator<I, T> failingSuccessor) {
 		assert false;
 		return false;
 	}
 
-	private List<? extends Item> getEscapeItem(SpecialRoomCreatorInput input, Zone candidate,
+	private List<? extends Item> getEscapeItem(SpecialRoomCreatorInput<I> input, Zone candidate,
 			Set<Coord> encirclingDoors) {
 		final List<? extends Item> result = getEscapeItem0(input, candidate, encirclingDoors);
 		return result == null ? getUnconditionalEscapeItem() : result;
 	}
 
-	private /* @Nullable */ List<? extends Item> getEscapeItem0(SpecialRoomCreatorInput input, Zone candidate,
+	private /* @Nullable */ List<? extends Item> getEscapeItem0(SpecialRoomCreatorInput<I> input, Zone candidate,
 			Set<Coord> encirclingDoors) {
 		final IRNG stable = input.getStableRNG();
 		final int nbDoors = encirclingDoors.size();
@@ -130,8 +133,8 @@ public final class ClosingRoomTrapCreator<T> extends AbstractSpecialRoomCreator<
 			/*
 			 * A dynamite barrel to explode the door and a spell to make the barrel explode
 			 */
-			final Level<?> level = input.getLevel();
-			final LightLevelPlacement placement = input.getPlacement();
+			final Level<I, ?> level = input.getLevel();
+			final LightLevelPlacement<I> placement = input.getPlacement();
 			final Spell spell = SpellImpl
 					.newSpellForItemPlacement(stable.nextBoolean() ? SpellKind.FIREBOLT : SpellKind.LIGHTNING);
 			final Set<Coord> mandatoryPath = input.getPathBetweenStairs();
@@ -161,8 +164,8 @@ public final class ClosingRoomTrapCreator<T> extends AbstractSpecialRoomCreator<
 				return null;
 		} else if (roll == 2) {
 			/* A chasm and a potion of health */
-			final Level<?> level = input.getLevel();
-			final LightLevelPlacement placement = input.getPlacement();
+			final Level<?, ?> level = input.getLevel();
+			final LightLevelPlacement<I> placement = input.getPlacement();
 			for (Coord c : stable.getRandomStartIterable(candidate.getAll(false))) {
 				if (!adjacentToDoor(level, c) && Boolean.TRUE.equals(placement.placeChasm(c, false)))
 					return Lists.newSingletonArrayList(Potion.HEALTH);
@@ -183,7 +186,7 @@ public final class ClosingRoomTrapCreator<T> extends AbstractSpecialRoomCreator<
 		return Lists.<Item>newSingletonArrayList(SpellImpl.newSpellForItemPlacement(SpellKind.TELEPORTATION));
 	}
 
-	private static boolean adjacentToDoor(Level<?> level, Coord inCorner) {
+	private static boolean adjacentToDoor(Level<?, ?> level, Coord inCorner) {
 		for (Direction dir : Direction.values()) {
 			final IMapCell mc = level.getMapCellAt(inCorner.x + dir.deltaX, inCorner.y + dir.deltaY);
 			if (mc == null)

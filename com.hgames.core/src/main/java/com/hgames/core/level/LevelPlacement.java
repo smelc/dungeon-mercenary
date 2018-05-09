@@ -49,6 +49,7 @@ import com.hgames.lib.collection.set.Sets;
 import com.hgames.rhogue.Tags;
 import com.hgames.rhogue.generation.map.Dungeon;
 import com.hgames.rhogue.generation.monsters.group.IMonstersGroupGenerator;
+import com.hgames.rhogue.level.ILevelIdentifier;
 import com.hgames.rhogue.zone.ListZone;
 import com.hgames.rhogue.zone.NineOrTenCellsZone;
 import com.hgames.rhogue.zone.Rectangle;
@@ -73,11 +74,11 @@ import squidpony.squidmath.IRNG;
  * 
  * @author smelC
  */
-public class LevelPlacement extends LightLevelPlacement {
+public class LevelPlacement<I extends ILevelIdentifier> extends LightLevelPlacement<I> {
 
 	protected final MonstersFactory monstersFactory;
 
-	protected LevelPlacement(Level<?> level, /* @Nullable */ ILevelBuildingInstructions instructions, IRNG stable,
+	protected LevelPlacement(Level<I, ?> level, /* @Nullable */ ILevelBuildingInstructions instructions, IRNG stable,
 			IRNG detail) {
 		super(level, instructions, stable, detail);
 		this.monstersFactory = MonstersFactory.get();
@@ -221,7 +222,7 @@ public class LevelPlacement extends LightLevelPlacement {
 		}
 	}
 
-	void placeForges(LevelGenerator<?> lg) {
+	void placeForges(LevelGenerator<I, ?> lg) {
 		if (instructions != null && instructions.getForges() != null) {
 			placeForgesAsInstructed();
 			return;
@@ -365,7 +366,7 @@ public class LevelPlacement extends LightLevelPlacement {
 	 *            Where to record the monster if placed.
 	 * @return Whether the monster could be placed
 	 */
-	boolean placeDangerousMonster(IItemGenerator iig, DungeonPrepper gmap, IAnimate dangerous,
+	boolean placeDangerousMonster(IItemGenerator<I> iig, DungeonPrepper gmap, IAnimate dangerous,
 			Collection<IAnimate> acc) {
 		final MKind mkind = dangerous.getMonsterKind();
 		final MoverKind movek = mkind.toMoverKind();
@@ -431,7 +432,7 @@ public class LevelPlacement extends LightLevelPlacement {
 	 * @return Whether 'monster' could be placed.
 	 */
 	@Deprecated
-	boolean placeMonstersGroup(LevelGenerator<?> lg, DungeonPrepper gmap, IAnimate monster, IGroup group_,
+	boolean placeMonstersGroup(LevelGenerator<I, ?> lg, DungeonPrepper gmap, IAnimate monster, IGroup group_,
 			Coord candidate, Collection<IAnimate> result) {
 		final Set<IAnimate> members = group_.getMembers();
 		final MKind mkind = monster.getMonsterKind();
@@ -652,7 +653,7 @@ public class LevelPlacement extends LightLevelPlacement {
 	 * @param prepper
 	 * @return Monsters that have been placed.
 	 */
-	HashSet<IAnimate> placeMonsters(LevelGenerator<?> lg, IItemGenerator iig, DungeonPrepper prepper) {
+	HashSet<IAnimate> placeMonsters(LevelGenerator<I, ?> lg, IItemGenerator<I> iig, DungeonPrepper prepper) {
 		if (instructions != null && instructions.getAnimates() != null) {
 			Global.infoLog(Tags.GENERATION, "Placing monsters as instructed");
 			return placeMonstersAsInstructed();
@@ -873,7 +874,7 @@ public class LevelPlacement extends LightLevelPlacement {
 			Global.infoLog(Tags.CUSTOM_MAP, "Could not honor placement of " + bound + ". Placed " + dones);
 	}
 
-	void placePoisonousAreas(HPool pool, LevelGenerator<?> lg, EnumMultiset<QuestKind> questsDone) {
+	void placePoisonousAreas(HPool pool, LevelGenerator<I, ?> lg, EnumMultiset<QuestKind> questsDone) {
 		if (!level.levelKind.acceptsQuests())
 			/* Fixed levels do not receive poisonous areas */
 			/* Yes this code is actually useful. */
@@ -910,7 +911,8 @@ public class LevelPlacement extends LightLevelPlacement {
 		pool.freeLSC(buf);
 	}
 
-	private void placePoisonousArea(LevelGenerator<?> lg, PoisonousAreaFill fill, PoisonousAreaFloodObjective objective,
+	private void placePoisonousArea(LevelGenerator<I, ?> lg, PoisonousAreaFill fill,
+			PoisonousAreaFloodObjective objective,
 			PoisonousAreaKind pak, LinkedHashSet<Coord> buf) {
 		if (!buf.isEmpty()) {
 			assert false;
@@ -1047,10 +1049,10 @@ public class LevelPlacement extends LightLevelPlacement {
 	 *            Where to record created monsters.
 	 */
 	// TODO Move me to QuestsInstaller
-	boolean placeGoblinThroneRoom(HPool pool, LevelGenerator<?> lg, IItemGenerator ig, DungeonPrepper rmap,
+	boolean placeGoblinThroneRoom(HPool pool, LevelGenerator<I, ?> lg, IItemGenerator<I> ig, DungeonPrepper rmap,
 			Collection<IAnimate> acc, EnumMultiset<QuestKind> questsDone) {
-		final int d = level.getIdentifier();
-		final IQuestGenerator qg = lg.getQuestGenerator();
+		final I d = level.getIdentifier();
+		final IQuestGenerator<I> qg = lg.getQuestGenerator();
 		final EnumMultiset<QuestKind> quests = qg.getQuests(d);
 		final boolean queen = quests.contains(QuestKind.GOBLIN_QUEEN);
 		final boolean king = queen ? false : quests.contains(QuestKind.GOBLIN_KING);
@@ -1100,7 +1102,7 @@ public class LevelPlacement extends LightLevelPlacement {
 	 * @param acc
 	 *            Where to add created monsters.
 	 */
-	private boolean buildGoblinThroneRoom(HPool pool, IItemGenerator iig, DungeonPrepper rmap, Rectangle room,
+	private boolean buildGoblinThroneRoom(HPool pool, IItemGenerator<I> iig, DungeonPrepper rmap, Rectangle room,
 			boolean queenOrKing, boolean mustBeAbandoned, ByRef<Zone> redCarpetZone, Collection<IAnimate> acc) {
 		if (Global.DEBUG)
 			Global.infoLog(Tags.GENERATION, "Starting to generate a goblin throne room at " + room);

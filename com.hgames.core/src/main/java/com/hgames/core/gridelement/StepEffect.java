@@ -38,9 +38,9 @@ import squidpony.squidmath.IRNG;
  * 
  * @author smelC
  */
-public final class StepEffect<T> extends NopEventHandler<T> {
+public final class StepEffect<I extends ILevelIdentifier, T> extends NopEventHandler<I, T> {
 
-	protected final Level<T> level;
+	protected final Level<I, T> level;
 
 	protected boolean onWaterBefore;
 	protected boolean onShallowWaterBefore;
@@ -48,12 +48,12 @@ public final class StepEffect<T> extends NopEventHandler<T> {
 
 	private static final long serialVersionUID = 2004741343557672601L;
 
-	public StepEffect(Level<T> level) {
+	public StepEffect(Level<I, T> level) {
 		this.level = level;
 	}
 
 	@Override
-	public <I extends ILevelIdentifier> void preMove(IGame<I, T> game, IAnimate ae, Coord cdest) {
+	public void preMove(IGame<I, T> game, IAnimate ae, Coord cdest) {
 		final boolean player = ae.isPlayer();
 		// TODO CH Is this required ? Since it's done in postPlacement too
 		if (ae.getLightColor() != null)
@@ -98,7 +98,7 @@ public final class StepEffect<T> extends NopEventHandler<T> {
 		}
 		case GRASS:
 		case HIGH_GRASS: {
-			if (1 < ae.getLevel().getIdentifier())
+			if (!ae.getLevel().getIdentifier().isFirst())
 				/* Not a noob: don't spam */
 				return;
 
@@ -150,7 +150,7 @@ public final class StepEffect<T> extends NopEventHandler<T> {
 	}
 
 	@Override
-	public <I extends ILevelIdentifier> void postPlacement(Game<I, T> game, IAnimate ae, Coord cdest,
+	public void postPlacement(Game<I, T> game, IAnimate ae, Coord cdest,
 			boolean placementOrMove) {
 		/* Recall that this isn't called when initially placing a monster in a level */
 
@@ -303,7 +303,7 @@ public final class StepEffect<T> extends NopEventHandler<T> {
 	}
 
 	@Override
-	public <I extends ILevelIdentifier> void removeAnimate(Game<I, T> game, IAnimate ae, boolean kill) {
+	public void removeAnimate(Game<I, T> game, IAnimate ae, boolean kill) {
 		/* If you're tempted to do something here, look at Game::solveKill too. */
 		if (ae.getLightColor() != null)
 			level.getFovService().requestColorLightsUpdate(game, ae);
@@ -395,7 +395,7 @@ public final class StepEffect<T> extends NopEventHandler<T> {
 	 *         {@code true}
 	 */
 	public static <I extends ILevelIdentifier, T> boolean wakeUpMonsterEngravedInCemetery(Game<I, T> game,
-			Level<T> level, Coord c, boolean dryRun) {
+			Level<I, T> level, Coord c, boolean dryRun) {
 		final IMapCell sge = level.grid.map[c.x][c.y];
 		switch (sge.getMapCellKind()) {
 		case FLOOR:

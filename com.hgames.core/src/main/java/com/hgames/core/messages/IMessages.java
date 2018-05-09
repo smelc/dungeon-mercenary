@@ -62,6 +62,7 @@ import com.hgames.core.status.Burnable;
 import com.hgames.core.status.Wetable;
 import com.hgames.core.ui.ToggableMenu;
 import com.hgames.lib.color.IColor;
+import com.hgames.rhogue.level.ILevelIdentifier;
 
 import squidpony.panel.IColoredString;
 
@@ -267,10 +268,10 @@ public interface IMessages extends com.hgames.rhogue.messages.IMessages {
 	/**
 	 * @param killer
 	 *            null if unknown
-	 * @param depth
-	 *            negative if unknown
+	 * @param level
+	 *            the level where kill, or null if unknown
 	 */
-	public String killedBy(/* @Nullable */ IAttacker killer, int depth);
+	public String killedBy(/* @Nullable */ IAttacker killer, ILevelIdentifier level);
 
 	public String heresYourKillList(boolean plural);
 

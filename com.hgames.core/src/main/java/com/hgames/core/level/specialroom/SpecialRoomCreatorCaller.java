@@ -11,6 +11,7 @@ import com.hgames.core.level.Level;
 import com.hgames.lib.collection.list.Lists;
 import com.hgames.lib.collection.set.Sets;
 import com.hgames.rhogue.Tags;
+import com.hgames.rhogue.level.ILevelIdentifier;
 import com.hgames.rhogue.zone.Zone;
 
 import squidpony.squidmath.IRNG;
@@ -20,36 +21,36 @@ import squidpony.squidmath.IRNG;
  */
 public final class SpecialRoomCreatorCaller {
 
-	public static <T> /* @Nullable */ List<SpecialRoomCreatorResult<T>> create(SpecialRoomCreatorInput input,
-			SpecialRoomCreator<T> initial) {
+	public static <I extends ILevelIdentifier, T> /* @Nullable */ List<SpecialRoomCreatorResult<I, T>> create(
+			SpecialRoomCreatorInput<I> input, SpecialRoomCreator<I, T> initial) {
 		if (initial == null) {
 			assert false;
 			return null;
 		}
-		final LinkedList<SpecialRoomCreatorResult<T>> acc = Lists.newLinkedList();
+		final LinkedList<SpecialRoomCreatorResult<I, T>> acc = Lists.newLinkedList();
 		int callIdx = 0;
 		final Set<Zone> booked = Sets.newHashSet();
-		LinkedList<SpecialRoomCreator<T>> prevs = null; /* The creators called before 'creator' */
-		SpecialRoomCreator<T> creator = initial;
+		LinkedList<SpecialRoomCreator<I, T>> prevs = null; /* The creators called before 'creator' */
+		SpecialRoomCreator<I, T> creator = initial;
 		while (true) {
 			assert creator != null;
-			final SpecialRoomCreatorResult<T> created = create(input, creator, callIdx, booked, acc);
+			final SpecialRoomCreatorResult<I, T> created = create(input, creator, callIdx, booked, acc);
 			if (created == null) {
 				boolean handled = false;
-				SpecialRoomCreator<T> failing = creator;
+				SpecialRoomCreator<I, T> failing = creator;
 				rollback: while (prevs != null && !prevs.isEmpty() && !handled) {
 					if (Global.DEBUG)
 						Global.infoLog(Tags.GENERATION, creator + " is failing, about to let predecessor handle it");
 					assert failing != null;
 					/* Try to recover by calling the previous one */
-					final SpecialRoomCreator<T> prev = prevs.removeLast();
+					final SpecialRoomCreator<I, T> prev = prevs.removeLast();
 					assert prev != null;
 					/*
 					 * Retrieve the last SpecialRoomCreatorResult, which is the one of 'prev';
 					 * because we iteratively strip acc upon rollbacking (see below).
 					 */
 					assert !acc.isEmpty();
-					final SpecialRoomCreatorResult<T> result = acc.isEmpty() ? null : acc.getLast();
+					final SpecialRoomCreatorResult<I, T> result = acc.isEmpty() ? null : acc.getLast();
 					if (Global.DEBUG)
 						Global.infoLog(Tags.GENERATION, "Predecessor is " + prev);
 					handled |= prev.handleSuccessorFailure(result, failing);
@@ -85,7 +86,7 @@ public final class SpecialRoomCreatorCaller {
 			if (!created.hasNextCreator())
 				break;
 			if (prevs == null)
-				prevs = new LinkedList<SpecialRoomCreator<T>>();
+				prevs = new LinkedList<SpecialRoomCreator<I, T>>();
 			prevs.addLast(creator);
 			creator = created.getNextCreator();
 			assert creator != null;
@@ -104,12 +105,13 @@ public final class SpecialRoomCreatorCaller {
 	 * @param acc
 	 *            Where to contribute results.
 	 */
-	private static <T> /* @Nullable */ SpecialRoomCreatorResult<T> create(SpecialRoomCreatorInput input,
-			SpecialRoomCreator<T> creator, int callIdx, Set<Zone> booked, List<SpecialRoomCreatorResult<T>> acc) {
-		SpecialRoomCreatorResult<T> result = create0(input, creator, callIdx, booked, true, acc);
+	private static <I extends ILevelIdentifier, T> /* @Nullable */ SpecialRoomCreatorResult<I, T> create(
+			SpecialRoomCreatorInput<I> input, SpecialRoomCreator<I, T> creator, int callIdx, Set<Zone> booked,
+			List<SpecialRoomCreatorResult<I, T>> acc) {
+		SpecialRoomCreatorResult<I, T> result = create0(input, creator, callIdx, booked, true, acc);
 		if (result != null)
 			return result;
-		final Level<?> level = input.getLevel();
+		final Level<I, ?> level = input.getLevel();
 		final boolean useWatermark = 0 <= creator.getRoomGeneratorIdentifier(level.getIdentifier());
 		if (useWatermark && creator.fallbackToWatermarkLessRooms())
 			/* Fallback */
@@ -125,10 +127,10 @@ public final class SpecialRoomCreatorCaller {
 	 * @param acc
 	 *            Where to contribute results.
 	 */
-	private static <T> /* @Nullable */ SpecialRoomCreatorResult<T> create0(SpecialRoomCreatorInput input,
-			SpecialRoomCreator<T> creator, int callIdx, Set<Zone> booked, boolean useWatermark,
-			List<SpecialRoomCreatorResult<T>> acc) {
-		final Level<?> level = input.getLevel();
+	private static <I extends ILevelIdentifier, T> /* @Nullable */ SpecialRoomCreatorResult<I, T> create0(
+			SpecialRoomCreatorInput<I> input, SpecialRoomCreator<I, T> creator, int callIdx, Set<Zone> booked,
+			boolean useWatermark, List<SpecialRoomCreatorResult<I, T>> acc) {
+		final Level<I, ?> level = input.getLevel();
 		final DungeonPrepper dprepper = level.dprepper;
 		final int watermark = useWatermark ? creator.getRoomGeneratorIdentifier(level.getIdentifier()) : -1;
 		final AvailableZones zones = input.getAvailables();
@@ -157,7 +159,7 @@ public final class SpecialRoomCreatorCaller {
 			final int zsz = z.size();
 			if (zsz < min || max < zsz)
 				continue;
-			final SpecialRoomCreatorResult<T> result = creator.create(input, z, callIdx);
+			final SpecialRoomCreatorResult<I, T> result = creator.create(input, z, callIdx);
 			if (result != null) {
 				acc.add(result);
 				booked.add(z);

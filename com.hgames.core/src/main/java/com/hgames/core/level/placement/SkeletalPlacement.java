@@ -3,6 +3,7 @@ package com.hgames.core.level.placement;
 import com.hgames.core.level.ILevelBuildingInstructions;
 import com.hgames.core.level.Level;
 import com.hgames.rhogue.generation.map.Dungeon;
+import com.hgames.rhogue.level.ILevelIdentifier;
 import com.hgames.rhogue.zone.Zone;
 
 import squidpony.squidgrid.Direction;
@@ -12,14 +13,14 @@ import squidpony.squidmath.IRNG;
 /**
  * @author smelC
  */
-public class SkeletalPlacement {
+public class SkeletalPlacement<I extends ILevelIdentifier> {
 
-	protected final Level<?> level;
+	protected final Level<I, ?> level;
 	protected final /* @Nullable */ ILevelBuildingInstructions instructions;
 	protected final IRNG stable;
 	protected final IRNG detail;
 
-	public SkeletalPlacement(Level<?> level, ILevelBuildingInstructions instructions, IRNG stable, IRNG detail) {
+	public SkeletalPlacement(Level<I, ?> level, ILevelBuildingInstructions instructions, IRNG stable, IRNG detail) {
 		this.level = level;
 		this.instructions = instructions;
 		this.stable = stable;

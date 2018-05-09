@@ -14,6 +14,7 @@ import com.hgames.core.pool.HPool;
 import com.hgames.lib.collection.list.Lists;
 import com.hgames.rhogue.Tags;
 import com.hgames.rhogue.generation.map.Dungeon;
+import com.hgames.rhogue.level.ILevelIdentifier;
 import com.hgames.rhogue.zone.Zone;
 
 import squidpony.squidmath.Coord;
@@ -29,9 +30,9 @@ import squidpony.squidmath.IRNG;
  * @param <T>
  *            The kind of stuff to place.
  */
-public abstract class InRoomPlacement<T> extends SkeletalPlacement {
+public abstract class InRoomPlacement<I extends ILevelIdentifier, T> extends SkeletalPlacement<I> {
 
-	public InRoomPlacement(Level<?> level, ILevelBuildingInstructions instructions, IRNG stable, IRNG detail) {
+	public InRoomPlacement(Level<I, ?> level, ILevelBuildingInstructions instructions, IRNG stable, IRNG detail) {
 		super(level, instructions, stable, detail);
 	}
 

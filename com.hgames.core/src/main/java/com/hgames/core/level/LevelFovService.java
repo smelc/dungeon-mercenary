@@ -34,12 +34,12 @@ import squidpony.squidmath.Coord;
  */
 public final class LevelFovService<T> implements ILevelFovService {
 
-	private final Level<T> level;
+	private final Level<?, T> level;
 
 	/** The last result of the computation of the player's fov */
 	private transient double[][] playersFOV;
 
-	LevelFovService(Level<T> level) {
+	LevelFovService(Level<?, T> level) {
 		this.level = level;
 	}
 

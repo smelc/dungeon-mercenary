@@ -22,12 +22,12 @@ import squidpony.squidmath.IRNG;
  * @param <T>
  *            The type of colors
  */
-public interface ILevelAddService<T> {
+public interface ILevelAddService<I extends ILevelIdentifier, T> {
 
 	/**
 	 * @return Where {@code ae} got put, or null.
 	 */
-	public <I extends ILevelIdentifier> /* @Nullable */ Coord addAnimateCloseToOrAtRandomLocation(Game<I, T> game,
+	public /* @Nullable */ Coord addAnimateCloseToOrAtRandomLocation(Game<I, T> game,
 			boolean initial, IRNG stable,
 			IAnimate animate, Coord where);
 
@@ -43,7 +43,7 @@ public interface ILevelAddService<T> {
 	 *            {@code true} if this call should just check conditions.
 	 * @return Where {@code ae} got put, or null.
 	 */
-	public <I extends ILevelIdentifier> /* @Nullable */ Coord addAnimateElementAtOrFallback(
+	public /* @Nullable */ Coord addAnimateElementAtOrFallback(
 			/* @Nullable */ Game<I, T> game, boolean initial,
 			IAnimate ae, Coord c, IRNG stable, /* @Nullable */ Collection<? extends Coord> alts,
 			boolean checkForbiddenPlacement, boolean dry);
@@ -59,7 +59,7 @@ public interface ILevelAddService<T> {
 	 *            {@code true} if this call should just check conditions.
 	 * @return Where {@code ae} got put, or null.
 	 */
-	public <I extends ILevelIdentifier> /* @Nullable */ Coord addAnimateElementAtOrFallback(
+	public /* @Nullable */ Coord addAnimateElementAtOrFallback(
 			/* @Nullable */ Game<I, T> game, boolean initial,
 			IAnimate ae, Coord c, IRNG stable, Direction[] alts, boolean dry);
 
@@ -85,7 +85,7 @@ public interface ILevelAddService<T> {
 	 *            {@code true} if this call should just check conditions.
 	 * @return Where {@code ae} got put, or null.
 	 */
-	public <I extends ILevelIdentifier> /* @Nullable */ Coord addAnimateElementAt(/* @Nullable */ Game<I, T> game,
+	public /* @Nullable */ Coord addAnimateElementAt(/* @Nullable */ Game<I, T> game,
 			boolean initial, IAnimate ae,
 			Coord c, /* @Nullable */ Direction[] alts, boolean dry);
 
@@ -103,7 +103,7 @@ public interface ILevelAddService<T> {
 	 * @param ae
 	 * @return Where {@code ae} got put, or null.
 	 */
-	public <I extends ILevelIdentifier> /* @Nullable */ Coord addAnimateElementAtRandomLocation(
+	public /* @Nullable */ Coord addAnimateElementAtRandomLocation(
 			/* @Nullable */ Game<I, T> game, boolean initial,
 			IAnimate ae, IRNG stable, boolean dry);
 
@@ -141,7 +141,7 @@ public interface ILevelAddService<T> {
 	 *            {@code false} to actually do something
 	 * @return The number of members of {@code animates} placed
 	 */
-	public <I extends ILevelIdentifier> int addGroupAt(/* @Nullable */ Game<I, T> game, Coord center, boolean shuffle,
+	public int addGroupAt(/* @Nullable */ Game<I, T> game, Coord center, boolean shuffle,
 			Direction[] around,
 			boolean initial, /* @Nullable */ List<IAnimate> animates, /* @Nullable */ MoverKind movek, int nbAnimates,
 			/* @Nullable */ Collection<Coord> acc, boolean dry);

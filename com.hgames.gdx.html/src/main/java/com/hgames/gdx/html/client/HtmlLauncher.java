@@ -32,6 +32,7 @@ import com.hgames.gdx.gamejolt.GwtGdxGameJolt;
 import com.hgames.gdx.html.KongregateAPI;
 import com.hgames.gdx.rng.GdxRNG;
 import com.hgames.rhogue.Tags;
+import com.hgames.rhogue.level.ILevelIdentifier;
 
 import squidpony.squidmath.IRNG;
 
@@ -71,7 +72,8 @@ public class HtmlLauncher extends GwtApplication {
 
 	@Override
 	public ApplicationListener createApplicationListener() {
-		final PlatformDependent ipd = new HtmlPlatformDependent("dm");
+		@SuppressWarnings("rawtypes")
+		final PlatformDependent<?> ipd = new HtmlPlatformDependent();
 		setLoadingListener(new LoadingListener() {
 			@Override
 			public void beforeSetup() {
@@ -136,10 +138,10 @@ public class HtmlLauncher extends GwtApplication {
 	/**
 	 * @author smelC
 	 */
-	private static class HtmlPlatformDependent extends PlatformDependent {
+	private static class HtmlPlatformDependent<I extends ILevelIdentifier> extends PlatformDependent<I> {
 
-		public HtmlPlatformDependent(String gameAcronym) {
-			super(buildLogger(), gameAcronym);
+		public HtmlPlatformDependent() {
+			super(buildLogger());
 		}
 
 		@Override

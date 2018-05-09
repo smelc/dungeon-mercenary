@@ -31,6 +31,7 @@ import com.hgames.core.player.PlayerInput;
 import com.hgames.core.player.PlayerState;
 import com.hgames.core.pool.HPool;
 import com.hgames.core.scheduling.Scheduler;
+import com.hgames.core.title.Title;
 import com.hgames.rhogue.Tags;
 import com.hgames.rhogue.level.ILevelIdentifier;
 
@@ -51,7 +52,7 @@ import squidpony.squidmath.IRNG;
  * @param <T>
  *            The type of color.
  */
-public interface IGame<I extends ILevelIdentifier, T> extends com.hgames.rhogue.game.IGame<Level<T>, IAnimate> {
+public interface IGame<I extends ILevelIdentifier, T> extends com.hgames.rhogue.game.IGame<Level<I, T>, IAnimate> {
 
 	public HColorCenter<T> getColorCenter();
 
@@ -60,7 +61,7 @@ public interface IGame<I extends ILevelIdentifier, T> extends com.hgames.rhogue.
 	/**
 	 * @return The level of the player, or {@code null} if none.
 	 */
-	public/* @Nullable */Level<?> getCurrentLevel();
+	public/* @Nullable */Level<I, ?> getCurrentLevel();
 
 	/**
 	 * @return The RNG for things whose stability matter. It includes level and item
@@ -75,7 +76,7 @@ public interface IGame<I extends ILevelIdentifier, T> extends com.hgames.rhogue.
 	@Override
 	public InputService getInputService();
 
-	public IGameMoveService<T> getMoveService();
+	public IGameMoveService<I, T> getMoveService();
 
 	public ISkeletalSolver getSolveService();
 
@@ -93,11 +94,13 @@ public interface IGame<I extends ILevelIdentifier, T> extends com.hgames.rhogue.
 
 	public HPool getPool();
 
+	public Title<I> getTitle();
+
 	public AchievementsAndHighScoresCenter getAchievementsCenter();
 
 	public GameExtras<T> getExtras();
 
-	public boolean isBeingScheduled(Level<?> level);
+	public boolean isBeingScheduled(Level<I, ?> level);
 
 	/**
 	 * Callback to do after a player's turn. This method takes care of checking if
@@ -220,6 +223,7 @@ public interface IGame<I extends ILevelIdentifier, T> extends com.hgames.rhogue.
 	 */
 	public static abstract class SkeletalGame<I extends ILevelIdentifier, T> implements IGame<I, T> {
 
+		protected final Title<I> title;
 		protected final Scheduler scheduler;
 		protected List<Runnable> enqueuedChangeLevelRunnable;
 
@@ -233,8 +237,9 @@ public interface IGame<I extends ILevelIdentifier, T> extends com.hgames.rhogue.
 		 * @param save
 		 *            Null when creating a fresh game.
 		 */
-		protected SkeletalGame(Scheduler scheduler, IRNG stable, /* @Nullable */ List<PlayerInput> players,
-				/* @Nullable */ Map<IAnimate, PlayerState> save) {
+		protected SkeletalGame(Title<I> title, Scheduler scheduler, IRNG stable,
+				/* @Nullable */ List<PlayerInput> players, /* @Nullable */ Map<IAnimate, PlayerState> save) {
+			this.title = title;
 			assert (players == null) != (save == null);
 			this.scheduler = scheduler;
 			this.playerService = players == null ? new PlayerService(this, save)
@@ -308,5 +313,9 @@ public interface IGame<I extends ILevelIdentifier, T> extends com.hgames.rhogue.
 		}
 
 		public abstract /* @Nullable */ Coord getStatusPanelHighlight();
+
+		public final Title<I> getTitle() {
+			return title;
+		}
 	}
 }

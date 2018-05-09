@@ -25,6 +25,7 @@ import com.hgames.gdx.closed.AnywhereInputProcessor;
 import com.hgames.gdx.closed.HPanelBuilder;
 import com.hgames.gdx.closed.panel.ConcreteTextMenu;
 import com.hgames.rhogue.Tags;
+import com.hgames.rhogue.level.ILevelIdentifier;
 
 import squidpony.panel.IColoredString;
 import squidpony.squidgrid.Direction;
@@ -36,7 +37,7 @@ import squidpony.squidgrid.gui.gdx.ScreenSizeManager;
  * 
  * @author smelC
  */
-public abstract class AbstractMenuScreen extends AbstractScreen<Color> {
+public abstract class AbstractMenuScreen<I extends ILevelIdentifier> extends AbstractScreen<I, Color> {
 
 	/**
 	 * Reset to {@code null} if you want to change the menu's content without
@@ -52,12 +53,12 @@ public abstract class AbstractMenuScreen extends AbstractScreen<Color> {
 	/** A cardinal direction, or {@link Direction#NONE} if no sliding. */
 	protected final Direction slidingDirection;
 
-	protected AbstractMenuScreen(ScreenInput<Color> si) {
+	protected AbstractMenuScreen(ScreenInput<I, Color> si) {
 		super(si);
 		this.slidingDirection = null;
 	}
 
-	protected AbstractMenuScreen(ScreenInput<Color> si, Direction slidingDirection) {
+	protected AbstractMenuScreen(ScreenInput<I, Color> si, Direction slidingDirection) {
 		super(si);
 		this.slidingDirection = slidingDirection;
 	}

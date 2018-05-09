@@ -295,7 +295,7 @@ public class Scheduler implements Iterable<Scheduler.Bucket>, Serializable {
 	 * @param level
 	 *            The level being unscheduled
 	 */
-	public void unschedule(Level<?> level) {
+	public void unschedule(Level<?, ?> level) {
 		final Iterator<Bucket> it = toSchedule.listIterator();
 		while (it.hasNext()) {
 			final Bucket bucket = it.next();
@@ -495,7 +495,7 @@ public class Scheduler implements Iterable<Scheduler.Bucket>, Serializable {
 		 * @param level
 		 *            The level being removed
 		 */
-		void unschedule(Level<?> level) {
+		void unschedule(Level<?, ?> level) {
 			final Collection<IAnimate> monsters = level.getMonsters();
 			final Iterator<IEvent> it = events.iterator();
 			while (it.hasNext()) {

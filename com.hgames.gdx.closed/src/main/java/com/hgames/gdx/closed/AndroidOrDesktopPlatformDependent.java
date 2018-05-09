@@ -31,6 +31,7 @@ import com.hgames.gdx.gamejolt.GwtIncompatible;
 import com.hgames.gdx.gamejolt.NonGwtGdxGameJolt;
 import com.hgames.gdx.rng.GdxRNG;
 import com.hgames.rhogue.Tags;
+import com.hgames.rhogue.level.ILevelIdentifier;
 
 import squidpony.squidmath.IRNG;
 
@@ -38,10 +39,10 @@ import squidpony.squidmath.IRNG;
  * @author smelC
  */
 @GwtIncompatible
-public class AndroidOrDesktopPlatformDependent extends PlatformDependent {
+public class AndroidOrDesktopPlatformDependent<I extends ILevelIdentifier> extends PlatformDependent<I> {
 
-	public AndroidOrDesktopPlatformDependent(String gameAcronym) {
-		super(buildLogger(), gameAcronym);
+	public AndroidOrDesktopPlatformDependent() {
+		super(buildLogger());
 	}
 
 	@Override
@@ -242,7 +243,7 @@ public class AndroidOrDesktopPlatformDependent extends PlatformDependent {
 
 	@SuppressWarnings("resource")
 	@Override
-	public void save(Save<Color> save) {
+	public void save(Save<I, Color> save) {
 		final FileHandle fh = getSaveHandle();
 		if (fh == null) {
 			Gdx.app.log(Tags.STORAGE, "Cannot obtain handle to save file. Not saving.");
@@ -286,7 +287,7 @@ public class AndroidOrDesktopPlatformDependent extends PlatformDependent {
 
 	@SuppressWarnings({ "resource", "unchecked" })
 	@Override
-	public/* @Nullable */Save<Color> load() {
+	public/* @Nullable */Save<I, Color> load() {
 		final FileHandle fh = getSaveHandle();
 		if (fh == null || !fh.exists()) {
 			Gdx.app.log(Tags.STORAGE, "Requested loading of save, but there's no save");
@@ -312,7 +313,7 @@ public class AndroidOrDesktopPlatformDependent extends PlatformDependent {
 			try {
 				obj = ois.readObject();
 				if (obj instanceof Save)
-					return (Save<Color>) obj;
+					return (Save<I, Color>) obj;
 				else {
 					Gdx.app.log(Tags.STORAGE, "Expected a save file, but found something else: " + obj.getClass());
 					return null;

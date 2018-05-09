@@ -349,7 +349,7 @@ public abstract class BinaryAttackSolver<I extends ILevelIdentifier, T> extends 
 			/* No need to tell the kill message, quietus did it */
 			return;
 
-		final Level<?> attackedLevel = attacked.getLevel();
+		final Level<?, ?> attackedLevel = attacked.getLevel();
 		assert attackedLevel != null;
 
 		final IMessages msgs = game.getMessages();
@@ -518,7 +518,7 @@ public abstract class BinaryAttackSolver<I extends ILevelIdentifier, T> extends 
 				addInfo(msgs.feelHealthierAsFooWeaponSucksUpTheBlahLife(suckingAE, (Weapon) item, suckedAE), vcolor);
 			else
 				addInfo(msgs.feelHealthierAsFooDefenseBlocksABlow(suckingAE, item, suckedAE), vcolor);
-			final Level<?> level = suckingAE.getLevel();
+			final Level<?, ?> level = suckingAE.getLevel();
 			if (level != null) {
 				final IAnimation anim = IAnimation.Sequence.create(
 						IAnimation.Tint.create(level, suckedAE.toCoord(), vcolor, false),

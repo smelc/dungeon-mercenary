@@ -26,7 +26,7 @@ public abstract class SkeletalSolver implements ISkeletalSolver {
 		final Coord c = a.toCoord();
 		if (c == null)
 			return false;
-		final Level<?> l = a.getLevel();
+		final Level<?, ?> l = a.getLevel();
 		if (l == null)
 			return false;
 		final ILevelFovService fov = l.getFovService();
@@ -34,7 +34,7 @@ public abstract class SkeletalSolver implements ISkeletalSolver {
 	}
 
 	@Override
-	public final boolean visibleByPlayersFOV(Level<?> level, Coord c) {
+	public final boolean visibleByPlayersFOV(Level<?, ?> level, Coord c) {
 		if (c == null)
 			return false;
 		if (level == null)

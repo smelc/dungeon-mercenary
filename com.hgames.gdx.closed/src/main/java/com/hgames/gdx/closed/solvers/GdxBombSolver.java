@@ -41,7 +41,7 @@ public final class GdxBombSolver<I extends ILevelIdentifier, T> extends BombSolv
 		removeFromInventory();
 		final ThrowSolver<I, T> subSolver = new ThrowSolver<I, T>(game) {
 			@Override
-			protected IEvent buildEvent(Level<T> level) {
+			protected IEvent buildEvent(Level<I, T> level) {
 				return new BombOrBarrelEvent<I, T>(game, level, clone);
 			}
 		};

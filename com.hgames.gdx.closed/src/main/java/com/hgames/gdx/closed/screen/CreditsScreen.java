@@ -15,19 +15,19 @@ import squidpony.panel.IColoredString;
 /**
  * @author smelC
  */
-public class CreditsScreen<I extends ILevelIdentifier> extends TextScreen {
+public class CreditsScreen<I extends ILevelIdentifier> extends TextScreen<I> {
 
-	public CreditsScreen(com.hgames.gdx.closed.screen.AbstractScreen.ScreenInput<Color> si) {
+	public CreditsScreen(ScreenInput<I, Color> si) {
 		super(si, buildCredits(si.colorCenter));
 	}
 
 	@Override
-	protected AbstractScreen<Color> getNext0() {
+	protected AbstractScreen<I, Color> getNext0() {
 		return new StartupScreen<I>(toScreenInput());
 	}
 
 	@Override
-	protected AbstractScreen<Color> getNextAfterResize() {
+	protected AbstractScreen<I, Color> getNextAfterResize() {
 		return new CreditsScreen<I>(toScreenInput());
 	}
 

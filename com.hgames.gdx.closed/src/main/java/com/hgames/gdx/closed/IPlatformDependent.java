@@ -6,7 +6,9 @@ import com.badlogic.gdx.graphics.Color;
 import com.hgames.core.achievements.AchievementsAndHighScoresCenter;
 import com.hgames.core.persistent.IPlatformHandler;
 import com.hgames.core.persistent.Save;
+import com.hgames.core.title.Title;
 import com.hgames.gdx.gamejolt.GdxGameJolt;
+import com.hgames.rhogue.level.ILevelIdentifier;
 
 import squidpony.squidmath.IRNG;
 
@@ -16,7 +18,9 @@ import squidpony.squidmath.IRNG;
  * 
  * @author smelC
  */
-public interface IPlatformDependent extends IPlatformHandler {
+public interface IPlatformDependent<I extends ILevelIdentifier> extends IPlatformHandler {
+
+	public Title<I> getTitle();
 
 	public IRNG newRNG();
 
@@ -31,9 +35,9 @@ public interface IPlatformDependent extends IPlatformHandler {
 
 	public void destroyCurrentSave();
 
-	public void save(Save<Color> save);
+	public void save(Save<I, Color> save);
 
-	public/* @Nullable */Save<Color> load();
+	public/* @Nullable */Save<I, Color> load();
 
 	public boolean canSave();
 

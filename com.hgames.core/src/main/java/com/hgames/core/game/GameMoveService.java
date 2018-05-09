@@ -51,10 +51,13 @@ import com.hgames.core.monster.MoverKind;
 import com.hgames.core.move.IMoveResolution;
 import com.hgames.core.persistent.Save;
 import com.hgames.core.player.IWinOrLose;
+import com.hgames.core.title.DMTitle;
+import com.hgames.core.title.Title;
 import com.hgames.lib.color.IColor;
 import com.hgames.rhogue.Tags;
 import com.hgames.rhogue.game.IMessageService;
 import com.hgames.rhogue.level.ILevelIdentifier;
+import com.hgames.rhogue.level.IntegerLevelIdentifier;
 
 import squidpony.panel.IColoredString;
 import squidpony.squidgrid.Direction;
@@ -65,7 +68,7 @@ import squidpony.squidmath.IRNG;
 /**
  * @author smelC
  */
-public final class GameMoveService<I extends ILevelIdentifier, T> implements IGameMoveService<T> {
+public final class GameMoveService<I extends ILevelIdentifier, T> implements IGameMoveService<I, T> {
 
 	protected final Game<I, T> game;
 
@@ -74,17 +77,17 @@ public final class GameMoveService<I extends ILevelIdentifier, T> implements IGa
 	 * depths, when created. Used to handle monsters that fall from an earlier
 	 * level.
 	 */
-	private final Map<Integer, List<Movable>> toAddToNewDepth;
+	private final Map<I, List<Movable>> toAddToNewDepth;
 
 	public static final int FALL_DAMAGES = 10;
 
-	GameMoveService(Game<I, T> game, /* @Nullable */ Save<T> save) {
+	GameMoveService(Game<I, T> game, /* @Nullable */ Save<I, T> save) {
 		this.game = game;
 		/*
 		 * It should not be null when there's a Save, but this helps transitioning
 		 */
-		final Map<Integer, List<Movable>> available = save == null ? null : save.toAddToNewDepth;
-		this.toAddToNewDepth = available == null ? new HashMap<Integer, List<Movable>>() : available;
+		final Map<I, List<Movable>> available = save == null ? null : save.toAddToNewDepth;
+		this.toAddToNewDepth = available == null ? new HashMap<I, List<Movable>>() : available;
 	}
 
 	@Override
@@ -108,7 +111,7 @@ public final class GameMoveService<I extends ILevelIdentifier, T> implements IGa
 	@Override
 	public void makeMonsterFallToNextLevel(IAnimate animate, boolean swoop) {
 		@SuppressWarnings("unchecked")
-		final Level<T> current = (Level<T>) animate.getLevel();
+		final Level<I, T> current = (Level<I, T>) animate.getLevel();
 		if (current == null) {
 			Global.errLog(Tags.GAME, "Element is levelless: " + animate + ". Cannot make it fall to next level");
 			return;
@@ -118,18 +121,21 @@ public final class GameMoveService<I extends ILevelIdentifier, T> implements IGa
 			return;
 		}
 
-		if (current.getIdentifier() < Level.MAX_DEPTH) {
+		final Title<I> title = game.getTitle();
+		final boolean isLast = title.isLast(current.getIdentifier());
+
+		if (!isLast) {
 			Global.infoLog(Tags.GAME, animate + " is falling from depth " + current.getIdentifier());
 			final Global global = game.getGlobal();
 			final IMessages messages = global.messages;
 			current.remove(game, animate, false, null, false);
-			final int targetDepth = current.getIdentifier() + 1;
-			final Level<T> levelAtDepth = game.getLevelService().getLevelAtDepth(Integer.valueOf(targetDepth));
+			final I targetDepth = title.getNext(current.getIdentifier());
+			final Level<I, T> levelAtDepth = game.getLevelService().getLevelAtDepth(targetDepth);
 			if (levelAtDepth == null) {
 				Global.infoLog(Tags.GAME,
 						"As level " + targetDepth + " doesn't exist, recording it for the level's creation");
 				/* Record for future addition */
-				final Level<?> existing = addToNewDepth(targetDepth, animate);
+				final Level<I, T> existing = addToNewDepth(targetDepth, animate);
 				assert existing == null;
 				game.getScheduler().stripMonster(animate);
 				/* Maybe write a message */
@@ -169,9 +175,11 @@ public final class GameMoveService<I extends ILevelIdentifier, T> implements IGa
 	}
 
 	@Override
-	public void makeFallToNextLevel(Level<T> fallingFrom, Movable toAdd, Coord dest,
+	public void makeFallToNextLevel(Level<I, T> fallingFrom, Movable toAdd, Coord dest,
 			/* @Nullable */ Coord locationToRemoveFrom) throws PlayerChangeLevelException {
-		final boolean intoTheAbyss = fallingFrom.getIdentifier() == Level.MAX_DEPTH;
+		final I fallingFromID = fallingFrom.getIdentifier();
+		final Title<I> title = game.getTitle();
+		final boolean intoTheAbyss = title.isLast(fallingFromID);
 		switch (toAdd.getMovableKind()) {
 		case ANIMATE:
 			final IAnimate animate = (IAnimate) toAdd;
@@ -196,8 +204,9 @@ public final class GameMoveService<I extends ILevelIdentifier, T> implements IGa
 		case BARREL:
 		case ITEM:
 			if (!intoTheAbyss) {
-				final int destinationDepth = fallingFrom.getIdentifier() + 1;
-				final Level<T> toAddTo = addToNewDepth(destinationDepth, toAdd);
+				final I destinationDepth = title.getNext(fallingFromID);
+				assert destinationDepth != null;
+				final Level<I, T> toAddTo = addToNewDepth(destinationDepth, toAdd);
 				if (toAddTo != null) {
 					assert toAdd.getMovableKind() != MovableKind.ANIMATE || !((IAnimate) toAdd).isPlayer();
 					addToLevelApproximatelyAt(true, dest, toAddTo, toAdd);
@@ -217,7 +226,7 @@ public final class GameMoveService<I extends ILevelIdentifier, T> implements IGa
 	@Override
 	public boolean swap(IAnimate a1, IAnimate a2, boolean dry) {
 		@SuppressWarnings("unchecked")
-		final Level<T> level = (Level<T>) a1.getLevel();
+		final Level<I, T> level = (Level<I, T>) a1.getLevel();
 		if (level != a2.getLevel()) {
 			Global.errLog(Tags.GAME, "Cannot swap animates that aren't in the same level (" + a1 + " and " + a2 + ")");
 			return false;
@@ -268,7 +277,7 @@ public final class GameMoveService<I extends ILevelIdentifier, T> implements IGa
 		if (dry)
 			return true;
 
-		final LevelEventHandler<T> eventHandler = level.getEventHandler();
+		final LevelEventHandler<I, T> eventHandler = level.getEventHandler();
 		eventHandler.turnOFF();
 		try {
 			/* Make the place for a2 */
@@ -318,7 +327,7 @@ public final class GameMoveService<I extends ILevelIdentifier, T> implements IGa
 	}
 
 	/** @return Whether {@code toAdd} got added */
-	private boolean addToLevelApproximatelyAt(boolean initial, Coord destination, Level<T> toAddTo, Movable toAdd) {
+	private boolean addToLevelApproximatelyAt(boolean initial, Coord destination, Level<I, T> toAddTo, Movable toAdd) {
 		final IRNG detail = game.getGlobal().detailRNG;
 		switch (toAdd.getMovableKind()) {
 		case ANIMATE:
@@ -364,7 +373,7 @@ public final class GameMoveService<I extends ILevelIdentifier, T> implements IGa
 			if (dry)
 				return TryMoveResult.CONSUMED;
 
-			final Level<T> novel;
+			final Level<I, T> novel;
 			try {
 				novel = getNextLevel(down, element, crash);
 			} catch (DeathByBeyondLastLevelException e) {
@@ -390,30 +399,49 @@ public final class GameMoveService<I extends ILevelIdentifier, T> implements IGa
 					if (crash)
 						/* true: protection protects from fall damages */
 						element.dealDamage(FALL_DAMAGES, true);
-					final IMessages msgs = game.global.messages;
-					game.getMessageService().write(
-							msgs.depth(novel.getIdentifier(), game.extras.getScore(), crash, element.isDead()),
-							crash ? Colors.MESSAGES_REDISH : null);
+					final IMessageService ms = game.getMessageService();
+					final IMessages msgs = game.getMessages();
+					final Title<I> title = game.getTitle();
+					switch (title.getKind()) {
+					case DM:
+						final IntegerLevelIdentifier novelID = (IntegerLevelIdentifier) novel.getIdentifier();
+						final int novelDepth = novelID.getDepth().intValue();
+						ms.write(msgs.depth(novelDepth, game.extras.getScore(), crash, element.isDead()),
+								crash ? Colors.MESSAGES_REDISH : null);
+						final Achievement a = com.hgames.core.achievements.Achievement.getDepthReach(novelDepth);
+						if (a != null)
+							game.ac.recordAchievement(a);
+					}
 					final String extraWelcome = msgs.welcome(novel.levelKind);
 					if (extraWelcome != null)
-						game.getMessageService().write(extraWelcome);
+						ms.write(extraWelcome);
 					game.putAllOnScreen();
-					final Achievement a = com.hgames.core.achievements.Achievement.getDepthReach(novel.getIdentifier());
-					if (a != null)
-						game.ac.recordAchievement(a);
 				}
 			};
 			throw new Game.PlayerChangeLevelException(r);
 		} else {
 			@SuppressWarnings("unchecked")
-			final Level<T> now = (Level<T>) element.getLevel();
-			final int destDepth = now.getIdentifier() + (down ? 1 : -1);
-			if (destDepth < Level.STARTING_DEPTH || Level.MAX_DEPTH < destDepth) {
-				Global.errLog(Tags.GAME,
-						"Unexpected state in " + getClass().getSimpleName() + "::tryMove when about to change level");
-				return TryMoveResult.NOT_CONSUMED;
+			final Level<I, T> now = (Level<I, T>) element.getLevel();
+			I destDepth = null;
+			final Title<I> title = game.getTitle();
+			switch (title.getKind()) {
+			case DM:
+				final IntegerLevelIdentifier nowID = (IntegerLevelIdentifier) now.getIdentifier();
+				final int destInt = nowID.getDepth().intValue() + (down ? 1 : -1);
+				if (destInt < Level.STARTING_DEPTH || Level.MAX_DEPTH < destInt) {
+					Global.errLog(Tags.GAME, "Unexpected state in " + getClass().getSimpleName()
+							+ "::tryMove when about to change level");
+					return TryMoveResult.NOT_CONSUMED;
+				}
+				final IntegerLevelIdentifier destID = IntegerLevelIdentifier.get(Integer.valueOf(destInt));
+				@SuppressWarnings("unchecked")
+				final I iDestID = (I) destID;
+				destDepth = iDestID;
+				break;
 			}
-			final Level<T> dest = game.getLevelService().getLevelAtDepth(Integer.valueOf(destDepth));
+			if (destDepth == null)
+				throw Utils.newUnmatchedTitle(title);
+			final Level<I, T> dest = game.getLevelService().getLevelAtDepth(destDepth);
 			if (dest == null) {
 				Global.logIfDebug(Tags.GAME, "monster " + element + " is trying to get to an uncreated level!", false);
 				return TryMoveResult.NOT_CONSUMED;
@@ -473,7 +501,8 @@ public final class GameMoveService<I extends ILevelIdentifier, T> implements IGa
 			final/* @Nullable */Item item = chestState.getItem();
 			final boolean wasOpenedBefore = chestState.openedByPlayer();
 
-			final Level<?> current = element.getLevel();
+			@SuppressWarnings("unchecked")
+			final Level<I, ?> current = (Level<I, ?>) element.getLevel();
 
 			if (!dry) {
 				if (item != null) {
@@ -524,7 +553,8 @@ public final class GameMoveService<I extends ILevelIdentifier, T> implements IGa
 				if (inventory.acceptsAdditionals(itemKind, 1)) {
 					if (!dry) {
 						final InventoryAddResult iar = inventory.add(item);
-						final Level<?> current = element.getLevel();
+						@SuppressWarnings("unchecked")
+						final Level<I, ?> current = (Level<I, ?>) element.getLevel();
 						if (bookshelf && /* should always be true */ior instanceof Bookshelf) {
 							/* Empty the shelf */
 							((Bookshelf) ior).removeItem();
@@ -607,7 +637,7 @@ public final class GameMoveService<I extends ILevelIdentifier, T> implements IGa
 		throw Utils.newUnmatchedISE(ik);
 	}
 
-	Map<Integer, List<Movable>> getToAddToNewDepth() {
+	Map<I, List<Movable>> getToAddToNewDepth() {
 		return toAddToNewDepth;
 	}
 
@@ -616,18 +646,19 @@ public final class GameMoveService<I extends ILevelIdentifier, T> implements IGa
 	 *         caller has nothing to do). Otherwise the existing level, to which you
 	 *         should add {@code addable} yourself.
 	 */
-	Level<T> addToNewDepth(int depth, Movable addable) {
-		if (Level.MAX_DEPTH < depth)
+	Level<I, T> addToNewDepth(I depth, Movable addable) {
+		final Title<I> title = game.getTitle();
+
+		if (!title.getAllLevelIDs().contains(depth))
 			/* Nothing to do, fall beyond last level */
 			return null;
 
-		final Integer odepth = Integer.valueOf(depth);
-		final Level<T> existing = game.getLevelService().getLevelAtDepth(odepth);
+		final Level<I, T> existing = game.getLevelService().getLevelAtDepth(depth);
 		if (existing == null) {
-			List<Movable> list = toAddToNewDepth.get(odepth);
+			List<Movable> list = toAddToNewDepth.get(depth);
 			if (list == null) {
 				list = new ArrayList<Movable>();
-				toAddToNewDepth.put(odepth, list);
+				toAddToNewDepth.put(depth, list);
 			}
 			list.add(addable);
 			return null;
@@ -644,7 +675,8 @@ public final class GameMoveService<I extends ILevelIdentifier, T> implements IGa
 	 * @return The new level
 	 * @throws DeathByBeyondLastLevelException
 	 */
-	private Level<T> getNextLevel(boolean down, IAnimate player, boolean fall) throws DeathByBeyondLastLevelException {
+	private Level<I, T> getNextLevel(boolean down, IAnimate player, boolean fall)
+			throws DeathByBeyondLastLevelException {
 		int frustration = 0;
 		final int bound = 32;
 		while (frustration < bound) {
@@ -675,60 +707,71 @@ public final class GameMoveService<I extends ILevelIdentifier, T> implements IGa
 	 * @throws UnbuildableLevel
 	 * @throws DeathByBeyondLastLevelException
 	 */
-	private Level<T> getNextLevel0(boolean down, IAnimate trigger, boolean fall)
+	private Level<I, T> getNextLevel0(boolean down, IAnimate trigger, boolean fall)
 			throws UnbuildableLevel, DeathByBeyondLastLevelException {
 		assert trigger.isPlayer();
 
-		@SuppressWarnings("unchecked")
-		final Level<T> current = (Level<T>) trigger.getLevel();
-		final int depthNow = current.getIdentifier();
+		final Title<I> title = game.getTitle();
 
-		final int nextDepth = depthNow + (down ? 1 : -1);
-		if (Level.MAX_DEPTH < nextDepth)
+		@SuppressWarnings("unchecked")
+		final Level<I, T> current = (Level<I, T>) trigger.getLevel();
+		final I depthNow = current.getIdentifier();
+
+		@SuppressWarnings("unchecked")
+		final I nextDepth = (I) (down ? depthNow.getNext() : depthNow.getPrevious());
+		if (!title.exists(nextDepth))
 			throw new DeathByBeyondLastLevelException();
-		assert Level.STARTING_DEPTH <= nextDepth && nextDepth <= Level.MAX_DEPTH;
 
 		final HColorCenter<T> colorCenter = game.colorCenter;
 
 		colorCenter.setLevelColors(game.lg.getGridColors(nextDepth));
 
-		final Level<T> next;
+		final Level<I, T> next;
 
-		final Level<T> toReschedule;
-		final Level<T> existing = game.getLevelService().getLevelAtDepth(Integer.valueOf(nextDepth));
+		Level<I, T> toReschedule = null;
+		final Level<I, T> existing = game.getLevelService().getLevelAtDepth(nextDepth);
 		if (existing == null) {
 			/* Need to create a new level */
 			assert down;
-			final LevelInput<T> levelInput = game.buildLevelInput(nextDepth);
+			final LevelInput<I, T> levelInput = game.buildLevelInput(nextDepth);
 
-			next = new Level<T>(levelInput, game.lg, game.stable, game.global.detailRNG, nextDepth);
+			next = new Level<I, T>(levelInput, game.lg, game.stable, game.global.detailRNG, nextDepth);
 			/* Should not be null, but helps transitioning */
 			if (toAddToNewDepth != null) {
-				final Integer d = Integer.valueOf(next.getIdentifier());
-				addAddables(next, toAddToNewDepth.get(d));
-				toAddToNewDepth.remove(d);
+				final I nextID = next.getIdentifier();
+				addAddables(next, toAddToNewDepth.get(nextID));
+				toAddToNewDepth.remove(nextID);
 			}
 			/* dry call */
 			final Coord dest = fall ? trigger.toCoord() : (down ? next.start : next.exit);
 			if (next.getAddService().addAnimateElementAtOrFallback(game, true, trigger, dest, game.getStableRNG(),
 					Direction.CARDINALS, true) == null)
 				throw new UnbuildableLevel("Player cannot be placed");
-			toReschedule = null;
 		} else {
 			/* Level was existing already. Nothing to do. */
 			next = existing;
 			/* Holds, because the level was adjacent to 'current' */
 			assert game.toSchedule.contains(next);
 
-			final GameLevelService<T> gls = game.getLevelService();
+			final GameLevelService<I, T> gls = game.getLevelService();
 
-			if (down && nextDepth + 1 <= Level.MAX_DEPTH && gls.hasLevelAtDepth(Integer.valueOf(nextDepth + 1)))
-				toReschedule = gls.getLevelAtDepth(Integer.valueOf(nextDepth + 1));
-			else if (!down && Level.STARTING_DEPTH <= depthNow - 2
-					&& gls.hasLevelAtDepth(Integer.valueOf(depthNow - 2)))
-				toReschedule = gls.getLevelAtDepth(Integer.valueOf(depthNow - 2));
-			else
-				toReschedule = null;
+			switch (title.getKind()) {
+			case DM:
+				final DMTitle dm = (DMTitle) title;
+				@SuppressWarnings("unchecked")
+				final I prevDepthID = (I) dm.getPrevious((IntegerLevelIdentifier) depthNow);
+				@SuppressWarnings("unchecked")
+				final I nextDepthID = (I) dm.getNext((IntegerLevelIdentifier) depthNow);
+				if (down && nextDepthID != null && gls.hasLevelAtDepth(nextDepthID))
+					/* Reschedule level after the destination level */
+					toReschedule = gls.getLevelAtDepth(nextDepthID);
+				else if (!down && prevDepthID != null && gls.hasLevelAtDepth(prevDepthID))
+					/* Reschedule level before the destination level */
+					toReschedule = gls.getLevelAtDepth(prevDepthID);
+				else
+					toReschedule = null;
+				break;
+			}
 		}
 
 		if (next.needReinit())
@@ -744,22 +787,15 @@ public final class GameMoveService<I extends ILevelIdentifier, T> implements IGa
 		 */
 		current.tini();
 
-		final Level<T> toUnschedule;
-		if (down) {
-			/* Remove previous level from 'toSchedule', if any */
-			if (Level.STARTING_DEPTH < depthNow) {
-				toUnschedule = game.getLevelService().getLevelAtDepth(Integer.valueOf(depthNow - 1));
-				if (toUnschedule == null)
-					Global.errLog(Tags.GAME, "Unexpected state: at depth " + depthNow
-							+ ", but there's no level at depth " + (depthNow - 1));
-			} else
-				toUnschedule = null;
-		} else {
-			/* Remove next level from 'toSchedule', if any */
-			if (depthNow < Level.MAX_DEPTH) {
-				toUnschedule = game.getLevelService().getLevelAtDepth(Integer.valueOf(depthNow + 1));
-			} else
-				toUnschedule = null;
+		Level<I, T> toUnschedule = null;
+		switch (title.getKind()) {
+		case DM:
+			final DMTitle dm = (DMTitle) title;
+			final IntegerLevelIdentifier intDepthNow = (IntegerLevelIdentifier) depthNow;
+			@SuppressWarnings("unchecked")
+			final I farAway = (I) (down ? dm.getPrevious(intDepthNow) : dm.getNext(intDepthNow));
+			toUnschedule = game.getLevelService().getLevelAtDepth(farAway);
+			break;
 		}
 
 		current.remove(game, trigger, false, /* valid coz 'trigger's position hasn't been changed yet */ null, false);
@@ -793,7 +829,7 @@ public final class GameMoveService<I extends ILevelIdentifier, T> implements IGa
 		nextPlayer: for (int i = 0; i < nbp; i++) {
 			final IAnimate player = players.get(i);
 			/* Level is the same for all players */
-			final Level<?> level = player.getLevel();
+			final Level<?, ?> level = player.getLevel();
 			final Coord c = player.toCoord();
 			if (level.extras.getMapCellKindAt(c.x, c.y) == MapCellKind.CHASM)
 				/* On a chasm */
@@ -824,7 +860,7 @@ public final class GameMoveService<I extends ILevelIdentifier, T> implements IGa
 		return true;
 	}
 
-	private void addAddables(Level<T> next, List<Movable> list) {
+	private void addAddables(Level<I, T> next, List<Movable> list) {
 		if (list == null)
 			return;
 		assert !list.isEmpty() : "Useless call";
@@ -850,8 +886,8 @@ public final class GameMoveService<I extends ILevelIdentifier, T> implements IGa
 				final boolean placed = next.getAddService().addAnimateElementAtOrFallback(game, true, animate,
 						animate.toCoord(), stable, Direction.OUTWARDS, false) != null;
 				if (!placed && Global.DEBUG)
-					Global.infoLog(Tags.GAME, "Could not place monster that fell to depth " + next.getIdentifier() + ": "
-							+ animate + ". About to forget him forever.");
+					Global.infoLog(Tags.GAME, "Could not place monster that fell to depth " + next.getIdentifier()
+							+ ": " + animate + ". About to forget him forever.");
 				continue;
 			}
 			case BARREL: {
@@ -910,7 +946,7 @@ public final class GameMoveService<I extends ILevelIdentifier, T> implements IGa
 	 *            Whether {@code animate} is going down or up.
 	 * @return The cells where to place {@code animate} if it cannot be placed.
 	 */
-	private static List<Coord> alternativePlacementCells(IAnimate animate, Level<?> destination, Coord where,
+	private static List<Coord> alternativePlacementCells(IAnimate animate, Level<?, ?> destination, Coord where,
 			int radiusFallback, boolean downOrUp) {
 		final Coord center = where == null ? (downOrUp ? destination.start : destination.exit) : where;
 		assert center != null;

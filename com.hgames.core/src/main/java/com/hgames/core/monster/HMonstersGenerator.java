@@ -10,6 +10,7 @@ import com.hgames.core.gridelement.IAnimate;
 import com.hgames.core.level.DungeonPrepper;
 import com.hgames.rhogue.generation.map.DungeonGenerator;
 import com.hgames.rhogue.generation.monsters.generator.IMonstersGenerator;
+import com.hgames.rhogue.level.ILevelIdentifier;
 import com.hgames.rhogue.zone.Zone;
 
 import squidpony.squidmath.IRNG;
@@ -19,7 +20,7 @@ import squidpony.squidmath.IRNG;
  * 
  * @author smelC
  */
-public interface HMonstersGenerator extends Serializable {
+public interface HMonstersGenerator<I extends ILevelIdentifier> extends Serializable {
 
 	/**
 	 * @param depth
@@ -29,7 +30,7 @@ public interface HMonstersGenerator extends Serializable {
 	 *            functionalities are disabled.
 	 * @return The generator to use.
 	 */
-	public IMonstersGenerator<MKind, IAnimate> getDepthSpecificGenerator(int depth, boolean exotic);
+	public IMonstersGenerator<MKind, IAnimate> getDepthSpecificGenerator(I depth, boolean exotic);
 
 	/**
 	 * @return Monsters that should be generated at most once. For debug only.
@@ -47,7 +48,7 @@ public interface HMonstersGenerator extends Serializable {
 	 *            The {@link DungeonGenerator} about to be used, that may be
 	 *            configured by this call.
 	 */
-	public void configure(List<IAnimate> monsters, int depth, DungeonGenerator dgen);
+	public void configure(List<IAnimate> monsters, I depth, DungeonGenerator dgen);
 
 	/**
 	 * This method is used to configure the level being created, thanks to the
@@ -65,7 +66,7 @@ public interface HMonstersGenerator extends Serializable {
 	 * @return Instructions to place {@code monsters} in {@code dungeon}. Can be
 	 *         null or incomplete.
 	 */
-	public /* @Nullable */ Map<IAnimate, Zone> configure(IRNG stable, ArrayList<IAnimate> monsters, int depth,
+	public /* @Nullable */ Map<IAnimate, Zone> configure(IRNG stable, ArrayList<IAnimate> monsters, I depth,
 			DungeonGenerator dgen, DungeonPrepper prepper);
 
 }

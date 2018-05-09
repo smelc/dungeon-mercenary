@@ -22,7 +22,7 @@ public class SpellPreview {
 		if (sk == null)
 			/* A blank spell, should not happen but why not */
 			return false;
-		final Level<?> level = caster.getLevel();
+		final Level<?, ?> level = caster.getLevel();
 		if (level == null) {
 			assert false;
 			/* Should not happen */
@@ -143,7 +143,7 @@ public class SpellPreview {
 	 *            If having a parchment at {@code mc} means the spell affects
 	 *            {@code mc}.
 	 */
-	private static boolean mayAffect(Level<?> level, IMapCell mc, boolean walker, boolean door, boolean barrel,
+	private static boolean mayAffect(Level<?, ?> level, IMapCell mc, boolean walker, boolean door, boolean barrel,
 			boolean item, boolean parchment) {
 		switch (mc.getMapCellKind()) {
 		case CHASM: {

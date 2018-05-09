@@ -12,6 +12,7 @@ import com.hgames.core.level.specialroom.SpecialRoomCreator;
 import com.hgames.core.level.specialroom.SpecialRoomCreatorInput;
 import com.hgames.core.level.specialroom.SpecialRoomCreatorResult;
 import com.hgames.core.level.specialroom.SpecialRoomKind;
+import com.hgames.rhogue.level.ILevelIdentifier;
 import com.hgames.rhogue.zone.Rectangle;
 import com.hgames.rhogue.zone.Zone;
 import com.hgames.rhogue.zone.Zones;
@@ -23,7 +24,7 @@ import squidpony.squidmath.Coord;
  * 
  * @author smelC
  */
-public final class AssassinCorridorCreator<T> extends AbstractSpecialRoomCreator<T> {
+public final class AssassinCorridorCreator<I extends ILevelIdentifier, T> extends AbstractSpecialRoomCreator<I, T> {
 
 	@Override
 	public SpecialRoomKind getSpecialRoomKind() {
@@ -46,7 +47,7 @@ public final class AssassinCorridorCreator<T> extends AbstractSpecialRoomCreator
 	}
 
 	@Override
-	public int getRoomGeneratorIdentifier(int depth) {
+	public int getRoomGeneratorIdentifier(I depth) {
 		return -1;
 	}
 
@@ -66,7 +67,7 @@ public final class AssassinCorridorCreator<T> extends AbstractSpecialRoomCreator
 	}
 
 	@Override
-	public /* @Nullable */ SpecialRoomCreatorResult<T> create(SpecialRoomCreatorInput input, Zone candidate,
+	public /* @Nullable */ SpecialRoomCreatorResult<I, T> create(SpecialRoomCreatorInput<I> input, Zone candidate,
 			int callIdx) {
 		assert callIdx == 0;
 		if (!(candidate instanceof Rectangle))
@@ -76,26 +77,27 @@ public final class AssassinCorridorCreator<T> extends AbstractSpecialRoomCreator
 		if (Zones.intersects(candidate, pathBetweenStairs))
 			return null;
 
-		final Level<?> level = input.getLevel();
+		final Level<?, ?> level = input.getLevel();
 
 		for (Coord c : rectangle) {
 			if (!isMemberOfCorridorAcceptable(level, c))
 				return null;
 		}
 
-		final AssassinCorridorEventHandler<T> handler = new AssassinCorridorEventHandler<T>(rectangle);
-		final SpecialRoomCreatorResult<T> result = new SpecialRoomCreatorResult<T>(candidate, true, true, handler,
+		final AssassinCorridorEventHandler<I, T> handler = new AssassinCorridorEventHandler<I, T>(rectangle);
+		final SpecialRoomCreatorResult<I, T> result = new SpecialRoomCreatorResult<I, T>(candidate, true, true, handler,
 				null);
 		return result;
 	}
 
 	@Override
-	public boolean handleSuccessorFailure(SpecialRoomCreatorResult<T> result, SpecialRoomCreator<T> failingSuccessor) {
+	public boolean handleSuccessorFailure(SpecialRoomCreatorResult<I, T> result,
+			SpecialRoomCreator<I, T> failingSuccessor) {
 		assert false;
 		return false;
 	}
 
-	private boolean isMemberOfCorridorAcceptable(Level<?> level, Coord c) {
+	private boolean isMemberOfCorridorAcceptable(Level<?, ?> level, Coord c) {
 		final IMapCell mc = level.getMapCellAt(c);
 		if (mc == null) {
 			assert false;

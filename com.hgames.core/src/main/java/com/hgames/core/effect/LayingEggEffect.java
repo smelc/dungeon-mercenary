@@ -46,7 +46,7 @@ public class LayingEggEffect extends Effect {
 		if (hcoord == null)
 			return false;
 		@SuppressWarnings("unchecked")
-		final Level<T> level = (Level<T>) holder.getLevel();
+		final Level<I, T> level = (Level<I, T>) holder.getLevel();
 		if (level == null)
 			return false;
 		Coord chosen = null;
@@ -67,7 +67,7 @@ public class LayingEggEffect extends Effect {
 		final IAnimate egg = mf.create(hteam == Team.PLAYER ? Team.PLAYER_ALLIES : hteam, MKind.SPIDER_EGG,
 				AIState.WANDERING);
 		egg.getAttributes().addEffect(EffectKind.HATCHING);
-		final ILevelAddService<T> addService = level.getAddService();
+		final ILevelAddService<I, T> addService = level.getAddService();
 		final boolean added = addService.addAnimateElementAtOrFallback(game, false, egg, chosen, stable,
 				Direction.OUTWARDS, false) != null;
 		if (!added) {

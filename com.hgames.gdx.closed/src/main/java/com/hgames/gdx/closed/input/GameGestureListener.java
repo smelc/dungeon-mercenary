@@ -95,7 +95,7 @@ public class GameGestureListener extends GestureAdapter {
 		if (living.isEmpty())
 			return false;
 
-		final Level<?> l = game.getCurrentLevel();
+		final Level<?, ?> l = game.getCurrentLevel();
 		if (l == null)
 			return false;
 
@@ -178,7 +178,7 @@ public class GameGestureListener extends GestureAdapter {
 			panSession.lastPanStop = System.currentTimeMillis();
 
 			final List<IAnimate> living = game.getPlayerService().getPlayers(true);
-			final Level<?> l = game.getCurrentLevel();
+			final Level<?, ?> l = game.getCurrentLevel();
 			if (!living.isEmpty() && l != null) {
 				final IAnimate ae = living.get(0);
 				game.putMapsOnScreen(

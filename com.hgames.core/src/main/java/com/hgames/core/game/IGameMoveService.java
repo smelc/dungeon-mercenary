@@ -4,6 +4,7 @@ import com.hgames.core.game.Game.PlayerChangeLevelException;
 import com.hgames.core.gridelement.IAnimate;
 import com.hgames.core.level.Level;
 import com.hgames.core.level.Movable;
+import com.hgames.rhogue.level.ILevelIdentifier;
 
 import squidpony.squidmath.Coord;
 
@@ -12,7 +13,7 @@ import squidpony.squidmath.Coord;
  * @param <T>
  *            The type of colors
  */
-public interface IGameMoveService<T> {
+public interface IGameMoveService<I extends ILevelIdentifier, T> {
 
 	/**
 	 * This method is NOT for a swoop.
@@ -45,7 +46,7 @@ public interface IGameMoveService<T> {
 	 *            {@code fallingFrom}, or null.
 	 * @throws PlayerChangeLevelException
 	 */
-	public void makeFallToNextLevel(Level<T> fallingFrom, Movable toAdd, Coord dest, Coord locationToRemoveFrom)
+	public void makeFallToNextLevel(Level<I, T> fallingFrom, Movable toAdd, Coord dest, Coord locationToRemoveFrom)
 			throws PlayerChangeLevelException;
 
 	/**

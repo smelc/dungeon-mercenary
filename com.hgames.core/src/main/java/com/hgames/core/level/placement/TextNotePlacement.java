@@ -7,6 +7,7 @@ import com.hgames.core.gridelement.IMapCell;
 import com.hgames.core.gridelement.wall.TextNote;
 import com.hgames.core.level.ILevelBuildingInstructions;
 import com.hgames.core.level.Level;
+import com.hgames.rhogue.level.ILevelIdentifier;
 import com.hgames.rhogue.zone.Zone;
 
 import squidpony.squidmath.Coord;
@@ -15,9 +16,9 @@ import squidpony.squidmath.IRNG;
 /**
  * @author smelC
  */
-public class TextNotePlacement extends InRoomPlacement<TextNote> {
+public class TextNotePlacement<I extends ILevelIdentifier> extends InRoomPlacement<I, TextNote> {
 
-	public TextNotePlacement(Level<?> level, ILevelBuildingInstructions instructions, IRNG stable, IRNG detail) {
+	public TextNotePlacement(Level<I, ?> level, ILevelBuildingInstructions instructions, IRNG stable, IRNG detail) {
 		super(level, instructions, stable, detail);
 	}
 

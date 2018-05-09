@@ -91,6 +91,8 @@ import com.hgames.lib.Exceptions;
 import com.hgames.lib.color.Colors;
 import com.hgames.lib.color.IColor;
 import com.hgames.rhogue.Tags;
+import com.hgames.rhogue.level.ILevelIdentifier;
+import com.hgames.rhogue.level.IntegerLevelIdentifier;
 
 import squidpony.ColoredStringList;
 import squidpony.panel.IColoredString;
@@ -638,6 +640,8 @@ public final class EnglishMessages extends MessagesSkeleton {
 	public IColoredString<IColor> getLooseText(int howItWent, int score) {
 		final IColoredString<IColor> result = IColoredString.Impl.create();
 		switch (howItWent) {
+		case -2:
+			break;
 		case -1:
 			result.append("It seems you need some training…", null);
 			break;
@@ -651,7 +655,9 @@ public final class EnglishMessages extends MessagesSkeleton {
 			Global.errLog(Tags.GAME, "Unexpected value in EnglishMessages.getLooseText: " + howItWent);
 			break;
 		}
-		result.append(" Your final score is ", null);
+		if (!result.isEmpty())
+			result.append(" ");
+		result.append("Your final score is ", null);
 		result.appendInt(score, IDescriptions.Skeleton.POSITIVE);
 		result.append(".", null);
 		return result;
@@ -680,11 +686,12 @@ public final class EnglishMessages extends MessagesSkeleton {
 	}
 
 	@Override
-	public String killedBy(IAttacker killer, int depth) {
+	public String killedBy(IAttacker killer, ILevelIdentifier depth) {
 		if (killer == null)
 			return "Killed by something unknown";
 
-		final String end = depth < 0 ? "." : (" on depth " + depth + ".");
+		final String end = (depth == null || !(depth instanceof IntegerLevelIdentifier)) ? "."
+				: (" on depth " + ((IntegerLevelIdentifier) depth).getDepth().toString() + ".");
 
 		switch (killer.getAttackerKind()) {
 		case ANIMATE_ELEMENT:

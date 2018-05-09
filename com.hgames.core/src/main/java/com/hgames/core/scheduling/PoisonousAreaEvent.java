@@ -33,7 +33,7 @@ import squidpony.squidmath.IRNG;
 public final class PoisonousAreaEvent<I extends ILevelIdentifier, T> extends AttackEvent<I, T, PoisonousAreaKind> {
 
 	/** The level to which {@link #area} belongs */
-	protected final Level<T> level;
+	protected final Level<I, T> level;
 	protected final PoisonousArea area;
 
 	protected transient BitSet triggers;
@@ -46,7 +46,7 @@ public final class PoisonousAreaEvent<I extends ILevelIdentifier, T> extends Att
 	 * @param zone
 	 *            The poisonous zone.
 	 */
-	public PoisonousAreaEvent(Game<I, T> game, Level<T> level, PoisonousArea area) {
+	public PoisonousAreaEvent(Game<I, T> game, Level<I, T> level, PoisonousArea area) {
 		super(game, area.getPoisonousAreaKind());
 		this.level = level;
 		this.area = area;
@@ -121,7 +121,7 @@ public final class PoisonousAreaEvent<I extends ILevelIdentifier, T> extends Att
 			game.resolve(this, false);
 	}
 
-	public Level<T> getLevel() {
+	public Level<I, T> getLevel() {
 		return level;
 	}
 

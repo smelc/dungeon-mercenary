@@ -38,7 +38,7 @@ import squidpony.squidmath.Coord;
  * @param <T>
  *            The type of colors.
  */
-final class ClosingRoomTrapStepEffect<T> extends NopEventHandler<T> {
+final class ClosingRoomTrapStepEffect<I extends ILevelIdentifier, T> extends NopEventHandler<I, T> {
 
 	private static final long serialVersionUID = 8737343558602569460L;
 
@@ -59,11 +59,10 @@ final class ClosingRoomTrapStepEffect<T> extends NopEventHandler<T> {
 	}
 
 	@Override
-	public <I extends ILevelIdentifier> void postPlacement(Game<I, T> game, IAnimate ae, Coord cdest,
-			boolean placementOrMove) {
+	public void postPlacement(Game<I, T> game, IAnimate ae, Coord cdest, boolean placementOrMove) {
 		if (!ae.isPlayer() || placementOrMove)
 			return;
-		final Level<?> level = ae.getLevel();
+		final Level<?, ?> level = ae.getLevel();
 		if (level == null)
 			return;
 		final boolean now;
@@ -86,8 +85,7 @@ final class ClosingRoomTrapStepEffect<T> extends NopEventHandler<T> {
 		return activated && left;
 	}
 
-	private <I extends ILevelIdentifier> boolean activate(HPool pool, final Game<I, ?> game, final Level<?> level,
-			Coord cdest, boolean dry) {
+	private boolean activate(HPool pool, final Game<I, ?> game, final Level<?, ?> level, Coord cdest, boolean dry) {
 		assert !activated;
 		if (!zone.contains(cdest))
 			return false;
@@ -148,7 +146,7 @@ final class ClosingRoomTrapStepEffect<T> extends NopEventHandler<T> {
 		}
 	}
 
-	private MustRunnable createReplaceDoorByWallRunnable(final Game<?, ?> game, final Level<?> level,
+	private MustRunnable createReplaceDoorByWallRunnable(final Game<?, ?> game, final Level<?, ?> level,
 			final Coord affectedDoor) {
 		return new MustRunnable() {
 			@Override

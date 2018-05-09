@@ -132,7 +132,7 @@ public class ContactAttackSolver<I extends ILevelIdentifier, T> extends BinaryAt
 			break;
 		}
 
-		final Level<?> attackerLevel = attacker.getLevel();
+		final Level<?, ?> attackerLevel = attacker.getLevel();
 
 		final IMapCell[][] map = attackerLevel.grid.map;
 		final Coord c = attacker.toCoord();

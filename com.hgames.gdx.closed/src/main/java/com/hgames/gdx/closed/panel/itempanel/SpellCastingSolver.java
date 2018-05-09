@@ -95,7 +95,7 @@ public final class SpellCastingSolver<I extends ILevelIdentifier, U> extends Thr
 		case DRAGON_BREATH: {
 			final Set<CoordNDouble> area = AOEs.breath(ae.toCoord(), impactPoint);
 			final Set<Coord> result = new HashSet<Coord>(area.size());
-			final Level<?> level = ae.getLevel();
+			final Level<?, ?> level = ae.getLevel();
 			for (CoordNDouble cnd : area) {
 				if (level != null) {
 					final IMapCell mc = level.getMapCellAt(cnd.c);

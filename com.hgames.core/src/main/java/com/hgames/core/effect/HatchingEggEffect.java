@@ -63,7 +63,7 @@ public class HatchingEggEffect extends Effect {
 	@Override
 	public <I extends ILevelIdentifier, T> boolean onRemove(Game<I, T> game, IAnimate holder) {
 		@SuppressWarnings("unchecked")
-		final Level<T> level = (Level<T>) holder.getLevel();
+		final Level<I, T> level = (Level<I, T>) holder.getLevel();
 		if (level == null) {
 			assert false;
 			return false;
@@ -74,7 +74,7 @@ public class HatchingEggEffect extends Effect {
 			return false;
 		}
 		level.remove(game, holder, false, null, false);
-		final ILevelAddService<T> addService = level.getAddService();
+		final ILevelAddService<I, T> addService = level.getAddService();
 		final MonstersFactory mf = MonstersFactory.get();
 		final IRNG stable = game.getStableRNG();
 		final MKind mk = stable.getRandomElement(HATCH_INTO);

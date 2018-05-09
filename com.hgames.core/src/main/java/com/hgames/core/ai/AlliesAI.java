@@ -105,7 +105,7 @@ public final class AlliesAI<I extends ILevelIdentifier, T> extends AIForAll<I, T
 			return;
 		}
 
-		final Level<?> level = animate.getLevel();
+		final Level<?, ?> level = animate.getLevel();
 		if (level == null)
 			/* Cannot do */
 			return;
@@ -183,11 +183,12 @@ public final class AlliesAI<I extends ILevelIdentifier, T> extends AIForAll<I, T
 	 *         this call was a success. null if no path was set, but we're good
 	 *         anyway.
 	 */
+	@SuppressWarnings("unchecked")
 	private Boolean prepareStateToGetCloseToPlayer() {
-		final Level<?> level = animate.getLevel();
+		final Level<?, ?> level = animate.getLevel();
 		if (level == null)
 			return Boolean.FALSE;
-		Level<?> plevel = null;
+		Level<I, ?> plevel = null;
 		final Coord me = animate.toCoord();
 		final HPool pool = game.getGlobal().getPool();
 		final IAnimate chosen;
@@ -201,7 +202,7 @@ public final class AlliesAI<I extends ILevelIdentifier, T> extends AIForAll<I, T
 					final IAnimate player = players.get(i);
 					if (!player.isDead()) {
 						if (plevel == null)
-							plevel = player.getLevel();
+							plevel = (Level<I, ?>) player.getLevel();
 						if (plevel != null && plevel != level) {
 							final List<Coord> path = pathToGoToLevel(plevel);
 							if (path == null)

@@ -29,14 +29,14 @@ public class DragonBreathCellAffector<I extends ILevelIdentifier, T> extends Ske
 
 	private final SpellSolver<I, T> solver;
 	private /* @Nullable */ final DragonColor color;
-	private Level<T> level;
+	private Level<I, T> level;
 
 	@SuppressWarnings("unchecked")
 	public DragonBreathCellAffector(SpellSolver<I, T> solver, DragonColor color) {
 		this.solver = solver;
 		this.color = color;
 		/* Correct, because synchronous at this point: */
-		this.level = (Level<T>) solver.getAttacker().getLevel();
+		this.level = (Level<I, T>) solver.getAttacker().getLevel();
 	}
 
 	@Override

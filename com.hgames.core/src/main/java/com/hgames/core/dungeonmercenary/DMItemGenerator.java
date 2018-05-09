@@ -18,9 +18,13 @@ import com.hgames.core.item.spell.SpellImpl;
 import com.hgames.core.level.Level;
 import com.hgames.core.level.LevelGenerator;
 import com.hgames.core.level.specialroom.SpecialRoomCreator;
+import com.hgames.core.title.DMTitle;
+import com.hgames.core.title.Title;
 import com.hgames.lib.collection.multiset.EnumMultiset;
 import com.hgames.lib.color.IColor;
 import com.hgames.rhogue.Tags;
+import com.hgames.rhogue.level.ILevelIdentifier;
+import com.hgames.rhogue.level.IntegerLevelIdentifier;
 import com.hgames.rhogue.rng.DefaultRNG;
 
 import squidpony.squidmath.IRNG;
@@ -28,7 +32,9 @@ import squidpony.squidmath.IRNG;
 /**
  * @author smelC
  */
-final class DMItemGenerator extends IItemGenerator.Skeleton {
+final class DMItemGenerator<I extends ILevelIdentifier> extends IItemGenerator.Skeleton<I> {
+
+	protected transient Title<I> title;
 
 	protected final EnumFloatMap<ItemKind> counts = EnumFloatMap.noneOf(ItemKind.class);
 	/**
@@ -41,18 +47,28 @@ final class DMItemGenerator extends IItemGenerator.Skeleton {
 
 	private static final long serialVersionUID = 5431980914744645907L;
 
-	public DMItemGenerator() {
+	public DMItemGenerator(Title<I> title) {
+		this.title = title;
+	}
+
+	// FIXME CH CALL ME
+	public void init(Title<I> titre) {
+		this.title = titre;
 	}
 
 	@Override
-	public List<Item> getItems(IRNG stable, int depth) {
+	public List<Item> getItems(IRNG stable, I depth) {
 		final List<Item> result = new ArrayList<Item>(16);
+
+		final I first = title.getFirst();
+		@SuppressWarnings("unchecked")
+		final I second = (I) first.getNext();
 
 		/*
 		 * There's always a potion of life at level 1, 33% chance at level 2, then 25%
 		 * chance
 		 */
-		if (depth == Level.STARTING_DEPTH || (depth == Level.STARTING_DEPTH + 1 && stable.nextInt(3) == 0)
+		if (depth.equals(first) || (depth.equals(second) && stable.nextInt(3) == 0)
 				|| stable.nextInt(4) == 0) {
 			result.add(Potion.LIFE);
 		}
@@ -60,7 +76,7 @@ final class DMItemGenerator extends IItemGenerator.Skeleton {
 		/* There's a potion of health in every level */
 		result.add(Potion.HEALTH);
 
-		if (depth == Level.STARTING_DEPTH) {
+		if (depth.equals(first)) {
 			/*
 			 * There'a always a dynamite bomb at level 1, because bombs are so kewwwwlll
 			 */
@@ -75,17 +91,22 @@ final class DMItemGenerator extends IItemGenerator.Skeleton {
 			result.add(new IRunic.Impl(1, RunicKind.VANILLA));
 		}
 
-		if (depth == Level.STARTING_DEPTH + 1) {
+		if (depth.equals(second)) {
 			/* There's always a blank spell at level 2 */
 			result.add(SpellImpl.newSpellForItemPlacement(null));
 		}
 
-		if (depth == 9) {
-			/*
-			 * The first depth before ogre shamans. Give a potion of negation. Otherwise
-			 * it's quite difficult to handle them.
-			 */
-			result.add(Potion.NEGATION);
+		switch (title.getKind()) {
+		case DM:
+			final IntegerLevelIdentifier levelID = (IntegerLevelIdentifier) depth;
+			if (levelID.getDepth().intValue() == 9) {
+				/*
+				 * The first depth before ogre shamans. Give a potion of negation. Otherwise
+				 * it's quite difficult to handle them.
+				 */
+				result.add(Potion.NEGATION);
+			}
+			break;
 		}
 
 		/* -2/+2 variation */
@@ -110,7 +131,7 @@ final class DMItemGenerator extends IItemGenerator.Skeleton {
 	}
 
 	@Override
-	public List<Item> getItemsForRack(IRNG stable, int depth, int nb) {
+	public List<Item> getItemsForRack(IRNG stable, I depth, int nb) {
 		final List<Item> result = new ArrayList<Item>(nb);
 		for (int i = 0; i < nb; i++) {
 			final Item additional;
@@ -139,7 +160,7 @@ final class DMItemGenerator extends IItemGenerator.Skeleton {
 	}
 
 	@Override
-	public List<Item> getBookshelfInGoblinThroneRoom(IRNG stable, int depth, int nb) {
+	public List<Item> getBookshelfInGoblinThroneRoom(IRNG stable, I depth, int nb) {
 		final List<Item> result = new ArrayList<Item>(nb);
 		int i = 0;
 		while (i < nb) {
@@ -167,13 +188,13 @@ final class DMItemGenerator extends IItemGenerator.Skeleton {
 	}
 
 	@Override
-	public Item getReward(IRNG stable, int depth) {
+	public Item getReward(IRNG stable, I depth) {
 		/* Rewards are not counted, since they are hard to obtain */
 		return super.getReward(stable, depth);
 	}
 
 	@Override
-	public Item getRandom(IRNG stable, int depth) {
+	public Item getRandom(IRNG stable, I depth) {
 		final Item result = super.getRandom(stable, depth);
 		if (result != null)
 			count(result, 1);
@@ -181,14 +202,14 @@ final class DMItemGenerator extends IItemGenerator.Skeleton {
 	}
 
 	@Override
-	public List<Item> getTreasureRooms(IRNG stable, int nb, int depth) {
+	public List<Item> getTreasureRooms(IRNG stable, int nb, I depth) {
 		final List<Item> result = super.getTreasureRooms(stable, nb, depth);
 		countChoice(result);
 		return result;
 	}
 
 	@Override
-	protected ItemKind getNextItemKind(IRNG stable, int depth) {
+	protected ItemKind getNextItemKind(IRNG stable, I depth) {
 		final ItemKind[] distri = getDistribution(depth);
 		if (Global.DEBUG) {
 			final StringBuilder print = new StringBuilder();
@@ -204,7 +225,7 @@ final class DMItemGenerator extends IItemGenerator.Skeleton {
 		return stable.getRandomElement(distri);
 	}
 
-	private ItemKind[] getDistribution(int depth) {
+	private ItemKind[] getDistribution(I depth) {
 		final ItemKind[] ikinds = ItemKind.values();
 
 		int size = 0;
@@ -228,7 +249,7 @@ final class DMItemGenerator extends IItemGenerator.Skeleton {
 		return distribution;
 	}
 
-	private int likeliness(ItemKind ik, int depth) {
+	private int likeliness(ItemKind ik, I depth) {
 		switch (ik) {
 		case MISC:
 			return 0;
@@ -249,7 +270,13 @@ final class DMItemGenerator extends IItemGenerator.Skeleton {
 		throw Utils.newUnmatchedISE(ik);
 	}
 
-	private int likeliness(float count, int depth, int oneEveryManyLevel) {
+	private int likeliness(float count, I depth_, int oneEveryManyLevel) {
+		if (!(depth_ instanceof IntegerLevelIdentifier)) {
+			// (UNSAFE-LID)
+			Utils.logUnexpectedType(Tags.GENERATION, depth_, IntegerLevelIdentifier.class);
+			return 0;
+		}
+		final int depth = ((IntegerLevelIdentifier) depth_).getDepth().intValue();
 		final float minimum = depth / (float) oneEveryManyLevel;
 		if (minimum < count)
 			/* No bias */
@@ -300,21 +327,24 @@ final class DMItemGenerator extends IItemGenerator.Skeleton {
 	}
 
 	public static void main(String[] args) {
+		final Title<IntegerLevelIdentifier> dm = DMTitle.INSTANCE;
 		System.out.println("About to generate items until depth " + Level.MAX_DEPTH);
-		final DMItemGenerator igen = new DMItemGenerator();
+		final DMItemGenerator<IntegerLevelIdentifier> igen = new DMItemGenerator<IntegerLevelIdentifier>(dm);
 		final IRNG stable = new DefaultRNG();
 		final EnumMultiset<com.hgames.core.player.Class> classes = EnumMultiset
 				.noneOf(com.hgames.core.player.Class.class);
 		classes.add(com.hgames.core.player.Class.MAGE_WANNABE);
 		classes.add(com.hgames.core.player.Class.ELEMENTS_CONJUROR);
-		final LevelGenerator<IColor> lgen = new DMLevelGenerator<IColor>(null, stable, classes, true);
-		for (int i = 1; i <= Level.MAX_DEPTH; i++) {
+		final LevelGenerator<IntegerLevelIdentifier, IColor> lgen = new DMLevelGenerator<IntegerLevelIdentifier, IColor>(
+				dm, null, stable, classes, true);
+		for (IntegerLevelIdentifier i : dm.getAllLevelIDs()) {
 			System.out.println("At depth " + i + ":");
 			for (Item item : igen.getItems(stable, i))
 				System.out.println("  " + item.toString());
-			final List<? extends SpecialRoomCreator<?>> creators = lgen.getSpecialRoomCreators(i);
+			final List<? extends SpecialRoomCreator<?, ?>> creators = lgen
+					.getSpecialRoomCreators(i);
 			if (creators != null) {
-				for (SpecialRoomCreator<?> creator : creators) {
+				for (SpecialRoomCreator<?, ?> creator : creators) {
 					switch (creator.getSpecialRoomKind()) {
 					case ASSASSIN_CORRIDOR:
 					case CLOSING_ROOM_TRAP:

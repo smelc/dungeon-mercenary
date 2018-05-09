@@ -46,7 +46,7 @@ public final class Wandering {
 		if (target == null)
 			return;
 		final IAnimate monster = mte.getAnimate();
-		final Level<?> level = monster.getLevel();
+		final Level<?, ?> level = monster.getLevel();
 		if (level == null)
 			return;
 		final Queue<Coord> path = level.getMapService().getAStarSearch(monster).path(monster.toCoord(), target);
@@ -70,13 +70,14 @@ public final class Wandering {
 		if (castSpell(aif))
 			return false;
 		final IAnimate animate = aif.getAnimate();
-		final Level<?> level = animate.getLevel();
+		final Level<?, ?> level = animate.getLevel();
 		final boolean increaseFrustation;
 		if (level == null)
 			increaseFrustation = true;
 		else {
-			if (state == AIState.WANDERING_TO_ANOTHER_LEVEL && ai.getFollowed() != null
-					&& aif.trySwoop(ai.getFollowed().getLevel()))
+			@SuppressWarnings("unchecked")
+			final Level<I, ?> followedLevel = (Level<I, ?>) ai.getFollowed().getLevel();
+			if (state == AIState.WANDERING_TO_ANOTHER_LEVEL && ai.getFollowed() != null && aif.trySwoop(followedLevel))
 				increaseFrustation = false;
 			else
 				increaseFrustation = aif.followPath(level, ai, false);
@@ -101,7 +102,7 @@ public final class Wandering {
 
 	protected static /* @Nullable */Coord chooseWanderingTarget(AIForAll<?, ?> mte) {
 		final IAnimate monster = mte.getAnimate();
-		final Level<?> current = monster.getLevel();
+		final Level<?, ?> current = monster.getLevel();
 		if (current == null)
 			/* Weird */
 			return null;

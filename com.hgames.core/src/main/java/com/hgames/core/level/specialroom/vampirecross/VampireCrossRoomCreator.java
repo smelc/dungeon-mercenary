@@ -23,6 +23,7 @@ import com.hgames.core.monster.MonstersFactory;
 import com.hgames.core.monster.MoverKind;
 import com.hgames.core.team.Team;
 import com.hgames.rhogue.grid.DoerInACircle;
+import com.hgames.rhogue.level.ILevelIdentifier;
 import com.hgames.rhogue.zone.ListZone;
 import com.hgames.rhogue.zone.Zone;
 
@@ -35,7 +36,7 @@ import squidpony.squidmath.IRNG;
  * @param <T>
  *            The type of colors
  */
-public class VampireCrossRoomCreator<T> extends AbstractSpecialRoomCreator<T> {
+public class VampireCrossRoomCreator<I extends ILevelIdentifier, T> extends AbstractSpecialRoomCreator<I, T> {
 
 	@Override
 	public QuestKind getQuestKind() {
@@ -68,7 +69,7 @@ public class VampireCrossRoomCreator<T> extends AbstractSpecialRoomCreator<T> {
 	}
 
 	@Override
-	public int getRoomGeneratorIdentifier(int depth) {
+	public int getRoomGeneratorIdentifier(I depth) {
 		return -1;
 	}
 
@@ -78,10 +79,10 @@ public class VampireCrossRoomCreator<T> extends AbstractSpecialRoomCreator<T> {
 	}
 
 	@Override
-	public /* @Nullable */ SpecialRoomCreatorResult<T> create(SpecialRoomCreatorInput input, Zone candidate,
+	public /* @Nullable */ SpecialRoomCreatorResult<I, T> create(SpecialRoomCreatorInput<I> input, Zone candidate,
 			int callIdx) {
 		assert callIdx == 0;
-		final Level<?> level = input.getLevel();
+		final Level<I, ?> level = input.getLevel();
 		final Coord center = candidate.getCenter();
 		final Zone cross = getCross(level, input.getPathBetweenStairs(), candidate, center);
 		if (cross == null)
@@ -89,19 +90,20 @@ public class VampireCrossRoomCreator<T> extends AbstractSpecialRoomCreator<T> {
 		putCorpses(input.getStableRNG(), input.getPlacement(), input.getMonstersFactory(), center);
 		final List<Coord> crossExtremities = getCrossAt(center, true);
 		assert new HashSet<Coord>(crossExtremities).size() == crossExtremities.size();
-		final SpecialRoomCreatorResult<T> result = new SpecialRoomCreatorResult<T>(candidate, true, true,
-				new VampireCrossEventHandler<T>(new HashSet<Coord>(cross.getAll(false)), crossExtremities), null);
+		final SpecialRoomCreatorResult<I, T> result = new SpecialRoomCreatorResult<I, T>(candidate, true, true,
+				new VampireCrossEventHandler<I, T>(new HashSet<Coord>(cross.getAll(false)), crossExtremities), null);
 		result.addRedCarpetZone(cross);
 		return result;
 	}
 
 	@Override
-	public boolean handleSuccessorFailure(SpecialRoomCreatorResult<T> result, SpecialRoomCreator<T> failingSuccessor) {
+	public boolean handleSuccessorFailure(SpecialRoomCreatorResult<I, T> result,
+			SpecialRoomCreator<I, T> failingSuccessor) {
 		assert false;
 		return false;
 	}
 
-	private void putCorpses(final IRNG stable, final LightLevelPlacement placement, final MonstersFactory mf,
+	private void putCorpses(final IRNG stable, final LightLevelPlacement<I> placement, final MonstersFactory mf,
 			Coord center) {
 		final DoerInACircle doer = new DoerInACircle() {
 			@Override
@@ -122,7 +124,7 @@ public class VampireCrossRoomCreator<T> extends AbstractSpecialRoomCreator<T> {
 		doer.doOnCells();
 	}
 
-	private /* @Nullable */ Zone getCross(Level<?> level, Collection<Coord> pathBetweenStairs, Zone candidate,
+	private /* @Nullable */ Zone getCross(Level<?, ?> level, Collection<Coord> pathBetweenStairs, Zone candidate,
 			Coord center) {
 		final List<Coord> result = getCrossAt(center, false);
 		final int rsz = result.size();

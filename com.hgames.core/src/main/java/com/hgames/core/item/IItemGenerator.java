@@ -32,13 +32,15 @@ import com.hgames.lib.Exceptions;
 import com.hgames.lib.collection.list.Lists;
 import com.hgames.lib.collection.multiset.EnumMultiset;
 import com.hgames.rhogue.Tags;
+import com.hgames.rhogue.level.ILevelIdentifier;
+import com.hgames.rhogue.level.IntegerLevelIdentifier;
 
 import squidpony.squidmath.IRNG;
 
 /**
  * @author smelC
  */
-public interface IItemGenerator {
+public interface IItemGenerator<I extends ILevelIdentifier> {
 
 	/**
 	 * @param stable
@@ -50,24 +52,24 @@ public interface IItemGenerator {
 	 *         The returned list is fresh if non empty, and mutable.
 	 *         </p>
 	 */
-	public List<Item> getItems(IRNG stable, int depth);
+	public List<Item> getItems(IRNG stable, I depth);
 
-	public /* @Nullable */ Item getRandom(IRNG stable, int depth);
+	public /* @Nullable */ Item getRandom(IRNG stable, I depth);
 
-	public List<Item> getTreasureRooms(IRNG stable, int nb, int depth);
+	public List<Item> getTreasureRooms(IRNG stable, int nb, I depth);
 
-	public /* @Nullable */Item getReward(IRNG stable, int depth);
+	public /* @Nullable */Item getReward(IRNG stable, I depth);
 
-	public List<Item> getItemsForRack(IRNG stable, int depth, int nb);
+	public List<Item> getItemsForRack(IRNG stable, I depth, int nb);
 
-	public List<Item> getBookshelfInGoblinThroneRoom(IRNG stable, int depth, int nb);
+	public List<Item> getBookshelfInGoblinThroneRoom(IRNG stable, I depth, int nb);
 
 	/**
 	 * A not-so-skeletal implemntation of {@link IItemGenerator}.
 	 * 
 	 * @author smelC
 	 */
-	public static abstract class Skeleton implements IItemGenerator, Serializable {
+	public static abstract class Skeleton<I extends ILevelIdentifier> implements IItemGenerator<I>, Serializable {
 
 		protected boolean generatedStoneHearthPot;
 
@@ -102,7 +104,7 @@ public interface IItemGenerator {
 		}
 
 		@Override
-		public Item getReward(IRNG stable, int depth) {
+		public Item getReward(IRNG stable, I depth) {
 			final int i = stable.nextInt(5);
 			switch (i) {
 			case 0:
@@ -120,13 +122,13 @@ public interface IItemGenerator {
 		}
 
 		@Override
-		public /* @Nullable */ Item getRandom(IRNG stable, int depth) {
+		public /* @Nullable */ Item getRandom(IRNG stable, I depth) {
 			final ItemKind ik = getNextItemKind(stable, depth);
 			return getOne(stable, ik, depth);
 		}
 
 		@Override
-		public List<Item> getTreasureRooms(IRNG stable, int nb, int depth) {
+		public List<Item> getTreasureRooms(IRNG stable, int nb, I depth) {
 			EnumSet<ItemKind> authorizeds = null;
 			switch (stable.nextInt(6)) {
 			case 0:
@@ -175,7 +177,7 @@ public interface IItemGenerator {
 		}
 
 		@SuppressWarnings("deprecation")
-		private /* @Nullable */ Item getTreasureRoom(IRNG stable, int depth,
+		private /* @Nullable */ Item getTreasureRoom(IRNG stable, I depth,
 				/* @Nullable */ EnumSet<ItemKind> authorizeds) {
 			final ItemKind ik;
 			if (authorizeds == null)
@@ -187,9 +189,9 @@ public interface IItemGenerator {
 			return getOne(stable, ik, depth);
 		}
 
-		protected abstract ItemKind getNextItemKind(IRNG stable, int depth);
+		protected abstract ItemKind getNextItemKind(IRNG stable, I depth);
 
-		protected /* @Nullable */ Item getOne(IRNG stable, ItemKind kind, int depth) {
+		protected /* @Nullable */ Item getOne(IRNG stable, ItemKind kind, I depth) {
 			switch (kind) {
 			case ARMOR:
 				return getArmor(stable, depth);
@@ -214,7 +216,7 @@ public interface IItemGenerator {
 			throw Utils.newUnmatchedISE(kind);
 		}
 
-		protected Weapon getWeapon(IRNG stable, int depth) {
+		protected Weapon getWeapon(IRNG stable, I depth) {
 			final int roll = stable.nextInt(101);
 			final int heavyProba = getProbability(depth, ItemCategory.HEAVY);
 			if (roll <= heavyProba)
@@ -225,7 +227,7 @@ public interface IItemGenerator {
 			return getWeaponInCategory(stable, ItemCategory.LIGHT);
 		}
 
-		protected Armor getArmor(IRNG stable, int depth) {
+		protected Armor getArmor(IRNG stable, I depth) {
 			final int roll = stable.nextInt(101);
 			final int heavyProba = getProbability(depth, ItemCategory.HEAVY);
 			if (roll <= heavyProba)
@@ -236,7 +238,7 @@ public interface IItemGenerator {
 			return getArmorInCategory(stable, ItemCategory.LIGHT);
 		}
 
-		protected Shield getShield(IRNG stable, int depth) {
+		protected Shield getShield(IRNG stable, I depth) {
 			final int roll = stable.nextInt(101);
 			final int heavyProba = getProbability(depth, ItemCategory.HEAVY);
 			if (roll <= heavyProba)
@@ -283,9 +285,11 @@ public interface IItemGenerator {
 		 * @param stable
 		 * @return A kinda random potion.
 		 */
-		protected Potion getPotion(IRNG stable, int depth) {
+		protected Potion getPotion(IRNG stable, I depth_) {
 			final Potion[] values = Potion.RANDOM_ONES;
 			int sz = values.length;
+			// (UNSAFE-LID)
+			final int depth = ((IntegerLevelIdentifier) depth_).getDepth().intValue();
 			if (depth < UndeadDesolationGridColors.STARTING_DEPTH && !generatedStoneHearthPot)
 				sz++;
 			final int roll = stable.nextInt(sz);
@@ -350,7 +354,9 @@ public interface IItemGenerator {
 			return (Weapon) Item.Util.addRunics(result, runics);
 		}
 
-		private int getProbability(int depth, ItemCategory category) {
+		private int getProbability(I depth_, ItemCategory category) {
+			// (UNSAFE-LID)
+			final int depth = ((IntegerLevelIdentifier) depth_).getDepth().intValue();
 			switch (category) {
 			case HEAVY:
 				/* So that at the end it's 30% */
@@ -359,8 +365,8 @@ public interface IItemGenerator {
 				/* So that at the middle it's 30% */
 				return 5 * depth;
 			case MIDDLE:
-				return Math.max(0,
-						100 - (getProbability(depth, ItemCategory.HEAVY) + getProbability(depth, ItemCategory.MIDDLE)));
+				return Math.max(0, 100
+						- (getProbability(depth_, ItemCategory.HEAVY) + getProbability(depth_, ItemCategory.MIDDLE)));
 			}
 			throw Utils.newUnmatchedISE(category);
 		}

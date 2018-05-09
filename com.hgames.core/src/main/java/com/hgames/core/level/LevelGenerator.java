@@ -18,7 +18,9 @@ import com.hgames.core.monster.HMonstersGenerator;
 import com.hgames.core.monster.MKind;
 import com.hgames.core.persistent.ITextMapsInAssetsLoader;
 import com.hgames.core.pool.HPool;
+import com.hgames.core.title.Title;
 import com.hgames.lib.collection.multiset.EnumMultiset;
+import com.hgames.rhogue.level.ILevelIdentifier;
 
 import squidpony.squidmath.IRNG;
 
@@ -30,46 +32,46 @@ import squidpony.squidmath.IRNG;
  * @param <T>
  *            The type of colors
  */
-public interface LevelGenerator<T> extends Serializable {
+public interface LevelGenerator<I extends ILevelIdentifier, T> extends Serializable {
 
-	public void reinit(ITextMapsInAssetsLoader textMaploader, IRNG stable);
+	public void reinit(Title<I> title, ITextMapsInAssetsLoader textMaploader, IRNG stable);
 
 	/** A debug-only method */
 	public boolean isInitialized();
 
-	public ILevelBuildingInstructions getBuildingInstructions(HPool pool, int depth) throws UnbuildableLevel;
+	public ILevelBuildingInstructions getBuildingInstructions(HPool pool, I depth) throws UnbuildableLevel;
 
 	/**
 	 * @param depth
 	 * @return The configuration of a grid at {@code depth}.
 	 */
-	public IGridConfiguration getGridConfig(int depth);
+	public IGridConfiguration getGridConfig(I depth);
 
 	/**
 	 * @param depth
 	 * @return The colors for a level at {@code depth}.
 	 */
-	public LevelColorsBuilder getGridColors(int depth);
+	public LevelColorsBuilder getGridColors(I depth);
 
 	/**
 	 * @param depth
 	 * @return How to generate monsters
 	 */
-	public HMonstersGenerator getMonsterGenerator();
+	public HMonstersGenerator<I> getMonsterGenerator();
 
 	/**
 	 * @param depth
 	 * @return How to generate items in a level at {@code depth}. {@code depth} may
 	 *         be ignored (global generator).
 	 */
-	public IItemGenerator getItemGenerator(int depth);
+	public IItemGenerator<I> getItemGenerator(I depth);
 
 	/**
 	 * @return A number between {@code 0} (inclusive) and {@code 1} (inclusive),
 	 *         indicating the ratio of torches to put. The number of torches will be
 	 *         the number of walls adjacent to a walkable cell, times this number.
 	 */
-	public double getTorchDistribution(int depth);
+	public double getTorchDistribution(I depth);
 
 	/**
 	 * @return The distance to which the torches' light go.
@@ -79,9 +81,9 @@ public interface LevelGenerator<T> extends Serializable {
 	/**
 	 * @return The approximate desired number of monsters at {@code depth}.
 	 */
-	public int getNumberOfMonsters(int depth);
+	public int getNumberOfMonsters(I depth);
 
-	public int getNumberOfChests(int depth);
+	public int getNumberOfChests(I depth);
 
 	/**
 	 * @param depth
@@ -89,17 +91,17 @@ public interface LevelGenerator<T> extends Serializable {
 	 *         {@link com.hgames.core.gridelement.IMapCell.Floor} 's "below"
 	 *         location.
 	 */
-	public int getNumberOfCorpses(int depth);
+	public int getNumberOfCorpses(I depth);
 
 	/**
 	 * @param depth
 	 * @return The number of closed doors
 	 */
-	public int getNumberOfClosedDoors(int depth);
+	public int getNumberOfClosedDoors(I depth);
 
-	public int getNumberOfBarrelsSpots(int depth);
+	public int getNumberOfBarrelsSpots(I depth);
 
-	public int getSizeOfPoisonousArea(int depth);
+	public int getSizeOfPoisonousArea(I depth);
 
 	public BarrelKind getBarrelKind();
 
@@ -109,9 +111,9 @@ public interface LevelGenerator<T> extends Serializable {
 	 */
 	public /* @Nullable */ EnumMultiset<Altar.AltarKind> getAltars();
 
-	public EnumMap<ForgeKind, Integer> getForges(int depth);
+	public EnumMap<ForgeKind, Integer> getForges(I depth);
 
-	public List<Statue> getStableStatues(int depth);
+	public List<Statue> getStableStatues(I depth);
 
 	/**
 	 * @param depth
@@ -120,14 +122,14 @@ public interface LevelGenerator<T> extends Serializable {
 	 *         {@code depth}. In this case, it is placed on an optional path, with a
 	 *         reward.
 	 */
-	public boolean isDangerous(int depth, MKind mk);
+	public boolean isDangerous(I depth, MKind mk);
 
-	public IQuestGenerator getQuestGenerator();
+	public IQuestGenerator<I> getQuestGenerator();
 
 	/**
 	 * @param depth
 	 * @return A freshly brewed list, or null
 	 */
-	public /* @Nullable */ ArrayList<SpecialRoomCreator<T>> getSpecialRoomCreators(int depth);
+	public /* @Nullable */ ArrayList<SpecialRoomCreator<I, T>> getSpecialRoomCreators(I depth);
 
 }

@@ -20,6 +20,7 @@ import com.hgames.core.messages.IMessages;
 import com.hgames.core.monster.DeathEffectKind;
 import com.hgames.core.monster.MKind;
 import com.hgames.core.pool.HPool;
+import com.hgames.core.title.Title;
 import com.hgames.lib.Exceptions;
 import com.hgames.lib.collection.list.Lists;
 import com.hgames.lib.color.IColor;
@@ -79,7 +80,7 @@ class GameSolveService<I extends ILevelIdentifier, T> extends SkeletalSolver {
 		throw Exceptions.newUnmatchedISE(deathEffectKind);
 	}
 
-	void solveSpatter(Level<?> level, Spatter spatter) {
+	void solveSpatter(Level<I, ?> level, Spatter spatter) {
 		if (level == null)
 			/* Cannot do */
 			return;
@@ -87,6 +88,7 @@ class GameSolveService<I extends ILevelIdentifier, T> extends SkeletalSolver {
 		final int q = spatter.quantity;
 		if (q == 0)
 			return;
+		final Title<I> title = game.getTitle();
 		Direction d = spatter.d;
 		final IRNG detail = game.getDetailRNG();
 		if (d == null)
@@ -111,7 +113,7 @@ class GameSolveService<I extends ILevelIdentifier, T> extends SkeletalSolver {
 				continue;
 			}
 			final Coord c = base.translate(fly);
-			level.grid.increaseBloodSpatter(level.getIdentifier(), c.x, c.y);
+			level.grid.increaseBloodSpatter(title, level.getIdentifier(), c.x, c.y);
 		}
 	}
 
@@ -122,7 +124,7 @@ class GameSolveService<I extends ILevelIdentifier, T> extends SkeletalSolver {
 
 	private void solvePoisonSplash(IAnimate killed, int poisonLevel) {
 		final Coord center = killed.toCoord();
-		final Level<?> level = killed.getLevel();
+		final Level<?, ?> level = killed.getLevel();
 		if (level == null) {
 			assert false;
 			return;

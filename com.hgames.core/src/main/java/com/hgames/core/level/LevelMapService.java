@@ -27,7 +27,7 @@ import squidpony.squidmath.Coord;
  */
 public class LevelMapService implements ILevelMapService {
 
-	private final Level<?> level;
+	private final Level<?, ?> level;
 
 	/** Maps for non waterborn monsters. Lazily initialized. */
 	private /* @Nullable */ SearchMaps groundMap;
@@ -44,7 +44,7 @@ public class LevelMapService implements ILevelMapService {
 	/** Maps for non waterborn, flying monsters. Lazily initialized. */
 	private /* @Nullable */ SearchMaps flyersMap;
 
-	LevelMapService(Level<?> level) {
+	LevelMapService(Level<?, ?> level) {
 		this.level = level;
 	}
 
@@ -177,7 +177,7 @@ public class LevelMapService implements ILevelMapService {
 	 */
 	private static boolean mustEscapeDeepWater(IAnimate animate) {
 		assert animate.getMonsterKind().toMoverKind() == MoverKind.WALKER;
-		final Level<?> level = animate.getLevel();
+		final Level<?, ?> level = animate.getLevel();
 		if (level == null)
 			return false;
 		final Coord coord = animate.toCoord();

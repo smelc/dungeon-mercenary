@@ -20,6 +20,7 @@ import com.hgames.core.level.PlacementFallbackStrategy.FallbackStrategyKind;
 import com.hgames.core.pool.HPool;
 import com.hgames.rhogue.Tags;
 import com.hgames.rhogue.generation.map.Dungeon;
+import com.hgames.rhogue.level.ILevelIdentifier;
 import com.hgames.rhogue.zone.Rectangle;
 import com.hgames.rhogue.zone.Zone;
 
@@ -32,19 +33,19 @@ import squidpony.squidmath.IRNG;
  * @author smelC
  */
 // TODO CH Could be made a subtype of SkeletalPlacement instead.
-public final class BarrelPlacement extends LightLevelPlacement {
+public final class BarrelPlacement<I extends ILevelIdentifier> extends LightLevelPlacement<I> {
 
 	private static final Direction[] BUFFER = new Direction[Direction.values().length];
 	private static final Direction[] OUTWARDS_BUFFER = new Direction[Direction.OUTWARDS.length];
 	private static final Coord[] FOUR_CORNERS = new Coord[4];
 	private static final List<Direction> GOOD_DIRS = new ArrayList<Direction>();
 
-	public BarrelPlacement(Level<?> level, ILevelBuildingInstructions instructions, IRNG stable, IRNG detail) {
+	public BarrelPlacement(Level<I, ?> level, ILevelBuildingInstructions instructions, IRNG stable, IRNG detail) {
 		super(level, instructions, stable, detail);
 	}
 
 	/** Method called when building a level */
-	public void placeBarrels(LevelGenerator<?> lg, DungeonPrepper gmap) {
+	public void placeBarrels(LevelGenerator<I, ?> lg, DungeonPrepper gmap) {
 		if (instructions == null) {
 			assert false;
 			return;

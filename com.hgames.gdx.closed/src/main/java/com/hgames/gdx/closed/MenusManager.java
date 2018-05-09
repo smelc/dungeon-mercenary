@@ -765,7 +765,7 @@ public class MenusManager<I extends ILevelIdentifier> implements IGameMenusManag
 		final int nbp = players.size();
 		for (int i = 0; i < nbp; i++) {
 			final IAnimate player = players.get(i);
-			final Level<?> level = player.getLevel();
+			final Level<?, ?> level = player.getLevel();
 			if (level == null)
 				continue;
 			final int y = player.getY();

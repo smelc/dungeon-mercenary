@@ -41,7 +41,7 @@ public class SwordSpecialAttackSolver<I extends ILevelIdentifier, T> extends Con
 		final Coord defenderCoord = attackerCoord.translate(moveDir);
 		if (defenderCoord.x < 0 || defenderCoord.y < 0)
 			return null;
-		final Level<?> level = attacker.getLevel();
+		final Level<?, ?> level = attacker.getLevel();
 		if (level == null || !level.grid.isInGrid(defenderCoord))
 			return null;
 		final IMapCell sge = level.grid.map[defenderCoord.x][defenderCoord.y];

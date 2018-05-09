@@ -25,7 +25,7 @@ public interface ISkeletalSolver {
 
 	public boolean visibleByPlayersFOV(IAnimate a);
 
-	public boolean visibleByPlayersFOV(Level<?> level, Coord c);
+	public boolean visibleByPlayersFOV(Level<?, ?> level, Coord c);
 
 	/**
 	 * @param animate

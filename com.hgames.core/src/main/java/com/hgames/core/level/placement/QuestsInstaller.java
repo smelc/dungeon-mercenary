@@ -21,6 +21,7 @@ import com.hgames.core.monster.MoverKind;
 import com.hgames.core.team.Team;
 import com.hgames.lib.collection.multiset.EnumMultiset;
 import com.hgames.rhogue.Tags;
+import com.hgames.rhogue.level.ILevelIdentifier;
 import com.hgames.rhogue.zone.Zone;
 
 import squidpony.squidmath.Coord;
@@ -33,11 +34,11 @@ import squidpony.squidmath.IRNG;
  * 
  * @author smelC
  */
-public class QuestsInstaller extends LevelPlacement {
+public class QuestsInstaller<I extends ILevelIdentifier> extends LevelPlacement<I> {
 
 	protected final EnumMultiset<QuestKind> questsDone;
 
-	public QuestsInstaller(Level<?> level, ILevelBuildingInstructions instructions, IRNG stable, IRNG detail,
+	public QuestsInstaller(Level<I, ?> level, ILevelBuildingInstructions instructions, IRNG stable, IRNG detail,
 			EnumMultiset<QuestKind> questsDone) {
 		super(level, instructions, stable, detail);
 		this.questsDone = questsDone;
@@ -52,11 +53,11 @@ public class QuestsInstaller extends LevelPlacement {
 	 * @return Whether a cemetary was placed.
 	 */
 	/* We don't need to record monsters, because they are engraved */
-	public boolean placeCemetery(LevelGenerator<?> lg, DungeonPrepper gmap) {
+	public boolean placeCemetery(LevelGenerator<I, ?> lg, DungeonPrepper gmap) {
 		if (!level.levelKind.acceptsQuests())
 			return false;
 
-		final IQuestGenerator qg = lg.getQuestGenerator();
+		final IQuestGenerator<I> qg = lg.getQuestGenerator();
 		final boolean doIt = qg.getQuests(level.getIdentifier()).contains(QuestKind.CEMETERY);
 
 		if (!doIt)
@@ -71,7 +72,7 @@ public class QuestsInstaller extends LevelPlacement {
 		final int min = GroupKind.SKELETON_GROUP.getMinSize();
 		final int max = GroupKind.SKELETON_GROUP.getMaxSize();
 		/* We want a monsterless cemetery at depth 1, just for the demo */
-		final int nbMonsters = level.getIdentifier() == 1 ? 0 : stable.between(min, max + 1);
+		final int nbMonsters = level.getIdentifier().isFirst() ? 0 : stable.between(min, max + 1);
 
 		final int nbg = grasses.size();
 

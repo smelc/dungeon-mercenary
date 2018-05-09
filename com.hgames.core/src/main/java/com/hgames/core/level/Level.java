@@ -62,6 +62,7 @@ import com.hgames.core.scheduling.MonsterTurnEvent;
 import com.hgames.core.scheduling.PoisonousAreaEvent;
 import com.hgames.core.scheduling.Scheduler;
 import com.hgames.core.team.Team;
+import com.hgames.core.title.Title;
 import com.hgames.lib.Exceptions;
 import com.hgames.lib.GwtIncompatible;
 import com.hgames.lib.collection.Union;
@@ -94,11 +95,11 @@ import squidpony.squidmath.IRNG;
  * @see LevelExtras
  * @see LevelUtils
  */
-public final class Level<T> implements ILevel<IMapCell>, Serializable {
+public final class Level<I extends ILevelIdentifier, T> implements ILevel<IMapCell>, Serializable {
 
 	protected transient HColorCenter<T> colorCenter;
 
-	private final int depth;
+	private final I depth;
 
 	final Dungeon dungeon;
 	/** Please don't use the public visibility */
@@ -152,12 +153,12 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 	protected transient Layers<T> layers;
 
 	protected final double torchesRadius;
-	private transient ILevelAddService<T> addService;
+	private transient ILevelAddService<I, T> addService;
 	/**
 	 * The view of this as an {@link IEventHandler} that delegates all calls to
 	 * actual handlers.
 	 */
-	private final LevelEventHandler<T> eventHandler;
+	private final LevelEventHandler<I, T> eventHandler;
 	private transient ILevelFovService fovService;
 	private transient LevelMapService mapService;
 
@@ -227,7 +228,7 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 
 	public transient Item phantom;
 
-	public final LevelExtras<T> extras = new LevelExtras<T>(this);
+	public final LevelExtras<I, T> extras = new LevelExtras<I, T>(this);
 	private transient CanGo canGo = new CanGo(this);
 
 	public static final int STARTING_DEPTH = 1;
@@ -252,14 +253,14 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 	 *            A depth greater in {@link #STARTING_DEPTH}-{@link #MAX_DEPTH}.
 	 * @throws UnbuildableLevel
 	 */
-	public Level(LevelInput<T> levelInput, LevelGenerator<T> lg, IRNG stable, IRNG detail, int depth)
+	public Level(LevelInput<I, T> levelInput, LevelGenerator<I, T> lg, IRNG stable, IRNG detail, I depth)
 			throws UnbuildableLevel {
 		this.colorCenter = levelInput.icf;
 		this.depth = depth;
 		this.layers = levelInput.layers;
 		this.torchesRadius = lg.getTorchesRadius();
-		this.addService = new LevelAddService<T>(this);
-		this.eventHandler = new LevelEventHandler<T>(this);
+		this.addService = new LevelAddService<I, T>(this);
+		this.eventHandler = new LevelEventHandler<I, T>(this);
 		this.fovService = new LevelFovService<T>(this);
 		this.mapService = new LevelMapService(this);
 
@@ -277,8 +278,8 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 		assert levelInput.layers.getNumberOfHorizontalVisibleCells() <= getWidth();
 		assert levelInput.layers.getNumberOfVerticalVisibleCells() <= getHeight();
 
-		this.grid = createNewMonsterLessGrid(instructions, levelInput.ab, levelInput.global.pool, stable, detail,
-				config, dprepper, lg.getTorchDistribution(depth));
+		this.grid = createNewMonsterLessGrid(levelInput.title, instructions, levelInput.ab, levelInput.global.pool,
+				stable, detail, config, dprepper, lg.getTorchDistribution(depth));
 		assert grid.getWidth() == getWidth();
 		assert grid.getHeight() == getHeight();
 
@@ -299,14 +300,14 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 		 * track of items already generated, for those that aren't entirely random
 		 * (health/life).
 		 */
-		final IItemGenerator iig = lg.getItemGenerator(depth);
+		final IItemGenerator<I> iig = lg.getItemGenerator(depth);
 
-		final LevelPlacement placement = new LevelPlacement(this, instructions, stable, detail);
+		final LevelPlacement<I> placement = new LevelPlacement<I>(this, instructions, stable, detail);
 		final HPool pool = levelInput.global.getPool();
 
 		final EnumMultiset<QuestKind> questsDone = EnumMultiset.noneOf(QuestKind.class);
 		/* Do quests asap, because they like dungeons to be as simple as possible. */
-		final QuestsInstaller questsInstall = new QuestsInstaller(this, instructions, stable, detail, questsDone);
+		final QuestsInstaller<I> questsInstall = new QuestsInstaller<I>(this, instructions, stable, detail, questsDone);
 		if (!placement.placeTombsAsInstructed())
 			questsInstall.placeCemetery(lg, dprepper);
 
@@ -316,8 +317,8 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 		final ArrayList<Item> additionalItems = pool.obtainALI();
 		final List<Item> items = iig.getItems(stable, depth);
 		if (acceptsQuests)
-			createSpecialRooms(lg, stable, detail, iig, items, pool, forbiddenZonesForItems, questsDone,
-					additionalItems);
+			createSpecialRooms(levelInput.title, lg, stable, detail, iig, items, pool, forbiddenZonesForItems,
+					questsDone, additionalItems);
 
 		placement.placeAltars(lg.getAltars(), dprepper); /* Consumes floors */
 
@@ -388,17 +389,17 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 	 * @param extraItemsToPlaceRandomly
 	 *            Where to record extra items.
 	 */
-	private void createSpecialRooms(LevelGenerator<T> lg, IRNG stable, IRNG detail, final IItemGenerator iig,
-			final List<Item> items, final HPool pool, List<Zone> forbiddenZonesForItems,
+	private void createSpecialRooms(Title<I> title, LevelGenerator<I, T> lg, IRNG stable, IRNG detail,
+			final IItemGenerator<I> iig, final List<Item> items, final HPool pool, List<Zone> forbiddenZonesForItems,
 			EnumMultiset<QuestKind> questsDone, List<Item> extraItemsToPlaceRandomly) {
-		final ArrayList<SpecialRoomCreator<T>> srcreators = lg.getSpecialRoomCreators(getIdentifier());
+		final ArrayList<SpecialRoomCreator<I, T>> srcreators = lg.getSpecialRoomCreators(getIdentifier());
 		if (srcreators == null || srcreators.isEmpty())
 			return;
 		final int nbsr = srcreators.size();
 		boolean needSorting = false;
 		boolean needTracking = false;
 		for (int i = 0; i < nbsr; i++) {
-			final SpecialRoomCreator<T> creator = srcreators.get(i);
+			final SpecialRoomCreator<I, T> creator = srcreators.get(i);
 			if (creator == null) {
 				assert false;
 				continue;
@@ -408,21 +409,21 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 		}
 		if (needSorting) {
 			Global.logIfDebug(Tags.GENERATION, "Sorting special rooms creator", false);
-			Collections.sort(srcreators, new Comparator<SpecialRoomCreator<?>>() {
+			Collections.sort(srcreators, new Comparator<SpecialRoomCreator<?, ?>>() {
 				@Override
-				public int compare(SpecialRoomCreator<?> o1, SpecialRoomCreator<?> o2) {
+				public int compare(SpecialRoomCreator<?, ?> o1, SpecialRoomCreator<?, ?> o2) {
 					return Integer.compare(o1.priority(), o2.priority());
 				}
 			});
 		}
 		final AvailableZones availables = dprepper.getAvailables();
-		final EnumMap<SpecialRoomKind, List<SpecialRoomCreatorResult<T>>> generateds = needTracking
-				? new EnumMap<SpecialRoomKind, List<SpecialRoomCreatorResult<T>>>(SpecialRoomKind.class)
+		final EnumMap<SpecialRoomKind, List<SpecialRoomCreatorResult<I, T>>> generateds = needTracking
+				? new EnumMap<SpecialRoomKind, List<SpecialRoomCreatorResult<I, T>>>(SpecialRoomKind.class)
 				: null;
-		final SpecialRoomCreatorInput input = new SpecialRoomCreatorInput(pool, lg, iig, stable, detail, this,
-				Collections.unmodifiableSet(mandatoryPath), availables, items, generateds);
-		for (SpecialRoomCreator<T> srcreator : srcreators) {
-			final List<SpecialRoomCreatorResult<T>> createds = SpecialRoomCreatorCaller.create(input, srcreator);
+		final SpecialRoomCreatorInput<I> input = new SpecialRoomCreatorInput<I>(title, pool, lg, iig, stable, detail,
+				this, Collections.unmodifiableSet(mandatoryPath), availables, items, generateds);
+		for (SpecialRoomCreator<I, T> srcreator : srcreators) {
+			final List<SpecialRoomCreatorResult<I, T>> createds = SpecialRoomCreatorCaller.create(input, srcreator);
 			final SpecialRoomKind srk = srcreator.getSpecialRoomKind();
 			final int nbc = createds == null ? 0 : createds.size();
 			if (nbc == 0) {
@@ -435,7 +436,7 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 						"Handling " + nbc + " " + SpecialRoomCreator.class.getSimpleName() + " for " + srk);
 			final boolean tracking = srk.trackGeneratedRooms();
 			for (int i = 0; i < nbc; i++) {
-				final SpecialRoomCreatorResult<T> created = createds.get(i);
+				final SpecialRoomCreatorResult<I, T> created = createds.get(i);
 				addRedCarpetZones(created.getRedCarpetZones(), detail);
 				if (created.hasEventHandler())
 					eventHandler.add(created.getEventHandler());
@@ -461,7 +462,7 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 
 				if (tracking) {
 					assert generateds != null;
-					List<SpecialRoomCreatorResult<T>> list = generateds.get(srk);
+					List<SpecialRoomCreatorResult<I, T>> list = generateds.get(srk);
 					if (list == null) {
 						list = Lists.newArrayList();
 						generateds.put(srk, list);
@@ -687,13 +688,13 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 	 * @param players
 	 *            The players (not the monsters in this level!)
 	 */
-	public void reinit(ReinitLevelInput<T> levelInput, /* @Nullable */List<? extends IAnimate> players, IRNG stable,
+	public void reinit(ReinitLevelInput<I, T> levelInput, /* @Nullable */List<? extends IAnimate> players, IRNG stable,
 			IRNG detail) {
 		this.colorCenter = levelInput.icf;
 		this.layers = levelInput.layers;
 		this.canGo = new CanGo(this);
 
-		this.addService = new LevelAddService<T>(this);
+		this.addService = new LevelAddService<I, T>(this);
 		this.fovService = new LevelFovService<T>(this);
 		this.mapService = new LevelMapService(this);
 
@@ -703,8 +704,8 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 					"Cannot recompute mandatory path. This is bad, but I should be able to keep going.");
 		else {
 			this.mandatoryPath = Utils.toHashSet(path);
-			Global.infoLog(Tags.GENERATION,
-					"Recomputed mandatory path for level " + getIdentifier() + ". It is of size " + mandatoryPath.size() + ".");
+			Global.infoLog(Tags.GENERATION, "Recomputed mandatory path for level " + getIdentifier()
+					+ ". It is of size " + mandatoryPath.size() + ".");
 		}
 
 		grid.init(levelInput.ab, colorCenter, detail);
@@ -743,7 +744,7 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 			fovService.free();
 	}
 
-	public ILevelAddService<T> getAddService() {
+	public ILevelAddService<I, T> getAddService() {
 		return addService;
 	}
 
@@ -752,11 +753,11 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 	}
 
 	/** @return The handler delegating to all "real" handlers */
-	public LevelEventHandler<T> getEventHandler() {
+	public LevelEventHandler<I, T> getEventHandler() {
 		return eventHandler;
 	}
 
-	public int getIdentifier() {
+	public I getIdentifier() {
 		return depth;
 	}
 
@@ -768,7 +769,7 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 	 * @param scheduled
 	 *            Whether {@code this} is being scheduled or unscheduled.
 	 */
-	public <I extends ILevelIdentifier> void handleScheduleChange(Game<I, T> game, boolean scheduled) {
+	public void handleScheduleChange(Game<I, T> game, boolean scheduled) {
 		final Scheduler scheduler = game.getScheduler();
 		if (scheduled) {
 			/* Being scheduled */
@@ -804,7 +805,7 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 	 * @return Whether the move was done. It must be {@code true}, otherwise a crash
 	 *         was avoided.
 	 */
-	public <I extends ILevelIdentifier> boolean move(Game<I, T> game, IAnimate ge, Coord cdest) {
+	public boolean move(Game<I, T> game, IAnimate ge, Coord cdest) {
 		final Coord gec = ge.toCoord();
 
 		eventHandler.preMove(game, ge, cdest);
@@ -828,8 +829,8 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 		}
 		final boolean rmed = coords.remove(Coord.get(oldx, oldy));
 		if (!rmed && Global.DEBUG) {
-			Global.errLog(Tags.GAME, "Monster's position (" + oldx + "," + oldy + ") wasn't correctly in depth " + getIdentifier()
-					+ "'s cache when moving");
+			Global.errLog(Tags.GAME, "Monster's position (" + oldx + "," + oldy + ") wasn't correctly in depth "
+					+ getIdentifier() + "'s cache when moving");
 		}
 		coords.add(Coord.get(newx, newy));
 
@@ -855,8 +856,7 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 	 *            {@link IAnimate#toCoord()}.
 	 * @param recovery
 	 */
-	public <I extends ILevelIdentifier> void remove(/* @Nullable */ Game<I, T> game, IAnimate element, boolean kill,
-			/* @Nullable */ Coord c,
+	public void remove(/* @Nullable */ Game<I, T> game, IAnimate element, boolean kill, /* @Nullable */ Coord c,
 			boolean recovery) {
 		assert !kill || element.getHealth() <= 0;
 
@@ -1599,8 +1599,11 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 	 * @param gmap
 	 * @return A {@link Grid} corresponding to {@link #rawMap}
 	 */
-	protected Grid<T> createNewMonsterLessGrid(ILevelBuildingInstructions instructions, ArrayBuilder<T> ab, HPool pool,
-			IRNG rng, IRNG detail, IGridConfiguration config, DungeonPrepper gmap, double torchDistribution) {
+	// FIXME CH Could this be static ?
+	// FIXME CH Pass LevelInput ?
+	protected Grid<T> createNewMonsterLessGrid(Title<I> title, ILevelBuildingInstructions instructions,
+			ArrayBuilder<T> ab, HPool pool, IRNG rng, IRNG detail, IGridConfiguration config, DungeonPrepper gmap,
+			double torchDistribution) {
 		final int width = getWidth();
 		final int height = getHeight();
 
@@ -1640,9 +1643,10 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 				case WALL: {
 					final StairKind sk;
 					if (rms == DungeonSymbol.STAIR_UP) {
-						sk = getIdentifier() == STARTING_DEPTH ? StairKind.ARCH : StairKind.UP;
+						sk = getIdentifier().isFirst() ? StairKind.ARCH : StairKind.UP;
 					} else if (rms == DungeonSymbol.STAIR_DOWN) {
-						sk = getIdentifier() == MAX_DEPTH ? StairKind.ESCAPE : StairKind.DOWN;
+						final boolean last = title.isLast(getIdentifier());
+						sk = last ? StairKind.ESCAPE : StairKind.DOWN;
 					} else
 						sk = null;
 					final IMapCell.Wall w = sk == null ? new VanillaWall(detail.nextInt(szwc)) : new Stair(sk);
@@ -1735,7 +1739,8 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 		return new Grid<T>(ab, colorCenter, detail, result, config, torchesRadius);
 	}
 
-	private void placeCorpses(LevelGenerator<T> lg, IRNG stable) {
+	// FIXME CH Move me to LevelPlacement
+	private void placeCorpses(LevelGenerator<I, T> lg, IRNG stable) {
 		final int nbCorpses = lg.getNumberOfCorpses(getIdentifier());
 
 		final MonstersFactory mf = MonstersFactory.get();
@@ -2146,9 +2151,14 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 	 * A dumb container.
 	 * 
 	 * @author smelC
+	 * 
+	 * @param <I>
+	 * @param <T>
+	 *            the type of colors
 	 */
-	public static class ReinitLevelInput<T> {
+	public static class ReinitLevelInput<I extends ILevelIdentifier, T> {
 
+		public final Title<I> title;
 		public final Global global;
 		public final ArrayBuilder<T> ab;
 
@@ -2162,7 +2172,9 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 		/** This array has the map's size */
 		public final T[][] array;
 
-		public ReinitLevelInput(Global global, ArrayBuilder<T> ab, HColorCenter<T> icf, Layers<T> layers, T[][] array) {
+		public ReinitLevelInput(Title<I> title, Global global, ArrayBuilder<T> ab, HColorCenter<T> icf,
+				Layers<T> layers, T[][] array) {
+			this.title = title;
 			this.global = global;
 			this.ab = ab;
 			this.icf = icf;
@@ -2177,7 +2189,7 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 	 * 
 	 * @author smelC
 	 */
-	public static final class LevelInput<T> extends ReinitLevelInput<T> {
+	public static final class LevelInput<I extends ILevelIdentifier, T> extends ReinitLevelInput<I, T> {
 
 		public final ILevelBuildingInstructions instructions;
 
@@ -2189,9 +2201,9 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 		 * @param dheight
 		 *            The dungeon's height (not the viewport's one)
 		 */
-		public LevelInput(Global global, ArrayBuilder<T> ab, HColorCenter<T> icf, Layers<T> layers, int dwidth,
-				int dheight, /* @Nullable */ ILevelBuildingInstructions instructions) {
-			super(global, ab, icf, layers, ab.build(dwidth, dheight, false));
+		public LevelInput(Title<I> title, Global global, ArrayBuilder<T> ab, HColorCenter<T> icf, Layers<T> layers,
+				int dwidth, int dheight, /* @Nullable */ ILevelBuildingInstructions instructions) {
+			super(title, global, ab, icf, layers, ab.build(dwidth, dheight, false));
 			this.instructions = instructions;
 		}
 

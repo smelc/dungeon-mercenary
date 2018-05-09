@@ -34,7 +34,7 @@ public class FireboltOrSlayingCellAffector<I extends ILevelIdentifier, T> extend
 
 	private final Game<I, T> game;
 	private final SpellSolver<I, T> solver;
-	private final Level<T> level;
+	private final Level<I, T> level;
 	private final IColor offensiveColor;
 	private final /* @Nullable */ Coord exception;
 
@@ -44,7 +44,7 @@ public class FireboltOrSlayingCellAffector<I extends ILevelIdentifier, T> extend
 		this.game = game;
 		this.solver = solver;
 		/* Correct, because synchronous at this point: */
-		this.level = (Level<T>) solver.getAttacker().getLevel();
+		this.level = (Level<I, T>) solver.getAttacker().getLevel();
 		this.offensiveColor = offensiveColor;
 		this.exception = exception;
 	}

@@ -11,9 +11,9 @@ import com.hgames.gdx.closed.screen.AbstractScreen;
  */
 public class AnywhereInputProcessor extends InputAdapter {
 
-	protected final AbstractScreen<?> screen;
+	protected final AbstractScreen<?, ?> screen;
 
-	public AnywhereInputProcessor(AbstractScreen<?> screen) {
+	public AnywhereInputProcessor(AbstractScreen<?, ?> screen) {
 		this.screen = screen;
 	}
 

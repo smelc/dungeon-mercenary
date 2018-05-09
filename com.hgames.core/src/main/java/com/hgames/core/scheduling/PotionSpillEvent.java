@@ -41,7 +41,7 @@ import squidpony.squidmath.IRNG;
  */
 public final class PotionSpillEvent<I extends ILevelIdentifier, T> extends IEvent.Skeleton<I, T> {
 
-	private final Level<T> level;
+	private final Level<I, T> level;
 	private final Potion potion;
 	private final Coord where;
 
@@ -56,7 +56,7 @@ public final class PotionSpillEvent<I extends ILevelIdentifier, T> extends IEven
 	 * @param where
 	 *            Where the potion is thrown.
 	 */
-	public PotionSpillEvent(Game<I, T> game, Level<T> level, Potion potion, Coord where) {
+	public PotionSpillEvent(Game<I, T> game, Level<I, T> level, Potion potion, Coord where) {
 		super(game);
 		this.level = level;
 		this.potion = potion;
@@ -118,7 +118,7 @@ public final class PotionSpillEvent<I extends ILevelIdentifier, T> extends IEven
 	 *            Where {@code mc} is.
 	 * @return true if {@code potion} may affect {@code mc}
 	 */
-	public static <I extends ILevelIdentifier, T> boolean mayAffect(Game<I, T> game, Level<T> level, Potion potion,
+	public static <I extends ILevelIdentifier, T> boolean mayAffect(Game<I, T> game, Level<I, T> level, Potion potion,
 			IMapCell mc, Coord coord) {
 		return affect(game, level, potion, mc, coord, true);
 	}
@@ -138,7 +138,7 @@ public final class PotionSpillEvent<I extends ILevelIdentifier, T> extends IEven
 	 *            Where {@code cell} is.
 	 * @return Whether something was done
 	 */
-	private static <I extends ILevelIdentifier, T> boolean affect(Game<I, T> game, Level<T> level, Potion potion,
+	private static <I extends ILevelIdentifier, T> boolean affect(Game<I, T> game, Level<I, T> level, Potion potion,
 			IMapCell cell, Coord coord,
 			boolean dry) {
 		switch (cell.getMapCellKind()) {

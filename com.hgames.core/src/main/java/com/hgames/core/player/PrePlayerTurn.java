@@ -29,6 +29,7 @@ import com.hgames.core.persistent.IPlatformHandler;
 import com.hgames.lib.collection.list.Lists;
 import com.hgames.rhogue.Tags;
 import com.hgames.rhogue.game.IMessageService;
+import com.hgames.rhogue.level.ILevelIdentifier;
 
 import squidpony.ColoredStringList;
 import squidpony.squidgrid.Direction;
@@ -37,13 +38,13 @@ import squidpony.squidmath.Coord;
 /**
  * @author smelC
  */
-public class PrePlayerTurn<T> {
+public class PrePlayerTurn<I extends ILevelIdentifier, T> {
 
-	protected final Game<?, T> game;
+	protected final Game<I, T> game;
 
 	private transient List<Spell> cooldowning = null;
 
-	public PrePlayerTurn(Game<?, T> game) {
+	public PrePlayerTurn(Game<I, T> game) {
 		this.game = game;
 	}
 
@@ -53,7 +54,7 @@ public class PrePlayerTurn<T> {
 	 */
 	public boolean doIt(IAnimate player) {
 		@SuppressWarnings("unchecked")
-		final Level<T> current = (Level<T>) player.getLevel();
+		final Level<I, T> current = (Level<I, T>) player.getLevel();
 
 		final boolean monochromatic = player.getAttributes().hasEffect(EffectKind.MONOCHROMATISM);
 
@@ -204,7 +205,7 @@ public class PrePlayerTurn<T> {
 	}
 
 	private static Boolean inDangerOfNearbyMonsters(IAnimate player) {
-		final Level<?> level = player.getLevel();
+		final Level<?, ?> level = player.getLevel();
 		if (level == null)
 			return null;
 
@@ -318,7 +319,7 @@ public class PrePlayerTurn<T> {
 		 * To propose a good dash, we only propose it if there's only one adjacent
 		 * enemy. Then it's easy to propose the opposite move.
 		 */
-		final Level<?> level = player.getLevel();
+		final Level<?, ?> level = player.getLevel();
 		if (level == null)
 			return null;
 		final int width = level.grid.map.length;

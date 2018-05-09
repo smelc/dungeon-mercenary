@@ -4,6 +4,7 @@ import java.util.Set;
 
 import com.hgames.core.gridelement.UnsafeMapCell;
 import com.hgames.core.gridelement.floor.IDoor;
+import com.hgames.rhogue.level.ILevelIdentifier;
 import com.hgames.rhogue.zone.Zone;
 
 import squidpony.squidmath.Coord;
@@ -15,7 +16,7 @@ import squidpony.squidmath.Coord;
  * @param <T>
  *            The type of colors.
  */
-public abstract class AbstractSpecialRoomCreator<T> implements SpecialRoomCreator<T> {
+public abstract class AbstractSpecialRoomCreator<I extends ILevelIdentifier, T> implements SpecialRoomCreator<I, T> {
 
 	protected boolean shouldBeRemoved = false;
 
@@ -40,7 +41,8 @@ public abstract class AbstractSpecialRoomCreator<T> implements SpecialRoomCreato
 	 *         key-free and to be the only door of {@code candidate}, among other
 	 *         things (see implem). Or null.
 	 */
-	protected static /* @Nullable */ Coord getDoorLocationForSingleDoorRoom(SpecialRoomCreatorInput input, Zone candidate) {
+	protected static /* @Nullable */ Coord getDoorLocationForSingleDoorRoom(SpecialRoomCreatorInput<?> input,
+			Zone candidate) {
 		final Coord doorLocation;
 		if (!input.isWallDoorEncircled(candidate))
 			return null;

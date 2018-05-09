@@ -37,14 +37,14 @@ import squidpony.squidmath.Coord;
 
 class CanGo {
 
-	private final Level<?> level;
+	private final Level<?, ?> level;
 
 	private IMapCell blocker;
 	private MoveBlocker mblocker;
 
 	private Coord dest;
 
-	CanGo(Level<?> level) {
+	CanGo(Level<?, ?> level) {
 		this.level = level;
 	}
 

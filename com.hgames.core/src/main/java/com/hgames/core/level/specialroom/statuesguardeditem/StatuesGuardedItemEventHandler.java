@@ -24,7 +24,7 @@ import squidpony.squidmath.Coord;
  * @param <T>
  *            The type of colors.
  */
-final class StatuesGuardedItemEventHandler<T> extends NopEventHandler<T> {
+final class StatuesGuardedItemEventHandler<I extends ILevelIdentifier, T> extends NopEventHandler<I, T> {
 
 	private final List<Statue> statues;
 	/** Where {@link #reward} is */
@@ -42,7 +42,7 @@ final class StatuesGuardedItemEventHandler<T> extends NopEventHandler<T> {
 	}
 
 	@Override
-	public <I extends ILevelIdentifier> void fiddle(Game<I, T> game, Level<T> level, Coord src, Fiddled fiddled,
+	public void fiddle(Game<I, T> game, Level<I, T> level, Coord src, Fiddled fiddled,
 			Coord dest) {
 		if (shouldBeRemoved)
 			return;
@@ -63,7 +63,7 @@ final class StatuesGuardedItemEventHandler<T> extends NopEventHandler<T> {
 	}
 
 	@Override
-	public <I extends ILevelIdentifier> void pickup(Game<I, T> game, Level<T> pickupLevel, IAnimate trigger,
+	public void pickup(Game<I, T> game, Level<I, T> pickupLevel, IAnimate trigger,
 			Item pickedUp, Coord where) {
 		if (shouldBeRemoved)
 			/* Done already */
@@ -94,7 +94,7 @@ final class StatuesGuardedItemEventHandler<T> extends NopEventHandler<T> {
 		return creward.equals(where) && reward.equals(item);
 	}
 
-	private <I extends ILevelIdentifier> void solve(Game<I, T> game, Level<T> level) {
+	private void solve(Game<I, T> game, Level<I, T> level) {
 		shouldBeRemoved = true;
 		final int nbs = statues.size();
 		final Scheduler scheduler = game.getScheduler();
