@@ -191,7 +191,7 @@ public class DMNewNewMonsterGenerator<I extends ILevelIdentifier> implements HMo
 		SMALL_SPIDERS = or(smallSpiders.toArray(new MKind[smallSpiders.size()]));
 	}
 
-	protected Title<I> title;
+	protected transient Title<I> title;
 
 	protected final EnumMultiset<MKind> generateds;
 	/**
@@ -223,7 +223,6 @@ public class DMNewNewMonsterGenerator<I extends ILevelIdentifier> implements HMo
 	 * 
 	 * @param titre
 	 */
-	// FIXME CH Call me
 	public void reinit(Title<I> titre) {
 		this.title = titre;
 	}

@@ -75,9 +75,10 @@ public final class Wandering {
 		if (level == null)
 			increaseFrustation = true;
 		else {
+			final /* @Nullable */ IAnimate followed = ai.getFollowed();
 			@SuppressWarnings("unchecked")
-			final Level<I, ?> followedLevel = (Level<I, ?>) ai.getFollowed().getLevel();
-			if (state == AIState.WANDERING_TO_ANOTHER_LEVEL && ai.getFollowed() != null && aif.trySwoop(followedLevel))
+			final Level<I, ?> followedLevel = followed == null ? null : (Level<I, ?>) followed.getLevel();
+			if (state == AIState.WANDERING_TO_ANOTHER_LEVEL && aif.trySwoop(followedLevel))
 				increaseFrustation = false;
 			else
 				increaseFrustation = aif.followPath(level, ai, false);
