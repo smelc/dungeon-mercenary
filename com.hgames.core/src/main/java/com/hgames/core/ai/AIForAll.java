@@ -591,7 +591,7 @@ public abstract class AIForAll<I extends ILevelIdentifier, T> extends SkeletalAI
 	}
 
 	void doRandomMove() {
-		final ILevel<IMapCell> level = animate.getLevel();
+		final ILevel<?, IMapCell> level = animate.getLevel();
 		if (level == null)
 			return;
 
@@ -621,7 +621,7 @@ public abstract class AIForAll<I extends ILevelIdentifier, T> extends SkeletalAI
 	void checkPathIsOnFloorsOnly(boolean wanderingOrHunting, List<Coord> path) {
 		if (path == null)
 			return;
-		final ILevel<IMapCell> level = animate.getLevel();
+		final ILevel<?, IMapCell> level = animate.getLevel();
 		if (level == null)
 			return;
 		for (Coord c : path) {
@@ -1030,7 +1030,7 @@ public abstract class AIForAll<I extends ILevelIdentifier, T> extends SkeletalAI
 				final Coord end = ai.getPathEnd();
 				if (end == null)
 					return false;
-				final ILevel<?> level = animate.getLevel();
+				final ILevel<?, ?> level = animate.getLevel();
 				return level.getExits().contains(end);
 			case WANDERING_TO_ANOTHER_LEVEL:
 				assert animate.getTeam().equals(Team.PLAYER_ALLIES);
@@ -1288,7 +1288,7 @@ public abstract class AIForAll<I extends ILevelIdentifier, T> extends SkeletalAI
 	 */
 	// TODO CH Add a checkSafety argument
 	public static boolean canBeOn(IAnimate animate, int x, int y, boolean checkWalker, boolean allowLevelChange) {
-		final ILevel<IMapCell> level = animate.getLevel();
+		final ILevel<? extends ILevelIdentifier, ? extends IMapCell> level = animate.getLevel();
 		if (level == null)
 			return false;
 		final IMapCell mc = level.getMapCellAt(x, y);

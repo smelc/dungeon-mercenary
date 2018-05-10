@@ -1,6 +1,5 @@
 package com.hgames.core.level;
 
-import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
@@ -76,8 +75,8 @@ import com.hgames.lib.color.ImmutableIColor;
 import com.hgames.rhogue.Tags;
 import com.hgames.rhogue.generation.map.Dungeon;
 import com.hgames.rhogue.generation.map.DungeonSymbol;
-import com.hgames.rhogue.level.ILevel;
 import com.hgames.rhogue.level.ILevelIdentifier;
+import com.hgames.rhogue.level.SkeletalLevel;
 import com.hgames.rhogue.zone.Rectangle;
 import com.hgames.rhogue.zone.Zone;
 
@@ -95,11 +94,9 @@ import squidpony.squidmath.IRNG;
  * @see LevelExtras
  * @see LevelUtils
  */
-public final class Level<I extends ILevelIdentifier, T> implements ILevel<IMapCell>, Serializable {
+public final class Level<I extends ILevelIdentifier, T> extends SkeletalLevel<I, IMapCell> {
 
 	protected transient HColorCenter<T> colorCenter;
-
-	private final I depth;
 
 	final Dungeon dungeon;
 	/** Please don't use the public visibility */
@@ -255,8 +252,8 @@ public final class Level<I extends ILevelIdentifier, T> implements ILevel<IMapCe
 	 */
 	public Level(LevelInput<I, T> levelInput, LevelGenerator<I, T> lg, IRNG stable, IRNG detail, I depth)
 			throws UnbuildableLevel {
+		super(depth);
 		this.colorCenter = levelInput.icf;
-		this.depth = depth;
 		this.layers = levelInput.layers;
 		this.torchesRadius = lg.getTorchesRadius();
 		this.addService = new LevelAddService<I, T>(this);
@@ -755,10 +752,6 @@ public final class Level<I extends ILevelIdentifier, T> implements ILevel<IMapCe
 	/** @return The handler delegating to all "real" handlers */
 	public LevelEventHandler<I, T> getEventHandler() {
 		return eventHandler;
-	}
-
-	public I getIdentifier() {
-		return depth;
 	}
 
 	public ILevelMapService getMapService() {

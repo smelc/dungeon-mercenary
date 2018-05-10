@@ -165,7 +165,7 @@ class DMQuestGenerator<I extends ILevelIdentifier> implements IQuestGenerator<I>
 	/**
 	 * @param grandMix
 	 *            Quests planned so far.
-	 * @param depth
+	 * @param identifier
 	 * @param qk
 	 * @return Against which bound to roll {@code 0} on the random number generator.
 	 *         The smaller the more likely. 1 means 100% success.
