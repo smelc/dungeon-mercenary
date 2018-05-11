@@ -52,7 +52,7 @@ import com.hgames.core.monster.MKind;
 import com.hgames.core.monster.MoverKind;
 import com.hgames.core.pool.HPool;
 import com.hgames.core.team.Team;
-import com.hgames.core.title.Title;
+import com.hgames.core.title.HTitle;
 import com.hgames.lib.Arrays;
 import com.hgames.lib.Exceptions;
 import com.hgames.lib.GwtIncompatible;
@@ -677,7 +677,7 @@ public abstract class AIForAll<I extends ILevelIdentifier, T> extends SkeletalAI
 		final IMapCell mc = level == null ? null : level.getMapCellAt(now);
 		if (mc == null)
 			return false;
-		final Title<I> title = game.getTitle();
+		final HTitle<I> title = game.getTitle();
 		switch (title.getKind()) {
 		case DM:
 			final IntegerLevelIdentifier levelID = (IntegerLevelIdentifier) level.getIdentifier();
@@ -811,7 +811,7 @@ public abstract class AIForAll<I extends ILevelIdentifier, T> extends SkeletalAI
 			return null;
 		}
 		final MoverKind mk = animate.getMonsterKind().toMoverKind();
-		final Title<I> title = game.getTitle();
+		final HTitle<I> title = game.getTitle();
 		Boolean down_ = null;
 		switch (title.getKind()) {
 		case DM:

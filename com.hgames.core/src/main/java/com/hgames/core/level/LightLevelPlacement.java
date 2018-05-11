@@ -41,7 +41,7 @@ import com.hgames.core.level.placement.StatuePlacement;
 import com.hgames.core.level.placement.TextNotePlacement;
 import com.hgames.core.monster.MoverKind;
 import com.hgames.core.pool.HPool;
-import com.hgames.core.title.Title;
+import com.hgames.core.title.HTitle;
 import com.hgames.lib.Exceptions;
 import com.hgames.lib.collection.list.Lists;
 import com.hgames.lib.collection.multiset.EnumMultiset;
@@ -660,7 +660,7 @@ public class LightLevelPlacement<I extends ILevelIdentifier> extends SkeletalPla
 		return getRandomStartMapIterator(bound);
 	}
 
-	public boolean placeStair(Title<I> title, int x, int y, boolean upOrDown, boolean dry) {
+	public boolean placeStair(HTitle<I> title, int x, int y, boolean upOrDown, boolean dry) {
 		final IMapCell where = level.getMapCellAt(x, y);
 		if (where == null)
 			return false;

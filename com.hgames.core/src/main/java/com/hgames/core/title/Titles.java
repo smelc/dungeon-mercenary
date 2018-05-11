@@ -7,9 +7,9 @@ import com.hgames.rhogue.level.IntegerLevelIdentifier;
  */
 public class Titles {
 
-	private static final Title<IntegerLevelIdentifier> DM = new DMTitle();
+	private static final HTitle<IntegerLevelIdentifier> DM = new DMTitle();
 
-	public static /* @Nullable */ Title<?> getTitle(String acronym) {
+	public static /* @Nullable */ HTitle<?> getTitle(String acronym) {
 		if (acronym.equals(DM.getAcronym()))
 			return DM;
 		throw new IllegalStateException("Title with acronym '" + acronym + "' cannot be found");

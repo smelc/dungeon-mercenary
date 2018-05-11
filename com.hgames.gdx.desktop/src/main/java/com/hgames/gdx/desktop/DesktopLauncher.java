@@ -4,7 +4,7 @@ import com.badlogic.gdx.Files.FileType;
 import com.badlogic.gdx.backends.lwjgl.LwjglApplication;
 import com.badlogic.gdx.backends.lwjgl.LwjglApplicationConfiguration;
 import com.hgames.core.ai.AIForAll;
-import com.hgames.core.title.Title;
+import com.hgames.core.title.HTitle;
 import com.hgames.gdx.closed.AndroidOrDesktopPlatformDependent;
 import com.hgames.gdx.closed.GdxApplicationAdapter;
 import com.hgames.gdx.closed.PlatformDependent;
@@ -37,7 +37,7 @@ public class DesktopLauncher {
 			// config.height = 1280 / 2;
 			final PlatformDependent<?> ipd = new AndroidOrDesktopPlatformDependent();
 
-			final Title title = ipd.getTitle();
+			final HTitle title = ipd.getTitle();
 			final String titleName = title.getName();
 			System.out.println("Found title: " + titleName);
 			config.title = titleName;

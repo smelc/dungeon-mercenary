@@ -52,7 +52,7 @@ import com.hgames.core.move.IMoveResolution;
 import com.hgames.core.persistent.Save;
 import com.hgames.core.player.IWinOrLose;
 import com.hgames.core.title.DMTitle;
-import com.hgames.core.title.Title;
+import com.hgames.core.title.HTitle;
 import com.hgames.lib.color.IColor;
 import com.hgames.rhogue.Tags;
 import com.hgames.rhogue.game.IMessageService;
@@ -121,7 +121,7 @@ public final class GameMoveService<I extends ILevelIdentifier, T> implements IGa
 			return;
 		}
 
-		final Title<I> title = game.getTitle();
+		final HTitle<I> title = game.getTitle();
 		final boolean isLast = title.isLast(current.getIdentifier());
 
 		if (!isLast) {
@@ -178,7 +178,7 @@ public final class GameMoveService<I extends ILevelIdentifier, T> implements IGa
 	public void makeFallToNextLevel(Level<I, T> fallingFrom, Movable toAdd, Coord dest,
 			/* @Nullable */ Coord locationToRemoveFrom) throws PlayerChangeLevelException {
 		final I fallingFromID = fallingFrom.getIdentifier();
-		final Title<I> title = game.getTitle();
+		final HTitle<I> title = game.getTitle();
 		final boolean intoTheAbyss = title.isLast(fallingFromID);
 		switch (toAdd.getMovableKind()) {
 		case ANIMATE:
@@ -401,7 +401,7 @@ public final class GameMoveService<I extends ILevelIdentifier, T> implements IGa
 						element.dealDamage(FALL_DAMAGES, true);
 					final IMessageService ms = game.getMessageService();
 					final IMessages msgs = game.getMessages();
-					final Title<I> title = game.getTitle();
+					final HTitle<I> title = game.getTitle();
 					switch (title.getKind()) {
 					case DM:
 						final IntegerLevelIdentifier novelID = (IntegerLevelIdentifier) novel.getIdentifier();
@@ -423,7 +423,7 @@ public final class GameMoveService<I extends ILevelIdentifier, T> implements IGa
 			@SuppressWarnings("unchecked")
 			final Level<I, T> now = (Level<I, T>) element.getLevel();
 			I destDepth = null;
-			final Title<I> title = game.getTitle();
+			final HTitle<I> title = game.getTitle();
 			switch (title.getKind()) {
 			case DM:
 				final IntegerLevelIdentifier nowID = (IntegerLevelIdentifier) now.getIdentifier();
@@ -647,7 +647,7 @@ public final class GameMoveService<I extends ILevelIdentifier, T> implements IGa
 	 *         should add {@code addable} yourself.
 	 */
 	Level<I, T> addToNewDepth(I depth, Movable addable) {
-		final Title<I> title = game.getTitle();
+		final HTitle<I> title = game.getTitle();
 
 		if (!title.getAllLevelIDs().contains(depth))
 			/* Nothing to do, fall beyond last level */
@@ -711,7 +711,7 @@ public final class GameMoveService<I extends ILevelIdentifier, T> implements IGa
 			throws UnbuildableLevel, DeathByBeyondLastLevelException {
 		assert trigger.isPlayer();
 
-		final Title<I> title = game.getTitle();
+		final HTitle<I> title = game.getTitle();
 
 		@SuppressWarnings("unchecked")
 		final Level<I, T> current = (Level<I, T>) trigger.getLevel();

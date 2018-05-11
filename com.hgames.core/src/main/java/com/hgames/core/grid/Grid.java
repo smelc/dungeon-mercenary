@@ -21,7 +21,7 @@ import com.hgames.core.level.Level;
 import com.hgames.core.level.Level.DestroyKind;
 import com.hgames.core.level.colors.ILevelColors.Layer;
 import com.hgames.core.lighting.HLightSource;
-import com.hgames.core.title.Title;
+import com.hgames.core.title.HTitle;
 import com.hgames.lib.collection.array.ArrayBuilder;
 import com.hgames.rhogue.Tags;
 import com.hgames.rhogue.grid.SkeletalGrid;
@@ -473,7 +473,7 @@ public final class Grid<T> extends SkeletalGrid {
 	 * @param x
 	 * @param y
 	 */
-	public <I extends ILevelIdentifier> void increaseBloodSpatter(Title<I> title, I levelID, int x, int y) {
+	public <I extends ILevelIdentifier> void increaseBloodSpatter(HTitle<I> title, I levelID, int x, int y) {
 		if (0 <= x && x < map.length && 0 <= y && y < map[0].length) {
 			switch (title.getKind()) {
 			case DM:

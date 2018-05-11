@@ -12,7 +12,7 @@ import com.hgames.core.color.UndeadDesolationGridColors;
 import com.hgames.core.game.IQuestGenerator;
 import com.hgames.core.level.Level;
 import com.hgames.core.level.QuestKind;
-import com.hgames.core.title.Title;
+import com.hgames.core.title.HTitle;
 import com.hgames.lib.Exceptions;
 import com.hgames.lib.Ints;
 import com.hgames.lib.collection.multiset.EnumMultiset;
@@ -31,7 +31,7 @@ import squidpony.squidmath.IRNG;
  */
 class DMQuestGenerator<I extends ILevelIdentifier> implements IQuestGenerator<I> {
 
-	private transient Title<I> title;
+	private transient HTitle<I> title;
 
 	/** The classes of players */
 	protected final EnumMultiset<com.hgames.core.player.Class> players;
@@ -47,7 +47,7 @@ class DMQuestGenerator<I extends ILevelIdentifier> implements IQuestGenerator<I>
 	/**
 	 * @param rng
 	 */
-	public DMQuestGenerator(Title<I> title, IRNG rng, EnumMultiset<com.hgames.core.player.Class> players) {
+	public DMQuestGenerator(HTitle<I> title, IRNG rng, EnumMultiset<com.hgames.core.player.Class> players) {
 		this.title = title;
 		this.players = players;
 		this.goblinKingOrQueen = rng.nextBoolean();
@@ -87,7 +87,7 @@ class DMQuestGenerator<I extends ILevelIdentifier> implements IQuestGenerator<I>
 	}
 
 	// FIXME CH Call me
-	public void reinit(Title<I> titre) {
+	public void reinit(HTitle<I> titre) {
 		this.title = titre;
 	}
 

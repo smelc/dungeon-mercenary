@@ -5,7 +5,7 @@ import com.hgames.core.messages.Language;
 import com.hgames.core.messages.english.EnglishMessages;
 import com.hgames.core.pool.HPool;
 import com.hgames.core.title.DMTitle;
-import com.hgames.core.title.Title;
+import com.hgames.core.title.HTitle;
 import com.hgames.rhogue.Tags;
 
 import squidpony.squidmath.IRNG;
@@ -36,7 +36,7 @@ public class Global {
 
 	/** <b>No reference to this field should be added.</b> */
 	@SuppressWarnings("rawtypes")
-	public static final Title TITLE = new DMTitle();
+	public static final HTitle TITLE = new DMTitle();
 
 	/**
 	 * This field configures the instance of the game.

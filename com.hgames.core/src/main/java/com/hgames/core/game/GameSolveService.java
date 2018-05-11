@@ -20,7 +20,7 @@ import com.hgames.core.messages.IMessages;
 import com.hgames.core.monster.DeathEffectKind;
 import com.hgames.core.monster.MKind;
 import com.hgames.core.pool.HPool;
-import com.hgames.core.title.Title;
+import com.hgames.core.title.HTitle;
 import com.hgames.lib.Exceptions;
 import com.hgames.lib.collection.list.Lists;
 import com.hgames.lib.color.IColor;
@@ -88,7 +88,7 @@ class GameSolveService<I extends ILevelIdentifier, T> extends SkeletalSolver {
 		final int q = spatter.quantity;
 		if (q == 0)
 			return;
-		final Title<I> title = game.getTitle();
+		final HTitle<I> title = game.getTitle();
 		Direction d = spatter.d;
 		final IRNG detail = game.getDetailRNG();
 		if (d == null)

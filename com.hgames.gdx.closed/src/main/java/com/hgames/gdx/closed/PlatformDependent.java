@@ -19,7 +19,7 @@ import com.hgames.core.highscores.HighScores;
 import com.hgames.core.messages.Language;
 import com.hgames.core.persistent.HProperties;
 import com.hgames.core.persistent.HPropertiesKeys;
-import com.hgames.core.title.Title;
+import com.hgames.core.title.HTitle;
 import com.hgames.core.title.Titles;
 import com.hgames.gdx.closed.achievements.DesktopAchievementsAndHighScoresCenter;
 import com.hgames.gdx.closed.achievements.GameJoltAchievementsAndHighScoresCenter;
@@ -39,7 +39,7 @@ import squidpony.squidmath.IRNG;
  */
 public abstract class PlatformDependent<I extends ILevelIdentifier> implements IPlatformDependent<I> {
 
-	private final Title<I> title;
+	private final HTitle<I> title;
 	private final ILogger logger;
 
 	/** {@code null} if GameJolt's parameters weren't given at creation time */
@@ -58,7 +58,7 @@ public abstract class PlatformDependent<I extends ILevelIdentifier> implements I
 	 */
 	@SuppressWarnings("unchecked")
 	public PlatformDependent(ILogger logger) {
-		this.title = (Title<I>) Titles.getTitle(Global.TITLE_ACRONYM);
+		this.title = (HTitle<I>) Titles.getTitle(Global.TITLE_ACRONYM);
 		this.logger = logger;
 	}
 
@@ -77,7 +77,7 @@ public abstract class PlatformDependent<I extends ILevelIdentifier> implements I
 	}
 
 	@Override
-	public final Title<I> getTitle() {
+	public final HTitle<I> getTitle() {
 		return title;
 	}
 

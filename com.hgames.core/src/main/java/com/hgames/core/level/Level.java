@@ -61,7 +61,7 @@ import com.hgames.core.scheduling.MonsterTurnEvent;
 import com.hgames.core.scheduling.PoisonousAreaEvent;
 import com.hgames.core.scheduling.Scheduler;
 import com.hgames.core.team.Team;
-import com.hgames.core.title.Title;
+import com.hgames.core.title.HTitle;
 import com.hgames.lib.Exceptions;
 import com.hgames.lib.GwtIncompatible;
 import com.hgames.lib.collection.Union;
@@ -386,7 +386,7 @@ public final class Level<I extends ILevelIdentifier, T> extends SkeletalLevel<I,
 	 * @param extraItemsToPlaceRandomly
 	 *            Where to record extra items.
 	 */
-	private void createSpecialRooms(Title<I> title, LevelGenerator<I, T> lg, IRNG stable, IRNG detail,
+	private void createSpecialRooms(HTitle<I> title, LevelGenerator<I, T> lg, IRNG stable, IRNG detail,
 			final IItemGenerator<I> iig, final List<Item> items, final HPool pool, List<Zone> forbiddenZonesForItems,
 			EnumMultiset<QuestKind> questsDone, List<Item> extraItemsToPlaceRandomly) {
 		final ArrayList<SpecialRoomCreator<I, T>> srcreators = lg.getSpecialRoomCreators(getIdentifier());
@@ -1594,7 +1594,7 @@ public final class Level<I extends ILevelIdentifier, T> extends SkeletalLevel<I,
 	 */
 	// FIXME CH Could this be static ?
 	// FIXME CH Pass LevelInput ?
-	protected Grid<T> createNewMonsterLessGrid(Title<I> title, ILevelBuildingInstructions instructions,
+	protected Grid<T> createNewMonsterLessGrid(HTitle<I> title, ILevelBuildingInstructions instructions,
 			ArrayBuilder<T> ab, HPool pool, IRNG rng, IRNG detail, IGridConfiguration config, DungeonPrepper gmap,
 			double torchDistribution) {
 		final int width = getWidth();
@@ -2151,7 +2151,7 @@ public final class Level<I extends ILevelIdentifier, T> extends SkeletalLevel<I,
 	 */
 	public static class ReinitLevelInput<I extends ILevelIdentifier, T> {
 
-		public final Title<I> title;
+		public final HTitle<I> title;
 		public final Global global;
 		public final ArrayBuilder<T> ab;
 
@@ -2165,7 +2165,7 @@ public final class Level<I extends ILevelIdentifier, T> extends SkeletalLevel<I,
 		/** This array has the map's size */
 		public final T[][] array;
 
-		public ReinitLevelInput(Title<I> title, Global global, ArrayBuilder<T> ab, HColorCenter<T> icf,
+		public ReinitLevelInput(HTitle<I> title, Global global, ArrayBuilder<T> ab, HColorCenter<T> icf,
 				Layers<T> layers, T[][] array) {
 			this.title = title;
 			this.global = global;
@@ -2194,7 +2194,7 @@ public final class Level<I extends ILevelIdentifier, T> extends SkeletalLevel<I,
 		 * @param dheight
 		 *            The dungeon's height (not the viewport's one)
 		 */
-		public LevelInput(Title<I> title, Global global, ArrayBuilder<T> ab, HColorCenter<T> icf, Layers<T> layers,
+		public LevelInput(HTitle<I> title, Global global, ArrayBuilder<T> ab, HColorCenter<T> icf, Layers<T> layers,
 				int dwidth, int dheight, /* @Nullable */ ILevelBuildingInstructions instructions) {
 			super(title, global, ab, icf, layers, ab.build(dwidth, dheight, false));
 			this.instructions = instructions;

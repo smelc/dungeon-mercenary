@@ -10,7 +10,7 @@ import com.hgames.core.level.specialroom.statues.CrackingStatueRoomCreator;
 import com.hgames.core.level.specialroom.statuesguardeditem.StatuesGuardedItemCreator;
 import com.hgames.core.level.specialroom.treasurechoiceroom.TreasureChoiceRoomCreator;
 import com.hgames.core.level.specialroom.vampirecross.VampireCrossRoomCreator;
-import com.hgames.core.title.Title;
+import com.hgames.core.title.HTitle;
 import com.hgames.lib.Exceptions;
 import com.hgames.rhogue.level.ILevelIdentifier;
 import com.hgames.rhogue.level.IntegerLevelIdentifier;
@@ -31,7 +31,7 @@ public enum SpecialRoomKind {
 	/** Room where 4 statues are around a special weapon */
 	STATUES_GUARDED_WEAPON, VAMPIRE_CROSS;
 
-	public <I extends ILevelIdentifier, T> /* @Nullable */ SpecialRoomCreator<I, T> toSpecialRoomCreator(Title<I> title,
+	public <I extends ILevelIdentifier, T> /* @Nullable */ SpecialRoomCreator<I, T> toSpecialRoomCreator(HTitle<I> title,
 			QuestKind quest, I depth) {
 		switch (this) {
 		case ASSASSIN_CORRIDOR:

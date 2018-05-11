@@ -23,7 +23,7 @@ import com.hgames.core.persistent.Save;
 import com.hgames.core.player.IWinOrLose;
 import com.hgames.core.player.PlayerInput;
 import com.hgames.core.player.PlayerState;
-import com.hgames.core.title.Title;
+import com.hgames.core.title.HTitle;
 import com.hgames.gdx.closed.AnywhereInputProcessor;
 import com.hgames.gdx.closed.ColorArrayBuilder;
 import com.hgames.gdx.closed.GDXGame;
@@ -74,7 +74,7 @@ public class GameScreen<I extends ILevelIdentifier> extends AbstractScreen<I, Co
 	 * @param clazz
 	 *            The class to use. Only null when {@code save} is not null.
 	 */
-	public GameScreen(Title<I> title, ScreenInput<I, Color> si, /* @Nullable */Save<I, Color> save,
+	public GameScreen(HTitle<I> title, ScreenInput<I, Color> si, /* @Nullable */Save<I, Color> save,
 			/* @Nullable */ List<PlayerInput> players) {
 		super(si);
 

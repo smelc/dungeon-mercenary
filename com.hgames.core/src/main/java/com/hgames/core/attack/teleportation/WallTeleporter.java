@@ -25,7 +25,7 @@ import com.hgames.core.level.Level;
 import com.hgames.core.level.Level.DestroyKind;
 import com.hgames.core.level.LightLevelPlacement;
 import com.hgames.core.messages.IMessages;
-import com.hgames.core.title.Title;
+import com.hgames.core.title.HTitle;
 import com.hgames.rhogue.Tags;
 import com.hgames.rhogue.level.ILevelIdentifier;
 
@@ -144,7 +144,7 @@ public class WallTeleporter<I extends ILevelIdentifier, T> extends ThingTeleport
 		}
 		case STAIR: {
 			final Boolean upOrDown = level.isStartOrExit(srcCoord);
-			final Title<I> title = game.getTitle();
+			final HTitle<I> title = game.getTitle();
 			final boolean works = upOrDown != null
 					&& placement.placeStair(title, destCoord.x, destCoord.y, upOrDown.booleanValue(), true);
 			if (works) {

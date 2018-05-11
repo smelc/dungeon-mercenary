@@ -18,7 +18,7 @@ import com.hgames.core.monster.HMonstersGenerator;
 import com.hgames.core.monster.MKind;
 import com.hgames.core.persistent.ITextMapsInAssetsLoader;
 import com.hgames.core.pool.HPool;
-import com.hgames.core.title.Title;
+import com.hgames.core.title.HTitle;
 import com.hgames.lib.collection.multiset.EnumMultiset;
 import com.hgames.rhogue.level.ILevelIdentifier;
 
@@ -34,7 +34,7 @@ import squidpony.squidmath.IRNG;
  */
 public interface LevelGenerator<I extends ILevelIdentifier, T> extends Serializable {
 
-	public void reinit(Title<I> title, ITextMapsInAssetsLoader textMaploader, IRNG stable);
+	public void reinit(HTitle<I> title, ITextMapsInAssetsLoader textMaploader, IRNG stable);
 
 	/** A debug-only method */
 	public boolean isInitialized();

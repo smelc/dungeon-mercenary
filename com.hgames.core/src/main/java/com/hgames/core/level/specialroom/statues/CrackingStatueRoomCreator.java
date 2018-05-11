@@ -33,7 +33,7 @@ import com.hgames.core.monster.MKind;
 import com.hgames.core.monster.MonstersFactory;
 import com.hgames.core.pool.HPool;
 import com.hgames.core.team.Team;
-import com.hgames.core.title.Title;
+import com.hgames.core.title.HTitle;
 import com.hgames.lib.Exceptions;
 import com.hgames.lib.Ints;
 import com.hgames.lib.collection.list.Lists;
@@ -475,7 +475,7 @@ public class CrackingStatueRoomCreator<I extends ILevelIdentifier, T> extends Ab
 	}
 
 	@SuppressWarnings("unchecked")
-	private I getDepthToPickMonsterFrom(Title<I> title, IRNG stable, I depth_) {
+	private I getDepthToPickMonsterFrom(HTitle<I> title, IRNG stable, I depth_) {
 		switch (title.getKind()) {
 		case DM:
 			final int depth = ((IntegerLevelIdentifier) depth_).getDepth().intValue();

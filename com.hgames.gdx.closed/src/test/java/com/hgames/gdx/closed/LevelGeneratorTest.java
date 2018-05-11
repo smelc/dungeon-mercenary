@@ -25,7 +25,7 @@ import com.hgames.core.monster.MKind;
 import com.hgames.core.persistent.ITextMapsInAssetsLoader;
 import com.hgames.core.pool.HPool;
 import com.hgames.core.title.DMTitle;
-import com.hgames.core.title.Title;
+import com.hgames.core.title.HTitle;
 import com.hgames.gdx.closed.assets.HAssetManager;
 import com.hgames.gdx.closed.assets.TextMapsInAssetsLoader;
 import com.hgames.gdx.closed.color.ColorCenter;
@@ -109,7 +109,7 @@ public class LevelGeneratorTest {
 		classes.add(com.hgames.core.player.Class.BARBARIAN);
 		final HAssetManager assetManager = new HAssetManager();
 		final ITextMapsInAssetsLoader assetLoader = new TextMapsInAssetsLoader(assetManager);
-		final Title<IntegerLevelIdentifier> title = DMTitle.INSTANCE;
+		final HTitle<IntegerLevelIdentifier> title = DMTitle.INSTANCE;
 		final LevelGenerator<IntegerLevelIdentifier, Color> lg = new DMLevelGenerator<IntegerLevelIdentifier, Color>(
 				title, assetLoader, stable, classes, headless);
 		final HPool pool = new HPoolImpl();
@@ -177,7 +177,7 @@ public class LevelGeneratorTest {
 		failuresTracker[1] += nbTrials;
 	}
 
-	private static <I extends ILevelIdentifier, T> Level<I, T> buildLevel(Title<I> title, Global global, IRNG stable,
+	private static <I extends ILevelIdentifier, T> Level<I, T> buildLevel(HTitle<I> title, Global global, IRNG stable,
 			IRNG detail, ArrayBuilder<T> ab, HColorCenter<T> hcc, LevelGenerator<I, T> lg, I depth,
 			EnumMap<QuestKind, int[]> questsTracker) throws UnbuildableLevel {
 		final IQuestGenerator<I> qgen = lg.getQuestGenerator();

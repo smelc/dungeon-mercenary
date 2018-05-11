@@ -38,7 +38,7 @@ import com.hgames.core.monster.MKind;
 import com.hgames.core.monster.MonstersFactory;
 import com.hgames.core.monster.MoverKind;
 import com.hgames.core.team.Team;
-import com.hgames.core.title.Title;
+import com.hgames.core.title.HTitle;
 import com.hgames.lib.Arrays;
 import com.hgames.lib.Exceptions;
 import com.hgames.lib.collection.list.Lists;
@@ -494,7 +494,7 @@ public final class StatuesGuardedItemCreator<I extends ILevelIdentifier, T> exte
 		final IRNG stable = input.getStableRNG();
 		List<IMonstersGenerator<MKind, IAnimate>> generators = null;
 		{
-			final Title<I> title = input.getTitle();
+			final HTitle<I> title = input.getTitle();
 			switch (title.getKind()) {
 			case DM:
 				final int levelDepth = ((IntegerLevelIdentifier) input.getLevel().getIdentifier()).getDepth()

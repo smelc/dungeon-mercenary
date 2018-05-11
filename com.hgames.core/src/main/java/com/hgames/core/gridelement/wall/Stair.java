@@ -7,7 +7,7 @@ import com.hgames.core.gridelement.CellDrawingConfiguration;
 import com.hgames.core.gridelement.IMapCell.Wall;
 import com.hgames.core.level.Level;
 import com.hgames.core.monster.IGuardable;
-import com.hgames.core.title.Title;
+import com.hgames.core.title.HTitle;
 import com.hgames.rhogue.generation.map.DungeonSymbol;
 import com.hgames.rhogue.level.ILevelIdentifier;
 import com.hgames.rhogue.level.IntegerLevelIdentifier;
@@ -85,7 +85,7 @@ public final class Stair extends Wall {
 	public enum StairKind {
 		ARCH, DOWN, UP, ESCAPE;
 
-		public static <I extends ILevelIdentifier> StairKind of(Title<I> title, boolean upOrDown, I depth_) {
+		public static <I extends ILevelIdentifier> StairKind of(HTitle<I> title, boolean upOrDown, I depth_) {
 			switch (title.getKind()) {
 			case DM:
 				final int depth = ((IntegerLevelIdentifier) depth_).getDepth().intValue();

@@ -1,16 +1,16 @@
 package com.hgames.core.title;
 
 import java.util.Collection;
-import java.util.List;
 
 import com.hgames.rhogue.level.ILevelIdentifier;
+import com.hgames.rhogue.title.Title;
 
 /**
  * @author smelC
  * 
  * @param <I>
  */
-public interface Title<I extends ILevelIdentifier> {
+public interface HTitle<I extends ILevelIdentifier> extends Title<I> {
 
 	/**
 	 * Adds to {@code acc} all identifiers of levels that are connected to
@@ -21,19 +21,9 @@ public interface Title<I extends ILevelIdentifier> {
 	 */
 	public void addConnections(I levelID, Collection<I> acc);
 
-	/**
-	 * @param levelID
-	 * @return Whether such a level exists
-	 */
-	public boolean exists(I levelID);
-
-	public List<I> getAllLevelIDs();
-
 	public I getFirst();
 
 	public TitleKind getKind();
-
-	public String getName();
 
 	/**
 	 * @param levelID
@@ -41,12 +31,6 @@ public interface Title<I extends ILevelIdentifier> {
 	 */
 	// FIXME CH Remove me
 	public /* @Nullable */ I getNext(I levelID);
-
-	/**
-	 * @return The game's acronym, such as "dm". May be used in filepaths so avoid
-	 *         fancy stuff.
-	 */
-	public String getAcronym();
 
 	/**
 	 * @param levelID1

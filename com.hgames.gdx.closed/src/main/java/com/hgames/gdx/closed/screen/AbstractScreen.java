@@ -8,7 +8,7 @@ import com.hgames.core.Utils;
 import com.hgames.core.color.HColorCenter;
 import com.hgames.core.persistent.HProperties;
 import com.hgames.core.persistent.HPropertiesKeys;
-import com.hgames.core.title.Title;
+import com.hgames.core.title.HTitle;
 import com.hgames.gdx.closed.HPanelBuilder;
 import com.hgames.gdx.closed.HPoolImpl;
 import com.hgames.gdx.closed.IPlatformDependent;
@@ -116,7 +116,7 @@ public abstract class AbstractScreen<I extends ILevelIdentifier, T extends Color
 		return ipd;
 	}
 
-	public Title<I> getTitle() {
+	public HTitle<I> getTitle() {
 		return ipd.getTitle();
 	}
 

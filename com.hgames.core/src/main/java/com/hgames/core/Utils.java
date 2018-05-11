@@ -12,7 +12,7 @@ import java.util.Queue;
 
 import com.hgames.core.color.HColorCenter;
 import com.hgames.core.gridelement.IMapCell;
-import com.hgames.core.title.Title;
+import com.hgames.core.title.HTitle;
 import com.hgames.lib.Exceptions;
 import com.hgames.lib.collection.pair.Pair;
 
@@ -141,7 +141,7 @@ public class Utils {
 		return new IllegalStateException("Unmatched value: " + mc.getMapCellKind());
 	}
 
-	public static IllegalStateException newUnmatchedTitle(Title<?> title) {
+	public static IllegalStateException newUnmatchedTitle(HTitle<?> title) {
 		return Exceptions.newUnmatchedISE(title.getKind());
 	}
 

@@ -78,7 +78,7 @@ import com.hgames.core.player.PrePlayerTurn;
 import com.hgames.core.scheduling.IEvent;
 import com.hgames.core.scheduling.Scheduler;
 import com.hgames.core.team.Team;
-import com.hgames.core.title.Title;
+import com.hgames.core.title.HTitle;
 import com.hgames.lib.collection.array.ArrayBuilder;
 import com.hgames.lib.collection.list.Lists;
 import com.hgames.lib.color.IColor;
@@ -1141,7 +1141,7 @@ public abstract class Game<I extends ILevelIdentifier, T> extends IGame.Skeletal
 	 */
 	public static class GameInput<I extends ILevelIdentifier, T> {
 
-		public final Title<I> title;
+		public final HTitle<I> title;
 		public final IRNG stable;
 		public final Global global;
 		/** The total size of the screen, in pixels */
@@ -1158,7 +1158,7 @@ public abstract class Game<I extends ILevelIdentifier, T> extends IGame.Skeletal
 		public /* @Nullable */ final List<PlayerInput> players;
 		public final boolean headless;
 
-		public GameInput(Title<I> title, IRNG stable, Global global, Coord screenSize, int desiredMapCellSize,
+		public GameInput(HTitle<I> title, IRNG stable, Global global, Coord screenSize, int desiredMapCellSize,
 				ArrayBuilder<T> ab, HColorCenter<T> icf, LevelGenerator<I, T> lg, ITextMapsInAssetsLoader textMaploader,
 				AchievementsAndHighScoresCenter ac, /* @Nullable */ List<PlayerInput> players, boolean headless) {
 			this.title = title;

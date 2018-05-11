@@ -31,7 +31,7 @@ import com.hgames.core.player.PlayerInput;
 import com.hgames.core.player.PlayerState;
 import com.hgames.core.pool.HPool;
 import com.hgames.core.scheduling.Scheduler;
-import com.hgames.core.title.Title;
+import com.hgames.core.title.HTitle;
 import com.hgames.rhogue.Tags;
 import com.hgames.rhogue.level.ILevelIdentifier;
 
@@ -94,7 +94,7 @@ public interface IGame<I extends ILevelIdentifier, T> extends com.hgames.rhogue.
 
 	public HPool getPool();
 
-	public Title<I> getTitle();
+	public HTitle<I> getTitle();
 
 	public AchievementsAndHighScoresCenter getAchievementsCenter();
 
@@ -223,7 +223,7 @@ public interface IGame<I extends ILevelIdentifier, T> extends com.hgames.rhogue.
 	 */
 	public static abstract class SkeletalGame<I extends ILevelIdentifier, T> implements IGame<I, T> {
 
-		protected final Title<I> title;
+		protected final HTitle<I> title;
 		protected final Scheduler scheduler;
 		protected List<Runnable> enqueuedChangeLevelRunnable;
 
@@ -237,7 +237,7 @@ public interface IGame<I extends ILevelIdentifier, T> extends com.hgames.rhogue.
 		 * @param save
 		 *            Null when creating a fresh game.
 		 */
-		protected SkeletalGame(Title<I> title, Scheduler scheduler, IRNG stable,
+		protected SkeletalGame(HTitle<I> title, Scheduler scheduler, IRNG stable,
 				/* @Nullable */ List<PlayerInput> players, /* @Nullable */ Map<IAnimate, PlayerState> save) {
 			this.title = title;
 			assert (players == null) != (save == null);
@@ -314,7 +314,8 @@ public interface IGame<I extends ILevelIdentifier, T> extends com.hgames.rhogue.
 
 		public abstract /* @Nullable */ Coord getStatusPanelHighlight();
 
-		public final Title<I> getTitle() {
+		@Override
+		public final HTitle<I> getTitle() {
 			return title;
 		}
 	}

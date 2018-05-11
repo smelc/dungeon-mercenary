@@ -71,7 +71,7 @@ import com.hgames.core.monster.mkinds.SpiderKind;
 import com.hgames.core.monster.mkinds.TotemKind;
 import com.hgames.core.team.Team;
 import com.hgames.core.title.DMTitle;
-import com.hgames.core.title.Title;
+import com.hgames.core.title.HTitle;
 import com.hgames.lib.Exceptions;
 import com.hgames.lib.collection.list.Lists;
 import com.hgames.lib.collection.multiset.EnumMultiset;
@@ -191,7 +191,7 @@ public class DMNewNewMonsterGenerator<I extends ILevelIdentifier> implements HMo
 		SMALL_SPIDERS = or(smallSpiders.toArray(new MKind[smallSpiders.size()]));
 	}
 
-	protected transient Title<I> title;
+	protected transient HTitle<I> title;
 
 	protected final EnumMultiset<MKind> generateds;
 	/**
@@ -209,7 +209,7 @@ public class DMNewNewMonsterGenerator<I extends ILevelIdentifier> implements HMo
 
 	private static final long serialVersionUID = -2192333840171035791L;
 
-	public DMNewNewMonsterGenerator(Title<I> title, IRNG stable) {
+	public DMNewNewMonsterGenerator(HTitle<I> title, IRNG stable) {
 		this.title = title;
 		this.generateds = EnumMultiset.noneOf(MKind.class);
 		this.sleepers = EnumMultiset.noneOf(MKind.class);
@@ -223,7 +223,7 @@ public class DMNewNewMonsterGenerator<I extends ILevelIdentifier> implements HMo
 	 * 
 	 * @param titre
 	 */
-	public void reinit(Title<I> titre) {
+	public void reinit(HTitle<I> titre) {
 		this.title = titre;
 	}
 

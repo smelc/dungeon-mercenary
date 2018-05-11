@@ -3,13 +3,13 @@ package com.hgames.core.title;
 import com.hgames.rhogue.level.ILevelIdentifier;
 
 /**
- * A skeletal implementation of {@link Title}.
+ * A skeletal implementation of {@link HTitle}.
  * 
  * @author smelC
  *
  * @param <I>
  */
-public abstract class SkeletalTitle<I extends ILevelIdentifier> implements Title<I> {
+public abstract class SkeletalTitle<I extends ILevelIdentifier> implements HTitle<I> {
 
 	@Override
 	public boolean isBefore(I levelID1, I levelID2) {

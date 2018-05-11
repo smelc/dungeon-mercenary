@@ -20,7 +20,7 @@ import com.hgames.core.level.LightLevelPlacement;
 import com.hgames.core.monster.HMonstersGenerator;
 import com.hgames.core.monster.MonstersFactory;
 import com.hgames.core.pool.HPool;
-import com.hgames.core.title.Title;
+import com.hgames.core.title.HTitle;
 import com.hgames.rhogue.level.ILevelIdentifier;
 import com.hgames.rhogue.zone.Zone;
 import com.hgames.rhogue.zone.Zones;
@@ -33,7 +33,7 @@ import squidpony.squidmath.IRNG;
  */
 public final class SpecialRoomCreatorInput<I extends ILevelIdentifier> {
 
-	private final Title<I> title;
+	private final HTitle<I> title;
 	private final HPool pool;
 
 	private final LevelGenerator<I, ?> lg;
@@ -66,7 +66,7 @@ public final class SpecialRoomCreatorInput<I extends ILevelIdentifier> {
 	 *            implementors should likely hit this list from the end. This list
 	 *            should be muted when an item is consumed.
 	 */
-	public SpecialRoomCreatorInput(Title<I> title, HPool pool, LevelGenerator<I, ?> lg, IItemGenerator<I> iig,
+	public SpecialRoomCreatorInput(HTitle<I> title, HPool pool, LevelGenerator<I, ?> lg, IItemGenerator<I> iig,
 			IRNG stable, IRNG detail,
 			Level<I, ?> level, Set<Coord> pathBetweenStairs, AvailableZones availables, List<Item> items,
 			/* @Nullable */ EnumMap<SpecialRoomKind, ? extends List<? extends SpecialRoomCreatorResult<I, ?>>> generateds) {
@@ -133,7 +133,7 @@ public final class SpecialRoomCreatorInput<I extends ILevelIdentifier> {
 		return stable;
 	}
 
-	public Title<I> getTitle() {
+	public HTitle<I> getTitle() {
 		return title;
 	}
 

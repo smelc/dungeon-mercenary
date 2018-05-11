@@ -51,7 +51,7 @@ import com.hgames.core.monster.MonstersFactory;
 import com.hgames.core.persistent.ITextMapsInAssetsLoader;
 import com.hgames.core.pool.HPool;
 import com.hgames.core.team.Team;
-import com.hgames.core.title.Title;
+import com.hgames.core.title.HTitle;
 import com.hgames.lib.Exceptions;
 import com.hgames.lib.Ints;
 import com.hgames.lib.collection.list.Lists;
@@ -81,7 +81,7 @@ import squidpony.squidmath.IRNG;
  */
 public class DMLevelGenerator<I extends ILevelIdentifier, T> implements LevelGenerator<I, T> {
 
-	protected transient Title<I> title;
+	protected transient HTitle<I> title;
 	protected transient ITextMapsInAssetsLoader assetLoader;
 	protected transient IRNG stable;
 	protected transient MonstersFactory mf;
@@ -115,7 +115,7 @@ public class DMLevelGenerator<I extends ILevelIdentifier, T> implements LevelGen
 	 * @param headless
 	 *            Give {@code false} to avoid requiring a working AssetLoader.
 	 */
-	public DMLevelGenerator(Title<I> title, ITextMapsInAssetsLoader assetLoader, IRNG stable,
+	public DMLevelGenerator(HTitle<I> title, ITextMapsInAssetsLoader assetLoader, IRNG stable,
 			EnumMultiset<com.hgames.core.player.Class> players, boolean headless) {
 		reinit(title, assetLoader, stable);
 		/* 1/8 chance */
@@ -132,7 +132,7 @@ public class DMLevelGenerator<I extends ILevelIdentifier, T> implements LevelGen
 	}
 
 	@Override
-	public void reinit(Title<I> titre, ITextMapsInAssetsLoader assetLoaderToUse, IRNG stableToUse) {
+	public void reinit(HTitle<I> titre, ITextMapsInAssetsLoader assetLoaderToUse, IRNG stableToUse) {
 		this.title = titre;
 		this.assetLoader = assetLoaderToUse;
 		this.stable = stableToUse;

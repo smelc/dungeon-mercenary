@@ -19,7 +19,7 @@ import com.hgames.core.level.Level;
 import com.hgames.core.level.LevelGenerator;
 import com.hgames.core.level.specialroom.SpecialRoomCreator;
 import com.hgames.core.title.DMTitle;
-import com.hgames.core.title.Title;
+import com.hgames.core.title.HTitle;
 import com.hgames.lib.collection.multiset.EnumMultiset;
 import com.hgames.lib.color.IColor;
 import com.hgames.rhogue.Tags;
@@ -34,7 +34,7 @@ import squidpony.squidmath.IRNG;
  */
 final class DMItemGenerator<I extends ILevelIdentifier> extends IItemGenerator.Skeleton<I> {
 
-	protected transient Title<I> title;
+	protected transient HTitle<I> title;
 
 	protected final EnumFloatMap<ItemKind> counts = EnumFloatMap.noneOf(ItemKind.class);
 	/**
@@ -47,12 +47,12 @@ final class DMItemGenerator<I extends ILevelIdentifier> extends IItemGenerator.S
 
 	private static final long serialVersionUID = 5431980914744645907L;
 
-	public DMItemGenerator(Title<I> title) {
+	public DMItemGenerator(HTitle<I> title) {
 		this.title = title;
 	}
 
 	// FIXME CH CALL ME
-	public void init(Title<I> titre) {
+	public void init(HTitle<I> titre) {
 		this.title = titre;
 	}
 
@@ -327,7 +327,7 @@ final class DMItemGenerator<I extends ILevelIdentifier> extends IItemGenerator.S
 	}
 
 	public static void main(String[] args) {
-		final Title<IntegerLevelIdentifier> dm = DMTitle.INSTANCE;
+		final HTitle<IntegerLevelIdentifier> dm = DMTitle.INSTANCE;
 		System.out.println("About to generate items until depth " + Level.MAX_DEPTH);
 		final DMItemGenerator<IntegerLevelIdentifier> igen = new DMItemGenerator<IntegerLevelIdentifier>(dm);
 		final IRNG stable = new DefaultRNG();

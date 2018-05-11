@@ -9,14 +9,14 @@ import com.hgames.lib.Ints;
 import com.hgames.rhogue.level.IntegerLevelIdentifier;
 
 /**
- * The implementation of {@link Title} for Dungeon Mercenary.
+ * The implementation of {@link HTitle} for Dungeon Mercenary.
  * 
  * @author smelC
  */
 public class DMTitle extends SkeletalTitle<IntegerLevelIdentifier> {
 
 	/** Please don't add references to me, except if you mark then (UNSAFE-LID) */
-	public static final Title<IntegerLevelIdentifier> INSTANCE = new DMTitle();
+	public static final HTitle<IntegerLevelIdentifier> INSTANCE = new DMTitle();
 
 	private final List<IntegerLevelIdentifier> allLevelIDs;
 

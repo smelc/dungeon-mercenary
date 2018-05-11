@@ -16,10 +16,10 @@ import com.hgames.gdx.closed.PlatformDependent;
  */
 public class DesktopAchievementsAndHighScoresCenter implements AchievementsAndHighScoresCenter {
 
-	protected final PlatformDependent iph;
+	protected final PlatformDependent<?> iph;
 	protected /* @Nullable */ AchievementsRecordingHandler handler;
 
-	public DesktopAchievementsAndHighScoresCenter(PlatformDependent iph) {
+	public DesktopAchievementsAndHighScoresCenter(PlatformDependent<?> iph) {
 		this.iph = iph;
 	}
 

@@ -6,7 +6,7 @@ import com.badlogic.gdx.graphics.Color;
 import com.hgames.core.achievements.AchievementsAndHighScoresCenter;
 import com.hgames.core.persistent.IPlatformHandler;
 import com.hgames.core.persistent.Save;
-import com.hgames.core.title.Title;
+import com.hgames.core.title.HTitle;
 import com.hgames.gdx.gamejolt.GdxGameJolt;
 import com.hgames.rhogue.level.ILevelIdentifier;
 
@@ -20,7 +20,7 @@ import squidpony.squidmath.IRNG;
  */
 public interface IPlatformDependent<I extends ILevelIdentifier> extends IPlatformHandler {
 
-	public Title<I> getTitle();
+	public HTitle<I> getTitle();
 
 	public IRNG newRNG();
 

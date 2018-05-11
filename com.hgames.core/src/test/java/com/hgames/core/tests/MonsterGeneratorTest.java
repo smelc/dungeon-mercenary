@@ -15,7 +15,7 @@ import com.hgames.core.messages.english.EnglishMessages;
 import com.hgames.core.monster.MKind;
 import com.hgames.core.monster.MonstersFactory;
 import com.hgames.core.title.DMTitle;
-import com.hgames.core.title.Title;
+import com.hgames.core.title.HTitle;
 import com.hgames.lib.collection.multiset.EnumMultiset;
 import com.hgames.rhogue.generation.monsters.generator.IMonstersGenerator;
 import com.hgames.rhogue.level.IntegerLevelIdentifier;
@@ -44,7 +44,7 @@ public class MonsterGeneratorTest {
 
 	private static void generateMonsters(String indent, IMessages msgs, int seed, int depth, boolean old,
 			boolean new_) {
-		final Title<IntegerLevelIdentifier> title = DMTitle.INSTANCE;
+		final HTitle<IntegerLevelIdentifier> title = DMTitle.INSTANCE;
 		final IRNG rng = new DefaultRNG(seed);
 		final MonstersFactory mf = MonstersFactory.get();
 

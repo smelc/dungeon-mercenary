@@ -10,6 +10,13 @@ import squidpony.squidmath.Coord;
  */
 public interface BombOrBarrel extends IAttacker {
 
+	/** @return The kind of {@code this}, never null */
+	public BombKind getBombKind();
+
+	public Coord getPlantPosition();
+
+	public int getRemaining();
+
 	public boolean isActivated();
 
 	/**
@@ -18,15 +25,6 @@ public interface BombOrBarrel extends IAttacker {
 	 */
 	public boolean isBombOrIsBarrel();
 
-	public Coord getPlantPosition();
-
-	public int getRemaining();
-
 	public void tick();
-
-	/** @return The kind of {@code this}, never null */
-	public BombKind getBombKind();
-
-	public Coord toCoord();
 
 }
