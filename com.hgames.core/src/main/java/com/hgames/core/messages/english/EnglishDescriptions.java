@@ -57,6 +57,7 @@ import com.hgames.core.move.MoveOption;
 import com.hgames.lib.color.IColor;
 import com.hgames.lib.color.ImmutableIColor;
 import com.hgames.rhogue.Tags;
+import com.hgames.rhogue.level.ILevelIdentifier;
 
 import squidpony.ColoredStringList;
 import squidpony.panel.IColoredString;
@@ -733,9 +734,9 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 		final ColoredStringList<IColor> buf = ColoredStringList.create();
 		switch (mi.getMiscItemKind()) {
 		case KEY:
-			final Key key = (Key) mi;
+			final Key<? extends ILevelIdentifier> key = (Key<?>) mi;
 			buf.addText("A key to a door on level ");
-			buf.addColoredText(String.valueOf(key.getLevel()), POSITIVE);
+			buf.addColoredText(messages.presentLevelIdentifier(key.getLevel()), POSITIVE);
 			buf.addText(".");
 			break;
 		}

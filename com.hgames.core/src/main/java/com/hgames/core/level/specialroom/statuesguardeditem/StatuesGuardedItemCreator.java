@@ -85,7 +85,7 @@ public final class StatuesGuardedItemCreator<I extends ILevelIdentifier, T> exte
 		this.sgik = sgik;
 	}
 
-	public static <I extends ILevelIdentifier, T> StatuesGuardedItemCreator<I, T> createForGuardingKey(Key key) {
+	public static <I extends ILevelIdentifier, T> StatuesGuardedItemCreator<I, T> createForGuardingKey(Key<I> key) {
 		final StatuesGuardedItemCreator<I, T> result = new StatuesGuardedItemCreator<>(
 				StatuesGuardedItemKind.KEY_TO_TREASURE_ROOM);
 		result.reward = key;

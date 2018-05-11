@@ -520,6 +520,8 @@ public interface IMessages extends com.hgames.rhogue.messages.IMessages {
 	 */
 	public String presentMonsterKind(MKind mkind);
 
+	public <I extends ILevelIdentifier> String presentLevelIdentifier(I levelID);
+
 	public String presentPotionActionKind(PotionActionKind pak);
 
 	public String presentRingActionKind(RingActionKind k);

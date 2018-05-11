@@ -45,7 +45,7 @@ public final class PrisonerRoomCreator<I extends ILevelIdentifier, T> extends Ab
 	public static final int MIN_SIDE_SIZE = 3;
 	public static final int MAX_SIDE_SIZE = 4;
 
-	private /* @Nullable */ Key key;
+	private /* @Nullable */ Key<I> key;
 
 	@Override
 	public QuestKind getQuestKind() {
@@ -136,7 +136,7 @@ public final class PrisonerRoomCreator<I extends ILevelIdentifier, T> extends Ab
 		 * with modifications.
 		 */
 
-		key = new Key(level.getIdentifier());
+		key = new Key<I>(level.getIdentifier());
 		doorToLock.setKey(key);
 
 		final SpecialRoomCreatorResult<I, T> result = new SpecialRoomCreatorResult<I, T>(zone, true, false, null, null);

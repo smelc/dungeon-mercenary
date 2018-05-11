@@ -480,7 +480,7 @@ public abstract class Game<I extends ILevelIdentifier, T> extends IGame.Skeletal
 				return;
 			if (!dry) {
 				final IDoor door = floor.getDoor();
-				final Key key = door.getKey();
+				final Key<?> key = door.getKey();
 				element.getInventory().removeNonStackable(key);
 				assert current.equals(element.getLevel());
 				if (current.getFovService().visibleByPlayersFOV(element.toCoord()))

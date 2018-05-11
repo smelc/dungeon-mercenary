@@ -2097,6 +2097,17 @@ public final class EnglishMessages extends MessagesSkeleton {
 	}
 
 	@Override
+	public <I extends ILevelIdentifier> String presentLevelIdentifier(I levelID) {
+		if (levelID instanceof IntegerLevelIdentifier) {
+			final IntegerLevelIdentifier intID = (IntegerLevelIdentifier) levelID;
+			return intID.getDepth().toString();
+		} else {
+			Global.errLog(Tags.MESSAGES, "Unhandled " + ILevelIdentifier.class.getSimpleName() + ": " + levelID);
+			return levelID.toString();
+		}
+	}
+
+	@Override
 	public String presentPotionActionKind(PotionActionKind pak) {
 		switch (pak) {
 		case DRINK:
@@ -2359,8 +2370,8 @@ public final class EnglishMessages extends MessagesSkeleton {
 		final MiscItemKind k = mi.getMiscItemKind();
 		switch (k) {
 		case KEY:
-			final Key key = (Key) mi;
-			return "A key from level " + key.getLevel();
+			final Key<? extends ILevelIdentifier> key = (Key<?>) mi;
+			return "A key from level " + presentLevelIdentifier(key.getLevel());
 		}
 		throw Exceptions.newUnmatchedISE(k);
 	}

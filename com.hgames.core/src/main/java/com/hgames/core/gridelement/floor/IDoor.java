@@ -19,7 +19,7 @@ import com.hgames.core.status.BurntKind;
 public interface IDoor extends Burnable, IFloorFeature, Fiddled, Serializable {
 
 	/** @return The key that opens this door, if any. */
-	public /* @Nullable */ Key getKey();
+	public /* @Nullable */ Key<?> getKey();
 
 	/**
 	 * @param inventory
@@ -35,18 +35,18 @@ public interface IDoor extends Burnable, IFloorFeature, Fiddled, Serializable {
 	public boolean requiresKey();
 
 	/** @return Sets the key to open the door, or make it unlock (pass null) */
-	public void setKey(/* @Nullable */ Key key);
+	public void setKey(/* @Nullable */ Key<?> key);
 
 	/**
 	 * @author smelC
 	 */
 	public static final class Impl implements IDoor {
 
-		protected /* @Nullable */ Key required;
+		protected /* @Nullable */ Key<?> required;
 
 		private static final long serialVersionUID = 65495082344477697L;
 
-		public Impl(/* @Nullable */ Key required) {
+		public Impl(/* @Nullable */ Key<?> required) {
 			this.required = required;
 		}
 
@@ -61,7 +61,7 @@ public interface IDoor extends Burnable, IFloorFeature, Fiddled, Serializable {
 		}
 
 		@Override
-		public Key getKey() {
+		public Key<?> getKey() {
 			return required;
 		}
 
@@ -81,7 +81,7 @@ public interface IDoor extends Burnable, IFloorFeature, Fiddled, Serializable {
 		}
 
 		@Override
-		public void setKey(/* @Nullable */ Key key) {
+		public void setKey(/* @Nullable */ Key<?> key) {
 			this.required = key;
 		}
 

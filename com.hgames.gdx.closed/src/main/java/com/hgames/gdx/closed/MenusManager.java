@@ -731,7 +731,10 @@ public class MenusManager<I extends ILevelIdentifier> implements IGameMenusManag
 			final MiscItem mi = (MiscItem) item;
 			switch (mi.getMiscItemKind()) {
 			case KEY:
-				return new KeyItemPanel<I>(game, player, (Key) mi, openInventoryPanelOnCancel);
+				final Key<?> key = (Key<?>) mi;
+				@SuppressWarnings("unchecked")
+				final Key<I> ikey = (Key<I>) key;
+				return new KeyItemPanel<I>(game, player, ikey, openInventoryPanelOnCancel);
 			}
 			throw Exceptions.newUnmatchedISE(mi.getMiscItemKind());
 		case POTION:

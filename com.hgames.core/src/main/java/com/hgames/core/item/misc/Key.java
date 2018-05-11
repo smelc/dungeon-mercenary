@@ -4,23 +4,24 @@ import com.hgames.core.item.Item;
 import com.hgames.core.item.ItemAction;
 import com.hgames.core.ui.CommonMenuAction;
 import com.hgames.lib.Exceptions;
+import com.hgames.rhogue.level.ILevelIdentifier;
 
 /**
  * A key.
  * 
  * @author smelC
  */
-public final class Key extends Item.SkeletonRunicsLess implements MiscItem {
+public final class Key<I extends ILevelIdentifier> extends Item.SkeletonRunicsLess implements MiscItem {
 
 	/** The depth of the level where the key applies */
-	protected final int level;
+	protected final I level;
 
 	private static final long serialVersionUID = -5049963684074079229L;
 
 	/**
 	 * @param level
 	 */
-	public Key(int level) {
+	public Key(I level) {
 		this.level = level;
 	}
 
@@ -30,7 +31,7 @@ public final class Key extends Item.SkeletonRunicsLess implements MiscItem {
 	}
 
 	/** @return To which level the key applies */
-	public int getLevel() {
+	public I getLevel() {
 		return level;
 	}
 
@@ -73,7 +74,7 @@ public final class Key extends Item.SkeletonRunicsLess implements MiscItem {
 	@Override
 	public MiscItem deepClone() {
 		assert false;
-		return new Key(level);
+		return new Key<I>(level);
 	}
 
 	@Override

@@ -52,7 +52,7 @@ public class TreasureChoiceRoomCreator<I extends ILevelIdentifier, T> extends Ab
 	public static final int MAX_SIDE_SIZE = 5;
 
 	/** The key, if any */
-	private /* @Nullable */ Key key;
+	private /* @Nullable */ Key<I> key;
 
 	public TreasureChoiceRoomCreator() {
 
@@ -166,7 +166,7 @@ public class TreasureChoiceRoomCreator<I extends ILevelIdentifier, T> extends Ab
 		if (doorToLock != null) {
 			assert doorLocation != null;
 			assert key == null;
-			key = new Key(level.getIdentifier());
+			key = new Key<I>(level.getIdentifier());
 			doorToLock.setKey(key);
 			result.addLockedDoor(doorLocation);
 			if (Global.DEBUG)

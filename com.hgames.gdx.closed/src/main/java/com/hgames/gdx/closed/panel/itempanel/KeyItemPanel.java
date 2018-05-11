@@ -15,9 +15,9 @@ import com.hgames.rhogue.level.ILevelIdentifier;
  * 
  * @author smelC
  */
-public class KeyItemPanel<I extends ILevelIdentifier> extends ItemPanel<I, Key, KeyActionKind> {
+public class KeyItemPanel<I extends ILevelIdentifier> extends ItemPanel<I, Key<I>, KeyActionKind> {
 
-	public KeyItemPanel(GDXGame<I> game, IAnimate player, Key item, boolean reopenInventoryAtCancel) {
+	public KeyItemPanel(GDXGame<I> game, IAnimate player, Key<I> item, boolean reopenInventoryAtCancel) {
 		super(game, player, item, KeyActionKind.values(), reopenInventoryAtCancel);
 	}
 
@@ -42,7 +42,7 @@ public class KeyItemPanel<I extends ILevelIdentifier> extends ItemPanel<I, Key, 
 	}
 
 	@Override
-	protected ItemPanel<I, Key, KeyActionKind> recreate() {
+	protected ItemPanel<I, Key<I>, KeyActionKind> recreate() {
 		return new KeyItemPanel<I>(game, player, item, reopenInventoryAtCancel);
 	}
 
