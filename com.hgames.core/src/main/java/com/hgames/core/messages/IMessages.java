@@ -77,297 +77,60 @@ import squidpony.panel.IColoredString;
  */
 public interface IMessages extends com.hgames.rhogue.messages.IMessages {
 
-	public IDescriptions getDescriptions();
+	public String aBarrel(BarrelKind barrelKind);
 
-	public ISuggestions getSuggestions();
-
-	public IHelp getHelp();
-
-	public IClassesDescriptions getClassesDescriptions();
-
-	public IMonstersPitch getMonstersPitch();
+	public String aBookshelf();
 
 	/**
-	 * @return The text for the "New Game" button
+	 * @param open
+	 * @return {@code An opened chest} or {@code A closed chest}.
 	 */
-	public String newGame();
-
-	/**
-	 * @return The text for the "Continue" button
-	 */
-	public String continue_();
-
-	/**
-	 * @return The text for the "Options" button
-	 */
-	public String options();
-
-	public String language();
-
-	public String language(Language l);
-
-	public String menuHelp(boolean cancel, boolean mouse, boolean mouseLeft, boolean mouseRight);
-
-	public String achievements();
-
-	public String highScores();
+	public String aChest(boolean open);
 
 	public String achievedOn();
-
-	public String waitingForAchievements(int remainingTime);
-
-	public String waitingForHighScores(int remainingTime);
-
-	public String achievements(AchievementDifficulty difficulty);
-
-	public String achievementsCannotBeLoaded();
-
-	public String highScoresCannotBeLoaded();
-
-	public String youDontHaveAnyHighScoreYet();
 
 	public String achievementBrief(Achievement a);
 
 	public String achievementDescription(Achievement a);
 
-	public String lockedAchievement();
+	public String achievements();
 
-	/**
-	 * @return The text for the "Credits" button
-	 */
-	public String credits();
+	public String achievements(AchievementDifficulty difficulty);
 
-	public String cancel();
-
-	public String cancelThrow();
-
-	public String areYouSureYouWantToThrowCastOn(IAnimate doer, DistanceItem tosi, IAnimate target);
-
-	public String isThatOkayWithYou();
-
-	public String cancelCast(SpellKind sk);
-
-	public String cancelExploreMode();
-
-	public String yes();
-
-	public String no();
-
-	public String ok();
+	public String achievementsCannotBeLoaded();
 
 	public String activate();
 
-	public String getMenuName(ToggableMenu tm, boolean firstWord);
+	public String addPlusThreeToRunicOf(boolean a);
 
-	public IColoredString<IColor> toSaveKeyStrokesYouMayUse(IColor shortcutColor, ShortcutSuggestionKind action,
-			String[] shortcuts);
+	public String aDoor(boolean closed);
 
-	public String melt();
+	public String aFooAppears(IAnimate animate);
 
-	public String diveIntoTheDepthsQuestion();
+	public String aFooArisesFromTheGround(IAnimate arising);
 
-	public String youCannotDiveIntoTheDepthsItWouldKillYou();
+	public String aFooEmergesFromTheBombsSmoke(IAnimate animate);
 
-	public String youWait();
+	public String aFooFallsFromTheRoof(IAnimate animate, boolean dies, boolean swoop);
 
-	public String youCannotUseASpecialAttackYet(int cooldown);
+	public String aForge(ForgeKind fk);
 
-	public IColoredString<IColor> youCannotCastThisSpellYet(/* @Nullable */ SpellKind sk, int cooldown);
-
-	public String youCannotRaiseAnAdditional(MKind mkind, int max);
+	public String afraidOfYourSwingTheFooMustBackAway(IAnimate pushed);
 
 	/**
-	 * @param exactlyOne
-	 *            Whether exactly one item must be unequipped to wield
-	 *            {@code toEquip}
-	 * @param toEquip
-	 *            The item to equip is unequipping is done, or null
+	 * @param item
+	 *            The item being enveloped in a haze.
+	 * @param runic
+	 *            The runic causing the haze, from which the color should be
+	 *            extracted.
 	 */
-	public String youNeedToUnequip(boolean exactlyOne, ItemWithRunics toEquip);
-
-	public String transmute();
-
-	public <T> IColoredString<T> transmuteInto(HColorCenter<T> hcc, RunicKind rk);
-
-	public String description();
-
-	public String neutral();
+	public String aHazeCoalescesAround(Item item, IRunic.RunicKind runic);
 
 	public String ally();
 
-	public String sleeping();
+	public String anAltar(Altar.AltarKind ak);
 
-	public String regenerates();
-
-	/** @return The text for the "Quit" button */
-	public String quit();
-
-	/** @return The text for the "Resume" button. */
-	public String resume();
-
-	/** @return The text for the "Help" button. */
-	public String help();
-
-	public String health();
-
-	public String inventory();
-
-	public String boostHeader();
-
-	public String attack();
-
-	public String defense();
-
-	/**
-	 * @return The string put on the right of an item (a weapon or shield) when it
-	 *         is held by a hand.
-	 */
-	public String hand(Hands hands);
-
-	public String twoHanded();
-
-	/**
-	 * @return The string put on the right of an armor when it is being worn.
-	 */
-	public String worn();
-
-	/**
-	 * @return The string put on the right of a worn item when it is being cursed.
-	 */
-	public String cursed();
-
-	/**
-	 * @return The text for the "Save and Quit" button
-	 */
-	public String saveAndQuit();
-
-	/**
-	 * @return The text for the "Quit Without Saving " button
-	 */
-	public String quitWithoutSaving();
-
-	/**
-	 * @param howItWent
-	 *            {@code -1} if the player did not get far, {@code 0} if he went to
-	 *            the middle depths, {@code 1} if he went really far.
-	 * @param score
-	 * @return The text displayed before the kill list after loosing.
-	 */
-	public IColoredString<IColor> getLooseText(int howItWent, int score);
-
-	/**
-	 * @param score
-	 * @return The text displayed before the kill list after a win.
-	 */
-	public IColoredString<IColor> getWinText(int score);
-
-	public String fledTheDungeon();
-
-	public String escapedTheDungeon();
-
-	/**
-	 * @param killer
-	 *            null if unknown
-	 * @param level
-	 *            the level where kill, or null if unknown
-	 */
-	public String killedBy(/* @Nullable */ IAttacker killer, ILevelIdentifier level);
-
-	public String heresYourKillList(boolean plural);
-
-	/**
-	 * @param monsterKind
-	 * @return The plural of {@code monsterKind}.
-	 */
-	public String plural(MKind monsterKind);
-
-	/** @return A message telling that the player can't go to this location. */
-	public String cannotGoGeneric();
-
-	public String bumpIntoArch();
-
-	public String bumpIntoAltar(Altar altar);
-
-	public String bumpIntoStatue(Statue statue);
-
-	public List<IColoredString<IColor>> bumpIntoTextNote(TextNoteType tnp, /* @Nullable */ UnreadableExplanation uexpl);
-
-	/** @return Messages telling the user bumped into a wall. */
-	public String[] bumpIntoWall();
-
-	public String youreInWaterUntilTheKnees();
-
-	public String youStartSwimming(boolean worriedAboutMetallicItems);
-
-	/**
-	 * @param bk
-	 * @param keyboard
-	 * @return Whether there's a keyboard available.
-	 */
-	public String youBumpIntoTheBarrel(BarrelKind bk, boolean keyboard);
-
-	public String youCannotDashBecauseYourEquipmentIsTooHeavy();
-
-	public String youCannotPullOrPushTheBarrels();
-
-	public String youEnterWhatSeemsToBeAnOldTreasureVault(/* @Nullable */ char[] tellDescribeShortcut);
-
-	public String youHearAGrindingSoundAndSeeTheWallsBehindYou(boolean wallVisible, boolean closingUp);
-
-	public String youHearTheAssassinShoutAMenace(boolean visible);
-
-	public <T> IColoredString<T> youAchieved(HColorCenter<T> hcc, Achievement a);
-
-	public String youBatterYourOnTheForgeAndExtract(ItemWithRunics iwr, int nbRunics);
-
-	public String youSeeFumesComingOutTheFloor(PoisonousAreaKind pak);
-
-	public IColoredString<IColor> youTransmute(RunicKind in, RunicKind out);
-
-	public String asYouStepInsideTheRoomTheDoorsTurnIntoWalls(int doorsTurned);
-
-	/**
-	 * @param pickedUp
-	 *            null if no item is being picked up.
-	 * @param howManyVanish
-	 */
-	public String asYouPickupTheTheOtherItemsVanish(/* @Nullable */ Item pickedUp, int howManyVanish);
-
-	public String asYouStepOnTheCarpetYouFeelAMalevolentForceIsWatchingYou();
-
-	public String dashCoolDownAfterSpecialDaggerAttack();
-
-	public String theBookshelfIsEmpty();
-
-	public String theFloorIsCoveredWithLuxuousCarpets();
-
-	public String theGhostWandersSilently();
-
-	/**
-	 * @param depth
-	 * @param crash
-	 *            Whether this is a jump from the previous level.
-	 * @param dies
-	 *            Whether you die in the process.
-	 * @return The message shown when arriving at {@code depth}.
-	 */
-	public String depth(int depth, int score, boolean crash, boolean dies);
-
-	/**
-	 * The message shown after {@link #depth(int, int, boolean, boolean)} for
-	 * {@link LevelKind}s different from {@link LevelKind#GENERATED} and
-	 * {@link LevelKind#UNKNOWN_HANDWRITTEN}.
-	 */
-	public /* @Nullable */ String welcome(LevelKind level);
-
-	public String welcomeBackToDepth(int depth);
-
-	/**
-	 * @param ae
-	 * @param down
-	 * @return Whether {@code ae} is going down the stairs, or up the stairs.
-	 */
-	public String comesFromTheStair(IAnimate ae, boolean down);
+	public String areYouSureYouWantToThrowCastOn(IAnimate doer, DistanceItem tosi, IAnimate target);
 
 	/**
 	 * @param arch
@@ -383,17 +146,55 @@ public interface IMessages extends com.hgames.rhogue.messages.IMessages {
 	 */
 	public String aStair(boolean down);
 
-	public String aDoor(boolean closed);
-
-	public String anAltar(Altar.AltarKind ak);
-
-	public String aForge(ForgeKind fk);
-
 	public String aStatue(Statue statue);
+
+	/**
+	 * @param pickedUp
+	 *            null if no item is being picked up.
+	 * @param howManyVanish
+	 */
+	public String asYouPickupTheTheOtherItemsVanish(/* @Nullable */ Item pickedUp, int howManyVanish);
+
+	public String asYouStepInsideTheRoomTheDoorsTurnIntoWalls(int doorsTurned);
+
+	public String asYouStepOnTheCarpetYouFeelAMalevolentForceIsWatchingYou();
 
 	public String aTextNote(TextNote tn);
 
-	public String addPlusThreeToRunicOf(boolean a);
+	public String attack();
+
+	public String block(IAnimate blocker, IAnimate attacker);
+
+	/**
+	 * @param i
+	 *            An armor or shield, equipped with a runic of force.
+	 */
+	public String blownAwayByArmorOrShieldForce(IAnimate pushed, IAnimate defender, Item i);
+
+	public String blownAwayByForceBeam(IAnimate pushed, IAnimate pusher);
+
+	public String blownAwayByWeapon(IAnimate pushed, IAnimate pusher, Weapon w);
+
+	public String boostHeader();
+
+	public String bumpIntoAltar(Altar altar);
+
+	public String bumpIntoArch();
+
+	public String bumpIntoStatue(Statue statue);
+
+	public List<IColoredString<IColor>> bumpIntoTextNote(TextNoteType tnp, /* @Nullable */ UnreadableExplanation uexpl);
+
+	/** @return Messages telling the user bumped into a wall. */
+	public String[] bumpIntoWall();
+
+	public String cancel();
+
+	public String cancelCast(SpellKind sk);
+
+	public String cancelExploreMode();
+
+	public String cancelThrow();
 
 	/**
 	 * @param ak
@@ -403,185 +204,39 @@ public interface IMessages extends com.hgames.rhogue.messages.IMessages {
 	 */
 	public String cannotActivateAltar(Altar.AltarKind ak);
 
-	public String noEligibleItemToMeltAtForge();
+	/**
+	 * @param ik
+	 * @param rightHere
+	 * @return A message of the form "You cannot drop {@code i.getItemKind()}", plus
+	 *         "right here" if {@code right here} is {@code true}.
+	 */
+	public String cannotDrop(Item i, boolean rightHere);
 
-	public <T> IColoredString<T> noEligibleRunicToTransmuteAtForge(HColorCenter<T> hcc, Forge forge);
+	/** @return A message telling that the player can't go to this location. */
+	public String cannotGoGeneric();
 
 	/**
-	 * @param you
-	 *            Whether to say {@code You pick up blah...} or
-	 *            {@code name pick up blah..}.
-	 * @param name
-	 *            The name of the player picking up. To use only if {@code you} is
-	 *            {@code false}.
-	 * @param item
-	 * @param rackOrBookshelf
-	 * @return The message telling that {@code you/name} picks up {@code item} on a
-	 *         rack/bookshelf.
+	 * @return If {@code ik} is null: You cannot pickup an additional item. Else:
+	 * 
+	 *         <p>
+	 *         If {@code q} is -1: "You cannot pickup blah". If {@code q} is 0 or 1:
+	 *         "You cannot pickup any blah". If {@code q} is 2 or more: "You cannot
+	 *         pickup an additional blah".
+	 *         </p>
 	 */
-	public String pickUpOnRackOrBookshelf(boolean you, String name, Item item, boolean rackOrBookshelf);
-
-	public String theChestIsEmpty();
-
-	public String theChestIsOpenedAlready();
+	public String cannotPickup(/* @Nullable */ Item i, int q);
 
 	/**
-	 * @param item
-	 *            The item found, or {@code null} if none.
+	 * @param ae
+	 * @param down
+	 * @return Whether {@code ae} is going down the stairs, or up the stairs.
 	 */
-	public String slowlyOpenTheChestAndFind(/* @Nullable */Item item);
-
-	public String aBarrel(BarrelKind barrelKind);
-
-	public String aBookshelf();
+	public String comesFromTheStair(IAnimate ae, boolean down);
 
 	/**
-	 * @param open
-	 * @return {@code An opened chest} or {@code A closed chest}.
+	 * @return The text for the "Continue" button
 	 */
-	public String aChest(boolean open);
-
-	public String crunchFoliage();
-
-	/**
-	 * @param high
-	 *            Whether this is high grass
-	 */
-	public String youStepOnGrass(boolean high);
-
-	public String youStepOnRubble();
-
-	public String youPullOrPushTheBarrels(boolean pullOrPush, int nbBarrels);
-
-	public String movingPastThisBenchIsSlow();
-
-	/**
-	 * @param high
-	 *            Whether this is high grass
-	 * @param level
-	 *            A level in-between {@code 0} (inclusive) and {@code 2}
-	 *            (inclusive). The greater the level the more the grass has been
-	 *            stepped on.
-	 * @return A message telling that the grass has been stepped on.
-	 */
-	public String someoneSteppedOnGrass(boolean high, int level);
-
-	public IColoredString<IColor> putRunicOfOn(IRunic.RunicKind runic);
-
-	public String unequip();
-
-	/**
-	 * @param item
-	 *            The item being enveloped in a haze.
-	 * @param runic
-	 *            The runic causing the haze, from which the color should be
-	 *            extracted.
-	 */
-	public String aHazeCoalescesAround(Item item, IRunic.RunicKind runic);
-
-	public String yourItemRusts(Item item);
-
-	public String toughnessProtectsYou(int reduction, int howManyRings, boolean totem);
-
-	public IColoredString<IColor> yourSpellIsReady(SpellKind sk);
-
-	public String theEggHatchesAndAFooAppears(IAnimate appears);
-
-	public String theFooExplodesUponDying(IAnimate foo);
-
-	public String theFooIsCoveredWithPoisonLiquid(IAnimate foo);
-
-	public String theFooIsAtFullHealthAlready(IAnimate foo);
-
-	public String theFooMissesItsSpecialAttack(IAnimate attacker, Weapon w);
-
-	/**
-	 * @param psk
-	 *            The projectile kind or null for {@link SpellKind#DRAGON_BREATH}.
-	 * @param dies
-	 *            Whether {@code hit} dies in the process.
-	 */
-	public String theFooIsUnaffectedByTheProjectile(IAnimate hit, ProjectileSpellKind psk);
-
-	public String theFooOpensTheLockedDoorWithAKey(IAnimate element);
-
-	/**
-	 * @param psk
-	 *            The projectile kind or null for {@link SpellKind#DRAGON_BREATH}.
-	 * @param dies
-	 *            Whether {@code hit} dies in the process.
-	 */
-	public String theFooSkinBurnsAsHesHitByFireboltOrSlayingProjectile(IAnimate hit, ProjectileSpellKind psk,
-			boolean dies);
-
-	/**
-	 * @param hit
-	 * @param bsk
-	 * @param caster
-	 *            null if not visible.
-	 * @param affected
-	 */
-	public String theFooIsAffectedOrNotByTheBeamFiredBy(IAnimate hit, BeamSpellKind bsk,
-			/* @Nullable */ IAnimate caster, boolean affected);
-
-	public String theFooUsesJump(IAnimate jumper, /* @Nullable */ IAnimate jumpedAbove);
-
-	public String theFooUsesChessKnightMove(IAnimate mover);
-
-	public String yourTeammateLikesThisCaress();
-
-	public String youPickup(Item item);
-
-	public String youDrop(Item i, boolean inChasm);
-
-	public String youUnequip(Item i);
-
-	public String youCannotEquip(Item i);
-
-	/**
-	 * @param i
-	 * @return A message telling that {@code i} cannot be unequipped.
-	 */
-	public String youCannotUnequip(Item i);
-
-	/**
-	 * @param i
-	 * @param cursed
-	 *            Whether {@code i} cannot be unequipped/dropped because it is
-	 *            cursed.
-	 */
-	public String youCannotUnequipNorDrop(Item i, boolean cursed);
-
-	public String youSearchYourPackForAMatchingKeyButCannotFindOne(int numberOfKeysYouHave);
-
-	public String youWield(Weapon item, Hands hands);
-
-	public String slitThroatOf(IAnimate attacker, IAnimate attacked);
-
-	public String youCannotSlitTheFooThroat(IAnimate animate, ImpossibleSlithing is);
-
-	public String youRushOnTheFooAndDealADevastatingBlow(IAnimate attacked);
-
-	public String youPut(Armor item);
-
-	public String youStrapOnYourArm(Shield s);
-
-	public String youPutOnYourFinger(Ring r, boolean rightHand);
-
-	public String youEquip(Item item, Hands hands);
-
-	public String youCannotWield(Weapon item);
-
-	public String kills(IAnimate dealer, MKind killed);
-
-	public String youDie();
-
-	public String youDieByFallingIntoTheAbyss();
-
-	/**
-	 * @return The sentence shown when the player does its first kill.
-	 */
-	public String firstKill();
+	public String continue_();
 
 	/**
 	 * @param statue
@@ -590,192 +245,24 @@ public interface IMessages extends com.hgames.rhogue.messages.IMessages {
 	 */
 	public String cracksAppearOnTheStatue(Statue statue, boolean initial);
 
-	public String theWhatBurns(Burnable b);
-
-	/**
-	 * @param attacker
-	 * @param w
-	 * @param attacked
-	 * @param kill
-	 * @return A message of the form {@code attacker slices/cuts/hits attacked} and
-	 *         optionally {@code and kills him}.
-	 */
-	public String dealtDamageWithTo(IAnimate attacker, /* @Nullable */Weapon w, IAnimate attacked, boolean kill);
-
-	public String disappearsIntoTheVoid(IAnimate ae);
-
-	/**
-	 * @param caster
-	 *            The caster if visible, otherwise null.
-	 * @param dier
-	 */
-	public String fingerOfDeath(/* @Nullable */ IAnimate caster, IAnimate dier);
-
-	/**
-	 * @param hit
-	 *            The element dealing the blow.
-	 * @param armorOrShield
-	 *            Whether {@code hit} is hitting {@code dealer}'s armor or shield.
-	 * @param dealer
-	 *            The defender with an armor or shield of quietus.
-	 */
-	public String landsABlowOnAndDisappearsIntoTheVoid(IAnimate hit, boolean armorOrShield, IAnimate dealer);
-
-	public String blownAwayByWeapon(IAnimate pushed, IAnimate pusher, Weapon w);
-
-	public String blownAwayByForceBeam(IAnimate pushed, IAnimate pusher);
-
-	/**
-	 * @param i
-	 *            An armor or shield, equipped with a runic of force.
-	 */
-	public String blownAwayByArmorOrShieldForce(IAnimate pushed, IAnimate defender, Item i);
-
-	public String isHitByALightning(IAnimate hit, boolean dies);
-
 	/**
 	 * @param dealer
-	 * @param w
-	 * @param weakness
-	 * @param hit
-	 * @return The message displayed when the weapon {@code w} (wielded by
-	 *         {@code dealer}), equipped with a slaying runic, hit a monster
-	 *         affected by the runic.
+	 *            The element with the force runic
+	 * @param blownAway
+	 *            The element getting pushed away
+	 * @param dies
+	 *            Whether {@code blownAway} dies.
+	 * @param crashedIntoDies
+	 *            Whether {@code crashedInto} dies.
+	 * @param trigger
+	 *            The item causing {@code blownAway} to be pushed back. If it's a
+	 *            weapon, {@code blownAway} is receiving a blow; if it's an armor or
+	 *            shield, {@code blownAway} just dealt a blow on such an item
+	 *            equipped with force, or {@code blownAway} got hit by a force
+	 *            spell.
 	 */
-	public String yourFooGlowsAsYouHitTheBlah(IAnimate dealer, Weapon w, RunicKind weakness, IAnimate hit);
-
-	public String aFooArisesFromTheGround(IAnimate arising);
-
-	public String aFooFallsFromTheRoof(IAnimate animate, boolean dies, boolean swoop);
-
-	public String aFooAppears(IAnimate animate);
-
-	public String aFooEmergesFromTheBombsSmoke(IAnimate animate);
-
-	public String theWhatFallsIntoTheChasm(Movable addable, boolean swoop);
-
-	public String theFooGrimacesAsHeCastsQuietus(IAnimate attacker);
-
-	/**
-	 * @param attacker
-	 * @param attacked
-	 * @return The message displayed when {@code attacker} (that has a runic
-	 *         weakness) hits {@code attacked}'s shield/armor, that is equipped with
-	 *         this runic.
-	 */
-	public String theFooGrimacesAsHeHitsTheDefenseOfBlah(IAnimate attacker, boolean shieldOrArmor, IAnimate attacked);
-
-	public String thePotionSpillsOnTheFoo(IAnimate animate, Potion pk);
-
-	public String thePotionsFlaskUselessBreaksOn(Potion pk, EnumSet<IMapCell.MapCellKind> spiltOn);
-
-	/**
-	 * @param potion
-	 *            The potion being thrown
-	 * @param wet
-	 *            The thing being covered with {@code potion}'s liquid
-	 * @param splashOrDrip
-	 *            Whether it's the initial splash or if the liquid continues
-	 *            dripping.
-	 */
-	public String thePotionLiquidSplahesTheWhat(Potion potion, Wetable wet, boolean splashOrDrip);
-
-	/**
-	 * @param ae
-	 * @return A string telling that {@code ae} is paralyzed
-	 */
-	public String theFooIsParalysed(IAnimate ae);
-
-	/**
-	 * @param ae
-	 * @param defender
-	 * @return The string telling that {@code ae} gets paralyzed because he lands a
-	 *         blow on {@code defender}'s shield, that has a runic of paralysis.
-	 */
-	public String theFooHitsTheAmorPieceOfAndGetsParalysed(IAnimate ae, IAnimate defender, boolean armorOrShield);
-
-	/**
-	 * @param disappearance
-	 *            Whether this is the message for {@code animate} disappearing from
-	 *            its teleportation source, or for {@code animate} appearing at its
-	 *            teleporation destination.
-	 * @param disappearanceWasVisible
-	 *            Makes only sense if {@code disappearance} is false. It indicates
-	 *            if the disappearance was visible.
-	 */
-	public String theFooTeleportsInABlueHaze(IAnimate animate, boolean disappearance, boolean disappearanceWasVisible);
-
-	/**
-	 * Method called when an item or a barrel is teleported away by the player.
-	 * 
-	 * @param disappearance
-	 *            Whether this is the message for {@code item/bk} disappearing from
-	 *            its teleportation source, or for {@code item/bk} appearing at its
-	 *            teleporation destination.
-	 * @param movable
-	 *            A <b>non-animate</b> instance of {@link Movable}.
-	 */
-	public String theThingTeleportsInABlueHaze(boolean disappearance, Movable movable);
-
-	public String theDoorTeleportsInABlueHaze(boolean disappearance);
-
-	/**
-	 * Method called when a wall is teleported away by the player.
-	 * 
-	 * @param disappearance
-	 *            Whether this is the message for {@code k} disappearing from its
-	 *            teleportation source, or for {@code k} appearing at its
-	 *            teleporation destination.
-	 */
-	public String theWallTeleportsInABlueHaze(boolean disappearance, WallKind k);
-
-	public String theWallCrumblesToDustAndAFooAppears(IAnimate appears);
-
-	/**
-	 * @param lifeOrHealth
-	 *            True when a life potion is being drank, false for a health potion;
-	 *            null for a health spell
-	 */
-	public String theFooLooksHealthier(IAnimate animate, Boolean lifeOrHealth, boolean hasEffect);
-
-	public String theFooIsSlowedDownAsAPurpleHaze(IAnimate affected);
-
-	public String afraidOfYourSwingTheFooMustBackAway(IAnimate pushed);
-
-	public String theFooAuraFades(IAnimate animate);
-
-	public String theFooSpellsAreDrained(IAnimate animate);
-
-	public String theFooSeemsToHaveForgottenSomething(IAnimate animate);
-
-	public String theFooIsKilledByTheNegationPotion(IAnimate animate, boolean drinkOrSpill);
-
-	public String hitByDragonBreath(IAnimate hit, IAnimate caster, DragonColor color);
-
-	public String feelHealthierAsFooWeaponSucksUpTheBlahLife(IAnimate sucker, Weapon w, IAnimate sucked);
-
-	/**
-	 * @param item
-	 *            A defensive item
-	 */
-	public String feelHealthierAsFooDefenseBlocksABlow(IAnimate sucker, Item item, IAnimate sucked);
-
-	public String theFooLooksSick(IAnimate ae);
-
-	/**
-	 * @param ae
-	 *            The element being unaffected
-	 * @param rk
-	 *            An offensive item.
-	 * @param dealer
-	 *            The element dealing the blow on {@code ae}
-	 * @return {@code ae} is unaffected by {@code rk} (that is on {@code item}).
-	 */
-	public String fooIsUnaffectedByBlah(IAnimate ae, RunicKind rk, Item item, IAnimate dealer);
-
-	public String theFooDiesOfPoisoning(IAnimate ae);
-
-	public String poisonedToDeath();
+	public String crashesAgainstThe(IAnimate dealer, IAnimate blownAway, IAnimate crashedInto, boolean dies,
+			boolean crashedIntoDies, ItemWithRunics trigger);
 
 	/**
 	 * @param dealer
@@ -798,23 +285,194 @@ public interface IMessages extends com.hgames.rhogue.messages.IMessages {
 			ItemWithRunics trigger);
 
 	/**
-	 * @param dealer
-	 *            The element with the force runic
-	 * @param blownAway
-	 *            The element getting pushed away
-	 * @param dies
-	 *            Whether {@code blownAway} dies.
-	 * @param crashedIntoDies
-	 *            Whether {@code crashedInto} dies.
-	 * @param trigger
-	 *            The item causing {@code blownAway} to be pushed back. If it's a
-	 *            weapon, {@code blownAway} is receiving a blow; if it's an armor or
-	 *            shield, {@code blownAway} just dealt a blow on such an item
-	 *            equipped with force, or {@code blownAway} got hit by a force
-	 *            spell.
+	 * @return The text for the "Credits" button
 	 */
-	public String crashesAgainstThe(IAnimate dealer, IAnimate blownAway, IAnimate crashedInto, boolean dies,
-			boolean crashedIntoDies, ItemWithRunics trigger);
+	public String credits();
+
+	public String crunchFoliage();
+
+	/**
+	 * @return The string put on the right of a worn item when it is being cursed.
+	 */
+	public String cursed();
+
+	public String dashCoolDownAfterSpecialDaggerAttack();
+
+	/**
+	 * @param attacker
+	 * @param w
+	 * @param attacked
+	 * @param kill
+	 * @return A message of the form {@code attacker slices/cuts/hits attacked} and
+	 *         optionally {@code and kills him}.
+	 */
+	public String dealtDamageWithTo(IAnimate attacker, /* @Nullable */Weapon w, IAnimate attacked, boolean kill);
+
+	public String defense();
+
+	/**
+	 * @param depth
+	 * @param crash
+	 *            Whether this is a jump from the previous level.
+	 * @param dies
+	 *            Whether you die in the process.
+	 * @return The message shown when arriving at {@code depth}.
+	 */
+	public String depth(int depth, int score, boolean crash, boolean dies);
+
+	public String description();
+
+	public String disappearsIntoTheVoid(IAnimate ae);
+
+	public String diveIntoTheDepthsQuestion();
+
+	public String emptyInventory();
+
+	public String escapedTheDungeon();
+
+	/**
+	 * @param item
+	 *            A defensive item
+	 */
+	public String feelHealthierAsFooDefenseBlocksABlow(IAnimate sucker, Item item, IAnimate sucked);
+
+	public String feelHealthierAsFooWeaponSucksUpTheBlahLife(IAnimate sucker, Weapon w, IAnimate sucked);
+
+	/**
+	 * @param caster
+	 *            The caster if visible, otherwise null.
+	 * @param dier
+	 */
+	public String fingerOfDeath(/* @Nullable */ IAnimate caster, IAnimate dier);
+
+	/**
+	 * @return The sentence shown when the player does its first kill.
+	 */
+	public String firstKill();
+
+	public String fledTheDungeon();
+
+	/**
+	 * @param ae
+	 *            The element being unaffected
+	 * @param rk
+	 *            An offensive item.
+	 * @param dealer
+	 *            The element dealing the blow on {@code ae}
+	 * @return {@code ae} is unaffected by {@code rk} (that is on {@code item}).
+	 */
+	public String fooIsUnaffectedByBlah(IAnimate ae, RunicKind rk, Item item, IAnimate dealer);
+
+	/**
+	 * @return The text displayed when a potion of fury affects {@code animate}.
+	 */
+	public String forgettingAllHisWoundsTheFooEntersARagingFury(IAnimate animate, boolean drinkOrSpill);
+
+	public IClassesDescriptions getClassesDescriptions();
+
+	public IDescriptions getDescriptions();
+
+	public IHelp getHelp();
+
+	/**
+	 * @param howItWent
+	 *            {@code -1} if the player did not get far, {@code 0} if he went to
+	 *            the middle depths, {@code 1} if he went really far.
+	 * @param score
+	 * @return The text displayed before the kill list after loosing.
+	 */
+	public IColoredString<IColor> getLooseText(int howItWent, int score);
+
+	public String getMenuName(ToggableMenu tm, boolean firstWord);
+
+	public IMonstersPitch getMonstersPitch();
+
+	public ISuggestions getSuggestions();
+
+	/**
+	 * @param score
+	 * @return The text displayed before the kill list after a win.
+	 */
+	public IColoredString<IColor> getWinText(int score);
+
+	/**
+	 * @return The string put on the right of an item (a weapon or shield) when it
+	 *         is held by a hand.
+	 */
+	public String hand(Hands hands);
+
+	public String health();
+
+	/** @return The text for the "Help" button. */
+	public String help();
+
+	public String heresYourKillList(boolean plural);
+
+	public String highScores();
+
+	public String highScoresCannotBeLoaded();
+
+	public String hitByDragonBreath(IAnimate hit, IAnimate caster, DragonColor color);
+
+	public String inventory();
+
+	public String inventoryIsFull();
+
+	public String isHitByALightning(IAnimate hit, boolean dies);
+
+	public String isThatOkayWithYou();
+
+	/**
+	 * @param killer
+	 *            null if unknown
+	 * @param level
+	 *            the level where kill, or null if unknown
+	 */
+	public String killedBy(/* @Nullable */ IAttacker killer, ILevelIdentifier level);
+
+	public String kills(IAnimate dealer, MKind killed);
+
+	/**
+	 * @param hit
+	 *            The element dealing the blow.
+	 * @param armorOrShield
+	 *            Whether {@code hit} is hitting {@code dealer}'s armor or shield.
+	 * @param dealer
+	 *            The defender with an armor or shield of quietus.
+	 */
+	public String landsABlowOnAndDisappearsIntoTheVoid(IAnimate hit, boolean armorOrShield, IAnimate dealer);
+
+	public String language();
+
+	public String language(Language l);
+
+	public String lockedAchievement();
+
+	public String melt();
+
+	public String menuHelp(boolean cancel, boolean mouse, boolean mouseLeft, boolean mouseRight);
+
+	public String movingPastThisBenchIsSlow();
+
+	public String neutral();
+
+	/**
+	 * @return The text for the "New Game" button
+	 */
+	public String newGame();
+
+	public String no();
+
+	public String noEligibleItemToMeltAtForge();
+
+	public <T> IColoredString<T> noEligibleRunicToTransmuteAtForge(HColorCenter<T> hcc, Forge forge);
+
+	public String ok();
+
+	/**
+	 * @return The text for the "Options" button
+	 */
+	public String options();
 
 	/**
 	 * @param parrier
@@ -825,7 +483,379 @@ public interface IMessages extends com.hgames.rhogue.messages.IMessages {
 	 */
 	public String parry(IAnimate parrier, IAnimate attacker, /* @Nullable */Weapon w);
 
-	public String block(IAnimate blocker, IAnimate attacker);
+	/**
+	 * @param you
+	 *            Whether to say {@code You pick up blah...} or
+	 *            {@code name pick up blah..}.
+	 * @param name
+	 *            The name of the player picking up. To use only if {@code you} is
+	 *            {@code false}.
+	 * @param item
+	 * @param rackOrBookshelf
+	 * @return The message telling that {@code you/name} picks up {@code item} on a
+	 *         rack/bookshelf.
+	 */
+	public String pickUpOnRackOrBookshelf(boolean you, String name, Item item, boolean rackOrBookshelf);
+
+	/**
+	 * @param monsterKind
+	 * @return The plural of {@code monsterKind}.
+	 */
+	public String plural(MKind monsterKind);
+
+	public String poisonedToDeath();
+
+	public String presentArmorActionKind(ArmorActionKind k);
+
+	public String presentBombActionKind(BombActionKind bak);
+
+	public String presentEffectKind(EffectKind k, boolean pastPerfect);
+
+	public String presentKeyItemActionKind(KeyActionKind a);
+
+	/**
+	 * @param mkind
+	 * @return The name of a monster, as a noun phrase. Examples include: "goblin",
+	 *         "kobold", and "goblin necromancer".
+	 */
+	public String presentMonsterKind(MKind mkind);
+
+	public String presentPotionActionKind(PotionActionKind pak);
+
+	public String presentRingActionKind(RingActionKind k);
+
+	public String presentRunicActionKind(RunicActionKind rak);
+
+	/**
+	 * @param rkind
+	 * @return The noun phrase representing {@code rkind}.
+	 */
+	public String presentRunicKind(RunicKind rkind);
+
+	public String presentRunicKindForItem(IRunic.RunicKind rkind, ItemWithRunicKind iwr);
+
+	public String presentSpellActionKind(SpellActionKind rak);
+
+	public String presentSpellKind(SpellKind sk);
+
+	public String presentWeaponOrShieldActionKind(WeaponOrShieldActionKind wak, boolean weaponOrShield);
+
+	/**
+	 * @param wounded
+	 *            The animate whose protection haze is being hit.
+	 * @param absorbed
+	 *            The amount of damage absorbed
+	 * @param vanishes
+	 *            Whether {@code absorbed} brings protection to 0.
+	 */
+	public String protectionProtects(IAnimate wounded, int absorbed, boolean vanishes);
+
+	public IColoredString<IColor> putRunicOfOn(IRunic.RunicKind runic);
+
+	/** @return The text for the "Quit" button */
+	public String quit();
+
+	/**
+	 * @return The text for the "Quit Without Saving " button
+	 */
+	public String quitWithoutSaving();
+
+	public String regenerates();
+
+	/** @return The text for the "Resume" button. */
+	public String resume();
+
+	/**
+	 * @return The text for the "Save and Quit" button
+	 */
+	public String saveAndQuit();
+
+	public String sleeping();
+
+	public String slitThroatOf(IAnimate attacker, IAnimate attacked);
+
+	/**
+	 * @param item
+	 *            The item found, or {@code null} if none.
+	 */
+	public String slowlyOpenTheChestAndFind(/* @Nullable */Item item);
+
+	/**
+	 * @param level
+	 *            A boost level (can be 0).
+	 * @param akind
+	 * @return A string of the form "A +x chain mail" or "A chain mail" if
+	 *         {@code level} is {@code 0}.
+	 */
+	public String someArmorKind(int level, Armor.ArmorKind akind);
+
+	/**
+	 * @param bk
+	 * @return A string of the form "A foo bomb" where "foo" corresponds to
+	 *         {@code bk}.
+	 */
+	public String someBombKind(BombKind bk);
+
+	/**
+	 * @param k
+	 * @return A string of the form "A foo"
+	 */
+	public String someMiscItem(MiscItem mi);
+
+	/**
+	 * @param high
+	 *            Whether this is high grass
+	 * @param level
+	 *            A level in-between {@code 0} (inclusive) and {@code 2}
+	 *            (inclusive). The greater the level the more the grass has been
+	 *            stepped on.
+	 * @return A message telling that the grass has been stepped on.
+	 */
+	public String someoneSteppedOnGrass(boolean high, int level);
+
+	/**
+	 * @param level
+	 *            A boost level (can be 0).
+	 * @param k
+	 * @return A string of the form "A +x wisdom ring" or "A wisdom ring" if
+	 *         {@code level} is {@code 0}.
+	 */
+	public String someRingKind(int level, RingKind k);
+
+	/**
+	 * @param kind
+	 * @return A string of the form "howMany foo runic(s)" where "foo" corresponds
+	 *         to {@code kind}.
+	 */
+	public String someRunic(int howMany, IRunic.RunicKind kind);
+
+	/**
+	 * @param level
+	 *            A boost level (can be 0).
+	 * @param sKind
+	 * @return A string of the form "A +x buckler" or "A buckler" if {@code level}
+	 *         is {@code 0}.
+	 */
+	public String someShieldKind(int level, ShieldKind sKind);
+
+	/**
+	 * @param sk
+	 *            A spell kind, or null for a blank spell.
+	 * @param level
+	 *            The spell's level
+	 * @param colorSpell
+	 * @return A string of the form "A +x protection spell" or "A protection spell"
+	 *         if {@code level} is {@code 0}.
+	 */
+	public IColoredString<IColor> someSpellKind(/* @Nullabl */ SpellKind sk, int level, boolean colorSpell);
+
+	/**
+	 * @param level
+	 *            A boost level (can be 0).
+	 * @param wkind
+	 * @return A string of the form "A +x axe" or "An axe" if {@code level} is
+	 *         {@code 0}.
+	 */
+	public String someWeaponKind(int level, Weapon.WeaponKind wkind);
+
+	public String theBarrelBlowsUp();
+
+	public String theBombOrBarrelGoesBOOM(BombOrBarrel b);
+
+	public String theBookshelfIsEmpty();
+
+	public String theChestIsEmpty();
+
+	public String theChestIsOpenedAlready();
+
+	public String theDoorTeleportsInABlueHaze(boolean disappearance);
+
+	public String theDynamiteBlowsUp(boolean bombOrBarrel, DestroyKind what);
+
+	public String theDynamitesBlowKills(IAnimate killed);
+
+	public String theEggHatchesAndAFooAppears(IAnimate appears);
+
+	public String theFloorIsCoveredWithLuxuousCarpets();
+
+	public String theFooAuraFades(IAnimate animate);
+
+	public String theFooBecomesOfManyColors(IAnimate ae, boolean hadAlready, boolean drinkOrSpill);
+
+	public String theFooDiesOfPoisoning(IAnimate ae);
+
+	/**
+	 * @param drinker
+	 * @param drinkOrSpill
+	 *            Whether the potion is drank or spilt
+	 * @param poisonWearsOut
+	 *            Whether some poison effect is removed when drinking the potion.
+	 */
+	public String theFooDrinksThePoisonImmunityPotion(IAnimate drinker, boolean drinkOrSpill, boolean poisonWearsOut);
+
+	public String theFooDrinksTheStoneHeartPotion(IAnimate ae, boolean drinkOrSpill);
+
+	public String theFooExplodesUponDying(IAnimate foo);
+
+	public String theFooGrimacesAsHeCastsQuietus(IAnimate attacker);
+
+	/**
+	 * @param attacker
+	 * @param attacked
+	 * @return The message displayed when {@code attacker} (that has a runic
+	 *         weakness) hits {@code attacked}'s shield/armor, that is equipped with
+	 *         this runic.
+	 */
+	public String theFooGrimacesAsHeHitsTheDefenseOfBlah(IAnimate attacker, boolean shieldOrArmor, IAnimate attacked);
+
+	/**
+	 * @param ae
+	 * @param defender
+	 * @return The string telling that {@code ae} gets paralyzed because he lands a
+	 *         blow on {@code defender}'s shield, that has a runic of paralysis.
+	 */
+	public String theFooHitsTheAmorPieceOfAndGetsParalysed(IAnimate ae, IAnimate defender, boolean armorOrShield);
+
+	/**
+	 * @param hit
+	 * @param bsk
+	 * @param caster
+	 *            null if not visible.
+	 * @param affected
+	 */
+	public String theFooIsAffectedOrNotByTheBeamFiredBy(IAnimate hit, BeamSpellKind bsk,
+			/* @Nullable */ IAnimate caster, boolean affected);
+
+	public String theFooIsAtFullHealthAlready(IAnimate foo);
+
+	public String theFooIsCoveredWithPoisonLiquid(IAnimate foo);
+
+	public String theFooIsKilledByTheNegationPotion(IAnimate animate, boolean drinkOrSpill);
+
+	/**
+	 * @param ae
+	 * @return A string telling that {@code ae} is paralyzed
+	 */
+	public String theFooIsParalysed(IAnimate ae);
+
+	public String theFooIsSlowedDownAsAPurpleHaze(IAnimate affected);
+
+	/**
+	 * @param psk
+	 *            The projectile kind or null for {@link SpellKind#DRAGON_BREATH}.
+	 * @param dies
+	 *            Whether {@code hit} dies in the process.
+	 */
+	public String theFooIsUnaffectedByTheProjectile(IAnimate hit, ProjectileSpellKind psk);
+
+	/**
+	 * @param lifeOrHealth
+	 *            True when a life potion is being drank, false for a health potion;
+	 *            null for a health spell
+	 */
+	public String theFooLooksHealthier(IAnimate animate, Boolean lifeOrHealth, boolean hasEffect);
+
+	public String theFooLooksSick(IAnimate ae);
+
+	public String theFooMissesItsSpecialAttack(IAnimate attacker, Weapon w);
+
+	public String theFooOpensTheLockedDoorWithAKey(IAnimate element);
+
+	public String theFooSeemsToHaveForgottenSomething(IAnimate animate);
+
+	/**
+	 * @param psk
+	 *            The projectile kind or null for {@link SpellKind#DRAGON_BREATH}.
+	 * @param dies
+	 *            Whether {@code hit} dies in the process.
+	 */
+	public String theFooSkinBurnsAsHesHitByFireboltOrSlayingProjectile(IAnimate hit, ProjectileSpellKind psk,
+			boolean dies);
+
+	public String theFooSpellsAreDrained(IAnimate animate);
+
+	/**
+	 * @param disappearance
+	 *            Whether this is the message for {@code animate} disappearing from
+	 *            its teleportation source, or for {@code animate} appearing at its
+	 *            teleporation destination.
+	 * @param disappearanceWasVisible
+	 *            Makes only sense if {@code disappearance} is false. It indicates
+	 *            if the disappearance was visible.
+	 */
+	public String theFooTeleportsInABlueHaze(IAnimate animate, boolean disappearance, boolean disappearanceWasVisible);
+
+	public String theFooUsesChessKnightMove(IAnimate mover);
+
+	public String theFooUsesJump(IAnimate jumper, /* @Nullable */ IAnimate jumpedAbove);
+
+	public String theGhostWandersSilently();
+
+	public String theNinjaUnravelsHisHidingCloak(IAnimate ninja);
+
+	public String thePotionHasNoEffect(Potion pk, IAnimate target);
+
+	/**
+	 * @param potion
+	 *            The potion being thrown
+	 * @param wet
+	 *            The thing being covered with {@code potion}'s liquid
+	 * @param splashOrDrip
+	 *            Whether it's the initial splash or if the liquid continues
+	 *            dripping.
+	 */
+	public String thePotionLiquidSplahesTheWhat(Potion potion, Wetable wet, boolean splashOrDrip);
+
+	public String thePotionsFlaskUselessBreaksOn(Potion pk, EnumSet<IMapCell.MapCellKind> spiltOn);
+
+	public String thePotionSpillsOnTheFoo(IAnimate animate, Potion pk);
+
+	public String theSpellHasNoEffect(IAnimate caster, SpellKind k);
+
+	/**
+	 * Method called when an item or a barrel is teleported away by the player.
+	 * 
+	 * @param disappearance
+	 *            Whether this is the message for {@code item/bk} disappearing from
+	 *            its teleportation source, or for {@code item/bk} appearing at its
+	 *            teleporation destination.
+	 * @param movable
+	 *            A <b>non-animate</b> instance of {@link Movable}.
+	 */
+	public String theThingTeleportsInABlueHaze(boolean disappearance, Movable movable);
+
+	public String theWallCrumblesToDustAndAFooAppears(IAnimate appears);
+
+	/**
+	 * Method called when a wall is teleported away by the player.
+	 * 
+	 * @param disappearance
+	 *            Whether this is the message for {@code k} disappearing from its
+	 *            teleportation source, or for {@code k} appearing at its
+	 *            teleporation destination.
+	 */
+	public String theWallTeleportsInABlueHaze(boolean disappearance, WallKind k);
+
+	public String theWhatBurns(Burnable b);
+
+	public String theWhatFallsIntoTheChasm(Movable addable, boolean swoop);
+
+	public IColoredString<IColor> toSaveKeyStrokesYouMayUse(IColor shortcutColor, ShortcutSuggestionKind action,
+			String[] shortcuts);
+
+	public String toughnessProtectsYou(int reduction, int howManyRings, boolean totem);
+
+	public String transmute();
+
+	public <T> IColoredString<T> transmuteInto(HColorCenter<T> hcc, RunicKind rk);
+
+	public String twoHanded();
+
+	public String unequip();
+
+	public String waitingForAchievements(int remainingTime);
+
+	public String waitingForHighScores(int remainingTime);
 
 	public String wakesUp(IAnimate ae);
 
@@ -838,19 +868,6 @@ public interface IMessages extends com.hgames.rhogue.messages.IMessages {
 	 *            The appearing monster, if visible.
 	 */
 	public String wavesHisHandsAndAFooAppear(/* @Nullable */ IAnimate caster, /* @Nullable */ MKind appear);
-
-	/**
-	 * Either {@code caster} or {@code target} is guaranteed to be non null.
-	 * 
-	 * @param caster
-	 *            The caster, if visible
-	 * @param target
-	 *            The target, if visible
-	 * @param drained
-	 *            The number of spells drained. May be 0 (iff caster != null).
-	 */
-	public String wavesHisHandsAndCastsMagicDrainOn(/* @Nullable */ IAnimate caster, /* @Nullable */ IAnimate target,
-			int drained);
 
 	/**
 	 * @param caster
@@ -873,6 +890,19 @@ public interface IMessages extends com.hgames.rhogue.messages.IMessages {
 			/* @Nullable */ IAnimate target);
 
 	/**
+	 * Either {@code caster} or {@code target} is guaranteed to be non null.
+	 * 
+	 * @param caster
+	 *            The caster, if visible
+	 * @param target
+	 *            The target, if visible
+	 * @param drained
+	 *            The number of spells drained. May be 0 (iff caster != null).
+	 */
+	public String wavesHisHandsAndCastsMagicDrainOn(/* @Nullable */ IAnimate caster, /* @Nullable */ IAnimate target,
+			int drained);
+
+	/**
 	 * @param caster
 	 *            Visible if non null.
 	 * @param target
@@ -881,67 +911,83 @@ public interface IMessages extends com.hgames.rhogue.messages.IMessages {
 	public String wavesHisHandsButProtectionFails(/* @Nullable */ IAnimate caster, /* @Nullable */ IAnimate target);
 
 	/**
-	 * @param wounded
-	 *            The animate whose protection haze is being hit.
-	 * @param absorbed
-	 *            The amount of damage absorbed
-	 * @param vanishes
-	 *            Whether {@code absorbed} brings protection to 0.
+	 * The message shown after {@link #depth(int, int, boolean, boolean)} for
+	 * {@link LevelKind}s different from {@link LevelKind#GENERATED} and
+	 * {@link LevelKind#UNKNOWN_HANDWRITTEN}.
 	 */
-	public String protectionProtects(IAnimate wounded, int absorbed, boolean vanishes);
+	public /* @Nullable */ String welcome(LevelKind level);
 
-	public String theNinjaUnravelsHisHidingCloak(IAnimate ninja);
-
-	public String inventoryIsFull();
+	public String welcomeBackToDepth(int depth);
 
 	/**
-	 * @return If {@code ik} is null: You cannot pickup an additional item. Else:
-	 * 
-	 *         <p>
-	 *         If {@code q} is -1: "You cannot pickup blah". If {@code q} is 0 or 1:
-	 *         "You cannot pickup any blah". If {@code q} is 2 or more: "You cannot
-	 *         pickup an additional blah".
-	 *         </p>
+	 * @return The string put on the right of an armor when it is being worn.
 	 */
-	public String cannotPickup(/* @Nullable */ Item i, int q);
-
-	/**
-	 * @param ik
-	 * @param rightHere
-	 * @return A message of the form "You cannot drop {@code i.getItemKind()}", plus
-	 *         "right here" if {@code right here} is {@code true}.
-	 */
-	public String cannotDrop(Item i, boolean rightHere);
-
-	public String emptyInventory();
-
-	public String xpotionsOf(int count, Potion k);
+	public String worn();
 
 	public String xBombsOf(int count, BombKind k);
 
-	public String thePotionHasNoEffect(Potion pk, IAnimate target);
+	public String xpotionsOf(int count, Potion k);
 
-	public String theSpellHasNoEffect(IAnimate caster, SpellKind k);
+	public String yes();
 
-	public String yourHealthIncreasesFooPourcent(int pourcent);
+	public <T> IColoredString<T> youAchieved(HColorCenter<T> hcc, Achievement a);
 
-	/**
-	 * @param drinker
-	 * @param drinkOrSpill
-	 *            Whether the potion is drank or spilt
-	 * @param poisonWearsOut
-	 *            Whether some poison effect is removed when drinking the potion.
-	 */
-	public String theFooDrinksThePoisonImmunityPotion(IAnimate drinker, boolean drinkOrSpill, boolean poisonWearsOut);
+	public String youBatterYourOnTheForgeAndExtract(ItemWithRunics iwr, int nbRunics);
 
-	public String theFooDrinksTheStoneHeartPotion(IAnimate ae, boolean drinkOrSpill);
+	public String youBecomeColorblind();
 
-	public String theFooBecomesOfManyColors(IAnimate ae, boolean hadAlready, boolean drinkOrSpill);
+	public String youBecomePermanentlyTelepathic();
 
 	/**
-	 * @return The text displayed when a potion of fury affects {@code animate}.
+	 * @param bk
+	 * @param keyboard
+	 * @return Whether there's a keyboard available.
 	 */
-	public String forgettingAllHisWoundsTheFooEntersARagingFury(IAnimate animate, boolean drinkOrSpill);
+	public String youBumpIntoTheBarrel(BarrelKind bk, boolean keyboard);
+
+	public IColoredString<IColor> youCannotCastThisSpellYet(/* @Nullable */ SpellKind sk, int cooldown);
+
+	public String youCannotDashBecauseYourEquipmentIsTooHeavy();
+
+	public String youCannotDiveIntoTheDepthsItWouldKillYou();
+
+	public String youCannotEquip(Item i);
+
+	public String youCannotPullOrPushTheBarrels();
+
+	public String youCannotRaiseAnAdditional(MKind mkind, int max);
+
+	public String youCannotSlitTheFooThroat(IAnimate animate, ImpossibleSlithing is);
+
+	/**
+	 * @param i
+	 * @return A message telling that {@code i} cannot be unequipped.
+	 */
+	public String youCannotUnequip(Item i);
+
+	/**
+	 * @param i
+	 * @param cursed
+	 *            Whether {@code i} cannot be unequipped/dropped because it is
+	 *            cursed.
+	 */
+	public String youCannotUnequipNorDrop(Item i, boolean cursed);
+
+	public String youCannotUseASpecialAttackYet(int cooldown);
+
+	public String youCannotWield(Weapon item);
+
+	public String youDie();
+
+	public String youDieByFallingIntoTheAbyss();
+
+	public String youDontHaveAnyHighScoreYet();
+
+	public String youDrop(Item i, boolean inChasm);
+
+	public String youEnterWhatSeemsToBeAnOldTreasureVault(/* @Nullable */ char[] tellDescribeShortcut);
+
+	public String youEquip(Item item, Hands hands);
 
 	/**
 	 * @return The text displayed when a potion of telepathy is drunk.
@@ -950,132 +996,79 @@ public interface IMessages extends com.hgames.rhogue.messages.IMessages {
 
 	public String youFeelThatSomethingIsMovingUnderground();
 
+	public String youFeelThatTheMagnificientColorAuraAroundYouDrainSomeOfYourLife();
+
 	public String youFeelThatYourWeaponAbsorbsYourVitalEnergy(WeaponKind wk);
 
-	public String youFeelThatTheMagnificientColorAuraAroundYouDrainSomeOfYourLife();
+	public String youHearAGrindingSoundAndSeeTheWallsBehindYou(boolean wallVisible, boolean closingUp);
+
+	public String youHearTheAssassinShoutAMenace(boolean visible);
+
+	/**
+	 * @param exactlyOne
+	 *            Whether exactly one item must be unequipped to wield
+	 *            {@code toEquip}
+	 * @param toEquip
+	 *            The item to equip is unequipping is done, or null
+	 */
+	public String youNeedToUnequip(boolean exactlyOne, ItemWithRunics toEquip);
+
+	public String youPickup(Item item);
+
+	public String youPullOrPushTheBarrels(boolean pullOrPush, int nbBarrels);
+
+	public String youPut(Armor item);
+
+	public String youPutOnYourFinger(Ring r, boolean rightHand);
+
+	public String youreInWaterUntilTheKnees();
+
+	/**
+	 * @param dealer
+	 * @param w
+	 * @param weakness
+	 * @param hit
+	 * @return The message displayed when the weapon {@code w} (wielded by
+	 *         {@code dealer}), equipped with a slaying runic, hit a monster
+	 *         affected by the runic.
+	 */
+	public String yourFooGlowsAsYouHitTheBlah(IAnimate dealer, Weapon w, RunicKind weakness, IAnimate hit);
 
 	public String yourFooMergesWithYourBody(ItemWithRunics iwr);
 
-	public String youBecomePermanentlyTelepathic();
+	public String yourHealthIncreasesFooPourcent(int pourcent);
 
-	public String youBecomeColorblind();
+	public String yourItemRusts(Item item);
 
-	public String theBombOrBarrelGoesBOOM(BombOrBarrel b);
+	public IColoredString<IColor> yourSpellIsReady(SpellKind sk);
 
-	public String theBarrelBlowsUp();
+	public String yourTeammateLikesThisCaress();
 
-	public String theDynamitesBlowKills(IAnimate killed);
+	public String youRushOnTheFooAndDealADevastatingBlow(IAnimate attacked);
 
-	public String theDynamiteBlowsUp(boolean bombOrBarrel, DestroyKind what);
+	public String youSearchYourPackForAMatchingKeyButCannotFindOne(int numberOfKeysYouHave);
 
-	/**
-	 * @param level
-	 *            A boost level (can be 0).
-	 * @param akind
-	 * @return A string of the form "A +x chain mail" or "A chain mail" if
-	 *         {@code level} is {@code 0}.
-	 */
-	public String someArmorKind(int level, Armor.ArmorKind akind);
+	public String youSeeFumesComingOutTheFloor(PoisonousAreaKind pak);
+
+	public String youStartSwimming(boolean worriedAboutMetallicItems);
 
 	/**
-	 * @param k
-	 * @return A string of the form "A foo"
+	 * @param high
+	 *            Whether this is high grass
 	 */
-	public String someMiscItem(MiscItem mi);
+	public String youStepOnGrass(boolean high);
 
-	/**
-	 * @param level
-	 *            A boost level (can be 0).
-	 * @param k
-	 * @return A string of the form "A +x wisdom ring" or "A wisdom ring" if
-	 *         {@code level} is {@code 0}.
-	 */
-	public String someRingKind(int level, RingKind k);
+	public String youStepOnRubble();
 
-	/**
-	 * @param level
-	 *            A boost level (can be 0).
-	 * @param sKind
-	 * @return A string of the form "A +x buckler" or "A buckler" if {@code level}
-	 *         is {@code 0}.
-	 */
-	public String someShieldKind(int level, ShieldKind sKind);
+	public String youStrapOnYourArm(Shield s);
 
-	/**
-	 * @param level
-	 *            A boost level (can be 0).
-	 * @param wkind
-	 * @return A string of the form "A +x axe" or "An axe" if {@code level} is
-	 *         {@code 0}.
-	 */
-	public String someWeaponKind(int level, Weapon.WeaponKind wkind);
+	public IColoredString<IColor> youTransmute(RunicKind in, RunicKind out);
 
-	/**
-	 * @param sk
-	 *            A spell kind, or null for a blank spell.
-	 * @param level
-	 *            The spell's level
-	 * @param colorSpell
-	 * @return A string of the form "A +x protection spell" or "A protection spell"
-	 *         if {@code level} is {@code 0}.
-	 */
-	public IColoredString<IColor> someSpellKind(/* @Nullabl */ SpellKind sk, int level, boolean colorSpell);
+	public String youUnequip(Item i);
 
-	/**
-	 * @param kind
-	 * @return A string of the form "howMany foo runic(s)" where "foo" corresponds
-	 *         to {@code kind}.
-	 */
-	public String someRunic(int howMany, IRunic.RunicKind kind);
+	public String youWait();
 
-	/**
-	 * @param bk
-	 * @return A string of the form "A foo bomb" where "foo" corresponds to
-	 *         {@code bk}.
-	 */
-	public String someBombKind(BombKind bk);
-
-	/**
-	 * @param rkind
-	 * @return The noun phrase representing {@code rkind}.
-	 */
-	public String presentRunicKind(RunicKind rkind);
-
-	public String presentRunicKindForItem(IRunic.RunicKind rkind, ItemWithRunicKind iwr);
-
-	public String presentSpellKind(SpellKind sk);
-
-	/**
-	 * @param mkind
-	 * @return The name of a monster, as a noun phrase. Examples include: "goblin",
-	 *         "kobold", and "goblin necromancer".
-	 */
-	public String presentMonsterKind(MKind mkind);
-
-	public String presentPotionActionKind(PotionActionKind pak);
-
-	public String presentBombActionKind(BombActionKind bak);
-
-	public String presentKeyItemActionKind(KeyActionKind a);
-
-	public String presentRunicActionKind(RunicActionKind rak);
-
-	public String presentSpellActionKind(SpellActionKind rak);
-
-	public String presentWeaponOrShieldActionKind(WeaponOrShieldActionKind wak, boolean weaponOrShield);
-
-	public String presentArmorActionKind(ArmorActionKind k);
-
-	public String presentRingActionKind(RingActionKind k);
-
-	public String presentEffectKind(EffectKind k, boolean pastPerfect);
-
-	/**
-	 * @author smelC
-	 */
-	static enum Hands {
-		BOTH, LEFT, RIGHT;
-	}
+	public String youWield(Weapon item, Hands hands);
 
 	/**
 	 * Enum that makes sense for many languages.
@@ -1084,6 +1077,13 @@ public interface IMessages extends com.hgames.rhogue.messages.IMessages {
 	 */
 	static enum Gender {
 		FEMALE, MALE, NEUTRAL
+	}
+
+	/**
+	 * @author smelC
+	 */
+	static enum Hands {
+		BOTH, LEFT, RIGHT;
 	}
 
 }
