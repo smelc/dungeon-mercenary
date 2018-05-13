@@ -32,7 +32,6 @@ import com.hgames.rhogue.Tags;
 import com.hgames.rhogue.game.IMessageService;
 import com.hgames.rhogue.game.IPlayerService;
 
-import squidpony.squidgrid.mapping.DungeonUtility;
 import squidpony.squidmath.Coord;
 
 /**
@@ -84,7 +83,7 @@ public final class GameExtras<T> {
 	 */
 	public/* @Nullable */Coord absoluteToSquidMapViewPort(Coord c) {
 		final Level<?, ?> current = game.getCurrentLevel();
-		return current == null ? null : current.absoluteToSquidMapViewPort(c);
+		return current == null ? null : current.absoluteToSquidMapViewPort(c, game.getMapBackend().height());
 	}
 
 	/**
@@ -339,35 +338,6 @@ public final class GameExtras<T> {
 		else
 			statusRightBuffer.clear();
 		return statusRightBuffer;
-	}
-
-	/**
-	 * @param layer
-	 * @param where
-	 * @param new_
-	 *            An absolute coordinate
-	 */
-	void setMeanColorInLayer(T[][] layer, Coord where, T new_) {
-		final Coord vp = absoluteToSquidMapViewPort(where);
-		if (!DungeonUtility.inLevel(layer, vp))
-			/* Not in the viewport */
-			return;
-		final T in = layer[vp.x][vp.y];
-		layer[vp.x][vp.y] = (in == null) ? new_ : game.colorCenter.mean(in, new_);
-	}
-
-	/**
-	 * @param layer
-	 * @param where
-	 * @param new_
-	 *            An absolute coordinate
-	 */
-	void setColorInLayer(T[][] layer, Coord where, T new_) {
-		final Coord vp = absoluteToSquidMapViewPort(where);
-		if (!DungeonUtility.inLevel(layer, vp))
-			/* Not in the viewport */
-			return;
-		layer[vp.x][vp.y] = new_;
 	}
 
 	private boolean shouldSuggestShortcuts() {

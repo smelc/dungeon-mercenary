@@ -1,11 +1,9 @@
 package com.hgames.gdx.closed;
 
 import java.util.ArrayList;
-import java.util.HashSet;
 import java.util.LinkedList;
 import java.util.List;
 import java.util.Queue;
-import java.util.Set;
 
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.InputMultiplexer;
@@ -25,7 +23,6 @@ import com.badlogic.gdx.scenes.scene2d.Group;
 import com.badlogic.gdx.scenes.scene2d.Stage;
 import com.badlogic.gdx.scenes.scene2d.actions.Actions;
 import com.badlogic.gdx.scenes.scene2d.actions.AlphaAction;
-import com.badlogic.gdx.scenes.scene2d.actions.MoveToAction;
 import com.badlogic.gdx.utils.SnapshotArray;
 import com.badlogic.gdx.utils.viewport.ScreenViewport;
 import com.hgames.core.CurrentlyMoving;
@@ -40,8 +37,7 @@ import com.hgames.core.SizeManager;
 import com.hgames.core.TryMoveResult;
 import com.hgames.core.Utils;
 import com.hgames.core.achievements.AchievementsAndHighScoresCenter;
-import com.hgames.core.animations.IAnimation;
-import com.hgames.core.animations.IAnimationsPerformer;
+import com.hgames.core.backend.IMapBackend;
 import com.hgames.core.color.HColorCenter;
 import com.hgames.core.effect.EffectKind;
 import com.hgames.core.game.Game;
@@ -57,7 +53,6 @@ import com.hgames.core.item.bomb.Bombs;
 import com.hgames.core.item.potion.Potion;
 import com.hgames.core.item.potion.Potion.PotionActionKind;
 import com.hgames.core.item.spell.Spell;
-import com.hgames.core.level.ILevelFovService;
 import com.hgames.core.level.Level;
 import com.hgames.core.level.LevelUtils;
 import com.hgames.core.messages.IMessages;
@@ -74,6 +69,8 @@ import com.hgames.gdx.closed.actor.ConcreteHButton;
 import com.hgames.gdx.closed.actor.HButton;
 import com.hgames.gdx.closed.actor.UniformActor;
 import com.hgames.gdx.closed.assets.HAssetManager;
+import com.hgames.gdx.closed.backend.FullMapBackend;
+import com.hgames.gdx.closed.backend.ascii.AsciiMapBackend;
 import com.hgames.gdx.closed.game.MessageService;
 import com.hgames.gdx.closed.input.GameGestureListener;
 import com.hgames.gdx.closed.input.GameInputProcessor;
@@ -83,8 +80,6 @@ import com.hgames.gdx.closed.panel.StatusPanel;
 import com.hgames.gdx.closed.screen.GameScreen;
 import com.hgames.gdx.closed.solvers.GdxBombSolver;
 import com.hgames.gdx.closed.solvers.GdxPotionSolver;
-import com.hgames.lib.color.IColor;
-import com.hgames.lib.color.ImmutableIColor;
 import com.hgames.rhogue.Tags;
 import com.hgames.rhogue.game.IMessageService;
 import com.hgames.rhogue.game.IPlayerService;
@@ -94,7 +89,6 @@ import com.hgames.rhogue.level.IntegerLevelIdentifier;
 import squidpony.ColoredStringList;
 import squidpony.IFilter;
 import squidpony.panel.IColoredString;
-import squidpony.panel.ISquidPanel;
 import squidpony.squidgrid.Direction;
 import squidpony.squidgrid.gui.gdx.GDXMarkup;
 import squidpony.squidgrid.gui.gdx.GrayscaleFilter;
@@ -117,20 +111,9 @@ public final class GDXGame<I extends ILevelIdentifier> extends Game<I, Color> {
 
 	protected Stage stage = buildStage();
 
-	/* @Nullable */
-	SquidPanel mapBGPanel;
-
-	/* @Nullable */
-	SquidPanel mapFGPanel;
-
-	protected/* @Nullable */SquidPanel mapLightsPanelUnderFow;
-
-	/* @Nullable */
-	SquidPanel mapFowPanel;
-
-	protected/* @Nullable */SquidPanel mapLightsPanel;
-
 	Group mapGroup;
+
+	FullMapBackend<Color> gdxMapBackend;
 
 	/* @Nullable */StatusPanel statusPanel;
 
@@ -185,11 +168,16 @@ public final class GDXGame<I extends ILevelIdentifier> extends Game<I, Color> {
 			return;
 		}
 
-		buildPanels(current.getWidth(), current.getHeight(), buildNonMapPanels);
-
-		putMapsForPlayersOnScreen();
+		this.mapBackend = buildMapBackend(current.getWidth(), current.getHeight());
+		if (buildNonMapPanels) {
+			buildInfoPanel();
+			buildStatusPanel(sizeManager.statusPanelHorizontalCells, sizeManager.statusPanelVerticalCells);
+			buildPermanentInventoryPanel();
+		}
 
 		buildGDXActors(buildNonMapPanels);
+
+		putMapsForPlayersOnScreen();
 
 		/* This call requires the players to be created */
 		final List<IAnimate> players = getPlayerService().getPlayers(false);
@@ -307,7 +295,8 @@ public final class GDXGame<I extends ILevelIdentifier> extends Game<I, Color> {
 			final List<IAnimate> players = getPlayerService().getPlayers(false);
 			if (current.hasPerlinAffectedCells() && !players.isEmpty()) {
 				increasePerlinCounter(delta);
-				final boolean upd = current.updatePerlinSensitiveBGData(perlinCounter, players.get(0));
+				final boolean upd = current.updatePerlinSensitiveBGData(perlinCounter, players.get(0),
+						mapBackend.width(), mapBackend.height());
 				if (upd) {
 					// No need to recompute fov
 					putMapsForPlayers(false, /* in doubt */ true);
@@ -411,7 +400,7 @@ public final class GDXGame<I extends ILevelIdentifier> extends Game<I, Color> {
 	}
 
 	@Override
-	public IAnimationsPerformer getAnimationsPerformer() {
+	public AnimationsPerformer getAnimationsPerformer() {
 		return animationsPerformer;
 	}
 
@@ -657,6 +646,11 @@ public final class GDXGame<I extends ILevelIdentifier> extends Game<I, Color> {
 	}
 
 	@Override
+	public FullMapBackend<Color> getMapBackend() {
+		return gdxMapBackend;
+	}
+
+	@Override
 	public MenusManager<I> getMenusManager() {
 		return menus;
 	}
@@ -726,11 +720,8 @@ public final class GDXGame<I extends ILevelIdentifier> extends Game<I, Color> {
 		/* Cleanup existing state */
 		stage.dispose();
 
-		mapBGPanel = null;
-		mapFGPanel = null;
-		mapLightsPanelUnderFow = null;
-		mapFowPanel = null;
-		mapLightsPanel = null;
+		mapBackend.dispose();
+		mapBackend = null;
 
 		inventoryPanel = null;
 
@@ -747,30 +738,14 @@ public final class GDXGame<I extends ILevelIdentifier> extends Game<I, Color> {
 		stage = buildStage();
 
 		/* Rebuilds an put all panels */
-		for (Level<I, Color> scheduled : toSchedule)
-			scheduled.setLayers(buildFreshLayers(scheduled.getWidth(), scheduled.getHeight()));
+		// FIXME CH Redo me
+		// for (Level<I, Color> scheduled : toSchedule)
+		// scheduled.setLayers(buildFreshLayers(scheduled.getWidth(),
+		// scheduled.getHeight()));
 
 		go(false, false, true);
 
 		Global.infoLog(Tags.LAYOUT, "New cell size: " + sizeManager.cellPixelsHeight);
-	}
-
-	/**
-	 * @return A {@link TextCellFactory} with a font used by the map, if any.
-	 */
-	public TextCellFactory getAlreadyAllocatedTCF() {
-		if (mapBGPanel != null)
-			return mapBGPanel.getTextCellFactory();
-		else if (mapFGPanel != null)
-			return mapFGPanel.getTextCellFactory();
-		else if (mapLightsPanelUnderFow != null)
-			return mapLightsPanelUnderFow.getTextCellFactory();
-		else if (mapFowPanel != null)
-			return mapFowPanel.getTextCellFactory();
-		else if (mapLightsPanel != null)
-			return mapLightsPanel.getTextCellFactory();
-		else
-			return null;
 	}
 
 	@Override
@@ -877,7 +852,7 @@ public final class GDXGame<I extends ILevelIdentifier> extends Game<I, Color> {
 
 	@Override
 	public void flyToInventory(Level<I, ?> current, Coord src, Item item) {
-		if (current == null || stage == null || inventoryPanel == null)
+		if (current == null || stage == null || inventoryPanel == null || mapBackend == null)
 			/* Should not happen */
 			return;
 
@@ -915,7 +890,7 @@ public final class GDXGame<I extends ILevelIdentifier> extends Game<I, Color> {
 				desty = iy + (inventoryPanel.getHeight() / 2);
 		}
 
-		addInventoryPanelMoveAnimation(stage, null, item, srcx, srcy, destx,
+		mapBackend.addInventoryPanelMoveAnimation(stage, null, item, srcx, srcy, destx,
 				desty + (inventoryPanel.font.getDescent() / 2), false, null);
 	}
 
@@ -1000,8 +975,7 @@ public final class GDXGame<I extends ILevelIdentifier> extends Game<I, Color> {
 		if (!monsterThrowPossible(monster, target))
 			return false;
 		final GdxPotionSolver<?, ?> solver = new GdxPotionSolver<I, Color>(this, monster, potion,
-				PotionActionKind.THROW,
-				monster.isPlayer());
+				PotionActionKind.THROW, monster.isPlayer());
 		solver.doThrow(target.toCoord());
 		/* Caller will consume the monster's turn */
 		return true;
@@ -1032,11 +1006,9 @@ public final class GDXGame<I extends ILevelIdentifier> extends Game<I, Color> {
 				Global.infoLog(Tags.LAYOUT, "Setting mapGroup at " + mx + "," + my);
 			mapGroup.setPosition(mx, my);
 
-			mapGroup.addActorAt(0, mapBGPanel);
-			mapGroup.addActorAt(1, mapFGPanel);
-			mapGroup.addActorAt(2, mapLightsPanelUnderFow);
-			mapGroup.addActorAt(3, mapFowPanel);
-			mapGroup.addActorAt(4, mapLightsPanel);
+			assert mapBackend != null;
+			mapBackend.setMapGroup(mapGroup);
+			// mapBackend.addActors(mapGroup);
 
 			mip = new MapInputListener(this);
 			mapGroup.addListener(mip);
@@ -1072,29 +1044,6 @@ public final class GDXGame<I extends ILevelIdentifier> extends Game<I, Color> {
 		requestRendering();
 
 		postProcessSquidPanels();
-	}
-
-	@Override
-	protected ISquidPanel<Color> buildMapPanel(MapPanels.Kind kind, int width, int height) {
-		final SquidPanel sp = buildSquidPanel(width, height, getAlreadyAllocatedTCF());
-		switch (kind) {
-		case BG:
-			mapBGPanel = sp;
-			break;
-		case FG:
-			mapFGPanel = sp;
-			break;
-		case LIGHTS_UNDER_FOW:
-			mapLightsPanelUnderFow = sp;
-			break;
-		case FOW:
-			mapFowPanel = sp;
-			break;
-		case LIGHTS:
-			mapLightsPanel = sp;
-			break;
-		}
-		return sp;
 	}
 
 	@Override
@@ -1155,7 +1104,7 @@ public final class GDXGame<I extends ILevelIdentifier> extends Game<I, Color> {
 
 	@Override
 	public void flyFromInventory(Level<?, ?> current, Item item, Coord dst) {
-		if (current == null || mapBGPanel == null)
+		if (current == null || mapBackend == null)
 			/* Should not happen */
 			return;
 
@@ -1186,154 +1135,16 @@ public final class GDXGame<I extends ILevelIdentifier> extends Game<I, Color> {
 		inventoryPanel.setPhantom(item);
 		current.phantom = item;
 
-		addInventoryPanelMoveAnimation(stage, null, item, gdxSrc.x, gdxSrc.y, dstx, dsty, true, current);
+		mapBackend.addInventoryPanelMoveAnimation(stage, null, item, gdxSrc.x, gdxSrc.y, dstx, dsty, true, current);
 	}
 
 	@Override
 	public void addProjectileAnimation(float delay, Coord src, char sym, Coord dest, final Color color, float duration,
 			boolean destIsMapViewPortDependent, Runnable post, final /* @Nullable */
 			/* @Nullable */ IMapCellAffector affector, final boolean light) {
-		final Level<?, ?> current = getCurrentLevel();
-		if (current == null || mapBGPanel == null)
-			/* Should not happen */
-			return;
-
-		final TextCellFactory tcf = getAlreadyAllocatedTCF();
-		if (tcf == null)
-			return;
-
-		final Coord gdxSrc = current.absoluteToGdxViewPort(sizeManager, src, true);
-		if (gdxSrc == null)
-			/* Weird */
-			return;
-		final Coord gdxDst = current.absoluteToGdxViewPort(sizeManager, dest, true);
-		if (gdxDst == null)
-			/* Weird */
-			return;
-
-		float srcx = gdxSrc.x;
-		float srcy = gdxSrc.y;
-
-		float dstx = gdxDst.x;
-		float dsty = gdxDst.y;
-
-		if (Global.DEBUG)
-			Global.infoLog(Tags.GAME, "Projectile will fly from " + srcx + "," + srcy + " to " + dstx + "," + dsty);
-
-		final String str = String.valueOf(sym);
-		final Actor actor = tcf.makeActor(str, color);
-
-		actor.setPosition(srcx, srcy);
-		final SquidPanel spTarget = mapBGPanel;
-		spTarget.addActor(actor);
-		final IColor ic = colorCenter.toIColor(color);
-		final IColor tint = new ImmutableIColor(ic.getRed(), ic.getGreen(), ic.getBlue(), 50);
-		final MoveToAction moveTo = new MoveToAction() {
-
-			private final Set<Coord> lit = new HashSet<Coord>();
-			private final Set<Coord> affected = new HashSet<Coord>();
-
-			@Override
-			protected void update(float percent) {
-				super.update(percent);
-
-				/* Those are pixels */
-				final Coord gdxCenter = Coord.get(MathUtils.round(target.getX()), MathUtils.round(target.getY()));
-				if (!MapInputListener.canTranslateXorY(current))
-					return;
-
-				/* Translate to squid cells */
-				final Coord cellCenter = Coord.get(MapInputListener.xToSquidMapCell(sizeManager, current, gdxCenter.x),
-						MapInputListener.yToSquidMapCell(sizeManager, current, gdxCenter.y));
-
-				final ILevelFovService fovService = current.getFovService();
-				// Do not draw if not in FOV of players
-				final boolean visible = fovService.visibleByPlayersFOV(cellCenter);
-				actor.setVisible(visible);
-
-				if (affector != null) {
-					final boolean added = affected.add(cellCenter);
-					if (added && current.grid.isInGrid(cellCenter))
-						affector.affect(cellCenter, current.grid.getCellAt(cellCenter), false);
-				}
-
-				if (!light)
-					return;
-
-				final IAnimationsPerformer aperformer = getAnimationsPerformer();
-				for (Direction dir : Direction.OUTWARDS) {
-					final Coord around = cellCenter.translate(dir);
-					if (lit.add(around) && fovService.visibleByPlayersFOV(around)) {
-						/* Cell wasn't lit yet */
-						aperformer.enqueueAnimation(new IAnimation.Tint(current, 0.2f, around, tint, null));
-					}
-				}
-			}
-		};
-		moveTo.setPosition(dstx, dsty);
-		moveTo.setDuration(duration);
-		final Action recall = animationsPerformer.addGdxAnimatedActor(actor,
-				destIsMapViewPortDependent ? moveTo : null);
-		final Action[] sequence = new Action[3 + (0 < delay ? 1 : 0) + (post == null ? 0 : 1)];
-		int i = 0;
-		if (0 < delay)
-			sequence[i++] = Actions.delay(delay);
-		sequence[i++] = moveTo;
-		if (post != null)
-			sequence[i++] = Actions.run(post);
-		final MustRunnable mr = new MustRunnable() {
-			@Override
-			protected void run0() {
-				spTarget.removeActor(actor);
-				/* So that the actor disappears */
-				requestRendering();
-			}
-		};
-		animationsPerformer.addMustRun(mr);
-		sequence[i++] = Actions.run(mr);
-		sequence[i++] = recall;
-		actor.addAction(Actions.sequence(sequence));
-	}
-
-	private void addInventoryPanelMoveAnimation(final /* @Nullable */ Stage toAddTo,
-			final /* @Nullable */ Group orToAddTo, Item item, float srcx, float srcy, final float dstx,
-			final float dsty, boolean destIsMapViewPortDependent, /* @Nullable */ final Level<?, ?> phantomHolder) {
-		final TextCellFactory tcf = getAlreadyAllocatedTCF();
-		if (tcf == null)
-			return;
-
-		assert toAddTo == null != (orToAddTo == null);
-
-		final String str = String.valueOf(item.toDraw());
-		final Actor a = tcf.makeActor(str, colorCenter.getFGColor(item));
-		a.setPosition(srcx, srcy);
-		final float duration = IAnimation.AtomicAnimation.DEFAULT_DURATION;
-		if (toAddTo == null)
-			orToAddTo.addActor(a);
-		else
-			toAddTo.addActor(a);
-		final MoveToAction moveTo = new MoveToAction() {
-			@Override
-			protected void end() {
-				if (toAddTo == null)
-					orToAddTo.removeActor(a);
-				else
-					toAddTo.getActors().removeValue(a, true);
-				inventoryPanel.removePhantom();
-				if (phantomHolder != null) {
-					phantomHolder.phantom = null;
-					/* So that the phantom reappears */
-					putMapsForPlayersOnScreen();
-				}
-				super.end();
-				/* So that the actor disappears */
-				Gdx.graphics.requestRendering();
-			}
-		};
-		moveTo.setPosition(dstx, dsty);
-		moveTo.setDuration(duration);
-		final Action recall = animationsPerformer.addGdxAnimatedActor(a, destIsMapViewPortDependent ? moveTo : null);
-		a.addAction(Actions.sequence(moveTo, recall));
+		if (mapBackend != null)
+			mapBackend.addProjectileAnimation(delay, src, sym, dest, color, duration, destIsMapViewPortDependent, post,
+					affector, light);
 	}
 
 	private void putMarginsWithinStage() {
@@ -1368,9 +1179,7 @@ public final class GDXGame<I extends ILevelIdentifier> extends Game<I, Color> {
 
 	@Override
 	public boolean hasActiveAnimations() {
-		if (mapBGPanel.hasActiveAnimations() || mapFGPanel.hasActiveAnimations()
-				|| mapLightsPanelUnderFow.hasActiveAnimations() || mapFowPanel.hasActiveAnimations()
-				|| mapLightsPanel.hasActiveAnimations())
+		if (mapBackend.hasActiveAnimations())
 			return true;
 		if (menus.isActing() || animationsPerformer.isGdxAnimating())
 			return true;
@@ -1397,8 +1206,14 @@ public final class GDXGame<I extends ILevelIdentifier> extends Game<I, Color> {
 		return statusPanel == null ? null : statusPanel.getHighlight();
 	}
 
-	private static Stage buildStage() {
-		return new Stage(new ScreenViewport());
+	@SuppressWarnings("unused")
+	private final IMapBackend<Color> buildMapBackend(int levelWidth, int levelHeight) {
+		if (Global.PIXELS)
+			throw Utils.newImplementMeISE();
+		final FullMapBackend<Color> result = new AsciiMapBackend(this);
+		this.mapBackend = result;
+		this.gdxMapBackend = result;
+		return result;
 	}
 
 	/**
@@ -1444,6 +1259,10 @@ public final class GDXGame<I extends ILevelIdentifier> extends Game<I, Color> {
 
 	public SquidPanel buildSquidPanel(int panelWidth, int panelHeight, /* @Nullable */TextCellFactory tcf) {
 		return buildSquidPanel(panelWidth, panelHeight, -1, -1, tcf);
+	}
+
+	private static Stage buildStage() {
+		return new Stage(new ScreenViewport());
 	}
 
 	public static enum UIElement {

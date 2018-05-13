@@ -1,0 +1,83 @@
+package com.hgames.core.backend;
+
+import com.badlogic.gdx.scenes.scene2d.Group;
+import com.badlogic.gdx.scenes.scene2d.Stage;
+import com.hgames.core.grid.DrawOptions;
+import com.hgames.core.gridelement.IMapCellAffector;
+import com.hgames.core.item.Item;
+import com.hgames.core.level.Level;
+
+import squidpony.squidmath.Coord;
+
+/**
+ * Interface abstracting drawing.
+ * 
+ * @author smelC
+ */
+public interface IMapBackend<T> {
+
+	/**
+	 * Adds the actors of this backend to their parent group
+	 * 
+	 * @param group
+	 */
+	public void addActors(Group group);
+
+	public void addInventoryPanelMoveAnimation(final /* @Nullable */ Stage toAddTo,
+			final /* @Nullable */ Group orToAddTo, Item item, float srcx, float srcy, final float dstx,
+			final float dsty, boolean destIsMapViewPortDependent, /* @Nullable */ final Level<?, ?> phantomHolder);
+
+	public void addProjectileAnimation(float delay, Coord src, char sym, Coord dest, final T color, float duration,
+			boolean destIsMapViewPortDependent, Runnable post, final /* @Nullable */
+			/* @Nullable */ IMapCellAffector affector, final boolean light);
+
+	public void dispose();
+
+	public boolean hasActiveAnimations();
+
+	/**
+	 * @return The number of vertical cells that this backend shows, or anything
+	 *         negative if unavailable
+	 */
+	public int height();
+
+	public boolean isASCII();
+
+	public void put(MapPanelKind pkind, int x, int y, T cl);
+
+	public void putMaps(Level<?, T> level, DrawOptions opts, double perlinCounter, int horizontalVisibleCells,
+			int verticalVisibleCells);
+
+	public void tint(MapPanelKind pkind, float delay, int relativex, int relativey, T tinter, float duration,
+			/* @Nullable */ Runnable post);
+
+	public void setMapGroup(Group g);
+
+	public void slide(MapPanelKind pkind, int xsrc, int ysrc, String s, T color, int xdst, int ydst, float duration,
+			/* @Nullable */ Runnable post);
+
+	/**
+	 * @return The number of horizontal cells that this backend shows, or anything
+	 *         negative if unavailable
+	 */
+	public int width();
+
+	/**
+	 * @author smelC
+	 */
+	public static enum MapPanelKind {
+		/** The background, it is opaque */
+		BG,
+		/** The foreground */
+		FG,
+		/** The lighting, under the fog of war */
+		LIGHTS_UNDER_FOW,
+		/** The fog of war */
+		FOW,
+		/**
+		 * The global lighting, typically affects the whole map (such as fury)
+		 */
+		LIGHTS
+	}
+
+}

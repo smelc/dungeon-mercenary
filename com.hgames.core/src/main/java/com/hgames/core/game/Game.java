@@ -1,6 +1,5 @@
 package com.hgames.core.game;
 
-import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -28,6 +27,7 @@ import com.hgames.core.attack.IAttackSolver.Spatter;
 import com.hgames.core.attack.SwordSpecialAttackSolver;
 import com.hgames.core.attack.attacker.Attacker;
 import com.hgames.core.attack.attacker.IAttacker;
+import com.hgames.core.backend.IMapBackend;
 import com.hgames.core.color.HColorCenter;
 import com.hgames.core.effect.EffectKind;
 import com.hgames.core.grid.DrawOptions;
@@ -89,7 +89,6 @@ import com.hgames.rhogue.generation.map.DungeonSymbol;
 import com.hgames.rhogue.level.ILevelIdentifier;
 
 import squidpony.panel.IColoredString;
-import squidpony.panel.ISquidPanel;
 import squidpony.squidgrid.Direction;
 import squidpony.squidgrid.iterator.SquidIterators;
 import squidpony.squidgrid.mapping.DungeonUtility;
@@ -125,7 +124,7 @@ public abstract class Game<I extends ILevelIdentifier, T> extends IGame.Skeletal
 
 	protected final AchievementsAndHighScoresCenter ac;
 
-	protected MapPanels<T> map;
+	protected /* @Nullable */ IMapBackend<T> mapBackend;
 
 	protected transient GameLevelService<I, T> levelService;
 
@@ -603,87 +602,20 @@ public abstract class Game<I extends ILevelIdentifier, T> extends IGame.Skeletal
 	public void highlight(final Coord[] path, T color) {
 		final T cl = color == null ? colorCenter.get(stable.nextInt(256), stable.nextInt(256), stable.nextInt(256), 150)
 				: color;
-		if (path.length == 0)
-			return;
-
 		for (Coord c : path)
-			Game.this.map.fow.put(c.x, c.y, cl);
+			this.mapBackend.put(IMapBackend.MapPanelKind.FOW, c.x, c.y, cl);
 	}
 
 	@Override
 	public final void putMapsOnScreen(DrawOptions opts) {
 		@SuppressWarnings("unchecked")
-		final Level<I, T> current = (Level<I, T>) opts.level;
-		if (current == null)
+		final Level<?, T> current = (Level<?, T>) opts.level;
+		if (current == null || mapBackend == null)
 			/* Sorry */
 			return;
-
-		final Level.Layers<T> layers = current.getLayersToDrawFor(this, opts, getPerlinCounter());
-
-		if (layers == null)
-			return;
-
-		// if (Global.DEBUG) {
-		// System.out.println("Displaying:");
-		// System.out.println(Grids.printc(layers.symbols));
-		// }
-
-		assert hasVisibleMapSize(current, layers.bgColors);
-		assert hasVisibleMapSize(current, layers.fow);
-		assert hasVisibleMapSize(current, layers.symColors);
-
-		final int w = layers.getNumberOfHorizontalVisibleCells();
-		final int h = layers.getNumberOfVerticalVisibleCells();
-
-		if (map.fg.gridWidth() != w || map.fg.gridHeight() != h) {
-			Global.infoLog(Tags.LAYOUT, "Map panels need reallocating, because size of level changed.");
-			buildPanels(w, h, false);
-			buildGDXActors(false);
-		}
-
-		/* Foreground map */
-		map.fg.put(layers.symbols, layers.symColors);
-
-		/* background */
-		map.bg.put(null, layers.bgColors);
-
-		map.lights.put(null, layers.lights);
-		map.fow.put(null, layers.fow);
-
-		if (throwMode != null) {
-			final T redc = colorCenter.getMessagesRedish();
-			final T orangec = colorCenter.getThrowEndColor();
-			final T pinkc = colorCenter.getThrowEffectAreaColor();
-			if (throwMode.showPath()) {
-				final ArrayList<Coord> buf = global.pool.obtainALC();
-				try {
-					/* Highlight affected area */
-					throwMode.pourCoveredArea(current, buf);
-					final int bound = buf.size();
-					for (int i = 0; i < bound; i++) {
-						final Coord c = buf.get(i);
-						extras.setMeanColorInLayer(layers.lightsUnderFow, c, pinkc);
-					}
-					for (Coord orangeCoord : throwMode.orangePath) {
-						if (!buf.contains(orangeCoord) && !orangeCoord.equals(throwMode.impactPoint)) {
-							extras.setMeanColorInLayer(layers.lightsUnderFow, orangeCoord, orangec);
-						}
-					}
-					// Yes complicated. No way around that my friend.
-					if (throwMode.impactPoint != null && !buf.contains(throwMode.impactPoint)
-							&& !throwMode.impactPoint.equals(throwMode.userCursor))
-						extras.setMeanColorInLayer(layers.lightsUnderFow, throwMode.impactPoint, orangec);
-				} finally {
-					global.pool.freeALC(buf);
-				}
-			}
-			if (throwMode.userCursor != null) {
-				extras.setMeanColorInLayer(layers.lightsUnderFow, throwMode.userCursor, redc);
-				extras.setColorInLayer(layers.fow, throwMode.userCursor, colorCenter.getTransparent());
-			}
-		}
-
-		map.lightsUnderFow.put(null, layers.lightsUnderFow);
+		final int horizontalVisibleCells = sizeManager.getVisibleHorizontalCellsOfMap(current.getWidth());
+		final int verticalVisibleCells = sizeManager.getVisibleVerticalCellsOfMap(current.getHeight());
+		mapBackend.putMaps(current, opts, getPerlinCounter(), horizontalVisibleCells, verticalVisibleCells);
 		requestRendering();
 	}
 
@@ -786,6 +718,10 @@ public abstract class Game<I extends ILevelIdentifier, T> extends IGame.Skeletal
 	@Override
 	public final Global getGlobal() {
 		return global;
+	}
+
+	public IMapBackend<T> getMapBackend() {
+		return mapBackend;
 	}
 
 	/**
@@ -976,11 +912,6 @@ public abstract class Game<I extends ILevelIdentifier, T> extends IGame.Skeletal
 	/**
 	 * This method is called during construction
 	 */
-	protected abstract ISquidPanel<T> buildMapPanel(MapPanels.Kind kind, int width, int height);
-
-	/**
-	 * This method is called during construction
-	 */
 	protected abstract void buildInfoPanel();
 
 	protected abstract void buildPermanentInventoryPanel();
@@ -991,19 +922,6 @@ public abstract class Game<I extends ILevelIdentifier, T> extends IGame.Skeletal
 
 	protected final T[][] buildFreshColorArray(int width, int height, boolean shallow) {
 		return ab.build(width, height, shallow);
-	}
-
-	protected void buildPanels(int levelWidth, int levelHeight, boolean nonMapPanels) {
-		this.map = new Game.MapPanels<T>(buildMapPanel(levelWidth, levelHeight, MapPanels.Kind.BG),
-				buildMapPanel(levelWidth, levelHeight, MapPanels.Kind.FG),
-				buildMapPanel(levelWidth, levelHeight, MapPanels.Kind.LIGHTS_UNDER_FOW),
-				buildMapPanel(levelWidth, levelHeight, MapPanels.Kind.FOW),
-				buildMapPanel(levelWidth, levelHeight, MapPanels.Kind.LIGHTS));
-		if (nonMapPanels) {
-			buildInfoPanel();
-			buildStatusPanel(sizeManager.statusPanelHorizontalCells, sizeManager.statusPanelVerticalCells);
-			buildPermanentInventoryPanel();
-		}
 	}
 
 	@SuppressWarnings("deprecation") // FIXME CH Use the other constructor of Layers
@@ -1112,27 +1030,6 @@ public abstract class Game<I extends ILevelIdentifier, T> extends IGame.Skeletal
 		}
 	}
 
-	private ISquidPanel<T> buildMapPanel(int levelWidth, int levelHeight, MapPanels.Kind k) {
-		return buildMapPanel(k, sizeManager.getVisibleHorizontalCellsOfMap(levelWidth),
-				sizeManager.getVisibleVerticalCellsOfMap(levelHeight));
-	}
-
-	private <U> boolean hasVisibleMapSize(Level<?, ?> current, U[][] objs) {
-		final int width = sizeManager.getVisibleHorizontalCellsOfMap(current.getWidth());
-		final int height = sizeManager.getVisibleVerticalCellsOfMap(current.getHeight());
-
-		if (objs.length != width)
-			return false;
-		if (width == 0)
-			/*
-			 * We don't check 'height' == 0, because well height cannot be honored (because
-			 * objs[] is a Java 2D array, its height must be 0). See comment in SizeManager
-			 * too.
-			 */
-			return true;
-		return objs[0].length == height;
-	}
-
 	/**
 	 * A dumb container
 	 * 
@@ -1175,54 +1072,6 @@ public abstract class Game<I extends ILevelIdentifier, T> extends IGame.Skeletal
 			this.headless = headless;
 		}
 
-	}
-
-	/**
-	 * @author smelC
-	 */
-	public static class MapPanels<T> {
-
-		/** The panel for the background (colors) */
-		protected final ISquidPanel<T> bg;
-
-		/** The panel for the foreground (symbols and their colors) */
-		protected final ISquidPanel<T> fg;
-
-		/** Lighting panel under the fog of war */
-		protected final ISquidPanel<T> lightsUnderFow;
-
-		/** Fog of war panel */
-		protected final ISquidPanel<T> fow;
-
-		/** Lighting panel */
-		protected final ISquidPanel<T> lights;
-
-		public MapPanels(ISquidPanel<T> bg, ISquidPanel<T> fg, ISquidPanel<T> lightsUnderFow, ISquidPanel<T> fow,
-				ISquidPanel<T> lights) {
-			this.bg = bg;
-			this.fg = fg;
-			this.lightsUnderFow = lightsUnderFow;
-			this.fow = fow;
-			this.lights = lights;
-		}
-
-		/**
-		 * @author smelC
-		 */
-		public static enum Kind {
-			/** The background, it is opaque */
-			BG,
-			/** The foreground */
-			FG,
-			/** The lighting, under the fog of war */
-			LIGHTS_UNDER_FOW,
-			/** The fog of war */
-			FOW,
-			/**
-			 * The global lighting, typically affects the whole map (such as fury)
-			 */
-			LIGHTS
-		}
 	}
 
 	/**

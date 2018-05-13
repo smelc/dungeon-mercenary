@@ -24,6 +24,8 @@ import com.hgames.core.animations.IAnimation;
 import com.hgames.core.animations.IAnimation.AnimationKind;
 import com.hgames.core.animations.IAnimationsPerformer;
 import com.hgames.core.animations.statuspanel.StatusPanelAnimation;
+import com.hgames.core.backend.IMapBackend;
+import com.hgames.core.backend.IMapBackend.MapPanelKind;
 import com.hgames.core.color.HColorCenter;
 import com.hgames.core.game.GameExtras;
 import com.hgames.core.game.InputService;
@@ -31,6 +33,7 @@ import com.hgames.core.gridelement.IMapCell;
 import com.hgames.core.gridelement.IMapCellAffector;
 import com.hgames.core.level.ILevelFovService;
 import com.hgames.core.level.Level;
+import com.hgames.gdx.closed.backend.FullMapBackend;
 import com.hgames.gdx.closed.panel.StatusPanel;
 import com.hgames.rhogue.Tags;
 
@@ -169,8 +172,10 @@ public class AnimationsPerformer implements IAnimationsPerformer {
 
 	@Override
 	public void perform() {
-		if (game.mapLightsPanel == null)
+		if (game.getMapBackend() == null) {
+			assert false;
 			return;
+		}
 
 		final int sz = mustRun.size();
 		if (0 < sz) {
@@ -224,7 +229,7 @@ public class AnimationsPerformer implements IAnimationsPerformer {
 				if (Global.DEBUG)
 					Global.infoLog(Tags.ANIMATIONS,
 							"Posting runnable: " + post.toString() + " with delay: " + postDelay);
-				game.mapBGPanel.addAction(delayAction(postDelay, Actions.run(post)));
+				addAction(MapPanelKind.BG, delayAction(postDelay, Actions.run(post)));
 			}
 			return;
 		}
@@ -245,7 +250,7 @@ public class AnimationsPerformer implements IAnimationsPerformer {
 				assert delay - baseDelay == sequence.getDuration();
 				if (Global.DEBUG)
 					Global.infoLog(Tags.ANIMATIONS, "Posting runnable: " + post.toString() + " with delay: " + delay);
-				game.mapBGPanel.addAction(delayAction(delay, Actions.run(post)));
+				addAction(MapPanelKind.BG, delayAction(delay, Actions.run(post)));
 			}
 			return;
 		}
@@ -307,6 +312,32 @@ public class AnimationsPerformer implements IAnimationsPerformer {
 		mustRun.clear();
 	}
 
+	private void addAction(MapPanelKind pkind, Action a) {
+		final FullMapBackend<Color> backend = game.getMapBackend();
+		if (backend == null)
+			Global.errLog(Tags.ANIMATIONS, "Map backend is missing, not adding action");
+		else
+			backend.addAction(pkind, a);
+	}
+
+	private void addSlide(MapPanelKind pkind, int xsrc, int ysrc, String s, Color color, int xdst, int ydst,
+			float duration, Runnable post) {
+		final FullMapBackend<Color> backend = game.getMapBackend();
+		if (backend == null)
+			Global.errLog(Tags.ANIMATIONS, "Map backend is missing, not adding action");
+		else
+			backend.slide(pkind, xsrc, ysrc, s, color, xdst, ydst, duration, post);
+	}
+
+	private void addTint(MapPanelKind pkind, float delay, int relativex, int relativey, Color tinter, float duration,
+			Runnable runnable) {
+		final FullMapBackend<Color> backend = game.getMapBackend();
+		if (backend == null)
+			Global.errLog(Tags.ANIMATIONS, "Map backend is missing, not tinting");
+		else
+			backend.tint(pkind, delay, relativex, relativey, tinter, duration, runnable);
+	}
+
 	private void perform0(IAnimation todo, float delay) {
 		if (todo == null) {
 			Global.errLog(Tags.ANIMATIONS,
@@ -352,8 +383,10 @@ public class AnimationsPerformer implements IAnimationsPerformer {
 		/* An optional Map to specify extra delay for tinting a cell */
 		Map<Coord, Float> customDelay = null;
 
-		final int viewPortWidth = game.mapLightsPanel.gridWidth();
-		final int viewPortHeight = game.mapLightsPanel.gridHeight();
+		final FullMapBackend<Color> mapBackend = game.getMapBackend();
+
+		final int viewPortWidth = mapBackend.width();
+		final int viewPortHeight = mapBackend.height();
 
 		IMapCellAffector affector = null;
 
@@ -426,7 +459,7 @@ public class AnimationsPerformer implements IAnimationsPerformer {
 				final Coord vpEnd = vpClamp(gextras.absoluteToSquidMapViewPort(end));
 				// affector is not supported in this handler
 				assert slide.affector == null;
-				game.mapFGPanel.slide(vpStart.x, vpStart.y, String.valueOf(sym), color, vpEnd.x, vpEnd.y, duration,
+				addSlide(MapPanelKind.FG, vpStart.x, vpStart.y, String.valueOf(sym), color, vpEnd.x, vpEnd.y, duration,
 						todo.getPost());
 			}
 			return;
@@ -497,7 +530,7 @@ public class AnimationsPerformer implements IAnimationsPerformer {
 				if (Global.DEBUG)
 					Global.infoLog(Tags.ANIMATIONS,
 							"Posting runnable: " + post.toString() + " with delay: " + postDelay);
-				game.mapBGPanel.addAction(delayAction(postDelay, Actions.run(post)));
+				addAction(MapPanelKind.BG, delayAction(postDelay, Actions.run(post)));
 			}
 		} else {
 			final int asz = application.size();
@@ -560,12 +593,12 @@ public class AnimationsPerformer implements IAnimationsPerformer {
 			// System.out.println(
 			// "Tinting " + relativex + "," + relativey + (delay == 0 ? " now" : (" with
 			// delay " + delay)));
-			game.mapBGPanel.tint(delay, relativex, relativey, tinter, duration, runnable);
+			addTint(MapPanelKind.BG, delay, relativex, relativey, tinter, duration, runnable);
 		} else {
 			assert skipTint.contains(absolute);
 			// System.out.println("Skipping " + absolute);
 			if (runnable != null)
-				game.mapBGPanel.addAction(delayAction(delay, Actions.run(runnable)));
+				addAction(MapPanelKind.BG, delayAction(delay, Actions.run(runnable)));
 			/* else nothing to do */
 		}
 	}
@@ -661,8 +694,9 @@ public class AnimationsPerformer implements IAnimationsPerformer {
 	 * @return Clamp {@code c} w.r.t. to the viewport.
 	 */
 	private Coord vpClamp(Coord c) {
-		final int clampedx = c.x < 0 ? 0 : Math.min(c.x, game.mapLightsPanel.gridWidth());
-		final int clampedy = c.y < 0 ? 0 : Math.min(c.y, game.mapLightsPanel.gridHeight());
+		final IMapBackend<?> mapBackend = game.getMapBackend();
+		final int clampedx = c.x < 0 ? 0 : Math.min(c.x, mapBackend.width());
+		final int clampedy = c.y < 0 ? 0 : Math.min(c.y, mapBackend.height());
 		return Coord.get(clampedx, clampedy);
 	}
 

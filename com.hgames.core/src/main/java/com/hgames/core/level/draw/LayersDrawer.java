@@ -1,4 +1,4 @@
-package com.hgames.core.level;
+package com.hgames.core.level.draw;
 
 import static com.hgames.core.gridelement.UnsafeMapCell.hasBuried;
 
@@ -7,7 +7,6 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
-import com.hgames.core.Colors;
 import com.hgames.core.Coords;
 import com.hgames.core.Global;
 import com.hgames.core.Utils;
@@ -23,22 +22,31 @@ import com.hgames.core.gridelement.IAnimate;
 import com.hgames.core.gridelement.IMapCell;
 import com.hgames.core.gridelement.IMapCell.MapCellKind;
 import com.hgames.core.gridelement.floor.FloorTerrain;
-import com.hgames.core.level.Level.Layers;
+import com.hgames.core.level.Level;
+import com.hgames.core.level.LevelUtils;
 import com.hgames.core.team.Team;
 import com.hgames.lib.color.IColor;
 import com.hgames.rhogue.Tags;
 
 import squidpony.squidmath.Coord;
 
-class LayersDrawer<T> {
+/**
+ * @author smelC
+ *
+ * @param <T>
+ */
+// FIXME CH Rename me
+public abstract class LayersDrawer<T> implements ILayersDrawer<T> {
 
-	protected final Level<?, T> level;
+	protected Level<?, T> level;
+	protected int horizontalVisibleCells;
+	protected int verticalVisibleCells;
 
 	/** Fogs of war, by decreasing darkness */
 	protected transient List<T> fows;
 
-	protected transient /* @Nullable */ T enemyAwareColor;
-	protected transient /* @Nullable */ T allyAwareColor;
+	private transient /* @Nullable */ T enemyAwareColor;
+	private transient /* @Nullable */ T allyAwareColor;
 
 	/*
 	 * A Set shared in-between calls to getLayersToDrawFor, as I suspect it's the
@@ -47,53 +55,43 @@ class LayersDrawer<T> {
 	private transient Set<Coord> telepathyTriggers;
 	private transient CellDrawingConfiguration cellDrawingConfiguration;
 
-	LayersDrawer(Level<?, T> level) {
-		this.level = level;
-	}
-
-	/**
-	 * @return maybe null
-	 */
-	Layers<T> getLayersToDrawFor(Game<?, T> game, DrawOptions opts, double perlinCounter) {
-		final Level.Layers<T> layers = level.layers;
-
-		if (layers == null)
-			return null;
-
+	@Override
+	public boolean draw(Game<?, T> game, DrawOptions opts, double perlinCounter) {
 		final double[][] playersFOV = level.getFovService() == null ? null : level.getFovService().getPlayersFOV();
 
 		if (playersFOV == null) {
 			Global.infoLog(Tags.RENDER, "Cannot put layers when FOV hasn't been computed yet. This is not a bug.");
 			/* Sorry cannot do */
-			return null;
+			return false;
 		}
 
-		final HColorCenter<T> colorCenter = level.colorCenter;
+		final HColorCenter<T> colorCenter = level.getColorCenter();
 
 		if (fows == null)
-			fows = computeFows(level.colorCenter);
+			fows = computeFows(colorCenter);
 
-		final int width = layers.getNumberOfHorizontalVisibleCells();
-		final int height = layers.getNumberOfVerticalVisibleCells();
+		final int width = horizontalVisibleCells;
+		final int height = verticalVisibleCells;
 
 		final int playerX = opts.pov.x;
 		final int playerY = opts.pov.y;
 
 		/* The most topLeft cell that is drawn */
-		final int leftX = level.computeLeftX(playerX);
-		final int topY = level.computeTopY(playerY);
+		final int leftX = level.computeLeftX(playerX, horizontalVisibleCells);
+		final int topY = level.computeTopY(playerY, verticalVisibleCells);
 
 		assert 0 <= leftX && leftX + width <= level.getWidth();
 		assert 0 <= topY && topY + height <= level.getHeight();
 
-		final Coord lblSave = level.lastBotLeftMapCellDrawn;
-		level.lastBotLeftMapCellDrawn = Coord.get(leftX, (topY + height) - 1);
+		final Coord lblSave = level.getLastBotLeftCellMapDrawn();
+		final Coord lbl = Coord.get(leftX, (topY + height) - 1);
+		level.setLastBotLeftCellMapDrawn(lbl);
 
 		if (lblSave != null) {
 			/* When an element is shifted to the right, deltax > 0 */
-			final int deltax = lblSave.x - level.lastBotLeftMapCellDrawn.x;
+			final int deltax = lblSave.x - lbl.x;
 			/* When an element is shifted to the top, deltay > 0 */
-			final int deltay = level.lastBotLeftMapCellDrawn.y - lblSave.y;
+			final int deltay = lbl.y - lblSave.y;
 			if (deltax != 0 || deltay != 0)
 				game.notifyOfMapViewPortChange(deltax, deltay);
 		}
@@ -109,7 +107,6 @@ class LayersDrawer<T> {
 
 		final T transparent = colorCenter.getTransparent();
 		final T knownUnseenFow = colorCenter.get(0, 0, 0, 220);
-		final T black = colorCenter.getBlack();
 
 		T light;
 		{
@@ -180,15 +177,16 @@ class LayersDrawer<T> {
 				if (visible || known || telepathyVisible || awareVisible || corpseVisible) {
 					cellDrawingConfiguration.ignoreWalker = !(visible || telepathyVisible);
 					icp = mc.getFGColorProvider(cellDrawingConfiguration);
-					layers.fow[x][y] = visible ? chooseFOW(opts, mapx, mapy, playersFOV[mapx][mapy])
+					final T fow = visible ? chooseFOW(opts, mapx, mapy, playersFOV[mapx][mapy])
 							: ((telepathyVisible || corpseVisible || awareVisible) ? transparent
 									: (isStair(mapx, mapy) ? fows.get(fows.size() / 2) : knownUnseenFow));
 					setLightsUnderFow(icp, global, mapx, mapy, x, y, visible, telepathyVisible, awareVisible, adjacency,
 							transparent, opts, awareEnemyOrAlly);
 					setForeground(cellDrawingConfiguration, mc, icp, x, y, visible, telepathyVisible, awareVisible,
 							perlinCounter);
+					setFow(x, y, fow);
 					/* The background color */
-					layers.bgColors[x][y] = level.backgroundColors[mapx][mapy];
+					setBackground(x, y, level.backgroundColors[mapx][mapy]);
 					if (!omniscient && visible || known || telepathyVisible) {
 						final boolean beforehand = stackedElements[mapx][mapy].recordSeenByPlayer();
 						if (!beforehand)
@@ -196,28 +194,61 @@ class LayersDrawer<T> {
 					}
 				} else {
 					/* neither known nor seen element */
-					layers.bgColors[x][y] = black;
-					layers.symColors[x][y] = black;
-					layers.symbols[x][y] = ' ';
-					layers.lightsUnderFow[x][y] = awareVisible ? getAwarenessColor(awareEnemyOrAlly) : transparent;
-					layers.fow[x][y] = transparent;
+					setNeitherKnownNorSeen(x, y, awareVisible, awareEnemyOrAlly);
 				}
-				layers.lights[x][y] = light;
+				setLight(x, y, light);
 			}
 		}
 
 		showPathDebug(game, opts);
-
-		return layers;
+		return true;
 	}
 
 	/**
 	 * Method to call to erase colors computed before, that become erroneous when a
 	 * filter becomes applied globally.
 	 */
-	void handleColorCenterChange() {
+	@Override
+	public void handleColorCenterChange() {
 		this.enemyAwareColor = null;
 		this.allyAwareColor = null;
+	}
+
+	@Override
+	public void setLevelAndViewport(Level<?, T> level, int horizontalVisibleCells, int verticalVisibleCells) {
+		this.level = level;
+		this.horizontalVisibleCells = horizontalVisibleCells;
+		this.verticalVisibleCells = verticalVisibleCells;
+	}
+
+	protected abstract void setBackground(int x, int y, T t);
+
+	protected abstract void setFow(int x, int y, T t);
+
+	protected abstract void setLight(int x, int y, T light);
+
+	protected abstract void setLightUnderFow(int x, int y, T light);
+
+	protected abstract void setLightUnderFowMean(Coord abs, T t);
+
+	protected abstract void setNeitherKnownNorSeen(int x, int y, boolean awareVisible, boolean awareEnemyOrAlly);
+
+	protected abstract void setSymbol(int x, int y, char sym, T t);
+
+	protected T getAwarenessColor(boolean enemyOrAlly) {
+		if (enemyOrAlly) {
+			if (enemyAwareColor == null) {
+				final int r = com.hgames.core.Colors.MESSAGES_REDISH.getRed();
+				final int g = com.hgames.core.Colors.MESSAGES_REDISH.getGreen();
+				final int b = com.hgames.core.Colors.MESSAGES_REDISH.getBlue();
+				enemyAwareColor = level.getColorCenter().get(r, g, b, 110);
+			}
+			return enemyAwareColor;
+		} else {
+			if (allyAwareColor == null)
+				allyAwareColor = level.getColorCenter().get(95, 195, 0, 100);
+			return allyAwareColor;
+		}
 	}
 
 	/**
@@ -248,11 +279,10 @@ class LayersDrawer<T> {
 			/* Do not change it */
 			return;
 
-		final HColorCenter<T> hcc = level.colorCenter;
+		final HColorCenter<T> hcc = level.getColorCenter();
 		final T dyn = getColorLighting(mapx, mapy);
 		final T toSet = dyn == null ? color : hcc.mean(color, dyn);
-		final Level.Layers<T> layers = level.layers;
-		layers.lightsUnderFow[x][y] = toSet;
+		setLightUnderFow(x, y, toSet);
 	}
 
 	/** @return The light to use or null if it shouldn't be changed */
@@ -265,7 +295,7 @@ class LayersDrawer<T> {
 				if (!telepathyVisible && awareVisible) {
 					return getAwarenessColor(awareEnemyOrAlly);
 				} else {
-					final List<T> tlights = level.colorCenter.getTelepathyLights();
+					final List<T> tlights = level.getColorCenter().getTelepathyLights();
 					final int tlightsIdx;
 					if (adjacency == Adjacency.EXACT || opts.showBurieds)
 						tlightsIdx = 0;
@@ -279,7 +309,7 @@ class LayersDrawer<T> {
 		} else {
 			if (icp instanceof IAnimate) {
 				final IColor luf = Animates.getLightUnderFow((IAnimate) icp);
-				return luf == null ? transparent : level.colorCenter.get(luf);
+				return luf == null ? transparent : level.getColorCenter().get(luf);
 			} else
 				return transparent;
 		}
@@ -306,8 +336,8 @@ class LayersDrawer<T> {
 			cdc.ignoreWalker |= true;
 			fgSym = mc.toDraw(cdc);
 		}
-		level.layers.symbols[x][y] = fgSym;
-		T symColor = level.colorCenter.getFGColor(icp);
+		final HColorCenter<T> colorCenter = level.getColorCenter();
+		T symColor = colorCenter.getFGColor(icp);
 		boolean perlin = false;
 		if (icp != null) {
 			final FGColorProviderKind fgck = icp.getFGColorProviderKind();
@@ -324,16 +354,16 @@ class LayersDrawer<T> {
 		}
 		if (perlin)
 			/* Apply perlin noise */
-			symColor = Utils.applyNoise(level.colorCenter, symColor, x, y, perlinCounter);
-		level.layers.symColors[x][y] = symColor;
+			symColor = Utils.applyNoise(colorCenter, symColor, x, y, perlinCounter);
+		setSymbol(x, y, fgSym, symColor);
 	}
 
-	protected T chooseFOW(DrawOptions opts, int x, int y, double d) {
+	private T chooseFOW(DrawOptions opts, int x, int y, double d) {
 		if (opts.highlight == null) {
 			assert 0 <= d && d <= 1.0;
 			if (d == 0.0) {
 				/* No fog of war */
-				return level.colorCenter.getTransparent();
+				return level.getColorCenter().getTransparent();
 			} else {
 				final int base = (int) Math.ceil(d * 10) - 1;
 				final int[][] staticLights = level.grid.getStaticLighting();
@@ -345,7 +375,7 @@ class LayersDrawer<T> {
 			}
 		} else {
 			if (opts.highlight.x == x && opts.highlight.y == y)
-				return level.colorCenter.getTransparent();
+				return level.getColorCenter().getTransparent();
 			else {
 				return fows.get(Math.min(fows.size() - 1, 2));
 			}
@@ -367,33 +397,14 @@ class LayersDrawer<T> {
 		final Coord[] path = animate.getAI().getPathCopy();
 		if (path == null)
 			return;
-		final Layers<T> layers = level.layers;
 		final HColorCenter<T> hcc = game.getColorCenter();
-		if (layers == null || hcc == null)
+		if (hcc == null)
 			return;
 		for (Coord c : path) {
-			final Coord abs = level.absoluteToSquidMapViewPort(c);
+			final Coord abs = level.absoluteToSquidMapViewPort(c, verticalVisibleCells);
 			if (abs == null)
 				continue;
-			final T t = layers.lightsUnderFow[abs.x][abs.y];
-			final T mean = hcc.mean(t, hcc.get(0, 255, 0, 200));
-			layers.lightsUnderFow[abs.x][abs.y] = mean;
-		}
-	}
-
-	private T getAwarenessColor(boolean enemyOrAlly) {
-		if (enemyOrAlly) {
-			if (enemyAwareColor == null) {
-				final int r = Colors.MESSAGES_REDISH.getRed();
-				final int g = Colors.MESSAGES_REDISH.getGreen();
-				final int b = Colors.MESSAGES_REDISH.getBlue();
-				enemyAwareColor = level.colorCenter.get(r, g, b, 110);
-			}
-			return enemyAwareColor;
-		} else {
-			if (allyAwareColor == null)
-				allyAwareColor = level.colorCenter.get(95, 195, 0, 100);
-			return allyAwareColor;
+			setLightUnderFowMean(abs, hcc.get(0, 255, 0, 200));
 		}
 	}
 
@@ -438,4 +449,5 @@ class LayersDrawer<T> {
 		}
 		return result;
 	}
+
 }

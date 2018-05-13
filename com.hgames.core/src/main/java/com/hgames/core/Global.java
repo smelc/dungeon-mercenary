@@ -34,6 +34,12 @@ public class Global {
 
 	public static boolean OMNISCIENT = false;
 
+	public static final boolean DEBUG;
+	public static final boolean EXTRA_DEBUG;
+
+	/** <b>No reference to this field should be added.</b> */
+	public static final boolean PIXELS = false;
+
 	/** <b>No reference to this field should be added.</b> */
 	@SuppressWarnings("rawtypes")
 	public static final HTitle TITLE = new DMTitle();
@@ -42,9 +48,6 @@ public class Global {
 	 * This field configures the instance of the game.
 	 */
 	public static final String TITLE_ACRONYM = DMTitle.INSTANCE.getAcronym();
-
-	public static final boolean DEBUG;
-	public static final boolean EXTRA_DEBUG;
 
 	public static final String VERSION = "18-04-30";
 

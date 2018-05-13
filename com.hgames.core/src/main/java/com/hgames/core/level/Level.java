@@ -103,7 +103,7 @@ public final class Level<I extends ILevelIdentifier, T> extends SkeletalLevel<I,
 	public final DungeonPrepper dprepper;
 
 	/** The background colors in the map */
-	protected transient T[][] backgroundColors;
+	public transient T[][] backgroundColors;
 
 	/**
 	 * This is the refined version of rawMap, where there are different types of
@@ -141,13 +141,8 @@ public final class Level<I extends ILevelIdentifier, T> extends SkeletalLevel<I,
 	 * not be valid w.r.t to the map (view port too décalé). Indexes are in SquidLib
 	 * coordinates ((0,0) is the top left).
 	 */
+	/* FIXME CH Move me to LayersDrawer */
 	protected/* @Nullable */Coord lastBotLeftMapCellDrawn;
-
-	/**
-	 * The value returned by {@link #getLayersToDrawFor(Game, DrawOptions, double)}.
-	 * Highly mutable.
-	 */
-	protected transient Layers<T> layers;
 
 	protected final double torchesRadius;
 	private transient ILevelAddService<I, T> addService;
@@ -254,7 +249,6 @@ public final class Level<I extends ILevelIdentifier, T> extends SkeletalLevel<I,
 			throws UnbuildableLevel {
 		super(depth);
 		this.colorCenter = levelInput.icf;
-		this.layers = levelInput.layers;
 		this.torchesRadius = lg.getTorchesRadius();
 		this.addService = new LevelAddService<I, T>(this);
 		this.eventHandler = new LevelEventHandler<I, T>(this);
@@ -675,7 +669,7 @@ public final class Level<I extends ILevelIdentifier, T> extends SkeletalLevel<I,
 	}
 
 	public boolean needReinit() {
-		return layers == null;
+		return colorCenter == null;
 	}
 
 	/**
@@ -688,7 +682,6 @@ public final class Level<I extends ILevelIdentifier, T> extends SkeletalLevel<I,
 	public void reinit(ReinitLevelInput<I, T> levelInput, /* @Nullable */List<? extends IAnimate> players, IRNG stable,
 			IRNG detail) {
 		this.colorCenter = levelInput.icf;
-		this.layers = levelInput.layers;
 		this.canGo = new CanGo(this);
 
 		this.addService = new LevelAddService<I, T>(this);
@@ -736,13 +729,16 @@ public final class Level<I extends ILevelIdentifier, T> extends SkeletalLevel<I,
 	/** Inverse of {@code reinit()}, to free some memory */
 	public void tini() {
 		/* Fields freed here must be transient */
-		layers = null;
 		if (fovService != null)
 			fovService.free();
 	}
 
 	public ILevelAddService<I, T> getAddService() {
 		return addService;
+	}
+
+	public HColorCenter<T> getColorCenter() {
+		return colorCenter;
 	}
 
 	public ILevelFovService getFovService() {
@@ -1019,14 +1015,8 @@ public final class Level<I extends ILevelIdentifier, T> extends SkeletalLevel<I,
 		throw Utils.newUnmatchedMapCellKind(novel);
 	}
 
-	public void setLayers(Level.Layers<T> layers) {
-		this.layers = layers;
-	}
-
 	public void setColorCenter(HColorCenter<T> hcc, IRNG stable) {
 		this.colorCenter = hcc;
-		if (ldrawer != null)
-			ldrawer.handleColorCenterChange();
 		/*
 		 * Recompute background colors, which are computed once and for all (i.e. not at
 		 * each drawing, contrary to other layers)
@@ -1139,27 +1129,17 @@ public final class Level<I extends ILevelIdentifier, T> extends SkeletalLevel<I,
 		throw Utils.newUnmatchedISE(what);
 	}
 
-	private transient LayersDrawer<T> ldrawer;
-
-	public/* @Nullable */Layers<T> getLayersToDrawFor(Game<?, T> game, DrawOptions opts, double perlinCounter) {
-		assert invariant(game.getGlobal());
-
-		if (ldrawer == null)
-			ldrawer = new LayersDrawer<T>(this);
-
-		return ldrawer.getLayersToDrawFor(game, opts, perlinCounter);
-	}
-
 	/**
 	 * This method only updates data concerning backgrounds. Foreground is done in
-	 * {@link #getLayersToDrawFor(Game, DrawOptions, double)}.
+	 * {@link #draw(Game, DrawOptions, double)}.
 	 * 
 	 * @param perlinCounter
 	 * @return Whether something was updated.
 	 */
-	public boolean updatePerlinSensitiveBGData(double perlinCounter, IAnimate player) {
+	public boolean updatePerlinSensitiveBGData(double perlinCounter, IAnimate player, int horizontalVisibleCells,
+			int verticalVisibleCells) {
 		final double[][] playersFOV = fovService == null ? null : fovService.getPlayersFOV();
-		if (layers == null || playersFOV == null)
+		if (playersFOV == null)
 			/* Nothing to do or cannot do */
 			return false;
 
@@ -1171,15 +1151,12 @@ public final class Level<I extends ILevelIdentifier, T> extends SkeletalLevel<I,
 		/* We do not use #backgroundColors. It is too dark */
 		final IColor iemptyBG = colorCenter.toIColor(lcs.getFloorBG().get(0));
 
-		final int lwidth = layers.getNumberOfHorizontalVisibleCells();
-		final int lheight = layers.getNumberOfVerticalVisibleCells();
-
 		final int playerX = player.getX();
 		final int playerY = player.getY();
 
 		/* The most topLeft cell that is drawn */
-		final int leftX = computeLeftX(playerX);
-		final int topY = computeTopY(playerY);
+		final int leftX = computeLeftX(playerX, horizontalVisibleCells);
+		final int topY = computeTopY(playerY, verticalVisibleCells);
 
 		final IMapCell[][] map = grid.map;
 
@@ -1190,8 +1167,8 @@ public final class Level<I extends ILevelIdentifier, T> extends SkeletalLevel<I,
 		final int nbAAPC = altarAffectedPerlinCells.size();
 		final int altarBGWeight = 20;
 
-		for (int x = 0; x < lwidth; x++) {
-			for (int y = 0; y < lheight; y++) {
+		for (int x = 0; x < horizontalVisibleCells; x++) {
+			for (int y = 0; y < verticalVisibleCells; y++) {
 				final int mapx = x + leftX;
 				assert mapx < getWidth();
 				final int mapy = y + topY;
@@ -1417,16 +1394,19 @@ public final class Level<I extends ILevelIdentifier, T> extends SkeletalLevel<I,
 		return lastBotLeftMapCellDrawn;
 	}
 
+	public void setLastBotLeftCellMapDrawn(Coord c) {
+		lastBotLeftMapCellDrawn = c;
+	}
+
 	/**
 	 * The index of the last top left cell that got drawn, map-wise. Indexes may not
 	 * be valid w.r.t to the map (view port too décalé).
 	 */
-	public/* @Nullable */Coord getLastTopLeftCellMapDrawn() {
-		if (lastBotLeftMapCellDrawn == null || layers == null)
+	public/* @Nullable */Coord getLastTopLeftCellMapDrawn(int verticalVisibleCells) {
+		if (lastBotLeftMapCellDrawn == null)
 			return null;
 		else
-			return Coord.get(lastBotLeftMapCellDrawn.x,
-					lastBotLeftMapCellDrawn.y - layers.getNumberOfVerticalVisibleCells());
+			return Coord.get(lastBotLeftMapCellDrawn.x, lastBotLeftMapCellDrawn.y - verticalVisibleCells);
 	}
 
 	public T getBackgroundColor(int x, int y) {
@@ -1453,8 +1433,8 @@ public final class Level<I extends ILevelIdentifier, T> extends SkeletalLevel<I,
 	 *         Or {@code null} if unavailable.
 	 *         <p>
 	 */
-	public/* @Nullable */Coord absoluteToSquidMapViewPort(Coord c) {
-		final Coord tl = getLastTopLeftCellMapDrawn();
+	public/* @Nullable */Coord absoluteToSquidMapViewPort(Coord c, int verticalVisibleCells) {
+		final Coord tl = getLastTopLeftCellMapDrawn(verticalVisibleCells);
 		if (tl == null)
 			return null;
 		else {
@@ -1980,8 +1960,8 @@ public final class Level<I extends ILevelIdentifier, T> extends SkeletalLevel<I,
 	 *            The X-coordinate of the player for which maps are being put.
 	 * @return The leftmost X-coordinate to draw.
 	 */
-	int computeLeftX(int playerX) {
-		final int w = layers.getNumberOfHorizontalVisibleCells();
+	public int computeLeftX(int playerX, int horizontalVisibleCells) {
+		final int w = horizontalVisibleCells;
 
 		final int r;
 		if (Utils.isEven(w)) {
@@ -2012,8 +1992,8 @@ public final class Level<I extends ILevelIdentifier, T> extends SkeletalLevel<I,
 	 *            The Y-coordinate of the player for which maps are being put.
 	 * @return The topmost Y-coordinate to draw.
 	 */
-	int computeTopY(int playerY) {
-		final int h = layers.getNumberOfVerticalVisibleCells();
+	public int computeTopY(int playerY, int verticalVisibleCells) {
+		final int h = verticalVisibleCells;
 
 		final int r;
 		if (Utils.isEven(h)) {

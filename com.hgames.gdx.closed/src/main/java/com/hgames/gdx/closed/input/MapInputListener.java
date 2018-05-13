@@ -304,7 +304,7 @@ public class MapInputListener extends InputListener {
 		 * are top-left relative. Hence:
 		 */
 		final int intermediate = vvcm - up;
-		final Coord lbt = current.getLastTopLeftCellMapDrawn();
+		final Coord lbt = current.getLastTopLeftCellMapDrawn(vvcm);
 		return lbt.y + intermediate;
 	}
 
