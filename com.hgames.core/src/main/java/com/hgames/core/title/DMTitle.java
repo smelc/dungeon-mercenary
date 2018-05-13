@@ -7,16 +7,20 @@ import java.util.List;
 import com.hgames.core.level.Level;
 import com.hgames.lib.Ints;
 import com.hgames.rhogue.level.IntegerLevelIdentifier;
+import com.hgames.rhogue.title.SkeletalTitle;
 
 /**
  * The implementation of {@link HTitle} for Dungeon Mercenary.
  * 
  * @author smelC
  */
-public class DMTitle extends SkeletalTitle<IntegerLevelIdentifier> {
+public final class DMTitle extends SkeletalTitle<IntegerLevelIdentifier> implements HTitle<IntegerLevelIdentifier> {
 
-	/** Please don't add references to me, except if you mark then (UNSAFE-LID) */
-	public static final HTitle<IntegerLevelIdentifier> INSTANCE = new DMTitle();
+	/**
+	 * References to this field should only be added when switching on the current
+	 * title. No new direct acess should be added.
+	 */
+	public static final DMTitle INSTANCE = new DMTitle();
 
 	private final List<IntegerLevelIdentifier> allLevelIDs;
 
@@ -27,12 +31,13 @@ public class DMTitle extends SkeletalTitle<IntegerLevelIdentifier> {
 	}
 
 	@Override
-	public void addConnections(IntegerLevelIdentifier levelID, Collection<IntegerLevelIdentifier> acc) {
+	public void addConnections(IntegerLevelIdentifier levelID, boolean before, Collection<IntegerLevelIdentifier> acc,
+			boolean after) {
 		assert acc != null;
 		final int depth = levelID.getDepth().intValue();
-		if (Level.STARTING_DEPTH < depth)
+		if (before && Level.STARTING_DEPTH < depth)
 			acc.add(IntegerLevelIdentifier.get(Integer.valueOf(depth - 1)));
-		if (depth < Level.MAX_DEPTH)
+		if (after && depth < Level.MAX_DEPTH)
 			acc.add(IntegerLevelIdentifier.get(Integer.valueOf(depth + 1)));
 	}
 
@@ -40,6 +45,16 @@ public class DMTitle extends SkeletalTitle<IntegerLevelIdentifier> {
 	public boolean exists(IntegerLevelIdentifier levelID) {
 		final int depth = levelID.getDepth().intValue();
 		return Ints.inInterval(1, depth, Level.MAX_DEPTH);
+	}
+
+	@Override
+	public boolean destroyFallingFrom(IntegerLevelIdentifier levelID) {
+		return isLast(levelID);
+	}
+
+	@Override
+	public boolean fallIntoTheAbyss(IntegerLevelIdentifier levelID) {
+		return isLast(levelID);
 	}
 
 	@Override
@@ -67,7 +82,6 @@ public class DMTitle extends SkeletalTitle<IntegerLevelIdentifier> {
 		return "Dungeon Mercenary";
 	}
 
-	@Override
 	public IntegerLevelIdentifier getNext(IntegerLevelIdentifier levelID) {
 		final int depth = levelID.getDepth().intValue();
 		if (depth == Level.MAX_DEPTH)
@@ -83,7 +97,6 @@ public class DMTitle extends SkeletalTitle<IntegerLevelIdentifier> {
 		return IntegerLevelIdentifier.get(Integer.valueOf(depth - 1));
 	}
 
-	@Override
 	public boolean isLast(IntegerLevelIdentifier levelID) {
 		return levelID.getDepth().intValue() == Level.MAX_DEPTH;
 	}

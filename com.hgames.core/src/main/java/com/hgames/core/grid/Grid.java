@@ -21,11 +21,13 @@ import com.hgames.core.level.Level;
 import com.hgames.core.level.Level.DestroyKind;
 import com.hgames.core.level.colors.ILevelColors.Layer;
 import com.hgames.core.lighting.HLightSource;
+import com.hgames.core.title.DMTitle;
 import com.hgames.core.title.HTitle;
 import com.hgames.lib.collection.array.ArrayBuilder;
 import com.hgames.rhogue.Tags;
 import com.hgames.rhogue.grid.SkeletalGrid;
 import com.hgames.rhogue.level.ILevelIdentifier;
+import com.hgames.rhogue.level.IntegerLevelIdentifier;
 
 import squidpony.squidgrid.Direction;
 import squidpony.squidgrid.FOV;
@@ -477,7 +479,8 @@ public final class Grid<T> extends SkeletalGrid {
 		if (0 <= x && x < map.length && 0 <= y && y < map[0].length) {
 			switch (title.getKind()) {
 			case DM:
-				if (title.isLast(levelID) && map[x][y].getMapCellKind() == MapCellKind.WALL)
+				if (DMTitle.INSTANCE.isLast((IntegerLevelIdentifier) levelID)
+						&& map[x][y].getMapCellKind() == MapCellKind.WALL)
 					/* No wall spattering in last level of DM */
 					return;
 				break;

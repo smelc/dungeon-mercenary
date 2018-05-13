@@ -122,55 +122,66 @@ public final class GameMoveService<I extends ILevelIdentifier, T> implements IGa
 		}
 
 		final HTitle<I> title = game.getTitle();
-		final boolean isLast = title.isLast(current.getIdentifier());
+		final I currentLevelID = current.getIdentifier();
+		final boolean fallIntoTheAbyss = title.fallIntoTheAbyss(currentLevelID);
 
-		if (!isLast) {
-			Global.infoLog(Tags.GAME, animate + " is falling from depth " + current.getIdentifier());
-			final Global global = game.getGlobal();
-			final IMessages messages = global.messages;
-			current.remove(game, animate, false, null, false);
-			final I targetDepth = title.getNext(current.getIdentifier());
-			final Level<I, T> levelAtDepth = game.getLevelService().getLevelAtDepth(targetDepth);
-			if (levelAtDepth == null) {
-				Global.infoLog(Tags.GAME,
-						"As level " + targetDepth + " doesn't exist, recording it for the level's creation");
-				/* Record for future addition */
-				final Level<I, T> existing = addToNewDepth(targetDepth, animate);
-				assert existing == null;
-				game.getScheduler().stripMonster(animate);
-				/* Maybe write a message */
-				if (game.extras.visibleFromAPlayer(current, animate.toCoord()))
-					game.getMessageService().write(messages.theWhatFallsIntoTheChasm(animate, swoop));
-			} else {
-				final Coord start = animate.toCoord();
-				final boolean added = levelAtDepth.getAddService().addAnimateElementAtOrFallback(game, true, animate,
-						start, game.getStableRNG(), Direction.OUTWARDS, false) != null;
-				final Coord end = animate.toCoord();
-				if (added) {
-					Global.infoLog(Tags.GAME, "Added " + animate + " to level " + targetDepth);
-					if (!swoop)
-						/* true: protection protects from fall damages */
-						animate.dealDamage(FALL_DAMAGES, true);
-					final boolean dies = animate.isDead();
-					if (dies)
-						levelAtDepth.remove(game, animate, true, null, false);
-					/* Maybe write a message */
-					if (game.extras.visibleFromAPlayer(levelAtDepth, end)) {
-						/* Player sees it appearing */
-						game.getMessageService().write(messages.aFooFallsFromTheRoof(animate, dies, swoop));
-					} else if (game.extras.visibleFromAPlayer(current, start)) {
-						/* Player sees it falling */
-						game.getMessageService().write(messages.theWhatFallsIntoTheChasm(animate, swoop));
-					}
-				} else {
-					if (Global.DEBUG)
-						Global.errLog(Tags.GAME, "Could not add falling monster to next level (" + targetDepth + "): "
-								+ animate + ". Just removed it.");
-				}
-			}
-		} else {
-			/* else: falling from the last level: dying */
+		if (fallIntoTheAbyss || title.destroyFallingFrom(currentLevelID)) {
+			/* (A) */
 			current.remove(game, animate, true, null, false);
+			return;
+		}
+
+		Global.infoLog(Tags.GAME, animate + " is falling from depth " + current.getIdentifier());
+		final Global global = game.getGlobal();
+		final IMessages messages = global.messages;
+		current.remove(game, animate, false, null, false);
+		final List<I> nextDepths = new ArrayList<I>();
+		title.addConnections(current.getIdentifier(), false, nextDepths, true);
+		if (nextDepths.isEmpty()) {
+			assert false;
+			/* (A) */
+			current.remove(game, animate, true, null, false);
+		}
+		assert nextDepths.size() == 1 : "Game not destroying faller at level " + currentLevelID
+				+ " should have a single successor level";
+		final I targetDepth = nextDepths.get(0);
+		final Level<I, T> levelAtDepth = game.getLevelService().getLevelAtDepth(targetDepth);
+		if (levelAtDepth == null) {
+			Global.infoLog(Tags.GAME,
+					"As level " + targetDepth + " doesn't exist, recording it for the level's creation");
+			/* Record for future addition */
+			final Level<I, T> existing = addToNewDepth(targetDepth, animate);
+			assert existing == null;
+			game.getScheduler().stripMonster(animate);
+			/* Maybe write a message */
+			if (game.extras.visibleFromAPlayer(current, animate.toCoord()))
+				game.getMessageService().write(messages.theWhatFallsIntoTheChasm(animate, swoop));
+		} else {
+			final Coord start = animate.toCoord();
+			final boolean added = levelAtDepth.getAddService().addAnimateElementAtOrFallback(game, true, animate, start,
+					game.getStableRNG(), Direction.OUTWARDS, false) != null;
+			final Coord end = animate.toCoord();
+			if (added) {
+				Global.infoLog(Tags.GAME, "Added " + animate + " to level " + targetDepth);
+				if (!swoop)
+					/* true: protection protects from fall damages */
+					animate.dealDamage(FALL_DAMAGES, true);
+				final boolean dies = animate.isDead();
+				if (dies)
+					levelAtDepth.remove(game, animate, true, null, false);
+				/* Maybe write a message */
+				if (game.extras.visibleFromAPlayer(levelAtDepth, end)) {
+					/* Player sees it appearing */
+					game.getMessageService().write(messages.aFooFallsFromTheRoof(animate, dies, swoop));
+				} else if (game.extras.visibleFromAPlayer(current, start)) {
+					/* Player sees it falling */
+					game.getMessageService().write(messages.theWhatFallsIntoTheChasm(animate, swoop));
+				}
+			} else {
+				if (Global.DEBUG)
+					Global.errLog(Tags.GAME, "Could not add falling monster to next level (" + targetDepth + "): "
+							+ animate + ". Just removed it.");
+			}
 		}
 	}
 
@@ -179,7 +190,7 @@ public final class GameMoveService<I extends ILevelIdentifier, T> implements IGa
 			/* @Nullable */ Coord locationToRemoveFrom) throws PlayerChangeLevelException {
 		final I fallingFromID = fallingFrom.getIdentifier();
 		final HTitle<I> title = game.getTitle();
-		final boolean intoTheAbyss = title.isLast(fallingFromID);
+		final boolean destroy = title.fallIntoTheAbyss(fallingFromID) || title.destroyFallingFrom(fallingFromID);
 		switch (toAdd.getMovableKind()) {
 		case ANIMATE:
 			final IAnimate animate = (IAnimate) toAdd;
@@ -193,7 +204,7 @@ public final class GameMoveService<I extends ILevelIdentifier, T> implements IGa
 				}
 				changeLevel_(animate, true, dest, true, 3, /* avoid locked rooms */ true, false);
 				if (!deadBefore && animate.isDead()) {
-					assert intoTheAbyss;
+					assert destroy;
 					return;
 				}
 				/* Because PlayerChangeLevelException should have been thrown */
@@ -203,20 +214,28 @@ public final class GameMoveService<I extends ILevelIdentifier, T> implements IGa
 			return;
 		case BARREL:
 		case ITEM:
-			if (!intoTheAbyss) {
-				final I destinationDepth = title.getNext(fallingFromID);
-				assert destinationDepth != null;
-				final Level<I, T> toAddTo = addToNewDepth(destinationDepth, toAdd);
-				if (toAddTo != null) {
-					assert toAdd.getMovableKind() != MovableKind.ANIMATE || !((IAnimate) toAdd).isPlayer();
-					addToLevelApproximatelyAt(true, dest, toAddTo, toAdd);
+			if (!destroy) {
+				final List<I> nextDepths = new ArrayList<I>();
+				title.addConnections(fallingFromID, false, nextDepths, true);
+				if (nextDepths.isEmpty()) {
+					assert false;
+				} else {
+					assert nextDepths.size() == 1 : "Game not destroying faller at level " + fallingFromID
+							+ " should have a single successor level";
+					final I destinationDepth = nextDepths.get(0);
+					assert destinationDepth != null;
+					final Level<I, T> toAddTo = addToNewDepth(destinationDepth, toAdd);
+					if (toAddTo != null) {
+						assert toAdd.getMovableKind() != MovableKind.ANIMATE || !((IAnimate) toAdd).isPlayer();
+						addToLevelApproximatelyAt(true, dest, toAddTo, toAdd);
+					}
+					/*
+					 * else the next level doesn't exist yet, the call to 'addToNewDepth' recorded
+					 * 'toAdd' for later addition.
+					 */
 				}
-				/*
-				 * else the next level doesn't exist yet, the call to 'addToNewDepth' recorded
-				 * 'toAdd' for later addition.
-				 */
 			}
-			/* else falling from the last level, nothing to add */
+			/* else falling from the last level/destroying, nothing to add */
 			if (locationToRemoveFrom != null)
 				fallingFrom.extras.removeMovable(game, locationToRemoveFrom, toAdd, false);
 			return;

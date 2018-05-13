@@ -60,6 +60,7 @@ import com.hgames.core.scheduling.MonsterTurnEvent;
 import com.hgames.core.scheduling.PoisonousAreaEvent;
 import com.hgames.core.scheduling.Scheduler;
 import com.hgames.core.team.Team;
+import com.hgames.core.title.DMTitle;
 import com.hgames.core.title.HTitle;
 import com.hgames.lib.Exceptions;
 import com.hgames.lib.collection.Union;
@@ -74,6 +75,7 @@ import com.hgames.rhogue.Tags;
 import com.hgames.rhogue.generation.map.Dungeon;
 import com.hgames.rhogue.generation.map.DungeonSymbol;
 import com.hgames.rhogue.level.ILevelIdentifier;
+import com.hgames.rhogue.level.IntegerLevelIdentifier;
 import com.hgames.rhogue.level.SkeletalLevel;
 import com.hgames.rhogue.zone.Rectangle;
 import com.hgames.rhogue.zone.Zone;
@@ -1622,7 +1624,12 @@ public final class Level<I extends ILevelIdentifier, T> extends SkeletalLevel<I,
 					if (rms == DungeonSymbol.STAIR_UP) {
 						sk = getIdentifier().isFirst() ? StairKind.ARCH : StairKind.UP;
 					} else if (rms == DungeonSymbol.STAIR_DOWN) {
-						final boolean last = title.isLast(getIdentifier());
+						boolean last = false;
+						switch (title.getKind()) {
+						case DM:
+							last = DMTitle.INSTANCE.isLast((IntegerLevelIdentifier) getIdentifier());
+							break;
+						}
 						sk = last ? StairKind.ESCAPE : StairKind.DOWN;
 					} else
 						sk = null;
