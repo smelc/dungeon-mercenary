@@ -19,7 +19,6 @@ import com.hgames.core.game.Game;
 import com.hgames.core.game.Game.UnbuildableLevel;
 import com.hgames.core.grid.DrawOptions;
 import com.hgames.core.grid.Grid;
-import com.hgames.core.grid.Grids;
 import com.hgames.core.grid.IGridConfiguration;
 import com.hgames.core.gridelement.Animates;
 import com.hgames.core.gridelement.IAnimate;
@@ -63,7 +62,6 @@ import com.hgames.core.scheduling.Scheduler;
 import com.hgames.core.team.Team;
 import com.hgames.core.title.HTitle;
 import com.hgames.lib.Exceptions;
-import com.hgames.lib.GwtIncompatible;
 import com.hgames.lib.collection.Union;
 import com.hgames.lib.collection.Unions;
 import com.hgames.lib.collection.array.ArrayBuilder;
@@ -265,9 +263,6 @@ public final class Level<I extends ILevelIdentifier, T> extends SkeletalLevel<I,
 		this.mandatoryPath = dprepper.getMandatoryPath();
 
 		this.dungeon = dprepper.getDungeon();
-
-		assert levelInput.layers.getNumberOfHorizontalVisibleCells() <= getWidth();
-		assert levelInput.layers.getNumberOfVerticalVisibleCells() <= getHeight();
 
 		this.grid = createNewMonsterLessGrid(levelInput.title, instructions, levelInput.ab, levelInput.global.pool,
 				stable, detail, config, dprepper, lg.getTorchDistribution(depth));
@@ -2137,21 +2132,14 @@ public final class Level<I extends ILevelIdentifier, T> extends SkeletalLevel<I,
 
 		public final HColorCenter<T> icf;
 
-		/**
-		 * Arrays in this object have the size of the number of visible cells
-		 */
-		public final Level.Layers<T> layers;
-
 		/** This array has the map's size */
 		public final T[][] array;
 
-		public ReinitLevelInput(HTitle<I> title, Global global, ArrayBuilder<T> ab, HColorCenter<T> icf,
-				Layers<T> layers, T[][] array) {
+		public ReinitLevelInput(HTitle<I> title, Global global, ArrayBuilder<T> ab, HColorCenter<T> icf, T[][] array) {
 			this.title = title;
 			this.global = global;
 			this.ab = ab;
 			this.icf = icf;
-			this.layers = layers;
 			this.array = array;
 		}
 
@@ -2174,103 +2162,11 @@ public final class Level<I extends ILevelIdentifier, T> extends SkeletalLevel<I,
 		 * @param dheight
 		 *            The dungeon's height (not the viewport's one)
 		 */
-		public LevelInput(HTitle<I> title, Global global, ArrayBuilder<T> ab, HColorCenter<T> icf, Layers<T> layers,
-				int dwidth, int dheight, /* @Nullable */ ILevelBuildingInstructions instructions) {
-			super(title, global, ab, icf, layers, ab.build(dwidth, dheight, false));
+		public LevelInput(HTitle<I> title, Global global, ArrayBuilder<T> ab, HColorCenter<T> icf, int dwidth,
+				int dheight, /* @Nullable */ ILevelBuildingInstructions instructions) {
+			super(title, global, ab, icf, ab.build(dwidth, dheight, false));
 			this.instructions = instructions;
 		}
 
-	}
-
-	/**
-	 * @author smelC
-	 */
-	public static final class Layers<T> {
-
-		/** Background */
-		public final T[][] bgColors;
-		/** Foreground */
-		public final char[][] symbols;
-		/** Colors of symbols */
-		public final T[][] symColors;
-		/** Lights under the fog of war */
-		public final T[][] lightsUnderFow;
-		/** Fog of war */
-		public final T[][] fow;
-		/** Global lights */
-		public final T[][] lights;
-
-		/**
-		 * An empty instance.
-		 * 
-		 * @param width
-		 *            The minimum of the dungeon's width and the viewport's width.
-		 * @param height
-		 *            The minimum of the dungeon's height and the viewport's height.
-		 * @param c1
-		 *            An array forgotten by the caller.
-		 * @param c2
-		 *            An array forgotten by the caller.
-		 * @param c3
-		 *            An array forgotten by the caller.
-		 * @param c4
-		 *            An array forgotten by the caller.
-		 * @param c5
-		 *            An array forgotten by the caller.
-		 */
-		@Deprecated
-		public Layers(int width, int height, T[][] c1, T[][] c2, T[][] c3, T[][] c4, T[][] c5) {
-			this.bgColors = c1;
-			this.symColors = c2;
-			this.symbols = new char[width][height];
-			this.lightsUnderFow = c3;
-			this.fow = c4;
-			this.lights = c5;
-		}
-
-		/**
-		 * An empty instance.
-		 * 
-		 * @param width
-		 * @param height
-		 */
-		public Layers(ArrayBuilder<T> ab, int width, int height) {
-			this.bgColors = ab.build(width, height, false);
-			this.symColors = ab.build(width, height, false);
-			this.symbols = new char[width][height];
-			this.lightsUnderFow = ab.build(width, height, false);
-			this.fow = ab.build(width, height, false);
-			this.lights = ab.build(width, height, false);
-		}
-
-		/**
-		 * @return The number of visible cells horizontally.
-		 */
-		public int getNumberOfHorizontalVisibleCells() {
-			return bgColors.length;
-		}
-
-		/**
-		 * @return The number of visible cells vertically.
-		 */
-		public int getNumberOfVerticalVisibleCells() {
-			return bgColors.length == 0 ? 0 : bgColors[0].length;
-		}
-
-		@Override
-		@GwtIncompatible
-		public String toString() {
-			final String EOL = System.getProperty("line.separator");
-			final StringBuilder builder = new StringBuilder(256 * 256 * 16);
-			builder.append("bgColors:" + EOL);
-			builder.append(Grids.printAny(bgColors));
-			builder.append(EOL + "fow:" + EOL);
-			builder.append(Grids.printAny(fow));
-			builder.append(EOL + "symColors:" + EOL);
-			builder.append(Grids.printAny(symColors));
-			builder.append(EOL + "symbolds:" + EOL);
-			builder.append(Grids.printc(symbols));
-			return builder.toString();
-		}
 	}
 }

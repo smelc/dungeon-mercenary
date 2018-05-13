@@ -16,7 +16,6 @@ import com.hgames.core.game.IQuestGenerator;
 import com.hgames.core.gridelement.IAnimate;
 import com.hgames.core.level.ILevelBuildingInstructions;
 import com.hgames.core.level.Level;
-import com.hgames.core.level.Level.Layers;
 import com.hgames.core.level.Level.LevelInput;
 import com.hgames.core.level.LevelGenerator;
 import com.hgames.core.level.QuestKind;
@@ -187,9 +186,7 @@ public class LevelGeneratorTest {
 		final Dungeon dungeon = instructions.getDungeonPrepper().getDungeon();
 		final int width = dungeon.getWidth();
 		final int height = dungeon.getHeight();
-		final Layers<T> layers = new Layers<T>(ab, width, height);
-		final LevelInput<I, T> levelInput = new LevelInput<I, T>(title, global, ab, hcc, layers, width, height,
-				instructions);
+		final LevelInput<I, T> levelInput = new LevelInput<I, T>(title, global, ab, hcc, width, height, instructions);
 		final Level<I, T> level = new Level<I, T>(levelInput, lg, stable, detail, depth);
 
 		/* Update questsTracker */

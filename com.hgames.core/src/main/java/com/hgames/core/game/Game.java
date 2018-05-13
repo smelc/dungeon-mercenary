@@ -54,7 +54,6 @@ import com.hgames.core.level.IEventHandler;
 import com.hgames.core.level.ILevelBuildingInstructions;
 import com.hgames.core.level.ILevelFovService;
 import com.hgames.core.level.Level;
-import com.hgames.core.level.Level.Layers;
 import com.hgames.core.level.Level.LevelInput;
 import com.hgames.core.level.Level.ReinitLevelInput;
 import com.hgames.core.level.LevelGenerator;
@@ -840,7 +839,7 @@ public abstract class Game<I extends ILevelIdentifier, T> extends IGame.Skeletal
 	protected ReinitLevelInput<I, T> buildReinitLevelInput(Level<I, T> toReinit) {
 		final int width = toReinit.getWidth();
 		final int height = toReinit.getHeight();
-		return new Level.ReinitLevelInput<I, T>(getTitle(), global, ab, colorCenter, buildFreshLayers(width, height),
+		return new Level.ReinitLevelInput<I, T>(getTitle(), global, ab, colorCenter,
 				buildFreshColorArray(width, height, false));
 	}
 
@@ -855,9 +854,7 @@ public abstract class Game<I extends ILevelIdentifier, T> extends IGame.Skeletal
 		final Dungeon dungeon = instructions.getDungeonPrepper().getDungeon();
 		final int width = dungeon.getWidth();
 		final int height = dungeon.getHeight();
-		return new Level.LevelInput<I, T>(getTitle(), global, ab, colorCenter, buildFreshLayers(width, height), width,
-				height,
-				instructions);
+		return new Level.LevelInput<I, T>(getTitle(), global, ab, colorCenter, width, height, instructions);
 	}
 
 	/**
@@ -922,17 +919,6 @@ public abstract class Game<I extends ILevelIdentifier, T> extends IGame.Skeletal
 
 	protected final T[][] buildFreshColorArray(int width, int height, boolean shallow) {
 		return ab.build(width, height, shallow);
-	}
-
-	@SuppressWarnings("deprecation") // FIXME CH Use the other constructor of Layers
-	protected Layers<T> buildFreshLayers(int levelWidth, int levelHeight) {
-		final int maxWidth = sizeManager.getVisibleHorizontalCellsOfMap(levelWidth);
-		final int maxHeight = sizeManager.getVisibleVerticalCellsOfMap(levelHeight);
-		final int width = Math.min(levelWidth, maxWidth);
-		final int height = Math.min(levelHeight, maxHeight);
-		return new Layers<T>(width, height, buildFreshColorArray(width, height, false),
-				buildFreshColorArray(width, height, false), buildFreshColorArray(width, height, false),
-				buildFreshColorArray(width, height, false), buildFreshColorArray(width, height, false));
 	}
 
 	/**

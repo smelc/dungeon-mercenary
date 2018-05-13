@@ -26,8 +26,8 @@ import com.hgames.core.gridelement.IMapCellAffector;
 import com.hgames.core.item.Item;
 import com.hgames.core.level.ILevelFovService;
 import com.hgames.core.level.Level;
-import com.hgames.core.level.Level.Layers;
-import com.hgames.core.level.draw.AsciiLayersDrawer;
+import com.hgames.core.level.draw.ascii.AsciiLayers;
+import com.hgames.core.level.draw.ascii.AsciiLayersDrawer;
 import com.hgames.gdx.closed.AnimationsPerformer;
 import com.hgames.gdx.closed.ColorArrayBuilder;
 import com.hgames.gdx.closed.GDXGame;
@@ -294,6 +294,9 @@ public final class AsciiMapBackend implements FullMapBackend<Color> {
 			ldrawer = new AsciiLayersDrawer<Color>(ColorArrayBuilder.INSTANCE);
 		ldrawer.setLevelAndViewport(current, horizontalVisibleCells, verticalVisibleCells);
 
+		assert ldrawer.getLayers().getNumberOfHorizontalVisibleCells() <= current.getWidth();
+		assert ldrawer.getLayers().getNumberOfVerticalVisibleCells() <= current.getHeight();
+
 		final boolean done = ldrawer.draw(game, opts, perlinCounter);
 
 		if (!done)
@@ -306,7 +309,7 @@ public final class AsciiMapBackend implements FullMapBackend<Color> {
 		// System.out.println(Grids.printc(layers.symbols));
 		// }
 
-		final Layers<Color> layers = ldrawer.getLayers();
+		final AsciiLayers<Color> layers = ldrawer.getLayers();
 		if (layers == null) {
 			assert false;
 			return;

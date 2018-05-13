@@ -1,7 +1,8 @@
-package com.hgames.core.level.draw;
+package com.hgames.core.level.draw.ascii;
 
 import com.hgames.core.color.HColorCenter;
 import com.hgames.core.level.Level;
+import com.hgames.core.level.draw.AbstractLayersDrawer;
 import com.hgames.lib.collection.array.ArrayBuilder;
 
 import squidpony.squidmath.Coord;
@@ -11,18 +12,18 @@ import squidpony.squidmath.Coord;
  *
  * @param <T>
  */
-public class AsciiLayersDrawer<T> extends LayersDrawer<T> {
+public class AsciiLayersDrawer<T> extends AbstractLayersDrawer<T> {
 
 	private final ArrayBuilder<T> ab;
 
 	/** The layers, that have the size of the viewport (like the SquidPanels) */
-	private Level.Layers<T> layers;
+	private AsciiLayers<T> layers;
 
 	public AsciiLayersDrawer(ArrayBuilder<T> ab) {
 		this.ab = ab;
 	}
 
-	public Level.Layers<T> getLayers() {
+	public AsciiLayers<T> getLayers() {
 		return layers;
 	}
 
@@ -31,7 +32,7 @@ public class AsciiLayersDrawer<T> extends LayersDrawer<T> {
 		super.setLevelAndViewport(level, horizontalVisibleCells, verticalVisibleCells);
 
 		if (layers == null)
-			layers = new Level.Layers<T>(ab, horizontalVisibleCells, verticalVisibleCells);
+			layers = new AsciiLayers<T>(ab, horizontalVisibleCells, verticalVisibleCells);
 	}
 
 	@Override

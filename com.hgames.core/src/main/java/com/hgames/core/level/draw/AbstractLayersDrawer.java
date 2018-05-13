@@ -35,8 +35,7 @@ import squidpony.squidmath.Coord;
  *
  * @param <T>
  */
-// FIXME CH Rename me
-public abstract class LayersDrawer<T> implements ILayersDrawer<T> {
+public abstract class AbstractLayersDrawer<T> implements ILayersDrawer<T> {
 
 	protected Level<?, T> level;
 	protected int horizontalVisibleCells;
