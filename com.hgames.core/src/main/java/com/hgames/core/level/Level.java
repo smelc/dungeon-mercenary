@@ -94,14 +94,18 @@ import squidpony.squidmath.IRNG;
  */
 public final class Level<I extends ILevelIdentifier, T> extends SkeletalLevel<I, IMapCell> {
 
-	protected transient HColorCenter<T> colorCenter;
-
-	final Dungeon dungeon;
-	/** Please don't use the public visibility */
-	public final DungeonPrepper dprepper;
-
 	/** The background colors in the map */
 	public transient T[][] backgroundColors;
+
+	/** Please don't use the public visibility */
+	public final DungeonPrepper dprepper;
+	/**
+	 * The downward stair. Can be null if this is the last level. If this field is
+	 * muted, {@link #mandatoryPath} should be updated accordingly.
+	 */
+	public /* @Nullable */Coord exit;
+
+	public final LevelExtras<I, T> extras = new LevelExtras<I, T>(this);
 
 	/**
 	 * This is the refined version of rawMap, where there are different types of
@@ -109,6 +113,31 @@ public final class Level<I extends ILevelIdentifier, T> extends SkeletalLevel<I,
 	 */
 	public final Grid<T> grid;
 
+	/** How this level was generated */
+	public final LevelKind levelKind;
+
+	public transient Item phantom;
+
+	/**
+	 * The arch if the first level, otherwise the upward stair. If this field is
+	 * muted, {@link #mandatoryPath} should be updated accordingly.
+	 */
+	public Coord start;
+
+	/** Filled in {@code placeAltars} */
+	final List<AltarAffectedPerlinCells> altarAffectedPerlinCells = new ArrayList<>(2);
+
+	transient List<Coord> deepWaters;
+
+	final Dungeon dungeon;
+	/** Contains shallow waters */
+	transient List<Coord> floors;
+	/**
+	 * The part of {@link #floors} that shouldn't be used for placement (closed
+	 * locked rooms, prisoner rooms) during level construction (and when falling).
+	 * It applies to chests, items, monsters and players.
+	 */
+	/* @Nullable */ List<Zone> forbiddenPlacement = null;
 	/** Rebuilt when reinitializing. Please don't use the package visibility. */
 	/*
 	 * Note that we don't need to maintain this path when barrels are pushed,
@@ -118,21 +147,27 @@ public final class Level<I extends ILevelIdentifier, T> extends SkeletalLevel<I,
 	 * barrels when recomputing this path upon reloading.
 	 */
 	transient /* @Nullable */ HashSet<Coord> mandatoryPath;
-
-	/** How this level was generated */
-	public final LevelKind levelKind;
+	/**
+	 * Filled during level generation. Contains poisonous areas, that affect
+	 * foreground colors of cells. Left to null if none.
+	 */
+	EnumMap<PoisonousAreaKind, List<PoisonousArea>> poisonousAreas;
 
 	/**
-	 * The arch if the first level, otherwise the upward stair. If this field is
-	 * muted, {@link #mandatoryPath} should be updated accordingly.
+	 * Filled during level generation. It contains red carpet zones. Such rooms
+	 * modify {@link #backgroundColors}. Left to null if none.
 	 */
-	public Coord start;
+	/* @Nullable */ List<Zone> redCarpetZones = null;
 
+	protected transient List<Coord> chasms;
+
+	protected transient HColorCenter<T> colorCenter;
 	/**
-	 * The downward stair. Can be null if this is the last level. If this field is
-	 * muted, {@link #mandatoryPath} should be updated accordingly.
+	 * Computed by
+	 * {@link LevelPlacement#placeMonsters(LevelGenerator, IItemGenerator, DungeonPrepper)}
+	 * .
 	 */
-	public /* @Nullable */Coord exit;
+	protected transient Set<Coord> firePerlinAffectedCells = new HashSet<Coord>(4);
 
 	/**
 	 * The index of the last bottom left cell that got drawn, map-wise. Indexes may
@@ -142,28 +177,41 @@ public final class Level<I extends ILevelIdentifier, T> extends SkeletalLevel<I,
 	/* FIXME CH Move me to LayersDrawer */
 	protected/* @Nullable */Coord lastBotLeftMapCellDrawn;
 
+	/**
+	 * Filled in positions where {@link #waterPerlinAffectedCells} and
+	 * {@link #altarAffectedPerlinCells} are computed.
+	 */
+	protected transient Set<Coord> perlinAffectedCells = new HashSet<Coord>(48);
+
 	protected final double torchesRadius;
+
+	/**
+	 * Computed by
+	 * {@link #createNewMonsterLessGrid(ILevelBuildingInstructions, HPool, IRNG, IRNG, IGridConfiguration, DungeonPrepper, double)}
+	 */
+	protected transient Set<Coord> waterPerlinAffectedCells = new HashSet<Coord>(32);
+
 	private transient ILevelAddService<I, T> addService;
+
+	private transient CanGo canGo = new CanGo(this);
+
 	/**
 	 * The view of this as an {@link IEventHandler} that delegates all calls to
 	 * actual handlers.
 	 */
 	private final LevelEventHandler<I, T> eventHandler;
-	private transient ILevelFovService fovService;
-	private transient LevelMapService mapService;
 
+	private transient List<Coord> exits;
+
+	private transient ILevelFovService fovService;
+
+	private transient LevelMapService mapService;
 	/**
 	 * Non-engraved monsters living in this level. Members of this set should NOT be
 	 * {@link IAnimate#isDead() dead}. Doesn't contain players.
 	 */
 	/* Please keep me private */
 	private final HashSet<IAnimate> monsters;
-
-	/** Contains shallow waters */
-	transient List<Coord> floors;
-
-	protected transient List<Coord> chasms;
-	transient List<Coord> deepWaters;
 
 	/**
 	 * This map is complete, it neither misses a team, nor a monster; and is always
@@ -175,55 +223,9 @@ public final class Level<I extends ILevelIdentifier, T> extends SkeletalLevel<I,
 	 */
 	private transient EnumMap<Team, HashSet<Coord>> teamToCoords = new EnumMap<>(Team.class);
 
-	/**
-	 * Computed by
-	 * {@link #createNewMonsterLessGrid(ILevelBuildingInstructions, HPool, IRNG, IRNG, IGridConfiguration, DungeonPrepper, double)}
-	 */
-	protected transient Set<Coord> waterPerlinAffectedCells = new HashSet<Coord>(32);
-
-	/**
-	 * Computed by
-	 * {@link LevelPlacement#placeMonsters(LevelGenerator, IItemGenerator, DungeonPrepper)}
-	 * .
-	 */
-	protected transient Set<Coord> firePerlinAffectedCells = new HashSet<Coord>(4);
-
-	/** Filled in {@code placeAltars} */
-	final List<AltarAffectedPerlinCells> altarAffectedPerlinCells = new ArrayList<>(2);
-
-	/**
-	 * Filled in positions where {@link #waterPerlinAffectedCells} and
-	 * {@link #altarAffectedPerlinCells} are computed.
-	 */
-	protected transient Set<Coord> perlinAffectedCells = new HashSet<Coord>(48);
-
-	/**
-	 * Filled during level generation. It contains red carpet zones. Such rooms
-	 * modify {@link #backgroundColors}. Left to null if none.
-	 */
-	/* @Nullable */ List<Zone> redCarpetZones = null;
-
-	/**
-	 * Filled during level generation. Contains poisonous areas, that affect
-	 * foreground colors of cells. Left to null if none.
-	 */
-	EnumMap<PoisonousAreaKind, List<PoisonousArea>> poisonousAreas;
-
-	/**
-	 * The part of {@link #floors} that shouldn't be used for placement (closed
-	 * locked rooms, prisoner rooms) during level construction (and when falling).
-	 * It applies to chests, items, monsters and players.
-	 */
-	/* @Nullable */ List<Zone> forbiddenPlacement = null;
-
-	public transient Item phantom;
-
-	public final LevelExtras<I, T> extras = new LevelExtras<I, T>(this);
-	private transient CanGo canGo = new CanGo(this);
+	public static final int MAX_DEPTH = 14;
 
 	public static final int STARTING_DEPTH = 1;
-
-	public static final int MAX_DEPTH = 14;
 
 	private static final long serialVersionUID = 4149629882783524883L;
 
@@ -363,136 +365,285 @@ public final class Level<I extends ILevelIdentifier, T> extends SkeletalLevel<I,
 	}
 
 	/**
-	 * @param lg
-	 * @param stable
-	 * @param detail
-	 * @param iig
-	 * @param items
-	 *            Items to put in the level, that haven't been put yet.
-	 * @param pool
-	 * @param forbiddenZonesForItems
-	 * @param questsDone
-	 * @param extraItemsToPlaceRandomly
-	 *            Where to record extra items.
+	 * @param c
+	 * @param clamp
+	 *            Whether the result must be clamped if outside the map.
+	 * @return {@code c} in libgdx-coordinates i.e. where the bottom left cell is
+	 *         (0,0).
 	 */
-	private void createSpecialRooms(HTitle<I> title, LevelGenerator<I, T> lg, IRNG stable, IRNG detail,
-			final IItemGenerator<I> iig, final List<Item> items, final HPool pool, List<Zone> forbiddenZonesForItems,
-			EnumMultiset<QuestKind> questsDone, List<Item> extraItemsToPlaceRandomly) {
-		final ArrayList<SpecialRoomCreator<I, T>> srcreators = lg.getSpecialRoomCreators(getIdentifier());
-		if (srcreators == null || srcreators.isEmpty())
-			return;
-		final int nbsr = srcreators.size();
-		boolean needSorting = false;
-		boolean needTracking = false;
-		for (int i = 0; i < nbsr; i++) {
-			final SpecialRoomCreator<I, T> creator = srcreators.get(i);
-			if (creator == null) {
-				assert false;
-				continue;
-			}
-			needSorting |= creator.priority() != AbstractSpecialRoomCreator.NO_PRIORITY;
-			needTracking |= creator.getSpecialRoomKind().trackGeneratedRooms();
-		}
-		if (needSorting) {
-			Global.logIfDebug(Tags.GENERATION, "Sorting special rooms creator", false);
-			Collections.sort(srcreators, new Comparator<SpecialRoomCreator<?, ?>>() {
-				@Override
-				public int compare(SpecialRoomCreator<?, ?> o1, SpecialRoomCreator<?, ?> o2) {
-					return Integer.compare(o1.priority(), o2.priority());
-				}
-			});
-		}
-		final AvailableZones availables = dprepper.getAvailables();
-		final EnumMap<SpecialRoomKind, List<SpecialRoomCreatorResult<I, T>>> generateds = needTracking
-				? new EnumMap<SpecialRoomKind, List<SpecialRoomCreatorResult<I, T>>>(SpecialRoomKind.class)
-				: null;
-		final SpecialRoomCreatorInput<I> input = new SpecialRoomCreatorInput<I>(title, pool, lg, iig, stable, detail,
-				this, Collections.unmodifiableSet(mandatoryPath), availables, items, generateds);
-		for (SpecialRoomCreator<I, T> srcreator : srcreators) {
-			final List<SpecialRoomCreatorResult<I, T>> createds = SpecialRoomCreatorCaller.create(input, srcreator);
-			final SpecialRoomKind srk = srcreator.getSpecialRoomKind();
-			final int nbc = createds == null ? 0 : createds.size();
-			if (nbc == 0) {
-				if (Global.DEBUG)
-					Global.infoLog(Tags.GENERATION, srk + " could not be honored");
-				continue;
-			}
-			if (Global.DEBUG)
-				Global.infoLog(Tags.GENERATION,
-						"Handling " + nbc + " " + SpecialRoomCreator.class.getSimpleName() + " for " + srk);
-			final boolean tracking = srk.trackGeneratedRooms();
-			for (int i = 0; i < nbc; i++) {
-				final SpecialRoomCreatorResult<I, T> created = createds.get(i);
-				addRedCarpetZones(created.getRedCarpetZones(), detail);
-				if (created.hasEventHandler())
-					eventHandler.add(created.getEventHandler());
-				final Zone zone = created.getZone();
-				if (zone != null) {
-					if (!created.acceptsRandomItems())
-						forbiddenZonesForItems.add(zone);
-					if (created.isBooking())
-						availables.book(zone);
-				}
-				final List<Item> additionalItems = created.getItemsToPlaceRandomlyInLevel();
-				extraItemsToPlaceRandomly.addAll(additionalItems);
-
-				setClosedDoorsBG(detail, created.getLockedDoors());
-
-				final List<Zone> forbidden = created.getForbiddenZoneForPlacement();
-				if (forbidden != null) {
-					if (forbiddenPlacement == null)
-						forbiddenPlacement = Lists.newArrayList();
-					assert !com.hgames.lib.collection.list.Lists.containsAny(forbiddenPlacement, forbidden);
-					forbiddenPlacement.addAll(forbidden);
-				}
-
-				if (tracking) {
-					assert generateds != null;
-					List<SpecialRoomCreatorResult<I, T>> list = generateds.get(srk);
-					if (list == null) {
-						list = Lists.newArrayList();
-						generateds.put(srk, list);
-					}
-					assert list != null;
-					list.add(created);
-				}
-			}
-
-			/* Record creation */
-			final QuestKind qk = srcreator.getQuestKind();
-			if (qk == null)
-				assert false; // Should not be observed here
+	public/* @Nullable */Coord absoluteToAbsoluteGdx(Coord c, boolean clamp) {
+		final int width = getWidth();
+		final int height = getHeight();
+		int resultx = c.x;
+		if (resultx < 0 || width <= resultx) {
+			if (clamp)
+				resultx = clampXCoordinate(resultx);
 			else
-				questsDone.add(qk);
-
-			if (availables.isEmpty())
-				/* Cannot add additional rooms */
-				break;
+				return null;
 		}
+		int resulty = (height - 1) - c.y;
+		if (resultx < 0 || height <= resulty) {
+			if (clamp)
+				resulty = clampYCoordinate(resulty);
+			else
+				return null;
+		}
+		return Coord.get(resultx, resulty);
 	}
 
-	private void fillBGColors(IRNG stable) {
-		final IMapCell[][] map = grid.map;
-		assert getWidth() == map.length;
-		assert getHeight() == (map.length == 0 ? 0 : map[0].length);
-		final DungeonSymbol[][] rawMap = dungeon.getMap();
+	/**
+	 * @param c
+	 * @param clamp
+	 *            If (@code c} should be clamped if outside the map.
+	 * @return The PIXELS-coordinate corresponding to the SQUID CELL {@code c},
+	 *         according to the portion of the map being shown now; in libgdx's
+	 *         coordinates ((0,0) is bottom left). It may be negative if it is not
+	 *         being shown now.
+	 * 
+	 *         <p>
+	 *         Or {@code null} if unavailable.
+	 *         <p>
+	 */
+	public/* @Nullable */Coord absoluteToGdxViewPort(SizeManager szm, final Coord c, boolean clamp) {
+		Coord gdxc = absoluteToAbsoluteGdx(c, clamp);
+		if (gdxc == null)
+			return null;
+		final Coord gdxbl = absoluteToAbsoluteGdx(getLastBotLeftCellMapDrawn(), clamp);
+		if (gdxbl == null)
+			return null;
 
 		final int width = getWidth();
 		final int height = getHeight();
 
-		for (int i = 0; i < width; ++i) {
-			for (int j = 0; j < height; j++) {
-				final DungeonSymbol rms = rawMap[i][j];
-				final IMapCell mc = map[i][j];
-				if (mc == null) {
-					assert false;
-					Global.errLog(Tags.GENERATION, "Oops no cell at " + i + "," + j + ". Continuing but this is bad.");
-					continue;
-				}
+		int resultx = gdxc.x - gdxbl.x;
+		if (resultx < 0 || width <= resultx) {
+			if (clamp)
+				resultx = clampXCoordinate(resultx);
+			else
+				return null;
+		}
 
-				fillBGColor(rms, i, j, mc, stable, colorCenter.getLevelColors());
+		int resulty = gdxc.y - gdxbl.y;
+		if (resulty < 0 || height <= resulty) {
+			if (clamp)
+				resulty = clampYCoordinate(resulty);
+			else
+				return null;
+		}
+
+		return Coord.get(resultx * szm.cellPixelsWidth, resulty * szm.cellPixelsHeight);
+	}
+
+	/**
+	 * @param c
+	 * @return The coordinate corresponding to {@code c}, according to the portion
+	 *         of the map being shown now; in SquidLib's coordinates ((0,0) is top
+	 *         left). It may be negative if it is not being shown now.
+	 * 
+	 *         <p>
+	 *         Or {@code null} if unavailable.
+	 *         <p>
+	 */
+	public/* @Nullable */Coord absoluteToSquidMapViewPort(Coord c, int verticalVisibleCells) {
+		final Coord tl = getLastTopLeftCellMapDrawn(verticalVisibleCells);
+		if (tl == null)
+			return null;
+		else {
+			final int x = c.x - tl.x;
+			final int y = (c.y - tl.y) - 1;
+			return Coord.get(x, y);
+		}
+	}
+
+	public IMoveResolution canGo(Game<?, ?> game, IAnimate e, Direction d, /* @Nullable */ MoveOption moption,
+			boolean dry) {
+		return canGo.canGo(game, e, d, moption, dry);
+	}
+
+	/**
+	 * @param playerX
+	 *            The X-coordinate of the player for which maps are being put.
+	 * @return The leftmost X-coordinate to draw.
+	 */
+	public int computeLeftX(int playerX, int horizontalVisibleCells) {
+		final int w = horizontalVisibleCells;
+
+		final int r;
+		if (Utils.isEven(w)) {
+			/* No rounding */
+			final int halfWidth = w / 2;
+			assert halfWidth * 2 == w;
+			r = (playerX - halfWidth) + 1;
+		} else {
+			/*
+			 * The player is exactly centered, i.e. it is in the middle column
+			 */
+			r = playerX - ((int) Math.ceil(w / 2f));
+		}
+		if (r < 0)
+			return 0;
+		else {
+			final int width = getWidth();
+			if (width <= r + w)
+				return width - w;
+			else
+				/* We're good to go */
+				return r;
+		}
+	}
+
+	/**
+	 * @param playerY
+	 *            The Y-coordinate of the player for which maps are being put.
+	 * @return The topmost Y-coordinate to draw.
+	 */
+	public int computeTopY(int playerY, int verticalVisibleCells) {
+		final int h = verticalVisibleCells;
+
+		final int r;
+		if (Utils.isEven(h)) {
+			/* No rounding */
+			final int halfHeight = h / 2;
+			assert halfHeight * 2 == h;
+			r = (playerY - halfHeight) + 1;
+		} else {
+			/*
+			 * The player is exactly centered, i.e. it is in the middle line
+			 */
+			r = playerY - ((int) Math.ceil(h / 2f));
+		}
+		if (r < 0)
+			return 0;
+		else {
+			final int height = getHeight();
+			if (height <= r + h) {
+				return height - h;
+			} else
+				/* We're good to go */
+				return r;
+		}
+	}
+
+	public void deactivateAltar(IRNG detail, Altar a) {
+		final Iterator<AltarAffectedPerlinCells> it = altarAffectedPerlinCells.iterator();
+		while (it.hasNext()) {
+			final AltarAffectedPerlinCells aapc = it.next();
+			final Altar altar = aapc.altar;
+			if (altar == a) {
+				final Set<Coord> affectedCells = aapc.getAffectedCells();
+				final ILevelColors<T> lc = colorCenter.getLevelColors();
+				final List<T> walls = lc == null ? null : lc.getWalls(Layer.BG);
+				if (walls != null) {
+					/* Make cells color normal again */
+					for (Coord c : affectedCells)
+						backgroundColors[c.x][c.y] = detail.getRandomElement(walls);
+				}
+				/* else don't worry */
+				perlinAffectedCells.removeAll(affectedCells);
+				altar.deactivate();
+				it.remove();
+				return;
 			}
 		}
+		Global.log(Tags.GAME, "Could not deactivate this altar: " + a + ". This is a harmless bug.", true);
+	}
+
+	/**
+	 * If you destroy a stair, it is YOUR responsibility to update {@link #start} or
+	 * {@link #exit}.
+	 * 
+	 * <p>
+	 * This method doesn't destroy a wall that is on the map's edge. It replaces it
+	 * with a vanilla wall.
+	 * </p>
+	 * 
+	 * @param detail
+	 * @param what
+	 * @param x
+	 * @param y
+	 * @param novelTerrain
+	 *            The terrain to put or null for none.
+	 * @return Whether it could be done
+	 */
+	public boolean destroy(IRNG detail, DestroyKind what, int x, int y, /* @Nullable */ FloorTerrain novelTerrain) {
+		/* Must be retrieved before the call to 'grid.destroy' */
+		final IMapCell before = getMapCellAt(x, y);
+		if (before == null) {
+			assert false;
+			return false;
+		}
+		final boolean doorBefore = UnsafeMapCell.hasDoor(before);
+		final /* @Nullable */ IMapCell.Wall.WallKind wkBefore = before.getMapCellKind() == IMapCell.MapCellKind.WALL
+				? ((IMapCell.Wall) before).getWallKind()
+				: null;
+		final boolean done = grid.destroy(what, x, y, novelTerrain, false);
+		if (!done) {
+			Global.infoLog(Tags.GAME, "Level::destroy was expecting a " + what + " at " + x + "," + y
+					+ ". Can be a concurrency issue (which is okay). Not destroying it.");
+			return false;
+		}
+
+		switch (what) {
+		case BENCH: // Nothing special to do
+		case DOOR:
+		case TOMB: // Nothing special to do
+			if (doorBefore) {
+				assert before.getMapCellKind() == MapCellKind.FLOOR;
+				final ILevelColors<T> levelColors = colorCenter.getLevelColors();
+				if (levelColors != null)
+					backgroundColors[x][y] = detail.getRandomElement(levelColors.getFloorBG());
+			}
+			/* bench||tomb: nothing to do */
+			return true;
+		case WALL:
+			switch (before.getMapCellKind()) {
+			case CHASM:
+			case FLOOR:
+				return false;
+			case WALL:
+				switch (wkBefore) {
+				case ALTAR:
+					/* Need to update #altarAffectedPerlinCells */
+					if (altarAffectedPerlinCells != null) {
+						final Iterator<AltarAffectedPerlinCells> it = altarAffectedPerlinCells.iterator();
+						Coord target = Coord.get(x, y);
+						while (it.hasNext()) {
+							if (it.next().center.equals(target)) {
+								if (Global.DEBUG)
+									Global.infoLog(Tags.GENERATION, "Removed altar at " + target);
+								it.remove();
+								break;
+							}
+						}
+					}
+					break;
+				case BOOKSHELF:
+				case CHEST:
+				case FORGE:
+				case ITEM_ON_RACK:
+				case STAIR:
+				case STATUE:
+				case TEXT_NOTE:
+				case TORCH:
+				case VANILLA:
+					/* Nothing special to do */
+					break;
+				}
+				final boolean onEdge = grid.isOnEdge(x, y);
+				final DungeonSymbol rms = onEdge ? DungeonSymbol.WALL : DungeonSymbol.FLOOR;
+				mapService.updateSearchMaps(x, y, rms);
+				updateRawMap(x, y, rms);
+				if (!onEdge) {
+					final ILevelColors<T> levelColors = colorCenter.getLevelColors();
+					if (levelColors != null)
+						backgroundColors[x][y] = detail.getRandomElement(levelColors.getFloorBG());
+					floors.add(Coord.get(x, y));
+				}
+				return true;
+			}
+			throw Utils.newUnmatchedMapCellKind(before);
+		}
+		throw Utils.newUnmatchedISE(what);
 	}
 
 	// This code must be consistent with IMapCell::toRawMapSymbol
@@ -563,104 +714,278 @@ public final class Level<I extends ILevelIdentifier, T> extends SkeletalLevel<I,
 		throw Utils.newUnmatchedISE(rms);
 	}
 
-	/** This method sets {@link #exit} and {@link #start}. */
-	private void fillWalkablesAndStairsAndPerlinAndTeamToCoords() throws UnbuildableLevel {
-		final IMapCell[][] map = grid.map;
-		assert getWidth() == map.length;
-		assert getHeight() == (map.length == 0 ? 0 : map[0].length);
+	public ILevelAddService<I, T> getAddService() {
+		return addService;
+	}
 
-		final DungeonSymbol[][] rawMap = dungeon.getMap();
+	@Override
+	public Union<Coord> getAlliesOf(com.hgames.rhogue.team.Team t, boolean considerItselfAsAlly) {
+		return getEnemiesOrAlliesOf((Team) t, false, considerItselfAsAlly);
+	}
 
-		final int width = getWidth();
-		final int height = getHeight();
+	public T getBackgroundColor(int x, int y) {
+		return backgroundColors[x][y];
+	}
 
-		for (int i = 0; i < width; ++i) {
-			for (int j = 0; j < height; j++) {
-				final DungeonSymbol rms = rawMap[i][j];
-				final Coord coord = Coord.get(i, j);
-				final IMapCell mc = map[i][j];
-				if (mc == null) {
-					assert false;
-					Global.errLog(Tags.GENERATION, "Oops no cell at " + i + "," + j + ". Continuing but this is bad.");
-					continue;
-				}
+	public HColorCenter<T> getColorCenter() {
+		return colorCenter;
+	}
 
-				switch (mc.getMapCellKind()) {
-				case CHASM:
-				case FLOOR:
-					final IMapCell.ChasmOrFloor cof = (IMapCell.ChasmOrFloor) mc;
-					final IAnimate walker = cof.getWalker();
-					if (walker != null && !walker.isDead())
-						contributeToTeamToCoords(walker);
-					break;
-				case WALL:
-					break;
-				}
+	@Override
+	public Union<Coord> getEnemiesOf(com.hgames.rhogue.team.Team t) {
+		return getEnemiesOrAlliesOf((Team) t, true, /* Irrelevant */ false);
+	}
 
-				// This code must be consistent with IMapCell::toRawMapSymbol
+	/**
+	 * @param team
+	 * @return A set containing all coordinates of all enemies/allies of
+	 *         {@code team}.
+	 */
+	/* This method is optimized, because it is called quite often */
+	public Union<Coord> getEnemiesOrAlliesOf(Team team, boolean enemiesOrAllies, boolean considerItselfAsAlly) {
+		final EnumSet<Team> toInclude = EnumSet.noneOf(Team.class);
+		/* Detect allocating strategy */
+		for (Team avail : teamToCoords.keySet()) {
+			if (avail.adversariesOrAllies(team, enemiesOrAllies, considerItselfAsAlly))
+				toInclude.add(avail);
+		}
 
-				switch (rms) {
-				case CHASM: {
-					chasms.add(coord);
-					continue;
-				}
-				case DOOR: {
-					/*
-					 * Beware that the background of closed doors is changed later on in
-					 * 'closeDoors' (when called from the constructor).
-					 */
-					final IMapCell.Floor stack = (IMapCell.Floor) mc;
-					if (stack.hasAttribute(FloorAttribute.DOOR)) {
-						floors.add(coord);
-						continue;
-					} else {
-						Global.errLog(Tags.GENERATION, "Expected a door at " + i + "," + j
-								+ ", but there's none. Working around it, but it's a bug.");
-					}
-				} //$FALL-THROUGH$
-				case FLOOR:
-				case GRASS:
-				case HIGH_GRASS:
-					floors.add(coord);
-					final IMapCell.Floor floor = (IMapCell.Floor) mc;
-					if (floor.hasAttribute(FloorAttribute.ON_FIRE))
-						firePerlinAffectedCells.add(coord);
-					continue;
-				case STAIR_DOWN:
-				case STAIR_UP:
-				case WALL: {
-					if (rms == DungeonSymbol.STAIR_UP)
-						start = coord;
-					else if (rms == DungeonSymbol.STAIR_DOWN)
-						exit = coord;
-					continue;
-				}
-				case SHALLOW_WATER:
-				case DEEP_WATER: {
-					final boolean shallow = rms == DungeonSymbol.SHALLOW_WATER;
-					(shallow ? floors : deepWaters).add(coord);
-					waterPerlinAffectedCells.add(coord);
-					continue;
-				}
-				}
-				throw Utils.newUnmatchedISE(rms);
+		switch (toInclude.size()) {
+		case 0:
+			return Unions.getEmpty();
+		case 1: {
+			/* Less allocations, yummy */
+			for (Team avail : teamToCoords.keySet()) {
+				if (toInclude.contains(avail))
+					return Unions.ofOne(teamToCoords.get(avail));
 			}
+			Global.errLog(Tags.GAME, "Unexpected state in " + getClass().getSimpleName() + "::getEnemiesOrAlliesOf");
+			assert false;
+			return Unions.getEmpty();
 		}
-
-		perlinAffectedCells = new HashSet<>(waterPerlinAffectedCells.size() + firePerlinAffectedCells.size()
-				+ (altarAffectedPerlinCells.size() * 10));
-		perlinAffectedCells.addAll(waterPerlinAffectedCells);
-		perlinAffectedCells.addAll(firePerlinAffectedCells);
-
-		for (AltarAffectedPerlinCells aapc : altarAffectedPerlinCells)
-			perlinAffectedCells.addAll(aapc.getAffectedCells());
-
-		if (start == null || exit == null) {
-			final String msg = "Stair " + (start == null ? "up" : "down") + " is missing";
-			if (Global.DEBUG)
-				Global.infoLog(Tags.GENERATION, "Discarding level (" + msg + "): " + grid.toString());
-			throw new UnbuildableLevel(msg);
+		default: {
+			/* Lazily allocated */
+			List<Set<Coord>> sets = null;
+			for (Team avail : teamToCoords.keySet()) {
+				if (toInclude.contains(avail)) {
+					final HashSet<Coord> set = teamToCoords.get(avail);
+					if (set != null && !set.isEmpty()) {
+						if (sets == null)
+							sets = new ArrayList<Set<Coord>>(2);
+						sets.add(set);
+					}
+				}
+			}
+			return sets == null ? Unions.<Coord>getEmpty() : Unions.ofLists(sets);
 		}
+		}
+	}
+
+	/** @return The handler delegating to all "real" handlers */
+	public LevelEventHandler<I, T> getEventHandler() {
+		return eventHandler;
+	}
+
+	@Override
+	public List<Coord> getExits() {
+		if (exits == null) {
+			exits = new ArrayList<>(2);
+			exits.add(start);
+			exits.add(exit);
+		}
+		assert exits != null;
+		return exits;
+	}
+
+	public ILevelFovService getFovService() {
+		return fovService;
+	}
+
+	@Override
+	public int getHeight() {
+		return dungeon.getHeight();
+	}
+
+	/**
+	 * The index of the last bottom left cell that got drawn, map-wise. Indexes may
+	 * not be valid w.r.t to the map (view port too décalé).
+	 */
+	public/* @Nullable */Coord getLastBotLeftCellMapDrawn() {
+		return lastBotLeftMapCellDrawn;
+	}
+
+	/**
+	 * The index of the last top left cell that got drawn, map-wise. Indexes may not
+	 * be valid w.r.t to the map (view port too décalé).
+	 */
+	public/* @Nullable */Coord getLastTopLeftCellMapDrawn(int verticalVisibleCells) {
+		if (lastBotLeftMapCellDrawn == null)
+			return null;
+		else
+			return Coord.get(lastBotLeftMapCellDrawn.x, lastBotLeftMapCellDrawn.y - verticalVisibleCells);
+	}
+
+	public final IMapCell getMapCellAt(Coord c) {
+		assert c != null;
+		return getMapCellAt(c.x, c.y);
+	}
+
+	@Override
+	public final IMapCell getMapCellAt(int x, int y) {
+		return grid.isInGrid(x, y) ? grid.map[x][y] : null;
+	}
+
+	public ILevelMapService getMapService() {
+		return mapService;
+	}
+
+	/** @return This level's monsters. You should NOT modify it. */
+	public Set<IAnimate> getMonsters() {
+		return monsters;
+	}
+
+	/**
+	 * @param team
+	 * @return A view of the coordinates of members of {@code team}.
+	 */
+	public Set<Coord> getTeamCoords(Team team) {
+		final Set<Coord> res = teamToCoords.get(team);
+		return res == null ? Collections.<Coord>emptySet() : res;
+	}
+
+	/** @return The walkable cells of this level. */
+	public List<Coord> getWalkables(MoverKind movek) {
+		switch (movek) {
+		case FLYER:
+			// TODO CH It could be deepWaters + floors
+			return floors;
+		case WALKER:
+			return floors;
+		case WATERBORN:
+			return deepWaters;
+		}
+		throw Exceptions.newUnmatchedISE(movek);
+	}
+
+	@Override
+	public int getWidth() {
+		return dungeon.getWidth();
+	}
+
+	/**
+	 * @param scheduled
+	 *            Whether {@code this} is being scheduled or unscheduled.
+	 */
+	public void handleScheduleChange(Game<I, T> game, boolean scheduled) {
+		final Scheduler scheduler = game.getScheduler();
+		if (scheduled) {
+			/* Being scheduled */
+			for (IAnimate monster : monsters) {
+				if (!monster.isPlayer() && !monster.isDead())
+					scheduler.schedule(new MonsterTurnEvent<I, T>(game, monster));
+			}
+			if (poisonousAreas != null) {
+				for (PoisonousAreaKind pak : PoisonousAreaKind.values()) {
+					final List<PoisonousArea> areas = poisonousAreas.get(pak);
+					final int sz = areas == null ? 0 : areas.size();
+					for (int i = 0; i < sz; i++) {
+						final PoisonousArea area = areas.get(i);
+						scheduler.schedule(new PoisonousAreaEvent<I, T>(game, this, area));
+					}
+				}
+			}
+		} else {
+			/* Being unscheduled */
+			scheduler.unschedule(this);
+		}
+	}
+
+	/**
+	 * @param c
+	 * @return Whether a monster is guarding {@code c} already.
+	 */
+	public boolean hasGuardian(Coord c) {
+		for (IAnimate ae : monsters) {
+			if (ae.isDead())
+				/* Dead monsters do not guard anything */
+				continue;
+			final AI aiState = ae.getAI();
+			if (c.equals(aiState.getGuarded()))
+				return true;
+		}
+		return false;
+	}
+
+	public boolean hasPerlinAffectedCells() {
+		return !perlinAffectedCells.isEmpty();
+	}
+
+	public boolean isRedCarpet(int x, int y) {
+		if (colorCenter == null)
+			/* Should not happen */
+			return false;
+		final ILevelColors<T> ilc = colorCenter.getLevelColors();
+		if (ilc == null)
+			return false;
+		return ilc.getRedCarpetBG().contains(backgroundColors[x][y]);
+	}
+
+	public Boolean isStartOrExit(Coord c) {
+		if (c.equals(start))
+			return Boolean.TRUE;
+		else if (c.equals(exit))
+			return Boolean.FALSE;
+		else
+			return null;
+	}
+
+	/**
+	 * Moves {@code ge} to {@code cdest} (that may not be adjacent). The move must
+	 * be valid already. Beware that this call can do quite a lot of stuff (for
+	 * example change {@code ae}'s inventory, or add/remove walls).
+	 * 
+	 * @param game
+	 * @param ge
+	 * @param cdest
+	 *            The destination
+	 * @return Whether the move was done. It must be {@code true}, otherwise a crash
+	 *         was avoided.
+	 */
+	public boolean move(Game<I, T> game, IAnimate ge, Coord cdest) {
+		final Coord gec = ge.toCoord();
+
+		eventHandler.preMove(game, ge, cdest);
+
+		final int oldx = gec.x;
+		final int oldy = gec.y;
+		final boolean done = grid.move(ge, cdest);
+		if (!done)
+			/* Very bad */
+			return false;
+		final int newx = ge.getX();
+		assert newx == cdest.x;
+		final int newy = ge.getY();
+		assert newy == cdest.y;
+
+		final Team team = ge.getTeam();
+		HashSet<Coord> coords = teamToCoords.get(team);
+		if (coords == null) {
+			coords = new HashSet<>(team.toLevelSize());
+			teamToCoords.put(team, coords);
+		}
+		final boolean rmed = coords.remove(Coord.get(oldx, oldy));
+		if (!rmed && Global.DEBUG) {
+			Global.errLog(Tags.GAME, "Monster's position (" + oldx + "," + oldy + ") wasn't correctly in depth "
+					+ getIdentifier() + "'s cache when moving");
+		}
+		coords.add(Coord.get(newx, newy));
+
+		if (Global.EXTRA_DEBUG)
+			Global.infoLog(Tags.GAME, "Moved " + ge + " from " + oldx + "," + oldy + " to " + newx + "," + newy);
+
+		eventHandler.postPlacement(game, ge, cdest, false);
+
+		return true;
 	}
 
 	public boolean needReinit() {
@@ -721,111 +1046,6 @@ public final class Level<I extends ILevelIdentifier, T> extends SkeletalLevel<I,
 		fovService.reinit(players);
 	}
 
-	/** Inverse of {@code reinit()}, to free some memory */
-	public void tini() {
-		/* Fields freed here must be transient */
-		if (fovService != null)
-			fovService.free();
-	}
-
-	public ILevelAddService<I, T> getAddService() {
-		return addService;
-	}
-
-	public HColorCenter<T> getColorCenter() {
-		return colorCenter;
-	}
-
-	public ILevelFovService getFovService() {
-		return fovService;
-	}
-
-	/** @return The handler delegating to all "real" handlers */
-	public LevelEventHandler<I, T> getEventHandler() {
-		return eventHandler;
-	}
-
-	public ILevelMapService getMapService() {
-		return mapService;
-	}
-
-	/**
-	 * @param scheduled
-	 *            Whether {@code this} is being scheduled or unscheduled.
-	 */
-	public void handleScheduleChange(Game<I, T> game, boolean scheduled) {
-		final Scheduler scheduler = game.getScheduler();
-		if (scheduled) {
-			/* Being scheduled */
-			for (IAnimate monster : monsters) {
-				if (!monster.isPlayer() && !monster.isDead())
-					scheduler.schedule(new MonsterTurnEvent<I, T>(game, monster));
-			}
-			if (poisonousAreas != null) {
-				for (PoisonousAreaKind pak : PoisonousAreaKind.values()) {
-					final List<PoisonousArea> areas = poisonousAreas.get(pak);
-					final int sz = areas == null ? 0 : areas.size();
-					for (int i = 0; i < sz; i++) {
-						final PoisonousArea area = areas.get(i);
-						scheduler.schedule(new PoisonousAreaEvent<I, T>(game, this, area));
-					}
-				}
-			}
-		} else {
-			/* Being unscheduled */
-			scheduler.unschedule(this);
-		}
-	}
-
-	/**
-	 * Moves {@code ge} to {@code cdest} (that may not be adjacent). The move must
-	 * be valid already. Beware that this call can do quite a lot of stuff (for
-	 * example change {@code ae}'s inventory, or add/remove walls).
-	 * 
-	 * @param game
-	 * @param ge
-	 * @param cdest
-	 *            The destination
-	 * @return Whether the move was done. It must be {@code true}, otherwise a crash
-	 *         was avoided.
-	 */
-	public boolean move(Game<I, T> game, IAnimate ge, Coord cdest) {
-		final Coord gec = ge.toCoord();
-
-		eventHandler.preMove(game, ge, cdest);
-
-		final int oldx = gec.x;
-		final int oldy = gec.y;
-		final boolean done = grid.move(ge, cdest);
-		if (!done)
-			/* Very bad */
-			return false;
-		final int newx = ge.getX();
-		assert newx == cdest.x;
-		final int newy = ge.getY();
-		assert newy == cdest.y;
-
-		final Team team = ge.getTeam();
-		HashSet<Coord> coords = teamToCoords.get(team);
-		if (coords == null) {
-			coords = new HashSet<>(team.toLevelSize());
-			teamToCoords.put(team, coords);
-		}
-		final boolean rmed = coords.remove(Coord.get(oldx, oldy));
-		if (!rmed && Global.DEBUG) {
-			Global.errLog(Tags.GAME, "Monster's position (" + oldx + "," + oldy + ") wasn't correctly in depth "
-					+ getIdentifier() + "'s cache when moving");
-		}
-		coords.add(Coord.get(newx, newy));
-
-		if (Global.EXTRA_DEBUG)
-			Global.infoLog(Tags.GAME, "Moved " + ge + " from " + oldx + "," + oldy + " to " + newx + "," + newy);
-
-		eventHandler.postPlacement(game, ge, cdest, false);
-
-		return true;
-	}
-
 	/**
 	 * Do things required to be done when a monster/player leaves the level or dies.
 	 * 
@@ -867,44 +1087,6 @@ public final class Level<I extends ILevelIdentifier, T> extends SkeletalLevel<I,
 		grid.remove(element, kill, c_);
 
 		eventHandler.removeAnimate(game, element, kill);
-	}
-
-	public IMoveResolution canGo(Game<?, ?> game, IAnimate e, Direction d, /* @Nullable */ MoveOption moption,
-			boolean dry) {
-		return canGo.canGo(game, e, d, moption, dry);
-	}
-
-	/** Remove {@code element}, without supposing its position */
-	void recoveryRemoveWalker(IAnimate element) {
-		final int width = getWidth();
-		final int height = getHeight();
-		for (int x = 0; x < width; x++) {
-			for (int y = 0; y < height; y++) {
-				final IMapCell mc = grid.map[x][y];
-				switch (mc.getMapCellKind()) {
-				case WALL:
-					continue;
-				case CHASM:
-				case FLOOR:
-					final IMapCell.ChasmOrFloor cof = (IMapCell.ChasmOrFloor) mc;
-					final IAnimate walker = cof.getWalker();
-					if (walker == element) {
-						Global.infoLog(Tags.GAME, "Recovery removal of walking " + element + " at " + x + "," + y);
-						remove(null, walker, false, Coord.get(x, y), true);
-					}
-					/*
-					 * Do not quit, this is a recovery, maybe the element is at multiple places
-					 */
-					continue;
-				}
-				throw Utils.newUnmatchedMapCellKind(mc);
-			}
-		}
-	}
-
-	/** Please avoid calling this method. */
-	public void updateRawMap(int x, int y, DungeonSymbol sym) {
-		dungeon.getBuilder().setSymbol(x, y, sym);
 	}
 
 	/**
@@ -1019,109 +1201,20 @@ public final class Level<I extends ILevelIdentifier, T> extends SkeletalLevel<I,
 		fillBGColors(stable);
 	}
 
-	/**
-	 * @author smelC
-	 */
-	public static enum DestroyKind {
-		BENCH, DOOR, TOMB, WALL;
+	public void setLastBotLeftCellMapDrawn(Coord c) {
+		lastBotLeftMapCellDrawn = c;
 	}
 
-	/**
-	 * If you destroy a stair, it is YOUR responsibility to update {@link #start} or
-	 * {@link #exit}.
-	 * 
-	 * <p>
-	 * This method doesn't destroy a wall that is on the map's edge. It replaces it
-	 * with a vanilla wall.
-	 * </p>
-	 * 
-	 * @param detail
-	 * @param what
-	 * @param x
-	 * @param y
-	 * @param novelTerrain
-	 *            The terrain to put or null for none.
-	 * @return Whether it could be done
-	 */
-	public boolean destroy(IRNG detail, DestroyKind what, int x, int y, /* @Nullable */ FloorTerrain novelTerrain) {
-		/* Must be retrieved before the call to 'grid.destroy' */
-		final IMapCell before = getMapCellAt(x, y);
-		if (before == null) {
-			assert false;
-			return false;
-		}
-		final boolean doorBefore = UnsafeMapCell.hasDoor(before);
-		final /* @Nullable */ IMapCell.Wall.WallKind wkBefore = before.getMapCellKind() == IMapCell.MapCellKind.WALL
-				? ((IMapCell.Wall) before).getWallKind()
-				: null;
-		final boolean done = grid.destroy(what, x, y, novelTerrain, false);
-		if (!done) {
-			Global.infoLog(Tags.GAME, "Level::destroy was expecting a " + what + " at " + x + "," + y
-					+ ". Can be a concurrency issue (which is okay). Not destroying it.");
-			return false;
-		}
+	/** Inverse of {@code reinit()}, to free some memory */
+	public void tini() {
+		/* Fields freed here must be transient */
+		if (fovService != null)
+			fovService.free();
+	}
 
-		switch (what) {
-		case BENCH: // Nothing special to do
-		case DOOR:
-		case TOMB: // Nothing special to do
-			if (doorBefore) {
-				assert before.getMapCellKind() == MapCellKind.FLOOR;
-				final ILevelColors<T> levelColors = colorCenter.getLevelColors();
-				if (levelColors != null)
-					backgroundColors[x][y] = detail.getRandomElement(levelColors.getFloorBG());
-			}
-			/* bench||tomb: nothing to do */
-			return true;
-		case WALL:
-			switch (before.getMapCellKind()) {
-			case CHASM:
-			case FLOOR:
-				return false;
-			case WALL:
-				switch (wkBefore) {
-				case ALTAR:
-					/* Need to update #altarAffectedPerlinCells */
-					if (altarAffectedPerlinCells != null) {
-						final Iterator<AltarAffectedPerlinCells> it = altarAffectedPerlinCells.iterator();
-						Coord target = Coord.get(x, y);
-						while (it.hasNext()) {
-							if (it.next().center.equals(target)) {
-								if (Global.DEBUG)
-									Global.infoLog(Tags.GENERATION, "Removed altar at " + target);
-								it.remove();
-								break;
-							}
-						}
-					}
-					break;
-				case BOOKSHELF:
-				case CHEST:
-				case FORGE:
-				case ITEM_ON_RACK:
-				case STAIR:
-				case STATUE:
-				case TEXT_NOTE:
-				case TORCH:
-				case VANILLA:
-					/* Nothing special to do */
-					break;
-				}
-				final boolean onEdge = grid.isOnEdge(x, y);
-				final DungeonSymbol rms = onEdge ? DungeonSymbol.WALL : DungeonSymbol.FLOOR;
-				mapService.updateSearchMaps(x, y, rms);
-				updateRawMap(x, y, rms);
-				if (!onEdge) {
-					final ILevelColors<T> levelColors = colorCenter.getLevelColors();
-					if (levelColors != null)
-						backgroundColors[x][y] = detail.getRandomElement(levelColors.getFloorBG());
-					floors.add(Coord.get(x, y));
-				}
-				return true;
-			}
-			throw Utils.newUnmatchedMapCellKind(before);
-		}
-		throw Utils.newUnmatchedISE(what);
+	@Override
+	public String toString() {
+		return "level " + getIdentifier();
 	}
 
 	/**
@@ -1254,306 +1347,222 @@ public final class Level<I extends ILevelIdentifier, T> extends SkeletalLevel<I,
 		return 0 < changes;
 	}
 
-	public void deactivateAltar(IRNG detail, Altar a) {
-		final Iterator<AltarAffectedPerlinCells> it = altarAffectedPerlinCells.iterator();
-		while (it.hasNext()) {
-			final AltarAffectedPerlinCells aapc = it.next();
-			final Altar altar = aapc.altar;
-			if (altar == a) {
-				final Set<Coord> affectedCells = aapc.getAffectedCells();
-				final ILevelColors<T> lc = colorCenter.getLevelColors();
-				final List<T> walls = lc == null ? null : lc.getWalls(Layer.BG);
-				if (walls != null) {
-					/* Make cells color normal again */
-					for (Coord c : affectedCells)
-						backgroundColors[c.x][c.y] = detail.getRandomElement(walls);
-				}
-				/* else don't worry */
-				perlinAffectedCells.removeAll(affectedCells);
-				altar.deactivate();
-				it.remove();
-				return;
-			}
-		}
-		Global.log(Tags.GAME, "Could not deactivate this altar: " + a + ". This is a harmless bug.", true);
+	/** Please avoid calling this method. */
+	public void updateRawMap(int x, int y, DungeonSymbol sym) {
+		dungeon.getBuilder().setSymbol(x, y, sym);
 	}
 
 	/**
-	 * @param c
-	 * @return Whether a monster is guarding {@code c} already.
+	 * @param z
+	 * @param putIt
+	 *            Non-null to put the red carpet at the same time as recording it.
+	 *            It must be the detail RNG.
 	 */
-	public boolean hasGuardian(Coord c) {
-		for (IAnimate ae : monsters) {
-			if (ae.isDead())
-				/* Dead monsters do not guard anything */
-				continue;
-			final AI aiState = ae.getAI();
-			if (c.equals(aiState.getGuarded()))
-				return true;
-		}
-		return false;
-	}
-
-	/** @return This level's monsters. You should NOT modify it. */
-	public Set<IAnimate> getMonsters() {
-		return monsters;
-	}
-
-	/** @return The walkable cells of this level. */
-	public List<Coord> getWalkables(MoverKind movek) {
-		switch (movek) {
-		case FLYER:
-			// TODO CH It could be deepWaters + floors
-			return floors;
-		case WALKER:
-			return floors;
-		case WATERBORN:
-			return deepWaters;
-		}
-		throw Exceptions.newUnmatchedISE(movek);
-	}
-
-	public boolean hasPerlinAffectedCells() {
-		return !perlinAffectedCells.isEmpty();
+	void addRedCarpetZone(Zone z, /* @Nullable */ IRNG putIt) {
+		if (redCarpetZones == null)
+			redCarpetZones = new ArrayList<Zone>();
+		redCarpetZones.add(z);
+		if (putIt != null)
+			putRedCarpet(putIt, z);
 	}
 
 	/**
-	 * @param team
-	 * @return A view of the coordinates of members of {@code team}.
+	 * @param zones
+	 * @param putIt
+	 *            Non-null to put the red carpet at the same time as recording it.
+	 *            It must be the detail RNG.
 	 */
-	public Set<Coord> getTeamCoords(Team team) {
-		final Set<Coord> res = teamToCoords.get(team);
-		return res == null ? Collections.<Coord>emptySet() : res;
+	void addRedCarpetZones(List<Zone> zones, /* @Nullbale */ IRNG putIt) {
+		if (zones == null || zones.isEmpty())
+			return;
+		if (redCarpetZones == null)
+			redCarpetZones = new ArrayList<Zone>();
+		redCarpetZones.addAll(zones);
+		if (putIt != null) {
+			for (Zone zone : zones)
+				putRedCarpet(putIt, zone);
+		}
 	}
 
 	/**
-	 * @param team
-	 * @return A set containing all coordinates of all enemies/allies of
-	 *         {@code team}.
+	 * Prefer calling
+	 * {@link ILevelAddService#addAnimateElementAt(boolean, IAnimate, Coord, Direction[], boolean)}
+	 * .
+	 * 
+	 * <p>
+	 * This method doesn't ping
+	 * {@link IEventHandler#postPlacement(Game, IAnimate, Coord, boolean)}. This is
+	 * intended as {@link #addWalkerAt} is a low-level method.
+	 * </p>
+	 * 
+	 * <b>It is likely WRONG to add new callers.</b>
+	 * 
+	 * @return Whether {@code ae} could be added.
 	 */
-	/* This method is optimized, because it is called quite often */
-	public Union<Coord> getEnemiesOrAlliesOf(Team team, boolean enemiesOrAllies, boolean considerItselfAsAlly) {
-		final EnumSet<Team> toInclude = EnumSet.noneOf(Team.class);
-		/* Detect allocating strategy */
-		for (Team avail : teamToCoords.keySet()) {
-			if (avail.adversariesOrAllies(team, enemiesOrAllies, considerItselfAsAlly))
-				toInclude.add(avail);
-		}
-
-		switch (toInclude.size()) {
-		case 0:
-			return Unions.getEmpty();
-		case 1: {
-			/* Less allocations, yummy */
-			for (Team avail : teamToCoords.keySet()) {
-				if (toInclude.contains(avail))
-					return Unions.ofOne(teamToCoords.get(avail));
-			}
-			Global.errLog(Tags.GAME, "Unexpected state in " + getClass().getSimpleName() + "::getEnemiesOrAlliesOf");
-			assert false;
-			return Unions.getEmpty();
-		}
-		default: {
-			/* Lazily allocated */
-			List<Set<Coord>> sets = null;
-			for (Team avail : teamToCoords.keySet()) {
-				if (toInclude.contains(avail)) {
-					final HashSet<Coord> set = teamToCoords.get(avail);
-					if (set != null && !set.isEmpty()) {
-						if (sets == null)
-							sets = new ArrayList<Set<Coord>>(2);
-						sets.add(set);
-					}
-				}
-			}
-			return sets == null ? Unions.<Coord>getEmpty() : Unions.ofLists(sets);
-		}
-		}
-	}
-
-	@Override
-	public Union<Coord> getEnemiesOf(com.hgames.rhogue.team.Team t) {
-		return getEnemiesOrAlliesOf((Team) t, true, /* Irrelevant */ false);
-	}
-
-	@Override
-	public Union<Coord> getAlliesOf(com.hgames.rhogue.team.Team t, boolean considerItselfAsAlly) {
-		return getEnemiesOrAlliesOf((Team) t, false, considerItselfAsAlly);
-	}
-
-	/**
-	 * The index of the last bottom left cell that got drawn, map-wise. Indexes may
-	 * not be valid w.r.t to the map (view port too décalé).
-	 */
-	public/* @Nullable */Coord getLastBotLeftCellMapDrawn() {
-		return lastBotLeftMapCellDrawn;
-	}
-
-	public void setLastBotLeftCellMapDrawn(Coord c) {
-		lastBotLeftMapCellDrawn = c;
-	}
-
-	/**
-	 * The index of the last top left cell that got drawn, map-wise. Indexes may not
-	 * be valid w.r.t to the map (view port too décalé).
-	 */
-	public/* @Nullable */Coord getLastTopLeftCellMapDrawn(int verticalVisibleCells) {
-		if (lastBotLeftMapCellDrawn == null)
-			return null;
-		else
-			return Coord.get(lastBotLeftMapCellDrawn.x, lastBotLeftMapCellDrawn.y - verticalVisibleCells);
-	}
-
-	public T getBackgroundColor(int x, int y) {
-		return backgroundColors[x][y];
-	}
-
-	public boolean isRedCarpet(int x, int y) {
-		if (colorCenter == null)
-			/* Should not happen */
+	boolean addWalkerAt(boolean initial, IAnimate ae, Coord c, boolean dry) {
+		if (c.x < 0 || c.y < 0)
 			return false;
+
+		final IMapCell[][] map = grid.map;
+		final int width = getWidth();
+		final int height = getHeight();
+
+		if (width <= c.x || height <= c.y)
+			return false;
+
+		if (map[c.x][c.y].canPutAnimate(initial, ae.getMonsterKind().toMoverKind(), false)) {
+			setWalkerOrEngraved(grid, c, ae, false, dry);
+			if (!ae.isPlayer() && !dry)
+				monsters.add(ae);
+			return true;
+		} else
+			return false;
+	}
+
+	boolean hasInCache(IAnimate e) {
+		final HashSet<Coord> set = teamToCoords.get(e.getTeam());
+		return set == null ? false : set.contains(e.toCoord());
+	}
+
+	/**
+	 * @param detail
+	 * @param r
+	 * @return Whether the red carpet could be put.
+	 */
+	boolean putRedCarpet(IRNG detail, Rectangle r) {
 		final ILevelColors<T> ilc = colorCenter.getLevelColors();
 		if (ilc == null)
 			return false;
-		return ilc.getRedCarpetBG().contains(backgroundColors[x][y]);
+		final List<T> redCarpetBG = ilc.getRedCarpetBG();
+		if (redCarpetBG == null || redCarpetBG.isEmpty())
+			/* Cannot do */
+			return false;
+		for (Coord c : r)
+			putRedCarpet(detail, c.x, c.y, redCarpetBG);
+		return true;
 	}
 
 	/**
-	 * @param c
-	 * @return The coordinate corresponding to {@code c}, according to the portion
-	 *         of the map being shown now; in SquidLib's coordinates ((0,0) is top
-	 *         left). It may be negative if it is not being shown now.
-	 * 
-	 *         <p>
-	 *         Or {@code null} if unavailable.
-	 *         <p>
+	 * @param z
+	 *            Where to put red carpet.
+	 * @return Whether the red carpet could be put.
 	 */
-	public/* @Nullable */Coord absoluteToSquidMapViewPort(Coord c, int verticalVisibleCells) {
-		final Coord tl = getLastTopLeftCellMapDrawn(verticalVisibleCells);
-		if (tl == null)
-			return null;
-		else {
-			final int x = c.x - tl.x;
-			final int y = (c.y - tl.y) - 1;
-			return Coord.get(x, y);
+	boolean putRedCarpet(IRNG detail, Zone z) {
+		final ILevelColors<T> ilc = colorCenter.getLevelColors();
+		if (ilc == null)
+			return false;
+		final List<T> redCarpetBG = ilc.getRedCarpetBG();
+		if (redCarpetBG == null || redCarpetBG.isEmpty())
+			/* Cannot do */
+			return false;
+		final List<Coord> all = z.getAll(false);
+		final int bound = all.size();
+		for (int i = 0; i < bound; i++) {
+			final Coord c = all.get(i);
+			putRedCarpet(detail, c.x, c.y, redCarpetBG);
 		}
+		return true;
 	}
 
-	/**
-	 * @param c
-	 * @param clamp
-	 *            Whether the result must be clamped if outside the map.
-	 * @return {@code c} in libgdx-coordinates i.e. where the bottom left cell is
-	 *         (0,0).
-	 */
-	public/* @Nullable */Coord absoluteToAbsoluteGdx(Coord c, boolean clamp) {
+	/** Remove {@code element}, without supposing its position */
+	void recoveryRemoveWalker(IAnimate element) {
 		final int width = getWidth();
 		final int height = getHeight();
-		int resultx = c.x;
-		if (resultx < 0 || width <= resultx) {
-			if (clamp)
-				resultx = clampXCoordinate(resultx);
-			else
-				return null;
+		for (int x = 0; x < width; x++) {
+			for (int y = 0; y < height; y++) {
+				final IMapCell mc = grid.map[x][y];
+				switch (mc.getMapCellKind()) {
+				case WALL:
+					continue;
+				case CHASM:
+				case FLOOR:
+					final IMapCell.ChasmOrFloor cof = (IMapCell.ChasmOrFloor) mc;
+					final IAnimate walker = cof.getWalker();
+					if (walker == element) {
+						Global.infoLog(Tags.GAME, "Recovery removal of walking " + element + " at " + x + "," + y);
+						remove(null, walker, false, Coord.get(x, y), true);
+					}
+					/*
+					 * Do not quit, this is a recovery, maybe the element is at multiple places
+					 */
+					continue;
+				}
+				throw Utils.newUnmatchedMapCellKind(mc);
+			}
 		}
-		int resulty = (height - 1) - c.y;
-		if (resultx < 0 || height <= resulty) {
-			if (clamp)
-				resulty = clampYCoordinate(resulty);
-			else
-				return null;
-		}
-		return Coord.get(resultx, resulty);
 	}
 
 	/**
-	 * @param c
-	 * @param clamp
-	 *            If (@code c} should be clamped if outside the map.
-	 * @return The PIXELS-coordinate corresponding to the SQUID CELL {@code c},
-	 *         according to the portion of the map being shown now; in libgdx's
-	 *         coordinates ((0,0) is bottom left). It may be negative if it is not
-	 *         being shown now.
+	 * Prefer calling {@link #addWalkerAt(boolean, IAnimate, Coord, boolean)} if
+	 * {@code this} isn't initializing. You should very likely call
+	 * {@link IMapCell#canPutAnimate(boolean, boolean, boolean, boolean)}
+	 * beforehand.
 	 * 
-	 *         <p>
-	 *         Or {@code null} if unavailable.
-	 *         <p>
+	 * <p>
+	 * It is the caller's responsibility to fill {@link #monsters}.
+	 * </p>
+	 * 
+	 * <p>
+	 * This method doesn't ping
+	 * {@link IEventHandler#postPlacement(Game, IAnimate, Coord, boolean)}. This is
+	 * intended as {@link #setWalkerOrEngraved} should only be used when
+	 * initializing the level (at this moment we don't want notifications).
+	 * </p>
+	 * 
+	 * @param engraved
+	 *            Whether the monster is engraved.
 	 */
-	public/* @Nullable */Coord absoluteToGdxViewPort(SizeManager szm, final Coord c, boolean clamp) {
-		Coord gdxc = absoluteToAbsoluteGdx(c, clamp);
-		if (gdxc == null)
-			return null;
-		final Coord gdxbl = absoluteToAbsoluteGdx(getLastBotLeftCellMapDrawn(), clamp);
-		if (gdxbl == null)
-			return null;
+	boolean setWalkerOrEngraved(Grid<?> g, Coord p, IAnimate e, boolean engraved, boolean dry) {
+		final IMapCell mc = g.map[p.x][p.y];
+		switch (mc.getMapCellKind()) {
+		case CHASM:
+			if (engraved) {
+				if (!dry)
+					Global.errLog(Tags.GAME, "Cannot place engraved monster on chasm. Please correct my caller.");
+				return false;
+			}
+			//$FALL-THROUGH$
+		case FLOOR:
+			if (!dry) {
+				e.setXY(p.x, p.y);
+				e.setLevel(this);
+				if (engraved) {
+					final IMapCell.Floor floor = (IMapCell.Floor) g.map[p.x][p.y];
+					floor.add(null, null, e);
+				} else {
+					final IMapCell.ChasmOrFloor cof = (IMapCell.ChasmOrFloor) g.map[p.x][p.y];
+					cof.addWalker(e);
+				}
+				g.update(p.x, p.y);
+				if (!engraved)
+					contributeToTeamToCoords(e);
+			}
+			return true;
+		case WALL:
+			Global.errLog(Tags.GAME, "Cannot place walker or engraved monster on wall");
+			return false;
+		}
+		throw Utils.newUnmatchedMapCellKind(mc);
+	}
 
+	protected int clampXCoordinate(int x) {
 		final int width = getWidth();
-		final int height = getHeight();
-
-		int resultx = gdxc.x - gdxbl.x;
-		if (resultx < 0 || width <= resultx) {
-			if (clamp)
-				resultx = clampXCoordinate(resultx);
-			else
-				return null;
-		}
-
-		int resulty = gdxc.y - gdxbl.y;
-		if (resulty < 0 || height <= resulty) {
-			if (clamp)
-				resulty = clampYCoordinate(resulty);
-			else
-				return null;
-		}
-
-		return Coord.get(resultx * szm.cellPixelsWidth, resulty * szm.cellPixelsHeight);
-	}
-
-	@Override
-	public int getWidth() {
-		return dungeon.getWidth();
-	}
-
-	@Override
-	public int getHeight() {
-		return dungeon.getHeight();
-	}
-
-	public final IMapCell getMapCellAt(Coord c) {
-		assert c != null;
-		return getMapCellAt(c.x, c.y);
-	}
-
-	@Override
-	public final IMapCell getMapCellAt(int x, int y) {
-		return grid.isInGrid(x, y) ? grid.map[x][y] : null;
-	}
-
-	private transient List<Coord> exits;
-
-	@Override
-	public List<Coord> getExits() {
-		if (exits == null) {
-			exits = new ArrayList<>(2);
-			exits.add(start);
-			exits.add(exit);
-		}
-		assert exits != null;
-		return exits;
-	}
-
-	public Boolean isStartOrExit(Coord c) {
-		if (c.equals(start))
-			return Boolean.TRUE;
-		else if (c.equals(exit))
-			return Boolean.FALSE;
+		if (x < 0)
+			return 0;
+		else if (width <= x)
+			return width - 1;
 		else
-			return null;
+			return x;
 	}
 
-	@Override
-	public String toString() {
-		return "level " + getIdentifier();
+	protected int clampYCoordinate(int y) {
+		final int height = getHeight();
+		if (y < 0)
+			return 0;
+		else if (height <= y)
+			return height - 1;
+		else
+			return y;
 	}
 
 	/**
@@ -1707,6 +1716,259 @@ public final class Level<I extends ILevelIdentifier, T> extends SkeletalLevel<I,
 		return new Grid<T>(ab, colorCenter, detail, result, config, torchesRadius);
 	}
 
+	private void contributeToTeamToCoords(IAnimate e) {
+		final Team team = e.getTeam();
+		HashSet<Coord> coords = teamToCoords.get(team);
+		if (coords == null) {
+			coords = new HashSet<Coord>(team.toLevelSize());
+			teamToCoords.put(team, coords);
+		}
+		if (Global.EXTRA_DEBUG)
+			Global.infoLog(Tags.GAME, "Recording " + e + " at " + e.getX() + "," + e.getY());
+		coords.add(e.toCoord());
+	}
+
+	/**
+	 * @param lg
+	 * @param stable
+	 * @param detail
+	 * @param iig
+	 * @param items
+	 *            Items to put in the level, that haven't been put yet.
+	 * @param pool
+	 * @param forbiddenZonesForItems
+	 * @param questsDone
+	 * @param extraItemsToPlaceRandomly
+	 *            Where to record extra items.
+	 */
+	private void createSpecialRooms(HTitle<I> title, LevelGenerator<I, T> lg, IRNG stable, IRNG detail,
+			final IItemGenerator<I> iig, final List<Item> items, final HPool pool, List<Zone> forbiddenZonesForItems,
+			EnumMultiset<QuestKind> questsDone, List<Item> extraItemsToPlaceRandomly) {
+		final ArrayList<SpecialRoomCreator<I, T>> srcreators = lg.getSpecialRoomCreators(getIdentifier());
+		if (srcreators == null || srcreators.isEmpty())
+			return;
+		final int nbsr = srcreators.size();
+		boolean needSorting = false;
+		boolean needTracking = false;
+		for (int i = 0; i < nbsr; i++) {
+			final SpecialRoomCreator<I, T> creator = srcreators.get(i);
+			if (creator == null) {
+				assert false;
+				continue;
+			}
+			needSorting |= creator.priority() != AbstractSpecialRoomCreator.NO_PRIORITY;
+			needTracking |= creator.getSpecialRoomKind().trackGeneratedRooms();
+		}
+		if (needSorting) {
+			Global.logIfDebug(Tags.GENERATION, "Sorting special rooms creator", false);
+			Collections.sort(srcreators, new Comparator<SpecialRoomCreator<?, ?>>() {
+				@Override
+				public int compare(SpecialRoomCreator<?, ?> o1, SpecialRoomCreator<?, ?> o2) {
+					return Integer.compare(o1.priority(), o2.priority());
+				}
+			});
+		}
+		final AvailableZones availables = dprepper.getAvailables();
+		final EnumMap<SpecialRoomKind, List<SpecialRoomCreatorResult<I, T>>> generateds = needTracking
+				? new EnumMap<SpecialRoomKind, List<SpecialRoomCreatorResult<I, T>>>(SpecialRoomKind.class)
+				: null;
+		final SpecialRoomCreatorInput<I> input = new SpecialRoomCreatorInput<I>(title, pool, lg, iig, stable, detail,
+				this, Collections.unmodifiableSet(mandatoryPath), availables, items, generateds);
+		for (SpecialRoomCreator<I, T> srcreator : srcreators) {
+			final List<SpecialRoomCreatorResult<I, T>> createds = SpecialRoomCreatorCaller.create(input, srcreator);
+			final SpecialRoomKind srk = srcreator.getSpecialRoomKind();
+			final int nbc = createds == null ? 0 : createds.size();
+			if (nbc == 0) {
+				if (Global.DEBUG)
+					Global.infoLog(Tags.GENERATION, srk + " could not be honored");
+				continue;
+			}
+			if (Global.DEBUG)
+				Global.infoLog(Tags.GENERATION,
+						"Handling " + nbc + " " + SpecialRoomCreator.class.getSimpleName() + " for " + srk);
+			final boolean tracking = srk.trackGeneratedRooms();
+			for (int i = 0; i < nbc; i++) {
+				final SpecialRoomCreatorResult<I, T> created = createds.get(i);
+				addRedCarpetZones(created.getRedCarpetZones(), detail);
+				if (created.hasEventHandler())
+					eventHandler.add(created.getEventHandler());
+				final Zone zone = created.getZone();
+				if (zone != null) {
+					if (!created.acceptsRandomItems())
+						forbiddenZonesForItems.add(zone);
+					if (created.isBooking())
+						availables.book(zone);
+				}
+				final List<Item> additionalItems = created.getItemsToPlaceRandomlyInLevel();
+				extraItemsToPlaceRandomly.addAll(additionalItems);
+
+				setClosedDoorsBG(detail, created.getLockedDoors());
+
+				final List<Zone> forbidden = created.getForbiddenZoneForPlacement();
+				if (forbidden != null) {
+					if (forbiddenPlacement == null)
+						forbiddenPlacement = Lists.newArrayList();
+					assert !com.hgames.lib.collection.list.Lists.containsAny(forbiddenPlacement, forbidden);
+					forbiddenPlacement.addAll(forbidden);
+				}
+
+				if (tracking) {
+					assert generateds != null;
+					List<SpecialRoomCreatorResult<I, T>> list = generateds.get(srk);
+					if (list == null) {
+						list = Lists.newArrayList();
+						generateds.put(srk, list);
+					}
+					assert list != null;
+					list.add(created);
+				}
+			}
+
+			/* Record creation */
+			final QuestKind qk = srcreator.getQuestKind();
+			if (qk == null)
+				assert false; // Should not be observed here
+			else
+				questsDone.add(qk);
+
+			if (availables.isEmpty())
+				/* Cannot add additional rooms */
+				break;
+		}
+	}
+
+	private void fillBGColors(IRNG stable) {
+		final IMapCell[][] map = grid.map;
+		assert getWidth() == map.length;
+		assert getHeight() == (map.length == 0 ? 0 : map[0].length);
+		final DungeonSymbol[][] rawMap = dungeon.getMap();
+
+		final int width = getWidth();
+		final int height = getHeight();
+
+		for (int i = 0; i < width; ++i) {
+			for (int j = 0; j < height; j++) {
+				final DungeonSymbol rms = rawMap[i][j];
+				final IMapCell mc = map[i][j];
+				if (mc == null) {
+					assert false;
+					Global.errLog(Tags.GENERATION, "Oops no cell at " + i + "," + j + ". Continuing but this is bad.");
+					continue;
+				}
+
+				fillBGColor(rms, i, j, mc, stable, colorCenter.getLevelColors());
+			}
+		}
+	}
+
+	/** This method sets {@link #exit} and {@link #start}. */
+	private void fillWalkablesAndStairsAndPerlinAndTeamToCoords() throws UnbuildableLevel {
+		final IMapCell[][] map = grid.map;
+		assert getWidth() == map.length;
+		assert getHeight() == (map.length == 0 ? 0 : map[0].length);
+
+		final DungeonSymbol[][] rawMap = dungeon.getMap();
+
+		final int width = getWidth();
+		final int height = getHeight();
+
+		for (int i = 0; i < width; ++i) {
+			for (int j = 0; j < height; j++) {
+				final DungeonSymbol rms = rawMap[i][j];
+				final Coord coord = Coord.get(i, j);
+				final IMapCell mc = map[i][j];
+				if (mc == null) {
+					assert false;
+					Global.errLog(Tags.GENERATION, "Oops no cell at " + i + "," + j + ". Continuing but this is bad.");
+					continue;
+				}
+
+				switch (mc.getMapCellKind()) {
+				case CHASM:
+				case FLOOR:
+					final IMapCell.ChasmOrFloor cof = (IMapCell.ChasmOrFloor) mc;
+					final IAnimate walker = cof.getWalker();
+					if (walker != null && !walker.isDead())
+						contributeToTeamToCoords(walker);
+					break;
+				case WALL:
+					break;
+				}
+
+				// This code must be consistent with IMapCell::toRawMapSymbol
+
+				switch (rms) {
+				case CHASM: {
+					chasms.add(coord);
+					continue;
+				}
+				case DOOR: {
+					/*
+					 * Beware that the background of closed doors is changed later on in
+					 * 'closeDoors' (when called from the constructor).
+					 */
+					final IMapCell.Floor stack = (IMapCell.Floor) mc;
+					if (stack.hasAttribute(FloorAttribute.DOOR)) {
+						floors.add(coord);
+						continue;
+					} else {
+						Global.errLog(Tags.GENERATION, "Expected a door at " + i + "," + j
+								+ ", but there's none. Working around it, but it's a bug.");
+					}
+				} //$FALL-THROUGH$
+				case FLOOR:
+				case GRASS:
+				case HIGH_GRASS:
+					floors.add(coord);
+					final IMapCell.Floor floor = (IMapCell.Floor) mc;
+					if (floor.hasAttribute(FloorAttribute.ON_FIRE))
+						firePerlinAffectedCells.add(coord);
+					continue;
+				case STAIR_DOWN:
+				case STAIR_UP:
+				case WALL: {
+					if (rms == DungeonSymbol.STAIR_UP)
+						start = coord;
+					else if (rms == DungeonSymbol.STAIR_DOWN)
+						exit = coord;
+					continue;
+				}
+				case SHALLOW_WATER:
+				case DEEP_WATER: {
+					final boolean shallow = rms == DungeonSymbol.SHALLOW_WATER;
+					(shallow ? floors : deepWaters).add(coord);
+					waterPerlinAffectedCells.add(coord);
+					continue;
+				}
+				}
+				throw Utils.newUnmatchedISE(rms);
+			}
+		}
+
+		perlinAffectedCells = new HashSet<>(waterPerlinAffectedCells.size() + firePerlinAffectedCells.size()
+				+ (altarAffectedPerlinCells.size() * 10));
+		perlinAffectedCells.addAll(waterPerlinAffectedCells);
+		perlinAffectedCells.addAll(firePerlinAffectedCells);
+
+		for (AltarAffectedPerlinCells aapc : altarAffectedPerlinCells)
+			perlinAffectedCells.addAll(aapc.getAffectedCells());
+
+		if (start == null || exit == null) {
+			final String msg = "Stair " + (start == null ? "up" : "down") + " is missing";
+			if (Global.DEBUG)
+				Global.infoLog(Tags.GENERATION, "Discarding level (" + msg + "): " + grid.toString());
+			throw new UnbuildableLevel(msg);
+		}
+	}
+
+	private boolean invariant(/* @Nullable */ Global global) {
+		assert Animates.allLiving(monsters);
+		assert LevelUtils.allMonstersOnFloorsOrChasms(this, monsters);
+		assert LevelUtils.cachesAreCorrect(this, global == null ? null : global.pool, monsters, teamToCoords);
+		assert LevelUtils.statuesAreCorrect(this);
+		return true;
+	}
+
 	// FIXME CH Move me to LevelPlacement
 	private void placeCorpses(LevelGenerator<I, T> lg, IRNG stable) {
 		final int nbCorpses = lg.getNumberOfCorpses(getIdentifier());
@@ -1744,6 +2006,24 @@ public final class Level<I extends ILevelIdentifier, T> extends SkeletalLevel<I,
 
 		if (0 < placeds)
 			Global.logIfDebug(Tags.GENERATION, "Placed " + placeds + " corpses", false);
+	}
+
+	private void putRedCarpet(IRNG detail, int x, int y, /* @Nullable */ List<T> redCarpetBG) {
+		if (redCarpetBG == null || redCarpetBG.isEmpty())
+			/* Cannot do */
+			return;
+
+		final IMapCell mc = grid.map[x][y];
+		switch (mc.getMapCellKind()) {
+		case FLOOR:
+		case WALL:
+			/* Walls can be redcarpeted in goblin throne rooms */
+			backgroundColors[x][y] = detail.getRandomElement(redCarpetBG);
+			return;
+		case CHASM:
+			return;
+		}
+		throw Utils.newUnmatchedMapCellKind(mc);
 	}
 
 	private void setClosedDoorsBG(IRNG detail, /* @Nullable */ List<Coord> doors) {
@@ -1786,290 +2066,65 @@ public final class Level<I extends ILevelIdentifier, T> extends SkeletalLevel<I,
 	}
 
 	/**
-	 * Prefer calling
-	 * {@link ILevelAddService#addAnimateElementAt(boolean, IAnimate, Coord, Direction[], boolean)}
-	 * .
+	 * @author smelC
+	 */
+	public static enum DestroyKind {
+		BENCH, DOOR, TOMB, WALL;
+	}
+
+	/**
+	 * A dumb container.
 	 * 
-	 * <p>
-	 * This method doesn't ping
-	 * {@link IEventHandler#postPlacement(Game, IAnimate, Coord, boolean)}. This is
-	 * intended as {@link #addWalkerAt} is a low-level method.
-	 * </p>
+	 * @author smelC
+	 */
+	public static final class LevelInput<I extends ILevelIdentifier, T> extends ReinitLevelInput<I, T> {
+
+		public final ILevelBuildingInstructions instructions;
+
+		/**
+		 * @param instructions
+		 *            Can be null when reinitializing a level.
+		 * @param dwidth
+		 *            The dungeon's width (not the viewport's one)
+		 * @param dheight
+		 *            The dungeon's height (not the viewport's one)
+		 */
+		public LevelInput(HTitle<I> title, Global global, ArrayBuilder<T> ab, HColorCenter<T> icf, int dwidth,
+				int dheight, /* @Nullable */ ILevelBuildingInstructions instructions) {
+			super(title, global, ab, icf, ab.build(dwidth, dheight, false));
+			this.instructions = instructions;
+		}
+
+	}
+
+	/**
+	 * A dumb container.
 	 * 
-	 * <b>It is likely WRONG to add new callers.</b>
+	 * @author smelC
 	 * 
-	 * @return Whether {@code ae} could be added.
+	 * @param <I>
+	 * @param <T>
+	 *            the type of colors
 	 */
-	boolean addWalkerAt(boolean initial, IAnimate ae, Coord c, boolean dry) {
-		if (c.x < 0 || c.y < 0)
-			return false;
+	public static class ReinitLevelInput<I extends ILevelIdentifier, T> {
 
-		final IMapCell[][] map = grid.map;
-		final int width = getWidth();
-		final int height = getHeight();
+		public final ArrayBuilder<T> ab;
+		/** This array has the map's size */
+		public final T[][] array;
+		public final Global global;
 
-		if (width <= c.x || height <= c.y)
-			return false;
+		public final HColorCenter<T> icf;
 
-		if (map[c.x][c.y].canPutAnimate(initial, ae.getMonsterKind().toMoverKind(), false)) {
-			setWalkerOrEngraved(grid, c, ae, false, dry);
-			if (!ae.isPlayer() && !dry)
-				monsters.add(ae);
-			return true;
-		} else
-			return false;
-	}
+		public final HTitle<I> title;
 
-	/**
-	 * Prefer calling {@link #addWalkerAt(boolean, IAnimate, Coord, boolean)} if
-	 * {@code this} isn't initializing. You should very likely call
-	 * {@link IMapCell#canPutAnimate(boolean, boolean, boolean, boolean)}
-	 * beforehand.
-	 * 
-	 * <p>
-	 * It is the caller's responsibility to fill {@link #monsters}.
-	 * </p>
-	 * 
-	 * <p>
-	 * This method doesn't ping
-	 * {@link IEventHandler#postPlacement(Game, IAnimate, Coord, boolean)}. This is
-	 * intended as {@link #setWalkerOrEngraved} should only be used when
-	 * initializing the level (at this moment we don't want notifications).
-	 * </p>
-	 * 
-	 * @param engraved
-	 *            Whether the monster is engraved.
-	 */
-	boolean setWalkerOrEngraved(Grid<?> g, Coord p, IAnimate e, boolean engraved, boolean dry) {
-		final IMapCell mc = g.map[p.x][p.y];
-		switch (mc.getMapCellKind()) {
-		case CHASM:
-			if (engraved) {
-				if (!dry)
-					Global.errLog(Tags.GAME, "Cannot place engraved monster on chasm. Please correct my caller.");
-				return false;
-			}
-			//$FALL-THROUGH$
-		case FLOOR:
-			if (!dry) {
-				e.setXY(p.x, p.y);
-				e.setLevel(this);
-				if (engraved) {
-					final IMapCell.Floor floor = (IMapCell.Floor) g.map[p.x][p.y];
-					floor.add(null, null, e);
-				} else {
-					final IMapCell.ChasmOrFloor cof = (IMapCell.ChasmOrFloor) g.map[p.x][p.y];
-					cof.addWalker(e);
-				}
-				g.update(p.x, p.y);
-				if (!engraved)
-					contributeToTeamToCoords(e);
-			}
-			return true;
-		case WALL:
-			Global.errLog(Tags.GAME, "Cannot place walker or engraved monster on wall");
-			return false;
+		public ReinitLevelInput(HTitle<I> title, Global global, ArrayBuilder<T> ab, HColorCenter<T> icf, T[][] array) {
+			this.title = title;
+			this.global = global;
+			this.ab = ab;
+			this.icf = icf;
+			this.array = array;
 		}
-		throw Utils.newUnmatchedMapCellKind(mc);
-	}
 
-	/**
-	 * @param detail
-	 * @param r
-	 * @return Whether the red carpet could be put.
-	 */
-	boolean putRedCarpet(IRNG detail, Rectangle r) {
-		final ILevelColors<T> ilc = colorCenter.getLevelColors();
-		if (ilc == null)
-			return false;
-		final List<T> redCarpetBG = ilc.getRedCarpetBG();
-		if (redCarpetBG == null || redCarpetBG.isEmpty())
-			/* Cannot do */
-			return false;
-		for (Coord c : r)
-			putRedCarpet(detail, c.x, c.y, redCarpetBG);
-		return true;
-	}
-
-	/**
-	 * @param z
-	 *            Where to put red carpet.
-	 * @return Whether the red carpet could be put.
-	 */
-	boolean putRedCarpet(IRNG detail, Zone z) {
-		final ILevelColors<T> ilc = colorCenter.getLevelColors();
-		if (ilc == null)
-			return false;
-		final List<T> redCarpetBG = ilc.getRedCarpetBG();
-		if (redCarpetBG == null || redCarpetBG.isEmpty())
-			/* Cannot do */
-			return false;
-		final List<Coord> all = z.getAll(false);
-		final int bound = all.size();
-		for (int i = 0; i < bound; i++) {
-			final Coord c = all.get(i);
-			putRedCarpet(detail, c.x, c.y, redCarpetBG);
-		}
-		return true;
-	}
-
-	/**
-	 * @param z
-	 * @param putIt
-	 *            Non-null to put the red carpet at the same time as recording it.
-	 *            It must be the detail RNG.
-	 */
-	void addRedCarpetZone(Zone z, /* @Nullable */ IRNG putIt) {
-		if (redCarpetZones == null)
-			redCarpetZones = new ArrayList<Zone>();
-		redCarpetZones.add(z);
-		if (putIt != null)
-			putRedCarpet(putIt, z);
-	}
-
-	/**
-	 * @param zones
-	 * @param putIt
-	 *            Non-null to put the red carpet at the same time as recording it.
-	 *            It must be the detail RNG.
-	 */
-	void addRedCarpetZones(List<Zone> zones, /* @Nullbale */ IRNG putIt) {
-		if (zones == null || zones.isEmpty())
-			return;
-		if (redCarpetZones == null)
-			redCarpetZones = new ArrayList<Zone>();
-		redCarpetZones.addAll(zones);
-		if (putIt != null) {
-			for (Zone zone : zones)
-				putRedCarpet(putIt, zone);
-		}
-	}
-
-	boolean hasInCache(IAnimate e) {
-		final HashSet<Coord> set = teamToCoords.get(e.getTeam());
-		return set == null ? false : set.contains(e.toCoord());
-	}
-
-	/**
-	 * @param playerX
-	 *            The X-coordinate of the player for which maps are being put.
-	 * @return The leftmost X-coordinate to draw.
-	 */
-	public int computeLeftX(int playerX, int horizontalVisibleCells) {
-		final int w = horizontalVisibleCells;
-
-		final int r;
-		if (Utils.isEven(w)) {
-			/* No rounding */
-			final int halfWidth = w / 2;
-			assert halfWidth * 2 == w;
-			r = (playerX - halfWidth) + 1;
-		} else {
-			/*
-			 * The player is exactly centered, i.e. it is in the middle column
-			 */
-			r = playerX - ((int) Math.ceil(w / 2f));
-		}
-		if (r < 0)
-			return 0;
-		else {
-			final int width = getWidth();
-			if (width <= r + w)
-				return width - w;
-			else
-				/* We're good to go */
-				return r;
-		}
-	}
-
-	/**
-	 * @param playerY
-	 *            The Y-coordinate of the player for which maps are being put.
-	 * @return The topmost Y-coordinate to draw.
-	 */
-	public int computeTopY(int playerY, int verticalVisibleCells) {
-		final int h = verticalVisibleCells;
-
-		final int r;
-		if (Utils.isEven(h)) {
-			/* No rounding */
-			final int halfHeight = h / 2;
-			assert halfHeight * 2 == h;
-			r = (playerY - halfHeight) + 1;
-		} else {
-			/*
-			 * The player is exactly centered, i.e. it is in the middle line
-			 */
-			r = playerY - ((int) Math.ceil(h / 2f));
-		}
-		if (r < 0)
-			return 0;
-		else {
-			final int height = getHeight();
-			if (height <= r + h) {
-				return height - h;
-			} else
-				/* We're good to go */
-				return r;
-		}
-	}
-
-	protected int clampXCoordinate(int x) {
-		final int width = getWidth();
-		if (x < 0)
-			return 0;
-		else if (width <= x)
-			return width - 1;
-		else
-			return x;
-	}
-
-	protected int clampYCoordinate(int y) {
-		final int height = getHeight();
-		if (y < 0)
-			return 0;
-		else if (height <= y)
-			return height - 1;
-		else
-			return y;
-	}
-
-	private void putRedCarpet(IRNG detail, int x, int y, /* @Nullable */ List<T> redCarpetBG) {
-		if (redCarpetBG == null || redCarpetBG.isEmpty())
-			/* Cannot do */
-			return;
-
-		final IMapCell mc = grid.map[x][y];
-		switch (mc.getMapCellKind()) {
-		case FLOOR:
-		case WALL:
-			/* Walls can be redcarpeted in goblin throne rooms */
-			backgroundColors[x][y] = detail.getRandomElement(redCarpetBG);
-			return;
-		case CHASM:
-			return;
-		}
-		throw Utils.newUnmatchedMapCellKind(mc);
-	}
-
-	private void contributeToTeamToCoords(IAnimate e) {
-		final Team team = e.getTeam();
-		HashSet<Coord> coords = teamToCoords.get(team);
-		if (coords == null) {
-			coords = new HashSet<Coord>(team.toLevelSize());
-			teamToCoords.put(team, coords);
-		}
-		if (Global.EXTRA_DEBUG)
-			Global.infoLog(Tags.GAME, "Recording " + e + " at " + e.getX() + "," + e.getY());
-		coords.add(e.toCoord());
-	}
-
-	private boolean invariant(/* @Nullable */ Global global) {
-		assert Animates.allLiving(monsters);
-		assert LevelUtils.allMonstersOnFloorsOrChasms(this, monsters);
-		assert LevelUtils.cachesAreCorrect(this, global == null ? null : global.pool, monsters, teamToCoords);
-		assert LevelUtils.statuesAreCorrect(this);
-		return true;
 	}
 
 	/**
@@ -2080,10 +2135,10 @@ public final class Level<I extends ILevelIdentifier, T> extends SkeletalLevel<I,
 	public static enum WhatDepth {
 		/** In the first third of depths */
 		EARLY,
-		/** In the second third of depths */
-		MIDDLE,
 		/** In the last third of depths */
-		LATE;
+		LATE,
+		/** In the second third of depths */
+		MIDDLE;
 
 		public static WhatDepth of(int depth) {
 			final int third = MAX_DEPTH / 3;
@@ -2113,60 +2168,5 @@ public final class Level<I extends ILevelIdentifier, T> extends SkeletalLevel<I,
 			}
 			throw Utils.newUnmatchedISE(of(depth));
 		}
-	}
-
-	/**
-	 * A dumb container.
-	 * 
-	 * @author smelC
-	 * 
-	 * @param <I>
-	 * @param <T>
-	 *            the type of colors
-	 */
-	public static class ReinitLevelInput<I extends ILevelIdentifier, T> {
-
-		public final HTitle<I> title;
-		public final Global global;
-		public final ArrayBuilder<T> ab;
-
-		public final HColorCenter<T> icf;
-
-		/** This array has the map's size */
-		public final T[][] array;
-
-		public ReinitLevelInput(HTitle<I> title, Global global, ArrayBuilder<T> ab, HColorCenter<T> icf, T[][] array) {
-			this.title = title;
-			this.global = global;
-			this.ab = ab;
-			this.icf = icf;
-			this.array = array;
-		}
-
-	}
-
-	/**
-	 * A dumb container.
-	 * 
-	 * @author smelC
-	 */
-	public static final class LevelInput<I extends ILevelIdentifier, T> extends ReinitLevelInput<I, T> {
-
-		public final ILevelBuildingInstructions instructions;
-
-		/**
-		 * @param instructions
-		 *            Can be null when reinitializing a level.
-		 * @param dwidth
-		 *            The dungeon's width (not the viewport's one)
-		 * @param dheight
-		 *            The dungeon's height (not the viewport's one)
-		 */
-		public LevelInput(HTitle<I> title, Global global, ArrayBuilder<T> ab, HColorCenter<T> icf, int dwidth,
-				int dheight, /* @Nullable */ ILevelBuildingInstructions instructions) {
-			super(title, global, ab, icf, ab.build(dwidth, dheight, false));
-			this.instructions = instructions;
-		}
-
 	}
 }

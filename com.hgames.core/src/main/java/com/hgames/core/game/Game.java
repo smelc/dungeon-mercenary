@@ -104,14 +104,28 @@ import squidpony.squidmath.IRNG;
  */
 public abstract class Game<I extends ILevelIdentifier, T> extends IGame.SkeletalGame<I, T> {
 
-	protected SizeManager sizeManager;
+	public final PrePlayerTurn<I, T> ppt;
 
 	protected final ArrayBuilder<T> ab;
+	protected final AchievementsAndHighScoresCenter ac;
+
 	protected HColorCenter<T> colorCenter;
+
+	protected final transient GameExtras<T> extras;
 
 	protected final Global global;
 
 	protected final ItemPresenter<T> itemPresenter;
+
+	protected transient GameLevelService<I, T> levelService;
+
+	protected final LevelGenerator<I, T> lg;
+
+	protected /* @Nullable */ IMapBackend<T> mapBackend;
+
+	protected final Map<InRightPartElement, Coord> rpeToCoord = new HashMap<InRightPartElement, Coord>(8);
+
+	protected SizeManager sizeManager;
 
 	/**
 	 * The important RNG, the one that matters for stability of generation,
@@ -119,24 +133,12 @@ public abstract class Game<I extends ILevelIdentifier, T> extends IGame.Skeletal
 	 */
 	protected final IRNG stable;
 
-	protected final LevelGenerator<I, T> lg;
-
-	protected final AchievementsAndHighScoresCenter ac;
-
-	protected /* @Nullable */ IMapBackend<T> mapBackend;
-
-	protected transient GameLevelService<I, T> levelService;
+	protected transient /* @Nullable */ PathChoosingMode throwMode;
 
 	/** The level of the players, and the levels before and after them */
 	protected final Set<Level<I, T>> toSchedule = new HashSet<Level<I, T>>();
-
-	protected final transient GameExtras<T> extras;
-
-	public final PrePlayerTurn<I, T> ppt;
-
-	protected transient /* @Nullable */ PathChoosingMode throwMode;
-
 	private final transient GameMoveService<I, T> moveService;
+
 	private final transient GameSolveService<I, T> solveService;
 
 	/**
@@ -236,6 +238,237 @@ public abstract class Game<I extends ILevelIdentifier, T> extends IGame.Skeletal
 				// (A)
 			}
 		}
+	}
+
+	/**
+	 * @param src
+	 *            A level-wise coordinate
+	 * @param sym
+	 * @param dest
+	 *            A level-wise coordinate
+	 * @param color
+	 * @param duration
+	 * @param light
+	 *            Whether to light nearby cells.
+	 */
+	public abstract void addProjectileAnimation(float delay, Coord src, char sym, Coord dest, final T t, float duration,
+			boolean destIsMapViewPortDependent, Runnable post, final /* @Nullable */
+			/* @Nullable */ IMapCellAffector affector, boolean light);
+
+	public abstract void fade(T c, MustRunnable changeLevel, boolean fadeOut);
+
+	public abstract void fadeChangeLevel(MustRunnable changeLevel);
+
+	public abstract void flyFromInventory(Level<?, ?> current, Item item, Coord dst);
+
+	public abstract void flyToInventory(Level<I, ?> current, Coord src, Item item);
+
+	@Override
+	public final HColorCenter<T> getColorCenter() {
+		return colorCenter;
+	}
+
+	@SuppressWarnings("unchecked")
+	@Override
+	public final/* @Nullable */Level<I, T> getCurrentLevel() {
+		return (Level<I, T>) getPlayerService().getPlayers(false).get(0).getLevel();
+	}
+
+	@Override
+	public GameExtras<T> getExtras() {
+		return extras;
+	}
+
+	@Override
+	public final Global getGlobal() {
+		return global;
+	}
+
+	@Override
+	public final ItemPresenter<T> getItemPresenter() {
+		return itemPresenter;
+	}
+
+	@Override
+	public GameLevelService<I, T> getLevelService() {
+		return levelService;
+	}
+
+	public IMapBackend<T> getMapBackend() {
+		return mapBackend;
+	}
+
+	@Override
+	public IGameMoveService<I, T> getMoveService() {
+		return moveService;
+	}
+
+	@Override
+	public SizeManager getSizeManager() {
+		return sizeManager;
+	}
+
+	@Override
+	public ISkeletalSolver getSolveService() {
+		return solveService;
+	}
+
+	/** @return null if there's no binding */
+	public abstract /* @Nullable */ String getSpellCastingShortcut(Spell spell);
+
+	@Override
+	public IRNG getStableRNG() {
+		return stable;
+	}
+
+	/**
+	 * @return A non-{@code null} reference if
+	 *         {@link GameExtras#isInPathChoosingMode()} holds.
+	 */
+	@Override
+	public final PathChoosingMode getThrowMode() {
+		return throwMode;
+	}
+
+	/**
+	 * Callback done when the game has ended.
+	 */
+	public abstract void handleWinOrLose(IWinOrLose winOrLoose);
+
+	/**
+	 * @param path
+	 * @param color
+	 *            The color with which to highlight or {@code null} to generate a
+	 *            random transparent color.
+	 */
+	@Override
+	public void highlight(final Coord[] path, T color) {
+		final T cl = color == null ? colorCenter.get(stable.nextInt(256), stable.nextInt(256), stable.nextInt(256), 150)
+				: color;
+		for (Coord c : path)
+			this.mapBackend.put(IMapBackend.MapPanelKind.FOW, c.x, c.y, cl);
+	}
+
+	@Override
+	public boolean isBeingScheduled(Level<I, ?> level) {
+		return toSchedule.contains(level);
+	}
+
+	public abstract void notifyOfMapViewPortChange(int deltax, int deltay);
+
+	/**
+	 * @param element
+	 *            The picker
+	 * @param item
+	 *            The item being picked
+	 * @param writePickup
+	 *            Whether to write something if there's some pickup. If there's no
+	 *            pickup, something is written anyway.
+	 * @return Whether the item was picked
+	 */
+	public boolean pickup(IAnimate element, Item item, boolean writePickup) {
+		final boolean player = element.isPlayer();
+		if (!player)
+			return false;
+		/* Try to pick up */
+		final IInventory inventory = element.getInventory();
+		final Item.ItemKind ik = item.getItemKind();
+		if (inventory.acceptsAdditionals(ik, 1)) {
+			/* Effectively pick up */
+			final InventoryAddResult iar = inventory.add(item);
+			if (writePickup)
+				getMessageService().write(iar.equipped() ? global.messages.youEquip(item, iar.toHands())
+						: global.messages.youPickup(item));
+			return true;
+		} else {
+			final boolean atMax = inventory.atMax(ik);
+			if (player)
+				getMessageService().write(
+						global.messages.cannotPickup(inventory.hasGlobalSizeBound() ? null : item, atMax ? 2 : 0));
+			return false;
+		}
+	}
+
+	/**
+	 * Reputs all graphics components, which will get redraw soon.
+	 */
+	public void putAllOnScreen() {
+		putMapsForPlayersOnScreen();
+		putStatusPanelOfAllPlayers(true, true);
+		requestRendering();
+	}
+
+	@Override
+	public final void putMapsOnScreen(DrawOptions opts) {
+		@SuppressWarnings("unchecked")
+		final Level<?, T> current = (Level<?, T>) opts.level;
+		if (current == null || mapBackend == null)
+			/* Sorry */
+			return;
+		final int horizontalVisibleCells = sizeManager.getVisibleHorizontalCellsOfMap(current.getWidth());
+		final int verticalVisibleCells = sizeManager.getVisibleVerticalCellsOfMap(current.getHeight());
+		mapBackend.putMaps(current, opts, getPerlinCounter(), horizontalVisibleCells, verticalVisibleCells);
+		requestRendering();
+	}
+
+	/**
+	 * Rewrites the requested parts of the status panel.
+	 * 
+	 * @param player
+	 *            The player whose panel is being drawn
+	 * @param playerPart
+	 * @param monstersPart
+	 */
+	public abstract void putStatusPanel(IAnimate player, boolean playerPart, boolean monstersPart);
+
+	public void putStatusPanelOfAllPlayers(boolean playerPart, boolean monstersPart) {
+		final List<IAnimate> players = getPlayerService().getPlayers(false);
+		final int nbp = players.size();
+		for (int i = 0; i < nbp; i++) {
+			final IAnimate player = players.get(i);
+			if (!player.isDead())
+				putStatusPanel(player, playerPart, monstersPart);
+		}
+	}
+
+	@Override
+	public void resolve(IAttackSolver ias, boolean putMaps) {
+		/* Pour 'ias' animations into {@code this} */
+		getAnimationsPerformer().enqueueAllAnimations(ias.getAnimations());
+
+		final IMessageService ms = getMessageService();
+		for (IColoredString<IColor> info : ias.getInfos())
+			ms.write(info);
+
+		final IAttacker attacker = ias.getAttacker();
+
+		/* Stuff not done by solvers */
+		for (IAnimate killed : ias.getKills())
+			solveKill(attacker, killed);
+
+		@SuppressWarnings("unchecked")
+		final /* @Nullable */ Level<I, ?> level = (Level<I, ?>) Attacker.Util.getLevel(attacker);
+		if (level != null) {
+			final List<Spatter> spatters = ias.getSpatter();
+			final int size = spatters.size();
+			for (int i = 0; i < size; ++i)
+				solveService.solveSpatter(level, spatters.get(i));
+		}
+
+		if (putMaps)
+			putMapsForPlayersOnScreen();
+	}
+
+	/** Entrypoint for monsters throwing bombs */
+	public abstract boolean throwBomb(IAnimate monster, BombKind bomb, IAnimate target);
+
+	/** Entrypoint for monsters throwing potions */
+	public abstract boolean throwPotion(IAnimate monster, Potion potion, IAnimate target);
+
+	@Override
+	public Save<I, T> toSave() {
+		return new Save<I, T>(Global.VERSION, lg, stable.toSerializable(), scheduler, getPlayerService().getStates(),
+				levelService.getSavedState(), extras.getScore(), moveService.getToAddToNewDepth());
 	}
 
 	/**
@@ -458,305 +691,6 @@ public abstract class Game<I extends ILevelIdentifier, T> extends IGame.Skeletal
 		}
 	}
 
-	/**
-	 * @param current
-	 * @param mc
-	 * @param element
-	 * @param coord
-	 *            The coordinate of the door (not the coordinate of {@code element}
-	 *            yet)
-	 * @param dry
-	 */
-	private void openLockedDoorIfAny(Level<I, T> current, IMapCell mc, IAnimate element, Coord coord, boolean dry) {
-		switch (mc.getMapCellKind()) {
-		case CHASM:
-		case WALL:
-			return;
-		case FLOOR:
-			final IMapCell.Floor floor = (IMapCell.Floor) mc;
-			if (!floor.hasKeyForLockedDoor(element.getInventory()))
-				return;
-			if (!dry) {
-				final IDoor door = floor.getDoor();
-				final Key<?> key = door.getKey();
-				element.getInventory().removeNonStackable(key);
-				assert current.equals(element.getLevel());
-				if (current.getFovService().visibleByPlayersFOV(element.toCoord()))
-					getMessageService().write(getMessages().theFooOpensTheLockedDoorWithAKey(element));
-				/* Unlock the door */
-				door.setKey(null);
-				current.fillBGColor(DungeonSymbol.DOOR, coord.x, coord.y, floor, stable, colorCenter.getLevelColors());
-			}
-			return;
-		}
-		throw Utils.newUnmatchedMapCellKind(mc);
-	}
-
-	@Override
-	public void resolve(IAttackSolver ias, boolean putMaps) {
-		/* Pour 'ias' animations into {@code this} */
-		getAnimationsPerformer().enqueueAllAnimations(ias.getAnimations());
-
-		final IMessageService ms = getMessageService();
-		for (IColoredString<IColor> info : ias.getInfos())
-			ms.write(info);
-
-		final IAttacker attacker = ias.getAttacker();
-
-		/* Stuff not done by solvers */
-		for (IAnimate killed : ias.getKills())
-			solveKill(attacker, killed);
-
-		@SuppressWarnings("unchecked")
-		final /* @Nullable */ Level<I, ?> level = (Level<I, ?>) Attacker.Util.getLevel(attacker);
-		if (level != null) {
-			final List<Spatter> spatters = ias.getSpatter();
-			final int size = spatters.size();
-			for (int i = 0; i < size; ++i)
-				solveService.solveSpatter(level, spatters.get(i));
-		}
-
-		if (putMaps)
-			putMapsForPlayersOnScreen();
-	}
-
-	private void solveKill(IAttacker attacker, IAnimate killed) {
-		final MKind killedKind = killed.getMonsterKind();
-		solveService.solveDeathEffect(killed);
-
-		{
-			@SuppressWarnings("unchecked")
-			final Level<I, T> kl = (Level<I, T>) killed.getLevel();
-			if (kl == null)
-				Global.errLog(Tags.GAME, "Killed animate: " + killed + " has no level. This isn't good.");
-			else
-				kl.remove(this, killed, true, null, false);
-		}
-
-		if (killed.isPlayer()) {
-			final PlayerState pst = getPlayerService().getPlayerState(killed);
-			if (pst == null)
-				assert false;
-			else
-				pst.setKiller(attacker);
-		}
-
-		Boolean attackerIsPlayer = null;
-
-		switch (attacker.getAttackerKind()) {
-		case ANIMATE_ELEMENT:
-			attackerIsPlayer = Boolean.valueOf(((IAnimate) attacker).isPlayer());
-			break;
-		case BARREL:
-			getAchievementsCenter().recordAchievement(Achievement.ITS_A_TRAP);
-			//$FALL-THROUGH$
-		case BOMB:
-			/* Because only the player can plant bombs for now */
-			attackerIsPlayer = Boolean.TRUE;
-			break;
-		case POISON:
-		case POISONOUS_AREA:
-			Global.errLog(Tags.GAME,
-					"Unexpected state: seeing a " + attacker.getAttackerKind() + " " + IAttacker.class.getSimpleName());
-			attackerIsPlayer = Boolean.FALSE;
-			break;
-		}
-
-		assert attackerIsPlayer != null;
-
-		if (attackerIsPlayer.booleanValue()) {
-			// assert attacker instanceof IAnimate; <- nope, case BOMB
-			if (attacker instanceof IAnimate) {
-				/* Contribute to kill list */
-				/* Giving 'false': what if you just died ? */
-				final IAnimate player = (IAnimate) attacker;
-				final PlayerState pst = getPlayerService().getPlayerState(player);
-				final boolean fstKill = pst.hasEmptyKillList();
-				if (pst != null) {
-					pst.addToKillList(killedKind);
-					/* The first kill */
-					if (fstKill)
-						getMessageService().write(global.messages.firstKill(), Colors.MESSAGES_REDISH);
-				}
-
-				/* Killing a monster contributes a point */
-				extras.incrementScore(1);
-
-				final AchievementsAndHighScoresCenter acenter = getAchievementsCenter();
-				acenter.recordAchievement(Achievement.ROOKIE);
-				final Achievement achievement = Achievement.ofKill(killedKind);
-				if (achievement != null)
-					acenter.recordAchievement(achievement);
-			}
-		}
-	}
-
-	/**
-	 * @param path
-	 * @param color
-	 *            The color with which to highlight or {@code null} to generate a
-	 *            random transparent color.
-	 */
-	@Override
-	public void highlight(final Coord[] path, T color) {
-		final T cl = color == null ? colorCenter.get(stable.nextInt(256), stable.nextInt(256), stable.nextInt(256), 150)
-				: color;
-		for (Coord c : path)
-			this.mapBackend.put(IMapBackend.MapPanelKind.FOW, c.x, c.y, cl);
-	}
-
-	@Override
-	public final void putMapsOnScreen(DrawOptions opts) {
-		@SuppressWarnings("unchecked")
-		final Level<?, T> current = (Level<?, T>) opts.level;
-		if (current == null || mapBackend == null)
-			/* Sorry */
-			return;
-		final int horizontalVisibleCells = sizeManager.getVisibleHorizontalCellsOfMap(current.getWidth());
-		final int verticalVisibleCells = sizeManager.getVisibleVerticalCellsOfMap(current.getHeight());
-		mapBackend.putMaps(current, opts, getPerlinCounter(), horizontalVisibleCells, verticalVisibleCells);
-		requestRendering();
-	}
-
-	/**
-	 * Reputs all graphics components, which will get redraw soon.
-	 */
-	public void putAllOnScreen() {
-		putMapsForPlayersOnScreen();
-		putStatusPanelOfAllPlayers(true, true);
-		requestRendering();
-	}
-
-	public abstract void fadeChangeLevel(MustRunnable changeLevel);
-
-	public abstract void fade(T c, MustRunnable changeLevel, boolean fadeOut);
-
-	public abstract void notifyOfMapViewPortChange(int deltax, int deltay);
-
-	/**
-	 * Callback done when the game has ended.
-	 */
-	public abstract void handleWinOrLose(IWinOrLose winOrLoose);
-
-	public abstract void flyToInventory(Level<I, ?> current, Coord src, Item item);
-
-	/**
-	 * @param element
-	 *            The picker
-	 * @param item
-	 *            The item being picked
-	 * @param writePickup
-	 *            Whether to write something if there's some pickup. If there's no
-	 *            pickup, something is written anyway.
-	 * @return Whether the item was picked
-	 */
-	public boolean pickup(IAnimate element, Item item, boolean writePickup) {
-		final boolean player = element.isPlayer();
-		if (!player)
-			return false;
-		/* Try to pick up */
-		final IInventory inventory = element.getInventory();
-		final Item.ItemKind ik = item.getItemKind();
-		if (inventory.acceptsAdditionals(ik, 1)) {
-			/* Effectively pick up */
-			final InventoryAddResult iar = inventory.add(item);
-			if (writePickup)
-				getMessageService().write(iar.equipped() ? global.messages.youEquip(item, iar.toHands())
-						: global.messages.youPickup(item));
-			return true;
-		} else {
-			final boolean atMax = inventory.atMax(ik);
-			if (player)
-				getMessageService().write(
-						global.messages.cannotPickup(inventory.hasGlobalSizeBound() ? null : item, atMax ? 2 : 0));
-			return false;
-		}
-	}
-
-	@Override
-	public final HColorCenter<T> getColorCenter() {
-		return colorCenter;
-	}
-
-	@SuppressWarnings("unchecked")
-	@Override
-	public final/* @Nullable */Level<I, T> getCurrentLevel() {
-		return (Level<I, T>) getPlayerService().getPlayers(false).get(0).getLevel();
-	}
-
-	@Override
-	public final ItemPresenter<T> getItemPresenter() {
-		return itemPresenter;
-	}
-
-	@Override
-	public GameLevelService<I, T> getLevelService() {
-		return levelService;
-	}
-
-	@Override
-	public IGameMoveService<I, T> getMoveService() {
-		return moveService;
-	}
-
-	@Override
-	public ISkeletalSolver getSolveService() {
-		return solveService;
-	}
-
-	@Override
-	public IRNG getStableRNG() {
-		return stable;
-	}
-
-	@Override
-	public SizeManager getSizeManager() {
-		return sizeManager;
-	}
-
-	@Override
-	public final Global getGlobal() {
-		return global;
-	}
-
-	public IMapBackend<T> getMapBackend() {
-		return mapBackend;
-	}
-
-	/**
-	 * @return A non-{@code null} reference if
-	 *         {@link GameExtras#isInPathChoosingMode()} holds.
-	 */
-	@Override
-	public final PathChoosingMode getThrowMode() {
-		return throwMode;
-	}
-
-	@Override
-	public GameExtras<T> getExtras() {
-		return extras;
-	}
-
-	/** @return null if there's no binding */
-	public abstract /* @Nullable */ String getSpellCastingShortcut(Spell spell);
-
-	@Override
-	public boolean isBeingScheduled(Level<I, ?> level) {
-		return toSchedule.contains(level);
-	}
-
-	/** Entrypoint for monsters throwing bombs */
-	public abstract boolean throwBomb(IAnimate monster, BombKind bomb, IAnimate target);
-
-	/** Entrypoint for monsters throwing potions */
-	public abstract boolean throwPotion(IAnimate monster, Potion potion, IAnimate target);
-
-	@Override
-	public Save<I, T> toSave() {
-		return new Save<I, T>(Global.VERSION, lg, stable.toSerializable(), scheduler, getPlayerService().getStates(),
-				levelService.getSavedState(), extras.getScore(), moveService.getToAddToNewDepth());
-	}
-
 	void todoAfterLevelCreation(Level<I, T> level) {
 		levelService.put(level.getIdentifier(), level);
 		final boolean added = toSchedule.add(level);
@@ -765,7 +699,45 @@ public abstract class Game<I extends ILevelIdentifier, T> extends IGame.Skeletal
 			level.handleScheduleChange(this, true);
 	}
 
-	protected final Map<InRightPartElement, Coord> rpeToCoord = new HashMap<InRightPartElement, Coord>(8);
+	protected final T[][] buildFreshColorArray(int width, int height, boolean shallow) {
+		return ab.build(width, height, shallow);
+	}
+
+	protected abstract void buildGDXActors(boolean nonMapPanels);
+
+	/**
+	 * This method is called during construction
+	 */
+	protected abstract void buildInfoPanel();
+
+	/**
+	 * @param depth
+	 *            For which depth the data is
+	 * @throws UnbuildableLevel
+	 */
+	/* If this method is changed, change buildReinitLevelInput too */
+	protected LevelInput<I, T> buildLevelInput(I depth) throws UnbuildableLevel {
+		final ILevelBuildingInstructions instructions = lg.getBuildingInstructions(global.pool, depth);
+		final Dungeon dungeon = instructions.getDungeonPrepper().getDungeon();
+		final int width = dungeon.getWidth();
+		final int height = dungeon.getHeight();
+		return new Level.LevelInput<I, T>(getTitle(), global, ab, colorCenter, width, height, instructions);
+	}
+
+	protected abstract void buildPermanentInventoryPanel();
+
+	protected abstract IEvent buildPlayerTurnEvent(IAnimate player);
+
+	protected ReinitLevelInput<I, T> buildReinitLevelInput(Level<I, T> toReinit) {
+		final int width = toReinit.getWidth();
+		final int height = toReinit.getHeight();
+		return new Level.ReinitLevelInput<I, T>(getTitle(), global, ab, colorCenter,
+				buildFreshColorArray(width, height, false));
+	}
+
+	protected abstract void buildStatusPanel(int width, int height);
+
+	protected abstract double getPerlinCounter();
 
 	protected List<InRightPartElement> getToPutInStatusPanelRightPart(IAnimate player) {
 		@SuppressWarnings("unchecked")
@@ -836,26 +808,7 @@ public abstract class Game<I extends ILevelIdentifier, T> extends IGame.Skeletal
 		return list;
 	}
 
-	protected ReinitLevelInput<I, T> buildReinitLevelInput(Level<I, T> toReinit) {
-		final int width = toReinit.getWidth();
-		final int height = toReinit.getHeight();
-		return new Level.ReinitLevelInput<I, T>(getTitle(), global, ab, colorCenter,
-				buildFreshColorArray(width, height, false));
-	}
-
-	/**
-	 * @param depth
-	 *            For which depth the data is
-	 * @throws UnbuildableLevel
-	 */
-	/* If this method is changed, change buildReinitLevelInput too */
-	protected LevelInput<I, T> buildLevelInput(I depth) throws UnbuildableLevel {
-		final ILevelBuildingInstructions instructions = lg.getBuildingInstructions(global.pool, depth);
-		final Dungeon dungeon = instructions.getDungeonPrepper().getDungeon();
-		final int width = dungeon.getWidth();
-		final int height = dungeon.getHeight();
-		return new Level.LevelInput<I, T>(getTitle(), global, ab, colorCenter, width, height, instructions);
-	}
+	protected abstract void increasePerlinCounter(float delta);
 
 	/**
 	 * Rewrites outside margins to screen
@@ -863,62 +816,38 @@ public abstract class Game<I extends ILevelIdentifier, T> extends IGame.Skeletal
 	// FIXME CH Rename me into drawMargins
 	protected abstract void putMargins();
 
-	protected abstract double getPerlinCounter();
-
-	protected abstract void increasePerlinCounter(float delta);
-
-	public abstract void flyFromInventory(Level<?, ?> current, Item item, Coord dst);
-
 	/**
-	 * @param src
-	 *            A level-wise coordinate
-	 * @param sym
-	 * @param dest
-	 *            A level-wise coordinate
-	 * @param color
-	 * @param duration
-	 * @param light
-	 *            Whether to light nearby cells.
+	 * @param current
+	 * @param mc
+	 * @param element
+	 * @param coord
+	 *            The coordinate of the door (not the coordinate of {@code element}
+	 *            yet)
+	 * @param dry
 	 */
-	public abstract void addProjectileAnimation(float delay, Coord src, char sym, Coord dest, final T t, float duration,
-			boolean destIsMapViewPortDependent, Runnable post, final /* @Nullable */
-			/* @Nullable */ IMapCellAffector affector, boolean light);
-
-	public void putStatusPanelOfAllPlayers(boolean playerPart, boolean monstersPart) {
-		final List<IAnimate> players = getPlayerService().getPlayers(false);
-		final int nbp = players.size();
-		for (int i = 0; i < nbp; i++) {
-			final IAnimate player = players.get(i);
-			if (!player.isDead())
-				putStatusPanel(player, playerPart, monstersPart);
+	private void openLockedDoorIfAny(Level<I, T> current, IMapCell mc, IAnimate element, Coord coord, boolean dry) {
+		switch (mc.getMapCellKind()) {
+		case CHASM:
+		case WALL:
+			return;
+		case FLOOR:
+			final IMapCell.Floor floor = (IMapCell.Floor) mc;
+			if (!floor.hasKeyForLockedDoor(element.getInventory()))
+				return;
+			if (!dry) {
+				final IDoor door = floor.getDoor();
+				final Key<?> key = door.getKey();
+				element.getInventory().removeNonStackable(key);
+				assert current.equals(element.getLevel());
+				if (current.getFovService().visibleByPlayersFOV(element.toCoord()))
+					getMessageService().write(getMessages().theFooOpensTheLockedDoorWithAKey(element));
+				/* Unlock the door */
+				door.setKey(null);
+				current.fillBGColor(DungeonSymbol.DOOR, coord.x, coord.y, floor, stable, colorCenter.getLevelColors());
+			}
+			return;
 		}
-	}
-
-	/**
-	 * Rewrites the requested parts of the status panel.
-	 * 
-	 * @param player
-	 *            The player whose panel is being drawn
-	 * @param playerPart
-	 * @param monstersPart
-	 */
-	public abstract void putStatusPanel(IAnimate player, boolean playerPart, boolean monstersPart);
-
-	protected abstract void buildGDXActors(boolean nonMapPanels);
-
-	/**
-	 * This method is called during construction
-	 */
-	protected abstract void buildInfoPanel();
-
-	protected abstract void buildPermanentInventoryPanel();
-
-	protected abstract void buildStatusPanel(int width, int height);
-
-	protected abstract IEvent buildPlayerTurnEvent(IAnimate player);
-
-	protected final T[][] buildFreshColorArray(int width, int height, boolean shallow) {
-		return ab.build(width, height, shallow);
+		throw Utils.newUnmatchedMapCellKind(mc);
 	}
 
 	/**
@@ -1016,6 +945,77 @@ public abstract class Game<I extends ILevelIdentifier, T> extends IGame.Skeletal
 		}
 	}
 
+	private void solveKill(IAttacker attacker, IAnimate killed) {
+		final MKind killedKind = killed.getMonsterKind();
+		solveService.solveDeathEffect(killed);
+
+		{
+			@SuppressWarnings("unchecked")
+			final Level<I, T> kl = (Level<I, T>) killed.getLevel();
+			if (kl == null)
+				Global.errLog(Tags.GAME, "Killed animate: " + killed + " has no level. This isn't good.");
+			else
+				kl.remove(this, killed, true, null, false);
+		}
+
+		if (killed.isPlayer()) {
+			final PlayerState pst = getPlayerService().getPlayerState(killed);
+			if (pst == null)
+				assert false;
+			else
+				pst.setKiller(attacker);
+		}
+
+		Boolean attackerIsPlayer = null;
+
+		switch (attacker.getAttackerKind()) {
+		case ANIMATE_ELEMENT:
+			attackerIsPlayer = Boolean.valueOf(((IAnimate) attacker).isPlayer());
+			break;
+		case BARREL:
+			getAchievementsCenter().recordAchievement(Achievement.ITS_A_TRAP);
+			//$FALL-THROUGH$
+		case BOMB:
+			/* Because only the player can plant bombs for now */
+			attackerIsPlayer = Boolean.TRUE;
+			break;
+		case POISON:
+		case POISONOUS_AREA:
+			Global.errLog(Tags.GAME,
+					"Unexpected state: seeing a " + attacker.getAttackerKind() + " " + IAttacker.class.getSimpleName());
+			attackerIsPlayer = Boolean.FALSE;
+			break;
+		}
+
+		assert attackerIsPlayer != null;
+
+		if (attackerIsPlayer.booleanValue()) {
+			// assert attacker instanceof IAnimate; <- nope, case BOMB
+			if (attacker instanceof IAnimate) {
+				/* Contribute to kill list */
+				/* Giving 'false': what if you just died ? */
+				final IAnimate player = (IAnimate) attacker;
+				final PlayerState pst = getPlayerService().getPlayerState(player);
+				final boolean fstKill = pst.hasEmptyKillList();
+				if (pst != null) {
+					pst.addToKillList(killedKind);
+					/* The first kill */
+					if (fstKill)
+						getMessageService().write(global.messages.firstKill(), Colors.MESSAGES_REDISH);
+				}
+
+				/* Killing a monster contributes a point */
+				extras.incrementScore(1);
+
+				final AchievementsAndHighScoresCenter acenter = getAchievementsCenter();
+				acenter.recordAchievement(Achievement.ROOKIE);
+				final Achievement achievement = Achievement.ofKill(killedKind);
+				if (achievement != null)
+					acenter.recordAchievement(achievement);
+			}
+		}
+	}
+
 	/**
 	 * A dumb container
 	 * 
@@ -1024,22 +1024,22 @@ public abstract class Game<I extends ILevelIdentifier, T> extends IGame.Skeletal
 	 */
 	public static class GameInput<I extends ILevelIdentifier, T> {
 
-		public final HTitle<I> title;
-		public final IRNG stable;
-		public final Global global;
-		/** The total size of the screen, in pixels */
-		public final Coord screenSize;
+		public final ArrayBuilder<T> ab;
+		public final AchievementsAndHighScoresCenter ac;
 		/** The size of cells */
 		public final int desiredMapCellSize;
-		public final ArrayBuilder<T> ab;
+		public final Global global;
+		public final boolean headless;
 		public final HColorCenter<T> icf;
 		public final LevelGenerator<I, T> lg;
-		public final ITextMapsInAssetsLoader textMaploader;
-
-		public final AchievementsAndHighScoresCenter ac;
 		/** Null when loading a saved game */
 		public /* @Nullable */ final List<PlayerInput> players;
-		public final boolean headless;
+		/** The total size of the screen, in pixels */
+		public final Coord screenSize;
+
+		public final IRNG stable;
+		public final ITextMapsInAssetsLoader textMaploader;
+		public final HTitle<I> title;
 
 		public GameInput(HTitle<I> title, IRNG stable, Global global, Coord screenSize, int desiredMapCellSize,
 				ArrayBuilder<T> ab, HColorCenter<T> icf, LevelGenerator<I, T> lg, ITextMapsInAssetsLoader textMaploader,
@@ -1061,19 +1061,6 @@ public abstract class Game<I extends ILevelIdentifier, T> extends IGame.Skeletal
 	}
 
 	/**
-	 * @author smelC
-	 */
-	public static class UnbuildableLevel extends Exception {
-
-		private static final long serialVersionUID = 3581241421415170911L;
-
-		public UnbuildableLevel(String reason) {
-			super(reason);
-		}
-
-	}
-
-	/**
 	 * Usually, the safe to handle this exception is to return asap, in order to
 	 * give control back to libgdx's main loop asap.
 	 * 
@@ -1087,6 +1074,19 @@ public abstract class Game<I extends ILevelIdentifier, T> extends IGame.Skeletal
 
 		public PlayerChangeLevelException(Runnable addPlayer) {
 			this.addPlayer = addPlayer;
+		}
+
+	}
+
+	/**
+	 * @author smelC
+	 */
+	public static class UnbuildableLevel extends Exception {
+
+		private static final long serialVersionUID = 3581241421415170911L;
+
+		public UnbuildableLevel(String reason) {
+			super(reason);
 		}
 
 	}

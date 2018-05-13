@@ -109,31 +109,31 @@ public final class GDXGame<I extends ILevelIdentifier> extends Game<I, Color> {
 	/** The containing screen */
 	public final GameScreen<I> gameScreen;
 
-	protected Stage stage = buildStage();
-
-	Group mapGroup;
+	public InputProcessor inputProcessor;
 
 	FullMapBackend<Color> gdxMapBackend;
 
+	Group mapGroup;
+
 	/* @Nullable */StatusPanel statusPanel;
 
-	protected /* @Nullable */PermanentInventoryPanel inventoryPanel;
-
-	/** The panel backing the info area */
-	protected/* @Nullable */InfoPanel<Color> infoPanel;
-	protected final MessageService messageService;
-
-	private KeysInterpretation keysInterpretation;
-	private final GameInputProcessor<I> gameInputProcessor;
-	private final InputService inputService;
-	public InputProcessor inputProcessor;
-
-	protected final MenusManager<I> menus;
 	protected final AnimationsPerformer animationsPerformer = new AnimationsPerformer(this);
 
 	protected /* @Nullable */ GdxThrowMode gdxThrowMode;
+	/** The panel backing the info area */
+	protected/* @Nullable */InfoPanel<Color> infoPanel;
 
+	protected /* @Nullable */PermanentInventoryPanel inventoryPanel;
+	protected final MenusManager<I> menus;
+	protected final MessageService messageService;
 	protected double perlinCounter = 0d;
+
+	protected Stage stage = buildStage();
+	private final GameInputProcessor<I> gameInputProcessor;
+
+	private final InputService inputService;
+
+	private KeysInterpretation keysInterpretation;
 
 	/* Lazily created */
 	private ShapeRenderer renderer = null;
@@ -153,6 +153,358 @@ public final class GDXGame<I extends ILevelIdentifier> extends Game<I, Color> {
 
 		this.menus = new MenusManager<I>(this);
 		this.messageService = new MessageService(this);
+	}
+
+	@Override
+	public void addProjectileAnimation(float delay, Coord src, char sym, Coord dest, final Color color, float duration,
+			boolean destIsMapViewPortDependent, Runnable post, final /* @Nullable */
+			/* @Nullable */ IMapCellAffector affector, final boolean light) {
+		if (mapBackend != null)
+			mapBackend.addProjectileAnimation(delay, src, sym, dest, color, duration, destIsMapViewPortDependent, post,
+					affector, light);
+	}
+
+	public SquidPanel buildSquidPanel(int panelWidth, int panelHeight, /* @Nullable */TextCellFactory tcf) {
+		return buildSquidPanel(panelWidth, panelHeight, -1, -1, tcf);
+	}
+
+	/**
+	 * Should only be called from {@link GameScreen}. If you're tempted to call this
+	 * method, you should call {@link GameScreen#goBackToStartupMenu()}.
+	 */
+	public void dispose() {
+		if (renderer == null)
+			/* Disposed already (should not happen) */
+			return;
+
+		Disposables.safeDisposeRenderer(renderer);
+		if (statusPanel != null)
+			statusPanel.dispose();
+		if (inventoryPanel != null)
+			inventoryPanel.dispose();
+
+		// To avoid disposing twice
+		renderer = null;
+	}
+
+	@Override
+	public void fade(Color c, final MustRunnable whatToDoAfterFadeIn, final boolean fadeOut) {
+		final UniformActor<Color> actor = new UniformActor<Color>(c, sizeManager.screenPixelsWidth,
+				sizeManager.screenPixelsHeight);
+		Global.infoLog(Tags.ANIMATIONS, "Adding fadeout/fadein actor");
+		stage.addActor(actor);
+
+		Global.infoLog(Tags.ANIMATIONS, "Locking input for screen-wide fading animation");
+		getInputService().ignoreInput();
+
+		final float duration = 1f;
+		final AlphaAction fadein = Actions.fadeIn(duration);
+		final AlphaAction fadeout = fadeOut ? Actions.fadeOut(duration) : null;
+		animationsPerformer.addMustRun(whatToDoAfterFadeIn);
+		final Action[] sequence;
+		int nextIndex = 0;
+		{
+			/* +2 for after this block */
+			sequence = new Action[(fadeOut ? 3 : 2) + 2];
+			sequence[nextIndex++] = fadein;
+			sequence[nextIndex++] = Actions.run(whatToDoAfterFadeIn);
+			if (fadeOut)
+				sequence[nextIndex++] = fadeout;
+		}
+		fadein.setColor(c);
+		if (fadeout != null)
+			fadeout.setColor(c);
+
+		sequence[nextIndex++] = Actions.run(new Runnable() {
+			@Override
+			public void run() {
+				if (stage != null) {
+					Global.infoLog(Tags.ANIMATIONS, "Removed fadeout/fadein actor");
+					stage.getActors().removeValue(actor, true);
+				}
+				Global.infoLog(Tags.ANIMATIONS, "Unlocking input for screen-wide fading animation");
+				getInputService().considerInput();
+			}
+		});
+		/* Action that will remove this action from the acting list */
+		sequence[nextIndex++] = animationsPerformer.addGdxAnimatedActor(actor, null);
+
+		actor.addAction(Actions.sequence(sequence));
+	}
+
+	@Override
+	public void fadeChangeLevel(MustRunnable changeLevel) {
+		fade(colorCenter.getTransparent().cpy(), changeLevel, true);
+	}
+
+	@Override
+	public void flyFromInventory(Level<?, ?> current, Item item, Coord dst) {
+		if (current == null || mapBackend == null)
+			/* Should not happen */
+			return;
+
+		/* Clamping should be useless, but it doesn't harm */
+		final Coord gdxDst = current.absoluteToGdxViewPort(sizeManager, dst, true);
+		if (gdxDst == null)
+			/* Weird */
+			return;
+
+		/*
+		 * Because we add the actor to mapFowPanel, we need to take into account its
+		 * position; as the actor will be drawn w.r.t. its position. But mapBGPanel
+		 * doesn't know its screen-position, its enclosing Group does:
+		 */
+		float dstx = gdxDst.x + getPosition(UIElement.MAP, true) + sizeManager.cellPixelsWidth / 4;
+		float dsty = gdxDst.y + getPosition(UIElement.MAP, false) + sizeManager.cellPixelsHeight / 4;
+
+		final Vector2 gdxSrc = inventoryPanel.getGdxPosition(item);
+		if (gdxSrc == null) {
+			Global.infoLog(Tags.INVENTORY, "Inventory cannot find position of " + item);
+			/* Should not happen */
+			return;
+		}
+
+		gdxSrc.x += inventoryPanel.getX();
+		gdxSrc.y += inventoryPanel.getY();
+
+		inventoryPanel.setPhantom(item);
+		current.phantom = item;
+
+		mapBackend.addInventoryPanelMoveAnimation(stage, null, item, gdxSrc.x, gdxSrc.y, dstx, dsty, true, current);
+	}
+
+	@Override
+	public void flyToInventory(Level<I, ?> current, Coord src, Item item) {
+		if (current == null || stage == null || inventoryPanel == null || mapBackend == null)
+			/* Should not happen */
+			return;
+
+		/* Clamping should be useless, but it doesn't harm */
+		final Coord gdxSrc = current.absoluteToGdxViewPort(sizeManager, src, true);
+		if (gdxSrc == null)
+			/* Weird */
+			return;
+
+		/*
+		 * We want the screen-relative position (since we add the Actor to the Stage),
+		 * so we need to add the position of the map group.
+		 */
+		final float srcx = gdxSrc.x + getPosition(UIElement.MAP, true) + sizeManager.cellPixelsWidth / 4;
+		final float srcy = gdxSrc.y + getPosition(UIElement.MAP, false) + sizeManager.cellPixelsWidth / 4;
+
+		float destx = -1f;
+		float desty = -1f;
+		{
+			final float ix = inventoryPanel.getX();
+			final float iy = inventoryPanel.getY();
+
+			if (inventoryPanel != null) {
+				final Coord pcoord = inventoryPanel.setPhantom(item);
+				if (pcoord != null) {
+					destx = ix + (pcoord.x * sizeManager.cellPixelsWidth);
+					desty = iy + inventoryPanel.getHeight()
+							- ((pcoord.y + 1 + (inventoryPanel.showsTitle() ? 1 : 0)) * sizeManager.cellPixelsHeight);
+				}
+			}
+			/* else should not happen */
+			if (destx == -1)
+				destx = ix;
+			if (desty == -1)
+				desty = iy + (inventoryPanel.getHeight() / 2);
+		}
+
+		mapBackend.addInventoryPanelMoveAnimation(stage, null, item, srcx, srcy, destx,
+				desty + (inventoryPanel.font.getDescent() / 2), false, null);
+	}
+
+	@Override
+	public AchievementsAndHighScoresCenter getAchievementsCenter() {
+		return gameScreen.getIPlatformDependent().getAchievementsAndHighScoresCenter();
+	}
+
+	@Override
+	public AnimationsPerformer getAnimationsPerformer() {
+		return animationsPerformer;
+	}
+
+	@Override
+	public CurrentlyMoving getCurrentlyMoving() {
+		return gameInputProcessor.getCurrentlyMoving();
+	}
+
+	/**
+	 * @param description
+	 *            The description for the high score, or {@code null} to let this
+	 *            method compute it.
+	 */
+	public HighScore getHighScore(IWinOrLose winOrLose, /* @Nullable */ String description) {
+		final IPlatformDependent<?> ipd = gameScreen.getIPlatformDependent();
+		final int[] date = ipd.getDate();
+		final Level<I, Color> level = getCurrentLevel();
+		final String desc;
+		if (description == null)
+			desc = winOrLose.isWin() ? global.messages.escapedTheDungeon()
+					: global.messages.killedBy(winOrLose.getKiller(), level == null ? null : level.getIdentifier());
+		else
+			desc = description;
+		return new HighScore.Impl(extras.getScore(), date[0] + "-" + date[1] + "-" + date[2], -1, -1, null, desc);
+	}
+
+	/** No caller to this method should be added */
+	public /* @Nullable */ InfoPanel<Color> getInfoPanel() {
+		return infoPanel;
+	}
+
+	@Override
+	public InputService getInputService() {
+		return inputService;
+	}
+
+	@Override
+	public KeysInterpretation getKeysInterpretation() {
+		if (keysInterpretation == null)
+			keysInterpretation = new KeysInterpretation();
+		return keysInterpretation;
+	}
+
+	@Override
+	public FullMapBackend<Color> getMapBackend() {
+		return gdxMapBackend;
+	}
+
+	@Override
+	public MenusManager<I> getMenusManager() {
+		return menus;
+	}
+
+	@Override
+	public IMessageService getMessageService() {
+		if (messageService == null) {
+			/*
+			 * I'm being called while 'this' initializing (place player on red carpet when
+			 * creating level for example). The message will be lost because there's no GUI
+			 * yet, but there's nothing we can really do about it.
+			 */
+			return LoggingMessageService.INSTANCE;
+		} else
+			return messageService;
+	}
+
+	public HPanelBuilder getPanelBuilder() {
+		if (gameScreen == null) {
+			/*
+			 * Should not happen, but harmless (it's just that we aren't using the
+			 * AssetManager).
+			 */
+			Global.errLog(Tags.LAYOUT, "Unexpected state in GDXGame#getPanelBuilder, recovering...");
+			return new HPanelBuilder(null);
+		} else
+			return gameScreen.getPanelBuilder();
+	}
+
+	@Override
+	public /* @Nullable */ PermanentInventoryPanel getPermanentInventoryPanel() {
+		return inventoryPanel;
+	}
+
+	@Override
+	public IPlatformHandler getPlatformHandler() {
+		return gameScreen.getIPlatformDependent();
+	}
+
+	public float getPosition(UIElement ui, boolean xOrY) {
+		switch (ui) {
+		case INFO_PANEL:
+			return infoPanel == null ? -1 : (xOrY ? infoPanel.getX() : infoPanel.getY());
+		case MAP:
+			return mapGroup == null ? -1 : (xOrY ? mapGroup.getX() : mapGroup.getY());
+		case STATUS_PANEL:
+			return statusPanel == null ? -1 : (xOrY ? statusPanel.getX() : statusPanel.getY());
+		}
+		throw Utils.newUnmatchedISE(ui);
+	}
+
+	public BitmapFont getSerifFont(SerifFontUser sfu) {
+		final int cellHeight = sizeManager.cellPixelsHeight;
+		final HAssetManager ham = gameScreen.getAssetManager();
+		switch (sfu) {
+		case INFO_PANEL:
+		case TEXT_PANEL:
+			return ham.getSerifFont(cellHeight, true);
+		case IN_GAME_MENU:
+			return ham.getSerifFont((cellHeight * 4) / 3, false);
+		}
+		throw Utils.newUnmatchedISE(sfu);
+	}
+
+	/**
+	 * @param ui
+	 * @param widthOrHeight
+	 * @return {@code ui}'s width or height, or 0 if not yet built.
+	 */
+	public float getSize(UIElement ui, boolean widthOrHeight) {
+		Actor a = null;
+		switch (ui) {
+		case INFO_PANEL:
+			a = infoPanel;
+			break;
+		case MAP:
+			final SnapshotArray<Actor> children = mapGroup.getChildren();
+			if (children.size == 0)
+				/* This is bad */
+				a = mapGroup;
+			else
+				/* Because the Group doesn't have its size set */
+				a = children.first();
+			break;
+		case STATUS_PANEL:
+			a = statusPanel;
+			break;
+		}
+		if (a == null)
+			return 0;
+		else
+			return widthOrHeight ? a.getWidth() : a.getHeight();
+	}
+
+	@Override
+	public /* @Nullable */ String getSpellCastingShortcut(Spell s) {
+		final PermanentInventoryPanel pip = getPermanentInventoryPanel();
+		if (pip == null)
+			return null;
+		return pip.getSpellBinding(s);
+	}
+
+	public Stage getStage() {
+		return stage;
+	}
+
+	@Override
+	public /* @Nullable */ Coord getStatusPanelHighlight() {
+		if (statusPanel == null)
+			return null;
+		final InRightPartElement rpe = getStatusPanelHighlightRPE();
+		if (rpe instanceof IAnimate)
+			/*
+			 * So that it works for players, who do not get recorded into 'rpeToCoord'
+			 */
+			return ((IAnimate) rpe).toCoord();
+		else
+			return rpe == null ? null : rpeToCoord.get(rpe);
+	}
+
+	public /* @Nullable */ InRightPartElement getStatusPanelHighlightRPE() {
+		return statusPanel == null ? null : statusPanel.getHighlight();
+	}
+
+	public int getVisibleHorizontalCellsOfMap() {
+		final Level<I, Color> current = getCurrentLevel();
+		return current == null ? -1 : sizeManager.getVisibleHorizontalCellsOfMap(current.getWidth());
+	}
+
+	public int getVisibleVerticalCellsOfMap() {
+		final Level<I, Color> current = getCurrentLevel();
+		return current == null ? -1 : sizeManager.getVisibleVerticalCellsOfMap(current.getHeight());
 	}
 
 	/**
@@ -202,48 +554,124 @@ public final class GDXGame<I extends ILevelIdentifier> extends Game<I, Color> {
 		}
 	}
 
-	@Override
-	public void putMapsForPlayersOnScreen(boolean perlin) {
-		putMapsForPlayers(true, perlin);
+	/**
+	 * @param cellSize
+	 *            A valid size.
+	 */
+	public void handleCellSize(int cellSize) {
+		handleWindowOrCellResize(sizeManager.changeCellSize(cellSize));
 	}
 
-	private void putMapsForPlayers(boolean fieldOfView, boolean perlin) {
-		final List<IAnimate> players = getPlayerService().getPlayers(false);
-		if (fieldOfView) {
-			/*
-			 * Include dead players, useful when player just got killed, and map is updated
-			 * after monster turn.
-			 */
-			final HPool pool = global.getPool();
-			final int nbp = players.size();
-			for (int i = 0; i < nbp; i++) {
-				final IAnimate player = players.get(i);
-				final Level<?, ?> level = player.getLevel();
-				if (level != null) {
-					final ArrayList<IAnimate> list = pool.obtainALA();
-					try {
-						list.add(player);
-						level.getFovService().computePlayersFOV(list);
-					} finally {
-						pool.freeALA(list);
-					}
-				}
-			}
-			final Level<I, Color> level = getCurrentLevel();
-			if (level != null && !level.extras.colorLightingUpToDate)
-				level.getFovService().updateLights(pool);
-		}
+	public void handleCellSizeOffset(boolean offset) {
+		/* Change size */
+		final SizeManager novel = sizeManager.clone(offset);
 
-		if (!players.isEmpty()) {
-			final IAnimate fst = players.get(0);
-			putMapsOnScreen(DrawOptions.create(fst.getLevel(), fst.toCoord(), fst, perlin, shouldShowBurieds(),
-					getStatusPanelHighlight()));
+		handleWindowOrCellResize(novel);
+
+		/* Rewrite preferences */
+		{
+			final IPlatformDependent<?> ipd = gameScreen.getIPlatformDependent();
+			final HProperties preferences = ipd.getProperties();
+			preferences.setProperty(HPropertiesKeys.DESIRED_CELL_SIZE, String.valueOf(sizeManager.cellPixelsHeight));
+			/* Write them */
+			ipd.writePreferences(preferences);
 		}
+	}
+
+	public void handleResize(int width, int height) {
+		/* Required, otherwise margins get screwed up when resizing O_o */
+		renderer.dispose();
+		renderer = null;
+		handleWindowOrCellResize(sizeManager.changeScreenSize(width, height));
+	}
+
+	@Override
+	public void handleWinOrLose(final IWinOrLose winOrLose) {
+		/* Flush */
+		render(0L);
+
+		final IPlatformDependent<I> ipd = gameScreen.getIPlatformDependent();
+
+		ipd.getAchievementsAndHighScoresCenter().recordHighScore(null, getHighScore(winOrLose, null));
+		ipd.destroyCurrentSave();
+
+		final Color color = (winOrLose.isWin() ? colorCenter.getWhite() : colorCenter.getBlack()).cpy();
+		/* Make transparent, fadeout will make it opaque */
+		color.a = 0f;
+
+		fade(color, new MustRunnable() {
+			@Override
+			protected void run0() {
+				gameScreen.wol = winOrLose;
+				gameScreen.next = winOrLose.isWin() ? GameScreen.ScreenKind.WIN : GameScreen.ScreenKind.LOSS;
+				gameScreen.dispose();
+			}
+		}, false);
+	}
+
+	@Override
+	public boolean hasActiveAnimations() {
+		if (mapBackend.hasActiveAnimations())
+			return true;
+		if (menus.isActing() || animationsPerformer.isGdxAnimating())
+			return true;
+		if (inventoryPanel != null && inventoryPanel.isActing())
+			return true;
+		if (statusPanel != null && statusPanel.isActing())
+			return true;
+		return false;
+	}
+
+	@Override
+	public final boolean hasFontForCellOfSize(int cellSize) {
+		return getPanelBuilder().hasFontForCellOfSize(cellSize);
+	}
+
+	@Override
+	public boolean isKeyboardAvailable() {
+		return gameScreen.getIPlatformDependent().getPlatform().isKeyboardAvailable();
 	}
 
 	@Override
 	public void notifyOfMapViewPortChange(int deltax, int deltay) {
 		animationsPerformer.handleMapViewPortChange(deltax, deltay);
+	}
+
+	@Override
+	public boolean playUntilPlayerTurn() {
+		if (getInputService().isIgnoringScheduling())
+			return false;
+
+		scheduler.playBeforePlayerTurn();
+		boolean put = false;
+		if (scheduler.isPlayerTurnNext()) {
+			final IAnimate player = scheduler.getPlayerWhoseTurnIsNext();
+			if (!player.isDead())
+				put |= ppt.doIt(player);
+		}
+		/* else maybe the player died */
+
+		if (!put) {
+			/* To be safe, to avoid a "no update at move bug" */
+			putAllOnScreen();
+			put |= true;
+		}
+
+		assert put;
+		return put;
+	}
+
+	@Override
+	public void putMapsForPlayersOnScreen(boolean perlin) {
+		putMapsForPlayers(true, perlin);
+	}
+
+	@Override
+	public void putStatusPanel(IAnimate player, boolean playerPart, boolean monstersPart) {
+		if (playerPart)
+			statusPanel.putPlayerPart();
+		if (monstersPart)
+			statusPanel.putRightPart(getToPutInStatusPanelRightPart(player));
 	}
 
 	/**
@@ -320,141 +748,13 @@ public final class GDXGame<I extends ILevelIdentifier> extends Game<I, Color> {
 			requestRendering();
 	}
 
-	/**
-	 * Should only be called from {@link GameScreen}. If you're tempted to call this
-	 * method, you should call {@link GameScreen#goBackToStartupMenu()}.
-	 */
-	public void dispose() {
-		if (renderer == null)
-			/* Disposed already (should not happen) */
-			return;
-
-		Disposables.safeDisposeRenderer(renderer);
-		if (statusPanel != null)
-			statusPanel.dispose();
-		if (inventoryPanel != null)
-			inventoryPanel.dispose();
-
-		// To avoid disposing twice
-		renderer = null;
+	@Override
+	public void requestRendering() {
+		Gdx.graphics.requestRendering();
 	}
 
 	public void resume() {
 		render(0L);
-	}
-
-	@Override
-	protected void increasePerlinCounter(float delta) {
-		float d = delta;
-		if (d < 0)
-			d = Gdx.graphics.getDeltaTime();
-		perlinCounter += d * 15;
-	}
-
-	@Override
-	public void handleWinOrLose(final IWinOrLose winOrLose) {
-		/* Flush */
-		render(0L);
-
-		final IPlatformDependent<I> ipd = gameScreen.getIPlatformDependent();
-
-		ipd.getAchievementsAndHighScoresCenter().recordHighScore(null, getHighScore(winOrLose, null));
-		ipd.destroyCurrentSave();
-
-		final Color color = (winOrLose.isWin() ? colorCenter.getWhite() : colorCenter.getBlack()).cpy();
-		/* Make transparent, fadeout will make it opaque */
-		color.a = 0f;
-
-		fade(color, new MustRunnable() {
-			@Override
-			protected void run0() {
-				gameScreen.wol = winOrLose;
-				gameScreen.next = winOrLose.isWin() ? GameScreen.ScreenKind.WIN : GameScreen.ScreenKind.LOSS;
-				gameScreen.dispose();
-			}
-		}, false);
-	}
-
-	public int getVisibleHorizontalCellsOfMap() {
-		final Level<I, Color> current = getCurrentLevel();
-		return current == null ? -1 : sizeManager.getVisibleHorizontalCellsOfMap(current.getWidth());
-	}
-
-	public int getVisibleVerticalCellsOfMap() {
-		final Level<I, Color> current = getCurrentLevel();
-		return current == null ? -1 : sizeManager.getVisibleVerticalCellsOfMap(current.getHeight());
-	}
-
-	public Stage getStage() {
-		return stage;
-	}
-
-	@Override
-	public IPlatformHandler getPlatformHandler() {
-		return gameScreen.getIPlatformDependent();
-	}
-
-	@Override
-	public AchievementsAndHighScoresCenter getAchievementsCenter() {
-		return gameScreen.getIPlatformDependent().getAchievementsAndHighScoresCenter();
-	}
-
-	@Override
-	public AnimationsPerformer getAnimationsPerformer() {
-		return animationsPerformer;
-	}
-
-	@Override
-	public TryMoveResult tryMove(final IAnimate e, Direction d, MoveOption option, boolean dry) {
-		final boolean player = e.isPlayer();
-
-		if (player)
-			menus.closeAnyMenu();
-		/*
-		 * else, it is the monster turns; but the player's last move triggered opening a
-		 * menu that he'll have to dispatch in its next turn (for example the 'add
-		 * runics' menu).
-		 */
-
-		TryMoveResult result;
-		try {
-			result = super.tryMove(e, d, option, dry);
-		} catch (final PlayerChangeLevelException exc) {
-			if (!player) {
-				Global.errLog(Tags.GAME, "Seeing a player change level during a monster turn!");
-				return TryMoveResult.NOT_CONSUMED;
-			} else {
-				fadeChangeLevel(new MustRunnable() {
-					@Override
-					public void run0() {
-						exc.addPlayer.run();
-						rightAfterPlayerTurn(e);
-					}
-				});
-				return TryMoveResult.CONSUMED;
-			}
-		}
-
-		switch (result) {
-		case CONSUMED:
-			if (player)
-				/* This method checks if 'player' is dead */
-				/* Change the runnable above if changed */
-				rightAfterPlayerTurn(e);
-			/*
-			 * else if it's not a monster, the scheduler is affected differently by the
-			 * caller
-			 */
-			break;
-		case NOT_CONSUMED:
-			break;
-		case UNSCHEDULE_ME:
-			if (player)
-				Global.log(Tags.GAME, "Requesting to unschedule a player, weird, not doing it", true);
-			break;
-		}
-
-		return result;
 	}
 
 	@Override
@@ -466,27 +766,60 @@ public final class GDXGame<I extends ILevelIdentifier> extends Game<I, Color> {
 	}
 
 	@Override
-	public boolean playUntilPlayerTurn() {
-		if (getInputService().isIgnoringScheduling())
+	public void setColorFilter(com.hgames.core.game.IGame.ColorFilterKind cfk) {
+		final HColorCenter<Color> novel;
+		if (colorCenter.hasFilter(cfk))
+			/* Color center doesn't change */
+			return;
+
+		IFilter<Color> filter = null;
+		if (cfk != null) {
+			switch (cfk) {
+			case MONOCHROMATIC:
+				filter = new GrayscaleFilter();
+				break;
+			}
+			if (filter == null)
+				throw Utils.newUnmatchedISE(cfk);
+		}
+		novel = colorCenter.withFilter(filter);
+
+		this.colorCenter = novel;
+		for (Level<I, Color> lvl : toSchedule)
+			lvl.setColorCenter(novel, stable);
+		if (infoPanel != null)
+			infoPanel.setColorCenter(novel);
+		if (inventoryPanel != null)
+			inventoryPanel.invalidateColoredText();
+		if (itemPresenter != null)
+			itemPresenter.setColorCenter(novel);
+	}
+
+	@Override
+	public void showSuggestion(ColoredStringList<Color> text) {
+		menus.showSuggestion(text);
+	}
+
+	@Override
+	public boolean throwBomb(IAnimate monster, BombKind bk, IAnimate target) {
+		if (!monsterThrowPossible(monster, target))
 			return false;
+		final GdxBombSolver<?, ?> solver = new GdxBombSolver<I, Color>(this, monster, Bombs.getReadOnly(bk),
+				BombActionKind.THROW, monster.isPlayer());
+		solver.doThrow(target.toCoord());
+		/* Caller will consume the monster's turn */
+		return true;
+	}
 
-		scheduler.playBeforePlayerTurn();
-		boolean put = false;
-		if (scheduler.isPlayerTurnNext()) {
-			final IAnimate player = scheduler.getPlayerWhoseTurnIsNext();
-			if (!player.isDead())
-				put |= ppt.doIt(player);
-		}
-		/* else maybe the player died */
-
-		if (!put) {
-			/* To be safe, to avoid a "no update at move bug" */
-			putAllOnScreen();
-			put |= true;
-		}
-
-		assert put;
-		return put;
+	@Override
+	public boolean throwPotion(IAnimate monster, Potion potion, IAnimate target) {
+		if (!monsterThrowPossible(monster, target))
+			return false;
+		final GdxPotionSolver<?, ?> solver = new GdxPotionSolver<I, Color>(this, monster, potion,
+				PotionActionKind.THROW, monster.isPlayer());
+		solver.doThrow(target.toCoord());
+		/* Caller will consume the monster's turn */
+		return true;
 	}
 
 	@Override
@@ -586,399 +919,56 @@ public final class GDXGame<I extends ILevelIdentifier> extends Game<I, Color> {
 	}
 
 	@Override
-	public void fadeChangeLevel(MustRunnable changeLevel) {
-		fade(colorCenter.getTransparent().cpy(), changeLevel, true);
-	}
+	public TryMoveResult tryMove(final IAnimate e, Direction d, MoveOption option, boolean dry) {
+		final boolean player = e.isPlayer();
 
-	@Override
-	public void fade(Color c, final MustRunnable whatToDoAfterFadeIn, final boolean fadeOut) {
-		final UniformActor<Color> actor = new UniformActor<Color>(c, sizeManager.screenPixelsWidth,
-				sizeManager.screenPixelsHeight);
-		Global.infoLog(Tags.ANIMATIONS, "Adding fadeout/fadein actor");
-		stage.addActor(actor);
-
-		Global.infoLog(Tags.ANIMATIONS, "Locking input for screen-wide fading animation");
-		getInputService().ignoreInput();
-
-		final float duration = 1f;
-		final AlphaAction fadein = Actions.fadeIn(duration);
-		final AlphaAction fadeout = fadeOut ? Actions.fadeOut(duration) : null;
-		animationsPerformer.addMustRun(whatToDoAfterFadeIn);
-		final Action[] sequence;
-		int nextIndex = 0;
-		{
-			/* +2 for after this block */
-			sequence = new Action[(fadeOut ? 3 : 2) + 2];
-			sequence[nextIndex++] = fadein;
-			sequence[nextIndex++] = Actions.run(whatToDoAfterFadeIn);
-			if (fadeOut)
-				sequence[nextIndex++] = fadeout;
-		}
-		fadein.setColor(c);
-		if (fadeout != null)
-			fadeout.setColor(c);
-
-		sequence[nextIndex++] = Actions.run(new Runnable() {
-			@Override
-			public void run() {
-				if (stage != null) {
-					Global.infoLog(Tags.ANIMATIONS, "Removed fadeout/fadein actor");
-					stage.getActors().removeValue(actor, true);
-				}
-				Global.infoLog(Tags.ANIMATIONS, "Unlocking input for screen-wide fading animation");
-				getInputService().considerInput();
-			}
-		});
-		/* Action that will remove this action from the acting list */
-		sequence[nextIndex++] = animationsPerformer.addGdxAnimatedActor(actor, null);
-
-		actor.addAction(Actions.sequence(sequence));
-	}
-
-	@Override
-	public boolean isKeyboardAvailable() {
-		return gameScreen.getIPlatformDependent().getPlatform().isKeyboardAvailable();
-	}
-
-	@Override
-	public final boolean hasFontForCellOfSize(int cellSize) {
-		return getPanelBuilder().hasFontForCellOfSize(cellSize);
-	}
-
-	@Override
-	public FullMapBackend<Color> getMapBackend() {
-		return gdxMapBackend;
-	}
-
-	@Override
-	public MenusManager<I> getMenusManager() {
-		return menus;
-	}
-
-	@Override
-	public KeysInterpretation getKeysInterpretation() {
-		if (keysInterpretation == null)
-			keysInterpretation = new KeysInterpretation();
-		return keysInterpretation;
-	}
-
-	@Override
-	public /* @Nullable */ String getSpellCastingShortcut(Spell s) {
-		final PermanentInventoryPanel pip = getPermanentInventoryPanel();
-		if (pip == null)
-			return null;
-		return pip.getSpellBinding(s);
-	}
-
-	@Override
-	public void showSuggestion(ColoredStringList<Color> text) {
-		menus.showSuggestion(text);
-	}
-
-	public void handleCellSizeOffset(boolean offset) {
-		/* Change size */
-		final SizeManager novel = sizeManager.clone(offset);
-
-		handleWindowOrCellResize(novel);
-
-		/* Rewrite preferences */
-		{
-			final IPlatformDependent<?> ipd = gameScreen.getIPlatformDependent();
-			final HProperties preferences = ipd.getProperties();
-			preferences.setProperty(HPropertiesKeys.DESIRED_CELL_SIZE, String.valueOf(sizeManager.cellPixelsHeight));
-			/* Write them */
-			ipd.writePreferences(preferences);
-		}
-	}
-
-	/**
-	 * @param cellSize
-	 *            A valid size.
-	 */
-	public void handleCellSize(int cellSize) {
-		handleWindowOrCellResize(sizeManager.changeCellSize(cellSize));
-	}
-
-	public void handleResize(int width, int height) {
-		/* Required, otherwise margins get screwed up when resizing O_o */
-		renderer.dispose();
-		renderer = null;
-		handleWindowOrCellResize(sizeManager.changeScreenSize(width, height));
-	}
-
-	private void handleWindowOrCellResize(SizeManager novel) {
-		/* To repaint everything black */
-		requestRendering();
-
-		/* Remove 'throw' mode if any */
-		extras.turnPathChoosingModeOFF();
-		/* In case during a nasty animation */
-		getInputService().considerInput();
-
-		animationsPerformer.flushMustRunnable();
-
-		/* Cleanup existing state */
-		stage.dispose();
-
-		mapBackend.dispose();
-		mapBackend = null;
-
-		inventoryPanel = null;
-
-		/* It got disposed by 'stage.dispose()' */
-		menus.panel = null;
-		stage.setKeyboardFocus(null);
-
-		/* Change size */
-		sizeManager = novel;
-
-		gameScreen.setCellSize(sizeManager.cellPixelsHeight);
-
-		/* Build new stage */
-		stage = buildStage();
-
-		/* Rebuilds an put all panels */
-		// FIXME CH Redo me
-		// for (Level<I, Color> scheduled : toSchedule)
-		// scheduled.setLayers(buildFreshLayers(scheduled.getWidth(),
-		// scheduled.getHeight()));
-
-		go(false, false, true);
-
-		Global.infoLog(Tags.LAYOUT, "New cell size: " + sizeManager.cellPixelsHeight);
-	}
-
-	@Override
-	public void setColorFilter(com.hgames.core.game.IGame.ColorFilterKind cfk) {
-		final HColorCenter<Color> novel;
-		if (colorCenter.hasFilter(cfk))
-			/* Color center doesn't change */
-			return;
-
-		IFilter<Color> filter = null;
-		if (cfk != null) {
-			switch (cfk) {
-			case MONOCHROMATIC:
-				filter = new GrayscaleFilter();
-				break;
-			}
-			if (filter == null)
-				throw Utils.newUnmatchedISE(cfk);
-		}
-		novel = colorCenter.withFilter(filter);
-
-		this.colorCenter = novel;
-		for (Level<I, Color> lvl : toSchedule)
-			lvl.setColorCenter(novel, stable);
-		if (infoPanel != null)
-			infoPanel.setColorCenter(novel);
-		if (inventoryPanel != null)
-			inventoryPanel.invalidateColoredText();
-		if (itemPresenter != null)
-			itemPresenter.setColorCenter(novel);
-	}
-
-	public BitmapFont getSerifFont(SerifFontUser sfu) {
-		final int cellHeight = sizeManager.cellPixelsHeight;
-		final HAssetManager ham = gameScreen.getAssetManager();
-		switch (sfu) {
-		case INFO_PANEL:
-		case TEXT_PANEL:
-			return ham.getSerifFont(cellHeight, true);
-		case IN_GAME_MENU:
-			return ham.getSerifFont((cellHeight * 4) / 3, false);
-		}
-		throw Utils.newUnmatchedISE(sfu);
-	}
-
-	public float getPosition(UIElement ui, boolean xOrY) {
-		switch (ui) {
-		case INFO_PANEL:
-			return infoPanel == null ? -1 : (xOrY ? infoPanel.getX() : infoPanel.getY());
-		case MAP:
-			return mapGroup == null ? -1 : (xOrY ? mapGroup.getX() : mapGroup.getY());
-		case STATUS_PANEL:
-			return statusPanel == null ? -1 : (xOrY ? statusPanel.getX() : statusPanel.getY());
-		}
-		throw Utils.newUnmatchedISE(ui);
-	}
-
-	/**
-	 * @param ui
-	 * @param widthOrHeight
-	 * @return {@code ui}'s width or height, or 0 if not yet built.
-	 */
-	public float getSize(UIElement ui, boolean widthOrHeight) {
-		Actor a = null;
-		switch (ui) {
-		case INFO_PANEL:
-			a = infoPanel;
-			break;
-		case MAP:
-			final SnapshotArray<Actor> children = mapGroup.getChildren();
-			if (children.size == 0)
-				/* This is bad */
-				a = mapGroup;
-			else
-				/* Because the Group doesn't have its size set */
-				a = children.first();
-			break;
-		case STATUS_PANEL:
-			a = statusPanel;
-			break;
-		}
-		if (a == null)
-			return 0;
-		else
-			return widthOrHeight ? a.getWidth() : a.getHeight();
-	}
-
-	public HPanelBuilder getPanelBuilder() {
-		if (gameScreen == null) {
-			/*
-			 * Should not happen, but harmless (it's just that we aren't using the
-			 * AssetManager).
-			 */
-			Global.errLog(Tags.LAYOUT, "Unexpected state in GDXGame#getPanelBuilder, recovering...");
-			return new HPanelBuilder(null);
-		} else
-			return gameScreen.getPanelBuilder();
-	}
-
-	@Override
-	public void requestRendering() {
-		Gdx.graphics.requestRendering();
-	}
-
-	@Override
-	public void flyToInventory(Level<I, ?> current, Coord src, Item item) {
-		if (current == null || stage == null || inventoryPanel == null || mapBackend == null)
-			/* Should not happen */
-			return;
-
-		/* Clamping should be useless, but it doesn't harm */
-		final Coord gdxSrc = current.absoluteToGdxViewPort(sizeManager, src, true);
-		if (gdxSrc == null)
-			/* Weird */
-			return;
-
+		if (player)
+			menus.closeAnyMenu();
 		/*
-		 * We want the screen-relative position (since we add the Actor to the Stage),
-		 * so we need to add the position of the map group.
+		 * else, it is the monster turns; but the player's last move triggered opening a
+		 * menu that he'll have to dispatch in its next turn (for example the 'add
+		 * runics' menu).
 		 */
-		final float srcx = gdxSrc.x + getPosition(UIElement.MAP, true) + sizeManager.cellPixelsWidth / 4;
-		final float srcy = gdxSrc.y + getPosition(UIElement.MAP, false) + sizeManager.cellPixelsWidth / 4;
 
-		float destx = -1f;
-		float desty = -1f;
-		{
-			final float ix = inventoryPanel.getX();
-			final float iy = inventoryPanel.getY();
-
-			if (inventoryPanel != null) {
-				final Coord pcoord = inventoryPanel.setPhantom(item);
-				if (pcoord != null) {
-					destx = ix + (pcoord.x * sizeManager.cellPixelsWidth);
-					desty = iy + inventoryPanel.getHeight()
-							- ((pcoord.y + 1 + (inventoryPanel.showsTitle() ? 1 : 0)) * sizeManager.cellPixelsHeight);
-				}
+		TryMoveResult result;
+		try {
+			result = super.tryMove(e, d, option, dry);
+		} catch (final PlayerChangeLevelException exc) {
+			if (!player) {
+				Global.errLog(Tags.GAME, "Seeing a player change level during a monster turn!");
+				return TryMoveResult.NOT_CONSUMED;
+			} else {
+				fadeChangeLevel(new MustRunnable() {
+					@Override
+					public void run0() {
+						exc.addPlayer.run();
+						rightAfterPlayerTurn(e);
+					}
+				});
+				return TryMoveResult.CONSUMED;
 			}
-			/* else should not happen */
-			if (destx == -1)
-				destx = ix;
-			if (desty == -1)
-				desty = iy + (inventoryPanel.getHeight() / 2);
 		}
 
-		mapBackend.addInventoryPanelMoveAnimation(stage, null, item, srcx, srcy, destx,
-				desty + (inventoryPanel.font.getDescent() / 2), false, null);
-	}
-
-	/**
-	 * @param description
-	 *            The description for the high score, or {@code null} to let this
-	 *            method compute it.
-	 */
-	public HighScore getHighScore(IWinOrLose winOrLose, /* @Nullable */ String description) {
-		final IPlatformDependent<?> ipd = gameScreen.getIPlatformDependent();
-		final int[] date = ipd.getDate();
-		final Level<I, Color> level = getCurrentLevel();
-		final String desc;
-		if (description == null)
-			desc = winOrLose.isWin() ? global.messages.escapedTheDungeon()
-					: global.messages.killedBy(winOrLose.getKiller(), level == null ? null : level.getIdentifier());
-		else
-			desc = description;
-		return new HighScore.Impl(extras.getScore(), date[0] + "-" + date[1] + "-" + date[2], -1, -1, null, desc);
-	}
-
-	@Override
-	public InputService getInputService() {
-		return inputService;
-	}
-
-	@Override
-	public CurrentlyMoving getCurrentlyMoving() {
-		return gameInputProcessor.getCurrentlyMoving();
-	}
-
-	@Override
-	public IMessageService getMessageService() {
-		if (messageService == null) {
+		switch (result) {
+		case CONSUMED:
+			if (player)
+				/* This method checks if 'player' is dead */
+				/* Change the runnable above if changed */
+				rightAfterPlayerTurn(e);
 			/*
-			 * I'm being called while 'this' initializing (place player on red carpet when
-			 * creating level for example). The message will be lost because there's no GUI
-			 * yet, but there's nothing we can really do about it.
+			 * else if it's not a monster, the scheduler is affected differently by the
+			 * caller
 			 */
-			return LoggingMessageService.INSTANCE;
-		} else
-			return messageService;
-	}
+			break;
+		case NOT_CONSUMED:
+			break;
+		case UNSCHEDULE_ME:
+			if (player)
+				Global.log(Tags.GAME, "Requesting to unschedule a player, weird, not doing it", true);
+			break;
+		}
 
-	/** No caller to this method should be added */
-	public /* @Nullable */ InfoPanel<Color> getInfoPanel() {
-		return infoPanel;
-	}
-
-	@Override
-	public /* @Nullable */ PermanentInventoryPanel getPermanentInventoryPanel() {
-		return inventoryPanel;
-	}
-
-	@Override
-	public /* @Nullable */ Coord getStatusPanelHighlight() {
-		if (statusPanel == null)
-			return null;
-		final InRightPartElement rpe = getStatusPanelHighlightRPE();
-		if (rpe instanceof IAnimate)
-			/*
-			 * So that it works for players, who do not get recorded into 'rpeToCoord'
-			 */
-			return ((IAnimate) rpe).toCoord();
-		else
-			return rpe == null ? null : rpeToCoord.get(rpe);
-	}
-
-	@Override
-	public boolean throwBomb(IAnimate monster, BombKind bk, IAnimate target) {
-		if (!monsterThrowPossible(monster, target))
-			return false;
-		final GdxBombSolver<?, ?> solver = new GdxBombSolver<I, Color>(this, monster, Bombs.getReadOnly(bk),
-				BombActionKind.THROW, monster.isPlayer());
-		solver.doThrow(target.toCoord());
-		/* Caller will consume the monster's turn */
-		return true;
-	}
-
-	@Override
-	public boolean throwPotion(IAnimate monster, Potion potion, IAnimate target) {
-		if (!monsterThrowPossible(monster, target))
-			return false;
-		final GdxPotionSolver<?, ?> solver = new GdxPotionSolver<I, Color>(this, monster, potion,
-				PotionActionKind.THROW, monster.isPlayer());
-		solver.doThrow(target.toCoord());
-		/* Caller will consume the monster's turn */
-		return true;
+		return result;
 	}
 
 	@Override
@@ -1063,13 +1053,26 @@ public final class GDXGame<I extends ILevelIdentifier> extends Game<I, Color> {
 	}
 
 	@Override
+	protected IEvent buildPlayerTurnEvent(IAnimate player) {
+		return new GDXPlayerTurnEvent<I>(this, player);
+	}
+
+	@Override
 	protected void buildStatusPanel(int width, int height) {
 		statusPanel = new StatusPanel(this, getPlayerService().getPlayers(false).get(0), extras.getHighlights());
 	}
 
 	@Override
-	protected IEvent buildPlayerTurnEvent(IAnimate player) {
-		return new GDXPlayerTurnEvent<I>(this, player);
+	protected double getPerlinCounter() {
+		return perlinCounter;
+	}
+
+	@Override
+	protected void increasePerlinCounter(float delta) {
+		float d = delta;
+		if (d < 0)
+			d = Gdx.graphics.getDeltaTime();
+		perlinCounter += d * 15;
 	}
 
 	@Override
@@ -1095,115 +1098,6 @@ public final class GDXGame<I extends ILevelIdentifier> extends Game<I, Color> {
 			renderer.rect(sizeManager.leftMargin + sizeManager.pixelsWidth, 0, sizeManager.rightMargin,
 					sizeManager.screenPixelsHeight);
 		renderer.end();
-	}
-
-	@Override
-	protected double getPerlinCounter() {
-		return perlinCounter;
-	}
-
-	@Override
-	public void flyFromInventory(Level<?, ?> current, Item item, Coord dst) {
-		if (current == null || mapBackend == null)
-			/* Should not happen */
-			return;
-
-		/* Clamping should be useless, but it doesn't harm */
-		final Coord gdxDst = current.absoluteToGdxViewPort(sizeManager, dst, true);
-		if (gdxDst == null)
-			/* Weird */
-			return;
-
-		/*
-		 * Because we add the actor to mapFowPanel, we need to take into account its
-		 * position; as the actor will be drawn w.r.t. its position. But mapBGPanel
-		 * doesn't know its screen-position, its enclosing Group does:
-		 */
-		float dstx = gdxDst.x + getPosition(UIElement.MAP, true) + sizeManager.cellPixelsWidth / 4;
-		float dsty = gdxDst.y + getPosition(UIElement.MAP, false) + sizeManager.cellPixelsHeight / 4;
-
-		final Vector2 gdxSrc = inventoryPanel.getGdxPosition(item);
-		if (gdxSrc == null) {
-			Global.infoLog(Tags.INVENTORY, "Inventory cannot find position of " + item);
-			/* Should not happen */
-			return;
-		}
-
-		gdxSrc.x += inventoryPanel.getX();
-		gdxSrc.y += inventoryPanel.getY();
-
-		inventoryPanel.setPhantom(item);
-		current.phantom = item;
-
-		mapBackend.addInventoryPanelMoveAnimation(stage, null, item, gdxSrc.x, gdxSrc.y, dstx, dsty, true, current);
-	}
-
-	@Override
-	public void addProjectileAnimation(float delay, Coord src, char sym, Coord dest, final Color color, float duration,
-			boolean destIsMapViewPortDependent, Runnable post, final /* @Nullable */
-			/* @Nullable */ IMapCellAffector affector, final boolean light) {
-		if (mapBackend != null)
-			mapBackend.addProjectileAnimation(delay, src, sym, dest, color, duration, destIsMapViewPortDependent, post,
-					affector, light);
-	}
-
-	private void putMarginsWithinStage() {
-		if (renderer == null)
-			renderer = new ShapeRenderer();
-		final boolean drawing = renderer.isDrawing();
-		if (!drawing)
-			renderer.begin(ShapeType.Filled);
-		renderer.setColor(colorCenter.get(30, 30, 30));
-		if (0 < sizeManager.statusPanelMapMarginHeight)
-			renderer.rect(
-					0, sizeManager.botMargin + sizeManager.statusPanelPixelsHeight
-							+ sizeManager.statusPanelMapMarginHeight + 1,
-					sizeManager.screenPixelsWidth, sizeManager.statusPanelMapMarginHeight);
-		if (0 < sizeManager.mapInfoPanelMarginHeight) {
-			final Coord bl = sizeManager.getInfoPanelBottomLeft();
-			renderer.rect(0, (bl.y - sizeManager.mapInfoPanelMarginHeight) + 1, sizeManager.screenPixelsWidth,
-					sizeManager.mapInfoPanelMarginHeight);
-		}
-		if (!drawing)
-			/* I started it, I end it */
-			renderer.end();
-	}
-
-	@Override
-	public void putStatusPanel(IAnimate player, boolean playerPart, boolean monstersPart) {
-		if (playerPart)
-			statusPanel.putPlayerPart();
-		if (monstersPart)
-			statusPanel.putRightPart(getToPutInStatusPanelRightPart(player));
-	}
-
-	@Override
-	public boolean hasActiveAnimations() {
-		if (mapBackend.hasActiveAnimations())
-			return true;
-		if (menus.isActing() || animationsPerformer.isGdxAnimating())
-			return true;
-		if (inventoryPanel != null && inventoryPanel.isActing())
-			return true;
-		if (statusPanel != null && statusPanel.isActing())
-			return true;
-		return false;
-	}
-
-	private void postProcessSquidPanels() {
-		final List<IAnimate> players = getPlayerService().getPlayers(true);
-		final int nbp = players.size();
-		for (int i = 0; i < nbp; i++) {
-			final IAnimate player = players.get(i);
-			if (player.getAttributes().hasEffect(EffectKind.MONOCHROMATISM)) {
-				setColorFilter(ColorFilterKind.MONOCHROMATIC);
-				return;
-			}
-		}
-	}
-
-	public /* @Nullable */ InRightPartElement getStatusPanelHighlightRPE() {
-		return statusPanel == null ? null : statusPanel.getHighlight();
 	}
 
 	@SuppressWarnings("unused")
@@ -1238,6 +1132,48 @@ public final class GDXGame<I extends ILevelIdentifier> extends Game<I, Color> {
 		return getPanelBuilder().buildByCells(panelWidth, panelHeight, cw, ch, tcf);
 	}
 
+	private void handleWindowOrCellResize(SizeManager novel) {
+		/* To repaint everything black */
+		requestRendering();
+
+		/* Remove 'throw' mode if any */
+		extras.turnPathChoosingModeOFF();
+		/* In case during a nasty animation */
+		getInputService().considerInput();
+
+		animationsPerformer.flushMustRunnable();
+
+		/* Cleanup existing state */
+		stage.dispose();
+
+		mapBackend.dispose();
+		mapBackend = null;
+
+		inventoryPanel = null;
+
+		/* It got disposed by 'stage.dispose()' */
+		menus.panel = null;
+		stage.setKeyboardFocus(null);
+
+		/* Change size */
+		sizeManager = novel;
+
+		gameScreen.setCellSize(sizeManager.cellPixelsHeight);
+
+		/* Build new stage */
+		stage = buildStage();
+
+		/* Rebuilds an put all panels */
+		// FIXME CH Redo me
+		// for (Level<I, Color> scheduled : toSchedule)
+		// scheduled.setLayers(buildFreshLayers(scheduled.getWidth(),
+		// scheduled.getHeight()));
+
+		go(false, false, true);
+
+		Global.infoLog(Tags.LAYOUT, "New cell size: " + sizeManager.cellPixelsHeight);
+	}
+
 	private boolean monsterThrowPossible(/* @Nullable */ IAnimate from, /* @Nullable */ IAnimate to) {
 		final Coord throwerc = from == null ? null : from.toCoord();
 		if (throwerc == null) {
@@ -1257,8 +1193,72 @@ public final class GDXGame<I extends ILevelIdentifier> extends Game<I, Color> {
 		return Boolean.FALSE.equals(PathChoosingMode.isBeamThrowBlocked(from, targetc, null, false));
 	}
 
-	public SquidPanel buildSquidPanel(int panelWidth, int panelHeight, /* @Nullable */TextCellFactory tcf) {
-		return buildSquidPanel(panelWidth, panelHeight, -1, -1, tcf);
+	private void postProcessSquidPanels() {
+		final List<IAnimate> players = getPlayerService().getPlayers(true);
+		final int nbp = players.size();
+		for (int i = 0; i < nbp; i++) {
+			final IAnimate player = players.get(i);
+			if (player.getAttributes().hasEffect(EffectKind.MONOCHROMATISM)) {
+				setColorFilter(ColorFilterKind.MONOCHROMATIC);
+				return;
+			}
+		}
+	}
+
+	private void putMapsForPlayers(boolean fieldOfView, boolean perlin) {
+		final List<IAnimate> players = getPlayerService().getPlayers(false);
+		if (fieldOfView) {
+			/*
+			 * Include dead players, useful when player just got killed, and map is updated
+			 * after monster turn.
+			 */
+			final HPool pool = global.getPool();
+			final int nbp = players.size();
+			for (int i = 0; i < nbp; i++) {
+				final IAnimate player = players.get(i);
+				final Level<?, ?> level = player.getLevel();
+				if (level != null) {
+					final ArrayList<IAnimate> list = pool.obtainALA();
+					try {
+						list.add(player);
+						level.getFovService().computePlayersFOV(list);
+					} finally {
+						pool.freeALA(list);
+					}
+				}
+			}
+			final Level<I, Color> level = getCurrentLevel();
+			if (level != null && !level.extras.colorLightingUpToDate)
+				level.getFovService().updateLights(pool);
+		}
+
+		if (!players.isEmpty()) {
+			final IAnimate fst = players.get(0);
+			putMapsOnScreen(DrawOptions.create(fst.getLevel(), fst.toCoord(), fst, perlin, shouldShowBurieds(),
+					getStatusPanelHighlight()));
+		}
+	}
+
+	private void putMarginsWithinStage() {
+		if (renderer == null)
+			renderer = new ShapeRenderer();
+		final boolean drawing = renderer.isDrawing();
+		if (!drawing)
+			renderer.begin(ShapeType.Filled);
+		renderer.setColor(colorCenter.get(30, 30, 30));
+		if (0 < sizeManager.statusPanelMapMarginHeight)
+			renderer.rect(
+					0, sizeManager.botMargin + sizeManager.statusPanelPixelsHeight
+							+ sizeManager.statusPanelMapMarginHeight + 1,
+					sizeManager.screenPixelsWidth, sizeManager.statusPanelMapMarginHeight);
+		if (0 < sizeManager.mapInfoPanelMarginHeight) {
+			final Coord bl = sizeManager.getInfoPanelBottomLeft();
+			renderer.rect(0, (bl.y - sizeManager.mapInfoPanelMarginHeight) + 1, sizeManager.screenPixelsWidth,
+					sizeManager.mapInfoPanelMarginHeight);
+		}
+		if (!drawing)
+			/* I started it, I end it */
+			renderer.end();
 	}
 
 	private static Stage buildStage() {
