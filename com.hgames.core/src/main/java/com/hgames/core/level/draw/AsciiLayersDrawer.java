@@ -15,7 +15,7 @@ public class AsciiLayersDrawer<T> extends LayersDrawer<T> {
 
 	private final ArrayBuilder<T> ab;
 
-	/** The layers, that have the size of the Level */
+	/** The layers, that have the size of the viewport (like the SquidPanels) */
 	private Level.Layers<T> layers;
 
 	public AsciiLayersDrawer(ArrayBuilder<T> ab) {
@@ -31,7 +31,7 @@ public class AsciiLayersDrawer<T> extends LayersDrawer<T> {
 		super.setLevelAndViewport(level, horizontalVisibleCells, verticalVisibleCells);
 
 		if (layers == null)
-			layers = new Level.Layers<T>(ab, level.getWidth(), level.getHeight());
+			layers = new Level.Layers<T>(ab, horizontalVisibleCells, verticalVisibleCells);
 	}
 
 	@Override

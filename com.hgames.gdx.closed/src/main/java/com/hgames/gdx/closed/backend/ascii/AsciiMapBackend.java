@@ -491,8 +491,10 @@ public final class AsciiMapBackend implements FullMapBackend<Color> {
 		final int width = sizeManager.getVisibleHorizontalCellsOfMap(current.getWidth());
 		final int height = sizeManager.getVisibleVerticalCellsOfMap(current.getHeight());
 
-		if (objs.length != width)
+		if (objs.length != width) {
+			Global.errLog(Tags.RENDER, "Layer's width should be " + width + ", but it is " + objs.length);
 			return false;
+		}
 		if (width == 0)
 			/*
 			 * We don't check 'height' == 0, because well height cannot be honored (because
@@ -500,7 +502,11 @@ public final class AsciiMapBackend implements FullMapBackend<Color> {
 			 * too.
 			 */
 			return true;
-		return objs[0].length == height;
+		if (objs[0].length != height) {
+			Global.errLog(Tags.RENDER, "Layer's height should be " + height + ", but it is " + objs[0].length);
+			return false;
+		}
+		return true;
 	}
 
 	/**
