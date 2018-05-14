@@ -14,13 +14,13 @@ import com.hgames.core.level.Level;
 import com.hgames.core.level.QuestKind;
 import com.hgames.core.title.DMTitle;
 import com.hgames.core.title.HTitle;
-import com.hgames.core.title.LinearTitle;
 import com.hgames.lib.Exceptions;
 import com.hgames.lib.Ints;
 import com.hgames.lib.collection.multiset.EnumMultiset;
 import com.hgames.rhogue.Tags;
 import com.hgames.rhogue.level.ILevelIdentifier;
 import com.hgames.rhogue.level.IntegerLevelIdentifier;
+import com.hgames.rhogue.title.LinearTitle;
 
 import squidpony.squidmath.IRNG;
 

@@ -7,6 +7,7 @@ import java.util.List;
 import com.hgames.core.level.Level;
 import com.hgames.lib.Ints;
 import com.hgames.rhogue.level.IntegerLevelIdentifier;
+import com.hgames.rhogue.title.LinearTitle;
 import com.hgames.rhogue.title.SkeletalTitle;
 
 /**

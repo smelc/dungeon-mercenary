@@ -53,12 +53,12 @@ import com.hgames.core.persistent.Save;
 import com.hgames.core.player.IWinOrLose;
 import com.hgames.core.title.DMTitle;
 import com.hgames.core.title.HTitle;
-import com.hgames.core.title.LinearTitle;
 import com.hgames.lib.color.IColor;
 import com.hgames.rhogue.Tags;
 import com.hgames.rhogue.game.IMessageService;
 import com.hgames.rhogue.level.ILevelIdentifier;
 import com.hgames.rhogue.level.IntegerLevelIdentifier;
+import com.hgames.rhogue.title.LinearTitle;
 
 import squidpony.panel.IColoredString;
 import squidpony.squidgrid.Direction;

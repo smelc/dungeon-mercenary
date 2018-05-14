@@ -79,7 +79,6 @@ import com.hgames.core.scheduling.IEvent;
 import com.hgames.core.scheduling.Scheduler;
 import com.hgames.core.team.Team;
 import com.hgames.core.title.HTitle;
-import com.hgames.core.title.LinearTitle;
 import com.hgames.lib.collection.array.ArrayBuilder;
 import com.hgames.lib.collection.list.Lists;
 import com.hgames.lib.color.IColor;
@@ -88,6 +87,7 @@ import com.hgames.rhogue.game.IMessageService;
 import com.hgames.rhogue.generation.map.Dungeon;
 import com.hgames.rhogue.generation.map.DungeonSymbol;
 import com.hgames.rhogue.level.ILevelIdentifier;
+import com.hgames.rhogue.title.LinearTitle;
 
 import squidpony.panel.IColoredString;
 import squidpony.squidgrid.Direction;
