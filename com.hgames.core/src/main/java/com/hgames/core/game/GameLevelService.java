@@ -5,12 +5,10 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-import com.hgames.core.Utils;
 import com.hgames.core.level.Level;
+import com.hgames.core.title.HTitle;
 import com.hgames.rhogue.game.ILevelService;
 import com.hgames.rhogue.level.ILevelIdentifier;
-
-import squidpony.squidmath.Coord;
 
 /**
  * @author smelC
@@ -20,7 +18,7 @@ import squidpony.squidmath.Coord;
 public final class GameLevelService<I extends ILevelIdentifier, T> implements ILevelService<Level<I, T>> {
 
 	private final Game<I, T> game;
-	private final Map<I, Level<I, T>> depthToLevel = new HashMap<I, Level<I, T>>();
+	private final Map<I, Level<I, T>> levelIDToLevel = new HashMap<I, Level<I, T>>();
 
 	public GameLevelService(Game<I, T> game) {
 		this.game = game;
@@ -32,66 +30,52 @@ public final class GameLevelService<I extends ILevelIdentifier, T> implements IL
 	}
 
 	@Override
-	public /* @Nullable */ Level<I, T> getDestination(Level<I, T> source, Coord exit, boolean createIfMissing) {
-		if (exit.equals(source.start)) {
-			final Level<I, T> result = depthToLevel.get(source.getIdentifier().getPrevious());
-			if (result == null) {
-				if (createIfMissing)
-					throw Utils.newImplementMeISE();
-				return null;
-			}
-			return result;
-		} else if (exit.equals(source.exit)) {
-			final Level<I, T> result = depthToLevel.get(source.getIdentifier().getNext());
-			if (result == null) {
-				if (createIfMissing)
-					throw Utils.newImplementMeISE();
-				return null;
-			}
-			return result;
-		} else
-			return null;
-	}
-
-	@Override
-	public List<Level<I, T>> getDestinations(Level<I, T> source, /* @Nullable */ List<Level<I, T>> acc) {
+	public List<Level<I, T>> getDestinations(Level<I, T> source, /* @Nullable */ List<Level<I, T>> acc,
+			boolean beingScheduled) {
 		final List<Level<I, T>> result;
 		if (acc == null)
 			result = new ArrayList<Level<I, T>>();
 		else
 			result = acc;
-		if (source.start == null)
-			assert false;
-		else {
-			final Level<I, T> before = getDestination(source, source.start, false);
-			if (before != null)
-				result.add(before);
-		}
-		if (source.exit != null) {
-			final Level<I, T> after = getDestination(source, source.exit, false);
-			if (after != null)
-				result.add(after);
+		final HTitle<I> title = game.getTitle();
+		final IGamePool<I, T> gpool = game.getGamePool();
+		final ArrayList<I> levelIDs = gpool.obtainLevelIDList();
+		try {
+			title.addConnections(source.getIdentifier(), true, levelIDs, true);
+			final int nbc = levelIDs.size();
+			for (int i = 0; i < nbc; i++) {
+				final I adjacent = levelIDs.get(i);
+				if (adjacent == null) {
+					assert false;
+					continue;
+				}
+				final Level<I, T> neighbor = levelIDToLevel.get(adjacent);
+				if (neighbor != null && (!beingScheduled || game.isBeingScheduled(neighbor)))
+					result.add(neighbor);
+			}
+		} finally {
+			gpool.freeLevelIDList(levelIDs);
 		}
 		return result;
 	}
 
 	/* @Nullable */ Level<I, T> getLevelAtDepth(I depth) {
-		return depthToLevel.get(depth);
+		return levelIDToLevel.get(depth);
 	}
 
 	Map<I, Level<I, T>> getSavedState() {
-		return depthToLevel;
+		return levelIDToLevel;
 	}
 
 	boolean hasLevelAtDepth(I depth) {
-		return depthToLevel.containsKey(depth);
+		return levelIDToLevel.containsKey(depth);
 	}
 
 	void put(I depth, Level<I, T> level) {
-		this.depthToLevel.put(depth, level);
+		this.levelIDToLevel.put(depth, level);
 	}
 
 	void putAll(Map<I, Level<I, T>> extern) {
-		this.depthToLevel.putAll(extern);
+		this.levelIDToLevel.putAll(extern);
 	}
 }

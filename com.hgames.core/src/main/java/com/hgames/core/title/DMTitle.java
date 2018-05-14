@@ -14,7 +14,8 @@ import com.hgames.rhogue.title.SkeletalTitle;
  * 
  * @author smelC
  */
-public final class DMTitle extends SkeletalTitle<IntegerLevelIdentifier> implements HTitle<IntegerLevelIdentifier> {
+public final class DMTitle extends SkeletalTitle<IntegerLevelIdentifier>
+		implements HTitle<IntegerLevelIdentifier>, LinearTitle<IntegerLevelIdentifier> {
 
 	/**
 	 * References to this field should only be added when switching on the current
@@ -39,6 +40,11 @@ public final class DMTitle extends SkeletalTitle<IntegerLevelIdentifier> impleme
 			acc.add(IntegerLevelIdentifier.get(Integer.valueOf(depth - 1)));
 		if (after && depth < Level.MAX_DEPTH)
 			acc.add(IntegerLevelIdentifier.get(Integer.valueOf(depth + 1)));
+	}
+
+	@Override
+	public boolean areConnected(IntegerLevelIdentifier levelID1, IntegerLevelIdentifier levelID2) {
+		return Math.abs(levelID1.getDepth().intValue() - levelID2.getDepth().intValue()) <= 1;
 	}
 
 	@Override
@@ -82,6 +88,7 @@ public final class DMTitle extends SkeletalTitle<IntegerLevelIdentifier> impleme
 		return "Dungeon Mercenary";
 	}
 
+	@Override
 	public IntegerLevelIdentifier getNext(IntegerLevelIdentifier levelID) {
 		final int depth = levelID.getDepth().intValue();
 		if (depth == Level.MAX_DEPTH)
@@ -90,6 +97,7 @@ public final class DMTitle extends SkeletalTitle<IntegerLevelIdentifier> impleme
 		return IntegerLevelIdentifier.get(Integer.valueOf(depth + 1));
 	}
 
+	@Override
 	public /* @Nullable */ IntegerLevelIdentifier getPrevious(IntegerLevelIdentifier levelID) {
 		final int depth = levelID.getDepth().intValue();
 		if (depth == Level.STARTING_DEPTH)

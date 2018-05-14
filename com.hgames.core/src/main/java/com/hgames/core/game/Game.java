@@ -1,5 +1,6 @@
 package com.hgames.core.game;
 
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -78,6 +79,7 @@ import com.hgames.core.scheduling.IEvent;
 import com.hgames.core.scheduling.Scheduler;
 import com.hgames.core.team.Team;
 import com.hgames.core.title.HTitle;
+import com.hgames.core.title.LinearTitle;
 import com.hgames.lib.collection.array.ArrayBuilder;
 import com.hgames.lib.collection.list.Lists;
 import com.hgames.lib.color.IColor;
@@ -221,21 +223,27 @@ public abstract class Game<I extends ILevelIdentifier, T> extends IGame.Skeletal
 			 * I prefer to reinitialize adjacent levels here, to have the invariant that
 			 * levels to schedule are always initialized.
 			 */
-			/* Reinitialize previous level */
-			@SuppressWarnings("unchecked")
-			final Level<I, T> prev = levelService.getLevelAtDepth((I) current.getIdentifier().getPrevious());
-			if (prev != null) {
-				prev.reinit(buildReinitLevelInput(prev), players, stable, global.detailRNG);
-				toSchedule.add(prev);
-				// (A)
-			}
-			/* Reinitialize next level */
-			@SuppressWarnings("unchecked")
-			final Level<I, T> next = levelService.getLevelAtDepth((I) current.getIdentifier().getNext());
-			if (next != null) {
-				next.reinit(buildReinitLevelInput(next), players, stable, global.detailRNG);
-				toSchedule.add(next);
-				// (A)
+			switch (title.getKind()) {
+			case DM:
+				final IGamePool<I, T> gpool = getGamePool();
+				final ArrayList<Level<I, T>> adjacents = gpool.obtainLevelList();
+				try {
+					getLevelService().getDestinations(current, adjacents, false);
+					final int nba = adjacents.size();
+					for (int i = 0; i < nba; i++) {
+						final Level<I, T> adjacent = adjacents.get(i);
+						if (adjacent == null) {
+							assert false;
+							continue;
+						}
+						/* Reinitialize previous level */
+						adjacent.reinit(buildReinitLevelInput(adjacent), players, stable, global.detailRNG);
+						toSchedule.add(adjacent);
+					}
+				} finally {
+					gpool.freeLevelList(adjacents);
+				}
+				break;
 			}
 		}
 	}
@@ -912,19 +920,24 @@ public abstract class Game<I extends ILevelIdentifier, T> extends IGame.Skeletal
 						break loop;
 					case CHASM:
 						final BarrelNCoord bnc = new BarrelNCoord(sbk, barrelDest);
-						@SuppressWarnings("unchecked")
-						final I nextID = (I) current.getIdentifier().getNext();
-						final Level<?, ?> existing = moveService.addToNewDepth(nextID, bnc);
-						if (existing != null) {
-							/*
-							 * Add the fallen barrels to the next level right away
-							 */
-							final List<BarrelNCoord> bncs = Lists.newSingletonArrayList(bnc);
-							existing.getAddService().addBarrels(global.pool, stable, global.detailRNG, bncs,
-									new PlacementFallbackStrategies.Radius(3), false);
+						switch (title.getKind()) {
+						case DM:
+							@SuppressWarnings("unchecked")
+							final LinearTitle<I> linear = (LinearTitle<I>) title;
+							final I nextID = linear.getNext(current.getIdentifier());
+							final Level<?, ?> existing = moveService.addToNewDepth(nextID, bnc);
+							if (existing != null) {
+								/*
+								 * Add the fallen barrels to the next level right away
+								 */
+								final List<BarrelNCoord> bncs = Lists.newSingletonArrayList(bnc);
+								existing.getAddService().addBarrels(global.pool, stable, global.detailRNG, bncs,
+										new PlacementFallbackStrategies.Radius(3), false);
+							}
+							stack.setBarrelKind(null);
+							eventHandler.fiddle(this, current, barrelc, bnc.bk, null);
+							break;
 						}
-						stack.setBarrelKind(null);
-						eventHandler.fiddle(this, current, barrelc, bnc.bk, null);
 						getMessageService().write(global.messages.theWhatFallsIntoTheChasm(bnc, false));
 						break;
 					case FLOOR:

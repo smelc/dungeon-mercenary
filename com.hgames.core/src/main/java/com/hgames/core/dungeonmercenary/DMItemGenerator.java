@@ -51,8 +51,8 @@ final class DMItemGenerator<I extends ILevelIdentifier> extends IItemGenerator.S
 		this.title = title;
 	}
 
-	// FIXME CH CALL ME
-	public void init(HTitle<I> titre) {
+	@Override
+	public void reinit(HTitle<I> titre) {
 		this.title = titre;
 	}
 
@@ -61,15 +61,13 @@ final class DMItemGenerator<I extends ILevelIdentifier> extends IItemGenerator.S
 		final List<Item> result = new ArrayList<Item>(16);
 
 		final I first = title.getFirst();
-		@SuppressWarnings("unchecked")
-		final I second = (I) first.getNext();
+		final boolean second = title.areConnected(first, depth);
 
 		/*
 		 * There's always a potion of life at level 1, 33% chance at level 2, then 25%
 		 * chance
 		 */
-		if (depth.equals(first) || (depth.equals(second) && stable.nextInt(3) == 0)
-				|| stable.nextInt(4) == 0) {
+		if (depth.equals(first) || (second && stable.nextInt(3) == 0) || stable.nextInt(4) == 0) {
 			result.add(Potion.LIFE);
 		}
 
@@ -91,7 +89,7 @@ final class DMItemGenerator<I extends ILevelIdentifier> extends IItemGenerator.S
 			result.add(new IRunic.Impl(1, RunicKind.VANILLA));
 		}
 
-		if (depth.equals(second)) {
+		if (second) {
 			/* There's always a blank spell at level 2 */
 			result.add(SpellImpl.newSpellForItemPlacement(null));
 		}
@@ -341,8 +339,7 @@ final class DMItemGenerator<I extends ILevelIdentifier> extends IItemGenerator.S
 			System.out.println("At depth " + i + ":");
 			for (Item item : igen.getItems(stable, i))
 				System.out.println("  " + item.toString());
-			final List<? extends SpecialRoomCreator<?, ?>> creators = lgen
-					.getSpecialRoomCreators(i);
+			final List<? extends SpecialRoomCreator<?, ?>> creators = lgen.getSpecialRoomCreators(i);
 			if (creators != null) {
 				for (SpecialRoomCreator<?, ?> creator : creators) {
 					switch (creator.getSpecialRoomKind()) {

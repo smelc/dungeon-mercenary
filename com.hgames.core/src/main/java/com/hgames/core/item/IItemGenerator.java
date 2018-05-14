@@ -27,6 +27,7 @@ import com.hgames.core.item.spell.Spell.SpellKind;
 import com.hgames.core.item.spell.SpellImpl;
 import com.hgames.core.item.weapon.Weapon;
 import com.hgames.core.item.weapon.Weapons;
+import com.hgames.core.title.HTitle;
 import com.hgames.lib.Arrays;
 import com.hgames.lib.Exceptions;
 import com.hgames.lib.collection.list.Lists;
@@ -40,7 +41,7 @@ import squidpony.squidmath.IRNG;
 /**
  * @author smelC
  */
-public interface IItemGenerator<I extends ILevelIdentifier> {
+public interface IItemGenerator<I extends ILevelIdentifier> extends Serializable {
 
 	/**
 	 * @param stable
@@ -64,12 +65,14 @@ public interface IItemGenerator<I extends ILevelIdentifier> {
 
 	public List<Item> getBookshelfInGoblinThroneRoom(IRNG stable, I depth, int nb);
 
+	public void reinit(HTitle<I> title);
+
 	/**
 	 * A not-so-skeletal implemntation of {@link IItemGenerator}.
 	 * 
 	 * @author smelC
 	 */
-	public static abstract class Skeleton<I extends ILevelIdentifier> implements IItemGenerator<I>, Serializable {
+	public static abstract class Skeleton<I extends ILevelIdentifier> implements IItemGenerator<I> {
 
 		protected boolean generatedStoneHearthPot;
 

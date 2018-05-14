@@ -1,7 +1,6 @@
 package com.hgames.gdx.closed;
 
 import java.util.ArrayList;
-import java.util.Collection;
 import java.util.EnumSet;
 import java.util.HashSet;
 import java.util.LinkedHashSet;
@@ -21,6 +20,8 @@ import com.hgames.core.lighting.HLightSource;
 import com.hgames.core.pool.HPool;
 import com.hgames.core.scheduling.Scheduler;
 import com.hgames.core.team.Team;
+import com.hgames.gdx.closed.pool.ArrayListPool;
+import com.hgames.gdx.closed.pool.CollectionPool;
 import com.hgames.lib.choice.DoublePriorityCell;
 import com.hgames.lib.choice.PriorityCell;
 import com.hgames.rhogue.Tags;
@@ -364,18 +365,6 @@ public class HPoolImpl implements HPool {
 	 * @author smelC
 	 * @param <T>
 	 */
-	private static abstract class CollectionPool<T extends Collection<?>> extends Pool<T> {
-		@Override
-		public void free(T object) {
-			object.clear();
-			super.free(object);
-		}
-	}
-
-	/**
-	 * @author smelC
-	 * @param <T>
-	 */
 	private static class HashSetPool<T> extends CollectionPool<HashSet<T>> {
 
 		private final Class<?> clazz;
@@ -431,27 +420,6 @@ public class HPoolImpl implements HPool {
 			if (Global.DEBUG)
 				Global.infoLog(Tags.MEMORY, "Allocating a EnumSet<" + clazz.getSimpleName() + ">");
 			return EnumSet.noneOf(clazz);
-		}
-
-	}
-
-	/**
-	 * @author smelC
-	 * @param <T>
-	 */
-	private static class ArrayListPool<T> extends CollectionPool<ArrayList<T>> {
-
-		private final Class<?> clazz;
-
-		ArrayListPool(Class<?> clazz) {
-			this.clazz = clazz;
-		}
-
-		@Override
-		protected ArrayList<T> newObject() {
-			if (Global.DEBUG)
-				Global.infoLog(Tags.MEMORY, "Allocating an ArrayList<" + clazz.getSimpleName() + ">");
-			return new ArrayList<T>();
 		}
 
 	}

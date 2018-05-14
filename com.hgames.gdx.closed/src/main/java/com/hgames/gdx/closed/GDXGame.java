@@ -41,6 +41,7 @@ import com.hgames.core.backend.IMapBackend;
 import com.hgames.core.color.HColorCenter;
 import com.hgames.core.effect.EffectKind;
 import com.hgames.core.game.Game;
+import com.hgames.core.game.IGamePool;
 import com.hgames.core.game.InputService;
 import com.hgames.core.grid.DrawOptions;
 import com.hgames.core.gridelement.IAnimate;
@@ -77,6 +78,7 @@ import com.hgames.gdx.closed.input.GameInputProcessor;
 import com.hgames.gdx.closed.input.MapInputListener;
 import com.hgames.gdx.closed.panel.PermanentInventoryPanel;
 import com.hgames.gdx.closed.panel.StatusPanel;
+import com.hgames.gdx.closed.pool.GamePool;
 import com.hgames.gdx.closed.screen.GameScreen;
 import com.hgames.gdx.closed.solvers.GdxBombSolver;
 import com.hgames.gdx.closed.solvers.GdxPotionSolver;
@@ -130,9 +132,8 @@ public final class GDXGame<I extends ILevelIdentifier> extends Game<I, Color> {
 
 	protected Stage stage = buildStage();
 	private final GameInputProcessor<I> gameInputProcessor;
-
+	private IGamePool<I, Color> gamePool;
 	private final InputService inputService;
-
 	private KeysInterpretation keysInterpretation;
 
 	/* Lazily created */
@@ -330,6 +331,13 @@ public final class GDXGame<I extends ILevelIdentifier> extends Game<I, Color> {
 	@Override
 	public CurrentlyMoving getCurrentlyMoving() {
 		return gameInputProcessor.getCurrentlyMoving();
+	}
+
+	@Override
+	public IGamePool<I, Color> getGamePool() {
+		if (gamePool == null)
+			gamePool = new GamePool<I, Color>();
+		return gamePool;
 	}
 
 	/**

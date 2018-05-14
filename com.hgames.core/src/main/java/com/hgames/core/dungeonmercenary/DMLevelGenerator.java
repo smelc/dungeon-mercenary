@@ -100,7 +100,7 @@ public class DMLevelGenerator<I extends ILevelIdentifier, T> implements LevelGen
 
 	private final DMNewNewMonsterGenerator<I> img;
 	private final IQuestGenerator<I> quests;
-	private IItemGenerator<I> iig;
+	private final IItemGenerator<I> iig;
 
 	/** The depth at which choice treasure rooms become being closed */
 	public static final int CLOSED_CHOICE_TREASURE_ROOMS_DEPTH = 4;
@@ -128,6 +128,7 @@ public class DMLevelGenerator<I extends ILevelIdentifier, T> implements LevelGen
 		this.img = new DMNewNewMonsterGenerator<I>(title, stable);
 		if (mastersOfficeAtDepth3)
 			img.markGenerated(MKind.KOBOLD_WIZARD);
+		this.iig = new DMItemGenerator<I>(title);
 		this.quests = new DMQuestGenerator<I>(title, stable, players);
 	}
 
@@ -139,7 +140,10 @@ public class DMLevelGenerator<I extends ILevelIdentifier, T> implements LevelGen
 		this.mf = MonstersFactory.get();
 		if (this.img != null)
 			this.img.reinit(title);
-		/* else called from the constructor, no reinint needed */
+		/* else called from the constructor, no reinit needed */
+		if (this.iig != null)
+			this.iig.reinit(title);
+		/* else called from the constructor, no reinit needed */
 	}
 
 	@Override
@@ -283,13 +287,6 @@ public class DMLevelGenerator<I extends ILevelIdentifier, T> implements LevelGen
 
 	@Override
 	public IItemGenerator<I> getItemGenerator(I depth) {
-		if (iig == null) {
-			switch (title.getKind()) {
-			case DM:
-				iig = new DMItemGenerator<I>(title);
-				break;
-			}
-		}
 		return iig;
 	}
 

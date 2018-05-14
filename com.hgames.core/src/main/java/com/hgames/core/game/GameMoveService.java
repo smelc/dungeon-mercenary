@@ -53,6 +53,7 @@ import com.hgames.core.persistent.Save;
 import com.hgames.core.player.IWinOrLose;
 import com.hgames.core.title.DMTitle;
 import com.hgames.core.title.HTitle;
+import com.hgames.core.title.LinearTitle;
 import com.hgames.lib.color.IColor;
 import com.hgames.rhogue.Tags;
 import com.hgames.rhogue.game.IMessageService;
@@ -135,7 +136,8 @@ public final class GameMoveService<I extends ILevelIdentifier, T> implements IGa
 		final Global global = game.getGlobal();
 		final IMessages messages = global.messages;
 		current.remove(game, animate, false, null, false);
-		final List<I> nextDepths = new ArrayList<I>();
+		final IGamePool<I, ?> gpool = game.getGamePool();
+		final ArrayList<I> nextDepths = gpool.obtainLevelIDList();
 		title.addConnections(current.getIdentifier(), false, nextDepths, true);
 		if (nextDepths.isEmpty()) {
 			assert false;
@@ -145,6 +147,7 @@ public final class GameMoveService<I extends ILevelIdentifier, T> implements IGa
 		assert nextDepths.size() == 1 : "Game not destroying faller at level " + currentLevelID
 				+ " should have a single successor level";
 		final I targetDepth = nextDepths.get(0);
+		gpool.freeLevelIDList(nextDepths);
 		final Level<I, T> levelAtDepth = game.getLevelService().getLevelAtDepth(targetDepth);
 		if (levelAtDepth == null) {
 			Global.infoLog(Tags.GAME,
@@ -215,7 +218,8 @@ public final class GameMoveService<I extends ILevelIdentifier, T> implements IGa
 		case BARREL:
 		case ITEM:
 			if (!destroy) {
-				final List<I> nextDepths = new ArrayList<I>();
+				final IGamePool<I, ?> gpool = game.getGamePool();
+				final ArrayList<I> nextDepths = gpool.obtainLevelIDList();
 				title.addConnections(fallingFromID, false, nextDepths, true);
 				if (nextDepths.isEmpty()) {
 					assert false;
@@ -234,6 +238,7 @@ public final class GameMoveService<I extends ILevelIdentifier, T> implements IGa
 					 * 'toAdd' for later addition.
 					 */
 				}
+				gpool.freeLevelIDList(nextDepths);
 			}
 			/* else falling from the last level/destroying, nothing to add */
 			if (locationToRemoveFrom != null)
@@ -736,10 +741,20 @@ public final class GameMoveService<I extends ILevelIdentifier, T> implements IGa
 		final Level<I, T> current = (Level<I, T>) trigger.getLevel();
 		final I depthNow = current.getIdentifier();
 
-		@SuppressWarnings("unchecked")
-		final I nextDepth = (I) (down ? depthNow.getNext() : depthNow.getPrevious());
-		if (!title.exists(nextDepth))
-			throw new DeathByBeyondLastLevelException();
+		I nextDepth = null;
+
+		switch (title.getKind()) {
+		case DM:
+			@SuppressWarnings("unchecked")
+			final LinearTitle<I> linear = (LinearTitle<I>) title;
+			nextDepth = down ? linear.getNext(depthNow) : linear.getPrevious(depthNow);
+			if (nextDepth == null)
+				throw new DeathByBeyondLastLevelException();
+			break;
+		}
+
+		if (nextDepth == null)
+			throw Utils.newUnmatchedTitle(title);
 
 		final HColorCenter<T> colorCenter = game.colorCenter;
 
@@ -776,11 +791,10 @@ public final class GameMoveService<I extends ILevelIdentifier, T> implements IGa
 
 			switch (title.getKind()) {
 			case DM:
-				final DMTitle dm = (DMTitle) title;
 				@SuppressWarnings("unchecked")
-				final I prevDepthID = (I) dm.getPrevious((IntegerLevelIdentifier) depthNow);
-				@SuppressWarnings("unchecked")
-				final I nextDepthID = (I) dm.getNext((IntegerLevelIdentifier) depthNow);
+				final LinearTitle<I> linear = (LinearTitle<I>) title;
+				final I prevDepthID = linear.getPrevious(depthNow);
+				final I nextDepthID = linear.getNext(depthNow);
 				if (down && nextDepthID != null && gls.hasLevelAtDepth(nextDepthID))
 					/* Reschedule level after the destination level */
 					toReschedule = gls.getLevelAtDepth(nextDepthID);

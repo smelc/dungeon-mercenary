@@ -34,6 +34,7 @@ import com.hgames.core.color.HColorCenter;
 import com.hgames.core.effect.EffectColorClient;
 import com.hgames.core.effect.EffectKind;
 import com.hgames.core.game.Game;
+import com.hgames.core.game.IGamePool;
 import com.hgames.core.grid.Constants;
 import com.hgames.core.gridelement.Attributes;
 import com.hgames.core.gridelement.IAnimate;
@@ -1115,7 +1116,8 @@ public class SpellSolver<I extends ILevelIdentifier, T> extends IAttackSolver.Sk
 			if (msg)
 				addInfo(msgs.wavesHisHandsAndAProtectiveHazeCoalesesAround(filteredAttacker, filteredChosen), ic);
 			if (filteredChosen != null && attacker.hasLevel())
-				addAnimation(IAnimation.Sequence.createNineSparks(attacker.getLevel(), chosen.toCoord(), ic, game.getDetailRNG(), false));
+				addAnimation(IAnimation.Sequence.createNineSparks(attacker.getLevel(), chosen.toCoord(), ic,
+						game.getDetailRNG(), false));
 		}
 		return true;
 	}
@@ -1796,7 +1798,8 @@ public class SpellSolver<I extends ILevelIdentifier, T> extends IAttackSolver.Sk
 			return null;
 		final Level<?, ?> attackerLevel = attacker.getLevel();
 		if (addAnim)
-			addAnimation(IAnimation.Sequence.createNineSparks(attackerLevel, targetCoord, tint, game.getDetailRNG(), true));
+			addAnimation(
+					IAnimation.Sequence.createNineSparks(attackerLevel, targetCoord, tint, game.getDetailRNG(), true));
 		final IAnimate walker = attackerLevel.extras.getWalkerAt(targetCoord);
 		if (walker != null && tek != null) {
 			final Attributes attrs = walker.getAttributes();
@@ -1859,11 +1862,23 @@ public class SpellSolver<I extends ILevelIdentifier, T> extends IAttackSolver.Sk
 		final ILevelService<Level<I, T>> ls = game.getLevelService();
 		final Team pteam = player.getTeam();
 		int result = getNumberOfAllies(pteam, current, false, kinds);
-		if (current.start != null)
-			result += getNumberOfAllies(pteam, ls.getDestination(current, current.start, false), false, kinds);
-		if (current.exit != null)
-			result += getNumberOfAllies(pteam, ls.getDestination(current, current.exit, false), false, kinds);
-		return result;
+		final IGamePool<I, T> gpool = game.getGamePool();
+		final ArrayList<Level<I, T>> levels = gpool.obtainLevelList();
+		try {
+			/* Look through nearby levels */
+			ls.getDestinations(current, levels, true);
+			final int nbl = levels.size();
+			for (int i = 0; i < nbl; i++) {
+				final Level<?, ?> level = levels.get(i);
+				if (level == null)
+					assert false;
+				else
+					result += getNumberOfAllies(pteam, level, false, kinds);
+			}
+			return result;
+		} finally {
+			gpool.freeLevelList(levels);
+		}
 	}
 
 	private MonsterSpellTargetChooser getTargetChooser() {

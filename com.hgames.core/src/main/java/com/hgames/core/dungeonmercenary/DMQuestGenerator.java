@@ -12,7 +12,9 @@ import com.hgames.core.color.UndeadDesolationGridColors;
 import com.hgames.core.game.IQuestGenerator;
 import com.hgames.core.level.Level;
 import com.hgames.core.level.QuestKind;
+import com.hgames.core.title.DMTitle;
 import com.hgames.core.title.HTitle;
+import com.hgames.core.title.LinearTitle;
 import com.hgames.lib.Exceptions;
 import com.hgames.lib.Ints;
 import com.hgames.lib.collection.multiset.EnumMultiset;
@@ -125,24 +127,30 @@ class DMQuestGenerator<I extends ILevelIdentifier> implements IQuestGenerator<I>
 				}
 			}
 		}
-		final EnumMultiset<QuestKind> nexts = todos.get(depth.getNext());
-		if (nexts == null)
-			/* 'depth' is the last level, it's okay */
-			return;
-		final EnumMultiset<QuestKind> misseds = EnumMultiset.copyOf(objective, QuestKind.class);
-		misseds.minus(donesAtLevel);
-		if (misseds.isEmpty())
-			return;
-		for (QuestKind qk : misseds.keySet()) {
-			final int count = misseds.count(qk);
-			assert 0 < count;
+
+		switch (title.getKind()) {
+		case DM:
 			@SuppressWarnings("unchecked")
-			final I next = (I) depth.getNext();
-			if (missShouldBePropagatedDownward(qk, next)) {
-				final int maxAdd = qk.maxInLevel() - nexts.count(qk);
-				final int add = Math.min(maxAdd, count);
-				nexts.multiAdd(qk, add);
-				assert nexts.count(qk) <= qk.maxInLevel();
+			final LinearTitle<I> linear = (LinearTitle<I>) title;
+			final I nextDepth = linear.getNext(depth);
+			final EnumMultiset<QuestKind> nexts = todos.get(nextDepth);
+			if (nexts == null) {
+				assert DMTitle.INSTANCE.isLast((IntegerLevelIdentifier) depth);
+				return;
+			}
+			final EnumMultiset<QuestKind> misseds = EnumMultiset.copyOf(objective, QuestKind.class);
+			misseds.minus(donesAtLevel);
+			if (misseds.isEmpty())
+				return;
+			for (QuestKind qk : misseds.keySet()) {
+				final int count = misseds.count(qk);
+				assert 0 < count;
+				if (missShouldBePropagatedDownward(qk, nextDepth)) {
+					final int maxAdd = qk.maxInLevel() - nexts.count(qk);
+					final int add = Math.min(maxAdd, count);
+					nexts.multiAdd(qk, add);
+					assert nexts.count(qk) <= qk.maxInLevel();
+				}
 			}
 		}
 	}

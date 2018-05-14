@@ -31,7 +31,8 @@ public class AsciiLayersDrawer<T> extends AbstractLayersDrawer<T> {
 	public void setLevelAndViewport(Level<?, T> level, int horizontalVisibleCells, int verticalVisibleCells) {
 		super.setLevelAndViewport(level, horizontalVisibleCells, verticalVisibleCells);
 
-		if (layers == null)
+		if (layers == null || layers.getNumberOfHorizontalVisibleCells() != horizontalVisibleCells
+				|| layers.getNumberOfVerticalVisibleCells() != verticalVisibleCells)
 			layers = new AsciiLayers<T>(ab, horizontalVisibleCells, verticalVisibleCells);
 	}
 

@@ -58,9 +58,8 @@ public interface IGame<I extends ILevelIdentifier, T> extends com.hgames.rhogue.
 
 	public ItemPresenter<T> getItemPresenter();
 
-	/**
-	 * @return The level of the player, or {@code null} if none.
-	 */
+	/** @return The level of the player, or {@code null} if none. */
+	// FIXME CH Use ILevelService's method instead
 	public/* @Nullable */Level<I, ?> getCurrentLevel();
 
 	/**
@@ -70,6 +69,8 @@ public interface IGame<I extends ILevelIdentifier, T> extends com.hgames.rhogue.
 	public IRNG getStableRNG();
 
 	public IRNG getDetailRNG();
+
+	public IGamePool<I, T> getGamePool();
 
 	public Scheduler getScheduler();
 
