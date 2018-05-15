@@ -4,7 +4,9 @@ import java.io.Serializable;
 import java.util.EnumSet;
 
 import com.hgames.core.Utils;
+import com.hgames.core.backend.tiles.ITilesProvider;
 import com.hgames.core.backend.tiles.Tile;
+import com.hgames.core.backend.tiles.TileStack;
 import com.hgames.core.color.IFGColorProvider;
 import com.hgames.lib.Exceptions;
 
@@ -17,7 +19,7 @@ import com.hgames.lib.Exceptions;
  * 
  * @author smelC
  */
-public class FloorTerrain implements IFGColorProvider, Serializable {
+public class FloorTerrain implements IFGColorProvider, ITilesProvider, Serializable {
 
 	public final Kind kind;
 
@@ -25,8 +27,8 @@ public class FloorTerrain implements IFGColorProvider, Serializable {
 	 * Some value, that makes sense w.r.t. {@link #kind}.
 	 * 
 	 * <ul>
-	 * <li>For grass, it goes from 0 (inclusive) to 9 (inclusive); the larger
-	 * the it, the more trampled under foot the grass is.</li>
+	 * <li>For grass, it goes from 0 (inclusive) to 9 (inclusive); the larger the
+	 * it, the more trampled under foot the grass is.</li>
 	 * <li>For water, it goes from 0 (inclusive) to 4 (inclusive), indicating
 	 * different colors.</li>
 	 * </ul>
@@ -90,27 +92,35 @@ public class FloorTerrain implements IFGColorProvider, Serializable {
 		this.i = i;
 	}
 
-	public /*@Nullable*/ Tile getTile() {
+	@Override
+	public void getTiles(TileStack stack) {
 		switch (kind) {
 		case BENCH:
-			return Tile.BENCH;
+			stack.push(Tile.BENCH);
+			return;
 		case CHASM_NEIGHBOR:
-			return null;
+			// Not tracked
+			return;
 		case DEEP_WATER:
-			return Tile.WATER_DEEP;
+			stack.push(Tile.WATER_DEEP);
+			return;
 		case GRASS:
-			return Tile.GRASS;
+			stack.push(Tile.GRASS);
+			return;
 		case GRAVAS:
-			return Tile.GRAVAS;
+			stack.push(Tile.GRAVAS);
+			return;
 		case HIGH_GRASS:
 		case LAVA:
 		case MUD:
 			// (MISSING-TILE)
-			return null;
+			return;
 		case SHALLOW_WATER:
-			return Tile.WATER_SHALLOW;
+			stack.push(Tile.WATER_SHALLOW);
+			return;
 		case TOMB:
-			break;
+			stack.push(Tile.TOMB);
+			return;
 		}
 		throw Exceptions.newUnmatchedISE(kind);
 	}
@@ -130,15 +140,18 @@ public class FloorTerrain implements IFGColorProvider, Serializable {
 	 */
 	public static enum Kind {
 		/** Benchs */
-		@SuppressWarnings("hiding") BENCH,
+		@SuppressWarnings("hiding")
+		BENCH,
 		/**
 		 * Neighbor of {@link com.hgames.core.gridelement.IMapCell.Chasm}.
 		 */
-		@SuppressWarnings("hiding") CHASM_NEIGHBOR,
+		@SuppressWarnings("hiding")
+		CHASM_NEIGHBOR,
 		/** Grass */
 		GRASS,
 		/** Gravas */
-		@SuppressWarnings("hiding") GRAVAS,
+		@SuppressWarnings("hiding")
+		GRAVAS,
 		/** High grass */
 		HIGH_GRASS,
 		/** Lava */
@@ -148,7 +161,8 @@ public class FloorTerrain implements IFGColorProvider, Serializable {
 		/** Shallow water */
 		SHALLOW_WATER,
 		/** A tomb */
-		@SuppressWarnings("hiding") TOMB,
+		@SuppressWarnings("hiding")
+		TOMB,
 		/** Deep water */
 		DEEP_WATER;
 	}

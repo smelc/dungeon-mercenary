@@ -2,6 +2,7 @@ package com.hgames.core.gridelement.wall;
 
 import com.hgames.core.Global;
 import com.hgames.core.backend.tiles.Tile;
+import com.hgames.core.backend.tiles.TileStack;
 import com.hgames.core.color.IFGColorProvider;
 import com.hgames.core.grid.Constants;
 import com.hgames.core.gridelement.CellDrawingConfiguration;
@@ -41,11 +42,6 @@ public final class Forge extends IMapCell.Wall {
 	}
 
 	@Override
-	public Tile getBGTile() {
-		return Tile.VANILLA_WALL;
-	}
-
-	@Override
 	public IFGColorProvider getFGColorProvider(CellDrawingConfiguration cdc) {
 		return toFGColorProvider();
 	}
@@ -53,12 +49,6 @@ public final class Forge extends IMapCell.Wall {
 	@Override
 	public IFGColorProvider.FGColorProviderKind getFGColorProviderKind() {
 		return IFGColorProvider.FGColorProviderKind.FORGE;
-	}
-
-	@Override
-	public /* @Nullable */ Tile getFGTile() {
-		// (MISSING-TILE)
-		return null;
 	}
 
 	public ForgeKind getForgeKind() {
@@ -82,6 +72,12 @@ public final class Forge extends IMapCell.Wall {
 	@Override
 	public final char getSymbol() {
 		return Constants.FORGE;
+	}
+
+	@Override
+	public void getTiles(TileStack stack) {
+		stack.push(Tile.VANILLA_WALL);
+		// (MISSING-TILE) coz the forge isn't shown
 	}
 
 	@Override

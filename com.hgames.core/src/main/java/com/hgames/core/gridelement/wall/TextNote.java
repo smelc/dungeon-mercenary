@@ -3,6 +3,7 @@ package com.hgames.core.gridelement.wall;
 import java.io.Serializable;
 
 import com.hgames.core.backend.tiles.Tile;
+import com.hgames.core.backend.tiles.TileStack;
 import com.hgames.core.color.BurntColorProvider;
 import com.hgames.core.color.IBloodSpatterColorProvider;
 import com.hgames.core.color.IFGColorProvider;
@@ -42,11 +43,6 @@ public final class TextNote extends IMapCell.Wall implements Burnable, Wetable {
 	}
 
 	@Override
-	public Tile getBGTile() {
-		return Tile.VANILLA_WALL;
-	}
-
-	@Override
 	public BurntKind getBurntKind() {
 		return BurntKind.TEXT_NOTE;
 	}
@@ -75,12 +71,6 @@ public final class TextNote extends IMapCell.Wall implements Burnable, Wetable {
 	}
 
 	@Override
-	public /* @Nullable */ Tile getFGTile() {
-		// (MISSING-TILE)
-		return null;
-	}
-
-	@Override
 	public /* @Nullable */ IGuardable getGuardable() {
 		return null;
 	}
@@ -105,6 +95,12 @@ public final class TextNote extends IMapCell.Wall implements Burnable, Wetable {
 
 	public TextNoteType getTextNodeType() {
 		return tnp;
+	}
+
+	@Override
+	public void getTiles(TileStack stack) {
+		stack.push(Tile.VANILLA_WALL);
+		// (MISSING-TILE) coz note isn't honored
 	}
 
 	public /* @Nullable */ UnreadableExplanation getUnreadable() {

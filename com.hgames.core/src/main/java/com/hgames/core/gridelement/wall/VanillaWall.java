@@ -1,6 +1,7 @@
 package com.hgames.core.gridelement.wall;
 
 import com.hgames.core.backend.tiles.Tile;
+import com.hgames.core.backend.tiles.TileStack;
 import com.hgames.core.color.IBloodSpatterColorProvider;
 import com.hgames.core.color.IFGColorProvider;
 import com.hgames.core.grid.Constants;
@@ -31,16 +32,6 @@ public final class VanillaWall extends IMapCell.Wall {
 	}
 
 	@Override
-	public /* @Nullable */ Tile getFGTile() {
-		return null;
-	}
-
-	@Override
-	public Tile getBGTile() {
-		return Tile.VANILLA_WALL;
-	}
-
-	@Override
 	public IFGColorProvider getFGColorProvider(CellDrawingConfiguration cdc) {
 		return toFGColorProvider();
 	}
@@ -67,6 +58,11 @@ public final class VanillaWall extends IMapCell.Wall {
 	@Override
 	public char getSymbol() {
 		return Constants.WALL;
+	}
+
+	@Override
+	public void getTiles(TileStack stack) {
+		stack.push(Tile.VANILLA_WALL);
 	}
 
 	@Override

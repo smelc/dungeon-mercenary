@@ -8,7 +8,9 @@ import com.hgames.core.Global;
 import com.hgames.core.InRightPartElement;
 import com.hgames.core.ItemOrTrap;
 import com.hgames.core.Utils;
+import com.hgames.core.backend.tiles.ITilesProvider;
 import com.hgames.core.backend.tiles.Tile;
+import com.hgames.core.backend.tiles.TileStack;
 import com.hgames.core.color.ChasmColorProvider;
 import com.hgames.core.color.FireColorProvider;
 import com.hgames.core.color.IBloodSpatterColorProvider;
@@ -40,7 +42,7 @@ import squidpony.annotation.GwtIncompatible;
 /**
  * @author smelC
  */
-public interface IMapCell extends com.hgames.rhogue.grid.IMapCell, Serializable {
+public interface IMapCell extends com.hgames.rhogue.grid.IMapCell, ITilesProvider, Serializable {
 
 	/**
 	 * @param initial
@@ -58,15 +60,11 @@ public interface IMapCell extends com.hgames.rhogue.grid.IMapCell, Serializable 
 	// TODO CH Add a 'checkSafety' argument
 	public boolean canPutAnimate(boolean initial, MoverKind movek, boolean engraved);
 
-	public Tile getBGTile();
-
 	/**
 	 * @return The element from which the foreground color must be drawn. Changes
 	 *         for cells that can host something (floor and chasms).
 	 */
 	public/* @Nullable */IFGColorProvider getFGColorProvider(CellDrawingConfiguration cdc);
-
-	public /* @Nullable */ Tile getFGTile();
 
 	public/* @Nullable */IGuardable getGuardable();
 
@@ -168,18 +166,8 @@ public interface IMapCell extends com.hgames.rhogue.grid.IMapCell, Serializable 
 		}
 
 		@Override
-		public Tile getBGTile() {
-			return Tile.CHASM;
-		}
-
-		@Override
 		public IFGColorProvider getFGColorProvider(CellDrawingConfiguration cdc) {
 			return walker == null || cdc.ignoreWalker ? ChasmColorProvider.INSTANCE : walker;
-		}
-
-		@Override
-		public Tile getFGTile() {
-			return walker == null ? null : walker.getTile();
 		}
 
 		@Override
@@ -200,6 +188,13 @@ public interface IMapCell extends com.hgames.rhogue.grid.IMapCell, Serializable 
 		@Override
 		public final ItemOrTrap getOnFloor() {
 			return null;
+		}
+
+		@Override
+		public void getTiles(TileStack stack) {
+			stack.push(Tile.CHASM);
+			if (walker != null)
+				stack.push(walker.getTile());
 		}
 
 		@Override
@@ -426,11 +421,6 @@ public interface IMapCell extends com.hgames.rhogue.grid.IMapCell, Serializable 
 			}
 		}
 
-		@Override
-		public Tile getBGTile() {
-			return Tile.FLOOR;
-		}
-
 		/**
 		 * @return The element below the floor, if any. For example if a creature is
 		 *         buried on this cell, this method returns something.
@@ -491,11 +481,6 @@ public interface IMapCell extends com.hgames.rhogue.grid.IMapCell, Serializable 
 		}
 
 		@Override
-		public Tile getFGTile() {
-			return lop == null ? null : lop.getTile();
-		}
-
-		@Override
 		public/* @Nullable */IGuardable getGuardable() {
 			return buried == null ? null : /* a corpse */ buried.toIGuardable();
 		}
@@ -520,6 +505,13 @@ public interface IMapCell extends com.hgames.rhogue.grid.IMapCell, Serializable 
 		@Override
 		public/* @Nullable */ItemOrTrap getOnFloor() {
 			return onFloor;
+		}
+
+		@Override
+		public void getTiles(TileStack stack) {
+			stack.push(Tile.FLOOR);
+			if (lop != null)
+				lop.getTiles(stack);
 		}
 
 		public boolean hasAnyAttribute() {

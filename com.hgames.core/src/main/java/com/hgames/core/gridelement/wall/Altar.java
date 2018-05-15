@@ -3,6 +3,7 @@ package com.hgames.core.gridelement.wall;
 import com.hgames.core.Global;
 import com.hgames.core.Utils;
 import com.hgames.core.backend.tiles.Tile;
+import com.hgames.core.backend.tiles.TileStack;
 import com.hgames.core.color.IFGColorProvider;
 import com.hgames.core.grid.Constants;
 import com.hgames.core.gridelement.CellDrawingConfiguration;
@@ -20,19 +21,15 @@ import com.hgames.rhogue.generation.map.DungeonSymbol;
  */
 public final class Altar extends IMapCell.Wall {
 
-	protected boolean active = true;
-
 	public final AltarKind ak;
+
+	protected boolean active = true;
 
 	private static final long serialVersionUID = 2061821055473517309L;
 
 	public Altar(AltarKind ak, boolean active) {
 		this.active = active;
 		this.ak = ak;
-	}
-
-	public boolean isActive() {
-		return active;
 	}
 
 	/**
@@ -45,28 +42,8 @@ public final class Altar extends IMapCell.Wall {
 	}
 
 	@Override
-	public Tile getBGTile() {
-		return Tile.VANILLA_WALL;
-	}
-
-	@Override
-	public Tile getFGTile() {
-		return Tile.ALTAR;
-	}
-
-	@Override
-	public final char getSymbol() {
-		return Constants.ALTAR;
-	}
-
-	@Override
-	public RightPartKind getRightPartKind() {
-		return RightPartKind.ALTAR;
-	}
-
-	@Override
-	public TelepathyTrigger telepathyTrigger() {
-		return null;
+	public IFGColorProvider getFGColorProvider(CellDrawingConfiguration cdc) {
+		return toFGColorProvider();
 	}
 
 	@Override
@@ -75,18 +52,24 @@ public final class Altar extends IMapCell.Wall {
 	}
 
 	@Override
-	public IFGColorProvider toFGColorProvider() {
-		return this;
+	public /* @Nullable */ IGuardable getGuardable() {
+		return null;
 	}
 
 	@Override
-	public IFGColorProvider getFGColorProvider(CellDrawingConfiguration cdc) {
-		return toFGColorProvider();
+	public RightPartKind getRightPartKind() {
+		return RightPartKind.ALTAR;
 	}
 
 	@Override
-	public char toDraw(CellDrawingConfiguration cdc) {
-		return getSymbol();
+	public final char getSymbol() {
+		return Constants.ALTAR;
+	}
+
+	@Override
+	public void getTiles(TileStack stack) {
+		stack.push(Tile.VANILLA_WALL);
+		stack.push(Tile.ALTAR);
 	}
 
 	@Override
@@ -95,13 +78,27 @@ public final class Altar extends IMapCell.Wall {
 	}
 
 	@Override
-	public /* @Nullable */ IGuardable getGuardable() {
+	public void increaseBloodSpatter() {
+		/* Nothing to do */
+	}
+
+	public boolean isActive() {
+		return active;
+	}
+
+	@Override
+	public TelepathyTrigger telepathyTrigger() {
 		return null;
 	}
 
 	@Override
-	public void increaseBloodSpatter() {
-		/* Nothing to do */
+	public char toDraw(CellDrawingConfiguration cdc) {
+		return getSymbol();
+	}
+
+	@Override
+	public IFGColorProvider toFGColorProvider() {
+		return this;
 	}
 
 	@Override

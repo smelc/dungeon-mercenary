@@ -2,6 +2,7 @@ package com.hgames.core.gridelement.wall;
 
 import com.hgames.core.Utils;
 import com.hgames.core.backend.tiles.Tile;
+import com.hgames.core.backend.tiles.TileStack;
 import com.hgames.core.color.IFGColorProvider;
 import com.hgames.core.grid.Constants;
 import com.hgames.core.gridelement.CellDrawingConfiguration;
@@ -28,11 +29,6 @@ public final class Stair extends Wall {
 	}
 
 	@Override
-	public Tile getBGTile() {
-		return Tile.VANILLA_WALL;
-	}
-
-	@Override
 	public IFGColorProvider getFGColorProvider(CellDrawingConfiguration cdc) {
 		return this;
 	}
@@ -40,21 +36,6 @@ public final class Stair extends Wall {
 	@Override
 	public IFGColorProvider.FGColorProviderKind getFGColorProviderKind() {
 		return IFGColorProvider.FGColorProviderKind.ITEM;
-	}
-
-	@Override
-	public Tile getFGTile() {
-		switch (stairKind) {
-		case ARCH:
-			return Tile.ARCH;
-		case DOWN:
-			return Tile.STAIR_DOWN;
-		case ESCAPE:
-			return Tile.ESCAPE;
-		case UP:
-			return Tile.STAIR_UP;
-		}
-		throw Exceptions.newUnmatchedISE(stairKind);
 	}
 
 	@Override
@@ -84,6 +65,26 @@ public final class Stair extends Wall {
 			return Constants.STAIR_UP;
 		}
 		throw Utils.newUnmatchedISE(stairKind);
+	}
+
+	@Override
+	public void getTiles(TileStack stack) {
+		stack.push(Tile.VANILLA_WALL);
+		switch (stairKind) {
+		case ARCH:
+			stack.push(Tile.ARCH);
+			return;
+		case DOWN:
+			stack.push(Tile.STAIR_DOWN);
+			return;
+		case ESCAPE:
+			stack.push(Tile.ESCAPE);
+			return;
+		case UP:
+			stack.push(Tile.STAIR_UP);
+			return;
+		}
+		throw Exceptions.newUnmatchedISE(stairKind);
 	}
 
 	@Override

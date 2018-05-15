@@ -2,6 +2,7 @@ package com.hgames.core.gridelement.wall;
 
 import com.hgames.core.Global;
 import com.hgames.core.backend.tiles.Tile;
+import com.hgames.core.backend.tiles.TileStack;
 import com.hgames.core.color.IFGColorProvider;
 import com.hgames.core.grid.Constants;
 import com.hgames.core.gridelement.CellDrawingConfiguration;
@@ -25,11 +26,6 @@ public final class Bookshelf extends ItemOnWall {
 	}
 
 	@Override
-	public Tile getBGTile() {
-		return item == null ? Tile.BOOKSHELF_EMPTY : Tile.BOOKSHELF_FILLED;
-	}
-
-	@Override
 	public IFGColorProvider getFGColorProvider(CellDrawingConfiguration cdc) {
 		return item == null || item == cdc.phantom ? this : item;
 	}
@@ -40,11 +36,6 @@ public final class Bookshelf extends ItemOnWall {
 	}
 
 	@Override
-	public /* @Nullable */ Tile getFGTile() {
-		return null;
-	}
-
-	@Override
 	public RightPartKind getRightPartKind() {
 		return RightPartKind.BOOKSHELF;
 	}
@@ -52,6 +43,11 @@ public final class Bookshelf extends ItemOnWall {
 	@Override
 	public char getSymbol() {
 		return item == null ? Constants.BOOKSHELF : item.toDraw();
+	}
+
+	@Override
+	public void getTiles(TileStack stack) {
+		stack.push(item == null ? Tile.BOOKSHELF_EMPTY : Tile.BOOKSHELF_FILLED);
 	}
 
 	@Override

@@ -6,6 +6,7 @@ import com.hgames.core.Positioned;
 import com.hgames.core.animations.ApparitionAnimation;
 import com.hgames.core.animations.IAnimation;
 import com.hgames.core.backend.tiles.Tile;
+import com.hgames.core.backend.tiles.TileStack;
 import com.hgames.core.color.IFGColorProvider;
 import com.hgames.core.game.Game;
 import com.hgames.core.gridelement.CellDrawingConfiguration;
@@ -77,11 +78,6 @@ public final class Statue extends IMapCell.Wall implements Positioned, Wetable {
 		return animate;
 	}
 
-	@Override
-	public Tile getBGTile() {
-		return Tile.VANILLA_WALL;
-	}
-
 	/**
 	 * @return The description of this statue.
 	 */
@@ -101,11 +97,6 @@ public final class Statue extends IMapCell.Wall implements Positioned, Wetable {
 	}
 
 	@Override
-	public Tile getFGTile() {
-		return Tile.STATUE;
-	}
-
-	@Override
 	public /* @Nullable */ IGuardable getGuardable() {
 		return null;
 	}
@@ -122,6 +113,12 @@ public final class Statue extends IMapCell.Wall implements Positioned, Wetable {
 	@Override
 	public char getSymbol() {
 		return getMKind().getSymbol(); // Constants.STATUE;
+	}
+
+	@Override
+	public void getTiles(TileStack stack) {
+		stack.push(Tile.VANILLA_WALL);
+		stack.push(Tile.STATUE);
 	}
 
 	@Override

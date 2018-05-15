@@ -2,6 +2,7 @@ package com.hgames.core.gridelement.wall;
 
 import com.hgames.core.Utils;
 import com.hgames.core.backend.tiles.Tile;
+import com.hgames.core.backend.tiles.TileStack;
 import com.hgames.core.color.IFGColorProvider;
 import com.hgames.core.grid.Constants;
 import com.hgames.core.gridelement.CellDrawingConfiguration;
@@ -47,11 +48,6 @@ public final class Chest extends IMapCell.Wall implements IGuardable {
 	}
 
 	@Override
-	public Tile getBGTile() {
-		return Tile.VANILLA_WALL;
-	}
-
-	@Override
 	public IFGColorProvider getFGColorProvider(CellDrawingConfiguration cdc) {
 		return this;
 	}
@@ -59,15 +55,6 @@ public final class Chest extends IMapCell.Wall implements IGuardable {
 	@Override
 	public IFGColorProvider.FGColorProviderKind getFGColorProviderKind() {
 		return IFGColorProvider.FGColorProviderKind.CHEST;
-	}
-
-	@Override
-	public Tile getFGTile() {
-		// Should be consistent with getSymbol
-		if (openedByPlayer)
-			return item == null ? Tile.CHEST_EMPTY : Tile.CHEST_FILLED;
-		else
-			return Tile.CHEST_CLOSED;
 	}
 
 	@Override
@@ -93,6 +80,13 @@ public final class Chest extends IMapCell.Wall implements IGuardable {
 	public char getSymbol() {
 		// Should be consistent with getFGTile
 		return (!openedByPlayer || item != null) ? Constants.CHEST_FILLED : Constants.CHEST_EMPTY;
+	}
+
+	@Override
+	public void getTiles(TileStack stack) {
+		stack.push(Tile.FLOOR);
+		// Should be consistent with getSymbol
+		stack.push(openedByPlayer ? (item == null ? Tile.CHEST_EMPTY : Tile.CHEST_FILLED) : Tile.CHEST_CLOSED);
 	}
 
 	@Override

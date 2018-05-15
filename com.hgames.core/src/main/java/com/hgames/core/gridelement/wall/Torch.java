@@ -1,6 +1,7 @@
 package com.hgames.core.gridelement.wall;
 
 import com.hgames.core.backend.tiles.Tile;
+import com.hgames.core.backend.tiles.TileStack;
 import com.hgames.core.color.IFGColorProvider;
 import com.hgames.core.grid.Constants;
 import com.hgames.core.gridelement.CellDrawingConfiguration;
@@ -22,11 +23,6 @@ public final class Torch extends Wall {
 	}
 
 	@Override
-	public Tile getBGTile() {
-		return Tile.VANILLA_WALL;
-	}
-
-	@Override
 	public IFGColorProvider getFGColorProvider(CellDrawingConfiguration cdc) {
 		return toFGColorProvider();
 	}
@@ -34,11 +30,6 @@ public final class Torch extends Wall {
 	@Override
 	public IFGColorProvider.FGColorProviderKind getFGColorProviderKind() {
 		return IFGColorProvider.FGColorProviderKind.TORCH;
-	}
-
-	@Override
-	public Tile getFGTile() {
-		return Tile.TORCH;
 	}
 
 	@Override
@@ -54,6 +45,13 @@ public final class Torch extends Wall {
 	@Override
 	public char getSymbol() {
 		return Constants.WALL;
+	}
+
+	@Override
+	public void getTiles(TileStack stack) {
+		stack.push(Tile.TORCH);
+		stack.push(Tile.VANILLA_WALL);
+
 	}
 
 	@Override
