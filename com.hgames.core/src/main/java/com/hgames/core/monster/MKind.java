@@ -6,6 +6,7 @@ import java.util.EnumSet;
 import java.util.List;
 
 import com.hgames.core.Utils;
+import com.hgames.core.backend.tiles.Tile;
 import com.hgames.core.grid.Constants;
 import com.hgames.core.gridelement.Animate;
 import com.hgames.core.gridelement.AnimateLightSourceKind;
@@ -1132,6 +1133,98 @@ public enum MKind implements IMonstersGenerator<MKind, IAnimate>, IMonstersGroup
 		case GREEN_DRAGON:
 		case RED_DRAGON:
 			return MoverKind.FLYER;
+		}
+		throw Exceptions.newUnmatchedISE(this);
+	}
+
+	public /* @Nullable */ Tile toTile() {
+		switch (this) {
+		case BLACK_DRAGON:
+		case BLUE_BABY_DRAGON:
+		case BLUE_DRAGON:
+		case CERBERUS:
+		case CHAOS_DANCER:
+		case CHAOS_DWARF_HANDGUNNER:
+		case CHAOS_FAIRY:
+		case GARGOYLE:
+		case GHOUL:
+		case GOBLIN_MECHANIC:
+		case GOBLIN_NINJA:
+		case GOBLIN_QUEEN:
+		case GOLD_DRAGON:
+		case GREEN_DRAGON:
+		case GREEN_SPIDER:
+		case MOTHER_OF_SPIDERS:
+		case MOUNTAIN_TROLL:
+		case OGRE_ARTILLERYMAN:
+		case OGRE_SHAMAN:
+		case ORC:
+		case ORC_CROSSBOWMAN:
+		case ORC_SHAMAN:
+		case ORC_WITCH:
+		case PINK_ARCHER:
+		case PINK_SPIDER:
+		case PLAYER: /* This one is handled differently */
+		case RED_DRAGON:
+		case SPIDER_EGG:
+		case TOTEM_FURY:
+		case TOTEM_HASTE:
+		case TOTEM_REGENERATION:
+		case TOTEM_SLOWNESS:
+		case TOTEM_TOUGHNESS:
+		case TROLL:
+		case UNICORN:
+		case URUK_HAI:
+		case WHITE_SPIDER:
+			return null;
+		case BLACK_SPIDER:
+			return Tile.BLACK_SPIDER;
+		case BLUE_KNIGHT:
+			return Tile.BLUE_KNIGHT;
+		case BOUNTY_HUNTRESS:
+			return Tile.BOUNTY_HUNTRESS;
+		case CHAOS_DOG:
+			return Tile.CHAOS_DOG;
+		case DEATH_MAGE:
+			return Tile.DEATH_MAGE;
+		case FAIRY:
+			return Tile.FAIRY;
+		case GOBLIN:
+			return Tile.GOBLIN;
+		case GOBLIN_ARCHER:
+			return Tile.GOBLIN_ARCHER;
+		case GOBLIN_ASSASSIN:
+			return Tile.GOBLIN_ASSASSIN;
+		case GOBLIN_KING:
+			return Tile.GOBLIN_KING;
+		case GOBLIN_NECROMANCER:
+			return Tile.GOBLIN_NECROMANCER;
+		case GREEN_BABY_DRAGON:
+			return Tile.GREEN_BABY_DRAGON;
+		case KNIGHT:
+			return Tile.RED_KNIGHT;
+		case KOBOLD:
+			return Tile.KOBOLD;
+		case KOBOLD_WIZARD:
+			return Tile.KOBOLD_WIZARD;
+		case LICH:
+			return Tile.LICH;
+		case MASTER_OF_RATS:
+			return Tile.MASTER_OF_RATS;
+		case MUD_GOLEM:
+			return Tile.MUD_GOLEM;
+		case OGRE:
+			return Tile.OGRE;
+		case POISON_WORM:
+			return Tile.POISON_BLOB;
+		case RAT:
+			return Tile.RAT;
+		case SKELETON:
+			return Tile.SKELETON;
+		case WHITE_GHOST:
+			return Tile.GHOST;
+		case YOUNG_VAMPIRE:
+			return Tile.VAMPIRE;
 		}
 		throw Exceptions.newUnmatchedISE(this);
 	}

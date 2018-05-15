@@ -16,13 +16,6 @@ import squidpony.squidmath.Coord;
  */
 public interface IMapBackend<T> {
 
-	/**
-	 * Adds the actors of this backend to their parent group
-	 * 
-	 * @param group
-	 */
-	public void addActors(Group group);
-
 	public void addInventoryPanelMoveAnimation(final /* @Nullable */ Stage toAddTo,
 			final /* @Nullable */ Group orToAddTo, Item item, float srcx, float srcy, final float dstx,
 			final float dsty, boolean destIsMapViewPortDependent, /* @Nullable */ final Level<?, ?> phantomHolder);

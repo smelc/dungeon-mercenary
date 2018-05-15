@@ -2,6 +2,7 @@ package com.hgames.core.gridelement.wall;
 
 import com.hgames.core.Global;
 import com.hgames.core.Utils;
+import com.hgames.core.backend.tiles.Tile;
 import com.hgames.core.color.IFGColorProvider;
 import com.hgames.core.grid.Constants;
 import com.hgames.core.gridelement.CellDrawingConfiguration;
@@ -41,6 +42,16 @@ public final class Altar extends IMapCell.Wall {
 		if (!this.active)
 			Global.errLog(Tags.GAME, "Deactivating an already inactive altar: " + this);
 		this.active = false;
+	}
+
+	@Override
+	public Tile getBGTile() {
+		return Tile.VANILLA_WALL;
+	}
+
+	@Override
+	public Tile getFGTile() {
+		return Tile.ALTAR;
 	}
 
 	@Override

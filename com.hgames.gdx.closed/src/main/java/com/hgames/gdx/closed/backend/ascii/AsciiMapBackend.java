@@ -80,15 +80,6 @@ public final class AsciiMapBackend implements FullMapBackend<Color> {
 	}
 
 	@Override
-	public void addActors(Group group) {
-		group.addActorAt(0, bg);
-		group.addActorAt(1, fg);
-		group.addActorAt(2, lightsUnderFow);
-		group.addActorAt(3, fow);
-		group.addActorAt(4, lights);
-	}
-
-	@Override
 	public void addInventoryPanelMoveAnimation(final /* @Nullable */ Stage toAddTo,
 			final /* @Nullable */ Group orToAddTo, Item item, float srcx, float srcy, final float dstx,
 			final float dsty, boolean destIsMapViewPortDependent, /* @Nullable */ final Level<?, ?> phantomHolder) {

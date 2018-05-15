@@ -1,5 +1,6 @@
 package com.hgames.core.gridelement.wall;
 
+import com.hgames.core.backend.tiles.Tile;
 import com.hgames.core.color.IBloodSpatterColorProvider;
 import com.hgames.core.color.IFGColorProvider;
 import com.hgames.core.grid.Constants;
@@ -27,6 +28,11 @@ public final class VanillaWall extends IMapCell.Wall {
 	 */
 	public VanillaWall(int foregroundColor) {
 		this.foregroundColor = foregroundColor;
+	}
+
+	@Override
+	public Tile getBGTile() {
+		return Tile.VANILLA_WALL;
 	}
 
 	public int getForegroundColor() {

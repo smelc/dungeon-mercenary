@@ -8,6 +8,7 @@ import com.hgames.core.Global;
 import com.hgames.core.InRightPartElement;
 import com.hgames.core.ItemOrTrap;
 import com.hgames.core.Utils;
+import com.hgames.core.backend.tiles.Tile;
 import com.hgames.core.color.ChasmColorProvider;
 import com.hgames.core.color.FireColorProvider;
 import com.hgames.core.color.IBloodSpatterColorProvider;
@@ -45,6 +46,10 @@ public interface IMapCell extends com.hgames.rhogue.grid.IMapCell, Serializable 
 	 * @return The character to draw for this stack.
 	 */
 	public char toDraw(CellDrawingConfiguration cdc);
+
+	public Tile getBGTile();
+
+	public /* @Nullable */ Tile getFGTile();
 
 	/**
 	 * @return The element from which the foreground color must be drawn. Changes
@@ -836,6 +841,16 @@ public interface IMapCell extends com.hgames.rhogue.grid.IMapCell, Serializable 
 				return walker.getSymbol();
 			else
 				return Constants.CHASM;
+		}
+
+		@Override
+		public Tile getBGTile() {
+			return Tile.CHASM;
+		}
+
+		@Override
+		public Tile getFGTile() {
+			return walker == null ? null : walker.getTile();
 		}
 
 		@Override

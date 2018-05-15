@@ -34,6 +34,7 @@ import squidpony.squidmath.Coord;
  * @author smelC
  *
  * @param <T>
+ *            The type of colors
  */
 public abstract class AbstractLayersDrawer<T> implements ILayersDrawer<T> {
 
