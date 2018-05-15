@@ -43,21 +43,6 @@ import squidpony.annotation.GwtIncompatible;
 public interface IMapCell extends com.hgames.rhogue.grid.IMapCell, Serializable {
 
 	/**
-	 * @return The character to draw for this stack.
-	 */
-	public char toDraw(CellDrawingConfiguration cdc);
-
-	public Tile getBGTile();
-
-	public /* @Nullable */ Tile getFGTile();
-
-	/**
-	 * @return The element from which the foreground color must be drawn. Changes
-	 *         for cells that can host something (floor and chasms).
-	 */
-	public/* @Nullable */IFGColorProvider getFGColorProvider(CellDrawingConfiguration cdc);
-
-	/**
 	 * @param initial
 	 *            Whether this is initial placement. In this case conditions are
 	 *            tougher (cannot place a non flying monster on a chasm for
@@ -73,7 +58,25 @@ public interface IMapCell extends com.hgames.rhogue.grid.IMapCell, Serializable 
 	// TODO CH Add a 'checkSafety' argument
 	public boolean canPutAnimate(boolean initial, MoverKind movek, boolean engraved);
 
+	public Tile getBGTile();
+
+	/**
+	 * @return The element from which the foreground color must be drawn. Changes
+	 *         for cells that can host something (floor and chasms).
+	 */
+	public/* @Nullable */IFGColorProvider getFGColorProvider(CellDrawingConfiguration cdc);
+
+	public /* @Nullable */ Tile getFGTile();
+
 	public/* @Nullable */IGuardable getGuardable();
+
+	// FIXME CH. Rename me to getTerrain and move me to Floor
+	public FloorTerrain getLiquidOrPlant();
+
+	public MapCellKind getMapCellKind();
+
+	/** A blood spatter is in-between 0 (inclusive) and 10 (inclusive). */
+	public void increaseBloodSpatter();
 
 	/**
 	 * Records that this cell has been seen by players.
@@ -82,97 +85,155 @@ public interface IMapCell extends com.hgames.rhogue.grid.IMapCell, Serializable 
 	 */
 	public boolean recordSeenByPlayer();
 
-	/** A blood spatter is in-between 0 (inclusive) and 10 (inclusive). */
-	public void increaseBloodSpatter();
-
-	// FIXME CH. Rename me to getTerrain and move me to Floor
-	public FloorTerrain getLiquidOrPlant();
-
 	/**
 	 * @return Why this element triggers telepathy, if it does. This method returns
 	 *         BELOW in priority, if there are multiple causes.
 	 */
 	public /* @Nullable */ TelepathyTrigger telepathyTrigger();
 
-	public MapCellKind getMapCellKind();
+	/**
+	 * @return The character to draw for this stack.
+	 */
+	public char toDraw(CellDrawingConfiguration cdc);
 
 	public DungeonSymbol toRawMapSymbol();
 
 	/**
 	 * @author smelC
 	 */
-	public static enum MapCellKind {
-		WALL, FLOOR, CHASM;
-	}
-
-	/**
-	 * @author smelC
-	 */
 	public static enum AllTerrainKind {
+		/** Guarantees that this is a {@link Wall} */
+		ALTAR,
 		/** Guarantees that this is a {@link Floor} */
 		BARREL,
 		/** Guarantees that this is a {@link Chasm} */
 		CHASM,
-		/** Guarantees that this is a {@link Floor} */
-		EMPTY,
+		/** Guarantees that this is a {@link Wall} */
+		CHEST,
 		/** Guarantees that this is a {@link Floor} */
 		DOOR,
 		/** Guarantees that this is a {@link Floor} */
-		GRASS,
+		EMPTY,
+		/** Guarantees that this is a {@link Wall} */
+		FORGE,
 		/** Guarantees that this is a {@link Floor} */
-		WATER,
+		GRASS,
 		/** Guarantees that this is a {@link Floor} */
 		SHALLOW_WATER,
 		/** Guarantees that this is a {@link Wall} */
-		WALL,
-		/** Guarantees that this is a {@link Wall} */
-		ALTAR,
-		/** Guarantees that this is a {@link Wall} */
-		CHEST,
-		/** Guarantees that this is a {@link Wall} */
-		FORGE,
+		STAIR_DOWN,
 		/** Guarantees that this is a {@link Wall} */
 		STAIR_UP,
 		/** Guarantees that this is a {@link Wall} */
-		STAIR_DOWN;
+		WALL,
+		/** Guarantees that this is a {@link Floor} */
+		WATER;
 	}
 
 	/**
 	 * @author smelC
 	 */
-	public static enum TelepathyTrigger {
-		BELOW, WALKER, RUNIC,
-	}
+	public static final class Chasm extends ChasmOrFloor {
 
-	/**
-	 * A skeletal implementation of {@link IMapCell}.
-	 * 
-	 * @author smelC
-	 */
-	public abstract class Skeleton implements IMapCell {
+		private static final long serialVersionUID = -6755767215999066871L;
 
-		protected boolean seenByPlayer;
-
-		private static final long serialVersionUID = -3061236867027064290L;
-
-		protected Skeleton() {
-			this.seenByPlayer = false;
+		public Chasm(IAnimate walker) {
+			super(walker);
 		}
 
 		@Override
-		public final boolean seenByPlayer() {
-			return seenByPlayer;
+		public void addWalker(IAnimate walker_) {
+			if (this.walker != null && walker_ != null) {
+				Global.errLog(Tags.GAME,
+						"Adding an animate element to a chasm cell that already has one. Ignoring the new one.");
+				assert false;
+			}
+			else
+				this.walker = walker_;
 		}
 
 		@Override
-		public final boolean recordSeenByPlayer() {
-			final boolean result = this.seenByPlayer;
-			this.seenByPlayer |= true;
-			return result;
+		public boolean canPutAnimate(boolean initial, MoverKind movek, boolean engraved) {
+			if (engraved)
+				return false;
+			if (initial) {
+				switch (movek) {
+				case WALKER:
+				case WATERBORN:
+					return false;
+				case FLYER:
+					break;
+				}
+			}
+			return walker == null;
 		}
 
-		protected final int increaseBloodSpatter0(int spatter) {
-			return spatter < 10 ? spatter + 1 : spatter;
+		@Override
+		public Tile getBGTile() {
+			return Tile.CHASM;
+		}
+
+		@Override
+		public IFGColorProvider getFGColorProvider(CellDrawingConfiguration cdc) {
+			return walker == null || cdc.ignoreWalker ? ChasmColorProvider.INSTANCE : walker;
+		}
+
+		@Override
+		public Tile getFGTile() {
+			return walker == null ? null : walker.getTile();
+		}
+
+		@Override
+		public IGuardable getGuardable() {
+			return null;
+		}
+
+		@Override
+		public FloorTerrain getLiquidOrPlant() {
+			return null;
+		}
+
+		@Override
+		public IMapCell.MapCellKind getMapCellKind() {
+			return IMapCell.MapCellKind.CHASM;
+		}
+
+		@Override
+		public final ItemOrTrap getOnFloor() {
+			return null;
+		}
+
+		@Override
+		public void increaseBloodSpatter() {
+			/* Nothing to do */
+		}
+
+		@Override
+		public void remove(IAnimate ae, boolean kill) {
+			removeWalker();
+		}
+
+		@Override
+		public void removeWalker() {
+			walker = null;
+		}
+
+		@Override
+		public /* @Nullable */ TelepathyTrigger telepathyTrigger() {
+			return walker == null ? null : TelepathyTrigger.WALKER;
+		}
+
+		@Override
+		public char toDraw(CellDrawingConfiguration cdc) {
+			if (!cdc.ignoreWalker && walker != null && !Animates.isHidden(walker))
+				return walker.getSymbol();
+			else
+				return Constants.CHASM;
+		}
+
+		@Override
+		public DungeonSymbol toRawMapSymbol() {
+			return DungeonSymbol.CHASM;
 		}
 	}
 
@@ -189,18 +250,26 @@ public interface IMapCell extends com.hgames.rhogue.grid.IMapCell, Serializable 
 			this.walker = animate;
 		}
 
-		public final boolean hasWalker() {
-			return walker != null;
-		}
-
-		public final IAnimate getWalker() {
-			return walker;
-		}
+		public abstract void addWalker(IAnimate srcWalker);
 
 		public boolean containsVisibleEnemyOf(Team t) {
 			if (walker == null)
 				return false;
 			return !walker.getTeam().equals(t);
+		}
+
+		/**
+		 * @return The element on the floor, if any. For example traps and walls are
+		 *         there.
+		 */
+		public abstract /* @Nullable */ItemOrTrap getOnFloor();
+
+		public final IAnimate getWalker() {
+			return walker;
+		}
+
+		public final boolean hasWalker() {
+			return walker != null;
 		}
 
 		/**
@@ -213,14 +282,6 @@ public interface IMapCell extends com.hgames.rhogue.grid.IMapCell, Serializable 
 
 		public abstract void removeWalker();
 
-		public abstract void addWalker(IAnimate srcWalker);
-
-		/**
-		 * @return The element on the floor, if any. For example traps and walls are
-		 *         there.
-		 */
-		public abstract /* @Nullable */ItemOrTrap getOnFloor();
-
 	}
 
 	/**
@@ -228,27 +289,17 @@ public interface IMapCell extends com.hgames.rhogue.grid.IMapCell, Serializable 
 	 */
 	public final class Floor extends ChasmOrFloor implements IMapCell {
 
-		protected /* @Nullable */ IFloorFeature feature;
+		protected int bloodSpatter = 0;
 
-		protected /* @Nullable */ FireStatus fireStatus;
-
-		protected /* @Nullable */ItemOrTrap onFloor;
-		private /* @Nullable */FloorTerrain lop;
 		protected /* @Nullable */IAnimate buried;
+
+		protected /* @Nullable */ IFloorFeature feature;
+		protected /* @Nullable */ FireStatus fireStatus;
+		protected /* @Nullable */ItemOrTrap onFloor;
 
 		protected /* @Nullable */ PoisonousAreaKind passiveTrap;
 
-		protected int bloodSpatter = 0;
-
-		/*
-		 * If this enum is extended, all callers of 'hasAnyAttribute' should be checked.
-		 */
-		public static enum FloorAttribute {
-			/*
-			 * Don't change the order, we rely on Barrel being before Item (see FA-ORDER).
-			 */
-			DOOR, ON_FIRE, BARREL, ITEM, PASSIVE_TRAP, TRAP
-		}
+		private /* @Nullable */FloorTerrain lop;
 
 		private static final long serialVersionUID = 1000071855593756546L;
 
@@ -259,16 +310,16 @@ public interface IMapCell extends com.hgames.rhogue.grid.IMapCell, Serializable 
 			this(null, null, null, null, null, null);
 		}
 
-		public Floor(/* @Nullable */ IFloorFeature feature) {
-			this(null, null, null, null, feature, null);
-		}
-
 		/**
 		 * An instance with some liquid, that hasn't been seen by any team, and isn't a
 		 * door.
 		 */
 		public Floor(FloorTerrain lop) {
 			this(null, null, null, lop, null, null);
+		}
+
+		public Floor(/* @Nullable */ IFloorFeature feature) {
+			this(null, null, null, null, feature, null);
 		}
 
 		/**
@@ -329,102 +380,6 @@ public interface IMapCell extends com.hgames.rhogue.grid.IMapCell, Serializable 
 			add(walkerToAdd, null, null);
 		}
 
-		/**
-		 * @return The element below the floor, if any. For example if a creature is
-		 *         buried on this cell, this method returns something.
-		 */
-		public/* @Nullable */IAnimate getBuried() {
-			return buried;
-		}
-
-		public /* @Nullable */ BarrelKind getBarrelKind() {
-			if (feature == null)
-				return null;
-			else {
-				switch (feature.getFloorFeatureKind()) {
-				case BARREL:
-					return ((BarrelOnFloor) feature).getBarrelKind();
-				case DOOR:
-					return null;
-				}
-				throw Utils.newUnmatchedISE(feature.getFloorFeatureKind());
-			}
-		}
-
-		public /* @Nullable */ IDoor getDoor() {
-			if (feature == null)
-				return null;
-			else {
-				switch (feature.getFloorFeatureKind()) {
-				case BARREL:
-					return null;
-				case DOOR:
-					return (IDoor) feature;
-				}
-				throw Utils.newUnmatchedISE(feature.getFloorFeatureKind());
-			}
-		}
-
-		@Override
-		public/* @Nullable */IGuardable getGuardable() {
-			return buried == null ? null : /* a corpse */ buried.toIGuardable();
-		}
-
-		@Override
-		public /* @Nullable */FloorTerrain getLiquidOrPlant() {
-			return lop;
-		}
-
-		/**
-		 * If you want to check everything that's on the floor, better call
-		 * {@link #hasAttribute(FloorAttribute)}.
-		 * 
-		 * @return The element on the floor, if any. For example traps and walls are
-		 *         there.
-		 */
-		@Override
-		public/* @Nullable */ItemOrTrap getOnFloor() {
-			return onFloor;
-		}
-
-		/**
-		 * <b>To use within a loop on {@code FloorAttribute#getValues()}.</b>
-		 */
-		public boolean hasAttribute(FloorAttribute attr) {
-			switch (attr) {
-			case BARREL:
-				return feature != null && feature.getFloorFeatureKind() == FloorFeatureKind.BARREL;
-			case DOOR:
-				return feature != null && feature.getFloorFeatureKind() == FloorFeatureKind.DOOR;
-			case ITEM:
-				return onFloor != null && onFloor.getAITKind() == AITKind.ITEM;
-			case ON_FIRE:
-				return fireStatus != null;
-			case PASSIVE_TRAP:
-				return passiveTrap != null;
-			case TRAP:
-				return onFloor != null && onFloor.getAITKind() == AITKind.TRAP;
-			}
-			throw Utils.newUnmatchedISE(attr);
-		}
-
-		public boolean hasAnyAttribute() {
-			for (FloorAttribute fa : FloorAttribute.values()) {
-				if (hasAttribute(fa))
-					return true;
-			}
-			return false;
-		}
-
-		public boolean hasKeyForLockedDoor(/* @Nullable */ IInventory inventory) {
-			final IDoor door = getDoor();
-			return door != null && door.openedBy(inventory);
-		}
-
-		public boolean hasLiquidOrPlant() {
-			return lop != null;
-		}
-
 		@Override
 		public boolean canPutAnimate(boolean initial, MoverKind movek, boolean engraved) {
 			if (engraved) {
@@ -456,6 +411,149 @@ public interface IMapCell extends com.hgames.rhogue.grid.IMapCell, Serializable 
 			}
 
 			return lop == null || movek.canBeOn(lop.kind, initial, false);
+		}
+
+		public /* @Nullable */ BarrelKind getBarrelKind() {
+			if (feature == null)
+				return null;
+			else {
+				switch (feature.getFloorFeatureKind()) {
+				case BARREL:
+					return ((BarrelOnFloor) feature).getBarrelKind();
+				case DOOR:
+					return null;
+				}
+				throw Utils.newUnmatchedISE(feature.getFloorFeatureKind());
+			}
+		}
+
+		/**
+		 * @return The element below the floor, if any. For example if a creature is
+		 *         buried on this cell, this method returns something.
+		 */
+		public/* @Nullable */IAnimate getBuried() {
+			return buried;
+		}
+
+		public /* @Nullable */ IDoor getDoor() {
+			if (feature == null)
+				return null;
+			else {
+				switch (feature.getFloorFeatureKind()) {
+				case BARREL:
+					return null;
+				case DOOR:
+					return (IDoor) feature;
+				}
+				throw Utils.newUnmatchedISE(feature.getFloorFeatureKind());
+			}
+		}
+
+		@Override
+		public/* @Nullable */IFGColorProvider getFGColorProvider(CellDrawingConfiguration cdc) {
+			final AnimateOrItemOrTrap o = getAnimateOrItemOrTrapToDraw(cdc, true);
+
+			if (o == null) {
+				if (fireStatus != null)
+					return FireColorProvider.INSTANCE;
+				/* #barrelKind has precedence over #lop */
+				if (feature != null)
+					return feature;
+				IFGColorProvider normal = null;
+				IBloodSpatterColorProvider blood = null;
+				if (passiveTrap != null)
+					/* #passiveTrap has precedence over #lop */
+					normal = passiveTrap;
+				else if (lop != null)
+					normal = lop;
+				if (0 < bloodSpatter)
+					blood = IBloodSpatterColorProvider.Members.LEVELS[bloodSpatter];
+				if (blood == null)
+					return normal;
+				else {
+					blood.setSource(normal == null ? null : normal.getFGColorProviderKind(), normal);
+					return blood;
+				}
+			} else {
+				switch (o.getAITKind()) {
+				case ANIMATE:
+					return (IAnimate) o;
+				case ITEM:
+				case TRAP:
+					return feature == null ? (ItemOrTrap) o : feature;
+				}
+				throw Utils.newUnmatchedISE(o.getAITKind());
+			}
+		}
+
+		@Override
+		public/* @Nullable */IGuardable getGuardable() {
+			return buried == null ? null : /* a corpse */ buried.toIGuardable();
+		}
+
+		@Override
+		public /* @Nullable */FloorTerrain getLiquidOrPlant() {
+			return lop;
+		}
+
+		@Override
+		public final IMapCell.MapCellKind getMapCellKind() {
+			return IMapCell.MapCellKind.FLOOR;
+		}
+
+		/**
+		 * If you want to check everything that's on the floor, better call
+		 * {@link #hasAttribute(FloorAttribute)}.
+		 * 
+		 * @return The element on the floor, if any. For example traps and walls are
+		 *         there.
+		 */
+		@Override
+		public/* @Nullable */ItemOrTrap getOnFloor() {
+			return onFloor;
+		}
+
+		public boolean hasAnyAttribute() {
+			for (FloorAttribute fa : FloorAttribute.values()) {
+				if (hasAttribute(fa))
+					return true;
+			}
+			return false;
+		}
+
+		/**
+		 * <b>To use within a loop on {@code FloorAttribute#getValues()}.</b>
+		 */
+		public boolean hasAttribute(FloorAttribute attr) {
+			switch (attr) {
+			case BARREL:
+				return feature != null && feature.getFloorFeatureKind() == FloorFeatureKind.BARREL;
+			case DOOR:
+				return feature != null && feature.getFloorFeatureKind() == FloorFeatureKind.DOOR;
+			case ITEM:
+				return onFloor != null && onFloor.getAITKind() == AITKind.ITEM;
+			case ON_FIRE:
+				return fireStatus != null;
+			case PASSIVE_TRAP:
+				return passiveTrap != null;
+			case TRAP:
+				return onFloor != null && onFloor.getAITKind() == AITKind.TRAP;
+			}
+			throw Utils.newUnmatchedISE(attr);
+		}
+
+		public boolean hasKeyForLockedDoor(/* @Nullable */ IInventory inventory) {
+			final IDoor door = getDoor();
+			return door != null && door.openedBy(inventory);
+		}
+
+		public boolean hasLiquidOrPlant() {
+			return lop != null;
+		}
+
+		@Override
+		public final void increaseBloodSpatter() {
+			bloodSpatter = increaseBloodSpatter0(bloodSpatter);
 		}
 
 		/**
@@ -490,41 +588,16 @@ public interface IMapCell extends com.hgames.rhogue.grid.IMapCell, Serializable 
 				add(null, null, ae);
 		}
 
-		@Override
-		public void removeWalker() {
-			remove(true, false, false);
+		public void removeBarrel() {
+			this.feature = null;
 		}
 
 		public void removeDoor() {
 			this.feature = null;
 		}
 
-		public void removeBarrel() {
-			this.feature = null;
-		}
-
 		public void removeItem() {
 			this.onFloor = null;
-		}
-
-		public void setDoorStatus(IDoor ids) {
-			if (feature != null) {
-				/* Check there's no conflict */
-				switch (feature.getFloorFeatureKind()) {
-				case BARREL:
-					Global.errLog(Tags.GAME,
-							"Door and barrels should be exclusive. Not erasing the latter with the former");
-					return;
-				case DOOR:
-					break;
-				}
-				/* Continue intended */
-			}
-			this.feature = ids;
-		}
-
-		public void setStackTerrain(/* @Nullable */ FloorTerrain st) {
-			this.lop = st;
 		}
 
 		public boolean removeStackTerrain(EnumSet<FloorTerrain.Kind> toRemove) {
@@ -538,28 +611,9 @@ public interface IMapCell extends com.hgames.rhogue.grid.IMapCell, Serializable 
 			return true;
 		}
 
-		public void turnFire(boolean onOrOff) {
-			if (onOrOff) {
-				if (fireStatus == null)
-					fireStatus = new FireStatus();
-				/* else on fire already */
-			} else
-				fireStatus = null;
-		}
-
 		@Override
-		public /* @Nullable */ TelepathyTrigger telepathyTrigger() {
-			if (buried != null && buried.triggersTelepathy())
-				return TelepathyTrigger.BELOW;
-			if (walker != null && walker.triggersTelepathy())
-				return TelepathyTrigger.WALKER;
-			if (onFloor != null && onFloor.getAITKind() == AITKind.ITEM) {
-				final Item i = (Item) onFloor;
-				final IRunics runics = i.getRunics();
-				if (runics != null && !runics.isEmpty())
-					return TelepathyTrigger.RUNIC;
-			}
-			return null;
+		public void removeWalker() {
+			remove(true, false, false);
 		}
 
 		public void setBarrelKind(/* @Nullable */ BarrelKind bk) {
@@ -579,8 +633,43 @@ public interface IMapCell extends com.hgames.rhogue.grid.IMapCell, Serializable 
 			}
 		}
 
+		public void setDoorStatus(IDoor ids) {
+			if (feature != null) {
+				/* Check there's no conflict */
+				switch (feature.getFloorFeatureKind()) {
+				case BARREL:
+					Global.errLog(Tags.GAME,
+							"Door and barrels should be exclusive. Not erasing the latter with the former");
+					return;
+				case DOOR:
+					break;
+				}
+				/* Continue intended */
+			}
+			this.feature = ids;
+		}
+
 		public void setPassivePoison(/* @Nullable */ PoisonousAreaKind pak) {
 			passiveTrap = pak;
+		}
+
+		public void setStackTerrain(/* @Nullable */ FloorTerrain st) {
+			this.lop = st;
+		}
+
+		@Override
+		public /* @Nullable */ TelepathyTrigger telepathyTrigger() {
+			if (buried != null && buried.triggersTelepathy())
+				return TelepathyTrigger.BELOW;
+			if (walker != null && walker.triggersTelepathy())
+				return TelepathyTrigger.WALKER;
+			if (onFloor != null && onFloor.getAITKind() == AITKind.ITEM) {
+				final Item i = (Item) onFloor;
+				final IRunics runics = i.getRunics();
+				if (runics != null && !runics.isEmpty())
+					return TelepathyTrigger.RUNIC;
+			}
+			return null;
 		}
 
 		@Override
@@ -645,53 +734,6 @@ public interface IMapCell extends com.hgames.rhogue.grid.IMapCell, Serializable 
 		}
 
 		@Override
-		public/* @Nullable */IFGColorProvider getFGColorProvider(CellDrawingConfiguration cdc) {
-			final AnimateOrItemOrTrap o = getAnimateOrItemOrTrapToDraw(cdc, true);
-
-			if (o == null) {
-				if (fireStatus != null)
-					return FireColorProvider.INSTANCE;
-				/* #barrelKind has precedence over #lop */
-				if (feature != null)
-					return feature;
-				IFGColorProvider normal = null;
-				IBloodSpatterColorProvider blood = null;
-				if (passiveTrap != null)
-					/* #passiveTrap has precedence over #lop */
-					normal = passiveTrap;
-				else if (lop != null)
-					normal = lop;
-				if (0 < bloodSpatter)
-					blood = IBloodSpatterColorProvider.Members.LEVELS[bloodSpatter];
-				if (blood == null)
-					return normal;
-				else {
-					blood.setSource(normal == null ? null : normal.getFGColorProviderKind(), normal);
-					return blood;
-				}
-			} else {
-				switch (o.getAITKind()) {
-				case ANIMATE:
-					return (IAnimate) o;
-				case ITEM:
-				case TRAP:
-					return feature == null ? (ItemOrTrap) o : feature;
-				}
-				throw Utils.newUnmatchedISE(o.getAITKind());
-			}
-		}
-
-		@Override
-		public final void increaseBloodSpatter() {
-			bloodSpatter = increaseBloodSpatter0(bloodSpatter);
-		}
-
-		@Override
-		public final IMapCell.MapCellKind getMapCellKind() {
-			return IMapCell.MapCellKind.FLOOR;
-		}
-
-		@Override
 		public DungeonSymbol toRawMapSymbol() {
 			if (hasAttribute(FloorAttribute.DOOR))
 				return DungeonSymbol.DOOR;
@@ -715,6 +757,15 @@ public interface IMapCell extends com.hgames.rhogue.grid.IMapCell, Serializable 
 				}
 			}
 			return DungeonSymbol.FLOOR;
+		}
+
+		public void turnFire(boolean onOrOff) {
+			if (onOrOff) {
+				if (fireStatus == null)
+					fireStatus = new FireStatus();
+				/* else on fire already */
+			} else
+				fireStatus = null;
 		}
 
 		protected int getNbElements() {
@@ -753,6 +804,62 @@ public interface IMapCell extends com.hgames.rhogue.grid.IMapCell, Serializable 
 			throw Utils.newUnmatchedISE(feature.getFloorFeatureKind());
 		}
 
+		/*
+		 * If this enum is extended, all callers of 'hasAnyAttribute' should be checked.
+		 */
+		public static enum FloorAttribute {
+			BARREL, /*
+			 * Don't change the order, we rely on Barrel being before Item (see FA-ORDER).
+			 */
+			DOOR, ITEM, ON_FIRE, PASSIVE_TRAP, TRAP
+		}
+
+	}
+
+	/**
+	 * @author smelC
+	 */
+	public static enum MapCellKind {
+		CHASM, FLOOR, WALL;
+	}
+
+	/**
+	 * A skeletal implementation of {@link IMapCell}.
+	 * 
+	 * @author smelC
+	 */
+	public abstract class Skeleton implements IMapCell {
+
+		protected boolean seenByPlayer;
+
+		private static final long serialVersionUID = -3061236867027064290L;
+
+		protected Skeleton() {
+			this.seenByPlayer = false;
+		}
+
+		@Override
+		public final boolean recordSeenByPlayer() {
+			final boolean result = this.seenByPlayer;
+			this.seenByPlayer |= true;
+			return result;
+		}
+
+		@Override
+		public final boolean seenByPlayer() {
+			return seenByPlayer;
+		}
+
+		protected final int increaseBloodSpatter0(int spatter) {
+			return spatter < 10 ? spatter + 1 : spatter;
+		}
+	}
+
+	/**
+	 * @author smelC
+	 */
+	public static enum TelepathyTrigger {
+		BELOW, RUNIC, WALKER,
 	}
 
 	/**
@@ -769,6 +876,11 @@ public interface IMapCell extends com.hgames.rhogue.grid.IMapCell, Serializable 
 		}
 
 		@Override
+		public final FiddledKind getFiddledKind() {
+			return FiddledKind.WALL;
+		}
+
+		@Override
 		public final /* @Nullable */ FloorTerrain getLiquidOrPlant() {
 			return null;
 		}
@@ -778,12 +890,12 @@ public interface IMapCell extends com.hgames.rhogue.grid.IMapCell, Serializable 
 			return IMapCell.MapCellKind.WALL;
 		}
 
-		public abstract Wall.WallKind getWallKind();
-
 		/**
 		 * @return The symbol with which this element is drawn.
 		 */
 		public abstract char getSymbol();
+
+		public abstract Wall.WallKind getWallKind();
 
 		/**
 		 * Please do not call this method too much. Prefer dispatching on
@@ -792,11 +904,6 @@ public interface IMapCell extends com.hgames.rhogue.grid.IMapCell, Serializable 
 		 */
 		public final boolean isVanilla() {
 			return getWallKind() == WallKind.VANILLA;
-		}
-
-		@Override
-		public final FiddledKind getFiddledKind() {
-			return FiddledKind.WALL;
 		}
 
 		/* Convenience implementation */
@@ -822,113 +929,6 @@ public interface IMapCell extends com.hgames.rhogue.grid.IMapCell, Serializable 
 			VANILLA;
 		}
 
-	}
-
-	/**
-	 * @author smelC
-	 */
-	public static final class Chasm extends ChasmOrFloor {
-
-		private static final long serialVersionUID = -6755767215999066871L;
-
-		public Chasm(IAnimate walker) {
-			super(walker);
-		}
-
-		@Override
-		public char toDraw(CellDrawingConfiguration cdc) {
-			if (!cdc.ignoreWalker && walker != null && !Animates.isHidden(walker))
-				return walker.getSymbol();
-			else
-				return Constants.CHASM;
-		}
-
-		@Override
-		public Tile getBGTile() {
-			return Tile.CHASM;
-		}
-
-		@Override
-		public Tile getFGTile() {
-			return walker == null ? null : walker.getTile();
-		}
-
-		@Override
-		public IFGColorProvider getFGColorProvider(CellDrawingConfiguration cdc) {
-			return walker == null || cdc.ignoreWalker ? ChasmColorProvider.INSTANCE : walker;
-		}
-
-		@Override
-		public boolean canPutAnimate(boolean initial, MoverKind movek, boolean engraved) {
-			if (engraved)
-				return false;
-			if (initial) {
-				switch (movek) {
-				case WALKER:
-				case WATERBORN:
-					return false;
-				case FLYER:
-					break;
-				}
-			}
-			return walker == null;
-		}
-
-		@Override
-		public IGuardable getGuardable() {
-			return null;
-		}
-
-		@Override
-		public void increaseBloodSpatter() {
-			/* Nothing to do */
-		}
-
-		@Override
-		public FloorTerrain getLiquidOrPlant() {
-			return null;
-		}
-
-		@Override
-		public /* @Nullable */ TelepathyTrigger telepathyTrigger() {
-			return walker == null ? null : TelepathyTrigger.WALKER;
-		}
-
-		@Override
-		public IMapCell.MapCellKind getMapCellKind() {
-			return IMapCell.MapCellKind.CHASM;
-		}
-
-		@Override
-		public void remove(IAnimate ae, boolean kill) {
-			removeWalker();
-		}
-
-		@Override
-		public void removeWalker() {
-			walker = null;
-		}
-
-		@Override
-		public void addWalker(IAnimate walker_) {
-			if (this.walker != null && walker_ != null) {
-				Global.errLog(Tags.GAME,
-						"Adding an animate element to a chasm cell that already has one. Ignoring the new one.");
-				assert false;
-			}
-			else
-				this.walker = walker_;
-		}
-
-		@Override
-		public final ItemOrTrap getOnFloor() {
-			return null;
-		}
-
-		@Override
-		public DungeonSymbol toRawMapSymbol() {
-			return DungeonSymbol.CHASM;
-		}
 	}
 
 }
