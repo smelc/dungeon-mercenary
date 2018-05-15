@@ -4,7 +4,9 @@ import java.io.Serializable;
 import java.util.EnumSet;
 
 import com.hgames.core.Utils;
+import com.hgames.core.backend.tiles.Tile;
 import com.hgames.core.color.IFGColorProvider;
+import com.hgames.lib.Exceptions;
 
 /**
  * Terrain that is on a {@link com.hgames.core.gridelement.IMapCell.Floor}.
@@ -86,6 +88,31 @@ public class FloorTerrain implements IFGColorProvider, Serializable {
 	private FloorTerrain(Kind kind, int i) {
 		this.kind = kind;
 		this.i = i;
+	}
+
+	public /*@Nullable*/ Tile getTile() {
+		switch (kind) {
+		case BENCH:
+			return Tile.BENCH;
+		case CHASM_NEIGHBOR:
+			return null;
+		case DEEP_WATER:
+			return Tile.WATER_DEEP;
+		case GRASS:
+			return Tile.GRASS;
+		case GRAVAS:
+			return Tile.GRAVAS;
+		case HIGH_GRASS:
+		case LAVA:
+		case MUD:
+			// (MISSING-TILE)
+			return null;
+		case SHALLOW_WATER:
+			return Tile.WATER_SHALLOW;
+		case TOMB:
+			break;
+		}
+		throw Exceptions.newUnmatchedISE(kind);
 	}
 
 	@Override

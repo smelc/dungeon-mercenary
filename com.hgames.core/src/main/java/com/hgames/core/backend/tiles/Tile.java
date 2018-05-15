@@ -13,6 +13,8 @@ public enum Tile {
 	ALTAR,
 	/** Starting arch in DM */
 	ARCH,
+	/** Bench */
+	BENCH,
 	/** Black spider */
 	BLACK_SPIDER,
 	/** Blue knight */
@@ -33,10 +35,16 @@ public enum Tile {
 	ESCAPE,
 	/** Lawful fairy */
 	FAIRY,
+	/** Floors */
+	FLOOR, FLOOR_GREY_VANILLA,
 	/** Ghost */
 	GHOST,
 	/** Goblin */
 	GOBLIN, GOBLIN_ARCHER, GOBLIN_ASSASSIN, GOBLIN_KING, GOBLIN_NECROMANCER,
+	/** Grasses */
+	GRASS, GRASS_GREEN,
+	/** Gravas */
+	GRAVAS,
 	/** Green baby dragon */
 	GREEN_BABY_DRAGON,
 	/** Kobolds */
@@ -63,12 +71,16 @@ public enum Tile {
 	STAIR_DOWN, STAIR_DOWN_GREY, STAIR_UP, STAIR_UP_GREY,
 	/** Statue */
 	STATUE,
+	/** A tomb */
+	TOMB,
 	/** A torch */
 	TORCH,
 	/** A vanilla wall */
 	VANILLA_WALL,
 	/** A vampire */
-	VAMPIRE;
+	VAMPIRE,
+	/** Waters */
+	WATER_DEEP, WATER_SHALLOW;
 
 	/**
 	 * @return Whether this tile is a placeholder for other concrete tiles. Such
@@ -76,12 +88,15 @@ public enum Tile {
 	 */
 	public boolean isThemeDependent() {
 		switch (this) {
+		case FLOOR:
+		case GRASS:
 		case STAIR_DOWN:
 		case STAIR_UP:
 		case VANILLA_WALL:
 			return true;
 		case ALTAR:
 		case ARCH:
+		case BENCH:
 		case BLACK_SPIDER:
 		case BLUE_KNIGHT:
 		case BOOKSHELF_EMPTY:
@@ -95,12 +110,15 @@ public enum Tile {
 		case DEATH_MAGE:
 		case ESCAPE:
 		case FAIRY:
+		case FLOOR_GREY_VANILLA:
 		case GHOST:
 		case GOBLIN:
 		case GOBLIN_ARCHER:
 		case GOBLIN_ASSASSIN:
 		case GOBLIN_KING:
 		case GOBLIN_NECROMANCER:
+		case GRASS_GREEN:
+		case GRAVAS:
 		case GREEN_BABY_DRAGON:
 		case KOBOLD:
 		case KOBOLD_WIZARD:
@@ -109,15 +127,18 @@ public enum Tile {
 		case MUD_GOLEM:
 		case OGRE:
 		case POISON_BLOB:
+		case RACK_SWORD:
 		case RAT:
 		case RED_KNIGHT:
 		case SKELETON:
-			break;
 		case STAIR_DOWN_GREY:
 		case STAIR_UP_GREY:
 		case STATUE:
+		case TOMB:
 		case TORCH:
 		case VAMPIRE:
+		case WATER_DEEP:
+		case WATER_SHALLOW:
 			return false;
 		}
 		throw Exceptions.newUnmatchedISE(this);

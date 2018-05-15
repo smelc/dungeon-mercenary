@@ -147,8 +147,7 @@ public interface IMapCell extends com.hgames.rhogue.grid.IMapCell, Serializable 
 				Global.errLog(Tags.GAME,
 						"Adding an animate element to a chasm cell that already has one. Ignoring the new one.");
 				assert false;
-			}
-			else
+			} else
 				this.walker = walker_;
 		}
 
@@ -427,6 +426,11 @@ public interface IMapCell extends com.hgames.rhogue.grid.IMapCell, Serializable 
 			}
 		}
 
+		@Override
+		public Tile getBGTile() {
+			return Tile.FLOOR;
+		}
+
 		/**
 		 * @return The element below the floor, if any. For example if a creature is
 		 *         buried on this cell, this method returns something.
@@ -484,6 +488,11 @@ public interface IMapCell extends com.hgames.rhogue.grid.IMapCell, Serializable 
 				}
 				throw Utils.newUnmatchedISE(o.getAITKind());
 			}
+		}
+
+		@Override
+		public Tile getFGTile() {
+			return lop == null ? null : lop.getTile();
 		}
 
 		@Override
@@ -809,8 +818,8 @@ public interface IMapCell extends com.hgames.rhogue.grid.IMapCell, Serializable 
 		 */
 		public static enum FloorAttribute {
 			BARREL, /*
-			 * Don't change the order, we rely on Barrel being before Item (see FA-ORDER).
-			 */
+					 * Don't change the order, we rely on Barrel being before Item (see FA-ORDER).
+					 */
 			DOOR, ITEM, ON_FIRE, PASSIVE_TRAP, TRAP
 		}
 
