@@ -1,5 +1,7 @@
 package com.hgames.core.backend.tiles;
 
+import com.hgames.lib.Exceptions;
+
 /**
  * All tiles. Names of members of this enum MUST correspond to entries in
  * {@code tiles_mapping.json}.
@@ -9,18 +11,26 @@ package com.hgames.core.backend.tiles;
 public enum Tile {
 	/** Altar */
 	ALTAR,
+	/** Starting arch in DM */
+	ARCH,
 	/** Black spider */
 	BLACK_SPIDER,
 	/** Blue knight */
 	BLUE_KNIGHT,
+	/** Bookshelves */
+	BOOKSHELF_EMPTY, BOOKSHELF_FILLED,
 	/** Bounty huntress */
 	BOUNTY_HUNTRESS,
 	/** Chaos dog */
 	CHAOS_DOG,
 	/** Chasm */
 	CHASM,
+	/** Chests */
+	CHEST_CLOSED, CHEST_EMPTY, CHEST_FILLED,
 	/** Death mage */
 	DEATH_MAGE,
+	/** Ending stair in DM */
+	ESCAPE,
 	/** Lawful fairy */
 	FAIRY,
 	/** Ghost */
@@ -41,14 +51,75 @@ public enum Tile {
 	OGRE,
 	/** Poison blob */
 	POISON_BLOB,
+	/** A single sword on a rack */
+	RACK_SWORD,
 	/** Rat */
 	RAT,
 	/** Knight */
 	RED_KNIGHT,
 	/** Skeleton */
 	SKELETON,
+	/** Stairs */
+	STAIR_DOWN, STAIR_DOWN_GREY, STAIR_UP, STAIR_UP_GREY,
+	/** Statue */
+	STATUE,
+	/** A torch */
+	TORCH,
 	/** A vanilla wall */
 	VANILLA_WALL,
 	/** A vampire */
-	VAMPIRE,
+	VAMPIRE;
+
+	/**
+	 * @return Whether this tile is a placeholder for other concrete tiles. Such
+	 *         tiles do not need to be mapped to a texture.
+	 */
+	public boolean isThemeDependent() {
+		switch (this) {
+		case STAIR_DOWN:
+		case STAIR_UP:
+		case VANILLA_WALL:
+			return true;
+		case ALTAR:
+		case ARCH:
+		case BLACK_SPIDER:
+		case BLUE_KNIGHT:
+		case BOOKSHELF_EMPTY:
+		case BOOKSHELF_FILLED:
+		case BOUNTY_HUNTRESS:
+		case CHAOS_DOG:
+		case CHASM:
+		case CHEST_CLOSED:
+		case CHEST_EMPTY:
+		case CHEST_FILLED:
+		case DEATH_MAGE:
+		case ESCAPE:
+		case FAIRY:
+		case GHOST:
+		case GOBLIN:
+		case GOBLIN_ARCHER:
+		case GOBLIN_ASSASSIN:
+		case GOBLIN_KING:
+		case GOBLIN_NECROMANCER:
+		case GREEN_BABY_DRAGON:
+		case KOBOLD:
+		case KOBOLD_WIZARD:
+		case LICH:
+		case MASTER_OF_RATS:
+		case MUD_GOLEM:
+		case OGRE:
+		case POISON_BLOB:
+		case RAT:
+		case RED_KNIGHT:
+		case SKELETON:
+			break;
+		case STAIR_DOWN_GREY:
+		case STAIR_UP_GREY:
+		case STATUE:
+		case TORCH:
+		case VAMPIRE:
+			return false;
+		}
+		throw Exceptions.newUnmatchedISE(this);
+	}
 }

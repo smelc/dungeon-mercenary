@@ -1,5 +1,6 @@
 package com.hgames.core.gridelement.wall;
 
+import com.hgames.core.backend.tiles.Tile;
 import com.hgames.core.color.IFGColorProvider;
 import com.hgames.core.grid.Constants;
 import com.hgames.core.gridelement.CellDrawingConfiguration;
@@ -23,6 +24,11 @@ public final class ItemOnRack extends ItemOnWall {
 	}
 
 	@Override
+	public Tile getBGTile() {
+		return Tile.VANILLA_WALL;
+	}
+
+	@Override
 	public IFGColorProvider getFGColorProvider(CellDrawingConfiguration cdc) {
 		return this;
 	}
@@ -30,6 +36,11 @@ public final class ItemOnRack extends ItemOnWall {
 	@Override
 	public IFGColorProvider.FGColorProviderKind getFGColorProviderKind() {
 		return item == null ? FGColorProviderKind.VANILLA_WALL : IFGColorProvider.FGColorProviderKind.ITEM;
+	}
+
+	@Override
+	public Tile getFGTile() {
+		return Tile.RACK_SWORD;
 	}
 
 	@Override

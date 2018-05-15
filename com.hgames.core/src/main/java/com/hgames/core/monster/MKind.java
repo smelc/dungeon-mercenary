@@ -1271,6 +1271,7 @@ public enum MKind implements IMonstersGenerator<MKind, IAnimate>, IMonstersGroup
 		case UNICORN:
 		case URUK_HAI:
 		case WHITE_SPIDER:
+			// (MISSING-TILE)
 			return null;
 		case BLACK_SPIDER:
 			return Tile.BLACK_SPIDER;

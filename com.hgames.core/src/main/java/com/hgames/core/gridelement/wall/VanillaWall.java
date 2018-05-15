@@ -31,6 +31,11 @@ public final class VanillaWall extends IMapCell.Wall {
 	}
 
 	@Override
+	public /* @Nullable */ Tile getFGTile() {
+		return null;
+	}
+
+	@Override
 	public Tile getBGTile() {
 		return Tile.VANILLA_WALL;
 	}

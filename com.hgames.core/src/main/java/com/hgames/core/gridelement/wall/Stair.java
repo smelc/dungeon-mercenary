@@ -1,6 +1,7 @@
 package com.hgames.core.gridelement.wall;
 
 import com.hgames.core.Utils;
+import com.hgames.core.backend.tiles.Tile;
 import com.hgames.core.color.IFGColorProvider;
 import com.hgames.core.grid.Constants;
 import com.hgames.core.gridelement.CellDrawingConfiguration;
@@ -8,6 +9,7 @@ import com.hgames.core.gridelement.IMapCell.Wall;
 import com.hgames.core.level.Level;
 import com.hgames.core.monster.IGuardable;
 import com.hgames.core.title.HTitle;
+import com.hgames.lib.Exceptions;
 import com.hgames.rhogue.generation.map.DungeonSymbol;
 import com.hgames.rhogue.level.ILevelIdentifier;
 import com.hgames.rhogue.level.IntegerLevelIdentifier;
@@ -26,6 +28,11 @@ public final class Stair extends Wall {
 	}
 
 	@Override
+	public Tile getBGTile() {
+		return Tile.VANILLA_WALL;
+	}
+
+	@Override
 	public IFGColorProvider getFGColorProvider(CellDrawingConfiguration cdc) {
 		return this;
 	}
@@ -33,6 +40,21 @@ public final class Stair extends Wall {
 	@Override
 	public IFGColorProvider.FGColorProviderKind getFGColorProviderKind() {
 		return IFGColorProvider.FGColorProviderKind.ITEM;
+	}
+
+	@Override
+	public Tile getFGTile() {
+		switch (stairKind) {
+		case ARCH:
+			return Tile.ARCH;
+		case DOWN:
+			return Tile.STAIR_DOWN;
+		case ESCAPE:
+			return Tile.ESCAPE;
+		case UP:
+			return Tile.STAIR_UP;
+		}
+		throw Exceptions.newUnmatchedISE(stairKind);
 	}
 
 	@Override

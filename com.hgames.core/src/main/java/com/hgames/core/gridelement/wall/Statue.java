@@ -5,6 +5,7 @@ import com.hgames.core.InRightPartElement;
 import com.hgames.core.Positioned;
 import com.hgames.core.animations.ApparitionAnimation;
 import com.hgames.core.animations.IAnimation;
+import com.hgames.core.backend.tiles.Tile;
 import com.hgames.core.color.IFGColorProvider;
 import com.hgames.core.game.Game;
 import com.hgames.core.gridelement.CellDrawingConfiguration;
@@ -76,6 +77,11 @@ public final class Statue extends IMapCell.Wall implements Positioned, Wetable {
 		return animate;
 	}
 
+	@Override
+	public Tile getBGTile() {
+		return Tile.VANILLA_WALL;
+	}
+
 	/**
 	 * @return The description of this statue.
 	 */
@@ -92,6 +98,11 @@ public final class Statue extends IMapCell.Wall implements Positioned, Wetable {
 	public FGColorProviderKind getFGColorProviderKind() {
 		// Makes the statue look white
 		return FGColorProviderKind.VANILLA_WALL;
+	}
+
+	@Override
+	public Tile getFGTile() {
+		return Tile.STATUE;
 	}
 
 	@Override
