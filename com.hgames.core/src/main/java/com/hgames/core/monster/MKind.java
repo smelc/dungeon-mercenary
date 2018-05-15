@@ -71,6 +71,13 @@ public enum MKind implements IMonstersGenerator<MKind, IAnimate>, IMonstersGroup
 		BABY_DRAGON_KINDS[1] = GREEN_BABY_DRAGON;
 	}
 
+	public static final IColor ANIMATED_PURELY_BY_MAGIC_COLOR = RunicKind.LIGHTNING.getColor();
+
+	@Override
+	public void addMay(Collection<MKind> acc) {
+		acc.add(this);
+	}
+
 	public boolean canBleed() {
 		switch (this) {
 		case PINK_ARCHER:
@@ -138,6 +145,16 @@ public enum MKind implements IMonstersGenerator<MKind, IAnimate>, IMonstersGroup
 			return false;
 		}
 		throw Utils.newUnmatchedISE(this);
+	}
+
+	@Override
+	public void generate(IMonstersFactory<MKind, IAnimate> factory, IRNG rng, Collection<IAnimate> acc) {
+		acc.add(factory.create(this));
+	}
+
+	@Override
+	public void generate(IMonstersFactory<MKind, IAnimate> factory, IRNG rng, Collection<IAnimate> acc, int size) {
+		acc.add(factory.create(this));
 	}
 
 	public Team getDefaultTeam() {
@@ -430,6 +447,77 @@ public enum MKind implements IMonstersGenerator<MKind, IAnimate>, IMonstersGroup
 		throw Utils.newUnmatchedISE(this);
 	}
 
+	public ImpossibleSlithing getSlithingImpossibility() {
+		switch (this) {
+		case WHITE_GHOST:
+		case POISON_WORM:
+		case TOTEM_FURY:
+		case TOTEM_REGENERATION:
+		case TOTEM_SLOWNESS:
+		case TOTEM_HASTE:
+		case TOTEM_TOUGHNESS:
+		case SPIDER_EGG:
+			return ImpossibleSlithing.NO_THROAT;
+		case RAT:
+		case BLACK_SPIDER:
+		case GREEN_SPIDER:
+		case PINK_SPIDER:
+		case WHITE_SPIDER:
+			return ImpossibleSlithing.TOO_SMALL;
+		case CERBERUS:
+		case MOTHER_OF_SPIDERS:
+		case BLUE_DRAGON:
+		case GREEN_DRAGON:
+		case BLACK_DRAGON:
+		case RED_DRAGON:
+		case GOLD_DRAGON:
+		case MUD_GOLEM:
+		case OGRE:
+		case OGRE_ARTILLERYMAN:
+		case OGRE_SHAMAN:
+		case TROLL:
+		case MOUNTAIN_TROLL:
+			return ImpossibleSlithing.TOO_TALL;
+		case PINK_ARCHER:
+		case DEATH_MAGE:
+		case BLUE_BABY_DRAGON:
+		case GREEN_BABY_DRAGON:
+		case CHAOS_DANCER:
+		case CHAOS_DOG:
+		case CHAOS_DWARF_HANDGUNNER:
+		case CHAOS_FAIRY:
+		case FAIRY:
+		case GARGOYLE:
+		case GHOUL:
+		case GOBLIN:
+		case GOBLIN_ARCHER:
+		case GOBLIN_ASSASSIN:
+		case GOBLIN_KING:
+		case GOBLIN_MECHANIC:
+		case GOBLIN_NECROMANCER:
+		case GOBLIN_NINJA:
+		case GOBLIN_QUEEN:
+		case KNIGHT:
+		case BLUE_KNIGHT:
+		case KOBOLD:
+		case KOBOLD_WIZARD:
+		case BOUNTY_HUNTRESS:
+		case LICH:
+		case MASTER_OF_RATS:
+		case ORC:
+		case ORC_CROSSBOWMAN:
+		case ORC_SHAMAN:
+		case ORC_WITCH:
+		case PLAYER:
+		case SKELETON:
+		case UNICORN:
+		case YOUNG_VAMPIRE:
+		case URUK_HAI:
+			return null;
+		}
+		throw Utils.newUnmatchedISE(this);
+	}
+
 	/**
 	 * @return The symbol to display for this kind.
 	 */
@@ -531,77 +619,6 @@ public enum MKind implements IMonstersGenerator<MKind, IAnimate>, IMonstersGroup
 			return '•'; // doesn't render :-( 'ѳ';
 		case POISON_WORM:
 			return 'w';
-		}
-		throw Utils.newUnmatchedISE(this);
-	}
-
-	public ImpossibleSlithing getSlithingImpossibility() {
-		switch (this) {
-		case WHITE_GHOST:
-		case POISON_WORM:
-		case TOTEM_FURY:
-		case TOTEM_REGENERATION:
-		case TOTEM_SLOWNESS:
-		case TOTEM_HASTE:
-		case TOTEM_TOUGHNESS:
-		case SPIDER_EGG:
-			return ImpossibleSlithing.NO_THROAT;
-		case RAT:
-		case BLACK_SPIDER:
-		case GREEN_SPIDER:
-		case PINK_SPIDER:
-		case WHITE_SPIDER:
-			return ImpossibleSlithing.TOO_SMALL;
-		case CERBERUS:
-		case MOTHER_OF_SPIDERS:
-		case BLUE_DRAGON:
-		case GREEN_DRAGON:
-		case BLACK_DRAGON:
-		case RED_DRAGON:
-		case GOLD_DRAGON:
-		case MUD_GOLEM:
-		case OGRE:
-		case OGRE_ARTILLERYMAN:
-		case OGRE_SHAMAN:
-		case TROLL:
-		case MOUNTAIN_TROLL:
-			return ImpossibleSlithing.TOO_TALL;
-		case PINK_ARCHER:
-		case DEATH_MAGE:
-		case BLUE_BABY_DRAGON:
-		case GREEN_BABY_DRAGON:
-		case CHAOS_DANCER:
-		case CHAOS_DOG:
-		case CHAOS_DWARF_HANDGUNNER:
-		case CHAOS_FAIRY:
-		case FAIRY:
-		case GARGOYLE:
-		case GHOUL:
-		case GOBLIN:
-		case GOBLIN_ARCHER:
-		case GOBLIN_ASSASSIN:
-		case GOBLIN_KING:
-		case GOBLIN_MECHANIC:
-		case GOBLIN_NECROMANCER:
-		case GOBLIN_NINJA:
-		case GOBLIN_QUEEN:
-		case KNIGHT:
-		case BLUE_KNIGHT:
-		case KOBOLD:
-		case KOBOLD_WIZARD:
-		case BOUNTY_HUNTRESS:
-		case LICH:
-		case MASTER_OF_RATS:
-		case ORC:
-		case ORC_CROSSBOWMAN:
-		case ORC_SHAMAN:
-		case ORC_WITCH:
-		case PLAYER:
-		case SKELETON:
-		case UNICORN:
-		case YOUNG_VAMPIRE:
-		case URUK_HAI:
-			return null;
 		}
 		throw Utils.newUnmatchedISE(this);
 	}
@@ -849,6 +866,11 @@ public enum MKind implements IMonstersGenerator<MKind, IAnimate>, IMonstersGroup
 		return getGroupKind() == GroupKind.OGRE_GROUP;
 	}
 
+	@Override
+	public boolean may(MKind u) {
+		return this == u;
+	}
+
 	/** @return The change of being a prisoner. 0 if cannot be one. */
 	public int prisonerWeight() {
 		switch (this) {
@@ -1064,6 +1086,79 @@ public enum MKind implements IMonstersGenerator<MKind, IAnimate>, IMonstersGroup
 		case YOUNG_VAMPIRE:
 		case POISON_WORM:
 			return null;
+		}
+		throw Utils.newUnmatchedISE(this);
+	}
+
+	public /* @Nullable */ FMKind toFlyingKind() {
+		switch (this) {
+		case PINK_ARCHER:
+		case CERBERUS:
+		case BLUE_BABY_DRAGON:
+		case CHAOS_DANCER:
+		case CHAOS_DOG:
+		case CHAOS_DWARF_HANDGUNNER:
+		case DEATH_MAGE:
+		case GOBLIN:
+		case GOBLIN_ARCHER:
+		case GOBLIN_ASSASSIN:
+		case GOBLIN_KING:
+		case GOBLIN_MECHANIC:
+		case GOBLIN_NECROMANCER:
+		case GOBLIN_NINJA:
+		case GOBLIN_QUEEN:
+		case GREEN_BABY_DRAGON:
+		case GHOUL:
+		case KNIGHT:
+		case BLUE_KNIGHT:
+		case KOBOLD:
+		case KOBOLD_WIZARD:
+		case BOUNTY_HUNTRESS:
+		case MUD_GOLEM:
+		case LICH:
+		case OGRE:
+		case OGRE_ARTILLERYMAN:
+		case OGRE_SHAMAN:
+		case ORC:
+		case ORC_CROSSBOWMAN:
+		case ORC_SHAMAN:
+		case ORC_WITCH:
+		case PLAYER:
+		case RAT:
+		case MASTER_OF_RATS:
+		case SKELETON:
+		case BLACK_SPIDER:
+		case GREEN_SPIDER:
+		case MOTHER_OF_SPIDERS:
+		case PINK_SPIDER:
+		case SPIDER_EGG:
+		case WHITE_SPIDER:
+		case TOTEM_FURY:
+		case TOTEM_REGENERATION:
+		case TOTEM_SLOWNESS:
+		case TOTEM_HASTE:
+		case TOTEM_TOUGHNESS:
+		case TROLL:
+		case MOUNTAIN_TROLL:
+		case UNICORN:
+		case URUK_HAI:
+		case YOUNG_VAMPIRE:
+		case POISON_WORM:
+			return null;
+		case GARGOYLE:
+			return FMKind.GARGOYLE;
+		case WHITE_GHOST:
+			return FMKind.WHITE_GHOST;
+		case CHAOS_FAIRY:
+			return FMKind.CHAOS_FAIRY;
+		case FAIRY:
+			return FMKind.FAIRY;
+		case BLUE_DRAGON:
+		case GREEN_DRAGON:
+		case BLACK_DRAGON:
+		case RED_DRAGON:
+		case GOLD_DRAGON:
+			return FMKind.DRAGON;
 		}
 		throw Utils.newUnmatchedISE(this);
 	}
@@ -1302,80 +1397,7 @@ public enum MKind implements IMonstersGenerator<MKind, IAnimate>, IMonstersGroup
 		throw Exceptions.newUnmatchedISE(this);
 	}
 
-	public /* @Nullable */ FMKind toFlyingKind() {
-		switch (this) {
-		case PINK_ARCHER:
-		case CERBERUS:
-		case BLUE_BABY_DRAGON:
-		case CHAOS_DANCER:
-		case CHAOS_DOG:
-		case CHAOS_DWARF_HANDGUNNER:
-		case DEATH_MAGE:
-		case GOBLIN:
-		case GOBLIN_ARCHER:
-		case GOBLIN_ASSASSIN:
-		case GOBLIN_KING:
-		case GOBLIN_MECHANIC:
-		case GOBLIN_NECROMANCER:
-		case GOBLIN_NINJA:
-		case GOBLIN_QUEEN:
-		case GREEN_BABY_DRAGON:
-		case GHOUL:
-		case KNIGHT:
-		case BLUE_KNIGHT:
-		case KOBOLD:
-		case KOBOLD_WIZARD:
-		case BOUNTY_HUNTRESS:
-		case MUD_GOLEM:
-		case LICH:
-		case OGRE:
-		case OGRE_ARTILLERYMAN:
-		case OGRE_SHAMAN:
-		case ORC:
-		case ORC_CROSSBOWMAN:
-		case ORC_SHAMAN:
-		case ORC_WITCH:
-		case PLAYER:
-		case RAT:
-		case MASTER_OF_RATS:
-		case SKELETON:
-		case BLACK_SPIDER:
-		case GREEN_SPIDER:
-		case MOTHER_OF_SPIDERS:
-		case PINK_SPIDER:
-		case SPIDER_EGG:
-		case WHITE_SPIDER:
-		case TOTEM_FURY:
-		case TOTEM_REGENERATION:
-		case TOTEM_SLOWNESS:
-		case TOTEM_HASTE:
-		case TOTEM_TOUGHNESS:
-		case TROLL:
-		case MOUNTAIN_TROLL:
-		case UNICORN:
-		case URUK_HAI:
-		case YOUNG_VAMPIRE:
-		case POISON_WORM:
-			return null;
-		case GARGOYLE:
-			return FMKind.GARGOYLE;
-		case WHITE_GHOST:
-			return FMKind.WHITE_GHOST;
-		case CHAOS_FAIRY:
-			return FMKind.CHAOS_FAIRY;
-		case FAIRY:
-			return FMKind.FAIRY;
-		case BLUE_DRAGON:
-		case GREEN_DRAGON:
-		case BLACK_DRAGON:
-		case RED_DRAGON:
-		case GOLD_DRAGON:
-			return FMKind.DRAGON;
-		}
-		throw Utils.newUnmatchedISE(this);
-	}
-
-	public static final IColor ANIMATED_PURELY_BY_MAGIC_COLOR = RunicKind.LIGHTNING.getColor();
+	// Implementation of IMonstersGenerator
 
 	/**
 	 * @return A list without doublons (not a to have allocation-less iteration).
@@ -1387,6 +1409,8 @@ public enum MKind implements IMonstersGenerator<MKind, IAnimate>, IMonstersGroup
 				result.add(mk);
 		return result;
 	}
+
+	// Implementation of MonstersGroupGenerator
 
 	/**
 	 * @param rng
@@ -1425,29 +1449,5 @@ public enum MKind implements IMonstersGenerator<MKind, IAnimate>, IMonstersGroup
 	@SuppressWarnings("hiding")
 	public static enum FMKind {
 		DRAGON, CHAOS_FAIRY, FAIRY, GARGOYLE, WHITE_GHOST;
-	}
-
-	// Implementation of IMonstersGenerator
-
-	@Override
-	public void generate(IMonstersFactory<MKind, IAnimate> factory, IRNG rng, Collection<IAnimate> acc, int size) {
-		acc.add(factory.create(this));
-	}
-
-	// Implementation of MonstersGroupGenerator
-
-	@Override
-	public void generate(IMonstersFactory<MKind, IAnimate> factory, IRNG rng, Collection<IAnimate> acc) {
-		acc.add(factory.create(this));
-	}
-
-	@Override
-	public void addMay(Collection<MKind> acc) {
-		acc.add(this);
-	}
-
-	@Override
-	public boolean may(MKind u) {
-		return this == u;
 	}
 }

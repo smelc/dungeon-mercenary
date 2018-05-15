@@ -34,34 +34,34 @@ import squidpony.squidmath.Coord;
  */
 public final class Animate implements IAnimate {
 
-	protected final IRace race;
-	/* non-null iff a player */
-	protected String name;
-	/* Can be unfinalized for polymorphism */
-	protected final MKind mkind;
-
-	protected int x;
-	protected int y;
-
-	protected int health;
-	protected int fullHealth;
-
-	protected int delayModifier = 0;
-
-	protected Team team;
-
 	/**
 	 * Used even for players. We record the (presumed) target of a player in there,
 	 * so that allies of players can use it.
 	 */
 	protected final AI ai;
 	protected final /* @Nullable */Attributes attrs;
+	protected int delayModifier = 0;
 
+	protected int fullHealth;
 	protected/* @Nullable */IGroup group;
 
+	protected int health;
 	protected IInventory inventory;
 
 	protected Level<?, ?> level;
+
+	/* Can be unfinalized for polymorphism */
+	protected final MKind mkind;
+
+	/* non-null iff a player */
+	protected String name;
+	protected final IRace race;
+
+	protected Team team;
+
+	protected int x;
+
+	protected int y;
 
 	private static final long serialVersionUID = -8298592408501369825L;
 
@@ -87,23 +87,92 @@ public final class Animate implements IAnimate {
 	}
 
 	@Override
-	public IRace getRace() {
-		return race;
+	public void dealDamage(int amount, boolean useProtectionIfAny) {
+		if (amount < 0)
+			Global.errLog(Tags.COMBAT, "Dealing a negative amount of damages: " + amount + ". Weird, but doing it.");
+		final ProtectionEffect pe = useProtectionIfAny ? attrs.getProtectionEffect() : null;
+		if (pe == null)
+			this.health -= amount;
+		else {
+			final int absorb = pe.getAbsorb();
+			final int reduction = Math.min(amount, absorb);
+			pe.addToAbsorb(-reduction);
+			if (pe.shouldBeRemoved())
+				attrs.removeEffect(EffectKind.PROTECTION);
+			this.health -= (amount - reduction);
+		}
 	}
 
 	@Override
-	public boolean hasCoord() {
-		return level != null && level.grid.isInGrid(x, y);
+	public boolean ensureCoord(int ensuredX, int ensuredY) {
+		final boolean result = this.x == ensuredX && this.y == ensuredY;
+		setX(ensuredX);
+		setY(ensuredY);
+		return result;
 	}
 
 	@Override
-	public boolean hasGroup() {
-		return group != null;
+	public boolean ensureLevel(Level<?, ?> l) {
+		final boolean result = this.level == l;
+		this.level = l;
+		return result;
 	}
 
 	@Override
-	public final boolean hasLevel() {
-		return level != null;
+	public AI getAI() {
+		return ai;
+	}
+
+	@Override
+	public final AITKind getAITKind() {
+		return AITKind.ANIMATE;
+	}
+
+	@Override
+	public final AttackerKind getAttackerKind() {
+		return AttackerKind.ANIMATE_ELEMENT;
+	}
+
+	@Override
+	public Attributes getAttributes() {
+		return attrs;
+	}
+
+	@Override
+	public int getDelay() {
+		return race.getDelay() + delayModifier;
+	}
+
+	@Override
+	public final IFGColorProvider.FGColorProviderKind getFGColorProviderKind() {
+		return IFGColorProvider.FGColorProviderKind.ANIMATE;
+	}
+
+	@Override
+	public int getFullHealth() {
+		return fullHealth;
+	}
+
+	@Override
+	public/* @Nullable */IGroup getGroup() {
+		return group;
+	}
+
+	@Override
+	public int getHealth() {
+		return health;
+	}
+
+	@Override
+	public int getHealthAndProtection() {
+		final ProtectionEffect pe = attrs.getProtectionEffect();
+		// Math.max is a defense
+		return getHealth() + (pe == null ? 0 : Math.max(0, pe.getAbsorb()));
+	}
+
+	@Override
+	public IInventory getInventory() {
+		return inventory;
 	}
 
 	@Override
@@ -112,8 +181,35 @@ public final class Animate implements IAnimate {
 	}
 
 	@Override
+	public /* @Nullable */ IColor getLightColor() {
+		final AnimateLightSourceKind alsk = getLightSourceKind(true);
+		return alsk == null ? null : alsk.getColor();
+	}
+
+	@Override
+	public int getLightIntensity() {
+		final AnimateLightSourceKind alsk = getLightSourceKind(true);
+		return alsk == null ? 0 : alsk.getIntensity();
+	}
+
+	@Override
+	public LightSourceKind getLightSourceKind() {
+		return LightSourceKind.ANIMATE;
+	}
+
+	@Override
 	public MKind getMonsterKind() {
 		return mkind;
+	}
+
+	@Override
+	public final MovableKind getMovableKind() {
+		return MovableKind.ANIMATE;
+	}
+
+	@Override
+	public String getName() {
+		return name;
 	}
 
 	@Override
@@ -159,6 +255,114 @@ public final class Animate implements IAnimate {
 		}
 
 		return rangedAttacksArity == 0 ? 1 : Math.max(1, rangedAttacksDistanceSum / rangedAttacksArity);
+	}
+
+	@Override
+	public IRace getRace() {
+		return race;
+	}
+
+	@Override
+	public final RightPartKind getRightPartKind() {
+		return RightPartKind.ANIMATE_ELEMENT;
+	}
+
+	@Override
+	public double getSightDistance() {
+		final double base = race.getSightDistance();
+		return base + (inventory == null ? 0 : (inventory.getSight() * RingKind.SIGHT_MULTIPLIER));
+	}
+
+	@Override
+	public /* @Nullable */ IColor getStaticLightColor() {
+		final AnimateLightSourceKind alsk = getLightSourceKind(false);
+		return alsk == null ? null : alsk.getColor();
+	}
+
+	@Override
+	public char getSymbol() {
+		return isDead() ? Constants.CORPSE : mkind.getSymbol();
+	}
+
+	@Override
+	public Team getTeam() {
+		return team;
+	}
+
+	@Override
+	public final int getThrowCastDistance() {
+		return (int) Math.ceil(getSightDistance());
+	}
+
+	@Override
+	public Tile getTile() {
+		return mkind.toTile();
+	}
+
+	@Override
+	public int getX() {
+		return x;
+	}
+
+	@Override
+	public int getY() {
+		return y;
+	}
+
+	@Override
+	public boolean hasAttributes() {
+		return attrs != null;
+	}
+
+	@Override
+	public boolean hasCoord() {
+		return level != null && level.grid.isInGrid(x, y);
+	}
+
+	@Override
+	public boolean hasGroup() {
+		return group != null;
+	}
+
+	@Override
+	public final boolean hasLevel() {
+		return level != null;
+	}
+
+	@Override
+	public final boolean isAt(Coord c) {
+		return x == c.x && y == c.y;
+	}
+
+	@Override
+	public boolean isDead() {
+		return health <= 0;
+	}
+
+	@Override
+	public boolean isImmuneTo(RunicKind rk, boolean considerDynamics) {
+		switch (rk) {
+		case POISON:
+			if (considerDynamics && attrs != null && attrs.hasEffect(EffectKind.POISON_IMMUNE))
+				return true;
+			if (mkind.isAnimatedPurelyByMagic())
+				return true;
+			break;
+		case QUIETUS:
+		case VAMPIRISM:
+			if (mkind.isAnimatedPurelyByMagic())
+				return true;
+			break;
+		case DRAGON_SLAYING:
+		case FORCE:
+		case LIGHTNING:
+		case ORC_N_GOBS_N_TROLLS_SLAYING:
+		case PARALYSIS:
+		case UNDEAD_SLAYING:
+		case VANILLA:
+			break;
+		}
+		return getRace().isImmuneTo(rk);
 	}
 
 	@Override
@@ -264,50 +468,13 @@ public final class Animate implements IAnimate {
 	}
 
 	@Override
-	public int getDelay() {
-		return race.getDelay() + delayModifier;
+	public boolean isPlayer() {
+		return mkind == MKind.PLAYER;
 	}
 
 	@Override
-	public double getSightDistance() {
-		final double base = race.getSightDistance();
-		return base + (inventory == null ? 0 : (inventory.getSight() * RingKind.SIGHT_MULTIPLIER));
-	}
-
-	@Override
-	public final int getThrowCastDistance() {
-		return (int) Math.ceil(getSightDistance());
-	}
-
-	@Override
-	public Tile getTile() {
-		return mkind.toTile();
-	}
-
-	@Override
-	public int getX() {
-		return x;
-	}
-
-	@Override
-	public int getY() {
-		return y;
-	}
-
-	@Override
-	public boolean hasAttributes() {
-		return attrs != null;
-	}
-
-	@Override
-	public final Coord toCoord() {
-		return Coord.get(getX(), getY());
-	}
-
-	@Override
-	public void setXY(int x, int y) {
-		this.x = x;
-		this.y = y;
+	public final void kill() {
+		this.health = 0;
 	}
 
 	@Override
@@ -317,141 +484,13 @@ public final class Animate implements IAnimate {
 	}
 
 	@Override
-	public boolean setX(int x) {
-		this.x = x;
-		return true;
-	}
-
-	@Override
-	public boolean setY(int y) {
-		this.y = y;
-		return true;
-	}
-
-	@Override
-	public boolean ensureCoord(int ensuredX, int ensuredY) {
-		final boolean result = this.x == ensuredX && this.y == ensuredY;
-		setX(ensuredX);
-		setY(ensuredY);
-		return result;
-	}
-
-	@Override
-	public void setLevel(Level<?, ?> level) {
-		this.level = level;
-	}
-
-	@Override
-	public boolean ensureLevel(Level<?, ?> l) {
-		final boolean result = this.level == l;
-		this.level = l;
-		return result;
-	}
-
-	@Override
-	public boolean isPlayer() {
-		return mkind == MKind.PLAYER;
-	}
-
-	@Override
-	public int getHealth() {
-		return health;
-	}
-
-	@Override
-	public int getHealthAndProtection() {
-		final ProtectionEffect pe = attrs.getProtectionEffect();
-		// Math.max is a defense
-		return getHealth() + (pe == null ? 0 : Math.max(0, pe.getAbsorb()));
-	}
-
-	@Override
-	public int getFullHealth() {
-		return fullHealth;
-	}
-
-	@Override
-	public /* @Nullable */ IColor getStaticLightColor() {
-		final AnimateLightSourceKind alsk = getLightSourceKind(false);
-		return alsk == null ? null : alsk.getColor();
-	}
-
-	@Override
-	public /* @Nullable */ IColor getLightColor() {
-		final AnimateLightSourceKind alsk = getLightSourceKind(true);
-		return alsk == null ? null : alsk.getColor();
-	}
-
-	@Override
-	public int getLightIntensity() {
-		final AnimateLightSourceKind alsk = getLightSourceKind(true);
-		return alsk == null ? 0 : alsk.getIntensity();
-	}
-
-	@Override
-	public LightSourceKind getLightSourceKind() {
-		return LightSourceKind.ANIMATE;
-	}
-
-	@Override
-	public final boolean isAt(Coord c) {
-		return x == c.x && y == c.y;
-	}
-
-	@Override
-	public boolean isDead() {
-		return health <= 0;
-	}
-
-	@Override
-	public boolean isImmuneTo(RunicKind rk, boolean considerDynamics) {
-		switch (rk) {
-		case POISON:
-			if (considerDynamics && attrs != null && attrs.hasEffect(EffectKind.POISON_IMMUNE))
-				return true;
-			if (mkind.isAnimatedPurelyByMagic())
-				return true;
-			break;
-		case QUIETUS:
-		case VAMPIRISM:
-			if (mkind.isAnimatedPurelyByMagic())
-				return true;
-			break;
-		case DRAGON_SLAYING:
-		case FORCE:
-		case LIGHTNING:
-		case ORC_N_GOBS_N_TROLLS_SLAYING:
-		case PARALYSIS:
-		case UNDEAD_SLAYING:
-		case VANILLA:
-			break;
-		}
-		return getRace().isImmuneTo(rk);
-	}
-
-	@Override
-	public final AITKind getAITKind() {
-		return AITKind.ANIMATE;
-	}
-
-	@Override
-	public char getSymbol() {
-		return isDead() ? Constants.CORPSE : mkind.getSymbol();
-	}
-
-	@Override
-	public Team getTeam() {
-		return team;
-	}
-
-	@Override
-	public/* @Nullable */IGroup getGroup() {
-		return group;
-	}
-
-	@Override
 	public void setFullHealth(int fh) {
 		this.fullHealth = fh;
+	}
+
+	@Override
+	public void setGroup(IGroup group) {
+		this.group = group;
 	}
 
 	@Override
@@ -466,25 +505,14 @@ public final class Animate implements IAnimate {
 	}
 
 	@Override
-	public void dealDamage(int amount, boolean useProtectionIfAny) {
-		if (amount < 0)
-			Global.errLog(Tags.COMBAT, "Dealing a negative amount of damages: " + amount + ". Weird, but doing it.");
-		final ProtectionEffect pe = useProtectionIfAny ? attrs.getProtectionEffect() : null;
-		if (pe == null)
-			this.health -= amount;
-		else {
-			final int absorb = pe.getAbsorb();
-			final int reduction = Math.min(amount, absorb);
-			pe.addToAbsorb(-reduction);
-			if (pe.shouldBeRemoved())
-				attrs.removeEffect(EffectKind.PROTECTION);
-			this.health -= (amount - reduction);
-		}
+	public void setInventory(IInventory i) {
+		assert i != null;
+		this.inventory = i;
 	}
 
 	@Override
-	public void setGroup(IGroup group) {
-		this.group = group;
+	public void setLevel(Level<?, ?> level) {
+		this.level = level;
 	}
 
 	@Override
@@ -493,44 +521,26 @@ public final class Animate implements IAnimate {
 	}
 
 	@Override
-	public final void kill() {
-		this.health = 0;
+	public boolean setX(int x) {
+		this.x = x;
+		return true;
 	}
 
 	@Override
-	public AI getAI() {
-		return ai;
+	public void setXY(int x, int y) {
+		this.x = x;
+		this.y = y;
 	}
 
 	@Override
-	public Attributes getAttributes() {
-		return attrs;
+	public boolean setY(int y) {
+		this.y = y;
+		return true;
 	}
 
 	@Override
-	public IInventory getInventory() {
-		return inventory;
-	}
-
-	@Override
-	public void setInventory(IInventory i) {
-		assert i != null;
-		this.inventory = i;
-	}
-
-	@Override
-	public boolean triggersTelepathy() {
-		return !isDead() && getMonsterKind() != MKind.PLAYER;
-	}
-
-	@Override
-	public final AttackerKind getAttackerKind() {
-		return AttackerKind.ANIMATE_ELEMENT;
-	}
-
-	@Override
-	public final IFGColorProvider.FGColorProviderKind getFGColorProviderKind() {
-		return IFGColorProvider.FGColorProviderKind.ANIMATE;
+	public final Coord toCoord() {
+		return Coord.get(getX(), getY());
 	}
 
 	@Override
@@ -541,21 +551,6 @@ public final class Animate implements IAnimate {
 	@Override
 	public/* @Nullable */IGuardable toIGuardable() {
 		return isDead() ? IGuardable.GUARDABLE_CORPSE : null;
-	}
-
-	@Override
-	public final RightPartKind getRightPartKind() {
-		return RightPartKind.ANIMATE_ELEMENT;
-	}
-
-	@Override
-	public final MovableKind getMovableKind() {
-		return MovableKind.ANIMATE;
-	}
-
-	@Override
-	public String getName() {
-		return name;
 	}
 
 	@Override
@@ -583,6 +578,11 @@ public final class Animate implements IAnimate {
 		}
 		result.append(Integer.toHexString(hashCode()));
 		return result.toString();
+	}
+
+	@Override
+	public boolean triggersTelepathy() {
+		return !isDead() && getMonsterKind() != MKind.PLAYER;
 	}
 
 	private /* @Nullable */ AnimateLightSourceKind getLightSourceKind(boolean considerNegation) {

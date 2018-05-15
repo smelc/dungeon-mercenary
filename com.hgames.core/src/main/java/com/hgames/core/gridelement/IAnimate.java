@@ -30,19 +30,31 @@ public interface IAnimate extends InRightPartElement, IAttacker, AnimateOrItemOr
 		IGuardableProvider, Movable, com.hgames.rhogue.animate.IAnimate, HLightSource {
 
 	/**
-	 * Sets {@code this}' coordinates.
+	 * Prefer using
+	 * {@link com.hgames.core.attack.IAttackSolver.Skeleton#doDamages(IAttacker, IAnimate, int, boolean)}
+	 * . This method does not log to the info panel the effect of protection (which
+	 * is intended, just note it).
 	 * 
-	 * @param x
-	 * @param y
+	 * @param amount
+	 * @param useProtectionIfAny
 	 */
-	public void setXY(int x, int y);
-
-	public String getName();
+	public void dealDamage(int amount, boolean useProtectionIfAny);
 
 	/**
-	 * @return This' elements race.
+	 * Sets the level to {@code level}
+	 * 
+	 * @param level
+	 * @return Whether {@code this}' level was {@code level} already.
 	 */
-	public IRace getRace();
+	public boolean ensureLevel(Level<?, ?> level);
+
+	/** @return The AI state of {@code this}. */
+	public AI getAI();
+
+	/**
+	 * @return {@code this}' attributes.
+	 */
+	public Attributes getAttributes();
 
 	/**
 	 * @return The delay with which to schedule this element. A small delay means a
@@ -51,14 +63,14 @@ public interface IAnimate extends InRightPartElement, IAttacker, AnimateOrItemOr
 	public int getDelay();
 
 	/**
-	 * @return The sigh distance, sight rings being considered.
+	 * @return The maximum health that {@code this} can have.
 	 */
-	public double getSightDistance();
+	public int getFullHealth();
 
-	public Tile getTile();
-
-	/** @return The maximum distance to throw something to or cast a spell to */
-	public int getThrowCastDistance();
+	/**
+	 * @return The group to which {@code this} belongs. Or {@code null} if none.
+	 */
+	public/* @Nullable */IGroup getGroup();
 
 	/**
 	 * @return This element's health.
@@ -72,13 +84,51 @@ public interface IAnimate extends InRightPartElement, IAttacker, AnimateOrItemOr
 	public int getHealthAndProtection();
 
 	/**
-	 * @return The maximum health that {@code this} can have.
+	 * @return The inventory of this creature if none.
 	 */
-	public int getFullHealth();
+	public IInventory getInventory();
+
+	/**
+	 * The level of this element. {@code null} only when initializing or when
+	 * changing level.
+	 */
+	@Override
+	public /* @Nullable */ Level<?, ?> getLevel();
+
+	public MKind getMonsterKind();
+
+	public String getName();
+
+	public int getPreferredAttackDistance();
+
+	/**
+	 * @return This' elements race.
+	 */
+	public IRace getRace();
+
+	/**
+	 * @return The sigh distance, sight rings being considered.
+	 */
+	public double getSightDistance();
+
+	/**
+	 * @return The symbol with which this element is drawn.
+	 */
+	public char getSymbol();
+
+	/** @return The maximum distance to throw something to or cast a spell to */
+	public int getThrowCastDistance();
+
+	public Tile getTile();
 
 	public boolean hasAttributes();
 
 	public boolean hasCoord();
+
+	/** @return Whether {@link #getGroup()} is non null */
+	public boolean hasGroup();
+
+	public boolean hasLevel();
 
 	public boolean isAt(Coord c);
 
@@ -92,35 +142,6 @@ public interface IAnimate extends InRightPartElement, IAttacker, AnimateOrItemOr
 	public boolean isImmuneTo(RunicKind rk, boolean considerDynamics);
 
 	/**
-	 * @return The symbol with which this element is drawn.
-	 */
-	public char getSymbol();
-
-	/** @return Whether {@link #getGroup()} is non null */
-	public boolean hasGroup();
-
-	public boolean hasLevel();
-
-	/**
-	 * The level of this element. {@code null} only when initializing or when
-	 * changing level.
-	 */
-	@Override
-	public /* @Nullable */ Level<?, ?> getLevel();
-
-	/**
-	 * @return The group to which {@code this} belongs. Or {@code null} if none.
-	 */
-	public/* @Nullable */IGroup getGroup();
-
-	/** @return The AI state of {@code this}. */
-	public AI getAI();
-
-	public MKind getMonsterKind();
-
-	public int getPreferredAttackDistance();
-
-	/**
 	 * @return Whether this monster is a contact fighter. This means that it'll try
 	 *         to close the distance to its target and do a contact attack when
 	 *         adjacent to its target (after having exhausted its adjacency spells,
@@ -129,10 +150,20 @@ public interface IAnimate extends InRightPartElement, IAttacker, AnimateOrItemOr
 	public boolean isMostlyContactFighter();
 
 	/**
+	 * Sets this element's health to {@code 0}.
+	 */
+	public void kill();
+
+	/**
 	 * @param fh
 	 *            The new full health
 	 */
 	public void setFullHealth(int fh);
+
+	/**
+	 * @param group
+	 */
+	public void setGroup(IGroup group);
 
 	/**
 	 * Prefer using {@link #dealDamage(int, boolean)}.
@@ -142,51 +173,20 @@ public interface IAnimate extends InRightPartElement, IAttacker, AnimateOrItemOr
 	 */
 	public void setHealth(int h);
 
-	/**
-	 * Prefer using
-	 * {@link com.hgames.core.attack.IAttackSolver.Skeleton#doDamages(IAttacker, IAnimate, int, boolean)}
-	 * . This method does not log to the info panel the effect of protection (which
-	 * is intended, just note it).
-	 * 
-	 * @param amount
-	 * @param useProtectionIfAny
-	 */
-	public void dealDamage(int amount, boolean useProtectionIfAny);
-
-	/**
-	 * @param group
-	 */
-	public void setGroup(IGroup group);
-
-	public void setTeam(Team team);
-
-	/**
-	 * Sets this element's health to {@code 0}.
-	 */
-	public void kill();
-
-	/**
-	 * @return The inventory of this creature if none.
-	 */
-	public IInventory getInventory();
-
 	public void setInventory(IInventory i);
 
 	public void setLevel(Level<?, ?> level);
 
+	public void setTeam(Team team);
+
 	/**
-	 * Sets the level to {@code level}
+	 * Sets {@code this}' coordinates.
 	 * 
-	 * @param level
-	 * @return Whether {@code this}' level was {@code level} already.
+	 * @param x
+	 * @param y
 	 */
-	public boolean ensureLevel(Level<?, ?> level);
+	public void setXY(int x, int y);
 
 	public boolean triggersTelepathy();
-
-	/**
-	 * @return {@code this}' attributes.
-	 */
-	public Attributes getAttributes();
 
 }
