@@ -62,136 +62,8 @@ public final class Statue extends IMapCell.Wall implements Positioned, Wetable {
 		this.canCrackEasily = canCraskEasily;
 	}
 
-	/**
-	 * @param crackEasily
-	 *            If true, this means that this statue that is associated to a
-	 *            {@link IEventHandler} that makes this statue crack when walking
-	 *            nearby.
-	 */
-	public static Statue createStatue(IRNG stable, IAnimate animate, boolean crackEasily) {
-		return new Statue(stable, animate, crackEasily);
-	}
-
-	/**
-	 * Please set this statue's coordinate asap.
-	 * 
-	 * @param stable
-	 * @param animate
-	 * @return A fresh statue.
-	 */
-	public static Statue createStableStatue(IRNG stable, IAnimate animate) {
-		return new Statue(stable, animate, false);
-	}
-
-	/**
-	 * Please set this statue's coordinate asap. Builder for a statue that is
-	 * associated to a {@link IEventHandler} that makes this statue crack when
-	 * walking nearby.
-	 * 
-	 * @param stable
-	 * @param animate
-	 * @return A fresh statue.
-	 */
-	public static Statue createCrackingStatue(IRNG stable, IAnimate animate) {
-		return new Statue(stable, animate, true);
-	}
-
-	public MKind getMKind() {
-		return animate.getMonsterKind();
-	}
-
-	@Override
-	public char toDraw(CellDrawingConfiguration cdc) {
-		// Always return the symbol, even if cdc.ignoreWalker holds
-		// because a statue he's not moving. We're not leaking anything showing
-		// the symbol under the fow.
-		return getSymbol();
-	}
-
-	@Override
-	public /* @Nullable */ IGuardable getGuardable() {
-		return null;
-	}
-
-	@Override
-	public void increaseBloodSpatter() {
-		/* Nothing to do */
-	}
-
-	@Override
-	public TelepathyTrigger telepathyTrigger() {
-		return animate == null ? null : TelepathyTrigger.WALKER;
-	}
-
-	@Override
-	public DungeonSymbol toRawMapSymbol() {
-		return DungeonSymbol.WALL;
-	}
-
-	@Override
-	public FGColorProviderKind getFGColorProviderKind() {
-		// Makes the statue look white
-		return FGColorProviderKind.VANILLA_WALL;
-	}
-
-	@Override
-	public IFGColorProvider getFGColorProvider(CellDrawingConfiguration cdc) {
-		return this;
-	}
-
-	@Override
-	public Object toFGColorProvider() {
-		return this;
-	}
-
-	@Override
-	public WetKind getWetKind() {
-		return WetKind.STATUE;
-	}
-
-	@Override
-	public RightPartKind getRightPartKind() {
-		return InRightPartElement.RightPartKind.STATUE;
-	}
-
-	@Override
-	public IMapCell.Wall.WallKind getWallKind() {
-		return IMapCell.Wall.WallKind.STATUE;
-	}
-
-	@Override
-	public char getSymbol() {
-		return getMKind().getSymbol(); // Constants.STATUE;
-	}
-
-	@Override
-	public int getX() {
-		return animate.getX();
-	}
-
-	@Override
-	public int getY() {
-		return animate.getY();
-	}
-
-	@Override
-	public boolean setX(int x) {
-		return animate.setX(x);
-	}
-
-	@Override
-	public boolean setY(int y) {
-		return animate.setY(y);
-	}
-
-	@Override
-	public Coord toCoord() {
-		return animate.toCoord();
-	}
-
-	@Override
-	public boolean setCoord(Coord c) {
-		return animate.setCoord(c);
+	public boolean canCrackEasily() {
+		return canCrackEasily;
 	}
 
 	@Override
@@ -211,22 +83,107 @@ public final class Statue extends IMapCell.Wall implements Positioned, Wetable {
 		return desc;
 	}
 
-	public boolean canCrackEasily() {
-		return canCrackEasily;
+	@Override
+	public IFGColorProvider getFGColorProvider(CellDrawingConfiguration cdc) {
+		return this;
+	}
+
+	@Override
+	public FGColorProviderKind getFGColorProviderKind() {
+		// Makes the statue look white
+		return FGColorProviderKind.VANILLA_WALL;
+	}
+
+	@Override
+	public /* @Nullable */ IGuardable getGuardable() {
+		return null;
+	}
+
+	public MKind getMKind() {
+		return animate.getMonsterKind();
+	}
+
+	@Override
+	public RightPartKind getRightPartKind() {
+		return InRightPartElement.RightPartKind.STATUE;
+	}
+
+	@Override
+	public char getSymbol() {
+		return getMKind().getSymbol(); // Constants.STATUE;
+	}
+
+	@Override
+	public IMapCell.Wall.WallKind getWallKind() {
+		return IMapCell.Wall.WallKind.STATUE;
+	}
+
+	@Override
+	public WetKind getWetKind() {
+		return WetKind.STATUE;
+	}
+
+	@Override
+	public int getX() {
+		return animate.getX();
+	}
+
+	@Override
+	public int getY() {
+		return animate.getY();
+	}
+
+	@Override
+	public void increaseBloodSpatter() {
+		/* Nothing to do */
+	}
+
+	@Override
+	public boolean setCoord(Coord c) {
+		return animate.setCoord(c);
+	}
+
+	@Override
+	public boolean setX(int x) {
+		return animate.setX(x);
+	}
+
+	@Override
+	public boolean setY(int y) {
+		return animate.setY(y);
+	}
+
+	@Override
+	public TelepathyTrigger telepathyTrigger() {
+		return animate == null ? null : TelepathyTrigger.WALKER;
+	}
+
+	@Override
+	public Coord toCoord() {
+		return animate.toCoord();
+	}
+
+	@Override
+	public char toDraw(CellDrawingConfiguration cdc) {
+		// Always return the symbol, even if cdc.ignoreWalker holds
+		// because a statue he's not moving. We're not leaking anything showing
+		// the symbol under the fow.
+		return getSymbol();
+	}
+
+	@Override
+	public Object toFGColorProvider() {
+		return this;
+	}
+
+	@Override
+	public DungeonSymbol toRawMapSymbol() {
+		return DungeonSymbol.WALL;
 	}
 
 	@Override
 	public String toString() {
 		return animate.getMonsterKind() + " statue at " + animate.toCoord();
-	}
-
-	/**
-	 * The various descriptions of statues.
-	 * 
-	 * @author smelC
-	 */
-	public static enum StatueDescription {
-		DESC1, DESC2, DESC3;
 	}
 
 	/**
@@ -262,5 +219,48 @@ public final class Statue extends IMapCell.Wall implements Positioned, Wetable {
 		}
 		final IAnimation apparition = ApparitionAnimation.create(game, level, animate, Colors.WHITE, apparitionMsg);
 		game.getAnimationsPerformer().enqueueAnimation(apparition);
+	}
+
+	/**
+	 * Please set this statue's coordinate asap. Builder for a statue that is
+	 * associated to a {@link IEventHandler} that makes this statue crack when
+	 * walking nearby.
+	 * 
+	 * @param stable
+	 * @param animate
+	 * @return A fresh statue.
+	 */
+	public static Statue createCrackingStatue(IRNG stable, IAnimate animate) {
+		return new Statue(stable, animate, true);
+	}
+
+	/**
+	 * Please set this statue's coordinate asap.
+	 * 
+	 * @param stable
+	 * @param animate
+	 * @return A fresh statue.
+	 */
+	public static Statue createStableStatue(IRNG stable, IAnimate animate) {
+		return new Statue(stable, animate, false);
+	}
+
+	/**
+	 * @param crackEasily
+	 *            If true, this means that this statue that is associated to a
+	 *            {@link IEventHandler} that makes this statue crack when walking
+	 *            nearby.
+	 */
+	public static Statue createStatue(IRNG stable, IAnimate animate, boolean crackEasily) {
+		return new Statue(stable, animate, crackEasily);
+	}
+
+	/**
+	 * The various descriptions of statues.
+	 * 
+	 * @author smelC
+	 */
+	public static enum StatueDescription {
+		DESC1, DESC2, DESC3;
 	}
 }

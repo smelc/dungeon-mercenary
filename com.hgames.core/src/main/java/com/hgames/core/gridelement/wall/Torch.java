@@ -20,15 +20,9 @@ public final class Torch extends Wall {
 		this.isLit = isLit;
 	}
 
-	/**
-	 * @return Whether {@code this} is lit.
-	 */
-	public boolean isLit() {
-		return isLit;
-	}
-
-	public void setLit(boolean b) {
-		isLit = b;
+	@Override
+	public IFGColorProvider getFGColorProvider(CellDrawingConfiguration cdc) {
+		return toFGColorProvider();
 	}
 
 	@Override
@@ -37,8 +31,8 @@ public final class Torch extends Wall {
 	}
 
 	@Override
-	public IFGColorProvider toFGColorProvider() {
-		return this;
+	public IGuardable getGuardable() {
+		return null;
 	}
 
 	@Override
@@ -52,18 +46,24 @@ public final class Torch extends Wall {
 	}
 
 	@Override
-	public IFGColorProvider getFGColorProvider(CellDrawingConfiguration cdc) {
-		return toFGColorProvider();
-	}
-
-	@Override
-	public char toDraw(CellDrawingConfiguration cdc) {
-		return cdc.config.getWall();
-	}
-
-	@Override
 	public Wall.WallKind getWallKind() {
 		return Wall.WallKind.TORCH;
+	}
+
+	@Override
+	public void increaseBloodSpatter() {
+		/* Nothing to do */
+	}
+
+	/**
+	 * @return Whether {@code this} is lit.
+	 */
+	public boolean isLit() {
+		return isLit;
+	}
+
+	public void setLit(boolean b) {
+		isLit = b;
 	}
 
 	@Override
@@ -72,13 +72,13 @@ public final class Torch extends Wall {
 	}
 
 	@Override
-	public IGuardable getGuardable() {
-		return null;
+	public char toDraw(CellDrawingConfiguration cdc) {
+		return cdc.config.getWall();
 	}
 
 	@Override
-	public void increaseBloodSpatter() {
-		/* Nothing to do */
+	public IFGColorProvider toFGColorProvider() {
+		return this;
 	}
 
 	@Override

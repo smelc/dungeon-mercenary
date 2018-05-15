@@ -23,6 +23,31 @@ public final class Bookshelf extends ItemOnWall {
 		super(x, y, item);
 	}
 
+	@Override
+	public IFGColorProvider getFGColorProvider(CellDrawingConfiguration cdc) {
+		return item == null || item == cdc.phantom ? this : item;
+	}
+
+	@Override
+	public FGColorProviderKind getFGColorProviderKind() {
+		return FGColorProviderKind.BOOKSHELF;
+	}
+
+	@Override
+	public RightPartKind getRightPartKind() {
+		return RightPartKind.BOOKSHELF;
+	}
+
+	@Override
+	public char getSymbol() {
+		return item == null ? Constants.BOOKSHELF : item.toDraw();
+	}
+
+	@Override
+	public WallKind getWallKind() {
+		return WallKind.BOOKSHELF;
+	}
+
 	public boolean hasItem() {
 		return item != null;
 	}
@@ -42,33 +67,8 @@ public final class Bookshelf extends ItemOnWall {
 	}
 
 	@Override
-	public IFGColorProvider getFGColorProvider(CellDrawingConfiguration cdc) {
-		return item == null || item == cdc.phantom ? this : item;
-	}
-
-	@Override
-	public FGColorProviderKind getFGColorProviderKind() {
-		return FGColorProviderKind.BOOKSHELF;
-	}
-
-	@Override
 	public Object toFGColorProvider() {
 		return item == null ? this : item;
-	}
-
-	@Override
-	public RightPartKind getRightPartKind() {
-		return RightPartKind.BOOKSHELF;
-	}
-
-	@Override
-	public WallKind getWallKind() {
-		return WallKind.BOOKSHELF;
-	}
-
-	@Override
-	public char getSymbol() {
-		return item == null ? Constants.BOOKSHELF : item.toDraw();
 	}
 
 	@Override

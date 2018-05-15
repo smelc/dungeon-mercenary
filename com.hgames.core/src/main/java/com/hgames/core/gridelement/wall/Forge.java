@@ -32,14 +32,6 @@ public final class Forge extends IMapCell.Wall {
 		this.meltingCharges = nbCharges == null ? fk.getMeltingCharges() : nbCharges.intValue();
 	}
 
-	public ForgeKind getForgeKind() {
-		return fk;
-	}
-
-	public int getMeltingCharges() {
-		return meltingCharges;
-	}
-
 	public void consumeOneMeltingCharge() {
 		if (0 < meltingCharges)
 			meltingCharges--;
@@ -48,8 +40,26 @@ public final class Forge extends IMapCell.Wall {
 	}
 
 	@Override
-	public final char getSymbol() {
-		return Constants.FORGE;
+	public IFGColorProvider getFGColorProvider(CellDrawingConfiguration cdc) {
+		return toFGColorProvider();
+	}
+
+	@Override
+	public IFGColorProvider.FGColorProviderKind getFGColorProviderKind() {
+		return IFGColorProvider.FGColorProviderKind.FORGE;
+	}
+
+	public ForgeKind getForgeKind() {
+		return fk;
+	}
+
+	@Override
+	public IGuardable getGuardable() {
+		return null;
+	}
+
+	public int getMeltingCharges() {
+		return meltingCharges;
 	}
 
 	@Override
@@ -58,23 +68,8 @@ public final class Forge extends IMapCell.Wall {
 	}
 
 	@Override
-	public IFGColorProvider.FGColorProviderKind getFGColorProviderKind() {
-		return IFGColorProvider.FGColorProviderKind.FORGE;
-	}
-
-	@Override
-	public IFGColorProvider getFGColorProvider(CellDrawingConfiguration cdc) {
-		return toFGColorProvider();
-	}
-
-	@Override
-	public IFGColorProvider toFGColorProvider() {
-		return fk;
-	}
-
-	@Override
-	public char toDraw(CellDrawingConfiguration cdc) {
-		return getSymbol();
+	public final char getSymbol() {
+		return Constants.FORGE;
 	}
 
 	@Override
@@ -83,18 +78,23 @@ public final class Forge extends IMapCell.Wall {
 	}
 
 	@Override
+	public void increaseBloodSpatter() {
+		/* Nothing tod */
+	}
+
+	@Override
 	public /* @Nullable */ TelepathyTrigger telepathyTrigger() {
 		return null;
 	}
 
 	@Override
-	public IGuardable getGuardable() {
-		return null;
+	public char toDraw(CellDrawingConfiguration cdc) {
+		return getSymbol();
 	}
 
 	@Override
-	public void increaseBloodSpatter() {
-		/* Nothing tod */
+	public IFGColorProvider toFGColorProvider() {
+		return fk;
 	}
 
 	@Override

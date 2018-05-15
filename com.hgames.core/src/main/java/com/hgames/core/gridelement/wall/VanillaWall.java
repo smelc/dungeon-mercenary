@@ -15,8 +15,8 @@ import com.hgames.rhogue.generation.map.DungeonSymbol;
  */
 public final class VanillaWall extends IMapCell.Wall {
 
-	protected int foregroundColor;
 	protected int bloodSpatter = 0;
+	protected int foregroundColor;
 
 	private static final long serialVersionUID = -2738408100720934907L;
 
@@ -35,12 +35,23 @@ public final class VanillaWall extends IMapCell.Wall {
 		return Tile.VANILLA_WALL;
 	}
 
+	@Override
+	public IFGColorProvider getFGColorProvider(CellDrawingConfiguration cdc) {
+		return toFGColorProvider();
+	}
+
+	@Override
+	public FGColorProviderKind getFGColorProviderKind() {
+		return bloodSpatter == 0 ? FGColorProviderKind.VANILLA_WALL : FGColorProviderKind.BLOOD_SPATTER;
+	}
+
 	public int getForegroundColor() {
 		return foregroundColor;
 	}
 
-	public void setForegroundColor(int colorIdx) {
-		this.foregroundColor = colorIdx;
+	@Override
+	public IGuardable getGuardable() {
+		return null;
 	}
 
 	@Override
@@ -54,8 +65,27 @@ public final class VanillaWall extends IMapCell.Wall {
 	}
 
 	@Override
-	public FGColorProviderKind getFGColorProviderKind() {
-		return bloodSpatter == 0 ? FGColorProviderKind.VANILLA_WALL : FGColorProviderKind.BLOOD_SPATTER;
+	public Wall.WallKind getWallKind() {
+		return Wall.WallKind.VANILLA;
+	}
+
+	@Override
+	public void increaseBloodSpatter() {
+		bloodSpatter = increaseBloodSpatter0(bloodSpatter);
+	}
+
+	public void setForegroundColor(int colorIdx) {
+		this.foregroundColor = colorIdx;
+	}
+
+	@Override
+	public TelepathyTrigger telepathyTrigger() {
+		return null;
+	}
+
+	@Override
+	public char toDraw(CellDrawingConfiguration cdc) {
+		return getSymbol();
 	}
 
 	@Override
@@ -67,36 +97,6 @@ public final class VanillaWall extends IMapCell.Wall {
 			bscp.setSource(FGColorProviderKind.VANILLA_WALL, this);
 			return bscp;
 		}
-	}
-
-	@Override
-	public IFGColorProvider getFGColorProvider(CellDrawingConfiguration cdc) {
-		return toFGColorProvider();
-	}
-
-	@Override
-	public char toDraw(CellDrawingConfiguration cdc) {
-		return getSymbol();
-	}
-
-	@Override
-	public Wall.WallKind getWallKind() {
-		return Wall.WallKind.VANILLA;
-	}
-
-	@Override
-	public TelepathyTrigger telepathyTrigger() {
-		return null;
-	}
-
-	@Override
-	public IGuardable getGuardable() {
-		return null;
-	}
-
-	@Override
-	public void increaseBloodSpatter() {
-		bloodSpatter = increaseBloodSpatter0(bloodSpatter);
 	}
 
 	@Override

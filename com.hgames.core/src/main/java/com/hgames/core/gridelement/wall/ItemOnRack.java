@@ -23,14 +23,18 @@ public final class ItemOnRack extends ItemOnWall {
 	}
 
 	@Override
+	public IFGColorProvider getFGColorProvider(CellDrawingConfiguration cdc) {
+		return this;
+	}
+
+	@Override
 	public IFGColorProvider.FGColorProviderKind getFGColorProviderKind() {
 		return item == null ? FGColorProviderKind.VANILLA_WALL : IFGColorProvider.FGColorProviderKind.ITEM;
 	}
 
 	@Override
-	public Object toFGColorProvider() {
-		assert item != null;
-		return item == null ? this : item;
+	public RightPartKind getRightPartKind() {
+		return RightPartKind.ITEM_ON_RACK;
 	}
 
 	@Override
@@ -40,8 +44,8 @@ public final class ItemOnRack extends ItemOnWall {
 	}
 
 	@Override
-	public RightPartKind getRightPartKind() {
-		return RightPartKind.ITEM_ON_RACK;
+	public WallKind getWallKind() {
+		return WallKind.ITEM_ON_RACK;
 	}
 
 	@Override
@@ -51,13 +55,9 @@ public final class ItemOnRack extends ItemOnWall {
 	}
 
 	@Override
-	public IFGColorProvider getFGColorProvider(CellDrawingConfiguration cdc) {
-		return this;
-	}
-
-	@Override
-	public WallKind getWallKind() {
-		return WallKind.ITEM_ON_RACK;
+	public Object toFGColorProvider() {
+		assert item != null;
+		return item == null ? this : item;
 	}
 
 	@Override

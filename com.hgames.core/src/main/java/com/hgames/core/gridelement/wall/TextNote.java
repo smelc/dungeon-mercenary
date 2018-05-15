@@ -26,9 +26,9 @@ import squidpony.squidmath.IRNG;
  */
 public final class TextNote extends IMapCell.Wall implements Burnable, Wetable {
 
-	private int bloodSpatter;
-
 	private final TextNoteAppearance appearance;
+
+	private int bloodSpatter;
 	private final TextNoteType tnp;
 	private /* @Nullable */ UnreadableExplanation uexpl;
 
@@ -40,40 +40,14 @@ public final class TextNote extends IMapCell.Wall implements Burnable, Wetable {
 		this.uexpl = uexpl;
 	}
 
-	public static TextNote create(IRNG stable, TextNoteType tnp, UnreadableExplanation uexpl) {
-		return new TextNote(stable.getRandomElement(TextNoteAppearance.values()), tnp, uexpl);
-	}
-
 	@Override
 	public BurntKind getBurntKind() {
 		return BurntKind.TEXT_NOTE;
 	}
 
 	@Override
-	public char toDraw(CellDrawingConfiguration cdc) {
-		return getSymbol();
-	}
-
-	@Override
-	public /* @Nullable */ IGuardable getGuardable() {
-		return null;
-	}
-
-	@Override
-	public void increaseBloodSpatter() {
-		if (uexpl == null)
-			uexpl = UnreadableExplanation.COVERED_WITH_BLOOD;
-		bloodSpatter = increaseBloodSpatter0(bloodSpatter);
-	}
-
-	@Override
-	public /* @Nullable */ TelepathyTrigger telepathyTrigger() {
-		return null;
-	}
-
-	@Override
-	public DungeonSymbol toRawMapSymbol() {
-		return DungeonSymbol.WALL;
+	public IFGColorProvider getFGColorProvider(CellDrawingConfiguration cdc) {
+		return toFGColorProvider();
 	}
 
 	@Override
@@ -95,43 +69,13 @@ public final class TextNote extends IMapCell.Wall implements Burnable, Wetable {
 	}
 
 	@Override
-	public IFGColorProvider getFGColorProvider(CellDrawingConfiguration cdc) {
-		return toFGColorProvider();
-	}
-
-	@Override
-	public IFGColorProvider toFGColorProvider() {
-		if (uexpl == null)
-			return this;
-		else {
-			switch (uexpl) {
-			case BURNT:
-				return BurntColorProvider.INSTANCE;
-			case COVERED_WITH_BLOOD:
-				assert 0 < bloodSpatter;
-				final IBloodSpatterColorProvider bscp = IBloodSpatterColorProvider.Members.LEVELS[bloodSpatter];
-				bscp.setSource(FGColorProviderKind.TEXT_NOTE, this);
-				return bscp;
-			case WET:
-				return WetColorProvider.INSTANCE;
-			}
-			throw Exceptions.newUnmatchedISE(uexpl);
-		}
+	public /* @Nullable */ IGuardable getGuardable() {
+		return null;
 	}
 
 	@Override
 	public RightPartKind getRightPartKind() {
 		return RightPartKind.TEXT_NOTE;
-	}
-
-	@Override
-	public WallKind getWallKind() {
-		return WallKind.TEXT_NOTE;
-	}
-
-	@Override
-	public WetKind getWetKind() {
-		return WetKind.TEXT_NOTE;
 	}
 
 	@Override
@@ -155,6 +99,23 @@ public final class TextNote extends IMapCell.Wall implements Burnable, Wetable {
 		return uexpl;
 	}
 
+	@Override
+	public WallKind getWallKind() {
+		return WallKind.TEXT_NOTE;
+	}
+
+	@Override
+	public WetKind getWetKind() {
+		return WetKind.TEXT_NOTE;
+	}
+
+	@Override
+	public void increaseBloodSpatter() {
+		if (uexpl == null)
+			uexpl = UnreadableExplanation.COVERED_WITH_BLOOD;
+		bloodSpatter = increaseBloodSpatter0(bloodSpatter);
+	}
+
 	public boolean isReadable() {
 		return uexpl == null;
 	}
@@ -176,30 +137,47 @@ public final class TextNote extends IMapCell.Wall implements Burnable, Wetable {
 	}
 
 	@Override
+	public /* @Nullable */ TelepathyTrigger telepathyTrigger() {
+		return null;
+	}
+
+	@Override
+	public char toDraw(CellDrawingConfiguration cdc) {
+		return getSymbol();
+	}
+
+	@Override
+	public IFGColorProvider toFGColorProvider() {
+		if (uexpl == null)
+			return this;
+		else {
+			switch (uexpl) {
+			case BURNT:
+				return BurntColorProvider.INSTANCE;
+			case COVERED_WITH_BLOOD:
+				assert 0 < bloodSpatter;
+				final IBloodSpatterColorProvider bscp = IBloodSpatterColorProvider.Members.LEVELS[bloodSpatter];
+				bscp.setSource(FGColorProviderKind.TEXT_NOTE, this);
+				return bscp;
+			case WET:
+				return WetColorProvider.INSTANCE;
+			}
+			throw Exceptions.newUnmatchedISE(uexpl);
+		}
+	}
+
+	@Override
+	public DungeonSymbol toRawMapSymbol() {
+		return DungeonSymbol.WALL;
+	}
+
+	@Override
 	public String toString() {
 		return tnp + "[" + appearance + "]" + (uexpl == null ? "" : "(" + uexpl + ")");
 	}
 
-	/** @author smelC */
-	public static enum TextNoteAppearance {
-		APPEARANCE1, APPEARANCE2,
-	}
-
-	/**
-	 * @author smelC
-	 */
-	public static interface TextNoteType {
-
-		public TextNoteKind getTNKind();
-
-	}
-
-	/** @author smelC */
-	public static enum TextNoteKind {
-		/** Kind identifying {@link EntombedNPCTextNote} */
-		ENTOMBED_NPC,
-		/** Kind identifying {@link PetrifiedAllyTextNote} */
-		PETRIFIED_ALLY,
+	public static TextNote create(IRNG stable, TextNoteType tnp, UnreadableExplanation uexpl) {
+		return new TextNote(stable.getRandomElement(TextNoteAppearance.values()), tnp, uexpl);
 	}
 
 	/**
@@ -216,13 +194,13 @@ public final class TextNote extends IMapCell.Wall implements Burnable, Wetable {
 			this.npck = npck;
 		}
 
+		public NPCKind getNPCKind() {
+			return npck;
+		}
+
 		@Override
 		public TextNoteKind getTNKind() {
 			return TextNoteKind.ENTOMBED_NPC;
-		}
-
-		public NPCKind getNPCKind() {
-			return npck;
 		}
 
 	}
@@ -241,20 +219,42 @@ public final class TextNote extends IMapCell.Wall implements Burnable, Wetable {
 			this.mkind = mkind;
 		}
 
-		@Override
-		public final TextNoteKind getTNKind() {
-			return TextNoteKind.PETRIFIED_ALLY;
-		}
-
 		/** @return The kind of petrified ally */
 		public MKind getMKind() {
 			return mkind;
 		}
 
 		@Override
+		public final TextNoteKind getTNKind() {
+			return TextNoteKind.PETRIFIED_ALLY;
+		}
+
+		@Override
 		public String toString() {
 			return getClass().getSimpleName() + "[" + mkind + "]";
 		}
+
+	}
+
+	/** @author smelC */
+	public static enum TextNoteAppearance {
+		APPEARANCE1, APPEARANCE2,
+	}
+
+	/** @author smelC */
+	public static enum TextNoteKind {
+		/** Kind identifying {@link EntombedNPCTextNote} */
+		ENTOMBED_NPC,
+		/** Kind identifying {@link PetrifiedAllyTextNote} */
+		PETRIFIED_ALLY,
+	}
+
+	/**
+	 * @author smelC
+	 */
+	public static interface TextNoteType {
+
+		public TextNoteKind getTNKind();
 
 	}
 

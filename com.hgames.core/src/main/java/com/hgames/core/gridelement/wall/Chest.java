@@ -18,11 +18,11 @@ public final class Chest extends IMapCell.Wall implements IGuardable {
 	public final int x;
 	public final int y;
 
-	/** Initially the chest is closed */
-	protected boolean openedByPlayer = false;
-
 	/** The item in the chest, if any */
 	protected/* @Nullable */Item item;
+
+	/** Initially the chest is closed */
+	protected boolean openedByPlayer = false;
 
 	private static final long serialVersionUID = -9038915855256838938L;
 
@@ -30,10 +30,6 @@ public final class Chest extends IMapCell.Wall implements IGuardable {
 		this.x = x;
 		this.y = y;
 		this.item = item;
-	}
-
-	public boolean openedByPlayer() {
-		return openedByPlayer;
 	}
 
 	public void addOpenedBy(Team team) {
@@ -49,22 +45,9 @@ public final class Chest extends IMapCell.Wall implements IGuardable {
 		throw Utils.newUnmatchedISE(team);
 	}
 
-	public/* @Nullable */Item getItem() {
-		return item;
-	}
-
-	public void removeItemFromChest() {
-		this.item = null;
-	}
-
 	@Override
-	public GuardableKind getGuardableKind() {
-		return GuardableKind.CHEST;
-	}
-
-	@Override
-	public RightPartKind getRightPartKind() {
-		return RightPartKind.CHEST;
+	public IFGColorProvider getFGColorProvider(CellDrawingConfiguration cdc) {
+		return this;
 	}
 
 	@Override
@@ -73,13 +56,22 @@ public final class Chest extends IMapCell.Wall implements IGuardable {
 	}
 
 	@Override
-	public IFGColorProvider toFGColorProvider() {
+	public IGuardable getGuardable() {
 		return this;
 	}
 
 	@Override
-	public IFGColorProvider getFGColorProvider(CellDrawingConfiguration cdc) {
-		return this;
+	public GuardableKind getGuardableKind() {
+		return GuardableKind.CHEST;
+	}
+
+	public/* @Nullable */Item getItem() {
+		return item;
+	}
+
+	@Override
+	public RightPartKind getRightPartKind() {
+		return RightPartKind.CHEST;
 	}
 
 	@Override
@@ -88,13 +80,21 @@ public final class Chest extends IMapCell.Wall implements IGuardable {
 	}
 
 	@Override
-	public char toDraw(CellDrawingConfiguration cdc) {
-		return getSymbol();
+	public Wall.WallKind getWallKind() {
+		return Wall.WallKind.CHEST;
 	}
 
 	@Override
-	public Wall.WallKind getWallKind() {
-		return Wall.WallKind.CHEST;
+	public void increaseBloodSpatter() {
+		/* Nothing to do */
+	}
+
+	public boolean openedByPlayer() {
+		return openedByPlayer;
+	}
+
+	public void removeItemFromChest() {
+		this.item = null;
 	}
 
 	@Override
@@ -103,13 +103,13 @@ public final class Chest extends IMapCell.Wall implements IGuardable {
 	}
 
 	@Override
-	public IGuardable getGuardable() {
-		return this;
+	public char toDraw(CellDrawingConfiguration cdc) {
+		return getSymbol();
 	}
 
 	@Override
-	public void increaseBloodSpatter() {
-		/* Nothing to do */
+	public IFGColorProvider toFGColorProvider() {
+		return this;
 	}
 
 	@Override

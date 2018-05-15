@@ -25,8 +25,9 @@ public final class Stair extends Wall {
 		this.stairKind = stairKind;
 	}
 
-	public StairKind getStairKind() {
-		return stairKind;
+	@Override
+	public IFGColorProvider getFGColorProvider(CellDrawingConfiguration cdc) {
+		return this;
 	}
 
 	@Override
@@ -35,18 +36,17 @@ public final class Stair extends Wall {
 	}
 
 	@Override
-	public Object toFGColorProvider() {
-		return this;
-	}
-
-	@Override
-	public IFGColorProvider getFGColorProvider(CellDrawingConfiguration cdc) {
-		return this;
+	public IGuardable getGuardable() {
+		return null;
 	}
 
 	@Override
 	public RightPartKind getRightPartKind() {
 		return RightPartKind.STAIR;
+	}
+
+	public StairKind getStairKind() {
+		return stairKind;
 	}
 
 	@Override
@@ -65,13 +65,13 @@ public final class Stair extends Wall {
 	}
 
 	@Override
-	public char toDraw(CellDrawingConfiguration cdc) {
-		return getSymbol();
+	public final Wall.WallKind getWallKind() {
+		return Wall.WallKind.STAIR;
 	}
 
 	@Override
-	public final Wall.WallKind getWallKind() {
-		return Wall.WallKind.STAIR;
+	public void increaseBloodSpatter() {
+		/* Nothing to do */
 	}
 
 	@Override
@@ -79,33 +79,14 @@ public final class Stair extends Wall {
 		return null;
 	}
 
-	/**
-	 * @author smelC
-	 */
-	public enum StairKind {
-		ARCH, DOWN, UP, ESCAPE;
-
-		public static <I extends ILevelIdentifier> StairKind of(HTitle<I> title, boolean upOrDown, I depth_) {
-			switch (title.getKind()) {
-			case DM:
-				final int depth = ((IntegerLevelIdentifier) depth_).getDepth().intValue();
-				if (upOrDown)
-					return depth == Level.STARTING_DEPTH ? ARCH : UP;
-				else
-					return depth == Level.MAX_DEPTH - 1 ? ESCAPE : DOWN;
-			}
-			throw Utils.newUnmatchedTitle(title);
-		}
+	@Override
+	public char toDraw(CellDrawingConfiguration cdc) {
+		return getSymbol();
 	}
 
 	@Override
-	public IGuardable getGuardable() {
-		return null;
-	}
-
-	@Override
-	public void increaseBloodSpatter() {
-		/* Nothing to do */
+	public Object toFGColorProvider() {
+		return this;
 	}
 
 	@Override
@@ -119,6 +100,25 @@ public final class Stair extends Wall {
 			return DungeonSymbol.STAIR_DOWN;
 		}
 		throw Utils.newUnmatchedISE(stairKind);
+	}
+
+	/**
+	 * @author smelC
+	 */
+	public enum StairKind {
+		ARCH, DOWN, ESCAPE, UP;
+
+		public static <I extends ILevelIdentifier> StairKind of(HTitle<I> title, boolean upOrDown, I depth_) {
+			switch (title.getKind()) {
+			case DM:
+				final int depth = ((IntegerLevelIdentifier) depth_).getDepth().intValue();
+				if (upOrDown)
+					return depth == Level.STARTING_DEPTH ? ARCH : UP;
+				else
+					return depth == Level.MAX_DEPTH - 1 ? ESCAPE : DOWN;
+			}
+			throw Utils.newUnmatchedTitle(title);
+		}
 	}
 
 }
