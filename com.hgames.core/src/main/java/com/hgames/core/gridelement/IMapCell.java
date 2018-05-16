@@ -8,7 +8,6 @@ import com.hgames.core.Global;
 import com.hgames.core.InRightPartElement;
 import com.hgames.core.ItemOrTrap;
 import com.hgames.core.Utils;
-import com.hgames.core.backend.tiles.ITilesProvider;
 import com.hgames.core.backend.tiles.Tile;
 import com.hgames.core.backend.tiles.TileStack;
 import com.hgames.core.color.ChasmColorProvider;
@@ -42,7 +41,7 @@ import squidpony.annotation.GwtIncompatible;
 /**
  * @author smelC
  */
-public interface IMapCell extends com.hgames.rhogue.grid.IMapCell, ITilesProvider, Serializable {
+public interface IMapCell extends com.hgames.rhogue.grid.IMapCell, Serializable {
 
 	/**
 	 * @param initial
@@ -72,6 +71,13 @@ public interface IMapCell extends com.hgames.rhogue.grid.IMapCell, ITilesProvide
 	public FloorTerrain getLiquidOrPlant();
 
 	public MapCellKind getMapCellKind();
+
+	/**
+	 * @param stack
+	 *            Where to put the tiles
+	 * @param cdc
+	 */
+	public void getTiles(TileStack stack, CellDrawingConfiguration cdc);
 
 	/** A blood spatter is in-between 0 (inclusive) and 10 (inclusive). */
 	public void increaseBloodSpatter();
@@ -191,9 +197,9 @@ public interface IMapCell extends com.hgames.rhogue.grid.IMapCell, ITilesProvide
 		}
 
 		@Override
-		public void getTiles(TileStack stack) {
+		public void getTiles(TileStack stack, CellDrawingConfiguration cdc) {
 			stack.push(Tile.CHASM);
-			if (walker != null)
+			if (walker != null && !cdc.ignoreWalker)
 				stack.push(walker.getTile());
 		}
 
@@ -508,10 +514,12 @@ public interface IMapCell extends com.hgames.rhogue.grid.IMapCell, ITilesProvide
 		}
 
 		@Override
-		public void getTiles(TileStack stack) {
+		public void getTiles(TileStack stack, CellDrawingConfiguration cdc) {
 			stack.push(Tile.FLOOR);
 			if (lop != null)
 				lop.getTiles(stack);
+			if (walker != null && !cdc.ignoreWalker)
+				stack.push(walker.getTile());
 		}
 
 		public boolean hasAnyAttribute() {

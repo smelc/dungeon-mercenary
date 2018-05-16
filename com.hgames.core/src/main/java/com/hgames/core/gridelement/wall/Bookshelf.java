@@ -46,7 +46,7 @@ public final class Bookshelf extends ItemOnWall {
 	}
 
 	@Override
-	public void getTiles(TileStack stack) {
+	public void getTiles(TileStack stack, CellDrawingConfiguration cdc) {
 		stack.push(item == null ? Tile.BOOKSHELF_EMPTY : Tile.BOOKSHELF_FILLED);
 	}
 

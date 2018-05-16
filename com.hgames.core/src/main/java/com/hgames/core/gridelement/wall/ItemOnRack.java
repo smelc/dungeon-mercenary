@@ -46,7 +46,7 @@ public final class ItemOnRack extends ItemOnWall {
 	}
 
 	@Override
-	public void getTiles(TileStack stack) {
+	public void getTiles(TileStack stack, CellDrawingConfiguration cdc) {
 		stack.push(Tile.VANILLA_WALL);
 		stack.push(Tile.RACK_SWORD);
 	}

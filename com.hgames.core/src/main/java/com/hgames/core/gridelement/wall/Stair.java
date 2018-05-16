@@ -68,7 +68,7 @@ public final class Stair extends Wall {
 	}
 
 	@Override
-	public void getTiles(TileStack stack) {
+	public void getTiles(TileStack stack, CellDrawingConfiguration cdc) {
 		stack.push(Tile.VANILLA_WALL);
 		switch (stairKind) {
 		case ARCH:

@@ -61,7 +61,7 @@ public final class VanillaWall extends IMapCell.Wall {
 	}
 
 	@Override
-	public void getTiles(TileStack stack) {
+	public void getTiles(TileStack stack, CellDrawingConfiguration cdc) {
 		stack.push(Tile.VANILLA_WALL);
 	}
 

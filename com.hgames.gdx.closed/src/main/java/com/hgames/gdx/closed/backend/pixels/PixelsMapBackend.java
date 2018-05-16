@@ -1,14 +1,20 @@
 package com.hgames.gdx.closed.backend.pixels;
 
+import com.badlogic.gdx.graphics.g2d.Batch;
+import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.scenes.scene2d.Action;
+import com.badlogic.gdx.scenes.scene2d.Actor;
 import com.badlogic.gdx.scenes.scene2d.Group;
 import com.badlogic.gdx.scenes.scene2d.Stage;
+import com.hgames.core.Global;
+import com.hgames.core.backend.tiles.TileStack;
+import com.hgames.core.game.Game;
 import com.hgames.core.grid.DrawOptions;
 import com.hgames.core.gridelement.IMapCellAffector;
 import com.hgames.core.item.Item;
 import com.hgames.core.level.Level;
-import com.hgames.gdx.closed.GDXGame;
 import com.hgames.gdx.closed.backend.FullMapBackend;
+import com.hgames.rhogue.Tags;
 
 import squidpony.squidmath.Coord;
 
@@ -19,9 +25,13 @@ import squidpony.squidmath.Coord;
  */
 public class PixelsMapBackend<T> implements FullMapBackend<T> {
 
+	private final Game<?, T> game;
 	private final TilesLayersDrawer<T> ldrawer;
+	private Actor actor;
+	private Group mapGroup;
 
-	public PixelsMapBackend(GDXGame<?> game) {
+	public PixelsMapBackend(Game<?, T> game) {
+		this.game = game;
 		this.ldrawer = new TilesLayersDrawer<T>();
 	}
 
@@ -67,8 +77,25 @@ public class PixelsMapBackend<T> implements FullMapBackend<T> {
 	@Override
 	public void putMaps(Level<?, T> level, DrawOptions opts, double perlinCounter, int horizontalVisibleCells,
 			int verticalVisibleCells) {
-		// TODO Auto-generated method stub
-
+		ldrawer.draw(game, opts, perlinCounter);
+		if (actor == null) {
+			actor = new Actor() {
+				@Override
+				public void draw(Batch batch, float parentAlpha) {
+					final TileStack[][] layers = ldrawer.getLayers();
+					if (layers == null)
+						Global.errLog(Tags.RENDER,
+								PixelsMapBackend.class.getSimpleName() + ": layers should not be null at this point");
+					else
+						PixelsMapBackend.this.draw(batch, parentAlpha, layers);
+				}
+			};
+			if (mapGroup == null)
+				Global.errLog(Tags.RENDER,
+						getClass().getSimpleName() + ": mapGroup should not be null when putting maps");
+			else
+				mapGroup.addActor(actor);
+		}
 	}
 
 	@Override
@@ -80,8 +107,7 @@ public class PixelsMapBackend<T> implements FullMapBackend<T> {
 
 	@Override
 	public void setMapGroup(Group g) {
-		// TODO Auto-generated method stub
-
+		this.mapGroup = g;
 	}
 
 	@Override
@@ -100,6 +126,24 @@ public class PixelsMapBackend<T> implements FullMapBackend<T> {
 	public void addAction(MapPanelKind panel, Action a) {
 		// TODO Auto-generated method stub
 
+	}
+
+	private void draw(Batch batch, float parentAlpha, TileStack[][] layers) {
+		final int width = layers.length;
+		final int height = width == 0 ? 0 : layers[0].length;
+		for (int x = 0; x < width; x++) {
+			for (int y = 0; y < height; y++) {
+				final TileStack stack = layers[x][y];
+				if (stack == null) {
+					assert false;
+					continue;
+				}
+				final Coord c = Coord.get(x, y);
+				final oryx_16bit_fantasy_world ultimately = interpret(c, sym);
+				final TextureRegion region = getTextureRegion(ultimately);
+				batch.draw(region, xpos + (x * 24), ypos + (y * 24));
+			}
+		}
 	}
 
 }

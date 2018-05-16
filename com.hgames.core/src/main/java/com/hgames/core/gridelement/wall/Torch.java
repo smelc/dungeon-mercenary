@@ -48,7 +48,7 @@ public final class Torch extends Wall {
 	}
 
 	@Override
-	public void getTiles(TileStack stack) {
+	public void getTiles(TileStack stack, CellDrawingConfiguration cdc) {
 		stack.push(Tile.TORCH);
 		stack.push(Tile.VANILLA_WALL);
 

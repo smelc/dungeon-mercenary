@@ -1,9 +1,12 @@
 package com.hgames.core.level.draw.ascii;
 
+import com.hgames.core.Global;
 import com.hgames.core.color.HColorCenter;
+import com.hgames.core.gridelement.IMapCell;
 import com.hgames.core.level.Level;
 import com.hgames.core.level.draw.AbstractLayersDrawer;
 import com.hgames.lib.collection.array.ArrayBuilder;
+import com.hgames.rhogue.Tags;
 
 import squidpony.squidmath.Coord;
 
@@ -12,7 +15,7 @@ import squidpony.squidmath.Coord;
  *
  * @param <T>
  */
-public class AsciiLayersDrawer<T> extends AbstractLayersDrawer<T> {
+public final class AsciiLayersDrawer<T> extends AbstractLayersDrawer<T> {
 
 	private final ArrayBuilder<T> ab;
 
@@ -28,6 +31,11 @@ public class AsciiLayersDrawer<T> extends AbstractLayersDrawer<T> {
 	}
 
 	@Override
+	public boolean isAsciiOrTile() {
+		return true;
+	}
+
+	@Override
 	public void setLevelAndViewport(Level<?, T> level, int horizontalVisibleCells, int verticalVisibleCells) {
 		super.setLevelAndViewport(level, horizontalVisibleCells, verticalVisibleCells);
 
@@ -39,6 +47,11 @@ public class AsciiLayersDrawer<T> extends AbstractLayersDrawer<T> {
 	@Override
 	protected void setBackground(int x, int y, T t) {
 		layers.bgColors[x][y] = t;
+	}
+
+	@Override
+	protected void setCell(int x, int y, IMapCell mc) {
+		Global.errLog(Tags.RENDER, "setCell should not be called in ASCII backend");
 	}
 
 	@Override

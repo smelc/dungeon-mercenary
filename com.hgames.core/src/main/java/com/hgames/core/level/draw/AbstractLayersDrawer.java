@@ -53,10 +53,10 @@ public abstract class AbstractLayersDrawer<T> implements ILayersDrawer<T> {
 	 * one causing performance problem on gwt with telepathy.
 	 */
 	private transient Set<Coord> telepathyTriggers;
-	private transient CellDrawingConfiguration cellDrawingConfiguration;
+	protected transient CellDrawingConfiguration cellDrawingConfiguration;
 
 	@Override
-	public boolean draw(Game<?, T> game, DrawOptions opts, double perlinCounter) {
+	public final boolean draw(Game<?, T> game, DrawOptions opts, double perlinCounter) {
 		final double[][] playersFOV = level.getFovService() == null ? null : level.getFovService().getPlayersFOV();
 
 		if (playersFOV == null) {
@@ -136,6 +136,8 @@ public abstract class AbstractLayersDrawer<T> implements ILayersDrawer<T> {
 		cellDrawingConfiguration.phantom = level.phantom;
 		cellDrawingConfiguration.showBurieds = opts.showBurieds;
 
+		final boolean ascii = isAsciiOrTile();
+
 		for (int x = 0; x < width; x++) {
 			for (int y = 0; y < height; y++) {
 				cellDrawingConfiguration.ignoreWalker = false;
@@ -176,17 +178,20 @@ public abstract class AbstractLayersDrawer<T> implements ILayersDrawer<T> {
 					awareEnemyOrAlly = false;
 				if (visible || known || telepathyVisible || awareVisible || corpseVisible) {
 					cellDrawingConfiguration.ignoreWalker = !(visible || telepathyVisible);
-					icp = mc.getFGColorProvider(cellDrawingConfiguration);
-					final T fow = visible ? chooseFOW(opts, mapx, mapy, playersFOV[mapx][mapy])
-							: ((telepathyVisible || corpseVisible || awareVisible) ? transparent
-									: (isStair(mapx, mapy) ? fows.get(fows.size() / 2) : knownUnseenFow));
-					setLightsUnderFow(icp, global, mapx, mapy, x, y, visible, telepathyVisible, awareVisible, adjacency,
-							transparent, opts, awareEnemyOrAlly);
-					setForeground(cellDrawingConfiguration, mc, icp, x, y, visible, telepathyVisible, awareVisible,
-							perlinCounter);
-					setFow(x, y, fow);
-					/* The background color */
-					setBackground(x, y, level.backgroundColors[mapx][mapy]);
+					if (ascii) {
+						icp = mc.getFGColorProvider(cellDrawingConfiguration);
+						final T fow = visible ? chooseFOW(opts, mapx, mapy, playersFOV[mapx][mapy])
+								: ((telepathyVisible || corpseVisible || awareVisible) ? transparent
+										: (isStair(mapx, mapy) ? fows.get(fows.size() / 2) : knownUnseenFow));
+						setLightsUnderFow(icp, global, mapx, mapy, x, y, visible, telepathyVisible, awareVisible,
+								adjacency, transparent, opts, awareEnemyOrAlly);
+						setForeground(cellDrawingConfiguration, mc, icp, x, y, visible, telepathyVisible, awareVisible,
+								perlinCounter);
+						setFow(x, y, fow);
+						/* The background color */
+						setBackground(x, y, level.backgroundColors[mapx][mapy]);
+					} else
+						setCell(x, y, mc);
 					if (!omniscient && visible || known || telepathyVisible) {
 						final boolean beforehand = stackedElements[mapx][mapy].recordSeenByPlayer();
 						if (!beforehand)
@@ -214,6 +219,9 @@ public abstract class AbstractLayersDrawer<T> implements ILayersDrawer<T> {
 		this.allyAwareColor = null;
 	}
 
+	/** @return Whether this is the ascii or tiles backend */
+	public abstract boolean isAsciiOrTile();
+
 	@Override
 	public void setLevelAndViewport(Level<?, T> level, int horizontalVisibleCells, int verticalVisibleCells) {
 		this.level = level;
@@ -222,6 +230,8 @@ public abstract class AbstractLayersDrawer<T> implements ILayersDrawer<T> {
 	}
 
 	protected abstract void setBackground(int x, int y, T t);
+
+	protected abstract void setCell(int x, int y, IMapCell mc);
 
 	protected abstract void setFow(int x, int y, T t);
 
