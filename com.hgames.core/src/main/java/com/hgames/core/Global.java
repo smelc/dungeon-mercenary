@@ -38,7 +38,7 @@ public class Global {
 	public static final boolean EXTRA_DEBUG;
 
 	/** <b>No reference to this field should be added.</b> */
-	public static final boolean PIXELS = false;
+	public static final boolean PIXELS = true; // false;
 
 	/** <b>No reference to this field should be added.</b> */
 	@SuppressWarnings("rawtypes")

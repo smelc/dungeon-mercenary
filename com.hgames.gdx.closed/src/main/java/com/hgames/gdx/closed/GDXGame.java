@@ -72,6 +72,7 @@ import com.hgames.gdx.closed.actor.UniformActor;
 import com.hgames.gdx.closed.assets.HAssetManager;
 import com.hgames.gdx.closed.backend.FullMapBackend;
 import com.hgames.gdx.closed.backend.ascii.AsciiMapBackend;
+import com.hgames.gdx.closed.backend.pixels.PixelsMapBackend;
 import com.hgames.gdx.closed.game.MessageService;
 import com.hgames.gdx.closed.input.GameGestureListener;
 import com.hgames.gdx.closed.input.GameInputProcessor;
@@ -1110,9 +1111,7 @@ public final class GDXGame<I extends ILevelIdentifier> extends Game<I, Color> {
 
 	@SuppressWarnings("unused")
 	private final IMapBackend<Color> buildMapBackend(int levelWidth, int levelHeight) {
-		if (Global.PIXELS)
-			throw Utils.newImplementMeISE();
-		final FullMapBackend<Color> result = new AsciiMapBackend(this);
+		final FullMapBackend<Color> result = Global.PIXELS ? new PixelsMapBackend(this) : new AsciiMapBackend(this);
 		this.mapBackend = result;
 		this.gdxMapBackend = result;
 		return result;

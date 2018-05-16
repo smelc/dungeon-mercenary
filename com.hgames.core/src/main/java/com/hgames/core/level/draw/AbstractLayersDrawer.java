@@ -22,6 +22,7 @@ import com.hgames.core.gridelement.IAnimate;
 import com.hgames.core.gridelement.IMapCell;
 import com.hgames.core.gridelement.IMapCell.MapCellKind;
 import com.hgames.core.gridelement.floor.FloorTerrain;
+import com.hgames.core.level.ILevelFovService;
 import com.hgames.core.level.Level;
 import com.hgames.core.level.LevelUtils;
 import com.hgames.core.team.Team;
@@ -57,7 +58,11 @@ public abstract class AbstractLayersDrawer<T> implements ILayersDrawer<T> {
 
 	@Override
 	public final boolean draw(Game<?, T> game, DrawOptions opts, double perlinCounter) {
-		final double[][] playersFOV = level.getFovService() == null ? null : level.getFovService().getPlayersFOV();
+		if (level == null)
+			return false;
+
+		final ILevelFovService fovService = level.getFovService();
+		final double[][] playersFOV = fovService == null ? null : fovService.getPlayersFOV();
 
 		if (playersFOV == null) {
 			Global.infoLog(Tags.RENDER, "Cannot put layers when FOV hasn't been computed yet. This is not a bug.");

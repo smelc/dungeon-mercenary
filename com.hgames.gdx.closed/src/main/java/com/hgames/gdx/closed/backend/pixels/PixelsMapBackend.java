@@ -1,7 +1,7 @@
 package com.hgames.gdx.closed.backend.pixels;
 
+import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.g2d.Batch;
-import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.scenes.scene2d.Action;
 import com.badlogic.gdx.scenes.scene2d.Actor;
 import com.badlogic.gdx.scenes.scene2d.Group;
@@ -13,6 +13,8 @@ import com.hgames.core.grid.DrawOptions;
 import com.hgames.core.gridelement.IMapCellAffector;
 import com.hgames.core.item.Item;
 import com.hgames.core.level.Level;
+import com.hgames.gdx.closed.GDXGame;
+import com.hgames.gdx.closed.assets.TilesMapping;
 import com.hgames.gdx.closed.backend.FullMapBackend;
 import com.hgames.rhogue.Tags;
 
@@ -20,19 +22,19 @@ import squidpony.squidmath.Coord;
 
 /**
  * @author smelC
- *
- * @param <T>
  */
-public class PixelsMapBackend<T> implements FullMapBackend<T> {
+public class PixelsMapBackend implements FullMapBackend<Color> {
 
-	private final Game<?, T> game;
-	private final TilesLayersDrawer<T> ldrawer;
+	private final Game<?, Color> game;
+	private final TilesLayersDrawer<Color> ldrawer;
+	private final TilesMapping tilesMapping;
 	private Actor actor;
 	private Group mapGroup;
 
-	public PixelsMapBackend(Game<?, T> game) {
+	public PixelsMapBackend(GDXGame<?> game) {
 		this.game = game;
-		this.ldrawer = new TilesLayersDrawer<T>();
+		this.ldrawer = new TilesLayersDrawer<Color>();
+		this.tilesMapping = game.gameScreen.getAssetManager().getTilesMapping();
 	}
 
 	@Override
@@ -42,7 +44,7 @@ public class PixelsMapBackend<T> implements FullMapBackend<T> {
 	}
 
 	@Override
-	public void addProjectileAnimation(float delay, Coord src, char sym, Coord dest, T color, float duration,
+	public void addProjectileAnimation(float delay, Coord src, char sym, Coord dest, Color color, float duration,
 			boolean destIsMapViewPortDependent, Runnable post, IMapCellAffector affector, boolean light) {
 		// TODO Auto-generated method stub
 	}
@@ -69,13 +71,13 @@ public class PixelsMapBackend<T> implements FullMapBackend<T> {
 	}
 
 	@Override
-	public void put(MapPanelKind pkind, int x, int y, T cl) {
+	public void put(MapPanelKind pkind, int x, int y, Color cl) {
 		// TODO Auto-generated method stub
 
 	}
 
 	@Override
-	public void putMaps(Level<?, T> level, DrawOptions opts, double perlinCounter, int horizontalVisibleCells,
+	public void putMaps(Level<?, Color> level, DrawOptions opts, double perlinCounter, int horizontalVisibleCells,
 			int verticalVisibleCells) {
 		ldrawer.draw(game, opts, perlinCounter);
 		if (actor == null) {
@@ -99,7 +101,7 @@ public class PixelsMapBackend<T> implements FullMapBackend<T> {
 	}
 
 	@Override
-	public void tint(MapPanelKind pkind, float delay, int relativex, int relativey, T tinter, float duration,
+	public void tint(MapPanelKind pkind, float delay, int relativex, int relativey, Color tinter, float duration,
 			Runnable post) {
 		// TODO Auto-generated method stub
 
@@ -111,7 +113,7 @@ public class PixelsMapBackend<T> implements FullMapBackend<T> {
 	}
 
 	@Override
-	public void slide(MapPanelKind pkind, int xsrc, int ysrc, String s, T color, int xdst, int ydst, float duration,
+	public void slide(MapPanelKind pkind, int xsrc, int ysrc, String s, Color color, int xdst, int ydst, float duration,
 			Runnable post) {
 		// TODO Auto-generated method stub
 
@@ -138,10 +140,10 @@ public class PixelsMapBackend<T> implements FullMapBackend<T> {
 					assert false;
 					continue;
 				}
-				final Coord c = Coord.get(x, y);
-				final oryx_16bit_fantasy_world ultimately = interpret(c, sym);
-				final TextureRegion region = getTextureRegion(ultimately);
-				batch.draw(region, xpos + (x * 24), ypos + (y * 24));
+				// final Coord c = Coord.get(x, y);
+				// final oryx_16bit_fantasy_world ultimately = interpret(c, sym);
+				// final TextureRegion region = getTextureRegion(ultimately);
+				// batch.draw(region, xpos + (x * 24), ypos + (y * 24));
 			}
 		}
 	}

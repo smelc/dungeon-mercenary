@@ -1,13 +1,19 @@
 package com.hgames.gdx.closed.assets;
 
+import java.util.HashSet;
+import java.util.Set;
+
+import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.assets.AssetDescriptor;
 import com.badlogic.gdx.assets.AssetManager;
 import com.badlogic.gdx.assets.loaders.resolvers.InternalFileHandleResolver;
+import com.badlogic.gdx.files.FileHandle;
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.graphics.g2d.Sprite;
 import com.badlogic.gdx.scenes.scene2d.utils.Drawable;
 import com.badlogic.gdx.scenes.scene2d.utils.SpriteDrawable;
+import com.badlogic.gdx.utils.Json;
 import com.hgames.core.Global;
 import com.hgames.core.TextureNameProvider;
 import com.hgames.core.TextureNameProvider.ScrollBarKind;
@@ -36,6 +42,8 @@ public final class HAssetManager extends AssetManager {
 	// rectangle).
 	private /* @Nullable */ Texture panelbg;
 
+	private /* @Nullable */ TilesMapping tilesMapping;
+
 	/*
 	 * Textures that follow are null as long as {@link #lastCellWidth} and {@link
 	 * #lastCellHeight} are negative.
@@ -47,7 +55,8 @@ public final class HAssetManager extends AssetManager {
 	public HAssetManager() {
 		super();
 
-		// FIXME CH Use something else than type String to identify text maps
+		// FIXME CH Use something else than type String to identify text maps ->
+		// read text directly with FileHandle
 
 		/*
 		 * the default, see https://github.com/libgdx/libgdx/wiki
@@ -128,6 +137,29 @@ public final class HAssetManager extends AssetManager {
 		throw Utils.newUnmatchedISE(tk);
 	}
 
+	/* Not done at initialization time because libgdx isn't ready yet */
+	public /* @Nullable */ TilesMapping getTilesMapping() {
+		if (!Global.PIXELS) {
+			Global.errLog(Tags.ASSETS, "Tiles mapping should not be requested in ASCII backend");
+			return null;
+		}
+		if (tilesMapping == null) {
+			final String filename = TilesMapping.FILENAME;
+			Global.infoLog(Tags.ASSETS, "About to load " + filename);
+			final FileHandle handler = Gdx.files.internal(filename);
+			final Json json = new Json();
+			json.setElementType(TilesMapping.class, "tiles", TilesMapping.Bucket.class);
+			tilesMapping = json.fromJson(TilesMapping.class, handler);
+			if (tilesMapping == null)
+				Global.errLog(Tags.ASSETS, "Could not load " + filename);
+			else {
+				Global.infoLog(Tags.ASSETS, "Loaded " + tilesMapping.size() + " mappings from " + filename);
+				assert validFilenames(tilesMapping);
+			}
+		}
+		return tilesMapping;
+	}
+
 	/**
 	 * @param cellHeight
 	 *            A valid font size.
@@ -172,11 +204,30 @@ public final class HAssetManager extends AssetManager {
 		}
 	}
 
+	private static boolean validFilenames(TilesMapping tilesMapping) {
+		final Set<String> filenames = new HashSet<String>();
+		tilesMapping.addFilenames(filenames);
+		Global.infoLog(Tags.ASSETS,
+				TilesMapping.FILENAME + " mentions " + filenames.size() + " files: " + filenames.toString());
+		boolean result = true;
+		for (String filename : filenames) {
+			if (!Gdx.files.internal(filename).exists()) {
+				result &= false;
+				throw new IllegalStateException(
+						"File mentioned in " + TilesMapping.FILENAME + " doesn't exist: " + filename + ".");
+			}
+		}
+		if (result)
+			Global.infoLog(Tags.ASSETS, "All files exist");
+		return result;
+	}
+
 	/**
 	 * @author smelC
 	 */
 	public static enum TextureKind {
-		HSCROLL, HSCROLLKNOB, PANELBG, VSCROLL, VSCROLLKNOB, WARBANNER,
+		HSCROLL, HSCROLLKNOB, PANELBG, VSCROLL, VSCROLLKNOB, @Deprecated
+		WARBANNER,
 	}
 
 }
