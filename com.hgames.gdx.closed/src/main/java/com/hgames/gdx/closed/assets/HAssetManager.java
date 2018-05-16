@@ -26,15 +26,15 @@ public final class HAssetManager extends AssetManager {
 
 	// Textures that are independent from the cell size
 
-	// Not converting {v,h}scroll{knob,}.png yet, coz they
-	// may hold real texture in the future (not only a single color
-	// rectangle).
-	private /* @Nullable */ Texture panelbg;
+	private int lastCellHeight = -1;
 
 	// Now comes the cell size dependent textures. Negative
 	// if not yet known.
 	private int lastCellWidth = -1;
-	private int lastCellHeight = -1;
+	// Not converting {v,h}scroll{knob,}.png yet, coz they
+	// may hold real texture in the future (not only a single color
+	// rectangle).
+	private /* @Nullable */ Texture panelbg;
 
 	/*
 	 * Textures that follow are null as long as {@link #lastCellWidth} and {@link
@@ -56,11 +56,41 @@ public final class HAssetManager extends AssetManager {
 		setLoader(String.class, new TextFileAssetLoader(new InternalFileHandleResolver()));
 	}
 
+	@Override
+	public synchronized void dispose() {
+		super.dispose();
+		Disposables.safeDispose(panelbg);
+	}
+
+	public Drawable getDrawable(TextureKind tk, int cellWidth, int cellHeight) {
+		return new SpriteDrawable(new Sprite(getTexture(tk, cellWidth, cellHeight)));
+	}
+
 	/**
-	 * @author smelC
+	 * @param cellHeight
+	 *            A possibly invalid font size.
+	 * @param shouldBeExact
+	 *            {@code true} if {@code cellHeight} shouldn't need any correction.
+	 * @return The serif font that closely matches {@code cellHeight}
 	 */
-	public static enum TextureKind {
-		HSCROLL, HSCROLLKNOB, PANELBG, VSCROLL, VSCROLLKNOB, WARBANNER,
+	public BitmapFont getSerifFont(int cellHeight, boolean shouldBeExact) {
+		final BitmapFont result;
+		final boolean correction;
+		if (cellHeight < HPanelBuilder.SMALLEST_FONT_SZ) {
+			correction = true;
+			result = getSerifFontUnsafely(HPanelBuilder.SMALLEST_FONT_SZ);
+		} else if (HPanelBuilder.LARGEST_FONT_SZ < cellHeight) {
+			correction = true;
+			result = getSerifFontUnsafely(HPanelBuilder.LARGEST_FONT_SZ);
+		} else {
+			correction = cellHeight % 2 != 0;
+			result = getSerifFontUnsafely(cellHeight + (correction ? 1 : 0));
+		}
+		if (correction && shouldBeExact) {
+			Global.log(Tags.LAYOUT, "Font size shouldn't need any correction: " + cellHeight
+					+ ", but a correction was needed. This should be harmless.", true);
+		}
+		return result;
 	}
 
 	public /* @Nullable */ String getTextMapFromAssets(String filename) {
@@ -98,53 +128,17 @@ public final class HAssetManager extends AssetManager {
 		throw Utils.newUnmatchedISE(tk);
 	}
 
-	private void updateSize(int cellWidth, int cellHeight) {
-		boolean needDisposal = false;
-		needDisposal |= 0 <= lastCellWidth && lastCellWidth != cellWidth;
-		needDisposal |= 0 <= lastCellHeight && lastCellHeight != cellHeight;
-		if (needDisposal) {
-			lastCellWidth = cellWidth;
-			lastCellHeight = cellHeight;
-			Disposables.safeDispose(warbanner);
-			warbanner = null;
-		}
-	}
-
-	public Drawable getDrawable(TextureKind tk, int cellWidth, int cellHeight) {
-		return new SpriteDrawable(new Sprite(getTexture(tk, cellWidth, cellHeight)));
-	}
-
 	/**
 	 * @param cellHeight
-	 *            A possibly invalid font size.
-	 * @param shouldBeExact
-	 *            {@code true} if {@code cellHeight} shouldn't need any correction.
-	 * @return The serif font that closely matches {@code cellHeight}
+	 *            A valid font size.
+	 * @return The serif font for {@code cellHeight}
 	 */
-	public BitmapFont getSerifFont(int cellHeight, boolean shouldBeExact) {
-		final BitmapFont result;
-		final boolean correction;
-		if (cellHeight < HPanelBuilder.SMALLEST_FONT_SZ) {
-			correction = true;
-			result = getSerifFontUnsafely(HPanelBuilder.SMALLEST_FONT_SZ);
-		} else if (HPanelBuilder.LARGEST_FONT_SZ < cellHeight) {
-			correction = true;
-			result = getSerifFontUnsafely(HPanelBuilder.LARGEST_FONT_SZ);
-		} else {
-			correction = cellHeight % 2 != 0;
-			result = getSerifFontUnsafely(cellHeight + (correction ? 1 : 0));
-		}
-		if (correction && shouldBeExact) {
-			Global.log(Tags.LAYOUT, "Font size shouldn't need any correction: " + cellHeight
-					+ ", but a correction was needed. This should be harmless.", true);
-		}
-		return result;
-	}
-
-	@Override
-	public synchronized void dispose() {
-		super.dispose();
-		Disposables.safeDispose(panelbg);
+	private BitmapFont getSerifFontUnsafely(int cellHeight) {
+		final String fontname = "libertinage-" + cellHeight + ".fnt";
+		final AssetDescriptor<BitmapFont> descriptor = new AssetDescriptor<BitmapFont>(fontname, BitmapFont.class);
+		load(descriptor);
+		finishLoading();
+		return get(descriptor);
 	}
 
 	private String textureKindToAssetName(TextureKind tk) {
@@ -166,17 +160,23 @@ public final class HAssetManager extends AssetManager {
 		throw Utils.newUnmatchedISE(tk);
 	}
 
+	private void updateSize(int cellWidth, int cellHeight) {
+		boolean needDisposal = false;
+		needDisposal |= 0 <= lastCellWidth && lastCellWidth != cellWidth;
+		needDisposal |= 0 <= lastCellHeight && lastCellHeight != cellHeight;
+		if (needDisposal) {
+			lastCellWidth = cellWidth;
+			lastCellHeight = cellHeight;
+			Disposables.safeDispose(warbanner);
+			warbanner = null;
+		}
+	}
+
 	/**
-	 * @param cellHeight
-	 *            A valid font size.
-	 * @return The serif font for {@code cellHeight}
+	 * @author smelC
 	 */
-	private BitmapFont getSerifFontUnsafely(int cellHeight) {
-		final String fontname = "libertinage-" + cellHeight + ".fnt";
-		final AssetDescriptor<BitmapFont> descriptor = new AssetDescriptor<BitmapFont>(fontname, BitmapFont.class);
-		load(descriptor);
-		finishLoading();
-		return get(descriptor);
+	public static enum TextureKind {
+		HSCROLL, HSCROLLKNOB, PANELBG, VSCROLL, VSCROLLKNOB, WARBANNER,
 	}
 
 }
