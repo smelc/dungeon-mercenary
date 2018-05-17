@@ -1,5 +1,6 @@
 package com.hgames.core.color;
 
+import com.hgames.core.level.colors.ColorTheme;
 import com.hgames.core.level.colors.LevelColorsBuilder;
 import com.hgames.lib.color.ImmutableIColor;
 
@@ -12,6 +13,8 @@ public class ForestColors extends LevelColorsBuilder {
 	public static final int END_DEPTH = 12;
 
 	public ForestColors() {
+		super(ColorTheme.FOREST);
+
 		// /* Walls foreground */
 		addWallFG(buildOpaque(93, 82, 43));
 		/* Walls backgrounds */

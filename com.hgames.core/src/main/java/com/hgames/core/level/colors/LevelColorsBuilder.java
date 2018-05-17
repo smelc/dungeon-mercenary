@@ -19,6 +19,8 @@ import com.hgames.lib.color.ImmutableIColor;
  */
 public class LevelColorsBuilder {
 
+	private final ColorTheme theme;
+
 	/* /!\ If a field is added, don't forget to update 'mean' /!\ */
 
 	private IColor chasmFG = Colors.CHASM_FG;
@@ -44,7 +46,9 @@ public class LevelColorsBuilder {
 	/* /!\ If a field is added, don't forget to update 'mean' /!\ */
 
 	/** A fresh empty builder */
-	public LevelColorsBuilder() {
+	public LevelColorsBuilder(ColorTheme theme) {
+		this.theme = theme;
+
 		grasses = new ArrayList<IColor>(8);
 		grasses.add(new ImmutableIColor(90, 227, 0));
 		grasses.add(new ImmutableIColor(80, 201, 0));
@@ -136,8 +140,8 @@ public class LevelColorsBuilder {
 	}
 
 	public <T> ILevelColors<T> build(HColorCenter<T> hcc) {
-		return new LevelColors<T>(hcc.copyOf(wallsFG), hcc.copyOf(wallsBG), hcc.copyOf(floorBG), hcc.copyOf(grasses),
-				copyOf(hcc, healths), hcc.copyOf(deepWatersBG), hcc.copyOf(deepWatersFG),
+		return new LevelColors<T>(theme, hcc.copyOf(wallsFG), hcc.copyOf(wallsBG), hcc.copyOf(floorBG),
+				hcc.copyOf(grasses), copyOf(hcc, healths), hcc.copyOf(deepWatersBG), hcc.copyOf(deepWatersFG),
 				hcc.copyOf(getShallowWaters(Layer.BG)), hcc.copyOf(getShallowWaters(Layer.FG)),
 				doorsFG == null ? null : hcc.get(doorsFG), hcc.get(getOpenDoorsBG()), hcc.copyOf(closedDoorsBG),
 				hcc.get(tombs), hcc.get(torches), hcc.copyOf(redCarpetBG), hcc.get(chasmBG), hcc.get(chasmFG),
@@ -153,7 +157,7 @@ public class LevelColorsBuilder {
 	}
 
 	public static LevelColorsBuilder mean(LevelColorsBuilder l, int lweight, LevelColorsBuilder r, int rweight) {
-		final LevelColorsBuilder result = new LevelColorsBuilder();
+		final LevelColorsBuilder result = new LevelColorsBuilder(l.theme);
 		result.wallsFG = mean(l.wallsFG, lweight, r.wallsFG, rweight);
 		result.wallsBG = mean(l.wallsBG, lweight, r.wallsBG, rweight);
 		result.floorBG = mean(l.floorBG, lweight, r.floorBG, rweight);

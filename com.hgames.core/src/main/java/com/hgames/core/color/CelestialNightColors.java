@@ -1,5 +1,6 @@
 package com.hgames.core.color;
 
+import com.hgames.core.level.colors.ColorTheme;
 import com.hgames.core.level.colors.LevelColorsBuilder;
 
 /**
@@ -8,6 +9,8 @@ import com.hgames.core.level.colors.LevelColorsBuilder;
 public class CelestialNightColors extends LevelColorsBuilder {
 
 	public CelestialNightColors() {
+		super(ColorTheme.CELESTIAL_NIGHT);
+
 		/* Walls foreground */
 		addWallFG(buildOpaque(220, 220, 255));
 		/* Walls backgrounds */

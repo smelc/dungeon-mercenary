@@ -1,5 +1,6 @@
 package com.hgames.core.color;
 
+import com.hgames.core.level.colors.ColorTheme;
 import com.hgames.core.level.colors.LevelColorsBuilder;
 
 /**
@@ -11,6 +12,8 @@ public class MudColors extends LevelColorsBuilder {
 	public static final int END_DEPTH = 9;
 
 	public MudColors() {
+		super(ColorTheme.MUD);
+
 		/* Walls foreground */
 		addWallFG(buildOpaque(199, 176, 174));
 		/* Walls backgrounds */

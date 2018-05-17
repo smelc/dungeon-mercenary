@@ -1,5 +1,6 @@
 package com.hgames.core.color;
 
+import com.hgames.core.level.colors.ColorTheme;
 import com.hgames.core.level.colors.LevelColorsBuilder;
 
 /**
@@ -16,6 +17,8 @@ public class UndeadDesolationGridColors extends LevelColorsBuilder {
 	public static final int END_DEPTH = 7;
 
 	public UndeadDesolationGridColors() {
+		super(ColorTheme.UNDEAD_DESOLATIONS);
+
 		/* Walls foreground */
 		addWallFG(buildOpaque(192, 255, 250));
 		/* Walls backgrounds */

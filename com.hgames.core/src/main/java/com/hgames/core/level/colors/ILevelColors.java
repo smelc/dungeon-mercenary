@@ -6,7 +6,10 @@ import com.hgames.lib.collection.pair.Pair;
 import com.hgames.lib.color.IColor;
 
 /**
- * The colors within a level.
+ * The colors within a level. I tried distinguishing the ascii and pixels
+ * backend in this interface, by removing all methods except {@link #getTheme()}
+ * in the pixels one, but the colors are also used for text and such; and so it
+ * is inconvenient/not doable.
  * 
  * @author smelC
  * @param <C>
@@ -50,6 +53,8 @@ public interface ILevelColors<C> {
 	 *         (treasure/dangerous rooms).
 	 */
 	public List<C> getRedCarpetBG();
+
+	public ColorTheme getTheme();
 
 	public C getTombs();
 
