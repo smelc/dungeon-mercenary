@@ -44,6 +44,8 @@ public interface ILevelColors<C> {
 
 	public C getPedestalBG();
 
+	public IPixelsTheme getPixelsTheme();
+
 	/** @return The foreground of a poisoned cell */
 	@Deprecated
 	public C getPoisonFG();

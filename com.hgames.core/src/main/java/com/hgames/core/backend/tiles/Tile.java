@@ -35,8 +35,12 @@ public enum Tile {
 	DEATH_MAGE,
 	/** Ending stair in DM */
 	ESCAPE,
+	/** Eyed circle (use for missing monsters) */
+	EYED_CIRCLE,
 	/** Lawful fairy */
 	FAIRY,
+	/** Fences */
+	FENCE_CLOSED, FENCE_OPEN,
 	/** Floors */
 	FLOOR, FLOOR_GREY_VANILLA,
 	/** Ghost */
@@ -73,6 +77,8 @@ public enum Tile {
 	STAIR_DOWN, STAIR_DOWN_GREY, STAIR_UP, STAIR_UP_GREY,
 	/** Statue */
 	STATUE,
+	/** Swordman */
+	SWORDMAN_BLUE,
 	/** A tomb */
 	TOMB,
 	/** A torch */
@@ -88,6 +94,7 @@ public enum Tile {
 	 * @return Whether this tile is a placeholder for other concrete tiles. Such
 	 *         tiles do not need to be mapped to a texture.
 	 */
+	// If this method is changed, PixelsTheme::interpret should be changed too
 	public boolean isThemeDependent() {
 		switch (this) {
 		case FLOOR:
@@ -113,6 +120,8 @@ public enum Tile {
 		case DEATH_MAGE:
 		case ESCAPE:
 		case FAIRY:
+		case FENCE_CLOSED:
+		case FENCE_OPEN:
 		case FLOOR_GREY_VANILLA:
 		case GHOST:
 		case GOBLIN:
@@ -137,6 +146,7 @@ public enum Tile {
 		case STAIR_DOWN_GREY:
 		case STAIR_UP_GREY:
 		case STATUE:
+		case SWORDMAN_BLUE:
 		case TOMB:
 		case TORCH:
 		case VAMPIRE:

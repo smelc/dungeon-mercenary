@@ -1259,7 +1259,6 @@ public enum MKind implements IMonstersGenerator<MKind, IAnimate>, IMonstersGroup
 		case ORC_WITCH:
 		case PINK_ARCHER:
 		case PINK_SPIDER:
-		case PLAYER: /* This one is handled differently */
 		case RED_DRAGON:
 		case SPIDER_EGG:
 		case TOTEM_FURY:
@@ -1272,7 +1271,7 @@ public enum MKind implements IMonstersGenerator<MKind, IAnimate>, IMonstersGroup
 		case URUK_HAI:
 		case WHITE_SPIDER:
 			// (MISSING-TILE)
-			return null;
+			return Tile.EYED_CIRCLE;
 		case BLACK_SPIDER:
 			return Tile.BLACK_SPIDER;
 		case BLUE_KNIGHT:
@@ -1311,6 +1310,8 @@ public enum MKind implements IMonstersGenerator<MKind, IAnimate>, IMonstersGroup
 			return Tile.MUD_GOLEM;
 		case OGRE:
 			return Tile.OGRE;
+		case PLAYER: /* This one is handled differently (FIXME CH) */
+			return Tile.SWORDMAN_BLUE;
 		case POISON_WORM:
 			return Tile.POISON_BLOB;
 		case RAT:

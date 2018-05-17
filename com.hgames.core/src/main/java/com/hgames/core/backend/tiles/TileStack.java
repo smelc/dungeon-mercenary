@@ -44,6 +44,7 @@ public interface TileStack {
 
 		@Override
 		public void push(Tile tile) {
+			assert tile != null;
 			stack.add(tile);
 		}
 

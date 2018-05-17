@@ -16,14 +16,14 @@ import squidpony.squidmath.Coord;
  * @param <T>
  *            The type of colors
  */
-public final class TilesLayersDrawer<T> extends AbstractLayersDrawer<T> {
+public final class PixelsLayersDrawer<T> extends AbstractLayersDrawer<T> {
 
 	private TileStack[][] layers;
 
 	/**
 	 * @param game
 	 */
-	public TilesLayersDrawer() {
+	public PixelsLayersDrawer() {
 	}
 
 	public int height() {

@@ -17,6 +17,8 @@ import com.hgames.lib.collection.pair.Pair;
 public class LevelColors<C> implements ILevelColors<C> {
 
 	protected final ColorTheme theme;
+	protected final IPixelsTheme pixels;
+
 	protected final C chasmBG;
 	protected final C chasmFG;
 	protected final C chasmNeighborBG;
@@ -57,6 +59,8 @@ public class LevelColors<C> implements ILevelColors<C> {
 			List<C> shallowWatersFG, /* @Nullable */ C doorsFG, /* @Nullable */ C openDoorsBG, List<C> closedDoorsBG,
 			C tomb, C torch, List<C> redCarpetBG, C chasmBG, C chasmFG, C chasmNeighborBG, C pedestalBG, C poisonFG) {
 		this.theme = theme;
+		this.pixels = new PixelsTheme(theme);
+
 		this.chasmBG = chasmBG;
 		this.chasmFG = chasmFG;
 		this.chasmNeighborBG = chasmNeighborBG;
@@ -147,6 +151,11 @@ public class LevelColors<C> implements ILevelColors<C> {
 	@Override
 	public C getPedestalBG() {
 		return pedestalBG;
+	}
+
+	@Override
+	public IPixelsTheme getPixelsTheme() {
+		return pixels;
 	}
 
 	@Override

@@ -15,6 +15,8 @@ import com.hgames.core.grid.DrawOptions;
 import com.hgames.core.gridelement.IMapCellAffector;
 import com.hgames.core.item.Item;
 import com.hgames.core.level.Level;
+import com.hgames.core.level.colors.ILevelColors;
+import com.hgames.core.level.colors.IPixelsTheme;
 import com.hgames.gdx.closed.GDXGame;
 import com.hgames.gdx.closed.backend.FullMapBackend;
 import com.hgames.rhogue.Tags;
@@ -27,14 +29,14 @@ import squidpony.squidmath.Coord;
 public class PixelsMapBackend implements FullMapBackend<Color> {
 
 	private final Game<?, Color> game;
-	private final TilesLayersDrawer<Color> ldrawer;
+	private final PixelsLayersDrawer<Color> ldrawer;
 	private final TileToTextureRegion tile2TextureRegion;
 	private Actor actor;
 	private Group mapGroup;
 
 	public PixelsMapBackend(GDXGame<?> game) {
 		this.game = game;
-		this.ldrawer = new TilesLayersDrawer<Color>();
+		this.ldrawer = new PixelsLayersDrawer<Color>();
 		this.tile2TextureRegion = game.gameScreen.getAssetManager().getTileToTextureRegion();
 	}
 
@@ -90,8 +92,9 @@ public class PixelsMapBackend implements FullMapBackend<Color> {
 					if (layers == null)
 						Global.errLog(Tags.RENDER,
 								PixelsMapBackend.class.getSimpleName() + ": layers should not be null at this point");
-					else
+					else {
 						PixelsMapBackend.this.draw(batch, parentAlpha, layers);
+					}
 				}
 			};
 			if (mapGroup == null)
@@ -133,6 +136,13 @@ public class PixelsMapBackend implements FullMapBackend<Color> {
 	}
 
 	private void draw(Batch batch, @SuppressWarnings("unused") float parentAlpha, TileStack[][] layers) {
+		final ILevelColors<Color> colors = game.getColorCenter().getLevelColors();
+		if (colors == null) {
+			Global.errLog(Tags.RENDER, "Cannot draw without " + ILevelColors.class.getSimpleName() + " instance");
+			return;
+		}
+		final IPixelsTheme theme = colors.getPixelsTheme();
+
 		final int width = layers.length;
 		final int height = width == 0 ? 0 : layers[0].length;
 		final float xpos = mapGroup.getX();
@@ -145,7 +155,7 @@ public class PixelsMapBackend implements FullMapBackend<Color> {
 					continue;
 				final int sz = stack.size();
 				for (int i = 0; i < sz; i++) {
-					final Tile tile = stack.get(i);
+					final Tile tile = theme.interpret(stack.get(i));
 					final TextureRegion region = tile2TextureRegion.getTextureRegion(tile);
 					batch.draw(region, xpos + (x * 24), ypos + (y * 24));
 				}

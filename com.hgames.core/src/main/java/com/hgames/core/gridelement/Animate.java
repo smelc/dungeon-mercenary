@@ -296,7 +296,9 @@ public final class Animate implements IAnimate {
 
 	@Override
 	public Tile getTile() {
-		return mkind.toTile();
+		final Tile tile = mkind.toTile();
+		assert tile != null;
+		return tile;
 	}
 
 	@Override
