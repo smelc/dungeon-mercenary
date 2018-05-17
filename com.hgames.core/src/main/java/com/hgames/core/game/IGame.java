@@ -54,13 +54,54 @@ import squidpony.squidmath.IRNG;
  */
 public interface IGame<I extends ILevelIdentifier, T> extends com.hgames.rhogue.game.IGame<Level<I, T>, IAnimate> {
 
-	public HColorCenter<T> getColorCenter();
+	public boolean acceptsCellSize(int cellSize);
 
-	public ItemPresenter<T> getItemPresenter();
+	public void enqueueChangeLevelRunnable(Runnable r);
+
+	public AchievementsAndHighScoresCenter getAchievementsCenter();
+
+	public IAnimationsPerformer getAnimationsPerformer();
+
+	public HColorCenter<T> getColorCenter();
 
 	/** @return The level of the player, or {@code null} if none. */
 	// FIXME CH Use ILevelService's method instead
 	public/* @Nullable */Level<I, ?> getCurrentLevel();
+
+	public CurrentlyMoving getCurrentlyMoving();
+
+	public IRNG getDetailRNG();
+
+	public GameExtras<T> getExtras();
+
+	public IGamePool<I, T> getGamePool();
+
+	public Global getGlobal();
+
+	@Override
+	public InputService getInputService();
+
+	public ItemPresenter<T> getItemPresenter();
+
+	public KeysInterpretation getKeysInterpretation();
+
+	public IGameMenusManager getMenusManager();
+
+	public IMessages getMessages();
+
+	public IGameMoveService<I, T> getMoveService();
+
+	public /* @Nullable */ IPermanentInventoryPanel getPermanentInventoryPanel();
+
+	public IPlatformHandler getPlatformHandler();
+
+	public HPool getPool();
+
+	public Scheduler getScheduler();
+
+	public SizeManager getSizeManager();
+
+	public ISkeletalSolver getSolveService();
 
 	/**
 	 * @return The RNG for things whose stability matter. It includes level and item
@@ -68,40 +109,60 @@ public interface IGame<I extends ILevelIdentifier, T> extends com.hgames.rhogue.
 	 */
 	public IRNG getStableRNG();
 
-	public IRNG getDetailRNG();
-
-	public IGamePool<I, T> getGamePool();
-
-	public Scheduler getScheduler();
-
-	@Override
-	public InputService getInputService();
-
-	public IGameMoveService<I, T> getMoveService();
-
-	public ISkeletalSolver getSolveService();
-
-	public CurrentlyMoving getCurrentlyMoving();
-
-	public SizeManager getSizeManager();
-
-	public /* @Nullable */ IPermanentInventoryPanel getPermanentInventoryPanel();
-
-	public Global getGlobal();
-
-	public IMessages getMessages();
-
-	public IPlatformHandler getPlatformHandler();
-
-	public HPool getPool();
+	public /* @Nullable */ PathChoosingMode getThrowMode();
 
 	public HTitle<I> getTitle();
 
-	public AchievementsAndHighScoresCenter getAchievementsCenter();
+	public boolean hasActiveAnimations();
 
-	public GameExtras<T> getExtras();
+	/**
+	 * @param sz
+	 * @return {@code true} if this game has a font for cells of size {@code sz} .
+	 */
+	public boolean hasFontForCellOfSize(int sz);
+
+	public void highlight(Coord[] path, T color);
 
 	public boolean isBeingScheduled(Level<I, ?> level);
+
+	public boolean isKeyboardAvailable();
+
+	/**
+	 * @return Whether the screen got prepared and redrawing was requested.
+	 */
+	public boolean playUntilPlayerTurn();
+
+	/**
+	 * A convenience method that calls {@link #putMapsForPlayersOnScreen(boolean)}
+	 * with {@code perlin=false}.
+	 */
+	public void putMapsForPlayersOnScreen();
+
+	/**
+	 * A convenience method that puts the maps from the players' POV.
+	 * 
+	 * @param perlin
+	 */
+	public void putMapsForPlayersOnScreen(boolean perlin);
+
+	/**
+	 * @param opts
+	 */
+	public void putMapsOnScreen(DrawOptions opts);
+
+	public void requestRendering();
+
+	/**
+	 * Do stuff that should be done after calling {@link IAttackSolver#solve()}
+	 * (animations + info panel + blood spatter + kill list + score). This method is
+	 * stand alone, it is always valid to call it.
+	 * 
+	 * @param ias
+	 * @param putMaps
+	 *            Whether {@link #putMapsForPlayersOnScreen()} should be called
+	 *            after {@link IAttackSolver#solve()}.
+	 */
+	public void resolve(IAttackSolver ias, boolean putMaps);
 
 	/**
 	 * Callback to do after a player's turn. This method takes care of checking if
@@ -112,15 +173,24 @@ public interface IGame<I extends ILevelIdentifier, T> extends com.hgames.rhogue.
 	public void rightAfterPlayerTurn(IAnimate player);
 
 	/**
-	 * @return Whether the screen got prepared and redrawing was requested.
+	 * Sets a color filter or {@code null} to remove the existing one.
+	 * 
+	 * @param cfk
 	 */
-	public boolean playUntilPlayerTurn();
+	public void setColorFilter(/* @Nullable */ ColorFilterKind cfk);
 
-	public IGameMenusManager getMenusManager();
+	public boolean shouldShowBurieds();
 
 	public void showSuggestion(ColoredStringList<T> text);
 
-	public KeysInterpretation getKeysInterpretation();
+	/* public boolean isInThrowMode(); is in GameExtras */
+
+	/**
+	 * @param solver
+	 *            The solver to call when the destination is chosen, if toggling the
+	 *            throw mode ON. Otherwise {@code null}.
+	 */
+	public void togglePathChoosingMode(/* @Nullable */ PathChoosingSolver solver);
 
 	/**
 	 * Try to move {@code element} to {@code d}.
@@ -139,76 +209,6 @@ public interface IGame<I extends ILevelIdentifier, T> extends com.hgames.rhogue.
 	public TryMoveResult tryMove(IAnimate element, Direction d, MoveOption moption, boolean dry)
 			throws PlayerChangeLevelException;
 
-	public void enqueueChangeLevelRunnable(Runnable r);
-
-	/**
-	 * Do stuff that should be done after calling {@link IAttackSolver#solve()}
-	 * (animations + info panel + blood spatter + kill list + score). This method is
-	 * stand alone, it is always valid to call it.
-	 * 
-	 * @param ias
-	 * @param putMaps
-	 *            Whether {@link #putMapsForPlayersOnScreen()} should be called
-	 *            after {@link IAttackSolver#solve()}.
-	 */
-	public void resolve(IAttackSolver ias, boolean putMaps);
-
-	/**
-	 * Sets a color filter or {@code null} to remove the existing one.
-	 * 
-	 * @param cfk
-	 */
-	public void setColorFilter(/* @Nullable */ ColorFilterKind cfk);
-
-	public IAnimationsPerformer getAnimationsPerformer();
-
-	public boolean hasActiveAnimations();
-
-	public void requestRendering();
-
-	public void highlight(Coord[] path, T color);
-
-	/**
-	 * @param opts
-	 */
-	public void putMapsOnScreen(DrawOptions opts);
-
-	/**
-	 * A convenience method that puts the maps from the players' POV.
-	 * 
-	 * @param perlin
-	 */
-	public void putMapsForPlayersOnScreen(boolean perlin);
-
-	/**
-	 * A convenience method that calls {@link #putMapsForPlayersOnScreen(boolean)}
-	 * with {@code perlin=false}.
-	 */
-	public void putMapsForPlayersOnScreen();
-
-	/**
-	 * @param sz
-	 * @return {@code true} if this game has a font for cells of size {@code sz} .
-	 */
-	public boolean hasFontForCellOfSize(int sz);
-
-	public boolean acceptsCellSize(int cellSize);
-
-	/**
-	 * @param solver
-	 *            The solver to call when the destination is chosen, if toggling the
-	 *            throw mode ON. Otherwise {@code null}.
-	 */
-	public void togglePathChoosingMode(/* @Nullable */ PathChoosingSolver solver);
-
-	public /* @Nullable */ PathChoosingMode getThrowMode();
-
-	/* public boolean isInThrowMode(); is in GameExtras */
-
-	public boolean shouldShowBurieds();
-
-	public boolean isKeyboardAvailable();
-
 	/**
 	 * @author smelC
 	 */
@@ -224,9 +224,9 @@ public interface IGame<I extends ILevelIdentifier, T> extends com.hgames.rhogue.
 	 */
 	public static abstract class SkeletalGame<I extends ILevelIdentifier, T> implements IGame<I, T> {
 
-		protected final HTitle<I> title;
-		protected final Scheduler scheduler;
 		protected List<Runnable> enqueuedChangeLevelRunnable;
+		protected final Scheduler scheduler;
+		protected final HTitle<I> title;
 
 		private final transient PlayerService playerService;
 
@@ -250,8 +250,8 @@ public interface IGame<I extends ILevelIdentifier, T> extends com.hgames.rhogue.
 		}
 
 		@Override
-		public final void putMapsForPlayersOnScreen() {
-			putMapsForPlayersOnScreen(false);
+		public final boolean acceptsCellSize(int cellSize) {
+			return Utils.isEven(cellSize) && hasFontForCellOfSize(cellSize);
 		}
 
 		@Override
@@ -259,38 +259,6 @@ public interface IGame<I extends ILevelIdentifier, T> extends com.hgames.rhogue.
 			if (enqueuedChangeLevelRunnable == null)
 				enqueuedChangeLevelRunnable = new ArrayList<Runnable>();
 			enqueuedChangeLevelRunnable.add(r);
-		}
-
-		@Override
-		public final Scheduler getScheduler() {
-			return scheduler;
-		}
-
-		@Override
-		public final boolean acceptsCellSize(int cellSize) {
-			return Utils.isEven(cellSize) && hasFontForCellOfSize(cellSize);
-		}
-
-		@Override
-		public final boolean shouldShowBurieds() {
-			final PathChoosingMode throwMode = getThrowMode();
-			final PathChoosingSolver solver = throwMode == null ? null : throwMode.getSolver();
-			if (solver == null)
-				return false;
-			else {
-				switch (solver.getTargetKind()) {
-				case ALLY:
-				case ALLY_OR_ITSELF:
-				case DESCRIPTIBLE:
-				case ENEMY:
-				case NONE:
-				case WALL:
-					return false;
-				case BURIED:
-					return true;
-				}
-				throw Utils.newUnmatchedISE(solver.getTargetKind());
-			}
 		}
 
 		@Override
@@ -313,11 +281,43 @@ public interface IGame<I extends ILevelIdentifier, T> extends com.hgames.rhogue.
 			return getGlobal().getPool();
 		}
 
+		@Override
+		public final Scheduler getScheduler() {
+			return scheduler;
+		}
+
 		public abstract /* @Nullable */ Coord getStatusPanelHighlight();
 
 		@Override
 		public final HTitle<I> getTitle() {
 			return title;
+		}
+
+		@Override
+		public final void putMapsForPlayersOnScreen() {
+			putMapsForPlayersOnScreen(false);
+		}
+
+		@Override
+		public final boolean shouldShowBurieds() {
+			final PathChoosingMode throwMode = getThrowMode();
+			final PathChoosingSolver solver = throwMode == null ? null : throwMode.getSolver();
+			if (solver == null)
+				return false;
+			else {
+				switch (solver.getTargetKind()) {
+				case ALLY:
+				case ALLY_OR_ITSELF:
+				case DESCRIPTIBLE:
+				case ENEMY:
+				case NONE:
+				case WALL:
+					return false;
+				case BURIED:
+					return true;
+				}
+				throw Utils.newUnmatchedISE(solver.getTargetKind());
+			}
 		}
 	}
 }
