@@ -406,7 +406,7 @@ public final class GDXGame<I extends ILevelIdentifier> extends Game<I, Color> {
 			 * AssetManager).
 			 */
 			Global.errLog(Tags.LAYOUT, "Unexpected state in GDXGame#getPanelBuilder, recovering...");
-			return new HPanelBuilder(null);
+			return new HPanelBuilder(isBackendAsciiOrPixels(), null);
 		} else
 			return gameScreen.getPanelBuilder();
 	}
@@ -572,8 +572,9 @@ public final class GDXGame<I extends ILevelIdentifier> extends Game<I, Color> {
 	}
 
 	public void handleCellSizeOffset(boolean offset) {
+		assert sizeManager.acceptsCellSizeOffset(this, offset);
 		/* Change size */
-		final SizeManager novel = sizeManager.clone(offset);
+		final SizeManager novel = sizeManager.clone(this, offset);
 
 		handleWindowOrCellResize(novel);
 
@@ -633,7 +634,12 @@ public final class GDXGame<I extends ILevelIdentifier> extends Game<I, Color> {
 
 	@Override
 	public final boolean hasFontForCellOfSize(int cellSize) {
-		return getPanelBuilder().hasFontForCellOfSize(cellSize);
+		return getPanelBuilder().acceptsCellOfSize(cellSize);
+	}
+
+	@Override
+	public boolean isBackendAsciiOrPixels() {
+		return gdxMapBackend.isASCII();
 	}
 
 	@Override

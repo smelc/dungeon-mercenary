@@ -133,16 +133,18 @@ public abstract class ConcreteTextMenu extends TextMenu<Color> {
 		}
 
 		int helpFontSize = mainFontSize / 2;
-		if (helpFontSize < HPanelBuilder.SMALLEST_FONT_SZ)
-			helpFontSize = HPanelBuilder.SMALLEST_FONT_SZ;
+		final int smallestFontSz = hpb.getSmallestCellSize();
+		final int largestFontSz = hpb.getLargestCellSize();
+		if (helpFontSize < smallestFontSz)
+			helpFontSize = smallestFontSz;
 		if (helpFontSize % 2 != 0) {
-			if (HPanelBuilder.LARGEST_FONT_SZ <= helpFontSize)
+			if (largestFontSz <= helpFontSize)
 				helpFontSize--;
 			else
 				helpFontSize++;
 		}
-		assert HPanelBuilder.SMALLEST_FONT_SZ <= helpFontSize;
-		assert helpFontSize <= HPanelBuilder.LARGEST_FONT_SZ;
+		assert smallestFontSz <= helpFontSize;
+		assert helpFontSize <= largestFontSz;
 		assert helpFontSize % 2 == 0;
 		return helpFontSize;
 	}

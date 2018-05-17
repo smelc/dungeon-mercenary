@@ -14,11 +14,29 @@ import squidpony.squidgrid.gui.gdx.SquidPanelBuilder;
  */
 public class HPanelBuilder extends SquidPanelBuilder {
 
-	public static final int SMALLEST_FONT_SZ = 6;
-	public static final int LARGEST_FONT_SZ = 50;
+	public static final int SMALLEST_FONT_SZ_ASCII_BACKEND = 6;
+	public static final int LARGEST_FONT_SZ_ASCII_BACKEND = 50;
+	public static final int SMALLEST_FONT_SZ_PIXELS_BACKEND = 12;
+	public static final int LARGEST_FONT_SZ_PIXELS_BACKEND = SMALLEST_FONT_SZ_ASCII_BACKEND * 4;
 
-	public HPanelBuilder(AssetManager assetManager) {
-		super(SMALLEST_FONT_SZ, LARGEST_FONT_SZ, 0, assetManager);
+	private final boolean asciiOrPixels;
+
+	public HPanelBuilder(boolean asciiOrPixels, AssetManager assetManager) {
+		this(asciiOrPixels, getSmallestCellSize(asciiOrPixels), getLargestCellSize(asciiOrPixels), assetManager,
+				asciiOrPixels ? Global.ASCII_OFFSET : Global.PIXELS_OFFSET);
+	}
+
+	/**
+	 * @param smallestCellSize
+	 * @param largestCellSize
+	 * @param assetManager
+	 * @param offset
+	 *            The difference of size between fonts/tiles
+	 */
+	private HPanelBuilder(boolean asciiOrPixels, int smallestCellSize, int largestCellSize, AssetManager assetManager,
+			int offset) {
+		super(smallestCellSize, largestCellSize, offset, assetManager);
+		this.asciiOrPixels = asciiOrPixels;
 	}
 
 	public boolean isMouseAvailable() {
@@ -64,6 +82,13 @@ public class HPanelBuilder extends SquidPanelBuilder {
 	}
 
 	@Override
+	public boolean acceptsCellOfSize(int cellSize) {
+		if (!asciiOrPixels && cellSize % Global.PIXELS_OFFSET != 0)
+			return false;
+		return super.acceptsCellOfSize(cellSize);
+	}
+
+	@Override
 	protected String fontfile(int sz) {
 		return "font-" + sz + ".fnt";
 	}
@@ -77,4 +102,11 @@ public class HPanelBuilder extends SquidPanelBuilder {
 		return assetManager.get(descriptor);
 	}
 
+	public static int getSmallestCellSize(boolean asciiOrPixels) {
+		return asciiOrPixels ? SMALLEST_FONT_SZ_ASCII_BACKEND : SMALLEST_FONT_SZ_PIXELS_BACKEND;
+	}
+
+	public static int getLargestCellSize(boolean asciiOrPixels) {
+		return asciiOrPixels ? LARGEST_FONT_SZ_ASCII_BACKEND : LARGEST_FONT_SZ_PIXELS_BACKEND;
+	}
 }

@@ -278,7 +278,7 @@ public abstract class AbstractMenuScreen<I extends ILevelIdentifier> extends Abs
 			cellSize = screenWidth < screenHeight ? screenWidth / mean : screenHeight / mean;
 			if (!Utils.isEven(cellSize))
 				cellSize--;
-			if (ipb.hasFontForCellOfSize(cellSize)) {
+			if (ipb.acceptsCellOfSize(cellSize)) {
 				acceptable = true;
 				break;
 			}

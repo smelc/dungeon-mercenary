@@ -532,7 +532,8 @@ public class MenusManager<I extends ILevelIdentifier> implements IGameMenusManag
 		game.stage.addActor(scrollPane);
 
 		final SizeManager szm = game.getSizeManager();
-		menu.setMainFont(Math.min(HPanelBuilder.LARGEST_FONT_SZ, szm.cellPixelsWidth * 2));
+		menu.setMainFont(
+				Math.min(HPanelBuilder.getLargestCellSize(game.isBackendAsciiOrPixels()), szm.cellPixelsWidth * 2));
 		final VerticalGroup group = menu.getGroup();
 		group.align(Align.center);
 		// group.setSize(szm.screenPixelsWidth, szm.screenPixelsHeight);

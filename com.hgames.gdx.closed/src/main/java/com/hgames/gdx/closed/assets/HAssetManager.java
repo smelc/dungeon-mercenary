@@ -29,6 +29,7 @@ import com.hgames.rhogue.Tags;
  */
 public final class HAssetManager extends AssetManager {
 
+	protected final boolean asciiOrPixels;
 	protected final TextureNameProvider tnp = new TextureNameProvider();
 
 	// Textures that are independent from the cell size
@@ -55,8 +56,8 @@ public final class HAssetManager extends AssetManager {
 	private /* @Nullable */ Texture warbanner;
 	// If a Texture is added here, update "updateSize"
 
-	public HAssetManager() {
-		super();
+	public HAssetManager(boolean asciiOrPixels) {
+		this.asciiOrPixels = asciiOrPixels;
 
 		// FIXME CH Use something else than type String to identify text maps ->
 		// read text directly with FileHandle
@@ -88,19 +89,21 @@ public final class HAssetManager extends AssetManager {
 	public BitmapFont getSerifFont(int cellHeight, boolean shouldBeExact) {
 		final BitmapFont result;
 		final boolean correction;
-		if (cellHeight < HPanelBuilder.SMALLEST_FONT_SZ) {
+		final int smallestCellSz = HPanelBuilder.getSmallestCellSize(asciiOrPixels);
+		final int largestCellSz = HPanelBuilder.getSmallestCellSize(asciiOrPixels);
+		if (cellHeight < smallestCellSz) {
 			correction = true;
-			result = getSerifFontUnsafely(HPanelBuilder.SMALLEST_FONT_SZ);
-		} else if (HPanelBuilder.LARGEST_FONT_SZ < cellHeight) {
+			result = getSerifFontUnsafely(smallestCellSz);
+		} else if (largestCellSz < cellHeight) {
 			correction = true;
-			result = getSerifFontUnsafely(HPanelBuilder.LARGEST_FONT_SZ);
+			result = getSerifFontUnsafely(largestCellSz);
 		} else {
 			correction = cellHeight % 2 != 0;
 			result = getSerifFontUnsafely(cellHeight + (correction ? 1 : 0));
 		}
 		if (correction && shouldBeExact) {
-			Global.log(Tags.LAYOUT, "Font size shouldn't need any correction: " + cellHeight
-					+ ", but a correction was needed. This should be harmless.", true);
+			Global.infoLog(Tags.LAYOUT, "Font size shouldn't need any correction: " + cellHeight
+					+ ", but a correction was needed. This should be harmless.");
 		}
 		return result;
 	}

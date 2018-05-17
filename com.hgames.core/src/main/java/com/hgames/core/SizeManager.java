@@ -144,14 +144,12 @@ public class SizeManager {
 		if (Global.DEBUG)
 			print();
 
-		assert leftMargin + mapMaximumVisibleHorizontalPixels + inventoryPixelsWidth
-				+ rightMargin == screenPixelsWidth;
+		assert leftMargin + mapMaximumVisibleHorizontalPixels + inventoryPixelsWidth + rightMargin == screenPixelsWidth;
 		assert leftMargin + infoPanelPixelsWidth + rightMargin == screenPixelsWidth;
 		assert leftMargin + statusPanelPixelsWidth + rightMargin == screenPixelsWidth;
 
 		final int consumedHeight = botMargin + statusPanelPixelsHeight + statusPanelMapMarginHeight
-				+ mapMaximumVisibleVerticalPixels + mapInfoPanelMarginHeight + infoPanelPixelsHeight
-				+ topMargin;
+				+ mapMaximumVisibleVerticalPixels + mapInfoPanelMarginHeight + infoPanelPixelsHeight + topMargin;
 		assert consumedHeight == screenPixelsHeight;
 	}
 
@@ -213,7 +211,7 @@ public class SizeManager {
 	 *            Whether the user pressed {@code +}.
 	 */
 	public boolean acceptsCellSizeOffset(IGame<?, ?> game, boolean plus) {
-		final SizeManager novel = clone(plus);
+		final SizeManager novel = clone(game, plus);
 		return game.hasFontForCellOfSize(novel.cellPixelsHeight);
 	}
 
@@ -229,18 +227,19 @@ public class SizeManager {
 	 * @param plus
 	 *            Whether the user pressed {@code +} or {@code -}.
 	 */
-	public SizeManager clone(boolean plus) {
+	public SizeManager clone(IGame<?, ?> game, boolean plus) {
 		/*
-		 * Pressing 'plus' means the user wants to see less cells, i.e. to
-		 * increase the cell size
+		 * Pressing 'plus' means the user wants to see less cells, i.e. to increase the
+		 * cell size
 		 */
-		final int off = Utils.isEven(cellPixelsWidth) ? 2 : 1;
+		final int off = game.isBackendAsciiOrPixels() ? (Global.ASCII_OFFSET - (Utils.isEven(cellPixelsWidth) ? 0 : 1))
+				: Global.PIXELS_OFFSET;
 		return new SizeManager(screenPixelsWidth, screenPixelsHeight, cellPixelsWidth + (plus ? off : -off));
 	}
 
 	private void print() {
-		print("Screen width: " + screenPixelsWidth + ", screen height: " + screenPixelsHeight
-				+ ", cellWidth: " + cellPixelsWidth + ", cellHeight: " + cellPixelsHeight);
+		print("Screen width: " + screenPixelsWidth + ", screen height: " + screenPixelsHeight + ", cellWidth: "
+				+ cellPixelsWidth + ", cellHeight: " + cellPixelsHeight);
 		print("Horizontal cells: " + horizontalCells + ", vertical cells: " + verticalCells);
 		print("pixelsWidth: " + pixelsWidth + ", pixelsHeight: " + pixelsHeight);
 		print("map max width: " + mapMaximumVisibleHorizontalCells + ", map max height: "

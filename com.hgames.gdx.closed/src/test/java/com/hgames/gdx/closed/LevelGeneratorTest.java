@@ -102,11 +102,12 @@ public class LevelGeneratorTest {
 		final IRNG stable = new GdxRNG(sSeed);
 		final IRNG detail = new GdxRNG(dSeed);
 
+		final boolean asciiOrPixels = true;
 		final EnumMultiset<com.hgames.core.player.Class> classes = EnumMultiset
 				.noneOf(com.hgames.core.player.Class.class);
 		classes.add(com.hgames.core.player.Class.ASSASSIN);
 		classes.add(com.hgames.core.player.Class.BARBARIAN);
-		final HAssetManager assetManager = new HAssetManager();
+		final HAssetManager assetManager = new HAssetManager(asciiOrPixels);
 		final ITextMapsInAssetsLoader assetLoader = new TextMapsInAssetsLoader(assetManager);
 		final HTitle<IntegerLevelIdentifier> title = DMTitle.INSTANCE;
 		final LevelGenerator<IntegerLevelIdentifier, Color> lg = new DMLevelGenerator<IntegerLevelIdentifier, Color>(
