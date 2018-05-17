@@ -42,7 +42,7 @@ public class Global {
 	public static final int PIXELS_OFFSET = PIXELS_TILE_SIZE / 2;
 
 	/** <b>No reference to this field should be added.</b> */
-	public static final boolean PIXELS = true; // false;
+	public static final boolean PIXELS = true;
 
 	/** <b>No reference to this field should be added.</b> */
 	@SuppressWarnings("rawtypes")

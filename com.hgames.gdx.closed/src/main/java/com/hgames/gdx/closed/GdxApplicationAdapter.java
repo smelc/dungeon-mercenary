@@ -22,6 +22,7 @@ import com.hgames.lib.Exceptions;
 import com.hgames.rhogue.Tags;
 import com.hgames.rhogue.level.IntegerLevelIdentifier;
 
+import squidpony.squidgrid.gui.gdx.IPanelBuilder;
 import squidpony.squidmath.Coord;
 
 /**
@@ -33,7 +34,7 @@ public final class GdxApplicationAdapter extends ApplicationAdapter {
 	public final HAssetManager assetManager;
 
 	protected final HColorCenter<Color> colorCenter;
-	protected final HPanelBuilder ipb;
+	protected final IPanelBuilder ipb;
 
 	protected/* @Nullable */AbstractScreen<?, ?> screen;
 
@@ -48,7 +49,7 @@ public final class GdxApplicationAdapter extends ApplicationAdapter {
 
 	public GdxApplicationAdapter(PlatformDependent<?> ipd, String[] commandLine) {
 		this.ipd = ipd;
-		final boolean asciiOrPixels = Global.PIXELS;
+		final boolean asciiOrPixels = !Global.PIXELS;
 		this.assetManager = new HAssetManager(asciiOrPixels);
 		this.colorCenter = new ColorCenter(ipd.newRNG(), null);
 		this.desiredCellSize = -1;

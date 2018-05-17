@@ -17,13 +17,12 @@ public class HPanelBuilder extends SquidPanelBuilder {
 	public static final int SMALLEST_FONT_SZ_ASCII_BACKEND = 6;
 	public static final int LARGEST_FONT_SZ_ASCII_BACKEND = 50;
 	public static final int SMALLEST_FONT_SZ_PIXELS_BACKEND = 12;
-	public static final int LARGEST_FONT_SZ_PIXELS_BACKEND = SMALLEST_FONT_SZ_ASCII_BACKEND * 4;
+	public static final int LARGEST_FONT_SZ_PIXELS_BACKEND = SMALLEST_FONT_SZ_PIXELS_BACKEND * 4;
 
 	private final boolean asciiOrPixels;
 
 	public HPanelBuilder(boolean asciiOrPixels, AssetManager assetManager) {
-		this(asciiOrPixels, getSmallestCellSize(asciiOrPixels), getLargestCellSize(asciiOrPixels), assetManager,
-				asciiOrPixels ? Global.ASCII_OFFSET : Global.PIXELS_OFFSET);
+		this(asciiOrPixels, getSmallestCellSize(asciiOrPixels), getLargestCellSize(asciiOrPixels), assetManager, 0);
 	}
 
 	/**

@@ -147,6 +147,9 @@ public class PixelsMapBackend implements FullMapBackend<Color> {
 		final int height = width == 0 ? 0 : layers[0].length;
 		final float xpos = mapGroup.getX();
 		final float ypos = mapGroup.getY();
+		final int tileWidth = game.getSizeManager().cellPixelsWidth;
+		final int tileHeight = game.getSizeManager().cellPixelsHeight;
+
 		for (int x = 0; x < width; x++) {
 			for (int y = 0; y < height; y++) {
 				final TileStack stack = layers[x][y];
@@ -157,7 +160,7 @@ public class PixelsMapBackend implements FullMapBackend<Color> {
 				for (int i = 0; i < sz; i++) {
 					final Tile tile = theme.interpret(stack.get(i));
 					final TextureRegion region = tile2TextureRegion.getTextureRegion(tile);
-					batch.draw(region, xpos + (x * 24), ypos + (y * 24));
+					batch.draw(region, xpos + (x * tileWidth), ypos + (y * tileHeight), tileWidth, tileHeight);
 				}
 			}
 		}
