@@ -34,16 +34,16 @@ public interface ILevelColors<C> {
 
 	public C getGrass(int i);
 
-	/** @return The foreground of a poisoned cell */
-	@Deprecated
-	public C getPoisonFG();
-
 	/** @return Lighter color first */
 	public Pair<C, C> getHealths();
 
 	public C getOpenDoorsBG();
 
 	public C getPedestalBG();
+
+	/** @return The foreground of a poisoned cell */
+	@Deprecated
+	public C getPoisonFG();
 
 	/**
 	 * @return The possible background colors of red carpet cells
@@ -67,6 +67,16 @@ public interface ILevelColors<C> {
 	public List<C> getWaters(boolean shallow, Layer layer);
 
 	/**
+	 * @author smelC
+	 * @param <T>
+	 */
+	public interface EndoFilter<T> {
+
+		public T alter(T t);
+
+	}
+
+	/**
 	 * The layer of the color, either the background or the foreground.
 	 * 
 	 * @author smelC
@@ -76,16 +86,6 @@ public interface ILevelColors<C> {
 		BG,
 		/** The foreground color */
 		FG,
-	}
-
-	/**
-	 * @author smelC
-	 * @param <T>
-	 */
-	public interface EndoFilter<T> {
-
-		public T alter(T t);
-
 	}
 
 }
