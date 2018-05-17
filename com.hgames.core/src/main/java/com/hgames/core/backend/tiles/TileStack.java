@@ -12,7 +12,11 @@ public interface TileStack {
 
 	public TileStack deepClone();
 
+	public Tile get(int idx);
+
 	public void push(Tile tile);
+
+	public int size();
 
 	/**
 	 * @author smelC
@@ -34,8 +38,18 @@ public interface TileStack {
 		}
 
 		@Override
+		public Tile get(int idx) {
+			return stack.get(idx);
+		}
+
+		@Override
 		public void push(Tile tile) {
 			stack.add(tile);
+		}
+
+		@Override
+		public int size() {
+			return stack.size();
 		}
 
 		@Override

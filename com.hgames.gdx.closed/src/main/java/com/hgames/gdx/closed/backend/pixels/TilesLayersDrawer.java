@@ -70,32 +70,30 @@ public final class TilesLayersDrawer<T> extends AbstractLayersDrawer<T> {
 
 	@Override
 	protected void setFow(int x, int y, T t) {
-		Global.errLog(Tags.RENDER, "setFow should not be called in ASCII backend");
+		Global.errLog(Tags.RENDER, "setFow should not be called in pixels backend");
 	}
 
 	@Override
 	protected void setLight(int x, int y, T light) {
-		Global.errLog(Tags.RENDER, "setLight should not be called in ASCII backend");
 	}
 
 	@Override
 	protected void setLightUnderFow(int x, int y, T light) {
-		Global.errLog(Tags.RENDER, "setLightUnderFow should not be called in ASCII backend");
+		Global.errLog(Tags.RENDER, "setLightUnderFow should not be called in pixels backend");
 	}
 
 	@Override
 	protected void setLightUnderFowMean(Coord abs, T t) {
-		Global.errLog(Tags.RENDER, "setLightUnderFowMean should not be called in ASCII backend");
+		Global.errLog(Tags.RENDER, "setLightUnderFowMean should not be called in pixels backend");
 	}
 
 	@Override
 	protected void setNeitherKnownNorSeen(int x, int y, boolean awareVisible, boolean awareEnemyOrAlly) {
-		Global.errLog(Tags.RENDER, "setNeitherKnownNorSeen should not be called in ASCII backend");
 	}
 
 	@Override
 	protected void setSymbol(int x, int y, char sym, T t) {
-		Global.errLog(Tags.RENDER, "setSymbol should not be called in ASCII backend");
+		Global.errLog(Tags.RENDER, "setSymbol should not be called in pixels backend");
 	}
 
 	/** @return Whether something was done */

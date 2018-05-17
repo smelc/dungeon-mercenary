@@ -59,6 +59,21 @@ public class TilesMapping {
 		return asMap;
 	}
 
+	/**
+	 * A DEBUG method.
+	 * 
+	 * @return The available names.
+	 */
+	public List<String> getNames() {
+		final List<String> result = new ArrayList<String>();
+		if (tiles != null) {
+			final int sz = tiles.size();
+			for (int i = 0; i < sz; i++)
+				result.add(tiles.get(i).name);
+		}
+		return result;
+	}
+
 	/** @return The number of mappings */
 	public int size() {
 		return tiles == null ? 0 : tiles.size();
@@ -82,6 +97,11 @@ public class TilesMapping {
 		public int x;
 		/** The y coordinate of the tile */
 		public int y;
+
+		@Override
+		public String toString() {
+			return "name:" + name + " file:" + file + " w:" + w + " h: " + h + " x:" + x + "y:" + y;
+		}
 
 	}
 

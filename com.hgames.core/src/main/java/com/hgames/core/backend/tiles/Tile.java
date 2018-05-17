@@ -21,6 +21,8 @@ public enum Tile {
 	BLUE_KNIGHT,
 	/** Bookshelves */
 	BOOKSHELF_EMPTY, BOOKSHELF_FILLED,
+	/** Boulders */
+	BOULDER_GREY,
 	/** Bounty huntress */
 	BOUNTY_HUNTRESS,
 	/** Chaos dog */
@@ -101,6 +103,7 @@ public enum Tile {
 		case BLUE_KNIGHT:
 		case BOOKSHELF_EMPTY:
 		case BOOKSHELF_FILLED:
+		case BOULDER_GREY:
 		case BOUNTY_HUNTRESS:
 		case CHAOS_DOG:
 		case CHASM:

@@ -5,6 +5,7 @@
   {"name":"blue_knight","file":"oryx_16bit_fantasy_creatures_trans.png","w":"24","h":"24","x":"336","y":"360"},
   {"name":"bookshelf_empty","file":"oryx_16bit_fantasy_world_trans.png","w":"24","h":"24","x":"768","y":"120"},
   {"name":"bookshelf_filled","file":"oryx_16bit_fantasy_world_trans.png","w":"24","h":"24","x":"744","y":"120"},
+  {"name":"boulder_grey","file":"oryx_16bit_world_trans.png","w":"24","h":"24","x":"24","y":"24"},
   {"name":"bountry_huntress","file":"oryx_16bit_fantasy_creatures_trans.png","w":"24","h":"24","x":"408","y":"120"},
   {"name":"chaos_dog","file":"oryx_16bit_fantasy_creatures_trans.png","w":"24","h":"24","x":"360","y":"312"},
   {"name":"chest_closed","file":"oryx_16bit_fantasy_world_trans.png","w":"24","h":"24","x":"768","y":"96"},

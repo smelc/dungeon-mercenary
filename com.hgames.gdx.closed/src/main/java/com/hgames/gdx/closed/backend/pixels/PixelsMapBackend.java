@@ -2,11 +2,13 @@ package com.hgames.gdx.closed.backend.pixels;
 
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.g2d.Batch;
+import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.scenes.scene2d.Action;
 import com.badlogic.gdx.scenes.scene2d.Actor;
 import com.badlogic.gdx.scenes.scene2d.Group;
 import com.badlogic.gdx.scenes.scene2d.Stage;
 import com.hgames.core.Global;
+import com.hgames.core.backend.tiles.Tile;
 import com.hgames.core.backend.tiles.TileStack;
 import com.hgames.core.game.Game;
 import com.hgames.core.grid.DrawOptions;
@@ -14,7 +16,6 @@ import com.hgames.core.gridelement.IMapCellAffector;
 import com.hgames.core.item.Item;
 import com.hgames.core.level.Level;
 import com.hgames.gdx.closed.GDXGame;
-import com.hgames.gdx.closed.assets.TilesMapping;
 import com.hgames.gdx.closed.backend.FullMapBackend;
 import com.hgames.rhogue.Tags;
 
@@ -27,14 +28,14 @@ public class PixelsMapBackend implements FullMapBackend<Color> {
 
 	private final Game<?, Color> game;
 	private final TilesLayersDrawer<Color> ldrawer;
-	private final TilesMapping tilesMapping;
+	private final TileToTextureRegion tile2TextureRegion;
 	private Actor actor;
 	private Group mapGroup;
 
 	public PixelsMapBackend(GDXGame<?> game) {
 		this.game = game;
 		this.ldrawer = new TilesLayersDrawer<Color>();
-		this.tilesMapping = game.gameScreen.getAssetManager().getTilesMapping();
+		this.tile2TextureRegion = game.gameScreen.getAssetManager().getTileToTextureRegion();
 	}
 
 	@Override
@@ -79,6 +80,7 @@ public class PixelsMapBackend implements FullMapBackend<Color> {
 	@Override
 	public void putMaps(Level<?, Color> level, DrawOptions opts, double perlinCounter, int horizontalVisibleCells,
 			int verticalVisibleCells) {
+		ldrawer.setLevelAndViewport(level, horizontalVisibleCells, verticalVisibleCells);
 		ldrawer.draw(game, opts, perlinCounter);
 		if (actor == null) {
 			actor = new Actor() {
@@ -130,20 +132,23 @@ public class PixelsMapBackend implements FullMapBackend<Color> {
 
 	}
 
-	private void draw(Batch batch, float parentAlpha, TileStack[][] layers) {
+	private void draw(Batch batch, @SuppressWarnings("unused") float parentAlpha, TileStack[][] layers) {
 		final int width = layers.length;
 		final int height = width == 0 ? 0 : layers[0].length;
+		final float xpos = mapGroup.getX();
+		final float ypos = mapGroup.getY();
 		for (int x = 0; x < width; x++) {
 			for (int y = 0; y < height; y++) {
 				final TileStack stack = layers[x][y];
-				if (stack == null) {
-					assert false;
+				if (stack == null)
+					/* Nothing seen there */
 					continue;
+				final int sz = stack.size();
+				for (int i = 0; i < sz; i++) {
+					final Tile tile = stack.get(i);
+					final TextureRegion region = tile2TextureRegion.getTextureRegion(tile);
+					batch.draw(region, xpos + (x * 24), ypos + (y * 24));
 				}
-				// final Coord c = Coord.get(x, y);
-				// final oryx_16bit_fantasy_world ultimately = interpret(c, sym);
-				// final TextureRegion region = getTextureRegion(ultimately);
-				// batch.draw(region, xpos + (x * 24), ypos + (y * 24));
 			}
 		}
 	}

@@ -21,6 +21,7 @@ import com.hgames.core.Utils;
 import com.hgames.gdx.Disposables;
 import com.hgames.gdx.GDXUtils;
 import com.hgames.gdx.closed.HPanelBuilder;
+import com.hgames.gdx.closed.backend.pixels.TileToTextureRegion;
 import com.hgames.rhogue.Tags;
 
 /**
@@ -43,6 +44,8 @@ public final class HAssetManager extends AssetManager {
 	private /* @Nullable */ Texture panelbg;
 
 	private /* @Nullable */ TilesMapping tilesMapping;
+
+	private /* @Nullable */ TileToTextureRegion tile2TextureRegion;
 
 	/*
 	 * Textures that follow are null as long as {@link #lastCellWidth} and {@link
@@ -137,8 +140,21 @@ public final class HAssetManager extends AssetManager {
 		throw Utils.newUnmatchedISE(tk);
 	}
 
+	public /* @Nullable */ TileToTextureRegion getTileToTextureRegion() {
+		if (tile2TextureRegion == null) {
+			final TilesMapping mapping = getTilesMapping();
+			if (mapping == null) {
+				Global.errLog(Tags.ASSETS,
+						TilesMapping.FILENAME + " cannot be obtained. Cannot get textures for tiles.");
+				return null;
+			}
+			tile2TextureRegion = new TileToTextureRegion(this, mapping);
+		}
+		return tile2TextureRegion;
+	}
+
 	/* Not done at initialization time because libgdx isn't ready yet */
-	public /* @Nullable */ TilesMapping getTilesMapping() {
+	protected /* @Nullable */ TilesMapping getTilesMapping() {
 		if (!Global.PIXELS) {
 			Global.errLog(Tags.ASSETS, "Tiles mapping should not be requested in ASCII backend");
 			return null;
