@@ -8,6 +8,7 @@ import com.badlogic.gdx.scenes.scene2d.Actor;
 import com.badlogic.gdx.scenes.scene2d.Group;
 import com.badlogic.gdx.scenes.scene2d.Stage;
 import com.hgames.core.Global;
+import com.hgames.core.SizeManager;
 import com.hgames.core.backend.tiles.Tile;
 import com.hgames.core.backend.tiles.TileStack;
 import com.hgames.core.game.Game;
@@ -147,8 +148,11 @@ public class PixelsMapBackend implements FullMapBackend<Color> {
 		final int height = width == 0 ? 0 : layers[0].length;
 		final float xpos = mapGroup.getX();
 		final float ypos = mapGroup.getY();
-		final int tileWidth = game.getSizeManager().cellPixelsWidth;
+		final SizeManager sizeManager = game.getSizeManager();
+		final int tileWidth = sizeManager.cellPixelsWidth;
 		final int tileHeight = game.getSizeManager().cellPixelsHeight;
+
+		final float ytop = ypos + (height * Global.PIXELS_OFFSET);
 
 		for (int x = 0; x < width; x++) {
 			for (int y = 0; y < height; y++) {
@@ -157,10 +161,12 @@ public class PixelsMapBackend implements FullMapBackend<Color> {
 					/* Nothing seen there */
 					continue;
 				final int sz = stack.size();
+				final float xdrawn = xpos + (x * tileWidth);
+				final float ydrawn = ytop - (y * tileHeight);
 				for (int i = 0; i < sz; i++) {
 					final Tile tile = theme.interpret(stack.get(i));
 					final TextureRegion region = tile2TextureRegion.getTextureRegion(tile);
-					batch.draw(region, xpos + (x * tileWidth), ypos + (y * tileHeight), tileWidth, tileHeight);
+					batch.draw(region, xdrawn, ydrawn, tileWidth, tileHeight);
 				}
 			}
 		}
