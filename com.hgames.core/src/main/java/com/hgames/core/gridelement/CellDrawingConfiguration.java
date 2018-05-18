@@ -13,7 +13,7 @@ public class CellDrawingConfiguration {
 	public /* @Nullable */ Item phantom;
 	public boolean showBurieds;
 
-	public CellDrawingConfiguration(IGridConfiguration config, boolean ignoreWalker, Item phantom,
+	protected CellDrawingConfiguration(IGridConfiguration config, boolean ignoreWalker, Item phantom,
 			boolean showCorpses) {
 		this.config = config;
 		this.ignoreWalker = ignoreWalker;
@@ -21,7 +21,7 @@ public class CellDrawingConfiguration {
 		this.showBurieds = showCorpses;
 	}
 
-	public CellDrawingConfiguration() {
+	protected CellDrawingConfiguration() {
 
 	}
 

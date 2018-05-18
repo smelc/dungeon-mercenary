@@ -36,6 +36,7 @@ class PixelsTheme implements IPixelsTheme {
 			return Tile.FENCE_OPEN;
 		/* Theme independent (identity) */
 		case ALTAR:
+		case BARREL:
 		case BENCH:
 		case BLACK_SPIDER:
 		case BLUE_KNIGHT:
@@ -49,6 +50,7 @@ class PixelsTheme implements IPixelsTheme {
 		case CHEST_EMPTY:
 		case CHEST_FILLED:
 		case DEATH_MAGE:
+		case DOOR_OPENABLE:
 		case EYED_CIRCLE:
 		case FAIRY:
 		case FENCE_CLOSED:
@@ -70,6 +72,14 @@ class PixelsTheme implements IPixelsTheme {
 		case MUD_GOLEM:
 		case OGRE:
 		case POISON_BLOB:
+		case POTION_CIRCLE_BLUE:
+		case POTION_CIRCLE_GREY:
+		case POTION_CIRCLE_RED:
+		case POTION_CIRCLE_PURPLE:
+		case POTION_CIRCLE_HANDLES_GREEN:
+		case POTION_CIRCLE_HANDLES_GREY:
+		case POTION_SQUARE_BLUE:
+		case POTION_SQUARE_GREEN:
 		case RACK_SWORD:
 		case RAT:
 		case RED_KNIGHT:

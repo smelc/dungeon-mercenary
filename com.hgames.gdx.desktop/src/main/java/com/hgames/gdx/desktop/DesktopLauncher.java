@@ -4,6 +4,7 @@ import com.badlogic.gdx.Files.FileType;
 import com.badlogic.gdx.backends.lwjgl.LwjglApplication;
 import com.badlogic.gdx.backends.lwjgl.LwjglApplicationConfiguration;
 import com.hgames.core.ai.AIForAll;
+import com.hgames.core.backend.tiles.TileMachine;
 import com.hgames.core.title.HTitle;
 import com.hgames.gdx.closed.AndroidOrDesktopPlatformDependent;
 import com.hgames.gdx.closed.GdxApplicationAdapter;
@@ -58,6 +59,7 @@ public class DesktopLauncher {
 		// LevelGeneratorTest.main(1, false);
 		// EnglishMessagesTests.main(null);
 		// EnglishDescriptionsTest.main(null);
+		assert new TileMachine().invariant();
 		return true;
 	}
 

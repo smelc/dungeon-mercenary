@@ -1,8 +1,9 @@
 package com.hgames.core.gridelement.wall;
 
 import com.hgames.core.Utils;
+import com.hgames.core.backend.tiles.IPixelsDrawingConfiguration;
+import com.hgames.core.backend.tiles.ITileMachine;
 import com.hgames.core.backend.tiles.Tile;
-import com.hgames.core.backend.tiles.TileStack;
 import com.hgames.core.color.IFGColorProvider;
 import com.hgames.core.grid.Constants;
 import com.hgames.core.gridelement.CellDrawingConfiguration;
@@ -83,7 +84,7 @@ public final class Chest extends IMapCell.Wall implements IGuardable {
 	}
 
 	@Override
-	public void getTiles(TileStack stack, CellDrawingConfiguration cdc) {
+	public void getTiles(ITileMachine stack, IPixelsDrawingConfiguration cdc) {
 		stack.push(Tile.FLOOR);
 		// Should be consistent with getSymbol
 		stack.push(openedByPlayer ? (item == null ? Tile.CHEST_EMPTY : Tile.CHEST_FILLED) : Tile.CHEST_CLOSED);

@@ -3,7 +3,6 @@ package com.hgames.core.gridelement;
 import com.hgames.core.IRace;
 import com.hgames.core.InRightPartElement;
 import com.hgames.core.attack.attacker.IAttacker;
-import com.hgames.core.backend.tiles.Tile;
 import com.hgames.core.color.IFGColorProvider;
 import com.hgames.core.gridelement.floor.AnimateOrItemOrTrap;
 import com.hgames.core.group.IGroup;
@@ -118,8 +117,6 @@ public interface IAnimate extends InRightPartElement, IAttacker, AnimateOrItemOr
 
 	/** @return The maximum distance to throw something to or cast a spell to */
 	public int getThrowCastDistance();
-
-	public Tile getTile();
 
 	public boolean hasAttributes();
 

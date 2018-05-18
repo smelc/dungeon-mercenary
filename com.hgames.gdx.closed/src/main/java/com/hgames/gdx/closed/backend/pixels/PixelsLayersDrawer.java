@@ -1,11 +1,14 @@
 package com.hgames.gdx.closed.backend.pixels;
 
+import com.badlogic.gdx.graphics.Texture;
 import com.hgames.core.Global;
 import com.hgames.core.backend.tiles.TileCell;
+import com.hgames.core.backend.tiles.TileMachine;
 import com.hgames.core.backend.tiles.TileStack;
 import com.hgames.core.gridelement.IMapCell;
 import com.hgames.core.level.Level;
 import com.hgames.core.level.draw.AbstractLayersDrawer;
+import com.hgames.gdx.GDXUtils;
 import com.hgames.rhogue.Tags;
 
 import squidpony.squidmath.Coord;
@@ -20,10 +23,23 @@ public final class PixelsLayersDrawer<T> extends AbstractLayersDrawer<T> {
 
 	private TileStack[][] layers;
 
+	private final TileMachine tileMachine;
+	private final Texture texture;
+
 	/**
 	 * @param game
 	 */
 	public PixelsLayersDrawer() {
+		this.texture = GDXUtils.createTexture(null);
+		this.tileMachine = new TileMachine();
+	}
+
+	public void dispose() {
+		texture.dispose();
+	}
+
+	public TileStack[][] getLayers() {
+		return layers;
 	}
 
 	public int height() {
@@ -33,10 +49,6 @@ public final class PixelsLayersDrawer<T> extends AbstractLayersDrawer<T> {
 	@Override
 	public boolean isAsciiOrTile() {
 		return false;
-	}
-
-	public TileStack[][] getLayers() {
-		return layers;
 	}
 
 	@Override
@@ -57,7 +69,8 @@ public final class PixelsLayersDrawer<T> extends AbstractLayersDrawer<T> {
 	}
 
 	@Override
-	protected void setCell(int x, int y, IMapCell mc) {
+	protected void setCell(int x, int y, IMapCell mc, boolean visible, boolean telepathyVisible, boolean awareVisible,
+			boolean corpseVisible) {
 		ensureLayers();
 		TileStack stack = layers[x][y];
 		if (stack == null) {
@@ -65,7 +78,9 @@ public final class PixelsLayersDrawer<T> extends AbstractLayersDrawer<T> {
 			layers[x][y] = stack;
 		} else
 			stack.clear();
-		mc.getTiles(stack, cellDrawingConfiguration);
+		tileMachine.setCurrentStack(stack);
+		cellDrawingConfiguration.setFogOfWar(!(visible || telepathyVisible || awareVisible || corpseVisible));
+		mc.getTiles(tileMachine, cellDrawingConfiguration);
 	}
 
 	@Override

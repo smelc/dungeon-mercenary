@@ -55,7 +55,7 @@ public class PixelsMapBackend implements FullMapBackend<Color> {
 
 	@Override
 	public void dispose() {
-		/* Nothing to do */
+		ldrawer.dispose();
 	}
 
 	@Override

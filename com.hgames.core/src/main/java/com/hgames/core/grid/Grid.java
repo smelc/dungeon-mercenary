@@ -6,6 +6,7 @@ import java.util.List;
 
 import com.hgames.core.Global;
 import com.hgames.core.Utils;
+import com.hgames.core.backend.tiles.IPixelsDrawingConfiguration;
 import com.hgames.core.color.HColorCenter;
 import com.hgames.core.game.Game;
 import com.hgames.core.gridelement.CellDrawingConfiguration;
@@ -650,7 +651,7 @@ public final class Grid<T> extends SkeletalGrid {
 		final int width = map.length;
 		final int height = width == 0 ? 0 : map[0].length;
 		final char[][] result = new char[width][height];
-		final CellDrawingConfiguration cdc = new CellDrawingConfiguration(config, false, null, true);
+		final CellDrawingConfiguration cdc = new IPixelsDrawingConfiguration.Impl(config, false, null, true);
 		for (int x = 0; x < width; x++) {
 			for (int y = 0; y < height; y++)
 				result[x][y] = map[x][y].toDraw(cdc);

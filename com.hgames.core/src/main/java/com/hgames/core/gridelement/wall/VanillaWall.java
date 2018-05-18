@@ -1,7 +1,8 @@
 package com.hgames.core.gridelement.wall;
 
+import com.hgames.core.backend.tiles.IPixelsDrawingConfiguration;
+import com.hgames.core.backend.tiles.ITileMachine;
 import com.hgames.core.backend.tiles.Tile;
-import com.hgames.core.backend.tiles.TileStack;
 import com.hgames.core.color.IBloodSpatterColorProvider;
 import com.hgames.core.color.IFGColorProvider;
 import com.hgames.core.grid.Constants;
@@ -61,7 +62,7 @@ public final class VanillaWall extends IMapCell.Wall {
 	}
 
 	@Override
-	public void getTiles(TileStack stack, CellDrawingConfiguration cdc) {
+	public void getTiles(ITileMachine stack, IPixelsDrawingConfiguration cdc) {
 		stack.push(Tile.VANILLA_WALL);
 	}
 

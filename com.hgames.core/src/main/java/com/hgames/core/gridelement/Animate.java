@@ -6,7 +6,6 @@ import com.hgames.core.Global;
 import com.hgames.core.IRace;
 import com.hgames.core.Utils;
 import com.hgames.core.attack.attacker.AttackerKind;
-import com.hgames.core.backend.tiles.Tile;
 import com.hgames.core.color.IFGColorProvider;
 import com.hgames.core.effect.EffectKind;
 import com.hgames.core.effect.ProtectionEffect;
@@ -292,13 +291,6 @@ public final class Animate implements IAnimate {
 	@Override
 	public final int getThrowCastDistance() {
 		return (int) Math.ceil(getSightDistance());
-	}
-
-	@Override
-	public Tile getTile() {
-		final Tile tile = mkind.toTile();
-		assert tile != null;
-		return tile;
 	}
 
 	@Override

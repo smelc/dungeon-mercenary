@@ -4,9 +4,9 @@ import java.io.Serializable;
 import java.util.EnumSet;
 
 import com.hgames.core.Utils;
+import com.hgames.core.backend.tiles.ITileMachine;
 import com.hgames.core.backend.tiles.ITilesProvider;
 import com.hgames.core.backend.tiles.Tile;
-import com.hgames.core.backend.tiles.TileStack;
 import com.hgames.core.color.IFGColorProvider;
 import com.hgames.lib.Exceptions;
 
@@ -93,7 +93,7 @@ public class FloorTerrain implements IFGColorProvider, ITilesProvider, Serializa
 	}
 
 	@Override
-	public void getTiles(TileStack stack) {
+	public void getTiles(ITileMachine stack) {
 		switch (kind) {
 		case BENCH:
 			stack.push(Tile.BENCH);

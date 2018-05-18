@@ -2,8 +2,9 @@ package com.hgames.core.gridelement.wall;
 
 import java.io.Serializable;
 
+import com.hgames.core.backend.tiles.IPixelsDrawingConfiguration;
+import com.hgames.core.backend.tiles.ITileMachine;
 import com.hgames.core.backend.tiles.Tile;
-import com.hgames.core.backend.tiles.TileStack;
 import com.hgames.core.color.BurntColorProvider;
 import com.hgames.core.color.IBloodSpatterColorProvider;
 import com.hgames.core.color.IFGColorProvider;
@@ -98,7 +99,7 @@ public final class TextNote extends IMapCell.Wall implements Burnable, Wetable {
 	}
 
 	@Override
-	public void getTiles(TileStack stack, CellDrawingConfiguration cdc) {
+	public void getTiles(ITileMachine stack, IPixelsDrawingConfiguration cdc) {
 		stack.push(Tile.VANILLA_WALL);
 		// (MISSING-TILE) coz note isn't honored
 	}

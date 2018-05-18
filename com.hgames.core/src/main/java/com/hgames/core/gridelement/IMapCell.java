@@ -8,8 +8,9 @@ import com.hgames.core.Global;
 import com.hgames.core.InRightPartElement;
 import com.hgames.core.ItemOrTrap;
 import com.hgames.core.Utils;
+import com.hgames.core.backend.tiles.IPixelsDrawingConfiguration;
+import com.hgames.core.backend.tiles.ITileMachine;
 import com.hgames.core.backend.tiles.Tile;
-import com.hgames.core.backend.tiles.TileStack;
 import com.hgames.core.color.ChasmColorProvider;
 import com.hgames.core.color.FireColorProvider;
 import com.hgames.core.color.IBloodSpatterColorProvider;
@@ -77,7 +78,7 @@ public interface IMapCell extends com.hgames.rhogue.grid.IMapCell, Serializable 
 	 *            Where to put the tiles
 	 * @param cdc
 	 */
-	public void getTiles(TileStack stack, CellDrawingConfiguration cdc);
+	public void getTiles(ITileMachine stack, IPixelsDrawingConfiguration cdc);
 
 	/** A blood spatter is in-between 0 (inclusive) and 10 (inclusive). */
 	public void increaseBloodSpatter();
@@ -197,10 +198,10 @@ public interface IMapCell extends com.hgames.rhogue.grid.IMapCell, Serializable 
 		}
 
 		@Override
-		public void getTiles(TileStack stack, CellDrawingConfiguration cdc) {
+		public void getTiles(ITileMachine stack, IPixelsDrawingConfiguration cdc) {
 			stack.push(Tile.CHASM);
-			if (walker != null && !cdc.ignoreWalker)
-				stack.push(walker.getTile());
+			if (walker != null && !cdc.ignoresWalker())
+				stack.pushAnimate(walker);
 		}
 
 		@Override
@@ -514,12 +515,28 @@ public interface IMapCell extends com.hgames.rhogue.grid.IMapCell, Serializable 
 		}
 
 		@Override
-		public void getTiles(TileStack stack, CellDrawingConfiguration cdc) {
+		public void getTiles(ITileMachine stack, IPixelsDrawingConfiguration cdc) {
 			stack.push(Tile.FLOOR);
 			if (lop != null)
 				lop.getTiles(stack);
-			if (walker != null && !cdc.ignoreWalker)
-				stack.push(walker.getTile());
+			if (onFloor != null) {
+				if (onFloor.isItem())
+					stack.pushItem((Item) onFloor);
+				else
+					throw Utils.newImplementMeISE();
+			}
+			if (feature != null) {
+				switch (feature.getFloorFeatureKind()) {
+				case BARREL:
+					stack.push(Tile.BARREL);
+					break;
+				case DOOR:
+					stack.push(Tile.DOOR_OPENABLE);
+					break;
+				}
+			}
+			if (walker != null && !cdc.ignoresWalker() && !cdc.getFogOfWar())
+				stack.pushAnimate(walker);
 		}
 
 		public boolean hasAnyAttribute() {

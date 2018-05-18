@@ -13,6 +13,8 @@ public enum Tile {
 	ALTAR,
 	/** Starting arch in DM */
 	ARCH,
+	/** Barrel */
+	BARREL,
 	/** Bench */
 	BENCH,
 	/** Black spider */
@@ -33,6 +35,8 @@ public enum Tile {
 	CHEST_CLOSED, CHEST_EMPTY, CHEST_FILLED,
 	/** Death mage */
 	DEATH_MAGE,
+	/** Doors */
+	DOOR_OPENABLE,
 	/** Ending stair in DM */
 	ESCAPE,
 	/** Eyed circle (use for missing monsters) */
@@ -65,6 +69,8 @@ public enum Tile {
 	OGRE,
 	/** Poison blob */
 	POISON_BLOB,
+	/** Potions */
+	POTION_CIRCLE_BLUE, POTION_CIRCLE_GREY, POTION_CIRCLE_RED, POTION_CIRCLE_PURPLE, POTION_CIRCLE_HANDLES_GREEN, POTION_CIRCLE_HANDLES_GREY, POTION_SQUARE_BLUE, POTION_SQUARE_GREEN,
 	/** A single sword on a rack */
 	RACK_SWORD,
 	/** Rat */
@@ -105,6 +111,7 @@ public enum Tile {
 			return true;
 		case ALTAR:
 		case ARCH:
+		case BARREL:
 		case BENCH:
 		case BLACK_SPIDER:
 		case BLUE_KNIGHT:
@@ -118,7 +125,9 @@ public enum Tile {
 		case CHEST_EMPTY:
 		case CHEST_FILLED:
 		case DEATH_MAGE:
+		case DOOR_OPENABLE:
 		case ESCAPE:
+		case EYED_CIRCLE:
 		case FAIRY:
 		case FENCE_CLOSED:
 		case FENCE_OPEN:
@@ -139,6 +148,14 @@ public enum Tile {
 		case MUD_GOLEM:
 		case OGRE:
 		case POISON_BLOB:
+		case POTION_CIRCLE_BLUE:
+		case POTION_CIRCLE_GREY:
+		case POTION_CIRCLE_RED:
+		case POTION_CIRCLE_PURPLE:
+		case POTION_CIRCLE_HANDLES_GREEN:
+		case POTION_CIRCLE_HANDLES_GREY:
+		case POTION_SQUARE_BLUE:
+		case POTION_SQUARE_GREEN:
 		case RACK_SWORD:
 		case RAT:
 		case RED_KNIGHT:

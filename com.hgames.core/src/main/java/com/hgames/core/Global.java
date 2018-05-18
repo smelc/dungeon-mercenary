@@ -39,7 +39,7 @@ public class Global {
 
 	public static final int ASCII_OFFSET = 2;
 	public static final int PIXELS_TILE_SIZE = 24;
-	public static final int PIXELS_OFFSET = PIXELS_TILE_SIZE / 2;
+	public static final int PIXELS_OFFSET = PIXELS_TILE_SIZE / 4;
 
 	/** <b>No reference to this field should be added.</b> */
 	public static final boolean PIXELS = true;

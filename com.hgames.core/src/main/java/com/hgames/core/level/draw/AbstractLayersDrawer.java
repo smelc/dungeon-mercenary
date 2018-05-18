@@ -11,6 +11,7 @@ import com.hgames.core.Coords;
 import com.hgames.core.Global;
 import com.hgames.core.Utils;
 import com.hgames.core.Utils.Adjacency;
+import com.hgames.core.backend.tiles.IPixelsDrawingConfiguration;
 import com.hgames.core.color.HColorCenter;
 import com.hgames.core.color.IFGColorProvider;
 import com.hgames.core.color.IFGColorProvider.FGColorProviderKind;
@@ -54,7 +55,7 @@ public abstract class AbstractLayersDrawer<T> implements ILayersDrawer<T> {
 	 * one causing performance problem on gwt with telepathy.
 	 */
 	private transient Set<Coord> telepathyTriggers;
-	protected transient CellDrawingConfiguration cellDrawingConfiguration;
+	protected transient IPixelsDrawingConfiguration.Impl cellDrawingConfiguration;
 
 	@Override
 	public final boolean draw(Game<?, T> game, DrawOptions opts, double perlinCounter) {
@@ -136,7 +137,7 @@ public abstract class AbstractLayersDrawer<T> implements ILayersDrawer<T> {
 		}
 
 		if (cellDrawingConfiguration == null)
-			cellDrawingConfiguration = new CellDrawingConfiguration();
+			cellDrawingConfiguration = new IPixelsDrawingConfiguration.Impl();
 		cellDrawingConfiguration.config = level.grid.config;
 		cellDrawingConfiguration.phantom = level.phantom;
 		cellDrawingConfiguration.showBurieds = opts.showBurieds;
@@ -195,8 +196,9 @@ public abstract class AbstractLayersDrawer<T> implements ILayersDrawer<T> {
 						setFow(x, y, fow);
 						/* The background color */
 						setBackground(x, y, level.backgroundColors[mapx][mapy]);
-					} else
-						setCell(x, y, mc);
+					} else {
+						setCell(x, y, mc, visible, telepathyVisible, awareVisible, corpseVisible);
+					}
 					if (!omniscient && visible || known || telepathyVisible) {
 						final boolean beforehand = stackedElements[mapx][mapy].recordSeenByPlayer();
 						if (!beforehand)
@@ -236,7 +238,14 @@ public abstract class AbstractLayersDrawer<T> implements ILayersDrawer<T> {
 
 	protected abstract void setBackground(int x, int y, T t);
 
-	protected abstract void setCell(int x, int y, IMapCell mc);
+	/**
+	 * @param visible
+	 * @param telepathyVisible
+	 * @param awareVisible
+	 * @param corpseVisible
+	 */
+	protected abstract void setCell(int x, int y, IMapCell mc, boolean visible, boolean telepathyVisible,
+			boolean awareVisible, boolean corpseVisible);
 
 	protected abstract void setFow(int x, int y, T t);
 
@@ -334,7 +343,7 @@ public abstract class AbstractLayersDrawer<T> implements ILayersDrawer<T> {
 			int y, boolean visible, boolean telepathyVisible, boolean awareVisible, double perlinCounter) {
 		/*
 		 * That's the element to draw if the player is seeing it. If he doesn't, we
-		 * display if it is something that doesn't move, like a wall, a door , a tomb;
+		 * display if it is something that doesn't move, like a wall, a door, a tomb;
 		 * etc. Hence the rogue does not remember the position of monsters under the
 		 * fow, but he does for items, doors, tombs, etc.
 		 * 

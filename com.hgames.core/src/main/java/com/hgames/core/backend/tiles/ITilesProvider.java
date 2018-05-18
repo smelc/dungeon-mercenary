@@ -9,6 +9,6 @@ public interface ITilesProvider {
 	 * @param stack
 	 *            Where to put the tiles
 	 */
-	public void getTiles(TileStack stack);
+	public void getTiles(ITileMachine stack);
 
 }

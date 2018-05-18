@@ -187,6 +187,11 @@ public final class GDXGame<I extends ILevelIdentifier> extends Game<I, Color> {
 
 		// To avoid disposing twice
 		renderer = null;
+
+		if (gdxMapBackend != null) {
+			gdxMapBackend.dispose();
+			gdxMapBackend = null;
+		}
 	}
 
 	@Override

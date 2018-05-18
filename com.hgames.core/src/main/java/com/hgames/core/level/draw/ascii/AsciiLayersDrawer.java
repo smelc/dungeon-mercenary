@@ -50,7 +50,7 @@ public final class AsciiLayersDrawer<T> extends AbstractLayersDrawer<T> {
 	}
 
 	@Override
-	protected void setCell(int x, int y, IMapCell mc) {
+	protected void setCell(int x, int y, IMapCell mc, boolean visible, boolean b0, boolean b1, boolean b2) {
 		Global.errLog(Tags.RENDER, "setCell should not be called in ASCII backend");
 	}
 
