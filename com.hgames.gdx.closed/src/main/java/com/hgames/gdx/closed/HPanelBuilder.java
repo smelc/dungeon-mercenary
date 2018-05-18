@@ -5,14 +5,13 @@ import com.badlogic.gdx.assets.AssetDescriptor;
 import com.badlogic.gdx.assets.AssetManager;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.hgames.core.Global;
+import com.hgames.gdx.closed.screen.AbstractPanelBuilder;
 import com.hgames.rhogue.Tags;
-
-import squidpony.squidgrid.gui.gdx.SquidPanelBuilder;
 
 /**
  * @author smelC
  */
-public class HPanelBuilder extends SquidPanelBuilder {
+public class HPanelBuilder extends AbstractPanelBuilder {
 
 	public static final int SMALLEST_FONT_SZ_ASCII_BACKEND = 6;
 	public static final int LARGEST_FONT_SZ_ASCII_BACKEND = 50;
