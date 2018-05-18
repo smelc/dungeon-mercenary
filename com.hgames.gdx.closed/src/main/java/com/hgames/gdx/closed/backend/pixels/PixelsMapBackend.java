@@ -147,12 +147,16 @@ public class PixelsMapBackend implements FullMapBackend<Color> {
 		final int width = layers.length;
 		final int height = width == 0 ? 0 : layers[0].length;
 		final float xpos = mapGroup.getX();
-		final float ypos = mapGroup.getY();
+		assert 0 <= xpos;
 		final SizeManager sizeManager = game.getSizeManager();
 		final int tileWidth = sizeManager.cellPixelsWidth;
 		final int tileHeight = game.getSizeManager().cellPixelsHeight;
 
-		final float ytop = ypos + (height * Global.PIXELS_OFFSET);
+		/*
+		 * No need to offset by mapGroup.getY(), because the drawing actor is a child of
+		 * mapGroup. Hence it is offseted already.
+		 */
+		final float ytop = height * tileHeight;
 
 		for (int x = 0; x < width; x++) {
 			for (int y = 0; y < height; y++) {
@@ -162,6 +166,7 @@ public class PixelsMapBackend implements FullMapBackend<Color> {
 					continue;
 				final int sz = stack.size();
 				final float xdrawn = xpos + (x * tileWidth);
+				assert 0 <= xdrawn;
 				final float ydrawn = ytop - (y * tileHeight);
 				for (int i = 0; i < sz; i++) {
 					final Tile tile = theme.interpret(stack.get(i));
