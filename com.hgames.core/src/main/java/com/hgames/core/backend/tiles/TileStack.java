@@ -10,6 +10,8 @@ public interface TileStack {
 
 	public void clear();
 
+	public boolean contains(Tile tile);
+
 	public TileStack deepClone();
 
 	public Tile get(int idx);
@@ -28,6 +30,11 @@ public interface TileStack {
 		@Override
 		public void clear() {
 			stack.clear();
+		}
+
+		@Override
+		public boolean contains(Tile tile) {
+			return stack.contains(tile);
 		}
 
 		@Override

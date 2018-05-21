@@ -69,7 +69,7 @@ public final class Stair extends Wall {
 	}
 
 	@Override
-	public void getTiles(ITileMachine stack, IPixelsDrawingConfiguration cdc) {
+	public void pushTiles(ITileMachine stack, IPixelsDrawingConfiguration cdc) {
 		stack.push(Tile.VANILLA_WALL);
 		switch (stairKind) {
 		case ARCH:

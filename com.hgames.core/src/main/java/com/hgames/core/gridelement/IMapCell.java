@@ -74,11 +74,14 @@ public interface IMapCell extends com.hgames.rhogue.grid.IMapCell, Serializable 
 	public MapCellKind getMapCellKind();
 
 	/**
+	 * Remember that implementations do not need to push the fog of war, the caller
+	 * will do it.
+	 * 
 	 * @param stack
 	 *            Where to put the tiles
 	 * @param cdc
 	 */
-	public void getTiles(ITileMachine stack, IPixelsDrawingConfiguration cdc);
+	public void pushTiles(ITileMachine stack, IPixelsDrawingConfiguration cdc);
 
 	/** A blood spatter is in-between 0 (inclusive) and 10 (inclusive). */
 	public void increaseBloodSpatter();
@@ -198,9 +201,9 @@ public interface IMapCell extends com.hgames.rhogue.grid.IMapCell, Serializable 
 		}
 
 		@Override
-		public void getTiles(ITileMachine stack, IPixelsDrawingConfiguration cdc) {
+		public void pushTiles(ITileMachine stack, IPixelsDrawingConfiguration cdc) {
 			stack.push(Tile.CHASM);
-			if (walker != null && !cdc.ignoresWalker())
+			if (walker != null && !cdc.getFogOfWar() && !cdc.ignoresWalker())
 				stack.pushAnimate(walker);
 		}
 
@@ -515,7 +518,7 @@ public interface IMapCell extends com.hgames.rhogue.grid.IMapCell, Serializable 
 		}
 
 		@Override
-		public void getTiles(ITileMachine stack, IPixelsDrawingConfiguration cdc) {
+		public void pushTiles(ITileMachine stack, IPixelsDrawingConfiguration cdc) {
 			stack.push(Tile.FLOOR);
 			if (lop != null)
 				lop.pushTiles(stack);
@@ -535,7 +538,7 @@ public interface IMapCell extends com.hgames.rhogue.grid.IMapCell, Serializable 
 					break;
 				}
 			}
-			if (walker != null && !cdc.ignoresWalker() && !cdc.getFogOfWar())
+			if (walker != null && !cdc.getFogOfWar() && !cdc.ignoresWalker() && !cdc.getFogOfWar())
 				stack.pushAnimate(walker);
 		}
 

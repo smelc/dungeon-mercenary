@@ -84,7 +84,7 @@ public final class Chest extends IMapCell.Wall implements IGuardable {
 	}
 
 	@Override
-	public void getTiles(ITileMachine stack, IPixelsDrawingConfiguration cdc) {
+	public void pushTiles(ITileMachine stack, IPixelsDrawingConfiguration cdc) {
 		stack.push(Tile.FLOOR);
 		// Should be consistent with getSymbol
 		stack.push(openedByPlayer ? (item == null ? Tile.CHEST_EMPTY : Tile.CHEST_FILLED) : Tile.CHEST_CLOSED);

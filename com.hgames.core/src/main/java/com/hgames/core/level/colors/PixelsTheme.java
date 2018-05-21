@@ -70,6 +70,7 @@ class PixelsTheme implements IPixelsTheme {
 		case FLASK_YELLOW:
 		case FLASK_PURPLE:
 		case FLOOR_GREY_VANILLA:
+		case FOW:
 		case GHOST:
 		case GLOVE:
 		case GOBLIN:

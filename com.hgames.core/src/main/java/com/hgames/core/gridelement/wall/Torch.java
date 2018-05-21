@@ -49,7 +49,7 @@ public final class Torch extends Wall {
 	}
 
 	@Override
-	public void getTiles(ITileMachine stack, IPixelsDrawingConfiguration cdc) {
+	public void pushTiles(ITileMachine stack, IPixelsDrawingConfiguration cdc) {
 		stack.push(Tile.TORCH);
 		stack.push(Tile.VANILLA_WALL);
 

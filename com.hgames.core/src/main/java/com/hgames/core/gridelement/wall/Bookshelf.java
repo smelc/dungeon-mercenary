@@ -47,7 +47,7 @@ public final class Bookshelf extends ItemOnWall {
 	}
 
 	@Override
-	public void getTiles(ITileMachine stack, IPixelsDrawingConfiguration cdc) {
+	public void pushTiles(ITileMachine stack, IPixelsDrawingConfiguration cdc) {
 		stack.push(item == null ? Tile.BOOKSHELF_EMPTY : Tile.BOOKSHELF_FILLED);
 	}
 

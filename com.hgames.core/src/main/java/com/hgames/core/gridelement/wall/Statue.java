@@ -117,7 +117,7 @@ public final class Statue extends IMapCell.Wall implements Positioned, Wetable {
 	}
 
 	@Override
-	public void getTiles(ITileMachine stack, IPixelsDrawingConfiguration cdc) {
+	public void pushTiles(ITileMachine stack, IPixelsDrawingConfiguration cdc) {
 		stack.push(Tile.VANILLA_WALL);
 		stack.push(Tile.STATUE);
 	}

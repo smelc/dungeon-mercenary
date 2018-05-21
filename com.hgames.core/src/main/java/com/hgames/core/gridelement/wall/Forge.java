@@ -76,7 +76,7 @@ public final class Forge extends IMapCell.Wall {
 	}
 
 	@Override
-	public void getTiles(ITileMachine stack, IPixelsDrawingConfiguration cdc) {
+	public void pushTiles(ITileMachine stack, IPixelsDrawingConfiguration cdc) {
 		stack.push(Tile.VANILLA_WALL);
 		// (MISSING-TILE) coz the forge isn't shown
 	}

@@ -2,6 +2,7 @@ package com.hgames.gdx.closed.backend.pixels;
 
 import com.badlogic.gdx.graphics.Texture;
 import com.hgames.core.Global;
+import com.hgames.core.backend.tiles.Tile;
 import com.hgames.core.backend.tiles.TileCell;
 import com.hgames.core.backend.tiles.TileMachine;
 import com.hgames.core.backend.tiles.TileStack;
@@ -79,8 +80,13 @@ public final class PixelsLayersDrawer<T> extends AbstractLayersDrawer<T> {
 		} else
 			stack.clear();
 		tileMachine.setCurrentStack(stack);
-		cellDrawingConfiguration.setFogOfWar(!(visible || telepathyVisible || awareVisible || corpseVisible));
-		mc.getTiles(tileMachine, cellDrawingConfiguration);
+		final boolean fogOfWar = !(visible || telepathyVisible || awareVisible || corpseVisible);
+		cellDrawingConfiguration.setFogOfWar(fogOfWar);
+		mc.pushTiles(tileMachine, cellDrawingConfiguration);
+		assert !stack.contains(Tile.FOW);
+		if (fogOfWar)
+			stack.push(Tile.FOW);
+		assert isValidStack(stack);
 	}
 
 	@Override
@@ -122,6 +128,20 @@ public final class PixelsLayersDrawer<T> extends AbstractLayersDrawer<T> {
 			return true;
 		}
 		return false;
+	}
+
+	private static boolean isValidStack(TileStack stack) {
+		final int size = stack.size();
+		boolean fow = false;
+		boolean result = true;
+		for (int i = 0; i < size; i++) {
+			if (fow) {
+				Global.errLog(Tags.RENDER, "There's should be nothing atop fog of war");
+				result &= false;
+			} else
+				fow |= stack.get(i) == Tile.FOW;
+		}
+		return result;
 	}
 
 	private static <T> int size(T[][] array, boolean widthOrHeight) {

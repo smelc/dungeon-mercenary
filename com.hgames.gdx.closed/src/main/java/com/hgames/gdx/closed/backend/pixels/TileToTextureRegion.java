@@ -1,13 +1,17 @@
 package com.hgames.gdx.closed.backend.pixels;
 
+import static com.hgames.lib.Exceptions.newUnmatchedISE;
+
 import java.util.EnumMap;
 import java.util.Locale;
 
 import com.badlogic.gdx.assets.AssetManager;
+import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.hgames.core.Global;
 import com.hgames.core.backend.tiles.Tile;
+import com.hgames.gdx.GDXUtils;
 import com.hgames.gdx.closed.assets.TilesMapping;
 import com.hgames.gdx.closed.assets.TilesMapping.Bucket;
 import com.hgames.rhogue.Tags;
@@ -40,7 +44,13 @@ public class TileToTextureRegion {
 		if (tile2region.containsKey(tile))
 			/* Loaded already */
 			return tile2region.get(tile);
-		/* Load it */
+		TextureRegion region = generateRegion(tile);
+		if (region != null) {
+			/* Tile was generated */
+			tile2region.put(tile, region);
+			return region;
+		}
+		/* Load it from disk */
 		final String tname = tile.name().toLowerCase(Locale.ENGLISH);
 		final Bucket bucket = mapping.asMap().get(tname);
 		if (bucket == null) {
@@ -63,9 +73,126 @@ public class TileToTextureRegion {
 			tile2region.put(tile, null);
 			return null;
 		}
-		final TextureRegion region = new TextureRegion(texture, bucket.x, bucket.y, bucket.w, bucket.h);
+		assert region == null;
+		region = new TextureRegion(texture, bucket.x, bucket.y, bucket.w, bucket.h);
 		tile2region.put(tile, region);
 		return region;
+	}
+
+	private TextureRegion generateRegion(Tile tile) {
+		switch (tile) {
+		case FOW:
+			final Color color = GDXUtils.newColor(0, 0, 0, 150);
+			final Texture texture = GDXUtils.createTexture(color);
+			return new TextureRegion(texture);
+		/* Non-generated tiles */
+		case ALTAR:
+		case ARCH:
+		case ARMOR_BANDED_MAIL:
+		case ARMOR_CHAIN_MAIL:
+		case ARMOR_LEATHER:
+		case ARMOR_PLATE:
+		case ARMOR_SPLINT_MAIL:
+		case ARMOR_STUDDED_LEATHER:
+		case BALL_RED:
+		case BARREL:
+		case BENCH:
+		case BLACK_SPIDER:
+		case BLUE_KNIGHT:
+		case BOOKSHELF_EMPTY:
+		case BOOKSHELF_FILLED:
+		case BOOK_BROWN:
+		case BOOK_GREY:
+		case BOOK_GREY_RED:
+		case BOULDER_GREY:
+		case BOUNTY_HUNTRESS:
+		case CHAOS_DOG:
+		case CHASM:
+		case CHEST_CLOSED:
+		case CHEST_EMPTY:
+		case CHEST_FILLED:
+		case DEATH_MAGE:
+		case DOOR_OPENABLE:
+		case ESCAPE:
+		case EYED_CIRCLE:
+		case FAIRY:
+		case FENCE_CLOSED:
+		case FENCE_OPEN:
+		case FLASK_BROWN:
+		case FLASK_GREY:
+		case FLASK_PURPLE:
+		case FLASK_YELLOW:
+		case FLOOR:
+		case FLOOR_GREY_VANILLA:
+		case GHOST:
+		case GLOVE:
+		case GOBLIN:
+		case GOBLIN_ARCHER:
+		case GOBLIN_ASSASSIN:
+		case GOBLIN_KING:
+		case GOBLIN_NECROMANCER:
+		case GRASS:
+		case GRASS_GREEN:
+		case GRAVAS:
+		case GREEN_BABY_DRAGON:
+		case KEY_GREY:
+		case KOBOLD:
+		case KOBOLD_WIZARD:
+		case LICH:
+		case MASTER_OF_RATS:
+		case MUD_GOLEM:
+		case OGRE:
+		case POISON_BLOB:
+		case POTION_CIRCLE_BLUE:
+		case POTION_CIRCLE_GREY:
+		case POTION_CIRCLE_HANDLES_GREEN:
+		case POTION_CIRCLE_HANDLES_GREY:
+		case POTION_CIRCLE_PURPLE:
+		case POTION_CIRCLE_RED:
+		case POTION_SQUARE_BLUE:
+		case POTION_SQUARE_GREEN:
+		case RACK_SWORD:
+		case RAT:
+		case RED_KNIGHT:
+		case RING_BRONZE:
+		case RING_CIRCLE_BLUE:
+		case RING_CIRCLE_PURPLE:
+		case RING_GOLD:
+		case RING_SQUARE_RED:
+		case SHIELD_CIRCLE_BROWN:
+		case SHIELD_CIRCLE_GREY:
+		case SHIELD_RECTANGULAR_RED_YELLOW:
+		case SHIELD_TRIANGLE_BLUE_GREY:
+		case SKELETON:
+		case STAIR_DOWN:
+		case STAIR_DOWN_GREY:
+		case STAIR_UP:
+		case STAIR_UP_GREY:
+		case STATUE:
+		case STONE_PRECIOUS_GREY:
+		case SWORDMAN_BLUE:
+		case TOMB:
+		case TORCH:
+		case VAMPIRE:
+		case VANILLA_WALL:
+		case WATER_DEEP:
+		case WATER_SHALLOW:
+		case WEAPON_AXE:
+		case WEAPON_BOW:
+		case WEAPON_BOW_FANCIER:
+		case WEAPON_CROSSBOW:
+		case WEAPON_CROSSBOW_METAL:
+		case WEAPON_DAGGER:
+		case WEAPON_FALCHION:
+		case WEAPON_GREATAXE:
+		case WEAPON_HAMMER:
+		case WEAPON_SMALL_AXE:
+		case WEAPON_SWORD:
+		case WEAPON_WARHAMMER:
+			/* Not generated */
+			return null;
+		}
+		throw newUnmatchedISE(tile);
 	}
 
 }

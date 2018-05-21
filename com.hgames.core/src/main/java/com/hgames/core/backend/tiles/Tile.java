@@ -55,6 +55,8 @@ public enum Tile {
 	FLASK_BROWN, FLASK_GREY, FLASK_YELLOW, FLASK_PURPLE,
 	/** Floors */
 	FLOOR, FLOOR_GREY_VANILLA,
+	/** Fog of war */
+	FOW,
 	/** Ghost */
 	GHOST,
 	/** Gloves */
@@ -166,6 +168,7 @@ public enum Tile {
 		case FLASK_YELLOW:
 		case FLASK_PURPLE:
 		case FLOOR_GREY_VANILLA:
+		case FOW:
 		case GHOST:
 		case GLOVE:
 		case GOBLIN:
