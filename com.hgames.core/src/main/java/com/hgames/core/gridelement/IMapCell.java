@@ -518,7 +518,7 @@ public interface IMapCell extends com.hgames.rhogue.grid.IMapCell, Serializable 
 		public void getTiles(ITileMachine stack, IPixelsDrawingConfiguration cdc) {
 			stack.push(Tile.FLOOR);
 			if (lop != null)
-				lop.getTiles(stack);
+				lop.pushTiles(stack);
 			if (onFloor != null) {
 				if (onFloor.isItem())
 					stack.pushItem((Item) onFloor);

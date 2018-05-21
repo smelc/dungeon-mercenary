@@ -13,6 +13,10 @@ public enum Tile {
 	ALTAR,
 	/** Starting arch in DM */
 	ARCH,
+	/** Armors */
+	ARMOR_CHAIN_MAIL, ARMOR_BANDED_MAIL, ARMOR_LEATHER, ARMOR_PLATE, ARMOR_SPLINT_MAIL, ARMOR_STUDDED_LEATHER,
+	/** Balls */
+	BALL_RED,
 	/** Barrel */
 	BARREL,
 	/** Bench */
@@ -21,6 +25,8 @@ public enum Tile {
 	BLACK_SPIDER,
 	/** Blue knight */
 	BLUE_KNIGHT,
+	/** Books */
+	BOOK_BROWN, BOOK_GREY, BOOK_GREY_RED,
 	/** Bookshelves */
 	BOOKSHELF_EMPTY, BOOKSHELF_FILLED,
 	/** Boulders */
@@ -45,10 +51,14 @@ public enum Tile {
 	FAIRY,
 	/** Fences */
 	FENCE_CLOSED, FENCE_OPEN,
+	/** Flasks */
+	FLASK_BROWN, FLASK_GREY, FLASK_YELLOW, FLASK_PURPLE,
 	/** Floors */
 	FLOOR, FLOOR_GREY_VANILLA,
 	/** Ghost */
 	GHOST,
+	/** Gloves */
+	GLOVE,
 	/** Goblin */
 	GOBLIN, GOBLIN_ARCHER, GOBLIN_ASSASSIN, GOBLIN_KING, GOBLIN_NECROMANCER,
 	/** Grasses */
@@ -57,6 +67,8 @@ public enum Tile {
 	GRAVAS,
 	/** Green baby dragon */
 	GREEN_BABY_DRAGON,
+	/** Keys */
+	KEY_GREY,
 	/** Kobolds */
 	KOBOLD, KOBOLD_WIZARD,
 	/** Lich */
@@ -77,12 +89,18 @@ public enum Tile {
 	RAT,
 	/** Knight */
 	RED_KNIGHT,
+	/** Rings */
+	RING_BRONZE, RING_CIRCLE_BLUE, RING_CIRCLE_PURPLE, RING_GOLD, RING_SQUARE_RED,
+	/** Shields */
+	SHIELD_CIRCLE_BROWN, SHIELD_CIRCLE_GREY, SHIELD_RECTANGULAR_RED_YELLOW, SHIELD_TRIANGLE_BLUE_GREY,
 	/** Skeleton */
 	SKELETON,
 	/** Stairs */
 	STAIR_DOWN, STAIR_DOWN_GREY, STAIR_UP, STAIR_UP_GREY,
 	/** Statue */
 	STATUE,
+	/** Stones */
+	STONE_PRECIOUS_GREY,
 	/** Swordman */
 	SWORDMAN_BLUE,
 	/** A tomb */
@@ -94,7 +112,9 @@ public enum Tile {
 	/** A vampire */
 	VAMPIRE,
 	/** Waters */
-	WATER_DEEP, WATER_SHALLOW;
+	WATER_DEEP, WATER_SHALLOW,
+	/** Weapons */
+	WEAPON_AXE, WEAPON_BOW, WEAPON_BOW_FANCIER, WEAPON_CROSSBOW, WEAPON_CROSSBOW_METAL, WEAPON_DAGGER, WEAPON_FALCHION, WEAPON_GREATAXE, WEAPON_HAMMER, WEAPON_SMALL_AXE, WEAPON_SWORD, WEAPON_WARHAMMER,;
 
 	/**
 	 * @return Whether this tile is a placeholder for other concrete tiles. Such
@@ -111,10 +131,20 @@ public enum Tile {
 			return true;
 		case ALTAR:
 		case ARCH:
+		case ARMOR_CHAIN_MAIL:
+		case ARMOR_BANDED_MAIL:
+		case ARMOR_LEATHER:
+		case ARMOR_PLATE:
+		case ARMOR_SPLINT_MAIL:
+		case ARMOR_STUDDED_LEATHER:
+		case BALL_RED:
 		case BARREL:
 		case BENCH:
 		case BLACK_SPIDER:
 		case BLUE_KNIGHT:
+		case BOOK_BROWN:
+		case BOOK_GREY:
+		case BOOK_GREY_RED:
 		case BOOKSHELF_EMPTY:
 		case BOOKSHELF_FILLED:
 		case BOULDER_GREY:
@@ -131,8 +161,13 @@ public enum Tile {
 		case FAIRY:
 		case FENCE_CLOSED:
 		case FENCE_OPEN:
+		case FLASK_BROWN:
+		case FLASK_GREY:
+		case FLASK_YELLOW:
+		case FLASK_PURPLE:
 		case FLOOR_GREY_VANILLA:
 		case GHOST:
+		case GLOVE:
 		case GOBLIN:
 		case GOBLIN_ARCHER:
 		case GOBLIN_ASSASSIN:
@@ -141,6 +176,7 @@ public enum Tile {
 		case GRASS_GREEN:
 		case GRAVAS:
 		case GREEN_BABY_DRAGON:
+		case KEY_GREY:
 		case KOBOLD:
 		case KOBOLD_WIZARD:
 		case LICH:
@@ -159,16 +195,38 @@ public enum Tile {
 		case RACK_SWORD:
 		case RAT:
 		case RED_KNIGHT:
+		case RING_BRONZE:
+		case RING_CIRCLE_BLUE:
+		case RING_CIRCLE_PURPLE:
+		case RING_GOLD:
+		case RING_SQUARE_RED:
+		case SHIELD_CIRCLE_BROWN:
+		case SHIELD_CIRCLE_GREY:
+		case SHIELD_RECTANGULAR_RED_YELLOW:
+		case SHIELD_TRIANGLE_BLUE_GREY:
 		case SKELETON:
 		case STAIR_DOWN_GREY:
 		case STAIR_UP_GREY:
 		case STATUE:
+		case STONE_PRECIOUS_GREY:
 		case SWORDMAN_BLUE:
 		case TOMB:
 		case TORCH:
 		case VAMPIRE:
 		case WATER_DEEP:
 		case WATER_SHALLOW:
+		case WEAPON_AXE:
+		case WEAPON_BOW:
+		case WEAPON_BOW_FANCIER:
+		case WEAPON_CROSSBOW:
+		case WEAPON_CROSSBOW_METAL:
+		case WEAPON_DAGGER:
+		case WEAPON_FALCHION:
+		case WEAPON_GREATAXE:
+		case WEAPON_HAMMER:
+		case WEAPON_SMALL_AXE:
+		case WEAPON_SWORD:
+		case WEAPON_WARHAMMER:
 			return false;
 		}
 		throw Exceptions.newUnmatchedISE(this);

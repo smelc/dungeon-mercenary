@@ -93,7 +93,7 @@ public class FloorTerrain implements IFGColorProvider, ITilesProvider, Serializa
 	}
 
 	@Override
-	public void getTiles(ITileMachine stack) {
+	public void pushTiles(ITileMachine stack) {
 		switch (kind) {
 		case BENCH:
 			stack.push(Tile.BENCH);

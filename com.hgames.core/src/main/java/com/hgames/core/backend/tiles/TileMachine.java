@@ -1,13 +1,23 @@
 package com.hgames.core.backend.tiles;
 
+import static com.hgames.lib.Exceptions.newUnmatchedISE;
+
 import java.util.EnumSet;
 import java.util.Set;
 
 import com.hgames.core.Global;
 import com.hgames.core.Utils;
 import com.hgames.core.gridelement.IAnimate;
+import com.hgames.core.item.IRunic.RunicKind;
 import com.hgames.core.item.Item;
+import com.hgames.core.item.armor.Armor;
+import com.hgames.core.item.bomb.Bomb;
+import com.hgames.core.item.misc.MiscItem;
 import com.hgames.core.item.potion.Potion;
+import com.hgames.core.item.ring.Ring;
+import com.hgames.core.item.shield.Shield;
+import com.hgames.core.item.spell.Spell;
+import com.hgames.core.item.weapon.Weapon;
 import com.hgames.core.monster.MKind;
 import com.hgames.lib.Exceptions;
 import com.hgames.rhogue.Tags;
@@ -52,30 +62,74 @@ public class TileMachine implements ITileMachine {
 	public void pushItem(Item item) {
 		switch (item.getItemKind()) {
 		case ARMOR:
-			break;
+			push(getArmorTile((Armor) item));
+			return;
 		case BOMB:
-			break;
+			push(getBombTile((Bomb) item));
+			return;
 		case MISC:
-			break;
+			final MiscItem misc = (MiscItem) item;
+			switch (misc.getMiscItemKind()) {
+			case KEY:
+				push(Tile.KEY_GREY);
+			}
+			throw newUnmatchedISE(misc.getMiscItemKind());
 		case POTION:
 			push(getPotionTile((Potion) item));
 			return;
 		case RING:
-			break;
+			push(getRingTile((Ring) item));
+			return;
 		case RUNIC:
-			break;
+			/* (MISSING-TILE) */
+			push(Tile.STONE_PRECIOUS_GREY);
+			return;
 		case SHIELD:
-			break;
+			push(getShieldTile((Shield) item));
+			return;
 		case SPELL:
-			break;
+			push(getSpellTile((Spell) item));
+			return;
 		case WEAPON:
-			break;
+			push(getWeaponTile((Weapon) item));
+			return;
 		}
 		throw Utils.newUnmatchedISE(item.getItemKind());
 	}
 
 	public void setCurrentStack(TileStack current) {
 		this.current = current;
+	}
+
+	private static Tile getArmorTile(Armor armor) {
+		switch (armor.getArmorKind()) {
+		case BANDED_MAIL:
+			return Tile.ARMOR_BANDED_MAIL;
+		case CHAIN_MAIL:
+			return Tile.ARMOR_CHAIN_MAIL;
+		case LEATHER:
+			return Tile.ARMOR_LEATHER;
+		case PLATE:
+			return Tile.ARMOR_PLATE;
+		case SPLINT_MAIL:
+			return Tile.ARMOR_SPLINT_MAIL;
+		case STUDDED_LEATHER:
+			return Tile.ARMOR_STUDDED_LEATHER;
+		}
+		throw Exceptions.newUnmatchedISE(armor.getArmorKind());
+	}
+
+	private static Tile getBombTile(Bomb bomb) {
+		switch (bomb.getBombKind()) {
+		case DYNAMITE:
+			return Tile.FLASK_YELLOW;
+		case PARALYSIS:
+			return Tile.FLASK_PURPLE;
+		case POISON:
+			// (MISSING-TILE) I should craft a green one
+			return Tile.FLASK_BROWN;
+		}
+		throw Exceptions.newUnmatchedISE(bomb.getBombKind());
 	}
 
 	private static Tile getPotionTile(Potion potion) {
@@ -97,7 +151,82 @@ public class TileMachine implements ITileMachine {
 		case TELEPATHY:
 			return Tile.POTION_CIRCLE_BLUE;
 		}
-		throw Exceptions.newUnmatchedISE(potion);
+		throw newUnmatchedISE(potion);
+	}
+
+	private static Tile getRingTile(Ring ring) {
+		switch (ring.getRingKind()) {
+		case AWARENESS:
+			return Tile.RING_CIRCLE_PURPLE;
+		case DEXTERITY:
+			return Tile.RING_GOLD;
+		case SIGHT:
+			return Tile.RING_CIRCLE_BLUE;
+		case STRENGTH:
+			return Tile.RING_SQUARE_RED;
+		case TOUGHNESS:
+			return Tile.RING_BRONZE;
+		}
+		throw newUnmatchedISE(ring.getRingKind());
+	}
+
+	private static Tile getShieldTile(Shield shield) {
+		switch (shield.getShieldKind()) {
+		case HEAVY_METAL_SHIELD:
+			return Tile.SHIELD_RECTANGULAR_RED_YELLOW;
+		case LIGHT_WOOD_SHIELD:
+			return Tile.SHIELD_CIRCLE_BROWN;
+		case MIDDLE_WOOD_SHIELD:
+			return Tile.SHIELD_TRIANGLE_BLUE_GREY;
+		}
+		throw newUnmatchedISE(shield.getShieldKind());
+	}
+
+	private static Tile getSpellTile(Spell spell) {
+		if (spell.isBlank())
+			return Tile.BOOK_GREY;
+		else if (RunicKind.ofSpellKind(spell.getSpellKind()) == null)
+			return Tile.BOOK_BROWN;
+		else
+			/* A spell corresponding to a runic */
+			return Tile.BOOK_GREY_RED;
+
+	}
+
+	private static Tile getWeaponTile(Weapon weapon) {
+		switch (weapon.getWeaponKind()) {
+		case AXE:
+			return Tile.WEAPON_AXE;
+		case BOW:
+			return Tile.WEAPON_BOW;
+		case CANON:
+			// (MISSING-TILE)
+			return Tile.BALL_RED;
+		case CROSSBOW:
+			// (MISSING-TILE)
+			return Tile.WEAPON_CROSSBOW;
+		case DAGGER:
+			return Tile.WEAPON_DAGGER;
+		case FALCHION:
+			return Tile.WEAPON_FALCHION;
+		case GREAT_AXE:
+			return Tile.WEAPON_GREATAXE;
+		case HAMMER:
+			return Tile.WEAPON_HAMMER;
+		case LONG_BOW:
+			return Tile.WEAPON_BOW_FANCIER;
+		case MONSTER_ONLY:
+			// (MISSING-TILE) but harmless (should not be shown)
+			return Tile.BALL_RED;
+		case MUSKET:
+			// (MISSING-TILE)
+			return Tile.WEAPON_CROSSBOW_METAL;
+		case SWORD:
+			return Tile.WEAPON_SWORD;
+		case WARHAMMER:
+			return Tile.WEAPON_WARHAMMER;
+		}
+		throw Exceptions.newUnmatchedISE(weapon.getWeaponKind());
 	}
 
 }
