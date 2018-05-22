@@ -98,6 +98,9 @@ public class TileToTextureRegion {
 		case BARREL:
 		case BENCH:
 		case BLACK_SPIDER:
+		case BLOOD_SPATTER:
+		case BLOOD_SPATTER_MORE:
+		case BLOOD_SPATTER_MORE_MORE:
 		case BLUE_KNIGHT:
 		case BOOKSHELF_EMPTY:
 		case BOOKSHELF_FILLED:

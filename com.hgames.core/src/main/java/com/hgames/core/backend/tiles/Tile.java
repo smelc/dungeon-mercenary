@@ -23,6 +23,8 @@ public enum Tile {
 	BENCH,
 	/** Black spider */
 	BLACK_SPIDER,
+	/** Blood spatters */
+	BLOOD_SPATTER, BLOOD_SPATTER_MORE, BLOOD_SPATTER_MORE_MORE,
 	/** Blue knight */
 	BLUE_KNIGHT,
 	/** Books */
@@ -143,6 +145,9 @@ public enum Tile {
 		case BARREL:
 		case BENCH:
 		case BLACK_SPIDER:
+		case BLOOD_SPATTER:
+		case BLOOD_SPATTER_MORE:
+		case BLOOD_SPATTER_MORE_MORE:
 		case BLUE_KNIGHT:
 		case BOOK_BROWN:
 		case BOOK_GREY:

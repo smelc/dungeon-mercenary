@@ -7,6 +7,7 @@ import java.util.Set;
 
 import com.hgames.core.Global;
 import com.hgames.core.Utils;
+import com.hgames.core.color.IBloodSpatterColorProvider;
 import com.hgames.core.gridelement.IAnimate;
 import com.hgames.core.item.IRunic.RunicKind;
 import com.hgames.core.item.Item;
@@ -56,6 +57,21 @@ public class TileMachine implements ITileMachine {
 			push(Tile.SWORDMAN_BLUE);
 		else
 			push(mkind.toTile());
+	}
+
+	@Override
+	public void pushBloodSpatter(int level) {
+		if (level == 0)
+			return;
+		final Tile tile;
+		final int length = IBloodSpatterColorProvider.Members.LEVELS.length;
+		if (level <= (length / 3))
+			tile = Tile.BLOOD_SPATTER;
+		else if (level <= (2 * (length / 3)))
+			tile = Tile.BLOOD_SPATTER_MORE;
+		else
+			tile = Tile.BLOOD_SPATTER_MORE_MORE;
+		push(tile);
 	}
 
 	@Override

@@ -64,6 +64,7 @@ public final class VanillaWall extends IMapCell.Wall {
 	@Override
 	public void pushTiles(ITileMachine stack, IPixelsDrawingConfiguration cdc) {
 		stack.push(Tile.VANILLA_WALL);
+		stack.pushBloodSpatter(bloodSpatter);
 	}
 
 	@Override

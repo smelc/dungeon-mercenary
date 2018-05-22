@@ -520,6 +520,7 @@ public interface IMapCell extends com.hgames.rhogue.grid.IMapCell, Serializable 
 		@Override
 		public void pushTiles(ITileMachine stack, IPixelsDrawingConfiguration cdc) {
 			stack.push(Tile.FLOOR);
+			stack.pushBloodSpatter(bloodSpatter);
 			if (lop != null)
 				lop.pushTiles(stack);
 			if (onFloor != null) {

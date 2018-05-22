@@ -46,6 +46,9 @@ class PixelsTheme implements IPixelsTheme {
 		case BARREL:
 		case BENCH:
 		case BLACK_SPIDER:
+		case BLOOD_SPATTER:
+		case BLOOD_SPATTER_MORE:
+		case BLOOD_SPATTER_MORE_MORE:
 		case BLUE_KNIGHT:
 		case BOOK_BROWN:
 		case BOOK_GREY:
