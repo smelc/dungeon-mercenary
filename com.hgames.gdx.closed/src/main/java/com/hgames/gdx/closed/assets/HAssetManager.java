@@ -38,7 +38,6 @@ public final class HAssetManager extends AssetManager {
 	private /* @Nullable */ Texture panelbg;
 
 	private /* @Nullable */ TilesMapping tilesMapping;
-
 	private /* @Nullable */ TileToTextureRegion tile2TextureRegion;
 
 	public HAssetManager(boolean asciiOrPixels) {
@@ -58,6 +57,8 @@ public final class HAssetManager extends AssetManager {
 	public synchronized void dispose() {
 		super.dispose();
 		Disposables.safeDispose(panelbg);
+		if (tile2TextureRegion != null)
+			tile2TextureRegion.dispose();
 	}
 
 	@SuppressWarnings("unused")

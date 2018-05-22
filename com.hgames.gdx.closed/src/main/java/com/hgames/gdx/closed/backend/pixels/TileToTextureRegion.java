@@ -6,9 +6,10 @@ import java.util.EnumMap;
 import java.util.Locale;
 
 import com.badlogic.gdx.assets.AssetManager;
-import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
+import com.badlogic.gdx.scenes.scene2d.utils.Drawable;
+import com.badlogic.gdx.scenes.scene2d.utils.TextureRegionDrawable;
 import com.hgames.core.Global;
 import com.hgames.core.backend.tiles.Tile;
 import com.hgames.gdx.GDXUtils;
@@ -26,42 +27,70 @@ public class TileToTextureRegion {
 	private final AssetManager assetManager;
 	private final TilesMapping mapping;
 
-	private final EnumMap<Tile, TextureRegion> tile2region;
+	/** Tiles whose texture is loaded by {@link #assetManager} */
+	private final EnumMap<Tile, TextureRegion> tile2ManagedRegion;
+	/**
+	 * Tiles whose texture is created dynamically. I could use {@link Texture} as
+	 * value type, but I would then require two retrieving methods, as
+	 * {@link TextureRegion} and {@link Texture} do not share a common interface
+	 * (even considering {@link Drawable} and {@link TextureRegionDrawable}.
+	 */
+	private final EnumMap<Tile, TextureRegion> tile2UnmanagedRegion;
 
 	public TileToTextureRegion(AssetManager assetManager, TilesMapping mapping) {
 		this.assetManager = assetManager;
 		this.mapping = mapping;
-		this.tile2region = new EnumMap<Tile, TextureRegion>(Tile.class);
+		this.tile2ManagedRegion = new EnumMap<Tile, TextureRegion>(Tile.class);
+		this.tile2UnmanagedRegion = new EnumMap<Tile, TextureRegion>(Tile.class);
 	}
 
 	public void dispose() {
-		/* Nothing done for nwo */
-		// for (TextureRegion region : tile2region.values())
-		// region.getTexture().dispose();
+		for (TextureRegion region : tile2UnmanagedRegion.values())
+			region.getTexture().dispose();
+		/* So that they get recreated next time (for context loss) */
+		tile2UnmanagedRegion.clear();
 	}
 
 	public TextureRegion getTextureRegion(Tile tile) {
-		if (tile2region.containsKey(tile))
-			/* Loaded already */
-			return tile2region.get(tile);
-		TextureRegion region = generateRegion(tile);
-		if (region != null) {
-			/* Tile was generated */
-			tile2region.put(tile, region);
+		/* Is the region available ? */
+		TextureRegion region = tile2ManagedRegion.get(tile);
+		if (region != null)
+			/* Managed and loaded already */
 			return region;
+		region = tile2UnmanagedRegion.get(tile);
+		if (region != null)
+			/* Generated and loaded already */
+			return region;
+
+		/* Region must be obtained */
+
+		/* Is is generated? */
+		{
+			final Texture texture = generateTexture(tile);
+			if (texture != null) {
+				/* Yes it is generated */
+				region = new TextureRegion(texture);
+				if (region != null) {
+					/* Tile is generated */
+					/* Fill cache */
+					tile2UnmanagedRegion.put(tile, region);
+					return region;
+				}
+			}
 		}
-		/* Load it from disk */
+
+		/* Not generated: Load it from disk */
 		final String tname = tile.name().toLowerCase(Locale.ENGLISH);
 		final Bucket bucket = mapping.asMap().get(tname);
 		if (bucket == null) {
 			Global.errLog(Tags.ASSETS,
 					tname + " doesn't correspond to a tile identifier. Valid identifiers are: " + mapping.getNames());
-			tile2region.put(tile, null);
+			tile2ManagedRegion.put(tile, null);
 			return null;
 		}
 		if (bucket.file == null) {
 			Global.errLog(Tags.ASSETS, "Entry in " + TilesMapping.FILENAME + " specifies no file");
-			tile2region.put(tile, null);
+			tile2ManagedRegion.put(tile, null);
 			return null;
 		}
 		final String textureFile = bucket.file;
@@ -70,21 +99,22 @@ public class TileToTextureRegion {
 		final Texture texture = assetManager.get(textureFile, Texture.class);
 		if (texture == null) {
 			Global.errLog(Tags.ASSETS, "Cannot load texture for tile " + bucket);
-			tile2region.put(tile, null);
+			tile2ManagedRegion.put(tile, null);
 			return null;
 		}
 		assert region == null;
 		region = new TextureRegion(texture, bucket.x, bucket.y, bucket.w, bucket.h);
-		tile2region.put(tile, region);
+		tile2ManagedRegion.put(tile, region);
 		return region;
 	}
 
-	private TextureRegion generateRegion(Tile tile) {
+	private Texture generateTexture(Tile tile) {
 		switch (tile) {
+		/* Generated tiles */
+		case CHASM:
+			return GDXUtils.createTexture(GDXUtils.newGreyColor(14));
 		case FOW:
-			final Color color = GDXUtils.newColor(0, 0, 0, 150);
-			final Texture texture = GDXUtils.createTexture(color);
-			return new TextureRegion(texture);
+			return GDXUtils.createTexture(GDXUtils.newColor(0, 0, 0, 150));
 		/* Non-generated tiles */
 		case ALTAR:
 		case ARCH:
@@ -110,7 +140,6 @@ public class TileToTextureRegion {
 		case BOULDER_GREY:
 		case BOUNTY_HUNTRESS:
 		case CHAOS_DOG:
-		case CHASM:
 		case CHEST_CLOSED:
 		case CHEST_EMPTY:
 		case CHEST_FILLED:
