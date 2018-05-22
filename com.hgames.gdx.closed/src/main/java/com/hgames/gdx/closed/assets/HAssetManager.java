@@ -32,13 +32,6 @@ public final class HAssetManager extends AssetManager {
 	protected final boolean asciiOrPixels;
 	protected final TextureNameProvider tnp = new TextureNameProvider();
 
-	// Textures that are independent from the cell size
-
-	private int lastCellHeight = -1;
-
-	// Now comes the cell size dependent textures. Negative
-	// if not yet known.
-	private int lastCellWidth = -1;
 	// Not converting {v,h}scroll{knob,}.png yet, coz they
 	// may hold real texture in the future (not only a single color
 	// rectangle).
@@ -47,14 +40,6 @@ public final class HAssetManager extends AssetManager {
 	private /* @Nullable */ TilesMapping tilesMapping;
 
 	private /* @Nullable */ TileToTextureRegion tile2TextureRegion;
-
-	/*
-	 * Textures that follow are null as long as {@link #lastCellWidth} and {@link
-	 * #lastCellHeight} are negative.
-	 */
-
-	private /* @Nullable */ Texture warbanner;
-	// If a Texture is added here, update "updateSize"
 
 	public HAssetManager(boolean asciiOrPixels) {
 		this.asciiOrPixels = asciiOrPixels;
@@ -75,8 +60,9 @@ public final class HAssetManager extends AssetManager {
 		Disposables.safeDispose(panelbg);
 	}
 
+	@SuppressWarnings("unused")
 	public Drawable getDrawable(TextureKind tk, int cellWidth, int cellHeight) {
-		return new SpriteDrawable(new Sprite(getTexture(tk, cellWidth, cellHeight)));
+		return new SpriteDrawable(new Sprite(getTexture(tk)));
 	}
 
 	/**
@@ -119,18 +105,13 @@ public final class HAssetManager extends AssetManager {
 		}
 	}
 
-	public Texture getTexture(TextureKind tk, int cellWidth, int cellHeight) {
+	public Texture getTexture(TextureKind tk) {
 		// switch should be consistent with textureKindToAssetName
 		switch (tk) {
 		case PANELBG:
 			if (panelbg == null)
 				panelbg = GDXUtils.createTexture(GDXUtils.newGreyColor(40));
 			return panelbg;
-		case WARBANNER:
-			updateSize(cellWidth, cellHeight);
-			if (warbanner == null)
-				throw Utils.newImplementMeISE();
-			return warbanner;
 		case HSCROLL:
 		case HSCROLLKNOB:
 		case VSCROLL:
@@ -204,23 +185,10 @@ public final class HAssetManager extends AssetManager {
 		case VSCROLLKNOB:
 			return tnp.getScrollKnob(ScrollBarKind.VERTICAL);
 		case PANELBG:
-		case WARBANNER:
 			throw new IllegalStateException(
 					"Texture " + tk + " is generated dynamically, you shouldn't query its filename");
 		}
 		throw Utils.newUnmatchedISE(tk);
-	}
-
-	private void updateSize(int cellWidth, int cellHeight) {
-		boolean needDisposal = false;
-		needDisposal |= 0 <= lastCellWidth && lastCellWidth != cellWidth;
-		needDisposal |= 0 <= lastCellHeight && lastCellHeight != cellHeight;
-		if (needDisposal) {
-			lastCellWidth = cellWidth;
-			lastCellHeight = cellHeight;
-			Disposables.safeDispose(warbanner);
-			warbanner = null;
-		}
 	}
 
 	private static boolean validFilenames(TilesMapping tilesMapping) {
@@ -245,8 +213,7 @@ public final class HAssetManager extends AssetManager {
 	 * @author smelC
 	 */
 	public static enum TextureKind {
-		HSCROLL, HSCROLLKNOB, PANELBG, VSCROLL, VSCROLLKNOB, @Deprecated
-		WARBANNER,
+		HSCROLL, HSCROLLKNOB, PANELBG, VSCROLL, VSCROLLKNOB,
 	}
 
 }

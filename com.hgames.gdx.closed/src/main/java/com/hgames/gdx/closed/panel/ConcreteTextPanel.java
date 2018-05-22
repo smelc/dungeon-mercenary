@@ -181,8 +181,6 @@ public class ConcreteTextPanel extends HTextPanel<Color> implements HPanel {
 			drawable.setMinHeight(cellHeight / 4);
 			drawable.setMinWidth(cellWidth / 2);
 			break;
-		case WARBANNER:
-			throw new IllegalStateException(tk + " should not be requested here");
 		}
 		return drawable;
 	}
