@@ -67,7 +67,6 @@ import com.hgames.core.item.weapon.Weapon.WeaponKind;
 import com.hgames.core.level.BarrelKind;
 import com.hgames.core.level.BarrelNCoord;
 import com.hgames.core.level.ILevelBuildingInstructions.LevelKind;
-import com.hgames.core.level.Level;
 import com.hgames.core.level.Level.DestroyKind;
 import com.hgames.core.level.Movable;
 import com.hgames.core.level.specialroom.poisonous.PoisonousAreaKind;
@@ -86,6 +85,7 @@ import com.hgames.core.monster.mkinds.DragonColor;
 import com.hgames.core.monster.mkinds.TotemKind;
 import com.hgames.core.status.Burnable;
 import com.hgames.core.status.Wetable;
+import com.hgames.core.title.HTitle;
 import com.hgames.core.ui.ToggableMenu;
 import com.hgames.lib.Exceptions;
 import com.hgames.lib.color.Colors;
@@ -93,6 +93,7 @@ import com.hgames.lib.color.IColor;
 import com.hgames.rhogue.Tags;
 import com.hgames.rhogue.level.ILevelIdentifier;
 import com.hgames.rhogue.level.IntegerLevelIdentifier;
+import com.hgames.rhogue.title.LinearTitle;
 
 import squidpony.ColoredStringList;
 import squidpony.panel.IColoredString;
@@ -1159,22 +1160,30 @@ public final class EnglishMessages extends MessagesSkeleton {
 	}
 
 	@Override
-	public String depth(int depth, int score, boolean crash, boolean dies) {
+	public <I extends ILevelIdentifier> String depth(HTitle<I> title, I depth_, int score, boolean crash,
+			boolean dies) {
 		final StringBuilder result = new StringBuilder();
-		if (crash) {
-			result.append("You crash on depth " + depth + "'s floor");
-			if (dies) {
-				result.append(" and dies!");
-				return result.toString();
+		switch (title.getKind()) {
+		case DM:
+			final int depth = ((IntegerLevelIdentifier) depth_).getDepth().intValue();
+			if (crash) {
+				result.append("You crash on depth " + depth + "'s floor");
+				if (dies) {
+					result.append(" and dies!");
+					return result.toString();
+				} else
+					result.append("!");
 			} else
-				result.append("!");
-		} else
-			result.append("You arrive at depth " + depth + ".");
-		if (depth == MudColors.START_DEPTH)
-			result.append(" The walls seem to be made of wattle and daub.");
-		if (Level.STARTING_DEPTH < depth && !dies)
-			result.append(" Your score is currently " + score + ".");
-		return result.toString();
+				result.append("You arrive at depth " + depth + ".");
+			if (depth == MudColors.START_DEPTH)
+				result.append(" The walls seem to be made of wattle and daub.");
+			@SuppressWarnings("unchecked")
+			final LinearTitle<I> linear = (LinearTitle<I>) title;
+			if (!linear.isFirst(depth_) && !dies)
+				result.append(" Your score is currently " + score + ".");
+			return result.toString();
+		}
+		throw Utils.newUnmatchedTitle(title);
 	}
 
 	@Override

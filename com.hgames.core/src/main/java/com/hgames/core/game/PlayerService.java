@@ -8,15 +8,12 @@ import java.util.Map;
 import com.hgames.core.Global;
 import com.hgames.core.IRace;
 import com.hgames.core.gridelement.IAnimate;
-import com.hgames.core.level.Level;
 import com.hgames.core.player.PlayerInput;
 import com.hgames.core.player.PlayerState;
 import com.hgames.core.player.Players;
 import com.hgames.core.scheduling.Scheduler;
 import com.hgames.rhogue.Tags;
 import com.hgames.rhogue.game.IPlayerService;
-
-import squidpony.squidmath.IRNG;
 
 /**
  * @author smelC
@@ -35,7 +32,7 @@ public final class PlayerService implements IPlayerService<IAnimate> {
 	 * @param game
 	 * @param players
 	 */
-	public PlayerService(IGame.SkeletalGame<?, ?> game, IRNG stable, List<PlayerInput> players) {
+	public PlayerService(IGame.SkeletalGame<?, ?> game, List<PlayerInput> players) {
 		this.game = game;
 
 		final int nbp = players.size();
@@ -43,8 +40,8 @@ public final class PlayerService implements IPlayerService<IAnimate> {
 		for (int i = 0; i < nbp; i++) {
 			final PlayerInput pi = players.get(i);
 			final com.hgames.core.player.Class clazz = pi.getClazz();
-			final IAnimate player = Players.createPlayer(stable, IRace.HUMAN, "tchoubitchou", 0, 0,
-					Level.STARTING_DEPTH, clazz == null ? com.hgames.core.player.Class.getDefaultClass() : clazz);
+			final IAnimate player = Players.createPlayer(IRace.HUMAN, "tchoubitchou", 0, 0,
+					clazz == null ? com.hgames.core.player.Class.getDefaultClass() : clazz);
 			this.players.add(player);
 			this.playersStates.put(player, new PlayerState(clazz));
 		}

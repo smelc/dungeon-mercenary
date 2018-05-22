@@ -428,9 +428,10 @@ public final class GameMoveService<I extends ILevelIdentifier, T> implements IGa
 					final HTitle<I> title = game.getTitle();
 					switch (title.getKind()) {
 					case DM:
-						final IntegerLevelIdentifier novelID = (IntegerLevelIdentifier) novel.getIdentifier();
+						final I novelIID = novel.getIdentifier();
+						final IntegerLevelIdentifier novelID = (IntegerLevelIdentifier) novelIID;
 						final int novelDepth = novelID.getDepth().intValue();
-						ms.write(msgs.depth(novelDepth, game.extras.getScore(), crash, element.isDead()),
+						ms.write(msgs.depth(title, novelIID, game.extras.getScore(), crash, element.isDead()),
 								crash ? Colors.MESSAGES_REDISH : null);
 						final Achievement a = com.hgames.core.achievements.Achievement.getDepthReach(novelDepth);
 						if (a != null)
@@ -452,12 +453,12 @@ public final class GameMoveService<I extends ILevelIdentifier, T> implements IGa
 			case DM:
 				final IntegerLevelIdentifier nowID = (IntegerLevelIdentifier) now.getIdentifier();
 				final int destInt = nowID.getDepth().intValue() + (down ? 1 : -1);
-				if (destInt < Level.STARTING_DEPTH || Level.MAX_DEPTH < destInt) {
+				final IntegerLevelIdentifier destID = IntegerLevelIdentifier.get(Integer.valueOf(destInt));
+				if (!DMTitle.INSTANCE.exists(destID)) {
 					Global.errLog(Tags.GAME, "Unexpected state in " + getClass().getSimpleName()
 							+ "::tryMove when about to change level");
 					return TryMoveResult.NOT_CONSUMED;
 				}
-				final IntegerLevelIdentifier destID = IntegerLevelIdentifier.get(Integer.valueOf(destInt));
 				@SuppressWarnings("unchecked")
 				final I iDestID = (I) destID;
 				destDepth = iDestID;

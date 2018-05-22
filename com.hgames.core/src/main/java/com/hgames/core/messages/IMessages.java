@@ -60,6 +60,7 @@ import com.hgames.core.monster.MKind;
 import com.hgames.core.monster.mkinds.DragonColor;
 import com.hgames.core.status.Burnable;
 import com.hgames.core.status.Wetable;
+import com.hgames.core.title.HTitle;
 import com.hgames.core.ui.ToggableMenu;
 import com.hgames.lib.color.IColor;
 import com.hgames.rhogue.level.ILevelIdentifier;
@@ -318,7 +319,7 @@ public interface IMessages extends com.hgames.rhogue.messages.IMessages {
 	 *            Whether you die in the process.
 	 * @return The message shown when arriving at {@code depth}.
 	 */
-	public String depth(int depth, int score, boolean crash, boolean dies);
+	public <I extends ILevelIdentifier> String depth(HTitle<I> title, I depth, int score, boolean crash, boolean dies);
 
 	public String description();
 

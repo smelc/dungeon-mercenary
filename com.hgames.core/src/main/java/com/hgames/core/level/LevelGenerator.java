@@ -25,8 +25,7 @@ import com.hgames.rhogue.level.ILevelIdentifier;
 import squidpony.squidmath.IRNG;
 
 /**
- * How to build a {@link Level} according to its depth. Starting depth is
- * {@link Level#STARTING_DEPTH}.
+ * How to build a {@link Level} according to its depth.
  * 
  * @author smelC
  * @param <T>

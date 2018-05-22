@@ -33,8 +33,7 @@ public class EnglishDescriptionsTest {
 		final EnglishDescriptions descs = new EnglishDescriptions(msgs);
 		final IRNG stable = new DefaultRNG();
 		final MonstersFactory mf = MonstersFactory.get();
-		final IAnimate p1 = Players.createPlayer(stable, IRace.DWARF, "player", 0, 0, 1,
-				stable.getRandomElement(Class.values()));
+		final IAnimate p1 = Players.createPlayer(IRace.DWARF, "player", 0, 0, stable.getRandomElement(Class.values()));
 		final IAnimate m1 = mf.createRandomMonster(stable, stable.getRandomElement(AIState.values()));
 		final IAnimate garcher = mf.create(Team.MONSTERS, MKind.GOBLIN_ARCHER, AIState.WANDERING);
 		final IAnimate cdwarf = mf.create(Team.MONSTERS, MKind.CHAOS_DWARF_HANDGUNNER, AIState.WANDERING);

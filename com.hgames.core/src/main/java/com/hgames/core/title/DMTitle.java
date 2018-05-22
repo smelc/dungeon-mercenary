@@ -4,7 +4,6 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
 
-import com.hgames.core.level.Level;
 import com.hgames.lib.Ints;
 import com.hgames.rhogue.level.IntegerLevelIdentifier;
 import com.hgames.rhogue.title.LinearTitle;
@@ -24,11 +23,14 @@ public final class DMTitle extends SkeletalTitle<IntegerLevelIdentifier>
 	 */
 	public static final DMTitle INSTANCE = new DMTitle();
 
+	private static final int STARTING_DEPTH = 1;
+	private static final int MAX_DEPTH = 14;
+
 	private final List<IntegerLevelIdentifier> allLevelIDs;
 
 	public DMTitle() {
-		this.allLevelIDs = new ArrayList<IntegerLevelIdentifier>((Level.MAX_DEPTH - Level.STARTING_DEPTH) + 1);
-		for (int i = Level.STARTING_DEPTH; i <= Level.MAX_DEPTH; i++)
+		this.allLevelIDs = new ArrayList<IntegerLevelIdentifier>((MAX_DEPTH - STARTING_DEPTH) + 1);
+		for (int i = STARTING_DEPTH; i <= MAX_DEPTH; i++)
 			this.allLevelIDs.add(IntegerLevelIdentifier.get(Integer.valueOf(i)));
 	}
 
@@ -37,9 +39,9 @@ public final class DMTitle extends SkeletalTitle<IntegerLevelIdentifier>
 			boolean after) {
 		assert acc != null;
 		final int depth = levelID.getDepth().intValue();
-		if (before && Level.STARTING_DEPTH < depth)
+		if (before && STARTING_DEPTH < depth)
 			acc.add(IntegerLevelIdentifier.get(Integer.valueOf(depth - 1)));
-		if (after && depth < Level.MAX_DEPTH)
+		if (after && depth < MAX_DEPTH)
 			acc.add(IntegerLevelIdentifier.get(Integer.valueOf(depth + 1)));
 	}
 
@@ -51,7 +53,7 @@ public final class DMTitle extends SkeletalTitle<IntegerLevelIdentifier>
 	@Override
 	public boolean exists(IntegerLevelIdentifier levelID) {
 		final int depth = levelID.getDepth().intValue();
-		return Ints.inInterval(1, depth, Level.MAX_DEPTH);
+		return Ints.inInterval(1, depth, MAX_DEPTH);
 	}
 
 	@Override
@@ -92,16 +94,16 @@ public final class DMTitle extends SkeletalTitle<IntegerLevelIdentifier>
 	@Override
 	public IntegerLevelIdentifier getNext(IntegerLevelIdentifier levelID) {
 		final int depth = levelID.getDepth().intValue();
-		if (depth == Level.MAX_DEPTH)
+		if (depth == MAX_DEPTH)
 			return null;
-		assert depth < Level.MAX_DEPTH;
+		assert depth < MAX_DEPTH;
 		return IntegerLevelIdentifier.get(Integer.valueOf(depth + 1));
 	}
 
 	@Override
 	public /* @Nullable */ IntegerLevelIdentifier getPrevious(IntegerLevelIdentifier levelID) {
 		final int depth = levelID.getDepth().intValue();
-		if (depth == Level.STARTING_DEPTH)
+		if (depth == STARTING_DEPTH)
 			return null;
 		return IntegerLevelIdentifier.get(Integer.valueOf(depth - 1));
 	}
@@ -113,7 +115,7 @@ public final class DMTitle extends SkeletalTitle<IntegerLevelIdentifier>
 
 	@Override
 	public boolean isLast(IntegerLevelIdentifier levelID) {
-		return levelID.getDepth().intValue() == Level.MAX_DEPTH;
+		return levelID.getDepth().intValue() == MAX_DEPTH;
 	}
 
 	@Override

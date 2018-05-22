@@ -246,7 +246,7 @@ public interface IGame<I extends ILevelIdentifier, T> extends com.hgames.rhogue.
 			assert (players == null) != (save == null);
 			this.scheduler = scheduler;
 			this.playerService = players == null ? new PlayerService(this, save)
-					: new PlayerService(this, stable, players);
+					: new PlayerService(this, players);
 			if (playerService.getPlayers(false).isEmpty())
 				Global.errLog(Tags.GAME, "There are no players!");
 		}

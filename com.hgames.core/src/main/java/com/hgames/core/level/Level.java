@@ -226,8 +226,6 @@ public final class Level<I extends ILevelIdentifier, T> extends SkeletalLevel<I,
 
 	public static final int MAX_DEPTH = 14;
 
-	public static final int STARTING_DEPTH = 1;
-
 	private static final long serialVersionUID = 4149629882783524883L;
 
 	/**
@@ -243,7 +241,6 @@ public final class Level<I extends ILevelIdentifier, T> extends SkeletalLevel<I,
 	 * @param detail
 	 *            The rng that doesn't matter for stability, seed-wise.
 	 * @param depth
-	 *            A depth greater in {@link #STARTING_DEPTH}-{@link #MAX_DEPTH}.
 	 * @throws UnbuildableLevel
 	 */
 	public Level(LevelInput<I, T> levelInput, LevelGenerator<I, T> lg, IRNG stable, IRNG detail, I depth)
