@@ -106,6 +106,12 @@ public final class DMTitle extends SkeletalTitle<IntegerLevelIdentifier>
 		return IntegerLevelIdentifier.get(Integer.valueOf(depth - 1));
 	}
 
+	@Override
+	public boolean isFirst(IntegerLevelIdentifier levelID) {
+		return getFirst().equals(levelID);
+	}
+
+	@Override
 	public boolean isLast(IntegerLevelIdentifier levelID) {
 		return levelID.getDepth().intValue() == Level.MAX_DEPTH;
 	}

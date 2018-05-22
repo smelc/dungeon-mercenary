@@ -35,6 +35,7 @@ import com.hgames.core.level.ILevelBuildingInstructions;
 import com.hgames.core.level.ILevelBuildingInstructions.LevelKind;
 import com.hgames.core.level.Level;
 import com.hgames.core.level.LevelGenerator;
+import com.hgames.core.level.MapGenerator;
 import com.hgames.core.level.MapOnlyLevelBuildingInstructions;
 import com.hgames.core.level.QuestKind;
 import com.hgames.core.level.colors.LevelColorsBuilder;
@@ -201,15 +202,8 @@ public class DMLevelGenerator<I extends ILevelIdentifier, T> implements LevelGen
 				}
 			}
 			/* 2/ generate the map */
-			final DMMapGenerator dmg = new DMMapGenerator(stable);
-			DungeonGenerator dgen = null;
-			switch (title.getKind()) {
-			case DM:
-				dgen = dmg.getDungeonGenerator(((IntegerLevelIdentifier) depth).getDepth().intValue());
-				break;
-			}
-			if (dgen == null)
-				throw Utils.newUnmatchedTitle(title);
+			final MapGenerator<I> dmg = new DMMapGenerator<I>(title, stable);
+			final DungeonGenerator dgen = dmg.getDungeonGenerator(depth);
 			configureDungeonForQuests(depth, dgen);
 			/* Let monster generator configure the dungeon generator */
 			hmg.configure(monsters, depth, dgen);

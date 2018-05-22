@@ -10,9 +10,9 @@ import com.hgames.core.color.MudColors;
 import com.hgames.core.game.Game.UnbuildableLevel;
 import com.hgames.core.level.AvailableZones;
 import com.hgames.core.level.DungeonPrepper;
-import com.hgames.core.level.Level;
 import com.hgames.core.level.MapGenerator;
 import com.hgames.core.level.Searchs;
+import com.hgames.core.title.HTitle;
 import com.hgames.lib.choice.PriorityCell;
 import com.hgames.lib.collection.pair.Pair;
 import com.hgames.lib.log.ILogger;
@@ -26,6 +26,9 @@ import com.hgames.rhogue.generation.map.lifetime.OneShot;
 import com.hgames.rhogue.generation.map.rgenerator.DelegatingRoomGenerator;
 import com.hgames.rhogue.generation.map.rgenerator.RectangleRoomGenerator;
 import com.hgames.rhogue.generation.map.rgenerator.ShallowRoomGenerator;
+import com.hgames.rhogue.level.ILevelIdentifier;
+import com.hgames.rhogue.level.IntegerLevelIdentifier;
+import com.hgames.rhogue.title.LinearTitle;
 
 import squidpony.squidmath.AStarSearch;
 import squidpony.squidmath.AStarSearch.SearchType;
@@ -35,15 +38,15 @@ import squidpony.squidmath.IRNG;
 /**
  * @author smelC
  */
-public class DMMapGenerator implements MapGenerator {
+public class DMMapGenerator<I extends ILevelIdentifier> implements MapGenerator<I> {
 
+	protected final HTitle<I> title;
 	protected final IRNG stable;
 	protected static final PriorityCell<Pair<Coord, Coord>> PCELL2 = PriorityCell.createEmpty();
 
-	// private static int seed = 513;
-
-	public DMMapGenerator(IRNG stable) {
-		this.stable = stable; // new RNG(3100832419855263131l);
+	public DMMapGenerator(HTitle<I> title, IRNG stable) {
+		this.title = title;
+		this.stable = stable;
 	}
 
 	/** Constants used for identifiers of {@link DelegatingRoomGenerator} */
@@ -53,31 +56,38 @@ public class DMMapGenerator implements MapGenerator {
 	public static final int DEFENDED_REWARD_ROOM = LOCKED_PRISONER_ROOM + 1;
 
 	@Override
-	public DungeonGenerator getDungeonGenerator(int depth) {
-		final int width = getLevelSize(depth, true);
-		final int height = getLevelSize(depth, false);
-		final DungeonGenerator dg = new DungeonGenerator(stable, width, height);
-		if (depth == 1)
-			dg.setComplexity(Complexity.BABY);
-		else if (depth == 2)
-			dg.setComplexity(Complexity.KID);
-		dg.setLogger(buildDGLogger());
-		// Install a default room generator.
-		dg.installRoomGenerator(new RectangleRoomGenerator(), 1, Eternity.INSTANCE);
+	public DungeonGenerator getDungeonGenerator(I depth) {
+		switch (title.getKind()) {
+		case DM:
+			final int depth_ = ((IntegerLevelIdentifier) depth).getDepth().intValue();
+			final int width = getLevelSize(depth_, true);
+			final int height = getLevelSize(depth_, false);
+			final DungeonGenerator dg = new DungeonGenerator(stable, width, height);
+			@SuppressWarnings("unchecked")
+			final LinearTitle<I> linear = (LinearTitle<I>) title;
+			if (linear.isFirst(depth))
+				dg.setComplexity(Complexity.BABY);
+			else if (depth_ == 2)
+				dg.setComplexity(Complexity.KID);
+			dg.setLogger(buildDGLogger());
+			// Install a default room generator.
+			dg.installRoomGenerator(new RectangleRoomGenerator(), 1, Eternity.INSTANCE);
 
-		// Now go on with custom configuration
+			// Now go on with custom configuration
 
-		final int wp = getWaterPercentage(depth);
-		dg.setWaterObjective(0 < wp, wp, 1, 0);
+			final int wp = getWaterPercentage(depth);
+			dg.setWaterObjective(0 < wp, wp, 1, 0);
 
-		dg.setGrassObjectives(getGrassPercentage(depth), -1);
-		dg.setDoorProbability(getDoorsPercentage(depth));
+			dg.setGrassObjectives(getGrassPercentage(depth), -1);
+			dg.setDoorProbability(getDoorsPercentage(depth));
 
-		final int[] chasms = getChasms(depth);
-		if (chasms != null)
-			dg.installRoomGenerator(new ShallowRoomGenerator(new RectangleRoomGenerator(), true), 1, new OneShot());
+			final int[] chasms = getChasms(depth);
+			if (chasms != null)
+				dg.installRoomGenerator(new ShallowRoomGenerator(new RectangleRoomGenerator(), true), 1, new OneShot());
 
-		return dg;
+			return dg;
+		}
+		throw Utils.newUnmatchedTitle(title);
 	}
 
 	@Override
@@ -106,150 +116,90 @@ public class DMMapGenerator implements MapGenerator {
 	}
 
 	@Override
-	public int getWaterPercentage(int depth) {
-		if (Level.STARTING_DEPTH == depth) {
-			/*
-			 * There's always water at depth 1 to show how the rendering is so kewwwl
-			 */
-			return 10;
-		} else if (MudColors.START_DEPTH == depth) {
-			/* Always water, because it looks kewwwwl */
-			return 15;
-		} else if (Level.MAX_DEPTH == depth)
-			return 0;
-		else {
-			if (stable.nextInt(3) == 0)
-				return 15 + stable.nextInt(10);
-			else
+	public int getWaterPercentage(I depth) {
+		switch (title.getKind()) {
+		case DM:
+			@SuppressWarnings("unchecked")
+			final LinearTitle<I> linear = (LinearTitle<I>) title;
+			if (linear.isFirst(depth)) {
+				/*
+				 * There's always water at depth 1 to show how the rendering is so kewwwl
+				 */
+				return 10;
+			} else if (MudColors.START_DEPTH == ((IntegerLevelIdentifier) depth).getDepth().intValue()) {
+				/* Always water, because it looks kewwwwl */
+				return 15;
+			} else if (linear.isLast(depth))
 				return 0;
+			else {
+				if (stable.nextInt(3) == 0)
+					return 15 + stable.nextInt(10);
+				else
+					return 0;
+			}
 		}
+		throw Utils.newUnmatchedTitle(title);
 	}
 
 	@Override
-	public int getGrassPercentage(int depth) {
+	public int getGrassPercentage(I depth) {
 		int result = 15;
-		if (2 <= depth && depth <= 4)
-			result += (depth - 1) * 5;
+		switch (title.getKind()) {
+		case DM:
+			final int depth_ = ((IntegerLevelIdentifier) depth).getDepth().intValue();
+			if (2 <= depth_ && depth_ <= 4)
+				result += (depth_ - 1) * 5;
+			break;
+		}
 		return result;
 	}
 
 	@Override
-	public int getHighGrassPercentage(int depth) {
+	public int getHighGrassPercentage(I depth) {
 		// Not coded for the moment
 		return 0;
 	}
 
 	@Override
-	public int getDoorsPercentage(int depth) {
+	public int getDoorsPercentage(I depth) {
 		int result = 50;
-		if (2 <= depth && depth <= 4)
-			result -= (depth - 1) * 10;
+		switch (title.getKind()) {
+		case DM:
+			final int depth_ = ((IntegerLevelIdentifier) depth).getDepth().intValue();
+			if (2 <= depth_ && depth_ <= 4)
+				result -= (depth_ - 1) * 10;
+			break;
+		}
 		return result;
 	}
 
 	@Override
-	public /* @Nullable */ int[] getChasms(int depth) {
-		if (depth == 1) {
-			final int[] result = { 40 };
-			return result;
-		} else if (depth == 2) {
-			// For the chaos fairy
-			final int[] result = { 30 };
-			return result;
-		} else if (ForestColors.STARTING_DEPTH <= depth && depth <= ForestColors.END_DEPTH) {
-			/* No chasm in the forest */
-			return null;
-		} else {
-			if (stable.nextBoolean()) {
-				final int[] result = new int[stable.nextInt(3) + 1];
-				for (int i = 0; i < result.length; i++)
-					result[i] = 10 + stable.nextInt(15);
+	public /* @Nullable */ int[] getChasms(I depth) {
+		switch (title.getKind()) {
+		case DM:
+			final int depth_ = ((IntegerLevelIdentifier) depth).getDepth().intValue();
+			if (depth_ == 1) {
+				final int[] result = { 40 };
 				return result;
-			} else {
+			} else if (depth_ == 2) {
+				// For the chaos fairy
+				final int[] result = { 30 };
+				return result;
+			} else if (ForestColors.STARTING_DEPTH <= depth_ && depth_ <= ForestColors.END_DEPTH) {
+				/* No chasm in the forest */
 				return null;
+			} else {
+				if (stable.nextBoolean()) {
+					final int[] result = new int[stable.nextInt(3) + 1];
+					for (int i = 0; i < result.length; i++)
+						result[i] = 10 + stable.nextInt(15);
+					return result;
+				} else {
+					return null;
+				}
 			}
 		}
-	}
-
-	/*
-	 * We want the map to look more and more cave-like when depth grows from 4 to 7
-	 */
-	// XXX CH Reuse me
-	@SuppressWarnings("unused")
-	private int getBoxRoomCarvers(int depth) {
-		switch (depth) {
-		case 4:
-			return 4;
-		case 5:
-			return 3;
-		case 6:
-			return 2;
-		case 7:
-			return 1;
-		default:
-			Global.errLog(Tags.GENERATION, "Unexpected state in AMAMapGenerator#getBoxRoomCarvers");
-			return 0;
-		}
-	}
-
-	// XXX CH Reuse me
-	@SuppressWarnings("unused")
-	private int getCaveCarvers(int depth) {
-		switch (depth) {
-		case 4:
-			return 1;
-		case 5:
-			return 2;
-		case 6:
-			return 3;
-		case 7:
-			return 4;
-		default:
-			Global.errLog(Tags.GENERATION, "Unexpected state in AMAMapGenerator#getCaveCarvers");
-			return 0;
-		}
-	}
-
-	// XXX CH Reuse me
-	@SuppressWarnings("unused")
-	private int getRoundRoomCarvers(int depth) {
-		return 0;
-	}
-
-	// XXX CH Reuse me
-	@SuppressWarnings("unused")
-	private int getWalledBoxRoomCarvers(int depth) {
-		switch (depth) {
-		case 4:
-			return 4;
-		case 5:
-			return 3;
-		case 6:
-			return 2;
-		case 7:
-			return 1;
-		default:
-			Global.errLog(Tags.GENERATION, "Unexpected state in AMAMapGenerator#getWalledBoxRoomCarvers");
-			return 0;
-		}
-	}
-
-	// XXX CH Reuse me
-	@SuppressWarnings("unused")
-	private int getWalledRoundRoomCarvers(int depth) {
-		switch (depth) {
-		case 4:
-			return 1;
-		case 5:
-			return 2;
-		case 6:
-			return 3;
-		case 7:
-			return 4;
-		default:
-			Global.errLog(Tags.GENERATION, "Unexpected state in AMAMapGenerator#getWalledRoundRoomCarvers");
-			return 0;
-		}
+		throw Utils.newUnmatchedTitle(title);
 	}
 
 	private ILogger buildDGLogger() {
