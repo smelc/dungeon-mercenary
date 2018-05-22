@@ -4,6 +4,7 @@ import java.io.Serializable;
 import java.util.Map;
 
 import com.hgames.core.level.QuestKind;
+import com.hgames.core.title.HTitle;
 import com.hgames.lib.collection.multiset.EnumMultiset;
 import com.hgames.rhogue.level.ILevelIdentifier;
 
@@ -14,8 +15,9 @@ public interface IQuestGenerator<I extends ILevelIdentifier> extends Serializabl
 
 	/**
 	 * @param depth
+	 * @return A null multiset iff {@link Level#STARTING_DEPTH} has been fiddled.
 	 */
-	public EnumMultiset<QuestKind> getQuests(I depth);
+	public /* @Nullable */ EnumMultiset<QuestKind> getQuests(I depth);
 
 	/**
 	 * @param depth
@@ -27,4 +29,6 @@ public interface IQuestGenerator<I extends ILevelIdentifier> extends Serializabl
 
 	/** @return All quests honored so far, by depth */
 	public Map<I, EnumMultiset<QuestKind>> getDones();
+
+	public void reinit(HTitle<I> title);
 }

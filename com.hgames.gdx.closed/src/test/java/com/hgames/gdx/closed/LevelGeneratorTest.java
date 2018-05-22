@@ -26,7 +26,6 @@ import com.hgames.core.pool.HPool;
 import com.hgames.core.title.DMTitle;
 import com.hgames.core.title.HTitle;
 import com.hgames.gdx.closed.assets.HAssetManager;
-import com.hgames.gdx.closed.assets.TextMapsInAssetsLoader;
 import com.hgames.gdx.closed.color.ColorCenter;
 import com.hgames.gdx.rng.GdxRNG;
 import com.hgames.lib.Ints;
@@ -108,7 +107,7 @@ public class LevelGeneratorTest {
 		classes.add(com.hgames.core.player.Class.ASSASSIN);
 		classes.add(com.hgames.core.player.Class.BARBARIAN);
 		final HAssetManager assetManager = new HAssetManager(asciiOrPixels);
-		final ITextMapsInAssetsLoader assetLoader = new TextMapsInAssetsLoader(assetManager);
+		final ITextMapsInAssetsLoader assetLoader = assetManager;
 		final HTitle<IntegerLevelIdentifier> title = DMTitle.INSTANCE;
 		final LevelGenerator<IntegerLevelIdentifier, Color> lg = new DMLevelGenerator<IntegerLevelIdentifier, Color>(
 				title, assetLoader, stable, classes, headless);

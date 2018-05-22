@@ -6,7 +6,6 @@ import java.util.Set;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.assets.AssetDescriptor;
 import com.badlogic.gdx.assets.AssetManager;
-import com.badlogic.gdx.assets.loaders.resolvers.InternalFileHandleResolver;
 import com.badlogic.gdx.files.FileHandle;
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
@@ -18,6 +17,7 @@ import com.hgames.core.Global;
 import com.hgames.core.TextureNameProvider;
 import com.hgames.core.TextureNameProvider.ScrollBarKind;
 import com.hgames.core.Utils;
+import com.hgames.core.persistent.ITextMapsInAssetsLoader;
 import com.hgames.gdx.Disposables;
 import com.hgames.gdx.GDXUtils;
 import com.hgames.gdx.closed.HPanelBuilder;
@@ -27,7 +27,7 @@ import com.hgames.rhogue.Tags;
 /**
  * @author smelC
  */
-public final class HAssetManager extends AssetManager {
+public final class HAssetManager extends AssetManager implements ITextMapsInAssetsLoader {
 
 	protected final boolean asciiOrPixels;
 	protected final TextureNameProvider tnp = new TextureNameProvider();
@@ -42,15 +42,6 @@ public final class HAssetManager extends AssetManager {
 
 	public HAssetManager(boolean asciiOrPixels) {
 		this.asciiOrPixels = asciiOrPixels;
-
-		// FIXME CH Use something else than type String to identify text maps ->
-		// read text directly with FileHandle
-
-		/*
-		 * the default, see https://github.com/libgdx/libgdx/wiki
-		 * /Managing-your-assets#loading-assets
-		 */
-		setLoader(String.class, new TextFileAssetLoader(new InternalFileHandleResolver()));
 	}
 
 	@Override
@@ -95,15 +86,10 @@ public final class HAssetManager extends AssetManager {
 		return result;
 	}
 
+	@Override
 	public /* @Nullable */ String getTextMapFromAssets(String filename) {
-		try {
-			super.load(filename, String.class);
-			super.finishLoading();
-			return super.get(filename, String.class);
-		} catch (Throwable e) {
-			Global.log(Tags.CUSTOM_MAP, "Cannot load custom map: " + filename, e);
-			return null;
-		}
+		final FileHandle handler = Gdx.files.internal(filename);
+		return handler.exists() ? handler.readString("utf-8") : null;
 	}
 
 	public Texture getTexture(TextureKind tk) {

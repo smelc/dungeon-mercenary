@@ -144,6 +144,9 @@ public class DMLevelGenerator<I extends ILevelIdentifier, T> implements LevelGen
 		if (this.iig != null)
 			this.iig.reinit(title);
 		/* else called from the constructor, no reinit needed */
+		if (this.quests != null)
+			this.quests.reinit(title);
+		/* else called from the constructor, no reinit needed */
 	}
 
 	@Override
@@ -525,8 +528,10 @@ public class DMLevelGenerator<I extends ILevelIdentifier, T> implements LevelGen
 
 	@Override
 	public ArrayList<SpecialRoomCreator<I, T>> getSpecialRoomCreators(I depth) {
-		final EnumMultiset<QuestKind> dquests = getQuestGenerator().getQuests(depth);
+		final /* @Nullable */ EnumMultiset<QuestKind> dquests = getQuestGenerator().getQuests(depth);
 		ArrayList<SpecialRoomCreator<I, T>> result = null;
+		if (dquests == null)
+			return result;
 		for (QuestKind quest : dquests.keySet()) {
 			final SpecialRoomKind srk = quest.toSpecialRoomKind();
 			if (srk == null)
@@ -548,9 +553,9 @@ public class DMLevelGenerator<I extends ILevelIdentifier, T> implements LevelGen
 	}
 
 	private void configureDungeonForQuests(I depth, DungeonGenerator dgen) {
-		final EnumMultiset<QuestKind> dquests = quests.getQuests(depth);
+		final /* @Nullable */ EnumMultiset<QuestKind> dquests = quests.getQuests(depth);
 		for (QuestKind qk : QuestKind.values()) {
-			if (!dquests.contains(qk))
+			if (dquests == null || !dquests.contains(qk))
 				continue;
 			switch (qk) {
 			case DEFENDED_REWARD: {

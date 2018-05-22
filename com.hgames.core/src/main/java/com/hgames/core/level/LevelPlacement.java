@@ -404,8 +404,8 @@ public class LevelPlacement<I extends ILevelIdentifier> extends LightLevelPlacem
 				/* Mutes the list being iterated on in the loop, hence important to return */
 				availables.book(zone);
 				/* Put a reward next to the dangerous monster */
-				placeItem(new NineOrTenCellsZone(dangerous.toCoord(), false), iig.getReward(stable, level.getIdentifier()),
-						false);
+				placeItem(new NineOrTenCellsZone(dangerous.toCoord(), false),
+						iig.getReward(stable, level.getIdentifier()), false);
 				return true;
 			} else
 				return false;
@@ -880,7 +880,8 @@ public class LevelPlacement<I extends ILevelIdentifier> extends LightLevelPlacem
 			/* Yes this code is actually useful. */
 			return;
 
-		final int count = lg.getQuestGenerator().getQuests(level.getIdentifier()).count(QuestKind.POISONOUS_AREA);
+		final /* @Nullable */ EnumMultiset<QuestKind> quests = lg.getQuestGenerator().getQuests(level.getIdentifier());
+		final int count = quests == null ? 0 : quests.count(QuestKind.POISONOUS_AREA);
 		if (count == 0)
 			return;
 
@@ -912,8 +913,7 @@ public class LevelPlacement<I extends ILevelIdentifier> extends LightLevelPlacem
 	}
 
 	private void placePoisonousArea(LevelGenerator<I, ?> lg, PoisonousAreaFill fill,
-			PoisonousAreaFloodObjective objective,
-			PoisonousAreaKind pak, LinkedHashSet<Coord> buf) {
+			PoisonousAreaFloodObjective objective, PoisonousAreaKind pak, LinkedHashSet<Coord> buf) {
 		if (!buf.isEmpty()) {
 			assert false;
 			buf.clear();
@@ -1054,11 +1054,11 @@ public class LevelPlacement<I extends ILevelIdentifier> extends LightLevelPlacem
 		final I d = level.getIdentifier();
 		final IQuestGenerator<I> qg = lg.getQuestGenerator();
 		final EnumMultiset<QuestKind> quests = qg.getQuests(d);
-		final boolean queen = quests.contains(QuestKind.GOBLIN_QUEEN);
-		final boolean king = queen ? false : quests.contains(QuestKind.GOBLIN_KING);
+		final boolean queen = quests != null && quests.contains(QuestKind.GOBLIN_QUEEN);
+		final boolean king = queen ? false : quests != null && quests.contains(QuestKind.GOBLIN_KING);
 		final boolean mustBeAbandoned;
 		if (!queen && !king) {
-			mustBeAbandoned = quests.contains(QuestKind.ABANDONED_THRONE_ROOM);
+			mustBeAbandoned = quests != null && quests.contains(QuestKind.ABANDONED_THRONE_ROOM);
 			if (!mustBeAbandoned)
 				return false;
 		} else
@@ -1115,8 +1115,8 @@ public class LevelPlacement<I extends ILevelIdentifier> extends LightLevelPlacem
 		try {
 			Coord bookshelfCenter = null;
 			final Iterator<Item> items = mustBeAbandoned ? null
-					: iig.getBookshelfInGoblinThroneRoom(stable, level.getIdentifier(), 1 + (stable.nextBoolean() ? 1 : 0))
-							.iterator();
+					: iig.getBookshelfInGoblinThroneRoom(stable, level.getIdentifier(),
+							1 + (stable.nextBoolean() ? 1 : 0)).iterator();
 			for (Direction dir : Direction.CARDINALS) {
 				if (dir.equals(open))
 					continue;

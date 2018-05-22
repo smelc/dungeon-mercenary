@@ -58,7 +58,8 @@ public class QuestsInstaller<I extends ILevelIdentifier> extends LevelPlacement<
 			return false;
 
 		final IQuestGenerator<I> qg = lg.getQuestGenerator();
-		final boolean doIt = qg.getQuests(level.getIdentifier()).contains(QuestKind.CEMETERY);
+		final /* @Nullable */ EnumMultiset<QuestKind> quests = qg.getQuests(level.getIdentifier());
+		final boolean doIt = quests != null && quests.contains(QuestKind.CEMETERY);
 
 		if (!doIt)
 			return false;

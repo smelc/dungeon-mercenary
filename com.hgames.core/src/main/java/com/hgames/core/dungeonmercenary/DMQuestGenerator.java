@@ -88,7 +88,7 @@ class DMQuestGenerator<I extends ILevelIdentifier> implements IQuestGenerator<I>
 		}
 	}
 
-	// FIXME CH Call me
+	@Override
 	public void reinit(HTitle<I> titre) {
 		this.title = titre;
 	}
@@ -113,10 +113,8 @@ class DMQuestGenerator<I extends ILevelIdentifier> implements IQuestGenerator<I>
 		/* Proceed with forwarding for misses */
 
 		final EnumMultiset<QuestKind> objective = todos.get(depth);
-		if (objective == null) {
-			assert false;
+		if (objective == null)
 			return;
-		}
 		{
 			if (Global.DEBUG) {
 				for (QuestKind done : donesAtLevel.keySet()) {

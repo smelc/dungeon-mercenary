@@ -28,7 +28,6 @@ import com.hgames.gdx.closed.AnywhereInputProcessor;
 import com.hgames.gdx.closed.ColorArrayBuilder;
 import com.hgames.gdx.closed.GDXGame;
 import com.hgames.gdx.closed.IPlatformDependent;
-import com.hgames.gdx.closed.assets.TextMapsInAssetsLoader;
 import com.hgames.lib.collection.multiset.EnumMultiset;
 import com.hgames.lib.color.IColor;
 import com.hgames.rhogue.Tags;
@@ -82,7 +81,7 @@ public class GameScreen<I extends ILevelIdentifier> extends AbstractScreen<I, Co
 
 		final IPlatformDependent<?> ipd = getIPlatformDependent();
 		final IRNG rng = save == null ? ipd.newRNG() : ipd.recreateRNG(save.stableRNG);
-		final ITextMapsInAssetsLoader textMapInAssetsLoader = new TextMapsInAssetsLoader(getAssetManager());
+		final ITextMapsInAssetsLoader textMapInAssetsLoader = getAssetManager();
 		final LevelGenerator<I, Color> lg;
 		final boolean headless = false;
 		if (save == null) {
