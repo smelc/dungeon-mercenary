@@ -24,6 +24,7 @@ import com.hgames.core.player.IWinOrLose;
 import com.hgames.core.player.PlayerInput;
 import com.hgames.core.player.PlayerState;
 import com.hgames.core.title.HTitle;
+import com.hgames.core.title.Tier;
 import com.hgames.gdx.closed.AnywhereInputProcessor;
 import com.hgames.gdx.closed.ColorArrayBuilder;
 import com.hgames.gdx.closed.GDXGame;
@@ -32,7 +33,6 @@ import com.hgames.lib.collection.multiset.EnumMultiset;
 import com.hgames.lib.color.IColor;
 import com.hgames.rhogue.Tags;
 import com.hgames.rhogue.level.ILevelIdentifier;
-import com.hgames.rhogue.level.IntegerLevelIdentifier;
 
 import squidpony.panel.IColoredString;
 import squidpony.squidmath.IRNG;
@@ -305,23 +305,24 @@ public class GameScreen<I extends ILevelIdentifier> extends AbstractScreen<I, Co
 		{
 			final IColoredString<IColor> start;
 			if (lossOrWin) {
-				final int level;
+				int level = -1;
 				if (current == null)
-					/* Should not happen */
-					level = -1;
-				else if (current.getIdentifier() instanceof IntegerLevelIdentifier) {
-					final int depth = ((IntegerLevelIdentifier) current.getIdentifier()).getDepth().intValue();
-					final int third = Level.MAX_DEPTH / 2;
-					if (depth <= third)
+					assert false;
+				else {
+					final HTitle<I> title = getTitle();
+					final Tier tier = title.getTier(current.getIdentifier());
+					switch (tier) {
+					case FIRST:
 						level = -1;
-					else if (depth <= 2 * third)
+						break;
+					case SECOND:
 						level = 0;
-					else
+						break;
+					case THIRD:
 						/* Baby you got it going on */
 						level = 1;
-				} else {
-					// (LID-INCOMPLETE)
-					level = -2;
+						break;
+					}
 				}
 				start = messages.getLooseText(level, score);
 			} else

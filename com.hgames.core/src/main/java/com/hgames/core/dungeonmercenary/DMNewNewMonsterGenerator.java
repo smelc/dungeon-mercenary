@@ -582,7 +582,7 @@ public class DMNewNewMonsterGenerator<I extends ILevelIdentifier> implements HMo
 			ort.markOneShot(LICH);
 			ort.markOneShot(MOTHER_OF_SPIDERS);
 			return MonstersGenerator.create(or(KOBOLD_WIZARD, TROLL), ort);
-		} else if (depth == Level.MAX_DEPTH) {
+		} else if (depth == DMTitle.MAX_DEPTH) {
 			final ProbabilityTable<IMonstersGroupGenerator<MKind, IAnimate>> table = ProbabilityTable.create(5);
 			table.add(BLACK_SPIDER, 1);
 			final boolean cerberus = !generatedAlready(CERBERUS) && !exotic;

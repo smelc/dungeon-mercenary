@@ -48,8 +48,7 @@ public class LevelGeneratorTest {
 
 	/**
 	 * @param nbGames
-	 *            The number of games to generate (generates level from
-	 *            {@link Level#STARTING_DEPTH} to {@link Level#MAX_DEPTH}).
+	 *            The number of games to generate
 	 * @param headless
 	 */
 	public static void main(int nbGames, boolean headless) {

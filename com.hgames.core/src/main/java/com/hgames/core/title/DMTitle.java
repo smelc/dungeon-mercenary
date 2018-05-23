@@ -23,8 +23,8 @@ public final class DMTitle extends SkeletalTitle<IntegerLevelIdentifier>
 	 */
 	public static final DMTitle INSTANCE = new DMTitle();
 
-	private static final int STARTING_DEPTH = 1;
-	private static final int MAX_DEPTH = 14;
+	public static final int STARTING_DEPTH = 1;
+	public static final int MAX_DEPTH = 14;
 
 	private final List<IntegerLevelIdentifier> allLevelIDs;
 
@@ -106,6 +106,19 @@ public final class DMTitle extends SkeletalTitle<IntegerLevelIdentifier>
 		if (depth == STARTING_DEPTH)
 			return null;
 		return IntegerLevelIdentifier.get(Integer.valueOf(depth - 1));
+	}
+
+	@Override
+	public Tier getTier(IntegerLevelIdentifier levelID) {
+		final int depth = levelID.getDepth().intValue();
+		final int third = MAX_DEPTH / 2;
+		if (depth <= third)
+			return Tier.FIRST;
+		else if (depth <= 2 * third)
+			return Tier.SECOND;
+		else
+			/* Baby you got it going on */
+			return Tier.THIRD;
 	}
 
 	@Override

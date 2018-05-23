@@ -20,4 +20,5 @@ public interface HTitle<I extends ILevelIdentifier> extends Title<I> {
 
 	public TitleKind getKind();
 
+	public Tier getTier(I levelID);
 }

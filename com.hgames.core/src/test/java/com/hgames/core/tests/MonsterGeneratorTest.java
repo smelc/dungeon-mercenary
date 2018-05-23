@@ -9,7 +9,6 @@ import java.util.List;
 import com.hgames.core.dungeonmercenary.DMMonsterGenerator;
 import com.hgames.core.dungeonmercenary.DMNewNewMonsterGenerator;
 import com.hgames.core.gridelement.IAnimate;
-import com.hgames.core.level.Level;
 import com.hgames.core.messages.IMessages;
 import com.hgames.core.messages.english.EnglishMessages;
 import com.hgames.core.monster.MKind;
@@ -33,7 +32,9 @@ public class MonsterGeneratorTest {
 
 	public static void main(String[] args) {
 		final IMessages msgs = new EnglishMessages();
-		for (int depth = 2; depth <= Level.MAX_DEPTH; depth++) {
+		final List<IntegerLevelIdentifier> allLevelIDs = DMTitle.INSTANCE.getAllLevelIDs();
+		for (IntegerLevelIdentifier levelID : allLevelIDs) {
+			final int depth = levelID.getDepth().intValue();
 			System.out.println("=== Depth " + depth + " ===");
 			for (int seed = 32; seed < 38; seed++) {
 				System.out.println(" --- Seed " + seed + "---");

@@ -38,6 +38,7 @@ import com.hgames.core.monster.MKind;
 import com.hgames.core.monster.MonstersFactory;
 import com.hgames.core.monster.MoverKind;
 import com.hgames.core.team.Team;
+import com.hgames.core.title.DMTitle;
 import com.hgames.core.title.HTitle;
 import com.hgames.lib.Arrays;
 import com.hgames.lib.Exceptions;
@@ -500,8 +501,8 @@ public final class StatuesGuardedItemCreator<I extends ILevelIdentifier, T> exte
 				final int levelDepth = ((IntegerLevelIdentifier) input.getLevel().getIdentifier()).getDepth()
 						.intValue();
 				/* Monsters are picked from depth+2..depth+4; if possible */
-				final int minDepth = Math.min(levelDepth + 2, Level.MAX_DEPTH);
-				final int maxDepth = Math.min(levelDepth + 4, Level.MAX_DEPTH);
+				final int minDepth = Math.min(levelDepth + 2, DMTitle.MAX_DEPTH);
+				final int maxDepth = Math.min(levelDepth + 4, DMTitle.MAX_DEPTH);
 				assert minDepth <= maxDepth;
 				final HMonstersGenerator<I> hmg = input.getMonstersGenerator();
 				generators = Lists.newArrayListWithExpectedSize((maxDepth - minDepth) + 1);

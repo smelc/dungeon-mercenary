@@ -10,7 +10,6 @@ import com.hgames.core.color.GreyCastleGridColors;
 import com.hgames.core.color.MudColors;
 import com.hgames.core.color.UndeadDesolationGridColors;
 import com.hgames.core.game.IQuestGenerator;
-import com.hgames.core.level.Level;
 import com.hgames.core.level.QuestKind;
 import com.hgames.core.title.DMTitle;
 import com.hgames.core.title.HTitle;
@@ -162,9 +161,7 @@ class DMQuestGenerator<I extends ILevelIdentifier> implements IQuestGenerator<I>
 	private static final int DR_MAX_DEPTH = ForestColors.END_DEPTH;
 	private static final int GK_MAX_DEPTH = 6;
 	private static final int GQ_MAX_DEPTH = 5;
-	private static final int PA_MAX_DEPTH = Level.MAX_DEPTH - 2;
 	private static final int PG_MAX_DEPTH = UndeadDesolationGridColors.STARTING_DEPTH;
-	private static final int PR_MAX_DEPTH = Level.MAX_DEPTH - 1;
 	private static final int SW_MAX_DEPTH = MudColors.END_DEPTH;
 	private static final int VC_MAX_DEPTH = UndeadDesolationGridColors.END_DEPTH;
 
@@ -270,7 +267,8 @@ class DMQuestGenerator<I extends ILevelIdentifier> implements IQuestGenerator<I>
 					 * {@link MKind#getDefaultTeam() default team} is {@link Team#PLAYER_ALLIES})
 					 */
 					return 0;
-				if (6 <= depth && depth <= PA_MAX_DEPTH)
+				/* Consistent with missShouldBePropagatedDownward */
+				if (6 <= depth && depth <= DMTitle.MAX_DEPTH - 2)
 					return grandMix.contains(QuestKind.PETRIFIED_ALLY) ? /* 2% */ 66 : /* 5% */
 							20;
 				return 0;
@@ -280,7 +278,8 @@ class DMQuestGenerator<I extends ILevelIdentifier> implements IQuestGenerator<I>
 				return GreyCastleGridColors.GREY_CASTLE_END_DEPTH <= depth
 						&& depth <= UndeadDesolationGridColors.STARTING_DEPTH ? /* 16% */ 6 : 0;
 			case PRISONER_ROOM: {
-				if (depth <= 2 || PR_MAX_DEPTH < depth)
+				/* Consistent with missShouldBePropagatedDownward */
+				if (depth <= 2 || DMTitle.MAX_DEPTH - 1 < depth)
 					/* No allies at the beginning || No allies at the very end */
 					return 0;
 				final int qdones = grandMix.count(QuestKind.PRISONER_ROOM);
@@ -368,11 +367,11 @@ class DMQuestGenerator<I extends ILevelIdentifier> implements IQuestGenerator<I>
 			case GOBLIN_QUEEN:
 				return downwardDepth <= GQ_MAX_DEPTH;
 			case PETRIFIED_ALLY:
-				return downwardDepth <= PA_MAX_DEPTH;
+				return downwardDepth <= DMTitle.MAX_DEPTH - 2;
 			case PETRIFIED_GARGOYLES:
 				return downwardDepth <= PG_MAX_DEPTH;
 			case PRISONER_ROOM:
-				return downwardDepth <= PR_MAX_DEPTH;
+				return downwardDepth <= DMTitle.MAX_DEPTH - 1;
 			case POISONOUS_AREA:
 				return true;
 			case SLAYER_WEAPON:

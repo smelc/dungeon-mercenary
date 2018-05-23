@@ -33,7 +33,6 @@ import com.hgames.core.level.BarrelKind;
 import com.hgames.core.level.DungeonPrepper;
 import com.hgames.core.level.ILevelBuildingInstructions;
 import com.hgames.core.level.ILevelBuildingInstructions.LevelKind;
-import com.hgames.core.level.Level;
 import com.hgames.core.level.LevelGenerator;
 import com.hgames.core.level.MapGenerator;
 import com.hgames.core.level.MapOnlyLevelBuildingInstructions;
@@ -52,6 +51,7 @@ import com.hgames.core.monster.MonstersFactory;
 import com.hgames.core.persistent.ITextMapsInAssetsLoader;
 import com.hgames.core.pool.HPool;
 import com.hgames.core.team.Team;
+import com.hgames.core.title.DMTitle;
 import com.hgames.core.title.HTitle;
 import com.hgames.lib.Exceptions;
 import com.hgames.lib.Ints;
@@ -67,6 +67,7 @@ import com.hgames.rhogue.generation.map.rgenerator.RectangleRoomGenerator;
 import com.hgames.rhogue.generation.monsters.generator.IMonstersGenerator;
 import com.hgames.rhogue.level.ILevelIdentifier;
 import com.hgames.rhogue.level.IntegerLevelIdentifier;
+import com.hgames.rhogue.title.LinearTitle;
 import com.hgames.rhogue.zone.Zone;
 
 import squidpony.squidmath.IRNG;
@@ -240,7 +241,7 @@ public class DMLevelGenerator<I extends ILevelIdentifier, T> implements LevelGen
 	private boolean shouldLoadDragonsDen(I depth) {
 		switch (title.getKind()) {
 		case DM:
-			return ((IntegerLevelIdentifier) depth).getDepth().intValue() == Level.MAX_DEPTH - 1
+			return ((IntegerLevelIdentifier) depth).getDepth().intValue() == DMTitle.MAX_DEPTH - 1
 					&& dragonsDenAtPenUltimateDepth;
 		}
 		throw Utils.newUnmatchedTitle(title);
@@ -264,7 +265,9 @@ public class DMLevelGenerator<I extends ILevelIdentifier, T> implements LevelGen
 	public double getTorchDistribution(I depth) {
 		switch (title.getKind()) {
 		case DM:
-			if (((IntegerLevelIdentifier) depth).getDepth().intValue() == Level.MAX_DEPTH)
+			@SuppressWarnings("unchecked")
+			final LinearTitle<I> linear = (LinearTitle<I>) title;
+			if (linear.isLast(depth))
 				/* No torches in the last level */
 				return 0;
 			return 0.025;
@@ -349,7 +352,7 @@ public class DMLevelGenerator<I extends ILevelIdentifier, T> implements LevelGen
 			final int depth = ((IntegerLevelIdentifier) depth_).getDepth().intValue();
 			final int base = 12;
 			int mult = 1;
-			final int quarter = Level.MAX_DEPTH / 4;
+			final int quarter = DMTitle.MAX_DEPTH / 4;
 			if (quarter < depth)
 				mult++;
 			if (quarter * 2 < depth)
@@ -374,7 +377,7 @@ public class DMLevelGenerator<I extends ILevelIdentifier, T> implements LevelGen
 	@Override
 	public /* @Nullable */ EnumMultiset<Altar.AltarKind> getAltars() {
 		int nb = 0;
-		final int bound = Level.MAX_DEPTH;
+		final int bound = title.getAllLevelIDs().size();
 		if (0 == stable.nextInt(bound)) {
 			nb++;
 			if (0 == stable.nextInt(bound)) {
@@ -660,9 +663,9 @@ public class DMLevelGenerator<I extends ILevelIdentifier, T> implements LevelGen
 			return LevelColorsBuilder.mean(new MudColors(), 1, new ForestColors(), 1);
 		} else if (depth <= ForestColors.END_DEPTH)
 			return new ForestColors();
-		else if (depth == Level.MAX_DEPTH - 1)
+		else if (depth == DMTitle.MAX_DEPTH - 1)
 			return new GreyCastleGridColors();
-		else if (Level.MAX_DEPTH == depth)
+		else if (DMTitle.MAX_DEPTH == depth)
 			return new DarkEternalNightColors();
 		else {
 			Global.errLog(Tags.GENERATION, "Unexpected state in " + getClass().getSimpleName()

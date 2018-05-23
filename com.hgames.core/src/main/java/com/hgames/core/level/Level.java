@@ -224,8 +224,6 @@ public final class Level<I extends ILevelIdentifier, T> extends SkeletalLevel<I,
 	 */
 	private transient EnumMap<Team, HashSet<Coord>> teamToCoords = new EnumMap<>(Team.class);
 
-	public static final int MAX_DEPTH = 14;
-
 	private static final long serialVersionUID = 4149629882783524883L;
 
 	/**
@@ -2130,48 +2128,5 @@ public final class Level<I extends ILevelIdentifier, T> extends SkeletalLevel<I,
 			this.array = array;
 		}
 
-	}
-
-	/**
-	 * An abstraction over the depths.
-	 * 
-	 * @author smelC
-	 */
-	public static enum WhatDepth {
-		/** In the first third of depths */
-		EARLY,
-		/** In the last third of depths */
-		LATE,
-		/** In the second third of depths */
-		MIDDLE;
-
-		public static WhatDepth of(int depth) {
-			final int third = MAX_DEPTH / 3;
-			if (depth <= third)
-				return EARLY;
-			else if (depth <= 2 * third)
-				return MIDDLE;
-			else
-				return LATE;
-		}
-
-		/**
-		 * @param stable
-		 * @param depth
-		 * @return {@code true} at 66% probability if the depth is
-		 *         {@link WhatDepth#EARLY}, at 50% if the depth is
-		 *         {@link WhatDepth#MIDDLE}, at 33% if depth is {@link WhatDepth#LATE}.
-		 */
-		public static boolean triggers(IRNG stable, int depth) {
-			switch (of(depth)) {
-			case EARLY:
-				return stable.nextInt(101) <= 66;
-			case LATE:
-				return stable.nextInt(101) <= 50;
-			case MIDDLE:
-				return stable.nextInt(101) <= 33;
-			}
-			throw Utils.newUnmatchedISE(of(depth));
-		}
 	}
 }

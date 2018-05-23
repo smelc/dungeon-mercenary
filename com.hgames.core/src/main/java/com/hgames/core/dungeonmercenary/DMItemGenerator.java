@@ -15,7 +15,6 @@ import com.hgames.core.item.bomb.Bomb;
 import com.hgames.core.item.bomb.Bomb.BombKind;
 import com.hgames.core.item.potion.Potion;
 import com.hgames.core.item.spell.SpellImpl;
-import com.hgames.core.level.Level;
 import com.hgames.core.level.LevelGenerator;
 import com.hgames.core.level.specialroom.SpecialRoomCreator;
 import com.hgames.core.title.DMTitle;
@@ -326,7 +325,8 @@ final class DMItemGenerator<I extends ILevelIdentifier> extends IItemGenerator.S
 
 	public static void main(String[] args) {
 		final HTitle<IntegerLevelIdentifier> dm = DMTitle.INSTANCE;
-		System.out.println("About to generate items until depth " + Level.MAX_DEPTH);
+		final List<IntegerLevelIdentifier> allLevelIDs = dm.getAllLevelIDs();
+		System.out.println("About to generate items until depth " + allLevelIDs.get(allLevelIDs.size() - 1));
 		final DMItemGenerator<IntegerLevelIdentifier> igen = new DMItemGenerator<IntegerLevelIdentifier>(dm);
 		final IRNG stable = new DefaultRNG();
 		final EnumMultiset<com.hgames.core.player.Class> classes = EnumMultiset
@@ -335,7 +335,7 @@ final class DMItemGenerator<I extends ILevelIdentifier> extends IItemGenerator.S
 		classes.add(com.hgames.core.player.Class.ELEMENTS_CONJUROR);
 		final LevelGenerator<IntegerLevelIdentifier, IColor> lgen = new DMLevelGenerator<IntegerLevelIdentifier, IColor>(
 				dm, null, stable, classes, true);
-		for (IntegerLevelIdentifier i : dm.getAllLevelIDs()) {
+		for (IntegerLevelIdentifier i : allLevelIDs) {
 			System.out.println("At depth " + i + ":");
 			for (Item item : igen.getItems(stable, i))
 				System.out.println("  " + item.toString());

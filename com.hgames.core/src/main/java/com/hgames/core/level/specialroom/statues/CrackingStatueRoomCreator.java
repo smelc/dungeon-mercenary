@@ -33,6 +33,7 @@ import com.hgames.core.monster.MKind;
 import com.hgames.core.monster.MonstersFactory;
 import com.hgames.core.pool.HPool;
 import com.hgames.core.team.Team;
+import com.hgames.core.title.DMTitle;
 import com.hgames.core.title.HTitle;
 import com.hgames.lib.Exceptions;
 import com.hgames.lib.Ints;
@@ -480,7 +481,7 @@ public class CrackingStatueRoomCreator<I extends ILevelIdentifier, T> extends Ab
 		case DM:
 			final int depth = ((IntegerLevelIdentifier) depth_).getDepth().intValue();
 			/* depth, depth+1, depth+2, depth+3 */
-			final int chosen = stable.between(depth, Math.min(depth + 4, Level.MAX_DEPTH + 1));
+			final int chosen = stable.between(depth, Math.min(depth + 4, DMTitle.MAX_DEPTH + 1));
 			final IntegerLevelIdentifier chosenID = IntegerLevelIdentifier.get(Integer.valueOf(chosen));
 			return (I) chosenID;
 		}

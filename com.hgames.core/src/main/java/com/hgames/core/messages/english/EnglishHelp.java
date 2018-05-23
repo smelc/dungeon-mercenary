@@ -26,7 +26,6 @@ import com.hgames.core.item.ring.RingKind;
 import com.hgames.core.item.spell.Spell.SpellKind;
 import com.hgames.core.item.spell.SpellImpl;
 import com.hgames.core.level.BarrelKind;
-import com.hgames.core.level.Level;
 import com.hgames.core.level.colors.ILevelColors;
 import com.hgames.core.level.colors.ILevelColors.Layer;
 import com.hgames.core.messages.HelpSkeleton;
@@ -90,7 +89,7 @@ public class EnglishHelp extends HelpSkeleton implements IHelp {
 		result.addText(" or ");
 		result.addColoredText("-", KEY_COLOR);
 		result.addText(". ");
-		result.addText("Your goal is to reach the dungeon's exit located in depth " + Level.MAX_DEPTH + ".");
+		result.addText("Your goal is to reach the dungeon's exit located on the last depth.");
 	}
 
 	private void addMenus(IKeysInterpretation kinterp, ColoredStringList<IColor> result, Iterator<IColor> colorIt) {
