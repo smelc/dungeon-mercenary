@@ -754,6 +754,7 @@ public final class GDXGame<I extends ILevelIdentifier> extends Game<I, Color> {
 			}
 		}
 
+		// stage.setDebugAll(true);
 		stage.draw();
 
 		if (menus.panel != null)
@@ -770,7 +771,10 @@ public final class GDXGame<I extends ILevelIdentifier> extends Game<I, Color> {
 
 	@Override
 	public void requestRendering() {
-		Gdx.graphics.requestRendering();
+		if (Gdx.graphics == null)
+			assert false;
+		else
+			Gdx.graphics.requestRendering();
 	}
 
 	public void resume() {

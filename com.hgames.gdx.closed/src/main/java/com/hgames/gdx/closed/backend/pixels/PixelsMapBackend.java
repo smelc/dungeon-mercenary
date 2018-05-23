@@ -98,12 +98,16 @@ public class PixelsMapBackend implements FullMapBackend<Color> {
 					}
 				}
 			};
+			final SizeManager sizeManager = game.getSizeManager();
+			actor.setSize(sizeManager.cellPixelsWidth * horizontalVisibleCells,
+					sizeManager.cellPixelsHeight * verticalVisibleCells);
 			if (mapGroup == null)
 				Global.errLog(Tags.RENDER,
 						getClass().getSimpleName() + ": mapGroup should not be null when putting maps");
 			else
 				mapGroup.addActor(actor);
 		}
+		assert mapGroup.getChildren().contains(actor, true);
 	}
 
 	@Override
@@ -146,15 +150,13 @@ public class PixelsMapBackend implements FullMapBackend<Color> {
 
 		final int width = layers.length;
 		final int height = width == 0 ? 0 : layers[0].length;
-		final float xpos = mapGroup.getX();
-		assert 0 <= xpos;
 		final SizeManager sizeManager = game.getSizeManager();
 		final int tileWidth = sizeManager.cellPixelsWidth;
 		final int tileHeight = game.getSizeManager().cellPixelsHeight;
 
 		/*
-		 * No need to offset by mapGroup.getY(), because the drawing actor is a child of
-		 * mapGroup. Hence it is offseted already.
+		 * No need to offset by mapGroup.get{X,Y}(), because the drawing actor is a
+		 * child of mapGroup. Hence it is offseted already.
 		 */
 		final float ytop = height * tileHeight;
 
@@ -165,9 +167,9 @@ public class PixelsMapBackend implements FullMapBackend<Color> {
 					/* Nothing seen there */
 					continue;
 				final int sz = stack.size();
-				final float xdrawn = xpos + (x * tileWidth);
+				final float xdrawn = x * tileWidth;
 				assert 0 <= xdrawn;
-				final float ydrawn = ytop - (y * tileHeight);
+				final float ydrawn = ytop - (y * (tileHeight)) - tileHeight;
 				for (int i = 0; i < sz; i++) {
 					final Tile tile = theme.interpret(stack.get(i));
 					final TextureRegion region = tile2TextureRegion.getTextureRegion(tile);
