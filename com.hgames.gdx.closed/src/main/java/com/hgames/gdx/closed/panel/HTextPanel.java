@@ -4,16 +4,12 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
 
-import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.Color;
-import com.badlogic.gdx.graphics.GL20;
 import com.badlogic.gdx.graphics.g2d.Batch;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.graphics.g2d.BitmapFontCache;
 import com.badlogic.gdx.graphics.g2d.GlyphLayout;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
-import com.badlogic.gdx.graphics.glutils.ShapeRenderer.ShapeType;
-import com.badlogic.gdx.math.Matrix4;
 import com.badlogic.gdx.scenes.scene2d.Actor;
 import com.badlogic.gdx.scenes.scene2d.ui.ScrollPane;
 import com.badlogic.gdx.utils.Align;
@@ -24,7 +20,6 @@ import com.hgames.gdx.closed.input.ScrollPaneInputListener;
 import squidpony.panel.IColoredString;
 import squidpony.panel.IMarkup;
 import squidpony.squidgrid.gui.gdx.SquidPanel;
-import squidpony.squidgrid.gui.gdx.UIUtil;
 
 /**
  * A panel to display some text using libgdx directly (i.e. without using
@@ -198,30 +193,35 @@ public class HTextPanel<T extends Color> extends IPanelWithBorder.Skeleton<T> {
 		drawBorder(this, batch);
 	}
 
+	@SuppressWarnings("unused")
 	public static <T extends Color> void drawBorder(IPanelWithBorder<T> pwb, Batch batch) {
-		final T borderColor = pwb.getBorderColor();
-		final float borderSize = pwb.getBorderSize();
-		final ScrollPane scrollPane = pwb.getScrollPane();
-		if (borderColor != null && 0 < borderSize && scrollPane != null) {
-			final boolean reset = batch.isDrawing();
-			if (reset)
-				batch.end();
+		// FIXME (MISSING-DRAWING)
 
-			if (borderColor.a < 1f)
-				Gdx.gl.glEnable(GL20.GL_BLEND);
-
-			final ShapeRenderer sr = pwb.getRenderer();
-			final Matrix4 m = batch.getTransformMatrix();
-			sr.setTransformMatrix(m);
-			sr.begin(ShapeType.Filled);
-			sr.setColor(borderColor);
-			UIUtil.drawMarginsAround(sr, scrollPane.getX(), scrollPane.getY(), scrollPane.getWidth(),
-					scrollPane.getHeight() - 1, borderSize, borderColor, pwb.getBorderStyle(), 1f, 1f);
-			sr.end();
-
-			if (reset)
-				batch.begin();
-		}
+		// final T borderColor = pwb.getBorderColor();
+		// final float borderSize = pwb.getBorderSize();
+		// final ScrollPane scrollPane = pwb.getScrollPane();
+		// if (borderColor != null && 0 < borderSize && scrollPane != null) {
+		// final boolean reset = batch.isDrawing();
+		// if (reset)
+		// batch.end();
+		//
+		// if (borderColor.a < 1f)
+		// Gdx.gl.glEnable(GL20.GL_BLEND);
+		//
+		// final ShapeRenderer sr = pwb.getRenderer();
+		// final Matrix4 m = batch.getTransformMatrix();
+		// sr.setTransformMatrix(m);
+		// sr.begin(ShapeType.Filled);
+		// sr.setColor(borderColor);
+		// UIUtil.drawMarginsAround(sr, scrollPane.getX(), scrollPane.getY(),
+		// scrollPane.getWidth(),
+		// scrollPane.getHeight() - 1, borderSize, borderColor, pwb.getBorderStyle(),
+		// 1f, 1f);
+		// sr.end();
+		//
+		// if (reset)
+		// batch.begin();
+		// }
 	}
 
 	/**

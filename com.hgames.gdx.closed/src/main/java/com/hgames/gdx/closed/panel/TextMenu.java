@@ -85,8 +85,8 @@ import squidpony.squidgrid.gui.gdx.UIUtil.CornerStyle;
 public abstract class TextMenu<T extends Color> extends SkeletalButtonsMenu<T> {
 
 	/**
-	 * Should be set before calling {@link #prepare()}. You should likely set
-	 * this font using {@link #setFont(BitmapFont)}.
+	 * Should be set before calling {@link #prepare()}. You should likely set this
+	 * font using {@link #setFont(BitmapFont)}.
 	 */
 	public /* @Nullable */ BitmapFont font;
 
@@ -125,9 +125,9 @@ public abstract class TextMenu<T extends Color> extends SkeletalButtonsMenu<T> {
 		this.scrollPane = new ScrollPane(group);
 
 		/*
-		 * This alone (no 'pad*' in 'prepare()) gives the good looking result,
-		 * but the mouse click area doesn't exactly cover the button (set debug
-		 * on TextButton to see that)
+		 * This alone (no 'pad*' in 'prepare()) gives the good looking result, but the
+		 * mouse click area doesn't exactly cover the button (set debug on TextButton to
+		 * see that)
 		 */
 		// this.yMarginOffset = font == null ? 0 : font.getDescent();
 	}
@@ -157,33 +157,19 @@ public abstract class TextMenu<T extends Color> extends SkeletalButtonsMenu<T> {
 			/* This handles creation of bindings */
 			contributeShortcut(button, buttonIndex);
 			/*
-			 * If highlighting isn't done with the border, do it with the
-			 * button's text
+			 * If highlighting isn't done with the border, do it with the button's text
 			 */
 			final boolean considerFocusForText = buttonBorder == 0 || buttonsBorderColor == null;
 			final String text = presentButtonWithMarkup(button, buttonIndex, considerFocusForText);
-			final TextButton a = new HInMenuButton<T>(button, text,
-					new TextButtonStyle(null, null, null, font), fbuttonIndex) {
+			final IColoredString<T> focusedICS = presentButton(button, buttonIndex, true);
+			final String focused = applyMarkup(focusedICS);
+			final TextButton a = new HInMenuButton<T>(button, text, new TextButtonStyle(null, null, null, font),
+					fbuttonIndex, focusedICS, insideButtonBGColor, buttonBorder, focusColor, buttonsBorderColor) {
 
 				@Override
 				public void recomputeText() {
 					if (considerFocusForText)
-						setText(presentButtonWithMarkup(button, buttonIndex, true));
-				}
-
-				@Override
-				protected T getInsideButtonBGColor() {
-					return TextMenu.this.insideButtonBGColor;
-				}
-
-				@Override
-				protected ShapeRenderer getRenderer() {
-					return TextMenu.this.getRenderer();
-				}
-
-				@Override
-				protected float getButtonMargin() {
-					return TextMenu.this.buttonBorder;
+						setText(focused);
 				}
 
 				@Override
@@ -192,23 +178,13 @@ public abstract class TextMenu<T extends Color> extends SkeletalButtonsMenu<T> {
 				}
 
 				@Override
-				protected T getFocusColor() {
-					return TextMenu.this.focusColor;
-				}
-
-				@Override
-				protected T getButtonsMarginColor() {
-					return TextMenu.this.buttonsBorderColor;
-				}
-
-				@Override
-				protected void drawMarginsAroundButton(T marginColor, Matrix4 transformMatrix) {
-					TextMenu.this.drawMarginsAroundButton(this, marginColor, transformMatrix);
+				protected void drawMarginsAroundButton(Batch batch, T marginColor, Matrix4 transformMatrix) {
+					TextMenu.this.drawMarginsAroundButton(batch, this, marginColor, transformMatrix);
 				}
 			};
 			/*
-			 * For the mouse listener to cover the whole background (and a bit
-			 * of the top margin :-(). I can't get a better result.
+			 * For the mouse listener to cover the whole background (and a bit of the top
+			 * margin :-(). I can't get a better result.
 			 */
 			a.padBottom(-fdata.descent);
 			a.padTop(fdata.descent);
@@ -308,12 +284,12 @@ public abstract class TextMenu<T extends Color> extends SkeletalButtonsMenu<T> {
 								focusIndex = newFocus;
 								/* Unfocus */
 								/*
-								 * No matrix, means this is broken if this
-								 * happens during stage.act() caused by a move.
-								 * If you do that, well, you're on your own.
+								 * No matrix, means this is broken if this happens during stage.act() caused by
+								 * a move. If you do that, well, you're on your own.
 								 */
-								drawMarginsAroundButton(children.items[oldFocus], buttonsBorderColor, null);
-								drawMarginsAroundButton(children.items[newFocus], focusColor, null);
+								// FIXME (MISSING-DRAWING)
+								// drawMarginsAroundButton(children.items[oldFocus], buttonsBorderColor, null);
+								// drawMarginsAroundButton(children.items[newFocus], focusColor, null);
 								displayChanged(oldFocus, newFocus);
 								return true;
 							} else {
@@ -367,8 +343,8 @@ public abstract class TextMenu<T extends Color> extends SkeletalButtonsMenu<T> {
 	protected abstract void selectedButton(int idx);
 
 	/**
-	 * A callback done when the menu needs to be redrawn, because the focused
-	 * button changed.
+	 * A callback done when the menu needs to be redrawn, because the focused button
+	 * changed.
 	 * 
 	 * @param newFocus
 	 *            May be invalid
@@ -414,14 +390,17 @@ public abstract class TextMenu<T extends Color> extends SkeletalButtonsMenu<T> {
 		group.padBottom(pad);
 	}
 
-	protected void drawMarginsAroundButton(Actor a, T color, /* @Nullable */Matrix4 transformMatrix) {
+	@SuppressWarnings("unused")
+	protected void drawMarginsAroundButton(Batch batch, Actor a, T color, /* @Nullable */Matrix4 transformMatrix) {
 		if (color == null)
 			return;
-		final ShapeRenderer sr = getRenderer();
-		if (transformMatrix != null)
-			sr.setTransformMatrix(transformMatrix);
-		UIUtil.drawMarginsAround(sr, a.getX(), a.getY(), a.getWidth(), a.getHeight(), buttonBorder, color,
-				cornerStyle, 1f, 1f);
+		// FIXME CH (MISSING-DRAWING)
+		// final ShapeRenderer sr = getRenderer();
+		// if (transformMatrix != null)
+		// sr.setTransformMatrix(transformMatrix);
+		// UIUtil.drawMarginsAround(sr, a.getX(), a.getY(), a.getWidth(), a.getHeight(),
+		// buttonBorder, color,
+		// cornerStyle, 1f, 1f);
 	}
 
 	protected ShapeRenderer buildRenderer() {
@@ -438,8 +417,7 @@ public abstract class TextMenu<T extends Color> extends SkeletalButtonsMenu<T> {
 	private void addListener(int buttonIndex, EventListener listener) {
 		final SnapshotArray<Actor> children = this.group.getChildren();
 		if (children.size <= buttonIndex) {
-			Global.errLog(Tags.LAYOUT,
-					getClass().getSimpleName() + ": no such button index: " + buttonIndex);
+			Global.errLog(Tags.LAYOUT, getClass().getSimpleName() + ": no such button index: " + buttonIndex);
 			return;
 		}
 		final Actor actor = children.items[buttonIndex];

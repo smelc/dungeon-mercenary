@@ -4,14 +4,12 @@ import java.util.List;
 
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.Color;
+import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.Batch;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.graphics.g2d.BitmapFont.BitmapFontData;
 import com.badlogic.gdx.graphics.g2d.GlyphLayout;
-import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
-import com.badlogic.gdx.graphics.glutils.ShapeRenderer.ShapeType;
 import com.badlogic.gdx.math.MathUtils;
-import com.badlogic.gdx.math.Matrix4;
 import com.badlogic.gdx.scenes.scene2d.Actor;
 import com.badlogic.gdx.scenes.scene2d.InputEvent;
 import com.badlogic.gdx.scenes.scene2d.InputListener;
@@ -19,12 +17,12 @@ import com.badlogic.gdx.scenes.scene2d.ui.ScrollPane;
 import com.badlogic.gdx.utils.Align;
 import com.hgames.core.Global;
 import com.hgames.core.panel.SkeletalButtonsMenu;
+import com.hgames.gdx.GDXUtils;
 import com.hgames.gdx.closed.input.ButtonsListInputListener;
 import com.hgames.rhogue.Tags;
 
 import squidpony.panel.IColoredString;
 import squidpony.panel.IMarkup;
-import squidpony.squidgrid.gui.gdx.UIUtil;
 import squidpony.squidgrid.gui.gdx.UIUtil.CornerStyle;
 
 /**
@@ -73,8 +71,8 @@ public abstract class TightTextMenu<T extends Color> extends SkeletalButtonsMenu
 
 	protected boolean yScrolling;
 
-	/** Do not access directly, use {@link #getRenderer()} */
-	private /* @Nullable */ ShapeRenderer renderer;
+	/** Do not access directly, use {@link #getTexture()} */
+	private /* @Nullable */ Texture texture;
 
 	/**
 	 * The text to display MUST be set later on with
@@ -106,17 +104,11 @@ public abstract class TightTextMenu<T extends Color> extends SkeletalButtonsMenu
 				final float height = scrollPane.getHeight();
 
 				if (bgColor != null) {
-					batch.end();
-
-					final Matrix4 m = batch.getTransformMatrix();
-					final ShapeRenderer sr = getRenderer();
-					sr.setTransformMatrix(m);
-					sr.begin(ShapeType.Filled);
-					sr.setColor(bgColor);
-					UIUtil.drawRectangle(renderer, tx, ty, twidth, theight, ShapeType.Filled, bgColor);
-					sr.end();
-
-					batch.begin();
+					Texture t = getTexture();
+					final Color save = batch.getColor();
+					batch.setColor(bgColor);
+					batch.draw(t, tx, ty, twidth, theight);
+					batch.setColor(save);
 				}
 
 				if (TightTextMenu.this.font == null)
@@ -333,19 +325,16 @@ public abstract class TightTextMenu<T extends Color> extends SkeletalButtonsMenu
 		return borderStyle;
 	}
 
-	/**
-	 * @return The renderer to use.
-	 */
 	@Override
-	public ShapeRenderer getRenderer() {
-		if (renderer == null)
-			renderer = new ShapeRenderer();
-		return renderer;
+	public Texture getTexture() {
+		if (texture == null)
+			texture = GDXUtils.createTexture(null);
+		return texture;
 	}
 
 	public void dispose() {
-		if (renderer != null)
-			renderer.dispose();
+		if (texture != null)
+			texture.dispose();
 	}
 
 	/**

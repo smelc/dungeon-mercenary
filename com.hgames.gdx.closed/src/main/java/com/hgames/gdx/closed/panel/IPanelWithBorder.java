@@ -1,8 +1,10 @@
 package com.hgames.gdx.closed.panel;
 
 import com.badlogic.gdx.graphics.Color;
+import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
 import com.badlogic.gdx.scenes.scene2d.ui.ScrollPane;
+import com.hgames.gdx.GDXUtils;
 
 import squidpony.squidgrid.gui.gdx.UIUtil.CornerStyle;
 
@@ -17,7 +19,7 @@ public interface IPanelWithBorder<T extends Color> {
 
 	public CornerStyle getBorderStyle();
 
-	public ShapeRenderer getRenderer();
+	public Texture getTexture();
 
 	public /* @Nullable */ ScrollPane getScrollPane();
 
@@ -44,7 +46,7 @@ public interface IPanelWithBorder<T extends Color> {
 
 		public CornerStyle borderStyle = CornerStyle.ROUNDED;
 
-		private /* @Nullable */ ShapeRenderer renderer;
+		private /* @Nullable */ Texture texture;
 
 		@Override
 		public float getBorderSize() {
@@ -62,15 +64,15 @@ public interface IPanelWithBorder<T extends Color> {
 		}
 
 		@Override
-		public final ShapeRenderer getRenderer() {
-			if (renderer == null)
-				renderer = new ShapeRenderer();
-			return renderer;
+		public final Texture getTexture() {
+			if (texture == null)
+				texture = GDXUtils.createTexture(null);
+			return texture;
 		}
 
 		public void dispose() {
-			if (renderer != null)
-				renderer.dispose();
+			if (texture != null)
+				texture.dispose();
 		}
 	}
 }

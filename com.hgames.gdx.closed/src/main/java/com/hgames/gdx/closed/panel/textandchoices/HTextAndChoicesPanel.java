@@ -11,7 +11,6 @@ import com.badlogic.gdx.graphics.g2d.Batch;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.graphics.g2d.BitmapFontCache;
 import com.badlogic.gdx.graphics.g2d.GlyphLayout;
-import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
 import com.badlogic.gdx.math.Matrix4;
 import com.badlogic.gdx.scenes.scene2d.Actor;
 import com.badlogic.gdx.scenes.scene2d.Group;
@@ -22,6 +21,7 @@ import com.badlogic.gdx.scenes.scene2d.ui.ScrollPane;
 import com.badlogic.gdx.scenes.scene2d.ui.TextButton;
 import com.badlogic.gdx.scenes.scene2d.ui.TextButton.TextButtonStyle;
 import com.badlogic.gdx.utils.Align;
+import com.badlogic.gdx.utils.SnapshotArray;
 import com.hgames.core.Global;
 import com.hgames.core.Utils;
 import com.hgames.core.panel.SkeletalButtonsMenu;
@@ -36,7 +36,6 @@ import com.hgames.rhogue.Tags;
 
 import squidpony.panel.IColoredString;
 import squidpony.panel.IMarkup;
-import squidpony.squidgrid.gui.gdx.UIUtil;
 
 /**
  * @author smelC
@@ -182,28 +181,16 @@ public abstract class HTextAndChoicesPanel<T extends Color> extends IPanelWithBo
 				final IColoredString<T> vanilla = buttonsHelper.presentButton(buttonText, i, false);
 				/* Consider focus */
 				final String now = buttonsHelper.applyMarkup(buttonsHelper.presentButton(buttonText, i, true));
+				final IColoredString<T> focusedICS = buttonsHelper.presentButton(buttonText, j, true);
+				final String focused = buttonsHelper.applyMarkup(focusedICS);
 				final HInMenuButton<T> a = new HInMenuButton<T>(vanilla, now,
-						new TextButtonStyle(null, null, null, font), i) {
+						new TextButtonStyle(null, null, null, font), i, focusedICS, buttonsHelper.insideButtonBGColor,
+						buttonsHelper.buttonBorder, buttonsHelper.focusColor, buttonsHelper.buttonsBorderColor) {
 
 					@Override
 					public void recomputeText() {
 						/* Maybe change, because of the focus */
-						setText(buttonsHelper.applyMarkup(buttonsHelper.presentButton(buttonText, j, true)));
-					}
-
-					@Override
-					protected T getInsideButtonBGColor() {
-						return HTextAndChoicesPanel.this.buttonsHelper.insideButtonBGColor;
-					}
-
-					@Override
-					protected ShapeRenderer getRenderer() {
-						return HTextAndChoicesPanel.this.getRenderer();
-					}
-
-					@Override
-					protected float getButtonMargin() {
-						return HTextAndChoicesPanel.this.buttonsHelper.buttonBorder;
+						setText(focused);
 					}
 
 					@Override
@@ -212,18 +199,10 @@ public abstract class HTextAndChoicesPanel<T extends Color> extends IPanelWithBo
 					}
 
 					@Override
-					protected T getFocusColor() {
-						return HTextAndChoicesPanel.this.buttonsHelper.focusColor;
-					}
-
-					@Override
-					protected T getButtonsMarginColor() {
-						return HTextAndChoicesPanel.this.buttonsHelper.buttonsBorderColor;
-					}
-
-					@Override
-					protected void drawMarginsAroundButton(T marginColor, Matrix4 transformMatrix) {
-						HTextAndChoicesPanel.this.drawMarginsAroundButton(this, marginColor, transformMatrix);
+					protected void drawMarginsAroundButton(Batch batch, T marginColor, Matrix4 transformMatrix) {
+						// HTextAndChoicesPanel.this.drawMarginsAroundButton(this, marginColor,
+						// transformMatrix);
+						/* FIXME CH (MISSING-DRAWING) */
 					}
 				};
 				built.add(a);
@@ -272,6 +251,23 @@ public abstract class HTextAndChoicesPanel<T extends Color> extends IPanelWithBo
 	@Override
 	public void drawBorder(Batch batch) {
 		HTextPanel.drawBorder(this, batch);
+	}
+
+	@Override
+	public void dispose() {
+		super.dispose();
+
+		if (buttonsGroup != null) {
+			final SnapshotArray<Actor> children = buttonsGroup.getChildren();
+			for (int i = 0; i < children.size; i++) {
+				final Actor child = children.get(i);
+				if (child != null && child instanceof HInMenuButton<?>) {
+					final HInMenuButton<?> button = (HInMenuButton<?>) child;
+					button.dispose();
+				}
+
+			}
+		}
 	}
 
 	public /* @Nullable */ List<String> getTypesetText() {
@@ -397,8 +393,7 @@ public abstract class HTextAndChoicesPanel<T extends Color> extends IPanelWithBo
 
 	private void selectedButton0(int buttonIndex) {
 		if (buttonIndex < 0 || buttonsHelper.getButtons().size() <= buttonIndex) {
-			Global.errLog(Tags.MENUS,
-					"Invalid button index in " + getClass().getSimpleName() + ": " + buttonIndex);
+			Global.errLog(Tags.MENUS, "Invalid button index in " + getClass().getSimpleName() + ": " + buttonIndex);
 			return;
 		}
 
@@ -437,14 +432,14 @@ public abstract class HTextAndChoicesPanel<T extends Color> extends IPanelWithBo
 		}
 	}
 
-	protected void drawMarginsAroundButton(Actor a, T color, /* @Nullable */Matrix4 transformMatrix) {
+	@SuppressWarnings("unused")
+	protected void drawMarginsAroundButton(Batch batch, Actor a, T color, /* @Nullable */Matrix4 transformMatrix) {
 		if (color == null || buttonsHelper.buttonBorder == 0)
 			return;
-		final ShapeRenderer sr = getRenderer();
-		if (transformMatrix != null)
-			sr.setTransformMatrix(transformMatrix);
-		UIUtil.drawMarginsAround(sr, a.getX(), a.getY(), a.getWidth(), a.getHeight(), buttonsHelper.buttonBorder, color,
-				borderStyle, 1f, 1f);
+		// FIXME CH (MISSING-DRAWING)
+		// UIUtil.drawMarginsAround(sr, a.getX(), a.getY(), a.getWidth(), a.getHeight(),
+		// buttonsHelper.buttonBorder, color,
+		// borderStyle, 1f, 1f);
 	}
 
 }
