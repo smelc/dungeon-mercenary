@@ -160,6 +160,9 @@ public class PixelsMapBackend implements FullMapBackend<Color> {
 		 */
 		final float ytop = height * tileHeight;
 
+		/* To avoid https://badlogicgames.com/forum/viewtopic.php?f=11&t=4672 */
+		batch.setColor(1, 1, 1, 1);
+
 		for (int x = 0; x < width; x++) {
 			for (int y = 0; y < height; y++) {
 				final TileStack stack = layers[x][y];
@@ -169,7 +172,7 @@ public class PixelsMapBackend implements FullMapBackend<Color> {
 				final int sz = stack.size();
 				final float xdrawn = x * tileWidth;
 				assert 0 <= xdrawn;
-				final float ydrawn = ytop - (y * (tileHeight)) - tileHeight;
+				final float ydrawn = ytop - (y * tileHeight) - tileHeight;
 				for (int i = 0; i < sz; i++) {
 					final Tile tile = theme.interpret(stack.get(i));
 					final TextureRegion region = tile2TextureRegion.getTextureRegion(tile);
