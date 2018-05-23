@@ -68,7 +68,7 @@ public final class HAssetManager extends AssetManager implements ITextMapsInAsse
 		final BitmapFont result;
 		final boolean correction;
 		final int smallestCellSz = HPanelBuilder.getSmallestCellSize(asciiOrPixels);
-		final int largestCellSz = HPanelBuilder.getSmallestCellSize(asciiOrPixels);
+		final int largestCellSz = HPanelBuilder.getLargestCellSize(asciiOrPixels);
 		if (cellHeight < smallestCellSz) {
 			correction = true;
 			result = getSerifFontUnsafely(smallestCellSz);
