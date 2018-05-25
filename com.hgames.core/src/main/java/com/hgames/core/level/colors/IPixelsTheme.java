@@ -9,7 +9,7 @@ public interface IPixelsTheme {
 
 	/**
 	 * @param tile
-	 * @return A tile for which {@link Tile#isThemeDependent()} doesn't hold
+	 * @return The interpretation of {@code tile} according to this theme
 	 */
 	public Tile interpret(Tile tile);
 

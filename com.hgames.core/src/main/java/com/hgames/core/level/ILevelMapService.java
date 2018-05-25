@@ -18,6 +18,8 @@ public interface ILevelMapService {
 
 	public boolean compatibleWatermark(Zone zone, int watermark);
 
+	public void computeGrassNeighbors();
+
 	/** @return The A* search map for {@code mkind} */
 	public AStarSearch getAStarSearch(IAnimate animate);
 

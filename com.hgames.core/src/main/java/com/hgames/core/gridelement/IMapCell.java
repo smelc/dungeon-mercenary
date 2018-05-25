@@ -305,6 +305,8 @@ public interface IMapCell extends com.hgames.rhogue.grid.IMapCell, Serializable 
 
 		private /* @Nullable */FloorTerrain lop;
 
+		private transient int grassNeighborsBits = -1;
+
 		private static final long serialVersionUID = 1000071855593756546L;
 
 		/**
@@ -490,6 +492,10 @@ public interface IMapCell extends com.hgames.rhogue.grid.IMapCell, Serializable 
 			}
 		}
 
+		public int getGrassNeighborsBits() {
+			return grassNeighborsBits;
+		}
+
 		@Override
 		public/* @Nullable */IGuardable getGuardable() {
 			return buried == null ? null : /* a corpse */ buried.toIGuardable();
@@ -520,9 +526,25 @@ public interface IMapCell extends com.hgames.rhogue.grid.IMapCell, Serializable 
 		@Override
 		public void pushTiles(ITileMachine stack, IPixelsDrawingConfiguration cdc) {
 			stack.push(Tile.FLOOR);
+			if (lop != null) {
+				switch (lop.kind) {
+				case GRASS:
+					stack.pushGrassNeighbors(grassNeighborsBits);
+					break;
+				case BENCH:
+				case CHASM_NEIGHBOR:
+				case DEEP_WATER:
+				case GRAVAS:
+				case HIGH_GRASS:
+				case LAVA:
+				case MUD:
+				case SHALLOW_WATER:
+				case TOMB:
+					lop.pushTiles(stack);
+					break;
+				}
+			}
 			stack.pushBloodSpatter(bloodSpatter);
-			if (lop != null)
-				lop.pushTiles(stack);
 			if (onFloor != null) {
 				if (onFloor.isItem())
 					stack.pushItem((Item) onFloor);
@@ -677,6 +699,11 @@ public interface IMapCell extends com.hgames.rhogue.grid.IMapCell, Serializable 
 				/* Continue intended */
 			}
 			this.feature = ids;
+		}
+
+		public void setGrassNeighborsBits(int value) {
+			assert 0 <= value;
+			this.grassNeighborsBits = value;
 		}
 
 		public void setPassivePoison(/* @Nullable */ PoisonousAreaKind pak) {

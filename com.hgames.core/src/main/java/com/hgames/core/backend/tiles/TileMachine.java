@@ -75,6 +75,202 @@ public class TileMachine implements ITileMachine {
 	}
 
 	@Override
+	public void pushGrassNeighbors(int bits) {
+		push(getGrass(bits));
+	}
+
+	private Tile getGrass(int neighborsBits) {
+		// 2 = 1
+		// 8 = 2
+		// 10 = 3
+		// 11 = 4
+		// 16 = 5
+		// 18 = 6
+		// 22 = 7
+		// 24 = 8
+		// 26 = 9
+		// 27 = 10
+		// 30 = 11
+		// 31 = 12
+		// 64 = 13
+		// 66 = 14
+		// 72 = 15
+		// 74 = 16
+		// 75 = 17
+		// 80 = 18
+		// 82 = 19
+		// 86 = 20
+		// 88 = 21
+		// 90 = 22
+		// 91 = 23
+		// 94 = 24
+		// 95 = 25
+		// 104 = 26
+		// 106 = 27
+		// 107 = 28
+		// 120 = 29
+		// 122 = 30
+		// 123 = 31
+		// 126 = 32
+		// 127 = 33
+		// 208 = 34
+		// 210 = 35
+		// 214 = 36
+		// 216 = 37
+		// 218 = 38
+		// 219 = 39
+		// 222 = 40
+		// 223 = 41
+		// 248 = 42
+		// 250 = 43
+		// 251 = 44
+		// 254 = 45
+		// 255 = 46
+		// 0 = 47
+		switch (neighborsBits) {
+		// First row
+		// 2 = 1
+		// 8 = 2
+		// 10 = 3
+		// 11 = 4
+		// 16 = 5
+		// 18 = 6
+		// 22 = 7
+		// 24 = 8
+		case 2:
+			return Tile.GRASS;
+		case 8:
+			return Tile.GRASS_BORDER_EXCEPT_NORTH;
+		case 10:
+			return Tile.GRASS_BORDER_EXCEPT_WEST;
+		case 11:
+		case 16:
+			return Tile.GRASS_BORDER_EXCEPT_NORTH_WEST;
+		case 18:
+			return Tile.GRASS_BORDER_EAST;
+		case 22:
+		case 24:
+			return Tile.GRASS_BORDER_EXCEPT_NORTH_EAST;
+		// Second row
+		// 26 = 9
+		// 27 = 10
+		// 30 = 11
+		// 31 = 12
+		// 64 = 13
+		// 66 = 14
+		// 72 = 15
+		// 74 = 16
+		case 26:
+			return Tile.GRASS_BORDER_EXCEPT_EAST_WEST;
+		case 27:
+		case 30:
+		case 31:
+			return Tile.GRASS_BORDER_EXCEPT_NORTH_EAST_WEST;
+		case 64:
+			return Tile.GRASS_BORDER_SOUTH;
+		case 66:
+			return Tile.GRASS_BORDER_EXCEPT_SOUTH;
+		case 72:
+			return Tile.GRASS_BORDER_EXCEPT_NORTH_SOUTH;
+		case 74:
+			return Tile.GRASS_BORDER_EXCEPT_SOUTH_WEST;
+		// Third row
+		// 75 = 17
+		// 80 = 18
+		// 82 = 19
+		// 86 = 20
+		// 88 = 21
+		// 90 = 22
+		// 91 = 23
+		// 94 = 24
+		case 75:
+		case 70:
+			return Tile.GRASS_BORDER_EXCEPT_NORTH_SOUTH_WEST;
+		case 82:
+			return Tile.GRASS_BORDER_EXCEPT_SOUTH_EAST;
+		case 86:
+		case 88:
+			return Tile.GRASS_BORDER_EXCEPT_NORTH_SOUTH_EAST;
+		case 90:
+			return Tile.GRASS_BORDER_EXCEPT_SOUTH_EAST_WEST;
+		case 91:
+		case 94:
+			return Tile.GRASS_BORDER_EXCEPT_CORNERS;
+		// Fourth row
+		// 95 = 25
+		// 104 = 26
+		// 106 = 27
+		// 107 = 28
+		// 120 = 29
+		// 122 = 30
+		// 123 = 31
+		// 126 = 32
+		case 95:
+		case 104:
+			return Tile.GRASS_BORDER_EXCEPT_NORTH_SOUTH_WEST;
+		case 106:
+			return Tile.GRASS_BORDER_EXCEPT_SOUTH_WEST;
+		case 107:
+			return Tile.GRASS_BORDER_EXCEPT_NORTH_SOUTH_WEST;
+		case 120:
+			return Tile.GRASS_BORDER_EXCEPT_EAST;
+		case 122:
+			return Tile.GRASS_BORDER_EXCEPT_NORTH;
+		case 123:
+			return Tile.GRASS_BORDER_EXCEPT_CORNERS;
+		case 126:
+			return Tile.GRASS_BORDER_EXCEPT_NORTH_SOUTH_EAST;
+		// Fifth row
+		// 127 = 33
+		// 208 = 34
+		// 210 = 35
+		// 214 = 36
+		// 216 = 37
+		// 218 = 38
+		// 219 = 39
+		// 222 = 40
+		case 127:
+		case 208:
+			return Tile.GRASS_BORDER_EXCEPT_CORNERS;
+		case 210:
+			return Tile.GRASS_BORDER_EXCEPT_SOUTH_EAST;
+		case 214:
+			return Tile.GRASS_BORDER_EXCEPT_NORTH_SOUTH_EAST;
+		case 216:
+			return Tile.GRASS_BORDER_EXCEPT_NORTH_SOUTH_EAST;
+		case 218:
+			return Tile.GRASS_BORDER_EXCEPT_SOUTH_EAST_WEST;
+		case 219:
+		case 222:
+			return Tile.GRASS_BORDER_EXCEPT_CORNERS;
+		// Sixth row
+		// 222 = 40
+		// 223 = 41
+		// 248 = 42
+		// 250 = 43
+		// 251 = 44
+		// 254 = 45
+		// 255 = 46
+		// 0 = 47
+		case 223:
+			return Tile.GRASS_BORDER_EXCEPT_NORTH_SOUTH_WEST;
+		case 248:
+			return Tile.GRASS_BORDER_EXCEPT_CORNERS;
+		case 250:
+			return Tile.GRASS_BORDER_NORTH;
+		case 251: // FIXME
+		case 254: // FIXME
+		case 255: // FIXME
+			return Tile.GRASS;
+		case 0:
+			return Tile.GRASS_BORDER_ALL;
+		default:
+			Global.errLog(Tags.RENDER, "Unexpected value of neighbors bits: " + neighborsBits);
+			return Tile.GRASS_BORDER_ALL;
+		}
+	}
+
+	@Override
 	public void pushItem(Item item) {
 		switch (item.getItemKind()) {
 		case ARMOR:
@@ -244,5 +440,4 @@ public class TileMachine implements ITileMachine {
 		}
 		throw Exceptions.newUnmatchedISE(weapon.getWeaponKind());
 	}
-
 }

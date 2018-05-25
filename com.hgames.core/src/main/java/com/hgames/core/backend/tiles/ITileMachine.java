@@ -20,6 +20,8 @@ public interface ITileMachine {
 	 */
 	public void pushBloodSpatter(int level);
 
+	public void pushGrassNeighbors(int bits);
+
 	public void pushItem(Item item);
 
 }

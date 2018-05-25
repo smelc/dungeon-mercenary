@@ -358,6 +358,8 @@ public final class Level<I extends ILevelIdentifier, T> extends SkeletalLevel<I,
 		instructions.dispose();
 
 		assert invariant(levelInput.global);
+
+		mapService.computeGrassNeighbors();
 	}
 
 	/**
@@ -849,6 +851,10 @@ public final class Level<I extends ILevelIdentifier, T> extends SkeletalLevel<I,
 		return res == null ? Collections.<Coord>emptySet() : res;
 	}
 
+	public final IMapCell getTranslatedMapCell(Coord c, Direction dir) {
+		return getMapCellAt(c.translate(dir));
+	}
+
 	/** @return The walkable cells of this level. */
 	public List<Coord> getWalkables(MoverKind movek) {
 		switch (movek) {
@@ -1040,6 +1046,7 @@ public final class Level<I extends ILevelIdentifier, T> extends SkeletalLevel<I,
 		}
 
 		fovService.reinit(players);
+		mapService.computeGrassNeighbors();
 	}
 
 	/**

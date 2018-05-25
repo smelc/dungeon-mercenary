@@ -4,10 +4,12 @@ import java.util.Collections;
 import java.util.Queue;
 import java.util.Set;
 
+import com.hgames.core.Directions;
 import com.hgames.core.Global;
 import com.hgames.core.Utils;
 import com.hgames.core.gridelement.IAnimate;
 import com.hgames.core.gridelement.IMapCell;
+import com.hgames.core.gridelement.UnsafeMapCell;
 import com.hgames.core.gridelement.floor.FloorTerrain;
 import com.hgames.core.level.SearchMaps.SearchMapsKind;
 import com.hgames.core.monster.MoverKind;
@@ -51,6 +53,18 @@ public class LevelMapService implements ILevelMapService {
 	@Override
 	public boolean compatibleWatermark(Zone zone, int watermark) {
 		return level.dprepper.compatibleWatermark(watermark, zone);
+	}
+
+	@Override
+	public void computeGrassNeighbors() {
+		final int width = level.getWidth();
+		final int height = level.getHeight();
+		for (int x = 0; x < width; x++) {
+			for (int y = 0; y < height; y++) {
+				final Coord c = Coord.get(x, y);
+				computeNeighborsTerrainBits(level.getMapCellAt(c), c, FloorTerrain.Kind.GRASS);
+			}
+		}
 	}
 
 	@Override
@@ -145,6 +159,61 @@ public class LevelMapService implements ILevelMapService {
 			flyersMap.update(x, y, rms);
 		if (groundMap != null)
 			groundMap.update(x, y, rms);
+	}
+
+	private void computeNeighborsTerrainBits(IMapCell mc, Coord c, FloorTerrain.Kind terrain) {
+		if (mc == null) {
+			assert false;
+			return;
+		}
+		switch (mc.getMapCellKind()) {
+		case CHASM:
+		case WALL:
+			/* Unaffected */
+			return;
+		case FLOOR:
+			final IMapCell.Floor floor = (IMapCell.Floor) mc;
+			int bits = 0;
+			final Direction[] dirs = Directions.OUTWARDS_FOR_BITMASKING;
+			for (int i = 0; i < dirs.length; i++) {
+				final Direction dir = dirs[i];
+				final IMapCell neighbor = level.getMapCellAt(c.translate(dir));
+				if (neighbor == null)
+					continue;
+				final FloorTerrain nterrain = neighbor.getLiquidOrPlant();
+				if (nterrain != null && nterrain.kind.equals(terrain)) {
+					if (dir.isDiagonal()) {
+						/*
+						 * Extra check to diminish number of possibilities. Only considered if
+						 * neighboring tiles (reachable from the center) are also present.
+						 */
+						if (!UnsafeMapCell.hasTerrain(level.getTranslatedMapCell(c, dir.clockwise()), terrain)
+								|| !UnsafeMapCell.hasTerrain(level.getTranslatedMapCell(c, dir.counterClockwise()),
+										terrain))
+							continue;
+					}
+					bits += (int) Math.pow(i, 2);
+				}
+			}
+			switch (terrain) {
+			case GRASS:
+				floor.setGrassNeighborsBits(bits);
+				return;
+			case BENCH:
+			case CHASM_NEIGHBOR:
+			case DEEP_WATER:
+			case GRAVAS:
+			case HIGH_GRASS:
+			case LAVA:
+			case MUD:
+			case SHALLOW_WATER:
+			case TOMB:
+				Global.errLog(Tags.GAME, "Unexpected terrain for computing neighbors bits: " + terrain);
+				return;
+			}
+			throw Utils.newUnmatchedISE(terrain);
+		}
+		throw Utils.newUnmatchedMapCellKind(mc);
 	}
 
 	private AStarSearch getAStarSearch0(SearchMapsKind srk) {
