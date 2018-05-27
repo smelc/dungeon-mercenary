@@ -68,6 +68,8 @@
   {"name":"grass_green_border_except_north_south_west","file":"oryx_16bit_fantasy_world_trans.png","w":"24","h":"24","x":"1008","y":"408"},
   {"name":"grass_green_border_except_north_south_east","file":"oryx_16bit_fantasy_world_trans.png","w":"24","h":"24","x":"1032","y":"408"},
   {"name":"grass_green_border_except_north_east_west","file":"oryx_16bit_fantasy_world_trans.png","w":"24","h":"24","x":"1056","y":"408"},
+  {"name":"grass_green_border_north_south","file":"oryx_16bit_fantasy_world_trans.png","w":"24","h":"24","x":"1080","y":"408"},
+  {"name":"grass_green_border_east_west","file":"oryx_16bit_fantasy_world_trans.png","w":"24","h":"24","x":"1104","y":"408"},
   {"name":"grass_green_patch_east","file":"oryx_16bit_fantasy_world_trans.png","w":"24","h":"24","x":"1176","y":"384"},
   {"name":"grass_green_patch_north","file":"oryx_16bit_fantasy_world_trans.png","w":"24","h":"24","x":"1152","y":"384"},
   {"name":"grass_green_patch_north_east","file":"oryx_16bit_fantasy_world_trans.png","w":"24","h":"24","x":"960","y":"384"},

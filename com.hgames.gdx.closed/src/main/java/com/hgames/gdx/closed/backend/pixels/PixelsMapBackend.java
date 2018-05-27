@@ -2,6 +2,7 @@ package com.hgames.gdx.closed.backend.pixels;
 
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.g2d.Batch;
+import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.scenes.scene2d.Action;
 import com.badlogic.gdx.scenes.scene2d.Actor;
@@ -11,14 +12,15 @@ import com.hgames.core.Global;
 import com.hgames.core.SizeManager;
 import com.hgames.core.backend.tiles.Tile;
 import com.hgames.core.backend.tiles.TileStack;
-import com.hgames.core.game.Game;
 import com.hgames.core.grid.DrawOptions;
+import com.hgames.core.gridelement.IMapCell;
 import com.hgames.core.gridelement.IMapCellAffector;
 import com.hgames.core.item.Item;
 import com.hgames.core.level.Level;
 import com.hgames.core.level.colors.ILevelColors;
 import com.hgames.core.level.colors.IPixelsTheme;
 import com.hgames.gdx.closed.GDXGame;
+import com.hgames.gdx.closed.assets.HAssetManager;
 import com.hgames.gdx.closed.backend.FullMapBackend;
 import com.hgames.rhogue.Tags;
 
@@ -29,7 +31,7 @@ import squidpony.squidmath.Coord;
  */
 public class PixelsMapBackend implements FullMapBackend<Color> {
 
-	private final Game<?, Color> game;
+	private final GDXGame<?> game;
 	private final PixelsLayersDrawer<Color> ldrawer;
 	private final TileToTextureRegion tile2TextureRegion;
 	private Actor actor;
@@ -163,6 +165,11 @@ public class PixelsMapBackend implements FullMapBackend<Color> {
 		/* To avoid https://badlogicgames.com/forum/viewtopic.php?f=11&t=4672 */
 		batch.setColor(1, 1, 1, 1);
 
+		final Level<?, ?> level = game.getCurrentLevel();
+		final HAssetManager assetManager = game.gameScreen.getAssetManager();
+		final BitmapFont font = assetManager.getSerifFont(tileHeight / 2, false);
+		final Coord lastBot = level.getLastBotLeftCellMapDrawn();
+
 		for (int x = 0; x < width; x++) {
 			for (int y = 0; y < height; y++) {
 				final TileStack stack = layers[x][y];
@@ -173,10 +180,30 @@ public class PixelsMapBackend implements FullMapBackend<Color> {
 				final float xdrawn = x * tileWidth;
 				assert 0 <= xdrawn;
 				final float ydrawn = ytop - (y * tileHeight) - tileHeight;
+				final float alpha = 0.5f; // / sz;
 				for (int i = 0; i < sz; i++) {
 					final Tile tile = theme.interpret(stack.get(i));
+					if (!tile.name().contains("GRASS"))
+						continue;
 					final TextureRegion region = tile2TextureRegion.getTextureRegion(tile);
+					batch.setColor(1, 1, 1, alpha);
 					batch.draw(region, xdrawn, ydrawn, tileWidth, tileHeight);
+					batch.setColor(1, 1, 1, 1);
+				}
+				// To draw atop a cell, draw at xdrawn, ytop - ydrawn
+				// (for example to debug neighbors bits)
+				final IMapCell mc = level.getMapCellAt(lastBot.translate(x, -y));
+				switch (mc.getMapCellKind()) {
+				case CHASM:
+					break;
+				case FLOOR:
+					final IMapCell.Floor floor = (IMapCell.Floor) mc;
+					final int bits = floor.getGrassNeighborsBits();
+					if (0 < bits)
+						font.draw(batch, String.valueOf(bits), xdrawn, (ytop - ydrawn));
+					break;
+				case WALL:
+					break;
 				}
 			}
 		}

@@ -51,7 +51,6 @@ import com.hgames.core.gridelement.wall.Statue;
 import com.hgames.core.gridelement.wall.TextNote;
 import com.hgames.core.item.Item;
 import com.hgames.core.item.potion.Potion;
-import com.hgames.core.level.Level;
 import com.hgames.core.level.colors.ILevelColors;
 import com.hgames.core.messages.IMessages;
 import com.hgames.core.monster.AI;
@@ -70,7 +69,6 @@ import com.hgames.rhogue.effect.IEffect;
 
 import squidpony.panel.IColoredString;
 import squidpony.squidgrid.gui.gdx.GDXMarkup;
-import squidpony.squidmath.Coord;
 
 /**
  * The panel that is below the map, that displays the player's information on
@@ -418,14 +416,6 @@ public class StatusPanel extends Actor implements IStatusPanel {
 		final List<InRightPartElement> result = columns.get(i);
 		result.clear();
 		return result;
-	}
-
-	/**
-	 * @return The last cell (most bottomleft) that got drawn on the map.
-	 */
-	protected/* @Nullable */Coord getLastBotLeftMapCellDrawn() {
-		final Level<?, ?> l = game.getCurrentLevel();
-		return l == null ? null : l.getLastBotLeftCellMapDrawn();
 	}
 
 	/**
