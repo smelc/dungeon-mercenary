@@ -83,6 +83,10 @@ public class TileMachine implements ITileMachine {
 		switch (neighborsBits) {
 		case 1:
 			return Tile.GRASS_BORDER_EXCEPT_SOUTH;
+		case 4:
+			return Tile.GRASS_BORDER_SOUTH_EAST;
+		case 5:
+			return Tile.GRASS_BORDER_NORTH_EAST;
 		case 9:
 			return Tile.GRASS_BORDER_EXCEPT_EAST;
 		case 13:
@@ -118,6 +122,15 @@ public class TileMachine implements ITileMachine {
 			return Tile.GRASS_BORDER_EXCEPT_CORNERS;
 		case 99:
 			return Tile.GRASS_BORDER_NORTH;
+		case 104:
+			// (TILE-ENHANCEMENT) ALL_EXCEPT_SOUTHWEST corner;
+			return Tile.GRASS_BORDER_EXCEPT_CORNERS;
+		case 115:
+			// (TILE-ENHANCEMENT) ALL_EXCEPT_NORTHEAST corner;
+			return Tile.GRASS_BORDER_EXCEPT_CORNERS;
+		case 124:
+			// (TILE-ENHANCEMENT) ALL_EXCEPT_NORTHWEST corner;
+			return Tile.GRASS_BORDER_EXCEPT_CORNERS;
 		case 140:
 			return Tile.GRASS;
 		default:

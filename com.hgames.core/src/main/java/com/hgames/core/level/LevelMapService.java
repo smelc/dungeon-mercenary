@@ -182,16 +182,15 @@ public class LevelMapService implements ILevelMapService {
 					continue;
 				final FloorTerrain nterrain = neighbor.getLiquidOrPlant();
 				if (nterrain != null && nterrain.kind.equals(terrain)) {
-					if (dir.isDiagonal()) {
+					if (dir.isDiagonal()
+							&& (!UnsafeMapCell.hasTerrain(level.getTranslatedMapCell(c, dir.clockwise()), terrain)
+									|| !UnsafeMapCell.hasTerrain(level.getTranslatedMapCell(c, dir.counterClockwise()),
+											terrain)))
 						/*
 						 * Extra check to diminish number of possibilities. Only considered if
 						 * neighboring tiles (reachable from the center) are also present.
 						 */
-						if (!UnsafeMapCell.hasTerrain(level.getTranslatedMapCell(c, dir.clockwise()), terrain)
-								|| !UnsafeMapCell.hasTerrain(level.getTranslatedMapCell(c, dir.counterClockwise()),
-										terrain))
-							continue;
-					}
+						continue;
 					bits += (int) Math.pow(i, 2);
 				}
 			}

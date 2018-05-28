@@ -52,7 +52,7 @@ public class Directions {
 		for (Direction dir : Direction.values())
 			VALUES[i++] = dir;
 
-		OUTWARDS_FOR_BITMASKING = Directions.OUTWARDS; // new Direction[Direction.OUTWARDS.length];
+		OUTWARDS_FOR_BITMASKING = Direction.OUTWARDS; // new Direction[Direction.OUTWARDS.length];
 		// i = 0;
 		// OUTWARDS_FOR_BITMASKING[i++] = Direction.UP_LEFT;
 		// OUTWARDS_FOR_BITMASKING[i++] = Direction.UP;
