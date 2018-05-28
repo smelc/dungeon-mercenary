@@ -22,20 +22,7 @@ public class Directions {
 	/** A copy of {@link Direction#values()}, that can be freely shuffled */
 	public static final Direction[] VALUES;
 
-	/**
-	 * In the order of
-	 * https://gamedevelopment.tutsplus.com/tutorials/how-to-use-tile-bitmasking-to-auto-tile-your-level-layouts--cms-25673
-	 */
-	public static final Direction[] OUTWARDS_FOR_BITMASKING;
-
-	// public static final int OUTWARDS_UP_INDEX = 0;
-	// public static final int OUTWARDS_DOWN_INDEX = 1;
-	// public static final int OUTWARDS_LEFT_INDEX = 2;
-	// public static final int OUTWARDS_RIGHT_INDEX = 3;
-	// public static final int OUTWARDS_UP_LEFT_INDEX = 4;
-	// public static final int OUTWARDS_UP_RIGHT_INDEX = 5;
-	// public static final int OUTWARDS_DOWN_LEFT_INDEX = 6;
-	// public static final int OUTWARDS_DOWN_RIGHT_INDEX = 7;
+	public static final Direction[] OUTWARDS_FOR_BITMASKING = Direction.OUTWARDS;
 
 	static {
 		int i = 0;
@@ -51,27 +38,6 @@ public class Directions {
 		i = 0;
 		for (Direction dir : Direction.values())
 			VALUES[i++] = dir;
-
-		OUTWARDS_FOR_BITMASKING = Direction.OUTWARDS; // new Direction[Direction.OUTWARDS.length];
-		// i = 0;
-		// OUTWARDS_FOR_BITMASKING[i++] = Direction.UP_LEFT;
-		// OUTWARDS_FOR_BITMASKING[i++] = Direction.UP;
-		// OUTWARDS_FOR_BITMASKING[i++] = Direction.UP_RIGHT;
-		// OUTWARDS_FOR_BITMASKING[i++] = Direction.LEFT;
-		// OUTWARDS_FOR_BITMASKING[i++] = Direction.RIGHT;
-		// OUTWARDS_FOR_BITMASKING[i++] = Direction.DOWN_LEFT;
-		// OUTWARDS_FOR_BITMASKING[i++] = Direction.DOWN;
-		// OUTWARDS_FOR_BITMASKING[i++] = Direction.DOWN_RIGHT;
-		// assert !Arrays.anyNull(OUTWARDS_FOR_BITMASKING);
-		//
-		// assert OUTWARDS[OUTWARDS_UP_INDEX] == Direction.UP;
-		// assert OUTWARDS[OUTWARDS_DOWN_INDEX] == Direction.DOWN;
-		// assert OUTWARDS[OUTWARDS_LEFT_INDEX] == Direction.LEFT;
-		// assert OUTWARDS[OUTWARDS_RIGHT_INDEX] == Direction.RIGHT;
-		// assert OUTWARDS[OUTWARDS_UP_LEFT_INDEX] == Direction.UP_LEFT;
-		// assert OUTWARDS[OUTWARDS_UP_RIGHT_INDEX] == Direction.UP_RIGHT;
-		// assert OUTWARDS[OUTWARDS_DOWN_LEFT_INDEX] == Direction.DOWN_LEFT;
-		// assert OUTWARDS[OUTWARDS_DOWN_RIGHT_INDEX] == Direction.DOWN_RIGHT;
 	}
 
 	/**

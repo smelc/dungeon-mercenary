@@ -84,89 +84,98 @@ public class TileMachine implements ITileMachine {
 		switch (neighborsBits) {
 		case 1:
 			return Tile.GRASS_BORDER_EXCEPT_NORTH;
-		case 4:
+		case 2:
 			return Tile.GRASS_BORDER_EXCEPT_SOUTH;
-		case 5:
+		case 3:
 			return Tile.GRASS_BORDER_EAST_WEST;
-		case 9:
+		case 4:
 			return Tile.GRASS_BORDER_EXCEPT_WEST;
-		case 10:
+		case 5:
+			// north west corner could be carved
 			return Tile.GRASS_BORDER_SOUTH_EAST;
-		case 13:
+		case 6:
+			// south west corner could be carved
 			return Tile.GRASS_BORDER_NORTH_EAST;
-		case 14:
-			return Tile.GRASS_BORDER_EAST;
-		case 16:
+		case 8:
 			return Tile.GRASS_BORDER_EXCEPT_EAST;
-		case 17:
+		case 9:
 			return Tile.GRASS_BORDER_SOUTH_WEST;
-		case 20:
+		case 10:
 			return Tile.GRASS_BORDER_NORTH_WEST;
-		case 25:
+		case 11:
+			return Tile.GRASS_BORDER_WEST;
+		case 12:
 			return Tile.GRASS_BORDER_NORTH_SOUTH;
-		case 26:
+		case 13:
 			return Tile.GRASS_BORDER_EXCEPT_NORTH_EAST_WEST;
-		case 30:
-			return Tile.GRASS_BORDER_EXCEPT_CORNERS;
-		case 35:
+		case 14:
+			return Tile.GRASS_BORDER_EXCEPT_SOUTH_EAST_WEST;
+		case 21:
 			return Tile.GRASS_BORDER_SOUTH_EAST;
-		case 51:
+		case 23:
+			return Tile.GRASS_BORDER_EAST;
+		case 29:
+			// north east corner could be carved
 			return Tile.GRASS_BORDER_SOUTH;
-		case 53:
+		case 41:
 			return Tile.GRASS_BORDER_SOUTH_WEST;
-		case 55:
-			// both south corners and north_east corner could be carved
-			return Tile.GRASS;
-		case 57:
+		case 43:
 			// south east corner could be carved
 			return Tile.GRASS_BORDER_WEST;
-		case 62:
-			return Tile.GRASS_BORDER_NORTH_EAST;
+		case 45:
+			// north west corner could be carved
+			return Tile.GRASS_BORDER_SOUTH;
+		case 47:
+			// all corners except north east could be carved
+			return Tile.GRASS;
+		case 61:
+			return Tile.GRASS_BORDER_SOUTH;
 		case 63:
+			// south corners could be carved
+			return Tile.GRASS;
+		case 70:
+			return Tile.GRASS_BORDER_NORTH_EAST;
+		case 71:
+			// north west corner could be carved
 			return Tile.GRASS_BORDER_EAST;
 		case 78:
-			// south east corner could be carved
 			return Tile.GRASS_BORDER_NORTH;
-		case 84:
+		case 79:
+			// north corners and south east corner could be carved
+			return Tile.GRASS;
+		case 87:
+			return Tile.GRASS_BORDER_EAST;
+		case 127:
+			// south east corner could be carved
+			return Tile.GRASS;
+		case 138:
 			return Tile.GRASS_BORDER_NORTH_WEST;
-		case 85:
+		case 139:
 			// north east corner could be carved
 			return Tile.GRASS_BORDER_WEST;
-		case 87:
-			return Tile.GRASS_BORDER_SOUTH;
-		case 88:
-			return Tile.GRASS_BORDER_EAST;
-		case 91:
-			// all except both south corners
-			return Tile.GRASS;
-		case 93:
-			return Tile.GRASS_BORDER_NORTH;
-		case 94:
-			// both north corners as well as south west corner could be carved
-			return Tile.GRASS;
-		case 121:
-			return Tile.GRASS_BORDER_WEST;
-		case 130:
-			// both west corners could be carved
-			return Tile.GRASS;
-		case 140:
-			// all except south_east corner
-			return Tile.GRASS;
 		case 142:
+			// north west corner could be carved
 			return Tile.GRASS_BORDER_NORTH;
-		case 143:
-			// all except both north corners
-			return Tile.GRASS_BORDER_EXCEPT_CORNERS;
-		case 155:
-			// all except south_west corner
+		case 171:
+			return Tile.GRASS_BORDER_WEST;
+		case 175:
+			// west corners could be carved
 			return Tile.GRASS;
-		case 168:
-			// all except north_east corner
+		case 191:
+			// north west corner could be carved
 			return Tile.GRASS;
-		case 179:
-			// all except north_west corner
+		case 206:
+			return Tile.GRASS_BORDER_NORTH;
+		case 207:
+			// north corners could be carved
 			return Tile.GRASS;
-		case 204:
+		case 223:
+			// north east corner could be carved
+			return Tile.GRASS;
+		case 239:
+			// north west corner could be carved
+			return Tile.GRASS;
+		case 255:
 			return Tile.GRASS;
 		default:
 			Global.errLog(Tags.RENDER, "Unexpected value of neighbors bits: " + neighborsBits);
