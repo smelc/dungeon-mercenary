@@ -37,7 +37,7 @@ public class PixelsMapBackend implements FullMapBackend<Color> {
 	private Actor actor;
 	private Group mapGroup;
 
-	private static final boolean debug_neighbor_bits = false;
+	private static final boolean debug_neighbor_bits = true;
 
 	public PixelsMapBackend(GDXGame<?> game) {
 		this.game = game;
@@ -169,8 +169,8 @@ public class PixelsMapBackend implements FullMapBackend<Color> {
 
 		final Level<?, ?> level = game.getCurrentLevel();
 		final HAssetManager assetManager = game.gameScreen.getAssetManager();
-		final BitmapFont font = debug_neighbor_bits ? null : assetManager.getSerifFont(tileHeight / 2, false);
-		final Coord lastBot = debug_neighbor_bits ? null : level.getLastBotLeftCellMapDrawn();
+		final BitmapFont font = !debug_neighbor_bits ? null : assetManager.getSerifFont(tileHeight / 2, false);
+		final Coord lastBot = !debug_neighbor_bits ? null : level.getLastBotLeftCellMapDrawn();
 
 		for (int x = 0; x < width; x++) {
 			for (int y = 0; y < height; y++) {

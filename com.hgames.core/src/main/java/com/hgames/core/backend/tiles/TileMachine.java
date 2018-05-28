@@ -106,6 +106,8 @@ public class TileMachine implements ITileMachine {
 			return Tile.GRASS_BORDER_NORTH_SOUTH;
 		case 26:
 			return Tile.GRASS_BORDER_EXCEPT_NORTH_EAST_WEST;
+		case 30:
+			return Tile.GRASS_BORDER_EXCEPT_CORNERS;
 		case 35:
 			return Tile.GRASS_BORDER_SOUTH_EAST;
 		case 51:
@@ -113,20 +115,23 @@ public class TileMachine implements ITileMachine {
 		case 53:
 			return Tile.GRASS_BORDER_SOUTH_WEST;
 		case 55:
-			// both south corners and north_east corner should be carved
+			// both south corners and north_east corner could be carved
 			return Tile.GRASS;
 		case 57:
-			// south east corner should be carved
+			// south east corner could be carved
 			return Tile.GRASS_BORDER_WEST;
 		case 62:
 			return Tile.GRASS_BORDER_NORTH_EAST;
 		case 63:
 			return Tile.GRASS_BORDER_EAST;
 		case 78:
-			// south east corner should be carved
+			// south east corner could be carved
 			return Tile.GRASS_BORDER_NORTH;
 		case 84:
 			return Tile.GRASS_BORDER_NORTH_WEST;
+		case 85:
+			// north east corner could be carved
+			return Tile.GRASS_BORDER_WEST;
 		case 87:
 			return Tile.GRASS_BORDER_SOUTH;
 		case 88:
@@ -137,10 +142,13 @@ public class TileMachine implements ITileMachine {
 		case 93:
 			return Tile.GRASS_BORDER_NORTH;
 		case 94:
-			// both north corners as well as south west corner should be carved
+			// both north corners as well as south west corner could be carved
 			return Tile.GRASS;
 		case 121:
 			return Tile.GRASS_BORDER_WEST;
+		case 130:
+			// both west corners could be carved
+			return Tile.GRASS;
 		case 140:
 			// all except south_east corner
 			return Tile.GRASS;
