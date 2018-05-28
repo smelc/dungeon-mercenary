@@ -76,62 +76,89 @@ public class TileMachine implements ITileMachine {
 
 	@Override
 	public void pushGrassNeighbors(int bits) {
-		push(getGrass(bits));
+		if (0 < bits)
+			push(getGrass(bits));
 	}
 
 	private Tile getGrass(int neighborsBits) {
 		switch (neighborsBits) {
 		case 1:
-			return Tile.GRASS_BORDER_EXCEPT_SOUTH;
+			return Tile.GRASS_BORDER_EXCEPT_NORTH;
 		case 4:
-			return Tile.GRASS_BORDER_SOUTH_EAST;
+			return Tile.GRASS_BORDER_EXCEPT_SOUTH;
 		case 5:
-			return Tile.GRASS_BORDER_NORTH_EAST;
+			return Tile.GRASS_BORDER_EAST_WEST;
 		case 9:
-			return Tile.GRASS_BORDER_EXCEPT_EAST;
-		case 13:
-			return Tile.GRASS_BORDER_NORTH_SOUTH;
-		case 20:
+			return Tile.GRASS_BORDER_EXCEPT_WEST;
+		case 10:
 			return Tile.GRASS_BORDER_SOUTH_EAST;
-		// return Tile.GRASS_BORDER_EXCEPT_NORTH_WEST;
-		case 29:
-			// (TILE-ENHANCEMENT) Fill all 4 corners except north_west
-			return Tile.GRASS_BORDER_EXCEPT_CORNERS;
-		case 34:
-			return Tile.GRASS_BORDER_SOUTH_WEST;
-		case 35:
-			return Tile.GRASS_BORDER_EXCEPT_NORTH_SOUTH_EAST;
-		case 41:
+		case 13:
 			return Tile.GRASS_BORDER_NORTH_EAST;
-		case 50:
-			// (TILE-ENHANCEMENT) SOUTH_EAST corner could be removed
-			return Tile.GRASS_BORDER_NORTH;
-		case 54:
-		case 55:
-			return Tile.GRASS_BORDER_SOUTH;
-		case 57:
+		case 14:
 			return Tile.GRASS_BORDER_EAST;
-		case 59:
+		case 16:
+			return Tile.GRASS_BORDER_EXCEPT_EAST;
+		case 17:
+			return Tile.GRASS_BORDER_SOUTH_WEST;
+		case 20:
 			return Tile.GRASS_BORDER_NORTH_WEST;
-		case 63:
-			return Tile.GRASS_BORDER_EXCEPT_CORNERS;
-		case 84:
+		case 25:
+			return Tile.GRASS_BORDER_NORTH_SOUTH;
+		case 26:
+			return Tile.GRASS_BORDER_EXCEPT_NORTH_EAST_WEST;
+		case 35:
+			return Tile.GRASS_BORDER_SOUTH_EAST;
+		case 51:
+			return Tile.GRASS_BORDER_SOUTH;
+		case 53:
+			return Tile.GRASS_BORDER_SOUTH_WEST;
+		case 55:
+			// both south corners and north_east corner should be carved
+			return Tile.GRASS;
+		case 57:
+			// south east corner should be carved
 			return Tile.GRASS_BORDER_WEST;
-		case 91:
-			// (TILE-ENHANCEMENT) ALL_EXCEPT_SOUTH_EAST;
-			return Tile.GRASS_BORDER_EXCEPT_CORNERS;
-		case 99:
+		case 62:
+			return Tile.GRASS_BORDER_NORTH_EAST;
+		case 63:
+			return Tile.GRASS_BORDER_EAST;
+		case 78:
+			// south east corner should be carved
 			return Tile.GRASS_BORDER_NORTH;
-		case 104:
-			// (TILE-ENHANCEMENT) ALL_EXCEPT_SOUTHWEST corner;
-			return Tile.GRASS_BORDER_EXCEPT_CORNERS;
-		case 115:
-			// (TILE-ENHANCEMENT) ALL_EXCEPT_NORTHEAST corner;
-			return Tile.GRASS_BORDER_EXCEPT_CORNERS;
-		case 124:
-			// (TILE-ENHANCEMENT) ALL_EXCEPT_NORTHWEST corner;
-			return Tile.GRASS_BORDER_EXCEPT_CORNERS;
+		case 84:
+			return Tile.GRASS_BORDER_NORTH_WEST;
+		case 87:
+			return Tile.GRASS_BORDER_SOUTH;
+		case 88:
+			return Tile.GRASS_BORDER_EAST;
+		case 91:
+			// all except both south corners
+			return Tile.GRASS;
+		case 93:
+			return Tile.GRASS_BORDER_NORTH;
+		case 94:
+			// both north corners as well as south west corner should be carved
+			return Tile.GRASS;
+		case 121:
+			return Tile.GRASS_BORDER_WEST;
 		case 140:
+			// all except south_east corner
+			return Tile.GRASS;
+		case 142:
+			return Tile.GRASS_BORDER_NORTH;
+		case 143:
+			// all except both north corners
+			return Tile.GRASS_BORDER_EXCEPT_CORNERS;
+		case 155:
+			// all except south_west corner
+			return Tile.GRASS;
+		case 168:
+			// all except north_east corner
+			return Tile.GRASS;
+		case 179:
+			// all except north_west corner
+			return Tile.GRASS;
+		case 204:
 			return Tile.GRASS;
 		default:
 			Global.errLog(Tags.RENDER, "Unexpected value of neighbors bits: " + neighborsBits);

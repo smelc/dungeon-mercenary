@@ -191,7 +191,7 @@ public class LevelMapService implements ILevelMapService {
 						 * neighboring tiles (reachable from the center) are also present.
 						 */
 						continue;
-					bits += (int) Math.pow(i, 2);
+					bits += (int) Math.pow(i + 1, 2);
 				}
 			}
 			switch (terrain) {
