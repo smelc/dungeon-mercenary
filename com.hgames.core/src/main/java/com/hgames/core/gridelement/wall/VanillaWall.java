@@ -126,6 +126,8 @@ public final class VanillaWall extends IMapCell.Wall {
 
 	private Tile getWallTile() {
 		switch (wallNeighborsBits) {
+		case 0:
+			return Tile.BOULDER;
 		case 1:
 			return Tile.WALL_BORDER_SOUTH_EAST_WEST;
 		case 2:
@@ -134,18 +136,49 @@ public final class VanillaWall extends IMapCell.Wall {
 			return Tile.WALL_BORDER_EAST_WEST;
 		case 4:
 			return Tile.WALL_BORDER_SOUTH_EAST;
-		case 21:
-			return Tile.WALL_BORDER_SOUTH_NORTHWEST_EAST;
+		case 8:
+			return Tile.WALL_BORDER_SOUTH_WEST;
+		case 9:
 		case 41:
 			return Tile.WALL_BORDER_SOUTH_NORTHEAST_WEST;
+		case 12:
+			return Tile.WALL_BORDER_SOUTH;
+		case 21:
+			return Tile.WALL_BORDER_SOUTH_NORTHWEST_EAST;
+		case 23:
+		case 71:
+			return Tile.WALL_BORDER_NORTHWEST_SOUTHWEST_EAST;
+		case 29:
+			return Tile.WALL_BORDER_SOUTH_NORTHEEAST_NORTHWEST;
+		case 61:
+		case 206:
+			return Tile.WALL_BORDER_SOUTH;
 		case 70:
 			return Tile.WALL_BORDER_NORTH_SOUTHWEST_EAST;
+		case 14:
+		case 63:
+		case 78:
+		case 142:
+			return Tile.WALL_BORDER_NORTH_SOUTHEAST_SOUTHWEST;
 		case 87:
+		case 171:
 			return Tile.WALL_BORDER_EAST_WEST;
 		case 95:
 			return Tile.WALL_BORDER_NORTHEAST_SOUTHWEST_WEST;
-		case 171:
-			return Tile.WALL_BORDER_EAST_WEST;
+		case 127:
+			return Tile.WALL_BORDER_NORTH_SOUTHEAST_WEST;
+		case 138:
+			return Tile.WALL_BORDER_NORTH_SOUTHEAST_WEST;
+		case 43:
+		case 139:
+			return Tile.WALL_BORDER_NORTHEAST_SOUTHWEST_WEST;
+		case 191:
+			return Tile.WALL_BORDER_NORTH_SOUTHWEST_EAST;
+		case 223:
+			return Tile.WALL_BORDER_SOUTH_NORTHEAST_WEST;
+		case 239:
+			return Tile.WALL_BORDER_SOUTH_NORTHWEST_EAST;
+		/* Tiles that are not visible except when omniscient */
 		case 255:
 			return Tile.BOULDER;
 		default:
