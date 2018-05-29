@@ -19,6 +19,7 @@ public final class VanillaWall extends IMapCell.Wall {
 
 	protected int bloodSpatter = 0;
 	protected int foregroundColor;
+	private int wallNeighborsBits = -1;
 
 	private static final long serialVersionUID = -2738408100720934907L;
 
@@ -62,6 +63,11 @@ public final class VanillaWall extends IMapCell.Wall {
 	}
 
 	@Override
+	public int getWallNeighborsBits() {
+		return wallNeighborsBits;
+	}
+
+	@Override
 	public void pushTiles(ITileMachine stack, IPixelsDrawingConfiguration cdc) {
 		stack.push(Tile.VANILLA_WALL);
 		stack.pushBloodSpatter(bloodSpatter);
@@ -79,6 +85,10 @@ public final class VanillaWall extends IMapCell.Wall {
 
 	public void setForegroundColor(int colorIdx) {
 		this.foregroundColor = colorIdx;
+	}
+
+	public void setWallNeighborsBits(int bits) {
+		this.wallNeighborsBits = bits;
 	}
 
 	@Override

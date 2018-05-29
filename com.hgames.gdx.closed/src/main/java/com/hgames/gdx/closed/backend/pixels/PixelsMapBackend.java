@@ -10,6 +10,7 @@ import com.badlogic.gdx.scenes.scene2d.Group;
 import com.badlogic.gdx.scenes.scene2d.Stage;
 import com.hgames.core.Global;
 import com.hgames.core.SizeManager;
+import com.hgames.core.Utils;
 import com.hgames.core.backend.tiles.Tile;
 import com.hgames.core.backend.tiles.TileStack;
 import com.hgames.core.grid.DrawOptions;
@@ -37,7 +38,8 @@ public class PixelsMapBackend implements FullMapBackend<Color> {
 	private Actor actor;
 	private Group mapGroup;
 
-	private static final boolean debug_neighbor_bits = false;
+	private static final boolean debug_grass_neighbor_bits = true;
+	private static final boolean debug_wall_neighbor_bits = false;
 
 	public PixelsMapBackend(GDXGame<?> game) {
 		this.game = game;
@@ -167,10 +169,7 @@ public class PixelsMapBackend implements FullMapBackend<Color> {
 		/* To avoid https://badlogicgames.com/forum/viewtopic.php?f=11&t=4672 */
 		batch.setColor(1, 1, 1, 1);
 
-		final Level<?, ?> level = game.getCurrentLevel();
-		final HAssetManager assetManager = game.gameScreen.getAssetManager();
-		final BitmapFont font = !debug_neighbor_bits ? null : assetManager.getSerifFont(tileHeight / 2, false);
-		final Coord lastBot = !debug_neighbor_bits ? null : level.getLastBotLeftCellMapDrawn();
+		final boolean debugNeighborsBits = debug_grass_neighbor_bits || debug_wall_neighbor_bits;
 
 		for (int x = 0; x < width; x++) {
 			for (int y = 0; y < height; y++) {
@@ -182,37 +181,56 @@ public class PixelsMapBackend implements FullMapBackend<Color> {
 				final float xdrawn = x * tileWidth;
 				assert 0 <= xdrawn;
 				final float ydrawn = ytop - (y * tileHeight) - tileHeight;
-				final float alpha = 0.5f; // / sz;
 				for (int i = 0; i < sz; i++) {
 					final Tile tile = theme.interpret(stack.get(i));
-					if (debug_neighbor_bits && !tile.name().contains("GRASS"))
-						continue;
-					if (debug_neighbor_bits)
-						batch.setColor(1, 1, 1, alpha);
+					if (debugNeighborsBits) {
+						if (debug_grass_neighbor_bits && !tile.name().contains("GRASS"))
+							continue;
+						if (debug_wall_neighbor_bits && !tile.name().contains("WALL"))
+							continue;
+						batch.setColor(1, 1, 1, 0.5f);
+					}
 					final TextureRegion region = tile2TextureRegion.getTextureRegion(tile);
 					batch.draw(region, xdrawn, ydrawn, tileWidth, tileHeight);
-					if (debug_neighbor_bits)
+					if (debugNeighborsBits)
 						batch.setColor(1, 1, 1, 1);
 				}
-				if (debug_neighbor_bits) {
-					// To draw atop a cell, draw at xdrawn, ytop - ydrawn
-					// (for example to debug neighbors bits)
-					final IMapCell mc = level.getMapCellAt(lastBot.translate(x, -y));
-					switch (mc.getMapCellKind()) {
-					case CHASM:
-						break;
-					case FLOOR:
-						final IMapCell.Floor floor = (IMapCell.Floor) mc;
-						final int bits = floor.getGrassNeighborsBits();
-						if (0 < bits)
-							font.draw(batch, String.valueOf(bits), xdrawn, (ytop - ydrawn));
-						break;
-					case WALL:
-						break;
-					}
-				}
+				if (debugNeighborsBits)
+					debugNeighbors(batch, tileHeight, x, y, ytop, xdrawn, ydrawn, debug_grass_neighbor_bits,
+							debug_wall_neighbor_bits);
+
 			}
 		}
+	}
+
+	private void debugNeighbors(Batch batch, float tileHeight, int x, int y, float ytop, float xdrawn, float ydrawn,
+			boolean grass, boolean wall) {
+		final HAssetManager assetManager = game.gameScreen.getAssetManager();
+		final BitmapFont font = assetManager.getSerifFont((int) (tileHeight / 2), false);
+		final Level<?, Color> level = game.getCurrentLevel();
+		final Coord lastBot = level.getLastBotLeftCellMapDrawn();
+		final IMapCell mc = level.getMapCellAt(lastBot.translate(x, -y));
+		switch (mc.getMapCellKind()) {
+		case CHASM:
+			return;
+		case FLOOR:
+			if (grass) {
+				final IMapCell.Floor floor = (IMapCell.Floor) mc;
+				final int bits = floor.getGrassNeighborsBits();
+				if (0 < bits)
+					font.draw(batch, String.valueOf(bits), xdrawn, (ytop - ydrawn));
+			}
+			return;
+		case WALL:
+			if (wall) {
+				final IMapCell.Wall w = (IMapCell.Wall) mc;
+				final int bits = w.getWallNeighborsBits();
+				if (0 < bits)
+					font.draw(batch, String.valueOf(bits), xdrawn, (ytop - ydrawn));
+			}
+			return;
+		}
+		throw Utils.newUnmatchedMapCellKind(mc);
 	}
 
 }

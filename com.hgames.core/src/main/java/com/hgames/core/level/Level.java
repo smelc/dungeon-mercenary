@@ -359,7 +359,7 @@ public final class Level<I extends ILevelIdentifier, T> extends SkeletalLevel<I,
 
 		assert invariant(levelInput.global);
 
-		mapService.computeGrassNeighbors();
+		mapService.computeNeighborsBits();
 	}
 
 	/**
@@ -1046,7 +1046,7 @@ public final class Level<I extends ILevelIdentifier, T> extends SkeletalLevel<I,
 		}
 
 		fovService.reinit(players);
-		mapService.computeGrassNeighbors();
+		mapService.computeNeighborsBits();
 	}
 
 	/**

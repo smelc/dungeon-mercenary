@@ -3,6 +3,7 @@ package com.hgames.core.gridelement;
 import com.hgames.core.ItemOrTrap;
 import com.hgames.core.Utils;
 import com.hgames.core.gridelement.IMapCell.Floor.FloorAttribute;
+import com.hgames.core.gridelement.IMapCell.Wall.WallKind;
 import com.hgames.core.gridelement.floor.FloorTerrain;
 import com.hgames.core.gridelement.floor.IDoor;
 import com.hgames.core.item.Item;
@@ -119,6 +120,20 @@ public class UnsafeMapCell {
 
 	public static boolean hasWalker(IMapCell mc) {
 		return getWalker(mc) != null;
+	}
+
+	public static boolean isWall(/* @Nullable */ IMapCell mc, WallKind wallk) {
+		if (mc == null)
+			return false;
+		switch (mc.getMapCellKind()) {
+		case CHASM:
+		case FLOOR:
+			return false;
+		case WALL:
+			final IMapCell.Wall wall = (IMapCell.Wall) mc;
+			return wall.getWallKind().equals(wallk);
+		}
+		throw Utils.newUnmatchedMapCellKind(mc);
 	}
 
 	public static boolean noBarrel(Level<?, ?> level, Zone zone) {

@@ -954,6 +954,11 @@ public interface IMapCell extends com.hgames.rhogue.grid.IMapCell, Serializable 
 
 		public abstract Wall.WallKind getWallKind();
 
+		/* Convenience implementation */
+		public int getWallNeighborsBits() {
+			return 0;
+		}
+
 		/**
 		 * Please do not call this method too much. Prefer dispatching on
 		 * {@link #getWallKind()} if you think this decision is deciding something that

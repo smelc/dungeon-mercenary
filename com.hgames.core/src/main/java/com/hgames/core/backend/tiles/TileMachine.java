@@ -110,6 +110,8 @@ public class TileMachine implements ITileMachine {
 			return Tile.GRASS_BORDER_EXCEPT_NORTH_EAST_WEST;
 		case 14:
 			return Tile.GRASS_BORDER_EXCEPT_SOUTH_EAST_WEST;
+		case 15:
+			return Tile.GRASS_BORDER_EXCEPT_CORNERS;
 		case 21:
 			return Tile.GRASS_BORDER_SOUTH_EAST;
 		case 23:
@@ -145,6 +147,9 @@ public class TileMachine implements ITileMachine {
 			return Tile.GRASS;
 		case 87:
 			return Tile.GRASS_BORDER_EAST;
+		case 95:
+			// east corners could be carved
+			return Tile.GRASS_BORDER_EXCEPT_CORNERS;
 		case 127:
 			// south east corner could be carved
 			return Tile.GRASS;
@@ -178,7 +183,7 @@ public class TileMachine implements ITileMachine {
 		case 255:
 			return Tile.GRASS;
 		default:
-			Global.errLog(Tags.RENDER, "Unexpected value of neighbors bits: " + neighborsBits);
+			Global.errLog(Tags.RENDER, "Unexpected value of grasss neighbors bits: " + neighborsBits);
 			return Tile.GRASS_BORDER_ALL;
 		}
 	}
