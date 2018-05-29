@@ -80,6 +80,49 @@ public class TileMachine implements ITileMachine {
 			push(getGrass(bits));
 	}
 
+	@Override
+	public void pushItem(Item item) {
+		switch (item.getItemKind()) {
+		case ARMOR:
+			push(getArmorTile((Armor) item));
+			return;
+		case BOMB:
+			push(getBombTile((Bomb) item));
+			return;
+		case MISC:
+			final MiscItem misc = (MiscItem) item;
+			switch (misc.getMiscItemKind()) {
+			case KEY:
+				push(Tile.KEY_GREY);
+			}
+			throw newUnmatchedISE(misc.getMiscItemKind());
+		case POTION:
+			push(getPotionTile((Potion) item));
+			return;
+		case RING:
+			push(getRingTile((Ring) item));
+			return;
+		case RUNIC:
+			/* (MISSING-TILE) */
+			push(Tile.STONE_PRECIOUS_GREY);
+			return;
+		case SHIELD:
+			push(getShieldTile((Shield) item));
+			return;
+		case SPELL:
+			push(getSpellTile((Spell) item));
+			return;
+		case WEAPON:
+			push(getWeaponTile((Weapon) item));
+			return;
+		}
+		throw Utils.newUnmatchedISE(item.getItemKind());
+	}
+
+	public void setCurrentStack(TileStack current) {
+		this.current = current;
+	}
+
 	private Tile getGrass(int neighborsBits) {
 		switch (neighborsBits) {
 		case 1:
@@ -186,49 +229,6 @@ public class TileMachine implements ITileMachine {
 			Global.errLog(Tags.RENDER, "Unexpected value of grasss neighbors bits: " + neighborsBits);
 			return Tile.GRASS_BORDER_ALL;
 		}
-	}
-
-	@Override
-	public void pushItem(Item item) {
-		switch (item.getItemKind()) {
-		case ARMOR:
-			push(getArmorTile((Armor) item));
-			return;
-		case BOMB:
-			push(getBombTile((Bomb) item));
-			return;
-		case MISC:
-			final MiscItem misc = (MiscItem) item;
-			switch (misc.getMiscItemKind()) {
-			case KEY:
-				push(Tile.KEY_GREY);
-			}
-			throw newUnmatchedISE(misc.getMiscItemKind());
-		case POTION:
-			push(getPotionTile((Potion) item));
-			return;
-		case RING:
-			push(getRingTile((Ring) item));
-			return;
-		case RUNIC:
-			/* (MISSING-TILE) */
-			push(Tile.STONE_PRECIOUS_GREY);
-			return;
-		case SHIELD:
-			push(getShieldTile((Shield) item));
-			return;
-		case SPELL:
-			push(getSpellTile((Spell) item));
-			return;
-		case WEAPON:
-			push(getWeaponTile((Weapon) item));
-			return;
-		}
-		throw Utils.newUnmatchedISE(item.getItemKind());
-	}
-
-	public void setCurrentStack(TileStack current) {
-		this.current = current;
 	}
 
 	private static Tile getArmorTile(Armor armor) {

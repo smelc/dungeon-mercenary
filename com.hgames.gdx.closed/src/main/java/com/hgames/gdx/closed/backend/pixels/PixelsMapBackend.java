@@ -38,8 +38,8 @@ public class PixelsMapBackend implements FullMapBackend<Color> {
 	private Actor actor;
 	private Group mapGroup;
 
-	private static final boolean debug_grass_neighbor_bits = true;
-	private static final boolean debug_wall_neighbor_bits = false;
+	private static final boolean debug_grass_neighbor_bits = false;
+	private static final boolean debug_wall_neighbor_bits = true;
 
 	public PixelsMapBackend(GDXGame<?> game) {
 		this.game = game;
@@ -183,13 +183,8 @@ public class PixelsMapBackend implements FullMapBackend<Color> {
 				final float ydrawn = ytop - (y * tileHeight) - tileHeight;
 				for (int i = 0; i < sz; i++) {
 					final Tile tile = theme.interpret(stack.get(i));
-					if (debugNeighborsBits) {
-						if (debug_grass_neighbor_bits && !tile.name().contains("GRASS"))
-							continue;
-						if (debug_wall_neighbor_bits && !tile.name().contains("WALL"))
-							continue;
+					if (debugNeighborsBits)
 						batch.setColor(1, 1, 1, 0.5f);
-					}
 					final TextureRegion region = tile2TextureRegion.getTextureRegion(tile);
 					batch.draw(region, xdrawn, ydrawn, tileWidth, tileHeight);
 					if (debugNeighborsBits)
