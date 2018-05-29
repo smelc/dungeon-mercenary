@@ -115,6 +115,8 @@ public class TileToTextureRegion {
 			return GDXUtils.createTexture(GDXUtils.newGreyColor(14));
 		case FOW:
 			return GDXUtils.createTexture(GDXUtils.newColor(0, 0, 0, 150));
+		case WALL_GREY:
+			return GDXUtils.createTexture(GDXUtils.newGreyColor(145));
 		/* Non-generated tiles */
 		case ALTAR:
 		case ARCH:
@@ -137,6 +139,7 @@ public class TileToTextureRegion {
 		case BOOK_BROWN:
 		case BOOK_GREY:
 		case BOOK_GREY_RED:
+		case BOULDER:
 		case BOULDER_GREY:
 		case BOUNTY_HUNTRESS:
 		case CHAOS_DOG:
@@ -273,6 +276,7 @@ public class TileToTextureRegion {
 		case VAMPIRE:
 		case VANILLA_WALL:
 			/* Unthemed walls */
+		case WALL:
 		case WALL_0:
 		case WALL_BORDER_SOUTH_WEST:
 		case WALL_BORDER_SOUTH:

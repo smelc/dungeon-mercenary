@@ -1,5 +1,6 @@
 package com.hgames.core.gridelement.wall;
 
+import com.hgames.core.Global;
 import com.hgames.core.backend.tiles.IPixelsDrawingConfiguration;
 import com.hgames.core.backend.tiles.ITileMachine;
 import com.hgames.core.backend.tiles.Tile;
@@ -10,6 +11,7 @@ import com.hgames.core.gridelement.CellDrawingConfiguration;
 import com.hgames.core.gridelement.IMapCell;
 import com.hgames.core.level.colors.ILevelColors;
 import com.hgames.core.monster.IGuardable;
+import com.hgames.rhogue.Tags;
 import com.hgames.rhogue.generation.map.DungeonSymbol;
 
 /**
@@ -69,7 +71,7 @@ public final class VanillaWall extends IMapCell.Wall {
 
 	@Override
 	public void pushTiles(ITileMachine stack, IPixelsDrawingConfiguration cdc) {
-		stack.push(Tile.VANILLA_WALL);
+		stack.push(getWallTile());
 		stack.pushBloodSpatter(bloodSpatter);
 	}
 
@@ -120,5 +122,35 @@ public final class VanillaWall extends IMapCell.Wall {
 	@Override
 	protected boolean canBeOmittedFromSave() {
 		return bloodSpatter == 0;
+	}
+
+	private Tile getWallTile() {
+		switch (wallNeighborsBits) {
+		case 1:
+			return Tile.WALL_BORDER_SOUTH_EAST_WEST;
+		case 2:
+			return Tile.WALL_BORDER_NORTH_EAST_WEST;
+		case 3:
+			return Tile.WALL_BORDER_EAST_WEST;
+		case 4:
+			return Tile.WALL_BORDER_SOUTH_EAST;
+		case 21:
+			return Tile.WALL_BORDER_SOUTH_NORTHWEST_EAST;
+		case 41:
+			return Tile.WALL_BORDER_SOUTH_NORTHEAST_WEST;
+		case 70:
+			return Tile.WALL_BORDER_NORTH_SOUTHWEST_EAST;
+		case 87:
+			return Tile.WALL_BORDER_EAST_WEST;
+		case 95:
+			return Tile.WALL_BORDER_NORTHEAST_SOUTHWEST_WEST;
+		case 171:
+			return Tile.WALL_BORDER_EAST_WEST;
+		case 255:
+			return Tile.BOULDER;
+		default:
+			Global.errLog(Tags.RENDER, "Unexpected value of wall neighbors bits: " + wallNeighborsBits);
+			return Tile.BOULDER;
+		}
 	}
 }

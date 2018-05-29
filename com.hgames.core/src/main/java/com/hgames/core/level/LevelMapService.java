@@ -190,6 +190,8 @@ public class LevelMapService implements ILevelMapService {
 		final Direction[] dirs = Directions.OUTWARDS_FOR_BITMASKING;
 		for (int i = 0; i < dirs.length; i++) {
 			final Direction dir = dirs[i];
+			if (dir.isDiagonal())
+				continue;
 			final IMapCell neighbor = level.getMapCellAt(c.translate(dir));
 			if (neighbor == null)
 				continue;

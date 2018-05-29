@@ -21,6 +21,9 @@ class PixelsTheme implements IPixelsTheme {
 		/* Theme dependent */
 		case FLOOR:
 			return Tile.FLOOR_GREY_VANILLA;
+		/* Boulders */
+		case BOULDER:
+			return Tile.BOULDER_GREY;
 		/* Grasses */
 		case GRASS:
 			return Tile.GRASS_GREEN;
@@ -84,6 +87,8 @@ class PixelsTheme implements IPixelsTheme {
 		/* Walls */
 		case VANILLA_WALL:
 			return Tile.BOULDER_GREY;
+		case WALL:
+			return Tile.WALL_GREY;
 		case WALL_0:
 			return Tile.WALL_GREY_0;
 		case WALL_BORDER_SOUTH_WEST:
@@ -251,6 +256,7 @@ class PixelsTheme implements IPixelsTheme {
 		case TORCH:
 		case VAMPIRE:
 			/* Grey walls */
+		case WALL_GREY:
 		case WALL_GREY_0:
 		case WALL_GREY_BORDER_SOUTH_WEST:
 		case WALL_GREY_BORDER_SOUTH:
