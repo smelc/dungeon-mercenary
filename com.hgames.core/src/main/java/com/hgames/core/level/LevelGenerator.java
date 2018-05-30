@@ -33,18 +33,17 @@ import squidpony.squidmath.IRNG;
  */
 public interface LevelGenerator<I extends ILevelIdentifier, T> extends Serializable {
 
-	public void reinit(HTitle<I> title, ITextMapsInAssetsLoader textMaploader, IRNG stable);
+	/**
+	 * @return For every altar kind, the number of altars of this kind that must be
+	 *         generated. Or null.
+	 */
+	public /* @Nullable */ EnumMultiset<Altar.AltarKind> getAltars();
 
-	/** A debug-only method */
-	public boolean isInitialized();
+	public BarrelKind getBarrelKind();
 
 	public ILevelBuildingInstructions getBuildingInstructions(HPool pool, I depth) throws UnbuildableLevel;
 
-	/**
-	 * @param depth
-	 * @return The configuration of a grid at {@code depth}.
-	 */
-	public IGridConfiguration getGridConfig(I depth);
+	public EnumMap<ForgeKind, Integer> getForges(I depth);
 
 	/**
 	 * @param depth
@@ -54,9 +53,9 @@ public interface LevelGenerator<I extends ILevelIdentifier, T> extends Serializa
 
 	/**
 	 * @param depth
-	 * @return How to generate monsters
+	 * @return The configuration of a grid at {@code depth}.
 	 */
-	public HMonstersGenerator<I> getMonsterGenerator();
+	public IGridConfiguration getGridConfig(I depth);
 
 	/**
 	 * @param depth
@@ -64,6 +63,47 @@ public interface LevelGenerator<I extends ILevelIdentifier, T> extends Serializa
 	 *         be ignored (global generator).
 	 */
 	public IItemGenerator<I> getItemGenerator(I depth);
+
+	/**
+	 * @param depth
+	 * @return How to generate monsters
+	 */
+	public HMonstersGenerator<I> getMonsterGenerator();
+
+	public int getNumberOfBarrelsSpots(I depth);
+
+	public int getNumberOfChests(I depth);
+
+	/**
+	 * @param depth
+	 * @return The number of closed doors
+	 */
+	public int getNumberOfClosedDoors(I depth);
+
+	/**
+	 * @param depth
+	 * @return The number of corpses initially buried in
+	 *         {@link com.hgames.core.gridelement.IMapCell.Floor} 's "below"
+	 *         location.
+	 */
+	public int getNumberOfCorpses(I depth);
+
+	/**
+	 * @return The approximate desired number of monsters at {@code depth}.
+	 */
+	public int getNumberOfMonsters(I depth);
+
+	public IQuestGenerator<I> getQuestGenerator();
+
+	public int getSizeOfPoisonousArea(I depth);
+
+	/**
+	 * @param depth
+	 * @return A freshly brewed list, or null
+	 */
+	public /* @Nullable */ ArrayList<SpecialRoomCreator<I, T>> getSpecialRoomCreators(I depth);
+
+	public List<Statue> getStableStatues(I depth);
 
 	/**
 	 * @return A number between {@code 0} (inclusive) and {@code 1} (inclusive),
@@ -78,43 +118,6 @@ public interface LevelGenerator<I extends ILevelIdentifier, T> extends Serializa
 	public double getTorchesRadius();
 
 	/**
-	 * @return The approximate desired number of monsters at {@code depth}.
-	 */
-	public int getNumberOfMonsters(I depth);
-
-	public int getNumberOfChests(I depth);
-
-	/**
-	 * @param depth
-	 * @return The number of corpses initially buried in
-	 *         {@link com.hgames.core.gridelement.IMapCell.Floor} 's "below"
-	 *         location.
-	 */
-	public int getNumberOfCorpses(I depth);
-
-	/**
-	 * @param depth
-	 * @return The number of closed doors
-	 */
-	public int getNumberOfClosedDoors(I depth);
-
-	public int getNumberOfBarrelsSpots(I depth);
-
-	public int getSizeOfPoisonousArea(I depth);
-
-	public BarrelKind getBarrelKind();
-
-	/**
-	 * @return For every altar kind, the number of altars of this kind that must be
-	 *         generated. Or null.
-	 */
-	public /* @Nullable */ EnumMultiset<Altar.AltarKind> getAltars();
-
-	public EnumMap<ForgeKind, Integer> getForges(I depth);
-
-	public List<Statue> getStableStatues(I depth);
-
-	/**
 	 * @param depth
 	 * @param mk
 	 * @return {@code true} if {@code mk} is considered dangerous at depth
@@ -123,12 +126,9 @@ public interface LevelGenerator<I extends ILevelIdentifier, T> extends Serializa
 	 */
 	public boolean isDangerous(I depth, MKind mk);
 
-	public IQuestGenerator<I> getQuestGenerator();
+	/** A debug-only method */
+	public boolean isInitialized();
 
-	/**
-	 * @param depth
-	 * @return A freshly brewed list, or null
-	 */
-	public /* @Nullable */ ArrayList<SpecialRoomCreator<I, T>> getSpecialRoomCreators(I depth);
+	public void reinit(HTitle<I> title, ITextMapsInAssetsLoader textMaploader, IRNG stable);
 
 }
