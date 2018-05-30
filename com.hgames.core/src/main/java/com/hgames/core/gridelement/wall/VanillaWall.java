@@ -138,18 +138,21 @@ public final class VanillaWall extends IMapCell.Wall {
 			return Tile.WALL_BORDER_SOUTH_EAST;
 		case 8:
 			return Tile.WALL_BORDER_SOUTH_WEST;
+		case 13:
+		case 29:
+		case 207:
+			return Tile.WALL_BORDER_SOUTH_NORTHEEAST_NORTHWEST;
 		case 9:
 		case 41:
 			return Tile.WALL_BORDER_SOUTH_NORTHEAST_WEST;
 		case 12:
 			return Tile.WALL_BORDER_SOUTH;
 		case 21:
+		case 45:
 			return Tile.WALL_BORDER_SOUTH_NORTHWEST_EAST;
 		case 23:
 		case 71:
 			return Tile.WALL_BORDER_NORTHWEST_SOUTHWEST_EAST;
-		case 29:
-			return Tile.WALL_BORDER_SOUTH_NORTHEEAST_NORTHWEST;
 		case 61:
 		case 206:
 			return Tile.WALL_BORDER_SOUTH;
@@ -160,6 +163,8 @@ public final class VanillaWall extends IMapCell.Wall {
 		case 78:
 		case 142:
 			return Tile.WALL_BORDER_NORTH_SOUTHEAST_SOUTHWEST;
+		case 159:
+			return Tile.WALL_BORDER_ALL_CARDINALS;
 		case 87:
 		case 171:
 			return Tile.WALL_BORDER_EAST_WEST;

@@ -132,7 +132,7 @@
   {"name":"wall_grey_border_north_southwest_east","file":"oryx_16bit_fantasy_world_trans.png","w":"24","h":"24","x":"432","y":"24"},
   {"name":"wall_grey_border_south_northeast_west","file":"oryx_16bit_fantasy_world_trans.png","w":"24","h":"24","x":"456","y":"24"},
   {"name":"wall_grey_border_south_northwest_east","file":"oryx_16bit_fantasy_world_trans.png","w":"24","h":"24","x":"480","y":"24"},
-  {"name":"wall_grey_border_southeast_southwest","file":"oryx_16bit_fantasy_world_trans.png","w":"24","h":"24","x":"504","y":"24"},
+  {"name":"wall_grey_border_all_cardinals","file":"oryx_16bit_fantasy_world_trans.png","w":"24","h":"24","x":"504","y":"24"},
   {"name":"wall_grey_border_north_southeast_southwest","file":"oryx_16bit_fantasy_world_trans.png","w":"24","h":"24","x":"528","y":"24"},
   {"name":"wall_grey_border_northwest_southwest_east","file":"oryx_16bit_fantasy_world_trans.png","w":"24","h":"24","x":"552","y":"24"},
   {"name":"wall_grey_border_northeast_southwest_west","file":"oryx_16bit_fantasy_world_trans.png","w":"24","h":"24","x":"576","y":"24"},

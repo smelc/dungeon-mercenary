@@ -39,7 +39,7 @@ public class PixelsMapBackend implements FullMapBackend<Color> {
 	private Group mapGroup;
 
 	private static final boolean debug_grass_neighbor_bits = false;
-	private static final boolean debug_wall_neighbor_bits = true;
+	private static final boolean debug_wall_neighbor_bits = false;
 
 	public PixelsMapBackend(GDXGame<?> game) {
 		this.game = game;

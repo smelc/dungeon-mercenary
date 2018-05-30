@@ -139,6 +139,8 @@ public class TileMachine implements ITileMachine {
 		case 6:
 			// south west corner could be carved
 			return Tile.GRASS_BORDER_NORTH_EAST;
+		case 7:
+			return Tile.GRASS_BORDER_EAST;
 		case 8:
 			return Tile.GRASS_BORDER_EXCEPT_EAST;
 		case 9:
