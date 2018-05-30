@@ -1588,7 +1588,7 @@ public final class Level<I extends ILevelIdentifier, T> extends SkeletalLevel<I,
 		final int height = getHeight();
 
 		final IMapCell[][] result = new IMapCell[width][height];
-		final int szwc = colorCenter.getLevelColors().getWalls(Layer.FG).size();
+		final short szwc = (short) colorCenter.getLevelColors().getWalls(Layer.FG).size();
 
 		final boolean genProcTorches = instructions.getTorches() == null;
 
@@ -1636,7 +1636,7 @@ public final class Level<I extends ILevelIdentifier, T> extends SkeletalLevel<I,
 						sk = last ? StairKind.ESCAPE : StairKind.DOWN;
 					} else
 						sk = null;
-					final IMapCell.Wall w = sk == null ? new VanillaWall(detail.nextInt(szwc)) : new Stair(sk);
+					final IMapCell.Wall w = sk == null ? new VanillaWall(detail.nextShort(szwc)) : new Stair(sk);
 					result[x][y] = w;
 					if (wallsEligibleForTorches != null
 							&& LightLevelPlacement.adjacentToOneIn(dungeon, x, y, torchesReqNeighbors))

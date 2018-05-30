@@ -1,9 +1,7 @@
 package com.hgames.core.gridelement.wall;
 
-import com.hgames.core.Global;
 import com.hgames.core.backend.tiles.IPixelsDrawingConfiguration;
 import com.hgames.core.backend.tiles.ITileMachine;
-import com.hgames.core.backend.tiles.Tile;
 import com.hgames.core.color.IBloodSpatterColorProvider;
 import com.hgames.core.color.IFGColorProvider;
 import com.hgames.core.grid.Constants;
@@ -11,7 +9,6 @@ import com.hgames.core.gridelement.CellDrawingConfiguration;
 import com.hgames.core.gridelement.IMapCell;
 import com.hgames.core.level.colors.ILevelColors;
 import com.hgames.core.monster.IGuardable;
-import com.hgames.rhogue.Tags;
 import com.hgames.rhogue.generation.map.DungeonSymbol;
 
 /**
@@ -19,9 +16,9 @@ import com.hgames.rhogue.generation.map.DungeonSymbol;
  */
 public final class VanillaWall extends IMapCell.Wall {
 
-	protected int bloodSpatter = 0;
-	protected int foregroundColor;
-	private int wallNeighborsBits = -1;
+	protected short bloodSpatter = 0;
+	protected short foregroundColor;
+	private short wallNeighborsBits = -1;
 
 	private static final long serialVersionUID = -2738408100720934907L;
 
@@ -31,7 +28,7 @@ public final class VanillaWall extends IMapCell.Wall {
 	 *            {@link ILevelColors#getWalls(com.hgames.core.level.colors.ILevelColors.Layer)}
 	 *            when given FG. 0 is always valid.
 	 */
-	public VanillaWall(int foregroundColor) {
+	public VanillaWall(short foregroundColor) {
 		this.foregroundColor = foregroundColor;
 	}
 
@@ -71,7 +68,7 @@ public final class VanillaWall extends IMapCell.Wall {
 
 	@Override
 	public void pushTiles(ITileMachine stack, IPixelsDrawingConfiguration cdc) {
-		stack.push(getWallTile());
+		stack.push(getWallTile(wallNeighborsBits));
 		stack.pushBloodSpatter(bloodSpatter);
 	}
 
@@ -85,11 +82,11 @@ public final class VanillaWall extends IMapCell.Wall {
 		bloodSpatter = increaseBloodSpatter0(bloodSpatter);
 	}
 
-	public void setForegroundColor(int colorIdx) {
+	public void setForegroundColor(short colorIdx) {
 		this.foregroundColor = colorIdx;
 	}
 
-	public void setWallNeighborsBits(int bits) {
+	public void setWallNeighborsBits(short bits) {
 		this.wallNeighborsBits = bits;
 	}
 
@@ -124,71 +121,4 @@ public final class VanillaWall extends IMapCell.Wall {
 		return bloodSpatter == 0;
 	}
 
-	private Tile getWallTile() {
-		switch (wallNeighborsBits) {
-		case 0:
-			return Tile.BOULDER;
-		case 1:
-			return Tile.WALL_BORDER_SOUTH_EAST_WEST;
-		case 2:
-			return Tile.WALL_BORDER_NORTH_EAST_WEST;
-		case 3:
-			return Tile.WALL_BORDER_EAST_WEST;
-		case 4:
-			return Tile.WALL_BORDER_SOUTH_EAST;
-		case 8:
-			return Tile.WALL_BORDER_SOUTH_WEST;
-		case 13:
-		case 29:
-		case 207:
-			return Tile.WALL_BORDER_SOUTH_NORTHEEAST_NORTHWEST;
-		case 9:
-		case 41:
-			return Tile.WALL_BORDER_SOUTH_NORTHEAST_WEST;
-		case 12:
-			return Tile.WALL_BORDER_SOUTH;
-		case 21:
-		case 45:
-			return Tile.WALL_BORDER_SOUTH_NORTHWEST_EAST;
-		case 23:
-		case 71:
-			return Tile.WALL_BORDER_NORTHWEST_SOUTHWEST_EAST;
-		case 61:
-		case 206:
-			return Tile.WALL_BORDER_SOUTH;
-		case 70:
-			return Tile.WALL_BORDER_NORTH_SOUTHWEST_EAST;
-		case 14:
-		case 63:
-		case 78:
-		case 142:
-			return Tile.WALL_BORDER_NORTH_SOUTHEAST_SOUTHWEST;
-		case 159:
-			return Tile.WALL_BORDER_ALL_CARDINALS;
-		case 87:
-		case 171:
-			return Tile.WALL_BORDER_EAST_WEST;
-		case 95:
-			return Tile.WALL_BORDER_NORTHEAST_SOUTHWEST_WEST;
-		case 127:
-			return Tile.WALL_BORDER_NORTH_SOUTHEAST_WEST;
-		case 138:
-			return Tile.WALL_BORDER_NORTH_SOUTHEAST_WEST;
-		case 43:
-		case 139:
-			return Tile.WALL_BORDER_NORTHEAST_SOUTHWEST_WEST;
-		case 191:
-			return Tile.WALL_BORDER_NORTH_SOUTHWEST_EAST;
-		case 223:
-			return Tile.WALL_BORDER_SOUTH_NORTHEAST_WEST;
-		case 239:
-			return Tile.WALL_BORDER_SOUTH_NORTHWEST_EAST;
-		/* Tiles that are not visible except when omniscient */
-		case 255:
-			return Tile.BOULDER;
-		default:
-			Global.errLog(Tags.RENDER, "Unexpected value of wall neighbors bits: " + wallNeighborsBits);
-			return Tile.BOULDER;
-		}
-	}
 }

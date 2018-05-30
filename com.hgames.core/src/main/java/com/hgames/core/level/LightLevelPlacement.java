@@ -962,12 +962,12 @@ public class LightLevelPlacement<I extends ILevelIdentifier> extends SkeletalPla
 					level.floors.remove(c);
 				final HColorCenter<?> hcc = level.colorCenter;
 				final ILevelColors<?> ilc = hcc == null ? null : hcc.getLevelColors();
-				final int color;
+				final short color;
 				if (ilc == null || detail == null)
 					color = 0;
 				else {
 					final List<?> walls = ilc.getWalls(Layer.FG);
-					color = walls == null ? 0 : detail.nextInt(walls.size());
+					color = (short) (walls == null ? 0 : detail.nextInt(walls.size()));
 				}
 				level.set(x, y, new VanillaWall(color));
 			}

@@ -293,7 +293,7 @@ public interface IMapCell extends com.hgames.rhogue.grid.IMapCell, Serializable 
 	 */
 	public final class Floor extends ChasmOrFloor implements IMapCell {
 
-		protected int bloodSpatter = 0;
+		protected short bloodSpatter = 0;
 
 		protected /* @Nullable */IAnimate buried;
 
@@ -907,8 +907,8 @@ public interface IMapCell extends com.hgames.rhogue.grid.IMapCell, Serializable 
 			return seenByPlayer;
 		}
 
-		protected final int increaseBloodSpatter0(int spatter) {
-			return spatter < 10 ? spatter + 1 : spatter;
+		protected final short increaseBloodSpatter0(short spatter) {
+			return spatter < 10 ? ((short) (spatter + 1)) : spatter;
 		}
 	}
 
@@ -971,6 +971,74 @@ public interface IMapCell extends com.hgames.rhogue.grid.IMapCell, Serializable 
 		/* Convenience implementation */
 		protected boolean canBeOmittedFromSave() {
 			return false;
+		}
+
+		protected Tile getWallTile(int wallNeighborsBits) {
+			switch (wallNeighborsBits) {
+			case 0:
+				return Tile.BOULDER;
+			case 1:
+				return Tile.WALL_BORDER_SOUTH_EAST_WEST;
+			case 2:
+				return Tile.WALL_BORDER_NORTH_EAST_WEST;
+			case 3:
+				return Tile.WALL_BORDER_EAST_WEST;
+			case 4:
+				return Tile.WALL_BORDER_SOUTH_EAST;
+			case 8:
+				return Tile.WALL_BORDER_SOUTH_WEST;
+			case 13:
+			case 29:
+			case 207:
+				return Tile.WALL_BORDER_SOUTH_NORTHEEAST_NORTHWEST;
+			case 9:
+			case 41:
+				return Tile.WALL_BORDER_SOUTH_NORTHEAST_WEST;
+			case 12:
+				return Tile.WALL_BORDER_SOUTH;
+			case 21:
+			case 45:
+				return Tile.WALL_BORDER_SOUTH_NORTHWEST_EAST;
+			case 23:
+			case 71:
+				return Tile.WALL_BORDER_NORTHWEST_SOUTHWEST_EAST;
+			case 61:
+			case 206:
+				return Tile.WALL_BORDER_SOUTH;
+			case 70:
+				return Tile.WALL_BORDER_NORTH_SOUTHWEST_EAST;
+			case 14:
+			case 63:
+			case 78:
+			case 142:
+				return Tile.WALL_BORDER_NORTH_SOUTHEAST_SOUTHWEST;
+			case 159:
+				return Tile.WALL_BORDER_ALL_CARDINALS;
+			case 87:
+			case 171:
+				return Tile.WALL_BORDER_EAST_WEST;
+			case 95:
+				return Tile.WALL_BORDER_NORTHEAST_SOUTHWEST_WEST;
+			case 127:
+				return Tile.WALL_BORDER_NORTH_SOUTHEAST_WEST;
+			case 138:
+				return Tile.WALL_BORDER_NORTH_SOUTHEAST_WEST;
+			case 43:
+			case 139:
+				return Tile.WALL_BORDER_NORTHEAST_SOUTHWEST_WEST;
+			case 191:
+				return Tile.WALL_BORDER_NORTH_SOUTHWEST_EAST;
+			case 223:
+				return Tile.WALL_BORDER_SOUTH_NORTHEAST_WEST;
+			case 239:
+				return Tile.WALL_BORDER_SOUTH_NORTHWEST_EAST;
+			/* Tiles that are not visible except when omniscient */
+			case 255:
+				return Tile.BOULDER;
+			default:
+				Global.errLog(Tags.RENDER, "Unexpected value of wall neighbors bits: " + wallNeighborsBits);
+				return Tile.BOULDER;
+			}
 		}
 
 		// FIXME CH Shouldn't this be writeObject ?

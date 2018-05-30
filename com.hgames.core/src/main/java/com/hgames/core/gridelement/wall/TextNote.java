@@ -31,7 +31,7 @@ public final class TextNote extends IMapCell.Wall implements Burnable, Wetable {
 
 	private final TextNoteAppearance appearance;
 
-	private int bloodSpatter;
+	private short bloodSpatter;
 	private final TextNoteType tnp;
 	private /* @Nullable */ UnreadableExplanation uexpl;
 

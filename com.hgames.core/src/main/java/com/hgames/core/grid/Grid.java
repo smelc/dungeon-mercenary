@@ -123,7 +123,7 @@ public final class Grid<T> extends SkeletalGrid {
 		for (int x = 0; x < width; x++) {
 			for (int y = 0; y < height; y++) {
 				if (map[x][y] == null) {
-					final int colorIdx = detail.nextInt(szwc);
+					final short colorIdx = (short) detail.nextInt(szwc);
 					map[x][y] = new VanillaWall(colorIdx);
 				}
 			}
@@ -403,7 +403,7 @@ public final class Grid<T> extends SkeletalGrid {
 			case WALL:
 				if (!dry)
 					/* Create a fresh cell */
-					set(x, y, isOnEdge(x, y) ? new VanillaWall(0) : new IMapCell.Floor(novelTerrain));
+					set(x, y, isOnEdge(x, y) ? new VanillaWall((short) 0) : new IMapCell.Floor(novelTerrain));
 				return true;
 			}
 			throw Utils.newUnmatchedMapCellKind(now);

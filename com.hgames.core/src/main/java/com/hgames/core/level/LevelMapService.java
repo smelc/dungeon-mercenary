@@ -273,7 +273,7 @@ public class LevelMapService implements ILevelMapService {
 			throw Utils.newUnmatchedMapCellKind(neighbor);
 		}
 
-		vanilla.setWallNeighborsBits(bits);
+		vanilla.setWallNeighborsBits((short) bits);
 	}
 
 	private AStarSearch getAStarSearch0(SearchMapsKind srk) {
