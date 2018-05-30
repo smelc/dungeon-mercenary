@@ -140,7 +140,7 @@ final class AssassinCorridorEventHandler<I extends ILevelIdentifier, T> extends 
 					protected void run0() {
 						final IMessages msgs = game.getMessages();
 						game.getMessageService().write(msgs.youHearAGrindingSoundAndSeeTheWallsBehindYou(true, true));
-						level.set(closest.x, closest.y, new VanillaWall((short) 0));
+						level.set(closest.x, closest.y, new VanillaWall((short) 0, false));
 					}
 
 					@Override

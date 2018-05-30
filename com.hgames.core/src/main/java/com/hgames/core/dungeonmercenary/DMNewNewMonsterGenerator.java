@@ -336,7 +336,7 @@ public class DMNewNewMonsterGenerator<I extends ILevelIdentifier> implements HMo
 		if (generator == null) {
 			Global.errLog(Tags.GENERATION, "No monster generator for depth " + depth);
 			// (UNSAFE-LID)
-			final IntegerLevelIdentifier correction = (IntegerLevelIdentifier) DMTitle.INSTANCE.getFirst();
+			final IntegerLevelIdentifier correction = DMTitle.INSTANCE.getFirst();
 			Global.errLog(Tags.GENERATION, "Instead using generator for depth " + correction);
 			return getGenerator(correction.getDepth().intValue(), exotic);
 		} else {

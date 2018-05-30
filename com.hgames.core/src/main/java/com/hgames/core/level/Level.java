@@ -263,7 +263,7 @@ public final class Level<I extends ILevelIdentifier, T> extends SkeletalLevel<I,
 		this.dungeon = dprepper.getDungeon();
 
 		this.grid = createNewMonsterLessGrid(levelInput.title, instructions, levelInput.ab, levelInput.global.pool,
-				stable, detail, config, dprepper, lg.getTorchDistribution(depth));
+				stable, detail, config, dprepper, lg);
 		assert grid.getWidth() == getWidth();
 		assert grid.getHeight() == getHeight();
 
@@ -1583,7 +1583,7 @@ public final class Level<I extends ILevelIdentifier, T> extends SkeletalLevel<I,
 	// FIXME CH Pass LevelInput ?
 	protected Grid<T> createNewMonsterLessGrid(HTitle<I> title, ILevelBuildingInstructions instructions,
 			ArrayBuilder<T> ab, HPool pool, IRNG rng, IRNG detail, IGridConfiguration config, DungeonPrepper gmap,
-			double torchDistribution) {
+			LevelGenerator<I, T> lg) {
 		final int width = getWidth();
 		final int height = getHeight();
 
@@ -1697,7 +1697,7 @@ public final class Level<I extends ILevelIdentifier, T> extends SkeletalLevel<I,
 		if (wallsEligibleForTorches != null) {
 			/* Torches are generated */
 			/* Place torches now */
-			double nbTorchs = wallsEligibleForTorches.size() * torchDistribution;
+			double nbTorchs = wallsEligibleForTorches.size() * lg.getTorchDistribution(identifier);
 
 			while (0 < nbTorchs) {
 				nbTorchs--;

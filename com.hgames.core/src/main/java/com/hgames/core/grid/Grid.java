@@ -114,7 +114,7 @@ public final class Grid<T> extends SkeletalGrid {
 		final int width = map.length;
 		final int height = width == 0 ? 0 : map[0].length;
 
-		final int szwc = hcc.getLevelColors().getWalls(Layer.FG).size();
+		final short szwc = (short) hcc.getLevelColors().getWalls(Layer.FG).size();
 
 		/*
 		 * We need to rebuild vanilla walls that were removed from the serialized form
@@ -123,8 +123,8 @@ public final class Grid<T> extends SkeletalGrid {
 		for (int x = 0; x < width; x++) {
 			for (int y = 0; y < height; y++) {
 				if (map[x][y] == null) {
-					final short colorIdx = (short) detail.nextInt(szwc);
-					map[x][y] = new VanillaWall(colorIdx);
+					final short colorIdx = detail.nextShort(szwc);
+					map[x][y] = new VanillaWall(colorIdx, false);
 				}
 			}
 		}
@@ -403,7 +403,7 @@ public final class Grid<T> extends SkeletalGrid {
 			case WALL:
 				if (!dry)
 					/* Create a fresh cell */
-					set(x, y, isOnEdge(x, y) ? new VanillaWall((short) 0) : new IMapCell.Floor(novelTerrain));
+					set(x, y, isOnEdge(x, y) ? new VanillaWall((short) 0, false) : new IMapCell.Floor(novelTerrain));
 				return true;
 			}
 			throw Utils.newUnmatchedMapCellKind(now);

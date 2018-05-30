@@ -275,7 +275,7 @@ public final class AsciiMapBackend implements FullMapBackend<Color> {
 		if (panel == null)
 			Global.errLog(Tags.RENDER, "Cannot honor put request on " + pkind);
 		else
-			panel.put(x, y, (Color) cl);
+			panel.put(x, y, cl);
 	}
 
 	@Override

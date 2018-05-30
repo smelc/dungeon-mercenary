@@ -643,7 +643,7 @@ public class DMLevelGenerator<I extends ILevelIdentifier, T> implements LevelGen
 	}
 
 	private LevelColorsBuilder getDMGridColors(IntegerLevelIdentifier depth_) {
-		final int depth = ((IntegerLevelIdentifier) depth_).getDepth().intValue();
+		final int depth = depth_.getDepth().intValue();
 
 		if (depth <= 4)
 			return new GreyCastleGridColors();

@@ -174,7 +174,7 @@ final class ClosingRoomTrapStepEffect<I extends ILevelIdentifier, T> extends Nop
 						return;
 					}
 					level.destroy(game.getDetailRNG(), DestroyKind.DOOR, x, y, null);
-					level.set(x, y, new VanillaWall((short) 0));
+					level.set(x, y, new VanillaWall((short) 0, false));
 					game.putAllOnScreen();
 				}
 			}
