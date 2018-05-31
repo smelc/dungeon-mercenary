@@ -118,6 +118,12 @@ public interface LevelGenerator<I extends ILevelIdentifier, T> extends Serializa
 	public double getTorchesRadius();
 
 	/**
+	 * @return The probability against which a wall is tainted (0 is rolled against
+	 *         this value, if the value is > 0).
+	 */
+	public int getWallTaintingProbability(I depth);
+
+	/**
 	 * @param depth
 	 * @param mk
 	 * @return {@code true} if {@code mk} is considered dangerous at depth

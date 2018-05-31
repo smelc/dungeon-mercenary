@@ -1350,7 +1350,7 @@ public class LevelPlacement<I extends ILevelIdentifier> extends LightLevelPlacem
 				return false;
 			else {
 				if (!dry)
-					level.set(c.x, c.y, new VanillaWall((short) 0));
+					level.set(c.x, c.y, new VanillaWall((short) 0, false));
 				return true;
 			}
 		case WALL:

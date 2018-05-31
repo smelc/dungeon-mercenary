@@ -427,6 +427,11 @@ public class DMLevelGenerator<I extends ILevelIdentifier, T> implements LevelGen
 	}
 
 	@Override
+	public int getWallTaintingProbability(I depth) {
+		return 2;
+	}
+
+	@Override
 	public boolean isDangerous(I depth_, MKind mk) {
 		switch (title.getKind()) {
 		case DM:

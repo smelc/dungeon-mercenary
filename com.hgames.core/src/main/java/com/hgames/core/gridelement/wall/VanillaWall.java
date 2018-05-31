@@ -2,6 +2,7 @@ package com.hgames.core.gridelement.wall;
 
 import com.hgames.core.backend.tiles.IPixelsDrawingConfiguration;
 import com.hgames.core.backend.tiles.ITileMachine;
+import com.hgames.core.backend.tiles.Tile;
 import com.hgames.core.color.IBloodSpatterColorProvider;
 import com.hgames.core.color.IFGColorProvider;
 import com.hgames.core.grid.Constants;
@@ -76,7 +77,8 @@ public final class VanillaWall extends IMapCell.Wall {
 
 	@Override
 	public void pushTiles(ITileMachine stack, IPixelsDrawingConfiguration cdc) {
-		stack.push(getWallTile(wallNeighborsBits));
+		final Tile base = getWallTile(wallNeighborsBits);
+		stack.push(tainted ? base.taint() : base);
 		stack.pushBloodSpatter(bloodSpatter);
 	}
 

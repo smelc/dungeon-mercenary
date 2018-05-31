@@ -1599,6 +1599,8 @@ public final class Level<I extends ILevelIdentifier, T> extends SkeletalLevel<I,
 		torchesReqNeighbors.add(DungeonSymbol.FLOOR);
 		torchesReqNeighbors.add(DungeonSymbol.GRASS);
 
+		final int wallTaintingProbability = lg.getWallTaintingProbability(identifier);
+
 		for (int x = 0; x < width; x++) {
 			for (int y = 0; y < height; y++) {
 				final DungeonSymbol rms = dungeon.getSymbol(x, y);
@@ -1636,7 +1638,8 @@ public final class Level<I extends ILevelIdentifier, T> extends SkeletalLevel<I,
 						sk = last ? StairKind.ESCAPE : StairKind.DOWN;
 					} else
 						sk = null;
-					final IMapCell.Wall w = sk == null ? new VanillaWall(detail.nextShort(szwc)) : new Stair(sk);
+					final boolean taint = 0 < wallTaintingProbability && detail.nextInt(wallTaintingProbability) == 0;
+					final IMapCell.Wall w = sk == null ? new VanillaWall(detail.nextShort(szwc), taint) : new Stair(sk);
 					result[x][y] = w;
 					if (wallsEligibleForTorches != null
 							&& LightLevelPlacement.adjacentToOneIn(dungeon, x, y, torchesReqNeighbors))
