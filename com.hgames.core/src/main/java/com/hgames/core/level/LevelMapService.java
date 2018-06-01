@@ -1,6 +1,7 @@
 package com.hgames.core.level;
 
 import java.util.Collections;
+import java.util.EnumSet;
 import java.util.Queue;
 import java.util.Set;
 
@@ -12,7 +13,6 @@ import com.hgames.core.gridelement.IMapCell;
 import com.hgames.core.gridelement.IMapCell.Wall.WallKind;
 import com.hgames.core.gridelement.UnsafeMapCell;
 import com.hgames.core.gridelement.floor.FloorTerrain;
-import com.hgames.core.gridelement.wall.VanillaWall;
 import com.hgames.core.level.SearchMaps.SearchMapsKind;
 import com.hgames.core.monster.MoverKind;
 import com.hgames.lib.Exceptions;
@@ -61,10 +61,15 @@ public class LevelMapService implements ILevelMapService {
 	public void computeNeighborsBits() {
 		final int width = level.getWidth();
 		final int height = level.getHeight();
+		final EnumSet<WallKind> autotiledWalls = EnumSet.noneOf(WallKind.class);
+		for (WallKind wk : WallKind.values()) {
+			if (wk.isAutotiled())
+				autotiledWalls.add(wk);
+		}
 		for (int x = 0; x < width; x++) {
 			for (int y = 0; y < height; y++) {
 				final Coord c = Coord.get(x, y);
-				computeNeighborsBits(level.getMapCellAt(c), c);
+				computeNeighborsBits(autotiledWalls, level.getMapCellAt(c), c);
 			}
 		}
 	}
@@ -163,7 +168,7 @@ public class LevelMapService implements ILevelMapService {
 			groundMap.update(x, y, rms);
 	}
 
-	protected void computeNeighborsBits(IMapCell mc, Coord c) {
+	protected void computeNeighborsBits(EnumSet<WallKind> autotiledWalls, IMapCell mc, Coord c) {
 		if (mc == null) {
 			assert false;
 			return;
@@ -174,7 +179,7 @@ public class LevelMapService implements ILevelMapService {
 			return;
 		case WALL:
 			final IMapCell.Wall wall = (IMapCell.Wall) mc;
-			computeWallNeighborsBits(wall, c);
+			computeWallNeighborsBits(autotiledWalls, wall, c);
 			return;
 		case FLOOR:
 			final IMapCell.Floor floor = (IMapCell.Floor) mc;
@@ -211,24 +216,10 @@ public class LevelMapService implements ILevelMapService {
 		mc.setGrassNeighborsBits(bits);
 	}
 
-	private void computeWallNeighborsBits(IMapCell.Wall wall, Coord c) {
-		switch (wall.getWallKind()) {
-		case ALTAR:
-		case BOOKSHELF:
-		case CHEST:
-		case FORGE:
-		case ITEM_ON_RACK:
-		case STAIR:
-		case STATUE:
-		case TEXT_NOTE:
-		case TORCH:
-			/* Nothing to do */
+	private void computeWallNeighborsBits(EnumSet<WallKind> autotiledWalls, IMapCell.Wall wall, Coord c) {
+		final WallKind wk = wall.getWallKind();
+		if (!autotiledWalls.contains(wk))
 			return;
-		case VANILLA:
-			break;
-		}
-
-		final VanillaWall vanilla = (VanillaWall) wall;
 
 		int bits = 0;
 		final Direction[] dirs = Directions.OUTWARDS_FOR_BITMASKING;
@@ -243,37 +234,24 @@ public class LevelMapService implements ILevelMapService {
 				continue;
 			case WALL:
 				final IMapCell.Wall nwall = (IMapCell.Wall) neighbor;
-				switch (nwall.getWallKind()) {
-				case ALTAR:
-				case BOOKSHELF:
-				case CHEST:
-				case FORGE:
-				case ITEM_ON_RACK:
-				case STAIR:
-				case STATUE:
-				case TEXT_NOTE:
-				case TORCH:
-					/* Doesn't count */
+				if (!nwall.getWallKind().isAutotiled())
 					continue;
-				case VANILLA:
-					if (dir.isDiagonal()
-							&& (!UnsafeMapCell.isWall(level.getTranslatedMapCell(c, dir.clockwise()), WallKind.VANILLA)
-									|| !UnsafeMapCell.isWall(level.getTranslatedMapCell(c, dir.counterClockwise()),
-											WallKind.VANILLA)))
-						/*
-						 * Extra check to diminish number of possibilities. Only considered if
-						 * neighboring tiles (reachable from the center) are also present.
-						 */
-						continue;
-					bits += (int) Math.pow(2, i);
+				if (dir.isDiagonal()
+						&& (!UnsafeMapCell.isWall(level.getTranslatedMapCell(c, dir.clockwise()), autotiledWalls)
+								|| !UnsafeMapCell.isWall(level.getTranslatedMapCell(c, dir.counterClockwise()),
+										autotiledWalls)))
+					/*
+					 * Extra check to diminish number of possibilities. Only considered if
+					 * neighboring tiles (reachable from the center) are also present.
+					 */
 					continue;
-				}
-				throw Utils.newUnmatchedMapCellKind(nwall);
+				bits += (int) Math.pow(2, i);
+				continue;
 			}
 			throw Utils.newUnmatchedMapCellKind(neighbor);
 		}
 
-		vanilla.setWallNeighborsBits((short) bits);
+		wall.setWallNeighborsBits((short) bits);
 	}
 
 	private AStarSearch getAStarSearch0(SearchMapsKind srk) {

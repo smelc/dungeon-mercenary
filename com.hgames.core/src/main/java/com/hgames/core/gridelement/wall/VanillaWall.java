@@ -20,7 +20,6 @@ public final class VanillaWall extends IMapCell.Wall {
 	protected short bloodSpatter = 0;
 	protected short foregroundColor;
 	protected boolean tainted;
-	private short wallNeighborsBits = -1;
 
 	private static final long serialVersionUID = -2738408100720934907L;
 
@@ -66,18 +65,13 @@ public final class VanillaWall extends IMapCell.Wall {
 		return Constants.WALL;
 	}
 
-	@Override
-	public int getWallNeighborsBits() {
-		return wallNeighborsBits;
-	}
-
 	public boolean isTainted() {
 		return tainted;
 	}
 
 	@Override
 	public void pushTiles(ITileMachine stack, IPixelsDrawingConfiguration cdc) {
-		final Tile base = getWallTile(wallNeighborsBits);
+		final Tile base = getWallTile();
 		stack.push(tainted ? base.taint() : base);
 		stack.pushBloodSpatter(bloodSpatter);
 	}
@@ -94,10 +88,6 @@ public final class VanillaWall extends IMapCell.Wall {
 
 	public void setForegroundColor(short colorIdx) {
 		this.foregroundColor = colorIdx;
-	}
-
-	public void setWallNeighborsBits(short bits) {
-		this.wallNeighborsBits = bits;
 	}
 
 	@Override

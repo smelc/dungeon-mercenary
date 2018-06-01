@@ -1,5 +1,7 @@
 package com.hgames.core.gridelement;
 
+import java.util.Collection;
+
 import com.hgames.core.ItemOrTrap;
 import com.hgames.core.Utils;
 import com.hgames.core.gridelement.IMapCell.Floor.FloorAttribute;
@@ -132,6 +134,20 @@ public class UnsafeMapCell {
 		case WALL:
 			final IMapCell.Wall wall = (IMapCell.Wall) mc;
 			return wall.getWallKind().equals(wallk);
+		}
+		throw Utils.newUnmatchedMapCellKind(mc);
+	}
+
+	public static boolean isWall(/* @Nullable */ IMapCell mc, /* @Nullable */ Collection<WallKind> kinds) {
+		if (mc == null || kinds == null)
+			return false;
+		switch (mc.getMapCellKind()) {
+		case CHASM:
+		case FLOOR:
+			return false;
+		case WALL:
+			final IMapCell.Wall wall = (IMapCell.Wall) mc;
+			return kinds.contains(wall.getWallKind());
 		}
 		throw Utils.newUnmatchedMapCellKind(mc);
 	}

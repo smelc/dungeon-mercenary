@@ -47,14 +47,14 @@ public final class ItemOnRack extends ItemOnWall {
 	}
 
 	@Override
-	public void pushTiles(ITileMachine stack, IPixelsDrawingConfiguration cdc) {
-		stack.push(Tile.VANILLA_WALL);
-		stack.push(Tile.RACK_SWORD);
+	public WallKind getWallKind() {
+		return WallKind.ITEM_ON_RACK;
 	}
 
 	@Override
-	public WallKind getWallKind() {
-		return WallKind.ITEM_ON_RACK;
+	public void pushTiles(ITileMachine stack, IPixelsDrawingConfiguration cdc) {
+		stack.push(getWallTile());
+		stack.push(Tile.RACK_SWORD);
 	}
 
 	@Override

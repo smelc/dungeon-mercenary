@@ -34,6 +34,7 @@ import com.hgames.core.level.specialroom.poisonous.PoisonousAreaKind;
 import com.hgames.core.monster.IGuardable;
 import com.hgames.core.monster.MoverKind;
 import com.hgames.core.team.Team;
+import com.hgames.lib.Exceptions;
 import com.hgames.rhogue.Tags;
 import com.hgames.rhogue.generation.map.DungeonSymbol;
 
@@ -73,6 +74,9 @@ public interface IMapCell extends com.hgames.rhogue.grid.IMapCell, Serializable 
 
 	public MapCellKind getMapCellKind();
 
+	/** A blood spatter is in-between 0 (inclusive) and 10 (inclusive). */
+	public void increaseBloodSpatter();
+
 	/**
 	 * Remember that implementations do not need to push the fog of war, the caller
 	 * will do it.
@@ -82,9 +86,6 @@ public interface IMapCell extends com.hgames.rhogue.grid.IMapCell, Serializable 
 	 * @param cdc
 	 */
 	public void pushTiles(ITileMachine stack, IPixelsDrawingConfiguration cdc);
-
-	/** A blood spatter is in-between 0 (inclusive) and 10 (inclusive). */
-	public void increaseBloodSpatter();
 
 	/**
 	 * Records that this cell has been seen by players.
@@ -201,15 +202,15 @@ public interface IMapCell extends com.hgames.rhogue.grid.IMapCell, Serializable 
 		}
 
 		@Override
+		public void increaseBloodSpatter() {
+			/* Nothing to do */
+		}
+
+		@Override
 		public void pushTiles(ITileMachine stack, IPixelsDrawingConfiguration cdc) {
 			stack.push(Tile.CHASM);
 			if (walker != null && !cdc.getFogOfWar() && !cdc.ignoresWalker())
 				stack.pushAnimate(walker);
-		}
-
-		@Override
-		public void increaseBloodSpatter() {
-			/* Nothing to do */
 		}
 
 		@Override
@@ -303,9 +304,9 @@ public interface IMapCell extends com.hgames.rhogue.grid.IMapCell, Serializable 
 
 		protected /* @Nullable */ PoisonousAreaKind passiveTrap;
 
-		private /* @Nullable */FloorTerrain lop;
-
 		private transient int grassNeighborsBits = -1;
+
+		private /* @Nullable */FloorTerrain lop;
 
 		private static final long serialVersionUID = 1000071855593756546L;
 
@@ -523,48 +524,6 @@ public interface IMapCell extends com.hgames.rhogue.grid.IMapCell, Serializable 
 			return onFloor;
 		}
 
-		@Override
-		public void pushTiles(ITileMachine stack, IPixelsDrawingConfiguration cdc) {
-			stack.push(Tile.FLOOR);
-			if (lop != null) {
-				switch (lop.kind) {
-				case GRASS:
-					stack.pushGrassNeighbors(grassNeighborsBits);
-					break;
-				case BENCH:
-				case CHASM_NEIGHBOR:
-				case DEEP_WATER:
-				case GRAVAS:
-				case HIGH_GRASS:
-				case LAVA:
-				case MUD:
-				case SHALLOW_WATER:
-				case TOMB:
-					lop.pushTiles(stack);
-					break;
-				}
-			}
-			stack.pushBloodSpatter(bloodSpatter);
-			if (onFloor != null) {
-				if (onFloor.isItem())
-					stack.pushItem((Item) onFloor);
-				else
-					throw Utils.newImplementMeISE();
-			}
-			if (feature != null) {
-				switch (feature.getFloorFeatureKind()) {
-				case BARREL:
-					stack.push(Tile.BARREL);
-					break;
-				case DOOR:
-					stack.push(Tile.DOOR_OPENABLE);
-					break;
-				}
-			}
-			if (walker != null && !cdc.getFogOfWar() && !cdc.ignoresWalker() && !cdc.getFogOfWar())
-				stack.pushAnimate(walker);
-		}
-
 		public boolean hasAnyAttribute() {
 			for (FloorAttribute fa : FloorAttribute.values()) {
 				if (hasAttribute(fa))
@@ -606,6 +565,48 @@ public interface IMapCell extends com.hgames.rhogue.grid.IMapCell, Serializable 
 		@Override
 		public final void increaseBloodSpatter() {
 			bloodSpatter = increaseBloodSpatter0(bloodSpatter);
+		}
+
+		@Override
+		public void pushTiles(ITileMachine stack, IPixelsDrawingConfiguration cdc) {
+			stack.push(Tile.FLOOR);
+			if (lop != null) {
+				switch (lop.kind) {
+				case GRASS:
+					stack.pushGrassNeighbors(grassNeighborsBits);
+					break;
+				case BENCH:
+				case CHASM_NEIGHBOR:
+				case DEEP_WATER:
+				case GRAVAS:
+				case HIGH_GRASS:
+				case LAVA:
+				case MUD:
+				case SHALLOW_WATER:
+				case TOMB:
+					lop.pushTiles(stack);
+					break;
+				}
+			}
+			stack.pushBloodSpatter(bloodSpatter);
+			if (onFloor != null) {
+				if (onFloor.isItem())
+					stack.pushItem((Item) onFloor);
+				else
+					throw Utils.newImplementMeISE();
+			}
+			if (feature != null) {
+				switch (feature.getFloorFeatureKind()) {
+				case BARREL:
+					stack.push(Tile.BARREL);
+					break;
+				case DOOR:
+					stack.push(Tile.DOOR_OPENABLE);
+					break;
+				}
+			}
+			if (walker != null && !cdc.getFogOfWar() && !cdc.ignoresWalker() && !cdc.getFogOfWar())
+				stack.pushAnimate(walker);
 		}
 
 		/**
@@ -925,6 +926,8 @@ public interface IMapCell extends com.hgames.rhogue.grid.IMapCell, Serializable 
 	public static abstract class Wall extends Skeleton
 			implements IMapCell, Fiddled, IFGColorProvider, Serializable, InRightPartElement {
 
+		protected short wallNeighborsBits = -1;
+
 		private static final long serialVersionUID = 2734028008770593149L;
 
 		@Override
@@ -954,9 +957,26 @@ public interface IMapCell extends com.hgames.rhogue.grid.IMapCell, Serializable 
 
 		public abstract Wall.WallKind getWallKind();
 
-		/* Convenience implementation */
-		public int getWallNeighborsBits() {
-			return 0;
+		public final int getWallNeighborsBits() {
+			return wallNeighborsBits;
+		}
+
+		public final boolean isAutoTiled() {
+			switch (getWallKind()) {
+			case ALTAR:
+			case BOOKSHELF:
+			case CHEST:
+			case FORGE:
+			case STAIR:
+			case STATUE:
+				return false;
+			case ITEM_ON_RACK:
+			case TEXT_NOTE:
+			case TORCH:
+			case VANILLA:
+				return true;
+			}
+			throw Exceptions.newUnmatchedISE(getWallKind());
 		}
 
 		/**
@@ -968,12 +988,18 @@ public interface IMapCell extends com.hgames.rhogue.grid.IMapCell, Serializable 
 			return getWallKind() == WallKind.VANILLA;
 		}
 
+		public final void setWallNeighborsBits(short bits) {
+			assert isAutoTiled();
+			this.wallNeighborsBits = bits;
+		}
+
 		/* Convenience implementation */
 		protected boolean canBeOmittedFromSave() {
 			return false;
 		}
 
-		protected Tile getWallTile(int wallNeighborsBits) {
+		protected Tile getWallTile() {
+			assert isAutoTiled();
 			switch (wallNeighborsBits) {
 			case 0:
 				return Tile.BOULDER;
@@ -1022,6 +1048,7 @@ public interface IMapCell extends com.hgames.rhogue.grid.IMapCell, Serializable 
 			case 87:
 			case 171:
 				return Tile.WALL_BORDER_EAST_WEST;
+			case 11:
 			case 95:
 				return Tile.WALL_BORDER_NORTHEAST_SOUTHWEST_WEST;
 			case 127:
@@ -1062,6 +1089,24 @@ public interface IMapCell extends com.hgames.rhogue.grid.IMapCell, Serializable 
 			TEXT_NOTE, TORCH,
 			/** A classical wall */
 			VANILLA;
+
+			public boolean isAutotiled() {
+				switch (this) {
+				case ALTAR:
+				case BOOKSHELF:
+				case CHEST:
+				case FORGE:
+				case STAIR:
+				case STATUE:
+					return false;
+				case ITEM_ON_RACK:
+				case TEXT_NOTE:
+				case TORCH:
+				case VANILLA:
+					return true;
+				}
+				throw Exceptions.newUnmatchedISE(this);
+			}
 		}
 
 	}

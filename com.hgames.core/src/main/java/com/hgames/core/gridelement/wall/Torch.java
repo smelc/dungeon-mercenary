@@ -49,13 +49,6 @@ public final class Torch extends Wall {
 	}
 
 	@Override
-	public void pushTiles(ITileMachine stack, IPixelsDrawingConfiguration cdc) {
-		stack.push(Tile.TORCH);
-		stack.push(Tile.VANILLA_WALL);
-
-	}
-
-	@Override
 	public Wall.WallKind getWallKind() {
 		return Wall.WallKind.TORCH;
 	}
@@ -70,6 +63,12 @@ public final class Torch extends Wall {
 	 */
 	public boolean isLit() {
 		return isLit;
+	}
+
+	@Override
+	public void pushTiles(ITileMachine stack, IPixelsDrawingConfiguration cdc) {
+		stack.push(getWallTile());
+		stack.push(Tile.TORCH);
 	}
 
 	public void setLit(boolean b) {

@@ -4,7 +4,6 @@ import java.io.Serializable;
 
 import com.hgames.core.backend.tiles.IPixelsDrawingConfiguration;
 import com.hgames.core.backend.tiles.ITileMachine;
-import com.hgames.core.backend.tiles.Tile;
 import com.hgames.core.color.BurntColorProvider;
 import com.hgames.core.color.IBloodSpatterColorProvider;
 import com.hgames.core.color.IFGColorProvider;
@@ -100,7 +99,7 @@ public final class TextNote extends IMapCell.Wall implements Burnable, Wetable {
 
 	@Override
 	public void pushTiles(ITileMachine stack, IPixelsDrawingConfiguration cdc) {
-		stack.push(Tile.VANILLA_WALL);
+		stack.push(getWallTile());
 		// (MISSING-TILE) coz note isn't honored
 	}
 
