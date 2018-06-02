@@ -697,7 +697,7 @@ public abstract class SkeletalInventory implements IInventory {
 			if (armors != null) {
 				for (Armor i : armors) {
 					if (i != null && !isWorn(i))
-						result.add(new InventoryItemDisplay<IColor>(i, ip.presentIColor(i, 1)));
+						result.add(new InventoryItemDisplay<IColor>(i, ip.presentIColor(i, 1, true)));
 				}
 			}
 		}
@@ -707,7 +707,7 @@ public abstract class SkeletalInventory implements IInventory {
 			if (shields != null) {
 				for (Item i : shields) {
 					if (i != null && !isEquipped(i))
-						result.add(new InventoryItemDisplay<IColor>(i, ip.presentIColor(i, 1)));
+						result.add(new InventoryItemDisplay<IColor>(i, ip.presentIColor(i, 1, true)));
 				}
 			}
 		}
@@ -717,7 +717,7 @@ public abstract class SkeletalInventory implements IInventory {
 			if (rings != null) {
 				for (Ring i : rings) {
 					if (i != null && !isOnFinger(i))
-						result.add(new InventoryItemDisplay<IColor>(i, ip.presentIColor(i, 1)));
+						result.add(new InventoryItemDisplay<IColor>(i, ip.presentIColor(i, 1, true)));
 				}
 			}
 		}
@@ -727,7 +727,7 @@ public abstract class SkeletalInventory implements IInventory {
 			if (spells != null) {
 				for (Spell s : spells) {
 					if (s != null)
-						result.add(new InventoryItemDisplay<IColor>(s, ip.presentIColor(s, 1)));
+						result.add(new InventoryItemDisplay<IColor>(s, ip.presentIColor(s, 1, true)));
 				}
 			}
 		}
@@ -740,7 +740,7 @@ public abstract class SkeletalInventory implements IInventory {
 					final int q = runics == null ? 0 : runics.count(k);
 					if (0 < q) {
 						final Item i = q == 1 ? IRunic.Util.getReadOnlyLevel1(k) : new IRunic.Impl(q, k);
-						result.add(new InventoryItemDisplay<IColor>(i, ip.presentIColor(i, q)));
+						result.add(new InventoryItemDisplay<IColor>(i, ip.presentIColor(i, q, true)));
 					}
 				}
 			}
@@ -756,7 +756,7 @@ public abstract class SkeletalInventory implements IInventory {
 					final int c = count(k);
 					if (0 < c) {
 						Item i = Bombs.getReadOnly(k);
-						result.add(new InventoryItemDisplay<IColor>(i, ip.presentIColor(i, c)));
+						result.add(new InventoryItemDisplay<IColor>(i, ip.presentIColor(i, c, true)));
 					}
 				}
 			}
@@ -769,7 +769,7 @@ public abstract class SkeletalInventory implements IInventory {
 				for (Potion k : Potion.values()) {
 					final int c = count(k);
 					if (0 < c)
-						result.add(new InventoryItemDisplay<IColor>(k, ip.presentIColor(k, c)));
+						result.add(new InventoryItemDisplay<IColor>(k, ip.presentIColor(k, c, true)));
 				}
 			}
 		}
@@ -780,7 +780,7 @@ public abstract class SkeletalInventory implements IInventory {
 				final int nbm = miscs.size();
 				for (int i = 0; i < nbm; i++) {
 					final MiscItem mi = miscs.get(i);
-					result.add(new InventoryItemDisplay<IColor>(mi, ip.presentIColor(mi, 1)));
+					result.add(new InventoryItemDisplay<IColor>(mi, ip.presentIColor(mi, 1, true)));
 				}
 			}
 		}
@@ -894,7 +894,7 @@ public abstract class SkeletalInventory implements IInventory {
 
 	private InventoryItemDisplay<IColor> present(ItemPresenter<?> ip, ItemWithRunics iwr, /* @Nullable */ String extra,
 			/* @Nullable */ IColor extraColor, int count) {
-		InventoryItemDisplay<IColor> d = new InventoryItemDisplay<IColor>(iwr, ip.presentIColor(iwr, count));
+		InventoryItemDisplay<IColor> d = new InventoryItemDisplay<IColor>(iwr, ip.presentIColor(iwr, count, true));
 		if (extra != null)
 			d = d.append(new IColoredString.Impl<IColor>(" (" + extra + ")", extraColor));
 		if (iwr.isCursed())

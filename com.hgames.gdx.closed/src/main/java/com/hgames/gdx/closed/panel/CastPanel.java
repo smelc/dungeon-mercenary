@@ -56,7 +56,7 @@ public final class CastPanel<I extends ILevelIdentifier> extends StuffPanel<I> {
 					continue;
 				this.spells.add(spell);
 				addUnbindable(spell.toDraw());
-				final IColoredString<IColor> ics = ip.presentIColor(spell, 1);
+				final IColoredString<IColor> ics = ip.presentIColor(spell, 1, true);
 				if (spell.isReady()) {
 					if (dead)
 						ics.setColor(hcc.toIColor(hcc.getDisabledButtonColor()));

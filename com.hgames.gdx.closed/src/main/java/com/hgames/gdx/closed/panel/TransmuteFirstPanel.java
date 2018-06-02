@@ -65,7 +65,7 @@ public final class TransmuteFirstPanel<I extends ILevelIdentifier> extends Stuff
 			final Item i = IRunic.Util.getReadOnlyLevel1(rk);
 			while (1 <= level) {
 				if (added.add(rk)) {
-					final IColoredString<Color> atom = ip.present(i, 1);
+					final IColoredString<Color> atom = ip.present(i, 1, true);
 					if (dead) {
 						atom.setColor(hcc.getDisabledButtonColor());
 						addDoNotBind(text.size());

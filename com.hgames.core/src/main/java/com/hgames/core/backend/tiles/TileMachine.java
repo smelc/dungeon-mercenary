@@ -6,9 +6,14 @@ import java.util.EnumSet;
 import java.util.Set;
 
 import com.hgames.core.Global;
+import com.hgames.core.InRightPartElement;
 import com.hgames.core.Utils;
 import com.hgames.core.color.IBloodSpatterColorProvider;
 import com.hgames.core.gridelement.IAnimate;
+import com.hgames.core.gridelement.IMapCell;
+import com.hgames.core.gridelement.floor.IDoor;
+import com.hgames.core.gridelement.wall.Stair;
+import com.hgames.core.gridelement.wall.Stair.StairKind;
 import com.hgames.core.item.IRunic.RunicKind;
 import com.hgames.core.item.Item;
 import com.hgames.core.item.armor.Armor;
@@ -19,6 +24,7 @@ import com.hgames.core.item.ring.Ring;
 import com.hgames.core.item.shield.Shield;
 import com.hgames.core.item.spell.Spell;
 import com.hgames.core.item.weapon.Weapon;
+import com.hgames.core.level.BarrelKind;
 import com.hgames.core.monster.MKind;
 import com.hgames.lib.Exceptions;
 import com.hgames.rhogue.Tags;
@@ -60,6 +66,11 @@ public class TileMachine implements ITileMachine {
 	}
 
 	@Override
+	public void pushBarrel(BarrelKind barrelKind) {
+		push(Tile.BARREL);
+	}
+
+	@Override
 	public void pushBloodSpatter(int level) {
 		if (level == 0)
 			return;
@@ -72,6 +83,12 @@ public class TileMachine implements ITileMachine {
 		else
 			tile = Tile.BLOOD_SPATTER_MORE_MORE;
 		push(tile);
+	}
+
+	@Override
+	public void pushDoor(IDoor door) {
+		// (MISSING-TILE) closed door
+		push(Tile.DOOR_OPENABLE);
 	}
 
 	@Override
@@ -117,6 +134,53 @@ public class TileMachine implements ITileMachine {
 			return;
 		}
 		throw Utils.newUnmatchedISE(item.getItemKind());
+	}
+
+	public void pushRightPartElement(InRightPartElement rpe, IPixelsDrawingConfiguration cdc) {
+		switch (rpe.getRightPartKind()) {
+		case ALTAR:
+		case BOOKSHELF:
+		case CHEST:
+		case FORGE:
+		case ITEM_ON_RACK:
+		case STAIR:
+		case STATUE:
+		case TEXT_NOTE:
+			((IMapCell.Wall) rpe).pushTiles(this, cdc);
+			return;
+		case ANIMATE_ELEMENT:
+			pushAnimate((IAnimate) rpe);
+			return;
+		case BARREL:
+			break;
+		case DOOR:
+			break;
+		case ITEM:
+			pushItem((Item) rpe);
+			return;
+		}
+		throw Exceptions.newUnmatchedISE(rpe.getRightPartKind());
+	}
+
+	@Override
+	public void pushStair(Stair stair) {
+		final StairKind stairKind = stair.getStairKind();
+		push(Tile.VANILLA_WALL);
+		switch (stairKind) {
+		case ARCH:
+			push(Tile.ARCH);
+			return;
+		case DOWN:
+			push(Tile.STAIR_DOWN);
+			return;
+		case ESCAPE:
+			push(Tile.ESCAPE);
+			return;
+		case UP:
+			push(Tile.STAIR_UP);
+			return;
+		}
+		throw Exceptions.newUnmatchedISE(stairKind);
 	}
 
 	public void setCurrentStack(TileStack current) {

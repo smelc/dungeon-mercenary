@@ -25,7 +25,7 @@ import squidpony.panel.IColoredString;
  * @param <T>
  *            The type of colors.
  */
-public class ItemPresenter<T> implements com.hgames.rhogue.item.ItemPresenter<Item, T> {
+public class ItemPresenter<T> {
 
 	protected HColorCenter<T> hcc;
 	protected final IMessages msgs;
@@ -39,13 +39,17 @@ public class ItemPresenter<T> implements com.hgames.rhogue.item.ItemPresenter<It
 		this.msgs = msgs;
 	}
 
-	public IColoredString<IColor> presentIColor(Item item, int count) {
-		return present(item, count, 0);
+	/**
+	 * @param showSymbol TODO
+	 * @param showSymbol
+	 *            Whether to show the item's symbol
+	 */
+	public IColoredString<IColor> presentIColor(Item item, int count, boolean showSymbol) {
+		return present(item, count, 0, showSymbol);
 	}
 
-	@Override
-	public IColoredString<T> present(Item item, int count) {
-		return hcc.translate(presentIColor(item, count));
+	public IColoredString<T> present(Item item, int count, boolean showSymbol) {
+		return hcc.translate(presentIColor(item, count, showSymbol));
 	}
 
 	/**
@@ -57,11 +61,14 @@ public class ItemPresenter<T> implements com.hgames.rhogue.item.ItemPresenter<It
 	 *            A flag indicating how much information much be displayed. 0 means
 	 *            the shortest information, 1 means more, etc.
 	 *            Implementation-dependent.
+	 * @param showSymbol
+	 *            Whether to show the item's symbol
 	 * @return A description of {@code item}.
 	 */
-	public IColoredString<IColor> present(Item item, int count, int verbosity) {
+	public IColoredString<IColor> present(Item item, int count, int verbosity, boolean showSymbol) {
 		final IColoredString<IColor> buf = new IColoredString.Impl<IColor>();
-		buf.append(item.toDraw(), hcc.toIColor(hcc.getFGColor(item)));
+		if (showSymbol)
+			buf.append(item.toDraw(), hcc.toIColor(hcc.getFGColor(item)));
 		buf.append(" ", null);
 
 		final boolean long_ = 0 < verbosity;

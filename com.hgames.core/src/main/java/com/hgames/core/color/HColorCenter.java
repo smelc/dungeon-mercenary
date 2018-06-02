@@ -30,6 +30,7 @@ import com.hgames.core.item.spell.Spell.SpellKind;
 import com.hgames.core.level.BarrelKind;
 import com.hgames.core.level.colors.ILevelColors;
 import com.hgames.core.level.colors.ILevelColors.Layer;
+import com.hgames.core.level.colors.IPixelsTheme;
 import com.hgames.core.level.colors.LevelColorsBuilder;
 import com.hgames.core.level.specialroom.poisonous.PoisonousAreaKind;
 import com.hgames.core.messages.IDescriptions;
@@ -119,6 +120,8 @@ public interface HColorCenter<T> extends IColorCenter<T> {
 	 * @return The level colors, or {@code null} if not yet initialized.
 	 */
 	public/* @Nullable */ILevelColors<T> getLevelColors();
+
+	public /* @Nullable */ IPixelsTheme getPixelsTheme();
 
 	public List<T> getTelepathyLights();
 
@@ -501,6 +504,11 @@ public interface HColorCenter<T> extends IColorCenter<T> {
 		@Override
 		public ILevelColors<T> getLevelColors() {
 			return levelColors;
+		}
+
+		@Override
+		public IPixelsTheme getPixelsTheme() {
+			return levelColors == null ? null : levelColors.getPixelsTheme();
 		}
 
 		@Override

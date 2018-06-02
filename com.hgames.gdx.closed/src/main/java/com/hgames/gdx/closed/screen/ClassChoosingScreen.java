@@ -333,7 +333,7 @@ public final class ClassChoosingScreen<I extends ILevelIdentifier> extends Scrol
 			final Iterator<Item> it = acc.iterator();
 			while (it.hasNext()) {
 				text.addTextOnNewLine("  ");
-				text.addText(hcc.translate(ip.present(it.next(), 1, 1)));
+				text.addText(hcc.translate(ip.present(it.next(), 1, 1, true)));
 			}
 			// For padding. Required, otherwise looks bad :-(
 			text.addTextOnNewLine("");

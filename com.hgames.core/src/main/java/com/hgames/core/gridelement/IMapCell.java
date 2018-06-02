@@ -79,7 +79,8 @@ public interface IMapCell extends com.hgames.rhogue.grid.IMapCell, Serializable 
 
 	/**
 	 * Remember that implementations do not need to push the fog of war, the caller
-	 * will do it.
+	 * will do it. In addition, remember that the last tile pushed is used for the
+	 * status panel.
 	 * 
 	 * @param stack
 	 *            Where to put the tiles
@@ -598,10 +599,10 @@ public interface IMapCell extends com.hgames.rhogue.grid.IMapCell, Serializable 
 			if (feature != null) {
 				switch (feature.getFloorFeatureKind()) {
 				case BARREL:
-					stack.push(Tile.BARREL);
+					stack.pushBarrel(((BarrelOnFloor) feature).getBarrelKind());
 					break;
 				case DOOR:
-					stack.push(Tile.DOOR_OPENABLE);
+					stack.pushDoor((IDoor) feature);
 					break;
 				}
 			}

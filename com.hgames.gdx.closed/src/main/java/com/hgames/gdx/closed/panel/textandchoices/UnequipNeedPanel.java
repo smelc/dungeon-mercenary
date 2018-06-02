@@ -45,7 +45,7 @@ public final class UnequipNeedPanel<I extends ILevelIdentifier> extends YesNoPan
 		for (int i = 0; i < nbu; i++) {
 			final Item item = toUnequip.get(i);
 			textToPut.addTextOnNewLine("  ");
-			textToPut.addText(ip.present(item, 1));
+			textToPut.addText(ip.present(item, 1, true));
 		}
 		textToPut.addTextOnNewLine(msgs.isThatOkayWithYou());
 		init(false, textToPut);

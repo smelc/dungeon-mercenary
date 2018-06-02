@@ -55,7 +55,7 @@ public final class QuaffPanel<I extends ILevelIdentifier> extends StuffPanel<I> 
 				continue;
 			this.potions.add(pk);
 			/* 1: Because a potion is quaffed one at a time */
-			final IColoredString<Color> text = ip.present(pk, 1);
+			final IColoredString<Color> text = ip.present(pk, 1, true);
 			if (dead) {
 				/*
 				 * Normally this is useless because this panel cannot be opened when dead, but

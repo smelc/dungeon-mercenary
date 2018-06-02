@@ -2,7 +2,10 @@ package com.hgames.core.backend.tiles;
 
 import com.hgames.core.color.IBloodSpatterColorProvider;
 import com.hgames.core.gridelement.IAnimate;
+import com.hgames.core.gridelement.floor.IDoor;
+import com.hgames.core.gridelement.wall.Stair;
 import com.hgames.core.item.Item;
+import com.hgames.core.level.BarrelKind;
 
 /**
  * @author smelC
@@ -13,6 +16,8 @@ public interface ITileMachine {
 
 	public void pushAnimate(IAnimate animate);
 
+	public void pushBarrel(BarrelKind barrelKind);
+
 	/**
 	 * @param level
 	 *            The amount of blood spatter, valid w.r.t.
@@ -20,8 +25,12 @@ public interface ITileMachine {
 	 */
 	public void pushBloodSpatter(int level);
 
+	public void pushDoor(IDoor door);
+
 	public void pushGrassNeighbors(int bits);
 
 	public void pushItem(Item item);
+
+	public void pushStair(Stair stair);
 
 }

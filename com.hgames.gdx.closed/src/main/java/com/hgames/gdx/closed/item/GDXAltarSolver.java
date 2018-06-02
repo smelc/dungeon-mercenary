@@ -153,7 +153,7 @@ public class GDXAltarSolver<I extends ILevelIdentifier> extends StuffSolver<I, C
 
 				final ItemPresenter<Color> ip = gdxGame.getItemPresenter();
 				for (T iwr : keys) {
-					text.add(ip.presentIColor(iwr, 1));
+					text.add(ip.presentIColor(iwr, 1, true));
 					keysl.add(iwr);
 					unbindable.add(Character.valueOf(iwr.toDraw()));
 				}
@@ -224,7 +224,7 @@ public class GDXAltarSolver<I extends ILevelIdentifier> extends StuffSolver<I, C
 				first.append(msgs.addPlusThreeToRunicOf(false), null);
 				first.append(" '", null);
 				final ItemPresenter<Color> ip = gdxGame.getItemPresenter();
-				first.append(ip.presentIColor(iwr, 1));
+				first.append(ip.presentIColor(iwr, 1, true));
 				first.append("':", null);
 				text.add(first);
 			}

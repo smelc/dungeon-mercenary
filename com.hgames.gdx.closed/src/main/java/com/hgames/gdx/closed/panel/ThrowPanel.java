@@ -82,7 +82,7 @@ public final class ThrowPanel<I extends ILevelIdentifier> extends StuffPanel<I> 
 				final Bomb stub = Bombs.getReadOnly(k);
 				this.items.add(stub);
 				/* 1: Because a bomb is thrown one at a time */
-				final IColoredString<Color> text = ip.present(stub, 1);
+				final IColoredString<Color> text = ip.present(stub, 1, true);
 				if (dead) {
 					text.setColor(hcc.getDisabledButtonColor());
 					addDoNotBind(buttonsText.size());
@@ -108,7 +108,7 @@ public final class ThrowPanel<I extends ILevelIdentifier> extends StuffPanel<I> 
 			if (inventory.hasAtLeastOne(k)) {
 				this.items.add(k);
 				/* 1: Because a potion is thrown one at a time */
-				final IColoredString<Color> text = ip.present(k, 1);
+				final IColoredString<Color> text = ip.present(k, 1, true);
 				if (dead) {
 					text.setColor(hcc.getDisabledButtonColor());
 					addDoNotBind(buttonsText.size());

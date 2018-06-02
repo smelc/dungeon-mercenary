@@ -16,6 +16,10 @@ public interface TileStack {
 
 	public Tile get(int idx);
 
+	public /* @Nullable */ Tile getLast();
+
+	public boolean isEmpty();
+
 	public void push(Tile tile);
 
 	public int size();
@@ -47,6 +51,16 @@ public interface TileStack {
 		@Override
 		public Tile get(int idx) {
 			return stack.get(idx);
+		}
+
+		@Override
+		public /* @Nullable */ Tile getLast() {
+			return stack.isEmpty() ? null : stack.get(stack.size() - 1);
+		}
+
+		@Override
+		public boolean isEmpty() {
+			return stack.isEmpty();
 		}
 
 		@Override

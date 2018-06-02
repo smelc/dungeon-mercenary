@@ -3,14 +3,12 @@ package com.hgames.core.gridelement.wall;
 import com.hgames.core.Utils;
 import com.hgames.core.backend.tiles.IPixelsDrawingConfiguration;
 import com.hgames.core.backend.tiles.ITileMachine;
-import com.hgames.core.backend.tiles.Tile;
 import com.hgames.core.color.IFGColorProvider;
 import com.hgames.core.grid.Constants;
 import com.hgames.core.gridelement.CellDrawingConfiguration;
 import com.hgames.core.gridelement.IMapCell.Wall;
 import com.hgames.core.monster.IGuardable;
 import com.hgames.core.title.HTitle;
-import com.hgames.lib.Exceptions;
 import com.hgames.rhogue.generation.map.DungeonSymbol;
 import com.hgames.rhogue.level.ILevelIdentifier;
 import com.hgames.rhogue.title.LinearTitle;
@@ -69,22 +67,7 @@ public final class Stair extends Wall {
 
 	@Override
 	public void pushTiles(ITileMachine stack, IPixelsDrawingConfiguration cdc) {
-		stack.push(Tile.VANILLA_WALL);
-		switch (stairKind) {
-		case ARCH:
-			stack.push(Tile.ARCH);
-			return;
-		case DOWN:
-			stack.push(Tile.STAIR_DOWN);
-			return;
-		case ESCAPE:
-			stack.push(Tile.ESCAPE);
-			return;
-		case UP:
-			stack.push(Tile.STAIR_UP);
-			return;
-		}
-		throw Exceptions.newUnmatchedISE(stairKind);
+		stack.pushStair(this);
 	}
 
 	@Override

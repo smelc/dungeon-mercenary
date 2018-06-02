@@ -32,11 +32,11 @@ import squidpony.squidmath.Coord;
  */
 public class PixelsMapBackend implements FullMapBackend<Color> {
 
+	private Actor actor;
 	private final GDXGame<?> game;
 	private final PixelsLayersDrawer<Color> ldrawer;
-	private final TileToTextureRegion tile2TextureRegion;
-	private Actor actor;
 	private Group mapGroup;
+	private final TileToTextureRegion tile2TextureRegion;
 
 	private static final boolean debug_grass_neighbor_bits = false;
 	private static final boolean debug_wall_neighbor_bits = false;
@@ -45,6 +45,12 @@ public class PixelsMapBackend implements FullMapBackend<Color> {
 		this.game = game;
 		this.ldrawer = new PixelsLayersDrawer<Color>();
 		this.tile2TextureRegion = game.gameScreen.getAssetManager().getTileToTextureRegion();
+	}
+
+	@Override
+	public void addAction(MapPanelKind panel, Action a) {
+		// TODO Auto-generated method stub
+
 	}
 
 	@Override
@@ -62,6 +68,29 @@ public class PixelsMapBackend implements FullMapBackend<Color> {
 	@Override
 	public void dispose() {
 		ldrawer.dispose();
+	}
+
+	/**
+	 * @param batch
+	 * @param tile_
+	 * @param theme
+	 * @param xdrawn
+	 * @param ydrawn
+	 * @param debugNeighborsBits
+	 * @param sizeManager
+	 */
+	public void draw(Batch batch, Tile tile_, /* @Nullable */ IPixelsTheme theme, float xdrawn, float ydrawn,
+			boolean debugNeighborsBits, SizeManager sizeManager) {
+		assert theme != null;
+		final Tile tile = theme == null ? tile_ : theme.interpret(tile_);
+		final float alpha = debugNeighborsBits ? 0.5f : tile.alpha();
+		final boolean achange = alpha != 1f;
+		if (achange)
+			batch.setColor(1, 1, 1, alpha);
+		final TextureRegion region = tile2TextureRegion.getTextureRegion(tile);
+		batch.draw(region, xdrawn, ydrawn, sizeManager.cellPixelsWidth, sizeManager.cellPixelsHeight);
+		if (achange)
+			batch.setColor(1, 1, 1, 1);
 	}
 
 	@Override
@@ -117,13 +146,6 @@ public class PixelsMapBackend implements FullMapBackend<Color> {
 	}
 
 	@Override
-	public void tint(MapPanelKind pkind, float delay, int relativex, int relativey, Color tinter, float duration,
-			Runnable post) {
-		// TODO Auto-generated method stub
-
-	}
-
-	@Override
 	public void setMapGroup(Group g) {
 		this.mapGroup = g;
 	}
@@ -136,14 +158,45 @@ public class PixelsMapBackend implements FullMapBackend<Color> {
 	}
 
 	@Override
+	public void tint(MapPanelKind pkind, float delay, int relativex, int relativey, Color tinter, float duration,
+			Runnable post) {
+		// TODO Auto-generated method stub
+
+	}
+
+	@Override
 	public int width() {
 		return ldrawer == null ? -1 : ldrawer.width();
 	}
 
-	@Override
-	public void addAction(MapPanelKind panel, Action a) {
-		// TODO Auto-generated method stub
-
+	private void debugNeighbors(Batch batch, float tileHeight, int x, int y, float ytop, float xdrawn, float ydrawn,
+			boolean grass, boolean wall) {
+		final HAssetManager assetManager = game.gameScreen.getAssetManager();
+		final BitmapFont font = assetManager.getSerifFont((int) (tileHeight / 2), false);
+		final Level<?, Color> level = game.getCurrentLevel();
+		final Coord lastBot = level.getLastBotLeftCellMapDrawn();
+		final IMapCell mc = level.getMapCellAt(lastBot.translate(x, -y));
+		switch (mc.getMapCellKind()) {
+		case CHASM:
+			return;
+		case FLOOR:
+			if (grass) {
+				final IMapCell.Floor floor = (IMapCell.Floor) mc;
+				final int bits = floor.getGrassNeighborsBits();
+				if (0 < bits)
+					font.draw(batch, String.valueOf(bits), xdrawn, (ytop - ydrawn));
+			}
+			return;
+		case WALL:
+			if (wall) {
+				final IMapCell.Wall w = (IMapCell.Wall) mc;
+				final int bits = w.getWallNeighborsBits();
+				if (0 < bits)
+					font.draw(batch, String.valueOf(bits), xdrawn, (ytop - ydrawn));
+			}
+			return;
+		}
+		throw Utils.newUnmatchedMapCellKind(mc);
 	}
 
 	private void draw(Batch batch, @SuppressWarnings("unused") float parentAlpha, TileStack[][] layers) {
@@ -182,15 +235,7 @@ public class PixelsMapBackend implements FullMapBackend<Color> {
 				assert 0 <= xdrawn;
 				final float ydrawn = ytop - (y * tileHeight) - tileHeight;
 				for (int i = 0; i < sz; i++) {
-					final Tile tile = theme.interpret(stack.get(i));
-					final float alpha = debugNeighborsBits ? 0.5f : tile.alpha();
-					final boolean achange = alpha != 1f;
-					if (achange)
-						batch.setColor(1, 1, 1, alpha);
-					final TextureRegion region = tile2TextureRegion.getTextureRegion(tile);
-					batch.draw(region, xdrawn, ydrawn, tileWidth, tileHeight);
-					if (achange)
-						batch.setColor(1, 1, 1, 1);
+					draw(batch, stack.get(i), theme, xdrawn, ydrawn, debugNeighborsBits, sizeManager);
 				}
 				if (debugNeighborsBits)
 					debugNeighbors(batch, tileHeight, x, y, ytop, xdrawn, ydrawn, debug_grass_neighbor_bits,
@@ -198,36 +243,6 @@ public class PixelsMapBackend implements FullMapBackend<Color> {
 
 			}
 		}
-	}
-
-	private void debugNeighbors(Batch batch, float tileHeight, int x, int y, float ytop, float xdrawn, float ydrawn,
-			boolean grass, boolean wall) {
-		final HAssetManager assetManager = game.gameScreen.getAssetManager();
-		final BitmapFont font = assetManager.getSerifFont((int) (tileHeight / 2), false);
-		final Level<?, Color> level = game.getCurrentLevel();
-		final Coord lastBot = level.getLastBotLeftCellMapDrawn();
-		final IMapCell mc = level.getMapCellAt(lastBot.translate(x, -y));
-		switch (mc.getMapCellKind()) {
-		case CHASM:
-			return;
-		case FLOOR:
-			if (grass) {
-				final IMapCell.Floor floor = (IMapCell.Floor) mc;
-				final int bits = floor.getGrassNeighborsBits();
-				if (0 < bits)
-					font.draw(batch, String.valueOf(bits), xdrawn, (ytop - ydrawn));
-			}
-			return;
-		case WALL:
-			if (wall) {
-				final IMapCell.Wall w = (IMapCell.Wall) mc;
-				final int bits = w.getWallNeighborsBits();
-				if (0 < bits)
-					font.draw(batch, String.valueOf(bits), xdrawn, (ytop - ydrawn));
-			}
-			return;
-		}
-		throw Utils.newUnmatchedMapCellKind(mc);
 	}
 
 }

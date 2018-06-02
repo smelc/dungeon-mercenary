@@ -56,7 +56,7 @@ public abstract class ItemPanel<I extends ILevelIdentifier, T extends Item, U ex
 		/* Header */
 		final HColorCenter<Color> hcc = game.getColorCenter();
 		int idx = 0;
-		result.add(game.getItemPresenter().present(item, 1));
+		result.add(game.getItemPresenter().present(item, 1, true));
 		idx++;
 
 		/* If this is changed, so should getDefaultFocusIndex */

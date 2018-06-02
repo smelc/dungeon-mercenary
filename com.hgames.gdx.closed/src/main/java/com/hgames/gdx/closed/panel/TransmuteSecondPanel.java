@@ -68,7 +68,7 @@ public class TransmuteSecondPanel<I extends ILevelIdentifier> extends StuffPanel
 				/* Should not happen */
 				continue;
 			final IRunic item = IRunic.Util.getReadOnlyLevel1(image);
-			final IColoredString<Color> textAtom = ip.present(item, 1);
+			final IColoredString<Color> textAtom = ip.present(item, 1, true);
 			if (dead) {
 				textAtom.setColor(hcc.getDisabledButtonColor());
 				addDoNotBind(text.size());

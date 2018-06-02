@@ -60,7 +60,7 @@ public class AddRunicPanel<I extends ILevelIdentifier> extends AbstractAddRunicP
 
 			for (Item i : applicable)
 				/* Add eligible item */
-				text.add(ip.present(i, 1));
+				text.add(ip.present(i, 1, true));
 		}
 
 		text.add(IColoredString.Impl.<Color> create(msgs.cancel()));

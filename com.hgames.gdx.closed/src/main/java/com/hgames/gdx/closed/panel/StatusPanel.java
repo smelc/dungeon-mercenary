@@ -30,6 +30,11 @@ import com.hgames.core.animations.statuspanel.LifeOrStoneHeartPotionAnimation;
 import com.hgames.core.animations.statuspanel.StatusPanelAnimation;
 import com.hgames.core.animations.statuspanel.StatusPanelAnimation.StatusPanelAnimationKind;
 import com.hgames.core.animations.statuspanel.VampirismAnimation;
+import com.hgames.core.backend.tiles.IPixelsDrawingConfiguration;
+import com.hgames.core.backend.tiles.ITileMachine;
+import com.hgames.core.backend.tiles.Tile;
+import com.hgames.core.backend.tiles.TileMachine;
+import com.hgames.core.backend.tiles.TileStack;
 import com.hgames.core.color.HColorCenter;
 import com.hgames.core.effect.Effect;
 import com.hgames.core.effect.EffectColorClient;
@@ -60,6 +65,7 @@ import com.hgames.core.pool.HPool;
 import com.hgames.gdx.GDXUtils;
 import com.hgames.gdx.closed.GDXGame;
 import com.hgames.gdx.closed.GDXGame.UIElement;
+import com.hgames.gdx.closed.backend.pixels.PixelsMapBackend;
 import com.hgames.gdx.closed.input.MapInputListener;
 import com.hgames.lib.Exceptions;
 import com.hgames.lib.collection.pair.Pair;
@@ -99,6 +105,10 @@ public class StatusPanel extends Actor implements IStatusPanel {
 	 */
 	protected final List<ArrayList<InRightPartElement>> columns;
 
+	private final /* @Nullable */ ITileMachine tileMachine;
+	private final /* @Nullable */ TileStack tileStack;
+	private final /* @Nullable */ IPixelsDrawingConfiguration pixelsDrawingConfig;
+
 	private /* @Nullable */ InRightPartElement internalHighlight;
 
 	/** A collection that is externally muted. Do not modify here */
@@ -115,6 +125,34 @@ public class StatusPanel extends Actor implements IStatusPanel {
 		this.player = player;
 		this.externalHighlights = externalHighlights;
 		this.columns = new ArrayList<ArrayList<InRightPartElement>>(4);
+		if (game.isBackendAsciiOrPixels()) {
+			this.tileMachine = null;
+			this.tileStack = null;
+			this.pixelsDrawingConfig = null;
+		} else {
+			final TileMachine tileMachine_ = new TileMachine();
+			final TileStack stack = new TileStack.Impl();
+			tileMachine_.setCurrentStack(stack);
+
+			this.tileMachine = tileMachine_;
+			this.tileStack = stack;
+			this.pixelsDrawingConfig = new IPixelsDrawingConfiguration() {
+				@Override
+				public boolean getFogOfWar() {
+					return false;
+				}
+
+				@Override
+				public boolean ignoresWalker() {
+					return false;
+				}
+
+				@Override
+				public void setFogOfWar(boolean value) {
+					assert false;
+				}
+			};
+		}
 
 		final SizeManager szm = game.getSizeManager();
 
@@ -531,17 +569,23 @@ public class StatusPanel extends Actor implements IStatusPanel {
 		case ALTAR:
 			final Altar altar = (Altar) e;
 			final AltarKind ak = altar.ak;
-			putSymAndText(batch, Constants.ALTAR, hcc.get(ak.toColor()), game.getMessages().anAltar(ak), hcc.getWhite(),
-					x, y, width, highlight);
+			if (!game.isBackendAsciiOrPixels())
+				altar.pushTiles(tileMachine, pixelsDrawingConfig);
+			putSymOrTileAndText(batch, Constants.ALTAR, hcc.get(ak.toColor()), game.getMessages().anAltar(ak),
+					hcc.getWhite(), x, y, width, highlight);
 			return;
 		case CHEST:
 			final Chest cs = (Chest) e;
-			putSymAndText(batch, cs.getSymbol(), hcc.getFGColor(cs), game.getMessages().aChest(cs.openedByPlayer()),
-					hcc.getWhite(), x, y, width, highlight);
+			if (!game.isBackendAsciiOrPixels())
+				cs.pushTiles(tileMachine, pixelsDrawingConfig);
+			putSymOrTileAndText(batch, cs.getSymbol(), hcc.getFGColor(cs),
+					game.getMessages().aChest(cs.openedByPlayer()), hcc.getWhite(), x, y, width, highlight);
 			return;
 		case FORGE:
 			final Forge forge = (Forge) e;
-			putSymAndText(batch, forge.getSymbol(), hcc.getFGColor(forge),
+			if (!game.isBackendAsciiOrPixels())
+				forge.pushTiles(tileMachine, pixelsDrawingConfig);
+			putSymOrTileAndText(batch, forge.getSymbol(), hcc.getFGColor(forge),
 					game.getMessages().aForge(forge.getForgeKind()), hcc.getWhite(), x, y, width, highlight);
 			return;
 		case ANIMATE_ELEMENT:
@@ -555,18 +599,23 @@ public class StatusPanel extends Actor implements IStatusPanel {
 			toDisplay.clear();
 			final BarrelRPE brpe = (BarrelRPE) e;
 			/* The barrels's symbol */
-			toDisplay.append(Constants.BARREL, hcc.getFGColor(brpe));
+			if (game.isBackendAsciiOrPixels())
+				toDisplay.append(Constants.BARREL, hcc.getFGColor(brpe));
+			else
+				tileMachine.pushBarrel(brpe.t);
 			toDisplay.append(' ', null);
 			/* Some text */
 			toDisplay.append(game.getMessages().aBarrel(brpe.t), hcc.getWhite());
-
 			genericPut(batch, null, x, y, width, toDisplay, highlight);
 			return;
 		}
 		case DOOR: {
 			final DoorRPE drpe = (DoorRPE) e;
 			toDisplay.clear();
-			toDisplay.append(Constants.DOOR, drpe.closed ? hcc.get(drpe.bgColor) : hcc.getFGColor(drpe.door));
+			if (game.isBackendAsciiOrPixels())
+				toDisplay.append(Constants.DOOR, drpe.closed ? hcc.get(drpe.bgColor) : hcc.getFGColor(drpe.door));
+			else
+				tileMachine.pushDoor(drpe.door);
 			toDisplay.append(' ', null);
 			toDisplay.append(game.getMessages().aDoor(drpe.closed), null);
 			genericPut(batch, null, x, y, width, toDisplay, highlight);
@@ -582,7 +631,7 @@ public class StatusPanel extends Actor implements IStatusPanel {
 				putItem(batch, item, x, y, width, highlight);
 			else if (e.getRightPartKind() == RightPartKind.BOOKSHELF) {
 				final Bookshelf bs = (Bookshelf) e;
-				putSymAndText(batch, Constants.BOOKSHELF, hcc.getFGColor(bs), game.getMessages().aBookshelf(),
+				putSymOrTileAndText(batch, Constants.BOOKSHELF, hcc.getFGColor(bs), game.getMessages().aBookshelf(),
 						hcc.getWhite(), x, y, width, highlight);
 			}
 			/* else do nothing */
@@ -590,7 +639,10 @@ public class StatusPanel extends Actor implements IStatusPanel {
 		case STAIR: {
 			final Stair stair = (Stair) e;
 			toDisplay.clear();
-			toDisplay.append(stair.getSymbol(), hcc.getArchOrEscapeOrStairColor());
+			if (game.isBackendAsciiOrPixels())
+				toDisplay.append(stair.getSymbol(), hcc.getArchOrEscapeOrStairColor());
+			else
+				tileMachine.pushStair(stair);
 			toDisplay.append(' ', null);
 			String str = null;
 			final IMessages msgs = game.getMessages();
@@ -616,24 +668,27 @@ public class StatusPanel extends Actor implements IStatusPanel {
 		}
 		case STATUE: {
 			final Statue statue = (Statue) e;
-			putSymAndText(batch, statue.getSymbol(), hcc.getFGColor(statue), game.getMessages().aStatue(statue),
+			statue.pushTiles(tileMachine, pixelsDrawingConfig);
+			putSymOrTileAndText(batch, statue.getSymbol(), hcc.getFGColor(statue), game.getMessages().aStatue(statue),
 					hcc.getWhite(), x, y, width, highlight);
 			return;
 		}
 		case TEXT_NOTE: {
 			final TextNote tn = (TextNote) e;
-			putSymAndText(batch, tn.getSymbol(), hcc.getFGColor(tn), game.getMessages().aTextNote(tn), hcc.getWhite(),
-					x, y, width, highlight);
+			tn.pushTiles(tileMachine, pixelsDrawingConfig);
+			putSymOrTileAndText(batch, tn.getSymbol(), hcc.getFGColor(tn), game.getMessages().aTextNote(tn),
+					hcc.getWhite(), x, y, width, highlight);
 			return;
 		}
 		}
 		throw Utils.newUnmatchedISE(e.getRightPartKind());
 	}
 
-	private void putSymAndText(Batch batch, char sym, Color symColor, String text, Color textColor, float x, float y,
-			float width, boolean highlight) {
+	private void putSymOrTileAndText(Batch batch, char sym, Color symColor, String text, Color textColor, float x,
+			float y, float width, boolean highlight) {
 		toDisplay.clear();
-		toDisplay.append(sym, symColor);
+		if (game.isBackendAsciiOrPixels())
+			toDisplay.append(sym, symColor);
 		toDisplay.append(' ', null);
 		toDisplay.append(text, textColor);
 		genericPut(batch, null, x, y, width, toDisplay, highlight);
@@ -648,13 +703,18 @@ public class StatusPanel extends Actor implements IStatusPanel {
 		final int cellHeight = game.getSizeManager().cellPixelsHeight;
 		GDXUtils.drawRectangle(batch, texture, hcc.getBlack(), x, y, width, cellHeight);
 
-		final IColoredString<Color> display = game.getItemPresenter().present(item, 1);
+		final boolean ascii = game.isBackendAsciiOrPixels();
+		if (!ascii)
+			tileMachine.pushItem(item);
+		final IColoredString<Color> display = game.getItemPresenter().present(item, 1, ascii);
 		genericPut(batch, null, x, y, width, display, highlight);
 	}
 
 	/**
 	 * @param bg
 	 *            The background color to use, or {@code null} for black.
+	 * @param tile
+	 *            The tile to draw before {@code display}, or null.
 	 */
 	private void genericPut(Batch batch, /* @Nullable */Color bg, float x, float y, float width,
 			IColoredString<Color> display, boolean highlight) {
@@ -663,10 +723,32 @@ public class StatusPanel extends Actor implements IStatusPanel {
 			return;
 
 		/* Paint the background */
-		GDXUtils.drawRectangle(batch, texture, bg == null ? game.getColorCenter().getBlack() : bg, x, y, width,
-				game.getSizeManager().cellPixelsHeight);
+		final HColorCenter<Color> colorCenter = game.getColorCenter();
+		final SizeManager sizeManager = game.getSizeManager();
+		GDXUtils.drawRectangle(batch, texture, bg == null ? colorCenter.getBlack() : bg, x, y, width,
+				sizeManager.cellPixelsHeight);
 
-		drawText(batch, x, y, width, display, Align.left);
+		final Tile tile = tileStack == null || tileStack.isEmpty() ? null : tileStack.getLast();
+
+		final float textx;
+		final float textwidth;
+
+		if (tile != null) {
+			final PixelsMapBackend backend = (PixelsMapBackend) game.getMapBackend();
+			backend.draw(batch, tile, colorCenter.getPixelsTheme(), x, y, false, sizeManager);
+			textx = x + sizeManager.cellPixelsWidth;
+			if (textx < 0)
+				return;
+			textwidth = width - sizeManager.cellPixelsWidth;
+			if (textwidth < 0)
+				return;
+		} else {
+			assert game.isBackendAsciiOrPixels();
+			textx = x;
+			textwidth = width;
+		}
+
+		drawText(batch, textx, y, textwidth, display, Align.left);
 		if (highlight)
 			drawMarginsAroundBar(batch, x, y, width);
 	}

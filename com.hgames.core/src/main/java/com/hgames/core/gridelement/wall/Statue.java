@@ -117,12 +117,6 @@ public final class Statue extends IMapCell.Wall implements Positioned, Wetable {
 	}
 
 	@Override
-	public void pushTiles(ITileMachine stack, IPixelsDrawingConfiguration cdc) {
-		stack.push(Tile.VANILLA_WALL);
-		stack.push(Tile.STATUE);
-	}
-
-	@Override
 	public IMapCell.Wall.WallKind getWallKind() {
 		return IMapCell.Wall.WallKind.STATUE;
 	}
@@ -145,6 +139,12 @@ public final class Statue extends IMapCell.Wall implements Positioned, Wetable {
 	@Override
 	public void increaseBloodSpatter() {
 		/* Nothing to do */
+	}
+
+	@Override
+	public void pushTiles(ITileMachine stack, IPixelsDrawingConfiguration cdc) {
+		stack.push(Tile.VANILLA_WALL);
+		stack.push(Tile.STATUE);
 	}
 
 	@Override

@@ -136,7 +136,7 @@ public final class ForgePanel<I extends ILevelIdentifier> extends StuffPanel<I> 
 			text.addText(messages.melt() + ":");
 			final ItemPresenter<Color> ip = game.getItemPresenter();
 			for (int i = 0; i < nbm; i++)
-				text.add(ip.present(meltable.get(i), 1));
+				text.add(ip.present(meltable.get(i), 1, true));
 			text.addTextOnNewLine(messages.cancel());
 			final StuffPanel<I> sp = new StuffPanel<I>(game, text) {
 				@Override

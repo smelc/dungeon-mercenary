@@ -536,7 +536,7 @@ public final class InventoryWithParts extends SkeletalInventory {
 	}
 
 	protected InventoryItemDisplay<IColor> toDisplay(ItemPresenter<?> ip, Item i, int count) {
-		return new InventoryItemDisplay<IColor>(i, ip.presentIColor(i, count));
+		return new InventoryItemDisplay<IColor>(i, ip.presentIColor(i, count, true));
 	}
 
 	@Override
