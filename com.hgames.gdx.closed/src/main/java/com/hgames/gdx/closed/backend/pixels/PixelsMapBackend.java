@@ -183,11 +183,13 @@ public class PixelsMapBackend implements FullMapBackend<Color> {
 				final float ydrawn = ytop - (y * tileHeight) - tileHeight;
 				for (int i = 0; i < sz; i++) {
 					final Tile tile = theme.interpret(stack.get(i));
-					if (debugNeighborsBits)
-						batch.setColor(1, 1, 1, 0.5f);
+					final float alpha = debugNeighborsBits ? 0.5f : tile.alpha();
+					final boolean achange = alpha != 1f;
+					if (achange)
+						batch.setColor(1, 1, 1, alpha);
 					final TextureRegion region = tile2TextureRegion.getTextureRegion(tile);
 					batch.draw(region, xdrawn, ydrawn, tileWidth, tileHeight);
-					if (debugNeighborsBits)
+					if (achange)
 						batch.setColor(1, 1, 1, 1);
 				}
 				if (debugNeighborsBits)
