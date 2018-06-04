@@ -838,7 +838,8 @@ public class StatusPanel extends Actor implements IStatusPanel {
 
 		final float protectionWidth = drawProtection(batch, ae, x, y, width, aefh);
 		assert protectionWidth <= width;
-		prepareDisplayOfAnimateText(ae);
+		final boolean text = prepareDisplayOfAnimateText(ae);
+		assert text == !toDisplay.isEmpty();
 		if (!game.isBackendAsciiOrPixels())
 			tileMachine.pushAnimate(ae);
 		putBar(batch, x, y, fg, bg, aeh, aefh, true, toDisplay, width - protectionWidth);
@@ -868,9 +869,11 @@ public class StatusPanel extends Actor implements IStatusPanel {
 		GDXUtils.drawRectangle(batch, texture, white, x + width - margin, y, margin, barHeight);
 	}
 
-	private void prepareDisplayOfAnimateText(IAnimate ae) {
+	/** @return Whether some text has to be displayed */
+	private boolean prepareDisplayOfAnimateText(IAnimate ae) {
 		final HColorCenter<Color> hcc = game.getColorCenter();
 		toDisplay.clear();
+		boolean result = false;
 		if (game.isBackendAsciiOrPixels()) {
 			/* Show 'health' text */
 			toDisplay.append(ae.getSymbol(), hcc.getFGColor(ae));
@@ -882,8 +885,10 @@ public class StatusPanel extends Actor implements IStatusPanel {
 				toDisplay.append(msgs.health(), white);
 			else
 				toDisplay.append(msgs.presentMonsterKind(ae.getMonsterKind()), white);
+			result |= true;
 		}
-		addEffects(ae);
+		result |= addEffects(ae);
+		return result;
 	}
 
 	/**
@@ -914,7 +919,8 @@ public class StatusPanel extends Actor implements IStatusPanel {
 		return protectionWidth;
 	}
 
-	private void addEffects(IAnimate ae) {
+	/** @return Whether an effect was shown */
+	private boolean addEffects(IAnimate ae) {
 		final HColorCenter<Color> hcc = game.getColorCenter();
 		effects.clear();
 
@@ -933,7 +939,7 @@ public class StatusPanel extends Actor implements IStatusPanel {
 
 		switch (ae.getTeam()) {
 		case PLAYER:
-			return;
+			return false;
 		case MONSTERS:
 			break;
 		case NEUTRAL:
@@ -956,10 +962,13 @@ public class StatusPanel extends Actor implements IStatusPanel {
 			}
 		}
 
-		if (!effects.isEmpty()) {
+		if (effects.isEmpty())
+			return false;
+		else {
 			toDisplay.append(" (", white);
 			toDisplay.append(effects);
 			toDisplay.append(")", white);
+			return true;
 		}
 	}
 
@@ -1053,8 +1062,14 @@ public class StatusPanel extends Actor implements IStatusPanel {
 			assert !tileStack.isEmpty();
 			final PixelsMapBackend backend = (PixelsMapBackend) game.getMapBackend();
 			final SizeManager sizeManager = game.getSizeManager();
-			final float xcenter = x + (width / 2) - (sizeManager.cellPixelsWidth / 2);
-			backend.draw(batch, tileStack.getLast(), null, xcenter, y, false, sizeManager);
+			final boolean someText = !toDisplay.isEmpty();
+			final float tilex;
+			final int halfCellWidth = sizeManager.cellPixelsWidth / 2;
+			if (someText)
+				tilex = x + halfCellWidth;
+			else
+				tilex = x + (width / 2) - halfCellWidth;
+			backend.draw(batch, tileStack.getLast(), null, tilex, y, false, sizeManager);
 			textx = x + sizeManager.cellPixelsWidth;
 			textwidth = width - sizeManager.cellPixelsWidth;
 		} else {
