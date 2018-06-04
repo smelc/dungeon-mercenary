@@ -30,7 +30,7 @@ import squidpony.squidmath.Coord;
 /**
  * @author smelC
  */
-public class PixelsMapBackend implements FullMapBackend<Color> {
+public final class PixelsMapBackend implements FullMapBackend<Color> {
 
 	private Actor actor;
 	private final GDXGame<?> game;
@@ -74,15 +74,24 @@ public class PixelsMapBackend implements FullMapBackend<Color> {
 	 * @param batch
 	 * @param tile_
 	 * @param theme
+	 *            To give if at hand, otherwise obtained internally.
 	 * @param xdrawn
 	 * @param ydrawn
 	 * @param debugNeighborsBits
 	 * @param sizeManager
 	 */
-	public void draw(Batch batch, Tile tile_, /* @Nullable */ IPixelsTheme theme, float xdrawn, float ydrawn,
+	public void draw(Batch batch, Tile tile_, /* @Nullable */ IPixelsTheme theme_, float xdrawn, float ydrawn,
 			boolean debugNeighborsBits, SizeManager sizeManager) {
-		assert theme != null;
-		final Tile tile = theme == null ? tile_ : theme.interpret(tile_);
+		if (tile_ == null) {
+			assert false;
+			return;
+		}
+		final Tile tile;
+		{
+			final IPixelsTheme theme = theme_ == null ? game.getColorCenter().getPixelsTheme() : theme_;
+			assert theme != null;
+			tile = theme == null ? tile_ : theme.interpret(tile_);
+		}
 		final float alpha = debugNeighborsBits ? 0.5f : tile.alpha();
 		final boolean achange = alpha != 1f;
 		if (achange)
