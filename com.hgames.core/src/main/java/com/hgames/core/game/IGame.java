@@ -211,6 +211,10 @@ public interface IGame<I extends ILevelIdentifier, T> extends com.hgames.rhogue.
 	public TryMoveResult tryMove(IAnimate element, Direction d, MoveOption moption, boolean dry)
 			throws PlayerChangeLevelException;
 
+	public int xToSquidMapCell(float x);
+
+	public int yToSquidMapCell(Level<?, ?> current, float y);
+
 	/**
 	 * @author smelC
 	 */

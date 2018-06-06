@@ -26,13 +26,13 @@ import com.hgames.core.gridelement.IMapCellAffector;
 import com.hgames.core.item.Item;
 import com.hgames.core.level.ILevelFovService;
 import com.hgames.core.level.Level;
+import com.hgames.core.level.draw.AbstractLayersDrawer;
 import com.hgames.core.level.draw.ascii.AsciiLayers;
 import com.hgames.core.level.draw.ascii.AsciiLayersDrawer;
 import com.hgames.gdx.closed.AnimationsPerformer;
 import com.hgames.gdx.closed.ColorArrayBuilder;
 import com.hgames.gdx.closed.GDXGame;
 import com.hgames.gdx.closed.backend.FullMapBackend;
-import com.hgames.gdx.closed.input.MapInputListener;
 import com.hgames.gdx.closed.panel.PermanentInventoryPanel;
 import com.hgames.lib.Exceptions;
 import com.hgames.lib.color.IColor;
@@ -64,10 +64,11 @@ public final class AsciiMapBackend implements FullMapBackend<Color> {
 	private /* @Nullable */ SquidPanel fow;
 	private /* @Nullable */SquidPanel lights;
 
-	private AsciiLayersDrawer<Color> ldrawer;
+	private final AsciiLayersDrawer<Color> ldrawer;
 
 	public AsciiMapBackend(GDXGame<?> game) {
 		this.game = game;
+		this.ldrawer = new AsciiLayersDrawer<Color>(ColorArrayBuilder.INSTANCE);
 	}
 
 	@Override
@@ -139,11 +140,11 @@ public final class AsciiMapBackend implements FullMapBackend<Color> {
 
 		final SizeManager sizeManager = game.getSizeManager();
 
-		final Coord gdxSrc = current.absoluteToGdxViewPort(sizeManager, src, true);
+		final Coord gdxSrc = ldrawer.absoluteToGdxViewPort(sizeManager, src, true);
 		if (gdxSrc == null)
 			/* Weird */
 			return;
-		final Coord gdxDst = current.absoluteToGdxViewPort(sizeManager, dest, true);
+		final Coord gdxDst = ldrawer.absoluteToGdxViewPort(sizeManager, dest, true);
 		if (gdxDst == null)
 			/* Weird */
 			return;
@@ -178,12 +179,12 @@ public final class AsciiMapBackend implements FullMapBackend<Color> {
 
 				/* Those are pixels */
 				final Coord gdxCenter = Coord.get(MathUtils.round(target.getX()), MathUtils.round(target.getY()));
-				if (!MapInputListener.canTranslateXorY(current))
+				if (!game.canTranslateCoords())
 					return;
 
 				/* Translate to squid cells */
-				final Coord cellCenter = Coord.get(MapInputListener.xToSquidMapCell(sizeManager, current, gdxCenter.x),
-						MapInputListener.yToSquidMapCell(sizeManager, current, gdxCenter.y));
+				final Coord cellCenter = Coord.get(game.xToSquidMapCell(gdxCenter.x),
+						game.yToSquidMapCell(current, gdxCenter.y));
 
 				final ILevelFovService fovService = current.getFovService();
 				// Do not draw if not in FOV of players
@@ -245,6 +246,11 @@ public final class AsciiMapBackend implements FullMapBackend<Color> {
 	}
 
 	@Override
+	public AbstractLayersDrawer<?> getLayersDrawer() {
+		return ldrawer;
+	}
+
+	@Override
 	public boolean hasActiveAnimations() {
 		if (bg != null && bg.hasActiveAnimations())
 			return true;
@@ -281,8 +287,6 @@ public final class AsciiMapBackend implements FullMapBackend<Color> {
 	@Override
 	public void putMaps(Level<?, Color> current, DrawOptions opts, double perlinCounter, int horizontalVisibleCells,
 			int verticalVisibleCells) {
-		if (ldrawer == null)
-			ldrawer = new AsciiLayersDrawer<Color>(ColorArrayBuilder.INSTANCE);
 		ldrawer.setLevelAndViewport(current, horizontalVisibleCells, verticalVisibleCells);
 
 		assert ldrawer.getLayers().getNumberOfHorizontalVisibleCells() <= current.getWidth();

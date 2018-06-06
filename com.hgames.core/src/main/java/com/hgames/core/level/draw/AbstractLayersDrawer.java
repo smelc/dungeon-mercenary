@@ -9,6 +9,7 @@ import java.util.Set;
 
 import com.hgames.core.Coords;
 import com.hgames.core.Global;
+import com.hgames.core.SizeManager;
 import com.hgames.core.Utils;
 import com.hgames.core.Utils.Adjacency;
 import com.hgames.core.backend.tiles.IPixelsDrawingConfiguration;
@@ -40,22 +41,128 @@ import squidpony.squidmath.Coord;
  */
 public abstract class AbstractLayersDrawer<T> implements ILayersDrawer<T> {
 
-	protected Level<?, T> level;
-	protected int horizontalVisibleCells;
-	protected int verticalVisibleCells;
-
+	protected transient IPixelsDrawingConfiguration.Impl cellDrawingConfiguration;
 	/** Fogs of war, by decreasing darkness */
 	protected transient List<T> fows;
+	protected int horizontalVisibleCells;
+	protected Level<?, T> level;
 
-	private transient /* @Nullable */ T enemyAwareColor;
+	protected int verticalVisibleCells;
+
 	private transient /* @Nullable */ T allyAwareColor;
+	private transient /* @Nullable */ T enemyAwareColor;
 
+	/**
+	 * The index of the last bottom left cell that got drawn, map-wise. Indexes may
+	 * not be valid w.r.t to the map (view port too décalé). Indexes are in SquidLib
+	 * coordinates ((0,0) is the top left).
+	 */
+	private /* @Nullable */Coord lastBotLeftMapCellDrawn;
 	/*
 	 * A Set shared in-between calls to getLayersToDrawFor, as I suspect it's the
 	 * one causing performance problem on gwt with telepathy.
 	 */
 	private transient Set<Coord> telepathyTriggers;
-	protected transient IPixelsDrawingConfiguration.Impl cellDrawingConfiguration;
+
+	/**
+	 * @param c
+	 * @param clamp
+	 *            Whether the result must be clamped if outside the map.
+	 * @return {@code c} in libgdx-coordinates i.e. where the bottom left cell is
+	 *         (0,0).
+	 */
+	public/* @Nullable */Coord absoluteToAbsoluteGdx(Coord c, boolean clamp) {
+		if (level == null)
+			return null;
+		final int width = level.getWidth();
+		final int height = level.getHeight();
+		int resultx = c.x;
+		if (resultx < 0 || width <= resultx) {
+			if (clamp)
+				resultx = clampXCoordinate(resultx);
+			else
+				return null;
+		}
+		int resulty = (height - 1) - c.y;
+		if (resultx < 0 || height <= resulty) {
+			if (clamp)
+				resulty = clampYCoordinate(resulty);
+			else
+				return null;
+		}
+		return Coord.get(resultx, resulty);
+	}
+
+	/**
+	 * @param c
+	 * @param clamp
+	 *            If (@code c} should be clamped if outside the map.
+	 * @return The PIXELS-coordinate corresponding to the SQUID CELL {@code c},
+	 *         according to the portion of the map being shown now; in libgdx's
+	 *         coordinates ((0,0) is bottom left). It may be negative if it is not
+	 *         being shown now.
+	 * 
+	 *         <p>
+	 *         Or {@code null} if unavailable.
+	 *         <p>
+	 */
+	public/* @Nullable */Coord absoluteToGdxViewPort(SizeManager szm, final Coord c, boolean clamp) {
+		Coord gdxc = absoluteToAbsoluteGdx(c, clamp);
+		if (gdxc == null)
+			return null;
+		final Coord gdxbl = absoluteToAbsoluteGdx(getLastBotLeftCellMapDrawn(), clamp);
+		if (gdxbl == null)
+			return null;
+		if (level == null)
+			return null;
+
+		final int width = level.getWidth();
+		final int height = level.getHeight();
+
+		int resultx = gdxc.x - gdxbl.x;
+		if (resultx < 0 || width <= resultx) {
+			if (clamp)
+				resultx = clampXCoordinate(resultx);
+			else
+				return null;
+		}
+
+		int resulty = gdxc.y - gdxbl.y;
+		if (resulty < 0 || height <= resulty) {
+			if (clamp)
+				resulty = clampYCoordinate(resulty);
+			else
+				return null;
+		}
+
+		return Coord.get(resultx * szm.cellPixelsWidth, resulty * szm.cellPixelsHeight);
+	}
+
+	/**
+	 * @param c
+	 * @return The coordinate corresponding to {@code c}, according to the portion
+	 *         of the map being shown now; in SquidLib's coordinates ((0,0) is top
+	 *         left). It may be negative if it is not being shown now.
+	 * 
+	 *         <p>
+	 *         Or {@code null} if unavailable.
+	 *         <p>
+	 */
+	public/* @Nullable */Coord absoluteToSquidMapViewPort(Coord c, int verticalVisibleCells) {
+		final Coord tl = getLastTopLeftCellMapDrawn(verticalVisibleCells);
+		if (tl == null)
+			return null;
+		else {
+			final int x = c.x - tl.x;
+			final int y = (c.y - tl.y) - 1;
+			return Coord.get(x, y);
+		}
+	}
+
+	/** @return Whether the {@code absolute*} methods return something non null */
+	public boolean canTranslateCoords() {
+		return level != null;
+	}
 
 	@Override
 	public final boolean draw(Game<?, T> game, DrawOptions opts, double perlinCounter) {
@@ -89,9 +196,9 @@ public abstract class AbstractLayersDrawer<T> implements ILayersDrawer<T> {
 		assert 0 <= leftX && leftX + width <= level.getWidth();
 		assert 0 <= topY && topY + height <= level.getHeight();
 
-		final Coord lblSave = level.getLastBotLeftCellMapDrawn();
+		final Coord lblSave = lastBotLeftMapCellDrawn;
 		final Coord lbl = Coord.get(leftX, (topY + height) - 1);
-		level.setLastBotLeftCellMapDrawn(lbl);
+		lastBotLeftMapCellDrawn = lbl;
 
 		if (lblSave != null) {
 			/* When an element is shifted to the right, deltax > 0 */
@@ -217,6 +324,29 @@ public abstract class AbstractLayersDrawer<T> implements ILayersDrawer<T> {
 	}
 
 	/**
+	 * The index of the last bottom left cell that got drawn, map-wise. Indexes may
+	 * not be valid w.r.t to the map (view port too décalé).
+	 */
+	public/* @Nullable */Coord getLastBotLeftCellMapDrawn() {
+		return lastBotLeftMapCellDrawn;
+	}
+
+	public Coord getLastBotLeftMapCellDrawn() {
+		return lastBotLeftMapCellDrawn;
+	}
+
+	/**
+	 * The index of the last top left cell that got drawn, map-wise. Indexes may not
+	 * be valid w.r.t to the map (view port too décalé).
+	 */
+	public/* @Nullable */Coord getLastTopLeftCellMapDrawn(int verticalVisibleCells) {
+		if (lastBotLeftMapCellDrawn == null)
+			return null;
+		else
+			return Coord.get(lastBotLeftMapCellDrawn.x, lastBotLeftMapCellDrawn.y - verticalVisibleCells);
+	}
+
+	/**
 	 * Method to call to erase colors computed before, that become erroneous when a
 	 * filter becomes applied globally.
 	 */
@@ -234,6 +364,22 @@ public abstract class AbstractLayersDrawer<T> implements ILayersDrawer<T> {
 		this.level = level;
 		this.horizontalVisibleCells = horizontalVisibleCells;
 		this.verticalVisibleCells = verticalVisibleCells;
+	}
+
+	protected T getAwarenessColor(boolean enemyOrAlly) {
+		if (enemyOrAlly) {
+			if (enemyAwareColor == null) {
+				final int r = com.hgames.core.Colors.MESSAGES_REDISH.getRed();
+				final int g = com.hgames.core.Colors.MESSAGES_REDISH.getGreen();
+				final int b = com.hgames.core.Colors.MESSAGES_REDISH.getBlue();
+				enemyAwareColor = level.getColorCenter().get(r, g, b, 110);
+			}
+			return enemyAwareColor;
+		} else {
+			if (allyAwareColor == null)
+				allyAwareColor = level.getColorCenter().get(95, 195, 0, 100);
+			return allyAwareColor;
+		}
 	}
 
 	protected abstract void setBackground(int x, int y, T t);
@@ -259,54 +405,68 @@ public abstract class AbstractLayersDrawer<T> implements ILayersDrawer<T> {
 
 	protected abstract void setSymbol(int x, int y, char sym, T t);
 
-	protected T getAwarenessColor(boolean enemyOrAlly) {
-		if (enemyOrAlly) {
-			if (enemyAwareColor == null) {
-				final int r = com.hgames.core.Colors.MESSAGES_REDISH.getRed();
-				final int g = com.hgames.core.Colors.MESSAGES_REDISH.getGreen();
-				final int b = com.hgames.core.Colors.MESSAGES_REDISH.getBlue();
-				enemyAwareColor = level.getColorCenter().get(r, g, b, 110);
+	private T chooseFOW(DrawOptions opts, int x, int y, double d) {
+		if (opts.highlight == null) {
+			assert 0 <= d && d <= 1.0;
+			if (d == 0.0) {
+				/* No fog of war */
+				return level.getColorCenter().getTransparent();
+			} else {
+				final int base = (int) Math.ceil(d * 10) - 1;
+				final int[][] staticLights = level.grid.getStaticLighting();
+				/* This computation is a key part of the vision */
+				final int staticLight = staticLights[x][y] * 3;
+				final double correction = staticLight;
+				final int corrected = (int) Math.ceil(Math.min(9, base + correction));
+				return fows.get(corrected);
 			}
-			return enemyAwareColor;
 		} else {
-			if (allyAwareColor == null)
-				allyAwareColor = level.getColorCenter().get(95, 195, 0, 100);
-			return allyAwareColor;
+			if (opts.highlight.x == x && opts.highlight.y == y)
+				return level.getColorCenter().getTransparent();
+			else {
+				return fows.get(Math.min(fows.size() - 1, 2));
+			}
 		}
 	}
 
-	/**
-	 * @param icp
-	 * @param global
-	 * @param mapx
-	 *            The absolute coordinate
-	 * @param mapy
-	 *            The absolute coordinate
-	 * @param x
-	 *            The viewport relative coordinate
-	 * @param y
-	 *            The viewport relative coordinate
-	 * @param visible
-	 * @param telepathyVisible
-	 * @param awareVisible
-	 * @param adjacency
-	 * @param transparent
-	 * @param opts
-	 * @param awareEnemyOrAlly
-	 */
-	private void setLightsUnderFow(IFGColorProvider icp, Global global, int mapx, int mapy, int x, int y,
-			boolean visible, boolean telepathyVisible, boolean awareVisible, Adjacency adjacency, T transparent,
-			DrawOptions opts, boolean awareEnemyOrAlly) {
-		final T color = getLightsUnderFow(icp, global, visible, telepathyVisible, awareVisible, adjacency, transparent,
-				opts, awareEnemyOrAlly);
-		if (color == null)
-			/* Do not change it */
-			return;
+	private int clampXCoordinate(int x) {
+		assert level != null;
 
-		final HColorCenter<T> hcc = level.getColorCenter();
-		final T dyn = getColorLighting(mapx, mapy);
-		final T toSet = dyn == null ? color : hcc.mean(color, dyn);
-		setLightUnderFow(x, y, toSet);
+		final int width = level.getWidth();
+		if (x < 0)
+			return 0;
+		else if (width <= x)
+			return width - 1;
+		else
+			return x;
+	}
+
+	private int clampYCoordinate(int y) {
+		assert level != null;
+
+		final int height = level.getHeight();
+		if (y < 0)
+			return 0;
+		else if (height <= y)
+			return height - 1;
+		else
+			return y;
+	}
+
+	/** @return The color lighting at {@code (x, y)}, or null. */
+	private /* @Nullable */ T getColorLighting(int mapx, int mapy) {
+		final /* @Nullable */ T[][] colorLighting = level.grid.getColorLighting();
+		if (colorLighting == null) {
+			return null;
+		} else {
+			final T[] ys = colorLighting[mapx];
+			if (ys == null)
+				return null;
+			else {
+				final T dyn = ys[mapy];
+				return dyn;
+			}
+		}
 	}
 
 	/** @return The light to use or null if it shouldn't be changed */
@@ -337,6 +497,14 @@ public abstract class AbstractLayersDrawer<T> implements ILayersDrawer<T> {
 			} else
 				return transparent;
 		}
+	}
+
+	private boolean isStair(int x, int y) {
+		if (level.exit.x == x && level.exit.y == y)
+			return true;
+		if (level.start.x == x && level.start.y == y)
+			return true;
+		return false;
 	}
 
 	private void setForeground(CellDrawingConfiguration cdc, IMapCell mc, /* @Nullable */ IFGColorProvider icp, int x,
@@ -382,28 +550,38 @@ public abstract class AbstractLayersDrawer<T> implements ILayersDrawer<T> {
 		setSymbol(x, y, fgSym, symColor);
 	}
 
-	private T chooseFOW(DrawOptions opts, int x, int y, double d) {
-		if (opts.highlight == null) {
-			assert 0 <= d && d <= 1.0;
-			if (d == 0.0) {
-				/* No fog of war */
-				return level.getColorCenter().getTransparent();
-			} else {
-				final int base = (int) Math.ceil(d * 10) - 1;
-				final int[][] staticLights = level.grid.getStaticLighting();
-				/* This computation is a key part of the vision */
-				final int staticLight = staticLights[x][y] * 3;
-				final double correction = staticLight;
-				final int corrected = (int) Math.ceil(Math.min(9, base + correction));
-				return fows.get(corrected);
-			}
-		} else {
-			if (opts.highlight.x == x && opts.highlight.y == y)
-				return level.getColorCenter().getTransparent();
-			else {
-				return fows.get(Math.min(fows.size() - 1, 2));
-			}
-		}
+	/**
+	 * @param icp
+	 * @param global
+	 * @param mapx
+	 *            The absolute coordinate
+	 * @param mapy
+	 *            The absolute coordinate
+	 * @param x
+	 *            The viewport relative coordinate
+	 * @param y
+	 *            The viewport relative coordinate
+	 * @param visible
+	 * @param telepathyVisible
+	 * @param awareVisible
+	 * @param adjacency
+	 * @param transparent
+	 * @param opts
+	 * @param awareEnemyOrAlly
+	 */
+	private void setLightsUnderFow(IFGColorProvider icp, Global global, int mapx, int mapy, int x, int y,
+			boolean visible, boolean telepathyVisible, boolean awareVisible, Adjacency adjacency, T transparent,
+			DrawOptions opts, boolean awareEnemyOrAlly) {
+		final T color = getLightsUnderFow(icp, global, visible, telepathyVisible, awareVisible, adjacency, transparent,
+				opts, awareEnemyOrAlly);
+		if (color == null)
+			/* Do not change it */
+			return;
+
+		final HColorCenter<T> hcc = level.getColorCenter();
+		final T dyn = getColorLighting(mapx, mapy);
+		final T toSet = dyn == null ? color : hcc.mean(color, dyn);
+		setLightUnderFow(x, y, toSet);
 	}
 
 	private void showPathDebug(Game<?, T> game, DrawOptions opts) {
@@ -425,34 +603,10 @@ public abstract class AbstractLayersDrawer<T> implements ILayersDrawer<T> {
 		if (hcc == null)
 			return;
 		for (Coord c : path) {
-			final Coord abs = level.absoluteToSquidMapViewPort(c, verticalVisibleCells);
+			final Coord abs = absoluteToSquidMapViewPort(c, verticalVisibleCells);
 			if (abs == null)
 				continue;
 			setLightUnderFowMean(abs, hcc.get(0, 255, 0, 200));
-		}
-	}
-
-	private boolean isStair(int x, int y) {
-		if (level.exit.x == x && level.exit.y == y)
-			return true;
-		if (level.start.x == x && level.start.y == y)
-			return true;
-		return false;
-	}
-
-	/** @return The color lighting at {@code (x, y)}, or null. */
-	private /* @Nullable */ T getColorLighting(int mapx, int mapy) {
-		final /* @Nullable */ T[][] colorLighting = level.grid.getColorLighting();
-		if (colorLighting == null) {
-			return null;
-		} else {
-			final T[] ys = colorLighting[mapx];
-			if (ys == null)
-				return null;
-			else {
-				final T dyn = ys[mapy];
-				return dyn;
-			}
 		}
 	}
 

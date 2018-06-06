@@ -6,7 +6,6 @@ import java.util.Queue;
 
 import com.badlogic.gdx.Input.Buttons;
 import com.badlogic.gdx.graphics.Color;
-import com.badlogic.gdx.math.MathUtils;
 import com.badlogic.gdx.scenes.scene2d.Actor;
 import com.badlogic.gdx.scenes.scene2d.InputEvent;
 import com.badlogic.gdx.scenes.scene2d.InputListener;
@@ -60,7 +59,7 @@ public class MapInputListener extends InputListener {
 		}
 
 		final Level<?, ?> current = game.getCurrentLevel();
-		if (!canTranslateXorY(current))
+		if (!canTranslateXorY() || current == null)
 			/* Cannot do anything */
 			return false;
 
@@ -72,9 +71,8 @@ public class MapInputListener extends InputListener {
 			final int px = player.getX();
 			final int py = player.getY();
 
-			final SizeManager szm = game.getSizeManager();
-			final int x = xToSquidMapCell(szm, current, fx);
-			final int y = yToSquidMapCell(szm, current, fy);
+			final int x = game.xToSquidMapCell(fx);
+			final int y = game.yToSquidMapCell(current, fy);
 
 			final Direction d = Direction.getDirection(x - px, y - py);
 			// d == NONE: touchDown on player
@@ -93,16 +91,15 @@ public class MapInputListener extends InputListener {
 	@Override
 	public void touchUp(InputEvent event, float fx, float fy, int pointer, int button) {
 		final Level<?, ?> current = game.getCurrentLevel();
-		if (!canTranslateXorY(current))
+		if (!canTranslateXorY() || current == null)
 			/* Cannot do anything */
 			return;
 
 		final CurrentlyMoving currentlyMoving = game.getCurrentlyMoving();
 		currentlyMoving.setNotMoving();
 
-		final SizeManager szm = game.getSizeManager();
-		final int x = xToSquidMapCell(szm, current, fx);
-		final int y = yToSquidMapCell(szm, current, fy);
+		final int x = game.xToSquidMapCell(fx);
+		final int y = game.yToSquidMapCell(current, fy);
 		/*
 		 * Both x and y can be negative when this is called from the info or status
 		 * panel.
@@ -166,16 +163,11 @@ public class MapInputListener extends InputListener {
 		game.getCurrentlyMoving().setNotMoving();
 
 		final Level<?, Color> currentLevel = game.getCurrentLevel();
-		if (!canTranslateXorY(currentLevel))
+		if (!canTranslateXorY() || currentLevel == null)
 			return false;
-		assert currentLevel != null;
 
-		final int x, y;
-		{
-			final SizeManager szm = game.getSizeManager();
-			x = xToSquidMapCell(szm, currentLevel, fx);
-			y = yToSquidMapCell(szm, currentLevel, fy);
-		}
+		final int x = game.xToSquidMapCell(fx);
+		final int y = game.yToSquidMapCell(currentLevel, fy);
 
 		if (Global.EXTRA_DEBUG)
 			game.getMessageService().write("Cell " + x + "," + y);
@@ -286,28 +278,6 @@ public class MapInputListener extends InputListener {
 		}
 	}
 
-	public static int xToSquidMapCell(SizeManager szm, Level<?, ?> current, float x) {
-		assert canTranslateXorY(current);
-		final float gdxx = xToGdxMapCell(szm, x);
-		final Coord lbt = current.getLastBotLeftCellMapDrawn();
-		assert lbt != null;
-		return MathUtils.floor(lbt.x + gdxx);
-	}
-
-	public static int yToSquidMapCell(SizeManager szm, Level<?, ?> current, float y) {
-		assert canTranslateXorY(current);
-		final float gdxy = yToGdxMapCell(szm, y);
-		final int vvcm = szm.getVisibleVerticalCellsOfMap(current.getHeight());
-		final int up = MathUtils.floor(gdxy);
-		/*
-		 * libgdx's position is bottom-left relative. But in SquidLib, cells coordinates
-		 * are top-left relative. Hence:
-		 */
-		final int intermediate = vvcm - up;
-		final Coord lbt = current.getLastTopLeftCellMapDrawn(vvcm);
-		return lbt.y + intermediate;
-	}
-
 	public static float xToGdxMapCell(SizeManager szm, float x) {
 		return x / szm.cellPixelsWidth;
 	}
@@ -316,8 +286,8 @@ public class MapInputListener extends InputListener {
 		return y / szm.cellPixelsHeight;
 	}
 
-	public static boolean canTranslateXorY(Level<?, ?> current) {
-		return current != null && current.getLastBotLeftCellMapDrawn() != null;
+	private boolean canTranslateXorY() {
+		return game.getMapBackend().getLayersDrawer().canTranslateCoords();
 	}
 
 }

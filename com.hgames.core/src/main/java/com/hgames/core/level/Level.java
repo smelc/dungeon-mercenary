@@ -12,7 +12,6 @@ import java.util.Queue;
 import java.util.Set;
 
 import com.hgames.core.Global;
-import com.hgames.core.SizeManager;
 import com.hgames.core.Utils;
 import com.hgames.core.color.HColorCenter;
 import com.hgames.core.game.Game;
@@ -169,14 +168,6 @@ public final class Level<I extends ILevelIdentifier, T> extends SkeletalLevel<I,
 	 * .
 	 */
 	protected transient Set<Coord> firePerlinAffectedCells = new HashSet<Coord>(4);
-
-	/**
-	 * The index of the last bottom left cell that got drawn, map-wise. Indexes may
-	 * not be valid w.r.t to the map (view port too décalé). Indexes are in SquidLib
-	 * coordinates ((0,0) is the top left).
-	 */
-	/* FIXME CH Move me to LayersDrawer */
-	protected/* @Nullable */Coord lastBotLeftMapCellDrawn;
 
 	/**
 	 * Filled in positions where {@link #waterPerlinAffectedCells} and
@@ -360,97 +351,6 @@ public final class Level<I extends ILevelIdentifier, T> extends SkeletalLevel<I,
 		assert invariant(levelInput.global);
 
 		mapService.computeNeighborsBits();
-	}
-
-	/**
-	 * @param c
-	 * @param clamp
-	 *            Whether the result must be clamped if outside the map.
-	 * @return {@code c} in libgdx-coordinates i.e. where the bottom left cell is
-	 *         (0,0).
-	 */
-	public/* @Nullable */Coord absoluteToAbsoluteGdx(Coord c, boolean clamp) {
-		final int width = getWidth();
-		final int height = getHeight();
-		int resultx = c.x;
-		if (resultx < 0 || width <= resultx) {
-			if (clamp)
-				resultx = clampXCoordinate(resultx);
-			else
-				return null;
-		}
-		int resulty = (height - 1) - c.y;
-		if (resultx < 0 || height <= resulty) {
-			if (clamp)
-				resulty = clampYCoordinate(resulty);
-			else
-				return null;
-		}
-		return Coord.get(resultx, resulty);
-	}
-
-	/**
-	 * @param c
-	 * @param clamp
-	 *            If (@code c} should be clamped if outside the map.
-	 * @return The PIXELS-coordinate corresponding to the SQUID CELL {@code c},
-	 *         according to the portion of the map being shown now; in libgdx's
-	 *         coordinates ((0,0) is bottom left). It may be negative if it is not
-	 *         being shown now.
-	 * 
-	 *         <p>
-	 *         Or {@code null} if unavailable.
-	 *         <p>
-	 */
-	public/* @Nullable */Coord absoluteToGdxViewPort(SizeManager szm, final Coord c, boolean clamp) {
-		Coord gdxc = absoluteToAbsoluteGdx(c, clamp);
-		if (gdxc == null)
-			return null;
-		final Coord gdxbl = absoluteToAbsoluteGdx(getLastBotLeftCellMapDrawn(), clamp);
-		if (gdxbl == null)
-			return null;
-
-		final int width = getWidth();
-		final int height = getHeight();
-
-		int resultx = gdxc.x - gdxbl.x;
-		if (resultx < 0 || width <= resultx) {
-			if (clamp)
-				resultx = clampXCoordinate(resultx);
-			else
-				return null;
-		}
-
-		int resulty = gdxc.y - gdxbl.y;
-		if (resulty < 0 || height <= resulty) {
-			if (clamp)
-				resulty = clampYCoordinate(resulty);
-			else
-				return null;
-		}
-
-		return Coord.get(resultx * szm.cellPixelsWidth, resulty * szm.cellPixelsHeight);
-	}
-
-	/**
-	 * @param c
-	 * @return The coordinate corresponding to {@code c}, according to the portion
-	 *         of the map being shown now; in SquidLib's coordinates ((0,0) is top
-	 *         left). It may be negative if it is not being shown now.
-	 * 
-	 *         <p>
-	 *         Or {@code null} if unavailable.
-	 *         <p>
-	 */
-	public/* @Nullable */Coord absoluteToSquidMapViewPort(Coord c, int verticalVisibleCells) {
-		final Coord tl = getLastTopLeftCellMapDrawn(verticalVisibleCells);
-		if (tl == null)
-			return null;
-		else {
-			final int x = c.x - tl.x;
-			final int y = (c.y - tl.y) - 1;
-			return Coord.get(x, y);
-		}
 	}
 
 	public IMoveResolution canGo(Game<?, ?> game, IAnimate e, Direction d, /* @Nullable */ MoveOption moption,
@@ -802,25 +702,6 @@ public final class Level<I extends ILevelIdentifier, T> extends SkeletalLevel<I,
 	@Override
 	public int getHeight() {
 		return dungeon.getHeight();
-	}
-
-	/**
-	 * The index of the last bottom left cell that got drawn, map-wise. Indexes may
-	 * not be valid w.r.t to the map (view port too décalé).
-	 */
-	public/* @Nullable */Coord getLastBotLeftCellMapDrawn() {
-		return lastBotLeftMapCellDrawn;
-	}
-
-	/**
-	 * The index of the last top left cell that got drawn, map-wise. Indexes may not
-	 * be valid w.r.t to the map (view port too décalé).
-	 */
-	public/* @Nullable */Coord getLastTopLeftCellMapDrawn(int verticalVisibleCells) {
-		if (lastBotLeftMapCellDrawn == null)
-			return null;
-		else
-			return Coord.get(lastBotLeftMapCellDrawn.x, lastBotLeftMapCellDrawn.y - verticalVisibleCells);
 	}
 
 	public final IMapCell getMapCellAt(Coord c) {
@@ -1204,10 +1085,6 @@ public final class Level<I extends ILevelIdentifier, T> extends SkeletalLevel<I,
 		fillBGColors(stable);
 	}
 
-	public void setLastBotLeftCellMapDrawn(Coord c) {
-		lastBotLeftMapCellDrawn = c;
-	}
-
 	/** Inverse of {@code reinit()}, to free some memory */
 	public void tini() {
 		/* Fields freed here must be transient */
@@ -1546,26 +1423,6 @@ public final class Level<I extends ILevelIdentifier, T> extends SkeletalLevel<I,
 			return false;
 		}
 		throw Utils.newUnmatchedMapCellKind(mc);
-	}
-
-	protected int clampXCoordinate(int x) {
-		final int width = getWidth();
-		if (x < 0)
-			return 0;
-		else if (width <= x)
-			return width - 1;
-		else
-			return x;
-	}
-
-	protected int clampYCoordinate(int y) {
-		final int height = getHeight();
-		if (y < 0)
-			return 0;
-		else if (height <= y)
-			return height - 1;
-		else
-			return y;
 	}
 
 	/**

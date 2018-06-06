@@ -20,6 +20,7 @@ import com.hgames.core.item.Item;
 import com.hgames.core.level.Level;
 import com.hgames.core.level.colors.ILevelColors;
 import com.hgames.core.level.colors.IPixelsTheme;
+import com.hgames.core.level.draw.AbstractLayersDrawer;
 import com.hgames.gdx.closed.GDXGame;
 import com.hgames.gdx.closed.assets.HAssetManager;
 import com.hgames.gdx.closed.backend.FullMapBackend;
@@ -103,6 +104,11 @@ public final class PixelsMapBackend implements FullMapBackend<Color> {
 	}
 
 	@Override
+	public AbstractLayersDrawer<?> getLayersDrawer() {
+		return ldrawer;
+	}
+
+	@Override
 	public boolean hasActiveAnimations() {
 		// TODO Auto-generated method stub
 		return false;
@@ -183,7 +189,7 @@ public final class PixelsMapBackend implements FullMapBackend<Color> {
 		final HAssetManager assetManager = game.gameScreen.getAssetManager();
 		final BitmapFont font = assetManager.getSerifFont((int) (tileHeight / 2), false);
 		final Level<?, Color> level = game.getCurrentLevel();
-		final Coord lastBot = level.getLastBotLeftCellMapDrawn();
+		final Coord lastBot = ldrawer.getLastBotLeftCellMapDrawn();
 		final IMapCell mc = level.getMapCellAt(lastBot.translate(x, -y));
 		switch (mc.getMapCellKind()) {
 		case CHASM:

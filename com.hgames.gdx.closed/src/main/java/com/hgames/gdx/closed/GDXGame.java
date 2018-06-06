@@ -251,7 +251,7 @@ public final class GDXGame<I extends ILevelIdentifier> extends Game<I, Color> {
 			return;
 
 		/* Clamping should be useless, but it doesn't harm */
-		final Coord gdxDst = current.absoluteToGdxViewPort(sizeManager, dst, true);
+		final Coord gdxDst = mapBackend.getLayersDrawer().absoluteToGdxViewPort(sizeManager, dst, true);
 		if (gdxDst == null)
 			/* Weird */
 			return;
@@ -287,7 +287,7 @@ public final class GDXGame<I extends ILevelIdentifier> extends Game<I, Color> {
 			return;
 
 		/* Clamping should be useless, but it doesn't harm */
-		final Coord gdxSrc = current.absoluteToGdxViewPort(sizeManager, src, true);
+		final Coord gdxSrc = mapBackend.getLayersDrawer().absoluteToGdxViewPort(sizeManager, src, true);
 		if (gdxSrc == null)
 			/* Weird */
 			return;
@@ -993,6 +993,30 @@ public final class GDXGame<I extends ILevelIdentifier> extends Game<I, Color> {
 		}
 
 		return result;
+	}
+
+	@Override
+	public int xToSquidMapCell(float x) {
+		assert canTranslateCoords();
+		final float gdxx = MapInputListener.xToGdxMapCell(sizeManager, x);
+		final Coord lbt = getMapBackend().getLayersDrawer().getLastBotLeftCellMapDrawn();
+		assert lbt != null;
+		return MathUtils.floor(lbt.x + gdxx);
+	}
+
+	@Override
+	public int yToSquidMapCell(Level<?, ?> current, float y) {
+		assert canTranslateCoords();
+		final float gdxy = MapInputListener.yToGdxMapCell(sizeManager, y);
+		final int vvcm = sizeManager.getVisibleVerticalCellsOfMap(current.getHeight());
+		final int up = MathUtils.floor(gdxy);
+		/*
+		 * libgdx's position is bottom-left relative. But in SquidLib, cells coordinates
+		 * are top-left relative. Hence:
+		 */
+		final int intermediate = vvcm - up;
+		final Coord lbt = getMapBackend().getLayersDrawer().getLastTopLeftCellMapDrawn(vvcm);
+		return lbt.y + intermediate;
 	}
 
 	@Override

@@ -6,6 +6,7 @@ import com.hgames.core.grid.DrawOptions;
 import com.hgames.core.gridelement.IMapCellAffector;
 import com.hgames.core.item.Item;
 import com.hgames.core.level.Level;
+import com.hgames.core.level.draw.AbstractLayersDrawer;
 
 import squidpony.squidmath.Coord;
 
@@ -33,6 +34,8 @@ public interface IMapBackend<T> {
 	 *         negative if unavailable
 	 */
 	public int height();
+
+	public AbstractLayersDrawer<?> getLayersDrawer();
 
 	public boolean isASCII();
 

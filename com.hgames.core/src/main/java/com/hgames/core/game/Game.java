@@ -321,6 +321,10 @@ public abstract class Game<I extends ILevelIdentifier, T> extends IGame.Skeletal
 		return solveService;
 	}
 
+	public boolean canTranslateCoords() {
+		return getMapBackend().getLayersDrawer().canTranslateCoords();
+	}
+
 	/** @return null if there's no binding */
 	public abstract /* @Nullable */ String getSpellCastingShortcut(Spell spell);
 
