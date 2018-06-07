@@ -19,6 +19,7 @@ import com.hgames.core.item.ItemPresenter;
 import com.hgames.core.messages.IMessages;
 import com.hgames.gdx.closed.GDXGame;
 import com.hgames.gdx.closed.MenusManager;
+import com.hgames.gdx.closed.panel.inventory.PermanentInventoryPanel;
 import com.hgames.rhogue.Tags;
 import com.hgames.rhogue.level.ILevelIdentifier;
 

@@ -1,4 +1,4 @@
-package com.hgames.gdx.closed.panel;
+package com.hgames.gdx.closed.panel.inventory;
 
 import java.util.ArrayList;
 import java.util.EnumMap;
@@ -17,7 +17,6 @@ import com.badlogic.gdx.graphics.glutils.ShapeRenderer.ShapeType;
 import com.badlogic.gdx.math.MathUtils;
 import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.scenes.scene2d.Action;
-import com.badlogic.gdx.scenes.scene2d.Actor;
 import com.badlogic.gdx.scenes.scene2d.InputEvent;
 import com.badlogic.gdx.scenes.scene2d.actions.TemporalAction;
 import com.badlogic.gdx.scenes.scene2d.utils.ClickListener;
@@ -65,9 +64,7 @@ import squidpony.squidmath.Coord;
 /**
  * @author smelC
  */
-public class PermanentInventoryPanel extends Actor implements IPermanentInventoryPanel {
-
-	protected final GDXGame<?> game;
+public class PermanentInventoryPanel extends AbstractInventoryPanel implements IPermanentInventoryPanel {
 
 	/** The width of this panel, in terms of cells */
 	protected final int cellsWidth;
@@ -86,12 +83,6 @@ public class PermanentInventoryPanel extends Actor implements IPermanentInventor
 
 	/** The font with which to draw items */
 	public final BitmapFont font;
-
-	/** An item thats book a cell, but isnt't displayed */
-	/*
-	 * We only support one phantom at a time. It would be too complex otherwise.
-	 */
-	private /* @Nullable */ Item phantom;
 
 	private /* @Nullable */EnumMap<RunicKind, Integer> runicsPopup;
 
@@ -132,7 +123,7 @@ public class PermanentInventoryPanel extends Actor implements IPermanentInventor
 	 *            The element whose inventory should be displayed.
 	 */
 	public PermanentInventoryPanel(GDXGame<?> game, IAnimate element) {
-		this.game = game;
+		super(game);
 
 		final SizeManager szm = game.getSizeManager();
 
@@ -552,10 +543,6 @@ public class PermanentInventoryPanel extends Actor implements IPermanentInventor
 			return null;
 		draw(null, 1, true);
 		return phantomPosition;
-	}
-
-	public void removePhantom() {
-		phantom = null;
 	}
 
 	public void addRunicPopDown(RunicKind rk) {
