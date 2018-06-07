@@ -6,6 +6,7 @@ import com.hgames.core.backend.tiles.Tile;
 import com.hgames.core.backend.tiles.TileCell;
 import com.hgames.core.backend.tiles.TileMachine;
 import com.hgames.core.backend.tiles.TileStack;
+import com.hgames.core.game.Game;
 import com.hgames.core.gridelement.IMapCell;
 import com.hgames.core.level.Level;
 import com.hgames.core.level.draw.AbstractLayersDrawer;
@@ -24,8 +25,8 @@ public final class PixelsLayersDrawer<T> extends AbstractLayersDrawer<T> {
 
 	private TileStack[][] layers;
 
-	private final TileMachine tileMachine;
 	private final Texture texture;
+	private final TileMachine tileMachine;
 
 	/**
 	 * @param game
@@ -61,6 +62,26 @@ public final class PixelsLayersDrawer<T> extends AbstractLayersDrawer<T> {
 
 	public int width() {
 		return layers == null ? -1 : size(layers, true);
+	}
+
+	@Override
+	protected void notifyOfMapViewPortChange(Game<?, T> game, int deltax, int deltay) {
+		super.notifyOfMapViewPortChange(game, deltax, deltay);
+
+		/* Layers can be null before the first drawing */
+		if (layers != null) {
+			// Unoptimized version
+			for (int i = 0; i < layers.length; i++) {
+				final TileStack[] stacks = layers[i];
+				if (stacks != null) {
+					for (int j = 0; j < stacks.length; j++) {
+						final TileStack stack = stacks[j];
+						if (stack != null)
+							stack.clear();
+					}
+				}
+			}
+		}
 	}
 
 	@Override

@@ -206,7 +206,7 @@ public abstract class AbstractLayersDrawer<T> implements ILayersDrawer<T> {
 			/* When an element is shifted to the top, deltay > 0 */
 			final int deltay = lbl.y - lblSave.y;
 			if (deltax != 0 || deltay != 0)
-				game.notifyOfMapViewPortChange(deltax, deltay);
+				notifyOfMapViewPortChange(game, deltax, deltay);
 		}
 
 		final IMapCell[][] stackedElements = level.grid.map;
@@ -380,6 +380,10 @@ public abstract class AbstractLayersDrawer<T> implements ILayersDrawer<T> {
 				allyAwareColor = level.getColorCenter().get(95, 195, 0, 100);
 			return allyAwareColor;
 		}
+	}
+
+	protected void notifyOfMapViewPortChange(Game<?, T> game, int deltax, int deltay) {
+		game.notifyOfMapViewPortChange(deltax, deltay);
 	}
 
 	protected abstract void setBackground(int x, int y, T t);
