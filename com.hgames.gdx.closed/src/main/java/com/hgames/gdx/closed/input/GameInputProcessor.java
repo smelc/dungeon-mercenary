@@ -554,9 +554,7 @@ public class GameInputProcessor<I extends ILevelIdentifier> implements InputProc
 		if (nb < 1)
 			return false;
 		final PermanentInventoryPanel pip = game.getPermanentInventoryPanel();
-		if (pip == null)
-			return false;
-		return handleSpellSelection(game, pip.getSpellBoundBy(nb));
+		return pip == null ? false : handleSpellSelection(game, pip.getSpellBoundBy(nb));
 	}
 
 	/** #return Whether the direction was handled */

@@ -126,7 +126,7 @@ public final class GDXGame<I extends ILevelIdentifier> extends Game<I, Color> {
 	/** The panel backing the info area */
 	protected/* @Nullable */InfoPanel<Color> infoPanel;
 
-	protected /* @Nullable */PermanentInventoryPanel inventoryPanel;
+	protected /* @Nullable */PermanentInventoryPanel permanentInventoryPanel;
 	protected final MenusManager<I> menus;
 	protected final MessageService messageService;
 	protected double perlinCounter = 0d;
@@ -182,8 +182,8 @@ public final class GDXGame<I extends ILevelIdentifier> extends Game<I, Color> {
 		Disposables.safeDisposeRenderer(renderer);
 		if (statusPanel != null)
 			statusPanel.dispose();
-		if (inventoryPanel != null)
-			inventoryPanel.dispose();
+		if (permanentInventoryPanel != null)
+			permanentInventoryPanel.dispose();
 
 		// To avoid disposing twice
 		renderer = null;
@@ -249,6 +249,8 @@ public final class GDXGame<I extends ILevelIdentifier> extends Game<I, Color> {
 		if (current == null || mapBackend == null)
 			/* Should not happen */
 			return;
+		if (permanentInventoryPanel == null)
+			return;
 
 		/* Clamping should be useless, but it doesn't harm */
 		final Coord gdxDst = mapBackend.getLayersDrawer().absoluteToGdxViewPort(sizeManager, dst, true);
@@ -264,17 +266,17 @@ public final class GDXGame<I extends ILevelIdentifier> extends Game<I, Color> {
 		float dstx = gdxDst.x + getPosition(UIElement.MAP, true) + sizeManager.cellPixelsWidth / 4;
 		float dsty = gdxDst.y + getPosition(UIElement.MAP, false) + sizeManager.cellPixelsHeight / 4;
 
-		final Vector2 gdxSrc = inventoryPanel.getGdxPosition(item);
+		final Vector2 gdxSrc = permanentInventoryPanel.getGdxPosition(item);
 		if (gdxSrc == null) {
 			Global.infoLog(Tags.INVENTORY, "Inventory cannot find position of " + item);
 			/* Should not happen */
 			return;
 		}
 
-		gdxSrc.x += inventoryPanel.getX();
-		gdxSrc.y += inventoryPanel.getY();
+		gdxSrc.x += permanentInventoryPanel.getX();
+		gdxSrc.y += permanentInventoryPanel.getY();
 
-		inventoryPanel.setPhantom(item);
+		permanentInventoryPanel.setPhantom(item);
 		current.phantom = item;
 
 		mapBackend.addInventoryPanelMoveAnimation(stage, null, item, gdxSrc.x, gdxSrc.y, dstx, dsty, true, current);
@@ -282,8 +284,10 @@ public final class GDXGame<I extends ILevelIdentifier> extends Game<I, Color> {
 
 	@Override
 	public void flyToInventory(Level<I, ?> current, Coord src, Item item) {
-		if (current == null || stage == null || inventoryPanel == null || mapBackend == null)
+		if (current == null || stage == null || mapBackend == null)
 			/* Should not happen */
+			return;
+		if (permanentInventoryPanel == null)
 			return;
 
 		/* Clamping should be useless, but it doesn't harm */
@@ -302,26 +306,27 @@ public final class GDXGame<I extends ILevelIdentifier> extends Game<I, Color> {
 		float destx = -1f;
 		float desty = -1f;
 		{
-			final float ix = inventoryPanel.getX();
-			final float iy = inventoryPanel.getY();
+			final float ix = permanentInventoryPanel.getX();
+			final float iy = permanentInventoryPanel.getY();
 
-			if (inventoryPanel != null) {
-				final Coord pcoord = inventoryPanel.setPhantom(item);
+			if (permanentInventoryPanel != null) {
+				final Coord pcoord = permanentInventoryPanel.setPhantom(item);
 				if (pcoord != null) {
 					destx = ix + (pcoord.x * sizeManager.cellPixelsWidth);
-					desty = iy + inventoryPanel.getHeight()
-							- ((pcoord.y + 1 + (inventoryPanel.showsTitle() ? 1 : 0)) * sizeManager.cellPixelsHeight);
+					desty = iy + permanentInventoryPanel.getHeight()
+							- ((pcoord.y + 1 + (permanentInventoryPanel.showsTitle() ? 1 : 0))
+									* sizeManager.cellPixelsHeight);
 				}
 			}
 			/* else should not happen */
 			if (destx == -1)
 				destx = ix;
 			if (desty == -1)
-				desty = iy + (inventoryPanel.getHeight() / 2);
+				desty = iy + (permanentInventoryPanel.getHeight() / 2);
 		}
 
 		mapBackend.addInventoryPanelMoveAnimation(stage, null, item, srcx, srcy, destx,
-				desty + (inventoryPanel.font.getDescent() / 2), false, null);
+				desty + (permanentInventoryPanel.font.getDescent() / 2), false, null);
 	}
 
 	@Override
@@ -418,7 +423,7 @@ public final class GDXGame<I extends ILevelIdentifier> extends Game<I, Color> {
 
 	@Override
 	public /* @Nullable */ PermanentInventoryPanel getPermanentInventoryPanel() {
-		return inventoryPanel;
+		return permanentInventoryPanel;
 	}
 
 	@Override
@@ -484,9 +489,7 @@ public final class GDXGame<I extends ILevelIdentifier> extends Game<I, Color> {
 	@Override
 	public /* @Nullable */ String getSpellCastingShortcut(Spell s) {
 		final PermanentInventoryPanel pip = getPermanentInventoryPanel();
-		if (pip == null)
-			return null;
-		return pip.getSpellBinding(s);
+		return pip == null ? null : pip.getSpellBinding(s);
 	}
 
 	public Stage getStage() {
@@ -538,7 +541,7 @@ public final class GDXGame<I extends ILevelIdentifier> extends Game<I, Color> {
 		if (buildNonMapPanels) {
 			buildInfoPanel();
 			buildStatusPanel(sizeManager.statusPanelHorizontalCells, sizeManager.statusPanelVerticalCells);
-			buildPermanentInventoryPanel();
+			buildInventoryPanel();
 		}
 
 		buildGDXActors(buildNonMapPanels);
@@ -630,7 +633,7 @@ public final class GDXGame<I extends ILevelIdentifier> extends Game<I, Color> {
 			return true;
 		if (menus.isActing() || animationsPerformer.isGdxAnimating())
 			return true;
-		if (inventoryPanel != null && inventoryPanel.isActing())
+		if (permanentInventoryPanel != null && permanentInventoryPanel.isActing())
 			return true;
 		if (statusPanel != null && statusPanel.isActing())
 			return true;
@@ -813,8 +816,8 @@ public final class GDXGame<I extends ILevelIdentifier> extends Game<I, Color> {
 			lvl.setColorCenter(novel, stable);
 		if (infoPanel != null)
 			infoPanel.setColorCenter(novel);
-		if (inventoryPanel != null)
-			inventoryPanel.invalidateColoredText();
+		if (permanentInventoryPanel != null)
+			permanentInventoryPanel.invalidateColoredText();
 		if (itemPresenter != null)
 			itemPresenter.setColorCenter(novel);
 	}
@@ -1063,8 +1066,11 @@ public final class GDXGame<I extends ILevelIdentifier> extends Game<I, Color> {
 		statusPanel.setMapListener(mip);
 
 		if (nonMapPanels) {
-			inventoryPanel.setPosition(sizeManager.inventoryPanelBotLeftX, sizeManager.inventoryPanelBotLeftY);
-			stage.addActor(inventoryPanel);
+			if (permanentInventoryPanel != null) {
+				permanentInventoryPanel.setPosition(sizeManager.inventoryPanelBotLeftX,
+						sizeManager.inventoryPanelBotLeftY);
+				stage.addActor(permanentInventoryPanel);
+			}
 		}
 
 		if (nonMapPanels) {
@@ -1096,8 +1102,9 @@ public final class GDXGame<I extends ILevelIdentifier> extends Game<I, Color> {
 	}
 
 	@Override
-	protected void buildPermanentInventoryPanel() {
-		inventoryPanel = new PermanentInventoryPanel(this, getPlayerService().getPlayers(false).get(0));
+	protected void buildInventoryPanel() {
+		if (title.showsPermanentInventoryPanel())
+			permanentInventoryPanel = new PermanentInventoryPanel(this, getPlayerService().getPlayers(false).get(0));
 	}
 
 	@Override
@@ -1195,7 +1202,7 @@ public final class GDXGame<I extends ILevelIdentifier> extends Game<I, Color> {
 		mapBackend.dispose();
 		mapBackend = null;
 
-		inventoryPanel = null;
+		permanentInventoryPanel = null;
 
 		/* It got disposed by 'stage.dispose()' */
 		menus.panel = null;

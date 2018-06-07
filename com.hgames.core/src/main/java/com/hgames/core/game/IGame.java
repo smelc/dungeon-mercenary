@@ -121,6 +121,8 @@ public interface IGame<I extends ILevelIdentifier, T> extends com.hgames.rhogue.
 	 */
 	public boolean hasFontForCellOfSize(int sz);
 
+	public boolean hasInventoryPanel();
+
 	public void highlight(Coord[] path, T color);
 
 	public boolean isBackendAsciiOrPixels();
@@ -297,6 +299,11 @@ public interface IGame<I extends ILevelIdentifier, T> extends com.hgames.rhogue.
 		@Override
 		public final HTitle<I> getTitle() {
 			return title;
+		}
+
+		@Override
+		public boolean hasInventoryPanel() {
+			return getPermanentInventoryPanel() != null;
 		}
 
 		@Override

@@ -33,7 +33,6 @@ import com.hgames.gdx.closed.AnimationsPerformer;
 import com.hgames.gdx.closed.ColorArrayBuilder;
 import com.hgames.gdx.closed.GDXGame;
 import com.hgames.gdx.closed.backend.FullMapBackend;
-import com.hgames.gdx.closed.panel.PermanentInventoryPanel;
 import com.hgames.lib.Exceptions;
 import com.hgames.lib.color.IColor;
 import com.hgames.lib.color.ImmutableIColor;
@@ -106,8 +105,8 @@ public final class AsciiMapBackend implements FullMapBackend<Color> {
 					orToAddTo.removeActor(a);
 				else
 					toAddTo.getActors().removeValue(a, true);
-				final PermanentInventoryPanel inventoryPanel = game.getPermanentInventoryPanel();
-				inventoryPanel.removePhantom();
+				if (game.hasInventoryPanel())
+					game.getPermanentInventoryPanel().removePhantom();
 				if (phantomHolder != null) {
 					phantomHolder.phantom = null;
 					/* So that the phantom reappears */

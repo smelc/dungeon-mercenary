@@ -175,12 +175,8 @@ public final class ForgePanel<I extends ILevelIdentifier> extends StuffPanel<I> 
 							meltable.get(j));
 					solver.solve();
 					final EnumMap<RunicKind, Integer> melt = solver.getMelt();
-					if (melt != null) {
-						final PermanentInventoryPanel pip = game.getPermanentInventoryPanel();
-						if (pip != null)
-							pip.queueRunicPopupAnimation(melt);
-						/* else should not happen */
-					}
+					if (melt != null && game.hasInventoryPanel())
+						game.getPermanentInventoryPanel().queueRunicPopupAnimation(melt);
 
 					final MenusManager<I> mm = game.getMenusManager();
 					mm.closeAnyMenu();

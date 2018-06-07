@@ -165,7 +165,8 @@ public abstract class Game<I extends ILevelIdentifier, T> extends IGame.Skeletal
 
 		scheduler.setPool(gi.global.pool);
 
-		this.sizeManager = new SizeManager(gi.screenSize.x, gi.screenSize.y, gi.desiredMapCellSize);
+		this.sizeManager = new SizeManager(gi.screenSize.x, gi.screenSize.y, gi.desiredMapCellSize,
+				gi.title.showsPermanentInventoryPanel());
 
 		this.global = gi.global;
 		this.ab = gi.ab;
@@ -736,7 +737,7 @@ public abstract class Game<I extends ILevelIdentifier, T> extends IGame.Skeletal
 		return new Level.LevelInput<I, T>(getTitle(), global, ab, colorCenter, width, height, instructions);
 	}
 
-	protected abstract void buildPermanentInventoryPanel();
+	protected abstract void buildInventoryPanel();
 
 	protected abstract IEvent buildPlayerTurnEvent(IAnimate player);
 

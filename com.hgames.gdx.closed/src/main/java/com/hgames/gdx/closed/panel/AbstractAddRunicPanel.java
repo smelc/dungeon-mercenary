@@ -61,7 +61,8 @@ public abstract class AbstractAddRunicPanel<I extends ILevelIdentifier> extends 
 			game.getMessageService().write(msgs.aHazeCoalescesAround(item, anim));
 			game.getAnimationsPerformer().enqueueAnimation(IAnimation.Sequence.createNineSparks(player.getLevel(),
 					player.toCoord(), anim.getColor(), game.getDetailRNG(), false));
-			game.getPermanentInventoryPanel().addRunicPopDown(toRemove);
+			if (game.hasInventoryPanel())
+				game.getPermanentInventoryPanel().addRunicPopDown(toRemove);
 		} else
 			Global.log(Tags.GAME, "Cannot remove runic being consumed. This a bug that is nice for the player.", true);
 
@@ -69,6 +70,7 @@ public abstract class AbstractAddRunicPanel<I extends ILevelIdentifier> extends 
 		if (unready) {
 			assert spell != null;
 			final PermanentInventoryPanel pip = game.getPermanentInventoryPanel();
+			assert game.hasInventoryPanel() == (pip != null);
 			if (pip != null)
 				/*
 				 * We use the 'before' item, coz PermanentInventoryPanel hasn't been updated yet

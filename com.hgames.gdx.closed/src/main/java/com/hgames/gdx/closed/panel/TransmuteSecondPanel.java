@@ -59,8 +59,8 @@ public class TransmuteSecondPanel<I extends ILevelIdentifier> extends StuffPanel
 		images = transmutableTo(fk, toTransmute);
 		final ItemPresenter<Color> ip = game.getItemPresenter();
 		/*
-		 * Normally this is useless because this panel cannot be opened when
-		 * dead, but being safe.
+		 * Normally this is useless because this panel cannot be opened when dead, but
+		 * being safe.
 		 */
 		final boolean dead = player.isDead();
 		for (RunicKind image : images) {
@@ -104,10 +104,12 @@ public class TransmuteSecondPanel<I extends ILevelIdentifier> extends StuffPanel
 			fts.solve();
 
 			final PermanentInventoryPanel pip = game.getPermanentInventoryPanel();
-			pip.addRunicPopDown(src);
-			final EnumMap<RunicKind, Integer> popup = new EnumMap<RunicKind, Integer>(RunicKind.class);
-			popup.put(image, Integer.valueOf(1));
-			pip.queueRunicPopupAnimation(popup);
+			if (pip != null) {
+				pip.addRunicPopDown(src);
+				final EnumMap<RunicKind, Integer> popup = new EnumMap<RunicKind, Integer>(RunicKind.class);
+				popup.put(image, Integer.valueOf(1));
+				pip.queueRunicPopupAnimation(popup);
+			}
 
 			final MenusManager<I> mm = game.getMenusManager();
 			mm.closeAnyMenu();

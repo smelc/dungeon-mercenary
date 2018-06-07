@@ -36,6 +36,7 @@ public class SizeManager {
 	/** A map-wide margin, in between the map and the info panel. */
 	public final int mapInfoPanelMarginHeight;
 
+	public final boolean showPermanentInventoryPanel;
 	public final boolean wide;
 
 	public final int infoPanelHorizontalCells;
@@ -70,12 +71,13 @@ public class SizeManager {
 	public final int mapMaximumVisibleHorizontalPixels;
 	public final int mapMaximumVisibleVerticalPixels;
 
-	public SizeManager(int screenPixelsWidth, int screenPixelsHeight, int cellSize) {
+	public SizeManager(int screenPixelsWidth, int screenPixelsHeight, int cellSize,
+			boolean showPermanentInventoryPanel) {
 		this.screenPixelsWidth = screenPixelsWidth;
 		this.screenPixelsHeight = screenPixelsHeight;
-
 		this.cellPixelsWidth = cellSize;
 		this.cellPixelsHeight = cellSize;
+		this.showPermanentInventoryPanel = showPermanentInventoryPanel;
 
 		this.horizontalCells = screenPixelsWidth / cellPixelsWidth;
 		this.verticalCells = screenPixelsHeight / cellPixelsHeight;
@@ -120,16 +122,27 @@ public class SizeManager {
 		this.statusPanelPixelsWidth = statusPanelHorizontalCells * cellPixelsWidth;
 		this.statusPanelPixelsHeight = statusPanelVerticalCells * cellPixelsHeight;
 
-		this.inventoryHorizontalCells = horizontalCells / 8;
-		this.inventoryVerticalCells = verticalCells - (infoPanelVerticalCells + statusPanelVerticalCells);
-		assert 0 <= inventoryVerticalCells;
+		if (showPermanentInventoryPanel) {
+			this.inventoryHorizontalCells = horizontalCells / 8;
+			this.inventoryVerticalCells = verticalCells - (infoPanelVerticalCells + statusPanelVerticalCells);
+			assert 0 <= inventoryVerticalCells;
 
-		this.inventoryPixelsWidth = inventoryHorizontalCells * cellPixelsWidth;
-		this.inventoryPixelsHeight = inventoryVerticalCells * cellPixelsHeight;
+			this.inventoryPixelsWidth = inventoryHorizontalCells * cellPixelsWidth;
+			this.inventoryPixelsHeight = inventoryVerticalCells * cellPixelsHeight;
 
-		this.inventoryPanelBotLeftX = screenPixelsWidth - (inventoryPixelsWidth + rightMargin);
-		this.inventoryPanelBotLeftY = botMargin + (statusPanelVerticalCells * cellPixelsHeight)
-				+ statusPanelMapMarginHeight;
+			this.inventoryPanelBotLeftX = screenPixelsWidth - (inventoryPixelsWidth + rightMargin);
+			this.inventoryPanelBotLeftY = botMargin + (statusPanelVerticalCells * cellPixelsHeight)
+					+ statusPanelMapMarginHeight;
+		} else {
+			this.inventoryHorizontalCells = 0;
+			this.inventoryVerticalCells = 0;
+			this.inventoryPixelsWidth = 0;
+			this.inventoryPixelsHeight = 0;
+
+			/* Dummy values */
+			this.inventoryPanelBotLeftX = 0;
+			this.inventoryPanelBotLeftY = 0;
+		}
 
 		this.mapMaximumVisibleHorizontalCells = Math.max(0, horizontalCells - inventoryHorizontalCells);
 		/*
@@ -216,11 +229,11 @@ public class SizeManager {
 	}
 
 	public SizeManager changeScreenSize(int width, int height) {
-		return new SizeManager(width, height, cellPixelsWidth);
+		return new SizeManager(width, height, cellPixelsWidth, showPermanentInventoryPanel);
 	}
 
 	public SizeManager changeCellSize(int cellSize) {
-		return new SizeManager(screenPixelsWidth, screenPixelsHeight, cellSize);
+		return new SizeManager(screenPixelsWidth, screenPixelsHeight, cellSize, showPermanentInventoryPanel);
 	}
 
 	/**
@@ -234,7 +247,8 @@ public class SizeManager {
 		 */
 		final int off = game.isBackendAsciiOrPixels() ? (Global.ASCII_OFFSET - (Utils.isEven(cellPixelsWidth) ? 0 : 1))
 				: Global.PIXELS_OFFSET;
-		return new SizeManager(screenPixelsWidth, screenPixelsHeight, cellPixelsWidth + (plus ? off : -off));
+		return new SizeManager(screenPixelsWidth, screenPixelsHeight, cellPixelsWidth + (plus ? off : -off),
+				showPermanentInventoryPanel);
 	}
 
 	private void print() {

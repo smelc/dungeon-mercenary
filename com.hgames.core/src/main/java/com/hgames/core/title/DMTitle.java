@@ -136,4 +136,13 @@ public final class DMTitle extends SkeletalTitle<IntegerLevelIdentifier>
 		return levelID1.getDepth().intValue() < levelID2.getDepth().intValue();
 	}
 
+	@Override
+	public boolean showsInventoryBar() {
+		return false;
+	}
+
+	@Override
+	public boolean showsPermanentInventoryPanel() {
+		return false;
+	}
 }
