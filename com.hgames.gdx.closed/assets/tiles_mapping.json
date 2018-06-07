@@ -26,7 +26,7 @@
   {"name":"chest_empty","file":"oryx_16bit_fantasy_world_trans.png","w":"24","h":"24","x":"840","y":"96"},
   {"name":"chest_filled","file":"oryx_16bit_fantasy_world_trans.png","w":"24","h":"24","x":"792","y":"96"},
   {"name":"death_mage","file":"oryx_16bit_fantasy_creatures_trans.png","w":"24","h":"24","x":"240","y":"408"},
-  {"name":"door_openable","file":"oryx_16bit_fantasy_creatures_trans.png","w":"24","h":"24","x":"696","y":"76"},
+  {"name":"door_openable","file":"oryx_16bit_fantasy_world_trans.png","w":"24","h":"24","x":"696","y":"72"},
   {"name":"eyed_circle","file":"oryx_16bit_fantasy_creatures_trans.png","w":"24","h":"24","x":"48","y":"504"},
   {"name":"fairy","file":"oryx_16bit_fantasy_creatures_trans.png","w":"24","h":"24","x":"408","y":"456"},
   {"name":"fence_closed","file":"oryx_16bit_fantasy_world_trans.png","w":"24","h":"24","x":"696","y":"96"},
