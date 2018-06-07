@@ -634,6 +634,7 @@ public class StatusPanel extends Actor implements IStatusPanel {
 				putItem(batch, item, x, y, width, highlight);
 			else if (e.getRightPartKind() == RightPartKind.BOOKSHELF) {
 				final Bookshelf bs = (Bookshelf) e;
+				tileMachine.pushBookshelf(bs);
 				putSymOrTileAndText(batch, Constants.BOOKSHELF, hcc.getFGColor(bs), game.getMessages().aBookshelf(),
 						hcc.getWhite(), x, y, width, highlight);
 			}

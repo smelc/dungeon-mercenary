@@ -12,6 +12,7 @@ import com.hgames.core.color.IBloodSpatterColorProvider;
 import com.hgames.core.gridelement.IAnimate;
 import com.hgames.core.gridelement.IMapCell;
 import com.hgames.core.gridelement.floor.IDoor;
+import com.hgames.core.gridelement.wall.Bookshelf;
 import com.hgames.core.gridelement.wall.Stair;
 import com.hgames.core.gridelement.wall.Stair.StairKind;
 import com.hgames.core.item.IRunic.RunicKind;
@@ -83,6 +84,11 @@ public class TileMachine implements ITileMachine {
 		else
 			tile = Tile.BLOOD_SPATTER_MORE_MORE;
 		push(tile);
+	}
+
+	@Override
+	public void pushBookshelf(Bookshelf bs) {
+		push(bs.getItem() == null ? Tile.BOOKSHELF_EMPTY : Tile.BOOKSHELF_FILLED);
 	}
 
 	@Override

@@ -3,6 +3,7 @@ package com.hgames.core.backend.tiles;
 import com.hgames.core.color.IBloodSpatterColorProvider;
 import com.hgames.core.gridelement.IAnimate;
 import com.hgames.core.gridelement.floor.IDoor;
+import com.hgames.core.gridelement.wall.Bookshelf;
 import com.hgames.core.gridelement.wall.Stair;
 import com.hgames.core.item.Item;
 import com.hgames.core.level.BarrelKind;
@@ -24,6 +25,8 @@ public interface ITileMachine {
 	 *            {@link IBloodSpatterColorProvider}
 	 */
 	public void pushBloodSpatter(int level);
+
+	public void pushBookshelf(Bookshelf bs);
 
 	public void pushDoor(IDoor door);
 
