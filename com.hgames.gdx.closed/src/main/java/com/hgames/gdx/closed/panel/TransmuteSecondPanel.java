@@ -19,7 +19,6 @@ import com.hgames.core.item.ItemPresenter;
 import com.hgames.core.messages.IMessages;
 import com.hgames.gdx.closed.GDXGame;
 import com.hgames.gdx.closed.MenusManager;
-import com.hgames.gdx.closed.panel.inventory.PermanentInventoryPanel;
 import com.hgames.rhogue.Tags;
 import com.hgames.rhogue.level.ILevelIdentifier;
 
@@ -104,7 +103,7 @@ public class TransmuteSecondPanel<I extends ILevelIdentifier> extends StuffPanel
 			final ForgeTransmuteSolver<I, Color> fts = new ForgeTransmuteSolver<I, Color>(game, player, src, image);
 			fts.solve();
 
-			final PermanentInventoryPanel pip = game.getPermanentInventoryPanel();
+			final com.hgames.core.panel.InventoryPanel pip = game.getInventoryPanel();
 			if (pip != null) {
 				pip.addRunicPopDown(src);
 				final EnumMap<RunicKind, Integer> popup = new EnumMap<RunicKind, Integer>(RunicKind.class);

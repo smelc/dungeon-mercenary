@@ -33,6 +33,7 @@ import com.hgames.core.item.DistanceItem;
 import com.hgames.core.item.spell.Spell;
 import com.hgames.core.messages.IMessages;
 import com.hgames.core.move.MoveOption;
+import com.hgames.core.panel.InventoryPanel;
 import com.hgames.core.player.IWinOrLose;
 import com.hgames.core.player.PlayerState;
 import com.hgames.core.scheduling.Scheduler;
@@ -40,7 +41,6 @@ import com.hgames.core.ui.ToggableMenu;
 import com.hgames.gdx.closed.GDXGame;
 import com.hgames.gdx.closed.MenusManager;
 import com.hgames.gdx.closed.panel.DescriptionSolver;
-import com.hgames.gdx.closed.panel.inventory.PermanentInventoryPanel;
 import com.hgames.gdx.closed.panel.itempanel.SpellCastingSolver;
 import com.hgames.gdx.closed.panel.textandchoices.YesNoPanel;
 import com.hgames.lib.Arrays;
@@ -553,7 +553,7 @@ public class GameInputProcessor<I extends ILevelIdentifier> implements InputProc
 		final int nb = getNumericValueOfFfoo(keycode);
 		if (nb < 1)
 			return false;
-		final PermanentInventoryPanel pip = game.getPermanentInventoryPanel();
+		final InventoryPanel pip = game.getInventoryPanel();
 		return pip == null ? false : handleSpellSelection(game, pip.getSpellBoundBy(nb));
 	}
 

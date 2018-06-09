@@ -841,9 +841,10 @@ public class StatusPanel extends Actor implements IStatusPanel {
 		assert protectionWidth <= width;
 		final boolean text = prepareDisplayOfAnimateText(ae);
 		assert text == !toDisplay.isEmpty();
-		if (!game.isBackendAsciiOrPixels())
+		final boolean ascii = game.isBackendAsciiOrPixels();
+		if (!ascii)
 			tileMachine.pushAnimate(ae);
-		putBar(batch, x, y, fg, bg, aeh, aefh, true, toDisplay, width - protectionWidth);
+		putBar(batch, x, y, fg, bg, aeh, aefh, !ascii, toDisplay, width - protectionWidth);
 		if (highlight)
 			drawMarginsAroundBar(batch, x, y, width);
 	}

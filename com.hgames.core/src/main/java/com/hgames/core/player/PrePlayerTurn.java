@@ -22,7 +22,7 @@ import com.hgames.core.item.weapon.Weapon.WeaponKind;
 import com.hgames.core.level.Level;
 import com.hgames.core.messages.IMessages;
 import com.hgames.core.messages.ISuggestions;
-import com.hgames.core.panel.IPermanentInventoryPanel;
+import com.hgames.core.panel.InventoryPanel;
 import com.hgames.core.persistent.HProperties;
 import com.hgames.core.persistent.HPropertiesKeys;
 import com.hgames.core.persistent.IPlatformHandler;
@@ -93,7 +93,7 @@ public class PrePlayerTurn<I extends ILevelIdentifier, T> {
 					if (spell.isReady()) {
 						assert !spell.isBlank();
 						game.getMessageService().write(global.messages.yourSpellIsReady(spell.getSpellKind()));
-						final IPermanentInventoryPanel pip = game.getPermanentInventoryPanel();
+						final InventoryPanel pip = game.getInventoryPanel();
 						if (pip != null)
 							pip.addSpellCooldownEndAnimation(spell);
 					}

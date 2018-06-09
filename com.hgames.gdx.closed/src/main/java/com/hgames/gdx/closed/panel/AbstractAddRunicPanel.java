@@ -9,7 +9,6 @@ import com.hgames.core.item.ItemWithRunics;
 import com.hgames.core.item.spell.Spell;
 import com.hgames.core.messages.IMessages;
 import com.hgames.gdx.closed.GDXGame;
-import com.hgames.gdx.closed.panel.inventory.PermanentInventoryPanel;
 import com.hgames.rhogue.Tags;
 import com.hgames.rhogue.level.ILevelIdentifier;
 
@@ -63,14 +62,14 @@ public abstract class AbstractAddRunicPanel<I extends ILevelIdentifier> extends 
 			game.getAnimationsPerformer().enqueueAnimation(IAnimation.Sequence.createNineSparks(player.getLevel(),
 					player.toCoord(), anim.getColor(), game.getDetailRNG(), false));
 			if (game.hasInventoryPanel())
-				game.getPermanentInventoryPanel().addRunicPopDown(toRemove);
+				game.getInventoryPanel().addRunicPopDown(toRemove);
 		} else
 			Global.log(Tags.GAME, "Cannot remove runic being consumed. This a bug that is nice for the player.", true);
 
 		/* Record an animation if a spell's cooldown was reset by boosting it */
 		if (unready) {
 			assert spell != null;
-			final PermanentInventoryPanel pip = game.getPermanentInventoryPanel();
+			final com.hgames.core.panel.InventoryPanel pip = game.getInventoryPanel();
 			assert game.hasInventoryPanel() == (pip != null);
 			if (pip != null)
 				/*

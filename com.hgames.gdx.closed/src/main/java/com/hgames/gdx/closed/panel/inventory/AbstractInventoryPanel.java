@@ -2,12 +2,13 @@ package com.hgames.gdx.closed.panel.inventory;
 
 import com.badlogic.gdx.scenes.scene2d.Actor;
 import com.hgames.core.item.Item;
+import com.hgames.core.panel.InventoryPanel;
 import com.hgames.gdx.closed.GDXGame;
 
 /**
  * @author smelC
  */
-public class AbstractInventoryPanel extends Actor {
+public abstract class AbstractInventoryPanel extends Actor implements InventoryPanel {
 
 	protected final GDXGame<?> game;
 
@@ -19,7 +20,8 @@ public class AbstractInventoryPanel extends Actor {
 		this.game = game;
 	}
 
-	public void removePhantom() {
+	@Override
+	public final void removePhantom() {
 		phantom = null;
 	}
 

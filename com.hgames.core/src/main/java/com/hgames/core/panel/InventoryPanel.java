@@ -19,6 +19,9 @@ public interface InventoryPanel {
 
 	public void dispose();
 
+	/** @return The position of -1f if unavailable */
+	public float getGdxPosition(Item item, boolean xOrY);
+
 	public float getHeight();
 
 	public /* @Nullable */ String getSpellBinding(Spell s);

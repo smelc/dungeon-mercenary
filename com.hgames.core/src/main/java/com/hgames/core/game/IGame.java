@@ -25,7 +25,7 @@ import com.hgames.core.item.ItemPresenter;
 import com.hgames.core.level.Level;
 import com.hgames.core.messages.IMessages;
 import com.hgames.core.move.MoveOption;
-import com.hgames.core.panel.IPermanentInventoryPanel;
+import com.hgames.core.panel.InventoryPanel;
 import com.hgames.core.persistent.IPlatformHandler;
 import com.hgames.core.player.PlayerInput;
 import com.hgames.core.player.PlayerState;
@@ -91,7 +91,7 @@ public interface IGame<I extends ILevelIdentifier, T> extends com.hgames.rhogue.
 
 	public IGameMoveService<I, T> getMoveService();
 
-	public /* @Nullable */ IPermanentInventoryPanel getPermanentInventoryPanel();
+	public /* @Nullable */ InventoryPanel getInventoryPanel();
 
 	public IPlatformHandler getPlatformHandler();
 
@@ -303,7 +303,7 @@ public interface IGame<I extends ILevelIdentifier, T> extends com.hgames.rhogue.
 
 		@Override
 		public boolean hasInventoryPanel() {
-			return getPermanentInventoryPanel() != null;
+			return getInventoryPanel() != null;
 		}
 
 		@Override

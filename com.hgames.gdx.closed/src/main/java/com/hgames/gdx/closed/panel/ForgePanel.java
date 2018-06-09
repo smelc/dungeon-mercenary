@@ -176,7 +176,7 @@ public final class ForgePanel<I extends ILevelIdentifier> extends StuffPanel<I> 
 					solver.solve();
 					final EnumMap<RunicKind, Integer> melt = solver.getMelt();
 					if (melt != null && game.hasInventoryPanel())
-						game.getPermanentInventoryPanel().queueRunicPopupAnimation(melt);
+						game.getInventoryPanel().queueRunicPopupAnimation(melt);
 
 					final MenusManager<I> mm = game.getMenusManager();
 					mm.closeAnyMenu();

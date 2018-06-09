@@ -9,7 +9,7 @@ import com.hgames.core.gridelement.IAnimate;
 import com.hgames.core.item.inventory.IInventory;
 import com.hgames.core.item.spell.Spell;
 import com.hgames.core.messages.IMessages;
-import com.hgames.core.panel.IPermanentInventoryPanel;
+import com.hgames.core.panel.InventoryPanel;
 import com.hgames.rhogue.game.IMessageService;
 import com.hgames.rhogue.level.ILevelIdentifier;
 
@@ -30,7 +30,7 @@ public class RejuvenateCommand extends AbstractCommand {
 
 		final IMessageService ms = game.getMessageService();
 		final IMessages msgs = game.getMessages();
-		final IPermanentInventoryPanel pip = game.getPermanentInventoryPanel();
+		final InventoryPanel pip = game.getInventoryPanel();
 
 		final List<Spell> spells = inventory.getSpells();
 		if (spells != null) {

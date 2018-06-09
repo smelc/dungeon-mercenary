@@ -106,7 +106,7 @@ public final class AsciiMapBackend implements FullMapBackend<Color> {
 				else
 					toAddTo.getActors().removeValue(a, true);
 				if (game.hasInventoryPanel())
-					game.getPermanentInventoryPanel().removePhantom();
+					game.getInventoryPanel().removePhantom();
 				if (phantomHolder != null) {
 					phantomHolder.phantom = null;
 					/* So that the phantom reappears */

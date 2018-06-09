@@ -15,7 +15,6 @@ import com.badlogic.gdx.graphics.g2d.BitmapFont.BitmapFontData;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer.ShapeType;
 import com.badlogic.gdx.math.MathUtils;
-import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.scenes.scene2d.Action;
 import com.badlogic.gdx.scenes.scene2d.InputEvent;
 import com.badlogic.gdx.scenes.scene2d.actions.TemporalAction;
@@ -43,7 +42,6 @@ import com.hgames.core.item.ring.Ring;
 import com.hgames.core.item.spell.Spell;
 import com.hgames.core.item.spell.Spell.SpellKind;
 import com.hgames.core.item.spell.SpellColorClient;
-import com.hgames.core.panel.IPermanentInventoryPanel;
 import com.hgames.core.ui.ToggableMenu;
 import com.hgames.gdx.Disposables;
 import com.hgames.gdx.GDXUtils;
@@ -64,7 +62,7 @@ import squidpony.squidmath.Coord;
 /**
  * @author smelC
  */
-public class PermanentInventoryPanel extends AbstractInventoryPanel implements IPermanentInventoryPanel {
+public class PermanentInventoryPanel extends AbstractInventoryPanel {
 
 	/** The font with which to draw items */
 	public final BitmapFont font;
@@ -199,6 +197,7 @@ public class PermanentInventoryPanel extends AbstractInventoryPanel implements I
 		});
 	}
 
+	@Override
 	public void addRunicPopDown(RunicKind rk) {
 		final EnumMap<RunicKind, Integer> map = new EnumMap<RunicKind, Integer>(RunicKind.class);
 		map.put(rk, Integer.valueOf(-1));
@@ -220,6 +219,7 @@ public class PermanentInventoryPanel extends AbstractInventoryPanel implements I
 		addAction(new SpellCoolupAction(hcc.get(color), getX(), y.floatValue() - lineHeight, getWidth(), lineHeight));
 	}
 
+	@Override
 	public void dispose() {
 		Disposables.safeDispose(texture);
 	}
@@ -248,7 +248,8 @@ public class PermanentInventoryPanel extends AbstractInventoryPanel implements I
 	 * @param item
 	 * @return The position of {@code item}, w.r.t. to {@code this}'s position.
 	 */
-	public /* @Nullable */ Vector2 getGdxPosition(Item item) {
+	@Override
+	public float getGdxPosition(Item item, boolean xOrY) {
 		final int xbound = columns.size();
 		for (int x = 0; x < xbound; x++) {
 			final List<ToDraw> column = columns.get(x);
@@ -263,13 +264,14 @@ public class PermanentInventoryPanel extends AbstractInventoryPanel implements I
 					if (showsTitle())
 						resy -= szm.cellPixelsHeight;
 					resy -= (szm.cellPixelsHeight * y);
-					return new Vector2(resx, resy);
+					return xOrY ? resx : resy;
 				}
 			}
 		}
-		return null;
+		return -1f;
 	}
 
+	@Override
 	public /* @Nullable */ String getSpellBinding(Spell spell) {
 		if (spellBindings == null)
 			return null;
@@ -287,6 +289,7 @@ public class PermanentInventoryPanel extends AbstractInventoryPanel implements I
 	 *            An index in [1, 9].
 	 * @return The spell bound, or null if none.
 	 */
+	@Override
 	public /* @Nullable */ Spell getSpellBoundBy(int i) {
 		if (i < 1 || spellBindings == null || spellBindings.length < i)
 			return null;
@@ -294,15 +297,18 @@ public class PermanentInventoryPanel extends AbstractInventoryPanel implements I
 			return spellBindings[i - 1];
 	}
 
+	@Override
 	public void invalidateColoredText() {
 		typesetTitle = null;
 	}
 
+	@Override
 	public boolean isActing() {
 		final Array<Action> actions = getActions();
 		return actions != null && 0 < actions.size;
 	}
 
+	@Override
 	public void queueRunicPopupAnimation(EnumMap<RunicKind, Integer> map) {
 		this.runicsPopup = map;
 	}
@@ -311,6 +317,7 @@ public class PermanentInventoryPanel extends AbstractInventoryPanel implements I
 	 * @param item
 	 * @return The phantom's position, in terms of {@code columns[x][y]}; if found.
 	 */
+	@Override
 	public /* @Nullable */ Coord setPhantom(Item item) {
 		phantom = item;
 		if (item == null)
@@ -319,6 +326,7 @@ public class PermanentInventoryPanel extends AbstractInventoryPanel implements I
 		return phantomPosition;
 	}
 
+	@Override
 	public boolean showsTitle() {
 		return showTitle;
 	}
