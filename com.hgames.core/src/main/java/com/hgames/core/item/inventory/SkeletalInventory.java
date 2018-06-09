@@ -53,6 +53,8 @@ public abstract class SkeletalInventory implements IInventory {
 	 */
 	protected/* @Nullable */Weapon firstHand;
 
+	protected final int nbFingers;
+
 	/**
 	 * If non-{@code null}, and if a weapon, it belongs to {@link #weapons}. If this
 	 * a weapon, it is only non-{@code null} if {@link #firstHand} is. This is the
@@ -70,7 +72,7 @@ public abstract class SkeletalInventory implements IInventory {
 	/** Invariant wornRings != null ==> wornRings.length == nbFingers */
 	protected/* @Nullable */Ring[] wornRings;
 
-	protected final int nbFingers;
+	private static final IColor ORANGE = ImmutableIColor.newOpaque(255, 162, 0);
 
 	private static final long serialVersionUID = 7256480398341446371L;
 
@@ -122,6 +124,12 @@ public abstract class SkeletalInventory implements IInventory {
 		return runics != null && level <= runics.count(k);
 	}
 
+	@Override
+	public final int count(BombKind k) {
+		final EnumMultiset<BombKind> bombs = getBombs();
+		return bombs == null ? 0 : bombs.count(k);
+	}
+
 	/**
 	 * @param ik
 	 * @return The number of items of type {@code ik}.
@@ -144,12 +152,6 @@ public abstract class SkeletalInventory implements IInventory {
 			return multiset == null ? 0 : multiset.size();
 		}
 		throw Utils.newUnmatchedISE(ik);
-	}
-
-	@Override
-	public final int count(BombKind k) {
-		final EnumMultiset<BombKind> bombs = getBombs();
-		return bombs == null ? 0 : bombs.count(k);
 	}
 
 	@Override
@@ -343,113 +345,8 @@ public abstract class SkeletalInventory implements IInventory {
 	}
 
 	@Override
-	public final List<ItemWithRunics> getItemsEligibleToRunes() {
-		final List<ItemWithRunics> result = Lists.newArrayListWithExpectedSize(4);
-
-		for (Item item : getAll(true)) {
-			if (item.eligibleToReceiveRunics())
-				result.add((ItemWithRunics) item);
-		}
-
-		return result;
-	}
-
-	@Override
-	public final List<ItemWithRunics> getItemsEligibleToRune(RunicKind rk) {
-		final List<ItemWithRunics> result = Lists.newArrayListWithExpectedSize(4);
-
-		for (Item item : getAll(true)) {
-			if (item.eligibleToReceiveRune(rk))
-				result.add((ItemWithRunics) item);
-		}
-
-		return result;
-	}
-
-	@Override
-	public final /* @Nullable */Armor getWornArmor() {
-		return wornArmor;
-	}
-
-	/**
-	 * @return The stuff in the right hand.
-	 */
-	@Override
-	public final /* @Nullable */Weapon getFirstHand() {
-		return firstHand;
-	}
-
-	/**
-	 * @return The stuff in the left hand.
-	 */
-	@Override
-	public final /* @Nullable */ItemWithRunics getSecondHand() {
-		return secondHand;
-	}
-
-	@Override
-	public final /* @Nullable */Weapon getFirstWieldedWeapon() {
-		return firstHand;
-	}
-
-	@Override
-	public final /* @Nullable */Weapon getSecondWieldedWeapon() {
-		return secondHand instanceof Weapon ? (Weapon) secondHand : null;
-	}
-
-	@Override
-	public final /* @Nullable */ List<Ring> getWornRings() {
-		if (wornRings == null)
-			return null;
-		List<Ring> result = null;
-		for (Ring r : wornRings) {
-			if (r != null) {
-				if (result == null)
-					result = new ArrayList<Ring>();
-				result.add(r);
-			}
-		}
-		return result == null ? Collections.<Ring>emptyList() : result;
-	}
-
-	@Override
 	public final int getAwareness() {
 		return getSumOfWornRings(RingKind.AWARENESS);
-	}
-
-	@Override
-	public final int getStrength() {
-		return getSumOfWornRings(RingKind.STRENGTH);
-	}
-
-	@Override
-	public final int getSight() {
-		return getSumOfWornRings(RingKind.SIGHT);
-	}
-
-	@Override
-	public final int getToughness() {
-		return getSumOfWornRings(RingKind.TOUGHNESS);
-	}
-
-	@Override
-	public final boolean isFirstHandFree() {
-		return getFirstHand() == null;
-	}
-
-	@Override
-	public final boolean isSecondHandFree() {
-		return getSecondHand() == null;
-	}
-
-	@Override
-	public final boolean isWielded(Weapon i) {
-		return firstHand == i || secondHand == i;
-	}
-
-	@Override
-	public final boolean isWorn(Armor a) {
-		return wornArmor == a;
 	}
 
 	@Override
@@ -470,6 +367,91 @@ public abstract class SkeletalInventory implements IInventory {
 			}
 		}
 		return result;
+	}
+
+	/**
+	 * @return The stuff in the right hand.
+	 */
+	@Override
+	public final /* @Nullable */Weapon getFirstHand() {
+		return firstHand;
+	}
+
+	@Override
+	public final /* @Nullable */Weapon getFirstWieldedWeapon() {
+		return firstHand;
+	}
+
+	@Override
+	public final List<ItemWithRunics> getItemsEligibleToRune(RunicKind rk) {
+		final List<ItemWithRunics> result = Lists.newArrayListWithExpectedSize(4);
+
+		for (Item item : getAll(true)) {
+			if (item.eligibleToReceiveRune(rk))
+				result.add((ItemWithRunics) item);
+		}
+
+		return result;
+	}
+
+	@Override
+	public final List<ItemWithRunics> getItemsEligibleToRunes() {
+		final List<ItemWithRunics> result = Lists.newArrayListWithExpectedSize(4);
+
+		for (Item item : getAll(true)) {
+			if (item.eligibleToReceiveRunics())
+				result.add((ItemWithRunics) item);
+		}
+
+		return result;
+	}
+
+	/**
+	 * @return The stuff in the left hand.
+	 */
+	@Override
+	public final /* @Nullable */ItemWithRunics getSecondHand() {
+		return secondHand;
+	}
+
+	@Override
+	public final /* @Nullable */Weapon getSecondWieldedWeapon() {
+		return secondHand instanceof Weapon ? (Weapon) secondHand : null;
+	}
+
+	@Override
+	public final int getSight() {
+		return getSumOfWornRings(RingKind.SIGHT);
+	}
+
+	@Override
+	public final int getStrength() {
+		return getSumOfWornRings(RingKind.STRENGTH);
+	}
+
+	@Override
+	public final int getToughness() {
+		return getSumOfWornRings(RingKind.TOUGHNESS);
+	}
+
+	@Override
+	public final /* @Nullable */Armor getWornArmor() {
+		return wornArmor;
+	}
+
+	@Override
+	public final /* @Nullable */ List<Ring> getWornRings() {
+		if (wornRings == null)
+			return null;
+		List<Ring> result = null;
+		for (Ring r : wornRings) {
+			if (r != null) {
+				if (result == null)
+					result = new ArrayList<Ring>();
+				result.add(r);
+			}
+		}
+		return result == null ? Collections.<Ring>emptyList() : result;
 	}
 
 	@Override
@@ -493,8 +475,46 @@ public abstract class SkeletalInventory implements IInventory {
 	}
 
 	@Override
+	public final boolean isFirstHandFree() {
+		return getFirstHand() == null;
+	}
+
+	@Override
 	public final boolean isOnFinger(Ring r) {
 		return Arrays.contains(wornRings, r, true);
+	}
+
+	@Override
+	public final boolean isSecondHandFree() {
+		return getSecondHand() == null;
+	}
+
+	@Override
+	public final boolean isWielded(Weapon i) {
+		return firstHand == i || secondHand == i;
+	}
+
+	@Override
+	public final boolean isWorn(Armor a) {
+		return wornArmor == a;
+	}
+
+	/**
+	 * @param r
+	 * @return null if not on hand, true for first hand, false for second hand.
+	 */
+	@Override
+	public final Boolean onWhichHand(Ring r) {
+		if (wornRings == null)
+			return null;
+		else {
+			for (int i = 0; i < wornRings.length; i++) {
+				final Ring worn = wornRings[i];
+				if (r == worn)
+					return Boolean.valueOf(isRightHandRingIndex(i));
+			}
+			return null;
+		}
 	}
 
 	@Override
@@ -604,34 +624,6 @@ public abstract class SkeletalInventory implements IInventory {
 			}
 		}
 	}
-
-	@Override
-	public final int size() {
-		int result = 0;
-		for (ItemKind ik : ItemKind.values())
-			result += count(ik);
-		return result;
-	}
-
-	/**
-	 * @param r
-	 * @return null if not on hand, true for first hand, false for second hand.
-	 */
-	@Override
-	public final Boolean onWhichHand(Ring r) {
-		if (wornRings == null)
-			return null;
-		else {
-			for (int i = 0; i < wornRings.length; i++) {
-				final Ring worn = wornRings[i];
-				if (r == worn)
-					return Boolean.valueOf(isRightHandRingIndex(i));
-			}
-			return null;
-		}
-	}
-
-	private static final IColor ORANGE = ImmutableIColor.newOpaque(255, 162, 0);
 
 	@Override
 	public final <T> List<InventoryItemDisplay<IColor>> present(ItemPresenter<T> ip) {
@@ -794,6 +786,14 @@ public abstract class SkeletalInventory implements IInventory {
 		return result;
 	}
 
+	@Override
+	public final int size() {
+		int result = 0;
+		for (ItemKind ik : ItemKind.values())
+			result += count(ik);
+		return result;
+	}
+
 	/**
 	 * @param manyColorsLevel
 	 *            0 if not of many colors.
@@ -877,6 +877,8 @@ public abstract class SkeletalInventory implements IInventory {
 	 */
 	protected abstract int capacity();
 
+	protected abstract /* @Nullable */ EnumMultiset<?> getMultiset(IInventory.StackableItem si);
+
 	protected final int getSumOfWornRings(RingKind k) {
 		if (wornRings == null)
 			return 0;
@@ -888,18 +890,6 @@ public abstract class SkeletalInventory implements IInventory {
 			}
 			return result;
 		}
-	}
-
-	protected abstract /* @Nullable */ EnumMultiset<?> getMultiset(IInventory.StackableItem si);
-
-	private InventoryItemDisplay<IColor> present(ItemPresenter<?> ip, ItemWithRunics iwr, /* @Nullable */ String extra,
-			/* @Nullable */ IColor extraColor, int count) {
-		InventoryItemDisplay<IColor> d = new InventoryItemDisplay<IColor>(iwr, ip.presentIColor(iwr, count, true));
-		if (extra != null)
-			d = d.append(new IColoredString.Impl<IColor>(" (" + extra + ")", extraColor));
-		if (iwr.isCursed())
-			d = d.append(IColoredString.Impl.create(" (" + ip.getMessages().cursed() + ")", Colors.RED));
-		return d;
 	}
 
 	private int autoEquip(List<? extends Item> items) {
@@ -916,6 +906,16 @@ public abstract class SkeletalInventory implements IInventory {
 			}
 		}
 		return result;
+	}
+
+	private InventoryItemDisplay<IColor> present(ItemPresenter<?> ip, ItemWithRunics iwr, /* @Nullable */ String extra,
+			/* @Nullable */ IColor extraColor, int count) {
+		InventoryItemDisplay<IColor> d = new InventoryItemDisplay<IColor>(iwr, ip.presentIColor(iwr, count, true));
+		if (extra != null)
+			d = d.append(new IColoredString.Impl<IColor>(" (" + extra + ")", extraColor));
+		if (iwr.isCursed())
+			d = d.append(IColoredString.Impl.create(" (" + ip.getMessages().cursed() + ")", Colors.RED));
+		return d;
 	}
 
 	protected static boolean isRightHandRingIndex(int i) {

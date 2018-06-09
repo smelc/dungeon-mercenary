@@ -44,17 +44,17 @@ public final class SimpleInventory extends SkeletalInventory {
 	 */
 	/* If a field is added, think about extending method deepClone() */
 	protected /* @Nullable */ List<Armor> armors;
-	protected /* @Nullable */ List<MiscItem> miscs;
-	protected /* @Nullable */ List<Ring> rings;
-	protected /* @Nullable */ List<Shield> shields;
-	protected /* @Nullable */ List<Spell> spells;
-	protected /* @Nullable */ List<Weapon> weapons;
 	protected /* @Nullable */ EnumMultiset<BombKind> bombs;
-	protected /* @Nullable */ EnumMultiset<Potion> potions;
-	protected /* @Nullable */ EnumMultiset<RunicKind> runics;
-
 	/** The maximum allowed value of {@code size} (inclusive) */
 	protected final int maxNbItems;
+	protected /* @Nullable */ List<MiscItem> miscs;
+	protected /* @Nullable */ EnumMultiset<Potion> potions;
+	protected /* @Nullable */ List<Ring> rings;
+	protected /* @Nullable */ EnumMultiset<RunicKind> runics;
+	protected /* @Nullable */ List<Shield> shields;
+	protected /* @Nullable */ List<Spell> spells;
+
+	protected /* @Nullable */ List<Weapon> weapons;
 
 	private static final long serialVersionUID = 5049327872150179107L;
 
@@ -85,97 +85,8 @@ public final class SimpleInventory extends SkeletalInventory {
 	}
 
 	@Override
-	public IInventory ensureSpace(ItemKind ik, int count) {
-		if (acceptsAdditionals(ik, count))
-			return this;
-		final int free = capacity() - size();
-		assert 0 <= free;
-		assert free < count;
-		final IInventory result = new SimpleInventory(capacity() + (count - free), nbFingers);
-		pourInto(result);
-		assert result.acceptsAdditionals(ik, count);
-		return result;
-	}
-
-	@Override
-	public /* @Nullable */ EnumMultiset<BombKind> getBombs() {
-		return bombs;
-	}
-
-	@Override
-	public /* @Nullable */ List<MiscItem> getMiscs() {
-		return miscs;
-	}
-
-	@Override
-	public /* @Nullable */ EnumMultiset<Potion> getPotions() {
-		return potions;
-	}
-
-	@Override
-	public /* @Nullable */ EnumMultiset<RunicKind> getRunics() {
-		return runics;
-	}
-
-	@Override
-	public /* @Nullable */ List<Armor> getArmors() {
-		return armors;
-	}
-
-	@Override
-	public /* @Nullable */ List<Ring> getRings() {
-		return rings;
-	}
-
-	@Override
-	public /* @Nullable */ List<Shield> getShields() {
-		return shields;
-	}
-
-	@Override
-	public /* @Nullable */ List<Spell> getSpells() {
-		return spells;
-	}
-
-	@Override
-	public /* @Nullable */ List<Weapon> getWeapons() {
-		return weapons;
-	}
-
-	@Override
-	public List<? extends Item> getItemsOfKind(NonStackableItem nsi) {
-		switch (nsi) {
-		case ARMOR:
-			return armors == null ? Collections.<Armor>emptyList() : armors;
-		case MISC:
-			return miscs == null ? Collections.<MiscItem>emptyList() : miscs;
-		case RING:
-			return rings == null ? Collections.<Ring>emptyList() : rings;
-		case SHIELD:
-			return shields == null ? Collections.<Shield>emptyList() : shields;
-		case SPELL:
-			return spells == null ? Collections.<Spell>emptyList() : spells;
-		case WEAPON:
-			return weapons == null ? Collections.<Weapon>emptyList() : weapons;
-		}
-		throw Exceptions.newUnmatchedISE(nsi);
-	}
-
-	@Override
-	public boolean hasGlobalSizeBound() {
-		return true;
-	}
-
-	@Override
 	public final boolean acceptsAdditionals(ItemKind itemKind, int count) {
 		return size() + count <= maxNbItems;
-	}
-
-	@Override
-	public final boolean atMax(ItemKind itemKind) {
-		/* We don't distinguish items */
-		assert invariant();
-		return size() == maxNbItems;
 	}
 
 	@Override
@@ -265,6 +176,20 @@ public final class SimpleInventory extends SkeletalInventory {
 	}
 
 	@Override
+	public void addPositiveRunic(RunicKind rk, int level) {
+		if (level < 0) {
+			Global.errLog(Tags.INVENTORY, "Unexpected state in " + getClass().getSimpleName() + "::addPositiveRunic");
+			return;
+		} else if (level == 0) {
+			/* Nothing to do */
+			return;
+		} else {
+			ensureCollection(ItemKind.RUNIC);
+			runics.multiAdd(rk, level);
+		}
+	}
+
+	@Override
 	public int addPotions(Potion k, int count) {
 		assert invariant();
 		final int possible = Math.min(maxNbItems - size(), count);
@@ -287,54 +212,23 @@ public final class SimpleInventory extends SkeletalInventory {
 	}
 
 	@Override
-	public void replace(ItemWithRunics inThere, ItemWithRunics novel) {
-		final ItemKind ik = inThere.getItemKind();
-		if (ik != novel.getItemKind()) {
-			Global.errLog(Tags.INVENTORY, "Cannot replace a " + ik + " by " + novel.getItemKind());
-			return;
-		}
-
-		switch (inThere.getIWRKind()) {
-		case ARMOR:
-			replace(armors, (Armor) inThere, (Armor) novel);
-			if (wornArmor == inThere)
-				wornArmor = (Armor) novel;
-			return;
-		case RING:
-			replace(rings, (Ring) inThere, (Ring) novel);
-			Arrays.replaceAll(wornRings, inThere, novel, false);
-			return;
-		case SHIELD:
-			replace(shields, (Shield) inThere, (Shield) novel);
-			if (secondHand == inThere)
-				secondHand = novel;
-			return;
-		case SPELL:
-			replace(spells, (Spell) inThere, (Spell) novel);
-			return;
-		case WEAPON:
-			replace(weapons, (Weapon) inThere, (Weapon) novel);
-			if (firstHand == inThere)
-				firstHand = (Weapon) novel;
-			if (secondHand == inThere)
-				secondHand = novel;
-			return;
-		}
-		throw Exceptions.newUnmatchedISE(inThere.getIWRKind());
+	public final boolean atMax(ItemKind itemKind) {
+		/* We don't distinguish items */
+		assert invariant();
+		return size() == maxNbItems;
 	}
 
 	@Override
-	public void addPositiveRunic(RunicKind rk, int level) {
-		if (level < 0) {
-			Global.errLog(Tags.INVENTORY, "Unexpected state in " + getClass().getSimpleName() + "::addPositiveRunic");
-			return;
-		} else if (level == 0) {
-			/* Nothing to do */
-			return;
-		} else {
-			ensureCollection(ItemKind.RUNIC);
-			runics.multiAdd(rk, level);
-		}
+	public IInventory ensureSpace(ItemKind ik, int count) {
+		if (acceptsAdditionals(ik, count))
+			return this;
+		final int free = capacity() - size();
+		assert 0 <= free;
+		assert free < count;
+		final IInventory result = new SimpleInventory(capacity() + (count - free), nbFingers);
+		pourInto(result);
+		assert result.acceptsAdditionals(ik, count);
+		return result;
 	}
 
 	@Override
@@ -385,17 +279,37 @@ public final class SimpleInventory extends SkeletalInventory {
 	}
 
 	@Override
-	public int getNbNonBlankSpells() {
-		if (spells == null)
-			return 0;
-		int result = 0;
-		final int nbs = spells.size();
-		for (int i = 0; i < nbs; i++) {
-			final Spell spell = spells.get(i);
-			if (!spell.isBlank())
-				result++;
+	public /* @Nullable */ List<Armor> getArmors() {
+		return armors;
+	}
+
+	@Override
+	public /* @Nullable */ EnumMultiset<BombKind> getBombs() {
+		return bombs;
+	}
+
+	@Override
+	public List<? extends Item> getItemsOfKind(NonStackableItem nsi) {
+		switch (nsi) {
+		case ARMOR:
+			return armors == null ? Collections.<Armor>emptyList() : armors;
+		case MISC:
+			return miscs == null ? Collections.<MiscItem>emptyList() : miscs;
+		case RING:
+			return rings == null ? Collections.<Ring>emptyList() : rings;
+		case SHIELD:
+			return shields == null ? Collections.<Shield>emptyList() : shields;
+		case SPELL:
+			return spells == null ? Collections.<Spell>emptyList() : spells;
+		case WEAPON:
+			return weapons == null ? Collections.<Weapon>emptyList() : weapons;
 		}
-		return result;
+		throw Exceptions.newUnmatchedISE(nsi);
+	}
+
+	@Override
+	public /* @Nullable */ List<MiscItem> getMiscs() {
+		return miscs;
 	}
 
 	@Override
@@ -410,6 +324,55 @@ public final class SimpleInventory extends SkeletalInventory {
 				result++;
 		}
 		return result;
+	}
+
+	@Override
+	public int getNbNonBlankSpells() {
+		if (spells == null)
+			return 0;
+		int result = 0;
+		final int nbs = spells.size();
+		for (int i = 0; i < nbs; i++) {
+			final Spell spell = spells.get(i);
+			if (!spell.isBlank())
+				result++;
+		}
+		return result;
+	}
+
+	@Override
+	public /* @Nullable */ EnumMultiset<Potion> getPotions() {
+		return potions;
+	}
+
+	@Override
+	public /* @Nullable */ List<Ring> getRings() {
+		return rings;
+	}
+
+	@Override
+	public /* @Nullable */ EnumMultiset<RunicKind> getRunics() {
+		return runics;
+	}
+
+	@Override
+	public /* @Nullable */ List<Shield> getShields() {
+		return shields;
+	}
+
+	@Override
+	public /* @Nullable */ List<Spell> getSpells() {
+		return spells;
+	}
+
+	@Override
+	public /* @Nullable */ List<Weapon> getWeapons() {
+		return weapons;
+	}
+
+	@Override
+	public boolean hasGlobalSizeBound() {
+		return true;
 	}
 
 	@Override
@@ -447,18 +410,18 @@ public final class SimpleInventory extends SkeletalInventory {
 	}
 
 	@Override
-	public boolean removeOne(Potion k) {
-		final boolean done = potions != null && potions.remove(k);
-		if (!done)
-			Global.errLog(Tags.INVENTORY, "Unexpected state in SimpleInventory::removeOne(PotionKind)");
-		return done;
-	}
-
-	@Override
 	public boolean removeOne(BombKind k) {
 		final boolean done = bombs != null && bombs.remove(k);
 		if (!done)
 			Global.errLog(Tags.INVENTORY, "Unexpected state in SimpleInventory::removeOne(BombKind)");
+		return done;
+	}
+
+	@Override
+	public boolean removeOne(Potion k) {
+		final boolean done = potions != null && potions.remove(k);
+		if (!done)
+			Global.errLog(Tags.INVENTORY, "Unexpected state in SimpleInventory::removeOne(PotionKind)");
 		return done;
 	}
 
@@ -468,6 +431,43 @@ public final class SimpleInventory extends SkeletalInventory {
 		if (!done)
 			Global.errLog(Tags.INVENTORY, "Unexpected state in SimpleInventory::removeOne(RunicKind)");
 		return done;
+	}
+
+	@Override
+	public void replace(ItemWithRunics inThere, ItemWithRunics novel) {
+		final ItemKind ik = inThere.getItemKind();
+		if (ik != novel.getItemKind()) {
+			Global.errLog(Tags.INVENTORY, "Cannot replace a " + ik + " by " + novel.getItemKind());
+			return;
+		}
+
+		switch (inThere.getIWRKind()) {
+		case ARMOR:
+			replace(armors, (Armor) inThere, (Armor) novel);
+			if (wornArmor == inThere)
+				wornArmor = (Armor) novel;
+			return;
+		case RING:
+			replace(rings, (Ring) inThere, (Ring) novel);
+			Arrays.replaceAll(wornRings, inThere, novel, false);
+			return;
+		case SHIELD:
+			replace(shields, (Shield) inThere, (Shield) novel);
+			if (secondHand == inThere)
+				secondHand = novel;
+			return;
+		case SPELL:
+			replace(spells, (Spell) inThere, (Spell) novel);
+			return;
+		case WEAPON:
+			replace(weapons, (Weapon) inThere, (Weapon) novel);
+			if (firstHand == inThere)
+				firstHand = (Weapon) novel;
+			if (secondHand == inThere)
+				secondHand = novel;
+			return;
+		}
+		throw Exceptions.newUnmatchedISE(inThere.getIWRKind());
 	}
 
 	@Override
@@ -489,6 +489,11 @@ public final class SimpleInventory extends SkeletalInventory {
 	}
 
 	@Override
+	protected int capacity() {
+		return maxNbItems;
+	}
+
+	@Override
 	protected EnumMultiset<?> getMultiset(StackableItem si) {
 		switch (si) {
 		case BOMB:
@@ -499,11 +504,6 @@ public final class SimpleInventory extends SkeletalInventory {
 			return runics;
 		}
 		throw Exceptions.newUnmatchedISE(si);
-	}
-
-	@Override
-	protected int capacity() {
-		return maxNbItems;
 	}
 
 	protected boolean invariant() {

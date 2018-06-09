@@ -41,21 +41,44 @@ import com.hgames.rhogue.inventory.StackableInventoryPart;
  */
 public final class InventoryWithParts extends SkeletalInventory {
 
-	/** Weapons. The wielded ones (if any) are in there. */
-	protected final BoundedList<Weapon> weapons;
 	/** Armors. The worn one (if any) is in there. */
 	protected final BoundedList<Armor> armors;
-	/** Shields. The equipped one (if any) is in there. */
-	protected final BoundedList<Shield> shields;
+	protected final StackableInventoryPart<BombKind> bombs;
+	protected final BoundedList<MiscItem> miscs;
+	protected final StackableInventoryPart<Potion> potions;
 	/** Rings. The equipped ones (if any) is in there. */
 	protected final BoundedList<Ring> rings;
-	protected final BoundedList<Spell> spells;
-	protected final BoundedList<MiscItem> miscs;
-	protected final StackableInventoryPart<BombKind> bombs;
-	protected final StackableInventoryPart<Potion> potions;
 	protected final StackableInventoryPart<RunicKind> runics;
+	/** Shields. The equipped one (if any) is in there. */
+	protected final BoundedList<Shield> shields;
+	protected final BoundedList<Spell> spells;
+	/** Weapons. The wielded ones (if any) are in there. */
+	protected final BoundedList<Weapon> weapons;
 
 	/* /!\ If a field is added, complete method 'present' /!\ */
+
+	public static final InventoryWithParts EMPTY = new InventoryWithParts(0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+
+	private static final BoundedList<Armor> IMMUT_EMPTY_ARMORS = new BoundedList<Armor>(0);
+
+	private static final StackableInventoryPart<BombKind> IMMUT_EMPTY_BOMBS = new StackableInventoryPart<BombKind>(
+			BombKind.class, 0);
+
+	private static final BoundedList<MiscItem> IMMUT_EMPTY_MISCS = new BoundedList<MiscItem>(0);
+
+	private static final StackableInventoryPart<Potion> IMMUT_EMPTY_POTIONS = new StackableInventoryPart<Potion>(
+			Potion.class, 0);
+
+	private static final BoundedList<Ring> IMMUT_EMPTY_RINGS = new BoundedList<Ring>(0);
+
+	private static final StackableInventoryPart<RunicKind> IMMUT_EMPTY_RUNICS = new StackableInventoryPart<RunicKind>(
+			RunicKind.class, 0);
+
+	private static final BoundedList<Shield> IMMUT_EMPTY_SHIELDS = new BoundedList<Shield>(0);
+
+	private static final BoundedList<Spell> IMMUT_EMPTY_SPELLS = new BoundedList<Spell>(0);
+
+	private static final BoundedList<Weapon> IMMUT_EMPTY_WEAPONS = new BoundedList<Weapon>(0);
 
 	private static final long serialVersionUID = 8481599471328715125L;
 
@@ -100,110 +123,10 @@ public final class InventoryWithParts extends SkeletalInventory {
 				: new StackableInventoryPart<RunicKind>(RunicKind.class, nbRunics);
 	}
 
-	public static final InventoryWithParts EMPTY = new InventoryWithParts(0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
-
-	@Override
-	public IInventory ensureSpace(ItemKind ik, int count) {
-		if (acceptsAdditionals(ik, count))
-			return this;
-		final int free = capacity() - size();
-		assert 0 <= free;
-		assert free < count;
-		final int nbWeapons = weapons.getBound() + (ik == ItemKind.WEAPON ? count : 0);
-		final int nbArmors = armors.getBound() + (ik == ItemKind.ARMOR ? count : 0);
-		final int nbShields = shields.getBound() + (ik == ItemKind.SHIELD ? count : 0);
-		final int nbSpells = spells.getBound() + (ik == ItemKind.SPELL ? count : 0);
-		final int nbPotions = potions.getBound() + (ik == ItemKind.POTION ? count : 0);
-		final int nbBombs = bombs.getBound() + (ik == ItemKind.BOMB ? count : 0);
-		final int nbRings = rings.getBound() + (ik == ItemKind.RING ? count : 0);
-		final int nbRunics = runics.getBound() + (ik == ItemKind.RUNIC ? count : 0);
-		final int nbMiscs = miscs.getBound() + (ik == ItemKind.MISC ? count : 0);
-		final IInventory result = new InventoryWithParts(nbWeapons, nbArmors, nbShields, nbSpells, nbPotions, nbBombs,
-				nbRings, nbFingers, nbRunics, nbMiscs);
-		pourInto(result);
-		assert result.acceptsAdditionals(ik, count);
-		return result;
-	}
-
-	@Override
-	public /* @Nullable */ EnumMultiset<BombKind> getBombs() {
-		return bombs;
-	}
-
-	@Override
-	public /* @Nullable */ EnumMultiset<Potion> getPotions() {
-		return potions;
-	}
-
-	@Override
-	public /* @Nullable */ EnumMultiset<RunicKind> getRunics() {
-		return runics;
-	}
-
-	@Override
-	public List<Armor> getArmors() {
-		return armors;
-	}
-
-	@Override
-	public List<MiscItem> getMiscs() {
-		return miscs;
-	}
-
-	@Override
-	public List<Ring> getRings() {
-		return rings;
-	}
-
-	@Override
-	public List<Shield> getShields() {
-		return shields;
-	}
-
-	@Override
-	public List<Spell> getSpells() {
-		return spells;
-	}
-
-	@Override
-	public List<Weapon> getWeapons() {
-		return weapons;
-	}
-
-	@Override
-	public List<? extends Item> getItemsOfKind(NonStackableItem nsi) {
-		switch (nsi) {
-		case ARMOR:
-			return armors;
-		case MISC:
-			return miscs;
-		case RING:
-			return rings;
-		case SHIELD:
-			return shields;
-		case SPELL:
-			return spells;
-		case WEAPON:
-			return weapons;
-		}
-		throw Utils.newUnmatchedISE(nsi);
-	}
-
-	@Override
-	public boolean hasGlobalSizeBound() {
-		/* Bound is per item */
-		return false;
-	}
-
 	@Override
 	public boolean acceptsAdditionals(Item.ItemKind itemKind, int count) {
 		final InventoryPart<?> part = getPart(itemKind);
 		return part.size() + count <= part.getBound();
-	}
-
-	@Override
-	public boolean atMax(Item.ItemKind itemKind) {
-		return getPart(itemKind).atMax();
 	}
 
 	/**
@@ -291,6 +214,19 @@ public final class InventoryWithParts extends SkeletalInventory {
 		return result;
 	}
 
+	@Override
+	public void addPositiveRunic(RunicKind rk, int level) {
+		if (level < 0) {
+			Global.errLog(Tags.INVENTORY, "Unexpected state in Inventory::addPositiveRunic");
+			return;
+		} else if (level == 0) {
+			/* Nothing to do */
+			return;
+		} else {
+			runics.multiAdd(rk, level);
+		}
+	}
+
 	/** @return The number of potions added */
 	@Override
 	public int addPotions(Potion k, final int count) {
@@ -323,60 +259,32 @@ public final class InventoryWithParts extends SkeletalInventory {
 		return result;
 	}
 
-	/**
-	 * Substitutes an item by another. They must be of the same kind.
-	 * 
-	 * @param inThere
-	 * @param novel
-	 */
 	@Override
-	public void replace(ItemWithRunics inThere, ItemWithRunics novel) {
-		final ItemKind ik = inThere.getItemKind();
-		if (ik != novel.getItemKind()) {
-			Global.errLog(Tags.INVENTORY, "Cannot replace a " + ik + " by " + novel.getItemKind());
-			return;
-		}
-
-		switch (inThere.getIWRKind()) {
-		case ARMOR:
-			armors.replace((Armor) inThere, (Armor) novel);
-			if (wornArmor == inThere)
-				wornArmor = (Armor) novel;
-			return;
-		case RING:
-			rings.replace((Ring) inThere, (Ring) novel);
-			Arrays.replaceAll(wornRings, inThere, novel, false);
-			return;
-		case SHIELD:
-			shields.replace((Shield) inThere, (Shield) novel);
-			if (secondHand == inThere)
-				secondHand = novel;
-			return;
-		case SPELL:
-			spells.replace((Spell) inThere, (Spell) novel);
-			return;
-		case WEAPON:
-			weapons.replace((Weapon) inThere, (Weapon) novel);
-			if (firstHand == inThere)
-				firstHand = (Weapon) novel;
-			if (secondHand == inThere)
-				secondHand = novel;
-			return;
-		}
-		throw Utils.newUnmatchedISE(inThere.getIWRKind());
+	public boolean atMax(Item.ItemKind itemKind) {
+		return getPart(itemKind).atMax();
 	}
 
 	@Override
-	public void addPositiveRunic(RunicKind rk, int level) {
-		if (level < 0) {
-			Global.errLog(Tags.INVENTORY, "Unexpected state in Inventory::addPositiveRunic");
-			return;
-		} else if (level == 0) {
-			/* Nothing to do */
-			return;
-		} else {
-			runics.multiAdd(rk, level);
-		}
+	public IInventory ensureSpace(ItemKind ik, int count) {
+		if (acceptsAdditionals(ik, count))
+			return this;
+		final int free = capacity() - size();
+		assert 0 <= free;
+		assert free < count;
+		final int nbWeapons = weapons.getBound() + (ik == ItemKind.WEAPON ? count : 0);
+		final int nbArmors = armors.getBound() + (ik == ItemKind.ARMOR ? count : 0);
+		final int nbShields = shields.getBound() + (ik == ItemKind.SHIELD ? count : 0);
+		final int nbSpells = spells.getBound() + (ik == ItemKind.SPELL ? count : 0);
+		final int nbPotions = potions.getBound() + (ik == ItemKind.POTION ? count : 0);
+		final int nbBombs = bombs.getBound() + (ik == ItemKind.BOMB ? count : 0);
+		final int nbRings = rings.getBound() + (ik == ItemKind.RING ? count : 0);
+		final int nbRunics = runics.getBound() + (ik == ItemKind.RUNIC ? count : 0);
+		final int nbMiscs = miscs.getBound() + (ik == ItemKind.MISC ? count : 0);
+		final IInventory result = new InventoryWithParts(nbWeapons, nbArmors, nbShields, nbSpells, nbPotions, nbBombs,
+				nbRings, nbFingers, nbRunics, nbMiscs);
+		pourInto(result);
+		assert result.acceptsAdditionals(ik, count);
+		return result;
 	}
 
 	@Override
@@ -431,17 +339,37 @@ public final class InventoryWithParts extends SkeletalInventory {
 	}
 
 	@Override
-	public int getNbNonBlankSpells() {
-		if (spells == null)
-			return 0;
-		int result = 0;
-		final int sz = spells.size();
-		for (int i = 0; i < sz; i++) {
-			final Spell spell = spells.get(i);
-			if (spell != null && !spell.isBlank())
-				result++;
+	public List<Armor> getArmors() {
+		return armors;
+	}
+
+	@Override
+	public /* @Nullable */ EnumMultiset<BombKind> getBombs() {
+		return bombs;
+	}
+
+	@Override
+	public List<? extends Item> getItemsOfKind(NonStackableItem nsi) {
+		switch (nsi) {
+		case ARMOR:
+			return armors;
+		case MISC:
+			return miscs;
+		case RING:
+			return rings;
+		case SHIELD:
+			return shields;
+		case SPELL:
+			return spells;
+		case WEAPON:
+			return weapons;
 		}
-		return result;
+		throw Utils.newUnmatchedISE(nsi);
+	}
+
+	@Override
+	public List<MiscItem> getMiscs() {
+		return miscs;
 	}
 
 	@Override
@@ -456,6 +384,56 @@ public final class InventoryWithParts extends SkeletalInventory {
 				result++;
 		}
 		return result;
+	}
+
+	@Override
+	public int getNbNonBlankSpells() {
+		if (spells == null)
+			return 0;
+		int result = 0;
+		final int sz = spells.size();
+		for (int i = 0; i < sz; i++) {
+			final Spell spell = spells.get(i);
+			if (spell != null && !spell.isBlank())
+				result++;
+		}
+		return result;
+	}
+
+	@Override
+	public /* @Nullable */ EnumMultiset<Potion> getPotions() {
+		return potions;
+	}
+
+	@Override
+	public List<Ring> getRings() {
+		return rings;
+	}
+
+	@Override
+	public /* @Nullable */ EnumMultiset<RunicKind> getRunics() {
+		return runics;
+	}
+
+	@Override
+	public List<Shield> getShields() {
+		return shields;
+	}
+
+	@Override
+	public List<Spell> getSpells() {
+		return spells;
+	}
+
+	@Override
+	public List<Weapon> getWeapons() {
+		return weapons;
+	}
+
+	@Override
+	public boolean hasGlobalSizeBound() {
+		/* Bound is per item */
+		return false;
 	}
 
 	@Override
@@ -492,18 +470,18 @@ public final class InventoryWithParts extends SkeletalInventory {
 	}
 
 	@Override
-	public final boolean removeOne(Potion k) {
-		final boolean done = potions.remove(k);
-		if (!done)
-			Global.errLog(Tags.INVENTORY, "Unexpected state in InventoryWithParts::removeOne(PotionKind)");
-		return done;
-	}
-
-	@Override
 	public final boolean removeOne(BombKind k) {
 		final boolean done = bombs.remove(k);
 		if (!done)
 			Global.errLog(Tags.INVENTORY, "Unexpected state in InventoryWithParts::removeOne(BombKind)");
+		return done;
+	}
+
+	@Override
+	public final boolean removeOne(Potion k) {
+		final boolean done = potions.remove(k);
+		if (!done)
+			Global.errLog(Tags.INVENTORY, "Unexpected state in InventoryWithParts::removeOne(PotionKind)");
 		return done;
 	}
 
@@ -514,7 +492,48 @@ public final class InventoryWithParts extends SkeletalInventory {
 			Global.errLog(Tags.INVENTORY, "Unexpected state in InventoryWithParts::removeOne(RunicKind)");
 		return done;
 	}
+	/**
+	 * Substitutes an item by another. They must be of the same kind.
+	 * 
+	 * @param inThere
+	 * @param novel
+	 */
+	@Override
+	public void replace(ItemWithRunics inThere, ItemWithRunics novel) {
+		final ItemKind ik = inThere.getItemKind();
+		if (ik != novel.getItemKind()) {
+			Global.errLog(Tags.INVENTORY, "Cannot replace a " + ik + " by " + novel.getItemKind());
+			return;
+		}
 
+		switch (inThere.getIWRKind()) {
+		case ARMOR:
+			armors.replace((Armor) inThere, (Armor) novel);
+			if (wornArmor == inThere)
+				wornArmor = (Armor) novel;
+			return;
+		case RING:
+			rings.replace((Ring) inThere, (Ring) novel);
+			Arrays.replaceAll(wornRings, inThere, novel, false);
+			return;
+		case SHIELD:
+			shields.replace((Shield) inThere, (Shield) novel);
+			if (secondHand == inThere)
+				secondHand = novel;
+			return;
+		case SPELL:
+			spells.replace((Spell) inThere, (Spell) novel);
+			return;
+		case WEAPON:
+			weapons.replace((Weapon) inThere, (Weapon) novel);
+			if (firstHand == inThere)
+				firstHand = (Weapon) novel;
+			if (secondHand == inThere)
+				secondHand = novel;
+			return;
+		}
+		throw Utils.newUnmatchedISE(inThere.getIWRKind());
+	}
 	@Override
 	public InventoryWithParts shallowClone() {
 		final InventoryWithParts result = new InventoryWithParts(weapons.getBound(), armors.getBound(),
@@ -534,27 +553,24 @@ public final class InventoryWithParts extends SkeletalInventory {
 
 		return result;
 	}
-
-	protected InventoryItemDisplay<IColor> toDisplay(ItemPresenter<?> ip, Item i, int count) {
-		return new InventoryItemDisplay<IColor>(i, ip.presentIColor(i, count, true));
+	@Override
+	@GwtIncompatible
+	public String toString() {
+		final StringBuilder buf = new StringBuilder();
+		final List<Item> all = getAll(false);
+		final int bound = all.size();
+		for (int i = 0; i < bound; i++) {
+			buf.append(all.get(i).toString());
+			if (i < bound - 1)
+				buf.append(System.getProperty("line.separator"));
+		}
+		return buf.toString();
 	}
-
 	@Override
 	protected int capacity() {
 		return weapons.getBound() + armors.getBound() + shields.getBound() + rings.getBound() + spells.getBound()
 				+ bombs.getBound() + potions.getBound() + runics.getBound();
 	}
-
-	protected static <E> boolean contains(E[] objs, E e) {
-		if (objs == null)
-			return false;
-		for (int i = 0; i < objs.length; i++) {
-			if (objs[i] == e)
-				return true;
-		}
-		return false;
-	}
-
 	@Override
 	protected /* @Nullable */ EnumMultiset<?> getMultiset(IInventory.StackableItem si) {
 		switch (si) {
@@ -567,7 +583,9 @@ public final class InventoryWithParts extends SkeletalInventory {
 		}
 		throw Utils.newUnmatchedISE(si);
 	}
-
+	protected InventoryItemDisplay<IColor> toDisplay(ItemPresenter<?> ip, Item i, int count) {
+		return new InventoryItemDisplay<IColor>(i, ip.presentIColor(i, count, true));
+	}
 	private /* @Nullable */ InventoryPart<?> getPart(ItemKind k) {
 		switch (k) {
 		case ARMOR:
@@ -591,31 +609,13 @@ public final class InventoryWithParts extends SkeletalInventory {
 		}
 		throw Utils.newUnmatchedISE(k);
 	}
-
-	@Override
-	@GwtIncompatible
-	public String toString() {
-		final StringBuilder buf = new StringBuilder();
-		final List<Item> all = getAll(false);
-		final int bound = all.size();
-		for (int i = 0; i < bound; i++) {
-			buf.append(all.get(i).toString());
-			if (i < bound - 1)
-				buf.append(System.getProperty("line.separator"));
+	protected static <E> boolean contains(E[] objs, E e) {
+		if (objs == null)
+			return false;
+		for (int i = 0; i < objs.length; i++) {
+			if (objs[i] == e)
+				return true;
 		}
-		return buf.toString();
+		return false;
 	}
-
-	private static final BoundedList<Weapon> IMMUT_EMPTY_WEAPONS = new BoundedList<Weapon>(0);
-	private static final BoundedList<Armor> IMMUT_EMPTY_ARMORS = new BoundedList<Armor>(0);
-	private static final BoundedList<Shield> IMMUT_EMPTY_SHIELDS = new BoundedList<Shield>(0);
-	private static final BoundedList<Spell> IMMUT_EMPTY_SPELLS = new BoundedList<Spell>(0);
-	private static final BoundedList<Ring> IMMUT_EMPTY_RINGS = new BoundedList<Ring>(0);
-	private static final BoundedList<MiscItem> IMMUT_EMPTY_MISCS = new BoundedList<MiscItem>(0);
-	private static final StackableInventoryPart<BombKind> IMMUT_EMPTY_BOMBS = new StackableInventoryPart<BombKind>(
-			BombKind.class, 0);
-	private static final StackableInventoryPart<Potion> IMMUT_EMPTY_POTIONS = new StackableInventoryPart<Potion>(
-			Potion.class, 0);
-	private static final StackableInventoryPart<RunicKind> IMMUT_EMPTY_RUNICS = new StackableInventoryPart<RunicKind>(
-			RunicKind.class, 0);
 }
