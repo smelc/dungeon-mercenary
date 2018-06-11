@@ -105,6 +105,7 @@ public class StatusPanel extends Actor implements IStatusPanel {
 	 */
 	protected final List<ArrayList<InRightPartElement>> columns;
 
+	// FIXME CH Use StandaloneTileMachine instead
 	private final /* @Nullable */ ITileMachine tileMachine;
 	private final /* @Nullable */ TileStack tileStack;
 	private final /* @Nullable */ IPixelsDrawingConfiguration pixelsDrawingConfig;

@@ -1,13 +1,36 @@
 package com.hgames.gdx.closed.panel.inventory;
 
+import java.util.ArrayList;
 import java.util.EnumMap;
+import java.util.List;
 
+import com.badlogic.gdx.graphics.Color;
+import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.Batch;
+import com.badlogic.gdx.graphics.g2d.BitmapFont;
+import com.badlogic.gdx.utils.Align;
 import com.hgames.core.SizeManager;
+import com.hgames.core.backend.tiles.StandaloneTileMachine;
+import com.hgames.core.backend.tiles.Tile;
+import com.hgames.core.color.HColorCenter;
+import com.hgames.core.gridelement.IAnimate;
+import com.hgames.core.item.IRunic;
 import com.hgames.core.item.IRunic.RunicKind;
 import com.hgames.core.item.Item;
+import com.hgames.core.item.Item.ItemKind;
+import com.hgames.core.item.bomb.Bomb.BombKind;
+import com.hgames.core.item.bomb.Bombs;
+import com.hgames.core.item.inventory.IInventory;
+import com.hgames.core.item.inventory.IInventory.NonStackableItem;
+import com.hgames.core.item.inventory.IInventory.StackableItem;
+import com.hgames.core.item.potion.Potion;
 import com.hgames.core.item.spell.Spell;
+import com.hgames.core.level.colors.IPixelsTheme;
+import com.hgames.gdx.GDXUtils;
 import com.hgames.gdx.closed.GDXGame;
+import com.hgames.gdx.closed.backend.pixels.PixelsMapBackend;
+import com.hgames.lib.Exceptions;
+import com.hgames.lib.collection.list.Lists;
 
 import squidpony.squidmath.Coord;
 
@@ -17,28 +40,48 @@ import squidpony.squidmath.Coord;
  */
 public final class InventoryBar extends AbstractInventoryPanel {
 
-	/**
-	 * Whether to show decorations on the left and right. Two cells wide to the left
-	 * and two cells wide to the right.
-	 */
+	protected final Texture borders;
+	protected ToDraw[] drawn;
+
+	/** The index of the first item shown in {@link #slots} */
+	protected int first;
+
+	/** Whether to show decorations on the left and right. */
 	protected final boolean showDeco;
 
+	/** The number of slots: the number of items. */
 	protected final int slots;
 
-	protected InventoryBar(GDXGame<?> game, boolean showDeco) {
-		super(game);
+	protected final StandaloneTileMachine tileMachine;
+	protected final List<ToDraw> toDraw;
+	/** Font to draw the counts */
+	protected final BitmapFont subscriptFont;
 
-		this.showDeco = showDeco;
+	private static final int DECO_LEFT_SIZE = 2;
+	private static final int DECO_RIGHT_SIZE = DECO_LEFT_SIZE;
+
+	protected InventoryBar(GDXGame<?> game, IAnimate animate) {
+		super(game, animate);
+
+		this.borders = GDXUtils.createTexture(null);
+		this.tileMachine = new StandaloneTileMachine();
 
 		final SizeManager szm = game.getSizeManager();
 
-		this.slots = szm.inventoryHorizontalCells;
+		this.subscriptFont = game.getPanelBuilder().getAsciiMapFontSafely(szm.cellPixelsWidth / 4);
+		this.showDeco = szm.showInventoryBarDeco;
+
+		this.slots = szm.inventoryHorizontalCells - (showDeco ? (DECO_LEFT_SIZE + DECO_RIGHT_SIZE) : 0);
+		assert 0 <= slots;
 		assert slots <= szm.mapMaximumVisibleHorizontalCells;
 		assert szm.inventoryVerticalCells == 1;
 
-		assert szm.inventoryPixelsWidth == (slots + (showDeco ? 4 : 0)) * szm.cellPixelsWidth;
+		assert szm.inventoryPixelsWidth == slots * szm.cellPixelsWidth;
 
 		setSize(szm.inventoryPixelsWidth, szm.inventoryPixelsHeight);
+
+		this.drawn = new ToDraw[this.slots];
+		this.toDraw = new ArrayList<ToDraw>();
 	}
 
 	@Override
@@ -55,20 +98,46 @@ public final class InventoryBar extends AbstractInventoryPanel {
 
 	@Override
 	public void dispose() {
-		// TODO Auto-generated method stub
-
+		borders.dispose();
 	}
 
 	@Override
 	public void draw(Batch batch, float parentAlpha) {
-		// TODO Auto-generated method stub
-		super.draw(batch, parentAlpha);
+		// final int nbToDraw = getNumbersOfItemsToDraw();
+		// final boolean arrows = drawn.length < nbToDraw;
+		/* Clear #toDraw */
+		{
+			final int sz = toDraw.size();
+			for (int i = 0; i < sz; i++)
+				pool.free(toDraw.get(i));
+		}
+		/* Fill #toDraw */
+		fillListToDraw();
+		drawSlots(batch);
+		drawItems(batch);
 	}
 
 	@Override
 	public float getGdxPosition(Item item, boolean xOrY) {
-		// TODO Auto-generated method stub
-		return -1f;
+		if (xOrY) {
+			final SizeManager szm = game.getSizeManager();
+			float result = getX();
+			if (showDeco)
+				result += DECO_LEFT_SIZE * szm.cellPixelsWidth;
+			/* Is the element visible ? */
+			for (int i = 0; i < drawn.length; i++) {
+				final ToDraw td = drawn[i];
+				if (td.itemMatches(item)) {
+					/* Yes it is */
+					result += (i + 1) * szm.cellPixelsWidth;
+					return result;
+				}
+			}
+			/* Not found: We use the bar's center */
+			result += getWidth() / 2;
+			return result;
+		} else
+			return getY();
 	}
 
 	@Override
@@ -107,6 +176,160 @@ public final class InventoryBar extends AbstractInventoryPanel {
 	@Override
 	public boolean showsTitle() {
 		return false;
+	}
+
+	private void addItem(Item item, boolean equipped, int count) {
+		final ToDraw td = pool.obtain();
+		td.item = item;
+		td.equipped = Boolean.valueOf(equipped);
+		td.count = count;
+		toDraw.add(td);
+	}
+
+	/**
+	 * Draw items atop the borders
+	 * 
+	 * @param batch
+	 */
+	private void drawItems(Batch batch) {
+		final boolean ascii = game.isBackendAsciiOrPixels();
+		final SizeManager szm = game.getSizeManager();
+		final HColorCenter<Color> colorCenter = game.getColorCenter();
+		final IPixelsTheme theme = colorCenter == null ? null : colorCenter.getPixelsTheme();
+
+		final int sz = toDraw.size();
+
+		for (int i = 0; i < sz; i++) {
+			final ToDraw td = toDraw.get(i);
+			if (td == null || td.item == null)
+				assert false;
+			else {
+				if (isPhantom(td.item))
+					continue;
+				final float x = i * szm.cellPixelsWidth;
+				final float y = 0;
+				if (ascii) {
+					final String str = String.valueOf(td.item.toDraw());
+					itemFont.draw(batch, str, x, y);
+				} else {
+					tileMachine.pushItem(td.item);
+					final Tile tile = tileMachine.getLast();
+					if (tile == null)
+						assert false;
+					else {
+						final PixelsMapBackend backend = (PixelsMapBackend) game.getMapBackend();
+						backend.draw(batch, tile, theme, x, y, false, szm);
+					}
+				}
+				if (1 < td.count) {
+					final String str = String.valueOf(td.count);
+					subscriptFont.draw(batch, str, x, y, str.length(), Align.bottomRight, false);
+				}
+			}
+		}
+	}
+
+	/**
+	 * Draw slots borders
+	 * 
+	 * @param batch
+	 */
+	private void drawSlots(Batch batch) {
+		final SizeManager szm = game.getSizeManager();
+
+		final Color save = batch.getColor();
+		/* FIXME CH Parameterize by the theme */
+		batch.setColor(59, 0, 0, 255);
+
+		for (int i = 0; i < slots; i++) {
+			final float width = szm.cellPixelsWidth;
+			final float height = szm.cellPixelsHeight;
+			final float x = i * width;
+			final float y = height;
+			GDXUtils.drawRectangle(batch, borders, null, x, y, width, height);
+		}
+
+		/* Restore */
+		batch.setColor(save);
+	}
+
+	private void fillListToDraw() {
+		final IInventory inventory = animate.getInventory();
+		if (inventory == null)
+			return;
+		for (ItemKind ik : BASE_DRAWING_ORDER) {
+			final StackableItem si = StackableItem.of(ik);
+			if (si == null) {
+				/* A non stackable item */
+				final List<? extends Item> items = inventory.getItemsOfKind(NonStackableItem.of(ik));
+				if (items == null)
+					continue;
+				final int sz = items.size();
+				for (int i = 0; i < sz; i++) {
+					final Item item = items.get(i);
+					if (item == null)
+						assert false;
+					else
+						addItem(item, inventory.isEquipped(item), 1);
+				}
+			} else {
+				switch (si) {
+				case BOMB:
+					for (BombKind kind : BombKind.values()) {
+						final int count = inventory.count(kind);
+						if (0 < count)
+							addItem(Bombs.getReadOnly(kind), false, count);
+					}
+					continue;
+				case POTION:
+					for (Potion kind : Potion.values()) {
+						final int count = inventory.count(kind);
+						if (0 < count)
+							addItem(kind, false, count);
+					}
+					continue;
+				case RUNIC:
+					for (RunicKind kind : RunicKind.values()) {
+						final int count = inventory.count(kind);
+						if (0 < count)
+							addItem(IRunic.Util.getReadOnlyLevel1(kind), false, count);
+					}
+					continue;
+				}
+				throw Exceptions.newUnmatchedISE(si);
+			}
+		}
+	}
+
+	/**
+	 * @return The number of items to draw. Stackable items are counted as stacked.
+	 */
+	@SuppressWarnings("unused")
+	private int getNumbersOfItemsToDraw() {
+		int result = 0;
+		final IInventory inventory = animate.getInventory();
+		if (inventory == null)
+			return result;
+		for (ItemKind ik : ItemKind.values()) {
+			switch (ik) {
+			case ARMOR:
+			case MISC:
+			case SHIELD:
+			case WEAPON:
+			case SPELL:
+			case RING:
+				final List<? extends Item> items = inventory.getItemsOfKind(NonStackableItem.of(ik));
+				assert Lists.noNull(items);
+				result += Lists.nbNonNull(items);
+				continue;
+			case BOMB:
+			case POTION:
+			case RUNIC:
+				result += inventory.countKinds(StackableItem.of(ik));
+				continue;
+			}
+		}
+		return result;
 	}
 
 }

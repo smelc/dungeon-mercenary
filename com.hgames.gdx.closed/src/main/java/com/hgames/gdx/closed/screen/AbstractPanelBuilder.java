@@ -20,10 +20,10 @@ public abstract class AbstractPanelBuilder extends IPanelBuilder.Skeleton {
 
 	public final /* @Nullable */ AssetManager assetManager;
 
-	protected final int smallestCellSize;
+	protected final int fontOffset;
 	protected final int largestCellSize;
 
-	protected final int fontOffset;
+	protected final int smallestCellSize;
 
 	/**
 	 * There MUST be font for [smallestCellSize, smallestCellSize + 2, ...,
@@ -50,54 +50,8 @@ public abstract class AbstractPanelBuilder extends IPanelBuilder.Skeleton {
 	}
 
 	@Override
-	public SquidPanel buildScreenWide(int screenWidth, int screenHeight, int desiredCellSize,
-			/* @Nullable */ TextCellFactory tcf) {
-		final int sz = adjustCellSize(desiredCellSize);
-		final int hcells = screenWidth / sz;
-		final int vcells = screenHeight / sz;
-		final SquidPanel result = buildByCells(hcells, vcells, sz, sz, tcf);
-		final int vmargin = screenHeight - (vcells * sz);
-		final int hmargin = screenWidth - (hcells * sz);
-		result.setPosition(hmargin / 2, vmargin / 2);
-		/* TODO smelC Draw margins ? */
-		return result;
-	}
-
-	@Override
-	public SquidPanel buildByCells(int hCells, int vCells, int cellWidth, int cellHeight,
-			/* @Nullable */ TextCellFactory tcf_) {
-		if (cellWidth != cellHeight)
-			throw new IllegalStateException("Non square cells aren't supported");
-
-		final TextCellFactory tcf;
-		if (tcf_ != null && tcf_.width() == cellWidth && tcf_.height() == cellHeight) {
-			/* Can reuse */
-			tcf = tcf_;
-		} else {
-			final int fontSize = fontSizeForCellSize(cellWidth);
-			if (!hasFontOfSize(fontSize))
-				throw new IllegalStateException("No font of size " + fontSize);
-
-			final String fontpath = fontfile(fontSize);
-
-			assetManager.load(new AssetDescriptor<BitmapFont>(fontpath, BitmapFont.class));
-			/*
-			 * We're using the AssetManager not be asynchronous, but to avoid loading a file
-			 * twice (because that takes some time (tens of milliseconds)). Hence this KISS
-			 * code to avoid having to handle a not-yet-loaded font:
-			 */
-			assetManager.finishLoading();
-			final BitmapFont bmpFont = assetManager.get(fontpath, BitmapFont.class);
-			tcf = new TextCellFactory(bmpFont);
-			for (TextureRegion region : tcf.font().getRegions())
-				region.getTexture().setFilter(TextureFilter.Linear, TextureFilter.Linear);
-			tcf.initByFont();
-			tcf.width(cellWidth).height(cellHeight);
-		}
-
-		assert tcf != null;
-
-		return new SquidPanel(hCells, vCells, tcf, 0f, 0f);
+	public boolean acceptsCellOfSize(int cellSize) {
+		return hasFontOfSize(fontSizeForCellSize(cellSize));
 	}
 
 	/**
@@ -139,6 +93,47 @@ public abstract class AbstractPanelBuilder extends IPanelBuilder.Skeleton {
 	}
 
 	@Override
+	public SquidPanel buildByCells(int hCells, int vCells, int cellWidth, int cellHeight,
+			/* @Nullable */ TextCellFactory tcf_) {
+		if (cellWidth != cellHeight)
+			throw new IllegalStateException("Non square cells aren't supported");
+
+		final TextCellFactory tcf;
+		if (tcf_ != null && tcf_.width() == cellWidth && tcf_.height() == cellHeight) {
+			/* Can reuse */
+			tcf = tcf_;
+		} else {
+			final int fontSize = fontSizeForCellSize(cellWidth);
+			if (!hasFontOfSize(fontSize))
+				throw new IllegalStateException("No font of size " + fontSize);
+			final BitmapFont bmpFont = getAsciiMapFontUnsafely(fontSize);
+			tcf = new TextCellFactory(bmpFont);
+			for (TextureRegion region : tcf.font().getRegions())
+				region.getTexture().setFilter(TextureFilter.Linear, TextureFilter.Linear);
+			tcf.initByFont();
+			tcf.width(cellWidth).height(cellHeight);
+		}
+
+		assert tcf != null;
+
+		return new SquidPanel(hCells, vCells, tcf, 0f, 0f);
+	}
+
+	@Override
+	public SquidPanel buildScreenWide(int screenWidth, int screenHeight, int desiredCellSize,
+			/* @Nullable */ TextCellFactory tcf) {
+		final int sz = adjustCellSize(desiredCellSize);
+		final int hcells = screenWidth / sz;
+		final int vcells = screenHeight / sz;
+		final SquidPanel result = buildByCells(hcells, vcells, sz, sz, tcf);
+		final int vmargin = screenHeight - (vcells * sz);
+		final int hmargin = screenWidth - (hcells * sz);
+		result.setPosition(hmargin / 2, vmargin / 2);
+		/* TODO smelC Draw margins ? */
+		return result;
+	}
+
+	@Override
 	public boolean cellSizeTooBig(int cellSize) {
 		return largestCellSize < fontSizeForCellSize(cellSize);
 	}
@@ -148,22 +143,36 @@ public abstract class AbstractPanelBuilder extends IPanelBuilder.Skeleton {
 		return fontSizeForCellSize(cellSize) < smallestCellSize;
 	}
 
-	public int getSmallestCellSize() {
-		return smallestCellSize;
+	@Override
+	public int fontSizeForCellSize(int cellSize) {
+		return cellSize + fontOffset;
+	}
+
+	public BitmapFont getAsciiMapFontSafely(int targetSize) {
+		final int adjusted = adjustCellSize(targetSize);
+		assert hasFontOfSize(adjusted);
+		return getAsciiMapFontUnsafely(adjusted);
+	}
+
+	public BitmapFont getAsciiMapFontUnsafely(int fontSize) {
+		final String fontpath = fontfile(fontSize);
+
+		assetManager.load(new AssetDescriptor<BitmapFont>(fontpath, BitmapFont.class));
+		/*
+		 * We're using the AssetManager not be asynchronous, but to avoid loading a file
+		 * twice (because that takes some time (tens of milliseconds)). Hence this KISS
+		 * code to avoid having to handle a not-yet-loaded font:
+		 */
+		assetManager.finishLoading();
+		return assetManager.get(fontpath, BitmapFont.class);
 	}
 
 	public int getLargestCellSize() {
 		return largestCellSize;
 	}
 
-	@Override
-	public boolean acceptsCellOfSize(int cellSize) {
-		return hasFontOfSize(fontSizeForCellSize(cellSize));
-	}
-
-	@Override
-	public int fontSizeForCellSize(int cellSize) {
-		return cellSize + fontOffset;
+	public int getSmallestCellSize() {
+		return smallestCellSize;
 	}
 
 	@Override

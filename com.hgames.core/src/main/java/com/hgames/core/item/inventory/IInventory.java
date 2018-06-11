@@ -90,6 +90,12 @@ public interface IInventory extends Serializable {
 
 	public int count(RunicKind k);
 
+	/**
+	 * @param si
+	 * @return The number of different kinds of {@code si}
+	 */
+	public int countKinds(StackableItem si);
+
 	public int countWorn(RingKind rk);
 
 	/**

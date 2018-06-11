@@ -319,7 +319,7 @@ public final class GDXGame<I extends ILevelIdentifier> extends Game<I, Color> {
 						- ((pcoord.y + 1 + (inventoryPanel.showsTitle() ? 1 : 0)) * sizeManager.cellPixelsHeight);
 			}
 			if (inventoryPanel instanceof PermanentInventoryPanel)
-				desty += ((PermanentInventoryPanel) inventoryPanel).font.getDescent() / 2;
+				desty += ((PermanentInventoryPanel) inventoryPanel).itemFont.getDescent() / 2;
 		}
 
 		mapBackend.addInventoryPanelMoveAnimation(stage, null, item, srcx, srcy, destx, desty, false, null);

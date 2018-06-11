@@ -350,6 +350,19 @@ public abstract class SkeletalInventory implements IInventory {
 	}
 
 	@Override
+	public final int countKinds(StackableItem si) {
+		switch (si) {
+		case BOMB:
+			return getBombs().keySet().size();
+		case POTION:
+			return getPotions().keySet().size();
+		case RUNIC:
+			return getRunics().keySet().size();
+		}
+		throw Exceptions.newUnmatchedISE(si);
+	}
+
+	@Override
 	public final List<ItemWithRunics> getEquippedItems() {
 		final List<ItemWithRunics> result = new ArrayList<>(3);
 		if (firstHand != null)

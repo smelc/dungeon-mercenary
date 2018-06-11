@@ -10,7 +10,6 @@ import java.util.Set;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.Batch;
-import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.graphics.g2d.BitmapFont.BitmapFontData;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer.ShapeType;
@@ -21,8 +20,6 @@ import com.badlogic.gdx.scenes.scene2d.actions.TemporalAction;
 import com.badlogic.gdx.scenes.scene2d.utils.ClickListener;
 import com.badlogic.gdx.utils.Align;
 import com.badlogic.gdx.utils.Array;
-import com.badlogic.gdx.utils.Pool;
-import com.badlogic.gdx.utils.Pool.Poolable;
 import com.hgames.core.Global;
 import com.hgames.core.SizeManager;
 import com.hgames.core.Utils;
@@ -32,7 +29,6 @@ import com.hgames.core.item.IRunic;
 import com.hgames.core.item.IRunic.RunicKind;
 import com.hgames.core.item.Item;
 import com.hgames.core.item.Item.ItemKind;
-import com.hgames.core.item.bomb.Bomb;
 import com.hgames.core.item.bomb.Bomb.BombKind;
 import com.hgames.core.item.bomb.Bombs;
 import com.hgames.core.item.inventory.IInventory;
@@ -64,17 +60,11 @@ import squidpony.squidmath.Coord;
  */
 public class PermanentInventoryPanel extends AbstractInventoryPanel {
 
-	/** The font with which to draw items */
-	public final BitmapFont font;
-
 	/** The height of this panel, in terms of cells */
 	protected final int cellsHeight;
 
 	/** The width of this panel, in terms of cells */
 	protected final int cellsWidth;
-
-	/** The animate to which the {@link Inventory} shown belongs */
-	protected final IAnimate element;
 
 	/** The height of this panel, in pixel */
 	protected final int pixelsHeight;
@@ -90,7 +80,7 @@ public class PermanentInventoryPanel extends AbstractInventoryPanel {
 	 * The columns that are displayed. This list has a fixed size of
 	 * {@link #cellsWidth}, but the size of inner lists can vary.
 	 */
-	private final List<List<ToDraw>> columns;
+	private final List<List<AbstractInventoryPanel.ToDraw>> columns;
 
 	private final /* Nullable */ Color equippedColor;
 
@@ -99,13 +89,6 @@ public class PermanentInventoryPanel extends AbstractInventoryPanel {
 	 * It is in terms of {@code columns[x][y]}.
 	 */
 	private /* @Nullable */ Coord phantomPosition;
-
-	private final Pool<ToDraw> pool = new Pool<ToDraw>() {
-		@Override
-		protected ToDraw newObject() {
-			return new ToDraw(null, null);
-		}
-	};
 
 	private /* @Nullable */EnumMap<RunicKind, Integer> runicsPopup;
 	private final boolean showTitle;
@@ -125,7 +108,7 @@ public class PermanentInventoryPanel extends AbstractInventoryPanel {
 	 *            The element whose inventory should be displayed.
 	 */
 	public PermanentInventoryPanel(GDXGame<?> game, IAnimate element) {
-		super(game);
+		super(game, element);
 
 		final SizeManager szm = game.getSizeManager();
 
@@ -137,20 +120,17 @@ public class PermanentInventoryPanel extends AbstractInventoryPanel {
 
 		setSize(pixelsWidth, pixelsHeight);
 
-		this.font = game.getPanelBuilder().serifFontForCellSize(szm.cellPixelsWidth);
-
-		this.element = element;
 		this.equippedColor = null;
 		this.texture = GDXUtils.createTexture(null);
 
 		this.showTitle = 1 < this.cellsHeight;
-		this.columns = new ArrayList<List<ToDraw>>(cellsWidth);
+		this.columns = new ArrayList<List<AbstractInventoryPanel.ToDraw>>(cellsWidth);
 		for (int i = 0; i < cellsWidth; i++)
-			this.columns.add(new ArrayList<ToDraw>());
+			this.columns.add(new ArrayList<AbstractInventoryPanel.ToDraw>());
 
 		game.getMenusManager().rootPanelIsTemporaryInventory = Boolean.FALSE;
 
-		font.getData().markupEnabled |= true;
+		itemFont.getData().markupEnabled |= true;
 
 		addListener(new ClickListener() {
 			@Override
@@ -215,7 +195,7 @@ public class PermanentInventoryPanel extends AbstractInventoryPanel {
 			color = Colors.WHITE;
 		}
 		final HColorCenter<Color> hcc = game.getColorCenter();
-		final float lineHeight = font.getLineHeight();
+		final float lineHeight = itemFont.getLineHeight();
 		addAction(new SpellCoolupAction(hcc.get(color), getX(), y.floatValue() - lineHeight, getWidth(), lineHeight));
 	}
 
@@ -252,10 +232,10 @@ public class PermanentInventoryPanel extends AbstractInventoryPanel {
 	public float getGdxPosition(Item item, boolean xOrY) {
 		final int xbound = columns.size();
 		for (int x = 0; x < xbound; x++) {
-			final List<ToDraw> column = columns.get(x);
+			final List<AbstractInventoryPanel.ToDraw> column = columns.get(x);
 			final int ybound = column.size();
 			for (int y = 0; y < ybound; y++) {
-				final ToDraw td = column.get(y);
+				final AbstractInventoryPanel.ToDraw td = column.get(y);
 				/* Equality should work (see caller to Game#flyFromInventory) */
 				if (td.itemMatches(item)) {
 					final SizeManager szm = game.getSizeManager();
@@ -331,6 +311,115 @@ public class PermanentInventoryPanel extends AbstractInventoryPanel {
 		return showTitle;
 	}
 
+	/**
+	 * @param i
+	 * @param equipped
+	 *            Whether {@code i} is equipped.
+	 * @return Whether the column can still accept something, if something was put.
+	 */
+	protected boolean addItem(int idx, /* @Nullable */ Item i, boolean equipped) {
+		if (i == null)
+			return true;
+		else {
+			final AbstractInventoryPanel.ToDraw td = pool.obtain();
+			td.item = i;
+			td.equipped = Boolean.valueOf(equipped);
+			td.count = 1;
+			final List<AbstractInventoryPanel.ToDraw> column = columns.get(idx);
+			column.add(td);
+			return column.size() < getColumnHeight(false);
+		}
+	}
+
+	/**
+	 * This method doesn't add equipped items.
+	 * 
+	 * @param idx
+	 *            Some index. In {@link PermanentInventoryPanel} it's the index of
+	 *            the column.
+	 * @return Whether the column can still accept something.
+	 */
+	protected boolean addItem(int idx, ItemKind kind) {
+		final IInventory inventory = animate.getInventory();
+		switch (kind) {
+		case ARMOR:
+		case MISC:
+		case SHIELD:
+		case WEAPON:
+		case SPELL:
+		case RING: {
+			final List<? extends Item> items = inventory.getItemsOfKind(NonStackableItem.of(kind));
+			final int nb = items.size();
+			for (int i = 0; i < nb; i++) {
+				final Item item = items.get(i);
+				if (item == null) {
+					assert false;
+					continue;
+				}
+				if (kind == ItemKind.SPELL) {
+					final Spell spell = (Spell) item;
+					if (!spell.isBlank())
+						continue;
+				}
+				if (!inventory.isEquipped(item)) {
+					if (!addItem(idx, item, false))
+						return false;
+				}
+			}
+			return true;
+		}
+		case BOMB: {
+			final EnumMultiset<BombKind> bombs = inventory.getBombs();
+			if (bombs == null)
+				return true;
+			for (BombKind k : BombKind.values()) {
+				final int nb = bombs.count(k);
+				if (nb <= 0)
+					continue;
+				for (int i = 0; i < nb; i++) {
+					/* Must match ToDraw::itemMatches */
+					if (!addItem(idx, Bombs.getReadOnly(k), false))
+						return false;
+				}
+			}
+			return true;
+		}
+		case POTION: {
+			final EnumMultiset<Potion> potions = inventory.getPotions();
+			if (potions == null)
+				return true;
+			for (Potion k : Potion.values()) {
+				final int nb = potions.count(k);
+				if (nb <= 0)
+					continue;
+				for (int i = 0; i < nb; i++) {
+					/* Must match ToDraw::itemMatches */
+					if (!addItem(idx, k, false))
+						return false;
+				}
+			}
+			return true;
+		}
+		case RUNIC: {
+			final EnumMultiset<RunicKind> runics = inventory.getRunics();
+			if (runics == null)
+				return true;
+			for (RunicKind k : RunicKind.values()) {
+				final int nb = runics.count(k);
+				if (nb <= 0)
+					continue;
+				for (int i = 0; i < nb; i++) {
+					/* Must match ToDraw::itemMatches */
+					if (!addItem(idx, IRunic.Util.getReadOnlyLevel1(k), false))
+						return false;
+				}
+			}
+			return true;
+		}
+		}
+		throw Utils.newUnmatchedISE(kind);
+	}
+
 	/** Callback done when {@code columns[x][y]} has been selected. */
 	protected void clicked(int x, int y) {
 		if (x < 0) {
@@ -338,16 +427,16 @@ public class PermanentInventoryPanel extends AbstractInventoryPanel {
 			return;
 		}
 		assert x < columns.size();
-		final List<ToDraw> column = columns.get(x);
+		final List<AbstractInventoryPanel.ToDraw> column = columns.get(x);
 		if (column.size() <= y)
 			/* Nothing there */
 			return;
-		final ToDraw selected = column.get(y);
+		final AbstractInventoryPanel.ToDraw selected = column.get(y);
 		if (selected == null)
 			return;
 		if (selected.item == null) {
-			Global.log(Tags.INVENTORY, "Seeing a badly formed " + ToDraw.class.getSimpleName() + " instance: "
-					+ selected + ", skipping it.", true);
+			Global.log(Tags.INVENTORY, "Seeing a badly formed " + AbstractInventoryPanel.ToDraw.class.getSimpleName()
+					+ " instance: " + selected + ", skipping it.", true);
 		}
 		if (Global.DEBUG)
 			Global.log(Tags.INVENTORY, "Selected: " + selected.toString(), false);
@@ -374,12 +463,12 @@ public class PermanentInventoryPanel extends AbstractInventoryPanel {
 	 * @return Whether the column can still accept something, if something was put.
 	 */
 	private boolean addEquippedToColumn(int idx) {
-		final IInventory inventory = element.getInventory();
-		if (!addToColumn(idx, inventory.getFirstHand(), true))
+		final IInventory inventory = animate.getInventory();
+		if (!addItem(idx, inventory.getFirstHand(), true))
 			return false;
-		if (!addToColumn(idx, inventory.getSecondHand(), true))
+		if (!addItem(idx, inventory.getSecondHand(), true))
 			return false;
-		if (!addToColumn(idx, inventory.getWornArmor(), true))
+		if (!addItem(idx, inventory.getWornArmor(), true))
 			return false;
 		// FIXME CH This is burning allocation-wise
 		final List<Ring> wornRings = inventory.getWornRings();
@@ -388,7 +477,7 @@ public class PermanentInventoryPanel extends AbstractInventoryPanel {
 			for (int i = 0; i < sz; i++) {
 				final Ring wornRing = wornRings.get(i);
 				if (wornRing != null) {
-					if (!addToColumn(idx, wornRing, true))
+					if (!addItem(idx, wornRing, true))
 						return false;
 				}
 			}
@@ -410,119 +499,13 @@ public class PermanentInventoryPanel extends AbstractInventoryPanel {
 		}
 	}
 
-	/**
-	 * @param i
-	 * @param equipped
-	 *            Whether {@code i} is equipped.
-	 * @return Whether the column can still accept something, if something was put.
-	 */
-	private boolean addToColumn(int idx, /* @Nullable */ Item i, boolean equipped) {
-		if (i == null)
-			return true;
-		else {
-			final ToDraw td = pool.obtain();
-			td.item = i;
-			td.equipped = Boolean.valueOf(equipped);
-			final List<ToDraw> column = columns.get(idx);
-			column.add(td);
-			return column.size() < getColumnHeight(false);
-		}
-	}
-
-	/**
-	 * This method doesn't add equipped items.
-	 * 
-	 * @return Whether the column can still accept something.
-	 */
-	private boolean addToColumn(int idx, ItemKind kind) {
-		final IInventory inventory = element.getInventory();
-		switch (kind) {
-		case ARMOR:
-		case MISC:
-		case SHIELD:
-		case WEAPON:
-		case SPELL:
-		case RING: {
-			final List<? extends Item> items = inventory.getItemsOfKind(NonStackableItem.of(kind));
-			final int nb = items.size();
-			for (int i = 0; i < nb; i++) {
-				final Item item = items.get(i);
-				if (item == null) {
-					assert false;
-					continue;
-				}
-				if (kind == ItemKind.SPELL) {
-					final Spell spell = (Spell) item;
-					if (!spell.isBlank())
-						continue;
-				}
-				if (!inventory.isEquipped(item)) {
-					if (!addToColumn(idx, item, false))
-						return false;
-				}
-			}
-			return true;
-		}
-		case BOMB: {
-			final EnumMultiset<BombKind> bombs = inventory.getBombs();
-			if (bombs == null)
-				return true;
-			for (BombKind k : BombKind.values()) {
-				final int nb = bombs.count(k);
-				if (nb <= 0)
-					continue;
-				for (int i = 0; i < nb; i++) {
-					/* Must match ToDraw::itemMatches */
-					if (!addToColumn(idx, Bombs.getReadOnly(k), false))
-						return false;
-				}
-			}
-			return true;
-		}
-		case POTION: {
-			final EnumMultiset<Potion> potions = inventory.getPotions();
-			if (potions == null)
-				return true;
-			for (Potion k : Potion.values()) {
-				final int nb = potions.count(k);
-				if (nb <= 0)
-					continue;
-				for (int i = 0; i < nb; i++) {
-					/* Must match ToDraw::itemMatches */
-					if (!addToColumn(idx, k, false))
-						return false;
-				}
-			}
-			return true;
-		}
-		case RUNIC: {
-			final EnumMultiset<RunicKind> runics = inventory.getRunics();
-			if (runics == null)
-				return true;
-			for (RunicKind k : RunicKind.values()) {
-				final int nb = runics.count(k);
-				if (nb <= 0)
-					continue;
-				for (int i = 0; i < nb; i++) {
-					/* Must match ToDraw::itemMatches */
-					if (!addToColumn(idx, IRunic.Util.getReadOnlyLevel1(k), false))
-						return false;
-				}
-			}
-			return true;
-		}
-		}
-		throw Utils.newUnmatchedISE(kind);
-
-	}
-
 	private void clearColumns() {
 		final int xbound = columns.size();
 		for (int x = 0; x < xbound; x++) {
-			final List<ToDraw> inner = columns.get(x);
+			final List<AbstractInventoryPanel.ToDraw> inner = columns.get(x);
 			final int ybound = inner.size();
 			for (int y = 0; y < ybound; y++) {
-				final ToDraw td = inner.get(y);
+				final AbstractInventoryPanel.ToDraw td = inner.get(y);
 				if (td != null) {
 					pool.free(td);
 				}
@@ -554,7 +537,7 @@ public class PermanentInventoryPanel extends AbstractInventoryPanel {
 		final Set<RunicKind> popupDomain = map.keySet();
 
 		final SizeManager szm = game.getSizeManager();
-		final BitmapFontData data = font.getData();
+		final BitmapFontData data = itemFont.getData();
 		final float xpos = getX() + (szm.cellPixelsWidth / 2);
 		final float ypos = getY() + getHeight() - (szm.cellPixelsHeight * (showsTitle() ? 2 : 1));
 
@@ -563,12 +546,12 @@ public class PermanentInventoryPanel extends AbstractInventoryPanel {
 
 		final int xbound = columns.size();
 		for (int x = 0; x < xbound; ++x) {
-			final List<ToDraw> column = columns.get(x);
+			final List<AbstractInventoryPanel.ToDraw> column = columns.get(x);
 			if (column == null)
 				continue;
 			final int ybound = column.size();
 			for (int y = 0; y < ybound; y++) {
-				final ToDraw td = column.get(y);
+				final AbstractInventoryPanel.ToDraw td = column.get(y);
 				if (td == null || /* should not happen */ td.item == null)
 					continue;
 				if (td.item.getItemKind() == ItemKind.RUNIC) {
@@ -626,7 +609,7 @@ public class PermanentInventoryPanel extends AbstractInventoryPanel {
 		if (showTitle && !dry) {
 			/* Display title */
 			final String title = showTitleBinding(game.getGlobal().messages.inventory());
-			UIUtil.drawPossiblyElipsedText(batch, font, title, game.getColorCenter().getWhite(), Align.center,
+			UIUtil.drawPossiblyElipsedText(batch, itemFont, title, game.getColorCenter().getWhite(), Align.center,
 					pixelsWidth, getX(), getY() + pixelsHeight);
 		}
 
@@ -638,15 +621,8 @@ public class PermanentInventoryPanel extends AbstractInventoryPanel {
 			/* Display everything on one column */
 			addEquippedToColumn(y);
 			/* (ITEMKIND-EXTEND) */
-			addToColumn(y, ItemKind.WEAPON);
-			addToColumn(y, ItemKind.RING);
-			addToColumn(y, ItemKind.ARMOR);
-			addToColumn(y, ItemKind.SHIELD);
-			addToColumn(y, ItemKind.SPELL);
-			addToColumn(y, ItemKind.RUNIC);
-			addToColumn(y, ItemKind.POTION);
-			addToColumn(y, ItemKind.BOMB);
-			addToColumn(y, ItemKind.MISC);
+			for (ItemKind ik : BASE_DRAWING_ORDER)
+				addItem(y, ik);
 		} else if (cellsWidth == 2) {
 			/*
 			 * column #1: equipped stuff, then weapons, then armors, then shield, then rings
@@ -654,33 +630,33 @@ public class PermanentInventoryPanel extends AbstractInventoryPanel {
 			/* column #2: blank spells, runics, potions, bombs, misc */
 			/* (ITEMKIND-EXTEND) */
 			addEquippedToColumn(y);
-			addToColumn(y, ItemKind.WEAPON);
-			addToColumn(y, ItemKind.RING);
-			addToColumn(y, ItemKind.ARMOR);
-			addToColumn(y, ItemKind.SHIELD);
+			addItem(y, ItemKind.WEAPON);
+			addItem(y, ItemKind.RING);
+			addItem(y, ItemKind.ARMOR);
+			addItem(y, ItemKind.SHIELD);
 			y++;
-			addToColumn(y, ItemKind.SPELL);
-			addToColumn(y, ItemKind.RUNIC);
-			addToColumn(y, ItemKind.POTION);
-			addToColumn(y, ItemKind.BOMB);
-			addToColumn(y, ItemKind.MISC);
+			addItem(y, ItemKind.SPELL);
+			addItem(y, ItemKind.RUNIC);
+			addItem(y, ItemKind.POTION);
+			addItem(y, ItemKind.BOMB);
+			addItem(y, ItemKind.MISC);
 		} else if (cellsWidth == 3) {
 			/* column #1: equipped stuff, then weapons, then rings */
 			/* column #2: armors, then shield */
 			/* column #3: blank spells, runics, potions, bombs, misc */
 			/* (ITEMKIND-EXTEND) */
 			addEquippedToColumn(y);
-			addToColumn(y, ItemKind.WEAPON);
-			addToColumn(y, ItemKind.RING);
+			addItem(y, ItemKind.WEAPON);
+			addItem(y, ItemKind.RING);
 			y++;
-			addToColumn(y, ItemKind.ARMOR);
-			addToColumn(y, ItemKind.SHIELD);
+			addItem(y, ItemKind.ARMOR);
+			addItem(y, ItemKind.SHIELD);
 			y++;
-			addToColumn(y, ItemKind.SPELL);
-			addToColumn(y, ItemKind.RUNIC);
-			addToColumn(y, ItemKind.POTION);
-			addToColumn(y, ItemKind.BOMB);
-			addToColumn(y, ItemKind.MISC);
+			addItem(y, ItemKind.SPELL);
+			addItem(y, ItemKind.RUNIC);
+			addItem(y, ItemKind.POTION);
+			addItem(y, ItemKind.BOMB);
+			addItem(y, ItemKind.MISC);
 		} else if (cellsWidth == 4) {
 			/* column #1: equipped stuff, then weapons, then rings */
 			/* column #2: armors, then shield */
@@ -688,18 +664,18 @@ public class PermanentInventoryPanel extends AbstractInventoryPanel {
 			/* column #4: bombs, misc */
 			/* (ITEMKIND-EXTEND) */
 			addEquippedToColumn(y);
-			addToColumn(y, ItemKind.WEAPON);
-			addToColumn(y, ItemKind.RING);
+			addItem(y, ItemKind.WEAPON);
+			addItem(y, ItemKind.RING);
 			y++;
-			addToColumn(y, ItemKind.ARMOR);
-			addToColumn(y, ItemKind.SHIELD);
+			addItem(y, ItemKind.ARMOR);
+			addItem(y, ItemKind.SHIELD);
 			y++;
-			addToColumn(y, ItemKind.SPELL);
-			addToColumn(y, ItemKind.RUNIC);
-			addToColumn(y, ItemKind.POTION);
+			addItem(y, ItemKind.SPELL);
+			addItem(y, ItemKind.RUNIC);
+			addItem(y, ItemKind.POTION);
 			y++;
-			addToColumn(y, ItemKind.BOMB);
-			addToColumn(y, ItemKind.MISC);
+			addItem(y, ItemKind.BOMB);
+			addItem(y, ItemKind.MISC);
 		} else {
 			/* column #1: equipped stuff, then weapons, then rings */
 			/* column #2: armors, then shield */
@@ -708,19 +684,19 @@ public class PermanentInventoryPanel extends AbstractInventoryPanel {
 			/* column #5: bombs, misc */
 			/* (ITEMKIND-EXTEND) */
 			addEquippedToColumn(0);
-			addToColumn(y, ItemKind.WEAPON);
-			addToColumn(y, ItemKind.RING);
+			addItem(y, ItemKind.WEAPON);
+			addItem(y, ItemKind.RING);
 			y++;
-			addToColumn(y, ItemKind.ARMOR);
-			addToColumn(y, ItemKind.SHIELD);
+			addItem(y, ItemKind.ARMOR);
+			addItem(y, ItemKind.SHIELD);
 			y++;
-			addToColumn(y, ItemKind.SPELL);
-			addToColumn(y, ItemKind.RUNIC);
+			addItem(y, ItemKind.SPELL);
+			addItem(y, ItemKind.RUNIC);
 			y++;
-			addToColumn(y, ItemKind.POTION);
+			addItem(y, ItemKind.POTION);
 			y++;
-			addToColumn(y, ItemKind.BOMB);
-			addToColumn(y, ItemKind.MISC);
+			addItem(y, ItemKind.BOMB);
+			addItem(y, ItemKind.MISC);
 		}
 
 		for (int i = 0; i < y + 1; i++)
@@ -770,12 +746,12 @@ public class PermanentInventoryPanel extends AbstractInventoryPanel {
 		}
 		assert buf != null;
 		final String text = buf.presentWithMarkup(MARKUP);
-		UIUtil.drawPossiblyElipsedText(batch, font, text, color, Align.left, getWidth(), getX(), y);
+		UIUtil.drawPossiblyElipsedText(batch, itemFont, text, color, Align.left, getWidth(), getX(), y);
 	}
 
 	private void drawSpells(Batch batch) {
 		spellToY.clear();
-		final IInventory inventory = element.getInventory();
+		final IInventory inventory = animate.getInventory();
 		final int nbs = inventory.getNbNonBlankSpells();
 		if (nbs == 0) {
 			/* Nothing to do */
@@ -787,7 +763,7 @@ public class PermanentInventoryPanel extends AbstractInventoryPanel {
 		final boolean lastIsDot = maxSpellsShown < nbs;
 
 		final SizeManager szm = game.getSizeManager();
-		float y = getY() + (nbSpellsShown * szm.cellPixelsHeight) - font.getData().descent;
+		float y = getY() + (nbSpellsShown * szm.cellPixelsHeight) - itemFont.getData().descent;
 		int si = 0;
 		int j = 0;
 		clearSpellBindings();
@@ -811,7 +787,7 @@ public class PermanentInventoryPanel extends AbstractInventoryPanel {
 			}
 			if (lastIsDot && j == maxSpellsShown - 1)
 				/* The last one */
-				font.draw(batch, "…", getX(), y);
+				itemFont.draw(batch, "…", getX(), y);
 			else {
 				setSpellBinding(j, spell);
 				final boolean showLevel = SpellKind.differingLevel(spells, spell.getSpellKind(),
@@ -829,7 +805,7 @@ public class PermanentInventoryPanel extends AbstractInventoryPanel {
 		if (showTitle)
 			result--;
 		if (!ignoreSpells) {
-			final IInventory inventory = element.getInventory();
+			final IInventory inventory = animate.getInventory();
 			final int nbs = inventory == null ? 0 : inventory.getNbNonBlankSpells();
 			if (0 < nbs)
 				result -= Math.min(getMaxSpellsShown(), nbs);
@@ -839,33 +815,6 @@ public class PermanentInventoryPanel extends AbstractInventoryPanel {
 
 	private int getMaxSpellsShown() {
 		return getColumnHeight(true) / 3;
-	}
-
-	private boolean isPhantom(Item i) {
-		if (phantom == null)
-			return false;
-		if (i == null)
-			return false;
-
-		final ItemKind iik = i.getItemKind();
-		final ItemKind pik = phantom.getItemKind();
-		if (iik != pik)
-			return false;
-		switch (iik) {
-		case BOMB:
-			return ((Bomb) phantom).getBombKind() == ((Bomb) i).getBombKind();
-		case RUNIC:
-			return ((IRunic) phantom).getRunicKind() == ((IRunic) i).getRunicKind();
-		case ARMOR:
-		case MISC:
-		case POTION:
-		case RING:
-		case SHIELD:
-		case SPELL:
-		case WEAPON:
-			return i.equals(phantom);
-		}
-		throw Utils.newUnmatchedISE(iik);
 	}
 
 	/**
@@ -878,23 +827,22 @@ public class PermanentInventoryPanel extends AbstractInventoryPanel {
 	 */
 	/* This name, to avoid overloading with the public draw */
 	private void pdraw(Batch batch, int index, boolean dry) {
-		final List<ToDraw> column = columns.get(index);
+		final List<AbstractInventoryPanel.ToDraw> column = columns.get(index);
 		final int nbi = column.size();
 		final SizeManager szm = game.getSizeManager();
 		float y = getY() + (pixelsHeight - szm.cellPixelsHeight);
 		final float x = getX() + (index * szm.cellPixelsWidth);
 		final HColorCenter<Color> hcc = game.getColorCenter();
 		for (int i = 0; i < nbi; i++) {
-			final ToDraw toDraw = column.get(i);
+			final AbstractInventoryPanel.ToDraw toDraw = column.get(i);
 			if (toDraw == null) {
-				Global.log(Tags.INVENTORY,
-						"Seeing a null " + ToDraw.class.getSimpleName() + " instance: " + toDraw + ", skipping it.",
-						true);
+				Global.log(Tags.INVENTORY, "Seeing a null " + AbstractInventoryPanel.ToDraw.class.getSimpleName()
+						+ " instance: " + toDraw + ", skipping it.", true);
 				continue;
 			}
 			if (toDraw.item == null || toDraw.equipped == null) {
-				Global.log(Tags.INVENTORY,
-						"Seeing a badly formed " + ToDraw.class.getSimpleName() + " instance, skipping it.", true);
+				Global.log(Tags.INVENTORY, "Seeing a badly formed "
+						+ AbstractInventoryPanel.ToDraw.class.getSimpleName() + " instance, skipping it.", true);
 				continue;
 			}
 			if (isPhantom(toDraw.item)) {
@@ -906,7 +854,7 @@ public class PermanentInventoryPanel extends AbstractInventoryPanel {
 					final Color color = Boolean.TRUE.equals(toDraw.equipped) && equippedColor != null ? equippedColor
 							: hcc.getFGColor(toDraw.item);
 					final String string = colorize(String.valueOf(toDraw.item.toDraw()), color);
-					font.draw(batch, string, x, y);
+					itemFont.draw(batch, string, x, y);
 				}
 			}
 			y -= szm.cellPixelsHeight;
@@ -1138,45 +1086,6 @@ public class PermanentInventoryPanel extends AbstractInventoryPanel {
 		protected void update(float p) {
 			this.percent = p;
 		}
-	}
-
-	/**
-	 * @author smelC
-	 */
-	private static class ToDraw implements Poolable {
-
-		private Boolean equipped;
-		private Item item;
-
-		protected ToDraw(Item item, Boolean equipped) {
-			if (Global.DEBUG)
-				Global.log(Tags.MEMORY, "Allocating an instance of " + getClass().getSimpleName(), false);
-			this.item = item;
-			this.equipped = equipped;
-		}
-
-		@Override
-		public void reset() {
-			this.item = null;
-			this.equipped = null;
-		}
-
-		@Override
-		public String toString() {
-			return getClass().getSimpleName() + "[item=" + toStr(item) + ",equipped=" + toStr(equipped) + "]";
-		}
-
-		/*
-		 * This method must match points commented with 'Must match ToDraw::itemMatches'
-		 */
-		boolean itemMatches(Item other) {
-			return Item.Util.fuzzyMatch(item, other);
-		}
-
-		private String toStr(Object o) {
-			return o == null ? "null" : o.toString();
-		}
-
 	}
 
 }
