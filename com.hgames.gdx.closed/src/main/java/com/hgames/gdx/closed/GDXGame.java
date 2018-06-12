@@ -756,7 +756,7 @@ public final class GDXGame<I extends ILevelIdentifier> extends Game<I, Color> {
 			}
 		}
 
-		stage.setDebugAll(true);
+		// stage.setDebugAll(true);
 		stage.draw();
 
 		if (menus.panel != null)

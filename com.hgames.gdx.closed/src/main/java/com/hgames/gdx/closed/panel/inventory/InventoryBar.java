@@ -63,6 +63,8 @@ public final class InventoryBar extends AbstractInventoryPanel implements Invent
 	private static final int DECO_LEFT_SIZE = 2;
 	private static final int DECO_RIGHT_SIZE = DECO_LEFT_SIZE;
 
+	private static final boolean DEBUG = true;
+
 	protected InventoryBar(GDXGame<?> game, IAnimate animate) {
 		super(game, animate);
 
@@ -86,11 +88,10 @@ public final class InventoryBar extends AbstractInventoryPanel implements Invent
 
 		setSize(width, szm.cellPixelsHeight);
 		this.scrollPaneWidth = ((szm.horizontalCells / 3) * 2) * szm.cellPixelsWidth;
-		// setPosition((szm.screenPixelsWidth - scrollPaneWidth) / 2,
-		// szm.statusPanelPixelsHeight + szm.botMargin);
-		setPosition(szm.screenPixelsWidth / 2, szm.statusPanelPixelsHeight + szm.botMargin + (szm.cellPixelsHeight / 2),
-				Align.center);
 		this.needScrollPane = scrollPaneWidth < width;
+		Global.infoLog(Tags.UI, "Inventory bar " + (needScrollPane ? "needs" : "doesn't need") + " a scrollpane");
+		setPosition((szm.screenPixelsWidth - (needScrollPane ? scrollPaneWidth : width)) / 2,
+				szm.botMargin + szm.statusPanelPixelsHeight + szm.statusPanelMapMarginHeight);
 		this.showDeco = scrollPaneWidth
 				+ (szm.cellPixelsWidth * (DECO_LEFT_SIZE + DECO_RIGHT_SIZE)) < szm.mapMaximumVisibleHorizontalPixels;
 
@@ -125,17 +126,18 @@ public final class InventoryBar extends AbstractInventoryPanel implements Invent
 		{
 			/* To avoid https://badlogicgames.com/forum/viewtopic.php?f=11&t=4672 */
 			batch.setColor(1, 1, 1, 1);
-			// final int nbToDraw = getNumbersOfItemsToDraw();
-			// final boolean arrows = drawn.length < nbToDraw;
-			/* Clear #toDraw */
+			/* Free #drawn */
 			{
 				final int sz = drawn.size();
 				for (int i = 0; i < sz; i++)
 					pool.free(drawn.get(i));
 			}
-			/* Fill #toDraw */
+			/* Then clear it */
+			drawn.clear();
+			/* Fill #toDraw again */
 			fillListToDraw();
 			drawSlots(batch);
+//			batch.setColor(1, 1, 1, 1);
 			drawItems(batch);
 		}
 		batch.setColor(save);
@@ -242,6 +244,9 @@ public final class InventoryBar extends AbstractInventoryPanel implements Invent
 
 		final int sz = drawn.size();
 
+		final float basex = getX();
+		final float basey = getY();
+
 		for (int i = 0; i < sz; i++) {
 			final ToDraw td = drawn.get(i);
 			if (td == null || td.item == null)
@@ -249,8 +254,8 @@ public final class InventoryBar extends AbstractInventoryPanel implements Invent
 			else {
 				if (isPhantom(td.item))
 					continue;
-				final float x = i * szm.cellPixelsWidth;
-				final float y = 0;
+				final float x = basex + (i * szm.cellPixelsWidth);
+				final float y = basey;
 				if (ascii) {
 					final String str = String.valueOf(td.item.toDraw());
 					itemFont.draw(batch, str, x, y);
@@ -262,6 +267,9 @@ public final class InventoryBar extends AbstractInventoryPanel implements Invent
 					else {
 						final PixelsMapBackend backend = (PixelsMapBackend) game.getMapBackend();
 						backend.draw(batch, tile, theme, x, y, false, szm);
+						// itemFont.draw(batch, String.valueOf(i), x, y);
+						if (DEBUG)
+							Global.infoLog(Tags.UI, "Drawing " + tile + " at " + x + "," + y);
 					}
 				}
 				if (1 < td.count) {
@@ -282,16 +290,18 @@ public final class InventoryBar extends AbstractInventoryPanel implements Invent
 
 		final Color save = batch.getColor();
 		/* FIXME CH Parameterize by the theme */
-		batch.setColor(59, 0, 0, 255);
+		// batch.setColor(59, 0, 0, 255);
+		final float basex = getX();
+		final float basey = getY() - szm.cellPixelsHeight;
 
 		final int sz = drawn.size();
 
 		for (int i = 0; i < sz; i++) {
 			final float width = szm.cellPixelsWidth;
 			final float height = szm.cellPixelsHeight;
-			final float x = i * width;
-			final float y = height;
-			GDXUtils.drawRectangle(batch, borders, null, x, y, width, height);
+			final float x = basex + (i * width);
+			final float y = basey + height;
+			GDXUtils.drawRectangleFrame(batch, borders, null, x, y, width, height);
 		}
 
 		/* Restore */
