@@ -219,6 +219,11 @@ public final class SimpleInventory extends SkeletalInventory {
 	}
 
 	@Override
+	public int capacity() {
+		return maxNbItems;
+	}
+
+	@Override
 	public IInventory ensureSpace(ItemKind ik, int count) {
 		if (acceptsAdditionals(ik, count))
 			return this;
@@ -486,11 +491,6 @@ public final class SimpleInventory extends SkeletalInventory {
 		assert com.hgames.lib.collection.Collections.equivalent(result.runics, runics);
 
 		return result;
-	}
-
-	@Override
-	protected int capacity() {
-		return maxNbItems;
 	}
 
 	@Override

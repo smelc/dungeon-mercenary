@@ -37,6 +37,68 @@ public class HPanelBuilder extends AbstractPanelBuilder {
 		this.asciiOrPixels = asciiOrPixels;
 	}
 
+	@Override
+	public boolean acceptsCellOfSize(int cellSize) {
+		if (!asciiOrPixels && cellSize % Global.PIXELS_OFFSET != 0)
+			/* See (A) too */
+			return false;
+		return super.acceptsCellOfSize(cellSize);
+	}
+
+	/**
+	 * @param sz
+	 * @return A valid cell size, as close as possible to {@code sz}.
+	 */
+	@Override
+	public int adjustCellSize(int sz) {
+		int result = sz % 2 == 0 ? sz : sz - 1;
+		if (acceptsCellOfSize(result))
+			return result;
+		if (!asciiOrPixels && sz % Global.PIXELS_OFFSET != 0) {
+			/* (A) */
+			/* The size is not a multiple of the pixels offset */
+			final int diff = sz % Global.PIXELS_OFFSET;
+			final int prev = sz - diff;
+			assert prev % Global.PIXELS_OFFSET == 0;
+			final int next = sz + (Global.PIXELS_OFFSET - diff);
+			assert prev < next;
+			assert next % Global.PIXELS_OFFSET == 0;
+			if (diff - prev < next - diff)
+				/* The previous size is closer to 'sz */
+				return adjustCellSize(prev);
+			else
+				/* The size is closer to 'sz */
+				return adjustCellSize(next);
+		}
+		if (cellSizeTooBig(sz)) {
+			/*
+			 * Note that we don't want the cell increment (2 on ascii, 12 on pixels) here,
+			 * because 'result' may not be valid at all (hence we need to correct it).
+			 */
+			final int offset = -2;
+			while (0 < result) {
+				result += offset;
+				if (acceptsCellOfSize(result))
+					return result;
+			}
+			throw new IllegalStateException("There's a bug in the computation of the cell size");
+		} else if (cellSizeTooSmall(result)) {
+			/*
+			 * Note that we don't want the cell increment (2 on ascii, 12 on pixels) here,
+			 * because 'result' may not be valid at all (hence we need to correct it).
+			 */
+			final int offset = 2;
+			while (/* It's better to stop one day */ result < 512) {
+				result += offset;
+				if (acceptsCellOfSize(result))
+					return result;
+			}
+			throw new IllegalStateException("There's a bug in the computation of the cell size");
+		} else
+			throw new IllegalStateException("There's a bug in the computation of the cell size");
+
+	}
+
 	public boolean isMouseAvailable() {
 		/* Cannot be done statically, Gdx.app may not be available yet */
 		switch (Gdx.app.getType()) {
@@ -80,13 +142,6 @@ public class HPanelBuilder extends AbstractPanelBuilder {
 	}
 
 	@Override
-	public boolean acceptsCellOfSize(int cellSize) {
-		if (!asciiOrPixels && cellSize % Global.PIXELS_OFFSET != 0)
-			return false;
-		return super.acceptsCellOfSize(cellSize);
-	}
-
-	@Override
 	protected String fontfile(int sz) {
 		return "font-" + sz + ".fnt";
 	}
@@ -100,11 +155,11 @@ public class HPanelBuilder extends AbstractPanelBuilder {
 		return assetManager.get(descriptor);
 	}
 
-	public static int getSmallestCellSize(boolean asciiOrPixels) {
-		return asciiOrPixels ? SMALLEST_FONT_SZ_ASCII_BACKEND : SMALLEST_FONT_SZ_PIXELS_BACKEND;
-	}
-
 	public static int getLargestCellSize(boolean asciiOrPixels) {
 		return asciiOrPixels ? LARGEST_FONT_SZ_ASCII_BACKEND : LARGEST_FONT_SZ_PIXELS_BACKEND;
+	}
+
+	public static int getSmallestCellSize(boolean asciiOrPixels) {
+		return asciiOrPixels ? SMALLEST_FONT_SZ_ASCII_BACKEND : SMALLEST_FONT_SZ_PIXELS_BACKEND;
 	}
 }

@@ -27,6 +27,7 @@ public interface IMapBackend<T> {
 
 	public void dispose();
 
+	// FIXME CH Rename me into isActing
 	public boolean hasActiveAnimations();
 
 	/**

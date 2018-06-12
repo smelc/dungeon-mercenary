@@ -54,44 +54,6 @@ public abstract class AbstractPanelBuilder extends IPanelBuilder.Skeleton {
 		return hasFontOfSize(fontSizeForCellSize(cellSize));
 	}
 
-	/**
-	 * @param sz
-	 * @return A valid cell size, as close as possible to {@code sz}.
-	 */
-	@Override
-	public int adjustCellSize(int sz) {
-		int result = sz % 2 == 0 ? sz : sz - 1;
-		if (acceptsCellOfSize(result))
-			return result;
-		if (cellSizeTooBig(sz)) {
-			/*
-			 * Note that we don't want the cell increment (2 on ascii, 12 on pixels) here,
-			 * because 'result' may not be valid at all (hence we need to correct it).
-			 */
-			final int offset = -2;
-			while (0 < result) {
-				result += offset;
-				if (acceptsCellOfSize(result))
-					return result;
-			}
-			throw new IllegalStateException("There's a bug in the computation of the cell size");
-		} else if (cellSizeTooSmall(result)) {
-			/*
-			 * Note that we don't want the cell increment (2 on ascii, 12 on pixels) here,
-			 * because 'result' may not be valid at all (hence we need to correct it).
-			 */
-			final int offset = 2;
-			while (/* It's better to stop one day */ result < 512) {
-				result += offset;
-				if (acceptsCellOfSize(result))
-					return result;
-			}
-			throw new IllegalStateException("There's a bug in the computation of the cell size");
-		} else
-			throw new IllegalStateException("There's a bug in the computation of the cell size");
-
-	}
-
 	@Override
 	public SquidPanel buildByCells(int hCells, int vCells, int cellWidth, int cellHeight,
 			/* @Nullable */ TextCellFactory tcf_) {

@@ -130,6 +130,12 @@ public class ConcreteTextPanel extends HTextPanel<Color> implements HPanel {
 		return maxHeight;
 	}
 
+	public static void installScrollPaneStyle(GDXGame<?> game, ScrollPane scrollPane) {
+		final SizeManager szm = game.getSizeManager();
+		installScrollPaneStyle(game.gameScreen.getAssetManager(), scrollPane, szm.cellPixelsWidth,
+				szm.cellPixelsHeight);
+	}
+
 	public static void installScrollPaneStyle(HAssetManager ham, ScrollPane scrollPane, int cellWidth,
 			int cellHeight) {
 		final Drawable background = getDrawable(ham, cellWidth, cellHeight, TextureKind.PANELBG);

@@ -91,6 +91,9 @@ public abstract class SkeletalInventory implements IInventory {
 	}
 
 	@Override
+	public abstract int capacity();
+
+	@Override
 	public final boolean containsNonRunic(Item i) {
 		if (i == null)
 			return false;
@@ -164,6 +167,19 @@ public abstract class SkeletalInventory implements IInventory {
 	public final int count(RunicKind k) {
 		final EnumMultiset<RunicKind> runics = getRunics();
 		return runics == null ? 0 : runics.count(k);
+	}
+
+	@Override
+	public final int countKinds(StackableItem si) {
+		switch (si) {
+		case BOMB:
+			return getBombs().keySet().size();
+		case POTION:
+			return getPotions().keySet().size();
+		case RUNIC:
+			return getRunics().keySet().size();
+		}
+		throw Exceptions.newUnmatchedISE(si);
 	}
 
 	@Override
@@ -347,19 +363,6 @@ public abstract class SkeletalInventory implements IInventory {
 	@Override
 	public final int getAwareness() {
 		return getSumOfWornRings(RingKind.AWARENESS);
-	}
-
-	@Override
-	public final int countKinds(StackableItem si) {
-		switch (si) {
-		case BOMB:
-			return getBombs().keySet().size();
-		case POTION:
-			return getPotions().keySet().size();
-		case RUNIC:
-			return getRunics().keySet().size();
-		}
-		throw Exceptions.newUnmatchedISE(si);
 	}
 
 	@Override
@@ -884,11 +887,6 @@ public abstract class SkeletalInventory implements IInventory {
 		}
 		throw Utils.newUnmatchedISE(equiped.getItemKind());
 	}
-
-	/**
-	 * @return The maximum number of items that {@code this} accepts.
-	 */
-	protected abstract int capacity();
 
 	protected abstract /* @Nullable */ EnumMultiset<?> getMultiset(IInventory.StackableItem si);
 

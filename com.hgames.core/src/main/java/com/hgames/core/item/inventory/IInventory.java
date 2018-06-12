@@ -74,6 +74,11 @@ public interface IInventory extends Serializable {
 	 */
 	public int autoEquip();
 
+	/**
+	 * @return The maximum number of items that {@code this} accepts.
+	 */
+	public int capacity();
+
 	public boolean containsNonRunic(Item i);
 
 	public boolean containsRunic(RunicKind k, int level);

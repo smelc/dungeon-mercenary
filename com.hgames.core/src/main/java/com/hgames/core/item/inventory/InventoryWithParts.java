@@ -265,6 +265,12 @@ public final class InventoryWithParts extends SkeletalInventory {
 	}
 
 	@Override
+	public int capacity() {
+		return weapons.getBound() + armors.getBound() + shields.getBound() + rings.getBound() + spells.getBound()
+				+ bombs.getBound() + potions.getBound() + runics.getBound();
+	}
+
+	@Override
 	public IInventory ensureSpace(ItemKind ik, int count) {
 		if (acceptsAdditionals(ik, count))
 			return this;
@@ -492,6 +498,7 @@ public final class InventoryWithParts extends SkeletalInventory {
 			Global.errLog(Tags.INVENTORY, "Unexpected state in InventoryWithParts::removeOne(RunicKind)");
 		return done;
 	}
+
 	/**
 	 * Substitutes an item by another. They must be of the same kind.
 	 * 
@@ -534,6 +541,7 @@ public final class InventoryWithParts extends SkeletalInventory {
 		}
 		throw Utils.newUnmatchedISE(inThere.getIWRKind());
 	}
+
 	@Override
 	public InventoryWithParts shallowClone() {
 		final InventoryWithParts result = new InventoryWithParts(weapons.getBound(), armors.getBound(),
@@ -553,6 +561,7 @@ public final class InventoryWithParts extends SkeletalInventory {
 
 		return result;
 	}
+
 	@Override
 	@GwtIncompatible
 	public String toString() {
@@ -566,11 +575,7 @@ public final class InventoryWithParts extends SkeletalInventory {
 		}
 		return buf.toString();
 	}
-	@Override
-	protected int capacity() {
-		return weapons.getBound() + armors.getBound() + shields.getBound() + rings.getBound() + spells.getBound()
-				+ bombs.getBound() + potions.getBound() + runics.getBound();
-	}
+
 	@Override
 	protected /* @Nullable */ EnumMultiset<?> getMultiset(IInventory.StackableItem si) {
 		switch (si) {
@@ -583,9 +588,11 @@ public final class InventoryWithParts extends SkeletalInventory {
 		}
 		throw Utils.newUnmatchedISE(si);
 	}
+
 	protected InventoryItemDisplay<IColor> toDisplay(ItemPresenter<?> ip, Item i, int count) {
 		return new InventoryItemDisplay<IColor>(i, ip.presentIColor(i, count, true));
 	}
+
 	private /* @Nullable */ InventoryPart<?> getPart(ItemKind k) {
 		switch (k) {
 		case ARMOR:
@@ -609,6 +616,7 @@ public final class InventoryWithParts extends SkeletalInventory {
 		}
 		throw Utils.newUnmatchedISE(k);
 	}
+
 	protected static <E> boolean contains(E[] objs, E e) {
 		if (objs == null)
 			return false;

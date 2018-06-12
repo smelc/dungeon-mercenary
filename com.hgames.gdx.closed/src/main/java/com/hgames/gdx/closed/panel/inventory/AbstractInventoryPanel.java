@@ -66,6 +66,9 @@ public abstract class AbstractInventoryPanel extends Actor implements InventoryP
 		this.itemFont = game.getPanelBuilder().serifFontForCellSize(szm.cellPixelsWidth);
 	}
 
+	/** @return The actor to add to the stage. */
+	public abstract Actor getTopLevelActor();
+
 	@Override
 	public final void removePhantom() {
 		phantom = null;

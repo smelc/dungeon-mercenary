@@ -15,6 +15,7 @@ import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer.ShapeType;
 import com.badlogic.gdx.math.MathUtils;
 import com.badlogic.gdx.scenes.scene2d.Action;
+import com.badlogic.gdx.scenes.scene2d.Actor;
 import com.badlogic.gdx.scenes.scene2d.InputEvent;
 import com.badlogic.gdx.scenes.scene2d.actions.TemporalAction;
 import com.badlogic.gdx.scenes.scene2d.utils.ClickListener;
@@ -275,6 +276,11 @@ public class PermanentInventoryPanel extends AbstractInventoryPanel {
 			return null;
 		else
 			return spellBindings[i - 1];
+	}
+
+	@Override
+	public final Actor getTopLevelActor() {
+		return this;
 	}
 
 	@Override

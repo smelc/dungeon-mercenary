@@ -77,8 +77,10 @@ import com.hgames.gdx.closed.game.MessageService;
 import com.hgames.gdx.closed.input.GameGestureListener;
 import com.hgames.gdx.closed.input.GameInputProcessor;
 import com.hgames.gdx.closed.input.MapInputListener;
+import com.hgames.gdx.closed.panel.InventoryBarWrapper;
 import com.hgames.gdx.closed.panel.StatusPanel;
 import com.hgames.gdx.closed.panel.inventory.AbstractInventoryPanel;
+import com.hgames.gdx.closed.panel.inventory.InventoryBar;
 import com.hgames.gdx.closed.panel.inventory.PermanentInventoryPanel;
 import com.hgames.gdx.closed.pool.GamePool;
 import com.hgames.gdx.closed.screen.GameScreen;
@@ -624,6 +626,7 @@ public final class GDXGame<I extends ILevelIdentifier> extends Game<I, Color> {
 	}
 
 	@Override
+	// FIXME CH Rename me into isActing
 	public boolean hasActiveAnimations() {
 		if (mapBackend.hasActiveAnimations())
 			return true;
@@ -1063,8 +1066,10 @@ public final class GDXGame<I extends ILevelIdentifier> extends Game<I, Color> {
 
 		if (nonMapPanels) {
 			if (inventoryPanel != null) {
-				inventoryPanel.setPosition(sizeManager.inventoryPanelBotLeftX, sizeManager.inventoryPanelBotLeftY);
-				stage.addActor(inventoryPanel);
+				/* Must be added after the maps, as it is on top of it */
+				final Actor topLevelActor = inventoryPanel.getTopLevelActor();
+				topLevelActor.setPosition(sizeManager.inventoryPanelBotLeftX, sizeManager.inventoryPanelBotLeftY);
+				stage.addActor(topLevelActor);
 			}
 		}
 
@@ -1098,8 +1103,13 @@ public final class GDXGame<I extends ILevelIdentifier> extends Game<I, Color> {
 
 	@Override
 	protected void buildInventoryPanel() {
+		final IAnimate player = getPlayerService().getPlayers(false).get(0);
 		if (title.showsPermanentInventoryPanel())
-			inventoryPanel = new PermanentInventoryPanel(this, getPlayerService().getPlayers(false).get(0));
+			inventoryPanel = new PermanentInventoryPanel(this, player);
+		else if (title.showsInventoryBar()) {
+			final InventoryBarWrapper actor = InventoryBar.create(this, player);
+			inventoryPanel = actor.getInventoryBar();
+		}
 	}
 
 	@Override

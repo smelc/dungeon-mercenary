@@ -56,11 +56,17 @@ public class SizeManager {
 	public final int statusPanelPixelsWidth;
 	public final int statusPanelPixelsHeight;
 
-	/** Includes the decoration's size when showing the inventory bar */
+	/**
+	 * Includes the decoration's size when showing the inventory bar. For the
+	 * inventory bar this is the maximum number of cells, but it may be less.
+	 */
 	public final int inventoryHorizontalCells;
 	public final int inventoryVerticalCells;
 
-	/** Includes the decoration's size when showing the inventory bar */
+	/**
+	 * Includes the decoration's size when showing the inventory bar. For the
+	 * inventory bar, this is the maximum width, but it may be less.
+	 */
 	public final int inventoryPixelsWidth;
 	public final int inventoryPixelsHeight;
 
@@ -143,6 +149,7 @@ public class SizeManager {
 			this.inventoryPanelBotLeftY = botMargin + (statusPanelVerticalCells * cellPixelsHeight)
 					+ statusPanelMapMarginHeight;
 			this.showInventoryBarDeco = false;
+			this.mapMaximumVisibleHorizontalCells = Math.max(0, horizontalCells - inventoryHorizontalCells);
 		} else {
 			if (showInventoryBar) {
 				this.inventoryHorizontalCells = (horizontalCells / 3) * 2;
@@ -160,11 +167,10 @@ public class SizeManager {
 				this.showInventoryBarDeco = false;
 			}
 
+			this.mapMaximumVisibleHorizontalCells = horizontalCells;
 			this.inventoryPixelsWidth = inventoryHorizontalCells * cellPixelsWidth;
 			this.inventoryPixelsHeight = inventoryVerticalCells * cellPixelsHeight;
 		}
-
-		this.mapMaximumVisibleHorizontalCells = Math.max(0, horizontalCells - inventoryHorizontalCells);
 		/*
 		 * If map has width 0, height cannot be different from 0 (Java 2D arrays); but
 		 * this breaks the final assertion.
@@ -177,7 +183,11 @@ public class SizeManager {
 		if (Global.DEBUG)
 			print();
 
-		assert leftMargin + mapMaximumVisibleHorizontalPixels + inventoryPixelsWidth + rightMargin == screenPixelsWidth;
+		if (showPermanentInventoryPanel)
+			assert leftMargin + mapMaximumVisibleHorizontalPixels + inventoryPixelsWidth
+					+ rightMargin == screenPixelsWidth;
+		else if (showInventoryBar)
+			assert leftMargin + mapMaximumVisibleHorizontalPixels + rightMargin == screenPixelsWidth;
 		assert leftMargin + infoPanelPixelsWidth + rightMargin == screenPixelsWidth;
 		assert leftMargin + statusPanelPixelsWidth + rightMargin == screenPixelsWidth;
 

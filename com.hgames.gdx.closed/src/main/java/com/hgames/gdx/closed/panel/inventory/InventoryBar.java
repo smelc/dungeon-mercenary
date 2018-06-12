@@ -8,7 +8,10 @@ import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.Batch;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
+import com.badlogic.gdx.scenes.scene2d.Actor;
+import com.badlogic.gdx.scenes.scene2d.ui.ScrollPane;
 import com.badlogic.gdx.utils.Align;
+import com.hgames.core.Global;
 import com.hgames.core.SizeManager;
 import com.hgames.core.backend.tiles.StandaloneTileMachine;
 import com.hgames.core.backend.tiles.Tile;
@@ -29,8 +32,11 @@ import com.hgames.core.level.colors.IPixelsTheme;
 import com.hgames.gdx.GDXUtils;
 import com.hgames.gdx.closed.GDXGame;
 import com.hgames.gdx.closed.backend.pixels.PixelsMapBackend;
+import com.hgames.gdx.closed.panel.ConcreteTextPanel;
+import com.hgames.gdx.closed.panel.InventoryBarWrapper;
 import com.hgames.lib.Exceptions;
 import com.hgames.lib.collection.list.Lists;
+import com.hgames.rhogue.Tags;
 
 import squidpony.squidmath.Coord;
 
@@ -38,24 +44,23 @@ import squidpony.squidmath.Coord;
  * @author smelC
  *
  */
-public final class InventoryBar extends AbstractInventoryPanel {
+public final class InventoryBar extends AbstractInventoryPanel implements InventoryBarWrapper {
 
 	protected final Texture borders;
-	protected ToDraw[] drawn;
+	protected final List<ToDraw> drawn;
 
-	/** The index of the first item shown in {@link #slots} */
-	protected int first;
+	protected boolean needScrollPane;
+	protected final float scrollPaneWidth;
 
 	/** Whether to show decorations on the left and right. */
 	protected final boolean showDeco;
-
 	/** The number of slots: the number of items. */
 	protected final int slots;
-
-	protected final StandaloneTileMachine tileMachine;
-	protected final List<ToDraw> toDraw;
 	/** Font to draw the counts */
 	protected final BitmapFont subscriptFont;
+
+	protected final StandaloneTileMachine tileMachine;
+	protected Actor topLevelActor;
 
 	private static final int DECO_LEFT_SIZE = 2;
 	private static final int DECO_RIGHT_SIZE = DECO_LEFT_SIZE;
@@ -65,23 +70,42 @@ public final class InventoryBar extends AbstractInventoryPanel {
 
 		this.borders = GDXUtils.createTexture(null);
 		this.tileMachine = new StandaloneTileMachine();
+		this.topLevelActor = this; /* the default */
 
 		final SizeManager szm = game.getSizeManager();
 
 		this.subscriptFont = game.getPanelBuilder().getAsciiMapFontSafely(szm.cellPixelsWidth / 4);
 		this.showDeco = szm.showInventoryBarDeco;
 
-		this.slots = szm.inventoryHorizontalCells - (showDeco ? (DECO_LEFT_SIZE + DECO_RIGHT_SIZE) : 0);
+		int slts = szm.inventoryHorizontalCells - (showDeco ? (DECO_LEFT_SIZE + DECO_RIGHT_SIZE) : 0);
+
+		final float width;
+		if (animate.getInventory() == null) {
+			Global.errLog(Tags.INVENTORY, "Inventory bar should be applied to animate with an inventory");
+			width = szm.inventoryPixelsWidth;
+			this.scrollPaneWidth = width;
+		} else {
+			final int capacity = animate.getInventory().capacity();
+			slts = Math.min(capacity, slts);
+			width = szm.cellPixelsWidth * capacity;
+			this.scrollPaneWidth = Math.min(width, b)
+			Global.infoLog(Tags.UI, "Full width of inventory bar: " + width + " pixel" + (width == 1 ? "" : "s"));
+		}
+
+		this.slots = slts;
+		Global.infoLog(Tags.UI, "Number of slots in inventory bar: " + this.slots);
 		assert 0 <= slots;
 		assert slots <= szm.mapMaximumVisibleHorizontalCells;
 		assert szm.inventoryVerticalCells == 1;
 
-		assert szm.inventoryPixelsWidth == slots * szm.cellPixelsWidth;
+		assert (slots + (showDeco ? DECO_LEFT_SIZE + DECO_RIGHT_SIZE : 0))
+				* szm.cellPixelsWidth <= szm.inventoryPixelsWidth;
 
-		setSize(szm.inventoryPixelsWidth, szm.inventoryPixelsHeight);
+		/* GDXGame sets the position */
+		setSize(width, szm.inventoryPixelsHeight);
+		this.needScrollPane = width > szm.inventoryPixelsWidth;
 
-		this.drawn = new ToDraw[this.slots];
-		this.toDraw = new ArrayList<ToDraw>();
+		this.drawn = new ArrayList<ToDraw>();
 	}
 
 	@Override
@@ -103,18 +127,24 @@ public final class InventoryBar extends AbstractInventoryPanel {
 
 	@Override
 	public void draw(Batch batch, float parentAlpha) {
-		// final int nbToDraw = getNumbersOfItemsToDraw();
-		// final boolean arrows = drawn.length < nbToDraw;
-		/* Clear #toDraw */
+		final Color save = batch.getColor();
 		{
-			final int sz = toDraw.size();
-			for (int i = 0; i < sz; i++)
-				pool.free(toDraw.get(i));
+			/* To avoid https://badlogicgames.com/forum/viewtopic.php?f=11&t=4672 */
+			batch.setColor(1, 1, 1, 1);
+			// final int nbToDraw = getNumbersOfItemsToDraw();
+			// final boolean arrows = drawn.length < nbToDraw;
+			/* Clear #toDraw */
+			{
+				final int sz = drawn.size();
+				for (int i = 0; i < sz; i++)
+					pool.free(drawn.get(i));
+			}
+			/* Fill #toDraw */
+			fillListToDraw();
+			drawSlots(batch);
+			drawItems(batch);
 		}
-		/* Fill #toDraw */
-		fillListToDraw();
-		drawSlots(batch);
-		drawItems(batch);
+		batch.setColor(save);
 	}
 
 	@Override
@@ -125,8 +155,9 @@ public final class InventoryBar extends AbstractInventoryPanel {
 			if (showDeco)
 				result += DECO_LEFT_SIZE * szm.cellPixelsWidth;
 			/* Is the element visible ? */
-			for (int i = 0; i < drawn.length; i++) {
-				final ToDraw td = drawn[i];
+			final int sz = drawn.size();
+			for (int i = 0; i < sz; i++) {
+				final ToDraw td = drawn.get(i);
 				if (td.itemMatches(item)) {
 					/* Yes it is */
 					result += (i + 1) * szm.cellPixelsWidth;
@@ -141,6 +172,11 @@ public final class InventoryBar extends AbstractInventoryPanel {
 	}
 
 	@Override
+	public InventoryBar getInventoryBar() {
+		return this;
+	}
+
+	@Override
 	public String getSpellBinding(Spell s) {
 		return null;
 	}
@@ -151,14 +187,22 @@ public final class InventoryBar extends AbstractInventoryPanel {
 	}
 
 	@Override
+	public Actor getTopLevelActor() {
+		return this;
+	}
+
+	@Override
 	public void invalidateColoredText() {
 		/* Nothing to do */
 	}
 
 	@Override
 	public boolean isActing() {
-		// TODO Auto-generated method stub
-		return false;
+		return needScrollPane;
+	}
+
+	public boolean needScrollPane() {
+		return needScrollPane(true) || needScrollPane(false);
 	}
 
 	@Override
@@ -178,12 +222,17 @@ public final class InventoryBar extends AbstractInventoryPanel {
 		return false;
 	}
 
+	protected boolean needScrollPane(boolean xOrY) {
+		/* Because scrolling is only horizontal */
+		return xOrY ? needScrollPane : false;
+	}
+
 	private void addItem(Item item, boolean equipped, int count) {
 		final ToDraw td = pool.obtain();
 		td.item = item;
 		td.equipped = Boolean.valueOf(equipped);
 		td.count = count;
-		toDraw.add(td);
+		drawn.add(td);
 	}
 
 	/**
@@ -197,10 +246,10 @@ public final class InventoryBar extends AbstractInventoryPanel {
 		final HColorCenter<Color> colorCenter = game.getColorCenter();
 		final IPixelsTheme theme = colorCenter == null ? null : colorCenter.getPixelsTheme();
 
-		final int sz = toDraw.size();
+		final int sz = drawn.size();
 
 		for (int i = 0; i < sz; i++) {
-			final ToDraw td = toDraw.get(i);
+			final ToDraw td = drawn.get(i);
 			if (td == null || td.item == null)
 				assert false;
 			else {
@@ -330,6 +379,42 @@ public final class InventoryBar extends AbstractInventoryPanel {
 			}
 		}
 		return result;
+	}
+
+	public static InventoryBarWrapper create(GDXGame<?> game, IAnimate animate) {
+		final InventoryBar bar = new InventoryBar(game, animate);
+		final InventoryBarWrapper result;
+		if (bar.needScrollPane(true) || bar.needScrollPane(false)) {
+			final WrappingScrollPane scrollPane = new WrappingScrollPane(bar);
+			result = scrollPane;
+			ConcreteTextPanel.installScrollPaneStyle(game, scrollPane);
+			final SizeManager szm = game.getSizeManager();
+			scrollPane.setSize(szm.inventoryPixelsWidth, bar.getHeight());
+			/* Override */
+			bar.topLevelActor = scrollPane;
+		} else
+			result = bar;
+		return result;
+	}
+
+	/**
+	 * @author smelC
+	 *
+	 */
+	private static final class WrappingScrollPane extends ScrollPane implements InventoryBarWrapper {
+
+		private final InventoryBar bar;
+
+		public WrappingScrollPane(InventoryBar widget) {
+			super(widget);
+			this.bar = widget;
+		}
+
+		@Override
+		public InventoryBar getInventoryBar() {
+			return bar;
+		}
+
 	}
 
 }
