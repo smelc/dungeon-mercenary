@@ -756,7 +756,7 @@ public final class GDXGame<I extends ILevelIdentifier> extends Game<I, Color> {
 			}
 		}
 
-		// stage.setDebugAll(true);
+		stage.setDebugAll(true);
 		stage.draw();
 
 		if (menus.panel != null)
@@ -1068,7 +1068,8 @@ public final class GDXGame<I extends ILevelIdentifier> extends Game<I, Color> {
 			if (inventoryPanel != null) {
 				/* Must be added after the maps, as it is on top of it */
 				final Actor topLevelActor = inventoryPanel.getTopLevelActor();
-				topLevelActor.setPosition(sizeManager.inventoryPanelBotLeftX, sizeManager.inventoryPanelBotLeftY);
+				if (!inventoryPanel.setsPositionItself())
+					topLevelActor.setPosition(sizeManager.inventoryPanelBotLeftX, sizeManager.inventoryPanelBotLeftY);
 				stage.addActor(topLevelActor);
 			}
 		}

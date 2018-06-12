@@ -54,8 +54,6 @@ public final class InventoryBar extends AbstractInventoryPanel implements Invent
 
 	/** Whether to show decorations on the left and right. */
 	protected final boolean showDeco;
-	/** The number of slots: the number of items. */
-	protected final int slots;
 	/** Font to draw the counts */
 	protected final BitmapFont subscriptFont;
 
@@ -75,35 +73,26 @@ public final class InventoryBar extends AbstractInventoryPanel implements Invent
 		final SizeManager szm = game.getSizeManager();
 
 		this.subscriptFont = game.getPanelBuilder().getAsciiMapFontSafely(szm.cellPixelsWidth / 4);
-		this.showDeco = szm.showInventoryBarDeco;
-
-		int slts = szm.inventoryHorizontalCells - (showDeco ? (DECO_LEFT_SIZE + DECO_RIGHT_SIZE) : 0);
 
 		final float width;
 		if (animate.getInventory() == null) {
 			Global.errLog(Tags.INVENTORY, "Inventory bar should be applied to animate with an inventory");
 			width = szm.inventoryPixelsWidth;
-			this.scrollPaneWidth = width;
 		} else {
 			final int capacity = animate.getInventory().capacity();
-			slts = Math.min(capacity, slts);
 			width = szm.cellPixelsWidth * capacity;
-			this.scrollPaneWidth = Math.min(width, b)
 			Global.infoLog(Tags.UI, "Full width of inventory bar: " + width + " pixel" + (width == 1 ? "" : "s"));
 		}
 
-		this.slots = slts;
-		Global.infoLog(Tags.UI, "Number of slots in inventory bar: " + this.slots);
-		assert 0 <= slots;
-		assert slots <= szm.mapMaximumVisibleHorizontalCells;
-		assert szm.inventoryVerticalCells == 1;
-
-		assert (slots + (showDeco ? DECO_LEFT_SIZE + DECO_RIGHT_SIZE : 0))
-				* szm.cellPixelsWidth <= szm.inventoryPixelsWidth;
-
-		/* GDXGame sets the position */
-		setSize(width, szm.inventoryPixelsHeight);
-		this.needScrollPane = width > szm.inventoryPixelsWidth;
+		setSize(width, szm.cellPixelsHeight);
+		this.scrollPaneWidth = ((szm.horizontalCells / 3) * 2) * szm.cellPixelsWidth;
+		// setPosition((szm.screenPixelsWidth - scrollPaneWidth) / 2,
+		// szm.statusPanelPixelsHeight + szm.botMargin);
+		setPosition(szm.screenPixelsWidth / 2, szm.statusPanelPixelsHeight + szm.botMargin + (szm.cellPixelsHeight / 2),
+				Align.center);
+		this.needScrollPane = scrollPaneWidth < width;
+		this.showDeco = scrollPaneWidth
+				+ (szm.cellPixelsWidth * (DECO_LEFT_SIZE + DECO_RIGHT_SIZE)) < szm.mapMaximumVisibleHorizontalPixels;
 
 		this.drawn = new ArrayList<ToDraw>();
 	}
@@ -118,6 +107,11 @@ public final class InventoryBar extends AbstractInventoryPanel implements Invent
 	public void addSpellCooldownEndAnimation(Spell spell) {
 		// TODO Auto-generated method stub
 
+	}
+
+	@Override
+	public boolean setsPositionItself() {
+		return true;
 	}
 
 	@Override
@@ -290,7 +284,9 @@ public final class InventoryBar extends AbstractInventoryPanel implements Invent
 		/* FIXME CH Parameterize by the theme */
 		batch.setColor(59, 0, 0, 255);
 
-		for (int i = 0; i < slots; i++) {
+		final int sz = drawn.size();
+
+		for (int i = 0; i < sz; i++) {
 			final float width = szm.cellPixelsWidth;
 			final float height = szm.cellPixelsHeight;
 			final float x = i * width;
@@ -389,6 +385,7 @@ public final class InventoryBar extends AbstractInventoryPanel implements Invent
 			result = scrollPane;
 			ConcreteTextPanel.installScrollPaneStyle(game, scrollPane);
 			final SizeManager szm = game.getSizeManager();
+			scrollPane.setPosition(bar.getX(), bar.getY());
 			scrollPane.setSize(szm.inventoryPixelsWidth, bar.getHeight());
 			/* Override */
 			bar.topLevelActor = scrollPane;

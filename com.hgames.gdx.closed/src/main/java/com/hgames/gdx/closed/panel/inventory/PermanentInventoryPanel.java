@@ -313,6 +313,11 @@ public class PermanentInventoryPanel extends AbstractInventoryPanel {
 	}
 
 	@Override
+	public boolean setsPositionItself() {
+		return false;
+	}
+
+	@Override
 	public boolean showsTitle() {
 		return showTitle;
 	}

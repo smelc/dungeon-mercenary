@@ -74,6 +74,8 @@ public abstract class AbstractInventoryPanel extends Actor implements InventoryP
 		phantom = null;
 	}
 
+	public abstract boolean setsPositionItself();
+
 	protected boolean isPhantom(Item i) {
 		if (phantom == null)
 			return false;

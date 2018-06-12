@@ -38,7 +38,6 @@ public class SizeManager {
 
 	public final boolean showPermanentInventoryPanel;
 	public final boolean showInventoryBar;
-	public final boolean showInventoryBarDeco;
 	public final boolean wide;
 
 	public final int infoPanelHorizontalCells;
@@ -56,22 +55,19 @@ public class SizeManager {
 	public final int statusPanelPixelsWidth;
 	public final int statusPanelPixelsHeight;
 
-	/**
-	 * Includes the decoration's size when showing the inventory bar. For the
-	 * inventory bar this is the maximum number of cells, but it may be less.
-	 */
+	/** 0 for the inventory bar */
 	public final int inventoryHorizontalCells;
+	/** 0 for the inventory bar */
 	public final int inventoryVerticalCells;
 
-	/**
-	 * Includes the decoration's size when showing the inventory bar. For the
-	 * inventory bar, this is the maximum width, but it may be less.
-	 */
+	/** 0 for the inventory bar */
 	public final int inventoryPixelsWidth;
+	/** 0 for the inventory bar */
 	public final int inventoryPixelsHeight;
 
-	/** Consider the decoration if the inventory bar is shown */
+	/** 0 for the inventory bar */
 	public final int inventoryPanelBotLeftX;
+	/** 0 for the inventory bar */
 	public final int inventoryPanelBotLeftY;
 
 	/** The maximum number of map cells (horizontally) that can be displayed */
@@ -148,28 +144,17 @@ public class SizeManager {
 			this.inventoryPanelBotLeftX = screenPixelsWidth - (inventoryPixelsWidth + rightMargin);
 			this.inventoryPanelBotLeftY = botMargin + (statusPanelVerticalCells * cellPixelsHeight)
 					+ statusPanelMapMarginHeight;
-			this.showInventoryBarDeco = false;
 			this.mapMaximumVisibleHorizontalCells = Math.max(0, horizontalCells - inventoryHorizontalCells);
 		} else {
-			if (showInventoryBar) {
-				this.inventoryHorizontalCells = (horizontalCells / 3) * 2;
-				this.showInventoryBarDeco = 8 + (2 * 2) < inventoryHorizontalCells;
-				this.inventoryVerticalCells = 1;
-				this.inventoryPanelBotLeftX = (screenPixelsWidth - (inventoryHorizontalCells * cellPixelsWidth)) / 2;
-				this.inventoryPanelBotLeftY = botMargin + (statusPanelVerticalCells * cellPixelsHeight)
-						+ statusPanelMapMarginHeight;
-			} else {
-				this.inventoryHorizontalCells = 0;
-				this.inventoryVerticalCells = 0;
-				/* Dummy values */
-				this.inventoryPanelBotLeftX = 0;
-				this.inventoryPanelBotLeftY = 0;
-				this.showInventoryBarDeco = false;
-			}
+			/* Dummy values */
+			this.inventoryHorizontalCells = 0;
+			this.inventoryVerticalCells = 0;
+			this.inventoryPanelBotLeftX = 0;
+			this.inventoryPanelBotLeftY = 0;
+			this.inventoryPixelsWidth = 0;
+			this.inventoryPixelsHeight = 0;
 
 			this.mapMaximumVisibleHorizontalCells = horizontalCells;
-			this.inventoryPixelsWidth = inventoryHorizontalCells * cellPixelsWidth;
-			this.inventoryPixelsHeight = inventoryVerticalCells * cellPixelsHeight;
 		}
 		/*
 		 * If map has width 0, height cannot be different from 0 (Java 2D arrays); but
@@ -183,11 +168,7 @@ public class SizeManager {
 		if (Global.DEBUG)
 			print();
 
-		if (showPermanentInventoryPanel)
-			assert leftMargin + mapMaximumVisibleHorizontalPixels + inventoryPixelsWidth
-					+ rightMargin == screenPixelsWidth;
-		else if (showInventoryBar)
-			assert leftMargin + mapMaximumVisibleHorizontalPixels + rightMargin == screenPixelsWidth;
+		assert leftMargin + mapMaximumVisibleHorizontalPixels + inventoryPixelsWidth + rightMargin == screenPixelsWidth;
 		assert leftMargin + infoPanelPixelsWidth + rightMargin == screenPixelsWidth;
 		assert leftMargin + statusPanelPixelsWidth + rightMargin == screenPixelsWidth;
 
