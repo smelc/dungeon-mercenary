@@ -47,6 +47,8 @@ import squidpony.squidmath.Coord;
 public final class InventoryBar extends AbstractInventoryPanel implements InventoryBarWrapper {
 
 	protected final Texture borders;
+	/** The maximum number of items shown */
+	protected final int slots;
 	protected final List<ToDraw> drawn;
 
 	protected boolean needScrollPane;
@@ -74,20 +76,23 @@ public final class InventoryBar extends AbstractInventoryPanel implements Invent
 
 		final SizeManager szm = game.getSizeManager();
 
+		int slts = (szm.horizontalCells / 3) * 2;
 		this.subscriptFont = game.getPanelBuilder().getAsciiMapFontSafely(szm.cellPixelsWidth / 4);
 
 		final float width;
 		if (animate.getInventory() == null) {
 			Global.errLog(Tags.INVENTORY, "Inventory bar should be applied to animate with an inventory");
 			width = szm.inventoryPixelsWidth;
+			this.slots = slts;
 		} else {
 			final int capacity = animate.getInventory().capacity();
 			width = szm.cellPixelsWidth * capacity;
 			Global.infoLog(Tags.UI, "Full width of inventory bar: " + width + " pixel" + (width == 1 ? "" : "s"));
+			this.slots = Math.min(slts, capacity);
 		}
 
 		setSize(width, szm.cellPixelsHeight);
-		this.scrollPaneWidth = ((szm.horizontalCells / 3) * 2) * szm.cellPixelsWidth;
+		this.scrollPaneWidth = slots * szm.cellPixelsWidth;
 		this.needScrollPane = scrollPaneWidth < width;
 		Global.infoLog(Tags.UI, "Inventory bar " + (needScrollPane ? "needs" : "doesn't need") + " a scrollpane");
 		setPosition((szm.screenPixelsWidth - (needScrollPane ? scrollPaneWidth : width)) / 2,
@@ -294,9 +299,7 @@ public final class InventoryBar extends AbstractInventoryPanel implements Invent
 		final float basex = getX();
 		final float basey = getY() - szm.cellPixelsHeight;
 
-		final int sz = drawn.size();
-
-		for (int i = 0; i < sz; i++) {
+		for (int i = 0; i < slots; i++) {
 			final float width = szm.cellPixelsWidth;
 			final float height = szm.cellPixelsHeight;
 			final float x = basex + (i * width);

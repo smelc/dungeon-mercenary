@@ -740,7 +740,7 @@ public final class GDXGame<I extends ILevelIdentifier> extends Game<I, Color> {
 		putMargins();
 
 		final Level<I, Color> current = getCurrentLevel();
-		if (current != null) {
+		if (current != null && isBackendAsciiOrPixels()) {
 			/* Do stuff that needs to be done at each frame: render liquids */
 			final List<IAnimate> players = getPlayerService().getPlayers(false);
 			if (current.hasPerlinAffectedCells() && !players.isEmpty()) {

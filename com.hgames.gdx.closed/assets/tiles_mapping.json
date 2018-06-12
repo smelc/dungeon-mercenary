@@ -107,7 +107,7 @@
   {"name":"ring_bronze","file":"oryx_16bit_fantasy_items_trans.png","w":"16","h":"16","x":"208","y":"64"},
   {"name":"ring_circle_blue","file":"oryx_16bit_fantasy_items_trans.png","w":"16","h":"16","x":"256","y":"64"},
   {"name":"ring_circle_purple","file":"oryx_16bit_fantasy_items_trans.png","w":"16","h":"16","x":"240","y":"64"},
-  {"name":"ring_gold","file":"oryx_16bit_fantasy_items_trans.png","w":"16","h":"16","x":"167","y":"64"},
+  {"name":"ring_gold","file":"oryx_16bit_fantasy_items_trans.png","w":"16","h":"16","x":"176","y":"64"},
   {"name":"ring_square_red","file":"oryx_16bit_fantasy_items_trans.png","w":"16","h":"16","x":"192","y":"64"},
   {"name":"shield_circle_brown","file":"oryx_16bit_fantasy_items_trans.png","w":"16","h":"16","x":"16","y":"176"},
   {"name":"shield_circle_grey","file":"oryx_16bit_fantasy_items_trans.png","w":"16","h":"16","x":"48","y":"176"},
