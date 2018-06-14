@@ -4,13 +4,11 @@ import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.Set;
 
-import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.math.MathUtils;
 import com.badlogic.gdx.scenes.scene2d.Action;
 import com.badlogic.gdx.scenes.scene2d.Actor;
 import com.badlogic.gdx.scenes.scene2d.Group;
-import com.badlogic.gdx.scenes.scene2d.Stage;
 import com.badlogic.gdx.scenes.scene2d.actions.Actions;
 import com.badlogic.gdx.scenes.scene2d.actions.MoveToAction;
 import com.hgames.core.Global;
@@ -32,7 +30,7 @@ import com.hgames.core.level.draw.ascii.AsciiLayersDrawer;
 import com.hgames.gdx.closed.AnimationsPerformer;
 import com.hgames.gdx.closed.ColorArrayBuilder;
 import com.hgames.gdx.closed.GDXGame;
-import com.hgames.gdx.closed.backend.FullMapBackend;
+import com.hgames.gdx.closed.backend.pixels.AbstractMapBackend;
 import com.hgames.lib.Exceptions;
 import com.hgames.lib.color.IColor;
 import com.hgames.lib.color.ImmutableIColor;
@@ -47,26 +45,24 @@ import squidpony.squidmath.Coord;
 /**
  * @author smelC
  */
-public final class AsciiMapBackend implements FullMapBackend<Color> {
-
-	private final GDXGame<?> game;
-
-	private Group mapGroup;
+public final class AsciiMapBackend extends AbstractMapBackend<Color> {
 
 	/*
 	 * The panels, that have the size of the viewport (min(visibleHorizontalCells,
 	 * levelWidth), etc.)
 	 */
 	private /* @Nullable */ SquidPanel bg;
-	private /* @Nullable */ SquidPanel fg;
-	private /* @Nullable */SquidPanel lightsUnderFow;
-	private /* @Nullable */ SquidPanel fow;
-	private /* @Nullable */SquidPanel lights;
 
+	private /* @Nullable */ SquidPanel fg;
+	private /* @Nullable */ SquidPanel fow;
 	private final AsciiLayersDrawer<Color> ldrawer;
+	private /* @Nullable */SquidPanel lights;
+	private /* @Nullable */SquidPanel lightsUnderFow;
+
+	private Group mapGroup;
 
 	public AsciiMapBackend(GDXGame<?> game) {
-		this.game = game;
+		super(game);
 		this.ldrawer = new AsciiLayersDrawer<Color>(ColorArrayBuilder.INSTANCE);
 	}
 
@@ -77,51 +73,6 @@ public final class AsciiMapBackend implements FullMapBackend<Color> {
 			Global.errLog(Tags.RENDER, "Cannot honor addAction request on " + pkind);
 		else
 			panel.addAction(a);
-	}
-
-	@Override
-	public void addInventoryPanelMoveAnimation(final /* @Nullable */ Stage toAddTo,
-			final /* @Nullable */ Group orToAddTo, Item item, float srcx, float srcy, final float dstx,
-			final float dsty, boolean destIsMapViewPortDependent, /* @Nullable */ final Level<?, ?> phantomHolder) {
-		final TextCellFactory tcf = getAlreadyAllocatedTCF();
-		if (tcf == null)
-			return;
-
-		final HColorCenter<Color> colorCenter = game.getColorCenter();
-		assert toAddTo == null != (orToAddTo == null);
-
-		final String str = String.valueOf(item.toDraw());
-		final Actor a = tcf.makeActor(str, colorCenter.getFGColor(item));
-		a.setPosition(srcx, srcy);
-		final float duration = IAnimation.AtomicAnimation.DEFAULT_DURATION;
-		if (toAddTo == null)
-			orToAddTo.addActor(a);
-		else
-			toAddTo.addActor(a);
-		final MoveToAction moveTo = new MoveToAction() {
-			@Override
-			protected void end() {
-				if (toAddTo == null)
-					orToAddTo.removeActor(a);
-				else
-					toAddTo.getActors().removeValue(a, true);
-				if (game.hasInventoryPanel())
-					game.getInventoryPanel().removePhantom();
-				if (phantomHolder != null) {
-					phantomHolder.phantom = null;
-					/* So that the phantom reappears */
-					game.putMapsForPlayersOnScreen();
-				}
-				super.end();
-				/* So that the actor disappears */
-				Gdx.graphics.requestRendering();
-			}
-		};
-		moveTo.setPosition(dstx, dsty);
-		moveTo.setDuration(duration);
-		final Action recall = game.getAnimationsPerformer().addGdxAnimatedActor(a,
-				destIsMapViewPortDependent ? moveTo : null);
-		a.addAction(Actions.sequence(moveTo, recall));
 	}
 
 	@Override
@@ -169,8 +120,8 @@ public final class AsciiMapBackend implements FullMapBackend<Color> {
 		final IColor tint = new ImmutableIColor(ic.getRed(), ic.getGreen(), ic.getBlue(), 50);
 		final MoveToAction moveTo = new MoveToAction() {
 
-			private final Set<Coord> lit = new HashSet<Coord>();
 			private final Set<Coord> affected = new HashSet<Coord>();
+			private final Set<Coord> lit = new HashSet<Coord>();
 
 			@Override
 			protected void update(float percent) {
@@ -373,16 +324,6 @@ public final class AsciiMapBackend implements FullMapBackend<Color> {
 	}
 
 	@Override
-	public void tint(MapPanelKind pkind, float delay, int relativex, int relativey, Color tinter, float duration,
-			Runnable post) {
-		final SquidPanel panel = getPanel(pkind);
-		if (panel == null)
-			Global.errLog(Tags.RENDER, "Cannot honor tint request on " + pkind);
-		else
-			panel.tint(delay, relativex, relativey, tinter, duration, post);
-	}
-
-	@Override
 	public void setMapGroup(Group g) {
 		this.mapGroup = g;
 	}
@@ -398,8 +339,28 @@ public final class AsciiMapBackend implements FullMapBackend<Color> {
 	}
 
 	@Override
+	public void tint(MapPanelKind pkind, float delay, int relativex, int relativey, Color tinter, float duration,
+			Runnable post) {
+		final SquidPanel panel = getPanel(pkind);
+		if (panel == null)
+			Global.errLog(Tags.RENDER, "Cannot honor tint request on " + pkind);
+		else
+			panel.tint(delay, relativex, relativey, tinter, duration, post);
+	}
+
+	@Override
 	public int width() {
 		return bg == null ? -1 : bg.gridWidth();
+	}
+
+	@Override
+	protected Actor createActor(Item item) {
+		final TextCellFactory tcf = getAlreadyAllocatedTCF();
+		if (tcf == null)
+			return null;
+		final String str = String.valueOf(item.toDraw());
+		final HColorCenter<Color> colorCenter = game.getColorCenter();
+		return tcf.makeActor(str, colorCenter.getFGColor(item));
 	}
 
 	private void addPanelToGroup(MapPanelKind pkind) {
@@ -512,13 +473,12 @@ public final class AsciiMapBackend implements FullMapBackend<Color> {
 	 * @param new_
 	 *            An absolute coordinate
 	 */
-	private void setMeanColorInLayer(Color[][] layer, Coord where, Color new_) {
+	private void setColorInLayer(Color[][] layer, Coord where, Color new_) {
 		final Coord vp = game.getExtras().absoluteToSquidMapViewPort(where);
 		if (!DungeonUtility.inLevel(layer, vp))
 			/* Not in the viewport */
 			return;
-		final Color in = layer[vp.x][vp.y];
-		layer[vp.x][vp.y] = (in == null) ? new_ : game.getColorCenter().mean(in, new_);
+		layer[vp.x][vp.y] = new_;
 	}
 
 	/**
@@ -527,12 +487,13 @@ public final class AsciiMapBackend implements FullMapBackend<Color> {
 	 * @param new_
 	 *            An absolute coordinate
 	 */
-	private void setColorInLayer(Color[][] layer, Coord where, Color new_) {
+	private void setMeanColorInLayer(Color[][] layer, Coord where, Color new_) {
 		final Coord vp = game.getExtras().absoluteToSquidMapViewPort(where);
 		if (!DungeonUtility.inLevel(layer, vp))
 			/* Not in the viewport */
 			return;
-		layer[vp.x][vp.y] = new_;
+		final Color in = layer[vp.x][vp.y];
+		layer[vp.x][vp.y] = (in == null) ? new_ : game.getColorCenter().mean(in, new_);
 	}
 
 	private void setPanel(MapPanelKind pkind, SquidPanel panel) {

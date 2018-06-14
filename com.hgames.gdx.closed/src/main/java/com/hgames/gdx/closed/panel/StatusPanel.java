@@ -740,7 +740,7 @@ public class StatusPanel extends Actor implements IStatusPanel {
 
 		if (tile != null) {
 			final PixelsMapBackend backend = (PixelsMapBackend) game.getMapBackend();
-			backend.draw(batch, tile, colorCenter.getPixelsTheme(), x, y, false, sizeManager);
+			backend.drawTile(batch, tile, colorCenter.getPixelsTheme(), x, y, false, sizeManager);
 			textx = x + sizeManager.cellPixelsWidth;
 			if (textx < 0)
 				return;
@@ -1072,7 +1072,7 @@ public class StatusPanel extends Actor implements IStatusPanel {
 				tilex = x + halfCellWidth;
 			else
 				tilex = x + (width / 2) - halfCellWidth;
-			backend.draw(batch, tileStack.getLast(), null, tilex, y, false, sizeManager);
+			backend.drawTile(batch, tileStack.getLast(), null, tilex, y, false, sizeManager);
 			textx = x + sizeManager.cellPixelsWidth;
 			textwidth = width - sizeManager.cellPixelsWidth;
 		} else {

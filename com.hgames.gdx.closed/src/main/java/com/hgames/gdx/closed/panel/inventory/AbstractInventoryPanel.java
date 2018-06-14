@@ -1,6 +1,7 @@
 package com.hgames.gdx.closed.panel.inventory;
 
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
+import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.scenes.scene2d.Actor;
 import com.badlogic.gdx.utils.Pool;
 import com.badlogic.gdx.utils.Pool.Poolable;
@@ -73,6 +74,17 @@ public abstract class AbstractInventoryPanel extends Actor implements InventoryP
 	public final void removePhantom() {
 		phantom = null;
 	}
+
+	/**
+	 * @param item
+	 *            Give null to remove the phantom
+	 * @param vec2
+	 *            Where to set the phantom's position, relative to this panel's (x,
+	 *            y) gdx coordinates; or null if not needed.
+	 * @return Whether {@code vec2} was filled with something meaningful (can be
+	 *         true even if vec2 is null)
+	 */
+	public abstract boolean setPhantom(/* @Nullable */ Item item, /* @Nullable */ Vector2 vec2);
 
 	public abstract boolean setsPositionItself();
 

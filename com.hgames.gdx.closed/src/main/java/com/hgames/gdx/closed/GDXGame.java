@@ -16,6 +16,7 @@ import com.badlogic.gdx.graphics.glutils.ShapeRenderer.ShapeType;
 import com.badlogic.gdx.input.GestureDetector;
 import com.badlogic.gdx.input.GestureDetector.GestureListener;
 import com.badlogic.gdx.math.MathUtils;
+import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.scenes.scene2d.Action;
 import com.badlogic.gdx.scenes.scene2d.Actor;
 import com.badlogic.gdx.scenes.scene2d.Group;
@@ -40,7 +41,6 @@ import com.hgames.core.backend.IMapBackend;
 import com.hgames.core.color.HColorCenter;
 import com.hgames.core.effect.EffectKind;
 import com.hgames.core.game.Game;
-import com.hgames.core.game.IGamePool;
 import com.hgames.core.game.InputService;
 import com.hgames.core.grid.DrawOptions;
 import com.hgames.core.gridelement.IAnimate;
@@ -136,7 +136,7 @@ public final class GDXGame<I extends ILevelIdentifier> extends Game<I, Color> {
 
 	protected Stage stage = buildStage();
 	private final GameInputProcessor<I> gameInputProcessor;
-	private IGamePool<I, Color> gamePool;
+	private GamePool<I, Color> gamePool;
 	private final InputService inputService;
 	private KeysInterpretation keysInterpretation;
 
@@ -280,7 +280,7 @@ public final class GDXGame<I extends ILevelIdentifier> extends Game<I, Color> {
 		final float ipx = inventoryPanel.getX();
 		final float ipy = inventoryPanel.getY();
 
-		inventoryPanel.setPhantom(item);
+		inventoryPanel.setPhantom(item, null);
 		current.phantom = item;
 
 		mapBackend.addInventoryPanelMoveAnimation(stage, null, item, gdxsrcx + ipx, gdxsrcy + ipy, dstx, dsty, true,
@@ -308,22 +308,11 @@ public final class GDXGame<I extends ILevelIdentifier> extends Game<I, Color> {
 		final float srcx = gdxSrc.x + getPosition(UIElement.MAP, true) + sizeManager.cellPixelsWidth / 4;
 		final float srcy = gdxSrc.y + getPosition(UIElement.MAP, false) + sizeManager.cellPixelsWidth / 4;
 
-		float destx = 0f;
-		float desty = 0f;
-		{
-			final float ix = inventoryPanel.getX();
-			final float iy = inventoryPanel.getY();
-
-			final Coord pcoord = inventoryPanel.setPhantom(item);
-			if (pcoord != null) {
-				destx = ix + (pcoord.x * sizeManager.cellPixelsWidth);
-				desty = iy + inventoryPanel.getHeight()
-						- ((pcoord.y + 1 + (inventoryPanel.showsTitle() ? 1 : 0)) * sizeManager.cellPixelsHeight);
-			}
-			if (inventoryPanel instanceof PermanentInventoryPanel)
-				desty += ((PermanentInventoryPanel) inventoryPanel).itemFont.getDescent() / 2;
-		}
-
+		final Vector2 vec2 = gamePool.obtainVector2();
+		inventoryPanel.setPhantom(item, vec2);
+		final float destx = inventoryPanel.getX() + vec2.x;
+		final float desty = inventoryPanel.getY() + vec2.y;
+		gamePool.freeVector2(vec2);
 		mapBackend.addInventoryPanelMoveAnimation(stage, null, item, srcx, srcy, destx, desty, false, null);
 	}
 
@@ -343,7 +332,7 @@ public final class GDXGame<I extends ILevelIdentifier> extends Game<I, Color> {
 	}
 
 	@Override
-	public IGamePool<I, Color> getGamePool() {
+	public GamePool<I, Color> getGamePool() {
 		if (gamePool == null)
 			gamePool = new GamePool<I, Color>();
 		return gamePool;

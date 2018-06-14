@@ -8,6 +8,7 @@ import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.Batch;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
+import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.scenes.scene2d.Actor;
 import com.badlogic.gdx.scenes.scene2d.ui.ScrollPane;
 import com.badlogic.gdx.utils.Align;
@@ -37,8 +38,6 @@ import com.hgames.gdx.closed.panel.InventoryBarWrapper;
 import com.hgames.lib.Exceptions;
 import com.hgames.lib.collection.list.Lists;
 import com.hgames.rhogue.Tags;
-
-import squidpony.squidmath.Coord;
 
 /**
  * @author smelC
@@ -152,7 +151,7 @@ public final class InventoryBar extends AbstractInventoryPanel implements Invent
 	public float getGdxPosition(Item item, boolean xOrY) {
 		if (xOrY) {
 			final SizeManager szm = game.getSizeManager();
-			float result = getX();
+			float result = getXBase();
 			if (showDeco)
 				result += DECO_LEFT_SIZE * szm.cellPixelsWidth;
 			/* Is the element visible ? */
@@ -161,7 +160,7 @@ public final class InventoryBar extends AbstractInventoryPanel implements Invent
 				final ToDraw td = drawn.get(i);
 				if (td.itemMatches(item)) {
 					/* Yes it is */
-					result += (i + 1) * szm.cellPixelsWidth;
+					result += (i + 1) * (szm.cellPixelsWidth + xoffset);
 					return result;
 				}
 			}
@@ -169,7 +168,7 @@ public final class InventoryBar extends AbstractInventoryPanel implements Invent
 			result += getWidth() / 2;
 			return result;
 		} else
-			return getY();
+			return getYBase();
 	}
 
 	@Override
@@ -213,9 +212,11 @@ public final class InventoryBar extends AbstractInventoryPanel implements Invent
 	}
 
 	@Override
-	public Coord setPhantom(Item item) {
-		// TODO Auto-generated method stub
-		return null;
+	public boolean setPhantom(/* @Nullable */ Item item, /* @Nullable */ Vector2 vec) {
+		phantom = item;
+		if (item == null)
+			return false;
+		return true;
 	}
 
 	@Override
@@ -276,10 +277,9 @@ public final class InventoryBar extends AbstractInventoryPanel implements Invent
 						assert false;
 					else {
 						final PixelsMapBackend backend = (PixelsMapBackend) game.getMapBackend();
-						backend.draw(batch, tile, theme, x, y, false, szm);
-						// itemFont.draw(batch, String.valueOf(i), x, y);
-						if (DEBUG)
-							Global.infoLog(Tags.UI, "Drawing " + tile + " at " + x + "," + y);
+						backend.drawTile(batch, tile, theme, x, y, false, szm);
+						// if (DEBUG)
+						// Global.infoLog(Tags.UI, "Drawing " + tile + " at " + x + "," + y);
 					}
 				}
 				if (1 < td.count) {

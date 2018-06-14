@@ -14,6 +14,7 @@ import com.badlogic.gdx.graphics.g2d.BitmapFont.BitmapFontData;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer.ShapeType;
 import com.badlogic.gdx.math.MathUtils;
+import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.scenes.scene2d.Action;
 import com.badlogic.gdx.scenes.scene2d.Actor;
 import com.badlogic.gdx.scenes.scene2d.InputEvent;
@@ -299,17 +300,20 @@ public class PermanentInventoryPanel extends AbstractInventoryPanel {
 		this.runicsPopup = map;
 	}
 
-	/**
-	 * @param item
-	 * @return The phantom's position, in terms of {@code columns[x][y]}; if found.
-	 */
 	@Override
-	public /* @Nullable */ Coord setPhantom(Item item) {
+	public boolean setPhantom(Item item, /* @Nullable */ Vector2 vec2) {
 		phantom = item;
 		if (item == null)
-			return null;
+			return false;
 		draw(null, 1, true);
-		return phantomPosition;
+		if (vec2 != null) {
+			final SizeManager szm = game.getSizeManager();
+			vec2.x = phantomPosition.x * szm.cellPixelsWidth;
+			vec2.y = phantomPosition.y + getHeight()
+					- ((phantomPosition.y + 1 + (showsTitle() ? 1 : 0)) * szm.cellPixelsHeight)
+					+ (itemFont.getDescent() / 2);
+		}
+		return true;
 	}
 
 	@Override

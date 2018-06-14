@@ -9,6 +9,7 @@ import java.util.PriorityQueue;
 import com.hgames.core.InRightPartElement;
 import com.hgames.core.Utils.CoordAndDistance;
 import com.hgames.core.attack.MonsterSpellTargetChooser;
+import com.hgames.core.backend.tiles.StandaloneTileMachine;
 import com.hgames.core.gridelement.IAnimate;
 import com.hgames.core.gridelement.IMapCell.Floor.FloorAttribute;
 import com.hgames.core.item.Item;
@@ -60,6 +61,8 @@ public interface HPool {
 
 	public HashSet<Coord> obtainSC();
 
+	public StandaloneTileMachine obtainSTM();
+
 	public LinkedHashSet<Coord> obtainLSC();
 
 	public HashSet<IAnimate> obtainSAE();
@@ -102,6 +105,8 @@ public interface HPool {
 	public void freeESD(EnumSet<Direction> o);
 
 	public void freeSC(HashSet<Coord> o);
+
+	public void freeSTM(StandaloneTileMachine o);
 
 	public void freeLSC(LinkedHashSet<Coord> o);
 

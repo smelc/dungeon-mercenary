@@ -6,8 +6,6 @@ import com.hgames.core.item.IRunic.RunicKind;
 import com.hgames.core.item.Item;
 import com.hgames.core.item.spell.Spell;
 
-import squidpony.squidmath.Coord;
-
 /**
  * @author smelC
  */
@@ -41,8 +39,6 @@ public interface InventoryPanel {
 	public void queueRunicPopupAnimation(EnumMap<RunicKind, Integer> map);
 
 	public void removePhantom();
-
-	public Coord setPhantom(Item item);
 
 	public boolean showsTitle();
 

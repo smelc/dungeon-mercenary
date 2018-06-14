@@ -11,6 +11,7 @@ import com.hgames.core.Global;
 import com.hgames.core.InRightPartElement;
 import com.hgames.core.Utils.CoordAndDistance;
 import com.hgames.core.attack.MonsterSpellTargetChooser;
+import com.hgames.core.backend.tiles.StandaloneTileMachine;
 import com.hgames.core.gridelement.IAnimate;
 import com.hgames.core.gridelement.IMapCell.Floor.FloorAttribute;
 import com.hgames.core.item.Item;
@@ -36,6 +37,14 @@ import squidpony.squidmath.Coord;
 // FIXME Rename into 'Pool'
 public class HPoolImpl implements HPool {
 
+	private final ArrayListPool<IAnimate> alaPool = new ArrayListPool<IAnimate>(IAnimate.class);
+	private final ArrayListPool<Coord> alcPool = new ArrayListPool<Coord>(Coord.class);
+	private ArrayListPool<Item> aliPool = new ArrayListPool<Item>(Item.class);
+	private final ArrayListPool<HLightSource> allsPool = new ArrayListPool<HLightSource>(HLightSource.class);
+	private final ArrayListPool<InRightPartElement> alRpePool = new ArrayListPool<InRightPartElement>(IAnimate.class);
+	private ArrayListPool<Spell> alspPool;
+	private ArrayListPool<Weapon> alwpPool;
+	private final ArrayListPool<Zone> alzPool = new ArrayListPool<Zone>(Zone.class);
 	private final Pool<CoordAndDistance> cadPool = new Pool<CoordAndDistance>() {
 		@Override
 		protected CoordAndDistance newObject() {
@@ -44,25 +53,11 @@ public class HPoolImpl implements HPool {
 			return new CoordAndDistance(null, 0);
 		}
 	};
-
-	private final ArrayListPool<IAnimate> alaPool = new ArrayListPool<IAnimate>(IAnimate.class);
-	private final ArrayListPool<Coord> alcPool = new ArrayListPool<Coord>(Coord.class);
-	private ArrayListPool<Item> aliPool = new ArrayListPool<Item>(Item.class);
-	private final ArrayListPool<HLightSource> allsPool = new ArrayListPool<HLightSource>(HLightSource.class);
-	private final ArrayListPool<InRightPartElement> alRpePool = new ArrayListPool<InRightPartElement>(IAnimate.class);
-	private final ArrayListPool<Zone> alzPool = new ArrayListPool<Zone>(Zone.class);
-	private final PriorityCellPool<Coord> pccPool = new PriorityCellPool<Coord>();
 	private final DoublePriorityCellPool<IAnimate> dpcaPool = new DoublePriorityCellPool<IAnimate>();
 	private final DoublePriorityCellPool<Coord> dpccPool = new DoublePriorityCellPool<Coord>();
-	private ArrayListPool<Spell> alspPool;
-	private ArrayListPool<Weapon> alwpPool;
 	private final EnumSetPool<Direction> esdPool = new EnumSetPool<Direction>(Direction.class);
-	private final HashSetPool<Coord> scPool = new HashSetPool<Coord>(Coord.class);
 	private final LinkedHashSetPool<Coord> lscPool = new LinkedHashSetPool<Coord>(Coord.class);
-	private final HashSetPool<IAnimate> saePool = new HashSetPool<IAnimate>(IAnimate.class);
-	private final EnumSetPool<FloorAttribute> sfaPool = new EnumSetPool<FloorAttribute>(FloorAttribute.class);
-	private final EnumSetPool<Team> stPool = new EnumSetPool<Team>(Team.class);
-
+	private final PriorityCellPool<Coord> pccPool = new PriorityCellPool<Coord>();
 	private final CollectionPool<PriorityQueue<CoordAndDistance>> pqcadPool = new CollectionPool<PriorityQueue<CoordAndDistance>>() {
 		@Override
 		protected PriorityQueue<CoordAndDistance> newObject() {
@@ -71,7 +66,7 @@ public class HPoolImpl implements HPool {
 			return new PriorityQueue<CoordAndDistance>(1, CoordAndDistance.COMP);
 		}
 	};
-
+	private final HashSetPool<IAnimate> saePool = new HashSetPool<IAnimate>(IAnimate.class);
 	private final Pool<Scheduler.Bucket> sbucketPool = new Pool<Scheduler.Bucket>() {
 		@Override
 		protected Scheduler.Bucket newObject() {
@@ -80,6 +75,21 @@ public class HPoolImpl implements HPool {
 			return new Scheduler.Bucket();
 		}
 	};
+	private final HashSetPool<Coord> scPool = new HashSetPool<Coord>(Coord.class);
+	private final EnumSetPool<FloorAttribute> sfaPool = new EnumSetPool<FloorAttribute>(FloorAttribute.class);
+
+	private final Pool<StandaloneTileMachine> stmPool = new Pool<StandaloneTileMachine>() {
+		@Override
+		protected StandaloneTileMachine newObject() {
+			if (Global.DEBUG)
+				Global.infoLog(Tags.MEMORY, "Allocating a " + StandaloneTileMachine.class.getSimpleName());
+			final StandaloneTileMachine result = new StandaloneTileMachine();
+			assert result.getStack().isEmpty();
+			return result;
+		}
+	};
+
+	private final EnumSetPool<Team> stPool = new EnumSetPool<Team>(Team.class);
 
 	private final Pool<MonsterSpellTargetChooser> targetChooserPool = new Pool<MonsterSpellTargetChooser>() {
 		@Override
@@ -91,8 +101,131 @@ public class HPoolImpl implements HPool {
 	};
 
 	@Override
-	public CoordAndDistance obtainCnD() {
-		return cadPool.obtain();
+	public void freeALA(ArrayList<IAnimate> o) {
+		alaPool.free(o);
+	}
+
+	@Override
+	public void freeALC(ArrayList<Coord> o) {
+		alcPool.free(o);
+	}
+
+	@Override
+	public void freeALI(ArrayList<Item> o) {
+		if (aliPool == null) {
+			assert false;
+			return;
+		}
+		aliPool.free(o);
+	}
+
+	@Override
+	public void freeALLS(ArrayList<HLightSource> o) {
+		allsPool.free(o);
+	}
+
+	@Override
+	public void freeALRPE(ArrayList<InRightPartElement> o) {
+		alRpePool.free(o);
+	}
+
+	@Override
+	public void freeALSP(ArrayList<Spell> o) {
+		if (alspPool == null) {
+			assert false;
+			return;
+		}
+		alspPool.free(o);
+	}
+
+	@Override
+	public void freeALWP(ArrayList<Weapon> o) {
+		if (alwpPool == null) {
+			assert false;
+			return;
+		}
+		alwpPool.free(o);
+	}
+
+	@Override
+	public void freeALZ(ArrayList<Zone> o) {
+		alzPool.free(o);
+	}
+
+	@Override
+	public void freeCnD(CoordAndDistance o) {
+		o.c = null;
+		o.distance = 0;
+		cadPool.free(o);
+	}
+
+	@Override
+	public void freeDPCA(DoublePriorityCell<IAnimate> o) {
+		dpcaPool.free(o);
+	}
+
+	@Override
+	public void freeDPCC(DoublePriorityCell<Coord> o) {
+		dpccPool.free(o);
+	}
+
+	@Override
+	public void freeESD(EnumSet<Direction> o) {
+		esdPool.free(o);
+	}
+
+	@Override
+	public void freeLSC(LinkedHashSet<Coord> o) {
+		lscPool.free(o);
+	}
+
+	@Override
+	public void freePCC(PriorityCell<Coord> o) {
+		pccPool.free(o);
+	}
+
+	@Override
+	public void freePQCAD(PriorityQueue<CoordAndDistance> o) {
+		pqcadPool.free(o);
+	}
+
+	@Override
+	public void freeSAE(HashSet<IAnimate> o) {
+		saePool.free(o);
+	}
+
+	@Override
+	public void freeSC(HashSet<Coord> o) {
+		scPool.free(o);
+	}
+
+	@Override
+	public void freeSchedulerBucket(Scheduler.Bucket o) {
+		o.timestamp = -1;
+		o.getEvents().clear();
+		sbucketPool.free(o);
+	}
+
+	@Override
+	public void freeSFA(EnumSet<FloorAttribute> o) {
+		sfaPool.free(o);
+	}
+
+	@Override
+	public void freeST(EnumSet<Team> o) {
+		stPool.free(o);
+	}
+
+	@Override
+	public void freeSTM(StandaloneTileMachine o) {
+		o.clear();
+		stmPool.free(o);
+	}
+
+	@Override
+	public void freeTargetChooser(MonsterSpellTargetChooser o) {
+		o.clear();
+		targetChooserPool.free(o);
 	}
 
 	@Override
@@ -151,41 +284,6 @@ public class HPoolImpl implements HPool {
 	}
 
 	@Override
-	public HashSet<Coord> obtainSC() {
-		final HashSet<Coord> result = scPool.obtain();
-		assert result.isEmpty();
-		return result;
-	}
-
-	@Override
-	public LinkedHashSet<Coord> obtainLSC() {
-		final LinkedHashSet<Coord> result = lscPool.obtain();
-		assert result.isEmpty();
-		return result;
-	}
-
-	@Override
-	public HashSet<IAnimate> obtainSAE() {
-		final HashSet<IAnimate> result = saePool.obtain();
-		assert result.isEmpty();
-		return result;
-	}
-
-	@Override
-	public EnumSet<FloorAttribute> obtainSFA() {
-		final EnumSet<FloorAttribute> result = sfaPool.obtain();
-		assert result.isEmpty();
-		return result;
-	}
-
-	@Override
-	public EnumSet<Team> obtainST() {
-		final EnumSet<Team> result = stPool.obtain();
-		assert result.isEmpty();
-		return result;
-	}
-
-	@Override
 	public ArrayList<Zone> obtainALZ() {
 		final ArrayList<Zone> result = alzPool.obtain();
 		assert result.isEmpty();
@@ -193,10 +291,8 @@ public class HPoolImpl implements HPool {
 	}
 
 	@Override
-	public PriorityCell<Coord> obtainPCC() {
-		final PriorityCell<Coord> result = pccPool.obtain();
-		assert result.get() == null;
-		return result;
+	public CoordAndDistance obtainCnD() {
+		return cadPool.obtain();
 	}
 
 	@Override
@@ -221,8 +317,36 @@ public class HPoolImpl implements HPool {
 	}
 
 	@Override
+	public LinkedHashSet<Coord> obtainLSC() {
+		final LinkedHashSet<Coord> result = lscPool.obtain();
+		assert result.isEmpty();
+		return result;
+	}
+
+	@Override
+	public PriorityCell<Coord> obtainPCC() {
+		final PriorityCell<Coord> result = pccPool.obtain();
+		assert result.get() == null;
+		return result;
+	}
+
+	@Override
 	public PriorityQueue<CoordAndDistance> obtainPQCAD() {
 		final PriorityQueue<CoordAndDistance> result = pqcadPool.obtain();
+		assert result.isEmpty();
+		return result;
+	}
+
+	@Override
+	public HashSet<IAnimate> obtainSAE() {
+		final HashSet<IAnimate> result = saePool.obtain();
+		assert result.isEmpty();
+		return result;
+	}
+
+	@Override
+	public HashSet<Coord> obtainSC() {
+		final HashSet<Coord> result = scPool.obtain();
 		assert result.isEmpty();
 		return result;
 	}
@@ -235,130 +359,69 @@ public class HPoolImpl implements HPool {
 	}
 
 	@Override
+	public EnumSet<FloorAttribute> obtainSFA() {
+		final EnumSet<FloorAttribute> result = sfaPool.obtain();
+		assert result.isEmpty();
+		return result;
+	}
+
+	@Override
+	public EnumSet<Team> obtainST() {
+		final EnumSet<Team> result = stPool.obtain();
+		assert result.isEmpty();
+		return result;
+	}
+
+	@Override
+	public StandaloneTileMachine obtainSTM() {
+		final StandaloneTileMachine result = stmPool.obtain();
+		assert result.getStack().isEmpty();
+		return result;
+	}
+
+	@Override
 	public MonsterSpellTargetChooser obtainTargetChooser() {
 		return targetChooserPool.obtain();
 	}
 
-	@Override
-	public void freeCnD(CoordAndDistance o) {
-		o.c = null;
-		o.distance = 0;
-		cadPool.free(o);
-	}
+	/**
+	 * @author smelC
+	 *
+	 * @param <T>
+	 */
+	private static class DoublePriorityCellPool<T> extends Pool<DoublePriorityCell<T>> {
 
-	@Override
-	public void freeALA(ArrayList<IAnimate> o) {
-		alaPool.free(o);
-	}
-
-	@Override
-	public void freeALC(ArrayList<Coord> o) {
-		alcPool.free(o);
-	}
-
-	@Override
-	public void freeALI(ArrayList<Item> o) {
-		if (aliPool == null) {
-			assert false;
-			return;
+		@Override
+		protected DoublePriorityCell<T> newObject() {
+			return DoublePriorityCell.createEmpty();
 		}
-		aliPool.free(o);
-	}
 
-	@Override
-	public void freeALLS(ArrayList<HLightSource> o) {
-		allsPool.free(o);
-	}
-
-	@Override
-	public void freeALRPE(ArrayList<InRightPartElement> o) {
-		alRpePool.free(o);
-	}
-
-	@Override
-	public void freeALSP(ArrayList<Spell> o) {
-		if (alspPool == null) {
-			assert false;
-			return;
+		@Override
+		protected void reset(DoublePriorityCell<T> cell) {
+			cell.clear();
 		}
-		alspPool.free(o);
+
 	}
 
-	@Override
-	public void freeALWP(ArrayList<Weapon> o) {
-		if (alwpPool == null) {
-			assert false;
-			return;
+	/**
+	 * @author smelC
+	 * @param <T>
+	 */
+	private static class EnumSetPool<T extends Enum<T>> extends CollectionPool<EnumSet<T>> {
+
+		private final Class<T> clazz;
+
+		EnumSetPool(Class<T> clazz) {
+			this.clazz = clazz;
 		}
-		alwpPool.free(o);
-	}
 
-	@Override
-	public void freeALZ(ArrayList<Zone> o) {
-		alzPool.free(o);
-	}
+		@Override
+		protected EnumSet<T> newObject() {
+			if (Global.DEBUG)
+				Global.infoLog(Tags.MEMORY, "Allocating a EnumSet<" + clazz.getSimpleName() + ">");
+			return EnumSet.noneOf(clazz);
+		}
 
-	@Override
-	public void freePCC(PriorityCell<Coord> o) {
-		pccPool.free(o);
-	}
-
-	@Override
-	public void freeDPCA(DoublePriorityCell<IAnimate> o) {
-		dpcaPool.free(o);
-	}
-
-	@Override
-	public void freeDPCC(DoublePriorityCell<Coord> o) {
-		dpccPool.free(o);
-	}
-
-	@Override
-	public void freeESD(EnumSet<Direction> o) {
-		esdPool.free(o);
-	}
-
-	@Override
-	public void freeSC(HashSet<Coord> o) {
-		scPool.free(o);
-	}
-
-	@Override
-	public void freeLSC(LinkedHashSet<Coord> o) {
-		lscPool.free(o);
-	}
-
-	@Override
-	public void freeSAE(HashSet<IAnimate> o) {
-		saePool.free(o);
-	}
-
-	@Override
-	public void freeSFA(EnumSet<FloorAttribute> o) {
-		sfaPool.free(o);
-	}
-
-	@Override
-	public void freeST(EnumSet<Team> o) {
-		stPool.free(o);
-	}
-
-	@Override
-	public void freePQCAD(PriorityQueue<CoordAndDistance> o) {
-		pqcadPool.free(o);
-	}
-
-	@Override
-	public void freeSchedulerBucket(Scheduler.Bucket o) {
-		o.timestamp = -1;
-		o.getEvents().clear();
-		sbucketPool.free(o);
-	}
-
-	@Override
-	public void freeTargetChooser(MonsterSpellTargetChooser o) {
-		o.clear();
-		targetChooserPool.free(o);
 	}
 
 	/**
@@ -405,27 +468,6 @@ public class HPoolImpl implements HPool {
 
 	/**
 	 * @author smelC
-	 * @param <T>
-	 */
-	private static class EnumSetPool<T extends Enum<T>> extends CollectionPool<EnumSet<T>> {
-
-		private final Class<T> clazz;
-
-		EnumSetPool(Class<T> clazz) {
-			this.clazz = clazz;
-		}
-
-		@Override
-		protected EnumSet<T> newObject() {
-			if (Global.DEBUG)
-				Global.infoLog(Tags.MEMORY, "Allocating a EnumSet<" + clazz.getSimpleName() + ">");
-			return EnumSet.noneOf(clazz);
-		}
-
-	}
-
-	/**
-	 * @author smelC
 	 *
 	 * @param <T>
 	 */
@@ -438,25 +480,6 @@ public class HPoolImpl implements HPool {
 
 		@Override
 		protected void reset(PriorityCell<T> cell) {
-			cell.clear();
-		}
-
-	}
-
-	/**
-	 * @author smelC
-	 *
-	 * @param <T>
-	 */
-	private static class DoublePriorityCellPool<T> extends Pool<DoublePriorityCell<T>> {
-
-		@Override
-		protected DoublePriorityCell<T> newObject() {
-			return DoublePriorityCell.createEmpty();
-		}
-
-		@Override
-		protected void reset(DoublePriorityCell<T> cell) {
 			cell.clear();
 		}
 

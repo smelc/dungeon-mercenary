@@ -7,10 +7,10 @@ import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.scenes.scene2d.Action;
 import com.badlogic.gdx.scenes.scene2d.Actor;
 import com.badlogic.gdx.scenes.scene2d.Group;
-import com.badlogic.gdx.scenes.scene2d.Stage;
 import com.hgames.core.Global;
 import com.hgames.core.SizeManager;
 import com.hgames.core.Utils;
+import com.hgames.core.backend.tiles.StandaloneTileMachine;
 import com.hgames.core.backend.tiles.Tile;
 import com.hgames.core.backend.tiles.TileStack;
 import com.hgames.core.grid.DrawOptions;
@@ -23,7 +23,6 @@ import com.hgames.core.level.colors.IPixelsTheme;
 import com.hgames.core.level.draw.AbstractLayersDrawer;
 import com.hgames.gdx.closed.GDXGame;
 import com.hgames.gdx.closed.assets.HAssetManager;
-import com.hgames.gdx.closed.backend.FullMapBackend;
 import com.hgames.rhogue.Tags;
 
 import squidpony.squidmath.Coord;
@@ -31,10 +30,9 @@ import squidpony.squidmath.Coord;
 /**
  * @author smelC
  */
-public final class PixelsMapBackend implements FullMapBackend<Color> {
+public final class PixelsMapBackend extends AbstractMapBackend<Color> {
 
 	private Actor actor;
-	private final GDXGame<?> game;
 	private final PixelsLayersDrawer<Color> ldrawer;
 	private Group mapGroup;
 	private final TileToTextureRegion tile2TextureRegion;
@@ -43,7 +41,7 @@ public final class PixelsMapBackend implements FullMapBackend<Color> {
 	private static final boolean debug_wall_neighbor_bits = false;
 
 	public PixelsMapBackend(GDXGame<?> game) {
-		this.game = game;
+		super(game);
 		this.ldrawer = new PixelsLayersDrawer<Color>();
 		this.tile2TextureRegion = game.gameScreen.getAssetManager().getTileToTextureRegion();
 	}
@@ -52,12 +50,6 @@ public final class PixelsMapBackend implements FullMapBackend<Color> {
 	public void addAction(MapPanelKind panel, Action a) {
 		// TODO Auto-generated method stub
 
-	}
-
-	@Override
-	public void addInventoryPanelMoveAnimation(Stage toAddTo, Group orToAddTo, Item item, float srcx, float srcy,
-			float dstx, float dsty, boolean destIsMapViewPortDependent, Level<?, ?> phantomHolder) {
-		// TODO Auto-generated method stub
 	}
 
 	@Override
@@ -71,6 +63,16 @@ public final class PixelsMapBackend implements FullMapBackend<Color> {
 		ldrawer.dispose();
 	}
 
+	public void drawStack(Batch batch, TileStack stack, float xdrawn, float ydrawn) {
+		final int sz = stack.size();
+		final IPixelsTheme theme = getPixelsTheme();
+		final SizeManager szm = game.getSizeManager();
+		for (int i = 0; i < sz; i++) {
+			final Tile tile = stack.get(i);
+			drawTile(batch, tile, theme, xdrawn, ydrawn, false, szm);
+		}
+	}
+
 	/**
 	 * @param batch
 	 * @param tile_
@@ -81,7 +83,7 @@ public final class PixelsMapBackend implements FullMapBackend<Color> {
 	 * @param debugNeighborsBits
 	 * @param sizeManager
 	 */
-	public void draw(Batch batch, Tile tile_, /* @Nullable */ IPixelsTheme theme_, float xdrawn, float ydrawn,
+	public void drawTile(Batch batch, Tile tile_, /* @Nullable */ IPixelsTheme theme_, float xdrawn, float ydrawn,
 			boolean debugNeighborsBits, SizeManager sizeManager) {
 		if (tile_ == null) {
 			assert false;
@@ -144,7 +146,7 @@ public final class PixelsMapBackend implements FullMapBackend<Color> {
 						Global.errLog(Tags.RENDER,
 								PixelsMapBackend.class.getSimpleName() + ": layers should not be null at this point");
 					else {
-						PixelsMapBackend.this.draw(batch, parentAlpha, layers);
+						PixelsMapBackend.this.drawStack2DArray(batch, parentAlpha, layers);
 					}
 				}
 			};
@@ -184,6 +186,17 @@ public final class PixelsMapBackend implements FullMapBackend<Color> {
 		return ldrawer == null ? -1 : ldrawer.width();
 	}
 
+	@Override
+	protected Actor createActor(Item item) {
+		/* (STM-createActor-free) */
+		final StandaloneTileMachine tileMachine = game.getPool().obtainSTM();
+		tileMachine.pushItem(item);
+		final Actor acteur = new StandaloneTileActor(this, tileMachine);
+		final SizeManager szm = game.getSizeManager();
+		acteur.setSize(szm.cellPixelsWidth, szm.cellPixelsHeight);
+		return acteur;
+	}
+
 	private void debugNeighbors(Batch batch, float tileHeight, int x, int y, float ytop, float xdrawn, float ydrawn,
 			boolean grass, boolean wall) {
 		final HAssetManager assetManager = game.gameScreen.getAssetManager();
@@ -214,13 +227,11 @@ public final class PixelsMapBackend implements FullMapBackend<Color> {
 		throw Utils.newUnmatchedMapCellKind(mc);
 	}
 
-	private void draw(Batch batch, @SuppressWarnings("unused") float parentAlpha, TileStack[][] layers) {
-		final ILevelColors<Color> colors = game.getColorCenter().getLevelColors();
-		if (colors == null) {
-			Global.errLog(Tags.RENDER, "Cannot draw without " + ILevelColors.class.getSimpleName() + " instance");
+	private void drawStack2DArray(Batch batch, @SuppressWarnings("unused") float parentAlpha, TileStack[][] layers) {
+		final IPixelsTheme theme = getPixelsTheme();
+		if (theme == null)
+			/* Cannot do */
 			return;
-		}
-		final IPixelsTheme theme = colors.getPixelsTheme();
 
 		final int width = layers.length;
 		final int height = width == 0 ? 0 : layers[0].length;
@@ -250,7 +261,7 @@ public final class PixelsMapBackend implements FullMapBackend<Color> {
 				assert 0 <= xdrawn;
 				final float ydrawn = ytop - (y * tileHeight) - tileHeight;
 				for (int i = 0; i < sz; i++) {
-					draw(batch, stack.get(i), theme, xdrawn, ydrawn, debugNeighborsBits, sizeManager);
+					drawTile(batch, stack.get(i), theme, xdrawn, ydrawn, debugNeighborsBits, sizeManager);
 				}
 				if (debugNeighborsBits)
 					debugNeighbors(batch, tileHeight, x, y, ytop, xdrawn, ydrawn, debug_grass_neighbor_bits,
@@ -258,6 +269,15 @@ public final class PixelsMapBackend implements FullMapBackend<Color> {
 
 			}
 		}
+	}
+
+	private /* @Nullable */ IPixelsTheme getPixelsTheme() {
+		final ILevelColors<Color> colors = game.getColorCenter().getLevelColors();
+		if (colors == null) {
+			Global.errLog(Tags.RENDER, "Cannot draw without " + ILevelColors.class.getSimpleName() + " instance");
+			return null;
+		} else
+			return colors.getPixelsTheme();
 	}
 
 }
