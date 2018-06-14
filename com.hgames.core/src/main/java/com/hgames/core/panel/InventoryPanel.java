@@ -17,7 +17,10 @@ public interface InventoryPanel {
 
 	public void dispose();
 
-	/** @return The position of -1f if unavailable */
+	/**
+	 * @return The position of -1f if unavailable, relative to this widget's
+	 *         position
+	 */
 	public float getGdxPosition(Item item, boolean xOrY);
 
 	public float getHeight();

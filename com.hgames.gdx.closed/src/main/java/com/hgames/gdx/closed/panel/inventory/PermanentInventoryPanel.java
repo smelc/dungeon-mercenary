@@ -226,10 +226,6 @@ public class PermanentInventoryPanel extends AbstractInventoryPanel {
 		}
 	}
 
-	/**
-	 * @param item
-	 * @return The position of {@code item}, w.r.t. to {@code this}'s position.
-	 */
 	@Override
 	public float getGdxPosition(Item item, boolean xOrY) {
 		final int xbound = columns.size();

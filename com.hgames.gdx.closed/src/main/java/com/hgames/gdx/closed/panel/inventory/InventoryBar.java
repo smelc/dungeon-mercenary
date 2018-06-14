@@ -58,6 +58,8 @@ public final class InventoryBar extends AbstractInventoryPanel implements Invent
 	/** Font to draw the counts */
 	protected final BitmapFont subscriptFont;
 
+	protected int phantomPosition = -1;
+
 	protected final StandaloneTileMachine tileMachine;
 	protected Actor topLevelActor;
 
@@ -125,50 +127,26 @@ public final class InventoryBar extends AbstractInventoryPanel implements Invent
 
 	@Override
 	public void draw(Batch batch, float parentAlpha) {
-		final Color save = batch.getColor();
-		{
-			/* To avoid https://badlogicgames.com/forum/viewtopic.php?f=11&t=4672 */
-			batch.setColor(1, 1, 1, 1);
-			/* Free #drawn */
-			{
-				final int sz = drawn.size();
-				for (int i = 0; i < sz; i++)
-					pool.free(drawn.get(i));
-			}
-			/* Then clear it */
-			drawn.clear();
-			/* Fill #toDraw again */
-			fillListToDraw();
-		}
-		/* I tried drawing the inner first */
-		drawSlots(batch, true, true);
-		drawItems(batch);
-		/* then the border here, but to no avail */
-		batch.setColor(save);
+		draw0(batch);
 	}
 
 	@Override
 	public float getGdxPosition(Item item, boolean xOrY) {
 		if (xOrY) {
 			final SizeManager szm = game.getSizeManager();
-			float result = getXBase();
-			if (showDeco)
-				result += DECO_LEFT_SIZE * szm.cellPixelsWidth;
 			/* Is the element visible ? */
 			final int sz = drawn.size();
 			for (int i = 0; i < sz; i++) {
 				final ToDraw td = drawn.get(i);
 				if (td.itemMatches(item)) {
 					/* Yes it is */
-					result += (i + 1) * (szm.cellPixelsWidth + xoffset);
-					return result;
+					return i * (szm.cellPixelsWidth + xoffset);
 				}
 			}
 			/* Not found: We use the bar's center */
-			result += getWidth() / 2;
-			return result;
+			return getWidth() / 2;
 		} else
-			return getYBase();
+			return 0;
 	}
 
 	@Override
@@ -212,10 +190,18 @@ public final class InventoryBar extends AbstractInventoryPanel implements Invent
 	}
 
 	@Override
-	public boolean setPhantom(/* @Nullable */ Item item, /* @Nullable */ Vector2 vec) {
+	public boolean setPhantom(/* @Nullable */ Item item, /* @Nullable */ Vector2 vec2) {
 		phantom = item;
 		if (item == null)
 			return false;
+		/* Compute the phantom position */
+		draw0(null);
+		// assert 0 <= phantomPosition; <- nope
+		if (vec2 != null && 0 <= phantomPosition) {
+			final SizeManager szm = game.getSizeManager();
+			vec2.x = phantomPosition * (szm.cellPixelsWidth + xoffset);
+			assert vec2.y == 0;
+		}
 		return true;
 	}
 
@@ -229,17 +215,52 @@ public final class InventoryBar extends AbstractInventoryPanel implements Invent
 		return false;
 	}
 
+	/**
+	 * @param batch
+	 *            null is given when computing the phantom's position
+	 */
+	protected void draw0(/* @Nullable */ Batch batch) {
+		phantomPosition = -1; /* reset value */
+
+		final Color save = batch == null ? null : batch.getColor();
+		{
+			/* To avoid https://badlogicgames.com/forum/viewtopic.php?f=11&t=4672 */
+			if (batch != null)
+				batch.setColor(1, 1, 1, 1);
+			/* Free #drawn */
+			{
+				final int sz = drawn.size();
+				for (int i = 0; i < sz; i++)
+					pool.free(drawn.get(i));
+			}
+			/* Then clear it */
+			drawn.clear();
+			/* Fill #toDraw again */
+			fillListToDraw();
+		}
+		if (batch != null) {
+			/* I tried drawing the inner first */
+			drawSlots(batch, true, true);
+			drawItems(batch);
+			/* then the border here, but to no avail */
+			batch.setColor(save);
+		}
+	}
+
 	protected boolean needScrollPane(boolean xOrY) {
 		/* Because scrolling is only horizontal */
 		return xOrY ? needScrollPane : false;
 	}
 
 	private void addItem(Item item, boolean equipped, int count) {
+		assert 1 <= count;
 		final ToDraw td = pool.obtain();
 		td.item = item;
 		td.equipped = Boolean.valueOf(equipped);
 		td.count = count;
 		drawn.add(td);
+		if (isPhantom(item))
+			phantomPosition = drawn.size() - 1;
 	}
 
 	/**
@@ -263,7 +284,9 @@ public final class InventoryBar extends AbstractInventoryPanel implements Invent
 			if (td == null || td.item == null)
 				assert false;
 			else {
-				if (isPhantom(td.item))
+				final int count = td.count;
+				final boolean isPhantom = isPhantom(td.item);
+				if (isPhantom && count == 1)
 					continue;
 				final float x = basex + (i * (szm.cellPixelsWidth)) + ((i + 1) * xoffset);
 				final float y = basey + (yoffset + 1);
@@ -283,7 +306,7 @@ public final class InventoryBar extends AbstractInventoryPanel implements Invent
 					}
 				}
 				if (1 < td.count) {
-					final String str = String.valueOf(td.count);
+					final String str = String.valueOf(td.count - (isPhantom ? 1 : 0));
 					subscriptFont.draw(batch, str, x, y, str.length(), Align.bottomRight, false);
 				}
 			}

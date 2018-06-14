@@ -138,11 +138,11 @@ public final class DMTitle extends SkeletalTitle<IntegerLevelIdentifier>
 
 	@Override
 	public boolean showsInventoryBar() {
-		return false;
+		return true;
 	}
 
 	@Override
 	public boolean showsPermanentInventoryPanel() {
-		return true;
+		return false;
 	}
 }
