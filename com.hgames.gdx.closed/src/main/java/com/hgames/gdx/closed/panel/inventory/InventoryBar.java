@@ -47,25 +47,28 @@ import squidpony.squidmath.Coord;
 public final class InventoryBar extends AbstractInventoryPanel implements InventoryBarWrapper {
 
 	protected final Texture borders;
-	/** The maximum number of items shown */
-	protected final int slots;
 	protected final List<ToDraw> drawn;
-
 	protected boolean needScrollPane;
-	protected final float scrollPaneWidth;
 
+	protected final float scrollPaneWidth;
 	/** Whether to show decorations on the left and right. */
 	protected final boolean showDeco;
+
+	/** The maximum number of items shown */
+	protected final int slots;
 	/** Font to draw the counts */
 	protected final BitmapFont subscriptFont;
 
 	protected final StandaloneTileMachine tileMachine;
 	protected Actor topLevelActor;
 
-	private static final int DECO_LEFT_SIZE = 2;
-	private static final int DECO_RIGHT_SIZE = DECO_LEFT_SIZE;
+	private final int xoffset = 2;
+	private final int yoffset = 2;
 
 	private static final boolean DEBUG = true;
+
+	private static final int DECO_LEFT_SIZE = 2;
+	private static final int DECO_RIGHT_SIZE = DECO_LEFT_SIZE;
 
 	protected InventoryBar(GDXGame<?> game, IAnimate animate) {
 		super(game, animate);
@@ -82,25 +85,26 @@ public final class InventoryBar extends AbstractInventoryPanel implements Invent
 		final float width;
 		if (animate.getInventory() == null) {
 			Global.errLog(Tags.INVENTORY, "Inventory bar should be applied to animate with an inventory");
-			width = szm.inventoryPixelsWidth;
+			width = slts * (szm.pixelsWidth + xoffset);
 			this.slots = slts;
 		} else {
 			final int capacity = animate.getInventory().capacity();
-			width = szm.cellPixelsWidth * capacity;
+			width = (szm.cellPixelsWidth + xoffset) * capacity;
 			Global.infoLog(Tags.UI, "Full width of inventory bar: " + width + " pixel" + (width == 1 ? "" : "s"));
 			this.slots = Math.min(slts, capacity);
 		}
 
-		setSize(width, szm.cellPixelsHeight);
-		this.scrollPaneWidth = slots * szm.cellPixelsWidth;
+		setSize(width, szm.cellPixelsHeight + yoffset);
+		this.scrollPaneWidth = slots * (szm.cellPixelsWidth + xoffset);
 		this.needScrollPane = scrollPaneWidth < width;
 		Global.infoLog(Tags.UI, "Inventory bar " + (needScrollPane ? "needs" : "doesn't need") + " a scrollpane");
 		setPosition((szm.screenPixelsWidth - (needScrollPane ? scrollPaneWidth : width)) / 2,
-				szm.botMargin + szm.statusPanelPixelsHeight + szm.statusPanelMapMarginHeight);
+				szm.botMargin + szm.statusPanelPixelsHeight + szm.statusPanelMapMarginHeight + 1);
 		this.showDeco = scrollPaneWidth
 				+ (szm.cellPixelsWidth * (DECO_LEFT_SIZE + DECO_RIGHT_SIZE)) < szm.mapMaximumVisibleHorizontalPixels;
 
 		this.drawn = new ArrayList<ToDraw>();
+		setDebug(DEBUG);
 	}
 
 	@Override
@@ -113,11 +117,6 @@ public final class InventoryBar extends AbstractInventoryPanel implements Invent
 	public void addSpellCooldownEndAnimation(Spell spell) {
 		// TODO Auto-generated method stub
 
-	}
-
-	@Override
-	public boolean setsPositionItself() {
-		return true;
 	}
 
 	@Override
@@ -141,10 +140,11 @@ public final class InventoryBar extends AbstractInventoryPanel implements Invent
 			drawn.clear();
 			/* Fill #toDraw again */
 			fillListToDraw();
-			drawSlots(batch);
-//			batch.setColor(1, 1, 1, 1);
-			drawItems(batch);
 		}
+		/* I tried drawing the inner first */
+		drawSlots(batch, true, true);
+		drawItems(batch);
+		/* then the border here, but to no avail */
 		batch.setColor(save);
 	}
 
@@ -219,6 +219,11 @@ public final class InventoryBar extends AbstractInventoryPanel implements Invent
 	}
 
 	@Override
+	public boolean setsPositionItself() {
+		return true;
+	}
+
+	@Override
 	public boolean showsTitle() {
 		return false;
 	}
@@ -249,8 +254,8 @@ public final class InventoryBar extends AbstractInventoryPanel implements Invent
 
 		final int sz = drawn.size();
 
-		final float basex = getX();
-		final float basey = getY();
+		final float basex = getXBase();
+		final float basey = getYBase() + szm.cellPixelsHeight;
 
 		for (int i = 0; i < sz; i++) {
 			final ToDraw td = drawn.get(i);
@@ -259,8 +264,8 @@ public final class InventoryBar extends AbstractInventoryPanel implements Invent
 			else {
 				if (isPhantom(td.item))
 					continue;
-				final float x = basex + (i * szm.cellPixelsWidth);
-				final float y = basey;
+				final float x = basex + (i * (szm.cellPixelsWidth)) + ((i + 1) * xoffset);
+				final float y = basey + (yoffset + 1);
 				if (ascii) {
 					final String str = String.valueOf(td.item.toDraw());
 					itemFont.draw(batch, str, x, y);
@@ -290,21 +295,28 @@ public final class InventoryBar extends AbstractInventoryPanel implements Invent
 	 * 
 	 * @param batch
 	 */
-	private void drawSlots(Batch batch) {
+	private void drawSlots(Batch batch, boolean border, boolean inside) {
 		final SizeManager szm = game.getSizeManager();
 
 		final Color save = batch.getColor();
-		/* FIXME CH Parameterize by the theme */
-		// batch.setColor(59, 0, 0, 255);
-		final float basex = getX();
-		final float basey = getY() - szm.cellPixelsHeight;
+		final float basex = getXBase();
+		final float basey = getYBase();
 
 		for (int i = 0; i < slots; i++) {
-			final float width = szm.cellPixelsWidth;
-			final float height = szm.cellPixelsHeight;
+			final float width = szm.cellPixelsWidth + xoffset;
+			final float height = szm.cellPixelsHeight + yoffset;
 			final float x = basex + (i * width);
 			final float y = basey + height;
-			GDXUtils.drawRectangleFrame(batch, borders, null, x, y, width, height);
+			if (inside) {
+				// grey
+				batch.setColor(0.5f, 0.5f, 0.5f, 0.5f);
+				GDXUtils.drawRectangle(batch, borders, null, x, y, width, height);
+			}
+			if (border) {
+				// white
+				batch.setColor(1, 1, 1, 1);
+				GDXUtils.drawRectangleFrame(batch, borders, null, x, y, width, height);
+			}
 		}
 
 		/* Restore */
@@ -388,6 +400,17 @@ public final class InventoryBar extends AbstractInventoryPanel implements Invent
 			}
 		}
 		return result;
+	}
+
+	private float getXBase() {
+		// -1: set debug to see why
+		return getX() - 1;
+	}
+
+	private float getYBase() {
+		final SizeManager szm = game.getSizeManager();
+		// - (yoffset + 1): set debug to see the need
+		return getY() - szm.cellPixelsHeight - (yoffset + 1);
 	}
 
 	public static InventoryBarWrapper create(GDXGame<?> game, IAnimate animate) {
