@@ -39,7 +39,7 @@ public interface InventoryPanel {
 
 	public boolean isActing();
 
-	public void queueRunicPopupAnimation(EnumMap<RunicKind, Integer> map);
+	public void addRunicPopupAnimation(EnumMap<RunicKind, Integer> map);
 
 	public void removePhantom();
 

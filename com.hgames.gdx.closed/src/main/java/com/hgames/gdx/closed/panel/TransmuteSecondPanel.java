@@ -108,7 +108,7 @@ public class TransmuteSecondPanel<I extends ILevelIdentifier> extends StuffPanel
 				pip.addRunicPopDown(src);
 				final EnumMap<RunicKind, Integer> popup = new EnumMap<RunicKind, Integer>(RunicKind.class);
 				popup.put(image, Integer.valueOf(1));
-				pip.queueRunicPopupAnimation(popup);
+				pip.addRunicPopupAnimation(popup);
 			}
 
 			final MenusManager<I> mm = game.getMenusManager();

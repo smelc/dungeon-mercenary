@@ -3,20 +3,24 @@ package com.hgames.gdx.closed.panel.inventory;
 import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.List;
+import java.util.Set;
 
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.Batch;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
+import com.badlogic.gdx.math.MathUtils;
 import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.scenes.scene2d.Actor;
+import com.badlogic.gdx.scenes.scene2d.InputEvent;
+import com.badlogic.gdx.scenes.scene2d.actions.TemporalAction;
 import com.badlogic.gdx.scenes.scene2d.ui.ScrollPane;
+import com.badlogic.gdx.scenes.scene2d.utils.ClickListener;
 import com.badlogic.gdx.utils.Align;
+import com.badlogic.gdx.utils.Array;
 import com.hgames.core.Global;
 import com.hgames.core.SizeManager;
 import com.hgames.core.backend.tiles.StandaloneTileMachine;
-import com.hgames.core.backend.tiles.Tile;
-import com.hgames.core.color.HColorCenter;
 import com.hgames.core.gridelement.IAnimate;
 import com.hgames.core.item.IRunic;
 import com.hgames.core.item.IRunic.RunicKind;
@@ -29,7 +33,6 @@ import com.hgames.core.item.inventory.IInventory.NonStackableItem;
 import com.hgames.core.item.inventory.IInventory.StackableItem;
 import com.hgames.core.item.potion.Potion;
 import com.hgames.core.item.spell.Spell;
-import com.hgames.core.level.colors.IPixelsTheme;
 import com.hgames.gdx.GDXUtils;
 import com.hgames.gdx.closed.GDXGame;
 import com.hgames.gdx.closed.backend.pixels.PixelsMapBackend;
@@ -49,33 +52,39 @@ public final class InventoryBar extends AbstractInventoryPanel implements Invent
 	protected final List<ToDraw> drawn;
 	protected boolean needScrollPane;
 
+	protected int phantomPosition = -1;
+	protected /* @Nullable */ Array<PopAction> pops;
+
 	protected final float scrollPaneWidth;
 	/** Whether to show decorations on the left and right. */
 	protected final boolean showDeco;
 
 	/** The maximum number of items shown */
 	protected final int slots;
+
 	/** Font to draw the counts */
 	protected final BitmapFont subscriptFont;
 
-	protected int phantomPosition = -1;
-
 	protected final StandaloneTileMachine tileMachine;
+
 	protected Actor topLevelActor;
-
 	private final int xoffset = 2;
-	private final int yoffset = 2;
 
+	private final int yoffset = 2;
 	private static final boolean DEBUG = true;
 
 	private static final int DECO_LEFT_SIZE = 2;
+
 	private static final int DECO_RIGHT_SIZE = DECO_LEFT_SIZE;
 
 	protected InventoryBar(GDXGame<?> game, IAnimate animate) {
 		super(game, animate);
 
+		if (game.isBackendAsciiOrPixels())
+			Global.errLog(Tags.RENDER, getClass().getSimpleName() + " doesn't honor the ascii backend");
+
 		this.borders = GDXUtils.createTexture(null);
-		this.tileMachine = new StandaloneTileMachine();
+		this.tileMachine = game.getPool().obtainSTM(); /* Freed in dispose() */
 		this.topLevelActor = this; /* the default */
 
 		final SizeManager szm = game.getSizeManager();
@@ -106,23 +115,51 @@ public final class InventoryBar extends AbstractInventoryPanel implements Invent
 
 		this.drawn = new ArrayList<ToDraw>();
 		setDebug(DEBUG);
+
+		addListener(new ClickListener() {
+			@Override
+			public void clicked(InputEvent event, float x, float y) {
+				if (DEBUG)
+					System.out.println("Click on " + x + "," + y);
+				final int index = MathUtils
+						.floor(x / (InventoryBar.this.game.getSizeManager().cellPixelsWidth + xoffset));
+				if (DEBUG)
+					System.out.println("Item index: " + index);
+				final int dsz = drawn.size();
+				if (dsz <= index)
+					/* Index is out of bounds */
+					return;
+				final ToDraw td = drawn.get(index);
+				if (td == null)
+					return;
+				clickedItem(td.item);
+			}
+		});
 	}
 
 	@Override
 	public void addRunicPopDown(RunicKind rk) {
-		// TODO Auto-generated method stub
+		addPopIfAbsent(IRunic.Util.getReadOnlyLevel1(rk), false);
+	}
 
+	@Override
+	public void addRunicPopupAnimation(EnumMap<RunicKind, Integer> map) {
+		final Set<RunicKind> rks = map.keySet();
+		for (RunicKind rk : RunicKind.values()) {
+			if (rks.contains(rk))
+				addPopIfAbsent(IRunic.Util.getReadOnlyLevel1(rk), true);
+		}
 	}
 
 	@Override
 	public void addSpellCooldownEndAnimation(Spell spell) {
-		// TODO Auto-generated method stub
-
+		addPopIfAbsent(spell, true);
 	}
 
 	@Override
 	public void dispose() {
 		borders.dispose();
+		game.getPool().freeSTM(tileMachine);
 	}
 
 	@Override
@@ -181,12 +218,6 @@ public final class InventoryBar extends AbstractInventoryPanel implements Invent
 
 	public boolean needScrollPane() {
 		return needScrollPane(true) || needScrollPane(false);
-	}
-
-	@Override
-	public void queueRunicPopupAnimation(EnumMap<RunicKind, Integer> map) {
-		// TODO Auto-generated method stub
-
 	}
 
 	@Override
@@ -263,6 +294,19 @@ public final class InventoryBar extends AbstractInventoryPanel implements Invent
 			phantomPosition = drawn.size() - 1;
 	}
 
+	private void addPopIfAbsent(Item item, boolean upOrDown) {
+		if (pops == null)
+			pops = new Array<PopAction>();
+		for (PopAction action : pops.items) {
+			if (action.upOrDown == upOrDown && Item.Util.fuzzyMatch(item, action.item)) {
+				action.restart();
+				return;
+			}
+		}
+		/* Not found: add it */
+		pops.add(new PopAction(item, upOrDown));
+	}
+
 	/**
 	 * Draw items atop the borders
 	 * 
@@ -271,8 +315,6 @@ public final class InventoryBar extends AbstractInventoryPanel implements Invent
 	private void drawItems(Batch batch) {
 		final boolean ascii = game.isBackendAsciiOrPixels();
 		final SizeManager szm = game.getSizeManager();
-		final HColorCenter<Color> colorCenter = game.getColorCenter();
-		final IPixelsTheme theme = colorCenter == null ? null : colorCenter.getPixelsTheme();
 
 		final int sz = drawn.size();
 
@@ -295,15 +337,11 @@ public final class InventoryBar extends AbstractInventoryPanel implements Invent
 					itemFont.draw(batch, str, x, y);
 				} else {
 					tileMachine.pushItem(td.item);
-					final Tile tile = tileMachine.getLast();
-					if (tile == null)
-						assert false;
-					else {
-						final PixelsMapBackend backend = (PixelsMapBackend) game.getMapBackend();
-						backend.drawTile(batch, tile, theme, x, y, false, szm);
-						// if (DEBUG)
-						// Global.infoLog(Tags.UI, "Drawing " + tile + " at " + x + "," + y);
-					}
+					final PixelsMapBackend backend = (PixelsMapBackend) game.getMapBackend();
+					backend.drawStack(batch, tileMachine.getStack(), x, y, getAlphaFromPopAction(td.item));
+					tileMachine.clear();
+					// if (DEBUG)
+					// Global.infoLog(Tags.UI, "Drawing " + tile + " at " + x + "," + y);
 				}
 				if (1 < td.count) {
 					final String str = String.valueOf(td.count - (isPhantom ? 1 : 0));
@@ -394,6 +432,16 @@ public final class InventoryBar extends AbstractInventoryPanel implements Invent
 		}
 	}
 
+	private float getAlphaFromPopAction(Item item) {
+		if (pops == null)
+			return PixelsMapBackend.DEFAUT_ALPHA;
+		for (PopAction action : pops) {
+			if (Item.Util.fuzzyMatch(item, action.item))
+				return action.upOrDown ? 1 : action.percent;
+		}
+		return PixelsMapBackend.DEFAUT_ALPHA;
+	}
+
 	/**
 	 * @return The number of items to draw. Stackable items are counted as stacked.
 	 */
@@ -451,6 +499,28 @@ public final class InventoryBar extends AbstractInventoryPanel implements Invent
 		} else
 			result = bar;
 		return result;
+	}
+
+	/**
+	 * @author smelC
+	 *
+	 */
+	protected static class PopAction extends TemporalAction {
+
+		protected final Item item;
+		protected float percent;
+		protected final boolean upOrDown;
+
+		protected PopAction(Item concerned, boolean upOrDown) {
+			this.item = concerned;
+			this.upOrDown = upOrDown;
+		}
+
+		@Override
+		protected void update(float p) {
+			this.percent = p;
+		}
+
 	}
 
 	/**

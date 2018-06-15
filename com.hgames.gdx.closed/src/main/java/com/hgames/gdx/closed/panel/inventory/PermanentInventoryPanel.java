@@ -112,6 +112,9 @@ public class PermanentInventoryPanel extends AbstractInventoryPanel {
 	public PermanentInventoryPanel(GDXGame<?> game, IAnimate element) {
 		super(game, element);
 
+		if (!game.isBackendAsciiOrPixels())
+			Global.errLog(Tags.RENDER, getClass().getSimpleName() + " doesn't honor the pixels backend");
+
 		final SizeManager szm = game.getSizeManager();
 
 		this.cellsWidth = szm.inventoryHorizontalCells;
@@ -184,6 +187,11 @@ public class PermanentInventoryPanel extends AbstractInventoryPanel {
 		final EnumMap<RunicKind, Integer> map = new EnumMap<RunicKind, Integer>(RunicKind.class);
 		map.put(rk, Integer.valueOf(-1));
 		doRunicsPopup0(map);
+	}
+
+	@Override
+	public void addRunicPopupAnimation(EnumMap<RunicKind, Integer> map) {
+		this.runicsPopup = map;
 	}
 
 	@Override
@@ -289,11 +297,6 @@ public class PermanentInventoryPanel extends AbstractInventoryPanel {
 	public boolean isActing() {
 		final Array<Action> actions = getActions();
 		return actions != null && 0 < actions.size;
-	}
-
-	@Override
-	public void queueRunicPopupAnimation(EnumMap<RunicKind, Integer> map) {
-		this.runicsPopup = map;
 	}
 
 	@Override
@@ -452,10 +455,7 @@ public class PermanentInventoryPanel extends AbstractInventoryPanel {
 		if (Global.DEBUG)
 			Global.log(Tags.INVENTORY, "Selected: " + selected.toString(), false);
 
-		final MenusManager<?> mm = game.getMenusManager();
-		mm.closeAnyMenu();
-
-		mm.openItemActionPanel(game.getPlayerService().getPlayers(false).get(0), selected.item, false);
+		clickedItem(selected.item);
 	}
 
 	/**

@@ -15,6 +15,7 @@ import com.hgames.core.item.Item.ItemKind;
 import com.hgames.core.item.bomb.Bomb;
 import com.hgames.core.panel.InventoryPanel;
 import com.hgames.gdx.closed.GDXGame;
+import com.hgames.gdx.closed.MenusManager;
 import com.hgames.lib.Arrays;
 import com.hgames.rhogue.Tags;
 
@@ -113,6 +114,14 @@ public abstract class AbstractInventoryPanel extends Actor implements InventoryP
 			return i.equals(phantom);
 		}
 		throw Utils.newUnmatchedISE(iik);
+	}
+
+	protected void clickedItem(/* @Nullable */ Item item) {
+		if (item != null) {
+			final MenusManager<?> mm = game.getMenusManager();
+			mm.closeAnyMenu();
+			mm.openItemActionPanel(game.getPlayerService().getPlayers(false).get(0), item, false);
+		}
 	}
 
 	/**

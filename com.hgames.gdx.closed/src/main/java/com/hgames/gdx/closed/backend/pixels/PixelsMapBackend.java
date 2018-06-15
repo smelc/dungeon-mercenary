@@ -37,6 +37,8 @@ public final class PixelsMapBackend extends AbstractMapBackend<Color> {
 	private Group mapGroup;
 	private final TileToTextureRegion tile2TextureRegion;
 
+	public static final float DEFAUT_ALPHA = -1f;
+
 	private static final boolean debug_grass_neighbor_bits = false;
 	private static final boolean debug_wall_neighbor_bits = false;
 
@@ -64,27 +66,38 @@ public final class PixelsMapBackend extends AbstractMapBackend<Color> {
 	}
 
 	public void drawStack(Batch batch, TileStack stack, float xdrawn, float ydrawn) {
+		drawStack(batch, stack, xdrawn, ydrawn, DEFAUT_ALPHA);
+	}
+
+	/**
+	 * @param alpha_
+	 *            The alpha to use or anything negative to use a default.
+	 */
+	public void drawStack(Batch batch, TileStack stack, float xdrawn, float ydrawn, float alpha) {
 		final int sz = stack.size();
 		final IPixelsTheme theme = getPixelsTheme();
-		final SizeManager szm = game.getSizeManager();
 		for (int i = 0; i < sz; i++) {
 			final Tile tile = stack.get(i);
-			drawTile(batch, tile, theme, xdrawn, ydrawn, false, szm);
+			drawTile(batch, tile, theme, xdrawn, ydrawn, alpha);
 		}
+	}
+
+	public void drawTile(Batch batch, Tile tile_, /* @Nullable */ IPixelsTheme theme_, float xdrawn, float ydrawn) {
+		drawTile(batch, tile_, theme_, xdrawn, ydrawn, DEFAUT_ALPHA);
 	}
 
 	/**
 	 * @param batch
 	 * @param tile_
-	 * @param theme
-	 *            To give if at hand, otherwise obtained internally.
 	 * @param xdrawn
 	 * @param ydrawn
-	 * @param debugNeighborsBits
-	 * @param sizeManager
+	 * @param alpha_
+	 *            The alpha to use or anything negative to use a default.
+	 * @param theme
+	 *            To give if at hand, otherwise obtained internally.
 	 */
 	public void drawTile(Batch batch, Tile tile_, /* @Nullable */ IPixelsTheme theme_, float xdrawn, float ydrawn,
-			boolean debugNeighborsBits, SizeManager sizeManager) {
+			float alpha_) {
 		if (tile_ == null) {
 			assert false;
 			return;
@@ -95,11 +108,12 @@ public final class PixelsMapBackend extends AbstractMapBackend<Color> {
 			assert theme != null;
 			tile = theme == null ? tile_ : theme.interpret(tile_);
 		}
-		final float alpha = debugNeighborsBits ? 0.5f : tile.alpha();
+		final float alpha = alpha_ < 0 ? tile.alpha() : alpha_;
 		final boolean achange = alpha != 1f;
 		if (achange)
 			batch.setColor(1, 1, 1, alpha);
 		final TextureRegion region = tile2TextureRegion.getTextureRegion(tile);
+		final SizeManager sizeManager = game.getSizeManager();
 		batch.draw(region, xdrawn, ydrawn, sizeManager.cellPixelsWidth, sizeManager.cellPixelsHeight);
 		if (achange)
 			batch.setColor(1, 1, 1, 1);
@@ -261,7 +275,7 @@ public final class PixelsMapBackend extends AbstractMapBackend<Color> {
 				assert 0 <= xdrawn;
 				final float ydrawn = ytop - (y * tileHeight) - tileHeight;
 				for (int i = 0; i < sz; i++) {
-					drawTile(batch, stack.get(i), theme, xdrawn, ydrawn, debugNeighborsBits, sizeManager);
+					drawTile(batch, stack.get(i), theme, xdrawn, ydrawn, debugNeighborsBits ? 0.5f : DEFAUT_ALPHA);
 				}
 				if (debugNeighborsBits)
 					debugNeighbors(batch, tileHeight, x, y, ytop, xdrawn, ydrawn, debug_grass_neighbor_bits,
