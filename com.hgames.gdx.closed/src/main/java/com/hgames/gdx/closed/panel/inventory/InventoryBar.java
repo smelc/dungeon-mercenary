@@ -2,7 +2,9 @@ package com.hgames.gdx.closed.panel.inventory;
 
 import java.util.ArrayList;
 import java.util.EnumMap;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 
 import com.badlogic.gdx.graphics.Color;
@@ -13,11 +15,11 @@ import com.badlogic.gdx.math.MathUtils;
 import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.scenes.scene2d.Actor;
 import com.badlogic.gdx.scenes.scene2d.InputEvent;
+import com.badlogic.gdx.scenes.scene2d.actions.ColorAction;
 import com.badlogic.gdx.scenes.scene2d.actions.TemporalAction;
 import com.badlogic.gdx.scenes.scene2d.ui.ScrollPane;
 import com.badlogic.gdx.scenes.scene2d.utils.ClickListener;
 import com.badlogic.gdx.utils.Align;
-import com.badlogic.gdx.utils.Array;
 import com.hgames.core.Global;
 import com.hgames.core.SizeManager;
 import com.hgames.core.backend.tiles.StandaloneTileMachine;
@@ -49,11 +51,13 @@ import com.hgames.rhogue.Tags;
 public final class InventoryBar extends AbstractInventoryPanel implements InventoryBarWrapper {
 
 	protected final Texture borders;
+	/** Spells for which cooldown just finished */
+	protected /* @Nullable */ Map<Spell, CoolupAction> coolups;
 	protected final List<ToDraw> drawn;
-	protected boolean needScrollPane;
 
+	protected boolean needScrollPane;
 	protected int phantomPosition = -1;
-	protected /* @Nullable */ Array<PopAction> pops;
+	protected /* @Nullable */ List<PopAction> pops;
 
 	protected final float scrollPaneWidth;
 	/** Whether to show decorations on the left and right. */
@@ -71,10 +75,10 @@ public final class InventoryBar extends AbstractInventoryPanel implements Invent
 	private final int xoffset = 2;
 
 	private final int yoffset = 2;
+
 	private static final boolean DEBUG = true;
-
+	private static final float ANIM_DURATION = 1f;
 	private static final int DECO_LEFT_SIZE = 2;
-
 	private static final int DECO_RIGHT_SIZE = DECO_LEFT_SIZE;
 
 	protected InventoryBar(GDXGame<?> game, IAnimate animate) {
@@ -153,7 +157,16 @@ public final class InventoryBar extends AbstractInventoryPanel implements Invent
 
 	@Override
 	public void addSpellCooldownEndAnimation(Spell spell) {
-		addPopIfAbsent(spell, true);
+		if (coolups == null)
+			coolups = new HashMap<Spell, CoolupAction>();
+		TemporalAction action = coolups.get(spell);
+		if (action == null) {
+			final CoolupAction a = new CoolupAction(spell);
+			a.setEndColor(Color.RED);
+			coolups.put(spell, a);
+			addAction(a);
+		} else
+			action.restart();
 	}
 
 	@Override
@@ -213,7 +226,7 @@ public final class InventoryBar extends AbstractInventoryPanel implements Invent
 
 	@Override
 	public boolean isActing() {
-		return needScrollPane;
+		return needScrollPane || hasActions();
 	}
 
 	public boolean needScrollPane() {
@@ -296,8 +309,10 @@ public final class InventoryBar extends AbstractInventoryPanel implements Invent
 
 	private void addPopIfAbsent(Item item, boolean upOrDown) {
 		if (pops == null)
-			pops = new Array<PopAction>();
-		for (PopAction action : pops.items) {
+			pops = new ArrayList<PopAction>();
+		final int sz = pops.size();
+		for (int i = 0; i < sz; i++) {
+			final PopAction action = pops.get(i);
 			if (action.upOrDown == upOrDown && Item.Util.fuzzyMatch(item, action.item)) {
 				action.restart();
 				return;
@@ -337,9 +352,17 @@ public final class InventoryBar extends AbstractInventoryPanel implements Invent
 					itemFont.draw(batch, str, x, y);
 				} else {
 					tileMachine.pushItem(td.item);
+					final float coolup = getCoolup(td.item);
+					Color save = null;
+					if (coolup != -1f) {
+						save = batch.getColor();
+						batch.setColor(coolup, 0f, 0f, 1f);
+					}
 					final PixelsMapBackend backend = (PixelsMapBackend) game.getMapBackend();
 					backend.drawStack(batch, tileMachine.getStack(), x, y, getAlphaFromPopAction(td.item));
 					tileMachine.clear();
+					if (save != null)
+						batch.setColor(save);
 					// if (DEBUG)
 					// Global.infoLog(Tags.UI, "Drawing " + tile + " at " + x + "," + y);
 				}
@@ -442,6 +465,14 @@ public final class InventoryBar extends AbstractInventoryPanel implements Invent
 		return PixelsMapBackend.DEFAUT_ALPHA;
 	}
 
+	private float getCoolup(Item item) {
+		if (!(item instanceof Spell) || coolups == null)
+			return -1f;
+		final Spell spell = (Spell) item;
+		final CoolupAction action = coolups.get(spell);
+		return action == null ? -1f : action.percent;
+	}
+
 	/**
 	 * @return The number of items to draw. Stackable items are counted as stacked.
 	 */
@@ -504,6 +535,49 @@ public final class InventoryBar extends AbstractInventoryPanel implements Invent
 	/**
 	 * @author smelC
 	 *
+	 */
+	protected class CoolupAction extends ColorAction {
+
+		protected final Spell spell;
+		protected float percent;
+		protected final boolean go;
+
+		protected CoolupAction(Spell spell) {
+			this(spell, true);
+		}
+
+		private CoolupAction(Spell spell, boolean go) {
+			setDuration(ANIM_DURATION);
+			this.spell = spell;
+			this.go = go;
+		}
+
+		@Override
+		protected void update(float p) {
+			this.percent = p;
+		}
+
+		@Override
+		protected void end() {
+			final Map<Spell, CoolupAction> map = InventoryBar.this.coolups;
+			if (map != null) {
+				if (go) {
+					/* Add the end action */
+					final CoolupAction end = new CoolupAction(spell, false);
+					end.setColor(Color.WHITE);
+					end.setReverse(true);
+					map.put(spell, end);
+					InventoryBar.this.addAction(end);
+				} else
+					map.remove(spell);
+			}
+			super.end();
+		}
+
+	}
+
+	/**
+	 * @author smelC
 	 */
 	protected static class PopAction extends TemporalAction {
 
