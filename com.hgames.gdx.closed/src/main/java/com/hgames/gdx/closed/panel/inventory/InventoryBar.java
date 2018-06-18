@@ -2,9 +2,7 @@ package com.hgames.gdx.closed.panel.inventory;
 
 import java.util.ArrayList;
 import java.util.EnumMap;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 import java.util.Set;
 
 import com.badlogic.gdx.graphics.Color;
@@ -15,11 +13,9 @@ import com.badlogic.gdx.math.MathUtils;
 import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.scenes.scene2d.Actor;
 import com.badlogic.gdx.scenes.scene2d.InputEvent;
-import com.badlogic.gdx.scenes.scene2d.actions.ColorAction;
 import com.badlogic.gdx.scenes.scene2d.actions.TemporalAction;
 import com.badlogic.gdx.scenes.scene2d.ui.ScrollPane;
 import com.badlogic.gdx.scenes.scene2d.utils.ClickListener;
-import com.badlogic.gdx.utils.Align;
 import com.badlogic.gdx.utils.SnapshotArray;
 import com.hgames.core.Global;
 import com.hgames.core.SizeManager;
@@ -37,6 +33,7 @@ import com.hgames.core.item.inventory.IInventory.StackableItem;
 import com.hgames.core.item.potion.Potion;
 import com.hgames.core.item.spell.Spell;
 import com.hgames.gdx.GDXUtils;
+import com.hgames.gdx.actions.GDXActions;
 import com.hgames.gdx.closed.GDXGame;
 import com.hgames.gdx.closed.backend.pixels.PixelsMapBackend;
 import com.hgames.gdx.closed.backend.pixels.StandaloneTileActor;
@@ -53,8 +50,6 @@ import com.hgames.rhogue.Tags;
 public final class InventoryBar extends AbstractInventoryPanel implements InventoryBarWrapper {
 
 	protected final Texture borders;
-	/** Spells for which cooldown just finished */
-	protected /* @Nullable */ Map<Spell, CoolupAction> coolups;
 
 	protected boolean needScrollPane;
 	protected int phantomPosition = -1;
@@ -77,8 +72,8 @@ public final class InventoryBar extends AbstractInventoryPanel implements Invent
 
 	private final int yoffset = 2;
 
-	private static final boolean DEBUG = true;
 	private static final float ANIM_DURATION = 1f;
+	private static final boolean DEBUG = true;
 	private static final int DECO_LEFT_SIZE = 2;
 	private static final int DECO_RIGHT_SIZE = DECO_LEFT_SIZE;
 
@@ -104,13 +99,13 @@ public final class InventoryBar extends AbstractInventoryPanel implements Invent
 			this.slots = slts;
 		} else {
 			final int capacity = animate.getInventory().capacity();
-			width = (szm.cellPixelsWidth + xoffset) * capacity;
+			width = getSlotWidth() * capacity;
 			Global.infoLog(Tags.UI, "Full width of inventory bar: " + width + " pixel" + (width == 1 ? "" : "s"));
 			this.slots = Math.min(slts, capacity);
 		}
 
-		setSize(width, szm.cellPixelsHeight + yoffset);
-		this.scrollPaneWidth = slots * (szm.cellPixelsWidth + xoffset);
+		setSize(width, getSlotHeight());
+		this.scrollPaneWidth = slots * getSlotWidth();
 		this.needScrollPane = scrollPaneWidth < width;
 		Global.infoLog(Tags.UI, "Inventory bar " + (needScrollPane ? "needs" : "doesn't need") + " a scrollpane");
 		setPosition((szm.screenPixelsWidth - (needScrollPane ? scrollPaneWidth : width)) / 2,
@@ -125,8 +120,7 @@ public final class InventoryBar extends AbstractInventoryPanel implements Invent
 			public void clicked(InputEvent event, float x, float y) {
 				if (DEBUG)
 					Global.infoLog(Tags.UI, "Click on " + x + "," + y);
-				final int index = MathUtils
-						.floor(x / (InventoryBar.this.game.getSizeManager().cellPixelsWidth + xoffset));
+				final int index = MathUtils.floor(x / getSlotWidth());
 				if (DEBUG)
 					Global.infoLog(Tags.UI, "Item index: " + index);
 				final SnapshotArray<Actor> children = getChildren();
@@ -158,16 +152,11 @@ public final class InventoryBar extends AbstractInventoryPanel implements Invent
 
 	@Override
 	public void addSpellCooldownEndAnimation(Spell spell) {
-		if (coolups == null)
-			coolups = new HashMap<Spell, CoolupAction>();
-		TemporalAction action = coolups.get(spell);
-		if (action == null) {
-			final CoolupAction a = new CoolupAction(spell);
-			a.setEndColor(Color.RED);
-			coolups.put(spell, a);
-			addAction(a);
-		} else
-			action.restart();
+		final InventoryBarSlotActor actor = findActor(spell);
+		if (actor == null)
+			/* Weird */
+			return;
+		actor.addAction(GDXActions.tintAction(Color.RED, ANIM_DURATION));
 	}
 
 	@Override
@@ -178,13 +167,12 @@ public final class InventoryBar extends AbstractInventoryPanel implements Invent
 
 	@Override
 	public void draw(Batch batch, float parentAlpha) {
-		draw0(batch);
+		draw0(batch, parentAlpha);
 	}
 
 	@Override
 	public float getGdxPosition(Item item, boolean xOrY) {
 		if (xOrY) {
-			final SizeManager szm = game.getSizeManager();
 			/* Is the element visible ? */
 			final SnapshotArray<Actor> children = getChildren();
 			final int sz = children.size;
@@ -192,7 +180,7 @@ public final class InventoryBar extends AbstractInventoryPanel implements Invent
 				final InventoryBarSlotActor actor = (InventoryBarSlotActor) children.items[i];
 				if (actor != null && actor.toDraw.itemMatches(item)) {
 					/* Yes it is */
-					return i * (szm.cellPixelsWidth + xoffset);
+					return actor.getX();
 				}
 			}
 			/* Not found: We use the bar's center */
@@ -228,7 +216,13 @@ public final class InventoryBar extends AbstractInventoryPanel implements Invent
 
 	@Override
 	public boolean isActing() {
-		return needScrollPane || hasActions();
+		if (needScrollPane || hasActions())
+			return true;
+		for (Actor child : getChildren()) {
+			if (child.hasActions())
+				return true;
+		}
+		return false;
 	}
 
 	public boolean needScrollPane() {
@@ -241,11 +235,10 @@ public final class InventoryBar extends AbstractInventoryPanel implements Invent
 		if (item == null)
 			return false;
 		/* Compute the phantom position */
-		draw0(null);
+		draw0(null, 1f);
 		// assert 0 <= phantomPosition; <- nope
 		if (vec2 != null && 0 <= phantomPosition) {
-			final SizeManager szm = game.getSizeManager();
-			vec2.x = phantomPosition * (szm.cellPixelsWidth + xoffset);
+			vec2.x = phantomPosition * getSlotWidth();
 			assert vec2.y == 0;
 		}
 		return true;
@@ -265,7 +258,7 @@ public final class InventoryBar extends AbstractInventoryPanel implements Invent
 	 * @param batch
 	 *            null is given when computing the phantom's position
 	 */
-	protected void draw0(/* @Nullable */ Batch batch) {
+	protected void draw0(/* @Nullable */ Batch batch, float parentAlpha) {
 		phantomPosition = -1; /* reset value */
 
 		final Color save = batch == null ? null : batch.getColor();
@@ -291,7 +284,7 @@ public final class InventoryBar extends AbstractInventoryPanel implements Invent
 		if (batch != null) {
 			/* I tried drawing the inner first */
 			drawSlots(batch, true, true);
-			drawItems(batch);
+			super.draw(batch, parentAlpha);
 			/* then the border here, but to no avail */
 			batch.setColor(save);
 		}
@@ -315,6 +308,7 @@ public final class InventoryBar extends AbstractInventoryPanel implements Invent
 			actor = (InventoryBarSlotActor) children.items[childIndex];
 		} else {
 			actor = new InventoryBarSlotActor((PixelsMapBackend) game.getMapBackend(), tileMachine);
+			actor.setPosition(childIndex * getSlotWidth(), 0);
 			if (DEBUG)
 				Global.infoLog(Tags.UI, "Creating " + actor.getClass().getSimpleName() + " at index " + childIndex);
 			addActor(actor);
@@ -341,74 +335,19 @@ public final class InventoryBar extends AbstractInventoryPanel implements Invent
 	}
 
 	/**
-	 * Draw items atop the borders
-	 * 
-	 * @param batch
-	 */
-	private void drawItems(Batch batch) {
-		final boolean ascii = game.isBackendAsciiOrPixels();
-		final SizeManager szm = game.getSizeManager();
-
-		final SnapshotArray<Actor> children = getChildren();
-		final int sz = children.size;
-
-		final float basex = getXBase();
-		final float basey = getYBase() + szm.cellPixelsHeight;
-
-		for (int i = 0; i < sz; i++) {
-			final InventoryBarSlotActor actor = (InventoryBarSlotActor) children.items[i];
-			if (actor == null || actor.toDraw == null)
-				continue;
-			else {
-				final ToDraw td = actor.toDraw;
-				final int count = td.count;
-				final boolean isPhantom = isPhantom(td.item);
-				if (isPhantom && count == 1)
-					continue;
-				final float x = basex + (i * (szm.cellPixelsWidth)) + ((i + 1) * xoffset);
-				final float y = basey + (yoffset + 1);
-				if (ascii) {
-					final String str = String.valueOf(td.item.toDraw());
-					itemFont.draw(batch, str, x, y);
-				} else {
-					tileMachine.pushItem(td.item);
-					final float coolup = getCoolup(td.item);
-					Color save = null;
-					if (coolup != -1f) {
-						save = batch.getColor();
-						batch.setColor(coolup, 0f, 0f, 1f);
-					}
-					final PixelsMapBackend backend = (PixelsMapBackend) game.getMapBackend();
-					backend.drawStack(batch, tileMachine.getStack(), x, y, getAlphaFromPopAction(td.item));
-					tileMachine.clear();
-					if (save != null)
-						batch.setColor(save);
-					// if (DEBUG)
-					// Global.infoLog(Tags.UI, "Drawing " + tile + " at " + x + "," + y);
-				}
-				if (1 < td.count) {
-					final String str = String.valueOf(td.count - (isPhantom ? 1 : 0));
-					subscriptFont.draw(batch, str, x, y, str.length(), Align.bottomRight, false);
-				}
-			}
-		}
-	}
-
-	/**
-	 * Draw slots borders
+	 * Draw slots borders. This method cannot use the actors, since they are lazily
+	 * allocated, they may not cover all slots.
 	 * 
 	 * @param batch
 	 */
 	private void drawSlots(Batch batch, boolean border, boolean inside) {
-		final SizeManager szm = game.getSizeManager();
-
 		final Color save = batch.getColor();
 		final float basex = getXBase();
 		final float basey = getYBase();
 
 		for (int i = 0; i < slots; i++) {
-			final float width = szm.cellPixelsWidth + xoffset;
-			final float height = szm.cellPixelsHeight + yoffset;
+			final float width = getSlotWidth();
+			final float height = getSlotHeight();
 			final float x = basex + (i * width);
 			final float y = basey + height;
 			if (inside) {
@@ -484,22 +423,17 @@ public final class InventoryBar extends AbstractInventoryPanel implements Invent
 		}
 	}
 
-	private float getAlphaFromPopAction(Item item) {
-		if (pops == null)
-			return PixelsMapBackend.DEFAUT_ALPHA;
-		for (PopAction action : pops) {
-			if (Item.Util.fuzzyMatch(item, action.item))
-				return action.upOrDown ? 1 : action.percent;
+	private /* @Nullable */ InventoryBarSlotActor findActor(Item item) {
+		final SnapshotArray<Actor> children = getChildren();
+		for (int i = 0; i < children.size; i++) {
+			final InventoryBarSlotActor actor = (InventoryBarSlotActor) children.items[i];
+			if (actor == null || actor.toDraw == null)
+				continue;
+			if (actor.toDraw.itemMatches(item))
+				return actor;
 		}
-		return PixelsMapBackend.DEFAUT_ALPHA;
-	}
-
-	private float getCoolup(Item item) {
-		if (!(item instanceof Spell) || coolups == null)
-			return -1f;
-		final Spell spell = (Spell) item;
-		final CoolupAction action = coolups.get(spell);
-		return action == null ? -1f : action.percent;
+		/* Not found */
+		return null;
 	}
 
 	/**
@@ -533,15 +467,22 @@ public final class InventoryBar extends AbstractInventoryPanel implements Invent
 		return result;
 	}
 
+	private float getSlotHeight() {
+		return game.getSizeManager().cellPixelsHeight + yoffset;
+	}
+
+	private float getSlotWidth() {
+		return game.getSizeManager().cellPixelsWidth + xoffset;
+	}
+
 	private float getXBase() {
 		// -1: set debug to see why
 		return getX() - 1;
 	}
 
 	private float getYBase() {
-		final SizeManager szm = game.getSizeManager();
-		// - (yoffset + 1): set debug to see the need
-		return getY() - szm.cellPixelsHeight - (yoffset + 1);
+		// - 1: set debug to see the need
+		return getY() - getSlotHeight() - 1;
 	}
 
 	public static InventoryBarWrapper create(GDXGame<?> game, IAnimate animate) {
@@ -573,10 +514,6 @@ public final class InventoryBar extends AbstractInventoryPanel implements Invent
 			setDebug(DEBUG);
 		}
 
-		void setToDraw(/* @Nullable */ ToDraw toDraw) {
-			this.toDraw = toDraw;
-		}
-
 		@Override
 		public void draw(Batch batch, float parentAlpha) {
 			if (toDraw == null || toDraw.item == null)
@@ -591,47 +528,8 @@ public final class InventoryBar extends AbstractInventoryPanel implements Invent
 			return toDraw != null && toDraw.item != null;
 		}
 
-	}
-
-	/**
-	 * @author smelC
-	 */
-	protected class CoolupAction extends ColorAction {
-
-		protected final Spell spell;
-		protected float percent;
-		protected final boolean go;
-
-		protected CoolupAction(Spell spell) {
-			this(spell, true);
-		}
-
-		private CoolupAction(Spell spell, boolean go) {
-			setDuration(ANIM_DURATION);
-			this.spell = spell;
-			this.go = go;
-		}
-
-		@Override
-		protected void update(float p) {
-			this.percent = p;
-		}
-
-		@Override
-		protected void end() {
-			final Map<Spell, CoolupAction> map = InventoryBar.this.coolups;
-			if (map != null) {
-				if (go) {
-					/* Add the end action */
-					final CoolupAction end = new CoolupAction(spell, false);
-					end.setColor(Color.WHITE);
-					end.setReverse(true);
-					map.put(spell, end);
-					InventoryBar.this.addAction(end);
-				} else
-					map.remove(spell);
-			}
-			super.end();
+		void setToDraw(/* @Nullable */ ToDraw toDraw) {
+			this.toDraw = toDraw;
 		}
 
 	}
