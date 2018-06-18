@@ -1,9 +1,7 @@
 package com.hgames.gdx.closed.panel.inventory;
 
-import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.List;
-import java.util.Set;
 
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.Texture;
@@ -16,6 +14,7 @@ import com.badlogic.gdx.scenes.scene2d.InputEvent;
 import com.badlogic.gdx.scenes.scene2d.actions.TemporalAction;
 import com.badlogic.gdx.scenes.scene2d.ui.ScrollPane;
 import com.badlogic.gdx.scenes.scene2d.utils.ClickListener;
+import com.badlogic.gdx.utils.Align;
 import com.badlogic.gdx.utils.SnapshotArray;
 import com.hgames.core.Global;
 import com.hgames.core.SizeManager;
@@ -53,7 +52,6 @@ public final class InventoryBar extends AbstractInventoryPanel implements Invent
 
 	protected boolean needScrollPane;
 	protected int phantomPosition = -1;
-	protected /* @Nullable */ List<PopAction> pops;
 
 	protected final float scrollPaneWidth;
 	/** Whether to show decorations on the left and right. */
@@ -68,8 +66,8 @@ public final class InventoryBar extends AbstractInventoryPanel implements Invent
 	protected final StandaloneTileMachine tileMachine;
 
 	protected Actor topLevelActor;
-	private final int xoffset = 2;
 
+	private final int xoffset = 2;
 	private final int yoffset = 2;
 
 	private static final float ANIM_DURATION = 1f;
@@ -138,16 +136,20 @@ public final class InventoryBar extends AbstractInventoryPanel implements Invent
 
 	@Override
 	public void addRunicPopDown(RunicKind rk) {
-		addPopIfAbsent(IRunic.Util.getReadOnlyLevel1(rk), false);
+		/* Nothing done for the moment. In pixels game there are no runics */
+		// final InventoryBarSlotActor actor =
+		// findActor(IRunic.Util.getReadOnlyLevel1(rk));
+		// add some Action on the actor. It should likely go like this:
+		// if the runic has count 1 in the inventory, fade it out,
+		// with a shrinking red rectangle around the slot. If it will still
+		// have a > 1 count after the popdown, tint the count from x to x-1
+		// going to red, and then transition x-1 from red to white.
 	}
 
 	@Override
 	public void addRunicPopupAnimation(EnumMap<RunicKind, Integer> map) {
-		final Set<RunicKind> rks = map.keySet();
-		for (RunicKind rk : RunicKind.values()) {
-			if (rks.contains(rk))
-				addPopIfAbsent(IRunic.Util.getReadOnlyLevel1(rk), true);
-		}
+		/* Nothing done for the moment. In pixels game there are no runics */
+		// see addRunicPopDown. Instead of using red we would use green
 	}
 
 	@Override
@@ -317,21 +319,6 @@ public final class InventoryBar extends AbstractInventoryPanel implements Invent
 		actor.toDraw = td;
 		if (isPhantom(item))
 			phantomPosition = childIndex;
-	}
-
-	private void addPopIfAbsent(Item item, boolean upOrDown) {
-		if (pops == null)
-			pops = new ArrayList<PopAction>();
-		final int sz = pops.size();
-		for (int i = 0; i < sz; i++) {
-			final PopAction action = pops.get(i);
-			if (action.upOrDown == upOrDown && Item.Util.fuzzyMatch(item, action.item)) {
-				action.restart();
-				return;
-			}
-		}
-		/* Not found: add it */
-		pops.add(new PopAction(item, upOrDown));
 	}
 
 	/**
@@ -522,6 +509,14 @@ public final class InventoryBar extends AbstractInventoryPanel implements Invent
 			tileMachine.pushItem(toDraw.item);
 			super.draw(batch, parentAlpha);
 			tileMachine.clear();
+			if (1 < toDraw.count) {
+				final SizeManager szm = game.getSizeManager();
+				final BitmapFont font = game.gameScreen.getAssetManager().getSerifFont(szm.cellPixelsWidth / 2, false);
+				final String str = String.valueOf(toDraw.count);
+				final float lineHeight = font.getLineHeight();
+				font.draw(batch, str, (getX() + getSlotWidth()) - 1, lineHeight + 1, str.length(), Align.bottomRight,
+						false);
+			}
 		}
 
 		boolean hasItem() {
