@@ -635,7 +635,8 @@ public class StatusPanel extends Actor implements IStatusPanel {
 				putItem(batch, item, x, y, width, highlight);
 			else if (e.getRightPartKind() == RightPartKind.BOOKSHELF) {
 				final Bookshelf bs = (Bookshelf) e;
-				tileMachine.pushBookshelf(bs);
+				if (!ascii)
+					tileMachine.pushBookshelf(bs);
 				putSymOrTileAndText(batch, Constants.BOOKSHELF, hcc.getFGColor(bs), game.getMessages().aBookshelf(),
 						hcc.getWhite(), x, y, width, highlight);
 			}
@@ -673,14 +674,16 @@ public class StatusPanel extends Actor implements IStatusPanel {
 		}
 		case STATUE: {
 			final Statue statue = (Statue) e;
-			statue.pushTiles(tileMachine, pixelsDrawingConfig);
+			if (!ascii)
+				statue.pushTiles(tileMachine, pixelsDrawingConfig);
 			putSymOrTileAndText(batch, statue.getSymbol(), hcc.getFGColor(statue), game.getMessages().aStatue(statue),
 					hcc.getWhite(), x, y, width, highlight);
 			return;
 		}
 		case TEXT_NOTE: {
 			final TextNote tn = (TextNote) e;
-			tn.pushTiles(tileMachine, pixelsDrawingConfig);
+			if (!ascii)
+				tn.pushTiles(tileMachine, pixelsDrawingConfig);
 			putSymOrTileAndText(batch, tn.getSymbol(), hcc.getFGColor(tn), game.getMessages().aTextNote(tn),
 					hcc.getWhite(), x, y, width, highlight);
 			return;

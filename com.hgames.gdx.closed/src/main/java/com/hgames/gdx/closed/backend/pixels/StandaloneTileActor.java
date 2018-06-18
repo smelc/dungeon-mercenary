@@ -8,12 +8,12 @@ import com.hgames.core.backend.tiles.StandaloneTileMachine;
  * @author smelC
  *
  */
-final class StandaloneTileActor extends Actor {
+public class StandaloneTileActor extends Actor {
 
-	private final PixelsMapBackend pixelsMapBackend;
-	private final StandaloneTileMachine tileMachine;
+	protected final PixelsMapBackend pixelsMapBackend;
+	protected final StandaloneTileMachine tileMachine;
 
-	StandaloneTileActor(PixelsMapBackend pixelsMapBackend, StandaloneTileMachine tileMachine) {
+	public StandaloneTileActor(PixelsMapBackend pixelsMapBackend, StandaloneTileMachine tileMachine) {
 		this.pixelsMapBackend = pixelsMapBackend;
 		this.tileMachine = tileMachine;
 	}

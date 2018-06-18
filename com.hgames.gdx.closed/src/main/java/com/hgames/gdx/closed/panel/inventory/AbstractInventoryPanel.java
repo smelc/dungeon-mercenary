@@ -3,6 +3,7 @@ package com.hgames.gdx.closed.panel.inventory;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.scenes.scene2d.Actor;
+import com.badlogic.gdx.scenes.scene2d.Group;
 import com.badlogic.gdx.utils.Pool;
 import com.badlogic.gdx.utils.Pool.Poolable;
 import com.hgames.core.Global;
@@ -22,7 +23,7 @@ import com.hgames.rhogue.Tags;
 /**
  * @author smelC
  */
-public abstract class AbstractInventoryPanel extends Actor implements InventoryPanel {
+public abstract class AbstractInventoryPanel extends Group implements InventoryPanel {
 
 	/** The font with which to draw items */
 	public final BitmapFont itemFont;
