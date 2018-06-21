@@ -1355,12 +1355,12 @@ public final class EnglishMessages extends MessagesSkeleton {
 
 	@Override
 	public String firstKill() {
-		return "You've spilled the first blood.";
+		return briefs.firstKill();
 	}
 
 	@Override
 	public String fledTheDungeon() {
-		return "Fled the dungeon";
+		return briefs.fledTheDungeon();
 	}
 
 	@Override
@@ -1438,46 +1438,12 @@ public final class EnglishMessages extends MessagesSkeleton {
 
 	@Override
 	public IColoredString<IColor> getLooseText(int howItWent, int score) {
-		final IColoredString<IColor> result = IColoredString.Impl.create();
-		switch (howItWent) {
-		case -2:
-			break;
-		case -1:
-			result.append("It seems you need some training…", null);
-			break;
-		case 0:
-			result.append("Monsters will remember your name…", null);
-			break;
-		case 1:
-			result.append("Monsters will fear your kind for years to come, but the dungeon still beats you…", null);
-			break;
-		default:
-			Global.errLog(Tags.GAME, "Unexpected value in EnglishMessages.getLooseText: " + howItWent);
-			break;
-		}
-		if (!result.isEmpty())
-			result.append(" ");
-		result.append("Your final score is ", null);
-		result.appendInt(score, IDescriptions.Skeleton.POSITIVE);
-		result.append(".", null);
-		return result;
+		return briefs.getLooseText(howItWent, score);
 	}
 
 	@Override
 	public String getMenuName(ToggableMenu tm, boolean firstWord) {
-		switch (tm) {
-		case CAST:
-			return firstWord ? "Cast" : "cast";
-		case DROP:
-			return firstWord ? "Drop" : "drop";
-		case INVENTORY:
-			return firstWord ? "Inventory" : "inventory";
-		case QUAFF:
-			return firstWord ? "Quaff" : "quaff";
-		case THROW:
-			return firstWord ? "Throw" : "throw";
-		}
-		throw Utils.newUnmatchedISE(tm);
+		return briefs.getMenuName(tm, firstWord);
 	}
 
 	@Override
@@ -1509,25 +1475,17 @@ public final class EnglishMessages extends MessagesSkeleton {
 
 	@Override
 	public String hand(Hands hands) {
-		switch (hands) {
-		case BOTH:
-			return "in both hands";
-		case LEFT:
-			return "left hand";
-		case RIGHT:
-			return "right hand";
-		}
-		throw Exceptions.newUnmatchedISE(hands);
+		return briefs.hand(hands);
 	}
 
 	@Override
 	public String health() {
-		return "health";
+		return briefs.health();
 	}
 
 	@Override
 	public String help() {
-		return "Help";
+		return briefs.help();
 	}
 
 	@Override
@@ -1542,7 +1500,7 @@ public final class EnglishMessages extends MessagesSkeleton {
 
 	@Override
 	public String highScoresCannotBeLoaded() {
-		return "High Scores cannot be loaded :-(";
+		return briefs.highScoresCannotBeLoaded();
 	}
 
 	@Override
@@ -4548,20 +4506,6 @@ public final class EnglishMessages extends MessagesSkeleton {
 			return;
 		}
 		throw Utils.newUnmatchedISE(blocker.getKind());
-	}
-
-	private String difficulty(AchievementDifficulty difficulty) {
-		switch (difficulty) {
-		case BRONZE:
-			return "Bronze";
-		case SILVER:
-			return "Silver";
-		case GOLD:
-			return "Gold";
-		case PLATINUM:
-			return "Platinum";
-		}
-		throw Utils.newUnmatchedISE(difficulty);
 	}
 
 	private String getSimpleBoBNounPhrase(BombOrBarrel bob) {

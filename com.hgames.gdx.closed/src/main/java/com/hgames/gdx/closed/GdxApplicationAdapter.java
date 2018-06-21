@@ -5,6 +5,7 @@ import com.badlogic.gdx.ApplicationAdapter;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Graphics.DisplayMode;
 import com.badlogic.gdx.graphics.Color;
+import com.badlogic.gdx.utils.I18NBundle;
 import com.hgames.core.Global;
 import com.hgames.core.Utils;
 import com.hgames.core.color.HColorCenter;
@@ -48,6 +49,8 @@ public final class GdxApplicationAdapter extends ApplicationAdapter {
 	private float deltaSinceLastGameJoltPing = 0f;
 
 	public GdxApplicationAdapter(PlatformDependent<?> ipd, String[] commandLine) {
+		I18NBundle.setSimpleFormatter(true);
+
 		this.ipd = ipd;
 		final boolean asciiOrPixels = !Global.PIXELS;
 		this.assetManager = new HAssetManager(asciiOrPixels);

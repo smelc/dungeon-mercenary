@@ -4,6 +4,7 @@ import java.util.EnumSet;
 import java.util.List;
 
 import com.badlogic.gdx.utils.I18NBundle;
+import com.hgames.core.Global;
 import com.hgames.core.Utils;
 import com.hgames.core.achievements.Achievement;
 import com.hgames.core.achievements.Achievement.AchievementDifficulty;
@@ -72,6 +73,7 @@ import com.hgames.core.title.HTitle;
 import com.hgames.core.ui.ToggableMenu;
 import com.hgames.lib.Exceptions;
 import com.hgames.lib.color.IColor;
+import com.hgames.rhogue.Tags;
 import com.hgames.rhogue.level.ILevelIdentifier;
 
 import squidpony.ColoredStringList;
@@ -535,72 +537,100 @@ public class BriefMessages implements IMessages {
 
 	@Override
 	public String fingerOfDeath(IAnimate caster, IAnimate dier) {
-		return "Finger of Death";
+		return bundle.get("finger_of_death");
 	}
 
 	@Override
 	public String firstKill() {
-		// TODO Auto-generated method stub
-		return null;
+		return bundle.get("first_kill");
 	}
 
 	@Override
 	public String fledTheDungeon() {
-		// TODO Auto-generated method stub
-		return null;
+		return bundle.get("fled_the_dungeon");
 	}
 
 	@Override
 	public String fooIsUnaffectedByBlah(IAnimate ae, RunicKind rk, Item item, IAnimate dealer) {
-		// TODO Auto-generated method stub
-		return null;
+		return bundle.get("Unaffected");
 	}
 
 	@Override
 	public String forgettingAllHisWoundsTheFooEntersARagingFury(IAnimate animate, boolean drinkOrSpill) {
-		// TODO Auto-generated method stub
-		return null;
+		return bundle.get("Infuriated");
 	}
 
 	@Override
 	public IClassesDescriptions getClassesDescriptions() {
-		// TODO Auto-generated method stub
+		// TODO
 		return null;
 	}
 
 	@Override
 	public IDescriptions getDescriptions() {
-		// TODO Auto-generated method stub
+		// TODO
 		return null;
 	}
 
 	@Override
 	public IHelp getHelp() {
-		// TODO Auto-generated method stub
+		// TODO
 		return null;
 	}
 
 	@Override
 	public IColoredString<IColor> getLooseText(int howItWent, int score) {
-		// TODO Auto-generated method stub
-		return null;
+		final IColoredString<IColor> result = IColoredString.Impl.create();
+		switch (howItWent) {
+		case -2:
+			break;
+		case -1:
+			result.append(bundle.get("you_need_some_training"));
+			break;
+		case 0:
+			result.append(bundle.get("monsters_will_remember_your_name"));
+			break;
+		case 1:
+			result.append(bundle.get("monsters_will_fear_you"));
+			break;
+		default:
+			Global.errLog(Tags.GAME,
+					"Unexpected value in " + getClass().getSimpleName() + "::getLooseText: " + howItWent);
+			break;
+		}
+		if (!result.isEmpty())
+			result.append(" ");
+		result.append(bundle.format("your_final_score_is",
+				IColoredString.Impl.create(String.valueOf(score), IDescriptions.Skeleton.POSITIVE)));
+		return result;
 	}
 
 	@Override
 	public String getMenuName(ToggableMenu tm, boolean firstWord) {
-		// TODO Auto-generated method stub
-		return null;
+		switch (tm) {
+		case CAST:
+			return bundle.get(firstWord ? "Cast" : "cast");
+		case DROP:
+			return bundle.get(firstWord ? "Drop" : "drop");
+		case INVENTORY:
+			return bundle.get(firstWord ? "Inventory" : "inventory");
+		case QUAFF:
+			return bundle.get(firstWord ? "Quaff" : "quaff");
+		case THROW:
+			return bundle.get(firstWord ? "Throw" : "throw");
+		}
+		throw Exceptions.newUnmatchedISE(tm);
 	}
 
 	@Override
 	public IMonstersPitch getMonstersPitch() {
-		// TODO Auto-generated method stub
+		// TODO
 		return null;
 	}
 
 	@Override
 	public ISuggestions getSuggestions() {
-		// TODO Auto-generated method stub
+		// TODO
 		return null;
 	}
 
@@ -611,44 +641,49 @@ public class BriefMessages implements IMessages {
 
 	@Override
 	public IColoredString<IColor> getWinText(int score) {
-		// TODO Auto-generated method stub
-		return null;
+		final IColoredString<IColor> result = IColoredString.Impl.<IColor>create();
+		result.append(bundle.get("return_to_your_village"), null);
+		result.append(bundle.format("your_final_score_is",
+				IColoredString.Impl.create(String.valueOf(score), IDescriptions.Skeleton.POSITIVE)));
+		return result;
 	}
 
 	@Override
 	public String hand(Hands hands) {
-		// TODO Auto-generated method stub
-		return null;
+		switch (hands) {
+		case BOTH:
+			return bundle.get("in_both_hands");
+		case LEFT:
+			return bundle.get("left_hand");
+		case RIGHT:
+			return bundle.get("right_hand");
+		}
+		throw Exceptions.newUnmatchedISE(hands);
 	}
 
 	@Override
 	public String health() {
-		// TODO Auto-generated method stub
-		return null;
+		return bundle.get("health");
 	}
 
 	@Override
 	public String help() {
-		// TODO Auto-generated method stub
-		return null;
+		return bundle.get("Help");
 	}
 
 	@Override
 	public String heresYourKillList(boolean plural) {
-		// TODO Auto-generated method stub
-		return null;
+		return bundle.get("your_kill_list");
 	}
 
 	@Override
 	public String highScores() {
-		// TODO Auto-generated method stub
-		return null;
+		return bundle.get("high_scores");
 	}
 
 	@Override
 	public String highScoresCannotBeLoaded() {
-		// TODO Auto-generated method stub
-		return null;
+		return bundle.get("high_scores_cannot_be_loaded");
 	}
 
 	@Override
