@@ -270,14 +270,13 @@ public final class GameMoveService<I extends ILevelIdentifier, T> implements IGa
 			/* This check is c1/c2 symmetric */
 			if (d.isDiagonal() && level.grid.isDiagonalMoveStaticallyPossible(c1.x, c1.y, d) != null) {
 				if (!dry) {
-					final IRNG detail = game.getDetailRNG();
 					if (a1.isPlayer() || a2.isPlayer())
 						/*
 						 * We do not use visibility, coz we don't want this message on a failed swap of
 						 * monsters, even if visible from players (because nothing will happen, as it's
 						 * failing).
 						 */
-						game.getMessageService().write(detail.getRandomElement(game.getMessages().bumpIntoWall()));
+						game.getMessageService().write(game.getMessages().bumpIntoWall(c1.translate(d)));
 				}
 				return false;
 			}
@@ -496,7 +495,11 @@ public final class GameMoveService<I extends ILevelIdentifier, T> implements IGa
 		}
 	}
 
-	TryMoveResult bumpIntoWall(IAnimate element, Wall wall, boolean dry) throws PlayerChangeLevelException {
+	/**
+	 * @param dest
+	 *            Where the wall is
+	 */
+	TryMoveResult bumpIntoWall(IAnimate element, Coord dest, Wall wall, boolean dry) throws PlayerChangeLevelException {
 		final Wall.WallKind ik = wall.getWallKind();
 		final boolean player = element.isPlayer();
 		final IMessageService ms = game.getMessageService();
@@ -509,7 +512,7 @@ public final class GameMoveService<I extends ILevelIdentifier, T> implements IGa
 					final IGameMenusManager mm = game.getMenusManager();
 					mm.openAltarMenu(element, altar);
 				} else {
-					ms.write(msgs.bumpIntoAltar(altar));
+					ms.write(msgs.bumpIntoAltar(dest, altar));
 					return TryMoveResult.NOT_CONSUMED;
 				}
 			}
@@ -619,7 +622,7 @@ public final class GameMoveService<I extends ILevelIdentifier, T> implements IGa
 			switch (stairKind) {
 			case ARCH:
 				if (player && !dry)
-					ms.write(game.getMessages().bumpIntoArch());
+					ms.write(game.getMessages().bumpIntoArch(dest));
 				return TryMoveResult.NOT_CONSUMED;
 			case ESCAPE: {
 				if (player) {
@@ -641,7 +644,7 @@ public final class GameMoveService<I extends ILevelIdentifier, T> implements IGa
 		case STATUE:
 			final Statue statue = (Statue) wall;
 			if (player && !dry)
-				ms.write(msgs.bumpIntoStatue(statue));
+				ms.write(msgs.bumpIntoStatue(dest, statue));
 			return TryMoveResult.NOT_CONSUMED;
 		case TEXT_NOTE:
 			final TextNote textNote = (TextNote) wall;

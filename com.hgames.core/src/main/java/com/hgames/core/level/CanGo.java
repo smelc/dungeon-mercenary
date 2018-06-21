@@ -319,7 +319,7 @@ class CanGo {
 						bumpedInto = mblocker == MoveBlocker.DIAGONAL ? null : w;
 					final Global global = game.getGlobal();
 					return new BumpInanimateMoveResolution(bumpedInto,
-							global.detailRNG.getRandomElement(global.messages.bumpIntoWall()), dest);
+							global.messages.bumpIntoWall(dest), dest);
 				}
 			}
 		}

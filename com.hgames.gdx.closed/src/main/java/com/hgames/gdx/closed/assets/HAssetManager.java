@@ -12,16 +12,20 @@ import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.graphics.g2d.Sprite;
 import com.badlogic.gdx.scenes.scene2d.utils.Drawable;
 import com.badlogic.gdx.scenes.scene2d.utils.SpriteDrawable;
+import com.badlogic.gdx.utils.I18NBundle;
 import com.badlogic.gdx.utils.Json;
 import com.hgames.core.Global;
 import com.hgames.core.TextureNameProvider;
 import com.hgames.core.TextureNameProvider.ScrollBarKind;
 import com.hgames.core.Utils;
+import com.hgames.core.messages.IMessages;
+import com.hgames.core.messages.Language;
 import com.hgames.core.persistent.ITextMapsInAssetsLoader;
 import com.hgames.gdx.Disposables;
 import com.hgames.gdx.GDXUtils;
 import com.hgames.gdx.closed.HPanelBuilder;
 import com.hgames.gdx.closed.backend.pixels.TileToTextureRegion;
+import com.hgames.gdx.closed.messages.BriefMessages;
 import com.hgames.rhogue.Tags;
 
 /**
@@ -50,6 +54,29 @@ public final class HAssetManager extends AssetManager implements ITextMapsInAsse
 		Disposables.safeDispose(panelbg);
 		if (tile2TextureRegion != null)
 			tile2TextureRegion.dispose();
+	}
+
+	public IMessages getBriefMessages(Language language) {
+		String suffix = null;
+		switch (language) {
+		case ENGLISH:
+			suffix = "";
+			break;
+		}
+		if (suffix == null) {
+			Global.errLog(Tags.MESSAGES,
+					"Unknown language when loading briefs: " + language + ". Using ENGLISH instead.");
+			return getBriefMessages(Language.ENGLISH);
+		} else {
+			String filename = "messages";
+			if (!suffix.isEmpty())
+				filename += "-" + suffix;
+			final String filepath = "i18n/" + filename;
+			Global.infoLog(Tags.MESSAGES, "About to load " + filepath);
+			load(filepath, I18NBundle.class);
+			finishLoading();
+			return new BriefMessages(get(filepath, I18NBundle.class));
+		}
 	}
 
 	@SuppressWarnings("unused")

@@ -133,7 +133,7 @@ public abstract class ItemSolver<I extends ILevelIdentifier, U, T extends Item> 
 			}
 		} else {
 			/* Cannot drop */
-			ms.write(msgs.cannotDrop(item, false));
+			ms.write(msgs.cannotDrop(aec, item, false));
 		}
 	}
 

@@ -11,8 +11,6 @@ import com.hgames.core.command.CommandParser;
 import com.hgames.core.command.DisjunctiveParser;
 import com.hgames.core.command.Parser;
 import com.hgames.core.item.ItemWithRunics.ItemWithRunicKind;
-import com.hgames.core.messages.english.EnglishMessages;
-import com.hgames.core.monster.MKind;
 import com.hgames.lib.Strings;
 import com.hgames.lib.sum.Sum;
 import com.hgames.manualgen.document.Document;
@@ -160,7 +158,6 @@ public class CommandModeManual extends Document {
 		output.append(lineSeparator());
 		output.append("This command accepts the following suffixes (i.e. after \":invoke\"):");
 		output.append(lineSeparator());
-		final EnglishMessages msgs = new EnglishMessages();
 		for (String completion : invoke.getCompletions()) {
 			output.append(lineSeparator());
 			output.append("* " + completion);
@@ -168,8 +165,7 @@ public class CommandModeManual extends Document {
 		output.append(lineSeparator());
 		output.append(lineSeparator());
 		output.append("The command can be suffixed with \"ally\" to invoke an ally, i.e. type "
-				+ cmd(":invoke " + CommandParser.presentMonsterKindInInvoke(msgs, MKind.LICH) + " ally")
-				+ " to invoke an ally lich.");
+				+ cmd(":invoke lich ally") + " to invoke an ally lich.");
 	}
 
 	private static String cmd(String s) {

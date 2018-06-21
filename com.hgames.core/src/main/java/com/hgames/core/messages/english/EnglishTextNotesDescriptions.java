@@ -35,7 +35,6 @@ public final class EnglishTextNotesDescriptions implements ITextNotesDescription
 						"Drumril the Dwarf, son of Krazum. He brought many monsters to the grave but ultimately met its maker while battling in this room.");
 				break;
 			case KOROF:
-				// FIXME CH Check spelling
 				result.addText(
 						"Korof, the last chief of the Northern tribes. Last of its group, he fought until its dying breath; but this battle was beyond his prowess, no matter what a great warrior he was.");
 				break;

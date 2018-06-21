@@ -65,7 +65,7 @@ public abstract class BombSolver<I extends ILevelIdentifier, T> extends Throwabl
 				 * Cannot drop where the player stands, hence not dropping. We don't want to
 				 * drop some undefined place around him (as we do for classical dropping).
 				 */
-				game.getMessageService().write(game.getMessages().cannotDrop(item, true));
+				game.getMessageService().write(game.getMessages().cannotDrop(where, item, true));
 				return;
 			case PLACED:
 				/* We're doing it! */

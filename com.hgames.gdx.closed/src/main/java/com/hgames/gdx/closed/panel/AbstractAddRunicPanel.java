@@ -12,6 +12,8 @@ import com.hgames.gdx.closed.GDXGame;
 import com.hgames.rhogue.Tags;
 import com.hgames.rhogue.level.ILevelIdentifier;
 
+import squidpony.squidmath.Coord;
+
 /**
  * Code that is shared among the two "add runics" panel (see subtypes).
  * 
@@ -58,9 +60,10 @@ public abstract class AbstractAddRunicPanel<I extends ILevelIdentifier> extends 
 		final boolean rmed = player.getInventory().removeOne(toRemove);
 		if (rmed) {
 			final IMessages msgs = game.getMessages();
-			game.getMessageService().write(msgs.aHazeCoalescesAround(item, anim));
+			final Coord where = player.toCoord();
+			game.getMessageService().write(msgs.aHazeCoalescesAround(where, item, anim));
 			game.getAnimationsPerformer().enqueueAnimation(IAnimation.Sequence.createNineSparks(player.getLevel(),
-					player.toCoord(), anim.getColor(), game.getDetailRNG(), false));
+					where, anim.getColor(), game.getDetailRNG(), false));
 			if (game.hasInventoryPanel())
 				game.getInventoryPanel().addRunicPopDown(toRemove);
 		} else

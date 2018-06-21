@@ -57,6 +57,7 @@ public interface IRunic extends Item {
 	 * @author smelC
 	 */
 	public static enum RunicKind {
+		/* Do not rename members, names are use in i18n */
 		/** The kind that just increases the damages */
 		VANILLA(new ImmutableIColor(255, 255, 255)),
 		/** The kind to slay dragons */

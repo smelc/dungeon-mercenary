@@ -137,10 +137,10 @@ public class EnglishMessagesTests {
 		System.out.println(msgs.thePotionLiquidSplahesTheWhat(Potion.TELEPATHY, tn, true));
 		System.out.println(msgs.thePotionLiquidSplahesTheWhat(Potion.HEALTH, tn, false));
 		System.out.println("---");
-		System.out.println(msgs.cracksAppearOnTheStatue(statue1, true));
-		System.out.println(msgs.cracksAppearOnTheStatue(statue1, false));
-		System.out.println(msgs.cracksAppearOnTheStatue(statue2, true));
-		System.out.println(msgs.cracksAppearOnTheStatue(statue2, false));
+		System.out.println(msgs.cracksAppearOnTheStatue(null, statue1, true));
+		System.out.println(msgs.cracksAppearOnTheStatue(null, statue1, false));
+		System.out.println(msgs.cracksAppearOnTheStatue(null, statue2, true));
+		System.out.println(msgs.cracksAppearOnTheStatue(null, statue2, false));
 		System.out.println("---");
 		System.out.println(msgs.asYouPickupTheTheOtherItemsVanish(null, 0));
 		System.out.println(msgs.asYouPickupTheTheOtherItemsVanish(null, 1));

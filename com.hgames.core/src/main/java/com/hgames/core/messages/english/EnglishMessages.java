@@ -95,8 +95,8 @@ import com.hgames.rhogue.level.ILevelIdentifier;
 import com.hgames.rhogue.level.IntegerLevelIdentifier;
 import com.hgames.rhogue.title.LinearTitle;
 
-import squidpony.ColoredStringList;
 import squidpony.panel.IColoredString;
+import squidpony.squidmath.Coord;
 
 /**
  * The first and only ? :-( implementation of {@link IMessages}.
@@ -105,6 +105,8 @@ import squidpony.panel.IColoredString;
  */
 public final class EnglishMessages extends MessagesSkeleton {
 
+	private final IMessages briefs;
+
 	private final IClassesDescriptions classesDescs;
 
 	private final IDescriptions descs;
@@ -112,9 +114,9 @@ public final class EnglishMessages extends MessagesSkeleton {
 	private final IMonstersPitch mPitchs;
 	private final ISuggestions suggestions;
 	private final ITextNotesDescriptions tnDescs;
-	private static final String[] bumpedIntoWall = { "The stone is cold.", "This wall looks thick." };
 
-	public EnglishMessages() {
+	public EnglishMessages(IMessages briefs) {
+		this.briefs = briefs;
 		this.descs = new EnglishDescriptions(this);
 		this.suggestions = new EnglishSuggestions(this);
 		this.help = new EnglishHelp(this);
@@ -155,121 +157,37 @@ public final class EnglishMessages extends MessagesSkeleton {
 
 	@Override
 	public String achievedOn() {
-		return "Achieved on";
+		return briefs.achievedOn();
 	}
 
 	@Override
 	public String achievementBrief(Achievement a) {
-		switch (a) {
-		case BARFLY:
-			return "Barfly";
-		case CHUCK_NORRIS:
-			return "Chuck Norris";
-		case DRAGON_SLAYER:
-			return "Dragon Slayer";
-		case DWARF_DOOR_KNOCK:
-			return "Dwarf Door Knock";
-		case FRODO:
-			return "Frodo";
-		case GIMLI:
-			return "Gimli";
-		case GKING_SLAYER:
-			return "Goblin King Slayer";
-		case GQUEEN_SLAYER:
-			return "Goblin Queen Slayer";
-		case ITS_A_TRAP:
-			return "It's a Trap!";
-		case PEASANT:
-			return "Peasant";
-		case PERMANENTLY_TELEPATHIC:
-			return "Permanently Telepathic";
-		case PURIFIER:
-			return "Purifier";
-		case REACH_DEPTH_2:
-		case REACH_DEPTH_3:
-		case REACH_DEPTH_4:
-		case REACH_DEPTH_5:
-		case REACH_DEPTH_6:
-		case REACH_DEPTH_7:
-		case REACH_DEPTH_8:
-		case REACH_DEPTH_9:
-		case REACH_DEPTH_10:
-		case REACH_DEPTH_11:
-		case REACH_DEPTH_12:
-		case REACH_DEPTH_13:
-		case REACH_DEPTH_14:
-			return difficulty(a.getDifficulty()) + " Mercenary " + a.depth();
-		case ROOKIE:
-			return "Rookie";
-		}
-		throw Utils.newUnmatchedISE(a);
+		return briefs.achievementBrief(a);
 	}
 
 	@Override
 	public String achievementDescription(Achievement a) {
-		switch (a) {
-		case BARFLY:
-			return "Drink a potion";
-		case CHUCK_NORRIS:
-			return "Kill a monster with your fists";
-		case DRAGON_SLAYER:
-			return "Kill an adult dragon";
-		case DWARF_DOOR_KNOCK:
-			return "Blow up a door with a dynamite bomb";
-		case FRODO:
-			return "Kill a spider";
-		case GKING_SLAYER:
-			return "Kill a goblin king";
-		case GQUEEN_SLAYER:
-			return "Kill a goblin queen";
-		case GIMLI:
-			return "Kill an " + presentMonsterKind(MKind.URUK_HAI);
-		case ITS_A_TRAP:
-			return "Kill a monster with a barrel's explosion";
-		case PEASANT:
-			return "Walk on grass";
-		case PERMANENTLY_TELEPATHIC:
-			return "Become permanently telepathic";
-		case PURIFIER:
-			return "Kill a lich";
-		case REACH_DEPTH_2:
-		case REACH_DEPTH_3:
-		case REACH_DEPTH_4:
-		case REACH_DEPTH_5:
-		case REACH_DEPTH_6:
-		case REACH_DEPTH_7:
-		case REACH_DEPTH_8:
-		case REACH_DEPTH_9:
-		case REACH_DEPTH_10:
-		case REACH_DEPTH_11:
-		case REACH_DEPTH_12:
-		case REACH_DEPTH_13:
-		case REACH_DEPTH_14:
-			return "Reach the dungeon's depth " + a.depth();
-		case ROOKIE:
-			return "Kill a monster";
-		}
-		throw Utils.newUnmatchedISE(a);
+		return briefs.achievementDescription(a);
 	}
 
 	@Override
 	public String achievements() {
-		return "Achievements";
+		return briefs.achievements();
 	}
 
 	@Override
 	public String achievements(AchievementDifficulty difficulty) {
-		return difficulty(difficulty) + " Achievements";
+		return briefs.achievements(difficulty);
 	}
 
 	@Override
 	public String achievementsCannotBeLoaded() {
-		return "Achievements cannot be loaded :-(";
+		return briefs.achievementsCannotBeLoaded();
 	}
 
 	@Override
 	public String activate() {
-		return "Activate";
+		return briefs.activate();
 	}
 
 	@Override
@@ -358,13 +276,13 @@ public final class EnglishMessages extends MessagesSkeleton {
 	}
 
 	@Override
-	public String aHazeCoalescesAround(Item item, RunicKind runic) {
+	public String aHazeCoalescesAround(Coord where, Item item, RunicKind runic) {
 		return "A " + colorOf(runic, true) + " haze coalesces around your " + getSimpleNounPhrase(item) + ".";
 	}
 
 	@Override
 	public String ally() {
-		return "ally";
+		return briefs.ally();
 	}
 
 	@Override
@@ -484,7 +402,7 @@ public final class EnglishMessages extends MessagesSkeleton {
 
 	@Override
 	public String attack() {
-		return "attack";
+		return briefs.attack();
 	}
 
 	@Override
@@ -603,11 +521,11 @@ public final class EnglishMessages extends MessagesSkeleton {
 
 	@Override
 	public String boostHeader() {
-		return "Boost:";
+		return briefs.boostHeader();
 	}
 
 	@Override
-	public String bumpIntoAltar(Altar a) {
+	public String bumpIntoAltar(Coord where, Altar a) {
 		if (a.isActive())
 			return "You feel a magical aura as you touch the altar.";
 		else
@@ -615,12 +533,12 @@ public final class EnglishMessages extends MessagesSkeleton {
 	}
 
 	@Override
-	public String bumpIntoArch() {
+	public String bumpIntoArch(Coord where) {
 		return "You have a bad feeling as you realize that the dungeon's door is firmly shut…";
 	}
 
 	@Override
-	public String bumpIntoStatue(Statue statue) {
+	public String bumpIntoStatue(Coord where, Statue statue) {
 		if (statue.canCrackEasily())
 			return "The statue is weirdly warm under the palm of your hand.";
 		else
@@ -634,31 +552,18 @@ public final class EnglishMessages extends MessagesSkeleton {
 			return tnDescs.describe(tnp);
 		} else {
 			/* Unreadable */
-			final ColoredStringList<IColor> result = ColoredStringList.<IColor>create();
-			switch (uexpl) {
-			case BURNT:
-				result.addText(
-						"This piece of parchment is so badly burnt that you can't read it. Only a few letters are visible.");
-				break;
-			case WET:
-				result.addText("So much liquid dripped on this piece of parchment that it is unreadable.");
-				break;
-			case COVERED_WITH_BLOOD:
-				result.addText("This parchment is covered in blood and gore. You cannot decipher a single line.");
-				break;
-			}
-			return result;
+			return briefs.bumpIntoTextNote(tnp, uexpl);
 		}
 	}
 
 	@Override
-	public String[] bumpIntoWall() {
-		return bumpedIntoWall;
+	public String bumpIntoWall(Coord where) {
+		return briefs.bumpIntoWall(where);
 	}
 
 	@Override
 	public String cancel() {
-		return "Cancel";
+		return briefs.cancel();
 	}
 
 	@Override
@@ -668,7 +573,7 @@ public final class EnglishMessages extends MessagesSkeleton {
 
 	@Override
 	public String cancelExploreMode() {
-		return "Cancel explore mode";
+		return briefs.cancelExploreMode();
 	}
 
 	@Override
@@ -678,23 +583,17 @@ public final class EnglishMessages extends MessagesSkeleton {
 
 	@Override
 	public String cannotActivateAltar(AltarKind ak) {
-		switch (ak) {
-		case WAR:
-			return "You need at least one offensive item to activate an altar of war.";
-		case CHAOS:
-			return "You need at least one equipped uncursed item to activate an altar of chaos.";
-		}
-		throw Utils.newUnmatchedISE(ak);
+		return briefs.cannotActivateAltar(ak);
 	}
 
 	@Override
-	public String cannotDrop(Item i, boolean rightHere) {
+	public String cannotDrop(Coord where, Item i, boolean rightHere) {
 		return "You cannot drop the " + en_presentItemKind(i) + (rightHere ? " right here" : "") + ".";
 	}
 
 	@Override
 	public String cannotGoGeneric() {
-		return "You cannot go to this location.";
+		return briefs.cannotGoGeneric();
 	}
 
 	@Override
@@ -719,6 +618,11 @@ public final class EnglishMessages extends MessagesSkeleton {
 	}
 
 	@Override
+	public void clearWhere() {
+		/* Nothing to do */
+	}
+
+	@Override
 	public String comesFromTheStair(IAnimate ae, boolean down) {
 		if (ae.isPlayer()) {
 			return ae.getName() + " comes " + (down ? "down" : "up") + " the stairs.";
@@ -730,11 +634,11 @@ public final class EnglishMessages extends MessagesSkeleton {
 
 	@Override
 	public String continue_() {
-		return "Continue";
+		return briefs.continue_();
 	}
 
 	@Override
-	public String cracksAppearOnTheStatue(Statue statue, boolean initial) {
+	public String cracksAppearOnTheStatue(Coord where, Statue statue, boolean initial) {
 		final StringBuilder result = new StringBuilder();
 		if (initial) {
 			result.append("A tiny fissure appears on the ");
@@ -984,7 +888,7 @@ public final class EnglishMessages extends MessagesSkeleton {
 
 	@Override
 	public String credits() {
-		return "Credits";
+		return briefs.credits();
 	}
 
 	@Override
@@ -994,7 +898,7 @@ public final class EnglishMessages extends MessagesSkeleton {
 
 	@Override
 	public String cursed() {
-		return "cursed";
+		return briefs.cursed();
 	}
 
 	@Override
@@ -1156,7 +1060,7 @@ public final class EnglishMessages extends MessagesSkeleton {
 
 	@Override
 	public String defense() {
-		return "defense";
+		return briefs.defense();
 	}
 
 	@Override
@@ -1188,7 +1092,7 @@ public final class EnglishMessages extends MessagesSkeleton {
 
 	@Override
 	public String description() {
-		return "Description";
+		return briefs.description();
 	}
 
 	@Override
@@ -1201,12 +1105,12 @@ public final class EnglishMessages extends MessagesSkeleton {
 
 	@Override
 	public String diveIntoTheDepthsQuestion() {
-		return "Are you sure you want to jump into the dark pit? You can't see the bottom…";
+		return briefs.diveIntoTheDepthsQuestion();
 	}
 
 	@Override
 	public String emptyInventory() {
-		return "Empty inventory";
+		return briefs.emptyInventory();
 	}
 
 	public String en_presentArmorKind(Armor.ArmorKind akind) {
@@ -1584,6 +1488,11 @@ public final class EnglishMessages extends MessagesSkeleton {
 	@Override
 	public ISuggestions getSuggestions() {
 		return suggestions;
+	}
+
+	@Override
+	public Coord getWhere() {
+		return null;
 	}
 
 	@Override
@@ -2101,11 +2010,6 @@ public final class EnglishMessages extends MessagesSkeleton {
 	}
 
 	@Override
-	public String presentMonsterKind(MKind mkind) {
-		return staticPresentMonsterKind(mkind);
-	}
-
-	@Override
 	public <I extends ILevelIdentifier> String presentLevelIdentifier(I levelID) {
 		if (levelID instanceof IntegerLevelIdentifier) {
 			final IntegerLevelIdentifier intID = (IntegerLevelIdentifier) levelID;
@@ -2114,6 +2018,11 @@ public final class EnglishMessages extends MessagesSkeleton {
 			Global.errLog(Tags.MESSAGES, "Unhandled " + ILevelIdentifier.class.getSimpleName() + ": " + levelID);
 			return levelID.toString();
 		}
+	}
+
+	@Override
+	public String presentMonsterKind(MKind mkind) {
+		return staticPresentMonsterKind(mkind);
 	}
 
 	@Override

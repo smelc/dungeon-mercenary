@@ -11,6 +11,7 @@ import com.hgames.core.monster.MKind;
  * @author smelC
  */
 public enum Achievement {
+	/* Do not rename members, names are use in i18n */
 	/** Drink a potion */
 	BARFLY,
 	/** The achievement to kill a monster with fists */
@@ -316,6 +317,7 @@ public enum Achievement {
 	 * @author smelC
 	 */
 	public enum AchievementDifficulty {
+		/* Do not rename members, names are use in i18n */
 		BRONZE, SILVER, GOLD, PLATINUM
 	}
 }

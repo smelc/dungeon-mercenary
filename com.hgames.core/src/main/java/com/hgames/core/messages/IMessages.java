@@ -66,6 +66,7 @@ import com.hgames.lib.color.IColor;
 import com.hgames.rhogue.level.ILevelIdentifier;
 
 import squidpony.panel.IColoredString;
+import squidpony.squidmath.Coord;
 
 /**
  * Text displayed to the user. Each implementation gives the messages in a
@@ -78,7 +79,13 @@ import squidpony.panel.IColoredString;
  */
 public interface IMessages extends com.hgames.rhogue.messages.IMessages {
 
-	public String aBarrel(BarrelKind barrelKind);
+	/** Callback stating that last {@link #getWhere()} value should be removed */
+	public void clearWhere();
+
+	/** @return Where to display the last message */
+	public /* @Nullable */ Coord getWhere();
+
+	public String aBarrel(BarrelKind bk);
 
 	public String aBookshelf();
 
@@ -119,13 +126,14 @@ public interface IMessages extends com.hgames.rhogue.messages.IMessages {
 	public String afraidOfYourSwingTheFooMustBackAway(IAnimate pushed);
 
 	/**
+	 * @param where TODO
 	 * @param item
 	 *            The item being enveloped in a haze.
 	 * @param runic
 	 *            The runic causing the haze, from which the color should be
 	 *            extracted.
 	 */
-	public String aHazeCoalescesAround(Item item, IRunic.RunicKind runic);
+	public String aHazeCoalescesAround(Coord where, Item item, IRunic.RunicKind runic);
 
 	public String ally();
 
@@ -178,16 +186,17 @@ public interface IMessages extends com.hgames.rhogue.messages.IMessages {
 
 	public String boostHeader();
 
-	public String bumpIntoAltar(Altar altar);
+	public String bumpIntoAltar(Coord where, Altar altar);
 
-	public String bumpIntoArch();
+	public String bumpIntoArch(Coord where);
 
-	public String bumpIntoStatue(Statue statue);
+	public String bumpIntoStatue(Coord where, Statue statue);
 
 	public List<IColoredString<IColor>> bumpIntoTextNote(TextNoteType tnp, /* @Nullable */ UnreadableExplanation uexpl);
 
-	/** @return Messages telling the user bumped into a wall. */
-	public String[] bumpIntoWall();
+	/** @param where TODO
+	 * @return Messages telling the user bumped into a wall. */
+	public String bumpIntoWall(Coord where);
 
 	public String cancel();
 
@@ -206,12 +215,13 @@ public interface IMessages extends com.hgames.rhogue.messages.IMessages {
 	public String cannotActivateAltar(Altar.AltarKind ak);
 
 	/**
-	 * @param ik
+	 * @param where TODO
 	 * @param rightHere
+	 * @param ik
 	 * @return A message of the form "You cannot drop {@code i.getItemKind()}", plus
 	 *         "right here" if {@code right here} is {@code true}.
 	 */
-	public String cannotDrop(Item i, boolean rightHere);
+	public String cannotDrop(Coord where, Item i, boolean rightHere);
 
 	/** @return A message telling that the player can't go to this location. */
 	public String cannotGoGeneric();
@@ -240,11 +250,12 @@ public interface IMessages extends com.hgames.rhogue.messages.IMessages {
 	public String continue_();
 
 	/**
+	 * @param where TODO
 	 * @param statue
 	 * @param initial
 	 *            Whether it's first turn where the statue is cracking.
 	 */
-	public String cracksAppearOnTheStatue(Statue statue, boolean initial);
+	public String cracksAppearOnTheStatue(Coord where, Statue statue, boolean initial);
 
 	/**
 	 * @param dealer

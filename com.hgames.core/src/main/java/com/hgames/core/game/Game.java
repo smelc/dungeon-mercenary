@@ -587,7 +587,7 @@ public abstract class Game<I extends ILevelIdentifier, T> extends IGame.Skeletal
 				return TryMoveResult.NOT_CONSUMED;
 			} else {
 				// 'move' can be true when Happens when dashing
-				final TryMoveResult result = moveService.bumpIntoWall(element, bimr.w, dry);
+				final TryMoveResult result = moveService.bumpIntoWall(element, bimr.dest, bimr.w, dry);
 				switch (result) {
 				case CONSUMED:
 				case UNSCHEDULE_ME:
@@ -600,7 +600,7 @@ public abstract class Game<I extends ILevelIdentifier, T> extends IGame.Skeletal
 		}
 		case BUMP_INANIMATE_FILLED_RACK: {
 			final BumpInanimateFilledRackMoveResolution bifrmr = (BumpInanimateFilledRackMoveResolution) imr;
-			return moveService.bumpIntoWall(element, bifrmr.wall, dry);
+			return moveService.bumpIntoWall(element, Coord.get(bifrmr.wall.x, bifrmr.wall.y), bifrmr.wall, dry);
 		}
 		case CAN_GO: {
 			if (!dry)

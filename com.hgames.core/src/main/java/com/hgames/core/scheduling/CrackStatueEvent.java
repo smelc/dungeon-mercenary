@@ -141,7 +141,7 @@ public final class CrackStatueEvent<I extends ILevelIdentifier, T> extends IEven
 		switch (trigger) {
 		case CELL_TRIGGER:
 			/* Nothing done */
-			ms.write(msgs.cracksAppearOnTheStatue(statue, initial));
+			ms.write(msgs.cracksAppearOnTheStatue(statue.toCoord(), statue, initial));
 			break;
 		case NEGATION:
 			ms.write(msgs.thePotionLiquidSplahesTheWhat(Potion.NEGATION, statue, initial));
