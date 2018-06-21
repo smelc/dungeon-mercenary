@@ -61,7 +61,7 @@ class CanGo {
 	 */
 	IMoveResolution canGo(Game<?, ?> game, IAnimate animate, Direction dir, /* @Nullable */ MoveOption moption,
 			boolean dry) {
-		final IMessages msgs = game.getGlobal().messages;
+		final IMessages msgs = game.getMessages();
 		final boolean player = animate.isPlayer();
 		int distance = 1;
 		{
@@ -317,9 +317,8 @@ class CanGo {
 						 * an impossible diagonal move.
 						 */
 						bumpedInto = mblocker == MoveBlocker.DIAGONAL ? null : w;
-					final Global global = game.getGlobal();
 					return new BumpInanimateMoveResolution(bumpedInto,
-							global.messages.bumpIntoWall(dest), dest);
+							game.getMessages().bumpIntoWall(dest), dest);
 				}
 			}
 		}

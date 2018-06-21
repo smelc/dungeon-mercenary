@@ -47,7 +47,7 @@ public final class TransmuteFirstPanel<I extends ILevelIdentifier> extends Stuff
 
 		addUnbindable(Constants.RUNIC);
 
-		final IMessages messages = game.getGlobal().messages;
+		final IMessages messages = game.getMessages();
 		final HColorCenter<Color> hcc = game.getColorCenter();
 		final ColoredStringList<Color> text = ColoredStringList.create();
 		final EnumSet<RunicKind> added = EnumSet.noneOf(RunicKind.class);

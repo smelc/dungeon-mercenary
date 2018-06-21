@@ -817,7 +817,7 @@ public class GameInputProcessor<I extends ILevelIdentifier> implements InputProc
 				}
 			};
 			final ColoredStringList<Color> text = ColoredStringList.create();
-			text.addText(game.getGlobal().messages.areYouSureYouWantToThrowCastOn(doer, (DistanceItem) source, target));
+			text.addText(game.getMessages().areYouSureYouWantToThrowCastOn(doer, (DistanceItem) source, target));
 			panel.init(false, text);
 			game.getMenusManager().openMenuAtMapTopWhat(panel, true, Direction.NONE);
 		} else {

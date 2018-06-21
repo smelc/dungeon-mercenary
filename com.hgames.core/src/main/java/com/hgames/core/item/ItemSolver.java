@@ -199,7 +199,7 @@ public abstract class ItemSolver<I extends ILevelIdentifier, U, T extends Item> 
 	 * This method closes all menu.
 	 */
 	protected void unequip() {
-		final IMessages msgs = game.getGlobal().messages;
+		final IMessages msgs = game.getMessages();
 		final IInventory inventory = ae.getInventory();
 		/*
 		 * In both cases, we need to redraw the map, because it is behind the inventory

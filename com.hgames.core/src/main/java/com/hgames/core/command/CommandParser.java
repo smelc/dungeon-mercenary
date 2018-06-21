@@ -53,11 +53,10 @@ public class CommandParser {
 	/** Parser for the :killall command, that makes you fall to the next level */
 	protected final Parser killAllParser;
 
-	public CommandParser(String text) {
+	public CommandParser(final EnglishMessages emsgs, String text) {
 		this.text = text;
 		this.itemParsers = new ArrayList<Parser>();
 
-		final EnglishMessages emsgs = new EnglishMessages();
 		{
 			final GenericBoostedItemParser<RingKind> parser = new GenericBoostedItemParser<RingKind>(RingKind.values(),
 					true) {

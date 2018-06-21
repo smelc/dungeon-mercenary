@@ -3,7 +3,6 @@ package com.hgames.gdx.closed.screen;
 import java.util.List;
 
 import com.badlogic.gdx.graphics.Color;
-import com.hgames.core.messages.IMessages;
 import com.hgames.lib.collection.list.Lists;
 import com.hgames.rhogue.level.ILevelIdentifier;
 
@@ -19,7 +18,7 @@ public class CannotLoadAchievementsScreen<I extends ILevelIdentifier> extends Ti
 	}
 
 	@Override
-	protected List<IColoredString<Color>> buildButtonsText(IMessages msgs) {
+	protected List<IColoredString<Color>> buildButtonsText() {
 		final IColoredString<Color> ics = IColoredString.Impl
 				.<Color> create(msgs.achievementsCannotBeLoaded());
 		return Lists.newSingletonArrayList(ics);

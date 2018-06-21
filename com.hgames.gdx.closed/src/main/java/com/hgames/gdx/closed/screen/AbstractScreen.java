@@ -6,6 +6,9 @@ import com.badlogic.gdx.graphics.Color;
 import com.hgames.core.Global;
 import com.hgames.core.Utils;
 import com.hgames.core.color.HColorCenter;
+import com.hgames.core.messages.IMessages;
+import com.hgames.core.messages.Language;
+import com.hgames.core.messages.english.EnglishMessages;
 import com.hgames.core.persistent.HProperties;
 import com.hgames.core.persistent.HPropertiesKeys;
 import com.hgames.core.title.HTitle;
@@ -30,13 +33,14 @@ import squidpony.squidmath.Coord;
  */
 public abstract class AbstractScreen<I extends ILevelIdentifier, T extends Color> extends AbstractSquidScreen<T> {
 
-	private final IPlatformDependent<I> ipd;
-	private final HAssetManager assetManager;
-
 	protected final Global global;
 	protected final Color marginColor;
 
+	protected IMessages msgs;
+	private final HAssetManager assetManager;
 	private final HColorCenter<T> hcc;
+
+	private final IPlatformDependent<I> ipd;
 
 	public AbstractScreen(ScreenInput<I, T> si) {
 		super(new SquidScreenInput<T>(
@@ -46,17 +50,54 @@ public abstract class AbstractScreen<I extends ILevelIdentifier, T extends Color
 		this.assetManager = si.assetManager;
 		this.marginColor = colorCenter.get(30, 30, 30);
 		this.hcc = si.colorCenter;
-		this.global = new Global(new HPoolImpl(), PlatformDependent.getPreferredLanguage(ipd.getProperties()),
-				ipd.newRNG());
+		this.msgs = buildMessages(PlatformDependent.getPreferredLanguage(ipd.getProperties()),
+				ipd.getTitle().useBriefMessages());
+		this.global = new Global(new HPoolImpl(), ipd.newRNG());
 	}
 
-	public ScreenInput<I, T> toScreenInput() {
-		return new ScreenInput<I, T>(ipd, assetManager, sizeManager.toScreenSize(), sizeManager.cellWidth, hcc, ipb);
+	public IMessages buildMessages(Language language, boolean brief) {
+		/* Warning: this method is called from the constructor */
+		IMessages messages = null;
+		final IMessages briefs = assetManager.getBriefMessages(language);
+		switch (language) {
+		case ENGLISH:
+			messages = brief ? briefs : new EnglishMessages(briefs);
+			break;
+		}
+		if (messages == null) {
+			Global.errLog(Tags.MESSAGES, "Unhandled language: " + language + ". Defaulting to English.");
+			return buildMessages(Language.ENGLISH, brief);
+		} else
+			return messages;
 	}
 
-	public void setCellSize(int cellSize) {
-		this.sizeManager = new ScreenSizeManager(sizeManager.screenWidth, sizeManager.screenHeight, cellSize, cellSize);
-		sizeManager.log();
+	public HAssetManager getAssetManager() {
+		return assetManager;
+	}
+
+	public HColorCenter<T> getColorCenter() {
+		return hcc;
+	}
+
+	public IPlatformDependent<I> getIPlatformDependent() {
+		return ipd;
+	}
+
+	@Override
+	public final/* @Nullable */AbstractScreen<I, T> getNext() {
+		if (!disposed)
+			clearScreen();
+		/* else done in super.dispose() */
+		return resized ? getNextAfterResize() : getNext0();
+	}
+
+	@Override
+	public HPanelBuilder getPanelBuilder() {
+		return (HPanelBuilder) ipb;
+	}
+
+	public HTitle<I> getTitle() {
+		return ipd.getTitle();
 	}
 
 	/**
@@ -67,12 +108,13 @@ public abstract class AbstractScreen<I extends ILevelIdentifier, T extends Color
 	@Override
 	public abstract void render(float delta);
 
-	@Override
-	public final/* @Nullable */AbstractScreen<I, T> getNext() {
-		if (!disposed)
-			clearScreen();
-		/* else done in super.dispose() */
-		return resized ? getNextAfterResize() : getNext0();
+	public void setCellSize(int cellSize) {
+		this.sizeManager = new ScreenSizeManager(sizeManager.screenWidth, sizeManager.screenHeight, cellSize, cellSize);
+		sizeManager.log();
+	}
+
+	public void setMessages(Language language) {
+		this.msgs = buildMessages(language, ipd.getTitle().useBriefMessages());
 	}
 
 	/**
@@ -99,25 +141,8 @@ public abstract class AbstractScreen<I extends ILevelIdentifier, T extends Color
 		throw Utils.newUnmatchedISE(Gdx.app.getType());
 	}
 
-	@Override
-	public HPanelBuilder getPanelBuilder() {
-		return (HPanelBuilder) ipb;
-	}
-
-	public HAssetManager getAssetManager() {
-		return assetManager;
-	}
-
-	public HColorCenter<T> getColorCenter() {
-		return hcc;
-	}
-
-	public IPlatformDependent<I> getIPlatformDependent() {
-		return ipd;
-	}
-
-	public HTitle<I> getTitle() {
-		return ipd.getTitle();
+	public ScreenInput<I, T> toScreenInput() {
+		return new ScreenInput<I, T>(ipd, assetManager, sizeManager.toScreenSize(), sizeManager.cellWidth, hcc, ipb);
 	}
 
 	ScreenSizeManager getScreenSizeManager() {
@@ -173,14 +198,14 @@ public abstract class AbstractScreen<I extends ILevelIdentifier, T extends Color
 	 */
 	public static class ScreenInput<I extends ILevelIdentifier, T> {
 
-		public final IPlatformDependent<I> ipd;
 		public final HAssetManager assetManager;
-
-		public final Coord screenSize;
-		public final int mapCellSize;
-
 		public final HColorCenter<T> colorCenter;
+
 		public final IPanelBuilder hpb;
+		public final IPlatformDependent<I> ipd;
+
+		public final int mapCellSize;
+		public final Coord screenSize;
 
 		public ScreenInput(IPlatformDependent<I> ipd, HAssetManager assetManager, Coord screenSize, int mapCellSize,
 				HColorCenter<T> colorCenter, IPanelBuilder hpb) {

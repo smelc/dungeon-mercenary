@@ -1,4 +1,4 @@
-package com.hgames.core.tests;
+package com.hgames.gdx.closed.tests;
 
 import static com.hgames.core.gridelement.IMapCell.MapCellKind.CHASM;
 import static com.hgames.core.gridelement.IMapCell.MapCellKind.FLOOR;
@@ -15,12 +15,14 @@ import com.hgames.core.gridelement.wall.TextNote.PetrifiedAllyTextNote;
 import com.hgames.core.item.potion.Potion;
 import com.hgames.core.item.spell.Spell.BeamSpellKind;
 import com.hgames.core.item.spell.Spell.ProjectileSpellKind;
+import com.hgames.core.messages.Language;
 import com.hgames.core.messages.english.EnglishMessages;
 import com.hgames.core.monster.AI;
 import com.hgames.core.monster.AI.AIState;
 import com.hgames.core.monster.MKind;
 import com.hgames.core.monster.MonstersFactory;
 import com.hgames.core.team.Team;
+import com.hgames.gdx.closed.assets.HAssetManager;
 import com.hgames.rhogue.rng.DefaultRNG;
 
 import squidpony.squidmath.IRNG;
@@ -45,7 +47,8 @@ public class EnglishMessagesTests {
 		final AI ai = new AI(AIState.WANDERING);
 		final IAnimate p1 = new Animate(race, "célestin", MKind.PLAYER, 5, pteam, ai, null);
 		final IAnimate p2 = new Animate(race, "whoknows", MKind.PLAYER, 5, pteam, ai, null);
-		final EnglishMessages msgs = new EnglishMessages();
+		final HAssetManager assetManager = new HAssetManager(true);
+		final EnglishMessages msgs = new EnglishMessages(assetManager.getBriefMessages(Language.ENGLISH));
 		System.out.println(msgs.wavesHisHandsAndAProtectiveHazeCoalesesAround(sk, rd));
 		System.out.println(msgs.wavesHisHandsAndAProtectiveHazeCoalesesAround(sk, p1));
 		System.out.println(msgs.wavesHisHandsAndAProtectiveHazeCoalesesAround(p1, rd));

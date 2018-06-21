@@ -9,7 +9,9 @@ import com.hgames.core.item.IRunic.RunicKind;
 import com.hgames.core.item.inventory.IInventory;
 import com.hgames.core.item.weapon.Weapon;
 import com.hgames.core.level.Level;
+import com.hgames.core.messages.IMessages;
 import com.hgames.rhogue.Tags;
+import com.hgames.rhogue.game.IMessageService;
 import com.hgames.rhogue.level.ILevelIdentifier;
 
 /**
@@ -79,11 +81,13 @@ public abstract class AltarSolver<I extends ILevelIdentifier, U> extends StuffSo
 
 				level.deactivateAltar(global.detailRNG, item);
 
+				final IMessages msgs = game.getMessages();
+				final IMessageService ms = game.getMessageService();
+
 				if (warOrChaos)
-					game.getMessageService().write(global.messages
-							.youFeelThatYourWeaponAbsorbsYourVitalEnergy(((Weapon) iwr).getWeaponKind()));
+					ms.write(msgs.youFeelThatYourWeaponAbsorbsYourVitalEnergy(((Weapon) iwr).getWeaponKind()));
 				else
-					game.getMessageService().write(global.messages.yourFooMergesWithYourBody(novel));
+					ms.write(msgs.yourFooMergesWithYourBody(novel));
 
 				game.getMenusManager().closeAnyMenu();
 			} else {

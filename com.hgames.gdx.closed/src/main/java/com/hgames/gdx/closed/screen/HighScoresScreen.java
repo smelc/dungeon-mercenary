@@ -68,7 +68,7 @@ public class HighScoresScreen<I extends ILevelIdentifier> extends ScrollPaneScre
 		final Color highlight = hcc.getShortcutColor();
 
 		/* The title */
-		final Label diffTitle = new Label(global.messages.highScores(),
+		final Label diffTitle = new Label(msgs.highScores(),
 				new Label.LabelStyle(titleFont, highlight));
 		topLevel.addActor(diffTitle);
 		topLevel.addActor(allHS);
@@ -79,7 +79,7 @@ public class HighScoresScreen<I extends ILevelIdentifier> extends ScrollPaneScre
 		final List<HighScore> highScores = scores == null ? Collections.<HighScore> emptyList()
 				: scores.getHighScores();
 		if (highScores == null || highScores.isEmpty()) {
-			final Label noHS = new Label(global.messages.youDontHaveAnyHighScoreYet(),
+			final Label noHS = new Label(msgs.youDontHaveAnyHighScoreYet(),
 					new Label.LabelStyle(textFont, white));
 			allHS.addActor(noHS);
 		} else {
@@ -158,7 +158,7 @@ public class HighScoresScreen<I extends ILevelIdentifier> extends ScrollPaneScre
 			if (pieces.size() == 3) {
 				/* Looks like a date I generated */
 				try {
-					text.append(spacing + this.global.messages.achievedOn() + " 20" + String.valueOf(pieces.get(0))
+					text.append(spacing + msgs.achievedOn() + " 20" + String.valueOf(pieces.get(0))
 							+ "-" + pieces.get(1)
 							+ "-" + pieces.get(2), normal);
 				} catch (NumberFormatException exc) {

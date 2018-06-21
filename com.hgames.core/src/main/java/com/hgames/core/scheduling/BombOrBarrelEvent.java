@@ -449,12 +449,12 @@ public final class BombOrBarrelEvent<I extends ILevelIdentifier, T> extends IEve
 		ias.solve();
 		game.resolve(ias, true);
 
-		final Global glo = game.getGlobal();
-
 		switch (bombOrBarrel.getBombKind()) {
 		case DYNAMITE:
+			final IMessages msgs = game.getMessages();
+			final IMessageService ms = game.getMessageService();
 			for (IAnimate killed : ias.getKills())
-				game.getMessageService().write(glo.messages.theDynamitesBlowKills(killed));
+				ms.write(msgs.theDynamitesBlowKills(killed));
 			break;
 		case PARALYSIS:
 		case POISON:

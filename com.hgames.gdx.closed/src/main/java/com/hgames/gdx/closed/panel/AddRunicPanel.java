@@ -51,7 +51,7 @@ public class AddRunicPanel<I extends ILevelIdentifier> extends AbstractAddRunicP
 
 		final List<IColoredString<Color>> text = new ArrayList<IColoredString<Color>>(nbb);
 
-		final IMessages msgs = game.getGlobal().messages;
+		final IMessages msgs = game.getMessages();
 		{
 
 			/* Add header */

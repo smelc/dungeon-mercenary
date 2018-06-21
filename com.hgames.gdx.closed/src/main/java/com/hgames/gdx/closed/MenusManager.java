@@ -128,7 +128,7 @@ public class MenusManager<I extends ILevelIdentifier> implements IGameMenusManag
 		ctp.borderSize = 0;
 		final HColorCenter<Color> hcc = game.getColorCenter();
 		layoutFullScreenTextPanel(ctp,
-				hcc.translate(game.getGlobal().messages.getHelp().getHelp(game.getKeysInterpretation(), hcc)), true);
+				hcc.translate(game.getMessages().getHelp().getHelp(game.getKeysInterpretation(), hcc)), true);
 		final Actor actor = ctp.getActor();
 		actor.addListener(new InputListener() {
 
@@ -347,7 +347,7 @@ public class MenusManager<I extends ILevelIdentifier> implements IGameMenusManag
 		ctp.backgroundColor = hcc.getInventoryBackgroundColor();
 
 		final List<IColoredString<Color>> icss = new ArrayList<>(1);
-		final IColoredString<Color> ics = game.getGlobal().messages.youAchieved(hcc, a);
+		final IColoredString<Color> ics = game.getMessages().youAchieved(hcc, a);
 		/* We should not leave 'null', it doesn't fade */
 		ics.replaceColor(null, hcc.getWhite());
 		icss.add(ics);

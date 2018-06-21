@@ -39,7 +39,7 @@ public final class AltarPanel<I extends ILevelIdentifier> extends StuffPanel<I> 
 
 		final Color c = hcc.getInGameMenusDefaultTextColor();
 
-		final IMessages messages = game.getGlobal().messages;
+		final IMessages messages = game.getMessages();
 
 		/* Order must be consistent with 'selectedButton' */
 		final List<IColoredString<Color>> text = new ArrayList<>(3);
@@ -78,7 +78,7 @@ public final class AltarPanel<I extends ILevelIdentifier> extends StuffPanel<I> 
 		case 2:
 			/* Description */
 			DescriptionPanel.open(game,
-					new DescriptionPanel(game.getGlobal().messages.getDescriptions().describe(altar.ak), game) {
+					new DescriptionPanel(game.getMessages().getDescriptions().describe(altar.ak), game) {
 						@Override
 						protected void atClosing() {
 							final IGameMenusManager mm = game.getMenusManager();

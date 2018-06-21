@@ -7,7 +7,6 @@ import com.badlogic.gdx.graphics.Color;
 import com.hgames.core.Global;
 import com.hgames.core.achievements.AchievementsAndHighScoresCenter;
 import com.hgames.core.color.HColorCenter;
-import com.hgames.core.messages.IMessages;
 import com.hgames.core.persistent.Save;
 import com.hgames.gdx.closed.IPlatformDependent;
 import com.hgames.rhogue.Tags;
@@ -83,7 +82,7 @@ public class StartupScreen<I extends ILevelIdentifier> extends AbstractMenuScree
 	}
 
 	@Override
-	protected List<IColoredString<Color>> buildButtonsText(IMessages msgs) {
+	protected List<IColoredString<Color>> buildButtonsText() {
 		final List<IColoredString<Color>> result = new ArrayList<IColoredString<Color>>(3);
 		final HColorCenter<Color> hcc = getColorCenter();
 		final Color color = hcc.getInGameMenusDefaultTextColor();

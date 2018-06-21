@@ -26,7 +26,7 @@ public class DiveIntoTheDepthsQuestionPanel<I extends ILevelIdentifier> extends 
 		this.jumpingDir = dir;
 
 		final ColoredStringList<Color> textList = ColoredStringList.create();
-		textList.addText(game.getGlobal().messages.diveIntoTheDepthsQuestion());
+		textList.addText(game.getMessages().diveIntoTheDepthsQuestion());
 
 		init(false, textList);
 	}

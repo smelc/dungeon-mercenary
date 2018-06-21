@@ -1,4 +1,4 @@
-package com.hgames.core.tests;
+package com.hgames.gdx.closed.tests;
 
 import java.util.Collection;
 import java.util.Iterator;
@@ -7,6 +7,7 @@ import com.hgames.core.IRace;
 import com.hgames.core.gridelement.IAnimate;
 import com.hgames.core.gridelement.wall.Altar.AltarKind;
 import com.hgames.core.gridelement.wall.Statue;
+import com.hgames.core.messages.Language;
 import com.hgames.core.messages.english.EnglishDescriptions;
 import com.hgames.core.messages.english.EnglishMessages;
 import com.hgames.core.monster.AI.AIState;
@@ -15,6 +16,7 @@ import com.hgames.core.monster.MonstersFactory;
 import com.hgames.core.player.Class;
 import com.hgames.core.player.Players;
 import com.hgames.core.team.Team;
+import com.hgames.gdx.closed.assets.HAssetManager;
 import com.hgames.rhogue.rng.DefaultRNG;
 
 import squidpony.panel.IColoredString;
@@ -29,7 +31,8 @@ public class EnglishDescriptionsTest {
 	 * @param args
 	 */
 	public static void main(String[] args) {
-		final EnglishMessages msgs = new EnglishMessages();
+		final HAssetManager assetManager = new HAssetManager(true);
+		final EnglishMessages msgs = new EnglishMessages(assetManager.getBriefMessages(Language.ENGLISH));
 		final EnglishDescriptions descs = new EnglishDescriptions(msgs);
 		final IRNG stable = new DefaultRNG();
 		final MonstersFactory mf = MonstersFactory.get();

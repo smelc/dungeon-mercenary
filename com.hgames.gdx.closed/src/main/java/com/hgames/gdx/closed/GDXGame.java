@@ -56,6 +56,7 @@ import com.hgames.core.item.spell.Spell;
 import com.hgames.core.level.Level;
 import com.hgames.core.level.LevelUtils;
 import com.hgames.core.messages.IMessages;
+import com.hgames.core.messages.Language;
 import com.hgames.core.move.MoveOption;
 import com.hgames.core.panel.InventoryPanel;
 import com.hgames.core.persistent.HProperties;
@@ -349,8 +350,8 @@ public final class GDXGame<I extends ILevelIdentifier> extends Game<I, Color> {
 		final Level<I, Color> level = getCurrentLevel();
 		final String desc;
 		if (description == null)
-			desc = winOrLose.isWin() ? global.messages.escapedTheDungeon()
-					: global.messages.killedBy(winOrLose.getKiller(), level == null ? null : level.getIdentifier());
+			desc = winOrLose.isWin() ? msgs.escapedTheDungeon()
+					: msgs.killedBy(winOrLose.getKiller(), level == null ? null : level.getIdentifier());
 		else
 			desc = description;
 		return new HighScore.Impl(extras.getScore(), date[0] + "-" + date[1] + "-" + date[2], -1, -1, null, desc);
@@ -381,6 +382,11 @@ public final class GDXGame<I extends ILevelIdentifier> extends Game<I, Color> {
 	@Override
 	public MenusManager<I> getMenusManager() {
 		return menus;
+	}
+
+	@Override
+	public IMessages getMessages(Language language, boolean brief) {
+		return gameScreen.buildMessages(language, brief);
 	}
 
 	@Override
@@ -545,11 +551,10 @@ public final class GDXGame<I extends ILevelIdentifier> extends Game<I, Color> {
 				final I levelID = current.getIdentifier();
 				if (levelID instanceof IntegerLevelIdentifier) {
 					final IntegerLevelIdentifier intLevelID = (IntegerLevelIdentifier) levelID;
-					getMessageService().write(global.messages.welcomeBackToDepth(intLevelID.getDepth().intValue()));
+					getMessageService().write(msgs.welcomeBackToDepth(intLevelID.getDepth().intValue()));
 				}
 			}
 			if (startup) {
-				final IMessages msgs = global.messages;
 				getMessageService().write(msgs.depth(title, title.getFirst(), 0, false, false));
 				final String extraWelcome = msgs.welcome(current.levelKind);
 				if (extraWelcome != null)

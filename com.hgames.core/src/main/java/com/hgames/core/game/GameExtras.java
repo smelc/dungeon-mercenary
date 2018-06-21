@@ -24,6 +24,8 @@ import com.hgames.core.gridelement.IMapCell.MapCellKind;
 import com.hgames.core.item.Item;
 import com.hgames.core.item.spell.Spell;
 import com.hgames.core.level.Level;
+import com.hgames.core.messages.Language;
+import com.hgames.core.messages.english.EnglishMessages;
 import com.hgames.core.persistent.IPlatformHandler;
 import com.hgames.lib.color.Colors;
 import com.hgames.lib.color.IColor;
@@ -201,7 +203,8 @@ public final class GameExtras<T> {
 	}
 
 	private void handleCommandText(String text) {
-		final CommandParser parser = new CommandParser(text);
+		final EnglishMessages emsgs = (EnglishMessages) game.getMessages(Language.ENGLISH, false);
+		final CommandParser parser = new CommandParser(emsgs, text);
 		final Sum<Command, String> parsed = parser.parse();
 		final IColor color;
 		if (parsed.isLeft()) {

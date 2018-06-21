@@ -58,8 +58,6 @@ public class PrePlayerTurn<I extends ILevelIdentifier, T> {
 
 		final boolean monochromatic = player.getAttributes().hasEffect(EffectKind.MONOCHROMATISM);
 
-		final Global global = game.getGlobal();
-
 		fillCooldowning(player);
 
 		final IMessageService ms = game.getMessageService();
@@ -92,7 +90,7 @@ public class PrePlayerTurn<I extends ILevelIdentifier, T> {
 					assert spell != null;
 					if (spell.isReady()) {
 						assert !spell.isBlank();
-						game.getMessageService().write(global.messages.yourSpellIsReady(spell.getSpellKind()));
+						ms.write(msgs.yourSpellIsReady(spell.getSpellKind()));
 						final InventoryPanel pip = game.getInventoryPanel();
 						if (pip != null)
 							pip.addSpellCooldownEndAnimation(spell);
@@ -116,8 +114,7 @@ public class PrePlayerTurn<I extends ILevelIdentifier, T> {
 		if (hcc == null)
 			/* Should not happen */
 			return;
-		final Global global = game.getGlobal();
-		final ISuggestions suggestions = global.messages.getSuggestions();
+		final ISuggestions suggestions = game.getMessages().getSuggestions();
 		final ColoredStringList<T> text = new ColoredStringList<T>();
 		switch (s) {
 		case USE_DAGGER_SPECIAL_ATTACK: {

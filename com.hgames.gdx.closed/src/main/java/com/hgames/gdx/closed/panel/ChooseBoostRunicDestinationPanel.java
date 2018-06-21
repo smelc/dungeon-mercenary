@@ -47,7 +47,7 @@ public class ChooseBoostRunicDestinationPanel<I extends ILevelIdentifier> extend
 
 		final List<IColoredString<Color>> text = new ArrayList<IColoredString<Color>>(4);
 
-		final IMessages msgs = game.getGlobal().messages;
+		final IMessages msgs = game.getMessages();
 
 		int i = 0;
 

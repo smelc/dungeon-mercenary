@@ -133,8 +133,7 @@ public final class GameMoveService<I extends ILevelIdentifier, T> implements IGa
 		}
 
 		Global.infoLog(Tags.GAME, animate + " is falling from depth " + current.getIdentifier());
-		final Global global = game.getGlobal();
-		final IMessages messages = global.messages;
+		final IMessages messages = game.getMessages();
 		current.remove(game, animate, false, null, false);
 		final IGamePool<I, ?> gpool = game.getGamePool();
 		final ArrayList<I> nextDepths = gpool.obtainLevelIDList();
@@ -388,7 +387,6 @@ public final class GameMoveService<I extends ILevelIdentifier, T> implements IGa
 	TryMoveResult changeLevel_(final IAnimate element, final boolean down, final /* @Nullable */ Coord where,
 			final boolean crash, final int radiusFallback, final boolean forbidLockedRooms, boolean dry)
 			throws PlayerChangeLevelException {
-		final Global global = game.getGlobal();
 		final boolean player = element.isPlayer();
 		/* Location in current level */
 		final Coord c = element.toCoord();
@@ -401,7 +399,8 @@ public final class GameMoveService<I extends ILevelIdentifier, T> implements IGa
 				novel = getNextLevel(down, element, crash);
 			} catch (DeathByBeyondLastLevelException e) {
 				element.kill();
-				game.getMessageService().write(global.messages.youDieByFallingIntoTheAbyss(), Colors.MESSAGES_REDISH);
+				game.getMessageService().write(game.getMessages().youDieByFallingIntoTheAbyss(),
+						Colors.MESSAGES_REDISH);
 				return TryMoveResult.CONSUMED;
 			}
 			/* This call updates element's position */

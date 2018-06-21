@@ -4,7 +4,6 @@ import java.util.ArrayList;
 import java.util.List;
 
 import com.badlogic.gdx.graphics.Color;
-import com.hgames.core.messages.IMessages;
 import com.hgames.core.messages.Language;
 import com.hgames.core.persistent.HProperties;
 import com.hgames.core.persistent.HPropertiesKeys;
@@ -26,12 +25,12 @@ public class OptionScreen<I extends ILevelIdentifier> extends AbstractMenuScreen
 	}
 
 	@Override
-	protected List<IColoredString<Color>> buildButtonsText(IMessages msgs) {
+	protected List<IColoredString<Color>> buildButtonsText() {
 		/* Order is consistent with index in 'selectedButton' */
 		final Language[] languages = Language.values();
-		final List<IColoredString<Color>> result = new ArrayList<>(languages.length);
+		final List<IColoredString<Color>> result = new ArrayList<IColoredString<Color>>(languages.length);
 		for (Language l : languages)
-			result.add(IColoredString.Impl.<Color>create(global.messages.language(l), null));
+			result.add(IColoredString.Impl.<Color>create(msgs.language(l), null));
 		return result;
 	}
 
@@ -39,7 +38,7 @@ public class OptionScreen<I extends ILevelIdentifier> extends AbstractMenuScreen
 	protected void selectedButton(int idx) {
 		/* Index is consistent with order in 'buildButtonsText' */
 		final Language l = Language.values()[idx];
-		global.setLanguage(l);
+		setMessages(l);
 		final IPlatformDependent<I> ipd = getIPlatformDependent();
 		HProperties prefs = ipd.getProperties();
 		assert prefs != null;

@@ -20,7 +20,6 @@ import com.badlogic.gdx.utils.Align;
 import com.hgames.core.Global;
 import com.hgames.core.Utils;
 import com.hgames.core.color.HColorCenter;
-import com.hgames.core.messages.IMessages;
 import com.hgames.gdx.closed.AnywhereInputProcessor;
 import com.hgames.gdx.closed.HPanelBuilder;
 import com.hgames.gdx.closed.panel.ConcreteTextMenu;
@@ -89,7 +88,7 @@ public abstract class AbstractMenuScreen<I extends ILevelIdentifier> extends Abs
 		};
 		stage = buildStage();
 		// menu.bgColor = hcc.getDefaultBackgroundColor();
-		final List<IColoredString<Color>> buttonsText = buildButtonsText(global.messages);
+		final List<IColoredString<Color>> buttonsText = buildButtonsText();
 		menu.setButtons(buttonsText);
 		{
 			final int cellSize;
@@ -176,7 +175,7 @@ public abstract class AbstractMenuScreen<I extends ILevelIdentifier> extends Abs
 			menu.dispose();
 	}
 
-	protected abstract List<IColoredString<Color>> buildButtonsText(IMessages msgs);
+	protected abstract List<IColoredString<Color>> buildButtonsText();
 
 	/**
 	 * Callback done when Cancel is called in the menu (mouse right click)
@@ -238,7 +237,7 @@ public abstract class AbstractMenuScreen<I extends ILevelIdentifier> extends Abs
 		if (stage == null)
 			return;
 		stage.draw();
-		menu.drawHelpTip(stage.getBatch(), global.messages, true);
+		menu.drawHelpTip(stage.getBatch(), msgs, true);
 		menu.needsDrawing = false;
 	}
 

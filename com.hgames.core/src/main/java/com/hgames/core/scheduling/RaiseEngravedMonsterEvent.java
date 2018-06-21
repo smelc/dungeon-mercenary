@@ -81,7 +81,7 @@ public class RaiseEngravedMonsterEvent<I extends ILevelIdentifier, T> extends IE
 						continue;
 					if (c.equals(player.toCoord())) {
 						game.getMessageService()
-								.write(game.getGlobal().messages.youFeelThatSomethingIsMovingUnderground());
+								.write(game.getMessages().youFeelThatSomethingIsMovingUnderground());
 						return;
 					}
 				}
@@ -129,7 +129,7 @@ public class RaiseEngravedMonsterEvent<I extends ILevelIdentifier, T> extends IE
 						/* Record animation */
 						game.getAnimationsPerformer()
 								.enqueueAnimation(new IAnimation.Tint(level, done, hcc.toIColor(color), Boolean.FALSE));
-					game.getMessageService().write(game.getGlobal().messages.aFooArisesFromTheGround(below));
+					game.getMessageService().write(game.getMessages().aFooArisesFromTheGround(below));
 					break;
 				}
 			}

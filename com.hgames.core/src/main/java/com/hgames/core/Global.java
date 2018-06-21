@@ -1,12 +1,8 @@
 package com.hgames.core;
 
-import com.hgames.core.messages.IMessages;
-import com.hgames.core.messages.Language;
-import com.hgames.core.messages.english.EnglishMessages;
 import com.hgames.core.pool.HPool;
 import com.hgames.core.title.DMTitle;
 import com.hgames.core.title.HTitle;
-import com.hgames.rhogue.Tags;
 
 import squidpony.squidmath.IRNG;
 
@@ -23,8 +19,6 @@ import squidpony.squidmath.IRNG;
 public class Global {
 
 	public final HPool pool;
-
-	public IMessages messages;
 
 	/**
 	 * The RNG that doesn't matter for stability. It is nevertheless used to resolve
@@ -87,31 +81,9 @@ public class Global {
 	 * 
 	 * <b>There should be at most one living instance at all times.</b>
 	 */
-	public Global(HPool pool, Language l, IRNG detailRng) {
+	public Global(HPool pool, IRNG detailRng) {
 		this.pool = pool;
 		this.detailRNG = detailRng;
-
-		setLanguage(l);
-	}
-
-	/**
-	 * If you're calling this method, you should also likely store the corresponding
-	 * preference.
-	 * 
-	 * @param l
-	 */
-	public void setLanguage(Language l) {
-		/* The default */
-		switch (l) {
-		case ENGLISH:
-			this.messages = new EnglishMessages();
-			break;
-		// case GERMAN:
-		// this.messages = new GermanMessages();
-		// break;
-		}
-
-		log(Tags.INFOS, "Set language to " + l.name(), false);
 	}
 
 	public HPool getPool() {

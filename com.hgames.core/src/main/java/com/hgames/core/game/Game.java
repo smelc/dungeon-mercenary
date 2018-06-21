@@ -60,6 +60,7 @@ import com.hgames.core.level.Level.ReinitLevelInput;
 import com.hgames.core.level.LevelGenerator;
 import com.hgames.core.level.LevelUtils;
 import com.hgames.core.level.PlacementFallbackStrategies;
+import com.hgames.core.messages.IMessages;
 import com.hgames.core.monster.AI;
 import com.hgames.core.monster.MKind;
 import com.hgames.core.move.BumpAnimateMoveResolution;
@@ -150,7 +151,7 @@ public abstract class Game<I extends ILevelIdentifier, T> extends IGame.Skeletal
 	 * @throws UnbuildableLevel
 	 */
 	protected Game(GameInput<I, T> gi, /* @Nullable */Save<I, T> save) throws UnbuildableLevel {
-		super(gi.title, save == null ? new Scheduler() : save.scheduler, gi.stable, gi.players,
+		super(gi.title, save == null ? new Scheduler() : save.scheduler, gi.msgs, gi.stable, gi.players,
 				save == null ? null : save.pstates);
 
 		this.ac = gi.ac;
@@ -390,14 +391,13 @@ public abstract class Game<I extends ILevelIdentifier, T> extends IGame.Skeletal
 			/* Effectively pick up */
 			final InventoryAddResult iar = inventory.add(item);
 			if (writePickup)
-				getMessageService().write(iar.equipped() ? global.messages.youEquip(item, iar.toHands())
-						: global.messages.youPickup(item));
+				getMessageService().write(iar.equipped() ? msgs.youEquip(item, iar.toHands()) : msgs.youPickup(item));
 			return true;
 		} else {
 			final boolean atMax = inventory.atMax(ik);
 			if (player)
 				getMessageService().write(
-						global.messages.cannotPickup(inventory.hasGlobalSizeBound() ? null : item, atMax ? 2 : 0));
+						msgs.cannotPickup(inventory.hasGlobalSizeBound() ? null : item, atMax ? 2 : 0));
 			return false;
 		}
 	}
@@ -807,7 +807,7 @@ public abstract class Game<I extends ILevelIdentifier, T> extends IGame.Skeletal
 				final IAnimate walker = (IAnimate) rpe;
 				if (walker.getMonsterKind() == MKind.WHITE_GHOST && player.hasAttributes()
 						&& !player.getAttributes().seenWhiteGhost) {
-					getMessageService().write(global.messages.theGhostWandersSilently());
+					getMessageService().write(getMessages().theGhostWandersSilently());
 					player.getAttributes().seenWhiteGhost |= true;
 				}
 				add |= true;
@@ -943,7 +943,7 @@ public abstract class Game<I extends ILevelIdentifier, T> extends IGame.Skeletal
 							eventHandler.fiddle(this, current, barrelc, bnc.bk, null);
 							break;
 						}
-						getMessageService().write(global.messages.theWhatFallsIntoTheChasm(bnc, false));
+						getMessageService().write(msgs.theWhatFallsIntoTheChasm(bnc, false));
 						break;
 					case FLOOR:
 						((IMapCell.Floor) destSGE).setBarrelKind(sbk);
@@ -1019,7 +1019,7 @@ public abstract class Game<I extends ILevelIdentifier, T> extends IGame.Skeletal
 					pst.addToKillList(killedKind);
 					/* The first kill */
 					if (fstKill)
-						getMessageService().write(global.messages.firstKill(), Colors.MESSAGES_REDISH);
+						getMessageService().write(msgs.firstKill(), Colors.MESSAGES_REDISH);
 				}
 
 				/* Killing a monster contributes a point */
@@ -1046,6 +1046,7 @@ public abstract class Game<I extends ILevelIdentifier, T> extends IGame.Skeletal
 		public final AchievementsAndHighScoresCenter ac;
 		/** The size of cells */
 		public final int desiredMapCellSize;
+		public final IMessages msgs;
 		public final Global global;
 		public final boolean headless;
 		public final HColorCenter<T> icf;
@@ -1059,10 +1060,12 @@ public abstract class Game<I extends ILevelIdentifier, T> extends IGame.Skeletal
 		public final ITextMapsInAssetsLoader textMaploader;
 		public final HTitle<I> title;
 
-		public GameInput(HTitle<I> title, IRNG stable, Global global, Coord screenSize, int desiredMapCellSize,
-				ArrayBuilder<T> ab, HColorCenter<T> icf, LevelGenerator<I, T> lg, ITextMapsInAssetsLoader textMaploader,
-				AchievementsAndHighScoresCenter ac, /* @Nullable */ List<PlayerInput> players, boolean headless) {
+		public GameInput(HTitle<I> title, IMessages msgs, IRNG stable, Global global, Coord screenSize,
+				int desiredMapCellSize, ArrayBuilder<T> ab, HColorCenter<T> icf, LevelGenerator<I, T> lg,
+				ITextMapsInAssetsLoader textMaploader, AchievementsAndHighScoresCenter ac,
+				/* @Nullable */ List<PlayerInput> players, boolean headless) {
 			this.title = title;
+			this.msgs = msgs;
 			this.stable = stable;
 			this.global = global;
 			this.screenSize = screenSize;

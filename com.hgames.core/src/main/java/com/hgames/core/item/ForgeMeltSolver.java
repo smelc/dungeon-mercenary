@@ -49,7 +49,7 @@ public final class ForgeMeltSolver<I extends ILevelIdentifier, U> extends StuffS
 		if (0 < nb) {
 			inventory.removeNonStackable(affected);
 			final Global global = game.getGlobal();
-			game.getMessageService().write(global.messages.youBatterYourOnTheForgeAndExtract(affected, nb));
+			game.getMessageService().write(game.getMessages().youBatterYourOnTheForgeAndExtract(affected, nb));
 			IAnimation.Sequence.createTenSparks(ae.getLevel(), ae.toCoord(), global.detailRNG, false, getTinters());
 			item.consumeOneMeltingCharge();
 		}

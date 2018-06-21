@@ -53,7 +53,7 @@ public class ArmorSolver<I extends ILevelIdentifier, U> extends ItemSolver<I, U,
 	 */
 	protected void equip() {
 		/* What happens when 'equip' is chosen on an armor */
-		final IMessages msgs = game.getGlobal().messages;
+		final IMessages msgs = game.getMessages();
 
 		final IInventory inventory = ae.getInventory();
 		if (inventory == null) {

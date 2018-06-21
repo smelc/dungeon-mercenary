@@ -92,7 +92,7 @@ public final class StepEffect<I extends ILevelIdentifier, T> extends NopEventHan
 
 		switch (lop.kind) {
 		case BENCH: {
-			final IMessages msgs = game.getGlobal().messages;
+			final IMessages msgs = game.getMessages();
 			game.getMessageService().write(msgs.movingPastThisBenchIsSlow());
 			return;
 		}
@@ -102,7 +102,7 @@ public final class StepEffect<I extends ILevelIdentifier, T> extends NopEventHan
 				/* Not a noob: don't spam */
 				return;
 
-			final IMessages msgs = game.getGlobal().messages;
+			final IMessages msgs = game.getMessages();
 			final int i = lop.i;
 
 			final int grassLevel;
@@ -134,7 +134,7 @@ public final class StepEffect<I extends ILevelIdentifier, T> extends NopEventHan
 			return;
 		}
 		case GRAVAS: {
-			final IMessages msgs = game.getGlobal().messages;
+			final IMessages msgs = game.getMessages();
 			game.getMessageService().write(msgs.youStepOnRubble());
 			return;
 		}
@@ -185,7 +185,7 @@ public final class StepEffect<I extends ILevelIdentifier, T> extends NopEventHan
 						/* Turn high grass into grass */
 						f.setStackTerrain(FloorTerrain.GRASSES[FloorTerrain.GRASSES.length - 1]);
 						if (player) {
-							game.getMessageService().write(game.getGlobal().messages.crunchFoliage());
+							game.getMessageService().write(game.getMessages().crunchFoliage());
 							level.updateRawMap(cdest.x, cdest.y, DungeonSymbol.HIGH_GRASS);
 						}
 					}
@@ -240,7 +240,7 @@ public final class StepEffect<I extends ILevelIdentifier, T> extends NopEventHan
 
 		if (lop == null) {
 			if (player && !onRedCarpetBefore && level.isRedCarpet(cdest.x, cdest.y))
-				game.getMessageService().write(game.getGlobal().messages.theFloorIsCoveredWithLuxuousCarpets());
+				game.getMessageService().write(game.getMessages().theFloorIsCoveredWithLuxuousCarpets());
 		} else {
 			switch (lop.kind) {
 			case BENCH:
@@ -260,14 +260,14 @@ public final class StepEffect<I extends ILevelIdentifier, T> extends NopEventHan
 					/*
 					 * Not on shallow water before and on shallow water now
 					 */
-					game.getMessageService().write(game.getGlobal().messages.youreInWaterUntilTheKnees());
+					game.getMessageService().write(game.getMessages().youreInWaterUntilTheKnees());
 				break;
 			case DEEP_WATER:
 				if (player) {
 					boolean hasMetallic = false;
 					final IRNG stable = game.getStableRNG();
 					boolean rust = false;
-					final IMessages msgs = game.getGlobal().messages;
+					final IMessages msgs = game.getMessages();
 					final IInventory inventory = ae.getInventory();
 					for (Item item : inventory.getAll(false)) {
 						if (!item.canRust())
@@ -361,7 +361,7 @@ public final class StepEffect<I extends ILevelIdentifier, T> extends NopEventHan
 			ais.setWandering(null);
 		else
 			ais.startHunting(player, true);
-		game.getMessageService().write(game.getGlobal().messages.wakesUp(monster));
+		game.getMessageService().write(game.getMessages().wakesUp(monster));
 	}
 
 	private boolean adjacentToTomb(Coord c) {

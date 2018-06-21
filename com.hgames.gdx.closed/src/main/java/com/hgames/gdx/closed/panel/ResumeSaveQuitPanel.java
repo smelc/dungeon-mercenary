@@ -29,7 +29,7 @@ public final class ResumeSaveQuitPanel extends ConcreteHTextMenu {
 		super(game, game.getSizeManager().screenPixelsWidth, game.getSizeManager().screenPixelsHeight);
 		this.game = game;
 
-		setButtons(buildButtonsText(game.getGlobal().messages));
+		setButtons(buildButtonsText());
 
 		this.bgColor = game.getColorCenter().getBlack();
 		this.focusIndex = 0;
@@ -62,7 +62,7 @@ public final class ResumeSaveQuitPanel extends ConcreteHTextMenu {
 
 	@Override
 	public void drawBorder(Batch batch) {
-		drawHelpTip(batch, game.getGlobal().messages, true);
+		drawHelpTip(batch, game.getMessages(), true);
 	}
 
 	@Override
@@ -70,7 +70,8 @@ public final class ResumeSaveQuitPanel extends ConcreteHTextMenu {
 		return true;
 	}
 
-	protected List<IColoredString<Color>> buildButtonsText(IMessages msgs) {
+	protected List<IColoredString<Color>> buildButtonsText() {
+		final IMessages msgs = game.getMessages();
 		final List<IColoredString<Color>> result = new ArrayList<IColoredString<Color>>(3);
 		final Color c = game.getColorCenter().getInGameMenusDefaultTextColor();
 		result.add(new IColoredString.Impl<Color>(msgs.resume(), c));
@@ -113,7 +114,7 @@ public final class ResumeSaveQuitPanel extends ConcreteHTextMenu {
 			final AchievementsAndHighScoresCenter center = game.getAchievementsCenter();
 			if (center.supportGetsHighScores()) {
 				final HighScore hs = game.getHighScore(new IWinOrLose.Lost(null, game.getExtras().getScore()),
-						game.getGlobal().messages.fledTheDungeon() + ".");
+						game.getMessages().fledTheDungeon() + ".");
 				center.recordHighScore(null, hs);
 			}
 

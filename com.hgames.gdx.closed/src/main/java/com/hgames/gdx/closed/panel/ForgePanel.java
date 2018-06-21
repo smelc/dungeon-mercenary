@@ -47,7 +47,7 @@ public final class ForgePanel<I extends ILevelIdentifier> extends StuffPanel<I> 
 		final Color c = hcc.getInGameMenusDefaultTextColor();
 		final Color disabled = hcc.getDisabledButtonColor();
 
-		final IMessages messages = game.getGlobal().messages;
+		final IMessages messages = game.getMessages();
 
 		/* Order must be consistent with 'selectedButton' */
 		final ColoredStringList<Color> text = ColoredStringList.create();
@@ -118,7 +118,7 @@ public final class ForgePanel<I extends ILevelIdentifier> extends StuffPanel<I> 
 			/* Melt, but no charge */
 			return;
 		final List<ItemWithRunics> meltable = getMeltableObjects();
-		final IMessages messages = game.getGlobal().messages;
+		final IMessages messages = game.getMessages();
 		final ColoredStringList<Color> text = ColoredStringList.create();
 		final int nbm = meltable.size();
 		if (nbm == 0) {
@@ -200,7 +200,7 @@ public final class ForgePanel<I extends ILevelIdentifier> extends StuffPanel<I> 
 		final EnumMultiset<RunicKind> transmutableRunics = getTransmutableRunics(player);
 		if (transmutableRunics == null || transmutableRunics.isEmpty()) {
 			final ColoredStringList<Color> text = ColoredStringList.create();
-			final IMessages messages = game.getGlobal().messages;
+			final IMessages messages = game.getMessages();
 			text.addText(messages.noEligibleRunicToTransmuteAtForge(hcc, forge));
 			final DescriptionPanel dp = new DescriptionPanel(game, text) {
 				@Override
@@ -227,7 +227,7 @@ public final class ForgePanel<I extends ILevelIdentifier> extends StuffPanel<I> 
 
 	private void handleDescriptionRequest() {
 		DescriptionPanel.open(game, new DescriptionPanel(game,
-				game.getGlobal().messages.getDescriptions().describe(game.getColorCenter(), forge)) {
+				game.getMessages().getDescriptions().describe(game.getColorCenter(), forge)) {
 			@Override
 			protected void atClosing() {
 				game.getMenusManager().openForgeMenu(player, forge);

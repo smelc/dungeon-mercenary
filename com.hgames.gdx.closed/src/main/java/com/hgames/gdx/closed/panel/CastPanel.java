@@ -35,7 +35,7 @@ public final class CastPanel<I extends ILevelIdentifier> extends StuffPanel<I> {
 
 		this.player = player;
 
-		final IMessages msgs = game.getGlobal().messages;
+		final IMessages msgs = game.getMessages();
 		final HColorCenter<Color> hcc = game.getColorCenter();
 
 		final ColoredStringList<Color> buttonsText = ColoredStringList.create();

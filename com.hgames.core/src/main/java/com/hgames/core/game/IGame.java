@@ -24,6 +24,7 @@ import com.hgames.core.gridelement.IAnimate;
 import com.hgames.core.item.ItemPresenter;
 import com.hgames.core.level.Level;
 import com.hgames.core.messages.IMessages;
+import com.hgames.core.messages.Language;
 import com.hgames.core.move.MoveOption;
 import com.hgames.core.panel.InventoryPanel;
 import com.hgames.core.persistent.IPlatformHandler;
@@ -88,6 +89,8 @@ public interface IGame<I extends ILevelIdentifier, T> extends com.hgames.rhogue.
 	public IGameMenusManager getMenusManager();
 
 	public IMessages getMessages();
+
+	public IMessages getMessages(Language language, boolean brief);
 
 	public IGameMoveService<I, T> getMoveService();
 
@@ -232,6 +235,7 @@ public interface IGame<I extends ILevelIdentifier, T> extends com.hgames.rhogue.
 	 */
 	public static abstract class SkeletalGame<I extends ILevelIdentifier, T> implements IGame<I, T> {
 
+		protected IMessages msgs;
 		protected List<Runnable> enqueuedChangeLevelRunnable;
 		protected final Scheduler scheduler;
 		protected final HTitle<I> title;
@@ -246,13 +250,13 @@ public interface IGame<I extends ILevelIdentifier, T> extends com.hgames.rhogue.
 		 * @param save
 		 *            Null when creating a fresh game.
 		 */
-		protected SkeletalGame(HTitle<I> title, Scheduler scheduler, IRNG stable,
+		protected SkeletalGame(HTitle<I> title, Scheduler scheduler, IMessages msgs, IRNG stable,
 				/* @Nullable */ List<PlayerInput> players, /* @Nullable */ Map<IAnimate, PlayerState> save) {
 			this.title = title;
+			this.msgs = msgs;
 			assert (players == null) != (save == null);
 			this.scheduler = scheduler;
-			this.playerService = players == null ? new PlayerService(this, save)
-					: new PlayerService(this, players);
+			this.playerService = players == null ? new PlayerService(this, save) : new PlayerService(this, players);
 			if (playerService.getPlayers(false).isEmpty())
 				Global.errLog(Tags.GAME, "There are no players!");
 		}
@@ -276,7 +280,7 @@ public interface IGame<I extends ILevelIdentifier, T> extends com.hgames.rhogue.
 
 		@Override
 		public final IMessages getMessages() {
-			return getGlobal().messages;
+			return msgs;
 		}
 
 		@Override

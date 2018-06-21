@@ -1,4 +1,4 @@
-package com.hgames.gdx.closed;
+package com.hgames.gdx.closed.tests;
 
 import static java.lang.System.err;
 import static java.lang.System.out;
@@ -19,12 +19,13 @@ import com.hgames.core.level.Level;
 import com.hgames.core.level.Level.LevelInput;
 import com.hgames.core.level.LevelGenerator;
 import com.hgames.core.level.QuestKind;
-import com.hgames.core.messages.Language;
 import com.hgames.core.monster.MKind;
 import com.hgames.core.persistent.ITextMapsInAssetsLoader;
 import com.hgames.core.pool.HPool;
 import com.hgames.core.title.DMTitle;
 import com.hgames.core.title.HTitle;
+import com.hgames.gdx.closed.ColorArrayBuilder;
+import com.hgames.gdx.closed.HPoolImpl;
 import com.hgames.gdx.closed.assets.HAssetManager;
 import com.hgames.gdx.closed.color.ColorCenter;
 import com.hgames.gdx.rng.GdxRNG;
@@ -111,7 +112,7 @@ public class LevelGeneratorTest {
 		final LevelGenerator<IntegerLevelIdentifier, Color> lg = new DMLevelGenerator<IntegerLevelIdentifier, Color>(
 				title, assetLoader, stable, classes, headless);
 		final HPool pool = new HPoolImpl();
-		final Global global = new Global(pool, Language.ENGLISH, detail);
+		final Global global = new Global(pool, detail);
 		final ArrayBuilder<Color> ab = ColorArrayBuilder.INSTANCE;
 		final HColorCenter<Color> hcc = new ColorCenter(detail, null);
 		final Set<MKind> uniques = lg.getMonsterGenerator().getUniques();

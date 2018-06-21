@@ -119,7 +119,7 @@ public class GDXAltarSolver<I extends ILevelIdentifier> extends StuffSolver<I, C
 		protected abstract AltarSolver<I, Color> buildCoreSolver(T t, RunicKind runicKind);
 
 		protected void handleUnapplicable() {
-			final IMessages msgs = gdxGame.getGlobal().messages;
+			final IMessages msgs = gdxGame.getMessages();
 			final List<IColoredString<IColor>> text = new ArrayList<>(1);
 			text.add(IColoredString.Impl.<IColor>create(msgs.cannotActivateAltar(altar.ak), null));
 			DescriptionPanel.openWarning(gdxGame,
@@ -144,7 +144,7 @@ public class GDXAltarSolver<I extends ILevelIdentifier> extends StuffSolver<I, C
 				return;
 			default: {
 				final List<IColoredString<IColor>> text = new ArrayList<>();
-				final IMessages msgs = gdxGame.getGlobal().messages;
+				final IMessages msgs = gdxGame.getMessages();
 				text.add(IColoredString.Impl.<IColor>create(msgs.addPlusThreeToRunicOf(true) + ':', null));
 
 				final Set<T> keys = weaponToCandidate.keySet();

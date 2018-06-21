@@ -5,7 +5,6 @@ import java.util.List;
 import com.badlogic.gdx.graphics.Color;
 import com.hgames.core.Future;
 import com.hgames.core.highscores.HighScores;
-import com.hgames.core.messages.IMessages;
 import com.hgames.lib.collection.list.Lists;
 import com.hgames.rhogue.level.ILevelIdentifier;
 
@@ -41,9 +40,9 @@ public class HighScoresLoadingScreen<I extends ILevelIdentifier> extends Abstrac
 	}
 
 	@Override
-	protected List<IColoredString<Color>> buildButtonsText(IMessages msgs) {
+	protected List<IColoredString<Color>> buildButtonsText() {
 		final IColoredString<Color> result = IColoredString.Impl
-				.create(global.messages.waitingForHighScores(remainingWaitingTime));
+				.create(msgs.waitingForHighScores(remainingWaitingTime));
 		return Lists.newSingletonArrayList(result);
 	}
 

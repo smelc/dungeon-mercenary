@@ -30,7 +30,6 @@ import com.hgames.core.color.HColorCenter;
 import com.hgames.core.item.Item;
 import com.hgames.core.item.ItemPresenter;
 import com.hgames.core.messages.IClassesDescriptions;
-import com.hgames.core.messages.IMessages;
 import com.hgames.core.player.Class;
 import com.hgames.core.player.PlayerInput;
 import com.hgames.gdx.Disposables;
@@ -87,7 +86,7 @@ public final class ClassChoosingScreen<I extends ILevelIdentifier> extends Scrol
 		this.textFont = HighScoresScreen.getTextFont(this);
 		this.padSize = HighScoresScreen.getPadSize(this);
 
-		this.classesDescs = global.messages.getClassesDescriptions();
+		this.classesDescs = msgs.getClassesDescriptions();
 
 		this.titleColor = AchievementsScreen.toColor(colorCenter, AchievementDifficulty.PLATINUM);
 		this.borderColor = Color.WHITE;
@@ -152,7 +151,6 @@ public final class ClassChoosingScreen<I extends ILevelIdentifier> extends Scrol
 	}
 
 	private void addIntro(WidgetGroup parent) {
-		final IMessages msgs = global.messages;
 		final IClassesDescriptions cDescs = msgs.getClassesDescriptions();
 		final float w = parent.getWidth();
 		{
@@ -325,7 +323,7 @@ public final class ClassChoosingScreen<I extends ILevelIdentifier> extends Scrol
 		final List<Item> acc = new ArrayList<Item>(3);
 		clazz.addItems(acc);
 
-		final ItemPresenter<Color> ip = new ItemPresenter<>(hcc, global.messages);
+		final ItemPresenter<Color> ip = new ItemPresenter<>(hcc, msgs);
 
 		if (!acc.isEmpty()) {
 			text.addText(" ");

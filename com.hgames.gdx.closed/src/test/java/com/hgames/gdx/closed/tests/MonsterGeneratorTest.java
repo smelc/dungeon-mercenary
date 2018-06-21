@@ -1,4 +1,4 @@
-package com.hgames.core.tests;
+package com.hgames.gdx.closed.tests;
 
 import static java.lang.System.out;
 
@@ -10,11 +10,13 @@ import com.hgames.core.dungeonmercenary.DMMonsterGenerator;
 import com.hgames.core.dungeonmercenary.DMNewNewMonsterGenerator;
 import com.hgames.core.gridelement.IAnimate;
 import com.hgames.core.messages.IMessages;
+import com.hgames.core.messages.Language;
 import com.hgames.core.messages.english.EnglishMessages;
 import com.hgames.core.monster.MKind;
 import com.hgames.core.monster.MonstersFactory;
 import com.hgames.core.title.DMTitle;
 import com.hgames.core.title.HTitle;
+import com.hgames.gdx.closed.assets.HAssetManager;
 import com.hgames.lib.collection.multiset.EnumMultiset;
 import com.hgames.rhogue.generation.monsters.generator.IMonstersGenerator;
 import com.hgames.rhogue.level.IntegerLevelIdentifier;
@@ -31,7 +33,8 @@ public class MonsterGeneratorTest {
 	private static final int NB_MONSTERS = 16;
 
 	public static void main(String[] args) {
-		final IMessages msgs = new EnglishMessages();
+		final HAssetManager assetManager = new HAssetManager(true);
+		final IMessages msgs = new EnglishMessages(assetManager.getBriefMessages(Language.ENGLISH));
 		final List<IntegerLevelIdentifier> allLevelIDs = DMTitle.INSTANCE.getAllLevelIDs();
 		for (IntegerLevelIdentifier levelID : allLevelIDs) {
 			final int depth = levelID.getDepth().intValue();

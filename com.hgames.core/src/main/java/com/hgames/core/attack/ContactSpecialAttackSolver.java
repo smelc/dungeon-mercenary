@@ -71,8 +71,7 @@ class ContactSpecialAttackSolver<I extends ILevelIdentifier, T> {
 			cac.attacked.kill();
 			cac.addKill(cac.attacked);
 			final IColor redish = Colors.MESSAGES_REDISH;
-			final Global global = cac.game.getGlobal();
-			final IMessages messages = global.messages;
+			final IMessages messages = cac.game.getMessages();
 			if (cac.isAnyVisible())
 				cac.addInfo(messages.slitThroatOf(cac.attacker, cac.attacked), redish);
 			final int vampLevel = w.getLevel(RunicKind.VAMPIRISM);
@@ -96,7 +95,7 @@ class ContactSpecialAttackSolver<I extends ILevelIdentifier, T> {
 			final Coord attackerCoord = cac.attacker.toCoord();
 			final Coord defenderCoord = cac.attacked.toCoord();
 			if (toPush != null && attackerCoord.isAdjacent(defenderCoord)) {
-				final IMessages messages = cac.game.getGlobal().messages;
+				final IMessages messages = cac.game.getMessages();
 				final Direction pushDir = attackerCoord.toGoTo(defenderCoord);
 				/*
 				 * Iterate over pushed monsters backward, to push first the most-outwards

@@ -120,7 +120,7 @@ public final class MonsterTurnEvent<I extends ILevelIdentifier, T> extends TurnE
 				// FIXME This is brittle if a death cause is added in tickTurn, that is NOT
 				// poisoning
 				if (level.getFovService().visibleByPlayersFOV(animate.toCoord()))
-					game.getMessageService().write(game.getGlobal().messages.theFooDiesOfPoisoning(animate));
+					game.getMessageService().write(game.getMessages().theFooDiesOfPoisoning(animate));
 				return;
 			}
 		}

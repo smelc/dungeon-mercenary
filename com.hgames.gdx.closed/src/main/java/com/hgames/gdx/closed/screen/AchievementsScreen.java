@@ -81,21 +81,21 @@ public class AchievementsScreen<I extends ILevelIdentifier> extends ScrollPaneSc
 				final int obtained = ofThisDifficulty.size();
 				/* The first achievement with this difficulty, put header */
 				final Label diffTitle = new Label(
-						global.messages.achievements(difficulty) + " (" + obtained + "/" + total + ")",
+						msgs.achievements(difficulty) + " (" + obtained + "/" + total + ")",
 						new Label.LabelStyle(titleFont, titleColor));
 				all.addActor(diffTitle);
 
 			}
 			final VerticalGroup singleAchievement = new VerticalGroup();
 			final boolean achieved = achieveds.contains(a);
-			final Label title = new Label(global.messages.achievementBrief(a),
+			final Label title = new Label(msgs.achievementBrief(a),
 					new Label.LabelStyle(subtitleFont, achieved ? titleColor : grey));
 			title.setWidth(w);
 			singleAchievement.addActor(title);
 			final boolean disclosed = achieved || !a.secret();
 			final ColoredStringList<Color> text = ColoredStringList.create(1);
-			text.addColoredText(disclosed ? global.messages.achievementDescription(a)
-					: global.messages.lockedAchievement(), achieved ? white : grey);
+			text.addColoredText(disclosed ? msgs.achievementDescription(a) : msgs.lockedAchievement(),
+					achieved ? white : grey);
 			final Actor descActor = new FixedWidthTextActor<>(textFont, text, markup);
 			descActor.setWidth(w);
 			singleAchievement.addActor(descActor);

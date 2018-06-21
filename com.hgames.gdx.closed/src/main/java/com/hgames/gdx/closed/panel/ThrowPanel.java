@@ -42,7 +42,7 @@ public final class ThrowPanel<I extends ILevelIdentifier> extends StuffPanel<I> 
 
 		this.player = player;
 
-		final IMessages msgs = game.getGlobal().messages;
+		final IMessages msgs = game.getMessages();
 
 		final ColoredStringList<Color> buttonsText = ColoredStringList.create();
 

@@ -96,7 +96,8 @@ public class GameScreen<I extends ILevelIdentifier> extends AbstractScreen<I, Co
 			lg = save.lg;
 			lg.reinit(title, textMapInAssetsLoader, rng);
 		}
-		final GameInput<I, Color> gi = new GameInput<I, Color>(title, rng, global, si.screenSize, sizeManager.cellWidth,
+		final GameInput<I, Color> gi = new GameInput<I, Color>(title, msgs, rng, global, si.screenSize,
+				sizeManager.cellWidth,
 				ColorArrayBuilder.INSTANCE, getColorCenter(), lg, textMapInAssetsLoader,
 				si.ipd.getAchievementsAndHighScoresCenter(), players, headless);
 		this.game = generateGame(gi, save);
@@ -297,7 +298,7 @@ public class GameScreen<I extends ILevelIdentifier> extends AbstractScreen<I, Co
 	 */
 	private void contributeKillList(int score, List<IColoredString<Color>> text, /* @Nullable */ Level<I, ?> current,
 			IAnimate player, boolean lossOrWin) {
-		final IMessages messages = game.getGlobal().messages;
+		final IMessages messages = game.getMessages();
 		final PlayerState pstate = game.getPlayerService().getPlayerState(player);
 		assert pstate != null;
 		final /* @Nullable */ EnumMultiset<MKind> killList = pstate == null ? null : pstate.getKillList();

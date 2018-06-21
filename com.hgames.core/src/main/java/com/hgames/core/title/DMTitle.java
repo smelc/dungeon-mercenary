@@ -145,4 +145,10 @@ public final class DMTitle extends SkeletalTitle<IntegerLevelIdentifier>
 	public boolean showsPermanentInventoryPanel() {
 		return false;
 	}
+
+	@Override
+	public boolean useBriefMessages() {
+		return false;
+	}
+
 }

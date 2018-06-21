@@ -34,7 +34,7 @@ public abstract class YesNoPanel<I extends ILevelIdentifier> extends ConcreteTex
 	public void init(boolean stretchVertically, List<? extends IColoredString<Color>> textToPut) {
 		final ColoredStringList<Color> yesAndNo = ColoredStringList.create();
 
-		final IMessages messages = game.getGlobal().messages;
+		final IMessages messages = game.getMessages();
 		yesAndNo.addText(messages.yes());
 		yesAndNo.addTextOnNewLine(messages.no());
 

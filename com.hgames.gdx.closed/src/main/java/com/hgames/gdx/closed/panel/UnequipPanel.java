@@ -50,7 +50,7 @@ public class UnequipPanel<I extends ILevelIdentifier> extends InGameMenu<I> {
 		final List<IColoredString<Color>> text = new ArrayList<IColoredString<Color>>(3);
 
 		final IInventory inventory = ae.getInventory();
-		final IMessages msgs = game.getGlobal().messages;
+		final IMessages msgs = game.getMessages();
 		text.add(IColoredString.Impl.<Color>create(msgs.unequip(), null));
 		switch (toEquip.getItemKind()) {
 		case ARMOR:
@@ -171,7 +171,7 @@ public class UnequipPanel<I extends ILevelIdentifier> extends InGameMenu<I> {
 		 */
 		final boolean canEquip;
 
-		final IMessages msgs = game.getGlobal().messages;
+		final IMessages msgs = game.getMessages();
 		final IMessageService ms = game.getMessageService();
 
 		if (unequiped)

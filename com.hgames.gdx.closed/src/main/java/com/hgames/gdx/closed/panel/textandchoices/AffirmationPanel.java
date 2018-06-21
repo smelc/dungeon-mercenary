@@ -34,7 +34,7 @@ public abstract class AffirmationPanel<I extends ILevelIdentifier> extends Concr
 	public void init(boolean stretchVertically, List<? extends IColoredString<Color>> textToPut) {
 		final ColoredStringList<Color> ok = ColoredStringList.create();
 
-		final IMessages messages = game.getGlobal().messages;
+		final IMessages messages = game.getMessages();
 		ok.addText(messages.ok());
 
 		super.init(game.getSizeManager(), stretchVertically, textToPut, ok);
@@ -47,8 +47,8 @@ public abstract class AffirmationPanel<I extends ILevelIdentifier> extends Concr
 			ok();
 			return;
 		default:
-			Global.errLog(Tags.MENUS, "Unrecognized button index in instance of " + getClass().getSimpleName()
-					+ ": " + buttonIndex);
+			Global.errLog(Tags.MENUS,
+					"Unrecognized button index in instance of " + getClass().getSimpleName() + ": " + buttonIndex);
 			return;
 		}
 	}

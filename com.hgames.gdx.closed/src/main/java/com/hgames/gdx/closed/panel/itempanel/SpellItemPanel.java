@@ -29,7 +29,7 @@ public class SpellItemPanel<I extends ILevelIdentifier> extends ItemWithRunicsPa
 			else {
 				final int cooldown = item.getActualCooldown();
 				game.getMessageService().write(
-						game.getGlobal().messages.youCannotCastThisSpellYet(item.getSpellKind(), cooldown));
+						game.getMessages().youCannotCastThisSpellYet(item.getSpellKind(), cooldown));
 				game.getExtras().turnPathChoosingModeOFF();
 			}
 			return false;

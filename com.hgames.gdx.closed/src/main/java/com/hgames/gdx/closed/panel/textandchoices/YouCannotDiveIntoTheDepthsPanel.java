@@ -18,7 +18,7 @@ public class YouCannotDiveIntoTheDepthsPanel<I extends ILevelIdentifier> extends
 		super(game, font);
 
 		final ColoredStringList<Color> textList = ColoredStringList.create();
-		textList.addText(game.getGlobal().messages.youCannotDiveIntoTheDepthsItWouldKillYou());
+		textList.addText(game.getMessages().youCannotDiveIntoTheDepthsItWouldKillYou());
 
 		init(false, textList);
 	}

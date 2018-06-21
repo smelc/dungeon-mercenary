@@ -619,7 +619,7 @@ public class PermanentInventoryPanel extends AbstractInventoryPanel {
 
 		if (showTitle && !dry) {
 			/* Display title */
-			final String title = showTitleBinding(game.getGlobal().messages.inventory());
+			final String title = showTitleBinding(game.getMessages().inventory());
 			UIUtil.drawPossiblyElipsedText(batch, itemFont, title, game.getColorCenter().getWhite(), Align.center,
 					pixelsWidth, getX(), getY() + pixelsHeight);
 		}
@@ -730,7 +730,7 @@ public class PermanentInventoryPanel extends AbstractInventoryPanel {
 		assert sk != null;
 		final Color color;
 		final HColorCenter<Color> hcc = game.getColorCenter();
-		final String name = game.getGlobal().messages.presentSpellKind(sk);
+		final String name = game.getMessages().presentSpellKind(sk);
 		if (buf == null)
 			buf = IColoredString.Impl.create();
 		else

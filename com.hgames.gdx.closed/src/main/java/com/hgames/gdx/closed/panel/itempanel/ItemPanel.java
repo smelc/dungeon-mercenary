@@ -51,7 +51,7 @@ public abstract class ItemPanel<I extends ILevelIdentifier, T extends Item, U ex
 	private final List<IColoredString<Color>> computeButtonsText() {
 		final List<IColoredString<Color>> result = new ArrayList<IColoredString<Color>>(4);
 
-		final IMessages msgs = game.getGlobal().messages;
+		final IMessages msgs = game.getMessages();
 
 		/* Header */
 		final HColorCenter<Color> hcc = game.getColorCenter();
@@ -126,7 +126,7 @@ public abstract class ItemPanel<I extends ILevelIdentifier, T extends Item, U ex
 				return;
 			} else if (i == tsz - 2) {
 				/* The description button */
-				final IMessages msgs = game.getGlobal().messages;
+				final IMessages msgs = game.getMessages();
 				final List<IColoredString<IColor>> desc = msgs.getDescriptions().describe(player, item);
 				if (desc.isEmpty()) {
 					desc.add(IColoredString.Impl.<IColor> create("", null));
@@ -170,7 +170,7 @@ public abstract class ItemPanel<I extends ILevelIdentifier, T extends Item, U ex
 	protected void openUnequidCursedDialog() {
 		final List<IColoredString<IColor>> text = new ArrayList<>(1);
 		text.add(IColoredString.Impl
-				.<IColor> create(game.getGlobal().messages.youCannotUnequipNorDrop(item, true), null));
+				.<IColor> create(game.getMessages().youCannotUnequipNorDrop(item, true), null));
 		DescriptionPanel.openWarning(game, new DescriptionPanel(text, game) {
 			@Override
 			protected void atClosing() {

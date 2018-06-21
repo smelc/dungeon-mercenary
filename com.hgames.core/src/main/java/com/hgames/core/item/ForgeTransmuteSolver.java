@@ -37,7 +37,7 @@ public final class ForgeTransmuteSolver<I extends ILevelIdentifier, U> extends S
 		final InventoryAddResult res = inventory.add(IRunic.Util.getReadOnlyLevel1(out));
 		assert res.added();
 
-		game.getMessageService().write(game.getGlobal().messages.youTransmute(item, out));
+		game.getMessageService().write(game.getMessages().youTransmute(item, out));
 
 		game.getAnimationsPerformer().enqueueAnimation(IAnimation.Sequence.createNineCircleGradient(ae.getLevel(),
 				ae.toCoord(), item.getColor(), out.getColor(), false));
