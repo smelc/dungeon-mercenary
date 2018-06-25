@@ -442,7 +442,7 @@ public interface IMessages extends com.hgames.rhogue.messages.IMessages {
 	 */
 	public String killedBy(/* @Nullable */ IAttacker killer, ILevelIdentifier level);
 
-	public String kills(IAnimate dealer, MKind killed);
+	public String kills(IAnimate dealer, IAnimate killed);
 
 	/**
 	 * @param hit

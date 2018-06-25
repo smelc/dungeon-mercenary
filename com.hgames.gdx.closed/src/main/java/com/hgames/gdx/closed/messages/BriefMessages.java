@@ -75,6 +75,7 @@ import com.hgames.lib.Exceptions;
 import com.hgames.lib.color.IColor;
 import com.hgames.rhogue.Tags;
 import com.hgames.rhogue.level.ILevelIdentifier;
+import com.hgames.rhogue.level.IntegerLevelIdentifier;
 
 import squidpony.ColoredStringList;
 import squidpony.panel.IColoredString;
@@ -83,7 +84,7 @@ import squidpony.squidmath.Coord;
 /**
  * @author smelC
  */
-public class BriefMessages implements IMessages {
+public final class BriefMessages implements IMessages {
 
 	protected final I18NBundle bundle;
 	protected /* @Nullable */ Coord where;
@@ -505,7 +506,11 @@ public class BriefMessages implements IMessages {
 
 	@Override
 	public String disappearsIntoTheVoid(IAnimate ae) {
-		return bundle.get("Disappears");
+		return Quietus();
+	}
+
+	private String Quietus() {
+		return bundle.get("Quietus");
 	}
 
 	@Override
@@ -688,212 +693,362 @@ public class BriefMessages implements IMessages {
 
 	@Override
 	public String hitByDragonBreath(IAnimate hit, IAnimate caster, DragonColor color) {
-		// TODO Auto-generated method stub
-		return null;
+		setsWhere(hit);
+		return bundle.get("dragon_breath_hit");
 	}
 
 	@Override
 	public String inventory() {
-		// TODO Auto-generated method stub
-		return null;
+		return bundle.get("Inventory");
 	}
 
 	@Override
 	public String inventoryIsFull() {
-		// TODO Auto-generated method stub
-		return null;
+		return bundle.get("your_inventory_is_full");
 	}
 
 	@Override
 	public String isHitByALightning(IAnimate hit, boolean dies) {
-		// TODO Auto-generated method stub
-		return null;
+		setsWhere(hit);
+		return bundle.get("lightning_hit");
 	}
 
 	@Override
 	public String isThatOkayWithYou() {
-		// TODO Auto-generated method stub
-		return null;
+		return bundle.get("is_that_okay_with_you");
 	}
 
 	@Override
 	public String killedBy(IAttacker killer, ILevelIdentifier level) {
-		// TODO Auto-generated method stub
-		return null;
+		if (killer == null)
+			return bundle.get("killed_by_something_unknown");
+
+		String end = "";
+		if (level != null) {
+			if (level instanceof IntegerLevelIdentifier) {
+				end = bundle.format("in_numerical_level", ((IntegerLevelIdentifier) level).getDepth().toString());
+			}
+			// (UNSAFE-LID
+		}
+
+		if (!end.isEmpty())
+			// prefix by a space
+			end = " " + end;
+
+		String start = null;
+
+		switch (killer.getAttackerKind()) {
+		case ANIMATE_ELEMENT:
+			final IAnimate ae = (IAnimate) killer;
+			start = bundle.format("killed_by_a_monster", aMonster(ae.getMonsterKind())) + end;
+			break;
+		case BARREL:
+			start = bundle.get("killed_by_barrel_explosion") + end;
+			break;
+		case BOMB:
+			start = bundle.get("killed_by_bomb_explosion") + end;
+			break;
+		case POISON:
+			start = bundle.get("killed_by_poison") + end;
+			break;
+		case POISONOUS_AREA:
+			start = bundle.get("killed_by_poisonous_area") + end;
+			break;
+		}
+
+		if (start == null)
+			throw Utils.newUnmatchedISE(killer.getAttackerKind());
+
+		return start + end;
+	}
+
+	private String aMonster(MKind mkind) {
+		return bundle.get("monster_" + mkind.name() + "_a");
 	}
 
 	@Override
-	public String kills(IAnimate dealer, MKind killed) {
-		// TODO Auto-generated method stub
-		return null;
+	public String kills(IAnimate dealer, IAnimate killed) {
+		setsWhere(killed);
+		return bundle.get("Dies");
 	}
 
 	@Override
 	public String landsABlowOnAndDisappearsIntoTheVoid(IAnimate hit, boolean armorOrShield, IAnimate dealer) {
-		// TODO Auto-generated method stub
-		return null;
+		setsWhere(hit);
+		return Quietus();
 	}
 
 	@Override
 	public String language() {
-		// TODO Auto-generated method stub
-		return null;
+		return bundle.get("Language");
 	}
 
 	@Override
 	public String language(Language l) {
-		// TODO Auto-generated method stub
-		return null;
+		switch (l) {
+		case ENGLISH:
+			return bundle.get("English");
+		}
+		/* Not using a 'default', to have a warning when enum is extended */
+		return "English";
 	}
 
 	@Override
 	public String lockedAchievement() {
-		// TODO Auto-generated method stub
-		return null;
+		return bundle.get("you_should_discover_achievement");
 	}
 
 	@Override
 	public String melt() {
-		// TODO Auto-generated method stub
-		return null;
+		return bundle.get("Melt");
 	}
 
 	@Override
 	public String menuHelp(boolean cancel, boolean mouse, boolean mouseLeft, boolean mouseRight) {
-		// TODO Auto-generated method stub
-		return null;
+		String result = bundle.get("tip_arrows_hj");
+		result += ", " + bundle.get("enter_to_select");
+		if (cancel)
+			result += ", " + bundle.get("escape_to_cancel");
+		if (mouseLeft || mouseRight)
+			result += ", " + bundle.get("mouse_controls");
+		return result;
 	}
 
 	@Override
 	public String movingPastThisBenchIsSlow() {
-		// TODO Auto-generated method stub
-		return null;
+		return bundle.get("moving_past_this_bench_is_slow");
 	}
 
 	@Override
 	public String neutral() {
-		// TODO Auto-generated method stub
-		return null;
+		return bundle.get("neutral");
 	}
 
 	@Override
 	public String newGame() {
-		// TODO Auto-generated method stub
-		return null;
+		return bundle.get("new_game");
 	}
 
 	@Override
 	public String no() {
-		// TODO Auto-generated method stub
-		return null;
+		return bundle.get("No");
 	}
 
 	@Override
 	public String noEligibleItemToMeltAtForge() {
-		// TODO Auto-generated method stub
-		return null;
+		return bundle.get("no_eligible_item_in_forge");
 	}
 
 	@Override
 	public <T> IColoredString<T> noEligibleRunicToTransmuteAtForge(HColorCenter<T> hcc, Forge forge) {
-		// TODO Auto-generated method stub
 		return null;
 	}
 
 	@Override
 	public String ok() {
-		// TODO Auto-generated method stub
-		return null;
+		return bundle.get("OK");
 	}
 
 	@Override
 	public String options() {
-		// TODO Auto-generated method stub
-		return null;
+		return bundle.get("Options");
 	}
 
 	@Override
 	public String parry(IAnimate parrier, IAnimate attacker, Weapon w) {
-		// TODO Auto-generated method stub
-		return null;
+		setsWhere(parrier);
+		return bundle.get("Parry");
 	}
 
 	@Override
 	public String pickUpOnRackOrBookshelf(boolean you, String name, Item item, boolean rackOrBookshelf) {
-		// TODO Auto-generated method stub
-		return null;
+		return bundle.get("pick_up");
 	}
 
 	@Override
 	public String plural(MKind monsterKind) {
-		// TODO Auto-generated method stub
-		return null;
+		return bundle.get("monster_" + monsterKind.name() + "_plural");
 	}
 
 	@Override
 	public String poisonedToDeath() {
-		// TODO Auto-generated method stub
-		return null;
+		return bundle.get("poisoned_to_death");
 	}
 
 	@Override
 	public String presentArmorActionKind(ArmorActionKind k) {
-		// TODO Auto-generated method stub
-		return null;
+		switch (k) {
+		case DROP:
+			return bundle.get("Drop");
+		case EQUIP:
+			return bundle.get("Equip");
+		case UNEQUIP:
+			return bundle.get("Unequip");
+		}
+		throw Exceptions.newUnmatchedISE(k);
 	}
 
 	@Override
 	public String presentBombActionKind(BombActionKind bak) {
-		// TODO Auto-generated method stub
-		return null;
+		switch (bak) {
+		case ACTIVATE:
+			return bundle.get("Activate");
+		case THROW:
+			return bundle.get("Throw");
+		case DROP:
+			return bundle.get("Drop");
+		}
+		throw Exceptions.newUnmatchedISE(bak);
 	}
 
 	@Override
 	public String presentEffectKind(EffectKind k, boolean pastPerfect) {
-		// TODO Auto-generated method stub
-		return null;
+		return bundle.get("effect_" + k.name() + (pastPerfect ? "_pastperfect" : ""));
 	}
 
 	@Override
 	public String presentKeyItemActionKind(KeyActionKind a) {
-		// TODO Auto-generated method stub
-		return null;
+		switch (a) {
+		case DROP:
+			return bundle.get("Drop");
+		}
+		throw Exceptions.newUnmatchedISE(a);
 	}
 
 	@Override
 	public <I extends ILevelIdentifier> String presentLevelIdentifier(I levelID) {
-		// TODO Auto-generated method stub
-		return null;
+		if (levelID instanceof IntegerLevelIdentifier) {
+			final IntegerLevelIdentifier intID = (IntegerLevelIdentifier) levelID;
+			return intID.getDepth().toString();
+		} else {
+			Global.errLog(Tags.MESSAGES, "Unhandled " + ILevelIdentifier.class.getSimpleName() + ": " + levelID);
+			return levelID.toString();
+		}
 	}
 
 	@Override
 	public String presentMonsterKind(MKind mkind) {
-		// TODO Auto-generated method stub
-		return null;
+		switch (mkind) {
+		case BLACK_DRAGON:
+		case BLACK_SPIDER:
+		case BLUE_BABY_DRAGON:
+		case BLUE_DRAGON:
+		case BLUE_KNIGHT:
+		case BOUNTY_HUNTRESS:
+		case CERBERUS:
+		case CHAOS_DANCER:
+		case CHAOS_DOG:
+		case CHAOS_DWARF_HANDGUNNER:
+		case CHAOS_FAIRY:
+		case DEATH_MAGE:
+		case FAIRY:
+		case GARGOYLE:
+		case GHOUL:
+		case GOBLIN:
+		case GOBLIN_ARCHER:
+		case GOBLIN_ASSASSIN:
+		case GOBLIN_KING:
+		case GOBLIN_MECHANIC:
+		case GOBLIN_NECROMANCER:
+		case GOBLIN_NINJA:
+		case GOBLIN_QUEEN:
+		case GOLD_DRAGON:
+		case GREEN_BABY_DRAGON:
+		case GREEN_DRAGON:
+		case GREEN_SPIDER:
+		case KNIGHT:
+		case KOBOLD:
+		case KOBOLD_WIZARD:
+		case LICH:
+		case MASTER_OF_RATS:
+		case MOTHER_OF_SPIDERS:
+		case MOUNTAIN_TROLL:
+		case MUD_GOLEM:
+		case OGRE:
+		case OGRE_ARTILLERYMAN:
+		case OGRE_SHAMAN:
+		case ORC:
+		case ORC_CROSSBOWMAN:
+		case ORC_SHAMAN:
+		case ORC_WITCH:
+		case PINK_ARCHER:
+		case PINK_SPIDER:
+		case PLAYER:
+		case POISON_WORM:
+		case RAT:
+		case RED_DRAGON:
+		case SKELETON:
+		case SPIDER_EGG:
+		case TOTEM_FURY:
+		case TOTEM_HASTE:
+		case TOTEM_REGENERATION:
+		case TOTEM_SLOWNESS:
+		case TOTEM_TOUGHNESS:
+		case TROLL:
+		case UNICORN:
+		case URUK_HAI:
+		case WHITE_GHOST:
+		case WHITE_SPIDER:
+		case YOUNG_VAMPIRE:
+			return bundle.get("monster_" + mkind.name());
+		}
+
+		throw Exceptions.newUnmatchedISE(mkind);
 	}
 
 	@Override
 	public String presentPotionActionKind(PotionActionKind pak) {
-		// TODO Auto-generated method stub
-		return null;
+		switch (pak) {
+		case DRINK:
+			return bundle.get("Drink");
+		case THROW:
+			return bundle.get("Throw");
+		case DROP:
+			return bundle.get("Drop");
+		}
+		throw Exceptions.newUnmatchedISE(pak);
 	}
 
 	@Override
 	public String presentRingActionKind(RingActionKind k) {
-		// TODO Auto-generated method stub
-		return null;
+		switch (k) {
+		case DROP:
+			return bundle.get("Drop");
+		case EQUIP:
+			return bundle.get("Equip");
+		case UNEQUIP:
+			return bundle.get("Unequip");
+		}
+		throw Exceptions.newUnmatchedISE(k);
 	}
 
 	@Override
 	public String presentRunicActionKind(RunicActionKind rak) {
-		// TODO Auto-generated method stub
-		return null;
+		switch (rak) {
+		case APPLY:
+			return bundle.get("Apply");
+		case DROP:
+			return bundle.get("Drop");
+		}
+		throw Exceptions.newUnmatchedISE(rak);
 	}
 
 	@Override
 	public String presentRunicKind(RunicKind rkind) {
-		// TODO Auto-generated method stub
-		return null;
+		switch (rkind) {
+		case DRAGON_SLAYING:
+		case FORCE:
+		case LIGHTNING:
+		case ORC_N_GOBS_N_TROLLS_SLAYING:
+		case PARALYSIS:
+		case POISON:
+		case QUIETUS:
+		case UNDEAD_SLAYING:
+		case VAMPIRISM:
+		case VANILLA:
+			return bundle.get("runic_" + rkind.name());
+		}
+		throw Exceptions.newUnmatchedISE(rkind);
 	}
 
 	@Override

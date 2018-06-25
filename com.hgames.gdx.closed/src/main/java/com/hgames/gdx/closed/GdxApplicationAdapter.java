@@ -50,6 +50,7 @@ public final class GdxApplicationAdapter extends ApplicationAdapter {
 
 	public GdxApplicationAdapter(PlatformDependent<?> ipd, String[] commandLine) {
 		I18NBundle.setSimpleFormatter(true);
+		I18NBundle.setExceptionOnMissingKey(false);
 
 		this.ipd = ipd;
 		final boolean asciiOrPixels = !Global.PIXELS;

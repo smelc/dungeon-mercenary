@@ -21,6 +21,7 @@ import com.hgames.lib.color.ImmutableIColor;
  * @see com.hgameS.core.gridelement.Attributes
  */
 public enum EffectKind {
+	// Do no rename members, names are keys in i18n bundle
 	AIMING,
 	/** Blood lust (orc witches)(sucks) */
 	BLOOD_LUST,

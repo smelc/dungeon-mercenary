@@ -1538,12 +1538,12 @@ public final class EnglishMessages extends MessagesSkeleton {
 
 	@Override
 	public String inventory() {
-		return "Inventory";
+		return briefs.inventory();
 	}
 
 	@Override
 	public String inventoryIsFull() {
-		return "Your inventory is full.";
+		return briefs.inventoryIsFull();
 	}
 
 	@Override
@@ -1558,36 +1558,12 @@ public final class EnglishMessages extends MessagesSkeleton {
 
 	@Override
 	public String isThatOkayWithYou() {
-		return "Is that OK with you ?";
+		return briefs.isThatOkayWithYou();
 	}
 
 	@Override
 	public String killedBy(IAttacker killer, ILevelIdentifier depth) {
-		if (killer == null)
-			return "Killed by something unknown";
-
-		final String end = (depth == null || !(depth instanceof IntegerLevelIdentifier)) ? "."
-				: (" on depth " + ((IntegerLevelIdentifier) depth).getDepth().toString() + ".");
-
-		switch (killer.getAttackerKind()) {
-		case ANIMATE_ELEMENT:
-			final IAnimate ae = (IAnimate) killer;
-			final StringBuilder result = new StringBuilder("Killed by a");
-			final String mkind = presentMonsterKind(ae.getMonsterKind());
-			if (needN(mkind))
-				result.append("n");
-			result.append(" " + mkind);
-			return result.toString() + end;
-		case BARREL:
-			return "Killed by a barrel's explosion" + end;
-		case BOMB:
-			return "Killed by a bomb's explosion" + end;
-		case POISON:
-			return "Died of poisoning" + end;
-		case POISONOUS_AREA:
-			return "Died because of a poisonous area" + end;
-		}
-		throw Utils.newUnmatchedISE(killer.getAttackerKind());
+		return briefs.killedBy(killer, depth);
 	}
 
 	@Override
@@ -1631,73 +1607,52 @@ public final class EnglishMessages extends MessagesSkeleton {
 
 	@Override
 	public String language() {
-		return "Language";
+		return briefs.language();
 	}
 
 	@Override
 	public String language(Language l) {
-		switch (l) {
-		case ENGLISH:
-			return "English";
-		// case GERMAN:
-		// return "German";
-		}
-		/* Not using a 'default', to have a warning when enum is extended */
-		return "English";
+		return briefs.language(l);
 	}
 
 	@Override
 	public String lockedAchievement() {
-		return "You should find out yourself how to unlock this achievement…";
+		return briefs.lockedAchievement();
 	}
 
 	@Override
 	public String melt() {
-		return "Melt";
+		return briefs.melt();
 	}
 
 	@Override
 	public String menuHelp(boolean cancel, boolean mouse, boolean mouseLeft, boolean mouseRight) {
-		String result = "Tip: use arrow keys or h/j to move the selection, Enter to select"
-				+ (cancel ? ", Escape to cancel" : "");
-		if (mouse) {
-			result += "; or the mouse";
-			if (mouseLeft) {
-				if (mouseRight)
-					result += " (left/right click to select/cancel)";
-				else
-					result += " (left click to select)";
-			} else {
-				if (mouseRight)
-					result += " (right click to cancel)";
-			}
-		}
-		return result;
+		return briefs.menuHelp(cancel, mouse, mouseLeft, mouseRight);
 	}
 
 	@Override
 	public String movingPastThisBenchIsSlow() {
-		return "Moving past this bench is slow.";
+		return briefs.movingPastThisBenchIsSlow();
 	}
 
 	@Override
 	public String neutral() {
-		return "neutral";
+		return briefs.neutral();
 	}
 
 	@Override
 	public String newGame() {
-		return "New Game";
+		return briefs.newGame();
 	}
 
 	@Override
 	public String no() {
-		return "No";
+		return briefs.no();
 	}
 
 	@Override
 	public String noEligibleItemToMeltAtForge() {
-		return "You can only melt an item that at least one runic, that is metallic, and that isn't cursed. You have no such item in your inventory.";
+		return briefs.noEligibleItemToMeltAtForge();
 	}
 
 	@Override
@@ -1737,12 +1692,12 @@ public final class EnglishMessages extends MessagesSkeleton {
 
 	@Override
 	public String ok() {
-		return "OK";
+		return briefs.ok();
 	}
 
 	@Override
 	public String options() {
-		return "Options";
+		return briefs.options();
 	}
 
 	@Override
@@ -1790,83 +1745,7 @@ public final class EnglishMessages extends MessagesSkeleton {
 
 	@Override
 	public String plural(MKind mk) {
-		switch (mk) {
-		case TOTEM_FURY:
-		case TOTEM_HASTE:
-		case TOTEM_REGENERATION:
-		case TOTEM_SLOWNESS:
-		case TOTEM_TOUGHNESS:
-			final StringBuilder result = new StringBuilder();
-			result.append("totems of " + presentTotemKind(mk.toTotemKind()));
-			return result.toString();
-		case CERBERUS:
-			return "cerberuses";
-		case CHAOS_DWARF_HANDGUNNER:
-			return "chaos dwarf handgunners";
-		case BOUNTY_HUNTRESS:
-			return "bounty huntresses";
-		case LICH:
-			return "liches";
-		case MASTER_OF_RATS:
-			return "masters of rats";
-		case MOTHER_OF_SPIDERS:
-			return "mothers of spiders";
-		case OGRE_ARTILLERYMAN:
-			return "ogre artillerymen";
-		case ORC_CROSSBOWMAN:
-			return "orc crossbowmen";
-		case SPIDER_EGG:
-			return "spiders eggs";
-		case PINK_ARCHER:
-		case BLACK_DRAGON:
-		case BLUE_BABY_DRAGON:
-		case BLUE_DRAGON:
-		case CHAOS_DANCER:
-		case CHAOS_DOG:
-		case CHAOS_FAIRY:
-		case DEATH_MAGE:
-		case FAIRY:
-		case GARGOYLE:
-		case WHITE_GHOST:
-		case GHOUL:
-		case GOBLIN:
-		case GOBLIN_ARCHER:
-		case GOBLIN_ASSASSIN:
-		case GOBLIN_KING:
-		case GOBLIN_MECHANIC:
-		case GOBLIN_NECROMANCER:
-		case GOBLIN_NINJA:
-		case GOBLIN_QUEEN:
-		case GOLD_DRAGON:
-		case GREEN_BABY_DRAGON:
-		case GREEN_DRAGON:
-		case KNIGHT:
-		case BLUE_KNIGHT:
-		case KOBOLD:
-		case KOBOLD_WIZARD:
-		case MOUNTAIN_TROLL:
-		case MUD_GOLEM:
-		case OGRE:
-		case OGRE_SHAMAN:
-		case ORC:
-		case ORC_SHAMAN:
-		case ORC_WITCH:
-		case PLAYER:
-		case RAT:
-		case RED_DRAGON:
-		case SKELETON:
-		case TROLL:
-		case UNICORN:
-		case URUK_HAI:
-		case BLACK_SPIDER:
-		case GREEN_SPIDER:
-		case PINK_SPIDER:
-		case WHITE_SPIDER:
-		case YOUNG_VAMPIRE:
-		case POISON_WORM:
-			return presentMonsterKind(mk) + "s";
-		}
-		throw Exceptions.newUnmatchedISE(mk);
+		return briefs.plural(mk);
 	}
 
 	@Override
@@ -1876,15 +1755,7 @@ public final class EnglishMessages extends MessagesSkeleton {
 
 	@Override
 	public String presentArmorActionKind(ArmorActionKind k) {
-		switch (k) {
-		case DROP:
-			return "Drop";
-		case EQUIP:
-			return "Equip";
-		case UNEQUIP:
-			return "Unequip";
-		}
-		throw Utils.newUnmatchedISE(k);
+		return briefs.presentArmorActionKind(k);
 	}
 
 	@Override
@@ -1902,151 +1773,42 @@ public final class EnglishMessages extends MessagesSkeleton {
 
 	@Override
 	public String presentEffectKind(EffectKind k, boolean pastPerfect) {
-		switch (k) {
-		case AIMING:
-			return pastPerfect ? "aiming" : "aims";
-		case BLOOD_LUST:
-			return "blood lust";
-		case DASH_COOLDOWN:
-			return "dash";
-		case FURY:
-		case TOTEM_FURY:
-			return "infuriated";
-		case HATCHING:
-			return "hatching";
-		case LAYING_EGG:
-			return pastPerfect ? "laying egg" : "egg laying";
-		case MANY_COLORS:
-			return "of many colors";
-		case MONOCHROMATISM:
-			return "colorblind";
-		case NEGATED:
-			return pastPerfect ? "negated" : "negation";
-		case PARALYSIS:
-			return pastPerfect ? "paralysed" : "paralysis";
-		case ON_FIRE:
-			return "burning";
-		case PERMANENTLY_TELEPATHIC:
-			return pastPerfect ? "permanently telepathic" : "permanent telepathy";
-		case POISON_IMMUNE:
-			return pastPerfect ? "poison immuned" : "poison immunity";
-		case POISONED:
-			return pastPerfect ? "poisoned" : "poison";
-		case MASTER_OF_RATS_POISONOUS:
-			return pastPerfect ? "poisonous" : "poison";
-		case PROTECTION:
-			return "protected";
-		case RELOADING:
-			return pastPerfect ? "reloading" : "reloads";
-		case SPECIAL_ATTACK_COOLDOWN:
-			return "special attack";
-		case SLOWNESS:
-			return pastPerfect ? "slowed down" : "slowness";
-		case STONE_HEART:
-			return "heart of stone";
-		case TELEPATHY:
-			return pastPerfect ? "telepathic" : "telepathy";
-		case TOTEM_REGENERATION:
-			return "regenerates";
-		case TOTEM_SLOWNESS:
-			return "slowed down";
-		case TOTEM_HASTE:
-			return "hasted";
-		case TOTEM_TOUGHNESS:
-			return "tough";
-		}
-		throw Utils.newUnmatchedISE(k);
+		return briefs.presentEffectKind(k, pastPerfect);
 	}
 
 	@Override
 	public String presentKeyItemActionKind(KeyActionKind a) {
-		switch (a) {
-		case DROP:
-			return "Drop";
-		}
-		throw Exceptions.newUnmatchedISE(a);
+		return briefs.presentKeyItemActionKind(a);
 	}
 
 	@Override
 	public <I extends ILevelIdentifier> String presentLevelIdentifier(I levelID) {
-		if (levelID instanceof IntegerLevelIdentifier) {
-			final IntegerLevelIdentifier intID = (IntegerLevelIdentifier) levelID;
-			return intID.getDepth().toString();
-		} else {
-			Global.errLog(Tags.MESSAGES, "Unhandled " + ILevelIdentifier.class.getSimpleName() + ": " + levelID);
-			return levelID.toString();
-		}
+		return briefs.presentLevelIdentifier(levelID);
 	}
 
 	@Override
 	public String presentMonsterKind(MKind mkind) {
-		return staticPresentMonsterKind(mkind);
+		return briefs.presentMonsterKind(mkind);
 	}
 
 	@Override
 	public String presentPotionActionKind(PotionActionKind pak) {
-		switch (pak) {
-		case DRINK:
-			return "Drink";
-		case THROW:
-			return "Throw";
-		case DROP:
-			return "Drop";
-		}
-		throw Utils.newUnmatchedISE(pak);
+		return briefs.presentPotionActionKind(pak);
 	}
 
 	@Override
 	public String presentRingActionKind(RingActionKind k) {
-		switch (k) {
-		case DROP:
-			return "Drop";
-		case EQUIP:
-			return "Equip";
-		case UNEQUIP:
-			return "Unequip";
-		}
-		throw Utils.newUnmatchedISE(k);
+		return briefs.presentRingActionKind(k);
 	}
 
 	@Override
 	public String presentRunicActionKind(RunicActionKind rak) {
-		switch (rak) {
-		case APPLY:
-			return "Apply";
-		case DROP:
-			return "Drop";
-		}
-		throw Utils.newUnmatchedISE(rak);
+		return briefs.presentRunicActionKind(rak);
 	}
 
 	@Override
 	public String presentRunicKind(IRunic.RunicKind rkind) {
-		switch (rkind) {
-		case DRAGON_SLAYING:
-			return "dragon slaying";
-		case FORCE:
-			return "force";
-		case LIGHTNING:
-			return "lightning";
-		case ORC_N_GOBS_N_TROLLS_SLAYING:
-			return "orc, gobs 'n trolls slaying";
-		case PARALYSIS:
-			return "paralysis";
-		case POISON:
-			return "poison";
-		case QUIETUS:
-			return "quietus";
-		// case TROLL_SLAYING:
-		// return "troll slaying";
-		case UNDEAD_SLAYING:
-			return "undead slaying";
-		case VAMPIRISM:
-			return "vampirism";
-		case VANILLA:
-			return "boost";
-		}
-		throw Utils.newUnmatchedISE(rkind);
+		return briefs.presentRunicKind(rkind);
 	}
 
 	@Override

@@ -34,6 +34,7 @@ import squidpony.squidmath.IRNG;
  * @author smelC
  */
 public enum MKind implements IMonstersGenerator<MKind, IAnimate>, IMonstersGroupGenerator<MKind, IAnimate> {
+	// Don't rename members, they are used in i18n
 	/*
 	 * When this enum is completed, think about completing
 	 * Animate::isMostlyContactFighter.
