@@ -1921,7 +1921,6 @@ public final class BriefMessages implements IMessages {
 
 	@Override
 	public String youNeedToUnequip(boolean exactlyOne, ItemWithRunics toEquip) {
-		// TODO Auto-generated method stub
 		return null;
 	}
 
