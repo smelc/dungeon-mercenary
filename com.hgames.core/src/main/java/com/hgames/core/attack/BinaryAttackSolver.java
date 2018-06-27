@@ -372,7 +372,7 @@ public abstract class BinaryAttackSolver<I extends ILevelIdentifier, T> extends 
 				else
 					addInfo(msgs.dealtDamageWithTo(attacker, w, attacked, kill));
 				if (slaying && kill)
-					addInfo(msgs.kills(attacker, attacked.getMonsterKind()));
+					addInfo(msgs.kills(attacker, attacked));
 			}
 			/*
 			 * Handle black spider business, after the "The spider stings you message"; so

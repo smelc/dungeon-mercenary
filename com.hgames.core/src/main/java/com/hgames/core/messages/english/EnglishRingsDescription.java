@@ -28,7 +28,7 @@ class EnglishRingsDescription {
 		final ColoredStringList<IColor> result = ColoredStringList.create();
 		result.addText("Rings of ");
 		final RingKind rk = r.getRingKind();
-		result.addColoredText(encloser.messages.en_presentRingKind(rk), rk.getColor());
+		result.addColoredText(encloser.messages.presentRingKind(rk), rk.getColor());
 		result.addText(" were ");
 		switch (rk) {
 		case AWARENESS:
@@ -61,7 +61,7 @@ class EnglishRingsDescription {
 		result.addEmptyLine();
 		result.addText("This ");
 		addRingLevel(result, r);
-		result.addColoredText(encloser.messages.en_presentRingKind(rk), rk.getColor());
+		result.addColoredText(encloser.messages.presentRingKind(rk), rk.getColor());
 		result.addText(" ring ");
 		switch (rk) {
 		case AWARENESS: {
@@ -134,7 +134,7 @@ class EnglishRingsDescription {
 		final RingKind k = ring.getRingKind();
 		if (verbose && yourOrIt) {
 			addRingLevel(result, ring);
-			result.addColoredText(encloser.messages.en_presentRingKind(k), k.getColor());
+			result.addColoredText(encloser.messages.presentRingKind(k), k.getColor());
 			result.addText(" ring ");
 		}
 		result.addText("would ");

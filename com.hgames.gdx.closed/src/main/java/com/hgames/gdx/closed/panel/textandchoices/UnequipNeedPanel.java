@@ -62,7 +62,7 @@ public final class UnequipNeedPanel<I extends ILevelIdentifier> extends YesNoPan
 			if (item != null) {
 				final boolean done = inventory.unequip(item);
 				if (done)
-					ms.write(msgs.youUnequip(item));
+					ms.write(msgs.youUnequip(animate, item));
 				else
 					assert false;
 			}

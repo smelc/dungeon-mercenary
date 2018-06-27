@@ -45,7 +45,6 @@ import com.hgames.core.item.armor.Armor.ArmorActionKind;
 import com.hgames.core.item.bomb.Bomb;
 import com.hgames.core.item.bomb.Bomb.BombActionKind;
 import com.hgames.core.item.bomb.Bomb.BombKind;
-import com.hgames.core.item.misc.Key;
 import com.hgames.core.item.misc.Key.KeyActionKind;
 import com.hgames.core.item.misc.MiscItem;
 import com.hgames.core.item.misc.MiscItemKind;
@@ -115,6 +114,8 @@ public final class EnglishMessages extends MessagesSkeleton {
 	private final ISuggestions suggestions;
 	private final ITextNotesDescriptions tnDescs;
 
+	private static final MessageStyle DEFAULT_MESSAGE_STYLE = MessageStyle.LONG;
+
 	public EnglishMessages(IMessages briefs) {
 		this.briefs = briefs;
 		this.descs = new EnglishDescriptions(this);
@@ -123,6 +124,8 @@ public final class EnglishMessages extends MessagesSkeleton {
 		this.classesDescs = new EnglishClassesDescriptions();
 		this.mPitchs = new EnglishMonstersPitch();
 		this.tnDescs = new EnglishTextNotesDescriptions();
+
+		this.lastMessageStyle = DEFAULT_MESSAGE_STYLE;
 	}
 
 	@Override
@@ -319,7 +322,7 @@ public final class EnglishMessages extends MessagesSkeleton {
 			break;
 		case SPELL:
 			final Spell spell = (Spell) tosi;
-			result.append("cast " + en_presentSpellKind(spell.getSpellKind()));
+			result.append("cast " + presentSpellKind(spell.getSpellKind()));
 			break;
 		}
 		result.append(" on ");
@@ -510,7 +513,7 @@ public final class EnglishMessages extends MessagesSkeleton {
 		} else {
 			result.append("The " + presentMonsterKind(pushed.getMonsterKind()) + " is blown away by ");
 			if (pusher.isPlayer())
-				result.append("your " + en_presentWeaponKind(w.getWeaponKind()) + "'s hit");
+				result.append("your " + presentWeaponKind(w.getWeaponKind()) + "'s hit");
 			else {
 				result.append("the " + presentMonsterKind(pusher.getMonsterKind()) + "'s hit");
 			}
@@ -618,8 +621,8 @@ public final class EnglishMessages extends MessagesSkeleton {
 	}
 
 	@Override
-	public void clearWhere() {
-		/* Nothing to do */
+	public void clearData() {
+		lastMessageStyle = DEFAULT_MESSAGE_STYLE;
 	}
 
 	@Override
@@ -1133,7 +1136,7 @@ public final class EnglishMessages extends MessagesSkeleton {
 
 	public String en_presentAWeaponKind(Weapon.WeaponKind wkind, boolean capitalizeFirst) {
 		final StringBuilder result = new StringBuilder();
-		final String suffix = en_presentWeaponKind(wkind);
+		final String suffix = presentWeaponKind(wkind);
 		result.append(capitalizeFirst ? "A" : "a");
 		if (needN(suffix))
 			result.append("n");
@@ -1184,63 +1187,6 @@ public final class EnglishMessages extends MessagesSkeleton {
 		throw Utils.newUnmatchedISE(pKind);
 	}
 
-	public String en_presentRingKind(RingKind k) {
-		switch (k) {
-		case AWARENESS:
-		case DEXTERITY:
-		case STRENGTH:
-		case TOUGHNESS:
-		case SIGHT:
-			// case WISDOM:
-			return k.name().toLowerCase();
-		}
-		throw Utils.newUnmatchedISE(k);
-	}
-
-	public String en_presentShieldKind(Shield.ShieldKind sk) {
-		switch (sk) {
-		case LIGHT_WOOD_SHIELD:
-			return "buckler";
-		case MIDDLE_WOOD_SHIELD:
-			return "heater shield";
-		case HEAVY_METAL_SHIELD:
-			return "kite shield";
-		}
-		throw Utils.newUnmatchedISE(sk);
-	}
-
-	public String en_presentWeaponKind(Weapon.WeaponKind wkind) {
-		switch (wkind) {
-		case AXE:
-			return "small axe";
-		case BOW:
-			return "bow";
-		case LONG_BOW:
-			return "long bow";
-		case CANON:
-			return "canon";
-		case CROSSBOW:
-			return "crossbow";
-		case DAGGER:
-			return "dagger";
-		case FALCHION:
-			return "falchion";
-		case GREAT_AXE:
-			return "great axe";
-		case HAMMER:
-			return "hammer";
-		case MUSKET:
-			return "musket";
-		case WARHAMMER:
-			return "warhammer";
-		case MONSTER_ONLY:
-			return "weird weapon";
-		case SWORD:
-			return "sword";
-		}
-		throw Utils.newUnmatchedISE(wkind);
-	}
-
 	@Override
 	public String escapedTheDungeon() {
 		return "Escaped the dungeon!";
@@ -1284,7 +1230,7 @@ public final class EnglishMessages extends MessagesSkeleton {
 		final StringBuilder result = new StringBuilder();
 		if (sucker.isPlayer()) {
 			result.append("You feel healthier as your ");
-			result.append(en_presentWeaponKind(w.getWeaponKind()));
+			result.append(presentWeaponKind(w.getWeaponKind()));
 			result.append(" sucks up ");
 			if (sucked.isPlayer())
 				result.append(sucked.getName());
@@ -1300,7 +1246,7 @@ public final class EnglishMessages extends MessagesSkeleton {
 			result.append(" looks healthier as ");
 			result.append(toPossessive(getGender(mkind)));
 			result.append(" ");
-			result.append(en_presentWeaponKind(w.getWeaponKind()));
+			result.append(presentWeaponKind(w.getWeaponKind()));
 			result.append(" sucks up ");
 			if (sucked.isPlayer())
 				result.append("your life");
@@ -1427,6 +1373,11 @@ public final class EnglishMessages extends MessagesSkeleton {
 	}
 
 	@Override
+	public IColor getColor() {
+		return null;
+	}
+
+	@Override
 	public IDescriptions getDescriptions() {
 		return descs;
 	}
@@ -1444,6 +1395,11 @@ public final class EnglishMessages extends MessagesSkeleton {
 	@Override
 	public String getMenuName(ToggableMenu tm, boolean firstWord) {
 		return briefs.getMenuName(tm, firstWord);
+	}
+
+	@Override
+	public MessageStyle getMessageStyle() {
+		return lastMessageStyle;
 	}
 
 	@Override
@@ -1567,11 +1523,12 @@ public final class EnglishMessages extends MessagesSkeleton {
 	}
 
 	@Override
-	public String kills(IAnimate dealer, MKind killed) {
+	public String kills(IAnimate dealer, IAnimate killed) {
+		final MKind kmk = killed.getMonsterKind();
 		if (dealer.isPlayer()) {
-			return "You kill the " + presentMonsterKind(killed) + ".";
+			return "You kill the " + presentMonsterKind(kmk) + ".";
 		} else
-			return "The " + presentMonsterKind(killed) + " kills you.";
+			return "The " + presentMonsterKind(kmk) + " kills you.";
 	}
 
 	@Override
@@ -1712,7 +1669,7 @@ public final class EnglishMessages extends MessagesSkeleton {
 			}
 			builder.append("'s blow");
 			if (w != null)
-				builder.append(" with your " + en_presentWeaponKind(w.getWeaponKind()) + ".");
+				builder.append(" with your " + presentWeaponKind(w.getWeaponKind()) + ".");
 			return builder.toString();
 		} else {
 			final StringBuilder builder = new StringBuilder("The ");
@@ -1782,6 +1739,11 @@ public final class EnglishMessages extends MessagesSkeleton {
 	}
 
 	@Override
+	public String presentSimpleItemKind(Item item) {
+		return briefs.presentSimpleItemKind(item);
+	}
+
+	@Override
 	public <I extends ILevelIdentifier> String presentLevelIdentifier(I levelID) {
 		return briefs.presentLevelIdentifier(levelID);
 	}
@@ -1802,6 +1764,11 @@ public final class EnglishMessages extends MessagesSkeleton {
 	}
 
 	@Override
+	public String presentRingKind(RingKind k) {
+		return briefs.presentRingKind(k);
+	}
+
+	@Override
 	public String presentRunicActionKind(RunicActionKind rak) {
 		return briefs.presentRunicActionKind(rak);
 	}
@@ -1813,50 +1780,55 @@ public final class EnglishMessages extends MessagesSkeleton {
 
 	@Override
 	public String presentRunicKindForItem(IRunic.RunicKind rkind, ItemWithRunicKind iwr) {
-		switch (rkind) {
-		case DRAGON_SLAYING:
-		case FORCE:
-		case LIGHTNING:
-		case ORC_N_GOBS_N_TROLLS_SLAYING:
-		case PARALYSIS:
-		case POISON:
-		case QUIETUS:
-		case UNDEAD_SLAYING:
-		case VAMPIRISM:
-			return presentRunicKind(rkind);
-		case VANILLA:
-			switch (iwr) {
-			case RING:
-				// TODO Is that correct ?
-				return "boost";
-			case SPELL:
-				assert false;
-				return "spell";
-			case ARMOR:
-			case SHIELD:
-				return "defense";
-			case WEAPON:
-				return "attack";
-			}
-			throw Utils.newUnmatchedISE(iwr);
-		}
-		throw Utils.newUnmatchedISE(rkind);
+		return briefs.presentRunicKindForItem(rkind, iwr);
+	}
+
+	@Override
+	public String presentShieldKind(Shield.ShieldKind sk) {
+		return briefs.presentShieldKind(sk);
 	}
 
 	@Override
 	public String presentSpellActionKind(SpellActionKind a) {
-		switch (a) {
-		case CAST:
-			return "Cast";
-		case DROP:
-			return "Drop";
-		}
-		throw Utils.newUnmatchedISE(a);
+		return briefs.presentSpellActionKind(a);
 	}
 
 	@Override
 	public String presentSpellKind(SpellKind sk) {
-		return en_presentSpellKind(sk);
+		return briefs.presentSpellKind(sk);
+	}
+
+	@Override
+	public String presentWeaponKind(Weapon.WeaponKind wkind) {
+		switch (wkind) {
+		case AXE:
+			return "small axe";
+		case BOW:
+			return "bow";
+		case LONG_BOW:
+			return "long bow";
+		case CANON:
+			return "canon";
+		case CROSSBOW:
+			return "crossbow";
+		case DAGGER:
+			return "dagger";
+		case FALCHION:
+			return "falchion";
+		case GREAT_AXE:
+			return "great axe";
+		case HAMMER:
+			return "hammer";
+		case MUSKET:
+			return "musket";
+		case WARHAMMER:
+			return "warhammer";
+		case MONSTER_ONLY:
+			return "weird weapon";
+		case SWORD:
+			return "sword";
+		}
+		throw Utils.newUnmatchedISE(wkind);
 	}
 
 	@Override
@@ -1911,32 +1883,32 @@ public final class EnglishMessages extends MessagesSkeleton {
 
 	@Override
 	public String quit() {
-		return "Quit";
+		return briefs.quit();
 	}
 
 	@Override
 	public String quitWithoutSaving() {
-		return "Quit without Saving";
+		return briefs.quitWithoutSaving();
 	}
 
 	@Override
 	public String regenerates() {
-		return "regenerates";
+		return briefs.regenerates();
 	}
 
 	@Override
 	public String resume() {
-		return "Resume";
+		return briefs.resume();
 	}
 
 	@Override
 	public String saveAndQuit() {
-		return "Save and Quit";
+		return briefs.saveAndQuit();
 	}
 
 	@Override
 	public String sleeping() {
-		return "sleeping";
+		return briefs.sleeping();
 	}
 
 	@Override
@@ -1972,81 +1944,23 @@ public final class EnglishMessages extends MessagesSkeleton {
 	}
 
 	@Override
-	public String someArmorKind(int level, Armor.ArmorKind akind) {
-		final StringBuilder result = new StringBuilder();
-		result.append("A");
-		final String end = en_presentArmorKind(akind);
-		if (level == 0) {
-			if (needN(end))
-				result.append('n');
-			result.append(' ');
-		} else {
-			result.append(" ");
-			result.append(level < 0 ? '-' : '+');
-			result.append(Math.abs(level));
-			result.append(' ');
-		}
-		result.append(end);
-		return result.toString();
-	}
-
-	@Override
-	public String someBombKind(BombKind bk) {
-		final StringBuilder result = new StringBuilder();
-		result.append("A");
-		final String end = en_presentBombKind(bk);
-		if (needN(end))
-			result.append('n');
-		result.append(' ');
-		result.append(end);
-		result.append(" bomb");
-		return result.toString();
+	public String someArmorKind(int level, RunicKind runic, Armor.ArmorKind akind) {
+		return briefs.someArmorKind(level, runic, akind);
 	}
 
 	@Override
 	public String someMiscItem(MiscItem mi) {
-		final MiscItemKind k = mi.getMiscItemKind();
-		switch (k) {
-		case KEY:
-			final Key<? extends ILevelIdentifier> key = (Key<?>) mi;
-			return "A key from level " + presentLevelIdentifier(key.getLevel());
-		}
-		throw Exceptions.newUnmatchedISE(k);
+		return briefs.someMiscItem(mi);
 	}
 
 	@Override
 	public String someoneSteppedOnGrass(boolean high, int level) {
-		if (level == 0)
-			return "Did someone step on this patch of grass earlier?";
-		else if (level == 1)
-			return "Someone stepped on this patch of grass earlier.";
-		else if (level == 2)
-			return "You step on trampled grass.";
-		else {
-			/* Should not happen */
-			Global.errLog(Tags.INFOS, "Unexpected state in " + getClass().getSimpleName() + ".someoneSteppedOnGrass");
-			return null;
-		}
+		return briefs.someoneSteppedOnGrass(high, level);
 	}
 
 	@Override
 	public String someRingKind(int level, RingKind k) {
-		final StringBuilder result = new StringBuilder();
-		result.append("A");
-		final String end = en_presentRingKind(k);
-		if (level == 0) {
-			if (needN(end))
-				result.append('n');
-			result.append(' ');
-		} else {
-			result.append(" ");
-			result.append(level < 0 ? '-' : '+');
-			result.append(Math.abs(level));
-			result.append(' ');
-		}
-		result.append(end);
-		result.append(" ring");
-		return result.toString();
+		return briefs.someRingKind(level, k);
 	}
 
 	@Override
@@ -2071,7 +1985,7 @@ public final class EnglishMessages extends MessagesSkeleton {
 	public String someShieldKind(int level, ShieldKind k) {
 		final StringBuilder result = new StringBuilder();
 		result.append("A");
-		final String end = en_presentShieldKind(k);
+		final String end = presentShieldKind(k);
 		if (level == 0) {
 			if (needN(end))
 				result.append('n');
@@ -2089,7 +2003,7 @@ public final class EnglishMessages extends MessagesSkeleton {
 	@Override
 	public IColoredString<IColor> someSpellKind(/* @Nullable */ SpellKind sk, int level, boolean colorSpell) {
 		final IColoredString<IColor> buf = IColoredString.Impl.create();
-		final String kind = en_presentSpellKind(sk);
+		final String kind = presentSpellKind(sk);
 		buf.append('A');
 		if (0 == level && needN(kind))
 			buf.append('n');
@@ -2108,7 +2022,7 @@ public final class EnglishMessages extends MessagesSkeleton {
 	public String someWeaponKind(int enchantLevel, Weapon.WeaponKind wkind) {
 		final StringBuilder result = new StringBuilder();
 		result.append("A");
-		final String end = en_presentWeaponKind(wkind);
+		final String end = presentWeaponKind(wkind);
 		if (enchantLevel == 0) {
 			if (needN(end))
 				result.append('n');
@@ -2576,7 +2490,7 @@ public final class EnglishMessages extends MessagesSkeleton {
 			result.append(" misses its");
 		}
 		result.append(" ");
-		result.append(en_presentWeaponKind(w.getWeaponKind()));
+		result.append(presentWeaponKind(w.getWeaponKind()));
 		result.append("'s special attack and hence ");
 		result.append(player ? "do" : "does");
 		result.append(" not hit at all.");
@@ -2879,7 +2793,7 @@ public final class EnglishMessages extends MessagesSkeleton {
 			result.append("'s spell");
 		}
 		result.append(" of ");
-		result.append(en_presentSpellKind(k));
+		result.append(presentSpellKind(k));
 		result.append(" has no effect.");
 		return result.toString();
 	}
@@ -3575,7 +3489,7 @@ public final class EnglishMessages extends MessagesSkeleton {
 
 	@Override
 	public String youCannotWield(Weapon item) {
-		return "You cannot wield the " + en_presentWeaponKind(item.getWeaponKind()) + ".";
+		return "You cannot wield the " + presentWeaponKind(item.getWeaponKind()) + ".";
 	}
 
 	@Override
@@ -3680,7 +3594,7 @@ public final class EnglishMessages extends MessagesSkeleton {
 
 	@Override
 	public String youFeelThatYourWeaponAbsorbsYourVitalEnergy(WeaponKind wk) {
-		return "You feel that your " + en_presentWeaponKind(wk) + " absorbs your vital energy.";
+		return "You feel that your " + presentWeaponKind(wk) + " absorbs your vital energy.";
 	}
 
 	@Override
@@ -3733,7 +3647,7 @@ public final class EnglishMessages extends MessagesSkeleton {
 	}
 
 	@Override
-	public String youPullOrPushTheBarrels(boolean pullOrPush, int nbBarrels) {
+	public String youPullOrPushTheBarrels(IAnimate doer, boolean pullOrPush, int nbBarrels) {
 		return "You " + (pullOrPush ? "pull" : "push") + " the " + (nbBarrels == 1 ? "" : (nbBarrels + " ")) + "barrel"
 				+ (nbBarrels == 1 ? "" : "s") + ".";
 	}
@@ -3772,7 +3686,7 @@ public final class EnglishMessages extends MessagesSkeleton {
 				result.append('s');
 			result.append(' ');
 		}
-		result.append(en_presentWeaponKind(w.getWeaponKind()));
+		result.append(presentWeaponKind(w.getWeaponKind()));
 		result.append(" glows as ");
 		if (hit.isPlayer()) {
 			if (dealer.isPlayer())
@@ -3867,25 +3781,25 @@ public final class EnglishMessages extends MessagesSkeleton {
 	}
 
 	@Override
-	public String youStartSwimming(boolean worriedAboutMetallicItems) {
+	public String youStartSwimming(Coord where, boolean worriedAboutMetallicItems) {
 		return "You start swimming"
 				+ (worriedAboutMetallicItems ? " and worrying about metallic items in your pack" : "") + ".";
 	}
 
 	@Override
 	public String youStepOnGrass(boolean high) {
-		return "You step on " + (high ? "tall" : "short") + " grass.";
+		return briefs.youStepOnGrass(high);
 	}
 
 	@Override
 	public String youStepOnRubble() {
-		return "You step on rubble.";
+		return briefs.youStepOnRubble();
 	}
 
 	@Override
 	public String youStrapOnYourArm(Shield s) {
 		final StringBuilder result = new StringBuilder("You strap the ");
-		result.append(en_presentShieldKind(s.getShieldKind()));
+		result.append(presentShieldKind(s.getShieldKind()));
 		result.append(" on your forearm.");
 		return result.toString();
 	}
@@ -3906,7 +3820,7 @@ public final class EnglishMessages extends MessagesSkeleton {
 	}
 
 	@Override
-	public String youUnequip(Item item) {
+	public String youUnequip(IAnimate animate, Item item) {
 		switch (item.getItemKind()) {
 		case ARMOR:
 			return "You take the " + getSimpleNounPhrase(item) + " off.";
@@ -3956,36 +3870,14 @@ public final class EnglishMessages extends MessagesSkeleton {
 	}
 
 	@Override
-	public String youWait() {
-		return "You wait";
+	public String youWait(IAnimate animate) {
+		assert animate.isPlayer();
+		return "You wait.";
 	}
 
 	@Override
 	public String youWield(Weapon item, Hands hands) {
-		final WeaponKind wk = item.getWeaponKind();
-		final StringBuilder result = new StringBuilder();
-		result.append("You wield the ");
-		result.append(en_presentWeaponKind(wk));
-		if (hands == null)
-			assert false;
-		else {
-			result.append(" ");
-			switch (hands) {
-			case BOTH:
-				result.append("in both hands");
-				break;
-			case LEFT:
-				result.append("in your left hand");
-				break;
-			case RIGHT:
-				result.append("in your right hand");
-				break;
-			}
-		}
-		if (wk.hasSpecialAttack())
-			result.append(". Its special attack (requested with Alt) could be handy");
-		result.append(".");
-		return result.toString();
+		return briefs.youWield(item, hands);
 	}
 
 	/* You may be searching for getSimpleNounPhrase(Item) */
@@ -4024,13 +3916,13 @@ public final class EnglishMessages extends MessagesSkeleton {
 		case ARMOR:
 			return en_presentArmorKind(((Armor) iwr).getArmorKind());
 		case RING:
-			return en_presentRingKind(((Ring) iwr).getRingKind());
+			return presentRingKind(((Ring) iwr).getRingKind());
 		case SHIELD:
-			return en_presentShieldKind(((Shield) iwr).getShieldKind());
+			return presentShieldKind(((Shield) iwr).getShieldKind());
 		case SPELL:
-			return en_presentSpellKind(((Spell) iwr).getSpellKind());
+			return presentSpellKind(((Spell) iwr).getSpellKind());
 		case WEAPON:
-			return en_presentWeaponKind(((Weapon) iwr).getWeaponKind());
+			return presentWeaponKind(((Weapon) iwr).getWeaponKind());
 		}
 		throw Utils.newUnmatchedISE(iwr.getIWRKind());
 	}
@@ -4043,7 +3935,7 @@ public final class EnglishMessages extends MessagesSkeleton {
 		case MISC:
 			return en_presentMiscKind(((MiscItem) item).getMiscItemKind());
 		case RING:
-			return en_presentRingKind(((Ring) item).getRingKind());
+			return presentRingKind(((Ring) item).getRingKind());
 		case RUNIC:
 			return presentRunicKind(((IRunic) item).getRunicKind());
 		case ARMOR:
@@ -4051,58 +3943,13 @@ public final class EnglishMessages extends MessagesSkeleton {
 		case POTION:
 			return en_presentPotion((Potion) item);
 		case SPELL:
-			return en_presentSpellKind(((Spell) item).getSpellKind());
+			return presentSpellKind(((Spell) item).getSpellKind());
 		case WEAPON:
-			return en_presentWeaponKind(((Weapon) item).getWeaponKind());
+			return presentWeaponKind(((Weapon) item).getWeaponKind());
 		case SHIELD:
-			return en_presentShieldKind(((Shield) item).getShieldKind());
+			return presentShieldKind(((Shield) item).getShieldKind());
 		}
 		throw Utils.newUnmatchedISE(item.getItemKind());
-	}
-
-	String en_presentSpellKind(/* @Nullable */ SpellKind wkind) {
-		if (wkind == null)
-			return "blank";
-
-		switch (wkind) {
-		case BLOOD_LUST:
-			return "blood lust";
-		case CRUMBLE_WALL:
-			return "crumble walls";
-		case DRAGON_BREATH:
-			return "dragon breath";
-		case FINGER_OF_DEATH:
-			return "finger of death";
-		case LAY_EGG:
-			return "lay egg";
-		case FIREBOLT:
-			return "firebolt";
-		case HEALTH:
-			return "health";
-		case DARK_INVOCATION:
-			return "dark invocation";
-		case MAGIC_DRAIN:
-			return "magic drain";
-		case PROTECTION:
-			return "protection";
-		case SLOWNESS:
-			return "slowness";
-		case TELEPORTATION:
-			return "teleportation";
-		case RAISE_SKELETON:
-			return "raise skeleton";
-		case DRAGON_SLAYING:
-		case FORCE:
-		case LIGHTNING:
-		case ORC_N_GOBS_N_TROLLS_SLAYING:
-		case PARALYSIS:
-		case POISON:
-		case QUIETUS:
-		case UNDEAD_SLAYING:
-		case VAMPIRISM:
-			return presentRunicKind(RunicKind.ofSpellKind(wkind));
-		}
-		throw Utils.newUnmatchedISE(wkind);
 	}
 
 	protected String en_presentBarrelKind(BarrelKind bkind) {
@@ -4286,16 +4133,16 @@ public final class EnglishMessages extends MessagesSkeleton {
 			}
 			throw Exceptions.newUnmatchedISE(mi.getMiscItemKind());
 		case RING:
-			return en_presentRingKind(((Ring) item).getRingKind()) + " ring";
+			return presentRingKind(((Ring) item).getRingKind()) + " ring";
 		case RUNIC:
 			return presentRunicKind(((IRunic) item).getRunicKind()) + " runic";
 		case SHIELD:
-			return en_presentShieldKind(((Shield) item).getShieldKind());
+			return presentShieldKind(((Shield) item).getShieldKind());
 		case SPELL: {
-			return en_presentSpellKind(((Spell) item).getSpellKind()) + " spell";
+			return presentSpellKind(((Spell) item).getSpellKind()) + " spell";
 		}
 		case WEAPON:
-			return en_presentWeaponKind(((Weapon) item).getWeaponKind());
+			return presentWeaponKind(((Weapon) item).getWeaponKind());
 		case POTION:
 			return en_presentPotion((Potion) item) + " " + "potion";
 		case ARMOR:

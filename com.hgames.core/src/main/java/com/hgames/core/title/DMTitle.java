@@ -151,4 +151,8 @@ public final class DMTitle extends SkeletalTitle<IntegerLevelIdentifier>
 		return false;
 	}
 
+	@Override
+	public boolean useRust() {
+		return true;
+	}
 }

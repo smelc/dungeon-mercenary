@@ -79,12 +79,6 @@ import squidpony.squidmath.Coord;
  */
 public interface IMessages extends com.hgames.rhogue.messages.IMessages {
 
-	/** Callback stating that last {@link #getWhere()} value should be removed */
-	public void clearWhere();
-
-	/** @return Where to display the last message */
-	public /* @Nullable */ Coord getWhere();
-
 	public String aBarrel(BarrelKind bk);
 
 	public String aBookshelf();
@@ -237,6 +231,9 @@ public interface IMessages extends com.hgames.rhogue.messages.IMessages {
 	 */
 	public String cannotPickup(/* @Nullable */ Item i, int q);
 
+	/** Callback stating that last {@link #getWhere()} value should be removed */
+	public void clearData();
+
 	/**
 	 * @param ae
 	 * @param down
@@ -382,6 +379,9 @@ public interface IMessages extends com.hgames.rhogue.messages.IMessages {
 
 	public IClassesDescriptions getClassesDescriptions();
 
+	/** @return The color of the last message */
+	public /* @Nullable */ IColor getColor();
+
 	public IDescriptions getDescriptions();
 
 	public IHelp getHelp();
@@ -397,9 +397,15 @@ public interface IMessages extends com.hgames.rhogue.messages.IMessages {
 
 	public String getMenuName(ToggableMenu tm, boolean firstWord);
 
+	/** @return The style of the last message */
+	public MessageStyle getMessageStyle();
+
 	public IMonstersPitch getMonstersPitch();
 
 	public ISuggestions getSuggestions();
+
+	/** @return Where to display the last message */
+	public /* @Nullable */ Coord getWhere();
 
 	/**
 	 * @param score
@@ -523,7 +529,11 @@ public interface IMessages extends com.hgames.rhogue.messages.IMessages {
 
 	public String presentEffectKind(EffectKind k, boolean pastPerfect);
 
+	public String presentSimpleItemKind(Item item);
+
 	public String presentKeyItemActionKind(KeyActionKind a);
+
+	public <I extends ILevelIdentifier> String presentLevelIdentifier(I levelID);
 
 	/**
 	 * @param mkind
@@ -532,11 +542,15 @@ public interface IMessages extends com.hgames.rhogue.messages.IMessages {
 	 */
 	public String presentMonsterKind(MKind mkind);
 
-	public <I extends ILevelIdentifier> String presentLevelIdentifier(I levelID);
-
 	public String presentPotionActionKind(PotionActionKind pak);
 
 	public String presentRingActionKind(RingActionKind k);
+
+	/**
+	 * @param k
+	 * @return The ring's kind, without the "ring" suffix
+	 */
+	public String presentRingKind(RingKind k);
 
 	public String presentRunicActionKind(RunicActionKind rak);
 
@@ -548,9 +562,13 @@ public interface IMessages extends com.hgames.rhogue.messages.IMessages {
 
 	public String presentRunicKindForItem(IRunic.RunicKind rkind, ItemWithRunicKind iwr);
 
+	public String presentShieldKind(ShieldKind sk);
+
 	public String presentSpellActionKind(SpellActionKind rak);
 
 	public String presentSpellKind(SpellKind sk);
+
+	public String presentWeaponKind(WeaponKind wkind);
 
 	public String presentWeaponOrShieldActionKind(WeaponOrShieldActionKind wak, boolean weaponOrShield);
 
@@ -596,24 +614,21 @@ public interface IMessages extends com.hgames.rhogue.messages.IMessages {
 
 	/**
 	 * @param level
-	 *            A boost level (can be 0).
+	 *            A level (can be 0).
+	 * @param runic
+	 *            To what {@code level} corresponds
 	 * @param akind
 	 * @return A string of the form "A +x chain mail" or "A chain mail" if
 	 *         {@code level} is {@code 0}.
 	 */
-	public String someArmorKind(int level, Armor.ArmorKind akind);
-
-	/**
-	 * @param bk
-	 * @return A string of the form "A foo bomb" where "foo" corresponds to
-	 *         {@code bk}.
-	 */
-	public String someBombKind(BombKind bk);
+	// FIXME remove some
+	public String someArmorKind(int level, RunicKind runic, Armor.ArmorKind akind);
 
 	/**
 	 * @param k
 	 * @return A string of the form "A foo"
 	 */
+	// FIXME remove some
 	public String someMiscItem(MiscItem mi);
 
 	/**
@@ -634,6 +649,7 @@ public interface IMessages extends com.hgames.rhogue.messages.IMessages {
 	 * @return A string of the form "A +x wisdom ring" or "A wisdom ring" if
 	 *         {@code level} is {@code 0}.
 	 */
+	// FIXME remove some
 	public String someRingKind(int level, RingKind k);
 
 	/**
@@ -641,6 +657,7 @@ public interface IMessages extends com.hgames.rhogue.messages.IMessages {
 	 * @return A string of the form "howMany foo runic(s)" where "foo" corresponds
 	 *         to {@code kind}.
 	 */
+	// FIXME remove some
 	public String someRunic(int howMany, IRunic.RunicKind kind);
 
 	/**
@@ -650,6 +667,7 @@ public interface IMessages extends com.hgames.rhogue.messages.IMessages {
 	 * @return A string of the form "A +x buckler" or "A buckler" if {@code level}
 	 *         is {@code 0}.
 	 */
+	// FIXME remove some
 	public String someShieldKind(int level, ShieldKind sKind);
 
 	/**
@@ -661,6 +679,7 @@ public interface IMessages extends com.hgames.rhogue.messages.IMessages {
 	 * @return A string of the form "A +x protection spell" or "A protection spell"
 	 *         if {@code level} is {@code 0}.
 	 */
+	// FIXME remove some
 	public IColoredString<IColor> someSpellKind(/* @Nullabl */ SpellKind sk, int level, boolean colorSpell);
 
 	/**
@@ -670,6 +689,7 @@ public interface IMessages extends com.hgames.rhogue.messages.IMessages {
 	 * @return A string of the form "A +x axe" or "An axe" if {@code level} is
 	 *         {@code 0}.
 	 */
+	// FIXME remove some
 	public String someWeaponKind(int level, Weapon.WeaponKind wkind);
 
 	public String theBarrelBlowsUp();
@@ -1029,7 +1049,7 @@ public interface IMessages extends com.hgames.rhogue.messages.IMessages {
 
 	public String youPickup(Item item);
 
-	public String youPullOrPushTheBarrels(boolean pullOrPush, int nbBarrels);
+	public String youPullOrPushTheBarrels(IAnimate doer, boolean pullOrPush, int nbBarrels);
 
 	public String youPut(Armor item);
 
@@ -1064,7 +1084,7 @@ public interface IMessages extends com.hgames.rhogue.messages.IMessages {
 
 	public String youSeeFumesComingOutTheFloor(PoisonousAreaKind pak);
 
-	public String youStartSwimming(boolean worriedAboutMetallicItems);
+	public String youStartSwimming(Coord where, boolean worriedAboutMetallicItems);
 
 	/**
 	 * @param high
@@ -1078,9 +1098,9 @@ public interface IMessages extends com.hgames.rhogue.messages.IMessages {
 
 	public IColoredString<IColor> youTransmute(RunicKind in, RunicKind out);
 
-	public String youUnequip(Item i);
+	public String youUnequip(IAnimate animate, Item i);
 
-	public String youWait();
+	public String youWait(IAnimate animate);
 
 	public String youWield(Weapon item, Hands hands);
 
@@ -1097,7 +1117,15 @@ public interface IMessages extends com.hgames.rhogue.messages.IMessages {
 	 * @author smelC
 	 */
 	static enum Hands {
+		// Don't change names, they are used in i18n
 		BOTH, LEFT, RIGHT;
+	}
+
+	/**
+	 * @author smelC
+	 */
+	public enum MessageStyle {
+		BRIEF, LONG
 	}
 
 }

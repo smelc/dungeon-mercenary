@@ -122,7 +122,7 @@ public class EnglishSpellsDescription {
 				final boolean added = addSpellLevel(buf, spell);
 				final SpellKind sk = rk.toSpellKind();
 				assert sk != null;
-				final String spellDesc = encloser.messages.en_presentSpellKind(sk);
+				final String spellDesc = encloser.messages.presentSpellKind(sk);
 				if (!added && EnglishMessages.startsWithVowel(spellDesc))
 					buf.addText("n");
 				buf.addText(" ");
@@ -739,7 +739,7 @@ public class EnglishSpellsDescription {
 		buf.addText(thisOrYour ? "this" : "your");
 		buf.addText(" ");
 		addSpellLevel(buf, spell);
-		buf.addColoredText(encloser.messages.en_presentSpellKind(sk),
+		buf.addColoredText(encloser.messages.presentSpellKind(sk),
 				sk == null ? null : sk.getIColor(SpellColorClient.TEXT));
 		buf.addText(" spell");
 		if (sk != null && booster != RunicKind.VANILLA && booster != RunicKind.ofSpellKind(sk)) {

@@ -88,6 +88,7 @@ public interface Spell extends Item, ItemWithRunics, DistanceItem, Serializable 
 	 * @author smelC
 	 */
 	public enum SpellKind {
+		// Don't rename members, they are used in i18n bundles
 		/** Fury without the decrease of damages taken */
 		BLOOD_LUST, CRUMBLE_WALL, DRAGON_BREATH, DRAGON_SLAYING, FINGER_OF_DEATH, FIREBOLT, FORCE, HEALTH, DARK_INVOCATION, LAY_EGG, LIGHTNING,
 		/** Makes all spells need cooldown again */

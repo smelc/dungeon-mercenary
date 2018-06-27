@@ -10,6 +10,8 @@ import com.hgames.core.item.spell.Spell.BeamSpellKind;
  */
 public abstract class MessagesSkeleton implements IMessages {
 
+	protected MessageStyle lastMessageStyle;
+
 	@Override
 	public final String theFooIsAffectedOrNotByTheBeamFiredBy(IAnimate hit, BeamSpellKind bsk,
 			/* @Nullable */ IAnimate caster, boolean affected) {

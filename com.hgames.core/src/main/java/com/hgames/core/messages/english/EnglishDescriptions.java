@@ -345,7 +345,7 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 						else
 							result.addText(", and ");
 					}
-					result.addColoredText(messages.en_presentSpellKind(spellKind),
+					result.addColoredText(messages.presentSpellKind(spellKind),
 							spellKind.getIColor(SpellColorClient.TEXT));
 					i++;
 				}
@@ -1074,7 +1074,7 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 		IColoredString<IColor> buf = IColoredString.Impl.create();
 		buf.append("This ", null);
 		final WeaponKind wk = w.getWeaponKind();
-		buf.append(messages.en_presentWeaponKind(wk), POSITIVE);
+		buf.append(messages.presentWeaponKind(wk), POSITIVE);
 		switch (wk) {
 		case AXE:
 			buf.append(" is perfect to deal with groups of monsters. When you swing it, ", null);
@@ -1256,7 +1256,7 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 				/* Jump a line */
 				result.add(IColoredString.Impl.<IColor>create());
 				buf = IColoredString.Impl.<IColor>create();
-				buf.append("This " + messages.en_presentWeaponKind(wk) + " has ", null);
+				buf.append("This " + messages.presentWeaponKind(wk) + " has ", null);
 				buf.appendInt(orderedRunics.size(), POSITIVE);
 				buf.append(" different runics.", null);
 				result.add(buf);
@@ -1371,7 +1371,7 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 
 	void describeWeaponVanillaBoost(IInventory inventory, Weapon w, IColoredString<IColor> buf, boolean thisOrIt) {
 		describeWeaponVanillaBoost(inventory,
-				"Boosting " + (thisOrIt ? ("this " + messages.en_presentWeaponKind(w.getWeaponKind())) : "it"), w,
+				"Boosting " + (thisOrIt ? ("this " + messages.presentWeaponKind(w.getWeaponKind())) : "it"), w,
 				"would", buf);
 	}
 

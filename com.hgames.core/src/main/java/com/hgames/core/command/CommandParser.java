@@ -62,7 +62,7 @@ public class CommandParser {
 					true) {
 				@Override
 				protected String presentKind(RingKind k) {
-					return emsgs.en_presentRingKind(k);
+					return emsgs.presentRingKind(k);
 				}
 
 				@Override
@@ -126,7 +126,7 @@ public class CommandParser {
 					WeaponKind.values(), true) {
 				@Override
 				protected String presentKind(WeaponKind k) {
-					return emsgs.en_presentWeaponKind(k);
+					return emsgs.presentWeaponKind(k);
 				}
 
 				@Override
@@ -166,7 +166,7 @@ public class CommandParser {
 					ShieldKind.values(), true) {
 				@Override
 				protected String presentKind(ShieldKind k) {
-					return emsgs.en_presentShieldKind(k);
+					return emsgs.presentShieldKind(k);
 				}
 
 				@Override

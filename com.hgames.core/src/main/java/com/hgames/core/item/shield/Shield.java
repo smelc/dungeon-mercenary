@@ -36,6 +36,7 @@ public interface Shield extends Item, ItemWithRunics, ArmorOrShield {
 	 * @author smelC
 	 */
 	public static enum ShieldKind {
+		// Don't change names, they are used in i18n
 		LIGHT_WOOD_SHIELD, MIDDLE_WOOD_SHIELD, HEAVY_METAL_SHIELD;
 
 		public boolean canBurn() {

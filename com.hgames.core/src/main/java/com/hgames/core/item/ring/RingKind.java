@@ -10,6 +10,7 @@ import com.hgames.lib.color.IColor;
  * @author smelC
  */
 public enum RingKind {
+	// Do not rename members, names are used in i18n
 	/** Ring that allows you to feel enemies */
 	AWARENESS,
 	/** Ring that increases your changes of doing successful special attacks */

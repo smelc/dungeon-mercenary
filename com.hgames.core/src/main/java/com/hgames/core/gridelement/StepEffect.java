@@ -294,7 +294,7 @@ public final class StepEffect<I extends ILevelIdentifier, T> extends NopEventHan
 						/*
 						 * If 'rust' is set, an item rusted already; no need to tell the warning
 						 */
-						game.getMessageService().write(msgs.youStartSwimming(hasMetallic && !rust));
+						game.getMessageService().write(msgs.youStartSwimming(cdest, hasMetallic && !rust));
 					}
 				}
 				break;

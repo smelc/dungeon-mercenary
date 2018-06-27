@@ -12,7 +12,6 @@ import java.util.Set;
 import com.hgames.core.Colors;
 import com.hgames.core.Global;
 import com.hgames.core.IGameMenusManager;
-import com.hgames.core.ISkeletalSolver;
 import com.hgames.core.InRightPartElement;
 import com.hgames.core.ItemOrTrap;
 import com.hgames.core.MustRunnable;
@@ -318,11 +317,6 @@ public abstract class Game<I extends ILevelIdentifier, T> extends IGame.Skeletal
 		return sizeManager;
 	}
 
-	@Override
-	public ISkeletalSolver getSolveService() {
-		return solveService;
-	}
-
 	public boolean canTranslateCoords() {
 		return getMapBackend().getLayersDrawer().canTranslateCoords();
 	}
@@ -618,8 +612,8 @@ public abstract class Game<I extends ILevelIdentifier, T> extends IGame.Skeletal
 			final boolean push = pullOrPush ? cgmr.pullOrPush.get(0).equals(dest) : false;
 			final boolean pull = pullOrPush ? !push : false;
 			if (!dry && pullOrPush)
-				getMessageService()
-						.write(getMessages().youPullOrPushTheBarrels(pull ? true : false, cgmr.pullOrPush.size()));
+				getMessageService().write(
+						getMessages().youPullOrPushTheBarrels(element, pull ? true : false, cgmr.pullOrPush.size()));
 			if (!dry) {
 				if (!pullOrPush || pull) {
 					/* Do the move first */

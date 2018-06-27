@@ -311,8 +311,9 @@ public class GameInputProcessor<I extends ILevelIdentifier> implements InputProc
 	}
 
 	private void playerWait() {
-		game.getMessageService().write(game.getMessages().youWait());
-		game.rightAfterPlayerTurn(game.getPlayerService().getPlayers(false).get(0));
+		final IAnimate player = game.getPlayerService().getPlayers(false).get(0);
+		game.getMessageService().write(game.getMessages().youWait(player));
+		game.rightAfterPlayerTurn(player);
 	}
 
 	private boolean handleAlternativeKeyTypedDirection(char character) {

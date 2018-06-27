@@ -28,4 +28,7 @@ public interface HTitle<I extends ILevelIdentifier> extends Title<I> {
 
 	public boolean useBriefMessages();
 
+	/** @return Whether items can rust */
+	public boolean useRust();
+
 }

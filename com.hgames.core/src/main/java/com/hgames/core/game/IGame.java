@@ -7,7 +7,6 @@ import java.util.Map;
 import com.hgames.core.CurrentlyMoving;
 import com.hgames.core.Global;
 import com.hgames.core.IGameMenusManager;
-import com.hgames.core.ISkeletalSolver;
 import com.hgames.core.KeysInterpretation;
 import com.hgames.core.PathChoosingMode;
 import com.hgames.core.PathChoosingSolver;
@@ -103,8 +102,6 @@ public interface IGame<I extends ILevelIdentifier, T> extends com.hgames.rhogue.
 	public Scheduler getScheduler();
 
 	public SizeManager getSizeManager();
-
-	public ISkeletalSolver getSolveService();
 
 	/**
 	 * @return The RNG for things whose stability matter. It includes level and item

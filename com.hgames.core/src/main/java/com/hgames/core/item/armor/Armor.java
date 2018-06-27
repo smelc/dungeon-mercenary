@@ -35,6 +35,7 @@ public interface Armor extends Item, ItemWithRunics, ArmorOrShield {
 	 * @author smelC
 	 */
 	public static enum ArmorKind {
+		// Do not rename members, they are used in i18n
 		BANDED_MAIL, CHAIN_MAIL, LEATHER, PLATE, STUDDED_LEATHER, SPLINT_MAIL;
 
 		public boolean canBurn() {

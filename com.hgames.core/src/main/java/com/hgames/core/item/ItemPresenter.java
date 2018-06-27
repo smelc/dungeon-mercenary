@@ -76,8 +76,8 @@ public class ItemPresenter<T> {
 		switch (item.getItemKind()) {
 		case ARMOR: {
 			final Armor a = (Armor) item;
-			buf.append(Utils
-					.capitalizeFirst(msgs.someArmorKind(Item.Util.getLevel(a, RunicKind.VANILLA), a.getArmorKind())));
+			buf.append(Utils.capitalizeFirst(
+					msgs.someArmorKind(Item.Util.getLevel(a, RunicKind.VANILLA), RunicKind.VANILLA, a.getArmorKind())));
 			presentNonVanillaRunics(msgs, buf, a.getRunics(), long_);
 			break;
 		}

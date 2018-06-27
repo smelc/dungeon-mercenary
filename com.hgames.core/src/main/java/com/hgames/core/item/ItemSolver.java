@@ -211,7 +211,7 @@ public abstract class ItemSolver<I extends ILevelIdentifier, U, T extends Item> 
 		}
 		final boolean unequipped = inventory.unequip(item);
 		if (unequipped) {
-			game.getMessageService().write(msgs.youUnequip(item));
+			game.getMessageService().write(msgs.youUnequip(ae, item));
 			setConsumeTurn();
 		} else
 			game.getMessageService().write(msgs.youCannotUnequip(item));
