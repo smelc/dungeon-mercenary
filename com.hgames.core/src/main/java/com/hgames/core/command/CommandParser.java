@@ -185,7 +185,7 @@ public class CommandParser {
 					false) {
 				@Override
 				protected String presentKind(BombKind k) {
-					return emsgs.en_presentBombKind(k);
+					return emsgs.presentBombKind(k);
 				}
 
 				@Override

@@ -71,7 +71,7 @@ public final class UnequipNeedPanel<I extends ILevelIdentifier> extends YesNoPan
 		if (toEquipInCaseOfYes != null) {
 			final InventoryEquipResult ier = inventory.equip(toEquipInCaseOfYes, false);
 			if (ier.equipped)
-				ms.write(msgs.youEquip(toEquipInCaseOfYes, ier.toHands()));
+				ms.write(msgs.youEquip(animate, toEquipInCaseOfYes, ier.toHands()));
 			else
 				assert false;
 		}

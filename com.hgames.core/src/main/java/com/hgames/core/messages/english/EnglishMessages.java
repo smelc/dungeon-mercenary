@@ -314,7 +314,7 @@ public final class EnglishMessages extends MessagesSkeleton {
 		switch (tosi.getDistanceItemKind()) {
 		case BOMB:
 			final Bomb bomb = (Bomb) tosi;
-			result.append("throw this " + en_presentBombKind(bomb.getBombKind()) + " bomb");
+			result.append("throw this " + presentBombKind(bomb.getBombKind()) + " bomb");
 			break;
 		case POTION:
 			final Potion potion = (Potion) tosi;
@@ -1145,18 +1145,6 @@ public final class EnglishMessages extends MessagesSkeleton {
 		return result.toString();
 	}
 
-	public String en_presentBombKind(BombKind bkind) {
-		switch (bkind) {
-		case DYNAMITE:
-			return "dynamite";
-		case PARALYSIS:
-			return "paralysis";
-		case POISON:
-			return "poison";
-		}
-		throw Exceptions.newUnmatchedISE(bkind);
-	}
-
 	public String en_presentMiscKind(MiscItemKind kind) {
 		switch (kind) {
 		case KEY:
@@ -1729,6 +1717,11 @@ public final class EnglishMessages extends MessagesSkeleton {
 	}
 
 	@Override
+	public String presentBombKind(BombKind bkind) {
+		return briefs.presentBombKind(bkind);
+	}
+
+	@Override
 	public String presentEffectKind(EffectKind k, boolean pastPerfect) {
 		return briefs.presentEffectKind(k, pastPerfect);
 	}
@@ -1736,11 +1729,6 @@ public final class EnglishMessages extends MessagesSkeleton {
 	@Override
 	public String presentKeyItemActionKind(KeyActionKind a) {
 		return briefs.presentKeyItemActionKind(a);
-	}
-
-	@Override
-	public String presentSimpleItemKind(Item item) {
-		return briefs.presentSimpleItemKind(item);
 	}
 
 	@Override
@@ -1756,6 +1744,11 @@ public final class EnglishMessages extends MessagesSkeleton {
 	@Override
 	public String presentPotionActionKind(PotionActionKind pak) {
 		return briefs.presentPotionActionKind(pak);
+	}
+
+	@Override
+	public String presentPotionKind(Potion p) {
+		return briefs.presentPotionKind(p);
 	}
 
 	@Override
@@ -1786,6 +1779,11 @@ public final class EnglishMessages extends MessagesSkeleton {
 	@Override
 	public String presentShieldKind(Shield.ShieldKind sk) {
 		return briefs.presentShieldKind(sk);
+	}
+
+	@Override
+	public String presentSimpleItemKind(Item item) {
+		return briefs.presentSimpleItemKind(item);
 	}
 
 	@Override
@@ -3227,10 +3225,10 @@ public final class EnglishMessages extends MessagesSkeleton {
 	@Override
 	public String xBombsOf(int count, BombKind k) {
 		if (count == 1) {
-			final String s = en_presentBombKind(k);
+			final String s = presentBombKind(k);
 			return (needN(s) ? "An" : "A") + " " + s + " bomb";
 		} else
-			return count + " " + en_presentBombKind(k) + " bombs";
+			return count + " " + presentBombKind(k) + " bombs";
 	}
 
 	@Override
@@ -3244,7 +3242,7 @@ public final class EnglishMessages extends MessagesSkeleton {
 
 	@Override
 	public String yes() {
-		return "Yes";
+		return briefs.yes();
 	}
 
 	@Override
@@ -3360,16 +3358,16 @@ public final class EnglishMessages extends MessagesSkeleton {
 
 	@Override
 	public String youBecomeColorblind() {
-		return "You become colorblind!";
+		return briefs.youBecomeColorblind();
 	}
 
 	@Override
 	public String youBecomePermanentlyTelepathic() {
-		return "You feel that your blood is saturated with magic, you've got a headache for a moment; and then discover an unexplored area of your brain. You become permanently telepathic!";
+		return briefs.youBecomePermanentlyTelepathic();
 	}
 
 	@Override
-	public String youBumpIntoTheBarrel(BarrelKind bk, boolean keyboard) {
+	public String youBumpIntoTheBarrel(IAnimate doer, BarrelKind bk, boolean keyboard) {
 		String result = "You can't get past this big " + en_presentBarrelKind(bk) + " barrel. ";
 		if (keyboard)
 			result += "Press Ctrl while moving to push/pull it.";
@@ -3395,21 +3393,21 @@ public final class EnglishMessages extends MessagesSkeleton {
 
 	@Override
 	public String youCannotDashBecauseYourEquipmentIsTooHeavy() {
-		return "You cannot dash, because your equipment is too heavyweight.";
+		return briefs.youCannotDashBecauseYourEquipmentIsTooHeavy();
 	}
 
 	@Override
 	public String youCannotDiveIntoTheDepthsItWouldKillYou() {
-		return "Given your multiple wounds, you feel that jumping into the dark pit is too dangerous…";
+		return briefs.youCannotDiveIntoTheDepthsItWouldKillYou();
 	}
 
 	@Override
-	public String youCannotEquip(Item i) {
+	public String youCannotEquip(IAnimate doer, Item i) {
 		return "You cannot equip the " + getSimpleNounPhrase(i) + ".";
 	}
 
 	@Override
-	public String youCannotPullOrPushTheBarrels() {
+	public String youCannotPullOrPushTheBarrels(IAnimate doer) {
 		return "You cannot pull/push the barrel(s).";
 	}
 
@@ -3450,12 +3448,12 @@ public final class EnglishMessages extends MessagesSkeleton {
 	}
 
 	@Override
-	public String youCannotUnequip(Item i) {
+	public String youCannotUnequip(IAnimate doer, Item i) {
 		return "You cannot unequip the " + getSimpleNounPhrase(i);
 	}
 
 	@Override
-	public String youCannotUnequipNorDrop(Item item, boolean cursed) {
+	public String youCannotUnequipNorDrop(IAnimate doer, Item item, boolean cursed) {
 		String result = "";
 		switch (item.getItemKind()) {
 		case RUNIC:
@@ -3478,18 +3476,7 @@ public final class EnglishMessages extends MessagesSkeleton {
 
 	@Override
 	public String youCannotUseASpecialAttackYet(int cooldown) {
-		final StringBuilder result = new StringBuilder();
-		result.append("You cannot perform a special attack yet. It'll be possible again in ");
-		result.append(cooldown);
-		result.append(" turn");
-		result.append(cooldown == 1 ? "" : "s");
-		result.append(".");
-		return result.toString();
-	}
-
-	@Override
-	public String youCannotWield(Weapon item) {
-		return "You cannot wield the " + presentWeaponKind(item.getWeaponKind()) + ".";
+		return briefs.youCannotUseASpecialAttackYet(cooldown);
 	}
 
 	@Override
@@ -3499,12 +3486,12 @@ public final class EnglishMessages extends MessagesSkeleton {
 
 	@Override
 	public String youDieByFallingIntoTheAbyss() {
-		return "You die by falling into the abyss…";
+		return briefs.youDieByFallingIntoTheAbyss();
 	}
 
 	@Override
 	public String youDontHaveAnyHighScoreYet() {
-		return "You don't have any high score yet. Get your mercenary inside the dungeon!";
+		return briefs.youDontHaveAnyHighScoreYet();
 	}
 
 	@Override
@@ -3540,7 +3527,7 @@ public final class EnglishMessages extends MessagesSkeleton {
 	}
 
 	@Override
-	public String youEquip(Item item, Hands hands) {
+	public String youEquip(IAnimate doer, Item item, Hands hands) {
 		switch (item.getItemKind()) {
 		case ARMOR:
 			return youPut((Armor) item);
@@ -3598,7 +3585,7 @@ public final class EnglishMessages extends MessagesSkeleton {
 	}
 
 	@Override
-	public String youHearAGrindingSoundAndSeeTheWallsBehindYou(boolean wallVisible, boolean closingUp) {
+	public String youHearAGrindingSoundAndSeeTheWallsBehindYou(Coord where, boolean wallVisible, boolean closingUp) {
 		final StringBuilder result = new StringBuilder();
 		result.append("You hear a grinding sound");
 		if (wallVisible) {
@@ -3931,7 +3918,7 @@ public final class EnglishMessages extends MessagesSkeleton {
 	final String en_presentItemUsingType(Item item) {
 		switch (item.getItemKind()) {
 		case BOMB:
-			return en_presentBombKind(((Bomb) item).getBombKind());
+			return presentBombKind(((Bomb) item).getBombKind());
 		case MISC:
 			return en_presentMiscKind(((MiscItem) item).getMiscItemKind());
 		case RING:
@@ -3957,7 +3944,7 @@ public final class EnglishMessages extends MessagesSkeleton {
 		case DYNAMITE:
 		case PARALYSIS:
 		case POISON:
-			return en_presentBombKind(bkind.toBombKind());
+			return presentBombKind(bkind.toBombKind());
 		case VANILLA:
 			return "";
 		}
@@ -4118,7 +4105,7 @@ public final class EnglishMessages extends MessagesSkeleton {
 	}
 
 	private String getSimpleBoBNounPhrase(BombOrBarrel bob) {
-		return en_presentBombKind(bob.getBombKind()) + " " + (bob.isBombOrIsBarrel() ? "bomb" : "barrel");
+		return presentBombKind(bob.getBombKind()) + " " + (bob.isBombOrIsBarrel() ? "bomb" : "barrel");
 	}
 
 	private String getSimpleNounPhrase(Item item) {

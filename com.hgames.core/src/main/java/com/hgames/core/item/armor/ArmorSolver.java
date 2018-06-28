@@ -58,7 +58,7 @@ public class ArmorSolver<I extends ILevelIdentifier, U> extends ItemSolver<I, U,
 		final IInventory inventory = ae.getInventory();
 		if (inventory == null) {
 			/* Should not happen */
-			game.getMessageService().write(msgs.youCannotEquip(item));
+			game.getMessageService().write(msgs.youCannotEquip(ae, item));
 			return;
 		}
 

@@ -88,7 +88,8 @@ final class AssassinCorridorEventHandler<I extends ILevelIdentifier, T> extends 
 				level.set(closedPoint.x, closedPoint.y, new IMapCell.Floor());
 				final boolean visible = level.getFovService().visibleByPlayersFOV(closedPoint);
 				final IMessages msgs = game.getMessages();
-				game.getMessageService().write(msgs.youHearAGrindingSoundAndSeeTheWallsBehindYou(visible, false));
+				game.getMessageService()
+						.write(msgs.youHearAGrindingSoundAndSeeTheWallsBehindYou(closedPoint, visible, false));
 				game.putMapsForPlayersOnScreen();
 				game.putStatusPanelOfAllPlayers(false, true);
 				game.requestRendering();
@@ -139,7 +140,8 @@ final class AssassinCorridorEventHandler<I extends ILevelIdentifier, T> extends 
 					@Override
 					protected void run0() {
 						final IMessages msgs = game.getMessages();
-						game.getMessageService().write(msgs.youHearAGrindingSoundAndSeeTheWallsBehindYou(true, true));
+						game.getMessageService()
+								.write(msgs.youHearAGrindingSoundAndSeeTheWallsBehindYou(closest, true, true));
 						level.set(closest.x, closest.y, new VanillaWall((short) 0, false));
 					}
 

@@ -94,7 +94,13 @@ public final class BriefMessages implements IMessages {
 	protected /* @Nullable */ IColor color;
 	protected /* @Nullable */ Coord where;
 
-	private MessageStyle lastMessageStyle = DEFAULT_MESSAGE_STYLE;
+	/**
+	 * The style of the last message. By default it is set to
+	 * {@link MessageStyle#BRIEF}. But if a location isn't set
+	 * ({@link #getWhere()}), {@link MessageStyle#LONG} will be used (see
+	 * {@link #getMessageStyle()}).
+	 */
+	private MessageStyle messageStyle = DEFAULT_MESSAGE_STYLE;
 
 	private static final MessageStyle DEFAULT_MESSAGE_STYLE = MessageStyle.BRIEF;
 
@@ -288,7 +294,7 @@ public final class BriefMessages implements IMessages {
 
 	@Override
 	public String areYouSureYouWantToThrowCastOn(IAnimate doer, DistanceItem tosi, IAnimate target) {
-		return bundle.get("are_you_sure_you_want_to_throw_cast_on");
+		return bundle.get("are_you_sure_you_want_to_do_that");
 	}
 
 	@Override
@@ -443,11 +449,11 @@ public final class BriefMessages implements IMessages {
 	public void clearData() {
 		color = null;
 		where = null;
-		lastMessageStyle = DEFAULT_MESSAGE_STYLE;
+		messageStyle = DEFAULT_MESSAGE_STYLE;
 	}
 
-	protected void setLastMessageStyle(MessageStyle style) {
-		this.lastMessageStyle = style;
+	protected void setMessageStyle(MessageStyle style) {
+		this.messageStyle = style;
 	}
 
 	@Override
@@ -645,7 +651,7 @@ public final class BriefMessages implements IMessages {
 
 	@Override
 	public MessageStyle getMessageStyle() {
-		return lastMessageStyle;
+		return where == null ? MessageStyle.LONG : messageStyle;
 	}
 
 	@Override
@@ -713,8 +719,10 @@ public final class BriefMessages implements IMessages {
 	}
 
 	@Override
-	public String hitByDragonBreath(IAnimate hit, IAnimate caster, DragonColor color) {
+	public String hitByDragonBreath(IAnimate hit, IAnimate caster, DragonColor dc) {
 		setWhere(hit);
+		if (dc != null)
+			setColor(dc.getColor());
 		return bundle.get("dragon_breath_hit");
 	}
 
@@ -1054,6 +1062,22 @@ public final class BriefMessages implements IMessages {
 	}
 
 	@Override
+	public String presentPotionKind(Potion p) {
+		switch (p) {
+		case FURY:
+		case HEALTH:
+		case LIFE:
+		case MANY_COLORS:
+		case NEGATION:
+		case POISON_IMMUNITY:
+		case STONE_HEART:
+		case TELEPATHY:
+			return bundle.get("potion_kind_" + p.name());
+		}
+		throw Exceptions.newUnmatchedISE(p);
+	}
+
+	@Override
 	public String presentRingKind(RingKind k) {
 		switch (k) {
 		case AWARENESS:
@@ -1250,7 +1274,7 @@ public final class BriefMessages implements IMessages {
 
 	@Override
 	public String slowlyOpenTheChestAndFind(Item item) {
-		setLastMessageStyle(MessageStyle.LONG);
+		setMessageStyle(MessageStyle.LONG);
 		// TODO We should show something
 		return null;
 	}
@@ -1735,188 +1759,199 @@ public final class BriefMessages implements IMessages {
 
 	@Override
 	public String xBombsOf(int count, BombKind k) {
-		// TODO Auto-generated method stub
-		return null;
+		return bundle.format("x_bomb_of", bundle.get(count == 1 ? "bomb" : "bombs"),
+				presentBombKind(k));
+	}
+
+	@Override
+	public String presentBombKind(BombKind k) {
+		switch (k) {
+		case DYNAMITE:
+		case PARALYSIS:
+		case POISON:
+			return bundle.get("bomb_kind_" + k.name());
+		}
+		throw Exceptions.newUnmatchedISE(k);
 	}
 
 	@Override
 	public String xpotionsOf(int count, Potion k) {
-		// TODO Auto-generated method stub
-		return null;
+		return bundle.format("x_potion_of", String.valueOf(count), bundle.get(count == 1 ? "potion" : "potions"),
+				presentPotionKind(k));
 	}
 
 	@Override
 	public String yes() {
-		// TODO Auto-generated method stub
-		return null;
+		return bundle.get("Yes");
 	}
 
 	@Override
 	public <T> IColoredString<T> youAchieved(HColorCenter<T> hcc, Achievement a) {
-		// TODO Auto-generated method stub
-		return null;
+		return IColoredString.Impl.create(bundle.format("achieved_achievement", achievementBrief(a)));
 	}
 
 	@Override
 	public String youBatterYourOnTheForgeAndExtract(ItemWithRunics iwr, int nbRunics) {
-		// TODO Auto-generated method stub
 		return null;
 	}
 
 	@Override
 	public String youBecomeColorblind() {
-		// TODO Auto-generated method stub
-		return null;
+		return bundle.get("you_become_colorblind");
 	}
 
 	@Override
 	public String youBecomePermanentlyTelepathic() {
-		// TODO Auto-generated method stub
-		return null;
+		setColor(Colors.TELEPATHY);
+		return bundle.get("you_become_permanently_telepathic");
 	}
 
 	@Override
-	public String youBumpIntoTheBarrel(BarrelKind bk, boolean keyboard) {
-		// TODO Auto-generated method stub
-		return null;
+	public String youBumpIntoTheBarrel(IAnimate doer, BarrelKind bk, boolean keyboard) {
+		setWhere(doer);
+		return bundle.get("Bump");
 	}
 
 	@Override
 	public IColoredString<IColor> youCannotCastThisSpellYet(SpellKind sk, int cooldown) {
-		// TODO Auto-generated method stub
-		return null;
+		final String text;
+		if (sk == null)
+			text = bundle.get("cannot_cast_blank_spell");
+		else {
+			// No coloring. We cannot assemble the sentence and color at the same time.
+			final String spellDesc = presentSpellKind(sk);
+			text = bundle.format("cannot_cast_spell_available_in", spellDesc,
+					bundle.get(cooldown == 1 ? "turn" : "turns"));
+		}
+		return IColoredString.Impl.create(text);
 	}
 
 	@Override
 	public String youCannotDashBecauseYourEquipmentIsTooHeavy() {
-		// TODO Auto-generated method stub
-		return null;
+		return bundle.get("cannot_dash_equipment_too_heavyweight");
 	}
 
 	@Override
 	public String youCannotDiveIntoTheDepthsItWouldKillYou() {
-		// TODO Auto-generated method stub
-		return null;
+		return bundle.get("cannot_dive_depths_itd_kill_you");
 	}
 
 	@Override
-	public String youCannotEquip(Item i) {
-		// TODO Auto-generated method stub
-		return null;
+	public String youCannotEquip(IAnimate doer, Item i) {
+		setWhere(doer);
+		return bundle.get("cannot_equip");
 	}
 
 	@Override
-	public String youCannotPullOrPushTheBarrels() {
-		// TODO Auto-generated method stub
-		return null;
+	public String youCannotPullOrPushTheBarrels(IAnimate doer) {
+		setWhere(doer);
+		return bundle.get("cannot_pull_push");
 	}
 
 	@Override
 	public String youCannotRaiseAnAdditional(MKind mkind, int max) {
-		// TODO Auto-generated method stub
-		return null;
+		return bundle.format("too_many_of", plural(mkind));
 	}
 
 	@Override
 	public String youCannotSlitTheFooThroat(IAnimate animate, ImpossibleSlithing is) {
-		// TODO Auto-generated method stub
-		return null;
+		setWhere(animate);
+		switch (is) {
+		case NO_THROAT:
+			return bundle.get("no_throat");
+		case TOO_SMALL:
+			return bundle.get("too_small");
+		case TOO_TALL:
+			return bundle.get("too_tall");
+		}
+		throw Exceptions.newUnmatchedISE(is);
 	}
 
 	@Override
-	public String youCannotUnequip(Item i) {
-		// TODO Auto-generated method stub
-		return null;
+	public String youCannotUnequip(IAnimate doer, Item i) {
+		setWhere(doer);
+		return bundle.get("Cannot Unequip");
 	}
 
 	@Override
-	public String youCannotUnequipNorDrop(Item i, boolean cursed) {
-		// TODO Auto-generated method stub
-		return null;
+	public String youCannotUnequipNorDrop(IAnimate doer, Item i, boolean cursed) {
+		setWhere(doer);
+		return bundle.get("cannot_do");
 	}
 
 	@Override
 	public String youCannotUseASpecialAttackYet(int cooldown) {
-		// TODO Auto-generated method stub
-		return null;
-	}
-
-	@Override
-	public String youCannotWield(Weapon item) {
-		// TODO Auto-generated method stub
-		return null;
+		return bundle.format("you_cannot_perform_special_attack_available_in_foo_turns",
+				bundle.get(cooldown == 0 ? "turn" : "turns"));
 	}
 
 	@Override
 	public String youDie() {
-		// TODO Auto-generated method stub
-		return null;
+		return bundle.get("you_die");
 	}
 
 	@Override
 	public String youDieByFallingIntoTheAbyss() {
-		// TODO Auto-generated method stub
-		return null;
+		return bundle.get("you_die_by_falling_into_the_abyss");
 	}
 
 	@Override
 	public String youDontHaveAnyHighScoreYet() {
-		// TODO Auto-generated method stub
-		return null;
+		return bundle.get("you_dont_have_any_highscores_yet");
 	}
 
 	@Override
 	public String youDrop(Item i, boolean inChasm) {
-		// TODO Auto-generated method stub
-		return null;
+		return bundle.format("drop_of", presentSimpleItemKind(i));
 	}
 
 	@Override
 	public String youEnterWhatSeemsToBeAnOldTreasureVault(char[] tellDescribeShortcut) {
-		// TODO Auto-generated method stub
-		return null;
+		// XXX put the shortcuts ? See EnglishMessages
+		return bundle.get("you_enter_an_old_treasure_vault");
 	}
 
 	@Override
-	public String youEquip(Item item, Hands hands) {
-		// TODO Auto-generated method stub
-		return null;
+	public String youEquip(IAnimate doer, Item item, Hands hands) {
+		setWhere(doer);
+		return bundle.format("you_equip", presentSimpleItemKind(item));
 	}
 
 	@Override
 	public String youFeelNearbyCreaturesAndMagic() {
-		// TODO Auto-generated method stub
-		return null;
+		return bundle.get("you_can_feel_minds_and_magic");
 	}
 
 	@Override
 	public String youFeelThatSomethingIsMovingUnderground() {
-		// TODO Auto-generated method stub
 		return null;
 	}
 
 	@Override
 	public String youFeelThatTheMagnificientColorAuraAroundYouDrainSomeOfYourLife() {
-		// TODO Auto-generated method stub
 		return null;
 	}
 
 	@Override
 	public String youFeelThatYourWeaponAbsorbsYourVitalEnergy(WeaponKind wk) {
-		// TODO Auto-generated method stub
-		return null;
+		return bundle.get("you_feel_that_weapon_absorbs_energy");
 	}
 
 	@Override
-	public String youHearAGrindingSoundAndSeeTheWallsBehindYou(boolean wallVisible, boolean closingUp) {
-		// TODO Auto-generated method stub
-		return null;
+	public String youHearAGrindingSoundAndSeeTheWallsBehindYou(Coord w, boolean wallVisible, boolean closingUp) {
+		setWhere(w);
+		return bundle.get("grinding_sound");
 	}
 
 	@Override
 	public String youHearTheAssassinShoutAMenace(boolean visible) {
-		// TODO Auto-generated method stub
-		return null;
+		final StringBuilder result = new StringBuilder();
+		result.append(visible ? bundle.format("shout_someone_known", presentMonsterKind(MKind.GOBLIN_ASSASSIN))
+				: bundle.get("shout_someone_unknown"));
+		result.append(": \"");
+		result.append(bundle.get("shout_goblin_assassin_line"));
+		result.append("\"");
+		return result.toString();
 	}
 
 	@Override
@@ -1973,7 +2008,7 @@ public final class BriefMessages implements IMessages {
 
 	@Override
 	public String youPutOnYourFinger(Ring r, boolean rightHand) {
-		setLastMessageStyle(MessageStyle.LONG);
+		setMessageStyle(MessageStyle.LONG);
 		return bundle.format("you_put_the_ring_on_your_finger", someRingKind(0, r.getRingKind()));
 	}
 
@@ -2054,7 +2089,7 @@ public final class BriefMessages implements IMessages {
 
 	@Override
 	public String youStrapOnYourArm(Shield s) {
-		setLastMessageStyle(MessageStyle.LONG);
+		setMessageStyle(MessageStyle.LONG);
 		return bundle.format("you_strap_on_forearm", presentShieldKind(s.getShieldKind()));
 	}
 
@@ -2078,7 +2113,7 @@ public final class BriefMessages implements IMessages {
 
 	@Override
 	public String youWield(Weapon item, Hands hands) {
-		setLastMessageStyle(MessageStyle.LONG);
+		setMessageStyle(MessageStyle.LONG);
 
 		final WeaponKind wk = item.getWeaponKind();
 		final String wks = presentWeaponKind(wk);

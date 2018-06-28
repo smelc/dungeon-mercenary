@@ -544,6 +544,10 @@ public interface IMessages extends com.hgames.rhogue.messages.IMessages {
 
 	public String presentPotionActionKind(PotionActionKind pak);
 
+	public String presentBombKind(BombKind k);
+
+	public String presentPotionKind(Potion p);
+
 	public String presentRingActionKind(RingActionKind k);
 
 	/**
@@ -977,7 +981,7 @@ public interface IMessages extends com.hgames.rhogue.messages.IMessages {
 	 * @param keyboard
 	 * @return Whether there's a keyboard available.
 	 */
-	public String youBumpIntoTheBarrel(BarrelKind bk, boolean keyboard);
+	public String youBumpIntoTheBarrel(IAnimate doer, BarrelKind bk, boolean keyboard);
 
 	public IColoredString<IColor> youCannotCastThisSpellYet(/* @Nullable */ SpellKind sk, int cooldown);
 
@@ -985,9 +989,9 @@ public interface IMessages extends com.hgames.rhogue.messages.IMessages {
 
 	public String youCannotDiveIntoTheDepthsItWouldKillYou();
 
-	public String youCannotEquip(Item i);
+	public String youCannotEquip(IAnimate doer, Item i);
 
-	public String youCannotPullOrPushTheBarrels();
+	public String youCannotPullOrPushTheBarrels(IAnimate doer);
 
 	public String youCannotRaiseAnAdditional(MKind mkind, int max);
 
@@ -997,7 +1001,7 @@ public interface IMessages extends com.hgames.rhogue.messages.IMessages {
 	 * @param i
 	 * @return A message telling that {@code i} cannot be unequipped.
 	 */
-	public String youCannotUnequip(Item i);
+	public String youCannotUnequip(IAnimate doer, Item i);
 
 	/**
 	 * @param i
@@ -1005,11 +1009,9 @@ public interface IMessages extends com.hgames.rhogue.messages.IMessages {
 	 *            Whether {@code i} cannot be unequipped/dropped because it is
 	 *            cursed.
 	 */
-	public String youCannotUnequipNorDrop(Item i, boolean cursed);
+	public String youCannotUnequipNorDrop(IAnimate doer, Item i, boolean cursed);
 
 	public String youCannotUseASpecialAttackYet(int cooldown);
-
-	public String youCannotWield(Weapon item);
 
 	public String youDie();
 
@@ -1021,7 +1023,7 @@ public interface IMessages extends com.hgames.rhogue.messages.IMessages {
 
 	public String youEnterWhatSeemsToBeAnOldTreasureVault(/* @Nullable */ char[] tellDescribeShortcut);
 
-	public String youEquip(Item item, Hands hands);
+	public String youEquip(IAnimate doer, Item item, Hands hands);
 
 	/**
 	 * @return The text displayed when a potion of telepathy is drunk.
@@ -1034,7 +1036,7 @@ public interface IMessages extends com.hgames.rhogue.messages.IMessages {
 
 	public String youFeelThatYourWeaponAbsorbsYourVitalEnergy(WeaponKind wk);
 
-	public String youHearAGrindingSoundAndSeeTheWallsBehindYou(boolean wallVisible, boolean closingUp);
+	public String youHearAGrindingSoundAndSeeTheWallsBehindYou(Coord w, boolean wallVisible, boolean closingUp);
 
 	public String youHearTheAssassinShoutAMenace(boolean visible);
 

@@ -21,6 +21,7 @@ import com.hgames.lib.color.IColor;
 import com.hgames.rhogue.Tags;
 import com.hgames.rhogue.level.ILevelIdentifier;
 
+import squidpony.ColoredStringList;
 import squidpony.panel.IColoredString;
 
 /**
@@ -168,9 +169,9 @@ public abstract class ItemPanel<I extends ILevelIdentifier, T extends Item, U ex
 	protected abstract ItemPanel<I, T, U> recreate();
 
 	protected void openUnequidCursedDialog() {
-		final List<IColoredString<IColor>> text = new ArrayList<>(1);
-		text.add(IColoredString.Impl
-				.<IColor> create(game.getMessages().youCannotUnequipNorDrop(item, true), null));
+		final ColoredStringList<IColor> text = ColoredStringList.create();
+		text.add(IColoredString.Impl.<IColor>create(game.getMessages().youCannotUnequipNorDrop(player, item, true),
+				null));
 		DescriptionPanel.openWarning(game, new DescriptionPanel(text, game) {
 			@Override
 			protected void atClosing() {

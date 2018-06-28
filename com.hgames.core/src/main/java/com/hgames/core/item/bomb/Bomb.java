@@ -40,6 +40,7 @@ public interface Bomb extends Item, DistanceItem, BombOrBarrel, IAttacker {
 	 * @author smelC
 	 */
 	public static enum BombKind {
+		// Don't rename members, they are used in i18n
 		DYNAMITE, PARALYSIS, POISON;
 
 		public int getDelay() {

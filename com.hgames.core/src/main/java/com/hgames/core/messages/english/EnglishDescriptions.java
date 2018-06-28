@@ -718,7 +718,7 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 		}
 		if (color == null)
 			throw Utils.newUnmatchedISE(bk);
-		result.addColoredText(messages.en_presentBombKind(bk), color);
+		result.addColoredText(messages.presentBombKind(bk), color);
 		result.addText(" bomb takes ");
 		result.addColoredText(String.valueOf(bk.getDelay()), DURATION);
 		result.addText(" turn" + (bk.getDelay() == 1 ? "" : "s") + " to trigger when ");

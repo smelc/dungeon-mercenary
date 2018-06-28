@@ -184,7 +184,7 @@ public class UnequipPanel<I extends ILevelIdentifier> extends InGameMenu<I> {
 			final boolean dropped = is.didDrop();
 			canEquip = dropped;
 			if (!dropped)
-				ms.write(msgs.youCannotUnequipNorDrop(toEquip, false));
+				ms.write(msgs.youCannotUnequipNorDrop(ae, toEquip, false));
 		}
 
 		if (canEquip) {
@@ -192,10 +192,10 @@ public class UnequipPanel<I extends ILevelIdentifier> extends InGameMenu<I> {
 			if (res.equipped) {
 				final Hands hands = res.toHands();
 				assert hands != null;
-				ms.write(msgs.youEquip(toEquip, res.toHands()));
+				ms.write(msgs.youEquip(ae, toEquip, res.toHands()));
 			}
 			else
-				ms.write(msgs.youCannotEquip(toEquip));
+				ms.write(msgs.youCannotEquip(ae, toEquip));
 		}
 	}
 

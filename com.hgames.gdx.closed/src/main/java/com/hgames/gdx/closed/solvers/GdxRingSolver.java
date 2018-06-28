@@ -34,7 +34,7 @@ public class GdxRingSolver<I extends ILevelIdentifier> extends RingSolver<I, Col
 				ms.write(msgs.youPutOnYourFinger(item, equip.rightHand));
 				setConsumeTurn();
 			} else
-				ms.write(msgs.youCannotEquip(item));
+				ms.write(msgs.youCannotEquip(ae, item));
 			game.getMenusManager().closeAnyMenu();
 		} else {
 			/* Need to unequip a ring first */

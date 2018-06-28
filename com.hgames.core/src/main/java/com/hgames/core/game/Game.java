@@ -385,7 +385,8 @@ public abstract class Game<I extends ILevelIdentifier, T> extends IGame.Skeletal
 			/* Effectively pick up */
 			final InventoryAddResult iar = inventory.add(item);
 			if (writePickup)
-				getMessageService().write(iar.equipped() ? msgs.youEquip(item, iar.toHands()) : msgs.youPickup(item));
+				getMessageService()
+						.write(iar.equipped() ? msgs.youEquip(element, item, iar.toHands()) : msgs.youPickup(item));
 			return true;
 		} else {
 			final boolean atMax = inventory.atMax(ik);
@@ -548,7 +549,8 @@ public abstract class Game<I extends ILevelIdentifier, T> extends IGame.Skeletal
 			if (player && !dry) {
 				final boolean keyboardAvail = isKeyboardAvailable();
 				getMessageService().write(
-						getMessages().youBumpIntoTheBarrel(((BumpBarrelMoveResolution) imr).barrelKind, keyboardAvail));
+						getMessages().youBumpIntoTheBarrel(element, ((BumpBarrelMoveResolution) imr).barrelKind,
+								keyboardAvail));
 			}
 			return TryMoveResult.NOT_CONSUMED;
 		}
@@ -650,7 +652,7 @@ public abstract class Game<I extends ILevelIdentifier, T> extends IGame.Skeletal
 		}
 		case CANNOT_MOVE_BARREL: {
 			if (player && !dry)
-				getMessageService().write(getMessages().youCannotPullOrPushTheBarrels());
+				getMessageService().write(getMessages().youCannotPullOrPushTheBarrels(element));
 			return TryMoveResult.NOT_CONSUMED;
 		}
 		case DIVE_INTO_DEPTHS_QUESTION: {

@@ -22,7 +22,8 @@ import com.hgames.lib.color.IColor;
 public enum Potion implements Fiddled, Item, DistanceItem {
 	/* If you add a kind, consider extending getRandomOnes() below */
 	/* Order is the one of presentation in the permanent inventory */
-	// WHen adding Protection, make it possible for the Knight's inventory
+	// When adding Protection, make it possible for the Knight's inventory
+	// Don't rename members, they are used in i18n
 	LIFE, HEALTH, FURY, TELEPATHY, MANY_COLORS, STONE_HEART, NEGATION, POISON_IMMUNITY;
 
 	@Override

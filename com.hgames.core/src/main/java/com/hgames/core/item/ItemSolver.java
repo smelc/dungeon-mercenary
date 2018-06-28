@@ -205,16 +205,17 @@ public abstract class ItemSolver<I extends ILevelIdentifier, U, T extends Item> 
 		 * In both cases, we need to redraw the map, because it is behind the inventory
 		 * that is getting closed
 		 */
+		final IMessageService ms = game.getMessageService();
 		if (inventory == null) {
-			game.getMessageService().write(msgs.youCannotUnequip(item));
+			ms.write(msgs.youCannotUnequip(ae, item));
 			return;
 		}
 		final boolean unequipped = inventory.unequip(item);
 		if (unequipped) {
-			game.getMessageService().write(msgs.youUnequip(ae, item));
+			ms.write(msgs.youUnequip(ae, item));
 			setConsumeTurn();
 		} else
-			game.getMessageService().write(msgs.youCannotUnequip(item));
+			ms.write(msgs.youCannotUnequip(ae, item));
 		game.getMenusManager().closeAnyMenu();
 	}
 
