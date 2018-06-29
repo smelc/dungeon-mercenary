@@ -252,9 +252,17 @@ public class SpellSolver<I extends ILevelIdentifier, T> extends IAttackSolver.Sk
 
 		final IAnimate filteredAttacker = filterByPlayersVisibility(attacker);
 		final IAnimate filteredChosen = filterByPlayersVisibility(chosen);
-		if (filteredAttacker != null || filteredChosen != null)
-			addInfo(game.getMessages().wavesHisHandsAndAFooBloodLustGetsDecupled(filteredAttacker, filteredChosen),
-					null);
+		if (filteredAttacker != null || filteredChosen != null) {
+			final IMessages msgs = game.getMessages();
+			if (msgs.isBrief()) {
+				/* Because we need to highlight two locations */
+				if (filteredAttacker != null)
+					addInfo(msgs.theFooCastsSomething(filteredAttacker));
+				if (filteredChosen != null)
+					addInfo(msgs.theFooIsBloodLusted(filteredChosen));
+			} else
+				addInfo(msgs.wavesHisHandsAndAFooBloodLustGetsDecupled(filteredAttacker, filteredChosen), null);
+		}
 		return true;
 	}
 
@@ -546,7 +554,7 @@ public class SpellSolver<I extends ILevelIdentifier, T> extends IAttackSolver.Sk
 				color = SpellKind.DARK_INVOCATION.getIColor(SpellColorClient.BEAM_OR_TINT);
 			}
 			if (visibleByPlayersFOV(attacker))
-				addInfo(game.getMessages().wavesHisHands(attacker));
+				addInfo(game.getMessages().wavesHisHandsToCastSomething(attacker));
 			final IAnimation animation = ApparitionAnimation.createAll(game, level, animates, color, null);
 			game.getAnimationsPerformer().enqueueAnimation(animation);
 			return true;
@@ -670,11 +678,20 @@ public class SpellSolver<I extends ILevelIdentifier, T> extends IAttackSolver.Sk
 		final boolean attackerVisible = isAttackerVisible();
 		if (attackerVisible || (targetVisible && spellTarget != null && 0 < drained)) {
 			/*
-			 * We don't want !attackerVisible && 0 == drained, coz it means visible nothing
-			 * happens
+			 * We don't want !attackerVisible && 0 == drained, coz it means visible, but
+			 * nothing happens
 			 */
-			addInfo(game.getMessages().wavesHisHandsAndCastsMagicDrainOn(attackerVisible ? attacker : null,
-					targetVisible ? spellTarget : null, drained));
+			final IMessages msgs = game.getMessages();
+			if (msgs.isBrief()) {
+				/* Because we need to highlight two locations */
+				if (attackerVisible)
+					addInfo(msgs.theFooCastsSomething(attacker));
+				if (targetVisible)
+					addInfo(msgs.theFooSpellsAreDrained(spellTarget));
+			} else {
+				addInfo(msgs.wavesHisHandsAndCastsMagicDrainOn(attackerVisible ? attacker : null,
+						targetVisible ? spellTarget : null, drained));
+			}
 		}
 		return true;
 	}
@@ -787,7 +804,7 @@ public class SpellSolver<I extends ILevelIdentifier, T> extends IAttackSolver.Sk
 		final IAnimation post;
 		final IAnimationsPerformer animationsPerformer = game.getAnimationsPerformer();
 		if (visibleByPlayersFOV(attacker))
-			addInfo(game.getMessages().wavesHisHands(attacker));
+			addInfo(game.getMessages().wavesHisHandsToCastSomething(attacker));
 		if (visibleByPlayersFOV(spellTarget)) {
 			addInfo(game.getMessages().theFooLooksHealthier(spellTarget, null, true), icolor);
 			animationsPerformer
@@ -1109,12 +1126,28 @@ public class SpellSolver<I extends ILevelIdentifier, T> extends IAttackSolver.Sk
 		final IAnimate filteredChosen = filterByPlayersVisibility(chosen);
 		final boolean msg = filteredAttacker != null || filteredChosen != null;
 		if (MonsterSpellTargetChooser.protectionWouldBeUseless(chosen)) {
-			if (msg)
-				addInfo(msgs.wavesHisHandsButProtectionFails(filteredAttacker, filteredChosen));
+			if (msg) {
+				if (msgs.isBrief()) {
+					/* Because we need to highlight two locations */
+					if (filteredAttacker != null)
+						addInfo(msgs.theFooCastsSomething(filteredAttacker));
+					if (filteredChosen != null)
+						addInfo(msgs.somethingUselessHappens(filteredChosen), ic);
+				} else
+					addInfo(msgs.wavesHisHandsButProtectionFails(filteredAttacker, filteredChosen));
+			}
 		} else {
 			chosen.getAttributes().addToProtectionEffect(SpellKind.getProtectionAmount(spell.getEffectiveLevel()));
-			if (msg)
-				addInfo(msgs.wavesHisHandsAndAProtectiveHazeCoalesesAround(filteredAttacker, filteredChosen), ic);
+			if (msg) {
+				if (msgs.isBrief()) {
+					/* Because we need to highlight two locations */
+					if (filteredAttacker != null)
+						addInfo(msgs.theFooCastsSomething(filteredAttacker));
+					if (filteredChosen != null)
+						addInfo(msgs.theFooIsProtected(filteredChosen), ic);
+				} else
+					addInfo(msgs.wavesHisHandsAndAProtectiveHazeCoalesesAround(filteredAttacker, filteredChosen), ic);
+			}
 			if (filteredChosen != null && attacker.hasLevel())
 				addAnimation(IAnimation.Sequence.createNineSparks(attacker.getLevel(), chosen.toCoord(), ic,
 						game.getDetailRNG(), false));
@@ -1153,12 +1186,13 @@ public class SpellSolver<I extends ILevelIdentifier, T> extends IAttackSolver.Sk
 			return false;
 		}
 		final MKind raise = MKind.SKELETON;
+		final IMessages msgs = game.getMessages();
 		if (attacker.isPlayer()) {
 			if (target == null)
 				return false;
 			final int maxSks = SpellKind.getMaxSkeletons(spell.getEffectiveLevel());
 			if (maxSks <= getNumberOfAllies(attacker, EnumSet.of(raise))) {
-				addInfo(game.getMessages().youCannotRaiseAnAdditional(raise, maxSks));
+				addInfo(msgs.youCannotRaiseAnAdditional(raise, maxSks));
 				return false;
 			}
 			final IMapCell mc = level.getMapCellAt(target);
@@ -1261,9 +1295,17 @@ public class SpellSolver<I extends ILevelIdentifier, T> extends IAttackSolver.Sk
 		/* And record an animation, if raised monster visible */
 		final Coord skeleton_c = skeleton.toCoord();
 		final boolean skeletonVisible = level.getFovService().visibleByPlayersFOV(skeleton_c);
-		if (filteredAttacker != null || skeletonVisible)
-			addInfo(game.getMessages().wavesHisHandsAndAFooAppear(filteredAttacker,
-					skeletonVisible ? skeleton.getMonsterKind() : null), null);
+		if (filteredAttacker != null || skeletonVisible) {
+			if (msgs.isBrief()) {
+				/* Because we need to highlight two locations */
+				if (filteredAttacker != null)
+					addInfo(msgs.theFooCastsSomething(filteredAttacker));
+				if (skeletonVisible)
+					addInfo(msgs.aFooAppears(skeleton));
+			} else
+				addInfo(msgs.wavesHisHandsAndAFooAppear(filteredAttacker,
+						skeletonVisible ? skeleton.getMonsterKind() : null), null);
+		}
 		if (skeletonVisible) {
 			final HColorCenter<T> hcc = game.getColorCenter();
 			final T color = hcc.getFGColor(skeleton);
@@ -1615,7 +1657,7 @@ public class SpellSolver<I extends ILevelIdentifier, T> extends IAttackSolver.Sk
 			addInfo(msgs.theFooIsAffectedOrNotByTheBeamFiredBy(spellTarget, bsk, casterVisible ? attacker : null,
 					affected));
 		} else if (casterVisible)
-			addInfo(msgs.wavesHisHands(attacker));
+			addInfo(msgs.wavesHisHandsToCastSomething(attacker));
 		return true;
 	}
 

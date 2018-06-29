@@ -42,6 +42,7 @@ import com.hgames.core.item.ItemWithRunics;
 import com.hgames.core.item.ItemWithRunics.ItemWithRunicKind;
 import com.hgames.core.item.armor.Armor;
 import com.hgames.core.item.armor.Armor.ArmorActionKind;
+import com.hgames.core.item.armor.Armor.ArmorKind;
 import com.hgames.core.item.bomb.Bomb;
 import com.hgames.core.item.bomb.Bomb.BombActionKind;
 import com.hgames.core.item.bomb.Bomb.BombKind;
@@ -1491,6 +1492,11 @@ public final class EnglishMessages extends MessagesSkeleton {
 	}
 
 	@Override
+	public boolean isBrief() {
+		return false;
+	}
+
+	@Override
 	public String isHitByALightning(IAnimate hit, boolean dies) {
 		if (hit.isPlayer())
 			return "You are struck by lightning" + (dies ? " and dies" : "") + ".";
@@ -1701,6 +1707,11 @@ public final class EnglishMessages extends MessagesSkeleton {
 	@Override
 	public String presentArmorActionKind(ArmorActionKind k) {
 		return briefs.presentArmorActionKind(k);
+	}
+
+	@Override
+	public String presentArmorKind(ArmorKind akind) {
+		return briefs.presentArmorKind(akind);
 	}
 
 	@Override
@@ -2017,6 +2028,11 @@ public final class EnglishMessages extends MessagesSkeleton {
 	}
 
 	@Override
+	public String somethingUselessHappens(IAnimate affected) {
+		return null;
+	}
+
+	@Override
 	public String someWeaponKind(int enchantLevel, Weapon.WeaponKind wkind) {
 		final StringBuilder result = new StringBuilder();
 		result.append("A");
@@ -2033,6 +2049,12 @@ public final class EnglishMessages extends MessagesSkeleton {
 		}
 		result.append(end);
 		return result.toString();
+	}
+
+	@Override
+	public String spillsOn(Coord w) {
+		assert false;
+		return null;
 	}
 
 	@Override
@@ -2172,6 +2194,14 @@ public final class EnglishMessages extends MessagesSkeleton {
 			result.append(" suddenly start looking smarter.");
 		}
 		return result.toString();
+	}
+
+	@Override
+	public String theFooCastsSomething(IAnimate caster) {
+		if (caster.isPlayer())
+			return "You cast a spell.";
+		else
+			return "The " + presentMonsterKind(caster.getMonsterKind()) + " casts a spell.";
 	}
 
 	@Override
@@ -2344,6 +2374,11 @@ public final class EnglishMessages extends MessagesSkeleton {
 	}
 
 	@Override
+	public String theFooIsBloodLusted(IAnimate boosted) {
+		return wavesHisHandsAndAFooBloodLustGetsDecupled(null, boosted);
+	}
+
+	@Override
 	public String theFooIsCoveredWithPoisonLiquid(IAnimate foo) {
 		final StringBuilder result = new StringBuilder();
 		if (foo.isPlayer())
@@ -2392,6 +2427,12 @@ public final class EnglishMessages extends MessagesSkeleton {
 			result.append(" is paralyzed!");
 			return result.toString();
 		}
+	}
+
+	@Override
+	public String theFooIsProtected(IAnimate affected) {
+		return "A protectant orange haze coalesces around "
+				+ (affected.isPlayer() ? "you" : "the " + presentMonsterKind(affected.getMonsterKind())) + ".";
 	}
 
 	@Override
@@ -2707,7 +2748,7 @@ public final class EnglishMessages extends MessagesSkeleton {
 	}
 
 	@Override
-	public String thePotionLiquidSplahesTheWhat(Potion potion, Wetable wet, boolean splashOrDrip) {
+	public String thePotionLiquidSplahesTheWhat(Coord w, Potion potion, Wetable wet, boolean splashOrDrip) {
 		final StringBuilder result = new StringBuilder();
 		result.append("The ");
 		result.append(en_presentPotion(potion));
@@ -2832,7 +2873,7 @@ public final class EnglishMessages extends MessagesSkeleton {
 	}
 
 	@Override
-	public String theWallTeleportsInABlueHaze(boolean disappearance, WallKind k) {
+	public String theWallTeleportsInABlueHaze(Coord w, boolean disappearance, WallKind k) {
 		final StringBuilder builder = new StringBuilder();
 		builder.append("With a blue smoke, ");
 		builder.append(disappearance ? "the" : "a");
@@ -2880,7 +2921,7 @@ public final class EnglishMessages extends MessagesSkeleton {
 	}
 
 	@Override
-	public String theWhatBurns(Burnable b) {
+	public String theWhatBurns(Coord w, Burnable b) {
 		switch (b.getBurntKind()) {
 		case DOOR:
 			return "The door burns down.";
@@ -3002,7 +3043,7 @@ public final class EnglishMessages extends MessagesSkeleton {
 
 	@Override
 	public String transmute() {
-		return "Transmute";
+		return briefs.transmute();
 	}
 
 	@Override
@@ -3013,28 +3054,28 @@ public final class EnglishMessages extends MessagesSkeleton {
 		result.append(presentRunicKind(rk), null);
 		result.append(" runic (", null);
 		result.append(Constants.RUNIC, c);
-		result.append(") into:", null);
+		result.append(") into", null);
 		return result;
 	}
 
 	@Override
 	public String twoHanded() {
-		return "two-handed";
+		return briefs.twoHanded();
 	}
 
 	@Override
 	public String unequip() {
-		return "Unequip:";
+		return briefs.unequip();
 	}
 
 	@Override
 	public String waitingForAchievements(int remainingTime) {
-		return "Loading achievements… " + remainingTime + "s";
+		return briefs.waitingForAchievements(remainingTime);
 	}
 
 	@Override
 	public String waitingForHighScores(int remainingTime) {
-		return "Loading high scores… " + remainingTime + "s";
+		return briefs.waitingForHighScores(remainingTime);
 	}
 
 	@Override
@@ -3043,11 +3084,6 @@ public final class EnglishMessages extends MessagesSkeleton {
 			return ae.getName() + " wakes up.";
 		else
 			return "The " + presentMonsterKind(ae.getMonsterKind()) + " wakes up.";
-	}
-
-	@Override
-	public String wavesHisHands(IAnimate caster) {
-		return wavesHisHands(caster, true).toString();
 	}
 
 	@Override
@@ -3198,28 +3234,23 @@ public final class EnglishMessages extends MessagesSkeleton {
 	}
 
 	@Override
+	public String wavesHisHandsToCastSomething(IAnimate caster) {
+		return wavesHisHands(caster, true).toString();
+	}
+
+	@Override
 	public String welcome(LevelKind level) {
-		switch (level) {
-		case GENERATED:
-		case UNKNOWN_HANDWRITTEN:
-		case GOBLIN_BRIDGE:
-			return null;
-		case MASTER_OFFICE:
-			return "You hear someone shout in the back: \"Who dare enter my office unannouced ?\"";
-		case DRAGONS_DEN:
-			return "You start to gag as you are overwhelmed by the smell of burnt and blackened flesh.";
-		}
-		throw Utils.newUnmatchedISE(level);
+		return briefs.welcome(level);
 	}
 
 	@Override
 	public String welcomeBackToDepth(int depth) {
-		return "Welcome back to depth " + depth;
+		return briefs.welcomeBackToDepth(depth);
 	}
 
 	@Override
 	public String worn() {
-		return "worn";
+		return briefs.worn();
 	}
 
 	@Override

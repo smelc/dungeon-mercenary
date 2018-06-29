@@ -32,6 +32,7 @@ import com.hgames.core.item.ItemWithRunics;
 import com.hgames.core.item.ItemWithRunics.ItemWithRunicKind;
 import com.hgames.core.item.armor.Armor;
 import com.hgames.core.item.armor.Armor.ArmorActionKind;
+import com.hgames.core.item.armor.Armor.ArmorKind;
 import com.hgames.core.item.bomb.Bomb.BombActionKind;
 import com.hgames.core.item.bomb.Bomb.BombKind;
 import com.hgames.core.item.misc.Key.KeyActionKind;
@@ -436,6 +437,8 @@ public interface IMessages extends com.hgames.rhogue.messages.IMessages {
 
 	public String inventoryIsFull();
 
+	public boolean isBrief();
+
 	public String isHitByALightning(IAnimate hit, boolean dies);
 
 	public String isThatOkayWithYou();
@@ -525,11 +528,14 @@ public interface IMessages extends com.hgames.rhogue.messages.IMessages {
 
 	public String presentArmorActionKind(ArmorActionKind k);
 
+	/** @return Banded Mail, Plate Armor, etc. */
+	public String presentArmorKind(ArmorKind akind);
+
 	public String presentBombActionKind(BombActionKind bak);
 
-	public String presentEffectKind(EffectKind k, boolean pastPerfect);
+	public String presentBombKind(BombKind k);
 
-	public String presentSimpleItemKind(Item item);
+	public String presentEffectKind(EffectKind k, boolean pastPerfect);
 
 	public String presentKeyItemActionKind(KeyActionKind a);
 
@@ -543,8 +549,6 @@ public interface IMessages extends com.hgames.rhogue.messages.IMessages {
 	public String presentMonsterKind(MKind mkind);
 
 	public String presentPotionActionKind(PotionActionKind pak);
-
-	public String presentBombKind(BombKind k);
 
 	public String presentPotionKind(Potion p);
 
@@ -567,6 +571,8 @@ public interface IMessages extends com.hgames.rhogue.messages.IMessages {
 	public String presentRunicKindForItem(IRunic.RunicKind rkind, ItemWithRunicKind iwr);
 
 	public String presentShieldKind(ShieldKind sk);
+
+	public String presentSimpleItemKind(Item item);
 
 	public String presentSpellActionKind(SpellActionKind rak);
 
@@ -686,6 +692,8 @@ public interface IMessages extends com.hgames.rhogue.messages.IMessages {
 	// FIXME remove some
 	public IColoredString<IColor> someSpellKind(/* @Nullabl */ SpellKind sk, int level, boolean colorSpell);
 
+	public String somethingUselessHappens(IAnimate affected);
+
 	/**
 	 * @param level
 	 *            A boost level (can be 0).
@@ -695,6 +703,8 @@ public interface IMessages extends com.hgames.rhogue.messages.IMessages {
 	 */
 	// FIXME remove some
 	public String someWeaponKind(int level, Weapon.WeaponKind wkind);
+
+	public String spillsOn(Coord w);
 
 	public String theBarrelBlowsUp();
 
@@ -719,6 +729,8 @@ public interface IMessages extends com.hgames.rhogue.messages.IMessages {
 	public String theFooAuraFades(IAnimate animate);
 
 	public String theFooBecomesOfManyColors(IAnimate ae, boolean hadAlready, boolean drinkOrSpill);
+
+	public String theFooCastsSomething(IAnimate caster);
 
 	public String theFooDiesOfPoisoning(IAnimate ae);
 
@@ -766,6 +778,8 @@ public interface IMessages extends com.hgames.rhogue.messages.IMessages {
 
 	public String theFooIsAtFullHealthAlready(IAnimate foo);
 
+	public String theFooIsBloodLusted(IAnimate boosted);
+
 	public String theFooIsCoveredWithPoisonLiquid(IAnimate foo);
 
 	public String theFooIsKilledByTheNegationPotion(IAnimate animate, boolean drinkOrSpill);
@@ -775,6 +789,8 @@ public interface IMessages extends com.hgames.rhogue.messages.IMessages {
 	 * @return A string telling that {@code ae} is paralyzed
 	 */
 	public String theFooIsParalysed(IAnimate ae);
+
+	public String theFooIsProtected(IAnimate affected);
 
 	public String theFooIsSlowedDownAsAPurpleHaze(IAnimate affected);
 
@@ -842,7 +858,7 @@ public interface IMessages extends com.hgames.rhogue.messages.IMessages {
 	 *            Whether it's the initial splash or if the liquid continues
 	 *            dripping.
 	 */
-	public String thePotionLiquidSplahesTheWhat(Potion potion, Wetable wet, boolean splashOrDrip);
+	public String thePotionLiquidSplahesTheWhat(Coord w, Potion potion, Wetable wet, boolean splashOrDrip);
 
 	public String thePotionsFlaskUselessBreaksOn(Potion pk, EnumSet<IMapCell.MapCellKind> spiltOn);
 
@@ -872,9 +888,9 @@ public interface IMessages extends com.hgames.rhogue.messages.IMessages {
 	 *            teleportation source, or for {@code k} appearing at its
 	 *            teleporation destination.
 	 */
-	public String theWallTeleportsInABlueHaze(boolean disappearance, WallKind k);
+	public String theWallTeleportsInABlueHaze(Coord w, boolean disappearance, WallKind k);
 
-	public String theWhatBurns(Burnable b);
+	public String theWhatBurns(Coord w, Burnable b);
 
 	public String theWhatFallsIntoTheChasm(Movable addable, boolean swoop);
 
@@ -896,8 +912,6 @@ public interface IMessages extends com.hgames.rhogue.messages.IMessages {
 	public String waitingForHighScores(int remainingTime);
 
 	public String wakesUp(IAnimate ae);
-
-	public String wavesHisHands(IAnimate caster);
 
 	/**
 	 * @param caster
@@ -947,6 +961,8 @@ public interface IMessages extends com.hgames.rhogue.messages.IMessages {
 	 *            Visible if non null.
 	 */
 	public String wavesHisHandsButProtectionFails(/* @Nullable */ IAnimate caster, /* @Nullable */ IAnimate target);
+
+	public String wavesHisHandsToCastSomething(IAnimate caster);
 
 	/**
 	 * The message shown after {@link #depth(int, int, boolean, boolean)} for

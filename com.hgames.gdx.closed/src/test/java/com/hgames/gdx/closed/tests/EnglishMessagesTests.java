@@ -205,6 +205,9 @@ public class EnglishMessagesTests {
 		System.out.println(msgs.forgettingAllHisWoundsTheFooEntersARagingFury(p1, false));
 		System.out.println(msgs.forgettingAllHisWoundsTheFooEntersARagingFury(rd, true));
 		System.out.println(msgs.forgettingAllHisWoundsTheFooEntersARagingFury(rd, false));
+		System.out.println("---");
+		System.out.println(msgs.theFooIsDrainedOfMagic(p1));
+		System.out.println(msgs.theFooIsDrainedOfMagic(sk));
 	}
 
 }

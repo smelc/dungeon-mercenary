@@ -51,7 +51,7 @@ public class UnequipPanel<I extends ILevelIdentifier> extends InGameMenu<I> {
 
 		final IInventory inventory = ae.getInventory();
 		final IMessages msgs = game.getMessages();
-		text.add(IColoredString.Impl.<Color>create(msgs.unequip(), null));
+		text.add(IColoredString.Impl.<Color>create(msgs.unequip() + ":", null));
 		switch (toEquip.getItemKind()) {
 		case ARMOR:
 		case BOMB:

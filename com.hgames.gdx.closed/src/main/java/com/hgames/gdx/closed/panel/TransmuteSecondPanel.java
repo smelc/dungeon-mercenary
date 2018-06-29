@@ -55,7 +55,7 @@ public class TransmuteSecondPanel<I extends ILevelIdentifier> extends StuffPanel
 		final ForgeKind fk = forge.getForgeKind();
 
 		final IMessages messages = game.getMessages();
-		text.addText(messages.transmuteInto(hcc, toTransmute));
+		text.addText(messages.transmuteInto(hcc, toTransmute) + ":");
 		images = transmutableTo(fk, toTransmute);
 		final ItemPresenter<Color> ip = game.getItemPresenter();
 		/*

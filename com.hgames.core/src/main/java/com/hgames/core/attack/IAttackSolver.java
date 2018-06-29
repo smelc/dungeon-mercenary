@@ -622,7 +622,7 @@ public interface IAttackSolver extends ISkeletalSolver {
 					floor.removeDoor();
 					final ILevelFovService fov = level.getFovService();
 					if (fov.visibleByPlayersFOV(c)) {
-						writeOrAddInfo(game.getMessages().theWhatBurns(door), writeAsap);
+						writeOrAddInfo(game.getMessages().theWhatBurns(c, door), writeAsap);
 						if (writeAsap)
 							/*
 							 * We're asynchronous, we need to update the screen in case this is happening
@@ -665,7 +665,7 @@ public interface IAttackSolver extends ISkeletalSolver {
 					floor.removeItem();
 					final ILevelFovService fov = level.getFovService();
 					if (fov.visibleByPlayersFOV(c)) {
-						writeOrAddInfo(game.getMessages().theWhatBurns(item), writeAsap);
+						writeOrAddInfo(game.getMessages().theWhatBurns(c, item), writeAsap);
 						if (writeAsap)
 							/*
 							 * We're asynchronous, we need to update the screen in case this is happening
@@ -704,7 +704,7 @@ public interface IAttackSolver extends ISkeletalSolver {
 					final TextNote tn = (TextNote) wall;
 					final boolean done = tn.setUnreadable(UnreadableExplanation.BURNT, false);
 					if (done && parchmentLevel.getFovService().visibleByPlayersFOV(c))
-						writeOrAddInfo(game.getMessages().theWhatBurns(tn), writeAsap);
+						writeOrAddInfo(game.getMessages().theWhatBurns(c, tn), writeAsap);
 					return;
 				case ALTAR:
 				case BOOKSHELF:
