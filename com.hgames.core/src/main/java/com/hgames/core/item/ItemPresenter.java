@@ -122,7 +122,8 @@ public class ItemPresenter<T> {
 		case WEAPON:
 			final Weapon w = (Weapon) item;
 			buf.append(Utils.capitalizeFirst(
-					msgs.someWeaponKind(Item.Util.getLevel(item, RunicKind.VANILLA), w.getWeaponKind())));
+					msgs.someWeaponKind(Item.Util.getLevel(item, RunicKind.VANILLA), RunicKind.VANILLA,
+							w.getWeaponKind())));
 			presentNonVanillaRunics(msgs, buf, w.getRunics(), long_);
 			break;
 		}

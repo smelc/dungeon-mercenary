@@ -138,13 +138,14 @@ public final class CrackStatueEvent<I extends ILevelIdentifier, T> extends IEven
 		final IMessageService ms = game.getMessageService();
 		final IMessages msgs = game.getMessages();
 		final boolean initial = crackMessagesSoFar == 0;
+		final Coord where = statue.toCoord();
 		switch (trigger) {
 		case CELL_TRIGGER:
 			/* Nothing done */
-			ms.write(msgs.cracksAppearOnTheStatue(statue.toCoord(), statue, initial));
+			ms.write(msgs.cracksAppearOnTheStatue(where, statue, initial));
 			break;
 		case NEGATION:
-			ms.write(msgs.thePotionLiquidSplahesTheWhat(Potion.NEGATION, statue, initial));
+			ms.write(msgs.thePotionLiquidSplahesTheWhat(where, Potion.NEGATION, statue, initial));
 			break;
 		}
 		crackMessagesSoFar++;

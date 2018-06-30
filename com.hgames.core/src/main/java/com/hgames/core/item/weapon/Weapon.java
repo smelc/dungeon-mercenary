@@ -85,6 +85,7 @@ public interface Weapon extends Item, ItemWithRunics {
 	 * @author smelC
 	 */
 	public static enum WeaponKind {
+		// Don't rename members, they are used in i18n
 		/** A one handed axe */
 		AXE, BOW, LONG_BOW, CANON, CROSSBOW, DAGGER, FALCHION,
 		/** A two-handed axe */

@@ -219,9 +219,9 @@ public class WallTeleporter<I extends ILevelIdentifier, T> extends ThingTeleport
 		final IMessages messages = game.getMessages();
 		final ILevelFovService fov = level.getFovService();
 		if (fov.visibleByPlayersFOV(src))
-			toPourInto.addInfo(messages.theWallTeleportsInABlueHaze(true, t.getWallKind()));
+			toPourInto.addInfo(messages.theWallTeleportsInABlueHaze(src, true, t.getWallKind()));
 		if (fov.visibleByPlayersFOV(dest))
-			toPourInto.addInfo(messages.theWallTeleportsInABlueHaze(false, t.getWallKind()));
+			toPourInto.addInfo(messages.theWallTeleportsInABlueHaze(dest, false, t.getWallKind()));
 	}
 
 	private void destroyWall(Coord c) {

@@ -931,8 +931,7 @@ public class SpellSolver<I extends ILevelIdentifier, T> extends IAttackSolver.Sk
 		final boolean immune = walker.isImmuneTo(RunicKind.FORCE, true);
 		if (immune) {
 			if (visibleByPlayersFOV(walker))
-				addInfo(game.getMessages().theFooIsAffectedOrNotByTheBeamFiredBy(walker, BeamSpellKind.FORCE, attacker,
-						false));
+				addtheFooIsAffectedOrNotByTheBeamFiredByInfo(walker, BeamSpellKind.FORCE, attacker, false);
 			return false;
 		}
 
@@ -1099,8 +1098,7 @@ public class SpellSolver<I extends ILevelIdentifier, T> extends IAttackSolver.Sk
 		if (animate.isImmuneTo(RunicKind.LIGHTNING, true)) {
 			if (visibleByPlayersFOV(animate))
 				// XXX Could filter visibility
-				addInfo(game.getMessages().theFooIsAffectedOrNotByTheBeamFiredBy(animate, BeamSpellKind.LIGHTNING,
-						attacker, false));
+				addtheFooIsAffectedOrNotByTheBeamFiredByInfo(animate, BeamSpellKind.LIGHTNING, attacker, false);
 			return false;
 		}
 		final /* @Nullable */ Level<?, ?> level = animate.getLevel();
@@ -1566,11 +1564,9 @@ public class SpellSolver<I extends ILevelIdentifier, T> extends IAttackSolver.Sk
 		 */
 		final boolean affected = !spellTarget.isImmuneTo(rk, true);
 		if (visibleByPlayersFOV(spellTarget)) {
-			final IMessages msgs = game.getMessages();
 			final BeamSpellKind bsk = BeamSpellKind.POISON;
 			final boolean attackerVisible = visibleByPlayersFOV(attacker);
-			addInfo(msgs.theFooIsAffectedOrNotByTheBeamFiredBy(spellTarget, bsk, attackerVisible ? attacker : null,
-					affected));
+			addtheFooIsAffectedOrNotByTheBeamFiredByInfo(spellTarget, bsk, attackerVisible ? attacker : null, affected);
 			if (affected)
 				wakeUp(spellTarget);
 		}
@@ -1593,7 +1589,7 @@ public class SpellSolver<I extends ILevelIdentifier, T> extends IAttackSolver.Sk
 		else {
 			affected = !spellTarget.isImmuneTo(rk, true);
 			if (visibleByPlayersFOV(spellTarget))
-				addInfo(game.getMessages().theFooIsAffectedOrNotByTheBeamFiredBy(spellTarget, bsk, attacker, affected));
+				addtheFooIsAffectedOrNotByTheBeamFiredByInfo(spellTarget, bsk, attacker, affected);
 		}
 		if (affected) {
 			final int taken = spellTarget.getHealth();
@@ -1654,8 +1650,7 @@ public class SpellSolver<I extends ILevelIdentifier, T> extends IAttackSolver.Sk
 		final boolean casterVisible = visibleByPlayersFOV(attacker);
 		final IMessages msgs = game.getMessages();
 		if (visibleByPlayersFOV(spellTarget)) {
-			addInfo(msgs.theFooIsAffectedOrNotByTheBeamFiredBy(spellTarget, bsk, casterVisible ? attacker : null,
-					affected));
+			addtheFooIsAffectedOrNotByTheBeamFiredByInfo(spellTarget, bsk, casterVisible ? attacker : null, affected);
 		} else if (casterVisible)
 			addInfo(msgs.wavesHisHandsToCastSomething(attacker));
 		return true;
@@ -1784,7 +1779,7 @@ public class SpellSolver<I extends ILevelIdentifier, T> extends IAttackSolver.Sk
 		final boolean affected = !spellTarget.isImmuneTo(rk, true);
 		if (visibleByPlayersFOV(spellTarget)) {
 			// XXX Could filter attacker and target visibility
-			addInfo(game.getMessages().theFooIsAffectedOrNotByTheBeamFiredBy(spellTarget, bsk, attacker, affected));
+			addtheFooIsAffectedOrNotByTheBeamFiredByInfo(spellTarget, bsk, attacker, affected);
 			if (affected)
 				wakeUp(spellTarget);
 		}

@@ -36,6 +36,7 @@ import com.hgames.core.item.ItemWithRunics;
 import com.hgames.core.item.armor.Armor;
 import com.hgames.core.item.inventory.IInventory;
 import com.hgames.core.item.ring.RingKind;
+import com.hgames.core.item.spell.Spell.BeamSpellKind;
 import com.hgames.core.item.weapon.Weapon;
 import com.hgames.core.level.BarrelKind;
 import com.hgames.core.level.ILevelFovService;
@@ -398,7 +399,7 @@ public interface IAttackSolver extends ISkeletalSolver {
 						floor.removeBarrel();
 						final ILevelFovService fov = barrelLevel.getFovService();
 						if (fov.visibleByPlayersFOV(where))
-							writeOrAddInfo(game.getMessages().theBarrelBlowsUp(), writeAsap);
+							writeOrAddInfo(game.getMessages().theBarrelBlowsUp(where), writeAsap);
 					} else
 						Global.infoLog(Tags.GAME, "Expected a barrel at " + where
 								+ ", but maybe it got blown up in a massive explosion ?");
@@ -461,6 +462,20 @@ public interface IAttackSolver extends ISkeletalSolver {
 		@Override
 		protected IMessages getMessages() {
 			return game.getMessages();
+		}
+
+		protected void addtheFooIsAffectedOrNotByTheBeamFiredByInfo(IAnimate hit, BeamSpellKind bsk,
+				/* @Nullable */ IAnimate caster, boolean affected) {
+			final IMessages msgs = getMessages();
+			if (msgs.isBrief()) {
+				/* Because we need to highlight two locations */
+				if (caster != null)
+					addInfo(msgs.theFooCastsSomething(caster));
+				if (hit != null)
+					addInfo(msgs.hitByBeam(hit, affected));
+			} else {
+				addInfo(msgs.theFooIsAffectedOrNotByTheBeamFiredBy(hit, bsk, caster, affected));
+			}
 		}
 
 		/**

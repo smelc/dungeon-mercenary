@@ -1449,6 +1449,16 @@ public final class EnglishMessages extends MessagesSkeleton {
 	}
 
 	@Override
+	public String hitByBeam(IAnimate hit, boolean affected) {
+		assert false;
+		final StringBuilder result = new StringBuilder();
+		result.append(hit.isPlayer() ? "You are" : ("The " + presentMonsterKind(hit.getMonsterKind()) + " is"));
+		result.append(affected ? "hit" : "unaffected");
+		result.append(" by the beam.");
+		return result.toString();
+	}
+
+	@Override
 	public String hitByDragonBreath(IAnimate hit, IAnimate caster, DragonColor color) {
 		final StringBuilder result = new StringBuilder();
 		final boolean player = hit.isPlayer();
@@ -1991,22 +2001,8 @@ public final class EnglishMessages extends MessagesSkeleton {
 	}
 
 	@Override
-	public String someShieldKind(int level, ShieldKind k) {
-		final StringBuilder result = new StringBuilder();
-		result.append("A");
-		final String end = presentShieldKind(k);
-		if (level == 0) {
-			if (needN(end))
-				result.append('n');
-			result.append(' ');
-		} else {
-			result.append(" ");
-			result.append(level < 0 ? '-' : '+');
-			result.append(Math.abs(level));
-			result.append(' ');
-		}
-		result.append(end);
-		return result.toString();
+	public String someShieldKind(int level, RunicKind runic, ShieldKind k) {
+		return briefs.someShieldKind(level, runic, k);
 	}
 
 	@Override
@@ -2033,22 +2029,8 @@ public final class EnglishMessages extends MessagesSkeleton {
 	}
 
 	@Override
-	public String someWeaponKind(int enchantLevel, Weapon.WeaponKind wkind) {
-		final StringBuilder result = new StringBuilder();
-		result.append("A");
-		final String end = presentWeaponKind(wkind);
-		if (enchantLevel == 0) {
-			if (needN(end))
-				result.append('n');
-			result.append(' ');
-		} else {
-			result.append(" ");
-			result.append(enchantLevel < 0 ? '-' : '+');
-			result.append(Math.abs(enchantLevel));
-			result.append(' ');
-		}
-		result.append(end);
-		return result.toString();
+	public String someWeaponKind(int enchantLevel, RunicKind runic, Weapon.WeaponKind wkind) {
+		return briefs.someWeaponKind(enchantLevel, runic, wkind);
 	}
 
 	@Override
@@ -2058,7 +2040,7 @@ public final class EnglishMessages extends MessagesSkeleton {
 	}
 
 	@Override
-	public String theBarrelBlowsUp() {
+	public String theBarrelBlowsUp(Coord w) {
 		return "The barrel blows up!";
 	}
 
@@ -2092,7 +2074,7 @@ public final class EnglishMessages extends MessagesSkeleton {
 	}
 
 	@Override
-	public String theDoorTeleportsInABlueHaze(boolean disappearance) {
+	public String theDoorTeleportsInABlueHaze(Coord w, boolean disappearance) {
 		final StringBuilder builder = new StringBuilder();
 		builder.append("With a blue smoke, ");
 		builder.append(disappearance ? "the" : "a");
@@ -2103,7 +2085,7 @@ public final class EnglishMessages extends MessagesSkeleton {
 	}
 
 	@Override
-	public String theDynamiteBlowsUp(boolean bombOrBarrel, DestroyKind what) {
+	public String theDynamiteBlowsUp(Coord w, boolean bombOrBarrel, DestroyKind what) {
 		final String desc = bombOrBarrel ? "bomb" : "barrel";
 		switch (what) {
 		case BENCH:

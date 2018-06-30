@@ -715,6 +715,12 @@ public final class BriefMessages implements IMessages {
 	}
 
 	@Override
+	public String hitByBeam(IAnimate hit, boolean affected) {
+		setWhere(hit);
+		return Hit();
+	}
+
+	@Override
 	public String hitByDragonBreath(IAnimate hit, IAnimate caster, DragonColor dc) {
 		setWhere(hit);
 		if (dc != null)
@@ -793,9 +799,9 @@ public final class BriefMessages implements IMessages {
 	}
 
 	@Override
-	public String kills(IAnimate dealer, IAnimate killed) {
+	public String kills(/* @Nullable */ IAnimate dealer, IAnimate killed) {
 		setWhere(killed);
-		return bundle.get("Dies");
+		return Dies();
 	}
 
 	@Override
@@ -1252,8 +1258,23 @@ public final class BriefMessages implements IMessages {
 
 	@Override
 	public String presentWeaponKind(WeaponKind wkind) {
-		// TODO Auto-generated method stub
-		return null;
+		switch (wkind) {
+		case AXE:
+		case BOW:
+		case CANON:
+		case CROSSBOW:
+		case DAGGER:
+		case FALCHION:
+		case GREAT_AXE:
+		case HAMMER:
+		case LONG_BOW:
+		case MONSTER_ONLY:
+		case MUSKET:
+		case SWORD:
+		case WARHAMMER:
+			return bundle.get("weapon_kind_" + wkind.name());
+		}
+		throw Exceptions.newUnmatchedISE(wkind);
 	}
 
 	@Override
@@ -1323,27 +1344,7 @@ public final class BriefMessages implements IMessages {
 
 	@Override
 	public String someArmorKind(int level, RunicKind runic, ArmorKind akind) {
-		final String armor = presentArmorKind(akind);
-		if (level == 0)
-			return armor;
-		else {
-			final String levelString = levelString(level);
-			switch (runic) {
-			case DRAGON_SLAYING:
-			case FORCE:
-			case LIGHTNING:
-			case ORC_N_GOBS_N_TROLLS_SLAYING:
-			case PARALYSIS:
-			case POISON:
-			case QUIETUS:
-			case UNDEAD_SLAYING:
-			case VAMPIRISM:
-				return bundle.format("armor_runic_boosted", levelString, presentRunicKind(runic), armor);
-			case VANILLA:
-				return bundle.format("armor_vanilla_boosted", levelString, armor);
-			}
-			throw Exceptions.newUnmatchedISE(runic);
-		}
+		return boostedStuff(presentArmorKind(akind), level, runic);
 	}
 
 	@Override
@@ -1383,9 +1384,8 @@ public final class BriefMessages implements IMessages {
 	}
 
 	@Override
-	public String someShieldKind(int level, ShieldKind sKind) {
-		// TODO Auto-generated method stub
-		return null;
+	public String someShieldKind(int level, RunicKind runic, ShieldKind sKind) {
+		return boostedStuff(presentShieldKind(sKind), level, runic);
 	}
 
 	@Override
@@ -1401,9 +1401,8 @@ public final class BriefMessages implements IMessages {
 	}
 
 	@Override
-	public String someWeaponKind(int level, WeaponKind wkind) {
-		// TODO Auto-generated method stub
-		return null;
+	public String someWeaponKind(int level, RunicKind runic, WeaponKind wkind) {
+		return boostedStuff(presentWeaponKind(wkind), level, runic);
 	}
 
 	@Override
@@ -1413,75 +1412,68 @@ public final class BriefMessages implements IMessages {
 	}
 
 	@Override
-	public String theBarrelBlowsUp() {
-		// TODO Auto-generated method stub
-		return null;
+	public String theBarrelBlowsUp(Coord w) {
+		setWhere(w);
+		return Boom();
 	}
 
 	@Override
 	public String theBombOrBarrelGoesBOOM(BombOrBarrel b) {
-		// TODO Auto-generated method stub
-		return null;
+		setWhere(b.toCoord());
+		return Boom();
 	}
 
 	@Override
 	public String theBookshelfIsEmpty() {
-		// TODO Auto-generated method stub
-		return null;
+		return bundle.get("the_bookshelf_is_empty");
 	}
 
 	@Override
 	public String theChestIsEmpty() {
-		// TODO Auto-generated method stub
-		return null;
+		return bundle.get("the_chest_is_empty");
 	}
 
 	@Override
 	public String theChestIsOpenedAlready() {
-		// TODO Auto-generated method stub
 		return null;
 	}
 
 	@Override
-	public String theDoorTeleportsInABlueHaze(boolean disappearance) {
-		// TODO Auto-generated method stub
-		return null;
+	public String theDoorTeleportsInABlueHaze(Coord w, boolean disappearance) {
+		return somethingIsTeleported(w, disappearance);
 	}
 
 	@Override
-	public String theDynamiteBlowsUp(boolean bombOrBarrel, DestroyKind what) {
-		// TODO Auto-generated method stub
-		return null;
+	public String theDynamiteBlowsUp(Coord w, /* not used */ boolean bombOrBarrel, /* @Nullable */ DestroyKind what) {
+		setWhere(w);
+		return Boom();
 	}
 
 	@Override
 	public String theDynamitesBlowKills(IAnimate killed) {
-		// TODO Auto-generated method stub
-		return null;
+		return theDynamiteBlowsUp(killed.toCoord(), /* whatever */ true, null);
 	}
 
 	@Override
 	public String theEggHatchesAndAFooAppears(IAnimate appears) {
-		// TODO Auto-generated method stub
-		return null;
+		setWhere(appears);
+		return Appears();
 	}
 
 	@Override
 	public String theFloorIsCoveredWithLuxuousCarpets() {
-		// TODO Auto-generated method stub
 		return null;
 	}
 
 	@Override
 	public String theFooAuraFades(IAnimate animate) {
-		// TODO Auto-generated method stub
 		return null;
 	}
 
 	@Override
 	public String theFooBecomesOfManyColors(IAnimate ae, boolean hadAlready, boolean drinkOrSpill) {
-		// TODO Auto-generated method stub
-		return null;
+		setColor(Potion.MANY_COLORS.getIColor());
+		return bundle.get("many_colors_of");
 	}
 
 	@Override
@@ -1492,57 +1484,58 @@ public final class BriefMessages implements IMessages {
 
 	@Override
 	public String theFooDiesOfPoisoning(IAnimate ae) {
-		// TODO Auto-generated method stub
-		return null;
+		setWhere(ae);
+		setColor(SpellKind.POISON.getIColor(SpellColorClient.TEXT));
+		return bundle.get("dies_of_poisoning");
 	}
 
 	@Override
 	public String theFooDrinksThePoisonImmunityPotion(IAnimate drinker, boolean drinkOrSpill, boolean poisonWearsOut) {
-		// TODO Auto-generated method stub
-		return null;
+		setWhere(drinker);
+		return bundle.get("poison_immune");
 	}
 
 	@Override
 	public String theFooDrinksTheStoneHeartPotion(IAnimate ae, boolean drinkOrSpill) {
-		// TODO Auto-generated method stub
-		return null;
+		setWhere(ae);
+		return presentPotionKind(Potion.STONE_HEART);
 	}
 
 	@Override
 	public String theFooExplodesUponDying(IAnimate foo) {
-		// TODO Auto-generated method stub
-		return null;
+		setWhere(foo);
+		return Dies();
 	}
 
 	@Override
 	public String theFooGrimacesAsHeCastsQuietus(IAnimate attacker) {
-		// TODO Auto-generated method stub
-		return null;
+		setWhere(attacker);
+		return Grimaces();
 	}
 
 	@Override
 	public String theFooGrimacesAsHeHitsTheDefenseOfBlah(IAnimate attacker, boolean shieldOrArmor, IAnimate attacked) {
-		// TODO Auto-generated method stub
-		return null;
+		setWhere(attacker);
+		return Grimaces();
 	}
 
 	@Override
 	public String theFooHitsTheAmorPieceOfAndGetsParalysed(IAnimate ae, IAnimate defender, boolean armorOrShield) {
-		// TODO Auto-generated method stub
-		return null;
+		setWhere(ae);
+		return Paralysed();
 	}
 
 	@Override
 	public String theFooIsAffectedOrNotByTheBeamFiredBy(IAnimate hit, BeamSpellKind bsk, IAnimate caster,
 			boolean affected) {
-		// TODO Auto-generated method stub
+		assert false;
 		return null;
 	}
 
 	@Override
 	public String theFooIsAtFullHealthAlready(IAnimate foo) {
-		// TODO Auto-generated method stub
-		return null;
+		setWhere(foo);
+		return Useless();
 	}
 
 	@Override
@@ -1553,20 +1546,21 @@ public final class BriefMessages implements IMessages {
 
 	@Override
 	public String theFooIsCoveredWithPoisonLiquid(IAnimate foo) {
-		// TODO Auto-generated method stub
-		return null;
+		setWhere(foo);
+		return Poisoned();
 	}
 
 	@Override
 	public String theFooIsKilledByTheNegationPotion(IAnimate animate, boolean drinkOrSpill) {
-		// TODO Auto-generated method stub
-		return null;
+		setWhere(animate);
+		setColor(Potion.NEGATION.getIColor());
+		return bundle.get("Negated");
 	}
 
 	@Override
 	public String theFooIsParalysed(IAnimate ae) {
-		// TODO Auto-generated method stub
-		return null;
+		setWhere(ae);
+		return Paralysed();
 	}
 
 	@Override
@@ -1577,51 +1571,52 @@ public final class BriefMessages implements IMessages {
 
 	@Override
 	public String theFooIsSlowedDownAsAPurpleHaze(IAnimate affected) {
-		// TODO Auto-generated method stub
-		return null;
+		setColor(SpellKind.SLOWNESS.getIColor(SpellColorClient.TEXT));
+		return bundle.get("slowed_down");
 	}
 
 	@Override
 	public String theFooIsUnaffectedByTheProjectile(IAnimate hit, ProjectileSpellKind psk) {
-		// TODO Auto-generated method stub
-		return null;
+		setWhere(hit);
+		return Useless();
 	}
 
 	@Override
 	public String theFooLooksHealthier(IAnimate animate, Boolean lifeOrHealth, boolean hasEffect) {
-		// TODO Auto-generated method stub
-		return null;
+		setWhere(animate);
+		final boolean life = lifeOrHealth != null && lifeOrHealth.booleanValue();
+		return bundle.get((life ? "life" : "health") + "_increase");
 	}
 
 	@Override
 	public String theFooLooksSick(IAnimate ae) {
-		// TODO Auto-generated method stub
-		return null;
+		setWhere(ae);
+		return Poisoned();
 	}
 
 	@Override
 	public String theFooMissesItsSpecialAttack(IAnimate attacker, Weapon w) {
-		// TODO Auto-generated method stub
-		return null;
+		setWhere(attacker);
+		return bundle.get("Misses");
 	}
 
 	@Override
 	public String theFooOpensTheLockedDoorWithAKey(IAnimate element) {
-		// TODO Auto-generated method stub
-		return null;
+		setWhere(element);
+		return bundle.get("open_door");
 	}
 
 	@Override
 	public String theFooSeemsToHaveForgottenSomething(IAnimate animate) {
-		// TODO Auto-generated method stub
-		return null;
+		setWhere(animate);
+		return bundle.get("Puzzled");
 	}
 
 	@Override
 	public String theFooSkinBurnsAsHesHitByFireboltOrSlayingProjectile(IAnimate hit, ProjectileSpellKind psk,
 			boolean dies) {
-		// TODO Auto-generated method stub
-		return null;
+		setWhere(hit);
+		return dies ? Dies() : Hit();
 	}
 
 	@Override
@@ -1632,7 +1627,7 @@ public final class BriefMessages implements IMessages {
 
 	@Override
 	public String theFooTeleportsInABlueHaze(IAnimate animate, boolean disappearance, boolean disappearanceWasVisible) {
-		return theWallTeleportsInABlueHaze(animate.toCoord(), disappearance, null);
+		return somethingIsTeleported(animate.toCoord(), disappearance);
 	}
 
 	@Override
@@ -1687,7 +1682,7 @@ public final class BriefMessages implements IMessages {
 
 	@Override
 	public String theThingTeleportsInABlueHaze(boolean disappearance, Movable movable) {
-		return theWallTeleportsInABlueHaze(movable.toCoord(), disappearance, null);
+		return somethingIsTeleported(movable.toCoord(), disappearance);
 	}
 
 	@Override
@@ -1698,9 +1693,7 @@ public final class BriefMessages implements IMessages {
 
 	@Override
 	public String theWallTeleportsInABlueHaze(Coord w, boolean disappearance, /* @Nullable */ WallKind k) {
-		setColor(Colors.TELEPORTATION);
-		setWhere(w);
-		return bundle.get(disappearance ? "Vanishes" : "Appears");
+		return somethingIsTeleported(w, disappearance);
 	}
 
 	@Override
@@ -1820,8 +1813,7 @@ public final class BriefMessages implements IMessages {
 
 	@Override
 	public String xBombsOf(int count, BombKind k) {
-		return bundle.format("x_bomb_of", bundle.get(count == 1 ? "bomb" : "bombs"),
-				presentBombKind(k));
+		return bundle.format("x_bomb_of", bundle.get(count == 1 ? "bomb" : "bombs"), presentBombKind(k));
 	}
 
 	@Override
@@ -2179,12 +2171,43 @@ public final class BriefMessages implements IMessages {
 		return bundle.get("Appears");
 	}
 
+	private String Boom() {
+		return bundle.get("Boom");
+	}
+
+	private String boostedStuff(String base, int level, RunicKind runic) {
+		if (level == 0)
+			return base;
+		else {
+			final String levelString = levelString(level);
+			switch (runic) {
+			case DRAGON_SLAYING:
+			case FORCE:
+			case LIGHTNING:
+			case ORC_N_GOBS_N_TROLLS_SLAYING:
+			case PARALYSIS:
+			case POISON:
+			case QUIETUS:
+			case UNDEAD_SLAYING:
+			case VAMPIRISM:
+				return bundle.format("something_runic_boosted", levelString, presentRunicKind(runic), base);
+			case VANILLA:
+				return bundle.format("something_vanilla_boosted", levelString, base);
+			}
+			throw Exceptions.newUnmatchedISE(runic);
+		}
+	}
+
 	private String Bump() {
 		return bundle.get("Bump");
 	}
 
 	private String Crashes() {
 		return bundle.get("Crashes");
+	}
+
+	private String Dies() {
+		return bundle.get("Dies");
 	}
 
 	private String Drips() {
@@ -2195,8 +2218,24 @@ public final class BriefMessages implements IMessages {
 		return bundle.get("Falls");
 	}
 
+	private String Grimaces() {
+		return bundle.get("Grimaces");
+	}
+
+	private String Hit() {
+		return bundle.get("Hit");
+	}
+
 	private String Hits() {
 		return bundle.get("Hits");
+	}
+
+	private String Paralysed() {
+		return bundle.get("Paralysed");
+	}
+
+	private String Poisoned() {
+		return bundle.get("Poisoned");
 	}
 
 	private String Pushed() {
@@ -2205,6 +2244,12 @@ public final class BriefMessages implements IMessages {
 
 	private String Quietus() {
 		return bundle.get("Quietus");
+	}
+
+	private String somethingIsTeleported(Coord w, boolean disappearance) {
+		setColor(Colors.TELEPORTATION);
+		setWhere(w);
+		return bundle.get(disappearance ? "Vanishes" : "Appears");
 	}
 
 	private String Spills() {

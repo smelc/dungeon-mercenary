@@ -5,6 +5,7 @@ import java.util.List;
 
 import com.hgames.core.achievements.Achievement;
 import com.hgames.core.achievements.Achievement.AchievementDifficulty;
+import com.hgames.core.attack.IAttackSolver;
 import com.hgames.core.attack.attacker.IAttacker;
 import com.hgames.core.attack.force.ForceBlocker;
 import com.hgames.core.attack.force.ForceBlocker.ForceBlockerKind;
@@ -121,7 +122,8 @@ public interface IMessages extends com.hgames.rhogue.messages.IMessages {
 	public String afraidOfYourSwingTheFooMustBackAway(IAnimate pushed);
 
 	/**
-	 * @param where TODO
+	 * @param where
+	 *            TODO
 	 * @param item
 	 *            The item being enveloped in a haze.
 	 * @param runic
@@ -189,8 +191,11 @@ public interface IMessages extends com.hgames.rhogue.messages.IMessages {
 
 	public List<IColoredString<IColor>> bumpIntoTextNote(TextNoteType tnp, /* @Nullable */ UnreadableExplanation uexpl);
 
-	/** @param where TODO
-	 * @return Messages telling the user bumped into a wall. */
+	/**
+	 * @param where
+	 *            TODO
+	 * @return Messages telling the user bumped into a wall.
+	 */
 	public String bumpIntoWall(Coord where);
 
 	public String cancel();
@@ -210,7 +215,8 @@ public interface IMessages extends com.hgames.rhogue.messages.IMessages {
 	public String cannotActivateAltar(Altar.AltarKind ak);
 
 	/**
-	 * @param where TODO
+	 * @param where
+	 *            TODO
 	 * @param rightHere
 	 * @param ik
 	 * @return A message of the form "You cannot drop {@code i.getItemKind()}", plus
@@ -248,7 +254,8 @@ public interface IMessages extends com.hgames.rhogue.messages.IMessages {
 	public String continue_();
 
 	/**
-	 * @param where TODO
+	 * @param where
+	 *            TODO
 	 * @param statue
 	 * @param initial
 	 *            Whether it's first turn where the statue is cracking.
@@ -430,6 +437,8 @@ public interface IMessages extends com.hgames.rhogue.messages.IMessages {
 	public String highScores();
 
 	public String highScoresCannotBeLoaded();
+
+	public String hitByBeam(IAnimate hit, boolean affected);
 
 	public String hitByDragonBreath(IAnimate hit, IAnimate caster, DragonColor color);
 
@@ -628,8 +637,9 @@ public interface IMessages extends com.hgames.rhogue.messages.IMessages {
 	 * @param runic
 	 *            To what {@code level} corresponds
 	 * @param akind
-	 * @return A string of the form "A +x chain mail" or "A chain mail" if
-	 *         {@code level} is {@code 0}.
+	 * @return A string of the form "+x chain mail" (if runic is boost), "+x foo
+	 *         chain mail" (if runic is not boost) or "chain mail" if {@code level}
+	 *         is {@code 0}.
 	 */
 	// FIXME remove some
 	public String someArmorKind(int level, RunicKind runic, Armor.ArmorKind akind);
@@ -674,11 +684,11 @@ public interface IMessages extends com.hgames.rhogue.messages.IMessages {
 	 * @param level
 	 *            A boost level (can be 0).
 	 * @param sKind
-	 * @return A string of the form "A +x buckler" or "A buckler" if {@code level}
-	 *         is {@code 0}.
+	 * @return A string of the form "+x buckler" or "+x foo buckler" or "buckler" if
+	 *         {@code level} is {@code 0}.
 	 */
 	// FIXME remove some
-	public String someShieldKind(int level, ShieldKind sKind);
+	public String someShieldKind(int level, RunicKind runic, ShieldKind sKind);
 
 	/**
 	 * @param sk
@@ -698,15 +708,15 @@ public interface IMessages extends com.hgames.rhogue.messages.IMessages {
 	 * @param level
 	 *            A boost level (can be 0).
 	 * @param wkind
-	 * @return A string of the form "A +x axe" or "An axe" if {@code level} is
-	 *         {@code 0}.
+	 * @return A string of the form "+x axe" if runic is boost, or "axe" if
+	 *         {@code level} is {@code 0} or "+x foo axe" if runic is not boost
 	 */
 	// FIXME remove some
-	public String someWeaponKind(int level, Weapon.WeaponKind wkind);
+	public String someWeaponKind(int level, RunicKind runic, Weapon.WeaponKind wkind);
 
 	public String spillsOn(Coord w);
 
-	public String theBarrelBlowsUp();
+	public String theBarrelBlowsUp(Coord w);
 
 	public String theBombOrBarrelGoesBOOM(BombOrBarrel b);
 
@@ -716,9 +726,9 @@ public interface IMessages extends com.hgames.rhogue.messages.IMessages {
 
 	public String theChestIsOpenedAlready();
 
-	public String theDoorTeleportsInABlueHaze(boolean disappearance);
+	public String theDoorTeleportsInABlueHaze(Coord w, boolean disappearance);
 
-	public String theDynamiteBlowsUp(boolean bombOrBarrel, DestroyKind what);
+	public String theDynamiteBlowsUp(Coord w, boolean bombOrBarrel, DestroyKind what);
 
 	public String theDynamitesBlowKills(IAnimate killed);
 
@@ -767,6 +777,8 @@ public interface IMessages extends com.hgames.rhogue.messages.IMessages {
 	public String theFooHitsTheAmorPieceOfAndGetsParalysed(IAnimate ae, IAnimate defender, boolean armorOrShield);
 
 	/**
+	 * Do not call me directly, use {@link IAttackSolver.Skeleton}'s gateway.
+	 * 
 	 * @param hit
 	 * @param bsk
 	 * @param caster

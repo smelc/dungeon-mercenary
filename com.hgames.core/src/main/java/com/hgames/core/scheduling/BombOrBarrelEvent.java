@@ -296,7 +296,7 @@ public final class BombOrBarrelEvent<I extends ILevelIdentifier, T> extends IEve
 							final boolean bob = bombOrBarrel.isBombOrIsBarrel();
 							if (stack.hasAttribute(FloorAttribute.DOOR)) {
 								level.destroy(detail, DestroyKind.DOOR, close.x, close.y, FloorTerrain.GRAVAS);
-								game.getMessageService().write(msgs.theDynamiteBlowsUp(bob, DestroyKind.DOOR));
+								game.getMessageService().write(msgs.theDynamiteBlowsUp(close, bob, DestroyKind.DOOR));
 								game.getAchievementsCenter().recordAchievement(Achievement.DWARF_DOOR_KNOCK);
 							}
 							final FloorTerrain terrain = stack.getLiquidOrPlant();
@@ -307,7 +307,7 @@ public final class BombOrBarrelEvent<I extends ILevelIdentifier, T> extends IEve
 									final DestroyKind dk = terrain.kind == Kind.TOMB ? DestroyKind.TOMB
 											: DestroyKind.BENCH;
 									level.destroy(detail, dk, close.x, close.y, FloorTerrain.GRAVAS);
-									game.getMessageService().write(msgs.theDynamiteBlowsUp(bob, dk));
+									game.getMessageService().write(msgs.theDynamiteBlowsUp(close, bob, dk));
 									break;
 								case CHASM_NEIGHBOR:
 								case DEEP_WATER:
@@ -361,7 +361,8 @@ public final class BombOrBarrelEvent<I extends ILevelIdentifier, T> extends IEve
 								final IMessages msgs = game.getMessages();
 								final IMessageService mservice = game.getMessageService();
 								mservice.write(
-										msgs.theDynamiteBlowsUp(bombOrBarrel.isBombOrIsBarrel(), DestroyKind.WALL));
+										msgs.theDynamiteBlowsUp(close, bombOrBarrel.isBombOrIsBarrel(),
+												DestroyKind.WALL));
 								if (animate != null && !animate.isDead()) {
 									/* Spawn the monster that was in the statue */
 									Statue.crackStatue(game, level, (Statue) wall, close,

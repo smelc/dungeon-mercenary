@@ -187,7 +187,8 @@ public final class PotionSpillEvent<I extends ILevelIdentifier, T> extends IEven
 				/* Makes it wet, i.e. unreadable */
 				final boolean effect = tn.setUnreadable(UnreadableExplanation.WET, dry);
 				if (effect && !dry && level.getFovService().visibleByPlayersFOV(coord)) {
-					game.getMessageService().write(game.getMessages().thePotionLiquidSplahesTheWhat(potion, tn, true));
+					game.getMessageService()
+							.write(game.getMessages().thePotionLiquidSplahesTheWhat(coord, potion, tn, true));
 				}
 				return effect;
 			case ALTAR:
