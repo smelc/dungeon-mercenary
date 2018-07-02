@@ -891,7 +891,8 @@ public final class GDXGame<I extends ILevelIdentifier> extends Game<I, Color> {
 				throwMode.set(this, player, line);
 
 			/* Replace the info panel by a Cancel button */
-			stage.getActors().removeValue(infoPanel, true);
+			if (infoPanel != null)
+				stage.getActors().removeValue(infoPanel, true);
 			/* Close item menu */
 			menus.closeAnyMenu();
 
@@ -905,14 +906,16 @@ public final class GDXGame<I extends ILevelIdentifier> extends Game<I, Color> {
 					GDXGame.this.extras.turnPathChoosingModeOFF();
 				}
 			};
+			final int infoPanelVerticallCells = SizeManager.getInfoPanelVerticallCells(sizeManager.verticalCells);
 			master.setFont(gameScreen.getAssetManager()
-					.getSerifFont(MathUtils.round(infoPanel.getHeight()) - (master.marginSize * 4), false));
+					.getSerifFont(MathUtils.round(infoPanelVerticallCells) - (master.marginSize * 4), false));
 			master.prepare();
 			final float width = master.getWidth();
 			final float height = master.getHeight();
-			final float ipy = infoPanel.getY();
+			final float ipy = infoPanel == null ? sizeManager.screenPixelsHeight - height : infoPanel.getY();
+			final float infoPanelHeight = infoPanelVerticallCells * sizeManager.cellPixelsHeight;
 			master.setPosition((sizeManager.screenPixelsWidth - width) / 2,
-					ipy + (Math.max(0, infoPanel.getHeight() - height)));
+					ipy + (Math.max(0, infoPanelHeight - height)));
 			stage.addActor(master);
 
 			gdxThrowMode = new GdxThrowMode(master);
@@ -923,7 +926,12 @@ public final class GDXGame<I extends ILevelIdentifier> extends Game<I, Color> {
 			update = gdxThrowMode != null || throwMode != null;
 			if (update) {
 				stage.getActors().removeValue(gdxThrowMode.cancelMenu, true);
-				stage.getActors().add(infoPanel);
+				if (title.showsInfoPanel()) {
+					if (infoPanel == null)
+						assert false;
+					else
+						stage.getActors().add(infoPanel);
+				}
 				throwMode = null;
 				gdxThrowMode = null;
 				extras.clearHighlights();
@@ -1073,12 +1081,14 @@ public final class GDXGame<I extends ILevelIdentifier> extends Game<I, Color> {
 			 * Done last, to be consistent with toggleThrowMode; even if it should not
 			 * matter
 			 */
-			Coord infoPanelBottomLeft = sizeManager.getInfoPanelBottomLeft();
-			infoPanel.setPosition(infoPanelBottomLeft.x, infoPanelBottomLeft.y);
-
-			stage.addActor(infoPanel);
+			if (infoPanel != null) {
+				Coord infoPanelBottomLeft = sizeManager.getInfoPanelBottomLeft();
+				infoPanel.setPosition(infoPanelBottomLeft.x, infoPanelBottomLeft.y);
+				stage.addActor(infoPanel);
+			}
 		}
-		infoPanel.setMapListener(mip);
+		if (infoPanel != null)
+			infoPanel.setMapListener(mip);
 
 		requestRendering();
 
@@ -1087,6 +1097,8 @@ public final class GDXGame<I extends ILevelIdentifier> extends Game<I, Color> {
 
 	@Override
 	protected void buildInfoPanel() {
+		if (!title.showsInfoPanel())
+			return;
 		final int panelPixelHeight = sizeManager.infoPanelPixelsHeight;
 		infoPanel = new InfoPanel<Color>(this, new GDXMarkup(), colorCenter, getSerifFont(SerifFontUser.INFO_PANEL),
 				panelPixelHeight);

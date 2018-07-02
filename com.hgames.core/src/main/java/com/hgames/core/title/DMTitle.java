@@ -7,15 +7,14 @@ import java.util.List;
 import com.hgames.lib.Ints;
 import com.hgames.rhogue.level.IntegerLevelIdentifier;
 import com.hgames.rhogue.title.LinearTitle;
-import com.hgames.rhogue.title.SkeletalTitle;
 
 /**
  * The implementation of {@link HTitle} for Dungeon Mercenary.
  * 
  * @author smelC
  */
-public final class DMTitle extends SkeletalTitle<IntegerLevelIdentifier>
-		implements HTitle<IntegerLevelIdentifier>, LinearTitle<IntegerLevelIdentifier> {
+public final class DMTitle extends SkeletalHTitle<IntegerLevelIdentifier>
+		implements LinearTitle<IntegerLevelIdentifier> {
 
 	/**
 	 * References to this field should only be added when switching on the current
@@ -148,7 +147,7 @@ public final class DMTitle extends SkeletalTitle<IntegerLevelIdentifier>
 
 	@Override
 	public boolean useBriefMessages() {
-		return false;
+		return true;
 	}
 
 	@Override
