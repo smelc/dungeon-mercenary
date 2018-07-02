@@ -1379,8 +1379,9 @@ public final class BriefMessages implements IMessages {
 
 	@Override
 	public String someRunic(int howMany, RunicKind kind) {
-		// TODO Auto-generated method stub
-		return null;
+		final String base = presentRunicKind(kind);
+		return howMany == 1 ? bundle.format("runic_of", base)
+				: bundle.format("runic_x_of", String.valueOf(howMany), base);
 	}
 
 	@Override
@@ -1390,8 +1391,8 @@ public final class BriefMessages implements IMessages {
 
 	@Override
 	public IColoredString<IColor> someSpellKind(SpellKind sk, int level, boolean colorSpell) {
-		// TODO Auto-generated method stub
-		return null;
+		final String str = boostedStuff(presentSpellKind(sk), level, null);
+		return IColoredString.Impl.create(str);
 	}
 
 	@Override

@@ -40,7 +40,8 @@ public class ItemPresenter<T> {
 	}
 
 	/**
-	 * @param showSymbol TODO
+	 * @param showSymbol
+	 *            TODO
 	 * @param showSymbol
 	 *            Whether to show the item's symbol
 	 */
@@ -111,7 +112,7 @@ public class ItemPresenter<T> {
 		case SHIELD: {
 			final Shield s = (Shield) item;
 			final int vanillaLevel = Item.Util.getLevel(item, RunicKind.VANILLA);
-			buf.append(msgs.someShieldKind(vanillaLevel, s.getShieldKind()));
+			buf.append(msgs.someShieldKind(vanillaLevel, RunicKind.VANILLA, s.getShieldKind()));
 			presentNonVanillaRunics(msgs, buf, s.getRunics(), long_);
 			break;
 		}
@@ -121,9 +122,8 @@ public class ItemPresenter<T> {
 			break;
 		case WEAPON:
 			final Weapon w = (Weapon) item;
-			buf.append(Utils.capitalizeFirst(
-					msgs.someWeaponKind(Item.Util.getLevel(item, RunicKind.VANILLA), RunicKind.VANILLA,
-							w.getWeaponKind())));
+			buf.append(Utils.capitalizeFirst(msgs.someWeaponKind(Item.Util.getLevel(item, RunicKind.VANILLA),
+					RunicKind.VANILLA, w.getWeaponKind())));
 			presentNonVanillaRunics(msgs, buf, w.getRunics(), long_);
 			break;
 		}
