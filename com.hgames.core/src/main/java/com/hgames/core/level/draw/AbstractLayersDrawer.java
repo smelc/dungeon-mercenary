@@ -149,6 +149,7 @@ public abstract class AbstractLayersDrawer<T> implements ILayersDrawer<T> {
 	 *         <p>
 	 */
 	public/* @Nullable */Coord absoluteToSquidMapViewPort(Coord c, int verticalVisibleCells) {
+		assert this.verticalVisibleCells == verticalVisibleCells;
 		final Coord tl = getLastTopLeftCellMapDrawn(verticalVisibleCells);
 		if (tl == null)
 			return null;
@@ -340,6 +341,7 @@ public abstract class AbstractLayersDrawer<T> implements ILayersDrawer<T> {
 	 * be valid w.r.t to the map (view port too décalé).
 	 */
 	public/* @Nullable */Coord getLastTopLeftCellMapDrawn(int verticalVisibleCells) {
+		assert this.verticalVisibleCells == verticalVisibleCells;
 		if (lastBotLeftMapCellDrawn == null)
 			return null;
 		else

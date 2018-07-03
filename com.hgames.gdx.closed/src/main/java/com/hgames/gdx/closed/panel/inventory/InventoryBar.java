@@ -88,7 +88,7 @@ public final class InventoryBar extends AbstractInventoryPanel implements Invent
 		final SizeManager szm = game.getSizeManager();
 
 		int slts = (szm.horizontalCells / 3) * 2;
-		this.subscriptFont = game.getPanelBuilder().getAsciiMapFontSafely(szm.cellPixelsWidth / 4);
+		this.subscriptFont = game.getPanelBuilder().getFontSafely(true, szm.cellPixelsWidth / 4);
 
 		final float width;
 		if (animate.getInventory() == null) {

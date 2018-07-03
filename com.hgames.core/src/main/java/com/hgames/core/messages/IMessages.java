@@ -641,14 +641,12 @@ public interface IMessages extends com.hgames.rhogue.messages.IMessages {
 	 *         chain mail" (if runic is not boost) or "chain mail" if {@code level}
 	 *         is {@code 0}.
 	 */
-	// FIXME remove some
 	public String someArmorKind(int level, RunicKind runic, Armor.ArmorKind akind);
 
 	/**
 	 * @param k
 	 * @return A string of the form "A foo"
 	 */
-	// FIXME remove some
 	public String someMiscItem(MiscItem mi);
 
 	/**
@@ -669,7 +667,6 @@ public interface IMessages extends com.hgames.rhogue.messages.IMessages {
 	 * @return A string of the form "A +x wisdom ring" or "A wisdom ring" if
 	 *         {@code level} is {@code 0}.
 	 */
-	// FIXME remove some
 	public String someRingKind(int level, RingKind k);
 
 	/**
@@ -677,7 +674,6 @@ public interface IMessages extends com.hgames.rhogue.messages.IMessages {
 	 * @return A string of the form "howMany foo runic(s)" where "foo" corresponds
 	 *         to {@code kind}.
 	 */
-	// FIXME remove some
 	public String someRunic(int howMany, IRunic.RunicKind kind);
 
 	/**
@@ -687,7 +683,6 @@ public interface IMessages extends com.hgames.rhogue.messages.IMessages {
 	 * @return A string of the form "+x buckler" or "+x foo buckler" or "buckler" if
 	 *         {@code level} is {@code 0}.
 	 */
-	// FIXME remove some
 	public String someShieldKind(int level, RunicKind runic, ShieldKind sKind);
 
 	/**
@@ -699,8 +694,7 @@ public interface IMessages extends com.hgames.rhogue.messages.IMessages {
 	 * @return A string of the form "A +x protection spell" or "A protection spell"
 	 *         if {@code level} is {@code 0}.
 	 */
-	// FIXME remove some
-	public IColoredString<IColor> someSpellKind(/* @Nullabl */ SpellKind sk, int level, boolean colorSpell);
+	public IColoredString<IColor> someSpell(/* @Nullabl */ SpellKind sk, int level, boolean colorSpell);
 
 	public String somethingUselessHappens(IAnimate affected);
 
@@ -711,7 +705,6 @@ public interface IMessages extends com.hgames.rhogue.messages.IMessages {
 	 * @return A string of the form "+x axe" if runic is boost, or "axe" if
 	 *         {@code level} is {@code 0} or "+x foo axe" if runic is not boost
 	 */
-	// FIXME remove some
 	public String someWeaponKind(int level, RunicKind runic, Weapon.WeaponKind wkind);
 
 	public String spillsOn(Coord w);

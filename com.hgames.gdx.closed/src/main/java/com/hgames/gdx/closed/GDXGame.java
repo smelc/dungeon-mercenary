@@ -379,6 +379,10 @@ public final class GDXGame<I extends ILevelIdentifier> extends Game<I, Color> {
 		return gdxMapBackend;
 	}
 
+	public /* @Nullable */ Group getMapGroup() {
+		return mapGroup;
+	}
+
 	@Override
 	public MenusManager<I> getMenusManager() {
 		return menus;
@@ -623,6 +627,8 @@ public final class GDXGame<I extends ILevelIdentifier> extends Game<I, Color> {
 	// FIXME CH Rename me into isActing
 	public boolean hasActiveAnimations() {
 		if (mapBackend.hasActiveAnimations())
+			return true;
+		if (messageService != null && messageService.isActing())
 			return true;
 		if (menus.isActing() || animationsPerformer.isGdxAnimating())
 			return true;

@@ -666,9 +666,10 @@ public class StatusPanel extends Actor implements IStatusPanel {
 				str = msgs.aStair(false);
 				break;
 			}
-			if (str == null)
+			if (str == null && ascii)
 				throw Utils.newUnmatchedISE(stair.getStairKind());
-			toDisplay.append(str, hcc.getWhite());
+			if (str != null)
+				toDisplay.append(str, hcc.getWhite());
 			genericPut(batch, null, x, y, width, toDisplay, highlight);
 			return;
 		}

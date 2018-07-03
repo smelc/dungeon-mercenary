@@ -20,6 +20,8 @@ import squidpony.squidmath.Coord;
  *
  * @param <T>
  *            The type of colors
+ * 
+ * @see PixelsMapBackend
  */
 public final class PixelsLayersDrawer<T> extends AbstractLayersDrawer<T> {
 

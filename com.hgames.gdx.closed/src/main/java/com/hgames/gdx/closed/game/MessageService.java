@@ -1,45 +1,55 @@
 package com.hgames.gdx.closed.game;
 
 import java.util.List;
+import java.util.Set;
 
 import com.badlogic.gdx.graphics.Color;
+import com.badlogic.gdx.graphics.g2d.Batch;
+import com.badlogic.gdx.graphics.g2d.BitmapFont;
+import com.badlogic.gdx.scenes.scene2d.Group;
+import com.badlogic.gdx.scenes.scene2d.actions.Actions;
+import com.badlogic.gdx.scenes.scene2d.actions.RunnableAction;
+import com.badlogic.gdx.scenes.scene2d.ui.Label;
+import com.badlogic.gdx.utils.Pool;
 import com.hgames.core.Global;
+import com.hgames.core.SizeManager;
 import com.hgames.core.color.HColorCenter;
+import com.hgames.core.level.Level;
+import com.hgames.core.level.draw.AbstractLayersDrawer;
+import com.hgames.core.messages.IMessages;
+import com.hgames.core.messages.IMessages.MessageStyle;
 import com.hgames.gdx.closed.GDXGame;
+import com.hgames.gdx.closed.GDXGame.UIElement;
 import com.hgames.gdx.closed.InfoPanel;
+import com.hgames.gdx.closed.backend.FullMapBackend;
+import com.hgames.lib.collection.set.Sets;
 import com.hgames.lib.color.IColor;
 import com.hgames.rhogue.Tags;
 import com.hgames.rhogue.game.IMessageService;
 
 import squidpony.panel.IColoredString;
+import squidpony.panel.IMarkup;
+import squidpony.squidgrid.gui.gdx.GDXMarkup;
+import squidpony.squidmath.Coord;
 
 /**
  * @author smelC
  */
 public class MessageService implements IMessageService {
 
+	protected Set<MessageActor> alives = null;
 	protected final GDXGame<?> game;
+	protected /* @Nullable */ Pool<MessageActor> largeMessageActorsPool;
+
+	protected final IMarkup<Color> markup = new GDXMarkup();
+	protected /* @Nullable */ Pool<MessageActor> smallMessageActorsPool;
 
 	public MessageService(GDXGame<?> game) {
 		this.game = game;
 	}
 
-	@Override
-	public void write(String text) {
-		write0(IColoredString.Impl.<Color> create(text));
-	}
-
-	@Override
-	public void write(String text, IColor color) {
-		final HColorCenter<Color> hcc = game.getColorCenter();
-		if (hcc == null || color == null)
-			write(text);
-		else
-			write0(IColoredString.Impl.create(text, hcc.get(color)));
-	}
-
-	public void write(String text, Color color) {
-		write0(IColoredString.Impl.create(text, color));
+	public boolean isActing() {
+		return !alives.isEmpty();
 	}
 
 	@Override
@@ -65,17 +75,195 @@ public class MessageService implements IMessageService {
 		}
 	}
 
+	@Override
+	public void write(String text) {
+		write0(IColoredString.Impl.<Color>create(text));
+	}
+
+	public void write(String text, Color color) {
+		write0(IColoredString.Impl.create(text, color));
+	}
+
+	@Override
+	public void write(String text, IColor color) {
+		final HColorCenter<Color> hcc = game.getColorCenter();
+		if (hcc == null || color == null)
+			write(text);
+		else
+			write0(IColoredString.Impl.create(text, hcc.get(color)));
+	}
+
+	private BitmapFont getFont(boolean smallOrBig) {
+		final SizeManager szm = game.getSizeManager();
+		final int size = szm.cellPixelsWidth / (smallOrBig ? 4 : 1);
+		return game.getPanelBuilder().getFontSafely(false, size);
+	}
+
+	private Pool<MessageActor> getPool(boolean smallOrBig) {
+		if (smallOrBig) {
+			if (smallMessageActorsPool == null)
+				smallMessageActorsPool = new MessageActorsPool(smallOrBig);
+		} else {
+			if (largeMessageActorsPool == null)
+				largeMessageActorsPool = new MessageActorsPool(smallOrBig);
+		}
+		return smallOrBig ? smallMessageActorsPool : largeMessageActorsPool;
+	}
+
+	private MessageActor obtainActor(boolean smallOrBig) {
+		final Group mapGroup = game.getMapGroup();
+		if (mapGroup == null)
+			/* Cannot do */
+			return null;
+		final MessageActor actor = getPool(smallOrBig).obtain();
+		mapGroup.addActor(actor);
+		return actor;
+	}
+
 	private void write0(IColoredString<Color> text) {
 		if (text == null)
 			return;
 
 		final InfoPanel<Color> infoPanel = game.getInfoPanel();
 		if (infoPanel == null) {
-			Global.infoLog(Tags.GAME, "Cannot write message: '" + text.present()
-					+ "', because I'm initializing. This is not a bug.");
+			if (!game.getTitle().useBriefMessages()) {
+				Global.infoLog(Tags.GAME,
+						"Cannot write message: '" + text.present() + "', because I'm initializing. This is not a bug.");
+				return;
+			}
+		}
+
+		if (infoPanel != null) {
+			infoPanel.addFirst(text);
 			return;
 		}
 
-		infoPanel.addFirst(text);
+		/* using brief messages */
+
+		final IMessages msgs = game.getMessages();
+		assert msgs.isBrief();
+
+		Coord where = msgs.getWhere();
+		final MessageStyle messageStyle = msgs.getMessageStyle();
+
+		if (where == null) {
+			switch (messageStyle) {
+			case BRIEF:
+				assert false;
+				break;
+			case LONG:
+				break;
+			}
+		} else {
+			switch (messageStyle) {
+			case BRIEF:
+				break;
+			case LONG:
+				assert false;
+				where = null;
+				break;
+			}
+		}
+
+		final Level<?, Color> level = game.getLevelService().getCurrentLevel();
+		if (level == null && where != null)
+			/* Cannot do */
+			return;
+		final boolean smallFont = where != null;
+		final MessageActor actor = obtainActor(smallFont);
+		if (actor == null)
+			/* Cannot do */
+			return;
+		actor.setText(text.presentWithMarkup(markup));
+		if (where == null) {
+			// Because game.getMapGroup doesn't have its size set
+			final float width = game.getSize(UIElement.MAP, true);
+			final float height = game.getSize(UIElement.MAP, false);
+			// I though that Align.center would avoid the - below, but it doesn't here
+			final float xpos = (width / 2) - (actor.getPrefWidth() / 2);
+			final float ypos = (height / 2) - (actor.getPrefHeight() / 2);
+			actor.setPosition(xpos, ypos);
+		} else {
+			final FullMapBackend<Color> backend = game.getMapBackend();
+			final AbstractLayersDrawer<?> drawer = backend == null ? null : backend.getLayersDrawer();
+			if (drawer == null)
+				assert false;
+			else {
+				final SizeManager szm = game.getSizeManager();
+				final Coord gdx = drawer.absoluteToGdxViewPort(szm, where, false);
+				actor.setX(gdx.x);
+				actor.setY(gdx.y);
+			}
+		}
+		if (alives == null)
+			alives = Sets.newHashSet();
+		alives.add(actor);
+		actor.addAction(Actions.sequence(Actions.fadeOut(3), new EndingAction(actor)));
+	}
+
+	/**
+	 * @author smelC
+	 */
+	private class EndingAction extends RunnableAction {
+
+		private final MessageActor messageActor;
+
+		protected EndingAction(MessageActor actor) {
+			this.messageActor = actor;
+		}
+
+		@Override
+		public void run() {
+			MessageService.this.getPool(messageActor.smallOrBig).free(messageActor);
+			alives.remove(messageActor);
+		}
+
+	}
+
+	/**
+	 * @author smelC
+	 */
+	private static class MessageActor extends Label {
+
+		protected final boolean smallOrBig;
+
+		protected MessageActor(BitmapFont font, boolean smallOrBig) {
+			super(null, new LabelStyle(font, null));
+			this.smallOrBig = smallOrBig;
+		}
+
+		@Override
+		public void draw(Batch batch, float parentAlpha) {
+			super.draw(batch, parentAlpha);
+		}
+	}
+
+	/**
+	 * @author smelC
+	 *
+	 */
+	private final class MessageActorsPool extends Pool<MessageActor> {
+
+		protected final boolean smallOrBig;
+
+		protected MessageActorsPool(boolean smallOrBig) {
+			this.smallOrBig = smallOrBig;
+		}
+
+		@Override
+		public void free(MessageActor actor) {
+			final Group mapGroup = game.getMapGroup();
+			if (mapGroup != null)
+				mapGroup.removeActor(actor); // Match below
+			actor.clear();
+			actor.setColor(1, 1, 1, 1); // revert any changes
+			super.free(actor);
+		}
+
+		@Override
+		protected MessageActor newObject() {
+			Global.infoLog(Tags.MEMORY, "Allocating an instance of " + MessageActor.class.getSimpleName());
+			return new MessageActor(MessageService.this.getFont(smallOrBig), smallOrBig);
+		}
 	}
 }

@@ -68,7 +68,7 @@ public abstract class AbstractPanelBuilder extends IPanelBuilder.Skeleton {
 			final int fontSize = fontSizeForCellSize(cellWidth);
 			if (!hasFontOfSize(fontSize))
 				throw new IllegalStateException("No font of size " + fontSize);
-			final BitmapFont bmpFont = getAsciiMapFontUnsafely(fontSize);
+			final BitmapFont bmpFont = getFontUnsafely(true, fontSize);
 			tcf = new TextCellFactory(bmpFont);
 			for (TextureRegion region : tcf.font().getRegions())
 				region.getTexture().setFilter(TextureFilter.Linear, TextureFilter.Linear);
@@ -110,23 +110,26 @@ public abstract class AbstractPanelBuilder extends IPanelBuilder.Skeleton {
 		return cellSize + fontOffset;
 	}
 
-	public BitmapFont getAsciiMapFontSafely(int targetSize) {
+	public BitmapFont getFontSafely(boolean asciiMapOrSerif, int targetSize) {
 		final int adjusted = adjustCellSize(targetSize);
 		assert hasFontOfSize(adjusted);
-		return getAsciiMapFontUnsafely(adjusted);
+		return getFontUnsafely(asciiMapOrSerif, adjusted);
 	}
 
-	public BitmapFont getAsciiMapFontUnsafely(int fontSize) {
-		final String fontpath = fontfile(fontSize);
+	public BitmapFont getFontUnsafely(boolean asciiMapOrSerif, int fontSize) {
+		if (asciiMapOrSerif) {
+			final String fontpath = fontfile(fontSize);
 
-		assetManager.load(new AssetDescriptor<BitmapFont>(fontpath, BitmapFont.class));
-		/*
-		 * We're using the AssetManager not be asynchronous, but to avoid loading a file
-		 * twice (because that takes some time (tens of milliseconds)). Hence this KISS
-		 * code to avoid having to handle a not-yet-loaded font:
-		 */
-		assetManager.finishLoading();
-		return assetManager.get(fontpath, BitmapFont.class);
+			assetManager.load(new AssetDescriptor<BitmapFont>(fontpath, BitmapFont.class));
+			/*
+			 * We're using the AssetManager not be asynchronous, but to avoid loading a file
+			 * twice (because that takes some time (tens of milliseconds)). Hence this KISS
+			 * code to avoid having to handle a not-yet-loaded font:
+			 */
+			assetManager.finishLoading();
+			return assetManager.get(fontpath, BitmapFont.class);
+		} else
+			return serifFontOfSize(fontSize);
 	}
 
 	public int getLargestCellSize() {
@@ -147,4 +150,6 @@ public abstract class AbstractPanelBuilder extends IPanelBuilder.Skeleton {
 	 * @return The name of the file where the font of size {@code sz} lives.
 	 */
 	protected abstract String fontfile(int sz);
+
+	protected abstract BitmapFont serifFontOfSize(int sz);
 }

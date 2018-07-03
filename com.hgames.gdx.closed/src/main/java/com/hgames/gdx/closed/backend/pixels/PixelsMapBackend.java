@@ -29,6 +29,8 @@ import squidpony.squidmath.Coord;
 
 /**
  * @author smelC
+ * 
+ * @see PixelsLayersDrawer
  */
 public final class PixelsMapBackend extends AbstractMapBackend<Color> {
 
@@ -172,6 +174,7 @@ public final class PixelsMapBackend extends AbstractMapBackend<Color> {
 						getClass().getSimpleName() + ": mapGroup should not be null when putting maps");
 			else
 				mapGroup.addActor(actor);
+			// actor.setDebug(true);
 		}
 		assert mapGroup.getChildren().contains(actor, true);
 	}

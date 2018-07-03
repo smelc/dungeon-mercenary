@@ -118,7 +118,7 @@ public class ItemPresenter<T> {
 		}
 		case SPELL:
 			final Spell s = (Spell) item;
-			buf.append(msgs.someSpellKind(s.getSpellKind(), s.getDisplayedLevel(), 0 < verbosity));
+			buf.append(msgs.someSpell(s.getSpellKind(), s.getDisplayedLevel(), 0 < verbosity));
 			break;
 		case WEAPON:
 			final Weapon w = (Weapon) item;

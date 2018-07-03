@@ -146,6 +146,7 @@ public class HPanelBuilder extends AbstractPanelBuilder {
 		return "font-" + sz + ".fnt";
 	}
 
+	@Override
 	protected BitmapFont serifFontOfSize(int sz) {
 		final String fontname = "libertinage-" + sz + ".fnt";
 		final AssetDescriptor<BitmapFont> descriptor = new AssetDescriptor<BitmapFont>(fontname, BitmapFont.class);

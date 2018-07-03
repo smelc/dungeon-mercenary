@@ -1390,8 +1390,10 @@ public final class BriefMessages implements IMessages {
 	}
 
 	@Override
-	public IColoredString<IColor> someSpellKind(SpellKind sk, int level, boolean colorSpell) {
-		final String str = boostedStuff(presentSpellKind(sk), level, null);
+	public IColoredString<IColor> someSpell(SpellKind sk, int level, boolean colorSpell) {
+		final String base = presentSpellKind(sk);
+		final String str = level == 0 ? bundle.format("spell_vanilla", base)
+				: bundle.format("spell_boosted", levelString(level), base);
 		return IColoredString.Impl.create(str);
 	}
 

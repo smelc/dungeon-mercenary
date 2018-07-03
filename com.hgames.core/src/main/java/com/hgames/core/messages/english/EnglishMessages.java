@@ -2006,7 +2006,7 @@ public final class EnglishMessages extends MessagesSkeleton {
 	}
 
 	@Override
-	public IColoredString<IColor> someSpellKind(/* @Nullable */ SpellKind sk, int level, boolean colorSpell) {
+	public IColoredString<IColor> someSpell(/* @Nullable */ SpellKind sk, int level, boolean colorSpell) {
 		final IColoredString<IColor> buf = IColoredString.Impl.create();
 		final String kind = presentSpellKind(sk);
 		buf.append('A');
