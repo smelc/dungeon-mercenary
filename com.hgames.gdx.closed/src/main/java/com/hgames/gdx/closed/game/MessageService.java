@@ -22,6 +22,7 @@ import com.hgames.gdx.closed.GDXGame;
 import com.hgames.gdx.closed.GDXGame.UIElement;
 import com.hgames.gdx.closed.InfoPanel;
 import com.hgames.gdx.closed.backend.FullMapBackend;
+import com.hgames.gdx.closed.messages.BriefMessages;
 import com.hgames.lib.collection.set.Sets;
 import com.hgames.lib.color.IColor;
 import com.hgames.rhogue.Tags;
@@ -55,11 +56,15 @@ public class MessageService implements IMessageService {
 	@Override
 	public void write(IColoredString<IColor> text) {
 		if (text != null) {
-			final HColorCenter<Color> hcc = game.getColorCenter();
-			if (hcc == null)
-				write(text.present());
-			else
-				write0(hcc.translate(text));
+			if (useBriefs())
+				write0(null, text.present(), null);
+			else {
+				final HColorCenter<Color> hcc = game.getColorCenter();
+				if (hcc == null)
+					write(text.present());
+				else
+					write0(hcc.translate(text), null, null);
+			}
 		}
 	}
 
@@ -73,24 +78,43 @@ public class MessageService implements IMessageService {
 			final IColoredString<IColor> ics = text.get(i);
 			write(ics);
 		}
+		clearMessagesData();
 	}
 
 	@Override
 	public void write(String text) {
-		write0(IColoredString.Impl.<Color>create(text));
+		if (useBriefs())
+			write0(null, text, null);
+		else
+			write0(IColoredString.Impl.<Color>create(text), null, null);
+		clearMessagesData();
 	}
 
 	public void write(String text, Color color) {
-		write0(IColoredString.Impl.create(text, color));
+		if (useBriefs())
+			write0(null, text, null);
+		else
+			write0(IColoredString.Impl.create(text, color), null, null);
+		clearMessagesData();
 	}
 
 	@Override
 	public void write(String text, IColor color) {
 		final HColorCenter<Color> hcc = game.getColorCenter();
-		if (hcc == null || color == null)
-			write(text);
-		else
-			write0(IColoredString.Impl.create(text, hcc.get(color)));
+		if (useBriefs()) {
+			write0(null, text, hcc == null ? null : hcc.get(color));
+		} else {
+			if (hcc == null || color == null)
+				write(text);
+			else {
+				write0(IColoredString.Impl.create(text, hcc.get(color)), null, null);
+				clearMessagesData();
+			}
+		}
+	}
+
+	protected void clearMessagesData() {
+		game.getMessages().clearData();
 	}
 
 	private BitmapFont getFont(boolean smallOrBig) {
@@ -120,21 +144,37 @@ public class MessageService implements IMessageService {
 		return actor;
 	}
 
-	private void write0(IColoredString<Color> text) {
-		if (text == null)
+	private boolean useBriefs() {
+		return game.getTitle().useBriefMessages();
+	}
+
+	/**
+	 * This method has this weird prototype, to save allocations.
+	 * 
+	 * @param ics
+	 * @param string
+	 * @param briefColor
+	 *            The color specified by the caller, used if using briefs, and if
+	 *            the messages' color is null (which means the color in
+	 *            {@link BriefMessages} overrides the color specified by the
+	 *            caller).
+	 */
+	private void write0(/* @Nullable */ IColoredString<Color> ics, /* @Nullable */ String string, Color briefColor) {
+		assert !(ics != null && string != null);
+		if (ics == null && string == null)
 			return;
 
 		final InfoPanel<Color> infoPanel = game.getInfoPanel();
 		if (infoPanel == null) {
-			if (!game.getTitle().useBriefMessages()) {
-				Global.infoLog(Tags.GAME,
-						"Cannot write message: '" + text.present() + "', because I'm initializing. This is not a bug.");
+			if (!useBriefs()) {
+				Global.infoLog(Tags.GAME, "Cannot write message: '" + (ics == null ? string : ics.present())
+						+ "', because I'm initializing. This is not a bug.");
 				return;
 			}
 		}
 
 		if (infoPanel != null) {
-			infoPanel.addFirst(text);
+			infoPanel.addFirst(ics == null ? IColoredString.Impl.<Color>create(string) : ics);
 			return;
 		}
 
@@ -165,6 +205,9 @@ public class MessageService implements IMessageService {
 			}
 		}
 
+		final IColor color = msgs.getColor();
+		System.out.println("Message color: " + (color == null ? "null" : color.toString()));
+
 		final Level<?, Color> level = game.getLevelService().getCurrentLevel();
 		if (level == null && where != null)
 			/* Cannot do */
@@ -174,7 +217,11 @@ public class MessageService implements IMessageService {
 		if (actor == null)
 			/* Cannot do */
 			return;
-		actor.setText(text.presentWithMarkup(markup));
+		System.out.println("Using actor: " + actor.hashCode());
+		System.out.println("Actor color: " + actor.getColor());
+		/* We don't use markup, it doesn't mix well with Actor coloring */
+		final String text = ics == null ? string : ics.present();
+		actor.setText(text);
 		if (where == null) {
 			// Because game.getMapGroup doesn't have its size set
 			final float width = game.getSize(UIElement.MAP, true);
@@ -191,8 +238,23 @@ public class MessageService implements IMessageService {
 			else {
 				final SizeManager szm = game.getSizeManager();
 				final Coord gdx = drawer.absoluteToGdxViewPort(szm, where, false);
+				if (gdx == null)
+					/* Cannot do */
+					return;
 				actor.setX(gdx.x);
-				actor.setY(gdx.y);
+				actor.setY(gdx.y + (szm.cellPixelsHeight / 2));
+			}
+		}
+		if (color != null || briefColor != null) {
+			if (color != null) {
+				System.out.println("Using caller color: " + color);
+				final HColorCenter<Color> hcc = game.getColorCenter();
+				if (hcc != null)
+					hcc.pourInto(color, actor.getColor());
+			} else {
+				System.out.println("Using brief color: " + briefColor);
+				assert briefColor != null;
+				actor.getColor().set(briefColor);
 			}
 		}
 		if (alives == null)

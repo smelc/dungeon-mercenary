@@ -98,6 +98,17 @@ public interface HColorCenter<T> extends IColorCenter<T> {
 
 	public T set(T base, Component c, float f);
 
+	/**
+	 * Sets {@Code color} in {@code mutated}.
+	 *
+	 * @param color
+	 * @param mutated
+	 */
+	public void pourInto(IColor color, T mutated);
+
+	/** @return The float component in libgdx's terms of {@code color} */
+	public float get(IColor color, Component c);
+
 	public IColoredString<T> add(IColoredString<T> base, float amount, boolean changeAlpha);
 
 	public T mean(T t1, T t2);

@@ -8,6 +8,7 @@ import com.hgames.core.color.HColorCenter;
 import com.hgames.core.game.IGame.ColorFilterKind;
 import com.hgames.core.level.colors.ILevelColors;
 import com.hgames.gdx.GDXUtils;
+import com.hgames.lib.Exceptions;
 import com.hgames.lib.color.Colors;
 import com.hgames.lib.color.IColor;
 import com.hgames.rhogue.Tags;
@@ -141,4 +142,26 @@ public final class ColorCenter extends HColorCenter.Skeleton<Color> {
 		return Math.round(c.a * 255f);
 	}
 
+	@Override
+	public float get(IColor color, Component c) {
+		switch (c) {
+		case ALPHA:
+			return color.getAlpha() / 255f;
+		case BLUE:
+			return color.getBlue() / 255f;
+		case GREEN:
+			return color.getGreen() / 255f;
+		case RED:
+			return color.getRed() / 255f;
+		}
+		throw Exceptions.newUnmatchedISE(c);
+	}
+
+	@Override
+	public void pourInto(IColor color, Color mutated) {
+		mutated.r = color.getRed() / 255f;
+		mutated.g = color.getGreen() / 255f;
+		mutated.b = color.getBlue() / 255f;
+		mutated.a = color.getAlpha() / 255f;
+	}
 }

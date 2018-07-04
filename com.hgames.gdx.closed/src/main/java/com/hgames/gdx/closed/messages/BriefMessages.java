@@ -503,7 +503,8 @@ public final class BriefMessages implements IMessages {
 
 	@Override
 	public String dealtDamageWithTo(IAnimate attacker, Weapon w, IAnimate attacked, boolean kill) {
-		return Hits();
+		setWhere(attacked);
+		return kill ? Dies() : Hit();
 	}
 
 	@Override
@@ -2210,6 +2211,7 @@ public final class BriefMessages implements IMessages {
 	}
 
 	private String Dies() {
+		setColor(Colors.MESSAGES_REDISH);
 		return bundle.get("Dies");
 	}
 
@@ -2229,6 +2231,7 @@ public final class BriefMessages implements IMessages {
 		return bundle.get("Hit");
 	}
 
+	@SuppressWarnings("unused")
 	private String Hits() {
 		return bundle.get("Hits");
 	}
