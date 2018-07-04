@@ -74,10 +74,10 @@ import com.hgames.gdx.closed.assets.HAssetManager;
 import com.hgames.gdx.closed.backend.FullMapBackend;
 import com.hgames.gdx.closed.backend.ascii.AsciiMapBackend;
 import com.hgames.gdx.closed.backend.pixels.PixelsMapBackend;
-import com.hgames.gdx.closed.game.MessageService;
 import com.hgames.gdx.closed.input.GameGestureListener;
 import com.hgames.gdx.closed.input.GameInputProcessor;
 import com.hgames.gdx.closed.input.MapInputListener;
+import com.hgames.gdx.closed.messages.AbstractMessageService;
 import com.hgames.gdx.closed.panel.InventoryBarWrapper;
 import com.hgames.gdx.closed.panel.StatusPanel;
 import com.hgames.gdx.closed.panel.inventory.AbstractInventoryPanel;
@@ -132,7 +132,7 @@ public final class GDXGame<I extends ILevelIdentifier> extends Game<I, Color> {
 
 	protected /* @Nullable */AbstractInventoryPanel inventoryPanel;
 	protected final MenusManager<I> menus;
-	protected final MessageService messageService;
+	protected final AbstractMessageService messageService;
 	protected double perlinCounter = 0d;
 
 	protected Stage stage = buildStage();
@@ -158,7 +158,7 @@ public final class GDXGame<I extends ILevelIdentifier> extends Game<I, Color> {
 				gameInputProcessor);
 
 		this.menus = new MenusManager<I>(this);
-		this.messageService = new MessageService(this);
+		this.messageService = AbstractMessageService.create(this);
 	}
 
 	@Override
