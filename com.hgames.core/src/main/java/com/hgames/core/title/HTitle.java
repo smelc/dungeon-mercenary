@@ -33,4 +33,6 @@ public interface HTitle<I extends ILevelIdentifier> extends Title<I> {
 	/** @return Whether items can rust */
 	public boolean useRust();
 
+	boolean useClasses();
+
 }

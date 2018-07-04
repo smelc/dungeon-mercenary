@@ -381,12 +381,14 @@ public abstract class Game<I extends ILevelIdentifier, T> extends IGame.Skeletal
 		/* Try to pick up */
 		final IInventory inventory = element.getInventory();
 		final Item.ItemKind ik = item.getItemKind();
+		final Coord where = element.toCoord();
 		if (inventory.acceptsAdditionals(ik, 1)) {
 			/* Effectively pick up */
 			final InventoryAddResult iar = inventory.add(item);
 			if (writePickup)
 				getMessageService()
-						.write(iar.equipped() ? msgs.youEquip(element, item, iar.toHands()) : msgs.youPickup(item));
+						.write(iar.equipped() ? msgs.youEquip(element, item, iar.toHands())
+								: msgs.youPickup(where, item));
 			return true;
 		} else {
 			final boolean atMax = inventory.atMax(ik);

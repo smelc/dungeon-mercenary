@@ -71,7 +71,7 @@ public final class InventoryBar extends AbstractInventoryPanel implements Invent
 	private final int yoffset = 2;
 
 	private static final float ANIM_DURATION = 1f;
-	private static final boolean DEBUG = true;
+	private static final boolean DEBUG = false;
 	private static final int DECO_LEFT_SIZE = 2;
 	private static final int DECO_RIGHT_SIZE = DECO_LEFT_SIZE;
 

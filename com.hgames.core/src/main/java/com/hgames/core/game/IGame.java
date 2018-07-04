@@ -81,6 +81,8 @@ public interface IGame<I extends ILevelIdentifier, T> extends com.hgames.rhogue.
 	@Override
 	public InputService getInputService();
 
+	public /* @Nullable */ InventoryPanel getInventoryPanel();
+
 	public ItemPresenter<T> getItemPresenter();
 
 	public KeysInterpretation getKeysInterpretation();
@@ -92,8 +94,6 @@ public interface IGame<I extends ILevelIdentifier, T> extends com.hgames.rhogue.
 	public IMessages getMessages(Language language, boolean brief);
 
 	public IGameMoveService<I, T> getMoveService();
-
-	public /* @Nullable */ InventoryPanel getInventoryPanel();
 
 	public IPlatformHandler getPlatformHandler();
 
@@ -187,14 +187,14 @@ public interface IGame<I extends ILevelIdentifier, T> extends com.hgames.rhogue.
 
 	public void showSuggestion(ColoredStringList<T> text);
 
-	/* public boolean isInThrowMode(); is in GameExtras */
-
 	/**
 	 * @param solver
 	 *            The solver to call when the destination is chosen, if toggling the
 	 *            throw mode ON. Otherwise {@code null}.
 	 */
 	public void togglePathChoosingMode(/* @Nullable */ PathChoosingSolver solver);
+
+	/* public boolean isInThrowMode(); is in GameExtras */
 
 	/**
 	 * Try to move {@code element} to {@code d}.
@@ -212,6 +212,8 @@ public interface IGame<I extends ILevelIdentifier, T> extends com.hgames.rhogue.
 	 */
 	public TryMoveResult tryMove(IAnimate element, Direction d, MoveOption moption, boolean dry)
 			throws PlayerChangeLevelException;
+
+	public boolean useBriefs();
 
 	public int xToSquidMapCell(float x);
 
@@ -232,8 +234,8 @@ public interface IGame<I extends ILevelIdentifier, T> extends com.hgames.rhogue.
 	 */
 	public static abstract class SkeletalGame<I extends ILevelIdentifier, T> implements IGame<I, T> {
 
-		protected IMessages msgs;
 		protected List<Runnable> enqueuedChangeLevelRunnable;
+		protected IMessages msgs;
 		protected final Scheduler scheduler;
 		protected final HTitle<I> title;
 
@@ -332,6 +334,11 @@ public interface IGame<I extends ILevelIdentifier, T> extends com.hgames.rhogue.
 				}
 				throw Utils.newUnmatchedISE(solver.getTargetKind());
 			}
+		}
+
+		@Override
+		public final boolean useBriefs() {
+			return getTitle().useBriefMessages();
 		}
 	}
 }

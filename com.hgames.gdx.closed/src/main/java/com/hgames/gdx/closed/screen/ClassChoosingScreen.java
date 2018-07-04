@@ -355,9 +355,9 @@ public final class ClassChoosingScreen<I extends ILevelIdentifier> extends Scrol
 		if (back)
 			return new StartupScreen<I>(toScreenInput());
 		else {
-			final List<PlayerInput> players = new ArrayList<PlayerInput>(1);
-			players.add(new PlayerInput(chosen == null ? Class.getDefaultClass() : chosen));
-			return new GameScreen<I>(getTitle(), toScreenInput(), /* no save */ null, players);
+			final PlayerInput playerInput = new PlayerInput(chosen == null ? Class.getDefaultClass() : chosen);
+			return new GameScreen<I>(getTitle(), toScreenInput(), /* no save */ null,
+					Lists.newSingletonArrayList(playerInput));
 		}
 	}
 

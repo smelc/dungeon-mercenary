@@ -44,14 +44,15 @@ final class BriefMessageService extends AbstractMessageService {
 
 	@Override
 	public boolean isActing() {
-		return !alives.isEmpty();
+		return alives != null && !alives.isEmpty();
 	}
 
 	@Override
 	public void write(IColoredString<IColor> text) {
 		if (text == null)
 			return;
-		assert useBriefs();
+
+		assert game.useBriefs();
 		write0(text.present(), null);
 		clearMessagesData();
 	}
@@ -71,21 +72,30 @@ final class BriefMessageService extends AbstractMessageService {
 
 	@Override
 	public void write(String text) {
-		assert useBriefs();
+		if (text == null)
+			return;
+
+		assert game.useBriefs();
 		write0(text, null);
 		clearMessagesData();
 	}
 
 	public void write(String text, Color color) {
-		assert useBriefs();
+		if (text == null)
+			return;
+
+		assert game.useBriefs();
 		write0(text, color);
 		clearMessagesData();
 	}
 
 	@Override
 	public void write(String text, IColor color) {
+		if (text == null)
+			return;
+
 		final HColorCenter<Color> hcc = game.getColorCenter();
-		assert useBriefs();
+		assert game.useBriefs();
 		write0(text, hcc == null ? null : hcc.get(color));
 		clearMessagesData();
 	}
@@ -119,10 +129,6 @@ final class BriefMessageService extends AbstractMessageService {
 		final MessageActor actor = getPool(smallOrBig).obtain();
 		mapGroup.addActor(actor);
 		return actor;
-	}
-
-	private boolean useBriefs() {
-		return game.getTitle().useBriefMessages();
 	}
 
 	/**

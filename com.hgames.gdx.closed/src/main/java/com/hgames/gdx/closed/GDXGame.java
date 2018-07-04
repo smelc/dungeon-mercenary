@@ -137,6 +137,7 @@ public final class GDXGame<I extends ILevelIdentifier> extends Game<I, Color> {
 
 	protected Stage stage = buildStage();
 	private final GameInputProcessor<I> gameInputProcessor;
+	/** Don't access me directly, use {@link #getGamePool()} instead */
 	private GamePool<I, Color> gamePool;
 	private final InputService inputService;
 	private KeysInterpretation keysInterpretation;
@@ -309,11 +310,12 @@ public final class GDXGame<I extends ILevelIdentifier> extends Game<I, Color> {
 		final float srcx = gdxSrc.x + getPosition(UIElement.MAP, true) + sizeManager.cellPixelsWidth / 4;
 		final float srcy = gdxSrc.y + getPosition(UIElement.MAP, false) + sizeManager.cellPixelsWidth / 4;
 
-		final Vector2 vec2 = gamePool.obtainVector2();
+		final GamePool<I, Color> gpool = getGamePool();
+		final Vector2 vec2 = gpool.obtainVector2();
 		inventoryPanel.setPhantom(item, vec2);
 		final float destx = inventoryPanel.getX() + vec2.x;
 		final float desty = inventoryPanel.getY() + vec2.y;
-		gamePool.freeVector2(vec2);
+		gpool.freeVector2(vec2);
 		mapBackend.addInventoryPanelMoveAnimation(stage, null, item, srcx, srcy, destx, desty, false, null);
 	}
 

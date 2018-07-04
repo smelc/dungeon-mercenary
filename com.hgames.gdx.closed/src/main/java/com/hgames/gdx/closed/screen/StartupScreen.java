@@ -8,7 +8,9 @@ import com.hgames.core.Global;
 import com.hgames.core.achievements.AchievementsAndHighScoresCenter;
 import com.hgames.core.color.HColorCenter;
 import com.hgames.core.persistent.Save;
+import com.hgames.core.player.PlayerInput;
 import com.hgames.gdx.closed.IPlatformDependent;
+import com.hgames.lib.collection.list.Lists;
 import com.hgames.rhogue.Tags;
 import com.hgames.rhogue.level.ILevelIdentifier;
 
@@ -69,9 +71,15 @@ public class StartupScreen<I extends ILevelIdentifier> extends AbstractMenuScree
 		else if (credits)
 			return new CreditsScreen<I>(si);
 		else {
-			if (save == null)
-				return new ClassChoosingScreen<I>(si);
-			else
+			if (save == null) {
+				if (getTitle().useClasses())
+					return new ClassChoosingScreen<I>(si);
+				else {
+					final PlayerInput playerInput = new PlayerInput(com.hgames.core.player.Class.getDefaultClass());
+					return new GameScreen<I>(getTitle(), toScreenInput(), /* no save */ null,
+							Lists.newSingletonArrayList(playerInput));
+				}
+			} else
 				return new GameScreen<I>(getTitle(), si, save, null);
 		}
 	}

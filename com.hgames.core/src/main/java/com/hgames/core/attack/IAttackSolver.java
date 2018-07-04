@@ -42,6 +42,7 @@ import com.hgames.core.level.BarrelKind;
 import com.hgames.core.level.ILevelFovService;
 import com.hgames.core.level.Level;
 import com.hgames.core.messages.IMessages;
+import com.hgames.core.messages.PositionedColoredString;
 import com.hgames.core.monster.AI;
 import com.hgames.core.scheduling.BombOrBarrelEvent;
 import com.hgames.core.status.BurntKind;
@@ -101,6 +102,13 @@ public interface IAttackSolver extends ISkeletalSolver {
 	/**
 	 * This method MUST be called after {@link #solve()}.
 	 * 
+	 * @return What to write on the info panel.
+	 */
+	public List<PositionedColoredString<IColor>> getPInfos();
+
+	/**
+	 * This method MUST be called after {@link #solve()}.
+	 * 
 	 * @return Elements killed during {@link #solve()}.
 	 */
 	public Set<IAnimate> getKills();
@@ -127,10 +135,7 @@ public interface IAttackSolver extends ISkeletalSolver {
 	 *            The type of colors.
 	 */
 	public static abstract class Skeleton<I extends ILevelIdentifier, T, U extends com.hgames.core.attack.attacker.IAttacker>
-			extends SkeletalSolver
-			implements IAttackSolver, Serializable {
-
-		protected transient Game<I, T> game;
+			extends SkeletalSolver<I, T> implements IAttackSolver, Serializable {
 
 		protected final U attacker;
 
@@ -143,9 +148,6 @@ public interface IAttackSolver extends ISkeletalSolver {
 
 		/** Lazily allocated */
 		private transient /* @Nullable */List<IAnimation> animations;
-
-		/** Lazily allocated */
-		private transient /* @Nullable */List<IColoredString<IColor>> infos;
 
 		/** The amount of blood spatter that this attack causes */
 		private transient /* @Nullable */List<Spatter> bloodSpatter;
@@ -165,7 +167,7 @@ public interface IAttackSolver extends ISkeletalSolver {
 		public static final int SHIELD_ARMOR_PARRY_MULTIPLIER = 4;
 
 		protected Skeleton(Game<I, T> game, U attacker) {
-			this.game = game;
+			super(game, true);
 			this.attacker = attacker;
 		}
 
@@ -196,36 +198,28 @@ public interface IAttackSolver extends ISkeletalSolver {
 		}
 
 		@Override
-		public U getAttacker() {
+		public final U getAttacker() {
 			return attacker;
 		}
 
-		public Game<I, T> getGame() {
-			return game;
+		@Override
+		public final List<IAnimation> getAnimations() {
+			return animations == null ? Collections.<IAnimation>emptyList() : animations;
 		}
 
 		@Override
-		public List<IAnimation> getAnimations() {
-			if (animations == null)
-				return Collections.emptyList();
-			else
-				return animations;
+		public final List<IColoredString<IColor>> getInfos() {
+			return infos == null ? Collections.<IColoredString<IColor>>emptyList() : infos;
 		}
 
 		@Override
-		public List<IColoredString<IColor>> getInfos() {
-			if (infos == null)
-				return Collections.emptyList();
-			else
-				return infos;
+		public final List<PositionedColoredString<IColor>> getPInfos() {
+			return pinfos == null ? Collections.<PositionedColoredString<IColor>>emptyList() : pinfos;
 		}
 
 		@Override
-		public Set<IAnimate> getKills() {
-			if (killeds == null)
-				return Collections.emptySet();
-			else
-				return killeds;
+		public final Set<IAnimate> getKills() {
+			return killeds == null ? Collections.<IAnimate>emptySet() : killeds;
 		}
 
 		/**
@@ -239,7 +233,7 @@ public interface IAttackSolver extends ISkeletalSolver {
 		 * This method can be called on animates that aren't in the Level (statues blown
 		 * up by dynamite bomb).
 		 */
-		public int doDamages(com.hgames.core.attack.attacker.IAttacker attacker_, IAnimate wounded, int damage_,
+		public final int doDamages(com.hgames.core.attack.attacker.IAttacker attacker_, IAnimate wounded, int damage_,
 				boolean quietus) {
 			armorReducedDamage = false;
 			if (wounded.isDead())
@@ -293,11 +287,9 @@ public interface IAttackSolver extends ISkeletalSolver {
 		}
 
 		@Override
-		public List<IAttackSolver.Spatter> getSpatter() {
-			if (bloodSpatter == null)
-				return Collections.emptyList();
-			else
-				return Collections.unmodifiableList(bloodSpatter);
+		public final List<IAttackSolver.Spatter> getSpatter() {
+			return bloodSpatter == null ? Collections.<IAttackSolver.Spatter>emptyList()
+					: Collections.unmodifiableList(bloodSpatter);
 		}
 
 		@Override
@@ -331,16 +323,6 @@ public interface IAttackSolver extends ISkeletalSolver {
 		}
 
 		@Override
-		public final void addInfo(IColoredString<IColor> info) {
-			if (infos == null)
-				infos = new ArrayList<IColoredString<IColor>>();
-			if (info == null)
-				Global.errLog(Tags.INFOS, "Trying to add a null info to an instance of " + getClass().getSimpleName());
-			else
-				infos.add(info);
-		}
-
-		@Override
 		public final void addKill(IAnimate ae) {
 			if (killeds == null)
 				killeds = new HashSet<IAnimate>(1);
@@ -354,18 +336,6 @@ public interface IAttackSolver extends ISkeletalSolver {
 			doNotTellKill.add(kill);
 		}
 
-		@Override
-		public final void addInfo(String info, IColor c) {
-			if (infos == null)
-				infos = new ArrayList<IColoredString<IColor>>();
-			infos.add(IColoredString.Impl.create(info, c));
-		}
-
-		@Override
-		public final void addInfo(String info) {
-			addInfo(info, null);
-		}
-
 		public final void writeOrAddInfo(String info, boolean writeOrAdd) {
 			if (writeOrAdd)
 				game.getMessageService().write(info);
@@ -373,14 +343,7 @@ public interface IAttackSolver extends ISkeletalSolver {
 				addInfo(info, null);
 		}
 
-		@Override
-		public final void addInfos(List<? extends IColoredString<IColor>> others) {
-			if (infos == null)
-				infos = new ArrayList<IColoredString<IColor>>(others.size());
-			infos.addAll(others);
-		}
-
-		public void explodeBarrelAt(Level<I, T> barrelLevel, Coord where, BarrelKind bk, boolean writeAsap) {
+		public final void explodeBarrelAt(Level<I, T> barrelLevel, Coord where, BarrelKind bk, boolean writeAsap) {
 			if (bk.isExplosive())
 				/* May explode nearby barrels */
 				/* Cannot honor 'writeAsap' */
@@ -409,7 +372,7 @@ public interface IAttackSolver extends ISkeletalSolver {
 			}
 		}
 
-		public void burnStuffDown(Level<?, ?> doorLevel, Coord c, BurntKind bk, boolean writeAsap) {
+		public final void burnStuffDown(Level<?, ?> doorLevel, Coord c, BurntKind bk, boolean writeAsap) {
 			switch (bk) {
 			case DOOR:
 				burnDoorDown(doorLevel, c, writeAsap);
@@ -455,18 +418,13 @@ public interface IAttackSolver extends ISkeletalSolver {
 		}
 
 		/** @return {@code a} if visible from the players, else null. */
-		public /* @Nullable */ IAnimate filterByPlayersVisibility(IAnimate a) {
+		public final /* @Nullable */ IAnimate filterByPlayersVisibility(IAnimate a) {
 			return visibleByPlayersFOV(a) ? a : null;
 		}
 
-		@Override
-		protected IMessages getMessages() {
-			return game.getMessages();
-		}
-
-		protected void addtheFooIsAffectedOrNotByTheBeamFiredByInfo(IAnimate hit, BeamSpellKind bsk,
+		protected final void addtheFooIsAffectedOrNotByTheBeamFiredByInfo(IAnimate hit, BeamSpellKind bsk,
 				/* @Nullable */ IAnimate caster, boolean affected) {
-			final IMessages msgs = getMessages();
+			final IMessages msgs = game.getMessages();
 			if (msgs.isBrief()) {
 				/* Because we need to highlight two locations */
 				if (caster != null)
@@ -478,13 +436,11 @@ public interface IAttackSolver extends ISkeletalSolver {
 			}
 		}
 
-		/**
-		 * Resets internal state, so that this solver can be reused later on.
-		 */
-		protected void clear() {
+		@Override
+		protected final void clear() {
+			super.clear();
 			com.hgames.lib.collection.Collections.clear(killeds);
 			com.hgames.lib.collection.Collections.clear(animations);
-			com.hgames.lib.collection.Collections.clear(infos);
 			com.hgames.lib.collection.Collections.clear(bloodSpatter);
 			com.hgames.lib.collection.Collections.clear(doNotTellKill);
 			armorReducedDamage = false;
@@ -497,7 +453,7 @@ public interface IAttackSolver extends ISkeletalSolver {
 		 * @param damages
 		 *            The damages done.
 		 */
-		protected void contributeSpatter(Coord where, int damages, /* @Nullable */Direction d) {
+		protected final void contributeSpatter(Coord where, int damages, /* @Nullable */Direction d) {
 			addSpatter(new Spatter(where, damages < 7 ? 1 : (damages / 7), d));
 		}
 
@@ -506,7 +462,7 @@ public interface IAttackSolver extends ISkeletalSolver {
 		 *            Give {@code -1} to use {@code level} to compute the probability.
 		 * @return Whether {@code hit} was affected
 		 */
-		protected boolean handleParalysis(/* @Nullable */ IAnimate dealer, int level, IAnimate hit, int proba,
+		protected final boolean handleParalysis(/* @Nullable */ IAnimate dealer, int level, IAnimate hit, int proba,
 				/* @Nullable */ Trigger trigger) {
 			if (level <= 0)
 				return false;
@@ -551,7 +507,7 @@ public interface IAttackSolver extends ISkeletalSolver {
 		 * @param probability
 		 *            Give {@code -1} to use {@code level} to compute the probability.
 		 */
-		protected void handlePoison(int poisonLevel, IAnimate hit, int proba) {
+		protected final void handlePoison(int poisonLevel, IAnimate hit, int proba) {
 			final boolean affected = handlePoison(poisonLevel, game.getStableRNG(), hit, proba);
 			if (affected) {
 				if (visibleByPlayersFOV(hit)) {
@@ -562,7 +518,7 @@ public interface IAttackSolver extends ISkeletalSolver {
 			}
 		}
 
-		protected boolean isAttackerInDanger() {
+		protected final boolean isAttackerInDanger() {
 			switch (attacker.getAttackerKind()) {
 			case BARREL:
 			case BOMB:
@@ -603,7 +559,7 @@ public interface IAttackSolver extends ISkeletalSolver {
 			throw Utils.newUnmatchedISE(ai.getState());
 		}
 
-		protected boolean lastDamagesWereReducedByArmor() {
+		protected final boolean lastDamagesWereReducedByArmor() {
 			return armorReducedDamage;
 		}
 
@@ -709,7 +665,8 @@ public interface IAttackSolver extends ISkeletalSolver {
 			case CHASM:
 			case FLOOR:
 				Global.infoLog(Tags.GAME,
-						"I was supposed to burn a parchment down at " + c + " in level " + parchmentLevel.getIdentifier()
+						"I was supposed to burn a parchment down at " + c + " in level "
+								+ parchmentLevel.getIdentifier()
 								+ ", but there isn't a wall here. It's likely okay if the level changed recently.");
 				return;
 			case WALL:
@@ -731,8 +688,8 @@ public interface IAttackSolver extends ISkeletalSolver {
 				case TORCH:
 				case VANILLA:
 					Global.infoLog(Tags.GAME,
-							"I was supposed to burn a parchment down at " + c + " in level " + parchmentLevel.getIdentifier()
-									+ ", but there's this wall: " + wall.getWallKind()
+							"I was supposed to burn a parchment down at " + c + " in level "
+									+ parchmentLevel.getIdentifier() + ", but there's this wall: " + wall.getWallKind()
 									+ " here. It's likely okay if the level changed recently.");
 					return;
 				}

@@ -13,4 +13,10 @@ public abstract class SkeletalHTitle<I extends ILevelIdentifier> extends Skeleta
 		return !useBriefMessages();
 	}
 
+	@Override
+	public final boolean useClasses() {
+		// Because classes descriptions is unavailable in BriefMessages
+		return !useBriefMessages();
+	}
+
 }

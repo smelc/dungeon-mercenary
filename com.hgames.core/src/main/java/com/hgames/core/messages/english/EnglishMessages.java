@@ -3508,7 +3508,7 @@ public final class EnglishMessages extends MessagesSkeleton {
 	}
 
 	@Override
-	public String youDrop(Item item, boolean inChasm) {
+	public String youDrop(Coord w, Item item, boolean inChasm) {
 		final StringBuilder result = new StringBuilder();
 		result.append("You drop the ");
 		result.append(getSimpleNounPhrase(item));
@@ -3641,7 +3641,7 @@ public final class EnglishMessages extends MessagesSkeleton {
 	}
 
 	@Override
-	public String youPickup(Item item) {
+	public String youPickup(Coord w, Item item) {
 		final String result = pickUpOnRackOrBookshelf(true, "", item, true);
 		return result.replace(" on the rack", "");
 	}

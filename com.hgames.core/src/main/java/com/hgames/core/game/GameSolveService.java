@@ -27,7 +27,6 @@ import com.hgames.lib.color.IColor;
 import com.hgames.rhogue.game.IMessageService;
 import com.hgames.rhogue.level.ILevelIdentifier;
 
-import squidpony.panel.IColoredString;
 import squidpony.squidgrid.Direction;
 import squidpony.squidmath.Coord;
 import squidpony.squidmath.IRNG;
@@ -37,32 +36,10 @@ import squidpony.squidmath.IRNG;
  * 
  * @author smelC
  */
-class GameSolveService<I extends ILevelIdentifier, T> extends SkeletalSolver {
-
-	private final Game<I, T> game;
+class GameSolveService<I extends ILevelIdentifier, T> extends SkeletalSolver<I, T> {
 
 	GameSolveService(Game<I, T> game) {
-		this.game = game;
-	}
-
-	@Override
-	public void addInfo(String info) {
-		game.getMessageService().write(info);
-	}
-
-	@Override
-	public void addInfo(String info, IColor color) {
-		game.getMessageService().write(info, color);
-	}
-
-	@Override
-	public void addInfo(IColoredString<IColor> info) {
-		game.getMessageService().write(info);
-	}
-
-	@Override
-	public void addInfos(List<? extends IColoredString<IColor>> others) {
-		game.getMessageService().write(others);
+		super(game, false);
 	}
 
 	void solveDeathEffect(IAnimate killed) {
@@ -115,11 +92,6 @@ class GameSolveService<I extends ILevelIdentifier, T> extends SkeletalSolver {
 			final Coord c = base.translate(fly);
 			level.grid.increaseBloodSpatter(title, level.getIdentifier(), c.x, c.y);
 		}
-	}
-
-	@Override
-	protected IMessages getMessages() {
-		return game.getMessages();
 	}
 
 	private void solvePoisonSplash(IAnimate killed, int poisonLevel) {

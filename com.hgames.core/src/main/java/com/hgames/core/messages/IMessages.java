@@ -1040,7 +1040,7 @@ public interface IMessages extends com.hgames.rhogue.messages.IMessages {
 
 	public String youDontHaveAnyHighScoreYet();
 
-	public String youDrop(Item i, boolean inChasm);
+	public String youDrop(Coord w, Item i, boolean inChasm);
 
 	public String youEnterWhatSeemsToBeAnOldTreasureVault(/* @Nullable */ char[] tellDescribeShortcut);
 
@@ -1070,7 +1070,7 @@ public interface IMessages extends com.hgames.rhogue.messages.IMessages {
 	 */
 	public String youNeedToUnequip(boolean exactlyOne, ItemWithRunics toEquip);
 
-	public String youPickup(Item item);
+	public String youPickup(Coord w, Item item);
 
 	public String youPullOrPushTheBarrels(IAnimate doer, boolean pullOrPush, int nbBarrels);
 

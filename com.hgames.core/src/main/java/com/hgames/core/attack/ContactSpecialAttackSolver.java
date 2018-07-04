@@ -11,6 +11,7 @@ import com.hgames.core.Utils;
 import com.hgames.core.animations.IAnimation;
 import com.hgames.core.attack.IAttackSolver.Trigger;
 import com.hgames.core.effect.EffectKind;
+import com.hgames.core.game.Game;
 import com.hgames.core.gridelement.Attributes;
 import com.hgames.core.gridelement.IAnimate;
 import com.hgames.core.gridelement.IMapCell;
@@ -64,6 +65,8 @@ class ContactSpecialAttackSolver<I extends ILevelIdentifier, T> {
 		final WeaponKind wk = w.getWeaponKind();
 		assert wk.hasSpecialAttack(); // by specialApplies
 
+		final Game<I, T> game = cac.getGame();
+
 		/* The special capacity triggers */
 		switch (wk.toSpecialAttackKind()) {
 		case DAGGER: {
@@ -71,7 +74,7 @@ class ContactSpecialAttackSolver<I extends ILevelIdentifier, T> {
 			cac.attacked.kill();
 			cac.addKill(cac.attacked);
 			final IColor redish = Colors.MESSAGES_REDISH;
-			final IMessages messages = cac.game.getMessages();
+			final IMessages messages = game.getMessages();
 			if (cac.isAnyVisible())
 				cac.addInfo(messages.slitThroatOf(cac.attacker, cac.attacked), redish);
 			final int vampLevel = w.getLevel(RunicKind.VAMPIRISM);
@@ -95,7 +98,7 @@ class ContactSpecialAttackSolver<I extends ILevelIdentifier, T> {
 			final Coord attackerCoord = cac.attacker.toCoord();
 			final Coord defenderCoord = cac.attacked.toCoord();
 			if (toPush != null && attackerCoord.isAdjacent(defenderCoord)) {
-				final IMessages messages = cac.game.getMessages();
+				final IMessages messages = game.getMessages();
 				final Direction pushDir = attackerCoord.toGoTo(defenderCoord);
 				/*
 				 * Iterate over pushed monsters backward, to push first the most-outwards
@@ -112,8 +115,7 @@ class ContactSpecialAttackSolver<I extends ILevelIdentifier, T> {
 				for (int i = nbp - 1; 0 <= i; i--) {
 					final IAnimate pushed = toPush.get(i);
 					final Coord pushedCoord = pushed.toCoord();
-					final boolean done = level.move(cac.game, pushed,
-							pushedCoord.translate(pushDir).translate(pushDir));
+					final boolean done = level.move(game, pushed, pushedCoord.translate(pushDir).translate(pushDir));
 					if (!done)
 						/* An error message was written already */
 						return i < nbp - 1;
@@ -125,7 +127,7 @@ class ContactSpecialAttackSolver<I extends ILevelIdentifier, T> {
 				if (!animations.isEmpty()) {
 					// We want a sequential animation, since the monsters
 					// push each other.
-					cac.game.getAnimationsPerformer().enqueueAnimation(IAnimation.Sequence.create(animations));
+					game.getAnimationsPerformer().enqueueAnimation(IAnimation.Sequence.create(animations));
 				}
 				return true;
 			} else {
@@ -140,7 +142,7 @@ class ContactSpecialAttackSolver<I extends ILevelIdentifier, T> {
 			 */
 			cac.dealDamage(w, false);
 			if (cac.isAnyVisible()) {
-				cac.addInfo(cac.game.getMessages().youRushOnTheFooAndDealADevastatingBlow(cac.attacked));
+				cac.addInfo(game.getMessages().youRushOnTheFooAndDealADevastatingBlow(cac.attacked));
 				cac.addAnimation(new IAnimation.Tint(cac.attacked, Potion.TELEPATHY.getIColor(), Boolean.FALSE));
 			}
 			return true;
@@ -177,9 +179,9 @@ class ContactSpecialAttackSolver<I extends ILevelIdentifier, T> {
 				if (is == null)
 					return true;
 				else {
+					final Game<I, T> game = cac.getGame();
 					if (cac.attacker.isPlayer() && log)
-						cac.game.getMessageService()
-								.write(cac.game.getMessages().youCannotSlitTheFooThroat(cac.attacked, is));
+						game.getMessageService().write(game.getMessages().youCannotSlitTheFooThroat(cac.attacked, is));
 					return false;
 				}
 			case SWORD:

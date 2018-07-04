@@ -543,8 +543,8 @@ public final class GameMoveService<I extends ILevelIdentifier, T> implements IGa
 					if (pickedUp) {
 						game.flyToInventory(current, chestc, item);
 						chestState.removeItemFromChest();
-						if (wasOpenedBefore)
-							ms.write(msgs.youPickup(item));
+						if (wasOpenedBefore && !game.useBriefs())
+							ms.write(msgs.youPickup(dest, item));
 					} else
 						ms.write(msgs.cannotPickup(element.getInventory().hasGlobalSizeBound() ? null : item, -1));
 				} else {

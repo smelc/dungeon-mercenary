@@ -1817,13 +1817,14 @@ public final class BriefMessages implements IMessages {
 
 	@Override
 	public String xBombsOf(int count, BombKind k) {
-		return bundle.format("x_bomb_of", bundle.get(count == 1 ? "bomb" : "bombs"), presentBombKind(k));
+		return bundle.format("x_bomb_of", String.valueOf(count), presentBombKind(k).toLowerCase(),
+				bundle.get(count == 1 ? "bomb" : "bombs"));
 	}
 
 	@Override
 	public String xpotionsOf(int count, Potion k) {
-		return bundle.format("x_potion_of", String.valueOf(count), bundle.get(count == 1 ? "potion" : "potions"),
-				presentPotionKind(k));
+		return bundle.format("x_potion_of", String.valueOf(count), presentPotionKind(k).toLowerCase(),
+				bundle.get(count == 1 ? "potion" : "potions"));
 	}
 
 	@Override
@@ -1947,8 +1948,11 @@ public final class BriefMessages implements IMessages {
 	}
 
 	@Override
-	public String youDrop(Item i, boolean inChasm) {
-		return bundle.format("drop_of", presentSimpleItemKind(i));
+	public String youDrop(Coord w, Item i, boolean inChasm) {
+		// What happens is clear, thanks to the flying animation
+		// setWhere(w);
+		// return bundle.format("drop_of", presentSimpleItemKind(i));
+		return null;
 	}
 
 	@Override
@@ -2006,8 +2010,11 @@ public final class BriefMessages implements IMessages {
 	}
 
 	@Override
-	public String youPickup(Item item) {
-		return bundle.format("pickup_of", presentSimpleItemKind(item));
+	public String youPickup(Coord w, Item item) {
+		// What happens is clear, thanks to the flying animation
+		// setWhere(w);
+		// return bundle.format("pickup_of", presentSimpleItemKind(item));
+		return null;
 	}
 
 	@Override

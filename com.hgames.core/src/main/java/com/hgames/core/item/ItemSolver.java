@@ -116,7 +116,7 @@ public abstract class ItemSolver<I extends ILevelIdentifier, U, T extends Item> 
 			}
 			switch (pair.snd) {
 			case FALLEN:
-				ms.write(msgs.youDrop(item, true));
+				ms.write(msgs.youDrop(where, item, true));
 				try {
 					game.getMoveService().makeFallToNextLevel(level, new ItemNCoord(toPutOnFloor, aec), aec, null);
 				} catch (PlayerChangeLevelException e) {
@@ -125,7 +125,7 @@ public abstract class ItemSolver<I extends ILevelIdentifier, U, T extends Item> 
 				}
 				break;
 			case PLACED:
-				ms.write(msgs.youDrop(item, false));
+				ms.write(msgs.youDrop(where, item, false));
 				break;
 			case NOT_PLACED:
 				assert false;

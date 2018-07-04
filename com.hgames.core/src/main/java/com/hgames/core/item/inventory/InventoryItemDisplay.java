@@ -4,7 +4,6 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
 
-import com.hgames.core.IColoredStringProvider;
 import com.hgames.core.color.HColorCenter;
 import com.hgames.core.item.Item;
 import com.hgames.lib.collection.list.Lists;
@@ -18,7 +17,7 @@ import squidpony.panel.IColoredString;
  * @param <T>
  *            The type of colors.
  */
-public class InventoryItemDisplay<T> implements IColoredStringProvider<T> {
+public class InventoryItemDisplay<T> {
 
 	/** The corresponding item or {@code null} if none */
 	public final Item item;
@@ -50,7 +49,6 @@ public class InventoryItemDisplay<T> implements IColoredStringProvider<T> {
 		}
 	}
 
-	@Override
 	public IColoredString<T> toColoredString() {
 		return display;
 	}
