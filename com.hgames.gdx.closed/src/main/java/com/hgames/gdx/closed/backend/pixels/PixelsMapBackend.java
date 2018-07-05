@@ -7,6 +7,7 @@ import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.scenes.scene2d.Action;
 import com.badlogic.gdx.scenes.scene2d.Actor;
 import com.badlogic.gdx.scenes.scene2d.Group;
+import com.badlogic.gdx.scenes.scene2d.actions.Actions;
 import com.hgames.core.Global;
 import com.hgames.core.SizeManager;
 import com.hgames.core.Utils;
@@ -193,8 +194,14 @@ public final class PixelsMapBackend extends AbstractMapBackend<Color> {
 	@Override
 	public void tint(MapPanelKind pkind, float delay, int relativex, int relativey, Color tinter, float duration,
 			Runnable post) {
-		// TODO Auto-generated method stub
-
+		if (actor != null) {
+			// TODO Auto-generated method stub
+		}
+		if (post != null) {
+			final Action runnable = Actions.run(post);
+			final Action posted = duration == 0f ? runnable : Actions.sequence(Actions.delay(duration), runnable);
+			addAction(posted);
+		}
 	}
 
 	@Override
