@@ -1026,6 +1026,7 @@ public interface IMapCell extends com.hgames.rhogue.grid.IMapCell, Serializable 
 				return Tile.WALL_BORDER_SOUTH_NORTHEAST_WEST;
 			case 12:
 				return Tile.WALL_BORDER_SOUTH;
+			case 5:
 			case 21:
 				return Tile.WALL_BORDER_SOUTH_NORTHWEST_EAST;
 			case 23:
