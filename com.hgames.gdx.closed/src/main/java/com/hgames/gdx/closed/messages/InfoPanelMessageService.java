@@ -11,6 +11,7 @@ import com.hgames.lib.color.IColor;
 import com.hgames.rhogue.Tags;
 
 import squidpony.panel.IColoredString;
+import squidpony.squidmath.Coord;
 
 /**
  * @author smelC
@@ -27,21 +28,8 @@ final class InfoPanelMessageService extends AbstractMessageService {
 	}
 
 	@Override
-	public void write(String text) {
-		write0(IColoredString.Impl.<Color>create(text));
-	}
-
-	@Override
-	public void write(String text, IColor color) {
-		final HColorCenter<Color> hcc = game.getColorCenter();
-		if (hcc == null || color == null)
-			write(text);
-		else
-			write0(IColoredString.Impl.create(text, hcc.get(color)));
-	}
-
-	public void write(String text, Color color) {
-		write0(IColoredString.Impl.create(text, color));
+	public void write(Coord where, String text, IColor color) {
+		write(text, color);
 	}
 
 	@Override
@@ -65,6 +53,24 @@ final class InfoPanelMessageService extends AbstractMessageService {
 			final IColoredString<IColor> ics = text.get(i);
 			write(ics);
 		}
+	}
+
+	@Override
+	public void write(String text) {
+		write0(IColoredString.Impl.<Color>create(text));
+	}
+
+	public void write(String text, Color color) {
+		write0(IColoredString.Impl.create(text, color));
+	}
+
+	@Override
+	public void write(String text, IColor color) {
+		final HColorCenter<Color> hcc = game.getColorCenter();
+		if (hcc == null || color == null)
+			write(text);
+		else
+			write0(IColoredString.Impl.create(text, hcc.get(color)));
 	}
 
 	private void write0(IColoredString<Color> text) {

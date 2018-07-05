@@ -5,9 +5,11 @@ import com.hgames.rhogue.grid.Positioned;
 import squidpony.squidmath.Coord;
 
 /**
+ * A string with a color and a location.
+ * 
  * @author smelC
  */
-public class PositionedColoredString<T> implements Positioned {
+public final class PositionedColoredString<T> implements Positioned {
 
 	protected final T color;
 	protected final String text;
@@ -22,6 +24,18 @@ public class PositionedColoredString<T> implements Positioned {
 	@Override
 	public boolean ensureCoord(int x, int y) {
 		return where.x == x && where.y == y;
+	}
+
+	public T getColor() {
+		return color;
+	}
+
+	public String getText() {
+		return text;
+	}
+
+	public Coord getWhere() {
+		return where;
 	}
 
 	@Override

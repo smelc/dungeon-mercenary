@@ -8,22 +8,18 @@ import com.hgames.rhogue.Tags;
 import com.hgames.rhogue.game.IMessageService;
 
 import squidpony.panel.IColoredString;
+import squidpony.squidmath.Coord;
 
 /**
  * @author smelC
  */
-class LoggingMessageService implements IMessageService {
+final class LoggingMessageService implements IMessageService {
 
 	static final IMessageService INSTANCE = new LoggingMessageService();
 
 	@Override
-	public void write(String text) {
-		Global.log(Tags.INFOS, text, false);
-	}
-
-	@Override
-	public void write(String text, IColor color) {
-		write(text);
+	public void write(Coord where, String text, IColor color) {
+		write(text, color);
 	}
 
 	@Override
@@ -37,6 +33,16 @@ class LoggingMessageService implements IMessageService {
 		for (int i = 0; i < sz; i++) {
 			write(text.get(i));
 		}
+	}
+
+	@Override
+	public void write(String text) {
+		Global.log(Tags.INFOS, text, false);
+	}
+
+	@Override
+	public void write(String text, IColor color) {
+		write(text);
 	}
 
 }

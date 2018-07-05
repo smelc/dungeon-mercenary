@@ -48,6 +48,11 @@ final class BriefMessageService extends AbstractMessageService {
 	}
 
 	@Override
+	public void write(Coord where, String text, IColor color) {
+		write1(where, text, translate(game.getColorCenter(), color));
+	}
+
+	@Override
 	public void write(IColoredString<IColor> text) {
 		if (text == null)
 			return;
@@ -168,7 +173,12 @@ final class BriefMessageService extends AbstractMessageService {
 			}
 		}
 
-		final IColor color = msgs.getColor();
+		final IColor callerColor = msgs.getColor();
+		/* Caller color has priority over briefColor */
+		write1(where, text, callerColor == null ? briefColor : translate(game.getColorCenter(), callerColor));
+	}
+
+	private void write1(Coord where, String text, Color color) {
 		System.out.println("Message color: " + (color == null ? "null" : color.toString()));
 
 		final Level<?, Color> level = game.getLevelService().getCurrentLevel();
@@ -207,22 +217,18 @@ final class BriefMessageService extends AbstractMessageService {
 				actor.setY(gdx.y + (szm.cellPixelsHeight / 2));
 			}
 		}
-		if (color != null || briefColor != null) {
-			if (color != null) {
-				System.out.println("Using caller color: " + color);
-				final HColorCenter<Color> hcc = game.getColorCenter();
-				if (hcc != null)
-					hcc.pourInto(color, actor.getColor());
-			} else {
-				System.out.println("Using brief color: " + briefColor);
-				assert briefColor != null;
-				actor.getColor().set(briefColor);
-			}
+		if (color != null) {
+			System.out.println("Using color: " + color);
+			actor.getColor().set(color);
 		}
 		if (alives == null)
 			alives = Sets.newHashSet();
 		alives.add(actor);
 		actor.addAction(Actions.sequence(Actions.fadeOut(3), new EndingAction(actor)));
+	}
+
+	private static Color translate(/* @Nullable */ HColorCenter<Color> hcc, IColor color) {
+		return hcc == null ? null : hcc.get(color);
 	}
 
 	/**

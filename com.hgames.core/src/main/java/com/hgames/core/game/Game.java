@@ -60,6 +60,7 @@ import com.hgames.core.level.LevelGenerator;
 import com.hgames.core.level.LevelUtils;
 import com.hgames.core.level.PlacementFallbackStrategies;
 import com.hgames.core.messages.IMessages;
+import com.hgames.core.messages.PositionedColoredString;
 import com.hgames.core.monster.AI;
 import com.hgames.core.monster.MKind;
 import com.hgames.core.move.BumpAnimateMoveResolution;
@@ -449,6 +450,8 @@ public abstract class Game<I extends ILevelIdentifier, T> extends IGame.Skeletal
 		final IMessageService ms = getMessageService();
 		for (IColoredString<IColor> info : ias.getInfos())
 			ms.write(info);
+		for (PositionedColoredString<IColor> info : ias.getPInfos())
+			ms.write(info.getWhere(), info.getText(), info.getColor());
 
 		final IAttacker attacker = ias.getAttacker();
 

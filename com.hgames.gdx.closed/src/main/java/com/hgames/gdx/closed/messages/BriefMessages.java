@@ -1361,13 +1361,7 @@ public final class BriefMessages implements IMessages {
 
 	@Override
 	public String someoneSteppedOnGrass(boolean high, int level) {
-		if (0 <= level && level <= 2)
-			return bundle.get("step_on_grass_" + String.valueOf(level));
-		else {
-			/* Should not happen */
-			Global.errLog(Tags.INFOS, "Unexpected state in " + getClass().getSimpleName() + ".someoneSteppedOnGrass");
-			return null;
-		}
+		return null;
 	}
 
 	@Override
