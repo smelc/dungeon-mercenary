@@ -2907,6 +2907,8 @@ public final class EnglishMessages extends MessagesSkeleton {
 		switch (b.getBurntKind()) {
 		case DOOR:
 			return "The door burns down.";
+		case GRASS:
+			return "Grass burns down.";
 		case ITEM:
 			final StringBuilder result = new StringBuilder();
 			result.append("The ");

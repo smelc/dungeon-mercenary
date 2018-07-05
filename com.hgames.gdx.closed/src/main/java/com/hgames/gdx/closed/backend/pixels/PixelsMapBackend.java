@@ -51,9 +51,9 @@ public final class PixelsMapBackend extends AbstractMapBackend<Color> {
 	}
 
 	@Override
-	public void addAction(MapPanelKind panel, Action a) {
-		// TODO Auto-generated method stub
-
+	public void addAction(Action a) {
+		if (actor != null)
+			actor.addAction(a);
 	}
 
 	@Override
@@ -128,8 +128,7 @@ public final class PixelsMapBackend extends AbstractMapBackend<Color> {
 
 	@Override
 	public boolean hasActiveAnimations() {
-		// TODO Auto-generated method stub
-		return false;
+		return actor != null && 0 < actor.getActions().size;
 	}
 
 	@Override

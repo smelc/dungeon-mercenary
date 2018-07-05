@@ -75,6 +75,8 @@ public interface IAnimation {
 		BREATH,
 		/** Kind corresponding to {@link IAnimation.Beam}. */
 		BEAM,
+		/** Kind corresponding to {@link IAnimation.Burn}. */
+		BURN,
 		/** Kind corresponding to {@link IAnimation.Nine}. */
 		NINE,
 		/** Kind corresponding to {@link IAnimation.Nop}. */
@@ -127,6 +129,7 @@ public interface IAnimation {
 			switch (getAnimationKind()) {
 			case BEAM:
 			case BREATH:
+			case BURN:
 			case NINE:
 			case NOP:
 			case PATH:
@@ -539,8 +542,7 @@ public interface IAnimation {
 		 *         than {@code nbSpark} if {@code checkVisibility} holds.
 		 */
 		public static IAnimation createNSparks(Level<?, ?> level, float duration, Coord center, IColor tinter,
-				IRNG detail,
-				int nbSparks, boolean checkVisibility) {
+				IRNG detail, int nbSparks, boolean checkVisibility) {
 			assert 0 <= nbSparks;
 			if (nbSparks <= 0) {
 				assert false;
@@ -915,6 +917,25 @@ public interface IAnimation {
 		 */
 		public Slide(Level<?, ?> level, Coord start, char sym, IColor color, Coord end, boolean createLight) {
 			this(level, start, sym, color, end, createLight, -1);
+		}
+
+	}
+
+	/**
+	 * @author smelC
+	 *
+	 */
+	public static class Burn extends IAnimation.AtomicAnimation {
+
+		public final Coord where;
+
+		private Burn(Level<?, ?> level, float duration, Coord where) {
+			super(level, AnimationKind.BURN, duration, Boolean.TRUE);
+			this.where = where;
+		}
+
+		public Burn(Level<?, ?> level, Coord where) {
+			this(level, /* default burning duration */ 1.5f, where);
 		}
 
 	}

@@ -759,9 +759,10 @@ public class SpellSolver<I extends ILevelIdentifier, T> extends IAttackSolver.Sk
 		if (spellTarget != null)
 			System.out.println("spellTarget is " + spellTarget.toCoord());
 
+		if (!atLeastACellVisible && Global.DEBUG)
+			Global.infoLog(Tags.GAME, "Solving firebolt/slaying spell that is completely out of view");
+
 		if (asap || !atLeastACellVisible) {
-			if (Global.DEBUG)
-				Global.infoLog(Tags.GAME, "Solving firebolt/slaying spell that is completely out of view");
 			/* Avoid locking the game: do effect asap */
 			for (Coord coord : line) {
 				final IMapCell mc = attackerLevel.getMapCellAt(coord);

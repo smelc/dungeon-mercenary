@@ -26,6 +26,7 @@ import com.hgames.core.gridelement.IAnimate;
 import com.hgames.core.gridelement.IMapCell;
 import com.hgames.core.gridelement.IMapCell.Floor;
 import com.hgames.core.gridelement.IMapCell.Floor.FloorAttribute;
+import com.hgames.core.gridelement.floor.FloorTerrain;
 import com.hgames.core.gridelement.floor.IDoor;
 import com.hgames.core.gridelement.wall.TextNote;
 import com.hgames.core.gridelement.wall.TextNote.UnreadableExplanation;
@@ -372,16 +373,56 @@ public interface IAttackSolver extends ISkeletalSolver {
 			}
 		}
 
-		public final void burnStuffDown(Level<?, ?> doorLevel, Coord c, BurntKind bk, boolean writeAsap) {
+		/**
+		 * @param writeAsap
+		 *            Unused for {@link BurntKind#GRASS}
+		 */
+		public final void burnStuffDown(Level<?, ?> level, Coord c, BurntKind bk, boolean writeAsap) {
 			switch (bk) {
 			case DOOR:
-				burnDoorDown(doorLevel, c, writeAsap);
+				burnDoorDown(level, c, writeAsap);
 				return;
 			case ITEM:
-				burnItemDown(doorLevel, c, writeAsap);
+				burnItemDown(level, c, writeAsap);
 				return;
+			case GRASS:
+				final IMapCell mc = level.getMapCellAt(c);
+				if (mc == null) {
+					assert false;
+					return;
+				}
+
+				switch (mc.getMapCellKind()) {
+				case CHASM:
+				case WALL:
+					/* Stuff changed since request */
+					return;
+				case FLOOR:
+					final IMapCell.Floor floor = (IMapCell.Floor) mc;
+					final FloorTerrain terrain = floor.getLiquidOrPlant();
+					if (terrain != null) {
+						switch (terrain.kind) {
+						case GRASS:
+						case HIGH_GRASS:
+							floor.removeStackTerrain(FloorTerrain.GRASSES_KINDS);
+							return;
+						case BENCH:
+						case CHASM_NEIGHBOR:
+						case DEEP_WATER:
+						case GRAVAS:
+						case LAVA:
+						case MUD:
+						case SHALLOW_WATER:
+						case TOMB:
+							return;
+						}
+						throw Exceptions.newUnmatchedISE(terrain.kind);
+					}
+					return;
+				}
+				throw Utils.newUnmatchedMapCellKind(mc);
 			case TEXT_NOTE:
-				burnParchmentDown(doorLevel, c, writeAsap);
+				burnParchmentDown(level, c, writeAsap);
 				return;
 			}
 			throw Exceptions.newUnmatchedISE(bk);

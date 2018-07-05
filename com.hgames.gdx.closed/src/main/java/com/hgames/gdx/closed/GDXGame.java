@@ -1027,7 +1027,7 @@ public final class GDXGame<I extends ILevelIdentifier> extends Game<I, Color> {
 		 * are top-left relative. Hence:
 		 */
 		final int intermediate = vvcm - up;
-		final Coord lbt = getMapBackend().getLayersDrawer().getLastTopLeftCellMapDrawn(vvcm);
+		final Coord lbt = getMapBackend().getLayersDrawer().getLastTopLeftCellMapDrawn();
 		return lbt.y + intermediate;
 	}
 

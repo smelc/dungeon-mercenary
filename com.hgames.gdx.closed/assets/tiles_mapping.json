@@ -36,6 +36,8 @@
   {"name":"flask_purple","file":"oryx_16bit_fantasy_items_trans.png","w":"16","h":"16","x":"352","y":"16"},
   {"name":"flask_yellow","file":"oryx_16bit_fantasy_items_trans.png","w":"16","h":"16","x":"336","y":"16"},
   {"name":"floor_grey_vanilla","file":"oryx_16bit_fantasy_world_trans.png","w":"24","h":"24","x":"96","y":"24"},
+  {"name":"fire1","file":"oryx_16bit_fantasy_world_trans.png","w":"24","h":"24","x":"936","y":"24"},
+  {"name":"fire2","file":"oryx_16bit_fantasy_world_trans.png","w":"24","h":"24","x":"960","y":"24"},
   {"name":"ghost","file":"oryx_16bit_fantasy_creatures_trans.png","w":"24","h":"24","x":"168","y":"408"},
   {"name":"glove","file":"oryx_16bit_fantasy_items_trans.png","w":"16","h":"16","x":"256","y":"192"},
   {"name":"goblin","file":"oryx_16bit_fantasy_creatures_trans.png","w":"24","h":"24","x":"24","y":"360"},

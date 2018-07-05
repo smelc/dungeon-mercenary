@@ -9,7 +9,6 @@ import com.hgames.core.game.Game;
 import com.hgames.core.gridelement.IAnimate;
 import com.hgames.core.gridelement.IMapCell;
 import com.hgames.core.gridelement.IMapCell.Floor.FloorAttribute;
-import com.hgames.core.gridelement.floor.FloorTerrain;
 import com.hgames.core.item.Item;
 import com.hgames.core.item.spell.Spell;
 import com.hgames.core.item.spell.Spell.ProjectileSpellKind;
@@ -83,7 +82,7 @@ public class FireboltOrSlayingCellAffector<I extends ILevelIdentifier, T> extend
 			/* Remove grass if any */
 			if (!dry)
 				/* Grass burning doesn't force synchronization */
-				floor.removeStackTerrain(FloorTerrain.GRASSES_KINDS);
+				solver.burnStuffDown(level, coord, BurntKind.GRASS, /* doesn't matter */ false);
 			if (floor.hasAttribute(FloorAttribute.BARREL)) {
 				if (!dry)
 					solver.explodeBarrelAt(level, coord, floor.getBarrelKind(), writeAsap);

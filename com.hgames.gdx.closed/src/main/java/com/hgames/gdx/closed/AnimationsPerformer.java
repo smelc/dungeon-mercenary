@@ -201,12 +201,10 @@ public class AnimationsPerformer implements IAnimationsPerformer {
 	protected void perform(IAnimation todo, float baseDelay) {
 		final AnimationKind ak = todo.getAnimationKind();
 		switch (ak) {
-		case NOP: {
-			perform0(todo, baseDelay);
-			return;
-		}
+		case NOP:
 		case BEAM:
 		case BREATH:
+		case BURN:
 		case NINE:
 		case PATH:
 		case SLIDE:
@@ -229,7 +227,7 @@ public class AnimationsPerformer implements IAnimationsPerformer {
 				if (Global.DEBUG)
 					Global.infoLog(Tags.ANIMATIONS,
 							"Posting runnable: " + post.toString() + " with delay: " + postDelay);
-				addAction(MapPanelKind.BG, delayAction(postDelay, Actions.run(post)));
+				addAction(delayAction(postDelay, Actions.run(post)));
 			}
 			return;
 		}
@@ -250,7 +248,7 @@ public class AnimationsPerformer implements IAnimationsPerformer {
 				assert delay - baseDelay == sequence.getDuration();
 				if (Global.DEBUG)
 					Global.infoLog(Tags.ANIMATIONS, "Posting runnable: " + post.toString() + " with delay: " + delay);
-				addAction(MapPanelKind.BG, delayAction(delay, Actions.run(post)));
+				addAction(delayAction(delay, Actions.run(post)));
 			}
 			return;
 		}
@@ -312,12 +310,12 @@ public class AnimationsPerformer implements IAnimationsPerformer {
 		mustRun.clear();
 	}
 
-	private void addAction(MapPanelKind pkind, Action a) {
+	private void addAction(Action a) {
 		final FullMapBackend<Color> backend = game.getMapBackend();
 		if (backend == null)
 			Global.errLog(Tags.ANIMATIONS, "Map backend is missing, not adding action");
 		else
-			backend.addAction(pkind, a);
+			backend.addAction(a);
 	}
 
 	private void addSlide(MapPanelKind pkind, int xsrc, int ysrc, String s, Color color, int xdst, int ydst,
@@ -353,6 +351,7 @@ public class AnimationsPerformer implements IAnimationsPerformer {
 			return;
 		case BEAM:
 		case BREATH:
+		case BURN:
 		case NINE:
 		case NOP:
 		case PATH:
@@ -424,6 +423,11 @@ public class AnimationsPerformer implements IAnimationsPerformer {
 			 * missing borders here ?) plus the monster at the destination receives the
 			 * grass' color (if any).
 			 */
+			break;
+		case BURN:
+			final IAnimation.Burn burn = (IAnimation.Burn) todo;
+			application = AOEs.at(burn.where);
+			// FIXME CH Handle burning
 			break;
 		case NINE:
 			final IAnimation.Nine nine = (IAnimation.Nine) todo;
@@ -530,7 +534,7 @@ public class AnimationsPerformer implements IAnimationsPerformer {
 				if (Global.DEBUG)
 					Global.infoLog(Tags.ANIMATIONS,
 							"Posting runnable: " + post.toString() + " with delay: " + postDelay);
-				addAction(MapPanelKind.BG, delayAction(postDelay, Actions.run(post)));
+				addAction(delayAction(postDelay, Actions.run(post)));
 			}
 		} else {
 			final int asz = application.size();
@@ -598,7 +602,7 @@ public class AnimationsPerformer implements IAnimationsPerformer {
 			assert skipTint.contains(absolute);
 			// System.out.println("Skipping " + absolute);
 			if (runnable != null)
-				addAction(MapPanelKind.BG, delayAction(delay, Actions.run(runnable)));
+				addAction(delayAction(delay, Actions.run(runnable)));
 			/* else nothing to do */
 		}
 	}

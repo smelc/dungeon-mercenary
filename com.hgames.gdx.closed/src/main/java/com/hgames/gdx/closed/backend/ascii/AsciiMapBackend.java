@@ -67,7 +67,8 @@ public final class AsciiMapBackend extends AbstractMapBackend<Color> {
 	}
 
 	@Override
-	public void addAction(MapPanelKind pkind, Action a) {
+	public void addAction(Action a) {
+		final MapPanelKind pkind = MapPanelKind.BG;
 		final SquidPanel panel = getPanel(pkind);
 		if (panel == null)
 			Global.errLog(Tags.RENDER, "Cannot honor addAction request on " + pkind);

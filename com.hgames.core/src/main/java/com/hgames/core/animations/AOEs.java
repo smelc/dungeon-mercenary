@@ -6,6 +6,8 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
+import com.hgames.lib.collection.list.Lists;
+
 import squidpony.squidgrid.Direction;
 import squidpony.squidmath.Bresenham;
 import squidpony.squidmath.Coord;
@@ -37,6 +39,10 @@ public class AOEs {
 		result.add(new CoordNDouble(center.translate(dir), 1.0d));
 		result.add(new CoordNDouble(center.translate(dir.counterClockwise()), 1.0d));
 		return result;
+	}
+
+	public static List<CoordNDouble> at(Coord where) {
+		return Lists.newSingletonArrayList(new CoordNDouble(where, 1.0d));
 	}
 
 	public static ArrayList<CoordNDouble> beam(Coord[] line) {

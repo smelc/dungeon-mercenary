@@ -7,7 +7,6 @@ import com.hgames.core.game.Game;
 import com.hgames.core.gridelement.IAnimate;
 import com.hgames.core.gridelement.IMapCell;
 import com.hgames.core.gridelement.IMapCell.Floor.FloorAttribute;
-import com.hgames.core.gridelement.floor.FloorTerrain;
 import com.hgames.core.item.Item;
 import com.hgames.core.level.BarrelKind;
 import com.hgames.core.level.Level;
@@ -92,7 +91,7 @@ public class DragonBreathCellAffector<I extends ILevelIdentifier, T> extends Ske
 			}
 			/* Remove grass if any */
 			if (!dry) {
-				floor.removeStackTerrain(FloorTerrain.GRASSES_KINDS);
+				solver.burnStuffDown(level, c, BurntKind.GRASS, /* doesn't matter */ false);
 				/* Grass burning doesn't force synchronization */
 			}
 			break;

@@ -148,9 +148,8 @@ public abstract class AbstractLayersDrawer<T> implements ILayersDrawer<T> {
 	 *         Or {@code null} if unavailable.
 	 *         <p>
 	 */
-	public/* @Nullable */Coord absoluteToSquidMapViewPort(Coord c, int verticalVisibleCells) {
-		assert this.verticalVisibleCells == verticalVisibleCells;
-		final Coord tl = getLastTopLeftCellMapDrawn(verticalVisibleCells);
+	public/* @Nullable */Coord absoluteToSquidMapViewPort(Coord c) {
+		final Coord tl = getLastTopLeftCellMapDrawn();
 		if (tl == null)
 			return null;
 		else {
@@ -340,8 +339,7 @@ public abstract class AbstractLayersDrawer<T> implements ILayersDrawer<T> {
 	 * The index of the last top left cell that got drawn, map-wise. Indexes may not
 	 * be valid w.r.t to the map (view port too décalé).
 	 */
-	public/* @Nullable */Coord getLastTopLeftCellMapDrawn(int verticalVisibleCells) {
-		assert this.verticalVisibleCells == verticalVisibleCells;
+	public/* @Nullable */Coord getLastTopLeftCellMapDrawn() {
 		if (lastBotLeftMapCellDrawn == null)
 			return null;
 		else
@@ -609,7 +607,7 @@ public abstract class AbstractLayersDrawer<T> implements ILayersDrawer<T> {
 		if (hcc == null)
 			return;
 		for (Coord c : path) {
-			final Coord abs = absoluteToSquidMapViewPort(c, verticalVisibleCells);
+			final Coord abs = absoluteToSquidMapViewPort(c);
 			if (abs == null)
 				continue;
 			setLightUnderFowMean(abs, hcc.get(0, 255, 0, 200));

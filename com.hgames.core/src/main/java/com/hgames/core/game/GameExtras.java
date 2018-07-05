@@ -84,7 +84,7 @@ public final class GameExtras<T> {
 	 *         <p>
 	 */
 	public/* @Nullable */Coord absoluteToSquidMapViewPort(Coord c) {
-		return game.getMapBackend().getLayersDrawer().absoluteToSquidMapViewPort(c, game.getMapBackend().height());
+		return game.getMapBackend().getLayersDrawer().absoluteToSquidMapViewPort(c);
 	}
 
 	/**

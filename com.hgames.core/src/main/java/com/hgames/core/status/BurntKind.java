@@ -11,6 +11,8 @@ import com.hgames.core.gridelement.wall.TextNote;
 public enum BurntKind {
 	/** Kind associated to {@link IDoor} */
 	DOOR,
+	/** Kind associated to nothing */
+	GRASS,
 	/** Kind associated to {@link Item} */
 	ITEM,
 	/** Kind associated to {@link TextNote} */
