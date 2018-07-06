@@ -327,13 +327,22 @@ public class AnimationsPerformer implements IAnimationsPerformer {
 			backend.slide(pkind, xsrc, ysrc, s, color, xdst, ydst, duration, post);
 	}
 
-	private void addTint(MapPanelKind pkind, float delay, int relativex, int relativey, Color tinter, float duration,
+	/**
+	 * @param absolute
+	 *            The absolute squid coordinate
+	 * @param relativex
+	 *            The x coordinate, relative to the viewport
+	 * @param relativey
+	 *            The x coordinate, relative to the viewport
+	 */
+	private void addTint(MapPanelKind pkind, float delay, Coord absolute, int relativex, int relativey, Color tinter,
+			float duration,
 			Runnable runnable) {
 		final FullMapBackend<Color> backend = game.getMapBackend();
 		if (backend == null)
 			Global.errLog(Tags.ANIMATIONS, "Map backend is missing, not tinting");
 		else
-			backend.tint(pkind, delay, relativex, relativey, tinter, duration, runnable);
+			backend.tint(pkind, delay, absolute, relativex, relativey, tinter, duration, runnable);
 	}
 
 	private void perform0(IAnimation todo, float delay) {
@@ -597,7 +606,7 @@ public class AnimationsPerformer implements IAnimationsPerformer {
 			// System.out.println(
 			// "Tinting " + relativex + "," + relativey + (delay == 0 ? " now" : (" with
 			// delay " + delay)));
-			addTint(MapPanelKind.BG, delay, relativex, relativey, tinter, duration, runnable);
+			addTint(MapPanelKind.BG, delay, absolute, relativex, relativey, tinter, duration, runnable);
 		} else {
 			assert skipTint.contains(absolute);
 			// System.out.println("Skipping " + absolute);

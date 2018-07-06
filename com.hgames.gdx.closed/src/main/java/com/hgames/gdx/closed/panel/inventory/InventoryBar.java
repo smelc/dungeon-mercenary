@@ -158,7 +158,7 @@ public final class InventoryBar extends AbstractInventoryPanel implements Invent
 		if (actor == null)
 			/* Weird */
 			return;
-		actor.addAction(GDXActions.tintAction(Color.RED, ANIM_DURATION));
+		actor.addAction(GDXActions.tintAction(actor, Color.RED, ANIM_DURATION));
 	}
 
 	@Override

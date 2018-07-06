@@ -111,6 +111,7 @@ import squidpony.squidmath.Coord;
  * 
  * @param <I>
  */
+@SuppressWarnings("deprecation")
 public final class GDXGame<I extends ILevelIdentifier> extends Game<I, Color> {
 
 	/** The containing screen */

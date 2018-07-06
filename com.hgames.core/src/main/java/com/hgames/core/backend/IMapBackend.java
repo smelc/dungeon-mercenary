@@ -45,8 +45,18 @@ public interface IMapBackend<T> {
 	public void putMaps(Level<?, T> level, DrawOptions opts, double perlinCounter, int horizontalVisibleCells,
 			int verticalVisibleCells);
 
-	public void tint(MapPanelKind pkind, float delay, int relativex, int relativey, T tinter, float duration,
-			/* @Nullable */ Runnable post);
+	/**
+	 * @param absolute
+	 *            The absolute squid coordinate
+	 * @param relativex
+	 *            The x coordinate, relative to the viewport
+	 * @param relativey
+	 *            The x coordinate, relative to the viewport
+	 * @param post
+	 *            What to execute after the tinting
+	 */
+	public void tint(MapPanelKind pkind, float delay, Coord absolute, int relativex, int relativey, T tinter,
+			float duration, /* @Nullable */ Runnable post);
 
 	public void setMapGroup(Group g);
 

@@ -340,8 +340,8 @@ public final class AsciiMapBackend extends AbstractMapBackend<Color> {
 	}
 
 	@Override
-	public void tint(MapPanelKind pkind, float delay, int relativex, int relativey, Color tinter, float duration,
-			Runnable post) {
+	public void tint(MapPanelKind pkind, float delay, Coord absolute, int relativex, int relativey, Color tinter,
+			float duration, Runnable post) {
 		final SquidPanel panel = getPanel(pkind);
 		if (panel == null)
 			Global.errLog(Tags.RENDER, "Cannot honor tint request on " + pkind);

@@ -8,6 +8,9 @@ import com.badlogic.gdx.scenes.scene2d.Action;
 import com.badlogic.gdx.scenes.scene2d.Actor;
 import com.badlogic.gdx.scenes.scene2d.Group;
 import com.badlogic.gdx.scenes.scene2d.actions.Actions;
+import com.badlogic.gdx.scenes.scene2d.actions.RunnableAction;
+import com.badlogic.gdx.utils.Disposable;
+import com.badlogic.gdx.utils.SnapshotArray;
 import com.hgames.core.Global;
 import com.hgames.core.SizeManager;
 import com.hgames.core.Utils;
@@ -22,7 +25,10 @@ import com.hgames.core.level.Level;
 import com.hgames.core.level.colors.ILevelColors;
 import com.hgames.core.level.colors.IPixelsTheme;
 import com.hgames.core.level.draw.AbstractLayersDrawer;
+import com.hgames.gdx.Disposables;
+import com.hgames.gdx.actions.GDXActions;
 import com.hgames.gdx.closed.GDXGame;
+import com.hgames.gdx.closed.actor.UniformActor2;
 import com.hgames.gdx.closed.assets.HAssetManager;
 import com.hgames.rhogue.Tags;
 
@@ -35,7 +41,7 @@ import squidpony.squidmath.Coord;
  */
 public final class PixelsMapBackend extends AbstractMapBackend<Color> {
 
-	private Actor actor;
+	private Group actor;
 	private final PixelsLayersDrawer<Color> ldrawer;
 	private Group mapGroup;
 	private final TileToTextureRegion tile2TextureRegion;
@@ -129,7 +135,26 @@ public final class PixelsMapBackend extends AbstractMapBackend<Color> {
 
 	@Override
 	public boolean hasActiveAnimations() {
-		return actor != null && 0 < actor.getActions().size;
+		if (actor == null)
+			return false;
+		if (0 < actor.getActions().size)
+			return true;
+		final SnapshotArray<Actor> children = actor.getChildren();
+		children.begin();
+		try {
+			for (int i = 0; i < children.size; i++) {
+				final Actor child = children.items[i];
+				if (child == null)
+					assert false;
+				else {
+					if (0 < child.getActions().size)
+						return true;
+				}
+			}
+			return false;
+		} finally {
+			children.end();
+		}
 	}
 
 	@Override
@@ -154,7 +179,7 @@ public final class PixelsMapBackend extends AbstractMapBackend<Color> {
 		ldrawer.setLevelAndViewport(level, horizontalVisibleCells, verticalVisibleCells);
 		ldrawer.draw(game, opts, perlinCounter);
 		if (actor == null) {
-			actor = new Actor() {
+			actor = new Group() {
 				@Override
 				public void draw(Batch batch, float parentAlpha) {
 					final TileStack[][] layers = ldrawer.getLayers();
@@ -164,6 +189,8 @@ public final class PixelsMapBackend extends AbstractMapBackend<Color> {
 					else {
 						PixelsMapBackend.this.drawStack2DArray(batch, parentAlpha, layers);
 					}
+					// super.draw after, coz children are on top
+					super.draw(batch, parentAlpha);
 				}
 			};
 			final SizeManager sizeManager = game.getSizeManager();
@@ -192,10 +219,20 @@ public final class PixelsMapBackend extends AbstractMapBackend<Color> {
 	}
 
 	@Override
-	public void tint(MapPanelKind pkind, float delay, int relativex, int relativey, Color tinter, float duration,
-			Runnable post) {
-		if (actor != null) {
-			// TODO Auto-generated method stub
+	public void tint(MapPanelKind pkind, float delay, Coord absolute, int relativex, int relativey, Color tinter,
+			float duration, Runnable post) {
+		if (actor != null && ldrawer != null) {
+			final SizeManager szm = game.getSizeManager();
+			final Coord gdxPos = ldrawer.absoluteToGdxViewPort(szm, absolute, true);
+			if (gdxPos != null) {
+				final UniformActor2 tintingActor = new UniformActor2(szm.cellPixelsWidth, szm.cellPixelsHeight);
+				tintingActor.getColor().set(Color.CLEAR);
+				tintingActor.addAction(Actions.sequence(GDXActions.tintAction(tintingActor, tinter, duration * 2f),
+						new RecallAction(tintingActor)));
+				tintingActor.setX(gdxPos.x);
+				tintingActor.setY(gdxPos.y);
+				actor.addActor(tintingActor);
+			}
 		}
 		if (post != null) {
 			final Action runnable = Actions.run(post);
@@ -301,6 +338,30 @@ public final class PixelsMapBackend extends AbstractMapBackend<Color> {
 			return null;
 		} else
 			return colors.getPixelsTheme();
+	}
+
+	/**
+	 * @author smelC
+	 */
+	private class RecallAction extends RunnableAction {
+
+		private final Actor concerned;
+
+		protected RecallAction(Actor a) {
+			this.concerned = a;
+		}
+
+		@Override
+		public void run() {
+			final Group g = PixelsMapBackend.this.actor;
+			if (g != null)
+				g.removeActor(concerned);
+			if (concerned instanceof Disposable) {
+				final Disposable disposable = (Disposable) concerned;
+				Disposables.safeDispose(disposable);
+			}
+		}
+
 	}
 
 }

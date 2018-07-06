@@ -1,16 +1,18 @@
 package com.hgames.gdx.closed.actor;
 
 import com.badlogic.gdx.graphics.Color;
-import com.badlogic.gdx.graphics.Pixmap;
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.Batch;
 import com.badlogic.gdx.scenes.scene2d.Actor;
+import com.hgames.gdx.GDXUtils;
 
 /**
  * An actor that draws a uniform Texture.
  * 
  * @author smelC
+ * @deprecated Use UniformActor2 instead
  */
+@Deprecated
 public class UniformActor<T extends Color> extends Actor {
 
 	protected Texture texture;
@@ -29,11 +31,11 @@ public class UniformActor<T extends Color> extends Actor {
 	@Override
 	public void draw(Batch batch, float parentAlpha) {
 		if (texture == null)
-			init();
+			texture = GDXUtils.createTexture(null);
 
 		final Color save = batch.getColor();
 		batch.setColor(color);
-		batch.draw(texture, 0, 0, width, height);
+		batch.draw(texture, getX(), getY(), width, height);
 		batch.setColor(save);
 	}
 
@@ -42,12 +44,4 @@ public class UniformActor<T extends Color> extends Actor {
 			texture.dispose();
 	}
 
-	private void init() {
-		final Pixmap tmp = new Pixmap(1, 1, Pixmap.Format.RGBA8888);
-		tmp.setColor(Color.WHITE);
-		tmp.fill();
-		texture = new Texture(1, 1, Pixmap.Format.RGBA8888);
-		texture.draw(tmp, 0, 0);
-		tmp.dispose();
-	}
 }

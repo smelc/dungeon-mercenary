@@ -12,11 +12,15 @@ import com.hgames.core.item.Item;
 import com.hgames.core.level.Level;
 import com.hgames.gdx.closed.GDXGame;
 import com.hgames.gdx.closed.backend.FullMapBackend;
+import com.hgames.gdx.closed.backend.ascii.AsciiMapBackend;
 
 /**
  * @author smelC
  *
  * @param <T>
+ * 
+ * @see AsciiMapBackend
+ * @see PixelsMapBackend
  */
 public abstract class AbstractMapBackend<T> implements FullMapBackend<T> {
 
