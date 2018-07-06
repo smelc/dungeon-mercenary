@@ -51,7 +51,6 @@ import com.hgames.lib.Exceptions;
 import com.hgames.lib.collection.set.Sets;
 import com.hgames.lib.color.IColor;
 import com.hgames.rhogue.Tags;
-import com.hgames.rhogue.level.ILevelIdentifier;
 
 import squidpony.panel.IColoredString;
 import squidpony.squidgrid.Direction;
@@ -135,7 +134,9 @@ public interface IAttackSolver extends ISkeletalSolver {
 	 * @param <T>
 	 *            The type of colors.
 	 */
-	public static abstract class Skeleton<I extends ILevelIdentifier, T, U extends com.hgames.core.attack.attacker.IAttacker>
+	// ILevelIdentifier: A fully qualified name to workaround a bug of Javac that
+	// won't find the class otherwise
+	public static abstract class Skeleton<I extends com.hgames.rhogue.level.ILevelIdentifier, T, U extends com.hgames.core.attack.attacker.IAttacker>
 			extends SkeletalSolver<I, T> implements IAttackSolver, Serializable {
 
 		protected final U attacker;

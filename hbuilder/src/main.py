@@ -60,7 +60,7 @@ def main():
     build_code = do_desktop or do_html5
     htmlpath = None  # Path where the html build is done
     if build_code:
-        checks.check_starting_depth(args.continue_)
+        checks.check_starting_depth(args.continue_, args.game)
         checks.check_game_input_processor(args.continue_)
     if do_desktop:
         desktop.compile_(args.game, VERSION, not args.no_gradle, not args.no_packr)

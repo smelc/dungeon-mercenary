@@ -66,12 +66,13 @@ def check_gwt_debug(continue_):
     raise Exception("Could not extract gwt debug from " + src)
 
 
-def check_starting_depth(continue_):
+def check_starting_depth(continue_, game):
     """
         :param continue_: Whether --continue was specified
     """
     assert isinstance(continue_, bool)
-    src = "com.hgames.core/src/main/java/com/hgames/core/level/Level.java"
+    assert isinstance(game, str)
+    src = "com.hgames.core/src/main/java/com/hgames/core/title/%sTitle.java" % game.upper()
     content = hlib.file_to_strings(src)
 
     assert isinstance(content, list)

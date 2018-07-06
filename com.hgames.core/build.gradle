@@ -3,11 +3,3 @@ dependencies {
         compile project(":com.hgames.rhogue")
         compile project(":com.hgames.lib")
 }
-
-sourceSets {
-	test {
-	     java {
-        	srcDir 'src/test/java'
-    	 }
-	}
-}
