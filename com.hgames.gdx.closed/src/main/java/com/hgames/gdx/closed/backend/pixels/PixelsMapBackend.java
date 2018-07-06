@@ -28,7 +28,7 @@ import com.hgames.core.level.draw.AbstractLayersDrawer;
 import com.hgames.gdx.Disposables;
 import com.hgames.gdx.actions.GDXActions;
 import com.hgames.gdx.closed.GDXGame;
-import com.hgames.gdx.closed.actor.UniformActor2;
+import com.hgames.gdx.closed.actor.UniformActor;
 import com.hgames.gdx.closed.assets.HAssetManager;
 import com.hgames.rhogue.Tags;
 
@@ -225,7 +225,7 @@ public final class PixelsMapBackend extends AbstractMapBackend<Color> {
 			final SizeManager szm = game.getSizeManager();
 			final Coord gdxPos = ldrawer.absoluteToGdxViewPort(szm, absolute, true);
 			if (gdxPos != null) {
-				final UniformActor2 tintingActor = new UniformActor2(szm.cellPixelsWidth, szm.cellPixelsHeight);
+				final UniformActor tintingActor = new UniformActor(szm.cellPixelsWidth, szm.cellPixelsHeight);
 				tintingActor.getColor().set(Color.CLEAR);
 				tintingActor.addAction(Actions.sequence(GDXActions.tintAction(tintingActor, tinter, duration * 2f),
 						new RecallAction(tintingActor)));

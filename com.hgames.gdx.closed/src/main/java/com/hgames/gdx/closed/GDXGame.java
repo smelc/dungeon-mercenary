@@ -111,7 +111,6 @@ import squidpony.squidmath.Coord;
  * 
  * @param <I>
  */
-@SuppressWarnings("deprecation")
 public final class GDXGame<I extends ILevelIdentifier> extends Game<I, Color> {
 
 	/** The containing screen */
@@ -202,8 +201,8 @@ public final class GDXGame<I extends ILevelIdentifier> extends Game<I, Color> {
 
 	@Override
 	public void fade(Color c, final MustRunnable whatToDoAfterFadeIn, final boolean fadeOut) {
-		final UniformActor<Color> actor = new UniformActor<Color>(c, sizeManager.screenPixelsWidth,
-				sizeManager.screenPixelsHeight);
+		final Actor actor = new UniformActor(sizeManager.screenPixelsWidth, sizeManager.screenPixelsHeight);
+		actor.setColor(c);
 		Global.infoLog(Tags.ANIMATIONS, "Adding fadeout/fadein actor");
 		stage.addActor(actor);
 
@@ -224,9 +223,6 @@ public final class GDXGame<I extends ILevelIdentifier> extends Game<I, Color> {
 			if (fadeOut)
 				sequence[nextIndex++] = fadeout;
 		}
-		fadein.setColor(c);
-		if (fadeout != null)
-			fadeout.setColor(c);
 
 		sequence[nextIndex++] = Actions.run(new Runnable() {
 			@Override

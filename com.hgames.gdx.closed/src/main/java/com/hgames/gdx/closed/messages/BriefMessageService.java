@@ -228,7 +228,7 @@ final class BriefMessageService extends AbstractMessageService {
 	}
 
 	private static Color translate(/* @Nullable */ HColorCenter<Color> hcc, IColor color) {
-		return hcc == null ? null : hcc.get(color);
+		return (hcc == null || color == null) ? null : hcc.get(color);
 	}
 
 	/**
