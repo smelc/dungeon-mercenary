@@ -21,6 +21,7 @@ import com.badlogic.gdx.utils.Array;
 import com.badlogic.gdx.utils.SnapshotArray;
 import com.hgames.core.Global;
 import com.hgames.core.panel.SkeletalButtonsMenu;
+import com.hgames.gdx.Disposables;
 import com.hgames.gdx.closed.actor.HInMenuButton;
 import com.hgames.rhogue.Tags;
 
@@ -331,8 +332,9 @@ public abstract class TextMenu<T extends Color> extends SkeletalButtonsMenu<T> {
 	}
 
 	public void dispose() {
-		if (renderer != null)
-			renderer.dispose();
+		if (renderer != null) {
+			Disposables.safeDispose(renderer);
+		}
 	}
 
 	/**

@@ -562,7 +562,7 @@ public final class EnglishMessages extends MessagesSkeleton {
 
 	@Override
 	public String bumpIntoWall(Coord where) {
-		return briefs.bumpIntoWall(where);
+		return "The wall looks thick.";
 	}
 
 	@Override
