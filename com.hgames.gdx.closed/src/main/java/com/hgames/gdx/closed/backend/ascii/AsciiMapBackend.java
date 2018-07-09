@@ -18,6 +18,7 @@ import com.hgames.core.SizeManager;
 import com.hgames.core.Utils;
 import com.hgames.core.animations.IAnimation;
 import com.hgames.core.animations.IAnimationsPerformer;
+import com.hgames.core.backend.tiles.StandaloneTileMachine;
 import com.hgames.core.color.HColorCenter;
 import com.hgames.core.grid.DrawOptions;
 import com.hgames.core.gridelement.IMapCellAffector;
@@ -330,8 +331,9 @@ public final class AsciiMapBackend extends AbstractMapBackend<Color> {
 	}
 
 	@Override
-	public void slide(MapPanelKind pkind, int xsrc, int ysrc, String s, Color color, int xdst, int ydst, float duration,
-			Runnable post) {
+	public void slide(MapPanelKind pkind, Coord absoluteSrc, int xsrc, int ysrc,
+			/* @Nullable */ StandaloneTileMachine tiles, String s, Color color, Coord absoluteDst, int xdst, int ydst,
+			float duration, Runnable post) {
 		final SquidPanel panel = getPanel(pkind);
 		if (panel == null)
 			Global.errLog(Tags.RENDER, "Cannot honor slide request on " + pkind);

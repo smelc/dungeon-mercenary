@@ -30,6 +30,8 @@ import com.hgames.core.attack.teleportation.DoorTeleporter;
 import com.hgames.core.attack.teleportation.ItemTeleporter;
 import com.hgames.core.attack.teleportation.ThingTeleporter;
 import com.hgames.core.attack.teleportation.WallTeleporter;
+import com.hgames.core.backend.tiles.StandaloneTileMachine;
+import com.hgames.core.backend.tiles.Tile;
 import com.hgames.core.color.HColorCenter;
 import com.hgames.core.effect.EffectColorClient;
 import com.hgames.core.effect.EffectKind;
@@ -729,7 +731,9 @@ public class SpellSolver<I extends ILevelIdentifier, T> extends IAttackSolver.Sk
 		{
 			final char sym = Constants.SHIELD;
 			final boolean createLight = true;
-			animation = new IAnimation.Slide(attackerLevel, attackerCoord, sym, offensiveColor, targetCoord,
+			final StandaloneTileMachine tiles = game.isBackendAsciiOrPixels() ? null
+					: StandaloneTileMachine.create(Tile.FIREBALL1);
+			animation = new IAnimation.Slide(attackerLevel, attackerCoord, tiles, sym, offensiveColor, targetCoord,
 					createLight);
 			affector = new FireboltOrSlayingCellAffector<I, T>(game, this, offensiveColor,
 					line.length == 1 ? /* self hit */ null : line[0]);

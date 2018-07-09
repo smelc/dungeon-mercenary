@@ -1,5 +1,6 @@
 package com.hgames.gdx.closed.solvers;
 
+import com.hgames.core.backend.tiles.StandaloneTileMachine;
 import com.hgames.core.color.HColorCenter;
 import com.hgames.core.game.Game;
 import com.hgames.core.gridelement.IAnimate;
@@ -56,7 +57,14 @@ public final class GdxPotionSolver<I extends ILevelIdentifier, T> extends Potion
 			}
 		};
 		final HColorCenter<T> hcc = game.getColorCenter();
-		subSolver.solve(ae, ae.toCoord(), item.toDraw(), hcc.toIColor(hcc.getFGColor(item)), where);
+		final StandaloneTileMachine tiles;
+		if (game.isBackendAsciiOrPixels())
+			tiles = null;
+		else {
+			tiles = new StandaloneTileMachine();
+			tiles.pushItem(item);
+		}
+		subSolver.solve(ae, ae.toCoord(), tiles, item.toDraw(), hcc.toIColor(hcc.getFGColor(item)), where);
 		// Nope: subSolver does it
 		// setConsumeTurn();
 		if (player)

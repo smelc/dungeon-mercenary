@@ -53,6 +53,8 @@ public enum Tile {
 	FAIRY,
 	/** Fences */
 	FENCE_CLOSED, FENCE_OPEN,
+	/** Fireballs */
+	FIREBALL1,
 	/** Fires */
 	FIRE_1, FIRE_2,
 	/** Flasks */
@@ -179,6 +181,7 @@ public enum Tile {
 		case FAIRY:
 		case FENCE_CLOSED:
 		case FENCE_OPEN:
+		case FIREBALL1:
 		case FIRE_1:
 		case FIRE_2:
 		case FLASK_BROWN:
@@ -456,6 +459,7 @@ public enum Tile {
 		case FAIRY:
 		case FENCE_CLOSED:
 		case FENCE_OPEN:
+		case FIREBALL1:
 		case FIRE_1:
 		case FIRE_2:
 		case FLASK_BROWN:

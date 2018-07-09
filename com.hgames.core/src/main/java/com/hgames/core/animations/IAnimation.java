@@ -9,6 +9,7 @@ import java.util.Set;
 import com.hgames.core.Directions;
 import com.hgames.core.Global;
 import com.hgames.core.Utils;
+import com.hgames.core.backend.tiles.StandaloneTileMachine;
 import com.hgames.core.gridelement.IAnimate;
 import com.hgames.core.gridelement.IMapCellAffector;
 import com.hgames.core.level.ILevelFovService;
@@ -880,6 +881,7 @@ public interface IAnimation {
 	public static final class Slide extends AtomicAnimation {
 
 		public final Coord start;
+		public final /* @Nullable */ StandaloneTileMachine tiles;
 		public final char sym;
 		public final IColor color;
 		public final Coord end;
@@ -898,10 +900,11 @@ public interface IAnimation {
 		 * @param duration
 		 *            Can be negative to indicate that a default value must be used.
 		 */
-		public Slide(Level<?, ?> level, Coord start, char sym, IColor color, Coord end, boolean createLight,
-				float duration) {
+		public Slide(Level<?, ?> level, Coord start, /* @Nullable */ StandaloneTileMachine tiles, char sym,
+				IColor color, Coord end, boolean createLight, float duration) {
 			super(level, AnimationKind.SLIDE, duration, Boolean.FALSE);
 			this.start = start;
+			this.tiles = tiles;
 			this.sym = sym;
 			this.color = color;
 			this.end = end;
@@ -915,8 +918,9 @@ public interface IAnimation {
 		 * @param createLight
 		 *            Whether the symbol creates light while moving
 		 */
-		public Slide(Level<?, ?> level, Coord start, char sym, IColor color, Coord end, boolean createLight) {
-			this(level, start, sym, color, end, createLight, -1);
+		public Slide(Level<?, ?> level, Coord start, /* @Nullable */ StandaloneTileMachine tiles, char sym,
+				IColor color, Coord end, boolean createLight) {
+			this(level, start, tiles, sym, color, end, createLight, -1);
 		}
 
 	}

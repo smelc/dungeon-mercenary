@@ -2,6 +2,7 @@ package com.hgames.gdx.closed.solvers;
 
 import com.hgames.core.MustRunnable;
 import com.hgames.core.animations.IAnimation;
+import com.hgames.core.backend.tiles.StandaloneTileMachine;
 import com.hgames.core.game.Game;
 import com.hgames.core.gridelement.IAnimate;
 import com.hgames.core.level.Level;
@@ -26,7 +27,8 @@ abstract class ThrowSolver<I extends ILevelIdentifier, T> {
 		this.game = game;
 	}
 
-	void solve(final IAnimate thrower, Coord src, char thrownChar, IColor thrownStuffColor, Coord dst) {
+	void solve(final IAnimate thrower, Coord src, /* @Nullable */ StandaloneTileMachine tiles, char thrownChar,
+			IColor thrownStuffColor, Coord dst) {
 		final float slideDuration = 0.5f;
 		final IAnimation animation;
 		{
@@ -34,7 +36,8 @@ abstract class ThrowSolver<I extends ILevelIdentifier, T> {
 			if (level == null)
 				/* Should not happen */
 				return;
-			animation = new IAnimation.Slide(level, src, thrownChar, thrownStuffColor, dst, false, slideDuration);
+			animation = new IAnimation.Slide(level, src, tiles, thrownChar, thrownStuffColor, dst, false,
+					slideDuration);
 		}
 		final Runnable r = new MustRunnable() {
 			@Override

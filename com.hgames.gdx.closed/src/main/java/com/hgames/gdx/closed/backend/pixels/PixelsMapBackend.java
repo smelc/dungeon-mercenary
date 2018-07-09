@@ -9,6 +9,7 @@ import com.badlogic.gdx.scenes.scene2d.Actor;
 import com.badlogic.gdx.scenes.scene2d.Group;
 import com.badlogic.gdx.scenes.scene2d.actions.Actions;
 import com.badlogic.gdx.scenes.scene2d.actions.RunnableAction;
+import com.badlogic.gdx.utils.Align;
 import com.badlogic.gdx.utils.Disposable;
 import com.badlogic.gdx.utils.SnapshotArray;
 import com.hgames.core.Global;
@@ -26,6 +27,7 @@ import com.hgames.core.level.colors.ILevelColors;
 import com.hgames.core.level.colors.IPixelsTheme;
 import com.hgames.core.level.draw.AbstractLayersDrawer;
 import com.hgames.gdx.Disposables;
+import com.hgames.gdx.GDXUtils;
 import com.hgames.gdx.actions.GDXActions;
 import com.hgames.gdx.closed.GDXGame;
 import com.hgames.gdx.closed.actor.UniformActor;
@@ -46,7 +48,8 @@ public final class PixelsMapBackend extends AbstractMapBackend<Color> {
 	private Group mapGroup;
 	private final TileToTextureRegion tile2TextureRegion;
 
-	public static final float DEFAUT_ALPHA = -1f;
+	public static final float DEFAULT_ALPHA = -1f;
+	public static final float DEFAULT_ROTATION = 0f;
 
 	private static final boolean debug_grass_neighbor_bits = false;
 	private static final boolean debug_wall_neighbor_bits = false;
@@ -75,24 +78,26 @@ public final class PixelsMapBackend extends AbstractMapBackend<Color> {
 	}
 
 	public void drawStack(Batch batch, TileStack stack, float xdrawn, float ydrawn) {
-		drawStack(batch, stack, xdrawn, ydrawn, DEFAUT_ALPHA);
+		drawStack(batch, stack, xdrawn, ydrawn, DEFAULT_ALPHA, DEFAULT_ROTATION);
 	}
 
 	/**
+	 * @param rotation
+	 *            TODO
 	 * @param alpha_
 	 *            The alpha to use or anything negative to use a default.
 	 */
-	public void drawStack(Batch batch, TileStack stack, float xdrawn, float ydrawn, float alpha) {
+	public void drawStack(Batch batch, TileStack stack, float xdrawn, float ydrawn, float alpha, float rotation) {
 		final int sz = stack.size();
 		final IPixelsTheme theme = getPixelsTheme();
 		for (int i = 0; i < sz; i++) {
 			final Tile tile = stack.get(i);
-			drawTile(batch, tile, theme, xdrawn, ydrawn, alpha);
+			drawTile(batch, tile, theme, xdrawn, ydrawn, alpha, rotation);
 		}
 	}
 
 	public void drawTile(Batch batch, Tile tile_, /* @Nullable */ IPixelsTheme theme_, float xdrawn, float ydrawn) {
-		drawTile(batch, tile_, theme_, xdrawn, ydrawn, DEFAUT_ALPHA);
+		drawTile(batch, tile_, theme_, xdrawn, ydrawn, DEFAULT_ALPHA, DEFAULT_ROTATION);
 	}
 
 	/**
@@ -106,7 +111,7 @@ public final class PixelsMapBackend extends AbstractMapBackend<Color> {
 	 *            To give if at hand, otherwise obtained internally.
 	 */
 	public void drawTile(Batch batch, Tile tile_, /* @Nullable */ IPixelsTheme theme_, float xdrawn, float ydrawn,
-			float alpha_) {
+			float alpha_, float rotation) {
 		if (tile_ == null) {
 			assert false;
 			return;
@@ -123,7 +128,16 @@ public final class PixelsMapBackend extends AbstractMapBackend<Color> {
 			batch.setColor(1, 1, 1, alpha);
 		final TextureRegion region = tile2TextureRegion.getTextureRegion(tile);
 		final SizeManager sizeManager = game.getSizeManager();
-		batch.draw(region, xdrawn, ydrawn, sizeManager.cellPixelsWidth, sizeManager.cellPixelsHeight);
+		final int width = sizeManager.cellPixelsWidth;
+		final int height = sizeManager.cellPixelsHeight;
+		final float originx = width / 2;
+		final float originy = height / 2;
+		final float scaleX = 1f;
+		final float scaleY = 1f;
+		// public void draw (TextureRegion region, float x, float y, float originX,
+		// float originY, float width, float height,
+		// float scaleX, float scaleY, float rotation);
+		batch.draw(region, xdrawn, ydrawn, originx, originy, width, height, scaleX, scaleY, rotation);
 		if (achange)
 			batch.setColor(1, 1, 1, 1);
 	}
@@ -212,10 +226,33 @@ public final class PixelsMapBackend extends AbstractMapBackend<Color> {
 	}
 
 	@Override
-	public void slide(MapPanelKind pkind, int xsrc, int ysrc, String s, Color color, int xdst, int ydst, float duration,
-			Runnable post) {
-		// TODO Auto-generated method stub
-
+	public void slide(MapPanelKind pkind, Coord absoluteSrc, int xsrc, int ysrc, StandaloneTileMachine tiles, String s,
+			Color color, Coord absoluteDst, int xdst, int ydst, float duration, Runnable post) {
+		if (actor != null && ldrawer != null) {
+			if (tiles == null)
+				assert false;
+			else {
+				final SizeManager szm = game.getSizeManager();
+				final Coord gdxStart = ldrawer.absoluteToGdxViewPort(szm, absoluteSrc, true);
+				final Coord gdxEnd = ldrawer.absoluteToGdxViewPort(szm, absoluteDst, true);
+				if (gdxStart != null && gdxEnd != null) {
+					final Actor sactor = new StandaloneTileActor(this, tiles);
+					final double degrees = -Coord.degrees(absoluteSrc, absoluteDst);
+					System.out.println("rotation: " + degrees);
+					/* Set initial position */
+					GDXUtils.setPosition(sactor, gdxStart);
+					/* Add action to move */
+					sactor.addAction(
+							Actions.sequence(Actions.moveTo(gdxEnd.x, gdxEnd.y, duration), new RecallAction(sactor)));
+					/* Set origin, required for the rotation */
+					sactor.setOrigin(Align.center);
+					/* Set rotation */
+					sactor.setRotation((float) degrees);
+					actor.addActor(sactor);
+				}
+			}
+		}
+		addPost(duration, post);
 	}
 
 	@Override
@@ -229,16 +266,11 @@ public final class PixelsMapBackend extends AbstractMapBackend<Color> {
 				tintingActor.getColor().set(Color.CLEAR);
 				tintingActor.addAction(Actions.sequence(GDXActions.tintAction(tintingActor, tinter, duration * 2f),
 						new RecallAction(tintingActor)));
-				tintingActor.setX(gdxPos.x);
-				tintingActor.setY(gdxPos.y);
+				GDXUtils.setPosition(tintingActor, gdxPos);
 				actor.addActor(tintingActor);
 			}
 		}
-		if (post != null) {
-			final Action runnable = Actions.run(post);
-			final Action posted = duration == 0f ? runnable : Actions.sequence(Actions.delay(duration), runnable);
-			addAction(posted);
-		}
+		addPost(duration, post);
 	}
 
 	@Override
@@ -255,6 +287,14 @@ public final class PixelsMapBackend extends AbstractMapBackend<Color> {
 		final SizeManager szm = game.getSizeManager();
 		acteur.setSize(szm.cellPixelsWidth, szm.cellPixelsHeight);
 		return acteur;
+	}
+
+	private void addPost(float delay, /* @Nullable */ Runnable post) {
+		if (post == null)
+			return;
+		final Action runnable = Actions.run(post);
+		final Action posted = delay == 0f ? runnable : Actions.sequence(Actions.delay(delay), runnable);
+		addAction(posted);
 	}
 
 	private void debugNeighbors(Batch batch, float tileHeight, int x, int y, float ytop, float xdrawn, float ydrawn,
@@ -321,7 +361,8 @@ public final class PixelsMapBackend extends AbstractMapBackend<Color> {
 				assert 0 <= xdrawn;
 				final float ydrawn = ytop - (y * tileHeight) - tileHeight;
 				for (int i = 0; i < sz; i++) {
-					drawTile(batch, stack.get(i), theme, xdrawn, ydrawn, debugNeighborsBits ? 0.5f : DEFAUT_ALPHA);
+					drawTile(batch, stack.get(i), theme, xdrawn, ydrawn, debugNeighborsBits ? 0.5f : DEFAULT_ALPHA,
+							DEFAULT_ROTATION);
 				}
 				if (debugNeighborsBits)
 					debugNeighbors(batch, tileHeight, x, y, ytop, xdrawn, ydrawn, debug_grass_neighbor_bits,

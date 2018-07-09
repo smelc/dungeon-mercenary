@@ -1,15 +1,17 @@
 {
-    "platform": "windows64",
-    "jdk": "/home/churlin/PERSONNEL/hgames/jdks/zulu8.15.0.1-jdk8.0.92-win_x64.zip",
-    "executable": "DungeonMercenary",
-    "classpath": [
-        "/home/churlin/PERSONNEL/hgames/www/releases/dm/dm-18-04-30.jar"
-    ],
-    "removelibs": [
-        "/home/churlin/PERSONNEL/hgames/www/releases/dm/dm-18-04-30.jar"
-    ],
-    "mainclass": "com.hgames.gdx.desktop.DesktopLauncher",
-    "vmargs": ["XmX1G"],
-    "minimizejre": "soft",
-    "output": "packr-build-windows64"
+ "classpath": [
+  "www/releases/dm/dm-18-04-30.jar"
+ ],
+ "executable": "DungeonMercenary",
+ "jdk": "jdks/zulu8.15.0.1-jdk8.0.92-win_x64.zip",
+ "mainclass": "com.hgames.gdx.desktop.DesktopLauncher",
+ "minimizejre": "soft",
+ "output": "packr-build-windows64",
+ "platform": "windows64",
+ "removelibs": [
+  "www/releases/dm/dm-18-04-30.jar"
+ ],
+ "vmargs": [
+  "XmX1G"
+ ]
 }

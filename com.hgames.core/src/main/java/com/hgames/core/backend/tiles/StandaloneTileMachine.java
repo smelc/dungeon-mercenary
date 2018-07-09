@@ -24,4 +24,10 @@ public class StandaloneTileMachine extends TileMachine {
 	public TileStack getStack() {
 		return stack;
 	}
+
+	public static StandaloneTileMachine create(Tile tile) {
+		final StandaloneTileMachine result = new StandaloneTileMachine();
+		result.push(tile);
+		return result;
+	}
 }

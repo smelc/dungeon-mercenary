@@ -2,6 +2,7 @@ package com.hgames.core.backend;
 
 import com.badlogic.gdx.scenes.scene2d.Group;
 import com.badlogic.gdx.scenes.scene2d.Stage;
+import com.hgames.core.backend.tiles.StandaloneTileMachine;
 import com.hgames.core.grid.DrawOptions;
 import com.hgames.core.gridelement.IMapCellAffector;
 import com.hgames.core.item.Item;
@@ -60,8 +61,9 @@ public interface IMapBackend<T> {
 
 	public void setMapGroup(Group g);
 
-	public void slide(MapPanelKind pkind, int xsrc, int ysrc, String s, T color, int xdst, int ydst, float duration,
-			/* @Nullable */ Runnable post);
+	public void slide(MapPanelKind pkind, Coord absoluteSrc, int xsrc, int ysrc,
+			/* @Nullable */ StandaloneTileMachine tiles, String s, T color, Coord absoluteDst, int xdst, int ydst,
+			float duration, /* @Nullable */ Runnable post);
 
 	/**
 	 * @return The number of horizontal cells that this backend shows, or anything

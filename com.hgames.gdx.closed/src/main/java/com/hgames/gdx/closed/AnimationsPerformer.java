@@ -26,6 +26,7 @@ import com.hgames.core.animations.IAnimationsPerformer;
 import com.hgames.core.animations.statuspanel.StatusPanelAnimation;
 import com.hgames.core.backend.IMapBackend;
 import com.hgames.core.backend.IMapBackend.MapPanelKind;
+import com.hgames.core.backend.tiles.StandaloneTileMachine;
 import com.hgames.core.color.HColorCenter;
 import com.hgames.core.game.GameExtras;
 import com.hgames.core.game.InputService;
@@ -318,13 +319,14 @@ public class AnimationsPerformer implements IAnimationsPerformer {
 			backend.addAction(a);
 	}
 
-	private void addSlide(MapPanelKind pkind, int xsrc, int ysrc, String s, Color color, int xdst, int ydst,
+	private void addSlide(MapPanelKind pkind, Coord absoluteSrc, int xsrc, int ysrc,
+			/* @Nullable */ StandaloneTileMachine tiles, String s, Color color, Coord absoluteDst, int xdst, int ydst,
 			float duration, Runnable post) {
 		final FullMapBackend<Color> backend = game.getMapBackend();
 		if (backend == null)
 			Global.errLog(Tags.ANIMATIONS, "Map backend is missing, not adding action");
 		else
-			backend.slide(pkind, xsrc, ysrc, s, color, xdst, ydst, duration, post);
+			backend.slide(pkind, absoluteSrc, xsrc, ysrc, tiles, s, color, absoluteDst, xdst, ydst, duration, post);
 	}
 
 	/**
@@ -336,8 +338,7 @@ public class AnimationsPerformer implements IAnimationsPerformer {
 	 *            The x coordinate, relative to the viewport
 	 */
 	private void addTint(MapPanelKind pkind, float delay, Coord absolute, int relativex, int relativey, Color tinter,
-			float duration,
-			Runnable runnable) {
+			float duration, Runnable runnable) {
 		final FullMapBackend<Color> backend = game.getMapBackend();
 		if (backend == null)
 			Global.errLog(Tags.ANIMATIONS, "Map backend is missing, not tinting");
@@ -472,8 +473,8 @@ public class AnimationsPerformer implements IAnimationsPerformer {
 				final Coord vpEnd = vpClamp(gextras.absoluteToSquidMapViewPort(end));
 				// affector is not supported in this handler
 				assert slide.affector == null;
-				addSlide(MapPanelKind.FG, vpStart.x, vpStart.y, String.valueOf(sym), color, vpEnd.x, vpEnd.y, duration,
-						todo.getPost());
+				addSlide(MapPanelKind.FG, slide.start, vpStart.x, vpStart.y, slide.tiles, String.valueOf(sym), color,
+						slide.end, vpEnd.x, vpEnd.y, duration, todo.getPost());
 			}
 			return;
 		}

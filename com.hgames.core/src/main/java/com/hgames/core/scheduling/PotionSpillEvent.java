@@ -107,7 +107,8 @@ public final class PotionSpillEvent<I extends ILevelIdentifier, T> extends IEven
 
 		if (!someEffect && playerVisible) {
 			assert !spiltOn.isEmpty();
-			game.getMessageService().write(game.getMessages().thePotionsFlaskUselessBreaksOn(potion, spiltOn));
+			if (!game.useBriefs())
+				game.getMessageService().write(game.getMessages().thePotionsFlaskUselessBreaksOn(potion, spiltOn));
 		}
 
 		game.putAllOnScreen();

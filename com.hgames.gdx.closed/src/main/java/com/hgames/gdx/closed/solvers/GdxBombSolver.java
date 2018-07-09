@@ -1,5 +1,6 @@
 package com.hgames.gdx.closed.solvers;
 
+import com.hgames.core.backend.tiles.StandaloneTileMachine;
 import com.hgames.core.color.HColorCenter;
 import com.hgames.core.game.Game;
 import com.hgames.core.game.GameExtras.ShortcutSuggestionKind;
@@ -46,7 +47,14 @@ public final class GdxBombSolver<I extends ILevelIdentifier, T> extends BombSolv
 			}
 		};
 		final HColorCenter<T> hcc = game.getColorCenter();
-		subSolver.solve(planter, planter.toCoord(), Constants.BOMB, hcc.toIColor(hcc.getFGColor(clone)), where);
+		final StandaloneTileMachine tiles;
+		if (game.isBackendAsciiOrPixels())
+			tiles = null;
+		else {
+			tiles = new StandaloneTileMachine();
+			tiles.pushItem(item);
+		}
+		subSolver.solve(planter, planter.toCoord(), tiles, Constants.BOMB, hcc.toIColor(hcc.getFGColor(clone)), where);
 		// Nope: subSolver does it.
 		// setConsumeTurn();
 	}

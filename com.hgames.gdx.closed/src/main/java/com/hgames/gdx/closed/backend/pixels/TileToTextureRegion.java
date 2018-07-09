@@ -151,6 +151,7 @@ public class TileToTextureRegion {
 		case FAIRY:
 		case FENCE_CLOSED:
 		case FENCE_OPEN:
+		case FIREBALL1:
 		case FIRE_1:
 		case FIRE_2:
 		case FLASK_BROWN:

@@ -26,7 +26,8 @@ public class StandaloneTileActor extends Actor {
 		 * Required for tinting to work (ColorAction modifies the Actor's color)
 		 */
 		batch.setColor(getColor());
-		this.pixelsMapBackend.drawStack(batch, tileMachine.getStack(), getX(), getY());
+		this.pixelsMapBackend.drawStack(batch, tileMachine.getStack(), getX(), getY(), PixelsMapBackend.DEFAULT_ALPHA,
+				getRotation());
 		batch.setColor(save);
 	}
 
