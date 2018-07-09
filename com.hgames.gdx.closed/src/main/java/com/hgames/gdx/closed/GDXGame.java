@@ -44,7 +44,6 @@ import com.hgames.core.game.Game;
 import com.hgames.core.game.InputService;
 import com.hgames.core.grid.DrawOptions;
 import com.hgames.core.gridelement.IAnimate;
-import com.hgames.core.gridelement.IMapCellAffector;
 import com.hgames.core.highscores.HighScore;
 import com.hgames.core.item.Item;
 import com.hgames.core.item.bomb.Bomb.BombActionKind;
@@ -160,15 +159,6 @@ public final class GDXGame<I extends ILevelIdentifier> extends Game<I, Color> {
 
 		this.menus = new MenusManager<I>(this);
 		this.messageService = AbstractMessageService.create(this);
-	}
-
-	@Override
-	public void addProjectileAnimation(float delay, Coord src, char sym, Coord dest, final Color color, float duration,
-			boolean destIsMapViewPortDependent, Runnable post, final /* @Nullable */
-			/* @Nullable */ IMapCellAffector affector, final boolean light) {
-		if (mapBackend != null)
-			mapBackend.addProjectileAnimation(delay, src, sym, dest, color, duration, destIsMapViewPortDependent, post,
-					affector, light);
 	}
 
 	public SquidPanel buildSquidPanel(int panelWidth, int panelHeight, /* @Nullable */TextCellFactory tcf) {

@@ -181,6 +181,7 @@ class PixelsTheme implements IPixelsTheme {
 		case BOOKSHELF_FILLED:
 		case BOULDER_GREY:
 		case BOUNTY_HUNTRESS:
+		case BULLET1:
 		case CHAOS_DOG:
 		case CHASM:
 		case CHEST_CLOSED:

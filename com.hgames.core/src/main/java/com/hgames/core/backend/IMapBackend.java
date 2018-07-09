@@ -22,9 +22,20 @@ public interface IMapBackend<T> {
 			final /* @Nullable */ Group orToAddTo, Item item, float srcx, float srcy, final float dstx,
 			final float dsty, boolean destIsMapViewPortDependent, /* @Nullable */ final Level<?, ?> phantomHolder);
 
-	public void addProjectileAnimation(float delay, Coord src, char sym, Coord dest, final T color, float duration,
-			boolean destIsMapViewPortDependent, Runnable post, final /* @Nullable */
-			/* @Nullable */ IMapCellAffector affector, final boolean light);
+	/**
+	 * @param src
+	 *            A level-wise coordinate
+	 * @param sym
+	 * @param dest
+	 *            A level-wise coordinate
+	 * @param color
+	 * @param duration
+	 * @param light
+	 *            Whether to light nearby cells.
+	 */
+	public void addProjectileAnimation(float delay, Coord src, /* @Nullable */ StandaloneTileMachine tiles, char sym,
+			Coord dest, final T color, float duration, boolean destIsMapViewPortDependent, Runnable post,
+			final /* @Nullable */ IMapCellAffector affector, final boolean light);
 
 	public void dispose();
 

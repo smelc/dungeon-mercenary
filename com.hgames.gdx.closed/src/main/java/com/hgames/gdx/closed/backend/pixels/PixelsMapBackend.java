@@ -20,7 +20,6 @@ import com.hgames.core.backend.tiles.Tile;
 import com.hgames.core.backend.tiles.TileStack;
 import com.hgames.core.grid.DrawOptions;
 import com.hgames.core.gridelement.IMapCell;
-import com.hgames.core.gridelement.IMapCellAffector;
 import com.hgames.core.item.Item;
 import com.hgames.core.level.Level;
 import com.hgames.core.level.colors.ILevelColors;
@@ -64,12 +63,6 @@ public final class PixelsMapBackend extends AbstractMapBackend<Color> {
 	public void addAction(Action a) {
 		if (actor != null)
 			actor.addAction(a);
-	}
-
-	@Override
-	public void addProjectileAnimation(float delay, Coord src, char sym, Coord dest, Color color, float duration,
-			boolean destIsMapViewPortDependent, Runnable post, IMapCellAffector affector, boolean light) {
-		// TODO Auto-generated method stub
 	}
 
 	@Override
@@ -287,6 +280,16 @@ public final class PixelsMapBackend extends AbstractMapBackend<Color> {
 		final SizeManager szm = game.getSizeManager();
 		acteur.setSize(szm.cellPixelsWidth, szm.cellPixelsHeight);
 		return acteur;
+	}
+
+	@Override
+	protected Actor createActor(StandaloneTileMachine tiles, String str, Color color) {
+		return new StandaloneTileActor(this, tiles);
+	}
+
+	@Override
+	protected /* @Nullable */ Group getSupport() {
+		return actor;
 	}
 
 	private void addPost(float delay, /* @Nullable */ Runnable post) {

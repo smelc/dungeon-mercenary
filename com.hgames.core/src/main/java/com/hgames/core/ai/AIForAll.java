@@ -19,6 +19,8 @@ import com.hgames.core.attack.ISpellSolver;
 import com.hgames.core.attack.RangedAttackSolver;
 import com.hgames.core.attack.SpellBook;
 import com.hgames.core.attack.SpellSolver;
+import com.hgames.core.backend.tiles.StandaloneTileMachine;
+import com.hgames.core.backend.tiles.Tile;
 import com.hgames.core.color.HColorCenter;
 import com.hgames.core.effect.Effect;
 import com.hgames.core.effect.EffectColorClient;
@@ -1160,8 +1162,8 @@ public abstract class AIForAll<I extends ILevelIdentifier, T> extends SkeletalAI
 		for (int i = 0; i < dist && duration < 0.3f; i++)
 			duration += 0.025f;
 		duration *= rwk.getDurationMultiplier();
-		game.addProjectileAnimation(0, acoord, rwk.getProjectileSymbol(), tcoord, color, duration, true, post, null,
-				false);
+		game.getMapBackend().addProjectileAnimation(0, acoord, toTiles(rwk), rwk.getProjectileSymbol(), tcoord, color,
+				duration, true, post, null, false);
 		final int nbSparks = rwk.getShootTints();
 		if (0 < nbSparks) {
 			assert 1 < nbSparks;
@@ -1170,6 +1172,23 @@ public abstract class AIForAll<I extends ILevelIdentifier, T> extends SkeletalAI
 			game.getAnimationsPerformer().enqueueAnimation(sparks);
 		}
 		return true;
+	}
+
+	private StandaloneTileMachine toTiles(RangedWeaponKind rwk) {
+		if (game.isBackendAsciiOrPixels())
+			return null;
+		final StandaloneTileMachine result = new StandaloneTileMachine();
+		/* XXX Could use other symbols */
+		switch (rwk) {
+		case BOW:
+		case CANON:
+		case CROSSBOW:
+		case LONG_BOW:
+		case MUSKET:
+			result.push(Tile.BULLET1);
+			break;
+		}
+		return result;
 	}
 
 	private boolean tryCastSpell(IAnimate target) {

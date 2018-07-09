@@ -1,43 +1,29 @@
 package com.hgames.gdx.closed.backend.ascii;
 
 import java.util.ArrayList;
-import java.util.HashSet;
-import java.util.Set;
 
 import com.badlogic.gdx.graphics.Color;
-import com.badlogic.gdx.math.MathUtils;
 import com.badlogic.gdx.scenes.scene2d.Action;
 import com.badlogic.gdx.scenes.scene2d.Actor;
 import com.badlogic.gdx.scenes.scene2d.Group;
-import com.badlogic.gdx.scenes.scene2d.actions.Actions;
-import com.badlogic.gdx.scenes.scene2d.actions.MoveToAction;
 import com.hgames.core.Global;
-import com.hgames.core.MustRunnable;
 import com.hgames.core.PathChoosingMode;
 import com.hgames.core.SizeManager;
 import com.hgames.core.Utils;
-import com.hgames.core.animations.IAnimation;
-import com.hgames.core.animations.IAnimationsPerformer;
 import com.hgames.core.backend.tiles.StandaloneTileMachine;
 import com.hgames.core.color.HColorCenter;
 import com.hgames.core.grid.DrawOptions;
-import com.hgames.core.gridelement.IMapCellAffector;
 import com.hgames.core.item.Item;
-import com.hgames.core.level.ILevelFovService;
 import com.hgames.core.level.Level;
 import com.hgames.core.level.draw.AbstractLayersDrawer;
 import com.hgames.core.level.draw.ascii.AsciiLayers;
 import com.hgames.core.level.draw.ascii.AsciiLayersDrawer;
-import com.hgames.gdx.closed.AnimationsPerformer;
 import com.hgames.gdx.closed.ColorArrayBuilder;
 import com.hgames.gdx.closed.GDXGame;
 import com.hgames.gdx.closed.backend.pixels.AbstractMapBackend;
 import com.hgames.lib.Exceptions;
-import com.hgames.lib.color.IColor;
-import com.hgames.lib.color.ImmutableIColor;
 import com.hgames.rhogue.Tags;
 
-import squidpony.squidgrid.Direction;
 import squidpony.squidgrid.gui.gdx.SquidPanel;
 import squidpony.squidgrid.gui.gdx.TextCellFactory;
 import squidpony.squidgrid.mapping.DungeonUtility;
@@ -75,117 +61,6 @@ public final class AsciiMapBackend extends AbstractMapBackend<Color> {
 			Global.errLog(Tags.RENDER, "Cannot honor addAction request on " + pkind);
 		else
 			panel.addAction(a);
-	}
-
-	@Override
-	public void addProjectileAnimation(float delay, Coord src, char sym, Coord dest, final Color color, float duration,
-			boolean destIsMapViewPortDependent, Runnable post, final /* @Nullable */
-			/* @Nullable */ IMapCellAffector affector, final boolean light) {
-		final Level<?, ?> current = game.getCurrentLevel();
-		if (current == null)
-			/* Should not happen */
-			return;
-
-		final TextCellFactory tcf = getAlreadyAllocatedTCF();
-		if (tcf == null)
-			return;
-
-		final SizeManager sizeManager = game.getSizeManager();
-
-		final Coord gdxSrc = ldrawer.absoluteToGdxViewPort(sizeManager, src, true);
-		if (gdxSrc == null)
-			/* Weird */
-			return;
-		final Coord gdxDst = ldrawer.absoluteToGdxViewPort(sizeManager, dest, true);
-		if (gdxDst == null)
-			/* Weird */
-			return;
-
-		float srcx = gdxSrc.x;
-		float srcy = gdxSrc.y;
-
-		float dstx = gdxDst.x;
-		float dsty = gdxDst.y;
-
-		if (Global.DEBUG)
-			Global.infoLog(Tags.GAME, "Projectile will fly from " + srcx + "," + srcy + " to " + dstx + "," + dsty);
-
-		final HColorCenter<Color> colorCenter = game.getColorCenter();
-
-		final String str = String.valueOf(sym);
-		final Actor actor = tcf.makeActor(str, color);
-
-		actor.setPosition(srcx, srcy);
-		final SquidPanel spTarget = bg;
-		spTarget.addActor(actor);
-		final IColor ic = colorCenter.toIColor(color);
-		final IColor tint = new ImmutableIColor(ic.getRed(), ic.getGreen(), ic.getBlue(), 50);
-		final MoveToAction moveTo = new MoveToAction() {
-
-			private final Set<Coord> affected = new HashSet<Coord>();
-			private final Set<Coord> lit = new HashSet<Coord>();
-
-			@Override
-			protected void update(float percent) {
-				super.update(percent);
-
-				/* Those are pixels */
-				final Coord gdxCenter = Coord.get(MathUtils.round(target.getX()), MathUtils.round(target.getY()));
-				if (!game.canTranslateCoords())
-					return;
-
-				/* Translate to squid cells */
-				final Coord cellCenter = Coord.get(game.xToSquidMapCell(gdxCenter.x),
-						game.yToSquidMapCell(current, gdxCenter.y));
-
-				final ILevelFovService fovService = current.getFovService();
-				// Do not draw if not in FOV of players
-				final boolean visible = fovService.visibleByPlayersFOV(cellCenter);
-				actor.setVisible(visible);
-
-				if (affector != null) {
-					final boolean added = affected.add(cellCenter);
-					if (added && current.grid.isInGrid(cellCenter))
-						affector.affect(cellCenter, current.grid.getCellAt(cellCenter), false);
-				}
-
-				if (!light)
-					return;
-
-				final IAnimationsPerformer aperformer = game.getAnimationsPerformer();
-				for (Direction dir : Direction.OUTWARDS) {
-					final Coord around = cellCenter.translate(dir);
-					if (lit.add(around) && fovService.visibleByPlayersFOV(around)) {
-						/* Cell wasn't lit yet */
-						aperformer.enqueueAnimation(new IAnimation.Tint(current, 0.2f, around, tint, null));
-					}
-				}
-			}
-		};
-		moveTo.setPosition(dstx, dsty);
-		moveTo.setDuration(duration);
-		final AnimationsPerformer animationsPerformer = game.getAnimationsPerformer();
-		final Action recall = animationsPerformer.addGdxAnimatedActor(actor,
-				destIsMapViewPortDependent ? moveTo : null);
-		final Action[] sequence = new Action[3 + (0 < delay ? 1 : 0) + (post == null ? 0 : 1)];
-		int i = 0;
-		if (0 < delay)
-			sequence[i++] = Actions.delay(delay);
-		sequence[i++] = moveTo;
-		if (post != null)
-			sequence[i++] = Actions.run(post);
-		final MustRunnable mr = new MustRunnable() {
-			@Override
-			protected void run0() {
-				spTarget.removeActor(actor);
-				/* So that the actor disappears */
-				game.requestRendering();
-			}
-		};
-		animationsPerformer.addMustRun(mr);
-		sequence[i++] = Actions.run(mr);
-		sequence[i++] = recall;
-		actor.addAction(Actions.sequence(sequence));
 	}
 
 	@Override
@@ -364,6 +239,17 @@ public final class AsciiMapBackend extends AbstractMapBackend<Color> {
 		final String str = String.valueOf(item.toDraw());
 		final HColorCenter<Color> colorCenter = game.getColorCenter();
 		return tcf.makeActor(str, colorCenter.getFGColor(item));
+	}
+
+	@Override
+	protected Actor createActor(StandaloneTileMachine tiles, String str, Color color) {
+		final TextCellFactory tcf = getAlreadyAllocatedTCF();
+		return tcf == null ? null : tcf.makeActor(str, color);
+	}
+
+	@Override
+	protected /* @Nullable */ Group getSupport() {
+		return bg;
 	}
 
 	private void addPanelToGroup(MapPanelKind pkind) {

@@ -35,6 +35,8 @@ public enum Tile {
 	BOULDER, BOULDER_GREY,
 	/** Bounty huntress */
 	BOUNTY_HUNTRESS,
+	/** Bullets */
+	BULLET1,
 	/** Chaos dog */
 	CHAOS_DOG,
 	/** Chasm */
@@ -169,6 +171,7 @@ public enum Tile {
 		case BOULDER:
 		case BOULDER_GREY:
 		case BOUNTY_HUNTRESS:
+		case BULLET1:
 		case CHAOS_DOG:
 		case CHASM:
 		case CHEST_CLOSED:
@@ -447,6 +450,7 @@ public enum Tile {
 		case BOULDER:
 		case BOULDER_GREY:
 		case BOUNTY_HUNTRESS:
+		case BULLET1:
 		case CHAOS_DOG:
 		case CHASM:
 		case CHEST_CLOSED:

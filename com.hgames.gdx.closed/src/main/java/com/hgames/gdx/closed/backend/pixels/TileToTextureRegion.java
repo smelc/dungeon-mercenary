@@ -140,6 +140,7 @@ public class TileToTextureRegion {
 		case BOULDER:
 		case BOULDER_GREY:
 		case BOUNTY_HUNTRESS:
+		case BULLET1:
 		case CHAOS_DOG:
 		case CHEST_CLOSED:
 		case CHEST_EMPTY:

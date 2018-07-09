@@ -465,8 +465,8 @@ public class AnimationsPerformer implements IAnimationsPerformer {
 			final char sym = slide.sym;
 			final Coord end = slide.end;
 			if (slide.createLight) {
-				game.addProjectileAnimation(delay, slide.start, sym, end, color, duration, true, todo.getPost(),
-						slide.affector, slide.createLight);
+				game.getMapBackend().addProjectileAnimation(delay, slide.start, slide.tiles, sym, end, color, duration,
+						true, todo.getPost(), slide.affector, slide.createLight);
 			} else {
 				final GameExtras<Color> gextras = game.getExtras();
 				final Coord vpStart = vpClamp(gextras.absoluteToSquidMapViewPort(slide.start));

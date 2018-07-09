@@ -35,7 +35,6 @@ import com.hgames.core.gridelement.IAnimate;
 import com.hgames.core.gridelement.IMapCell;
 import com.hgames.core.gridelement.IMapCell.Floor.FloorAttribute;
 import com.hgames.core.gridelement.IMapCell.Wall;
-import com.hgames.core.gridelement.IMapCellAffector;
 import com.hgames.core.gridelement.UnsafeMapCell;
 import com.hgames.core.gridelement.floor.IDoor;
 import com.hgames.core.item.Item;
@@ -249,21 +248,6 @@ public abstract class Game<I extends ILevelIdentifier, T> extends IGame.Skeletal
 			}
 		}
 	}
-
-	/**
-	 * @param src
-	 *            A level-wise coordinate
-	 * @param sym
-	 * @param dest
-	 *            A level-wise coordinate
-	 * @param color
-	 * @param duration
-	 * @param light
-	 *            Whether to light nearby cells.
-	 */
-	public abstract void addProjectileAnimation(float delay, Coord src, char sym, Coord dest, final T t, float duration,
-			boolean destIsMapViewPortDependent, Runnable post, final /* @Nullable */
-			/* @Nullable */ IMapCellAffector affector, boolean light);
 
 	public abstract void fade(T c, MustRunnable changeLevel, boolean fadeOut);
 
