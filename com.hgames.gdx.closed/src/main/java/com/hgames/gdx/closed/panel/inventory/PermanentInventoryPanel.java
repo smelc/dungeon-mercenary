@@ -300,7 +300,7 @@ public class PermanentInventoryPanel extends AbstractInventoryPanel {
 	}
 
 	@Override
-	public boolean setPhantom(Item item, /* @Nullable */ Vector2 vec2) {
+	public boolean setPhantom(Item item, /* @Nullable */ Vector2 vec2, boolean flyToInventoryOrFlyFrom) {
 		phantom = item;
 		if (item == null)
 			return false;

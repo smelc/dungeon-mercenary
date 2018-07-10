@@ -269,7 +269,7 @@ public final class GDXGame<I extends ILevelIdentifier> extends Game<I, Color> {
 		final float ipx = inventoryPanel.getX();
 		final float ipy = inventoryPanel.getY();
 
-		inventoryPanel.setPhantom(item, null);
+		inventoryPanel.setPhantom(item, null, false);
 		current.phantom = item;
 
 		mapBackend.addInventoryPanelMoveAnimation(stage, null, item, gdxsrcx + ipx, gdxsrcy + ipy, dstx, dsty, true,
@@ -299,7 +299,7 @@ public final class GDXGame<I extends ILevelIdentifier> extends Game<I, Color> {
 
 		final GamePool<I, Color> gpool = getGamePool();
 		final Vector2 vec2 = gpool.obtainVector2();
-		inventoryPanel.setPhantom(item, vec2);
+		inventoryPanel.setPhantom(item, vec2, true);
 		final float destx = inventoryPanel.getX() + vec2.x;
 		final float desty = inventoryPanel.getY() + vec2.y;
 		gpool.freeVector2(vec2);

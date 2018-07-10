@@ -44,6 +44,10 @@ public final class DescriptionSolver implements PathChoosingSolver {
 			return null;
 		final IMessages msgs = game.getMessages();
 		final IDescriptions descs = msgs.getDescriptions();
+		if (descs == null) {
+			Global.infoLog(Tags.DESCS, "Descriptions unavailable");
+			return null;
+		}
 		final List<IColoredString<Color>> text;
 		final HColorCenter<Color> hcc = game.getColorCenter();
 		if (affected instanceof Item) {

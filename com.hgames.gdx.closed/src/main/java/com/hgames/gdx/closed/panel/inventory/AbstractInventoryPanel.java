@@ -83,10 +83,12 @@ public abstract class AbstractInventoryPanel extends Group implements InventoryP
 	 * @param vec2
 	 *            Where to set the phantom's position, relative to this panel's (x,
 	 *            y) gdx coordinates; or null if not needed.
+	 * @param flyToInventoryOrFlyFrom
 	 * @return Whether {@code vec2} was filled with something meaningful (can be
 	 *         true even if vec2 is null)
 	 */
-	public abstract boolean setPhantom(/* @Nullable */ Item item, /* @Nullable */ Vector2 vec2);
+	public abstract boolean setPhantom(/* @Nullable */ Item item, /* @Nullable */ Vector2 vec2,
+			boolean flyToInventoryOrFlyFrom);
 
 	public abstract boolean setsPositionItself();
 

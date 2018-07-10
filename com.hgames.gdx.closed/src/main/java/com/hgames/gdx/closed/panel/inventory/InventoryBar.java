@@ -40,7 +40,6 @@ import com.hgames.gdx.closed.backend.pixels.StandaloneTileActor;
 import com.hgames.gdx.closed.panel.ConcreteTextPanel;
 import com.hgames.gdx.closed.panel.InventoryBarWrapper;
 import com.hgames.lib.Exceptions;
-import com.hgames.lib.collection.list.Lists;
 import com.hgames.rhogue.Tags;
 
 /**
@@ -166,6 +165,7 @@ public final class InventoryBar extends AbstractInventoryPanel implements Invent
 
 	@Override
 	public void draw(Batch batch, float parentAlpha) {
+		phantomPosition = -1; /* reset value */
 		draw0(batch, parentAlpha);
 	}
 
@@ -229,10 +229,15 @@ public final class InventoryBar extends AbstractInventoryPanel implements Invent
 	}
 
 	@Override
-	public boolean setPhantom(/* @Nullable */ Item item, /* @Nullable */ Vector2 vec2) {
+	public boolean setPhantom(/* @Nullable */ Item item, /* @Nullable */ Vector2 vec2,
+			boolean flyToInventoryOrFlyFrom) {
 		phantom = item;
 		if (item == null)
 			return false;
+		phantomPosition = -1; /* reset value */
+		if (!flyToInventoryOrFlyFrom)
+			/* When flying from this inventory, there's nothing special to do */
+			return true;
 		/* Compute the phantom position */
 		draw0(null, 1f);
 		// assert 0 <= phantomPosition; <- nope
@@ -258,8 +263,6 @@ public final class InventoryBar extends AbstractInventoryPanel implements Invent
 	 *            null is given when computing the phantom's position
 	 */
 	protected void draw0(/* @Nullable */ Batch batch, float parentAlpha) {
-		phantomPosition = -1; /* reset value */
-
 		final Color save = batch == null ? null : batch.getColor();
 		{
 			/* To avoid https://badlogicgames.com/forum/viewtopic.php?f=11&t=4672 */
@@ -271,8 +274,9 @@ public final class InventoryBar extends AbstractInventoryPanel implements Invent
 				final int sz = children.size;
 				for (int i = 0; i < sz; i++) {
 					final InventoryBarSlotActor actor = (InventoryBarSlotActor) children.items[i];
+					actor.isPhantom = false; // reset
 					if (actor.toDraw != null) {
-						pool.free(actor.toDraw);
+						pool.free(actor.toDraw); // reset
 						actor.toDraw = null;
 					}
 				}
@@ -283,6 +287,7 @@ public final class InventoryBar extends AbstractInventoryPanel implements Invent
 		if (batch != null) {
 			/* I tried drawing the inner first */
 			drawSlots(batch, true, true);
+			/* Draw the items */
 			super.draw(batch, parentAlpha);
 			/* then the border here, but to no avail */
 			batch.setColor(save);
@@ -294,6 +299,7 @@ public final class InventoryBar extends AbstractInventoryPanel implements Invent
 		return xOrY ? needScrollPane : false;
 	}
 
+	/** This method may set {@link #phantomPosition} */
 	private void addItem(int childIndex, Item item, boolean equipped, int count) {
 		assert 1 <= count;
 		final ToDraw td = pool.obtain();
@@ -314,10 +320,14 @@ public final class InventoryBar extends AbstractInventoryPanel implements Invent
 			assert childIndex < getChildren().size;
 		}
 		actor.toDraw = td;
-		if (isPhantom(item))
+		if (phantomPosition < 0 && isPhantom(item)) {
+			/* Phantom wasn't set yet, and this one matches; setting it */
 			phantomPosition = childIndex;
+			actor.isPhantom = true;
+		}
 	}
 
+	/** This method may set {@link #phantomPosition} */
 	private void addStackableItems(final int childIndex, Item item, boolean equipped, int count) {
 		final boolean stackItems = game.getTitle().stackItemsInInventoryBar();
 		if (stackItems) {
@@ -363,6 +373,7 @@ public final class InventoryBar extends AbstractInventoryPanel implements Invent
 		batch.setColor(save);
 	}
 
+	/** This method may set {@link #phantomPosition} */
 	private void fillListToDraw() {
 		final IInventory inventory = animate.getInventory();
 		if (inventory == null)
@@ -435,37 +446,6 @@ public final class InventoryBar extends AbstractInventoryPanel implements Invent
 		return null;
 	}
 
-	/**
-	 * @return The number of items to draw. Stackable items are counted as stacked.
-	 */
-	@SuppressWarnings("unused")
-	private int getNumbersOfItemsToDraw() {
-		int result = 0;
-		final IInventory inventory = animate.getInventory();
-		if (inventory == null)
-			return result;
-		for (ItemKind ik : ItemKind.values()) {
-			switch (ik) {
-			case ARMOR:
-			case MISC:
-			case SHIELD:
-			case WEAPON:
-			case SPELL:
-			case RING:
-				final List<? extends Item> items = inventory.getItemsOfKind(NonStackableItem.of(ik));
-				assert Lists.noNull(items);
-				result += Lists.nbNonNull(items);
-				continue;
-			case BOMB:
-			case POTION:
-			case RUNIC:
-				result += inventory.countKinds(StackableItem.of(ik));
-				continue;
-			}
-		}
-		return result;
-	}
-
 	private float getSlotHeight() {
 		return game.getSizeManager().cellPixelsHeight + yoffset;
 	}
@@ -506,6 +486,7 @@ public final class InventoryBar extends AbstractInventoryPanel implements Invent
 	 */
 	protected class InventoryBarSlotActor extends StandaloneTileActor {
 
+		protected boolean isPhantom = false;
 		protected ToDraw toDraw;
 
 		InventoryBarSlotActor(PixelsMapBackend pixelsMapBackend, StandaloneTileMachine tileMachine) {
@@ -515,7 +496,7 @@ public final class InventoryBar extends AbstractInventoryPanel implements Invent
 
 		@Override
 		public void draw(Batch batch, float parentAlpha) {
-			if (toDraw == null || toDraw.item == null)
+			if (toDraw == null || toDraw.item == null || isPhantom)
 				return;
 			tileMachine.clear();
 			tileMachine.pushItem(toDraw.item);
