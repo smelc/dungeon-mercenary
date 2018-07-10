@@ -744,7 +744,7 @@ public class SpellSolver<I extends ILevelIdentifier, T> extends IAttackSolver.Sk
 		 * Try to avoid doing an animation if entirely invisible (for smoothness when
 		 * distant combat is happening).
 		 */
-		boolean asap = true;
+		boolean requiresLocking = true;
 		boolean atLeastACellVisible = false;
 		assert Arrays.contains(line, attackerCoord, false) && Arrays.contains(line, targetCoord, false);
 		for (Coord coord : line) {
@@ -753,12 +753,14 @@ public class SpellSolver<I extends ILevelIdentifier, T> extends IAttackSolver.Sk
 			if (mc == null)
 				assert false;
 			else {
-				System.out.println("Testing " + coord);
 				affector.affect(coord, mc, true);
 				if (affector.requiresRealtime())
-					asap &= false;
+					requiresLocking &= false;
 			}
 		}
+
+		if (requiresLocking)
+			animation.setLockInputAndIgnoreScheduling(true);
 
 		if (spellTarget != null)
 			System.out.println("spellTarget is " + spellTarget.toCoord());
@@ -766,7 +768,7 @@ public class SpellSolver<I extends ILevelIdentifier, T> extends IAttackSolver.Sk
 		if (!atLeastACellVisible && Global.DEBUG)
 			Global.infoLog(Tags.GAME, "Solving firebolt/slaying spell that is completely out of view");
 
-		if (asap || !atLeastACellVisible) {
+		if (!atLeastACellVisible) {
 			/* Avoid locking the game: do effect asap */
 			for (Coord coord : line) {
 				final IMapCell mc = attackerLevel.getMapCellAt(coord);

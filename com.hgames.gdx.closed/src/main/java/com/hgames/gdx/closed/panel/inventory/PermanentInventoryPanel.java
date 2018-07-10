@@ -305,7 +305,7 @@ public class PermanentInventoryPanel extends AbstractInventoryPanel {
 		if (item == null)
 			return false;
 		draw(null, 1, true);
-		if (vec2 != null) {
+		if (vec2 != null && phantomPosition != null) {
 			final SizeManager szm = game.getSizeManager();
 			vec2.x = phantomPosition.x * szm.cellPixelsWidth;
 			vec2.y = phantomPosition.y + getHeight()

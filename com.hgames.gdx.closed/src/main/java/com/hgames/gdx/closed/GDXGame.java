@@ -1106,9 +1106,14 @@ public final class GDXGame<I extends ILevelIdentifier> extends Game<I, Color> {
 	@Override
 	protected void buildInventoryPanel() {
 		final IAnimate player = getPlayerService().getPlayers(false).get(0);
-		if (title.showsPermanentInventoryPanel())
+		if (title.showsPermanentInventoryPanel() || isBackendAsciiOrPixels()) {
+			if (!title.showsPermanentInventoryPanel())
+				Global.errLog(Tags.UI,
+						InventoryBar.class.getSimpleName() + "doesn't support ASCII backend, hence using "
+								+ PermanentInventoryPanel.class.getSimpleName());
+			/* rhs: InventoryBar doesn't support ascii */
 			inventoryPanel = new PermanentInventoryPanel(this, player);
-		else if (title.showsInventoryBar()) {
+		} else if (title.showsInventoryBar()) {
 			final InventoryBarWrapper actor = InventoryBar.create(this, player);
 			inventoryPanel = actor.getInventoryBar();
 		}

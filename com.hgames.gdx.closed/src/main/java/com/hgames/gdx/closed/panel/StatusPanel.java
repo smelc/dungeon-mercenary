@@ -667,7 +667,7 @@ public class StatusPanel extends Actor implements IStatusPanel {
 				break;
 			}
 			if (str == null && ascii)
-				throw Utils.newUnmatchedISE(stair.getStairKind());
+				Global.errLog(Tags.MESSAGES, "Missing desc for " + stair.getStairKind());
 			if (str != null)
 				toDisplay.append(str, hcc.getWhite());
 			genericPut(batch, null, x, y, width, toDisplay, highlight);

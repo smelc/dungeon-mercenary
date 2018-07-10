@@ -2058,10 +2058,8 @@ public final class BriefMessages implements IMessages {
 
 	@Override
 	public IColoredString<IColor> yourSpellIsReady(SpellKind sk) {
-		final IColoredString<IColor> result = IColoredString.Impl.create();
-		result.append(presentSpellKind(sk), sk.getIColor(SpellColorClient.TEXT));
-		result.append(bundle.get("ready"), null);
-		return result;
+		setColor(sk.getIColor(SpellColorClient.TEXT));
+		return IColoredString.Impl.create(bundle.format("spell_ready", presentSpellKind(sk)));
 	}
 
 	@Override
