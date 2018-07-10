@@ -14,6 +14,11 @@ public abstract class SkeletalHTitle<I extends ILevelIdentifier> extends Skeleta
 	}
 
 	@Override
+	public final boolean stackItemsInInventoryBar() {
+		return false;
+	}
+
+	@Override
 	public final boolean useClasses() {
 		// Because classes descriptions is unavailable in BriefMessages
 		return !useBriefMessages();

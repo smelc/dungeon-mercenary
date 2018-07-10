@@ -24,6 +24,7 @@ import com.hgames.core.item.IRunic;
 import com.hgames.core.item.IRunic.RunicKind;
 import com.hgames.core.item.Item;
 import com.hgames.core.item.Item.ItemKind;
+import com.hgames.core.item.bomb.Bomb;
 import com.hgames.core.item.bomb.Bomb.BombKind;
 import com.hgames.core.item.bomb.Bombs;
 import com.hgames.core.item.inventory.IInventory;
@@ -60,9 +61,6 @@ public final class InventoryBar extends AbstractInventoryPanel implements Invent
 	/** The maximum number of items shown */
 	protected final int slots;
 
-	/** Font to draw the counts */
-	protected final BitmapFont subscriptFont;
-
 	protected final StandaloneTileMachine tileMachine;
 
 	protected Actor topLevelActor;
@@ -88,7 +86,6 @@ public final class InventoryBar extends AbstractInventoryPanel implements Invent
 		final SizeManager szm = game.getSizeManager();
 
 		int slts = (szm.horizontalCells / 3) * 2;
-		this.subscriptFont = game.getPanelBuilder().getFontSafely(true, szm.cellPixelsWidth / 4);
 
 		final float width;
 		if (animate.getInventory() == null) {
@@ -321,6 +318,19 @@ public final class InventoryBar extends AbstractInventoryPanel implements Invent
 			phantomPosition = childIndex;
 	}
 
+	private void addStackableItems(final int childIndex, Item item, boolean equipped, int count) {
+		final boolean stackItems = game.getTitle().stackItemsInInventoryBar();
+		if (stackItems) {
+			addItem(childIndex, item, equipped, count);
+		} else {
+			int childIndexCpy = childIndex;
+			for (int i = 0; i < count; i++) {
+				addItem(childIndexCpy, item, equipped, 1);
+				childIndexCpy++;
+			}
+		}
+	}
+
 	/**
 	 * Draw slots borders. This method cannot use the actors, since they are lazily
 	 * allocated, they may not cover all slots.
@@ -381,8 +391,9 @@ public final class InventoryBar extends AbstractInventoryPanel implements Invent
 					for (BombKind kind : BombKind.values()) {
 						final int count = inventory.count(kind);
 						if (0 < count) {
-							addItem(childIndex, Bombs.getReadOnly(kind), false, count);
-							childIndex++;
+							final Bomb bomb = Bombs.getReadOnly(kind);
+							addStackableItems(childIndex, bomb, false, count);
+							childIndex += count;
 						}
 					}
 					continue;
@@ -390,8 +401,8 @@ public final class InventoryBar extends AbstractInventoryPanel implements Invent
 					for (Potion kind : Potion.values()) {
 						final int count = inventory.count(kind);
 						if (0 < count) {
-							addItem(childIndex, kind, false, count);
-							childIndex++;
+							addStackableItems(childIndex, kind, false, count);
+							childIndex += count;
 						}
 					}
 					continue;
@@ -399,8 +410,9 @@ public final class InventoryBar extends AbstractInventoryPanel implements Invent
 					for (RunicKind kind : RunicKind.values()) {
 						final int count = inventory.count(kind);
 						if (0 < count) {
-							addItem(childIndex, IRunic.Util.getReadOnlyLevel1(kind), false, count);
-							childIndex++;
+							final IRunic runic = IRunic.Util.getReadOnlyLevel1(kind);
+							addStackableItems(childIndex, runic, false, count);
+							childIndex += count;
 						}
 					}
 					continue;
