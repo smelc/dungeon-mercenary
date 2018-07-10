@@ -10,6 +10,7 @@ import com.hgames.core.gridelement.Animates;
 import com.hgames.core.gridelement.IAnimate;
 import com.hgames.core.item.Item;
 import com.hgames.core.item.ItemAction;
+import com.hgames.core.messages.IDescriptions;
 import com.hgames.core.messages.IMessages;
 import com.hgames.core.ui.CommonMenuAction;
 import com.hgames.core.ui.ToggableMenu;
@@ -128,7 +129,8 @@ public abstract class ItemPanel<I extends ILevelIdentifier, T extends Item, U ex
 			} else if (i == tsz - 2) {
 				/* The description button */
 				final IMessages msgs = game.getMessages();
-				final List<IColoredString<IColor>> desc = msgs.getDescriptions().describe(player, item);
+				final IDescriptions descs = msgs.getDescriptions();
+				final List<IColoredString<IColor>> desc = descs.describe(player, item);
 				if (desc.isEmpty()) {
 					desc.add(IColoredString.Impl.<IColor> create("", null));
 					desc.add(IColoredString.Impl.<IColor> create("Sorry this item has no description yet :-(",

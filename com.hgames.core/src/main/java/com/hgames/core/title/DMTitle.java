@@ -154,4 +154,9 @@ public final class DMTitle extends SkeletalHTitle<IntegerLevelIdentifier>
 	public boolean useRust() {
 		return true;
 	}
+
+	@Override
+	public boolean useVerticalStatusPanel() {
+		return true;
+	}
 }

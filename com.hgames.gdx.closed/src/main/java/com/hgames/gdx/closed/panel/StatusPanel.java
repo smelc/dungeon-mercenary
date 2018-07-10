@@ -77,15 +77,20 @@ import squidpony.panel.IColoredString;
 import squidpony.squidgrid.gui.gdx.GDXMarkup;
 
 /**
- * The panel that is below the map, that displays the player's information on
- * the left, and the monsters/items on the right. At the very left, it has the
- * ON/OFF button that brings the {@link ResumeSaveQuitPanel}.
+ * The panel that is below the map; or to its right. If below the map it
+ * displays the player's information on the left, and the monsters/items on the
+ * right. At the very left, it has the ON/OFF button that brings the
+ * {@link ResumeSaveQuitPanel}.
+ * 
+ * If to the right of the map, it shows first the information about players;
+ * then about monsters.
  * 
  * @author smelC
  */
 public class StatusPanel extends Actor implements IStatusPanel {
 
 	protected final GDXGame<?> game;
+	protected final boolean vertical;
 	protected final IAnimate player;
 	protected final BitmapFont font;
 	/** The number of (map) cells that this panel spans */
@@ -123,6 +128,7 @@ public class StatusPanel extends Actor implements IStatusPanel {
 
 	public StatusPanel(GDXGame<?> game, IAnimate player, List<InRightPartElement> externalHighlights) {
 		this.game = game;
+		this.vertical = game.getTitle().useVerticalStatusPanel();
 		this.player = player;
 		this.externalHighlights = externalHighlights;
 		this.columns = new ArrayList<ArrayList<InRightPartElement>>(4);

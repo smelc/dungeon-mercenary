@@ -37,4 +37,6 @@ public interface HTitle<I extends ILevelIdentifier> extends Title<I> {
 
 	boolean useClasses();
 
+	boolean useVerticalStatusPanel();
+
 }

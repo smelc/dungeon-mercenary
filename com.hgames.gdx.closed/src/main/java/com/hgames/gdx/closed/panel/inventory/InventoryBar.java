@@ -103,7 +103,7 @@ public final class InventoryBar extends AbstractInventoryPanel implements Invent
 		this.needScrollPane = scrollPaneWidth < width;
 		Global.infoLog(Tags.UI, "Inventory bar " + (needScrollPane ? "needs" : "doesn't need") + " a scrollpane");
 		setPosition((szm.screenPixelsWidth - (needScrollPane ? scrollPaneWidth : width)) / 2,
-				szm.botMargin + szm.statusPanelPixelsHeight + szm.statusPanelMapMarginHeight + 1);
+				szm.getMapPixelsBottomLeftIfTakingWholeSpace().y);
 		this.showDeco = scrollPaneWidth
 				+ (szm.cellPixelsWidth * (DECO_LEFT_SIZE + DECO_RIGHT_SIZE)) < szm.mapMaximumVisibleHorizontalPixels;
 
