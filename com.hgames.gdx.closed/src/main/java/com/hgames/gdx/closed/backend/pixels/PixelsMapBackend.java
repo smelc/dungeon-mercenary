@@ -230,8 +230,6 @@ public final class PixelsMapBackend extends AbstractMapBackend<Color> {
 				final Coord gdxEnd = ldrawer.absoluteToGdxViewPort(szm, absoluteDst, true);
 				if (gdxStart != null && gdxEnd != null) {
 					final Actor sactor = new StandaloneTileActor(this, tiles);
-					final double degrees = -Coord.degrees(absoluteSrc, absoluteDst);
-					System.out.println("rotation: " + degrees);
 					/* Set initial position */
 					GDXUtils.setPosition(sactor, gdxStart);
 					/* Add action to move */
@@ -240,6 +238,7 @@ public final class PixelsMapBackend extends AbstractMapBackend<Color> {
 					/* Set origin, required for the rotation */
 					sactor.setOrigin(Align.center);
 					/* Set rotation */
+					final double degrees = -Coord.degrees(absoluteSrc, absoluteDst);
 					sactor.setRotation((float) degrees);
 					actor.addActor(sactor);
 				}

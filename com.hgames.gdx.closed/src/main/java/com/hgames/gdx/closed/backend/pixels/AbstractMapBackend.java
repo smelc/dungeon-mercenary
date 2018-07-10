@@ -136,6 +136,11 @@ public abstract class AbstractMapBackend<T> implements FullMapBackend<T> {
 			return;
 
 		actor.setPosition(srcx, srcy);
+		if (!isASCII()) {
+			/* Set rotation */
+			final double degrees = Coord.degrees(gdxSrc, gdxDst) - 90;
+			actor.setRotation((float) degrees);
+		}
 		final Group support = getSupport();
 		if (support == null)
 			/* Cannot do */
