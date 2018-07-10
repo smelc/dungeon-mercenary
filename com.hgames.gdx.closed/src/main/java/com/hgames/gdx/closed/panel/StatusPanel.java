@@ -89,18 +89,9 @@ import squidpony.squidgrid.gui.gdx.GDXMarkup;
  */
 public class StatusPanel extends Actor implements IStatusPanel {
 
-	protected final GDXGame<?> game;
-	protected final boolean vertical;
-	protected final IAnimate player;
-	protected final BitmapFont font;
 	/** The number of (map) cells that this panel spans */
 	protected final int cellsHeight;
 	protected final int cellsWidth;
-
-	protected final Texture texture;
-
-	protected /* @Nullable */ List<? extends InRightPartElement> rightPart;
-
 	/**
 	 * The element drawn, from left to right, and from top to bottom. Include the
 	 * player part (first inner list) and the monsters/world part (next inner
@@ -109,20 +100,34 @@ public class StatusPanel extends Actor implements IStatusPanel {
 	 * Inner lists are pooled.
 	 */
 	protected final List<ArrayList<InRightPartElement>> columns;
+	protected final BitmapFont font;
+	protected final GDXGame<?> game;
+	protected final IAnimate player;
 
-	// FIXME CH Use StandaloneTileMachine instead
-	private final /* @Nullable */ ITileMachine tileMachine;
-	private final /* @Nullable */ TileStack tileStack;
-	private final /* @Nullable */ IPixelsDrawingConfiguration pixelsDrawingConfig;
+	protected /* @Nullable */ List<? extends InRightPartElement> rightPart;
 
-	private /* @Nullable */ InRightPartElement internalHighlight;
+	protected final Texture texture;
 
+	protected final boolean vertical;
+
+	private InputListener currentIP;
+	private final IColoredString<Color> effects = IColoredString.Impl.create();
 	/** A collection that is externally muted. Do not modify here */
 	private final List<InRightPartElement> externalHighlights;
 
-	private InputListener currentIP;
+	private /* @Nullable */ InRightPartElement internalHighlight;
 
 	private final GDXMarkup markup = new GDXMarkup();
+
+	private final /* @Nullable */ IPixelsDrawingConfiguration pixelsDrawingConfig;
+
+	// FIXME CH Use StandaloneTileMachine instead
+	private final /* @Nullable */ ITileMachine tileMachine;
+
+	private final /* @Nullable */ TileStack tileStack;
+
+	/** A shared buffer */
+	private final IColoredString<Color> toDisplay = IColoredString.Impl.create();
 
 	private static final float HEALTH_BAR_ANIM_DURATION_SECONDS = 1.5f;
 
@@ -172,11 +177,32 @@ public class StatusPanel extends Actor implements IStatusPanel {
 		this.texture = GDXUtils.createTexture(null);
 	}
 
+	public void addAnimation(StatusPanelAnimation animation) {
+		addAction(new SPBarAction(HEALTH_BAR_ANIM_DURATION_SECONDS, animation));
+		game.requestRendering();
+	}
+
+	public void dispose() {
+		texture.dispose();
+		clearColumns();
+		clearInternalHighlight();
+	}
+
 	@Override
 	public void draw(Batch batch, float parentAlpha) {
 		clearColumns();
 		drawPlayerPart(batch);
 		drawRightPart(batch);
+	}
+
+	@Override
+	public /* @Nullable */ InRightPartElement getHighlight() {
+		return internalHighlight;
+	}
+
+	public boolean isActing() {
+		final Array<Action> actions = getActions();
+		return actions != null && 0 < actions.size;
 	}
 
 	/**
@@ -187,20 +213,123 @@ public class StatusPanel extends Actor implements IStatusPanel {
 		/* Nothing to do */
 	}
 
-	public void addAnimation(StatusPanelAnimation animation) {
-		addAction(new SPBarAction(HEALTH_BAR_ANIM_DURATION_SECONDS, animation));
-		game.requestRendering();
+	@Override
+	public void putRightPart(List<? extends InRightPartElement> elements) {
+		rightPart = elements;
 	}
 
-	public boolean isActing() {
-		final Array<Action> actions = getActions();
-		return actions != null && 0 < actions.size;
-	}
+	/**
+	 * Use this method to forward events from this panel to the map.
+	 * 
+	 * @param mil
+	 *            The {@link MapInputListener} in use.
+	 */
+	public void setMapListener(final MapInputListener mil) {
+		if (currentIP != null)
+			removeListener(currentIP);
 
-	public void dispose() {
-		texture.dispose();
-		clearColumns();
-		clearInternalHighlight();
+		currentIP = new InputListener() {
+			@Override
+			public void exit(InputEvent event, float x, float y, int pointer, Actor toActor) {
+				if (clearInternalHighlight())
+					update();
+			}
+
+			@Override
+			public boolean mouseMoved(InputEvent event, float x, float y) {
+				final boolean handled = mouseMoved0(x, y);
+				if (!handled && clearInternalHighlight()) {
+					update();
+					return true;
+				} else
+					return false;
+			}
+
+			@Override
+			public boolean touchDown(InputEvent event, float x, float y, int pointer, int button) {
+				touch(true, event, x, y, pointer, button);
+				/* We wanna receive touchUp */
+				return true;
+			}
+
+			@Override
+			public void touchUp(InputEvent event, float gdxx, float gdxy, int pointer, int button) {
+				touch(false, event, gdxx, gdxy, pointer, button);
+			}
+
+			private boolean mouseMoved0(float x, float y) {
+				if (columns.isEmpty())
+					return false;
+				final float playerPartWidth = getPlayerPartWidth();
+				final boolean inPlayerPart = x < playerPartWidth;
+				final int chosenColumn;
+				if (inPlayerPart)
+					/* Valid access by 'isEmpty' test above */
+					chosenColumn = 0;
+				else {
+					float x_ = x - playerPartWidth;
+					assert 0 <= x_;
+					final int marginBetweenParts = getMarginBetweenParts();
+					if (x_ < marginBetweenParts)
+						/* In the margin between the parts */
+						return false;
+					x_ -= marginBetweenParts;
+					assert 0 <= x_;
+					final int nbRightPartColumns = columns.size() - 1;
+					if (nbRightPartColumns == 0)
+						return false;
+					final float rightPartWidth = getRightPartWidth();
+					final float columnWidth = rightPartWidth / nbRightPartColumns;
+					chosenColumn = MathUtils.floor(x_ / columnWidth) + 1;
+				}
+				assert 0 <= chosenColumn;
+				if (columns.size() <= chosenColumn)
+					return false;
+				final List<InRightPartElement> column = columns.get(chosenColumn);
+				if (column == null)
+					return false;
+				/* Because our columns are ordered from top to bottom */
+				final float y_ = StatusPanel.this.getHeight() - y;
+				if (y_ < 0) {
+					assert false;
+					return false;
+				}
+				final int idx = MathUtils.floor(y_ / getBarRectangleHeight());
+				if (idx < 0) {
+					assert false;
+					return false;
+				}
+				if (column.size() <= idx)
+					return false;
+				final InRightPartElement element = column.get(idx);
+				final boolean update = element != internalHighlight;
+				internalHighlight = element;
+				if (update)
+					update();
+				return true;
+			}
+
+			private void touch(boolean downOrUp, InputEvent event, float gdxx, float gdxy, int pointer, int button) {
+				/*
+				 * We wanna forward to the map input listener, exactly as if it was larger and
+				 * the player clicked in its low area. Except for the ON/OFF button.
+				 */
+				if (!downOrUp && game.getMenusManager().closeAnyMenu())
+					/* Like unrecognized stuff in GameInputProcessor */
+					return;
+				final float screenXPos = game.getPosition(UIElement.STATUS_PANEL, true);
+				final float screenYPos = game.getPosition(UIElement.STATUS_PANEL, false);
+				if (screenXPos < 0 || screenYPos < 0)
+					return;
+				mil.touchFromTheOutside(downOrUp, screenXPos, screenYPos, event, gdxx, gdxy, pointer, button);
+			}
+
+			private void update() {
+				StatusPanel.this.game.putAllOnScreen();
+			}
+
+		};
+		addListener(currentIP);
 	}
 
 	protected void clearColumns() {
@@ -212,6 +341,169 @@ public class StatusPanel extends Actor implements IStatusPanel {
 				pool.freeALRPE(column);
 		}
 		columns.clear();
+	}
+
+	/** @return Whether something changed */
+	protected boolean clearInternalHighlight() {
+		final boolean res = internalHighlight != null;
+		internalHighlight = null;
+		return res;
+	}
+
+	private void addEffect(String text, /* @Nullable */ Color color) {
+		if (!effects.isEmpty())
+			effects.append(", ", null);
+		effects.append(text, color);
+	}
+
+	/** @return Whether an effect was shown */
+	private boolean addEffects(IAnimate ae) {
+		final HColorCenter<Color> hcc = game.getColorCenter();
+		effects.clear();
+
+		final Color white = hcc.getWhite();
+		final IMessages msgs = game.getMessages();
+
+		if (!ae.isPlayer()) {
+			final AI ai = ae.getAI();
+			if (ai != null && ai.getState() == AIState.SLEEPING)
+				addEffect(msgs.sleeping(), null);
+		}
+
+		if (0 < ae.getMonsterKind().getRegeneration()) {
+			addEffect(msgs.regenerates(), null);
+		}
+
+		switch (ae.getTeam()) {
+		case PLAYER:
+			return false;
+		case MONSTERS:
+			break;
+		case NEUTRAL:
+			addEffect(msgs.neutral(), hcc.getNeutral());
+			break;
+		case PLAYER_ALLIES:
+			addEffect(msgs.ally(), hcc.getWhite());
+			break;
+		}
+
+		final Attributes attrs = ae.getAttributes();
+		if (attrs != null) {
+			for (EffectKind tek : EffectKind.values()) {
+				final int level = attrs.getLevel(tek);
+				/* 'false', coz we're sure it's a monster (see return from switch above) */
+				if (0 < level && shouldShowEffect(tek, false)) {
+					final IColor textColor = getEffectColor(ae, tek);
+					addEffect(getEffectText(ae, tek), textColor == null ? null : hcc.get(textColor));
+				}
+			}
+		}
+
+		if (effects.isEmpty())
+			return false;
+		else {
+			toDisplay.append(" (", white);
+			toDisplay.append(effects);
+			toDisplay.append(")", white);
+			return true;
+		}
+	}
+
+	/**
+	 * @param fg
+	 *            The left color, may be ignored because of stone heart
+	 * @param bg
+	 *            The right color, may be ignored because of stone heart
+	 * @param healthOrLifeOrStoneHeart
+	 *            true for health, false for life, null for stone heart
+	 */
+	private void animateHealthOrLifePotion(Batch batch, IAnimate ae, float x, float y, float width_, Color fg, Color bg,
+			float percent, int lowHP, int highHP, Boolean healthOrLifeOrStoneHeart) {
+		final float protectionWidth = drawProtection(batch, ae, x, y, width_, highHP);
+		assert protectionWidth <= width_;
+		final float width = width_ - protectionWidth;
+
+		final float diff = highHP - lowHP;
+		assert 0 <= diff;
+		// This is the limit between the left and the right part
+		final float curHealthLimit = lowHP + (diff * percent);
+		assert curHealthLimit <= highHP;
+		final float leftWidth;
+		if (healthOrLifeOrStoneHeart != null && healthOrLifeOrStoneHeart.booleanValue()) {
+			/* life or stone heart */
+			final float fullHP = ae.getFullHealth();
+			leftWidth = width * (curHealthLimit / fullHP);
+		} else {
+			/* health */
+			final float leftWidthBase = width * (((float) lowHP) / ((float) highHP));
+			final float rightWidthBase = width - leftWidthBase;
+			leftWidth = leftWidthBase + (rightWidthBase * percent);
+			assert leftWidth <= width;
+		}
+		/* Left part (growing one) */
+		final float barRectangleHeight = getBarRectangleHeight();
+		final HColorCenter<Color> hcc = game.getColorCenter();
+		final boolean hasStoneHeart = Animates.drankStoneHeart(ae);
+		GDXUtils.drawRectangle(batch, texture, hasStoneHeart ? hcc.get(Colors.STONE_HEART) : fg, x, y, leftWidth,
+				barRectangleHeight);
+		/* Right part (shrinking one) */
+		if (leftWidth < width) {
+			final Color rectColor;
+			if (healthOrLifeOrStoneHeart == null || hasStoneHeart)
+				/* Stone heart or health while a potion of stone heart has been drunk already */
+				rectColor = hcc.get(Colors.STONE_HEART_DARKER);
+			else if (healthOrLifeOrStoneHeart.booleanValue())
+				/* Health */
+				rectColor = bg;
+			else
+				/* Life */
+				rectColor = game.getColorCenter().get(Potion.LIFE.getIColor());
+			/* Right part (shrinking one) */
+			GDXUtils.drawRectangle(batch, texture, rectColor, x + leftWidth, y, width - leftWidth, barRectangleHeight);
+		}
+		prepareDisplayOfAnimateText(ae);
+		drawText(batch, x, y, width, toDisplay, Align.center);
+	}
+
+	private void animateVampirism(Batch batch, IAnimate ae, float x, float y, float width_, Color fg, Color bg,
+			float percent, int lowHP, int highHP, int fullHP) {
+		final float protectionWidth = drawProtection(batch, ae, x, y, width_, highHP);
+		assert protectionWidth <= width_;
+		final float width = width_ - protectionWidth;
+		assert lowHP <= highHP;
+
+		final float perPoint = width / fullHP;
+		final float growing = percent * (highHP - lowHP);
+		final float leftWidth = (lowHP + growing) * perPoint;
+		final float rightWidth = width - leftWidth;
+		final float barRectangleHeight = getBarRectangleHeight();
+		GDXUtils.drawRectangle(batch, texture, fg, x, y, leftWidth, barRectangleHeight);
+		GDXUtils.drawRectangle(batch, texture, bg, x + leftWidth, y, rightWidth, barRectangleHeight);
+
+		prepareDisplayOfAnimateText(ae);
+		drawText(batch, x, y, width, toDisplay, Align.center);
+	}
+
+	/**
+	 * @param x
+	 *            The bar's bottom left
+	 * @param y
+	 *            The bar's bottom left
+	 * @param width
+	 *            The bar's width
+	 */
+	private void drawMarginsAroundBar(Batch batch, float x, float y, float width) {
+		final float barHeight = getBarRectangleHeight();
+		final float margin = Math.min(5f, Math.max(1f, barHeight / 10));
+		final Color white = game.getColorCenter().getWhite();
+		/* Bottom rectangle */
+		GDXUtils.drawRectangle(batch, texture, white, x, y, width, margin);
+		/* Top rectangle */
+		GDXUtils.drawRectangle(batch, texture, white, x, y + barHeight - margin, width, margin);
+		/* Left rectangle */
+		GDXUtils.drawRectangle(batch, texture, white, x, y, margin, barHeight);
+		/* Right rectangle */
+		GDXUtils.drawRectangle(batch, texture, white, x + width - margin, y, margin, barHeight);
 	}
 
 	private void drawPlayerPart(Batch batch) {
@@ -277,9 +569,32 @@ public class StatusPanel extends Actor implements IStatusPanel {
 		}
 	}
 
-	@Override
-	public void putRightPart(List<? extends InRightPartElement> elements) {
-		rightPart = elements;
+	/**
+	 * @param ae
+	 * @return The width consumed by protection.
+	 */
+	private float drawProtection(Batch batch, IAnimate ae, float x, float y, float width, int aefh) {
+		final Attributes attrs = ae.getAttributes();
+		final IEffect protection = attrs.getEffect(EffectKind.PROTECTION);
+		if (protection == null || !validProtection(protection))
+			return 0.0f;
+		/* Put protection on the right */
+		/* Valid cast by 'validProtection' */
+		final ProtectionEffect e = (ProtectionEffect) protection;
+		final int absorb = e.getAbsorb();
+		/* Valid by 'validProtection' */
+		assert 0 < absorb;
+		final float untouchedWidth = (width / (aefh + absorb)) * aefh;
+		assert untouchedWidth <= width;
+		final float protectionWidth = width - untouchedWidth;
+		assert protectionWidth <= width;
+		toDisplay.clear();
+		final IMessages msgs = game.getMessages();
+		toDisplay.append(msgs.presentEffectKind(EffectKind.PROTECTION, false));
+		final HColorCenter<Color> hcc = game.getColorCenter();
+		final Color pfg = hcc.get(EffectKind.PROTECTION.toColor(1, EffectColorClient.STATUS_PANEL_BAR_LEFT));
+		putBar(batch, x + untouchedWidth, y, pfg, pfg, absorb, absorb, false, toDisplay, protectionWidth);
+		return protectionWidth;
 	}
 
 	private void drawRightPart(Batch batch) {
@@ -330,129 +645,74 @@ public class StatusPanel extends Actor implements IStatusPanel {
 	}
 
 	/**
-	 * Use this method to forward events from this panel to the map.
-	 * 
-	 * @param mil
-	 *            The {@link MapInputListener} in use.
+	 * @param batch
+	 * @param x
+	 *            Where to draw
+	 * @param y
+	 *            Where to draw
+	 * @param width
+	 *            Available width to draw
+	 * @param string
+	 *            What to draw
 	 */
-	public void setMapListener(final MapInputListener mil) {
-		if (currentIP != null)
-			removeListener(currentIP);
-
-		currentIP = new InputListener() {
-			@Override
-			public boolean touchDown(InputEvent event, float x, float y, int pointer, int button) {
-				touch(true, event, x, y, pointer, button);
-				/* We wanna receive touchUp */
-				return true;
-			}
-
-			@Override
-			public void touchUp(InputEvent event, float gdxx, float gdxy, int pointer, int button) {
-				touch(false, event, gdxx, gdxy, pointer, button);
-			}
-
-			private void touch(boolean downOrUp, InputEvent event, float gdxx, float gdxy, int pointer, int button) {
-				/*
-				 * We wanna forward to the map input listener, exactly as if it was larger and
-				 * the player clicked in its low area. Except for the ON/OFF button.
-				 */
-				if (!downOrUp && game.getMenusManager().closeAnyMenu())
-					/* Like unrecognized stuff in GameInputProcessor */
-					return;
-				final float screenXPos = game.getPosition(UIElement.STATUS_PANEL, true);
-				final float screenYPos = game.getPosition(UIElement.STATUS_PANEL, false);
-				if (screenXPos < 0 || screenYPos < 0)
-					return;
-				mil.touchFromTheOutside(downOrUp, screenXPos, screenYPos, event, gdxx, gdxy, pointer, button);
-			}
-
-			@Override
-			public boolean mouseMoved(InputEvent event, float x, float y) {
-				final boolean handled = mouseMoved0(x, y);
-				if (!handled && clearInternalHighlight()) {
-					update();
-					return true;
-				} else
-					return false;
-			}
-
-			private boolean mouseMoved0(float x, float y) {
-				if (columns.isEmpty())
-					return false;
-				final float playerPartWidth = getPlayerPartWidth();
-				final boolean inPlayerPart = x < playerPartWidth;
-				final int chosenColumn;
-				if (inPlayerPart)
-					/* Valid access by 'isEmpty' test above */
-					chosenColumn = 0;
-				else {
-					float x_ = x - playerPartWidth;
-					assert 0 <= x_;
-					final int marginBetweenParts = getMarginBetweenParts();
-					if (x_ < marginBetweenParts)
-						/* In the margin between the parts */
-						return false;
-					x_ -= marginBetweenParts;
-					assert 0 <= x_;
-					final int nbRightPartColumns = columns.size() - 1;
-					if (nbRightPartColumns == 0)
-						return false;
-					final float rightPartWidth = getRightPartWidth();
-					final float columnWidth = rightPartWidth / nbRightPartColumns;
-					chosenColumn = MathUtils.floor(x_ / columnWidth) + 1;
-				}
-				assert 0 <= chosenColumn;
-				if (columns.size() <= chosenColumn)
-					return false;
-				final List<InRightPartElement> column = columns.get(chosenColumn);
-				if (column == null)
-					return false;
-				/* Because our columns are ordered from top to bottom */
-				final float y_ = StatusPanel.this.getHeight() - y;
-				if (y_ < 0) {
-					assert false;
-					return false;
-				}
-				final int idx = MathUtils.floor(y_ / getBarRectangleHeight());
-				if (idx < 0) {
-					assert false;
-					return false;
-				}
-				if (column.size() <= idx)
-					return false;
-				final InRightPartElement element = column.get(idx);
-				final boolean update = element != internalHighlight;
-				internalHighlight = element;
-				if (update)
-					update();
-				return true;
-			}
-
-			@Override
-			public void exit(InputEvent event, float x, float y, int pointer, Actor toActor) {
-				if (clearInternalHighlight())
-					update();
-			}
-
-			private void update() {
-				StatusPanel.this.game.putAllOnScreen();
-			}
-
-		};
-		addListener(currentIP);
+	private void drawText(Batch batch, float x, float y, float width, IColoredString<Color> string, int align) {
+		final int cellHeight = game.getSizeManager().cellPixelsHeight;
+		final GlyphLayout glyph = Pools.obtain(GlyphLayout.class);
+		final String sent = string.presentWithMarkup(markup);
+		glyph.setText(font, sent, 0, sent.length(),
+				/* For markupless parts of 'string' */game.getColorCenter().getWhite(), width, align,
+				/* do not wrap */ false, "…");
+		final float finaly = y + cellHeight - font.getDescent();
+		// System.out.println("Drawing " + string + " at " + x + "," + finaly);
+		font.draw(batch, glyph, x, finaly);
+		Pools.free(glyph);
 	}
 
-	@Override
-	public /* @Nullable */ InRightPartElement getHighlight() {
-		return internalHighlight;
+	/**
+	 * @param bg
+	 *            The background color to use, or {@code null} for black.
+	 * @param tile
+	 *            The tile to draw before {@code display}, or null.
+	 */
+	private void genericPut(Batch batch, /* @Nullable */Color bg, float x, float y, float width,
+			IColoredString<Color> display, boolean highlight) {
+		if (width <= 0)
+			/* Should not happen */
+			return;
+
+		/* Paint the background */
+		final HColorCenter<Color> colorCenter = game.getColorCenter();
+		final SizeManager sizeManager = game.getSizeManager();
+		GDXUtils.drawRectangle(batch, texture, bg == null ? colorCenter.getBlack() : bg, x, y, width,
+				sizeManager.cellPixelsHeight);
+
+		final Tile tile = tileStack == null || tileStack.isEmpty() ? null : tileStack.getLast();
+
+		final float textx;
+		final float textwidth;
+
+		if (tile != null) {
+			final PixelsMapBackend backend = (PixelsMapBackend) game.getMapBackend();
+			backend.drawTile(batch, tile, colorCenter.getPixelsTheme(), x, y);
+			textx = x + sizeManager.cellPixelsWidth;
+			if (textx < 0)
+				return;
+			textwidth = width - sizeManager.cellPixelsWidth;
+			if (textwidth < 0)
+				return;
+		} else {
+			assert game.isBackendAsciiOrPixels();
+			textx = x;
+			textwidth = width;
+		}
+
+		drawText(batch, textx, y, textwidth, display, Align.left);
+		if (highlight)
+			drawMarginsAroundBar(batch, x, y, width);
 	}
 
-	/** @return Whether something changed */
-	protected boolean clearInternalHighlight() {
-		final boolean res = internalHighlight != null;
-		internalHighlight = null;
-		return res;
+	private float getBarRectangleHeight() {
+		return game.getSizeManager().cellPixelsHeight;
 	}
 
 	private List<InRightPartElement> getClearColumn(int i) {
@@ -463,53 +723,127 @@ public class StatusPanel extends Actor implements IStatusPanel {
 		return result;
 	}
 
+	private /* @Nullable */ IColor getEffectColor(IAnimate animate, EffectKind tek) {
+		switch (tek) {
+		case POISONED:
+			if (Animates.isPoisonedToDeath(animate) && animate.isPlayer())
+				return com.hgames.lib.color.Colors.RED;
+			//$FALL-THROUGH$
+		case AIMING:
+		case BLOOD_LUST:
+		case DASH_COOLDOWN:
+		case FURY:
+		case HATCHING:
+		case LAYING_EGG:
+		case MANY_COLORS:
+		case MASTER_OF_RATS_POISONOUS:
+		case MONOCHROMATISM:
+		case NEGATED:
+		case ON_FIRE:
+		case PARALYSIS:
+		case PERMANENTLY_TELEPATHIC:
+		case POISON_IMMUNE:
+		case PROTECTION:
+		case RELOADING:
+		case SLOWNESS:
+		case SPECIAL_ATTACK_COOLDOWN:
+		case STONE_HEART:
+		case TELEPATHY:
+		case TOTEM_FURY:
+		case TOTEM_HASTE:
+		case TOTEM_REGENERATION:
+		case TOTEM_SLOWNESS:
+		case TOTEM_TOUGHNESS:
+			/* The default */
+			return tek.toColor(1, animate.isPlayer() ? EffectColorClient.STATUS_PANEL_BAR_TEXT_PLAYER
+					: EffectColorClient.STATUS_PANEL_BAR_TEXT_MONSTER);
+		}
+		throw Exceptions.newUnmatchedISE(tek);
+	}
+
+	private String getEffectText(IAnimate animate, EffectKind tek) {
+		final IMessages msgs = game.getMessages();
+		switch (tek) {
+		case POISONED:
+			if (Animates.isPoisonedToDeath(animate))
+				return msgs.poisonedToDeath();
+			//$FALL-THROUGH$
+		case AIMING:
+		case BLOOD_LUST:
+		case DASH_COOLDOWN:
+		case FURY:
+		case HATCHING:
+		case LAYING_EGG:
+		case MANY_COLORS:
+		case MASTER_OF_RATS_POISONOUS:
+		case MONOCHROMATISM:
+		case NEGATED:
+		case ON_FIRE:
+		case PARALYSIS:
+		case PERMANENTLY_TELEPATHIC:
+		case POISON_IMMUNE:
+		case PROTECTION:
+		case RELOADING:
+		case SLOWNESS:
+		case SPECIAL_ATTACK_COOLDOWN:
+		case STONE_HEART:
+		case TELEPATHY:
+		case TOTEM_FURY:
+		case TOTEM_HASTE:
+		case TOTEM_REGENERATION:
+		case TOTEM_SLOWNESS:
+		case TOTEM_TOUGHNESS:
+			/* The default */
+			return msgs.presentEffectKind(tek, true);
+		}
+		throw Exceptions.newUnmatchedISE(tek);
+	}
+
 	/**
-	 * @param x
-	 *            The offset at which to put {@code monsters}.
-	 * @param width
-	 *            The width for the display
-	 * @param monsters
-	 * @param start
-	 *            The starting index in {@code monsters} (inclusive)
-	 * @param end
-	 *            The ending index in {@code monsters} (exclusive)
-	 * @param tracker
+	 * @param animate
+	 * @return The first action concerning {@code animate} that concerns its health
+	 *         bar. Returning only the first one is correct, because there should
+	 *         never be more than 1 such action.
 	 */
-	private void putElementsVertically(Batch batch, float x, float width, List<? extends InRightPartElement> monsters,
-			int start, int end, List<InRightPartElement> tracker) {
-		assert start <= end;
-		assert tracker.isEmpty();
-		final SizeManager szm = game.getSizeManager();
-		final int cellHeight = szm.cellPixelsHeight;
-		float y = getStartingY();
-		for (int i = start; i < end && 0 <= y; i++, y -= cellHeight) {
-			final InRightPartElement next = monsters.get(i);
-			if (next != null) {
-				putElement(batch, next, x, y, width, isHighlighted(next));
-				tracker.add(next);
+	private /* @Nullable */ SPBarAction getHealtBarAnimation(IAnimate animate) {
+		if (animate == null) {
+			assert false;
+			return null;
+		}
+		final Array<Action> actions = getActions();
+		if (actions == null)
+			return null;
+		for (int i = 0; i < actions.size; i++) {
+			final Action action = actions.get(i);
+			if (action instanceof SPBarAction) {
+				final SPBarAction spba = (SPBarAction) action;
+				if (animate.equals(spba.animation.getAnimate()))
+					return spba;
 			}
 		}
-	}
-
-	private float getRightPartWidth() {
-		/* Math.max is a defense */
-		return Math.max(0, getWidth() - (getMarginBetweenParts() + getPlayerPartWidth()));
-	}
-
-	private float getStartingY() {
-		return getY() + getHeight() - game.getSizeManager().cellPixelsHeight;
-	}
-
-	private int getMinimumColumnWidth() {
-		return game.getSizeManager().cellPixelsWidth * 3;
-	}
-
-	private int getMarginBetweenParts() {
-		return Math.max(getMarginBetweenColumns() * 2, game.getSizeManager().cellPixelsWidth / 2);
+		return null;
 	}
 
 	private int getMarginBetweenColumns() {
 		return 1;
+	}
+	private int getMarginBetweenParts() {
+		return Math.max(getMarginBetweenColumns() * 2, game.getSizeManager().cellPixelsWidth / 2);
+	}
+
+	private int getMaximumNumberOfColumns() {
+		final float rightPartWidth = getRightPartWidth();
+		final int minColumnWidth = getMinimumColumnWidth();
+		int result = MathUtils.floor(rightPartWidth / minColumnWidth);
+		while (0 <= result && rightPartWidth < getRequiredSpaceForColumns(result)) {
+			result--;
+		}
+		/* Defense */
+		return Math.max(0, result);
+	}
+
+	private int getMinimumColumnWidth() {
+		return game.getSizeManager().cellPixelsWidth * 3;
 	}
 
 	private float getPlayerPartWidth() {
@@ -529,39 +863,152 @@ public class StatusPanel extends Actor implements IStatusPanel {
 		}
 	}
 
-	private int getMaximumNumberOfColumns() {
-		final float rightPartWidth = getRightPartWidth();
-		final int minColumnWidth = getMinimumColumnWidth();
-		int result = MathUtils.floor(rightPartWidth / minColumnWidth);
-		while (0 <= result && rightPartWidth < getRequiredSpaceForColumns(result)) {
-			result--;
+	private float getRightPartWidth() {
+		/* Math.max is a defense */
+		return Math.max(0, getWidth() - (getMarginBetweenParts() + getPlayerPartWidth()));
+	}
+
+	private float getStartingY() {
+		return getY() + getHeight() - game.getSizeManager().cellPixelsHeight;
+	}
+
+	private boolean isHighlighted(InRightPartElement elem) {
+		if (elem == null)
+			return false;
+		if (externalHighlights == null || externalHighlights.isEmpty())
+			return false;
+		switch (elem.getRightPartKind()) {
+		case ALTAR:
+		case CHEST:
+		case FORGE:
+		case ANIMATE_ELEMENT:
+		case ITEM:
+		case STAIR:
+		case STATUE:
+		case TEXT_NOTE:
+			return externalHighlights.contains(elem);
+		case BARREL: {
+			final BarrelRPE brpe = (BarrelRPE) elem;
+			final int sz = externalHighlights.size();
+			for (int i = 0; i < sz; i++) {
+				final InRightPartElement hl = externalHighlights.get(i);
+				if (hl.getRightPartKind() != InRightPartElement.RightPartKind.BARREL)
+					continue;
+				final BarrelRPE hlBarrel = (BarrelRPE) hl;
+				if (hlBarrel.coord.equals(brpe.coord))
+					return true;
+			}
+			return false;
 		}
-		/* Defense */
-		return Math.max(0, result);
+		case DOOR: {
+			final DoorRPE drpe = (DoorRPE) elem;
+			final int sz = externalHighlights.size();
+			for (int i = 0; i < sz; i++) {
+				final InRightPartElement hl = externalHighlights.get(i);
+				if (hl.getRightPartKind() != InRightPartElement.RightPartKind.DOOR)
+					continue;
+				final DoorRPE hlDoor = (DoorRPE) hl;
+				if (hlDoor.door.equals(drpe.door))
+					return true;
+			}
+			return false;
+		}
+		case BOOKSHELF:
+		case ITEM_ON_RACK:
+			final Item item = ((ItemOnWall) elem).getItem();
+			if (item != null)
+				return externalHighlights.contains(item);
+			else if (elem.getRightPartKind() == RightPartKind.BOOKSHELF) {
+				final Bookshelf bs = (Bookshelf) elem;
+				return externalHighlights.contains(bs);
+			}
+			/* else do nothing */
+			return false;
+		}
+		throw Utils.newUnmatchedISE(elem.getRightPartKind());
+	}
+
+	/** @return Whether some text has to be displayed */
+	private boolean prepareDisplayOfAnimateText(IAnimate ae) {
+		final HColorCenter<Color> hcc = game.getColorCenter();
+		toDisplay.clear();
+		boolean result = false;
+		if (game.isBackendAsciiOrPixels()) {
+			/* Show 'health' text */
+			toDisplay.append(ae.getSymbol(), hcc.getFGColor(ae));
+			final Color white = hcc.getWhite();
+			toDisplay.append(':', white);
+
+			final IMessages msgs = game.getMessages();
+			if (ae.isPlayer())
+				toDisplay.append(msgs.health(), white);
+			else
+				toDisplay.append(msgs.presentMonsterKind(ae.getMonsterKind()), white);
+			result |= true;
+		}
+		result |= addEffects(ae);
+		return result;
+	}
+
+	private void putBar(Batch batch, float x, float y, Color fg, Color bg, float current, float full, boolean showTile,
+			/* @Nullable */ IColoredString<Color> display, float width) {
+		putBarBG(batch, x, y, fg, bg, current, full, width);
+		final float textx;
+		final float textwidth;
+		if (showTile) {
+			assert !tileStack.isEmpty();
+			final PixelsMapBackend backend = (PixelsMapBackend) game.getMapBackend();
+			final SizeManager sizeManager = game.getSizeManager();
+			final boolean someText = !toDisplay.isEmpty();
+			final float tilex;
+			final int halfCellWidth = sizeManager.cellPixelsWidth / 2;
+			if (someText)
+				tilex = x + halfCellWidth;
+			else
+				tilex = x + (width / 2) - halfCellWidth;
+			backend.drawTile(batch, tileStack.getLast(), null, tilex, y);
+			textx = x + sizeManager.cellPixelsWidth;
+			textwidth = width - sizeManager.cellPixelsWidth;
+		} else {
+			textx = x;
+			textwidth = width;
+		}
+		if (display != null)
+			drawText(batch, textx, y, textwidth, display, Align.center);
 	}
 
 	/**
 	 * @param x
-	 *            In pixels
+	 *            The x-position to start.
 	 * @param y
-	 *            In pixels
+	 *            The y-position.
+	 * @param fg
+	 * @param bg
+	 *            The background color. Only used if current < full;
+	 * @param current
+	 *            The value of the effect being considered, now.
+	 * @param full
+	 *            The maximum that {@code current} could be.
+	 * @param width
+	 *            The number of pixels that the bar should span.
 	 */
-	private boolean putPlayerEffect(Batch batch, IAnimate animate, EffectKind tek, float x, float y, float remaining,
-			float duration, float width) {
-		if (!shouldShowEffect(tek, true))
-			return false;
-		final IColor light = tek.toColor(1, EffectColorClient.STATUS_PANEL_BAR_LEFT);
-		final IColor heavy = tek.toColor(1, EffectColorClient.STATUS_PANEL_BAR_RIGHT);
-		// final IColor light = ImmutableIColor.setAlpha(tek.toColor(1), 255);
-		// final IColor heavy = ImmutableIColor.blackify(light, 50);
-		final HColorCenter<Color> hcc = game.getColorCenter();
-		final Color fg = hcc.get(light);
-		final Color bg = hcc.get(heavy);
-		toDisplay.clear();
-		final /* @Nullable */ IColor textColor = getEffectColor(animate, tek);
-		toDisplay.append(getEffectText(animate, tek), textColor == null ? null : hcc.get(textColor));
-		putBar(batch, x, y, fg, bg, remaining, duration, false, toDisplay, width);
-		return true;
+	private void putBarBG(Batch batch, float x, float y, Color fg, Color bg, float current, float full, float width) {
+		final float barHeight = getBarRectangleHeight();
+
+		/* foreground color (left) */
+		GDXUtils.drawRectangle(batch, texture, fg, x, y, width, barHeight);
+
+		assert current <= full;
+
+		if (current < full) {
+			final float f = width / full;
+			final float fgEnd = f * current;
+			assert fgEnd <= width;
+			if (fgEnd < width) {
+				/* Background (right) */
+				GDXUtils.drawRectangle(batch, texture, bg, x + fgEnd + 1, y, width - fgEnd, barHeight);
+			}
+		}
 	}
 
 	private void putElement(Batch batch, InRightPartElement e, float x, float y, float width, boolean highlight) {
@@ -699,78 +1146,33 @@ public class StatusPanel extends Actor implements IStatusPanel {
 		throw Utils.newUnmatchedISE(e.getRightPartKind());
 	}
 
-	private void putSymOrTileAndText(Batch batch, char sym, Color symColor, String text, Color textColor, float x,
-			float y, float width, boolean highlight) {
-		toDisplay.clear();
-		if (game.isBackendAsciiOrPixels())
-			toDisplay.append(sym, symColor);
-		toDisplay.append(' ', null);
-		toDisplay.append(text, textColor);
-		genericPut(batch, null, x, y, width, toDisplay, highlight);
-	}
-
-	private void putItem(Batch batch, Item item, float x, float y, float width, boolean highlight) {
-		if (width <= 0)
-			return;
-
-		final HColorCenter<Color> hcc = game.getColorCenter();
-
-		final int cellHeight = game.getSizeManager().cellPixelsHeight;
-		GDXUtils.drawRectangle(batch, texture, hcc.getBlack(), x, y, width, cellHeight);
-
-		final boolean ascii = game.isBackendAsciiOrPixels();
-		if (!ascii)
-			tileMachine.pushItem(item);
-		final IColoredString<Color> display = game.getItemPresenter().present(item, 1, ascii);
-		genericPut(batch, null, x, y, width, display, highlight);
-	}
-
 	/**
-	 * @param bg
-	 *            The background color to use, or {@code null} for black.
-	 * @param tile
-	 *            The tile to draw before {@code display}, or null.
+	 * @param x
+	 *            The offset at which to put {@code monsters}.
+	 * @param width
+	 *            The width for the display
+	 * @param monsters
+	 * @param start
+	 *            The starting index in {@code monsters} (inclusive)
+	 * @param end
+	 *            The ending index in {@code monsters} (exclusive)
+	 * @param tracker
 	 */
-	private void genericPut(Batch batch, /* @Nullable */Color bg, float x, float y, float width,
-			IColoredString<Color> display, boolean highlight) {
-		if (width <= 0)
-			/* Should not happen */
-			return;
-
-		/* Paint the background */
-		final HColorCenter<Color> colorCenter = game.getColorCenter();
-		final SizeManager sizeManager = game.getSizeManager();
-		GDXUtils.drawRectangle(batch, texture, bg == null ? colorCenter.getBlack() : bg, x, y, width,
-				sizeManager.cellPixelsHeight);
-
-		final Tile tile = tileStack == null || tileStack.isEmpty() ? null : tileStack.getLast();
-
-		final float textx;
-		final float textwidth;
-
-		if (tile != null) {
-			final PixelsMapBackend backend = (PixelsMapBackend) game.getMapBackend();
-			backend.drawTile(batch, tile, colorCenter.getPixelsTheme(), x, y);
-			textx = x + sizeManager.cellPixelsWidth;
-			if (textx < 0)
-				return;
-			textwidth = width - sizeManager.cellPixelsWidth;
-			if (textwidth < 0)
-				return;
-		} else {
-			assert game.isBackendAsciiOrPixels();
-			textx = x;
-			textwidth = width;
+	private void putElementsVertically(Batch batch, float x, float width, List<? extends InRightPartElement> monsters,
+			int start, int end, List<InRightPartElement> tracker) {
+		assert start <= end;
+		assert tracker.isEmpty();
+		final SizeManager szm = game.getSizeManager();
+		final int cellHeight = szm.cellPixelsHeight;
+		float y = getStartingY();
+		for (int i = start; i < end && 0 <= y; i++, y -= cellHeight) {
+			final InRightPartElement next = monsters.get(i);
+			if (next != null) {
+				putElement(batch, next, x, y, width, isHighlighted(next));
+				tracker.add(next);
+			}
 		}
-
-		drawText(batch, textx, y, textwidth, display, Align.left);
-		if (highlight)
-			drawMarginsAroundBar(batch, x, y, width);
 	}
-
-	/** A shared buffer */
-	private final IColoredString<Color> toDisplay = IColoredString.Impl.create();
-	private final IColoredString<Color> effects = IColoredString.Impl.create();
 
 	private void putHealthBar(Batch batch, IAnimate ae, float x, float y, float width, boolean highlight) {
 		final HColorCenter<Color> hcc = game.getColorCenter();
@@ -860,456 +1262,54 @@ public class StatusPanel extends Actor implements IStatusPanel {
 			drawMarginsAroundBar(batch, x, y, width);
 	}
 
-	/**
-	 * @param x
-	 *            The bar's bottom left
-	 * @param y
-	 *            The bar's bottom left
-	 * @param width
-	 *            The bar's width
-	 */
-	private void drawMarginsAroundBar(Batch batch, float x, float y, float width) {
-		final float barHeight = getBarRectangleHeight();
-		final float margin = Math.min(5f, Math.max(1f, barHeight / 10));
-		final Color white = game.getColorCenter().getWhite();
-		/* Bottom rectangle */
-		GDXUtils.drawRectangle(batch, texture, white, x, y, width, margin);
-		/* Top rectangle */
-		GDXUtils.drawRectangle(batch, texture, white, x, y + barHeight - margin, width, margin);
-		/* Left rectangle */
-		GDXUtils.drawRectangle(batch, texture, white, x, y, margin, barHeight);
-		/* Right rectangle */
-		GDXUtils.drawRectangle(batch, texture, white, x + width - margin, y, margin, barHeight);
-	}
+	private void putItem(Batch batch, Item item, float x, float y, float width, boolean highlight) {
+		if (width <= 0)
+			return;
 
-	/** @return Whether some text has to be displayed */
-	private boolean prepareDisplayOfAnimateText(IAnimate ae) {
 		final HColorCenter<Color> hcc = game.getColorCenter();
-		toDisplay.clear();
-		boolean result = false;
-		if (game.isBackendAsciiOrPixels()) {
-			/* Show 'health' text */
-			toDisplay.append(ae.getSymbol(), hcc.getFGColor(ae));
-			final Color white = hcc.getWhite();
-			toDisplay.append(':', white);
 
-			final IMessages msgs = game.getMessages();
-			if (ae.isPlayer())
-				toDisplay.append(msgs.health(), white);
-			else
-				toDisplay.append(msgs.presentMonsterKind(ae.getMonsterKind()), white);
-			result |= true;
-		}
-		result |= addEffects(ae);
-		return result;
-	}
-
-	/**
-	 * @param ae
-	 * @return The width consumed by protection.
-	 */
-	private float drawProtection(Batch batch, IAnimate ae, float x, float y, float width, int aefh) {
-		final Attributes attrs = ae.getAttributes();
-		final IEffect protection = attrs.getEffect(EffectKind.PROTECTION);
-		if (protection == null || !validProtection(protection))
-			return 0.0f;
-		/* Put protection on the right */
-		/* Valid cast by 'validProtection' */
-		final ProtectionEffect e = (ProtectionEffect) protection;
-		final int absorb = e.getAbsorb();
-		/* Valid by 'validProtection' */
-		assert 0 < absorb;
-		final float untouchedWidth = (width / (aefh + absorb)) * aefh;
-		assert untouchedWidth <= width;
-		final float protectionWidth = width - untouchedWidth;
-		assert protectionWidth <= width;
-		toDisplay.clear();
-		final IMessages msgs = game.getMessages();
-		toDisplay.append(msgs.presentEffectKind(EffectKind.PROTECTION, false));
-		final HColorCenter<Color> hcc = game.getColorCenter();
-		final Color pfg = hcc.get(EffectKind.PROTECTION.toColor(1, EffectColorClient.STATUS_PANEL_BAR_LEFT));
-		putBar(batch, x + untouchedWidth, y, pfg, pfg, absorb, absorb, false, toDisplay, protectionWidth);
-		return protectionWidth;
-	}
-
-	/** @return Whether an effect was shown */
-	private boolean addEffects(IAnimate ae) {
-		final HColorCenter<Color> hcc = game.getColorCenter();
-		effects.clear();
-
-		final Color white = hcc.getWhite();
-		final IMessages msgs = game.getMessages();
-
-		if (!ae.isPlayer()) {
-			final AI ai = ae.getAI();
-			if (ai != null && ai.getState() == AIState.SLEEPING)
-				addEffect(msgs.sleeping(), null);
-		}
-
-		if (0 < ae.getMonsterKind().getRegeneration()) {
-			addEffect(msgs.regenerates(), null);
-		}
-
-		switch (ae.getTeam()) {
-		case PLAYER:
-			return false;
-		case MONSTERS:
-			break;
-		case NEUTRAL:
-			addEffect(msgs.neutral(), hcc.getNeutral());
-			break;
-		case PLAYER_ALLIES:
-			addEffect(msgs.ally(), hcc.getWhite());
-			break;
-		}
-
-		final Attributes attrs = ae.getAttributes();
-		if (attrs != null) {
-			for (EffectKind tek : EffectKind.values()) {
-				final int level = attrs.getLevel(tek);
-				/* 'false', coz we're sure it's a monster (see return from switch above) */
-				if (0 < level && shouldShowEffect(tek, false)) {
-					final IColor textColor = getEffectColor(ae, tek);
-					addEffect(getEffectText(ae, tek), textColor == null ? null : hcc.get(textColor));
-				}
-			}
-		}
-
-		if (effects.isEmpty())
-			return false;
-		else {
-			toDisplay.append(" (", white);
-			toDisplay.append(effects);
-			toDisplay.append(")", white);
-			return true;
-		}
-	}
-
-	private void addEffect(String text, /* @Nullable */ Color color) {
-		if (!effects.isEmpty())
-			effects.append(", ", null);
-		effects.append(text, color);
-	}
-
-	/**
-	 * @param fg
-	 *            The left color, may be ignored because of stone heart
-	 * @param bg
-	 *            The right color, may be ignored because of stone heart
-	 * @param healthOrLifeOrStoneHeart
-	 *            true for health, false for life, null for stone heart
-	 */
-	private void animateHealthOrLifePotion(Batch batch, IAnimate ae, float x, float y, float width_, Color fg, Color bg,
-			float percent, int lowHP, int highHP, Boolean healthOrLifeOrStoneHeart) {
-		final float protectionWidth = drawProtection(batch, ae, x, y, width_, highHP);
-		assert protectionWidth <= width_;
-		final float width = width_ - protectionWidth;
-
-		final float diff = highHP - lowHP;
-		assert 0 <= diff;
-		// This is the limit between the left and the right part
-		final float curHealthLimit = lowHP + (diff * percent);
-		assert curHealthLimit <= highHP;
-		final float leftWidth;
-		if (healthOrLifeOrStoneHeart != null && healthOrLifeOrStoneHeart.booleanValue()) {
-			/* life or stone heart */
-			final float fullHP = ae.getFullHealth();
-			leftWidth = width * (curHealthLimit / fullHP);
-		} else {
-			/* health */
-			final float leftWidthBase = width * (((float) lowHP) / ((float) highHP));
-			final float rightWidthBase = width - leftWidthBase;
-			leftWidth = leftWidthBase + (rightWidthBase * percent);
-			assert leftWidth <= width;
-		}
-		/* Left part (growing one) */
-		final float barRectangleHeight = getBarRectangleHeight();
-		final HColorCenter<Color> hcc = game.getColorCenter();
-		final boolean hasStoneHeart = Animates.drankStoneHeart(ae);
-		GDXUtils.drawRectangle(batch, texture, hasStoneHeart ? hcc.get(Colors.STONE_HEART) : fg, x, y, leftWidth,
-				barRectangleHeight);
-		/* Right part (shrinking one) */
-		if (leftWidth < width) {
-			final Color rectColor;
-			if (healthOrLifeOrStoneHeart == null || hasStoneHeart)
-				/* Stone heart or health while a potion of stone heart has been drunk already */
-				rectColor = hcc.get(Colors.STONE_HEART_DARKER);
-			else if (healthOrLifeOrStoneHeart.booleanValue())
-				/* Health */
-				rectColor = bg;
-			else
-				/* Life */
-				rectColor = game.getColorCenter().get(Potion.LIFE.getIColor());
-			/* Right part (shrinking one) */
-			GDXUtils.drawRectangle(batch, texture, rectColor, x + leftWidth, y, width - leftWidth, barRectangleHeight);
-		}
-		prepareDisplayOfAnimateText(ae);
-		drawText(batch, x, y, width, toDisplay, Align.center);
-	}
-
-	private void animateVampirism(Batch batch, IAnimate ae, float x, float y, float width_, Color fg, Color bg,
-			float percent, int lowHP, int highHP, int fullHP) {
-		final float protectionWidth = drawProtection(batch, ae, x, y, width_, highHP);
-		assert protectionWidth <= width_;
-		final float width = width_ - protectionWidth;
-		assert lowHP <= highHP;
-
-		final float perPoint = width / fullHP;
-		final float growing = percent * (highHP - lowHP);
-		final float leftWidth = (lowHP + growing) * perPoint;
-		final float rightWidth = width - leftWidth;
-		final float barRectangleHeight = getBarRectangleHeight();
-		GDXUtils.drawRectangle(batch, texture, fg, x, y, leftWidth, barRectangleHeight);
-		GDXUtils.drawRectangle(batch, texture, bg, x + leftWidth, y, rightWidth, barRectangleHeight);
-
-		prepareDisplayOfAnimateText(ae);
-		drawText(batch, x, y, width, toDisplay, Align.center);
-	}
-
-	private void putBar(Batch batch, float x, float y, Color fg, Color bg, float current, float full, boolean showTile,
-			/* @Nullable */ IColoredString<Color> display, float width) {
-		putBarBG(batch, x, y, fg, bg, current, full, width);
-		final float textx;
-		final float textwidth;
-		if (showTile) {
-			assert !tileStack.isEmpty();
-			final PixelsMapBackend backend = (PixelsMapBackend) game.getMapBackend();
-			final SizeManager sizeManager = game.getSizeManager();
-			final boolean someText = !toDisplay.isEmpty();
-			final float tilex;
-			final int halfCellWidth = sizeManager.cellPixelsWidth / 2;
-			if (someText)
-				tilex = x + halfCellWidth;
-			else
-				tilex = x + (width / 2) - halfCellWidth;
-			backend.drawTile(batch, tileStack.getLast(), null, tilex, y);
-			textx = x + sizeManager.cellPixelsWidth;
-			textwidth = width - sizeManager.cellPixelsWidth;
-		} else {
-			textx = x;
-			textwidth = width;
-		}
-		if (display != null)
-			drawText(batch, textx, y, textwidth, display, Align.center);
-	}
-
-	/**
-	 * @param x
-	 *            The x-position to start.
-	 * @param y
-	 *            The y-position.
-	 * @param fg
-	 * @param bg
-	 *            The background color. Only used if current < full;
-	 * @param current
-	 *            The value of the effect being considered, now.
-	 * @param full
-	 *            The maximum that {@code current} could be.
-	 * @param width
-	 *            The number of pixels that the bar should span.
-	 */
-	private void putBarBG(Batch batch, float x, float y, Color fg, Color bg, float current, float full, float width) {
-		final float barHeight = getBarRectangleHeight();
-
-		/* foreground color (left) */
-		GDXUtils.drawRectangle(batch, texture, fg, x, y, width, barHeight);
-
-		assert current <= full;
-
-		if (current < full) {
-			final float f = width / full;
-			final float fgEnd = f * current;
-			assert fgEnd <= width;
-			if (fgEnd < width) {
-				/* Background (right) */
-				GDXUtils.drawRectangle(batch, texture, bg, x + fgEnd + 1, y, width - fgEnd, barHeight);
-			}
-		}
-	}
-
-	/**
-	 * @param batch
-	 * @param x
-	 *            Where to draw
-	 * @param y
-	 *            Where to draw
-	 * @param width
-	 *            Available width to draw
-	 * @param string
-	 *            What to draw
-	 */
-	private void drawText(Batch batch, float x, float y, float width, IColoredString<Color> string, int align) {
 		final int cellHeight = game.getSizeManager().cellPixelsHeight;
-		final GlyphLayout glyph = Pools.obtain(GlyphLayout.class);
-		final String sent = string.presentWithMarkup(markup);
-		glyph.setText(font, sent, 0, sent.length(),
-				/* For markupless parts of 'string' */game.getColorCenter().getWhite(), width, align,
-				/* do not wrap */ false, "…");
-		final float finaly = y + cellHeight - font.getDescent();
-		// System.out.println("Drawing " + string + " at " + x + "," + finaly);
-		font.draw(batch, glyph, x, finaly);
-		Pools.free(glyph);
-	}
+		GDXUtils.drawRectangle(batch, texture, hcc.getBlack(), x, y, width, cellHeight);
 
-	private String getEffectText(IAnimate animate, EffectKind tek) {
-		final IMessages msgs = game.getMessages();
-		switch (tek) {
-		case POISONED:
-			if (Animates.isPoisonedToDeath(animate))
-				return msgs.poisonedToDeath();
-			//$FALL-THROUGH$
-		case AIMING:
-		case BLOOD_LUST:
-		case DASH_COOLDOWN:
-		case FURY:
-		case HATCHING:
-		case LAYING_EGG:
-		case MANY_COLORS:
-		case MASTER_OF_RATS_POISONOUS:
-		case MONOCHROMATISM:
-		case NEGATED:
-		case ON_FIRE:
-		case PARALYSIS:
-		case PERMANENTLY_TELEPATHIC:
-		case POISON_IMMUNE:
-		case PROTECTION:
-		case RELOADING:
-		case SLOWNESS:
-		case SPECIAL_ATTACK_COOLDOWN:
-		case STONE_HEART:
-		case TELEPATHY:
-		case TOTEM_FURY:
-		case TOTEM_HASTE:
-		case TOTEM_REGENERATION:
-		case TOTEM_SLOWNESS:
-		case TOTEM_TOUGHNESS:
-			/* The default */
-			return msgs.presentEffectKind(tek, true);
-		}
-		throw Exceptions.newUnmatchedISE(tek);
-	}
-
-	private /* @Nullable */ IColor getEffectColor(IAnimate animate, EffectKind tek) {
-		switch (tek) {
-		case POISONED:
-			if (Animates.isPoisonedToDeath(animate) && animate.isPlayer())
-				return com.hgames.lib.color.Colors.RED;
-			//$FALL-THROUGH$
-		case AIMING:
-		case BLOOD_LUST:
-		case DASH_COOLDOWN:
-		case FURY:
-		case HATCHING:
-		case LAYING_EGG:
-		case MANY_COLORS:
-		case MASTER_OF_RATS_POISONOUS:
-		case MONOCHROMATISM:
-		case NEGATED:
-		case ON_FIRE:
-		case PARALYSIS:
-		case PERMANENTLY_TELEPATHIC:
-		case POISON_IMMUNE:
-		case PROTECTION:
-		case RELOADING:
-		case SLOWNESS:
-		case SPECIAL_ATTACK_COOLDOWN:
-		case STONE_HEART:
-		case TELEPATHY:
-		case TOTEM_FURY:
-		case TOTEM_HASTE:
-		case TOTEM_REGENERATION:
-		case TOTEM_SLOWNESS:
-		case TOTEM_TOUGHNESS:
-			/* The default */
-			return tek.toColor(1, animate.isPlayer() ? EffectColorClient.STATUS_PANEL_BAR_TEXT_PLAYER
-					: EffectColorClient.STATUS_PANEL_BAR_TEXT_MONSTER);
-		}
-		throw Exceptions.newUnmatchedISE(tek);
+		final boolean ascii = game.isBackendAsciiOrPixels();
+		if (!ascii)
+			tileMachine.pushItem(item);
+		final IColoredString<Color> display = game.getItemPresenter().present(item, 1, ascii);
+		genericPut(batch, null, x, y, width, display, highlight);
 	}
 
 	/**
-	 * @param animate
-	 * @return The first action concerning {@code animate} that concerns its health
-	 *         bar. Returning only the first one is correct, because there should
-	 *         never be more than 1 such action.
+	 * @param x
+	 *            In pixels
+	 * @param y
+	 *            In pixels
 	 */
-	private /* @Nullable */ SPBarAction getHealtBarAnimation(IAnimate animate) {
-		if (animate == null) {
-			assert false;
-			return null;
-		}
-		final Array<Action> actions = getActions();
-		if (actions == null)
-			return null;
-		for (int i = 0; i < actions.size; i++) {
-			final Action action = actions.get(i);
-			if (action instanceof SPBarAction) {
-				final SPBarAction spba = (SPBarAction) action;
-				if (animate.equals(spba.animation.getAnimate()))
-					return spba;
-			}
-		}
-		return null;
+	private boolean putPlayerEffect(Batch batch, IAnimate animate, EffectKind tek, float x, float y, float remaining,
+			float duration, float width) {
+		if (!shouldShowEffect(tek, true))
+			return false;
+		final IColor light = tek.toColor(1, EffectColorClient.STATUS_PANEL_BAR_LEFT);
+		final IColor heavy = tek.toColor(1, EffectColorClient.STATUS_PANEL_BAR_RIGHT);
+		// final IColor light = ImmutableIColor.setAlpha(tek.toColor(1), 255);
+		// final IColor heavy = ImmutableIColor.blackify(light, 50);
+		final HColorCenter<Color> hcc = game.getColorCenter();
+		final Color fg = hcc.get(light);
+		final Color bg = hcc.get(heavy);
+		toDisplay.clear();
+		final /* @Nullable */ IColor textColor = getEffectColor(animate, tek);
+		toDisplay.append(getEffectText(animate, tek), textColor == null ? null : hcc.get(textColor));
+		putBar(batch, x, y, fg, bg, remaining, duration, false, toDisplay, width);
+		return true;
 	}
 
-	private boolean isHighlighted(InRightPartElement elem) {
-		if (elem == null)
-			return false;
-		if (externalHighlights == null || externalHighlights.isEmpty())
-			return false;
-		switch (elem.getRightPartKind()) {
-		case ALTAR:
-		case CHEST:
-		case FORGE:
-		case ANIMATE_ELEMENT:
-		case ITEM:
-		case STAIR:
-		case STATUE:
-		case TEXT_NOTE:
-			return externalHighlights.contains(elem);
-		case BARREL: {
-			final BarrelRPE brpe = (BarrelRPE) elem;
-			final int sz = externalHighlights.size();
-			for (int i = 0; i < sz; i++) {
-				final InRightPartElement hl = externalHighlights.get(i);
-				if (hl.getRightPartKind() != InRightPartElement.RightPartKind.BARREL)
-					continue;
-				final BarrelRPE hlBarrel = (BarrelRPE) hl;
-				if (hlBarrel.coord.equals(brpe.coord))
-					return true;
-			}
-			return false;
-		}
-		case DOOR: {
-			final DoorRPE drpe = (DoorRPE) elem;
-			final int sz = externalHighlights.size();
-			for (int i = 0; i < sz; i++) {
-				final InRightPartElement hl = externalHighlights.get(i);
-				if (hl.getRightPartKind() != InRightPartElement.RightPartKind.DOOR)
-					continue;
-				final DoorRPE hlDoor = (DoorRPE) hl;
-				if (hlDoor.door.equals(drpe.door))
-					return true;
-			}
-			return false;
-		}
-		case BOOKSHELF:
-		case ITEM_ON_RACK:
-			final Item item = ((ItemOnWall) elem).getItem();
-			if (item != null)
-				return externalHighlights.contains(item);
-			else if (elem.getRightPartKind() == RightPartKind.BOOKSHELF) {
-				final Bookshelf bs = (Bookshelf) elem;
-				return externalHighlights.contains(bs);
-			}
-			/* else do nothing */
-			return false;
-		}
-		throw Utils.newUnmatchedISE(elem.getRightPartKind());
-	}
-
-	private float getBarRectangleHeight() {
-		return game.getSizeManager().cellPixelsHeight;
+	private void putSymOrTileAndText(Batch batch, char sym, Color symColor, String text, Color textColor, float x,
+			float y, float width, boolean highlight) {
+		toDisplay.clear();
+		if (game.isBackendAsciiOrPixels())
+			toDisplay.append(sym, symColor);
+		toDisplay.append(' ', null);
+		toDisplay.append(text, textColor);
+		genericPut(batch, null, x, y, width, toDisplay, highlight);
 	}
 
 	/**
