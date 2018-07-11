@@ -134,29 +134,4 @@ public final class DMTitle extends SkeletalHTitle<IntegerLevelIdentifier>
 	public boolean isStrictlyBefore(IntegerLevelIdentifier levelID1, IntegerLevelIdentifier levelID2) {
 		return levelID1.getDepth().intValue() < levelID2.getDepth().intValue();
 	}
-
-	@Override
-	public boolean showsInventoryBar() {
-		return true;
-	}
-
-	@Override
-	public boolean showsPermanentInventoryPanel() {
-		return false;
-	}
-
-	@Override
-	public boolean useBriefMessages() {
-		return true;
-	}
-
-	@Override
-	public boolean useRust() {
-		return true;
-	}
-
-	@Override
-	public boolean useVerticalStatusPanel() {
-		return true;
-	}
 }

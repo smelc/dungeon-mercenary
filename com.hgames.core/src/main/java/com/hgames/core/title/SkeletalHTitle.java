@@ -1,5 +1,6 @@
 package com.hgames.core.title;
 
+import com.hgames.core.Global;
 import com.hgames.rhogue.level.ILevelIdentifier;
 import com.hgames.rhogue.title.SkeletalTitle;
 
@@ -22,6 +23,31 @@ public abstract class SkeletalHTitle<I extends ILevelIdentifier> extends Skeleta
 	public final boolean useClasses() {
 		// Because classes descriptions is unavailable in BriefMessages
 		return !useBriefMessages();
+	}
+
+	@Override
+	public final boolean showsInventoryBar() {
+		return !showsPermanentInventoryPanel();
+	}
+
+	@Override
+	public final boolean showsPermanentInventoryPanel() {
+		return !Global.PIXELS;
+	}
+
+	@Override
+	public final boolean useBriefMessages() {
+		return Global.PIXELS;
+	}
+
+	@Override
+	public final boolean useRust() {
+		return !Global.PIXELS;
+	}
+
+	@Override
+	public final boolean useVerticalStatusPanel() {
+		return Global.PIXELS;
 	}
 
 }

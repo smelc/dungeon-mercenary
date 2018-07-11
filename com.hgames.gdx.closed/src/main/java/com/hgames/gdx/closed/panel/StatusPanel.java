@@ -104,6 +104,7 @@ public class StatusPanel extends Actor implements IStatusPanel {
 	protected final GDXGame<?> game;
 	protected final IAnimate player;
 
+	/** The elements to draw, besides the player */
 	protected /* @Nullable */ List<? extends InRightPartElement> rightPart;
 
 	protected final Texture texture;
@@ -191,8 +192,52 @@ public class StatusPanel extends Actor implements IStatusPanel {
 	@Override
 	public void draw(Batch batch, float parentAlpha) {
 		clearColumns();
-		drawPlayerPart(batch);
-		drawRightPart(batch);
+		if (vertical) {
+			final SizeManager szm = game.getSizeManager();
+			final List<IAnimate> players = game.getPlayerService().getPlayers(false);
+			final int nbp = players.size();
+			float y = getStartingY();
+			final float width = getWidth();
+			for (int i = 0; i < nbp && 0 < y; i++) {
+				final IAnimate animate = players.get(i);
+				final int put = drawAnimate(batch, animate, width, y);
+				y -= put * szm.cellPixelsHeight;
+				/* Leave a space before next animate */
+				y -= 0 < put ? 1 : 0;
+			}
+			if (rightPart != null) {
+				final int rpsz = rightPart.size();
+				for (int i = 0; i < rpsz && 0 < y; i++) {
+					final InRightPartElement rpe = rightPart.get(i);
+					switch (rpe.getRightPartKind()) {
+					case ANIMATE_ELEMENT:
+						final IAnimate animate = (IAnimate) rpe;
+						final int put = drawAnimate(batch, animate, width, y);
+						y -= put * szm.cellPixelsHeight;
+						/* Leave a space before next animate */
+						y -= 0 < put ? 1 : 0;
+						continue;
+					case ALTAR:
+					case BARREL:
+					case BOOKSHELF:
+					case CHEST:
+					case DOOR:
+					case FORGE:
+					case ITEM:
+					case ITEM_ON_RACK:
+					case STAIR:
+					case STATUE:
+					case TEXT_NOTE:
+						continue;
+					}
+					throw Exceptions.newUnmatchedISE(rpe.getRightPartKind());
+				}
+
+			}
+		} else {
+			drawAnimate(batch, player, getPlayerPartWidthWhenHorizontal(), getStartingY());
+			drawRightPart(batch);
+		}
 	}
 
 	@Override
@@ -260,36 +305,47 @@ public class StatusPanel extends Actor implements IStatusPanel {
 			private boolean mouseMoved0(float x, float y) {
 				if (columns.isEmpty())
 					return false;
-				final float playerPartWidth = getPlayerPartWidth();
-				final boolean inPlayerPart = x < playerPartWidth;
-				final int chosenColumn;
-				if (inPlayerPart)
-					/* Valid access by 'isEmpty' test above */
-					chosenColumn = 0;
-				else {
-					float x_ = x - playerPartWidth;
-					assert 0 <= x_;
-					final int marginBetweenParts = getMarginBetweenParts();
-					if (x_ < marginBetweenParts)
-						/* In the margin between the parts */
+				final List<InRightPartElement> column;
+				if (vertical) {
+					if (columns.isEmpty())
 						return false;
-					x_ -= marginBetweenParts;
-					assert 0 <= x_;
-					final int nbRightPartColumns = columns.size() - 1;
-					if (nbRightPartColumns == 0)
+					column = columns.get(0);
+				} else {
+					final float playerPartWidth = getPlayerPartWidthWhenHorizontal();
+					final boolean inPlayerPart = x < playerPartWidth;
+					final int chosenColumn;
+					if (inPlayerPart)
+						/* Valid access by 'isEmpty' test above */
+						chosenColumn = 0;
+					else {
+						float x_ = x - playerPartWidth;
+						assert 0 <= x_;
+						final int marginBetweenParts = getMarginBetweenParts();
+						if (x_ < marginBetweenParts)
+							/* In the margin between the parts */
+							return false;
+						x_ -= marginBetweenParts;
+						assert 0 <= x_;
+						final int nbRightPartColumns = columns.size() - 1;
+						if (nbRightPartColumns == 0)
+							return false;
+						final float rightPartWidth = getRightPartWidthWhenHorizontal();
+						final float columnWidth = rightPartWidth / nbRightPartColumns;
+						chosenColumn = MathUtils.floor(x_ / columnWidth) + 1;
+					}
+					assert 0 <= chosenColumn;
+					if (columns.size() <= chosenColumn)
 						return false;
-					final float rightPartWidth = getRightPartWidth();
-					final float columnWidth = rightPartWidth / nbRightPartColumns;
-					chosenColumn = MathUtils.floor(x_ / columnWidth) + 1;
+					column = columns.get(chosenColumn);
 				}
-				assert 0 <= chosenColumn;
-				if (columns.size() <= chosenColumn)
-					return false;
-				final List<InRightPartElement> column = columns.get(chosenColumn);
 				if (column == null)
 					return false;
+				// FIXME CH Do stuff differently when #vertical holds. Fix about taking
+				// into accounts margins (use pooled Map<IAnimate, Vector2> to keep
+				// the heights ?)
 				/* Because our columns are ordered from top to bottom */
 				final float y_ = StatusPanel.this.getHeight() - y;
+				System.out.println("y_ " + y_);
 				if (y_ < 0) {
 					assert false;
 					return false;
@@ -299,10 +355,12 @@ public class StatusPanel extends Actor implements IStatusPanel {
 					assert false;
 					return false;
 				}
+				System.out.println("idx " + idx);
 				if (column.size() <= idx)
 					return false;
 				final InRightPartElement element = column.get(idx);
 				final boolean update = element != internalHighlight;
+				System.out.println("updating internalHighlight");
 				internalHighlight = element;
 				if (update)
 					update();
@@ -506,28 +564,32 @@ public class StatusPanel extends Actor implements IStatusPanel {
 		GDXUtils.drawRectangle(batch, texture, white, x + width - margin, y, margin, barHeight);
 	}
 
-	private void drawPlayerPart(Batch batch) {
-		final float width = getPlayerPartWidth();
+	/** @return The number of lines put in this call */
+	private int drawAnimate(Batch batch, IAnimate animate, float width, final float y_) {
 		if (width == 0)
 			/* Defense */
-			return;
+			return 0;
+
 		final List<InRightPartElement> column = getClearColumn(0);
 		assert column.isEmpty();
 		final int cellHeight = game.getSizeManager().cellPixelsHeight;
-		float y = getStartingY();
 		final float x = getX();
-		column.add(player);
-		putHealthBar(batch, player, x, y, width, isHighlighted(player));
+		column.add(animate);
+		float y = y_;
+		putHealthBar(batch, animate, x, y, width, isHighlighted(animate));
 		y -= cellHeight;
 
+		int put = 1;
+
 		if (cellsHeight == 1)
-			return;
+			return put;
 
-		final Attributes attrs = player.getAttributes();
+		final Attributes attrs = animate.getAttributes();
+		if (attrs == null)
+			return put;
 
-		int put = 0;
 		outer: for (EffectKind tek : EffectKind.values()) {
-			if (cellsHeight <= put + 1 || y < 0) // Checked below too
+			if (cellsHeight < put + 1 || y < 0) // Checked below too
 				break;
 			final HEffect heffect = attrs.getEffect(tek);
 			if (heffect == null)
@@ -535,10 +597,10 @@ public class StatusPanel extends Actor implements IStatusPanel {
 
 			switch (tek.getCategory()) {
 			case CONTEXTUAL: {
-				final boolean done = putPlayerEffect(batch, player, tek, x, y, 1f, 1f, width);
+				final boolean done = putAnimateEffect(batch, animate, tek, x, y, 1f, 1f, width);
 				if (done) {
 					y -= cellHeight;
-					column.add(player);
+					column.add(animate);
 					put++;
 				}
 				continue;
@@ -550,11 +612,11 @@ public class StatusPanel extends Actor implements IStatusPanel {
 				}
 				final Effect effect = (Effect) heffect;
 				for (Pair<Integer, Integer> pair : effect.getInProgress()) {
-					final boolean done = putPlayerEffect(batch, player, tek, x, y, pair.fst.floatValue(),
+					final boolean done = putAnimateEffect(batch, animate, tek, x, y, pair.fst.floatValue(),
 							pair.snd.floatValue(), width);
 					if (done) {
 						y -= cellHeight;
-						column.add(player);
+						column.add(animate);
 						put++;
 						if (cellsHeight <= put + 1 || y < 0) // Checked above too
 							break outer;
@@ -567,6 +629,8 @@ public class StatusPanel extends Actor implements IStatusPanel {
 			}
 			throw Exceptions.newUnmatchedISE(tek.getCategory());
 		}
+
+		return put;
 	}
 
 	/**
@@ -604,8 +668,8 @@ public class StatusPanel extends Actor implements IStatusPanel {
 		final int nb = rightPart.size();
 
 		int currentNumberOfColums;
-		final int minColumnWidth = getMinimumColumnWidth();
-		final float rightPartWidth = getRightPartWidth();
+		final int minColumnWidth = getMinimumColumnWidthWhenHorizontal();
+		final float rightPartWidth = getRightPartWidthWhenHorizontal();
 		float columnWidth;
 
 		if (nb <= cellsHeight || rightPartWidth <= minColumnWidth) {
@@ -631,8 +695,8 @@ public class StatusPanel extends Actor implements IStatusPanel {
 
 		int j = 0;
 		int ci = 1;
-		float x = getX() + getPlayerPartWidth() + getMarginBetweenParts();
-		final float lastPossibleX = getX() + getWidth() - getMinimumColumnWidth();
+		float x = getX() + getPlayerPartWidthWhenHorizontal() + getMarginBetweenParts();
+		final float lastPossibleX = getX() + getWidth() - getMinimumColumnWidthWhenHorizontal();
 		final int marginBetweenColumns = getMarginBetweenColumns();
 		for (int i = 0; i < currentNumberOfColums && j < nb && x <= lastPossibleX; i++) {
 			putElementsVertically(batch, x, columnWidth, rightPart, j, Math.min(j + cellsHeight, nb),
@@ -827,26 +891,33 @@ public class StatusPanel extends Actor implements IStatusPanel {
 	private int getMarginBetweenColumns() {
 		return 1;
 	}
+
 	private int getMarginBetweenParts() {
 		return Math.max(getMarginBetweenColumns() * 2, game.getSizeManager().cellPixelsWidth / 2);
 	}
 
 	private int getMaximumNumberOfColumns() {
-		final float rightPartWidth = getRightPartWidth();
-		final int minColumnWidth = getMinimumColumnWidth();
-		int result = MathUtils.floor(rightPartWidth / minColumnWidth);
-		while (0 <= result && rightPartWidth < getRequiredSpaceForColumns(result)) {
-			result--;
+		if (vertical)
+			return 1;
+		else {
+			final float rightPartWidth = getRightPartWidthWhenHorizontal();
+			final int minColumnWidth = getMinimumColumnWidthWhenHorizontal();
+			int result = MathUtils.floor(rightPartWidth / minColumnWidth);
+			while (0 <= result && rightPartWidth < getRequiredSpaceForColumns(result)) {
+				result--;
+			}
+			/* Defense */
+			return Math.max(0, result);
 		}
-		/* Defense */
-		return Math.max(0, result);
 	}
 
-	private int getMinimumColumnWidth() {
+	private int getMinimumColumnWidthWhenHorizontal() {
+		assert !vertical;
 		return game.getSizeManager().cellPixelsWidth * 3;
 	}
 
-	private float getPlayerPartWidth() {
+	private float getPlayerPartWidthWhenHorizontal() {
+		assert !vertical;
 		return getWidth() / 3;
 	}
 
@@ -856,16 +927,17 @@ public class StatusPanel extends Actor implements IStatusPanel {
 		if (nbOfColumns == 0)
 			return 0;
 		else if (nbOfColumns == 1) {
-			return getRightPartWidth();
+			return getRightPartWidthWhenHorizontal();
 		} else {
-			final int min = getMinimumColumnWidth();
+			final int min = getMinimumColumnWidthWhenHorizontal();
 			return (min * nbOfColumns) + ((nbOfColumns - 1) * getMarginBetweenColumns());
 		}
 	}
 
-	private float getRightPartWidth() {
+	private float getRightPartWidthWhenHorizontal() {
+		assert !vertical;
 		/* Math.max is a defense */
-		return Math.max(0, getWidth() - (getMarginBetweenParts() + getPlayerPartWidth()));
+		return Math.max(0, getWidth() - (getMarginBetweenParts() + getPlayerPartWidthWhenHorizontal()));
 	}
 
 	private float getStartingY() {
@@ -1284,9 +1356,9 @@ public class StatusPanel extends Actor implements IStatusPanel {
 	 * @param y
 	 *            In pixels
 	 */
-	private boolean putPlayerEffect(Batch batch, IAnimate animate, EffectKind tek, float x, float y, float remaining,
+	private boolean putAnimateEffect(Batch batch, IAnimate animate, EffectKind tek, float x, float y, float remaining,
 			float duration, float width) {
-		if (!shouldShowEffect(tek, true))
+		if (!shouldShowEffect(tek, animate.isPlayer()))
 			return false;
 		final IColor light = tek.toColor(1, EffectColorClient.STATUS_PANEL_BAR_LEFT);
 		final IColor heavy = tek.toColor(1, EffectColorClient.STATUS_PANEL_BAR_RIGHT);
