@@ -94,7 +94,7 @@ public final class PixelsLayersDrawer<T> extends AbstractLayersDrawer<T> {
 
 	@Override
 	protected void setCell(int x, int y, IMapCell mc, boolean visible, boolean telepathyVisible, boolean awareVisible,
-			boolean corpseVisible) {
+			boolean corpseVisible, boolean highlightIsOnButNotOnThisCell) {
 		ensureLayers();
 		TileStack stack = layers[x][y];
 		if (stack == null) {
@@ -107,7 +107,7 @@ public final class PixelsLayersDrawer<T> extends AbstractLayersDrawer<T> {
 		cellDrawingConfiguration.setFogOfWar(fogOfWar);
 		mc.pushTiles(tileMachine, cellDrawingConfiguration);
 		assert !stack.contains(Tile.FOW);
-		if (fogOfWar)
+		if (fogOfWar || highlightIsOnButNotOnThisCell)
 			stack.push(Tile.FOW);
 		assert isValidStack(stack);
 	}

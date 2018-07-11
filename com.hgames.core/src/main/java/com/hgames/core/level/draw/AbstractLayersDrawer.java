@@ -304,7 +304,10 @@ public abstract class AbstractLayersDrawer<T> implements ILayersDrawer<T> {
 						/* The background color */
 						setBackground(x, y, level.backgroundColors[mapx][mapy]);
 					} else {
-						setCell(x, y, mc, visible, telepathyVisible, awareVisible, corpseVisible);
+						final boolean highlightIsOnButNotOnThisCell = opts.highlight != null
+								&& !(opts.highlight.x == mapx && opts.highlight.y == mapy);
+						setCell(x, y, mc, visible, telepathyVisible, awareVisible, corpseVisible,
+								highlightIsOnButNotOnThisCell);
 					}
 					if (!omniscient && visible || known || telepathyVisible) {
 						final boolean beforehand = stackedElements[mapx][mapy].recordSeenByPlayer();
@@ -393,9 +396,10 @@ public abstract class AbstractLayersDrawer<T> implements ILayersDrawer<T> {
 	 * @param telepathyVisible
 	 * @param awareVisible
 	 * @param corpseVisible
+	 * @param highlightIsOnButNotOnThisCell
 	 */
 	protected abstract void setCell(int x, int y, IMapCell mc, boolean visible, boolean telepathyVisible,
-			boolean awareVisible, boolean corpseVisible);
+			boolean awareVisible, boolean corpseVisible, boolean highlightIsOnButNotOnThisCell);
 
 	protected abstract void setFow(int x, int y, T t);
 
@@ -409,6 +413,7 @@ public abstract class AbstractLayersDrawer<T> implements ILayersDrawer<T> {
 
 	protected abstract void setSymbol(int x, int y, char sym, T t);
 
+	// Only used for ASCII backend
 	private T chooseFOW(DrawOptions opts, int x, int y, double d) {
 		if (opts.highlight == null) {
 			assert 0 <= d && d <= 1.0;
