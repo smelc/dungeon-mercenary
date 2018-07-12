@@ -98,6 +98,8 @@ public class StatusPanel extends Actor implements IStatusPanel {
 	 * lists). Members of inner lists may be null.
 	 * 
 	 * Inner lists are pooled.
+	 * 
+	 * When {@link #vertical} holds, there are only animates in there.
 	 */
 	protected final List<ArrayList<InRightPartElement>> columns;
 	protected final BitmapFont font;
@@ -131,6 +133,7 @@ public class StatusPanel extends Actor implements IStatusPanel {
 	private final IColoredString<Color> toDisplay = IColoredString.Impl.create();
 
 	private static final float HEALTH_BAR_ANIM_DURATION_SECONDS = 1.5f;
+	private static final int VERTICAL_PIXEL_GAP_BETWEEN_ANIMATES = 1;
 
 	public StatusPanel(GDXGame<?> game, IAnimate player, List<InRightPartElement> externalHighlights) {
 		this.game = game;
@@ -192,6 +195,8 @@ public class StatusPanel extends Actor implements IStatusPanel {
 	@Override
 	public void draw(Batch batch, float parentAlpha) {
 		clearColumns();
+		final List<InRightPartElement> column = getClearColumn(0);
+		assert column.isEmpty();
 		if (vertical) {
 			final SizeManager szm = game.getSizeManager();
 			final List<IAnimate> players = game.getPlayerService().getPlayers(false);
@@ -200,10 +205,10 @@ public class StatusPanel extends Actor implements IStatusPanel {
 			final float width = getWidth();
 			for (int i = 0; i < nbp && 0 < y; i++) {
 				final IAnimate animate = players.get(i);
-				final int put = drawAnimate(batch, animate, width, y);
+				final int put = drawAnimate(batch, column, animate, width, y);
 				y -= put * szm.cellPixelsHeight;
 				/* Leave a space before next animate */
-				y -= 0 < put ? 1 : 0;
+				y -= 0 < put ? VERTICAL_PIXEL_GAP_BETWEEN_ANIMATES : 0;
 			}
 			if (rightPart != null) {
 				final int rpsz = rightPart.size();
@@ -212,7 +217,7 @@ public class StatusPanel extends Actor implements IStatusPanel {
 					switch (rpe.getRightPartKind()) {
 					case ANIMATE_ELEMENT:
 						final IAnimate animate = (IAnimate) rpe;
-						final int put = drawAnimate(batch, animate, width, y);
+						final int put = drawAnimate(batch, column, animate, width, y);
 						y -= put * szm.cellPixelsHeight;
 						/* Leave a space before next animate */
 						y -= 0 < put ? 1 : 0;
@@ -235,7 +240,7 @@ public class StatusPanel extends Actor implements IStatusPanel {
 
 			}
 		} else {
-			drawAnimate(batch, player, getPlayerPartWidthWhenHorizontal(), getStartingY());
+			drawAnimate(batch, column, player, getPlayerPartWidthWhenHorizontal(), getStartingY());
 			drawRightPart(batch);
 		}
 	}
@@ -305,11 +310,49 @@ public class StatusPanel extends Actor implements IStatusPanel {
 			private boolean mouseMoved0(float x, float y) {
 				if (columns.isEmpty())
 					return false;
+				final float y_ = StatusPanel.this.getHeight() - y;
+				if (y_ < 0) {
+					assert false;
+					return false;
+				}
 				final List<InRightPartElement> column;
 				if (vertical) {
 					if (columns.isEmpty())
 						return false;
 					column = columns.get(0);
+					final int csz = column.size();
+					float y__ = y_;
+					IAnimate prev = null;
+					int i = 0;
+					final float barHeight = getBarRectangleHeight();
+					while (0 <= y__ && i < csz) {
+						final InRightPartElement rpe = column.get(i);
+						if (rpe instanceof IAnimate) {
+							final IAnimate animate = (IAnimate) rpe;
+							if (prev == null)
+								prev = animate;
+							else {
+								if (!prev.equals(animate)) {
+									/* skip over a gap */
+									y__ -= VERTICAL_PIXEL_GAP_BETWEEN_ANIMATES;
+									prev = animate;
+									if (y__ < 0)
+										return false;
+								}
+							}
+							if (y__ < barHeight) {
+								/* It's a hit */
+								setHighlight(rpe);
+								return true;
+							}
+							// System.out.println("Skip 1, y: " + y__ + "->" + (y__ - barHeight));
+							/* Continue */
+							y__ -= barHeight;
+							i++;
+						} else
+							Utils.logUnexpectedType(Tags.UI, rpe, IAnimate.class);
+					}
+					return false;
 				} else {
 					final float playerPartWidth = getPlayerPartWidthWhenHorizontal();
 					final boolean inPlayerPart = x < playerPartWidth;
@@ -337,34 +380,26 @@ public class StatusPanel extends Actor implements IStatusPanel {
 					if (columns.size() <= chosenColumn)
 						return false;
 					column = columns.get(chosenColumn);
+					if (column == null)
+						return false;
+					final int idx = MathUtils.floor(y_ / getBarRectangleHeight());
+					if (idx < 0) {
+						assert false;
+						return false;
+					}
+					if (column.size() <= idx)
+						return false;
+					final InRightPartElement element = column.get(idx);
+					setHighlight(element);
+					return true;
 				}
-				if (column == null)
-					return false;
-				// FIXME CH Do stuff differently when #vertical holds. Fix about taking
-				// into accounts margins (use pooled Map<IAnimate, Vector2> to keep
-				// the heights ?)
-				/* Because our columns are ordered from top to bottom */
-				final float y_ = StatusPanel.this.getHeight() - y;
-				System.out.println("y_ " + y_);
-				if (y_ < 0) {
-					assert false;
-					return false;
-				}
-				final int idx = MathUtils.floor(y_ / getBarRectangleHeight());
-				if (idx < 0) {
-					assert false;
-					return false;
-				}
-				System.out.println("idx " + idx);
-				if (column.size() <= idx)
-					return false;
-				final InRightPartElement element = column.get(idx);
+			}
+
+			private void setHighlight(InRightPartElement element) {
 				final boolean update = element != internalHighlight;
-				System.out.println("updating internalHighlight");
 				internalHighlight = element;
 				if (update)
 					update();
-				return true;
 			}
 
 			private void touch(boolean downOrUp, InputEvent event, float gdxx, float gdxy, int pointer, int button) {
@@ -565,13 +600,11 @@ public class StatusPanel extends Actor implements IStatusPanel {
 	}
 
 	/** @return The number of lines put in this call */
-	private int drawAnimate(Batch batch, IAnimate animate, float width, final float y_) {
+	private int drawAnimate(Batch batch, List<InRightPartElement> column, IAnimate animate, float width,
+			final float y_) {
 		if (width == 0)
 			/* Defense */
 			return 0;
-
-		final List<InRightPartElement> column = getClearColumn(0);
-		assert column.isEmpty();
 		final int cellHeight = game.getSizeManager().cellPixelsHeight;
 		final float x = getX();
 		column.add(animate);
