@@ -132,8 +132,9 @@ public class StatusPanel extends Actor implements IStatusPanel {
 	/** A shared buffer */
 	private final IColoredString<Color> toDisplay = IColoredString.Impl.create();
 
+	private final int verticalPixelsGapBetweenAnimates;
+
 	private static final float HEALTH_BAR_ANIM_DURATION_SECONDS = 1.5f;
-	private static final int VERTICAL_PIXEL_GAP_BETWEEN_ANIMATES = 1;
 
 	public StatusPanel(GDXGame<?> game, IAnimate player, List<InRightPartElement> externalHighlights) {
 		this.game = game;
@@ -174,10 +175,12 @@ public class StatusPanel extends Actor implements IStatusPanel {
 
 		this.cellsWidth = szm.statusPanelHorizontalCells;
 		this.cellsHeight = szm.statusPanelVerticalCells;
+		this.verticalPixelsGapBetweenAnimates = szm.cellPixelsHeight / 10;
 
 		setSize(cellsWidth * szm.cellPixelsWidth, cellsHeight * szm.cellPixelsHeight);
 
-		this.font = game.getPanelBuilder().serifFontForCellSize(szm.cellPixelsWidth);
+		this.font = game.getPanelBuilder().getFontSafely(false, szm.cellPixelsWidth / (vertical ? 2 : 1));
+		this.font.getData().markupEnabled |= true;
 		this.texture = GDXUtils.createTexture(null);
 	}
 
@@ -208,7 +211,7 @@ public class StatusPanel extends Actor implements IStatusPanel {
 				final int put = drawAnimate(batch, column, animate, width, y);
 				y -= put * szm.cellPixelsHeight;
 				/* Leave a space before next animate */
-				y -= 0 < put ? VERTICAL_PIXEL_GAP_BETWEEN_ANIMATES : 0;
+				y -= 0 < put ? verticalPixelsGapBetweenAnimates : 0;
 			}
 			if (rightPart != null) {
 				final int rpsz = rightPart.size();
@@ -220,7 +223,7 @@ public class StatusPanel extends Actor implements IStatusPanel {
 						final int put = drawAnimate(batch, column, animate, width, y);
 						y -= put * szm.cellPixelsHeight;
 						/* Leave a space before next animate */
-						y -= 0 < put ? 1 : 0;
+						y -= 0 < put ? verticalPixelsGapBetweenAnimates : 0;
 						continue;
 					case ALTAR:
 					case BARREL:
@@ -334,7 +337,7 @@ public class StatusPanel extends Actor implements IStatusPanel {
 							else {
 								if (!prev.equals(animate)) {
 									/* skip over a gap */
-									y__ -= VERTICAL_PIXEL_GAP_BETWEEN_ANIMATES;
+									y__ -= verticalPixelsGapBetweenAnimates;
 									prev = animate;
 									if (y__ < 0)
 										return false;
@@ -457,13 +460,19 @@ public class StatusPanel extends Actor implements IStatusPanel {
 		final Color white = hcc.getWhite();
 		final IMessages msgs = game.getMessages();
 
+		/* Permanent effects */
+
 		if (!ae.isPlayer()) {
 			final AI ai = ae.getAI();
 			if (ai != null && ai.getState() == AIState.SLEEPING)
 				addEffect(msgs.sleeping(), null);
 		}
 
-		if (0 < ae.getMonsterKind().getRegeneration()) {
+		if (0 < ae.getMonsterKind().getRegeneration() && !vertical) {
+			/*
+			 * Not showing when vertical, coz takes too much space and written in
+			 * descriptions anyway.
+			 */
 			addEffect(msgs.regenerates(), null);
 		}
 
@@ -480,12 +489,14 @@ public class StatusPanel extends Actor implements IStatusPanel {
 			break;
 		}
 
+		/* Temporary effects */
+
 		final Attributes attrs = ae.getAttributes();
 		if (attrs != null) {
+			final boolean asPlayer = considerAsPlayer(ae);
 			for (EffectKind tek : EffectKind.values()) {
 				final int level = attrs.getLevel(tek);
-				/* 'false', coz we're sure it's a monster (see return from switch above) */
-				if (0 < level && shouldShowEffect(tek, false)) {
+				if (0 < level && shouldShowEffect(tek, asPlayer, true)) {
 					final IColor textColor = getEffectColor(ae, tek);
 					addEffect(getEffectText(ae, tek), textColor == null ? null : hcc.get(textColor));
 				}
@@ -577,26 +588,12 @@ public class StatusPanel extends Actor implements IStatusPanel {
 		drawText(batch, x, y, width, toDisplay, Align.center);
 	}
 
-	/**
-	 * @param x
-	 *            The bar's bottom left
-	 * @param y
-	 *            The bar's bottom left
-	 * @param width
-	 *            The bar's width
-	 */
-	private void drawMarginsAroundBar(Batch batch, float x, float y, float width) {
-		final float barHeight = getBarRectangleHeight();
-		final float margin = Math.min(5f, Math.max(1f, barHeight / 10));
-		final Color white = game.getColorCenter().getWhite();
-		/* Bottom rectangle */
-		GDXUtils.drawRectangle(batch, texture, white, x, y, width, margin);
-		/* Top rectangle */
-		GDXUtils.drawRectangle(batch, texture, white, x, y + barHeight - margin, width, margin);
-		/* Left rectangle */
-		GDXUtils.drawRectangle(batch, texture, white, x, y, margin, barHeight);
-		/* Right rectangle */
-		GDXUtils.drawRectangle(batch, texture, white, x + width - margin, y, margin, barHeight);
+	private boolean considerAsPlayer(IAnimate animate) {
+		/*
+		 * When vertical, effects are displayed the same for players and monsters,
+		 * hence:
+		 */
+		return animate.isPlayer() || vertical;
 	}
 
 	/** @return The number of lines put in this call */
@@ -664,6 +661,28 @@ public class StatusPanel extends Actor implements IStatusPanel {
 		}
 
 		return put;
+	}
+
+	/**
+	 * @param x
+	 *            The bar's bottom left
+	 * @param y
+	 *            The bar's bottom left
+	 * @param width
+	 *            The bar's width
+	 */
+	private void drawMarginsAroundBar(Batch batch, float x, float y, float width) {
+		final float barHeight = getBarRectangleHeight();
+		final float margin = Math.min(5f, Math.max(1f, barHeight / 10));
+		final Color white = game.getColorCenter().getWhite();
+		/* Bottom rectangle */
+		GDXUtils.drawRectangle(batch, texture, white, x, y, width, margin);
+		/* Top rectangle */
+		GDXUtils.drawRectangle(batch, texture, white, x, y + barHeight - margin, width, margin);
+		/* Left rectangle */
+		GDXUtils.drawRectangle(batch, texture, white, x, y, margin, barHeight);
+		/* Right rectangle */
+		GDXUtils.drawRectangle(batch, texture, white, x + width - margin, y, margin, barHeight);
 	}
 
 	/**
@@ -759,7 +778,12 @@ public class StatusPanel extends Actor implements IStatusPanel {
 		glyph.setText(font, sent, 0, sent.length(),
 				/* For markupless parts of 'string' */game.getColorCenter().getWhite(), width, align,
 				/* do not wrap */ false, "…");
-		final float finaly = y + cellHeight - font.getDescent();
+		float finaly = y - font.getDescent();
+		if (vertical)
+			// Because font size is not the same as cellHeight (see construxtor)
+			finaly += (font.getLineHeight() + cellHeight) / 2;
+		else
+			finaly += cellHeight;
 		// System.out.println("Drawing " + string + " at " + x + "," + finaly);
 		font.draw(batch, glyph, x, finaly);
 		Pools.free(glyph);
@@ -821,9 +845,10 @@ public class StatusPanel extends Actor implements IStatusPanel {
 	}
 
 	private /* @Nullable */ IColor getEffectColor(IAnimate animate, EffectKind tek) {
+		final boolean asPlayer = considerAsPlayer(animate);
 		switch (tek) {
 		case POISONED:
-			if (Animates.isPoisonedToDeath(animate) && animate.isPlayer())
+			if (Animates.isPoisonedToDeath(animate) && asPlayer)
 				return com.hgames.lib.color.Colors.RED;
 			//$FALL-THROUGH$
 		case AIMING:
@@ -852,7 +877,7 @@ public class StatusPanel extends Actor implements IStatusPanel {
 		case TOTEM_SLOWNESS:
 		case TOTEM_TOUGHNESS:
 			/* The default */
-			return tek.toColor(1, animate.isPlayer() ? EffectColorClient.STATUS_PANEL_BAR_TEXT_PLAYER
+			return tek.toColor(1, asPlayer ? EffectColorClient.STATUS_PANEL_BAR_TEXT_PLAYER
 					: EffectColorClient.STATUS_PANEL_BAR_TEXT_MONSTER);
 		}
 		throw Exceptions.newUnmatchedISE(tek);
@@ -1053,6 +1078,30 @@ public class StatusPanel extends Actor implements IStatusPanel {
 		}
 		result |= addEffects(ae);
 		return result;
+	}
+
+	/**
+	 * @param x
+	 *            In pixels
+	 * @param y
+	 *            In pixels
+	 */
+	private boolean putAnimateEffect(Batch batch, IAnimate animate, EffectKind tek, float x, float y, float remaining,
+			float duration, float width) {
+		if (!shouldShowEffect(tek, considerAsPlayer(animate), false))
+			return false;
+		final IColor light = tek.toColor(1, EffectColorClient.STATUS_PANEL_BAR_LEFT);
+		final IColor heavy = tek.toColor(1, EffectColorClient.STATUS_PANEL_BAR_RIGHT);
+		// final IColor light = ImmutableIColor.setAlpha(tek.toColor(1), 255);
+		// final IColor heavy = ImmutableIColor.blackify(light, 50);
+		final HColorCenter<Color> hcc = game.getColorCenter();
+		final Color fg = hcc.get(light);
+		final Color bg = hcc.get(heavy);
+		toDisplay.clear();
+		final /* @Nullable */ IColor textColor = getEffectColor(animate, tek);
+		toDisplay.append(getEffectText(animate, tek), textColor == null ? null : hcc.get(textColor));
+		putBar(batch, x, y, fg, bg, remaining, duration, false, toDisplay, width);
+		return true;
 	}
 
 	private void putBar(Batch batch, float x, float y, Color fg, Color bg, float current, float full, boolean showTile,
@@ -1383,30 +1432,6 @@ public class StatusPanel extends Actor implements IStatusPanel {
 		genericPut(batch, null, x, y, width, display, highlight);
 	}
 
-	/**
-	 * @param x
-	 *            In pixels
-	 * @param y
-	 *            In pixels
-	 */
-	private boolean putAnimateEffect(Batch batch, IAnimate animate, EffectKind tek, float x, float y, float remaining,
-			float duration, float width) {
-		if (!shouldShowEffect(tek, animate.isPlayer()))
-			return false;
-		final IColor light = tek.toColor(1, EffectColorClient.STATUS_PANEL_BAR_LEFT);
-		final IColor heavy = tek.toColor(1, EffectColorClient.STATUS_PANEL_BAR_RIGHT);
-		// final IColor light = ImmutableIColor.setAlpha(tek.toColor(1), 255);
-		// final IColor heavy = ImmutableIColor.blackify(light, 50);
-		final HColorCenter<Color> hcc = game.getColorCenter();
-		final Color fg = hcc.get(light);
-		final Color bg = hcc.get(heavy);
-		toDisplay.clear();
-		final /* @Nullable */ IColor textColor = getEffectColor(animate, tek);
-		toDisplay.append(getEffectText(animate, tek), textColor == null ? null : hcc.get(textColor));
-		putBar(batch, x, y, fg, bg, remaining, duration, false, toDisplay, width);
-		return true;
-	}
-
 	private void putSymOrTileAndText(Batch batch, char sym, Color symColor, String text, Color textColor, float x,
 			float y, float width, boolean highlight) {
 		toDisplay.clear();
@@ -1420,10 +1445,11 @@ public class StatusPanel extends Actor implements IStatusPanel {
 	/**
 	 * @param kind
 	 * @param playerOrMonster
+	 * @param textOrBar
 	 * @return Whether to show a bar for the player/text for monsters, for effect
 	 *         {@code kind}.
 	 */
-	private static boolean shouldShowEffect(EffectKind kind, boolean playerOrMonster) {
+	private boolean shouldShowEffect(EffectKind kind, boolean playerOrMonster, boolean textOrBar) {
 		switch (kind) {
 		case NEGATED:
 			/*
@@ -1465,7 +1491,10 @@ public class StatusPanel extends Actor implements IStatusPanel {
 		case TOTEM_SLOWNESS:
 		case TOTEM_HASTE:
 		case TOTEM_TOUGHNESS:
-			return true;
+			if (textOrBar)
+				return !vertical;
+			else
+				return true;
 		}
 		throw Utils.newUnmatchedISE(kind);
 	}
