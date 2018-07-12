@@ -39,6 +39,8 @@ public interface IMapBackend<T> {
 
 	public void dispose();
 
+	public AbstractLayersDrawer<?> getLayersDrawer();
+
 	// FIXME CH Rename me into isActing
 	public boolean hasActiveAnimations();
 
@@ -48,14 +50,18 @@ public interface IMapBackend<T> {
 	 */
 	public int height();
 
-	public AbstractLayersDrawer<?> getLayersDrawer();
+	public void highlight(MapPanelKind pkind, int x, int y, T cl);
 
 	public boolean isASCII();
 
-	public void put(MapPanelKind pkind, int x, int y, T cl);
-
 	public void putMaps(Level<?, T> level, DrawOptions opts, double perlinCounter, int horizontalVisibleCells,
 			int verticalVisibleCells);
+
+	public void setMapGroup(Group g);
+
+	public void slide(MapPanelKind pkind, Coord absoluteSrc, int xsrc, int ysrc,
+			/* @Nullable */ StandaloneTileMachine tiles, String s, T color, Coord absoluteDst, int xdst, int ydst,
+			float duration, /* @Nullable */ Runnable post);
 
 	/**
 	 * @param absolute
@@ -68,12 +74,6 @@ public interface IMapBackend<T> {
 	 *            What to execute after the tinting
 	 */
 	public void tint(MapPanelKind pkind, float delay, Coord absolute, int relativex, int relativey, T tinter,
-			float duration, /* @Nullable */ Runnable post);
-
-	public void setMapGroup(Group g);
-
-	public void slide(MapPanelKind pkind, Coord absoluteSrc, int xsrc, int ysrc,
-			/* @Nullable */ StandaloneTileMachine tiles, String s, T color, Coord absoluteDst, int xdst, int ydst,
 			float duration, /* @Nullable */ Runnable post);
 
 	/**
@@ -90,14 +90,14 @@ public interface IMapBackend<T> {
 		BG,
 		/** The foreground */
 		FG,
-		/** The lighting, under the fog of war */
-		LIGHTS_UNDER_FOW,
 		/** The fog of war */
 		FOW,
 		/**
 		 * The global lighting, typically affects the whole map (such as fury)
 		 */
-		LIGHTS
+		LIGHTS,
+		/** The lighting, under the fog of war */
+		LIGHTS_UNDER_FOW
 	}
 
 }

@@ -98,17 +98,17 @@ public final class AsciiMapBackend extends AbstractMapBackend<Color> {
 	}
 
 	@Override
-	public boolean isASCII() {
-		return true;
-	}
-
-	@Override
-	public void put(MapPanelKind pkind, int x, int y, Color cl) {
+	public void highlight(MapPanelKind pkind, int x, int y, Color cl) {
 		final SquidPanel panel = getPanel(pkind);
 		if (panel == null)
 			Global.errLog(Tags.RENDER, "Cannot honor put request on " + pkind);
 		else
 			panel.put(x, y, cl);
+	}
+
+	@Override
+	public boolean isASCII() {
+		return true;
 	}
 
 	@Override

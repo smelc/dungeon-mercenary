@@ -340,7 +340,7 @@ public abstract class Game<I extends ILevelIdentifier, T> extends IGame.Skeletal
 		final T cl = color == null ? colorCenter.get(stable.nextInt(256), stable.nextInt(256), stable.nextInt(256), 150)
 				: color;
 		for (Coord c : path)
-			this.mapBackend.put(IMapBackend.MapPanelKind.FOW, c.x, c.y, cl);
+			this.mapBackend.highlight(IMapBackend.MapPanelKind.FOW, c.x, c.y, cl);
 	}
 
 	@Override

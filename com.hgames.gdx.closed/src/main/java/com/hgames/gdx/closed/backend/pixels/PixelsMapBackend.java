@@ -170,14 +170,14 @@ public final class PixelsMapBackend extends AbstractMapBackend<Color> {
 	}
 
 	@Override
-	public boolean isASCII() {
-		return false;
+	public void highlight(MapPanelKind pkind, int x, int y, Color cl) {
+		// TODO Auto-generated method stub
+
 	}
 
 	@Override
-	public void put(MapPanelKind pkind, int x, int y, Color cl) {
-		// TODO Auto-generated method stub
-
+	public boolean isASCII() {
+		return false;
 	}
 
 	@Override
