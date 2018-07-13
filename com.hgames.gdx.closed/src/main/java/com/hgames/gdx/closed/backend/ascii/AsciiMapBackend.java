@@ -1,15 +1,13 @@
 package com.hgames.gdx.closed.backend.ascii;
 
-import java.util.ArrayList;
-
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.scenes.scene2d.Action;
 import com.badlogic.gdx.scenes.scene2d.Actor;
 import com.badlogic.gdx.scenes.scene2d.Group;
 import com.hgames.core.Global;
-import com.hgames.core.PathChoosingMode;
 import com.hgames.core.SizeManager;
 import com.hgames.core.Utils;
+import com.hgames.core.backend.AbstractCellHighlighter;
 import com.hgames.core.backend.tiles.StandaloneTileMachine;
 import com.hgames.core.color.HColorCenter;
 import com.hgames.core.grid.DrawOptions;
@@ -160,43 +158,7 @@ public final class AsciiMapBackend extends AbstractMapBackend<Color> {
 		lights.put(null, layers.lights);
 		fow.put(null, layers.fow);
 
-		final PathChoosingMode throwMode = game.getThrowMode();
-
-		if (throwMode != null) {
-			// This code is also present in PixelsMapBackend
-			final HColorCenter<Color> colorCenter = game.getColorCenter();
-			final Color redc = colorCenter.getMessagesRedish();
-			final Color orangec = colorCenter.getThrowEndColor();
-			final Color pinkc = colorCenter.getThrowEffectAreaColor();
-			final Global global = game.getGlobal();
-			if (throwMode.showPath()) {
-				final ArrayList<Coord> buf = global.pool.obtainALC();
-				try {
-					/* Highlight affected area */
-					throwMode.pourCoveredArea(current, buf);
-					final int bound = buf.size();
-					for (int i = 0; i < bound; i++) {
-						final Coord c = buf.get(i);
-						setMeanColorInLayer(layers.lightsUnderFow, c, pinkc);
-					}
-					for (Coord orangeCoord : throwMode.orangePath) {
-						if (!buf.contains(orangeCoord) && !orangeCoord.equals(throwMode.impactPoint)) {
-							setMeanColorInLayer(layers.lightsUnderFow, orangeCoord, orangec);
-						}
-					}
-					// Yes complicated. No way around that my friend.
-					if (throwMode.impactPoint != null && !buf.contains(throwMode.impactPoint)
-							&& !throwMode.impactPoint.equals(throwMode.userCursor))
-						setMeanColorInLayer(layers.lightsUnderFow, throwMode.impactPoint, orangec);
-				} finally {
-					global.pool.freeALC(buf);
-				}
-			}
-			if (throwMode.userCursor != null) {
-				setMeanColorInLayer(layers.lightsUnderFow, throwMode.userCursor, redc);
-				setColorInLayer(layers.fow, throwMode.userCursor, colorCenter.getTransparent());
-			}
-		}
+		highlighter.highlight(game, current);
 
 		lightsUnderFow.put(null, layers.lightsUnderFow);
 	}
@@ -246,6 +208,26 @@ public final class AsciiMapBackend extends AbstractMapBackend<Color> {
 	protected Actor createActor(StandaloneTileMachine tiles, String str, Color color) {
 		final TextCellFactory tcf = getAlreadyAllocatedTCF();
 		return tcf == null ? null : tcf.makeActor(str, color);
+	}
+
+	@Override
+	protected AbstractCellHighlighter<Color> createHighlighter() {
+		return new AbstractCellHighlighter<Color>() {
+
+			@Override
+			protected void highlight(MapPanelKind pkind, Coord coord, boolean meanOrFull, Color color) {
+				final AsciiLayers<Color> layers = ldrawer.getLayers();
+				final Color[][] layer = layers.getColorLayer(pkind);
+				if (layer == null) {
+					assert false;
+				} else {
+					if (meanOrFull)
+						setMeanColorInLayer(layer, coord, color);
+					else
+						setColorInLayer(layer, coord, color);
+				}
+			}
+		};
 	}
 
 	@Override

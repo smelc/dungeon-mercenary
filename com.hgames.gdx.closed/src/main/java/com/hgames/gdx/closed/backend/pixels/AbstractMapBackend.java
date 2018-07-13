@@ -16,6 +16,7 @@ import com.hgames.core.MustRunnable;
 import com.hgames.core.SizeManager;
 import com.hgames.core.animations.IAnimation;
 import com.hgames.core.animations.IAnimationsPerformer;
+import com.hgames.core.backend.AbstractCellHighlighter;
 import com.hgames.core.backend.tiles.StandaloneTileMachine;
 import com.hgames.core.color.HColorCenter;
 import com.hgames.core.gridelement.IMapCellAffector;
@@ -45,9 +46,11 @@ import squidpony.squidmath.Coord;
 public abstract class AbstractMapBackend<T> implements FullMapBackend<T> {
 
 	protected final GDXGame<?> game;
+	protected final AbstractCellHighlighter<T> highlighter;
 
 	protected AbstractMapBackend(GDXGame<?> game) {
 		this.game = game;
+		this.highlighter = createHighlighter();
 	}
 
 	@Override
@@ -216,13 +219,15 @@ public abstract class AbstractMapBackend<T> implements FullMapBackend<T> {
 		actor.addAction(Actions.sequence(sequence));
 	}
 
-	protected abstract /* @Nullable */ Actor createActor(StandaloneTileMachine tiles, String str, T color);
-
 	/**
 	 * @param item
 	 * @return The actor to draw a flying item
 	 */
 	protected /* @Nullable */ abstract Actor createActor(Item item);
+
+	protected abstract /* @Nullable */ Actor createActor(StandaloneTileMachine tiles, String str, T color);
+
+	protected abstract AbstractCellHighlighter<T> createHighlighter();
 
 	/** @return Where to add animated actors */
 	protected abstract /* @Nullable */ Group getSupport();

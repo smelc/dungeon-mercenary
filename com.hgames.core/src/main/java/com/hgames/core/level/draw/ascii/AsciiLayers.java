@@ -1,6 +1,8 @@
 package com.hgames.core.level.draw.ascii;
 
+import com.hgames.core.backend.IMapBackend.MapPanelKind;
 import com.hgames.core.grid.Grids;
+import com.hgames.lib.Exceptions;
 import com.hgames.lib.GwtIncompatible;
 import com.hgames.lib.collection.array.ArrayBuilder;
 
@@ -63,6 +65,22 @@ public final class AsciiLayers<T> {
 		this.lightsUnderFow = ab.build(width, height, false);
 		this.fow = ab.build(width, height, false);
 		this.lights = ab.build(width, height, false);
+	}
+
+	public /* @Nullable */ T[][] getColorLayer(MapPanelKind pkind) {
+		switch (pkind) {
+		case BG:
+			return bgColors;
+		case FG:
+			return null;
+		case FOW:
+			return fow;
+		case LIGHTS:
+			return lights;
+		case LIGHTS_UNDER_FOW:
+			return lightsUnderFow;
+		}
+		throw Exceptions.newUnmatchedISE(pkind);
 	}
 
 	/**
