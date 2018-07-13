@@ -400,6 +400,10 @@ public final class PixelsMapBackend extends AbstractMapBackend<Color> {
 				final float x = vec2c.x;
 				final float y = vec2c.y;
 				final Color color = vec2c.getColor();
+				final float asave = color.a;
+				color.a = asave / 2;
+				GDXUtils.drawRectangle(batch, highlight, color, x, y, szm.cellPixelsWidth, szm.cellPixelsHeight);
+				color.a = asave;
 				GDXUtils.drawRectangleFrame(batch, highlight, color, x, y, szm.cellPixelsWidth, szm.cellPixelsHeight);
 			}
 		}
