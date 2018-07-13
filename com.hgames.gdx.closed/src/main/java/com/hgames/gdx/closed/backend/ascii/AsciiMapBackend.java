@@ -163,6 +163,7 @@ public final class AsciiMapBackend extends AbstractMapBackend<Color> {
 		final PathChoosingMode throwMode = game.getThrowMode();
 
 		if (throwMode != null) {
+			// This code is also present in PixelsMapBackend
 			final HColorCenter<Color> colorCenter = game.getColorCenter();
 			final Color redc = colorCenter.getMessagesRedish();
 			final Color orangec = colorCenter.getThrowEndColor();

@@ -1,6 +1,5 @@
 package com.hgames.gdx.closed.backend.pixels;
 
-import com.badlogic.gdx.graphics.Texture;
 import com.hgames.core.Global;
 import com.hgames.core.backend.tiles.Tile;
 import com.hgames.core.backend.tiles.TileCell;
@@ -10,7 +9,6 @@ import com.hgames.core.game.Game;
 import com.hgames.core.gridelement.IMapCell;
 import com.hgames.core.level.Level;
 import com.hgames.core.level.draw.AbstractLayersDrawer;
-import com.hgames.gdx.GDXUtils;
 import com.hgames.rhogue.Tags;
 
 import squidpony.squidmath.Coord;
@@ -27,19 +25,17 @@ public final class PixelsLayersDrawer<T> extends AbstractLayersDrawer<T> {
 
 	private TileStack[][] layers;
 
-	private final Texture texture;
 	private final TileMachine tileMachine;
 
 	/**
 	 * @param game
 	 */
 	public PixelsLayersDrawer() {
-		this.texture = GDXUtils.createTexture(null);
 		this.tileMachine = new TileMachine();
 	}
 
 	public void dispose() {
-		texture.dispose();
+		/* Nothing done */
 	}
 
 	public TileStack[][] getLayers() {

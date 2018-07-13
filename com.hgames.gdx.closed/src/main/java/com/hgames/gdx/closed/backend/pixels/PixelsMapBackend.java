@@ -1,6 +1,9 @@
 package com.hgames.gdx.closed.backend.pixels;
 
+import java.util.List;
+
 import com.badlogic.gdx.graphics.Color;
+import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.Batch;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
@@ -13,11 +16,13 @@ import com.badlogic.gdx.utils.Align;
 import com.badlogic.gdx.utils.Disposable;
 import com.badlogic.gdx.utils.SnapshotArray;
 import com.hgames.core.Global;
+import com.hgames.core.PathChoosingMode;
 import com.hgames.core.SizeManager;
 import com.hgames.core.Utils;
 import com.hgames.core.backend.tiles.StandaloneTileMachine;
 import com.hgames.core.backend.tiles.Tile;
 import com.hgames.core.backend.tiles.TileStack;
+import com.hgames.core.color.HColorCenter;
 import com.hgames.core.grid.DrawOptions;
 import com.hgames.core.gridelement.IMapCell;
 import com.hgames.core.item.Item;
@@ -31,6 +36,9 @@ import com.hgames.gdx.actions.GDXActions;
 import com.hgames.gdx.closed.GDXGame;
 import com.hgames.gdx.closed.actor.UniformActor;
 import com.hgames.gdx.closed.assets.HAssetManager;
+import com.hgames.gdx.closed.color.Vector2AndColor;
+import com.hgames.gdx.closed.pool.GamePool;
+import com.hgames.lib.collection.list.Lists;
 import com.hgames.rhogue.Tags;
 
 import squidpony.squidmath.Coord;
@@ -43,7 +51,10 @@ import squidpony.squidmath.Coord;
 public final class PixelsMapBackend extends AbstractMapBackend<Color> {
 
 	private Group actor;
+	private /* @Nullable */ Texture highlight;
+	private /* @Nullable */ List<Vector2AndColor> highlights;
 	private final PixelsLayersDrawer<Color> ldrawer;
+
 	private Group mapGroup;
 	private final TileToTextureRegion tile2TextureRegion;
 
@@ -68,6 +79,12 @@ public final class PixelsMapBackend extends AbstractMapBackend<Color> {
 	@Override
 	public void dispose() {
 		ldrawer.dispose();
+		if (highlight != null)
+			Disposables.safeDispose(highlight);
+		if (highlights != null) {
+			highlights.clear();
+			highlights = null;
+		}
 	}
 
 	public void drawStack(Batch batch, TileStack stack, float xdrawn, float ydrawn) {
@@ -172,7 +189,6 @@ public final class PixelsMapBackend extends AbstractMapBackend<Color> {
 	@Override
 	public void highlight(MapPanelKind pkind, int x, int y, Color cl) {
 		// TODO Auto-generated method stub
-
 	}
 
 	@Override
@@ -183,6 +199,7 @@ public final class PixelsMapBackend extends AbstractMapBackend<Color> {
 	@Override
 	public void putMaps(Level<?, Color> level, DrawOptions opts, double perlinCounter, int horizontalVisibleCells,
 			int verticalVisibleCells) {
+		clearHighlights();
 		ldrawer.setLevelAndViewport(level, horizontalVisibleCells, verticalVisibleCells);
 		ldrawer.draw(game, opts, perlinCounter);
 		if (actor == null) {
@@ -211,6 +228,46 @@ public final class PixelsMapBackend extends AbstractMapBackend<Color> {
 			// actor.setDebug(true);
 		}
 		assert mapGroup.getChildren().contains(actor, true);
+
+		final PathChoosingMode throwMode = game.getThrowMode();
+
+		if (throwMode != null) {
+			// This code is also present in AsciiMapBackend
+			final HColorCenter<Color> colorCenter = game.getColorCenter();
+			final Color redc = colorCenter.getMessagesRedish();
+			final Color orangec = colorCenter.getThrowEndColor();
+			final Color pinkc = colorCenter.getThrowEffectAreaColor();
+			final Global global = game.getGlobal();
+			// if (throwMode.showPath()) {
+			// final ArrayList<Coord> buf = global.pool.obtainALC();
+			// try {
+			// /* Highlight affected area */
+			// throwMode.pourCoveredArea(current, buf);
+			// final int bound = buf.size();
+			// for (int i = 0; i < bound; i++) {
+			// final Coord c = buf.get(i);
+			// setMeanColorInLayer(layers.lightsUnderFow, c, pinkc);
+			// }
+			// for (Coord orangeCoord : throwMode.orangePath) {
+			// if (!buf.contains(orangeCoord) && !orangeCoord.equals(throwMode.impactPoint))
+			// {
+			// setMeanColorInLayer(layers.lightsUnderFow, orangeCoord, orangec);
+			// }
+			// }
+			// // Yes complicated. No way around that my friend.
+			// if (throwMode.impactPoint != null && !buf.contains(throwMode.impactPoint)
+			// && !throwMode.impactPoint.equals(throwMode.userCursor))
+			// setMeanColorInLayer(layers.lightsUnderFow, throwMode.impactPoint, orangec);
+			// } finally {
+			// global.pool.freeALC(buf);
+			// }
+			// }
+			if (throwMode.userCursor != null) {
+				putHighlight(throwMode.userCursor, redc);
+				// setColorInLayer(layers.fow, throwMode.userCursor,
+				// colorCenter.getTransparent());
+			}
+		}
 	}
 
 	@Override
@@ -299,6 +356,22 @@ public final class PixelsMapBackend extends AbstractMapBackend<Color> {
 		addAction(posted);
 	}
 
+	private void clearHighlights() {
+		if (highlights == null)
+			return;
+		final GamePool<?, Color> gpool = game.getGamePool();
+		final int sz = highlights.size();
+		for (int i = 0; i < sz; i++) {
+			final Vector2AndColor vec2c = highlights.get(i);
+			if (vec2c == null)
+				assert false;
+			else
+				/* (V2C-ALLOC/FREE) */
+				gpool.freeVector2AndColor(vec2c);
+		}
+		highlights.clear();
+	}
+
 	private void debugNeighbors(Batch batch, float tileHeight, int x, int y, float ytop, float xdrawn, float ydrawn,
 			boolean grass, boolean wall) {
 		final HAssetManager assetManager = game.gameScreen.getAssetManager();
@@ -327,6 +400,27 @@ public final class PixelsMapBackend extends AbstractMapBackend<Color> {
 			return;
 		}
 		throw Utils.newUnmatchedMapCellKind(mc);
+	}
+
+	private void drawHighlights(Batch batch) {
+		if (highlights == null)
+			return;
+		final int sz = highlights.size();
+		if (0 == sz)
+			return;
+		ensureHighlight();
+		final SizeManager szm = game.getSizeManager();
+		for (int i = 0; i < sz; i++) {
+			final Vector2AndColor vec2c = highlights.get(i);
+			if (vec2c == null)
+				assert false;
+			else {
+				final float x = vec2c.x;
+				final float y = vec2c.y;
+				final Color color = vec2c.getColor();
+				GDXUtils.drawRectangleFrame(batch, highlight, color, x, y, szm.cellPixelsWidth, szm.cellPixelsHeight);
+			}
+		}
 	}
 
 	private void drawStack2DArray(Batch batch, @SuppressWarnings("unused") float parentAlpha, TileStack[][] layers) {
@@ -372,6 +466,13 @@ public final class PixelsMapBackend extends AbstractMapBackend<Color> {
 
 			}
 		}
+
+		drawHighlights(batch);
+	}
+
+	private void ensureHighlight() {
+		if (highlight == null)
+			highlight = GDXUtils.createTexture(null);
 	}
 
 	private /* @Nullable */ IPixelsTheme getPixelsTheme() {
@@ -381,6 +482,25 @@ public final class PixelsMapBackend extends AbstractMapBackend<Color> {
 			return null;
 		} else
 			return colors.getPixelsTheme();
+	}
+
+	/**
+	 * @param batch
+	 * @return A coordinate in the map (not the viewport)
+	 */
+	private void putHighlight(Coord coord, Color color) {
+		final SizeManager szm = game.getSizeManager();
+		final Coord map = ldrawer.absoluteToGdxViewPort(szm, coord, true);
+		if (map == null)
+			return;
+		if (highlights == null)
+			highlights = Lists.newArrayList();
+		final GamePool<?, Color> gpool = game.getGamePool();
+		/* (V2C-ALLOC/FREE) */
+		final Vector2AndColor vec2c = gpool.obtainVector2AndColor();
+		vec2c.set(map.x, map.y);
+		vec2c.setColor(color);
+		highlights.add(vec2c);
 	}
 
 	/**

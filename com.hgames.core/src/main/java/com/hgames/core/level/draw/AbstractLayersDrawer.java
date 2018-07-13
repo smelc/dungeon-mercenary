@@ -69,7 +69,7 @@ public abstract class AbstractLayersDrawer<T> implements ILayersDrawer<T> {
 	 * @param clamp
 	 *            Whether the result must be clamped if outside the map.
 	 * @return {@code c} in libgdx-coordinates i.e. where the bottom left cell is
-	 *         (0,0).
+	 *         (0,0). Still a cell coordinate though, not pixels.
 	 */
 	public/* @Nullable */Coord absoluteToAbsoluteGdx(Coord c, boolean clamp) {
 		if (level == null)
