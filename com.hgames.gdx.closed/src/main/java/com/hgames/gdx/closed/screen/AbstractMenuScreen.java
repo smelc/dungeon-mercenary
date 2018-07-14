@@ -7,12 +7,9 @@ import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Input.Keys;
 import com.badlogic.gdx.InputMultiplexer;
 import com.badlogic.gdx.graphics.Color;
-import com.badlogic.gdx.graphics.g2d.BitmapFont;
-import com.badlogic.gdx.graphics.g2d.GlyphLayout;
 import com.badlogic.gdx.scenes.scene2d.InputEvent;
 import com.badlogic.gdx.scenes.scene2d.InputListener;
 import com.badlogic.gdx.scenes.scene2d.actions.Actions;
-import com.badlogic.gdx.scenes.scene2d.ui.Label;
 import com.badlogic.gdx.scenes.scene2d.ui.ScrollPane;
 import com.badlogic.gdx.scenes.scene2d.ui.VerticalGroup;
 import com.badlogic.gdx.scenes.scene2d.ui.WidgetGroup;
@@ -90,37 +87,9 @@ public abstract class AbstractMenuScreen<I extends ILevelIdentifier> extends Abs
 		// menu.bgColor = hcc.getDefaultBackgroundColor();
 		final List<IColoredString<Color>> buttonsText = buildButtonsText();
 		menu.setButtons(buttonsText);
-		{
-			final int cellSize;
-			try {
-				cellSize = AbstractMenuScreen.getCellSize(hpb, buttonsText, sizeManager, 0);
-			} catch (CannotLayoutScreenException e) {
-				final String msg = "Please make the window bigger";
-				/* Let's try to write a message */
-				final int size = sizeManager.screenWidth / (msg.length() / 2);
-				try {
-					final int adjusted = ipb.adjustCellSize(size);
-					final BitmapFont font = hpb.serifFontForCellSize(adjusted);
-					final Label label = new Label(msg, new Label.LabelStyle(font, hcc.getWhite()));
-					label.layout(); // so that 'glyph' is meaningful
-					final GlyphLayout glyph = label.getGlyphLayout();
-					label.setX(Math.max((sizeManager.screenWidth - glyph.width), 0) / 2);
-					label.setY(sizeManager.screenHeight / 2);
-					stage.addActor(label);
-				} catch (Exception __) {
-					/* Ignore */
-				}
-				Gdx.graphics.requestRendering();
-				stage.draw();
-				/*
-				 * Things will go back to normal if user resizes the window
-				 * appropriately
-				 */
-				return;
-			}
-			menu.setMainFont(cellSize);
-			assert menu.helpFont != null;
-		}
+		final int cellSize = AbstractMenuScreen.getCellSize(hpb, buttonsText, sizeManager, 0);
+		menu.setMainFont(cellSize);
+		assert menu.helpFont != null;
 		final ScrollPane master = menu.getMasterGroup();
 		stage.addActor(master);
 		final VerticalGroup group = menu.getGroup();
@@ -152,8 +121,8 @@ public abstract class AbstractMenuScreen<I extends ILevelIdentifier> extends Abs
 
 		stage.setKeyboardFocus(master);
 
-		Global.logIfDebug(Tags.INFOS,
-				"[" + getClass().getSimpleName() + "] Setting the stage as the input processor", false);
+		Global.logIfDebug(Tags.INFOS, "[" + getClass().getSimpleName() + "] Setting the stage as the input processor",
+				false);
 		Gdx.input.setInputProcessor(new InputMultiplexer(new AnywhereInputProcessor(this), stage));
 
 		Gdx.graphics.requestRendering();
@@ -189,8 +158,8 @@ public abstract class AbstractMenuScreen<I extends ILevelIdentifier> extends Abs
 	}
 
 	/**
-	 * Method called after the buttons panel has been built, but before
-	 * displaying it.
+	 * Method called after the buttons panel has been built, but before displaying
+	 * it.
 	 */
 	protected void postPanelBuildHook() {
 		final WidgetGroup master = menu.getMasterGroup();
@@ -249,10 +218,10 @@ public abstract class AbstractMenuScreen<I extends ILevelIdentifier> extends Abs
 	protected abstract void selectedButton(int i);
 
 	public static int getCellSize(IPanelBuilder ipb, List<IColoredString<Color>> buttonsText,
-			ScreenSizeManager sizeManager, int xpadding) throws CannotLayoutScreenException {
+			ScreenSizeManager sizeManager, int xpadding) {
 		/*
-		 * If values are changed below, or if subclassers can set more
-		 * parameters of ButtonPanel, these two methods must be changed.
+		 * If values are changed below, or if subclassers can set more parameters of
+		 * ButtonPanel, these two methods must be changed.
 		 */
 		final int minVCells = computeVCells(buttonsText);
 		final int minHCells = computeHCells(buttonsText, xpadding);
@@ -269,34 +238,15 @@ public abstract class AbstractMenuScreen<I extends ILevelIdentifier> extends Abs
 		final int screenWidth = sizeManager.screenWidth;
 		final int screenHeight = sizeManager.screenHeight;
 
-		boolean acceptable = false;
 		int cellSize = -1;
 
-		while (!acceptable) {
-			int mean = (vCells + hCells) / 2;
-			cellSize = screenWidth < screenHeight ? screenWidth / mean : screenHeight / mean;
-			if (!Utils.isEven(cellSize))
-				cellSize--;
-			if (ipb.acceptsCellOfSize(cellSize)) {
-				acceptable = true;
-				break;
-			}
-			if (ipb.cellSizeTooBig(cellSize)) {
-				/* Increase number of cells, to make the font smaller */
-				if (vCells < hCells)
-					hCells += 2;
-				else if (hCells < vCells)
-					vCells += 2;
-				else {
-					assert hCells == vCells;
-					vCells += 2;
-					hCells += 2;
-				}
-			} else
-				throw new CannotLayoutScreenException();
-		}
-
-		return cellSize;
+		int mean = (vCells + hCells) / 2;
+		cellSize = screenWidth < screenHeight ? screenWidth / mean : screenHeight / mean;
+		if (!Utils.isEven(cellSize))
+			cellSize--;
+		if (ipb.acceptsCellOfSize(cellSize))
+			return cellSize;
+		return ipb.adjustCellSize(cellSize);
 	}
 
 	private static int computeVCells(Collection<? extends IColoredString<?>> buttonsText) {
