@@ -7,24 +7,19 @@ import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Input.Keys;
 import com.badlogic.gdx.InputMultiplexer;
 import com.badlogic.gdx.graphics.Color;
+import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.scenes.scene2d.InputEvent;
 import com.badlogic.gdx.scenes.scene2d.InputListener;
-import com.badlogic.gdx.scenes.scene2d.actions.Actions;
-import com.badlogic.gdx.scenes.scene2d.ui.ScrollPane;
-import com.badlogic.gdx.scenes.scene2d.ui.VerticalGroup;
-import com.badlogic.gdx.scenes.scene2d.ui.WidgetGroup;
-import com.badlogic.gdx.utils.Align;
 import com.hgames.core.Global;
 import com.hgames.core.Utils;
-import com.hgames.core.color.HColorCenter;
 import com.hgames.gdx.closed.AnywhereInputProcessor;
 import com.hgames.gdx.closed.HPanelBuilder;
-import com.hgames.gdx.closed.panel.ConcreteTextMenu;
+import com.hgames.gdx.closed.input.MenuShortcutsHelper;
+import com.hgames.gdx.closed.widget.TextMenu;
 import com.hgames.rhogue.Tags;
 import com.hgames.rhogue.level.ILevelIdentifier;
 
 import squidpony.panel.IColoredString;
-import squidpony.squidgrid.Direction;
 import squidpony.squidgrid.gui.gdx.IPanelBuilder;
 import squidpony.squidgrid.gui.gdx.ScreenSizeManager;
 
@@ -39,24 +34,13 @@ public abstract class AbstractMenuScreen<I extends ILevelIdentifier> extends Abs
 	 * Reset to {@code null} if you want to change the menu's content without
 	 * changing the Screen
 	 */
-	protected/* @Nullable */ConcreteTextMenu menu;
+	protected/* @Nullable */TextMenu menu;
 
 	/* Initially set to true if this panel slides */
 	protected boolean acting = false;
 
-	protected boolean drawnNonActing = false;
-
-	/** A cardinal direction, or {@link Direction#NONE} if no sliding. */
-	protected final Direction slidingDirection;
-
 	protected AbstractMenuScreen(ScreenInput<I, Color> si) {
 		super(si);
-		this.slidingDirection = null;
-	}
-
-	protected AbstractMenuScreen(ScreenInput<I, Color> si, Direction slidingDirection) {
-		super(si);
-		this.slidingDirection = slidingDirection;
 	}
 
 	@Override
@@ -64,39 +48,42 @@ public abstract class AbstractMenuScreen<I extends ILevelIdentifier> extends Abs
 		if (menu != null && stage != null) {
 			clearScreen();
 			stage.act();
-			drawStage();
+			stage.draw();
 			return;
 		}
 
-		drawnNonActing = true;
-
 		final HPanelBuilder hpb = getPanelBuilder();
-		final HColorCenter<Color> hcc = getColorCenter();
-		menu = new ConcreteTextMenu(hpb, hcc, sizeManager.screenWidth, sizeManager.screenHeight) {
+		final List<IColoredString<Color>> buttonsText = buildButtonsText();
+		final int cellSize = AbstractMenuScreen.getCellSize(hpb, buttonsText, sizeManager, 0);
+		final BitmapFont menuFont = hpb.getFontSafely(true, cellSize);
+		final MenuShortcutsHelper helper = new MenuShortcutsHelper(buttonsText.size(), true);
+		interceptShortcutsHelper(helper);
+		menu = new TextMenu(getAssetManager(), menuFont, buttonsText, sizeManager.screenWidth, sizeManager.screenHeight,
+				helper) {
 			@Override
 			protected void selectedButton(int idx) {
 				AbstractMenuScreen.this.selectedButton(idx);
 			}
 
 			@Override
-			protected void cancel() {
+			protected void back() {
 				AbstractMenuScreen.this.cancel();
+			}
+
+			@Override
+			public PanelKind getPanelKind() {
+				return PanelKind.OTHER_NO_INNER_MARGIN;
+			}
+
+			@Override
+			public boolean isInputCapturing() {
+				return true;
 			}
 		};
 		stage = buildStage();
-		// menu.bgColor = hcc.getDefaultBackgroundColor();
-		final List<IColoredString<Color>> buttonsText = buildButtonsText();
-		menu.setButtons(buttonsText);
-		final int cellSize = AbstractMenuScreen.getCellSize(hpb, buttonsText, sizeManager, 0);
-		menu.setMainFont(cellSize);
-		assert menu.helpFont != null;
-		final ScrollPane master = menu.getMasterGroup();
-		stage.addActor(master);
-		final VerticalGroup group = menu.getGroup();
-		group.align(Align.center);
-		master.layout();
+		stage.addActor(menu);
 
-		group.addListener(new InputListener() {
+		menu.addListener(new InputListener() {
 			@Override
 			public boolean keyDown(InputEvent event, int keycode) {
 				/* To receive keyUp */
@@ -113,20 +100,11 @@ public abstract class AbstractMenuScreen<I extends ILevelIdentifier> extends Abs
 			}
 		});
 
-		prePanelBuildHook();
-
-		menu.prepare();
-
-		postPanelBuildHook();
-
-		stage.setKeyboardFocus(master);
-
+		stage.setKeyboardFocus(menu);
 		Global.logIfDebug(Tags.INFOS, "[" + getClass().getSimpleName() + "] Setting the stage as the input processor",
 				false);
 		Gdx.input.setInputProcessor(new InputMultiplexer(new AnywhereInputProcessor(this), stage));
-
 		Gdx.graphics.requestRendering();
-		drawStage();
 	}
 
 	/**
@@ -151,64 +129,12 @@ public abstract class AbstractMenuScreen<I extends ILevelIdentifier> extends Abs
 	 */
 	protected abstract void cancel();
 
+	/** Callback done after creating the menu */
+	protected void interceptShortcutsHelper(@SuppressWarnings("unused") MenuShortcutsHelper helper) {
+		/* Nothing done */
+	}
+
 	protected abstract boolean showCancelInTip();
-
-	protected void prePanelBuildHook() {
-		/* Subclassers can override */
-	}
-
-	/**
-	 * Method called after the buttons panel has been built, but before displaying
-	 * it.
-	 */
-	protected void postPanelBuildHook() {
-		final WidgetGroup master = menu.getMasterGroup();
-		final Direction d = slidingDirection;
-		if (d != null && d != Direction.NONE) {
-			switch (d) {
-			case RIGHT:
-				master.setPosition(-sizeManager.screenWidth, 0);
-				break;
-			case UP:
-				master.setPosition(0, -sizeManager.screenHeight);
-				break;
-			case LEFT:
-				master.setPosition(sizeManager.screenWidth, 0);
-				break;
-			case DOWN:
-				master.setPosition(0, sizeManager.screenHeight);
-				break;
-			case DOWN_LEFT:
-			case DOWN_RIGHT:
-			case NONE:
-			case UP_LEFT:
-			case UP_RIGHT:
-				throw Utils.newUnmatchedISE(d);
-			}
-			master.addAction(Actions.sequence(Actions.moveTo(0, 0, 0.5f), Actions.run(new Runnable() {
-				@Override
-				public void run() {
-					AbstractMenuScreen.this.acting = false;
-				}
-			})));
-		}
-	}
-
-	protected int getXPadding() {
-		return 2;
-	}
-
-	protected void drawStage() {
-		if (menu == null)
-			return;
-		if (stage == null)
-			stage = buildStage();
-		if (stage == null)
-			return;
-		stage.draw();
-		menu.drawHelpTip(stage.getBatch(), msgs, true);
-		menu.needsDrawing = false;
-	}
 
 	/**
 	 * Callback done when the {@code i}-th button is pressed.

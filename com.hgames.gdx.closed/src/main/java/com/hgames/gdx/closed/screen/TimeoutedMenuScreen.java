@@ -2,9 +2,8 @@ package com.hgames.gdx.closed.screen;
 
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.math.MathUtils;
+import com.hgames.gdx.closed.input.MenuShortcutsHelper;
 import com.hgames.rhogue.level.ILevelIdentifier;
-
-import squidpony.squidgrid.gui.gdx.UIUtil.CornerStyle;
 
 /**
  * A menu screen that disposes itself after some time.
@@ -35,15 +34,8 @@ public abstract class TimeoutedMenuScreen<I extends ILevelIdentifier> extends Ab
 	}
 
 	@Override
-	protected void prePanelBuildHook() {
-		super.prePanelBuildHook();
-
-		if (menu == null)
-			/* Weird */
-			return;
-
-		menu.cornerStyle = CornerStyle.MISSING;
-		menu.addDoNotBind(0);
+	protected void interceptShortcutsHelper(MenuShortcutsHelper helper) {
+		menu.getShortcutsHelper().addDoNotBind(0);
 	}
 
 	@Override

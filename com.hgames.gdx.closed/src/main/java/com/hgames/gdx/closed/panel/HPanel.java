@@ -10,9 +10,7 @@ import com.hgames.core.Utils;
  */
 public interface HPanel {
 
-	/**
-	 * @return The top-level {@link ScrollPane}.
-	 */
+	/** @return The top-level {@link ScrollPane} or null if none. */
 	public ScrollPane getScrollPane();
 
 	public PanelKind getPanelKind();

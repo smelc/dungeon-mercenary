@@ -10,6 +10,7 @@ import com.hgames.core.color.HColorCenter;
 import com.hgames.core.persistent.Save;
 import com.hgames.core.player.PlayerInput;
 import com.hgames.gdx.closed.IPlatformDependent;
+import com.hgames.gdx.closed.input.MenuShortcutsHelper;
 import com.hgames.lib.collection.list.Lists;
 import com.hgames.rhogue.Tags;
 import com.hgames.rhogue.level.ILevelIdentifier;
@@ -112,10 +113,8 @@ public class StartupScreen<I extends ILevelIdentifier> extends AbstractMenuScree
 	}
 
 	@Override
-	protected void postPanelBuildHook() {
-		super.postPanelBuildHook();
-
-		menu.focusIndex = 0;
+	protected void interceptShortcutsHelper(MenuShortcutsHelper helper) {
+		helper.setFocusedIndex(0);
 	}
 
 	@Override

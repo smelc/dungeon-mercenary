@@ -9,8 +9,10 @@ import com.badlogic.gdx.assets.AssetManager;
 import com.badlogic.gdx.files.FileHandle;
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
+import com.badlogic.gdx.graphics.g2d.NinePatch;
 import com.badlogic.gdx.graphics.g2d.Sprite;
 import com.badlogic.gdx.scenes.scene2d.utils.Drawable;
+import com.badlogic.gdx.scenes.scene2d.utils.NinePatchDrawable;
 import com.badlogic.gdx.scenes.scene2d.utils.SpriteDrawable;
 import com.badlogic.gdx.utils.I18NBundle;
 import com.badlogic.gdx.utils.Json;
@@ -41,8 +43,14 @@ public final class HAssetManager extends AssetManager implements ITextMapsInAsse
 	// rectangle).
 	private /* @Nullable */ Texture panelbg;
 
+	private /* @Nullable */ NinePatchDrawable buttonNinePatch;
+	private /* @Nullable */ NinePatchDrawable buttonNinePatchFocused;
+
 	private /* @Nullable */ TilesMapping tilesMapping;
 	private /* @Nullable */ TileToTextureRegion tile2TextureRegion;
+
+	public static final int NPD_WIDTH = 256;
+	public static final int NPD_HEIGHT = 64;
 
 	public HAssetManager(boolean asciiOrPixels) {
 		this.asciiOrPixels = asciiOrPixels;
@@ -77,6 +85,25 @@ public final class HAssetManager extends AssetManager implements ITextMapsInAsse
 			finishLoading();
 			return new BriefMessages(get(filepath, I18NBundle.class));
 		}
+	}
+
+	/** @Whether the focused button is requested */
+	public NinePatchDrawable getButtonNinePatch(boolean focused) {
+		if ((!focused && (buttonNinePatch == null)) || (focused && (buttonNinePatchFocused == null))) {
+			String filename = "default_button_" + String.valueOf(NPD_WIDTH) + "x" + String.valueOf(NPD_HEIGHT);
+			if (focused)
+				filename += "_focused";
+			filename += ".9.png";
+			super.load(filename, Texture.class);
+			super.finishLoading();
+			final Texture t = super.get(filename, Texture.class);
+			final NinePatch ninePatch = new NinePatch(t, 12, 12, 12, 12);
+			if (focused)
+				buttonNinePatchFocused = new NinePatchDrawable(ninePatch);
+			else
+				buttonNinePatch = new NinePatchDrawable(ninePatch);
+		}
+		return focused ? buttonNinePatchFocused : buttonNinePatch;
 	}
 
 	@SuppressWarnings("unused")

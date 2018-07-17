@@ -5,6 +5,7 @@ import java.util.Collection;
 import java.util.List;
 
 import com.badlogic.gdx.graphics.Color;
+import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.scenes.scene2d.Action;
 import com.badlogic.gdx.scenes.scene2d.Actor;
 import com.badlogic.gdx.scenes.scene2d.InputEvent;
@@ -12,8 +13,6 @@ import com.badlogic.gdx.scenes.scene2d.InputListener;
 import com.badlogic.gdx.scenes.scene2d.actions.Actions;
 import com.badlogic.gdx.scenes.scene2d.actions.AlphaAction;
 import com.badlogic.gdx.scenes.scene2d.ui.ScrollPane;
-import com.badlogic.gdx.scenes.scene2d.ui.VerticalGroup;
-import com.badlogic.gdx.utils.Align;
 import com.badlogic.gdx.utils.Array;
 import com.hgames.core.Global;
 import com.hgames.core.IGameMenusManager;
@@ -48,7 +47,6 @@ import com.hgames.gdx.closed.panel.AltarPanel;
 import com.hgames.gdx.closed.panel.CTPAlphaAction;
 import com.hgames.gdx.closed.panel.CastPanel;
 import com.hgames.gdx.closed.panel.ChooseBoostRunicDestinationPanel;
-import com.hgames.gdx.closed.panel.ConcreteHTextMenu;
 import com.hgames.gdx.closed.panel.ConcreteTextPanel;
 import com.hgames.gdx.closed.panel.DescriptionSolver.ExplorePanel;
 import com.hgames.gdx.closed.panel.DropPanel;
@@ -77,6 +75,7 @@ import com.hgames.gdx.closed.panel.textandchoices.DiveIntoTheDepthsQuestionPanel
 import com.hgames.gdx.closed.panel.textandchoices.OKPanel;
 import com.hgames.gdx.closed.panel.textandchoices.UnequipNeedPanel;
 import com.hgames.gdx.closed.panel.textandchoices.YouCannotDiveIntoTheDepthsPanel;
+import com.hgames.gdx.closed.widget.TextMenu;
 import com.hgames.lib.Exceptions;
 import com.hgames.lib.color.IColor;
 import com.hgames.rhogue.Tags;
@@ -256,7 +255,11 @@ public class MenusManager<I extends ILevelIdentifier> implements IGameMenusManag
 			return;
 		}
 
-		final ResumeSaveQuitPanel resumePanel = new ResumeSaveQuitPanel(game);
+		final SizeManager szm = game.getSizeManager();
+		final int targetSize = Math.min(HPanelBuilder.getLargestCellSize(game.isBackendAsciiOrPixels()),
+				szm.cellPixelsWidth * 2);
+		final BitmapFont font = game.gameScreen.getPanelBuilder().getFontSafely(false, targetSize);
+		final ResumeSaveQuitPanel resumePanel = ResumeSaveQuitPanel.create(font, game);
 		layoutFullScreenTextMenu(resumePanel, true);
 	}
 
@@ -524,30 +527,20 @@ public class MenusManager<I extends ILevelIdentifier> implements IGameMenusManag
 		layoutTextPanel(ctp, false, layout);
 	}
 
-	protected void layoutFullScreenTextMenu(ConcreteHTextMenu menu, boolean takeFocus) {
-		panel = menu;
+	protected void layoutFullScreenTextMenu(TextMenu actor, boolean takeFocus) {
+		panel = actor;
 
-		final ScrollPane scrollPane = menu.getScrollPane();
-		Global.infoLog(Tags.LAYOUT, "Adding actor: " + panel);
-		game.stage.addActor(scrollPane);
-
-		final SizeManager szm = game.getSizeManager();
-		menu.setMainFont(
-				Math.min(HPanelBuilder.getLargestCellSize(game.isBackendAsciiOrPixels()), szm.cellPixelsWidth * 2));
-		final VerticalGroup group = menu.getGroup();
-		group.align(Align.center);
-		// group.setSize(szm.screenPixelsWidth, szm.screenPixelsHeight);
-		scrollPane.layout();
-		menu.prepare();
+		Global.infoLog(Tags.LAYOUT, "Adding actor: " + actor);
+		game.stage.addActor(actor);
 
 		if (takeFocus) {
 			Global.logIfDebug(Tags.INPUT,
-					"[" + getClass().getSimpleName() + "] Giving stage keyboard/scroll focus to " + scrollPane, false);
-			game.stage.setKeyboardFocus(scrollPane);
-			game.stage.setScrollFocus(scrollPane);
+					"[" + getClass().getSimpleName() + "] Giving stage keyboard/scroll focus to " + actor, false);
+			game.stage.setKeyboardFocus(actor);
+			game.stage.setScrollFocus(actor);
 		}
 
-		scrollPane.setPosition(0, 0);
+		actor.setPosition(0, 0);
 
 		game.requestRendering();
 	}

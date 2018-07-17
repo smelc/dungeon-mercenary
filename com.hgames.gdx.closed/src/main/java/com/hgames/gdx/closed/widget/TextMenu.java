@@ -1,0 +1,232 @@
+package com.hgames.gdx.closed.widget;
+
+import java.util.List;
+
+import com.badlogic.gdx.Input.Keys;
+import com.badlogic.gdx.graphics.Color;
+import com.badlogic.gdx.graphics.g2d.Batch;
+import com.badlogic.gdx.graphics.g2d.BitmapFont;
+import com.badlogic.gdx.scenes.scene2d.Actor;
+import com.badlogic.gdx.scenes.scene2d.InputEvent;
+import com.badlogic.gdx.scenes.scene2d.InputListener;
+import com.badlogic.gdx.scenes.scene2d.ui.ScrollPane;
+import com.badlogic.gdx.scenes.scene2d.ui.TextButton;
+import com.badlogic.gdx.scenes.scene2d.ui.TextButton.TextButtonStyle;
+import com.badlogic.gdx.scenes.scene2d.ui.VerticalGroup;
+import com.badlogic.gdx.scenes.scene2d.utils.ClickListener;
+import com.badlogic.gdx.scenes.scene2d.utils.NinePatchDrawable;
+import com.badlogic.gdx.utils.Disposable;
+import com.badlogic.gdx.utils.SnapshotArray;
+import com.hgames.core.Global;
+import com.hgames.gdx.GDXUtils;
+import com.hgames.gdx.closed.assets.HAssetManager;
+import com.hgames.gdx.closed.input.MenuShortcutsHelper;
+import com.hgames.gdx.closed.panel.HPanel;
+import com.hgames.rhogue.Tags;
+
+import squidpony.panel.IColoredString;
+import squidpony.panel.IMarkup;
+import squidpony.squidgrid.gui.gdx.GDXMarkup;
+import squidpony.squidgrid.gui.gdx.UIUtil;
+
+/**
+ * @author smelC
+ */
+public abstract class TextMenu extends VerticalGroup implements Disposable, HPanel {
+
+	private final MenuShortcutsHelper shortcutsHelper;
+
+	private static final boolean DEBUG = false;
+
+	public TextMenu(HAssetManager ham, BitmapFont font, List<? extends IColoredString<Color>> buttons, float width,
+			float height, MenuShortcutsHelper shelper) {
+		final int nbb = buttons.size();
+		assert shelper.getNumberOfButtons() == nbb;
+		this.shortcutsHelper = shelper;
+		final int focusedIndex = this.shortcutsHelper.getFocusedIdx();
+
+		float space = 0f;
+		final NinePatchDrawable npd = ham.getButtonNinePatch(false);
+		final NinePatchDrawable npdFocused = ham.getButtonNinePatch(true);
+		font.getData().markupEnabled |= true;
+		final IMarkup<Color> markup = new GDXMarkup();
+		float consumedHeight = 0;
+		float largestText = 0;
+		for (int i = 0; i < nbb; i++) {
+			final IColoredString<Color> ics = buttons.get(i);
+			largestText = Math.max(largestText, ics.width(font));
+			final String str = ics.presentWithMarkup(markup);
+			final TextButtonStyle style = new TextButtonStyle(GDXUtils.clone(npd), GDXUtils.clone(npd),
+					GDXUtils.clone(npdFocused), font);
+			final TextButton textButton = new TextButton(str, style);
+			if (i == focusedIndex)
+				textButton.setChecked(true);
+			addActor(textButton);
+			final int icpy = i;
+			textButton.addListener(new ClickListener() {
+				@Override
+				public void clicked(InputEvent event, float x, float y) {
+					selectedButton(icpy);
+				}
+			});
+			final float lineHeight = font.getLineHeight();
+			textButton.padBottom(lineHeight + font.getAscent());
+			if (DEBUG)
+				textButton.setDebug(true);
+			consumedHeight += textButton.getPrefHeight();
+		}
+		space = (height - consumedHeight) / (nbb + 1);
+		if (0 < space)
+			space(space);
+		final float largestTextWidth = largestText;
+		// System.out.println("largestTextWidth:" + largestTextWidth);
+		final float aimedNinePatchWidth = largestTextWidth;
+		final float ninePatchWidth = HAssetManager.NPD_WIDTH;
+		// System.out.println("ninePatchWidth:" + ninePatchWidth);
+		final float scale = aimedNinePatchWidth / ninePatchWidth;
+		// System.out.println("scale: " + scale);
+		{
+			final SnapshotArray<Actor> children = getChildren();
+			for (int i = 0; i < children.size; i++) {
+				final TextButton button = (TextButton) children.get(i);
+				final TextButtonStyle style = button.getStyle();
+				((NinePatchDrawable) style.up).getPatch().scale(scale, scale);
+				((NinePatchDrawable) style.down).getPatch().scale(scale, scale);
+				((NinePatchDrawable) style.checked).getPatch().scale(scale, scale);
+			}
+		}
+		if (0 < space)
+			padTop(space);
+		setSize(width, height);
+		if (DEBUG)
+			setDebug(true);
+
+		addListener(new InputListener() {
+			@Override
+			public boolean keyTyped(InputEvent event, char character) {
+				if (0 <= shortcutsHelper.getFocusedIdx()) {
+					if (MenuShortcutsHelper.VIM_SHORTCUTS) {
+						if (character == 'k')
+							handleDirection(UIUtil.YMoveKind.UP);
+						else if (character == 'j')
+							handleDirection(UIUtil.YMoveKind.DOWN);
+					}
+				}
+
+				final Integer idx = shortcutsHelper.getButtonIdx(Character.valueOf(Character.toLowerCase(character)));
+				if (idx == null)
+					return false;
+				else {
+					selectedButton(idx.intValue());
+					return true;
+				}
+			}
+
+			@Override
+			public boolean keyUp(InputEvent event, int keycode) {
+				if (keycode == Keys.UP || keycode == Keys.DPAD_UP || keycode == Keys.NUMPAD_8)
+					return handleDirection(UIUtil.YMoveKind.UP);
+				else if (keycode == Keys.DOWN || keycode == Keys.DPAD_DOWN || keycode == Keys.NUMPAD_2)
+					return handleDirection(UIUtil.YMoveKind.DOWN);
+				else if (keycode == Keys.PAGE_UP)
+					return handleDirection(UIUtil.YMoveKind.PAGE_UP);
+				else if (keycode == Keys.PAGE_DOWN)
+					return handleDirection(UIUtil.YMoveKind.PAGE_DOWN);
+				else if (keycode == Keys.ENTER && 0 <= shortcutsHelper.getFocusedIdx()) {
+					selectedButton(shortcutsHelper.getFocusedIdx());
+					return true;
+				} else
+					return false;
+			}
+
+			/**
+			 * @param mk
+			 * @return Whether something was done
+			 */
+			private boolean handleDirection(UIUtil.YMoveKind mk) {
+				if (0 <= shortcutsHelper.getFocusedIdx()) {
+					int newFocus = -2;
+					switch (mk) {
+					case DOWN:
+						newFocus = shortcutsHelper.findFocusIndex(false);
+						break;
+					case UP:
+						newFocus = shortcutsHelper.findFocusIndex(true);
+						break;
+					case PAGE_DOWN:
+						newFocus = shortcutsHelper.findFullMoveFocusIndex(false);
+						break;
+					case PAGE_UP:
+						newFocus = shortcutsHelper.findFullMoveFocusIndex(true);
+						break;
+					}
+					if (0 <= newFocus) {
+						/* Valid */
+						final int oldFocus = shortcutsHelper.getFocusedIdx();
+						final SnapshotArray<Actor> children = getChildren();
+						if (children.size == 0) {
+							Global.errLog(Tags.MENUS, "Cannot switch focused button from " + oldFocus + " to "
+									+ newFocus + ", because there are no children actors. This is a bug.");
+							return false;
+						}
+						if (oldFocus < children.size && newFocus < children.size) {
+							/* Can do it */
+							if (0 <= oldFocus)
+								((TextButton) children.get(oldFocus)).setChecked(false);
+							((TextButton) children.get(newFocus)).setChecked(true);
+							shortcutsHelper.setFocusedIndex(newFocus);
+							return true;
+						} else {
+							Global.errLog(Tags.MENUS,
+									"Cannot switch focused button from " + oldFocus + " to " + newFocus
+											+ ", because valid indexes are [0," + (children.size - 1)
+											+ "]. This is a bug.");
+							return false;
+						}
+					} else
+						return false;
+				} else
+					return false;
+			}
+		});
+	}
+
+	@Override
+	public void dispose() {
+		/* Nothing done */
+	}
+
+	@Override
+	public void drawBorder(Batch batch) {
+		/* Nothing to do */
+	}
+
+	@Override
+	public Actor getActor() {
+		return this;
+	}
+
+	@Override
+	public float getBorderSize() {
+		return 0;
+	}
+
+	@Override
+	public ScrollPane getScrollPane() {
+		return null;
+	}
+
+	public MenuShortcutsHelper getShortcutsHelper() {
+		return shortcutsHelper;
+	}
+
+	@Override
+	public boolean isActing() {
+		return false;
+	}
+
+	/** What happens when back is selected */
+	protected abstract void back();
+
+	protected abstract void selectedButton(int idx);
+}

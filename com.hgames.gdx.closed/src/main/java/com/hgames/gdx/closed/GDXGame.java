@@ -66,8 +66,6 @@ import com.hgames.core.player.IWinOrLose;
 import com.hgames.core.pool.HPool;
 import com.hgames.core.scheduling.IEvent;
 import com.hgames.gdx.Disposables;
-import com.hgames.gdx.closed.actor.ConcreteHButton;
-import com.hgames.gdx.closed.actor.HButton;
 import com.hgames.gdx.closed.actor.UniformActor;
 import com.hgames.gdx.closed.assets.HAssetManager;
 import com.hgames.gdx.closed.backend.FullMapBackend;
@@ -895,26 +893,30 @@ public final class GDXGame<I extends ILevelIdentifier> extends Game<I, Color> {
 					.<Color>create(solver.getCancelMessage(getMessages()));
 
 			final int cellSize = sizeManager.cellPixelsHeight;
-			final HButton<Color> master = new ConcreteHButton(colorCenter, text, null, cellSize) {
-				@Override
-				protected void selected() {
-					GDXGame.this.extras.turnPathChoosingModeOFF();
-				}
-			};
-			final int infoPanelVerticallCells = SizeManager.getInfoPanelVerticallCells(sizeManager.verticalCells);
-			master.setFont(gameScreen.getAssetManager()
-					.getSerifFont(MathUtils.round(infoPanelVerticallCells) - (master.marginSize * 4), false));
-			master.prepare();
-			final float width = master.getWidth();
-			final float height = master.getHeight();
-			final float ipy = infoPanel == null ? sizeManager.screenPixelsHeight - height : infoPanel.getY();
-			final float infoPanelHeight = infoPanelVerticallCells * sizeManager.cellPixelsHeight;
-			master.setPosition((sizeManager.screenPixelsWidth - width) / 2,
-					ipy + (Math.max(0, infoPanelHeight - height)));
-			stage.addActor(master);
-
-			gdxThrowMode = new GdxThrowMode(master);
-
+			final Actor master = null;
+			// FIXME CH Replug me
+			// @Override
+			// protected void selected() {
+			// GDXGame.this.extras.turnPathChoosingModeOFF();
+			// }
+			// final int infoPanelVerticallCells =
+			// SizeManager.getInfoPanelVerticallCells(sizeManager.verticalCells);
+			// master.setFont(gameScreen.getAssetManager()
+			// .getSerifFont(MathUtils.round(infoPanelVerticallCells) - (master.marginSize *
+			// 4), false));
+			// master.prepare();
+			// final float width = master.getWidth();
+			// final float height = master.getHeight();
+			// final float ipy = infoPanel == null ? sizeManager.screenPixelsHeight - height
+			// : infoPanel.getY();
+			// final float infoPanelHeight = infoPanelVerticallCells *
+			// sizeManager.cellPixelsHeight;
+			// master.setPosition((sizeManager.screenPixelsWidth - width) / 2,
+			// ipy + (Math.max(0, infoPanelHeight - height)));
+			// stage.addActor(master);
+			//
+			// gdxThrowMode = new GdxThrowMode(master);
+			//
 			update = true;
 		} else {
 			/* Replace the Cancel button by the info panel */

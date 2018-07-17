@@ -78,14 +78,6 @@ public abstract class TextScreen<I extends ILevelIdentifier> extends AbstractTex
 		stage.draw();
 	}
 
-	@Override
-	protected Color getClearingColor() {
-		if (ctp == null)
-			return super.getClearingColor();
-		else
-			return getColorCenter().get(35, 35, 35);
-	}
-
 	protected void preDrawHook() {
 		/* Subclassers may override */
 	}

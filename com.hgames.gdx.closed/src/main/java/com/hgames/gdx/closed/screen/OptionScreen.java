@@ -9,6 +9,7 @@ import com.hgames.core.persistent.HProperties;
 import com.hgames.core.persistent.HPropertiesKeys;
 import com.hgames.gdx.closed.IPlatformDependent;
 import com.hgames.gdx.closed.PlatformDependent;
+import com.hgames.gdx.closed.input.MenuShortcutsHelper;
 import com.hgames.rhogue.level.ILevelIdentifier;
 
 import squidpony.panel.IColoredString;
@@ -65,16 +66,14 @@ public class OptionScreen<I extends ILevelIdentifier> extends AbstractMenuScreen
 	}
 
 	@Override
-	protected void postPanelBuildHook() {
-		super.postPanelBuildHook();
-
+	protected void interceptShortcutsHelper(MenuShortcutsHelper helper) {
 		final HProperties prefs = getIPlatformDependent().getProperties();
 		final Language now = PlatformDependent.getPreferredLanguage(prefs);
 
 		int i = 0;
 		for (Language l : Language.values()) {
 			if (l == now) {
-				menu.focusIndex = i;
+				helper.setFocusedIndex(i);
 				break;
 			}
 			i++;

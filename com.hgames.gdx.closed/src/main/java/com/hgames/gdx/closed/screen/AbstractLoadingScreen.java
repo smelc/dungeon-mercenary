@@ -5,9 +5,8 @@ import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.math.MathUtils;
 import com.hgames.core.Future;
 import com.hgames.core.Utils;
+import com.hgames.gdx.closed.input.MenuShortcutsHelper;
 import com.hgames.rhogue.level.ILevelIdentifier;
-
-import squidpony.squidgrid.gui.gdx.UIUtil.CornerStyle;
 
 /**
  * @author smelC
@@ -96,15 +95,8 @@ public abstract class AbstractLoadingScreen<I extends ILevelIdentifier, T> exten
 	}
 
 	@Override
-	protected void prePanelBuildHook() {
-		super.prePanelBuildHook();
-
-		if (menu == null)
-			/* Weird */
-			return;
-
-		menu.cornerStyle = CornerStyle.MISSING;
-		menu.addDoNotBind(0);
+	protected void interceptShortcutsHelper(MenuShortcutsHelper helper) {
+		helper.addDoNotBind(0);
 	}
 
 	@Override
