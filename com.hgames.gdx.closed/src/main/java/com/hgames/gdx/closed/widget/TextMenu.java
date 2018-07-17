@@ -61,7 +61,9 @@ public abstract class TextMenu extends VerticalGroup implements Disposable, HPan
 		for (int i = 0; i < nbb; i++) {
 			final IColoredString<Color> ics = buttons.get(i);
 			largestText = Math.max(largestText, ics.width(font));
-			final String str = ics.presentWithMarkup(markup);
+			shelper.contributeShortcut(ics, i);
+			final IColoredString<Color> shown = shelper.presentButton(ics, i);
+			final String str = shown.presentWithMarkup(markup);
 			final TextButtonStyle style = new TextButtonStyle(GDXUtils.clone(npd), GDXUtils.clone(npd),
 					GDXUtils.clone(npdFocused), font);
 			final TextButton textButton = new TextButton(str, style);

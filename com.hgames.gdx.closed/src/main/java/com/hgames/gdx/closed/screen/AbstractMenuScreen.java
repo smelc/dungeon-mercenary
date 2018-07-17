@@ -56,7 +56,7 @@ public abstract class AbstractMenuScreen<I extends ILevelIdentifier> extends Abs
 		final List<IColoredString<Color>> buttonsText = buildButtonsText();
 		final int cellSize = AbstractMenuScreen.getCellSize(hpb, buttonsText, sizeManager, 0);
 		final BitmapFont menuFont = hpb.getFontSafely(true, cellSize);
-		final MenuShortcutsHelper helper = new MenuShortcutsHelper(buttonsText.size(), true);
+		final MenuShortcutsHelper helper = new MenuShortcutsHelper(getColorCenter(), buttonsText.size(), true);
 		interceptShortcutsHelper(helper);
 		menu = new TextMenu(getAssetManager(), menuFont, buttonsText, sizeManager.screenWidth, sizeManager.screenHeight,
 				helper) {

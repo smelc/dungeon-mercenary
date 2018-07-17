@@ -1,28 +1,54 @@
 package com.hgames.gdx.closed.input;
 
+import java.util.HashMap;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
+import com.badlogic.gdx.graphics.Color;
+import com.hgames.core.Global;
+import com.hgames.core.Utils;
+import com.hgames.core.color.HColorCenter;
 import com.hgames.core.mutprimitive.MutableBoolean;
+import com.hgames.rhogue.Tags;
+
+import squidpony.panel.IColoredString;
 
 /**
  * @author smelC
  */
 public class MenuShortcutsHelper {
 
+	/**
+	 * A map from indexes of buttons (as
+	 * {@link #contributeShortcut(IColoredString, int)}'s second argument) to the
+	 * shortcut that should be used (if in
+	 * {@link #contributeShortcut(IColoredString, int)}'s first argument), or null.
+	 */
+	public /* @Nullable */ Map<Integer, Character> predefinedShortcuts;
+
+	/**
+	 * The color to use to highlight shortcuts of buttons. Or {@code null} to
+	 * disable shortcuts.
+	 */
+	public /* @Nullable */ Color shortcutCharacterColor;
+
 	/** The number of buttons */
 	protected final int nbb;
 
 	protected final boolean verticalMenu;
 
-	/** A map from bound character to the bound button */
-	private /* @Nullable */ Map<Character, Integer> charToButtonIndex;
-
 	private /* @Nullable */ Set<Integer> doNotBind;
 
 	/** The index of the focused button or -1 if none */
 	private int focusIndex;
+
+	/** A map from bound character to the bound button */
+	private /* @Nullable */ Map<Character, Integer> shortcuts;
+
+	/** The inverse of {@link #shortcuts} BUT values aren't lowercase. */
+	private /* @Nullable */ Map<Integer, Character> stuctrohs;
 
 	/**
 	 * If non-{@code null}, {@code this} will avoid characters in this set to bind
@@ -46,6 +72,17 @@ public class MenuShortcutsHelper {
 	 * @param verticalMenu
 	 *            Whether this is a vertical menu
 	 */
+	public MenuShortcutsHelper(HColorCenter<Color> hcc, int nbb, boolean verticalMenu) {
+		this(nbb, verticalMenu);
+		this.shortcutCharacterColor = hcc.getShortcutColor();
+	}
+
+	/**
+	 * @param nbb
+	 *            The number of buttons
+	 * @param verticalMenu
+	 *            Whether this is a vertical menu
+	 */
 	public MenuShortcutsHelper(int nbb, boolean verticalMenu) {
 		this.nbb = nbb;
 		this.verticalMenu = verticalMenu;
@@ -56,6 +93,107 @@ public class MenuShortcutsHelper {
 		if (this.doNotBind == null)
 			this.doNotBind = new HashSet<>();
 		this.doNotBind.add(Integer.valueOf(idx));
+	}
+
+	/**
+	 * @param buttonIndex
+	 *            The index of the concerned button
+	 * @param shortcut
+	 *            The shortcut to assign to this button
+	 */
+	public void addPredefinedShortcut(Integer buttonIndex, Character shortcut) {
+		if (predefinedShortcuts == null)
+			predefinedShortcuts = new HashMap<Integer, Character>();
+		final Character normalized = Character.valueOf(Character.toLowerCase(shortcut.charValue()));
+		final Character inThere = predefinedShortcuts.put(buttonIndex, normalized);
+		if (inThere != null && !inThere.equals(normalized)) {
+			System.err.println(
+					"Changing shortcut assigned to button #" + buttonIndex + ": " + inThere + "->" + normalized);
+			removeUnbindable(inThere.charValue());
+		}
+		// So that another entry won't use it
+		addUnbindable(normalized.charValue());
+	}
+
+	public void addUnbindable(char c) {
+		if (this.unbindable == null)
+			this.unbindable = new HashSet<>();
+		this.unbindable.add(Character.valueOf(Character.toLowerCase(c)));
+	}
+
+	/**
+	 * @param text
+	 * @param buttonIndex
+	 *            The index of the button for which the text is being built.
+	 */
+	public void contributeShortcut(IColoredString<Color> text, int buttonIndex) {
+		assert 0 <= buttonIndex && buttonIndex < nbb;
+		if (shortcutCharacterColor == null || (doNotBind != null && doNotBind.contains(Integer.valueOf(buttonIndex))))
+			/*
+			 * Shortcuts are disabled or no shortcut should be put on this button
+			 */
+			return;
+
+		if (shortcuts == null) {
+			shortcuts = new HashMap<>();
+			assert stuctrohs == null;
+			stuctrohs = new HashMap<>();
+		}
+		if (stuctrohs != null && stuctrohs.containsKey(Integer.valueOf(buttonIndex)))
+			/* Done already */
+			return;
+
+		final Set<Character> boundAlready = shortcuts.keySet();
+
+		if (predefinedShortcuts != null && predefinedShortcuts.containsKey(Integer.valueOf(buttonIndex))) {
+			final char root = predefinedShortcuts.get(Integer.valueOf(buttonIndex)).charValue();
+			final char low = Character.toLowerCase(root);
+			final char up = Character.toUpperCase(root);
+			final String string = text.toString();
+			final int lowIndex = string.indexOf(low);
+			final boolean goodLow = canBeShortcut(low, false) && 0 <= lowIndex;
+			final int upIndex = string.indexOf(up);
+			final boolean goodUp = canBeShortcut(up, false) && 0 <= upIndex;
+			if (goodLow || goodUp) {
+				/* Can do */
+				final char appearing = goodLow && goodUp ? (lowIndex < upIndex ? low : up) : goodLow ? low : up;
+				// This map requires the lowercase character
+				shortcuts.put(Character.valueOf(low), Integer.valueOf(buttonIndex));
+				// This map requires the character that actually appears
+				stuctrohs.put(Integer.valueOf(buttonIndex), Character.valueOf(appearing));
+				Global.infoLog(Tags.INPUT,
+						"Binding predefined shortcut: " + appearing + " to button at index " + buttonIndex);
+				return;
+			}
+		}
+
+		for (IColoredString.Bucket<Color> bucket : text) {
+			final String s = bucket.getText();
+			final int len = s.length();
+			for (int i = 0; i < len; i++) {
+				final char root = s.charAt(i);
+				final char char_ = Character.toLowerCase(root);
+				if (boundAlready.contains(Character.valueOf(char_)))
+					continue;
+				if (!canBeShortcut(char_, true))
+					continue;
+				/* Can do */
+				shortcuts.put(Character.valueOf(char_), Integer.valueOf(buttonIndex));
+				stuctrohs.put(Integer.valueOf(buttonIndex), Character.valueOf(root));
+				return;
+			}
+		}
+
+		/* Could not be bound */
+	}
+
+	public void contributeShortcuts(List<? extends IColoredString<Color>> buttons) {
+		final int sz = buttons.size();
+		assert sz == nbb;
+		for (int i = 0; i < sz; i++) {
+			final IColoredString<Color> ics = buttons.get(i);
+			contributeShortcut(ics, i);
+		}
 	}
 
 	/**
@@ -121,7 +259,7 @@ public class MenuShortcutsHelper {
 	}
 
 	public /* @Nullable */ Integer getButtonIdx(Character selectedChar) {
-		return charToButtonIndex == null ? null : charToButtonIndex.get(selectedChar);
+		return shortcuts == null ? null : shortcuts.get(selectedChar);
 	}
 
 	public int getFocusedIdx() {
@@ -130,6 +268,40 @@ public class MenuShortcutsHelper {
 
 	public int getNumberOfButtons() {
 		return nbb;
+	}
+
+	/**
+	 * @param ics
+	 *            Text set when building {@code this}
+	 * @param buttonIndex
+	 *            The index of {@code ics}' corresponding button in
+	 *            {@link #buttons}.
+	 * @return The text to display to screen.
+	 */
+	public IColoredString<Color> presentButton(IColoredString<Color> ics, int buttonIndex) {
+		IColoredString<Color> result = ics;
+
+		if (shortcuts != null && shortcuts.values().contains(Integer.valueOf(buttonIndex))
+				&& shortcutCharacterColor != null) {
+			/* This button has a shortcut, let's show it with a color */
+			final Character character = stuctrohs.get(Integer.valueOf(buttonIndex));
+			final int index = ics.toString().indexOf(character.charValue());
+			assert 0 <= index : "Character '" + character + "' not found in " + ics.toString();
+			if (0 <= index) {
+				/* Make a defensive copy */
+				result = IColoredString.Impl.clone(result);
+				result = Utils.setColorAt(result, index, shortcutCharacterColor);
+			}
+			/* else should not happen */
+		}
+
+		return result;
+	}
+
+	public boolean removeUnbindable(char c) {
+		if (this.unbindable == null)
+			return false;
+		return this.unbindable.remove(Character.valueOf(Character.toLowerCase(c)));
 	}
 
 	public void setFocusedIndex(int idx) {
