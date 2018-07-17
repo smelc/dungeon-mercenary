@@ -4,6 +4,7 @@ import java.util.List;
 
 import com.badlogic.gdx.Input.Keys;
 import com.badlogic.gdx.graphics.Color;
+import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.Batch;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.scenes.scene2d.Actor;
@@ -18,6 +19,7 @@ import com.badlogic.gdx.scenes.scene2d.utils.NinePatchDrawable;
 import com.badlogic.gdx.utils.Disposable;
 import com.badlogic.gdx.utils.SnapshotArray;
 import com.hgames.core.Global;
+import com.hgames.gdx.Disposables;
 import com.hgames.gdx.GDXUtils;
 import com.hgames.gdx.closed.assets.HAssetManager;
 import com.hgames.gdx.closed.input.MenuShortcutsHelper;
@@ -35,6 +37,10 @@ import squidpony.squidgrid.gui.gdx.UIUtil;
 public abstract class TextMenu extends VerticalGroup implements Disposable, HPanel {
 
 	private final MenuShortcutsHelper shortcutsHelper;
+
+	public Color backgroundColor;
+
+	private Texture texture;
 
 	private static final boolean DEBUG = false;
 
@@ -193,7 +199,18 @@ public abstract class TextMenu extends VerticalGroup implements Disposable, HPan
 
 	@Override
 	public void dispose() {
-		/* Nothing done */
+		Disposables.safeDispose(texture);
+	}
+
+	@Override
+	public void draw(Batch batch, float parentAlpha) {
+		if (backgroundColor != null) {
+			if (texture == null)
+				texture = GDXUtils.createTexture(backgroundColor);
+			batch.draw(texture, getX(), getY(), getWidth(), getHeight());
+		}
+
+		super.draw(batch, parentAlpha);
 	}
 
 	@Override

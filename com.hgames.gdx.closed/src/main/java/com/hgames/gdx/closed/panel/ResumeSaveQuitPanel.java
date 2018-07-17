@@ -99,7 +99,9 @@ public final class ResumeSaveQuitPanel extends TextMenu {
 		final List<IColoredString<Color>> buttons = buildButtonsText(game.gameScreen.getIPlatformDependent(), game);
 		final MenuShortcutsHelper shelper = new MenuShortcutsHelper(buttons.size(), true);
 		shelper.setFocusedIndex(0);
-		return new ResumeSaveQuitPanel(font, game, buttons, shelper);
+		final ResumeSaveQuitPanel result = new ResumeSaveQuitPanel(font, game, buttons, shelper);
+		result.backgroundColor = game.getColorCenter().getBlack();
+		return result;
 	}
 
 	private static List<IColoredString<Color>> buildButtonsText(IPlatformDependent<?> ipd, IGame<?, Color> game) {
