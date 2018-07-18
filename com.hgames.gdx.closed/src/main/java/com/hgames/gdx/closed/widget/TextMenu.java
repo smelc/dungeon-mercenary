@@ -10,12 +10,14 @@ import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.scenes.scene2d.Actor;
 import com.badlogic.gdx.scenes.scene2d.InputEvent;
 import com.badlogic.gdx.scenes.scene2d.InputListener;
+import com.badlogic.gdx.scenes.scene2d.ui.Cell;
 import com.badlogic.gdx.scenes.scene2d.ui.ScrollPane;
+import com.badlogic.gdx.scenes.scene2d.ui.Table;
 import com.badlogic.gdx.scenes.scene2d.ui.TextButton;
 import com.badlogic.gdx.scenes.scene2d.ui.TextButton.TextButtonStyle;
-import com.badlogic.gdx.scenes.scene2d.ui.VerticalGroup;
 import com.badlogic.gdx.scenes.scene2d.utils.ClickListener;
 import com.badlogic.gdx.scenes.scene2d.utils.NinePatchDrawable;
+import com.badlogic.gdx.utils.Array;
 import com.badlogic.gdx.utils.Disposable;
 import com.badlogic.gdx.utils.SnapshotArray;
 import com.hgames.core.Global;
@@ -34,7 +36,7 @@ import squidpony.squidgrid.gui.gdx.UIUtil;
 /**
  * @author smelC
  */
-public abstract class TextMenu extends VerticalGroup implements Disposable, HPanel {
+public abstract class TextMenu extends Table implements Disposable, HPanel {
 
 	private final MenuShortcutsHelper shortcutsHelper;
 
@@ -69,7 +71,9 @@ public abstract class TextMenu extends VerticalGroup implements Disposable, HPan
 			final TextButton textButton = new TextButton(str, style);
 			if (i == focusedIndex)
 				textButton.setChecked(true);
-			addActor(textButton);
+			add(textButton);
+			if (i < nbb - 1)
+				row();
 			final int icpy = i;
 			textButton.addListener(new ClickListener() {
 				@Override
@@ -84,8 +88,12 @@ public abstract class TextMenu extends VerticalGroup implements Disposable, HPan
 			consumedHeight += textButton.getPrefHeight();
 		}
 		space = (height - consumedHeight) / (nbb + 1);
-		if (0 < space)
-			space(space);
+		if (0 < space) {
+			@SuppressWarnings("rawtypes")
+			final Array<Cell> cells = getCells();
+			for (int i = 0; i < cells.size; i++)
+				cells.get(i).spaceBottom(space).spaceTop(space);
+		}
 		final float largestTextWidth = largestText;
 		// System.out.println("largestTextWidth:" + largestTextWidth);
 		final float aimedNinePatchWidth = largestTextWidth;
@@ -103,8 +111,8 @@ public abstract class TextMenu extends VerticalGroup implements Disposable, HPan
 				((NinePatchDrawable) style.checked).getPatch().scale(scale, scale);
 			}
 		}
-		if (0 < space)
-			padTop(space);
+		// if (0 < space)
+		// padTop(space);
 		setSize(width, height);
 		if (DEBUG)
 			setDebug(true);
