@@ -223,21 +223,6 @@ public abstract class TextMenu extends Table implements Disposable, HPanel {
 	}
 
 	@Override
-	public void drawBorder(Batch batch) {
-		/* Nothing to do */
-	}
-
-	@Override
-	public Actor getActor() {
-		return this;
-	}
-
-	@Override
-	public float getBorderSize() {
-		return 0;
-	}
-
-	@Override
 	public ScrollPane getScrollPane() {
 		return null;
 	}

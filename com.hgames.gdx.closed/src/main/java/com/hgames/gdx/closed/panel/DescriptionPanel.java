@@ -8,6 +8,7 @@ import com.badlogic.gdx.scenes.scene2d.InputEvent;
 import com.badlogic.gdx.scenes.scene2d.InputListener;
 import com.hgames.gdx.closed.GDXGame;
 import com.hgames.gdx.closed.MenusManager;
+import com.hgames.gdx.closed.panel.HPanel.PanelKind;
 import com.hgames.lib.color.IColor;
 
 import squidpony.panel.IColoredString;

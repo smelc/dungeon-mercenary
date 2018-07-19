@@ -3,6 +3,7 @@ package com.hgames.gdx.closed.panel;
 import com.badlogic.gdx.graphics.Color;
 import com.hgames.core.color.HColorCenter;
 import com.hgames.gdx.closed.GDXGame;
+import com.hgames.gdx.closed.panel.HPanel.PanelKind;
 
 /**
  * @author smelC

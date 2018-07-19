@@ -8,8 +8,7 @@ import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.scenes.scene2d.Action;
 import com.badlogic.gdx.scenes.scene2d.Actor;
-import com.badlogic.gdx.scenes.scene2d.InputEvent;
-import com.badlogic.gdx.scenes.scene2d.InputListener;
+import com.badlogic.gdx.scenes.scene2d.Stage;
 import com.badlogic.gdx.scenes.scene2d.actions.Actions;
 import com.badlogic.gdx.scenes.scene2d.actions.AlphaAction;
 import com.badlogic.gdx.scenes.scene2d.ui.ScrollPane;
@@ -83,7 +82,6 @@ import com.hgames.rhogue.level.ILevelIdentifier;
 import squidpony.ColoredStringList;
 import squidpony.panel.IColoredString;
 import squidpony.squidgrid.Direction;
-import squidpony.squidgrid.gui.gdx.UIUtil;
 import squidpony.squidmath.Coord;
 
 /**
@@ -96,7 +94,7 @@ public class MenusManager<I extends ILevelIdentifier> implements IGameMenusManag
 	public Boolean rootPanelIsTemporaryInventory;
 
 	/** The menu being displayed now, if any. */
-	HPanel panel = null;
+	PanelWrapper panel = null;
 
 	MenusManager(GDXGame<I> game) {
 		this.game = game;
@@ -127,54 +125,58 @@ public class MenusManager<I extends ILevelIdentifier> implements IGameMenusManag
 		final HColorCenter<Color> hcc = game.getColorCenter();
 		layoutFullScreenTextPanel(ctp,
 				hcc.translate(game.getMessages().getHelp().getHelp(game.getKeysInterpretation(), hcc)), true);
-		final Actor actor = ctp.getActor();
-		actor.addListener(new InputListener() {
-
-			@Override
-			public boolean keyUp(InputEvent event, int keycode) {
-				// Condition on '?' needed to avoid closing the panel when
-				// opening it..
-				// FIXME CH, condition on 'h' is hack to avoid the panel
-				// to close when opened with the English shortcut
-				if (UIUtil.YMoveKind.of(event.getKeyCode(), true) == null) {
-					final char c = event.getCharacter();
-					if (!game.getKeysInterpretation().isHelp(c)) {
-						if (c != 'h') {
-							close();
-							return true;
-						}
-					}
-				}
-				return false;
-			}
-
-			@Override
-			public boolean keyTyped(InputEvent event, char character) {
-				// FIXME CH, condition on 'h' is hack to avoid the panel
-				// to close when opened with the English shortcut
-				if (game.getKeysInterpretation().isHelp(character) && character != 'j' && character != 'k'
-						&& character != 'h') {
-					close();
-					return true;
-				} else
-					return false;
-			}
-
-			@Override
-			public boolean touchDown(InputEvent event, float x, float y, int pointer, int button) {
-				return true;
-			}
-
-			@Override
-			public void touchUp(InputEvent event, float x, float y, int pointer, int button) {
-				close();
-			}
-
-			protected void close() {
-				MenusManager.this.closeHelpTextPanel();
-			}
-
-		});
+		// (MENU-LOSS)
+		// final Actor actor = ctp.getActor();
+		// actor.addListener(new InputListener() {
+		//
+		// @Override
+		// public boolean keyUp(InputEvent event, int keycode) {
+		// // Condition on '?' needed to avoid closing the panel when
+		// // opening it..
+		// // FIXME CH, condition on 'h' is hack to avoid the panel
+		// // to close when opened with the English shortcut
+		// if (UIUtil.YMoveKind.of(event.getKeyCode(), true) == null) {
+		// final char c = event.getCharacter();
+		// if (!game.getKeysInterpretation().isHelp(c)) {
+		// if (c != 'h') {
+		// close();
+		// return true;
+		// }
+		// }
+		// }
+		// return false;
+		// }
+		//
+		// @Override
+		// public boolean keyTyped(InputEvent event, char character) {
+		// // FIXME CH, condition on 'h' is hack to avoid the panel
+		// // to close when opened with the English shortcut
+		// if (game.getKeysInterpretation().isHelp(character) && character != 'j' &&
+		// character != 'k'
+		// && character != 'h') {
+		// close();
+		// return true;
+		// } else
+		// return false;
+		// }
+		//
+		// @Override
+		// public boolean touchDown(InputEvent event, float x, float y, int pointer, int
+		// button) {
+		// return true;
+		// }
+		//
+		// @Override
+		// public void touchUp(InputEvent event, float x, float y, int pointer, int
+		// button) {
+		// close();
+		// }
+		//
+		// protected void close() {
+		// MenusManager.this.closeHelpTextPanel();
+		// }
+		//
+		// });
 	}
 
 	@Override
@@ -482,7 +484,7 @@ public class MenusManager<I extends ILevelIdentifier> implements IGameMenusManag
 		}
 
 		Global.infoLog(Tags.MENUS, "Closing " + panel);
-		clearHPanel(panel);
+		clearPanelWrapper(panel);
 
 		Global.logIfDebug(Tags.INPUT, "[" + getClass().getSimpleName() + "] Setting stage keyboard focus to null",
 				false);
@@ -494,8 +496,8 @@ public class MenusManager<I extends ILevelIdentifier> implements IGameMenusManag
 		return true;
 	}
 
-	private void clearHPanel(HPanel hpanel) {
-		final Actor a = hpanel.getActor();
+	private void clearPanelWrapper(PanelWrapper hpanel) {
+		final Actor a = hpanel.getStageActor();
 		final Array<Actor> actors = game.stage.getActors();
 		actors.removeValue(a, true);
 		hpanel.dispose();
@@ -517,7 +519,9 @@ public class MenusManager<I extends ILevelIdentifier> implements IGameMenusManag
 					/*
 					 * I've been replaced in MenusManager, but I should be disposed nevertheless
 					 */
-					MenusManager.this.clearHPanel(ctp);
+					// (MENU-LOSS)
+					// MenusManager.this.clearPanelWrapper(ctp);
+					assert false;
 			}
 		})));
 		/* Code reading this Action is in ConcreteTextPanel */
@@ -527,66 +531,34 @@ public class MenusManager<I extends ILevelIdentifier> implements IGameMenusManag
 	}
 
 	protected void layoutFullScreenTextMenu(TextMenu actor, boolean takeFocus) {
-		panel = actor;
-
-		Global.infoLog(Tags.LAYOUT, "Adding actor: " + actor);
-		game.stage.addActor(actor);
-
-		if (takeFocus) {
-			Global.logIfDebug(Tags.INPUT,
-					"[" + getClass().getSimpleName() + "] Giving stage keyboard/scroll focus to " + actor, false);
-			game.stage.setKeyboardFocus(actor);
-			game.stage.setScrollFocus(actor);
-		}
-
+		final PanelWrapper.Impl pw = new PanelWrapper.Impl(actor, actor);
+		panel = pw;
+		pw.addActorToStage(game.stage, takeFocus);
 		actor.setPosition(0, 0);
-
 		game.requestRendering();
 	}
 
 	protected void layoutFullScreenTextPanel(ConcreteTextPanel menu, Collection<? extends IColoredString<Color>> text,
 			boolean takeFocus) {
-		panel = menu;
 		final ScrollPane scrollPane = menu.getScrollPane();
-		Global.infoLog(Tags.LAYOUT, "Adding actor: " + panel);
-		game.stage.addActor(scrollPane);
-
+		final PanelWrapper.Impl pw = new PanelWrapper.Impl(menu, scrollPane);
+		panel = pw;
+		pw.addActorToStage(game.stage, takeFocus);
 		menu.init(game, text, true);
-
-		if (takeFocus) {
-			Global.logIfDebug(Tags.INPUT,
-					"[" + getClass().getSimpleName() + "] Giving stage keyboard/scroll focus to " + scrollPane, false);
-			game.stage.setKeyboardFocus(scrollPane);
-			game.stage.setScrollFocus(scrollPane);
-		}
-
 		scrollPane.setPosition(0, 0);
-
 		game.requestRendering();
 	}
 
 	protected void layoutInGameMenuAtMapTopWhat(InGameMenu<?> bp, boolean takeFocus, boolean left) {
-		panel = bp;
-		final ScrollPane scrollPane = bp.getScrollPane();
-		Global.infoLog(Tags.LAYOUT, "Adding actor: " + panel);
-		game.stage.addActor(scrollPane);
-
+		final PanelWrapper.Impl pw = new PanelWrapper.Impl(bp, bp);
+		panel = pw;
+		pw.addActorToStage(game.stage, takeFocus);
 		final SizeManager szm = game.getSizeManager();
 		final float maxWidth = szm.cellPixelsWidth * (szm.mapMaximumVisibleHorizontalCells - 2);
 		final float maxHeight = szm.cellPixelsHeight * (szm.mapMaximumVisibleVerticalCells - 2);
-
 		// (MENU-LOSS)
 		// bp.layout(maxWidth, maxHeight, false);
-
-		if (takeFocus) {
-			Global.logIfDebug(Tags.INPUT,
-					"[" + getClass().getSimpleName() + "] Giving stage keyboard/scroll focus to " + scrollPane, false);
-			game.stage.setKeyboardFocus(scrollPane);
-			game.stage.setScrollFocus(scrollPane);
-		}
-
 		layoutAtMapTopWhat(bp, left);
-
 		game.requestRendering();
 	}
 
@@ -595,33 +567,25 @@ public class MenusManager<I extends ILevelIdentifier> implements IGameMenusManag
 	 *            Direction {@link Direction#NONE} to center.
 	 */
 	protected void layoutTextPanel(HPanel tp, boolean takeFocus, Direction layout) {
-		final Actor a = tp.getActor();
-		assert a == tp.getScrollPane();
-		panel = tp;
+		final ScrollPane actor = tp.getScrollPane();
+		assert actor != null;
+		final PanelWrapper.Impl pw = new PanelWrapper.Impl(tp, actor);
+		panel = pw;
 
-		final float borderSize = tp.getBorderSize();
-		final float xpos = getTextPanelX(layout, a.getWidth(), borderSize);
+		final float borderSize = 0; // tp.getBorderSize();
+		final float xpos = getTextPanelX(layout, actor.getWidth(), borderSize);
 		assert 0 <= xpos;
-		final float ypos = getTextPanelY(layout, a.getHeight(), borderSize);
+		final float ypos = getTextPanelY(layout, actor.getHeight(), borderSize);
 		assert 0 <= ypos;
 
-		if (Global.DEBUG)
-			Global.infoLog(Tags.LAYOUT, "Adding actor for: " + tp + " at " + layout + " (" + xpos + "," + ypos + ")");
-		game.stage.addActor(a);
+		pw.addActorToStage(game.stage, takeFocus);
 
-		if (takeFocus) {
-			Global.logIfDebug(Tags.INPUT,
-					"[" + getClass().getSimpleName() + "] Giving stage keyboard/scroll focus to " + tp, false);
-			game.stage.setKeyboardFocus(a);
-			game.stage.setScrollFocus(tp.getScrollPane());
-		}
-
-		a.setPosition(xpos, ypos);
+		actor.setPosition(xpos, ypos);
 
 		game.requestRendering();
 	}
 
-	protected void layoutAtMapTopWhat(TextMenu a, boolean left) {
+	protected void layoutAtMapTopWhat(InGameMenu<?> a, boolean left) {
 		final float xpos;
 		final float ypos;
 
@@ -630,11 +594,10 @@ public class MenusManager<I extends ILevelIdentifier> implements IGameMenusManag
 		if (mapBottomLeft == null)
 			return;
 
-		final ScrollPane scrollPane = a.getScrollPane();
-		final float pixelWidth = scrollPane.getWidth();
-		final float pixelHeight = scrollPane.getHeight();
+		final float width = a.getWidth();
+		final float height = a.getHeight();
 
-		Global.logIfDebug(Tags.MENUS, "Panel size: " + pixelWidth + "x" + pixelHeight, false);
+		Global.logIfDebug(Tags.MENUS, "Panel size: " + width + "x" + height, false);
 
 		final int vvcm = szm.mapMaximumVisibleVerticalCells;
 		if (left) {
@@ -645,7 +608,7 @@ public class MenusManager<I extends ILevelIdentifier> implements IGameMenusManag
 			 * included) We do not check the y coordinate, as we scroll if the inventory is
 			 * too high.
 			 */
-			float ydiff = maxPixelHeight - pixelHeight;
+			float ydiff = maxPixelHeight - height;
 			if (ydiff < 0)
 				ydiff = 0;
 			final float yup = ydiff;
@@ -654,15 +617,15 @@ public class MenusManager<I extends ILevelIdentifier> implements IGameMenusManag
 		} else {
 			final int x = mapBottomLeft.x + ((szm.mapMaximumVisibleHorizontalCells - 1) * szm.cellPixelsWidth);
 			final int y = mapBottomLeft.y + ((vvcm - 1) * szm.cellPixelsHeight);
-			xpos = x - pixelWidth;
+			xpos = x - width;
 			/* the same */
-			ypos = y - pixelHeight;
+			ypos = y - height;
 		}
 
 		/* (x,y) is the top right, let's shift it to the left */
 
 		/* The position set does not account for margins */
-		a.getActor().setPosition(xpos, ypos);
+		a.setPosition(xpos, ypos);
 		// (MENU-LOSS)
 		// a.getScrollPane().setPosition(xpos, ypos);
 		// a.getTextActor().setPosition(xpos, ypos);
@@ -780,6 +743,88 @@ public class MenusManager<I extends ILevelIdentifier> implements IGameMenusManag
 
 		int max = Math.max(up, Math.max(center, down));
 		return max == up ? Direction.UP : (max == down ? Direction.DOWN : Direction.NONE);
+	}
+
+	/**
+	 * @author smelC
+	 *
+	 */
+	static interface PanelWrapper {
+
+		public void act(HColorCenter<Color> hcc);
+
+		public void dispose();
+
+		public PanelKind getPanelKind();
+
+		/** @return The actor added to the stage */
+		public Actor getStageActor();
+
+		public boolean isActing();
+
+		public boolean isInputCapturing();
+
+		/**
+		 * @author smelC
+		 */
+		static class Impl implements PanelWrapper {
+
+			protected final HPanel delegate;
+			protected final Actor stageActor;
+
+			protected Impl(HPanel delegate, Actor stageActor) {
+				this.delegate = delegate;
+				this.stageActor = stageActor;
+			}
+
+			@Override
+			public void act(HColorCenter<Color> hcc) {
+				if (delegate instanceof ConcreteTextPanel) {
+					final ConcreteTextPanel ctp = (ConcreteTextPanel) delegate;
+					ctp.act(hcc);
+				}
+			}
+
+			@Override
+			public void dispose() {
+				delegate.dispose();
+			}
+
+			@Override
+			public PanelKind getPanelKind() {
+				return delegate.getPanelKind();
+			}
+
+			@Override
+			public Actor getStageActor() {
+				return stageActor;
+			}
+
+			@Override
+			public boolean isActing() {
+				return delegate.isActing();
+			}
+
+			@Override
+			public boolean isInputCapturing() {
+				return delegate.isInputCapturing();
+			}
+
+			protected void addActorToStage(Stage stage, boolean takeFocus) {
+				Global.infoLog(Tags.LAYOUT, "Adding actor: " + stageActor);
+				stage.addActor(stageActor);
+
+				if (takeFocus) {
+					Global.logIfDebug(Tags.INPUT,
+							"[" + getClass().getSimpleName() + "] Giving stage keyboard/scroll focus to " + stageActor,
+							false);
+					stage.setKeyboardFocus(stageActor);
+					stage.setScrollFocus(stageActor);
+				}
+			}
+
+		}
+
 	}
 
 }

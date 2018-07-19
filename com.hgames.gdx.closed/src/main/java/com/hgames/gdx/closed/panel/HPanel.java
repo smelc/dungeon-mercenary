@@ -1,7 +1,5 @@
 package com.hgames.gdx.closed.panel;
 
-import com.badlogic.gdx.graphics.g2d.Batch;
-import com.badlogic.gdx.scenes.scene2d.Actor;
 import com.badlogic.gdx.scenes.scene2d.ui.ScrollPane;
 import com.hgames.core.Utils;
 
@@ -10,15 +8,13 @@ import com.hgames.core.Utils;
  */
 public interface HPanel {
 
-	/** @return The top-level {@link ScrollPane} or null if none. */
-	public ScrollPane getScrollPane();
-
 	public PanelKind getPanelKind();
 
-	public Actor getActor();
+	/** @return The top-level {@link ScrollPane} or null if none. */
+	// TODO Delete this method
+	public ScrollPane getScrollPane();
 
-	public float getBorderSize();
-
+	// TODO Delete this method
 	public boolean isActing();
 
 	/**
@@ -26,15 +22,6 @@ public interface HPanel {
 	 * events (hjkl, arrows, and mouse for scrollbars).
 	 */
 	public boolean isInputCapturing();
-
-	/**
-	 * Draws the border. You have to call this method manually, because the border
-	 * can be outside the actor and hence should be drawn at the very end, otherwise
-	 * it can get overwritten by UI element.
-	 * 
-	 * @param batch
-	 */
-	public void drawBorder(Batch batch);
 
 	public void dispose();
 

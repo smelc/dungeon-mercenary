@@ -30,7 +30,6 @@ import com.hgames.gdx.closed.actor.TextActor;
 import com.hgames.gdx.closed.input.ButtonsListInputListener;
 import com.hgames.gdx.closed.input.ScrollPaneInputListener;
 import com.hgames.gdx.closed.panel.HPanel;
-import com.hgames.gdx.closed.panel.HTextPanel;
 import com.hgames.gdx.closed.panel.IPanelWithBorder;
 import com.hgames.rhogue.Tags;
 
@@ -42,7 +41,8 @@ import squidpony.panel.IMarkup;
  * 
  * @see ScrollPane
  */
-public abstract class HTextAndChoicesPanel<T extends Color> extends IPanelWithBorder.Skeleton<T> implements HPanel {
+public abstract class HTextAndChoicesPanel<T extends Color> extends IPanelWithBorder.Skeleton<T>
+		implements HPanel {
 
 	protected BitmapFont font;
 
@@ -249,11 +249,6 @@ public abstract class HTextAndChoicesPanel<T extends Color> extends IPanelWithBo
 	}
 
 	@Override
-	public void drawBorder(Batch batch) {
-		HTextPanel.drawBorder(this, batch);
-	}
-
-	@Override
 	public void dispose() {
 		super.dispose();
 
@@ -292,11 +287,6 @@ public abstract class HTextAndChoicesPanel<T extends Color> extends IPanelWithBo
 	@Override
 	public PanelKind getPanelKind() {
 		return PanelKind.OTHER;
-	}
-
-	@Override
-	public Actor getActor() {
-		return scrollPane;
 	}
 
 	@Override

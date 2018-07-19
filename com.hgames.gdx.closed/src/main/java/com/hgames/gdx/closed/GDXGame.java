@@ -746,8 +746,9 @@ public final class GDXGame<I extends ILevelIdentifier> extends Game<I, Color> {
 		// stage.setDebugAll(true);
 		stage.draw();
 
-		if (menus.panel != null)
-			menus.panel.drawBorder(stage.getBatch());
+		// (MENU-LOSS)
+		// if (menus.panel != null)
+		// menus.panel.drawBorder(stage.getBatch());
 
 		if (menus.panel == null || menus.panel.getPanelKind().shouldDrawInnerMargins())
 			putMarginsWithinStage();
