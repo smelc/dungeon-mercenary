@@ -1,7 +1,6 @@
 package com.hgames.gdx.closed.panel;
 
 import java.util.ArrayList;
-import java.util.HashSet;
 import java.util.List;
 
 import com.badlogic.gdx.Gdx;
@@ -17,6 +16,7 @@ import com.hgames.core.item.ItemPresenter;
 import com.hgames.core.item.ItemWithRunics;
 import com.hgames.core.messages.IMessages;
 import com.hgames.gdx.closed.GDXGame;
+import com.hgames.gdx.closed.input.MenuShortcutsHelper;
 import com.hgames.rhogue.Tags;
 import com.hgames.rhogue.level.ILevelIdentifier;
 
@@ -38,11 +38,16 @@ public class AddRunicPanel<I extends ILevelIdentifier> extends AbstractAddRunicP
 	 *            The player picking up {@code toPut}.
 	 * @param toPut
 	 */
-	public AddRunicPanel(GDXGame<I> game, IAnimate player, IRunic toPut, boolean inventoryPanelRoot) {
-		super(game, player, toPut);
-
-		this.applicable = player.getInventory().getItemsEligibleToRune(toPut.getRunicKind());
+	private AddRunicPanel(GDXGame<I> game, List<IColoredString<Color>> buttons, IAnimate player, IRunic toPut,
+			boolean inventoryPanelRoot, List<ItemWithRunics> applicable, MenuShortcutsHelper shelper) {
+		super(game, buttons, shelper, player, toPut);
+		this.applicable = applicable;
 		this.inventoryPanelRoot = inventoryPanelRoot;
+	}
+
+	public static <I extends ILevelIdentifier> AddRunicPanel<I> create(GDXGame<I> game, IAnimate player, IRunic toPut,
+			boolean inventoryPanelRoot) {
+		final List<ItemWithRunics> applicable = player.getInventory().getItemsEligibleToRune(toPut.getRunicKind());
 
 		final HColorCenter<Color> cc = game.getColorCenter();
 
@@ -63,15 +68,21 @@ public class AddRunicPanel<I extends ILevelIdentifier> extends AbstractAddRunicP
 				text.add(ip.present(i, 1, true));
 		}
 
-		text.add(IColoredString.Impl.<Color> create(msgs.cancel()));
+		text.add(IColoredString.Impl.<Color>create(msgs.cancel()));
 
-		this.doNotBind = new HashSet<Integer>();
+		assert text.size() == nbb;
+
+		final HColorCenter<Color> hcc = game.getColorCenter();
+
+		final MenuShortcutsHelper shelper = new MenuShortcutsHelper(hcc);
+
 		/* Do not bind header */
-		this.doNotBind.add(Integer.valueOf(0));
+		shelper.addDoNotBind(0);
+		shelper.setFocusedIndex(nbb, 1);
 
-		InventoryPanel.addUnbindables(this, applicable);
+		InventoryPanel.addUnbindables(shelper, applicable);
 
-		setButtons(text);
+		return new AddRunicPanel<I>(game, text, player, toPut, inventoryPanelRoot, applicable, shelper);
 	}
 
 	@Override
@@ -81,7 +92,7 @@ public class AddRunicPanel<I extends ILevelIdentifier> extends AbstractAddRunicP
 			return;
 		else if (i == applicable.size() + 1) {
 			/* Cancel */
-			cancel();
+			back();
 		} else {
 			final int j = i - 1;
 			if (j < 0 || applicable.size() <= j)
@@ -121,13 +132,7 @@ public class AddRunicPanel<I extends ILevelIdentifier> extends AbstractAddRunicP
 	}
 
 	@Override
-	protected int getDefaultFocusIndex(List<IColoredString<Color>> text) {
-		assert !text.isEmpty();
-		return text.isEmpty() ? -1 : 1;
-	}
-
-	@Override
-	protected void cancel() {
+	protected void back() {
 		game.getMenusManager().openItemActionPanel(player, toPut, inventoryPanelRoot);
 	}
 

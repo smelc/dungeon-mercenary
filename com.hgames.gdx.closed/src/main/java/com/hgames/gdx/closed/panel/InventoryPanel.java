@@ -14,6 +14,7 @@ import com.hgames.core.item.inventory.InventoryItemDisplay;
 import com.hgames.core.ui.ToggableMenu;
 import com.hgames.gdx.closed.GDXGame;
 import com.hgames.gdx.closed.MenusManager;
+import com.hgames.gdx.closed.input.MenuShortcutsHelper;
 import com.hgames.lib.collection.list.Lists;
 import com.hgames.rhogue.Tags;
 import com.hgames.rhogue.level.ILevelIdentifier;
@@ -55,13 +56,17 @@ public class InventoryPanel<I extends ILevelIdentifier> extends InGameMenu<I> {
 	 * @param content
 	 *            A list forgotten by the caller.
 	 */
-	public InventoryPanel(GDXGame<I> game, IAnimate player, List<InventoryItemDisplay<Color>> content) {
-		super(game);
-
+	private InventoryPanel(GDXGame<I> game, List<IColoredString<Color>> buttons, IAnimate player,
+			List<InventoryItemDisplay<Color>> content, boolean skipFirstEntry, MenuShortcutsHelper shelper) {
+		super(game, buttons, shelper);
 		this.content = content;
 		this.player = player;
+		this.skipFirstEntry = skipFirstEntry;
+	}
 
-		boolean sfe = false;
+	public static <I extends ILevelIdentifier> InventoryPanel<I> create(GDXGame<I> game, IAnimate player,
+			List<InventoryItemDisplay<Color>> content) {
+		boolean skipFirstEntry = false;
 
 		/* Header is written in SkeletalInventory::present */
 
@@ -73,53 +78,68 @@ public class InventoryPanel<I extends ILevelIdentifier> extends InGameMenu<I> {
 				/* A placeholder. Should be the first or the last item. */
 				assert i == 0 || i == csz - 1;
 				if (i == 0)
-					sfe = true;
+					skipFirstEntry = true;
 			}
 			buttonTexts.add(c.toColoredString());
 		}
 
 		buttonTexts.add(IColoredString.Impl.<Color>create(game.getMessages().cancel()));
 
-		this.skipFirstEntry = sfe;
-		if (sfe)
-			addDoNotBind(0);
+		final int nbb = buttonTexts.size();
+		final HColorCenter<Color> hcc = game.getColorCenter();
+		final MenuShortcutsHelper shelper = new MenuShortcutsHelper(hcc);
+
+		if (skipFirstEntry)
+			shelper.addDoNotBind(0);
 
 		/*
 		 * Calls to 'addUnbindable' must be done before 'addButtons', as the latter does
 		 * bindings
 		 */
-		addUnbindables_(this, content);
+		addUnbindables_(shelper, content);
 		/*
 		 * So that 'i' isn't bound by this panel, and can be used to toggle the
 		 * inventory.
 		 */
-		addUnbindable(game.getKeysInterpretation().getShortcuts(Action.TOGGLE_INVENTORY_PANEL));
+		shelper.addUnbindables(game.getKeysInterpretation().getShortcuts(Action.TOGGLE_INVENTORY_PANEL));
 
-		setButtons(buttonTexts);
+		switch (nbb) {
+		case 0:
+			break;
+		case 1:
+			if (!skipFirstEntry)
+				shelper.setFocusedIndex(nbb, 0);
+			break;
+		default:
+			shelper.setFocusedIndex(nbb, skipFirstEntry ? 1 : 0);
+			break;
+		}
 
-		final HColorCenter<Color> cc = game.getColorCenter();
-		this.bgColor = cc.getInventoryBackgroundColor();
+		final InventoryPanel<I> result = new InventoryPanel<I>(game, buttonTexts, player, content, skipFirstEntry,
+				shelper);
+		result.backgroundColor = hcc.getInventoryBackgroundColor();
+		return result;
 	}
 
-	public static void addUnbindables(TightTextMenu<?> menu, List<? extends Item> displayed) {
+	public static void addUnbindables(MenuShortcutsHelper shelper, List<? extends Item> displayed) {
 		if (displayed == null)
 			return;
 		final int nb = displayed.size();
 		for (int i = 0; i < nb; i++) {
 			final Item item = displayed.get(i);
 			if (item != null)
-				menu.addUnbindable(item.toDraw());
+				shelper.addUnbindable(item.toDraw());
 		}
 	}
 
-	public static void addUnbindables_(TightTextMenu<?> menu, List<? extends InventoryItemDisplay<?>> displayed) {
+	public static void addUnbindables_(MenuShortcutsHelper shelper, List<? extends InventoryItemDisplay<?>> displayed) {
 		if (displayed == null)
 			return;
 		final int nb = displayed.size();
 		for (int i = 0; i < nb; i++) {
 			final InventoryItemDisplay<?> item = displayed.get(i);
 			if (item != null && item.item != null)
-				menu.addUnbindable(item.item.toDraw());
+				shelper.addUnbindable(item.item.toDraw());
 		}
 	}
 
@@ -166,7 +186,7 @@ public class InventoryPanel<I extends ILevelIdentifier> extends InGameMenu<I> {
 	protected void selectedButton(int i) {
 		final int csz = content.size();
 		if (csz == i) {
-			cancel();
+			back();
 			return;
 		} else if (csz < i) {
 			Global.errLog(Tags.MENUS, getClass().getSimpleName() + ": ignoring out of bounds button index: " + i
@@ -187,19 +207,7 @@ public class InventoryPanel<I extends ILevelIdentifier> extends InGameMenu<I> {
 	}
 
 	@Override
-	protected void cancel() {
+	protected void back() {
 		game.getMenusManager().closeToggableMenu(ToggableMenu.INVENTORY);
-	}
-
-	@Override
-	protected int getDefaultFocusIndex(List<IColoredString<Color>> text) {
-		switch (text.size()) {
-		case 0:
-			return -1;
-		case 1:
-			return skipFirstEntry ? -1 : 0;
-		default:
-			return skipFirstEntry ? 1 : 0;
-		}
 	}
 }

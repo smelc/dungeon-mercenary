@@ -14,12 +14,12 @@ import com.hgames.rhogue.level.ILevelIdentifier;
 public final class ShieldItemPanel<I extends ILevelIdentifier> extends WeaponOrShieldItemPanel<I, Shield> {
 
 	public ShieldItemPanel(GDXGame<I> game, IAnimate player, Shield item, boolean reopenInventoryAtCancel) {
-		super(game, player, item, reopenInventoryAtCancel);
+		super(game, player, item, reopenInventoryAtCancel, false);
 	}
 
 	private ShieldItemPanel(GDXGame<I> game, IAnimate player, Shield item, WeaponOrShieldActionKind[] actions,
 			boolean reopenInventoryAtCancel) {
-		super(game, player, item, actions, reopenInventoryAtCancel);
+		super(game, player, item, actions, reopenInventoryAtCancel, false);
 	}
 
 	@Override
@@ -27,8 +27,4 @@ public final class ShieldItemPanel<I extends ILevelIdentifier> extends WeaponOrS
 		return new ShieldItemPanel<I>(game, player, item, actions, reopenInventoryAtCancel);
 	}
 
-	@Override
-	protected boolean isForWeaponOrForShield() {
-		return false;
-	}
 }

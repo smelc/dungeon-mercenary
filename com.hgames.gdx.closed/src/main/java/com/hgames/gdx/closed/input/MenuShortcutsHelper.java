@@ -34,15 +34,12 @@ public class MenuShortcutsHelper {
 	 */
 	public /* @Nullable */ Color shortcutCharacterColor;
 
-	/** The number of buttons */
-	protected final int nbb;
-
 	protected final boolean verticalMenu;
 
 	private /* @Nullable */ Set<Integer> doNotBind;
 
 	/** The index of the focused button or -1 if none */
-	private int focusIndex;
+	private int focusIndex = -1;
 
 	/** A map from bound character to the bound button */
 	private /* @Nullable */ Map<Character, Integer> shortcuts;
@@ -69,24 +66,10 @@ public class MenuShortcutsHelper {
 	/**
 	 * @param nbb
 	 *            The number of buttons
-	 * @param verticalMenu
-	 *            Whether this is a vertical menu
 	 */
-	public MenuShortcutsHelper(HColorCenter<Color> hcc, int nbb, boolean verticalMenu) {
-		this(nbb, verticalMenu);
+	public MenuShortcutsHelper(HColorCenter<Color> hcc) {
 		this.shortcutCharacterColor = hcc.getShortcutColor();
-	}
-
-	/**
-	 * @param nbb
-	 *            The number of buttons
-	 * @param verticalMenu
-	 *            Whether this is a vertical menu
-	 */
-	public MenuShortcutsHelper(int nbb, boolean verticalMenu) {
-		this.nbb = nbb;
-		this.verticalMenu = verticalMenu;
-		this.focusIndex = -1; /* No button focused by default */
+		this.verticalMenu = true;
 	}
 
 	public void addDoNotBind(int idx) {
@@ -121,12 +104,28 @@ public class MenuShortcutsHelper {
 		this.unbindable.add(Character.valueOf(Character.toLowerCase(c)));
 	}
 
+	public void addUnbindables(char... c) {
+		if (c == null || c.length == 0)
+			return;
+		if (this.unbindable == null)
+			this.unbindable = new HashSet<>();
+		for (char foo : c)
+			this.unbindable.add(Character.valueOf(foo));
+	}
+
+	public void addUnbindables(Iterable<Character> cs) {
+		if (this.unbindable == null)
+			this.unbindable = new HashSet<>();
+		for (Character c : cs)
+			this.unbindable.add(c);
+	}
+
 	/**
 	 * @param text
 	 * @param buttonIndex
 	 *            The index of the button for which the text is being built.
 	 */
-	public void contributeShortcut(IColoredString<Color> text, int buttonIndex) {
+	public void contributeShortcut(int nbb, IColoredString<Color> text, int buttonIndex) {
 		assert 0 <= buttonIndex && buttonIndex < nbb;
 		if (shortcutCharacterColor == null || (doNotBind != null && doNotBind.contains(Integer.valueOf(buttonIndex))))
 			/*
@@ -187,12 +186,12 @@ public class MenuShortcutsHelper {
 		/* Could not be bound */
 	}
 
-	public void contributeShortcuts(List<? extends IColoredString<Color>> buttons) {
+	public void contributeShortcuts(int nbb, List<? extends IColoredString<Color>> buttons) {
 		final int sz = buttons.size();
 		assert sz == nbb;
 		for (int i = 0; i < sz; i++) {
 			final IColoredString<Color> ics = buttons.get(i);
-			contributeShortcut(ics, i);
+			contributeShortcut(nbb, ics, i);
 		}
 	}
 
@@ -201,16 +200,16 @@ public class MenuShortcutsHelper {
 	 *            Whether the previous index must be searched, or the next one.
 	 * @return The index to use, or {@code -1} if not found.
 	 */
-	public int findFocusIndex(boolean prev) {
+	public int findFocusIndex(int nbb, boolean prev) {
 		int current = focusIndex;
 		if (current < 0 || nbb <= current)
 			/* No current index */
 			return -1;
-		current = incrementIndex(current, prev);
+		current = incrementIndex(nbb, current, prev);
 		while (current != focusIndex && 0 <= current && current < nbb) {
 			if (doNotBind == null || !doNotBind.contains(Integer.valueOf(current)))
 				return current;
-			current = incrementIndex(current, prev);
+			current = incrementIndex(nbb, current, prev);
 		}
 		return -1;
 	}
@@ -223,7 +222,7 @@ public class MenuShortcutsHelper {
 	 *            the list of buttons.
 	 * @return The index to use, or {@code -1} if not found.
 	 */
-	public int findFocusIndex(boolean prev, MutableBoolean cycle) {
+	public int findFocusIndex(int nbb, boolean prev, MutableBoolean cycle) {
 		int current = focusIndex;
 		if (current < 0)
 			/* No current index */
@@ -231,11 +230,11 @@ public class MenuShortcutsHelper {
 		if (nbb <= current)
 			/* No current index */
 			return -1;
-		current = incrementIndex(current, prev, cycle);
+		current = incrementIndex(nbb, current, prev, cycle);
 		while (current != focusIndex && 0 <= current && current < nbb) {
 			if (doNotBind == null || !doNotBind.contains(Integer.valueOf(current)))
 				return current;
-			current = incrementIndex(current, prev, cycle);
+			current = incrementIndex(nbb, current, prev, cycle);
 		}
 		return -1;
 	}
@@ -245,7 +244,7 @@ public class MenuShortcutsHelper {
 	 *            Whether the first index must be searched, or the last one.
 	 * @return The index to use, or {@code -1} if not found.
 	 */
-	public int findFullMoveFocusIndex(boolean up) {
+	public int findFullMoveFocusIndex(int nbb, boolean up) {
 		if (nbb == 0)
 			return -1;
 		int current = up ? 0 : nbb - 1;
@@ -264,10 +263,6 @@ public class MenuShortcutsHelper {
 
 	public int getFocusedIdx() {
 		return focusIndex;
-	}
-
-	public int getNumberOfButtons() {
-		return nbb;
 	}
 
 	/**
@@ -304,8 +299,13 @@ public class MenuShortcutsHelper {
 		return this.unbindable.remove(Character.valueOf(Character.toLowerCase(c)));
 	}
 
-	public void setFocusedIndex(int idx) {
-		if (0 <= idx && idx < nbb)
+	/**
+	 * @param nbb
+	 *            The number of buttons if known
+	 * @param idx
+	 */
+	public void setFocusedIndex(int nbb, int idx) {
+		if ((nbb == -1) || (0 <= idx && idx < nbb))
 			this.focusIndex = idx;
 		else
 			assert false;
@@ -324,7 +324,7 @@ public class MenuShortcutsHelper {
 	 * This method handles that arrow keys (hence the button with focus) can loop
 	 * through buttons.
 	 */
-	private int incrementIndex(int i, boolean prev) {
+	private int incrementIndex(int nbb, int i, boolean prev) {
 		if (prev)
 			return i == 0 ? nbb - 1 : i - 1;
 		else
@@ -340,7 +340,7 @@ public class MenuShortcutsHelper {
 	 * This method handles that arrow keys (hence the button with focus) can loop
 	 * through buttons.
 	 */
-	private int incrementIndex(int i, boolean prev, MutableBoolean cycle) {
+	private int incrementIndex(int nbb, int i, boolean prev, MutableBoolean cycle) {
 		if (prev) {
 			if (i == 0) {
 				cycle.b |= true;

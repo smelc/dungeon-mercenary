@@ -1,10 +1,10 @@
 package com.hgames.gdx.closed.panel;
 
 import java.util.List;
-import java.util.Set;
 
 import com.badlogic.gdx.graphics.Color;
 import com.hgames.gdx.closed.GDXGame;
+import com.hgames.gdx.closed.input.MenuShortcutsHelper;
 import com.hgames.lib.color.IColor;
 import com.hgames.rhogue.level.ILevelIdentifier;
 
@@ -23,38 +23,19 @@ import squidpony.panel.IColoredString;
  */
 public abstract class StuffPanel<I extends ILevelIdentifier> extends InGameMenu<I> {
 
-	protected StuffPanel(GDXGame<I> game, /* @Nullable */ List<IColoredString<Color>> buttonTexts) {
-		this(game, buttonTexts, null);
-	}
-
 	protected StuffPanel(GDXGame<I> game, /* @Nullable */ List<IColoredString<Color>> buttonTexts,
-			/* @Nullable */ Set<Character> unbindable) {
-		super(game);
-
-		addDoNotBind(0);
-		this.buttonBorder = 0;
-
-		if (unbindable != null) {
-			for (Character c : unbindable) {
-				if (c == null)
-					assert false;
-				else
-					addUnbindable(c.charValue());
-			}
-		}
-
-		if (buttonTexts != null)
-			setButtons(buttonTexts);
+			MenuShortcutsHelper shelper) {
+		super(game, buttonTexts, intercept(shelper));
 	}
 
-	protected StuffPanel(/* @Nullable */ List<? extends IColoredString<? extends IColor>> buttonTexts,
-			GDXGame<I> game) {
-		this(buttonTexts, game, null);
+	private static MenuShortcutsHelper intercept(MenuShortcutsHelper shelper) {
+		shelper.addDoNotBind(0);
+		return shelper;
 	}
 
 	protected StuffPanel(/* @Nullable */ List<? extends IColoredString<? extends IColor>> buttonTexts, GDXGame<I> game,
-			/* @Nullable */ Set<Character> unbindable) {
-		this(game, buttonTexts == null ? null : game.getColorCenter().translate(buttonTexts), unbindable);
+			MenuShortcutsHelper shelper) {
+		this(game, buttonTexts == null ? null : game.getColorCenter().translate(buttonTexts), shelper);
 	}
 
 }

@@ -15,6 +15,7 @@ import com.hgames.core.item.potion.PotionSolver;
 import com.hgames.core.messages.IMessages;
 import com.hgames.core.ui.ToggableMenu;
 import com.hgames.gdx.closed.GDXGame;
+import com.hgames.gdx.closed.input.MenuShortcutsHelper;
 import com.hgames.gdx.closed.solvers.GdxPotionSolver;
 import com.hgames.lib.collection.multiset.EnumMultiset;
 import com.hgames.rhogue.Tags;
@@ -31,18 +32,23 @@ public final class QuaffPanel<I extends ILevelIdentifier> extends StuffPanel<I> 
 	private final IAnimate player;
 	private final List<Potion> potions;
 
-	public QuaffPanel(GDXGame<I> game, IAnimate player) {
-		super(game, null);
+	private QuaffPanel(GDXGame<I> game, IAnimate player, List<Potion> potions, List<IColoredString<Color>> buttons,
+			MenuShortcutsHelper shelper) {
+		super(game, buttons, shelper);
 
 		this.player = player;
+		this.potions = potions;
+	}
 
+	public static <I extends ILevelIdentifier> QuaffPanel<I> create(GDXGame<I> game, IAnimate player) {
 		final IMessages msgs = game.getMessages();
 
 		final ColoredStringList<Color> buttonsText = ColoredStringList.create();
+		final MenuShortcutsHelper shelper = new MenuShortcutsHelper(game.getColorCenter());
 
 		buttonsText.addText(msgs.getMenuName(ToggableMenu.QUAFF, true) + ":");
 		final /* @Nullable */ EnumMultiset<Potion> potionsInInventory = player.getInventory().getPotions();
-		this.potions = new ArrayList<Potion>(potionsInInventory == null ? 0 : potionsInInventory.size());
+		final List<Potion> potions = new ArrayList<Potion>(potionsInInventory == null ? 0 : potionsInInventory.size());
 		final ItemPresenter<Color> ip = game.getItemPresenter();
 		final boolean dead = player.isDead();
 		final HColorCenter<Color> hcc = game.getColorCenter();
@@ -53,7 +59,7 @@ public final class QuaffPanel<I extends ILevelIdentifier> extends StuffPanel<I> 
 			final int count = count_.intValue();
 			if (count <= 0)
 				continue;
-			this.potions.add(pk);
+			potions.add(pk);
 			/* 1: Because a potion is quaffed one at a time */
 			final IColoredString<Color> text = ip.present(pk, 1, true);
 			if (dead) {
@@ -61,11 +67,11 @@ public final class QuaffPanel<I extends ILevelIdentifier> extends StuffPanel<I> 
 				 * Normally this is useless because this panel cannot be opened when dead, but
 				 * being safe.
 				 */
-				addDoNotBind(buttonsText.size());
+				shelper.addDoNotBind(buttonsText.size());
 				text.setColor(hcc.getDisabledButtonColor());
 			}
 			buttonsText.add(text);
-			addUnbindable(pk.toDraw());
+			shelper.addUnbindable(pk.toDraw());
 		}
 
 		buttonsText.addTextOnNewLine(msgs.cancel());
@@ -75,9 +81,11 @@ public final class QuaffPanel<I extends ILevelIdentifier> extends StuffPanel<I> 
 		 * bindings.
 		 */
 		/* So that panel can be toggled */
-		addUnbindable(game.getKeysInterpretation().getShortcuts(Action.TOGGLE_QUAFF_PANEL));
+		shelper.addUnbindables(game.getKeysInterpretation().getShortcuts(Action.TOGGLE_QUAFF_PANEL));
 
-		setButtons(buttonsText);
+		shelper.setFocusedIndex(buttonsText.size(), 1);
+
+		return new QuaffPanel<>(game, player, potions, buttonsText, shelper);
 	}
 
 	@Override
@@ -86,13 +94,8 @@ public final class QuaffPanel<I extends ILevelIdentifier> extends StuffPanel<I> 
 	}
 
 	@Override
-	protected void cancel() {
+	protected void back() {
 		game.getMenusManager().closeToggableMenu(ToggableMenu.QUAFF);
-	}
-
-	@Override
-	protected int getDefaultFocusIndex(List<IColoredString<Color>> text) {
-		return 1;
 	}
 
 	@Override
@@ -106,7 +109,7 @@ public final class QuaffPanel<I extends ILevelIdentifier> extends StuffPanel<I> 
 		final int jdx = index - 1;
 		if (jdx == tsz) {
 			/* The cancel button */
-			cancel();
+			back();
 			return;
 		}
 
@@ -129,7 +132,7 @@ public final class QuaffPanel<I extends ILevelIdentifier> extends StuffPanel<I> 
 			game.rightAfterPlayerTurn(player);
 
 		/* Close menu */
-		cancel();
+		back();
 	}
 
 }

@@ -11,6 +11,7 @@ import com.badlogic.gdx.graphics.Color;
 import com.hgames.core.Global;
 import com.hgames.core.IGameMenusManager;
 import com.hgames.core.Utils;
+import com.hgames.core.color.HColorCenter;
 import com.hgames.core.gridelement.IAnimate;
 import com.hgames.core.gridelement.wall.Altar;
 import com.hgames.core.item.AltarSolver;
@@ -25,6 +26,7 @@ import com.hgames.core.item.weapon.Weapon;
 import com.hgames.core.messages.IMessages;
 import com.hgames.gdx.closed.GDXGame;
 import com.hgames.gdx.closed.MenusManager;
+import com.hgames.gdx.closed.input.MenuShortcutsHelper;
 import com.hgames.gdx.closed.panel.DescriptionPanel;
 import com.hgames.gdx.closed.panel.InGameMenu;
 import com.hgames.gdx.closed.panel.StuffPanel;
@@ -77,12 +79,12 @@ public class GDXAltarSolver<I extends ILevelIdentifier> extends StuffSolver<I, C
 	 */
 	protected static abstract class AbstractSolver<I extends ILevelIdentifier, T extends ItemWithRunics> {
 
-		protected final GDXGame<I> gdxGame;
+		protected final GDXGame<I> game;
 		protected final Altar altar;
 		protected final IAnimate ae;
 
-		protected AbstractSolver(GDXGame<I> gdxGame, Altar altar, IAnimate ae) {
-			this.gdxGame = gdxGame;
+		protected AbstractSolver(GDXGame<I> game, Altar altar, IAnimate ae) {
+			this.game = game;
 			this.altar = altar;
 			this.ae = ae;
 		}
@@ -119,11 +121,11 @@ public class GDXAltarSolver<I extends ILevelIdentifier> extends StuffSolver<I, C
 		protected abstract AltarSolver<I, Color> buildCoreSolver(T t, RunicKind runicKind);
 
 		protected void handleUnapplicable() {
-			final IMessages msgs = gdxGame.getMessages();
+			final IMessages msgs = game.getMessages();
 			final List<IColoredString<IColor>> text = new ArrayList<>(1);
 			text.add(IColoredString.Impl.<IColor>create(msgs.cannotActivateAltar(altar.ak), null));
-			DescriptionPanel.openWarning(gdxGame,
-					new DescriptionPanel.CloseAllMenusAtDisposalDescriptionPanel(text, gdxGame));
+			DescriptionPanel.openWarning(game,
+					new DescriptionPanel.CloseAllMenusAtDisposalDescriptionPanel(text, game));
 		}
 
 		/**
@@ -144,14 +146,14 @@ public class GDXAltarSolver<I extends ILevelIdentifier> extends StuffSolver<I, C
 				return;
 			default: {
 				final List<IColoredString<IColor>> text = new ArrayList<>();
-				final IMessages msgs = gdxGame.getMessages();
+				final IMessages msgs = game.getMessages();
 				text.add(IColoredString.Impl.<IColor>create(msgs.addPlusThreeToRunicOf(true) + ':', null));
 
 				final Set<T> keys = weaponToCandidate.keySet();
 				final List<T> keysl = new ArrayList<>(keys.size());
 				final Set<Character> unbindable = new HashSet<Character>();
 
-				final ItemPresenter<Color> ip = gdxGame.getItemPresenter();
+				final ItemPresenter<Color> ip = game.getItemPresenter();
 				for (T iwr : keys) {
 					text.add(ip.presentIColor(iwr, 1, true));
 					keysl.add(iwr);
@@ -159,9 +161,15 @@ public class GDXAltarSolver<I extends ILevelIdentifier> extends StuffSolver<I, C
 				}
 
 				text.add(IColoredString.Impl.<IColor>create(msgs.cancel(), null));
+				final int nbb = text.size();
+
+				final HColorCenter<Color> hcc = game.getColorCenter();
+				final MenuShortcutsHelper shelper = new MenuShortcutsHelper(hcc);
+				shelper.addUnbindables(unbindable);
+				shelper.setFocusedIndex(nbb, 1);
 
 				/* Display the list of weapons */
-				final InGameMenu<I> cbp = new StuffPanel<I>(text, gdxGame, unbindable) {
+				final InGameMenu<I> cbp = new StuffPanel<I>(game, hcc.translate(text), shelper) {
 					@Override
 					protected void selectedButton(int i) {
 						if (i == 0)
@@ -178,12 +186,12 @@ public class GDXAltarSolver<I extends ILevelIdentifier> extends StuffSolver<I, C
 							solve1(iwr, weaponToCandidate.get(iwr));
 						} else {
 							/* The cancel button */
-							cancel();
+							back();
 						}
 					}
 
 					@Override
-					protected void cancel() {
+					protected void back() {
 						final IGameMenusManager mm = game.getMenusManager();
 						/* Close me */
 						mm.closeAnyMenu();
@@ -191,16 +199,9 @@ public class GDXAltarSolver<I extends ILevelIdentifier> extends StuffSolver<I, C
 						mm.openAltarMenu(ae, altar);
 					}
 
-					@Override
-					protected int getDefaultFocusIndex(List<IColoredString<Color>> text_) {
-						assert !text_.isEmpty();
-						/* Skip header */
-						return text_.isEmpty() ? -1 : 1;
-					}
-
 				};
 
-				final MenusManager<?> mm = gdxGame.getMenusManager();
+				final MenusManager<?> mm = game.getMenusManager();
 				mm.closeAnyMenu();
 				mm.openMenuAtMapTopWhat(cbp, true, false);
 
@@ -217,13 +218,13 @@ public class GDXAltarSolver<I extends ILevelIdentifier> extends StuffSolver<I, C
 		 */
 		private void solve1(final T iwr, final List<RunicKind> candidates) {
 			final List<IColoredString<IColor>> text = new ArrayList<>();
-			final IMessages msgs = gdxGame.getMessages();
+			final IMessages msgs = game.getMessages();
 			{
 				final IColoredString<IColor> first = IColoredString.Impl.create();
 				/* Header */
 				first.append(msgs.addPlusThreeToRunicOf(false), null);
 				first.append(" '", null);
-				final ItemPresenter<Color> ip = gdxGame.getItemPresenter();
+				final ItemPresenter<Color> ip = game.getItemPresenter();
 				first.append(ip.presentIColor(iwr, 1, true));
 				first.append("':", null);
 				text.add(first);
@@ -236,10 +237,20 @@ public class GDXAltarSolver<I extends ILevelIdentifier> extends StuffSolver<I, C
 			}
 
 			text.add(IColoredString.Impl.<IColor>create(msgs.cancel(), null));
+			final int nbb = text.size();
+
+			final HColorCenter<Color> hcc = game.getColorCenter();
+			final MenuShortcutsHelper shelper = new MenuShortcutsHelper(hcc) {
+				@Override
+				protected boolean canBeShortcut(char c, boolean checkUnbindable) {
+					return super.canBeShortcut(c, checkUnbindable) || c == '+';
+				}
+			};
+			shelper.setFocusedIndex(nbb, 1);
 
 			final int csz = candidates.size();
 
-			final InGameMenu<I> cpb = new StuffPanel<I>(text, gdxGame) {
+			final InGameMenu<I> cpb = new StuffPanel<I>(game, hcc.translate(text), shelper) {
 				@Override
 				protected void selectedButton(int i) {
 					final int j = i - 1;
@@ -247,7 +258,7 @@ public class GDXAltarSolver<I extends ILevelIdentifier> extends StuffSolver<I, C
 						solve2(iwr, candidates.get(i - 1));
 					} else if (j == csz) {
 						/* The cancel button */
-						cancel();
+						back();
 					} else {
 						Global.errLog(Tags.GAME,
 								"Unexpected runic index: " + j + ". List of runic has size " + candidates.size());
@@ -255,36 +266,24 @@ public class GDXAltarSolver<I extends ILevelIdentifier> extends StuffSolver<I, C
 				}
 
 				@Override
-				protected int getDefaultFocusIndex(List<IColoredString<Color>> text_) {
-					assert !text_.isEmpty();
-					/* Skip header */
-					return text_.isEmpty() ? -1 : 1;
-				}
-
-				@Override
-				protected void cancel() {
+				protected void back() {
 					final IGameMenusManager mm = game.getMenusManager();
 					/* Close me */
 					mm.closeAnyMenu();
 					/* Reopen parent */
 					mm.openAltarMenu(ae, altar);
 				}
-
-				@Override
-				protected boolean canBeShortcut(char c, boolean checkUnbindable) {
-					return super.canBeShortcut(c, checkUnbindable) || c == '+';
-				}
 			};
 
-			final MenusManager<?> mm = gdxGame.getMenusManager();
+			final MenusManager<?> mm = game.getMenusManager();
 			mm.closeAnyMenu();
 			mm.openMenuAtMapTopWhat(cpb, true, false);
 		}
 
 		private void solve2(T iwr, RunicKind runicKind) {
 			buildCoreSolver(iwr, runicKind).solve();
-			gdxGame.putStatusPanel(ae, true, false);
-			gdxGame.requestRendering();
+			game.putStatusPanel(ae, true, false);
+			game.requestRendering();
 		}
 
 		private static List<RunicKind> kindsOfPlusVanilla(ItemWithRunics iwr) {
@@ -326,7 +325,7 @@ public class GDXAltarSolver<I extends ILevelIdentifier> extends StuffSolver<I, C
 
 		@Override
 		protected AltarSolver<I, Color> buildCoreSolver(Weapon t, RunicKind runic) {
-			return new AltarSolver.WarOrChaosAltarSolver<I, Color>(gdxGame, ae, altar, t, runic, true);
+			return new AltarSolver.WarOrChaosAltarSolver<I, Color>(game, ae, altar, t, runic, true);
 		}
 
 	}
@@ -354,7 +353,7 @@ public class GDXAltarSolver<I extends ILevelIdentifier> extends StuffSolver<I, C
 
 		@Override
 		protected AltarSolver<I, Color> buildCoreSolver(ItemWithRunics t, RunicKind runic) {
-			return new AltarSolver.WarOrChaosAltarSolver<I, Color>(gdxGame, ae, altar, t, runic, false);
+			return new AltarSolver.WarOrChaosAltarSolver<I, Color>(game, ae, altar, t, runic, false);
 		}
 
 	}

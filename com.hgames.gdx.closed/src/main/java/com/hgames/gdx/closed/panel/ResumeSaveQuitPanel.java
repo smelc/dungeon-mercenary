@@ -29,7 +29,7 @@ public final class ResumeSaveQuitPanel extends TextMenu {
 	private ResumeSaveQuitPanel(BitmapFont font, GDXGame<?> game, List<? extends IColoredString<Color>> buttons,
 			MenuShortcutsHelper shelper) {
 		super(game.gameScreen.getAssetManager(), font, buttons, game.getSizeManager().screenPixelsWidth,
-				game.getSizeManager().screenPixelsHeight, shelper);
+				game.getSizeManager().screenPixelsHeight, false, shelper);
 		this.game = game;
 	}
 
@@ -72,8 +72,8 @@ public final class ResumeSaveQuitPanel extends TextMenu {
 			dispose();
 		} else if (idx == 2 || idx == 3) {
 			/*
-			 * If 'i == 2', then 'ipd.canSave()' does not hold, and panels had
-			 * only two buttons.
+			 * If 'i == 2', then 'ipd.canSave()' does not hold, and panels had only two
+			 * buttons.
 			 */
 
 			final AchievementsAndHighScoresCenter center = game.getAchievementsCenter();
@@ -97,8 +97,9 @@ public final class ResumeSaveQuitPanel extends TextMenu {
 
 	public static ResumeSaveQuitPanel create(BitmapFont font, GDXGame<?> game) {
 		final List<IColoredString<Color>> buttons = buildButtonsText(game.gameScreen.getIPlatformDependent(), game);
-		final MenuShortcutsHelper shelper = new MenuShortcutsHelper(game.getColorCenter(), buttons.size(), true);
-		shelper.setFocusedIndex(0);
+		final int nbb = buttons.size();
+		final MenuShortcutsHelper shelper = new MenuShortcutsHelper(game.getColorCenter());
+		shelper.setFocusedIndex(nbb, 0);
 		final ResumeSaveQuitPanel result = new ResumeSaveQuitPanel(font, game, buttons, shelper);
 		result.backgroundColor = game.getColorCenter().getBlack();
 		return result;

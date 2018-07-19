@@ -1,5 +1,8 @@
 package com.hgames.gdx.closed.panel.itempanel;
 
+import java.util.EnumMap;
+import java.util.Map;
+
 import com.badlogic.gdx.graphics.Color;
 import com.hgames.core.gridelement.IAnimate;
 import com.hgames.core.item.ItemSolver;
@@ -8,7 +11,10 @@ import com.hgames.core.item.armor.Armor.ArmorActionKind;
 import com.hgames.core.item.armor.ArmorSolver;
 import com.hgames.core.messages.IMessages;
 import com.hgames.gdx.closed.GDXGame;
+import com.hgames.lib.color.IColor;
 import com.hgames.rhogue.level.ILevelIdentifier;
+
+import squidpony.panel.IColoredString;
 
 /**
  * @author smelC
@@ -21,12 +27,7 @@ public final class ArmorItemPanel<I extends ILevelIdentifier> extends ItemWithRu
 
 	private ArmorItemPanel(GDXGame<I> game, IAnimate player, Armor item, ArmorActionKind[] actions,
 			boolean reopenInventoryAtCancel) {
-		super(game, player, item, actions, reopenInventoryAtCancel);
-	}
-
-	@Override
-	protected String buttonString(IMessages msgs, ArmorActionKind u) {
-		return msgs.presentArmorActionKind(u);
+		super(game, player, item, actions, reopenInventoryAtCancel, createButtons(game.getMessages(), actions));
 	}
 
 	@Override
@@ -50,6 +51,15 @@ public final class ArmorItemPanel<I extends ILevelIdentifier> extends ItemWithRu
 			if (a != no)
 				result[i++] = a;
 		}
+		return result;
+	}
+
+	private static Map<ArmorActionKind, IColoredString<IColor>> createButtons(IMessages msgs,
+			ArmorActionKind[] actions) {
+		final EnumMap<ArmorActionKind, IColoredString<IColor>> result = new EnumMap<ArmorActionKind, IColoredString<IColor>>(
+				ArmorActionKind.class);
+		for (ArmorActionKind k : actions)
+			result.put(k, IColoredString.Impl.<IColor>create(msgs.presentArmorActionKind(k)));
 		return result;
 	}
 

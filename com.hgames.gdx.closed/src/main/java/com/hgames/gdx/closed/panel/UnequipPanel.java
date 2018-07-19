@@ -5,6 +5,7 @@ import java.util.List;
 
 import com.badlogic.gdx.graphics.Color;
 import com.hgames.core.Global;
+import com.hgames.core.color.HColorCenter;
 import com.hgames.core.gridelement.IAnimate;
 import com.hgames.core.item.DropSolver;
 import com.hgames.core.item.Item;
@@ -16,6 +17,7 @@ import com.hgames.core.messages.IMessages;
 import com.hgames.core.messages.IMessages.Hands;
 import com.hgames.gdx.closed.GDXGame;
 import com.hgames.gdx.closed.MenusManager;
+import com.hgames.gdx.closed.input.MenuShortcutsHelper;
 import com.hgames.rhogue.Tags;
 import com.hgames.rhogue.game.IMessageService;
 import com.hgames.rhogue.level.ILevelIdentifier;
@@ -40,16 +42,21 @@ public class UnequipPanel<I extends ILevelIdentifier> extends InGameMenu<I> {
 	 *            The player that must unequip something.
 	 * @param toEquip
 	 */
-	public UnequipPanel(GDXGame<I> game, IAnimate ae, Item toEquip) {
-		super(game);
+	public UnequipPanel(GDXGame<I> game, List<IColoredString<Color>> buttons, MenuShortcutsHelper shelper, IAnimate ae,
+			Item toEquip, List<Item> toUnequip) {
+		super(game, buttons, shelper);
 
 		this.ae = ae;
 		this.toEquip = toEquip;
-		this.toUnequip = new ArrayList<Item>(2);
+		this.toUnequip = toUnequip;
+	}
 
+	public static <I extends ILevelIdentifier> UnequipPanel<I> create(GDXGame<I> game, IAnimate doer, Item toEquip) {
 		final List<IColoredString<Color>> text = new ArrayList<IColoredString<Color>>(3);
+		final List<Item> toUnequip = new ArrayList<Item>();
+		final HColorCenter<Color> hcc = game.getColorCenter();
 
-		final IInventory inventory = ae.getInventory();
+		final IInventory inventory = doer.getInventory();
 		final IMessages msgs = game.getMessages();
 		text.add(IColoredString.Impl.<Color>create(msgs.unequip() + ":", null));
 		switch (toEquip.getItemKind()) {
@@ -95,13 +102,15 @@ public class UnequipPanel<I extends ILevelIdentifier> extends InGameMenu<I> {
 		}
 
 		text.add(IColoredString.Impl.<Color>create(game.getMessages().cancel()));
+		final int nbb = text.size();
 
-		InventoryPanel.addUnbindables(this, toUnequip);
+		final MenuShortcutsHelper shelper = new MenuShortcutsHelper(hcc);
+		InventoryPanel.addUnbindables(shelper, toUnequip);
 		/* Do not bind header */
-		addDoNotBind(0);
-		this.focusIndex = 1;
+		shelper.addDoNotBind(0);
+		shelper.setFocusedIndex(nbb, 1);
 
-		setButtons(text);
+		return new UnequipPanel<>(game, text, shelper, doer, toEquip, toUnequip);
 	}
 
 	@Override
@@ -113,7 +122,7 @@ public class UnequipPanel<I extends ILevelIdentifier> extends InGameMenu<I> {
 			unequip(toUnequip.get(i - 1));
 		else if (i == toUnequip.size() + 1) {
 			/* Cancel */
-			cancel();
+			back();
 		} else {
 			/* Weird */
 			Global.infoLog(Tags.MENUS, "unexpected button index in unequip menu: " + i);
@@ -121,19 +130,13 @@ public class UnequipPanel<I extends ILevelIdentifier> extends InGameMenu<I> {
 	}
 
 	@Override
-	protected void cancel() {
+	protected void back() {
 		final MenusManager<I> mm = game.getMenusManager();
 		/* Close me */
 		mm.closeUnequipMenu();
 		/* Open previous menu */
 		mm.openItemActionPanel(ae, toEquip,
 				mm.rootPanelIsTemporaryInventory == null ? false : mm.rootPanelIsTemporaryInventory.booleanValue());
-	}
-
-	@Override
-	protected int getDefaultFocusIndex(List<IColoredString<Color>> text) {
-		assert !text.isEmpty();
-		return text.isEmpty() ? -1 : 0;
 	}
 
 	private void unequip(Item i) {

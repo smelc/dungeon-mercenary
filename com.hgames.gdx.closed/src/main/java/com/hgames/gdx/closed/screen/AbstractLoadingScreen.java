@@ -1,5 +1,7 @@
 package com.hgames.gdx.closed.screen;
 
+import java.util.List;
+
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.math.MathUtils;
@@ -7,6 +9,8 @@ import com.hgames.core.Future;
 import com.hgames.core.Utils;
 import com.hgames.gdx.closed.input.MenuShortcutsHelper;
 import com.hgames.rhogue.level.ILevelIdentifier;
+
+import squidpony.panel.IColoredString;
 
 /**
  * @author smelC
@@ -95,7 +99,7 @@ public abstract class AbstractLoadingScreen<I extends ILevelIdentifier, T> exten
 	}
 
 	@Override
-	protected void interceptShortcutsHelper(MenuShortcutsHelper helper) {
+	protected void interceptShortcutsHelper(List<IColoredString<Color>> buttons, MenuShortcutsHelper helper) {
 		helper.addDoNotBind(0);
 	}
 

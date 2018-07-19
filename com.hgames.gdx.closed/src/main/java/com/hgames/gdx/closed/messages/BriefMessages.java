@@ -966,7 +966,7 @@ public final class BriefMessages implements IMessages {
 	}
 
 	@Override
-	public String presentKeyItemActionKind(KeyActionKind a) {
+	public String presentKeyActionKind(KeyActionKind a) {
 		switch (a) {
 		case DROP:
 			return bundle.get("Drop");

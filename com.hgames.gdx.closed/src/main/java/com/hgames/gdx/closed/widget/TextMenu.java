@@ -38,18 +38,17 @@ import squidpony.squidgrid.gui.gdx.UIUtil;
  */
 public abstract class TextMenu extends Table implements Disposable, HPanel {
 
-	private final MenuShortcutsHelper shortcutsHelper;
+	protected final MenuShortcutsHelper shortcutsHelper;
+	protected final int numberOfButtons;
 
 	public Color backgroundColor;
-
 	private Texture texture;
 
 	private static final boolean DEBUG = false;
 
 	public TextMenu(HAssetManager ham, BitmapFont font, List<? extends IColoredString<Color>> buttons, float width,
-			float height, MenuShortcutsHelper shelper) {
-		final int nbb = buttons.size();
-		assert shelper.getNumberOfButtons() == nbb;
+			float height, boolean tight, MenuShortcutsHelper shelper) {
+		this.numberOfButtons = buttons.size();
 		this.shortcutsHelper = shelper;
 		final int focusedIndex = this.shortcutsHelper.getFocusedIdx();
 
@@ -60,10 +59,10 @@ public abstract class TextMenu extends Table implements Disposable, HPanel {
 		final IMarkup<Color> markup = new GDXMarkup();
 		float consumedHeight = 0;
 		float largestText = 0;
-		for (int i = 0; i < nbb; i++) {
+		for (int i = 0; i < numberOfButtons; i++) {
 			final IColoredString<Color> ics = buttons.get(i);
 			largestText = Math.max(largestText, ics.width(font));
-			shelper.contributeShortcut(ics, i);
+			shelper.contributeShortcut(numberOfButtons, ics, i);
 			final IColoredString<Color> shown = shelper.presentButton(ics, i);
 			final String str = shown.presentWithMarkup(markup);
 			final TextButtonStyle style = new TextButtonStyle(GDXUtils.clone(npd), GDXUtils.clone(npd),
@@ -72,7 +71,7 @@ public abstract class TextMenu extends Table implements Disposable, HPanel {
 			if (i == focusedIndex)
 				textButton.setChecked(true);
 			add(textButton);
-			if (i < nbb - 1)
+			if (i < numberOfButtons - 1)
 				row();
 			final int icpy = i;
 			textButton.addListener(new ClickListener() {
@@ -87,8 +86,8 @@ public abstract class TextMenu extends Table implements Disposable, HPanel {
 				textButton.setDebug(true);
 			consumedHeight += textButton.getPrefHeight();
 		}
-		space = (height - consumedHeight) / (nbb + 1);
-		if (0 < space) {
+		space = (height - consumedHeight) / (numberOfButtons + 1);
+		if (!tight && 0 < space) {
 			@SuppressWarnings("rawtypes")
 			final Array<Cell> cells = getCells();
 			for (int i = 0; i < cells.size; i++)
@@ -164,16 +163,16 @@ public abstract class TextMenu extends Table implements Disposable, HPanel {
 					int newFocus = -2;
 					switch (mk) {
 					case DOWN:
-						newFocus = shortcutsHelper.findFocusIndex(false);
+						newFocus = shortcutsHelper.findFocusIndex(numberOfButtons, false);
 						break;
 					case UP:
-						newFocus = shortcutsHelper.findFocusIndex(true);
+						newFocus = shortcutsHelper.findFocusIndex(numberOfButtons, true);
 						break;
 					case PAGE_DOWN:
-						newFocus = shortcutsHelper.findFullMoveFocusIndex(false);
+						newFocus = shortcutsHelper.findFullMoveFocusIndex(numberOfButtons, false);
 						break;
 					case PAGE_UP:
-						newFocus = shortcutsHelper.findFullMoveFocusIndex(true);
+						newFocus = shortcutsHelper.findFullMoveFocusIndex(numberOfButtons, true);
 						break;
 					}
 					if (0 <= newFocus) {
@@ -190,7 +189,7 @@ public abstract class TextMenu extends Table implements Disposable, HPanel {
 							if (0 <= oldFocus)
 								((TextButton) children.get(oldFocus)).setChecked(false);
 							((TextButton) children.get(newFocus)).setChecked(true);
-							shortcutsHelper.setFocusedIndex(newFocus);
+							shortcutsHelper.setFocusedIndex(numberOfButtons, newFocus);
 							return true;
 						} else {
 							Global.errLog(Tags.MENUS,

@@ -1,5 +1,8 @@
 package com.hgames.gdx.closed.panel;
 
+import java.util.List;
+
+import com.badlogic.gdx.graphics.Color;
 import com.hgames.core.Global;
 import com.hgames.core.animations.IAnimation;
 import com.hgames.core.gridelement.IAnimate;
@@ -9,9 +12,11 @@ import com.hgames.core.item.ItemWithRunics;
 import com.hgames.core.item.spell.Spell;
 import com.hgames.core.messages.IMessages;
 import com.hgames.gdx.closed.GDXGame;
+import com.hgames.gdx.closed.input.MenuShortcutsHelper;
 import com.hgames.rhogue.Tags;
 import com.hgames.rhogue.level.ILevelIdentifier;
 
+import squidpony.panel.IColoredString;
 import squidpony.squidmath.Coord;
 
 /**
@@ -24,8 +29,9 @@ public abstract class AbstractAddRunicPanel<I extends ILevelIdentifier> extends 
 	protected final IAnimate player;
 	protected final IRunic toPut;
 
-	protected AbstractAddRunicPanel(GDXGame<I> game, IAnimate player, IRunic toPut) {
-		super(game);
+	protected AbstractAddRunicPanel(GDXGame<I> game, List<IColoredString<Color>> text, MenuShortcutsHelper shelper, IAnimate player,
+			IRunic toPut) {
+		super(game, text, shelper);
 
 		this.player = player;
 		this.toPut = toPut;

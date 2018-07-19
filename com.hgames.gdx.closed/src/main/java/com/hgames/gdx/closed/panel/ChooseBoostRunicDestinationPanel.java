@@ -16,6 +16,7 @@ import com.hgames.core.item.ItemWithRunics;
 import com.hgames.core.messages.IMessages;
 import com.hgames.gdx.closed.GDXGame;
 import com.hgames.gdx.closed.MenusManager;
+import com.hgames.gdx.closed.input.MenuShortcutsHelper;
 import com.hgames.rhogue.Tags;
 import com.hgames.rhogue.level.ILevelIdentifier;
 
@@ -36,22 +37,29 @@ public class ChooseBoostRunicDestinationPanel<I extends ILevelIdentifier> extend
 	/** The item on which to add */
 	protected final ItemWithRunics item;
 
-	protected final Map<Integer, IRunic.RunicKind> indexToBoost = new HashMap<Integer, IRunic.RunicKind>();
+	protected final Map<Integer, IRunic.RunicKind> indexToBoost;
 
 	protected final boolean inventoryPanelRoot;
 
-	public ChooseBoostRunicDestinationPanel(GDXGame<I> game, IAnimate player, ItemWithRunics item, IRunic runic,
-			boolean inventoryPanelRoot) {
-		super(game, player, runic);
+	private ChooseBoostRunicDestinationPanel(GDXGame<I> game, List<IColoredString<Color>> buttons,
+			MenuShortcutsHelper shelper, IAnimate player, ItemWithRunics item, IRunic runic,
+			Map<Integer, IRunic.RunicKind> indexToBoost, boolean inventoryPanelRoot) {
+		super(game, buttons, shelper, player, runic);
+		this.item = item;
 		this.inventoryPanelRoot = inventoryPanelRoot;
+		this.indexToBoost = indexToBoost;
+	}
 
+	public static <I extends ILevelIdentifier> ChooseBoostRunicDestinationPanel<I> create(GDXGame<I> game,
+			IAnimate player, ItemWithRunics item, IRunic runic, boolean inventoryPanelRoot) {
 		final List<IColoredString<Color>> text = new ArrayList<IColoredString<Color>>(4);
+		final Map<Integer, IRunic.RunicKind> indexToBoost = new HashMap<Integer, IRunic.RunicKind>();
 
 		final IMessages msgs = game.getMessages();
 
 		int i = 0;
 
-		text.add(IColoredString.Impl.<Color> create(msgs.boostHeader(), null));
+		text.add(IColoredString.Impl.<Color>create(msgs.boostHeader(), null));
 		i++;
 
 		String vanillaBoostText = null;
@@ -64,8 +72,8 @@ public class ChooseBoostRunicDestinationPanel<I extends ILevelIdentifier> extend
 		case RUNIC:
 		case SPELL:
 			/* Should not happen */
-			Global.errLog(Tags.MENUS,
-					getClass().getSimpleName() + ": " + item.getItemKind() + " should not be there");
+			Global.errLog(Tags.MENUS, ChooseBoostRunicDestinationPanel.class.getSimpleName() + ": " + item.getItemKind()
+					+ " should not be there");
 			vanillaBoostText = null;
 			break;
 		case ARMOR:
@@ -78,7 +86,7 @@ public class ChooseBoostRunicDestinationPanel<I extends ILevelIdentifier> extend
 		}
 
 		if (vanillaBoostText != null) {
-			text.add(IColoredString.Impl.<Color> create(vanillaBoostText, null));
+			text.add(IColoredString.Impl.<Color>create(vanillaBoostText, null));
 			indexToBoost.put(Integer.valueOf(i), IRunic.RunicKind.VANILLA);
 			i++;
 		}
@@ -99,16 +107,19 @@ public class ChooseBoostRunicDestinationPanel<I extends ILevelIdentifier> extend
 				}
 			}
 		} else
-			Global.errLog(Tags.GAME, "Unexpected state in " + getClass().getSimpleName());
+			Global.errLog(Tags.GAME, "Unexpected state in " + ChooseBoostRunicDestinationPanel.class.getSimpleName());
 
-		text.add(IColoredString.Impl.<Color> create(msgs.cancel(), null));
+		text.add(IColoredString.Impl.<Color>create(msgs.cancel(), null));
+		final int nbb = text.size();
+
+		final MenuShortcutsHelper shelper = new MenuShortcutsHelper(hcc);
 
 		/* Do not bind header */
-		addDoNotBind(0);
+		shelper.addDoNotBind(0);
+		shelper.setFocusedIndex(nbb, 1);
 
-		setButtons(text);
-
-		this.item = item;
+		return new ChooseBoostRunicDestinationPanel<I>(game, text, shelper, player, item, runic, indexToBoost,
+				inventoryPanelRoot);
 	}
 
 	@Override
@@ -118,13 +129,13 @@ public class ChooseBoostRunicDestinationPanel<I extends ILevelIdentifier> extend
 			return;
 		else if (!indexToBoost.containsKey(Integer.valueOf(i))) {
 			/* The cancel button. */
-			cancel();
+			back();
 		} else {
 			/* A runic */
 			final RunicKind rk = indexToBoost.get(Integer.valueOf(i));
 			if (rk == null)
-				Global.errLog(Tags.GAME, "Unexpected state when button " + i + " has been selected in "
-						+ getClass().getSimpleName());
+				Global.errLog(Tags.GAME,
+						"Unexpected state when button " + i + " has been selected in " + getClass().getSimpleName());
 			else {
 				final ItemWithRunics pimped = item.addToRunicKindLevel(rk, 1);
 				addRunics(item, pimped, rk, toPut.getRunicKind());
@@ -138,14 +149,7 @@ public class ChooseBoostRunicDestinationPanel<I extends ILevelIdentifier> extend
 	}
 
 	@Override
-	protected int getDefaultFocusIndex(List<IColoredString<Color>> text) {
-		assert !text.isEmpty();
-		/* Skip header */
-		return text.isEmpty() ? -1 : 1;
-	}
-
-	@Override
-	protected void cancel() {
+	protected void back() {
 		final MenusManager<I> mm = game.getMenusManager();
 		/* Close me */
 		mm.closeSecondRunicsMenu();

@@ -1,5 +1,8 @@
 package com.hgames.gdx.closed.panel.itempanel;
 
+import java.util.EnumMap;
+import java.util.Map;
+
 import com.hgames.core.gridelement.IAnimate;
 import com.hgames.core.item.ItemSolver;
 import com.hgames.core.item.ring.Ring;
@@ -7,7 +10,10 @@ import com.hgames.core.item.ring.RingActionKind;
 import com.hgames.core.messages.IMessages;
 import com.hgames.gdx.closed.GDXGame;
 import com.hgames.gdx.closed.solvers.GdxRingSolver;
+import com.hgames.lib.color.IColor;
 import com.hgames.rhogue.level.ILevelIdentifier;
+
+import squidpony.panel.IColoredString;
 
 /**
  * @author smelC
@@ -15,7 +21,12 @@ import com.hgames.rhogue.level.ILevelIdentifier;
 public class RingItemPanel<I extends ILevelIdentifier> extends ItemWithRunicsPanel<I, Ring, RingActionKind> {
 
 	public RingItemPanel(GDXGame<I> game, IAnimate player, Ring item, boolean reopenInventoryAtCancel) {
-		super(game, player, item, actions(!player.getInventory().isOnFinger(item)), reopenInventoryAtCancel);
+		this(game, player, item, actions(!player.getInventory().isOnFinger(item)), reopenInventoryAtCancel);
+	}
+
+	private RingItemPanel(GDXGame<I> game, IAnimate player, Ring item, RingActionKind[] actions,
+			boolean reopenInventoryAtCancel) {
+		super(game, player, item, actions, reopenInventoryAtCancel, createButtons(game.getMessages(), actions));
 	}
 
 	@Override
@@ -23,11 +34,6 @@ public class RingItemPanel<I extends ILevelIdentifier> extends ItemWithRunicsPan
 		final ItemSolver<?, ?, ?> solver = new GdxRingSolver<I>(game, player, item, u, false);
 		solver.solve();
 		return solver.isTurnConsumed();
-	}
-
-	@Override
-	protected String buttonString(IMessages msgs, RingActionKind u) {
-		return msgs.presentRingActionKind(u);
 	}
 
 	@Override
@@ -46,4 +52,13 @@ public class RingItemPanel<I extends ILevelIdentifier> extends ItemWithRunicsPan
 		}
 		return result;
 	}
+
+	private static Map<RingActionKind, IColoredString<IColor>> createButtons(IMessages msgs, RingActionKind[] actions) {
+		final EnumMap<RingActionKind, IColoredString<IColor>> result = new EnumMap<RingActionKind, IColoredString<IColor>>(
+				RingActionKind.class);
+		for (RingActionKind k : actions)
+			result.put(k, IColoredString.Impl.<IColor>create(msgs.presentRingActionKind(k)));
+		return result;
+	}
+
 }

@@ -1,9 +1,13 @@
 package com.hgames.gdx.closed.screen;
 
+import java.util.List;
+
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.math.MathUtils;
 import com.hgames.gdx.closed.input.MenuShortcutsHelper;
 import com.hgames.rhogue.level.ILevelIdentifier;
+
+import squidpony.panel.IColoredString;
 
 /**
  * A menu screen that disposes itself after some time.
@@ -34,7 +38,7 @@ public abstract class TimeoutedMenuScreen<I extends ILevelIdentifier> extends Ab
 	}
 
 	@Override
-	protected void interceptShortcutsHelper(MenuShortcutsHelper helper) {
+	protected void interceptShortcutsHelper(List<IColoredString<Color>> buttons, MenuShortcutsHelper helper) {
 		menu.getShortcutsHelper().addDoNotBind(0);
 	}
 

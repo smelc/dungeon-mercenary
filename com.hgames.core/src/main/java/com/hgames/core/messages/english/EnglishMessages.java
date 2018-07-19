@@ -1748,8 +1748,8 @@ public final class EnglishMessages extends MessagesSkeleton {
 	}
 
 	@Override
-	public String presentKeyItemActionKind(KeyActionKind a) {
-		return briefs.presentKeyItemActionKind(a);
+	public String presentKeyActionKind(KeyActionKind a) {
+		return briefs.presentKeyActionKind(a);
 	}
 
 	@Override

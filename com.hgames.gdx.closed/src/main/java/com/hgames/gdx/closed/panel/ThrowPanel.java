@@ -7,6 +7,7 @@ import com.badlogic.gdx.graphics.Color;
 import com.hgames.core.Global;
 import com.hgames.core.IKeysInterpretation.Action;
 import com.hgames.core.color.HColorCenter;
+import com.hgames.core.game.Game;
 import com.hgames.core.gridelement.IAnimate;
 import com.hgames.core.item.DistanceItem;
 import com.hgames.core.item.ItemPresenter;
@@ -20,6 +21,7 @@ import com.hgames.core.item.potion.Potion.PotionActionKind;
 import com.hgames.core.messages.IMessages;
 import com.hgames.core.ui.ToggableMenu;
 import com.hgames.gdx.closed.GDXGame;
+import com.hgames.gdx.closed.input.MenuShortcutsHelper;
 import com.hgames.gdx.closed.solvers.GdxBombSolver;
 import com.hgames.gdx.closed.solvers.GdxPotionSolver;
 import com.hgames.rhogue.Tags;
@@ -37,82 +39,75 @@ public final class ThrowPanel<I extends ILevelIdentifier> extends StuffPanel<I> 
 	/** Either {@link Potion} or {@link Bomb} */
 	private final List<DistanceItem> items;
 
-	public ThrowPanel(GDXGame<I> game, IAnimate player) {
-		super(game, null);
-
+	private ThrowPanel(GDXGame<I> game, ColoredStringList<Color> buttons, MenuShortcutsHelper shelper, IAnimate player,
+			List<DistanceItem> items) {
+		super(game, buttons, shelper);
 		this.player = player;
+		this.items = items;
+	}
 
+	public static <I extends ILevelIdentifier> ThrowPanel<I> create(GDXGame<I> game, IAnimate player) {
 		final IMessages msgs = game.getMessages();
 
 		final ColoredStringList<Color> buttonsText = ColoredStringList.create();
 
 		buttonsText.addText(msgs.getMenuName(ToggableMenu.THROW, true) + ":");
-		this.items = new ArrayList<DistanceItem>(8);
+		final List<DistanceItem> items = new ArrayList<DistanceItem>(8);
 
-		addBombs(buttonsText);
-		addPotions(buttonsText);
+		addBombs(game, player, buttonsText, items);
+		addPotions(game, player, buttonsText, items);
 
 		buttonsText.addTextOnNewLine(msgs.cancel());
+
+		final int nbb = buttonsText.size();
+
+		final HColorCenter<Color> hcc = game.getColorCenter();
+		final MenuShortcutsHelper shelper = new MenuShortcutsHelper(hcc);
 
 		/*
 		 * Calls to 'addUnbindable' must be done before 'addButtons', as the latter does
 		 * bindings.
 		 */
 		/* So that panel can be toggled */
-		addUnbindable(game.getKeysInterpretation().getShortcuts(Action.TOGGLE_THROW_PANEL));
-		InventoryPanel.addUnbindables(this, items);
+		for (char c : game.getKeysInterpretation().getShortcuts(Action.TOGGLE_THROW_PANEL))
+			shelper.addUnbindable(c);
+		InventoryPanel.addUnbindables(shelper, items);
 
-		setButtons(buttonsText);
+		shelper.setFocusedIndex(nbb, 1);
+
+		return new ThrowPanel<I>(game, buttonsText, shelper, player, items);
 	}
 
 	/* Implemented in this manner, to display in a stable order */
-	private void addBombs(ColoredStringList<Color> buttonsText) {
+	private static void addBombs(Game<?, Color> game, IAnimate player, ColoredStringList<Color> buttonsText,
+			List<DistanceItem> items) {
 		final IInventory inventory = player.getInventory();
 		if (inventory == null)
 			return;
 		final ItemPresenter<Color> ip = game.getItemPresenter();
-		final HColorCenter<Color> hcc = game.getColorCenter();
-		/*
-		 * Should be useless, since this panel cannot be opened when dead; but being
-		 * safe
-		 */
-		final boolean dead = player.isDead();
 		for (BombKind k : BombKind.values()) {
 			if (inventory.hasAtLeastOne(k)) {
 				final Bomb stub = Bombs.getReadOnly(k);
-				this.items.add(stub);
+				items.add(stub);
 				/* 1: Because a bomb is thrown one at a time */
 				final IColoredString<Color> text = ip.present(stub, 1, true);
-				if (dead) {
-					text.setColor(hcc.getDisabledButtonColor());
-					addDoNotBind(buttonsText.size());
-				}
 				buttonsText.add(text);
 			}
 		}
 	}
 
 	/* Implemented in this manner, to display in a stable order */
-	private void addPotions(ColoredStringList<Color> buttonsText) {
+	private static void addPotions(Game<?, Color> game, IAnimate player, ColoredStringList<Color> buttonsText,
+			List<DistanceItem> items) {
 		final IInventory inventory = player.getInventory();
 		if (inventory == null)
 			return;
 		final ItemPresenter<Color> ip = game.getItemPresenter();
-		final HColorCenter<Color> hcc = game.getColorCenter();
-		/*
-		 * Should be useless, since this panel cannot be opened when dead; but being
-		 * safe
-		 */
-		final boolean dead = player.isDead();
 		for (Potion k : Potion.values()) {
 			if (inventory.hasAtLeastOne(k)) {
-				this.items.add(k);
+				items.add(k);
 				/* 1: Because a potion is thrown one at a time */
 				final IColoredString<Color> text = ip.present(k, 1, true);
-				if (dead) {
-					text.setColor(hcc.getDisabledButtonColor());
-					addDoNotBind(buttonsText.size());
-				}
 				buttonsText.add(text);
 			}
 		}
@@ -124,13 +119,8 @@ public final class ThrowPanel<I extends ILevelIdentifier> extends StuffPanel<I> 
 	}
 
 	@Override
-	protected void cancel() {
+	protected void back() {
 		game.getMenusManager().closeToggableMenu(ToggableMenu.THROW);
-	}
-
-	@Override
-	protected int getDefaultFocusIndex(List<IColoredString<Color>> text) {
-		return 1;
 	}
 
 	@Override
@@ -144,7 +134,7 @@ public final class ThrowPanel<I extends ILevelIdentifier> extends StuffPanel<I> 
 		final int jdx = index - 1;
 		if (jdx == tsz) {
 			/* The cancel button */
-			cancel();
+			back();
 			return;
 		}
 
@@ -171,7 +161,7 @@ public final class ThrowPanel<I extends ILevelIdentifier> extends StuffPanel<I> 
 		}
 
 		/* Close menu */
-		cancel();
+		back();
 	}
 
 	private void goIntoCastingMode(BombKind k) {

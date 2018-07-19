@@ -66,14 +66,15 @@ public class OptionScreen<I extends ILevelIdentifier> extends AbstractMenuScreen
 	}
 
 	@Override
-	protected void interceptShortcutsHelper(MenuShortcutsHelper helper) {
+	protected void interceptShortcutsHelper(List<IColoredString<Color>> buttons, MenuShortcutsHelper helper) {
 		final HProperties prefs = getIPlatformDependent().getProperties();
 		final Language now = PlatformDependent.getPreferredLanguage(prefs);
+		final int nbb = buttons.size();
 
 		int i = 0;
 		for (Language l : Language.values()) {
 			if (l == now) {
-				helper.setFocusedIndex(i);
+				helper.setFocusedIndex(nbb, i);
 				break;
 			}
 			i++;

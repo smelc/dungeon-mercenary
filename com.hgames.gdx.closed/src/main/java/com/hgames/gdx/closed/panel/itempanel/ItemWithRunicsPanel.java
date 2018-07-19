@@ -1,12 +1,11 @@
 package com.hgames.gdx.closed.panel.itempanel;
 
-import com.badlogic.gdx.graphics.Color;
-import com.hgames.core.color.HColorCenter;
+import java.util.Map;
+
 import com.hgames.core.gridelement.IAnimate;
 import com.hgames.core.item.CurseAffectedAction;
 import com.hgames.core.item.ItemAction;
 import com.hgames.core.item.ItemWithRunics;
-import com.hgames.core.messages.IMessages;
 import com.hgames.gdx.closed.GDXGame;
 import com.hgames.lib.color.IColor;
 import com.hgames.rhogue.level.ILevelIdentifier;
@@ -20,24 +19,8 @@ public abstract class ItemWithRunicsPanel<I extends ILevelIdentifier, T extends 
 		extends ItemPanel<I, T, U> {
 
 	public ItemWithRunicsPanel(GDXGame<I> game, IAnimate player, T item, U[] actions,
-			boolean reopenInventoryAtCancel) {
-		super(game, player, item, actions, reopenInventoryAtCancel);
-	}
-
-	@Override
-	protected final IColoredString<IColor> buttonText(IMessages msgs, U u) {
-		final HColorCenter<Color> hcc = game.getColorCenter();
-		final IColor color;
-		if (isDisabled(u))
-			color = hcc.toIColor(hcc.getDisabledButtonColor());
-		else
-			color = null;
-		return IColoredString.Impl.create(buttonString(msgs, u), color);
-	}
-
-	@Override
-	protected boolean isDisabled(U u) {
-		return super.isDisabled(u) || (item.isCursed() && u.forbiddenWhenCursed());
+			boolean reopenInventoryAtCancel, Map<U, IColoredString<IColor>> buttons) {
+		super(game, player, item, actions, reopenInventoryAtCancel, buttons);
 	}
 
 	@Override

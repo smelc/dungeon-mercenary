@@ -16,6 +16,7 @@ import com.hgames.core.item.inventory.InventoryItemDisplay;
 import com.hgames.core.messages.IMessages;
 import com.hgames.core.ui.ToggableMenu;
 import com.hgames.gdx.closed.GDXGame;
+import com.hgames.gdx.closed.input.MenuShortcutsHelper;
 import com.hgames.lib.color.IColor;
 import com.hgames.rhogue.Tags;
 import com.hgames.rhogue.level.ILevelIdentifier;
@@ -31,26 +32,29 @@ public final class DropPanel<I extends ILevelIdentifier> extends StuffPanel<I> {
 	private final IAnimate player;
 	private final List<Item> toDrop;
 
-	public DropPanel(GDXGame<I> game, IAnimate player) {
-		super(game, null);
-
+	private DropPanel(GDXGame<I> game, List<IColoredString<Color>> buttons, MenuShortcutsHelper shelper,
+			IAnimate player, List<Item> toDrop) {
+		super(game, buttons, shelper);
 		this.player = player;
+		this.toDrop = toDrop;
+	}
 
+	public static <I extends ILevelIdentifier> DropPanel<I> create(GDXGame<I> game, IAnimate player) {
 		final IMessages msgs = game.getMessages();
 		final HColorCenter<Color> hcc = game.getColorCenter();
 
 		final ColoredStringList<Color> buttonsText = ColoredStringList.create();
-
 		buttonsText.addText(msgs.getMenuName(ToggableMenu.DROP, true) + ":");
-		final List<InventoryItemDisplay<IColor>> iids = player.getInventory()
-				.present(game.getItemPresenter());
+		final List<InventoryItemDisplay<IColor>> iids = player.getInventory().present(game.getItemPresenter());
 		final int nbi = iids.size();
-		this.toDrop = new ArrayList<Item>(nbi);
+		final List<Item> toDrop = new ArrayList<Item>(nbi);
+
+		final MenuShortcutsHelper shelper = new MenuShortcutsHelper(hcc);
+
 		final boolean dead = player.isDead();
 		for (int i = 0; i < nbi; i++) {
 			final InventoryItemDisplay<IColor> iid = iids.get(i);
-			final boolean cursed = iid.item instanceof ItemWithRunics
-					&& ((ItemWithRunics) iid.item).isCursed();
+			final boolean cursed = iid.item instanceof ItemWithRunics && ((ItemWithRunics) iid.item).isCursed();
 			toDrop.add(iid.item);
 			final boolean disabled = dead || cursed;
 			if (disabled)
@@ -58,20 +62,19 @@ public final class DropPanel<I extends ILevelIdentifier> extends StuffPanel<I> {
 			buttonsText.add(hcc.translate(iid.display));
 			if (disabled)
 				// +1 to account for the header
-				addDoNotBind(i + 1);
+				shelper.addDoNotBind(i + 1);
 		}
 
 		buttonsText.addTextOnNewLine(msgs.cancel());
+		final int nbb = buttonsText.size();
 
-		/*
-		 * Calls to 'addUnbindable' must be done before 'setButtons', as the
-		 * latter does bindings
-		 */
 		/* So that panel can be toggled */
-		addUnbindable(game.getKeysInterpretation().getShortcuts(Action.TOGGLE_DROP_PANEL));
-		InventoryPanel.addUnbindables_(this, iids);
+		shelper.addUnbindables(game.getKeysInterpretation().getShortcuts(Action.TOGGLE_DROP_PANEL));
+		InventoryPanel.addUnbindables_(shelper, iids);
 
-		setButtons(buttonsText);
+		shelper.setFocusedIndex(nbb, 1);
+
+		return new DropPanel<I>(game, buttonsText, shelper, player, toDrop);
 	}
 
 	@Override
@@ -80,13 +83,8 @@ public final class DropPanel<I extends ILevelIdentifier> extends StuffPanel<I> {
 	}
 
 	@Override
-	protected void cancel() {
+	protected void back() {
 		game.getMenusManager().closeToggableMenu(ToggableMenu.DROP);
-	}
-
-	@Override
-	protected int getDefaultFocusIndex(List<IColoredString<Color>> text) {
-		return 1;
 	}
 
 	@Override
@@ -100,7 +98,7 @@ public final class DropPanel<I extends ILevelIdentifier> extends StuffPanel<I> {
 		final int jdx = index - 1;
 		if (jdx == tsz) {
 			/* The cancel button */
-			cancel();
+			back();
 			return;
 		}
 
@@ -118,7 +116,7 @@ public final class DropPanel<I extends ILevelIdentifier> extends StuffPanel<I> {
 		/* Do the drop */
 		drop(jdx);
 		/* Close menu */
-		cancel();
+		back();
 	}
 
 	/**

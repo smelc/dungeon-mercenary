@@ -1,8 +1,9 @@
 package com.hgames.gdx.closed.panel.itempanel;
 
-import com.badlogic.gdx.graphics.Color;
+import java.util.EnumMap;
+import java.util.Map;
+
 import com.hgames.core.Utils;
-import com.hgames.core.color.HColorCenter;
 import com.hgames.core.gridelement.IAnimate;
 import com.hgames.core.item.Item.WeaponOrShieldActionKind;
 import com.hgames.core.item.ItemSolver;
@@ -21,38 +22,18 @@ import squidpony.panel.IColoredString;
 public abstract class WeaponOrShieldItemPanel<I extends ILevelIdentifier, T extends ItemWithRunics>
 		extends ItemPanel<I, T, WeaponOrShieldActionKind> {
 
-	protected WeaponOrShieldItemPanel(GDXGame<I> game, IAnimate player, T item,
-			boolean reopenInventoryAtCancel) {
-		this(game, player, item, actions(player.getInventory().isEquipped(item)), reopenInventoryAtCancel);
-	}
+	protected final boolean isForWeaponOrShield;
 
 	protected WeaponOrShieldItemPanel(GDXGame<I> game, IAnimate player, T item,
-			WeaponOrShieldActionKind[] actions, boolean reopenInventoryAtCancel) {
-		super(game, player, item, actions, reopenInventoryAtCancel);
+			boolean reopenInventoryAtCancel, boolean weaponOrShield) {
+		this(game, player, item, actions(player.getInventory().isEquipped(item)), reopenInventoryAtCancel,
+				weaponOrShield);
 	}
 
-	@Override
-	protected final IColoredString<IColor> buttonText(IMessages msgs, WeaponOrShieldActionKind u) {
-		IColor color = null;
-		switch (u) {
-		case DROP:
-		case UNEQUIP:
-			if (item.isCursed()) {
-				final HColorCenter<Color> hcc = game.getColorCenter();
-				color = hcc.toIColor(hcc.getDisabledButtonColor());
-			}
-			break;
-		case WIELD:
-			break;
-		}
-
-		return IColoredString.Impl.create(msgs.presentWeaponOrShieldActionKind(u, isForWeaponOrForShield()),
-				color);
-	}
-
-	@Override
-	protected final String buttonString(IMessages msgs, WeaponOrShieldActionKind u) {
-		return msgs.presentWeaponOrShieldActionKind(u, isForWeaponOrForShield());
+	protected WeaponOrShieldItemPanel(GDXGame<I> game, IAnimate player, T item,
+			WeaponOrShieldActionKind[] actions, boolean reopenInventoryAtCancel, boolean weaponOrShield) {
+		super(game, player, item, actions, reopenInventoryAtCancel, createButtons(game.getMessages(), weaponOrShield));
+		this.isForWeaponOrShield = weaponOrShield;
 	}
 
 	@Override
@@ -78,8 +59,6 @@ public abstract class WeaponOrShieldItemPanel<I extends ILevelIdentifier, T exte
 		throw Utils.newUnmatchedISE(u);
 	}
 
-	protected abstract boolean isForWeaponOrForShield();
-
 	private static WeaponOrShieldActionKind[] actions(boolean unequipOrWield) {
 		final WeaponOrShieldActionKind[] all = WeaponOrShieldActionKind.values();
 		final WeaponOrShieldActionKind[] result = new WeaponOrShieldActionKind[all.length - 1];
@@ -90,6 +69,15 @@ public abstract class WeaponOrShieldItemPanel<I extends ILevelIdentifier, T exte
 			if (a != no)
 				result[i++] = a;
 		}
+		return result;
+	}
+
+	private static Map<WeaponOrShieldActionKind, IColoredString<IColor>> createButtons(IMessages msgs,
+			boolean weaponOrShield) {
+		final EnumMap<WeaponOrShieldActionKind, IColoredString<IColor>> result = new EnumMap<WeaponOrShieldActionKind, IColoredString<IColor>>(
+				WeaponOrShieldActionKind.class);
+		for (WeaponOrShieldActionKind k : WeaponOrShieldActionKind.values())
+			result.put(k, IColoredString.Impl.<IColor>create(msgs.presentWeaponOrShieldActionKind(k, weaponOrShield)));
 		return result;
 	}
 

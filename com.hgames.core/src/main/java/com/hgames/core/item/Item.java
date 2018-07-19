@@ -64,6 +64,8 @@ public interface Item
 	 */
 	public ItemKind getItemKind();
 
+	public boolean isCursed();
+
 	public boolean isMetallic();
 
 	/**
@@ -126,7 +128,7 @@ public interface Item
 	/**
 	 * @author smelC
 	 */
-	public static enum WeaponOrShieldActionKind implements ItemAction {
+	public static enum WeaponOrShieldActionKind implements ItemAction, CurseAffectedAction {
 		WIELD, UNEQUIP, DROP;
 
 		@Override
@@ -160,6 +162,18 @@ public interface Item
 				return CommonMenuAction.UNEQUIP;
 			case WIELD:
 				return null;
+			}
+			throw Exceptions.newUnmatchedISE(this);
+		}
+
+		@Override
+		public boolean forbiddenWhenCursed() {
+			switch (this) {
+			case DROP:
+			case UNEQUIP:
+				return true;
+			case WIELD:
+				return false;
 			}
 			throw Exceptions.newUnmatchedISE(this);
 		}
@@ -277,6 +291,11 @@ public interface Item
 		@Override
 		public final /* @Nullable */ IRunics getRunics() {
 			return null;
+		}
+
+		@Override
+		public final boolean isCursed() {
+			return false;
 		}
 
 	}

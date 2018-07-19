@@ -5,7 +5,6 @@ import java.util.Iterator;
 import java.util.List;
 
 import com.badlogic.gdx.graphics.Color;
-import com.badlogic.gdx.utils.Align;
 import com.hgames.core.Global;
 import com.hgames.core.color.HColorCenter;
 import com.hgames.core.grid.Constants;
@@ -21,7 +20,7 @@ import com.hgames.core.messages.IMessages;
 import com.hgames.core.ui.CommonMenuAction;
 import com.hgames.gdx.closed.GDXGame;
 import com.hgames.gdx.closed.MenusManager;
-import com.hgames.lib.collection.list.Lists;
+import com.hgames.gdx.closed.input.MenuShortcutsHelper;
 import com.hgames.lib.collection.multiset.EnumMultiset;
 import com.hgames.rhogue.Tags;
 import com.hgames.rhogue.level.ILevelIdentifier;
@@ -37,46 +36,11 @@ public final class ForgePanel<I extends ILevelIdentifier> extends StuffPanel<I> 
 	protected final IAnimate player;
 	protected final Forge forge;
 
-	public ForgePanel(GDXGame<I> game, IAnimate player, Forge forge) {
-		super(game, null);
+	private ForgePanel(GDXGame<I> game, List<IColoredString<Color>> buttons, IAnimate player, Forge forge,
+			MenuShortcutsHelper shelper) {
+		super(game, buttons, shelper);
 		this.player = player;
 		this.forge = forge;
-
-		final HColorCenter<Color> hcc = game.getColorCenter();
-
-		final Color c = hcc.getInGameMenusDefaultTextColor();
-		final Color disabled = hcc.getDisabledButtonColor();
-
-		final IMessages messages = game.getMessages();
-
-		/* Order must be consistent with 'selectedButton' */
-		final ColoredStringList<Color> text = ColoredStringList.create();
-		text.addColoredText(String.valueOf(Constants.FORGE), hcc.getFGColor(forge));
-		text.addText(" ");
-		text.addText(messages.aForge(forge.getForgeKind()));
-		final int charges = forge.getMeltingCharges();
-		/*
-		 * Normally this is useless because this panel cannot be opened when dead, but
-		 * being safe.
-		 */
-		final boolean dead = player.isDead();
-		final Color defaultc = dead ? disabled : c;
-		text.addColoredTextOnNewLine(getMeltMessage(messages), 0 < charges ? defaultc : disabled);
-		if (charges < 1)
-			addDoNotBind(1);
-		text.addColoredTextOnNewLine(messages.transmute(), defaultc);
-		addPredefinedShortcut(Integer.valueOf(text.size()), Character.valueOf(CommonMenuAction.DESCRIBE.getShortcut()));
-		text.addColoredTextOnNewLine(messages.description(), defaultc);
-		text.addColoredTextOnNewLine(messages.cancel(), defaultc);
-
-		setButtons(text);
-
-		this.alignments = Lists.newUniformArrayList(Integer.valueOf(Align.right), text.size());
-	}
-
-	@Override
-	protected int getDefaultFocusIndex(List<IColoredString<Color>> text) {
-		return 0 < forge.getMeltingCharges() ? 1 : 2;
 	}
 
 	@Override
@@ -100,7 +64,7 @@ public final class ForgePanel<I extends ILevelIdentifier> extends StuffPanel<I> 
 			return;
 		case 4:
 			/* Cancel */
-			cancel();
+			back();
 			return;
 		default:
 			Global.log(Tags.MENUS, "Unrecognized index in forge menu: " + index, true);
@@ -109,7 +73,7 @@ public final class ForgePanel<I extends ILevelIdentifier> extends StuffPanel<I> 
 	}
 
 	@Override
-	protected void cancel() {
+	protected void back() {
 		game.getMenusManager().closeForgeMenu();
 	}
 
@@ -138,18 +102,15 @@ public final class ForgePanel<I extends ILevelIdentifier> extends StuffPanel<I> 
 			for (int i = 0; i < nbm; i++)
 				text.add(ip.present(meltable.get(i), 1, true));
 			text.addTextOnNewLine(messages.cancel());
-			final StuffPanel<I> sp = new StuffPanel<I>(game, text) {
+			final MenuShortcutsHelper shelper = new MenuShortcutsHelper(game.getColorCenter());
+			shelper.setFocusedIndex(text.size(), 1);
+			final StuffPanel<I> sp = new StuffPanel<I>(game, text, shelper) {
 				@Override
-				protected void cancel() {
+				protected void back() {
 					final MenusManager<I> mm = game.getMenusManager();
 					/* Close me, reopen parent */
 					mm.closeAnyMenu();
 					mm.openForgeMenu(player, forge);
-				}
-
-				@Override
-				protected int getDefaultFocusIndex(List<IColoredString<Color>> __) {
-					return 1;
 				}
 
 				@Override
@@ -167,7 +128,7 @@ public final class ForgePanel<I extends ILevelIdentifier> extends StuffPanel<I> 
 
 					if (j == msz) {
 						/* The last button: cancel */
-						cancel();
+						back();
 						return;
 					}
 
@@ -212,7 +173,7 @@ public final class ForgePanel<I extends ILevelIdentifier> extends StuffPanel<I> 
 			};
 			DescriptionPanel.open(game, dp);
 		} else {
-			final StuffPanel<I> sp = new TransmuteFirstPanel<I>(game, player, forge, transmutableRunics);
+			final StuffPanel<I> sp = TransmuteFirstPanel.create(game, player, forge, transmutableRunics);
 
 			final MenusManager<I> mm = game.getMenusManager();
 			/* Close me */
@@ -235,10 +196,6 @@ public final class ForgePanel<I extends ILevelIdentifier> extends StuffPanel<I> 
 		});
 	}
 
-	private String getMeltMessage(IMessages messages) {
-		return messages.melt() + " (x" + forge.getMeltingCharges() + ")";
-	}
-
 	private List<ItemWithRunics> getMeltableObjects() {
 		final IInventory inventory = player.getInventory();
 		/* A fresh list */
@@ -259,6 +216,46 @@ public final class ForgePanel<I extends ILevelIdentifier> extends StuffPanel<I> 
 			}
 		}
 		return iwrs;
+	}
+
+	public static <I extends ILevelIdentifier> ForgePanel<I> create(GDXGame<I> game, IAnimate player, Forge forge) {
+		final HColorCenter<Color> hcc = game.getColorCenter();
+
+		final Color c = hcc.getInGameMenusDefaultTextColor();
+		final Color disabled = hcc.getDisabledButtonColor();
+
+		final IMessages messages = game.getMessages();
+
+		/* Order must be consistent with 'selectedButton' */
+		final ColoredStringList<Color> text = ColoredStringList.create();
+		text.addColoredText(String.valueOf(Constants.FORGE), hcc.getFGColor(forge));
+		text.addText(" ");
+		text.addText(messages.aForge(forge.getForgeKind()));
+		final int charges = forge.getMeltingCharges();
+		/*
+		 * Normally this is useless because this panel cannot be opened when dead, but
+		 * being safe.
+		 */
+		final boolean dead = player.isDead();
+		final Color defaultc = dead ? disabled : c;
+		final String meltMessage = messages.melt() + " (x" + forge.getMeltingCharges() + ")";
+		text.addColoredTextOnNewLine(meltMessage, 0 < charges ? defaultc : disabled);
+		text.addColoredTextOnNewLine(messages.transmute(), defaultc);
+		text.addColoredTextOnNewLine(messages.description(), defaultc);
+		text.addColoredTextOnNewLine(messages.cancel(), defaultc);
+
+		final MenuShortcutsHelper shelper = new MenuShortcutsHelper(hcc);
+		if (charges < 1)
+			shelper.addDoNotBind(1);
+		shelper.addPredefinedShortcut(Integer.valueOf(text.size()),
+				Character.valueOf(CommonMenuAction.DESCRIBE.getShortcut()));
+
+		shelper.setFocusedIndex(text.size(), 0 < forge.getMeltingCharges() ? 1 : 2);
+
+		// (MENU-LOSS)
+		// this.alignments = Lists.newUniformArrayList(Integer.valueOf(Align.right),
+		// text.size());
+		return new ForgePanel<I>(game, text, player, forge, shelper);
 	}
 
 	public static /* @Nullable */ EnumMultiset<RunicKind> getTransmutableRunics(IAnimate player) {

@@ -1,5 +1,8 @@
 package com.hgames.gdx.closed.panel.itempanel;
 
+import java.util.EnumMap;
+import java.util.Map;
+
 import com.badlogic.gdx.graphics.Color;
 import com.hgames.core.Utils;
 import com.hgames.core.gridelement.IAnimate;
@@ -8,7 +11,10 @@ import com.hgames.core.item.IRunic;
 import com.hgames.core.item.IRunic.RunicActionKind;
 import com.hgames.core.messages.IMessages;
 import com.hgames.gdx.closed.GDXGame;
+import com.hgames.lib.color.IColor;
 import com.hgames.rhogue.level.ILevelIdentifier;
+
+import squidpony.panel.IColoredString;
 
 /**
  * @author smelC
@@ -16,12 +22,7 @@ import com.hgames.rhogue.level.ILevelIdentifier;
 public class IRunicItemPanel<I extends ILevelIdentifier> extends ItemPanel<I, IRunic, RunicActionKind> {
 
 	public IRunicItemPanel(GDXGame<I> game, IAnimate player, IRunic item, boolean reopenInventoryAtCancel) {
-		super(game, player, item, RunicActionKind.values(), reopenInventoryAtCancel);
-	}
-
-	@Override
-	protected String buttonString(IMessages msgs, RunicActionKind u) {
-		return msgs.presentRunicActionKind(u);
+		super(game, player, item, RunicActionKind.values(), reopenInventoryAtCancel, createButtons(game.getMessages()));
 	}
 
 	@Override
@@ -49,4 +50,11 @@ public class IRunicItemPanel<I extends ILevelIdentifier> extends ItemPanel<I, IR
 		return new IRunicItemPanel<I>(game, player, item, reopenInventoryAtCancel);
 	}
 
+	private static Map<RunicActionKind, IColoredString<IColor>> createButtons(IMessages msgs) {
+		final EnumMap<RunicActionKind, IColoredString<IColor>> result = new EnumMap<RunicActionKind, IColoredString<IColor>>(
+				RunicActionKind.class);
+		for (RunicActionKind k : RunicActionKind.values())
+			result.put(k, IColoredString.Impl.<IColor>create(msgs.presentRunicActionKind(k)));
+		return result;
+	}
 }

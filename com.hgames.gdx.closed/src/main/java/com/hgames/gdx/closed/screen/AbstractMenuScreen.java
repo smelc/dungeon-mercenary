@@ -56,10 +56,10 @@ public abstract class AbstractMenuScreen<I extends ILevelIdentifier> extends Abs
 		final List<IColoredString<Color>> buttonsText = buildButtonsText();
 		final int cellSize = AbstractMenuScreen.getCellSize(hpb, buttonsText, sizeManager, 0);
 		final BitmapFont menuFont = hpb.getFontSafely(true, cellSize);
-		final MenuShortcutsHelper helper = new MenuShortcutsHelper(getColorCenter(), buttonsText.size(), true);
-		interceptShortcutsHelper(helper);
+		final MenuShortcutsHelper helper = new MenuShortcutsHelper(getColorCenter());
+		interceptShortcutsHelper(buttonsText, helper);
 		menu = new TextMenu(getAssetManager(), menuFont, buttonsText, sizeManager.screenWidth, sizeManager.screenHeight,
-				helper) {
+				false, helper) {
 			@Override
 			protected void selectedButton(int idx) {
 				AbstractMenuScreen.this.selectedButton(idx);
@@ -129,8 +129,9 @@ public abstract class AbstractMenuScreen<I extends ILevelIdentifier> extends Abs
 	 */
 	protected abstract void cancel();
 
-	/** Callback done after creating the menu */
-	protected void interceptShortcutsHelper(@SuppressWarnings("unused") MenuShortcutsHelper helper) {
+	/** Callback done after creating the menu 
+	 * @param buttons TODO*/
+	protected void interceptShortcutsHelper(List<IColoredString<Color>> buttons, @SuppressWarnings("unused") MenuShortcutsHelper helper) {
 		/* Nothing done */
 	}
 

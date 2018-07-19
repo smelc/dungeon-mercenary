@@ -59,7 +59,6 @@ import com.hgames.gdx.closed.panel.QuaffPanel;
 import com.hgames.gdx.closed.panel.ResumeSaveQuitPanel;
 import com.hgames.gdx.closed.panel.SuggestionPanel;
 import com.hgames.gdx.closed.panel.ThrowPanel;
-import com.hgames.gdx.closed.panel.TightTextMenu;
 import com.hgames.gdx.closed.panel.UnequipPanel;
 import com.hgames.gdx.closed.panel.itempanel.ArmorItemPanel;
 import com.hgames.gdx.closed.panel.itempanel.BombItemPanel;
@@ -112,13 +111,13 @@ public class MenusManager<I extends ILevelIdentifier> implements IGameMenusManag
 		}
 
 		clearPanel(true);
-		layoutInGameMenuAtMapTopWhat(new AltarPanel<I>(game, player, altar), true, true);
+		layoutInGameMenuAtMapTopWhat(AltarPanel.create(game, player, altar), true, true);
 	}
 
 	@Override
 	public void openForgeMenu(IAnimate player, Forge forge) {
 		clearPanel(true);
-		layoutInGameMenuAtMapTopWhat(new ForgePanel<I>(game, player, forge), true, true);
+		layoutInGameMenuAtMapTopWhat(ForgePanel.create(game, player, forge), true, true);
 	}
 
 	public void openHelpTextPanel() {
@@ -183,16 +182,16 @@ public class MenusManager<I extends ILevelIdentifier> implements IGameMenusManag
 		clearPanel(true);
 		switch (tp) {
 		case CAST:
-			layoutInGameMenuAtMapTopWhat(new CastPanel<I>(game, player), true, true);
+			layoutInGameMenuAtMapTopWhat(CastPanel.create(game, player), true, true);
 			return;
 		case DROP:
-			layoutInGameMenuAtMapTopWhat(new DropPanel<I>(game, player), true, true);
+			layoutInGameMenuAtMapTopWhat(DropPanel.create(game, player), true, true);
 			return;
 		case QUAFF:
-			layoutInGameMenuAtMapTopWhat(new QuaffPanel<I>(game, player), true, true);
+			layoutInGameMenuAtMapTopWhat(QuaffPanel.create(game, player), true, true);
 			return;
 		case THROW:
-			layoutInGameMenuAtMapTopWhat(new ThrowPanel<I>(game, player), true, true);
+			layoutInGameMenuAtMapTopWhat(ThrowPanel.create(game, player), true, true);
 			return;
 		case INVENTORY:
 			final IInventory inventory = player.getInventory();
@@ -211,7 +210,7 @@ public class MenusManager<I extends ILevelIdentifier> implements IGameMenusManag
 			for (InventoryItemDisplay<?> iid : content)
 				maxTextWidth = Math.max(iid.display.length(), maxTextWidth);
 
-			final InventoryPanel<I> inventoryPanel = new InventoryPanel<I>(game, player, content);
+			final InventoryPanel<I> inventoryPanel = InventoryPanel.create(game, player, content);
 
 			/*
 			 * We want the inventory to be aligned in the map's top left corner (margins
@@ -234,7 +233,7 @@ public class MenusManager<I extends ILevelIdentifier> implements IGameMenusManag
 	public void openFirstRunicsMenu(IAnimate player, IRunic toPut, boolean inventoryPanelRoot) {
 		clearPanel(true);
 
-		layoutInGameMenuAtMapTopWhat(new AddRunicPanel<I>(game, player, toPut, inventoryPanelRoot), true, true);
+		layoutInGameMenuAtMapTopWhat(AddRunicPanel.create(game, player, toPut, inventoryPanelRoot), true, true);
 	}
 
 	@Override
@@ -242,7 +241,7 @@ public class MenusManager<I extends ILevelIdentifier> implements IGameMenusManag
 		clearPanel(true);
 
 		layoutInGameMenuAtMapTopWhat(
-				new ChooseBoostRunicDestinationPanel<I>(game, player, item, toPut, inventoryPanelRoot), true, true);
+				ChooseBoostRunicDestinationPanel.create(game, player, item, toPut, inventoryPanelRoot), true, true);
 	}
 
 	@Override
@@ -266,7 +265,7 @@ public class MenusManager<I extends ILevelIdentifier> implements IGameMenusManag
 	@Override
 	public void openUnequipMenu(IAnimate ae, Item i) {
 		clearPanel(true);
-		layoutInGameMenuAtMapTopWhat(new UnequipPanel<I>(game, ae, i), true, true);
+		layoutInGameMenuAtMapTopWhat(UnequipPanel.create(game, ae, i), true, true);
 	}
 
 	@Override
@@ -576,7 +575,8 @@ public class MenusManager<I extends ILevelIdentifier> implements IGameMenusManag
 		final float maxWidth = szm.cellPixelsWidth * (szm.mapMaximumVisibleHorizontalCells - 2);
 		final float maxHeight = szm.cellPixelsHeight * (szm.mapMaximumVisibleVerticalCells - 2);
 
-		bp.layout(maxWidth, maxHeight, false);
+		// (MENU-LOSS)
+		// bp.layout(maxWidth, maxHeight, false);
 
 		if (takeFocus) {
 			Global.logIfDebug(Tags.INPUT,
@@ -621,7 +621,7 @@ public class MenusManager<I extends ILevelIdentifier> implements IGameMenusManag
 		game.requestRendering();
 	}
 
-	protected void layoutAtMapTopWhat(TightTextMenu<?> a, boolean left) {
+	protected void layoutAtMapTopWhat(TextMenu a, boolean left) {
 		final float xpos;
 		final float ypos;
 
@@ -662,8 +662,10 @@ public class MenusManager<I extends ILevelIdentifier> implements IGameMenusManag
 		/* (x,y) is the top right, let's shift it to the left */
 
 		/* The position set does not account for margins */
-		a.getScrollPane().setPosition(xpos, ypos);
-		a.getTextActor().setPosition(xpos, ypos);
+		a.getActor().setPosition(xpos, ypos);
+		// (MENU-LOSS)
+		// a.getScrollPane().setPosition(xpos, ypos);
+		// a.getTextActor().setPosition(xpos, ypos);
 	}
 
 	private float getTextPanelX(Direction panelLayoutDir, float panelWidth, float borderSize) {

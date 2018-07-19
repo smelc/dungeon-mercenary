@@ -19,6 +19,7 @@ import com.hgames.core.item.ItemPresenter;
 import com.hgames.core.messages.IMessages;
 import com.hgames.gdx.closed.GDXGame;
 import com.hgames.gdx.closed.MenusManager;
+import com.hgames.gdx.closed.input.MenuShortcutsHelper;
 import com.hgames.rhogue.Tags;
 import com.hgames.rhogue.level.ILevelIdentifier;
 
@@ -40,15 +41,21 @@ public class TransmuteSecondPanel<I extends ILevelIdentifier> extends StuffPanel
 	protected final RunicKind src;
 	protected final List<RunicKind> images;
 
-	protected TransmuteSecondPanel(GDXGame<I> game, IAnimate player, Forge forge, RunicKind toTransmute) {
-		super(game, null);
+	private TransmuteSecondPanel(GDXGame<I> game, List<IColoredString<Color>> buttons, MenuShortcutsHelper shelper,
+			IAnimate player, Forge forge, RunicKind toTransmute, List<RunicKind> images) {
+		super(game, buttons, shelper);
 		this.player = player;
 		this.forge = forge;
 		this.src = toTransmute;
+		this.images = images;
+	}
 
-		addUnbindable(Constants.RUNIC);
-
+	public static <I extends ILevelIdentifier> TransmuteSecondPanel<I> create(GDXGame<I> game, IAnimate player,
+			Forge forge, RunicKind toTransmute) {
 		final HColorCenter<Color> hcc = game.getColorCenter();
+		final MenuShortcutsHelper shelper = new MenuShortcutsHelper(hcc);
+
+		shelper.addUnbindable(Constants.RUNIC);
 
 		final ColoredStringList<Color> text = ColoredStringList.create();
 
@@ -56,7 +63,7 @@ public class TransmuteSecondPanel<I extends ILevelIdentifier> extends StuffPanel
 
 		final IMessages messages = game.getMessages();
 		text.addText(messages.transmuteInto(hcc, toTransmute) + ":");
-		images = transmutableTo(fk, toTransmute);
+		final List<RunicKind> images = transmutableTo(fk, toTransmute);
 		final ItemPresenter<Color> ip = game.getItemPresenter();
 		/*
 		 * Normally this is useless because this panel cannot be opened when dead, but
@@ -71,18 +78,17 @@ public class TransmuteSecondPanel<I extends ILevelIdentifier> extends StuffPanel
 			final IColoredString<Color> textAtom = ip.present(item, 1, true);
 			if (dead) {
 				textAtom.setColor(hcc.getDisabledButtonColor());
-				addDoNotBind(text.size());
+				shelper.addDoNotBind(text.size());
 			}
 			text.addTextOnNewLine(textAtom);
 		}
 		text.addTextOnNewLine(messages.cancel());
 
-		setButtons(text);
-	}
+		final int nbb = text.size();
 
-	@Override
-	protected int getDefaultFocusIndex(List<IColoredString<Color>> text) {
-		return 1;
+		shelper.setFocusedIndex(nbb, 1);
+
+		return new TransmuteSecondPanel<>(game, text, shelper, player, forge, toTransmute, images);
 	}
 
 	@Override
@@ -95,7 +101,7 @@ public class TransmuteSecondPanel<I extends ILevelIdentifier> extends StuffPanel
 		final int jdx = index - 1;
 		if (jdx == isz) {
 			/* The cancel button */
-			cancel();
+			back();
 			return;
 		} else if (jdx < isz) {
 			/* Do it */
@@ -119,7 +125,7 @@ public class TransmuteSecondPanel<I extends ILevelIdentifier> extends StuffPanel
 	}
 
 	@Override
-	protected void cancel() {
+	protected void back() {
 		final MenusManager<I> mm = game.getMenusManager();
 		mm.closeAnyMenu();
 		openPrevious(false);
@@ -146,7 +152,7 @@ public class TransmuteSecondPanel<I extends ILevelIdentifier> extends StuffPanel
 	private void openPrevious(boolean leftOrRight) {
 		final MenusManager<I> mm = game.getMenusManager();
 		mm.openMenuAtMapTopWhat(
-				new TransmuteFirstPanel<I>(game, player, forge, ForgePanel.getTransmutableRunics(player)), true,
+				TransmuteFirstPanel.create(game, player, forge, ForgePanel.getTransmutableRunics(player)), true,
 				leftOrRight);
 	}
 }

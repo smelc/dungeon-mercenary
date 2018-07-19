@@ -113,8 +113,8 @@ public class StartupScreen<I extends ILevelIdentifier> extends AbstractMenuScree
 	}
 
 	@Override
-	protected void interceptShortcutsHelper(MenuShortcutsHelper helper) {
-		helper.setFocusedIndex(0);
+	protected void interceptShortcutsHelper(List<IColoredString<Color>> buttons, MenuShortcutsHelper helper) {
+		helper.setFocusedIndex(buttons.size(), 0);
 	}
 
 	@Override

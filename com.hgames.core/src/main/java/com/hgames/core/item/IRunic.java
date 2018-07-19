@@ -402,6 +402,11 @@ public interface IRunic extends Item {
 		}
 
 		@Override
+		public boolean isCursed() {
+			return false;
+		}
+
+		@Override
 		public final char toDraw() {
 			return Constants.RUNIC;
 		}

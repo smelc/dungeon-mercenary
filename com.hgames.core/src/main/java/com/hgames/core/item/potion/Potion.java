@@ -110,6 +110,11 @@ public enum Potion implements Fiddled, Item, DistanceItem {
 	}
 
 	@Override
+	public boolean isCursed() {
+		return false;
+	}
+
+	@Override
 	public boolean isMetallic() {
 		return false;
 	}

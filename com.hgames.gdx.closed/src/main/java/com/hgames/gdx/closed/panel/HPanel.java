@@ -28,9 +28,9 @@ public interface HPanel {
 	public boolean isInputCapturing();
 
 	/**
-	 * Draws the border. You have to call this method manually, because the
-	 * border can be outside the actor and hence should be drawn at the very
-	 * end, otherwise it can get overwritten by UI element.
+	 * Draws the border. You have to call this method manually, because the border
+	 * can be outside the actor and hence should be drawn at the very end, otherwise
+	 * it can get overwritten by UI element.
 	 * 
 	 * @param batch
 	 */

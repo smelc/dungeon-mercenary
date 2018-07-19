@@ -546,7 +546,7 @@ public interface IMessages extends com.hgames.rhogue.messages.IMessages {
 
 	public String presentEffectKind(EffectKind k, boolean pastPerfect);
 
-	public String presentKeyItemActionKind(KeyActionKind a);
+	public String presentKeyActionKind(KeyActionKind a);
 
 	public <I extends ILevelIdentifier> String presentLevelIdentifier(I levelID);
 
