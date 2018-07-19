@@ -34,7 +34,8 @@ public abstract class InGameMenu<I extends ILevelIdentifier> extends TextMenu {
 
 	protected InGameMenu(GDXGame<I> game, List<? extends IColoredString<Color>> buttons, MenuShortcutsHelper shelper) {
 		super(game.gameScreen.getAssetManager(), getFont(game), buttons, getSize(getFont(game), buttons, true),
-				getSize(getFont(game), buttons, false), true, handleCancelShortcut(game, shelper, true));
+				getSize(getFont(game), buttons, false), true,
+				interceptShortcutsHelper(game, shelper, buttons.size(), true));
 		this.game = game;
 
 		final HColorCenter<Color> hcc = game.getColorCenter();
@@ -70,35 +71,6 @@ public abstract class InGameMenu<I extends ILevelIdentifier> extends TextMenu {
 	public final boolean isActing() {
 		return false;
 	}
-
-	// (MENU-LOSS)
-	// @Override
-	// public void setButtons(List<IColoredString<Color>> text) {
-	// if (!text.isEmpty() && focusIndex == -1)
-	// /* The first button */
-	// focusIndex = getDefaultFocusIndex(text);
-	// this.alignments = Lists.newUniformArrayList(Integer.valueOf(Align.right),
-	// text.size());
-	// switch (getPanelKind()) {
-	// case HELP:
-	// case OTHER_NO_INNER_MARGIN:
-	// Global.errLog(Tags.MENUS, "Unexpected state in " + getClass().getSimpleName()
-	// + " in getBackgroundColor");
-	// //$FALL-THROUGH$
-	// case INVENTORY:
-	// break;
-	// case CAST:
-	// case DROP:
-	// case QUAFF:
-	// case THROW:
-	// case OTHER:
-	// if (!this.alignments.isEmpty())
-	// /* Align header to left */
-	// this.alignments.set(0, Integer.valueOf(Align.left));
-	// break;
-	// }
-	// super.setButtons(text);
-	// }
 
 	@Override
 	public boolean isInputCapturing() {
@@ -145,22 +117,16 @@ public abstract class InGameMenu<I extends ILevelIdentifier> extends TextMenu {
 		throw Utils.newUnmatchedISE(getPanelKind());
 	}
 
-	// (MENU-LOSS)
-	// @Override
-	// protected void contributeShortcut(IColoredString<Color> text, int
-	// buttonIndex) {
-	// if (buttonIndex == buttons.size() - 1)
-	// handleCancelShortcut(false);
-	//
-	// super.contributeShortcut(text, buttonIndex);
-	// }
-
 	/*
 	 * So that we can always bind 'cancel' to it. It gets removed when computing the
 	 * last button's shortcut.
 	 */
-	private static MenuShortcutsHelper handleCancelShortcut(@SuppressWarnings("rawtypes") IGame game,
-			MenuShortcutsHelper shelper, boolean addToUnbindOrRemove) {
+	private static MenuShortcutsHelper interceptShortcutsHelper(@SuppressWarnings("rawtypes") IGame game,
+			MenuShortcutsHelper shelper, int nbb, boolean addToUnbindOrRemove) {
+		if (shelper.getFocusedIdx() < 0 && 1 <= nbb)
+			/* Not specified. Focus second item by default. */
+			shelper.setFocusedIndex(-1, 1);
+
 		final IMessages messages = game.getMessages();
 		final String cancel = messages.cancel();
 		if (cancel.isEmpty()) {

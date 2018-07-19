@@ -107,10 +107,6 @@ public final class AltarPanel<I extends ILevelIdentifier> extends StuffPanel<I> 
 
 		shelper.setFocusedIndex(nbb, 1);
 
-		// (MENU-LOSS)
-		// this.alignments = Lists.newUniformArrayList(Integer.valueOf(Align.right),
-		// text.size());
-
 		return new AltarPanel<I>(game, text, player, altar, shelper);
 	}
 

@@ -252,9 +252,6 @@ public final class ForgePanel<I extends ILevelIdentifier> extends StuffPanel<I> 
 
 		shelper.setFocusedIndex(text.size(), 0 < forge.getMeltingCharges() ? 1 : 2);
 
-		// (MENU-LOSS)
-		// this.alignments = Lists.newUniformArrayList(Integer.valueOf(Align.right),
-		// text.size());
 		return new ForgePanel<I>(game, text, player, forge, shelper);
 	}
 

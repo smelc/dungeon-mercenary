@@ -8,6 +8,10 @@ import com.hgames.core.Utils;
  */
 public interface HPanel {
 
+	/**
+	 * Implementation should likely return a constant at is called very early on in
+	 * constructors
+	 */
 	public PanelKind getPanelKind();
 
 	/** @return The top-level {@link ScrollPane} or null if none. */
@@ -42,13 +46,13 @@ public interface HPanel {
 		/** The kind identifying {@link ThrowPanel} */
 		THROW,
 		/**
-		 * To use if none of the others fit. It's the standard for panels
-		 * displayed fullscreen.
+		 * To use if none of the others fit. It's the standard for panels displayed
+		 * fullscreen.
 		 */
 		OTHER_NO_INNER_MARGIN,
 		/**
-		 * To use if none of the others fit. It's the standard for panels
-		 * displayed on top of the map
+		 * To use if none of the others fit. It's the standard for panels displayed on
+		 * top of the map
 		 */
 		OTHER;
 

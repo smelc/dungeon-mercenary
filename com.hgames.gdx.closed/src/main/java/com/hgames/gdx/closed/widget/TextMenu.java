@@ -17,10 +17,12 @@ import com.badlogic.gdx.scenes.scene2d.ui.TextButton;
 import com.badlogic.gdx.scenes.scene2d.ui.TextButton.TextButtonStyle;
 import com.badlogic.gdx.scenes.scene2d.utils.ClickListener;
 import com.badlogic.gdx.scenes.scene2d.utils.NinePatchDrawable;
+import com.badlogic.gdx.utils.Align;
 import com.badlogic.gdx.utils.Array;
 import com.badlogic.gdx.utils.Disposable;
 import com.badlogic.gdx.utils.SnapshotArray;
 import com.hgames.core.Global;
+import com.hgames.core.Utils;
 import com.hgames.gdx.Disposables;
 import com.hgames.gdx.GDXUtils;
 import com.hgames.gdx.closed.assets.HAssetManager;
@@ -34,6 +36,9 @@ import squidpony.squidgrid.gui.gdx.GDXMarkup;
 import squidpony.squidgrid.gui.gdx.UIUtil;
 
 /**
+ * The implementation of menus. By default tight menus are aligned to the right
+ * while wide menus are centered.
+ * 
  * @author smelC
  */
 public abstract class TextMenu extends Table implements Disposable, HPanel {
@@ -46,14 +51,26 @@ public abstract class TextMenu extends Table implements Disposable, HPanel {
 
 	private static final boolean DEBUG = false;
 
+	/**
+	 * @param ham
+	 * @param font
+	 * @param buttons
+	 * @param width
+	 * @param height
+	 * @param tight
+	 * @param shelper
+	 * @param alignments
+	 *            The alignments. May be null or smaller than {@code buttons}.
+	 */
 	public TextMenu(HAssetManager ham, BitmapFont font, List<? extends IColoredString<Color>> buttons, float width,
 			float height, boolean tight, MenuShortcutsHelper shelper) {
 		this.numberOfButtons = buttons.size();
 		this.shortcutsHelper = shelper;
 		final int focusedIndex = this.shortcutsHelper.getFocusedIdx();
+		final /* @Nullable */ int[] alignments = getAlignments(getPanelKind(), numberOfButtons);
 
 		float space = 0f;
-		final NinePatchDrawable npd = ham.getButtonNinePatch(false);
+		final /* @Nullable */ NinePatchDrawable npd = tight ? null : ham.getButtonNinePatch(false);
 		final NinePatchDrawable npdFocused = ham.getButtonNinePatch(true);
 		font.getData().markupEnabled |= true;
 		final IMarkup<Color> markup = new GDXMarkup();
@@ -65,8 +82,8 @@ public abstract class TextMenu extends Table implements Disposable, HPanel {
 			shelper.contributeShortcut(numberOfButtons, ics, i);
 			final IColoredString<Color> shown = shelper.presentButton(ics, i);
 			final String str = shown.presentWithMarkup(markup);
-			final TextButtonStyle style = new TextButtonStyle(GDXUtils.clone(npd), GDXUtils.clone(npd),
-					GDXUtils.clone(npdFocused), font);
+			final TextButtonStyle style = new TextButtonStyle(npd == null ? null : GDXUtils.clone(npd),
+					npd == null ? null : GDXUtils.clone(npd), npd == null ? null : GDXUtils.clone(npdFocused), font);
 			final TextButton textButton = new TextButton(str, style);
 			if (i == focusedIndex)
 				textButton.setChecked(true);
@@ -81,7 +98,10 @@ public abstract class TextMenu extends Table implements Disposable, HPanel {
 				}
 			});
 			final float lineHeight = font.getLineHeight();
-			textButton.padBottom(lineHeight + font.getAscent());
+			if (!tight)
+				textButton.padBottom(lineHeight + font.getAscent());
+			final int defaultAlignment = tight ? Align.right : Align.center;
+			getCell(textButton).align(alignments == null || alignments.length <= i ? defaultAlignment : alignments[i]);
 			if (DEBUG)
 				textButton.setDebug(true);
 			consumedHeight += textButton.getPrefHeight();
@@ -100,7 +120,7 @@ public abstract class TextMenu extends Table implements Disposable, HPanel {
 		// System.out.println("ninePatchWidth:" + ninePatchWidth);
 		final float scale = aimedNinePatchWidth / ninePatchWidth;
 		// System.out.println("scale: " + scale);
-		{
+		if (!tight) {
 			final SnapshotArray<Actor> children = getChildren();
 			for (int i = 0; i < children.size; i++) {
 				final TextButton button = (TextButton) children.get(i);
@@ -110,11 +130,9 @@ public abstract class TextMenu extends Table implements Disposable, HPanel {
 				((NinePatchDrawable) style.checked).getPatch().scale(scale, scale);
 			}
 		}
-		// if (0 < space)
-		// padTop(space);
 		setSize(width, height);
-		if (DEBUG)
-			setDebug(true);
+		// if (DEBUG)
+		setDebug(true);
 
 		addListener(new InputListener() {
 			@Override
@@ -240,4 +258,25 @@ public abstract class TextMenu extends Table implements Disposable, HPanel {
 	protected abstract void back();
 
 	protected abstract void selectedButton(int idx);
+
+	private static /* @Nullable */ int[] getAlignments(PanelKind pkind, int nbb) {
+		switch (pkind) {
+		case HELP:
+		case OTHER_NO_INNER_MARGIN:
+		case INVENTORY:
+			return null;
+		case CAST:
+		case DROP:
+		case QUAFF:
+		case THROW:
+		case OTHER:
+			if (1 <= nbb) {
+				/* Align header to left */
+				final int[] result = { Align.left };
+				return result;
+			}
+			return null;
+		}
+		throw Utils.newUnmatchedISE(pkind);
+	}
 }
