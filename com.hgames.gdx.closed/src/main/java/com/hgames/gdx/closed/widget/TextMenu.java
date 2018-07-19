@@ -26,6 +26,7 @@ import com.hgames.core.Utils;
 import com.hgames.gdx.Disposables;
 import com.hgames.gdx.GDXUtils;
 import com.hgames.gdx.closed.assets.HAssetManager;
+import com.hgames.gdx.closed.assets.HAssetManager.NinePatchFlavor;
 import com.hgames.gdx.closed.input.MenuShortcutsHelper;
 import com.hgames.gdx.closed.panel.HPanel;
 import com.hgames.rhogue.Tags;
@@ -47,6 +48,7 @@ public abstract class TextMenu extends Table implements Disposable, HPanel {
 	protected final int numberOfButtons;
 
 	public Color backgroundColor;
+	public final boolean tight;
 	private Texture texture;
 
 	private static final boolean DEBUG = false;
@@ -57,6 +59,7 @@ public abstract class TextMenu extends Table implements Disposable, HPanel {
 	 * @param buttons
 	 * @param width
 	 * @param height
+	 *            Ignored for tight menus
 	 * @param tight
 	 * @param shelper
 	 * @param alignments
@@ -66,16 +69,17 @@ public abstract class TextMenu extends Table implements Disposable, HPanel {
 			float height, boolean tight, MenuShortcutsHelper shelper) {
 		this.numberOfButtons = buttons.size();
 		this.shortcutsHelper = shelper;
+		this.tight = tight;
 		final int focusedIndex = this.shortcutsHelper.getFocusedIdx();
 		final /* @Nullable */ int[] alignments = getAlignments(getPanelKind(), numberOfButtons);
 
-		float space = 0f;
-		final /* @Nullable */ NinePatchDrawable npd = tight ? null : ham.getButtonNinePatch(false);
-		final NinePatchDrawable npdFocused = ham.getButtonNinePatch(true);
+		final /* @Nullable */ NinePatchDrawable npd = tight ? null : ham.getButtonNinePatch(NinePatchFlavor.VANILLA);
+		final NinePatchDrawable npdFocused = tight ? null : ham.getButtonNinePatch(NinePatchFlavor.FOCUSED);
 		font.getData().markupEnabled |= true;
 		final IMarkup<Color> markup = new GDXMarkup();
 		float consumedHeight = 0;
 		float largestText = 0;
+		final float lineHeight = font.getLineHeight();
 		for (int i = 0; i < numberOfButtons; i++) {
 			final IColoredString<Color> ics = buttons.get(i);
 			largestText = Math.max(largestText, ics.width(font));
@@ -97,7 +101,6 @@ public abstract class TextMenu extends Table implements Disposable, HPanel {
 					selectedButton(icpy);
 				}
 			});
-			final float lineHeight = font.getLineHeight();
 			if (!tight)
 				textButton.padBottom(lineHeight + font.getAscent());
 			final int defaultAlignment = tight ? Align.right : Align.center;
@@ -106,12 +109,14 @@ public abstract class TextMenu extends Table implements Disposable, HPanel {
 				textButton.setDebug(true);
 			consumedHeight += textButton.getPrefHeight();
 		}
-		space = (height - consumedHeight) / (numberOfButtons + 1);
-		if (!tight && 0 < space) {
-			@SuppressWarnings("rawtypes")
-			final Array<Cell> cells = getCells();
-			for (int i = 0; i < cells.size; i++)
-				cells.get(i).spaceBottom(space).spaceTop(space);
+		if (!tight) {
+			final float space = (height - consumedHeight) / (numberOfButtons + 1);
+			if (0 < space) {
+				@SuppressWarnings("rawtypes")
+				final Array<Cell> cells = getCells();
+				for (int i = 0; i < cells.size; i++)
+					cells.get(i).spaceBottom(space).spaceTop(space);
+			}
 		}
 		final float largestTextWidth = largestText;
 		// System.out.println("largestTextWidth:" + largestTextWidth);
@@ -130,9 +135,12 @@ public abstract class TextMenu extends Table implements Disposable, HPanel {
 				((NinePatchDrawable) style.checked).getPatch().scale(scale, scale);
 			}
 		}
-		setSize(width, height);
-		// if (DEBUG)
-		setDebug(true);
+		// System.out.println("consumedHeight: " + consumedHeight);
+		// System.out.println("height: " + height);
+		assert tight || consumedHeight <= height;
+		setSize(width, tight ? consumedHeight : height);
+		if (DEBUG)
+			setDebug(true);
 
 		addListener(new InputListener() {
 			@Override

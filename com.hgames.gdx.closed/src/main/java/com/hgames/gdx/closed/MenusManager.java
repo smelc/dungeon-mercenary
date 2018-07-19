@@ -12,6 +12,7 @@ import com.badlogic.gdx.scenes.scene2d.Stage;
 import com.badlogic.gdx.scenes.scene2d.actions.Actions;
 import com.badlogic.gdx.scenes.scene2d.actions.AlphaAction;
 import com.badlogic.gdx.scenes.scene2d.ui.ScrollPane;
+import com.badlogic.gdx.scenes.scene2d.ui.Table;
 import com.badlogic.gdx.utils.Array;
 import com.hgames.core.Global;
 import com.hgames.core.IGameMenusManager;
@@ -41,6 +42,8 @@ import com.hgames.core.item.weapon.Weapon;
 import com.hgames.core.level.Level;
 import com.hgames.core.ui.ToggableMenu;
 import com.hgames.gdx.closed.GDXGame.UIElement;
+import com.hgames.gdx.closed.assets.HAssetManager;
+import com.hgames.gdx.closed.assets.HAssetManager.NinePatchFlavor;
 import com.hgames.gdx.closed.panel.AddRunicPanel;
 import com.hgames.gdx.closed.panel.AltarPanel;
 import com.hgames.gdx.closed.panel.CTPAlphaAction;
@@ -550,7 +553,34 @@ public class MenusManager<I extends ILevelIdentifier> implements IGameMenusManag
 	}
 
 	protected void layoutInGameMenuAtMapTopWhat(InGameMenu<?> bp, boolean takeFocus, boolean left) {
-		final PanelWrapper.Impl pw = new PanelWrapper.Impl(bp, bp);
+		final Table borderer;
+		if (bp.tight) {
+			/* Install border */
+			borderer = new Table();
+			switch (bp.getPanelKind()) {
+			case INVENTORY:
+				borderer.setBackground(game.gameScreen.getAssetManager().getButtonNinePatch(NinePatchFlavor.INVENTORY));
+				break;
+			case CAST:
+			case DROP:
+			case HELP:
+			case OTHER:
+			case OTHER_NO_INNER_MARGIN:
+			case QUAFF:
+			case THROW:
+				borderer.setBackground(
+						game.gameScreen.getAssetManager().getButtonNinePatch(NinePatchFlavor.TRANS_CENTER));
+				break;
+			}
+			borderer.add(bp);
+			final int offset = HAssetManager.NPD_OFFSET;
+			final int borderSize = HAssetManager.NPD_BORDER_SIZE;
+			borderer.setWidth(bp.getWidth() + (offset * 2) - borderSize);
+			borderer.setHeight(bp.getHeight() + (offset * 2) - borderSize - 1);
+		} else
+			borderer = null;
+		final PanelWrapper.Impl pw = new PanelWrapper.Impl(bp, borderer == null ? bp : borderer);
+
 		panel = pw;
 		pw.addActorToStage(game.stage, takeFocus);
 		final SizeManager szm = game.getSizeManager();
@@ -558,7 +588,7 @@ public class MenusManager<I extends ILevelIdentifier> implements IGameMenusManag
 		final float maxHeight = szm.cellPixelsHeight * (szm.mapMaximumVisibleVerticalCells - 2);
 		// (MENU-LOSS)
 		// bp.layout(maxWidth, maxHeight, false);
-		layoutAtMapTopWhat(bp, left);
+		layoutAtMapTopWhat(pw.getStageActor(), left);
 		game.requestRendering();
 	}
 
@@ -585,7 +615,7 @@ public class MenusManager<I extends ILevelIdentifier> implements IGameMenusManag
 		game.requestRendering();
 	}
 
-	protected void layoutAtMapTopWhat(InGameMenu<?> a, boolean left) {
+	protected void layoutAtMapTopWhat(Actor a, boolean left) {
 		final float xpos;
 		final float ypos;
 

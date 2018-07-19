@@ -41,7 +41,6 @@ public abstract class InGameMenu<I extends ILevelIdentifier> extends TextMenu {
 		final HColorCenter<Color> hcc = game.getColorCenter();
 
 		this.backgroundColor = getBackgroundColor(hcc);
-		// this.borderColor = getBorderColor(hcc);
 
 		addListener(new InputListener() {
 			@Override
@@ -154,6 +153,7 @@ public abstract class InGameMenu<I extends ILevelIdentifier> extends TextMenu {
 				result = Math.max(result, buttons.get(i).width(font));
 			return result;
 		} else
-			return buttons.size() * font.getLineHeight();
+			/* Ignored in TextMenu */
+			return -1;
 	}
 }

@@ -1,5 +1,6 @@
 package com.hgames.gdx.closed.assets;
 
+import java.util.EnumMap;
 import java.util.HashSet;
 import java.util.Set;
 
@@ -38,19 +39,20 @@ public final class HAssetManager extends AssetManager implements ITextMapsInAsse
 	protected final boolean asciiOrPixels;
 	protected final TextureNameProvider tnp = new TextureNameProvider();
 
+	private /* @Nullable */ EnumMap<NinePatchFlavor, NinePatchDrawable> ninePatchs;
+
 	// Not converting {v,h}scroll{knob,}.png yet, coz they
 	// may hold real texture in the future (not only a single color
 	// rectangle).
 	private /* @Nullable */ Texture panelbg;
 
-	private /* @Nullable */ NinePatchDrawable buttonNinePatch;
-	private /* @Nullable */ NinePatchDrawable buttonNinePatchFocused;
-
-	private /* @Nullable */ TilesMapping tilesMapping;
 	private /* @Nullable */ TileToTextureRegion tile2TextureRegion;
+	private /* @Nullable */ TilesMapping tilesMapping;
 
-	public static final int NPD_WIDTH = 256;
 	public static final int NPD_HEIGHT = 64;
+	public static final int NPD_WIDTH = 256;
+	public static final int NPD_OFFSET = 12;
+	public static final int NPD_BORDER_SIZE = 7;
 
 	public HAssetManager(boolean asciiOrPixels) {
 		this.asciiOrPixels = asciiOrPixels;
@@ -87,23 +89,46 @@ public final class HAssetManager extends AssetManager implements ITextMapsInAsse
 		}
 	}
 
-	/** @Whether the focused button is requested */
-	public NinePatchDrawable getButtonNinePatch(boolean focused) {
-		if ((!focused && (buttonNinePatch == null)) || (focused && (buttonNinePatchFocused == null))) {
-			String filename = "default_button_" + String.valueOf(NPD_WIDTH) + "x" + String.valueOf(NPD_HEIGHT);
-			if (focused)
-				filename += "_focused";
-			filename += ".9.png";
-			super.load(filename, Texture.class);
-			super.finishLoading();
-			final Texture t = super.get(filename, Texture.class);
-			final NinePatch ninePatch = new NinePatch(t, 12, 12, 12, 12);
-			if (focused)
-				buttonNinePatchFocused = new NinePatchDrawable(ninePatch);
-			else
-				buttonNinePatch = new NinePatchDrawable(ninePatch);
+	public static enum NinePatchFlavor {
+		FOCUSED, INVENTORY, TRANS_CENTER, VANILLA;
+
+		public String getSuffix() {
+			switch (this) {
+			case FOCUSED:
+				return "focused";
+			case INVENTORY:
+				return "inventory";
+			case TRANS_CENTER:
+				return "trans_center";
+			case VANILLA:
+				return "";
+			}
+			throw Utils.newUnmatchedISE(this);
 		}
-		return focused ? buttonNinePatchFocused : buttonNinePatch;
+	}
+
+	public NinePatchDrawable getButtonNinePatch(NinePatchFlavor flavor) {
+		if (ninePatchs != null && ninePatchs.containsKey(flavor))
+			/* Hit */
+			return ninePatchs.get(flavor);
+
+		if (ninePatchs == null)
+			ninePatchs = new EnumMap<NinePatchFlavor, NinePatchDrawable>(NinePatchFlavor.class);
+
+		String filename = "default_button_" + String.valueOf(NPD_WIDTH) + "x" + String.valueOf(NPD_HEIGHT);
+		final String suffix = flavor.getSuffix();
+		if (0 < suffix.length()) {
+			filename += "_";
+			filename += suffix;
+		}
+		filename += ".9.png";
+		super.load(filename, Texture.class);
+		super.finishLoading();
+		final Texture t = super.get(filename, Texture.class);
+		final NinePatch ninePatch = new NinePatch(t, NPD_OFFSET, NPD_OFFSET, NPD_OFFSET, NPD_OFFSET);
+		final NinePatchDrawable drawable = new NinePatchDrawable(ninePatch);
+		ninePatchs.put(flavor, drawable);
+		return drawable;
 	}
 
 	@SuppressWarnings("unused")
