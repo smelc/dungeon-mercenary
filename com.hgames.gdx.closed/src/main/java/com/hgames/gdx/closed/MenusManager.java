@@ -583,6 +583,8 @@ public class MenusManager<I extends ILevelIdentifier> implements IGameMenusManag
 
 		panel = pw;
 		pw.addActorToStage(game.stage, takeFocus);
+		game.stage.setKeyboardFocus(bp); // override borderer if set by 'addActorToStage'
+		Global.infoLog(Tags.INPUT, "Giving stage keyboard focus to " + bp);
 		final SizeManager szm = game.getSizeManager();
 		final float maxWidth = szm.cellPixelsWidth * (szm.mapMaximumVisibleHorizontalCells - 2);
 		final float maxHeight = szm.cellPixelsHeight * (szm.mapMaximumVisibleVerticalCells - 2);
@@ -845,9 +847,7 @@ public class MenusManager<I extends ILevelIdentifier> implements IGameMenusManag
 				stage.addActor(stageActor);
 
 				if (takeFocus) {
-					Global.logIfDebug(Tags.INPUT,
-							"[" + getClass().getSimpleName() + "] Giving stage keyboard/scroll focus to " + stageActor,
-							false);
+					Global.logIfDebug(Tags.INPUT, "Giving stage keyboard/scroll focus to " + stageActor, false);
 					stage.setKeyboardFocus(stageActor);
 					stage.setScrollFocus(stageActor);
 				}
