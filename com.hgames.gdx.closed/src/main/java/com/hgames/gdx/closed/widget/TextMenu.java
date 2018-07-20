@@ -58,6 +58,7 @@ public abstract class TextMenu extends Table implements Disposable, HPanel {
 	 * @param font
 	 * @param buttons
 	 * @param width
+	 *            Padding gets added to this width for tight menus
 	 * @param height
 	 *            Ignored for tight menus
 	 * @param tight
@@ -73,6 +74,9 @@ public abstract class TextMenu extends Table implements Disposable, HPanel {
 		final int focusedIndex = this.shortcutsHelper.getFocusedIdx();
 		final /* @Nullable */ int[] alignments = getAlignments(getPanelKind(), numberOfButtons);
 
+		final int pad = tight ? (font.getData().getGlyph(' ').width * 4) : 0;
+		padLeft(pad).padRight(pad);
+
 		final /* @Nullable */ NinePatchDrawable npd = tight ? null : ham.getButtonNinePatch(NinePatchFlavor.VANILLA);
 		final NinePatchDrawable npdFocused = tight ? null : ham.getButtonNinePatch(NinePatchFlavor.FOCUSED);
 		font.getData().markupEnabled |= true;
@@ -80,6 +84,7 @@ public abstract class TextMenu extends Table implements Disposable, HPanel {
 		float consumedHeight = 0;
 		float largestText = 0;
 		final float lineHeight = font.getLineHeight();
+		System.out.println("lineHeight: " + lineHeight);
 		for (int i = 0; i < numberOfButtons; i++) {
 			final IColoredString<Color> ics = buttons.get(i);
 			largestText = Math.max(largestText, ics.width(font));
@@ -101,13 +106,14 @@ public abstract class TextMenu extends Table implements Disposable, HPanel {
 					selectedButton(icpy);
 				}
 			});
-			if (!tight)
-				textButton.padBottom(lineHeight + font.getAscent());
 			final int defaultAlignment = tight ? Align.right : Align.center;
 			getCell(textButton).align(alignments == null || alignments.length <= i ? defaultAlignment : alignments[i]);
 			if (DEBUG)
 				textButton.setDebug(true);
-			consumedHeight += textButton.getPrefHeight();
+			final float prefHeight = textButton.getPrefHeight();
+			if (i == 0)
+				System.out.println(textButton.getPrefHeight());
+			consumedHeight += prefHeight;
 		}
 		if (!tight) {
 			final float space = (height - consumedHeight) / (numberOfButtons + 1);
@@ -138,7 +144,7 @@ public abstract class TextMenu extends Table implements Disposable, HPanel {
 		// System.out.println("consumedHeight: " + consumedHeight);
 		// System.out.println("height: " + height);
 		assert tight || consumedHeight <= height;
-		setSize(width, tight ? consumedHeight : height);
+		setSize(width + (pad * 2), tight ? consumedHeight : height);
 		if (DEBUG)
 			setDebug(true);
 

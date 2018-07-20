@@ -173,7 +173,7 @@ public abstract class ItemPanel<I extends ILevelIdentifier, T extends Item, U ex
 				final IMessages msgs = game.getMessages();
 				final IDescriptions descs = msgs.getDescriptions();
 				final List<IColoredString<IColor>> desc = descs.describe(player, item);
-				if (desc.isEmpty()) {
+				if (desc == null || desc.isEmpty()) {
 					desc.add(IColoredString.Impl.<IColor>create("", null));
 					desc.add(IColoredString.Impl.<IColor>create("Sorry this item has no description yet :-(", null));
 					desc.add(IColoredString.Impl.<IColor>create("", null));

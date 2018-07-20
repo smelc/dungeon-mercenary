@@ -778,7 +778,7 @@ public class StatusPanel extends Actor implements IStatusPanel {
 		glyph.setText(font, sent, 0, sent.length(),
 				/* For markupless parts of 'string' */game.getColorCenter().getWhite(), width, align,
 				/* do not wrap */ false, "…");
-		float finaly = y - font.getDescent();
+		float finaly = y + font.getDescent();
 		if (vertical)
 			// Because font size is not the same as cellHeight (see construxtor)
 			finaly += (font.getLineHeight() + cellHeight) / 2;

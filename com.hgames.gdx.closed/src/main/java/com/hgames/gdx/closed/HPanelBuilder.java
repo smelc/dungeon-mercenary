@@ -148,7 +148,7 @@ public class HPanelBuilder extends AbstractPanelBuilder {
 
 	@Override
 	protected BitmapFont serifFontOfSize(int sz) {
-		final String fontname = "libertinage-" + sz + ".fnt";
+		final String fontname = getSerifFontName() + "-" + sz + ".fnt";
 		final AssetDescriptor<BitmapFont> descriptor = new AssetDescriptor<BitmapFont>(fontname, BitmapFont.class);
 		assetManager.load(descriptor);
 		assetManager.finishLoading();
@@ -158,6 +158,10 @@ public class HPanelBuilder extends AbstractPanelBuilder {
 
 	public static int getLargestCellSize(boolean asciiOrPixels) {
 		return asciiOrPixels ? LARGEST_FONT_SZ_ASCII_BACKEND : LARGEST_FONT_SZ_PIXELS_BACKEND;
+	}
+
+	public static String getSerifFontName() {
+		return "libertinage"; // "vt323" "libertinage"
 	}
 
 	public static int getSmallestCellSize(boolean asciiOrPixels) {

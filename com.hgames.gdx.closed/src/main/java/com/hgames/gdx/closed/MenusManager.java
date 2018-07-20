@@ -122,6 +122,9 @@ public class MenusManager<I extends ILevelIdentifier> implements IGameMenusManag
 	}
 
 	public void openHelpTextPanel() {
+		if (!game.isBackendAsciiOrPixels())
+			/* Help isn't implemented */
+			return;
 		clearPanel(true);
 		final ConcreteTextPanel ctp = new ConcreteTextPanel(game, true, PanelKind.HELP);
 		ctp.borderSize = 0;

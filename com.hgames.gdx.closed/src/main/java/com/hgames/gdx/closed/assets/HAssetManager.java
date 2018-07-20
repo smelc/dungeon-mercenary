@@ -232,7 +232,7 @@ public final class HAssetManager extends AssetManager implements ITextMapsInAsse
 	 * @return The serif font for {@code cellHeight}
 	 */
 	private BitmapFont getSerifFontUnsafely(int cellHeight) {
-		final String fontname = "libertinage-" + cellHeight + ".fnt";
+		final String fontname = HPanelBuilder.getSerifFontName() + "-" + String.valueOf(cellHeight) + ".fnt";
 		final AssetDescriptor<BitmapFont> descriptor = new AssetDescriptor<BitmapFont>(fontname, BitmapFont.class);
 		load(descriptor);
 		finishLoading();
