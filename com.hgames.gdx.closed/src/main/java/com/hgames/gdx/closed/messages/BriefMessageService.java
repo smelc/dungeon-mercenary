@@ -6,11 +6,13 @@ import java.util.Set;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.g2d.Batch;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
+import com.badlogic.gdx.scenes.scene2d.Actor;
 import com.badlogic.gdx.scenes.scene2d.Group;
 import com.badlogic.gdx.scenes.scene2d.actions.Actions;
 import com.badlogic.gdx.scenes.scene2d.actions.RunnableAction;
 import com.badlogic.gdx.scenes.scene2d.ui.Label;
 import com.badlogic.gdx.utils.Pool;
+import com.badlogic.gdx.utils.SnapshotArray;
 import com.hgames.core.Global;
 import com.hgames.core.SizeManager;
 import com.hgames.core.color.HColorCenter;
@@ -40,6 +42,19 @@ final class BriefMessageService extends AbstractMessageService {
 
 	BriefMessageService(GDXGame<?> game) {
 		super(game);
+	}
+
+	@Override
+	public void clear() {
+		final Group group = game.getMapGroup();
+		if (group == null)
+			return;
+		final SnapshotArray<Actor> children = group.getChildren();
+		for (int i = 0; i < children.size; i++) {
+			final Actor actor = children.get(i);
+			if (actor instanceof MessageActor)
+				runEndAction(this, (MessageActor) actor);
+		}
 	}
 
 	@Override
@@ -190,8 +205,6 @@ final class BriefMessageService extends AbstractMessageService {
 		if (actor == null)
 			/* Cannot do */
 			return;
-		System.out.println("Using actor: " + actor.hashCode());
-		System.out.println("Actor color: " + actor.getColor());
 		/* We don't use markup, it doesn't mix well with Actor coloring */
 		actor.setText(text);
 		if (where == null) {
@@ -218,13 +231,19 @@ final class BriefMessageService extends AbstractMessageService {
 			}
 		}
 		if (color != null) {
-			System.out.println("Using color: " + color);
 			actor.getColor().set(color);
 		}
 		if (alives == null)
 			alives = Sets.newHashSet();
 		alives.add(actor);
 		actor.addAction(Actions.sequence(Actions.fadeOut(3), new EndingAction(actor)));
+	}
+
+	static void runEndAction(BriefMessageService service, MessageActor actor) {
+		service.getPool(actor.smallOrBig).free(actor);
+		final Set<MessageActor> alives = service.alives;
+		if (alives != null)
+			alives.remove(actor);
 	}
 
 	private static Color translate(/* @Nullable */ HColorCenter<Color> hcc, IColor color) {
@@ -244,8 +263,7 @@ final class BriefMessageService extends AbstractMessageService {
 
 		@Override
 		public void run() {
-			BriefMessageService.this.getPool(messageActor.smallOrBig).free(messageActor);
-			alives.remove(messageActor);
+			runEndAction(BriefMessageService.this, messageActor);
 		}
 
 	}

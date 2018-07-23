@@ -162,7 +162,7 @@ public class HPanelBuilder extends AbstractPanelBuilder {
 
 	public static String getSerifFontName() {
 		if (Global.PIXELS)
-			return "libertinage"; // "inconsolata" "romulus" "vt323" "libertinage"
+			return "romulus"; // "inconsolata" "romulus" "vt323" "libertinage"
 		else
 			// Because romulus misses unicode characters
 			return "libertinage";

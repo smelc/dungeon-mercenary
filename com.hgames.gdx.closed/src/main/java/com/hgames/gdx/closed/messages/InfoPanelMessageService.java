@@ -23,6 +23,14 @@ final class InfoPanelMessageService extends AbstractMessageService {
 	}
 
 	@Override
+	public void clear() {
+		final InfoPanel<Color> infoPanel = game.getInfoPanel();
+		if (infoPanel == null)
+			return;
+		infoPanel.empty();
+	}
+
+	@Override
 	public boolean isActing() {
 		return false;
 	}

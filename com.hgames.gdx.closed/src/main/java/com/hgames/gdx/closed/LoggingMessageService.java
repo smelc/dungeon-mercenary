@@ -18,6 +18,11 @@ final class LoggingMessageService implements IMessageService {
 	static final IMessageService INSTANCE = new LoggingMessageService();
 
 	@Override
+	public void clear() {
+		/* Nothing to do */
+	}
+
+	@Override
 	public void write(Coord where, String text, IColor color) {
 		write(text, color);
 	}

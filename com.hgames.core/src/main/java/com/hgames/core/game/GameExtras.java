@@ -218,6 +218,7 @@ public final class GameExtras<T> {
 		if (Global.DEBUG)
 			Global.infoLog(Tags.INPUT, "Storing command text: " + command.getText());
 		final IMessageService ms = game.getMessageService();
+		ms.clear();
 		ms.write(game.getKeysInterpretation().getCommand() + text, color);
 	}
 
