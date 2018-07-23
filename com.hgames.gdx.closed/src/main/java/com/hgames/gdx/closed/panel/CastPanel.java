@@ -42,6 +42,7 @@ public final class CastPanel<I extends ILevelIdentifier> extends StuffPanel<I> {
 
 	public static <I extends ILevelIdentifier> CastPanel<I> create(GDXGame<I> game, IAnimate player) {
 		final IMessages msgs = game.getMessages();
+		final boolean showItemCharacter = game.getTitle().showItemCharacter();
 
 		final HColorCenter<Color> hcc = game.getColorCenter();
 		final ColoredStringList<Color> buttonsText = ColoredStringList.create();
@@ -66,7 +67,7 @@ public final class CastPanel<I extends ILevelIdentifier> extends StuffPanel<I> {
 					continue;
 				spells.add(spell);
 				unbindable.add(Character.valueOf(spell.toDraw()));
-				final IColoredString<IColor> ics = ip.presentIColor(spell, 1, true);
+				final IColoredString<IColor> ics = ip.presentIColor(spell, 1, showItemCharacter);
 				if (spell.isReady()) {
 					if (dead)
 						ics.setColor(hcc.toIColor(hcc.getDisabledButtonColor()));

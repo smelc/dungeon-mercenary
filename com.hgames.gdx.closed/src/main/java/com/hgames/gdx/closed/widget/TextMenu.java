@@ -74,8 +74,9 @@ public abstract class TextMenu extends Table implements Disposable, HPanel {
 		final int focusedIndex = this.shortcutsHelper.getFocusedIdx();
 		final /* @Nullable */ int[] alignments = getAlignments(getPanelKind(), numberOfButtons);
 
-		final int pad = tight ? (font.getData().getGlyph(' ').width * 4) : 0;
-		padLeft(pad).padRight(pad);
+		// final int pad = tight ? (font.getData().getGlyph(' ').width * 4) : 0;
+		// padLeft(pad).padRight(pad);
+		final int pad = 0;
 
 		final /* @Nullable */ NinePatchDrawable npd = tight ? null : ham.getButtonNinePatch(NinePatchFlavor.VANILLA);
 		final NinePatchDrawable npdFocused = tight ? null : ham.getButtonNinePatch(NinePatchFlavor.FOCUSED);
@@ -83,8 +84,6 @@ public abstract class TextMenu extends Table implements Disposable, HPanel {
 		final IMarkup<Color> markup = new GDXMarkup();
 		float consumedHeight = 0;
 		float largestText = 0;
-		final float lineHeight = font.getLineHeight();
-		System.out.println("lineHeight: " + lineHeight);
 		for (int i = 0; i < numberOfButtons; i++) {
 			final IColoredString<Color> ics = buttons.get(i);
 			largestText = Math.max(largestText, ics.width(font));
@@ -125,12 +124,9 @@ public abstract class TextMenu extends Table implements Disposable, HPanel {
 			}
 		}
 		final float largestTextWidth = largestText;
-		// System.out.println("largestTextWidth:" + largestTextWidth);
 		final float aimedNinePatchWidth = largestTextWidth;
 		final float ninePatchWidth = HAssetManager.NPD_WIDTH;
-		// System.out.println("ninePatchWidth:" + ninePatchWidth);
 		final float scale = aimedNinePatchWidth / ninePatchWidth;
-		// System.out.println("scale: " + scale);
 		if (!tight) {
 			final SnapshotArray<Actor> children = getChildren();
 			for (int i = 0; i < children.size; i++) {
@@ -141,8 +137,6 @@ public abstract class TextMenu extends Table implements Disposable, HPanel {
 				((NinePatchDrawable) style.checked).getPatch().scale(scale, scale);
 			}
 		}
-		// System.out.println("consumedHeight: " + consumedHeight);
-		// System.out.println("height: " + height);
 		assert tight || consumedHeight <= height;
 		setSize(width + (pad * 2), tight ? consumedHeight : height);
 		if (DEBUG)

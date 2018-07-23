@@ -161,7 +161,11 @@ public class HPanelBuilder extends AbstractPanelBuilder {
 	}
 
 	public static String getSerifFontName() {
-		return "libertinage"; // "vt323" "libertinage"
+		if (Global.PIXELS)
+			return "libertinage"; // "inconsolata" "romulus" "vt323" "libertinage"
+		else
+			// Because romulus misses unicode characters
+			return "libertinage";
 	}
 
 	public static int getSmallestCellSize(boolean asciiOrPixels) {

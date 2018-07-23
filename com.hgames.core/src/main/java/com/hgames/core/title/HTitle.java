@@ -26,6 +26,8 @@ public interface HTitle<I extends ILevelIdentifier> extends Title<I> {
 
 	public boolean showsInventoryBar();
 
+	public boolean showItemCharacter();
+
 	public boolean showsPermanentInventoryPanel();
 
 	public boolean stackItemsInInventoryBar();

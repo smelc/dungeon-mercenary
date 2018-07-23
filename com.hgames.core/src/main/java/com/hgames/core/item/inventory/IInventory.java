@@ -238,7 +238,7 @@ public interface IInventory extends Serializable {
 	 */
 	public void pourInto(IInventory other);
 
-	public <T> List<InventoryItemDisplay<IColor>> present(ItemPresenter<T> ip);
+	public <T> List<InventoryItemDisplay<IColor>> present(ItemPresenter<T> ip, boolean showItemCharacter);
 
 	/**
 	 * Removes {@code item} from {@code this}.

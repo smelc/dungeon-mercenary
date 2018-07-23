@@ -26,6 +26,11 @@ public abstract class SkeletalHTitle<I extends ILevelIdentifier> extends Skeleta
 	}
 
 	@Override
+	public boolean showItemCharacter() {
+		return !Global.PIXELS;
+	}
+
+	@Override
 	public final boolean showsInventoryBar() {
 		return !showsPermanentInventoryPanel();
 	}

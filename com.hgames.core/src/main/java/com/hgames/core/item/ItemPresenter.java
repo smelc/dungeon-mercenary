@@ -68,9 +68,10 @@ public class ItemPresenter<T> {
 	 */
 	public IColoredString<IColor> present(Item item, int count, int verbosity, boolean showSymbol) {
 		final IColoredString<IColor> buf = new IColoredString.Impl<IColor>();
-		if (showSymbol)
+		if (showSymbol) {
 			buf.append(item.toDraw(), hcc.toIColor(hcc.getFGColor(item)));
-		buf.append(" ", null);
+			buf.append(" ", null);
+		}
 
 		final boolean long_ = 0 < verbosity;
 

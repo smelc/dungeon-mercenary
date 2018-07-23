@@ -210,9 +210,10 @@ public class MenusManager<I extends ILevelIdentifier> implements IGameMenusManag
 			rootPanelIsTemporaryInventory = Boolean.TRUE;
 
 			final HColorCenter<Color> colorCenter = game.getColorCenter();
+			final boolean showItemCharacter = game.getTitle().showItemCharacter();
 
 			final List<InventoryItemDisplay<Color>> content = InventoryItemDisplay.transform(colorCenter,
-					inventory.present(game.getItemPresenter()));
+					inventory.present(game.getItemPresenter(), showItemCharacter));
 
 			int maxTextWidth = 0;
 			for (InventoryItemDisplay<?> iid : content)
@@ -557,6 +558,7 @@ public class MenusManager<I extends ILevelIdentifier> implements IGameMenusManag
 
 	protected void layoutInGameMenuAtMapTopWhat(InGameMenu<?> bp, boolean takeFocus, boolean left) {
 		final Table borderer;
+		final SizeManager szm = game.getSizeManager();
 		if (bp.tight) {
 			/* Install border */
 			borderer = new Table();
@@ -572,14 +574,17 @@ public class MenusManager<I extends ILevelIdentifier> implements IGameMenusManag
 			case QUAFF:
 			case THROW:
 				borderer.setBackground(
-						game.gameScreen.getAssetManager().getButtonNinePatch(NinePatchFlavor.TRANS_CENTER));
+						game.gameScreen.getAssetManager().getButtonNinePatch(NinePatchFlavor.VANILLA));
 				break;
 			}
 			borderer.add(bp);
-			final int offset = HAssetManager.NPD_OFFSET;
+			// final int offset = HAssetManager.NPD_OFFSET;
 			final int borderSize = HAssetManager.NPD_BORDER_SIZE;
-			borderer.setWidth(bp.getWidth() + (offset * 2) - borderSize);
-			borderer.setHeight(bp.getHeight() + (offset * 2) - borderSize - 1);
+			final float diff = borderSize * 2;
+			// For some reason, I need extra padding, hence using szm.cellPixelsWidth
+			// Note that the padding is necessary for all fonts
+			borderer.setWidth(bp.getWidth() + diff + szm.cellPixelsWidth);
+			borderer.setHeight(bp.getHeight() + diff);
 		} else
 			borderer = null;
 		final PanelWrapper.Impl pw = new PanelWrapper.Impl(bp, borderer == null ? bp : borderer);
@@ -587,12 +592,7 @@ public class MenusManager<I extends ILevelIdentifier> implements IGameMenusManag
 		panel = pw;
 		pw.addActorToStage(game.stage, takeFocus);
 		game.stage.setKeyboardFocus(bp); // override borderer if set by 'addActorToStage'
-		Global.infoLog(Tags.INPUT, "Giving stage keyboard focus to " + bp);
-		final SizeManager szm = game.getSizeManager();
-		final float maxWidth = szm.cellPixelsWidth * (szm.mapMaximumVisibleHorizontalCells - 2);
-		final float maxHeight = szm.cellPixelsHeight * (szm.mapMaximumVisibleVerticalCells - 2);
-		// (MENU-LOSS)
-		// bp.layout(maxWidth, maxHeight, false);
+		// Global.infoLog(Tags.INPUT, "Giving stage keyboard focus to " + bp);
 		layoutAtMapTopWhat(pw.getStageActor(), left);
 		game.requestRendering();
 	}
@@ -846,11 +846,12 @@ public class MenusManager<I extends ILevelIdentifier> implements IGameMenusManag
 			}
 
 			protected void addActorToStage(Stage stage, boolean takeFocus) {
-				Global.infoLog(Tags.LAYOUT, "Adding actor: " + stageActor);
+				// Global.infoLog(Tags.LAYOUT, "Adding actor: " + stageActor);
 				stage.addActor(stageActor);
 
 				if (takeFocus) {
-					Global.logIfDebug(Tags.INPUT, "Giving stage keyboard/scroll focus to " + stageActor, false);
+					// Global.logIfDebug(Tags.INPUT, "Giving stage keyboard/scroll focus to " +
+					// stageActor, false);
 					stage.setKeyboardFocus(stageActor);
 					stage.setScrollFocus(stageActor);
 				}

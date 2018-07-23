@@ -40,7 +40,9 @@ public abstract class InGameMenu<I extends ILevelIdentifier> extends TextMenu {
 
 		final HColorCenter<Color> hcc = game.getColorCenter();
 
-		this.backgroundColor = getBackgroundColor(hcc);
+		if (!tight)
+			this.backgroundColor = getBackgroundColor(hcc);
+		/* else done with bordering ninepatch (see MenusManager) */
 
 		addListener(new InputListener() {
 			@Override

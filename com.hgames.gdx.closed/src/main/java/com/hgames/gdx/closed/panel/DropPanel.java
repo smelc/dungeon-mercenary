@@ -41,11 +41,13 @@ public final class DropPanel<I extends ILevelIdentifier> extends StuffPanel<I> {
 
 	public static <I extends ILevelIdentifier> DropPanel<I> create(GDXGame<I> game, IAnimate player) {
 		final IMessages msgs = game.getMessages();
+		final boolean showItemCharacter = game.getTitle().showItemCharacter();
 		final HColorCenter<Color> hcc = game.getColorCenter();
 
 		final ColoredStringList<Color> buttonsText = ColoredStringList.create();
 		buttonsText.addText(msgs.getMenuName(ToggableMenu.DROP, true) + ":");
-		final List<InventoryItemDisplay<IColor>> iids = player.getInventory().present(game.getItemPresenter());
+		final List<InventoryItemDisplay<IColor>> iids = player.getInventory().present(game.getItemPresenter(),
+				showItemCharacter);
 		final int nbi = iids.size();
 		final List<Item> toDrop = new ArrayList<Item>(nbi);
 
