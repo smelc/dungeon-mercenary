@@ -161,6 +161,10 @@ public class HPanelBuilder extends AbstractPanelBuilder {
 	}
 
 	public static String getSerifFontName() {
+		// "arial" is the font used until version 18-04-30. Now it suffers from
+		// a "missing space before shortcut bug"
+		// "libertinage" is the font generated with fontbm, which looks classy
+		// "romulus" is the pixely font
 		if (Global.PIXELS)
 			return "romulus"; // "inconsolata" "romulus" "vt323" "libertinage"
 		else
