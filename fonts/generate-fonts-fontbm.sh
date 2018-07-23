@@ -32,5 +32,5 @@ function do_font() {
 }
 
 do_font "font_Pix3M_ccby/_bitmap_font____romulus_by_pix3m-d6aokem.ttf" "romulus"
-do_font "OSP_Libertinage/Libertinage.ttf" "libertinage"
-do_font "Inconsolata-LGC.ttf" "inconsolata"
+do_font "OSP_Libertinage/Libertinage.ttf" "libertinage-real"
+# do_font "Inconsolata-LGC.ttf" "inconsolata"

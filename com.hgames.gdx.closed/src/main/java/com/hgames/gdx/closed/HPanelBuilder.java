@@ -161,17 +161,24 @@ public class HPanelBuilder extends AbstractPanelBuilder {
 	}
 
 	public static String getSerifFontName() {
-		// "arial" is the font used until version 18-04-30. Now it suffers from
-		// a "missing space before shortcut bug". The bug free version is in
-		// assets/arial (unfortunately
-		// cannot be renamed to arial without causing artifacts)
-		// "libertinage" is the font generated with fontbm, which looks classy
-		// "romulus" is the pixely font
+		/*
+		 * "libertinage" is the font used until version 18-04-30. It isn't a libertinage
+		 * font, it is an arial one; but I cannot rename it nor regenerate the files
+		 * (which come from an old bmfont I cannot reproduce anymore :-() It has a big
+		 * lineheight
+		 */
+		/*
+		 * "libertinage-real" is the font generated with fontbm, which looks classy. It
+		 * is a real libertinage font. it has no bug and lineheight is tight
+		 */
+		/*
+		 * "romulus" is the pixely font. it has no bug and is tight.
+		 */
 		if (Global.PIXELS)
 			return "romulus"; // "inconsolata" "romulus" "vt323" "libertinage"
 		else
 			// Because romulus misses unicode characters
-			return "libertinage";
+			return "libertinage-real";
 	}
 
 	public static int getSmallestCellSize(boolean asciiOrPixels) {
