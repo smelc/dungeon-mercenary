@@ -7,12 +7,14 @@ import com.hgames.lib.Exceptions;
  *
  */
 public enum CommonMenuAction {
-	APPLY, DESCRIBE, DROP, EQUIP, UNEQUIP;
+	APPLY, CANCEL, DESCRIBE, DROP, EQUIP, UNEQUIP;
 
 	public char getShortcut() {
 		switch (this) {
 		case APPLY:
 			return 'a';
+		case CANCEL:
+			return 'c';
 		case DESCRIBE:
 			return 'e';
 		case DROP:

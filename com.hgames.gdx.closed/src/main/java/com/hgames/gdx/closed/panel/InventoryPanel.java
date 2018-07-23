@@ -11,6 +11,7 @@ import com.hgames.core.item.Item;
 import com.hgames.core.item.bomb.Bomb;
 import com.hgames.core.item.bomb.Bombs;
 import com.hgames.core.item.inventory.InventoryItemDisplay;
+import com.hgames.core.ui.CommonMenuAction;
 import com.hgames.core.ui.ToggableMenu;
 import com.hgames.gdx.closed.GDXGame;
 import com.hgames.gdx.closed.MenusManager;
@@ -72,22 +73,26 @@ public class InventoryPanel<I extends ILevelIdentifier> extends InGameMenu<I> {
 
 		final int csz = content.size();
 		final List<IColoredString<Color>> buttonTexts = Lists.newArrayListWithExpectedSize(csz);
-		for (int i = 0; i < csz; i++) {
-			final InventoryItemDisplay<Color> c = content.get(i);
+		int idx = 0;
+		for (; idx < csz; idx++) {
+			final InventoryItemDisplay<Color> c = content.get(idx);
 			if (c.item == null) {
 				/* A placeholder. Should be the first or the last item. */
-				assert i == 0 || i == csz - 1;
-				if (i == 0)
+				assert idx == 0 || idx == csz - 1;
+				if (idx == 0)
 					skipFirstEntry = true;
 			}
 			buttonTexts.add(c.toColoredString());
 		}
 
-		buttonTexts.add(IColoredString.Impl.<Color>create(game.getMessages().cancel()));
-
-		final int nbb = buttonTexts.size();
 		final HColorCenter<Color> hcc = game.getColorCenter();
 		final MenuShortcutsHelper shelper = new MenuShortcutsHelper(hcc);
+
+		buttonTexts.add(IColoredString.Impl.<Color>create(game.getMessages().cancel()));
+		shelper.addPredefinedShortcut(Integer.valueOf(idx), Character.valueOf(CommonMenuAction.CANCEL.getShortcut()));
+		idx++;
+
+		final int nbb = buttonTexts.size();
 
 		if (skipFirstEntry)
 			shelper.addDoNotBind(0);

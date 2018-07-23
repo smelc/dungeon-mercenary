@@ -53,6 +53,7 @@ public interface ItemWithRunics extends Item {
 	/**
 	 * @return Whether this item is cursed.
 	 */
+	@Override
 	public boolean isCursed();
 
 	/**
