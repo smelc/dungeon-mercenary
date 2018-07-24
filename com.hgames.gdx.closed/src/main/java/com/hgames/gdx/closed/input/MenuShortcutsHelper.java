@@ -33,6 +33,10 @@ public class MenuShortcutsHelper {
 	 * disable shortcuts.
 	 */
 	public /* @Nullable */ Color shortcutCharacterColor;
+	public /* @Nullable */ Color focusedFontColor;
+	// Having null is not equivalent to having white
+	// when resetting colors of button becoming not focused in TextMenu
+	public /* @Nullable */ Color fontColor;
 
 	protected final boolean verticalMenu;
 
@@ -69,6 +73,8 @@ public class MenuShortcutsHelper {
 	 */
 	public MenuShortcutsHelper(HColorCenter<Color> hcc) {
 		this.shortcutCharacterColor = hcc.getShortcutColor();
+		this.focusedFontColor = hcc.getFocusColor();
+		this.fontColor = hcc.getWhite();
 		this.verticalMenu = true;
 	}
 

@@ -67,7 +67,7 @@ public abstract class TextMenu extends Table implements Disposable, HPanel {
 	 *            The alignments. May be null or smaller than {@code buttons}.
 	 */
 	public TextMenu(HAssetManager ham, BitmapFont font, List<? extends IColoredString<Color>> buttons, float width,
-			float height, boolean tight, MenuShortcutsHelper shelper) {
+			float height, final boolean tight, MenuShortcutsHelper shelper) {
 		this.numberOfButtons = buttons.size();
 		this.shortcutsHelper = shelper;
 		this.tight = tight;
@@ -92,9 +92,14 @@ public abstract class TextMenu extends Table implements Disposable, HPanel {
 			final String str = shown.presentWithMarkup(markup);
 			final TextButtonStyle style = new TextButtonStyle(npd == null ? null : GDXUtils.clone(npd),
 					npd == null ? null : GDXUtils.clone(npd), npd == null ? null : GDXUtils.clone(npdFocused), font);
+			style.fontColor = shortcutsHelper.fontColor;
 			final TextButton textButton = new TextButton(str, style);
-			if (i == focusedIndex)
+			if (i == focusedIndex) {
 				textButton.setChecked(true);
+				if (tight)
+					style.fontColor = shortcutsHelper.focusedFontColor;
+				/* else focusing is shown with nine patch */
+			}
 			add(textButton);
 			if (i < numberOfButtons - 1)
 				row();
@@ -211,9 +216,18 @@ public abstract class TextMenu extends Table implements Disposable, HPanel {
 						}
 						if (oldFocus < children.size && newFocus < children.size) {
 							/* Can do it */
-							if (0 <= oldFocus)
-								((TextButton) children.get(oldFocus)).setChecked(false);
-							((TextButton) children.get(newFocus)).setChecked(true);
+							if (0 <= oldFocus) {
+								final TextButton oldButton = (TextButton) children.get(oldFocus);
+								if (tight)
+									oldButton.getStyle().fontColor = shortcutsHelper.fontColor;
+								/* else focusing is shown with nine patch */
+								oldButton.setChecked(false);
+							}
+							final TextButton focusedButton = (TextButton) children.get(newFocus);
+							focusedButton.setChecked(true);
+							if (tight)
+								focusedButton.getStyle().fontColor = shortcutsHelper.focusedFontColor;
+							/* else focusing is shown with nine patch */
 							shortcutsHelper.setFocusedIndex(numberOfButtons, newFocus);
 							return true;
 						} else {
