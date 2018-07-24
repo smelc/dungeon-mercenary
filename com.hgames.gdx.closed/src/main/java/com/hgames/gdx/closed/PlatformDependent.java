@@ -342,8 +342,9 @@ public abstract class PlatformDependent<I extends ILevelIdentifier> implements I
 		}
 	}
 
+	/** @return -1 if no cell size is preferred. */
 	public static int getDesiredCellSize(/* @Nullable */HProperties p) {
-		return getIntProperty(p, HPropertiesKeys.DESIRED_CELL_SIZE);
+		return getIntProperty(p, HPropertiesKeys.DESIRED_CELL_SIZE, -1);
 	}
 
 	/**
@@ -354,7 +355,7 @@ public abstract class PlatformDependent<I extends ILevelIdentifier> implements I
 	 */
 	public static int getPreferredSize(/* @Nullable */HProperties p, boolean width) {
 		return getIntProperty(p,
-				width ? HPropertiesKeys.PREFERRED_WINDOW_WIDTH : HPropertiesKeys.PREFERRED_WINDOW_HEIGHT);
+				width ? HPropertiesKeys.PREFERRED_WINDOW_WIDTH : HPropertiesKeys.PREFERRED_WINDOW_HEIGHT, -1);
 	}
 
 	/**
@@ -385,7 +386,14 @@ public abstract class PlatformDependent<I extends ILevelIdentifier> implements I
 		return l.name().toLowerCase();
 	}
 
-	private static int getIntProperty(/* @Nullable */HProperties p, String prop) {
+	/**
+	 * @param p
+	 * @param prop
+	 * @param default_
+	 *            The default value returned.
+	 * @return
+	 */
+	private static int getIntProperty(/* @Nullable */HProperties p, String prop, int default_) {
 		if (p == null)
 			return -1;
 		final String property = p.getProperty(prop);

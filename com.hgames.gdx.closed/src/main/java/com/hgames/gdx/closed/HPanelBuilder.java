@@ -21,19 +21,17 @@ public class HPanelBuilder extends AbstractPanelBuilder {
 	private final boolean asciiOrPixels;
 
 	public HPanelBuilder(boolean asciiOrPixels, AssetManager assetManager) {
-		this(asciiOrPixels, getSmallestCellSize(asciiOrPixels), getLargestCellSize(asciiOrPixels), assetManager, 0);
+		this(asciiOrPixels, getSmallestCellSize(asciiOrPixels), getLargestCellSize(asciiOrPixels), assetManager);
 	}
 
 	/**
 	 * @param smallestCellSize
 	 * @param largestCellSize
 	 * @param assetManager
-	 * @param offset
-	 *            The difference of size between fonts/tiles
 	 */
-	private HPanelBuilder(boolean asciiOrPixels, int smallestCellSize, int largestCellSize, AssetManager assetManager,
-			int offset) {
-		super(smallestCellSize, largestCellSize, offset, assetManager);
+	private HPanelBuilder(boolean asciiOrPixels, int smallestCellSize, int largestCellSize, AssetManager assetManager) {
+		super(smallestCellSize, largestCellSize, asciiOrPixels ? Global.ASCII_OFFSET : Global.PIXELS_OFFSET,
+				assetManager);
 		this.asciiOrPixels = asciiOrPixels;
 	}
 
@@ -96,7 +94,6 @@ public class HPanelBuilder extends AbstractPanelBuilder {
 			throw new IllegalStateException("There's a bug in the computation of the cell size");
 		} else
 			throw new IllegalStateException("There's a bug in the computation of the cell size");
-
 	}
 
 	public boolean isMouseAvailable() {

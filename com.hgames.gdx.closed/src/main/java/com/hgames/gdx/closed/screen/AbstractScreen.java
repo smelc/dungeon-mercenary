@@ -96,6 +96,10 @@ public abstract class AbstractScreen<I extends ILevelIdentifier, T extends Color
 		return (HPanelBuilder) ipb;
 	}
 
+	public ScreenSizeManager getScreenSizeManager() {
+		return sizeManager;
+	}
+
 	public HTitle<I> getTitle() {
 		return ipd.getTitle();
 	}
@@ -143,10 +147,6 @@ public abstract class AbstractScreen<I extends ILevelIdentifier, T extends Color
 
 	public ScreenInput<I, T> toScreenInput() {
 		return new ScreenInput<I, T>(ipd, assetManager, sizeManager.toScreenSize(), sizeManager.cellWidth, hcc, ipb);
-	}
-
-	ScreenSizeManager getScreenSizeManager() {
-		return sizeManager;
 	}
 
 	protected abstract/* @Nullable */AbstractScreen<I, T> getNext0();

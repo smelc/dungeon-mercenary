@@ -110,8 +110,6 @@ public abstract class TextMenu extends Table implements Disposable, HPanel {
 			if (DEBUG)
 				textButton.setDebug(true);
 			final float prefHeight = textButton.getPrefHeight();
-			if (i == 0)
-				System.out.println(textButton.getPrefHeight());
 			consumedHeight += prefHeight;
 		}
 		if (!tight) {
@@ -137,7 +135,8 @@ public abstract class TextMenu extends Table implements Disposable, HPanel {
 				((NinePatchDrawable) style.checked).getPatch().scale(scale, scale);
 			}
 		}
-		assert tight || consumedHeight <= height;
+		// doesn't hold at absurd small sizes
+		// assert tight || consumedHeight <= height;
 		setSize(width + (pad * 2), tight ? consumedHeight : height);
 		if (DEBUG)
 			setDebug(true);

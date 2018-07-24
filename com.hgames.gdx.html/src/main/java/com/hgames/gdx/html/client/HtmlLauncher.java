@@ -309,5 +309,9 @@ public class HtmlLauncher extends GwtApplication {
 			Global.log(Tags.STORAGE, "Not writing preferences in HTML backend", false);
 		}
 
+		@Override
+		public String toString() {
+			return backup.toString();
+		}
 	}
 }

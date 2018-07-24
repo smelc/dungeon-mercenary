@@ -8,14 +8,22 @@ import com.badlogic.gdx.Input.Keys;
 import com.badlogic.gdx.InputMultiplexer;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
+import com.badlogic.gdx.scenes.scene2d.Actor;
 import com.badlogic.gdx.scenes.scene2d.InputEvent;
 import com.badlogic.gdx.scenes.scene2d.InputListener;
 import com.hgames.core.Global;
+import com.hgames.core.IKeysInterpretation;
+import com.hgames.core.KeysInterpretation;
 import com.hgames.core.Utils;
+import com.hgames.core.persistent.HProperties;
+import com.hgames.core.persistent.HPropertiesKeys;
 import com.hgames.gdx.closed.AnywhereInputProcessor;
 import com.hgames.gdx.closed.HPanelBuilder;
+import com.hgames.gdx.closed.IPlatformDependent;
+import com.hgames.gdx.closed.PlatformDependent;
 import com.hgames.gdx.closed.input.MenuShortcutsHelper;
 import com.hgames.gdx.closed.widget.TextMenu;
+import com.hgames.gdx.closed.widget.ZoomSpinner;
 import com.hgames.rhogue.Tags;
 import com.hgames.rhogue.level.ILevelIdentifier;
 
@@ -30,8 +38,7 @@ import squidpony.squidgrid.gui.gdx.ScreenSizeManager;
  */
 public abstract class AbstractMenuScreen<I extends ILevelIdentifier> extends AbstractScreen<I, Color> {
 
-	/* Initially set to true if this panel slides */
-	protected boolean acting = false;
+	protected final IKeysInterpretation keysInterpretation;
 
 	/**
 	 * Reset to {@code null} if you want to change the menu's content without
@@ -41,6 +48,7 @@ public abstract class AbstractMenuScreen<I extends ILevelIdentifier> extends Abs
 
 	protected AbstractMenuScreen(ScreenInput<I, Color> si) {
 		super(si);
+		this.keysInterpretation = new KeysInterpretation();
 	}
 
 	@Override
@@ -52,14 +60,51 @@ public abstract class AbstractMenuScreen<I extends ILevelIdentifier> extends Abs
 	}
 
 	/**
-	 * @return Whether this menu is acting now.
+	 * @param plusOrMinus
+	 *            Whether cell size must be increased or decreased.
+	 * @return Whether the resize is accepted.
 	 */
-	public boolean isActing() {
-		return acting;
+	public boolean internalResize(boolean plusOrMinus) {
+		/* Because this method is called by the ZSpinner which is built after menus */
+		assert menu != null;
+
+		final HPanelBuilder hpb = getPanelBuilder();
+		final IPlatformDependent<I> platDep = getIPlatformDependent();
+		final HProperties props = platDep.getProperties();
+		final int smallestCellSize = hpb.getSmallestCellSize();
+		final int largestCellSize = hpb.getLargestCellSize();
+
+		int cellSizeNow = PlatformDependent.getDesiredCellSize(props);
+		if (cellSizeNow < 0) {
+			assert false;
+			cellSizeNow = (smallestCellSize + largestCellSize) / 2;
+		}
+		final int newCellSize = cellSizeNow + ((plusOrMinus ? 1 : -1) * hpb.getCellJump());
+		if (plusOrMinus) {
+			if (newCellSize > largestCellSize)
+				return false;
+		} else {
+			if (newCellSize < smallestCellSize)
+				return false;
+		}
+		final BitmapFont font = hpb.getFontSafely(false, newCellSize);
+		if (font == null)
+			/* No change */
+			return false;
+
+		/* Store new desired cell size, which will make next screen change its size */
+		Global.infoLog(Tags.LAYOUT, "Changing desired cell size: " + cellSizeNow + "->" + newCellSize);
+		props.setProperty(HPropertiesKeys.DESIRED_CELL_SIZE, String.valueOf(newCellSize));
+		platDep.writePreferences(props);
+
+		resize(sizeManager.screenWidth, sizeManager.screenHeight);
+
+		return true;
 	}
 
 	@Override
 	public void render(float delta) {
+		assert (menu == null) == (stage == null);
 		if (menu != null && stage != null) {
 			clearScreen();
 			stage.act();
@@ -67,16 +112,16 @@ public abstract class AbstractMenuScreen<I extends ILevelIdentifier> extends Abs
 			return;
 		}
 
-		buildMenu();
 		stage = buildStage();
+		menu = buildMenu();
 		stage.addActor(menu);
+		stage.addActor(buildZSpinner());
 
-		menu.addListener(buildInputListener());
+		menu.addListener(buildMenuInputListener());
 
 		stage.setKeyboardFocus(menu);
+		stage.setScrollFocus(menu);
 
-		Global.logIfDebug(Tags.INFOS, "[" + getClass().getSimpleName() + "] Setting the stage as the input processor",
-				false);
 		Gdx.input.setInputProcessor(new InputMultiplexer(new AnywhereInputProcessor(this), stage));
 		Gdx.graphics.requestRendering();
 	}
@@ -108,33 +153,22 @@ public abstract class AbstractMenuScreen<I extends ILevelIdentifier> extends Abs
 
 	protected abstract boolean showCancelInTip();
 
-	private InputListener buildInputListener() {
-		return new InputListener() {
-			@Override
-			public boolean keyDown(InputEvent event, int keycode) {
-				/* To receive keyUp */
-				return true;
-			}
-
-			@Override
-			public boolean keyUp(InputEvent event, int keycode) {
-				if (keycode == Keys.ESCAPE || keycode == Keys.BACKSPACE) {
-					AbstractMenuScreen.this.dispose();
-					return true;
-				} else
-					return false;
-			}
-		};
+	private Actor buildZSpinner() {
+		final ZoomSpinner zspinner = new ZoomSpinner(this);
+		final float x = sizeManager.screenWidth - (sizeManager.cellWidth * 2);
+		final float y = sizeManager.cellHeight;
+		zspinner.setPosition(x, y);
+		return zspinner;
 	}
 
-	private void buildMenu() {
+	private TextMenu buildMenu() {
 		final HPanelBuilder hpb = getPanelBuilder();
-		final List<IColoredString<Color>> buttonsText = buildButtonsText();
-		final int cellSize = AbstractMenuScreen.getCellSize(hpb, buttonsText, sizeManager, 0);
+		final List<IColoredString<Color>> buttons = buildButtonsText();
+		final int cellSize = getCellSize(buttons);
 		final BitmapFont menuFont = hpb.getFontSafely(false, cellSize);
 		final MenuShortcutsHelper helper = new MenuShortcutsHelper(getColorCenter());
-		interceptShortcutsHelper(buttonsText, helper);
-		menu = new TextMenu(getAssetManager(), menuFont, buttonsText, sizeManager.screenWidth, sizeManager.screenHeight,
+		interceptShortcutsHelper(buttons, helper);
+		return new TextMenu(getAssetManager(), menuFont, buttons, sizeManager.screenWidth, sizeManager.screenHeight,
 				false, helper) {
 			@Override
 			public PanelKind getPanelKind() {
@@ -158,7 +192,73 @@ public abstract class AbstractMenuScreen<I extends ILevelIdentifier> extends Abs
 		};
 	}
 
-	public static int getCellSize(IPanelBuilder ipb, List<IColoredString<Color>> buttonsText,
+	private InputListener buildMenuInputListener() {
+		return new InputListener() {
+
+			@Override
+			public boolean keyDown(InputEvent event, int keycode) {
+				/* To receive keyUp */
+				return true;
+			}
+
+			@Override
+			public boolean keyTyped(InputEvent event, char character) {
+				final Boolean offset = keysInterpretation.isOffset(character);
+				return offset != null && internalResize(offset.booleanValue());
+			}
+
+			@Override
+			public boolean keyUp(InputEvent event, int keycode) {
+				if (keycode == Keys.ESCAPE || keycode == Keys.BACKSPACE) {
+					AbstractMenuScreen.this.dispose();
+					return true;
+				} else
+					return false;
+			}
+
+			@Override
+			public boolean scrolled(InputEvent event, float x, float y, int amount) {
+				return internalResize(amount < 0);
+			}
+
+		};
+	}
+
+	private int getCellSize(List<IColoredString<Color>> buttons) {
+		final IPlatformDependent<I> ipd = getIPlatformDependent();
+		final HProperties props = ipd.getProperties();
+		final int desiredCellSize = PlatformDependent.getDesiredCellSize(props);
+		if (desiredCellSize < 0) {
+			/* No preferred cell size */
+			final int cellSize = guessCellSize(ipb, buttons, getScreenSizeManager(), 0);
+			props.setProperty(HPropertiesKeys.DESIRED_CELL_SIZE, String.valueOf(cellSize));
+			ipd.writePreferences(props);
+			Global.infoLog(Tags.LAYOUT,
+					"Chosen default cell size: " + cellSize + " and stored it as the preferred one");
+			return cellSize;
+		} else {
+			/* There's a cell size in the preferences */
+			return desiredCellSize;
+		}
+	}
+
+	private static int computeHCells(Iterable<? extends IColoredString<?>> buttonsText, int xpadding) {
+		int max = 0;
+		for (IColoredString<?> cs : buttonsText) {
+			final int local = cs.length();
+			if (max < local)
+				max = local;
+		}
+		return max + (xpadding * 2);
+	}
+
+	private static int computeVCells(Collection<? extends IColoredString<?>> buttonsText) {
+		final int nbButtons = buttonsText.size();
+		/* nbButtons + inter buttons padding + margins */
+		return nbButtons + (nbButtons - 1) + (nbButtons * 2);
+	}
+
+	private static int guessCellSize(IPanelBuilder ipb, List<IColoredString<Color>> buttonsText,
 			ScreenSizeManager sizeManager, int xpadding) {
 		/*
 		 * If values are changed below, or if subclassers can set more parameters of
@@ -188,22 +288,6 @@ public abstract class AbstractMenuScreen<I extends ILevelIdentifier> extends Abs
 		if (ipb.acceptsCellOfSize(cellSize))
 			return cellSize;
 		return ipb.adjustCellSize(cellSize);
-	}
-
-	private static int computeHCells(Iterable<? extends IColoredString<?>> buttonsText, int xpadding) {
-		int max = 0;
-		for (IColoredString<?> cs : buttonsText) {
-			final int local = cs.length();
-			if (max < local)
-				max = local;
-		}
-		return max + (xpadding * 2);
-	}
-
-	private static int computeVCells(Collection<? extends IColoredString<?>> buttonsText) {
-		final int nbButtons = buttonsText.size();
-		/* nbButtons + inter buttons padding + margins */
-		return nbButtons + (nbButtons - 1) + (nbButtons * 2);
 	}
 
 }

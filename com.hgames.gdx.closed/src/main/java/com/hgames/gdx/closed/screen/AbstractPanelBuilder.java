@@ -20,9 +20,10 @@ public abstract class AbstractPanelBuilder extends IPanelBuilder.Skeleton {
 
 	public final /* @Nullable */ AssetManager assetManager;
 
-	protected final int fontOffset;
-	protected final int largestCellSize;
+	/** The gap between two consecutive cell size */
+	private final int cellJump;
 
+	protected final int largestCellSize;
 	protected final int smallestCellSize;
 
 	/**
@@ -38,15 +39,15 @@ public abstract class AbstractPanelBuilder extends IPanelBuilder.Skeleton {
 	 *            for a given cell size. not to call this method.
 	 * @param assetManager
 	 */
-	public AbstractPanelBuilder(int smallestCellSize, int largestCellSize, int fontOffset,
+	public AbstractPanelBuilder(int smallestCellSize, int largestCellSize, int cellJump,
 			/* @Nullable */ AssetManager assetManager) {
 		assert smallestCellSize <= largestCellSize;
-		assert 0 <= fontOffset;
+		assert 0 < cellJump;
 		this.assetManager = assetManager;
 
 		this.smallestCellSize = smallestCellSize;
 		this.largestCellSize = largestCellSize;
-		this.fontOffset = fontOffset;
+		this.cellJump = cellJump;
 	}
 
 	@Override
@@ -107,7 +108,11 @@ public abstract class AbstractPanelBuilder extends IPanelBuilder.Skeleton {
 
 	@Override
 	public int fontSizeForCellSize(int cellSize) {
-		return cellSize + fontOffset;
+		return cellSize;
+	}
+
+	public int getCellJump() {
+		return cellJump;
 	}
 
 	public BitmapFont getFontSafely(boolean asciiMapOrSerif, int targetSize) {

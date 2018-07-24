@@ -435,6 +435,10 @@ public class AndroidOrDesktopPlatformDependent<I extends ILevelIdentifier> exten
 			backer.storeToXML(os, comment);
 		}
 
+		@Override
+		public String toString() {
+			return backer.toString();
+		}
 	}
 
 }
