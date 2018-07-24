@@ -149,6 +149,24 @@ public abstract class AbstractScreen<I extends ILevelIdentifier, T extends Color
 		return new ScreenInput<I, T>(ipd, assetManager, sizeManager.toScreenSize(), sizeManager.cellWidth, hcc, ipb);
 	}
 
+	/**
+	 * This method must be called after having stored a preferred cell size
+	 * 
+	 * @return The cell size. Normally taken from the preferences, because it must
+	 *         have been written already, but allows a fallback method just in case.
+	 */
+	protected int getCellSize() {
+		final HPanelBuilder hpb = getPanelBuilder();
+		final IPlatformDependent<I> platDep = getIPlatformDependent();
+		final HProperties props = platDep.getProperties();
+		int cellSizeNow = PlatformDependent.getDesiredCellSize(props);
+		if (cellSizeNow < 0) {
+			assert false;
+			return (hpb.getSmallestCellSize() + hpb.getLargestCellSize()) / 2;
+		} else
+			return cellSizeNow;
+	}
+
 	protected abstract/* @Nullable */AbstractScreen<I, T> getNext0();
 
 	protected abstract AbstractScreen<I, T> getNextAfterResize();

@@ -19,24 +19,23 @@ import com.badlogic.gdx.scenes.scene2d.utils.ClickListener;
 import com.badlogic.gdx.scenes.scene2d.utils.TextureRegionDrawable;
 import com.badlogic.gdx.utils.Align;
 import com.badlogic.gdx.utils.Disposable;
+import com.badlogic.gdx.utils.SnapshotArray;
 import com.hgames.core.color.HColorCenter;
 import com.hgames.gdx.Disposables;
 import com.hgames.gdx.GDXUtils;
 import com.hgames.gdx.closed.HPanelBuilder;
 import com.hgames.gdx.closed.screen.AbstractMenuScreen;
 
-import squidpony.squidgrid.gui.gdx.ScreenSizeManager;
-
 /**
  * @author smelC
  */
 public class ZoomSpinner extends Table implements Disposable {
 
+	protected final BitmapFont font;
+
 	/** The enclosing screen */
 	protected final AbstractMenuScreen<?> screen;
-
 	protected final Texture texture;
-	protected final BitmapFont font;
 
 	public ZoomSpinner(AbstractMenuScreen<?> screen, int cellSize) {
 		this.screen = screen;
@@ -66,16 +65,24 @@ public class ZoomSpinner extends Table implements Disposable {
 	}
 
 	@Override
+	public void dispose() {
+		Disposables.safeDispose(texture);
+		final SnapshotArray<Actor> children = getChildren();
+		for (int i = 0; i < children.size; i++) {
+			final Actor actor = children.get(i);
+			if (actor instanceof Stripes) {
+				final Stripes stripes = (Stripes) actor;
+				Disposables.safeDispose(stripes);
+			}
+		}
+	}
+
+	@Override
 	public void draw(Batch batch, float parentAlpha) {
 		super.draw(batch, parentAlpha);
 
 		final Color color = screen.getColorCenter().getButtonsMargin();
 		drawRectangleFrame(batch, texture, color, getX(), getY(), getWidth(), getHeight());
-	}
-
-	@Override
-	public void dispose() {
-		Disposables.safeDispose(texture);
 	}
 
 	protected Label createButton(boolean plusOrMinus) {
@@ -88,16 +95,18 @@ public class ZoomSpinner extends Table implements Disposable {
 		return label;
 	}
 
-	private EventListener createButtonListener(final boolean plusOrMinus) {
-		return new ClickListener() {@Override
-		public void clicked(InputEvent event, float x, float y) {
-				screen.internalResize(plusOrMinus);
-			super.clicked(event, x, y);
-		}};
-	}
-
 	protected void processButtonCell(Cell<Label> cell) {
 		cell.fill(true, false);
+	}
+
+	private EventListener createButtonListener(final boolean plusOrMinus) {
+		return new ClickListener() {
+			@Override
+			public void clicked(InputEvent event, float x, float y) {
+				screen.internalResize(plusOrMinus);
+				super.clicked(event, x, y);
+			}
+		};
 	}
 
 	private class Stripes extends Actor implements Disposable {
@@ -111,13 +120,17 @@ public class ZoomSpinner extends Table implements Disposable {
 		}
 
 		@Override
+		public void dispose() {
+			Disposables.safeDispose(texture);
+		}
+
+		@Override
 		public void draw(Batch batch, float parentAlpha) {
 			final Color save = batch.getColor();
 			final float width = getWidth();
 			final float height = getHeight();
 			final int nbStripes = 10;
 			final float stripeHeight = height / nbStripes;
-			final ScreenSizeManager ssm = screen.getScreenSizeManager();
 			final float x = getX();
 			final float starty = getY();
 			for (int i = 0; i < nbStripes; i++) {
@@ -135,11 +148,6 @@ public class ZoomSpinner extends Table implements Disposable {
 			batch.setColor(save);
 
 			super.draw(batch, parentAlpha);
-		}
-
-		@Override
-		public void dispose() {
-			Disposables.safeDispose(texture);
 		}
 
 		private void setColor(Batch batch, boolean fill) {
