@@ -30,17 +30,32 @@ import squidpony.squidgrid.gui.gdx.ScreenSizeManager;
  */
 public abstract class AbstractMenuScreen<I extends ILevelIdentifier> extends AbstractScreen<I, Color> {
 
+	/* Initially set to true if this panel slides */
+	protected boolean acting = false;
+
 	/**
 	 * Reset to {@code null} if you want to change the menu's content without
 	 * changing the Screen
 	 */
 	protected/* @Nullable */TextMenu menu;
 
-	/* Initially set to true if this panel slides */
-	protected boolean acting = false;
-
 	protected AbstractMenuScreen(ScreenInput<I, Color> si) {
 		super(si);
+	}
+
+	@Override
+	public void dispose() {
+		super.dispose();
+
+		if (menu != null)
+			menu.dispose();
+	}
+
+	/**
+	 * @return Whether this menu is acting now.
+	 */
+	public boolean isActing() {
+		return acting;
 	}
 
 	@Override
@@ -52,38 +67,49 @@ public abstract class AbstractMenuScreen<I extends ILevelIdentifier> extends Abs
 			return;
 		}
 
-		final HPanelBuilder hpb = getPanelBuilder();
-		final List<IColoredString<Color>> buttonsText = buildButtonsText();
-		final int cellSize = AbstractMenuScreen.getCellSize(hpb, buttonsText, sizeManager, 0);
-		final BitmapFont menuFont = hpb.getFontSafely(false, cellSize);
-		final MenuShortcutsHelper helper = new MenuShortcutsHelper(getColorCenter());
-		interceptShortcutsHelper(buttonsText, helper);
-		menu = new TextMenu(getAssetManager(), menuFont, buttonsText, sizeManager.screenWidth, sizeManager.screenHeight,
-				false, helper) {
-			@Override
-			protected void selectedButton(int idx) {
-				AbstractMenuScreen.this.selectedButton(idx);
-			}
-
-			@Override
-			protected void back() {
-				AbstractMenuScreen.this.cancel();
-			}
-
-			@Override
-			public PanelKind getPanelKind() {
-				return PanelKind.OTHER_NO_INNER_MARGIN;
-			}
-
-			@Override
-			public boolean isInputCapturing() {
-				return true;
-			}
-		};
+		buildMenu();
 		stage = buildStage();
 		stage.addActor(menu);
 
-		menu.addListener(new InputListener() {
+		menu.addListener(buildInputListener());
+
+		stage.setKeyboardFocus(menu);
+
+		Global.logIfDebug(Tags.INFOS, "[" + getClass().getSimpleName() + "] Setting the stage as the input processor",
+				false);
+		Gdx.input.setInputProcessor(new InputMultiplexer(new AnywhereInputProcessor(this), stage));
+		Gdx.graphics.requestRendering();
+	}
+
+	protected abstract List<IColoredString<Color>> buildButtonsText();
+
+	/**
+	 * Callback done when Cancel is called in the menu (mouse right click)
+	 */
+	protected abstract void cancel();
+
+	/**
+	 * Callback done after creating the menu
+	 * 
+	 * @param buttons
+	 *            TODO
+	 */
+	protected void interceptShortcutsHelper(List<IColoredString<Color>> buttons,
+			@SuppressWarnings("unused") MenuShortcutsHelper helper) {
+		/* Nothing done */
+	}
+
+	/**
+	 * Callback done when the {@code i}-th button is pressed.
+	 * 
+	 * @param i
+	 */
+	protected abstract void selectedButton(int i);
+
+	protected abstract boolean showCancelInTip();
+
+	private InputListener buildInputListener() {
+		return new InputListener() {
 			@Override
 			public boolean keyDown(InputEvent event, int keycode) {
 				/* To receive keyUp */
@@ -98,51 +124,39 @@ public abstract class AbstractMenuScreen<I extends ILevelIdentifier> extends Abs
 				} else
 					return false;
 			}
-		});
-
-		stage.setKeyboardFocus(menu);
-		Global.logIfDebug(Tags.INFOS, "[" + getClass().getSimpleName() + "] Setting the stage as the input processor",
-				false);
-		Gdx.input.setInputProcessor(new InputMultiplexer(new AnywhereInputProcessor(this), stage));
-		Gdx.graphics.requestRendering();
+		};
 	}
 
-	/**
-	 * @return Whether this menu is acting now.
-	 */
-	public boolean isActing() {
-		return acting;
+	private void buildMenu() {
+		final HPanelBuilder hpb = getPanelBuilder();
+		final List<IColoredString<Color>> buttonsText = buildButtonsText();
+		final int cellSize = AbstractMenuScreen.getCellSize(hpb, buttonsText, sizeManager, 0);
+		final BitmapFont menuFont = hpb.getFontSafely(false, cellSize);
+		final MenuShortcutsHelper helper = new MenuShortcutsHelper(getColorCenter());
+		interceptShortcutsHelper(buttonsText, helper);
+		menu = new TextMenu(getAssetManager(), menuFont, buttonsText, sizeManager.screenWidth, sizeManager.screenHeight,
+				false, helper) {
+			@Override
+			public PanelKind getPanelKind() {
+				return PanelKind.OTHER_NO_INNER_MARGIN;
+			}
+
+			@Override
+			public boolean isInputCapturing() {
+				return true;
+			}
+
+			@Override
+			protected void back() {
+				AbstractMenuScreen.this.cancel();
+			}
+
+			@Override
+			protected void selectedButton(int idx) {
+				AbstractMenuScreen.this.selectedButton(idx);
+			}
+		};
 	}
-
-	@Override
-	public void dispose() {
-		super.dispose();
-
-		if (menu != null)
-			menu.dispose();
-	}
-
-	protected abstract List<IColoredString<Color>> buildButtonsText();
-
-	/**
-	 * Callback done when Cancel is called in the menu (mouse right click)
-	 */
-	protected abstract void cancel();
-
-	/** Callback done after creating the menu 
-	 * @param buttons TODO*/
-	protected void interceptShortcutsHelper(List<IColoredString<Color>> buttons, @SuppressWarnings("unused") MenuShortcutsHelper helper) {
-		/* Nothing done */
-	}
-
-	protected abstract boolean showCancelInTip();
-
-	/**
-	 * Callback done when the {@code i}-th button is pressed.
-	 * 
-	 * @param i
-	 */
-	protected abstract void selectedButton(int i);
 
 	public static int getCellSize(IPanelBuilder ipb, List<IColoredString<Color>> buttonsText,
 			ScreenSizeManager sizeManager, int xpadding) {
@@ -176,12 +190,6 @@ public abstract class AbstractMenuScreen<I extends ILevelIdentifier> extends Abs
 		return ipb.adjustCellSize(cellSize);
 	}
 
-	private static int computeVCells(Collection<? extends IColoredString<?>> buttonsText) {
-		final int nbButtons = buttonsText.size();
-		/* nbButtons + inter buttons padding + margins */
-		return nbButtons + (nbButtons - 1) + (nbButtons * 2);
-	}
-
 	private static int computeHCells(Iterable<? extends IColoredString<?>> buttonsText, int xpadding) {
 		int max = 0;
 		for (IColoredString<?> cs : buttonsText) {
@@ -190,6 +198,12 @@ public abstract class AbstractMenuScreen<I extends ILevelIdentifier> extends Abs
 				max = local;
 		}
 		return max + (xpadding * 2);
+	}
+
+	private static int computeVCells(Collection<? extends IColoredString<?>> buttonsText) {
+		final int nbButtons = buttonsText.size();
+		/* nbButtons + inter buttons padding + margins */
+		return nbButtons + (nbButtons - 1) + (nbButtons * 2);
 	}
 
 }
