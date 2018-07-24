@@ -96,8 +96,7 @@ public class GameScreen<I extends ILevelIdentifier> extends AbstractScreen<I, Co
 			lg = save.lg;
 			lg.reinit(title, textMapInAssetsLoader, rng);
 		}
-		final GameInput<I, Color> gi = new GameInput<I, Color>(title, msgs, rng, global, si.screenSize,
-				getCellSize(),
+		final GameInput<I, Color> gi = new GameInput<I, Color>(title, msgs, rng, global, si.screenSize, getCellSize(),
 				ColorArrayBuilder.INSTANCE, getColorCenter(), lg, textMapInAssetsLoader,
 				si.ipd.getAchievementsAndHighScoresCenter(), players, headless);
 		this.game = generateGame(gi, save);

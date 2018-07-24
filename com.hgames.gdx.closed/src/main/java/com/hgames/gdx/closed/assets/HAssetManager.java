@@ -49,10 +49,10 @@ public final class HAssetManager extends AssetManager implements ITextMapsInAsse
 	private /* @Nullable */ TileToTextureRegion tile2TextureRegion;
 	private /* @Nullable */ TilesMapping tilesMapping;
 
-	public static final int NPD_HEIGHT = 64;
-	public static final int NPD_WIDTH = 256;
-	public static final int NPD_OFFSET = 12;
-	public static final int NPD_BORDER_SIZE = 7;
+	public static final int NPD_HEIGHT = 32; // 16; // 64
+	public static final int NPD_WIDTH = 128; // 64; // 256
+	public static final int NPD_OFFSET = 12; // 2; // 12;
+	public static final int NPD_BORDER_SIZE = 4; // 2; // 7;
 
 	public HAssetManager(boolean asciiOrPixels) {
 		this.asciiOrPixels = asciiOrPixels;
