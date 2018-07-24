@@ -80,7 +80,7 @@ public class TileToTextureRegion {
 		}
 
 		/* Not generated: Load it from disk */
-		final String tname = tile.name().toLowerCase(Locale.ENGLISH);
+		final String tname = tile.name().toLowerCase(Locale.ROOT);
 		final Bucket bucket = mapping.asMap().get(tname);
 		if (bucket == null) {
 			Global.errLog(Tags.ASSETS,

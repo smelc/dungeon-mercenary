@@ -1,8 +1,6 @@
 package com.hgames.gdx.closed.widget;
 
 import static com.hgames.gdx.GDXUtils.createTexture;
-import static com.hgames.gdx.GDXUtils.drawRectangle;
-import static com.hgames.gdx.GDXUtils.drawRectangleFrame;
 
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.Texture;
@@ -60,8 +58,6 @@ public class ZoomSpinner extends Table implements Disposable {
 		add(stripes);
 		row();
 		processButtonCell(add(minus));
-
-		// setDebug(true);
 	}
 
 	@Override
@@ -75,14 +71,6 @@ public class ZoomSpinner extends Table implements Disposable {
 				Disposables.safeDispose(stripes);
 			}
 		}
-	}
-
-	@Override
-	public void draw(Batch batch, float parentAlpha) {
-		super.draw(batch, parentAlpha);
-
-		final Color color = screen.getColorCenter().getButtonsMargin();
-		drawRectangleFrame(batch, texture, color, getX(), getY(), getWidth(), getHeight());
 	}
 
 	protected Label createButton(boolean plusOrMinus) {
@@ -113,10 +101,12 @@ public class ZoomSpinner extends Table implements Disposable {
 
 		@SuppressWarnings("hiding")
 		private final Texture texture;
+		private final Color black;
 
 		public Stripes(float width, float height) {
 			setSize(width, height);
-			texture = createTexture(null);
+			this.texture = createTexture(null);
+			this.black = new Color(0, 0, 0, 1);
 		}
 
 		@Override
@@ -127,6 +117,11 @@ public class ZoomSpinner extends Table implements Disposable {
 		@Override
 		public void draw(Batch batch, float parentAlpha) {
 			final Color save = batch.getColor();
+
+			// Draws over the borderer's border which may slightly transparent
+			// on the sides, to avoid lookalike glitches
+			GDXUtils.drawActorRectangle(batch, texture, black, this);
+
 			final float width = getWidth();
 			final float height = getHeight();
 			final int nbStripes = 10;
@@ -136,7 +131,7 @@ public class ZoomSpinner extends Table implements Disposable {
 			for (int i = 0; i < nbStripes; i++) {
 				setColor(batch, i % 2 == 0);
 				final float drawny = starty + (i * stripeHeight);
-				drawRectangle(batch, texture, null, x, drawny, width, stripeHeight);
+				GDXUtils.drawRectangle(batch, texture, null, x, drawny, width, stripeHeight);
 			}
 			// Draw lines
 			final HColorCenter<Color> hcc = screen.getColorCenter();

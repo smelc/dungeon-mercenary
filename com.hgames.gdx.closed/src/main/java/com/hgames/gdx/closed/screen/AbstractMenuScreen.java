@@ -1,5 +1,7 @@
 package com.hgames.gdx.closed.screen;
 
+import static com.hgames.gdx.closed.assets.HAssetManager.NPD_BORDER_SIZE;
+
 import java.util.Collection;
 import java.util.List;
 
@@ -11,6 +13,7 @@ import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.scenes.scene2d.Actor;
 import com.badlogic.gdx.scenes.scene2d.InputEvent;
 import com.badlogic.gdx.scenes.scene2d.InputListener;
+import com.badlogic.gdx.scenes.scene2d.ui.Table;
 import com.hgames.core.Global;
 import com.hgames.core.IKeysInterpretation;
 import com.hgames.core.KeysInterpretation;
@@ -21,6 +24,7 @@ import com.hgames.gdx.closed.AnywhereInputProcessor;
 import com.hgames.gdx.closed.HPanelBuilder;
 import com.hgames.gdx.closed.IPlatformDependent;
 import com.hgames.gdx.closed.PlatformDependent;
+import com.hgames.gdx.closed.assets.HAssetManager.NinePatchFlavor;
 import com.hgames.gdx.closed.input.MenuShortcutsHelper;
 import com.hgames.gdx.closed.widget.TextMenu;
 import com.hgames.gdx.closed.widget.ZoomSpinner;
@@ -225,10 +229,15 @@ public abstract class AbstractMenuScreen<I extends ILevelIdentifier> extends Abs
 		 */
 		final int cellSize = getCellSize();
 		final ZoomSpinner zspinner = new ZoomSpinner(this, cellSize);
-		final float x = sizeManager.screenWidth - (sizeManager.cellWidth * 2);
+		final float x = sizeManager.screenWidth - (cellSize * 2) - NPD_BORDER_SIZE;
 		final float y = sizeManager.cellHeight;
-		zspinner.setPosition(x, y);
-		return zspinner;
+		final Table borderer = new Table();
+		borderer.add(zspinner);
+		borderer.setSize(zspinner.getWidth() + NPD_BORDER_SIZE, zspinner.getHeight() + NPD_BORDER_SIZE);
+		borderer.setBackground(getAssetManager().getButtonNinePatch(NinePatchFlavor.TRANS_CENTER));
+		final Actor result = borderer;
+		result.setPosition(x, y);
+		return borderer;
 	}
 
 	/** This method saves a preferred cell size */
