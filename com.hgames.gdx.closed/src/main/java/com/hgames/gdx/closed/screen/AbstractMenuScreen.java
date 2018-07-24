@@ -70,15 +70,10 @@ public abstract class AbstractMenuScreen<I extends ILevelIdentifier> extends Abs
 
 		final HPanelBuilder hpb = getPanelBuilder();
 		final IPlatformDependent<I> platDep = getIPlatformDependent();
-		final HProperties props = platDep.getProperties();
 		final int smallestCellSize = hpb.getSmallestCellSize();
 		final int largestCellSize = hpb.getLargestCellSize();
 
-		int cellSizeNow = PlatformDependent.getDesiredCellSize(props);
-		if (cellSizeNow < 0) {
-			assert false;
-			cellSizeNow = (smallestCellSize + largestCellSize) / 2;
-		}
+		final int cellSizeNow = getCellSize();
 		final int newCellSize = cellSizeNow + ((plusOrMinus ? 1 : -1) * hpb.getCellJump());
 		if (plusOrMinus) {
 			if (newCellSize > largestCellSize)
@@ -94,6 +89,7 @@ public abstract class AbstractMenuScreen<I extends ILevelIdentifier> extends Abs
 
 		/* Store new desired cell size, which will make next screen change its size */
 		Global.infoLog(Tags.LAYOUT, "Changing desired cell size: " + cellSizeNow + "->" + newCellSize);
+		final HProperties props = platDep.getProperties();
 		props.setProperty(HPropertiesKeys.DESIRED_CELL_SIZE, String.valueOf(newCellSize));
 		platDep.writePreferences(props);
 
@@ -152,14 +148,6 @@ public abstract class AbstractMenuScreen<I extends ILevelIdentifier> extends Abs
 	protected abstract void selectedButton(int i);
 
 	protected abstract boolean showCancelInTip();
-
-	private Actor buildZSpinner() {
-		final ZoomSpinner zspinner = new ZoomSpinner(this);
-		final float x = sizeManager.screenWidth - (sizeManager.cellWidth * 2);
-		final float y = sizeManager.cellHeight;
-		zspinner.setPosition(x, y);
-		return zspinner;
-	}
 
 	private TextMenu buildMenu() {
 		final HPanelBuilder hpb = getPanelBuilder();
@@ -224,6 +212,34 @@ public abstract class AbstractMenuScreen<I extends ILevelIdentifier> extends Abs
 		};
 	}
 
+	private Actor buildZSpinner() {
+		final int cellSize = getCellSize();
+		final ZoomSpinner zspinner = new ZoomSpinner(this, cellSize);
+		final float x = sizeManager.screenWidth - (sizeManager.cellWidth * 2);
+		final float y = sizeManager.cellHeight;
+		zspinner.setPosition(x, y);
+		return zspinner;
+	}
+
+	/**
+	 * This method must be called after {@link #buildMenu()}.
+	 * 
+	 * @return The cell size. Normally taken from the preferences, because it must
+	 *         have been written already, but allows a fallback method just in case.
+	 */
+	private int getCellSize() {
+		final HPanelBuilder hpb = getPanelBuilder();
+		final IPlatformDependent<I> platDep = getIPlatformDependent();
+		final HProperties props = platDep.getProperties();
+		int cellSizeNow = PlatformDependent.getDesiredCellSize(props);
+		if (cellSizeNow < 0) {
+			assert false;
+			return (hpb.getSmallestCellSize() + hpb.getLargestCellSize()) / 2;
+		} else
+			return cellSizeNow;
+	}
+
+	/** This method saves a preferred cell size */
 	private int getCellSize(List<IColoredString<Color>> buttons) {
 		final IPlatformDependent<I> ipd = getIPlatformDependent();
 		final HProperties props = ipd.getProperties();

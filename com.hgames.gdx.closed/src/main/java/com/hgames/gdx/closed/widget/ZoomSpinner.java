@@ -38,16 +38,15 @@ public class ZoomSpinner extends Table implements Disposable {
 	protected final Texture texture;
 	protected final BitmapFont font;
 
-	public ZoomSpinner(AbstractMenuScreen<?> screen) {
+	public ZoomSpinner(AbstractMenuScreen<?> screen, int cellSize) {
 		this.screen = screen;
 		this.texture = GDXUtils.createTexture(null);
 
-		final ScreenSizeManager ssm = screen.getScreenSizeManager();
 		final HPanelBuilder hpb = screen.getPanelBuilder();
-		this.font = hpb.getFontSafely(false, ssm.cellWidth);
+		this.font = hpb.getFontSafely(false, cellSize);
 
-		final float height = ssm.cellHeight * 4;
-		final float width = ssm.cellWidth;
+		final float height = cellSize * 4;
+		final float width = cellSize;
 
 		setSize(width, height);
 
