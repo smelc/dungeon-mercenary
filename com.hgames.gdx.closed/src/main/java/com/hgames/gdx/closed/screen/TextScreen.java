@@ -39,43 +39,42 @@ public abstract class TextScreen<I extends ILevelIdentifier> extends AbstractTex
 
 	@Override
 	public void render(float delta) {
-		if (ctp == null) {
-			final HAssetManager assetManager = getAssetManager();
-			ctp = new ConcreteTextPanel(assetManager, sizeManager.cellWidth, sizeManager.cellHeight, getColorCenter(),
-					assetManager.getSerifFont(sizeManager.cellHeight, true), true, PanelKind.OTHER_NO_INNER_MARGIN);
-
-			if (text == null) {
-				Gdx.app.log(Tags.SCREEN, "Cannot display null list of text in " + getClass().getSimpleName());
-				return;
-			}
-
-			if (stage == null)
-				/* Looks like we need to build it */
-				stage = buildStage();
-
-			final ScrollPane sp = ctp.getScrollPane();
-			final float vscrollbarWidth = ConcreteTextPanel.getScrollbarSize(sp, false, true);
-			final float hscrollbarHeight = 0; // ctp.getScrollbarSize(true,
-												// false);
-
-			ctp.init(Math.max(0, sizeManager.screenWidth - vscrollbarWidth),
-					Math.max(0, sizeManager.screenHeight - hscrollbarHeight), ctp.stretchVertically, text);
-			sp.setPosition(0, sizeManager.screenHeight - sp.getHeight());
-			stage.addActor(sp);
-
-			if (setProcessor)
-				Gdx.input.setInputProcessor(new InputMultiplexer(new AnywhereInputProcessor(this), stage));
-			stage.setKeyboardFocus(sp);
-			stage.setScrollFocus(sp);
-			preDrawHook();
-			Gdx.graphics.requestRendering();
+		if (ctp != null) {
 			clearScreen();
+			stage.act();
 			stage.draw();
+			return;
 		}
 
-		clearScreen();
-		stage.act();
-		stage.draw();
+		final HAssetManager assetManager = getAssetManager();
+		ctp = new ConcreteTextPanel(assetManager, sizeManager.cellWidth, sizeManager.cellHeight, getColorCenter(),
+				assetManager.getSerifFont(sizeManager.cellHeight, true), true, PanelKind.OTHER_NO_INNER_MARGIN);
+
+		if (text == null) {
+			Gdx.app.log(Tags.SCREEN, "Cannot display null list of text in " + getClass().getSimpleName());
+			return;
+		}
+
+		if (stage == null)
+			/* Looks like we need to build it */
+			stage = buildStage();
+
+		final ScrollPane sp = ctp.getScrollPane();
+		final float vscrollbarWidth = ConcreteTextPanel.getScrollbarSize(sp, false, true);
+		final float hscrollbarHeight = 0; // ctp.getScrollbarSize(true,
+											// false);
+
+		ctp.init(Math.max(0, sizeManager.screenWidth - vscrollbarWidth),
+				Math.max(0, sizeManager.screenHeight - hscrollbarHeight), ctp.stretchVertically, text);
+		sp.setPosition(0, sizeManager.screenHeight - sp.getHeight());
+		stage.addActor(sp);
+
+		if (setProcessor)
+			Gdx.input.setInputProcessor(new InputMultiplexer(new AnywhereInputProcessor(this), stage));
+		stage.setKeyboardFocus(sp);
+		stage.setScrollFocus(sp);
+		preDrawHook();
+		Gdx.graphics.requestRendering();
 	}
 
 	protected void preDrawHook() {

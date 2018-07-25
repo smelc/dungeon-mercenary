@@ -369,7 +369,7 @@ public class MenusManager<I extends ILevelIdentifier> implements IGameMenusManag
 			lines.add(line);
 		}
 
-		final TextPanel tp = new TextPanel(game.getSerifFont(SerifFontUser.TEXT_PANEL), lines, PanelKind.OTHER);
+		final TextPanel tp = new TextPanel(game.getSerifFont(SerifFontUser.TEXT_PANEL), lines, PanelKind.OTHER, false);
 
 		showFadingPanel(tp, getPanelYPosition().opposite());
 	}

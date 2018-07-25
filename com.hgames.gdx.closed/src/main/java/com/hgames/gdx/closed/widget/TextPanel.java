@@ -19,10 +19,11 @@ public class TextPanel extends Label implements HPanel {
 
 	private final PanelKind panelKind;
 
-	public TextPanel(BitmapFont font, List<IColoredString<Color>> text, PanelKind panelKind) {
+	public TextPanel(BitmapFont font, List<IColoredString<Color>> text, PanelKind panelKind, boolean wrap) {
 		// "\n" is platform independent here, it's just for libgdx's wrappring
 		super(IColoredStrings.applyMarkup(text, new GDXMarkup(), "\n"), new LabelStyle(font, null));
 		this.panelKind = panelKind;
+		setWrap(wrap);
 	}
 
 	@Override
