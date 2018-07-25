@@ -58,7 +58,7 @@ public abstract class TextMenu extends Table implements Disposable, HPanel {
 	 * @param font
 	 * @param buttons
 	 * @param width
-	 *            Padding gets added to this width for tight menus
+	 *            Ignored for tight menus
 	 * @param height
 	 *            Ignored for tight menus
 	 * @param tight
@@ -73,10 +73,6 @@ public abstract class TextMenu extends Table implements Disposable, HPanel {
 		this.tight = tight;
 		final int focusedIndex = this.shortcutsHelper.getFocusedIdx();
 		final /* @Nullable */ int[] alignments = getAlignments(getPanelKind(), numberOfButtons);
-
-		// final int pad = tight ? (font.getData().getGlyph(' ').width * 4) : 0;
-		// padLeft(pad).padRight(pad);
-		final int pad = 0;
 
 		final /* @Nullable */ NinePatchDrawable npd = tight ? null : ham.getButtonNinePatch(NinePatchFlavor.VANILLA);
 		final NinePatchDrawable npdFocused = tight ? null : ham.getButtonNinePatch(NinePatchFlavor.FOCUSED);
@@ -142,7 +138,7 @@ public abstract class TextMenu extends Table implements Disposable, HPanel {
 		}
 		// doesn't hold at absurd small sizes
 		// assert tight || consumedHeight <= height;
-		setSize(width + (pad * 2), tight ? consumedHeight : height);
+		setSize(tight ? getPrefWidth() : width, tight ? consumedHeight : height);
 		if (DEBUG)
 			setDebug(true);
 

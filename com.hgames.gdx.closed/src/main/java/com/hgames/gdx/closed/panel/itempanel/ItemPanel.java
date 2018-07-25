@@ -174,6 +174,10 @@ public abstract class ItemPanel<I extends ILevelIdentifier, T extends Item, U ex
 				/* The description button */
 				final IMessages msgs = game.getMessages();
 				final IDescriptions descs = msgs.getDescriptions();
+				if (descs == null) {
+					Global.infoLog(Tags.UI, "Descriptions are unavailable. Not opening panel");
+					return;
+				}
 				final List<IColoredString<IColor>> desc = descs.describe(player, item);
 				if (desc == null || desc.isEmpty()) {
 					desc.add(IColoredString.Impl.<IColor>create("", null));
