@@ -17,6 +17,7 @@ import com.badlogic.gdx.scenes.scene2d.ui.ScrollPane;
 import com.badlogic.gdx.scenes.scene2d.ui.Table;
 import com.badlogic.gdx.utils.Align;
 import com.badlogic.gdx.utils.Array;
+import com.badlogic.gdx.utils.Disposable;
 import com.hgames.core.Global;
 import com.hgames.core.IGameMenusManager;
 import com.hgames.core.SerifFontUser;
@@ -45,6 +46,7 @@ import com.hgames.core.item.weapon.Weapon;
 import com.hgames.core.level.Level;
 import com.hgames.core.title.HTitle;
 import com.hgames.core.ui.ToggableMenu;
+import com.hgames.gdx.Disposables;
 import com.hgames.gdx.closed.GDXGame.UIElement;
 import com.hgames.gdx.closed.assets.HAssetManager;
 import com.hgames.gdx.closed.assets.HAssetManager.NinePatchFlavor;
@@ -81,6 +83,7 @@ import com.hgames.gdx.closed.panel.textandchoices.OKPanel;
 import com.hgames.gdx.closed.panel.textandchoices.UnequipNeedPanel;
 import com.hgames.gdx.closed.panel.textandchoices.YouCannotDiveIntoTheDepthsPanel;
 import com.hgames.gdx.closed.widget.TextMenu;
+import com.hgames.gdx.closed.widget.TextPanel;
 import com.hgames.lib.Exceptions;
 import com.hgames.lib.color.IColor;
 import com.hgames.rhogue.Tags;
@@ -351,27 +354,24 @@ public class MenusManager<I extends ILevelIdentifier> implements IGameMenusManag
 	}
 
 	@Override
-	public void recorded(Achievement a) {
-		if (game.getExtras().isLost()) {
+	public void recorded(Achievement achievement) {
+		if (game.getExtras().isLost())
 			return;
-		}
 
 		clearPanel(true);
 
-		final ConcreteTextPanel ctp = new ConcreteTextPanel(game, false, PanelKind.OTHER);
-		ctp.setCapturesInput(false);
-		final HColorCenter<Color> hcc = game.getColorCenter();
-		ctp.backgroundColor = hcc.getInventoryBackgroundColor();
+		final List<IColoredString<Color>> lines = new ArrayList<>(1);
+		{
+			final HColorCenter<Color> hcc = game.getColorCenter();
+			final IColoredString<Color> line = game.getMessages().youAchieved(hcc, achievement);
+			/* We should not leave 'null', it doesn't fade */
+			line.replaceColor(null, hcc.getWhite());
+			lines.add(line);
+		}
 
-		final List<IColoredString<Color>> icss = new ArrayList<>(1);
-		final IColoredString<Color> ics = game.getMessages().youAchieved(hcc, a);
-		/* We should not leave 'null', it doesn't fade */
-		ics.replaceColor(null, hcc.getWhite());
-		icss.add(ics);
+		final TextPanel tp = new TextPanel(game.getSerifFont(SerifFontUser.TEXT_PANEL), lines, PanelKind.OTHER);
 
-		ctp.init(game, icss, false);
-
-		showFadingPanel(ctp, getPanelYPosition().opposite());
+		showFadingPanel(tp, getPanelYPosition().opposite());
 	}
 
 	public void act() {
@@ -541,6 +541,38 @@ public class MenusManager<I extends ILevelIdentifier> implements IGameMenusManag
 		ctp.getScrollPane().addAction(fadeout);
 
 		layoutTextPanel(ctp, false, layout);
+	}
+
+	protected void showFadingPanel(final TextPanel tp, Direction layout) {
+		final AlphaAction alpha = new AlphaAction();
+		/* Code copied from Actions */
+		alpha.setAlpha(0); // fully transparent at the end
+		alpha.setDuration(3);
+
+		final Action fadeout = Actions.delay(3, Actions.sequence(alpha, Actions.run(new Runnable() {
+			@Override
+			public void run() {
+				if (MenusManager.this.panel == tp)
+					/* It's still me */
+					MenusManager.this.clearPanel(true);
+				else if (tp instanceof Disposable) {
+					/*
+					 * I've been replaced in MenusManager, but I should be disposed nevertheless
+					 */
+					Disposables.safeDispose((Disposable) tp);
+				}
+				if (game.stage != null)
+					game.stage.getActors().removeValue(tp, true);
+			}
+		})));
+
+		tp.addAction(fadeout);
+
+		final float x = getTextPanelX(layout, tp.getWidth(), 0);
+		final float y = getTextPanelY(layout, tp.getHeight(), 0);
+		tp.setPosition(x, y);
+
+		game.stage.addActor(tp);
 	}
 
 	protected void layoutFullScreenTextMenu(TextMenu actor, boolean takeFocus) {
@@ -755,7 +787,8 @@ public class MenusManager<I extends ILevelIdentifier> implements IGameMenusManag
 		case DOWN_LEFT:
 		case DOWN_RIGHT:
 		case DOWN:
-			return mbl + borderSize + szm.cellPixelsHeight;
+			return mbl + borderSize + szm.cellPixelsHeight
+					+ (game.getTitle().showsInventoryBar() ? szm.cellPixelsHeight : 0);
 		case UP_LEFT:
 		case UP:
 		case UP_RIGHT:

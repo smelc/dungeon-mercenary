@@ -115,6 +115,10 @@ public class PrePlayerTurn<I extends ILevelIdentifier, T> {
 			/* Should not happen */
 			return;
 		final ISuggestions suggestions = game.getMessages().getSuggestions();
+		if (suggestions == null) {
+			Global.infoLog(Tags.UI, "Suggestions are unavailable. Not showing " + s);
+			return;
+		}
 		final ColoredStringList<T> text = new ColoredStringList<T>();
 		switch (s) {
 		case USE_DAGGER_SPECIAL_ATTACK: {
