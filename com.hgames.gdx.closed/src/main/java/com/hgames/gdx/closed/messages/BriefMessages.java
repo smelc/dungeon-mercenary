@@ -1328,6 +1328,11 @@ public final class BriefMessages implements IMessages {
 	}
 
 	@Override
+	public String scrollMe() {
+		return bundle.get("scroll_me");
+	}
+
+	@Override
 	public String sleeping() {
 		return bundle.get("sleeping");
 	}

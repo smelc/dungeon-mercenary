@@ -621,6 +621,8 @@ public interface IMessages extends com.hgames.rhogue.messages.IMessages {
 	 */
 	public String saveAndQuit();
 
+	public String scrollMe();
+
 	public String sleeping();
 
 	public String slitThroatOf(IAnimate attacker, IAnimate attacked);

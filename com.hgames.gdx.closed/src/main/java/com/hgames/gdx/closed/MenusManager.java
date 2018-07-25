@@ -11,8 +11,11 @@ import com.badlogic.gdx.scenes.scene2d.Actor;
 import com.badlogic.gdx.scenes.scene2d.Stage;
 import com.badlogic.gdx.scenes.scene2d.actions.Actions;
 import com.badlogic.gdx.scenes.scene2d.actions.AlphaAction;
+import com.badlogic.gdx.scenes.scene2d.ui.Label;
+import com.badlogic.gdx.scenes.scene2d.ui.Label.LabelStyle;
 import com.badlogic.gdx.scenes.scene2d.ui.ScrollPane;
 import com.badlogic.gdx.scenes.scene2d.ui.Table;
+import com.badlogic.gdx.utils.Align;
 import com.badlogic.gdx.utils.Array;
 import com.hgames.core.Global;
 import com.hgames.core.IGameMenusManager;
@@ -40,6 +43,7 @@ import com.hgames.core.item.shield.Shield;
 import com.hgames.core.item.spell.Spell;
 import com.hgames.core.item.weapon.Weapon;
 import com.hgames.core.level.Level;
+import com.hgames.core.title.HTitle;
 import com.hgames.core.ui.ToggableMenu;
 import com.hgames.gdx.closed.GDXGame.UIElement;
 import com.hgames.gdx.closed.assets.HAssetManager;
@@ -98,6 +102,8 @@ public class MenusManager<I extends ILevelIdentifier> implements IGameMenusManag
 
 	/** The menu being displayed now, if any. */
 	PanelWrapper panel = null;
+
+	private /* @Nullable */ Actor hint;
 
 	MenusManager(GDXGame<I> game) {
 		this.game = game;
@@ -420,7 +426,7 @@ public class MenusManager<I extends ILevelIdentifier> implements IGameMenusManag
 	 * @return Whether a menu could be acting now.
 	 */
 	public boolean isActing() {
-		return panel != null && panel.isActing();
+		return (panel != null && panel.isActing()) || hint != null;
 	}
 
 	/**
@@ -557,10 +563,29 @@ public class MenusManager<I extends ILevelIdentifier> implements IGameMenusManag
 	}
 
 	protected void layoutInGameMenuAtMapTopWhat(InGameMenu<?> bp, boolean takeFocus, boolean left) {
-		final Table borderer;
 		final SizeManager szm = game.getSizeManager();
+
+		/* Install scrollpane */
+		final HTitle<?> title = game.getTitle();
+		final float maxHeight = Math.max(0,
+				(szm.mapMaximumVisibleVerticalCells - 2 - (title.showsInventoryBar() ? 1 : 0)) * szm.cellPixelsHeight);
+		final float maxWidth = Math.max(0, (szm.mapMaximumVisibleHorizontalCells - 2) * szm.cellPixelsWidth);
+		final ScrollPane scroller;
+		final float bpw = bp.getWidth();
+		final float bph = bp.getHeight();
+		final boolean tooWide = maxWidth < bpw;
+		final boolean tooHigh = maxHeight < bph;
+		if (tooWide || tooHigh) {
+			/* Need to install a ScrollPane */
+			scroller = new ScrollPane(bp);
+			scroller.setSize(tooWide ? maxWidth : bpw, tooHigh ? maxHeight : bph);
+			ConcreteTextPanel.installScrollPaneStyle(game, scroller);
+		} else
+			scroller = null;
+
+		/* Install border */
+		final Table borderer;
 		if (bp.tight) {
-			/* Install border */
 			borderer = new Table();
 			switch (bp.getPanelKind()) {
 			case INVENTORY:
@@ -573,11 +598,10 @@ public class MenusManager<I extends ILevelIdentifier> implements IGameMenusManag
 			case OTHER_NO_INNER_MARGIN:
 			case QUAFF:
 			case THROW:
-				borderer.setBackground(
-						game.gameScreen.getAssetManager().getButtonNinePatch(NinePatchFlavor.VANILLA));
+				borderer.setBackground(game.gameScreen.getAssetManager().getButtonNinePatch(NinePatchFlavor.VANILLA));
 				break;
 			}
-			borderer.add(bp);
+			borderer.add(scroller == null ? bp : scroller);
 			// final int offset = HAssetManager.NPD_OFFSET;
 			final int borderSize = HAssetManager.NPD_BORDER_SIZE;
 			final float diff = borderSize * 2;
@@ -587,13 +611,45 @@ public class MenusManager<I extends ILevelIdentifier> implements IGameMenusManag
 			borderer.setHeight(bp.getHeight() + diff);
 		} else
 			borderer = null;
-		final PanelWrapper.Impl pw = new PanelWrapper.Impl(bp, borderer == null ? bp : borderer);
+		final PanelWrapper.Impl pw = new PanelWrapper.Impl(bp,
+				scroller == null ? (borderer == null ? bp : borderer) : scroller);
+
+		/* Register stuff to the Stage */
 
 		panel = pw;
-		pw.addActorToStage(game.stage, takeFocus);
-		game.stage.setKeyboardFocus(bp); // override borderer if set by 'addActorToStage'
-		// Global.infoLog(Tags.INPUT, "Giving stage keyboard focus to " + bp);
-		layoutAtMapTopWhat(pw.getStageActor(), left);
+		final Actor stageActor = pw.getStageActor();
+		game.stage.addActor(stageActor);
+		if (takeFocus) {
+			game.stage.setKeyboardFocus(bp);
+			if (scroller != null)
+				game.stage.setScrollFocus(scroller);
+		}
+		layoutAtMapTopWhat(stageActor, left);
+
+		if (scroller != null) {
+			/* Show a hint that the panel is scrollable */
+			final LabelStyle sty = new LabelStyle(game.getSerifFont(SerifFontUser.IN_GAME_MENU),
+					game.getColorCenter().getMessagesRedish());
+			final Label scrollMe = new Label(game.getMessages().scrollMe(), sty);
+			hint = scrollMe;
+			game.stage.addActor(hint);
+			scrollMe.setPosition(stageActor.getX() + (stageActor.getWidth() / 2),
+					stageActor.getY() + (stageActor.getHeight()) / 2, Align.center);
+			scrollMe.addAction(Actions.sequence(Actions.fadeOut(3), Actions.run(new Runnable() {
+				@Override
+				public void run() {
+					Actor hinter = MenusManager.this.hint;
+					if (hinter == scrollMe)
+						/* Remove myself */
+						MenusManager.this.hint = null;
+					/* else I've been chainted */
+					final Stage stage = game.stage;
+					if (stage != null)
+						stage.getActors().removeValue(scrollMe, true);
+				}
+			})));
+		}
+
 		game.requestRendering();
 	}
 
@@ -657,13 +713,8 @@ public class MenusManager<I extends ILevelIdentifier> implements IGameMenusManag
 			ypos = y - height;
 		}
 
-		/* (x,y) is the top right, let's shift it to the left */
-
 		/* The position set does not account for margins */
 		a.setPosition(xpos, ypos);
-		// (MENU-LOSS)
-		// a.getScrollPane().setPosition(xpos, ypos);
-		// a.getTextActor().setPosition(xpos, ypos);
 	}
 
 	private float getTextPanelX(Direction panelLayoutDir, float panelWidth, float borderSize) {
@@ -808,6 +859,7 @@ public class MenusManager<I extends ILevelIdentifier> implements IGameMenusManag
 			protected final Actor stageActor;
 
 			protected Impl(HPanel delegate, Actor stageActor) {
+				assert delegate != null && stageActor != null;
 				this.delegate = delegate;
 				this.stageActor = stageActor;
 			}

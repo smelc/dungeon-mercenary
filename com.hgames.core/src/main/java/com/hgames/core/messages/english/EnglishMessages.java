@@ -1926,6 +1926,11 @@ public final class EnglishMessages extends MessagesSkeleton {
 	}
 
 	@Override
+	public String scrollMe() {
+		return briefs.scrollMe();
+	}
+
+	@Override
 	public String sleeping() {
 		return briefs.sleeping();
 	}
