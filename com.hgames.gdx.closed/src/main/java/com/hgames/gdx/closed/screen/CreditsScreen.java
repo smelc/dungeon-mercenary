@@ -19,7 +19,7 @@ import squidpony.panel.IColoredString;
 public class CreditsScreen<I extends ILevelIdentifier> extends TextScreen<I> {
 
 	public CreditsScreen(ScreenInput<I, Color> si) {
-		super(si, buildCredits(si.colorCenter));
+		super(si);
 	}
 
 	@Override
@@ -30,6 +30,11 @@ public class CreditsScreen<I extends ILevelIdentifier> extends TextScreen<I> {
 	@Override
 	protected AbstractScreen<I, Color> getNextAfterResize() {
 		return new CreditsScreen<I>(toScreenInput());
+	}
+
+	@Override
+	protected List<IColoredString<Color>> getText() {
+		return buildCredits(getColorCenter());
 	}
 
 	@Override

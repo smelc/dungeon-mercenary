@@ -216,9 +216,8 @@ public class GameScreen<I extends ILevelIdentifier> extends AbstractScreen<I, Co
 		/* Trick to handle recursion in this class in getNextAfterResize */
 		class ResultClass extends TextScreen<I> {
 
-			public ResultClass(ScreenInput<I, Color> si,
-					List<IColoredString<Color>> text) {
-				super(si, text);
+			public ResultClass(ScreenInput<I, Color> si) {
+				super(si);
 
 				this.setProcessor = false;
 
@@ -279,12 +278,17 @@ public class GameScreen<I extends ILevelIdentifier> extends AbstractScreen<I, Co
 
 			@Override
 			protected AbstractScreen<I, Color> getNextAfterResize() {
-				return new ResultClass(toScreenInput(), text);
+				return new ResultClass(toScreenInput());
+			}
+
+			@Override
+			protected List<IColoredString<Color>> getText() {
+				return text;
 			}
 
 		}
 
-		return new ResultClass(toScreenInput(), text);
+		return new ResultClass(toScreenInput());
 	}
 
 	/**

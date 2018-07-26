@@ -27,7 +27,7 @@ import squidpony.panel.IColoredString;
  * 
  * @author smelC
  */
-public abstract class TextScreen<I extends ILevelIdentifier> extends AbstractTextScreen<I, Color> {
+public abstract class TextScreen<I extends ILevelIdentifier> extends AbstractScreen<I, Color> {
 
 	protected/* @Nullable */Widget panel;
 	protected/* @Nullable */ScrollPane scroller;
@@ -38,8 +38,8 @@ public abstract class TextScreen<I extends ILevelIdentifier> extends AbstractTex
 	 * @param si
 	 * @param text
 	 */
-	public TextScreen(AbstractScreen.ScreenInput<I, Color> si, List<IColoredString<Color>> text) {
-		super(si, text, null);
+	public TextScreen(AbstractScreen.ScreenInput<I, Color> si) {
+		super(si);
 	}
 
 	@Override
@@ -51,10 +51,7 @@ public abstract class TextScreen<I extends ILevelIdentifier> extends AbstractTex
 			return;
 		}
 
-		if (text == null) {
-			Global.errLog(Tags.SCREEN, "Cannot display null list of text in " + getClass().getSimpleName());
-			return;
-		}
+		final List<IColoredString<Color>> text = getText();
 
 		final HAssetManager assetManager = getAssetManager();
 		final int cellSize = getCellSize();
@@ -91,6 +88,8 @@ public abstract class TextScreen<I extends ILevelIdentifier> extends AbstractTex
 		preDrawHook();
 		Gdx.graphics.requestRendering();
 	}
+
+	protected abstract List<IColoredString<Color>> getText();
 
 	protected void preDrawHook() {
 		/* Subclassers may override */
