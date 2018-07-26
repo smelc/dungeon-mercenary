@@ -70,6 +70,11 @@ public class ConcreteTextPanel extends HTextPanel<Color> implements HPanel {
 	}
 
 	@Override
+	public Runnable getAtClosing() {
+		return null;
+	}
+
+	@Override
 	public final PanelKind getPanelKind() {
 		return panelKind;
 	}

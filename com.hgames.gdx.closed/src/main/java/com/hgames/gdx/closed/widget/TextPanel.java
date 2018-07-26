@@ -20,6 +20,8 @@ import squidpony.squidgrid.gui.gdx.GDXMarkup;
  */
 public class TextPanel extends Label implements HPanel {
 
+	public /* @Nullable */ Runnable atClosing;
+
 	private final PanelKind panelKind;
 
 	public TextPanel(BitmapFont font, List<IColoredString<Color>> text, PanelKind panelKind, boolean wrap) {
@@ -28,6 +30,11 @@ public class TextPanel extends Label implements HPanel {
 				new LabelStyle(font, null));
 		this.panelKind = panelKind;
 		setWrap(wrap);
+	}
+
+	@Override
+	public Runnable getAtClosing() {
+		return atClosing;
 	}
 
 	@Override

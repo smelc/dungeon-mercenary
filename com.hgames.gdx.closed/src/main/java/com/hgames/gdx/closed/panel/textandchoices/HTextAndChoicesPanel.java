@@ -41,8 +41,7 @@ import squidpony.panel.IMarkup;
  * 
  * @see ScrollPane
  */
-public abstract class HTextAndChoicesPanel<T extends Color> extends IPanelWithBorder.Skeleton<T>
-		implements HPanel {
+public abstract class HTextAndChoicesPanel<T extends Color> extends IPanelWithBorder.Skeleton<T> implements HPanel {
 
 	protected BitmapFont font;
 
@@ -115,6 +114,11 @@ public abstract class HTextAndChoicesPanel<T extends Color> extends IPanelWithBo
 		this.textAndButtonsGroup.addActor(buttonsGroup);
 		this.scrollPane = new ScrollPane(textAndButtonsGroup);
 		this.scrollPane.addListener(new ScrollPaneInputListener(scrollPane, buttonsGroup));
+	}
+
+	@Override
+	public /* @Nullable */ Runnable getAtClosing() {
+		return null;
 	}
 
 	/**

@@ -16,6 +16,7 @@ import com.hgames.core.item.IRunics;
 import com.hgames.core.item.ItemPresenter;
 import com.hgames.core.item.ItemWithRunics;
 import com.hgames.core.item.inventory.IInventory;
+import com.hgames.core.messages.IDescriptions;
 import com.hgames.core.messages.IMessages;
 import com.hgames.core.ui.CommonMenuAction;
 import com.hgames.gdx.closed.GDXGame;
@@ -87,12 +88,12 @@ public final class ForgePanel<I extends ILevelIdentifier> extends StuffPanel<I> 
 		final int nbm = meltable.size();
 		if (nbm == 0) {
 			text.addText(messages.noEligibleItemToMeltAtForge());
-			final DescriptionPanel dp = new DescriptionPanel(game, text) {
+			final DescriptionPanel dp = new DescriptionPanel(game, text);
+			dp.atClosing = new Runnable() {
 				@Override
-				protected void atClosing() {
-					final MenusManager<I> mm = game.getMenusManager();
+				public void run() {
 					/* Reopen parent */
-					mm.openForgeMenu(player, forge);
+					game.getMenusManager().openForgeMenu(player, forge);
 				}
 			};
 			DescriptionPanel.open(game, dp);
@@ -163,12 +164,12 @@ public final class ForgePanel<I extends ILevelIdentifier> extends StuffPanel<I> 
 			final ColoredStringList<Color> text = ColoredStringList.create();
 			final IMessages messages = game.getMessages();
 			text.addText(messages.noEligibleRunicToTransmuteAtForge(hcc, forge));
-			final DescriptionPanel dp = new DescriptionPanel(game, text) {
+			final DescriptionPanel dp = new DescriptionPanel(game, text);
+			dp.atClosing = new Runnable() {
 				@Override
-				protected void atClosing() {
-					final MenusManager<I> mm = game.getMenusManager();
+				public void run() {
 					/* Reopen parent */
-					mm.openForgeMenu(player, forge);
+					game.getMenusManager().openForgeMenu(player, forge);
 				}
 			};
 			DescriptionPanel.open(game, dp);
@@ -187,13 +188,19 @@ public final class ForgePanel<I extends ILevelIdentifier> extends StuffPanel<I> 
 	}
 
 	private void handleDescriptionRequest() {
-		DescriptionPanel.open(game, new DescriptionPanel(game,
-				game.getMessages().getDescriptions().describe(game.getColorCenter(), forge)) {
+		final IDescriptions descs = game.getMessages().getDescriptions();
+		if (descs == null) {
+			Global.infoLog(Tags.DESCS, "Descriptions unavailable. Not opening panel.");
+			return;
+		}
+		final DescriptionPanel dp = new DescriptionPanel(game, descs.describe(game.getColorCenter(), forge));
+		dp.atClosing = new Runnable() {
 			@Override
-			protected void atClosing() {
+			public void run() {
 				game.getMenusManager().openForgeMenu(player, forge);
 			}
-		});
+		};
+		DescriptionPanel.open(game, dp);
 	}
 
 	private List<ItemWithRunics> getMeltableObjects() {

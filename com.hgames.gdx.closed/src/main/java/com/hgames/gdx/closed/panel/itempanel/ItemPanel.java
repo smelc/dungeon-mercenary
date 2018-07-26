@@ -184,14 +184,16 @@ public abstract class ItemPanel<I extends ILevelIdentifier, T extends Item, U ex
 					desc.add(IColoredString.Impl.<IColor>create("Sorry this item has no description yet :-(", null));
 					desc.add(IColoredString.Impl.<IColor>create("", null));
 				}
-				DescriptionPanel.open(game, new DescriptionPanel(desc, game) {
+				final DescriptionPanel dp = new DescriptionPanel(desc, game);
+				dp.atClosing = new Runnable() {
 					@Override
-					protected void atClosing() {
+					public void run() {
 						/* Reopen item action dialog */
 						final MenusManager<?> mm = game.getMenusManager();
 						mm.openItemActionPanel(player, item, reopenInventoryAtCancel);
 					}
-				});
+				};
+				DescriptionPanel.open(game, dp);
 			} else if (i == numberOfButtons - 1) {
 				/* The cancel button */
 				back();
@@ -221,13 +223,15 @@ public abstract class ItemPanel<I extends ILevelIdentifier, T extends Item, U ex
 		final ColoredStringList<IColor> text = ColoredStringList.create();
 		text.add(IColoredString.Impl.<IColor>create(game.getMessages().youCannotUnequipNorDrop(player, item, true),
 				null));
-		DescriptionPanel.openWarning(game, new DescriptionPanel(text, game) {
+		final DescriptionPanel dp = new DescriptionPanel(text, game);
+		dp.atClosing = new Runnable() {
 			@Override
-			protected void atClosing() {
+			public void run() {
 				final ItemPanel<I, T, U> fresh = ItemPanel.this.recreate();
 				game.getMenusManager().openMenuAtMapTopWhat(fresh, true, false);
 			}
-		});
+		};
+		DescriptionPanel.openWarning(game, dp);
 	}
 
 	@Override

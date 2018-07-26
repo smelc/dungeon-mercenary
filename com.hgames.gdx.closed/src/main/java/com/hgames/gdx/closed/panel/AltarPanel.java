@@ -10,11 +10,13 @@ import com.hgames.core.color.HColorCenter;
 import com.hgames.core.grid.Constants;
 import com.hgames.core.gridelement.IAnimate;
 import com.hgames.core.gridelement.wall.Altar;
+import com.hgames.core.messages.IDescriptions;
 import com.hgames.core.messages.IMessages;
 import com.hgames.core.ui.CommonMenuAction;
 import com.hgames.gdx.closed.GDXGame;
 import com.hgames.gdx.closed.input.MenuShortcutsHelper;
 import com.hgames.gdx.closed.item.GDXAltarSolver;
+import com.hgames.lib.color.IColor;
 import com.hgames.rhogue.Tags;
 import com.hgames.rhogue.level.ILevelIdentifier;
 
@@ -49,17 +51,24 @@ public final class AltarPanel<I extends ILevelIdentifier> extends StuffPanel<I> 
 			break;
 		case 2:
 			/* Description */
-			DescriptionPanel.open(game,
-					new DescriptionPanel(game.getMessages().getDescriptions().describe(altar.ak), game) {
-						@Override
-						protected void atClosing() {
-							final IGameMenusManager mm = game.getMenusManager();
-							/*
-							 * Reopen an instance of AltarPanel when closing description
-							 */
-							mm.openAltarMenu(player, altar);
-						}
-					});
+			final IDescriptions descs = game.getMessages().getDescriptions();
+			final List<IColoredString<IColor>> describe;
+			if (descs == null) {
+				Global.infoLog(Tags.DESCS, "Descriptions unavailable. Not opening panel.");
+				describe = new ArrayList<IColoredString<IColor>>();
+				describe.add(IColoredString.Impl.<IColor>create("test"));
+			} else
+				describe = descs.describe(altar.ak);
+			final DescriptionPanel dp = new DescriptionPanel(describe, game);
+			dp.atClosing = new Runnable() {
+				@Override
+				public void run() {
+					final IGameMenusManager mm = game.getMenusManager();
+					/* Reopen an instance of AltarPanel when closing description */
+					mm.openAltarMenu(player, altar);
+				}
+			};
+			DescriptionPanel.open(game, dp);
 			break;
 		case 3:
 			/* Cancel */
@@ -102,8 +111,7 @@ public final class AltarPanel<I extends ILevelIdentifier> extends StuffPanel<I> 
 		final int nbb = text.size();
 
 		final MenuShortcutsHelper shelper = new MenuShortcutsHelper(hcc);
-		shelper.addPredefinedShortcut(Integer.valueOf(nbb),
-				Character.valueOf(CommonMenuAction.DESCRIBE.getShortcut()));
+		shelper.addPredefinedShortcut(Integer.valueOf(nbb), Character.valueOf(CommonMenuAction.DESCRIBE.getShortcut()));
 
 		shelper.setFocusedIndex(nbb, 1);
 

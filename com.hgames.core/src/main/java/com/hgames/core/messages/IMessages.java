@@ -390,9 +390,11 @@ public interface IMessages extends com.hgames.rhogue.messages.IMessages {
 	/** @return The color of the last message */
 	public /* @Nullable */ IColor getColor();
 
-	public IDescriptions getDescriptions();
+	// FIXME CH Check caller for Nullable
+	public /* @Nullable */ IDescriptions getDescriptions();
 
-	public IHelp getHelp();
+	// FIXME CH Check caller for Nullable
+	public /* @Nullable */ IHelp getHelp();
 
 	/**
 	 * @param howItWent

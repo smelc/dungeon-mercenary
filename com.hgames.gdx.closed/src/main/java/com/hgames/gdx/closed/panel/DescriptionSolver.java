@@ -45,7 +45,7 @@ public final class DescriptionSolver implements PathChoosingSolver {
 		final IMessages msgs = game.getMessages();
 		final IDescriptions descs = msgs.getDescriptions();
 		if (descs == null) {
-			Global.infoLog(Tags.DESCS, "Descriptions unavailable");
+			Global.infoLog(Tags.DESCS, "Descriptions unavailable. Not opening panel.");
 			return null;
 		}
 		final List<IColoredString<Color>> text;
@@ -62,8 +62,8 @@ public final class DescriptionSolver implements PathChoosingSolver {
 		} else if (affected instanceof IAnimate && !((IAnimate) affected).isPlayer()) {
 			final IAnimate animate = (IAnimate) affected;
 			final IPlayerService<IAnimate> ps = game.getPlayerService();
-			text = hcc.translate(descs.describe(animate, ps.isPlayerTurn() ? ps.getPlayerWhoseTurnItIs()
-					: game.getPlayerService().getPlayers(true).get(0)));
+			text = hcc.translate(descs.describe(animate,
+					ps.isPlayerTurn() ? ps.getPlayerWhoseTurnItIs() : game.getPlayerService().getPlayers(true).get(0)));
 		} else if (affected instanceof Statue) {
 			final Statue statue = (Statue) affected;
 			text = hcc.translate(descs.describe(statue));
@@ -150,7 +150,6 @@ public final class DescriptionSolver implements PathChoosingSolver {
 
 		protected final GDXGame<?> game;
 		protected final Coord where;
-		private final boolean turnThrowModeOffAtClosing;
 
 		/**
 		 * @param desc
@@ -158,30 +157,28 @@ public final class DescriptionSolver implements PathChoosingSolver {
 		 * @param where
 		 *            What the description describes.
 		 */
-		public ExplorePanel(List<? extends IColoredString<? extends IColor>> desc, GDXGame<?> game, Coord where,
+		public ExplorePanel(List<? extends IColoredString<? extends IColor>> desc, final GDXGame<?> game, Coord where,
 				boolean turnThrowModeOffAtClosing) {
-			super(desc, game);
-			this.game = game;
-			this.where = where;
-			this.turnThrowModeOffAtClosing = turnThrowModeOffAtClosing;
+			this(game, game.getColorCenter().translate(desc), where, turnThrowModeOffAtClosing);
 		}
 
-		public ExplorePanel(GDXGame<?> game, List<IColoredString<Color>> desc, Coord where,
+		public ExplorePanel(final GDXGame<?> game, List<IColoredString<Color>> desc, Coord where,
 				boolean turnThrowModeOffAtClosing) {
 			super(game, desc);
 			this.game = game;
 			this.where = where;
-			this.turnThrowModeOffAtClosing = turnThrowModeOffAtClosing;
+			if (turnThrowModeOffAtClosing) {
+				atClosing = new Runnable() {
+					@Override
+					public void run() {
+						game.getExtras().turnPathChoosingModeOFF();
+					}
+				};
+			}
 		}
 
 		public Coord getWhere() {
 			return where;
-		}
-
-		@Override
-		protected void atClosing() {
-			if (turnThrowModeOffAtClosing)
-				game.getExtras().turnPathChoosingModeOFF();
 		}
 
 	}

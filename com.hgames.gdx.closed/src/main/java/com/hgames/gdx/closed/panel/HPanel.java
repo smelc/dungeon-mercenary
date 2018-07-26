@@ -8,6 +8,9 @@ import com.hgames.core.Utils;
  */
 public interface HPanel {
 
+	/** @return What to do when this panel is closed */
+	public /* @Nullable */ Runnable getAtClosing();
+
 	/**
 	 * Implementation should likely return a constant at is called very early on in
 	 * constructors

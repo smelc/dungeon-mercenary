@@ -49,6 +49,8 @@ public abstract class TextMenu extends Table implements Disposable, HPanel {
 
 	public Color backgroundColor;
 	public final boolean tight;
+	public /* @Nullable */ Runnable atClosing;
+
 	private Texture texture;
 
 	private static final boolean DEBUG = false;
@@ -239,6 +241,11 @@ public abstract class TextMenu extends Table implements Disposable, HPanel {
 					return false;
 			}
 		});
+	}
+
+	@Override
+	public /* @Nullable */ Runnable getAtClosing() {
+		return atClosing;
 	}
 
 	@Override

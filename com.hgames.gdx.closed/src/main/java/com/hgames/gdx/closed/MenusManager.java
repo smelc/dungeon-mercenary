@@ -289,7 +289,7 @@ public class MenusManager<I extends ILevelIdentifier> implements IGameMenusManag
 		clearPanel(true);
 		final HPanel hpanel = new UnequipNeedPanel<I>(game, game.getSerifFont(SerifFontUser.TEXT_PANEL), ae, toUnequip,
 				item);
-		layoutTextPanel(hpanel, true, Direction.NONE);
+		layoutHPanel(hpanel, true, Direction.NONE);
 	}
 
 	public void openMenuAtMapTopWhat(InGameMenu<?> bp, boolean takeFocus, boolean left) {
@@ -303,17 +303,22 @@ public class MenusManager<I extends ILevelIdentifier> implements IGameMenusManag
 	 */
 	public void openMenuAtMapTopWhat(HPanel tp, boolean takeFocus, Direction layoutDir) {
 		clearPanel(true);
-		layoutTextPanel(tp, takeFocus, layoutDir);
+		layoutHPanel(tp, takeFocus, layoutDir);
 	}
 
 	@Override
 	public void openOKPanel(List<IColoredString<IColor>> text) {
 		clearPanel(true);
 		final HPanel ok = new OKPanel<I>(game, text);
-		layoutTextPanel(ok, true, Direction.NONE);
+		layoutHPanel(ok, true, Direction.NONE);
 	}
 
 	public void openTextPanel(ConcreteTextPanel tp, boolean takeFocus) {
+		clearPanel(true);
+		layoutHPanel(tp, takeFocus, Direction.NONE);
+	}
+
+	public void openTextPanel(TextPanel tp, boolean takeFocus) {
 		clearPanel(true);
 		layoutTextPanel(tp, takeFocus, Direction.NONE);
 	}
@@ -323,7 +328,7 @@ public class MenusManager<I extends ILevelIdentifier> implements IGameMenusManag
 		clearPanel(true);
 		final HPanel yesOrNo = new DiveIntoTheDepthsQuestionPanel<I>(game, game.getSerifFont(SerifFontUser.TEXT_PANEL),
 				animate, jumpingDir);
-		layoutTextPanel(yesOrNo, true, Direction.NONE);
+		layoutHPanel(yesOrNo, true, Direction.NONE);
 	}
 
 	@Override
@@ -331,7 +336,7 @@ public class MenusManager<I extends ILevelIdentifier> implements IGameMenusManag
 		clearPanel(true);
 		final HPanel yesOrNo = new YouCannotDiveIntoTheDepthsPanel<I>(game,
 				game.getSerifFont(SerifFontUser.TEXT_PANEL));
-		layoutTextPanel(yesOrNo, true, Direction.NONE);
+		layoutHPanel(yesOrNo, true, Direction.NONE);
 	}
 
 	public void showSuggestion(ColoredStringList<Color> text) {
@@ -502,7 +507,12 @@ public class MenusManager<I extends ILevelIdentifier> implements IGameMenusManag
 		game.stage.setKeyboardFocus(null);
 		game.stage.setScrollFocus(null);
 
+		final HPanel delegate = panel.getDelegate();
 		panel = null;
+
+		final Runnable runnable = delegate.getAtClosing();
+		if (runnable != null)
+			runnable.run();
 
 		return true;
 	}
@@ -538,7 +548,7 @@ public class MenusManager<I extends ILevelIdentifier> implements IGameMenusManag
 		/* Code reading this Action is in ConcreteTextPanel */
 		ctp.getScrollPane().addAction(fadeout);
 
-		layoutTextPanel(ctp, false, layout);
+		layoutHPanel(ctp, false, layout);
 	}
 
 	protected void showFadingPanel(final TextPanel tp, Direction layout) {
@@ -685,7 +695,7 @@ public class MenusManager<I extends ILevelIdentifier> implements IGameMenusManag
 	 * @param layout
 	 *            Direction {@link Direction#NONE} to center.
 	 */
-	protected void layoutTextPanel(HPanel tp, boolean takeFocus, Direction layout) {
+	protected void layoutHPanel(HPanel tp, boolean takeFocus, Direction layout) {
 		final ScrollPane actor = tp.getScrollPane();
 		assert actor != null;
 		final PanelWrapper.Impl pw = new PanelWrapper.Impl(tp, actor);
@@ -700,6 +710,26 @@ public class MenusManager<I extends ILevelIdentifier> implements IGameMenusManag
 		pw.addActorToStage(game.stage, takeFocus);
 
 		actor.setPosition(xpos, ypos);
+
+		game.requestRendering();
+	}
+
+	protected void layoutTextPanel(TextPanel tp, boolean takeFocus, Direction layout) {
+		final PanelWrapper.Impl pw = new PanelWrapper.Impl(tp, tp);
+		// (MENU-LOSS) Introduce ScrollPane if needed
+		// (MENU-LOSS) Honor border
+		-> share code with layoutInGameMenuAtMapTopWhat
+		panel = pw;
+
+		final float borderSize = 0; // tp.getBorderSize();
+		final float xpos = getTextPanelX(layout, tp.getWidth(), borderSize);
+		assert 0 <= xpos;
+		final float ypos = getTextPanelY(layout, tp.getHeight(), borderSize);
+		assert 0 <= ypos;
+
+		pw.addActorToStage(game.stage, takeFocus);
+
+		tp.setPosition(xpos, ypos);
 
 		game.requestRendering();
 	}
@@ -870,6 +900,8 @@ public class MenusManager<I extends ILevelIdentifier> implements IGameMenusManag
 
 		public void dispose();
 
+		public HPanel getDelegate();
+
 		public PanelKind getPanelKind();
 
 		/** @return The actor added to the stage */
@@ -904,6 +936,11 @@ public class MenusManager<I extends ILevelIdentifier> implements IGameMenusManag
 			@Override
 			public void dispose() {
 				delegate.dispose();
+			}
+
+			@Override
+			public HPanel getDelegate() {
+				return delegate;
 			}
 
 			@Override

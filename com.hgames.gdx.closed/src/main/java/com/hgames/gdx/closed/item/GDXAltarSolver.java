@@ -124,8 +124,14 @@ public class GDXAltarSolver<I extends ILevelIdentifier> extends StuffSolver<I, C
 			final IMessages msgs = game.getMessages();
 			final List<IColoredString<IColor>> text = new ArrayList<>(1);
 			text.add(IColoredString.Impl.<IColor>create(msgs.cannotActivateAltar(altar.ak), null));
-			DescriptionPanel.openWarning(game,
-					new DescriptionPanel.CloseAllMenusAtDisposalDescriptionPanel(text, game));
+			final DescriptionPanel dp = new DescriptionPanel(text, game);
+			dp.atClosing = new Runnable() {
+				@Override
+				public void run() {
+					game.getMenusManager().closeAnyMenu();
+				}
+			};
+			DescriptionPanel.openWarning(game, dp);
 		}
 
 		/**
