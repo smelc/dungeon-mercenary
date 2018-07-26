@@ -6,6 +6,7 @@ import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.InputMultiplexer;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
+import com.badlogic.gdx.scenes.scene2d.actions.Actions;
 import com.badlogic.gdx.scenes.scene2d.ui.ScrollPane;
 import com.badlogic.gdx.scenes.scene2d.ui.Widget;
 import com.hgames.core.Global;
@@ -14,6 +15,7 @@ import com.hgames.gdx.closed.assets.HAssetManager;
 import com.hgames.gdx.closed.panel.ConcreteTextPanel;
 import com.hgames.gdx.closed.panel.HPanel.PanelKind;
 import com.hgames.gdx.closed.panel.HTextPanel;
+import com.hgames.gdx.closed.widget.ScrollMeLabel;
 import com.hgames.gdx.closed.widget.TextPanel;
 import com.hgames.rhogue.Tags;
 import com.hgames.rhogue.level.ILevelIdentifier;
@@ -51,6 +53,9 @@ public abstract class TextScreen<I extends ILevelIdentifier> extends AbstractScr
 			return;
 		}
 
+		if (stage == null)
+			stage = buildStage();
+
 		final List<IColoredString<Color>> text = getText();
 
 		final HAssetManager assetManager = getAssetManager();
@@ -63,6 +68,7 @@ public abstract class TextScreen<I extends ILevelIdentifier> extends AbstractScr
 		final float ph = panel.getPrefHeight();
 		final int maxHeight = sizeManager.screenHeight;
 		final boolean tooHigh = maxHeight < ph;
+		final ScrollMeLabel scrollMe;
 		if (tooHigh) {
 			/* Need to install a ScrollPane */
 			Global.infoLog(Tags.UI, "Screen needs a scroller");
@@ -70,14 +76,16 @@ public abstract class TextScreen<I extends ILevelIdentifier> extends AbstractScr
 			scroller.setSize(panel.getWidth(), tooHigh ? maxHeight : ph);
 			ConcreteTextPanel.installScrollPaneStyle(assetManager, scroller, cellSize, cellSize);
 			// (MENU-LOSS) Install vim handlers
-		} else
+			scrollMe = new ScrollMeLabel(scroller, font, getColorCenter(), msgs);
+			scrollMe.addEndAction(Actions.removeActor(scrollMe));
+		} else {
 			scroller = null;
-
-		if (stage == null)
-			/* Looks like we need to build it */
-			stage = buildStage();
+			scrollMe = null;
+		}
 
 		stage.addActor(scroller == null ? panel : scroller);
+		if (scrollMe != null)
+			stage.addActor(scrollMe);
 
 		if (setProcessor)
 			Gdx.input.setInputProcessor(new InputMultiplexer(new AnywhereInputProcessor(this), stage));

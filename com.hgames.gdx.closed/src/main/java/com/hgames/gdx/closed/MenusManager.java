@@ -11,7 +11,6 @@ import com.badlogic.gdx.scenes.scene2d.Actor;
 import com.badlogic.gdx.scenes.scene2d.Stage;
 import com.badlogic.gdx.scenes.scene2d.actions.Actions;
 import com.badlogic.gdx.scenes.scene2d.actions.AlphaAction;
-import com.badlogic.gdx.scenes.scene2d.ui.Label;
 import com.badlogic.gdx.scenes.scene2d.ui.ScrollPane;
 import com.badlogic.gdx.scenes.scene2d.ui.Table;
 import com.badlogic.gdx.utils.Array;
@@ -660,11 +659,11 @@ public class MenusManager<I extends ILevelIdentifier> implements IGameMenusManag
 
 		if (scroller != null) {
 			/* Show a hint that the panel is scrollable */
-			final Label scrollMe = new ScrollMeLabel(stageActor, game.getSerifFont(SerifFontUser.IN_GAME_MENU),
+			final ScrollMeLabel scrollMe = new ScrollMeLabel(stageActor, game.getSerifFont(SerifFontUser.IN_GAME_MENU),
 					game.getColorCenter(), game.getMessages());
 			hint = scrollMe;
 			game.stage.addActor(hint);
-			scrollMe.addAction(Actions.sequence(Actions.fadeOut(3), Actions.run(new Runnable() {
+			scrollMe.addEndAction(Actions.run(new Runnable() {
 				@Override
 				public void run() {
 					Actor hinter = MenusManager.this.hint;
@@ -676,7 +675,7 @@ public class MenusManager<I extends ILevelIdentifier> implements IGameMenusManag
 					if (stage != null)
 						stage.getActors().removeValue(scrollMe, true);
 				}
-			})));
+			}));
 		}
 
 		game.requestRendering();
