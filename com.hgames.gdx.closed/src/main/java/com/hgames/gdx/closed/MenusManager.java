@@ -12,10 +12,8 @@ import com.badlogic.gdx.scenes.scene2d.Stage;
 import com.badlogic.gdx.scenes.scene2d.actions.Actions;
 import com.badlogic.gdx.scenes.scene2d.actions.AlphaAction;
 import com.badlogic.gdx.scenes.scene2d.ui.Label;
-import com.badlogic.gdx.scenes.scene2d.ui.Label.LabelStyle;
 import com.badlogic.gdx.scenes.scene2d.ui.ScrollPane;
 import com.badlogic.gdx.scenes.scene2d.ui.Table;
-import com.badlogic.gdx.utils.Align;
 import com.badlogic.gdx.utils.Array;
 import com.badlogic.gdx.utils.Disposable;
 import com.hgames.core.Global;
@@ -82,6 +80,7 @@ import com.hgames.gdx.closed.panel.textandchoices.DiveIntoTheDepthsQuestionPanel
 import com.hgames.gdx.closed.panel.textandchoices.OKPanel;
 import com.hgames.gdx.closed.panel.textandchoices.UnequipNeedPanel;
 import com.hgames.gdx.closed.panel.textandchoices.YouCannotDiveIntoTheDepthsPanel;
+import com.hgames.gdx.closed.widget.ScrollMeLabel;
 import com.hgames.gdx.closed.widget.TextMenu;
 import com.hgames.gdx.closed.widget.TextPanel;
 import com.hgames.lib.Exceptions;
@@ -661,13 +660,10 @@ public class MenusManager<I extends ILevelIdentifier> implements IGameMenusManag
 
 		if (scroller != null) {
 			/* Show a hint that the panel is scrollable */
-			final LabelStyle sty = new LabelStyle(game.getSerifFont(SerifFontUser.IN_GAME_MENU),
-					game.getColorCenter().getMessagesRedish());
-			final Label scrollMe = new Label(game.getMessages().scrollMe(), sty);
+			final Label scrollMe = new ScrollMeLabel(stageActor, game.getSerifFont(SerifFontUser.IN_GAME_MENU),
+					game.getColorCenter(), game.getMessages());
 			hint = scrollMe;
 			game.stage.addActor(hint);
-			scrollMe.setPosition(stageActor.getX() + (stageActor.getWidth() / 2),
-					stageActor.getY() + (stageActor.getHeight()) / 2, Align.center);
 			scrollMe.addAction(Actions.sequence(Actions.fadeOut(3), Actions.run(new Runnable() {
 				@Override
 				public void run() {
