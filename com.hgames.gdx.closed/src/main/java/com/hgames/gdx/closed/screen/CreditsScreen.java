@@ -4,6 +4,7 @@ import java.util.List;
 
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.scenes.scene2d.InputEvent;
+import com.hgames.core.Global;
 import com.hgames.core.color.HColorCenter;
 import com.hgames.core.messages.IDescriptions;
 import com.hgames.gdx.closed.input.UniformInputListener;
@@ -35,7 +36,10 @@ public class CreditsScreen<I extends ILevelIdentifier> extends TextScreen<I> {
 	protected void preDrawHook() {
 		super.preDrawHook();
 
-		ctp.getScrollPane().addListener(new UniformInputListener() {
+		if (scroller == null)
+			return;
+
+		scroller.addListener(new UniformInputListener() {
 
 			boolean first = true;
 
@@ -88,15 +92,18 @@ public class CreditsScreen<I extends ILevelIdentifier> extends TextScreen<I> {
 		final Color link = hcc.get(61, 115, 227);
 
 		final ColoredStringList<Color> list = new ColoredStringList<Color>();
-		list.addTextOnNewLine("Dungeon Mercenary is mostly a solo project, by me, that is: ");
+		list.addTextOnNewLine("Dungeon Mercenary is a solo project, by me, that is: ");
 		list.addColoredText("smelC", me);
-		list.addText(
-				". I did receive some help though: the colorful descriptions of monsters have been kindly written by ");
-		list.addColoredText("Brendan Hayworth (@Haywritealot)", people);
-		list.addText(" and ");
-		list.addColoredText("Roni Saari", people);
-		list.addText(
-				" provided feedback - at some point - on my (broken) English. The person I would like to thank most is ");
+		list.addText(".");
+		if (!Global.PIXELS) {
+			list.addText(
+					" I did receive some help though: the colorful descriptions of monsters have been kindly written by ");
+			list.addColoredText("Brendan Hayworth (@Haywritealot)", people);
+			list.addText(" and ");
+			list.addColoredText("Roni Saari", people);
+			list.addText(" provided feedback - at some point - on my (broken) English.");
+		}
+		list.addText(" The person I would like to thank most is ");
 		list.addColoredText("Tommy Ettinger", me);
 		list.addText(", the main developer and maintainer of the SquidLib library (");
 		list.addColoredText("https://github.com/SquidPony/SquidLib", link);

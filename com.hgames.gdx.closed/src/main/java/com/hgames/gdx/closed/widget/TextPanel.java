@@ -1,12 +1,15 @@
 package com.hgames.gdx.closed.widget;
 
+import java.util.ArrayList;
 import java.util.List;
 
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.scenes.scene2d.ui.Label;
 import com.badlogic.gdx.scenes.scene2d.ui.ScrollPane;
+import com.hgames.core.Global;
 import com.hgames.gdx.closed.panel.HPanel;
+import com.hgames.rhogue.Tags;
 import com.hgames.rhogue.text.IColoredStrings;
 
 import squidpony.panel.IColoredString;
@@ -21,7 +24,7 @@ public class TextPanel extends Label implements HPanel {
 
 	public TextPanel(BitmapFont font, List<IColoredString<Color>> text, PanelKind panelKind, boolean wrap) {
 		// "\n" is platform independent here, it's just for libgdx's wrappring
-		super(IColoredStrings.applyMarkup(text, new GDXMarkup(), "\n"), new LabelStyle(font, null));
+		super(IColoredStrings.applyMarkup(replaceEmpty(text, "\n"), new GDXMarkup(), "\n"), new LabelStyle(font, null));
 		this.panelKind = panelKind;
 		setWrap(wrap);
 	}
@@ -51,4 +54,22 @@ public class TextPanel extends Label implements HPanel {
 		/* Nothing to do */
 	}
 
+	/**
+	 * Replace empty members of {@code text} by {@code replacer}.
+	 */
+	private static List<IColoredString<Color>> replaceEmpty(List<IColoredString<Color>> text, String replacer) {
+		final int sz = text.size();
+		final List<IColoredString<Color>> result = new ArrayList<IColoredString<Color>>(sz);
+		for (int i = 0; i < sz; i++) {
+			final IColoredString<Color> existing = text.get(i);
+			if (existing.isEmpty()) {
+				if (Global.DEBUG)
+					Global.infoLog(Tags.MESSAGES, "Witnessing an old school new line");
+				result.add(IColoredString.Impl.<Color>create(replacer));
+			} else {
+				result.add(existing);
+			}
+		}
+		return result;
+	}
 }

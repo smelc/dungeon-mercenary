@@ -612,6 +612,7 @@ public class MenusManager<I extends ILevelIdentifier> implements IGameMenusManag
 			scroller = new ScrollPane(bp);
 			scroller.setSize(tooWide ? maxWidth : bpw, tooHigh ? maxHeight : bph);
 			ConcreteTextPanel.installScrollPaneStyle(game, scroller);
+			// (MENU-LOSS) Install vim handlers
 		} else
 			scroller = null;
 
