@@ -7,6 +7,7 @@ import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.hgames.core.SizeManager;
 import com.hgames.core.color.HColorCenter;
 import com.hgames.gdx.closed.GDXGame;
+import com.hgames.gdx.closed.MenusManager;
 import com.hgames.gdx.closed.panel.textandchoices.HTextAndChoicesPanel;
 
 import squidpony.panel.IColoredString;
@@ -32,7 +33,7 @@ public abstract class ConcreteTextAndChoicesPanel extends HTextAndChoicesPanel<C
 		this.buttonsHelper.focusColor = hcc.getFocusColor();
 		this.buttonsHelper.focusIndex = getDefaultFocusIndex();
 
-		ConcreteTextPanel.installScrollPaneStyle(game.gameScreen.getAssetManager(), scrollPane,
+		MenusManager.installScrollPaneStyle(game.gameScreen.getAssetManager(), scrollPane,
 				szm.cellPixelsWidth, szm.cellPixelsHeight);
 	}
 

@@ -14,6 +14,7 @@ import com.badlogic.gdx.scenes.scene2d.Actor;
 import com.badlogic.gdx.scenes.scene2d.ui.ScrollPane;
 import com.badlogic.gdx.utils.Align;
 import com.hgames.core.Utils;
+import com.hgames.gdx.closed.MenusManager;
 import com.hgames.gdx.closed.actor.TextActor;
 import com.hgames.gdx.closed.input.ScrollPaneInputListener;
 
@@ -146,7 +147,7 @@ public class HTextPanel<T extends Color> extends IPanelWithBorder.Skeleton<T> {
 		this.text = new ArrayList<IColoredString<T>>(textToPut);
 
 		scrollPane.setWidth(width);
-		final float taWidth = Math.max(0, width - ConcreteTextPanel.getScrollbarSize(scrollPane, false, true));
+		final float taWidth = Math.max(0, width - MenusManager.getScrollbarSize(scrollPane, false, true));
 		textActor.setWidth(taWidth);
 
 		if (font == null)

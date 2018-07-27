@@ -5,8 +5,8 @@ import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.scenes.scene2d.Actor;
 import com.badlogic.gdx.scenes.scene2d.EventListener;
 import com.badlogic.gdx.scenes.scene2d.ui.ScrollPane;
+import com.hgames.gdx.closed.MenusManager;
 import com.hgames.gdx.closed.input.ScrollPaneInputListener;
-import com.hgames.gdx.closed.panel.ConcreteTextPanel;
 import com.hgames.rhogue.level.ILevelIdentifier;
 
 /**
@@ -32,7 +32,7 @@ public abstract class ScrollPaneScreen<I extends ILevelIdentifier, T extends Col
 		final U scrollPaneSlave = getMaster();
 		scrollPane = new ScrollPane(scrollPaneSlave);
 
-		ConcreteTextPanel.installScrollPaneStyle(getAssetManager(), scrollPane, sizeManager.cellWidth,
+		MenusManager.installScrollPaneStyle(getAssetManager(), scrollPane, sizeManager.cellWidth,
 				sizeManager.cellHeight);
 
 		scrollPane.setSize(sizeManager.screenWidth, sizeManager.screenHeight);
@@ -41,7 +41,7 @@ public abstract class ScrollPaneScreen<I extends ILevelIdentifier, T extends Col
 
 		// A bit of space is lost if there's no scrollbar. It's okay.
 		scrollPaneSlave.setWidth(Math.max(0,
-				sizeManager.screenWidth - ConcreteTextPanel.getScrollbarSize(scrollPane, false, true)));
+				sizeManager.screenWidth - MenusManager.getScrollbarSize(scrollPane, false, true)));
 
 		init(scrollPaneSlave);
 

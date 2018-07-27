@@ -12,7 +12,9 @@ import com.badlogic.gdx.scenes.scene2d.Stage;
 import com.badlogic.gdx.scenes.scene2d.actions.Actions;
 import com.badlogic.gdx.scenes.scene2d.actions.AlphaAction;
 import com.badlogic.gdx.scenes.scene2d.ui.ScrollPane;
+import com.badlogic.gdx.scenes.scene2d.ui.ScrollPane.ScrollPaneStyle;
 import com.badlogic.gdx.scenes.scene2d.ui.Table;
+import com.badlogic.gdx.scenes.scene2d.utils.Drawable;
 import com.badlogic.gdx.utils.Array;
 import com.badlogic.gdx.utils.Disposable;
 import com.hgames.core.Global;
@@ -41,12 +43,14 @@ import com.hgames.core.item.shield.Shield;
 import com.hgames.core.item.spell.Spell;
 import com.hgames.core.item.weapon.Weapon;
 import com.hgames.core.level.Level;
+import com.hgames.core.messages.IHelp;
 import com.hgames.core.title.HTitle;
 import com.hgames.core.ui.ToggableMenu;
 import com.hgames.gdx.Disposables;
 import com.hgames.gdx.closed.GDXGame.UIElement;
 import com.hgames.gdx.closed.assets.HAssetManager;
 import com.hgames.gdx.closed.assets.HAssetManager.NinePatchFlavor;
+import com.hgames.gdx.closed.assets.HAssetManager.TextureKind;
 import com.hgames.gdx.closed.panel.AddRunicPanel;
 import com.hgames.gdx.closed.panel.AltarPanel;
 import com.hgames.gdx.closed.panel.CastPanel;
@@ -128,15 +132,24 @@ public class MenusManager<I extends ILevelIdentifier> implements IGameMenusManag
 	}
 
 	public void openHelpTextPanel() {
-		if (!game.isBackendAsciiOrPixels())
+		final IHelp help = game.getMessages().getHelp();
+		if (help == null) {
+			Global.infoLog(Tags.MESSAGES, "Help isn't implemented 1/2");
 			/* Help isn't implemented */
 			return;
-		clearPanel(true);
-		final ConcreteTextPanel ctp = new ConcreteTextPanel(game, true, PanelKind.HELP);
-		ctp.borderSize = 0;
+		}
 		final HColorCenter<Color> hcc = game.getColorCenter();
-		layoutFullScreenTextPanel(ctp,
-				hcc.translate(game.getMessages().getHelp().getHelp(game.getKeysInterpretation(), hcc)), true);
+		final List<IColoredString<IColor>> helpMessage = help.getHelp(game.getKeysInterpretation(), hcc);
+		if (helpMessage == null) {
+			Global.infoLog(Tags.MESSAGES, "Help isn't implemented 2/2");
+			return;
+		}
+		clearPanel(true);
+		final TextPanel tp = new TextPanel(game.getSerifFont(SerifFontUser.TEXT_PANEL), hcc.translate(helpMessage),
+				PanelKind.HELP, true);
+		// (MENU-LOSS)
+		// ctp.borderSize = 0;
+		// layoutFullScreenTextPanel(tp, hcc.translate(helpMessage), true);
 		// (MENU-LOSS)
 		// final Actor actor = ctp.getActor();
 		// actor.addListener(new InputListener() {
@@ -312,11 +325,6 @@ public class MenusManager<I extends ILevelIdentifier> implements IGameMenusManag
 		layoutHPanel(ok, true, Direction.NONE);
 	}
 
-	public void openTextPanel(ConcreteTextPanel tp, boolean takeFocus) {
-		clearPanel(true);
-		layoutHPanel(tp, takeFocus, Direction.NONE);
-	}
-
 	public void openTextPanel(TextPanel tp, boolean takeFocus) {
 		clearPanel(true);
 		layoutPanelAtMapWhat(tp, takeFocus, Direction.NONE);
@@ -383,9 +391,6 @@ public class MenusManager<I extends ILevelIdentifier> implements IGameMenusManag
 	public void act() {
 		if (panel == null)
 			return;
-		if (panel instanceof ConcreteTextPanel) {
-			((ConcreteTextPanel) panel).act(game.getColorCenter());
-		}
 	}
 
 	public void toggleMenu(ToggableMenu tp) {
@@ -639,7 +644,7 @@ public class MenusManager<I extends ILevelIdentifier> implements IGameMenusManag
 				/* Need to install a ScrollPane */
 				scroller = new ScrollPane(son);
 				scroller.setSize(tooWide ? maxWidth : sonw, tooHigh ? maxHeight : sonh);
-				ConcreteTextPanel.installScrollPaneStyle(game, scroller);
+				MenusManager.installScrollPaneStyle(game, scroller);
 				// (MENU-LOSS) Install vim handlers
 			} else
 				scroller = null;
@@ -877,6 +882,67 @@ public class MenusManager<I extends ILevelIdentifier> implements IGameMenusManag
 		return max == up ? Direction.UP : (max == down ? Direction.DOWN : Direction.NONE);
 	}
 
+	public static float getScrollbarSize(/* @Nullable */ ScrollPane scrollPane, boolean horizontal,
+			boolean width) {
+		if (scrollPane == null)
+			return 0f;
+		final ScrollPaneStyle style = scrollPane.getStyle();
+		if (style == null)
+			return 0f;
+		final Drawable d = horizontal ? style.hScroll : style.vScroll;
+		final Drawable knob = horizontal ? style.hScrollKnob : style.vScrollKnob;
+	
+		final float one;
+		if (d == null)
+			one = -1f;
+		else
+			one = width ? d.getMinWidth() : d.getMinHeight();
+	
+		final float two;
+		if (knob == null)
+			two = -1f;
+		else
+			two = width ? d.getMinWidth() : d.getMinHeight();
+	
+		return Math.max(one == -1f ? 0 : one, two == -1f ? 0 : two);
+	}
+
+	public static void installScrollPaneStyle(GDXGame<?> game, ScrollPane scrollPane) {
+		final SizeManager szm = game.getSizeManager();
+		installScrollPaneStyle(game.gameScreen.getAssetManager(), scrollPane, szm.cellPixelsWidth,
+				szm.cellPixelsHeight);
+	}
+
+	public static void installScrollPaneStyle(HAssetManager ham, ScrollPane scrollPane, int cellWidth,
+			int cellHeight) {
+		final Drawable background = getDrawable(ham, cellWidth, cellHeight, TextureKind.PANELBG);
+		final Drawable hScroll = getDrawable(ham, cellWidth, cellHeight, TextureKind.HSCROLL);
+		final Drawable hScrollKnob = getDrawable(ham, cellWidth, cellHeight, TextureKind.HSCROLLKNOB);
+		final Drawable vScroll = getDrawable(ham, cellWidth, cellHeight, TextureKind.VSCROLL);
+		final Drawable vScrollKnob = getDrawable(ham, cellWidth, cellHeight, TextureKind.VSCROLLKNOB);
+		scrollPane.setStyle(new ScrollPaneStyle(background, hScroll, hScrollKnob, vScroll, vScrollKnob));
+	}
+
+	private static Drawable getDrawable(HAssetManager ham, int cellWidth, int cellHeight, TextureKind tk) {
+		final Drawable drawable = ham.getDrawable(tk, cellWidth, cellHeight);
+		switch (tk) {
+		case HSCROLL:
+		case HSCROLLKNOB:
+			drawable.setMinHeight(cellHeight / 2);
+			drawable.setMinWidth(cellWidth / 4);
+			break;
+		case PANELBG:
+			drawable.setRightWidth(0);
+			break;
+		case VSCROLL:
+		case VSCROLLKNOB:
+			drawable.setMinHeight(cellHeight / 4);
+			drawable.setMinWidth(cellWidth / 2);
+			break;
+		}
+		return drawable;
+	}
+
 	/**
 	 * @author smelC
 	 *
@@ -922,11 +988,7 @@ public class MenusManager<I extends ILevelIdentifier> implements IGameMenusManag
 
 			@Override
 			public void act(HColorCenter<Color> hcc) {
-				// (MENU-LOSS)
-				// if (delegate.getClass().isInstance(ConcreteTextPanel.class)) {
-				// final ConcreteTextPanel ctp = (ConcreteTextPanel) delegate;
-				// ctp.act(hcc);
-				// }
+				// Do something here if an instance of HPanel needs it
 			}
 
 			@Override

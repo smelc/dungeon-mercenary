@@ -11,8 +11,8 @@ import com.badlogic.gdx.scenes.scene2d.ui.ScrollPane;
 import com.badlogic.gdx.scenes.scene2d.ui.Widget;
 import com.hgames.core.Global;
 import com.hgames.gdx.closed.AnywhereInputProcessor;
+import com.hgames.gdx.closed.MenusManager;
 import com.hgames.gdx.closed.assets.HAssetManager;
-import com.hgames.gdx.closed.panel.ConcreteTextPanel;
 import com.hgames.gdx.closed.panel.HPanel.PanelKind;
 import com.hgames.gdx.closed.panel.HTextPanel;
 import com.hgames.gdx.closed.widget.ScrollMeLabel;
@@ -74,7 +74,7 @@ public abstract class TextScreen<I extends ILevelIdentifier> extends AbstractScr
 			Global.infoLog(Tags.UI, "Screen needs a scroller");
 			scroller = new ScrollPane(panel);
 			scroller.setSize(panel.getWidth(), tooHigh ? maxHeight : ph);
-			ConcreteTextPanel.installScrollPaneStyle(assetManager, scroller, cellSize, cellSize);
+			MenusManager.installScrollPaneStyle(assetManager, scroller, cellSize, cellSize);
 			// (MENU-LOSS) Install vim handlers
 			scrollMe = new ScrollMeLabel(scroller, font, getColorCenter(), msgs);
 			scrollMe.addEndAction(Actions.removeActor(scrollMe));
