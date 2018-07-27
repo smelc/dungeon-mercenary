@@ -33,6 +33,11 @@ public class TextPanel extends Label implements HPanel {
 	}
 
 	@Override
+	public void dispose() {
+		/* Nothing to do */
+	}
+
+	@Override
 	public Runnable getAtClosing() {
 		return atClosing;
 	}
@@ -58,8 +63,8 @@ public class TextPanel extends Label implements HPanel {
 	}
 
 	@Override
-	public void dispose() {
-		/* Nothing to do */
+	public boolean needsBorder() {
+		return true;
 	}
 
 	/**

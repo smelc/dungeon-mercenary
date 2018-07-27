@@ -278,6 +278,11 @@ public abstract class TextMenu extends Table implements Disposable, HPanel {
 		return false;
 	}
 
+	@Override
+	public boolean needsBorder() {
+		return tight;
+	}
+
 	/** What happens when back is selected */
 	protected abstract void back();
 

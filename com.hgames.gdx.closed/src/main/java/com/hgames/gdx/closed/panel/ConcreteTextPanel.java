@@ -111,6 +111,11 @@ public class ConcreteTextPanel extends HTextPanel<Color> implements HPanel {
 		return scrollPane != null;
 	}
 
+	@Override
+	public boolean needsBorder() {
+		return true;
+	}
+
 	public static float desiredWidth(SizeManager szm) {
 		final float mapMaxWidth = szm.mapMaximumVisibleHorizontalPixels;
 		final float widthMult = szm.wide ? SMALL_RATIO : BIG_RATIO;

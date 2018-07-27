@@ -119,13 +119,13 @@ public class MenusManager<I extends ILevelIdentifier> implements IGameMenusManag
 		}
 
 		clearPanel(true);
-		layoutInGameMenuAtMapTopWhat(AltarPanel.create(game, player, altar), true, true);
+		layoutPanelAtMapWhat0(AltarPanel.create(game, player, altar), true, null, true);
 	}
 
 	@Override
 	public void openForgeMenu(IAnimate player, Forge forge) {
 		clearPanel(true);
-		layoutInGameMenuAtMapTopWhat(ForgePanel.create(game, player, forge), true, true);
+		layoutPanelAtMapWhat0(ForgePanel.create(game, player, forge), true, null, true);
 	}
 
 	public void openHelpTextPanel() {
@@ -197,16 +197,16 @@ public class MenusManager<I extends ILevelIdentifier> implements IGameMenusManag
 		clearPanel(true);
 		switch (tp) {
 		case CAST:
-			layoutInGameMenuAtMapTopWhat(CastPanel.create(game, player), true, true);
+			layoutPanelAtMapWhat0(CastPanel.create(game, player), true, null, true);
 			return;
 		case DROP:
-			layoutInGameMenuAtMapTopWhat(DropPanel.create(game, player), true, true);
+			layoutPanelAtMapWhat0(DropPanel.create(game, player), true, null, true);
 			return;
 		case QUAFF:
-			layoutInGameMenuAtMapTopWhat(QuaffPanel.create(game, player), true, true);
+			layoutPanelAtMapWhat0(QuaffPanel.create(game, player), true, null, true);
 			return;
 		case THROW:
-			layoutInGameMenuAtMapTopWhat(ThrowPanel.create(game, player), true, true);
+			layoutPanelAtMapWhat0(ThrowPanel.create(game, player), true, null, true);
 			return;
 		case INVENTORY:
 			final IInventory inventory = player.getInventory();
@@ -233,7 +233,7 @@ public class MenusManager<I extends ILevelIdentifier> implements IGameMenusManag
 			 * included) We do not check the y coordinate, as we scroll if the inventory is
 			 * too high.
 			 */
-			layoutInGameMenuAtMapTopWhat(inventoryPanel, true, true);
+			layoutPanelAtMapWhat0(inventoryPanel, true, null, true);
 			return;
 		}
 		throw Utils.newUnmatchedISE(tp);
@@ -249,15 +249,15 @@ public class MenusManager<I extends ILevelIdentifier> implements IGameMenusManag
 	public void openFirstRunicsMenu(IAnimate player, IRunic toPut, boolean inventoryPanelRoot) {
 		clearPanel(true);
 
-		layoutInGameMenuAtMapTopWhat(AddRunicPanel.create(game, player, toPut, inventoryPanelRoot), true, true);
+		layoutPanelAtMapWhat0(AddRunicPanel.create(game, player, toPut, inventoryPanelRoot), true, null, true);
 	}
 
 	@Override
 	public void openSecondRunicsMenu(IAnimate player, ItemWithRunics item, IRunic toPut, boolean inventoryPanelRoot) {
 		clearPanel(true);
 
-		layoutInGameMenuAtMapTopWhat(
-				ChooseBoostRunicDestinationPanel.create(game, player, item, toPut, inventoryPanelRoot), true, true);
+		layoutPanelAtMapWhat0(ChooseBoostRunicDestinationPanel.create(game, player, item, toPut, inventoryPanelRoot),
+				true, null, true);
 	}
 
 	@Override
@@ -281,7 +281,7 @@ public class MenusManager<I extends ILevelIdentifier> implements IGameMenusManag
 	@Override
 	public void openUnequipMenu(IAnimate ae, Item i) {
 		clearPanel(true);
-		layoutInGameMenuAtMapTopWhat(UnequipPanel.create(game, ae, i), true, true);
+		layoutPanelAtMapWhat0(UnequipPanel.create(game, ae, i), true, null, true);
 	}
 
 	@Override
@@ -294,7 +294,7 @@ public class MenusManager<I extends ILevelIdentifier> implements IGameMenusManag
 
 	public void openMenuAtMapTopWhat(InGameMenu<?> bp, boolean takeFocus, boolean left) {
 		clearPanel(true);
-		layoutInGameMenuAtMapTopWhat(bp, takeFocus, left);
+		layoutPanelAtMapWhat0(bp, takeFocus, null, left);
 	}
 
 	/**
@@ -320,7 +320,7 @@ public class MenusManager<I extends ILevelIdentifier> implements IGameMenusManag
 
 	public void openTextPanel(TextPanel tp, boolean takeFocus) {
 		clearPanel(true);
-		layoutTextPanel(tp, takeFocus, Direction.NONE);
+		layoutPanelAtMapWhat(tp, takeFocus, Direction.NONE);
 	}
 
 	@Override
@@ -602,7 +602,21 @@ public class MenusManager<I extends ILevelIdentifier> implements IGameMenusManag
 		game.requestRendering();
 	}
 
-	protected void layoutInGameMenuAtMapTopWhat(InGameMenu<?> bp, boolean takeFocus, boolean left) {
+	protected void layoutPanelAtMapWhat(TextPanel tp, boolean takeFocus, Direction layout) {
+		assert layout != null;
+		layoutPanelAtMapWhat0(tp, takeFocus, layout, /* whatever */ false);
+	}
+
+	/**
+	 * @param bp
+	 * @param takeFocus
+	 * @param layout
+	 *            Used if not null
+	 * @param left
+	 *            Used if layout is null
+	 */
+	protected <T extends Actor & HPanel> void layoutPanelAtMapWhat0(T bp, boolean takeFocus,
+			/* @Nullable */ Direction layout, boolean left) {
 		final SizeManager szm = game.getSizeManager();
 
 		/* Install scrollpane */
@@ -626,7 +640,7 @@ public class MenusManager<I extends ILevelIdentifier> implements IGameMenusManag
 
 		/* Install border */
 		final Table borderer;
-		if (bp.tight) {
+		if (bp.needsBorder()) {
 			borderer = new Table();
 			switch (bp.getPanelKind()) {
 			case INVENTORY:
@@ -665,7 +679,11 @@ public class MenusManager<I extends ILevelIdentifier> implements IGameMenusManag
 			if (scroller != null)
 				game.stage.setScrollFocus(scroller);
 		}
-		layoutAtMapTopWhat(stageActor, left);
+
+		if (layout == null)
+			setPositionAtTopWhat(stageActor, left);
+		else
+			setPosition(stageActor, layout);
 
 		if (scroller != null) {
 			/* Show a hint that the panel is scrollable */
@@ -714,27 +732,15 @@ public class MenusManager<I extends ILevelIdentifier> implements IGameMenusManag
 		game.requestRendering();
 	}
 
-	protected void layoutTextPanel(TextPanel tp, boolean takeFocus, Direction layout) {
-		final PanelWrapper.Impl pw = new PanelWrapper.Impl(tp, tp);
-		// (MENU-LOSS) Introduce ScrollPane if needed
-		// (MENU-LOSS) Honor border
-		-> share code with layoutInGameMenuAtMapTopWhat
-		panel = pw;
-
-		final float borderSize = 0; // tp.getBorderSize();
-		final float xpos = getTextPanelX(layout, tp.getWidth(), borderSize);
+	protected void setPosition(Actor a, Direction layout) {
+		final float xpos = getTextPanelX(layout, a.getWidth(), 0);
 		assert 0 <= xpos;
-		final float ypos = getTextPanelY(layout, tp.getHeight(), borderSize);
+		final float ypos = getTextPanelY(layout, a.getHeight(), 0);
 		assert 0 <= ypos;
-
-		pw.addActorToStage(game.stage, takeFocus);
-
-		tp.setPosition(xpos, ypos);
-
-		game.requestRendering();
+		a.setPosition(xpos, ypos);
 	}
 
-	protected void layoutAtMapTopWhat(Actor a, boolean left) {
+	protected void setPositionAtTopWhat(Actor a, boolean left) {
 		final float xpos;
 		final float ypos;
 

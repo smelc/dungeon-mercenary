@@ -52,6 +52,11 @@ public abstract class ConcreteTextAndChoicesPanel extends HTextAndChoicesPanel<C
 		super.init(width, maxHeight, stretchVertically, textToPut, buttons);
 	}
 
+	@Override
+	public boolean needsBorder() {
+		return true;
+	}
+
 	protected abstract int getDefaultFocusIndex();
 
 	/**

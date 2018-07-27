@@ -30,6 +30,8 @@ public interface HPanel {
 	 */
 	public boolean isInputCapturing();
 
+	public boolean needsBorder();
+
 	public void dispose();
 
 	/**
