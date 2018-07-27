@@ -49,10 +49,10 @@ import com.hgames.gdx.closed.assets.HAssetManager;
 import com.hgames.gdx.closed.assets.HAssetManager.NinePatchFlavor;
 import com.hgames.gdx.closed.panel.AddRunicPanel;
 import com.hgames.gdx.closed.panel.AltarPanel;
-import com.hgames.gdx.closed.panel.CTPAlphaAction;
 import com.hgames.gdx.closed.panel.CastPanel;
 import com.hgames.gdx.closed.panel.ChooseBoostRunicDestinationPanel;
 import com.hgames.gdx.closed.panel.ConcreteTextPanel;
+import com.hgames.gdx.closed.panel.DescriptionPanel;
 import com.hgames.gdx.closed.panel.DescriptionSolver.ExplorePanel;
 import com.hgames.gdx.closed.panel.DropPanel;
 import com.hgames.gdx.closed.panel.ForgePanel;
@@ -62,7 +62,6 @@ import com.hgames.gdx.closed.panel.InGameMenu;
 import com.hgames.gdx.closed.panel.InventoryPanel;
 import com.hgames.gdx.closed.panel.QuaffPanel;
 import com.hgames.gdx.closed.panel.ResumeSaveQuitPanel;
-import com.hgames.gdx.closed.panel.SuggestionPanel;
 import com.hgames.gdx.closed.panel.ThrowPanel;
 import com.hgames.gdx.closed.panel.UnequipPanel;
 import com.hgames.gdx.closed.panel.itempanel.ArmorItemPanel;
@@ -102,7 +101,7 @@ public class MenusManager<I extends ILevelIdentifier> implements IGameMenusManag
 	public Boolean rootPanelIsTemporaryInventory;
 
 	/** The menu being displayed now, if any. */
-	PanelWrapper panel = null;
+	PanelWrapper<?> panel = null;
 
 	private /* @Nullable */ Actor hint;
 
@@ -349,11 +348,15 @@ public class MenusManager<I extends ILevelIdentifier> implements IGameMenusManag
 
 		clearPanel(true);
 
-		final ConcreteTextPanel ctp = new SuggestionPanel(game);
-		ctp.setCapturesInput(false);
-		ctp.init(game, text, false);
-
-		showFadingPanel(ctp, getPanelYPosition().opposite());
+		final TextPanel ctp = new DescriptionPanel(game, text);
+		final PanelWrapper<?> layout = showFadingPanel(ctp, getPanelYPosition().opposite());
+		final Table borderer = layout.getBorderer();
+		if (borderer == null)
+			assert false;
+		else
+			borderer.setBackground(game.gameScreen.getAssetManager().getButtonNinePatch(NinePatchFlavor.SUGGESTION));
+		// (MENU-LOSS)
+		// ctp.setCapturesInput(false);
 	}
 
 	@Override
@@ -517,41 +520,14 @@ public class MenusManager<I extends ILevelIdentifier> implements IGameMenusManag
 		return true;
 	}
 
-	private void clearPanelWrapper(PanelWrapper hpanel) {
+	private void clearPanelWrapper(PanelWrapper<?> hpanel) {
 		final Actor a = hpanel.getStageActor();
 		final Array<Actor> actors = game.stage.getActors();
 		actors.removeValue(a, true);
 		hpanel.dispose();
 	}
 
-	protected void showFadingPanel(final ConcreteTextPanel ctp, Direction layout) {
-		final AlphaAction aaction = new CTPAlphaAction(game.getColorCenter(), ctp);
-		/* Code copied from Actions */
-		aaction.setAlpha(0);
-		aaction.setDuration(3);
-
-		final Action fadeout = Actions.delay(3, Actions.sequence(aaction, Actions.run(new Runnable() {
-			@Override
-			public void run() {
-				if (MenusManager.this.panel == ctp)
-					/* It's still me */
-					MenusManager.this.clearPanel(true);
-				else
-					/*
-					 * I've been replaced in MenusManager, but I should be disposed nevertheless
-					 */
-					// (MENU-LOSS)
-					// MenusManager.this.clearPanelWrapper(ctp);
-					assert false;
-			}
-		})));
-		/* Code reading this Action is in ConcreteTextPanel */
-		ctp.getScrollPane().addAction(fadeout);
-
-		layoutHPanel(ctp, false, layout);
-	}
-
-	protected void showFadingPanel(final TextPanel tp, Direction layout) {
+	protected PanelWrapper<TextPanel> showFadingPanel(final TextPanel tp, Direction layout) {
 		final AlphaAction alpha = new AlphaAction();
 		/* Code copied from Actions */
 		alpha.setAlpha(0); // fully transparent at the end
@@ -574,17 +550,13 @@ public class MenusManager<I extends ILevelIdentifier> implements IGameMenusManag
 			}
 		})));
 
-		tp.addAction(fadeout);
-
-		final float x = getTextPanelX(layout, tp.getWidth(), 0);
-		final float y = getTextPanelY(layout, tp.getHeight(), 0);
-		tp.setPosition(x, y);
-
-		game.stage.addActor(tp);
+		final PanelWrapper<TextPanel> result = layoutPanelAtMapWhat(tp, false, layout);
+		result.getStageActor().addAction(fadeout);
+		return result;
 	}
 
 	protected void layoutFullScreenTextMenu(TextMenu actor, boolean takeFocus) {
-		final PanelWrapper.Impl pw = new PanelWrapper.Impl(actor, actor);
+		final PanelWrapper.Impl<?> pw = new PanelWrapper.Impl<TextMenu>(actor, actor, null, null);
 		panel = pw;
 		pw.addActorToStage(game.stage, takeFocus);
 		actor.setPosition(0, 0);
@@ -593,18 +565,20 @@ public class MenusManager<I extends ILevelIdentifier> implements IGameMenusManag
 
 	protected void layoutFullScreenTextPanel(ConcreteTextPanel menu, Collection<? extends IColoredString<Color>> text,
 			boolean takeFocus) {
-		final ScrollPane scrollPane = menu.getScrollPane();
-		final PanelWrapper.Impl pw = new PanelWrapper.Impl(menu, scrollPane);
-		panel = pw;
-		pw.addActorToStage(game.stage, takeFocus);
-		menu.init(game, text, true);
-		scrollPane.setPosition(0, 0);
-		game.requestRendering();
+		// (MENU-LOSS)
+		// final ScrollPane scrollPane = menu.getScrollPane();
+		// final PanelWrapper.Impl<?> pw = new PanelWrapper.Impl(menu, scrollPane, null,
+		// scrollPane);
+		// panel = pw;
+		// pw.addActorToStage(game.stage, takeFocus);
+		// menu.init(game, text, true);
+		// scrollPane.setPosition(0, 0);
+		// game.requestRendering();
 	}
 
-	protected void layoutPanelAtMapWhat(TextPanel tp, boolean takeFocus, Direction layout) {
+	protected PanelWrapper<TextPanel> layoutPanelAtMapWhat(TextPanel tp, boolean takeFocus, Direction layout) {
 		assert layout != null;
-		layoutPanelAtMapWhat0(tp, takeFocus, layout, /* whatever */ false);
+		return layoutPanelAtMapWhat0(tp, takeFocus, layout, /* whatever */ false);
 	}
 
 	/**
@@ -615,30 +589,11 @@ public class MenusManager<I extends ILevelIdentifier> implements IGameMenusManag
 	 * @param left
 	 *            Used if layout is null
 	 */
-	protected <T extends Actor & HPanel> void layoutPanelAtMapWhat0(T bp, boolean takeFocus,
+	protected <T extends Actor & HPanel> PanelWrapper<T> layoutPanelAtMapWhat0(T bp, boolean takeFocus,
 			/* @Nullable */ Direction layout, boolean left) {
 		final SizeManager szm = game.getSizeManager();
 
-		/* Install scrollpane */
-		final HTitle<?> title = game.getTitle();
-		final float maxHeight = Math.max(0,
-				(szm.mapMaximumVisibleVerticalCells - 2 - (title.showsInventoryBar() ? 1 : 0)) * szm.cellPixelsHeight);
-		final float maxWidth = Math.max(0, (szm.mapMaximumVisibleHorizontalCells - 2) * szm.cellPixelsWidth);
-		final ScrollPane scroller;
-		final float bpw = bp.getWidth();
-		final float bph = bp.getHeight();
-		final boolean tooWide = maxWidth < bpw;
-		final boolean tooHigh = maxHeight < bph;
-		if (tooWide || tooHigh) {
-			/* Need to install a ScrollPane */
-			scroller = new ScrollPane(bp);
-			scroller.setSize(tooWide ? maxWidth : bpw, tooHigh ? maxHeight : bph);
-			ConcreteTextPanel.installScrollPaneStyle(game, scroller);
-			// (MENU-LOSS) Install vim handlers
-		} else
-			scroller = null;
-
-		/* Install border */
+		/* Install border. */
 		final Table borderer;
 		if (bp.needsBorder()) {
 			borderer = new Table();
@@ -656,7 +611,7 @@ public class MenusManager<I extends ILevelIdentifier> implements IGameMenusManag
 				borderer.setBackground(game.gameScreen.getAssetManager().getButtonNinePatch(NinePatchFlavor.VANILLA));
 				break;
 			}
-			borderer.add(scroller == null ? bp : scroller);
+			borderer.add(bp);
 			// final int offset = HAssetManager.NPD_OFFSET;
 			final int borderSize = HAssetManager.NPD_BORDER_SIZE;
 			final float diff = borderSize * 2;
@@ -666,13 +621,36 @@ public class MenusManager<I extends ILevelIdentifier> implements IGameMenusManag
 			borderer.setHeight(bp.getHeight() + diff);
 		} else
 			borderer = null;
-		final PanelWrapper.Impl pw = new PanelWrapper.Impl(bp,
-				scroller == null ? (borderer == null ? bp : borderer) : scroller);
+
+		/* Install scrollpane. It is the parent of the borderer (if any) */
+		final ScrollPane scroller;
+		{
+			final Actor son = borderer == null ? bp : borderer;
+			final HTitle<?> title = game.getTitle();
+			final float maxHeight = Math.max(0,
+					(szm.mapMaximumVisibleVerticalCells - 2 - (title.showsInventoryBar() ? 1 : 0))
+							* szm.cellPixelsHeight);
+			final float maxWidth = Math.max(0, (szm.mapMaximumVisibleHorizontalCells - 2) * szm.cellPixelsWidth);
+			final float sonw = son.getWidth();
+			final float sonh = son.getHeight();
+			final boolean tooWide = maxWidth < sonw;
+			final boolean tooHigh = maxHeight < sonh;
+			if (tooWide || tooHigh) {
+				/* Need to install a ScrollPane */
+				scroller = new ScrollPane(son);
+				scroller.setSize(tooWide ? maxWidth : sonw, tooHigh ? maxHeight : sonh);
+				ConcreteTextPanel.installScrollPaneStyle(game, scroller);
+				// (MENU-LOSS) Install vim handlers
+			} else
+				scroller = null;
+		}
+
+		final Actor stageActor = scroller == null ? (borderer == null ? bp : borderer) : scroller;
+		final PanelWrapper.Impl<T> pw = new PanelWrapper.Impl<T>(bp, stageActor, borderer, scroller);
 
 		/* Register stuff to the Stage */
 
 		panel = pw;
-		final Actor stageActor = pw.getStageActor();
 		game.stage.addActor(stageActor);
 		if (takeFocus) {
 			game.stage.setKeyboardFocus(bp);
@@ -707,6 +685,8 @@ public class MenusManager<I extends ILevelIdentifier> implements IGameMenusManag
 		}
 
 		game.requestRendering();
+
+		return pw;
 	}
 
 	/**
@@ -714,22 +694,23 @@ public class MenusManager<I extends ILevelIdentifier> implements IGameMenusManag
 	 *            Direction {@link Direction#NONE} to center.
 	 */
 	protected void layoutHPanel(HPanel tp, boolean takeFocus, Direction layout) {
-		final ScrollPane actor = tp.getScrollPane();
-		assert actor != null;
-		final PanelWrapper.Impl pw = new PanelWrapper.Impl(tp, actor);
-		panel = pw;
-
-		final float borderSize = 0; // tp.getBorderSize();
-		final float xpos = getTextPanelX(layout, actor.getWidth(), borderSize);
-		assert 0 <= xpos;
-		final float ypos = getTextPanelY(layout, actor.getHeight(), borderSize);
-		assert 0 <= ypos;
-
-		pw.addActorToStage(game.stage, takeFocus);
-
-		actor.setPosition(xpos, ypos);
-
-		game.requestRendering();
+		// (MENU-LOSS)
+		// final ScrollPane actor = tp.getScrollPane();
+		// assert actor != null;
+		// final PanelWrapper.Impl<?> pw = new PanelWrapper.Impl(tp, actor, null, null);
+		// panel = pw;
+		//
+		// final float borderSize = 0; // tp.getBorderSize();
+		// final float xpos = getTextPanelX(layout, actor.getWidth(), borderSize);
+		// assert 0 <= xpos;
+		// final float ypos = getTextPanelY(layout, actor.getHeight(), borderSize);
+		// assert 0 <= ypos;
+		//
+		// pw.addActorToStage(game.stage, takeFocus);
+		//
+		// actor.setPosition(xpos, ypos);
+		//
+		// game.requestRendering();
 	}
 
 	protected void setPosition(Actor a, Direction layout) {
@@ -900,15 +881,19 @@ public class MenusManager<I extends ILevelIdentifier> implements IGameMenusManag
 	 * @author smelC
 	 *
 	 */
-	static interface PanelWrapper {
+	static interface PanelWrapper<T extends Actor & HPanel> {
 
 		public void act(HColorCenter<Color> hcc);
 
 		public void dispose();
 
-		public HPanel getDelegate();
+		public /* @Nullable */ Table getBorderer();
+
+		public T getDelegate();
 
 		public PanelKind getPanelKind();
+
+		public /* @Nullable */ ScrollPane getScroller();
 
 		/** @return The actor added to the stage */
 		public Actor getStageActor();
@@ -920,23 +905,28 @@ public class MenusManager<I extends ILevelIdentifier> implements IGameMenusManag
 		/**
 		 * @author smelC
 		 */
-		static class Impl implements PanelWrapper {
+		static class Impl<T extends Actor & HPanel> implements PanelWrapper<T> {
 
-			protected final HPanel delegate;
+			protected final T delegate;
 			protected final Actor stageActor;
+			protected final Table borderer;
+			protected final ScrollPane scroller;
 
-			protected Impl(HPanel delegate, Actor stageActor) {
+			protected Impl(T delegate, Actor stageActor, Table borderer, ScrollPane scroller) {
 				assert delegate != null && stageActor != null;
 				this.delegate = delegate;
 				this.stageActor = stageActor;
+				this.borderer = borderer;
+				this.scroller = scroller;
 			}
 
 			@Override
 			public void act(HColorCenter<Color> hcc) {
-				if (delegate instanceof ConcreteTextPanel) {
-					final ConcreteTextPanel ctp = (ConcreteTextPanel) delegate;
-					ctp.act(hcc);
-				}
+				// (MENU-LOSS)
+				// if (delegate.getClass().isInstance(ConcreteTextPanel.class)) {
+				// final ConcreteTextPanel ctp = (ConcreteTextPanel) delegate;
+				// ctp.act(hcc);
+				// }
 			}
 
 			@Override
@@ -945,13 +935,23 @@ public class MenusManager<I extends ILevelIdentifier> implements IGameMenusManag
 			}
 
 			@Override
-			public HPanel getDelegate() {
+			public Table getBorderer() {
+				return borderer;
+			}
+
+			@Override
+			public T getDelegate() {
 				return delegate;
 			}
 
 			@Override
 			public PanelKind getPanelKind() {
 				return delegate.getPanelKind();
+			}
+
+			@Override
+			public ScrollPane getScroller() {
+				return scroller;
 			}
 
 			@Override

@@ -90,7 +90,7 @@ public final class HAssetManager extends AssetManager implements ITextMapsInAsse
 	}
 
 	public static enum NinePatchFlavor {
-		FOCUSED, INVENTORY, TRANS_CENTER, VANILLA;
+		FOCUSED, INVENTORY, SUGGESTION, TRANS_CENTER, VANILLA;
 
 		public String getSuffix() {
 			switch (this) {
@@ -98,6 +98,8 @@ public final class HAssetManager extends AssetManager implements ITextMapsInAsse
 				return "focused";
 			case INVENTORY:
 				return "inventory";
+			case SUGGESTION:
+				return "suggestion";
 			case TRANS_CENTER:
 				return "trans_center";
 			case VANILLA:

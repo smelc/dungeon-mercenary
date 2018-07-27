@@ -94,6 +94,8 @@ public final class BriefMessages implements IMessages {
 	protected /* @Nullable */ IColor color;
 	protected /* @Nullable */ Coord where;
 
+	protected final ISuggestions suggestions;
+
 	/**
 	 * The style of the last message. By default it is set to
 	 * {@link MessageStyle#BRIEF}. But if a location isn't set
@@ -104,8 +106,13 @@ public final class BriefMessages implements IMessages {
 
 	private static final MessageStyle DEFAULT_MESSAGE_STYLE = MessageStyle.BRIEF;
 
+	/**
+	 * @param bundle
+	 *            The {@code message.properties} bundle
+	 */
 	public BriefMessages(I18NBundle bundle) {
 		this.bundle = bundle;
+		this.suggestions = new BriefSuggestions(bundle);
 	}
 
 	@Override
@@ -659,8 +666,7 @@ public final class BriefMessages implements IMessages {
 
 	@Override
 	public ISuggestions getSuggestions() {
-		// TODO
-		return null;
+		return suggestions;
 	}
 
 	@Override

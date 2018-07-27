@@ -245,12 +245,13 @@ public class PrePlayerTurn<I extends ILevelIdentifier, T> {
 		if (oinventory == null)
 			return false;
 		final int ostrength = oinventory.getStrength();
-		int min = 0;
+		int max = 0;
 		final Weapon fst = oinventory.getFirstWieldedWeapon();
-		min += (fst == null ? 1 : fst.getMinDamage(ostrength));
-		final Weapon snd = oinventory.getFirstWieldedWeapon();
-		min += (snd == null ? 1 : snd.getMinDamage(ostrength));
-		return player.getHealth() <= min;
+		max += (fst == null ? 1 : fst.getMaxDamage(ostrength));
+		final Weapon snd = oinventory.getSecondWieldedWeapon();
+		max += (snd == null ? 1 : snd.getMaxDamage(ostrength));
+		final boolean result = player.getHealth() <= max;
+		return result;
 	}
 
 	private static boolean wields(IAnimate ae, WeaponKind wk) {

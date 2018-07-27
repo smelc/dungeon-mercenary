@@ -186,6 +186,8 @@ public interface IGame<I extends ILevelIdentifier, T> extends com.hgames.rhogue.
 
 	public boolean shouldShowBurieds();
 
+	// XXX It'd be better to have this method in IGameMenuManager but it would
+	// require adding T to it or passing IColors instead
 	public void showSuggestion(ColoredStringList<T> text);
 
 	/**

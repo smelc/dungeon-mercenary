@@ -75,7 +75,9 @@ public class TextPanel extends Label implements HPanel {
 		final List<IColoredString<Color>> result = new ArrayList<IColoredString<Color>>(sz);
 		for (int i = 0; i < sz; i++) {
 			final IColoredString<Color> existing = text.get(i);
-			if (existing.isEmpty()) {
+			if (existing == null)
+				assert false;
+			else if (existing.isEmpty()) {
 				if (Global.DEBUG)
 					Global.infoLog(Tags.MESSAGES, "Witnessing an old school new line");
 				result.add(IColoredString.Impl.<Color>create(replacer));
