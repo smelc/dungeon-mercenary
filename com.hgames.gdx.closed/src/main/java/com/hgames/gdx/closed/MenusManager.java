@@ -1,7 +1,6 @@
 package com.hgames.gdx.closed;
 
 import java.util.ArrayList;
-import java.util.Collection;
 import java.util.List;
 
 import com.badlogic.gdx.graphics.Color;
@@ -55,7 +54,6 @@ import com.hgames.gdx.closed.panel.AddRunicPanel;
 import com.hgames.gdx.closed.panel.AltarPanel;
 import com.hgames.gdx.closed.panel.CastPanel;
 import com.hgames.gdx.closed.panel.ChooseBoostRunicDestinationPanel;
-import com.hgames.gdx.closed.panel.ConcreteTextPanel;
 import com.hgames.gdx.closed.panel.DescriptionPanel;
 import com.hgames.gdx.closed.panel.DescriptionSolver.ExplorePanel;
 import com.hgames.gdx.closed.panel.DropPanel;
@@ -145,9 +143,11 @@ public class MenusManager<I extends ILevelIdentifier> implements IGameMenusManag
 			return;
 		}
 		clearPanel(true);
-		final TextPanel tp = new TextPanel(game.getSerifFont(SerifFontUser.TEXT_PANEL), hcc.translate(helpMessage),
-				PanelKind.HELP, true);
 		// (MENU-LOSS)
+		// final TextPanel tp = new
+		// TextPanel(game.getSerifFont(SerifFontUser.TEXT_PANEL),
+		// hcc.translate(helpMessage),
+		// PanelKind.HELP, true);
 		// ctp.borderSize = 0;
 		// layoutFullScreenTextPanel(tp, hcc.translate(helpMessage), true);
 		// (MENU-LOSS)
@@ -568,19 +568,6 @@ public class MenusManager<I extends ILevelIdentifier> implements IGameMenusManag
 		game.requestRendering();
 	}
 
-	protected void layoutFullScreenTextPanel(ConcreteTextPanel menu, Collection<? extends IColoredString<Color>> text,
-			boolean takeFocus) {
-		// (MENU-LOSS)
-		// final ScrollPane scrollPane = menu.getScrollPane();
-		// final PanelWrapper.Impl<?> pw = new PanelWrapper.Impl(menu, scrollPane, null,
-		// scrollPane);
-		// panel = pw;
-		// pw.addActorToStage(game.stage, takeFocus);
-		// menu.init(game, text, true);
-		// scrollPane.setPosition(0, 0);
-		// game.requestRendering();
-	}
-
 	protected PanelWrapper<TextPanel> layoutPanelAtMapWhat(TextPanel tp, boolean takeFocus, Direction layout) {
 		assert layout != null;
 		return layoutPanelAtMapWhat0(tp, takeFocus, layout, /* whatever */ false);
@@ -882,8 +869,7 @@ public class MenusManager<I extends ILevelIdentifier> implements IGameMenusManag
 		return max == up ? Direction.UP : (max == down ? Direction.DOWN : Direction.NONE);
 	}
 
-	public static float getScrollbarSize(/* @Nullable */ ScrollPane scrollPane, boolean horizontal,
-			boolean width) {
+	public static float getScrollbarSize(/* @Nullable */ ScrollPane scrollPane, boolean horizontal, boolean width) {
 		if (scrollPane == null)
 			return 0f;
 		final ScrollPaneStyle style = scrollPane.getStyle();
@@ -891,19 +877,19 @@ public class MenusManager<I extends ILevelIdentifier> implements IGameMenusManag
 			return 0f;
 		final Drawable d = horizontal ? style.hScroll : style.vScroll;
 		final Drawable knob = horizontal ? style.hScrollKnob : style.vScrollKnob;
-	
+
 		final float one;
 		if (d == null)
 			one = -1f;
 		else
 			one = width ? d.getMinWidth() : d.getMinHeight();
-	
+
 		final float two;
 		if (knob == null)
 			two = -1f;
 		else
 			two = width ? d.getMinWidth() : d.getMinHeight();
-	
+
 		return Math.max(one == -1f ? 0 : one, two == -1f ? 0 : two);
 	}
 
@@ -913,8 +899,7 @@ public class MenusManager<I extends ILevelIdentifier> implements IGameMenusManag
 				szm.cellPixelsHeight);
 	}
 
-	public static void installScrollPaneStyle(HAssetManager ham, ScrollPane scrollPane, int cellWidth,
-			int cellHeight) {
+	public static void installScrollPaneStyle(HAssetManager ham, ScrollPane scrollPane, int cellWidth, int cellHeight) {
 		final Drawable background = getDrawable(ham, cellWidth, cellHeight, TextureKind.PANELBG);
 		final Drawable hScroll = getDrawable(ham, cellWidth, cellHeight, TextureKind.HSCROLL);
 		final Drawable hScrollKnob = getDrawable(ham, cellWidth, cellHeight, TextureKind.HSCROLLKNOB);
