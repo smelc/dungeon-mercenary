@@ -59,22 +59,19 @@ public abstract class TextMenu extends Table implements Disposable, HPanel {
 	 * @param ham
 	 * @param font
 	 * @param buttons
-	 * @param width
-	 *            Ignored for tight menus
-	 * @param height
-	 *            Ignored for tight menus
-	 * @param tight
 	 * @param shelper
 	 * @param alignments
 	 *            The alignments. May be null or smaller than {@code buttons}.
 	 */
-	public TextMenu(HAssetManager ham, BitmapFont font, List<? extends IColoredString<Color>> buttons, float width,
-			float height, final boolean tight, MenuShortcutsHelper shelper) {
+	public TextMenu(HAssetManager ham, TextMenuStyle sty, List<? extends IColoredString<Color>> buttons,
+			MenuShortcutsHelper shelper) {
 		this.numberOfButtons = buttons.size();
 		this.shortcutsHelper = shelper;
-		this.tight = tight;
+		this.tight = sty.tight;
 		final int focusedIndex = this.shortcutsHelper.getFocusedIdx();
 		final /* @Nullable */ int[] alignments = getAlignments(getPanelKind(), numberOfButtons);
+
+		final BitmapFont font = sty.font;
 
 		final /* @Nullable */ NinePatchDrawable npd = tight ? null : ham.getButtonNinePatch(NinePatchFlavor.VANILLA);
 		final NinePatchDrawable npdFocused = tight ? null : ham.getButtonNinePatch(NinePatchFlavor.FOCUSED);
@@ -116,7 +113,7 @@ public abstract class TextMenu extends Table implements Disposable, HPanel {
 			consumedHeight += prefHeight;
 		}
 		if (!tight) {
-			final float space = (height - consumedHeight) / (numberOfButtons + 1);
+			final float space = (sty.height - consumedHeight) / (numberOfButtons + 1);
 			if (0 < space) {
 				@SuppressWarnings("rawtypes")
 				final Array<Cell> cells = getCells();
@@ -140,7 +137,7 @@ public abstract class TextMenu extends Table implements Disposable, HPanel {
 		}
 		// doesn't hold at absurd small sizes
 		// assert tight || consumedHeight <= height;
-		setSize(tight ? getPrefWidth() : width, tight ? consumedHeight : height);
+		setSize(tight ? getPrefWidth() : sty.width, tight ? consumedHeight : sty.height);
 		if (DEBUG)
 			setDebug(true);
 
@@ -307,5 +304,29 @@ public abstract class TextMenu extends Table implements Disposable, HPanel {
 			return null;
 		}
 		throw Utils.newUnmatchedISE(pkind);
+	}
+
+	public static class TextMenuStyle {
+
+		public final BitmapFont font;
+		public final float width;
+		public final float height;
+		public final boolean tight;
+
+		/**
+		 * @param font
+		 * @param width
+		 *            Ignored for tight menus
+		 * @param height
+		 *            Ignored for tight menus
+		 * @param tight
+		 */
+		public TextMenuStyle(BitmapFont font, float width, float height, boolean tight) {
+			this.font = font;
+			this.width = width;
+			this.height = height;
+			this.tight = tight;
+		}
+
 	}
 }

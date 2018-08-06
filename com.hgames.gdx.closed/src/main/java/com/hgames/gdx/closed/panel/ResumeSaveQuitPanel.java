@@ -28,8 +28,8 @@ public final class ResumeSaveQuitPanel extends TextMenu {
 
 	private ResumeSaveQuitPanel(BitmapFont font, GDXGame<?> game, List<? extends IColoredString<Color>> buttons,
 			MenuShortcutsHelper shelper) {
-		super(game.gameScreen.getAssetManager(), font, buttons, game.getSizeManager().screenPixelsWidth,
-				game.getSizeManager().screenPixelsHeight, false, shelper);
+		super(game.gameScreen.getAssetManager(), new TextMenuStyle(font, game.getSizeManager().screenPixelsWidth,
+				game.getSizeManager().screenPixelsHeight, false), buttons, shelper);
 		this.game = game;
 	}
 

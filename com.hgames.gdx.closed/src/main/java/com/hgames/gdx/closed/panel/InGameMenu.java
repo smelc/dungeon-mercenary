@@ -33,8 +33,7 @@ public abstract class InGameMenu<I extends ILevelIdentifier> extends TextMenu {
 	protected boolean capturesInput = true;
 
 	protected InGameMenu(GDXGame<I> game, List<? extends IColoredString<Color>> buttons, MenuShortcutsHelper shelper) {
-		super(game.gameScreen.getAssetManager(), getFont(game), buttons, getSize(getFont(game), buttons, true),
-				getSize(getFont(game), buttons, false), true,
+		super(game.gameScreen.getAssetManager(), buildStyle(game, buttons), buttons,
 				interceptShortcutsHelper(game, shelper, buttons.size(), true));
 		this.game = game;
 
@@ -116,6 +115,13 @@ public abstract class InGameMenu<I extends ILevelIdentifier> extends TextMenu {
 			return hcc.getActionPanelBorderColor();
 		}
 		throw Utils.newUnmatchedISE(getPanelKind());
+	}
+
+	private static TextMenuStyle buildStyle(GDXGame<?> game, List<? extends IColoredString<Color>> buttons) {
+		final BitmapFont font = getFont(game);
+		final float width = getSize(font, buttons, true);
+		final float height = getSize(font, buttons, false);
+		return new TextMenuStyle(font, width, height, true);
 	}
 
 	/*

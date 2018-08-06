@@ -27,6 +27,7 @@ import com.hgames.gdx.closed.PlatformDependent;
 import com.hgames.gdx.closed.assets.HAssetManager.NinePatchFlavor;
 import com.hgames.gdx.closed.input.MenuShortcutsHelper;
 import com.hgames.gdx.closed.widget.TextMenu;
+import com.hgames.gdx.closed.widget.TextMenu.TextMenuStyle;
 import com.hgames.gdx.closed.widget.ZoomSpinner;
 import com.hgames.rhogue.Tags;
 import com.hgames.rhogue.level.ILevelIdentifier;
@@ -166,8 +167,9 @@ public abstract class AbstractMenuScreen<I extends ILevelIdentifier> extends Abs
 		final BitmapFont menuFont = hpb.getFontSafely(false, cellSize);
 		final MenuShortcutsHelper helper = new MenuShortcutsHelper(getColorCenter());
 		interceptShortcutsHelper(buttons, helper);
-		return new TextMenu(getAssetManager(), menuFont, buttons, sizeManager.screenWidth / 3, sizeManager.screenHeight,
-				false, helper) {
+		return new TextMenu(getAssetManager(),
+				new TextMenuStyle(menuFont, sizeManager.screenWidth / 3, sizeManager.screenHeight, false), buttons,
+				helper) {
 			@Override
 			public PanelKind getPanelKind() {
 				return PanelKind.OTHER_NO_INNER_MARGIN;
