@@ -1,34 +1,45 @@
 package com.hgames.gdx.closed.panel.textandchoices;
 
+import java.util.List;
+
 import com.badlogic.gdx.graphics.Color;
-import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.hgames.core.Global;
 import com.hgames.core.gridelement.IAnimate;
+import com.hgames.core.messages.IMessages;
 import com.hgames.gdx.closed.GDXGame;
 import com.hgames.rhogue.Tags;
-import com.hgames.rhogue.level.ILevelIdentifier;
 
 import squidpony.ColoredStringList;
+import squidpony.panel.IColoredString;
 import squidpony.squidgrid.Direction;
 
 /**
  * @author smelC
  */
-public class DiveIntoTheDepthsQuestionPanel<I extends ILevelIdentifier> extends YesNoPanel<I> {
+public class DiveIntoTheDepthsQuestionPanel extends com.hgames.gdx.closed.widget.YesNoPanel {
+
+	protected final GDXGame<?> game;
 
 	protected final IAnimate jumper;
 	protected final Direction jumpingDir;
 
-	public DiveIntoTheDepthsQuestionPanel(GDXGame<I> game, BitmapFont font, IAnimate animate, Direction dir) {
-		super(game, font);
+	public DiveIntoTheDepthsQuestionPanel(GDXGame<?> game, float width, IAnimate animate, Direction dir) {
+		super(game, width, buildQuestion(game.getMessages()));
 
+		this.game = game;
 		this.jumper = animate;
 		this.jumpingDir = dir;
+	}
 
-		final ColoredStringList<Color> textList = ColoredStringList.create();
-		textList.addText(game.getMessages().diveIntoTheDepthsQuestion());
+	@Override
+	protected void back() {
+		game.getMenusManager().closeAnyMenu();
+	}
 
-		init(false, textList);
+	@Override
+	protected void no() {
+		Global.infoLog(Tags.MENUS, "Received NO to 'Jump through chasm' question");
+		game.getMenusManager().closeAnyMenu();
 	}
 
 	@Override
@@ -38,10 +49,10 @@ public class DiveIntoTheDepthsQuestionPanel<I extends ILevelIdentifier> extends 
 		game.getMoveService().jumpToNextLevel(jumper, jumper.toCoord().translate(jumpingDir));
 	}
 
-	@Override
-	protected void no() {
-		Global.infoLog(Tags.MENUS, "Received NO to 'Jump through chasm' question");
-		game.getMenusManager().closeAnyMenu();
+	private static List<? extends IColoredString<Color>> buildQuestion(IMessages msgs) {
+		final ColoredStringList<Color> result = ColoredStringList.create();
+		result.addText(msgs.diveIntoTheDepthsQuestion());
+		return result;
 	}
 
 }

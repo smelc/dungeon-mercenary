@@ -16,7 +16,6 @@ import com.hgames.core.IKeysInterpretation;
 import com.hgames.core.IKeysInterpretation.Action;
 import com.hgames.core.PathChoosingMode;
 import com.hgames.core.PathChoosingSolver;
-import com.hgames.core.SerifFontUser;
 import com.hgames.core.Utils;
 import com.hgames.core.attack.attacker.IAttacker;
 import com.hgames.core.command.Command;
@@ -42,15 +41,16 @@ import com.hgames.gdx.closed.GDXGame;
 import com.hgames.gdx.closed.MenusManager;
 import com.hgames.gdx.closed.panel.DescriptionSolver;
 import com.hgames.gdx.closed.panel.itempanel.SpellCastingSolver;
-import com.hgames.gdx.closed.panel.textandchoices.YesNoPanel;
+import com.hgames.gdx.closed.widget.YesNoPanel;
 import com.hgames.lib.Arrays;
+import com.hgames.lib.collection.list.Lists;
 import com.hgames.lib.collection.pair.Pair;
 import com.hgames.rhogue.Tags;
 import com.hgames.rhogue.game.IMessageService;
 import com.hgames.rhogue.game.IPlayerService;
 import com.hgames.rhogue.level.ILevelIdentifier;
 
-import squidpony.ColoredStringList;
+import squidpony.panel.IColoredString;
 import squidpony.squidgrid.Direction;
 import squidpony.squidgrid.mapping.DungeonUtility;
 import squidpony.squidmath.Bresenham;
@@ -783,7 +783,7 @@ public class GameInputProcessor<I extends ILevelIdentifier> implements InputProc
 	}
 
 	/** @return Whether it was handled */
-	public static <I extends ILevelIdentifier> boolean resolvePathChoosingMode(GDXGame<I> game) {
+	public static <I extends ILevelIdentifier> boolean resolvePathChoosingMode(final GDXGame<I> game) {
 		final PathChoosingMode throwMode = game.getThrowMode();
 		final PathChoosingSolver solver = throwMode == null ? null : throwMode.getSolver();
 		if (throwMode == null || solver == null) {
@@ -797,8 +797,11 @@ public class GameInputProcessor<I extends ILevelIdentifier> implements InputProc
 		assert doer.isPlayer();
 		final IAnimate target = UnsafeMapCell.getWalker(doer.getLevel().getMapCellAt(impactPoint));
 		if (target != null && solver.requiresConfirmationWhenAppliedAt(target) && source instanceof DistanceItem) {
+			final List<IColoredString<Color>> text = Lists.<IColoredString<Color>>newArrayListWithExpectedSize(1);
+			text.add(IColoredString.Impl.<Color>create(
+					game.getMessages().areYouSureYouWantToThrowCastOn(doer, (DistanceItem) source, target)));
 			/* Ask confirmation */
-			final YesNoPanel<I> panel = new YesNoPanel<I>(game, game.getSerifFont(SerifFontUser.IN_GAME_MENU)) {
+			final YesNoPanel panel = new YesNoPanel(game, game.getMenusManager().getTextAndChoicesPanelWidth(), text) {
 				@Override
 				protected void yes() {
 					close(true);
@@ -806,6 +809,11 @@ public class GameInputProcessor<I extends ILevelIdentifier> implements InputProc
 
 				@Override
 				protected void no() {
+					close(false);
+				}
+
+				@Override
+				protected void back() {
 					close(false);
 				}
 
@@ -817,10 +825,7 @@ public class GameInputProcessor<I extends ILevelIdentifier> implements InputProc
 						game.getExtras().resolvePathChoosingMode();
 				}
 			};
-			final ColoredStringList<Color> text = ColoredStringList.create();
-			text.addText(game.getMessages().areYouSureYouWantToThrowCastOn(doer, (DistanceItem) source, target));
-			panel.init(false, text);
-			game.getMenusManager().openMenuAtMapTopWhat(panel, true, Direction.NONE);
+			game.getMenusManager().layoutPanelAtMapWhat0(panel, true, Direction.NONE);
 		} else {
 			game.getExtras().resolvePathChoosingMode();
 		}

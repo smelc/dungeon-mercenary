@@ -157,8 +157,11 @@ public abstract class InGameMenu<I extends ILevelIdentifier> extends TextMenu {
 		if (widthOrHeight) {
 			final int nbb = buttons.size();
 			float result = 0f;
-			for (int i = 0; i < nbb; i++)
-				result = Math.max(result, buttons.get(i).width(font));
+			for (int i = 0; i < nbb; i++) {
+				final IColoredString<Color> ics = buttons.get(i);
+				assert !ics.toString().contains("\n");
+				result = Math.max(result, ics.width(font));
+			}
 			return result;
 		} else
 			/* Ignored in TextMenu */

@@ -73,6 +73,7 @@ public abstract class TextMenu extends Table implements Disposable, HPanel {
 		final /* @Nullable */ int[] alignments = getAlignments(getPanelKind(), numberOfButtons);
 
 		final BitmapFont font = sty.font;
+		final boolean vertical = shortcutsHelper.isVertical();
 
 		final /* @Nullable */ NinePatchDrawable npd = tight ? null : ham.getButtonNinePatch(NinePatchFlavor.VANILLA);
 		final NinePatchDrawable npdFocused = tight ? null : ham.getButtonNinePatch(NinePatchFlavor.FOCUSED);
@@ -97,7 +98,7 @@ public abstract class TextMenu extends Table implements Disposable, HPanel {
 				/* else focusing is shown with nine patch */
 			}
 			add(textButton);
-			if (i < numberOfButtons - 1)
+			if (vertical && i < numberOfButtons - 1)
 				row();
 			final int icpy = i;
 			textButton.addListener(new ClickListener() {
@@ -106,7 +107,7 @@ public abstract class TextMenu extends Table implements Disposable, HPanel {
 					selectedButton(icpy);
 				}
 			});
-			final int defaultAlignment = tight ? Align.right : Align.center;
+			final int defaultAlignment = vertical ? (tight ? Align.right : Align.center) : Align.center;
 			getCell(textButton).align(alignments == null || alignments.length <= i ? defaultAlignment : alignments[i]);
 			if (DEBUG)
 				textButton.setDebug(true);

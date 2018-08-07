@@ -5,6 +5,7 @@ import java.util.List;
 
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
+import com.badlogic.gdx.scenes.scene2d.Actor;
 import com.badlogic.gdx.scenes.scene2d.ui.Label;
 import com.badlogic.gdx.scenes.scene2d.ui.ScrollPane;
 import com.hgames.core.Global;
@@ -24,8 +25,8 @@ public class TextPanel extends Label implements HPanel {
 
 	private final PanelKind panelKind;
 
-	public TextPanel(BitmapFont font, List<IColoredString<Color>> text, PanelKind panelKind, boolean wrap) {
-		// "\n" is platform independent here, it's just for libgdx's wrappring
+	public TextPanel(BitmapFont font, List<? extends IColoredString<Color>> text, PanelKind panelKind, boolean wrap) {
+		// "\n" is platform independent here, it's just for libgdx's wrapping
 		super(text == null ? "" : IColoredStrings.applyMarkup(replaceEmpty(text, "\n"), new GDXMarkup(), "\n"),
 				new LabelStyle(font, null));
 		this.panelKind = panelKind;
@@ -40,6 +41,11 @@ public class TextPanel extends Label implements HPanel {
 	@Override
 	public Runnable getAtClosing() {
 		return atClosing;
+	}
+
+	@Override
+	public final Actor getKeyboardFocus() {
+		return this;
 	}
 
 	@Override
@@ -70,7 +76,8 @@ public class TextPanel extends Label implements HPanel {
 	/**
 	 * Replace empty members of {@code text} by {@code replacer}.
 	 */
-	private static List<IColoredString<Color>> replaceEmpty(List<IColoredString<Color>> text, String replacer) {
+	private static List<IColoredString<Color>> replaceEmpty(List<? extends IColoredString<Color>> text,
+			String replacer) {
 		final int sz = text.size();
 		final List<IColoredString<Color>> result = new ArrayList<IColoredString<Color>>(sz);
 		for (int i = 0; i < sz; i++) {

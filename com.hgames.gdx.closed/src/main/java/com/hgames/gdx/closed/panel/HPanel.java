@@ -1,5 +1,6 @@
 package com.hgames.gdx.closed.panel;
 
+import com.badlogic.gdx.scenes.scene2d.Actor;
 import com.badlogic.gdx.scenes.scene2d.ui.ScrollPane;
 import com.hgames.core.Utils;
 
@@ -8,8 +9,13 @@ import com.hgames.core.Utils;
  */
 public interface HPanel {
 
+	public void dispose();
+
 	/** @return What to do when this panel is closed */
 	public /* @Nullable */ Runnable getAtClosing();
+
+	/** @return The actor to which keyboard focus should be given */
+	public Actor getKeyboardFocus();
 
 	/**
 	 * Implementation should likely return a constant at is called very early on in
@@ -31,8 +37,6 @@ public interface HPanel {
 	public boolean isInputCapturing();
 
 	public boolean needsBorder();
-
-	public void dispose();
 
 	/**
 	 * @author smelC

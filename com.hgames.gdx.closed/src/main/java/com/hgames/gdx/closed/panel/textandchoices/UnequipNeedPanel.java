@@ -3,7 +3,6 @@ package com.hgames.gdx.closed.panel.textandchoices;
 import java.util.List;
 
 import com.badlogic.gdx.graphics.Color;
-import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.hgames.core.gridelement.IAnimate;
 import com.hgames.core.item.Item;
 import com.hgames.core.item.ItemPresenter;
@@ -12,10 +11,10 @@ import com.hgames.core.item.inventory.IInventory;
 import com.hgames.core.item.inventory.InventoryEquipResult;
 import com.hgames.core.messages.IMessages;
 import com.hgames.gdx.closed.GDXGame;
+import com.hgames.lib.collection.list.Lists;
 import com.hgames.rhogue.game.IMessageService;
-import com.hgames.rhogue.level.ILevelIdentifier;
 
-import squidpony.ColoredStringList;
+import squidpony.panel.IColoredString;
 
 /**
  * Panel to unequip a list of items (requesting confirmation), and optionally to
@@ -23,32 +22,32 @@ import squidpony.ColoredStringList;
  * 
  * @author smelC
  */
-public final class UnequipNeedPanel<I extends ILevelIdentifier> extends YesNoPanel<I> {
+public final class UnequipNeedPanel extends com.hgames.gdx.closed.widget.YesNoPanel {
 
 	protected final IAnimate animate;
-	protected List<ItemWithRunics> toUnequip;
+	protected final GDXGame<?> game;
 	protected final Item toEquipInCaseOfYes;
+	protected List<ItemWithRunics> toUnequip;
 
-	public UnequipNeedPanel(GDXGame<I> game, BitmapFont font, IAnimate animate, List<ItemWithRunics> toUnequip,
+	public UnequipNeedPanel(GDXGame<?> game, float width, IAnimate animate, List<ItemWithRunics> toUnequip,
 			/* @Nullable */ ItemWithRunics toEquipInCaseOfYes) {
-		super(game, font);
+		super(game, width, buildQuestion(game, toUnequip, toEquipInCaseOfYes));
+		this.game = game;
 		this.animate = animate;
 		this.toUnequip = toUnequip;
 		this.toEquipInCaseOfYes = toEquipInCaseOfYes;
+	}
 
-		final IMessages msgs = game.getMessages();
-		final ItemPresenter<Color> ip = game.getItemPresenter();
+	@Override
+	protected void back() {
+		/* Close this menu */
+		game.getMenusManager().closeAnyMenu();
+	}
 
-		final ColoredStringList<Color> textToPut = ColoredStringList.create();
-		final int nbu = toUnequip.size();
-		textToPut.addText(msgs.youNeedToUnequip(nbu == 1, toEquipInCaseOfYes));
-		for (int i = 0; i < nbu; i++) {
-			final Item item = toUnequip.get(i);
-			textToPut.addTextOnNewLine("  ");
-			textToPut.addText(ip.present(item, 1, true));
-		}
-		textToPut.addTextOnNewLine(msgs.isThatOkayWithYou());
-		init(false, textToPut);
+	@Override
+	protected void no() {
+		/* Close this menu */
+		game.getMenusManager().closeAnyMenu();
 	}
 
 	@Override
@@ -78,10 +77,20 @@ public final class UnequipNeedPanel<I extends ILevelIdentifier> extends YesNoPan
 		game.getMenusManager().closeAnyMenu();
 	}
 
-	@Override
-	protected void no() {
-		/* Close this menu */
-		game.getMenusManager().closeAnyMenu();
+	private static List<? extends IColoredString<Color>> buildQuestion(GDXGame<?> game, List<ItemWithRunics> toUnequip,
+			/* @Nullable */ ItemWithRunics toEquipInCaseOfYes) {
+		final IMessages msgs = game.getMessages();
+		final ItemPresenter<Color> ip = game.getItemPresenter();
+
+		final int nbu = toUnequip.size();
+		final List<IColoredString<Color>> result = Lists.newArrayListWithExpectedSize(nbu + 1);
+		result.add(IColoredString.Impl.<Color>create(msgs.youNeedToUnequip(nbu == 1, toEquipInCaseOfYes)));
+		for (int i = 0; i < nbu; i++) {
+			final Item item = toUnequip.get(i);
+			result.add(IColoredString.Impl.<Color>create("  " + ip.present(item, 1, true)));
+		}
+		result.add(IColoredString.Impl.<Color>create(msgs.isThatOkayWithYou()));
+		return result;
 	}
 
 }

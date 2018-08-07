@@ -20,6 +20,11 @@ import squidpony.panel.IColoredString;
  */
 public class MenuShortcutsHelper {
 
+	public /* @Nullable */ Color focusedFontColor;
+
+	// Having null is not equivalent to having white
+	// when resetting colors of button becoming not focused in TextMenu
+	public /* @Nullable */ Color fontColor;
 	/**
 	 * A map from indexes of buttons (as
 	 * {@link #contributeShortcut(IColoredString, int)}'s second argument) to the
@@ -27,16 +32,11 @@ public class MenuShortcutsHelper {
 	 * {@link #contributeShortcut(IColoredString, int)}'s first argument), or null.
 	 */
 	public /* @Nullable */ Map<Integer, Character> predefinedShortcuts;
-
 	/**
 	 * The color to use to highlight shortcuts of buttons. Or {@code null} to
 	 * disable shortcuts.
 	 */
 	public /* @Nullable */ Color shortcutCharacterColor;
-	public /* @Nullable */ Color focusedFontColor;
-	// Having null is not equivalent to having white
-	// when resetting colors of button becoming not focused in TextMenu
-	public /* @Nullable */ Color fontColor;
 
 	protected final boolean verticalMenu;
 
@@ -68,14 +68,25 @@ public class MenuShortcutsHelper {
 	public static final boolean VIM_SHORTCUTS = true;
 
 	/**
+	 * Helper for a vertical menu.
+	 * 
 	 * @param nbb
 	 *            The number of buttons
 	 */
 	public MenuShortcutsHelper(HColorCenter<Color> hcc) {
+		this(hcc, true);
+	}
+
+	/**
+	 * @param nbb
+	 *            The number of buttons
+	 * @param vertical
+	 */
+	public MenuShortcutsHelper(HColorCenter<Color> hcc, boolean vertical) {
 		this.shortcutCharacterColor = hcc.getShortcutColor();
 		this.focusedFontColor = hcc.getFocusColor();
 		this.fontColor = hcc.getWhite();
-		this.verticalMenu = true;
+		this.verticalMenu = vertical;
 	}
 
 	public void addDoNotBind(int idx) {
@@ -271,6 +282,10 @@ public class MenuShortcutsHelper {
 		return focusIndex;
 	}
 
+	public boolean isVertical() {
+		return verticalMenu;
+	}
+
 	/**
 	 * @param ics
 	 *            Text set when building {@code this}
@@ -310,11 +325,12 @@ public class MenuShortcutsHelper {
 	 *            The number of buttons if known
 	 * @param idx
 	 */
-	public void setFocusedIndex(int nbb, int idx) {
+	public MenuShortcutsHelper setFocusedIndex(int nbb, int idx) {
 		if ((nbb == -1) || (0 <= idx && idx < nbb))
 			this.focusIndex = idx;
 		else
 			assert false;
+		return this;
 	}
 
 	protected boolean canBeShortcut(char c, boolean checkUnbindable) {
