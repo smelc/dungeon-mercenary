@@ -2,6 +2,7 @@ package com.hgames.gdx.closed.widget;
 
 import java.util.List;
 
+import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Input.Keys;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.Texture;
@@ -137,7 +138,8 @@ public abstract class TextMenu extends Table implements Disposable, HPanel {
 		}
 		// doesn't hold at absurd small sizes
 		// assert tight || consumedHeight <= height;
-		setSize(tight ? getPrefWidth() : sty.width, tight ? consumedHeight : sty.height);
+		setSize(tight || sty.ignoresWidth() ? getPrefWidth() : sty.width,
+				tight || sty.ignoresHeight() ? consumedHeight : sty.height);
 		if (DEBUG)
 			setDebug(true);
 
@@ -172,6 +174,11 @@ public abstract class TextMenu extends Table implements Disposable, HPanel {
 					return handleDirection(UIUtil.YMoveKind.PAGE_UP);
 				else if (keycode == Keys.PAGE_DOWN)
 					return handleDirection(UIUtil.YMoveKind.PAGE_DOWN);
+				else if (keycode == Keys.TAB)
+					return handleDirection(
+							Gdx.input.isKeyPressed(Keys.SHIFT_LEFT) || Gdx.input.isKeyPressed(Keys.SHIFT_RIGHT)
+									? UIUtil.YMoveKind.UP
+									: UIUtil.YMoveKind.DOWN);
 				else if (keycode == Keys.ENTER && 0 <= shortcutsHelper.getFocusedIdx()) {
 					selectedButton(shortcutsHelper.getFocusedIdx());
 					return true;
@@ -262,6 +269,11 @@ public abstract class TextMenu extends Table implements Disposable, HPanel {
 	}
 
 	@Override
+	public final Actor getKeyboardFocus() {
+		return this;
+	}
+
+	@Override
 	public ScrollPane getScrollPane() {
 		return null;
 	}
@@ -316,9 +328,9 @@ public abstract class TextMenu extends Table implements Disposable, HPanel {
 		/**
 		 * @param font
 		 * @param width
-		 *            Ignored for tight menus
+		 *            Ignored for tight menus or if negative
 		 * @param height
-		 *            Ignored for tight menus
+		 *            Ignored for tight menus or if negative
 		 * @param tight
 		 */
 		public TextMenuStyle(BitmapFont font, float width, float height, boolean tight) {
@@ -326,6 +338,14 @@ public abstract class TextMenu extends Table implements Disposable, HPanel {
 			this.width = width;
 			this.height = height;
 			this.tight = tight;
+		}
+
+		protected boolean ignoresHeight() {
+			return height < 0;
+		}
+
+		protected boolean ignoresWidth() {
+			return width < 0;
 		}
 
 	}
