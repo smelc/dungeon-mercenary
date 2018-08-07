@@ -6,7 +6,6 @@ import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.scenes.scene2d.Actor;
 import com.badlogic.gdx.scenes.scene2d.ui.Cell;
-import com.badlogic.gdx.scenes.scene2d.ui.ScrollPane;
 import com.badlogic.gdx.scenes.scene2d.ui.Table;
 import com.badlogic.gdx.utils.Align;
 import com.hgames.core.SerifFontUser;
@@ -52,7 +51,7 @@ public abstract class TextAndChoicesPanel extends Table implements HPanel {
 			List<? extends IColoredString<Color>> buttons, MenuShortcutsHelper shelper) {
 		setDebug(true);
 		assert !shelper.isVertical();
-		this.panelKind = PanelKind.OTHER;
+		this.panelKind = PanelKind.INGAME;
 
 		/* The text */
 		final boolean wrap = true;
@@ -114,16 +113,6 @@ public abstract class TextAndChoicesPanel extends Table implements HPanel {
 	@Override
 	public final PanelKind getPanelKind() {
 		return panelKind;
-	}
-
-	@Override
-	public final ScrollPane getScrollPane() {
-		return null;
-	}
-
-	@Override
-	public final boolean isActing() {
-		return false;
 	}
 
 	@Override

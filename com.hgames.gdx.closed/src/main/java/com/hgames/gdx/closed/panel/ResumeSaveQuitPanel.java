@@ -35,7 +35,7 @@ public final class ResumeSaveQuitPanel extends TextMenu {
 
 	@Override
 	public PanelKind getPanelKind() {
-		return PanelKind.OTHER_NO_INNER_MARGIN;
+		return PanelKind.FULLSCREEN;
 	}
 
 	@Override

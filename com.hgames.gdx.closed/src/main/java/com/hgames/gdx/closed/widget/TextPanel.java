@@ -7,7 +7,6 @@ import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.scenes.scene2d.Actor;
 import com.badlogic.gdx.scenes.scene2d.ui.Label;
-import com.badlogic.gdx.scenes.scene2d.ui.ScrollPane;
 import com.hgames.core.Global;
 import com.hgames.gdx.closed.panel.HPanel;
 import com.hgames.rhogue.Tags;
@@ -51,16 +50,6 @@ public class TextPanel extends Label implements HPanel {
 	@Override
 	public PanelKind getPanelKind() {
 		return panelKind;
-	}
-
-	@Override
-	public ScrollPane getScrollPane() {
-		return null;
-	}
-
-	@Override
-	public boolean isActing() {
-		return false;
 	}
 
 	@Override

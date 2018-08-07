@@ -172,7 +172,7 @@ public abstract class AbstractMenuScreen<I extends ILevelIdentifier> extends Abs
 				helper) {
 			@Override
 			public PanelKind getPanelKind() {
-				return PanelKind.OTHER_NO_INNER_MARGIN;
+				return PanelKind.FULLSCREEN;
 			}
 
 			@Override

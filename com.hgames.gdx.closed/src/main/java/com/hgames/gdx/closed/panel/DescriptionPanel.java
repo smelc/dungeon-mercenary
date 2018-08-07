@@ -17,7 +17,7 @@ import squidpony.panel.IColoredString;
 public class DescriptionPanel extends TextPanel {
 
 	public DescriptionPanel(final GDXGame<?> game, List<IColoredString<Color>> desc) {
-		super(game.getSerifFont(SerifFontUser.TEXT_PANEL), desc, PanelKind.OTHER, true);
+		super(game.getSerifFont(SerifFontUser.TEXT_PANEL), desc, PanelKind.INGAME, true);
 		// (MENU-LOSS) ScrollPane handling
 	}
 

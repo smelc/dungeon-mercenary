@@ -1,7 +1,6 @@
 package com.hgames.gdx.closed.panel;
 
 import com.badlogic.gdx.scenes.scene2d.Actor;
-import com.badlogic.gdx.scenes.scene2d.ui.ScrollPane;
 import com.hgames.core.Utils;
 
 /**
@@ -23,13 +22,6 @@ public interface HPanel {
 	 */
 	public PanelKind getPanelKind();
 
-	/** @return The top-level {@link ScrollPane} or null if none. */
-	// TODO Delete this method
-	public ScrollPane getScrollPane();
-
-	// TODO Delete this method
-	public boolean isActing();
-
 	/**
 	 * return true if this menu is meant to capture events, besides usual panel
 	 * events (hjkl, arrows, and mouse for scrollbars).
@@ -42,40 +34,30 @@ public interface HPanel {
 	 * @author smelC
 	 */
 	public static enum PanelKind {
-		/** The kind identifying {@link InventoryPanel} */
-		INVENTORY,
 		/** The kind identifying {@link CastPanel} */
 		CAST,
 		/** The kind identifying {@link DropPanel} */
 		DROP,
+		FULLSCREEN,
 		/** The kind identifying the help panel */
 		HELP,
-		/** The kind identifying {@link QuaffPanel} */
-		QUAFF,
-		/** The kind identifying {@link ThrowPanel} */
-		THROW,
-		/**
-		 * To use if none of the others fit. It's the standard for panels displayed
-		 * fullscreen.
-		 */
-		OTHER_NO_INNER_MARGIN,
-		/**
-		 * To use if none of the others fit. It's the standard for panels displayed on
-		 * top of the map
-		 */
-		OTHER;
+		INGAME,
+		/** The kind identifying {@link InventoryPanel} */
+		INVENTORY, /** The kind identifying {@link QuaffPanel} */
+		QUAFF, /** The kind identifying {@link ThrowPanel} */
+		THROW;
 
 		public boolean shouldDrawInnerMargins() {
 			switch (this) {
 			case HELP:
-			case OTHER_NO_INNER_MARGIN:
+			case FULLSCREEN:
 				return false;
 			case CAST:
 			case DROP:
 			case INVENTORY:
 			case THROW:
 			case QUAFF:
-			case OTHER:
+			case INGAME:
 				return true;
 			}
 			throw Utils.newUnmatchedISE(this);

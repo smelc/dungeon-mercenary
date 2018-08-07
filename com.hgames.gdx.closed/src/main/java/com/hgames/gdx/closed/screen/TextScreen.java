@@ -61,7 +61,7 @@ public abstract class TextScreen<I extends ILevelIdentifier> extends AbstractScr
 		final HAssetManager assetManager = getAssetManager();
 		final int cellSize = getCellSize();
 		final BitmapFont font = assetManager.getSerifFont(cellSize, false);
-		panel = new TextPanel(font, text, PanelKind.OTHER_NO_INNER_MARGIN, true);
+		panel = new TextPanel(font, text, PanelKind.FULLSCREEN, true);
 		/* Width must be set, because wrapping is ON */
 		panel.setWidth(sizeManager.screenWidth);
 

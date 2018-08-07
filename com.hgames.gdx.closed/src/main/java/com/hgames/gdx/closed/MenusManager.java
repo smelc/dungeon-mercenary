@@ -180,7 +180,7 @@ public class MenusManager<I extends ILevelIdentifier> implements IGameMenusManag
 	 * @return Whether a menu could be acting now.
 	 */
 	public boolean isActing() {
-		return (panel != null && panel.isActing()) || hint != null;
+		return hint != null;
 	}
 
 	public boolean isHelpMenuOpen() {
@@ -459,7 +459,7 @@ public class MenusManager<I extends ILevelIdentifier> implements IGameMenusManag
 			lines.add(line);
 		}
 
-		final TextPanel tp = new TextPanel(game.getSerifFont(SerifFontUser.TEXT_PANEL), lines, PanelKind.OTHER, false);
+		final TextPanel tp = new TextPanel(game.getSerifFont(SerifFontUser.TEXT_PANEL), lines, PanelKind.INGAME, false);
 
 		showFadingPanel(tp, getPanelYPosition().opposite());
 	}
@@ -547,8 +547,8 @@ public class MenusManager<I extends ILevelIdentifier> implements IGameMenusManag
 			case CAST:
 			case DROP:
 			case HELP:
-			case OTHER:
-			case OTHER_NO_INNER_MARGIN:
+			case INGAME:
+			case FULLSCREEN:
 			case QUAFF:
 			case THROW:
 				borderer.setBackground(game.gameScreen.getAssetManager().getButtonNinePatch(NinePatchFlavor.VANILLA));
@@ -909,8 +909,6 @@ public class MenusManager<I extends ILevelIdentifier> implements IGameMenusManag
 		/** @return The actor added to the stage */
 		public Actor getStageActor();
 
-		public boolean isActing();
-
 		public boolean isInputCapturing();
 
 		/**
@@ -964,11 +962,6 @@ public class MenusManager<I extends ILevelIdentifier> implements IGameMenusManag
 			@Override
 			public Actor getStageActor() {
 				return stageActor;
-			}
-
-			@Override
-			public boolean isActing() {
-				return delegate.isActing();
 			}
 
 			@Override

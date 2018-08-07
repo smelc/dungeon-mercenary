@@ -12,7 +12,6 @@ import com.badlogic.gdx.scenes.scene2d.Actor;
 import com.badlogic.gdx.scenes.scene2d.InputEvent;
 import com.badlogic.gdx.scenes.scene2d.InputListener;
 import com.badlogic.gdx.scenes.scene2d.ui.Cell;
-import com.badlogic.gdx.scenes.scene2d.ui.ScrollPane;
 import com.badlogic.gdx.scenes.scene2d.ui.Table;
 import com.badlogic.gdx.scenes.scene2d.ui.TextButton;
 import com.badlogic.gdx.scenes.scene2d.ui.TextButton.TextButtonStyle;
@@ -274,18 +273,8 @@ public abstract class TextMenu extends Table implements Disposable, HPanel {
 		return this;
 	}
 
-	@Override
-	public ScrollPane getScrollPane() {
-		return null;
-	}
-
 	public MenuShortcutsHelper getShortcutsHelper() {
 		return shortcutsHelper;
-	}
-
-	@Override
-	public boolean isActing() {
-		return false;
 	}
 
 	@Override
@@ -301,14 +290,14 @@ public abstract class TextMenu extends Table implements Disposable, HPanel {
 	private static /* @Nullable */ int[] getAlignments(PanelKind pkind, int nbb) {
 		switch (pkind) {
 		case HELP:
-		case OTHER_NO_INNER_MARGIN:
+		case FULLSCREEN:
 		case INVENTORY:
 			return null;
 		case CAST:
 		case DROP:
 		case QUAFF:
 		case THROW:
-		case OTHER:
+		case INGAME:
 			if (1 <= nbb) {
 				/* Align header to left */
 				final int[] result = { Align.left };

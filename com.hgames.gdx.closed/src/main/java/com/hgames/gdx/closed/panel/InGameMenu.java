@@ -64,12 +64,7 @@ public abstract class InGameMenu<I extends ILevelIdentifier> extends TextMenu {
 	@Override
 	/* Default implementation */
 	public PanelKind getPanelKind() {
-		return PanelKind.OTHER;
-	}
-
-	@Override
-	public final boolean isActing() {
-		return false;
+		return PanelKind.INGAME;
 	}
 
 	@Override
@@ -86,14 +81,14 @@ public abstract class InGameMenu<I extends ILevelIdentifier> extends TextMenu {
 		case HELP:
 		case INVENTORY:
 			return hcc.getInventoryBackgroundColor();
-		case OTHER_NO_INNER_MARGIN:
+		case FULLSCREEN:
 			Global.errLog(Tags.MENUS, "Unexpected state in " + getClass().getSimpleName() + " in getBackgroundColor");
 			return hcc.getBlack();
 		case CAST:
 		case DROP:
 		case QUAFF:
 		case THROW:
-		case OTHER:
+		case INGAME:
 			return hcc.getActionPanelBackgroundColor();
 		}
 		throw Utils.newUnmatchedISE(getPanelKind());
@@ -104,14 +99,14 @@ public abstract class InGameMenu<I extends ILevelIdentifier> extends TextMenu {
 		case INVENTORY:
 			return hcc.getInventoryBorderColor();
 		case HELP:
-		case OTHER_NO_INNER_MARGIN:
+		case FULLSCREEN:
 			Global.errLog(Tags.MENUS, "Unexpected state in " + getClass().getSimpleName() + " in getBorderColor");
 			return null;
 		case CAST:
 		case DROP:
 		case QUAFF:
 		case THROW:
-		case OTHER:
+		case INGAME:
 			return hcc.getActionPanelBorderColor();
 		}
 		throw Utils.newUnmatchedISE(getPanelKind());
