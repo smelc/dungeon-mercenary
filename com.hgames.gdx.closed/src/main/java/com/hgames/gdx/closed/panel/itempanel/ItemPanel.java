@@ -31,6 +31,7 @@ import com.hgames.rhogue.level.ILevelIdentifier;
 
 import squidpony.ColoredStringList;
 import squidpony.panel.IColoredString;
+import squidpony.squidgrid.Direction;
 
 /**
  * @author smelC
@@ -228,7 +229,7 @@ public abstract class ItemPanel<I extends ILevelIdentifier, T extends Item, U ex
 			@Override
 			public void run() {
 				final ItemPanel<I, T, U> fresh = ItemPanel.this.recreate();
-				game.getMenusManager().openMenuAtMapTopWhat(fresh, true, false);
+				game.getMenusManager().openPanelAtMapWhat(fresh, true, Direction.UP_RIGHT);
 			}
 		};
 		DescriptionPanel.openWarning(game, dp);

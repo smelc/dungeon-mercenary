@@ -25,6 +25,7 @@ import com.hgames.rhogue.level.ILevelIdentifier;
 
 import squidpony.ColoredStringList;
 import squidpony.panel.IColoredString;
+import squidpony.squidgrid.Direction;
 
 /**
  * Panel which, given a runic, lists the runics to which this runic can be
@@ -151,8 +152,8 @@ public class TransmuteSecondPanel<I extends ILevelIdentifier> extends StuffPanel
 
 	private void openPrevious(boolean leftOrRight) {
 		final MenusManager<I> mm = game.getMenusManager();
-		mm.openMenuAtMapTopWhat(
+		mm.openPanelAtMapWhat(
 				TransmuteFirstPanel.create(game, player, forge, ForgePanel.getTransmutableRunics(player)), true,
-				leftOrRight);
+				leftOrRight ? Direction.UP_LEFT : Direction.UP_RIGHT);
 	}
 }

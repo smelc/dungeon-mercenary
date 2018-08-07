@@ -24,6 +24,7 @@ import com.hgames.rhogue.level.ILevelIdentifier;
 
 import squidpony.ColoredStringList;
 import squidpony.panel.IColoredString;
+import squidpony.squidgrid.Direction;
 
 /**
  * Panel that presents all runics of the inventory that can be transmuted.
@@ -128,6 +129,6 @@ public final class TransmuteFirstPanel<I extends ILevelIdentifier> extends Stuff
 
 		final TransmuteSecondPanel<I> tsp = TransmuteSecondPanel.create(game, player, forge, toTransmute);
 
-		mm.openMenuAtMapTopWhat(tsp, true, true);
+		mm.openPanelAtMapWhat(tsp, true, Direction.UP_LEFT);
 	}
 }

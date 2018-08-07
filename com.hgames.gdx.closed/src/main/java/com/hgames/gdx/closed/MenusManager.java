@@ -60,7 +60,6 @@ import com.hgames.gdx.closed.panel.DropPanel;
 import com.hgames.gdx.closed.panel.ForgePanel;
 import com.hgames.gdx.closed.panel.HPanel;
 import com.hgames.gdx.closed.panel.HPanel.PanelKind;
-import com.hgames.gdx.closed.panel.InGameMenu;
 import com.hgames.gdx.closed.panel.InventoryPanel;
 import com.hgames.gdx.closed.panel.QuaffPanel;
 import com.hgames.gdx.closed.panel.ResumeSaveQuitPanel;
@@ -217,11 +216,6 @@ public class MenusManager<I extends ILevelIdentifier> implements IGameMenusManag
 		throw Utils.newUnmatchedISE(tp);
 	}
 
-	public <T extends Actor & HPanel> PanelWrapper<T> layoutPanelAtMapWhat0(T bp, boolean takeFocus,
-			/* @Nullable */ Direction layout) {
-		return layoutPanelAtMapWhat1(bp, takeFocus, layout, /* whatever */ false);
-	}
-
 	@Override
 	public void openAltarMenu(IAnimate player, Altar altar) {
 		if (!altar.isActive()) {
@@ -231,7 +225,7 @@ public class MenusManager<I extends ILevelIdentifier> implements IGameMenusManag
 		}
 
 		clearPanel(true);
-		layoutPanelAtMapWhat1(AltarPanel.create(game, player, altar), true, null, true);
+		openPanelAtMapWhat0(AltarPanel.create(game, player, altar), true, Direction.UP_LEFT);
 	}
 
 	@Override
@@ -239,20 +233,20 @@ public class MenusManager<I extends ILevelIdentifier> implements IGameMenusManag
 		clearPanel(true);
 		final TextAndChoicesPanel yesOrNo = new DiveIntoTheDepthsQuestionPanel(game, getTextAndChoicesPanelWidth(),
 				animate, jumpingDir);
-		layoutPanelAtMapWhat0(yesOrNo, true, Direction.NONE);
+		openPanelAtMapWhat0(yesOrNo, true, Direction.NONE);
 	}
 
 	@Override
 	public void openFirstRunicsMenu(IAnimate player, IRunic toPut, boolean inventoryPanelRoot) {
 		clearPanel(true);
 
-		layoutPanelAtMapWhat1(AddRunicPanel.create(game, player, toPut, inventoryPanelRoot), true, null, true);
+		openPanelAtMapWhat0(AddRunicPanel.create(game, player, toPut, inventoryPanelRoot), true, Direction.UP_LEFT);
 	}
 
 	@Override
 	public void openForgeMenu(IAnimate player, Forge forge) {
 		clearPanel(true);
-		layoutPanelAtMapWhat1(ForgePanel.create(game, player, forge), true, null, true);
+		openPanelAtMapWhat0(ForgePanel.create(game, player, forge), true, Direction.UP_LEFT);
 	}
 
 	public void openHelpTextPanel() {
@@ -333,12 +327,12 @@ public class MenusManager<I extends ILevelIdentifier> implements IGameMenusManag
 	public void openItemActionPanel(IAnimate player, Item item, boolean inventoryPanelRoot) {
 		clearPanel(true);
 		final ItemPanel<?, ?, ?> itemPanel = createItemPanel(player, item, inventoryPanelRoot);
-		openMenuAtMapTopWhat(itemPanel, /* take focus */ true, /* right */ false);
+		openPanelAtMapWhat(itemPanel, /* take focus */ true, Direction.UP_RIGHT);
 	}
 
-	public void openMenuAtMapTopWhat(InGameMenu<?> bp, boolean takeFocus, boolean left) {
+	public <T extends Actor & HPanel> void openPanelAtMapWhat(T bp, boolean takeFocus, Direction layout) {
 		clearPanel(true);
-		layoutPanelAtMapWhat1(bp, takeFocus, null, left);
+		openPanelAtMapWhat0(bp, takeFocus, layout);
 	}
 
 	@Override
@@ -346,7 +340,7 @@ public class MenusManager<I extends ILevelIdentifier> implements IGameMenusManag
 		clearPanel(true);
 		final TextAndChoicesPanel ok = new OKPanel(game, getTextAndChoicesPanelWidth(),
 				game.getColorCenter().translate(text));
-		layoutPanelAtMapWhat0(ok, true, Direction.NONE);
+		openPanelAtMapWhat0(ok, true, Direction.NONE);
 	}
 
 	@Override
@@ -371,13 +365,15 @@ public class MenusManager<I extends ILevelIdentifier> implements IGameMenusManag
 	public void openSecondRunicsMenu(IAnimate player, ItemWithRunics item, IRunic toPut, boolean inventoryPanelRoot) {
 		clearPanel(true);
 
-		layoutPanelAtMapWhat1(ChooseBoostRunicDestinationPanel.create(game, player, item, toPut, inventoryPanelRoot),
-				true, null, true);
+		openPanelAtMapWhat0(ChooseBoostRunicDestinationPanel.create(game, player, item, toPut, inventoryPanelRoot),
+				true, Direction.UP_LEFT);
 	}
 
 	public void openTextPanel(TextPanel tp, boolean takeFocus) {
 		clearPanel(true);
-		layoutPanelAtMapWhat(tp, takeFocus, Direction.NONE);
+		Direction layout = Direction.NONE;
+		assert layout != null;
+		openPanelAtMapWhat0(tp, takeFocus, layout);
 	}
 
 	@Override
@@ -385,16 +381,16 @@ public class MenusManager<I extends ILevelIdentifier> implements IGameMenusManag
 		clearPanel(true);
 		switch (tp) {
 		case CAST:
-			layoutPanelAtMapWhat1(CastPanel.create(game, player), true, null, true);
+			openPanelAtMapWhat0(CastPanel.create(game, player), true, Direction.UP_LEFT);
 			return;
 		case DROP:
-			layoutPanelAtMapWhat1(DropPanel.create(game, player), true, null, true);
+			openPanelAtMapWhat0(DropPanel.create(game, player), true, Direction.UP_LEFT);
 			return;
 		case QUAFF:
-			layoutPanelAtMapWhat1(QuaffPanel.create(game, player), true, null, true);
+			openPanelAtMapWhat0(QuaffPanel.create(game, player), true, Direction.UP_LEFT);
 			return;
 		case THROW:
-			layoutPanelAtMapWhat1(ThrowPanel.create(game, player), true, null, true);
+			openPanelAtMapWhat0(ThrowPanel.create(game, player), true, Direction.UP_LEFT);
 			return;
 		case INVENTORY:
 			final IInventory inventory = player.getInventory();
@@ -421,7 +417,7 @@ public class MenusManager<I extends ILevelIdentifier> implements IGameMenusManag
 			 * included) We do not check the y coordinate, as we scroll if the inventory is
 			 * too high.
 			 */
-			layoutPanelAtMapWhat1(inventoryPanel, true, null, true);
+			openPanelAtMapWhat0(inventoryPanel, true, Direction.UP_LEFT);
 			return;
 		}
 		throw Utils.newUnmatchedISE(tp);
@@ -430,21 +426,21 @@ public class MenusManager<I extends ILevelIdentifier> implements IGameMenusManag
 	@Override
 	public void openUnequipMenu(IAnimate ae, Item i) {
 		clearPanel(true);
-		layoutPanelAtMapWhat1(UnequipPanel.create(game, ae, i), true, null, true);
+		openPanelAtMapWhat0(UnequipPanel.create(game, ae, i), true, Direction.UP_LEFT);
 	}
 
 	@Override
 	public void openUnequipStatement(IAnimate ae, List<ItemWithRunics> toUnequip, /* @Nullable */ ItemWithRunics item) {
 		clearPanel(true);
 		final TextAndChoicesPanel bp = new UnequipNeedPanel(game, getTextAndChoicesPanelWidth(), ae, toUnequip, item);
-		layoutPanelAtMapWhat0(bp, true, Direction.NONE);
+		openPanelAtMapWhat0(bp, true, Direction.NONE);
 	}
 
 	@Override
 	public void openYouCannotDiveIntoDepthsNotification() {
 		clearPanel(true);
 		final TextAndChoicesPanel yesOrNo = new YouCannotDiveIntoTheDepthsPanel(game, getTextAndChoicesPanelWidth());
-		layoutPanelAtMapWhat0(yesOrNo, true, Direction.NONE);
+		openPanelAtMapWhat0(yesOrNo, true, Direction.NONE);
 	}
 
 	@Override
@@ -534,21 +530,10 @@ public class MenusManager<I extends ILevelIdentifier> implements IGameMenusManag
 		game.requestRendering();
 	}
 
-	protected PanelWrapper<TextPanel> layoutPanelAtMapWhat(TextPanel tp, boolean takeFocus, Direction layout) {
-		assert layout != null;
-		return layoutPanelAtMapWhat0(tp, takeFocus, layout);
-	}
-
-	/**
-	 * @param bp
-	 * @param takeFocus
-	 * @param layout
-	 *            Used if not null
-	 * @param left
-	 *            Used if layout is null
-	 */
-	protected <T extends Actor & HPanel> PanelWrapper<T> layoutPanelAtMapWhat1(T bp, boolean takeFocus,
-			/* @Nullable */ Direction layout, boolean left) {
+	protected <T extends Actor & HPanel> PanelWrapper<T> openPanelAtMapWhat0(T bp, boolean takeFocus,
+			Direction layout_) {
+		assert layout_ != null;
+		final Direction layout = layout_ == null ? Direction.NONE : layout_;
 		final SizeManager szm = game.getSizeManager();
 
 		/* Install border. */
@@ -616,10 +601,7 @@ public class MenusManager<I extends ILevelIdentifier> implements IGameMenusManag
 				game.stage.setScrollFocus(scroller);
 		}
 
-		if (layout == null)
-			setPositionAtTopWhat(stageActor, left);
-		else
-			setPosition(stageActor, layout);
+		setPosition(stageActor, layout);
 
 		if (scroller != null) {
 			/* Show a hint that the panel is scrollable */
@@ -718,8 +700,9 @@ public class MenusManager<I extends ILevelIdentifier> implements IGameMenusManag
 					game.stage.getActors().removeValue(tp, true);
 			}
 		})));
+		assert layout != null;
 
-		final PanelWrapper<TextPanel> result = layoutPanelAtMapWhat(tp, false, layout);
+		final PanelWrapper<TextPanel> result = openPanelAtMapWhat0(tp, false, layout);
 		result.getStageActor().addAction(fadeout);
 		return result;
 	}

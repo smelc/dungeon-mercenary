@@ -35,6 +35,7 @@ import com.hgames.rhogue.Tags;
 import com.hgames.rhogue.level.ILevelIdentifier;
 
 import squidpony.panel.IColoredString;
+import squidpony.squidgrid.Direction;
 
 /**
  * The UI part of the altar solver. It does quite a lot of stuff, because there
@@ -209,7 +210,7 @@ public class GDXAltarSolver<I extends ILevelIdentifier> extends StuffSolver<I, C
 
 				final MenusManager<?> mm = game.getMenusManager();
 				mm.closeAnyMenu();
-				mm.openMenuAtMapTopWhat(cbp, true, false);
+				mm.openPanelAtMapWhat(cbp, true, Direction.UP_RIGHT);
 
 				return;
 			}
@@ -283,7 +284,7 @@ public class GDXAltarSolver<I extends ILevelIdentifier> extends StuffSolver<I, C
 
 			final MenusManager<?> mm = game.getMenusManager();
 			mm.closeAnyMenu();
-			mm.openMenuAtMapTopWhat(cpb, true, false);
+			mm.openPanelAtMapWhat(cpb, true, Direction.UP_RIGHT);
 		}
 
 		private void solve2(T iwr, RunicKind runicKind) {

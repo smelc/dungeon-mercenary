@@ -825,7 +825,7 @@ public class GameInputProcessor<I extends ILevelIdentifier> implements InputProc
 						game.getExtras().resolvePathChoosingMode();
 				}
 			};
-			game.getMenusManager().layoutPanelAtMapWhat0(panel, true, Direction.NONE);
+			game.getMenusManager().openPanelAtMapWhat(panel, true, Direction.NONE);
 		} else {
 			game.getExtras().resolvePathChoosingMode();
 		}

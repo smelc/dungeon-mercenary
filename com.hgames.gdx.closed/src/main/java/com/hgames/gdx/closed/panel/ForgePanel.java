@@ -28,6 +28,7 @@ import com.hgames.rhogue.level.ILevelIdentifier;
 
 import squidpony.ColoredStringList;
 import squidpony.panel.IColoredString;
+import squidpony.squidgrid.Direction;
 
 /**
  * @author smelC
@@ -153,7 +154,7 @@ public final class ForgePanel<I extends ILevelIdentifier> extends StuffPanel<I> 
 			 * Open new panel, on the right (to be close to inventory, to see the runic
 			 * popup animation better)
 			 */
-			mm.openMenuAtMapTopWhat(sp, true, false);
+			mm.openPanelAtMapWhat(sp, true, Direction.UP_RIGHT);
 		}
 	}
 
@@ -183,7 +184,7 @@ public final class ForgePanel<I extends ILevelIdentifier> extends StuffPanel<I> 
 			 * Open new panel, on the right (to be close to inventory, to see the runic
 			 * popup animation better)
 			 */
-			mm.openMenuAtMapTopWhat(sp, true, false);
+			mm.openPanelAtMapWhat(sp, true, Direction.UP_RIGHT);
 		}
 	}
 
