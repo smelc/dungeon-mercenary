@@ -540,20 +540,8 @@ public class MenusManager<I extends ILevelIdentifier> implements IGameMenusManag
 		final Table borderer;
 		if (bp.needsBorder()) {
 			borderer = new Table();
-			switch (bp.getPanelKind()) {
-			case INVENTORY:
-				borderer.setBackground(game.gameScreen.getAssetManager().getButtonNinePatch(NinePatchFlavor.INVENTORY));
-				break;
-			case CAST:
-			case DROP:
-			case HELP:
-			case INGAME:
-			case FULLSCREEN:
-			case QUAFF:
-			case THROW:
-				borderer.setBackground(game.gameScreen.getAssetManager().getButtonNinePatch(NinePatchFlavor.VANILLA));
-				break;
-			}
+			final NinePatchFlavor ninePatchFlavor = bp.getPanelKind().getNinePatchFlavor();
+			borderer.setBackground(game.gameScreen.getAssetManager().getButtonNinePatch(ninePatchFlavor));
 			borderer.add(bp);
 			// final int offset = HAssetManager.NPD_OFFSET;
 			final int borderSize = HAssetManager.NPD_BORDER_SIZE;

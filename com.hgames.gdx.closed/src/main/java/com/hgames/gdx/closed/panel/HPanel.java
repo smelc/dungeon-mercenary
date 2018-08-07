@@ -2,6 +2,7 @@ package com.hgames.gdx.closed.panel;
 
 import com.badlogic.gdx.scenes.scene2d.Actor;
 import com.hgames.core.Utils;
+import com.hgames.gdx.closed.assets.HAssetManager.NinePatchFlavor;
 
 /**
  * @author smelC
@@ -46,6 +47,22 @@ public interface HPanel {
 		INVENTORY, /** The kind identifying {@link QuaffPanel} */
 		QUAFF, /** The kind identifying {@link ThrowPanel} */
 		THROW;
+
+		public NinePatchFlavor getNinePatchFlavor() {
+			switch (this) {
+			case INVENTORY:
+				return NinePatchFlavor.INVENTORY;
+			case CAST:
+			case DROP:
+			case HELP:
+			case INGAME:
+			case FULLSCREEN:
+			case QUAFF:
+			case THROW:
+				return NinePatchFlavor.VANILLA;
+			}
+			throw Utils.newUnmatchedISE(this);
+		}
 
 		public boolean shouldDrawInnerMargins() {
 			switch (this) {
