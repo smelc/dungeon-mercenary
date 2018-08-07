@@ -99,17 +99,127 @@ import squidpony.squidmath.Coord;
  */
 public class MenusManager<I extends ILevelIdentifier> implements IGameMenusManager, AchievementsRecordingHandler {
 
-	protected final GDXGame<I> game;
-
 	public Boolean rootPanelIsTemporaryInventory;
 
 	/** The menu being displayed now, if any. */
 	PanelWrapper<?> panel = null;
 
+	protected final GDXGame<I> game;
+
 	private /* @Nullable */ Actor hint;
 
 	MenusManager(GDXGame<I> game) {
 		this.game = game;
+	}
+
+	public void act() {
+		if (panel == null)
+			return;
+	}
+
+	@Override
+	public void closeAltarMenu() {
+		clearPanel(false);
+	}
+
+	@Override
+	public boolean closeAnyMenu() {
+		return clearPanel(false);
+	}
+
+	@Override
+	public void closeFirstRunicsMenu() {
+		clearPanel(false);
+	}
+
+	@Override
+	public void closeForgeMenu() {
+		clearPanel(false);
+	}
+
+	public void closeHelpTextPanel() {
+		clearPanel(false);
+	}
+
+	public void closeResumeSaveQuitMenu() {
+		clearPanel(false);
+	}
+
+	@Override
+	public void closeSecondRunicsMenu() {
+		clearPanel(false);
+	}
+
+	@Override
+	public void closeToggableMenu(ToggableMenu tp) {
+		clearPanel(false);
+	}
+
+	@Override
+	public void closeUnequipMenu() {
+		clearPanel(false);
+	}
+
+	/**
+	 * @return The coord shown by the actual explore panel, if any.
+	 */
+	public /* @Nullable */ Coord getExploredCoordinate() {
+		if (panel == null)
+			return null;
+		if (!(panel instanceof ExplorePanel))
+			return null;
+		final ExplorePanel ep = (ExplorePanel) panel;
+		return ep.getWhere();
+	}
+
+	public float getTextAndChoicesPanelWidth() {
+		final float full = game.getSizeManager().mapMaximumVisibleHorizontalPixels;
+		return (full / 3) * 2;
+	}
+
+	/**
+	 * @return Whether a menu could be acting now.
+	 */
+	public boolean isActing() {
+		return (panel != null && panel.isActing()) || hint != null;
+	}
+
+	public boolean isHelpMenuOpen() {
+		return panel != null && panel.getPanelKind() == PanelKind.HELP;
+	}
+
+	@Override
+	public boolean isSomeCapturingMenuOpen() {
+		return isSomeMenuOpen() && panel.isInputCapturing();
+	}
+
+	@Override
+	public boolean isSomeMenuOpen() {
+		return panel != null;
+	}
+
+	@Override
+	public boolean isToggableMenuOpen(ToggableMenu tp) {
+		if (panel == null)
+			return false;
+		switch (tp) {
+		case CAST:
+			return panel.getPanelKind() == PanelKind.CAST;
+		case DROP:
+			return panel.getPanelKind() == PanelKind.DROP;
+		case INVENTORY:
+			return panel.getPanelKind() == PanelKind.INVENTORY;
+		case QUAFF:
+			return panel.getPanelKind() == PanelKind.QUAFF;
+		case THROW:
+			return panel.getPanelKind() == PanelKind.THROW;
+		}
+		throw Utils.newUnmatchedISE(tp);
+	}
+
+	public <T extends Actor & HPanel> PanelWrapper<T> layoutPanelAtMapWhat0(T bp, boolean takeFocus,
+			/* @Nullable */ Direction layout) {
+		return layoutPanelAtMapWhat1(bp, takeFocus, layout, /* whatever */ false);
 	}
 
 	@Override
@@ -122,6 +232,21 @@ public class MenusManager<I extends ILevelIdentifier> implements IGameMenusManag
 
 		clearPanel(true);
 		layoutPanelAtMapWhat1(AltarPanel.create(game, player, altar), true, null, true);
+	}
+
+	@Override
+	public void openDiveIntoDepthsQuestion(IAnimate animate, Direction jumpingDir) {
+		clearPanel(true);
+		final TextAndChoicesPanel yesOrNo = new DiveIntoTheDepthsQuestionPanel(game, getTextAndChoicesPanelWidth(),
+				animate, jumpingDir);
+		layoutPanelAtMapWhat0(yesOrNo, true, Direction.NONE);
+	}
+
+	@Override
+	public void openFirstRunicsMenu(IAnimate player, IRunic toPut, boolean inventoryPanelRoot) {
+		clearPanel(true);
+
+		layoutPanelAtMapWhat1(AddRunicPanel.create(game, player, toPut, inventoryPanelRoot), true, null, true);
 	}
 
 	@Override
@@ -205,6 +330,56 @@ public class MenusManager<I extends ILevelIdentifier> implements IGameMenusManag
 		// });
 	}
 
+	public void openItemActionPanel(IAnimate player, Item item, boolean inventoryPanelRoot) {
+		clearPanel(true);
+		final ItemPanel<?, ?, ?> itemPanel = createItemPanel(player, item, inventoryPanelRoot);
+		openMenuAtMapTopWhat(itemPanel, /* take focus */ true, /* right */ false);
+	}
+
+	public void openMenuAtMapTopWhat(InGameMenu<?> bp, boolean takeFocus, boolean left) {
+		clearPanel(true);
+		layoutPanelAtMapWhat1(bp, takeFocus, null, left);
+	}
+
+	@Override
+	public void openOKPanel(List<IColoredString<IColor>> text) {
+		clearPanel(true);
+		final TextAndChoicesPanel ok = new OKPanel(game, getTextAndChoicesPanelWidth(),
+				game.getColorCenter().translate(text));
+		layoutPanelAtMapWhat0(ok, true, Direction.NONE);
+	}
+
+	@Override
+	public void openResumeSaveQuitMenu(final Direction d) {
+		if (panel != null) {
+			/*
+			 * Happens, because we receive many time the scrolled event and also because
+			 * this event can be received from the help panel
+			 */
+			return;
+		}
+
+		final SizeManager szm = game.getSizeManager();
+		final int targetSize = Math.min(HPanelBuilder.getLargestCellSize(game.isBackendAsciiOrPixels()),
+				szm.cellPixelsWidth * 2);
+		final BitmapFont font = game.gameScreen.getPanelBuilder().getFontSafely(false, targetSize);
+		final ResumeSaveQuitPanel resumePanel = ResumeSaveQuitPanel.create(font, game);
+		layoutFullScreenTextMenu(resumePanel, true);
+	}
+
+	@Override
+	public void openSecondRunicsMenu(IAnimate player, ItemWithRunics item, IRunic toPut, boolean inventoryPanelRoot) {
+		clearPanel(true);
+
+		layoutPanelAtMapWhat1(ChooseBoostRunicDestinationPanel.create(game, player, item, toPut, inventoryPanelRoot),
+				true, null, true);
+	}
+
+	public void openTextPanel(TextPanel tp, boolean takeFocus) {
+		clearPanel(true);
+		layoutPanelAtMapWhat(tp, takeFocus, Direction.NONE);
+	}
+
 	@Override
 	public void openToggableMenu(ToggableMenu tp, IAnimate player) {
 		clearPanel(true);
@@ -252,45 +427,6 @@ public class MenusManager<I extends ILevelIdentifier> implements IGameMenusManag
 		throw Utils.newUnmatchedISE(tp);
 	}
 
-	public void openItemActionPanel(IAnimate player, Item item, boolean inventoryPanelRoot) {
-		clearPanel(true);
-		final ItemPanel<?, ?, ?> itemPanel = createItemPanel(player, item, inventoryPanelRoot);
-		openMenuAtMapTopWhat(itemPanel, /* take focus */ true, /* right */ false);
-	}
-
-	@Override
-	public void openFirstRunicsMenu(IAnimate player, IRunic toPut, boolean inventoryPanelRoot) {
-		clearPanel(true);
-
-		layoutPanelAtMapWhat1(AddRunicPanel.create(game, player, toPut, inventoryPanelRoot), true, null, true);
-	}
-
-	@Override
-	public void openSecondRunicsMenu(IAnimate player, ItemWithRunics item, IRunic toPut, boolean inventoryPanelRoot) {
-		clearPanel(true);
-
-		layoutPanelAtMapWhat1(ChooseBoostRunicDestinationPanel.create(game, player, item, toPut, inventoryPanelRoot),
-				true, null, true);
-	}
-
-	@Override
-	public void openResumeSaveQuitMenu(final Direction d) {
-		if (panel != null) {
-			/*
-			 * Happens, because we receive many time the scrolled event and also because
-			 * this event can be received from the help panel
-			 */
-			return;
-		}
-
-		final SizeManager szm = game.getSizeManager();
-		final int targetSize = Math.min(HPanelBuilder.getLargestCellSize(game.isBackendAsciiOrPixels()),
-				szm.cellPixelsWidth * 2);
-		final BitmapFont font = game.gameScreen.getPanelBuilder().getFontSafely(false, targetSize);
-		final ResumeSaveQuitPanel resumePanel = ResumeSaveQuitPanel.create(font, game);
-		layoutFullScreenTextMenu(resumePanel, true);
-	}
-
 	@Override
 	public void openUnequipMenu(IAnimate ae, Item i) {
 		clearPanel(true);
@@ -304,63 +440,11 @@ public class MenusManager<I extends ILevelIdentifier> implements IGameMenusManag
 		layoutPanelAtMapWhat0(bp, true, Direction.NONE);
 	}
 
-	public void openMenuAtMapTopWhat(InGameMenu<?> bp, boolean takeFocus, boolean left) {
-		clearPanel(true);
-		layoutPanelAtMapWhat1(bp, takeFocus, null, left);
-	}
-
-	@Override
-	public void openOKPanel(List<IColoredString<IColor>> text) {
-		clearPanel(true);
-		final TextAndChoicesPanel ok = new OKPanel(game, getTextAndChoicesPanelWidth(),
-				game.getColorCenter().translate(text));
-		layoutPanelAtMapWhat0(ok, true, Direction.NONE);
-	}
-
-	public void openTextPanel(TextPanel tp, boolean takeFocus) {
-		clearPanel(true);
-		layoutPanelAtMapWhat(tp, takeFocus, Direction.NONE);
-	}
-
-	@Override
-	public void openDiveIntoDepthsQuestion(IAnimate animate, Direction jumpingDir) {
-		clearPanel(true);
-		final TextAndChoicesPanel yesOrNo = new DiveIntoTheDepthsQuestionPanel(game, getTextAndChoicesPanelWidth(),
-				animate, jumpingDir);
-		layoutPanelAtMapWhat0(yesOrNo, true, Direction.NONE);
-	}
-
-	public float getTextAndChoicesPanelWidth() {
-		final float full = game.getSizeManager().mapMaximumVisibleHorizontalPixels;
-		return (full / 3) * 2;
-	}
-
 	@Override
 	public void openYouCannotDiveIntoDepthsNotification() {
 		clearPanel(true);
 		final TextAndChoicesPanel yesOrNo = new YouCannotDiveIntoTheDepthsPanel(game, getTextAndChoicesPanelWidth());
 		layoutPanelAtMapWhat0(yesOrNo, true, Direction.NONE);
-	}
-
-	public void showSuggestion(ColoredStringList<Color> text) {
-		if (game.getExtras().isLost()) {
-			Global.log(Tags.MENUS,
-					"Unexpected but harmless state in " + getClass().getSimpleName() + "::showSuggestion", true);
-			/* Should not happen */
-			return;
-		}
-
-		clearPanel(true);
-
-		final TextPanel ctp = new DescriptionPanel(game, text);
-		final PanelWrapper<?> layout = showFadingPanel(ctp, getPanelYPosition().opposite());
-		final Table borderer = layout.getBorderer();
-		if (borderer == null)
-			assert false;
-		else
-			borderer.setBackground(game.gameScreen.getAssetManager().getButtonNinePatch(NinePatchFlavor.SUGGESTION));
-		// (MENU-LOSS)
-		// ctp.setCapturesInput(false);
 	}
 
 	@Override
@@ -384,9 +468,25 @@ public class MenusManager<I extends ILevelIdentifier> implements IGameMenusManag
 		showFadingPanel(tp, getPanelYPosition().opposite());
 	}
 
-	public void act() {
-		if (panel == null)
+	public void showSuggestion(ColoredStringList<Color> text) {
+		if (game.getExtras().isLost()) {
+			Global.log(Tags.MENUS,
+					"Unexpected but harmless state in " + getClass().getSimpleName() + "::showSuggestion", true);
+			/* Should not happen */
 			return;
+		}
+
+		clearPanel(true);
+
+		final TextPanel ctp = new DescriptionPanel(game, text);
+		final PanelWrapper<?> layout = showFadingPanel(ctp, getPanelYPosition().opposite());
+		final Table borderer = layout.getBorderer();
+		if (borderer == null)
+			assert false;
+		else
+			borderer.setBackground(game.gameScreen.getAssetManager().getButtonNinePatch(NinePatchFlavor.SUGGESTION));
+		// (MENU-LOSS)
+		// ctp.setCapturesInput(false);
 	}
 
 	public void toggleMenu(ToggableMenu tp) {
@@ -394,101 +494,6 @@ public class MenusManager<I extends ILevelIdentifier> implements IGameMenusManag
 			closeToggableMenu(tp);
 		else
 			openToggableMenu(tp, game.getPlayerService().getPlayerWhoseTurnItIs());
-	}
-
-	@Override
-	public boolean isToggableMenuOpen(ToggableMenu tp) {
-		if (panel == null)
-			return false;
-		switch (tp) {
-		case CAST:
-			return panel.getPanelKind() == PanelKind.CAST;
-		case DROP:
-			return panel.getPanelKind() == PanelKind.DROP;
-		case INVENTORY:
-			return panel.getPanelKind() == PanelKind.INVENTORY;
-		case QUAFF:
-			return panel.getPanelKind() == PanelKind.QUAFF;
-		case THROW:
-			return panel.getPanelKind() == PanelKind.THROW;
-		}
-		throw Utils.newUnmatchedISE(tp);
-	}
-
-	public boolean isHelpMenuOpen() {
-		return panel != null && panel.getPanelKind() == PanelKind.HELP;
-	}
-
-	@Override
-	public boolean isSomeMenuOpen() {
-		return panel != null;
-	}
-
-	@Override
-	public boolean isSomeCapturingMenuOpen() {
-		return isSomeMenuOpen() && panel.isInputCapturing();
-	}
-
-	/**
-	 * @return Whether a menu could be acting now.
-	 */
-	public boolean isActing() {
-		return (panel != null && panel.isActing()) || hint != null;
-	}
-
-	/**
-	 * @return The coord shown by the actual explore panel, if any.
-	 */
-	public /* @Nullable */ Coord getExploredCoordinate() {
-		if (panel == null)
-			return null;
-		if (!(panel instanceof ExplorePanel))
-			return null;
-		final ExplorePanel ep = (ExplorePanel) panel;
-		return ep.getWhere();
-	}
-
-	@Override
-	public void closeToggableMenu(ToggableMenu tp) {
-		clearPanel(false);
-	}
-
-	@Override
-	public void closeAltarMenu() {
-		clearPanel(false);
-	}
-
-	public void closeHelpTextPanel() {
-		clearPanel(false);
-	}
-
-	@Override
-	public void closeForgeMenu() {
-		clearPanel(false);
-	}
-
-	@Override
-	public void closeFirstRunicsMenu() {
-		clearPanel(false);
-	}
-
-	@Override
-	public void closeSecondRunicsMenu() {
-		clearPanel(false);
-	}
-
-	public void closeResumeSaveQuitMenu() {
-		clearPanel(false);
-	}
-
-	@Override
-	public void closeUnequipMenu() {
-		clearPanel(false);
-	}
-
-	@Override
-	public boolean closeAnyMenu() {
-		return clearPanel(false);
 	}
 
 	boolean clearPanel(boolean force) {
@@ -521,41 +526,6 @@ public class MenusManager<I extends ILevelIdentifier> implements IGameMenusManag
 		return true;
 	}
 
-	private void clearPanelWrapper(PanelWrapper<?> hpanel) {
-		final Actor a = hpanel.getStageActor();
-		final Array<Actor> actors = game.stage.getActors();
-		actors.removeValue(a, true);
-		hpanel.dispose();
-	}
-
-	protected PanelWrapper<TextPanel> showFadingPanel(final TextPanel tp, Direction layout) {
-		final AlphaAction alpha = new AlphaAction();
-		/* Code copied from Actions */
-		alpha.setAlpha(0); // fully transparent at the end
-		alpha.setDuration(3);
-
-		final Action fadeout = Actions.delay(3, Actions.sequence(alpha, Actions.run(new Runnable() {
-			@Override
-			public void run() {
-				if (MenusManager.this.panel == tp)
-					/* It's still me */
-					MenusManager.this.clearPanel(true);
-				else if (tp instanceof Disposable) {
-					/*
-					 * I've been replaced in MenusManager, but I should be disposed nevertheless
-					 */
-					Disposables.safeDispose((Disposable) tp);
-				}
-				if (game.stage != null)
-					game.stage.getActors().removeValue(tp, true);
-			}
-		})));
-
-		final PanelWrapper<TextPanel> result = layoutPanelAtMapWhat(tp, false, layout);
-		result.getStageActor().addAction(fadeout);
-		return result;
-	}
-
 	protected void layoutFullScreenTextMenu(TextMenu actor, boolean takeFocus) {
 		final PanelWrapper.Impl<?> pw = new PanelWrapper.Impl<TextMenu>(actor, actor, null, null);
 		panel = pw;
@@ -567,11 +537,6 @@ public class MenusManager<I extends ILevelIdentifier> implements IGameMenusManag
 	protected PanelWrapper<TextPanel> layoutPanelAtMapWhat(TextPanel tp, boolean takeFocus, Direction layout) {
 		assert layout != null;
 		return layoutPanelAtMapWhat0(tp, takeFocus, layout);
-	}
-
-	public <T extends Actor & HPanel> PanelWrapper<T> layoutPanelAtMapWhat0(T bp, boolean takeFocus,
-			/* @Nullable */ Direction layout) {
-		return layoutPanelAtMapWhat1(bp, takeFocus, layout, /* whatever */ false);
 	}
 
 	/**
@@ -731,53 +696,39 @@ public class MenusManager<I extends ILevelIdentifier> implements IGameMenusManag
 		a.setPosition(xpos, ypos);
 	}
 
-	private float getTextPanelX(Direction panelLayoutDir, float panelWidth, float borderSize) {
-		final SizeManager szm = game.getSizeManager();
-		final float size = game.getSize(UIElement.MAP, true);
-		final float mbl = game.getPosition(UIElement.MAP, true);
-		final float center = mbl + (size / 2);
+	protected PanelWrapper<TextPanel> showFadingPanel(final TextPanel tp, Direction layout) {
+		final AlphaAction alpha = new AlphaAction();
+		/* Code copied from Actions */
+		alpha.setAlpha(0); // fully transparent at the end
+		alpha.setDuration(3);
 
-		switch (panelLayoutDir) {
-		case DOWN:
-		case NONE:
-		case UP:
-			return Math.max(0, center - (panelWidth / 2));
-		case DOWN_LEFT:
-		case LEFT:
-		case UP_LEFT:
-			return mbl + borderSize + szm.cellPixelsWidth;
-		case DOWN_RIGHT:
-		case RIGHT:
-		case UP_RIGHT:
-			return Math.max(0, (mbl + (szm.mapMaximumVisibleHorizontalCells * szm.cellPixelsWidth))
-					- (borderSize + szm.cellPixelsWidth + panelWidth));
-		}
-		throw Utils.newUnmatchedISE(panelLayoutDir);
+		final Action fadeout = Actions.delay(3, Actions.sequence(alpha, Actions.run(new Runnable() {
+			@Override
+			public void run() {
+				if (MenusManager.this.panel == tp)
+					/* It's still me */
+					MenusManager.this.clearPanel(true);
+				else if (tp instanceof Disposable) {
+					/*
+					 * I've been replaced in MenusManager, but I should be disposed nevertheless
+					 */
+					Disposables.safeDispose((Disposable) tp);
+				}
+				if (game.stage != null)
+					game.stage.getActors().removeValue(tp, true);
+			}
+		})));
+
+		final PanelWrapper<TextPanel> result = layoutPanelAtMapWhat(tp, false, layout);
+		result.getStageActor().addAction(fadeout);
+		return result;
 	}
 
-	private float getTextPanelY(Direction panelLayoutDir, float panelHeight, float borderSize) {
-		final SizeManager szm = game.getSizeManager();
-		final float size = game.getSize(UIElement.MAP, false);
-		final float mbl = game.getPosition(UIElement.MAP, false);
-		final float center = mbl + (size / 2);
-
-		switch (panelLayoutDir) {
-		case LEFT:
-		case NONE:
-		case RIGHT:
-			return Math.max(0, center - (panelHeight / 2));
-		case DOWN_LEFT:
-		case DOWN_RIGHT:
-		case DOWN:
-			return mbl + borderSize + szm.cellPixelsHeight
-					+ (game.getTitle().showsInventoryBar() ? szm.cellPixelsHeight : 0);
-		case UP_LEFT:
-		case UP:
-		case UP_RIGHT:
-			return (mbl + (szm.mapMaximumVisibleVerticalCells * szm.cellPixelsHeight))
-					- (borderSize + szm.cellPixelsHeight + panelHeight);
-		}
-		throw Utils.newUnmatchedISE(panelLayoutDir);
+	private void clearPanelWrapper(PanelWrapper<?> hpanel) {
+		final Actor a = hpanel.getStageActor();
+		final Array<Actor> actors = game.stage.getActors();
+		actors.removeValue(a, true);
+		hpanel.dispose();
 	}
 
 	private ItemPanel<I, ? extends Item, ?> createItemPanel(IAnimate player, Item item,
@@ -844,6 +795,55 @@ public class MenusManager<I extends ILevelIdentifier> implements IGameMenusManag
 
 		int max = Math.max(up, Math.max(center, down));
 		return max == up ? Direction.UP : (max == down ? Direction.DOWN : Direction.NONE);
+	}
+
+	private float getTextPanelX(Direction panelLayoutDir, float panelWidth, float borderSize) {
+		final SizeManager szm = game.getSizeManager();
+		final float size = game.getSize(UIElement.MAP, true);
+		final float mbl = game.getPosition(UIElement.MAP, true);
+		final float center = mbl + (size / 2);
+
+		switch (panelLayoutDir) {
+		case DOWN:
+		case NONE:
+		case UP:
+			return Math.max(0, center - (panelWidth / 2));
+		case DOWN_LEFT:
+		case LEFT:
+		case UP_LEFT:
+			return mbl + borderSize + szm.cellPixelsWidth;
+		case DOWN_RIGHT:
+		case RIGHT:
+		case UP_RIGHT:
+			return Math.max(0, (mbl + (szm.mapMaximumVisibleHorizontalCells * szm.cellPixelsWidth))
+					- (borderSize + szm.cellPixelsWidth + panelWidth));
+		}
+		throw Utils.newUnmatchedISE(panelLayoutDir);
+	}
+
+	private float getTextPanelY(Direction panelLayoutDir, float panelHeight, float borderSize) {
+		final SizeManager szm = game.getSizeManager();
+		final float size = game.getSize(UIElement.MAP, false);
+		final float mbl = game.getPosition(UIElement.MAP, false);
+		final float center = mbl + (size / 2);
+
+		switch (panelLayoutDir) {
+		case LEFT:
+		case NONE:
+		case RIGHT:
+			return Math.max(0, center - (panelHeight / 2));
+		case DOWN_LEFT:
+		case DOWN_RIGHT:
+		case DOWN:
+			return mbl + borderSize + szm.cellPixelsHeight
+					+ (game.getTitle().showsInventoryBar() ? szm.cellPixelsHeight : 0);
+		case UP_LEFT:
+		case UP:
+		case UP_RIGHT:
+			return (mbl + (szm.mapMaximumVisibleVerticalCells * szm.cellPixelsHeight))
+					- (borderSize + szm.cellPixelsHeight + panelHeight);
+		}
+		throw Utils.newUnmatchedISE(panelLayoutDir);
 	}
 
 	public static float getScrollbarSize(/* @Nullable */ ScrollPane scrollPane, boolean horizontal, boolean width) {
@@ -935,10 +935,10 @@ public class MenusManager<I extends ILevelIdentifier> implements IGameMenusManag
 		 */
 		static class Impl<T extends Actor & HPanel> implements PanelWrapper<T> {
 
-			protected final T delegate;
-			protected final Actor stageActor;
 			protected final Table borderer;
+			protected final T delegate;
 			protected final ScrollPane scroller;
+			protected final Actor stageActor;
 
 			protected Impl(T delegate, Actor stageActor, Table borderer, ScrollPane scroller) {
 				assert delegate != null && stageActor != null;
