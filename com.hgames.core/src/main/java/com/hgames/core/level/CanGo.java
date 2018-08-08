@@ -29,7 +29,7 @@ import com.hgames.core.move.IMoveResolution;
 import com.hgames.core.move.MoveOption;
 import com.hgames.lib.Exceptions;
 import com.hgames.rhogue.Tags;
-import com.hgames.rhogue.generation.map.Dungeon;
+import com.hgames.rhogue.generation.map.dungeon.Dungeon;
 
 import squidpony.squidgrid.Direction;
 import squidpony.squidmath.Bresenham;

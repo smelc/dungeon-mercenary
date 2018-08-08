@@ -8,7 +8,7 @@ import com.hgames.core.grid.Constants;
 import com.hgames.core.gridelement.CellDrawingConfiguration;
 import com.hgames.core.gridelement.IMapCell.Wall;
 import com.hgames.core.monster.IGuardable;
-import com.hgames.rhogue.generation.map.DungeonSymbol;
+import com.hgames.rhogue.generation.map.dungeon.DungeonSymbol;
 
 /**
  * @author smelC

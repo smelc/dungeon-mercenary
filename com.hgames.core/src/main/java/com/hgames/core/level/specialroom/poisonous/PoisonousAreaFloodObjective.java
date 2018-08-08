@@ -1,6 +1,6 @@
 package com.hgames.core.level.specialroom.poisonous;
 
-import com.hgames.rhogue.generation.map.flood.IFloodObjective;
+import com.hgames.rhogue.generation.map.dungeon.flood.IFloodObjective;
 
 import squidpony.squidmath.Coord;
 

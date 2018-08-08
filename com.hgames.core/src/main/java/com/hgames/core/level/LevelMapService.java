@@ -17,8 +17,8 @@ import com.hgames.core.level.SearchMaps.SearchMapsKind;
 import com.hgames.core.monster.MoverKind;
 import com.hgames.lib.Exceptions;
 import com.hgames.rhogue.Tags;
-import com.hgames.rhogue.generation.map.Dungeon;
-import com.hgames.rhogue.generation.map.DungeonSymbol;
+import com.hgames.rhogue.generation.map.dungeon.Dungeon;
+import com.hgames.rhogue.generation.map.dungeon.DungeonSymbol;
 import com.hgames.rhogue.zone.Zone;
 
 import squidpony.squidai.DijkstraMap;

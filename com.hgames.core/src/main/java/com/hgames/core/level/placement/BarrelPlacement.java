@@ -19,7 +19,7 @@ import com.hgames.core.level.PlacementFallbackStrategy;
 import com.hgames.core.level.PlacementFallbackStrategy.FallbackStrategyKind;
 import com.hgames.core.pool.HPool;
 import com.hgames.rhogue.Tags;
-import com.hgames.rhogue.generation.map.Dungeon;
+import com.hgames.rhogue.generation.map.dungeon.Dungeon;
 import com.hgames.rhogue.level.ILevelIdentifier;
 import com.hgames.rhogue.zone.Rectangle;
 import com.hgames.rhogue.zone.Zone;

@@ -8,7 +8,7 @@ import com.hgames.core.grid.Constants;
 import com.hgames.core.gridelement.CellDrawingConfiguration;
 import com.hgames.core.item.Item;
 import com.hgames.rhogue.Tags;
-import com.hgames.rhogue.generation.map.DungeonSymbol;
+import com.hgames.rhogue.generation.map.dungeon.DungeonSymbol;
 
 /**
  * Contrary to an {@link ItemOnRack}, {@link #item} can be null.

@@ -19,7 +19,7 @@ import com.hgames.core.status.BurntKind;
 import com.hgames.core.status.WetKind;
 import com.hgames.core.status.Wetable;
 import com.hgames.lib.Exceptions;
-import com.hgames.rhogue.generation.map.DungeonSymbol;
+import com.hgames.rhogue.generation.map.dungeon.DungeonSymbol;
 
 import squidpony.squidmath.IRNG;
 

@@ -1,7 +1,7 @@
 package com.hgames.core.level;
 
 import com.hgames.core.game.Game.UnbuildableLevel;
-import com.hgames.rhogue.generation.map.DungeonGenerator;
+import com.hgames.rhogue.generation.map.dungeon.DungeonGenerator;
 import com.hgames.rhogue.level.ILevelIdentifier;
 
 /**

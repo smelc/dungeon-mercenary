@@ -3,7 +3,7 @@ package com.hgames.core.level;
 import com.hgames.core.Global;
 import com.hgames.lib.GwtIncompatible;
 import com.hgames.rhogue.Tags;
-import com.hgames.rhogue.generation.map.DungeonSymbol;
+import com.hgames.rhogue.generation.map.dungeon.DungeonSymbol;
 
 import squidpony.squidai.DijkstraMap;
 import squidpony.squidmath.AStarSearch;

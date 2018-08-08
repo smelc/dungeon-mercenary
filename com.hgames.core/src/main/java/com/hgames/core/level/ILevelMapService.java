@@ -4,7 +4,7 @@ import java.util.Queue;
 import java.util.Set;
 
 import com.hgames.core.gridelement.IAnimate;
-import com.hgames.rhogue.generation.map.Dungeon;
+import com.hgames.rhogue.generation.map.dungeon.Dungeon;
 import com.hgames.rhogue.zone.Zone;
 
 import squidpony.squidai.DijkstraMap;

@@ -32,7 +32,7 @@ import com.hgames.gdx.rng.GdxRNG;
 import com.hgames.lib.Ints;
 import com.hgames.lib.collection.array.ArrayBuilder;
 import com.hgames.lib.collection.multiset.EnumMultiset;
-import com.hgames.rhogue.generation.map.Dungeon;
+import com.hgames.rhogue.generation.map.dungeon.Dungeon;
 import com.hgames.rhogue.level.ILevelIdentifier;
 import com.hgames.rhogue.level.IntegerLevelIdentifier;
 

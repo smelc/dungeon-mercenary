@@ -22,7 +22,7 @@ import com.hgames.core.status.WetKind;
 import com.hgames.core.status.Wetable;
 import com.hgames.lib.color.Colors;
 import com.hgames.rhogue.Tags;
-import com.hgames.rhogue.generation.map.DungeonSymbol;
+import com.hgames.rhogue.generation.map.dungeon.DungeonSymbol;
 import com.hgames.rhogue.level.ILevelIdentifier;
 
 import squidpony.squidmath.Coord;

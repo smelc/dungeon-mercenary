@@ -36,7 +36,7 @@ import com.hgames.core.monster.MoverKind;
 import com.hgames.core.team.Team;
 import com.hgames.lib.Exceptions;
 import com.hgames.rhogue.Tags;
-import com.hgames.rhogue.generation.map.DungeonSymbol;
+import com.hgames.rhogue.generation.map.dungeon.DungeonSymbol;
 
 import squidpony.annotation.GwtIncompatible;
 

@@ -10,7 +10,7 @@ import com.hgames.core.gridelement.CellDrawingConfiguration;
 import com.hgames.core.gridelement.IMapCell;
 import com.hgames.core.monster.IGuardable;
 import com.hgames.rhogue.Tags;
-import com.hgames.rhogue.generation.map.DungeonSymbol;
+import com.hgames.rhogue.generation.map.dungeon.DungeonSymbol;
 
 /**
  * @author smelC

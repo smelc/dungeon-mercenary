@@ -12,7 +12,7 @@ import com.hgames.core.gridelement.wall.Statue;
 import com.hgames.core.level.ILevelBuildingInstructions;
 import com.hgames.core.level.Level;
 import com.hgames.rhogue.Tags;
-import com.hgames.rhogue.generation.map.Dungeon;
+import com.hgames.rhogue.generation.map.dungeon.Dungeon;
 import com.hgames.rhogue.level.ILevelIdentifier;
 import com.hgames.rhogue.zone.Zone;
 

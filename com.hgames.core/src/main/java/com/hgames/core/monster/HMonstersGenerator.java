@@ -8,7 +8,7 @@ import java.util.Set;
 
 import com.hgames.core.gridelement.IAnimate;
 import com.hgames.core.level.DungeonPrepper;
-import com.hgames.rhogue.generation.map.DungeonGenerator;
+import com.hgames.rhogue.generation.map.dungeon.DungeonGenerator;
 import com.hgames.rhogue.generation.monsters.generator.IMonstersGenerator;
 import com.hgames.rhogue.level.ILevelIdentifier;
 import com.hgames.rhogue.zone.Zone;

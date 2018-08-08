@@ -23,9 +23,9 @@ import com.hgames.core.pool.HPool;
 import com.hgames.lib.Exceptions;
 import com.hgames.lib.GwtIncompatible;
 import com.hgames.rhogue.Tags;
-import com.hgames.rhogue.generation.map.DungeonAdapter;
-import com.hgames.rhogue.generation.map.DungeonSymbol;
 import com.hgames.rhogue.generation.map.draw.DungeonSymbolArrayDrawer;
+import com.hgames.rhogue.generation.map.dungeon.DungeonAdapter;
+import com.hgames.rhogue.generation.map.dungeon.DungeonSymbol;
 
 import squidpony.squidgrid.Direction;
 import squidpony.squidmath.Coord;

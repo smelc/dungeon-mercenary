@@ -1,6 +1,6 @@
 package com.hgames.core.level;
 
-import com.hgames.rhogue.generation.map.flood.FloodFill;
+import com.hgames.rhogue.generation.map.dungeon.flood.FloodFill;
 
 /**
  * The instance of {@link FloodFill} that I should use for {@link Level}.

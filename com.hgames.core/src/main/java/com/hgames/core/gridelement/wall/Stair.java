@@ -9,7 +9,7 @@ import com.hgames.core.gridelement.CellDrawingConfiguration;
 import com.hgames.core.gridelement.IMapCell.Wall;
 import com.hgames.core.monster.IGuardable;
 import com.hgames.core.title.HTitle;
-import com.hgames.rhogue.generation.map.DungeonSymbol;
+import com.hgames.rhogue.generation.map.dungeon.DungeonSymbol;
 import com.hgames.rhogue.level.ILevelIdentifier;
 import com.hgames.rhogue.title.LinearTitle;
 

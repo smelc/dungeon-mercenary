@@ -194,8 +194,6 @@ final class BriefMessageService extends AbstractMessageService {
 	}
 
 	private void write1(Coord where, String text, Color color) {
-		System.out.println("Message color: " + (color == null ? "null" : color.toString()));
-
 		final Level<?, Color> level = game.getLevelService().getCurrentLevel();
 		if (level == null && where != null)
 			/* Cannot do */

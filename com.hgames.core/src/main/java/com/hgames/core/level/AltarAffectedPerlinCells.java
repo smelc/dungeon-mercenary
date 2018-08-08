@@ -6,8 +6,8 @@ import java.util.HashSet;
 import java.util.Set;
 
 import com.hgames.core.gridelement.wall.Altar;
-import com.hgames.rhogue.generation.map.Dungeon;
-import com.hgames.rhogue.generation.map.DungeonSymbol;
+import com.hgames.rhogue.generation.map.dungeon.Dungeon;
+import com.hgames.rhogue.generation.map.dungeon.DungeonSymbol;
 
 import squidpony.squidgrid.Direction;
 import squidpony.squidmath.Coord;
