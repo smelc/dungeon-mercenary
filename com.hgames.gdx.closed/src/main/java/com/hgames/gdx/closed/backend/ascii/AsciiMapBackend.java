@@ -76,21 +76,6 @@ public final class AsciiMapBackend extends AbstractMapBackend<Color> {
 	}
 
 	@Override
-	public boolean hasActiveAnimations() {
-		if (bg != null && bg.hasActiveAnimations())
-			return true;
-		if (fg != null && fg.hasActiveAnimations())
-			return true;
-		if (lightsUnderFow != null && lightsUnderFow.hasActiveAnimations())
-			return true;
-		if (fow != null && fow.hasActiveAnimations())
-			return true;
-		if (lights != null && lights.hasActiveAnimations())
-			return true;
-		return false;
-	}
-
-	@Override
 	public int height() {
 		return bg == null ? -1 : bg.gridHeight();
 	}
@@ -102,6 +87,21 @@ public final class AsciiMapBackend extends AbstractMapBackend<Color> {
 			Global.errLog(Tags.RENDER, "Cannot honor put request on " + pkind);
 		else
 			panel.put(x, y, cl);
+	}
+
+	@Override
+	public boolean isActing() {
+		if (bg != null && bg.hasActiveAnimations())
+			return true;
+		if (fg != null && fg.hasActiveAnimations())
+			return true;
+		if (lightsUnderFow != null && lightsUnderFow.hasActiveAnimations())
+			return true;
+		if (fow != null && fow.hasActiveAnimations())
+			return true;
+		if (lights != null && lights.hasActiveAnimations())
+			return true;
+		return false;
 	}
 
 	@Override

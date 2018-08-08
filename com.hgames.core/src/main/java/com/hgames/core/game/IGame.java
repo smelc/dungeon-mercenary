@@ -113,7 +113,7 @@ public interface IGame<I extends ILevelIdentifier, T> extends com.hgames.rhogue.
 
 	public HTitle<I> getTitle();
 
-	public boolean hasActiveAnimations();
+	public boolean isActing();
 
 	/**
 	 * @param sz

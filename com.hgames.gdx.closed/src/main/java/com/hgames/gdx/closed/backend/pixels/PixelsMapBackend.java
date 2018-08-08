@@ -158,7 +158,17 @@ public final class PixelsMapBackend extends AbstractMapBackend<Color> {
 	}
 
 	@Override
-	public boolean hasActiveAnimations() {
+	public int height() {
+		return ldrawer == null ? -1 : ldrawer.height();
+	}
+
+	@Override
+	public void highlight(MapPanelKind pkind, int x, int y, Color cl) {
+		// TODO Auto-generated method stub
+	}
+
+	@Override
+	public boolean isActing() {
 		if (actor == null)
 			return false;
 		if (0 < actor.getActions().size)
@@ -179,16 +189,6 @@ public final class PixelsMapBackend extends AbstractMapBackend<Color> {
 		} finally {
 			children.end();
 		}
-	}
-
-	@Override
-	public int height() {
-		return ldrawer == null ? -1 : ldrawer.height();
-	}
-
-	@Override
-	public void highlight(MapPanelKind pkind, int x, int y, Color cl) {
-		// TODO Auto-generated method stub
 	}
 
 	@Override

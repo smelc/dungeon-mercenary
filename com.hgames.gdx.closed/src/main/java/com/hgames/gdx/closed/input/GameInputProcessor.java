@@ -706,7 +706,7 @@ public class GameInputProcessor<I extends ILevelIdentifier> implements InputProc
 	public static /* @Nullable */ IAnimate handleNotPlayerTurn(Game<?, ?> game) {
 		final InputService is = game.getInputService();
 		if (is.isIgnoringScheduling()) {
-			if (game.hasActiveAnimations())
+			if (game.isActing())
 				return null;
 			else {
 				Global.errLog(Tags.SCHEDULING,

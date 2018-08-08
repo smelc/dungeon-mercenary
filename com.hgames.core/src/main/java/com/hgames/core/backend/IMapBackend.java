@@ -41,9 +41,6 @@ public interface IMapBackend<T> {
 
 	public AbstractLayersDrawer<?> getLayersDrawer();
 
-	// FIXME CH Rename me into isActing
-	public boolean hasActiveAnimations();
-
 	/**
 	 * @return The number of vertical cells that this backend shows, or anything
 	 *         negative if unavailable
@@ -51,6 +48,8 @@ public interface IMapBackend<T> {
 	public int height();
 
 	public void highlight(MapPanelKind pkind, int x, int y, T cl);
+
+	public boolean isActing();
 
 	public boolean isASCII();
 

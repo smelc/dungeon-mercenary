@@ -362,6 +362,11 @@ public final class GDXGame<I extends ILevelIdentifier> extends Game<I, Color> {
 	}
 
 	@Override
+	public /* @Nullable */ InventoryPanel getInventoryPanel() {
+		return inventoryPanel;
+	}
+
+	@Override
 	public KeysInterpretation getKeysInterpretation() {
 		if (keysInterpretation == null)
 			keysInterpretation = new KeysInterpretation();
@@ -410,11 +415,6 @@ public final class GDXGame<I extends ILevelIdentifier> extends Game<I, Color> {
 			return new HPanelBuilder(isBackendAsciiOrPixels(), null);
 		} else
 			return gameScreen.getPanelBuilder();
-	}
-
-	@Override
-	public /* @Nullable */ InventoryPanel getInventoryPanel() {
-		return inventoryPanel;
 	}
 
 	@Override
@@ -618,9 +618,13 @@ public final class GDXGame<I extends ILevelIdentifier> extends Game<I, Color> {
 	}
 
 	@Override
-	// FIXME CH Rename me into isActing
-	public boolean hasActiveAnimations() {
-		if (mapBackend.hasActiveAnimations())
+	public final boolean hasFontForCellOfSize(int cellSize) {
+		return getPanelBuilder().acceptsCellOfSize(cellSize);
+	}
+
+	@Override
+	public boolean isActing() {
+		if (mapBackend.isActing())
 			return true;
 		if (messageService != null && messageService.isActing())
 			return true;
@@ -631,11 +635,6 @@ public final class GDXGame<I extends ILevelIdentifier> extends Game<I, Color> {
 		if (statusPanel != null && statusPanel.isActing())
 			return true;
 		return false;
-	}
-
-	@Override
-	public final boolean hasFontForCellOfSize(int cellSize) {
-		return getPanelBuilder().acceptsCellOfSize(cellSize);
 	}
 
 	@Override
@@ -708,7 +707,7 @@ public final class GDXGame<I extends ILevelIdentifier> extends Game<I, Color> {
 		 * We need to check getStatusPanelHighlight, because StatusPanel listens to exit
 		 * events, which are triggered from Stage::act().
 		 */
-		if (hasActiveAnimations() || getStatusPanelHighlightRPE() != null) {
+		if (isActing() || getStatusPanelHighlightRPE() != null) {
 			menus.act();
 			stage.act();
 			if (gameScreen.isDisposed())
