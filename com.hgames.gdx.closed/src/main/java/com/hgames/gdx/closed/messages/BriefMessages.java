@@ -1329,6 +1329,11 @@ public final class BriefMessages implements IMessages {
 	}
 
 	@Override
+	public String rightClickToCancel() {
+		return bundle.get("right_click_to_cancel");
+	}
+
+	@Override
 	public String saveAndQuit() {
 		return bundle.get("save_and_quit");
 	}

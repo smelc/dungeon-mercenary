@@ -618,6 +618,8 @@ public interface IMessages extends com.hgames.rhogue.messages.IMessages {
 	/** @return The text for the "Resume" button. */
 	public String resume();
 
+	public String rightClickToCancel();
+
 	/**
 	 * @return The text for the "Save and Quit" button
 	 */

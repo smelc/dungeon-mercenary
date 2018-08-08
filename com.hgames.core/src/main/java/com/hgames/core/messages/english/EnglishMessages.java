@@ -1921,6 +1921,11 @@ public final class EnglishMessages extends MessagesSkeleton {
 	}
 
 	@Override
+	public String rightClickToCancel() {
+		return briefs.rightClickToCancel();
+	}
+
+	@Override
 	public String saveAndQuit() {
 		return briefs.saveAndQuit();
 	}

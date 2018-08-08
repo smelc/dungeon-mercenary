@@ -25,6 +25,7 @@ import com.badlogic.gdx.scenes.scene2d.Stage;
 import com.badlogic.gdx.scenes.scene2d.actions.Actions;
 import com.badlogic.gdx.scenes.scene2d.actions.AlphaAction;
 import com.badlogic.gdx.scenes.scene2d.utils.ClickListener;
+import com.badlogic.gdx.utils.Align;
 import com.badlogic.gdx.utils.SnapshotArray;
 import com.badlogic.gdx.utils.viewport.ScreenViewport;
 import com.hgames.core.CurrentlyMoving;
@@ -87,6 +88,7 @@ import com.hgames.gdx.closed.pool.GamePool;
 import com.hgames.gdx.closed.screen.GameScreen;
 import com.hgames.gdx.closed.solvers.GdxBombSolver;
 import com.hgames.gdx.closed.solvers.GdxPotionSolver;
+import com.hgames.gdx.closed.widget.FadeOutLabel;
 import com.hgames.gdx.closed.widget.TextPanel;
 import com.hgames.lib.collection.list.Lists;
 import com.hgames.rhogue.Tags;
@@ -901,9 +903,9 @@ public final class GDXGame<I extends ILevelIdentifier> extends Game<I, Color> {
 			textList.add(text);
 
 			final Actor master;
+			final BitmapFont font = getSerifFont(SerifFontUser.INFO_PANEL);
 			if (title.showsInfoPanel()) {
-				final TextPanel button = new TextPanel(getSerifFont(SerifFontUser.INFO_PANEL), textList,
-						PanelKind.CANCEL_CAST_THROW, false);
+				final TextPanel button = new TextPanel(font, textList, PanelKind.CANCEL_CAST_THROW, false);
 				button.addListener(new ClickListener() {
 					@Override
 					public void clicked(InputEvent event, float x, float y) {
@@ -916,7 +918,16 @@ public final class GDXGame<I extends ILevelIdentifier> extends Game<I, Color> {
 				master.setPosition(x, y);
 				stage.addActor(master);
 			} else {
-				// Show fading panel: "right click to cancel"
+				/* Show fading panel "right click to cancel" */
+				final FadeOutLabel rclickToCancel = new FadeOutLabel(null, font, getColorCenter(),
+						getMessages().rightClickToCancel());
+				float x = mapGroup.getX();
+				x += getSize(UIElement.MAP, true) / 2;
+				float y = mapGroup.getY();
+				y += getSize(UIElement.MAP, false) / 2;
+				rclickToCancel.setPosition(x, y, Align.center);
+				mapGroup.addActor(rclickToCancel);
+				rclickToCancel.addEndAction(Actions.removeActor());
 				master = null;
 			}
 

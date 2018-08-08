@@ -21,30 +21,33 @@ public class FadeOutLabel extends Label {
 
 	/**
 	 * @param atop
+	 *            The actor on which to be centered or null not to set the position
 	 * @param font
 	 * @param hcc
 	 * @param msgs
 	 */
-	public FadeOutLabel(Actor atop, BitmapFont font, HColorCenter<Color> hcc, String msg) {
+	public FadeOutLabel(/* @Nullable */ Actor atop, BitmapFont font, HColorCenter<Color> hcc, String msg) {
 		super(msg, new LabelStyle(font, hcc.getMessagesRedish()));
-		setPosition(atop.getX() + (atop.getWidth() / 2), atop.getY() + (atop.getHeight()) / 2, Align.center);
+		if (atop != null)
+			setPosition(atop.getX() + (atop.getWidth() / 2), atop.getY() + (atop.getHeight()) / 2, Align.center);
 		addAction(Actions.fadeOut(FADEOUT_TIME));
 	}
 
 	/**
 	 * @param atop
+	 *            The actor on which to be centered or null not to set the position
 	 * @param font
 	 * @param hcc
 	 * @param msgs
 	 * @return A fadeout label whose text is "scroll me!"
 	 */
-	public static FadeOutLabel createScrollMeLabel(Actor atop, BitmapFont font, HColorCenter<Color> hcc,
+	public static FadeOutLabel createScrollMeLabel(/* @Nullable */ Actor atop, BitmapFont font, HColorCenter<Color> hcc,
 			IMessages msgs) {
 		return new FadeOutLabel(atop, font, hcc, msgs.scrollMe());
 	}
 
 	public void addEndAction(Action action) {
-		addAction(Actions.sequence(Actions.delay(3), action));
+		addAction(Actions.sequence(Actions.delay(FADEOUT_TIME), action));
 	}
 
 }
