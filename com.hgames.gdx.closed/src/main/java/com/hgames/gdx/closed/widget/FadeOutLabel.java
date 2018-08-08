@@ -15,7 +15,7 @@ import com.hgames.core.messages.IMessages;
  * 
  * @author smelC
  */
-public class ScrollMeLabel extends Label {
+public class FadeOutLabel extends Label {
 
 	private static final int FADEOUT_TIME = 3;
 
@@ -25,10 +25,22 @@ public class ScrollMeLabel extends Label {
 	 * @param hcc
 	 * @param msgs
 	 */
-	public ScrollMeLabel(Actor atop, BitmapFont font, HColorCenter<Color> hcc, IMessages msgs) {
-		super(msgs.scrollMe(), new LabelStyle(font, hcc.getMessagesRedish()));
+	public FadeOutLabel(Actor atop, BitmapFont font, HColorCenter<Color> hcc, String msg) {
+		super(msg, new LabelStyle(font, hcc.getMessagesRedish()));
 		setPosition(atop.getX() + (atop.getWidth() / 2), atop.getY() + (atop.getHeight()) / 2, Align.center);
 		addAction(Actions.fadeOut(FADEOUT_TIME));
+	}
+
+	/**
+	 * @param atop
+	 * @param font
+	 * @param hcc
+	 * @param msgs
+	 * @return A fadeout label whose text is "scroll me!"
+	 */
+	public static FadeOutLabel createScrollMeLabel(Actor atop, BitmapFont font, HColorCenter<Color> hcc,
+			IMessages msgs) {
+		return new FadeOutLabel(atop, font, hcc, msgs.scrollMe());
 	}
 
 	public void addEndAction(Action action) {

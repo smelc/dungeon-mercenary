@@ -15,7 +15,7 @@ import com.hgames.gdx.closed.MenusManager;
 import com.hgames.gdx.closed.assets.HAssetManager;
 import com.hgames.gdx.closed.panel.HPanel.PanelKind;
 import com.hgames.gdx.closed.panel.HTextPanel;
-import com.hgames.gdx.closed.widget.ScrollMeLabel;
+import com.hgames.gdx.closed.widget.FadeOutLabel;
 import com.hgames.gdx.closed.widget.TextPanel;
 import com.hgames.rhogue.Tags;
 import com.hgames.rhogue.level.ILevelIdentifier;
@@ -68,7 +68,7 @@ public abstract class TextScreen<I extends ILevelIdentifier> extends AbstractScr
 		final float ph = panel.getPrefHeight();
 		final int maxHeight = sizeManager.screenHeight;
 		final boolean tooHigh = maxHeight < ph;
-		final ScrollMeLabel scrollMe;
+		final FadeOutLabel scrollMe;
 		if (tooHigh) {
 			/* Need to install a ScrollPane */
 			Global.infoLog(Tags.UI, "Screen needs a scroller");
@@ -76,7 +76,7 @@ public abstract class TextScreen<I extends ILevelIdentifier> extends AbstractScr
 			scroller.setSize(panel.getWidth(), tooHigh ? maxHeight : ph);
 			MenusManager.installScrollPaneStyle(assetManager, scroller, cellSize, cellSize);
 			// (MENU-LOSS) Install vim handlers
-			scrollMe = new ScrollMeLabel(scroller, font, getColorCenter(), msgs);
+			scrollMe = FadeOutLabel.createScrollMeLabel(scroller, font, getColorCenter(), msgs);
 			scrollMe.addEndAction(Actions.removeActor(scrollMe));
 		} else {
 			scroller = null;

@@ -78,8 +78,8 @@ import com.hgames.gdx.closed.panel.itempanel.WeaponItemPanel;
 import com.hgames.gdx.closed.panel.textandchoices.DiveIntoTheDepthsQuestionPanel;
 import com.hgames.gdx.closed.panel.textandchoices.UnequipNeedPanel;
 import com.hgames.gdx.closed.panel.textandchoices.YouCannotDiveIntoTheDepthsPanel;
+import com.hgames.gdx.closed.widget.FadeOutLabel;
 import com.hgames.gdx.closed.widget.OKPanel;
-import com.hgames.gdx.closed.widget.ScrollMeLabel;
 import com.hgames.gdx.closed.widget.TextAndChoicesPanel;
 import com.hgames.gdx.closed.widget.TextMenu;
 import com.hgames.gdx.closed.widget.TextPanel;
@@ -601,8 +601,8 @@ public class MenusManager<I extends ILevelIdentifier> implements IGameMenusManag
 
 		if (scroller != null) {
 			/* Show a hint that the panel is scrollable */
-			final ScrollMeLabel scrollMe = new ScrollMeLabel(stageActor, game.getSerifFont(SerifFontUser.IN_GAME_MENU),
-					game.getColorCenter(), game.getMessages());
+			final FadeOutLabel scrollMe = FadeOutLabel.createScrollMeLabel(stageActor,
+					game.getSerifFont(SerifFontUser.IN_GAME_MENU), game.getColorCenter(), game.getMessages());
 			hint = scrollMe;
 			game.stage.addActor(hint);
 			scrollMe.addEndAction(Actions.run(new Runnable() {
