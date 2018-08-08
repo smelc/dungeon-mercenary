@@ -20,9 +20,11 @@ import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.scenes.scene2d.Action;
 import com.badlogic.gdx.scenes.scene2d.Actor;
 import com.badlogic.gdx.scenes.scene2d.Group;
+import com.badlogic.gdx.scenes.scene2d.InputEvent;
 import com.badlogic.gdx.scenes.scene2d.Stage;
 import com.badlogic.gdx.scenes.scene2d.actions.Actions;
 import com.badlogic.gdx.scenes.scene2d.actions.AlphaAction;
+import com.badlogic.gdx.scenes.scene2d.utils.ClickListener;
 import com.badlogic.gdx.utils.SnapshotArray;
 import com.badlogic.gdx.utils.viewport.ScreenViewport;
 import com.hgames.core.CurrentlyMoving;
@@ -75,6 +77,7 @@ import com.hgames.gdx.closed.input.GameGestureListener;
 import com.hgames.gdx.closed.input.GameInputProcessor;
 import com.hgames.gdx.closed.input.MapInputListener;
 import com.hgames.gdx.closed.messages.AbstractMessageService;
+import com.hgames.gdx.closed.panel.HPanel.PanelKind;
 import com.hgames.gdx.closed.panel.InventoryBarWrapper;
 import com.hgames.gdx.closed.panel.StatusPanel;
 import com.hgames.gdx.closed.panel.inventory.AbstractInventoryPanel;
@@ -84,6 +87,8 @@ import com.hgames.gdx.closed.pool.GamePool;
 import com.hgames.gdx.closed.screen.GameScreen;
 import com.hgames.gdx.closed.solvers.GdxBombSolver;
 import com.hgames.gdx.closed.solvers.GdxPotionSolver;
+import com.hgames.gdx.closed.widget.TextPanel;
+import com.hgames.lib.collection.list.Lists;
 import com.hgames.rhogue.Tags;
 import com.hgames.rhogue.game.IMessageService;
 import com.hgames.rhogue.game.IPlayerService;
@@ -750,7 +755,7 @@ public final class GDXGame<I extends ILevelIdentifier> extends Game<I, Color> {
 		// if (menus.panel != null)
 		// menus.panel.drawBorder(stage.getBatch());
 
-		if (menus.panel == null || menus.panel.getPanelKind().shouldDrawInnerMargins())
+		if (menus.panel == null || menus.panel.getPanelKind().shouldDrawGameInnerMargins())
 			putMarginsWithinStage();
 
 		if (!gameInputProcessor.getCurrentlyMoving().isEmpty())
@@ -892,44 +897,45 @@ public final class GDXGame<I extends ILevelIdentifier> extends Game<I, Color> {
 
 			final IColoredString<Color> text = IColoredString.Impl
 					.<Color>create(solver.getCancelMessage(getMessages()));
+			final List<IColoredString<Color>> textList = Lists.<IColoredString<Color>>newArrayListWithExpectedSize(1);
+			textList.add(text);
 
-			final int cellSize = sizeManager.cellPixelsHeight;
-			final Actor master = null;
-			// FIXME CH Replug me
-			// @Override
-			// protected void selected() {
-			// GDXGame.this.extras.turnPathChoosingModeOFF();
-			// }
-			// final int infoPanelVerticallCells =
-			// SizeManager.getInfoPanelVerticallCells(sizeManager.verticalCells);
-			// master.setFont(gameScreen.getAssetManager()
-			// .getSerifFont(MathUtils.round(infoPanelVerticallCells) - (master.marginSize *
-			// 4), false));
-			// master.prepare();
-			// final float width = master.getWidth();
-			// final float height = master.getHeight();
-			// final float ipy = infoPanel == null ? sizeManager.screenPixelsHeight - height
-			// : infoPanel.getY();
-			// final float infoPanelHeight = infoPanelVerticallCells *
-			// sizeManager.cellPixelsHeight;
-			// master.setPosition((sizeManager.screenPixelsWidth - width) / 2,
-			// ipy + (Math.max(0, infoPanelHeight - height)));
-			// stage.addActor(master);
-			//
-			// gdxThrowMode = new GdxThrowMode(master);
-			//
+			final Actor master;
+			if (title.showsInfoPanel()) {
+				final TextPanel button = new TextPanel(getSerifFont(SerifFontUser.INFO_PANEL), textList,
+						PanelKind.CANCEL_CAST_THROW, false);
+				button.addListener(new ClickListener() {
+					@Override
+					public void clicked(InputEvent event, float x, float y) {
+						GDXGame.this.extras.turnPathChoosingModeOFF();
+					}
+				});
+				master = menus.createBorderer(button, PanelKind.CANCEL_CAST_THROW);
+				final float x = infoPanel.getX() + ((infoPanel.getWidth() - master.getWidth()) / 2);
+				final float y = infoPanel.getY() + ((infoPanel.getHeight() - master.getHeight()) / 2);
+				master.setPosition(x, y);
+				stage.addActor(master);
+			} else {
+				// Show fading panel: "right click to cancel"
+				master = null;
+			}
+
+			gdxThrowMode = new GdxThrowMode(master);
+
 			update = true;
 		} else {
 			/* Replace the Cancel button by the info panel */
 			update = gdxThrowMode != null || throwMode != null;
 			if (update) {
-				stage.getActors().removeValue(gdxThrowMode.cancelMenu, true);
 				if (title.showsInfoPanel()) {
+					assert gdxThrowMode.cancelMenu != null;
+					stage.getActors().removeValue(gdxThrowMode.cancelMenu, true);
 					if (infoPanel == null)
 						assert false;
 					else
 						stage.getActors().add(infoPanel);
-				}
+				} else
+					assert gdxThrowMode.cancelMenu == null;
 				throwMode = null;
 				gdxThrowMode = null;
 				extras.clearHighlights();

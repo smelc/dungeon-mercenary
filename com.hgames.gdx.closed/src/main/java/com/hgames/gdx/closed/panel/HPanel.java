@@ -2,6 +2,7 @@ package com.hgames.gdx.closed.panel;
 
 import com.badlogic.gdx.scenes.scene2d.Actor;
 import com.hgames.core.Utils;
+import com.hgames.gdx.closed.InfoPanel;
 import com.hgames.gdx.closed.assets.HAssetManager.NinePatchFlavor;
 
 /**
@@ -35,21 +36,28 @@ public interface HPanel {
 	 * @author smelC
 	 */
 	public static enum PanelKind {
+		/**
+		 * The kind identifying the panel atop the {@link InfoPanel} when in cast throw
+		 * mode
+		 */
+		CANCEL_CAST_THROW,
 		/** The kind identifying {@link CastPanel} */
 		CAST,
 		/** The kind identifying {@link DropPanel} */
-		DROP,
-		FULLSCREEN,
+		DROP, FULLSCREEN,
 		/** The kind identifying the help panel */
-		HELP,
-		INGAME,
+		HELP, INGAME,
 		/** The kind identifying {@link InventoryPanel} */
-		INVENTORY, /** The kind identifying {@link QuaffPanel} */
-		QUAFF, /** The kind identifying {@link ThrowPanel} */
+		INVENTORY,
+		/** The kind identifying {@link QuaffPanel} */
+		QUAFF,
+		/** The kind identifying {@link ThrowPanel} */
 		THROW;
 
 		public NinePatchFlavor getNinePatchFlavor() {
 			switch (this) {
+			case CANCEL_CAST_THROW:
+				return NinePatchFlavor.TRANS_CENTER;
 			case INVENTORY:
 				return NinePatchFlavor.INVENTORY;
 			case CAST:
@@ -64,11 +72,16 @@ public interface HPanel {
 			throw Utils.newUnmatchedISE(this);
 		}
 
-		public boolean shouldDrawInnerMargins() {
+		/**
+		 * @return Whether the game's screen inner margins should be drawn. It's the
+		 *         case if the panel is not fullscreen.
+		 */
+		public boolean shouldDrawGameInnerMargins() {
 			switch (this) {
 			case HELP:
 			case FULLSCREEN:
 				return false;
+			case CANCEL_CAST_THROW:
 			case CAST:
 			case DROP:
 			case INVENTORY:

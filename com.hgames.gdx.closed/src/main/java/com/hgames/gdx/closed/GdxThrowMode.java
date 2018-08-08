@@ -11,7 +11,7 @@ public class GdxThrowMode {
 
 	public final Actor cancelMenu;
 
-	GdxThrowMode(Actor cancelMenu) {
+	GdxThrowMode(/* @Nullabe */ Actor cancelMenu) {
 		this.cancelMenu = cancelMenu;
 	}
 

@@ -81,6 +81,7 @@ public abstract class InGameMenu<I extends ILevelIdentifier> extends TextMenu {
 		case HELP:
 		case INVENTORY:
 			return hcc.getInventoryBackgroundColor();
+		case CANCEL_CAST_THROW:
 		case FULLSCREEN:
 			Global.errLog(Tags.MENUS, "Unexpected state in " + getClass().getSimpleName() + " in getBackgroundColor");
 			return hcc.getBlack();
@@ -98,6 +99,7 @@ public abstract class InGameMenu<I extends ILevelIdentifier> extends TextMenu {
 		switch (getPanelKind()) {
 		case INVENTORY:
 			return hcc.getInventoryBorderColor();
+		case CANCEL_CAST_THROW:
 		case HELP:
 		case FULLSCREEN:
 			Global.errLog(Tags.MENUS, "Unexpected state in " + getClass().getSimpleName() + " in getBorderColor");

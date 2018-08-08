@@ -160,6 +160,28 @@ public class MenusManager<I extends ILevelIdentifier> implements IGameMenusManag
 	}
 
 	/**
+	 * @param actor
+	 * @param panelKind
+	 *            {@code actor}'s identifier
+	 * @return A table bordering {@code actor}
+	 */
+	public Table createBorderer(Actor actor, PanelKind panelKind) {
+		final Table borderer = new Table();
+		final NinePatchFlavor ninePatchFlavor = panelKind.getNinePatchFlavor();
+		borderer.setBackground(game.gameScreen.getAssetManager().getButtonNinePatch(ninePatchFlavor));
+		borderer.add(actor);
+		// final int offset = HAssetManager.NPD_OFFSET;
+		final int borderSize = HAssetManager.NPD_BORDER_SIZE;
+		final float diff = borderSize * 2;
+		// For some reason, I need extra padding, hence using szm.cellPixelsWidth
+		// Note that the padding is necessary for all fonts
+		final SizeManager szm = game.getSizeManager();
+		borderer.setWidth(actor.getWidth() + diff + szm.cellPixelsWidth);
+		borderer.setHeight(actor.getHeight() + diff);
+		return borderer;
+	}
+
+	/**
 	 * @return The coord shown by the actual explore panel, if any.
 	 */
 	public /* @Nullable */ Coord getExploredCoordinate() {
@@ -537,21 +559,7 @@ public class MenusManager<I extends ILevelIdentifier> implements IGameMenusManag
 		final SizeManager szm = game.getSizeManager();
 
 		/* Install border. */
-		final Table borderer;
-		if (bp.needsBorder()) {
-			borderer = new Table();
-			final NinePatchFlavor ninePatchFlavor = bp.getPanelKind().getNinePatchFlavor();
-			borderer.setBackground(game.gameScreen.getAssetManager().getButtonNinePatch(ninePatchFlavor));
-			borderer.add(bp);
-			// final int offset = HAssetManager.NPD_OFFSET;
-			final int borderSize = HAssetManager.NPD_BORDER_SIZE;
-			final float diff = borderSize * 2;
-			// For some reason, I need extra padding, hence using szm.cellPixelsWidth
-			// Note that the padding is necessary for all fonts
-			borderer.setWidth(bp.getWidth() + diff + szm.cellPixelsWidth);
-			borderer.setHeight(bp.getHeight() + diff);
-		} else
-			borderer = null;
+		final Table borderer = bp.needsBorder() ? createBorderer(bp, bp.getPanelKind()) : null;
 
 		/* Install scrollpane. It is the parent of the borderer (if any) */
 		final ScrollPane scroller;

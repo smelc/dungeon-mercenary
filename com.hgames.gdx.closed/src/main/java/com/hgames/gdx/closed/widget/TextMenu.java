@@ -289,8 +289,11 @@ public abstract class TextMenu extends Table implements Disposable, HPanel {
 
 	private static /* @Nullable */ int[] getAlignments(PanelKind pkind, int nbb) {
 		switch (pkind) {
+		case CANCEL_CAST_THROW:
 		case HELP:
 		case FULLSCREEN:
+			Global.errLog(Tags.MENUS, "Unexpected state in TextMenu::getAlignments");
+			return null;
 		case INVENTORY:
 			return null;
 		case CAST:

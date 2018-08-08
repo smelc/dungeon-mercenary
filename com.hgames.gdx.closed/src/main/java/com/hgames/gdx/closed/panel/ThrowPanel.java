@@ -27,7 +27,6 @@ import com.hgames.gdx.closed.solvers.GdxPotionSolver;
 import com.hgames.rhogue.Tags;
 import com.hgames.rhogue.level.ILevelIdentifier;
 
-import squidpony.ColoredStringList;
 import squidpony.panel.IColoredString;
 
 /**
@@ -39,8 +38,8 @@ public final class ThrowPanel<I extends ILevelIdentifier> extends StuffPanel<I> 
 	/** Either {@link Potion} or {@link Bomb} */
 	private final List<DistanceItem> items;
 
-	private ThrowPanel(GDXGame<I> game, ColoredStringList<Color> buttons, MenuShortcutsHelper shelper, IAnimate player,
-			List<DistanceItem> items) {
+	private ThrowPanel(GDXGame<I> game, List<IColoredString<Color>> buttons, MenuShortcutsHelper shelper,
+			IAnimate player, List<DistanceItem> items) {
 		super(game, buttons, shelper);
 		this.player = player;
 		this.items = items;
@@ -49,17 +48,17 @@ public final class ThrowPanel<I extends ILevelIdentifier> extends StuffPanel<I> 
 	public static <I extends ILevelIdentifier> ThrowPanel<I> create(GDXGame<I> game, IAnimate player) {
 		final IMessages msgs = game.getMessages();
 
-		final ColoredStringList<Color> buttonsText = ColoredStringList.create();
+		final List<IColoredString<Color>> buttons = new ArrayList<IColoredString<Color>>();
 
-		buttonsText.addText(msgs.getMenuName(ToggableMenu.THROW, true) + ":");
+		buttons.add(IColoredString.Impl.<Color>create(msgs.getMenuName(ToggableMenu.THROW, true) + ":"));
 		final List<DistanceItem> items = new ArrayList<DistanceItem>(8);
 
-		addBombs(game, player, buttonsText, items);
-		addPotions(game, player, buttonsText, items);
+		addBombs(game, player, buttons, items);
+		addPotions(game, player, buttons, items);
 
-		buttonsText.addTextOnNewLine(msgs.cancel());
+		buttons.add(IColoredString.Impl.<Color>create(msgs.cancel()));
 
-		final int nbb = buttonsText.size();
+		final int nbb = buttons.size();
 
 		final HColorCenter<Color> hcc = game.getColorCenter();
 		final MenuShortcutsHelper shelper = new MenuShortcutsHelper(hcc);
@@ -75,11 +74,11 @@ public final class ThrowPanel<I extends ILevelIdentifier> extends StuffPanel<I> 
 
 		shelper.setFocusedIndex(nbb, 1);
 
-		return new ThrowPanel<I>(game, buttonsText, shelper, player, items);
+		return new ThrowPanel<I>(game, buttons, shelper, player, items);
 	}
 
 	/* Implemented in this manner, to display in a stable order */
-	private static void addBombs(Game<?, Color> game, IAnimate player, ColoredStringList<Color> buttonsText,
+	private static void addBombs(Game<?, Color> game, IAnimate player, List<IColoredString<Color>> buttons,
 			List<DistanceItem> items) {
 		final IInventory inventory = player.getInventory();
 		if (inventory == null)
@@ -91,13 +90,13 @@ public final class ThrowPanel<I extends ILevelIdentifier> extends StuffPanel<I> 
 				items.add(stub);
 				/* 1: Because a bomb is thrown one at a time */
 				final IColoredString<Color> text = ip.present(stub, 1, true);
-				buttonsText.add(text);
+				buttons.add(text);
 			}
 		}
 	}
 
 	/* Implemented in this manner, to display in a stable order */
-	private static void addPotions(Game<?, Color> game, IAnimate player, ColoredStringList<Color> buttonsText,
+	private static void addPotions(Game<?, Color> game, IAnimate player, List<IColoredString<Color>> buttons,
 			List<DistanceItem> items) {
 		final IInventory inventory = player.getInventory();
 		if (inventory == null)
@@ -108,7 +107,7 @@ public final class ThrowPanel<I extends ILevelIdentifier> extends StuffPanel<I> 
 				items.add(k);
 				/* 1: Because a potion is thrown one at a time */
 				final IColoredString<Color> text = ip.present(k, 1, true);
-				buttonsText.add(text);
+				buttons.add(text);
 			}
 		}
 	}
