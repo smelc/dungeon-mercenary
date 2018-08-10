@@ -23,9 +23,11 @@ import com.hgames.core.monster.AI;
 import com.hgames.core.monster.MKind;
 import com.hgames.core.scheduling.RaiseEngravedMonsterEvent;
 import com.hgames.core.team.Team;
+import com.hgames.core.title.HTitle;
 import com.hgames.rhogue.Tags;
 import com.hgames.rhogue.generation.map.dungeon.DungeonSymbol;
 import com.hgames.rhogue.level.ILevelIdentifier;
+import com.hgames.rhogue.title.LinearTitle;
 
 import squidpony.squidgrid.Direction;
 import squidpony.squidgrid.iterator.SquidIterators;
@@ -98,9 +100,21 @@ public final class StepEffect<I extends ILevelIdentifier, T> extends NopEventHan
 		}
 		case GRASS:
 		case HIGH_GRASS: {
-			if (!ae.getLevel().getIdentifier().isFirst())
-				/* Not a noob: don't spam */
-				return;
+			final HTitle<I> title = game.getTitle();
+			switch (title.getKind()) {
+			case DM:
+				@SuppressWarnings("unchecked")
+				final LinearTitle<I> ltitle = (LinearTitle<I>) title;
+				@SuppressWarnings("unchecked")
+				final I levelID = (I) ae.getLevel().getIdentifier();
+				if (!ltitle.isFirst(levelID))
+					/* Not a noob: don't spam */
+					return;
+				break;
+			case OMA:
+				/* Never write it */
+				break;
+			}
 
 			final IMessages msgs = game.getMessages();
 			final int i = lop.i;

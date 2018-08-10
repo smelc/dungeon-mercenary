@@ -24,15 +24,18 @@ import com.hgames.core.player.IWinOrLose;
 import com.hgames.core.player.PlayerInput;
 import com.hgames.core.player.PlayerState;
 import com.hgames.core.title.HTitle;
+import com.hgames.core.title.OMATitle.OneManArmyLevelIdentifier;
 import com.hgames.core.title.Tier;
 import com.hgames.gdx.closed.AnywhereInputProcessor;
 import com.hgames.gdx.closed.ColorArrayBuilder;
 import com.hgames.gdx.closed.GDXGame;
 import com.hgames.gdx.closed.IPlatformDependent;
+import com.hgames.lib.Exceptions;
 import com.hgames.lib.collection.multiset.EnumMultiset;
 import com.hgames.lib.color.IColor;
 import com.hgames.rhogue.Tags;
 import com.hgames.rhogue.level.ILevelIdentifier;
+import com.hgames.rhogue.title.LinearTitle;
 
 import squidpony.panel.IColoredString;
 import squidpony.squidmath.IRNG;
@@ -97,7 +100,7 @@ public class GameScreen<I extends ILevelIdentifier> extends AbstractScreen<I, Co
 			lg.reinit(title, textMapInAssetsLoader, rng);
 		}
 		final GameInput<I, Color> gi = new GameInput<I, Color>(title, msgs, rng, global, si.screenSize, getCellSize(),
-				ColorArrayBuilder.INSTANCE, getColorCenter(), lg, textMapInAssetsLoader,
+				ColorArrayBuilder.INSTANCE, getColorCenter(), lg, getFirstLevelIdentifier(title), textMapInAssetsLoader,
 				si.ipd.getAchievementsAndHighScoresCenter(), players, headless);
 		this.game = generateGame(gi, save);
 
@@ -368,4 +371,21 @@ public class GameScreen<I extends ILevelIdentifier> extends AbstractScreen<I, Co
 			}
 		}
 	}
+
+	// This method is intentionally NOT in HTitle because it is bad practice
+	// to depend on it. Here it is REALLY needed.
+	private I getFirstLevelIdentifier(HTitle<I> title) {
+		switch (title.getKind()) {
+		case DM:
+			@SuppressWarnings("unchecked")
+			final LinearTitle<I> linear = (LinearTitle<I>) title;
+			return linear.getFirst();
+		case OMA:
+			@SuppressWarnings("unchecked")
+			final I omaFirst = (I) OneManArmyLevelIdentifier.RATS_DUNGEON;
+			return omaFirst;
+		}
+		throw Exceptions.newUnmatchedISE(title.getKind());
+	}
+
 }

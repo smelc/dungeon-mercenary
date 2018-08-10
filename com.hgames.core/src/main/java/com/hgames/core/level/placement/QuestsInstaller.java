@@ -22,6 +22,7 @@ import com.hgames.core.team.Team;
 import com.hgames.lib.collection.multiset.EnumMultiset;
 import com.hgames.rhogue.Tags;
 import com.hgames.rhogue.level.ILevelIdentifier;
+import com.hgames.rhogue.level.IntegerLevelIdentifier;
 import com.hgames.rhogue.zone.Zone;
 
 import squidpony.squidmath.Coord;
@@ -73,7 +74,10 @@ public class QuestsInstaller<I extends ILevelIdentifier> extends LevelPlacement<
 		final int min = GroupKind.SKELETON_GROUP.getMinSize();
 		final int max = GroupKind.SKELETON_GROUP.getMaxSize();
 		/* We want a monsterless cemetery at depth 1, just for the demo */
-		final int nbMonsters = level.getIdentifier().isFirst() ? 0 : stable.between(min, max + 1);
+		final I levelID = level.getIdentifier();
+		final boolean first = (levelID instanceof IntegerLevelIdentifier)
+				&& ((IntegerLevelIdentifier) levelID).isFirst();
+		final int nbMonsters = first ? 0 : stable.between(min, max + 1);
 
 		final int nbg = grasses.size();
 

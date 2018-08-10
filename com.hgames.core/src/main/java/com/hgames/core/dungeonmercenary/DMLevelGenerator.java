@@ -53,6 +53,7 @@ import com.hgames.core.pool.HPool;
 import com.hgames.core.team.Team;
 import com.hgames.core.title.DMTitle;
 import com.hgames.core.title.HTitle;
+import com.hgames.core.title.TitleKind;
 import com.hgames.lib.Exceptions;
 import com.hgames.lib.Ints;
 import com.hgames.lib.collection.list.Lists;
@@ -234,7 +235,8 @@ public class DMLevelGenerator<I extends ILevelIdentifier, T> implements LevelGen
 	@Override
 	public EnumMap<ForgeKind, Integer> getForges(I depth) {
 		final EnumMap<ForgeKind, Integer> result = new EnumMap<ForgeKind, Integer>(ForgeKind.class);
-		if (depth.isFirst()) {
+		assert title.getKind() == TitleKind.DM;
+		if (((IntegerLevelIdentifier) depth).isFirst()) {
 			result.put(ForgeKind.HUMAN_FORGE, Integer.valueOf(1));
 		} else {
 			if (0 == stable.nextInt(8)) {
@@ -247,11 +249,8 @@ public class DMLevelGenerator<I extends ILevelIdentifier, T> implements LevelGen
 
 	@Override
 	public LevelColorsBuilder getGridColors(I depth) {
-		switch (title.getKind()) {
-		case DM:
-			return getDMGridColors((IntegerLevelIdentifier) depth);
-		}
-		throw Utils.newUnmatchedTitle(title);
+		assert title.getKind() == TitleKind.DM;
+		return getDMGridColors((IntegerLevelIdentifier) depth);
 	}
 
 	@Override
@@ -271,7 +270,7 @@ public class DMLevelGenerator<I extends ILevelIdentifier, T> implements LevelGen
 
 	@Override
 	public int getNumberOfBarrelsSpots(I depth) {
-		if (depth.isFirst())
+		if (((IntegerLevelIdentifier) depth).isFirst())
 			/* There are always barrels at depth 1 */
 			return 2;
 		else
@@ -280,48 +279,43 @@ public class DMLevelGenerator<I extends ILevelIdentifier, T> implements LevelGen
 
 	@Override
 	public int getNumberOfChests(I depth) {
-		return stable.between(depth.isFirst() ? 1 : 0, 4);
+		return stable.between(((IntegerLevelIdentifier) depth).isFirst() ? 1 : 0, 4);
 	}
 
 	@Override
 	public int getNumberOfClosedDoors(I depth) {
-		return depth.isFirst() ? 1 : (stable.nextBoolean() ? (stable.nextBoolean() ? 2 : 1) : 0);
+		return ((IntegerLevelIdentifier) depth).isFirst() ? 1
+				: (stable.nextBoolean() ? (stable.nextBoolean() ? 2 : 1) : 0);
 	}
 
 	@Override
 	public int getNumberOfCorpses(I depth) {
-		switch (title.getKind()) {
-		case DM:
-			return Math.min(32, ((IntegerLevelIdentifier) depth).getDepth().intValue() * 3);
-		}
-		throw Utils.newUnmatchedTitle(title);
+		assert title.getKind() == TitleKind.DM;
+		return Math.min(32, ((IntegerLevelIdentifier) depth).getDepth().intValue() * 3);
 	}
 
 	@Override
 	public int getNumberOfMonsters(I depth_) {
-		switch (title.getKind()) {
-		case DM:
-			final int depth = ((IntegerLevelIdentifier) depth_).getDepth().intValue();
-			if (depth == 1)
-				return 8;
-			else if (depth == 2)
-				return 10;
-			else if (depth == 3)
-				return 12;
-			else if (depth < UndeadDesolationGridColors.STARTING_DEPTH)
-				/* < 5 */
-				return 16;
-			else if (Ints.inInterval(UndeadDesolationGridColors.STARTING_DEPTH, depth, MudColors.END_DEPTH))
-				/* 5 -> 9 */
-				return 20;
-			else if (Ints.inInterval(ForestColors.STARTING_DEPTH, depth, ForestColors.END_DEPTH))
-				/* 10 -> 12 */
-				/* Because these levels are a bit smaller */
-				return 16;
-			else
-				return 20;
-		}
-		throw Utils.newUnmatchedTitle(title);
+		assert title.getKind() == TitleKind.DM;
+		final int depth = ((IntegerLevelIdentifier) depth_).getDepth().intValue();
+		if (depth == 1)
+			return 8;
+		else if (depth == 2)
+			return 10;
+		else if (depth == 3)
+			return 12;
+		else if (depth < UndeadDesolationGridColors.STARTING_DEPTH)
+			/* < 5 */
+			return 16;
+		else if (Ints.inInterval(UndeadDesolationGridColors.STARTING_DEPTH, depth, MudColors.END_DEPTH))
+			/* 5 -> 9 */
+			return 20;
+		else if (Ints.inInterval(ForestColors.STARTING_DEPTH, depth, ForestColors.END_DEPTH))
+			/* 10 -> 12 */
+			/* Because these levels are a bit smaller */
+			return 16;
+		else
+			return 20;
 	}
 
 	@Override
@@ -331,23 +325,20 @@ public class DMLevelGenerator<I extends ILevelIdentifier, T> implements LevelGen
 
 	@Override
 	public int getSizeOfPoisonousArea(I depth_) {
-		switch (title.getKind()) {
-		case DM:
-			final int depth = ((IntegerLevelIdentifier) depth_).getDepth().intValue();
-			final int base = 12;
-			int mult = 1;
-			final int quarter = DMTitle.MAX_DEPTH / 4;
-			if (quarter < depth)
-				mult++;
-			if (quarter * 2 < depth)
-				mult++;
-			if (quarter * 3 < depth)
-				mult++;
-			assert 1 <= mult;
-			assert base <= base * mult;
-			return stable.between(base, base * mult);
-		}
-		throw Utils.newUnmatchedTitle(title);
+		assert title.getKind() == TitleKind.DM;
+		final int depth = ((IntegerLevelIdentifier) depth_).getDepth().intValue();
+		final int base = 12;
+		int mult = 1;
+		final int quarter = DMTitle.MAX_DEPTH / 4;
+		if (quarter < depth)
+			mult++;
+		if (quarter * 2 < depth)
+			mult++;
+		if (quarter * 3 < depth)
+			mult++;
+		assert 1 <= mult;
+		assert base <= base * mult;
+		return stable.between(base, base * mult);
 	}
 
 	@Override
@@ -379,7 +370,7 @@ public class DMLevelGenerator<I extends ILevelIdentifier, T> implements LevelGen
 	@Override
 	public List<Statue> getStableStatues(I depth) {
 		int nb = 0;
-		if (depth.isFirst()) {
+		if ((depth instanceof IntegerLevelIdentifier) && ((IntegerLevelIdentifier) depth).isFirst()) {
 			/* There's always a stable statue at depth 1 */
 			nb++;
 		} else {
@@ -409,16 +400,13 @@ public class DMLevelGenerator<I extends ILevelIdentifier, T> implements LevelGen
 
 	@Override
 	public double getTorchDistribution(I depth) {
-		switch (title.getKind()) {
-		case DM:
-			@SuppressWarnings("unchecked")
-			final LinearTitle<I> linear = (LinearTitle<I>) title;
-			if (linear.isLast(depth))
-				/* No torches in the last level */
-				return 0;
-			return 0.025;
-		}
-		throw Utils.newUnmatchedTitle(title);
+		assert title.getKind() == TitleKind.DM;
+		@SuppressWarnings("unchecked")
+		final LinearTitle<I> linear = (LinearTitle<I>) title;
+		if (linear.isLast(depth))
+			/* No torches in the last level */
+			return 0;
+		return 0.025;
 	}
 
 	@Override
@@ -433,78 +421,75 @@ public class DMLevelGenerator<I extends ILevelIdentifier, T> implements LevelGen
 
 	@Override
 	public boolean isDangerous(I depth_, MKind mk) {
-		switch (title.getKind()) {
-		case DM:
-			final int depth = ((IntegerLevelIdentifier) depth_).getDepth().intValue();
-			switch (mk) {
-			case BLUE_BABY_DRAGON:
-			case GREEN_BABY_DRAGON:
-				return depth < 6;
-			case GREEN_DRAGON:
-			case BLUE_DRAGON:
-			case BLACK_DRAGON:
-			case RED_DRAGON:
-			case GOLD_DRAGON:
-				return depth < 18;
-			case PINK_ARCHER:
-			case CERBERUS:
-			case WHITE_GHOST:
-			case CHAOS_DANCER:
-			case CHAOS_DOG:
-			case CHAOS_DWARF_HANDGUNNER:
-			case CHAOS_FAIRY:
-			case DEATH_MAGE:
-			case FAIRY:
-			case GARGOYLE:
-			case GHOUL:
-			case GOBLIN:
-			case GOBLIN_ARCHER:
-			case GOBLIN_ASSASSIN:
-			case GOBLIN_KING:
-			case GOBLIN_MECHANIC:
-			case GOBLIN_NECROMANCER:
-			case GOBLIN_NINJA:
-			case GOBLIN_QUEEN:
-			case KNIGHT:
-			case BLUE_KNIGHT:
-			case KOBOLD:
-			case KOBOLD_WIZARD:
-			case BOUNTY_HUNTRESS:
-			case LICH:
-			case MUD_GOLEM:
-			case OGRE:
-			case OGRE_ARTILLERYMAN:
-			case OGRE_SHAMAN:
-			case ORC:
-			case ORC_CROSSBOWMAN:
-			case ORC_SHAMAN:
-			case ORC_WITCH:
-			case TROLL:
-			case MOUNTAIN_TROLL:
-			case PLAYER:
-			case RAT:
-			case MASTER_OF_RATS:
-			case TOTEM_FURY:
-			case TOTEM_REGENERATION:
-			case TOTEM_SLOWNESS:
-			case TOTEM_HASTE:
-			case TOTEM_TOUGHNESS:
-			case SKELETON:
-			case UNICORN:
-			case URUK_HAI:
-			case YOUNG_VAMPIRE:
-			case BLACK_SPIDER:
-			case SPIDER_EGG:
-			case GREEN_SPIDER:
-			case MOTHER_OF_SPIDERS:
-			case PINK_SPIDER:
-			case WHITE_SPIDER:
-			case POISON_WORM:
-				return false;
-			}
-			throw Utils.newUnmatchedISE(mk);
+		assert title.getKind() == TitleKind.DM;
+		final int depth = ((IntegerLevelIdentifier) depth_).getDepth().intValue();
+		switch (mk) {
+		case BLUE_BABY_DRAGON:
+		case GREEN_BABY_DRAGON:
+			return depth < 6;
+		case GREEN_DRAGON:
+		case BLUE_DRAGON:
+		case BLACK_DRAGON:
+		case RED_DRAGON:
+		case GOLD_DRAGON:
+			return depth < 18;
+		case PINK_ARCHER:
+		case CERBERUS:
+		case WHITE_GHOST:
+		case CHAOS_DANCER:
+		case CHAOS_DOG:
+		case CHAOS_DWARF_HANDGUNNER:
+		case CHAOS_FAIRY:
+		case DEATH_MAGE:
+		case FAIRY:
+		case GARGOYLE:
+		case GHOUL:
+		case GOBLIN:
+		case GOBLIN_ARCHER:
+		case GOBLIN_ASSASSIN:
+		case GOBLIN_KING:
+		case GOBLIN_MECHANIC:
+		case GOBLIN_NECROMANCER:
+		case GOBLIN_NINJA:
+		case GOBLIN_QUEEN:
+		case KNIGHT:
+		case BLUE_KNIGHT:
+		case KOBOLD:
+		case KOBOLD_WIZARD:
+		case BOUNTY_HUNTRESS:
+		case LICH:
+		case MUD_GOLEM:
+		case OGRE:
+		case OGRE_ARTILLERYMAN:
+		case OGRE_SHAMAN:
+		case ORC:
+		case ORC_CROSSBOWMAN:
+		case ORC_SHAMAN:
+		case ORC_WITCH:
+		case TROLL:
+		case MOUNTAIN_TROLL:
+		case PLAYER:
+		case RAT:
+		case MASTER_OF_RATS:
+		case TOTEM_FURY:
+		case TOTEM_REGENERATION:
+		case TOTEM_SLOWNESS:
+		case TOTEM_HASTE:
+		case TOTEM_TOUGHNESS:
+		case SKELETON:
+		case UNICORN:
+		case URUK_HAI:
+		case YOUNG_VAMPIRE:
+		case BLACK_SPIDER:
+		case SPIDER_EGG:
+		case GREEN_SPIDER:
+		case MOTHER_OF_SPIDERS:
+		case PINK_SPIDER:
+		case WHITE_SPIDER:
+		case POISON_WORM:
+			return false;
 		}
-		throw Utils.newUnmatchedTitle(title);
+		throw Utils.newUnmatchedISE(mk);
 	}
 
 	@Override
@@ -564,27 +549,22 @@ public class DMLevelGenerator<I extends ILevelIdentifier, T> implements LevelGen
 				continue;
 			}
 			case TREASURE_CHOICE_ROOM: {
-				switch (title.getKind()) {
-				case DM:
-					if (((IntegerLevelIdentifier) depth).getDepth().intValue() < CLOSED_CHOICE_TREASURE_ROOMS_DEPTH)
-						continue;
-					final int count = dquests.count(qk);
-					assert 0 < count; // by contains(qk) above
-					for (int i = 0; i < count; i++) {
-						final IRoomGenerator rg = new RectangleRoomGenerator();
-						configureLockedRoomGenerator(rg);
-						rg.setMinSideSizes(TreasureChoiceRoomCreator.MIN_SIDE_SIZE);
-						rg.setMaxSideSizes(TreasureChoiceRoomCreator.MAX_SIDE_SIZE);
-						final int watermark = DMMapGenerator.LOCKED_TREASURE_CHOICE_ROOM;
-						if (Global.DEBUG)
-							Global.infoLog(Tags.GENERATION, "Installing room generator with watermark " + watermark
-									+ " for locked treasure rooms");
-						dgen.installRoomGenerator(new DelegatingRoomGenerator(rg, watermark), 100,
-								new SomeShots(count));
-					}
+				if (((IntegerLevelIdentifier) depth).getDepth().intValue() < CLOSED_CHOICE_TREASURE_ROOMS_DEPTH)
 					continue;
+				final int count = dquests.count(qk);
+				assert 0 < count; // by contains(qk) above
+				for (int i = 0; i < count; i++) {
+					final IRoomGenerator rg = new RectangleRoomGenerator();
+					configureLockedRoomGenerator(rg);
+					rg.setMinSideSizes(TreasureChoiceRoomCreator.MIN_SIDE_SIZE);
+					rg.setMaxSideSizes(TreasureChoiceRoomCreator.MAX_SIDE_SIZE);
+					final int watermark = DMMapGenerator.LOCKED_TREASURE_CHOICE_ROOM;
+					if (Global.DEBUG)
+						Global.infoLog(Tags.GENERATION,
+								"Installing room generator with watermark " + watermark + " for locked treasure rooms");
+					dgen.installRoomGenerator(new DelegatingRoomGenerator(rg, watermark), 100, new SomeShots(count));
 				}
-				throw Utils.newUnmatchedTitle(title);
+				continue;
 			}
 			case PRISONER_ROOM: {
 				final int count = dquests.count(qk);
@@ -703,28 +683,19 @@ public class DMLevelGenerator<I extends ILevelIdentifier, T> implements LevelGen
 	}
 
 	private boolean shouldLoadDragonsDen(I depth) {
-		switch (title.getKind()) {
-		case DM:
-			return ((IntegerLevelIdentifier) depth).getDepth().intValue() == DMTitle.MAX_DEPTH - 1
-					&& dragonsDenAtPenUltimateDepth;
-		}
-		throw Utils.newUnmatchedTitle(title);
+		assert title.getKind() == TitleKind.DM;
+		return ((IntegerLevelIdentifier) depth).getDepth().intValue() == DMTitle.MAX_DEPTH - 1
+				&& dragonsDenAtPenUltimateDepth;
 	}
 
 	private boolean shouldLoadMastersOffice(I depth) {
-		switch (title.getKind()) {
-		case DM:
-			return ((IntegerLevelIdentifier) depth).getDepth().intValue() == 3 && mastersOfficeAtDepth3;
-		}
-		throw Utils.newUnmatchedTitle(title);
+		assert title.getKind() == TitleKind.DM;
+		return ((IntegerLevelIdentifier) depth).getDepth().intValue() == 3 && mastersOfficeAtDepth3;
 	}
 
 	private boolean shouldLoadSolidbridge(I depth) {
-		switch (title.getKind()) {
-		case DM:
-			return ((IntegerLevelIdentifier) depth).getDepth().intValue() == 5 && mastersOfficeAtDepth3;
-		}
-		throw Utils.newUnmatchedTitle(title);
+		assert title.getKind() == TitleKind.DM;
+		return ((IntegerLevelIdentifier) depth).getDepth().intValue() == 5 && mastersOfficeAtDepth3;
 	}
 
 	static boolean disjointGroups(Iterable<IAnimate> monsters) {

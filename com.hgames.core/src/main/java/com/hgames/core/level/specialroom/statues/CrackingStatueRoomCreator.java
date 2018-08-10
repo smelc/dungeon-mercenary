@@ -35,7 +35,7 @@ import com.hgames.core.pool.HPool;
 import com.hgames.core.team.Team;
 import com.hgames.core.title.DMTitle;
 import com.hgames.core.title.HTitle;
-import com.hgames.core.title.OneManArmyTitle.OneManArmyLevelIdentifier;
+import com.hgames.core.title.OMATitle.OneManArmyLevelIdentifier;
 import com.hgames.lib.Exceptions;
 import com.hgames.lib.Ints;
 import com.hgames.lib.collection.list.Lists;

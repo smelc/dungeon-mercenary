@@ -42,7 +42,7 @@ public class Global {
 
 	/** <b>No reference to this field should be added.</b> */
 	@SuppressWarnings("rawtypes")
-	public static final HTitle TITLE = new DMTitle();
+	public static final HTitle TITLE = new DMTitle(); // OMATitle();
 
 	/**
 	 * This field configures the instance of the game.

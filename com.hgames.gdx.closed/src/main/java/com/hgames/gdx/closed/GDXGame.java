@@ -553,7 +553,7 @@ public final class GDXGame<I extends ILevelIdentifier> extends Game<I, Color> {
 				}
 			}
 			if (startup) {
-				getMessageService().write(msgs.depth(title, title.getFirst(), 0, false, false));
+				getMessageService().write(msgs.depth(title, current.getIdentifier(), 0, false, false));
 				final String extraWelcome = msgs.welcome(current.levelKind);
 				if (extraWelcome != null)
 					getMessageService().write(extraWelcome);

@@ -4,6 +4,7 @@ import java.util.Collection;
 import java.util.List;
 
 import com.hgames.core.Utils;
+import com.hgames.lib.collection.list.Lists;
 import com.hgames.rhogue.level.ILevelIdentifier;
 
 /**
@@ -11,8 +12,19 @@ import com.hgames.rhogue.level.ILevelIdentifier;
  * 
  * @author smelC
  */
-public class OneManArmyTitle extends SkeletalHTitle<OneManArmyTitle.OneManArmyLevelIdentifier>
-{
+public class OMATitle extends SkeletalHTitle<OMATitle.OneManArmyLevelIdentifier> {
+
+	private final List<OneManArmyLevelIdentifier> allLevelIDs;
+
+	/**
+	 * A fresh instance
+	 */
+	public OMATitle() {
+		final OneManArmyLevelIdentifier[] values = OneManArmyLevelIdentifier.values();
+		this.allLevelIDs = Lists.<OneManArmyLevelIdentifier>newArrayListWithExpectedSize(values.length);
+		for (OneManArmyLevelIdentifier value : values)
+			this.allLevelIDs.add(value);
+	}
 
 	@Override
 	public void addConnections(OneManArmyLevelIdentifier levelID, boolean before, Collection<OneManArmyLevelIdentifier> acc,
@@ -32,8 +44,7 @@ public class OneManArmyTitle extends SkeletalHTitle<OneManArmyTitle.OneManArmyLe
 
 	@Override
 	public boolean exists(OneManArmyLevelIdentifier levelID) {
-		// TODO Auto-generated method stub
-		return false;
+		return true;
 	}
 
 	@Override
@@ -44,32 +55,22 @@ public class OneManArmyTitle extends SkeletalHTitle<OneManArmyTitle.OneManArmyLe
 
 	@Override
 	public String getAcronym() {
-		// TODO Auto-generated method stub
-		return null;
+		return "oma";
 	}
 
 	@Override
 	public List<OneManArmyLevelIdentifier> getAllLevelIDs() {
-		// TODO Auto-generated method stub
-		return null;
-	}
-
-	@Override
-	public OneManArmyLevelIdentifier getFirst() {
-		// TODO Auto-generated method stub
-		return null;
+		return allLevelIDs;
 	}
 
 	@Override
 	public TitleKind getKind() {
-		// TODO Auto-generated method stub
-		return null;
+		return TitleKind.OMA;
 	}
 
 	@Override
 	public String getName() {
-		// TODO Auto-generated method stub
-		return null;
+		return "One Man Army: Unius Exercitus";
 	}
 
 	@Override
@@ -118,12 +119,6 @@ public class OneManArmyTitle extends SkeletalHTitle<OneManArmyTitle.OneManArmyLe
 				return FINAL_DUNGEON;
 			}
 			throw Utils.newUnmatchedISE(this);
-		}
-
-		@Override
-		public boolean isFirst() {
-			// TODO Auto-generated method stub
-			return false;
 		}
 
 	}

@@ -16,8 +16,6 @@ public interface HTitle<I extends ILevelIdentifier> extends Title<I> {
 	/** @return Whether falling this level makes you fall into the abyss and die */
 	public boolean fallIntoTheAbyss(I levelID);
 
-	public I getFirst();
-
 	public TitleKind getKind();
 
 	public Tier getTier(I levelID);

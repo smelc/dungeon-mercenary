@@ -19,18 +19,21 @@ import com.hgames.core.level.LevelGenerator;
 import com.hgames.core.level.specialroom.SpecialRoomCreator;
 import com.hgames.core.title.DMTitle;
 import com.hgames.core.title.HTitle;
+import com.hgames.core.title.TitleKind;
 import com.hgames.lib.collection.multiset.EnumMultiset;
 import com.hgames.lib.color.IColor;
 import com.hgames.rhogue.Tags;
 import com.hgames.rhogue.level.ILevelIdentifier;
 import com.hgames.rhogue.level.IntegerLevelIdentifier;
 import com.hgames.rhogue.rng.DefaultRNG;
+import com.hgames.rhogue.title.LinearTitle;
 
 import squidpony.squidmath.IRNG;
 
 /**
  * @author smelC
  */
+// FIXME CH Introduce a superclass to share code with OMAItemGenerator
 final class DMItemGenerator<I extends ILevelIdentifier> extends IItemGenerator.Skeleton<I> {
 
 	protected transient HTitle<I> title;
@@ -47,11 +50,13 @@ final class DMItemGenerator<I extends ILevelIdentifier> extends IItemGenerator.S
 	private static final long serialVersionUID = 5431980914744645907L;
 
 	public DMItemGenerator(HTitle<I> title) {
+		assert title.getKind() == TitleKind.DM;
 		this.title = title;
 	}
 
 	@Override
 	public void reinit(HTitle<I> titre) {
+		assert titre.getKind() == TitleKind.DM;
 		this.title = titre;
 	}
 
@@ -59,7 +64,9 @@ final class DMItemGenerator<I extends ILevelIdentifier> extends IItemGenerator.S
 	public List<Item> getItems(IRNG stable, I depth) {
 		final List<Item> result = new ArrayList<Item>(16);
 
-		final I first = title.getFirst();
+		@SuppressWarnings("unchecked")
+		final LinearTitle<I> ltitle = ((LinearTitle<I>) title);
+		final I first = ltitle.getFirst();
 		final boolean second = title.areConnected(first, depth);
 
 		/*

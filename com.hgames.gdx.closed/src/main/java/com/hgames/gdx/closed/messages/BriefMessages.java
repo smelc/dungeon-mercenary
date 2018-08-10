@@ -74,7 +74,7 @@ import com.hgames.core.monster.mkinds.DragonColor;
 import com.hgames.core.status.Burnable;
 import com.hgames.core.status.Wetable;
 import com.hgames.core.title.HTitle;
-import com.hgames.core.title.OneManArmyTitle.OneManArmyLevelIdentifier;
+import com.hgames.core.title.OMATitle.OneManArmyLevelIdentifier;
 import com.hgames.core.ui.ToggableMenu;
 import com.hgames.lib.Exceptions;
 import com.hgames.lib.color.IColor;

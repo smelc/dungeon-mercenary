@@ -73,6 +73,7 @@ import com.hgames.rhogue.Tags;
 import com.hgames.rhogue.generation.map.dungeon.Dungeon;
 import com.hgames.rhogue.generation.map.dungeon.DungeonSymbol;
 import com.hgames.rhogue.level.ILevelIdentifier;
+import com.hgames.rhogue.level.IntegerLevelIdentifier;
 import com.hgames.rhogue.level.SkeletalLevel;
 import com.hgames.rhogue.title.LinearTitle;
 import com.hgames.rhogue.zone.Rectangle;
@@ -1484,7 +1485,7 @@ public final class Level<I extends ILevelIdentifier, T> extends SkeletalLevel<I,
 					if (rms == DungeonSymbol.STAIR_UP) {
 						switch (title.getKind()) {
 						case DM:
-							sk = getIdentifier().isFirst() ? StairKind.ARCH : StairKind.UP;
+							sk = ((IntegerLevelIdentifier) getIdentifier()).isFirst() ? StairKind.ARCH : StairKind.UP;
 							break;
 						case OMA:
 							/* Never show ARCH or ESCAPE */
@@ -1507,8 +1508,6 @@ public final class Level<I extends ILevelIdentifier, T> extends SkeletalLevel<I,
 						sk = last ? StairKind.ESCAPE : StairKind.DOWN;
 					} else
 						sk = null;
-					if (sk == null)
-						throw new IllegalStateException("sk should be non null by now, check switches");
 					final boolean taint = 0 < wallTaintingProbability && detail.nextInt(wallTaintingProbability) == 0;
 					final IMapCell.Wall w = sk == null ? new VanillaWall(detail.nextShort(szwc), taint) : new Stair(sk);
 					result[x][y] = w;

@@ -189,12 +189,11 @@ public abstract class Game<I extends ILevelIdentifier, T> extends IGame.Skeletal
 		this.lg = save == null ? gi.lg : save.lg;
 		assert this.lg.isInitialized();
 
-		final I firstIdent = gi.title.getFirst();
-
 		if (save == null) {
 			/* Create the first level */
+			final I firstIdent = gi.first;
 			colorCenter.setLevelColors(lg.getGridColors(firstIdent));
-			final LevelInput<I, T> li = buildLevelInput(gi.title.getFirst());
+			final LevelInput<I, T> li = buildLevelInput(firstIdent);
 			final Level<I, T> first = new Level<I, T>(li, lg, stable, global.detailRNG, firstIdent);
 			todoAfterLevelCreation(first);
 			final int nbp = players.size();
@@ -373,15 +372,14 @@ public abstract class Game<I extends ILevelIdentifier, T> extends IGame.Skeletal
 			/* Effectively pick up */
 			final InventoryAddResult iar = inventory.add(item);
 			if (writePickup)
-				getMessageService()
-						.write(iar.equipped() ? msgs.youEquip(element, item, iar.toHands())
-								: msgs.youPickup(where, item));
+				getMessageService().write(
+						iar.equipped() ? msgs.youEquip(element, item, iar.toHands()) : msgs.youPickup(where, item));
 			return true;
 		} else {
 			final boolean atMax = inventory.atMax(ik);
 			if (player)
-				getMessageService().write(
-						msgs.cannotPickup(inventory.hasGlobalSizeBound() ? null : item, atMax ? 2 : 0));
+				getMessageService()
+						.write(msgs.cannotPickup(inventory.hasGlobalSizeBound() ? null : item, atMax ? 2 : 0));
 			return false;
 		}
 	}
@@ -539,9 +537,8 @@ public abstract class Game<I extends ILevelIdentifier, T> extends IGame.Skeletal
 		case BUMP_BARREL: {
 			if (player && !dry) {
 				final boolean keyboardAvail = isKeyboardAvailable();
-				getMessageService().write(
-						getMessages().youBumpIntoTheBarrel(element, ((BumpBarrelMoveResolution) imr).barrelKind,
-								keyboardAvail));
+				getMessageService().write(getMessages().youBumpIntoTheBarrel(element,
+						((BumpBarrelMoveResolution) imr).barrelKind, keyboardAvail));
 			}
 			return TryMoveResult.NOT_CONSUMED;
 		}
@@ -1048,12 +1045,14 @@ public abstract class Game<I extends ILevelIdentifier, T> extends IGame.Skeletal
 		/** The total size of the screen, in pixels */
 		public final Coord screenSize;
 
+		/** The identifier of the first level */
+		public final I first;
 		public final IRNG stable;
 		public final ITextMapsInAssetsLoader textMaploader;
 		public final HTitle<I> title;
 
 		public GameInput(HTitle<I> title, IMessages msgs, IRNG stable, Global global, Coord screenSize,
-				int desiredMapCellSize, ArrayBuilder<T> ab, HColorCenter<T> icf, LevelGenerator<I, T> lg,
+				int desiredMapCellSize, ArrayBuilder<T> ab, HColorCenter<T> icf, LevelGenerator<I, T> lg, I first,
 				ITextMapsInAssetsLoader textMaploader, AchievementsAndHighScoresCenter ac,
 				/* @Nullable */ List<PlayerInput> players, boolean headless) {
 			this.title = title;
@@ -1065,6 +1064,7 @@ public abstract class Game<I extends ILevelIdentifier, T> extends IGame.Skeletal
 			this.ab = ab;
 			this.icf = icf;
 			this.lg = lg;
+			this.first = first;
 			this.textMaploader = textMaploader;
 			this.ac = ac;
 			this.players = players;
