@@ -1480,9 +1480,17 @@ public final class Level<I extends ILevelIdentifier, T> extends SkeletalLevel<I,
 				case STAIR_UP:
 				case STAIR_DOWN:
 				case WALL: {
-					final StairKind sk;
+					StairKind sk = null;
 					if (rms == DungeonSymbol.STAIR_UP) {
-						sk = getIdentifier().isFirst() ? StairKind.ARCH : StairKind.UP;
+						switch (title.getKind()) {
+						case DM:
+							sk = getIdentifier().isFirst() ? StairKind.ARCH : StairKind.UP;
+							break;
+						case OMA:
+							/* Never show ARCH or ESCAPE */
+							sk = StairKind.UP;
+							break;
+						}
 					} else if (rms == DungeonSymbol.STAIR_DOWN) {
 						boolean last = false;
 						switch (title.getKind()) {
@@ -1491,10 +1499,16 @@ public final class Level<I extends ILevelIdentifier, T> extends SkeletalLevel<I,
 							final LinearTitle<I> linear = (LinearTitle<I>) title;
 							last = linear.isLast(getIdentifier());
 							break;
+						case OMA:
+							/* Never show ARCH or ESCAPE */
+							last = false;
+							break;
 						}
 						sk = last ? StairKind.ESCAPE : StairKind.DOWN;
 					} else
 						sk = null;
+					if (sk == null)
+						throw new IllegalStateException("sk should be non null by now, check switches");
 					final boolean taint = 0 < wallTaintingProbability && detail.nextInt(wallTaintingProbability) == 0;
 					final IMapCell.Wall w = sk == null ? new VanillaWall(detail.nextShort(szwc), taint) : new Stair(sk);
 					result[x][y] = w;

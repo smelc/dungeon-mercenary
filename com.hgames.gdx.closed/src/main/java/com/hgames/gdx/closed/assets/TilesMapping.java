@@ -11,14 +11,12 @@ import com.hgames.rhogue.Tags;
 
 /**
  * Instances of this class are built automatically by reading
- * tiles_mapping.json.
+ * {@code *tiles_mapping.json} files.
  * 
  * @author smelC
  */
 // name of the class is (JSON-DEPENDENT)
 public class TilesMapping {
-
-	public static final String FILENAME = "tiles_mapping.json";
 
 	private final List<Bucket> tiles; // (JSON-DEPENDENT)
 	private transient Map<String, Bucket> asMap;
@@ -27,27 +25,36 @@ public class TilesMapping {
 		this.tiles = new ArrayList<Bucket>();
 	}
 
-	public void addFilenames(Collection<String> acc) {
+	/**
+	 * @param filename
+	 *            The name of the tiles_mapping.json file (for debug)
+	 * @param acc
+	 */
+	public void addFilenames(String filename, Collection<String> acc) {
 		if (tiles == null)
 			return;
 		final int sz = tiles.size();
 		for (int i = 0; i < sz; i++) {
 			final Bucket bucket = tiles.get(i);
 			if (bucket.file == null)
-				Global.errLog(Tags.ASSETS, "Entry in " + FILENAME + " has no \"file\" field");
+				Global.errLog(Tags.ASSETS, "Entry in " + filename + " has no \"file\" field");
 			else
 				acc.add(bucket.file);
 		}
 	}
 
-	public /* @Nullable */ Map<String, Bucket> asMap() {
+	/**
+	 * @param filename
+	 *            The name of the tiles_mapping.json file (for debug)
+	 */
+	public /* @Nullable */ Map<String, Bucket> asMap(String filename) {
 		if (asMap == null && tiles != null) {
 			asMap = new HashMap<String, Bucket>();
 			final int sz = tiles.size();
 			for (int i = 0; i < sz; i++) {
 				final Bucket bucket = tiles.get(i);
 				if (bucket.name == null)
-					Global.errLog(Tags.ASSETS, "Entry in " + FILENAME + " has no \"name\" field");
+					Global.errLog(Tags.ASSETS, "Entry in " + filename + " has no \"name\" field");
 				else {
 					final Bucket inThere = asMap.put(bucket.name, bucket);
 					if (inThere != null)

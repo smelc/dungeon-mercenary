@@ -4,5 +4,8 @@ package com.hgames.core.title;
  * @author smelC
  */
 public enum TitleKind {
-	DM;
+	/** Dungeon Mercenary */
+	DM,
+	/** One Man Army */
+	OMA;
 }

@@ -138,9 +138,17 @@ public class DefendedRewardCreator<I extends ILevelIdentifier, T> extends Abstra
 	}
 
 	public DefendedRewardCreator(int depth) {
-		this.defenderKind = Ints.inInterval(ForestColors.STARTING_DEPTH, depth, ForestColors.END_DEPTH)
+		this(Ints.inInterval(ForestColors.STARTING_DEPTH, depth, ForestColors.END_DEPTH)
 				? RewardDefenderKind.PINK_ARCHER
-				: RewardDefenderKind.BAND_OF_RANGED_ATTACKERS;
+				: RewardDefenderKind.BAND_OF_RANGED_ATTACKERS);
+	}
+
+	public DefendedRewardCreator() {
+		this(RewardDefenderKind.BAND_OF_RANGED_ATTACKERS);
+	}
+
+	private DefendedRewardCreator(RewardDefenderKind rdk) {
+		this.defenderKind = rdk;
 	}
 
 	@Override
@@ -355,8 +363,7 @@ public class DefendedRewardCreator<I extends ILevelIdentifier, T> extends Abstra
 	}
 
 	private boolean placeBenchs(SpecialRoomCreatorInput<I> input, Zone candidate, Coord doorway, Coord coord,
-			int nbBenchs,
-			Direction dir, boolean dry) {
+			int nbBenchs, Direction dir, boolean dry) {
 		assert nbBenchs == 1 || nbBenchs == 2 || nbBenchs == 4;
 		final LightLevelPlacement<I> placement = input.getPlacement();
 		for (int i = 0; i < nbBenchs; i++) {

@@ -1090,6 +1090,8 @@ public final class EnglishMessages extends MessagesSkeleton {
 			if (!linear.isFirst(depth_) && !dies)
 				result.append(" Your score is currently " + score + ".");
 			return result.toString();
+		case OMA:
+			return briefs.depth(title, depth_, score, crash, dies);
 		}
 		throw Utils.newUnmatchedTitle(title);
 	}

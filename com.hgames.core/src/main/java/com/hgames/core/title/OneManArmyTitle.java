@@ -1,0 +1,131 @@
+package com.hgames.core.title;
+
+import java.util.Collection;
+import java.util.List;
+
+import com.hgames.core.Utils;
+import com.hgames.rhogue.level.ILevelIdentifier;
+
+/**
+ * The implementation of {@link HTitle} for "One Man Army: Unius Exercitus"
+ * 
+ * @author smelC
+ */
+public class OneManArmyTitle extends SkeletalHTitle<OneManArmyTitle.OneManArmyLevelIdentifier>
+{
+
+	@Override
+	public void addConnections(OneManArmyLevelIdentifier levelID, boolean before, Collection<OneManArmyLevelIdentifier> acc,
+			boolean after) {
+		/* Nothing to do, levels are not connected */
+	}
+
+	@Override
+	public boolean areConnected(OneManArmyLevelIdentifier levelID1, OneManArmyLevelIdentifier levelID2) {
+		return false;
+	}
+
+	@Override
+	public boolean destroyFallingFrom(OneManArmyLevelIdentifier levelID) {
+		return true;
+	}
+
+	@Override
+	public boolean exists(OneManArmyLevelIdentifier levelID) {
+		// TODO Auto-generated method stub
+		return false;
+	}
+
+	@Override
+	public boolean fallIntoTheAbyss(OneManArmyLevelIdentifier levelID) {
+		/* Because levels are disconnected */
+		return true;
+	}
+
+	@Override
+	public String getAcronym() {
+		// TODO Auto-generated method stub
+		return null;
+	}
+
+	@Override
+	public List<OneManArmyLevelIdentifier> getAllLevelIDs() {
+		// TODO Auto-generated method stub
+		return null;
+	}
+
+	@Override
+	public OneManArmyLevelIdentifier getFirst() {
+		// TODO Auto-generated method stub
+		return null;
+	}
+
+	@Override
+	public TitleKind getKind() {
+		// TODO Auto-generated method stub
+		return null;
+	}
+
+	@Override
+	public String getName() {
+		// TODO Auto-generated method stub
+		return null;
+	}
+
+	@Override
+	public Tier getTier(OneManArmyLevelIdentifier levelID) {
+		throw new IllegalStateException();
+	}
+
+	@Override
+	public String getTilesMappingFile() {
+		return "tiny_dungeon_tiles_mapping.json";
+	}
+
+	@Override
+	public boolean isStrictlyBefore(OneManArmyLevelIdentifier levelID1, OneManArmyLevelIdentifier levelID2) {
+		// TODO Auto-generated method stub
+		return false;
+	}
+
+	/**
+	 * Level identifiers for One Man Army
+	 * 
+	 * @author smelC
+	 */
+	public static enum OneManArmyLevelIdentifier implements ILevelIdentifier {
+		// Do not rename me, names are used in i18n
+		FINAL_DUNGEON, GNOLLS_DUNGEON, GOBLIN_DUNGEON, GOBLIN_ORCS_DUNGEON, OGRES_DUNGEON, RATS_DUNGEON, TROLLS_DUNGEON,;
+
+		/**
+		 * @return The next more difficult level or this itself if the most difficult
+		 */
+		public OneManArmyLevelIdentifier getMoreDifficult() {
+			switch (this) {
+			case FINAL_DUNGEON:
+				return FINAL_DUNGEON;
+			case GNOLLS_DUNGEON:
+				return GOBLIN_ORCS_DUNGEON;
+			case GOBLIN_DUNGEON:
+				return GOBLIN_ORCS_DUNGEON;
+			case GOBLIN_ORCS_DUNGEON:
+				return OGRES_DUNGEON;
+			case OGRES_DUNGEON:
+				return TROLLS_DUNGEON;
+			case RATS_DUNGEON:
+				return GOBLIN_DUNGEON;
+			case TROLLS_DUNGEON:
+				return FINAL_DUNGEON;
+			}
+			throw Utils.newUnmatchedISE(this);
+		}
+
+		@Override
+		public boolean isFirst() {
+			// TODO Auto-generated method stub
+			return false;
+		}
+
+	}
+
+}

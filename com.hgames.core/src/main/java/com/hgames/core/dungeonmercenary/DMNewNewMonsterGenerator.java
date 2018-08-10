@@ -56,7 +56,6 @@ import java.util.Map;
 import java.util.Set;
 
 import com.hgames.core.Global;
-import com.hgames.core.Utils;
 import com.hgames.core.color.GreyCastleGridColors;
 import com.hgames.core.gridelement.Animates;
 import com.hgames.core.gridelement.IAnimate;
@@ -72,6 +71,7 @@ import com.hgames.core.monster.mkinds.TotemKind;
 import com.hgames.core.team.Team;
 import com.hgames.core.title.DMTitle;
 import com.hgames.core.title.HTitle;
+import com.hgames.core.title.TitleKind;
 import com.hgames.lib.Exceptions;
 import com.hgames.lib.collection.list.Lists;
 import com.hgames.lib.collection.multiset.EnumMultiset;
@@ -103,6 +103,7 @@ import squidpony.squidmath.IRNG;
  * 
  * @author smelC
  */
+// FIXME CH Introduce superclass to share code with OMAMonsterGenerator
 public class DMNewNewMonsterGenerator<I extends ILevelIdentifier> implements HMonstersGenerator<I>, Serializable {
 
 	private static final IMonstersGroupGenerator<MKind, IAnimate> ADULT_DRAGONS;
@@ -252,21 +253,18 @@ public class DMNewNewMonsterGenerator<I extends ILevelIdentifier> implements HMo
 
 	@Override
 	public void configure(List<IAnimate> monsters, I depth_, DungeonGenerator dgen) {
-		switch (title.getKind()) {
-		case DM:
-			final int depth = ((IntegerLevelIdentifier) depth_).getDepth().intValue();
-			if (depth == 2 && contains(monsters, MKind.CHAOS_FAIRY, 1)) {
-				// See other #configure method too
-				final IRoomGenerator croom = new ShallowRoomGenerator(new CircularRoomGenerator(), true);
-				if (Global.DEBUG)
-					Global.infoLog(Tags.GENERATION, "Installing room generator with watermark "
-							+ DMMapGenerator.CHAOS_FAIRY_ROOM + " for chaos fairies");
-				dgen.installRoomGenerator(new DelegatingRoomGenerator(croom, DMMapGenerator.CHAOS_FAIRY_ROOM), 100,
-						new OneShot());
-			}
-			return;
+		assert title.getKind() == TitleKind.DM;
+		final int depth = ((IntegerLevelIdentifier) depth_).getDepth().intValue();
+		if (depth == 2 && contains(monsters, MKind.CHAOS_FAIRY, 1)) {
+			// See other #configure method too
+			final IRoomGenerator croom = new ShallowRoomGenerator(new CircularRoomGenerator(), true);
+			if (Global.DEBUG)
+				Global.infoLog(Tags.GENERATION, "Installing room generator with watermark "
+						+ DMMapGenerator.CHAOS_FAIRY_ROOM + " for chaos fairies");
+			dgen.installRoomGenerator(new DelegatingRoomGenerator(croom, DMMapGenerator.CHAOS_FAIRY_ROOM), 100,
+					new OneShot());
 		}
-		throw Utils.newUnmatchedTitle(title);
+		return;
 	}
 
 	@Override
@@ -274,42 +272,40 @@ public class DMNewNewMonsterGenerator<I extends ILevelIdentifier> implements HMo
 			DungeonGenerator dgen, DungeonPrepper prepper) {
 		Map<IAnimate, Zone> result = null;
 		final Dungeon dungeon = prepper.getDungeon();
-		switch (title.getKind()) {
-		case DM:
-			final int depth = ((IntegerLevelIdentifier) depth_).getDepth().intValue();
-			if (depth == 2) {
-				// See other #configure method too
-				final List<Zone> rooms = dungeon.getRooms();
-				final int nbr = rooms.size();
-				for (int i = 0; i < nbr; i++) {
-					final Zone room = rooms.get(i);
-					final IRoomGenerator rg = dgen.getRoomGenerator(room);
-					if (rg == null) {
-						Global.errLog(Tags.GENERATION, "No room generator for room: " + room);
-						continue;
-					}
-					if (!(rg instanceof DelegatingRoomGenerator))
-						continue;
-					final DelegatingRoomGenerator drg = (DelegatingRoomGenerator) rg;
-					if (drg.getIdentifier() != DMMapGenerator.CHAOS_FAIRY_ROOM)
-						continue;
-					/* We have our guy */
-					final Coord center = room.getCenter();
-					if (center == null) {
-						assert false;
-						continue;
-					}
-					final IAnimate fairy = findUnbooked(monsters, MKind.CHAOS_FAIRY,
-							result == null ? null : result.keySet());
-					if (fairy == null) {
-						assert false;
-						continue;
-					}
-					if (result == null)
-						result = new HashMap<IAnimate, Zone>();
-					/* Record that the fairy should be put in the zone's center */
-					result.put(fairy, new SingleCellZone(center));
+		assert title.getKind() == TitleKind.DM;
+		final int depth = ((IntegerLevelIdentifier) depth_).getDepth().intValue();
+		if (depth == 2) {
+			// See other #configure method too
+			final List<Zone> rooms = dungeon.getRooms();
+			final int nbr = rooms.size();
+			for (int i = 0; i < nbr; i++) {
+				final Zone room = rooms.get(i);
+				final IRoomGenerator rg = dgen.getRoomGenerator(room);
+				if (rg == null) {
+					Global.errLog(Tags.GENERATION, "No room generator for room: " + room);
+					continue;
 				}
+				if (!(rg instanceof DelegatingRoomGenerator))
+					continue;
+				final DelegatingRoomGenerator drg = (DelegatingRoomGenerator) rg;
+				if (drg.getIdentifier() != DMMapGenerator.CHAOS_FAIRY_ROOM)
+					continue;
+				/* We have our guy */
+				final Coord center = room.getCenter();
+				if (center == null) {
+					assert false;
+					continue;
+				}
+				final IAnimate fairy = findUnbooked(monsters, MKind.CHAOS_FAIRY,
+						result == null ? null : result.keySet());
+				if (fairy == null) {
+					assert false;
+					continue;
+				}
+				if (result == null)
+					result = new HashMap<IAnimate, Zone>();
+				/* Record that the fairy should be put in the zone's center */
+				result.put(fairy, new SingleCellZone(center));
 			}
 		}
 

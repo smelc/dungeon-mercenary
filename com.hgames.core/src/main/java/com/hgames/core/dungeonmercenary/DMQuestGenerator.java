@@ -30,6 +30,7 @@ import squidpony.squidmath.IRNG;
  * @author smelC
  * @see QuestKind
  */
+// FIXME CH Introduce superclass to share code with OMAQuestGenerator
 class DMQuestGenerator<I extends ILevelIdentifier> implements IQuestGenerator<I> {
 
 	private transient HTitle<I> title;
@@ -149,6 +150,10 @@ class DMQuestGenerator<I extends ILevelIdentifier> implements IQuestGenerator<I>
 					assert nexts.count(qk) <= qk.maxInLevel();
 				}
 			}
+			break;
+		case OMA:
+			assert false;
+			break;
 		}
 	}
 
@@ -175,6 +180,9 @@ class DMQuestGenerator<I extends ILevelIdentifier> implements IQuestGenerator<I>
 	 */
 	private int questProbability(EnumMultiset<QuestKind> grandMix, I depth_, QuestKind qk) {
 		switch (title.getKind()) {
+		case OMA:
+			assert false;
+			return 0;
 		case DM:
 			final int depth = ((IntegerLevelIdentifier) depth_).getDepth().intValue();
 			switch (qk) {
@@ -384,6 +392,9 @@ class DMQuestGenerator<I extends ILevelIdentifier> implements IQuestGenerator<I>
 				return true;
 			}
 			throw Exceptions.newUnmatchedISE(qk);
+		case OMA:
+			assert false;
+			return false;
 		}
 		throw Utils.newUnmatchedTitle(title);
 	}

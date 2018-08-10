@@ -1,6 +1,10 @@
 package com.hgames.core.title;
 
+import java.util.Collection;
+import java.util.List;
+
 import com.hgames.core.Global;
+import com.hgames.lib.collection.list.Lists;
 import com.hgames.rhogue.level.ILevelIdentifier;
 import com.hgames.rhogue.title.SkeletalTitle;
 
@@ -8,6 +12,19 @@ import com.hgames.rhogue.title.SkeletalTitle;
  * @author smelC
  */
 public abstract class SkeletalHTitle<I extends ILevelIdentifier> extends SkeletalTitle<I> implements HTitle<I> {
+
+	@Override
+	public final void addConnections2(I levelID, boolean beforeOrAfter, Collection<I> acc) {
+		final List<I> buf = Lists.<I>newArrayList();
+		/* Put connections at distance 1 in 'buf' */
+		addConnections(levelID, beforeOrAfter, buf, !beforeOrAfter);
+		final int sz = buf.size();
+		/* Put connections at distance 2 in 'acc' */
+		for (int i = 0; i < sz; i++) {
+			final I atD1 = buf.get(i);
+			addConnections(atD1, beforeOrAfter, acc, !beforeOrAfter);
+		}
+	}
 
 	@Override
 	public final boolean showsInfoPanel() {

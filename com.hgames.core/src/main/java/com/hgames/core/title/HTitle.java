@@ -22,6 +22,9 @@ public interface HTitle<I extends ILevelIdentifier> extends Title<I> {
 
 	public Tier getTier(I levelID);
 
+	/** @return The path to the {@code tiles_mapping.json} file to use */
+	public String getTilesMappingFile();
+
 	public boolean showsInfoPanel();
 
 	public boolean showsInventoryBar();

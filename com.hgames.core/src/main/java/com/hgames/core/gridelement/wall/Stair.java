@@ -123,6 +123,8 @@ public final class Stair extends Wall {
 					return linear.isFirst(depth_) ? ARCH : UP;
 				else
 					return linear.isLast(depth_) ? ESCAPE : DOWN;
+			case OMA:
+				return upOrDown ? UP : DOWN;
 			}
 			throw Utils.newUnmatchedTitle(title);
 		}

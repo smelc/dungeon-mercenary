@@ -35,6 +35,7 @@ import com.hgames.core.pool.HPool;
 import com.hgames.core.team.Team;
 import com.hgames.core.title.DMTitle;
 import com.hgames.core.title.HTitle;
+import com.hgames.core.title.OneManArmyTitle.OneManArmyLevelIdentifier;
 import com.hgames.lib.Exceptions;
 import com.hgames.lib.Ints;
 import com.hgames.lib.collection.list.Lists;
@@ -484,6 +485,9 @@ public class CrackingStatueRoomCreator<I extends ILevelIdentifier, T> extends Ab
 			final int chosen = stable.between(depth, Math.min(depth + 4, DMTitle.MAX_DEPTH + 1));
 			final IntegerLevelIdentifier chosenID = IntegerLevelIdentifier.get(Integer.valueOf(chosen));
 			return (I) chosenID;
+		case OMA:
+			final OneManArmyLevelIdentifier level = (OneManArmyLevelIdentifier) depth_;
+			return (I) level.getMoreDifficult();
 		}
 		throw Utils.newUnmatchedTitle(title);
 	}

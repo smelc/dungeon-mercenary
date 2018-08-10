@@ -67,7 +67,7 @@ public final class PixelsMapBackend extends AbstractMapBackend<Color> {
 	public PixelsMapBackend(GDXGame<?> game) {
 		super(game);
 		this.ldrawer = new PixelsLayersDrawer<Color>();
-		this.tile2TextureRegion = game.gameScreen.getAssetManager().getTileToTextureRegion();
+		this.tile2TextureRegion = game.gameScreen.getAssetManager().getTileToTextureRegion(game.getTitle());
 	}
 
 	@Override

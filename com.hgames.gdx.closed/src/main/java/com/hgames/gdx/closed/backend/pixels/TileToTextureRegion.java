@@ -12,6 +12,7 @@ import com.badlogic.gdx.scenes.scene2d.utils.Drawable;
 import com.badlogic.gdx.scenes.scene2d.utils.TextureRegionDrawable;
 import com.hgames.core.Global;
 import com.hgames.core.backend.tiles.Tile;
+import com.hgames.core.title.HTitle;
 import com.hgames.gdx.GDXUtils;
 import com.hgames.gdx.closed.assets.TilesMapping;
 import com.hgames.gdx.closed.assets.TilesMapping.Bucket;
@@ -26,6 +27,7 @@ public class TileToTextureRegion {
 
 	private final AssetManager assetManager;
 	private final TilesMapping mapping;
+	private final HTitle<?> title;
 
 	/** Tiles whose texture is loaded by {@link #assetManager} */
 	private final EnumMap<Tile, TextureRegion> tile2ManagedRegion;
@@ -37,9 +39,10 @@ public class TileToTextureRegion {
 	 */
 	private final EnumMap<Tile, TextureRegion> tile2UnmanagedRegion;
 
-	public TileToTextureRegion(AssetManager assetManager, TilesMapping mapping) {
+	public TileToTextureRegion(AssetManager assetManager, TilesMapping mapping, HTitle<?> title) {
 		this.assetManager = assetManager;
 		this.mapping = mapping;
+		this.title = title;
 		this.tile2ManagedRegion = new EnumMap<Tile, TextureRegion>(Tile.class);
 		this.tile2UnmanagedRegion = new EnumMap<Tile, TextureRegion>(Tile.class);
 	}
@@ -81,7 +84,8 @@ public class TileToTextureRegion {
 
 		/* Not generated: Load it from disk */
 		final String tname = tile.name().toLowerCase(Locale.ROOT);
-		final Bucket bucket = mapping.asMap().get(tname);
+		final String tilesMappingFilename = title.getTilesMappingFile();
+		final Bucket bucket = mapping.asMap(tilesMappingFilename).get(tname);
 		if (bucket == null) {
 			Global.errLog(Tags.ASSETS,
 					tname + " doesn't correspond to a tile identifier. Valid identifiers are: " + mapping.getNames());
@@ -89,7 +93,7 @@ public class TileToTextureRegion {
 			return null;
 		}
 		if (bucket.file == null) {
-			Global.errLog(Tags.ASSETS, "Entry in " + TilesMapping.FILENAME + " specifies no file");
+			Global.errLog(Tags.ASSETS, "Entry in " + tilesMappingFilename + " specifies no file");
 			tile2ManagedRegion.put(tile, null);
 			return null;
 		}

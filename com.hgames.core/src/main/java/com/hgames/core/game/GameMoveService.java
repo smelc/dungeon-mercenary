@@ -53,6 +53,7 @@ import com.hgames.core.persistent.Save;
 import com.hgames.core.player.IWinOrLose;
 import com.hgames.core.title.DMTitle;
 import com.hgames.core.title.HTitle;
+import com.hgames.lib.collection.list.Lists;
 import com.hgames.lib.color.IColor;
 import com.hgames.rhogue.Tags;
 import com.hgames.rhogue.game.IMessageService;
@@ -397,7 +398,7 @@ public final class GameMoveService<I extends ILevelIdentifier, T> implements IGa
 			final Level<I, T> novel;
 			try {
 				novel = getNextLevel(down, element, crash);
-			} catch (DeathByBeyondLastLevelException e) {
+			} catch (DeathByFallingIntoTheAbyss e) {
 				element.kill();
 				game.getMessageService().write(game.getMessages().youDieByFallingIntoTheAbyss(),
 						Colors.MESSAGES_REDISH);
@@ -434,6 +435,10 @@ public final class GameMoveService<I extends ILevelIdentifier, T> implements IGa
 						final Achievement a = com.hgames.core.achievements.Achievement.getDepthReach(novelDepth);
 						if (a != null)
 							game.ac.recordAchievement(a);
+						break;
+					case OMA:
+						/* No depth achievement, because levels are named */
+						break;
 					}
 					final String extraWelcome = msgs.welcome(novel.levelKind);
 					if (extraWelcome != null)
@@ -700,10 +705,9 @@ public final class GameMoveService<I extends ILevelIdentifier, T> implements IGa
 	 * @param fall
 	 *            Whether {@code player} is falling.
 	 * @return The new level
-	 * @throws DeathByBeyondLastLevelException
+	 * @throws DeathByFallingIntoTheAbyss
 	 */
-	private Level<I, T> getNextLevel(boolean down, IAnimate player, boolean fall)
-			throws DeathByBeyondLastLevelException {
+	private Level<I, T> getNextLevel(boolean down, IAnimate player, boolean fall) throws DeathByFallingIntoTheAbyss {
 		int frustration = 0;
 		final int bound = 32;
 		while (frustration < bound) {
@@ -732,10 +736,10 @@ public final class GameMoveService<I extends ILevelIdentifier, T> implements IGa
 	 *            Whether {@code trigger} is falling
 	 * @return The new level
 	 * @throws UnbuildableLevel
-	 * @throws DeathByBeyondLastLevelException
+	 * @throws DeathByFallingIntoTheAbyss
 	 */
 	private Level<I, T> getNextLevel0(boolean down, IAnimate trigger, boolean fall)
-			throws UnbuildableLevel, DeathByBeyondLastLevelException {
+			throws UnbuildableLevel, DeathByFallingIntoTheAbyss {
 		assert trigger.isPlayer();
 
 		final HTitle<I> title = game.getTitle();
@@ -752,8 +756,14 @@ public final class GameMoveService<I extends ILevelIdentifier, T> implements IGa
 			final LinearTitle<I> linear = (LinearTitle<I>) title;
 			nextDepth = down ? linear.getNext(depthNow) : linear.getPrevious(depthNow);
 			if (nextDepth == null)
-				throw new DeathByBeyondLastLevelException();
+				throw new DeathByFallingIntoTheAbyss();
 			break;
+		case OMA:
+			if (down)
+				throw new DeathByFallingIntoTheAbyss();
+			Global.errLog(Tags.GAME, "One should not go up one level in " + title.getName());
+			assert false;
+			return null;
 		}
 
 		if (nextDepth == null)
@@ -807,6 +817,9 @@ public final class GameMoveService<I extends ILevelIdentifier, T> implements IGa
 				else
 					toReschedule = null;
 				break;
+			case OMA:
+				/* Levels are not connected */
+				toReschedule = null;
 			}
 		}
 
@@ -823,28 +836,49 @@ public final class GameMoveService<I extends ILevelIdentifier, T> implements IGa
 		 */
 		current.tini();
 
-		Level<I, T> toUnschedule = null;
+		List<Level<I, T>> toUnschedule = null;
 		switch (title.getKind()) {
 		case DM:
+			/* Works for any linear title */
 			final DMTitle dm = (DMTitle) title;
 			final IntegerLevelIdentifier intDepthNow = (IntegerLevelIdentifier) depthNow;
 			@SuppressWarnings("unchecked")
 			final I farAway = (I) (down ? dm.getPrevious(intDepthNow) : dm.getNext(intDepthNow));
-			toUnschedule = game.getLevelService().getLevelAtDepth(farAway);
+			toUnschedule = Lists.newArrayListWithExpectedSize(1);
+			toUnschedule.add(game.getLevelService().getLevelAtDepth(farAway));
 			break;
+		case OMA:
+			/* Works for any non linear title */
+			final List<I> acc = Lists.<I>newArrayListWithExpectedSize(1);
+			/*
+			 * Put in 'acc' the level before the level before 'depthNow' (if down) else the
+			 * level after the level after 'depthNow' (if up).
+			 */
+			title.addConnections2(depthNow, down, acc);
+			final int sz = acc.size();
+			toUnschedule = Lists.newArrayListWithExpectedSize(1);
+			for (int i = 0; i < sz; i++) {
+				final Level<I, T> atDistance2 = game.getLevelService().getLevelAtDepth(acc.get(i));
+				if (atDistance2 != null)
+					toUnschedule.add(atDistance2);
+			}
 		}
 
 		current.remove(game, trigger, false, /* valid coz 'trigger's position hasn't been changed yet */ null, false);
 
 		if (toUnschedule != null) {
-			game.toSchedule.remove(toUnschedule);
-			/*
-			 * One level away from the current level, so two levels away from the next
-			 * level.
-			 */
-			toUnschedule.handleScheduleChange(game, false);
-			/* Free some memory */
-			toUnschedule.tini();
+			final int sz = toUnschedule.size();
+			for (int i = 0; i < sz; i++) {
+				final Level<I, T> tu = toUnschedule.get(i);
+				game.toSchedule.remove(tu);
+				/*
+				 * One level away from the current level, so two levels away from the next
+				 * level.
+				 */
+				tu.handleScheduleChange(game, false);
+				/* Free some memory */
+				tu.tini();
+			}
 		}
 
 		game.todoAfterLevelCreation(next);
@@ -998,11 +1032,11 @@ public final class GameMoveService<I extends ILevelIdentifier, T> implements IGa
 	/**
 	 * @author smelC
 	 */
-	private static class DeathByBeyondLastLevelException extends Exception {
+	private static class DeathByFallingIntoTheAbyss extends Exception {
 
 		private static final long serialVersionUID = 138883416670500492L;
 
-		private DeathByBeyondLastLevelException() {
+		private DeathByFallingIntoTheAbyss() {
 			super();
 		}
 

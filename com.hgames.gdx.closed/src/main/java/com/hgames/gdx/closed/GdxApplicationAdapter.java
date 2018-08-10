@@ -21,7 +21,6 @@ import com.hgames.gdx.gamejolt.requests.OpenSessionRequest;
 import com.hgames.gdx.gamejolt.requests.PingSessionRequest;
 import com.hgames.lib.Exceptions;
 import com.hgames.rhogue.Tags;
-import com.hgames.rhogue.level.IntegerLevelIdentifier;
 
 import squidpony.squidgrid.gui.gdx.IPanelBuilder;
 import squidpony.squidmath.Coord;
@@ -202,14 +201,11 @@ public final class GdxApplicationAdapter extends ApplicationAdapter {
 			final int h = Gdx.graphics.getHeight();
 			chosenCellSize = chooseCellSize(desiredCellSize, w, h);
 			screenSize = Coord.get(w, h);
-			switch (Global.TITLE.getKind()) {
-			case DM:
-				@SuppressWarnings("unchecked")
-				final IPlatformDependent<IntegerLevelIdentifier> dmIPD = (IPlatformDependent<IntegerLevelIdentifier>) ipd;
-				screen = new StartupScreen<IntegerLevelIdentifier>(new ScreenInput<IntegerLevelIdentifier, Color>(dmIPD,
-						assetManager, screenSize, chosenCellSize, colorCenter, ipb));
-				break;
-			}
+			@SuppressWarnings({ "rawtypes", "unchecked" })
+			final ScreenInput si = new ScreenInput(ipd, assetManager, screenSize, chosenCellSize, colorCenter, ipb);
+			@SuppressWarnings({ "rawtypes", "unchecked" })
+			final StartupScreen startupScreen = new StartupScreen(si);
+			screen = startupScreen;
 			if (screen == null)
 				throw Exceptions.newUnmatchedISE(Global.TITLE.getKind());
 		} else {

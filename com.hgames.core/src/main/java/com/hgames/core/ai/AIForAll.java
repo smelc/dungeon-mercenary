@@ -688,6 +688,9 @@ public abstract class AIForAll<I extends ILevelIdentifier, T> extends SkeletalAI
 				/* Not willing to go down */
 				return false;
 			break;
+		case OMA:
+			/* You cannot go down in this game */
+			return false;
 		}
 		switch (mc.getMapCellKind()) {
 		case CHASM:
@@ -797,9 +800,9 @@ public abstract class AIForAll<I extends ILevelIdentifier, T> extends SkeletalAI
 	/**
 	 * @param target
 	 *            Where {@link #getAnimate()} should go.
-	 * @return null if there's a problem, otherwise a path. It's a path to the stair
-	 *         if {@link #animate} is a walker, else it can be a path to a chasm if
-	 *         it's a flyer.
+	 * @return null if no path could be found, otherwise a path. It's a path to the
+	 *         stair if {@link #animate} is a walker, else it can be a path to a
+	 *         chasm if it's a flyer.
 	 */
 	protected /* @Nullable */ List<Coord> pathToGoToLevel(Level<I, ?> target) {
 		@SuppressWarnings("unchecked")
@@ -822,6 +825,13 @@ public abstract class AIForAll<I extends ILevelIdentifier, T> extends SkeletalAI
 			final boolean b = levelID.intValue() < targetID.intValue();
 			down_ = Boolean.valueOf(b);
 			break;
+		case OMA:
+			/*
+			 * Because levels are not connected, at a a given time all the actions are
+			 * taking place in the same level.
+			 */
+			assert false;
+			return null;
 		}
 		if (down_ == null)
 			throw Utils.newUnmatchedTitle(title);

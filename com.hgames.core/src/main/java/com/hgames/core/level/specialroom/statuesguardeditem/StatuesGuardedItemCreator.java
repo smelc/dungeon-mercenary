@@ -40,6 +40,7 @@ import com.hgames.core.monster.MoverKind;
 import com.hgames.core.team.Team;
 import com.hgames.core.title.DMTitle;
 import com.hgames.core.title.HTitle;
+import com.hgames.core.title.OneManArmyTitle.OneManArmyLevelIdentifier;
 import com.hgames.lib.Arrays;
 import com.hgames.lib.Exceptions;
 import com.hgames.lib.collection.list.Lists;
@@ -256,8 +257,7 @@ public final class StatuesGuardedItemCreator<I extends ILevelIdentifier, T> exte
 
 		final IEventHandler<I, T> handler = new StatuesGuardedItemEventHandler<I, T>(slist, center, item);
 		final SpecialRoomCreatorResult<I, T> result = new SpecialRoomCreatorResult<I, T>(candidate, true, false,
-				handler,
-				null);
+				handler, null);
 		result.addRedCarpetZone(new SingleCellZone(center));
 		return result;
 	}
@@ -496,22 +496,33 @@ public final class StatuesGuardedItemCreator<I extends ILevelIdentifier, T> exte
 		List<IMonstersGenerator<MKind, IAnimate>> generators = null;
 		{
 			final HTitle<I> title = input.getTitle();
+			final HMonstersGenerator<I> hmg = input.getMonstersGenerator();
+			final boolean exotic = true;
 			switch (title.getKind()) {
-			case DM:
+			case DM: {
 				final int levelDepth = ((IntegerLevelIdentifier) input.getLevel().getIdentifier()).getDepth()
 						.intValue();
 				/* Monsters are picked from depth+2..depth+4; if possible */
 				final int minDepth = Math.min(levelDepth + 2, DMTitle.MAX_DEPTH);
 				final int maxDepth = Math.min(levelDepth + 4, DMTitle.MAX_DEPTH);
 				assert minDepth <= maxDepth;
-				final HMonstersGenerator<I> hmg = input.getMonstersGenerator();
 				generators = Lists.newArrayListWithExpectedSize((maxDepth - minDepth) + 1);
 				for (int depth = minDepth; depth <= maxDepth; depth++) {
 					final IntegerLevelIdentifier levelID = IntegerLevelIdentifier.get(Integer.valueOf(depth));
 					@SuppressWarnings("unchecked")
 					final I iLevelID = (I) levelID;
-					generators.add(hmg.getDepthSpecificGenerator(iLevelID, true));
+					generators.add(hmg.getDepthSpecificGenerator(iLevelID, exotic));
 				}
+				break;
+			}
+			case OMA:
+				final OneManArmyLevelIdentifier levelDepth = (OneManArmyLevelIdentifier) input.getLevel()
+						.getIdentifier();
+				final OneManArmyLevelIdentifier moreDifficult = levelDepth.getMoreDifficult();
+				@SuppressWarnings("unchecked")
+				final I moreDifficult_ = (I) moreDifficult;
+				generators = Lists.newSingletonArrayList(hmg.getDepthSpecificGenerator(moreDifficult_, exotic));
+				break;
 			}
 			if (generators == null)
 				throw Utils.newUnmatchedTitle(title);

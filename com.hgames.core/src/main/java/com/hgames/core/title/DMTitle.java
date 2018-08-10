@@ -121,6 +121,11 @@ public final class DMTitle extends SkeletalHTitle<IntegerLevelIdentifier>
 	}
 
 	@Override
+	public String getTilesMappingFile() {
+		return "oryx_16_bit_fantasy_tiles_mapping.json";
+	}
+
+	@Override
 	public boolean isFirst(IntegerLevelIdentifier levelID) {
 		return getFirst().equals(levelID);
 	}

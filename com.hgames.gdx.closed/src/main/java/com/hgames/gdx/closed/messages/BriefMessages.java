@@ -74,6 +74,7 @@ import com.hgames.core.monster.mkinds.DragonColor;
 import com.hgames.core.status.Burnable;
 import com.hgames.core.status.Wetable;
 import com.hgames.core.title.HTitle;
+import com.hgames.core.title.OneManArmyTitle.OneManArmyLevelIdentifier;
 import com.hgames.core.ui.ToggableMenu;
 import com.hgames.lib.Exceptions;
 import com.hgames.lib.color.IColor;
@@ -521,7 +522,14 @@ public final class BriefMessages implements IMessages {
 
 	@Override
 	public <I extends ILevelIdentifier> String depth(HTitle<I> title, I depth, int score, boolean crash, boolean dies) {
-		return null;
+		switch (title.getKind()) {
+		case DM:
+			return null;
+		case OMA:
+			final OneManArmyLevelIdentifier levelID = (OneManArmyLevelIdentifier) depth;
+			return bundle.get("welcome_to_oma_level_" + levelID.name());
+		}
+		throw Exceptions.newUnmatchedISE(title.getKind());
 	}
 
 	@Override

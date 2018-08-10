@@ -227,6 +227,7 @@ public abstract class Game<I extends ILevelIdentifier, T> extends IGame.Skeletal
 			 */
 			switch (title.getKind()) {
 			case DM:
+			case OMA:
 				final IGamePool<I, T> gpool = getGamePool();
 				final ArrayList<Level<I, T>> adjacents = gpool.obtainLevelList();
 				try {
@@ -925,10 +926,15 @@ public abstract class Game<I extends ILevelIdentifier, T> extends IGame.Skeletal
 								existing.getAddService().addBarrels(global.pool, stable, global.detailRNG, bncs,
 										new PlacementFallbackStrategies.Radius(3), false);
 							}
-							stack.setBarrelKind(null);
-							eventHandler.fiddle(this, current, barrelc, bnc.bk, null);
+							break;
+						case OMA:
+							assert title.destroyFallingFrom(current.getIdentifier());
 							break;
 						}
+						/* Barrel is removed no matter the game */
+						stack.setBarrelKind(null);
+						/* Record fiddling */
+						eventHandler.fiddle(this, current, barrelc, bnc.bk, null);
 						getMessageService().write(msgs.theWhatFallsIntoTheChasm(bnc, false));
 						break;
 					case FLOOR:

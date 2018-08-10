@@ -24,6 +24,7 @@ import com.hgames.core.Utils;
 import com.hgames.core.messages.IMessages;
 import com.hgames.core.messages.Language;
 import com.hgames.core.persistent.ITextMapsInAssetsLoader;
+import com.hgames.core.title.HTitle;
 import com.hgames.gdx.Disposables;
 import com.hgames.gdx.GDXUtils;
 import com.hgames.gdx.closed.HPanelBuilder;
@@ -192,27 +193,27 @@ public final class HAssetManager extends AssetManager implements ITextMapsInAsse
 		throw Utils.newUnmatchedISE(tk);
 	}
 
-	public /* @Nullable */ TileToTextureRegion getTileToTextureRegion() {
+	public /* @Nullable */ TileToTextureRegion getTileToTextureRegion(HTitle<?> title) {
 		if (tile2TextureRegion == null) {
-			final TilesMapping mapping = getTilesMapping();
+			final TilesMapping mapping = getTilesMapping(title);
 			if (mapping == null) {
 				Global.errLog(Tags.ASSETS,
-						TilesMapping.FILENAME + " cannot be obtained. Cannot get textures for tiles.");
+						title.getTilesMappingFile() + " cannot be obtained. Cannot get textures for tiles.");
 				return null;
 			}
-			tile2TextureRegion = new TileToTextureRegion(this, mapping);
+			tile2TextureRegion = new TileToTextureRegion(this, mapping, title);
 		}
 		return tile2TextureRegion;
 	}
 
 	/* Not done at initialization time because libgdx isn't ready yet */
-	protected /* @Nullable */ TilesMapping getTilesMapping() {
+	protected /* @Nullable */ TilesMapping getTilesMapping(HTitle<?> title) {
 		if (!Global.PIXELS) {
 			Global.errLog(Tags.ASSETS, "Tiles mapping should not be requested in ASCII backend");
 			return null;
 		}
 		if (tilesMapping == null) {
-			final String filename = TilesMapping.FILENAME;
+			final String filename = title.getTilesMappingFile();
 			Global.infoLog(Tags.ASSETS, "About to load " + filename);
 			final FileHandle handler = Gdx.files.internal(filename);
 			final Json json = new Json();
@@ -222,7 +223,7 @@ public final class HAssetManager extends AssetManager implements ITextMapsInAsse
 				Global.errLog(Tags.ASSETS, "Could not load " + filename);
 			else {
 				Global.infoLog(Tags.ASSETS, "Loaded " + tilesMapping.size() + " mappings from " + filename);
-				assert validFilenames(tilesMapping);
+				assert validFilenames(title, tilesMapping);
 			}
 		}
 		return tilesMapping;
@@ -259,17 +260,18 @@ public final class HAssetManager extends AssetManager implements ITextMapsInAsse
 		throw Utils.newUnmatchedISE(tk);
 	}
 
-	private static boolean validFilenames(TilesMapping tilesMapping) {
+	private static boolean validFilenames(HTitle<?> title, TilesMapping tilesMapping) {
 		final Set<String> filenames = new HashSet<String>();
-		tilesMapping.addFilenames(filenames);
+		final String tilesMappingFile = title.getTilesMappingFile();
+		tilesMapping.addFilenames(tilesMappingFile, filenames);
 		Global.infoLog(Tags.ASSETS,
-				TilesMapping.FILENAME + " mentions " + filenames.size() + " files: " + filenames.toString());
+				tilesMappingFile + " mentions " + filenames.size() + " files: " + filenames.toString());
 		boolean result = true;
 		for (String filename : filenames) {
 			if (!Gdx.files.internal(filename).exists()) {
 				result &= false;
 				throw new IllegalStateException(
-						"File mentioned in " + TilesMapping.FILENAME + " doesn't exist: " + filename + ".");
+						"File mentioned in " + tilesMappingFile + " doesn't exist: " + filename + ".");
 			}
 		}
 		if (result)
