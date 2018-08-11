@@ -198,8 +198,8 @@ public class DMLevelGenerator<I extends ILevelIdentifier, T> extends SkeletalLev
 				}
 			}
 			/* 2/ generate the map */
-			final MapGenerator<I> dmg = new DMMapGenerator<I>(title, stable);
-			final DungeonGenerator dgen = dmg.getDungeonGenerator(depth);
+			final MapGenerator<I> dmg = new DMMapGenerator<I>(title);
+			final DungeonGenerator dgen = dmg.getDungeonGenerator(stable, depth);
 			configureDungeonForQuests(stable, depth, dgen);
 			/* Let monster generator configure the dungeon generator */
 			hmg.configure(monsters, depth, dgen);

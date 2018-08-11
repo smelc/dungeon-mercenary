@@ -1,6 +1,7 @@
 package com.hgames.core.onemanarmy;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -32,20 +33,20 @@ public class OMAMonstersGenerator extends SkeletalMonsterGenerator<OneManArmyLev
 
 	@Override
 	public Set<MKind> getUniques() {
-		// TODO Auto-generated method stub
-		return null;
+		// TODO OMA
+		return Collections.emptySet();
 	}
 
 	@Override
 	public void configure(List<IAnimate> monsters, OneManArmyLevelIdentifier depth, DungeonGenerator dgen) {
-		// TODO Auto-generated method stub
+		/* Nothing done for now */
 		
 	}
 
 	@Override
 	public Map<IAnimate, Zone> configure(IRNG stable, ArrayList<IAnimate> monsters, OneManArmyLevelIdentifier depth,
 			DungeonGenerator dgen, DungeonPrepper prepper) {
-		// TODO Auto-generated method stub
+		/* Nothing done for now */
 		return null;
 	}
 

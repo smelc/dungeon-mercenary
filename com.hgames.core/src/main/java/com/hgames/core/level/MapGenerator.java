@@ -4,12 +4,14 @@ import com.hgames.core.game.Game.UnbuildableLevel;
 import com.hgames.rhogue.generation.map.dungeon.DungeonGenerator;
 import com.hgames.rhogue.level.ILevelIdentifier;
 
+import squidpony.squidmath.IRNG;
+
 /**
  * @author smelC
  */
 public interface MapGenerator<I extends ILevelIdentifier> {
 
-	public DungeonGenerator getDungeonGenerator(I depth);
+	public DungeonGenerator getDungeonGenerator(IRNG stable, I depth);
 
 	/**
 	 * @param dgen
@@ -18,19 +20,4 @@ public interface MapGenerator<I extends ILevelIdentifier> {
 	 * @throws UnbuildableLevel
 	 */
 	public DungeonPrepper getDungeonPrepper(DungeonGenerator dgen) throws UnbuildableLevel;
-
-	public int getWaterPercentage(I depth);
-
-	public int getGrassPercentage(I depth);
-
-	public int getHighGrassPercentage(I depth);
-
-	public int getDoorsPercentage(I depth);
-
-	/**
-	 * @param depth
-	 * @return An array as long as the number of chasms requested, with the
-	 *         percentage of the map they should fill.
-	 */
-	public /* @Nullable */ int[] getChasms(I depth);
 }
