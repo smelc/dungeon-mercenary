@@ -348,7 +348,7 @@ final class DMItemGenerator<I extends ILevelIdentifier> extends IItemGenerator.S
 			System.out.println("At depth " + i + ":");
 			for (Item item : igen.getItems(stable, i))
 				System.out.println("  " + item.toString());
-			final List<? extends SpecialRoomCreator<?, ?>> creators = lgen.getSpecialRoomCreators(i);
+			final List<? extends SpecialRoomCreator<?, ?>> creators = lgen.getSpecialRoomCreators(stable, i);
 			if (creators != null) {
 				for (SpecialRoomCreator<?, ?> creator : creators) {
 					switch (creator.getSpecialRoomKind()) {

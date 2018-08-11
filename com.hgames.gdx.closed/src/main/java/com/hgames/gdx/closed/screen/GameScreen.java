@@ -18,6 +18,7 @@ import com.hgames.core.level.Level;
 import com.hgames.core.level.LevelGenerator;
 import com.hgames.core.messages.IMessages;
 import com.hgames.core.monster.MKind;
+import com.hgames.core.onemanarmy.OMALevelGenerator;
 import com.hgames.core.persistent.ITextMapsInAssetsLoader;
 import com.hgames.core.persistent.Save;
 import com.hgames.core.player.IWinOrLose;
@@ -94,10 +95,26 @@ public class GameScreen<I extends ILevelIdentifier> extends AbstractScreen<I, Co
 			final int nbp = players.size();
 			for (int i = 0; i < nbp; i++)
 				classes.add(players.get(i).getClazz());
-			lg = new DMLevelGenerator<I, Color>(title, textMapInAssetsLoader, rng, classes, headless);
+			LevelGenerator<I, Color> lg_ = null;
+			switch (title.getKind()) {
+			case DM:
+				lg_ = new DMLevelGenerator<I, Color>(title, textMapInAssetsLoader, rng, classes, headless);
+				break;
+			case OMA:
+				@SuppressWarnings("unchecked")
+				final LevelGenerator<OneManArmyLevelIdentifier, Color> omaLG = new OMALevelGenerator<Color>(
+						(HTitle<OneManArmyLevelIdentifier>) title);
+				@SuppressWarnings("unchecked")
+				final LevelGenerator<I, Color> omaLG_ = (LevelGenerator<I, Color>) omaLG;
+				lg_ = omaLG_;
+				break;
+			}
+			if (lg_ == null)
+				throw Exceptions.newUnmatchedISE(title.getKind());
+			lg = lg_;
 		} else {
 			lg = save.lg;
-			lg.reinit(title, textMapInAssetsLoader, rng);
+			lg.reinit(title, textMapInAssetsLoader);
 		}
 		final GameInput<I, Color> gi = new GameInput<I, Color>(title, msgs, rng, global, si.screenSize, getCellSize(),
 				ColorArrayBuilder.INSTANCE, getColorCenter(), lg, getFirstLevelIdentifier(title), textMapInAssetsLoader,

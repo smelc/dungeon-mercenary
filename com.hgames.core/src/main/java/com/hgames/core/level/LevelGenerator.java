@@ -37,13 +37,14 @@ public interface LevelGenerator<I extends ILevelIdentifier, T> extends Serializa
 	 * @return For every altar kind, the number of altars of this kind that must be
 	 *         generated. Or null.
 	 */
-	public /* @Nullable */ EnumMultiset<Altar.AltarKind> getAltars();
+	public /* @Nullable */ EnumMultiset<Altar.AltarKind> getAltars(IRNG stable);
 
-	public BarrelKind getBarrelKind();
+	public BarrelKind getNextBarrelKind(IRNG stable);
 
-	public ILevelBuildingInstructions getBuildingInstructions(HPool pool, I depth) throws UnbuildableLevel;
+	public ILevelBuildingInstructions getBuildingInstructions(HPool pool, IRNG stable, I depth) throws UnbuildableLevel;
 
-	public EnumMap<ForgeKind, Integer> getForges(I depth);
+	/** @return The forges to put, or null */
+	public EnumMap<ForgeKind, Integer> getForges(IRNG stable, I depth);
 
 	/**
 	 * @param depth
@@ -70,15 +71,15 @@ public interface LevelGenerator<I extends ILevelIdentifier, T> extends Serializa
 	 */
 	public HMonstersGenerator<I> getMonsterGenerator();
 
-	public int getNumberOfBarrelsSpots(I depth);
+	public int getNumberOfBarrelsSpots(IRNG stable, I depth);
 
-	public int getNumberOfChests(I depth);
+	public int getNumberOfChests(IRNG stable, I depth);
 
 	/**
 	 * @param depth
 	 * @return The number of closed doors
 	 */
-	public int getNumberOfClosedDoors(I depth);
+	public int getNumberOfClosedDoors(IRNG stable, I depth);
 
 	/**
 	 * @param depth
@@ -86,24 +87,22 @@ public interface LevelGenerator<I extends ILevelIdentifier, T> extends Serializa
 	 *         {@link com.hgames.core.gridelement.IMapCell.Floor} 's "below"
 	 *         location.
 	 */
-	public int getNumberOfCorpses(I depth);
+	public int getNumberOfCorpses(IRNG stable, I depth);
 
-	/**
-	 * @return The approximate desired number of monsters at {@code depth}.
-	 */
-	public int getNumberOfMonsters(I depth);
+	/** @return The approximate desired number of monsters at {@code depth}. */
+	public int getNumberOfMonsters(IRNG stable, I depth);
 
 	public IQuestGenerator<I> getQuestGenerator();
 
-	public int getSizeOfPoisonousArea(I depth);
+	public int getSizeOfPoisonousArea(IRNG stable, I depth);
 
 	/**
 	 * @param depth
 	 * @return A freshly brewed list, or null
 	 */
-	public /* @Nullable */ ArrayList<SpecialRoomCreator<I, T>> getSpecialRoomCreators(I depth);
+	public /* @Nullable */ ArrayList<SpecialRoomCreator<I, T>> getSpecialRoomCreators(IRNG stable, I depth);
 
-	public List<Statue> getStableStatues(I depth);
+	public List<Statue> getStableStatues(IRNG stable, I depth);
 
 	/**
 	 * @return A number between {@code 0} (inclusive) and {@code 1} (inclusive),
@@ -135,6 +134,6 @@ public interface LevelGenerator<I extends ILevelIdentifier, T> extends Serializa
 	/** A debug-only method */
 	public boolean isInitialized();
 
-	public void reinit(HTitle<I> title, ITextMapsInAssetsLoader textMaploader, IRNG stable);
+	public void reinit(HTitle<I> title, ITextMapsInAssetsLoader textMaploader);
 
 }

@@ -19,7 +19,7 @@ import com.hgames.core.color.MudColors;
 import com.hgames.core.color.UndeadDesolationGridColors;
 import com.hgames.core.game.Game.UnbuildableLevel;
 import com.hgames.core.game.IQuestGenerator;
-import com.hgames.core.grid.IGridConfiguration;
+import com.hgames.core.generation.SkeletalLevelGenerator;
 import com.hgames.core.grid.TextMapParser;
 import com.hgames.core.grid.TextMapParser.TextMapBuildingInstructions;
 import com.hgames.core.gridelement.IAnimate;
@@ -29,11 +29,9 @@ import com.hgames.core.gridelement.wall.ForgeKind;
 import com.hgames.core.gridelement.wall.Statue;
 import com.hgames.core.group.IGroup;
 import com.hgames.core.item.IItemGenerator;
-import com.hgames.core.level.BarrelKind;
 import com.hgames.core.level.DungeonPrepper;
 import com.hgames.core.level.ILevelBuildingInstructions;
 import com.hgames.core.level.ILevelBuildingInstructions.LevelKind;
-import com.hgames.core.level.LevelGenerator;
 import com.hgames.core.level.MapGenerator;
 import com.hgames.core.level.MapOnlyLevelBuildingInstructions;
 import com.hgames.core.level.QuestKind;
@@ -82,7 +80,7 @@ import squidpony.squidmath.IRNG;
  * @param <T>
  *            The type of colors
  */
-public class DMLevelGenerator<I extends ILevelIdentifier, T> implements LevelGenerator<I, T> {
+public class DMLevelGenerator<I extends ILevelIdentifier, T> extends SkeletalLevelGenerator<I, T> {
 
 	protected transient ITextMapsInAssetsLoader assetLoader;
 	protected boolean dragonsDenAtPenUltimateDepth = true;
@@ -93,13 +91,8 @@ public class DMLevelGenerator<I extends ILevelIdentifier, T> implements LevelGen
 	protected boolean mastersOfficeAtDepth3;
 	protected transient MonstersFactory mf;
 
-	protected /* @Nullable */ EnumMap<QuestKind, Integer> numberDoneAlready;
-
 	protected transient ILevelBuildingInstructions solidBridgeMap;
 	protected final EnumMultiset<SpecialRoomKind> specialRoomHistory = EnumMultiset.noneOf(SpecialRoomKind.class);
-	protected transient IRNG stable;
-
-	protected transient HTitle<I> title;
 
 	private final IItemGenerator<I> iig;
 	private final DMNewNewMonsterGenerator<I> img;
@@ -120,7 +113,8 @@ public class DMLevelGenerator<I extends ILevelIdentifier, T> implements LevelGen
 	 */
 	public DMLevelGenerator(HTitle<I> title, ITextMapsInAssetsLoader assetLoader, IRNG stable,
 			EnumMultiset<com.hgames.core.player.Class> players, boolean headless) {
-		reinit(title, assetLoader, stable);
+		super(title);
+		reinit(title, assetLoader);
 		/* 1/8 chance */
 		this.mastersOfficeAtDepth3 = !headless && stable.nextInt(8) == 0;
 		/* 1/8 chance */
@@ -136,7 +130,7 @@ public class DMLevelGenerator<I extends ILevelIdentifier, T> implements LevelGen
 	}
 
 	@Override
-	public /* @Nullable */ EnumMultiset<Altar.AltarKind> getAltars() {
+	public /* @Nullable */ EnumMultiset<Altar.AltarKind> getAltars(IRNG stable) {
 		int nb = 0;
 		final int bound = title.getAllLevelIDs().size();
 		if (0 == stable.nextInt(bound)) {
@@ -159,22 +153,15 @@ public class DMLevelGenerator<I extends ILevelIdentifier, T> implements LevelGen
 	}
 
 	@Override
-	public BarrelKind getBarrelKind() {
-		if (stable.nextBoolean())
-			return BarrelKind.VANILLA;
-		else
-			return stable.getRandomElement(BarrelKind.values());
-	}
-
-	@Override
-	public ILevelBuildingInstructions getBuildingInstructions(HPool pool, I depth) throws UnbuildableLevel {
+	public ILevelBuildingInstructions getBuildingInstructions(HPool pool, IRNG stable, I depth)
+			throws UnbuildableLevel {
 		if (shouldLoadMastersOffice(depth)) {
 			/* Load */
 			loadMasterOfficeMap(pool);
 			if (masterOfficeMap == null || masterOfficeMap.isDisposed()) {
 				/* Fallback, coz loading failed */
 				assert !mastersOfficeAtDepth3;
-				return getBuildingInstructions(pool, depth);
+				return getBuildingInstructions(pool, stable, depth);
 			} else
 				return masterOfficeMap;
 		} else if (shouldLoadSolidbridge(depth)) {
@@ -183,7 +170,7 @@ public class DMLevelGenerator<I extends ILevelIdentifier, T> implements LevelGen
 			if (solidBridgeMap == null || solidBridgeMap.isDisposed()) {
 				/* Fallback, coz loading failed */
 				assert !goblinBridgeAtDepth5;
-				return getBuildingInstructions(pool, depth);
+				return getBuildingInstructions(pool, stable, depth);
 			} else
 				return solidBridgeMap;
 		} else if (shouldLoadDragonsDen(depth)) {
@@ -192,7 +179,7 @@ public class DMLevelGenerator<I extends ILevelIdentifier, T> implements LevelGen
 			if (dragonsDenMap == null || dragonsDenMap.isDisposed()) {
 				/* Fallback, coz loading failed */
 				dragonsDenAtPenUltimateDepth = false;
-				return getBuildingInstructions(pool, depth);
+				return getBuildingInstructions(pool, stable, depth);
 			} else
 				return dragonsDenMap;
 		} else {
@@ -201,7 +188,7 @@ public class DMLevelGenerator<I extends ILevelIdentifier, T> implements LevelGen
 			final ArrayList<IAnimate> monsters;
 			{
 				final IMonstersGenerator<MKind, IAnimate> mgen = hmg.getDepthSpecificGenerator(depth, false);
-				final int mnum = getNumberOfMonsters(depth);
+				final int mnum = getNumberOfMonsters(stable, depth);
 				monsters = Lists.newArrayListWithExpectedSize(mnum);
 				mgen.generate(mf, stable, monsters, mnum);
 				assert isUniquenessCorrect(monsters, hmg.getUniques());
@@ -215,7 +202,7 @@ public class DMLevelGenerator<I extends ILevelIdentifier, T> implements LevelGen
 			/* 2/ generate the map */
 			final MapGenerator<I> dmg = new DMMapGenerator<I>(title, stable);
 			final DungeonGenerator dgen = dmg.getDungeonGenerator(depth);
-			configureDungeonForQuests(depth, dgen);
+			configureDungeonForQuests(stable, depth, dgen);
 			/* Let monster generator configure the dungeon generator */
 			hmg.configure(monsters, depth, dgen);
 			/* This calls 'dgen.generate()' */
@@ -233,7 +220,7 @@ public class DMLevelGenerator<I extends ILevelIdentifier, T> implements LevelGen
 	}
 
 	@Override
-	public EnumMap<ForgeKind, Integer> getForges(I depth) {
+	public EnumMap<ForgeKind, Integer> getForges(IRNG stable, I depth) {
 		final EnumMap<ForgeKind, Integer> result = new EnumMap<ForgeKind, Integer>(ForgeKind.class);
 		assert title.getKind() == TitleKind.DM;
 		if (((IntegerLevelIdentifier) depth).isFirst()) {
@@ -254,11 +241,6 @@ public class DMLevelGenerator<I extends ILevelIdentifier, T> implements LevelGen
 	}
 
 	@Override
-	public IGridConfiguration getGridConfig(I depth) {
-		return IGridConfiguration.DEFAULT_CONFIG;
-	}
-
-	@Override
 	public IItemGenerator<I> getItemGenerator(I depth) {
 		return iig;
 	}
@@ -269,7 +251,7 @@ public class DMLevelGenerator<I extends ILevelIdentifier, T> implements LevelGen
 	}
 
 	@Override
-	public int getNumberOfBarrelsSpots(I depth) {
+	public int getNumberOfBarrelsSpots(IRNG stable, I depth) {
 		if (((IntegerLevelIdentifier) depth).isFirst())
 			/* There are always barrels at depth 1 */
 			return 2;
@@ -278,24 +260,24 @@ public class DMLevelGenerator<I extends ILevelIdentifier, T> implements LevelGen
 	}
 
 	@Override
-	public int getNumberOfChests(I depth) {
+	public int getNumberOfChests(IRNG stable, I depth) {
 		return stable.between(((IntegerLevelIdentifier) depth).isFirst() ? 1 : 0, 4);
 	}
 
 	@Override
-	public int getNumberOfClosedDoors(I depth) {
+	public int getNumberOfClosedDoors(IRNG stable, I depth) {
 		return ((IntegerLevelIdentifier) depth).isFirst() ? 1
 				: (stable.nextBoolean() ? (stable.nextBoolean() ? 2 : 1) : 0);
 	}
 
 	@Override
-	public int getNumberOfCorpses(I depth) {
+	public int getNumberOfCorpses(IRNG stable, I depth) {
 		assert title.getKind() == TitleKind.DM;
 		return Math.min(32, ((IntegerLevelIdentifier) depth).getDepth().intValue() * 3);
 	}
 
 	@Override
-	public int getNumberOfMonsters(I depth_) {
+	public int getNumberOfMonsters(IRNG stable, I depth_) {
 		assert title.getKind() == TitleKind.DM;
 		final int depth = ((IntegerLevelIdentifier) depth_).getDepth().intValue();
 		if (depth == 1)
@@ -324,7 +306,7 @@ public class DMLevelGenerator<I extends ILevelIdentifier, T> implements LevelGen
 	}
 
 	@Override
-	public int getSizeOfPoisonousArea(I depth_) {
+	public int getSizeOfPoisonousArea(IRNG stable, I depth_) {
 		assert title.getKind() == TitleKind.DM;
 		final int depth = ((IntegerLevelIdentifier) depth_).getDepth().intValue();
 		final int base = 12;
@@ -342,7 +324,7 @@ public class DMLevelGenerator<I extends ILevelIdentifier, T> implements LevelGen
 	}
 
 	@Override
-	public ArrayList<SpecialRoomCreator<I, T>> getSpecialRoomCreators(I depth) {
+	public ArrayList<SpecialRoomCreator<I, T>> getSpecialRoomCreators(IRNG stable, I depth) {
 		final /* @Nullable */ EnumMultiset<QuestKind> dquests = getQuestGenerator().getQuests(depth);
 		ArrayList<SpecialRoomCreator<I, T>> result = null;
 		if (dquests == null)
@@ -359,16 +341,16 @@ public class DMLevelGenerator<I extends ILevelIdentifier, T> implements LevelGen
 			for (int i = 0; i < count; i++) {
 				final SpecialRoomCreator<I, T> src = srk.<I, T>toSpecialRoomCreator(title, quest, depth);
 				if (src == null)
-					result.add(src);
-				else
 					Global.errLog(Tags.GENERATION, "Cannot build special room creator for quest: " + quest);
+				else
+					result.add(src);
 			}
 		}
 		return result;
 	}
 
 	@Override
-	public List<Statue> getStableStatues(I depth) {
+	public List<Statue> getStableStatues(IRNG stable, I depth) {
 		int nb = 0;
 		if ((depth instanceof IntegerLevelIdentifier) && ((IntegerLevelIdentifier) depth).isFirst()) {
 			/* There's always a stable statue at depth 1 */
@@ -407,16 +389,6 @@ public class DMLevelGenerator<I extends ILevelIdentifier, T> implements LevelGen
 			/* No torches in the last level */
 			return 0;
 		return 0.025;
-	}
-
-	@Override
-	public double getTorchesRadius() {
-		return 3;
-	}
-
-	@Override
-	public int getWallTaintingProbability(I depth) {
-		return 2;
 	}
 
 	@Override
@@ -494,14 +466,15 @@ public class DMLevelGenerator<I extends ILevelIdentifier, T> implements LevelGen
 
 	@Override
 	public boolean isInitialized() {
-		return assetLoader != null && stable != null && mf != null;
+		return super.isInitialized() && assetLoader != null && mf != null;
 	}
 
 	@Override
-	public void reinit(HTitle<I> titre, ITextMapsInAssetsLoader assetLoaderToUse, IRNG stableToUse) {
-		this.title = titre;
+	public void reinit(HTitle<I> titre, ITextMapsInAssetsLoader assetLoaderToUse) {
+		super.reinit(titre, assetLoaderToUse);
+		assert this.title == titre;
+
 		this.assetLoader = assetLoaderToUse;
-		this.stable = stableToUse;
 		this.mf = MonstersFactory.get();
 		if (this.img != null)
 			this.img.reinit(title);
@@ -514,7 +487,7 @@ public class DMLevelGenerator<I extends ILevelIdentifier, T> implements LevelGen
 		/* else called from the constructor, no reinit needed */
 	}
 
-	private void configureDungeonForQuests(I depth, DungeonGenerator dgen) {
+	private void configureDungeonForQuests(IRNG stable, I depth, DungeonGenerator dgen) {
 		final /* @Nullable */ EnumMultiset<QuestKind> dquests = quests.getQuests(depth);
 		for (QuestKind qk : QuestKind.values()) {
 			if (dquests == null || !dquests.contains(qk))

@@ -181,7 +181,7 @@ public class LevelGeneratorTest {
 			EnumMap<QuestKind, int[]> questsTracker) throws UnbuildableLevel {
 		final IQuestGenerator<I> qgen = lg.getQuestGenerator();
 		final EnumMultiset<QuestKind> qtodos = EnumMultiset.copyOf(qgen.getQuests(depth), QuestKind.class);
-		final ILevelBuildingInstructions instructions = lg.getBuildingInstructions(global.pool, depth);
+		final ILevelBuildingInstructions instructions = lg.getBuildingInstructions(global.pool, stable, depth);
 		hcc.setLevelColors(lg.getGridColors(depth));
 		final Dungeon dungeon = instructions.getDungeonPrepper().getDungeon();
 		final int width = dungeon.getWidth();

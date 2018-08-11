@@ -76,7 +76,7 @@ public interface IItemGenerator<I extends ILevelIdentifier> extends Serializable
 
 		protected boolean generatedStoneHearthPot;
 
-		private static final ItemKind[] AUTHORIZED_GET_ONE = new ItemKind[ItemKind.values().length - 1];
+		protected static final ItemKind[] AUTHORIZED_GET_ONE = new ItemKind[ItemKind.values().length - 1];
 
 		static {
 			int i = 0;

@@ -228,7 +228,11 @@ public class LevelPlacement<I extends ILevelIdentifier> extends LightLevelPlacem
 			return;
 		}
 
-		final EnumMap<ForgeKind, Integer> forges = lg.getForges(level.getIdentifier());
+		final EnumMap<ForgeKind, Integer> forges = lg.getForges(stable, level.getIdentifier());
+		if (forges == null)
+			/* Nothing to do */
+			return;
+
 		int requested = 0;
 		int placed = 0;
 		for (ForgeKind fk : ForgeKind.values()) {
@@ -918,7 +922,7 @@ public class LevelPlacement<I extends ILevelIdentifier> extends LightLevelPlacem
 			assert false;
 			buf.clear();
 		}
-		objective.reset(lg.getSizeOfPoisonousArea(level.getIdentifier()));
+		objective.reset(lg.getSizeOfPoisonousArea(stable, level.getIdentifier()));
 		final AvailableZones availables = level.dprepper.getAvailables();
 		final List<Zone> rooms = availables.getAvailableRooms(stable, -1);
 		final int nbr = rooms.size();

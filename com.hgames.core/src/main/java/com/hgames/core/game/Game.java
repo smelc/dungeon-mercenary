@@ -714,7 +714,7 @@ public abstract class Game<I extends ILevelIdentifier, T> extends IGame.Skeletal
 	 */
 	/* If this method is changed, change buildReinitLevelInput too */
 	protected LevelInput<I, T> buildLevelInput(I depth) throws UnbuildableLevel {
-		final ILevelBuildingInstructions instructions = lg.getBuildingInstructions(global.pool, depth);
+		final ILevelBuildingInstructions instructions = lg.getBuildingInstructions(global.pool, getStableRNG(), depth);
 		final Dungeon dungeon = instructions.getDungeonPrepper().getDungeon();
 		final int width = dungeon.getWidth();
 		final int height = dungeon.getHeight();

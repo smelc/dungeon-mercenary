@@ -296,16 +296,16 @@ public final class Level<I extends ILevelIdentifier, T> extends SkeletalLevel<I,
 			createSpecialRooms(levelInput.title, lg, stable, detail, iig, items, pool, forbiddenZonesForItems,
 					questsDone, additionalItems);
 
-		placement.placeAltars(lg.getAltars(), dprepper); /* Consumes floors */
+		placement.placeAltars(lg.getAltars(stable), dprepper); /* Consumes floors */
 
 		if (acceptsQuests) { /* Check needed because StatuesPlacement doesn't */
 			/* check ILevelBuildingInstructions */
-			final List<Statue> ncs = lg.getStableStatues(depth);
+			final List<Statue> ncs = lg.getStableStatues(stable, depth);
 			/* This method mutes #floors and #backgroundColors */
 			placement.getStatues().placeAll(pool, ncs, -1, false);
 		}
 
-		placement.placeChests(lg.getNumberOfChests(depth), items, mandatoryPath); /* Consumes flors */
+		placement.placeChests(lg.getNumberOfChests(stable, depth), items, mandatoryPath); /* Consumes flors */
 		placement.getBarrels().placeBarrels(lg, dprepper);
 		placement.placeForges(lg);
 		placement.placePoisonousAreas(pool, lg, questsDone);
@@ -1627,7 +1627,7 @@ public final class Level<I extends ILevelIdentifier, T> extends SkeletalLevel<I,
 	private void createSpecialRooms(HTitle<I> title, LevelGenerator<I, T> lg, IRNG stable, IRNG detail,
 			final IItemGenerator<I> iig, final List<Item> items, final HPool pool, List<Zone> forbiddenZonesForItems,
 			EnumMultiset<QuestKind> questsDone, List<Item> extraItemsToPlaceRandomly) {
-		final ArrayList<SpecialRoomCreator<I, T>> srcreators = lg.getSpecialRoomCreators(getIdentifier());
+		final ArrayList<SpecialRoomCreator<I, T>> srcreators = lg.getSpecialRoomCreators(stable, getIdentifier());
 		if (srcreators == null || srcreators.isEmpty())
 			return;
 		final int nbsr = srcreators.size();
@@ -1852,9 +1852,9 @@ public final class Level<I extends ILevelIdentifier, T> extends SkeletalLevel<I,
 		return true;
 	}
 
-	// FIXME CH Move me to LevelPlacement
+	// XXX CH Move me to LevelPlacement
 	private void placeCorpses(LevelGenerator<I, T> lg, IRNG stable) {
-		final int nbCorpses = lg.getNumberOfCorpses(getIdentifier());
+		final int nbCorpses = lg.getNumberOfCorpses(stable, getIdentifier());
 
 		final MonstersFactory mf = MonstersFactory.get();
 
