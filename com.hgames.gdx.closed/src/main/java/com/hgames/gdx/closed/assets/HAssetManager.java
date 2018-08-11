@@ -35,6 +35,8 @@ import com.hgames.rhogue.Tags;
 /**
  * @author smelC
  */
+// XXX CH Compose instead of extending to be able to write a CLI version that
+// doesn't depend on libgdx
 public final class HAssetManager extends AssetManager implements ITextMapsInAssetsLoader {
 
 	protected final boolean asciiOrPixels;

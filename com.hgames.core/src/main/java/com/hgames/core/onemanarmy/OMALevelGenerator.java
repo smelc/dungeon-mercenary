@@ -29,8 +29,6 @@ import squidpony.squidmath.IRNG;
  */
 public class OMALevelGenerator<T> extends SkeletalLevelGenerator<OneManArmyLevelIdentifier, T> {
 
-	private HTitle<OneManArmyLevelIdentifier> title;
-
 	private static final long serialVersionUID = 8029387580805640985L;
 
 	public OMALevelGenerator(HTitle<OneManArmyLevelIdentifier> title) {
@@ -74,19 +72,16 @@ public class OMALevelGenerator<T> extends SkeletalLevelGenerator<OneManArmyLevel
 
 	@Override
 	public int getNumberOfBarrelsSpots(IRNG stable, OneManArmyLevelIdentifier depth) {
-		// TODO Auto-generated method stub
-		return 0;
+		return stable.between(1, 5);
 	}
 
 	@Override
 	public int getNumberOfChests(IRNG stable, OneManArmyLevelIdentifier depth) {
-		// TODO Auto-generated method stub
 		return 0;
 	}
 
 	@Override
 	public int getNumberOfClosedDoors(IRNG stable, OneManArmyLevelIdentifier depth) {
-		// TODO Auto-generated method stub
 		return 0;
 	}
 
@@ -110,7 +105,6 @@ public class OMALevelGenerator<T> extends SkeletalLevelGenerator<OneManArmyLevel
 
 	@Override
 	public int getSizeOfPoisonousArea(IRNG stable, OneManArmyLevelIdentifier depth) {
-		// TODO Auto-generated method stub
 		return 0;
 	}
 
@@ -118,7 +112,6 @@ public class OMALevelGenerator<T> extends SkeletalLevelGenerator<OneManArmyLevel
 	public ArrayList<SpecialRoomCreator<OneManArmyLevelIdentifier, T>> getSpecialRoomCreators(
 			IRNG stable,
 			OneManArmyLevelIdentifier depth) {
-		// TODO Auto-generated method stub
 		return null;
 	}
 
@@ -130,8 +123,7 @@ public class OMALevelGenerator<T> extends SkeletalLevelGenerator<OneManArmyLevel
 
 	@Override
 	public double getTorchDistribution(OneManArmyLevelIdentifier depth) {
-		// TODO Auto-generated method stub
-		return 0;
+		return TORCHES_BASE_DISTRIBUTION;
 	}
 
 	@Override

@@ -388,7 +388,7 @@ public class DMLevelGenerator<I extends ILevelIdentifier, T> extends SkeletalLev
 		if (linear.isLast(depth))
 			/* No torches in the last level */
 			return 0;
-		return 0.025;
+		return TORCHES_BASE_DISTRIBUTION;
 	}
 
 	@Override

@@ -22,6 +22,8 @@ public abstract class SkeletalLevelGenerator<I extends ILevelIdentifier, T> impl
 
 	private static final long serialVersionUID = 1936820556850277195L;
 
+	protected static final double TORCHES_BASE_DISTRIBUTION = 0.025;
+
 	protected SkeletalLevelGenerator(HTitle<I> title) {
 		this.title = title;
 	}
