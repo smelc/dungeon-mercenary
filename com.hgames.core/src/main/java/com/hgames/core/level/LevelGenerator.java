@@ -39,8 +39,6 @@ public interface LevelGenerator<I extends ILevelIdentifier, T> extends Serializa
 	 */
 	public /* @Nullable */ EnumMultiset<Altar.AltarKind> getAltars(IRNG stable);
 
-	public BarrelKind getNextBarrelKind(IRNG stable);
-
 	public ILevelBuildingInstructions getBuildingInstructions(HPool pool, IRNG stable, I depth) throws UnbuildableLevel;
 
 	/** @return The forges to put, or null */
@@ -70,6 +68,8 @@ public interface LevelGenerator<I extends ILevelIdentifier, T> extends Serializa
 	 * @return How to generate monsters
 	 */
 	public HMonstersGenerator<I> getMonsterGenerator();
+
+	public BarrelKind getNextBarrelKind(IRNG stable);
 
 	public int getNumberOfBarrelsSpots(IRNG stable, I depth);
 
@@ -133,6 +133,12 @@ public interface LevelGenerator<I extends ILevelIdentifier, T> extends Serializa
 
 	/** A debug-only method */
 	public boolean isInitialized();
+
+	/**
+	 * @return Whether this generator should be saved or recreated upon resuming a
+	 *         game.
+	 */
+	public boolean isSaved();
 
 	public void reinit(HTitle<I> title, ITextMapsInAssetsLoader textMaploader);
 

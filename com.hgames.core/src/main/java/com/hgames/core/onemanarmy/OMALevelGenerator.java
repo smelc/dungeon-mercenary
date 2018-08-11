@@ -27,7 +27,7 @@ import squidpony.squidmath.IRNG;
 /**
  * @author smelC
  */
-public class OMALevelGenerator<T> extends SkeletalLevelGenerator<OneManArmyLevelIdentifier, T> {
+public final class OMALevelGenerator<T> extends SkeletalLevelGenerator<OneManArmyLevelIdentifier, T> {
 
 	private static final long serialVersionUID = 8029387580805640985L;
 
@@ -130,4 +130,10 @@ public class OMALevelGenerator<T> extends SkeletalLevelGenerator<OneManArmyLevel
 	public boolean isDangerous(OneManArmyLevelIdentifier depth, MKind mk) {
 		return false;
 	}
+
+	@Override
+	public boolean isSaved() {
+		return false;
+	}
+
 }

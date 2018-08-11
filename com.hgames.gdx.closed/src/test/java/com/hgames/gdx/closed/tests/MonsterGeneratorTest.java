@@ -6,7 +6,7 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
 
-import com.hgames.core.dungeonmercenary.DMNewNewMonsterGenerator;
+import com.hgames.core.dungeonmercenary.DMMonsterGenerator;
 import com.hgames.core.gridelement.IAnimate;
 import com.hgames.core.messages.IMessages;
 import com.hgames.core.messages.Language;
@@ -49,7 +49,7 @@ public class MonsterGeneratorTest {
 		final IRNG rng = new DefaultRNG(seed);
 		final MonstersFactory mf = MonstersFactory.get();
 
-		final IMonstersGenerator<MKind, IAnimate> gen = new DMNewNewMonsterGenerator<IntegerLevelIdentifier>(title, rng)
+		final IMonstersGenerator<MKind, IAnimate> gen = new DMMonsterGenerator<IntegerLevelIdentifier>(title, rng)
 				.getDepthSpecificGenerator(IntegerLevelIdentifier.get(Integer.valueOf(depth)), false);
 		final List<IAnimate> acc = new ArrayList<IAnimate>(NB_MONSTERS);
 		gen.generate(mf, rng, acc, NB_MONSTERS);

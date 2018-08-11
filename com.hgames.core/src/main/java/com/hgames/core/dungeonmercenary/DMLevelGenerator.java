@@ -95,7 +95,7 @@ public class DMLevelGenerator<I extends ILevelIdentifier, T> extends SkeletalLev
 	protected final EnumMultiset<SpecialRoomKind> specialRoomHistory = EnumMultiset.noneOf(SpecialRoomKind.class);
 
 	private final IItemGenerator<I> iig;
-	private final DMNewNewMonsterGenerator<I> img;
+	private final DMMonsterGenerator<I> img;
 	private final IQuestGenerator<I> quests;
 
 	/** The depth at which choice treasure rooms become being closed */
@@ -106,13 +106,11 @@ public class DMLevelGenerator<I extends ILevelIdentifier, T> extends SkeletalLev
 	/**
 	 * @param assetLoader
 	 * @param stable
-	 * @param players
-	 *            The classes of players.
 	 * @param headless
 	 *            Give {@code false} to avoid requiring a working AssetLoader.
 	 */
 	public DMLevelGenerator(HTitle<I> title, ITextMapsInAssetsLoader assetLoader, IRNG stable,
-			EnumMultiset<com.hgames.core.player.Class> players, boolean headless) {
+			boolean headless) {
 		super(title);
 		reinit(title, assetLoader);
 		/* 1/8 chance */
@@ -122,11 +120,11 @@ public class DMLevelGenerator<I extends ILevelIdentifier, T> extends SkeletalLev
 		// TODO CH Make these dragons sleepy to replug this level
 		this.dragonsDenAtPenUltimateDepth = Boolean.FALSE.booleanValue() && !headless;
 
-		this.img = new DMNewNewMonsterGenerator<I>(title, stable);
+		this.img = new DMMonsterGenerator<I>(title, stable);
 		if (mastersOfficeAtDepth3)
 			img.markGenerated(MKind.KOBOLD_WIZARD);
 		this.iig = new DMItemGenerator<I>(title);
-		this.quests = new DMQuestGenerator<I>(title, stable, players);
+		this.quests = new DMQuestGenerator<I>(title, stable);
 	}
 
 	@Override
@@ -467,6 +465,11 @@ public class DMLevelGenerator<I extends ILevelIdentifier, T> extends SkeletalLev
 	@Override
 	public boolean isInitialized() {
 		return super.isInitialized() && assetLoader != null && mf != null;
+	}
+
+	@Override
+	public final boolean isSaved() {
+		return true;
 	}
 
 	@Override

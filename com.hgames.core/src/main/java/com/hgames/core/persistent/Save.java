@@ -21,7 +21,8 @@ public final class Save<I extends ILevelIdentifier, T> implements Serializable {
 	@SuppressWarnings("unused")
 	private final String version;
 	public final Serializable stableRNG;
-	public final LevelGenerator<I, T> lg;
+	/** The level generator, or null if not included in saves */
+	public final /* @Nullable */ LevelGenerator<I, T> lg;
 	public final Scheduler scheduler;
 	public final Map<IAnimate, PlayerState> pstates;
 	public final Map<I, Level<I, T>> depthToLevel;
@@ -34,7 +35,7 @@ public final class Save<I extends ILevelIdentifier, T> implements Serializable {
 			Map<IAnimate, PlayerState> pstates, Map<I, Level<I, T>> depthToLevel, int score,
 			Map<I, List<Movable>> toAddToNewDepth) {
 		this.version = version;
-		this.lg = lg;
+		this.lg = lg.isSaved() ? lg : null;
 		this.stableRNG = stableRNG;
 		this.scheduler = scheduler;
 		this.pstates = pstates;

@@ -35,8 +35,6 @@ class DMQuestGenerator<I extends ILevelIdentifier> implements IQuestGenerator<I>
 
 	private transient HTitle<I> title;
 
-	/** The classes of players */
-	protected final EnumMultiset<com.hgames.core.player.Class> players;
 	private final boolean goblinKingOrQueen;
 
 	/** It is complete for {@link #getFirstDepth()}-{@link #getLastDepth()} */
@@ -49,9 +47,8 @@ class DMQuestGenerator<I extends ILevelIdentifier> implements IQuestGenerator<I>
 	/**
 	 * @param rng
 	 */
-	public DMQuestGenerator(HTitle<I> title, IRNG rng, EnumMultiset<com.hgames.core.player.Class> players) {
+	public DMQuestGenerator(HTitle<I> title, IRNG rng) {
 		this.title = title;
-		this.players = players;
 		this.goblinKingOrQueen = rng.nextBoolean();
 		this.todos = new HashMap<I, EnumMultiset<QuestKind>>();
 		this.dones = new HashMap<I, EnumMultiset<QuestKind>>();

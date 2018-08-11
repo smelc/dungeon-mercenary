@@ -88,31 +88,13 @@ public class GameScreen<I extends ILevelIdentifier> extends AbstractScreen<I, Co
 		final ITextMapsInAssetsLoader textMapInAssetsLoader = getAssetManager();
 		final LevelGenerator<I, Color> lg;
 		final boolean headless = false;
-		if (save == null) {
+		if (save == null || save.lg == null) {
+			/* Initial startup or LevelGenerator is not saved */
 			assert players != null;
-			final EnumMultiset<com.hgames.core.player.Class> classes = EnumMultiset
-					.noneOf(com.hgames.core.player.Class.class);
-			final int nbp = players.size();
-			for (int i = 0; i < nbp; i++)
-				classes.add(players.get(i).getClazz());
-			LevelGenerator<I, Color> lg_ = null;
-			switch (title.getKind()) {
-			case DM:
-				lg_ = new DMLevelGenerator<I, Color>(title, textMapInAssetsLoader, rng, classes, headless);
-				break;
-			case OMA:
-				@SuppressWarnings("unchecked")
-				final LevelGenerator<OneManArmyLevelIdentifier, Color> omaLG = new OMALevelGenerator<Color>(
-						(HTitle<OneManArmyLevelIdentifier>) title);
-				@SuppressWarnings("unchecked")
-				final LevelGenerator<I, Color> omaLG_ = (LevelGenerator<I, Color>) omaLG;
-				lg_ = omaLG_;
-				break;
-			}
-			if (lg_ == null)
-				throw Exceptions.newUnmatchedISE(title.getKind());
-			lg = lg_;
+			lg = createLevelGenerator(title, rng, textMapInAssetsLoader, headless);
 		} else {
+			/* Resuming a game that saves its LevelGenerator */
+			assert save.lg != null;
 			lg = save.lg;
 			lg.reinit(title, textMapInAssetsLoader);
 		}
@@ -387,6 +369,22 @@ public class GameScreen<I extends ILevelIdentifier> extends AbstractScreen<I, Co
 				text.add(buf);
 			}
 		}
+	}
+
+	private LevelGenerator<I, Color> createLevelGenerator(HTitle<I> title, final IRNG rng,
+			final ITextMapsInAssetsLoader textMapInAssetsLoader, final boolean headless) {
+		switch (title.getKind()) {
+		case DM:
+			return new DMLevelGenerator<I, Color>(title, textMapInAssetsLoader, rng, headless);
+		case OMA:
+			@SuppressWarnings("unchecked")
+			final LevelGenerator<OneManArmyLevelIdentifier, Color> omaLG = new OMALevelGenerator<Color>(
+					(HTitle<OneManArmyLevelIdentifier>) title);
+			@SuppressWarnings("unchecked")
+			final LevelGenerator<I, Color> omaLG_ = (LevelGenerator<I, Color>) omaLG;
+			return omaLG_;
+		}
+		throw Utils.newUnmatchedTitle(title);
 	}
 
 	// This method is intentionally NOT in HTitle because it is bad practice

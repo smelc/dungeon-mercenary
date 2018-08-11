@@ -110,7 +110,7 @@ public class LevelGeneratorTest {
 		final ITextMapsInAssetsLoader assetLoader = assetManager;
 		final HTitle<IntegerLevelIdentifier> title = DMTitle.INSTANCE;
 		final LevelGenerator<IntegerLevelIdentifier, Color> lg = new DMLevelGenerator<IntegerLevelIdentifier, Color>(
-				title, assetLoader, stable, classes, headless);
+				title, assetLoader, stable, headless);
 		final HPool pool = new HPoolImpl();
 		final Global global = new Global(pool, detail);
 		final ArrayBuilder<Color> ab = ColorArrayBuilder.INSTANCE;

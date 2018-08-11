@@ -187,6 +187,7 @@ public abstract class Game<I extends ILevelIdentifier, T> extends IGame.Skeletal
 			scheduler.reinit(this);
 
 		this.lg = save == null ? gi.lg : save.lg;
+		assert this.lg != null;
 		assert this.lg.isInitialized();
 
 		if (save == null) {

@@ -343,7 +343,7 @@ final class DMItemGenerator<I extends ILevelIdentifier> extends IItemGenerator.S
 		classes.add(com.hgames.core.player.Class.MAGE_WANNABE);
 		classes.add(com.hgames.core.player.Class.ELEMENTS_CONJUROR);
 		final LevelGenerator<IntegerLevelIdentifier, IColor> lgen = new DMLevelGenerator<IntegerLevelIdentifier, IColor>(
-				dm, null, stable, classes, true);
+				dm, null, stable, true);
 		for (IntegerLevelIdentifier i : allLevelIDs) {
 			System.out.println("At depth " + i + ":");
 			for (Item item : igen.getItems(stable, i))
