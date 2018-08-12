@@ -1,8 +1,6 @@
 package com.hgames.core.onemanarmy;
 
-import com.hgames.core.game.Game.UnbuildableLevel;
 import com.hgames.core.generation.SkeletalMapGenerator;
-import com.hgames.core.level.DungeonPrepper;
 import com.hgames.core.title.HTitle;
 import com.hgames.core.title.OMATitle.OneManArmyLevelIdentifier;
 import com.hgames.core.title.TitleKind;
@@ -28,12 +26,6 @@ public final class OMAMapGenerator extends SkeletalMapGenerator<OneManArmyLevelI
 		// FIXME OMA Configure complexity
 		configureDungeonGenerator(stable, depth, dg);
 		return dg;
-	}
-
-	@Override
-	public DungeonPrepper getDungeonPrepper(DungeonGenerator dgen) throws UnbuildableLevel {
-		// TODO Auto-generated method stub
-		return null;
 	}
 
 	@Override

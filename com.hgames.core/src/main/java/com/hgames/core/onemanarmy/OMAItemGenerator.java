@@ -7,39 +7,39 @@ import com.hgames.core.item.IItemGenerator;
 import com.hgames.core.item.Item;
 import com.hgames.core.item.Item.ItemKind;
 import com.hgames.core.title.HTitle;
-import com.hgames.rhogue.level.ILevelIdentifier;
+import com.hgames.core.title.OMATitle.OneManArmyLevelIdentifier;
 
 import squidpony.squidmath.IRNG;
 
 /**
  * @author smelC
  */
-public class OMAItemGenerator<I extends ILevelIdentifier> extends IItemGenerator.Skeleton<I> {
+public class OMAItemGenerator extends IItemGenerator.Skeleton<OneManArmyLevelIdentifier> {
 
 	private static final long serialVersionUID = 8326062636338740123L;
 
 	@Override
-	public List<Item> getItems(IRNG stable, I depth) {
+	public List<Item> getItems(IRNG stable, OneManArmyLevelIdentifier depth) {
 		return Collections.emptyList();
 	}
 
 	@Override
-	public List<Item> getItemsForRack(IRNG stable, I depth, int nb) {
+	public List<Item> getItemsForRack(IRNG stable, OneManArmyLevelIdentifier depth, int nb) {
 		return Collections.emptyList();
 	}
 
 	@Override
-	public List<Item> getBookshelfInGoblinThroneRoom(IRNG stable, I depth, int nb) {
+	public List<Item> getBookshelfInGoblinThroneRoom(IRNG stable, OneManArmyLevelIdentifier depth, int nb) {
 		return Collections.emptyList();
 	}
 
 	@Override
-	public void reinit(HTitle<I> title) {
+	public void reinit(HTitle<OneManArmyLevelIdentifier> title) {
 		/* Nothing done */
 	}
 
 	@Override
-	protected ItemKind getNextItemKind(IRNG stable, I depth) {
+	protected ItemKind getNextItemKind(IRNG stable, OneManArmyLevelIdentifier depth) {
 		return stable.getRandomElement(AUTHORIZED_GET_ONE);
 	}
 

@@ -845,7 +845,9 @@ public final class GameMoveService<I extends ILevelIdentifier, T> implements IGa
 			@SuppressWarnings("unchecked")
 			final I farAway = (I) (down ? dm.getPrevious(intDepthNow) : dm.getNext(intDepthNow));
 			toUnschedule = Lists.newArrayListWithExpectedSize(1);
-			toUnschedule.add(game.getLevelService().getLevelAtDepth(farAway));
+			final Level<I, T> levelFarAway = game.getLevelService().getLevelAtDepth(farAway);
+			if (levelFarAway != null)
+				toUnschedule.add(levelFarAway);
 			break;
 		case OMA:
 			/* Works for any non linear title */

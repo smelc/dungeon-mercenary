@@ -1,14 +1,8 @@
 package com.hgames.core.dungeonmercenary;
 
 import java.util.ArrayList;
-import java.util.Collection;
-import java.util.Collections;
 import java.util.EnumMap;
 import java.util.EnumSet;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Map;
-import java.util.Set;
 
 import com.hgames.core.Global;
 import com.hgames.core.Utils;
@@ -22,18 +16,12 @@ import com.hgames.core.game.IQuestGenerator;
 import com.hgames.core.generation.SkeletalLevelGenerator;
 import com.hgames.core.grid.TextMapParser;
 import com.hgames.core.grid.TextMapParser.TextMapBuildingInstructions;
-import com.hgames.core.gridelement.IAnimate;
 import com.hgames.core.gridelement.wall.Altar;
 import com.hgames.core.gridelement.wall.Altar.AltarKind;
 import com.hgames.core.gridelement.wall.ForgeKind;
-import com.hgames.core.gridelement.wall.Statue;
-import com.hgames.core.group.IGroup;
 import com.hgames.core.item.IItemGenerator;
-import com.hgames.core.level.DungeonPrepper;
 import com.hgames.core.level.ILevelBuildingInstructions;
 import com.hgames.core.level.ILevelBuildingInstructions.LevelKind;
-import com.hgames.core.level.MapGenerator;
-import com.hgames.core.level.MapOnlyLevelBuildingInstructions;
 import com.hgames.core.level.QuestKind;
 import com.hgames.core.level.colors.LevelColorsBuilder;
 import com.hgames.core.level.specialroom.SpecialRoomCreator;
@@ -41,14 +29,10 @@ import com.hgames.core.level.specialroom.SpecialRoomKind;
 import com.hgames.core.level.specialroom.defendedreward.DefendedRewardCreator;
 import com.hgames.core.level.specialroom.prisoner.PrisonerRoomCreator;
 import com.hgames.core.level.specialroom.treasurechoiceroom.TreasureChoiceRoomCreator;
-import com.hgames.core.monster.AI.AIState;
 import com.hgames.core.monster.HMonstersGenerator;
 import com.hgames.core.monster.MKind;
-import com.hgames.core.monster.Monsters;
-import com.hgames.core.monster.MonstersFactory;
 import com.hgames.core.persistent.ITextMapsInAssetsLoader;
 import com.hgames.core.pool.HPool;
-import com.hgames.core.team.Team;
 import com.hgames.core.title.DMTitle;
 import com.hgames.core.title.HTitle;
 import com.hgames.core.title.TitleKind;
@@ -63,11 +47,9 @@ import com.hgames.rhogue.generation.map.lifetime.SomeShots;
 import com.hgames.rhogue.generation.map.rgenerator.DelegatingRoomGenerator;
 import com.hgames.rhogue.generation.map.rgenerator.IRoomGenerator;
 import com.hgames.rhogue.generation.map.rgenerator.RectangleRoomGenerator;
-import com.hgames.rhogue.generation.monsters.generator.IMonstersGenerator;
 import com.hgames.rhogue.level.ILevelIdentifier;
 import com.hgames.rhogue.level.IntegerLevelIdentifier;
 import com.hgames.rhogue.title.LinearTitle;
-import com.hgames.rhogue.zone.Zone;
 
 import squidpony.squidmath.IRNG;
 
@@ -89,13 +71,11 @@ public class DMLevelGenerator<I extends ILevelIdentifier, T> extends SkeletalLev
 
 	protected transient ILevelBuildingInstructions masterOfficeMap;
 	protected boolean mastersOfficeAtDepth3;
-	protected transient MonstersFactory mf;
-
 	protected transient ILevelBuildingInstructions solidBridgeMap;
 	protected final EnumMultiset<SpecialRoomKind> specialRoomHistory = EnumMultiset.noneOf(SpecialRoomKind.class);
 
 	private final IItemGenerator<I> iig;
-	private final DMMonsterGenerator<I> img;
+	private final DMMonstersGenerator<I> img;
 	private final IQuestGenerator<I> quests;
 
 	/** The depth at which choice treasure rooms become being closed */
@@ -109,8 +89,7 @@ public class DMLevelGenerator<I extends ILevelIdentifier, T> extends SkeletalLev
 	 * @param headless
 	 *            Give {@code false} to avoid requiring a working AssetLoader.
 	 */
-	public DMLevelGenerator(HTitle<I> title, ITextMapsInAssetsLoader assetLoader, IRNG stable,
-			boolean headless) {
+	public DMLevelGenerator(HTitle<I> title, ITextMapsInAssetsLoader assetLoader, IRNG stable, boolean headless) {
 		super(title);
 		reinit(title, assetLoader);
 		/* 1/8 chance */
@@ -120,7 +99,7 @@ public class DMLevelGenerator<I extends ILevelIdentifier, T> extends SkeletalLev
 		// TODO CH Make these dragons sleepy to replug this level
 		this.dragonsDenAtPenUltimateDepth = Boolean.FALSE.booleanValue() && !headless;
 
-		this.img = new DMMonsterGenerator<I>(title, stable);
+		this.img = new DMMonstersGenerator<I>(title, stable);
 		if (mastersOfficeAtDepth3)
 			img.markGenerated(MKind.KOBOLD_WIZARD);
 		this.iig = new DMItemGenerator<I>(title);
@@ -181,39 +160,7 @@ public class DMLevelGenerator<I extends ILevelIdentifier, T> extends SkeletalLev
 			} else
 				return dragonsDenMap;
 		} else {
-			/* 1/ generate monsters */
-			final HMonstersGenerator<I> hmg = getMonsterGenerator();
-			final ArrayList<IAnimate> monsters;
-			{
-				final IMonstersGenerator<MKind, IAnimate> mgen = hmg.getDepthSpecificGenerator(depth, false);
-				final int mnum = getNumberOfMonsters(stable, depth);
-				monsters = Lists.newArrayListWithExpectedSize(mnum);
-				mgen.generate(mf, stable, monsters, mnum);
-				assert isUniquenessCorrect(monsters, hmg.getUniques());
-				Monsters.groupify(stable, monsters);
-				assert disjointGroups(monsters);
-				if (Global.DEBUG) {
-					final int sz = monsters.size();
-					Global.infoLog(Tags.GENERATION, sz + " monster" + (sz == 1 ? "has" : "s have") + " to be put");
-				}
-			}
-			/* 2/ generate the map */
-			final MapGenerator<I> dmg = new DMMapGenerator<I>(title);
-			final DungeonGenerator dgen = dmg.getDungeonGenerator(stable, depth);
-			configureDungeonForQuests(stable, depth, dgen);
-			/* Let monster generator configure the dungeon generator */
-			hmg.configure(monsters, depth, dgen);
-			/* This calls 'dgen.generate()' */
-			final DungeonPrepper prepper = dmg.getDungeonPrepper(dgen);
-			final MapOnlyLevelBuildingInstructions instructions = new MapOnlyLevelBuildingInstructions(monsters);
-			instructions.setDungeonPrepper(prepper);
-			/*
-			 * Give back generated dungeon to monster generator, to further build
-			 * instructions. 'monsters' may be muted by this method.
-			 */
-			final Map<IAnimate, Zone> placement = hmg.configure(stable, monsters, depth, dgen, prepper);
-			prepper.addPlacementInstruction(placement);
-			return instructions;
+			return super.getBuildingInstructions(pool, stable, depth);
 		}
 	}
 
@@ -348,37 +295,6 @@ public class DMLevelGenerator<I extends ILevelIdentifier, T> extends SkeletalLev
 	}
 
 	@Override
-	public List<Statue> getStableStatues(IRNG stable, I depth) {
-		int nb = 0;
-		if ((depth instanceof IntegerLevelIdentifier) && ((IntegerLevelIdentifier) depth).isFirst()) {
-			/* There's always a stable statue at depth 1 */
-			nb++;
-		} else {
-			while (stable.nextInt(101) <= 8 && nb <= 8)
-				/* 8% chance */
-				nb++;
-		}
-		if (nb == 0)
-			return Collections.emptyList();
-
-		final List<Statue> result = Lists.newArrayListWithExpectedSize(nb);
-		while (0 < nb) {
-			final MKind mk = MKind.getRandomMonster(stable);
-			final IAnimate animate = mf.create(Team.MONSTERS, mk, AIState.WANDERING);
-			assert animate.getTeam() == Team.MONSTERS;
-			/* Stable statue: no event handler to make it crack */
-			result.add(Statue.createStableStatue(stable, animate));
-			nb--;
-		}
-
-		if (Global.DEBUG)
-			Global.infoLog(Tags.GENERATION,
-					"Requesting placement of " + result.size() + " stable statue" + (result.size() == 1 ? "" : "s"));
-
-		return result;
-	}
-
-	@Override
 	public double getTorchDistribution(I depth) {
 		assert title.getKind() == TitleKind.DM;
 		@SuppressWarnings("unchecked")
@@ -478,7 +394,6 @@ public class DMLevelGenerator<I extends ILevelIdentifier, T> extends SkeletalLev
 		assert this.title == titre;
 
 		this.assetLoader = assetLoaderToUse;
-		this.mf = MonstersFactory.get();
 		if (this.img != null)
 			this.img.reinit(title);
 		/* else called from the constructor, no reinit needed */
@@ -490,7 +405,8 @@ public class DMLevelGenerator<I extends ILevelIdentifier, T> extends SkeletalLev
 		/* else called from the constructor, no reinit needed */
 	}
 
-	private void configureDungeonForQuests(IRNG stable, I depth, DungeonGenerator dgen) {
+	@Override
+	protected void configureDungeonForQuests(IRNG stable, I depth, DungeonGenerator dgen) {
 		final /* @Nullable */ EnumMultiset<QuestKind> dquests = quests.getQuests(depth);
 		for (QuestKind qk : QuestKind.values()) {
 			if (dquests == null || !dquests.contains(qk))
@@ -674,24 +590,6 @@ public class DMLevelGenerator<I extends ILevelIdentifier, T> extends SkeletalLev
 		return ((IntegerLevelIdentifier) depth).getDepth().intValue() == 5 && mastersOfficeAtDepth3;
 	}
 
-	static boolean disjointGroups(Iterable<IAnimate> monsters) {
-		final Set<IGroup> groups = new HashSet<>();
-		for (IAnimate monster : monsters) {
-			final IGroup group = monster.getGroup();
-			if (group != null)
-				groups.add(group);
-		}
-		final Set<IAnimate> inGroup = new HashSet<>();
-		for (IGroup g : groups) {
-			for (IAnimate ing : g.getMembers()) {
-				if (inGroup.contains(ing))
-					return false;
-				inGroup.add(ing);
-			}
-		}
-		return true;
-	}
-
 	/** Configures {@code rg} for generating locked rooms. */
 	private static void configureLockedRoomGenerator(IRoomGenerator rg) {
 		/* We don't want the stairs to be in locked rooms */
@@ -699,20 +597,6 @@ public class DMLevelGenerator<I extends ILevelIdentifier, T> extends SkeletalLev
 		rg.setMaxConnections(1);
 		rg.setForceDoors(true);
 		setAcceptsOnlyWallsNeighbors(rg);
-	}
-
-	private static boolean isUniquenessCorrect(List<IAnimate> monsters, Collection<MKind> uniques) {
-		final EnumMultiset<MKind> mkinds = EnumMultiset.noneOf(MKind.class);
-		for (IAnimate monster : monsters)
-			mkinds.add(monster.getMonsterKind());
-		for (MKind unique : uniques) {
-			final int count = mkinds.count(unique);
-			if (1 < count) {
-				Global.errLog(Tags.GENERATION, unique + " is found " + count + " times, despite being unique");
-				return false;
-			}
-		}
-		return true;
 	}
 
 	private static ILevelBuildingInstructions loadCustomMap(ITextMapsInAssetsLoader assetLoader, HPool pool,

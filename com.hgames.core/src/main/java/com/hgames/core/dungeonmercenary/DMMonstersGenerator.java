@@ -51,7 +51,7 @@ import java.util.Set;
 
 import com.hgames.core.Global;
 import com.hgames.core.color.GreyCastleGridColors;
-import com.hgames.core.generation.SkeletalMonsterGenerator;
+import com.hgames.core.generation.SkeletalMonstersGenerator;
 import com.hgames.core.gridelement.Animates;
 import com.hgames.core.gridelement.IAnimate;
 import com.hgames.core.group.IGroup;
@@ -90,11 +90,11 @@ import squidpony.squidmath.Coord;
 import squidpony.squidmath.IRNG;
 
 /**
- * The mosnter generator used in Dungeon Mercenary.
+ * The monsters generator used in Dungeon Mercenary.
  * 
  * @author smelC
  */
-public class DMMonsterGenerator<I extends ILevelIdentifier> extends SkeletalMonsterGenerator<I>
+public class DMMonstersGenerator<I extends ILevelIdentifier> extends SkeletalMonstersGenerator<I>
 		implements Serializable {
 
 	/**
@@ -130,7 +130,8 @@ public class DMMonsterGenerator<I extends ILevelIdentifier> extends SkeletalMons
 
 	private static final long serialVersionUID = -2192333840171035791L;
 
-	public DMMonsterGenerator(HTitle<I> title, IRNG stable) {
+	public DMMonstersGenerator(HTitle<I> title, IRNG stable) {
+		assert title.getKind() == TitleKind.DM;
 		this.title = title;
 		this.generateds = EnumMultiset.noneOf(MKind.class);
 		this.sleepers = EnumMultiset.noneOf(MKind.class);
@@ -145,6 +146,7 @@ public class DMMonsterGenerator<I extends ILevelIdentifier> extends SkeletalMons
 	 * @param titre
 	 */
 	public void reinit(HTitle<I> titre) {
+		assert title.getKind() == TitleKind.DM;
 		this.title = titre;
 	}
 
@@ -665,8 +667,8 @@ public class DMMonsterGenerator<I extends ILevelIdentifier> extends SkeletalMons
 	}
 
 	/**
-	 * The filler of {@link DMMonsterGenerator#generateds} and
-	 * {@link DMMonsterGenerator#sleepers}.
+	 * The filler of {@link DMMonstersGenerator#generateds} and
+	 * {@link DMMonstersGenerator#sleepers}.
 	 * 
 	 * @author smelC
 	 */
@@ -679,8 +681,8 @@ public class DMMonsterGenerator<I extends ILevelIdentifier> extends SkeletalMons
 		@Override
 		protected void intercept(List<IAnimate> generateds_) {
 			final int sz = generateds_.size();
-			final EnumMultiset<MKind> sleeperz = DMMonsterGenerator.this.sleepers;
-			final EnumMap<MKind, Team> teamz = DMMonsterGenerator.this.teams;
+			final EnumMultiset<MKind> sleeperz = DMMonstersGenerator.this.sleepers;
+			final EnumMap<MKind, Team> teamz = DMMonstersGenerator.this.teams;
 			assert sleeperz != null;
 			for (int i = 0; i < sz; i++) {
 				final IAnimate generated = generateds_.get(i);
@@ -693,7 +695,7 @@ public class DMMonsterGenerator<I extends ILevelIdentifier> extends SkeletalMons
 				if (teamz.containsKey(mkind)) {
 					generated.setTeam(teams.get(mkind));
 				}
-				DMMonsterGenerator.this.generateds.add(mkind);
+				DMMonstersGenerator.this.generateds.add(mkind);
 				/*
 				 * No doesn't hold when some level fails with the UnbuildableLevel exception and
 				 * a level at some depth gets recreated twice or more. To enhance that we would

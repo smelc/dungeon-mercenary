@@ -1,11 +1,43 @@
 package com.hgames.core.generation;
 
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.Collections;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+
+import com.hgames.core.Global;
+import com.hgames.core.dungeonmercenary.DMMapGenerator;
+import com.hgames.core.game.Game.UnbuildableLevel;
 import com.hgames.core.grid.IGridConfiguration;
+import com.hgames.core.gridelement.IAnimate;
+import com.hgames.core.gridelement.wall.Statue;
+import com.hgames.core.group.IGroup;
 import com.hgames.core.level.BarrelKind;
+import com.hgames.core.level.DungeonPrepper;
+import com.hgames.core.level.ILevelBuildingInstructions;
 import com.hgames.core.level.LevelGenerator;
+import com.hgames.core.level.MapGenerator;
+import com.hgames.core.level.MapOnlyLevelBuildingInstructions;
+import com.hgames.core.monster.AI.AIState;
+import com.hgames.core.monster.HMonstersGenerator;
+import com.hgames.core.monster.MKind;
+import com.hgames.core.monster.Monsters;
+import com.hgames.core.monster.MonstersFactory;
 import com.hgames.core.persistent.ITextMapsInAssetsLoader;
+import com.hgames.core.pool.HPool;
+import com.hgames.core.team.Team;
 import com.hgames.core.title.HTitle;
+import com.hgames.lib.collection.list.Lists;
+import com.hgames.lib.collection.multiset.EnumMultiset;
+import com.hgames.rhogue.Tags;
+import com.hgames.rhogue.generation.map.dungeon.DungeonGenerator;
+import com.hgames.rhogue.generation.monsters.generator.IMonstersGenerator;
 import com.hgames.rhogue.level.ILevelIdentifier;
+import com.hgames.rhogue.level.IntegerLevelIdentifier;
+import com.hgames.rhogue.zone.Zone;
 
 import squidpony.squidmath.IRNG;
 
@@ -20,12 +52,53 @@ public abstract class SkeletalLevelGenerator<I extends ILevelIdentifier, T> impl
 
 	protected transient HTitle<I> title;
 
+	protected transient MonstersFactory mf;
+
 	private static final long serialVersionUID = 1936820556850277195L;
 
 	protected static final double TORCHES_BASE_DISTRIBUTION = 0.025;
 
 	protected SkeletalLevelGenerator(HTitle<I> title) {
 		this.title = title;
+		this.mf = MonstersFactory.get();
+	}
+
+	@Override
+	public ILevelBuildingInstructions getBuildingInstructions(HPool pool, IRNG stable, I depth)
+			throws UnbuildableLevel {
+		/* 1/ generate monsters */
+		final HMonstersGenerator<I> hmg = getMonsterGenerator();
+		final ArrayList<IAnimate> monsters;
+		{
+			final IMonstersGenerator<MKind, IAnimate> mgen = hmg.getDepthSpecificGenerator(depth, false);
+			final int mnum = getNumberOfMonsters(stable, depth);
+			monsters = Lists.newArrayListWithExpectedSize(mnum);
+			mgen.generate(mf, stable, monsters, mnum);
+			assert isUniquenessCorrect(monsters, hmg.getUniques());
+			Monsters.groupify(stable, monsters);
+			assert disjointGroups(monsters);
+			if (Global.DEBUG) {
+				final int sz = monsters.size();
+				Global.infoLog(Tags.GENERATION, sz + " monster" + (sz == 1 ? "has" : "s have") + " to be put");
+			}
+		}
+		/* 2/ generate the map */
+		final MapGenerator<I> dmg = new DMMapGenerator<I>(title);
+		final DungeonGenerator dgen = dmg.getDungeonGenerator(stable, depth);
+		configureDungeonForQuests(stable, depth, dgen);
+		/* Let monster generator configure the dungeon generator */
+		hmg.configure(monsters, depth, dgen);
+		/* This calls 'dgen.generate()' */
+		final DungeonPrepper prepper = dmg.getDungeonPrepper(dgen);
+		final MapOnlyLevelBuildingInstructions instructions = new MapOnlyLevelBuildingInstructions(monsters);
+		instructions.setDungeonPrepper(prepper);
+		/*
+		 * Give back generated dungeon to monster generator, to further build
+		 * instructions. 'monsters' may be muted by this method.
+		 */
+		final Map<IAnimate, Zone> placement = hmg.configure(stable, monsters, depth, dgen, prepper);
+		prepper.addPlacementInstruction(placement);
+		return instructions;
 	}
 
 	@Override
@@ -36,6 +109,37 @@ public abstract class SkeletalLevelGenerator<I extends ILevelIdentifier, T> impl
 	@Override
 	public final BarrelKind getNextBarrelKind(IRNG rng) {
 		return rng.nextBoolean() ? BarrelKind.VANILLA : rng.getRandomElement(BarrelKind.values());
+	}
+
+	@Override
+	public List<Statue> getStableStatues(IRNG stable, I depth) {
+		int nb = 0;
+		if ((depth instanceof IntegerLevelIdentifier) && ((IntegerLevelIdentifier) depth).isFirst()) {
+			/* There's always a stable statue at depth 1 */
+			nb++;
+		} else {
+			while (stable.nextInt(101) <= 8 && nb <= 8)
+				/* 8% chance */
+				nb++;
+		}
+		if (nb == 0)
+			return Collections.emptyList();
+
+		final List<Statue> result = Lists.newArrayListWithExpectedSize(nb);
+		while (0 < nb) {
+			final MKind mk = MKind.getRandomMonster(stable);
+			final IAnimate animate = mf.create(Team.MONSTERS, mk, AIState.WANDERING);
+			assert animate.getTeam() == Team.MONSTERS;
+			/* Stable statue: no event handler to make it crack */
+			result.add(Statue.createStableStatue(stable, animate));
+			nb--;
+		}
+
+		if (Global.DEBUG)
+			Global.infoLog(Tags.GENERATION,
+					"Requesting placement of " + result.size() + " stable statue" + (result.size() == 1 ? "" : "s"));
+
+		return result;
 	}
 
 	@Override
@@ -56,6 +160,41 @@ public abstract class SkeletalLevelGenerator<I extends ILevelIdentifier, T> impl
 	@Override
 	public void reinit(HTitle<I> t, ITextMapsInAssetsLoader textMaploader) {
 		this.title = t;
+		this.mf = MonstersFactory.get();
+	}
+
+	protected abstract void configureDungeonForQuests(IRNG stable, I depth, DungeonGenerator dgen);
+
+	private static boolean isUniquenessCorrect(List<IAnimate> monsters, Collection<MKind> uniques) {
+		final EnumMultiset<MKind> mkinds = EnumMultiset.noneOf(MKind.class);
+		for (IAnimate monster : monsters)
+			mkinds.add(monster.getMonsterKind());
+		for (MKind unique : uniques) {
+			final int count = mkinds.count(unique);
+			if (1 < count) {
+				Global.errLog(Tags.GENERATION, unique + " is found " + count + " times, despite being unique");
+				return false;
+			}
+		}
+		return true;
+	}
+
+	private static boolean disjointGroups(Iterable<IAnimate> monsters) {
+		final Set<IGroup> groups = new HashSet<>();
+		for (IAnimate monster : monsters) {
+			final IGroup group = monster.getGroup();
+			if (group != null)
+				groups.add(group);
+		}
+		final Set<IAnimate> inGroup = new HashSet<>();
+		for (IGroup g : groups) {
+			for (IAnimate ing : g.getMembers()) {
+				if (inGroup.contains(ing))
+					return false;
+				inGroup.add(ing);
+			}
+		}
+		return true;
 	}
 
 }

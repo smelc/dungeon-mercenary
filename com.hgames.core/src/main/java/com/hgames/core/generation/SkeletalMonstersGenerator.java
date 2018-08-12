@@ -39,7 +39,7 @@ import com.hgames.rhogue.level.ILevelIdentifier;
  *
  * @param <I>
  */
-public abstract class SkeletalMonsterGenerator<I extends ILevelIdentifier> implements HMonstersGenerator<I> {
+public abstract class SkeletalMonstersGenerator<I extends ILevelIdentifier> implements HMonstersGenerator<I> {
 
 	protected transient HTitle<I> title;
 	protected static final IMonstersGroupGenerator<MKind, IAnimate> ADULT_DRAGONS;

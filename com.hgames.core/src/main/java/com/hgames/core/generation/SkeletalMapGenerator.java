@@ -36,7 +36,7 @@ import squidpony.squidmath.IRNG;
 public abstract class SkeletalMapGenerator<I extends ILevelIdentifier> implements MapGenerator<I> {
 
 	@Override
-	public DungeonPrepper getDungeonPrepper(DungeonGenerator dg) throws UnbuildableLevel {
+	public final DungeonPrepper getDungeonPrepper(DungeonGenerator dg) throws UnbuildableLevel {
 		final Dungeon dungeon = dg.generate();
 		if (dungeon == null)
 			throw new UnbuildableLevel(dg.getClass() + " returned null");
