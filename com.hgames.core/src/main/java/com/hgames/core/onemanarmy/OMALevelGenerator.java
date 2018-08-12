@@ -4,18 +4,16 @@ import java.util.ArrayList;
 import java.util.EnumMap;
 
 import com.hgames.core.color.GreyCastleGridColors;
-import com.hgames.core.game.Game.UnbuildableLevel;
 import com.hgames.core.game.IQuestGenerator;
 import com.hgames.core.generation.SkeletalLevelGenerator;
 import com.hgames.core.gridelement.wall.Altar.AltarKind;
 import com.hgames.core.gridelement.wall.ForgeKind;
 import com.hgames.core.item.IItemGenerator;
-import com.hgames.core.level.MapOnlyLevelBuildingInstructions;
+import com.hgames.core.level.MapGenerator;
 import com.hgames.core.level.colors.LevelColorsBuilder;
 import com.hgames.core.level.specialroom.SpecialRoomCreator;
 import com.hgames.core.monster.HMonstersGenerator;
 import com.hgames.core.monster.MKind;
-import com.hgames.core.pool.HPool;
 import com.hgames.core.title.HTitle;
 import com.hgames.core.title.OMATitle.OneManArmyLevelIdentifier;
 import com.hgames.lib.collection.multiset.EnumMultiset;
@@ -28,22 +26,17 @@ import squidpony.squidmath.IRNG;
  */
 public final class OMALevelGenerator<T> extends SkeletalLevelGenerator<OneManArmyLevelIdentifier, T> {
 
+	private final IQuestGenerator<OneManArmyLevelIdentifier> quests;
+
 	private static final long serialVersionUID = 8029387580805640985L;
 
 	public OMALevelGenerator(HTitle<OneManArmyLevelIdentifier> title) {
 		super(title);
+		this.quests = new OMAQuestGenerator();
 	}
 
 	@Override
 	public EnumMultiset<AltarKind> getAltars(IRNG stable) {
-		return null;
-	}
-
-	@Override
-	public MapOnlyLevelBuildingInstructions getBuildingInstructions(HPool pool, IRNG stable,
-			OneManArmyLevelIdentifier depth)
-			throws UnbuildableLevel {
-		// TODO Auto-generated method stub
 		return null;
 	}
 
@@ -64,8 +57,7 @@ public final class OMALevelGenerator<T> extends SkeletalLevelGenerator<OneManArm
 
 	@Override
 	public HMonstersGenerator<OneManArmyLevelIdentifier> getMonsterGenerator() {
-		// TODO Auto-generated method stub
-		return null;
+		return new OMAMonstersGenerator();
 	}
 
 	@Override
@@ -96,8 +88,7 @@ public final class OMALevelGenerator<T> extends SkeletalLevelGenerator<OneManArm
 
 	@Override
 	public IQuestGenerator<OneManArmyLevelIdentifier> getQuestGenerator() {
-		// TODO Auto-generated method stub
-		return null;
+		return quests;
 	}
 
 	@Override
@@ -131,4 +122,10 @@ public final class OMALevelGenerator<T> extends SkeletalLevelGenerator<OneManArm
 	protected void configureDungeonForQuests(IRNG stable, OneManArmyLevelIdentifier depth, DungeonGenerator dgen) {
 		/* Nothing done for now */
 	}
+
+	@Override
+	protected MapGenerator<OneManArmyLevelIdentifier> getMapGenerator() {
+		return new OMAMapGenerator(title);
+	}
+
 }

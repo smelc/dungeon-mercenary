@@ -22,6 +22,7 @@ import com.hgames.core.gridelement.wall.ForgeKind;
 import com.hgames.core.item.IItemGenerator;
 import com.hgames.core.level.ILevelBuildingInstructions;
 import com.hgames.core.level.ILevelBuildingInstructions.LevelKind;
+import com.hgames.core.level.MapGenerator;
 import com.hgames.core.level.QuestKind;
 import com.hgames.core.level.colors.LevelColorsBuilder;
 import com.hgames.core.level.specialroom.SpecialRoomCreator;
@@ -492,6 +493,11 @@ public class DMLevelGenerator<I extends ILevelIdentifier, T> extends SkeletalLev
 			}
 			throw Exceptions.newUnmatchedISE(qk);
 		}
+	}
+
+	@Override
+	protected MapGenerator<I> getMapGenerator() {
+		return new DMMapGenerator<I>(title);
 	}
 
 	private LevelColorsBuilder getDMGridColors(IntegerLevelIdentifier depth_) {

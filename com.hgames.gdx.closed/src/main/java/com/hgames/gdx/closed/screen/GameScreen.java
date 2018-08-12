@@ -11,31 +11,30 @@ import com.badlogic.gdx.graphics.Color;
 import com.hgames.core.Global;
 import com.hgames.core.Utils;
 import com.hgames.core.dungeonmercenary.DMLevelGenerator;
+import com.hgames.core.dungeonmercenary.DMTitleSpecific;
+import com.hgames.core.game.Game;
 import com.hgames.core.game.Game.GameInput;
 import com.hgames.core.game.Game.UnbuildableLevel;
 import com.hgames.core.gridelement.IAnimate;
 import com.hgames.core.level.Level;
 import com.hgames.core.level.LevelGenerator;
-import com.hgames.core.messages.IMessages;
-import com.hgames.core.monster.MKind;
 import com.hgames.core.onemanarmy.OMALevelGenerator;
+import com.hgames.core.onemanarmy.OMATitleSpecific;
 import com.hgames.core.persistent.ITextMapsInAssetsLoader;
 import com.hgames.core.persistent.Save;
 import com.hgames.core.player.IWinOrLose;
 import com.hgames.core.player.PlayerInput;
-import com.hgames.core.player.PlayerState;
 import com.hgames.core.title.HTitle;
+import com.hgames.core.title.ITitleSpecific;
 import com.hgames.core.title.OMATitle.OneManArmyLevelIdentifier;
-import com.hgames.core.title.Tier;
 import com.hgames.gdx.closed.AnywhereInputProcessor;
 import com.hgames.gdx.closed.ColorArrayBuilder;
 import com.hgames.gdx.closed.GDXGame;
 import com.hgames.gdx.closed.IPlatformDependent;
 import com.hgames.lib.Exceptions;
-import com.hgames.lib.collection.multiset.EnumMultiset;
-import com.hgames.lib.color.IColor;
 import com.hgames.rhogue.Tags;
 import com.hgames.rhogue.level.ILevelIdentifier;
+import com.hgames.rhogue.level.IntegerLevelIdentifier;
 import com.hgames.rhogue.title.LinearTitle;
 
 import squidpony.panel.IColoredString;
@@ -51,6 +50,8 @@ import squidpony.squidmath.IRNG;
 public class GameScreen<I extends ILevelIdentifier> extends AbstractScreen<I, Color> {
 
 	protected final GDXGame<I> game;
+
+	protected final ITitleSpecific<I, Color> titleSpecific;
 
 	/**
 	 * The state to show after this screen, if any. Must be set before disposing.
@@ -102,6 +103,7 @@ public class GameScreen<I extends ILevelIdentifier> extends AbstractScreen<I, Co
 				ColorArrayBuilder.INSTANCE, getColorCenter(), lg, getFirstLevelIdentifier(title), textMapInAssetsLoader,
 				si.ipd.getAchievementsAndHighScoresCenter(), players, headless);
 		this.game = generateGame(gi, save);
+		this.titleSpecific = createTitleSpecific(game);
 
 		Global.logIfDebug(Tags.INPUT, "Setting the game as input processor", false);
 		Gdx.input.setInputProcessor(game.inputProcessor);
@@ -212,7 +214,7 @@ public class GameScreen<I extends ILevelIdentifier> extends AbstractScreen<I, Co
 		final List<IAnimate> players = game.getPlayerService().getPlayers(false);
 		final int psz = players.size();
 		for (int i = 0; i < psz; i++) {
-			contributeKillList(score, text, current, players.get(i), lossOrWin);
+			titleSpecific.contributeKillList(score, text, current, players.get(i), lossOrWin);
 		}
 
 		/* Trick to handle recursion in this class in getNextAfterResize */
@@ -293,84 +295,6 @@ public class GameScreen<I extends ILevelIdentifier> extends AbstractScreen<I, Co
 		return new ResultClass(toScreenInput());
 	}
 
-	/**
-	 * @param score
-	 *            The score of {@code player}.
-	 * @param text
-	 * @param current
-	 * @param player
-	 * @param lossOrWin
-	 */
-	private void contributeKillList(int score, List<IColoredString<Color>> text, /* @Nullable */ Level<I, ?> current,
-			IAnimate player, boolean lossOrWin) {
-		final IMessages messages = game.getMessages();
-		final PlayerState pstate = game.getPlayerService().getPlayerState(player);
-		assert pstate != null;
-		final /* @Nullable */ EnumMultiset<MKind> killList = pstate == null ? null : pstate.getKillList();
-
-		{
-			final IColoredString<IColor> start;
-			if (lossOrWin) {
-				int level = -1;
-				if (current == null)
-					assert false;
-				else {
-					final HTitle<I> title = getTitle();
-					final Tier tier = title.getTier(current.getIdentifier());
-					switch (tier) {
-					case FIRST:
-						level = -1;
-						break;
-					case SECOND:
-						level = 0;
-						break;
-					case THIRD:
-						/* Baby you got it going on */
-						level = 1;
-						break;
-					}
-				}
-				start = messages.getLooseText(level, score);
-			} else
-				start = messages.getWinText(score);
-
-			if (killList != null && !killList.isEmpty()) {
-				start.append(" " + messages.heresYourKillList(1 < killList.size()) + ":", null);
-			}
-
-			text.add(getColorCenter().translate(start));
-			/* Align left */
-		}
-
-		final Color numberColor = getColorCenter().getMostItemColor();
-		if (killList != null && !killList.isEmpty()) {
-			/* Empty line between header and kill list */
-			text.add(IColoredString.Impl.<Color>create());
-
-			for (MKind mk : MKind.values()) {
-				final int value = killList == null ? 0 : killList.count(mk);
-				if (value <= 0)
-					continue;
-				final IColoredString<Color> buf = IColoredString.Impl.create();
-				/* Cannot indent, as IColoredString's wrapping eats spaces */
-				final String number = String.valueOf(value);
-				buf.append(number, numberColor);
-				final int len = number.length();
-				if (len < 3) {
-					for (int i = len; i <= 3; i++)
-						/*
-						 * Cheap way to align the names of monsters. It'll look bad for > 999 kills.
-						 */
-						buf.append(' ', null);
-				}
-				/* Space between number and monster kind */
-				buf.append(' ', null);
-				buf.append(1 == value ? messages.presentMonsterKind(mk) : messages.plural(mk), null);
-				text.add(buf);
-			}
-		}
-	}
-
 	private LevelGenerator<I, Color> createLevelGenerator(HTitle<I> title, final IRNG rng,
 			final ITextMapsInAssetsLoader textMapInAssetsLoader, final boolean headless) {
 		switch (title.getKind()) {
@@ -401,6 +325,23 @@ public class GameScreen<I extends ILevelIdentifier> extends AbstractScreen<I, Co
 			return omaFirst;
 		}
 		throw Exceptions.newUnmatchedISE(title.getKind());
+	}
+
+	@SuppressWarnings("unchecked")
+	private static <I extends ILevelIdentifier> ITitleSpecific<I, Color> createTitleSpecific(Game<I, Color> game) {
+		final HTitle<I> title = game.getTitle();
+		switch (title.getKind()) {
+		case DM: {
+			@SuppressWarnings("rawtypes")
+			final ITitleSpecific result = new DMTitleSpecific<Color>((Game<IntegerLevelIdentifier, Color>) game);
+			return result;
+		}
+		case OMA:
+			@SuppressWarnings("rawtypes")
+			final ITitleSpecific result = new OMATitleSpecific<Color>((Game<OneManArmyLevelIdentifier, Color>) game);
+			return result;
+		}
+		throw Utils.newUnmatchedTitle(title);
 	}
 
 }

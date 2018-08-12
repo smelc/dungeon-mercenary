@@ -1,6 +1,5 @@
 package com.hgames.core.game;
 
-import java.io.Serializable;
 import java.util.Map;
 
 import com.hgames.core.level.QuestKind;
@@ -11,7 +10,7 @@ import com.hgames.rhogue.level.ILevelIdentifier;
 /**
  * @author smelC
  */
-public interface IQuestGenerator<I extends ILevelIdentifier> extends Serializable {
+public interface IQuestGenerator<I extends ILevelIdentifier> {
 
 	/**
 	 * @param depth

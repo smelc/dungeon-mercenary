@@ -92,6 +92,7 @@ public interface LevelGenerator<I extends ILevelIdentifier, T> extends Serializa
 	/** @return The approximate desired number of monsters at {@code depth}. */
 	public int getNumberOfMonsters(IRNG stable, I depth);
 
+	/** @return The quests generator to use */
 	public IQuestGenerator<I> getQuestGenerator();
 
 	public int getSizeOfPoisonousArea(IRNG stable, I depth);

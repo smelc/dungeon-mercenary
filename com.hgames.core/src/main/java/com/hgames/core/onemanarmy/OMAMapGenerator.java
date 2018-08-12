@@ -21,7 +21,7 @@ public final class OMAMapGenerator extends SkeletalMapGenerator<OneManArmyLevelI
 
 	@Override
 	public DungeonGenerator getDungeonGenerator(IRNG stable, OneManArmyLevelIdentifier depth) {
-		assert title.getKind() == TitleKind.DM;
+		assert title.getKind() == TitleKind.OMA;
 		final DungeonGenerator dg = buildDungeonGenerato(stable, depth);
 		// FIXME OMA Configure complexity
 		configureDungeonGenerator(stable, depth, dg);

@@ -74,19 +74,8 @@ public class OMATitle extends SkeletalHTitle<OMATitle.OneManArmyLevelIdentifier>
 	}
 
 	@Override
-	public Tier getTier(OneManArmyLevelIdentifier levelID) {
-		throw new IllegalStateException();
-	}
-
-	@Override
 	public String getTilesMappingFile() {
 		return "tiny_dungeon_tiles_mapping.json";
-	}
-
-	@Override
-	public boolean isStrictlyBefore(OneManArmyLevelIdentifier levelID1, OneManArmyLevelIdentifier levelID2) {
-		// TODO Auto-generated method stub
-		return false;
 	}
 
 	/**

@@ -107,7 +107,6 @@ public final class DMTitle extends SkeletalHTitle<IntegerLevelIdentifier>
 		return IntegerLevelIdentifier.get(Integer.valueOf(depth - 1));
 	}
 
-	@Override
 	public Tier getTier(IntegerLevelIdentifier levelID) {
 		final int depth = levelID.getDepth().intValue();
 		final int third = MAX_DEPTH / 2;
@@ -139,4 +138,9 @@ public final class DMTitle extends SkeletalHTitle<IntegerLevelIdentifier>
 	public boolean isStrictlyBefore(IntegerLevelIdentifier levelID1, IntegerLevelIdentifier levelID2) {
 		return levelID1.getDepth().intValue() < levelID2.getDepth().intValue();
 	}
+
+	public enum Tier {
+		FIRST, SECOND, THIRD
+	}
+
 }

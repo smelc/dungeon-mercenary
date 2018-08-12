@@ -20,7 +20,6 @@ import com.hgames.core.messages.Language;
 import com.hgames.core.persistent.HProperties;
 import com.hgames.core.persistent.HPropertiesKeys;
 import com.hgames.core.title.HTitle;
-import com.hgames.core.title.Titles;
 import com.hgames.gdx.closed.achievements.DesktopAchievementsAndHighScoresCenter;
 import com.hgames.gdx.closed.achievements.GameJoltAchievementsAndHighScoresCenter;
 import com.hgames.gdx.closed.achievements.KongregateAchievementsAndHighScoresCenter;
@@ -58,7 +57,7 @@ public abstract class PlatformDependent<I extends ILevelIdentifier> implements I
 	 */
 	@SuppressWarnings("unchecked")
 	public PlatformDependent(ILogger logger) {
-		this.title = (HTitle<I>) Titles.getTitle(Global.TITLE_ACRONYM);
+		this.title = Global.TITLE;
 		this.logger = logger;
 	}
 

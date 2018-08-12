@@ -1,5 +1,6 @@
 package com.hgames.core.dungeonmercenary;
 
+import java.io.Serializable;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -30,8 +31,7 @@ import squidpony.squidmath.IRNG;
  * @author smelC
  * @see QuestKind
  */
-// FIXME CH Introduce superclass to share code with OMAQuestGenerator
-class DMQuestGenerator<I extends ILevelIdentifier> implements IQuestGenerator<I> {
+class DMQuestGenerator<I extends ILevelIdentifier> implements IQuestGenerator<I>, Serializable {
 
 	private transient HTitle<I> title;
 

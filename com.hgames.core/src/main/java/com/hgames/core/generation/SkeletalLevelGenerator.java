@@ -9,7 +9,6 @@ import java.util.Map;
 import java.util.Set;
 
 import com.hgames.core.Global;
-import com.hgames.core.dungeonmercenary.DMMapGenerator;
 import com.hgames.core.game.Game.UnbuildableLevel;
 import com.hgames.core.grid.IGridConfiguration;
 import com.hgames.core.gridelement.IAnimate;
@@ -50,13 +49,13 @@ import squidpony.squidmath.IRNG;
  */
 public abstract class SkeletalLevelGenerator<I extends ILevelIdentifier, T> implements LevelGenerator<I, T> {
 
-	protected transient HTitle<I> title;
-
 	protected transient MonstersFactory mf;
 
-	private static final long serialVersionUID = 1936820556850277195L;
+	protected transient HTitle<I> title;
 
 	protected static final double TORCHES_BASE_DISTRIBUTION = 0.025;
+
+	private static final long serialVersionUID = 1936820556850277195L;
 
 	protected SkeletalLevelGenerator(HTitle<I> title) {
 		this.title = title;
@@ -83,7 +82,7 @@ public abstract class SkeletalLevelGenerator<I extends ILevelIdentifier, T> impl
 			}
 		}
 		/* 2/ generate the map */
-		final MapGenerator<I> dmg = new DMMapGenerator<I>(title);
+		final MapGenerator<I> dmg = getMapGenerator();
 		final DungeonGenerator dgen = dmg.getDungeonGenerator(stable, depth);
 		configureDungeonForQuests(stable, depth, dgen);
 		/* Let monster generator configure the dungeon generator */
@@ -112,7 +111,7 @@ public abstract class SkeletalLevelGenerator<I extends ILevelIdentifier, T> impl
 	}
 
 	@Override
-	public List<Statue> getStableStatues(IRNG stable, I depth) {
+	public final List<Statue> getStableStatues(IRNG stable, I depth) {
 		int nb = 0;
 		if ((depth instanceof IntegerLevelIdentifier) && ((IntegerLevelIdentifier) depth).isFirst()) {
 			/* There's always a stable statue at depth 1 */
@@ -165,19 +164,7 @@ public abstract class SkeletalLevelGenerator<I extends ILevelIdentifier, T> impl
 
 	protected abstract void configureDungeonForQuests(IRNG stable, I depth, DungeonGenerator dgen);
 
-	private static boolean isUniquenessCorrect(List<IAnimate> monsters, Collection<MKind> uniques) {
-		final EnumMultiset<MKind> mkinds = EnumMultiset.noneOf(MKind.class);
-		for (IAnimate monster : monsters)
-			mkinds.add(monster.getMonsterKind());
-		for (MKind unique : uniques) {
-			final int count = mkinds.count(unique);
-			if (1 < count) {
-				Global.errLog(Tags.GENERATION, unique + " is found " + count + " times, despite being unique");
-				return false;
-			}
-		}
-		return true;
-	}
+	protected abstract MapGenerator<I> getMapGenerator();
 
 	private static boolean disjointGroups(Iterable<IAnimate> monsters) {
 		final Set<IGroup> groups = new HashSet<>();
@@ -192,6 +179,20 @@ public abstract class SkeletalLevelGenerator<I extends ILevelIdentifier, T> impl
 				if (inGroup.contains(ing))
 					return false;
 				inGroup.add(ing);
+			}
+		}
+		return true;
+	}
+
+	private static boolean isUniquenessCorrect(List<IAnimate> monsters, Collection<MKind> uniques) {
+		final EnumMultiset<MKind> mkinds = EnumMultiset.noneOf(MKind.class);
+		for (IAnimate monster : monsters)
+			mkinds.add(monster.getMonsterKind());
+		for (MKind unique : uniques) {
+			final int count = mkinds.count(unique);
+			if (1 < count) {
+				Global.errLog(Tags.GENERATION, unique + " is found " + count + " times, despite being unique");
+				return false;
 			}
 		}
 		return true;
