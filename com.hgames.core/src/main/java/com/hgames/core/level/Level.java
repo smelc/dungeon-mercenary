@@ -351,7 +351,7 @@ public final class Level<I extends ILevelIdentifier, T> extends SkeletalLevel<I,
 
 		assert invariant(levelInput.global);
 
-		mapService.computeNeighborsBits();
+		mapService.computeNeighborsBits(levelInput.title.getOryxTheme());
 	}
 
 	public IMoveResolution canGo(Game<?, ?> game, IAnimate e, Direction d, /* @Nullable */ MoveOption moption,
@@ -928,7 +928,7 @@ public final class Level<I extends ILevelIdentifier, T> extends SkeletalLevel<I,
 		}
 
 		fovService.reinit(players);
-		mapService.computeNeighborsBits();
+		mapService.computeNeighborsBits(levelInput.title.getOryxTheme());
 	}
 
 	/**
@@ -1457,6 +1457,7 @@ public final class Level<I extends ILevelIdentifier, T> extends SkeletalLevel<I,
 		torchesReqNeighbors.add(DungeonSymbol.FLOOR);
 		torchesReqNeighbors.add(DungeonSymbol.GRASS);
 
+		final int nbTaintings = title.getOryxTheme().getNbTaintings();
 		final int wallTaintingProbability = lg.getWallTaintingProbability(identifier);
 
 		for (int x = 0; x < width; x++) {
@@ -1508,7 +1509,15 @@ public final class Level<I extends ILevelIdentifier, T> extends SkeletalLevel<I,
 						sk = last ? StairKind.ESCAPE : StairKind.DOWN;
 					} else
 						sk = null;
-					final boolean taint = 0 < wallTaintingProbability && detail.nextInt(wallTaintingProbability) == 0;
+					final short taint;
+					if (0 == wallTaintingProbability)
+						taint = 0;
+					else {
+						if (detail.nextInt(wallTaintingProbability) == 0)
+							taint = (short) (1 + detail.nextInt(nbTaintings));
+						else
+							taint = 0;
+					}
 					final IMapCell.Wall w = sk == null ? new VanillaWall(detail.nextShort(szwc), taint) : new Stair(sk);
 					result[x][y] = w;
 					if (wallsEligibleForTorches != null

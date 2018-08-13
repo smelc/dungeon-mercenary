@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
 
+import com.hgames.core.ui.OryxTheme;
 import com.hgames.lib.Ints;
 import com.hgames.rhogue.level.IntegerLevelIdentifier;
 import com.hgames.rhogue.title.LinearTitle;
@@ -16,16 +17,16 @@ import com.hgames.rhogue.title.LinearTitle;
 public final class DMTitle extends SkeletalHTitle<IntegerLevelIdentifier>
 		implements LinearTitle<IntegerLevelIdentifier> {
 
+	private final List<IntegerLevelIdentifier> allLevelIDs;
+
 	/**
 	 * References to this field should only be added when switching on the current
 	 * title. No new direct acess should be added.
 	 */
 	public static final DMTitle INSTANCE = new DMTitle();
-
-	public static final int STARTING_DEPTH = 1;
 	public static final int MAX_DEPTH = 14;
 
-	private final List<IntegerLevelIdentifier> allLevelIDs;
+	public static final int STARTING_DEPTH = 1;
 
 	public DMTitle() {
 		this.allLevelIDs = new ArrayList<IntegerLevelIdentifier>((MAX_DEPTH - STARTING_DEPTH) + 1);
@@ -50,14 +51,14 @@ public final class DMTitle extends SkeletalHTitle<IntegerLevelIdentifier>
 	}
 
 	@Override
-	public boolean exists(IntegerLevelIdentifier levelID) {
-		final int depth = levelID.getDepth().intValue();
-		return Ints.inInterval(1, depth, MAX_DEPTH);
+	public boolean destroyFallingFrom(IntegerLevelIdentifier levelID) {
+		return isLast(levelID);
 	}
 
 	@Override
-	public boolean destroyFallingFrom(IntegerLevelIdentifier levelID) {
-		return isLast(levelID);
+	public boolean exists(IntegerLevelIdentifier levelID) {
+		final int depth = levelID.getDepth().intValue();
+		return Ints.inInterval(1, depth, MAX_DEPTH);
 	}
 
 	@Override
@@ -100,6 +101,11 @@ public final class DMTitle extends SkeletalHTitle<IntegerLevelIdentifier>
 	}
 
 	@Override
+	public OryxTheme getOryxTheme() {
+		return OryxTheme.SIXTEEN_BITS_FANTASY;
+	}
+
+	@Override
 	public /* @Nullable */ IntegerLevelIdentifier getPrevious(IntegerLevelIdentifier levelID) {
 		final int depth = levelID.getDepth().intValue();
 		if (depth == STARTING_DEPTH)
@@ -117,11 +123,6 @@ public final class DMTitle extends SkeletalHTitle<IntegerLevelIdentifier>
 		else
 			/* Baby you got it going on */
 			return Tier.THIRD;
-	}
-
-	@Override
-	public String getTilesMappingFile() {
-		return "oryx_16_bit_fantasy_tiles_mapping.json";
 	}
 
 	@Override

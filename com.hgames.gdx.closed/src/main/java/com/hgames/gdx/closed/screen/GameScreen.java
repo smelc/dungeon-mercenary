@@ -89,13 +89,14 @@ public class GameScreen<I extends ILevelIdentifier> extends AbstractScreen<I, Co
 		final ITextMapsInAssetsLoader textMapInAssetsLoader = getAssetManager();
 		final LevelGenerator<I, Color> lg;
 		final boolean headless = false;
+		assert (save == null) != (players == null);
 		if (save == null || save.lg == null) {
 			/* Initial startup or LevelGenerator is not saved */
-			assert players != null;
 			lg = createLevelGenerator(title, rng, textMapInAssetsLoader, headless);
 		} else {
 			/* Resuming a game that saves its LevelGenerator */
 			assert save.lg != null;
+			assert players != null;
 			lg = save.lg;
 			lg.reinit(title, textMapInAssetsLoader);
 		}

@@ -10,11 +10,13 @@ import com.hgames.core.Global;
 import com.hgames.core.Utils;
 import com.hgames.core.gridelement.IAnimate;
 import com.hgames.core.gridelement.IMapCell;
+import com.hgames.core.gridelement.IMapCell.Wall;
 import com.hgames.core.gridelement.IMapCell.Wall.WallKind;
 import com.hgames.core.gridelement.UnsafeMapCell;
 import com.hgames.core.gridelement.floor.FloorTerrain;
 import com.hgames.core.level.SearchMaps.SearchMapsKind;
 import com.hgames.core.monster.MoverKind;
+import com.hgames.core.ui.OryxTheme;
 import com.hgames.lib.Exceptions;
 import com.hgames.rhogue.Tags;
 import com.hgames.rhogue.generation.map.dungeon.Dungeon;
@@ -48,6 +50,8 @@ public class LevelMapService implements ILevelMapService {
 	/** Maps for non waterborn, flying monsters. Lazily initialized. */
 	private /* @Nullable */ SearchMaps flyersMap;
 
+	private static EnumSet<WallKind> AUTOTILED_WALLS;
+
 	LevelMapService(Level<?, ?> level) {
 		this.level = level;
 	}
@@ -58,18 +62,20 @@ public class LevelMapService implements ILevelMapService {
 	}
 
 	@Override
-	public void computeNeighborsBits() {
+	public void computeNeighborsBits(OryxTheme otheme) {
 		final int width = level.getWidth();
 		final int height = level.getHeight();
-		final EnumSet<WallKind> autotiledWalls = EnumSet.noneOf(WallKind.class);
-		for (WallKind wk : WallKind.values()) {
-			if (wk.isAutotiled())
-				autotiledWalls.add(wk);
+		if (AUTOTILED_WALLS == null) {
+			AUTOTILED_WALLS = EnumSet.noneOf(WallKind.class);
+			for (WallKind wk : WallKind.values()) {
+				if (wk.isAutotiled())
+					AUTOTILED_WALLS.add(wk);
+			}
 		}
 		for (int x = 0; x < width; x++) {
 			for (int y = 0; y < height; y++) {
 				final Coord c = Coord.get(x, y);
-				computeNeighborsBits(autotiledWalls, level.getMapCellAt(c), c);
+				computeNeighborsBits(otheme, level.getMapCellAt(c), c);
 			}
 		}
 	}
@@ -168,7 +174,7 @@ public class LevelMapService implements ILevelMapService {
 			groundMap.update(x, y, rms);
 	}
 
-	protected void computeNeighborsBits(EnumSet<WallKind> autotiledWalls, IMapCell mc, Coord c) {
+	protected void computeNeighborsBits(OryxTheme otheme, IMapCell mc, Coord c) {
 		if (mc == null) {
 			assert false;
 			return;
@@ -179,79 +185,115 @@ public class LevelMapService implements ILevelMapService {
 			return;
 		case WALL:
 			final IMapCell.Wall wall = (IMapCell.Wall) mc;
-			computeWallNeighborsBits(autotiledWalls, wall, c);
+			computeWallNeighborsBits(otheme, wall, c);
 			return;
 		case FLOOR:
 			final IMapCell.Floor floor = (IMapCell.Floor) mc;
-			computeGrassNeighborsBits(floor, c);
+			computeGrassNeighborsBits(otheme, floor, c);
 			return;
 		}
 		throw Utils.newUnmatchedMapCellKind(mc);
 	}
 
-	private void computeGrassNeighborsBits(IMapCell.Floor mc, Coord c) {
-		final FloorTerrain.Kind grassKind = FloorTerrain.Kind.GRASS;
-		int bits = 0;
-		final Direction[] dirs = Directions.OUTWARDS_FOR_BITMASKING;
-		for (int i = 0; i < dirs.length; i++) {
-			final Direction dir = dirs[i];
-			if (dir.isDiagonal())
-				continue;
-			final IMapCell neighbor = level.getMapCellAt(c.translate(dir));
-			if (neighbor == null)
-				continue;
-			final FloorTerrain nterrain = neighbor.getLiquidOrPlant();
-			if (nterrain != null && nterrain.kind.equals(grassKind)) {
-				if (dir.isDiagonal() && (!UnsafeMapCell.hasTerrain(level.getTranslatedMapCell(c, dir.clockwise()),
-						grassKind)
-						|| !UnsafeMapCell.hasTerrain(level.getTranslatedMapCell(c, dir.counterClockwise()), grassKind)))
-					/*
-					 * Extra check to diminish number of possibilities. Only considered if
-					 * neighboring tiles (reachable from the center) are also present.
-					 */
+	private void computeGrassNeighborsBits(OryxTheme otheme, IMapCell.Floor mc, Coord c) {
+		switch (otheme) {
+		case SIXTEEN_BITS_FANTASY:
+			final FloorTerrain.Kind grassKind = FloorTerrain.Kind.GRASS;
+			int bits = 0;
+			final Direction[] dirs = Directions.OUTWARDS_FOR_BITMASKING;
+			for (int i = 0; i < dirs.length; i++) {
+				final Direction dir = dirs[i];
+				if (dir.isDiagonal())
 					continue;
-				bits += (int) Math.pow(2, i);
+				final IMapCell neighbor = level.getMapCellAt(c.translate(dir));
+				if (neighbor == null)
+					continue;
+				final FloorTerrain nterrain = neighbor.getLiquidOrPlant();
+				if (nterrain != null && nterrain.kind.equals(grassKind)) {
+					if (dir.isDiagonal()
+							&& (!UnsafeMapCell.hasTerrain(level.getTranslatedMapCell(c, dir.clockwise()), grassKind)
+									|| !UnsafeMapCell.hasTerrain(level.getTranslatedMapCell(c, dir.counterClockwise()),
+											grassKind)))
+						/*
+						 * Extra check to diminish number of possibilities. Only considered if
+						 * neighboring tiles (reachable from the center) are also present.
+						 */
+						continue;
+					bits += (int) Math.pow(2, i);
+				}
 			}
+			mc.setGrassNeighborsBits(bits);
+			return;
+		case TINY_DUNGEON:
+			mc.setGrassNeighborsBits(0);
+			return;
 		}
-		mc.setGrassNeighborsBits(bits);
 	}
 
-	private void computeWallNeighborsBits(EnumSet<WallKind> autotiledWalls, IMapCell.Wall wall, Coord c) {
+	private void computeWallNeighborsBits(OryxTheme otheme, IMapCell.Wall wall, Coord c) {
 		final WallKind wk = wall.getWallKind();
-		if (!autotiledWalls.contains(wk))
+		if (!AUTOTILED_WALLS.contains(wk))
 			return;
 
-		int bits = 0;
-		final Direction[] dirs = Directions.OUTWARDS_FOR_BITMASKING;
-		for (int i = 0; i < dirs.length; i++) {
-			final Direction dir = dirs[i];
-			final IMapCell neighbor = level.getMapCellAt(c.translate(dir));
-			if (neighbor == null)
-				continue;
-			switch (neighbor.getMapCellKind()) {
-			case CHASM:
-			case FLOOR:
-				continue;
-			case WALL:
-				final IMapCell.Wall nwall = (IMapCell.Wall) neighbor;
-				if (!nwall.getWallKind().isAutotiled())
+		switch (otheme) {
+		case SIXTEEN_BITS_FANTASY: {
+			int bits = 0;
+			final Direction[] dirs = Directions.OUTWARDS_FOR_BITMASKING;
+			for (int i = 0; i < dirs.length; i++) {
+				final Direction dir = dirs[i];
+				final IMapCell neighbor = level.getMapCellAt(c.translate(dir));
+				if (neighbor == null)
 					continue;
-				if (dir.isDiagonal()
-						&& (!UnsafeMapCell.isWall(level.getTranslatedMapCell(c, dir.clockwise()), autotiledWalls)
-								|| !UnsafeMapCell.isWall(level.getTranslatedMapCell(c, dir.counterClockwise()),
-										autotiledWalls)))
-					/*
-					 * Extra check to diminish number of possibilities. Only considered if
-					 * neighboring tiles (reachable from the center) are also present.
-					 */
+				switch (neighbor.getMapCellKind()) {
+				case CHASM:
+				case FLOOR:
 					continue;
-				bits += (int) Math.pow(2, i);
-				continue;
+				case WALL:
+					final IMapCell.Wall nwall = (IMapCell.Wall) neighbor;
+					if (!nwall.getWallKind().isAutotiled())
+						continue;
+					if (dir.isDiagonal()
+							&& (!UnsafeMapCell.isWall(level.getTranslatedMapCell(c, dir.clockwise()), AUTOTILED_WALLS)
+									|| !UnsafeMapCell.isWall(level.getTranslatedMapCell(c, dir.counterClockwise()),
+											AUTOTILED_WALLS)))
+						/*
+						 * Extra check to diminish number of possibilities. Only considered if
+						 * neighboring tiles (reachable from the center) are also present.
+						 */
+						continue;
+					bits += (int) Math.pow(2, i);
+					continue;
+				}
+				throw Utils.newUnmatchedMapCellKind(neighbor);
 			}
-			throw Utils.newUnmatchedMapCellKind(neighbor);
-		}
 
-		wall.setWallNeighborsBits((short) bits);
+			wall.setWallNeighborsBits((short) bits);
+			return;
+		}
+		case TINY_DUNGEON:
+			short bits = Wall.WALL_SOUTH;
+			final IMapCell neighbor = level.getMapCellAt(c.translate(Direction.DOWN));
+			/*
+			 * The only case where we do not use the south tile is when there's a wall to
+			 * the south
+			 */
+			if (neighbor != null) {
+				switch (neighbor.getMapCellKind()) {
+				case WALL:
+					final IMapCell.Wall nwall = (IMapCell.Wall) neighbor;
+					if (nwall.getWallKind().isAutotiled())
+						bits = Wall.TINY_DUNGEON_FULL;
+					break;
+				case CHASM:
+				case FLOOR:
+					break;
+				}
+			}
+
+			wall.setWallNeighborsBits(bits);
+			return;
+		}
+		throw Utils.newUnmatchedISE(otheme);
 	}
 
 	private AStarSearch getAStarSearch0(SearchMapsKind srk) {

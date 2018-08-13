@@ -4,6 +4,7 @@ import java.util.Collection;
 import java.util.List;
 
 import com.hgames.core.Utils;
+import com.hgames.core.ui.OryxTheme;
 import com.hgames.lib.collection.list.Lists;
 import com.hgames.rhogue.level.ILevelIdentifier;
 
@@ -74,8 +75,8 @@ public class OMATitle extends SkeletalHTitle<OMATitle.OneManArmyLevelIdentifier>
 	}
 
 	@Override
-	public String getTilesMappingFile() {
-		return "tiny_dungeon_tiles_mapping.json";
+	public OryxTheme getOryxTheme() {
+		return OryxTheme.TINY_DUNGEON;
 	}
 
 	/**

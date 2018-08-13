@@ -969,7 +969,7 @@ public class LightLevelPlacement<I extends ILevelIdentifier> extends SkeletalPla
 					final List<?> walls = ilc.getWalls(Layer.FG);
 					color = (short) (walls == null ? 0 : detail.nextInt(walls.size()));
 				}
-				level.set(x, y, new VanillaWall(color, false));
+				level.set(x, y, new VanillaWall(color));
 			}
 			return true;
 		}

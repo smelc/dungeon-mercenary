@@ -199,8 +199,8 @@ public final class HAssetManager extends AssetManager implements ITextMapsInAsse
 		if (tile2TextureRegion == null) {
 			final TilesMapping mapping = getTilesMapping(title);
 			if (mapping == null) {
-				Global.errLog(Tags.ASSETS,
-						title.getTilesMappingFile() + " cannot be obtained. Cannot get textures for tiles.");
+				Global.errLog(Tags.ASSETS, title.getOryxTheme().getTilesMappingFile()
+						+ " cannot be obtained. Cannot get textures for tiles.");
 				return null;
 			}
 			tile2TextureRegion = new TileToTextureRegion(this, mapping, title);
@@ -215,7 +215,7 @@ public final class HAssetManager extends AssetManager implements ITextMapsInAsse
 			return null;
 		}
 		if (tilesMapping == null) {
-			final String filename = title.getTilesMappingFile();
+			final String filename = title.getOryxTheme().getTilesMappingFile();
 			Global.infoLog(Tags.ASSETS, "About to load " + filename);
 			final FileHandle handler = Gdx.files.internal(filename);
 			final Json json = new Json();
@@ -264,7 +264,7 @@ public final class HAssetManager extends AssetManager implements ITextMapsInAsse
 
 	private static boolean validFilenames(HTitle<?> title, TilesMapping tilesMapping) {
 		final Set<String> filenames = new HashSet<String>();
-		final String tilesMappingFile = title.getTilesMappingFile();
+		final String tilesMappingFile = title.getOryxTheme().getTilesMappingFile();
 		tilesMapping.addFilenames(tilesMappingFile, filenames);
 		Global.infoLog(Tags.ASSETS,
 				tilesMappingFile + " mentions " + filenames.size() + " files: " + filenames.toString());

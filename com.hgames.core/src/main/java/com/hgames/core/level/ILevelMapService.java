@@ -4,6 +4,7 @@ import java.util.Queue;
 import java.util.Set;
 
 import com.hgames.core.gridelement.IAnimate;
+import com.hgames.core.ui.OryxTheme;
 import com.hgames.rhogue.generation.map.dungeon.Dungeon;
 import com.hgames.rhogue.zone.Zone;
 
@@ -18,7 +19,7 @@ public interface ILevelMapService {
 
 	public boolean compatibleWatermark(Zone zone, int watermark);
 
-	public void computeNeighborsBits();
+	public void computeNeighborsBits(OryxTheme otheme);
 
 	/** @return The A* search map for {@code mkind} */
 	public AStarSearch getAStarSearch(IAnimate animate);

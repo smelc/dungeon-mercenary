@@ -45,9 +45,7 @@ public class Global {
 	@SuppressWarnings("rawtypes")
 	public static final HTitle TITLE = new OMATitle(); // OMATitle();
 
-	/**
-	 * This field configures the instance of the game.
-	 */
+	/** This field configures the instance of the game. */
 	public static final String TITLE_ACRONYM = DMTitle.INSTANCE.getAcronym();
 
 	public static final String VERSION = "18-04-30";

@@ -594,7 +594,7 @@ public final class GameMoveService<I extends ILevelIdentifier, T> implements IGa
 						} else {
 							assert !(ior instanceof Bookshelf);
 							/* Remove the ItemOnRack instance */
-							current.set(ior.x, ior.y, new VanillaWall((short) 0, false));
+							current.set(ior.x, ior.y, new VanillaWall((short) 0));
 						}
 						if (element.isPlayer()) {
 							if (iar.equipped())

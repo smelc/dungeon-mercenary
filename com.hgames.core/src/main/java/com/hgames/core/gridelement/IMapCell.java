@@ -305,6 +305,7 @@ public interface IMapCell extends com.hgames.rhogue.grid.IMapCell, Serializable 
 
 		protected /* @Nullable */ PoisonousAreaKind passiveTrap;
 
+		// FIXME CH Convert me to short
 		private transient int grassNeighborsBits = -1;
 
 		private /* @Nullable */FloorTerrain lop;
@@ -931,6 +932,9 @@ public interface IMapCell extends com.hgames.rhogue.grid.IMapCell, Serializable 
 
 		private static final long serialVersionUID = 2734028008770593149L;
 
+		public static final short WALL_SOUTH = 12;
+		public static final short TINY_DUNGEON_FULL = 512;
+
 		@Override
 		public final boolean canPutAnimate(boolean initial, MoverKind movek, boolean engraved) {
 			return false;
@@ -1024,7 +1028,7 @@ public interface IMapCell extends com.hgames.rhogue.grid.IMapCell, Serializable 
 			case 9:
 			case 41:
 				return Tile.WALL_BORDER_SOUTH_NORTHEAST_WEST;
-			case 12:
+			case WALL_SOUTH:
 				return Tile.WALL_BORDER_SOUTH;
 			case 5:
 			case 21:
@@ -1070,6 +1074,8 @@ public interface IMapCell extends com.hgames.rhogue.grid.IMapCell, Serializable 
 			/* Tiles that are not visible except when omniscient */
 			case 255:
 				return Tile.BOULDER;
+			case TINY_DUNGEON_FULL:
+				return Tile.WALL_0;
 			default:
 				Global.errLog(Tags.RENDER, "Unexpected value of wall neighbors bits: " + wallNeighborsBits);
 				return Tile.BOULDER;

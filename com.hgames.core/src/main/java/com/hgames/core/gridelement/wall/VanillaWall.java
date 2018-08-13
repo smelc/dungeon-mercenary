@@ -19,7 +19,8 @@ public final class VanillaWall extends IMapCell.Wall {
 
 	protected short bloodSpatter = 0;
 	protected short foregroundColor;
-	protected boolean tainted;
+	/** The tainting chosen or 0 for none */
+	protected short tainting;
 
 	private static final long serialVersionUID = -2738408100720934907L;
 
@@ -28,12 +29,17 @@ public final class VanillaWall extends IMapCell.Wall {
 	 *            An index valid with
 	 *            {@link ILevelColors#getWalls(com.hgames.core.level.colors.ILevelColors.Layer)}
 	 *            when given FG. 0 is always valid.
-	 * @param tainted
-	 *            Whether a more tainted texture should be used.
+	 * @param tainting
+	 *            Whether a more tainted texture should be used (if > 0)
 	 */
-	public VanillaWall(short foregroundColor, boolean tainted) {
+	public VanillaWall(short foregroundColor, short tainting) {
 		this.foregroundColor = foregroundColor;
-		this.tainted = tainted;
+		this.tainting = tainting;
+	}
+
+	/** A not tainted wall */
+	public VanillaWall(short foregroundColor) {
+		this(foregroundColor, (short) 0);
 	}
 
 	@Override
@@ -65,14 +71,10 @@ public final class VanillaWall extends IMapCell.Wall {
 		return Constants.WALL;
 	}
 
-	public boolean isTainted() {
-		return tainted;
-	}
-
 	@Override
 	public void pushTiles(ITileMachine stack, IPixelsDrawingConfiguration cdc) {
 		final Tile base = getWallTile();
-		stack.push(tainted ? base.taint() : base);
+		stack.push(0 == tainting ? base : base.taint((short) (tainting - 1)));
 		stack.pushBloodSpatter(bloodSpatter);
 	}
 
@@ -118,7 +120,7 @@ public final class VanillaWall extends IMapCell.Wall {
 
 	@Override
 	protected boolean canBeOmittedFromSave() {
-		return bloodSpatter == 0 && foregroundColor == 0 && !tainted;
+		return bloodSpatter == 0 && foregroundColor == 0 && tainting == 0;
 	}
 
 }

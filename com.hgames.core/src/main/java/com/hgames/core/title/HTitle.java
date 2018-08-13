@@ -1,5 +1,6 @@
 package com.hgames.core.title;
 
+import com.hgames.core.ui.OryxTheme;
 import com.hgames.rhogue.level.ILevelIdentifier;
 import com.hgames.rhogue.title.Title;
 
@@ -18,14 +19,13 @@ public interface HTitle<I extends ILevelIdentifier> extends Title<I> {
 
 	public TitleKind getKind();
 
-	/** @return The path to the {@code tiles_mapping.json} file to use */
-	public String getTilesMappingFile();
+	public OryxTheme getOryxTheme();
+
+	public boolean showItemCharacter();
 
 	public boolean showsInfoPanel();
 
 	public boolean showsInventoryBar();
-
-	public boolean showItemCharacter();
 
 	public boolean showsPermanentInventoryPanel();
 

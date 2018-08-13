@@ -84,7 +84,7 @@ public class TileToTextureRegion {
 
 		/* Not generated: Load it from disk */
 		final String tname = tile.name().toLowerCase(Locale.ROOT);
-		final String tilesMappingFilename = title.getTilesMappingFile();
+		final String tilesMappingFilename = title.getOryxTheme().getTilesMappingFile();
 		final Bucket bucket = mapping.asMap(tilesMappingFilename).get(tname);
 		if (bucket == null) {
 			Global.errLog(Tags.ASSETS,
@@ -317,8 +317,12 @@ public class TileToTextureRegion {
 		case WALL_GREY_BORDER_SOUTH_NORTHEEAST_NORTHWEST:
 			/* Grey tainted walls */
 		case WALL_GREY_TAINTED_0:
+		case WALL_GREY_TAINTED_1:
+		case WALL_GREY_TAINTED_2:
 		case WALL_GREY_TAINTED_BORDER_SOUTH_WEST:
-		case WALL_GREY_TAINTED_BORDER_SOUTH:
+		case WALL_GREY_TAINTED_BORDER_SOUTH_0:
+		case WALL_GREY_TAINTED_BORDER_SOUTH_1:
+		case WALL_GREY_TAINTED_BORDER_SOUTH_2:
 		case WALL_GREY_TAINTED_BORDER_SOUTH_EAST:
 		case WALL_GREY_TAINTED_BORDER_NORTH_EAST_WEST:
 		case WALL_GREY_TAINTED_BORDER_EAST_WEST:
@@ -334,6 +338,8 @@ public class TileToTextureRegion {
 		case WALL_GREY_TAINTED_BORDER_SOUTH_NORTHEEAST_NORTHWEST:
 			/* Tainted walls */
 		case WALL_TAINTED_0:
+		case WALL_TAINTED_1:
+		case WALL_TAINTED_2:
 		case WALL_TAINTED_BORDER_ALL_CARDINALS:
 		case WALL_TAINTED_BORDER_EAST_WEST:
 		case WALL_TAINTED_BORDER_NORTHEAST_SOUTHWEST_WEST:
@@ -342,7 +348,9 @@ public class TileToTextureRegion {
 		case WALL_TAINTED_BORDER_NORTH_SOUTHEAST_SOUTHWEST:
 		case WALL_TAINTED_BORDER_NORTH_SOUTHEAST_WEST:
 		case WALL_TAINTED_BORDER_NORTH_SOUTHWEST_EAST:
-		case WALL_TAINTED_BORDER_SOUTH:
+		case WALL_TAINTED_BORDER_SOUTH_0:
+		case WALL_TAINTED_BORDER_SOUTH_1:
+		case WALL_TAINTED_BORDER_SOUTH_2:
 		case WALL_TAINTED_BORDER_SOUTH_EAST:
 		case WALL_TAINTED_BORDER_SOUTH_EAST_WEST:
 		case WALL_TAINTED_BORDER_SOUTH_NORTHEAST_WEST:
