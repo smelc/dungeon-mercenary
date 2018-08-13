@@ -60,6 +60,7 @@ import com.hgames.core.scheduling.PoisonousAreaEvent;
 import com.hgames.core.scheduling.Scheduler;
 import com.hgames.core.team.Team;
 import com.hgames.core.title.HTitle;
+import com.hgames.core.ui.OryxTheme;
 import com.hgames.lib.Exceptions;
 import com.hgames.lib.collection.Union;
 import com.hgames.lib.collection.Unions;
@@ -1457,8 +1458,9 @@ public final class Level<I extends ILevelIdentifier, T> extends SkeletalLevel<I,
 		torchesReqNeighbors.add(DungeonSymbol.FLOOR);
 		torchesReqNeighbors.add(DungeonSymbol.GRASS);
 
-		final int nbTaintings = title.getOryxTheme().getNbTaintings();
-		final int wallTaintingProbability = lg.getWallTaintingProbability(identifier);
+		final OryxTheme oryxTheme = title.getOryxTheme();
+		final int nbWallTaintings = oryxTheme.getNbWallTaintings();
+		final int taintingProbability = lg.getTaintingProbability(identifier);
 
 		for (int x = 0; x < width; x++) {
 			for (int y = 0; y < height; y++) {
@@ -1469,14 +1471,15 @@ public final class Level<I extends ILevelIdentifier, T> extends SkeletalLevel<I,
 					continue;
 				case DOOR:
 					/* Create an unlocked door */
-					result[x][y] = new IMapCell.Floor(new IDoor.Impl(null));
+					result[x][y] = new IMapCell.Floor(oryxTheme.getFloorTainting(detail, taintingProbability),
+							new IDoor.Impl(null));
 					continue;
 				case FLOOR:
-					result[x][y] = new IMapCell.Floor();
+					result[x][y] = new IMapCell.Floor(oryxTheme.getFloorTainting(detail, taintingProbability));
 					continue;
 				case GRASS:
 				case HIGH_GRASS:
-					result[x][y] = new IMapCell.Floor(
+					result[x][y] = new IMapCell.Floor(oryxTheme.getFloorTainting(detail, taintingProbability),
 							(rms == DungeonSymbol.GRASS ? FloorTerrain.GRASSES : FloorTerrain.HIGH_GRASSES)[0]);
 					continue;
 				case STAIR_UP:
@@ -1510,11 +1513,11 @@ public final class Level<I extends ILevelIdentifier, T> extends SkeletalLevel<I,
 					} else
 						sk = null;
 					final short taint;
-					if (0 == wallTaintingProbability)
+					if (0 == taintingProbability)
 						taint = 0;
 					else {
-						if (detail.nextInt(wallTaintingProbability) == 0)
-							taint = (short) (1 + detail.nextInt(nbTaintings));
+						if (detail.nextInt(taintingProbability) == 0)
+							taint = (short) (1 + detail.nextInt(nbWallTaintings));
 						else
 							taint = 0;
 					}
@@ -1526,10 +1529,12 @@ public final class Level<I extends ILevelIdentifier, T> extends SkeletalLevel<I,
 					continue;
 				}
 				case SHALLOW_WATER:
-					result[x][y] = new IMapCell.Floor(detail.getRandomElement(FloorTerrain.SHALLOW_WATERS));
+					result[x][y] = new IMapCell.Floor(oryxTheme.getFloorTainting(detail, taintingProbability),
+							detail.getRandomElement(FloorTerrain.SHALLOW_WATERS));
 					continue;
 				case DEEP_WATER:
-					result[x][y] = new IMapCell.Floor(detail.getRandomElement(FloorTerrain.WATERS));
+					result[x][y] = new IMapCell.Floor(oryxTheme.getFloorTainting(detail, taintingProbability),
+							detail.getRandomElement(FloorTerrain.WATERS));
 					continue;
 				}
 				throw Utils.newUnmatchedISE(rms);

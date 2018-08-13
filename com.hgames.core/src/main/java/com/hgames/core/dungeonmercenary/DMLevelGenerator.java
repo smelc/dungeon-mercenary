@@ -296,6 +296,11 @@ public class DMLevelGenerator<I extends ILevelIdentifier, T> extends SkeletalLev
 	}
 
 	@Override
+	public int getTaintingProbability(I depth) {
+		return 2;
+	}
+
+	@Override
 	public double getTorchDistribution(I depth) {
 		assert title.getKind() == TitleKind.DM;
 		@SuppressWarnings("unchecked")

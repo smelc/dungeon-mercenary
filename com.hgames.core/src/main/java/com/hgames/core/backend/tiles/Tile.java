@@ -64,7 +64,13 @@ public enum Tile {
 	/** Flasks */
 	FLASK_BROWN, FLASK_GREY, FLASK_YELLOW, FLASK_PURPLE,
 	/** Floors */
-	FLOOR, FLOOR_GREY_VANILLA,
+	FLOOR,
+	/** Tainted floors */
+	FLOOR_TAINTED_0, FLOOR_TAINTED_1, FLOOR_TAINTED_2, FLOOR_TAINTED_3, FLOOR_TAINTED_4,
+	/** Themed floors */
+	FLOOR_GREY_VANILLA,
+	/** Themed tainted floors */
+	FLOOR_GREY_TAINTED_0, FLOOR_GREY_TAINTED_1, FLOOR_GREY_TAINTED_2, FLOOR_GREY_TAINTED_3, FLOOR_GREY_TAINTED_4,
 	/** Fog of war */
 	FOW,
 	/** Ghost */
@@ -194,7 +200,17 @@ public enum Tile {
 		case FLASK_PURPLE:
 		case FLASK_YELLOW:
 		case FLOOR:
+		case FLOOR_GREY_TAINTED_0:
+		case FLOOR_GREY_TAINTED_1:
+		case FLOOR_GREY_TAINTED_2:
+		case FLOOR_GREY_TAINTED_3:
+		case FLOOR_GREY_TAINTED_4:
 		case FLOOR_GREY_VANILLA:
+		case FLOOR_TAINTED_0:
+		case FLOOR_TAINTED_1:
+		case FLOOR_TAINTED_2:
+		case FLOOR_TAINTED_3:
+		case FLOOR_TAINTED_4:
 		case FOW:
 		case GHOST:
 		case GLOVE:
@@ -404,6 +420,22 @@ public enum Tile {
 	public Tile taint(short tainting) {
 		assert 0 <= tainting;
 		switch (this) {
+		case FLOOR:
+			switch (tainting) {
+			case 0:
+				return FLOOR_TAINTED_0;
+			case 1:
+				return FLOOR_TAINTED_1;
+			case 2:
+				return FLOOR_TAINTED_2;
+			case 3:
+				return FLOOR_TAINTED_3;
+			case 4:
+				return FLOOR_TAINTED_4;
+			default:
+				Global.errLog(Tags.RENDER, "Unexpected floor tainting value: " + tainting);
+				return WALL_0;
+			}
 		case WALL_0:
 			switch (tainting) {
 			case 0:
@@ -413,7 +445,7 @@ public enum Tile {
 			case 2:
 				return WALL_TAINTED_2;
 			default:
-				Global.errLog(Tags.RENDER, "Unexpected tainting value: " + tainting);
+				Global.errLog(Tags.RENDER, "Unexpected wall tainting value: " + tainting);
 				return WALL_0;
 			}
 		case WALL_BORDER_ALL_CARDINALS:
@@ -501,8 +533,17 @@ public enum Tile {
 		case FLASK_GREY:
 		case FLASK_PURPLE:
 		case FLASK_YELLOW:
-		case FLOOR:
 		case FLOOR_GREY_VANILLA:
+		case FLOOR_GREY_TAINTED_0:
+		case FLOOR_GREY_TAINTED_1:
+		case FLOOR_GREY_TAINTED_2:
+		case FLOOR_GREY_TAINTED_3:
+		case FLOOR_GREY_TAINTED_4:
+		case FLOOR_TAINTED_0:
+		case FLOOR_TAINTED_1:
+		case FLOOR_TAINTED_2:
+		case FLOOR_TAINTED_3:
+		case FLOOR_TAINTED_4:
 		case FOW:
 		case GHOST:
 		case GLOVE:

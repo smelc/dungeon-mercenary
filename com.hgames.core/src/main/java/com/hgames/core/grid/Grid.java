@@ -404,7 +404,7 @@ public final class Grid<T> extends SkeletalGrid {
 				if (!dry)
 					/* Create a fresh cell */
 					set(x, y,
-							isOnEdge(x, y) ? new VanillaWall((short) 0) : new IMapCell.Floor(novelTerrain));
+							isOnEdge(x, y) ? new VanillaWall((short) 0) : new IMapCell.Floor((short) 0, novelTerrain));
 				return true;
 			}
 			throw Utils.newUnmatchedMapCellKind(now);

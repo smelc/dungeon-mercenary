@@ -104,6 +104,11 @@ public final class OMALevelGenerator<T> extends SkeletalLevelGenerator<OneManArm
 	}
 
 	@Override
+	public int getTaintingProbability(OneManArmyLevelIdentifier depth) {
+		return 6;
+	}
+
+	@Override
 	public double getTorchDistribution(OneManArmyLevelIdentifier depth) {
 		return TORCHES_BASE_DISTRIBUTION;
 	}

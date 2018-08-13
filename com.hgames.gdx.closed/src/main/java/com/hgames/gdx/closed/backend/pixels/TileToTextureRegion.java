@@ -165,6 +165,16 @@ public class TileToTextureRegion {
 		case FLASK_YELLOW:
 		case FLOOR:
 		case FLOOR_GREY_VANILLA:
+		case FLOOR_GREY_TAINTED_0:
+		case FLOOR_GREY_TAINTED_1:
+		case FLOOR_GREY_TAINTED_2:
+		case FLOOR_GREY_TAINTED_3:
+		case FLOOR_GREY_TAINTED_4:
+		case FLOOR_TAINTED_0:
+		case FLOOR_TAINTED_1:
+		case FLOOR_TAINTED_2:
+		case FLOOR_TAINTED_3:
+		case FLOOR_TAINTED_4:
 		case GHOST:
 		case GLOVE:
 		case GOBLIN:

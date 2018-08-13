@@ -85,7 +85,7 @@ final class AssassinCorridorEventHandler<I extends ILevelIdentifier, T> extends 
 		tint.setPost(new MustRunnable() {
 			@Override
 			protected void run0() {
-				level.set(closedPoint.x, closedPoint.y, new IMapCell.Floor());
+				level.set(closedPoint.x, closedPoint.y, new IMapCell.Floor((short) 0));
 				final boolean visible = level.getFovService().visibleByPlayersFOV(closedPoint);
 				final IMessages msgs = game.getMessages();
 				game.getMessageService()

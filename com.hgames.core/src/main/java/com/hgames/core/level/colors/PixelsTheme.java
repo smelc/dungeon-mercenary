@@ -19,8 +19,19 @@ class PixelsTheme implements IPixelsTheme {
 	public Tile interpret(Tile tile) {
 		switch (tile) {
 		/* Theme dependent */
+		/* Floors */
 		case FLOOR:
 			return Tile.FLOOR_GREY_VANILLA;
+		case FLOOR_TAINTED_0:
+			return Tile.FLOOR_GREY_TAINTED_0;
+		case FLOOR_TAINTED_1:
+			return Tile.FLOOR_GREY_TAINTED_2;
+		case FLOOR_TAINTED_2:
+			return Tile.FLOOR_GREY_TAINTED_2;
+		case FLOOR_TAINTED_3:
+			return Tile.FLOOR_GREY_TAINTED_3;
+		case FLOOR_TAINTED_4:
+			return Tile.FLOOR_GREY_TAINTED_4;
 		/* Boulders */
 		case BOULDER:
 			return Tile.BOULDER_GREY;
@@ -208,7 +219,13 @@ class PixelsTheme implements IPixelsTheme {
 		case FLASK_GREY:
 		case FLASK_YELLOW:
 		case FLASK_PURPLE:
+			/* Floors */
 		case FLOOR_GREY_VANILLA:
+		case FLOOR_GREY_TAINTED_0:
+		case FLOOR_GREY_TAINTED_1:
+		case FLOOR_GREY_TAINTED_2:
+		case FLOOR_GREY_TAINTED_3:
+		case FLOOR_GREY_TAINTED_4:
 		case FOW:
 		case GHOST:
 		case GLOVE:

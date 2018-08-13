@@ -147,11 +147,6 @@ public abstract class SkeletalLevelGenerator<I extends ILevelIdentifier, T> impl
 	}
 
 	@Override
-	public final int getWallTaintingProbability(I depth) {
-		return 2;
-	}
-
-	@Override
 	public boolean isInitialized() {
 		return title != null;
 	}

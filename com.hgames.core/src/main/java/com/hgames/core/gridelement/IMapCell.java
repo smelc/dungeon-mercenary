@@ -296,6 +296,8 @@ public interface IMapCell extends com.hgames.rhogue.grid.IMapCell, Serializable 
 	public final class Floor extends ChasmOrFloor implements IMapCell {
 
 		protected short bloodSpatter = 0;
+		/** The tainting's index or 0 for none */
+		protected short tainting = 0;
 
 		protected /* @Nullable */IAnimate buried;
 
@@ -315,20 +317,20 @@ public interface IMapCell extends com.hgames.rhogue.grid.IMapCell, Serializable 
 		/**
 		 * A feature less, terrain less floor cell.
 		 */
-		public Floor() {
-			this(null, null, null, null, null, null);
+		public Floor(short tainting) {
+			this(tainting, null, null, null, null, null, null);
 		}
 
 		/**
 		 * An instance with some liquid, that hasn't been seen by any team, and isn't a
 		 * door.
 		 */
-		public Floor(FloorTerrain lop) {
-			this(null, null, null, lop, null, null);
+		public Floor(short tainting, FloorTerrain lop) {
+			this(tainting, null, null, null, lop, null, null);
 		}
 
-		public Floor(/* @Nullable */ IFloorFeature feature) {
-			this(null, null, null, null, feature, null);
+		public Floor(short tainting, /* @Nullable */ IFloorFeature feature) {
+			this(tainting, null, null, null, null, feature, null);
 		}
 
 		/**
@@ -340,10 +342,11 @@ public interface IMapCell extends com.hgames.rhogue.grid.IMapCell, Serializable 
 		 * @param lop
 		 *            The liquid/plant filling this cell.
 		 */
-		private Floor(/* @Nullable */IAnimate walking, /* @Nullable */ ItemOrTrap onFloor,
+		private Floor(short tainting, /* @Nullable */IAnimate walking, /* @Nullable */ ItemOrTrap onFloor,
 				/* @Nullable */IAnimate below, /* @Nullable */FloorTerrain lop, /* @Nullable */ IFloorFeature feature,
 				/* @Nullable */ FireStatus fs) {
 			super(walking);
+			this.tainting = tainting;
 			this.feature = feature;
 			this.fireStatus = fs;
 
@@ -571,7 +574,8 @@ public interface IMapCell extends com.hgames.rhogue.grid.IMapCell, Serializable 
 
 		@Override
 		public void pushTiles(ITileMachine stack, IPixelsDrawingConfiguration cdc) {
-			stack.push(Tile.FLOOR);
+			final Tile base = Tile.FLOOR;
+			stack.push(0 == tainting ? base : base.taint((short) (tainting - 1)));
 			if (lop != null) {
 				switch (lop.kind) {
 				case GRASS:
