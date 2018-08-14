@@ -85,7 +85,7 @@ public class GameScreen<I extends ILevelIdentifier> extends AbstractScreen<I, Co
 		assert (save == null) != (players == null);
 
 		final IPlatformDependent<?> ipd = getIPlatformDependent();
-		final IRNG rng = save == null ? ipd.newRNG() : ipd.recreateRNG(save.stableRNG);
+		final IRNG rng = save == null ? ipd.newRNG(ipd.getCommandLineSeed()) : ipd.recreateRNG(save.stableRNG);
 		final ITextMapsInAssetsLoader textMapInAssetsLoader = getAssetManager();
 		final LevelGenerator<I, Color> lg;
 		final boolean headless = false;

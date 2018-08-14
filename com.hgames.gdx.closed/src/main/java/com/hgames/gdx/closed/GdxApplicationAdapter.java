@@ -51,10 +51,13 @@ public final class GdxApplicationAdapter extends ApplicationAdapter {
 		I18NBundle.setSimpleFormatter(true);
 		I18NBundle.setExceptionOnMissingKey(false);
 
+		final long commandLineSeed = readSeed(commandLine);
+		ipd.setCommandLineSeed(commandLineSeed);
+
 		this.ipd = ipd;
 		final boolean asciiOrPixels = !Global.PIXELS;
 		this.assetManager = new HAssetManager(asciiOrPixels);
-		this.colorCenter = new ColorCenter(ipd.newRNG(), null);
+		this.colorCenter = new ColorCenter(ipd.newRNG(commandLineSeed), null);
 		this.desiredCellSize = -1;
 
 		Global.logger = ipd.getLogger();
@@ -259,6 +262,28 @@ public final class GdxApplicationAdapter extends ApplicationAdapter {
 			assert Utils.isEven(sz);
 			return ipb.adjustCellSize(sz);
 		}
+	}
+
+	private static long readSeed(String[] commandLine) {
+		long result = -1;
+
+		if (commandLine != null) {
+			for (int i = 0; i < commandLine.length; i++) {
+				final String arg = commandLine[i];
+				if ("--seed".equals(arg)) {
+					if (i == commandLine.length - 1)
+						Global.errLog(Tags.CMDLINE, "--seed should be followed by an argument");
+					else {
+						i++;
+						final String seed = commandLine[i];
+						result = Long.parseLong(seed);
+						Global.infoLog(Tags.CMDLINE, "Read command line seed: " + result);
+					}
+				}
+			}
+		}
+
+		return result;
 	}
 
 }

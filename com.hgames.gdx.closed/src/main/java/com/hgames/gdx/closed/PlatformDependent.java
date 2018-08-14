@@ -44,6 +44,9 @@ public abstract class PlatformDependent<I extends ILevelIdentifier> implements I
 	/** {@code null} if GameJolt's parameters weren't given at creation time */
 	/* @Nullable */ GdxGameJolt gamejoltAPI;
 
+	/** The seed passed on the command line, or something negative if not set */
+	private long cmdLineSeed = -1;
+
 	protected AchievementsAndHighScoresCenter achievementsCenter;
 
 	protected /* @Nullable */ HProperties prefs;
@@ -63,6 +66,10 @@ public abstract class PlatformDependent<I extends ILevelIdentifier> implements I
 
 	final ILogger getLogger() {
 		return logger;
+	}
+
+	void setCommandLineSeed(long seed) {
+		this.cmdLineSeed = seed;
 	}
 
 	void setGameJoltAPI(/* @Nulllable */ GdxGameJolt gamejoltAPI) {
@@ -122,6 +129,11 @@ public abstract class PlatformDependent<I extends ILevelIdentifier> implements I
 			// When iOS is added, don't call app.exit (see Gdx.app.exit()
 			// about that)
 		}
+	}
+
+	@Override
+	public long getCommandLineSeed() {
+		return cmdLineSeed;
 	}
 
 	@Override
@@ -304,7 +316,7 @@ public abstract class PlatformDependent<I extends ILevelIdentifier> implements I
 
 		Global.errLog(Tags.GENERATION,
 				"Cannot recreate RNG from state, it's not a List<Integer>. Creating a fresh one instead.");
-		return newRNG();
+		return newRNG(getCommandLineSeed());
 	}
 
 	private AchievementsAndHighScoresCenter buildAchievementsCenter() {

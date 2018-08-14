@@ -145,8 +145,8 @@ public class HtmlLauncher extends GwtApplication {
 		}
 
 		@Override
-		public IRNG newRNG() {
-			final int seed = com.google.gwt.user.client.Random.nextInt();
+		public IRNG newRNG(long seed_) {
+			final long seed = seed_ < 0 ? com.google.gwt.user.client.Random.nextInt() : seed_;
 			System.out.println("Using seed: " + seed);
 			return new GdxRNG(seed);
 		}

@@ -52,7 +52,7 @@ public abstract class AbstractScreen<I extends ILevelIdentifier, T extends Color
 		this.hcc = si.colorCenter;
 		this.msgs = buildMessages(PlatformDependent.getPreferredLanguage(ipd.getProperties()),
 				ipd.getTitle().useBriefMessages());
-		this.global = new Global(new HPoolImpl(), ipd.newRNG());
+		this.global = new Global(new HPoolImpl(), ipd.newRNG(ipd.getCommandLineSeed()));
 	}
 
 	public IMessages buildMessages(Language language, boolean brief) {

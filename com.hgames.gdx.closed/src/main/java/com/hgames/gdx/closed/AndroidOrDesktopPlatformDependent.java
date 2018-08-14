@@ -46,8 +46,8 @@ public class AndroidOrDesktopPlatformDependent<I extends ILevelIdentifier> exten
 	}
 
 	@Override
-	public IRNG newRNG() {
-		final long seed = new Random().nextLong();
+	public IRNG newRNG(long seed_) {
+		final long seed = seed_ < 0 ? new Random().nextLong() : seed_;
 		Global.infoLog(Tags.INFOS, "Using seed: " + seed);
 		return new GdxRNG(seed);
 	}

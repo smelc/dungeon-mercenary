@@ -20,9 +20,16 @@ import squidpony.squidmath.IRNG;
  */
 public interface IPlatformDependent<I extends ILevelIdentifier> extends IPlatformHandler {
 
+	/** @return The seed given on the command line or something negative if none */
+	public long getCommandLineSeed();
+
 	public HTitle<I> getTitle();
 
-	public IRNG newRNG();
+	/**
+	 * @param seed
+	 *            The seed to use or anything negative to use a random seed
+	 */
+	public IRNG newRNG(long seed);
 
 	/**
 	 * @param state
