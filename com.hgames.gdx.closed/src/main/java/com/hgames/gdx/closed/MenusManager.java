@@ -193,7 +193,7 @@ public class MenusManager<I extends ILevelIdentifier> implements IGameMenusManag
 		return ep.getWhere();
 	}
 
-	public float getTextAndChoicesPanelWidth() {
+	public float getInGamePanelWidth() {
 		final float full = game.getSizeManager().mapMaximumVisibleHorizontalPixels;
 		return (full / 3) * 2;
 	}
@@ -253,7 +253,7 @@ public class MenusManager<I extends ILevelIdentifier> implements IGameMenusManag
 	@Override
 	public void openDiveIntoDepthsQuestion(IAnimate animate, Direction jumpingDir) {
 		clearPanel(true);
-		final TextAndChoicesPanel yesOrNo = new DiveIntoTheDepthsQuestionPanel(game, getTextAndChoicesPanelWidth(),
+		final TextAndChoicesPanel yesOrNo = new DiveIntoTheDepthsQuestionPanel(game, getInGamePanelWidth(),
 				animate, jumpingDir);
 		openPanelAtMapWhat0(yesOrNo, true, Direction.NONE);
 	}
@@ -360,7 +360,7 @@ public class MenusManager<I extends ILevelIdentifier> implements IGameMenusManag
 	@Override
 	public void openOKPanel(List<IColoredString<IColor>> text) {
 		clearPanel(true);
-		final TextAndChoicesPanel ok = new OKPanel(game, getTextAndChoicesPanelWidth(),
+		final TextAndChoicesPanel ok = new OKPanel(game, getInGamePanelWidth(),
 				game.getColorCenter().translate(text));
 		openPanelAtMapWhat0(ok, true, Direction.NONE);
 	}
@@ -454,14 +454,14 @@ public class MenusManager<I extends ILevelIdentifier> implements IGameMenusManag
 	@Override
 	public void openUnequipStatement(IAnimate ae, List<ItemWithRunics> toUnequip, /* @Nullable */ ItemWithRunics item) {
 		clearPanel(true);
-		final TextAndChoicesPanel bp = new UnequipNeedPanel(game, getTextAndChoicesPanelWidth(), ae, toUnequip, item);
+		final TextAndChoicesPanel bp = new UnequipNeedPanel(game, getInGamePanelWidth(), ae, toUnequip, item);
 		openPanelAtMapWhat0(bp, true, Direction.NONE);
 	}
 
 	@Override
 	public void openYouCannotDiveIntoDepthsNotification() {
 		clearPanel(true);
-		final TextAndChoicesPanel yesOrNo = new YouCannotDiveIntoTheDepthsPanel(game, getTextAndChoicesPanelWidth());
+		final TextAndChoicesPanel yesOrNo = new YouCannotDiveIntoTheDepthsPanel(game, getInGamePanelWidth());
 		openPanelAtMapWhat0(yesOrNo, true, Direction.NONE);
 	}
 

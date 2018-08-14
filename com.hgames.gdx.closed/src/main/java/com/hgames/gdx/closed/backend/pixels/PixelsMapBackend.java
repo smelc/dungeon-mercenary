@@ -77,6 +77,15 @@ public final class PixelsMapBackend extends AbstractMapBackend<Color> {
 	}
 
 	@Override
+	public Actor createStandaloneActor(/* @Nullable */ BitmapFont font, Item item) {
+		/* (STM-createActor-free) */
+		final StandaloneTileMachine tileMachine = game.getPool().obtainSTM();
+		tileMachine.pushItem(item);
+		final Actor acteur = new StandaloneTileActor(this, tileMachine);
+		return acteur;
+	}
+
+	@Override
 	public void dispose() {
 		ldrawer.dispose();
 		if (highlight != null)
@@ -290,17 +299,6 @@ public final class PixelsMapBackend extends AbstractMapBackend<Color> {
 	}
 
 	@Override
-	protected Actor createActor(Item item) {
-		/* (STM-createActor-free) */
-		final StandaloneTileMachine tileMachine = game.getPool().obtainSTM();
-		tileMachine.pushItem(item);
-		final Actor acteur = new StandaloneTileActor(this, tileMachine);
-		final SizeManager szm = game.getSizeManager();
-		acteur.setSize(szm.cellPixelsWidth, szm.cellPixelsHeight);
-		return acteur;
-	}
-
-	@Override
 	protected Actor createActor(StandaloneTileMachine tiles, String str, Color color) {
 		return new StandaloneTileActor(this, tiles);
 	}
@@ -323,6 +321,14 @@ public final class PixelsMapBackend extends AbstractMapBackend<Color> {
 				throw Exceptions.newUnmatchedISE(pkind);
 			}
 		};
+	}
+
+	@Override
+	protected Actor createMapActor(Item item) {
+		final Actor acteur = createStandaloneActor(null, item);
+		final SizeManager szm = game.getSizeManager();
+		acteur.setSize(szm.cellPixelsWidth, szm.cellPixelsHeight);
+		return acteur;
 	}
 
 	@Override

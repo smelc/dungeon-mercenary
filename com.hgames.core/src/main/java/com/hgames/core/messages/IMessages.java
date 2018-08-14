@@ -313,6 +313,8 @@ public interface IMessages extends com.hgames.rhogue.messages.IMessages {
 	 */
 	public String cursed();
 
+	public String damage(boolean capitalize);
+
 	public String dashCoolDownAfterSpecialDaggerAttack();
 
 	/**

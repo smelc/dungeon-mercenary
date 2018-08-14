@@ -14,9 +14,9 @@ import com.hgames.core.gridelement.IAnimate;
 import com.hgames.core.item.CurseAffectedAction;
 import com.hgames.core.item.Item;
 import com.hgames.core.item.ItemAction;
+import com.hgames.core.item.ItemWithRunics;
 import com.hgames.core.item.spell.Spell;
 import com.hgames.core.item.spell.Spell.SpellActionKind;
-import com.hgames.core.messages.IDescriptions;
 import com.hgames.core.messages.IMessages;
 import com.hgames.core.ui.CommonMenuAction;
 import com.hgames.core.ui.ToggableMenu;
@@ -25,6 +25,7 @@ import com.hgames.gdx.closed.MenusManager;
 import com.hgames.gdx.closed.input.MenuShortcutsHelper;
 import com.hgames.gdx.closed.panel.DescriptionPanel;
 import com.hgames.gdx.closed.panel.StuffPanel;
+import com.hgames.gdx.closed.panel.descriptions.ItemDescriptionPanel;
 import com.hgames.lib.color.IColor;
 import com.hgames.rhogue.Tags;
 import com.hgames.rhogue.level.ILevelIdentifier;
@@ -173,28 +174,24 @@ public abstract class ItemPanel<I extends ILevelIdentifier, T extends Item, U ex
 				return;
 			} else if (i == numberOfButtons - 2) {
 				/* The description button */
-				final IMessages msgs = game.getMessages();
-				final IDescriptions descs = msgs.getDescriptions();
-				if (descs == null) {
-					Global.infoLog(Tags.UI, "Descriptions are unavailable. Not opening panel");
-					return;
-				}
-				final List<IColoredString<IColor>> desc = descs.describe(player, item);
-				if (desc == null || desc.isEmpty()) {
-					desc.add(IColoredString.Impl.<IColor>create("", null));
-					desc.add(IColoredString.Impl.<IColor>create("Sorry this item has no description yet :-(", null));
-					desc.add(IColoredString.Impl.<IColor>create("", null));
-				}
-				final DescriptionPanel dp = new DescriptionPanel(desc, game);
-				dp.atClosing = new Runnable() {
-					@Override
-					public void run() {
-						/* Reopen item action dialog */
-						final MenusManager<?> mm = game.getMenusManager();
-						mm.openItemActionPanel(player, item, reopenInventoryAtCancel);
-					}
-				};
-				DescriptionPanel.open(game, dp);
+				if (item instanceof ItemWithRunics) {
+					final ItemWithRunics iwr = (ItemWithRunics) item;
+					final ItemDescriptionPanel<ItemWithRunics> panel = new ItemDescriptionPanel<ItemWithRunics>(game,
+							iwr);
+					panel.atClosing = new Runnable() {
+						@Override
+						public void run() {
+							/* Reopen item action dialog */
+							final MenusManager<?> mm = game.getMenusManager();
+							mm.openItemActionPanel(player, item, reopenInventoryAtCancel);
+						}
+					};
+					final MenusManager<I> menus = game.getMenusManager();
+					panel.setWidth(Math.min(menus.getInGamePanelWidth(), panel.getPrefWidth()));
+					panel.setHeight(panel.getPrefHeight());
+					menus.openPanelAtMapWhat(panel, true, Direction.NONE);
+				} else
+					Global.errLog(Tags.DESCS, "Description for " + item + " still TODO");
 			} else if (i == numberOfButtons - 1) {
 				/* The cancel button */
 				back();

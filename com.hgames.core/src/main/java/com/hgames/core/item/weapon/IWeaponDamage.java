@@ -15,6 +15,8 @@ public interface IWeaponDamage extends Serializable {
 	 */
 	public int deal(IRNG r);
 
+	public void describe(StringBuilder builder);
+
 	/**
 	 * @return The minimum that {@link #deal(IRNG)} can return.
 	 */
@@ -61,6 +63,17 @@ public interface IWeaponDamage extends Serializable {
 			for (int i = 0; i < numbers; i++)
 				result += r.nextInt(faces + 1);
 			return result;
+		}
+
+		@Override
+		public void describe(StringBuilder builder) {
+			builder.append(numbers);
+			builder.append("D");
+			builder.append(faces);
+			if (base != 0) {
+				builder.append(base < 0 ? "-" : "+");
+				builder.append(Math.abs(base));
+			}
 		}
 
 		@Override

@@ -801,7 +801,7 @@ public class GameInputProcessor<I extends ILevelIdentifier> implements InputProc
 			text.add(IColoredString.Impl.<Color>create(
 					game.getMessages().areYouSureYouWantToThrowCastOn(doer, (DistanceItem) source, target)));
 			/* Ask confirmation */
-			final YesNoPanel panel = new YesNoPanel(game, game.getMenusManager().getTextAndChoicesPanelWidth(), text) {
+			final YesNoPanel panel = new YesNoPanel(game, game.getMenusManager().getInGamePanelWidth(), text) {
 				@Override
 				protected void yes() {
 					close(true);

@@ -906,6 +906,11 @@ public final class EnglishMessages extends MessagesSkeleton {
 	}
 
 	@Override
+	public String damage(boolean capitalize) {
+		return briefs.damage(capitalize);
+	}
+
+	@Override
 	public String dashCoolDownAfterSpecialDaggerAttack() {
 		return "The assassin's guild would be proud of you... You can dash right away again!";
 	}

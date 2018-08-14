@@ -1,9 +1,12 @@
 package com.hgames.gdx.closed.backend.ascii;
 
 import com.badlogic.gdx.graphics.Color;
+import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.scenes.scene2d.Action;
 import com.badlogic.gdx.scenes.scene2d.Actor;
 import com.badlogic.gdx.scenes.scene2d.Group;
+import com.badlogic.gdx.scenes.scene2d.ui.Label;
+import com.badlogic.gdx.scenes.scene2d.ui.Label.LabelStyle;
 import com.hgames.core.Global;
 import com.hgames.core.SizeManager;
 import com.hgames.core.Utils;
@@ -59,6 +62,14 @@ public final class AsciiMapBackend extends AbstractMapBackend<Color> {
 			Global.errLog(Tags.RENDER, "Cannot honor addAction request on " + pkind);
 		else
 			panel.addAction(a);
+	}
+
+	@Override
+	public Actor createStandaloneActor(BitmapFont font, Item item) {
+		final HColorCenter<Color> colorCenter = game.getColorCenter();
+		final LabelStyle sty = new LabelStyle(font, colorCenter.getFGColor(item));
+		final Label label = new Label(String.valueOf(item.toDraw()), sty);
+		return label;
 	}
 
 	@Override
@@ -195,7 +206,7 @@ public final class AsciiMapBackend extends AbstractMapBackend<Color> {
 	}
 
 	@Override
-	protected Actor createActor(Item item) {
+	protected Actor createMapActor(Item item) {
 		final TextCellFactory tcf = getAlreadyAllocatedTCF();
 		if (tcf == null)
 			return null;

@@ -27,6 +27,7 @@ import com.hgames.core.level.draw.AbstractLayersDrawer;
 import com.hgames.gdx.closed.AnimationsPerformer;
 import com.hgames.gdx.closed.GDXGame;
 import com.hgames.gdx.closed.backend.FullMapBackend;
+import com.hgames.gdx.closed.backend.GdxMapBackend;
 import com.hgames.gdx.closed.backend.ascii.AsciiMapBackend;
 import com.hgames.lib.color.IColor;
 import com.hgames.lib.color.ImmutableIColor;
@@ -58,7 +59,7 @@ public abstract class AbstractMapBackend<T> implements FullMapBackend<T> {
 			final /* @Nullable */ Group orToAddTo, Item item, float srcx, float srcy, final float dstx,
 			final float dsty, boolean destIsMapViewPortDependent, /* @Nullable */ final Level<?, ?> phantomHolder) {
 		assert toAddTo == null != (orToAddTo == null);
-		final Actor a = createActor(item);
+		final Actor a = createMapActor(item);
 		if (a == null)
 			return;
 		a.setPosition(srcx, srcy);
@@ -220,10 +221,13 @@ public abstract class AbstractMapBackend<T> implements FullMapBackend<T> {
 	}
 
 	/**
+	 * Contrary to {@link GdxMapBackend#createStandaloneActor}, this method is tied
+	 * to maps.
+	 * 
 	 * @param item
 	 * @return The actor to draw a flying item
 	 */
-	protected /* @Nullable */ abstract Actor createActor(Item item);
+	protected /* @Nullable */ abstract Actor createMapActor(Item item);
 
 	protected abstract /* @Nullable */ Actor createActor(StandaloneTileMachine tiles, String str, T color);
 
