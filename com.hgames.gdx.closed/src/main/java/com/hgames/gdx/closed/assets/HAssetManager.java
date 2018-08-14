@@ -29,7 +29,7 @@ import com.hgames.gdx.Disposables;
 import com.hgames.gdx.GDXUtils;
 import com.hgames.gdx.closed.HPanelBuilder;
 import com.hgames.gdx.closed.backend.pixels.TileToTextureRegion;
-import com.hgames.gdx.closed.messages.BriefMessages;
+import com.hgames.gdx.closed.messages.brief.BriefMessages;
 import com.hgames.rhogue.Tags;
 
 /**

@@ -1,4 +1,4 @@
-package com.hgames.gdx.closed.messages;
+package com.hgames.gdx.closed.messages.brief;
 
 import com.badlogic.gdx.utils.I18NBundle;
 import com.hgames.core.Global;

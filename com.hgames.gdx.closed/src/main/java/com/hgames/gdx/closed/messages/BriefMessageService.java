@@ -23,6 +23,7 @@ import com.hgames.core.messages.IMessages.MessageStyle;
 import com.hgames.gdx.closed.GDXGame;
 import com.hgames.gdx.closed.GDXGame.UIElement;
 import com.hgames.gdx.closed.backend.FullMapBackend;
+import com.hgames.gdx.closed.messages.brief.BriefMessages;
 import com.hgames.lib.collection.set.Sets;
 import com.hgames.lib.color.IColor;
 import com.hgames.rhogue.Tags;

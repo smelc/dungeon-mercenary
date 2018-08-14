@@ -1,4 +1,4 @@
-package com.hgames.gdx.closed.messages;
+package com.hgames.gdx.closed.messages.brief;
 
 import java.util.EnumSet;
 import java.util.List;
