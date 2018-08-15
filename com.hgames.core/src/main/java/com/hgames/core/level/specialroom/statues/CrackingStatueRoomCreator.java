@@ -30,7 +30,7 @@ import com.hgames.core.level.specialroom.SpecialRoomKind;
 import com.hgames.core.monster.AI.AIState;
 import com.hgames.core.monster.HMonstersGenerator;
 import com.hgames.core.monster.MKind;
-import com.hgames.core.monster.MonstersFactory;
+import com.hgames.core.monster.HMonstersFactory;
 import com.hgames.core.pool.HPool;
 import com.hgames.core.team.Team;
 import com.hgames.core.title.DMTitle;
@@ -438,7 +438,7 @@ public class CrackingStatueRoomCreator<I extends ILevelIdentifier, T> extends Ab
 
 	private /* @Nullable */ IAnimate getStatueAnimate(SpecialRoomCreatorInput<I> input) {
 		if (animate == null) {
-			final MonstersFactory mf = input.getMonstersFactory();
+			final HMonstersFactory mf = input.getMonstersFactory();
 			final IRNG stable = input.getStableRNG();
 			switch (crk) {
 			case CRACKING_MONSTER:
@@ -493,7 +493,7 @@ public class CrackingStatueRoomCreator<I extends ILevelIdentifier, T> extends Ab
 	}
 
 	private static IAnimate createGargoyle() {
-		final MonstersFactory mf = MonstersFactory.get();
+		final HMonstersFactory mf = HMonstersFactory.get();
 		return mf.create(Team.MONSTERS, MKind.GARGOYLE, AIState.WANDERING);
 	}
 

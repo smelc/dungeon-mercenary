@@ -20,7 +20,7 @@ import com.hgames.core.level.Level;
 import com.hgames.core.messages.IMessages;
 import com.hgames.core.monster.AI.AIState;
 import com.hgames.core.monster.MKind;
-import com.hgames.core.monster.MonstersFactory;
+import com.hgames.core.monster.HMonstersFactory;
 import com.hgames.core.monster.MoverKind;
 import com.hgames.core.team.Team;
 import com.hgames.lib.color.Colors;
@@ -75,7 +75,7 @@ final class VampireCrossEventHandler<I extends ILevelIdentifier, T> extends NopE
 		if (0 == nba)
 			return;
 		/* Nothing should stop us now */
-		final MonstersFactory mf = MonstersFactory.get();
+		final HMonstersFactory mf = HMonstersFactory.get();
 		final List<IAnimate> apparitions = new ArrayList<IAnimate>(nba);
 		IAnimate vampire = null;
 		{

@@ -20,7 +20,7 @@ import com.hgames.core.messages.english.EnglishMessages;
 import com.hgames.core.monster.AI;
 import com.hgames.core.monster.AI.AIState;
 import com.hgames.core.monster.MKind;
-import com.hgames.core.monster.MonstersFactory;
+import com.hgames.core.monster.HMonstersFactory;
 import com.hgames.core.team.Team;
 import com.hgames.gdx.closed.assets.HAssetManager;
 import com.hgames.rhogue.rng.DefaultRNG;
@@ -37,7 +37,7 @@ public class EnglishMessagesTests {
 	 */
 	public static void main(String[] args) {
 		final IRNG rng = new DefaultRNG();
-		final MonstersFactory mf = MonstersFactory.get();
+		final HMonstersFactory mf = HMonstersFactory.get();
 		final IAnimate sk = mf.create(Team.MONSTERS, MKind.SKELETON, AIState.WANDERING);
 		final IAnimate rd = mf.create(Team.MONSTERS, MKind.RED_DRAGON, AIState.WANDERING);
 		final IAnimate rat = mf.create(Team.MONSTERS, MKind.RAT, AIState.WANDERING);

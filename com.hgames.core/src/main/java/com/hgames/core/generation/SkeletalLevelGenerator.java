@@ -24,7 +24,7 @@ import com.hgames.core.monster.AI.AIState;
 import com.hgames.core.monster.HMonstersGenerator;
 import com.hgames.core.monster.MKind;
 import com.hgames.core.monster.Monsters;
-import com.hgames.core.monster.MonstersFactory;
+import com.hgames.core.monster.HMonstersFactory;
 import com.hgames.core.persistent.ITextMapsInAssetsLoader;
 import com.hgames.core.pool.HPool;
 import com.hgames.core.team.Team;
@@ -49,7 +49,7 @@ import squidpony.squidmath.IRNG;
  */
 public abstract class SkeletalLevelGenerator<I extends ILevelIdentifier, T> implements LevelGenerator<I, T> {
 
-	protected transient MonstersFactory mf;
+	protected transient HMonstersFactory mf;
 
 	protected transient HTitle<I> title;
 
@@ -59,7 +59,7 @@ public abstract class SkeletalLevelGenerator<I extends ILevelIdentifier, T> impl
 
 	protected SkeletalLevelGenerator(HTitle<I> title) {
 		this.title = title;
-		this.mf = MonstersFactory.get();
+		this.mf = HMonstersFactory.get();
 	}
 
 	@Override
@@ -154,7 +154,7 @@ public abstract class SkeletalLevelGenerator<I extends ILevelIdentifier, T> impl
 	@Override
 	public void reinit(HTitle<I> t, ITextMapsInAssetsLoader textMaploader) {
 		this.title = t;
-		this.mf = MonstersFactory.get();
+		this.mf = HMonstersFactory.get();
 	}
 
 	protected abstract void configureDungeonForQuests(IRNG stable, I depth, DungeonGenerator dgen);

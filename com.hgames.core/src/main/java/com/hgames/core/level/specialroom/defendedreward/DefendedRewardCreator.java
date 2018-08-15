@@ -30,7 +30,7 @@ import com.hgames.core.level.specialroom.SpecialRoomKind;
 import com.hgames.core.monster.AI;
 import com.hgames.core.monster.AI.AIState;
 import com.hgames.core.monster.MKind;
-import com.hgames.core.monster.MonstersFactory;
+import com.hgames.core.monster.HMonstersFactory;
 import com.hgames.core.pool.HPool;
 import com.hgames.core.team.Team;
 import com.hgames.lib.Exceptions;
@@ -447,7 +447,7 @@ public class DefendedRewardCreator<I extends ILevelIdentifier, T> extends Abstra
 	private void createDefenders(Zone guarded, IRNG stable, List<IAnimate> acc) {
 		assert acc.isEmpty();
 
-		final MonstersFactory mf = MonstersFactory.get();
+		final HMonstersFactory mf = HMonstersFactory.get();
 		switch (defenderKind) {
 		case BAND_OF_RANGED_ATTACKERS:
 			for (int i = 0; i < 4; i++) {

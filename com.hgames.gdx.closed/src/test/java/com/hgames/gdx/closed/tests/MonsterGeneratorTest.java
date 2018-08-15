@@ -12,7 +12,7 @@ import com.hgames.core.messages.IMessages;
 import com.hgames.core.messages.Language;
 import com.hgames.core.messages.english.EnglishMessages;
 import com.hgames.core.monster.MKind;
-import com.hgames.core.monster.MonstersFactory;
+import com.hgames.core.monster.HMonstersFactory;
 import com.hgames.core.title.DMTitle;
 import com.hgames.core.title.HTitle;
 import com.hgames.gdx.closed.assets.HAssetManager;
@@ -47,7 +47,7 @@ public class MonsterGeneratorTest {
 	private static void generateMonsters(String indent, IMessages msgs, int seed, int depth) {
 		final HTitle<IntegerLevelIdentifier> title = DMTitle.INSTANCE;
 		final IRNG rng = new DefaultRNG(seed);
-		final MonstersFactory mf = MonstersFactory.get();
+		final HMonstersFactory mf = HMonstersFactory.get();
 
 		final IMonstersGenerator<MKind, IAnimate> gen = new DMMonstersGenerator<IntegerLevelIdentifier>(title, rng)
 				.getDepthSpecificGenerator(IntegerLevelIdentifier.get(Integer.valueOf(depth)), false);

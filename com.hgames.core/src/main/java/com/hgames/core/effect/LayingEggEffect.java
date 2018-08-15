@@ -12,7 +12,7 @@ import com.hgames.core.level.ILevelAddService;
 import com.hgames.core.level.Level;
 import com.hgames.core.monster.AI.AIState;
 import com.hgames.core.monster.MKind;
-import com.hgames.core.monster.MonstersFactory;
+import com.hgames.core.monster.HMonstersFactory;
 import com.hgames.core.scheduling.MonsterTurnEvent;
 import com.hgames.core.team.Team;
 import com.hgames.rhogue.level.ILevelIdentifier;
@@ -62,7 +62,7 @@ public class LayingEggEffect extends Effect {
 		if (chosen == null)
 			return false;
 
-		final MonstersFactory mf = MonstersFactory.get();
+		final HMonstersFactory mf = HMonstersFactory.get();
 		final Team hteam = holder.getTeam();
 		final IAnimate egg = mf.create(hteam == Team.PLAYER ? Team.PLAYER_ALLIES : hteam, MKind.SPIDER_EGG,
 				AIState.WANDERING);

@@ -37,7 +37,7 @@ import com.hgames.core.monster.AI;
 import com.hgames.core.monster.AI.AIState;
 import com.hgames.core.monster.MKind;
 import com.hgames.core.monster.Monsters;
-import com.hgames.core.monster.MonstersFactory;
+import com.hgames.core.monster.HMonstersFactory;
 import com.hgames.core.monster.MoverKind;
 import com.hgames.core.pool.HPool;
 import com.hgames.core.team.Team;
@@ -76,12 +76,12 @@ import squidpony.squidmath.IRNG;
  */
 public class LevelPlacement<I extends ILevelIdentifier> extends LightLevelPlacement<I> {
 
-	protected final MonstersFactory monstersFactory;
+	protected final HMonstersFactory monstersFactory;
 
 	protected LevelPlacement(Level<I, ?> level, /* @Nullable */ ILevelBuildingInstructions instructions, IRNG stable,
 			IRNG detail) {
 		super(level, instructions, stable, detail);
-		this.monstersFactory = MonstersFactory.get();
+		this.monstersFactory = HMonstersFactory.get();
 	}
 
 	/**

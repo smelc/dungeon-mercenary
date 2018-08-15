@@ -45,9 +45,9 @@ public interface IMonsterGenerator extends IMonstersGenerator<MKind, IAnimate> {
 	 */
 	public static abstract class Skeleton implements IMonsterGenerator {
 
-		protected final MonstersFactory mf;
+		protected final HMonstersFactory mf;
 
-		protected Skeleton(MonstersFactory mf) {
+		protected Skeleton(HMonstersFactory mf) {
 			this.mf = mf;
 		}
 
@@ -136,7 +136,7 @@ public interface IMonsterGenerator extends IMonstersGenerator<MKind, IAnimate> {
 		 */
 		private MKind[] distribution;
 
-		protected AbstractRuleThemAll(MonstersFactory mf) {
+		protected AbstractRuleThemAll(HMonstersFactory mf) {
 			super(mf);
 		}
 
@@ -215,7 +215,7 @@ public interface IMonsterGenerator extends IMonstersGenerator<MKind, IAnimate> {
 
 		protected EnumMap<MKind, Integer> weights;
 
-		public RuleThemAll(MonstersFactory mf, EnumMap<MKind, Integer> weights) {
+		public RuleThemAll(HMonstersFactory mf, EnumMap<MKind, Integer> weights) {
 			super(mf);
 			this.weights = weights;
 		}
@@ -324,7 +324,7 @@ public interface IMonsterGenerator extends IMonstersGenerator<MKind, IAnimate> {
 	 */
 	public static abstract class ByNumber extends IMonsterGenerator.Skeleton {
 
-		protected ByNumber(MonstersFactory mf) {
+		protected ByNumber(HMonstersFactory mf) {
 			super(mf);
 		}
 

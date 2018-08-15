@@ -18,7 +18,7 @@ import com.hgames.core.level.Level;
 import com.hgames.core.level.LevelGenerator;
 import com.hgames.core.level.LightLevelPlacement;
 import com.hgames.core.monster.HMonstersGenerator;
-import com.hgames.core.monster.MonstersFactory;
+import com.hgames.core.monster.HMonstersFactory;
 import com.hgames.core.pool.HPool;
 import com.hgames.core.title.HTitle;
 import com.hgames.rhogue.level.ILevelIdentifier;
@@ -41,7 +41,7 @@ public final class SpecialRoomCreatorInput<I extends ILevelIdentifier> {
 	private final IItemGenerator<I> iig;
 	private final IRNG stable;
 	private final IRNG detail;
-	protected final MonstersFactory mf;
+	protected final HMonstersFactory mf;
 	protected final Level<I, ?> level;
 	protected final AvailableZones availables;
 	protected final Set<Coord> pathBetweenStairs;
@@ -76,7 +76,7 @@ public final class SpecialRoomCreatorInput<I extends ILevelIdentifier> {
 		this.iig = iig;
 		this.stable = stable;
 		this.detail = detail;
-		this.mf = MonstersFactory.get();
+		this.mf = HMonstersFactory.get();
 		this.level = level;
 		this.pathBetweenStairs = pathBetweenStairs;
 		this.availables = availables;
@@ -107,7 +107,7 @@ public final class SpecialRoomCreatorInput<I extends ILevelIdentifier> {
 		return level;
 	}
 
-	public MonstersFactory getMonstersFactory() {
+	public HMonstersFactory getMonstersFactory() {
 		return mf;
 	}
 

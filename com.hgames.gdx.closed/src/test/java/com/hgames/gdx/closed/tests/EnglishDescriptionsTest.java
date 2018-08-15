@@ -14,7 +14,7 @@ import com.hgames.core.messages.english.EnglishDescriptions;
 import com.hgames.core.messages.english.EnglishMessages;
 import com.hgames.core.monster.AI.AIState;
 import com.hgames.core.monster.MKind;
-import com.hgames.core.monster.MonstersFactory;
+import com.hgames.core.monster.HMonstersFactory;
 import com.hgames.core.player.Class;
 import com.hgames.core.player.Players;
 import com.hgames.core.team.Team;
@@ -37,7 +37,7 @@ public class EnglishDescriptionsTest {
 		final EnglishMessages msgs = new EnglishMessages(assetManager.getBriefMessages(Language.ENGLISH));
 		final EnglishDescriptions descs = new EnglishDescriptions(msgs);
 		final IRNG stable = new DefaultRNG();
-		final MonstersFactory mf = MonstersFactory.get();
+		final HMonstersFactory mf = HMonstersFactory.get();
 		final Foundry foundry = Global.TITLE.getFoundry();
 		final IAnimate p1 = Players.createPlayer(foundry, IRace.DWARF, "player", 0, 0,
 				stable.getRandomElement(Class.values()));

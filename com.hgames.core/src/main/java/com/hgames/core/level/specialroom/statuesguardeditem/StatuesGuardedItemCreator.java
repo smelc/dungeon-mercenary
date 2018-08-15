@@ -34,7 +34,7 @@ import com.hgames.core.level.specialroom.SpecialRoomKind;
 import com.hgames.core.monster.AI.AIState;
 import com.hgames.core.monster.HMonstersGenerator;
 import com.hgames.core.monster.MKind;
-import com.hgames.core.monster.MonstersFactory;
+import com.hgames.core.monster.HMonstersFactory;
 import com.hgames.core.monster.MoverKind;
 import com.hgames.core.team.Team;
 import com.hgames.core.title.DMTitle;
@@ -287,7 +287,7 @@ public final class StatuesGuardedItemCreator<I extends ILevelIdentifier, T> exte
 		if (!corpse)
 			/* Do not place parchment either */
 			return;
-		final MonstersFactory mf = input.getMonstersFactory();
+		final HMonstersFactory mf = input.getMonstersFactory();
 		final IAnimate skeleton = mf.create(Team.MONSTERS, MKind.SKELETON, AIState.WANDERING);
 		final boolean done = placement.placeCorpse(skeleton, movek, tomb, false);
 		assert done;
@@ -387,7 +387,7 @@ public final class StatuesGuardedItemCreator<I extends ILevelIdentifier, T> exte
 	private boolean createStatues(SpecialRoomCreatorInput<I> input, /* @Nullable */ Rectangle zone, Coord center) {
 		if (statues == null) {
 			statues = new Statue[4];
-			final MonstersFactory mf = input.getMonstersFactory();
+			final HMonstersFactory mf = input.getMonstersFactory();
 			final IRNG stable = input.getStableRNG();
 			switch (sgik) {
 			case KEY_TO_TREASURE_ROOM: {
@@ -477,7 +477,7 @@ public final class StatuesGuardedItemCreator<I extends ILevelIdentifier, T> exte
 			/* Nothing can stop us now */
 			mkinds = possibleMKinds.toArray(new MKind[possibleMKinds.size()]);
 		}
-		final MonstersFactory mf = input.getMonstersFactory();
+		final HMonstersFactory mf = input.getMonstersFactory();
 		outer: for (int i = 0; i < statues.length; i++) {
 			final MKind mk = stable.getRandomElement(mkinds);
 			final IAnimate animate = mf.create(Team.MONSTERS, mk, AIState.WANDERING);
@@ -528,7 +528,7 @@ public final class StatuesGuardedItemCreator<I extends ILevelIdentifier, T> exte
 		}
 		stable.shuffleInPlace(MONSTERS_TO_SLAY);
 		int sidx = 0;
-		final MonstersFactory mf = input.getMonstersFactory();
+		final HMonstersFactory mf = input.getMonstersFactory();
 		final int nbg = generators.size();
 		outer: for (MKind mk : MONSTERS_TO_SLAY) {
 			for (int i = 0; i < nbg; i++) {

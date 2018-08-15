@@ -63,7 +63,7 @@ import com.hgames.core.messages.IMessages;
 import com.hgames.core.monster.AI;
 import com.hgames.core.monster.AI.AIState;
 import com.hgames.core.monster.MKind;
-import com.hgames.core.monster.MonstersFactory;
+import com.hgames.core.monster.HMonstersFactory;
 import com.hgames.core.monster.MoverKind;
 import com.hgames.core.monster.mkinds.DragonColor;
 import com.hgames.core.pool.HPool;
@@ -272,7 +272,7 @@ public class SpellSolver<I extends ILevelIdentifier, T> extends IAttackSolver.Sk
 	protected boolean solveCrumbleWall() {
 		final IAnimate created;
 		if (attacker.getMonsterKind() == MKind.MASTER_OF_RATS)
-			created = MonstersFactory.get().create(attacker.getTeam(), MKind.RAT, AIState.WANDERING);
+			created = HMonstersFactory.get().create(attacker.getTeam(), MKind.RAT, AIState.WANDERING);
 		else {
 			Global.errLog(Tags.GAME, "Unexpected caster of " + spell.getSpellKind() + ": " + attacker.getMonsterKind()
 					+ ". Not doing it.");
@@ -536,7 +536,7 @@ public class SpellSolver<I extends ILevelIdentifier, T> extends IAttackSolver.Sk
 			}
 			/* Nothing can stop us now */
 			/* Now create the animates, record the position in them */
-			final MonstersFactory mf = MonstersFactory.get();
+			final HMonstersFactory mf = HMonstersFactory.get();
 			/* The invoked monster receives the caster's team */
 			final Team team = attacker.isPlayer() ? Team.PLAYER_ALLIES : attacker.getTeam();
 			IColor color = null;
@@ -1279,7 +1279,7 @@ public class SpellSolver<I extends ILevelIdentifier, T> extends IAttackSolver.Sk
 			return false;
 
 		/* First make the skeleton appear */
-		final MonstersFactory mf = MonstersFactory.get();
+		final HMonstersFactory mf = HMonstersFactory.get();
 		/* The invoked skeleton receives the caster's team */
 		final Team t = attacker.isPlayer() ? Team.PLAYER_ALLIES : attacker.getTeam();
 		final IAnimate skeleton = mf.create(t, MKind.SKELETON, AI.AIState.WANDERING);

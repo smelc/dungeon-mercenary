@@ -19,7 +19,7 @@ import com.hgames.core.level.specialroom.SpecialRoomCreatorResult;
 import com.hgames.core.level.specialroom.SpecialRoomKind;
 import com.hgames.core.monster.AI.AIState;
 import com.hgames.core.monster.MKind;
-import com.hgames.core.monster.MonstersFactory;
+import com.hgames.core.monster.HMonstersFactory;
 import com.hgames.core.monster.MoverKind;
 import com.hgames.core.team.Team;
 import com.hgames.rhogue.grid.DoerInACircle;
@@ -103,7 +103,7 @@ public class VampireCrossRoomCreator<I extends ILevelIdentifier, T> extends Abst
 		return false;
 	}
 
-	private void putCorpses(final IRNG stable, final LightLevelPlacement<I> placement, final MonstersFactory mf,
+	private void putCorpses(final IRNG stable, final LightLevelPlacement<I> placement, final HMonstersFactory mf,
 			Coord center) {
 		final DoerInACircle doer = new DoerInACircle() {
 			@Override

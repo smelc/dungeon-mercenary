@@ -50,7 +50,7 @@ import com.hgames.core.level.specialroom.poisonous.PoisonousAreaKind;
 import com.hgames.core.monster.AI;
 import com.hgames.core.monster.AI.AIState;
 import com.hgames.core.monster.MKind;
-import com.hgames.core.monster.MonstersFactory;
+import com.hgames.core.monster.HMonstersFactory;
 import com.hgames.core.monster.MoverKind;
 import com.hgames.core.move.IMoveResolution;
 import com.hgames.core.move.MoveOption;
@@ -1870,7 +1870,7 @@ public final class Level<I extends ILevelIdentifier, T> extends SkeletalLevel<I,
 	private void placeCorpses(LevelGenerator<I, T> lg, IRNG stable) {
 		final int nbCorpses = lg.getNumberOfCorpses(stable, getIdentifier());
 
-		final MonstersFactory mf = MonstersFactory.get();
+		final HMonstersFactory mf = HMonstersFactory.get();
 
 		int i = 0;
 		int placeds = 0;
