@@ -9,7 +9,8 @@ import squidpony.squidmath.IRNG;
 /**
  * @author smelC
  */
-public interface HMonstersFactory {
+public interface HMonstersFactory
+		extends com.hgames.rhogue.generation.monsters.group.IMonstersFactory<MKind, IAnimate> {
 
 	public IAnimate create(Team team, MKind mkind, AIState ais);
 
