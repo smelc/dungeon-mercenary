@@ -321,7 +321,7 @@ public final class ClassChoosingScreen<I extends ILevelIdentifier> extends Scrol
 		text.add(hcc.translate(classesDescs.describe(clazz)));
 
 		final List<Item> acc = new ArrayList<Item>(3);
-		clazz.addItems(acc);
+		clazz.addItems(getTitle().getFoundry(), acc);
 
 		final ItemPresenter<Color> ip = new ItemPresenter<>(hcc, msgs);
 

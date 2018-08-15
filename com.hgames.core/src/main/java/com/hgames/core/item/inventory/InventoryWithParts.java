@@ -37,7 +37,7 @@ import com.hgames.rhogue.inventory.StackableInventoryPart;
  * 
  * @author smelC
  * 
- * @see Inventories
+ * @see BrogueLikeInventories
  */
 public final class InventoryWithParts extends SkeletalInventory {
 

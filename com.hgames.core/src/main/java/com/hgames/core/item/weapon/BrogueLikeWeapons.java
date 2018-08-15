@@ -1,25 +1,24 @@
 package com.hgames.core.item.weapon;
 
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.List;
-
 import com.hgames.core.Global;
 import com.hgames.core.Utils;
 import com.hgames.core.item.IRunic.RunicKind;
-import com.hgames.core.item.Item.ItemCategory;
 import com.hgames.core.item.weapon.Weapon.WeaponKind;
 import com.hgames.rhogue.Tags;
-
-import squidpony.squidmath.IRNG;
 
 /**
  * Class containing instances of weapons. You should {@link Weapon#deepClone()}
  * them when getting an instance.
  * 
+ * <p>
+ * This class is DEPRECATED, it contains data used before switching to Sil data
+ * ({@link Foundry}). It is kept for reference.
+ * </p>
+ * 
  * @author smelC
  */
-public class Weapons {
+@Deprecated
+public class BrogueLikeWeapons {
 
 	/*
 	 * If you extend this list, do not forget to contribute to
@@ -61,78 +60,6 @@ public class Weapons {
 	/** Damages: 5 + 1D3 = 6-8, parry: 1 */
 	public static final Weapon SWORD = new WeaponImpl(Weapon.WeaponKind.SWORD, new IWeaponDamage.Dices(6, 3, 1), 1,
 			null, false);
-
-	/**
-	 * Weapons that characters can wield.
-	 */
-	public static final List<Weapon> ALL_PLAYER_WIELDABLE_WEAPONS;
-
-	private static final List<Weapon> ALL_PLAYER_LIGHT_WEAPONS;
-	private static final List<Weapon> ALL_PLAYER_MIDDLE_WEAPONS;
-	private static final List<Weapon> ALL_PLAYER_HEAVY_WEAPONS;
-
-	static {
-		{
-			final List<Weapon> b = new ArrayList<Weapon>(16);
-			b.add(AXE);
-			b.add(DAGGER);
-			b.add(FALCHION);
-			b.add(HAMMER);
-			b.add(GREAT_AXE);
-			b.add(WARHAMMER);
-			b.add(SWORD);
-			ALL_PLAYER_WIELDABLE_WEAPONS = Collections.unmodifiableList(b);
-		}
-
-		{
-			final List<Weapon> l = new ArrayList<Weapon>(16);
-			final List<Weapon> m = new ArrayList<Weapon>(16);
-			final List<Weapon> h = new ArrayList<Weapon>(16);
-			for (Weapon w : ALL_PLAYER_WIELDABLE_WEAPONS) {
-				switch (w.getWeaponKind().getCategory()) {
-				case HEAVY:
-					h.add(w);
-					continue;
-				case LIGHT:
-					l.add(w);
-					continue;
-				case MIDDLE:
-					m.add(w);
-					continue;
-				}
-				throw Utils.newUnmatchedISE(w.getWeaponKind().getCategory());
-			}
-			ALL_PLAYER_LIGHT_WEAPONS = Collections.unmodifiableList(l);
-			ALL_PLAYER_MIDDLE_WEAPONS = Collections.unmodifiableList(m);
-			ALL_PLAYER_HEAVY_WEAPONS = Collections.unmodifiableList(h);
-		}
-	}
-
-	/**
-	 * @param rng
-	 * @return A random member of {@link #ALL_PLAYER_WIELDABLE_WEAPONS},
-	 *         appropriately initialized.
-	 */
-	public static Weapon getRandom(IRNG rng) {
-		return rng.getRandomElement(ALL_PLAYER_WIELDABLE_WEAPONS).deepClone();
-	}
-
-	/**
-	 * @param rng
-	 * @param c
-	 * @return A random member whose category is {@code c}, correctly initialized.
-	 */
-	public static Weapon getRandomForPlayer(IRNG rng, ItemCategory c) {
-		switch (c) {
-		case HEAVY:
-			return rng.getRandomElement(ALL_PLAYER_HEAVY_WEAPONS).deepClone();
-		case LIGHT:
-			return rng.getRandomElement(ALL_PLAYER_LIGHT_WEAPONS).deepClone();
-		case MIDDLE:
-			return rng.getRandomElement(ALL_PLAYER_MIDDLE_WEAPONS).deepClone();
-		}
-		throw Utils.newUnmatchedISE(c);
-	}
 
 	public static /* @Nullable */ Weapon getFreshClone(WeaponKind k) {
 		switch (k) {

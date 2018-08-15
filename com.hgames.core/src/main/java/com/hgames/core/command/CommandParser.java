@@ -19,9 +19,9 @@ import com.hgames.core.item.shield.Shield.ShieldKind;
 import com.hgames.core.item.shield.ShieldImpl;
 import com.hgames.core.item.spell.Spell.SpellKind;
 import com.hgames.core.item.spell.SpellImpl;
+import com.hgames.core.item.weapon.Foundry;
 import com.hgames.core.item.weapon.Weapon;
 import com.hgames.core.item.weapon.Weapon.WeaponKind;
-import com.hgames.core.item.weapon.Weapons;
 import com.hgames.core.messages.IMessages;
 import com.hgames.core.messages.english.EnglishMessages;
 import com.hgames.core.monster.MKind;
@@ -32,6 +32,8 @@ import com.hgames.lib.sum.Sum;
  * @author smelC
  */
 public class CommandParser {
+
+	protected final Foundry foundry;
 
 	/** The command entered */
 	protected final String text;
@@ -53,7 +55,8 @@ public class CommandParser {
 	/** Parser for the :killall command, that makes you fall to the next level */
 	protected final Parser killAllParser;
 
-	public CommandParser(final EnglishMessages emsgs, String text) {
+	public CommandParser(final Foundry foundry, final EnglishMessages emsgs, String text) {
+		this.foundry = foundry;
 		this.text = text;
 		this.itemParsers = new ArrayList<Parser>();
 
@@ -131,7 +134,7 @@ public class CommandParser {
 
 				@Override
 				protected Item buildItem(WeaponKind k, int boost) {
-					Weapon result = Weapons.getFreshClone(k);
+					Weapon result = foundry.getWeapon(k, true);
 					if (result == null)
 						return result;
 					if (0 < boost)

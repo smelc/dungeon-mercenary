@@ -4,6 +4,8 @@ import java.util.Collection;
 import java.util.List;
 
 import com.hgames.core.Global;
+import com.hgames.core.item.weapon.Foundry;
+import com.hgames.core.item.weapon.SilLikeFoundry;
 import com.hgames.lib.collection.list.Lists;
 import com.hgames.rhogue.level.ILevelIdentifier;
 import com.hgames.rhogue.title.SkeletalTitle;
@@ -12,6 +14,12 @@ import com.hgames.rhogue.title.SkeletalTitle;
  * @author smelC
  */
 public abstract class SkeletalHTitle<I extends ILevelIdentifier> extends SkeletalTitle<I> implements HTitle<I> {
+
+	protected final Foundry foundry;
+
+	protected SkeletalHTitle() {
+		this.foundry = new SilLikeFoundry();
+	}
 
 	@Override
 	public final void addConnections2(I levelID, boolean beforeOrAfter, Collection<I> acc) {
@@ -24,6 +32,11 @@ public abstract class SkeletalHTitle<I extends ILevelIdentifier> extends Skeleta
 			final I atD1 = buf.get(i);
 			addConnections(atD1, beforeOrAfter, acc, !beforeOrAfter);
 		}
+	}
+
+	@Override
+	public final Foundry getFoundry() {
+		return foundry;
 	}
 
 	@Override

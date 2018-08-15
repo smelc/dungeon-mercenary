@@ -204,7 +204,7 @@ public final class GameExtras<T> {
 
 	private void handleCommandText(String text) {
 		final EnglishMessages emsgs = (EnglishMessages) game.getMessages(Language.ENGLISH, false);
-		final CommandParser parser = new CommandParser(emsgs, text);
+		final CommandParser parser = new CommandParser(game.getTitle().getFoundry(), emsgs, text);
 		final Sum<Command, String> parsed = parser.parse();
 		final IColor color;
 		if (parsed.isLeft()) {

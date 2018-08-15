@@ -27,12 +27,14 @@ import squidpony.squidmath.IRNG;
 public final class OMALevelGenerator<T> extends SkeletalLevelGenerator<OneManArmyLevelIdentifier, T> {
 
 	private final IQuestGenerator<OneManArmyLevelIdentifier> quests;
+	private final IItemGenerator<OneManArmyLevelIdentifier> items;
 
 	private static final long serialVersionUID = 8029387580805640985L;
 
 	public OMALevelGenerator(HTitle<OneManArmyLevelIdentifier> title) {
 		super(title);
 		this.quests = new OMAQuestGenerator();
+		this.items = new OMAItemGenerator(title.getFoundry());
 	}
 
 	@Override
@@ -52,7 +54,7 @@ public final class OMALevelGenerator<T> extends SkeletalLevelGenerator<OneManArm
 
 	@Override
 	public IItemGenerator<OneManArmyLevelIdentifier> getItemGenerator(OneManArmyLevelIdentifier depth) {
-		return new OMAItemGenerator();
+		return items;
 	}
 
 	@Override
@@ -97,8 +99,7 @@ public final class OMALevelGenerator<T> extends SkeletalLevelGenerator<OneManArm
 	}
 
 	@Override
-	public ArrayList<SpecialRoomCreator<OneManArmyLevelIdentifier, T>> getSpecialRoomCreators(
-			IRNG stable,
+	public ArrayList<SpecialRoomCreator<OneManArmyLevelIdentifier, T>> getSpecialRoomCreators(IRNG stable,
 			OneManArmyLevelIdentifier depth) {
 		return null;
 	}

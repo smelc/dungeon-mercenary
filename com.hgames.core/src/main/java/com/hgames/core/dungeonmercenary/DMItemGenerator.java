@@ -33,7 +33,6 @@ import squidpony.squidmath.IRNG;
 /**
  * @author smelC
  */
-// FIXME CH Introduce a superclass to share code with OMAItemGenerator
 final class DMItemGenerator<I extends ILevelIdentifier> extends IItemGenerator.Skeleton<I> {
 
 	protected transient HTitle<I> title;
@@ -50,6 +49,7 @@ final class DMItemGenerator<I extends ILevelIdentifier> extends IItemGenerator.S
 	private static final long serialVersionUID = 5431980914744645907L;
 
 	public DMItemGenerator(HTitle<I> title) {
+		super(title.getFoundry());
 		assert title.getKind() == TitleKind.DM;
 		this.title = title;
 	}

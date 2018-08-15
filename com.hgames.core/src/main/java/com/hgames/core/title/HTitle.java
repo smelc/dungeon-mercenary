@@ -1,5 +1,6 @@
 package com.hgames.core.title;
 
+import com.hgames.core.item.weapon.Foundry;
 import com.hgames.core.ui.OryxTheme;
 import com.hgames.rhogue.level.ILevelIdentifier;
 import com.hgames.rhogue.title.Title;
@@ -16,6 +17,8 @@ public interface HTitle<I extends ILevelIdentifier> extends Title<I> {
 
 	/** @return Whether falling this level makes you fall into the abyss and die */
 	public boolean fallIntoTheAbyss(I levelID);
+
+	public Foundry getFoundry();
 
 	public TitleKind getKind();
 

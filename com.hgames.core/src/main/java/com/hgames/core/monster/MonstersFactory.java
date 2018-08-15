@@ -10,7 +10,7 @@ import com.hgames.core.gridelement.IAnimate;
 import com.hgames.core.item.Item.ItemKind;
 import com.hgames.core.item.bomb.Bomb.BombKind;
 import com.hgames.core.item.inventory.IInventory;
-import com.hgames.core.item.inventory.Inventories;
+import com.hgames.core.item.inventory.BrogueLikeInventories;
 import com.hgames.core.item.inventory.InventoryWithParts;
 import com.hgames.core.monster.AI.AIState;
 import com.hgames.core.monster.mkinds.DragonColor;
@@ -194,35 +194,35 @@ public final class MonstersFactory
 
 	private IAnimate newPinkArcher(Team team, AI mas) {
 		return build(IRace.HUMAN, team, MKind.PINK_ARCHER, Monsters.PINK_ARCHER_HEALTH, mas, null,
-				Inventories.getPinkArcherInventory());
+				BrogueLikeInventories.getPinkArcherInventory());
 	}
 
 	private IAnimate newCerberus(Team team, AI mas) {
 		final MKind mkind = MKind.CERBERUS;
 		final Attributes attrs = new Attributes(mkind, SpellBook.createCerberusSpellBook());
-		return build(IRace.DOG, team, mkind, Monsters.CERBERUS_HEALTH, mas, attrs, Inventories.CERBERUS_INVENTORY);
+		return build(IRace.DOG, team, mkind, Monsters.CERBERUS_HEALTH, mas, attrs, BrogueLikeInventories.CERBERUS_INVENTORY);
 	}
 
 	private IAnimate newDragon(Team team, AI mas, DragonColor color, boolean baby) {
 		final MKind mk = color.toMKind(baby);
 		final Attributes attrs = new Attributes(mk, SpellBook.createDragonSpellBook(color, baby));
 		return build(IRace.DRAGON, team, mk, baby ? Monsters.BABY_DRAGON_HEALTH : Monsters.DRAGON_HEALTH, mas, attrs,
-				Inventories.getDragonInventory(color, baby));
+				BrogueLikeInventories.getDragonInventory(color, baby));
 	}
 
 	private IAnimate newChaosDancer(Team team, AI mas) {
 		return build(IRace.ELF, team, MKind.CHAOS_DANCER, Monsters.CHAOS_DANCER_HEALTH, mas, null,
-				Inventories.CHAOS_DANCER_INVENTORY);
+				BrogueLikeInventories.CHAOS_DANCER_INVENTORY);
 	}
 
 	private IAnimate newChaosDog(Team team, AI mas) {
 		return build(IRace.DOG, team, MKind.CHAOS_DOG, Monsters.CHAOS_DOG_HEALTH, mas, null,
-				Inventories.KOBOLD_INVENTORY);
+				BrogueLikeInventories.KOBOLD_INVENTORY);
 	}
 
 	private IAnimate newChaosDwarfHandgunner(Team team, AI mas) {
 		return build(IRace.DWARF, team, MKind.CHAOS_DWARF_HANDGUNNER, Monsters.CHAOS_DWARF_HEALTH, mas, null,
-				Inventories.CHAOS_DWARF_INVENTORY);
+				BrogueLikeInventories.CHAOS_DWARF_INVENTORY);
 	}
 
 	/** @return A chaos fairy at (0, 0). */
@@ -230,7 +230,7 @@ public final class MonstersFactory
 		final MKind mkind = MKind.CHAOS_FAIRY;
 		final Attributes attrs = new Attributes(mkind, SpellBook.createChaosFairySpellBook());
 		return build(IRace.VANILLA_MONSTER, team, mkind, Monsters.FAIRIES_HEALTH, mas, attrs,
-				Inventories.FAIRIES_INVENTORY);
+				BrogueLikeInventories.FAIRIES_INVENTORY);
 	}
 
 	/** @return A death mage at (0, 0). */
@@ -238,72 +238,72 @@ public final class MonstersFactory
 		final MKind mkind = MKind.DEATH_MAGE;
 		final Attributes attrs = new Attributes(mkind, SpellBook.createDeathMageSpellBook());
 		return build(IRace.VANILLA_MONSTER, team, mkind, Players.INITIAL_PLAYER_HEALTH, mas, attrs,
-				Inventories.getDeathMageInventory());
+				BrogueLikeInventories.getDeathMageInventory());
 	}
 
 	private IAnimate newFairy(Team team, AI mas) {
 		final MKind mkind = MKind.FAIRY;
 		final Attributes attrs = new Attributes(mkind, SpellBook.createFairySpellBook());
 		return build(IRace.VANILLA_MONSTER, team, mkind, Monsters.FAIRIES_HEALTH, mas, attrs,
-				Inventories.FAIRIES_INVENTORY);
+				BrogueLikeInventories.FAIRIES_INVENTORY);
 	}
 
 	private IAnimate newGargoyle(Team team, AI mas) {
 		return build(IRace.GARGOYLE, team, MKind.GARGOYLE, Monsters.GARGOYLE_HEALTH, mas, null,
-				Inventories.GOBLIN_INVENTORY);
+				BrogueLikeInventories.GOBLIN_INVENTORY);
 	}
 
 	private IAnimate newGhoul(Team team, AI mas) {
 		return build(IRace.DUMB_UNDEAD, team, MKind.GHOUL, Monsters.GHOUL_HEALTH, mas, null,
-				Inventories.GHOUL_INVENTORY);
+				BrogueLikeInventories.GHOUL_INVENTORY);
 	}
 
 	private IAnimate newWhiteGhost(Team team, AI mas) {
-		return build(IRace.VANILLA_MONSTER, team, MKind.WHITE_GHOST, 1, mas, null, Inventories.KOBOLD_INVENTORY);
+		return build(IRace.VANILLA_MONSTER, team, MKind.WHITE_GHOST, 1, mas, null, BrogueLikeInventories.KOBOLD_INVENTORY);
 	}
 
 	private IAnimate newGoblin(Team team, AI mas) {
-		return build(IRace.GOBLIN, team, MKind.GOBLIN, Monsters.GOBLIN_HEALTH, mas, null, Inventories.GOBLIN_INVENTORY);
+		return build(IRace.GOBLIN, team, MKind.GOBLIN, Monsters.GOBLIN_HEALTH, mas, null, BrogueLikeInventories.GOBLIN_INVENTORY);
 	}
 
 	private IAnimate newGoblinMechanic(Team team, AI mas) {
 		return build(IRace.GOBLIN, team, MKind.GOBLIN_MECHANIC, Monsters.GOBLIN_HEALTH, mas, null,
-				Inventories.getGoblinMechanicInventory());
+				BrogueLikeInventories.getGoblinMechanicInventory());
 	}
 
 	private IAnimate newGoblinArcher(Team team, AI mas) {
 		final MKind mk = MKind.GOBLIN_ARCHER;
-		return build(IRace.GOBLIN, team, mk, Monsters.GOBLIN_HEALTH, mas, null, Inventories.GOBLIN_ARCHER_INVENTORY);
+		return build(IRace.GOBLIN, team, mk, Monsters.GOBLIN_HEALTH, mas, null, BrogueLikeInventories.GOBLIN_ARCHER_INVENTORY);
 	}
 
 	private IAnimate newGoblinAssassin(Team team, AI mas) {
 		final MKind mk = MKind.GOBLIN_ASSASSIN;
-		return build(IRace.GOBLIN, team, mk, Monsters.GOBLIN_HEALTH, mas, null, Inventories.GOBLIN_ASSASSIN_INVENTORY);
+		return build(IRace.GOBLIN, team, mk, Monsters.GOBLIN_HEALTH, mas, null, BrogueLikeInventories.GOBLIN_ASSASSIN_INVENTORY);
 	}
 
 	private IAnimate newGoblinKingOrQueen(Team team, boolean kingOrQueen, AI mas) {
 		final MKind mk = kingOrQueen ? MKind.GOBLIN_KING : MKind.GOBLIN_QUEEN;
 		return build(IRace.GOBLIN, team, mk, kingOrQueen ? Monsters.GOBLIN_KING_HEALTH : Monsters.GOBLIN_QUEEN_HEALTH,
-				mas, null, Inventories.getGoblinLordInventory(kingOrQueen));
+				mas, null, BrogueLikeInventories.getGoblinLordInventory(kingOrQueen));
 	}
 
 	/** @return A goblin at (0, 0). */
 	private IAnimate newGoblinNinja(Team team, AI mas) {
 		return build(IRace.GOBLIN, team, MKind.GOBLIN_NINJA, Monsters.GOBLIN_HEALTH, mas, null,
-				Inventories.GOBLIN_INVENTORY);
+				BrogueLikeInventories.GOBLIN_INVENTORY);
 	}
 
 	/** @return A goblin necromancer at (0, 0). */
 	private IAnimate newGoblinNecromancer(Team team, AI mas) {
 		final MKind mkind = MKind.GOBLIN_NECROMANCER;
 		final Attributes attrs = new Attributes(mkind, SpellBook.createGoblinNecromancerSpellBook());
-		return build(IRace.GOBLIN, team, mkind, Monsters.GOBLIN_HEALTH, mas, attrs, Inventories.GOBLIN_INVENTORY);
+		return build(IRace.GOBLIN, team, mkind, Monsters.GOBLIN_HEALTH, mas, attrs, BrogueLikeInventories.GOBLIN_INVENTORY);
 	}
 
 	/** @return A mud golem at (0, 0). */
 	private IAnimate newMudGolem(Team team, AI mas) {
 		return build(IRace.GOLEM, team, MKind.MUD_GOLEM, Monsters.GOLEM_HEALTH, mas, null,
-				Inventories.MUD_GOLEM_INVENTORY);
+				BrogueLikeInventories.MUD_GOLEM_INVENTORY);
 	}
 
 	/** @return A knight at (0, 0). */
@@ -317,7 +317,7 @@ public final class MonstersFactory
 			break;
 		}
 		return build(IRace.HUMAN_KNIGHT, team, kk.toMKind(), Monsters.KNIGHT_HEALTH, mas, attrs,
-				Inventories.getKnightInventory(kk));
+				BrogueLikeInventories.getKnightInventory(kk));
 	}
 
 	/** @return A mage huntress at (0, 0). */
@@ -325,56 +325,56 @@ public final class MonstersFactory
 		final MKind mkind = MKind.BOUNTY_HUNTRESS;
 		final Attributes attrs = new Attributes(mkind, SpellBook.createMageHuntressSpellBook());
 		return build(IRace.HUMAN, team, mkind, Monsters.MAGE_HUNTRESS_HEALTH, mas, attrs,
-				Inventories.getBountyHuntressInventory());
+				BrogueLikeInventories.getBountyHuntressInventory());
 	}
 
 	private IAnimate newKobold(Team team, AI mas) {
-		return build(IRace.KOBOLD, team, MKind.KOBOLD, Monsters.KOBOLD_HEALTH, mas, null, Inventories.KOBOLD_INVENTORY);
+		return build(IRace.KOBOLD, team, MKind.KOBOLD, Monsters.KOBOLD_HEALTH, mas, null, BrogueLikeInventories.KOBOLD_INVENTORY);
 	}
 
 	private IAnimate newKoboldWizard(Team team, AI mas) {
 		final MKind mkind = MKind.KOBOLD_WIZARD;
 		final Attributes attrs = new Attributes(mkind, SpellBook.createKoboldWizardSpellBook());
-		return build(IRace.KOBOLD, team, mkind, Monsters.KOBOLD_HEALTH, mas, attrs, Inventories.KOBOLD_INVENTORY);
+		return build(IRace.KOBOLD, team, mkind, Monsters.KOBOLD_HEALTH, mas, attrs, BrogueLikeInventories.KOBOLD_INVENTORY);
 	}
 
 	private IAnimate newLich(Team team, AI mas) {
 		final MKind mkind = MKind.LICH;
 		final Attributes attrs = new Attributes(mkind, SpellBook.createLichSpellBook());
-		return build(IRace.SMART_UNDEAD, team, mkind, Monsters.LICH_HEALTH, mas, attrs, Inventories.getLichInventory());
+		return build(IRace.SMART_UNDEAD, team, mkind, Monsters.LICH_HEALTH, mas, attrs, BrogueLikeInventories.getLichInventory());
 	}
 
 	private IAnimate newOgre(Team team, AI mas) {
-		return build(IRace.OGRE, team, MKind.OGRE, Monsters.OGRE_HEALTH, mas, null, Inventories.OGRE_INVENTORY);
+		return build(IRace.OGRE, team, MKind.OGRE, Monsters.OGRE_HEALTH, mas, null, BrogueLikeInventories.OGRE_INVENTORY);
 	}
 
 	private IAnimate newOgreArtilleryman(Team team, AI mas) {
 		return build(IRace.OGRE, team, MKind.OGRE_ARTILLERYMAN, Monsters.OGRE_HEALTH, mas, null,
-				Inventories.OGRE_ARTILLERYMAN_INVENTORY);
+				BrogueLikeInventories.OGRE_ARTILLERYMAN_INVENTORY);
 	}
 
 	private IAnimate newOgreShaman(Team team, AI mas) {
 		final MKind mkind = MKind.OGRE_SHAMAN;
 		final Attributes attrs = new Attributes(mkind, SpellBook.createOgreShamanSpellBook());
-		return build(IRace.OGRE, team, mkind, Monsters.OGRE_HEALTH, mas, attrs, Inventories.OGRE_INVENTORY);
+		return build(IRace.OGRE, team, mkind, Monsters.OGRE_HEALTH, mas, attrs, BrogueLikeInventories.OGRE_INVENTORY);
 	}
 
 	/** @return An orc at (0, 0). */
 	private IAnimate newOrc(Team team, AI mas) {
-		return build(IRace.ORC, team, MKind.ORC, Monsters.ORC_HEALTH, mas, null, Inventories.ORC_INVENTORY);
+		return build(IRace.ORC, team, MKind.ORC, Monsters.ORC_HEALTH, mas, null, BrogueLikeInventories.ORC_INVENTORY);
 	}
 
 	/** @return An orc crossbowman at (0, 0). */
 	private IAnimate newOrcCrossbowman(Team team, AI mas) {
 		return build(IRace.ORC, team, MKind.ORC_CROSSBOWMAN, Monsters.ORC_HEALTH, mas, null,
-				Inventories.ORC_CROSSBOWMAN_INVENTORY);
+				BrogueLikeInventories.ORC_CROSSBOWMAN_INVENTORY);
 	}
 
 	/** @return An orc shaman or witch at (0, 0). */
 	private IAnimate newOrcCaster(Team team, AI mas, boolean shaman) {
 		final MKind mkind = shaman ? MKind.ORC_SHAMAN : MKind.ORC_WITCH;
 		final Attributes attrs = new Attributes(mkind, SpellBook.createOrcSpellBook(true));
-		IInventory inventory = Inventories.ORC_INVENTORY;
+		IInventory inventory = BrogueLikeInventories.ORC_INVENTORY;
 		if (!shaman) {
 			/* A witch */
 			inventory = inventory.shallowClone();
@@ -389,7 +389,7 @@ public final class MonstersFactory
 	/** @return A rat at (0, 0). */
 	private IAnimate newRat(Team team, AI mas) {
 		final MKind mk = MKind.RAT;
-		return build(IRace.RAT, team, mk, Monsters.RAT_HEALTH, mas, null, Inventories.RAT_INVENTORY);
+		return build(IRace.RAT, team, mk, Monsters.RAT_HEALTH, mas, null, BrogueLikeInventories.RAT_INVENTORY);
 	}
 
 	/** @return A master of rats at (0, 0). */
@@ -397,13 +397,13 @@ public final class MonstersFactory
 		final MKind mk = MKind.MASTER_OF_RATS;
 		final Attributes attrs = new Attributes(mk, SpellBook.createMasterOfRatsSpellBook());
 		return build(IRace.HUMAN, team, mk, Players.INITIAL_PLAYER_HEALTH, mas, attrs,
-				Inventories.MASTER_OF_RATS_INVENTORY);
+				BrogueLikeInventories.MASTER_OF_RATS_INVENTORY);
 	}
 
 	/** @return A skeleton at (0, 0). */
 	private IAnimate newSkeleton(Team team, AI mas) {
 		return build(IRace.DUMB_UNDEAD, team, MKind.SKELETON, Monsters.SKELETON_HEALTH, mas, null,
-				Inventories.SKELETON_INVENTORY);
+				BrogueLikeInventories.SKELETON_INVENTORY);
 	}
 
 	/** @return A totem at (0, 0). */
@@ -414,20 +414,20 @@ public final class MonstersFactory
 
 	/** @return A troll at (0, 0). */
 	private IAnimate newTroll(Team team, AI mas) {
-		return build(IRace.TROLL, team, MKind.TROLL, Monsters.TROLL_HEALTH, mas, null, Inventories.TROLL_INVENTORY);
+		return build(IRace.TROLL, team, MKind.TROLL, Monsters.TROLL_HEALTH, mas, null, BrogueLikeInventories.TROLL_INVENTORY);
 	}
 
 	/** @return A mountain troll at (0, 0). */
 	private IAnimate newMoutainTroll(Team team, AI mas) {
 		return build(IRace.TROLL, team, MKind.MOUNTAIN_TROLL, Monsters.TROLL_HEALTH, mas, null,
-				Inventories.MOUNTAIN_TROLL_INVENTORY);
+				BrogueLikeInventories.MOUNTAIN_TROLL_INVENTORY);
 	}
 
 	/** @return A unicorn at (0, 0). */
 	private IAnimate newUnicorn(Team team, AI mas) {
 		final MKind mk = MKind.UNICORN;
 		final Attributes attrs = new Attributes(mk, SpellBook.createUnicornSpellBook());
-		return build(IRace.UNICORN, team, mk, Monsters.HORSE_HEALTH, mas, attrs, Inventories.UNICORN_INVENTORY);
+		return build(IRace.UNICORN, team, mk, Monsters.HORSE_HEALTH, mas, attrs, BrogueLikeInventories.UNICORN_INVENTORY);
 	}
 
 	/** @return A young vampire at (0, 0). */
@@ -435,12 +435,12 @@ public final class MonstersFactory
 		final MKind mkind = MKind.YOUNG_VAMPIRE;
 		final Attributes attrs = new Attributes(mkind, SpellBook.createVampireSpellBook(true));
 		return build(IRace.SMART_UNDEAD, team, mkind, Monsters.YOUNG_VAMPIRE_HEALTH, mas, attrs,
-				Inventories.YOUNG_VAMPIRE_INVENTORY);
+				BrogueLikeInventories.YOUNG_VAMPIRE_INVENTORY);
 	}
 
 	private IAnimate newPoisonWorm(Team team, AI mas) {
 		final MKind mkind = MKind.POISON_WORM;
-		return build(IRace.WORM, team, mkind, Monsters.WORM_HEALTH, mas, null, Inventories.POISON_WORM_INVENTORY);
+		return build(IRace.WORM, team, mkind, Monsters.WORM_HEALTH, mas, null, BrogueLikeInventories.POISON_WORM_INVENTORY);
 	}
 
 	/** @return A spider at (0, 0). */
@@ -448,30 +448,30 @@ public final class MonstersFactory
 		switch (sk) {
 		case EGG:
 			return build(IRace.SPIDER, team, sk.toMKind(), Monsters.SPIDER_HEALTH / 3, mas, null,
-					Inventories.SPIDER_EGG_INVENTORY);
+					BrogueLikeInventories.SPIDER_EGG_INVENTORY);
 		case MOTHER: {
 			final MKind mk = sk.toMKind();
 			final Attributes attrs = new Attributes(mk, SpellBook.createMotherOfSpidersSpellBook());
 			return build(IRace.SPIDER, team, mk, Monsters.SPIDER_HEALTH * 3, mas, attrs,
-					Inventories.MOTHER_OF_SPIDERS_INVENTORY);
+					BrogueLikeInventories.MOTHER_OF_SPIDERS_INVENTORY);
 		}
 		case BLACK:
 		case WHITE:
 			return build(IRace.SPIDER, team, sk.toMKind(), Monsters.SPIDER_HEALTH, mas, null,
-					Inventories.SPIDER_INVENTORY);
+					BrogueLikeInventories.SPIDER_INVENTORY);
 		case GREEN:
 			return build(IRace.SPIDER, team, sk.toMKind(), Monsters.SPIDER_HEALTH, mas, null,
-					Inventories.GREEN_SPIDER_INVENTORY);
+					BrogueLikeInventories.GREEN_SPIDER_INVENTORY);
 		case PINK:
 			return build(IRace.SPIDER, team, sk.toMKind(), Monsters.SPIDER_HEALTH, mas, null,
-					Inventories.PINK_SPIDER_INVENTORY);
+					BrogueLikeInventories.PINK_SPIDER_INVENTORY);
 		}
 		throw Exceptions.newUnmatchedISE(sk);
 	}
 
 	/** @return An uruk hai at (0, 0). */
 	private IAnimate newUrukHai(Team team, AI mas) {
-		return build(IRace.ORC, team, MKind.URUK_HAI, Monsters.ORC_HEALTH, mas, null, Inventories.URUK_HAI_INVENTORY);
+		return build(IRace.ORC, team, MKind.URUK_HAI, Monsters.ORC_HEALTH, mas, null, BrogueLikeInventories.URUK_HAI_INVENTORY);
 	}
 
 	private IAnimate build(IRace race, Team team, MKind mkind, int health, AI mas, /* @Nullable */ Attributes attrs,

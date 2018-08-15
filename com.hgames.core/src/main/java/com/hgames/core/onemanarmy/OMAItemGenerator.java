@@ -6,6 +6,7 @@ import java.util.List;
 import com.hgames.core.item.IItemGenerator;
 import com.hgames.core.item.Item;
 import com.hgames.core.item.Item.ItemKind;
+import com.hgames.core.item.weapon.Foundry;
 import com.hgames.core.title.HTitle;
 import com.hgames.core.title.OMATitle.OneManArmyLevelIdentifier;
 
@@ -17,6 +18,10 @@ import squidpony.squidmath.IRNG;
 public class OMAItemGenerator extends IItemGenerator.Skeleton<OneManArmyLevelIdentifier> {
 
 	private static final long serialVersionUID = 8326062636338740123L;
+
+	public OMAItemGenerator(Foundry foundry) {
+		super(foundry);
+	}
 
 	@Override
 	public List<Item> getItems(IRNG stable, OneManArmyLevelIdentifier depth) {

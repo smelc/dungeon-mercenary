@@ -20,7 +20,6 @@ import com.hgames.core.item.Item;
 import com.hgames.core.item.Item.ItemCategory;
 import com.hgames.core.item.misc.Key;
 import com.hgames.core.item.weapon.Weapon;
-import com.hgames.core.item.weapon.Weapons;
 import com.hgames.core.level.IEventHandler;
 import com.hgames.core.level.Level;
 import com.hgames.core.level.LightLevelPlacement;
@@ -553,7 +552,7 @@ public final class StatuesGuardedItemCreator<I extends ILevelIdentifier, T> exte
 		if (reward == null) {
 			final IRNG stable = input.getStableRNG();
 			final ItemCategory category = stable.nextBoolean() ? ItemCategory.LIGHT : ItemCategory.MIDDLE;
-			Weapon result = Weapons.getRandomForPlayer(stable, category);
+			Weapon result = input.getTitle().getFoundry().getRandomForPlayer(stable, category);
 			switch (sgik) {
 			case KEY_TO_TREASURE_ROOM:
 				assert false : "#reward should have been set at creation time";

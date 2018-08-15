@@ -84,20 +84,25 @@ public interface Weapon extends Item, ItemWithRunics {
 	 * 
 	 * @author smelC
 	 */
+	// FIXME CH Add BARE_HANDS
 	public static enum WeaponKind {
 		// Don't rename members, they are used in i18n
 		/** A one handed axe */
+		// FIXME Rename me into BATTLE_AXE
 		AXE, BOW, LONG_BOW, CANON, CROSSBOW, DAGGER, FALCHION,
 		/** A two-handed axe */
 		GREAT_AXE,
 		/** A one-handed axe */
+		// FIXME Rename me into BATTLE_HAMMER
 		HAMMER,
 		/** The weapon of most monsters */
 		MONSTER_ONLY,
 		/** A ranged black powder weapon */
 		MUSKET,
 		/** A two-handed hammer */
-		WARHAMMER, SWORD;
+		WARHAMMER,
+		// FIXME Rename me into LONGSWORD
+		SWORD;
 
 		public boolean canBurn() {
 			switch (this) {

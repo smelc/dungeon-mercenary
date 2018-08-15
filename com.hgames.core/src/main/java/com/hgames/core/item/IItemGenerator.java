@@ -25,8 +25,8 @@ import com.hgames.core.item.shield.ShieldImpl;
 import com.hgames.core.item.spell.Spell;
 import com.hgames.core.item.spell.Spell.SpellKind;
 import com.hgames.core.item.spell.SpellImpl;
+import com.hgames.core.item.weapon.Foundry;
 import com.hgames.core.item.weapon.Weapon;
-import com.hgames.core.item.weapon.Weapons;
 import com.hgames.core.title.HTitle;
 import com.hgames.lib.Arrays;
 import com.hgames.lib.Exceptions;
@@ -68,12 +68,13 @@ public interface IItemGenerator<I extends ILevelIdentifier> extends Serializable
 	public void reinit(HTitle<I> title);
 
 	/**
-	 * A not-so-skeletal implemntation of {@link IItemGenerator}.
+	 * A not-so-skeletal implementation of {@link IItemGenerator}.
 	 * 
 	 * @author smelC
 	 */
 	public static abstract class Skeleton<I extends ILevelIdentifier> implements IItemGenerator<I> {
 
+		protected final Foundry foundry;
 		protected boolean generatedStoneHearthPot;
 
 		protected static final ItemKind[] AUTHORIZED_GET_ONE = new ItemKind[ItemKind.values().length - 1];
@@ -103,7 +104,8 @@ public interface IItemGenerator<I extends ILevelIdentifier> extends Serializable
 
 		private static final long serialVersionUID = -2130000830789123775L;
 
-		protected Skeleton() {
+		protected Skeleton(Foundry foundry) {
+			this.foundry = foundry;
 		}
 
 		@Override
@@ -352,7 +354,7 @@ public interface IItemGenerator<I extends ILevelIdentifier> extends Serializable
 		}
 
 		private Weapon getWeaponInCategory(IRNG stable, ItemCategory category) {
-			final Weapon result = Weapons.getRandomForPlayer(stable, category);
+			final Weapon result = foundry.getRandomForPlayer(stable, category);
 			final EnumMultiset<RunicKind> runics = getRunics0(stable, result.getWeaponKind().getRunicsLikeliness());
 			return (Weapon) Item.Util.addRunics(result, runics);
 		}
