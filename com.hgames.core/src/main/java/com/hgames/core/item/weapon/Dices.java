@@ -43,32 +43,6 @@ public class Dices implements IDamage {
 	}
 
 	@Override
-	public int getMin() {
-		return base + numbers;
-	}
-
-	@Override
-	public int getMax() {
-		return base + (numbers * faces);
-	}
-
-	@Override
-	public IDamage multiply(int m) {
-		/* example: 1D4+1 -> 2D4+2 */
-		return new Dices(base * m, faces, numbers * m);
-	}
-
-	@Override
-	public int hashCode() {
-		final int prime = 31;
-		int result = 1;
-		result = prime * result + base;
-		result = prime * result + faces;
-		result = prime * result + numbers;
-		return result;
-	}
-
-	@Override
 	public boolean equals(Object obj) {
 		if (this == obj)
 			return true;
@@ -87,6 +61,32 @@ public class Dices implements IDamage {
 	}
 
 	@Override
+	public int getMax() {
+		return base + (numbers * faces);
+	}
+
+	@Override
+	public int getMin() {
+		return base + numbers;
+	}
+
+	@Override
+	public int hashCode() {
+		final int prime = 31;
+		int result = 1;
+		result = prime * result + base;
+		result = prime * result + faces;
+		result = prime * result + numbers;
+		return result;
+	}
+
+	@Override
+	public IDamage multiply(int m) {
+		/* example: 1D4+1 -> 2D4+2 */
+		return new Dices(base * m, faces, numbers * m);
+	}
+
+	@Override
 	public String toString() {
 		String result = numbers + "D" + faces;
 		if (0 < base)
@@ -94,6 +94,31 @@ public class Dices implements IDamage {
 		else if (base < 0)
 			result += "-" + base;
 		return result;
+	}
+
+	public static Dices manyD4(int many) {
+		return new Dices(0, 4, many);
+	}
+
+	public static Dices manyD6(int many) {
+		return new Dices(0, 6, many);
+	}
+
+	public static Dices oneD2() {
+		return new Dices(0, 2, 1);
+	}
+
+	public static Dices oneD4() {
+		return new Dices(0, 4, 1);
+	}
+
+	public static Dices oneD6() {
+		return new Dices(0, 6, 1);
+	}
+
+	/** @return An implementation that always return 0 */
+	public static Dices zero() {
+		return new Dices(0, 0, 0);
 	}
 
 }

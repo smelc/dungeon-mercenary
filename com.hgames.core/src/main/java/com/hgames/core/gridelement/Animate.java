@@ -38,17 +38,22 @@ public final class Animate implements IAnimate {
 	 * so that allies of players can use it.
 	 */
 	protected final AI ai;
+	protected final short attack;
 	protected final /* @Nullable */Attributes attrs;
-	protected int delayModifier = 0;
 
+	protected int delayModifier = 0;
+	protected final short evasion;
+
+	// FIXME CH use a short
 	protected int fullHealth;
 	protected/* @Nullable */IGroup group;
 
+	// FIXME CH use a short
 	protected int health;
+
 	protected IInventory inventory;
 
 	protected Level<?, ?> level;
-
 	/* Can be unfinalized for polymorphism */
 	protected final MKind mkind;
 
@@ -69,12 +74,19 @@ public final class Animate implements IAnimate {
 	 * 
 	 * @param health
 	 *            The element's starting (and maximum) health.
+	 * @param attack
+	 *            The melee/archery skill
+	 * @param evasion
+	 *            The evasion value
 	 */
-	public Animate(IRace race, /* @Nullable */ String name, MKind mkind, int health, Team team, AI ai,
-			/* @Nullable */ Attributes attrs) {
+	public Animate(IRace race, /* @Nullable */ String name, MKind mkind, int health, short attack, short evasion,
+			Team team,
+			AI ai, /* @Nullable */ Attributes attrs) {
 		this.race = race;
 		this.name = name;
 		this.mkind = mkind;
+		this.attack = attack;
+		this.evasion = evasion;
 		this.x = 0;
 		this.y = 0;
 		this.health = health;
@@ -128,6 +140,11 @@ public final class Animate implements IAnimate {
 	}
 
 	@Override
+	public short getAttack() {
+		return attack;
+	}
+
+	@Override
 	public final AttackerKind getAttackerKind() {
 		return AttackerKind.ANIMATE_ELEMENT;
 	}
@@ -140,6 +157,11 @@ public final class Animate implements IAnimate {
 	@Override
 	public int getDelay() {
 		return race.getDelay() + delayModifier;
+	}
+
+	@Override
+	public short getEvasion() {
+		return evasion;
 	}
 
 	@Override

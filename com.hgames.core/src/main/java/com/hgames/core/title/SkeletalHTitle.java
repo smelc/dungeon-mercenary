@@ -6,6 +6,8 @@ import java.util.List;
 import com.hgames.core.Global;
 import com.hgames.core.item.foundry.Foundry;
 import com.hgames.core.item.foundry.SilLikeFoundry;
+import com.hgames.core.monster.HMonstersFactory;
+import com.hgames.core.monster.SilLikeMonstersFactory;
 import com.hgames.lib.collection.list.Lists;
 import com.hgames.rhogue.level.ILevelIdentifier;
 import com.hgames.rhogue.title.SkeletalTitle;
@@ -16,9 +18,11 @@ import com.hgames.rhogue.title.SkeletalTitle;
 public abstract class SkeletalHTitle<I extends ILevelIdentifier> extends SkeletalTitle<I> implements HTitle<I> {
 
 	protected final Foundry foundry;
+	protected final HMonstersFactory hatchery;
 
 	protected SkeletalHTitle() {
 		this.foundry = new SilLikeFoundry();
+		this.hatchery = new SilLikeMonstersFactory(foundry);
 	}
 
 	@Override
@@ -40,24 +44,18 @@ public abstract class SkeletalHTitle<I extends ILevelIdentifier> extends Skeleta
 	}
 
 	@Override
-	public final boolean showsInfoPanel() {
-		return !useBriefMessages();
-	}
-
-	@Override
-	public final boolean stackItemsInInventoryBar() {
-		return false;
-	}
-
-	@Override
-	public final boolean useClasses() {
-		// Because classes descriptions is unavailable in BriefMessages
-		return !useBriefMessages();
+	public HMonstersFactory getHatchery() {
+		return hatchery;
 	}
 
 	@Override
 	public boolean showItemCharacter() {
 		return !Global.PIXELS;
+	}
+
+	@Override
+	public final boolean showsInfoPanel() {
+		return !useBriefMessages();
 	}
 
 	@Override
@@ -71,8 +69,19 @@ public abstract class SkeletalHTitle<I extends ILevelIdentifier> extends Skeleta
 	}
 
 	@Override
+	public final boolean stackItemsInInventoryBar() {
+		return false;
+	}
+
+	@Override
 	public final boolean useBriefMessages() {
 		return Global.PIXELS;
+	}
+
+	@Override
+	public final boolean useClasses() {
+		// Because classes descriptions is unavailable in BriefMessages
+		return !useBriefMessages();
 	}
 
 	@Override

@@ -50,6 +50,9 @@ public interface IAnimate extends InRightPartElement, IAttacker, AnimateOrItemOr
 	/** @return The AI state of {@code this}. */
 	public AI getAI();
 
+	/** @return The monster's attack value */
+	public short getAttack();
+
 	/**
 	 * @return {@code this}' attributes.
 	 */
@@ -60,6 +63,9 @@ public interface IAnimate extends InRightPartElement, IAttacker, AnimateOrItemOr
 	 *         faster player.
 	 */
 	public int getDelay();
+
+	/** @return The monster's evasion value */
+	public short getEvasion();
 
 	/**
 	 * @return The maximum health that {@code this} can have.
@@ -96,6 +102,7 @@ public interface IAnimate extends InRightPartElement, IAttacker, AnimateOrItemOr
 
 	public MKind getMonsterKind();
 
+	@Deprecated
 	public String getName();
 
 	public int getPreferredAttackDistance();

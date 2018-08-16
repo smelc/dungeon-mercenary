@@ -1,141 +1,395 @@
 package com.hgames.core.monster;
 
+import java.util.EnumMap;
+
+import com.hgames.core.Global;
+import com.hgames.core.IRace;
+import com.hgames.core.attack.SpellBook;
+import com.hgames.core.gridelement.Animate;
+import com.hgames.core.gridelement.Attributes;
 import com.hgames.core.gridelement.IAnimate;
+import com.hgames.core.item.IRunic.RunicKind;
+import com.hgames.core.item.IRunics;
+import com.hgames.core.item.armor.Armor;
+import com.hgames.core.item.armor.Armor.ArmorKind;
+import com.hgames.core.item.armor.ArmorImpl;
+import com.hgames.core.item.foundry.Foundry;
+import com.hgames.core.item.weapon.Dices;
+import com.hgames.core.item.weapon.IDamage;
+import com.hgames.core.item.weapon.Weapon;
+import com.hgames.core.item.weapon.Weapon.WeaponKind;
+import com.hgames.core.item.weapon.WeaponImpl;
 import com.hgames.core.team.Team;
 import com.hgames.lib.Exceptions;
+import com.hgames.rhogue.Tags;
 
 /**
  * @author smelC
  */
 public class SilLikeMonstersFactory extends SkeletalMonstersFactory {
 
+	private final EnumMap<MKind, Armor> kind2Armor;
+	private final EnumMap<MKind, Weapon> kind2Weapon;
+
+	private static final int IMMOBILE_EVASION = -5;
+	private static final int GOBLIN_HEALTH = 7;
+	private static final int KOBOLD_HEALTH = 5;
+	private static final int ORC_HEALTH = (GOBLIN_HEALTH * 2) + 1; // 15
+	private static final int OGRE_HEALTH = ORC_HEALTH * 2; // 30
+	private static final int TROLL_HEALTH = ORC_HEALTH + OGRE_HEALTH; // 45
+	private static final int SPIDER_HEALTH = (GOBLIN_HEALTH + ORC_HEALTH) / 2;
+	private static final int YOUNG_VAMPIRE_HEALTH = (ORC_HEALTH + OGRE_HEALTH) / 2;
+
+	private static final int GOBLIN_ATTACK = 2;
+	private static final int GOBLIN_EVASION = 3;
+	private static final int ORC_ATTACK = (GOBLIN_ATTACK * 2) + 1;
+	private static final int ORC_EVASION = (GOBLIN_EVASION * 2) + 1;
+
+	public SilLikeMonstersFactory(Foundry foundry) {
+		this.kind2Armor = new EnumMap<MKind, Armor>(MKind.class);
+		this.kind2Weapon = new EnumMap<MKind, Weapon>(MKind.class);
+
+		setArmorsAndWeapons(foundry);
+	}
+
 	@Override
-	protected IAnimate create1(Team team, MKind mkind, AI mas) {
+	protected IAnimate create1(Team team, MKind mkind, AI ai) {
+		IRace race = null;
+		short attack = -128;
+		short evasion = -128;
+		short health = -128;
+		Attributes attrs = null;
+
 		switch (mkind) {
 		case BLACK_DRAGON:
-			break;
-		case BLACK_SPIDER:
+		case GOLD_DRAGON:
+		case GREEN_DRAGON:
+		case BLUE_DRAGON:
+		case RED_DRAGON:
+			attack = 20;
+			evasion = 20;
+			health = OGRE_HEALTH + TROLL_HEALTH;
+			race = IRace.DRAGON;
+			attrs = Attributes.create(mkind, SpellBook.createDragonSpellBook(mkind.toDragonColor(), false));
 			break;
 		case BLUE_BABY_DRAGON:
-			break;
-		case BLUE_DRAGON:
-			break;
-		case BLUE_KNIGHT:
+		case GREEN_BABY_DRAGON:
+			attack = 5;
+			evasion = 5;
+			health = 20;
+			race = IRace.DRAGON;
+			attrs = Attributes.create(mkind, SpellBook.createDragonSpellBook(mkind.toDragonColor(), true));
 			break;
 		case BOUNTY_HUNTRESS:
 			break;
 		case CERBERUS:
+			attack = 18;
+			evasion = 20;
+			health = TROLL_HEALTH;
+			race = IRace.DOG;
+			attrs = Attributes.create(mkind, SpellBook.createCerberusSpellBook());
 			break;
 		case CHAOS_DANCER:
 			break;
 		case CHAOS_DOG:
+			attack = 2;
+			evasion = 5;
+			health = KOBOLD_HEALTH;
+			race = IRace.DOG;
 			break;
 		case CHAOS_DWARF_HANDGUNNER:
+			attack = ORC_ATTACK;
+			evasion = ORC_EVASION;
+			health = ORC_HEALTH;
 			break;
 		case CHAOS_FAIRY:
-			break;
 		case DEATH_MAGE:
-			break;
 		case FAIRY:
-			break;
 		case GARGOYLE:
 			break;
 		case GHOUL:
+			attack = 4;
+			evasion = 4;
+			health = GOBLIN_HEALTH + ORC_HEALTH;
+			race = IRace.DUMB_UNDEAD;
 			break;
 		case GOBLIN:
-			break;
 		case GOBLIN_ARCHER:
+		case GOBLIN_MECHANIC:
+		case GOBLIN_NECROMANCER:
+			attack = GOBLIN_ATTACK;
+			evasion = GOBLIN_EVASION;
+			health = GOBLIN_HEALTH;
+			race = IRace.GOBLIN;
 			break;
 		case GOBLIN_ASSASSIN:
+			attack = GOBLIN_ATTACK * 3;
+			evasion = GOBLIN_EVASION * 3;
+			health = GOBLIN_HEALTH;
+			race = IRace.GOBLIN;
 			break;
 		case GOBLIN_KING:
-			break;
-		case GOBLIN_MECHANIC:
-			break;
-		case GOBLIN_NECROMANCER:
+			attack = GOBLIN_ATTACK * 3;
+			evasion = GOBLIN_EVASION * 3;
+			health = GOBLIN_HEALTH * 3;
+			race = IRace.GOBLIN;
 			break;
 		case GOBLIN_NINJA:
+			attack = GOBLIN_ATTACK + 2;
+			evasion = GOBLIN_EVASION + 2;
+			health = GOBLIN_HEALTH;
+			race = IRace.GOBLIN;
 			break;
 		case GOBLIN_QUEEN:
+			attack = GOBLIN_ATTACK * 2;
+			evasion = GOBLIN_EVASION * 2;
+			health = GOBLIN_HEALTH * 2;
+			race = IRace.GOBLIN;
 			break;
-		case GOLD_DRAGON:
-			break;
-		case GREEN_BABY_DRAGON:
-			break;
-		case GREEN_DRAGON:
-			break;
-		case GREEN_SPIDER:
-			break;
+		case BLUE_KNIGHT:
 		case KNIGHT:
+			attack = 7;
+			evasion = 7;
+			health = ORC_HEALTH;
+			race = IRace.HUMAN_KNIGHT;
 			break;
 		case KOBOLD:
-			break;
 		case KOBOLD_WIZARD:
+			attack = 1;
+			evasion = 3;
+			health = KOBOLD_HEALTH;
+			race = IRace.KOBOLD;
 			break;
 		case LICH:
+			attack = 10;
+			evasion = 10;
+			health = YOUNG_VAMPIRE_HEALTH;
+			race = IRace.SMART_UNDEAD;
 			break;
 		case MASTER_OF_RATS:
-			break;
-		case MOTHER_OF_SPIDERS:
-			break;
-		case MOUNTAIN_TROLL:
 			break;
 		case MUD_GOLEM:
 			break;
 		case OGRE:
-			break;
 		case OGRE_ARTILLERYMAN:
-			break;
 		case OGRE_SHAMAN:
+			attack = 10;
+			evasion = 8;
+			health = OGRE_HEALTH;
+			race = IRace.OGRE;
 			break;
 		case ORC:
-			break;
 		case ORC_CROSSBOWMAN:
-			break;
 		case ORC_SHAMAN:
-			break;
 		case ORC_WITCH:
+			attack = ORC_ATTACK;
+			evasion = ORC_EVASION;
+			health = ORC_HEALTH;
+			race = IRace.ORC;
 			break;
 		case PINK_ARCHER:
 			break;
-		case PINK_SPIDER:
-			break;
 		case PLAYER:
-			break;
+			Global.errLog(Tags.GAME, "A player should not be built through a monsters factory");
+			return null;
 		case POISON_WORM:
 			break;
 		case RAT:
-			break;
-		case RED_DRAGON:
+			attack = 0;
+			evasion = 0;
+			health = 1;
+			race = IRace.RAT;
 			break;
 		case SKELETON:
+			attack = 1;
+			evasion = 0;
+			health = GOBLIN_HEALTH - 2;
+			race = IRace.DUMB_UNDEAD;
+			break;
+		case MOTHER_OF_SPIDERS:
+			attack = 12;
+			evasion = 16;
+			health = SPIDER_HEALTH * 4;
+			race = IRace.SPIDER;
+			break;
+		case BLACK_SPIDER:
+		case GREEN_SPIDER:
+		case PINK_SPIDER:
+		case WHITE_SPIDER:
+			attack = 3;
+			evasion = 8;
+			health = SPIDER_HEALTH;
+			race = IRace.SPIDER;
 			break;
 		case SPIDER_EGG:
+			attack = 0;
+			evasion = IMMOBILE_EVASION;
 			break;
 		case TOTEM_FURY:
-			break;
 		case TOTEM_HASTE:
-			break;
 		case TOTEM_REGENERATION:
-			break;
 		case TOTEM_SLOWNESS:
-			break;
 		case TOTEM_TOUGHNESS:
+			attack = 0;
+			evasion = IMMOBILE_EVASION;
 			break;
+		case MOUNTAIN_TROLL:
 		case TROLL:
+			attack = 15;
+			evasion = 13;
+			health = 45;
 			break;
 		case UNICORN:
+			race = IRace.UNICORN;
 			break;
 		case URUK_HAI:
-			break;
+			throw new IllegalStateException("Remove me");
 		case WHITE_GHOST:
-			break;
-		case WHITE_SPIDER:
+			attack = 0;
+			evasion = 0;
+			health = 1;
+			race = IRace.VANILLA_MONSTER;
 			break;
 		case YOUNG_VAMPIRE:
+			attack = 15;
+			evasion = 18;
+			health = YOUNG_VAMPIRE_HEALTH;
+			race = IRace.SMART_UNDEAD;
 			break;
 		}
-		throw Exceptions.newUnmatchedISE(mkind);
+
+		assert !mkind.isImmobile() || evasion == IMMOBILE_EVASION;
+
+		if (attack == -128 || evasion == -128 || health == -128)
+			throw Exceptions.newUnmatchedISE(mkind);
+		if (race == null)
+			throw Exceptions.newUnmatchedISE(mkind);
+
+		return new Animate(race, null, mkind, health, attack, evasion, team, ai, attrs);
+	}
+
+	private void setArmorsAndWeapons(Foundry foundry) {
+		/* To save allocations */
+		final Dices zero = Dices.zero();
+		final Dices oneD2 = Dices.oneD2();
+		final Dices oneD4 = Dices.oneD4();
+		final Dices oneD6 = Dices.oneD6();
+
+		for (MKind mkind : MKind.values()) {
+			Dices armor = null;
+			Weapon weapon = null;
+			switch (mkind) {
+			case PLAYER:
+				/* Not concerned */
+				continue;
+			case BLACK_DRAGON:
+			case BLUE_DRAGON:
+			case GOLD_DRAGON:
+			case GREEN_DRAGON:
+			case RED_DRAGON:
+				armor = Dices.manyD6(2);
+				weapon = createWeapon(Dices.manyD6(6), mkind.toDragonColor().toRunic(), 3);
+				break;
+			case BLUE_BABY_DRAGON:
+			case GREEN_BABY_DRAGON:
+				armor = oneD2;
+				weapon = createWeapon(oneD6, mkind.toDragonColor().toRunic(), 1);
+				break;
+			case BOUNTY_HUNTRESS:
+			case CERBERUS:
+			case CHAOS_DANCER:
+			case CHAOS_DOG:
+			case CHAOS_DWARF_HANDGUNNER:
+			case CHAOS_FAIRY:
+			case DEATH_MAGE:
+			case FAIRY:
+			case GARGOYLE:
+				break;
+			case GHOUL:
+				armor = zero;
+				weapon = createWeapon(oneD6, RunicKind.POISON, 2);
+				break;
+			case GOBLIN_ARCHER:
+			case GOBLIN_ASSASSIN:
+			case GOBLIN_NINJA:
+			case GOBLIN_NECROMANCER:
+			case KOBOLD_WIZARD:
+				armor = zero;
+				break;
+			case GOBLIN:
+			case GOBLIN_MECHANIC:
+				armor = zero;
+				weapon = createWeapon(oneD6);
+				break;
+			case KOBOLD:
+				armor = zero;
+				break;
+			case GOBLIN_KING:
+			case GOBLIN_QUEEN:
+				armor = oneD4;
+				break;
+			case BLUE_KNIGHT:
+			case KNIGHT:
+			case LICH:
+			case MASTER_OF_RATS:
+			case MOTHER_OF_SPIDERS:
+			case MUD_GOLEM:
+				break;
+			case OGRE:
+			case OGRE_ARTILLERYMAN:
+			case OGRE_SHAMAN:
+				armor = oneD4;
+				break;
+			case ORC:
+			case ORC_CROSSBOWMAN:
+			case ORC_SHAMAN:
+			case ORC_WITCH:
+				armor = oneD2;
+				break;
+			case PINK_ARCHER:
+			case PINK_SPIDER:
+			case GREEN_SPIDER:
+			case BLACK_SPIDER:
+				armor = oneD4;
+				break;
+			case POISON_WORM:
+			case RAT:
+			case SKELETON:
+			case WHITE_GHOST:
+				armor = zero;
+				break;
+			case SPIDER_EGG:
+			case TOTEM_FURY:
+			case TOTEM_HASTE:
+			case TOTEM_REGENERATION:
+			case TOTEM_SLOWNESS:
+			case TOTEM_TOUGHNESS:
+				break;
+			case MOUNTAIN_TROLL:
+			case TROLL:
+				armor = Dices.manyD4(3);
+				break;
+			case UNICORN:
+			case URUK_HAI:
+			case WHITE_SPIDER:
+			case YOUNG_VAMPIRE:
+				break;
+			}
+			if (armor == null)
+				throw Exceptions.newUnmatchedISE(mkind);
+			kind2Armor.put(mkind, ArmorImpl.create(ArmorKind.MONSTER_ONLY, armor));
+			kind2Weapon.put(mkind, weapon);
+		}
+	}
+
+	private static Weapon createWeapon(IDamage damage) {
+		return WeaponImpl.create(WeaponKind.MONSTER_ONLY, damage);
+	}
+
+	private static Weapon createWeapon(IDamage damage, RunicKind rk, int level) {
+		assert level != 0;
+		final IRunics runics = IRunics.Impl.of(rk, level);
+		return new WeaponImpl(WeaponKind.MONSTER_ONLY, damage, 0, runics, false);
 	}
 
 }

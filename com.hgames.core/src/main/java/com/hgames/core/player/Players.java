@@ -33,7 +33,9 @@ public class Players {
 	 */
 	public static IAnimate createPlayer(Foundry foundry, IRace race, String name, int x, int y, Class clazz) {
 		final Team team = Team.PLAYER;
-		final IAnimate result = new Animate(race, name, MKind.PLAYER, INITIAL_PLAYER_HEALTH, team,
+		final short attack = 0;
+		final short evasion = 0;
+		final IAnimate result = new Animate(race, name, MKind.PLAYER, INITIAL_PLAYER_HEALTH, attack, evasion, team,
 				new AI(AIState.WANDERING), null);
 		result.setXY(x, y);
 		final IInventory inventory = Players.createInitialPlayerInventory(foundry, clazz);

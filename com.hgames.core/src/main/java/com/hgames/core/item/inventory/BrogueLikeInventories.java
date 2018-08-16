@@ -185,7 +185,7 @@ public class BrogueLikeInventories {
 			return newSingleWieldedWeaponInventory(BrogueLikeWeapons.newRunicsLessMonsterNoParryWeapon(iwd, false));
 		else
 			return newSingleWieldedWeaponInventory(
-					BrogueLikeWeapons.newSingleRunicMonsterNoParryWeapon(iwd, color.toRunic(), 3, false));
+					BrogueLikeWeapons.newSingleRunicMonsterNoParryWeapon(iwd, color.toRunic(), baby ? 1 : 3, false));
 	}
 
 	public static IInventory getLichInventory() {

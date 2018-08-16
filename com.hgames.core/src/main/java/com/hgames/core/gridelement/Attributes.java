@@ -57,6 +57,10 @@ public final class Attributes implements Serializable {
 		this.discovered = !mkind.isNinja();
 	}
 
+	public static Attributes create(MKind mkind, /* @Nullable */ SpellBook sb) {
+		return new Attributes(mkind, sb);
+	}
+
 	public static Attributes newEmpty(MKind mkind) {
 		return new Attributes(mkind, null);
 	}
