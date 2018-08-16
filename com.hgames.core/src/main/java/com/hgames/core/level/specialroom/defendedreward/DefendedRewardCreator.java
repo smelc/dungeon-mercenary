@@ -29,8 +29,8 @@ import com.hgames.core.level.specialroom.SpecialRoomCreatorResult;
 import com.hgames.core.level.specialroom.SpecialRoomKind;
 import com.hgames.core.monster.AI;
 import com.hgames.core.monster.AI.AIState;
-import com.hgames.core.monster.MKind;
 import com.hgames.core.monster.HMonstersFactory;
+import com.hgames.core.monster.MKind;
 import com.hgames.core.pool.HPool;
 import com.hgames.core.team.Team;
 import com.hgames.lib.Exceptions;
@@ -405,7 +405,7 @@ public class DefendedRewardCreator<I extends ILevelIdentifier, T> extends Abstra
 		final HPool pool = input.getPool();
 		final ArrayList<IAnimate> result = pool.obtainALA();
 		final IRNG stable = input.getStableRNG();
-		createDefenders(candidate, stable, result);
+		createDefenders(input, candidate, result);
 		final int nbd = result.size();
 		if (nbd == 0) {
 			assert false;
@@ -444,10 +444,12 @@ public class DefendedRewardCreator<I extends ILevelIdentifier, T> extends Abstra
 		return result;
 	}
 
-	private void createDefenders(Zone guarded, IRNG stable, List<IAnimate> acc) {
+	private void createDefenders(SpecialRoomCreatorInput<I> input, Zone guarded, List<IAnimate> acc) {
 		assert acc.isEmpty();
 
-		final HMonstersFactory mf = HMonstersFactory.get();
+		final IRNG stable = input.getStableRNG();
+		final HMonstersFactory mf = input.getMonstersFactory();
+
 		switch (defenderKind) {
 		case BAND_OF_RANGED_ATTACKERS:
 			for (int i = 0; i < 4; i++) {

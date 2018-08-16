@@ -19,8 +19,8 @@ import com.hgames.core.level.IEventHandler.NopEventHandler;
 import com.hgames.core.level.Level;
 import com.hgames.core.messages.IMessages;
 import com.hgames.core.monster.AI.AIState;
-import com.hgames.core.monster.MKind;
 import com.hgames.core.monster.HMonstersFactory;
+import com.hgames.core.monster.MKind;
 import com.hgames.core.monster.MoverKind;
 import com.hgames.core.team.Team;
 import com.hgames.lib.color.Colors;
@@ -75,14 +75,15 @@ final class VampireCrossEventHandler<I extends ILevelIdentifier, T> extends NopE
 		if (0 == nba)
 			return;
 		/* Nothing should stop us now */
-		final HMonstersFactory mf = HMonstersFactory.get();
+		final HMonstersFactory hatchery = game.getTitle().getHatchery();
 		final List<IAnimate> apparitions = new ArrayList<IAnimate>(nba);
 		IAnimate vampire = null;
 		{
 			int i = 0;
 			for (Coord spot : apparitionsSpots) {
 				if (!isCoordBusy(level, spot, movek)) {
-					final IAnimate monster = mf.create(Team.MONSTERS, i == 0 ? MKind.YOUNG_VAMPIRE : MKind.SKELETON,
+					final IAnimate monster = hatchery.create(Team.MONSTERS,
+							i == 0 ? MKind.YOUNG_VAMPIRE : MKind.SKELETON,
 							AIState.WANDERING);
 					if (vampire == null)
 						vampire = monster;

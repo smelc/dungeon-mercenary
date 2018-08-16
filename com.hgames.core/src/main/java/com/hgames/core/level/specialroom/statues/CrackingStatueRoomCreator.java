@@ -28,9 +28,9 @@ import com.hgames.core.level.specialroom.SpecialRoomCreatorInput;
 import com.hgames.core.level.specialroom.SpecialRoomCreatorResult;
 import com.hgames.core.level.specialroom.SpecialRoomKind;
 import com.hgames.core.monster.AI.AIState;
+import com.hgames.core.monster.HMonstersFactory;
 import com.hgames.core.monster.HMonstersGenerator;
 import com.hgames.core.monster.MKind;
-import com.hgames.core.monster.HMonstersFactory;
 import com.hgames.core.pool.HPool;
 import com.hgames.core.team.Team;
 import com.hgames.core.title.DMTitle;
@@ -215,7 +215,7 @@ public class CrackingStatueRoomCreator<I extends ILevelIdentifier, T> extends Ab
 				return null;
 			final List<Statue> statues = new ArrayList<Statue>();
 			for (int i = 0; i < nbs; i++)
-				statues.add(Statue.createCrackingStatue(stable, createGargoyle()));
+				statues.add(Statue.createCrackingStatue(stable, createGargoyle(input)));
 			final StatuePlacement<I> splacement = input.getPlacement().getStatues();
 			final ArrayList<Coord> coords = pool.obtainALC();
 			/* So that statues can be adjacent */
@@ -468,7 +468,7 @@ public class CrackingStatueRoomCreator<I extends ILevelIdentifier, T> extends Ab
 				break;
 			case PETRIFIED_GARGOYLE:
 				assert false;
-				animate = createGargoyle();
+				animate = createGargoyle(input);
 				break;
 			}
 			assert animate != null;
@@ -492,8 +492,8 @@ public class CrackingStatueRoomCreator<I extends ILevelIdentifier, T> extends Ab
 		throw Utils.newUnmatchedTitle(title);
 	}
 
-	private static IAnimate createGargoyle() {
-		final HMonstersFactory mf = HMonstersFactory.get();
+	private IAnimate createGargoyle(SpecialRoomCreatorInput<I> input) {
+		final HMonstersFactory mf = input.getMonstersFactory();
 		return mf.create(Team.MONSTERS, MKind.GARGOYLE, AIState.WANDERING);
 	}
 

@@ -1,6 +1,7 @@
 package com.hgames.core.title;
 
 import com.hgames.core.item.weapon.Foundry;
+import com.hgames.core.monster.HMonstersFactory;
 import com.hgames.core.ui.OryxTheme;
 import com.hgames.rhogue.level.ILevelIdentifier;
 import com.hgames.rhogue.title.Title;
@@ -19,6 +20,8 @@ public interface HTitle<I extends ILevelIdentifier> extends Title<I> {
 	public boolean fallIntoTheAbyss(I levelID);
 
 	public Foundry getFoundry();
+
+	public HMonstersFactory getHatchery();
 
 	public TitleKind getKind();
 

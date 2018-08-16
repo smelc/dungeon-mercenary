@@ -7,8 +7,8 @@ import com.hgames.core.game.Game;
 import com.hgames.core.gridelement.IAnimate;
 import com.hgames.core.level.Level;
 import com.hgames.core.monster.AI.AIState;
-import com.hgames.core.monster.MKind;
 import com.hgames.core.monster.HMonstersFactory;
+import com.hgames.core.monster.MKind;
 import com.hgames.core.team.Team;
 import com.hgames.lib.ByRef;
 import com.hgames.lib.collection.list.Lists;
@@ -40,8 +40,8 @@ public class InvokeCommand extends AbstractCommand {
 			Global.errLog(Tags.GAME, "Cannot invoke a player");
 			return;
 		}
-		final HMonstersFactory mf = HMonstersFactory.get();
-		final IAnimate monster = mf.create(ally ? Team.PLAYER_ALLIES : Team.MONSTERS, mkind, AIState.WANDERING);
+		final HMonstersFactory hatchery = game.getTitle().getHatchery();
+		final IAnimate monster = hatchery.create(ally ? Team.PLAYER_ALLIES : Team.MONSTERS, mkind, AIState.WANDERING);
 		@SuppressWarnings("unchecked")
 		final Level<I, T> level = (Level<I, T>) player.getLevel();
 		if (level == null)

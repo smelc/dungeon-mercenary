@@ -6,6 +6,7 @@ import static com.hgames.core.gridelement.IMapCell.MapCellKind.WALL;
 
 import java.util.EnumSet;
 
+import com.hgames.core.Global;
 import com.hgames.core.IRace;
 import com.hgames.core.gridelement.Animate;
 import com.hgames.core.gridelement.IAnimate;
@@ -19,8 +20,8 @@ import com.hgames.core.messages.Language;
 import com.hgames.core.messages.english.EnglishMessages;
 import com.hgames.core.monster.AI;
 import com.hgames.core.monster.AI.AIState;
-import com.hgames.core.monster.MKind;
 import com.hgames.core.monster.HMonstersFactory;
+import com.hgames.core.monster.MKind;
 import com.hgames.core.team.Team;
 import com.hgames.gdx.closed.assets.HAssetManager;
 import com.hgames.rhogue.rng.DefaultRNG;
@@ -37,11 +38,11 @@ public class EnglishMessagesTests {
 	 */
 	public static void main(String[] args) {
 		final IRNG rng = new DefaultRNG();
-		final HMonstersFactory mf = HMonstersFactory.get();
-		final IAnimate sk = mf.create(Team.MONSTERS, MKind.SKELETON, AIState.WANDERING);
-		final IAnimate rd = mf.create(Team.MONSTERS, MKind.RED_DRAGON, AIState.WANDERING);
-		final IAnimate rat = mf.create(Team.MONSTERS, MKind.RAT, AIState.WANDERING);
-		final IAnimate pw = mf.create(Team.MONSTERS, MKind.POISON_WORM, AIState.WANDERING);
+		final HMonstersFactory mfactory = Global.TITLE.getHatchery();
+		final IAnimate sk = mfactory.create(Team.MONSTERS, MKind.SKELETON, AIState.WANDERING);
+		final IAnimate rd = mfactory.create(Team.MONSTERS, MKind.RED_DRAGON, AIState.WANDERING);
+		final IAnimate rat = mfactory.create(Team.MONSTERS, MKind.RAT, AIState.WANDERING);
+		final IAnimate pw = mfactory.create(Team.MONSTERS, MKind.POISON_WORM, AIState.WANDERING);
 		final IRace race = IRace.DWARF;
 		final Team pteam = Team.PLAYER;
 		final AI ai = new AI(AIState.WANDERING);

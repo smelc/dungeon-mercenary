@@ -21,10 +21,10 @@ import com.hgames.core.level.LevelGenerator;
 import com.hgames.core.level.MapGenerator;
 import com.hgames.core.level.MapOnlyLevelBuildingInstructions;
 import com.hgames.core.monster.AI.AIState;
+import com.hgames.core.monster.HMonstersFactory;
 import com.hgames.core.monster.HMonstersGenerator;
 import com.hgames.core.monster.MKind;
 import com.hgames.core.monster.Monsters;
-import com.hgames.core.monster.HMonstersFactory;
 import com.hgames.core.persistent.ITextMapsInAssetsLoader;
 import com.hgames.core.pool.HPool;
 import com.hgames.core.team.Team;
@@ -49,8 +49,6 @@ import squidpony.squidmath.IRNG;
  */
 public abstract class SkeletalLevelGenerator<I extends ILevelIdentifier, T> implements LevelGenerator<I, T> {
 
-	protected transient HMonstersFactory mf;
-
 	protected transient HTitle<I> title;
 
 	protected static final double TORCHES_BASE_DISTRIBUTION = 0.025;
@@ -59,7 +57,6 @@ public abstract class SkeletalLevelGenerator<I extends ILevelIdentifier, T> impl
 
 	protected SkeletalLevelGenerator(HTitle<I> title) {
 		this.title = title;
-		this.mf = HMonstersFactory.get();
 	}
 
 	@Override
@@ -72,7 +69,7 @@ public abstract class SkeletalLevelGenerator<I extends ILevelIdentifier, T> impl
 			final IMonstersGenerator<MKind, IAnimate> mgen = hmg.getDepthSpecificGenerator(depth, false);
 			final int mnum = getNumberOfMonsters(stable, depth);
 			monsters = Lists.newArrayListWithExpectedSize(mnum);
-			mgen.generate(mf, stable, monsters, mnum);
+			mgen.generate(title.getHatchery(), stable, monsters, mnum);
 			assert isUniquenessCorrect(monsters, hmg.getUniques());
 			Monsters.groupify(stable, monsters);
 			assert disjointGroups(monsters);
@@ -125,9 +122,10 @@ public abstract class SkeletalLevelGenerator<I extends ILevelIdentifier, T> impl
 			return Collections.emptyList();
 
 		final List<Statue> result = Lists.newArrayListWithExpectedSize(nb);
+		final HMonstersFactory hatchery = title.getHatchery();
 		while (0 < nb) {
 			final MKind mk = MKind.getRandomMonster(stable);
-			final IAnimate animate = mf.create(Team.MONSTERS, mk, AIState.WANDERING);
+			final IAnimate animate = hatchery.create(Team.MONSTERS, mk, AIState.WANDERING);
 			assert animate.getTeam() == Team.MONSTERS;
 			/* Stable statue: no event handler to make it crack */
 			result.add(Statue.createStableStatue(stable, animate));
@@ -154,7 +152,6 @@ public abstract class SkeletalLevelGenerator<I extends ILevelIdentifier, T> impl
 	@Override
 	public void reinit(HTitle<I> t, ITextMapsInAssetsLoader textMaploader) {
 		this.title = t;
-		this.mf = HMonstersFactory.get();
 	}
 
 	protected abstract void configureDungeonForQuests(IRNG stable, I depth, DungeonGenerator dgen);

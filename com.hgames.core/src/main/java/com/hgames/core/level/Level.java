@@ -49,8 +49,8 @@ import com.hgames.core.level.specialroom.poisonous.PoisonousArea;
 import com.hgames.core.level.specialroom.poisonous.PoisonousAreaKind;
 import com.hgames.core.monster.AI;
 import com.hgames.core.monster.AI.AIState;
-import com.hgames.core.monster.MKind;
 import com.hgames.core.monster.HMonstersFactory;
+import com.hgames.core.monster.MKind;
 import com.hgames.core.monster.MoverKind;
 import com.hgames.core.move.IMoveResolution;
 import com.hgames.core.move.MoveOption;
@@ -278,15 +278,17 @@ public final class Level<I extends ILevelIdentifier, T> extends SkeletalLevel<I,
 		 * (health/life).
 		 */
 		final IItemGenerator<I> iig = lg.getItemGenerator(depth);
+		final HMonstersFactory hatchery = levelInput.title.getHatchery();
 
 		final LevelPlacement<I> placement = new LevelPlacement<I>(this, instructions, stable, detail);
 		final HPool pool = levelInput.global.getPool();
 
 		final EnumMultiset<QuestKind> questsDone = EnumMultiset.noneOf(QuestKind.class);
 		/* Do quests asap, because they like dungeons to be as simple as possible. */
-		final QuestsInstaller<I> questsInstall = new QuestsInstaller<I>(this, instructions, stable, detail, questsDone);
+		final QuestsInstaller<I> questsInstall = new QuestsInstaller<I>(this, instructions, stable, detail,
+				questsDone);
 		if (!placement.placeTombsAsInstructed())
-			questsInstall.placeCemetery(lg, dprepper);
+			questsInstall.placeCemetery(lg, hatchery, dprepper);
 
 		final boolean acceptsQuests = levelKind.acceptsQuests();
 
@@ -332,11 +334,11 @@ public final class Level<I extends ILevelIdentifier, T> extends SkeletalLevel<I,
 		 * before and because we don't want to disturb quests.
 		 */
 		// 'iig' is used to place rewards close to dangerous monsters
-		final Set<IAnimate> placedMonsters = placement.placeMonsters(lg, iig, dprepper);
+		final Set<IAnimate> placedMonsters = placement.placeMonsters(lg, hatchery, iig, dprepper);
 		monsters.addAll(placedMonsters);
 		if (acceptsQuests) {
 			final ArrayList<IAnimate> acc = pool.obtainALA();
-			placement.placeGoblinThroneRoom(pool, lg, iig, dprepper, acc, questsDone);
+			placement.placeGoblinThroneRoom(pool, lg, hatchery, iig, dprepper, acc, questsDone);
 			// inamovible.addAll(acc);
 			monsters.addAll(acc);
 			pool.freeALA(acc);
@@ -346,7 +348,7 @@ public final class Level<I extends ILevelIdentifier, T> extends SkeletalLevel<I,
 		lg.getQuestGenerator().questsDone(depth, questsDone);
 
 		/* Done last, disturbed by very few things */
-		placeCorpses(lg, stable);
+		placeCorpses(hatchery, lg, stable);
 
 		instructions.dispose();
 
@@ -1867,10 +1869,8 @@ public final class Level<I extends ILevelIdentifier, T> extends SkeletalLevel<I,
 	}
 
 	// XXX CH Move me to LevelPlacement
-	private void placeCorpses(LevelGenerator<I, T> lg, IRNG stable) {
+	private void placeCorpses(HMonstersFactory mfactory, LevelGenerator<I, T> lg, IRNG stable) {
 		final int nbCorpses = lg.getNumberOfCorpses(stable, getIdentifier());
-
-		final HMonstersFactory mf = HMonstersFactory.get();
 
 		int i = 0;
 		int placeds = 0;
@@ -1889,7 +1889,7 @@ public final class Level<I extends ILevelIdentifier, T> extends SkeletalLevel<I,
 				final IMapCell.Floor mc = (IMapCell.Floor) mc_;
 				if (mc.getBuried() != null)
 					continue;
-				final IAnimate m = mf.create(Team.MONSTERS, MKind.SKELETON, AIState.WANDERING);
+				final IAnimate m = mfactory.create(Team.MONSTERS, MKind.SKELETON, AIState.WANDERING);
 				m.kill();
 				/* Required because monsters factory return monsters at (0,0) */
 				m.setXY(c.x, c.y);

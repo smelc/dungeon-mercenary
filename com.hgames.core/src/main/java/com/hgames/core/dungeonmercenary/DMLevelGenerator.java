@@ -386,7 +386,7 @@ public class DMLevelGenerator<I extends ILevelIdentifier, T> extends SkeletalLev
 
 	@Override
 	public boolean isInitialized() {
-		return super.isInitialized() && assetLoader != null && mf != null;
+		return super.isInitialized() && assetLoader != null;
 	}
 
 	@Override

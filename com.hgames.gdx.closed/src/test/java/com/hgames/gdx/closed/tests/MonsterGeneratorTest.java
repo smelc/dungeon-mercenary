@@ -11,8 +11,8 @@ import com.hgames.core.gridelement.IAnimate;
 import com.hgames.core.messages.IMessages;
 import com.hgames.core.messages.Language;
 import com.hgames.core.messages.english.EnglishMessages;
-import com.hgames.core.monster.MKind;
 import com.hgames.core.monster.HMonstersFactory;
+import com.hgames.core.monster.MKind;
 import com.hgames.core.title.DMTitle;
 import com.hgames.core.title.HTitle;
 import com.hgames.gdx.closed.assets.HAssetManager;
@@ -47,12 +47,12 @@ public class MonsterGeneratorTest {
 	private static void generateMonsters(String indent, IMessages msgs, int seed, int depth) {
 		final HTitle<IntegerLevelIdentifier> title = DMTitle.INSTANCE;
 		final IRNG rng = new DefaultRNG(seed);
-		final HMonstersFactory mf = HMonstersFactory.get();
+		final HMonstersFactory hatchery = title.getHatchery();
 
 		final IMonstersGenerator<MKind, IAnimate> gen = new DMMonstersGenerator<IntegerLevelIdentifier>(title, rng)
 				.getDepthSpecificGenerator(IntegerLevelIdentifier.get(Integer.valueOf(depth)), false);
 		final List<IAnimate> acc = new ArrayList<IAnimate>(NB_MONSTERS);
-		gen.generate(mf, rng, acc, NB_MONSTERS);
+		gen.generate(hatchery, rng, acc, NB_MONSTERS);
 		print(indent, gen.getClass(), msgs, acc, depth);
 	}
 

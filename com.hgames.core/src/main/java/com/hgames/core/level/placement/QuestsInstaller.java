@@ -16,6 +16,7 @@ import com.hgames.core.level.LevelPlacement;
 import com.hgames.core.level.QuestKind;
 import com.hgames.core.level.specialroom.SpecialRoomCreator;
 import com.hgames.core.monster.AI.AIState;
+import com.hgames.core.monster.HMonstersFactory;
 import com.hgames.core.monster.MKind;
 import com.hgames.core.monster.MoverKind;
 import com.hgames.core.team.Team;
@@ -39,7 +40,8 @@ public class QuestsInstaller<I extends ILevelIdentifier> extends LevelPlacement<
 
 	protected final EnumMultiset<QuestKind> questsDone;
 
-	public QuestsInstaller(Level<I, ?> level, ILevelBuildingInstructions instructions, IRNG stable, IRNG detail,
+	public QuestsInstaller(Level<I, ?> level, ILevelBuildingInstructions instructions,
+			IRNG stable, IRNG detail,
 			EnumMultiset<QuestKind> questsDone) {
 		super(level, instructions, stable, detail);
 		this.questsDone = questsDone;
@@ -54,7 +56,7 @@ public class QuestsInstaller<I extends ILevelIdentifier> extends LevelPlacement<
 	 * @return Whether a cemetary was placed.
 	 */
 	/* We don't need to record monsters, because they are engraved */
-	public boolean placeCemetery(LevelGenerator<I, ?> lg, DungeonPrepper gmap) {
+	public boolean placeCemetery(LevelGenerator<I, ?> lg, HMonstersFactory hatchery, DungeonPrepper gmap) {
 		if (!level.levelKind.acceptsQuests())
 			return false;
 
@@ -83,7 +85,7 @@ public class QuestsInstaller<I extends ILevelIdentifier> extends LevelPlacement<
 
 		for (int i = 0; i < nbg; i++) {
 			final Zone grass = grasses.get(i);
-			if (placeCemetery0(grass, nbMonsters)) {
+			if (placeCemetery0(hatchery, grass, nbMonsters)) {
 				questsDone.add(QuestKind.CEMETERY);
 				return true;
 			}
@@ -93,7 +95,7 @@ public class QuestsInstaller<I extends ILevelIdentifier> extends LevelPlacement<
 
 		for (int i = 0; i < nbg; i++) {
 			final Zone grass = grasses.get(i);
-			if (placeCemetery0(grass, min)) {
+			if (placeCemetery0(hatchery, grass, min)) {
 				questsDone.add(QuestKind.CEMETERY);
 				return true;
 			}
@@ -104,7 +106,7 @@ public class QuestsInstaller<I extends ILevelIdentifier> extends LevelPlacement<
 		return false;
 	}
 
-	private boolean placeCemetery0(Zone grass, int nbMonsters) {
+	private boolean placeCemetery0(HMonstersFactory hatchery, Zone grass, int nbMonsters) {
 		if (grass.size() * 2 < nbMonsters)
 			/* Not large enough */
 			return false;
@@ -120,7 +122,7 @@ public class QuestsInstaller<I extends ILevelIdentifier> extends LevelPlacement<
 		nextMonster: while (0 < remaining) {
 			for (Coord c : stable.getRandomStartIterable(availables)) {
 				if (placeCorpse(null, movek, c, true)) {
-					placeCorpse(monstersFactory.create(Team.MONSTERS, MKind.SKELETON, AIState.WANDERING), movek, c,
+					placeCorpse(hatchery.create(Team.MONSTERS, MKind.SKELETON, AIState.WANDERING), movek, c,
 							false);
 					/*
 					 * No need to fill level#monsters, coz it's an engraved monster.

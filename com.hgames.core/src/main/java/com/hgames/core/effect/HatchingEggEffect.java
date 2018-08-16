@@ -7,8 +7,8 @@ import com.hgames.core.gridelement.IAnimate;
 import com.hgames.core.level.ILevelAddService;
 import com.hgames.core.level.Level;
 import com.hgames.core.monster.AI.AIState;
-import com.hgames.core.monster.MKind;
 import com.hgames.core.monster.HMonstersFactory;
+import com.hgames.core.monster.MKind;
 import com.hgames.core.monster.mkinds.SpiderKind;
 import com.hgames.core.scheduling.MonsterTurnEvent;
 import com.hgames.lib.Arrays;
@@ -75,10 +75,10 @@ public class HatchingEggEffect extends Effect {
 		}
 		level.remove(game, holder, false, null, false);
 		final ILevelAddService<I, T> addService = level.getAddService();
-		final HMonstersFactory mf = HMonstersFactory.get();
+		final HMonstersFactory mfactory = game.getTitle().getHatchery();
 		final IRNG stable = game.getStableRNG();
 		final MKind mk = stable.getRandomElement(HATCH_INTO);
-		final IAnimate replacer = mf.create(holder.getTeam(), mk, AIState.WANDERING);
+		final IAnimate replacer = mfactory.create(holder.getTeam(), mk, AIState.WANDERING);
 		final boolean added = addService.addAnimateElementAt(game, false, replacer, coord, Direction.OUTWARDS,
 				false) != null;
 		if (!added) {

@@ -22,8 +22,8 @@ import com.hgames.core.level.specialroom.SpecialRoomCreatorResult;
 import com.hgames.core.level.specialroom.SpecialRoomKind;
 import com.hgames.core.level.specialroom.statuesguardeditem.StatuesGuardedItemCreator;
 import com.hgames.core.monster.AI.AIState;
-import com.hgames.core.monster.MKind;
 import com.hgames.core.monster.HMonstersFactory;
+import com.hgames.core.monster.MKind;
 import com.hgames.core.team.Team;
 import com.hgames.rhogue.Tags;
 import com.hgames.rhogue.generation.monsters.generator.IMonstersGenerator;
@@ -121,8 +121,8 @@ public final class PrisonerRoomCreator<I extends ILevelIdentifier, T> extends Ab
 
 		final IRNG stable = input.getStableRNG();
 		final MKind prisonerKind = table.get(stable);
-		final HMonstersFactory mf = HMonstersFactory.get();
-		final IAnimate prisoner = mf.create(Team.PLAYER_ALLIES, prisonerKind, AIState.WANDERING);
+		final HMonstersFactory hatchery = input.getMonstersFactory();
+		final IAnimate prisoner = hatchery.create(Team.PLAYER_ALLIES, prisonerKind, AIState.WANDERING);
 
 		final ILevelAddService<I, ?> addService = level.getAddService();
 		/* First modification takes place here, if 'placed' is true */
