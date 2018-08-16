@@ -25,6 +25,8 @@ public interface IRunics extends Serializable {
 	 */
 	public EnumMap<RunicKind, IRunic> getRunics();
 
+	public IRunics add(EnumMultiset<RunicKind> runics);
+
 	public IRunics addRunics(IRunics others);
 
 	/**
@@ -38,8 +40,8 @@ public interface IRunics extends Serializable {
 	/**
 	 * @param r
 	 * @return A variant of {@code this} where the runic with kind
-	 *         {@code r.getRunicKind()} has been replaced by {@code r}; or set
-	 *         if there is no such runic.
+	 *         {@code r.getRunicKind()} has been replaced by {@code r}; or set if
+	 *         there is no such runic.
 	 */
 	public IRunics replaceRunicByKind(IRunic r);
 
@@ -99,8 +101,8 @@ public interface IRunics extends Serializable {
 
 		/**
 		 * @param runics
-		 *            A list of runics, that can contain twice the same runic
-		 *            kind (in which case the runics are summed).
+		 *            A list of runics, that can contain twice the same runic kind (in
+		 *            which case the runics are summed).
 		 */
 		public Impl(Collection<? extends IRunic> runics) {
 			this.runics = new EnumMap<RunicKind, IRunic>(RunicKind.class);
@@ -166,6 +168,22 @@ public interface IRunics extends Serializable {
 		@Override
 		public EnumMap<RunicKind, IRunic> getRunics() {
 			return runics;
+		}
+
+		@Override
+		public IRunics add(EnumMultiset<RunicKind> other) {
+			if (other == null || other.isEmpty())
+				return this;
+
+			final EnumMap<RunicKind, IRunic> novel = new EnumMap<RunicKind, IRunic>(RunicKind.class);
+
+			for (RunicKind r : RunicKind.values()) {
+				final int level = getLevel(r) + other.count(r);
+				if (level != 0)
+					novel.put(r, new IRunic.Impl(level, r));
+			}
+
+			return new Impl(novel);
 		}
 
 		@Override
@@ -319,7 +337,7 @@ public interface IRunics extends Serializable {
 		@Override
 		public IRunics deepClone() {
 			if (runics == null)
-				return new IRunics.Impl(Collections.<IRunic> emptyList());
+				return new IRunics.Impl(Collections.<IRunic>emptyList());
 			final EnumMap<RunicKind, IRunic> clone = new EnumMap<RunicKind, IRunic>(RunicKind.class);
 			for (RunicKind rk : RunicKind.values()) {
 				final IRunic runic = runics.get(rk);

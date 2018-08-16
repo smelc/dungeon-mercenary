@@ -7,7 +7,7 @@ import com.hgames.core.item.IRunic.RunicKind;
 import com.hgames.core.item.IRunic.SlayingKind;
 import com.hgames.core.item.Item;
 import com.hgames.core.item.armor.Armor.ArmorKind;
-import com.hgames.core.item.armor.ArmorImpl;
+import com.hgames.core.item.foundry.Foundry;
 import com.hgames.core.item.ring.RingImpl;
 import com.hgames.core.item.ring.RingKind;
 import com.hgames.core.item.shield.Shield;
@@ -15,7 +15,6 @@ import com.hgames.core.item.shield.Shield.ShieldKind;
 import com.hgames.core.item.shield.ShieldImpl;
 import com.hgames.core.item.spell.Spell.SpellKind;
 import com.hgames.core.item.spell.SpellImpl;
-import com.hgames.core.item.weapon.Foundry;
 import com.hgames.core.item.weapon.Weapon;
 import com.hgames.core.item.weapon.Weapon.WeaponKind;
 
@@ -53,7 +52,7 @@ public enum Class {
 			return;
 		case OPTIMIST:
 			acc.add(foundry.getWeapon(WeaponKind.DAGGER, true));
-			acc.add(new ArmorImpl(ArmorKind.LEATHER, null, false));
+			acc.add(foundry.getArmor(ArmorKind.LEATHER, true));
 			return;
 		case ELEMENTS_CONJUROR:
 			TOURIST.addItems(foundry, acc);
@@ -82,7 +81,7 @@ public enum Class {
 		case KNIGHT:
 			acc.add(foundry.getWeapon(WeaponKind.SWORD, true));
 			// As in Inventories.getKnighInventory()
-			acc.add(new ArmorImpl(ArmorKind.BANDED_MAIL, null, false));
+			acc.add(foundry.getArmor(ArmorKind.CHAIN_MAIL, true));
 			acc.add(new RingImpl(RingKind.TOUGHNESS, 1, false));
 			return;
 		case UNDEAD_COMMANDER:
@@ -102,7 +101,7 @@ public enum Class {
 			return;
 		case PALADIN:
 			acc.add(foundry.getWeapon(WeaponKind.SWORD, true));
-			acc.add(new ArmorImpl(ArmorKind.LEATHER, null, false));
+			acc.add(foundry.getArmor(ArmorKind.LEATHER, true));
 			final Shield shield = new ShieldImpl(ShieldKind.MIDDLE_WOOD_SHIELD, null, false);
 			acc.add(shield.addToRunicKindLevel(RunicKind.PARALYSIS, 3));
 			return;
@@ -117,7 +116,7 @@ public enum Class {
 		case SOUTHERN_KNIGHT:
 			acc.add(foundry.getWeapon(WeaponKind.FALCHION, true));
 			// As in Inventories.getKnighInventory()
-			acc.add(new ArmorImpl(ArmorKind.BANDED_MAIL, null, false));
+			acc.add(foundry.getArmor(ArmorKind.CHAIN_MAIL, true));
 			acc.add(new RingImpl(RingKind.TOUGHNESS, 1, false));
 			return;
 		case TOURIST:

@@ -7,10 +7,10 @@ import com.hgames.core.item.IRunic.RunicKind;
 import com.hgames.core.item.armor.Armor.ArmorKind;
 import com.hgames.core.item.armor.ArmorImpl;
 import com.hgames.core.item.bomb.Bomb.BombKind;
+import com.hgames.core.item.foundry.BrogueLikeWeapons;
 import com.hgames.core.item.potion.Potion;
 import com.hgames.core.item.ring.RingImpl;
 import com.hgames.core.item.ring.RingKind;
-import com.hgames.core.item.weapon.BrogueLikeWeapons;
 import com.hgames.core.item.weapon.Dices;
 import com.hgames.core.item.weapon.IDamage;
 import com.hgames.core.item.weapon.Weapon;
@@ -174,7 +174,7 @@ public class BrogueLikeInventories {
 	private static IInventory buildChaosDwarfInventory() {
 		final InventoryBuilder inventory = InventoryBuilder.create();
 		inventory.addWeapon(BrogueLikeWeapons.getFreshClone(WeaponKind.MUSKET));
-		inventory.addArmor(ArmorImpl.create(ArmorKind.BANDED_MAIL));
+		inventory.addArmor(ArmorImpl.create(ArmorKind.CHAIN_MAIL, null));
 		return inventory.buildSimpleTight();
 	}
 
@@ -262,7 +262,7 @@ public class BrogueLikeInventories {
 			break;
 		}
 		// As in Class.{*_KNIGHT}
-		inventory.addArmor(ArmorImpl.create(ArmorKind.BANDED_MAIL));
+		inventory.addArmor(ArmorImpl.create(ArmorKind.CHAIN_MAIL, null));
 		inventory.addRing(new RingImpl(RingKind.TOUGHNESS, 1, false));
 		inventory.addPotion(Potion.HEALTH);
 		return inventory.buildSimpleTight();
@@ -272,7 +272,7 @@ public class BrogueLikeInventories {
 		final InventoryBuilder inventory = InventoryBuilder.create();
 		inventory.addWeapon(WeaponImpl.create(WeaponKind.MONSTER_ONLY, SMALL_SPIDER_IWD));
 		inventory.addWeapon(WeaponImpl.create(WeaponKind.MONSTER_ONLY, SMALL_SPIDER_IWD));
-		inventory.addArmor(ArmorImpl.create(ArmorKind.LEATHER));
+		inventory.addArmor(ArmorImpl.create(ArmorKind.LEATHER, null));
 		inventory.addPotion(Potion.FURY);
 		return inventory.buildSimpleTight();
 	}

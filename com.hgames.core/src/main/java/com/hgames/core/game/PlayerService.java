@@ -8,7 +8,7 @@ import java.util.Map;
 import com.hgames.core.Global;
 import com.hgames.core.IRace;
 import com.hgames.core.gridelement.IAnimate;
-import com.hgames.core.item.weapon.Foundry;
+import com.hgames.core.item.foundry.Foundry;
 import com.hgames.core.player.PlayerInput;
 import com.hgames.core.player.PlayerState;
 import com.hgames.core.player.Players;

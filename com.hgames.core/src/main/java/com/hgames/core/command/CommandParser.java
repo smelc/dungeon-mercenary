@@ -9,9 +9,9 @@ import com.hgames.core.item.IRunics;
 import com.hgames.core.item.Item;
 import com.hgames.core.item.ItemWithRunics;
 import com.hgames.core.item.armor.Armor.ArmorKind;
-import com.hgames.core.item.armor.ArmorImpl;
 import com.hgames.core.item.bomb.Bomb;
 import com.hgames.core.item.bomb.Bomb.BombKind;
+import com.hgames.core.item.foundry.Foundry;
 import com.hgames.core.item.potion.Potion;
 import com.hgames.core.item.ring.RingImpl;
 import com.hgames.core.item.ring.RingKind;
@@ -19,7 +19,6 @@ import com.hgames.core.item.shield.Shield.ShieldKind;
 import com.hgames.core.item.shield.ShieldImpl;
 import com.hgames.core.item.spell.Spell.SpellKind;
 import com.hgames.core.item.spell.SpellImpl;
-import com.hgames.core.item.weapon.Foundry;
 import com.hgames.core.item.weapon.Weapon;
 import com.hgames.core.item.weapon.Weapon.WeaponKind;
 import com.hgames.core.messages.IMessages;
@@ -155,7 +154,7 @@ public class CommandParser {
 
 				@Override
 				protected Item buildItem(ArmorKind k, int boost) {
-					ItemWithRunics result = new ArmorImpl(k, null, false);
+					ItemWithRunics result = foundry.getArmor(k, true);
 					if (0 < boost)
 						result = result.addToRunicKindLevel(RunicKind.VANILLA, boost);
 					return result;

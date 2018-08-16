@@ -305,16 +305,17 @@ public class TileMachine implements ITileMachine {
 
 	private static Tile getArmorTile(Armor armor) {
 		switch (armor.getArmorKind()) {
-		case BANDED_MAIL:
-			return Tile.ARMOR_BANDED_MAIL;
 		case CHAIN_MAIL:
 			return Tile.ARMOR_CHAIN_MAIL;
 		case LEATHER:
 			return Tile.ARMOR_LEATHER;
-		case PLATE:
-			return Tile.ARMOR_PLATE;
-		case SPLINT_MAIL:
-			return Tile.ARMOR_SPLINT_MAIL;
+		case MONSTER_ONLY:
+			Global.errLog(Tags.RENDER, "Tile of monsters' armor should not be requested");
+			return Tile.ARMOR_LEATHER;
+		case PLATE_ARMOR:
+			return Tile.ARMOR_PLATE_ARMOR;
+		case HAUBERK:
+			return Tile.ARMOR_HAUBERK;
 		case STUDDED_LEATHER:
 			return Tile.ARMOR_STUDDED_LEATHER;
 		}

@@ -4,8 +4,8 @@ import java.util.Collection;
 import java.util.List;
 
 import com.hgames.core.Global;
-import com.hgames.core.item.weapon.Foundry;
-import com.hgames.core.item.weapon.SilLikeFoundry;
+import com.hgames.core.item.foundry.Foundry;
+import com.hgames.core.item.foundry.SilLikeFoundry;
 import com.hgames.lib.collection.list.Lists;
 import com.hgames.rhogue.level.ILevelIdentifier;
 import com.hgames.rhogue.title.SkeletalTitle;

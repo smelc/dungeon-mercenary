@@ -943,11 +943,12 @@ public final class BriefMessages implements IMessages {
 	@Override
 	public String presentArmorKind(ArmorKind akind) {
 		switch (akind) {
-		case BANDED_MAIL:
+		case MONSTER_ONLY:
+			return "monster's armor (this text should not be visible)";
 		case CHAIN_MAIL:
 		case LEATHER:
-		case PLATE:
-		case SPLINT_MAIL:
+		case PLATE_ARMOR:
+		case HAUBERK:
 		case STUDDED_LEATHER:
 			return bundle.get("armor_" + akind.name());
 		}

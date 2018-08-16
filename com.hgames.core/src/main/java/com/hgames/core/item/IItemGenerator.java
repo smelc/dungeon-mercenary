@@ -12,9 +12,9 @@ import com.hgames.core.item.IRunic.RunicKind;
 import com.hgames.core.item.Item.ItemCategory;
 import com.hgames.core.item.Item.ItemKind;
 import com.hgames.core.item.armor.Armor;
-import com.hgames.core.item.armor.ArmorImpl;
 import com.hgames.core.item.bomb.Bomb;
 import com.hgames.core.item.bomb.Bomb.BombKind;
+import com.hgames.core.item.foundry.Foundry;
 import com.hgames.core.item.potion.Potion;
 import com.hgames.core.item.ring.Ring;
 import com.hgames.core.item.ring.RingImpl;
@@ -25,7 +25,6 @@ import com.hgames.core.item.shield.ShieldImpl;
 import com.hgames.core.item.spell.Spell;
 import com.hgames.core.item.spell.Spell.SpellKind;
 import com.hgames.core.item.spell.SpellImpl;
-import com.hgames.core.item.weapon.Foundry;
 import com.hgames.core.item.weapon.Weapon;
 import com.hgames.core.title.HTitle;
 import com.hgames.lib.Arrays;
@@ -332,7 +331,10 @@ public interface IItemGenerator<I extends ILevelIdentifier> extends Serializable
 		private Armor getArmorInCategory(IRNG stable, ItemCategory category) {
 			final Armor.ArmorKind ak = stable.getRandomElement(Armor.ArmorKind.getAll(category));
 			final EnumMultiset<RunicKind> runics = getRunics0(stable, ak.getRunicsLikeliness());
-			return new ArmorImpl(ak, IRunics.Impl.of(runics), false);
+			Armor result = foundry.getArmor(ak, true);
+			if (runics != null && !runics.isEmpty())
+				result = result.addRunics(runics);
+			return result;
 		}
 
 		private Shield getShieldInCategory(IRNG stable, ItemCategory category) {

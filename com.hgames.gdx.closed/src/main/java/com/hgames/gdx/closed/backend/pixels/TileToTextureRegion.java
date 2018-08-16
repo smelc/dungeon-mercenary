@@ -125,8 +125,8 @@ public class TileToTextureRegion {
 		case ARMOR_BANDED_MAIL:
 		case ARMOR_CHAIN_MAIL:
 		case ARMOR_LEATHER:
-		case ARMOR_PLATE:
-		case ARMOR_SPLINT_MAIL:
+		case ARMOR_PLATE_ARMOR:
+		case ARMOR_HAUBERK:
 		case ARMOR_STUDDED_LEATHER:
 		case BALL_RED:
 		case BARREL:

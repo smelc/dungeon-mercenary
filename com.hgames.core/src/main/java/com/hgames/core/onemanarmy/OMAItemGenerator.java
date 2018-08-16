@@ -6,7 +6,7 @@ import java.util.List;
 import com.hgames.core.item.IItemGenerator;
 import com.hgames.core.item.Item;
 import com.hgames.core.item.Item.ItemKind;
-import com.hgames.core.item.weapon.Foundry;
+import com.hgames.core.item.foundry.Foundry;
 import com.hgames.core.title.HTitle;
 import com.hgames.core.title.OMATitle.OneManArmyLevelIdentifier;
 

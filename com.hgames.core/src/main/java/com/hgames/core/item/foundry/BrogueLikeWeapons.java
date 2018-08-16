@@ -1,9 +1,13 @@
-package com.hgames.core.item.weapon;
+package com.hgames.core.item.foundry;
 
 import com.hgames.core.Global;
 import com.hgames.core.Utils;
 import com.hgames.core.item.IRunic.RunicKind;
+import com.hgames.core.item.weapon.Dices;
+import com.hgames.core.item.weapon.IDamage;
+import com.hgames.core.item.weapon.Weapon;
 import com.hgames.core.item.weapon.Weapon.WeaponKind;
+import com.hgames.core.item.weapon.WeaponImpl;
 import com.hgames.rhogue.Tags;
 
 /**

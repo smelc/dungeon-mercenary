@@ -1,6 +1,6 @@
 package com.hgames.core.title;
 
-import com.hgames.core.item.weapon.Foundry;
+import com.hgames.core.item.foundry.Foundry;
 import com.hgames.core.monster.HMonstersFactory;
 import com.hgames.core.ui.OryxTheme;
 import com.hgames.rhogue.level.ILevelIdentifier;

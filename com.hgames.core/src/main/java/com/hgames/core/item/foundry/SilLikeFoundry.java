@@ -1,4 +1,4 @@
-package com.hgames.core.item.weapon;
+package com.hgames.core.item.foundry;
 
 import java.util.Collections;
 import java.util.EnumMap;
@@ -7,7 +7,14 @@ import java.util.Map;
 
 import com.hgames.core.Utils;
 import com.hgames.core.item.Item.ItemCategory;
+import com.hgames.core.item.armor.Armor;
+import com.hgames.core.item.armor.Armor.ArmorKind;
+import com.hgames.core.item.armor.ArmorImpl;
+import com.hgames.core.item.weapon.Dices;
+import com.hgames.core.item.weapon.IDamage;
+import com.hgames.core.item.weapon.Weapon;
 import com.hgames.core.item.weapon.Weapon.WeaponKind;
+import com.hgames.core.item.weapon.WeaponImpl;
 import com.hgames.lib.Exceptions;
 import com.hgames.lib.collection.list.Lists;
 
@@ -18,6 +25,7 @@ import squidpony.squidmath.IRNG;
  */
 public class SilLikeFoundry implements Foundry {
 
+	private final Map<ArmorKind, Armor> kind2Armor;
 	private final Map<WeaponKind, Weapon> kind2Weapon;
 
 	/** Weapons that characters can wield. */
@@ -30,6 +38,7 @@ public class SilLikeFoundry implements Foundry {
 	public SilLikeFoundry() {
 		this.kind2Weapon = new EnumMap<WeaponKind, Weapon>(WeaponKind.class);
 		this.allPlayerWieldableWeapons = createPlayerWieldableWeapons();
+		this.kind2Armor = createPlayerArmors();
 
 		this.allPlayersLightWeapons = getPlayerWeaponsByCategory(this.allPlayerWieldableWeapons, ItemCategory.LIGHT);
 		this.allPlayersMiddleWeapons = getPlayerWeaponsByCategory(this.allPlayerWieldableWeapons, ItemCategory.MIDDLE);
@@ -39,6 +48,12 @@ public class SilLikeFoundry implements Foundry {
 			if (wkind != WeaponKind.MONSTER_ONLY)
 				kind2Weapon.put(wkind, new WeaponImpl(wkind, getDamage(wkind), 0, null, false));
 		}
+	}
+
+	@Override
+	public Armor getArmor(ArmorKind kind, boolean clone) {
+		final Armor result = kind2Armor.get(kind);
+		return clone ? result.deepClone() : result;
 	}
 
 	/**
@@ -83,6 +98,36 @@ public class SilLikeFoundry implements Foundry {
 			final WeaponKind wkind = all.get(i);
 			if (wkind.getCategory() == category)
 				result.add(wkind);
+		}
+		return result;
+	}
+
+	private static EnumMap<ArmorKind, Armor> createPlayerArmors() {
+		final EnumMap<ArmorKind, Armor> result = new EnumMap<ArmorKind, Armor>(ArmorKind.class);
+		for (ArmorKind kind : ArmorKind.values()) {
+			IDamage reduction = null;
+			switch (kind) {
+			case MONSTER_ONLY:
+				continue;
+			case CHAIN_MAIL:
+				reduction = new Dices(0, 4, 2);
+				break;
+			case HAUBERK:
+				reduction = new Dices(0, 5, 2);
+				break;
+			case LEATHER:
+				reduction = new Dices(0, 4, 1);
+				break;
+			case PLATE_ARMOR:
+				reduction = new Dices(0, 6, 2);
+				break;
+			case STUDDED_LEATHER:
+				reduction = new Dices(0, 6, 1);
+				break;
+			}
+			if (reduction == null)
+				throw Exceptions.newUnmatchedISE(kind);
+			result.put(kind, ArmorImpl.create(kind, reduction));
 		}
 		return result;
 	}

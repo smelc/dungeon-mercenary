@@ -1126,18 +1126,18 @@ public final class EnglishMessages extends MessagesSkeleton {
 
 	public String en_presentArmorKind(Armor.ArmorKind akind) {
 		switch (akind) {
-		case BANDED_MAIL:
-			return "banded mail";
 		case CHAIN_MAIL:
 			return "chain mail";
+		case HAUBERK:
+			return "hauberk";
+		case MONSTER_ONLY:
+			return "monster's armor (this text should not be visible)";
 		case LEATHER:
 			return "leather armor";
-		case PLATE:
+		case PLATE_ARMOR:
 			return "plate armor";
 		case STUDDED_LEATHER:
 			return "studded leather armor";
-		case SPLINT_MAIL:
-			return "splint mail";
 		}
 		throw Utils.newUnmatchedISE(akind);
 	}

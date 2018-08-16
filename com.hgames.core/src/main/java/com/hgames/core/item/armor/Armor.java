@@ -3,15 +3,19 @@ package com.hgames.core.item.armor;
 import java.util.ArrayList;
 import java.util.List;
 
+import com.hgames.core.Global;
 import com.hgames.core.Utils;
-import com.hgames.core.attack.IAttackSolver;
 import com.hgames.core.item.ArmorOrShield;
 import com.hgames.core.item.CurseAffectedAction;
+import com.hgames.core.item.IRunic.RunicKind;
 import com.hgames.core.item.Item;
 import com.hgames.core.item.ItemAction;
 import com.hgames.core.item.ItemWithRunics;
+import com.hgames.core.item.weapon.IDamage;
 import com.hgames.core.ui.CommonMenuAction;
 import com.hgames.lib.Exceptions;
+import com.hgames.lib.collection.multiset.EnumMultiset;
+import com.hgames.rhogue.Tags;
 
 import squidpony.squidmath.IRNG;
 
@@ -20,10 +24,16 @@ import squidpony.squidmath.IRNG;
  */
 public interface Armor extends Item, ItemWithRunics, ArmorOrShield {
 
+	public Armor addRunics(EnumMultiset<RunicKind> runics);
+
 	public ArmorKind getArmorKind();
 
+	public IDamage getDamageReduction();
+
+	@Deprecated
 	public int getMinDamageReduction(boolean includeVanilla);
 
+	@Deprecated
 	public int getMaxDamageReduction(boolean includeVanilla);
 
 	public int getVanillaBoostDamagaReductionContrib();
@@ -36,94 +46,72 @@ public interface Armor extends Item, ItemWithRunics, ArmorOrShield {
 	 */
 	public static enum ArmorKind {
 		// Do not rename members, they are used in i18n
-		BANDED_MAIL, CHAIN_MAIL, LEATHER, PLATE, STUDDED_LEATHER, SPLINT_MAIL;
+		CHAIN_MAIL, HAUBERK, LEATHER, MONSTER_ONLY, PLATE_ARMOR, STUDDED_LEATHER;
 
 		public boolean canBurn() {
 			switch (this) {
-			case BANDED_MAIL:
 			case CHAIN_MAIL:
 			case LEATHER:
-			case PLATE:
-			case SPLINT_MAIL:
+			case MONSTER_ONLY:
 			case STUDDED_LEATHER:
+			case HAUBERK:
+			case PLATE_ARMOR:
 				return false;
 			}
 			throw Exceptions.newUnmatchedISE(this);
 		}
 
-		/** @return The defense that this kind of armor provides. */
-		/*
-		 * If this method is changed, beware that other methods in this class depend on
-		 * it.
-		 */
-		public int getDefense() {
+		public int getEvasionMalus() {
 			switch (this) {
-			case BANDED_MAIL:
-				return 7;
 			case CHAIN_MAIL:
-				return 5;
-			case LEATHER:
 				return 3;
-			case PLATE:
-				return 11;
-			case STUDDED_LEATHER:
+			case HAUBERK:
 				return 4;
-			case SPLINT_MAIL:
-				return 9;
-			}
-			throw Utils.newUnmatchedISE(this);
-		}
-
-		public int getMinDamageReduction() {
-			switch (this) {
-			case CHAIN_MAIL:
-			case BANDED_MAIL:
-			case SPLINT_MAIL:
-				return 3;
-			case LEATHER:
-			case STUDDED_LEATHER:
-				return 1;
-			case PLATE:
-				return 5;
-			}
-			throw Utils.newUnmatchedISE(this);
-		}
-
-		public int getMaxDamageReduction() {
-			switch (this) {
 			case LEATHER:
 				return 1;
+			case MONSTER_ONLY:
+				Global.errLog(Tags.GAME, "Evasion malus of monsters' armor should not be requested");
+				return 0;
+			case PLATE_ARMOR:
+				return 4;
 			case STUDDED_LEATHER:
 				return 2;
-			case CHAIN_MAIL:
-				return 4;
-			case BANDED_MAIL:
-				return 5;
-			case SPLINT_MAIL:
-				return 6;
-			case PLATE:
-				return 8;
 			}
-			throw Utils.newUnmatchedISE(this);
+			throw Exceptions.newUnmatchedISE(this);
 		}
 
 		public ItemCategory getItemCategory() {
-			final int defense = getDefense();
-			if (defense <= 5)
+			switch (this) {
+			case MONSTER_ONLY:
+				Global.errLog(Tags.GAME, "Category of armor of monsters should not be requested");
+				//$FALL-THROUGH$
+			case LEATHER:
+			case STUDDED_LEATHER:
 				return ItemCategory.LIGHT;
-			else if (defense <= 9)
+			case CHAIN_MAIL:
 				return ItemCategory.MIDDLE;
-			else
+			case HAUBERK:
+			case PLATE_ARMOR:
 				return ItemCategory.HEAVY;
+			}
+			throw Exceptions.newUnmatchedISE(this);
 		}
 
 		public int getRunicsLikeliness() {
-			/* Plate has the smallest chance to be runic: 12% chance */
-			final int result = 100 - (getDefense() * 8);
-			assert result <= 100;
-			assert 0 <= result;
-			/* defense */
-			return Math.max(0, result);
+			switch (this) {
+			case MONSTER_ONLY:
+				return 0;
+			case CHAIN_MAIL:
+				return 30;
+			case HAUBERK:
+				return 15;
+			case LEATHER:
+			case STUDDED_LEATHER:
+				return 50;
+			case PLATE_ARMOR:
+				return 5;
+			}
+			throw Exceptions.newUnmatchedISE(this);
 		}
 
 		public Armor.ArmorKind getRandom(IRNG rng, ItemCategory category) {
@@ -132,37 +120,16 @@ public interface Armor extends Item, ItemWithRunics, ArmorOrShield {
 
 		public boolean isMetallic() {
 			switch (this) {
-			case BANDED_MAIL:
 			case CHAIN_MAIL:
-			case PLATE:
-			case SPLINT_MAIL:
+			case HAUBERK:
+			case PLATE_ARMOR:
 				return true;
 			case LEATHER:
+			case MONSTER_ONLY:
 			case STUDDED_LEATHER:
 				return false;
 			}
 			throw Utils.newUnmatchedISE(this);
-		}
-
-		public int getEvasionMalus() {
-			if (IAttackSolver.Skeleton.ARMOR_DECREASES_HIT_PROBABILITY.booleanValue()) {
-				return 0;
-			} else {
-				switch (this) {
-				case LEATHER:
-				case STUDDED_LEATHER:
-					assert !isMetallic();
-					return 0;
-				case CHAIN_MAIL:
-					return 10;
-				case BANDED_MAIL:
-				case SPLINT_MAIL:
-					return 20;
-				case PLATE:
-					return 30;
-				}
-				throw Utils.newUnmatchedISE(this);
-			}
 		}
 
 		public static List<Armor.ArmorKind> getAll(ItemCategory category) {

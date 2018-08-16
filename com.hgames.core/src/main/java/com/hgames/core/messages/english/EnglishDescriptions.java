@@ -586,20 +586,19 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 		buf.append(kind, POSITIVE);
 		buf.append(" ", null);
 		switch (ak) {
-		case BANDED_MAIL:
 		case CHAIN_MAIL:
 			buf.append("provides some protection", null);
 			break;
 		case LEATHER:
 			buf.append("provides very basic protection", null);
 			break;
-		case PLATE:
+		case PLATE_ARMOR:
 			buf.append("provides excellent protection", null);
 			break;
 		case STUDDED_LEATHER:
 			buf.append("provides basic protection", null);
 			break;
-		case SPLINT_MAIL:
+		case HAUBERK:
 			buf.append("provides good protection", null);
 			break;
 		}

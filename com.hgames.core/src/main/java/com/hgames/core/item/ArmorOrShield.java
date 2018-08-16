@@ -14,12 +14,14 @@ public interface ArmorOrShield extends ItemWithRunics {
 	 * @return The defense that this armor/shield provides. This does NOT
 	 *         include the effect of the vanilla runic.
 	 */
+	@Deprecated
 	public int getDefense();
 
 	/**
 	 * @return The defense that this armor/shield provides, including the
 	 *         vanilla runic. At least 0 (despite negative enchantments).
 	 */
+	@Deprecated
 	public int getTotalDefense();
 
 }
