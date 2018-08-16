@@ -11,7 +11,7 @@ import com.hgames.core.SerifFontUser;
 import com.hgames.core.color.HColorCenter;
 import com.hgames.core.game.Game;
 import com.hgames.core.item.ItemWithRunics;
-import com.hgames.core.item.weapon.IWeaponDamage;
+import com.hgames.core.item.weapon.IDamage;
 import com.hgames.core.item.weapon.Weapon;
 import com.hgames.core.messages.IDescriptions;
 import com.hgames.core.messages.IMessages;
@@ -152,7 +152,7 @@ public class ItemDescriptionPanel<I extends ItemWithRunics> extends Table implem
 			final HColorCenter<Color> hcc = game.getColorCenter();
 
 			add(newLabel(sty, msgs.damage(true))).align(Align.left).padRight(10);
-			final IWeaponDamage damage = item.getDamage();
+			final IDamage damage = item.getDamage();
 			final IColoredString<Color> text = IColoredString.Impl.create();
 			{
 				final StringBuilder dices = new StringBuilder();

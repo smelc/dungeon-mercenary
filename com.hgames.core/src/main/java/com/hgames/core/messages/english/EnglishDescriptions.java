@@ -45,7 +45,7 @@ import com.hgames.core.item.shield.Shield.ShieldKind;
 import com.hgames.core.item.spell.Spell;
 import com.hgames.core.item.spell.Spell.SpellKind;
 import com.hgames.core.item.spell.SpellColorClient;
-import com.hgames.core.item.weapon.IWeaponDamage;
+import com.hgames.core.item.weapon.IDamage;
 import com.hgames.core.item.weapon.Weapon;
 import com.hgames.core.item.weapon.Weapon.RangedWeaponKind;
 import com.hgames.core.item.weapon.Weapon.SpecialAttackKind;
@@ -1660,7 +1660,7 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 		buf.append("the " + (attack ? "adversary" : "attacker") + " is ", null);
 		buf.append("hit by a lightning", POSITIVE);
 		buf.append(" that deals ", null);
-		IWeaponDamage iwd = LightningSolver.getLightningDamage(level);
+		IDamage iwd = LightningSolver.getLightningDamage(level);
 		describeDamage(buf, iwd.getMin(), iwd.getMax());
 		if (1 < level) {
 			buf.append(" and propagates to at most ", null);
@@ -1867,7 +1867,7 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 		buf.append('%', DAMAGE);
 	}
 
-	private void addRingLessRange(IColoredString<IColor> buf, IWeaponDamage iwd) {
+	private void addRingLessRange(IColoredString<IColor> buf, IDamage iwd) {
 		final int min = iwd.getMin();
 		final int max = iwd.getMax();
 		if (max < min)

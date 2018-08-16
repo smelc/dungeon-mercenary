@@ -53,7 +53,7 @@ import com.hgames.core.item.spell.Spell;
 import com.hgames.core.item.spell.Spell.BeamSpellKind;
 import com.hgames.core.item.spell.Spell.SpellKind;
 import com.hgames.core.item.spell.SpellColorClient;
-import com.hgames.core.item.weapon.IWeaponDamage;
+import com.hgames.core.item.weapon.IDamage;
 import com.hgames.core.level.BarrelKind;
 import com.hgames.core.level.ILevelAddService;
 import com.hgames.core.level.ILevelFovService;
@@ -1109,7 +1109,7 @@ public class SpellSolver<I extends ILevelIdentifier, T> extends IAttackSolver.Sk
 			return false;
 		}
 		final /* @Nullable */ Level<?, ?> level = animate.getLevel();
-		final IWeaponDamage dmg = LightningSolver.getLightningDamage(spell.getEffectiveLevel());
+		final IDamage dmg = LightningSolver.getLightningDamage(spell.getEffectiveLevel());
 		doDamages(attacker, animate, dmg.deal(game.getStableRNG()), false);
 		final boolean dies = animate.isDead();
 		if (level != null && level.getFovService().visibleByPlayersFOV(animate.toCoord()))

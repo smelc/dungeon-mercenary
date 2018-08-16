@@ -16,11 +16,11 @@ public class WeaponImpl extends Item.SkeletonWithRunics implements Weapon {
 
 	protected final WeaponKind wk;
 	protected final int parry;
-	protected final IWeaponDamage iwd;
+	protected final IDamage iwd;
 
 	private static final long serialVersionUID = 6257000317314851659L;
 
-	public WeaponImpl(Weapon.WeaponKind wk, IWeaponDamage iwd, int parry, /* @Nullable */ IRunics runics,
+	public WeaponImpl(Weapon.WeaponKind wk, IDamage iwd, int parry, /* @Nullable */ IRunics runics,
 			boolean isCursed) {
 		super(runics, isCursed);
 		this.wk = wk;
@@ -29,12 +29,12 @@ public class WeaponImpl extends Item.SkeletonWithRunics implements Weapon {
 		this.parry = parry;
 	}
 
-	public static Weapon create(Weapon.WeaponKind wk, IWeaponDamage iwd) {
+	public static Weapon create(Weapon.WeaponKind wk, IDamage iwd) {
 		return new WeaponImpl(wk, iwd, 0, null, false);
 	}
 
 	@Override
-	public IWeaponDamage getDamage() {
+	public IDamage getDamage() {
 		return iwd;
 	}
 

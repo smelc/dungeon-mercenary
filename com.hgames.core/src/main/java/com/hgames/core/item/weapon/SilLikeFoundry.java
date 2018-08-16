@@ -97,7 +97,7 @@ public class SilLikeFoundry implements Foundry {
 		return Collections.unmodifiableList(result);
 	}
 
-	private static IWeaponDamage getDamage(WeaponKind kind) {
+	private static IDamage getDamage(WeaponKind kind) {
 		/* Sil is mostly taken from Sil */
 
 		int evasion = -128;
@@ -188,7 +188,7 @@ public class SilLikeFoundry implements Foundry {
 		if (evasion == -128 || base == -128 || dices == -128 || faces == -128)
 			throw Exceptions.newUnmatchedISE(kind);
 
-		return new IWeaponDamage.Dices(base, faces, dices);
+		return new Dices(base, faces, dices);
 	}
 
 }

@@ -12,7 +12,6 @@ import com.hgames.core.item.bomb.Bomb.BombKind;
 import com.hgames.core.item.inventory.BrogueLikeInventories;
 import com.hgames.core.item.inventory.IInventory;
 import com.hgames.core.item.inventory.InventoryWithParts;
-import com.hgames.core.monster.AI.AIState;
 import com.hgames.core.monster.mkinds.DragonColor;
 import com.hgames.core.monster.mkinds.KnightKind;
 import com.hgames.core.monster.mkinds.SpiderKind;
@@ -22,56 +21,16 @@ import com.hgames.core.team.Team;
 import com.hgames.lib.Exceptions;
 import com.hgames.rhogue.Tags;
 
-import squidpony.squidmath.IRNG;
-
 /**
  * How to build monsters.
  * 
  * @author smelC
  */
 @Deprecated
-public final class BrogueLikeMonstersFactory
-		implements HMonstersFactory, com.hgames.rhogue.generation.monsters.group.IMonstersFactory<MKind, IAnimate> {
+public final class BrogueLikeMonstersFactory extends SkeletalMonstersFactory implements HMonstersFactory {
 
-	private BrogueLikeMonstersFactory() {
-		/* Nothing to do */
-	}
-
-	/**
-	 * Deprecated, because it is bad practice to call this too general method,
-	 * prefer calling a method that takes the team/AI state in parameter.
-	 */
 	@Override
-	@Deprecated
-	public IAnimate create(MKind identifier) {
-		// FIXME CH Handle that some monsters are always sleeping initially.
-		return create(identifier.getDefaultTeam(), identifier, AIState.WANDERING);
-	}
-
-	/** This is the preferred method for building monsters. */
-	@Override
-	public IAnimate create(Team team, MKind mkind, AIState ais) {
-		return create0(team, mkind, ais);
-	}
-
-	/** @return A monster in team {@link Team#MONSTERS}. */
-	@Override
-	public IAnimate createRandomMonster(IRNG stable, AIState state) {
-		final MKind mkind = MKind.getRandomMonster(stable);
-		final IAnimate result = create0(mkind.getDefaultTeam(), mkind, state);
-		assert result.getTeam() == Team.MONSTERS;
-		return result;
-	}
-
-	private IAnimate create0(Team team, MKind mkind, AIState ais) {
-		final IAnimate result = create1(team, mkind, new AI(ais));
-		assert result.getTeam().equals(team);
-		assert result.getMonsterKind().equals(mkind);
-		assert result.getAI().getState().equals(ais);
-		return result;
-	}
-
-	private IAnimate create1(Team team, MKind mkind, AI mas) {
+	protected IAnimate create1(Team team, MKind mkind, AI mas) {
 		switch (mkind) {
 		case PINK_ARCHER:
 			return newPinkArcher(team, mas);

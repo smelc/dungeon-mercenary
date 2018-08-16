@@ -11,7 +11,8 @@ import com.hgames.core.item.potion.Potion;
 import com.hgames.core.item.ring.RingImpl;
 import com.hgames.core.item.ring.RingKind;
 import com.hgames.core.item.weapon.BrogueLikeWeapons;
-import com.hgames.core.item.weapon.IWeaponDamage;
+import com.hgames.core.item.weapon.Dices;
+import com.hgames.core.item.weapon.IDamage;
 import com.hgames.core.item.weapon.Weapon;
 import com.hgames.core.item.weapon.Weapon.WeaponKind;
 import com.hgames.core.item.weapon.WeaponImpl;
@@ -27,11 +28,11 @@ import com.hgames.core.monster.mkinds.KnightKind;
 public class BrogueLikeInventories {
 
 	/* 2+1D6: 3->8 */
-	private static final IWeaponDamage GHOUL_IWD = new IWeaponDamage.Dices(2, 6, 1);
+	private static final IDamage GHOUL_IWD = new Dices(2, 6, 1);
 	/* 1+1D4: 2->5 */
-	private static final IWeaponDamage GOBLIN_IWD = new IWeaponDamage.Dices(1, 4, 1);
+	private static final IDamage GOBLIN_IWD = new Dices(1, 4, 1);
 	/* 6+1D4: 7->10 */
-	private static final IWeaponDamage ORC_IWD = new IWeaponDamage.Dices(6, 4, 1);
+	private static final IDamage ORC_IWD = new Dices(6, 4, 1);
 
 	public static final IInventory CHAOS_DANCER_INVENTORY = newSingleWieldedWeaponInventory(
 			BrogueLikeWeapons.newRunicsLessMonsterNoParryWeapon(ORC_IWD, false));
@@ -54,17 +55,17 @@ public class BrogueLikeInventories {
 
 	/* 1 -> 4 damage */
 	public static final IInventory KOBOLD_INVENTORY = newSingleWieldedWeaponInventory(
-			BrogueLikeWeapons.newRunicsLessMonsterNoParryWeapon(new IWeaponDamage.Dices(0, 4, 1), false));
+			BrogueLikeWeapons.newRunicsLessMonsterNoParryWeapon(new Dices(0, 4, 1), false));
 
 	/* 1 -> 2 damage */
 	public static final IInventory FAIRIES_INVENTORY = newSingleWieldedWeaponInventory(
-			BrogueLikeWeapons.newRunicsLessMonsterNoParryWeapon(new IWeaponDamage.Dices(0, 2, 1), false));
+			BrogueLikeWeapons.newRunicsLessMonsterNoParryWeapon(new Dices(0, 2, 1), false));
 
 	public static final IInventory MASTER_OF_RATS_INVENTORY = newSingleWieldedWeaponInventory(
 			BrogueLikeWeapons.getFreshClone(WeaponKind.BOW));
 
 	/* 9 -> 13 */
-	private static final IWeaponDamage OGRE_IWD = new IWeaponDamage.Dices(8, 5, 1);
+	private static final IDamage OGRE_IWD = new Dices(8, 5, 1);
 
 	/* 9 -> 13 */
 	public static final IInventory OGRE_INVENTORY = newSingleWieldedWeaponInventory(
@@ -83,14 +84,14 @@ public class BrogueLikeInventories {
 
 	/* 1 -> 3 damage */
 	public static final IInventory RAT_INVENTORY = newSingleWieldedWeaponInventory(
-			BrogueLikeWeapons.newRunicsLessMonsterNoParryWeapon(new IWeaponDamage.Dices(0, 3, 1), false));
+			BrogueLikeWeapons.newRunicsLessMonsterNoParryWeapon(new Dices(0, 3, 1), false));
 
 	public static final IInventory SKELETON_INVENTORY = GOBLIN_INVENTORY;
 
 	public static final IInventory SPIDER_EGG_INVENTORY = newEmptyInventory();
 
 	/* 4 -> 7. Mean of goblin and orc */
-	private static final IWeaponDamage SMALL_SPIDER_IWD = new IWeaponDamage.Dices(3, 4, 1);
+	private static final IDamage SMALL_SPIDER_IWD = new Dices(3, 4, 1);
 	public static final IInventory SPIDER_INVENTORY = newSingleWieldedWeaponInventory(
 			BrogueLikeWeapons.newRunicsLessMonsterNoParryWeapon(SMALL_SPIDER_IWD, false));
 	/* 4 -> 7. Mean of goblin and orc */
@@ -110,14 +111,14 @@ public class BrogueLikeInventories {
 			BrogueLikeWeapons.newSingleRunicMonsterNoParryWeapon(ORC_IWD, RunicKind.FORCE, 2, false));
 
 	/* 9+1D6: 10->15. Used for CERBERUS_INVENTORY too */
-	private static final IWeaponDamage TROLL_IWD = new IWeaponDamage.Dices(9, 6, 1);
+	private static final IDamage TROLL_IWD = new Dices(9, 6, 1);
 
 	public static final IInventory CERBERUS_INVENTORY = newTwoWieldedWeaponsInventory(
 			BrogueLikeWeapons.newSingleRunicMonsterNoParryWeapon(TROLL_IWD, RunicKind.FORCE, 4, false),
 			BrogueLikeWeapons.newSingleRunicMonsterNoParryWeapon(TROLL_IWD, RunicKind.FORCE, 4, false));
 
 	/* 24+1D26: 25->50 */
-	private static final IWeaponDamage DRAGON_IWD = new IWeaponDamage.Dices(24, 26, 1);
+	private static final IDamage DRAGON_IWD = new Dices(24, 26, 1);
 
 	/* 10 -> 15 */
 	public static final IInventory TROLL_INVENTORY = newSingleWieldedWeaponInventory(
@@ -131,7 +132,7 @@ public class BrogueLikeInventories {
 	public static final IInventory MUD_GOLEM_INVENTORY = ORC_INVENTORY;
 
 	/* 4->4 */
-	private static final IWeaponDamage WORM_IWD = new IWeaponDamage.Dices(4, 0, 0);
+	private static final IDamage WORM_IWD = new Dices(4, 0, 0);
 	/* 4->4 */
 	public static final IInventory POISON_WORM_INVENTORY = newSingleWieldedWeaponInventory(
 			BrogueLikeWeapons.newRunicsLessMonsterNoParryWeapon(WORM_IWD, false));
@@ -178,7 +179,7 @@ public class BrogueLikeInventories {
 	}
 
 	private static IInventory buildDragonInventory(DragonColor color, boolean baby) {
-		final IWeaponDamage iwd = baby ? ORC_IWD : DRAGON_IWD;
+		final IDamage iwd = baby ? ORC_IWD : DRAGON_IWD;
 		final RunicKind rk = color.toRunic();
 		if (rk == null)
 			return newSingleWieldedWeaponInventory(BrogueLikeWeapons.newRunicsLessMonsterNoParryWeapon(iwd, false));
@@ -249,7 +250,7 @@ public class BrogueLikeInventories {
 
 	public static IInventory getKnightInventory(KnightKind kk) {
 		final InventoryBuilder inventory = InventoryBuilder.create();
-		final IWeaponDamage iwd = BrogueLikeInventories.ORC_IWD;
+		final IDamage iwd = BrogueLikeInventories.ORC_IWD;
 		switch (kk) {
 		case BLUE:
 			Weapon weapon = WeaponImpl.create(WeaponKind.MONSTER_ONLY, iwd);

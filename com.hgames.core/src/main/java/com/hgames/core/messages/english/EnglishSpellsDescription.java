@@ -20,7 +20,7 @@ import com.hgames.core.item.spell.Spell;
 import com.hgames.core.item.spell.Spell.ProjectileSpellKind;
 import com.hgames.core.item.spell.Spell.SpellKind;
 import com.hgames.core.item.spell.SpellColorClient;
-import com.hgames.core.item.weapon.IWeaponDamage;
+import com.hgames.core.item.weapon.IDamage;
 import com.hgames.core.messages.IDescriptions;
 import com.hgames.lib.color.IColor;
 import com.hgames.rhogue.Tags;
@@ -156,8 +156,8 @@ public class EnglishSpellsDescription {
 			}
 			case LIGHTNING: {
 				assert sk.damageVaries();
-				final IWeaponDamage damage = LightningSolver.getLightningDamage(effectiveLevel);
-				final IWeaponDamage nextDamage = LightningSolver.getLightningDamage(effectiveLevel + 1);
+				final IDamage damage = LightningSolver.getLightningDamage(effectiveLevel);
+				final IDamage nextDamage = LightningSolver.getLightningDamage(effectiveLevel + 1);
 				describeRangeDamageBoost(buf, rk, spell, damage, nextDamage, thisOrYour);
 				break;
 			}
@@ -353,14 +353,14 @@ public class EnglishSpellsDescription {
 		addSpellLevel(buf, spell);
 		buf.addText(" spell deals ");
 		final int effectiveLevel = spell.getEffectiveLevel();
-		final IWeaponDamage damage = LightningSolver.getLightningDamage(effectiveLevel);
+		final IDamage damage = LightningSolver.getLightningDamage(effectiveLevel);
 		/* Ring not taken into account: intended */
 		describeDamageRange(buf, damage.getMin(), damage.getMax());
 		buf.addText(".");
 		buf.addEmptyLine();
 		assert spell.getSpellKind().damageVaries();
 		buf.addText("Boosting this spell would make this spell deal from ");
-		final IWeaponDamage nextDamage = LightningSolver.getLightningDamage(effectiveLevel + 1);
+		final IDamage nextDamage = LightningSolver.getLightningDamage(effectiveLevel + 1);
 		buf.addColoredText(String.valueOf(nextDamage.getMin()), DAMAGE);
 		buf.addText(" to ");
 		buf.addColoredText(String.valueOf(nextDamage.getMax()), DAMAGE);
@@ -721,7 +721,7 @@ public class EnglishSpellsDescription {
 	}
 
 	private void describeRangeDamageBoost(ColoredStringList<IColor> buf, RunicKind booster, Spell spell,
-			IWeaponDamage damage, IWeaponDamage nextDamage, boolean thisOrYour) {
+			IDamage damage, IDamage nextDamage, boolean thisOrYour) {
 		final SpellKind sk = spell.getSpellKind();
 		assert sk != null && sk.damageVaries();
 		addBoostPrelude(buf, booster, spell, thisOrYour);

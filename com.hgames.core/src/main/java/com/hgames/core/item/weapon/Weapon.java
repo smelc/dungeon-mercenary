@@ -31,12 +31,12 @@ public interface Weapon extends Item, ItemWithRunics {
 	/**
 	 * Please do not add callers to this method. Prefer using
 	 * {@link #getMinDamage(int)} and {@link #getMaxDamage(int)} instead, to avoid
-	 * depending on {@link IWeaponDamage} and to have the vanilla boost dealt with
+	 * depending on {@link IDamage} and to have the vanilla boost dealt with
 	 * internally.
 	 * 
 	 * @return The damage that this weapon deals, runics excluded.
 	 */
-	public IWeaponDamage getDamage();
+	public IDamage getDamage();
 
 	/**
 	 * @param strength

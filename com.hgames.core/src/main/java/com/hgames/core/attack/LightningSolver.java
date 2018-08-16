@@ -14,7 +14,8 @@ import com.hgames.core.gridelement.IMapCell;
 import com.hgames.core.item.IRunic;
 import com.hgames.core.item.IRunic.RunicKind;
 import com.hgames.core.item.spell.Spell.SpellKind;
-import com.hgames.core.item.weapon.IWeaponDamage;
+import com.hgames.core.item.weapon.Dices;
+import com.hgames.core.item.weapon.IDamage;
 import com.hgames.core.level.Level;
 import com.hgames.core.messages.IMessages;
 import com.hgames.core.pool.HPool;
@@ -156,8 +157,8 @@ public final class LightningSolver<I extends ILevelIdentifier, T> extends Binary
 	 * @param level
 	 * @return The damage that lightning does.
 	 */
-	public static IWeaponDamage getLightningDamage(int level) {
-		return new IWeaponDamage.Dices(1, SpellKind.getDamage(SpellKind.FIREBOLT, level) * 2, 1);
+	public static IDamage getLightningDamage(int level) {
+		return new Dices(1, SpellKind.getDamage(SpellKind.FIREBOLT, level) * 2, 1);
 	}
 
 	/**
