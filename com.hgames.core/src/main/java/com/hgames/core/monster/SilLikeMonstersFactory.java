@@ -14,11 +14,14 @@ import com.hgames.core.item.armor.Armor;
 import com.hgames.core.item.armor.Armor.ArmorKind;
 import com.hgames.core.item.armor.ArmorImpl;
 import com.hgames.core.item.foundry.Foundry;
+import com.hgames.core.item.inventory.IInventory;
+import com.hgames.core.item.inventory.InventoryBuilder;
 import com.hgames.core.item.weapon.Dices;
 import com.hgames.core.item.weapon.IDamage;
 import com.hgames.core.item.weapon.Weapon;
 import com.hgames.core.item.weapon.Weapon.WeaponKind;
 import com.hgames.core.item.weapon.WeaponImpl;
+import com.hgames.core.player.Players;
 import com.hgames.core.team.Team;
 import com.hgames.lib.Exceptions;
 import com.hgames.rhogue.Tags;
@@ -167,6 +170,10 @@ public class SilLikeMonstersFactory extends SkeletalMonstersFactory {
 			race = IRace.SMART_UNDEAD;
 			break;
 		case MASTER_OF_RATS:
+			attack = 4;
+			evasion = 4;
+			health = Players.INITIAL_PLAYER_HEALTH;
+			race = IRace.HUMAN;
 			break;
 		case MUD_GOLEM:
 			break;
@@ -265,7 +272,21 @@ public class SilLikeMonstersFactory extends SkeletalMonstersFactory {
 		if (race == null)
 			throw Exceptions.newUnmatchedISE(mkind);
 
-		return new Animate(race, null, mkind, health, attack, evasion, team, ai, attrs);
+		final Animate result = new Animate(race, null, mkind, health, attack, evasion, team, ai, attrs);
+		final InventoryBuilder ibuilder = new InventoryBuilder();
+		{
+			final Armor armor = kind2Armor.get(mkind);
+			if (armor != null)
+				ibuilder.addArmor(armor);
+		}
+		{
+			final Weapon weapon = kind2Weapon.get(mkind);
+			if (weapon != null)
+				ibuilder.addWeapon(weapon);
+		}
+		final IInventory inventory = ibuilder.buildSimpleTight();
+		result.setInventory(inventory);
+		return result;
 	}
 
 	private void setArmorsAndWeapons(Foundry foundry) {
@@ -375,8 +396,10 @@ public class SilLikeMonstersFactory extends SkeletalMonstersFactory {
 			case YOUNG_VAMPIRE:
 				break;
 			}
-			if (armor == null)
-				throw Exceptions.newUnmatchedISE(mkind);
+			if (armor == null) {
+				Global.errLog(Tags.GAME, "Unmatched monster in " + getClass().getSimpleName() + ": " + mkind);
+				continue;
+			}
 			kind2Armor.put(mkind, ArmorImpl.create(ArmorKind.MONSTER_ONLY, armor));
 			kind2Weapon.put(mkind, weapon);
 		}

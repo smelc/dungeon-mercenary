@@ -1,13 +1,16 @@
 package com.hgames.core.onemanarmy;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.EnumMap;
+import java.util.List;
 
 import com.hgames.core.color.GreyCastleGridColors;
 import com.hgames.core.game.IQuestGenerator;
 import com.hgames.core.generation.SkeletalLevelGenerator;
 import com.hgames.core.gridelement.wall.Altar.AltarKind;
 import com.hgames.core.gridelement.wall.ForgeKind;
+import com.hgames.core.gridelement.wall.Statue;
 import com.hgames.core.item.IItemGenerator;
 import com.hgames.core.level.MapGenerator;
 import com.hgames.core.level.colors.LevelColorsBuilder;
@@ -102,6 +105,12 @@ public final class OMALevelGenerator<T> extends SkeletalLevelGenerator<OneManArm
 	public ArrayList<SpecialRoomCreator<OneManArmyLevelIdentifier, T>> getSpecialRoomCreators(IRNG stable,
 			OneManArmyLevelIdentifier depth) {
 		return null;
+	}
+
+	@Override
+	public List<Statue> getStableStatues(IRNG stable, OneManArmyLevelIdentifier depth) {
+		// There are no sprites for statues in tiny dungeon (MISSING-TILE)
+		return Collections.emptyList();
 	}
 
 	@Override

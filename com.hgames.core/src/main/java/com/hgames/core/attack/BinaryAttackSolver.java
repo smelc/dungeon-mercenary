@@ -20,7 +20,6 @@ import com.hgames.core.item.IRunic.RunicKind;
 import com.hgames.core.item.IRunics;
 import com.hgames.core.item.Item;
 import com.hgames.core.item.ItemWithRunics;
-import com.hgames.core.item.armor.Armor;
 import com.hgames.core.item.inventory.IInventory;
 import com.hgames.core.item.ring.Ring;
 import com.hgames.core.item.ring.RingKind;
@@ -32,7 +31,6 @@ import com.hgames.core.level.Level;
 import com.hgames.core.messages.IMessages;
 import com.hgames.core.monster.MKind;
 import com.hgames.core.move.MoveOption;
-import com.hgames.lib.Exceptions;
 import com.hgames.lib.color.IColor;
 import com.hgames.rhogue.Tags;
 import com.hgames.rhogue.level.ILevelIdentifier;
@@ -63,7 +61,7 @@ public abstract class BinaryAttackSolver<I extends ILevelIdentifier, T> extends 
 	 */
 	public static final int POISONOUS_LEVEL = 3;
 
-	protected static final float[] HIT_BUF = new float[4];
+	private static final Boolean DEBUG = Boolean.TRUE;
 
 	protected BinaryAttackSolver(Game<I, T> game, IAnimate attacker, IAnimate attacked) {
 		super(game, attacker);
@@ -191,49 +189,18 @@ public abstract class BinaryAttackSolver<I extends ILevelIdentifier, T> extends 
 			hits = true;
 		else {
 			final boolean rangedAttack = weapon != null && weapon.getWeaponKind().isRangedWeapon();
-			final float finalHitProbability = getHitProbability(attacker, weapon, first, attacked);
-			final float accuracy = HIT_BUF[0];
-			final float oneParryHitP = HIT_BUF[1];
-			final float twoParryHitP = HIT_BUF[2];
-			final float twoParryNShieldHitP = HIT_BUF[3];
-			final IMessages messages = game.getMessages();
-			if (Global.DEBUG) {
-				if (attacked.isPlayer())
-					Global.infoLog(Tags.GAME,
-							"Probability of the " + messages.presentMonsterKind(attacker.getMonsterKind())
-									+ " to hit you: " + finalHitProbability);
-				else if (attacker.isPlayer())
-					Global.infoLog(Tags.GAME, "Probability of you hitting the "
-							+ messages.presentMonsterKind(attacked.getMonsterKind()) + ": " + finalHitProbability);
-			}
-			final int roll = stable.nextInt(101);
-			hits = roll <= finalHitProbability;
-			if (!hits) {
-				/* Attack doesn't hit, did parry or shield or armor helped ? */
-				if (oneParryHitP < accuracy && oneParryHitP <= roll) {
-					/* Parry of first weapon helped */
-					assert !rangedAttack;
-					if (isAttackedVisible())
-						addInfo(messages.parry(attacked, attacker, attacked.getInventory().getFirstWieldedWeapon()),
-								null);
-				} else if (twoParryHitP < oneParryHitP && twoParryHitP <= roll) {
-					/* Parry of second weapon helped */
-					assert !rangedAttack;
-					if (isAttackedVisible())
-						addInfo(messages.parry(attacked, attacker, attacked.getInventory().getSecondWieldedWeapon()),
-								null);
-				} else if (twoParryNShieldHitP < twoParryHitP && twoParryNShieldHitP <= roll) {
-					/* Shield helped */
-					if (isAnyVisible())
-						addInfo(messages.block(attacked, attacker));
-					handleArmorOrShieldRunics(weapon, false);
-				} else if (finalHitProbability < twoParryNShieldHitP) {
-					/* Armor helped */
-					assert ARMOR_DECREASES_HIT_PROBABILITY.booleanValue();
-					assert roll < twoParryHitP;
-					handleArmorOrShieldRunics(weapon, true);
-				}
-			}
+			final short attack = getAttack(attacker, attacked, weapon, rangedAttack);
+			final short evasion = getEvasion(attacked, rangedAttack);
+
+			final int attackRoll = stable.nextInt(21);
+			final int attackTotal = attackRoll + attack;
+			final int defenseRoll = stable.nextInt(21);
+			final int defenseTotal = defenseRoll + evasion;
+			hits = attackTotal > defenseTotal;
+
+			if (DEBUG.booleanValue())
+				System.out.println((attack + "+" + attackRoll) + " > " + (evasion + "+" + defenseRoll) + ": "
+						+ (hits ? "PASS" : "FAIL"));
 		}
 		return hits;
 	}
@@ -600,6 +567,44 @@ public abstract class BinaryAttackSolver<I extends ILevelIdentifier, T> extends 
 		}
 	}
 
+	public static short getAttack(IAnimate attacker, IAnimate attacked, Weapon weapon, boolean rangedAttack) {
+		short result = attacker.getAttack();
+		if (!rangedAttack && weapon != null) {
+			final RunicKind weakness = attacked.getRace().getWeakness();
+			if (weakness != null)
+				if (weapon.getRunicOfKind(weakness) != null)
+					/* Each slaying level contributes 2 to attack */
+					result += 2;
+		}
+		return result;
+	}
+
+	public static short getEvasion(IAnimate animate, boolean againstRangedAttack) {
+		short evasion = animate.getEvasion();
+		final IInventory inventory = animate.getInventory();
+		if (againstRangedAttack) {
+			/* Shield contributes evasion */
+			final ItemWithRunics secondHand = inventory.getSecondHand();
+			if (secondHand != null && secondHand instanceof Shield) {
+				final Shield shield = (Shield) secondHand;
+				evasion += shield.getShieldKind().getRangedEvasion();
+			}
+		} else {
+			/* Parry contributes evasion */
+			if (inventory != null) {
+				final Weapon weapon1 = inventory.getFirstWieldedWeapon();
+				if (weapon1 != null)
+					evasion += weapon1.getParry();
+				final Weapon weapon2 = inventory.getSecondWieldedWeapon();
+				if (weapon2 != null)
+					evasion += weapon2.getParry();
+			}
+		}
+		if (DEBUG.booleanValue())
+			System.out.println(". Final evasion: " + evasion);
+		return evasion;
+	}
+
 	/**
 	 * @param level
 	 * @param damageDealt
@@ -645,42 +650,6 @@ public abstract class BinaryAttackSolver<I extends ILevelIdentifier, T> extends 
 	}
 
 	/**
-	 * @param defense
-	 * @return A 0 or negative float.
-	 */
-	public static float getHitModifier(int defense) {
-		float diff = 1;
-		for (int i = 0; i < defense; i++)
-			diff *= 0.987;
-		return diff - 1;
-	}
-
-	public static float getHitProbability(IAnimate attacker, Weapon dealer, boolean first, IAnimate attacked) {
-		final boolean ranged = dealer != null && dealer.getWeaponKind().isRangedWeapon();
-		final float accuracy = getAccuracy(attacker, dealer, first, attacked) + getEvasionMalus(attacked);
-		HIT_BUF[0] = accuracy;
-		final float fstParrydMod = ranged ? 0 : getHitModifier(getParryBonus(attacked, true));
-		final float sndParrydMod = ranged ? 0 : getHitModifier(getParryBonus(attacked, false));
-		final float shieldMod = ranged ? -getShieldRangedDefense(attacked)
-				: getHitModifier(getShieldContactDefense(attacked));
-		final float armordMod = (ARMOR_DECREASES_HIT_PROBABILITY.booleanValue() && !ranged)
-				? getHitModifier(getArmorDefense(attacked))
-				: 0;
-		final float oneParryHitP = accuracy * (Math.max(0, 1 + fstParrydMod));
-		HIT_BUF[1] = oneParryHitP;
-		final float twoParryHitP = accuracy * (Math.max(0, 1 + (fstParrydMod + sndParrydMod)));
-		HIT_BUF[2] = twoParryHitP;
-		final float twoParryNShieldHitP = accuracy * (Math.max(0, 1 + (fstParrydMod + sndParrydMod + shieldMod)));
-		HIT_BUF[3] = twoParryNShieldHitP;
-		final float finalHitProbability = accuracy
-				* (Math.max(0, 1 + (fstParrydMod + sndParrydMod + shieldMod + armordMod)));
-		assert finalHitProbability <= twoParryNShieldHitP;
-		assert twoParryNShieldHitP <= twoParryHitP;
-		assert twoParryHitP <= oneParryHitP;
-		return Math.min(100, finalHitProbability);
-	}
-
-	/**
 	 * @param w
 	 * @param level
 	 * @return The additional damages that {@code w} does for each slaying
@@ -689,128 +658,5 @@ public abstract class BinaryAttackSolver<I extends ILevelIdentifier, T> extends 
 	public static int getSlayingDamageIncrease(Weapon w, int level) {
 		/* Each slaying level counts as a +3 vanilla level */
 		return 0 < level ? level * 3 : 0;
-	}
-
-	/**
-	 * @param first
-	 *            Whether it's the first or second weapon
-	 */
-	protected static float getAccuracy(IAnimate hitter, /* @Nullable */Weapon weapon, boolean first,
-			IAnimate attacked) {
-		final int base = hitter.getRace().getAccuracy();
-
-		final int enchant;
-		if (weapon == null)
-			/* Fists do not get enchants */
-			enchant = 0;
-		else {
-			/* Handle vanilla runic and slaying runics */
-			final IRunic vanillaRunic = weapon.getRunicOfKind(IRunic.RunicKind.VANILLA);
-			final int positiveEnchant = getSlayingHitBonus(weapon, attacked)
-					+ (vanillaRunic == null ? 0 : vanillaRunic.getLevel());
-			/* Malus equivalent to -3 enchant for left hand with a weapon */
-			// FIXME CH Describe that
-			final int negativeEnchant = first ? 0 : 3;
-			enchant = positiveEnchant - negativeEnchant;
-		}
-
-		float modifier = 1;
-		final int bound = Math.abs(enchant);
-		/* Loop isn't entered if 'enchant' == 0 */
-		for (int i = 0; i < bound; i++)
-			modifier *= (enchant < 0) ? 0.987f : 1.065f;
-		return base * modifier;
-	}
-
-	protected static int getShieldContactDefense(IAnimate e) {
-		final IInventory inventory = e.getInventory();
-		if (inventory == null)
-			return 0;
-		else {
-			final ItemWithRunics secondHand = inventory.getSecondHand();
-			if (secondHand == null)
-				return 0;
-			switch (secondHand.getIWRKind()) {
-			case SHIELD: {
-				final Shield s = (Shield) secondHand;
-				return s.getTotalDefense() * /* important */ SHIELD_ARMOR_PARRY_MULTIPLIER;
-			}
-			case ARMOR:
-			case RING:
-			case SPELL:
-			case WEAPON:
-				return 0;
-			}
-			throw Exceptions.newUnmatchedISE(secondHand.getItemKind());
-		}
-	}
-
-	protected static float getShieldRangedDefense(IAnimate e) {
-		final IInventory inventory = e.getInventory();
-		if (inventory == null)
-			return 0;
-		else {
-			final ItemWithRunics secondHand = inventory.getSecondHand();
-			if (secondHand == null)
-				return 0;
-			switch (secondHand.getIWRKind()) {
-			case SHIELD: {
-				final Shield s = (Shield) secondHand;
-				return s.getTotalRangedDefense();
-			}
-			case ARMOR:
-			case RING:
-			case SPELL:
-			case WEAPON:
-				return 0;
-			}
-			throw Exceptions.newUnmatchedISE(secondHand.getItemKind());
-		}
-	}
-
-	protected static int getArmorDefense(IAnimate e) {
-		final IInventory inventory = e.getInventory();
-		final Armor armor = inventory == null ? null : inventory.getWornArmor();
-		if (armor == null)
-			return 0;
-		else {
-			return (armor.getTotalDefense()) * /* important */ SHIELD_ARMOR_PARRY_MULTIPLIER;
-		}
-	}
-
-	protected static int getParryBonus(IAnimate e, boolean first) {
-		final IInventory inventory = e.getInventory();
-		if (inventory == null)
-			return 0;
-		else {
-			final Weapon w = first ? inventory.getFirstWieldedWeapon() : inventory.getSecondWieldedWeapon();
-			if (w == null)
-				return 0;
-			else {
-				final int parry = w.getParry();
-				/* The weapon must have some parry to trigger the vanilla bonus */
-				final int vanillaLevel = 0 == parry ? 0 : w.getVanillaLevel();
-				final int sum = parry + vanillaLevel;
-				return sum <= 0 ? 0 : (sum * /* important */ SHIELD_ARMOR_PARRY_MULTIPLIER);
-			}
-		}
-	}
-
-	private static int getEvasionMalus(IAnimate hit) {
-		final IInventory inventory = hit.getInventory();
-		if (inventory == null)
-			return 0;
-		final Armor armor = inventory.getWornArmor();
-		return armor == null ? 0 : armor.getArmorKind().getEvasionMalus();
-	}
-
-	private static int getSlayingHitBonus(/* @Nullable */Weapon w, IAnimate hit) {
-		if (w == null)
-			return 0;
-		final RunicKind weakness = hit.getRace().getWeakness();
-		if (weakness == null)
-			return 0;
-		final IRunic r = w.getRunicOfKind(weakness);
-		return r == null ? 0 : /* Each slaying level counts as 3 vanilla levels */ (r.getLevel() * 3);
 	}
 }

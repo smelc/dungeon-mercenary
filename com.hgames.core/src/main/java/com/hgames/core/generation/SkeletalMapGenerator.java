@@ -60,7 +60,7 @@ public abstract class SkeletalMapGenerator<I extends ILevelIdentifier> implement
 		return gmap;
 	}
 
-	protected DungeonGenerator buildDungeonGenerato(IRNG stable, I depth) {
+	protected DungeonGenerator buildDungeonGenerator(IRNG stable, I depth) {
 		final int width = getLevelSize(stable, depth, true);
 		final int height = getLevelSize(stable, depth, false);
 		final DungeonGenerator dg = new DungeonGenerator(stable, width, height);

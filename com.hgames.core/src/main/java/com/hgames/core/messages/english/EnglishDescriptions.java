@@ -237,6 +237,7 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 	}
 
 	@Override
+	@Deprecated
 	public List<IColoredString<IColor>> describe(IAnimate animate, IAnimate observer) {
 		final ColoredStringList<IColor> result = ColoredStringList.create();
 		final MKind mk = animate.getMonsterKind();
@@ -259,9 +260,11 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 				result.addText(" ");
 
 			final int hp1 = fweapon == null ? -1
-					: Math.round(BinaryAttackSolver.getHitProbability(animate, fweapon, true, observer));
+					: -1; // Math.round(BinaryAttackSolver.getHitProbability(animate, fweapon, true,
+							// observer));
 			final int hp2 = sweapon == null ? -1
-					: Math.round(BinaryAttackSolver.getHitProbability(animate, sweapon, false, observer));
+					: -1; // Math.round(BinaryAttackSolver.getHitProbability(animate, sweapon, false,
+							// observer));
 			final int hp = ((hp1 == -1 ? 0 : hp1) + (hp2 == -1 ? 0 : hp2))
 					/ ((hp1 == -1 ? 0 : 1) + (hp2 == -1 ? 0 : 1));
 			if (animate.isPlayer())
@@ -1884,9 +1887,11 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 		}
 	}
 
+	@Deprecated
 	private int getHitProbaReduction(int totalDefense) {
-		float hm = BinaryAttackSolver
-				.getHitModifier(totalDefense * IAttackSolver.Skeleton.SHIELD_ARMOR_PARRY_MULTIPLIER);
+		float hm = 0; // BinaryAttackSolver
+		// .getHitModifier(totalDefense *
+		// IAttackSolver.Skeleton.SHIELD_ARMOR_PARRY_MULTIPLIER);
 		if (0 != hm) {
 			hm = hm * 100;
 			return Math.abs(Math.round(hm));

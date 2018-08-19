@@ -38,7 +38,7 @@ public final class DMMapGenerator<I extends ILevelIdentifier> extends SkeletalMa
 	@Override
 	public DungeonGenerator getDungeonGenerator(IRNG stable, I depth) {
 		assert title.getKind() == TitleKind.DM;
-		final DungeonGenerator dg = buildDungeonGenerato(stable, depth);
+		final DungeonGenerator dg = buildDungeonGenerator(stable, depth);
 		@SuppressWarnings("unchecked")
 		final LinearTitle<I> linear = (LinearTitle<I>) title;
 		final int depth_ = ((IntegerLevelIdentifier) depth).getDepth().intValue();

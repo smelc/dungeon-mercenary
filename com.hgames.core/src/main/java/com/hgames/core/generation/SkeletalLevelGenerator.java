@@ -2,7 +2,6 @@ package com.hgames.core.generation;
 
 import java.util.ArrayList;
 import java.util.Collection;
-import java.util.Collections;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
@@ -12,7 +11,6 @@ import com.hgames.core.Global;
 import com.hgames.core.game.Game.UnbuildableLevel;
 import com.hgames.core.grid.IGridConfiguration;
 import com.hgames.core.gridelement.IAnimate;
-import com.hgames.core.gridelement.wall.Statue;
 import com.hgames.core.group.IGroup;
 import com.hgames.core.level.BarrelKind;
 import com.hgames.core.level.DungeonPrepper;
@@ -20,14 +18,11 @@ import com.hgames.core.level.ILevelBuildingInstructions;
 import com.hgames.core.level.LevelGenerator;
 import com.hgames.core.level.MapGenerator;
 import com.hgames.core.level.MapOnlyLevelBuildingInstructions;
-import com.hgames.core.monster.AI.AIState;
-import com.hgames.core.monster.HMonstersFactory;
 import com.hgames.core.monster.HMonstersGenerator;
 import com.hgames.core.monster.MKind;
 import com.hgames.core.monster.Monsters;
 import com.hgames.core.persistent.ITextMapsInAssetsLoader;
 import com.hgames.core.pool.HPool;
-import com.hgames.core.team.Team;
 import com.hgames.core.title.HTitle;
 import com.hgames.lib.collection.list.Lists;
 import com.hgames.lib.collection.multiset.EnumMultiset;
@@ -35,7 +30,6 @@ import com.hgames.rhogue.Tags;
 import com.hgames.rhogue.generation.map.dungeon.DungeonGenerator;
 import com.hgames.rhogue.generation.monsters.generator.IMonstersGenerator;
 import com.hgames.rhogue.level.ILevelIdentifier;
-import com.hgames.rhogue.level.IntegerLevelIdentifier;
 import com.hgames.rhogue.zone.Zone;
 
 import squidpony.squidmath.IRNG;
@@ -105,38 +99,6 @@ public abstract class SkeletalLevelGenerator<I extends ILevelIdentifier, T> impl
 	@Override
 	public final BarrelKind getNextBarrelKind(IRNG rng) {
 		return rng.nextBoolean() ? BarrelKind.VANILLA : rng.getRandomElement(BarrelKind.values());
-	}
-
-	@Override
-	public final List<Statue> getStableStatues(IRNG stable, I depth) {
-		int nb = 0;
-		if ((depth instanceof IntegerLevelIdentifier) && ((IntegerLevelIdentifier) depth).isFirst()) {
-			/* There's always a stable statue at depth 1 */
-			nb++;
-		} else {
-			while (stable.nextInt(101) <= 8 && nb <= 8)
-				/* 8% chance */
-				nb++;
-		}
-		if (nb == 0)
-			return Collections.emptyList();
-
-		final List<Statue> result = Lists.newArrayListWithExpectedSize(nb);
-		final HMonstersFactory hatchery = title.getHatchery();
-		while (0 < nb) {
-			final MKind mk = MKind.getRandomMonster(stable);
-			final IAnimate animate = hatchery.create(Team.MONSTERS, mk, AIState.WANDERING);
-			assert animate.getTeam() == Team.MONSTERS;
-			/* Stable statue: no event handler to make it crack */
-			result.add(Statue.createStableStatue(stable, animate));
-			nb--;
-		}
-
-		if (Global.DEBUG)
-			Global.infoLog(Tags.GENERATION,
-					"Requesting placement of " + result.size() + " stable statue" + (result.size() == 1 ? "" : "s"));
-
-		return result;
 	}
 
 	@Override

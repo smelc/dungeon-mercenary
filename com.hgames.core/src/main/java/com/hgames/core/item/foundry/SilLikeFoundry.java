@@ -46,7 +46,7 @@ public class SilLikeFoundry implements Foundry {
 
 		for (WeaponKind wkind : WeaponKind.values()) {
 			if (wkind != WeaponKind.MONSTER_ONLY)
-				kind2Weapon.put(wkind, new WeaponImpl(wkind, getDamage(wkind), 0, null, false));
+				kind2Weapon.put(wkind, new WeaponImpl(wkind, getDamage(wkind), getEvasion(wkind), null, false));
 		}
 	}
 
@@ -143,7 +143,7 @@ public class SilLikeFoundry implements Foundry {
 	}
 
 	private static IDamage getDamage(WeaponKind kind) {
-		/* Sil is mostly taken from Sil */
+		/* Data mostly taken from Sil */
 
 		int evasion = -128;
 		int base = -128;
@@ -234,6 +234,40 @@ public class SilLikeFoundry implements Foundry {
 			throw Exceptions.newUnmatchedISE(kind);
 
 		return new Dices(base, faces, dices);
+	}
+
+	private static short getEvasion(WeaponKind kind) {
+		switch (kind) {
+		case AXE:
+			return -3;
+		case BOW:
+			return -5;
+		case CANON:
+			return -12;
+		case CROSSBOW:
+			return -8;
+		case DAGGER:
+			return 0;
+		case FALCHION:
+			return -1;
+		case GREAT_AXE:
+			return -4;
+		case HAMMER:
+			return -2;
+		case LONG_BOW:
+			return -5;
+		case MONSTER_ONLY:
+			throw new IllegalStateException(kind + " should not receive a fixed damage");
+		case MUSKET:
+			return -5;
+		case SWORD:
+			/* Sil's long sword */
+			return 1;
+		case WARHAMMER:
+			/* Sil values seemed too low, I've tuned them up */
+			return -3;
+		}
+		throw Exceptions.newUnmatchedISE(kind);
 	}
 
 }

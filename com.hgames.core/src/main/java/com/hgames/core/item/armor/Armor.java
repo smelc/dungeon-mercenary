@@ -30,10 +30,10 @@ public interface Armor extends Item, ItemWithRunics, ArmorOrShield {
 
 	public IDamage getDamageReduction();
 
-	@Deprecated
+	/** Alternative API to {@link IDamage} */
 	public int getMinDamageReduction(boolean includeVanilla);
 
-	@Deprecated
+	/** Alternative API to {@link IDamage} */
 	public int getMaxDamageReduction(boolean includeVanilla);
 
 	public int getVanillaBoostDamagaReductionContrib();

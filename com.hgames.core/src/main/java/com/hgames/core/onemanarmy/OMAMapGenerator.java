@@ -22,10 +22,18 @@ public final class OMAMapGenerator extends SkeletalMapGenerator<OneManArmyLevelI
 	@Override
 	public DungeonGenerator getDungeonGenerator(IRNG stable, OneManArmyLevelIdentifier depth) {
 		assert title.getKind() == TitleKind.OMA;
-		final DungeonGenerator dg = buildDungeonGenerato(stable, depth);
+		final DungeonGenerator dg = buildDungeonGenerator(stable, depth);
 		// FIXME OMA Configure complexity
 		configureDungeonGenerator(stable, depth, dg);
 		return dg;
+	}
+
+	@Override
+	protected void configureDungeonGenerator(IRNG stable, OneManArmyLevelIdentifier depth, DungeonGenerator dg) {
+		super.configureDungeonGenerator(stable, depth, dg);
+		// (MISSING-TILE-TINY) It's there actually, but it doesn't look
+		// like shallow water
+		dg.setAllowShallowWater(false);
 	}
 
 	@Override

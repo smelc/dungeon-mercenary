@@ -51,7 +51,7 @@ public class OMAMonstersGenerator extends SkeletalMonstersGenerator<OneManArmyLe
 		case RATS_DUNGEON: {
 			final EnumMultiset<MKind> idents = EnumMultiset.noneOf(MKind.class);
 			idents.multiAdd(MKind.RAT, 12);
-			idents.add(MKind.MASTER_OF_RATS);
+			// idents.add(MKind.MASTER_OF_RATS);
 			return MGGBuilder.list(idents);
 		}
 		case TROLLS_DUNGEON:

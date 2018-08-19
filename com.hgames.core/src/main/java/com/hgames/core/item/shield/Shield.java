@@ -50,6 +50,7 @@ public interface Shield extends Item, ItemWithRunics, ArmorOrShield {
 			throw Exceptions.newUnmatchedISE(this);
 		}
 
+		/** Used as evasion */
 		public int getDefense() {
 			switch (this) {
 			case MIDDLE_WOOD_SHIELD:
@@ -60,6 +61,10 @@ public interface Shield extends Item, ItemWithRunics, ArmorOrShield {
 				return 6;
 			}
 			throw Utils.newUnmatchedISE(this);
+		}
+
+		public int getRangedEvasion() {
+			return getDefense() + (getDefense() / 2);
 		}
 
 		float getRangedDefense() {

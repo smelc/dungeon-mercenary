@@ -15,6 +15,7 @@ import com.hgames.core.item.ItemWithRunics;
 public class WeaponImpl extends Item.SkeletonWithRunics implements Weapon {
 
 	protected final WeaponKind wk;
+	// FIXME CH Convert me to a short
 	protected final int parry;
 	protected final IDamage iwd;
 
