@@ -116,13 +116,13 @@ public class SilLikeFoundry implements Foundry {
 				reduction = new Dices(0, 5, 2);
 				break;
 			case LEATHER:
-				reduction = new Dices(0, 4, 1);
+				reduction = new Dices(0, 2, 1);
 				break;
 			case PLATE_ARMOR:
 				reduction = new Dices(0, 6, 2);
 				break;
 			case STUDDED_LEATHER:
-				reduction = new Dices(0, 6, 1);
+				reduction = new Dices(0, 4, 1);
 				break;
 			}
 			if (reduction == null)

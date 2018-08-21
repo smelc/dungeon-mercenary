@@ -349,6 +349,8 @@ public interface IMessages extends com.hgames.rhogue.messages.IMessages {
 
 	public String escapedTheDungeon();
 
+	public String evasion(boolean capitalize);
+
 	/**
 	 * @param item
 	 *            A defensive item
@@ -482,6 +484,8 @@ public interface IMessages extends com.hgames.rhogue.messages.IMessages {
 
 	public String lockedAchievement();
 
+	public String melee(boolean capitalize);
+
 	public String melt();
 
 	public String menuHelp(boolean cancel, boolean mouse, boolean mouseLeft, boolean mouseRight);
@@ -595,6 +599,8 @@ public interface IMessages extends com.hgames.rhogue.messages.IMessages {
 
 	public String presentWeaponOrShieldActionKind(WeaponOrShieldActionKind wak, boolean weaponOrShield);
 
+	public String protection(boolean capitalize);
+
 	/**
 	 * @param wounded
 	 *            The animate whose protection haze is being hit.
@@ -614,6 +620,8 @@ public interface IMessages extends com.hgames.rhogue.messages.IMessages {
 	 * @return The text for the "Quit Without Saving " button
 	 */
 	public String quitWithoutSaving();
+
+	public String rangedAttacks();
 
 	public String regenerates();
 

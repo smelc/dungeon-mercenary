@@ -2,7 +2,6 @@ package com.hgames.core.item;
 
 import java.util.Iterator;
 
-import com.hgames.core.Utils;
 import com.hgames.core.color.HColorCenter;
 import com.hgames.core.game.IGame;
 import com.hgames.core.item.IRunic.RunicKind;
@@ -78,8 +77,8 @@ public class ItemPresenter<T> {
 		switch (item.getItemKind()) {
 		case ARMOR: {
 			final Armor a = (Armor) item;
-			buf.append(Utils.capitalizeFirst(
-					msgs.someArmorKind(Item.Util.getLevel(a, RunicKind.VANILLA), RunicKind.VANILLA, a.getArmorKind())));
+			buf.append(
+					msgs.someArmorKind(Item.Util.getLevel(a, RunicKind.VANILLA), RunicKind.VANILLA, a.getArmorKind()));
 			presentNonVanillaRunics(msgs, buf, a.getRunics(), long_);
 			break;
 		}
@@ -90,7 +89,7 @@ public class ItemPresenter<T> {
 		}
 		case MISC: {
 			final MiscItem mi = (MiscItem) item;
-			buf.append(Utils.capitalizeFirst(msgs.someMiscItem(mi)));
+			buf.append(msgs.someMiscItem(mi));
 			break;
 		}
 		case POTION: {
@@ -100,8 +99,7 @@ public class ItemPresenter<T> {
 		}
 		case RING: {
 			final Ring r = (Ring) item;
-			buf.append(Utils
-					.capitalizeFirst(msgs.someRingKind(Item.Util.getLevel(r, RunicKind.VANILLA), r.getRingKind())));
+			buf.append(msgs.someRingKind(Item.Util.getLevel(r, RunicKind.VANILLA), r.getRingKind()));
 			break;
 		}
 		case RUNIC: {
@@ -123,8 +121,8 @@ public class ItemPresenter<T> {
 			break;
 		case WEAPON:
 			final Weapon w = (Weapon) item;
-			buf.append(Utils.capitalizeFirst(msgs.someWeaponKind(Item.Util.getLevel(item, RunicKind.VANILLA),
-					RunicKind.VANILLA, w.getWeaponKind())));
+			buf.append(msgs.someWeaponKind(Item.Util.getLevel(item, RunicKind.VANILLA), RunicKind.VANILLA,
+					w.getWeaponKind()));
 			presentNonVanillaRunics(msgs, buf, w.getRunics(), long_);
 			break;
 		}

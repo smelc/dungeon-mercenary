@@ -1189,6 +1189,11 @@ public final class EnglishMessages extends MessagesSkeleton {
 	}
 
 	@Override
+	public String evasion(boolean capitalize) {
+		return briefs.evasion(capitalize);
+	}
+
+	@Override
 	public String feelHealthierAsFooDefenseBlocksABlow(IAnimate sucker, Item item, IAnimate sucked) {
 		final StringBuilder result = new StringBuilder();
 		if (sucker.isPlayer()) {
@@ -1589,6 +1594,11 @@ public final class EnglishMessages extends MessagesSkeleton {
 	}
 
 	@Override
+	public String melee(boolean capitalize) {
+		return briefs.melee(capitalize);
+	}
+
+	@Override
 	public String melt() {
 		return briefs.melt();
 	}
@@ -1871,6 +1881,11 @@ public final class EnglishMessages extends MessagesSkeleton {
 	}
 
 	@Override
+	public String protection(boolean capitalize) {
+		return briefs.protection(capitalize);
+	}
+
+	@Override
 	public String protectionProtects(IAnimate wounded, int absorbed, boolean vanishes) {
 		final StringBuilder result = new StringBuilder();
 		if (wounded.isPlayer())
@@ -1915,6 +1930,11 @@ public final class EnglishMessages extends MessagesSkeleton {
 	@Override
 	public String quitWithoutSaving() {
 		return briefs.quitWithoutSaving();
+	}
+
+	@Override
+	public String rangedAttacks() {
+		return briefs.rangedAttacks();
 	}
 
 	@Override

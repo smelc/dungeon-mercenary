@@ -93,9 +93,9 @@ public final class BriefMessages implements IMessages {
 
 	protected final I18NBundle bundle;
 	protected /* @Nullable */ IColor color;
-	protected /* @Nullable */ Coord where;
-
 	protected final ISuggestions suggestions;
+
+	protected /* @Nullable */ Coord where;
 
 	/**
 	 * The style of the last message. By default it is set to
@@ -563,6 +563,11 @@ public final class BriefMessages implements IMessages {
 	}
 
 	@Override
+	public String evasion(boolean capitalize) {
+		return bundle.get(capitalize ? "Evasion" : "evasion");
+	}
+
+	@Override
 	public String feelHealthierAsFooDefenseBlocksABlow(IAnimate sucker, Item item, IAnimate sucked) {
 		setWhere(sucker);
 		return sucksLife();
@@ -848,6 +853,11 @@ public final class BriefMessages implements IMessages {
 	@Override
 	public String lockedAchievement() {
 		return bundle.get("you_should_discover_achievement");
+	}
+
+	@Override
+	public String melee(boolean capitalize) {
+		return bundle.get(capitalize ? "Melee" : "melee");
 	}
 
 	@Override
@@ -1312,6 +1322,11 @@ public final class BriefMessages implements IMessages {
 	}
 
 	@Override
+	public String protection(boolean capitalize) {
+		return bundle.get(capitalize ? "Protection" : "protection");
+	}
+
+	@Override
 	public String protectionProtects(IAnimate wounded, int absorbed, boolean vanishes) {
 		setWhere(wounded);
 		return bundle.get("Protection");
@@ -1330,6 +1345,11 @@ public final class BriefMessages implements IMessages {
 	@Override
 	public String quitWithoutSaving() {
 		return bundle.get("quit_without_saving");
+	}
+
+	@Override
+	public String rangedAttacks() {
+		return bundle.get("ranged_attacks");
 	}
 
 	@Override

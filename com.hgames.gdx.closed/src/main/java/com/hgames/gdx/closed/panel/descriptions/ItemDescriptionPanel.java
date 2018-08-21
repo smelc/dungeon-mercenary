@@ -11,6 +11,8 @@ import com.hgames.core.SerifFontUser;
 import com.hgames.core.color.HColorCenter;
 import com.hgames.core.game.Game;
 import com.hgames.core.item.ItemWithRunics;
+import com.hgames.core.item.armor.Armor;
+import com.hgames.core.item.shield.Shield;
 import com.hgames.core.item.weapon.IDamage;
 import com.hgames.core.item.weapon.Weapon;
 import com.hgames.core.messages.IDescriptions;
@@ -39,15 +41,16 @@ public class ItemDescriptionPanel<I extends ItemWithRunics> extends Table implem
 
 	private ItemDescriptionPanel(GDXGame<?> game, ItemDescriptionPanelStyle sty, I item) {
 		final Table title = new Table();
+		final IMarkup<Color> markup = new GDXMarkup();
+
 		final Actor sprite = game.getMapBackend().createStandaloneActor(sty.titleFont, item);
 		final float lineHeight = sty.titleFont.getLineHeight();
 		sprite.setSize(lineHeight, lineHeight);
-		title.add(sprite).align(Align.left);
-		title.add(createTitleCell(game.getMessages(), sty.titleFont, item)).align(Align.left);
+		title.add(sprite).align(Align.left).padRight(ItemTable.LABEL_RIGHT_PAD);
+		title.add(createTitleCell(game, sty.titleFont, markup, item)).align(Align.left);
 
 		add(title);
 		row();
-		final IMarkup<Color> markup = new GDXMarkup();
 		add(new ItemTable<I>(game, markup, sty, item));
 
 		// setDebug(true);
@@ -83,25 +86,49 @@ public class ItemDescriptionPanel<I extends ItemWithRunics> extends Table implem
 		return true;
 	}
 
-	private Actor createTitleCell(IMessages msgs, BitmapFont font, I item) {
+	private Actor createTitleCell(Game<?, Color> game, BitmapFont font, IMarkup<Color> markup, I item) {
+		final HColorCenter<Color> hcc = game.getColorCenter();
+		final IMessages msgs = game.getMessages();
 		final LabelStyle sty = new LabelStyle(font, null);
-		String text = null;
+		final IColoredString<Color> text = IColoredString.Impl.<Color>create();
 
 		switch (item.getIWRKind()) {
 		case ARMOR:
-		case RING:
 		case SHIELD:
+		case WEAPON:
+			final ItemWithRunics iwr = item;
+			ItemTable.addLevel(hcc, text, iwr.getVanillaLevel(), true);
+			if (!text.isEmpty())
+				text.append(' ');
+			break;
+		case RING:
+		case SPELL:
+			break;
+		}
+
+		switch (item.getIWRKind()) {
+		case ARMOR:
+			final Armor armor = (Armor) item;
+			text.append(msgs.presentArmorKind(armor.getArmorKind()));
+			break;
+		case RING:
+			break;
+		case SHIELD:
+			final Shield shield = (Shield) item;
+			text.append(msgs.presentShieldKind(shield.getShieldKind()));
+			break;
 		case SPELL:
 			break;
 		case WEAPON:
-			text = msgs.presentWeaponKind(((Weapon) item).getWeaponKind());
+			final Weapon weapon = (Weapon) item;
+			text.append(msgs.presentWeaponKind(weapon.getWeaponKind()));
 			break;
 		}
 
 		if (text == null)
 			throw Exceptions.newUnmatchedISE(item.getIWRKind());
-		
-		final Label result = new Label(text + ":", sty);
+
+		final Label result = new Label(text.presentWithMarkup(markup) + ":", sty);
 		return result;
 	}
 
@@ -124,11 +151,20 @@ public class ItemDescriptionPanel<I extends ItemWithRunics> extends Table implem
 
 	private static final class ItemTable<I extends ItemWithRunics> extends Table {
 
+		private static final int ALIGN_ELEMENT = Align.left;
+		private static final int ALIGN_LABEL = Align.left;
+		protected static final float LABEL_RIGHT_PAD = 10;
+
 		protected ItemTable(Game<?, Color> game, IMarkup<Color> markup, ItemDescriptionPanelStyle sty, I item) {
 			switch (item.getIWRKind()) {
 			case ARMOR:
+				fillWithArmor(game, markup, sty, (Armor) item);
+				return;
 			case RING:
+				return;
 			case SHIELD:
+				fillWithShield(game, markup, sty, (Shield) item);
+				return;
 			case SPELL:
 				return;
 			case WEAPON:
@@ -138,12 +174,53 @@ public class ItemDescriptionPanel<I extends ItemWithRunics> extends Table implem
 			throw Exceptions.newUnmatchedISE(item.getIWRKind());
 		}
 
-		private void addLevel(HColorCenter<Color> hcc, IColoredString<Color> builder, int level, boolean colorize) {
-			if (level == 0)
-				return;
-			final Color color = hcc.get(getLevelColor(level, colorize));
-			builder.append(level < 0 ? "-" : "+", color);
-			builder.append(String.valueOf(Math.abs(level)), color);
+		private void fillWithArmor(Game<?, Color> game, IMarkup<Color> markup, ItemDescriptionPanelStyle sty,
+				Armor item) {
+			final IMessages msgs = game.getMessages();
+			final HColorCenter<Color> hcc = game.getColorCenter();
+
+			final IDamage reduction = item.getDamageReduction();
+			{
+				/* Protection */
+				add(newStringLabel(sty, msgs.protection(true))).align(ALIGN_LABEL).padRight(LABEL_RIGHT_PAD);
+				final IColoredString<Color> damageText = textOfDamage(reduction);
+				final int vanillaLevel = item.getVanillaLevel();
+				addLevel(hcc, damageText, vanillaLevel, true);
+				add(newICSLabel(sty, damageText, markup));
+			}
+		}
+
+		private void fillWithShield(Game<?, Color> game, IMarkup<Color> markup, ItemDescriptionPanelStyle sty,
+				Shield item) {
+			final IMessages msgs = game.getMessages();
+			final HColorCenter<Color> hcc = game.getColorCenter();
+
+			{
+				final IColoredString<Color> buf = IColoredString.Impl.create();
+				final int meleeReduction = item.getShieldKind().getDefense();
+				if (meleeReduction != 0) {
+					/* Melee evasion */
+					buf.append(msgs.evasion(true) + " (" + msgs.melee(false) + ")");
+					add(newICSLabel(sty, buf, markup)).align(ALIGN_LABEL).padRight(LABEL_RIGHT_PAD);
+					buf.clear();
+					buf.append(String.valueOf(meleeReduction));
+					addLevel(hcc, buf, item.getVanillaLevel(), true);
+					add(newICSLabel(sty, buf, markup)).align(ALIGN_LABEL);
+					buf.clear();
+				}
+				row();
+				final int rangedReduction = item.getShieldKind().getRangedEvasion();
+				if (rangedReduction != 0) {
+					/* Ranged evasion */
+					buf.append(msgs.evasion(true) + " (" + msgs.rangedAttacks() + ")");
+					add(newICSLabel(sty, buf, markup)).align(ALIGN_LABEL).padRight(LABEL_RIGHT_PAD);
+					buf.clear();
+					buf.append(String.valueOf(rangedReduction));
+					addLevel(hcc, buf, item.getVanillaLevel(), true);
+					add(newICSLabel(sty, buf, markup)).align(ALIGN_LABEL);
+					buf.clear();
+				}
+			}
 		}
 
 		private void fillWithWeapon(Game<?, Color> game, IMarkup<Color> markup, ItemDescriptionPanelStyle sty,
@@ -151,31 +228,72 @@ public class ItemDescriptionPanel<I extends ItemWithRunics> extends Table implem
 			final IMessages msgs = game.getMessages();
 			final HColorCenter<Color> hcc = game.getColorCenter();
 
-			add(newLabel(sty, msgs.damage(true))).align(Align.left).padRight(10);
-			final IDamage damage = item.getDamage();
+			final int vanillaLevel = item.getVanillaLevel();
+			{
+				/* Damage */
+				add(newStringLabel(sty, msgs.damage(true))).align(ALIGN_LABEL).padRight(LABEL_RIGHT_PAD);
+				final IDamage damage = item.getDamage();
+				final IColoredString<Color> text = textOfDamage(damage);
+				addLevel(hcc, text, vanillaLevel, true);
+				add(newICSLabel(sty, text, markup)).align(ALIGN_ELEMENT);
+			}
+
+			{
+				/* Evasion */
+				final int parry = item.getParry();
+				if (0 != parry) {
+					row();
+					add(newStringLabel(sty, msgs.evasion(true))).align(ALIGN_LABEL).padRight(LABEL_RIGHT_PAD);
+					final IColoredString<Color> text = IColoredString.Impl.<Color>create();
+					/* Not a boost, not colorizing */
+					text.append(String.valueOf(parry));
+					if (0 != vanillaLevel)
+						addLevel(hcc, text, vanillaLevel, true);
+					add(newICSLabel(sty, text, markup)).align(ALIGN_ELEMENT);
+				}
+			}
+		}
+
+		protected static void addLevel(HColorCenter<Color> hcc, IColoredString<Color> builder, int level,
+				boolean colorize) {
+			if (level == 0)
+				return;
+			final Color color = hcc.get(getLevelColor(level, colorize));
+			builder.append(level < 0 ? "-" : "+", color);
+			builder.append(String.valueOf(Math.abs(level)), color);
+		}
+
+		private static /* @Nullable */ IColor getLevelColor(int level, boolean colorize) {
+			return colorize ? (level < 0 ? IDescriptions.Skeleton.NEGATIVE : IDescriptions.Skeleton.POSITIVE) : null;
+		}
+
+		private static Actor newICSLabel(ItemDescriptionPanelStyle sty, IColoredString<Color> string,
+				IMarkup<Color> markup) {
+			final LabelStyle lsty = new LabelStyle(sty.textFont, null);
+			return new Label(string.presentWithMarkup(markup), lsty);
+		}
+
+		/** @return The text {@code +level} or {code -level} */
+		private static Actor newLevelLabel(HColorCenter<Color> hcc, ItemDescriptionPanelStyle sty, int level,
+				boolean colorize, IMarkup<Color> markup) {
+			final IColoredString<Color> text = IColoredString.Impl.create();
+			addLevel(hcc, text, level, colorize);
+			return newICSLabel(sty, text, markup);
+		}
+
+		private static Actor newStringLabel(ItemDescriptionPanelStyle sty, String string) {
+			final LabelStyle lsty = new LabelStyle(sty.textFont, null);
+			return new Label(string, lsty);
+		}
+
+		private static IColoredString<Color> textOfDamage(IDamage damage) {
 			final IColoredString<Color> text = IColoredString.Impl.create();
 			{
 				final StringBuilder dices = new StringBuilder();
 				damage.describe(dices);
 				text.append(dices.toString());
 			}
-			final int vanillaLevel = item.getVanillaLevel();
-			addLevel(hcc, text, vanillaLevel, true);
-			add(newLabel(sty, text, markup)).align(Align.left);
-		}
-
-		private Actor newLabel(ItemDescriptionPanelStyle sty, IColoredString<Color> string, IMarkup<Color> markup) {
-			final LabelStyle lsty = new LabelStyle(sty.textFont, null);
-			return new Label(string.presentWithMarkup(markup), lsty);
-		}
-
-		private Actor newLabel(ItemDescriptionPanelStyle sty, String string) {
-			final LabelStyle lsty = new LabelStyle(sty.textFont, null);
-			return new Label(string, lsty);
-		}
-
-		private static /* @Nullable */ IColor getLevelColor(int level, boolean colorize) {
-			return colorize ? (level < 0 ? IDescriptions.Skeleton.NEGATIVE : IDescriptions.Skeleton.POSITIVE) : null;
+			return text;
 		}
 
 	}
