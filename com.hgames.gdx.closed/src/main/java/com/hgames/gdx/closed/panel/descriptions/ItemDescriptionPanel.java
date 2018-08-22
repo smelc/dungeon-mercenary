@@ -88,46 +88,9 @@ public class ItemDescriptionPanel<I extends ItemWithRunics> extends Table implem
 
 	private Actor createTitleCell(Game<?, Color> game, BitmapFont font, IMarkup<Color> markup, I item) {
 		final HColorCenter<Color> hcc = game.getColorCenter();
-		final IMessages msgs = game.getMessages();
 		final LabelStyle sty = new LabelStyle(font, null);
-		final IColoredString<Color> text = IColoredString.Impl.<Color>create();
-
-		switch (item.getIWRKind()) {
-		case ARMOR:
-		case SHIELD:
-		case WEAPON:
-			final ItemWithRunics iwr = item;
-			ItemTable.addLevel(hcc, text, iwr.getVanillaLevel(), true);
-			if (!text.isEmpty())
-				text.append(' ');
-			break;
-		case RING:
-		case SPELL:
-			break;
-		}
-
-		switch (item.getIWRKind()) {
-		case ARMOR:
-			final Armor armor = (Armor) item;
-			text.append(msgs.presentArmorKind(armor.getArmorKind()));
-			break;
-		case RING:
-			break;
-		case SHIELD:
-			final Shield shield = (Shield) item;
-			text.append(msgs.presentShieldKind(shield.getShieldKind()));
-			break;
-		case SPELL:
-			break;
-		case WEAPON:
-			final Weapon weapon = (Weapon) item;
-			text.append(msgs.presentWeaponKind(weapon.getWeaponKind()));
-			break;
-		}
-
-		if (text == null)
-			throw Exceptions.newUnmatchedISE(item.getIWRKind());
-
+		final IColoredString<Color> text = hcc
+				.translate(game.getItemPresenter().presentIColor(item, 1, game.getTitle().showItemCharacter()));
 		final Label result = new Label(text.presentWithMarkup(markup) + ":", sty);
 		return result;
 	}

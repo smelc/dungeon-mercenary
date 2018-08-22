@@ -1394,8 +1394,13 @@ public final class BriefMessages implements IMessages {
 	}
 
 	@Override
-	public String someArmorKind(int level, RunicKind runic, ArmorKind akind) {
-		return boostedStuff(presentArmorKind(akind), level, runic);
+	public IColoredString<IColor> someArmorKind(int level, RunicKind runic, ArmorKind akind) {
+		final IColoredString<IColor> result = IColoredString.Impl.create();
+		addLevel(result, level, true);
+		if (0 < level)
+			result.append(' ');
+		result.append(presentArmorKind(akind));
+		return result;
 	}
 
 	@Override
@@ -1415,11 +1420,13 @@ public final class BriefMessages implements IMessages {
 	}
 
 	@Override
-	public String someRingKind(int level, RingKind k) {
-		if (level == 0)
-			return bundle.format("ring_of", presentRingKind(k));
-		else
-			return bundle.format("ring_boosted", levelString(level), presentRingKind(k));
+	public IColoredString<IColor> someRingKind(int level, RingKind k) {
+		final IColoredString<IColor> result = IColoredString.Impl.create();
+		addLevel(result, level, true);
+		if (0 < level)
+			result.append(' ');
+		result.append(presentRingKind(k));
+		return result;
 	}
 
 	@Override
@@ -1430,16 +1437,23 @@ public final class BriefMessages implements IMessages {
 	}
 
 	@Override
-	public String someShieldKind(int level, RunicKind runic, ShieldKind sKind) {
-		return boostedStuff(presentShieldKind(sKind), level, runic);
+	public IColoredString<IColor> someShieldKind(int level, RunicKind runic, ShieldKind sKind) {
+		final IColoredString<IColor> result = IColoredString.Impl.create();
+		addLevel(result, level, true);
+		if (0 < level)
+			result.append(' ');
+		result.append(presentShieldKind(sKind));
+		return result;
 	}
 
 	@Override
 	public IColoredString<IColor> someSpell(SpellKind sk, int level, boolean colorSpell) {
-		final String base = presentSpellKind(sk);
-		final String str = level == 0 ? bundle.format("spell_vanilla", base)
-				: bundle.format("spell_boosted", levelString(level), base);
-		return IColoredString.Impl.create(str);
+		final IColoredString<IColor> result = IColoredString.Impl.create();
+		addLevel(result, level, true);
+		if (0 < level)
+			result.append(' ');
+		result.append(presentSpellKind(sk));
+		return result;
 	}
 
 	@Override
@@ -1449,8 +1463,13 @@ public final class BriefMessages implements IMessages {
 	}
 
 	@Override
-	public String someWeaponKind(int level, RunicKind runic, WeaponKind wkind) {
-		return boostedStuff(presentWeaponKind(wkind), level, runic);
+	public IColoredString<IColor> someWeaponKind(int level, RunicKind runic, WeaponKind wkind) {
+		final IColoredString<IColor> result = IColoredString.Impl.create();
+		addLevel(result, level, true);
+		if (0 < level)
+			result.append(' ');
+		result.append(presentWeaponKind(wkind));
+		return result;
 	}
 
 	@Override
@@ -2191,14 +2210,6 @@ public final class BriefMessages implements IMessages {
 		return result.toString();
 	}
 
-	protected String levelString(int level) {
-		if (level == 0)
-			return "";
-		else {
-			return (level < 0 ? "0" : "+") + String.valueOf(Math.abs(level));
-		}
-	}
-
 	protected void setColor(IColor c) {
 		this.color = c;
 	}
@@ -2226,29 +2237,6 @@ public final class BriefMessages implements IMessages {
 
 	private String Boom() {
 		return bundle.get("Boom");
-	}
-
-	private String boostedStuff(String base, int level, RunicKind runic) {
-		if (level == 0)
-			return base;
-		else {
-			final String levelString = levelString(level);
-			switch (runic) {
-			case DRAGON_SLAYING:
-			case FORCE:
-			case LIGHTNING:
-			case ORC_N_GOBS_N_TROLLS_SLAYING:
-			case PARALYSIS:
-			case POISON:
-			case QUIETUS:
-			case UNDEAD_SLAYING:
-			case VAMPIRISM:
-				return bundle.format("something_runic_boosted", levelString, presentRunicKind(runic), base);
-			case VANILLA:
-				return bundle.format("something_vanilla_boosted", levelString, base);
-			}
-			throw Exceptions.newUnmatchedISE(runic);
-		}
 	}
 
 	private String Bump() {
@@ -2317,6 +2305,14 @@ public final class BriefMessages implements IMessages {
 
 	private String Useless() {
 		return bundle.get("Useless");
+	}
+
+	private static void addLevel(IColoredString<IColor> builder, int level, boolean colorize) {
+		if (level == 0)
+			return;
+		final IColor color = colorize ? (0 < level ? Colors.DESCRIPTION_POSITIVE : Colors.DESCRIPTION_NEGATIVE) : null;
+		builder.append(level < 0 ? "-" : "+", color);
+		builder.append(String.valueOf(Math.abs(level)), color);
 	}
 
 }

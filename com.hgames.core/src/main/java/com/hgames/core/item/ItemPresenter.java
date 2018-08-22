@@ -40,8 +40,6 @@ public class ItemPresenter<T> {
 
 	/**
 	 * @param showSymbol
-	 *            TODO
-	 * @param showSymbol
 	 *            Whether to show the item's symbol
 	 */
 	public IColoredString<IColor> presentIColor(Item item, int count, boolean showSymbol) {

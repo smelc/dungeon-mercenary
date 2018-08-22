@@ -2000,7 +2000,7 @@ public final class EnglishMessages extends MessagesSkeleton {
 	}
 
 	@Override
-	public String someArmorKind(int level, RunicKind runic, Armor.ArmorKind akind) {
+	public IColoredString<IColor> someArmorKind(int level, RunicKind runic, Armor.ArmorKind akind) {
 		return briefs.someArmorKind(level, runic, akind);
 	}
 
@@ -2015,7 +2015,7 @@ public final class EnglishMessages extends MessagesSkeleton {
 	}
 
 	@Override
-	public String someRingKind(int level, RingKind k) {
+	public IColoredString<IColor> someRingKind(int level, RingKind k) {
 		return briefs.someRingKind(level, k);
 	}
 
@@ -2038,7 +2038,7 @@ public final class EnglishMessages extends MessagesSkeleton {
 	}
 
 	@Override
-	public String someShieldKind(int level, RunicKind runic, ShieldKind k) {
+	public IColoredString<IColor> someShieldKind(int level, RunicKind runic, ShieldKind k) {
 		return briefs.someShieldKind(level, runic, k);
 	}
 
@@ -2066,7 +2066,7 @@ public final class EnglishMessages extends MessagesSkeleton {
 	}
 
 	@Override
-	public String someWeaponKind(int enchantLevel, RunicKind runic, Weapon.WeaponKind wkind) {
+	public IColoredString<IColor> someWeaponKind(int enchantLevel, RunicKind runic, Weapon.WeaponKind wkind) {
 		return briefs.someWeaponKind(enchantLevel, runic, wkind);
 	}
 
