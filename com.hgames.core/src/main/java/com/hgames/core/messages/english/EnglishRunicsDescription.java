@@ -5,6 +5,7 @@ import java.util.Collections;
 import java.util.HashSet;
 import java.util.List;
 
+import com.hgames.core.Colors;
 import com.hgames.core.Global;
 import com.hgames.core.Utils;
 import com.hgames.core.gridelement.IAnimate;
@@ -18,7 +19,6 @@ import com.hgames.core.item.inventory.IInventory;
 import com.hgames.core.item.ring.Ring;
 import com.hgames.core.item.spell.Spell;
 import com.hgames.core.item.weapon.Weapon;
-import com.hgames.core.messages.IDescriptions;
 import com.hgames.lib.color.IColor;
 import com.hgames.rhogue.Tags;
 
@@ -78,8 +78,8 @@ public class EnglishRunicsDescription {
 							result.addColoredText(encloser.messages.presentRunicKind(rk), rk.getColor());
 							result.addText(" which has ");
 							result.addColoredText(String.valueOf(IRunic.Util.probability(rk, rkLevel)),
-									IDescriptions.Skeleton.DAMAGE);
-							result.addColoredText("%", IDescriptions.Skeleton.DAMAGE);
+									Colors.DESCRIPTION_DAMAGE);
+							result.addColoredText("%", Colors.DESCRIPTION_DAMAGE);
 							result.addText(" chance to trigger. When it triggers, ");
 						}
 						buf.clear();
@@ -228,8 +228,8 @@ public class EnglishRunicsDescription {
 			if (inventory.isEquipped(iwr))
 				result.addColoredText(" (equipped)", getEquippedColor());
 			result.addText(", it'll have ");
-			result.addColoredText(String.valueOf(IRunic.Util.probability(rk, 1)), IDescriptions.Skeleton.POSITIVE);
-			result.addColoredText("%", IDescriptions.Skeleton.POSITIVE);
+			result.addColoredText(String.valueOf(IRunic.Util.probability(rk, 1)), Colors.DESCRIPTION_POSITIVE);
+			result.addColoredText("%", Colors.DESCRIPTION_POSITIVE);
 			result.addText(" chance to trigger.");
 			if (!singleParagraph)
 				result.addEmptyLine();

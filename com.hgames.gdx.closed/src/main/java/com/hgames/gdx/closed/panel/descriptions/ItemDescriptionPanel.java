@@ -7,6 +7,7 @@ import com.badlogic.gdx.scenes.scene2d.ui.Label;
 import com.badlogic.gdx.scenes.scene2d.ui.Label.LabelStyle;
 import com.badlogic.gdx.scenes.scene2d.ui.Table;
 import com.badlogic.gdx.utils.Align;
+import com.hgames.core.Colors;
 import com.hgames.core.SerifFontUser;
 import com.hgames.core.color.HColorCenter;
 import com.hgames.core.game.Game;
@@ -15,7 +16,6 @@ import com.hgames.core.item.armor.Armor;
 import com.hgames.core.item.shield.Shield;
 import com.hgames.core.item.weapon.IDamage;
 import com.hgames.core.item.weapon.Weapon;
-import com.hgames.core.messages.IDescriptions;
 import com.hgames.core.messages.IMessages;
 import com.hgames.gdx.closed.GDXGame;
 import com.hgames.gdx.closed.panel.HPanel;
@@ -264,7 +264,7 @@ public class ItemDescriptionPanel<I extends ItemWithRunics> extends Table implem
 		}
 
 		private static /* @Nullable */ IColor getLevelColor(int level, boolean colorize) {
-			return colorize ? (level < 0 ? IDescriptions.Skeleton.NEGATIVE : IDescriptions.Skeleton.POSITIVE) : null;
+			return colorize ? (level < 0 ? Colors.DESCRIPTION_NEGATIVE : Colors.DESCRIPTION_POSITIVE) : null;
 		}
 
 		private static Actor newICSLabel(ItemDescriptionPanelStyle sty, IColoredString<Color> string,

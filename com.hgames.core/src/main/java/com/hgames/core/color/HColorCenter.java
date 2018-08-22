@@ -33,7 +33,6 @@ import com.hgames.core.level.colors.ILevelColors.Layer;
 import com.hgames.core.level.colors.IPixelsTheme;
 import com.hgames.core.level.colors.LevelColorsBuilder;
 import com.hgames.core.level.specialroom.poisonous.PoisonousAreaKind;
-import com.hgames.core.messages.IDescriptions;
 import com.hgames.core.monster.MKind;
 import com.hgames.core.monster.mkinds.DragonColor;
 import com.hgames.lib.Exceptions;
@@ -290,7 +289,7 @@ public interface HColorCenter<T> extends IColorCenter<T> {
 			this.inventoryBorderColor = get(30, 30, 30);
 			this.inventoryBackgroundColor = get(50, 50, 50, 230);
 
-			this.actionPanelBorderColor = get(IDescriptions.Skeleton.DAMAGE);
+			this.actionPanelBorderColor = get(Colors.DESCRIPTION_DAMAGE);
 			this.actionPanelBackgroundColor = get(35, 35, 35, 230);
 
 			this.messagesRedish = get(Colors.MESSAGES_REDISH);

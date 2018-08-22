@@ -1425,7 +1425,7 @@ public final class EnglishMessages extends MessagesSkeleton {
 				"You return to your village, with enough treasures to live a long peaceful life, surrounded by admirers…",
 				null);
 		result.append(" Your final score is ", null);
-		result.appendInt(score, IDescriptions.Skeleton.POSITIVE);
+		result.appendInt(score, com.hgames.core.Colors.DESCRIPTION_POSITIVE);
 		result.append(".", null);
 		return result;
 	}
@@ -1663,7 +1663,7 @@ public final class EnglishMessages extends MessagesSkeleton {
 			}
 		}
 		result.append(". But you have ", null);
-		result.append("no such runic", hcc.get(IDescriptions.Skeleton.NEGATIVE));
+		result.append("no such runic", hcc.get(com.hgames.core.Colors.DESCRIPTION_NEGATIVE));
 		result.append(".", null);
 		return result;
 	}
@@ -3330,7 +3330,7 @@ public final class EnglishMessages extends MessagesSkeleton {
 		case GQUEEN_SLAYER:
 		case DRAGON_SLAYER:
 		case PURIFIER:
-			result.append(brief, hcc.get(IDescriptions.Skeleton.POSITIVE));
+			result.append(brief, hcc.get(com.hgames.core.Colors.DESCRIPTION_POSITIVE));
 			break;
 		case PERMANENTLY_TELEPATHIC:
 			result.append(brief, hcc.get(Potion.TELEPATHY.getIColor()));

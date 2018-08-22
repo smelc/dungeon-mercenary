@@ -650,7 +650,7 @@ public final class BriefMessages implements IMessages {
 		if (!result.isEmpty())
 			result.append(" ");
 		result.append(bundle.format("your_final_score_is",
-				IColoredString.Impl.create(String.valueOf(score), IDescriptions.Skeleton.POSITIVE)));
+				IColoredString.Impl.create(String.valueOf(score), Colors.DESCRIPTION_POSITIVE)));
 		return result;
 	}
 
@@ -697,7 +697,7 @@ public final class BriefMessages implements IMessages {
 		final IColoredString<IColor> result = IColoredString.Impl.<IColor>create();
 		result.append(bundle.get("return_to_your_village"), null);
 		result.append(bundle.format("your_final_score_is",
-				IColoredString.Impl.create(String.valueOf(score), IDescriptions.Skeleton.POSITIVE)));
+				IColoredString.Impl.create(String.valueOf(score), Colors.DESCRIPTION_POSITIVE)));
 		return result;
 	}
 

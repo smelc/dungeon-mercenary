@@ -1,10 +1,8 @@
 package com.hgames.core.messages.english;
 
-import static com.hgames.core.messages.IDescriptions.Skeleton.DAMAGE;
-import static com.hgames.core.messages.IDescriptions.Skeleton.POSITIVE;
-
 import java.util.List;
 
+import com.hgames.core.Colors;
 import com.hgames.core.gridelement.IAnimate;
 import com.hgames.core.item.ring.Ring;
 import com.hgames.core.item.ring.RingKind;
@@ -66,20 +64,20 @@ class EnglishRingsDescription {
 		switch (rk) {
 		case AWARENESS: {
 			result.addText("makes you ");
-			result.addColoredText("aware", POSITIVE);
+			result.addColoredText("aware", Colors.DESCRIPTION_POSITIVE);
 			result.addText(" of nearby creatures ");
 			final int level = RingKind.getAwarenessIncrease(r);
-			result.addColoredText(String.valueOf(level), POSITIVE);
-			result.addColoredText(" cell" + (level == 1 ? "" : "s"), POSITIVE);
+			result.addColoredText(String.valueOf(level), Colors.DESCRIPTION_POSITIVE);
+			result.addColoredText(" cell" + (level == 1 ? "" : "s"), Colors.DESCRIPTION_POSITIVE);
 			result.addText(" away.");
 			break;
 		}
 		case DEXTERITY: {
 			result.addText("increases your chances of success when performing a ");
-			result.addColoredText("special attack", POSITIVE);
+			result.addColoredText("special attack", Colors.DESCRIPTION_POSITIVE);
 			result.addText(" by ");
 			final int dex = r.getSpecialAttackSuccessBonus();
-			addPercentage(result, dex, POSITIVE);
+			addPercentage(result, dex, Colors.DESCRIPTION_POSITIVE);
 			result.addText(".");
 			break;
 		}
@@ -94,21 +92,21 @@ class EnglishRingsDescription {
 			result.addText("adds");
 			result.addText(" ");
 			final int strength = r.getStrengthDamageBonus();
-			result.addColoredText(String.valueOf(strength), POSITIVE);
+			result.addColoredText(String.valueOf(strength), Colors.DESCRIPTION_POSITIVE);
 			result.addText(" ");
-			result.addColoredText("damage", POSITIVE);
+			result.addColoredText("damage", Colors.DESCRIPTION_POSITIVE);
 			result.addText(" to every ");
-			result.addColoredText("melee attack", POSITIVE);
+			result.addColoredText("melee attack", Colors.DESCRIPTION_POSITIVE);
 			result.addText(".");
 			break;
 		}
 		case TOUGHNESS: {
 			result.addText("reduces");
 			result.addText(" ");
-			result.addColoredText("every damage", POSITIVE);
+			result.addColoredText("every damage", Colors.DESCRIPTION_POSITIVE);
 			result.addText(" you suffer by ");
 			final int reduc = r.getToughnessDamageReduction();
-			result.addColoredText(String.valueOf(reduc), POSITIVE);
+			result.addColoredText(String.valueOf(reduc), Colors.DESCRIPTION_POSITIVE);
 			result.addText(" hit point");
 			if (1 < reduc)
 				result.addText("s");
@@ -140,7 +138,7 @@ class EnglishRingsDescription {
 		result.addText("would ");
 		switch (k) {
 		case AWARENESS:
-			result.addColoredText("increase the distance", POSITIVE);
+			result.addColoredText("increase the distance", Colors.DESCRIPTION_POSITIVE);
 			result.addText(" by which you're aware of nearby creatures ");
 			if (verbose) {
 				result.addText("from ");
@@ -150,10 +148,10 @@ class EnglishRingsDescription {
 			} else {
 				result.addText("by ");
 				final int increase = RingKind.AWARENESS_MULTIPLIER;
-				result.addColoredText(String.valueOf(increase), POSITIVE);
-				result.addColoredText(" cell", POSITIVE);
+				result.addColoredText(String.valueOf(increase), Colors.DESCRIPTION_POSITIVE);
+				result.addColoredText(" cell", Colors.DESCRIPTION_POSITIVE);
 				if (increase != 1)
-					result.addColoredText("s", POSITIVE);
+					result.addColoredText("s", Colors.DESCRIPTION_POSITIVE);
 				result.addText(" (hereby for a total of ");
 				addNbCells(result, ring.enchant(1).getAwarenessDistanceBonus());
 				result.addText(")");
@@ -164,13 +162,13 @@ class EnglishRingsDescription {
 			result.addText("increase your chances ");
 			if (verbose) {
 				result.addText("of success when performing a ");
-				result.addColoredText("special attack", POSITIVE);
+				result.addColoredText("special attack", Colors.DESCRIPTION_POSITIVE);
 				result.addText(" from ");
-				addPercentage(result, ring.getSpecialAttackSuccessBonus(), POSITIVE);
+				addPercentage(result, ring.getSpecialAttackSuccessBonus(), Colors.DESCRIPTION_POSITIVE);
 				result.addText(" ");
 			}
 			result.addText("to ");
-			addPercentage(result, ring.enchant(1).getSpecialAttackSuccessBonus(), POSITIVE);
+			addPercentage(result, ring.enchant(1).getSpecialAttackSuccessBonus(), Colors.DESCRIPTION_POSITIVE);
 			result.addText(".");
 			break;
 		}
@@ -187,15 +185,15 @@ class EnglishRingsDescription {
 		}
 		case STRENGTH: {
 			result.addText("add ");
-			result.addColoredText(String.valueOf(ring.enchant(1).getStrengthDamageBonus()), POSITIVE);
+			result.addColoredText(String.valueOf(ring.enchant(1).getStrengthDamageBonus()), Colors.DESCRIPTION_POSITIVE);
 			result.addText(" ");
-			result.addColoredText("damage", POSITIVE);
+			result.addColoredText("damage", Colors.DESCRIPTION_POSITIVE);
 			result.addText(" to every ");
-			result.addColoredText("melee attack", POSITIVE);
+			result.addColoredText("melee attack", Colors.DESCRIPTION_POSITIVE);
 			if (verbose) {
 				result.addText(" (it adds ");
-				result.addColoredText(String.valueOf(ring.getStrengthDamageBonus()), POSITIVE);
-				result.addColoredText(" damage", DAMAGE);
+				result.addColoredText(String.valueOf(ring.getStrengthDamageBonus()), Colors.DESCRIPTION_POSITIVE);
+				result.addColoredText(" damage", Colors.DESCRIPTION_DAMAGE);
 				result.addText(" now)");
 			}
 			result.addText(".");
@@ -204,17 +202,17 @@ class EnglishRingsDescription {
 		case TOUGHNESS: {
 			result.addText("reduce");
 			result.addText(" ");
-			result.addColoredText("every damage", POSITIVE);
+			result.addColoredText("every damage", Colors.DESCRIPTION_POSITIVE);
 			result.addText(" you suffer by ");
 			final int nextReduc = ring.enchant(1).getToughnessDamageReduction();
-			result.addColoredText(String.valueOf(nextReduc), POSITIVE);
+			result.addColoredText(String.valueOf(nextReduc), Colors.DESCRIPTION_POSITIVE);
 			result.addText(" hit point");
 			if (1 < nextReduc)
 				result.addText("s");
 			if (verbose) {
 				result.addText(" (reduction is ");
 				final int reduc = ring.getToughnessDamageReduction();
-				result.addColoredText(String.valueOf(reduc), POSITIVE);
+				result.addColoredText(String.valueOf(reduc), Colors.DESCRIPTION_POSITIVE);
 				result.addText(" hit point");
 				if (1 < reduc)
 					result.addText("s");
@@ -231,19 +229,19 @@ class EnglishRingsDescription {
 		final int level = r.getVanillaLevel();
 		if (0 < level) {
 			/* Color consistent with EnglishSpellsDescription::addSpellLevel */
-			buf.addColoredText("+", DAMAGE);
-			buf.addColoredText(String.valueOf(level), DAMAGE);
+			buf.addColoredText("+", Colors.DESCRIPTION_DAMAGE);
+			buf.addColoredText(String.valueOf(level), Colors.DESCRIPTION_DAMAGE);
 			buf.addText(" ");
 		}
 	}
 
 	private static void addNbCells(ColoredStringList<IColor> buf, int i) {
 		if (0 < i) {
-			buf.addColoredText(String.valueOf(i), POSITIVE);
+			buf.addColoredText(String.valueOf(i), Colors.DESCRIPTION_POSITIVE);
 			buf.addText(" ");
-			buf.addColoredText("cell", POSITIVE);
+			buf.addColoredText("cell", Colors.DESCRIPTION_POSITIVE);
 			if (i != 1)
-				buf.addColoredText("s", POSITIVE);
+				buf.addColoredText("s", Colors.DESCRIPTION_POSITIVE);
 		}
 	}
 

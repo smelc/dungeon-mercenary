@@ -12,10 +12,24 @@ import squidpony.squidmath.IRNG;
  * @author smelC
  */
 public class Colors {
-
 	public static final IColor BURNT = ImmutableIColor.newUniformOpaque(96);
 	public static final IColor CHASM_FG = ImmutableIColor.newUniformOpaque(51);
 	public static final IColor CHASM_BG = ImmutableIColor.newUniformOpaque(14);
+	/**
+	 * A redish color. It is used, among other things for all +X runics levels and
+	 * foo% (percents).
+	 */
+	public static final IColor DESCRIPTION_DAMAGE = new ImmutableIColor(252, 38, 35);
+	/** A redish color */
+	public static final IColor DESCRIPTION_NEGATIVE = DESCRIPTION_DAMAGE;
+	/** Some greenish color. */
+	public static final IColor DESCRIPTION_POSITIVE = new ImmutableIColor(40, 198, 26);
+	/** Some blueish color */
+	public static final IColor DESCRIPTION_DURATION = new ImmutableIColor(65, 84, 248);
+	/**
+	 * Used when displaying an armor amount.
+	 */
+	public static final IColor DESCRIPTION_PROTECTION = DESCRIPTION_DURATION;
 	public static final IColor HEALTH = new ImmutableIColor(255, 0, 0);
 	public static final IColor FORCE = new ImmutableIColor(248, 144, 131);
 	public static final IColor FORCE_DARKER = new ImmutableIColor(160, 81, 71);

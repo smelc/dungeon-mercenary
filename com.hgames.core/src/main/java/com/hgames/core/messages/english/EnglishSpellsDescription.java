@@ -1,13 +1,7 @@
 package com.hgames.core.messages.english;
-
-import static com.hgames.core.messages.IDescriptions.Skeleton.DAMAGE;
-import static com.hgames.core.messages.IDescriptions.Skeleton.DURATION;
-import static com.hgames.core.messages.IDescriptions.Skeleton.NEGATIVE;
-import static com.hgames.core.messages.IDescriptions.Skeleton.POSITIVE;
-import static com.hgames.core.messages.IDescriptions.Skeleton.PROTECTION;
-
 import java.util.List;
 
+import com.hgames.core.Colors;
 import com.hgames.core.Global;
 import com.hgames.core.attack.LightningSolver;
 import com.hgames.core.attack.force.ForceSolver;
@@ -21,7 +15,6 @@ import com.hgames.core.item.spell.Spell.ProjectileSpellKind;
 import com.hgames.core.item.spell.Spell.SpellKind;
 import com.hgames.core.item.spell.SpellColorClient;
 import com.hgames.core.item.weapon.IDamage;
-import com.hgames.core.messages.IDescriptions;
 import com.hgames.lib.color.IColor;
 import com.hgames.rhogue.Tags;
 
@@ -164,27 +157,27 @@ public class EnglishSpellsDescription {
 			case MAGIC_DRAIN: {
 				assert sk.damageVaries();
 				addBoostPrelude(buf, rk, spell, thisOrYour);
-				buf.addColoredText("increase the number of drained spells", POSITIVE);
+				buf.addColoredText("increase the number of drained spells", Colors.DESCRIPTION_POSITIVE);
 				buf.addText(" from ");
 				final int level = spell.getEffectiveLevel();
-				buf.addText(String.valueOf(level), POSITIVE);
+				buf.addText(String.valueOf(level), Colors.DESCRIPTION_POSITIVE);
 				buf.addText(" to ");
-				buf.addText(String.valueOf(level + 1), POSITIVE);
+				buf.addText(String.valueOf(level + 1), Colors.DESCRIPTION_POSITIVE);
 				buf.addText(".");
 				break;
 			}
 			case FORCE: {
 				addBoostPrelude(buf, rk, spell, thisOrYour);
-				buf.addColoredText("increase the distance", POSITIVE);
+				buf.addColoredText("increase the distance", Colors.DESCRIPTION_POSITIVE);
 				buf.addText(" by which an opponent is pushed back from ");
 				final int distance = ForceSolver.getForceFlyingDistance(effectiveLevel);
-				buf.addColoredText(String.valueOf(distance), POSITIVE);
+				buf.addColoredText(String.valueOf(distance), Colors.DESCRIPTION_POSITIVE);
 				buf.addText(" cell");
 				if (1 < distance)
 					buf.addText("s");
 				final int nextDistance = ForceSolver.getForceFlyingDistance(effectiveLevel + 1);
 				buf.addText(" to ");
-				buf.addColoredText(String.valueOf(nextDistance), POSITIVE);
+				buf.addColoredText(String.valueOf(nextDistance), Colors.DESCRIPTION_POSITIVE);
 				buf.addText(" cell");
 				if (1 < nextDistance)
 					buf.addText("s");
@@ -196,18 +189,18 @@ public class EnglishSpellsDescription {
 				addBoostPrelude(buf, rk, spell, thisOrYour);
 				final boolean health = sk == SpellKind.HEALTH;
 				final String what = health ? "health restoration" : "hit points transfer";
-				buf.addColoredText("increase " + what, POSITIVE);
+				buf.addColoredText("increase " + what, Colors.DESCRIPTION_POSITIVE);
 				buf.addText(" from ");
 				final int amount = health ? SpellKind.getHealthAmount(effectiveLevel)
 						: SpellKind.getDamage(sk, effectiveLevel);
-				buf.addColoredText(String.valueOf(amount), POSITIVE);
+				buf.addColoredText(String.valueOf(amount), Colors.DESCRIPTION_POSITIVE);
 				buf.addText(" hit point");
 				if (1 < amount)
 					buf.addText("s");
 				final int nextAmount = health ? SpellKind.getHealthAmount(effectiveLevel + 1)
 						: SpellKind.getDamage(sk, effectiveLevel + 1);
 				buf.addText(" to ");
-				buf.addColoredText(String.valueOf(nextAmount), POSITIVE);
+				buf.addColoredText(String.valueOf(nextAmount), Colors.DESCRIPTION_POSITIVE);
 				buf.addText(" hit point");
 				if (1 < nextAmount)
 					buf.addText("s");
@@ -221,13 +214,13 @@ public class EnglishSpellsDescription {
 				addBoostPrelude(buf, rk, spell, thisOrYour);
 				buf.addText("increase the damage absorption from ");
 				final int amount = SpellKind.getProtectionAmount(effectiveLevel);
-				buf.addColoredText(String.valueOf(amount), DURATION);
+				buf.addColoredText(String.valueOf(amount), Colors.DESCRIPTION_DURATION);
 				buf.addText(" hit point");
 				if (1 < amount)
 					buf.addText("s");
 				buf.addText(" to ");
 				final int nextAmount = SpellKind.getProtectionAmount(effectiveLevel + 1);
-				buf.addColoredText(String.valueOf(nextAmount), DURATION);
+				buf.addColoredText(String.valueOf(nextAmount), Colors.DESCRIPTION_DURATION);
 				buf.addText(" hit point");
 				if (1 < nextAmount)
 					buf.addText("s");
@@ -253,11 +246,11 @@ public class EnglishSpellsDescription {
 		buf.addText("This ");
 		addSpellLevel(buf, spell);
 		buf.addText("spell is blank: it isn't ");
-		buf.addColoredText("engraved with any word of power yet", NEGATIVE);
+		buf.addColoredText("engraved with any word of power yet", Colors.DESCRIPTION_NEGATIVE);
 		buf.addText(", which makes it unusable. Apply a ");
-		buf.addColoredText("branded runic", POSITIVE);
+		buf.addColoredText("branded runic", Colors.DESCRIPTION_POSITIVE);
 		buf.addText(" to turn it into ");
-		buf.addColoredText("an effective spell", POSITIVE);
+		buf.addColoredText("an effective spell", Colors.DESCRIPTION_POSITIVE);
 		buf.addText(".");
 		return buf;
 	}
@@ -270,11 +263,11 @@ public class EnglishSpellsDescription {
 		buf.addText(
 				"dragon breath spell is a gift of venerable dragons to humanity. Dragons first taught it to elvish mages during the High Pass battle against chaos legions.");
 		buf.addText(" When cast, a whirling ");
-		buf.addColoredText("cone of burning fire", DAMAGE);
+		buf.addColoredText("cone of burning fire", Colors.DESCRIPTION_DAMAGE);
 		buf.addText(" is released, that deals ");
 		final int effectiveLevel = spell.getEffectiveLevel();
 		final int damage = SpellKind.getDamage(SpellKind.DRAGON_BREATH, effectiveLevel);
-		buf.addColoredText(String.valueOf(damage), DAMAGE);
+		buf.addColoredText(String.valueOf(damage), Colors.DESCRIPTION_DAMAGE);
 		buf.addText(" damage");
 		buf.addText(".");
 		buf.addEmptyLine();
@@ -293,7 +286,7 @@ public class EnglishSpellsDescription {
 		buf.addText(" When cast, the target is pushed back by ");
 		final int effectiveLevel = spell.getEffectiveLevel();
 		final int flyingDistance = ForceSolver.getForceFlyingDistance(effectiveLevel);
-		buf.addColoredText(String.valueOf(flyingDistance), DAMAGE);
+		buf.addColoredText(String.valueOf(flyingDistance), Colors.DESCRIPTION_DAMAGE);
 		buf.addText(" cell");
 		if (1 < flyingDistance)
 			buf.addText("s");
@@ -302,7 +295,7 @@ public class EnglishSpellsDescription {
 		assert spell.getSpellKind().damageVaries();
 		buf.addText("Boosting this spell would increase the distance to ");
 		final int nextAmount = ForceSolver.getForceFlyingDistance(effectiveLevel + 1);
-		buf.addColoredText(String.valueOf(nextAmount), DAMAGE);
+		buf.addColoredText(String.valueOf(nextAmount), Colors.DESCRIPTION_DAMAGE);
 		buf.addText(" cell");
 		if (1 < nextAmount)
 			buf.addText("s");
@@ -318,11 +311,11 @@ public class EnglishSpellsDescription {
 		buf.addColoredText("health", sk.getIColor(SpellColorClient.TEXT));
 		buf.addText(" is one of the most common spells. It is usually learnt by monks or priests.");
 		buf.addText(" When cast (on you, an ally, or an opponent), the target's health is ");
-		buf.addColoredText("restored", PROTECTION);
+		buf.addColoredText("restored", Colors.DESCRIPTION_PROTECTION);
 		buf.addText(" by ");
 		final int effectiveLevel = spell.getEffectiveLevel();
 		final int amount = SpellKind.getHealthAmount(effectiveLevel);
-		buf.addColoredText(String.valueOf(amount), PROTECTION);
+		buf.addColoredText(String.valueOf(amount), Colors.DESCRIPTION_PROTECTION);
 		buf.addText(" hit point");
 		if (1 < amount)
 			buf.addText("s");
@@ -331,7 +324,7 @@ public class EnglishSpellsDescription {
 		assert sk.damageVaries();
 		buf.addText("Boosting this spell would increase health restoration to ");
 		final int nextAmount = SpellKind.getHealthAmount(effectiveLevel);
-		buf.addColoredText(String.valueOf(nextAmount), PROTECTION);
+		buf.addColoredText(String.valueOf(nextAmount), Colors.DESCRIPTION_PROTECTION);
 		buf.addText(" hit point");
 		if (1 < nextAmount)
 			buf.addText("s");
@@ -346,7 +339,7 @@ public class EnglishSpellsDescription {
 		buf.addText(" spell of ");
 		buf.addColoredText("lightning", sk.getIColor(SpellColorClient.TEXT));
 		buf.addText(" is an elementary spell. When cast, a ");
-		buf.addColoredText("streak of lightning", POSITIVE);
+		buf.addColoredText("streak of lightning", Colors.DESCRIPTION_POSITIVE);
 		buf.addText(" is fired at the opponent, without being stopped by obstacles.");
 		buf.addEmptyLine();
 		buf.addText("This ");
@@ -361,9 +354,9 @@ public class EnglishSpellsDescription {
 		assert spell.getSpellKind().damageVaries();
 		buf.addText("Boosting this spell would make this spell deal from ");
 		final IDamage nextDamage = LightningSolver.getLightningDamage(effectiveLevel + 1);
-		buf.addColoredText(String.valueOf(nextDamage.getMin()), DAMAGE);
+		buf.addColoredText(String.valueOf(nextDamage.getMin()), Colors.DESCRIPTION_DAMAGE);
 		buf.addText(" to ");
-		buf.addColoredText(String.valueOf(nextDamage.getMax()), DAMAGE);
+		buf.addColoredText(String.valueOf(nextDamage.getMax()), Colors.DESCRIPTION_DAMAGE);
 		buf.addText(" damage");
 		buf.addText(".");
 	}
@@ -379,15 +372,15 @@ public class EnglishSpellsDescription {
 				+ " goddess.");
 		buf.addEmptyLine();
 		buf.addText("When cast on a spellcaster, this spell ");
-		buf.addText("drains ", POSITIVE);
+		buf.addText("drains ", Colors.DESCRIPTION_POSITIVE);
 		final int level = spell.getEffectiveLevel();
-		buf.addText(String.valueOf(level), POSITIVE);
-		buf.addText(" of the spellcaster's spells", POSITIVE);
+		buf.addText(String.valueOf(level), Colors.DESCRIPTION_POSITIVE);
+		buf.addText(" of the spellcaster's spells", Colors.DESCRIPTION_POSITIVE);
 		buf.addText(", hereby forcing him to wait for the cooldown to wear down again.");
 		buf.addEmptyLine();
 		assert spell.getSpellKind().damageVaries();
 		buf.addText("Boosting this spell would make it drain ");
-		buf.addColoredText(String.valueOf(level + 1), POSITIVE);
+		buf.addColoredText(String.valueOf(level + 1), Colors.DESCRIPTION_POSITIVE);
 		buf.addText(" spells at once.");
 	}
 
@@ -401,14 +394,14 @@ public class EnglishSpellsDescription {
 		buf.addText(" is a powerful spell. Elvish mages were well known for mastering it.");
 		buf.addText(" When cast, the target is paralyzed during ");
 		final int effectiveLevel = spell.getEffectiveLevel();
-		buf.addColoredText(String.valueOf(effectiveLevel), DURATION);
+		buf.addColoredText(String.valueOf(effectiveLevel), Colors.DESCRIPTION_DURATION);
 		buf.addText(" turn");
 		if (1 < effectiveLevel)
 			buf.addText("s");
 		buf.addText(" (during those turns, enemies are ");
-		buf.addColoredText("automatically hit", POSITIVE);
+		buf.addColoredText("automatically hit", Colors.DESCRIPTION_POSITIVE);
 		buf.addText(" and ");
-		buf.addColoredText("suffer thrice damage).", POSITIVE);
+		buf.addColoredText("suffer thrice damage).", Colors.DESCRIPTION_POSITIVE);
 		buf.addEmptyLine();
 		describeDurationBoost(buf, booster, spell, thisOrYour);
 	}
@@ -419,7 +412,7 @@ public class EnglishSpellsDescription {
 		case FIREBOLT:
 			buf.addText(
 					"This spell of firebolt is one of the most common spells. Yet it is a very effective elementary spell: when cast, a ");
-			buf.addColoredText("ball of burning fire", IDescriptions.Skeleton.POSITIVE);
+			buf.addColoredText("ball of burning fire", Colors.DESCRIPTION_POSITIVE);
 			buf.addText(" is released on the opponent.");
 			break;
 		case DRAGON_SLAYING:
@@ -428,13 +421,13 @@ public class EnglishSpellsDescription {
 			buf.addText("This spell of ");
 			switch (psk.toSlayingKind()) {
 			case DRAGON:
-				buf.addColoredText("dragon", IDescriptions.Skeleton.POSITIVE);
+				buf.addColoredText("dragon", Colors.DESCRIPTION_POSITIVE);
 				break;
 			case ORC_N_GOBS_N_TROLLS:
-				buf.addColoredText("orc'n gobs'n trolls", IDescriptions.Skeleton.POSITIVE);
+				buf.addColoredText("orc'n gobs'n trolls", Colors.DESCRIPTION_POSITIVE);
 				break;
 			case UNDEAD:
-				buf.addColoredText("undead", IDescriptions.Skeleton.POSITIVE);
+				buf.addColoredText("undead", Colors.DESCRIPTION_POSITIVE);
 				break;
 			}
 			buf.addText(
@@ -473,14 +466,14 @@ public class EnglishSpellsDescription {
 		buf.addText(" is a particularly nasty spell that was created by chaos-imbued humanoid rats.");
 		buf.addText(" When cast, the target gets poisoned during ");
 		final int effectiveLevel = spell.getEffectiveLevel();
-		buf.addColoredText(String.valueOf(effectiveLevel), DAMAGE);
+		buf.addColoredText(String.valueOf(effectiveLevel), Colors.DESCRIPTION_DAMAGE);
 		buf.addText(" turn");
 		if (1 < effectiveLevel)
 			buf.addText("s");
 		buf.addText(
 				". Each turn, the target will suffer as many damage as the poison's remaining duration; for a total of ");
 		final int damage = Spell.SpellKind.getDamage(sk, effectiveLevel);
-		buf.addColoredText(String.valueOf(damage), DAMAGE);
+		buf.addColoredText(String.valueOf(damage), Colors.DESCRIPTION_DAMAGE);
 		buf.addText(" damage");
 		buf.addEmptyLine();
 		assert sk.durationVaries();
@@ -494,10 +487,10 @@ public class EnglishSpellsDescription {
 		buf.addColoredText("poison", sk.getIColor(SpellColorClient.TEXT));
 		final int effectiveLevel = spell.getEffectiveLevel();
 		buf.addText(" spell would increase the poisoning's duration to ");
-		buf.addColoredText(String.valueOf(effectiveLevel + 1), DAMAGE);
+		buf.addColoredText(String.valueOf(effectiveLevel + 1), Colors.DESCRIPTION_DAMAGE);
 		buf.addText(" turns, and it would increase the total damage to ");
 		final int nextDamage = Spell.SpellKind.getDamage(sk, effectiveLevel + 1);
-		buf.addColoredText(String.valueOf(nextDamage), DAMAGE);
+		buf.addColoredText(String.valueOf(nextDamage), Colors.DESCRIPTION_DAMAGE);
 		buf.addText(".");
 	}
 
@@ -511,18 +504,18 @@ public class EnglishSpellsDescription {
 		buf.addColoredText("protection", ic);
 		buf.addText(" was first mastered by elvish mages and was later on learnt by human priests.");
 		buf.addText(" When cast, the target gets ");
-		buf.addColoredText("surrounded by a shielding haze", POSITIVE);
+		buf.addColoredText("surrounded by a shielding haze", Colors.DESCRIPTION_POSITIVE);
 		buf.addText(" that will ");
-		buf.addColoredText("absorb", POSITIVE);
+		buf.addColoredText("absorb", Colors.DESCRIPTION_POSITIVE);
 		buf.addText(" ");
 		final int effectiveLevel = spell.getEffectiveLevel();
 		final int amount = SpellKind.getProtectionAmount(effectiveLevel);
-		buf.addColoredText(String.valueOf(amount), PROTECTION);
+		buf.addColoredText(String.valueOf(amount), Colors.DESCRIPTION_PROTECTION);
 		buf.addText(" damage.");
 		buf.addEmptyLine();
 		buf.addText("Boosting this spell would increase damage absorption to ");
 		final int nextAmount = SpellKind.getProtectionAmount(effectiveLevel + 1);
-		buf.addColoredText(String.valueOf(nextAmount), PROTECTION);
+		buf.addColoredText(String.valueOf(nextAmount), Colors.DESCRIPTION_PROTECTION);
 		buf.addText(" damage.");
 	}
 
@@ -535,9 +528,9 @@ public class EnglishSpellsDescription {
 		buf.addText(
 				" is so old that its origins are lost. Dark elves claim they invented it, but chaos admirers claim their god is the sole master of this spell; so who knows…");
 		buf.addText(" When cast, the target is ");
-		buf.addColoredText("instantly killed", POSITIVE);
+		buf.addColoredText("instantly killed", Colors.DESCRIPTION_POSITIVE);
 		buf.addText(" and you ");
-		buf.addText("suffer as many damage", NEGATIVE);
+		buf.addText("suffer as many damage", Colors.DESCRIPTION_NEGATIVE);
 		buf.addText(" as the target (leaving you at a minimum of one hit point).");
 		buf.addEmptyLine();
 		describeCooldownAndCooldownBoost(buf, booster, spell, thisOrYour);
@@ -553,15 +546,15 @@ public class EnglishSpellsDescription {
 		buf.addColoredText("skeleton raising", sk.getIColor(SpellColorClient.TEXT));
 		buf.addText(" is one of the first accomplishment in the never ending quest of power of necromancers.");
 		buf.addText(" When cast on a cell on which a corpse is buried (visible in the preview), ");
-		buf.addColoredText("an ally skeleton", POSITIVE);
+		buf.addColoredText("an ally skeleton", Colors.DESCRIPTION_POSITIVE);
 		buf.addText(" will raise and be under your command!");
 		buf.addEmptyLine();
 		describeCooldownAndCooldownBoost(buf, booster, spell, thisOrYour);
 		buf.addText(" In addition, it would increase the number of skeletons you can simultaneously control from ");
 		final int effectiveLevel = spell.getEffectiveLevel();
-		buf.addText(String.valueOf(SpellKind.getMaxSkeletons(effectiveLevel)), POSITIVE);
+		buf.addText(String.valueOf(SpellKind.getMaxSkeletons(effectiveLevel)), Colors.DESCRIPTION_POSITIVE);
 		buf.addText(" to ");
-		buf.addText(String.valueOf(SpellKind.getMaxSkeletons(effectiveLevel + 1)), POSITIVE);
+		buf.addText(String.valueOf(SpellKind.getMaxSkeletons(effectiveLevel + 1)), Colors.DESCRIPTION_POSITIVE);
 		buf.addText(".");
 	}
 
@@ -574,10 +567,10 @@ public class EnglishSpellsDescription {
 		buf.addColoredText("slowness", EffectKind.SLOWNESS.toColor(1, EffectColorClient.DESCRIPTION_TEXT));
 		buf.addText(" is one the first spell practiced by wizard apprentices.");
 		buf.addText(" When cast, the target's speed gets ");
-		buf.addColoredText("reduced by 50%", POSITIVE);
+		buf.addColoredText("reduced by 50%", Colors.DESCRIPTION_POSITIVE);
 		buf.addText(" during ");
 		final int duration = spell.getDuration();
-		buf.addColoredText(String.valueOf(duration), DURATION);
+		buf.addColoredText(String.valueOf(duration), Colors.DESCRIPTION_DURATION);
 		buf.addText(" turn");
 		if (1 < duration)
 			buf.addText("s");
@@ -613,7 +606,7 @@ public class EnglishSpellsDescription {
 		buf.addText(" When cast, at most ");
 		final int effectiveLevel = spell.getEffectiveLevel();
 		final int damage = Spell.SpellKind.getDamage(sk, effectiveLevel);
-		buf.addColoredText(String.valueOf(damage), POSITIVE);
+		buf.addColoredText(String.valueOf(damage), Colors.DESCRIPTION_POSITIVE);
 		buf.addText(" hit point");
 		if (1 < damage)
 			buf.addText("s");
@@ -622,7 +615,7 @@ public class EnglishSpellsDescription {
 		addBoostPrelude(buf, booster, spell, thisOrYour);
 		buf.addText("increase the maximum amount of transferred hit points to ");
 		final int nextDamage = Spell.SpellKind.getDamage(sk, effectiveLevel + 1);
-		buf.addColoredText(String.valueOf(nextDamage), POSITIVE);
+		buf.addColoredText(String.valueOf(nextDamage), Colors.DESCRIPTION_POSITIVE);
 		buf.addText(".");
 	}
 
@@ -633,7 +626,7 @@ public class EnglishSpellsDescription {
 		addBoostPrelude(buf, booster, spell, thisOrYour);
 		buf.addText("increase its duration to ");
 		final int nextDuration = spell.boost().getDuration();
-		buf.addColoredText(String.valueOf(nextDuration), DURATION);
+		buf.addColoredText(String.valueOf(nextDuration), Colors.DESCRIPTION_DURATION);
 		buf.addText(" turn");
 		if (1 < nextDuration)
 			buf.addText("s");
@@ -647,13 +640,13 @@ public class EnglishSpellsDescription {
 		addBoostPrelude(buf, booster, spell, thisOrYour);
 		buf.addText("increase its duration from ");
 		final int duration = spell.getDuration();
-		buf.addColoredText(String.valueOf(duration), DURATION);
+		buf.addColoredText(String.valueOf(duration), Colors.DESCRIPTION_DURATION);
 		buf.addText(" turn");
 		if (1 < duration)
 			buf.addText("s");
 		buf.addText(" to ");
 		final int nextDuration = spell.boost().getDuration();
-		buf.addColoredText(String.valueOf(nextDuration), DURATION);
+		buf.addColoredText(String.valueOf(nextDuration), Colors.DESCRIPTION_DURATION);
 		buf.addText(" turn");
 		if (1 < nextDuration)
 			buf.addText("s");
@@ -665,16 +658,16 @@ public class EnglishSpellsDescription {
 		final SpellKind sk = spell.getSpellKind();
 		assert sk != null && sk.cooldownVaries();
 		addBoostPrelude(buf, booster, spell, thisOrYour);
-		buf.addColoredText("decrease its cooldown time", POSITIVE);
+		buf.addColoredText("decrease its cooldown time", Colors.DESCRIPTION_POSITIVE);
 		final int cooldown = spell.getFormalCooldown();
 		buf.addText(" from ");
-		buf.addColoredText(String.valueOf(cooldown), DURATION);
+		buf.addColoredText(String.valueOf(cooldown), Colors.DESCRIPTION_DURATION);
 		buf.addText(" turn");
 		if (1 < cooldown)
 			buf.addText("s");
 		buf.addText(" to ");
 		final int nextCooldown = spell.boost().getFormalCooldown();
-		buf.addColoredText(String.valueOf(nextCooldown), DURATION);
+		buf.addColoredText(String.valueOf(nextCooldown), Colors.DESCRIPTION_DURATION);
 		buf.addText(" turn");
 		if (1 < cooldown)
 			buf.addText("s");
@@ -686,7 +679,7 @@ public class EnglishSpellsDescription {
 		buf.addText("This ");
 		addSpellLevel(buf, spell);
 		buf.addText("spell deals ");
-		buf.addColoredText(String.valueOf(damage), DAMAGE);
+		buf.addColoredText(String.valueOf(damage), Colors.DESCRIPTION_DAMAGE);
 		buf.addText(" damage");
 		buf.addText(".");
 		buf.addEmptyLine();
@@ -699,13 +692,13 @@ public class EnglishSpellsDescription {
 		assert sk != null && sk.damageVaries();
 		addBoostPrelude(buf, booster, spell, thisOrYour);
 		if (damage == nextDamage)
-			buf.addColoredText("do nothing", NEGATIVE);
+			buf.addColoredText("do nothing", Colors.DESCRIPTION_NEGATIVE);
 		else {
-			buf.addColoredText("increase its damage", POSITIVE);
+			buf.addColoredText("increase its damage", Colors.DESCRIPTION_POSITIVE);
 			buf.addText(" from ");
-			buf.addColoredText(String.valueOf(damage), DAMAGE);
+			buf.addColoredText(String.valueOf(damage), Colors.DESCRIPTION_DAMAGE);
 			buf.addText(" to ");
-			buf.addColoredText(String.valueOf(nextDamage), DAMAGE);
+			buf.addColoredText(String.valueOf(nextDamage), Colors.DESCRIPTION_DAMAGE);
 			buf.addText(".");
 		}
 	}
@@ -714,9 +707,9 @@ public class EnglishSpellsDescription {
 			final int nextDamage, boolean thisOrYour) {
 		assert !spell.isBlank() && spell.getSpellKind().damageVaries();
 		addBoostPrelude(buf, booster, spell, thisOrYour);
-		buf.addColoredText("increase the damage", POSITIVE);
+		buf.addColoredText("increase the damage", Colors.DESCRIPTION_POSITIVE);
 		buf.addText(" it deals to ");
-		buf.addColoredText(String.valueOf(nextDamage), DAMAGE);
+		buf.addColoredText(String.valueOf(nextDamage), Colors.DESCRIPTION_DAMAGE);
 		buf.addText(".");
 	}
 
@@ -725,7 +718,7 @@ public class EnglishSpellsDescription {
 		final SpellKind sk = spell.getSpellKind();
 		assert sk != null && sk.damageVaries();
 		addBoostPrelude(buf, booster, spell, thisOrYour);
-		buf.addColoredText("increase its damage", POSITIVE);
+		buf.addColoredText("increase its damage", Colors.DESCRIPTION_POSITIVE);
 		buf.addText(" from ");
 		describeDamageRange2(buf, damage.getMin(), damage.getMax());
 		buf.addText(" to ");
@@ -752,23 +745,23 @@ public class EnglishSpellsDescription {
 
 	private static void describeDamageRange(ColoredStringList<IColor> buf, int min, int max) {
 		if (min == max) {
-			buf.addColoredText(String.valueOf(min), DAMAGE);
+			buf.addColoredText(String.valueOf(min), Colors.DESCRIPTION_DAMAGE);
 		} else {
 			buf.addText("from ");
-			buf.addColoredText(String.valueOf(min), DAMAGE);
+			buf.addColoredText(String.valueOf(min), Colors.DESCRIPTION_DAMAGE);
 			buf.addText(" to ");
-			buf.addColoredText(String.valueOf(max), DAMAGE);
+			buf.addColoredText(String.valueOf(max), Colors.DESCRIPTION_DAMAGE);
 		}
 		buf.addText(" damage");
 	}
 
 	private static void describeDamageRange2(ColoredStringList<IColor> buf, int min, int max) {
 		if (min == max) {
-			buf.addColoredText(String.valueOf(min), DAMAGE);
+			buf.addColoredText(String.valueOf(min), Colors.DESCRIPTION_DAMAGE);
 		} else {
-			buf.addColoredText(String.valueOf(min), DAMAGE);
+			buf.addColoredText(String.valueOf(min), Colors.DESCRIPTION_DAMAGE);
 			buf.addText("-");
-			buf.addColoredText(String.valueOf(max), DAMAGE);
+			buf.addColoredText(String.valueOf(max), Colors.DESCRIPTION_DAMAGE);
 		}
 	}
 
@@ -780,8 +773,8 @@ public class EnglishSpellsDescription {
 	private static boolean addSpellLevel(ColoredStringList<IColor> buf, int displayedLevel) {
 		if (0 < displayedLevel) {
 			/* Color consistent with EnglishRingsDescription::addRingLevel */
-			buf.addColoredText("+", DAMAGE);
-			buf.addColoredText(String.valueOf(displayedLevel), DAMAGE);
+			buf.addColoredText("+", Colors.DESCRIPTION_DAMAGE);
+			buf.addColoredText(String.valueOf(displayedLevel), Colors.DESCRIPTION_DAMAGE);
 			buf.addText(" ");
 			return true;
 		} else

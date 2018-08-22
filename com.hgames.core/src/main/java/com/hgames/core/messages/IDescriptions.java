@@ -3,6 +3,7 @@ package com.hgames.core.messages;
 import java.util.ArrayList;
 import java.util.List;
 
+import com.hgames.core.Colors;
 import com.hgames.core.Utils;
 import com.hgames.core.color.HColorCenter;
 import com.hgames.core.gridelement.IAnimate;
@@ -21,7 +22,6 @@ import com.hgames.core.item.shield.Shield;
 import com.hgames.core.item.spell.Spell;
 import com.hgames.core.item.weapon.Weapon;
 import com.hgames.lib.color.IColor;
-import com.hgames.lib.color.ImmutableIColor;
 
 import squidpony.panel.IColoredString;
 
@@ -80,33 +80,13 @@ public interface IDescriptions {
 
 		private int nextDifferentColorIndex = 0;
 
-		/**
-		 * A redish color. It is used, among other things for all +X runics levels and
-		 * foo% (percents).
-		 */
-		public static final IColor DAMAGE = new ImmutableIColor(252, 38, 35);
-
-		/** A redish color */
-		public static final IColor NEGATIVE = DAMAGE;
-
-		/** Some greenish color. */
-		public static final IColor POSITIVE = new ImmutableIColor(40, 198, 26);
-
-		/** Some blueish color */
-		public static final IColor DURATION = new ImmutableIColor(65, 84, 248);
-
-		/**
-		 * Used when displaying an armor amount.
-		 */
-		public static final IColor PROTECTION = DURATION;
-
 		public static final List<IColor> DIFFERENT_COLORS;
 
 		static {
 			DIFFERENT_COLORS = new ArrayList<>();
-			DIFFERENT_COLORS.add(DAMAGE);
-			DIFFERENT_COLORS.add(PROTECTION);
-			DIFFERENT_COLORS.add(POSITIVE);
+			DIFFERENT_COLORS.add(Colors.DESCRIPTION_DAMAGE);
+			DIFFERENT_COLORS.add(Colors.DESCRIPTION_PROTECTION);
+			DIFFERENT_COLORS.add(Colors.DESCRIPTION_POSITIVE);
 			DIFFERENT_COLORS.add(RunicKind.DRAGON_SLAYING.getColor());
 		}
 

@@ -4,9 +4,9 @@ import java.util.List;
 
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.scenes.scene2d.InputEvent;
+import com.hgames.core.Colors;
 import com.hgames.core.Global;
 import com.hgames.core.color.HColorCenter;
-import com.hgames.core.messages.IDescriptions;
 import com.hgames.gdx.closed.input.UniformInputListener;
 import com.hgames.rhogue.level.ILevelIdentifier;
 
@@ -92,8 +92,8 @@ public class CreditsScreen<I extends ILevelIdentifier> extends TextScreen<I> {
 	}
 
 	private static List<IColoredString<Color>> buildCredits(HColorCenter<Color> hcc) {
-		final Color me = hcc.get(IDescriptions.Skeleton.DAMAGE);
-		final Color people = hcc.get(IDescriptions.Skeleton.PROTECTION);
+		final Color me = hcc.get(Colors.DESCRIPTION_DAMAGE);
+		final Color people = hcc.get(Colors.DESCRIPTION_PROTECTION);
 		final Color link = hcc.get(61, 115, 227);
 
 		final ColoredStringList<Color> list = new ColoredStringList<Color>();

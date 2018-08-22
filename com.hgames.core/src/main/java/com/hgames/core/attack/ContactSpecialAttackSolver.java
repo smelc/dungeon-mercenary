@@ -21,7 +21,6 @@ import com.hgames.core.item.potion.Potion;
 import com.hgames.core.item.weapon.Weapon;
 import com.hgames.core.item.weapon.Weapon.WeaponKind;
 import com.hgames.core.level.Level;
-import com.hgames.core.messages.IDescriptions;
 import com.hgames.core.messages.IMessages;
 import com.hgames.core.monster.ImpossibleSlithing;
 import com.hgames.core.monster.MKind;
@@ -120,7 +119,7 @@ class ContactSpecialAttackSolver<I extends ILevelIdentifier, T> {
 						/* An error message was written already */
 						return i < nbp - 1;
 					animations.addFirst(
-							new IAnimation.Tint(level, pushedCoord, IDescriptions.Skeleton.PROTECTION, Boolean.FALSE));
+							new IAnimation.Tint(level, pushedCoord, Colors.DESCRIPTION_PROTECTION, Boolean.FALSE));
 					cac.addInfo(messages.afraidOfYourSwingTheFooMustBackAway(pushed), null);
 				}
 				/* Special done correctly */
