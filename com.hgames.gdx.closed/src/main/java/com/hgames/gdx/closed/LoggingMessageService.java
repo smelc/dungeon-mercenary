@@ -23,6 +23,11 @@ final class LoggingMessageService implements IMessageService {
 	}
 
 	@Override
+	public void handleMapViewPortChange(int deltax, int deltay) {
+		/* Nothing to do */
+	}
+
+	@Override
 	public void write(Coord where, String text, IColor color) {
 		write(text, color);
 	}

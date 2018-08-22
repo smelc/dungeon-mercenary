@@ -1,7 +1,7 @@
 package com.hgames.gdx.closed.messages;
 
+import java.util.Collection;
 import java.util.List;
-import java.util.Set;
 
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.g2d.Batch;
@@ -24,7 +24,7 @@ import com.hgames.gdx.closed.GDXGame;
 import com.hgames.gdx.closed.GDXGame.UIElement;
 import com.hgames.gdx.closed.backend.FullMapBackend;
 import com.hgames.gdx.closed.messages.brief.BriefMessages;
-import com.hgames.lib.collection.set.Sets;
+import com.hgames.lib.collection.list.Lists;
 import com.hgames.lib.color.IColor;
 import com.hgames.rhogue.Tags;
 
@@ -36,7 +36,7 @@ import squidpony.squidmath.Coord;
  */
 final class BriefMessageService extends AbstractMessageService {
 
-	protected Set<MessageActor> alives = null;
+	protected List<MessageActor> alives = null;
 	protected /* @Nullable */ Pool<MessageActor> largeMessageActorsPool;
 
 	protected /* @Nullable */ Pool<MessageActor> smallMessageActorsPool;
@@ -55,6 +55,20 @@ final class BriefMessageService extends AbstractMessageService {
 			final Actor actor = children.get(i);
 			if (actor instanceof MessageActor)
 				runEndAction(this, (MessageActor) actor);
+		}
+	}
+
+	@Override
+	public void handleMapViewPortChange(int deltax, int deltay) {
+		if (alives == null)
+			return;
+		final SizeManager szm = game.getSizeManager();
+		final int sz = alives.size();
+		final float xchange = szm.cellPixelsWidth * deltax;
+		final float ychange = szm.cellPixelsHeight * deltay;
+		for (int i = 0; i < sz; i++) {
+			final MessageActor actor = alives.get(i);
+			actor.moveBy(xchange, ychange);
 		}
 	}
 
@@ -233,14 +247,14 @@ final class BriefMessageService extends AbstractMessageService {
 			actor.getColor().set(color);
 		}
 		if (alives == null)
-			alives = Sets.newHashSet();
+			alives = Lists.<MessageActor>newArrayList();
 		alives.add(actor);
 		actor.addAction(Actions.sequence(Actions.fadeOut(3), new EndingAction(actor)));
 	}
 
 	static void runEndAction(BriefMessageService service, MessageActor actor) {
 		service.getPool(actor.smallOrBig).free(actor);
-		final Set<MessageActor> alives = service.alives;
+		final Collection<MessageActor> alives = service.alives;
 		if (alives != null)
 			alives.remove(actor);
 	}

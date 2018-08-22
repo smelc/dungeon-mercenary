@@ -650,6 +650,8 @@ public final class GDXGame<I extends ILevelIdentifier> extends Game<I, Color> {
 	@Override
 	public void notifyOfMapViewPortChange(int deltax, int deltay) {
 		animationsPerformer.handleMapViewPortChange(deltax, deltay);
+		if (messageService != null)
+			messageService.handleMapViewPortChange(deltax, deltay);
 	}
 
 	@Override

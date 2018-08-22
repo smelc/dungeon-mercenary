@@ -31,6 +31,11 @@ final class InfoPanelMessageService extends AbstractMessageService {
 	}
 
 	@Override
+	public void handleMapViewPortChange(int deltax, int deltay) {
+		/* Nothing to do */
+	}
+
+	@Override
 	public boolean isActing() {
 		return false;
 	}
