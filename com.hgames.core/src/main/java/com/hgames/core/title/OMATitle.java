@@ -4,6 +4,7 @@ import java.util.Collection;
 import java.util.List;
 
 import com.hgames.core.Utils;
+import com.hgames.core.achievements.Achievement;
 import com.hgames.core.ui.OryxTheme;
 import com.hgames.lib.collection.list.Lists;
 import com.hgames.rhogue.level.ILevelIdentifier;
@@ -25,6 +26,11 @@ public class OMATitle extends SkeletalHTitle<OMATitle.OneManArmyLevelIdentifier>
 		this.allLevelIDs = Lists.<OneManArmyLevelIdentifier>newArrayListWithExpectedSize(values.length);
 		for (OneManArmyLevelIdentifier value : values)
 			this.allLevelIDs.add(value);
+	}
+
+	@Override
+	public String achievementToGameJoltTrophyID(Achievement a) {
+		return null;
 	}
 
 	@Override
@@ -70,6 +76,11 @@ public class OMATitle extends SkeletalHTitle<OMATitle.OneManArmyLevelIdentifier>
 	}
 
 	@Override
+	public String getKongregateStatName(Achievement a) {
+		return null;
+	}
+
+	@Override
 	public String getName() {
 		return "One Man Army: Unius Exercitus";
 	}
@@ -77,6 +88,11 @@ public class OMATitle extends SkeletalHTitle<OMATitle.OneManArmyLevelIdentifier>
 	@Override
 	public OryxTheme getOryxTheme() {
 		return OryxTheme.TINY_DUNGEON;
+	}
+
+	@Override
+	public Achievement trophyIDToGameJoltAchievement(String s) {
+		return null;
 	}
 
 	/**

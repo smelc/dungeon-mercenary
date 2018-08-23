@@ -320,36 +320,37 @@ public abstract class PlatformDependent<I extends ILevelIdentifier> implements I
 	}
 
 	private AchievementsAndHighScoresCenter buildAchievementsCenter() {
-		if (gamejoltAPI == null) {
+		if (gamejoltAPI == null || !title.hasGameJoltAchievements()) {
 			switch (getPlatform()) {
 			case ANDROID:
 				Global.log(Tags.ACHIEVEMENTS,
 						"I'm running on Android, hence achievements/highscores will live as long as the session",
 						false);
-				return new RuntimeOnlyAchievementsAndHighScoresCenter();
+				return new RuntimeOnlyAchievementsAndHighScoresCenter(title);
 			case HTML:
 				final IKongregateAPI kapi = getKongregateAPI();
-				if (kapi == null) {
+				if (kapi == null || !title.hasKongregateAchievements()) {
 					Global.log(Tags.ACHIEVEMENTS,
-							"I'm running on non-Kongregate HTML, hence achievements/highscores will live as long as the session",
+							"I'm running on non-Kongregate HTML||Kongregate-achievement unsupported game, hence achievements/highscores will live as long as the session",
 							false);
-					return new RuntimeOnlyAchievementsAndHighScoresCenter();
+					return new RuntimeOnlyAchievementsAndHighScoresCenter(title);
 				} else {
 					Global.log(Tags.ACHIEVEMENTS, "I'm running on Kongregate (hence HTML), hence using its API", false);
-					return new KongregateAchievementsAndHighScoresCenter(kapi);
+					return new KongregateAchievementsAndHighScoresCenter(title, kapi);
 				}
 			case DESKTOP:
 			case DESKTOP_IOS:
 				/* Use the local files */
 				Global.log(Tags.ACHIEVEMENTS,
-						"I'm running on non-GameJolt desktop, hence reading/writing achievements from/on disk", false);
+						"I'm running on non-GameJolt desktop||GameJolt-unsupported game, hence reading/writing achievements from/on disk",
+						false);
 				return new DesktopAchievementsAndHighScoresCenter(this);
 			}
 			throw Utils.newUnmatchedISE(getPlatform());
 		} else {
 			Global.log(Tags.ACHIEVEMENTS, "I'm running on GameJolt, hence reading/writing achievements on GameJolt",
 					false);
-			return new GameJoltAchievementsAndHighScoresCenter(gamejoltAPI);
+			return new GameJoltAchievementsAndHighScoresCenter(title, gamejoltAPI);
 		}
 	}
 

@@ -6,6 +6,8 @@ import java.util.List;
 
 import com.hgames.core.Utils;
 import com.hgames.core.monster.MKind;
+import com.hgames.core.title.HTitle;
+import com.hgames.lib.Exceptions;
 
 /**
  * @author smelC
@@ -269,7 +271,7 @@ public enum Achievement {
 		throw Utils.newUnmatchedISE(mk);
 	}
 
-	public static List<Achievement> byDifficulty() {
+	public static List<Achievement> byDifficulty(/* @Nullable */ HTitle<?> title) {
 		final Achievement[] all = Achievement.values();
 		final int subsz = all.length / 4;
 
@@ -279,20 +281,23 @@ public enum Achievement {
 		final List<Achievement> platinum = new ArrayList<Achievement>(subsz);
 
 		for (Achievement a : all) {
+			if (title != null && !title.supportsAchievement(a))
+				continue;
 			switch (a.getDifficulty()) {
 			case BRONZE:
 				bronze.add(a);
-				break;
+				continue;
 			case SILVER:
 				silver.add(a);
-				break;
+				continue;
 			case GOLD:
 				gold.add(a);
-				break;
+				continue;
 			case PLATINUM:
 				platinum.add(a);
-				break;
+				continue;
 			}
+			throw Exceptions.newUnmatchedISE(a.getDifficulty());
 		}
 
 		final List<Achievement> result = new ArrayList<Achievement>(all.length);
@@ -304,9 +309,11 @@ public enum Achievement {
 		return result;
 	}
 
-	public static EnumSet<Achievement> ofDifficulty(AchievementDifficulty difficulty) {
+	public static EnumSet<Achievement> ofDifficulty(/* @Nullable */ HTitle<?> title, AchievementDifficulty difficulty) {
 		final EnumSet<Achievement> result = EnumSet.noneOf(Achievement.class);
 		for (Achievement a : Achievement.values()) {
+			if (title != null && !title.supportsAchievement(a))
+				continue;
 			if (a.getDifficulty().equals(difficulty))
 				result.add(a);
 		}

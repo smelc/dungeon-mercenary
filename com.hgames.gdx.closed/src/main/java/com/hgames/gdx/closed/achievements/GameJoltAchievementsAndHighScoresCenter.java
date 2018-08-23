@@ -13,6 +13,7 @@ import com.hgames.core.achievements.AchievementsAndHighScoresCenter;
 import com.hgames.core.achievements.AchievementsRecordingHandler;
 import com.hgames.core.highscores.HighScore;
 import com.hgames.core.highscores.HighScores;
+import com.hgames.core.title.HTitle;
 import com.hgames.gdx.gamejolt.GdxGameJolt;
 import com.hgames.gdx.gamejolt.IGdxGameJoltResponseListener;
 import com.hgames.gdx.gamejolt.answers.FetchScoresAnswer;
@@ -33,8 +34,9 @@ import com.hgames.rhogue.Tags;
 /**
  * @author smelC
  */
-public class GameJoltAchievementsAndHighScoresCenter implements AchievementsAndHighScoresCenter {
+public final class GameJoltAchievementsAndHighScoresCenter implements AchievementsAndHighScoresCenter {
 
+	protected final HTitle<?> title;
 	protected final GdxGameJolt gamejoltAPI;
 	protected AchievementsRecordingHandler handler;
 
@@ -46,7 +48,8 @@ public class GameJoltAchievementsAndHighScoresCenter implements AchievementsAndH
 	 */
 	private final EnumSet<Achievement> achieveds = EnumSet.noneOf(Achievement.class);
 
-	public GameJoltAchievementsAndHighScoresCenter(GdxGameJolt gamejoltAPI) {
+	public GameJoltAchievementsAndHighScoresCenter(HTitle<?> title, GdxGameJolt gamejoltAPI) {
+		this.title = title;
 		this.gamejoltAPI = gamejoltAPI;
 		this.forwarder = new GameJoltForwarder();
 
@@ -56,17 +59,19 @@ public class GameJoltAchievementsAndHighScoresCenter implements AchievementsAndH
 	@Override
 	public boolean recordAchievement(Achievement a) {
 		if (a == null) {
-			Global.log(Tags.ACHIEVEMENTS, "Invalid null achievement", true);
+			Global.errLog(Tags.ACHIEVEMENTS, "Invalid null achievement");
 			return false;
 		}
+
+		if (!title.supportsAchievement(a))
+			return false;
 
 		if (achieveds.contains(a)) {
-			Global.log(Tags.ACHIEVEMENTS, "Not sending an achievement already known to be achieved: " + a,
-					false);
+			Global.infoLog(Tags.ACHIEVEMENTS, "Not sending an achievement already known to be achieved: " + a);
 			return false;
 		}
 
-		final String id = achievementToTrophyID(a);
+		final String id = title.achievementToGameJoltTrophyID(a);
 		if (id == null)
 			return false;
 
@@ -88,8 +93,8 @@ public class GameJoltAchievementsAndHighScoresCenter implements AchievementsAndH
 		final Achievement[] achievements = Achievement.values();
 		int nbCorrect = 0;
 		for (Achievement a : achievements) {
-			final String trophyID = achievementToTrophyID(a);
-			if (trophyID != null)
+			final String trophyID = title.achievementToGameJoltTrophyID(a);
+			if (trophyID != null && title.supportsAchievement(a))
 				nbCorrect++;
 		}
 		if (nbCorrect == 0)
@@ -98,7 +103,7 @@ public class GameJoltAchievementsAndHighScoresCenter implements AchievementsAndH
 		{
 			int i = 0;
 			for (Achievement a : achievements) {
-				final String trophyID = achievementToTrophyID(a);
+				final String trophyID = title.achievementToGameJoltTrophyID(a);
 				if (trophyID != null) {
 					trophyIDs[i] = trophyID;
 					i++;
@@ -168,130 +173,6 @@ public class GameJoltAchievementsAndHighScoresCenter implements AchievementsAndH
 		logSending(asr);
 	}
 
-	/**
-	 * @param a
-	 * @return null if this achievement is not supported on gamejolt.
-	 */
-	/* If you change this method, change 'trophyIDToAchievement' too */
-	private /* @Nullable */ String achievementToTrophyID(Achievement a) {
-		/* Put me in the same order as the other method */
-		switch (a) {
-		case REACH_DEPTH_2:
-			return "60593";
-		case REACH_DEPTH_3:
-			return "61194";
-		case REACH_DEPTH_4:
-			return "61195";
-		case REACH_DEPTH_5:
-			return "61196";
-		case REACH_DEPTH_6:
-			return "59133";
-		case REACH_DEPTH_7:
-			return "61198";
-		case REACH_DEPTH_8:
-			return "61199";
-		case REACH_DEPTH_9:
-			return "61200";
-		case REACH_DEPTH_10:
-			return "61201";
-		case REACH_DEPTH_11:
-			return "70108";
-		case REACH_DEPTH_12:
-			return "70109";
-		case REACH_DEPTH_13:
-			return "70110";
-		case REACH_DEPTH_14:
-			return "70111";
-		case BARFLY:
-			return "79141";
-		case CHUCK_NORRIS:
-			return "60592";
-		case DWARF_DOOR_KNOCK:
-			return "60619";
-		case FRODO:
-			return "61202";
-		case GIMLI:
-			return "61203";
-		case ITS_A_TRAP:
-			return "65476";
-		case GKING_SLAYER:
-			return "69283";
-		case GQUEEN_SLAYER:
-			return "69284";
-		case DRAGON_SLAYER:
-			return "70107";
-		case PEASANT:
-			return "79142";
-		case PERMANENTLY_TELEPATHIC:
-			return "61204";
-		case PURIFIER:
-			return "91241";
-		case ROOKIE:
-			return "79143";
-		}
-		Global.log(Tags.ACHIEVEMENTS, "Achievement has no GameJolt identifier: " + a, true);
-		return null;
-	}
-
-	/* If you change this method, change 'achievementToTrophyID' too */
-	private Achievement trophyIDToAchievement(String s) {
-		/* Put me in the same order as the other method */
-		if ("79141".equals(s))
-			return Achievement.BARFLY;
-		else if (s.equals("60592"))
-			return Achievement.CHUCK_NORRIS;
-		else if (s.equals("60619"))
-			return Achievement.DWARF_DOOR_KNOCK;
-		else if (s.equals("61202"))
-			return Achievement.FRODO;
-		else if (s.equals("61203"))
-			return Achievement.GIMLI;
-		else if (s.equals("79142"))
-			return Achievement.PEASANT;
-		else if (s.equals("61204"))
-			return Achievement.PERMANENTLY_TELEPATHIC;
-		else if (s.equals("60593"))
-			return Achievement.REACH_DEPTH_2;
-		else if (s.equals("61194"))
-			return Achievement.REACH_DEPTH_3;
-		else if (s.equals("61195"))
-			return Achievement.REACH_DEPTH_4;
-		else if (s.equals("61196"))
-			return Achievement.REACH_DEPTH_5;
-		else if (s.equals("59133"))
-			return Achievement.REACH_DEPTH_6;
-		else if (s.equals("61198"))
-			return Achievement.REACH_DEPTH_7;
-		else if (s.equals("61199"))
-			return Achievement.REACH_DEPTH_8;
-		else if (s.equals("61200"))
-			return Achievement.REACH_DEPTH_9;
-		else if (s.equals("61201"))
-			return Achievement.REACH_DEPTH_10;
-		else if (s.equals("70108"))
-			return Achievement.REACH_DEPTH_11;
-		else if (s.equals("70109"))
-			return Achievement.REACH_DEPTH_12;
-		else if (s.equals("70110"))
-			return Achievement.REACH_DEPTH_13;
-		else if (s.equals("70111"))
-			return Achievement.REACH_DEPTH_14;
-		else if (s.equals("65476"))
-			return Achievement.ITS_A_TRAP;
-		else if (s.equals("69283"))
-			return Achievement.GKING_SLAYER;
-		else if (s.equals("69284"))
-			return Achievement.GQUEEN_SLAYER;
-		else if (s.equals("70107"))
-			return Achievement.DRAGON_SLAYER;
-		else if (s.equals("91241"))
-			return Achievement.PURIFIER;
-		else if ("79142".equals(s))
-			return Achievement.ROOKIE;
-		Global.log(Tags.ACHIEVEMENTS, "GameJolt identifier isn't mapped to an achievement: " + s, true);
-		return null;
-	}
-
 	private void logSending(AbstractRequest r) {
 		Global.log(Tags.NET, "Send a request to GameJolt: " + r, false);
 	}
@@ -317,7 +198,7 @@ public class GameJoltAchievementsAndHighScoresCenter implements AchievementsAndH
 			if (!handlerAvailable(request))
 				return;
 
-			final Achievement a = trophyIDToAchievement(request.trophyID);
+			final Achievement a = title.trophyIDToGameJoltAchievement(request.trophyID);
 
 			if (a != null)
 				/* Fill cache */
@@ -387,7 +268,7 @@ public class GameJoltAchievementsAndHighScoresCenter implements AchievementsAndH
 			/* Fill cache */
 			for (FetchedTrophy trophy : answer.trophies) {
 				if (trophy.achieved) {
-					final Achievement a = trophyIDToAchievement(trophy.trophyID);
+					final Achievement a = title.trophyIDToGameJoltAchievement(trophy.trophyID);
 					if (a != null) {
 						achieveds.add(a);
 						if (toFill != null)

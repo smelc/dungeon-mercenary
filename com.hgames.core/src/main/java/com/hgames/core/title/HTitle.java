@@ -1,5 +1,6 @@
 package com.hgames.core.title;
 
+import com.hgames.core.achievements.Achievement;
 import com.hgames.core.item.foundry.Foundry;
 import com.hgames.core.monster.HMonstersFactory;
 import com.hgames.core.ui.OryxTheme;
@@ -13,6 +14,9 @@ import com.hgames.rhogue.title.Title;
  */
 public interface HTitle<I extends ILevelIdentifier> extends Title<I> {
 
+	/** @return The achievement's ID or null if not supported */
+	public /* @Nullable */ String achievementToGameJoltTrophyID(Achievement a);
+
 	/** @return Whether to destroy something falling from {@code levelID} */
 	public boolean destroyFallingFrom(I levelID);
 
@@ -25,7 +29,13 @@ public interface HTitle<I extends ILevelIdentifier> extends Title<I> {
 
 	public TitleKind getKind();
 
+	public /* @Nullable */ String getKongregateStatName(Achievement a);
+
 	public OryxTheme getOryxTheme();
+
+	public boolean hasGameJoltAchievements();
+
+	public boolean hasKongregateAchievements();
 
 	public boolean showItemCharacter();
 
@@ -36,6 +46,15 @@ public interface HTitle<I extends ILevelIdentifier> extends Title<I> {
 	public boolean showsPermanentInventoryPanel();
 
 	public boolean stackItemsInInventoryBar();
+
+	public boolean supportsAchievement(Achievement a);
+
+	/**
+	 * Inverse of {@link #achievementToGameJoltTrophyID(Achievement)}
+	 * 
+	 * @return The achievement's ID or null if not supported
+	 */
+	public /* @Nullable */ Achievement trophyIDToGameJoltAchievement(String s);
 
 	public boolean useBriefMessages();
 

@@ -16,32 +16,11 @@ import com.hgames.gdx.closed.PlatformDependent;
  */
 public class DesktopAchievementsAndHighScoresCenter implements AchievementsAndHighScoresCenter {
 
-	protected final PlatformDependent<?> iph;
 	protected /* @Nullable */ AchievementsRecordingHandler handler;
+	protected final PlatformDependent<?> iph;
 
 	public DesktopAchievementsAndHighScoresCenter(PlatformDependent<?> iph) {
 		this.iph = iph;
-	}
-
-	@Override
-	public boolean recordAchievement(Achievement a) {
-		final HProperties added = addAchievementToRuntime(a);
-		if (added == null)
-			/* Not added */
-			return false;
-
-		/* Record it do disk */
-		iph.writeAchievements(added);
-		if (handler == null)
-			return false;
-
-		handler.recorded(a);
-		return true;
-	}
-
-	@Override
-	public boolean supportsGetAchievedAchievements() {
-		return true;
 	}
 
 	@Override
@@ -53,6 +32,7 @@ public class DesktopAchievementsAndHighScoresCenter implements AchievementsAndHi
 			final String val = achievements.getProperty(key);
 			if (val == null)
 				continue;
+			assert isSupported(a);
 			if ("true".equals(val))
 				result.add(a);
 		}
@@ -60,7 +40,24 @@ public class DesktopAchievementsAndHighScoresCenter implements AchievementsAndHi
 	}
 
 	@Override
-	public boolean supportGetsHighScores() {
+	public Future<HighScores> getHighScores(String id) {
+		return Future.of(iph.getHighScores());
+	}
+
+	@Override
+	public boolean recordAchievement(Achievement a) {
+		final HProperties added = addAchievementToRuntime(a);
+		if (added == null)
+			/* Not added */
+			return false;
+		assert isSupported(a);
+
+		/* Record it do disk */
+		iph.writeAchievements(added);
+		if (handler == null)
+			return false;
+
+		handler.recorded(a);
 		return true;
 	}
 
@@ -70,13 +67,18 @@ public class DesktopAchievementsAndHighScoresCenter implements AchievementsAndHi
 	}
 
 	@Override
-	public Future<HighScores> getHighScores(String id) {
-		return Future.of(iph.getHighScores());
+	public void setHandler(AchievementsRecordingHandler handler) {
+		this.handler = handler;
 	}
 
 	@Override
-	public void setHandler(AchievementsRecordingHandler handler) {
-		this.handler = handler;
+	public boolean supportGetsHighScores() {
+		return true;
+	}
+
+	@Override
+	public boolean supportsGetAchievedAchievements() {
+		return true;
 	}
 
 	/**
@@ -84,6 +86,8 @@ public class DesktopAchievementsAndHighScoresCenter implements AchievementsAndHi
 	 * @return {@code null} if it wasn't added, otherwise where it was added.
 	 */
 	protected HProperties addAchievementToRuntime(Achievement a) {
+		if (!isSupported(a))
+			return null;
 		final HProperties props = iph.getAchievements();
 		if (props == null)
 			return null;
@@ -103,6 +107,10 @@ public class DesktopAchievementsAndHighScoresCenter implements AchievementsAndHi
 			props.setProperty(key, String.valueOf(true));
 			return props;
 		}
+	}
+
+	private boolean isSupported(Achievement a) {
+		return iph.getTitle().supportsAchievement(a);
 	}
 
 	private static String getPropertyKey(Achievement a) {

@@ -15,6 +15,7 @@ import com.badlogic.gdx.utils.Align;
 import com.hgames.core.Utils;
 import com.hgames.core.achievements.Achievement;
 import com.hgames.core.achievements.Achievement.AchievementDifficulty;
+import com.hgames.core.title.HTitle;
 import com.hgames.gdx.Disposables;
 import com.hgames.gdx.actor.ActorLiner;
 import com.hgames.gdx.actor.FixedWidthTextActor;
@@ -36,6 +37,7 @@ public class AchievementsScreen<I extends ILevelIdentifier> extends ScrollPaneSc
 
 	protected final EnumSet<Achievement> achieveds;
 	protected final IMarkup<Color> markup = new GDXMarkup();
+	// FIXME CH Do not use me anymore
 	private /* @Nullable */ ShapeRenderer renderer;
 
 	public AchievementsScreen(AbstractScreen.ScreenInput<I, Color> si, EnumSet<Achievement> achieveds) {
@@ -70,28 +72,29 @@ public class AchievementsScreen<I extends ILevelIdentifier> extends ScrollPaneSc
 
 		final EnumSet<AchievementDifficulty> seens = EnumSet.noneOf(AchievementDifficulty.class);
 
-		for (final Achievement a : Achievement.byDifficulty()) {
+		final HTitle<I> title = getTitle();
+
+		for (final Achievement a : Achievement.byDifficulty(title)) {
 			final AchievementDifficulty difficulty = a.getDifficulty();
 			final boolean added = seens.add(difficulty);
 			final Color titleColor = toColor(colorCenter, difficulty);
 			if (added) {
-				final EnumSet<Achievement> ofThisDifficulty = Achievement.ofDifficulty(difficulty);
+				final EnumSet<Achievement> ofThisDifficulty = Achievement.ofDifficulty(title, difficulty);
 				final int total = ofThisDifficulty.size();
 				ofThisDifficulty.retainAll(achieveds);
 				final int obtained = ofThisDifficulty.size();
 				/* The first achievement with this difficulty, put header */
-				final Label diffTitle = new Label(
-						msgs.achievements(difficulty) + " (" + obtained + "/" + total + ")",
+				final Label diffTitle = new Label(msgs.achievements(difficulty) + " (" + obtained + "/" + total + ")",
 						new Label.LabelStyle(titleFont, titleColor));
 				all.addActor(diffTitle);
 
 			}
 			final VerticalGroup singleAchievement = new VerticalGroup();
 			final boolean achieved = achieveds.contains(a);
-			final Label title = new Label(msgs.achievementBrief(a),
+			final Label label = new Label(msgs.achievementBrief(a),
 					new Label.LabelStyle(subtitleFont, achieved ? titleColor : grey));
-			title.setWidth(w);
-			singleAchievement.addActor(title);
+			label.setWidth(w);
+			singleAchievement.addActor(label);
 			final boolean disclosed = achieved || !a.secret();
 			final ColoredStringList<Color> text = ColoredStringList.create(1);
 			text.addColoredText(disclosed ? msgs.achievementDescription(a) : msgs.lockedAchievement(),
@@ -107,8 +110,7 @@ public class AchievementsScreen<I extends ILevelIdentifier> extends ScrollPaneSc
 			padder.padTop(textDescent);
 			padder.padBottom(-textDescent + padSize);
 
-			final ActorLiner<Actor> liner = new ActorLiner<Actor>(renderer, padder, Align.top | Align.bottom,
-					1, black);
+			final ActorLiner<Actor> liner = new ActorLiner<Actor>(renderer, padder, Align.top | Align.bottom, 1, black);
 			all.addActor(liner);
 		}
 

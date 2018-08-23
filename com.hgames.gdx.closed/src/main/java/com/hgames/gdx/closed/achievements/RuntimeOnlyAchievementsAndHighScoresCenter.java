@@ -11,6 +11,7 @@ import com.hgames.core.achievements.AchievementsAndHighScoresCenter;
 import com.hgames.core.achievements.AchievementsRecordingHandler;
 import com.hgames.core.highscores.HighScore;
 import com.hgames.core.highscores.HighScores;
+import com.hgames.core.title.HTitle;
 
 /**
  * An instance of {@link AchievementsAndHighScoresCenter} that keep things in
@@ -20,17 +21,20 @@ import com.hgames.core.highscores.HighScores;
  */
 public class RuntimeOnlyAchievementsAndHighScoresCenter implements AchievementsAndHighScoresCenter {
 
+	private final HTitle<?> title;
 	private final EnumSet<Achievement> achieveds = EnumSet.noneOf(Achievement.class);
 	private /* @Nullable */ AchievementsRecordingHandler handler;
 	/** Sorted according to {@link HighScore#getScore()} */
 	private final List<HighScore> scores = new ArrayList<HighScore>();
 
-	public RuntimeOnlyAchievementsAndHighScoresCenter() {
-		/* Nothing to do */
+	public RuntimeOnlyAchievementsAndHighScoresCenter(HTitle<?> title) {
+		this.title = title;
 	}
 
 	@Override
 	public boolean recordAchievement(Achievement a) {
+		if (!title.supportsAchievement(a))
+			return false;
 		final boolean added = achieveds.add(a);
 		if (!added || handler == null)
 			return false;

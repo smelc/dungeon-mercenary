@@ -4,12 +4,14 @@ import java.util.Collection;
 import java.util.List;
 
 import com.hgames.core.Global;
+import com.hgames.core.achievements.Achievement;
 import com.hgames.core.item.foundry.Foundry;
 import com.hgames.core.item.foundry.SilLikeFoundry;
 import com.hgames.core.monster.HMonstersFactory;
 import com.hgames.core.monster.SilLikeMonstersFactory;
 import com.hgames.lib.collection.list.Lists;
 import com.hgames.rhogue.level.ILevelIdentifier;
+import com.hgames.rhogue.title.LinearTitle;
 import com.hgames.rhogue.title.SkeletalTitle;
 
 /**
@@ -49,6 +51,26 @@ public abstract class SkeletalHTitle<I extends ILevelIdentifier> extends Skeleta
 	}
 
 	@Override
+	public final boolean hasGameJoltAchievements() {
+		for (Achievement a : Achievement.values()) {
+			if (achievementToGameJoltTrophyID(a) != null)
+				/* An achievement is mapped */
+				return true;
+		}
+		return false;
+	}
+
+	@Override
+	public final boolean hasKongregateAchievements() {
+		for (Achievement a : Achievement.values()) {
+			if (getKongregateStatName(a) != null)
+				/* An achievement is mapped */
+				return true;
+		}
+		return false;
+	}
+
+	@Override
 	public boolean showItemCharacter() {
 		return !Global.PIXELS;
 	}
@@ -76,6 +98,12 @@ public abstract class SkeletalHTitle<I extends ILevelIdentifier> extends Skeleta
 	@Override
 	public final boolean useBriefMessages() {
 		return Global.PIXELS;
+	}
+
+	@Override
+	public boolean supportsAchievement(Achievement a) {
+		final int depth = a.depth();
+		return depth < 0 || this instanceof LinearTitle;
 	}
 
 	@Override
