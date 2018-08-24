@@ -26,7 +26,7 @@ public class FadeOutLabel extends Label {
 	 * @param hcc
 	 * @param msgs
 	 */
-	public FadeOutLabel(/* @Nullable */ Actor atop, BitmapFont font, HColorCenter<Color> hcc, String msg) {
+	public FadeOutLabel(/* @Nullable */ Actor atop, BitmapFont font, HColorCenter<? extends Color> hcc, String msg) {
 		super(msg, new LabelStyle(font, hcc.getMessagesRedish()));
 		if (atop != null)
 			setPosition(atop.getX() + (atop.getWidth() / 2), atop.getY() + (atop.getHeight()) / 2, Align.center);
@@ -41,8 +41,8 @@ public class FadeOutLabel extends Label {
 	 * @param msgs
 	 * @return A fadeout label whose text is "scroll me!"
 	 */
-	public static FadeOutLabel createScrollMeLabel(/* @Nullable */ Actor atop, BitmapFont font, HColorCenter<Color> hcc,
-			IMessages msgs) {
+	public static FadeOutLabel createScrollMeLabel(/* @Nullable */ Actor atop, BitmapFont font,
+			HColorCenter<? extends Color> hcc, IMessages msgs) {
 		return new FadeOutLabel(atop, font, hcc, msgs.scrollMe());
 	}
 

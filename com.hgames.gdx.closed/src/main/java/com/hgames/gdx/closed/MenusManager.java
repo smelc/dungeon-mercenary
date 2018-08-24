@@ -856,6 +856,7 @@ public class MenusManager<I extends ILevelIdentifier> implements IGameMenusManag
 	}
 
 	public static void installScrollPaneStyle(HAssetManager ham, ScrollPane scrollPane, int cellWidth, int cellHeight) {
+		// FIXME CH Should be useless, the wrapped widget should do it
 		final Drawable background = getDrawable(ham, cellWidth, cellHeight, TextureKind.PANELBG);
 		final Drawable hScroll = getDrawable(ham, cellWidth, cellHeight, TextureKind.HSCROLL);
 		final Drawable hScrollKnob = getDrawable(ham, cellWidth, cellHeight, TextureKind.HSCROLLKNOB);
@@ -864,7 +865,7 @@ public class MenusManager<I extends ILevelIdentifier> implements IGameMenusManag
 		scrollPane.setStyle(new ScrollPaneStyle(background, hScroll, hScrollKnob, vScroll, vScrollKnob));
 	}
 
-	private static Drawable getDrawable(HAssetManager ham, int cellWidth, int cellHeight, TextureKind tk) {
+	public static Drawable getDrawable(HAssetManager ham, int cellWidth, int cellHeight, TextureKind tk) {
 		final Drawable drawable = ham.getDrawable(tk, cellWidth, cellHeight);
 		switch (tk) {
 		case HSCROLL:

@@ -95,6 +95,11 @@ public class OMATitle extends SkeletalHTitle<OMATitle.OneManArmyLevelIdentifier>
 		return null;
 	}
 
+	@Override
+	public boolean useBriefMessages() {
+		return true;
+	}
+
 	/**
 	 * Level identifiers for One Man Army
 	 * 

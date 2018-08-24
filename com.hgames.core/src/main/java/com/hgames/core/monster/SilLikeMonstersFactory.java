@@ -231,6 +231,8 @@ public class SilLikeMonstersFactory extends SkeletalMonstersFactory {
 		case SPIDER_EGG:
 			attack = 0;
 			evasion = IMMOBILE_EVASION;
+			health = SPIDER_HEALTH / 3;
+			race = IRace.SPIDER;
 			break;
 		case TOTEM_FURY:
 		case TOTEM_HASTE:

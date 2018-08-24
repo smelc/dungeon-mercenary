@@ -19,9 +19,10 @@ import com.badlogic.gdx.scenes.scene2d.InputListener;
 import com.badlogic.gdx.scenes.scene2d.ui.Container;
 import com.badlogic.gdx.scenes.scene2d.ui.HorizontalGroup;
 import com.badlogic.gdx.scenes.scene2d.ui.Label;
+import com.badlogic.gdx.scenes.scene2d.ui.Label.LabelStyle;
 import com.badlogic.gdx.scenes.scene2d.ui.ScrollPane;
+import com.badlogic.gdx.scenes.scene2d.ui.Table;
 import com.badlogic.gdx.scenes.scene2d.ui.VerticalGroup;
-import com.badlogic.gdx.scenes.scene2d.ui.Widget;
 import com.badlogic.gdx.scenes.scene2d.ui.WidgetGroup;
 import com.badlogic.gdx.utils.Align;
 import com.hgames.core.Global;
@@ -33,18 +34,15 @@ import com.hgames.core.messages.IClassesDescriptions;
 import com.hgames.core.player.Class;
 import com.hgames.core.player.PlayerInput;
 import com.hgames.gdx.Disposables;
-import com.hgames.gdx.actor.ActorBorderer;
-import com.hgames.gdx.actor.ActorLiner;
-import com.hgames.gdx.actor.FixedWidthTextActor;
+import com.hgames.gdx.closed.widget.TextPanel;
 import com.hgames.gdx.color.Colors;
 import com.hgames.lib.collection.list.Lists;
 import com.hgames.rhogue.Tags;
 import com.hgames.rhogue.level.ILevelIdentifier;
 
-import squidpony.ColoredStringList;
+import squidpony.panel.IColoredString;
 import squidpony.panel.IMarkup;
 import squidpony.squidgrid.gui.gdx.GDXMarkup;
-import squidpony.squidgrid.gui.gdx.UIUtil.CornerStyle;
 
 /**
  * Screen to choose the class, between {@link StartupScreen} and
@@ -52,7 +50,7 @@ import squidpony.squidgrid.gui.gdx.UIUtil.CornerStyle;
  * 
  * @author smelC
  */
-public final class ClassChoosingScreen<I extends ILevelIdentifier> extends ScrollPaneScreen<I, Color, VerticalGroup> {
+public final class ClassChoosingScreen<I extends ILevelIdentifier> extends AbstractActorScreen<I, Color> {
 
 	protected /* @Nullable */ ScrollPane scrollPane;
 
@@ -62,7 +60,7 @@ public final class ClassChoosingScreen<I extends ILevelIdentifier> extends Scrol
 	protected boolean back = false;
 
 	protected final IMarkup<Color> markup = new GDXMarkup();
-	private final EnumMap<Class, ActorLiner<?>> classToActor;
+	private final EnumMap<Class, Actor> classToActor;
 
 	private final BitmapFont titleFont;
 	private final BitmapFont subtitleFont;
@@ -79,7 +77,7 @@ public final class ClassChoosingScreen<I extends ILevelIdentifier> extends Scrol
 
 	public ClassChoosingScreen(AbstractScreen.ScreenInput<I, Color> si) {
 		super(si);
-		this.classToActor = new EnumMap<Class, ActorLiner<?>>(Class.class);
+		this.classToActor = new EnumMap<Class, Actor>(Class.class);
 
 		this.titleFont = HighScoresScreen.getTitleFont(this);
 		this.subtitleFont = AchievementsScreen.getSubTitleFont(this);
@@ -94,25 +92,18 @@ public final class ClassChoosingScreen<I extends ILevelIdentifier> extends Scrol
 	}
 
 	@Override
-	protected VerticalGroup getMaster() {
-		return new VerticalGroup();
-	}
-
-	@Override
-	protected void init(VerticalGroup all) {
-		all.padTop(padSize);
-		all.space((padSize * 2) + 4);
-		all.padBottom(padSize);
+	protected Actor buildMaster() {
+		final Table all = new Table();
+		all.defaults().align(Align.left);
 
 		addIntro(all);
+		// addClasses(all);
 
-		all.align(Align.left);
-		addClasses(all);
-		all.align(Align.left);
+		return all;
 	}
 
-	@Override
-	protected EventListener getInputListener() {
+	@SuppressWarnings("unused")
+	private EventListener getInputListener() {
 		return new InputListener() {
 			@Override
 			public boolean touchDown(InputEvent event, float x, float y, int pointer, int button) {
@@ -150,24 +141,26 @@ public final class ClassChoosingScreen<I extends ILevelIdentifier> extends Scrol
 		};
 	}
 
-	private void addIntro(WidgetGroup parent) {
+	private void addIntro(Table parent) {
 		final IClassesDescriptions cDescs = msgs.getClassesDescriptions();
 		final float w = parent.getWidth();
 		{
 			final Color gold = AchievementsScreen.toColor(colorCenter, AchievementDifficulty.GOLD);
-			final Widget title = new FixedWidthTextActor<Color>(titleFont, cDescs.introductionTitle(), gold, markup);
-			title.setWidth(w);
-			parent.addActor(title);
+			final Label title = new Label(cDescs.introductionTitle(), new LabelStyle(titleFont, gold));
+			// title.setWrap(true);
+			// title.setWidth(w);
+			parent.add(title);
+			parent.row();
 		}
 		{
-			final Widget then = new FixedWidthTextActor<Color>(textFont, cDescs.introductionText(), Color.WHITE,
-					markup);
-			then.setWidth(w);
-			parent.addActor(then);
+			final Label then = new Label(cDescs.introductionText(), new LabelStyle(textFont, Color.WHITE));
+			// then.setWidth(w);
+			parent.add(then);
+			parent.row();
 		}
 	}
 
-	private void addClasses(WidgetGroup parent) {
+	private void addClasses(Table parent) {
 		if (renderer == null)
 			renderer = new ShapeRenderer();
 		final float w = parent.getWidth();
@@ -185,18 +178,18 @@ public final class ClassChoosingScreen<I extends ILevelIdentifier> extends Scrol
 			final Class clazz = allList.get(i);
 			final boolean greify = false;
 			final boolean go = false;
-			final Actor lined = buildClassActor(clazz, greify, go, w);
-			final ActorLiner<?> wrapper = buildClassActorWrapper(parent, clazz, lined, greify, w);
-			classToActor.put(clazz, wrapper);
-			parent.addActor(wrapper);
+			final Actor classActor = buildClassActor(clazz, greify, go, w);
+			classActor.addListener(buildClassActorInputListener(parent, clazz, w));
+			// final ActorLiner<?> wrapper = buildClassActorWrapper(parent, clazz, lined,
+			// greify, w);
+			classToActor.put(clazz, classActor);
+			parent.add(classActor);
+			parent.row();
 		}
 	}
 
-	private ActorLiner<?> buildClassActorWrapper(final WidgetGroup parent, final Class clazz, Actor classActor,
-			boolean greify, final float width) {
-		final ActorLiner<?> wrapper = new ActorLiner<Actor>(renderer, classActor, Align.top | Align.bottom, 1,
-				greify ? grey : borderColor);
-		wrapper.addListener(new InputListener() {
+	private InputListener buildClassActorInputListener(final WidgetGroup parent, final Class clazz, final float width) {
+		return new InputListener() {
 			@Override
 			public boolean touchDown(InputEvent event, float x, float y, int pointer, int button) {
 				/* To receive touchUp */
@@ -242,8 +235,7 @@ public final class ClassChoosingScreen<I extends ILevelIdentifier> extends Scrol
 
 			private void setActorForClass(Class c, boolean greify_, boolean go_) {
 				final Actor toRemove = classToActor.get(c);
-				final ActorLiner<?> novel = buildClassActorWrapper(parent, c, buildClassActor(c, greify_, go_, width),
-						greify_, width);
+				final Actor novel = buildClassActor(c, greify_, go_, width);
 				if (toRemove == null)
 					parent.addActor(novel);
 				else {
@@ -252,18 +244,15 @@ public final class ClassChoosingScreen<I extends ILevelIdentifier> extends Scrol
 				}
 				classToActor.put(c, novel);
 			}
-		});
-		return wrapper;
+		};
 	}
 
 	private Actor buildClassActor(final Class clazz, final boolean grey_, final boolean go, float width) {
 		if (Global.DEBUG)
 			Global.infoLog(Tags.MENUS, "Building Actor for " + clazz + ", grey:" + grey_ + ", go:" + go);
 		if (go) {
-			final Actor button = new Label("Go!", new Label.LabelStyle(titleFont, borderColor));
-			final ActorBorderer<?> goWrapper = new ActorBorderer<Actor>(renderer, button, CornerStyle.ROUNDED, padSize,
-					getColorCenter().getActionPanelBorderColor());
-			goWrapper.addListener(new InputListener() {
+			final Actor goButton = new Label("Go!", new Label.LabelStyle(titleFont, borderColor));
+			goButton.addListener(new InputListener() {
 				@Override
 				public boolean touchDown(InputEvent event, float x, float y, int pointer, int __) {
 					/* To receive touchUp */
@@ -277,8 +266,7 @@ public final class ClassChoosingScreen<I extends ILevelIdentifier> extends Scrol
 						ClassChoosingScreen.this.dispose();
 				}
 			});
-			goWrapper.yoffset = textFont.getDescent();
-			final Container<?> goPadder = new Container<Actor>(goWrapper);
+			final Container<?> goPadder = new Container<Actor>(goButton);
 			goPadder.padLeft(padSize);
 			goPadder.padRight(padSize * 2);
 
@@ -316,7 +304,7 @@ public final class ClassChoosingScreen<I extends ILevelIdentifier> extends Scrol
 		final BitmapFont font = textFont;
 		font.getData().markupEnabled |= true;
 
-		final ColoredStringList<Color> text = ColoredStringList.create();
+		final List<IColoredString<Color>> text = new ArrayList<IColoredString<Color>>();
 		final HColorCenter<Color> hcc = getColorCenter();
 		text.add(hcc.translate(classesDescs.describe(clazz)));
 
@@ -326,20 +314,15 @@ public final class ClassChoosingScreen<I extends ILevelIdentifier> extends Scrol
 		final ItemPresenter<Color> ip = new ItemPresenter<>(hcc, msgs);
 
 		if (!acc.isEmpty()) {
-			text.addText(" ");
-			text.addText(classesDescs.startWithTheFollowingEquipment(clazz) + ": ");
+			text.add(IColoredString.Impl.<Color>create(classesDescs.startWithTheFollowingEquipment(clazz) + ": "));
 			final Iterator<Item> it = acc.iterator();
 			while (it.hasNext()) {
-				text.addTextOnNewLine("  ");
-				text.addText(hcc.translate(ip.present(it.next(), 1, 1, true)));
+				text.add(hcc.translate(ip.present(it.next(), 1, 1, true)));
 			}
-			// For padding. Required, otherwise looks bad :-(
-			text.addTextOnNewLine("");
 		}
 
-		final ColoredStringList<Color> finalText = greify ? Colors.greify(text, grey, false) : text;
-		final FixedWidthTextActor<Color> actor = new FixedWidthTextActor<Color>(font, finalText, markup);
-		return actor;
+		final List<IColoredString<Color>> finalText = greify ? Colors.greify(text, grey, false) : text;
+		return TextPanel.createNonGameWrappingPanel(markup, font, finalText);
 	}
 
 	@Override

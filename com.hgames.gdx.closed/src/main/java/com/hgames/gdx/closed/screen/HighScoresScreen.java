@@ -10,7 +10,9 @@ import com.badlogic.gdx.scenes.scene2d.Actor;
 import com.badlogic.gdx.scenes.scene2d.EventListener;
 import com.badlogic.gdx.scenes.scene2d.InputEvent;
 import com.badlogic.gdx.scenes.scene2d.InputListener;
+import com.badlogic.gdx.scenes.scene2d.ui.Cell;
 import com.badlogic.gdx.scenes.scene2d.ui.Label;
+import com.badlogic.gdx.scenes.scene2d.ui.Label.LabelStyle;
 import com.badlogic.gdx.scenes.scene2d.ui.Table;
 import com.badlogic.gdx.utils.Align;
 import com.hgames.core.Global;
@@ -19,14 +21,9 @@ import com.hgames.core.color.HColorCenter;
 import com.hgames.core.highscores.HighScore;
 import com.hgames.core.highscores.HighScores;
 import com.hgames.gdx.closed.assets.HAssetManager;
-import com.hgames.gdx.closed.panel.HPanel.PanelKind;
-import com.hgames.gdx.closed.widget.TextPanel;
 import com.hgames.rhogue.Tags;
 import com.hgames.rhogue.level.ILevelIdentifier;
 
-import squidpony.panel.IColoredString;
-import squidpony.panel.IMarkup;
-import squidpony.squidgrid.gui.gdx.GDXMarkup;
 import squidpony.squidgrid.gui.gdx.ScreenSizeManager;
 import squidpony.squidgrid.gui.gdx.UIUtil;
 import squidpony.squidgrid.gui.gdx.UIUtil.YMoveKind;
@@ -37,8 +34,8 @@ import squidpony.squidgrid.gui.gdx.UIUtil.YMoveKind;
 public class HighScoresScreen<I extends ILevelIdentifier> extends AbstractActorScreen<I, Color> {
 
 	/**
-	 * {@code null} should not happen, because we only show this screen if a
-	 * Future can indeed be given a List, but being safe below.
+	 * {@code null} should not happen, because we only show this screen if a Future
+	 * can indeed be given a List, but being safe below.
 	 */
 	private final /* @Nullable */ HighScores scores;
 
@@ -50,6 +47,8 @@ public class HighScoresScreen<I extends ILevelIdentifier> extends AbstractActorS
 	@Override
 	protected Actor buildMaster() {
 		final Table table = new Table();
+		table.defaults().align(Align.left);
+
 		final ScreenSizeManager ssm = getScreenSizeManager();
 		final float width = ssm.screenWidth;
 		table.setWidth(width);
@@ -63,26 +62,18 @@ public class HighScoresScreen<I extends ILevelIdentifier> extends AbstractActorS
 		final Color highlight = hcc.getShortcutColor();
 
 		/* The title */
-		final Label diffTitle = new Label(msgs.highScores(),
-				new Label.LabelStyle(titleFont, highlight));
-		table.add(diffTitle).align(Align.center);
+		final Label diffTitle = new Label(msgs.highScores(), new Label.LabelStyle(titleFont, highlight));
+		table.add(diffTitle).colspan(3);
 		table.row();
 
-		final float w = table.getWidth();
-
 		/* High scores */
-		final IMarkup<Color> markup = new GDXMarkup();
-		final List<HighScore> highScores = scores == null ? Collections.<HighScore> emptyList()
-				: scores.getHighScores();
+		final List<HighScore> highScores = scores == null ? Collections.<HighScore>emptyList() : scores.getHighScores();
 		if (highScores == null || highScores.isEmpty()) {
-			final Label noHS = new Label(msgs.youDontHaveAnyHighScoreYet(),
-					new Label.LabelStyle(textFont, white));
-			table.add(noHS).align(Align.left);
+			final Label noHS = new Label(msgs.youDontHaveAnyHighScoreYet(), new Label.LabelStyle(textFont, white));
+			table.add(noHS);
 		} else {
 			for (HighScore highScore : highScores) {
-				final Actor a = toActor(markup, textFont, highScore, white, highlight);
-				a.setWidth(w);
-				table.add(a).align(Align.left);
+				addActors(table, textFont, highScore, white, highlight);
 				table.row();
 			}
 		}
@@ -131,41 +122,62 @@ public class HighScoresScreen<I extends ILevelIdentifier> extends AbstractActorS
 		};
 	}
 
-	private Actor toActor(IMarkup<Color> markup, BitmapFont font, HighScore highScore, Color normal,
-			Color highlight) {
-		final IColoredString<Color> text = IColoredString.Impl.create();
-		final int localRank = highScore.getLocalRank();
-		if (0 <= localRank) {
-			text.append("#", normal);
-			text.append(String.valueOf(highScore.getLocalRank()), normal);
+	private void addActors(Table parent, BitmapFont font, HighScore highScore, Color normal, Color highlight) {
+		final int rightPad = (font.getData().getGlyph(' ').width) * 2;
+		{
+			/* Local Rank */
+			final int localRank = highScore.getLocalRank();
+			if (0 <= localRank) {
+				final Label label = new Label("#" + String.valueOf(highScore.getLocalRank()),
+						new LabelStyle(font, normal));
+				parent.add(label).padRight(rightPad);
+			}
+			/* else should not happen but being safe */
 		}
-		/* else should not happen but being safe */
-		text.append(String.valueOf(highScore.getScore()), normal);
-		final int globalRank = highScore.getGlobalRank();
-		if (0 < globalRank)
-			text.append("(# " + String.valueOf(globalRank) + " worldwide)", highlight);
+		{
+			/* Score */
+			final Label label = new Label(String.valueOf(highScore.getScore()), new LabelStyle(font, normal));
+			parent.add(label).padRight(rightPad);
+		}
+		{
+			/* Global Rank */
+			final int globalRank = highScore.getGlobalRank();
+			if (0 < globalRank) {
+				final Label label = new Label("(# " + String.valueOf(globalRank) + " worldwide)",
+						new LabelStyle(font, highlight));
+				parent.add(label).padRight(rightPad);
+			}
+		}
 		final String date = highScore.getDate();
+		final String desc = highScore.getDescription();
 		if (date != null) {
 			final List<String> pieces = new ArrayList<String>(3);
 			Utils.split(date, "-", pieces);
+			String text = null;
 			if (pieces.size() == 3) {
 				/* Looks like a date I generated */
 				try {
-					text.append(msgs.achievedOn() + " 20" + String.valueOf(pieces.get(0))
-							+ "-" + pieces.get(1)
-							+ "-" + pieces.get(2), normal);
+					text = msgs.achievedOn() + " 20" + String.valueOf(pieces.get(0)) + "-" + pieces.get(1) + "-"
+							+ pieces.get(2);
 				} catch (NumberFormatException exc) {
 					Global.log(Tags.HIGHSCORES, "Badly formed date in highscores: " + date, false);
 					/* Default */
-					text.append(date, normal);
+					text = date;
 				}
 			} else
-				text.append(date, normal);
+				text = date;
+			if (text != null) {
+				final Label label = new Label(text, new LabelStyle(font, normal));
+				final Cell<Label> cell = parent.add(label);
+				if (desc != null)
+					cell.padRight(rightPad);
+			}
 		}
-		final String desc = highScore.getDescription();
-		if (desc != null)
-			text.append(desc, normal);
-		return new TextPanel(markup, font, Collections.singletonList(text), PanelKind.FULLSCREEN, true);
+		{
+			/* Description */
+			if (desc != null)
+				parent.add(new Label(desc, new LabelStyle(font, normal)));
+		}
 	}
 
 	@Override

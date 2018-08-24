@@ -18,6 +18,9 @@ import com.badlogic.gdx.scenes.scene2d.utils.ClickListener;
 import com.badlogic.gdx.utils.Align;
 import com.hgames.gdx.closed.AnywhereInputProcessor;
 import com.hgames.gdx.closed.MenusManager;
+import com.hgames.gdx.closed.assets.HAssetManager;
+import com.hgames.gdx.closed.assets.HAssetManager.TextureKind;
+import com.hgames.gdx.closed.widget.FadeOutLabel;
 import com.hgames.rhogue.level.ILevelIdentifier;
 
 import squidpony.squidgrid.gui.gdx.ScreenSizeManager;
@@ -47,28 +50,48 @@ public abstract class AbstractActorScreen<I extends ILevelIdentifier, T extends 
 			return;
 		}
 
+		final ScreenSizeManager ssm = getScreenSizeManager();
+		final float width = ssm.screenWidth;
+		final int cellSize = getCellSize();
+		final HAssetManager ham = getAssetManager();
+		final boolean debug = false;
+
 		/* Build master */
 		master = buildMaster();
-		final ScreenSizeManager ssm = getScreenSizeManager();
 		final float masterAvailableHeight = (ssm.screenHeight / 8) * 7;
-		final float masterPrefHeight = master instanceof Table ? ((Table) master).getPrefHeight() : master.getHeight();
+		final float masterPrefHeight;
+		if (master instanceof Table) {
+			/* Defaults for Table */
+			final Table table = (Table) master;
+			masterPrefHeight = table.getPrefHeight();
+			table.setBackground(MenusManager.getDrawable(ham, cellSize, cellSize, TextureKind.PANELBG));
+		} else
+			masterPrefHeight = master.getHeight();
 		final ScrollPane scroller;
 		if (masterAvailableHeight < masterPrefHeight) {
 			/* ScrollPane needed */
 			scroller = new ScrollPane(master);
-			final int cellSize = getCellSize();
-			MenusManager.installScrollPaneStyle(getAssetManager(), scroller, cellSize, cellSize);
-			scroller.setSize(ssm.screenWidth, masterAvailableHeight);
-		} else
+			MenusManager.installScrollPaneStyle(ham, scroller, cellSize, cellSize);
+			scroller.setSize(width, masterAvailableHeight);
+			scroller.setDebug(debug);
+		} else {
+			// Fill vertical space
+			master.setHeight(masterAvailableHeight);
 			scroller = null;
-		master.setWidth(ssm.screenWidth);
+		}
+		master.setWidth(width);
+		master.setDebug(debug);
 
 		/* Build back button */
 		final float backHeight = ssm.screenHeight - masterAvailableHeight;
 		assert 0 <= backHeight;
 		final int fontHeight = MathUtils.floor(backHeight / 2);
 		final BitmapFont backFont = getPanelBuilder().getFontSafely(false, fontHeight);
-		final Label back = new Label(msgs.back(true), new LabelStyle(backFont, null));
+		final LabelStyle backSty = new LabelStyle(backFont, null);
+		final Label back = new Label(msgs.back(true), backSty);
+		back.setAlignment(Align.center);
+		backSty.background = MenusManager.getDrawable(ham, cellSize, cellSize, TextureKind.PANELBG);
+		back.setSize(width, backHeight);
 
 		/* Build stage */
 		stage = buildStage();
@@ -82,10 +105,17 @@ public abstract class AbstractActorScreen<I extends ILevelIdentifier, T extends 
 			stage.setScrollFocus(scroller);
 
 		/* Set positions */
-		master.setPosition(0, backHeight);
-		if (scroller != null)
+		if (scroller == null)
+			master.setPosition(0, backHeight); // ssm.screenHeight - masterPrefHeight);
+		else
 			scroller.setPosition(0, backHeight);
-		back.setPosition(0, 0, Align.center);
+		back.setPosition(0, 0);
+
+		/* Add "Scroll Me" label. Needs to be done after setting positions. */
+		if (scroller != null) {
+			final BitmapFont scrollMeFont = getPanelBuilder().getFontSafely(false, getCellSize());
+			stage.addActor(FadeOutLabel.createScrollMeLabel(scroller, scrollMeFont, getColorCenter(), msgs));
+		}
 
 		/* Gdx globals */
 		Gdx.input.setInputProcessor(new InputMultiplexer(new AnywhereInputProcessor(this), buildInputProcessor()));

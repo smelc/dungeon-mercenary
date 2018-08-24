@@ -3,7 +3,6 @@ package com.hgames.core;
 import com.hgames.core.pool.HPool;
 import com.hgames.core.title.DMTitle;
 import com.hgames.core.title.HTitle;
-import com.hgames.core.title.OMATitle;
 
 import squidpony.squidmath.IRNG;
 
@@ -43,7 +42,7 @@ public class Global {
 
 	/** <b>No reference to this field should be added.</b> */
 	@SuppressWarnings("rawtypes")
-	public static final HTitle TITLE = new OMATitle(); // OMATitle();
+	public static final HTitle TITLE = new DMTitle(); // OMATitle();
 
 	/** This field configures the instance of the game. */
 	public static final String TITLE_ACRONYM = DMTitle.INSTANCE.getAcronym();

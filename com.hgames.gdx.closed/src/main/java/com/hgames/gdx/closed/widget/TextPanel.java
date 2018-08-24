@@ -1,6 +1,7 @@
 package com.hgames.gdx.closed.widget;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 
 import com.badlogic.gdx.graphics.Color;
@@ -8,6 +9,7 @@ import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.scenes.scene2d.Actor;
 import com.badlogic.gdx.scenes.scene2d.ui.Label;
 import com.hgames.core.Global;
+import com.hgames.gdx.closed.MenusManager;
 import com.hgames.gdx.closed.panel.HPanel;
 import com.hgames.rhogue.Tags;
 import com.hgames.rhogue.text.IColoredStrings;
@@ -25,17 +27,62 @@ public class TextPanel extends Label implements HPanel {
 
 	private final PanelKind panelKind;
 
+	/**
+	 * @param font
+	 * @param text
+	 * @param panelKind
+	 *            Can be null if not in the context of {@link MenusManager}
+	 * @param wrap
+	 */
 	public TextPanel(BitmapFont font, List<? extends IColoredString<Color>> text, PanelKind panelKind, boolean wrap) {
 		this(new GDXMarkup(), font, text, panelKind, wrap);
 	}
 
-	public TextPanel(IMarkup<Color> markup, BitmapFont font, List<? extends IColoredString<Color>> text, PanelKind panelKind,
-			boolean wrap) {
+	/**
+	 * @param markup
+	 *            The markup to use
+	 * @param font
+	 * @param text
+	 * @param panelKind
+	 *            Can be null if not in the context of {@link MenusManager}
+	 * @param wrap
+	 */
+	public TextPanel(IMarkup<Color> markup, BitmapFont font, List<? extends IColoredString<Color>> text,
+			PanelKind panelKind, boolean wrap) {
 		// "\n" is platform independent here, it's just for libgdx's wrapping
-		super(text == null ? "" : IColoredStrings.applyMarkup(replaceEmpty(text, "\n"), markup, "\n"),
+		super(text == null ? ""
+				: IColoredStrings.applyMarkup(replaceEmpty(text, "\n"), markup == null ? new GDXMarkup() : markup,
+						"\n"),
 				new LabelStyle(font, null));
 		this.panelKind = panelKind;
 		setWrap(wrap);
+	}
+
+	/**
+	 * You should not use this method, use a {@link Label} instead.
+	 * 
+	 * @param markup
+	 * @param font
+	 * @param text
+	 * @return A text panel that is fine for being used outside {@link MenusManager}
+	 *         and that wraps text
+	 */
+	@Deprecated
+	public static TextPanel createNonGameWrappingPanel(IMarkup<Color> markup, BitmapFont font,
+			IColoredString<Color> text) {
+		return createNonGameWrappingPanel(markup, font, Collections.singletonList(text));
+	}
+
+	/**
+	 * @param markup
+	 * @param font
+	 * @param text
+	 * @return A text panel that is fine for being used outside {@link MenusManager}
+	 *         and that wraps text
+	 */
+	public static TextPanel createNonGameWrappingPanel(IMarkup<Color> markup, BitmapFont font,
+			List<? extends IColoredString<Color>> text) {
+		return new TextPanel(markup, font, text, null, true);
 	}
 
 	@Override

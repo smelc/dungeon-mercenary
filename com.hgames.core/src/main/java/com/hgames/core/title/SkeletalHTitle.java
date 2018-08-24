@@ -96,11 +96,6 @@ public abstract class SkeletalHTitle<I extends ILevelIdentifier> extends Skeleta
 	}
 
 	@Override
-	public final boolean useBriefMessages() {
-		return Global.PIXELS;
-	}
-
-	@Override
 	public boolean supportsAchievement(Achievement a) {
 		final int depth = a.depth();
 		return depth < 0 || this instanceof LinearTitle;

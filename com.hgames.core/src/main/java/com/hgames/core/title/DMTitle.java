@@ -315,6 +315,11 @@ public final class DMTitle extends SkeletalHTitle<IntegerLevelIdentifier>
 		return null;
 	}
 
+	@Override
+	public boolean useBriefMessages() {
+		return false;
+	}
+
 	public enum Tier {
 		FIRST, SECOND, THIRD
 	}
