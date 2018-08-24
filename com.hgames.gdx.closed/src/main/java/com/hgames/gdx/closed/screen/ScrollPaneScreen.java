@@ -12,6 +12,7 @@ import com.hgames.rhogue.level.ILevelIdentifier;
 /**
  * @author smelC
  */
+@Deprecated
 public abstract class ScrollPaneScreen<I extends ILevelIdentifier, T extends Color, U extends Actor>
 		extends AbstractScreen<I, T> {
 

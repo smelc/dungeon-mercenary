@@ -6,18 +6,21 @@ import java.util.List;
 
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
+import com.badlogic.gdx.scenes.scene2d.Actor;
 import com.badlogic.gdx.scenes.scene2d.EventListener;
 import com.badlogic.gdx.scenes.scene2d.InputEvent;
 import com.badlogic.gdx.scenes.scene2d.InputListener;
 import com.badlogic.gdx.scenes.scene2d.ui.Label;
-import com.badlogic.gdx.scenes.scene2d.ui.VerticalGroup;
+import com.badlogic.gdx.scenes.scene2d.ui.Table;
+import com.badlogic.gdx.utils.Align;
 import com.hgames.core.Global;
 import com.hgames.core.Utils;
 import com.hgames.core.color.HColorCenter;
 import com.hgames.core.highscores.HighScore;
 import com.hgames.core.highscores.HighScores;
-import com.hgames.gdx.actor.FixedWidthTextActor;
 import com.hgames.gdx.closed.assets.HAssetManager;
+import com.hgames.gdx.closed.panel.HPanel.PanelKind;
+import com.hgames.gdx.closed.widget.TextPanel;
 import com.hgames.rhogue.Tags;
 import com.hgames.rhogue.level.ILevelIdentifier;
 
@@ -31,7 +34,7 @@ import squidpony.squidgrid.gui.gdx.UIUtil.YMoveKind;
 /**
  * @author smelC
  */
-public class HighScoresScreen<I extends ILevelIdentifier> extends ScrollPaneScreen<I, Color, VerticalGroup> {
+public class HighScoresScreen<I extends ILevelIdentifier> extends AbstractActorScreen<I, Color> {
 
 	/**
 	 * {@code null} should not happen, because we only show this screen if a
@@ -39,29 +42,21 @@ public class HighScoresScreen<I extends ILevelIdentifier> extends ScrollPaneScre
 	 */
 	private final /* @Nullable */ HighScores scores;
 
-	protected final IMarkup<Color> markup = new GDXMarkup();
-
 	public HighScoresScreen(AbstractScreen.ScreenInput<I, Color> si, /* @Nullable */ HighScores scores) {
 		super(si);
 		this.scores = scores;
 	}
 
 	@Override
-	protected VerticalGroup getMaster() {
-		return new VerticalGroup();
-	}
-
-	@Override
-	public void init(VerticalGroup topLevel) {
-		/* Contains the title and 'allHS' */
-		final VerticalGroup allHS = new VerticalGroup();
+	protected Actor buildMaster() {
+		final Table table = new Table();
+		final ScreenSizeManager ssm = getScreenSizeManager();
+		final float width = ssm.screenWidth;
+		table.setWidth(width);
 
 		final BitmapFont titleFont = getTitleFont(this);
 		final BitmapFont textFont = getTextFont(this);
 		textFont.getData().markupEnabled |= true;
-
-		final float borderSize = getPadSize(this);
-		topLevel.padBottom(borderSize);
 
 		final HColorCenter<Color> hcc = getColorCenter();
 		final Color white = hcc.getWhite();
@@ -70,33 +65,33 @@ public class HighScoresScreen<I extends ILevelIdentifier> extends ScrollPaneScre
 		/* The title */
 		final Label diffTitle = new Label(msgs.highScores(),
 				new Label.LabelStyle(titleFont, highlight));
-		topLevel.addActor(diffTitle);
-		topLevel.addActor(allHS);
+		table.add(diffTitle).align(Align.center);
+		table.row();
 
-		final float w = topLevel.getWidth();
+		final float w = table.getWidth();
 
 		/* High scores */
+		final IMarkup<Color> markup = new GDXMarkup();
 		final List<HighScore> highScores = scores == null ? Collections.<HighScore> emptyList()
 				: scores.getHighScores();
 		if (highScores == null || highScores.isEmpty()) {
 			final Label noHS = new Label(msgs.youDontHaveAnyHighScoreYet(),
 					new Label.LabelStyle(textFont, white));
-			allHS.addActor(noHS);
+			table.add(noHS).align(Align.left);
 		} else {
 			for (HighScore highScore : highScores) {
-				final FixedWidthTextActor<?> a = toActor(textFont, highScore, white, highlight);
+				final Actor a = toActor(markup, textFont, highScore, white, highlight);
 				a.setWidth(w);
-				allHS.addActor(a);
+				table.add(a).align(Align.left);
+				table.row();
 			}
 		}
 
-		topLevel.left();
-		topLevel.space(borderSize * 2);
-		allHS.left();
+		return table;
 	}
 
-	@Override
-	protected EventListener getInputListener() {
+	@SuppressWarnings("unused")
+	private EventListener getInputListener() {
 		return new InputListener() {
 
 			private boolean first = true;
@@ -136,21 +131,19 @@ public class HighScoresScreen<I extends ILevelIdentifier> extends ScrollPaneScre
 		};
 	}
 
-	private FixedWidthTextActor<?> toActor(BitmapFont font, HighScore highScore, Color normal,
+	private Actor toActor(IMarkup<Color> markup, BitmapFont font, HighScore highScore, Color normal,
 			Color highlight) {
 		final IColoredString<Color> text = IColoredString.Impl.create();
-		final String spacing = "   ";
 		final int localRank = highScore.getLocalRank();
 		if (0 <= localRank) {
 			text.append("#", normal);
 			text.append(String.valueOf(highScore.getLocalRank()), normal);
-			text.append(spacing, null);
 		}
 		/* else should not happen but being safe */
 		text.append(String.valueOf(highScore.getScore()), normal);
 		final int globalRank = highScore.getGlobalRank();
 		if (0 < globalRank)
-			text.append(spacing + "(# " + String.valueOf(globalRank) + " worldwide)", highlight);
+			text.append("(# " + String.valueOf(globalRank) + " worldwide)", highlight);
 		final String date = highScore.getDate();
 		if (date != null) {
 			final List<String> pieces = new ArrayList<String>(3);
@@ -158,21 +151,21 @@ public class HighScoresScreen<I extends ILevelIdentifier> extends ScrollPaneScre
 			if (pieces.size() == 3) {
 				/* Looks like a date I generated */
 				try {
-					text.append(spacing + msgs.achievedOn() + " 20" + String.valueOf(pieces.get(0))
+					text.append(msgs.achievedOn() + " 20" + String.valueOf(pieces.get(0))
 							+ "-" + pieces.get(1)
 							+ "-" + pieces.get(2), normal);
 				} catch (NumberFormatException exc) {
 					Global.log(Tags.HIGHSCORES, "Badly formed date in highscores: " + date, false);
 					/* Default */
-					text.append(spacing + date, normal);
+					text.append(date, normal);
 				}
 			} else
-				text.append(spacing + date, normal);
+				text.append(date, normal);
 		}
 		final String desc = highScore.getDescription();
 		if (desc != null)
-			text.append(spacing + desc, normal);
-		return new FixedWidthTextActor<Color>(font, text, markup);
+			text.append(desc, normal);
+		return new TextPanel(markup, font, Collections.singletonList(text), PanelKind.FULLSCREEN, true);
 	}
 
 	@Override

@@ -26,6 +26,7 @@ public class ScrollPaneInputListener extends InputListener {
 		this(scrollPane, null);
 	}
 
+	@Deprecated
 	protected final /* @Nullable */ Actor sub;
 
 	@Override

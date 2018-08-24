@@ -13,6 +13,7 @@ import com.hgames.rhogue.Tags;
 import com.hgames.rhogue.text.IColoredStrings;
 
 import squidpony.panel.IColoredString;
+import squidpony.panel.IMarkup;
 import squidpony.squidgrid.gui.gdx.GDXMarkup;
 
 /**
@@ -25,8 +26,13 @@ public class TextPanel extends Label implements HPanel {
 	private final PanelKind panelKind;
 
 	public TextPanel(BitmapFont font, List<? extends IColoredString<Color>> text, PanelKind panelKind, boolean wrap) {
+		this(new GDXMarkup(), font, text, panelKind, wrap);
+	}
+
+	public TextPanel(IMarkup<Color> markup, BitmapFont font, List<? extends IColoredString<Color>> text, PanelKind panelKind,
+			boolean wrap) {
 		// "\n" is platform independent here, it's just for libgdx's wrapping
-		super(text == null ? "" : IColoredStrings.applyMarkup(replaceEmpty(text, "\n"), new GDXMarkup(), "\n"),
+		super(text == null ? "" : IColoredStrings.applyMarkup(replaceEmpty(text, "\n"), markup, "\n"),
 				new LabelStyle(font, null));
 		this.panelKind = panelKind;
 		setWrap(wrap);

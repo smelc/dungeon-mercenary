@@ -14,7 +14,6 @@ import com.hgames.gdx.closed.AnywhereInputProcessor;
 import com.hgames.gdx.closed.MenusManager;
 import com.hgames.gdx.closed.assets.HAssetManager;
 import com.hgames.gdx.closed.panel.HPanel.PanelKind;
-import com.hgames.gdx.closed.panel.HTextPanel;
 import com.hgames.gdx.closed.widget.FadeOutLabel;
 import com.hgames.gdx.closed.widget.TextPanel;
 import com.hgames.rhogue.Tags;
@@ -23,9 +22,9 @@ import com.hgames.rhogue.level.ILevelIdentifier;
 import squidpony.panel.IColoredString;
 
 /**
- * A screen that is backed up by a full screen {@link HTextPanel}. Use this
- * class if you want to display some text and use the screen's entirety. This
- * class supports text wrapping and scrolling.
+ * A screen that is backed up by a full screen text panel. Use this class if you
+ * want to display some text and use the screen's entirety. This class supports
+ * text wrapping and scrolling.
  * 
  * @author smelC
  */

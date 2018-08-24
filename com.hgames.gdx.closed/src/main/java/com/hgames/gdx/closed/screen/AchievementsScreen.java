@@ -49,6 +49,7 @@ public class AchievementsScreen<I extends ILevelIdentifier> extends AbstractActo
 		final Table all = new Table();
 
 		final ScreenSizeManager ssm = getScreenSizeManager();
+		final float width = ssm.screenWidth;
 
 		final float textDescent = textFont.getDescent();
 
@@ -68,18 +69,18 @@ public class AchievementsScreen<I extends ILevelIdentifier> extends AbstractActo
 				/* The first achievement with this difficulty, put header */
 				final Label diffTitle = new Label(msgs.achievements(difficulty) + " (" + obtained + "/" + total + ")",
 						new Label.LabelStyle(titleFont, titleColor));
-				diffTitle.setWidth(ssm.screenWidth);
+				diffTitle.setWidth(width);
 				all.add(diffTitle);
 				all.row();
 			}
 			final Table singleAchievementTable = new Table();
-			singleAchievementTable.setWidth(ssm.screenWidth);
+			singleAchievementTable.setWidth(width);
 			// singleAchievementTable.left();
 			final boolean achieved = achieveds.contains(a);
 			{
 				final Label achievementTitleLabel = new Label(msgs.achievementBrief(a),
 						new Label.LabelStyle(subtitleFont, achieved ? titleColor : grey));
-				achievementTitleLabel.setWidth(ssm.screenWidth);
+				achievementTitleLabel.setWidth(width);
 				singleAchievementTable.add(achievementTitleLabel).align(Align.center);
 				singleAchievementTable.row();
 			}
@@ -89,7 +90,7 @@ public class AchievementsScreen<I extends ILevelIdentifier> extends AbstractActo
 				text.append(disclosed ? msgs.achievementDescription(a) : msgs.lockedAchievement(),
 						achieved ? white : grey);
 				final Actor achievementTextLabel = new Label(text.presentWithMarkup(markup), new LabelStyle(textFont, null));
-				achievementTextLabel.setWidth(ssm.screenWidth);
+				achievementTextLabel.setWidth(width);
 				singleAchievementTable.add(achievementTextLabel).align(Align.left);
 			}
 			all.add(singleAchievementTable);
