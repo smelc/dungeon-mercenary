@@ -11,9 +11,7 @@ import com.badlogic.gdx.scenes.scene2d.Stage;
 import com.badlogic.gdx.scenes.scene2d.actions.Actions;
 import com.badlogic.gdx.scenes.scene2d.actions.AlphaAction;
 import com.badlogic.gdx.scenes.scene2d.ui.ScrollPane;
-import com.badlogic.gdx.scenes.scene2d.ui.ScrollPane.ScrollPaneStyle;
 import com.badlogic.gdx.scenes.scene2d.ui.Table;
-import com.badlogic.gdx.scenes.scene2d.utils.Drawable;
 import com.badlogic.gdx.utils.Array;
 import com.badlogic.gdx.utils.Disposable;
 import com.hgames.core.Global;
@@ -49,7 +47,6 @@ import com.hgames.gdx.Disposables;
 import com.hgames.gdx.closed.GDXGame.UIElement;
 import com.hgames.gdx.closed.assets.HAssetManager;
 import com.hgames.gdx.closed.assets.HAssetManager.NinePatchFlavor;
-import com.hgames.gdx.closed.assets.HAssetManager.TextureKind;
 import com.hgames.gdx.closed.panel.AddRunicPanel;
 import com.hgames.gdx.closed.panel.AltarPanel;
 import com.hgames.gdx.closed.panel.CastPanel;
@@ -166,7 +163,7 @@ public class MenusManager<I extends ILevelIdentifier> implements IGameMenusManag
 	 * @return A table bordering {@code actor}
 	 */
 	public Table createBorderer(Actor actor, PanelKind panelKind) {
-		final Table borderer = createBorderer(game.gameScreen.getAssetManager(), actor, panelKind.getNinePatchFlavor());
+		final Table borderer = UI.createBorderer(game.gameScreen.getAssetManager(), actor, panelKind.getNinePatchFlavor());
 		// final int offset = HAssetManager.NPD_OFFSET;
 		final int borderSize = HAssetManager.NPD_BORDER_SIZE;
 		final float diff = borderSize * 2;
@@ -575,7 +572,7 @@ public class MenusManager<I extends ILevelIdentifier> implements IGameMenusManag
 				/* Need to install a ScrollPane */
 				scroller = new ScrollPane(son);
 				scroller.setSize(tooWide ? maxWidth : sonw, tooHigh ? maxHeight : sonh);
-				MenusManager.installScrollPaneStyle(game, scroller);
+				UI.installScrollPaneStyle(game, scroller);
 				// (MENU-LOSS) Install vim handlers
 			} else
 				scroller = null;
@@ -820,81 +817,6 @@ public class MenusManager<I extends ILevelIdentifier> implements IGameMenusManag
 					- (borderSize + szm.cellPixelsHeight + panelHeight);
 		}
 		throw Utils.newUnmatchedISE(panelLayoutDir);
-	}
-
-	// FIXME CH Move these methods to another file
-
-	/**
-	 * @param actor
-	 * @param panelKind
-	 *            {@code actor}'s identifier
-	 * @return A table bordering {@code actor}
-	 */
-	public static Table createBorderer(HAssetManager ham, Actor actor, NinePatchFlavor ninePatchFlavor) {
-		final Table borderer = new Table();
-		borderer.setBackground(ham.getButtonNinePatch(ninePatchFlavor));
-		borderer.add(actor);
-		return borderer;
-	}
-
-	public static Drawable getDrawable(HAssetManager ham, int cellWidth, int cellHeight, TextureKind tk) {
-		final Drawable drawable = ham.getDrawable(tk, cellWidth, cellHeight);
-		switch (tk) {
-		case HSCROLL:
-		case HSCROLLKNOB:
-			drawable.setMinHeight(cellHeight / 2);
-			drawable.setMinWidth(cellWidth / 4);
-			break;
-		case PANELBG:
-			drawable.setRightWidth(0);
-			break;
-		case VSCROLL:
-		case VSCROLLKNOB:
-			drawable.setMinHeight(cellHeight / 4);
-			drawable.setMinWidth(cellWidth / 2);
-			break;
-		}
-		return drawable;
-	}
-
-	public static float getScrollbarSize(/* @Nullable */ ScrollPane scrollPane, boolean horizontal, boolean width) {
-		if (scrollPane == null)
-			return 0f;
-		final ScrollPaneStyle style = scrollPane.getStyle();
-		if (style == null)
-			return 0f;
-		final Drawable d = horizontal ? style.hScroll : style.vScroll;
-		final Drawable knob = horizontal ? style.hScrollKnob : style.vScrollKnob;
-
-		final float one;
-		if (d == null)
-			one = -1f;
-		else
-			one = width ? d.getMinWidth() : d.getMinHeight();
-
-		final float two;
-		if (knob == null)
-			two = -1f;
-		else
-			two = width ? d.getMinWidth() : d.getMinHeight();
-
-		return Math.max(one == -1f ? 0 : one, two == -1f ? 0 : two);
-	}
-
-	public static void installScrollPaneStyle(GDXGame<?> game, ScrollPane scrollPane) {
-		final SizeManager szm = game.getSizeManager();
-		installScrollPaneStyle(game.gameScreen.getAssetManager(), scrollPane, szm.cellPixelsWidth,
-				szm.cellPixelsHeight);
-	}
-
-	public static void installScrollPaneStyle(HAssetManager ham, ScrollPane scrollPane, int cellWidth, int cellHeight) {
-		// FIXME CH Should be useless, the wrapped widget should do it
-		final Drawable background = getDrawable(ham, cellWidth, cellHeight, TextureKind.PANELBG);
-		final Drawable hScroll = getDrawable(ham, cellWidth, cellHeight, TextureKind.HSCROLL);
-		final Drawable hScrollKnob = getDrawable(ham, cellWidth, cellHeight, TextureKind.HSCROLLKNOB);
-		final Drawable vScroll = getDrawable(ham, cellWidth, cellHeight, TextureKind.VSCROLL);
-		final Drawable vScrollKnob = getDrawable(ham, cellWidth, cellHeight, TextureKind.VSCROLLKNOB);
-		scrollPane.setStyle(new ScrollPaneStyle(background, hScroll, hScrollKnob, vScroll, vScrollKnob));
 	}
 
 	/**

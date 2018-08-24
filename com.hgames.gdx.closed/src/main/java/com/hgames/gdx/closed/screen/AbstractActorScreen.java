@@ -17,7 +17,7 @@ import com.badlogic.gdx.scenes.scene2d.ui.ScrollPane;
 import com.badlogic.gdx.scenes.scene2d.ui.Table;
 import com.badlogic.gdx.scenes.scene2d.utils.ClickListener;
 import com.hgames.gdx.closed.AnywhereInputProcessor;
-import com.hgames.gdx.closed.MenusManager;
+import com.hgames.gdx.closed.UI;
 import com.hgames.gdx.closed.assets.HAssetManager;
 import com.hgames.gdx.closed.assets.HAssetManager.NinePatchFlavor;
 import com.hgames.gdx.closed.assets.HAssetManager.TextureKind;
@@ -68,7 +68,7 @@ public abstract class AbstractActorScreen<I extends ILevelIdentifier, T extends 
 			final Table table = (Table) master;
 			masterPrefWidth = table.getPrefWidth();
 			masterPrefHeight = table.getPrefHeight();
-			table.setBackground(MenusManager.getDrawable(ham, cellSize, cellSize, TextureKind.PANELBG));
+			table.setBackground(UI.getDrawable(ham, cellSize, cellSize, TextureKind.PANELBG));
 		} else {
 			masterPrefWidth = master.getWidth();
 			masterPrefHeight = master.getHeight();
@@ -77,7 +77,7 @@ public abstract class AbstractActorScreen<I extends ILevelIdentifier, T extends 
 		if (masterAvailableWidth < masterPrefWidth || masterAvailableHeight < masterPrefHeight) {
 			/* ScrollPane needed */
 			scroller = new ScrollPane(master);
-			MenusManager.installScrollPaneStyle(ham, scroller, cellSize, cellSize);
+			UI.installScrollPaneStyle(ham, scroller, cellSize, cellSize);
 			scroller.setSize(masterAvailableWidth, masterAvailableHeight);
 			scroller.setDebug(debug);
 		} else {
@@ -101,12 +101,12 @@ public abstract class AbstractActorScreen<I extends ILevelIdentifier, T extends 
 			backLabel = new Label(msgs.back(true), backSty);
 			backLabel.addListener(buildBackClickListener());
 			backLabel.setDebug(debug);
-			backBorderer = MenusManager.createBorderer(ham, backLabel, NinePatchFlavor.TRANS_CENTER);
+			backBorderer = UI.createBorderer(ham, backLabel, NinePatchFlavor.TRANS_CENTER);
 			backBorderer.setSize(backLabel.getWidth() + cellSize, backLabel.getHeight() + cellSize);
 			backBorderer.setDebug(debug);
 			backContainer = new Container<Actor>(backBorderer);
 			backContainer.setSize(width, backHeight);
-			backContainer.setBackground(MenusManager.getDrawable(ham, cellSize, cellSize, TextureKind.PANELBG));
+			backContainer.setBackground(UI.getDrawable(ham, cellSize, cellSize, TextureKind.PANELBG));
 			backContainer.setDebug(debug);
 		}
 

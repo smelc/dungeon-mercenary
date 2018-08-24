@@ -35,7 +35,7 @@ import com.hgames.core.item.spell.Spell;
 import com.hgames.gdx.GDXUtils;
 import com.hgames.gdx.actions.GDXActions;
 import com.hgames.gdx.closed.GDXGame;
-import com.hgames.gdx.closed.MenusManager;
+import com.hgames.gdx.closed.UI;
 import com.hgames.gdx.closed.backend.pixels.PixelsMapBackend;
 import com.hgames.gdx.closed.backend.pixels.StandaloneTileActor;
 import com.hgames.gdx.closed.panel.InventoryBarWrapper;
@@ -470,7 +470,7 @@ public final class InventoryBar extends AbstractInventoryPanel implements Invent
 		if (bar.needScrollPane(true) || bar.needScrollPane(false)) {
 			final WrappingScrollPane scrollPane = new WrappingScrollPane(bar);
 			result = scrollPane;
-			MenusManager.installScrollPaneStyle(game, scrollPane);
+			UI.installScrollPaneStyle(game, scrollPane);
 			final SizeManager szm = game.getSizeManager();
 			scrollPane.setPosition(bar.getX(), bar.getY());
 			scrollPane.setSize(szm.inventoryPixelsWidth, bar.getHeight());
