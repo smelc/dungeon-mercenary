@@ -806,19 +806,19 @@ public final class BriefMessages implements IMessages {
 		switch (killer.getAttackerKind()) {
 		case ANIMATE_ELEMENT:
 			final IAnimate ae = (IAnimate) killer;
-			start = bundle.format("killed_by_a_monster", aMonster(ae.getMonsterKind())) + end;
+			start = bundle.format("killed_by_a_monster", aMonster(ae.getMonsterKind()));
 			break;
 		case BARREL:
-			start = bundle.get("killed_by_barrel_explosion") + end;
+			start = bundle.get("killed_by_barrel_explosion");
 			break;
 		case BOMB:
-			start = bundle.get("killed_by_bomb_explosion") + end;
+			start = bundle.get("killed_by_bomb_explosion");
 			break;
 		case POISON:
-			start = bundle.get("killed_by_poison") + end;
+			start = bundle.get("killed_by_poison");
 			break;
 		case POISONOUS_AREA:
-			start = bundle.get("killed_by_poisonous_area") + end;
+			start = bundle.get("killed_by_poisonous_area");
 			break;
 		}
 

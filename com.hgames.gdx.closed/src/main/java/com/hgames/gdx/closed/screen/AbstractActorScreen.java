@@ -10,15 +10,16 @@ import com.badlogic.gdx.scenes.scene2d.Actor;
 import com.badlogic.gdx.scenes.scene2d.EventListener;
 import com.badlogic.gdx.scenes.scene2d.InputEvent;
 import com.badlogic.gdx.scenes.scene2d.InputListener;
+import com.badlogic.gdx.scenes.scene2d.ui.Container;
 import com.badlogic.gdx.scenes.scene2d.ui.Label;
 import com.badlogic.gdx.scenes.scene2d.ui.Label.LabelStyle;
 import com.badlogic.gdx.scenes.scene2d.ui.ScrollPane;
 import com.badlogic.gdx.scenes.scene2d.ui.Table;
 import com.badlogic.gdx.scenes.scene2d.utils.ClickListener;
-import com.badlogic.gdx.utils.Align;
 import com.hgames.gdx.closed.AnywhereInputProcessor;
 import com.hgames.gdx.closed.MenusManager;
 import com.hgames.gdx.closed.assets.HAssetManager;
+import com.hgames.gdx.closed.assets.HAssetManager.NinePatchFlavor;
 import com.hgames.gdx.closed.assets.HAssetManager.TextureKind;
 import com.hgames.gdx.closed.widget.FadeOutLabel;
 import com.hgames.rhogue.level.ILevelIdentifier;
@@ -58,46 +59,62 @@ public abstract class AbstractActorScreen<I extends ILevelIdentifier, T extends 
 
 		/* Build master */
 		master = buildMaster();
+		final float masterAvailableWidth = ssm.screenWidth;
 		final float masterAvailableHeight = (ssm.screenHeight / 8) * 7;
+		final float masterPrefWidth;
 		final float masterPrefHeight;
 		if (master instanceof Table) {
 			/* Defaults for Table */
 			final Table table = (Table) master;
+			masterPrefWidth = table.getPrefWidth();
 			masterPrefHeight = table.getPrefHeight();
 			table.setBackground(MenusManager.getDrawable(ham, cellSize, cellSize, TextureKind.PANELBG));
-		} else
+		} else {
+			masterPrefWidth = master.getWidth();
 			masterPrefHeight = master.getHeight();
+		}
 		final ScrollPane scroller;
-		if (masterAvailableHeight < masterPrefHeight) {
+		if (masterAvailableWidth < masterPrefWidth || masterAvailableHeight < masterPrefHeight) {
 			/* ScrollPane needed */
 			scroller = new ScrollPane(master);
 			MenusManager.installScrollPaneStyle(ham, scroller, cellSize, cellSize);
-			scroller.setSize(width, masterAvailableHeight);
+			scroller.setSize(masterAvailableWidth, masterAvailableHeight);
 			scroller.setDebug(debug);
 		} else {
 			// Fill vertical space
 			master.setHeight(masterAvailableHeight);
 			scroller = null;
 		}
-		master.setWidth(width);
 		master.setDebug(debug);
 
 		/* Build back button */
-		final float backHeight = ssm.screenHeight - masterAvailableHeight;
-		assert 0 <= backHeight;
-		final int fontHeight = MathUtils.floor(backHeight / 2);
-		final BitmapFont backFont = getPanelBuilder().getFontSafely(false, fontHeight);
-		final LabelStyle backSty = new LabelStyle(backFont, null);
-		final Label back = new Label(msgs.back(true), backSty);
-		back.setAlignment(Align.center);
-		backSty.background = MenusManager.getDrawable(ham, cellSize, cellSize, TextureKind.PANELBG);
-		back.setSize(width, backHeight);
+		final float backHeight;
+		final Container<Actor> backContainer;
+		final Actor backBorderer;
+		final Actor backLabel;
+		{
+			backHeight = ssm.screenHeight - masterAvailableHeight;
+			assert 0 <= backHeight;
+			final int fontHeight = MathUtils.floor(backHeight / 2);
+			final BitmapFont backFont = getPanelBuilder().getFontSafely(false, fontHeight);
+			final LabelStyle backSty = new LabelStyle(backFont, null);
+			backLabel = new Label(msgs.back(true), backSty);
+			backLabel.addListener(buildBackClickListener());
+			backLabel.setDebug(debug);
+			backBorderer = MenusManager.createBorderer(ham, backLabel, NinePatchFlavor.TRANS_CENTER);
+			backBorderer.setSize(backLabel.getWidth() + cellSize, backLabel.getHeight() + cellSize);
+			backBorderer.setDebug(debug);
+			backContainer = new Container<Actor>(backBorderer);
+			backContainer.setSize(width, backHeight);
+			backContainer.setBackground(MenusManager.getDrawable(ham, cellSize, cellSize, TextureKind.PANELBG));
+			backContainer.setDebug(debug);
+		}
 
 		/* Build stage */
 		stage = buildStage();
 		/* Add actors to stage */
 		stage.addActor(scroller == null ? master : scroller);
-		stage.addActor(back);
+		stage.addActor(backContainer);
 
 		/* Set stage input focus */
 		stage.setKeyboardFocus(master);
@@ -109,7 +126,7 @@ public abstract class AbstractActorScreen<I extends ILevelIdentifier, T extends 
 			master.setPosition(0, backHeight); // ssm.screenHeight - masterPrefHeight);
 		else
 			scroller.setPosition(0, backHeight);
-		back.setPosition(0, 0);
+		backContainer.setPosition(0, 0);
 
 		/* Add "Scroll Me" label. Needs to be done after setting positions. */
 		if (scroller != null) {
@@ -124,7 +141,6 @@ public abstract class AbstractActorScreen<I extends ILevelIdentifier, T extends 
 
 	protected abstract Actor buildMaster();
 
-	@SuppressWarnings("unused")
 	private EventListener buildBackClickListener() {
 		return new ClickListener() {
 			@Override

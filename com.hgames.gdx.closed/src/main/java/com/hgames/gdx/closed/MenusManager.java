@@ -166,10 +166,7 @@ public class MenusManager<I extends ILevelIdentifier> implements IGameMenusManag
 	 * @return A table bordering {@code actor}
 	 */
 	public Table createBorderer(Actor actor, PanelKind panelKind) {
-		final Table borderer = new Table();
-		final NinePatchFlavor ninePatchFlavor = panelKind.getNinePatchFlavor();
-		borderer.setBackground(game.gameScreen.getAssetManager().getButtonNinePatch(ninePatchFlavor));
-		borderer.add(actor);
+		final Table borderer = createBorderer(game.gameScreen.getAssetManager(), actor, panelKind.getNinePatchFlavor());
 		// final int offset = HAssetManager.NPD_OFFSET;
 		final int borderSize = HAssetManager.NPD_BORDER_SIZE;
 		final float diff = borderSize * 2;
@@ -352,17 +349,17 @@ public class MenusManager<I extends ILevelIdentifier> implements IGameMenusManag
 		openPanelAtMapWhat(itemPanel, /* take focus */ true, Direction.UP_RIGHT);
 	}
 
-	public <T extends Actor & HPanel> void openPanelAtMapWhat(T bp, boolean takeFocus, Direction layout) {
-		clearPanel(true);
-		openPanelAtMapWhat0(bp, takeFocus, layout);
-	}
-
 	@Override
 	public void openOKPanel(List<IColoredString<IColor>> text) {
 		clearPanel(true);
 		final TextAndChoicesPanel ok = new OKPanel(game, getInGamePanelWidth(),
 				game.getColorCenter().translate(text));
 		openPanelAtMapWhat0(ok, true, Direction.NONE);
+	}
+
+	public <T extends Actor & HPanel> void openPanelAtMapWhat(T bp, boolean takeFocus, Direction layout) {
+		clearPanel(true);
+		openPanelAtMapWhat0(bp, takeFocus, layout);
 	}
 
 	@Override
@@ -825,6 +822,41 @@ public class MenusManager<I extends ILevelIdentifier> implements IGameMenusManag
 		throw Utils.newUnmatchedISE(panelLayoutDir);
 	}
 
+	// FIXME CH Move these methods to another file
+
+	/**
+	 * @param actor
+	 * @param panelKind
+	 *            {@code actor}'s identifier
+	 * @return A table bordering {@code actor}
+	 */
+	public static Table createBorderer(HAssetManager ham, Actor actor, NinePatchFlavor ninePatchFlavor) {
+		final Table borderer = new Table();
+		borderer.setBackground(ham.getButtonNinePatch(ninePatchFlavor));
+		borderer.add(actor);
+		return borderer;
+	}
+
+	public static Drawable getDrawable(HAssetManager ham, int cellWidth, int cellHeight, TextureKind tk) {
+		final Drawable drawable = ham.getDrawable(tk, cellWidth, cellHeight);
+		switch (tk) {
+		case HSCROLL:
+		case HSCROLLKNOB:
+			drawable.setMinHeight(cellHeight / 2);
+			drawable.setMinWidth(cellWidth / 4);
+			break;
+		case PANELBG:
+			drawable.setRightWidth(0);
+			break;
+		case VSCROLL:
+		case VSCROLLKNOB:
+			drawable.setMinHeight(cellHeight / 4);
+			drawable.setMinWidth(cellWidth / 2);
+			break;
+		}
+		return drawable;
+	}
+
 	public static float getScrollbarSize(/* @Nullable */ ScrollPane scrollPane, boolean horizontal, boolean width) {
 		if (scrollPane == null)
 			return 0f;
@@ -863,26 +895,6 @@ public class MenusManager<I extends ILevelIdentifier> implements IGameMenusManag
 		final Drawable vScroll = getDrawable(ham, cellWidth, cellHeight, TextureKind.VSCROLL);
 		final Drawable vScrollKnob = getDrawable(ham, cellWidth, cellHeight, TextureKind.VSCROLLKNOB);
 		scrollPane.setStyle(new ScrollPaneStyle(background, hScroll, hScrollKnob, vScroll, vScrollKnob));
-	}
-
-	public static Drawable getDrawable(HAssetManager ham, int cellWidth, int cellHeight, TextureKind tk) {
-		final Drawable drawable = ham.getDrawable(tk, cellWidth, cellHeight);
-		switch (tk) {
-		case HSCROLL:
-		case HSCROLLKNOB:
-			drawable.setMinHeight(cellHeight / 2);
-			drawable.setMinWidth(cellWidth / 4);
-			break;
-		case PANELBG:
-			drawable.setRightWidth(0);
-			break;
-		case VSCROLL:
-		case VSCROLLKNOB:
-			drawable.setMinHeight(cellHeight / 4);
-			drawable.setMinWidth(cellWidth / 2);
-			break;
-		}
-		return drawable;
 	}
 
 	/**
