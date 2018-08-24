@@ -149,8 +149,10 @@ public abstract class TextMenu extends Table implements Disposable, HPanel {
 				if (0 <= shortcutsHelper.getFocusedIdx()) {
 					if (MenuShortcutsHelper.VIM_SHORTCUTS) {
 						if (character == 'k')
+							// FIXME CH Return if handled
 							handleDirection(UIUtil.YMoveKind.UP);
 						else if (character == 'j')
+							// FIXME CH Return if handled
 							handleDirection(UIUtil.YMoveKind.DOWN);
 					}
 				}

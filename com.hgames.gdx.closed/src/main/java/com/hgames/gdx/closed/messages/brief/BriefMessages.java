@@ -346,6 +346,11 @@ public final class BriefMessages implements IMessages {
 	}
 
 	@Override
+	public String back(boolean capitalizeFirst) {
+		return bundle.get(capitalizeFirst ? "Back" : "back");
+	}
+
+	@Override
 	public String block(IAnimate blocker, IAnimate attacker) {
 		return bundle.get("Blocks");
 	}

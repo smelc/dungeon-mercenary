@@ -410,6 +410,11 @@ public final class EnglishMessages extends MessagesSkeleton {
 	}
 
 	@Override
+	public String back(boolean capitalizeFirst) {
+		return briefs.back(capitalizeFirst);
+	}
+
+	@Override
 	public String block(IAnimate blocker, IAnimate attacker) {
 		final StringBuilder result = new StringBuilder();
 		if (blocker.isPlayer())

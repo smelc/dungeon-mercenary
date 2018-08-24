@@ -4,41 +4,31 @@ import java.util.EnumSet;
 
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
-import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
 import com.badlogic.gdx.scenes.scene2d.Actor;
-import com.badlogic.gdx.scenes.scene2d.InputEvent;
-import com.badlogic.gdx.scenes.scene2d.InputListener;
-import com.badlogic.gdx.scenes.scene2d.ui.Container;
 import com.badlogic.gdx.scenes.scene2d.ui.Label;
-import com.badlogic.gdx.scenes.scene2d.ui.VerticalGroup;
+import com.badlogic.gdx.scenes.scene2d.ui.Label.LabelStyle;
+import com.badlogic.gdx.scenes.scene2d.ui.Table;
 import com.badlogic.gdx.utils.Align;
 import com.hgames.core.Utils;
 import com.hgames.core.achievements.Achievement;
 import com.hgames.core.achievements.Achievement.AchievementDifficulty;
 import com.hgames.core.title.HTitle;
-import com.hgames.gdx.Disposables;
-import com.hgames.gdx.actor.ActorLiner;
-import com.hgames.gdx.actor.FixedWidthTextActor;
 import com.hgames.gdx.closed.assets.HAssetManager;
 import com.hgames.rhogue.level.ILevelIdentifier;
 
-import squidpony.ColoredStringList;
 import squidpony.IColorCenter;
+import squidpony.panel.IColoredString;
 import squidpony.panel.IMarkup;
 import squidpony.squidgrid.gui.gdx.GDXMarkup;
 import squidpony.squidgrid.gui.gdx.ScreenSizeManager;
-import squidpony.squidgrid.gui.gdx.UIUtil;
-import squidpony.squidgrid.gui.gdx.UIUtil.YMoveKind;
 
 /**
  * @author smelC
  */
-public class AchievementsScreen<I extends ILevelIdentifier> extends ScrollPaneScreen<I, Color, VerticalGroup> {
+public class AchievementsScreen<I extends ILevelIdentifier> extends AbstractActorScreen<I, Color> {
 
 	protected final EnumSet<Achievement> achieveds;
 	protected final IMarkup<Color> markup = new GDXMarkup();
-	// FIXME CH Do not use me anymore
-	private /* @Nullable */ ShapeRenderer renderer;
 
 	public AchievementsScreen(AbstractScreen.ScreenInput<I, Color> si, EnumSet<Achievement> achieveds) {
 		super(si);
@@ -46,12 +36,7 @@ public class AchievementsScreen<I extends ILevelIdentifier> extends ScrollPaneSc
 	}
 
 	@Override
-	protected VerticalGroup getMaster() {
-		return new VerticalGroup();
-	}
-
-	@Override
-	protected void init(VerticalGroup all) {
+	protected Actor buildMaster() {
 		final BitmapFont titleFont = HighScoresScreen.getTitleFont(this);
 		final BitmapFont subtitleFont = getSubTitleFont(this);
 		final BitmapFont textFont = HighScoresScreen.getTextFont(this);
@@ -60,14 +45,11 @@ public class AchievementsScreen<I extends ILevelIdentifier> extends ScrollPaneSc
 		final Color grey = colorCenter.get(50, 50, 50);
 		final Color white = colorCenter.getWhite();
 
-		renderer = new ShapeRenderer();
-
 		final float padSize = HighScoresScreen.getPadSize(this);
-		all.padTop(padSize);
-		all.space((padSize * 2) + 4);
-		all.padBottom(padSize);
+		final Table all = new Table();
 
-		final float w = all.getWidth();
+		final ScreenSizeManager ssm = getScreenSizeManager();
+
 		final float textDescent = textFont.getDescent();
 
 		final EnumSet<AchievementDifficulty> seens = EnumSet.noneOf(AchievementDifficulty.class);
@@ -86,76 +68,35 @@ public class AchievementsScreen<I extends ILevelIdentifier> extends ScrollPaneSc
 				/* The first achievement with this difficulty, put header */
 				final Label diffTitle = new Label(msgs.achievements(difficulty) + " (" + obtained + "/" + total + ")",
 						new Label.LabelStyle(titleFont, titleColor));
-				all.addActor(diffTitle);
-
+				diffTitle.setWidth(ssm.screenWidth);
+				all.add(diffTitle);
+				all.row();
 			}
-			final VerticalGroup singleAchievement = new VerticalGroup();
+			final Table singleAchievementTable = new Table();
+			singleAchievementTable.setWidth(ssm.screenWidth);
+			// singleAchievementTable.left();
 			final boolean achieved = achieveds.contains(a);
-			final Label label = new Label(msgs.achievementBrief(a),
-					new Label.LabelStyle(subtitleFont, achieved ? titleColor : grey));
-			label.setWidth(w);
-			singleAchievement.addActor(label);
-			final boolean disclosed = achieved || !a.secret();
-			final ColoredStringList<Color> text = ColoredStringList.create(1);
-			text.addColoredText(disclosed ? msgs.achievementDescription(a) : msgs.lockedAchievement(),
-					achieved ? white : grey);
-			final Actor descActor = new FixedWidthTextActor<>(textFont, text, markup);
-			descActor.setWidth(w);
-			singleAchievement.addActor(descActor);
-
-			singleAchievement.left();
-			singleAchievement.setWidth(w);
-
-			final Container<?> padder = new Container<Actor>(singleAchievement);
-			padder.padTop(textDescent);
-			padder.padBottom(-textDescent + padSize);
-
-			final ActorLiner<Actor> liner = new ActorLiner<Actor>(renderer, padder, Align.top | Align.bottom, 1, black);
-			all.addActor(liner);
+			{
+				final Label achievementTitleLabel = new Label(msgs.achievementBrief(a),
+						new Label.LabelStyle(subtitleFont, achieved ? titleColor : grey));
+				achievementTitleLabel.setWidth(ssm.screenWidth);
+				singleAchievementTable.add(achievementTitleLabel).align(Align.center);
+				singleAchievementTable.row();
+			}
+			{
+				final boolean disclosed = achieved || !a.secret();
+				final IColoredString<Color> text = IColoredString.Impl.<Color>create();
+				text.append(disclosed ? msgs.achievementDescription(a) : msgs.lockedAchievement(),
+						achieved ? white : grey);
+				final Actor achievementTextLabel = new Label(text.presentWithMarkup(markup), new LabelStyle(textFont, null));
+				achievementTextLabel.setWidth(ssm.screenWidth);
+				singleAchievementTable.add(achievementTextLabel).align(Align.left);
+			}
+			all.add(singleAchievementTable);
+			all.row();
 		}
 
-		all.left();
-	}
-
-	@Override
-	protected InputListener getInputListener() {
-		return new InputListener() {
-
-			private boolean first = true;
-
-			@Override
-			public boolean touchDown(InputEvent event, float x, float y, int pointer, int button) {
-				/* Wanna receive touchUp */
-				return true;
-			}
-
-			@Override
-			public void touchUp(InputEvent event, float x, float y, int pointer, int button) {
-				dispose();
-			}
-
-			@Override
-			public boolean keyDown(InputEvent event, int keycode) {
-				/* Wanna receive keyUp */
-				return true;
-			}
-
-			@Override
-			public boolean keyUp(InputEvent event, int keycode) {
-				if (first) {
-					first = false;
-					return false;
-				}
-				final YMoveKind d = UIUtil.YMoveKind.of(keycode, true);
-				if (d != null)
-					/* Handled by ScrollPaneInputListener */
-					return false;
-				else {
-					dispose();
-					return true;
-				}
-			}
-		};
+		return all;
 	}
 
 	@Override
@@ -166,14 +107,6 @@ public class AchievementsScreen<I extends ILevelIdentifier> extends ScrollPaneSc
 	@Override
 	protected AbstractScreen<I, Color> getNextAfterResize() {
 		return new AchievementsScreen<I>(toScreenInput(), achieveds);
-	}
-
-	@Override
-	public void dispose() {
-		super.dispose();
-
-		Disposables.safeDisposeRenderer(renderer);
-		renderer = null;
 	}
 
 	static Color toColor(IColorCenter<Color> colorCenter, AchievementDifficulty diff) {

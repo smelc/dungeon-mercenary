@@ -169,6 +169,8 @@ public interface IMessages extends com.hgames.rhogue.messages.IMessages {
 
 	public String attack();
 
+	public String back(boolean capitalizeFirst);
+
 	public String block(IAnimate blocker, IAnimate attacker);
 
 	/**

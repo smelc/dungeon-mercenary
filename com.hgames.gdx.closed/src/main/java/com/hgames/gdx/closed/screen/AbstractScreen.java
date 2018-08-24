@@ -2,6 +2,7 @@ package com.hgames.gdx.closed.screen;
 
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Graphics.DisplayMode;
+import com.badlogic.gdx.Input.Keys;
 import com.badlogic.gdx.graphics.Color;
 import com.hgames.core.Global;
 import com.hgames.core.Utils;
@@ -207,6 +208,10 @@ public abstract class AbstractScreen<I extends ILevelIdentifier, T extends Color
 			prefs.setProperty(HPropertiesKeys.PREFER_FULLSCREEN, String.valueOf(false));
 			ipd_.writePreferences(prefs);
 		}
+	}
+
+	protected static boolean isBackKeycode(int keycode) {
+		return keycode == Keys.ESCAPE || keycode == Keys.BACKSPACE;
 	}
 
 	/**
