@@ -59,7 +59,7 @@ public abstract class AbstractActorScreen<I extends ILevelIdentifier, T extends 
 		final float width = ssm.screenWidth;
 		final int cellSize = getCellSize();
 		final HAssetManager ham = getAssetManager();
-		final boolean debug = false;
+		final boolean debug = true;
 
 		/* Build master */
 		master = buildMaster();
@@ -73,6 +73,11 @@ public abstract class AbstractActorScreen<I extends ILevelIdentifier, T extends 
 			masterPrefWidth = table.getPrefWidth();
 			masterPrefHeight = table.getPrefHeight();
 			table.setBackground(UI.getDrawable(ham, cellSize, cellSize, TextureKind.PANELBG));
+		} else if (master instanceof Label) {
+			/* Defaults for Label */
+			final Label label = (Label) master;
+			masterPrefWidth = label.getPrefWidth();
+			masterPrefHeight = label.getPrefHeight();
 		} else {
 			masterPrefWidth = master.getWidth();
 			masterPrefHeight = master.getHeight();
