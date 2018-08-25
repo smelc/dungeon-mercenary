@@ -1,13 +1,10 @@
 package com.hgames.gdx.closed.screen;
 
-import java.util.ArrayList;
 import java.util.List;
 
 import com.badlogic.gdx.Gdx;
-import com.badlogic.gdx.Input.Keys;
-import com.badlogic.gdx.InputMultiplexer;
-import com.badlogic.gdx.InputProcessor;
 import com.badlogic.gdx.graphics.Color;
+import com.badlogic.gdx.scenes.scene2d.Actor;
 import com.hgames.core.Global;
 import com.hgames.core.Utils;
 import com.hgames.core.dungeonmercenary.DMLevelGenerator;
@@ -27,7 +24,6 @@ import com.hgames.core.player.PlayerInput;
 import com.hgames.core.title.HTitle;
 import com.hgames.core.title.ITitleSpecific;
 import com.hgames.core.title.OMATitle.OneManArmyLevelIdentifier;
-import com.hgames.gdx.closed.AnywhereInputProcessor;
 import com.hgames.gdx.closed.ColorArrayBuilder;
 import com.hgames.gdx.closed.GDXGame;
 import com.hgames.gdx.closed.IPlatformDependent;
@@ -209,71 +205,30 @@ public class GameScreen<I extends ILevelIdentifier> extends AbstractScreen<I, Co
 	 * Ideally I'd like to use a white background when winning, and writing in black
 	 * on it. But it looks bad.
 	 */
-	protected TextScreen<I> newTextScreen(boolean lossOrWin, int score, /* @Nullable */Level<I, ?> current) {
-		final List<IColoredString<Color>> text = new ArrayList<IColoredString<Color>>(16);
+	protected AbstractActorScreen<I, Color> newTextScreen(boolean lossOrWin, int score, /* @Nullable */Level<I, ?> current) {
+		final IColoredString<Color> text = IColoredString.Impl.<Color> create();
 
 		final List<IAnimate> players = game.getPlayerService().getPlayers(false);
 		final int psz = players.size();
 		for (int i = 0; i < psz; i++) {
-			titleSpecific.contributeKillList(score, text, current, players.get(i), lossOrWin);
+			// FIXME CH (MENU-LOSS) REPLUG ME ASAP
+			// titleSpecific.contributeKillList(score, text, current, players.get(i),
+			// lossOrWin);
 		}
 
 		/* Trick to handle recursion in this class in getNextAfterResize */
-		class ResultClass extends TextScreen<I> {
+		class ResultClass extends AbstractActorScreen<I, Color> {
 
 			public ResultClass(ScreenInput<I, Color> si) {
 				super(si);
+			}
 
-				this.setProcessor = false;
-
-				Global.infoLog(Tags.INPUT, "Setting uniform input processor that disposes the result screen");
-				final InputProcessor ip = new InputMultiplexer(new AnywhereInputProcessor(this), new InputProcessor() {
-					@Override
-					public boolean keyDown(int keycode) {
-						return false;
-					}
-
-					@Override
-					public boolean keyUp(int keycode) {
-						if (keycode == Keys.BACKSLASH || keycode == Keys.SPACE || keycode == Keys.ENTER) {
-							dispose();
-							return true;
-						}
-						return false;
-					}
-
-					@Override
-					public boolean keyTyped(char character) {
-						return false;
-					}
-
-					@Override
-					public boolean touchDown(int screenX, int screenY, int pointer, int button) {
-						return false;
-					}
-
-					@Override
-					public boolean touchUp(int screenX, int screenY, int pointer, int button) {
-						dispose();
-						return true;
-					}
-
-					@Override
-					public boolean touchDragged(int screenX, int screenY, int pointer) {
-						return false;
-					}
-
-					@Override
-					public boolean mouseMoved(int screenX, int screenY) {
-						return false;
-					}
-
-					@Override
-					public boolean scrolled(int amount) {
-						return false;
-					}
-				});
-				Gdx.input.setInputProcessor(ip);
+			@Override
+			protected Actor buildMaster() {
+				// FIXME CH (MENU-LOSS) REPLUG ME ASAP
+				// final Label label = new Label(text.presentWithMarkup(new GDXMarkup()),
+				// new LabelStyle()
+				return null;
 			}
 
 			@Override
@@ -284,11 +239,6 @@ public class GameScreen<I extends ILevelIdentifier> extends AbstractScreen<I, Co
 			@Override
 			protected AbstractScreen<I, Color> getNextAfterResize() {
 				return new ResultClass(toScreenInput());
-			}
-
-			@Override
-			protected List<IColoredString<Color>> getText() {
-				return text;
 			}
 
 		}

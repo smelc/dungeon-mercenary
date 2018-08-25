@@ -642,8 +642,8 @@ public final class EnglishMessages extends MessagesSkeleton {
 	}
 
 	@Override
-	public String continue_() {
-		return briefs.continue_();
+	public String Continue_() {
+		return briefs.Continue_();
 	}
 
 	@Override

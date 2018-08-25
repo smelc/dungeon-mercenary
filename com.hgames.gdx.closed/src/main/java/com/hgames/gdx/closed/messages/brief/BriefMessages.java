@@ -472,7 +472,7 @@ public final class BriefMessages implements IMessages {
 	}
 
 	@Override
-	public String continue_() {
+	public String Continue_() {
 		return bundle.get("Continue");
 	}
 

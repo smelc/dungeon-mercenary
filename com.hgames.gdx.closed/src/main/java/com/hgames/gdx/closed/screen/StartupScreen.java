@@ -95,7 +95,7 @@ public class StartupScreen<I extends ILevelIdentifier> extends AbstractMenuScree
 		final List<IColoredString<Color>> result = new ArrayList<IColoredString<Color>>(3);
 		final HColorCenter<Color> hcc = getColorCenter();
 		final Color color = hcc.getInGameMenusDefaultTextColor();
-		result.add(new IColoredString.Impl<Color>(loadSave ? msgs.continue_() : msgs.newGame(), color));
+		result.add(new IColoredString.Impl<Color>(loadSave ? msgs.Continue_() : msgs.newGame(), color));
 		if (showOptions)
 			result.add(new IColoredString.Impl<Color>(msgs.language(), color));
 		if (showAchievements)

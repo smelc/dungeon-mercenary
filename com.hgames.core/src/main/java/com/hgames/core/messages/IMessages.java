@@ -250,14 +250,10 @@ public interface IMessages extends com.hgames.rhogue.messages.IMessages {
 	 */
 	public String comesFromTheStair(IAnimate ae, boolean down);
 
-	/**
-	 * @return The text for the "Continue" button
-	 */
-	public String continue_();
+	public String Continue_();
 
 	/**
 	 * @param where
-	 *            TODO
 	 * @param statue
 	 * @param initial
 	 *            Whether it's first turn where the statue is cracking.

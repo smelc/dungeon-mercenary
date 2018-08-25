@@ -16,6 +16,7 @@ import com.badlogic.gdx.scenes.scene2d.ui.Label.LabelStyle;
 import com.badlogic.gdx.scenes.scene2d.ui.ScrollPane;
 import com.badlogic.gdx.scenes.scene2d.ui.Table;
 import com.badlogic.gdx.scenes.scene2d.utils.ClickListener;
+import com.hgames.core.messages.IMessages;
 import com.hgames.gdx.closed.AnywhereInputProcessor;
 import com.hgames.gdx.closed.UI;
 import com.hgames.gdx.closed.assets.HAssetManager;
@@ -98,7 +99,7 @@ public abstract class AbstractActorScreen<I extends ILevelIdentifier, T extends 
 			final int fontHeight = MathUtils.floor(backHeight / 2);
 			final BitmapFont backFont = getPanelBuilder().getFontSafely(false, fontHeight);
 			final LabelStyle backSty = new LabelStyle(backFont, null);
-			backLabel = new Label(msgs.back(true), backSty);
+			backLabel = new Label(getBottomButtonText(msgs), backSty);
 			backLabel.addListener(buildBackClickListener());
 			backLabel.setDebug(debug);
 			backBorderer = UI.createBorderer(ham, backLabel, NinePatchFlavor.TRANS_CENTER);
@@ -140,6 +141,10 @@ public abstract class AbstractActorScreen<I extends ILevelIdentifier, T extends 
 	}
 
 	protected abstract Actor buildMaster();
+
+	protected String getBottomButtonText(IMessages msgs) {
+		return msgs.back(true);
+	}
 
 	private EventListener buildBackClickListener() {
 		return new ClickListener() {
