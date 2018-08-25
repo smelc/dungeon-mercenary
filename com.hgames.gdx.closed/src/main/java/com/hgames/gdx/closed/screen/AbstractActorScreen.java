@@ -16,7 +16,7 @@ import com.badlogic.gdx.scenes.scene2d.ui.Label.LabelStyle;
 import com.badlogic.gdx.scenes.scene2d.ui.ScrollPane;
 import com.badlogic.gdx.scenes.scene2d.ui.Table;
 import com.badlogic.gdx.scenes.scene2d.utils.ClickListener;
-import com.hgames.core.messages.IMessages;
+import com.badlogic.gdx.scenes.scene2d.utils.Drawable;
 import com.hgames.gdx.closed.AnywhereInputProcessor;
 import com.hgames.gdx.closed.UI;
 import com.hgames.gdx.closed.assets.HAssetManager;
@@ -35,6 +35,9 @@ import squidpony.squidgrid.gui.gdx.ScreenSizeManager;
 public abstract class AbstractActorScreen<I extends ILevelIdentifier, T extends Color> extends AbstractScreen<I, T> {
 
 	private /* @Nullable */ Actor master;
+
+	/** Set to true when the bottom (back by default) button has been pressed */
+	protected boolean backPressed = false;
 
 	protected AbstractActorScreen(ScreenInput<I, T> si) {
 		super(si);
@@ -99,7 +102,7 @@ public abstract class AbstractActorScreen<I extends ILevelIdentifier, T extends 
 			final int fontHeight = MathUtils.floor(backHeight / 2);
 			final BitmapFont backFont = getPanelBuilder().getFontSafely(false, fontHeight);
 			final LabelStyle backSty = new LabelStyle(backFont, null);
-			backLabel = new Label(getBottomButtonText(msgs), backSty);
+			backLabel = new Label(getBottomButtonText(), backSty);
 			backLabel.addListener(buildBackClickListener());
 			backLabel.setDebug(debug);
 			backBorderer = UI.createBorderer(ham, backLabel, NinePatchFlavor.TRANS_CENTER);
@@ -107,7 +110,7 @@ public abstract class AbstractActorScreen<I extends ILevelIdentifier, T extends 
 			backBorderer.setDebug(debug);
 			backContainer = new Container<Actor>(backBorderer);
 			backContainer.setSize(width, backHeight);
-			backContainer.setBackground(UI.getDrawable(ham, cellSize, cellSize, TextureKind.PANELBG));
+			backContainer.setBackground(getBackground());
 			backContainer.setDebug(debug);
 		}
 
@@ -142,7 +145,11 @@ public abstract class AbstractActorScreen<I extends ILevelIdentifier, T extends 
 
 	protected abstract Actor buildMaster();
 
-	protected String getBottomButtonText(IMessages msgs) {
+	protected Drawable getBackground() {
+		return UI.getDrawable(getAssetManager(), -1, -1, TextureKind.PANELBG);
+	}
+
+	protected String getBottomButtonText() {
 		return msgs.back(true);
 	}
 
@@ -230,6 +237,7 @@ public abstract class AbstractActorScreen<I extends ILevelIdentifier, T extends 
 	}
 
 	private void handleBack() {
+		backPressed = true;
 		dispose();
 	}
 

@@ -1,50 +1,25 @@
 package com.hgames.gdx.closed.screen;
 
 import com.badlogic.gdx.graphics.Color;
-import com.badlogic.gdx.graphics.g2d.BitmapFont;
-import com.badlogic.gdx.scenes.scene2d.Actor;
-import com.badlogic.gdx.scenes.scene2d.ui.Label;
-import com.badlogic.gdx.scenes.scene2d.ui.Label.LabelStyle;
 import com.hgames.core.Colors;
 import com.hgames.core.Global;
 import com.hgames.core.color.HColorCenter;
 import com.hgames.rhogue.level.ILevelIdentifier;
 
 import squidpony.panel.IColoredString;
-import squidpony.squidgrid.gui.gdx.GDXMarkup;
-import squidpony.squidgrid.gui.gdx.ScreenSizeManager;
 
 /**
  * @author smelC
  */
-public class CreditsScreen<I extends ILevelIdentifier> extends AbstractActorScreen<I, Color> {
+public class CreditsScreen<I extends ILevelIdentifier> extends AbstractTextScreen<I, Color> {
 
 	public CreditsScreen(ScreenInput<I, Color> si) {
 		super(si);
 	}
 
 	@Override
-	protected AbstractScreen<I, Color> getNext0() {
-		return new StartupScreen<I>(toScreenInput());
-	}
-
-	@Override
-	protected AbstractScreen<I, Color> getNextAfterResize() {
-		return new CreditsScreen<I>(toScreenInput());
-	}
-
-	@Override
-	protected Actor buildMaster() {
-		final BitmapFont font = getPanelBuilder().getFontSafely(false, getCellSize());
-		final IColoredString<Color> text = buildCredits(getColorCenter());
-		final Label result = new Label(text.presentWithMarkup(new GDXMarkup()), new LabelStyle(font, null));
-		result.setWrap(true);
-		final ScreenSizeManager ssm = getScreenSizeManager();
-		result.setWidth(ssm.screenWidth);
-		return result;
-	}
-
-	private static IColoredString<Color> buildCredits(HColorCenter<Color> hcc) {
+	protected IColoredString<Color> buildText() {
+		final HColorCenter<Color> hcc = getColorCenter();
 		final Color me = hcc.get(Colors.DESCRIPTION_DAMAGE);
 		final Color people = hcc.get(Colors.DESCRIPTION_PROTECTION);
 		final Color link = hcc.get(61, 115, 227);
@@ -77,6 +52,16 @@ public class CreditsScreen<I extends ILevelIdentifier> extends AbstractActorScre
 		result.append("/hgames", link);
 		result.append(" for the latest news about Dungeon Mercenary. Thanks for playing and supporting an indie game!");
 		return result;
+	}
+
+	@Override
+	protected AbstractScreen<I, Color> getNext0() {
+		return new StartupScreen<I>(toScreenInput());
+	}
+
+	@Override
+	protected AbstractScreen<I, Color> getNextAfterResize() {
+		return new CreditsScreen<I>(toScreenInput());
 	}
 
 }

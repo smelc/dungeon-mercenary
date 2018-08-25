@@ -30,6 +30,14 @@ public final class UI {
 		return borderer;
 	}
 
+	/**
+	 * @param ham
+	 * @param cellWidth
+	 *            Required if tk is not {@link TextureKind#PANELBG}
+	 * @param cellHeight
+	 *            Required if tk is not {@link TextureKind#PANELBG}
+	 * @param tk
+	 */
 	public static Drawable getDrawable(HAssetManager ham, int cellWidth, int cellHeight, TextureKind tk) {
 		final Drawable drawable = ham.getDrawable(tk, cellWidth, cellHeight);
 		switch (tk) {

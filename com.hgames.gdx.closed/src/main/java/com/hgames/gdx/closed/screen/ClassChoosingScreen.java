@@ -8,12 +8,10 @@ import java.util.Iterator;
 import java.util.List;
 
 import com.badlogic.gdx.Input.Buttons;
-import com.badlogic.gdx.Input.Keys;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
 import com.badlogic.gdx.scenes.scene2d.Actor;
-import com.badlogic.gdx.scenes.scene2d.EventListener;
 import com.badlogic.gdx.scenes.scene2d.InputEvent;
 import com.badlogic.gdx.scenes.scene2d.InputListener;
 import com.badlogic.gdx.scenes.scene2d.ui.Container;
@@ -43,6 +41,7 @@ import com.hgames.rhogue.level.ILevelIdentifier;
 import squidpony.panel.IColoredString;
 import squidpony.panel.IMarkup;
 import squidpony.squidgrid.gui.gdx.GDXMarkup;
+import squidpony.squidgrid.gui.gdx.ScreenSizeManager;
 
 /**
  * Screen to choose the class, between {@link StartupScreen} and
@@ -94,51 +93,14 @@ public final class ClassChoosingScreen<I extends ILevelIdentifier> extends Abstr
 	@Override
 	protected Actor buildMaster() {
 		final Table all = new Table();
+		final ScreenSizeManager ssm = getScreenSizeManager();
+		all.setWidth(ssm.screenWidth);
 		all.defaults().align(Align.left);
 
 		addIntro(all);
-		// addClasses(all);
+		addClasses(all);
 
 		return all;
-	}
-
-	@SuppressWarnings("unused")
-	private EventListener getInputListener() {
-		return new InputListener() {
-			@Override
-			public boolean touchDown(InputEvent event, float x, float y, int pointer, int button) {
-				/* Wanna receive touchUp */
-				return true;
-			}
-
-			@Override
-			public void touchUp(InputEvent event, float x, float y, int pointer, int button) {
-				if (button == Buttons.BACK || button == Buttons.RIGHT)
-					goBack();
-			}
-
-			@Override
-			public boolean keyDown(InputEvent event, int keycode) {
-				return true;
-			}
-
-			@Override
-			public boolean keyUp(InputEvent event, int keycode) {
-				if (keycode == Keys.ESCAPE || keycode == Keys.BACK || keycode == Keys.BACKSPACE) {
-					goBack();
-					return true;
-				} else if (keycode == Keys.ENTER && chosen != null) {
-					dispose();
-					return true;
-				} else
-					return false;
-			}
-
-			private void goBack() {
-				ClassChoosingScreen.this.back = true;
-				dispose();
-			}
-		};
 	}
 
 	private void addIntro(Table parent) {
@@ -154,7 +116,8 @@ public final class ClassChoosingScreen<I extends ILevelIdentifier> extends Abstr
 		}
 		{
 			final Label then = new Label(cDescs.introductionText(), new LabelStyle(textFont, Color.WHITE));
-			// then.setWidth(w);
+			// then.setWrap(true);
+			then.setWidth(w);
 			parent.add(then);
 			parent.row();
 		}
@@ -335,7 +298,7 @@ public final class ClassChoosingScreen<I extends ILevelIdentifier> extends Abstr
 
 	@Override
 	protected AbstractScreen<I, Color> getNext0() {
-		if (back)
+		if (back || backPressed)
 			return new StartupScreen<I>(toScreenInput());
 		else {
 			final PlayerInput playerInput = new PlayerInput(chosen == null ? Class.getDefaultClass() : chosen);
