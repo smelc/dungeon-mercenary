@@ -13,6 +13,7 @@ import com.hgames.core.Utils;
 import com.hgames.core.achievements.Achievement;
 import com.hgames.core.achievements.Achievement.AchievementDifficulty;
 import com.hgames.core.title.HTitle;
+import com.hgames.gdx.closed.actor.UniformActor;
 import com.hgames.gdx.closed.assets.HAssetManager;
 import com.hgames.rhogue.level.ILevelIdentifier;
 
@@ -45,15 +46,13 @@ public class AchievementsScreen<I extends ILevelIdentifier> extends AbstractActo
 		final Color grey = colorCenter.get(50, 50, 50);
 		final Color white = colorCenter.getWhite();
 
-		final float padSize = HighScoresScreen.getPadSize(this);
 		final Table all = new Table();
 
 		final ScreenSizeManager ssm = getScreenSizeManager();
 		final float width = ssm.screenWidth;
 
-		final float textDescent = textFont.getDescent();
-
 		final EnumSet<AchievementDifficulty> seens = EnumSet.noneOf(AchievementDifficulty.class);
+		final float padTop = textFont.getLineHeight() / 2;
 
 		final HTitle<I> title = getTitle();
 
@@ -73,28 +72,30 @@ public class AchievementsScreen<I extends ILevelIdentifier> extends AbstractActo
 				all.add(diffTitle);
 				all.row();
 			}
-			final Table singleAchievementTable = new Table();
-			singleAchievementTable.setWidth(width);
-			// singleAchievementTable.left();
+			/* Top line */
+			addLine(all, black, width, padTop);
 			final boolean achieved = achieveds.contains(a);
 			{
+				/* Achievement Title */
 				final Label achievementTitleLabel = new Label(msgs.achievementBrief(a),
 						new Label.LabelStyle(subtitleFont, achieved ? titleColor : grey));
 				achievementTitleLabel.setWidth(width);
-				singleAchievementTable.add(achievementTitleLabel).align(Align.center);
-				singleAchievementTable.row();
+				all.add(achievementTitleLabel).align(Align.center);
+				all.row();
 			}
 			{
+				/* Achievement Description */
 				final boolean disclosed = achieved || !a.secret();
 				final IColoredString<Color> text = IColoredString.Impl.<Color>create();
 				text.append(disclosed ? msgs.achievementDescription(a) : msgs.lockedAchievement(),
 						achieved ? white : grey);
 				final Actor achievementTextLabel = new Label(text.presentWithMarkup(markup), new LabelStyle(textFont, null));
 				achievementTextLabel.setWidth(width);
-				singleAchievementTable.add(achievementTextLabel).align(Align.left);
+				all.add(achievementTextLabel).align(Align.left);
+				all.row();
 			}
-			all.add(singleAchievementTable);
-			all.row();
+			/* Bottom line */
+			addLine(all, black, width, padTop);
 		}
 
 		return all;
@@ -110,6 +111,20 @@ public class AchievementsScreen<I extends ILevelIdentifier> extends AbstractActo
 		return new AchievementsScreen<I>(toScreenInput(), achieveds);
 	}
 
+	private void addLine(Table all, Color color, float width, float padTop) {
+		final Actor topLine = new UniformActor(width, 1);
+		topLine.setColor(color);
+		topLine.setWidth(width);
+		all.add(topLine).align(Align.left).padTop(padTop);
+		all.row();
+	}
+
+	static BitmapFont getSubTitleFont(AbstractScreen<?, ?> caller) {
+		final HAssetManager ham = caller.getAssetManager();
+		final ScreenSizeManager szm = caller.getScreenSizeManager();
+		return ham.getSerifFont((szm.cellWidth * 4) / 3, false);
+	}
+
 	static Color toColor(IColorCenter<Color> colorCenter, AchievementDifficulty diff) {
 		switch (diff) {
 		case BRONZE:
@@ -122,12 +137,6 @@ public class AchievementsScreen<I extends ILevelIdentifier> extends AbstractActo
 			return colorCenter.get(215, 215, 215);
 		}
 		throw Utils.newUnmatchedISE(diff);
-	}
-
-	static BitmapFont getSubTitleFont(AbstractScreen<?, ?> caller) {
-		final HAssetManager ham = caller.getAssetManager();
-		final ScreenSizeManager szm = caller.getScreenSizeManager();
-		return ham.getSerifFont((szm.cellWidth * 4) / 3, false);
 	}
 
 }
