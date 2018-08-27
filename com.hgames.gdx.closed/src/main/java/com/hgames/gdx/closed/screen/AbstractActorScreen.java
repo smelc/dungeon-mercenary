@@ -59,7 +59,7 @@ public abstract class AbstractActorScreen<I extends ILevelIdentifier, T extends 
 		final float width = ssm.screenWidth;
 		final int cellSize = getCellSize();
 		final HAssetManager ham = getAssetManager();
-		final boolean debug = true;
+		final boolean debug = false;
 
 		/* Build master */
 		master = buildMaster();

@@ -3,6 +3,7 @@ package com.hgames.gdx.closed.screen;
 import java.util.EnumSet;
 
 import com.badlogic.gdx.graphics.Color;
+import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.scenes.scene2d.Actor;
 import com.badlogic.gdx.scenes.scene2d.ui.Label;
@@ -13,6 +14,8 @@ import com.hgames.core.Utils;
 import com.hgames.core.achievements.Achievement;
 import com.hgames.core.achievements.Achievement.AchievementDifficulty;
 import com.hgames.core.title.HTitle;
+import com.hgames.gdx.Disposables;
+import com.hgames.gdx.GDXUtils;
 import com.hgames.gdx.closed.actor.UniformActor;
 import com.hgames.gdx.closed.assets.HAssetManager;
 import com.hgames.rhogue.level.ILevelIdentifier;
@@ -30,10 +33,17 @@ public class AchievementsScreen<I extends ILevelIdentifier> extends AbstractActo
 
 	protected final EnumSet<Achievement> achieveds;
 	protected final IMarkup<Color> markup = new GDXMarkup();
+	protected /* @Nullable */ Texture line;
 
 	public AchievementsScreen(AbstractScreen.ScreenInput<I, Color> si, EnumSet<Achievement> achieveds) {
 		super(si);
 		this.achieveds = achieveds;
+	}
+
+	@Override
+	public void dispose() {
+		super.dispose();
+		Disposables.safeDispose(line);
 	}
 
 	@Override
@@ -112,7 +122,9 @@ public class AchievementsScreen<I extends ILevelIdentifier> extends AbstractActo
 	}
 
 	private void addLine(Table all, Color color, float width, float padTop) {
-		final Actor topLine = new UniformActor(width, 1);
+		if (line == null)
+			line = GDXUtils.createTexture(null);
+		final Actor topLine = new UniformActor(width, 1, line);
 		topLine.setColor(color);
 		topLine.setWidth(width);
 		all.add(topLine).align(Align.left).padTop(padTop);

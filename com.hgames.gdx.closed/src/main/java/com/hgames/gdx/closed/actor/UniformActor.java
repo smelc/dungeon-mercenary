@@ -19,9 +19,24 @@ public class UniformActor extends Actor implements Disposable {
 	protected final float width;
 	protected final float height;
 
+	protected final boolean externallyManaged;
+
 	public UniformActor(float width, float height) {
+		this(width, height, null);
+	}
+
+	/**
+	 * @param width
+	 * @param height
+	 * @param texture
+	 *            The texture to use. If null it'll be disposed by this. If not-null
+	 *            it is the caller's reponsibility to dispose it.
+	 */
+	public UniformActor(float width, float height, Texture texture) {
 		this.width = Math.max(0, width);
 		this.height = Math.max(0, height);
+		this.texture = texture;
+		this.externallyManaged = texture != null;
 	}
 
 	@Override
@@ -38,7 +53,7 @@ public class UniformActor extends Actor implements Disposable {
 
 	@Override
 	public void dispose() {
-		if (texture != null)
+		if (!externallyManaged && texture != null)
 			texture.dispose();
 	}
 

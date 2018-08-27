@@ -9,8 +9,8 @@ import java.util.List;
 
 import com.badlogic.gdx.Input.Buttons;
 import com.badlogic.gdx.graphics.Color;
+import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
-import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
 import com.badlogic.gdx.scenes.scene2d.Actor;
 import com.badlogic.gdx.scenes.scene2d.InputEvent;
 import com.badlogic.gdx.scenes.scene2d.InputListener;
@@ -32,6 +32,8 @@ import com.hgames.core.messages.IClassesDescriptions;
 import com.hgames.core.player.Class;
 import com.hgames.core.player.PlayerInput;
 import com.hgames.gdx.Disposables;
+import com.hgames.gdx.GDXUtils;
+import com.hgames.gdx.closed.actor.UniformActor;
 import com.hgames.gdx.closed.widget.TextPanel;
 import com.hgames.gdx.color.Colors;
 import com.hgames.lib.collection.list.Lists;
@@ -72,7 +74,7 @@ public final class ClassChoosingScreen<I extends ILevelIdentifier> extends Abstr
 
 	private final IClassesDescriptions classesDescs;
 
-	private ShapeRenderer renderer;
+	private Texture line;
 
 	public ClassChoosingScreen(AbstractScreen.ScreenInput<I, Color> si) {
 		super(si);
@@ -95,7 +97,7 @@ public final class ClassChoosingScreen<I extends ILevelIdentifier> extends Abstr
 		final Table all = new Table();
 		final ScreenSizeManager ssm = getScreenSizeManager();
 		all.setWidth(ssm.screenWidth);
-		all.defaults().align(Align.left);
+		all.defaults().align(Align.left).expandX();
 
 		addIntro(all);
 		addClasses(all);
@@ -116,16 +118,13 @@ public final class ClassChoosingScreen<I extends ILevelIdentifier> extends Abstr
 		}
 		{
 			final Label then = new Label(cDescs.introductionText(), new LabelStyle(textFont, Color.WHITE));
-			// then.setWrap(true);
-			then.setWidth(w);
-			parent.add(then);
+			then.setWrap(true);
+			parent.add(then).prefWidth(w);
 			parent.row();
 		}
 	}
 
 	private void addClasses(Table parent) {
-		if (renderer == null)
-			renderer = new ShapeRenderer();
 		final float w = parent.getWidth();
 		final com.hgames.core.player.Class[] all = com.hgames.core.player.Class.values();
 		final int nbClasses = all.length;
@@ -211,6 +210,17 @@ public final class ClassChoosingScreen<I extends ILevelIdentifier> extends Abstr
 	}
 
 	private Actor buildClassActor(final Class clazz, final boolean grey_, final boolean go, float width) {
+		final VerticalGroup result = new VerticalGroup();
+		result.setWidth(width);
+		if (line == null)
+			line = GDXUtils.createTexture(null);
+		result.addActor(new UniformActor(width, 1, line));
+		result.addActor(buildClassActor0(clazz, grey_, go, width));
+		result.addActor(new UniformActor(width, 1, line));
+		return result;
+	}
+
+	private Actor buildClassActor0(final Class clazz, final boolean grey_, final boolean go, float width) {
 		if (Global.DEBUG)
 			Global.infoLog(Tags.MENUS, "Building Actor for " + clazz + ", grey:" + grey_ + ", go:" + go);
 		if (go) {
@@ -291,9 +301,7 @@ public final class ClassChoosingScreen<I extends ILevelIdentifier> extends Abstr
 	@Override
 	public void dispose() {
 		super.dispose();
-
-		Disposables.safeDisposeRenderer(renderer);
-		renderer = null;
+		Disposables.safeDispose(line);
 	}
 
 	@Override
