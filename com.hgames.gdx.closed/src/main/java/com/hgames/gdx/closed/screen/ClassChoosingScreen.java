@@ -15,7 +15,6 @@ import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.scenes.scene2d.Actor;
 import com.badlogic.gdx.scenes.scene2d.InputEvent;
 import com.badlogic.gdx.scenes.scene2d.InputListener;
-import com.badlogic.gdx.scenes.scene2d.ui.HorizontalGroup;
 import com.badlogic.gdx.scenes.scene2d.ui.Label;
 import com.badlogic.gdx.scenes.scene2d.ui.Label.LabelStyle;
 import com.badlogic.gdx.scenes.scene2d.ui.ScrollPane;
@@ -65,7 +64,6 @@ public final class ClassChoosingScreen<I extends ILevelIdentifier> extends Abstr
 	private final BitmapFont titleFont;
 	private final BitmapFont subtitleFont;
 	private final BitmapFont textFont;
-	private final float padSize;
 
 	private final Color titleColor;
 	private final Color borderColor;
@@ -82,7 +80,6 @@ public final class ClassChoosingScreen<I extends ILevelIdentifier> extends Abstr
 		this.titleFont = HighScoresScreen.getTitleFont(this);
 		this.subtitleFont = AchievementsScreen.getSubTitleFont(this);
 		this.textFont = HighScoresScreen.getTextFont(this);
-		this.padSize = HighScoresScreen.getPadSize(this);
 
 		this.classesDescs = msgs.getClassesDescriptions();
 
@@ -199,21 +196,22 @@ public final class ClassChoosingScreen<I extends ILevelIdentifier> extends Abstr
 		actors.goButton = goButton;
 		final Table goContainer = UI.createBorderer(getAssetManager(), goButton, NinePatchFlavor.TRANS_CENTER);
 		actors.goContainer = goContainer;
-		// goContainer.padLeft(padSize);
-		// goContainer.padRight(padSize * 2);
-		// goContainer.setWidth(goButton.getWidth() + (padSize * 3));
+		/* Padding will get distributed left and right (see below) */
+		final float padSize = HighScoresScreen.getPadSize(this);
+		goContainer.setWidth(goButton.getWidth() + (padSize * 2));
 		goContainer.setVisible(false);
 
 		final float clazzWidth = Math.max(0, width - goContainer.getPrefWidth());
 		final Actor clazzActor = buildClassDescriptionActor(clazz, clazzWidth, actors);
 
-		final HorizontalGroup hgroup = new HorizontalGroup();
-		hgroup.setWidth(width);
-		hgroup.left();
-		hgroup.addActor(clazzActor);
-		hgroup.addActor(goContainer);
+		final Table table = new Table();
+		table.setWidth(width);
+		table.defaults().align(Align.left);
+		table.add(clazzActor);
+		/* This distributes the padding */
+		table.add(goContainer).prefWidth(goContainer.getWidth());
 
-		hgroup.addListener(new InputListener() {
+		table.addListener(new InputListener() {
 			@Override
 			public boolean touchDown(InputEvent event, float x, float y, int pointer, int button) {
 				/* To receive touchUp */
@@ -266,7 +264,7 @@ public final class ClassChoosingScreen<I extends ILevelIdentifier> extends Abstr
 			}
 		});
 
-		return hgroup;
+		return table;
 	}
 
 	private Actor buildClassDescriptionActor(Class clazz, float width, ClassActors actors) {
@@ -274,6 +272,7 @@ public final class ClassChoosingScreen<I extends ILevelIdentifier> extends Abstr
 		vgroup.setWidth(width);
 
 		final Label title = new Label(getClassTitle(clazz), new Label.LabelStyle(subtitleFont, titleColor));
+		title.setAlignment(Align.center);
 		title.setWrap(true);
 		title.setWidth(width);
 		vgroup.add(title);
