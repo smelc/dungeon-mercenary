@@ -457,7 +457,9 @@ public final class GameMoveService<I extends ILevelIdentifier, T> implements IGa
 				final IntegerLevelIdentifier nowID = (IntegerLevelIdentifier) now.getIdentifier();
 				final int destInt = nowID.getDepth().intValue() + (down ? 1 : -1);
 				final IntegerLevelIdentifier destID = IntegerLevelIdentifier.get(Integer.valueOf(destInt));
-				if (!DMTitle.INSTANCE.exists(destID)) {
+				@SuppressWarnings("unchecked")
+				final I destID_ = (I) destID;
+				if (!title.exists(destID_)) {
 					Global.errLog(Tags.GAME, "Unexpected state in " + getClass().getSimpleName()
 							+ "::tryMove when about to change level");
 					return TryMoveResult.NOT_CONSUMED;

@@ -33,19 +33,20 @@ public class MonsterGeneratorTest {
 	public static void main(String[] args) {
 		final HAssetManager assetManager = new HAssetManager(true);
 		final IMessages msgs = new EnglishMessages(assetManager.getBriefMessages(Language.ENGLISH));
-		final List<IntegerLevelIdentifier> allLevelIDs = DMTitle.INSTANCE.getAllLevelIDs();
+		final HTitle<IntegerLevelIdentifier> title = new DMTitle();
+		final List<IntegerLevelIdentifier> allLevelIDs = title.getAllLevelIDs();
 		for (IntegerLevelIdentifier levelID : allLevelIDs) {
 			final int depth = levelID.getDepth().intValue();
 			System.out.println("=== Depth " + depth + " ===");
 			for (int seed = 32; seed < 38; seed++) {
 				System.out.println(" --- Seed " + seed + "---");
-				generateMonsters(" ", msgs, seed, depth);
+				generateMonsters(" ", title, msgs, seed, depth);
 			}
 		}
 	}
 
-	private static void generateMonsters(String indent, IMessages msgs, int seed, int depth) {
-		final HTitle<IntegerLevelIdentifier> title = DMTitle.INSTANCE;
+	private static void generateMonsters(String indent, HTitle<IntegerLevelIdentifier> title, IMessages msgs, int seed,
+			int depth) {
 		final IRNG rng = new DefaultRNG(seed);
 		final HMonstersFactory hatchery = title.getHatchery();
 

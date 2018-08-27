@@ -130,7 +130,7 @@ class DMQuestGenerator<I extends ILevelIdentifier> implements IQuestGenerator<I>
 			final I nextDepth = linear.getNext(depth);
 			final EnumMultiset<QuestKind> nexts = todos.get(nextDepth);
 			if (nexts == null) {
-				assert DMTitle.INSTANCE.isLast((IntegerLevelIdentifier) depth);
+				assert linear.isLast(depth);
 				return;
 			}
 			final EnumMultiset<QuestKind> misseds = EnumMultiset.copyOf(objective, QuestKind.class);

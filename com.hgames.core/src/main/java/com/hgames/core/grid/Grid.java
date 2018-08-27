@@ -481,7 +481,7 @@ public final class Grid<T> extends SkeletalGrid {
 		if (0 <= x && x < map.length && 0 <= y && y < map[0].length) {
 			switch (title.getKind()) {
 			case DM:
-				if (DMTitle.INSTANCE.isLast((IntegerLevelIdentifier) levelID)
+				if (((IntegerLevelIdentifier) levelID).getDepth().intValue() == DMTitle.MAX_DEPTH
 						&& map[x][y].getMapCellKind() == MapCellKind.WALL)
 					/* No wall spattering in last level of DM */
 					return;

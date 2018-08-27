@@ -23,13 +23,9 @@ public final class DMTitle extends SkeletalHTitle<IntegerLevelIdentifier>
 
 	private final List<IntegerLevelIdentifier> allLevelIDs;
 
-	/**
-	 * References to this field should only be added when switching on the current
-	 * title. No new direct access should be added.
-	 */
-	public static final DMTitle INSTANCE = new DMTitle();
+	/** Please avoid adding references to this field */
 	public static final int MAX_DEPTH = 14;
-
+	/** Please avoid adding references to this field */
 	public static final int STARTING_DEPTH = 1;
 
 	public DMTitle() {

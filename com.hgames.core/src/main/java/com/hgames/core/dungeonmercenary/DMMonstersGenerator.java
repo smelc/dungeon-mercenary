@@ -248,13 +248,11 @@ public class DMMonstersGenerator<I extends ILevelIdentifier> extends SkeletalMon
 	private IMonstersGenerator<MKind, IAnimate> generate(I depth, boolean exotic) {
 		assert sleepers.isEmpty();
 		assert teams.isEmpty();
-		// (UNSAFE-LID)
 		final IMonstersGenerator<MKind, IAnimate> generator = getGenerator(
 				((IntegerLevelIdentifier) depth).getDepth().intValue(), exotic);
 		if (generator == null) {
 			Global.errLog(Tags.GENERATION, "No monster generator for depth " + depth);
-			// (UNSAFE-LID)
-			final IntegerLevelIdentifier correction = DMTitle.INSTANCE.getFirst();
+			final IntegerLevelIdentifier correction = ((DMTitle) title).getFirst();
 			Global.errLog(Tags.GENERATION, "Instead using generator for depth " + correction);
 			return getGenerator(correction.getDepth().intValue(), exotic);
 		} else {
