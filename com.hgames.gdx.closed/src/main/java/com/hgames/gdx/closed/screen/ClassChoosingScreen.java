@@ -7,6 +7,7 @@ import java.util.EnumMap;
 import java.util.Iterator;
 import java.util.List;
 
+import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Input.Buttons;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.Texture;
@@ -14,14 +15,11 @@ import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.scenes.scene2d.Actor;
 import com.badlogic.gdx.scenes.scene2d.InputEvent;
 import com.badlogic.gdx.scenes.scene2d.InputListener;
-import com.badlogic.gdx.scenes.scene2d.ui.Container;
 import com.badlogic.gdx.scenes.scene2d.ui.HorizontalGroup;
 import com.badlogic.gdx.scenes.scene2d.ui.Label;
 import com.badlogic.gdx.scenes.scene2d.ui.Label.LabelStyle;
 import com.badlogic.gdx.scenes.scene2d.ui.ScrollPane;
 import com.badlogic.gdx.scenes.scene2d.ui.Table;
-import com.badlogic.gdx.scenes.scene2d.ui.VerticalGroup;
-import com.badlogic.gdx.scenes.scene2d.ui.WidgetGroup;
 import com.badlogic.gdx.utils.Align;
 import com.hgames.core.Global;
 import com.hgames.core.achievements.Achievement.AchievementDifficulty;
@@ -33,9 +31,10 @@ import com.hgames.core.player.Class;
 import com.hgames.core.player.PlayerInput;
 import com.hgames.gdx.Disposables;
 import com.hgames.gdx.GDXUtils;
+import com.hgames.gdx.closed.UI;
 import com.hgames.gdx.closed.actor.UniformActor;
+import com.hgames.gdx.closed.assets.HAssetManager.NinePatchFlavor;
 import com.hgames.gdx.closed.widget.TextPanel;
-import com.hgames.gdx.color.Colors;
 import com.hgames.lib.collection.list.Lists;
 import com.hgames.rhogue.Tags;
 import com.hgames.rhogue.level.ILevelIdentifier;
@@ -61,7 +60,7 @@ public final class ClassChoosingScreen<I extends ILevelIdentifier> extends Abstr
 	protected boolean back = false;
 
 	protected final IMarkup<Color> markup = new GDXMarkup();
-	private final EnumMap<Class, Actor> classToActor;
+	private final EnumMap<Class, ClassActors> classToActors;
 
 	private final BitmapFont titleFont;
 	private final BitmapFont subtitleFont;
@@ -78,7 +77,7 @@ public final class ClassChoosingScreen<I extends ILevelIdentifier> extends Abstr
 
 	public ClassChoosingScreen(AbstractScreen.ScreenInput<I, Color> si) {
 		super(si);
-		this.classToActor = new EnumMap<Class, Actor>(Class.class);
+		this.classToActors = new EnumMap<Class, ClassActors>(Class.class);
 
 		this.titleFont = HighScoresScreen.getTitleFont(this);
 		this.subtitleFont = AchievementsScreen.getSubTitleFont(this);
@@ -107,19 +106,18 @@ public final class ClassChoosingScreen<I extends ILevelIdentifier> extends Abstr
 
 	private void addIntro(Table parent) {
 		final IClassesDescriptions cDescs = msgs.getClassesDescriptions();
-		final float w = parent.getWidth();
+		final float width = parent.getWidth();
 		{
 			final Color gold = AchievementsScreen.toColor(colorCenter, AchievementDifficulty.GOLD);
 			final Label title = new Label(cDescs.introductionTitle(), new LabelStyle(titleFont, gold));
-			// title.setWrap(true);
-			// title.setWidth(w);
-			parent.add(title);
+			title.setWrap(true);
+			parent.add(title).prefWidth(width);
 			parent.row();
 		}
 		{
 			final Label then = new Label(cDescs.introductionText(), new LabelStyle(textFont, Color.WHITE));
 			then.setWrap(true);
-			parent.add(then).prefWidth(w);
+			parent.add(then).prefWidth(width);
 			parent.row();
 		}
 	}
@@ -136,22 +134,86 @@ public final class ClassChoosingScreen<I extends ILevelIdentifier> extends Abstr
 				return getClassTitle(o1).compareTo(getClassTitle(o2));
 			}
 		});
+		final int cellSize = getCellSize() / 2;
 		for (int i = 0; i < nbClasses; i++) {
 			final Class clazz = allList.get(i);
-			final boolean greify = false;
-			final boolean go = false;
-			final Actor classActor = buildClassActor(clazz, greify, go, w);
-			classActor.addListener(buildClassActorInputListener(parent, clazz, w));
-			// final ActorLiner<?> wrapper = buildClassActorWrapper(parent, clazz, lined,
-			// greify, w);
-			classToActor.put(clazz, classActor);
-			parent.add(classActor);
+			final ClassActors actors = new ClassActors();
+			final Actor classActor = buildClassActor(clazz, w, actors);
+			classToActors.put(clazz, actors);
+			parent.add(classActor).padTop(cellSize);
 			parent.row();
 		}
 	}
 
-	private InputListener buildClassActorInputListener(final WidgetGroup parent, final Class clazz, final float width) {
-		return new InputListener() {
+	private static class ClassActors {
+
+		private UniformActor topLine;
+		private Table goContainer;
+		private Label goButton;
+		private Label classTitle;
+		private Label classDesc;
+		private UniformActor botLine;
+
+		protected void setColor(Color color) {
+			topLine.setColor(color);
+			goButton.setColor(color);
+			classTitle.setColor(color);
+			classDesc.setColor(color);
+			botLine.setColor(color);
+		}
+
+	}
+
+	private Actor buildClassActor(final Class clazz, float width, ClassActors actors) {
+		final Table result = new Table();
+		result.defaults().align(Align.left);
+		result.setWidth(width);
+		if (line == null)
+			line = GDXUtils.createTexture(null);
+		actors.topLine = new UniformActor(width, 1, line);
+		result.add(actors.topLine);
+		result.row();
+		result.add(buildClassActor0(clazz, width, actors));
+		result.row();
+		actors.botLine = new UniformActor(width, 1, line);
+		result.add(actors.botLine);
+		return result;
+	}
+
+	private Actor buildClassActor0(final Class clazz, float width, ClassActors actors) {
+		final Label goButton = new Label("Go!", new Label.LabelStyle(titleFont, borderColor));
+		goButton.addListener(new InputListener() {
+			@Override
+			public boolean touchDown(InputEvent event, float x, float y, int pointer, int __) {
+				/* To receive touchUp */
+				return true;
+			}
+
+			@Override
+			public void touchUp(InputEvent event, float x, float y, int pointer, int button_) {
+				Global.infoLog(Tags.MENUS, "Go! button selected on " + clazz);
+				if (button_ == Buttons.LEFT)
+					ClassChoosingScreen.this.dispose();
+			}
+		});
+		actors.goButton = goButton;
+		final Table goContainer = UI.createBorderer(getAssetManager(), goButton, NinePatchFlavor.TRANS_CENTER);
+		actors.goContainer = goContainer;
+		// goContainer.padLeft(padSize);
+		// goContainer.padRight(padSize * 2);
+		// goContainer.setWidth(goButton.getWidth() + (padSize * 3));
+		goContainer.setVisible(false);
+
+		final float clazzWidth = Math.max(0, width - goContainer.getPrefWidth());
+		final Actor clazzActor = buildClassDescriptionActor(clazz, clazzWidth, actors);
+
+		final HorizontalGroup hgroup = new HorizontalGroup();
+		hgroup.setWidth(width);
+		hgroup.left();
+		hgroup.addActor(clazzActor);
+		hgroup.addActor(goContainer);
+
+		hgroup.addListener(new InputListener() {
 			@Override
 			public boolean touchDown(InputEvent event, float x, float y, int pointer, int button) {
 				/* To receive touchUp */
@@ -179,7 +241,7 @@ public final class ClassChoosingScreen<I extends ILevelIdentifier> extends Abstr
 
 					for (Class some : Class.values()) {
 						final boolean greify_ = some != clazz;
-						setActorForClass(some, greify_, !greify_);
+						updateClassActor(some, greify_, true);
 					}
 
 					ClassChoosingScreen.this.chosen = clazz;
@@ -189,91 +251,45 @@ public final class ClassChoosingScreen<I extends ILevelIdentifier> extends Abstr
 					 * Toggling: either make this one active, or reactive everyone;
 					 */
 					for (Class some : Class.values()) {
-						setActorForClass(some, some == clazz ? false : enable, some == clazz ? enable : false);
+						updateClassActor(some, some == clazz ? false : enable, some == clazz ? enable : false);
 					}
 					ClassChoosingScreen.this.chosen = enable ? clazz : null;
 				}
 			}
 
-			private void setActorForClass(Class c, boolean greify_, boolean go_) {
-				final Actor toRemove = classToActor.get(c);
-				final Actor novel = buildClassActor(c, greify_, go_, width);
-				if (toRemove == null)
-					parent.addActor(novel);
-				else {
-					parent.addActorAfter(toRemove, novel);
-					parent.removeActor(toRemove);
-				}
-				classToActor.put(c, novel);
+			private void updateClassActor(Class clz, boolean greify, boolean go) {
+				final ClassActors clzActors = classToActors.get(clz);
+				final Color color = greify ? grey : getColorCenter().getWhite();
+				clzActors.goContainer.setVisible(go);
+				clzActors.setColor(color);
+				Gdx.graphics.requestRendering();
 			}
-		};
+		});
+
+		return hgroup;
 	}
 
-	private Actor buildClassActor(final Class clazz, final boolean grey_, final boolean go, float width) {
-		final VerticalGroup result = new VerticalGroup();
-		result.setWidth(width);
-		if (line == null)
-			line = GDXUtils.createTexture(null);
-		result.addActor(new UniformActor(width, 1, line));
-		result.addActor(buildClassActor0(clazz, grey_, go, width));
-		result.addActor(new UniformActor(width, 1, line));
-		return result;
-	}
+	private Actor buildClassDescriptionActor(Class clazz, float width, ClassActors actors) {
+		final Table vgroup = new Table();
+		vgroup.setWidth(width);
 
-	private Actor buildClassActor0(final Class clazz, final boolean grey_, final boolean go, float width) {
-		if (Global.DEBUG)
-			Global.infoLog(Tags.MENUS, "Building Actor for " + clazz + ", grey:" + grey_ + ", go:" + go);
-		if (go) {
-			final Actor goButton = new Label("Go!", new Label.LabelStyle(titleFont, borderColor));
-			goButton.addListener(new InputListener() {
-				@Override
-				public boolean touchDown(InputEvent event, float x, float y, int pointer, int __) {
-					/* To receive touchUp */
-					return true;
-				}
-
-				@Override
-				public void touchUp(InputEvent event, float x, float y, int pointer, int button_) {
-					Global.infoLog(Tags.MENUS, "Go! button selected on " + clazz);
-					if (button_ == Buttons.LEFT)
-						ClassChoosingScreen.this.dispose();
-				}
-			});
-			final Container<?> goPadder = new Container<Actor>(goButton);
-			goPadder.padLeft(padSize);
-			goPadder.padRight(padSize * 2);
-
-			final float clazzWidth = Math.max(0, width - goPadder.getPrefWidth());
-			final Actor clazzActor = buildClassDescriptionActor(clazz, grey_, clazzWidth);
-
-			final HorizontalGroup hgroup = new HorizontalGroup();
-			hgroup.addActor(clazzActor);
-			hgroup.addActor(goPadder);
-
-			return hgroup;
-		} else {
-			final Actor clazzActor = buildClassDescriptionActor(clazz, grey_, width);
-			return clazzActor;
-		}
-	}
-
-	private Actor buildClassDescriptionActor(Class clazz, boolean greify, float width) {
-		final VerticalGroup singleClazz = new VerticalGroup();
-		final Label title = new Label(getClassTitle(clazz),
-				new Label.LabelStyle(subtitleFont, greify ? grey : titleColor));
+		final Label title = new Label(getClassTitle(clazz), new Label.LabelStyle(subtitleFont, titleColor));
+		title.setWrap(true);
 		title.setWidth(width);
-		singleClazz.addActor(title);
-		final Actor descActor = describeClass(clazz, greify);
-		descActor.setWidth(width);
-		singleClazz.addActor(descActor);
+		vgroup.add(title);
+		vgroup.row();
+		actors.classTitle = title;
 
-		singleClazz.left();
-		singleClazz.setWidth(width);
+		final Label desc = describeClass(clazz);
+		desc.setWrap(true);
+		desc.setWidth(width);
+		vgroup.add(desc).align(Align.left).prefWidth(width);
+		actors.classDesc = desc;
 
-		return singleClazz;
+		return vgroup;
 	}
 
-	private Actor describeClass(Class clazz, boolean greify) {
+	private Label describeClass(Class clazz) {
 		final BitmapFont font = textFont;
 		font.getData().markupEnabled |= true;
 
@@ -294,8 +310,7 @@ public final class ClassChoosingScreen<I extends ILevelIdentifier> extends Abstr
 			}
 		}
 
-		final List<IColoredString<Color>> finalText = greify ? Colors.greify(text, grey, false) : text;
-		return TextPanel.createNonGameWrappingPanel(markup, font, finalText);
+		return TextPanel.createNonGameWrappingPanel(markup, font, text);
 	}
 
 	@Override
