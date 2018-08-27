@@ -7,8 +7,8 @@ import com.hgames.core.Global;
 import com.hgames.core.IRace;
 import com.hgames.core.gridelement.IAnimate;
 import com.hgames.core.gridelement.wall.Altar.AltarKind;
-import com.hgames.core.item.foundry.Foundry;
 import com.hgames.core.gridelement.wall.Statue;
+import com.hgames.core.item.foundry.Foundry;
 import com.hgames.core.messages.Language;
 import com.hgames.core.messages.english.EnglishDescriptions;
 import com.hgames.core.messages.english.EnglishMessages;
@@ -18,6 +18,7 @@ import com.hgames.core.monster.MKind;
 import com.hgames.core.player.Class;
 import com.hgames.core.player.Players;
 import com.hgames.core.team.Team;
+import com.hgames.core.title.HTitle;
 import com.hgames.gdx.closed.assets.HAssetManager;
 import com.hgames.rhogue.rng.DefaultRNG;
 
@@ -37,8 +38,9 @@ public class EnglishDescriptionsTest {
 		final EnglishMessages msgs = new EnglishMessages(assetManager.getBriefMessages(Language.ENGLISH));
 		final EnglishDescriptions descs = new EnglishDescriptions(msgs);
 		final IRNG stable = new DefaultRNG();
-		final HMonstersFactory mf = Global.TITLE.getHatchery();
-		final Foundry foundry = Global.TITLE.getFoundry();
+		final HTitle<?> title = Global.getTitle();
+		final HMonstersFactory mf = title.getHatchery();
+		final Foundry foundry = title.getFoundry();
 		final IAnimate p1 = Players.createPlayer(foundry, IRace.DWARF, "player", 0, 0,
 				stable.getRandomElement(Class.values()));
 		final IAnimate m1 = mf.createRandomMonster(stable, stable.getRandomElement(AIState.values()));

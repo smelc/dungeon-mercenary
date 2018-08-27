@@ -19,7 +19,6 @@ import com.hgames.gdx.closed.screen.StartupScreen;
 import com.hgames.gdx.gamejolt.requests.AuthRequest;
 import com.hgames.gdx.gamejolt.requests.OpenSessionRequest;
 import com.hgames.gdx.gamejolt.requests.PingSessionRequest;
-import com.hgames.lib.Exceptions;
 import com.hgames.rhogue.Tags;
 
 import squidpony.squidgrid.gui.gdx.IPanelBuilder;
@@ -209,8 +208,6 @@ public final class GdxApplicationAdapter extends ApplicationAdapter {
 			@SuppressWarnings({ "rawtypes", "unchecked" })
 			final StartupScreen startupScreen = new StartupScreen(si);
 			screen = startupScreen;
-			if (screen == null)
-				throw Exceptions.newUnmatchedISE(Global.TITLE.getKind());
 		} else {
 			/* A resize during the game's life */
 			final long start = System.currentTimeMillis();

@@ -60,7 +60,7 @@ public abstract class PlatformDependent<I extends ILevelIdentifier> implements I
 	 */
 	@SuppressWarnings("unchecked")
 	public PlatformDependent(ILogger logger) {
-		this.title = Global.TITLE;
+		this.title = (HTitle<I>) Global.getTitle();
 		this.logger = logger;
 	}
 

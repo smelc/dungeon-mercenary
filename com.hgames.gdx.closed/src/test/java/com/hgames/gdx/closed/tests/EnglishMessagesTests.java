@@ -23,6 +23,7 @@ import com.hgames.core.monster.AI.AIState;
 import com.hgames.core.monster.HMonstersFactory;
 import com.hgames.core.monster.MKind;
 import com.hgames.core.team.Team;
+import com.hgames.core.title.HTitle;
 import com.hgames.gdx.closed.assets.HAssetManager;
 import com.hgames.rhogue.rng.DefaultRNG;
 
@@ -38,7 +39,8 @@ public class EnglishMessagesTests {
 	 */
 	public static void main(String[] args) {
 		final IRNG rng = new DefaultRNG();
-		final HMonstersFactory mfactory = Global.TITLE.getHatchery();
+		final HTitle<?> title = Global.getTitle();
+		final HMonstersFactory mfactory = title.getHatchery();
 		final IAnimate sk = mfactory.create(Team.MONSTERS, MKind.SKELETON, AIState.WANDERING);
 		final IAnimate rd = mfactory.create(Team.MONSTERS, MKind.RED_DRAGON, AIState.WANDERING);
 		final IAnimate rat = mfactory.create(Team.MONSTERS, MKind.RAT, AIState.WANDERING);

@@ -3,6 +3,7 @@ package com.hgames.core;
 import com.hgames.core.pool.HPool;
 import com.hgames.core.title.DMTitle;
 import com.hgames.core.title.HTitle;
+import com.hgames.core.title.OMATitle;
 
 import squidpony.squidmath.IRNG;
 
@@ -40,12 +41,8 @@ public class Global {
 	/** <b>No reference to this field should be added.</b> */
 	public static final boolean PIXELS = true;
 
-	/** <b>No reference to this field should be added.</b> */
-	@SuppressWarnings("rawtypes")
-	public static final HTitle TITLE = new DMTitle(); // OMATitle();
-
 	/** This field configures the instance of the game. */
-	public static final String TITLE_ACRONYM = DMTitle.INSTANCE.getAcronym();
+	public static final String TITLE_ACRONYM = "oma"; // "dm"
 
 	public static final String VERSION = "18-04-30";
 
@@ -88,6 +85,19 @@ public class Global {
 
 	public HPool getPool() {
 		return pool;
+	}
+
+	/**
+	 * <b>No calls to this method should be added.</b>
+	 */
+	public static HTitle<?> getTitle() {
+		final HTitle<?> dm = new DMTitle();
+		if (TITLE_ACRONYM.equals(dm.getAcronym()))
+			return dm;
+		final HTitle<?> oma = new OMATitle();
+		if (TITLE_ACRONYM.equals(oma.getAcronym()))
+			return oma;
+		throw new IllegalStateException("Unrecognized game acronym: " + TITLE_ACRONYM);
 	}
 
 	/**
