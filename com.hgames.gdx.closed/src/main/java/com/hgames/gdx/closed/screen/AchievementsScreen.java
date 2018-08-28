@@ -37,6 +37,7 @@ public final class AchievementsScreen<I extends ILevelIdentifier> extends Abstra
 	public AchievementsScreen(AbstractScreen.ScreenInput<I, Color> si, EnumSet<Achievement> achieveds) {
 		super(si);
 		this.achieveds = achieveds;
+		this.giveKeyboardFocusToScroller = true;
 	}
 
 	@Override

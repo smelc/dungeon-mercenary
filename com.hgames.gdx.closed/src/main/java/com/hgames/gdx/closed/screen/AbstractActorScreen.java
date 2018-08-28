@@ -9,7 +9,6 @@ import com.badlogic.gdx.math.MathUtils;
 import com.badlogic.gdx.scenes.scene2d.Actor;
 import com.badlogic.gdx.scenes.scene2d.EventListener;
 import com.badlogic.gdx.scenes.scene2d.InputEvent;
-import com.badlogic.gdx.scenes.scene2d.InputListener;
 import com.badlogic.gdx.scenes.scene2d.ui.Container;
 import com.badlogic.gdx.scenes.scene2d.ui.Label;
 import com.badlogic.gdx.scenes.scene2d.ui.Label.LabelStyle;
@@ -22,6 +21,7 @@ import com.hgames.gdx.closed.UI;
 import com.hgames.gdx.closed.assets.HAssetManager;
 import com.hgames.gdx.closed.assets.HAssetManager.NinePatchFlavor;
 import com.hgames.gdx.closed.assets.HAssetManager.TextureKind;
+import com.hgames.gdx.closed.input.ScrollPaneInputListener;
 import com.hgames.gdx.closed.widget.FadeOutLabel;
 import com.hgames.rhogue.level.ILevelIdentifier;
 
@@ -38,6 +38,8 @@ public abstract class AbstractActorScreen<I extends ILevelIdentifier, T extends 
 
 	/** Set to true when the bottom (back by default) button has been pressed */
 	protected boolean backPressed = false;
+
+	protected boolean giveKeyboardFocusToScroller = false;
 
 	protected AbstractActorScreen(ScreenInput<I, T> si) {
 		super(si);
@@ -126,7 +128,7 @@ public abstract class AbstractActorScreen<I extends ILevelIdentifier, T extends 
 		stage.addActor(backContainer);
 
 		/* Set stage input focus */
-		stage.setKeyboardFocus(master);
+		stage.setKeyboardFocus(giveKeyboardFocusToScroller && scroller != null ? scroller : master);
 		if (scroller != null)
 			stage.setScrollFocus(scroller);
 
@@ -144,7 +146,11 @@ public abstract class AbstractActorScreen<I extends ILevelIdentifier, T extends 
 		}
 
 		/* Gdx globals */
-		Gdx.input.setInputProcessor(new InputMultiplexer(new AnywhereInputProcessor(this), buildInputProcessor()));
+		final InputMultiplexer multiplexer = new InputMultiplexer(new AnywhereInputProcessor(this),
+				buildInputProcessor());
+		Gdx.input.setInputProcessor(multiplexer);
+		if (scroller != null)
+			scroller.addListener(new ScrollPaneInputListener(scroller, true));
 		Gdx.graphics.requestRendering();
 	}
 
@@ -163,25 +169,6 @@ public abstract class AbstractActorScreen<I extends ILevelIdentifier, T extends 
 			@Override
 			public void clicked(InputEvent event, float x, float y) {
 				handleBack();
-			}
-		};
-	}
-
-	@SuppressWarnings("unused")
-	private EventListener buildBackKeysListener() {
-		return new InputListener() {
-			@Override
-			public boolean keyDown(InputEvent event, int keycode) {
-				return isBackKeycode(keycode);
-			}
-
-			@Override
-			public boolean keyUp(InputEvent event, int keycode) {
-				if (isBackKeycode(keycode)) {
-					handleBack();
-					return true;
-				} else
-					return false;
 			}
 		};
 	}
@@ -211,7 +198,7 @@ public abstract class AbstractActorScreen<I extends ILevelIdentifier, T extends 
 					handleBack();
 					return true;
 				} else
-					return false;
+					return stage != null && stage.keyUp(keycode);
 			}
 
 			@Override

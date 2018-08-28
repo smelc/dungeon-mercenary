@@ -36,6 +36,7 @@ public final class HighScoresScreen<I extends ILevelIdentifier> extends Abstract
 	public HighScoresScreen(AbstractScreen.ScreenInput<I, Color> si, /* @Nullable */ HighScores scores) {
 		super(si);
 		this.scores = scores;
+		this.giveKeyboardFocusToScroller = true;
 	}
 
 	@Override
