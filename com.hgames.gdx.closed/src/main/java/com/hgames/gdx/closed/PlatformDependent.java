@@ -370,6 +370,14 @@ public abstract class PlatformDependent<I extends ILevelIdentifier> implements I
 	}
 
 	/**
+	 * @param props
+	 * @return Whether the user wants the status panel to the right or the left
+	 */
+	public static boolean getPreferStatusPanelRight(/* @Nullable */ HProperties props) {
+		return getBooleanProperty(props, HPropertiesKeys.PREFER_STATUS_PANEL_RIGHT, true);
+	}
+
+	/**
 	 * @param p
 	 * @return true for the pixely font, false for the classy font.
 	 */
@@ -425,6 +433,18 @@ public abstract class PlatformDependent<I extends ILevelIdentifier> implements I
 			return false;
 		final String property = p.getProperty(prop);
 		return property != null && Boolean.parseBoolean(property);
+	}
+
+	/**
+	 * @param p
+	 * @param prop
+	 * @param default_
+	 * @return The default value to return if {@code p} is null or if {@code p}
+	 *         doesn't contain {@code prop}.
+	 */
+	private static boolean getBooleanProperty(/* @Nullable */HProperties p, String prop, boolean default_) {
+		final String property = p == null ? null : p.getProperty(prop);
+		return property == null ? default_ : Boolean.parseBoolean(property);
 	}
 
 	/**

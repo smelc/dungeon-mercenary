@@ -1,6 +1,7 @@
 package com.hgames.gdx.closed.screen;
 
 import com.badlogic.gdx.Gdx;
+import com.badlogic.gdx.Input.Keys;
 import com.badlogic.gdx.InputMultiplexer;
 import com.badlogic.gdx.InputProcessor;
 import com.badlogic.gdx.graphics.Color;
@@ -224,6 +225,10 @@ public abstract class AbstractActorScreen<I extends ILevelIdentifier, T extends 
 			@Override
 			public boolean touchUp(int screenX, int screenY, int pointer, int button) {
 				return stage != null && stage.touchUp(screenX, screenY, pointer, button);
+			}
+
+			private boolean isBackKeycode(int keycode) {
+				return AbstractScreen.isBackKeycode(keycode) || keycode == Keys.ENTER || keycode == Keys.SPACE;
 			}
 		};
 	}

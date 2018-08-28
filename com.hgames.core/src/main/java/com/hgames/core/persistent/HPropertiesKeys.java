@@ -39,6 +39,12 @@ public class HPropertiesKeys {
 	public static final String PREFER_FULLSCREEN = "PREFER_FULLSCREEN";
 
 	/**
+	 * Whether the user likes its status panel (bars) to the right of the screen. It
+	 * is a Boolean property.
+	 */
+	public static final String PREFER_STATUS_PANEL_RIGHT = "PREFER_STATUS_PANEL_RIGHT";
+
+	/**
 	 * The preferred font. Possible keys are {@link HPropertiesValues#FONT_CLASSY}
 	 * and {@link HPropertiesValues#FONT_PIXELY}.
 	 */

@@ -192,7 +192,9 @@ public final class HAssetManager extends AssetManager implements ITextMapsInAsse
 				panelbg = GDXUtils.createTexture(GDXUtils.newGreyColor(40));
 			return panelbg;
 		case BRACKET_LEFT:
+		case BRACKET_LEFT_DISABLED:
 		case BRACKET_RIGHT:
+		case BRACKET_RIGHT_DISABLED:
 		case HSCROLL:
 		case HSCROLLKNOB:
 		case VSCROLL:
@@ -260,6 +262,9 @@ public final class HAssetManager extends AssetManager implements ITextMapsInAsse
 		case BRACKET_LEFT:
 		case BRACKET_RIGHT:
 			return tnp.getBracket(tk == TextureKind.BRACKET_LEFT);
+		case BRACKET_LEFT_DISABLED:
+		case BRACKET_RIGHT_DISABLED:
+			return tnp.getBracketDisabled(tk == TextureKind.BRACKET_LEFT_DISABLED);
 		case HSCROLL:
 			return tnp.getScroll(ScrollBarKind.HORIZONTAL);
 		case HSCROLLKNOB:
@@ -298,7 +303,7 @@ public final class HAssetManager extends AssetManager implements ITextMapsInAsse
 	 * @author smelC
 	 */
 	public static enum TextureKind {
-		BRACKET_LEFT, BRACKET_RIGHT, HSCROLL, HSCROLLKNOB, PANELBG, VSCROLL, VSCROLLKNOB,
+		BRACKET_LEFT, BRACKET_LEFT_DISABLED, BRACKET_RIGHT, BRACKET_RIGHT_DISABLED, HSCROLL, HSCROLLKNOB, PANELBG, VSCROLL, VSCROLLKNOB,
 	}
 
 }

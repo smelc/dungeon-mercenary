@@ -42,7 +42,9 @@ public final class UI {
 		final Drawable drawable = ham.getDrawable(tk);
 		switch (tk) {
 		case BRACKET_LEFT:
+		case BRACKET_LEFT_DISABLED:
 		case BRACKET_RIGHT:
+		case BRACKET_RIGHT_DISABLED:
 			break;
 		case HSCROLL:
 		case HSCROLLKNOB:

@@ -133,6 +133,8 @@ public abstract class BracketsChoices extends Table {
 	private static Button createBracket(HAssetManager ham, boolean leftOrRight) {
 		final ButtonStyle sty = new TextButtonStyle();
 		sty.up = ham.getDrawable(leftOrRight ? TextureKind.BRACKET_LEFT : TextureKind.BRACKET_RIGHT);
+		sty.disabled = ham
+				.getDrawable(leftOrRight ? TextureKind.BRACKET_LEFT_DISABLED : TextureKind.BRACKET_RIGHT_DISABLED);
 		final Button result = new Button(sty);
 		return result;
 	}

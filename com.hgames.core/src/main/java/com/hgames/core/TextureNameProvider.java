@@ -9,6 +9,10 @@ public class TextureNameProvider {
 		return leftOrRight ? "chevron_left.png" : "chevron_right.png";
 	}
 
+	public String getBracketDisabled(boolean leftOrRight) {
+		return leftOrRight ? "chevron_left_disabled.png" : "chevron_right_disabled.png";
+	}
+
 	public String getScroll(ScrollBarKind k) {
 		switch (k) {
 		case HORIZONTAL:

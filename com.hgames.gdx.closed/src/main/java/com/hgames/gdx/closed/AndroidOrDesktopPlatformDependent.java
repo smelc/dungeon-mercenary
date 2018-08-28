@@ -26,6 +26,7 @@ import com.hgames.core.highscores.HighScore;
 import com.hgames.core.highscores.HighScores;
 import com.hgames.core.persistent.HProperties;
 import com.hgames.core.persistent.Save;
+import com.hgames.core.persistent.SkeletalHProperties;
 import com.hgames.gdx.gamejolt.GdxGameJolt;
 import com.hgames.gdx.gamejolt.GwtIncompatible;
 import com.hgames.gdx.gamejolt.NonGwtGdxGameJolt;
@@ -392,7 +393,7 @@ public class AndroidOrDesktopPlatformDependent<I extends ILevelIdentifier> exten
 	/**
 	 * @author smelC
 	 */
-	public static class AndroidOrDesktopProperties implements HProperties {
+	public static final class AndroidOrDesktopProperties extends SkeletalHProperties {
 
 		protected final java.util.Properties backer;
 

@@ -181,7 +181,7 @@ public class PrePlayerTurn<I extends ILevelIdentifier, T> {
 			result = null;
 
 		if (result != null) {
-			properties.setProperty(result.toPropertyKey(), Boolean.toString(true));
+			properties.setBooleanProperty(result.toPropertyKey(), true);
 			phandler.writePreferences(properties);
 		}
 

@@ -553,6 +553,11 @@ public final class BriefMessages implements IMessages {
 	}
 
 	@Override
+	public String Direction(boolean leftOrRight) {
+		return bundle.get(leftOrRight ? "Left" : "Right");
+	}
+
+	@Override
 	public String disappearsIntoTheVoid(IAnimate ae) {
 		return Quietus();
 	}
@@ -1496,6 +1501,11 @@ public final class BriefMessages implements IMessages {
 	public String spillsOn(Coord w) {
 		setWhere(w);
 		return Spills();
+	}
+
+	@Override
+	public String StatusPanelPosition() {
+		return bundle.get("health_bars_position");
 	}
 
 	@Override

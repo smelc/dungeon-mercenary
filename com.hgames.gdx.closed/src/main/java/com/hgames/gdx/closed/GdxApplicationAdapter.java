@@ -222,7 +222,7 @@ public final class GdxApplicationAdapter extends ApplicationAdapter {
 				Global.infoLog(Tags.SCREEN, "About to store preferred windowed size: " + width + "x" + height);
 				prefs.setProperty(HPropertiesKeys.PREFERRED_WINDOW_WIDTH, String.valueOf(width));
 				prefs.setProperty(HPropertiesKeys.PREFERRED_WINDOW_HEIGHT, String.valueOf(height));
-				prefs.setProperty(HPropertiesKeys.PREFER_FULLSCREEN, String.valueOf(false));
+				prefs.setBooleanProperty(HPropertiesKeys.PREFER_FULLSCREEN, false);
 				ipd.writePreferences(prefs);
 			}
 		}

@@ -25,6 +25,7 @@ import com.hgames.core.highscores.HighScore;
 import com.hgames.core.highscores.HighScores;
 import com.hgames.core.persistent.HProperties;
 import com.hgames.core.persistent.Save;
+import com.hgames.core.persistent.SkeletalHProperties;
 import com.hgames.gdx.closed.GdxApplicationAdapter;
 import com.hgames.gdx.closed.PlatformDependent;
 import com.hgames.gdx.gamejolt.GdxGameJolt;
@@ -270,7 +271,7 @@ public class HtmlLauncher extends GwtApplication {
 																	}-*/;
 	}
 
-	private static class HtmlProperties implements HProperties {
+	private static final class HtmlProperties extends SkeletalHProperties {
 
 		private final Map<String, String> backup = new HashMap<String, String>();
 

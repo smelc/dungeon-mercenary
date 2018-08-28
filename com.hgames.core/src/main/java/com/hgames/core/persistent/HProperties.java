@@ -14,6 +14,8 @@ public interface HProperties {
 
 	public boolean canBeSaved();
 
+	public void setBooleanProperty(String key, boolean value);
+
 	public void setProperty(String key, String value);
 
 	/**

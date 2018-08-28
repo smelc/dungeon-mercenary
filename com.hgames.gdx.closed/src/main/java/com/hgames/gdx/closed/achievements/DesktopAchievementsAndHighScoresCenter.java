@@ -100,7 +100,7 @@ public class DesktopAchievementsAndHighScoresCenter implements AchievementsAndHi
 				return null;
 			else {
 				/* Something else was there, change it */
-				props.setProperty(key, TRUE);
+				props.setBooleanProperty(key, true);
 				return null;
 			}
 		} else {

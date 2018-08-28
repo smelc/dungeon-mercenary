@@ -342,6 +342,8 @@ public interface IMessages extends com.hgames.rhogue.messages.IMessages {
 
 	public String description();
 
+	public String Direction(boolean leftOrRight);
+
 	public String disappearsIntoTheVoid(IAnimate ae);
 
 	public String diveIntoTheDepthsQuestion();
@@ -728,6 +730,8 @@ public interface IMessages extends com.hgames.rhogue.messages.IMessages {
 	public IColoredString<IColor> someWeaponKind(int level, RunicKind runic, Weapon.WeaponKind wkind);
 
 	public String spillsOn(Coord w);
+
+	public String StatusPanelPosition();
 
 	public String theBarrelBlowsUp(Coord w);
 

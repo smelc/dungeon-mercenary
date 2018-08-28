@@ -62,50 +62,15 @@ public final class OptionsScreen<I extends ILevelIdentifier> extends AbstractAct
 			master.row();
 		}
 
-		final IPlatformHandler platformHandler = getIPlatformDependent();
-		final HProperties props = platformHandler.getProperties();
+		final IPlatformHandler platform = getIPlatformDependent();
+		final HProperties props = platform.getProperties();
 
 		final float titleRightPad = titleFont.getLineHeight();
 
-		if (hpb.supportsPixelyFont()) {
-			/* Add font choice */
-			/* Add title */
-			final Label fontTitle = new Label(msgs.Font(), new LabelStyle(font, null));
-			master.add(fontTitle).padRight(titleRightPad);
+		if (hpb.supportsPixelyFont())
+			addFontChoice(platform, props, font, master, colorFocused, titleRightPad);
 
-			/* Add chooser */
-			final List<String> choices = Lists.newArrayListWithExpectedSize(2);
-			final int pixelIdx = 0;
-			final int classyIdx = 1;
-			choices.add(msgs.pixely());
-			choices.add(msgs.classy());
-			final int defaultChoice = PlatformDependent.getPreferredFont(props) ? pixelIdx : classyIdx;
-			final BracketsChoices brackets = new BracketsChoices(getAssetManager(), font, choices, defaultChoice,
-					colorFocused) {
-				@Override
-				protected void handleSelection(int idx) {
-					final String key = HPropertiesKeys.PREFFERED_FONT;
-					final String value;
-					if (idx == pixelIdx)
-						value = HPropertiesValues.FONT_PIXELY;
-					else if (idx == classyIdx)
-						value = HPropertiesValues.FONT_CLASSY;
-					else
-						value = null;
-					if (value == null) {
-						Global.errLog(Tags.MENUS, "Unrecognized preferred font index: " + idx);
-						return;
-					}
-					props.setProperty(key, value);
-					platformHandler.writePreferences(props);
-					/* So that change is visible */
-					recreate = true;
-					dispose();
-				}
-			};
-			master.add(brackets);
-			master.row();
-		}
+		addStatusPanelPositionChoice(platform, props, font, master, colorFocused, titleRightPad);
 
 		return master;
 	}
@@ -120,4 +85,83 @@ public final class OptionsScreen<I extends ILevelIdentifier> extends AbstractAct
 		return new OptionsScreen<I>(toScreenInput());
 	}
 
+	private void addFontChoice(final IPlatformHandler platform, final HProperties props, final BitmapFont font,
+			final Table master, final Color colorFocused, final float titleRightPad) {
+		/* Add title */
+		addOptionTitleLabel(master, font, msgs.Font(), titleRightPad);
+
+		/* Add chooser */
+		final List<String> choices = Lists.newArrayListWithExpectedSize(2);
+		final int pixelIdx = 0;
+		final int classyIdx = 1;
+		choices.add(msgs.pixely());
+		choices.add(msgs.classy());
+		final int defaultChoice = PlatformDependent.getPreferredFont(props) ? pixelIdx : classyIdx;
+		final BracketsChoices brackets = new BracketsChoices(getAssetManager(), font, choices, defaultChoice,
+				colorFocused) {
+			@Override
+			protected void handleSelection(int idx) {
+				final String key = HPropertiesKeys.PREFFERED_FONT;
+				final String value;
+				if (idx == pixelIdx)
+					value = HPropertiesValues.FONT_PIXELY;
+				else if (idx == classyIdx)
+					value = HPropertiesValues.FONT_CLASSY;
+				else {
+					Global.errLog(Tags.MENUS, "Unrecognized preferred font index: " + idx);
+					return;
+				}
+				/* Don't suppose HProperties is persistent */
+				final HProperties cur = platform.getProperties();
+				cur.setProperty(key, value);
+				platform.writePreferences(cur);
+				/* So that change is visible */
+				recreate = true;
+				dispose();
+			}
+		};
+		master.add(brackets);
+		master.row();
+	}
+
+	private void addStatusPanelPositionChoice(final IPlatformHandler platform, HProperties props, BitmapFont font,
+			Table master, Color colorFocused, float titleRightPad) {
+		/* Add title */
+		addOptionTitleLabel(master, font, msgs.StatusPanelPosition(), titleRightPad);
+
+		/* Add chooser */
+		final List<String> choices = Lists.newArrayListWithExpectedSize(2);
+		final int leftIdx = 0;
+		final int rightIdx = 1;
+		choices.add(msgs.Direction(true));
+		choices.add(msgs.Direction(false));
+		final int defaultChoice = PlatformDependent.getPreferStatusPanelRight(props) ? rightIdx : leftIdx;
+		final BracketsChoices brackets = new BracketsChoices(getAssetManager(), font, choices, defaultChoice,
+				colorFocused) {
+			@Override
+			protected void handleSelection(int idx) {
+				final String key = HPropertiesKeys.PREFER_STATUS_PANEL_RIGHT;
+				final boolean value;
+				if (idx == leftIdx)
+					value = true;
+				else if (idx == rightIdx)
+					value = false;
+				else {
+					Global.errLog(Tags.MENUS, "Unrecognized preferred font index: " + idx);
+					return;
+				}
+				/* Don't suppose HProperties is persistent */
+				final HProperties cur = platform.getProperties();
+				cur.setBooleanProperty(key, value);
+				platform.writePreferences(cur);
+			}
+		};
+		master.add(brackets);
+		master.row();
+	}
+
+	private void addOptionTitleLabel(Table master, BitmapFont font, String msg, float titleRightPad) {
+		final Label fontTitle = new Label(msg, new LabelStyle(font, null));
+		master.add(fontTitle).padRight(titleRightPad);
+	}
 }

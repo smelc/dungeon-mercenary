@@ -1117,6 +1117,11 @@ public final class EnglishMessages extends MessagesSkeleton {
 	}
 
 	@Override
+	public String Direction(boolean leftOrRight) {
+		return briefs.Direction(leftOrRight);
+	}
+
+	@Override
 	public String disappearsIntoTheVoid(IAnimate ae) {
 		if (ae.isPlayer())
 			return "You disappear into the void!";
@@ -2094,6 +2099,11 @@ public final class EnglishMessages extends MessagesSkeleton {
 	public String spillsOn(Coord w) {
 		assert false;
 		return null;
+	}
+
+	@Override
+	public String StatusPanelPosition() {
+		return briefs.StatusPanelPosition();
 	}
 
 	@Override
