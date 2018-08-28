@@ -17,12 +17,15 @@ public class HPropertiesKeys {
 	 * been already suggested. The corresponding value is a boolean.
 	 */
 	public static final String DAGGER_SPECIAL_ATTACK_SUGGESTION = "DAGGER_SPECIAL_ATTACK_SUGGESTION";
+
 	/**
 	 * The key of the property indicating whether the suggestion to do a dash move
 	 * has been already suggested.
 	 */
 	public static final String DASH_SUGGESTION = "DASH_SUGGESTION";
+
 	public static final String DESIRED_CELL_SIZE = "DESIRED_CELL_SIZE";
+
 	/**
 	 * The key of the property indicating whether the suggestion to drink a life or
 	 * health potion has been already suggested. The corresponding value is a
@@ -34,6 +37,13 @@ public class HPropertiesKeys {
 	 * boolean property.
 	 */
 	public static final String PREFER_FULLSCREEN = "PREFER_FULLSCREEN";
+
+	/**
+	 * The preferred font. Possible keys are {@link HPropertiesValues#FONT_CLASSY}
+	 * and {@link HPropertiesValues#FONT_PIXELY}.
+	 */
+	public static final String PREFFERED_FONT = "PREFERRED_FONT";
+
 	/**
 	 * The preferred language. English if unset. The corresponding value must
 	 * correspond to the <em>name</em> of a member of {@link Language}. If not (for

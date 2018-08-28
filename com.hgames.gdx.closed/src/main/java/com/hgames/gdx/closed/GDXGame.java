@@ -412,7 +412,7 @@ public final class GDXGame<I extends ILevelIdentifier> extends Game<I, Color> {
 			 * AssetManager).
 			 */
 			Global.errLog(Tags.LAYOUT, "Unexpected state in GDXGame#getPanelBuilder, recovering...");
-			return new HPanelBuilder(isBackendAsciiOrPixels(), null);
+			return new HPanelBuilder(null, isBackendAsciiOrPixels(), null);
 		} else
 			return gameScreen.getPanelBuilder();
 	}

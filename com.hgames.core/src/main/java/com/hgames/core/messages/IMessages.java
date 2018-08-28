@@ -240,6 +240,9 @@ public interface IMessages extends com.hgames.rhogue.messages.IMessages {
 	 */
 	public String cannotPickup(/* @Nullable */ Item i, int q);
 
+	/** The name for the pixely font in the options screen */
+	public String classy();
+
 	/** Callback stating that last {@link #getWhere()} value should be removed */
 	public void clearData();
 
@@ -530,6 +533,9 @@ public interface IMessages extends com.hgames.rhogue.messages.IMessages {
 	 *         rack/bookshelf.
 	 */
 	public String pickUpOnRackOrBookshelf(boolean you, String name, Item item, boolean rackOrBookshelf);
+
+	/** The name for the pixely font in the options screen */
+	public String pixely();
 
 	/**
 	 * @param monsterKind

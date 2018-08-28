@@ -61,7 +61,9 @@ public final class GdxApplicationAdapter extends ApplicationAdapter {
 
 		Global.logger = ipd.getLogger();
 
-		this.ipb = new HPanelBuilder(asciiOrPixels, assetManager);
+		final HPanelBuilder hpb = new HPanelBuilder(ipd, asciiOrPixels, assetManager);
+		this.ipb = hpb;
+		this.assetManager.setSerifFontNameProvider(hpb);
 
 		if (0 < commandLine.length)
 			Global.log(Tags.LIFE_CYCLE, "Command line parameters: " + Utils.toString(commandLine), false);

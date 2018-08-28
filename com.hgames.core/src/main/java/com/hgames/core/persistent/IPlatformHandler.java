@@ -7,6 +7,7 @@ import com.hgames.core.Platform;
  */
 public interface IPlatformHandler {
 
+	// FIXME Rename me into getPreferences()
 	public HProperties getProperties();
 
 	public /*@Nullable*/ String getTextMapFromDisk(String filename);

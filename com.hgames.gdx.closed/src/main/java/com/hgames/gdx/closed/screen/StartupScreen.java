@@ -53,7 +53,7 @@ public class StartupScreen<I extends ILevelIdentifier> extends AbstractMenuScree
 
 		final AchievementsAndHighScoresCenter ahsCenter = si.ipd.getAchievementsAndHighScoresCenter();
 
-		this.showOptions = LanguageScreen.shouldShowOptionScreen();
+		this.showOptions = true;
 		this.showAchievements = ahsCenter.supportsGetAchievedAchievements();
 		this.showHighScores = ahsCenter.supportGetsHighScores();
 	}
@@ -64,7 +64,7 @@ public class StartupScreen<I extends ILevelIdentifier> extends AbstractMenuScree
 		if (error)
 			return new StartupScreen<I>(si);
 		else if (options)
-			return new LanguageScreen<I>(si);
+			return new OptionsScreen<I>(si);
 		else if (achievements)
 			return new AchievementsLoadingScreen<I>(si);
 		else if (highScores)
@@ -97,7 +97,7 @@ public class StartupScreen<I extends ILevelIdentifier> extends AbstractMenuScree
 		final Color color = hcc.getInGameMenusDefaultTextColor();
 		result.add(new IColoredString.Impl<Color>(loadSave ? msgs.Continue_() : msgs.newGame(), color));
 		if (showOptions)
-			result.add(new IColoredString.Impl<Color>(msgs.language(), color));
+			result.add(new IColoredString.Impl<Color>(msgs.Options(), color));
 		if (showAchievements)
 			result.add(new IColoredString.Impl<Color>(msgs.achievements(), color));
 		if (showHighScores)

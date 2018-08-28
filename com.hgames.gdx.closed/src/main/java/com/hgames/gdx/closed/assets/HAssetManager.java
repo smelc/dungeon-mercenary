@@ -41,6 +41,7 @@ public final class HAssetManager extends AssetManager implements ITextMapsInAsse
 
 	protected final boolean asciiOrPixels;
 	protected final TextureNameProvider tnp = new TextureNameProvider();
+	private ISerifFontNameProvider serifFontNameProvider;
 
 	private /* @Nullable */ EnumMap<NinePatchFlavor, NinePatchDrawable> ninePatchs;
 
@@ -59,6 +60,14 @@ public final class HAssetManager extends AssetManager implements ITextMapsInAsse
 
 	public HAssetManager(boolean asciiOrPixels) {
 		this.asciiOrPixels = asciiOrPixels;
+	}
+
+	public void setSerifFontNameProvider(ISerifFontNameProvider sfnp) {
+		if (serifFontNameProvider != null) {
+			assert false;
+			Global.errLog(Tags.LIFE_CYCLE, "Serif font name provider should be set once");
+		}
+		this.serifFontNameProvider = sfnp;
 	}
 
 	@Override
@@ -136,8 +145,7 @@ public final class HAssetManager extends AssetManager implements ITextMapsInAsse
 		return drawable;
 	}
 
-	@SuppressWarnings("unused")
-	public Drawable getDrawable(TextureKind tk, int cellWidth, int cellHeight) {
+	public Drawable getDrawable(TextureKind tk) {
 		return new SpriteDrawable(new Sprite(getTexture(tk)));
 	}
 
@@ -183,6 +191,8 @@ public final class HAssetManager extends AssetManager implements ITextMapsInAsse
 			if (panelbg == null)
 				panelbg = GDXUtils.createTexture(GDXUtils.newGreyColor(40));
 			return panelbg;
+		case BRACKET_LEFT:
+		case BRACKET_RIGHT:
 		case HSCROLL:
 		case HSCROLLKNOB:
 		case VSCROLL:
@@ -237,7 +247,7 @@ public final class HAssetManager extends AssetManager implements ITextMapsInAsse
 	 * @return The serif font for {@code cellHeight}
 	 */
 	private BitmapFont getSerifFontUnsafely(int cellHeight) {
-		final String fontname = HPanelBuilder.getSerifFontName() + "-" + String.valueOf(cellHeight) + ".fnt";
+		final String fontname = serifFontNameProvider.getSerifFontName() + "-" + String.valueOf(cellHeight) + ".fnt";
 		final AssetDescriptor<BitmapFont> descriptor = new AssetDescriptor<BitmapFont>(fontname, BitmapFont.class);
 		load(descriptor);
 		finishLoading();
@@ -247,6 +257,9 @@ public final class HAssetManager extends AssetManager implements ITextMapsInAsse
 	private String textureKindToAssetName(TextureKind tk) {
 		// switch should be consistent with getTexture
 		switch (tk) {
+		case BRACKET_LEFT:
+		case BRACKET_RIGHT:
+			return tnp.getBracket(tk == TextureKind.BRACKET_LEFT);
 		case HSCROLL:
 			return tnp.getScroll(ScrollBarKind.HORIZONTAL);
 		case HSCROLLKNOB:
@@ -285,7 +298,7 @@ public final class HAssetManager extends AssetManager implements ITextMapsInAsse
 	 * @author smelC
 	 */
 	public static enum TextureKind {
-		HSCROLL, HSCROLLKNOB, PANELBG, VSCROLL, VSCROLLKNOB,
+		BRACKET_LEFT, BRACKET_RIGHT, HSCROLL, HSCROLLKNOB, PANELBG, VSCROLL, VSCROLLKNOB,
 	}
 
 }

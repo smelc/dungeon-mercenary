@@ -39,14 +39,18 @@ public final class UI {
 	 * @param tk
 	 */
 	public static Drawable getDrawable(HAssetManager ham, int cellWidth, int cellHeight, TextureKind tk) {
-		final Drawable drawable = ham.getDrawable(tk, cellWidth, cellHeight);
+		final Drawable drawable = ham.getDrawable(tk);
 		switch (tk) {
+		case BRACKET_LEFT:
+		case BRACKET_RIGHT:
+			break;
 		case HSCROLL:
 		case HSCROLLKNOB:
 			drawable.setMinHeight(cellHeight / 2);
 			drawable.setMinWidth(cellWidth / 4);
 			break;
 		case PANELBG:
+			// FIXME CH Is this still needed ?
 			drawable.setRightWidth(0);
 			break;
 		case VSCROLL:

@@ -5,6 +5,10 @@ package com.hgames.core;
  */
 public class TextureNameProvider {
 
+	public String getBracket(boolean leftOrRight) {
+		return leftOrRight ? "chevron_left.png" : "chevron_right.png";
+	}
+
 	public String getScroll(ScrollBarKind k) {
 		switch (k) {
 		case HORIZONTAL:

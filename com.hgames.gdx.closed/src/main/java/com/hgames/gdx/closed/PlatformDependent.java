@@ -10,6 +10,7 @@ import com.badlogic.gdx.utils.Disposable;
 import com.badlogic.gdx.utils.GdxRuntimeException;
 import com.hgames.core.Global;
 import com.hgames.core.Global.ILogger;
+import com.hgames.core.HPropertiesValues;
 import com.hgames.core.Platform;
 import com.hgames.core.Utils;
 import com.hgames.core.achievements.AchievementsAndHighScoresCenter;
@@ -357,6 +358,27 @@ public abstract class PlatformDependent<I extends ILevelIdentifier> implements I
 	/** @return -1 if no cell size is preferred. */
 	public static int getDesiredCellSize(/* @Nullable */HProperties p) {
 		return getIntProperty(p, HPropertiesKeys.DESIRED_CELL_SIZE, -1);
+	}
+
+	/**
+	 * @param p
+	 * @return true for the pixely font, false for the classy font.
+	 */
+	public static boolean getPreferredFont(/* @Nullable */ HProperties p) {
+		final boolean default_ = true;
+		if (p == null)
+			return default_;
+		final String key = HPropertiesKeys.PREFFERED_FONT;
+		final String prop = p.getProperty(key);
+		if (prop == null)
+			return default_;
+		if (HPropertiesValues.FONT_PIXELY.equals(prop))
+			return true;
+		if (HPropertiesValues.FONT_CLASSY.equals(prop))
+			return false;
+		Global.errLog(Tags.STORAGE, "Unexpected value associated to property key " + key + ": " + prop + ". Expected "
+				+ HPropertiesValues.FONT_PIXELY + " or " + HPropertiesValues.FONT_CLASSY);
+		return default_;
 	}
 
 	/**

@@ -459,6 +459,11 @@ public final class BriefMessages implements IMessages {
 	}
 
 	@Override
+	public String classy() {
+		return bundle.get("classy");
+	}
+
+	@Override
 	public void clearData() {
 		color = null;
 		where = null;
@@ -930,6 +935,11 @@ public final class BriefMessages implements IMessages {
 	@Override
 	public String pickUpOnRackOrBookshelf(boolean you, String name, Item item, boolean rackOrBookshelf) {
 		return bundle.get("pick_up");
+	}
+
+	@Override
+	public String pixely() {
+		return bundle.get("pixely");
 	}
 
 	@Override

@@ -144,6 +144,7 @@ public abstract class TextMenu extends Table implements Disposable, HPanel {
 			setDebug(true);
 
 		addListener(new InputListener() {
+			// FIXME CH Use ArrowsInputListener to share code
 			@Override
 			public boolean keyTyped(InputEvent event, char character) {
 				if (0 <= shortcutsHelper.getFocusedIdx()) {

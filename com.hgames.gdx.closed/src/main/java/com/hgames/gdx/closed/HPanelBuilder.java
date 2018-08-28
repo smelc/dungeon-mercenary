@@ -5,13 +5,16 @@ import com.badlogic.gdx.assets.AssetDescriptor;
 import com.badlogic.gdx.assets.AssetManager;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.hgames.core.Global;
+import com.hgames.core.persistent.HProperties;
+import com.hgames.core.persistent.IPlatformHandler;
+import com.hgames.gdx.closed.assets.ISerifFontNameProvider;
 import com.hgames.gdx.closed.screen.AbstractPanelBuilder;
 import com.hgames.rhogue.Tags;
 
 /**
  * @author smelC
  */
-public class HPanelBuilder extends AbstractPanelBuilder {
+public class HPanelBuilder extends AbstractPanelBuilder implements ISerifFontNameProvider {
 
 	public static final int SMALLEST_FONT_SZ_ASCII_BACKEND = 6;
 	public static final int LARGEST_FONT_SZ_ASCII_BACKEND = 50;
@@ -19,9 +22,12 @@ public class HPanelBuilder extends AbstractPanelBuilder {
 	public static final int LARGEST_FONT_SZ_PIXELS_BACKEND = SMALLEST_FONT_SZ_PIXELS_BACKEND * 4;
 
 	private final boolean asciiOrPixels;
+	/** null when running headless */
+	private final /* @Nullable */ IPlatformHandler platform;
 
-	public HPanelBuilder(boolean asciiOrPixels, AssetManager assetManager) {
-		this(asciiOrPixels, getSmallestCellSize(asciiOrPixels), getLargestCellSize(asciiOrPixels), assetManager);
+	public HPanelBuilder(IPlatformHandler platform, boolean asciiOrPixels, AssetManager assetManager) {
+		this(platform, asciiOrPixels, getSmallestCellSize(asciiOrPixels), getLargestCellSize(asciiOrPixels),
+				assetManager);
 	}
 
 	/**
@@ -29,10 +35,12 @@ public class HPanelBuilder extends AbstractPanelBuilder {
 	 * @param largestCellSize
 	 * @param assetManager
 	 */
-	private HPanelBuilder(boolean asciiOrPixels, int smallestCellSize, int largestCellSize, AssetManager assetManager) {
+	private HPanelBuilder(IPlatformHandler platform, boolean asciiOrPixels, int smallestCellSize, int largestCellSize,
+			AssetManager assetManager) {
 		super(smallestCellSize, largestCellSize, asciiOrPixels ? Global.ASCII_OFFSET : Global.PIXELS_OFFSET,
 				assetManager);
 		this.asciiOrPixels = asciiOrPixels;
+		this.platform = platform;
 	}
 
 	@Override
@@ -96,6 +104,32 @@ public class HPanelBuilder extends AbstractPanelBuilder {
 			throw new IllegalStateException("There's a bug in the computation of the cell size");
 	}
 
+	@Override
+	public String getSerifFontName() {
+		/*
+		 * "libertinage" is the font used until version 18-04-30. It isn't a libertinage
+		 * font, it is an arial one; but I cannot rename it nor regenerate the files
+		 * (which come from an old bmfont I cannot reproduce anymore :-() It has a big
+		 * lineheight
+		 */
+		/*
+		 * "libertinage-real" is the font generated with fontbm, which looks classy. It
+		 * is a real libertinage font. it has no bug and lineheight is tight
+		 */
+		/*
+		 * "romulus" is the pixely font. it has no bug and is tight.
+		 */
+		// "inconsolata" "romulus" "vt323" "libertinage"
+		final String pixely = "romulus"; // This one misses unicode characters
+		final String classy = "libertinage-real";
+		final String default_ = supportsPixelyFont() ? pixely : classy;
+		if (platform == null)
+			return default_;
+		final HProperties props = platform.getProperties();
+		final boolean pixelyOrClassy = PlatformDependent.getPreferredFont(props);
+		return pixelyOrClassy ? pixely : classy;
+	}
+
 	public boolean isMouseAvailable() {
 		/* Cannot be done statically, Gdx.app may not be available yet */
 		switch (Gdx.app.getType()) {
@@ -138,6 +172,14 @@ public class HPanelBuilder extends AbstractPanelBuilder {
 		return serifFontOfSize(sz);
 	}
 
+	public boolean supportsPixelyFont() {
+		/*
+		 * Because the pixely font misses unicode character, we should not use in the
+		 * ASCII backend
+		 */
+		return !asciiOrPixels;
+	}
+
 	@Override
 	protected String fontfile(int sz) {
 		return "font-" + sz + ".fnt";
@@ -155,27 +197,6 @@ public class HPanelBuilder extends AbstractPanelBuilder {
 
 	public static int getLargestCellSize(boolean asciiOrPixels) {
 		return asciiOrPixels ? LARGEST_FONT_SZ_ASCII_BACKEND : LARGEST_FONT_SZ_PIXELS_BACKEND;
-	}
-
-	public static String getSerifFontName() {
-		/*
-		 * "libertinage" is the font used until version 18-04-30. It isn't a libertinage
-		 * font, it is an arial one; but I cannot rename it nor regenerate the files
-		 * (which come from an old bmfont I cannot reproduce anymore :-() It has a big
-		 * lineheight
-		 */
-		/*
-		 * "libertinage-real" is the font generated with fontbm, which looks classy. It
-		 * is a real libertinage font. it has no bug and lineheight is tight
-		 */
-		/*
-		 * "romulus" is the pixely font. it has no bug and is tight.
-		 */
-		if (Global.PIXELS)
-			return "romulus"; // "inconsolata" "romulus" "vt323" "libertinage"
-		else
-			// Because romulus misses unicode characters
-			return "libertinage-real";
 	}
 
 	public static int getSmallestCellSize(boolean asciiOrPixels) {
