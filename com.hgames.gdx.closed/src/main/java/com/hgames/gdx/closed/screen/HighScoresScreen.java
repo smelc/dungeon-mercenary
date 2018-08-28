@@ -20,7 +20,6 @@ import com.hgames.core.Utils;
 import com.hgames.core.color.HColorCenter;
 import com.hgames.core.highscores.HighScore;
 import com.hgames.core.highscores.HighScores;
-import com.hgames.gdx.closed.assets.HAssetManager;
 import com.hgames.rhogue.Tags;
 import com.hgames.rhogue.level.ILevelIdentifier;
 
@@ -31,7 +30,7 @@ import squidpony.squidgrid.gui.gdx.UIUtil.YMoveKind;
 /**
  * @author smelC
  */
-public class HighScoresScreen<I extends ILevelIdentifier> extends AbstractActorScreen<I, Color> {
+public final class HighScoresScreen<I extends ILevelIdentifier> extends AbstractActorScreen<I, Color> {
 
 	/**
 	 * {@code null} should not happen, because we only show this screen if a Future
@@ -53,8 +52,8 @@ public class HighScoresScreen<I extends ILevelIdentifier> extends AbstractActorS
 		final float width = ssm.screenWidth;
 		table.setWidth(width);
 
-		final BitmapFont titleFont = getTitleFont(this);
-		final BitmapFont textFont = getTextFont(this);
+		final BitmapFont titleFont = getTitleFont();
+		final BitmapFont textFont = getTextFont();
 		textFont.getData().markupEnabled |= true;
 
 		final HColorCenter<Color> hcc = getColorCenter();
@@ -188,18 +187,6 @@ public class HighScoresScreen<I extends ILevelIdentifier> extends AbstractActorS
 	@Override
 	protected AbstractScreen<I, Color> getNextAfterResize() {
 		return new HighScoresScreen<I>(toScreenInput(), scores);
-	}
-
-	static BitmapFont getTitleFont(AbstractScreen<?, ?> caller) {
-		final HAssetManager ham = caller.getAssetManager();
-		final ScreenSizeManager szm = caller.getScreenSizeManager();
-		return ham.getSerifFont((szm.cellWidth * 3) / 2, false);
-	}
-
-	static BitmapFont getTextFont(AbstractScreen<?, ?> caller) {
-		final HAssetManager ham = caller.getAssetManager();
-		final ScreenSizeManager szm = caller.getScreenSizeManager();
-		return ham.getSerifFont(szm.cellWidth, true);
 	}
 
 	static float getPadSize(AbstractScreen<?, ?> caller) {

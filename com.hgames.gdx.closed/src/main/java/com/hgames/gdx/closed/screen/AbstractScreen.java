@@ -4,8 +4,10 @@ import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Graphics.DisplayMode;
 import com.badlogic.gdx.Input.Keys;
 import com.badlogic.gdx.graphics.Color;
+import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.hgames.core.Global;
 import com.hgames.core.Utils;
+import com.hgames.core.achievements.Achievement.AchievementDifficulty;
 import com.hgames.core.color.HColorCenter;
 import com.hgames.core.messages.IMessages;
 import com.hgames.core.messages.Language;
@@ -56,7 +58,7 @@ public abstract class AbstractScreen<I extends ILevelIdentifier, T extends Color
 		this.global = new Global(new HPoolImpl(), ipd.newRNG(ipd.getCommandLineSeed()));
 	}
 
-	public IMessages buildMessages(Language language, boolean brief) {
+	public final IMessages buildMessages(Language language, boolean brief) {
 		/* Warning: this method is called from the constructor */
 		IMessages messages = null;
 		final IMessages briefs = assetManager.getBriefMessages(language);
@@ -72,15 +74,15 @@ public abstract class AbstractScreen<I extends ILevelIdentifier, T extends Color
 			return messages;
 	}
 
-	public HAssetManager getAssetManager() {
+	public final HAssetManager getAssetManager() {
 		return assetManager;
 	}
 
-	public HColorCenter<T> getColorCenter() {
+	public final HColorCenter<T> getColorCenter() {
 		return hcc;
 	}
 
-	public IPlatformDependent<I> getIPlatformDependent() {
+	public final IPlatformDependent<I> getIPlatformDependent() {
 		return ipd;
 	}
 
@@ -93,15 +95,15 @@ public abstract class AbstractScreen<I extends ILevelIdentifier, T extends Color
 	}
 
 	@Override
-	public HPanelBuilder getPanelBuilder() {
+	public final HPanelBuilder getPanelBuilder() {
 		return (HPanelBuilder) ipb;
 	}
 
-	public ScreenSizeManager getScreenSizeManager() {
+	public final ScreenSizeManager getScreenSizeManager() {
 		return sizeManager;
 	}
 
-	public HTitle<I> getTitle() {
+	public final HTitle<I> getTitle() {
 		return ipd.getTitle();
 	}
 
@@ -113,12 +115,12 @@ public abstract class AbstractScreen<I extends ILevelIdentifier, T extends Color
 	@Override
 	public abstract void render(float delta);
 
-	public void setCellSize(int cellSize) {
+	public final void setCellSize(int cellSize) {
 		this.sizeManager = new ScreenSizeManager(sizeManager.screenWidth, sizeManager.screenHeight, cellSize, cellSize);
 		sizeManager.log();
 	}
 
-	public void setMessages(Language language) {
+	public final void setMessages(Language language) {
 		this.msgs = buildMessages(language, ipd.getTitle().useBriefMessages());
 	}
 
@@ -126,7 +128,7 @@ public abstract class AbstractScreen<I extends ILevelIdentifier, T extends Color
 	 * Method to call when fullscreen toggle has been requested. Makes sense only on
 	 * desktop.
 	 */
-	public void toggleFullScreen() {
+	public final void toggleFullScreen() {
 		Global.infoLog(Tags.SCREEN, "Receiving F11 request");
 		switch (Gdx.app.getType()) {
 		case Android:
@@ -146,7 +148,7 @@ public abstract class AbstractScreen<I extends ILevelIdentifier, T extends Color
 		throw Utils.newUnmatchedISE(Gdx.app.getType());
 	}
 
-	public ScreenInput<I, T> toScreenInput() {
+	public final ScreenInput<I, T> toScreenInput() {
 		return new ScreenInput<I, T>(ipd, assetManager, sizeManager.toScreenSize(), sizeManager.cellWidth, hcc, ipb);
 	}
 
@@ -171,6 +173,28 @@ public abstract class AbstractScreen<I extends ILevelIdentifier, T extends Color
 	protected abstract/* @Nullable */AbstractScreen<I, T> getNext0();
 
 	protected abstract AbstractScreen<I, T> getNextAfterResize();
+
+	protected final BitmapFont getSubTitleFont() {
+		final HAssetManager ham = getAssetManager();
+		final ScreenSizeManager szm = getScreenSizeManager();
+		return ham.getSerifFont((szm.cellWidth * 4) / 3, false);
+	}
+
+	protected final BitmapFont getTextFont() {
+		final HAssetManager ham = getAssetManager();
+		final ScreenSizeManager szm = getScreenSizeManager();
+		return ham.getSerifFont(szm.cellWidth, true);
+	}
+
+	protected final Color getTitleColor() {
+		return AchievementsScreen.toColor(getColorCenter(), AchievementDifficulty.GOLD);
+	}
+
+	protected final BitmapFont getTitleFont() {
+		final HAssetManager ham = getAssetManager();
+		final ScreenSizeManager szm = getScreenSizeManager();
+		return ham.getSerifFont((szm.cellWidth * 3) / 2, false);
+	}
 
 	private void switchToFullScreen() {
 		final IPlatformDependent<?> ipd_ = getIPlatformDependent();

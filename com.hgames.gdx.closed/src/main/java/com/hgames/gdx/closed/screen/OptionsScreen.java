@@ -5,9 +5,12 @@ import java.util.List;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.scenes.scene2d.Actor;
+import com.badlogic.gdx.scenes.scene2d.ui.Label;
+import com.badlogic.gdx.scenes.scene2d.ui.Label.LabelStyle;
 import com.badlogic.gdx.scenes.scene2d.ui.Table;
 import com.hgames.core.Global;
 import com.hgames.core.HPropertiesValues;
+import com.hgames.core.achievements.Achievement.AchievementDifficulty;
 import com.hgames.core.color.HColorCenter;
 import com.hgames.core.persistent.HProperties;
 import com.hgames.core.persistent.HPropertiesKeys;
@@ -24,7 +27,7 @@ import squidpony.squidgrid.gui.gdx.ScreenSizeManager;
 /**
  * @author smelC
  */
-public class OptionsScreen<I extends ILevelIdentifier> extends AbstractActorScreen<I, Color> {
+public final class OptionsScreen<I extends ILevelIdentifier> extends AbstractActorScreen<I, Color> {
 
 	protected boolean recreate = false;
 
@@ -46,7 +49,17 @@ public class OptionsScreen<I extends ILevelIdentifier> extends AbstractActorScre
 		final Color colorDisabled = hcc.getDisabledButtonColor();
 
 		final int cellSize = getCellSize();
+		final BitmapFont titleFont = getTitleFont();
 		final BitmapFont font = hpb.getFontSafely(false, cellSize);
+
+		{
+			/* Title */
+			final LabelStyle sty = new LabelStyle(titleFont,
+					AchievementsScreen.toColor(hcc, AchievementDifficulty.GOLD));
+			final Label title = new Label(msgs.Options(), sty);
+			master.add(title).padBottom(titleFont.getLineHeight());
+			master.row();
+		}
 
 		final IPlatformHandler platformHandler = getIPlatformDependent();
 		final HProperties props = platformHandler.getProperties();

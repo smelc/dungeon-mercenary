@@ -77,9 +77,9 @@ public final class ClassChoosingScreen<I extends ILevelIdentifier> extends Abstr
 		super(si);
 		this.classToActors = new EnumMap<Class, ClassActors>(Class.class);
 
-		this.titleFont = HighScoresScreen.getTitleFont(this);
-		this.subtitleFont = AchievementsScreen.getSubTitleFont(this);
-		this.textFont = HighScoresScreen.getTextFont(this);
+		this.titleFont = getTitleFont();
+		this.subtitleFont = getSubTitleFont();
+		this.textFont = getTextFont();
 
 		this.classesDescs = msgs.getClassesDescriptions();
 

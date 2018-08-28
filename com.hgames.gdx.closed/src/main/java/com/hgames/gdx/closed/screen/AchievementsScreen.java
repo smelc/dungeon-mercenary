@@ -17,7 +17,6 @@ import com.hgames.core.title.HTitle;
 import com.hgames.gdx.Disposables;
 import com.hgames.gdx.GDXUtils;
 import com.hgames.gdx.closed.actor.UniformActor;
-import com.hgames.gdx.closed.assets.HAssetManager;
 import com.hgames.rhogue.level.ILevelIdentifier;
 
 import squidpony.IColorCenter;
@@ -29,7 +28,7 @@ import squidpony.squidgrid.gui.gdx.ScreenSizeManager;
 /**
  * @author smelC
  */
-public class AchievementsScreen<I extends ILevelIdentifier> extends AbstractActorScreen<I, Color> {
+public final class AchievementsScreen<I extends ILevelIdentifier> extends AbstractActorScreen<I, Color> {
 
 	protected final EnumSet<Achievement> achieveds;
 	protected final IMarkup<Color> markup = new GDXMarkup();
@@ -48,9 +47,9 @@ public class AchievementsScreen<I extends ILevelIdentifier> extends AbstractActo
 
 	@Override
 	protected Actor buildMaster() {
-		final BitmapFont titleFont = HighScoresScreen.getTitleFont(this);
-		final BitmapFont subtitleFont = getSubTitleFont(this);
-		final BitmapFont textFont = HighScoresScreen.getTextFont(this);
+		final BitmapFont titleFont = getTitleFont();
+		final BitmapFont subtitleFont = getSubTitleFont();
+		final BitmapFont textFont = getTextFont();
 
 		final Color black = colorCenter.getBlack();
 		final Color grey = colorCenter.get(50, 50, 50);
@@ -131,13 +130,9 @@ public class AchievementsScreen<I extends ILevelIdentifier> extends AbstractActo
 		all.row();
 	}
 
-	static BitmapFont getSubTitleFont(AbstractScreen<?, ?> caller) {
-		final HAssetManager ham = caller.getAssetManager();
-		final ScreenSizeManager szm = caller.getScreenSizeManager();
-		return ham.getSerifFont((szm.cellWidth * 4) / 3, false);
-	}
-
-	static Color toColor(IColorCenter<Color> colorCenter, AchievementDifficulty diff) {
+	// FIXME CH Introduce getTitleColor method in AbstractScreen and call this
+	// method
+	static Color toColor(IColorCenter<? extends Color> colorCenter, AchievementDifficulty diff) {
 		switch (diff) {
 		case BRONZE:
 			return colorCenter.get(177, 108, 65);
