@@ -15,13 +15,14 @@ import com.hgames.rhogue.level.ILevelIdentifier;
 import squidpony.panel.IColoredString;
 
 /**
- * The screen to display options.
+ * The screen to choose the language.
  * 
  * @author smelC
  */
-public class OptionScreen<I extends ILevelIdentifier> extends AbstractMenuScreen<I> {
+@Deprecated
+public class LanguageScreen<I extends ILevelIdentifier> extends AbstractMenuScreen<I> {
 
-	public OptionScreen(AbstractScreen.ScreenInput<I, Color> si) {
+	public LanguageScreen(AbstractScreen.ScreenInput<I, Color> si) {
 		super(si);
 	}
 
@@ -46,13 +47,13 @@ public class OptionScreen<I extends ILevelIdentifier> extends AbstractMenuScreen
 		prefs.setProperty(HPropertiesKeys.PREFERRED_LANGUAGE, PlatformDependent.languageForStorage(l));
 		ipd.writePreferences(prefs);
 		/* Will go back to startup screen */
-		OptionScreen.this.dispose();
+		LanguageScreen.this.dispose();
 	}
 
 	@Override
 	protected void cancel() {
 		/* Will go back to startup screen */
-		OptionScreen.this.dispose();
+		LanguageScreen.this.dispose();
 	}
 
 	@Override
@@ -62,7 +63,7 @@ public class OptionScreen<I extends ILevelIdentifier> extends AbstractMenuScreen
 
 	@Override
 	protected AbstractScreen<I, Color> getNextAfterResize() {
-		return new OptionScreen<I>(toScreenInput());
+		return new LanguageScreen<I>(toScreenInput());
 	}
 
 	@Override

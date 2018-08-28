@@ -1679,8 +1679,8 @@ public final class EnglishMessages extends MessagesSkeleton {
 	}
 
 	@Override
-	public String options() {
-		return briefs.options();
+	public String Options() {
+		return briefs.Options();
 	}
 
 	@Override

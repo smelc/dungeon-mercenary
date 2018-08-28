@@ -917,7 +917,7 @@ public final class BriefMessages implements IMessages {
 	}
 
 	@Override
-	public String options() {
+	public String Options() {
 		return bundle.get("Options");
 	}
 

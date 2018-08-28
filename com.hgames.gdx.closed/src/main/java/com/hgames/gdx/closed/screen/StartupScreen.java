@@ -53,7 +53,7 @@ public class StartupScreen<I extends ILevelIdentifier> extends AbstractMenuScree
 
 		final AchievementsAndHighScoresCenter ahsCenter = si.ipd.getAchievementsAndHighScoresCenter();
 
-		this.showOptions = OptionScreen.shouldShowOptionScreen();
+		this.showOptions = LanguageScreen.shouldShowOptionScreen();
 		this.showAchievements = ahsCenter.supportsGetAchievedAchievements();
 		this.showHighScores = ahsCenter.supportGetsHighScores();
 	}
@@ -64,7 +64,7 @@ public class StartupScreen<I extends ILevelIdentifier> extends AbstractMenuScree
 		if (error)
 			return new StartupScreen<I>(si);
 		else if (options)
-			return new OptionScreen<I>(si);
+			return new LanguageScreen<I>(si);
 		else if (achievements)
 			return new AchievementsLoadingScreen<I>(si);
 		else if (highScores)

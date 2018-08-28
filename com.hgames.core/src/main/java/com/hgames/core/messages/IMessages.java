@@ -505,10 +505,8 @@ public interface IMessages extends com.hgames.rhogue.messages.IMessages {
 
 	public String ok();
 
-	/**
-	 * @return The text for the "Options" button
-	 */
-	public String options();
+	/** @return The text for the "Options" button */
+	public String Options();
 
 	/**
 	 * @param parrier
