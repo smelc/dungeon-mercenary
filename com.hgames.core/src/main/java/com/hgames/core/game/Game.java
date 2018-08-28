@@ -17,6 +17,7 @@ import com.hgames.core.ItemOrTrap;
 import com.hgames.core.MustRunnable;
 import com.hgames.core.PathChoosingMode;
 import com.hgames.core.SizeManager;
+import com.hgames.core.SizeManager.SizeManagerStyle;
 import com.hgames.core.TryMoveResult;
 import com.hgames.core.Utils;
 import com.hgames.core.achievements.Achievement;
@@ -165,9 +166,10 @@ public abstract class Game<I extends ILevelIdentifier, T> extends IGame.Skeletal
 
 		scheduler.setPool(gi.global.pool);
 
-		this.sizeManager = new SizeManager(gi.screenSize.x, gi.screenSize.y, gi.desiredMapCellSize,
-				gi.title.showsPermanentInventoryPanel(), gi.title.showsInventoryBar(), gi.title.showsInfoPanel(),
+		final SizeManagerStyle sty = new SizeManagerStyle(gi.title.showsPermanentInventoryPanel(),
+				gi.title.showsInventoryBar(), gi.title.showsInfoPanel(),
 				!gi.title.useVerticalStatusPanel());
+		this.sizeManager = new SizeManager(gi.screenSize.x, gi.screenSize.y, gi.desiredMapCellSize, sty);
 
 		this.global = gi.global;
 		this.ab = gi.ab;
