@@ -605,6 +605,11 @@ public final class BriefMessages implements IMessages {
 	}
 
 	@Override
+	public String Font() {
+		return bundle.get("Font");
+	}
+
+	@Override
 	public String fooIsUnaffectedByBlah(IAnimate ae, RunicKind rk, Item item, IAnimate dealer) {
 		return bundle.get("Unaffected");
 	}

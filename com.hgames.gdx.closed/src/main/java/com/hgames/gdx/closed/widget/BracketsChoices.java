@@ -7,6 +7,7 @@ import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.scenes.scene2d.InputEvent;
 import com.badlogic.gdx.scenes.scene2d.InputListener;
 import com.badlogic.gdx.scenes.scene2d.ui.Button;
+import com.badlogic.gdx.scenes.scene2d.ui.Button.ButtonStyle;
 import com.badlogic.gdx.scenes.scene2d.ui.Table;
 import com.badlogic.gdx.scenes.scene2d.ui.TextButton;
 import com.badlogic.gdx.scenes.scene2d.ui.TextButton.TextButtonStyle;
@@ -26,20 +27,15 @@ public abstract class BracketsChoices extends Table {
 	private final List<String> choices;
 	private int currentChoice;
 
-	private final Color colorEnabled;
-	private final Color colorDisabled;
-
 	private final Button leftBracket;
 	private final Button rightBracket;
 	private final TextButton text;
 
 	public BracketsChoices(HAssetManager ham, BitmapFont font, List<String> choices, int defaultChoice,
-			Color colorEnabled, Color colorDisabled) {
+			Color colorFocused) {
 		this.leftBracket = createBracket(ham, true);
 		this.rightBracket = createBracket(ham, false);
 		this.choices = choices;
-		this.colorEnabled = colorEnabled;
-		this.colorDisabled = colorDisabled;
 
 		assert !choices.isEmpty();
 		final int nbc = choices.size();
@@ -47,6 +43,7 @@ public abstract class BracketsChoices extends Table {
 		this.currentChoice = defaultChoice;
 		final TextButtonStyle sty = new TextButtonStyle();
 		sty.font = font;
+		sty.checkedFontColor = colorFocused;
 		this.text = new TextButton(choices.get(defaultChoice), sty);
 
 		add(leftBracket);
@@ -128,16 +125,15 @@ public abstract class BracketsChoices extends Table {
 	private void updateDisability() {
 		final boolean leftDisabled = currentChoice == 0;
 		leftBracket.setDisabled(leftDisabled);
-		leftBracket.setColor(leftDisabled ? colorDisabled : colorEnabled);
 
 		final boolean rightDisabled = currentChoice == (choices.size() - 1);
 		rightBracket.setDisabled(rightDisabled);
-		rightBracket.setColor(leftDisabled ? colorDisabled : colorEnabled);
 	}
 
 	private static Button createBracket(HAssetManager ham, boolean leftOrRight) {
-		final Button result = new Button(
-				ham.getDrawable(leftOrRight ? TextureKind.BRACKET_LEFT : TextureKind.BRACKET_RIGHT));
+		final ButtonStyle sty = new TextButtonStyle();
+		sty.up = ham.getDrawable(leftOrRight ? TextureKind.BRACKET_LEFT : TextureKind.BRACKET_RIGHT);
+		final Button result = new Button(sty);
 		return result;
 	}
 

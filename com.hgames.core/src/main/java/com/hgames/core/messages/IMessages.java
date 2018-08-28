@@ -374,6 +374,8 @@ public interface IMessages extends com.hgames.rhogue.messages.IMessages {
 
 	public String fledTheDungeon();
 
+	public String Font();
+
 	/**
 	 * @param ae
 	 *            The element being unaffected

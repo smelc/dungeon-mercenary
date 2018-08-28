@@ -1321,6 +1321,11 @@ public final class EnglishMessages extends MessagesSkeleton {
 	}
 
 	@Override
+	public String Font() {
+		return briefs.Font();
+	}
+
+	@Override
 	public String fooIsUnaffectedByBlah(IAnimate ae, RunicKind rk, Item item, IAnimate dealer) {
 		final StringBuilder result = new StringBuilder();
 		if (ae.isPlayer()) {

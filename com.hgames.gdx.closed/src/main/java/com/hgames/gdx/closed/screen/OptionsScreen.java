@@ -47,6 +47,7 @@ public final class OptionsScreen<I extends ILevelIdentifier> extends AbstractAct
 
 		final Color colorEnabled = hcc.getWhite();
 		final Color colorDisabled = hcc.getDisabledButtonColor();
+		final Color colorFocused = hcc.getFocusColor();
 
 		final int cellSize = getCellSize();
 		final BitmapFont titleFont = getTitleFont();
@@ -57,15 +58,22 @@ public final class OptionsScreen<I extends ILevelIdentifier> extends AbstractAct
 			final LabelStyle sty = new LabelStyle(titleFont,
 					AchievementsScreen.toColor(hcc, AchievementDifficulty.GOLD));
 			final Label title = new Label(msgs.Options(), sty);
-			master.add(title).padBottom(titleFont.getLineHeight());
+			master.add(title).colspan(2).padBottom(titleFont.getLineHeight());
 			master.row();
 		}
 
 		final IPlatformHandler platformHandler = getIPlatformDependent();
 		final HProperties props = platformHandler.getProperties();
 
+		final float titleRightPad = titleFont.getLineHeight();
+
 		if (hpb.supportsPixelyFont()) {
 			/* Add font choice */
+			/* Add title */
+			final Label fontTitle = new Label(msgs.Font(), new LabelStyle(font, null));
+			master.add(fontTitle).padRight(titleRightPad);
+
+			/* Add chooser */
 			final List<String> choices = Lists.newArrayListWithExpectedSize(2);
 			final int pixelIdx = 0;
 			final int classyIdx = 1;
@@ -73,7 +81,7 @@ public final class OptionsScreen<I extends ILevelIdentifier> extends AbstractAct
 			choices.add(msgs.classy());
 			final int defaultChoice = PlatformDependent.getPreferredFont(props) ? pixelIdx : classyIdx;
 			final BracketsChoices brackets = new BracketsChoices(getAssetManager(), font, choices, defaultChoice,
-					colorEnabled, colorDisabled) {
+					colorFocused) {
 				@Override
 				protected void handleSelection(int idx) {
 					final String key = HPropertiesKeys.PREFFERED_FONT;
