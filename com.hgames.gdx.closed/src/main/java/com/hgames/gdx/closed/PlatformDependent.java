@@ -39,22 +39,22 @@ import squidpony.squidmath.IRNG;
  */
 public abstract class PlatformDependent<I extends ILevelIdentifier> implements IPlatformDependent<I> {
 
-	private final HTitle<I> title;
-	private final ILogger logger;
-
 	/** {@code null} if GameJolt's parameters weren't given at creation time */
 	/* @Nullable */ GdxGameJolt gamejoltAPI;
-
-	/** The seed passed on the command line, or something negative if not set */
-	private long cmdLineSeed = -1;
+	protected /* @Nullable */ HProperties achievements;
 
 	protected AchievementsAndHighScoresCenter achievementsCenter;
 
 	protected /* @Nullable */ HProperties prefs;
 
-	protected /* @Nullable */ HProperties achievements;
-
 	private /* @Nullable */ Disposable assetManager;
+
+	/** The seed passed on the command line, or something negative if not set */
+	private long cmdLineSeed = -1;
+
+	private final ILogger logger;
+
+	private final HTitle<I> title;
 
 	/**
 	 * @param gameAcronym
@@ -63,29 +63,6 @@ public abstract class PlatformDependent<I extends ILevelIdentifier> implements I
 	public PlatformDependent(ILogger logger) {
 		this.title = (HTitle<I>) Global.getTitle();
 		this.logger = logger;
-	}
-
-	final ILogger getLogger() {
-		return logger;
-	}
-
-	void setCommandLineSeed(long seed) {
-		this.cmdLineSeed = seed;
-	}
-
-	void setGameJoltAPI(/* @Nulllable */ GdxGameJolt gamejoltAPI) {
-		this.gamejoltAPI = gamejoltAPI;
-	}
-
-	void init(AssetManager am) {
-		this.assetManager = am;
-		/* Not done in constructor, because we need Gdx.app to be initialized */
-		this.achievementsCenter = buildAchievementsCenter();
-	}
-
-	@Override
-	public final HTitle<I> getTitle() {
-		return title;
 	}
 
 	@Override
@@ -101,6 +78,82 @@ public abstract class PlatformDependent<I extends ILevelIdentifier> implements I
 			return false;
 		}
 		throw Utils.newUnmatchedISE(Gdx.app.getType());
+	}
+
+	@Override
+	public final HProperties getAchievements() {
+		if (achievements == null) {
+			achievements = getStoredFile(StoredFile.ACHIEVEMENTS);
+			if (achievements == null)
+				/* Platform doesn't support persistent storage */
+				achievements = getEmptyProperties();
+			assert achievements != null;
+		}
+
+		return achievements;
+	}
+
+	@Override
+	public AchievementsAndHighScoresCenter getAchievementsAndHighScoresCenter() {
+		return achievementsCenter;
+	}
+
+	@Override
+	public long getCommandLineSeed() {
+		return cmdLineSeed;
+	}
+
+	/**
+	 * @return The high scores, or {@code null} if unsupported.
+	 */
+	public abstract /* @Nullable */ HighScores getHighScores();
+
+	@Override
+	public Platform getPlatform() {
+		switch (Gdx.app.getType()) {
+		case Android:
+			return Platform.ANDROID;
+		case Desktop:
+			return Platform.DESKTOP;
+		case WebGL:
+			return Platform.HTML;
+		case Applet:
+		case HeadlessDesktop:
+		case iOS:
+			throw Utils.newImplementMeISE();
+		}
+		throw Utils.newUnmatchedISE(Gdx.app.getType());
+	}
+
+	@Override
+	public final HProperties getProperties() {
+		if (prefs == null) {
+			prefs = getStoredFile(StoredFile.PREFERENCES);
+			if (prefs == null)
+				/* Platform doesn't support persistent storage */
+				prefs = getEmptyProperties();
+			assert prefs != null;
+		}
+
+		return prefs;
+	}
+
+	@Override
+	public /* @Nullable */ String getTextMapFromDisk(String filename) {
+		final FileHandle fh = getHandle(filename);
+		if (fh == null || !fh.exists())
+			return null;
+		try {
+			return fh.readString("UTF-8");
+		} catch (Throwable e) {
+			Global.log(Tags.CUSTOM_MAP, "Cannot load map from disk", e);
+			return null;
+		}
+	}
+
+	@Override
+	public final HTitle<I> getTitle() {
+		return title;
 	}
 
 	@Override
@@ -132,41 +185,7 @@ public abstract class PlatformDependent<I extends ILevelIdentifier> implements I
 		}
 	}
 
-	@Override
-	public long getCommandLineSeed() {
-		return cmdLineSeed;
-	}
-
-	@Override
-	public final HProperties getProperties() {
-		if (prefs == null) {
-			prefs = getStoredFile(StoredFile.PREFERENCES);
-			if (prefs == null)
-				/* Platform doesn't support persistent storage */
-				prefs = getEmptyProperties();
-			assert prefs != null;
-		}
-
-		return prefs;
-	}
-
-	@Override
-	public /* @Nullable */ String getTextMapFromDisk(String filename) {
-		final FileHandle fh = getHandle(filename);
-		if (fh == null || !fh.exists())
-			return null;
-		try {
-			return fh.readString("UTF-8");
-		} catch (Throwable e) {
-			Global.log(Tags.CUSTOM_MAP, "Cannot load map from disk", e);
-			return null;
-		}
-	}
-
-	@Override
-	public final void writePreferences(HProperties props) {
-		writeProperties(StoredFile.PREFERENCES, props);
-	}
+	public abstract void recordHighScore(String id, HighScore score);
 
 	@Override
 	public final void writeAchievements(HProperties props) {
@@ -174,85 +193,36 @@ public abstract class PlatformDependent<I extends ILevelIdentifier> implements I
 	}
 
 	@Override
-	public final HProperties getAchievements() {
-		if (achievements == null) {
-			achievements = getStoredFile(StoredFile.ACHIEVEMENTS);
-			if (achievements == null)
-				/* Platform doesn't support persistent storage */
-				achievements = getEmptyProperties();
-			assert achievements != null;
-		}
-
-		return achievements;
+	public final void writePreferences(HProperties props) {
+		writeProperties(StoredFile.PREFERENCES, props);
 	}
 
-	@Override
-	public Platform getPlatform() {
-		switch (Gdx.app.getType()) {
-		case Android:
-			return Platform.ANDROID;
-		case Desktop:
-			return Platform.DESKTOP;
-		case WebGL:
-			return Platform.HTML;
-		case Applet:
-		case HeadlessDesktop:
-		case iOS:
-			throw Utils.newImplementMeISE();
-		}
-		throw Utils.newUnmatchedISE(Gdx.app.getType());
+	final ILogger getLogger() {
+		return logger;
 	}
 
-	@Override
-	public AchievementsAndHighScoresCenter getAchievementsAndHighScoresCenter() {
-		return achievementsCenter;
+	void init(AssetManager am) {
+		this.assetManager = am;
+		/* Not done in constructor, because we need Gdx.app to be initialized */
+		this.achievementsCenter = buildAchievementsCenter();
 	}
 
-	/**
-	 * @return The high scores, or {@code null} if unsupported.
-	 */
-	public abstract /* @Nullable */ HighScores getHighScores();
-
-	public abstract void recordHighScore(String id, HighScore score);
-
-	protected boolean writeToDisk(String content, StoredFile sf, boolean append) {
-		switch (getPlatform()) {
-		case HTML:
-			Global.log(Tags.STORAGE, "Not writing to disk on HTML backend", false);
-			return false;
-		case ANDROID:
-		case DESKTOP:
-		case DESKTOP_IOS:
-			break;
-		}
-
-		final FileHandle fh = getStoredFileHandle(sf);
-		try {
-			fh.writeString(content, append);
-			return true;
-		} catch (GdxRuntimeException exc) {
-			Global.log(Tags.STORAGE, "Could not " + (append ? "append" : "write") + " to " + sf.getFilename(), true);
-			return false;
-		}
+	void setCommandLineSeed(long seed) {
+		this.cmdLineSeed = seed;
 	}
 
-	protected abstract void writeProperties(StoredFile sf, HProperties props);
-
-	/**
-	 * @return The properties from the persistent location, if any.
-	 */
-	protected abstract /* @Nullable */ HProperties getStoredFile(StoredFile sf);
+	void setGameJoltAPI(/* @Nulllable */ GdxGameJolt gamejoltAPI) {
+		this.gamejoltAPI = gamejoltAPI;
+	}
 
 	protected abstract HProperties getEmptyProperties();
 
-	protected abstract /* @Nullable */ IKongregateAPI getKongregateAPI();
-
-	protected /* @Nullable */FileHandle getStoredFileHandle(StoredFile sf) {
-		return getHandle(sf.getFilename());
+	protected int getGameGameJoltID() {
+		return 151692;
 	}
 
-	protected/* @Nullable */FileHandle getSaveHandle() {
-		return getHandle(HPropertiesKeys.SAVE_FILE);
+	protected String getGameJoltKey() {
+		return "REDACTED_GAMEJOLT_KEY";
 	}
 
 	protected/* @Nullable */FileHandle getHandle(String filename) {
@@ -278,12 +248,19 @@ public abstract class PlatformDependent<I extends ILevelIdentifier> implements I
 		throw Utils.newUnmatchedISE(Gdx.app.getType());
 	}
 
-	protected int getGameGameJoltID() {
-		return 151692;
+	protected abstract /* @Nullable */ IKongregateAPI getKongregateAPI();
+
+	protected/* @Nullable */FileHandle getSaveHandle() {
+		return getHandle(HPropertiesKeys.SAVE_FILE);
 	}
 
-	protected String getGameJoltKey() {
-		return "REDACTED_GAMEJOLT_KEY";
+	/**
+	 * @return The properties from the persistent location, if any.
+	 */
+	protected abstract /* @Nullable */ HProperties getStoredFile(StoredFile sf);
+
+	protected /* @Nullable */FileHandle getStoredFileHandle(StoredFile sf) {
+		return getHandle(sf.getFilename());
 	}
 
 	protected IRNG recreateGdxRNG(Serializable serial) {
@@ -318,6 +295,29 @@ public abstract class PlatformDependent<I extends ILevelIdentifier> implements I
 		Global.errLog(Tags.GENERATION,
 				"Cannot recreate RNG from state, it's not a List<Integer>. Creating a fresh one instead.");
 		return newRNG(getCommandLineSeed());
+	}
+
+	protected abstract void writeProperties(StoredFile sf, HProperties props);
+
+	protected boolean writeToDisk(String content, StoredFile sf, boolean append) {
+		switch (getPlatform()) {
+		case HTML:
+			Global.log(Tags.STORAGE, "Not writing to disk on HTML backend", false);
+			return false;
+		case ANDROID:
+		case DESKTOP:
+		case DESKTOP_IOS:
+			break;
+		}
+
+		final FileHandle fh = getStoredFileHandle(sf);
+		try {
+			fh.writeString(content, append);
+			return true;
+		} catch (GdxRuntimeException exc) {
+			Global.log(Tags.STORAGE, "Could not " + (append ? "append" : "write") + " to " + sf.getFilename(), true);
+			return false;
+		}
 	}
 
 	private AchievementsAndHighScoresCenter buildAchievementsCenter() {
@@ -362,6 +362,15 @@ public abstract class PlatformDependent<I extends ILevelIdentifier> implements I
 
 	/**
 	 * @param p
+	 * @return {@code true} if the user prefers to be in fullscreen, {@code false}
+	 *         otherwise or if unknown.
+	 */
+	public static boolean getPreferFullscreen(/* @Nullable */HProperties p) {
+		return getBooleanProperty(p, HPropertiesKeys.PREFER_FULLSCREEN);
+	}
+
+	/**
+	 * @param p
 	 * @return true for the pixely font, false for the classy font.
 	 */
 	public static boolean getPreferredFont(/* @Nullable */ HProperties p) {
@@ -381,26 +390,6 @@ public abstract class PlatformDependent<I extends ILevelIdentifier> implements I
 		return default_;
 	}
 
-	/**
-	 * @param p
-	 * @param width
-	 *            Whether the width is requested.
-	 * @return -1 if no width is preferred.
-	 */
-	public static int getPreferredSize(/* @Nullable */HProperties p, boolean width) {
-		return getIntProperty(p,
-				width ? HPropertiesKeys.PREFERRED_WINDOW_WIDTH : HPropertiesKeys.PREFERRED_WINDOW_HEIGHT, -1);
-	}
-
-	/**
-	 * @param p
-	 * @return {@code true} if the user prefers to be in fullscreen, {@code false}
-	 *         otherwise or if unknown.
-	 */
-	public static boolean getPreferFullscreen(/* @Nullable */HProperties p) {
-		return getBooleanProperty(p, HPropertiesKeys.PREFER_FULLSCREEN);
-	}
-
 	public static Language getPreferredLanguage(/* @Nullable */HProperties p) {
 		if (p == null)
 			return Language.ENGLISH;
@@ -416,8 +405,26 @@ public abstract class PlatformDependent<I extends ILevelIdentifier> implements I
 		return Language.ENGLISH;
 	}
 
+	/**
+	 * @param p
+	 * @param width
+	 *            Whether the width is requested.
+	 * @return -1 if no width is preferred.
+	 */
+	public static int getPreferredSize(/* @Nullable */HProperties p, boolean width) {
+		return getIntProperty(p,
+				width ? HPropertiesKeys.PREFERRED_WINDOW_WIDTH : HPropertiesKeys.PREFERRED_WINDOW_HEIGHT, -1);
+	}
+
 	public static String languageForStorage(Language l) {
 		return l.name().toLowerCase();
+	}
+
+	private static boolean getBooleanProperty(/* @Nullable */HProperties p, String prop) {
+		if (p == null)
+			return false;
+		final String property = p.getProperty(prop);
+		return property != null && Boolean.parseBoolean(property);
 	}
 
 	/**
@@ -442,20 +449,13 @@ public abstract class PlatformDependent<I extends ILevelIdentifier> implements I
 		}
 	}
 
-	private static boolean getBooleanProperty(/* @Nullable */HProperties p, String prop) {
-		if (p == null)
-			return false;
-		final String property = p.getProperty(prop);
-		return property != null && Boolean.parseBoolean(property);
-	}
-
 	/**
 	 * The identifier of files that I store on disk.
 	 * 
 	 * @author smelC
 	 */
 	public enum StoredFile {
-		PREFERENCES, ACHIEVEMENTS, HIGHSCORES;
+		ACHIEVEMENTS, HIGHSCORES, PREFERENCES;
 
 		String getFilename() {
 			switch (this) {
