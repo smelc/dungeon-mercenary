@@ -2,7 +2,6 @@ package com.hgames.gdx.closed.widget;
 
 import java.util.List;
 
-import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Input.Keys;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.Texture;
@@ -10,7 +9,6 @@ import com.badlogic.gdx.graphics.g2d.Batch;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.scenes.scene2d.Actor;
 import com.badlogic.gdx.scenes.scene2d.InputEvent;
-import com.badlogic.gdx.scenes.scene2d.InputListener;
 import com.badlogic.gdx.scenes.scene2d.ui.Cell;
 import com.badlogic.gdx.scenes.scene2d.ui.Table;
 import com.badlogic.gdx.scenes.scene2d.ui.TextButton;
@@ -27,6 +25,7 @@ import com.hgames.gdx.Disposables;
 import com.hgames.gdx.GDXUtils;
 import com.hgames.gdx.closed.assets.HAssetManager;
 import com.hgames.gdx.closed.assets.HAssetManager.NinePatchFlavor;
+import com.hgames.gdx.closed.input.ArrowsInputListener;
 import com.hgames.gdx.closed.input.MenuShortcutsHelper;
 import com.hgames.gdx.closed.panel.HPanel;
 import com.hgames.rhogue.Tags;
@@ -143,20 +142,11 @@ public abstract class TextMenu extends Table implements Disposable, HPanel {
 		if (DEBUG)
 			setDebug(true);
 
-		addListener(new InputListener() {
-			// FIXME CH Use ArrowsInputListener to share code
+		addListener(new ArrowsInputListener(!vertical) {
 			@Override
 			public boolean keyTyped(InputEvent event, char character) {
-				if (0 <= shortcutsHelper.getFocusedIdx()) {
-					if (MenuShortcutsHelper.VIM_SHORTCUTS) {
-						if (character == 'k')
-							// FIXME CH Return if handled
-							handleDirection(UIUtil.YMoveKind.UP);
-						else if (character == 'j')
-							// FIXME CH Return if handled
-							handleDirection(UIUtil.YMoveKind.DOWN);
-					}
-				}
+				if (super.keyTyped(event, character))
+					return true;
 
 				final Integer idx = shortcutsHelper.getButtonIdx(Character.valueOf(Character.toLowerCase(character)));
 				if (idx == null)
@@ -169,19 +159,8 @@ public abstract class TextMenu extends Table implements Disposable, HPanel {
 
 			@Override
 			public boolean keyUp(InputEvent event, int keycode) {
-				if (keycode == Keys.UP || keycode == Keys.DPAD_UP || keycode == Keys.NUMPAD_8)
-					return handleDirection(UIUtil.YMoveKind.UP);
-				else if (keycode == Keys.DOWN || keycode == Keys.DPAD_DOWN || keycode == Keys.NUMPAD_2)
-					return handleDirection(UIUtil.YMoveKind.DOWN);
-				else if (keycode == Keys.PAGE_UP)
-					return handleDirection(UIUtil.YMoveKind.PAGE_UP);
-				else if (keycode == Keys.PAGE_DOWN)
-					return handleDirection(UIUtil.YMoveKind.PAGE_DOWN);
-				else if (keycode == Keys.TAB)
-					return handleDirection(
-							Gdx.input.isKeyPressed(Keys.SHIFT_LEFT) || Gdx.input.isKeyPressed(Keys.SHIFT_RIGHT)
-									? UIUtil.YMoveKind.UP
-									: UIUtil.YMoveKind.DOWN);
+				if (super.keyUp(event, keycode))
+					return true;
 				else if (keycode == Keys.ENTER && 0 <= shortcutsHelper.getFocusedIdx()) {
 					selectedButton(shortcutsHelper.getFocusedIdx());
 					return true;
@@ -193,7 +172,8 @@ public abstract class TextMenu extends Table implements Disposable, HPanel {
 			 * @param mk
 			 * @return Whether something was done
 			 */
-			private boolean handleDirection(UIUtil.YMoveKind mk) {
+			@Override
+			protected boolean handleDirection(UIUtil.YMoveKind mk) {
 				if (0 <= shortcutsHelper.getFocusedIdx()) {
 					int newFocus = -2;
 					switch (mk) {

@@ -7,9 +7,6 @@ import java.util.List;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.scenes.scene2d.Actor;
-import com.badlogic.gdx.scenes.scene2d.EventListener;
-import com.badlogic.gdx.scenes.scene2d.InputEvent;
-import com.badlogic.gdx.scenes.scene2d.InputListener;
 import com.badlogic.gdx.scenes.scene2d.ui.Cell;
 import com.badlogic.gdx.scenes.scene2d.ui.Label;
 import com.badlogic.gdx.scenes.scene2d.ui.Label.LabelStyle;
@@ -24,8 +21,6 @@ import com.hgames.rhogue.Tags;
 import com.hgames.rhogue.level.ILevelIdentifier;
 
 import squidpony.squidgrid.gui.gdx.ScreenSizeManager;
-import squidpony.squidgrid.gui.gdx.UIUtil;
-import squidpony.squidgrid.gui.gdx.UIUtil.YMoveKind;
 
 /**
  * @author smelC
@@ -78,47 +73,6 @@ public final class HighScoresScreen<I extends ILevelIdentifier> extends Abstract
 		}
 
 		return table;
-	}
-
-	@SuppressWarnings("unused")
-	private EventListener getInputListener() {
-		return new InputListener() {
-
-			private boolean first = true;
-
-			@Override
-			public boolean touchDown(InputEvent event, float x, float y, int pointer, int button) {
-				/* Wanna receive touchUp */
-				return true;
-			}
-
-			@Override
-			public void touchUp(InputEvent event, float x, float y, int pointer, int button) {
-				dispose();
-			}
-
-			@Override
-			public boolean keyDown(InputEvent event, int keycode) {
-				/* Wanna receive keyUp */
-				return true;
-			}
-
-			@Override
-			public boolean keyUp(InputEvent event, int keycode) {
-				if (first) {
-					first = false;
-					return false;
-				}
-				final YMoveKind d = UIUtil.YMoveKind.of(keycode, true);
-				if (d != null)
-					/* Handled by ScrollPaneInputListener */
-					return false;
-				else {
-					dispose();
-					return true;
-				}
-			}
-		};
 	}
 
 	private void addActors(Table parent, BitmapFont font, HighScore highScore, Color normal, Color highlight) {
