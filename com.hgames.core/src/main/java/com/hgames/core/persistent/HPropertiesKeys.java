@@ -1,24 +1,34 @@
 package com.hgames.core.persistent;
 
+import com.hgames.core.HPropertiesValues;
 import com.hgames.core.messages.Language;
 
 /**
  * Keys used in {@link HProperties}.
  * 
  * @author smelC
+ * 
+ * @see HPropertiesValues
  */
 public class HPropertiesKeys {
 
-	public final static String SAVE_FILE = "save0";
+	/**
+	 * The key of the property indicating whether the dagger's special attack has
+	 * been already suggested. The corresponding value is a boolean.
+	 */
+	public static final String DAGGER_SPECIAL_ATTACK_SUGGESTION = "DAGGER_SPECIAL_ATTACK_SUGGESTION";
+	/**
+	 * The key of the property indicating whether the suggestion to do a dash move
+	 * has been already suggested.
+	 */
+	public static final String DASH_SUGGESTION = "DASH_SUGGESTION";
 	public static final String DESIRED_CELL_SIZE = "DESIRED_CELL_SIZE";
 	/**
-	 * The preferred width when in windowed mode. Makes sense only on desktop.
+	 * The key of the property indicating whether the suggestion to drink a life or
+	 * health potion has been already suggested. The corresponding value is a
+	 * boolean.
 	 */
-	public static final String PREFERRED_WINDOW_WIDTH = "PREFERRED_WINDOW_WIDTH";
-	/**
-	 * The preferred height when in windowed mode. Makes sense only on desktop.
-	 */
-	public static final String PREFERRED_WINDOW_HEIGHT = "PREFERRED_WINDOW_HEIGHT";
+	public static final String LIFE_OR_HEALTH_SUGGESTION = "LIFE_OR_HEALTH_SUGGESTION";
 	/**
 	 * Whether the user prefers fullscreen. Makes sense only on desktop. It is a
 	 * boolean property.
@@ -32,22 +42,15 @@ public class HPropertiesKeys {
 	public static final String PREFERRED_LANGUAGE = "PREFERRED_LANGUAGE";
 
 	/**
-	 * The key of the property indicating whether the dagger's special attack has
-	 * been already suggested. The corresponding value is a boolean.
+	 * The preferred height when in windowed mode. Makes sense only on desktop.
 	 */
-	public static final String DAGGER_SPECIAL_ATTACK_SUGGESTION = "DAGGER_SPECIAL_ATTACK_SUGGESTION";
+	public static final String PREFERRED_WINDOW_HEIGHT = "PREFERRED_WINDOW_HEIGHT";
 
 	/**
-	 * The key of the property indicating whether the suggestion to drink a life or
-	 * health potion has been already suggested. The corresponding value is a
-	 * boolean.
+	 * The preferred width when in windowed mode. Makes sense only on desktop.
 	 */
-	public static final String LIFE_OR_HEALTH_SUGGESTION = "LIFE_OR_HEALTH_SUGGESTION";
+	public static final String PREFERRED_WINDOW_WIDTH = "PREFERRED_WINDOW_WIDTH";
 
-	/**
-	 * The key of the property indicating whether the suggestion to do a dash move
-	 * has been already suggested.
-	 */
-	public static final String DASH_SUGGESTION = "DASH_SUGGESTION";
+	public final static String SAVE_FILE = "save0";
 
 }
