@@ -342,7 +342,7 @@ public class TileMachine implements ITileMachine {
 		case HEALTH:
 			return Tile.POTION_CIRCLE_RED;
 		case LIFE:
-			return Tile.POTION_CIRCLE_HANDLES_GREEN;
+			return Tile.POTION_LIFE;
 		case MANY_COLORS:
 			return Tile.POTION_CIRCLE_GREY;
 		case NEGATION:
@@ -398,8 +398,8 @@ public class TileMachine implements ITileMachine {
 
 	private static Tile getWeaponTile(Weapon weapon) {
 		switch (weapon.getWeaponKind()) {
-		case AXE:
-			return Tile.WEAPON_AXE;
+		case BATTLE_AXE:
+			return Tile.WEAPON_BATTLE_AXE;
 		case BOW:
 			return Tile.WEAPON_BOW;
 		case CANON:
@@ -413,7 +413,7 @@ public class TileMachine implements ITileMachine {
 		case FALCHION:
 			return Tile.WEAPON_FALCHION;
 		case GREAT_AXE:
-			return Tile.WEAPON_GREATAXE;
+			return Tile.WEAPON_GREAT_AXE;
 		case HAMMER:
 			return Tile.WEAPON_HAMMER;
 		case LONG_BOW:

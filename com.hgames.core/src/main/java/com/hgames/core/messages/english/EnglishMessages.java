@@ -941,7 +941,7 @@ public final class EnglishMessages extends MessagesSkeleton {
 				case MUSKET:
 					result.append("hit");
 					break;
-				case AXE:
+				case BATTLE_AXE:
 				case GREAT_AXE:
 					result.append("slice");
 					break;
@@ -1862,7 +1862,7 @@ public final class EnglishMessages extends MessagesSkeleton {
 	@Override
 	public String presentWeaponKind(Weapon.WeaponKind wkind) {
 		switch (wkind) {
-		case AXE:
+		case BATTLE_AXE:
 			return "small axe";
 		case BOW:
 			return "bow";
@@ -3923,7 +3923,7 @@ public final class EnglishMessages extends MessagesSkeleton {
 				return "You put your falchion in its sheath.";
 			case MUSKET:
 				return "You strap your musket on your back.";
-			case AXE:
+			case BATTLE_AXE:
 			case GREAT_AXE:
 				return "You put your " + en_presentItemUsingType(w) + " on you back.";
 			case HAMMER:

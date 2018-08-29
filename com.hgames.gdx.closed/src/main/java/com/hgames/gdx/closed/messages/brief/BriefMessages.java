@@ -1315,7 +1315,7 @@ public final class BriefMessages implements IMessages {
 	@Override
 	public String presentWeaponKind(WeaponKind wkind) {
 		switch (wkind) {
-		case AXE:
+		case BATTLE_AXE:
 		case BOW:
 		case CANON:
 		case CROSSBOW:

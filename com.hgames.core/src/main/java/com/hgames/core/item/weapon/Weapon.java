@@ -90,11 +90,10 @@ public interface Weapon extends Item, ItemWithRunics {
 	public static enum WeaponKind {
 		// Don't rename members, they are used in i18n
 		/** A one handed axe */
-		// FIXME Rename me into BATTLE_AXE
-		AXE, BOW, LONG_BOW, CANON, CROSSBOW, DAGGER, FALCHION,
+		BATTLE_AXE, BOW, LONG_BOW, CANON, CROSSBOW, DAGGER, FALCHION,
 		/** A two-handed axe */
 		GREAT_AXE,
-		/** A one-handed axe */
+		/** A one-handed hammer */
 		// FIXME Rename me into BATTLE_HAMMER
 		HAMMER,
 		/** The weapon of most monsters */
@@ -111,7 +110,7 @@ public interface Weapon extends Item, ItemWithRunics {
 			case BOW:
 			case LONG_BOW:
 				return true;
-			case AXE:
+			case BATTLE_AXE:
 			case CANON:
 			case CROSSBOW:
 			case DAGGER:
@@ -135,7 +134,7 @@ public interface Weapon extends Item, ItemWithRunics {
 			case SWORD:
 			case FALCHION:
 				return ItemCategory.LIGHT;
-			case AXE:
+			case BATTLE_AXE:
 			case LONG_BOW:
 			case HAMMER:
 			case MONSTER_ONLY:
@@ -157,7 +156,7 @@ public interface Weapon extends Item, ItemWithRunics {
 
 		public int getRunicsLikeliness() {
 			switch (this) {
-			case AXE:
+			case BATTLE_AXE:
 			case BOW:
 			case LONG_BOW:
 			case CROSSBOW:
@@ -185,7 +184,7 @@ public interface Weapon extends Item, ItemWithRunics {
 
 		public boolean isMetallic() {
 			switch (this) {
-			case AXE:
+			case BATTLE_AXE:
 			case CANON:
 			case GREAT_AXE:
 			case DAGGER:
@@ -219,7 +218,7 @@ public interface Weapon extends Item, ItemWithRunics {
 			case GREAT_AXE:
 			case WARHAMMER:
 				return true;
-			case AXE:
+			case BATTLE_AXE:
 			case DAGGER:
 			case FALCHION:
 			case HAMMER:
@@ -234,7 +233,7 @@ public interface Weapon extends Item, ItemWithRunics {
 			switch (this) {
 			case MONSTER_ONLY:
 				return false;
-			case AXE:
+			case BATTLE_AXE:
 			case BOW:
 			case LONG_BOW:
 			case CANON:
@@ -264,7 +263,7 @@ public interface Weapon extends Item, ItemWithRunics {
 				return RangedWeaponKind.CROSSBOW;
 			case MUSKET:
 				return RangedWeaponKind.MUSKET;
-			case AXE:
+			case BATTLE_AXE:
 			case DAGGER:
 			case FALCHION:
 			case GREAT_AXE:
@@ -280,7 +279,7 @@ public interface Weapon extends Item, ItemWithRunics {
 		/** @return The corresponding {@link SpecialAttackKind} or null */
 		public /* @Nullable */ SpecialAttackKind toSpecialAttackKind() {
 			switch (this) {
-			case AXE:
+			case BATTLE_AXE:
 				return SpecialAttackKind.AXE;
 			case DAGGER:
 				return SpecialAttackKind.DAGGER;

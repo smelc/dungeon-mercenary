@@ -38,7 +38,7 @@ public enum Class {
 			return;
 		}
 		case BARBARIAN:
-			acc.add(foundry.getWeapon(WeaponKind.AXE, true));
+			acc.add(foundry.getWeapon(WeaponKind.BATTLE_AXE, true));
 			return;
 		case CONJUROR_OF_CHEAP_TRICKS:
 			TOURIST.addItems(foundry, acc);

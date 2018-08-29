@@ -29,7 +29,7 @@ public class BrogueLikeWeapons {
 	 * #ALL_WIELDABLE_WEAPONS
 	 */
 	/** Damages: 6 + 1D3 = 7-9, parry: -1 */
-	public static final Weapon AXE = new WeaponImpl(Weapon.WeaponKind.AXE, new Dices(6, 3, 1), -1, null,
+	public static final Weapon AXE = new WeaponImpl(Weapon.WeaponKind.BATTLE_AXE, new Dices(6, 3, 1), -1, null,
 			false);
 	/** Damages: 3 + 1D4 = 2-5, parry: -3 */
 	public static final Weapon BOW = new WeaponImpl(Weapon.WeaponKind.BOW, new Dices(3, 4, 1), -3, null,
@@ -67,7 +67,7 @@ public class BrogueLikeWeapons {
 
 	public static /* @Nullable */ Weapon getFreshClone(WeaponKind k) {
 		switch (k) {
-		case AXE:
+		case BATTLE_AXE:
 			return AXE.deepClone();
 		case BOW:
 			return BOW.deepClone();

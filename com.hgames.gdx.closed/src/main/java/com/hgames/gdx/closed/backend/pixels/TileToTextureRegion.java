@@ -261,7 +261,7 @@ public class TileToTextureRegion {
 		case POISON_BLOB:
 		case POTION_CIRCLE_BLUE:
 		case POTION_CIRCLE_GREY:
-		case POTION_CIRCLE_HANDLES_GREEN:
+		case POTION_LIFE:
 		case POTION_CIRCLE_HANDLES_GREY:
 		case POTION_CIRCLE_PURPLE:
 		case POTION_CIRCLE_RED:
@@ -370,14 +370,14 @@ public class TileToTextureRegion {
 			/* Water */
 		case WATER_DEEP:
 		case WATER_SHALLOW:
-		case WEAPON_AXE:
+		case WEAPON_BATTLE_AXE:
 		case WEAPON_BOW:
 		case WEAPON_BOW_FANCIER:
 		case WEAPON_CROSSBOW:
 		case WEAPON_CROSSBOW_METAL:
 		case WEAPON_DAGGER:
 		case WEAPON_FALCHION:
-		case WEAPON_GREATAXE:
+		case WEAPON_GREAT_AXE:
 		case WEAPON_HAMMER:
 		case WEAPON_SMALL_AXE:
 		case WEAPON_SWORD:

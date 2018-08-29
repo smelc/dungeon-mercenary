@@ -1079,7 +1079,7 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 		final WeaponKind wk = w.getWeaponKind();
 		buf.append(messages.presentWeaponKind(wk), Colors.DESCRIPTION_POSITIVE);
 		switch (wk) {
-		case AXE:
+		case BATTLE_AXE:
 			buf.append(" is perfect to deal with groups of monsters. When you swing it, ", null);
 			buf.append("you hit all adjacent enemies", Colors.DESCRIPTION_POSITIVE);
 			buf.append(" at once!", null);

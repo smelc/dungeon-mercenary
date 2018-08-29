@@ -252,7 +252,7 @@ public class SizeManager {
 		int x = leftMargin;
 		int y = botMargin + ((horizontalStatusPanel ? statusPanelVerticalCells : 0) * cellPixelsHeight)
 				+ (horizontalStatusPanel ? statusPanelMapMarginHeight : 0);
-		if (sty.statusPanelDirection == Direction.RIGHT)
+		if (sty.statusPanelDirection == Direction.LEFT)
 			x += statusPanelPixelsWidth;
 		return Coord.get(x, y);
 	}

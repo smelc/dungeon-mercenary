@@ -127,7 +127,7 @@ public class ContactAttackSolver<I extends ILevelIdentifier, T> extends BinaryAt
 		case WARHAMMER:
 			/* Not an axe */
 			return;
-		case AXE:
+		case BATTLE_AXE:
 		case GREAT_AXE:
 			break;
 		}

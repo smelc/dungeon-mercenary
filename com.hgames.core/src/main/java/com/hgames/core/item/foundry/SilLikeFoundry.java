@@ -151,7 +151,7 @@ public class SilLikeFoundry implements Foundry {
 		int faces = -128;
 
 		switch (kind) {
-		case AXE:
+		case BATTLE_AXE:
 			base = 0;
 			evasion = -3;
 			dices = 3;
@@ -238,7 +238,7 @@ public class SilLikeFoundry implements Foundry {
 
 	private static short getEvasion(WeaponKind kind) {
 		switch (kind) {
-		case AXE:
+		case BATTLE_AXE:
 			return -3;
 		case BOW:
 			return -5;
